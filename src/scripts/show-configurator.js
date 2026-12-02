@@ -262,7 +262,7 @@ if (form) {
   let logo = null, logoId = 0, logoURL = null;
   // Runde 27: Logo-Modus. logoMode: die Bühne zeigt Logos (Kundenlogos, bis ein eigenes da ist); lm: logo-mode.js, erst bei
   // Bedarf geladen; session: der Konverter für das eigene Logo (logo-v10); logoVer zählt Änderungen an Reglern/Entfernungen
-  let logoMode = false, lm = null, session = null, logoVer = 0, lastLogoPts = null, editor = null, overClosed = false, minimapURL = null;
+  let logoMode = false, lm = null, session = null, logoVer = 0, lastLogoPts = null, editor = null, overClosed = false, overDrones = null, minimapURL = null;
   // Runde 10b: Hinweis zum Algorithmus im Logo-Modus, bestätigt je Sitzung (drawNotice weiter unten)
   const NOTICE_KEY = "fs-logo-hinweis";
   let noticeOk = false;
@@ -432,6 +432,7 @@ if (form) {
   }
   function showOver(pts, n) {
     const over = pts.length > n, card = $("#cfg-over-card");
+    overDrones = n;
     drawCount(pts);
     card.hidden = !(logoMode && over) || overClosed;
     if (!over) return;
@@ -1012,9 +1013,31 @@ if (form) {
     // spürbar). Ein Anhang, der sich nicht vorbereiten lässt, hält die Übernahme nicht auf; die Anfrage geht dann ohne ihn.
     const file = logo.file, example = logo.example, pts = lastLogoPts, n = drones;
     back.click();
+    await attachLogo(file, example, pts, n);
+  });
+  /** Eine Quelle für den Logo-Anhang der Anfrage: ersetzt jeden früher übernommenen Anhang. Beispiel-Logos fremder Marken
+   * hängen nie an (sie löschen nur den alten Anhang). */
+  async function attachLogo(file, example, pts, n) {
     if (example) { clearLogoInquiry(); return; }
     try { await prepareLogoInquiry(file, pts, n); }
     catch { clearLogoInquiry(); $("#cfg-logo-status").textContent = message("logoInquiry.invalid"); }
+  }
+  // 02.12. (Marc): „Anfrage senden“ in der Hinweiskarte wirkt aufs Formular wie „Dieses Logo in der Show verwenden“: das
+  // aktuelle Logo mit der Zahl aus dem Hinweis ersetzt den früheren Anhang. Steht das Formular auf dieser Seite, nur dorthin
+  // scrollen (auch wenn die Adresse eine Query trägt: ein Neuladen bräche das Kodieren ab und verlöre den Konfigurator);
+  // der Anhang erscheint, sobald er kodiert ist. Sonst erst kodieren, dann wechseln (sessionStorage).
+  $("#cfg-over-cta").addEventListener("click", async (e) => {
+    if (!logo?.file || !lastLogoPts?.length) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // neuer Tab: der Anhang gilt nur in diesem Tab
+    const target = new URL(e.currentTarget.href, location.href), here = document.getElementById(target.hash.slice(1));
+    const job = attachLogo(logo.file, logo.example, lastLogoPts, overDrones ?? drones);
+    e.preventDefault();
+    if (target.pathname === location.pathname && here) {
+      if (location.hash === target.hash) here.scrollIntoView(); else location.hash = target.hash;
+      return;
+    }
+    await job;
+    location.assign(target.href);
   });
   back.addEventListener("click", () => { occRadio(occasion.id).checked = true; occGroup.dispatchEvent(new Event("change", { bubbles: true })); occRadio(occasion.id).focus(); });
   minimap.addEventListener("click", () => { const big = minimap.getAttribute("aria-pressed") !== "true"; minimap.setAttribute("aria-pressed", String(big)); });

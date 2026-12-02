@@ -64,3 +64,31 @@ test('curated example remains usable without attaching someone else’s logo',as
  await expect(page.locator('#cfg-logo-status')).toHaveText('');
  expect(await page.evaluate(()=>sessionStorage.getItem('flyingstars:logo-inquiry'))).toBeNull();
 });
+test('„Anfrage senden“ in der Hinweiskarte ersetzt den früher übernommenen Logo-Anhang durch das aktuelle Logo',async({page})=>{
+ // Marc 02.12.: erst Logo A „in der Show verwenden“, dann Logo B, das mehr Drohnen braucht; der Link in der Hinweiskarte
+ // führte zum Formular, dort hing noch Logo A
+ test.setTimeout(150000);
+ const rings=Array.from({length:36},(_,i)=>`<circle cx="${10+(i%6)*16}" cy="${10+Math.floor(i/6)*16}" r="6" fill="none" stroke="#0055ff" stroke-width="2"/>`).join('');
+ const busy=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${rings}</svg>`;
+ await page.goto('/drohnenshow-preise/?drohnen=200#konfigurator');
+ await expect(page.locator('#cfg-field')).toHaveAttribute('data-points',/[0-9]+/);
+ await page.locator('#cfg-file').setInputFiles({name:'erstes-logo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+ await expect(page.locator('#cfg-logo-n')).toHaveText(/[1-9][0-9]+/,{timeout:90000});
+ await page.locator('#cfg-use-logo').click();
+ const form=page.locator('#inquiry-form');
+ await expect(form.locator('[data-logo-item=original]')).toContainText('erstes-logo.svg');
+ await page.locator('#cfg-drones').evaluate((el)=>{const i=el as HTMLInputElement;i.value=i.min;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));});
+ await page.locator('#cfg-file').setInputFiles({name:'zweites-logo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(busy)});
+ const card=page.locator('#cfg-over-card');
+ await expect(card).toBeVisible({timeout:90000});
+ const n=(await page.locator('#cfg-over-text').textContent())!.match(/(\d+)\D*$/)![1];
+ await page.locator("#cfg-over-cta").click();
+ await expect(form.locator('[data-logo-item=original]')).toContainText('zweites-logo.svg');
+ await expect(form.locator('[data-logo-item=original]')).not.toContainText('erstes-logo.svg');
+ await expect(form.locator('[data-logo-item=drones]')).toContainText(n);
+ const saved=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flyingstars:logo-inquiry')||'null'));
+ expect(saved?.original?.name).toBe('zweites-logo.svg');
+ // die Seite lädt nicht neu (die Query bleibt, der Konfigurator behält das Logo)
+ expect(new URL(page.url()).search).toBe('?drohnen=200');
+ await expect(page.locator('.cfg:has(#cfg)')).toHaveClass(/has-logo/);
+});
