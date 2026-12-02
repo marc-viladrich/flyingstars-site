@@ -115,8 +115,12 @@
             "value": "Hamburg zit vol energie"
           },
           {
+            "_key": "k_c7694b12e2afacd6d999",
+            "value": "Wij brengen nieuwe energie"
+          },
+          {
             "_key": "k_5241de375bc11fe7e25f",
-            "value": "‘Wij brengen nieuwe energie’ en het E.ON-logo"
+            "value": "E.ON-logo"
           }
         ],
         "_key": "k_42bc8f3ca67398743e08"
@@ -152,12 +156,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "e70f43ad34504a74d9ac364fd5df7f162d5885e726dd1d9dd971d6e2b8e45079",
+  "translationSourceHash": "c24e9b8fb0778a5dde406dfcf46d239598ea7c53580d14dca853b00caafbe5ae",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "e70f43ad34504a74d9ac364fd5df7f162d5885e726dd1d9dd971d6e2b8e45079",
+    "sourceFingerprint": "c24e9b8fb0778a5dde406dfcf46d239598ea7c53580d14dca853b00caafbe5ae",
     "fields": [
       {
         "address": "/body",
@@ -263,8 +267,8 @@
       },
       {
         "address": "/showcase/setlist/@k_42bc8f3ca67398743e08/items/@k_5241de375bc11fe7e25f/value",
-        "sourceFingerprint": "22c7039c4ead3160b482c4dda8625f874d2ff6bd99dd9e41cd2e8d988edbbff2",
-        "targetFingerprint": "3e6db4716ddf5307bb709c4c03becb5a04815f1c1f44f663c2f539faf1f29d49",
+        "sourceFingerprint": "dabfd79adaf522ec750efbeb133dd93d74edad1d97badd9564c47489d4038a0d",
+        "targetFingerprint": "9e53095b82a39b7b596b614ba26bd85d38507466afab95ac234d77c9903de1e1",
         "status": "reviewed"
       },
       {
@@ -295,6 +299,12 @@
         "address": "/showcase/setlist/@k_42bc8f3ca67398743e08/items/@k_b633983cfabe0228f20e/value",
         "sourceFingerprint": "c3a27d7dc5a52af9eecab0e2a0e4b59c22d47b35366a687e758e86d5a2b75e81",
         "targetFingerprint": "640e9b03e795b5c99164d0de5efe3cb122ab677db99f8fa10454f8cee37c3363",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_42bc8f3ca67398743e08/items/@k_c7694b12e2afacd6d999/value",
+        "sourceFingerprint": "1d947aea90d68f9951f086ed10e216e32cc034fc0f7fb7c304ca0d810beb48b1",
+        "targetFingerprint": "74c8b68f0b04b2b11d9509f4c75c571683e3c9cdfa5c68c99ebcc3129ee66022",
         "status": "reviewed"
       },
       {
