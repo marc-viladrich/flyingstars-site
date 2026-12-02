@@ -26,6 +26,8 @@ test('SPARK: bei allen spielbaren 2D-Katalogmotiven bleiben die Lichtpunkte mit 
   for (const { id, motifs } of OCCASIONS) for (const motif of motifs) {
     const key = motif.catalog;
     if (!key || CATALOG[key].dimension === '3D') continue;
+    // Ausnahme auf Marcs Wunsch (Runde 6, 03.12.2026): der Handschlag trägt in 2D alle Drohnen wie am 20.11. (FULL_SPARK in catalog.js)
+    if (key === 'handschlag') continue;
     let previous;
     for (const n of STAGES.SPARK.filter((count) => playable(motif, 'SPARK', count))) {
       const cacheKey = `${key}|${n}`;

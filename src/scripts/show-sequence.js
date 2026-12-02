@@ -54,7 +54,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   scenes.forEach((s, i) => { cardOf[i] = i === 0 ? 0 : cardOf[i - 1] + (s.part ? 0 : 1); });
   const groupEnd = (i) => { let j = i; while (j + 1 < N && scenes[j + 1].part) j++; return j; };
   const groupStart = (i) => { let j = i; while (j > 0 && scenes[j].part) j--; return j; };
-  const joined = (i, n) => n === i + 1 && Math.abs((scenes[n].from ?? NaN) - (scenes[i].to ?? NaN)) < 0.05;
+  const joined = (i, n) => (n === i + 1 && Math.abs((scenes[n].from ?? NaN) - (scenes[i].to ?? NaN)) < 0.05) || (advance && index.loopJoined && i === N - 1 && n === 0);
   const inGap = (i, t) => (scenes[i].gaps ?? []).some(([a, b]) => t >= a && t < b);
   let userK = 1;
   // Tempozonen (scene.slow: [Beginn, Ende, Faktor] in Ausschnittzeit), z. B. das Zerfließen des Bokkenrijders-Totenkopfs
@@ -81,6 +81,12 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       if (on) { out[o + 2] = tmp[3]; out[o + 3] = tmp[4]; out[o + 4] = tmp[5]; out[o + 5] = tmp[6]; } else out[o + 5] = 0;
     }
   };
+  // Szene in eigenem Rahmen (scene.ownFrame, z. B. der QR-Code der Bokkenrijders-Geschichte, nicht aus der Showdatei):
+  // kein Flug zwischen den Koordinaten zweier Rahmen, sondern aus- und wieder einblenden (Runde 6, Marc: „weird entry“)
+  const mixDip = (w) => {
+    const first = w < 0.5, k = first ? 1 - smooth(w / 0.5) : smooth((w - 0.5) / 0.5), src = first ? A : B;
+    for (let o = 0; o < M.length; o += 6) { for (let d = 0; d < 5; d++) M[o + d] = src[o + d]; M[o + 5] = src[o + 5] * k; }
+  };
   // Überblendung: beide leuchten → Weg und Farbe gleiten; nur eine Seite → an Ort und Stelle ein- oder ausblenden
   const mix = (w) => {
     for (let o = 0; o < M.length; o += 6) {
@@ -106,8 +112,11 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     const q = roomOf(r); room = { x: q.x * DPR, y: q.y * DPR, w: Math.max(40, q.w) * DPR, h: Math.max(40, q.h) * DPR };
   };
   // Kamera: Rahmen des Motivs (box), Punktgröße aus dem Rasterabstand, Verstärkung des Ausschnitts
+  // Eine Show darf ihren Rahmen selbst festlegen (index.box): die Kamera steht dann still (Runde 6, Marc zu E.ON: „viel zu
+  // zoomy“); sonst rahmt sie je Motiv (echte Shows, deren Motive ähnlich groß sind)
+  const FIXED = index.box ?? null;
   const targetOf = (c) => {
-    const [lo, hi] = c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
+    const [lo, hi] = FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
     const s = Math.min((room.w * 0.9) / w, (room.h * 0.92) / h), spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * s;
     // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
     // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
@@ -157,7 +166,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
   const startXf = (to, snapshot) => {
     if (snapshot) A.set(M);
-    xf = { to, tauB: 0, u: 0, held: snapshot };
+    xf = { to, tauB: 0, u: 0, held: snapshot, dip: Boolean(scenes[to].ownFrame || scenes[cur].ownFrame) };
     enter(to);
   };
   const nextOf = (i) => (advance ? (i + 1) % N : i + 1 > range[1] ? range[0] : i + 1);
@@ -170,7 +179,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       if (!xf.held) { tau = Math.min(c.duration, tau + dt * rate); sample(c, tau, A); }
       if (!cb) { M.set(A); return; }
       xf.u += dt / XF; xf.tauB = Math.min(cb.duration, xf.tauB + dt * rateOf(xf.to, xf.tauB));
-      sample(cb, xf.tauB, B); mix(smooth(xf.u)); soften(xf.to, dt); aim = targetOf(cb);
+      sample(cb, xf.tauB, B);
+      if (xf.dip) { mixDip(Math.min(1, xf.u)); if (xf.u >= 0.5 && !xf.snapped) { xf.snapped = true; aim = targetOf(cb); view = null; glide(0); } }
+      else { mix(smooth(xf.u)); aim = targetOf(cb); }
+      soften(xf.to, dt);
       if (xf.u >= 1) { cur = xf.to; tau = xf.tauB; rate = rateOf(cur, tau); xf = null; }
       return;
     }
@@ -227,7 +239,13 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
 
   resize();
   if (reduce()) { enter(0); await still(0); }
-  else { const first = await get(0); sample(first, 0, M); aim = targetOf(first); glide(0); enter(0); draw(); }
+  else {
+    // Runde 6 (Marc: 2–3 s dunkel, bis das erste Motiv erscheint): die Show beginnt kurz vor ihrem ersten Motiv statt am
+    // Anfang des dunklen Vorlaufs (scene.gaps[0] = Aufbau aus dem Dunkel bzw. der Wolke)
+    const first = await get(0), lead = (scenes[0].gaps ?? []).find(([a]) => a === 0);
+    tau = lead ? Math.max(0, Math.min(first.duration, lead[1]) - 0.6 * BASE * (scenes[0].speed ?? 1)) : 0;
+    sample(first, tau, M); aim = targetOf(first); glide(0); enter(0); draw();
+  }
   run();
   return {
     scenes, cardOf, go, groupEnd,

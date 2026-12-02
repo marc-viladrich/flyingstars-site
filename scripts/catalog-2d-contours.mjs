@@ -31,7 +31,22 @@ const beerBlue = [15, 64, 134], foam = [255, 239, 206], beak = [255, 129, 0];
 
 const hand = (part, points) => ({ ...line(points, ice), part });
 
+/** Abgerundetes Rechteck als geschlossene Kontur (Bildkoordinaten, y nach unten). */
+const roundRect = (x0, y0, x1, y1, r, k = 10) => {
+  const q = (cx, cy, a0) => Array.from({ length: k + 1 }, (_, i) => { const a = (a0 + (90 * i) / k) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  return [...q(x1 - r, y0 + r, -90), ...q(x1 - r, y1 - r, 0), ...q(x0 + r, y1 - r, 90), ...q(x0 + r, y0 + r, 180), [x1 - r, y0]];
+};
+const charge = [120, 230, 140];
+
 export const contours = {
+  // Runde 6 (Marc 03.12.2026: die Batterie „sieht ziemlich kacke aus … der Rahmen ist links doppelt und dreifach … eine sehr
+  // vereinfachte Version und die Balken, wie in einer digitalen Batterieanzeige“): Gehäuse, Pol und vier Ladebalken;
+  // das Füllen und die Farbe (Rot → Orange → Gelbgrün → Grün) macht catalog-actions.js
+  batterie: [
+    loop(roundRect(12, 28, 80, 72, 7), white),
+    line(roundRect(80, 41, 87, 59, 2.5).slice(0, 33), white),
+    ...[0, 1, 2, 3].map((k) => loop(roundRect(19 + k * 15.25, 35, 19 + k * 15.25 + 11.75, 65, 2), charge)),
+  ],
   zuckerstange: [
     line(bezier([27, 85], [31, 72, 39, 39, 43, 26], [51, 4, 83, 10, 85, 32],
       [86, 38, 84, 44, 81, 49], [77, 54, 68, 51, 69, 45], [72, 39, 74, 34, 72, 29],

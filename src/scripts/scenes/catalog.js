@@ -39,8 +39,11 @@ export function catalogMinDrones(key) {
 const loadBody = once(() => import('./catalog-body.js'));
 const loadPoints = once(() => import('./catalog-points.js'));
 const loadActions = once(() => import('./catalog-actions.js'));
-const flatActions = new Set(['smiley', 'handschlag', 'zahnraeder', 'anstossen', 'konfetti']);
+const flatActions = new Set(['smiley', 'handschlag', 'zahnraeder', 'anstossen', 'konfetti', 'batterie']);
 const noAction = () => null;
+// Runde 6 (Marc 03.12.2026: der Handschlag von früher war besser): er trägt in 2D wieder alle Drohnen wie am 20.11.; die
+// Lesbarkeitsgrenze für 2D-Motive (SPARK_AB als Bezugszahl, Runde 3) machte seine Hände dünn und den Griff unruhig
+const FULL_SPARK = new Set(['handschlag']);
 
 /** Lädt Geometrie und Renderer parallel. Die Szene entsteht erst beim Aufruf. */
 export async function prepareCatalogScene(key, tier, n) {
@@ -60,7 +63,7 @@ export async function prepareCatalogScene(key, tier, n) {
     loadPoints(), load(v.id), flat ? load(v.id, 'linien/') : null,
     flat && flatActions.has(key) ? loadActions() : null,
   ]);
-  return (caption) => pointScene({ key, tier, n, caption, m, name, id: v.id, f, lines, spark, sparkLimit: SPARK_AB.get(key), catalogAction: actions?.catalogAction ?? noAction });
+  return (caption) => pointScene({ key, tier, n, caption, m, name, id: v.id, f, lines, spark, sparkLimit: FULL_SPARK.has(key) ? Infinity : SPARK_AB.get(key), catalogAction: actions?.catalogAction ?? noAction });
 }
 
 export async function catalogScene(key, tier, n, caption) {

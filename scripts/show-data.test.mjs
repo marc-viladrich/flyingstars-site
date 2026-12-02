@@ -13,8 +13,20 @@ test('Differenzen ab dem zweiten Bild werden aufsummiert, Farbe 0 heißt aus, An
   const o = new Float32Array(7);
   assert.equal(sampleTrack(clip, 0, 1, o), true); assert.equal(o[0], 1); assert.deepEqual([o[3], o[4], o[5]], [255, 0, 0]);
   assert.equal(sampleTrack(clip, 0, 0.5, o), true); assert.equal(o[0], 0.5);
-  assert.equal(sampleTrack(clip, 1, 0.5, o), true); assert.ok(Math.abs(o[6] - 0.5) < 1e-6, 'geht weich aus');
+  // Runde 6: ein helles Licht schaltet wie eine LED in der Mitte zwischen zwei Abtastpunkten (kein Überblenden zweier Posen)
+  assert.equal(sampleTrack(clip, 1, 0.4, o), true); assert.equal(o[6], 1, 'hell: bis zur Mitte voll an');
+  assert.equal(sampleTrack(clip, 1, 0.6, o), false, 'hell: ab der Mitte aus');
   sampleTrack(clip, 1, 1, o); assert.equal(o[6], 0, 'am Ende aus');
+});
+
+test('gedimmte Lichter gehen weich aus, große Farbsprünge schalten hart', () => {
+  // Spur 0: dunkles Grün (4 Bit: 0x050) geht aus; Spur 1: Blau springt auf Rot
+  const clip = unpackClip({ id: 't', tracks: 2, q: 250, posFps: 1, colFps: 1, duration: 1, box: [[-250, -250, 0], [250, 250, 0]], lit: 2,
+    p: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], c: [0x050, 0x00f, -0x050, 0xf00 - 0x00f] });
+  const o = new Float32Array(7);
+  sampleTrack(clip, 0, 0.5, o, 1); assert.ok(Math.abs(o[6] - 0.5) < 1e-6, 'gedimmt: weich');
+  sampleTrack(clip, 1, 0.4, o, 1); assert.deepEqual([o[3], o[4], o[5]], [0, 0, 255], 'vor der Mitte Blau');
+  sampleTrack(clip, 1, 0.6, o, 1); assert.deepEqual([o[3], o[4], o[5]], [255, 0, 0], 'danach Rot, kein Violett');
 });
 
 test('FSB v1 erhält die JSON-Header und beide Differenzstreams verlustfrei', () => {

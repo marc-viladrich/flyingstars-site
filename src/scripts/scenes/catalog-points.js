@@ -29,9 +29,9 @@ async function flatForm(id, source, n, lines, M, spark, sparkLimit) {
   return flatCache.get(key);
 }
 /** Aktionen, die nur Lagen lesen (keine Katalogindizes): sie laufen direkt auf den abgetasteten Drohnen. */
-const BY_PLACE = new Set(['smiley', 'handschlag', 'zahnraeder']);
+const BY_PLACE = new Set(['smiley', 'handschlag', 'zahnraeder', 'batterie']);
 /** Aktionen, die eine eigene Form bauen (starre Hände, Räder im Eingriff): die Drohnen haben keinen Katalog-Elternpunkt. */
-const OWN_FORM = new Set(['handschlag', 'zahnraeder']);
+const OWN_FORM = new Set(['handschlag', 'zahnraeder', 'batterie']);
 /** Profile, die das ganze Bild in der Bildebene drehen: das Bild muss rund sein, sonst eiert es (Wächter im Test). */
 export const WHOLE_TURN = new Set(['swirl', 'spin']);
 /** Profile, deren Motive in SPARK nur Licht bewegen, auch wenn sie räumlich sind (siehe glow, shimmer). */

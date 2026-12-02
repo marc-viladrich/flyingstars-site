@@ -66,6 +66,20 @@ export function sampleTrack(clip, j, t, out, gain = clip.gain ?? 1) {
   const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc)), w = fc - c, c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
   if (!c0 && !c1) { out[6] = 0; return false; }
   const p0 = rgbOf(c0 || c1), p1 = rgbOf(c1 || c0);
+  // Harte Wechsel bleiben hart (Runde 6, Marc: „weirde Artefakte“ beim Wechsel der Bokkenrijders-Reiter von Blau zu Rot):
+  // eine LED schaltet in einem Bild. Geht ein helles Licht an oder aus oder springt die Farbe weit (Blau → Rot), schaltet
+  // die Drohne in der Mitte zwischen zwei Abtastpunkten, statt über- oder auszublenden; sonst stünden zwei Posen eines
+  // Daumenkinos gleichzeitig da, und Blau → Rot liefe über Violett. Weiche Verläufe (Farbwellen, Auflösen) bleiben weich.
+  if (!c0 || !c1) {
+    const q = c0 ? p0 : p1;
+    if (Math.max(q[0], q[1], q[2]) > 140) {
+      if (c0 ? w >= 0.5 : w < 0.5) { out[6] = 0; return false; }
+      lifted(q[0], q[1], q[2], out, gain); out[6] = 1; return true;
+    }
+  } else if (Math.abs(p0[0] - p1[0]) + Math.abs(p0[1] - p1[1]) + Math.abs(p0[2] - p1[2]) > 260) {
+    const q = w < 0.5 ? p0 : p1;
+    lifted(q[0], q[1], q[2], out, gain); out[6] = 1; return true;
+  }
   lifted(p0[0] + (p1[0] - p0[0]) * w, p0[1] + (p1[1] - p0[1]) * w, p0[2] + (p1[2] - p0[2]) * w, out, gain);
   out[6] = !c0 ? w : !c1 ? 1 - w : 1;
   return true;

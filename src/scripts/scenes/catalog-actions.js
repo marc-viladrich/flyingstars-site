@@ -162,6 +162,25 @@ export function catalogAction(key,f,pts,options) {
       if(fade.has(j)) o[3]*=1-smooth((u(t)-.82)/.18);
     }, meet};
   }
+  if(key==='batterie') {
+    // Runde 6 (Marc 03.12.2026: „wie in einer digitalen Batterieanzeige … von Rot zu Orange zu Grün … sanftes Befüllen und
+    // Farbänderung, das reicht“): Gehäuse und Pol stehen ruhig, die vier Balken gehen nacheinander weich an; alle leuchtenden
+    // Balken tragen die Farbe des Ladestands. Voll hält sie, dann gehen die Balken sanft aus, und es lädt von vorn.
+    const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+    const W=x1-x0, H=y1-y0;
+    // Balken: innen (Abstand zum Gehäuserand), Index nach x; Gehäuse und Pol: der Rest (Zeichnung: Gehäuse 12–80, Pol bis 87)
+    const bodyR=x0+W*(68/75), inner=(p)=>p[0]>x0+W*0.06&&p[0]<bodyR-W*0.06&&p[1]>y0+H*0.12&&p[1]<y1-H*0.12;
+    const bar=pts.map(p=>inner(p)?Math.max(0,Math.min(3,Math.round((12+(p[0]-x0)/W*75-24.875)/15.25))):-1); // Balkenmitten 24,875 + 15,25·k
+    const LEVEL=[[255,70,55],[255,150,40],[200,220,60],[80,225,110]], CYCLE=7.2, STEP=1.0, FILL=0.45;
+    const level=(t)=>{const u=t%CYCLE; return Math.min(4,u/STEP);};
+    return {pts, parts:bar.map(b=>b<0?0:1+b), duration:CYCLE, live:(b,j,t,o)=>{
+      const k=bar[j]; if(k<0) return;
+      const u=t%CYCLE, L=level(t), out=u>CYCLE-1.0?smooth((CYCLE-u)/1.0):1;
+      const on=smooth((L-k)/FILL)*out, c=Math.min(3,Math.max(0,Math.ceil(L)-1)), f=smooth((L-c)/FILL), prev=LEVEL[Math.max(0,c-1)], col=LEVEL[c];
+      o[3]=0.12+0.88*on;
+      o[4]=prev[0]+(col[0]-prev[0])*f; o[5]=prev[1]+(col[1]-prev[1])*f; o[6]=prev[2]+(col[2]-prev[2])*f;
+    }};
+  }
   if(key==='zahnraeder') {
     // Runde 10b (Marc: „die Zahnräder sind ein bisschen awkward … könnten sich ja auch ineinander drehen, so wie bei der
     // 3D-Version“): vorher drehte sich das ganze Katalogbild (ein Rad und zwei angeschnittene Räder) als ein Stück. Jetzt

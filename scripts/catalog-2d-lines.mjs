@@ -75,7 +75,7 @@ function drawnShape(contour) {
 }
 
 export const HINTS = {
-  fahnen: FIELD, sektflasche: FIELD, batterie: FIELD, blume: FIELD, sonne: KEEP, jubilaeum30: KEEP, leuchtturm: FIELD,
+  fahnen: FIELD, sektflasche: FIELD, blume: FIELD, sonne: KEEP, jubilaeum30: KEEP, leuchtturm: FIELD,
   foerderturm: KEEP, schiff: KEEP, drehzahl: FIELD, golfer: FIELD, flugzeug: FIELD, golfcaddy: KEEP, palme: FIELD, regenbogen: KEEP,
   // Nachrunde (Marc, 19.11.2026: „Kein Motiv darf nach dem Umbau schlechter aussehen als seine Katalogpunkte“): jedes Motiv auf
   // den Bögen 01–10 einzeln angesehen; diese wurden als Linien unförmiger, zerschnitten oder unruhiger als der Katalog
@@ -92,6 +92,7 @@ export const HINTS = {
   elefant: { shape: drawnShape(contours.elefant) },
   marienkaefer: { shape: drawnShape(contours.marienkaefer) },
   taube: { shape: drawnShape(contours.taube) },
+  batterie: { shape: drawnShape(contours.batterie) },
   smiley: { shape(P) {
     // lachendes Gesicht: Kreis, zwei Augenbögen auf gleicher Höhe, lachender Mund (gerade Oberkante, runder Unterbogen).
     // Das rechte Auge liegt im Zwinkerbereich von catalog-actions.js (x 0,12–0,55, y 0,02–0,36)

@@ -39,7 +39,7 @@ const dir = new URL(`../public/media/projekte/${SLUG}/`, import.meta.url);
 writeFileSync(new URL('showfolge/qr.json', dir), JSON.stringify({ id: 'qr', fmt: 3, tracks: K, q: Q, bits: BITS, posFps: POS_FPS, colFps: COL_FPS, duration: DURATION, box, lit: litMax, p, c }));
 const indexUrl = new URL('showfolge.json', dir), index = JSON.parse(readFileSync(indexUrl, 'utf8'));
 index.scenes = index.scenes.filter((s) => s.id !== 'qr');
-index.scenes.push({ id: 'qr', duration: DURATION, from: -1, to: -1, storyOnly: true, speed: 1 / index.speed });
+index.scenes.push({ id: 'qr', duration: DURATION, from: -1, to: -1, storyOnly: true, ownFrame: true, speed: 1 / index.speed });
 writeFileSync(indexUrl, JSON.stringify(index));
 console.log('qr', K, 'Spuren', litMax, 'leuchtend');
 void lit;
