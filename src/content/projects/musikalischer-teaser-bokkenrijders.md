@@ -124,7 +124,8 @@
           "alt": "Der Teufel",
           "caption": "Der Teufel"
         },
-        "_key": "k_3fafc607ad09eaf5b4ab"
+        "_key": "k_3fafc607ad09eaf5b4ab",
+        "scene": "b16"
       },
       {
         "kicker": "02 · Der Teaser",
@@ -135,7 +136,8 @@
           "alt": "Finale über der Bühne",
           "caption": "Finale über der Bühne"
         },
-        "_key": "k_0ec459d7bac2ec0d7a01"
+        "_key": "k_0ec459d7bac2ec0d7a01",
+        "scene": "b19"
       },
       {
         "kicker": "03 · Das Musical",
@@ -146,7 +148,8 @@
           "alt": "Totenkopf mit Zylinder",
           "caption": "Totenkopf mit Zylinder"
         },
-        "_key": "k_291b00dac6ccc6405326"
+        "_key": "k_291b00dac6ccc6405326",
+        "scene": "b01"
       },
       {
         "kicker": "04 · Die Herausforderung",
@@ -157,7 +160,8 @@
           "alt": "Das Publikum zückt die Handys",
           "caption": "Das Publikum zückt die Handys"
         },
-        "_key": "k_9560db4f03836fbf7224"
+        "_key": "k_9560db4f03836fbf7224",
+        "scene": "b09"
       }
     ],
     "formation": {

@@ -11,6 +11,7 @@ const locale = localeFromPath(Astro.url.pathname);
 import type { CollectionEntry } from 'astro:content';
 import { caseHeroSources } from '../../lib/case-hero-videos';
 import CtaBox from '../CtaBox.astro';
+import YouTubeEmbed from '../YouTubeEmbed.astro';
 import { inquiryPath } from '../../content/occasions.mjs';
 import { optimizedHeroImage, optimizedImage } from '../../lib/media';
 import { readFileSync } from 'node:fs';
@@ -26,7 +27,7 @@ const available = (await localizedCollection('projects', locale, p => !p.data.dr
 const next = available.find((p) => p.data.showcase!.route === data.nextRoute)
   ?? available.find((p) => p.id !== project.id);
 const nextData = next?.data.showcase;
-const uniqueImages = [...new Set([...data.story.map((s) => s.image.src), ...data.gallery.map((p) => p.src)])];
+const uniqueImages = [...new Set([...data.story.flatMap((s) => (s.image ? [s.image.src] : [])), ...data.gallery.map((p) => p.src)])];
 const images = new Map(await Promise.all(uniqueImages.map(async (src) => [src, await optimizedImage(src)] as const)));
 const nextImage = next?.data.cover ? await optimizedImage(next.data.cover.src) : undefined;
 const filmLinks = Array.isArray(data.videoLink) ? data.videoLink : data.videoLink ? [data.videoLink] : [];
@@ -50,6 +51,13 @@ const seqBase = data.sequence?.src.replace(/\.json$/, '/');
 const seqGroup = sequence ? data.setlist.at(-1) : undefined;
 if (sequence && seqGroup && seqGroup.items.length !== sequence.scenes.length) throw new Error(`${project.id}: Showfolge hat ${sequence.scenes.length} Bilder, die letzte Setlist-Gruppe ${seqGroup.items.length} Namen`);
 const setlistGroups = sequence ? data.setlist.slice(0, -1) : data.setlist;
+// Mit Showfolge erzählt die Show selbst (Marc, 02.12.2026): kein Bilderkarussell, keine Liste, keine Einzelformation; die
+// Geschichte zeigt je Schritt eine Szene aus der Show statt eines Fotos (story[].scene)
+const sceneStory = Boolean(sequence && data.story.some((step) => step.scene));
+// Showfilme auf YouTube: eingebettet per Zwei-Klick (YouTubeEmbed.astro), sonst als Link
+const youtubeId = (href: string) => /(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(href)?.[1];
+const film = filmLinks.map((link) => ({ link, id: youtubeId(link.href) })).find((f) => f.id);
+const plainLinks = filmLinks.filter((link) => link !== film?.link);
 // Eckdaten: Datum immer ausgeschrieben und lokalisiert, nie ISO oder Ziffern (Audit 4, E3); factRef hält die Editor-Zuordnung
 const credits = Astro.props.project.data.showcase!.credits.map((item) => ({ ...item, value: readableDate(item.value), factRef: item.value }));
 // Längste Kennzahl der Reihe: bindet die Zahlgröße an die Zellbreite (facts.css, .c-num dd)
@@ -82,6 +90,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
     {sequence && seqGroup && <div class="c-seq-bar">
       <ol class="c-seq-rail" data-seq-rail aria-label={seqGroup.title}>{seqGroup.items.map((item, i) => <li><button class="c-seq-card" type="button" data-seq-card><img src={`${seqBase}${sequence.scenes[i].id}.webp`} width="240" height="240" alt="" loading="lazy" decoding="async" /><span class="mono">{count(i + 1)}</span><b>{item.value}</b></button></li>)}</ol>
       <SliderNav class="c-seq-nav" />
+      <div class="c-seq-speeds" role="group" aria-label={t('showconfigurator.speed')} data-seq-speeds>{[['0.5', '0,5×'], ['1', '1×'], ['2', '2×']].map(([k, label]) => <button type="button" data-seq-speed={k} aria-pressed={k === '1' ? 'true' : 'false'}>{label}</button>)}</div>
       <button class="c-seq-pause" type="button" data-seq-pause aria-pressed="false" aria-label={t('casestudy.pauseAnimation')} title={t('casestudy.pauseAnimation')} data-pause={t('casestudy.pauseAnimation')} data-play={t('case.resumeAnimation')}><span aria-hidden="true"></span></button>
     </div>}
     <FactList items={credits} variant="credits" />
@@ -92,22 +101,37 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
     {single && !runIn && lead && <p class="c-figures-lead">{lead}</p>}
   </section>
 
-  <section class="c-story" aria-label={t('casestudy.theStory')}>
+  {sceneStory ? <section class="c-story has-scenes" aria-label={t('casestudy.theStory')} data-story-seq={data.sequence!.src}>
     <div class="c-media" aria-hidden="true">
-      {data.story.map((step, index) => <figure data-scene class:list={{ on: index === 0 }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt="" loading="lazy" decoding="async" /></figure>)}
+      <canvas data-story-stage></canvas>
       <div class="meta mono"><span>{data.name}</span><span data-progress>01 / {count(data.story.length)}</span></div>
     </div>
     <div class="c-steps">
-      {data.story.map((step, index) => <article class="c-step on" data-story-step>
-        <figure class:list={{ tall: data.portrait }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt={step.image.alt} loading="lazy" decoding="async" /></figure>
+      {data.story.map((step, index) => <article class="c-step on" data-story-step data-story-scene={step.scene}>
         <SectionHead variant="contents" kicker={step.kicker} kickerClass="k" headline={step.title} text={step.text} id={`story-${index}-h`} />
-        {index === data.story.length - 1 && filmLinks.map(link =>
+        {index === data.story.length - 1 && plainLinks.map(link =>
           <a class="link" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}
       </article>)}
     </div>
   </section>
+  : <section class="c-story" aria-label={t('casestudy.theStory')}>
+    <div class="c-media" aria-hidden="true">
+      {data.story.map((step, index) => step.image && <figure data-scene class:list={{ on: index === 0 }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt="" loading="lazy" decoding="async" /></figure>)}
+      <div class="meta mono"><span>{data.name}</span><span data-progress>01 / {count(data.story.length)}</span></div>
+    </div>
+    <div class="c-steps">
+      {data.story.map((step, index) => <article class="c-step on" data-story-step>
+        {step.image && <figure class:list={{ tall: data.portrait }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt={step.image.alt} loading="lazy" decoding="async" /></figure>}
+        <SectionHead variant="contents" kicker={step.kicker} kickerClass="k" headline={step.title} text={step.text} id={`story-${index}-h`} />
+        {index === data.story.length - 1 && plainLinks.map(link =>
+          <a class="link" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}
+      </article>)}
+    </div>
+  </section>}
 
-  {data.formation && <section class="c-play" aria-labelledby="play-h">
+  {film && <section class="c-film" aria-labelledby="film-h"><SectionHead variant="contents" headline={t('case.filmHeading')} id="film-h" /><YouTubeEmbed id={film.id!} title={`${data.name}: ${film.link.label}`} poster={still} /></section>}
+
+  {data.formation && !sequence && <section class="c-play" aria-labelledby="play-h">
     <canvas data-formation={data.formation.src} aria-hidden="true"></canvas>
     <div class="c-play-copy">
       <SectionHead variant="contents" headline={data.formation.title} id="play-h" />
@@ -116,7 +140,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
     </div>
   </section>}
 
-  {data.gallery.length > 0 && <section class="c-reel" aria-labelledby="reel-h">
+  {data.gallery.length > 0 && !sequence && <section class="c-reel" aria-labelledby="reel-h">
     <div class="c-reel-head"><SectionHead variant="contents" headline={`${t('casestudy.theShowIn')} ${data.gallery.length} ${t('casestudy.pictures')}`} id="reel-h" /></div>
     <div class:list={['c-track', { tall: data.portrait }]} tabindex="0" role="region" aria-label={t('case.gallery', { name: data.name })}>
       {data.gallery.map((picture, index) => <figure><div class="img"><img src={images.get(picture.src)!.src} {...images.get(picture.src)!.attributes} width={images.get(picture.src)!.width} height={images.get(picture.src)!.height} alt={picture.alt} loading="lazy" decoding="async" draggable="false" /></div><figcaption class="mono"><b>{count(index + 1)}</b>{picture.caption}</figcaption></figure>)}
@@ -124,7 +148,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
     <SliderNav class="c-reel-nav" />
   </section>}
 
-  {setlistGroups.length > 0 && <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups">{setlistGroups.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div></section>}
+  {setlistGroups.length > 0 && !sequence && <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups">{setlistGroups.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div></section>}
   {data.press.length > 0 && <section class="c-press" aria-label={t('casestudy.press')}>{data.press.map((clip) => <article class="clip"><div class="mast">{clip.publication}<span>{clip.date}</span></div><b>{clip.title}</b><p>{clip.text}</p></article>)}</section>}
 
   {nextData && nextImage && <a class="c-next" href={localHref(`/${nextData.route}/`)} data-dot-img data-step="10">
@@ -145,6 +169,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
   // Showfolge im Kopf: Daten je Szene 20–50 kB gzip, laden einzeln nach (show-sequence.js)
   import { whenNear } from '../../scripts/when-near.mjs';
   document.querySelectorAll<HTMLElement>('[data-seq]').forEach((root) => whenNear(root, () => import('../../scripts/show-sequence.js').then((m) => m.mountShowSequence(root))));
+  document.querySelectorAll<HTMLElement>('[data-story-seq]').forEach((root) => whenNear(root, () => import('../../scripts/show-sequence.js').then((m) => m.mountStoryShow(root))));
 </script>
 <script>import '../../scripts/hero-reel';</script>
 <style>

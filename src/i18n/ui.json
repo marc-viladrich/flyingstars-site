@@ -449,6 +449,21 @@
     "en": "{v0} drones",
     "nl": "{v0} drones"
   },
+  "case.filmHeading": {
+    "de": "Der Showfilm.",
+    "en": "The show film.",
+    "nl": "De showfilm."
+  },
+  "youtube.play": {
+    "de": "Video abspielen",
+    "en": "Play video",
+    "nl": "Video afspelen"
+  },
+  "youtube.note": {
+    "de": "Mit dem Klick lädt YouTube das Video im erweiterten Datenschutzmodus. Dabei werden Daten an Google übertragen.",
+    "en": "Clicking loads the video from YouTube in privacy-enhanced mode. Data is transferred to Google in the process.",
+    "nl": "Met de klik laadt YouTube de video in de privacyvriendelijke modus. Daarbij worden gegevens naar Google verzonden."
+  },
   "case.valueDronesValue": {
     "de": "{v0} Drohnen {v1}",
     "en": "{v0} drones {v1}",

@@ -63,6 +63,12 @@
     "date": "2025-04-05",
     "client": "FlyingStars",
     "location": "Essen",
+    "drones": 220
+  },
+  "fruehlingsshow-triple-z": {
+    "date": "2026-11",
+    "client": "FlyingStars",
+    "location": "Essen",
     "drones": 300
   },
   "heiratsantrag-hugenpoet": {

@@ -231,7 +231,8 @@ return  [
     // Runde 10 (Marc 20.11.: „zuerst die Chat- und QR-Code-Sequenz als Einstieg, dann das Logo und dann erst die Rakete“);
     // der QR-Code spielt jetzt auch in 2D (qr2d, ab 100 Drohnen) und 3D
     ab(motif('qr', 'QR-Code', v('qr2d', t('showConfigurator.qrCodeWithScanMe')), v('qrHorizon', t('showConfigurator.aLightBeamScansTheQrCodeBuildsUp')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))), { SPARK: 150 }), // Runde 16: in 3D+ zerlegt sich das Logo zu Handy und QR-Code (scenes/launch.js); qrStory bleibt als Baustein // Marc 20.11.: „erst ab 150 Drohnen … wirklich brauchbar“; bei 100 eröffnet das Logo
-    motif('logo', 'Logo', v('logo', t('showConfigurator.exampleLogoWithLightSkating')), v('logo3d', t('showConfigurator.exampleLogoIn3dWithLightGlimmer')), v('logoStory', t('showConfigurator.yourLogoBecomesA3dRingOfLight'))),
+    // 02.12.2026 (Marc: das FlyingStars-Logo wie in der Frühlingsshow, „mega clean Schrift“): ab 300 der Ausschnitt aus der Show
+    motif('logo', 'Logo', v('clipOr:fs-logo:logo', t('showConfigurator.exampleLogoWithLightSkating')), v('clipOr:fs-logo:logo3d', t('showConfigurator.exampleLogoIn3dWithLightGlimmer')), v('logoStory', t('showConfigurator.yourLogoBecomesA3dRingOfLight'))),
     motif('rakete', t('showConfigurator.rocket'), v('rocket', t('showConfigurator.rocketWithFlame')), v('rocket3d', t('showConfigurator.theRocketAsABodyFloatsAndRotates')), v('rocketLaunch', t('showConfigurator.launchFromThePadTheRocketEntersOrbitAroundA'))),
     motif('mond', t('showConfigurator.moonLanding'), null, null, v('moonStory', t('showConfigurator.theRocketLeavesOrbitAndLandsOnTheMoonA')), O1),
     // Runde 11 (große Motive): der Satellit als Steigerung von Rakete und Mondlandung, ab 700 in 3D und 3D+; seine Teile

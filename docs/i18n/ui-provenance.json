@@ -1,4 +1,10 @@
 [
+  {"key":"case.filmHeading","locale":"en","origin":"machine-new","components":["src/components/projects/CaseStudy.astro"]},
+  {"key":"case.filmHeading","locale":"nl","origin":"machine-new","components":["src/components/projects/CaseStudy.astro"]},
+  {"key":"youtube.play","locale":"en","origin":"machine-new","components":["src/components/YouTubeEmbed.astro"]},
+  {"key":"youtube.play","locale":"nl","origin":"machine-new","components":["src/components/YouTubeEmbed.astro"]},
+  {"key":"youtube.note","locale":"en","origin":"machine-new","components":["src/components/YouTubeEmbed.astro"]},
+  {"key":"youtube.note","locale":"nl","origin":"machine-new","components":["src/components/YouTubeEmbed.astro"]},
   {"key":"showConfigurator.showclip.equalizer","locale":"en","origin":"machine-new","components":["src/content/show-configurator.js"]},
   {"key":"showConfigurator.showclip.equalizer","locale":"nl","origin":"machine-new","components":["src/content/show-configurator.js"]},
   {"key":"showConfigurator.showclip.equalizer2d","locale":"en","origin":"machine-new","components":["src/content/show-configurator.js"]},

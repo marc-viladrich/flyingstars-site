@@ -1,0 +1,47 @@
+---
+// Showfilm von YouTube per Zwei-Klick (Marc, 02.12.2026: Vorschaubild mit Abspielknopf statt nur Link, „ohne Cookies“).
+// Bis zum Klick lädt nichts von YouTube: das Vorschaubild ist unser eigenes Titelbild. Erst der Klick lädt den Player von
+// youtube-nocookie.com (erweiterter Datenschutzmodus) und startet ihn; der Hinweis darunter sagt, was dabei passiert.
+// Ohne JavaScript bleibt ein normaler Link zu YouTube.
+import { forPath } from '../i18n/server';
+const { t } = forPath(Astro.url.pathname);
+interface Props { id: string; title: string; poster?: { src: string; width: number; height: number; attributes?: Record<string, string> } }
+const { id, title, poster } = Astro.props;
+const watch = `https://www.youtube.com/watch?v=${id}`;
+---
+<div class="yt" data-yt={id} data-yt-title={title}>
+  <a class="yt-poster" href={watch} data-yt-play aria-label={`${t('youtube.play')}: ${title}`}>
+    {poster && <img src={poster.src} {...poster.attributes} width={poster.width} height={poster.height} alt="" loading="lazy" decoding="async" />}
+    <span class="yt-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+  </a>
+  <p class="yt-note">{t('youtube.note')}</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-yt]').forEach((box) => {
+    box.querySelector<HTMLAnchorElement>('[data-yt-play]')?.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0&playsinline=1`;
+      frame.title = box.dataset.ytTitle ?? '';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.classList.add('is-playing');
+      box.querySelector('.yt-poster')?.replaceWith(frame);
+      frame.focus();
+    });
+  });
+</script>
+
+<style>
+  .yt { display: grid; gap: var(--space-3); width: 100%; max-width: 62rem; }
+  .yt-poster, .yt iframe { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-16); overflow: hidden; background: var(--night); }
+  .yt-poster img { width: 100%; height: 100%; object-fit: cover; opacity: 0.78; transition: opacity var(--dur-control); }
+  .yt-poster:hover img, .yt-poster:focus-visible img { opacity: 0.92; }
+  .yt-btn { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: var(--radius-round); background: rgb(var(--rgb-night) / 0.6); border: 1px solid var(--line-strong); color: var(--text); transition: transform var(--dur-control), background var(--dur-control); }
+  .yt-poster:hover .yt-btn { transform: scale(1.06); background: rgb(var(--rgb-night) / 0.75); }
+  .yt-note { font-size: var(--text-xs); color: var(--faint); max-width: 46rem; }
+  .yt.is-playing .yt-note { display: none; }
+</style>

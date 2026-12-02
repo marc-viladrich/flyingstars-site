@@ -45,12 +45,15 @@ export const projectShowcaseSchema = z.object({
   ]).optional(),
   credits: z.array(z.object({ label: fieldPolicy(z.string().min(1), 'translatable'), value: z.union([fieldPolicy(z.string().min(1), 'translatable'),projectFactRefSchema]) })).min(1),
   numbers: z.array(z.object({ value: z.union([fieldPolicy(z.number().int().nonnegative(), 'shared'),projectFactRefSchema]), label: fieldPolicy(z.string().min(1), 'translatable') })).min(1),
+  // Ein Schritt zeigt ein Foto oder, mit Showfolge, eine Szene daraus (scene = ID in showfolge.json, Marc 02.12.2026:
+  // „an der Stelle, wo wir aktuell das Bild in and out faden, die unterschiedlichen Animationen“)
   story: z.array(z.object({
     kicker: fieldPolicy(z.string().min(1).optional(), 'translatable'),
     title: fieldPolicy(z.string().min(1), 'translatable'),
     text: fieldPolicy(z.string().min(1), 'translatable'),
-    image: photograph,
-  })).min(1),
+    image: photograph.optional(),
+    scene: fieldPolicy(z.string().regex(/^[a-z0-9]+$/).optional(), 'shared'),
+  }).refine((step) => step.image || step.scene, 'image oder scene')).min(1),
   formation: z.object({
     src: fieldPolicy(z.string().regex(/^\/media\/projekte\/[a-z]+\/formation\.json$/), 'shared'),
     title: fieldPolicy(z.string().min(1), 'translatable'),

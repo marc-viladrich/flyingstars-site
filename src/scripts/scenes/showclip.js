@@ -7,7 +7,7 @@
 // Ein Ausschnitt braucht so viele Drohnen, wie die Show Spuren hat (300 bzw. 600). Mit weniger spielt die Fassung, die
 // version.fallback nennt (scenes/index.js, clipOr:…), weitere Drohnen warten in Reserve.
 import { sway } from '../show-motion.js';
-import { unpackClip as unpack, rgbOf } from '../show-data.js';
+import { unpackClip as unpack, rgbOf, sampleTrack } from '../show-data.js';
 
 const cache = new Map();
 /** Spuren je Show (Präfix der Ausschnitt-ID): so viele Drohnen braucht ein Ausschnitt, bevor er geladen ist. */
@@ -34,7 +34,7 @@ function unlift(L) {
  * Bühne in rad, nur bei räumlichen Bildern sinnvoll; LED-Raster stehen still).
  */
 export function clipBeat(clip, n, { caption, swing = 0, ...extra } = {}) {
-  const { K, FP, FC, posFps, colFps, duration, pos, col } = clip;
+  const { K, FC, duration, pos, col } = clip;
   // Ruheplatz jeder Drohne: ihr erster Platz im Ausschnitt; Grundfarbe: ihre erste leuchtende Farbe (dunkle Drohnen grau)
   const pts = Array.from({ length: K }, (_, j) => {
     let c = 0;
@@ -44,17 +44,14 @@ export function clipBeat(clip, n, { caption, swing = 0, ...extra } = {}) {
   const [lo, hi] = clip.box;
   // Bildausschnitt: alles, was im Ausschnitt leuchtet (die Box aus dem Export), nicht die dunklen Wartepositionen
   const fitPts = [[lo[0], lo[1], lo[2]], [hi[0], hi[1], hi[2]], [lo[0], hi[1], 0], [hi[0], lo[1], 0]];
+  // Position weich durch die Abtastpunkte, Farbe angehoben (show-data.js, wie die Fallstudien; Marc 02.12.: „viel zu dunkel“)
+  const tmp = new Float32Array(7);
   const live = (b, j, t, o) => {
-    const tt = Math.max(0, Math.min(duration, t));
-    const fp = Math.min(FP - 1.001, tt * posFps), a = Math.floor(fp), u = fp - a, i0 = 3 * (a * K + j), i1 = i0 + 3 * K;
-    o[0] = pos[i0] + (pos[i1] - pos[i0]) * u; o[1] = pos[i0 + 1] + (pos[i1 + 1] - pos[i0 + 1]) * u; o[2] = pos[i0 + 2] + (pos[i1 + 2] - pos[i0 + 2]) * u;
-    const fc = Math.min(FC - 1.001, tt * colFps), c = Math.floor(fc), w = fc - c, c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
-    if (!c0 && !c1) { o[3] = 0; return; }
-    // An- und Ausgehen weich über die Zwischenzeit; sonst Farbe überblenden
-    const p0 = c0 ? rgbOf(c0) : rgbOf(c1), p1 = c1 ? rgbOf(c1) : p0;
-    const r = p0[0] + (p1[0] - p0[0]) * w, g = p0[1] + (p1[1] - p0[1]) * w, bl = p0[2] + (p1[2] - p0[2]) * w, m = Math.max(r, g, bl, 1);
-    o[4] = (r / m) * 255; o[5] = (g / m) * 255; o[6] = (bl / m) * 255;
-    o[3] = unlift((m / 255) * (!c0 ? w : !c1 ? 1 - w : 1));
+    if (!sampleTrack(clip, j, t, tmp) && tmp[6] <= 0) { o[3] = 0; return; }
+    o[0] = tmp[0]; o[1] = tmp[1]; o[2] = tmp[2];
+    const m = Math.max(tmp[3], tmp[4], tmp[5], 1);
+    o[4] = (tmp[3] / m) * 255; o[5] = (tmp[4] / m) * 255; o[6] = (tmp[5] / m) * 255;
+    o[3] = unlift((m / 255) * tmp[6]);
     if (swing) sway(o, t, swing);
   };
   return { pts, fitPts, live, hold: duration, ...(n > K ? { offstageDrones: n - K } : {}), ...(caption ? { caption } : {}), ...extra };

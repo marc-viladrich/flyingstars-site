@@ -1,32 +1,71 @@
-// Ausschnitte aus echten FlyingStars-Showdateien (Format aus clips-export.py / showfolge-export.py im Hub-Ordner
-// flyingstars/31-shows-bokkenrijders-fruehling-2026-12-02): alle Spuren, Positionen posFps je Sekunde, Farben colFps je
-// Sekunde, ab dem zweiten Bild als Differenz. Positionen in Einheiten (größte Ausdehnung von x oder y = 2), Farben 0xRGB mit
-// 4 Bit je Kanal, 0 = aus. Geteilt von der Showfolge der Fallstudien (show-sequence.js) und dem Konfigurator (scenes/showclip.js).
+// Ausschnitte aus echten FlyingStars-Showdateien (clips-export.py / showfolge-export.py im Hub-Ordner
+// flyingstars/31-shows-bokkenrijders-fruehling-2026-12-02). Geteilt von der Showfolge der Fallstudien (show-sequence.js)
+// und dem Konfigurator (scenes/showclip.js).
+// Format 3 (02.12.2026, Runde 2): Positionen in Perspektive vom Publikum (wie die Kundenvorschau), ×q, Bild 0 absolut,
+// Bild 1 erste, ab Bild 2 zweite Differenz; Farben mit `bits` je Kanal, ab Bild 1 Differenzen. Format 1: Positionen ×q
+// mit ersten Differenzen, Farben 4 Bit je Kanal.
 
-/** Entpackt einen Ausschnitt: pos [Bild][Spur][xyz], col [Bild][Spur]. */
+/** Entpackt einen Ausschnitt: pos [Bild][Spur][xyz] in Einheiten, col [Bild][Spur] als 0xRRGGBB (0 = aus). */
 export function unpackClip(d) {
-  const K = d.tracks, FP = d.p.length / (3 * K), FC = d.c.length / K;
+  const K = d.tracks, FP = d.p.length / (3 * K), FC = d.c.length / K, S = 3 * K;
   const pos = new Float32Array(d.p.length), col = new Int32Array(d.c.length);
-  for (let i = 0; i < d.p.length; i++) pos[i] = i < 3 * K ? d.p[i] : pos[i - 3 * K] + d.p[i];
+  if (d.fmt === 3) {
+    // zweite Differenzen zurück: v = erste Differenz, läuft mit
+    const v = new Float64Array(S);
+    for (let i = 0; i < S && i < d.p.length; i++) pos[i] = d.p[i];
+    for (let i = S; i < 2 * S && i < d.p.length; i++) { v[i - S] = d.p[i]; pos[i] = pos[i - S] + v[i - S]; }
+    for (let i = 2 * S; i < d.p.length; i++) { const k = i % S; v[k] += d.p[i]; pos[i] = pos[i - S] + v[k]; }
+  } else for (let i = 0; i < d.p.length; i++) pos[i] = i < S ? d.p[i] : pos[i - S] + d.p[i];
   for (let i = 0; i < d.c.length; i++) col[i] = i < K ? d.c[i] : col[i - K] + d.c[i];
   for (let i = 0; i < pos.length; i++) pos[i] /= d.q;
-  return { id: d.id, K, FP, FC, posFps: d.posFps, colFps: d.colFps, duration: d.duration, box: d.box.map((p) => p.map((v) => v / d.q)), lit: d.lit, pos, col };
+  // Farben auf 8 Bit je Kanal bringen
+  const bits = d.fmt === 3 ? d.bits : 4, m = (1 << bits) - 1, f = 255 / m;
+  for (let i = 0; i < col.length; i++) {
+    const c = col[i];
+    col[i] = c ? (Math.round(((c >> (2 * bits)) & m) * f) << 16) | (Math.round(((c >> bits) & m) * f) << 8) | Math.round((c & m) * f) : 0;
+  }
+  // Verstärkung je Ausschnitt: das 95. Perzentil der hellsten Kanäle leuchtender Drohnen wird voll hell (höchstens ×3).
+  // Linear, damit Kontraste (Porträts, LED-Wand) bleiben; gedimmte Motive (Dinosaurier, Revolver) werden hell.
+  const peaks = [];
+  for (let i = 0; i < col.length; i += 7) { const c = col[i]; if (c) peaks.push(Math.max((c >> 16) & 255, (c >> 8) & 255, c & 255)); }
+  peaks.sort((x, y) => x - y);
+  const p95 = peaks.length ? peaks[Math.floor(peaks.length * 0.95)] : 255, gain = Math.min(3, 255 / Math.max(40, p95));
+  return { id: d.id, K, FP, FC, posFps: d.posFps, colFps: d.colFps, duration: d.duration, box: d.box.map((p) => p.map((v) => v / d.q)), lit: d.lit, gain, pos, col };
 }
 
-export const rgbOf = (c) => [((c >> 8) & 15) * 17, ((c >> 4) & 15) * 17, (c & 15) * 17];
+export const rgbOf = (c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
 
 /**
- * Zustand von Spur j zur Zeit t (s, im Ausschnitt geklemmt) nach out: [x, y, z, r, g, b, a]. Positionen linear zwischen den
- * Abtastpunkten, Farbe überblendet, An- und Ausgehen weich (a 0 … 1). Gibt false zurück, wenn die Drohne aus ist.
+ * Helligkeit für den Bildschirm. Die Showdateien geben LED-Werte; viele Motive laufen bewusst gedimmt (Dinosaurier, Revolver),
+ * am Himmel leuchtet eine Drohne trotzdem hell (Marc, 02.12.2026: „zu dunkel … ich verstehe nicht warum“). Erst die lineare
+ * Verstärkung des Ausschnitts (gain, unpackClip), dann ein sanfter Exponent 0,85 auf die hellste Komponente.
+ * Schreibt die Farbe nach out[3..5].
+ */
+export function lifted(r, g, b, out, gain = 1) {
+  r *= gain; g *= gain; b *= gain;
+  const m = Math.max(r, g, b, 1), k = m >= 255 ? 255 / m : (Math.pow(m / 255, 0.85) * 255) / m;
+  out[3] = Math.min(255, r * k); out[4] = Math.min(255, g * k); out[5] = Math.min(255, b * k);
+}
+
+// Catmull-Rom: weiche Bewegung durch die Abtastpunkte (lineare Stücke ruckeln bei jedem Knick, Marc: „stockig“)
+const cr = (p0, p1, p2, p3, u) => {
+  const u2 = u * u, u3 = u2 * u;
+  return 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (3 * p1 - p0 - 3 * p2 + p3) * u3);
+};
+
+/**
+ * Zustand von Spur j zur Zeit t (s, im Ausschnitt geklemmt) nach out: [x, y, z, r, g, b, a]. Positionen weich durch die
+ * Abtastpunkte, Farbe überblendet (angehoben, siehe lifted), An- und Ausgehen weich (a 0 … 1). false = aus.
  */
 export function sampleTrack(clip, j, t, out) {
   const { K, FP, FC, posFps, colFps, duration, pos, col } = clip, tt = Math.max(0, Math.min(duration, t));
-  const fp = Math.min(FP - 1, tt * posFps), a = Math.min(FP - 2, Math.floor(fp)), u = fp - a, i0 = 3 * (a * K + j), i1 = i0 + 3 * K;
-  out[0] = pos[i0] + (pos[i1] - pos[i0]) * u; out[1] = pos[i0 + 1] + (pos[i1 + 1] - pos[i0 + 1]) * u; out[2] = pos[i0 + 2] + (pos[i1 + 2] - pos[i0 + 2]) * u;
+  const fp = Math.min(FP - 1, tt * posFps), a = Math.min(FP - 2, Math.floor(fp)), u = fp - a, S = 3 * K;
+  const i1 = 3 * (a * K + j), i0 = a > 0 ? i1 - S : i1, i2 = i1 + S, i3 = a + 2 < FP ? i2 + S : i2;
+  for (let d = 0; d < 3; d++) out[d] = cr(pos[i0 + d], pos[i1 + d], pos[i2 + d], pos[i3 + d], u);
   const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc)), w = fc - c, c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
   if (!c0 && !c1) { out[6] = 0; return false; }
   const p0 = rgbOf(c0 || c1), p1 = rgbOf(c1 || c0);
-  for (let d = 0; d < 3; d++) out[3 + d] = p0[d] + (p1[d] - p0[d]) * w;
+  lifted(p0[0] + (p1[0] - p0[0]) * w, p0[1] + (p1[1] - p0[1]) * w, p0[2] + (p1[2] - p0[2]) * w, out, clip.gain ?? 1);
   out[6] = !c0 ? w : !c1 ? 1 - w : 1;
   return true;
 }

@@ -12,6 +12,8 @@ for(const id of process.argv.slice(2)){
   const source=records.find(r=>r.id===id);if(!source)throw Error('unbekannt: '+id);
   for(const locale of ['en','nl']){
     const tid=id.replace('/',`/${locale}/`),target=records.find(r=>r.id===tid);
+    // neue Sprachdatei ohne Nachweis: leerer Nachweis, alle Felder gelten als mit dieser Änderung geprüft
+    if(!target.data.translationEvidence)target.data.translationEvidence={version:CONTRACT_VERSION,addressing:ADDRESSING,locale,sourceFingerprint:'',fields:[]};
     const {result,needed}=prepareLocale(site.sourceFor(id).schema,source.data,target.data,locale,dependencies);
     const old=new Map((target.data.translationEvidence?.fields??[]).map(f=>[f.address,f]));
     const fields=result.fields.map(({address,sourceFingerprint,targetFingerprint})=>({address,sourceFingerprint,targetFingerprint,status:needed.includes(address)?'reviewed':(old.get(address)?.status??'reviewed')}));

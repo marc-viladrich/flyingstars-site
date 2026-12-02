@@ -102,6 +102,7 @@
           "alt": "De duivel",
           "caption": "De duivel"
         },
+        "scene": "b16",
         "_key": "k_3fafc607ad09eaf5b4ab"
       },
       {
@@ -113,6 +114,7 @@
           "alt": "Finale boven het podium",
           "caption": "Finale boven het podium"
         },
+        "scene": "b19",
         "_key": "k_0ec459d7bac2ec0d7a01"
       },
       {
@@ -124,6 +126,7 @@
           "alt": "Schedel met hoge hoed",
           "caption": "Schedel met hoge hoed"
         },
+        "scene": "b01",
         "_key": "k_291b00dac6ccc6405326"
       },
       {
@@ -135,6 +138,7 @@
           "alt": "Het publiek pakt de telefoons",
           "caption": "Het publiek pakt de telefoons"
         },
+        "scene": "b09",
         "_key": "k_9560db4f03836fbf7224"
       }
     ],

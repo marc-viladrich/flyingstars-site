@@ -102,6 +102,7 @@
           "alt": "The Devil",
           "caption": "The Devil"
         },
+        "scene": "b16",
         "_key": "k_3fafc607ad09eaf5b4ab"
       },
       {
@@ -113,6 +114,7 @@
           "alt": "Finale above the stage",
           "caption": "Finale above the stage"
         },
+        "scene": "b19",
         "_key": "k_0ec459d7bac2ec0d7a01"
       },
       {
@@ -124,6 +126,7 @@
           "alt": "Skull with a top hat",
           "caption": "Skull with a top hat"
         },
+        "scene": "b01",
         "_key": "k_291b00dac6ccc6405326"
       },
       {
@@ -135,6 +138,7 @@
           "alt": "The audience reaches for their phones",
           "caption": "The audience reaches for their phones"
         },
+        "scene": "b09",
         "_key": "k_9560db4f03836fbf7224"
       }
     ],
