@@ -69,6 +69,7 @@ export const KLASSE_KATALOG = {
  */
 export const STUFE_EIGEN = {
   // 02.12.2026: Ausschnitte aus echten FlyingStars-Shows (scenes/showclip.js), in 3D und 3D+ ab 300 bzw. 600
+  equalizer: ['3D', 'ein Raster, die Balken springen im Takt'],
   dinosaurier: ['3D', 'Originalspuren der Frühlingsshow'],
   eulenaugen: ['3D', 'Lichtbild aus der Frühlingsshow'],
   quallen: ['3D', 'Originalspuren der Frühlingsshow'],

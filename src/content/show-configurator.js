@@ -329,6 +329,7 @@ return  [
     motif('riesenrad', t('showConfigurator.ferrisWheel'), v('wheel2d', t('showConfigurator.aFerrisWheelTurnsItsGondolasHangStill')), v('wheel3d', t('showConfigurator.theFerrisWheelIn3dTheGondolasLightUp')), v('wheelStory', t('showConfigurator.aFerrisWheelTakesShapeAndTurnsAStarBlooms'))),
     // Runde 11b (FSK-029): Schallfeld zwischen zwei Lautsprechern (Konzert) ab 600 (Runde 11c, vorher 900), dieselbe Fassung wie in Kultur
     ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }), // scenes/gross/schallfeld.js
+    motif('equalizer', t('showConfigurator.showclip.equalizer'), v('equalizer2d', t('showConfigurator.showclip.equalizer2d')), v('equalizer3d', t('showConfigurator.showclip.equalizer3d')), v('equalizerStory', t('showConfigurator.showclip.equalizerStory'))), // Bühne auf dem Stadtfest
     catalogMotif('autoscooter', 'festival', t, locale),
     catalogMotif('bierkrug', 'festival', t, locale),
     catalogMotif('cocktail', 'festival', t, locale),
@@ -418,6 +419,8 @@ return  [
   { id: 'kultur', label: t('showConfigurator.culture'), motifs: [
     // Runde 9: die Harfe (Licht zupft die Saiten) eröffnet Kultur, das Buch folgt
     motif('noten', t('packageDetails.music'), v('notes2d', t('showConfigurator.twoNotesWeighInTime')), v('harpHorizon', t('showConfigurator.aHarpLightPlucksTheStringsNotesRise')), v('harpStory', t('showConfigurator.theStringsSoundNTheNotesFlyNOfThem'))),
+    // 02.12.2026 (Marc: die Lautstärke-Animation mit den Balken, Katalog Nr. 219): Equalizer aus Licht (scenes/equalizer.js)
+    motif('equalizer', t('showConfigurator.showclip.equalizer'), v('equalizer2d', t('showConfigurator.showclip.equalizer2d')), v('equalizer3d', t('showConfigurator.showclip.equalizer3d')), v('equalizerStory', t('showConfigurator.showclip.equalizerStory'))),
     // Runde 11b (große Motive, FSK-090): Orgel als Steigerung der Harfe, direkt dahinter, 3D und 3D+ ab 500 (Runde 11c, vorher 600); in 3D+ werden
     // die Notenlinien zu Pfeifen, der Notenschlüssel zum Gehäuse und die fünf Noten zu den Kränzen der Türme (gleiche Teile)
     ab(motif('orgel', t('showConfigurator.organ'), null, v('organ3d', t('showConfigurator.organ3dCaption')), v('organStory', t('showConfigurator.organStoryCaption')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }), // scenes/gross/orgel.js

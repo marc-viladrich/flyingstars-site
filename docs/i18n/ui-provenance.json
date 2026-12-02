@@ -1,4 +1,12 @@
 [
+  {"key":"showConfigurator.showclip.equalizer","locale":"en","origin":"machine-new","components":["src/content/show-configurator.js"]},
+  {"key":"showConfigurator.showclip.equalizer","locale":"nl","origin":"machine-new","components":["src/content/show-configurator.js"]},
+  {"key":"showConfigurator.showclip.equalizer2d","locale":"en","origin":"machine-new","components":["src/content/show-configurator.js"]},
+  {"key":"showConfigurator.showclip.equalizer2d","locale":"nl","origin":"machine-new","components":["src/content/show-configurator.js"]},
+  {"key":"showConfigurator.showclip.equalizer3d","locale":"en","origin":"machine-new","components":["src/content/show-configurator.js"]},
+  {"key":"showConfigurator.showclip.equalizer3d","locale":"nl","origin":"machine-new","components":["src/content/show-configurator.js"]},
+  {"key":"showConfigurator.showclip.equalizerStory","locale":"en","origin":"machine-new","components":["src/content/show-configurator.js"]},
+  {"key":"showConfigurator.showclip.equalizerStory","locale":"nl","origin":"machine-new","components":["src/content/show-configurator.js"]},
   {"key":"showConfigurator.showclip.dragonCaption","locale":"en","origin":"machine-new","components":["src/content/show-configurator.js"]},
   {"key":"showConfigurator.showclip.dragonCaption","locale":"nl","origin":"machine-new","components":["src/content/show-configurator.js"]},
   {"key":"showConfigurator.showclip.dino","locale":"en","origin":"machine-new","components":["src/content/show-configurator.js"]},

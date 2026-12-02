@@ -2014,6 +2014,26 @@
     "en": "A dragon rises, circles and breathes fireworks",
     "nl": "Een draak stijgt op, cirkelt en spuwt vuurwerk"
   },
+  "showConfigurator.showclip.equalizer": {
+    "de": "Equalizer",
+    "en": "Equalizer",
+    "nl": "Equalizer"
+  },
+  "showConfigurator.showclip.equalizer2d": {
+    "de": "Ein Equalizer aus Licht, die Balken springen im Takt",
+    "en": "An equalizer made of light, its bars jump to the beat",
+    "nl": "Een equalizer van licht, de balken springen op de maat"
+  },
+  "showConfigurator.showclip.equalizer3d": {
+    "de": "Der Equalizer in 3D, die Balken springen im Takt",
+    "en": "The equalizer in 3D, its bars jump to the beat",
+    "nl": "De equalizer in 3D, de balken springen op de maat"
+  },
+  "showConfigurator.showclip.equalizerStory": {
+    "de": "Die Musik wird sichtbar: Balken im Takt, ein Lichtpuls läuft darüber",
+    "en": "The music becomes visible: bars on the beat, a pulse of light runs across",
+    "nl": "De muziek wordt zichtbaar: balken op de maat, een lichtpuls loopt erover"
+  },
   "showConfigurator.showclip.dragonCaption": {
     "de": "Ein Drache windet sich in 3D durch den Himmel",
     "en": "A dragon winds its way through the sky in 3D",
