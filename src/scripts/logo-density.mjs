@@ -53,3 +53,26 @@ export async function searchDensityIndex(countAt, auto, { stopped = () => false,
   const index = densityIndexFromCounts(counts, auto);
   return { index: index ?? 0, counts };
 }
+
+/**
+ * 02.12. (Marc: „erst nach einer deutlich spürbaren Verzögerung, teilweise an die fünf Sekunden, sieht man die Liniendichte“):
+ * dieselbe Regel wie searchDensityIndex, aber in zwei parallelen Runden statt einer Kette von Einzelmessungen. Die erste
+ * Runde (FIRST_ROUND) braucht die Automatik nicht und startet darum schon beim Hochladen, neben der Berechnung des Logos
+ * (logo-mode.js → primeDensity rechnet Stufe 0 und damit den gemeinsamen ersten Durchgang vor). Die zweite misst alles zwischen der letzten Stufe unter und der ersten Stufe über der Automatik,
+ * dazu die untere Nachbarin; alle Messungen einer Runde laufen gleichzeitig (countAt begrenzt selbst die Zahl der Worker).
+ * Ergebnis wie densityIndexFromCounts über diesen Bereich; bei monotoner Kurve dieselbe Stufe wie die Kettensuche.
+ */
+export const FIRST_ROUND = [0, 5, 10, 15];
+export async function searchDensityParallel(countAt, auto, { stopped = () => false, counts = {} } = {}) {
+  const at = (i) => (counts[i] != null ? counts[i] : (stopped() ? Promise.reject(new Error("stopped")) : Promise.resolve(countAt(i)).then((c) => (counts[i] = c))));
+  const round = (list) => Promise.all([...new Set(list)].filter((i) => i >= 0 && i < DENSITIES.length).map(at));
+  await round(FIRST_ROUND);
+  if (counts[0] >= auto) return { index: 0, counts };
+  const known = Object.keys(counts).map(Number).sort((a, b) => a - b);
+  const hi = known.find((i) => counts[i] >= auto) ?? DENSITIES.length - 1, lo = known.filter((i) => counts[i] < auto).at(-1) ?? 0;
+  await round(Array.from({ length: hi - lo + 2 }, (_, k) => lo - 1 + k));
+  // Stimmt die Kurve stellenweise nicht (eine Stufe über hi braucht weniger), sichert eine Nachbarin die Regel ab
+  let index = densityIndexFromCounts(counts, auto);
+  if (index == null) { await round([hi + 1]); index = densityIndexFromCounts(counts, auto); }
+  return { index: index ?? 0, counts };
+}

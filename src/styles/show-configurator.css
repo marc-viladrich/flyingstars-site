@@ -365,6 +365,12 @@ fieldset.cfg-tool { margin: 0; padding: 0; border: 0; min-width: 0; }
 .cfg-density-risk { display: block; margin-top: var(--space-1); color: var(--logo-coral); font-size: var(--text-xs); }
 .cfg-density-risk[hidden] { display: none; }
 #cfg-detail { --track: linear-gradient(90deg, var(--logo-coral) 0 14%, var(--line-soft) 14%, var(--muted) 100%); }
+/* 02.12.: während die Reglerstufe des automatischen Bilds gemessen wird, ist der Griff unsichtbar (statt links zu stehen) und
+   blendet an seiner Stelle ein */
+#cfg-detail::-webkit-slider-thumb { transition: opacity var(--dur-standard) var(--ease-default); }
+#cfg-detail::-moz-range-thumb { transition: opacity var(--dur-standard) var(--ease-default); }
+#cfg-detail.is-measuring::-webkit-slider-thumb { opacity: 0; }
+#cfg-detail.is-measuring::-moz-range-thumb { opacity: 0; }
 @media (--nav-expanded) { .cfg.is-logomode { grid-template-columns: clamp(22.5rem, 30vw, 36rem) minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .cfg-over-card { transition: none; } }
 /* im Logo-Anlass: Paketname der Empfehlung ohne Preis (der gilt der ganzen Show), dazu „Dieses Logo in der Show verwenden“;

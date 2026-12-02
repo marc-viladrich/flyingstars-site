@@ -13,7 +13,7 @@ import { colourRuns, targetKey, selectedPoints, widenSelection, selectElement, s
 import { nearestHit, rectUnits } from "./logo-v10/pick.mjs";
 import { bindRubberBand } from "./logo-v10/rubber-band.mjs";
 import { cleanRows } from "./logo-rows.mjs";
-import { DENSITIES, searchDensityIndex } from "./logo-density.mjs";
+import { DENSITIES, searchDensityParallel } from "./logo-density.mjs";
 import { isLandmark, landmarkFormation, landmarkSession, landmarkDensity, landmarkSvg } from "./logo-landmark.mjs";
 
 // Runde 14: Beispiele, die ein Wahrzeichen sind (Bremen = Bremer Schlüssel des Stadtfests), rechnen nicht im Konverter.
@@ -54,11 +54,26 @@ export async function customerLogos(n) {
  * Eine Sitzung je hochgeladener Datei. opts: { flex: 'auto'|'strict'|'medium'|'flexible', density?: Zahl }.
  * formation(n) → Punkte [{ x, y, c: [r, g, b] }] mit meta { n, wanted, over, … } (Farben schon für den Nachthimmel).
  */
+/** 02.12.: Raster und Beispiel-Optionen einmal je Datei. Jede Sitzung (das Logo selbst und jede Messung der Reglerstufe)
+ * rasterte sonst die Datei neu im Hauptthread und bremste so das sichtbare Logo. Die Raster werden nur gelesen und beim
+ * Senden an den Worker kopiert. */
+const shared = new WeakMap();
+function sharedFor(file) {
+  if (!shared.has(file)) {
+    const inner = exampleRaster(file), sizes = new Map();
+    let options;
+    shared.set(file, {
+      raster: (f, size) => { if (!sizes.has(size)) { const r = inner(f, size); r.catch(() => sizes.delete(size)); sizes.set(size, r); } return sizes.get(size); },
+      options: () => (options ??= exampleOptions(file).catch((e) => { options = null; throw e; })),
+    });
+  }
+  return shared.get(file);
+}
 export function logoSession(file, init = {}) {
   if (landmarkFiles.has(file)) return landmarkSession(landmarkFiles.get(file), init);
-  const raster = exampleRaster(file);
+  const { raster, options: sharedOptions } = sharedFor(file);
   let defaultOptions, disposed = false;
-  const defaults = () => defaultOptions ??= exampleOptions(file);
+  const defaults = () => defaultOptions ??= sharedOptions();
   let base = {};
   let opts = { flex: "auto", part: "auto", ...init }, inst = null, removed = [];
   if (opts.density == null) delete opts.density;
@@ -223,9 +238,40 @@ export async function preparedDensity(id, n) {
  * denselben Umrechnungen, die eine Stufe von Hand auslöst (logoSession mit density). removed: die Entfernungen der Sitzung.
  * Für eigene Logos und geänderte Beispiele; rechnet im Hintergrund, eine Umrechnung zur Zeit.
  */
-export async function effectiveDensity(file, n, auto, { removed = [], stopped = () => false, counts = {} } = {}) {
-  return searchDensityIndex(async (i) => {
-    const s = logoSession(file, { flex: "auto", part: "auto", density: DENSITIES[i] });
-    try { s.setRemoved(removed); return (await s.formation(n)).length; } finally { s.dispose(); }
-  }, auto, { stopped, counts });
+export async function effectiveDensity(file, n, auto, { removed = [], stopped = () => false } = {}) {
+  const store = densityStore(file, n, removed);
+  return searchDensityParallel((i) => measureDensity(store, file, n, removed, i), auto, { stopped, counts: store.counts });
+}
+/** 02.12.: Messungen je Datei, Drohnenzahl und Entfernungen. Eine laufende Messung wird geteilt, nie doppelt gestartet; höchstens
+ * MEASURE_WORKERS Umrechnungen gleichzeitig (neben der Berechnung des Logos selbst). */
+const densityStores = new WeakMap(), MEASURE_WORKERS = 4;
+let measuring = 0; const queue = [];
+function densityStore(file, n, removed) {
+  if (!densityStores.has(file)) densityStores.set(file, new Map());
+  const byKey = densityStores.get(file), key = JSON.stringify([n, removed.map((r) => [r.erase ? 1 : 0, r.anchors])]);
+  if (!byKey.has(key)) byKey.set(key, { counts: {}, pending: new Map() });
+  return byKey.get(key);
+}
+function measureDensity(store, file, n, removed, i) {
+  if (store.counts[i] != null) return Promise.resolve(store.counts[i]);
+  if (!store.pending.has(i)) {
+    const p = new Promise((resolve, reject) => queue.push({ file, cancel: () => { store.pending.delete(i); reject(new Error("stopped")); }, run: async () => {
+      const s = logoSession(file, { flex: "auto", part: "auto", density: DENSITIES[i] });
+      try { s.setRemoved(removed); store.counts[i] = (await s.formation(n)).length; resolve(store.counts[i]); }
+      catch (e) { reject(e); } finally { s.dispose(); store.pending.delete(i); measuring--; pump(); }
+    } }));
+    store.pending.set(i, p);
+    pump();
+  }
+  return store.pending.get(i);
+}
+function pump() { while (measuring < MEASURE_WORKERS && queue.length) { measuring++; void queue.shift().run(); } }
+/** Vorlauf beim Hochladen, neben der Berechnung des Logos (die Automatik braucht er nicht). */
+export function primeDensity(file, n, removed = []) {
+  // ein neues Logo: noch nicht begonnene Messungen eines anderen fallen weg (laufende enden nach rund einer Sekunde)
+  for (const q of queue.splice(0)) if (q.file === file) queue.push(q); else q.cancel();
+  const store = densityStore(file, n, removed);
+  // nur Stufe 0: sie rechnet den gemeinsamen ersten Durchgang (logo-formation.js → sharedFirst) neben dem Logo vor. Die
+  // ganze erste Runde vorab kostete das sichtbare Logo gemessen 0,5–1 s (4 Leistungskerne), Stufe 0 allein 0,1–0,3 s.
+  measureDensity(store, file, n, removed, 0).catch(() => {});
 }

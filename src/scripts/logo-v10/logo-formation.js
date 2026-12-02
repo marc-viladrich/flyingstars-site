@@ -2,6 +2,7 @@
 import { contentPipeline, mapPoint } from './content-fit.mjs';
 import { rasterizeFile } from './raster.js';
 import { fitToShow } from './formation-core.mjs';
+const sharedFirst=new WeakMap();
 export function logoFormations(file,{opts={},raster=rasterizeFile}={}) {
  opts={...opts};
  const spawn=()=>{const w=new Worker(new URL('./logo-worker.js',import.meta.url),{type:'module'}),waiting=new Map();let seq=0;
@@ -27,7 +28,16 @@ export function logoFormations(file,{opts={},raster=rasterizeFile}={}) {
    if(debounceMs)await new Promise(resolve=>setTimeout(resolve,debounceMs));
    if(disposed||version!==v||job!==mine)throw new Error('stopped');
    const W=mine.worker=spawn();
-   const out=await contentPipeline(size=>size===512?first:raster(file,size),async(image,o)=>(await W.ask({image,opts:o})).result,{...opts,...removal,drones:n},{sourceLong});
+   // 02.12.: Bei einer Handstufe ist der erste Durchgang die Automatik ohne Dichte (contentPipeline, manualAuto), für jede
+   // Stufe derselbe. Ihn teilen alle Sitzungen derselben Datei (Messung der Reglerstufe: bis zu sieben Stufen je Logo).
+   const ask=async(image,o)=>(await W.ask({image,opts:o})).result;
+   const out=await contentPipeline(size=>size===512?first:raster(file,size),(image,o)=>{
+    if(o.density!==undefined||o.probe!==false||opts.density==null||image!==first)return ask(image,o);
+    if(!sharedFirst.has(file))sharedFirst.set(file,new Map());
+    const byKey=sharedFirst.get(file),key=JSON.stringify(o);
+    if(!byKey.has(key)){const p=ask(image,o);p.catch(()=>byKey.delete(key));byKey.set(key,p);}
+    return byKey.get(key);
+   },{...opts,...removal,drones:n},{sourceLong});
    if(disposed||version!==v||job!==mine){W.kill();throw new Error('stopped');}
    server?.kill();server=W;passes=out.passes;mine.worker=null;
    return pack(out.result,n,passes.at(-1));

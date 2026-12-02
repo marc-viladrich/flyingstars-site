@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { DENSITIES, densityIndexFromCounts, searchDensityIndex } from './logo-density.mjs';
+import { DENSITIES, densityIndexFromCounts, searchDensityIndex, searchDensityParallel, FIRST_ROUND } from './logo-density.mjs';
 
 const dir = new URL('../../public/media/logo-modus/beispiele/', import.meta.url);
 const ids = JSON.parse(fs.readFileSync(new URL('sizes.json', dir))).map((x) => x.id);
@@ -27,6 +27,26 @@ test('Suche: wenige Messungen, ein Schritt nach unten nie über der Automatik (a
     if (index > 0) assert.ok(counts[index - 1] <= auto, `${name} ${auto}: Stufe ${index - 1} braucht ${counts[index - 1]}`);
     assert.ok(index >= 0 && index < DENSITIES.length);
   }
+});
+
+test('Parallele Suche (02.12.): so gut wie die Kettensuche, höchstens zwei Runden nach der ersten', async () => {
+  const curves = { linear: (i) => 20 + 30 * i, flat: (i) => Math.min(260, 40 + 40 * i), steep: (i) => 40 * 1.35 ** i, cupra: (i) => [55, 70, 91, 115, 181, 200, 215, 232, 262, 262, 290, 320, 350, 380, 400, 430, 470, 520, 560][i] };
+  for (const [name, f] of Object.entries(curves)) for (let auto = 30; auto <= 600; auto += 7) {
+    const chain = await searchDensityIndex(async (i) => f(i), auto);
+    let rounds = 0, inFlight = 0;
+    const parallel = await searchDensityParallel(async (i) => { if (!inFlight++) rounds++; await new Promise((r) => setTimeout(r, 1)); inFlight--; return f(i); }, auto);
+    // gleiche Stufe, oder bei einem Plateau (mehrere Stufen brauchen gleich viele Drohnen) eine gleich gute
+    assert.equal(Math.abs(f(parallel.index) - auto), Math.abs(f(chain.index) - auto), `${name} ${auto}: parallel ${parallel.index}, Kette ${chain.index}`);
+    if (parallel.index > 0) assert.ok(parallel.counts[parallel.index - 1] <= auto);
+    assert.ok(rounds <= 3, `${name} ${auto}: ${rounds} Runden`);
+  }
+});
+
+test('Parallele Suche: Messungen der ersten Runde aus dem Vorlauf werden übernommen, nicht wiederholt', async () => {
+  const counts = Object.fromEntries(FIRST_ROUND.map((i) => [i, 20 + 30 * i]));
+  const asked = [];
+  await searchDensityParallel(async (i) => { asked.push(i); return 20 + 30 * i; }, 200, { counts });
+  assert.ok(asked.every((i) => !FIRST_ROUND.includes(i)), `wiederholt: ${asked}`);
 });
 
 for (const id of ids) test(`Beispiel ${id}: gemessene Stufe je Drohnenstufe, ein Schritt nach unten ≤ Automatik`, () => {

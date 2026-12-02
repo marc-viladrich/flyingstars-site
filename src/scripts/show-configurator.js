@@ -352,6 +352,9 @@ if (form) {
     }
     session ??= mod.logoSession(source.file, logoOptions());
     sessionAnchor = n;
+    // 02.12.: im Automatikzustand die Messung der Reglerstufe schon jetzt beginnen, neben der Berechnung des Logos
+    // (Beispiele ohne Entfernungen haben ihre Stufe vorberechnet)
+    if (detailAuto.getAttribute("aria-pressed") === "true" && !(source.example && !session.removed.length)) mod.primeDensity(source.file, n, session.removed);
     const activeSession = session, version = logoVer;
     // Prepared examples carry the converter density; edited logos use the worker.
     let pts;
@@ -862,7 +865,7 @@ if (form) {
   const file = $("#cfg-file"), upload = $("#cfg-upload"), off = $("#cfg-logo-off");
   function dropLogo() {
     logo = null; logoId++; session?.dispose(); session = null; sessionAnchor = null; lastLogoPts = null; logoVer = 0;
-    densityJob++; detail.removeAttribute("aria-busy"); detail.style.opacity = "";
+    densityJob++; detail.removeAttribute("aria-busy"); detail.classList.remove("is-measuring");
     overClosed = false; editor?.reset(); $("#cfg-over-card").hidden = true; drawCount(null);
     if (minimapURL) URL.revokeObjectURL(minimapURL); minimapURL = null; drawLogoMode();
     if (logoURL) URL.revokeObjectURL(logoURL);
@@ -1080,12 +1083,15 @@ if (form) {
       // runterschiebe, steigt die Drohnenanzahl“): während der Messung steht der Griff vorläufig ganz unten statt auf seiner
       // alten Stelle (Mitte). Wer vorher schiebt, kann nur nach oben (mehr Detail, mehr Drohnen); die Messung selbst beginnt
       // mit Stufe 0 und ist bei Wappen damit nach einer Umrechnung fertig (logo-density.mjs)
+      // 02.12. (Marc: „geht zuerst ganz nach links … erst nach einer deutlich spürbaren Verzögerung“): der Griff ist während
+      // der Messung unsichtbar (is-measuring) statt links zu stehen, und erscheint gleich an seiner Stelle; gemessen wird
+      // parallel und mit Vorlauf ab dem Hochladen (logo-density.mjs → searchDensityParallel)
       detail.value = "0";
-      detail.setAttribute("aria-busy", "true"); detail.style.opacity = "0.45";
+      detail.setAttribute("aria-busy", "true"); detail.classList.add("is-measuring");
       index = await mod.effectiveDensity(source.file, n, auto, { removed: session?.removed ?? [], stopped: () => !live() }).then((x) => x.index, () => null);
     }
     if (job !== densityJob) return;
-    detail.removeAttribute("aria-busy"); detail.style.opacity = "";
+    detail.removeAttribute("aria-busy"); detail.classList.remove("is-measuring");
     if (!live()) return;
     if (index != null) detail.value = String(index);
     drawRisk();
