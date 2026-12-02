@@ -131,6 +131,10 @@
         "_key": "k_46a2b3474e60cd1eb8bd"
       }
     ],
+    "sequence": {
+      "src": "/media/projekte/fruehlingsfest-essen/showfolge.json",
+      "text": "Für diese Show durften unsere Designer*innen frei gestalten. Die Bilder stammen aus der Showdatei, Drohne für Drohne. Zwischen zwei Bildern fliegt jede Drohne von ihrem Platz im einen Bild zu ihrem Platz im nächsten."
+    },
     "gallery": [
       {
         "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
@@ -160,15 +164,75 @@
     "portrait": false,
     "setlist": [
       {
-        "title": "Storyboard",
+        "title": "Showfolge",
         "items": [
           {
-            "_key": "k_9ff78bd4bca3b064dd30",
-            "value": "FlyingStars-Farben in der Dämmerung"
+            "_key": "k_f3cc13f020bb76ce1f85",
+            "value": "Drache"
           },
           {
-            "_key": "k_d21f5642687282c6c03a",
-            "value": "Frei entworfene, bewegte Formen"
+            "_key": "k_7e5319311a3778afe70d",
+            "value": "LED-Wand mit Farbflächen"
+          },
+          {
+            "_key": "k_7b44cf5818f0e2db5dbe",
+            "value": "Gesicht im LED-Raster"
+          },
+          {
+            "_key": "k_c7dbfe955311b5936e9f",
+            "value": "Spiralgalaxie"
+          },
+          {
+            "_key": "k_b8e39dbe915174dcc361",
+            "value": "Grüner Dinosaurierkopf"
+          },
+          {
+            "_key": "k_34a9ccd1b72cee777e35",
+            "value": "Kreis mit Farbmasken"
+          },
+          {
+            "_key": "k_4e92c263dcd958d289ba",
+            "value": "Mandala"
+          },
+          {
+            "_key": "k_ef294ee4af98f1715c9f",
+            "value": "Kolibri"
+          },
+          {
+            "_key": "k_7633fbe2881c3bf08708",
+            "value": "Tigeraugen"
+          },
+          {
+            "_key": "k_f0e84db4fb4fd444d0ff",
+            "value": "Eulenaugen"
+          },
+          {
+            "_key": "k_121770f3dcf782604a80",
+            "value": "Porträt mit Blitz"
+          },
+          {
+            "_key": "k_75fbc192eee2fbeb109e",
+            "value": "Porträt mit Schnurrbart"
+          },
+          {
+            "_key": "k_581aabee42074fce4592",
+            "value": "Seifenblasen"
+          },
+          {
+            "_key": "k_eaf477c3512afa4a426a",
+            "value": "Quallen"
+          },
+          {
+            "_key": "k_d5850e0969511ee91332",
+            "value": "Revolver mit Rose"
+          },
+          {
+            "_key": "k_aab3648ec2d2829ea950",
+            "value": "Dinosaurier mit offenem Maul"
+          },
+          {
+            "_key": "k_a6b006c66302de2c1996",
+            "value": "FlyingStars-Logo"
           }
         ],
         "_key": "k_5b88bf0a302811e9b2a5"

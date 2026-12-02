@@ -56,6 +56,12 @@ export const projectShowcaseSchema = z.object({
     title: fieldPolicy(z.string().min(1), 'translatable'),
     text: fieldPolicy(z.string().min(1), 'translatable'),
   }).optional(),
+  // Showfolge aus der echten Showdatei (scripts/showfolge-export.mjs): ersetzt die Liste „Was am Himmel zu sehen war“ durch
+  // eine Bühne mit Karten. Die Namen der Bilder liefert die letzte Setlist-Gruppe, Eintrag für Eintrag (übersetzbar).
+  sequence: z.object({
+    src: fieldPolicy(z.string().regex(/^\/media\/projekte\/[a-z0-9-]+\/showfolge\.json$/), 'shared'),
+    text: fieldPolicy(z.string().min(1), 'translatable'),
+  }).optional(),
   gallery: z.array(photograph).default([]),
   portrait: grouped('Showdaten', fieldPolicy(z.boolean().default(false), 'shared')),
   setlist: z.array(z.object({ title: fieldPolicy(z.string().min(1), 'translatable'), items: z.array(keyedText(fieldPolicy(z.string().min(1), 'translatable'))).min(1) })).min(1),

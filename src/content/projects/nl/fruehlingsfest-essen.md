@@ -109,6 +109,10 @@
         "_key": "k_46a2b3474e60cd1eb8bd"
       }
     ],
+    "sequence": {
+      "src": "/media/projekte/fruehlingsfest-essen/showfolge.json",
+      "text": "Voor deze show hadden onze ontwerpers de vrije hand. De beelden komen uit het showbestand, drone voor drone. Tussen twee beelden vliegt elke drone van zijn plek in het ene beeld naar zijn plek in het volgende."
+    },
     "gallery": [
       {
         "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
@@ -138,15 +142,75 @@
     "portrait": false,
     "setlist": [
       {
-        "title": "Storyboard",
+        "title": "Showvolgorde",
         "items": [
           {
-            "_key": "k_9ff78bd4bca3b064dd30",
-            "value": "FlyingStars-kleuren in de schemering"
+            "_key": "k_f3cc13f020bb76ce1f85",
+            "value": "Draak"
           },
           {
-            "_key": "k_d21f5642687282c6c03a",
-            "value": "Bewegende vormen uit een vrije choreografie"
+            "_key": "k_7e5319311a3778afe70d",
+            "value": "LED-wand met kleurvlakken"
+          },
+          {
+            "_key": "k_7b44cf5818f0e2db5dbe",
+            "value": "Gezicht in het LED-raster"
+          },
+          {
+            "_key": "k_c7dbfe955311b5936e9f",
+            "value": "Spiraalstelsel"
+          },
+          {
+            "_key": "k_b8e39dbe915174dcc361",
+            "value": "Groene dinosauruskop"
+          },
+          {
+            "_key": "k_34a9ccd1b72cee777e35",
+            "value": "Cirkel met kleurmaskers"
+          },
+          {
+            "_key": "k_4e92c263dcd958d289ba",
+            "value": "Mandala"
+          },
+          {
+            "_key": "k_ef294ee4af98f1715c9f",
+            "value": "Kolibrie"
+          },
+          {
+            "_key": "k_7633fbe2881c3bf08708",
+            "value": "Tijgerogen"
+          },
+          {
+            "_key": "k_f0e84db4fb4fd444d0ff",
+            "value": "Uilenogen"
+          },
+          {
+            "_key": "k_121770f3dcf782604a80",
+            "value": "Portret met bliksemschicht"
+          },
+          {
+            "_key": "k_75fbc192eee2fbeb109e",
+            "value": "Portret met snor"
+          },
+          {
+            "_key": "k_581aabee42074fce4592",
+            "value": "Zeepbellen"
+          },
+          {
+            "_key": "k_eaf477c3512afa4a426a",
+            "value": "Kwallen"
+          },
+          {
+            "_key": "k_d5850e0969511ee91332",
+            "value": "Revolver met roos"
+          },
+          {
+            "_key": "k_aab3648ec2d2829ea950",
+            "value": "Dinosaurus met open bek"
+          },
+          {
+            "_key": "k_a6b006c66302de2c1996",
+            "value": "FlyingStars-logo"
           }
         ],
         "_key": "k_5b88bf0a302811e9b2a5"
@@ -182,12 +246,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "0ee67658198061fb6913887d45a21ccfa2d0c1e01d333ae86e3f08a050213a3e",
+  "translationSourceHash": "9358a82bbb4f3fc4e92d5fe6e7e54a173e49432f32a35caa3573be4836dbd0d0",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "0ee67658198061fb6913887d45a21ccfa2d0c1e01d333ae86e3f08a050213a3e",
+    "sourceFingerprint": "9358a82bbb4f3fc4e92d5fe6e7e54a173e49432f32a35caa3573be4836dbd0d0",
     "fields": [
       {
         "address": "/body",
@@ -334,21 +398,117 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_9ff78bd4bca3b064dd30/value",
-        "sourceFingerprint": "2f45d16f4486a19495966b4316adbf696df73fbcab787aa723d0615f1b4eefa4",
-        "targetFingerprint": "a9b4d910787732b4bf9dab38b6725a70f74c89411e2dba33673c661127e953ac",
+        "address": "/showcase/sequence/text",
+        "sourceFingerprint": "ebcbe3072073290f6778ad46e05eac1c71ecf0fea450a697492fcfce12bf2b8e",
+        "targetFingerprint": "3d989bc6c5ab0c3eb928eee432dd883dbf7ba5afe46e6625a08794c7acaae7ca",
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_d21f5642687282c6c03a/value",
-        "sourceFingerprint": "f1a1a709da8137a8829bfc874732a453de480f5bd3d46d6227c86503d91738d5",
-        "targetFingerprint": "3cfebf72dadbcd2fe43b544de5941fa226551952da5349b781cf4d512c6dc347",
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_121770f3dcf782604a80/value",
+        "sourceFingerprint": "4382b70dfa67062efd3da5d08c7f8b32b2f78c6f6e0fee4a3abf843071d1465b",
+        "targetFingerprint": "d24bcd1a283651824510abbb5883214c49e4f322cf90c709c56ea1aaa75c2609",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_34a9ccd1b72cee777e35/value",
+        "sourceFingerprint": "e9a978d6d49a375fab15810ec7e9b26efc00077fe29c4e7bd90f5e47c5badca0",
+        "targetFingerprint": "202a06c34ba0c4243be26147f95525a4c15ef38d8def4f1d4ceb4431a2f9764f",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_4e92c263dcd958d289ba/value",
+        "sourceFingerprint": "c669490e1699682e6b388ac4adc1777573520a1fea247eb7034118b3e7773a25",
+        "targetFingerprint": "fd5158be27b8af2bf0474dea55bb3ffb1dbcd5a8fa3bc2ac8ac4f510c21f2db5",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_581aabee42074fce4592/value",
+        "sourceFingerprint": "8f6cf2b4214459c0636dc0e1a0f5daf30ad8312ee0882889e9b0f2f0a6514ee3",
+        "targetFingerprint": "15c477a19cb6e0fb34c11e20286d3d0f02719d784b7b63309f42e462606417cd",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_75fbc192eee2fbeb109e/value",
+        "sourceFingerprint": "7f5c43a53a6d4d55539387f1dbec379546aeace68027614c0331b01f73b870c9",
+        "targetFingerprint": "261f83786faf046c6340332fbc540bbf5cb6a4a645b52c7e5ef6117b5e6ba87f",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_7633fbe2881c3bf08708/value",
+        "sourceFingerprint": "dd45ee57e001b7e3b83d2287b640eb3e9badebac3090161964712f4f834caf57",
+        "targetFingerprint": "4fa19fe0a75327a097a8a8696d47280d90a6dd11219961051837642ef443e185",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_7b44cf5818f0e2db5dbe/value",
+        "sourceFingerprint": "3ea9c31be96b16e8341bbdc6a396cf663cf729262a045573c74f76fa52e6bc4d",
+        "targetFingerprint": "f2ea7cf61c9c59d56c84d2b40c62de9bb7fb24a81e44f8972e24c009ecc69573",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_7e5319311a3778afe70d/value",
+        "sourceFingerprint": "5c075542f3531929eb285a61837a40cd81bc75922c8750fa053918a05f7824e6",
+        "targetFingerprint": "929e3d6346697d3ff18f27633ebbf3d881ac5e7fa5a3a6164e7008dd7009eee7",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_a6b006c66302de2c1996/value",
+        "sourceFingerprint": "fb1092795d894369e1be45f10a4d61a426503d353e0a499b6e39d943de773438",
+        "targetFingerprint": "e032141de7dfb9ae3a245c6b41920b523ec404d3c43841fdf21c288de04697c2",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_aab3648ec2d2829ea950/value",
+        "sourceFingerprint": "a2c59dc2d168026f40f5a4a0840f772ac3df976d68c0cb20809cd87b9ed06b67",
+        "targetFingerprint": "31a807c8a70bf7b996ef6ca73a6497f40f51e2c87bc17ebbcebfa153bf2d035e",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_b8e39dbe915174dcc361/value",
+        "sourceFingerprint": "a228f86ae2af37be19ca53e8cdd739cf63b50f7d86fd829a8bbfa4c6d8760195",
+        "targetFingerprint": "abb44dc8ff05d2148238716dee72fa8e71a461d7c8651ebece2e4a468203dba3",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_c7dbfe955311b5936e9f/value",
+        "sourceFingerprint": "5d185e078e1328518a77ba8ea4e3d81d01bfe0b7520774ac2831549215de1235",
+        "targetFingerprint": "651273b1df3a68828c40b239fdc2887d444dcdeed399e6fbd3f2662a6a75b5ae",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_d5850e0969511ee91332/value",
+        "sourceFingerprint": "ce12fb30150f9e6b8cfd25150106ad56b70b36e63672d0e075038e19e8d3e153",
+        "targetFingerprint": "dc390a40783dfe525024ad7f87b20329e9e6991d95142d8580fa68c8190cc3da",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_eaf477c3512afa4a426a/value",
+        "sourceFingerprint": "88a7ba3642818f7bf73933b882a737c58bb442d9945378f8c79e38018c95f84e",
+        "targetFingerprint": "f2412d6b44763288894aee0cce3b0331cdb81e1bf11b484abac645d673e728f1",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_ef294ee4af98f1715c9f/value",
+        "sourceFingerprint": "b569bfc3194611c98f448540332324e10f9c51d0431a10f82f75c52ea8100654",
+        "targetFingerprint": "62d09caf2ff503639cfca0ac148399f9124698a09c94f421c547ec27c61cc3dc",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_f0e84db4fb4fd444d0ff/value",
+        "sourceFingerprint": "064e1facc5bda66d5d5d801e13545317a3ade1a19723185936ea6b8b45b18d6a",
+        "targetFingerprint": "7a520c691de464ca7396fc998990a4e7d627febabcf726e56ed834888954a712",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_f3cc13f020bb76ce1f85/value",
+        "sourceFingerprint": "a9cf35b2d929dc91e923df5c33fa95925a1ae9964ed5fb598556de7b9af1708b",
+        "targetFingerprint": "7541a5812481adf61d35291b1fae64d5253a2dce6d5c6aaf231bd400c0110eb4",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/title",
-        "sourceFingerprint": "451e4992449ed8517d0fe132b814e4f7c2684dd4a1d7014fc64ce74210530beb",
-        "targetFingerprint": "892f18408be2b5c0f8e7137e226a8064c04c7da3d64d2a13af0363c5ae467eba",
+        "sourceFingerprint": "7c388ae4756f1d414e8c70b89a4a4d9c9cb09e2449e7f36b98286aafed6ec7ec",
+        "targetFingerprint": "c1a35517bf59eb31a4bdbd9d822a95239761e1e3c9a816a083463989a21e7e4a",
         "status": "reviewed"
       },
       {

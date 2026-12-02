@@ -261,12 +261,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "9f4c3d34db5768d5a185b431dc370b47f34d1f0e9981926f967ce1791691b688",
+  "translationSourceHash": "d38423b97f8a9b4f11c5c2e3b5c5fed62d283a942c794acb2c858d702234e4d3",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "9f4c3d34db5768d5a185b431dc370b47f34d1f0e9981926f967ce1791691b688",
+    "sourceFingerprint": "d38423b97f8a9b4f11c5c2e3b5c5fed62d283a942c794acb2c858d702234e4d3",
     "fields": [
       {
         "address": "/body",
@@ -422,6 +422,12 @@
         "address": "/showcase/numbers/@k_fc76426eef5243c5bf6a/label",
         "sourceFingerprint": "098132aa07bc79134060ba561cd2d9964ced5d3e40822406abb017dfdd260ce6",
         "targetFingerprint": "24ea99cc867357c20602ce87852115f8682cd7b9f2bd1fbdce5eb6863fbbe394",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/sequence",
+        "sourceFingerprint": "f50e01a460c1d0221b47663c4873ad29e7f77764ff28a6914bd984c3b8ada622",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

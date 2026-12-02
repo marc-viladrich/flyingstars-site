@@ -42,6 +42,14 @@ const formationText = data.formation?.text.trim() ?? '';
 const formationDeep = data.formation ? (JSON.parse(readFileSync(join(process.cwd(), 'public', data.formation.src), 'utf8')) as { dots: number[][] }).dots.some((dot) => dot[6] !== undefined) : false;
 const formationHint = formationDeep ? [t('case.hintHeadMouse'), t('case.hintHeadTouch')] : [t('case.hintMouse'), t('case.hintTouch')];
 const formationBody = [t('case.hintMouse'), t('case.hintHeadMouse')].reduce((text, mouse) => text.endsWith(mouse) ? text.slice(0, -mouse.length).trimEnd() : text, formationText);
+// Showfolge (show-sequence.js): Zeit und Zahl der leuchtenden Drohnen je Bild aus der Showdatei; die Namen liefert die letzte
+// Setlist-Gruppe in derselben Reihenfolge, frühere Gruppen (z. B. ein Teaser) bleiben als Liste darunter.
+const sequence = data.sequence ? JSON.parse(readFileSync(join(process.cwd(), 'public', data.sequence.src), 'utf8')) as { src: string; scenes: { t: number; n: number }[] } : undefined;
+if (sequence) sequence.src = data.sequence!.src;
+const seqGroup = sequence ? data.setlist.at(-1) : undefined;
+if (sequence && seqGroup && seqGroup.items.length !== sequence.scenes.length) throw new Error(`${project.id}: Showfolge hat ${sequence.scenes.length} Bilder, die letzte Setlist-Gruppe ${seqGroup.items.length} Namen`);
+const otherGroups = sequence ? data.setlist.slice(0, -1) : [];
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 // Eckdaten: Datum immer ausgeschrieben und lokalisiert, nie ISO oder Ziffern (Audit 4, E3); factRef hält die Editor-Zuordnung
 const credits = Astro.props.project.data.showcase!.credits.map((item) => ({ ...item, value: readableDate(item.value), factRef: item.value }));
 // Längste Kennzahl der Reihe: bindet die Zahlgröße an die Zellbreite (facts.css, .c-num dd)
@@ -110,7 +118,17 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
     <SliderNav class="c-reel-nav" />
   </section>}
 
-  <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups">{data.setlist.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div></section>
+  {sequence && seqGroup ? <section class="c-seq" aria-labelledby="set-h" data-seq={sequence.src}>
+    <div class="c-seq-head"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><p>{data.sequence!.text}</p></div>
+    <div class="c-seq-stage">
+      <canvas data-seq-stage aria-hidden="true"></canvas>
+      <p class="c-seq-now" data-seq-now aria-hidden="true"></p>
+      <button class="btn small c-seq-pause" type="button" data-seq-pause aria-pressed="false" data-pause={t('casestudy.pauseAnimation')} data-play={t('case.resumeAnimation')}><span data-seq-pause-label>{t('casestudy.pauseAnimation')}</span></button>
+    </div>
+    <div class="c-seq-rail" tabindex="-1"><ol aria-label={seqGroup.title}>{seqGroup.items.map((item, i) => <li><button class="c-seq-card" type="button" data-seq-card data-k={`${count(i + 1)} / ${count(seqGroup.items.length)} · ${clock(sequence.scenes[i].t)} · ${t('projectcard.valueDrones', { v0: sequence.scenes[i].n.toLocaleString(formatLocale) })}`}><canvas aria-hidden="true"></canvas><span class="mono">{count(i + 1)} · {clock(sequence.scenes[i].t)}</span><b>{item.value}</b></button></li>)}</ol></div>
+    {otherGroups.length > 0 && <div class="groups c-setlist-more">{otherGroups.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div>}
+  </section>
+  : <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups">{data.setlist.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div></section>}
   {data.press.length > 0 && <section class="c-press" aria-label={t('casestudy.press')}>{data.press.map((clip) => <article class="clip"><div class="mast">{clip.publication}<span>{clip.date}</span></div><b>{clip.title}</b><p>{clip.text}</p></article>)}</section>}
 
   {nextData && nextImage && <a class="c-next" href={localHref(`/${nextData.route}/`)} data-dot-img data-step="10">
@@ -127,6 +145,11 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
   @import '../../styles/case.css';
 </style>
 <script>import './case.js';</script>
+<script>
+  // Showfolge erst nahe der Bühne laden (Daten 50–70 kB gzip)
+  import { whenNear } from '../../scripts/when-near.mjs';
+  document.querySelectorAll<HTMLElement>('[data-seq]').forEach((root) => whenNear(root, () => import('../../scripts/show-sequence.js').then((m) => m.mountShowSequence(root))));
+</script>
 <script>import '../../scripts/hero-reel';</script>
 <style>
 
