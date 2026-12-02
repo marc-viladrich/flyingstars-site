@@ -91,7 +91,8 @@ function armSlots(counts) {
 /** Ruhelage aller festen Teile (Mantel, Kopf, Augen, Trichter) für assemble(). */
 function bodyParts(lv) {
   const M = MANTLE, parts = [];
-  parts.push({ ...ellipsoid('mantel', M.c, M.r, { roll: M.roll, lat: [-0.6], w: 1.1 }), solid: false });
+  // Der untere Querschnittsring kreuzte das Gesicht. Sein Drohnenbudget bleibt am Mantel, dessen Umriss jetzt allein leuchtet.
+  parts.push(ellipsoid('mantel', M.c, M.r, { roll: M.roll, w: 1.8693, solid: false }));
   // Kopf unter dem Mantel: Wangenlinie, auf der die Augen sitzen
   parts.push(curves('kopf', [Array.from({ length: 25 }, (_, i) => { const a = Math.PI * (1.08 + (0.84 * i) / 24); return [Math.cos(a) * 0.21, 0.15 + Math.sin(a) * 0.1, 0.08 + 0.1 * Math.sin(a) ** 2]; })], { w: 1.0 }));
   for (const s of [1, -1]) parts.push(spot('auge', [s * 0.2, 0.215, 0.12], lv >= 1 ? 7 : 6, 0.042, [s * 0.9, 0.1, 0.7]), spot('pupille', [s * 0.215, 0.215, 0.145], 1, 0.01, [s, 0, 0.7]));
