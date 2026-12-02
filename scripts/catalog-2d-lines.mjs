@@ -14,6 +14,7 @@
 // Aufruf: node scripts/catalog-2d-lines.mjs [motiv …]   (ohne Motive: alle 2D-Motive)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { contours } from './catalog-2d-contours.mjs';
 
 const R_INK = 0.62; // Strichradius in mittleren Punktabständen s0
 const HOLE = 0.9; // kleinere Löcher (in s0²) werden gefüllt
@@ -48,15 +49,46 @@ const smoothOpen = (p, n = 3) => { let q = p; for (let k = 0; k < n; k++) { cons
 // verworfen (Raster = Auffüllung, Ketten verformten Räder und Kabinen), beide Gruppen laufen jetzt über die Anker.
 const KEEP = { anchor: true };
 const FIELD = { anchor: true };
+/** Zeichnung proportional in den Katalograhmen setzen und je Strich den ähnlichsten Farbton übernehmen. */
+function drawnShape(contour) {
+  const drawing = bbox(contour.flatMap(({ points }) => points));
+  return (P, pts) => {
+    const { cx, cy, w, h } = bbox(P), scale = Math.min(w / drawing.w, h / drawing.h);
+    const B = builder();
+    for (const { points, closed, rgb } of contour) {
+      const path = points.map(([x, y]) => [cx + (x - drawing.cx) * scale, cy - (y - drawing.cy) * scale]);
+      if (path.length === 1) {
+        B.dots.push(path[0]);
+        continue;
+      }
+      let ci = 0, best = Infinity;
+      for (let i = 0; i < pts.length; i++) {
+        const [r, g, b] = pts[i].slice(3);
+        const d = (r - rgb[0]) ** 2 + (g - rgb[1]) ** 2 + (b - rgb[2]) ** 2;
+        if (d < best) { ci = i; best = d; }
+      }
+      if (closed) B.loop(path, ci);
+      else B.path(path, ci);
+    }
+    return B;
+  };
+}
+
 export const HINTS = {
   fahnen: FIELD, sektflasche: FIELD, batterie: FIELD, zuckerstange: FIELD, blume: FIELD, sonne: KEEP, jubilaeum30: KEEP, leuchtturm: FIELD,
   foerderturm: KEEP, schiff: KEEP, drehzahl: FIELD, golfer: FIELD, flugzeug: FIELD, golfcaddy: KEEP, palme: FIELD, regenbogen: KEEP,
   // Nachrunde (Marc, 19.11.2026: „Kein Motiv darf nach dem Umbau schlechter aussehen als seine Katalogpunkte“): jedes Motiv auf
   // den Bögen 01–10 einzeln angesehen; diese wurden als Linien unförmiger, zerschnitten oder unruhiger als der Katalog
   anstossen: KEEP, blueten: KEEP, kuhufo: KEEP, lebensbaum: KEEP, traktor: FIELD, tor: FIELD, golfplatz: FIELD, planierraupe: FIELD,
-  berge: KEEP, hubschrauber: FIELD, elefant: KEEP, glocke: KEEP, schneemann: KEEP, lebkuchen: KEEP, diskokugel: FIELD, biene: FIELD,
-  marienkaefer: FIELD, schluessel: KEEP, bagger: FIELD, feuerwehr: KEEP, basketball: KEEP, amor: KEEP, kind: KEEP, heldin: KEEP,
+  berge: KEEP, hubschrauber: FIELD, glocke: KEEP, schneemann: KEEP, lebkuchen: KEEP,
+  schluessel: KEEP, bagger: FIELD, feuerwehr: KEEP, basketball: KEEP, amor: KEEP, kind: KEEP, heldin: KEEP,
   geburtstag: KEEP, anker: KEEP, mikrofon: KEEP, konfetti: KEEP, lkw: KEEP,
+  diskokugel: { shape: drawnShape(contours.diskokugel) },
+  bierkrug: { shape: drawnShape(contours.bierkrug) },
+  biene: { shape: drawnShape(contours.biene) },
+  elefant: { shape: drawnShape(contours.elefant) },
+  marienkaefer: { shape: drawnShape(contours.marienkaefer) },
+  taube: { shape: drawnShape(contours.taube) },
   smiley: { shape(P) {
     // lachendes Gesicht: Kreis, zwei Augenbögen auf gleicher Höhe, lachender Mund (gerade Oberkante, runder Unterbogen).
     // Das rechte Auge liegt im Zwinkerbereich von catalog-actions.js (x 0,12–0,55, y 0,02–0,36)
