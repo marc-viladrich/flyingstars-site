@@ -21,9 +21,9 @@ export const rgbOf = (c) => [((c >> 8) & 15) * 17, ((c >> 4) & 15) * 17, (c & 15
  */
 export function sampleTrack(clip, j, t, out) {
   const { K, FP, FC, posFps, colFps, duration, pos, col } = clip, tt = Math.max(0, Math.min(duration, t));
-  const fp = Math.min(FP - 1.001, tt * posFps), a = Math.floor(fp), u = fp - a, i0 = 3 * (a * K + j), i1 = i0 + 3 * K;
+  const fp = Math.min(FP - 1, tt * posFps), a = Math.min(FP - 2, Math.floor(fp)), u = fp - a, i0 = 3 * (a * K + j), i1 = i0 + 3 * K;
   out[0] = pos[i0] + (pos[i1] - pos[i0]) * u; out[1] = pos[i0 + 1] + (pos[i1 + 1] - pos[i0 + 1]) * u; out[2] = pos[i0 + 2] + (pos[i1 + 2] - pos[i0 + 2]) * u;
-  const fc = Math.min(FC - 1.001, tt * colFps), c = Math.floor(fc), w = fc - c, c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
+  const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc)), w = fc - c, c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
   if (!c0 && !c1) { out[6] = 0; return false; }
   const p0 = rgbOf(c0 || c1), p1 = rgbOf(c1 || c0);
   for (let d = 0; d < 3; d++) out[3 + d] = p0[d] + (p1[d] - p0[d]) * w;
