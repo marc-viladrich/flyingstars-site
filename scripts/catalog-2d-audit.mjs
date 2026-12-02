@@ -46,16 +46,17 @@ export async function audit(key, n) {
   beat.pts.forEach((p, j) => { const o = [p[0], p[1], p[2] || 0, 1]; beat.live(p, j, t, o); if (o[3] > 0.05) { lit.push([o[0], o[1]]); rest.push(j); } });
   const v = flatVariant(key, n), src = read(v.id).points, L = read(`linien/${v.id}`);
   const who = [], nn = nearest(lit, who), typical = [...nn].sort((a, b) => a - b)[nn.length >> 1];
-  // gewollte Einzelpunkte: Drohnen, deren Elternpunkt im Katalog allein steht (Sterne, Konfetti, Skalenstriche)
+  // Gewollte Einzelpunkte stammen aus der Zielzeichnung oder haben einen alleinstehenden Katalog-Elternpunkt.
   const iso = src.map((p, i) => !src.some((q, k) => k !== i && Math.hypot(q[0] - p[0], q[1] - p[1]) < 1.6 * L.s0));
-  const isDot = (j) => beat.parents ? iso[beat.parents[j]] === true : false;
+  const isDot = (p, j) => iso[beat.parents?.[j]] === true ||
+    (L.shape && L.dots.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6));
   // Klumpen: nur wo eine neue Drohne beteiligt ist; zwei Katalogpunkte, die schon im Katalog so dicht stehen, bleiben als
   // Anker an ihrer Stelle (Runde 9) und werden getrennt gezählt
   const anchor = (i) => rest[i] < (beat.anchors ?? 0);
   const clumps = nn.filter((d, i) => d < 0.45 * typical && !(anchor(i) && anchor(who[i]))).length;
   const catalogPairs = nn.filter((d, i) => d < 0.45 * typical && anchor(i) && anchor(who[i])).length;
   // (Katalogpunkte selbst sind nie eine Lücke: Innenpunkte einer Fläche und Naben bleiben gewollt einzeln, Runde 9)
-  const gaps = lit.filter((p, i) => nn[i] > 2.6 * typical && !isDot(rest[i]) && !(rest[i] < (beat.anchors ?? 0))).length;
+  const gaps = lit.filter((p, i) => nn[i] > 2.6 * typical && !isDot(p, rest[i]) && !(rest[i] < (beat.anchors ?? 0))).length;
   let off = 0;
   // Runde 10b: eigene Formen (starre Hände, Räder im Eingriff, rund gezogene Galaxie; beat.ownForm) misst niemand am Katalogbild
   if (!L.shape && !beat.hold && !beat.ownForm) { // Aktionen enden in ihrem eigenen Bild (Händedruck, gezogene Schnur), nicht im Katalog
