@@ -266,7 +266,7 @@ export async function pointScene({ key, tier, n, caption, m, name, id, f, lines,
     // Runde 7 (Marc, 19.11.2026): flache Motive gleichmäßig auf sauberen Linien, Liniendichte aus der Drohnenzahl. Jede
     // Drohne bewegt sich wie ihr nächster Katalogpunkt: Profile rechnen mit der eigenen Lage und der Gruppe des Elternpunkts
     // (Räder, Nadel, Flügel drehen exakt), Aktionen mit Katalogindizes verschieben die Drohne wie ihren Elternpunkt.
-    const { pts: sampled, parent, anchors, dots, lineParts } = await flatForm(id, source, n, lines, round, spark || key === 'handschlag', sparkLimit);
+    const { pts: sampled, parent, anchors, dots, lineParts } = await flatForm(id, source, n, lines, round, spark, sparkLimit);
     anchorCount = anchors; dotCount = dots;
     const byPlace = BY_PLACE.has(key) ? catalogAction(key, f, sampled, { n, spark, lineParts }) : null;
     const action = byPlace ?? catalogAction(key, f, source);

@@ -2,41 +2,61 @@
 // Indices refer to immutable catalogue variants. Spark points above the rims belong to neither glass.
 import { smooth, roll, TAU } from '../show-motion.js';
 import { circle, sampleOutline } from '../show-geometry.js';
-import { CLEAR, SPARK_LINE_SPACING } from './catalog-resample.js';
 import { assemble, curves } from './catalog-3d/kit.js';
 
 /** Glatter als smooth: Geschwindigkeit UND Beschleunigung sind an beiden Enden null (ruhiges Anfliegen, sanftes Ankommen). */
 const smooth5 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10));
 /** Mittlere Farbe der Katalogdrohnen (die eigenen Formen behalten den Ton des Katalogbilds). */
 const tone = (pts) => [3, 4, 5].map((k) => Math.round(pts.reduce((s, p) => s + (p[k] ?? 255), 0) / Math.max(1, pts.length)));
+/** Punkte gleichmäßig auf offenen Polylinien, so ausgedünnt, dass keine zwei näher als g stehen. */
+function thinned(dense, g) {
+  const out = [], grid = new Map(), cell = (x, y) => `${Math.floor(x / g)},${Math.floor(y / g)}`;
+  for (const p of dense) {
+    const gx = Math.floor(p[0] / g), gy = Math.floor(p[1] / g); let ok = true;
+    for (let dx = -1; dx <= 1 && ok; dx++) for (let dy = -1; dy <= 1 && ok; dy++) for (const q of grid.get(`${gx + dx},${gy + dy}`) ?? []) if (Math.hypot(q[0] - p[0], q[1] - p[1]) < g) { ok = false; break; }
+    if (ok) { out.push(p); const k = cell(p[0], p[1]); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); }
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------ Handschlag ----------
-// Die Kontur liefert die Zugehörigkeit. Überlappende Finger bleiben auch jenseits der Bildmitte bei ihrer Hand.
-const GRIP = 0.384; // im Griff liegt die rechte Hand um diesen Anteil der Handlänge in der linken (Runde 4)
-function handshake(drawn, hand) {
-  // Die Zeichnung zeigt die Hände getrennt (catalog-2d-contours.mjs); der Griff entsteht hier
-  const side = (h, f) => f(...drawn.filter((_, j) => hand[j] === h).map((p) => p[0]));
-  const close = side(1, Math.min) - side(0, Math.max) + GRIP * (side(0, Math.max) - side(0, Math.min));
-  const pts = drawn.map((p, j) => [p[0] + (hand[j] ? -close / 2 : close / 2), ...p.slice(1)]);
-  const x = pts.map((p) => p[0]), width = Math.max(...x) - Math.min(...x);
-  const gap = SPARK_LINE_SPACING * width;
-  const sets = [0, 1].map((h) => pts.filter((_, j) => hand[j] === h));
-  // Im Startbild liegen selbst die äußersten Finger der beiden Hände mindestens drei Linienabstände auseinander (gemessen
-  // am wirklichen Punktabstand: bei wenigen Drohnen stehen die Punkte weiter als der Linienabstand)
-  const nnOf = (set) => set.map((p) => Math.min(...set.map((q) => (q === p ? Infinity : Math.hypot(p[0] - q[0], p[1] - q[1]))))).sort((a, b) => a - b);
-  const nn = Math.max(...sets.map((set) => { const d = nnOf(set); return d[d.length >> 1] ?? 0; }));
-  const d = (Math.max(...sets[0].map((p) => p[0])) - Math.min(...sets[1].map((p) => p[0])) + 3.6 * Math.max(gap, nn)) / 2;
+// Die beiden Hände im fertigen Händedruck (nachgezeichnet am Endbild von Katalogclip 24, m-3a2eec826186dbb9): links die
+// Hand, die von links kommt (Arm, dann die Finger schräg nach unten), rechts die Hand von rechts (Arm, Daumen oben, die
+// gekrümmten Finger unten). Jede Hand ist ein Stück und bleibt eins.
+const HANDS = [
+  [[-1,.53],[-.65,.48],[-.30,.47],[-.15,.39],[.02,.25],[.23,.08],[.43,-.11],[.40,-.21],[.30,-.23],[.10,-.08],[.34,-.28],[.29,-.38],[.19,-.38],[-.02,-.22],[.19,-.42],[.11,-.50],[.02,-.48],[-.19,-.30],[-.04,-.49],[-.14,-.55],[-.31,-.46],[-.62,-.23],[-1,-.13]],
+  [[1,.53],[.64,.49],[.33,.50],[.10,.47],[-.05,.38],[-.11,.20],[-.06,.09],[.05,.07],[.14,.20],[.25,.18],[.42,.01],[.55,-.08],[.35,-.34],[.08,-.57],[-.12,-.56],[-.31,-.46],[-.37,-.35],[-.28,-.29],[-.13,-.39],[-.26,-.26],[-.19,-.18],[-.04,-.27],[-.16,-.15],[-.07,-.08],[.11,-.20],[.42,-.28],[.68,-.15],[1,.03]],
+];
+/**
+ * n Drohnen auf den beiden Händen (Endbild), je Hand gleichmäßig; Startlage: die Hände so weit auseinander, dass zwischen
+ * ihnen deutlich Luft ist (mehr als 3 Linienabstände), die linke etwas tiefer, die rechte etwas höher.
+ * fade: Drohnen der rechten Hand, die im fertigen Händedruck auf einer Drohne der linken stünden (Kreuzungen) — sie
+ * gehen beim Zugreifen aus, damit das Endbild keinen Klumpen hat.
+ */
+function handshake(src) {
+  const n = src.length, lens = HANDS.map((h) => h.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - h[i][0], p[1] - h[i][1]), 0));
+  const dense = HANDS.map((h) => sampleOutline([{ pts: h, closed: false }], Math.ceil(n * 10 * lens[HANDS.indexOf(h)] / (lens[0] + lens[1]))));
+  const both = (g) => dense.map((d) => thinned(d, g));
+  let lo = 1e-4, hi = 0.5;
+  for (let it = 0; it < 24; it++) { const mid = (lo + hi) / 2; if (both(mid).reduce((s, q) => s + q.length, 0) >= n) lo = mid; else hi = mid; }
+  const g = hi, sets = both(g);
+  // knapp zu wenige: die fehlenden dorthin, wo auf ihrer Hand am meisten Platz ist
+  while (sets[0].length + sets[1].length < n) {
+    let best = null;
+    sets.forEach((q, h) => dense[h].forEach((c) => { const d = Math.min(...q.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))); if (!best || d > best.d) best = { d, c, h }; }));
+    sets[best.h].push(best.c);
+  }
+  while (sets[0].length + sets[1].length > n) sets[sets[0].length > sets[1].length ? 0 : 1].pop();
+  const final = [...sets[0], ...sets[1]], hand = [...sets[0].map(() => 0), ...sets[1].map(() => 1)];
+  // Abstand der Hände beim Start: so weit, dass zwischen ihnen mindestens 3 g Luft ist
+  const gapAt = (d) => { let m = Infinity; for (const p of sets[0]) for (const q of sets[1]) m = Math.min(m, Math.hypot(q[0] + d - p[0] + d, q[1] + 0.12 * d - p[1] + 0.12 * d)); return m; };
+  // (Linienabstand = mittlerer Abstand zum nächsten Nachbarn in der eigenen Hand; g ist nur der Mindestabstand)
+  const nn = sets.flatMap((q) => q.map((p, i) => Math.min(...q.map((r, k) => (k === i ? Infinity : Math.hypot(r[0] - p[0], r[1] - p[1])))))).sort((x, y) => x - y), sp = nn[nn.length >> 1];
+  let d = 0.1; while (gapAt(d) < 3.3 * sp && d < 1) d += 0.02;
   const start = [[-d, -0.12 * d], [d, 0.12 * d]];
-  // Runde 4: im fertigen Griff liegt die rechte Hand hinter der linken. Was von ihr innerhalb der linken Hand liegt (links und
-  // rechts, oben und unten davon Punkte der linken Hand, je im Band eines Linienabstands), geht aus; dazu Punkte direkt auf
-  // einer Linie der linken Hand. So bleiben zwei vollständige Hände, von denen die hintere teilweise verdeckt ist.
-  const band = 1.6 * gap, near = (a, b) => Math.abs(a - b) < band;
-  const inside = (p) => {
-    const row = sets[0].filter((q) => near(q[1], p[1])), col = sets[0].filter((q) => near(q[0], p[0]));
-    return row.some((q) => q[0] < p[0]) && row.some((q) => q[0] > p[0]) && col.some((q) => q[1] < p[1]) && col.some((q) => q[1] > p[1]);
-  };
-  const fade = new Set(pts.flatMap((p, j) => hand[j] === 1 &&
-    (inside(p) || sets[0].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < CLEAR * gap)) ? [j] : []));
-  return { pts: pts.map((p, j) => [p[0] + start[hand[j]][0], p[1] + start[hand[j]][1], ...p.slice(2)]), hand, start, fade };
+  const fade = new Set(sets[1].flatMap((q, i) => (sets[0].some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.5 * g) ? [sets[0].length + i] : [])));
+  const c = tone(src);
+  return { pts: final.map((p, j) => [p[0] + start[hand[j]][0], p[1] + start[hand[j]][1], 0, ...c]), hand, start, meet: g, fade };
 }
 
 // ------------------------------------------------------------------ Zahnräder ----------
@@ -130,7 +150,7 @@ export function catalogAction(key,f,pts,options) {
     // ist eine der beiden Konturen des fertigen Händedrucks (Katalogclip 24, Endbild); sie stehen zuerst getrennt, gleiten
     // dann langsam aufeinander zu, bis die eine Hand in der anderen liegt, und schütteln sich zweimal. Kein Punkt wechselt
     // dabei seinen Platz in der Hand (Wächter: catalog-2d-motion.test.mjs).
-    const {pts:out,hand,start,fade}=handshake(pts, options.lineParts);
+    const {pts:out,hand,start,meet,fade}=handshake(pts);
     const T0=.8,T1=4.3,PUMP=4.6;
     const u=(t)=>smooth5((t-T0)/(T1-T0));
     // hidden: Drohnen der hinteren Hand, die im fertigen Händedruck verdeckt sind und deshalb ausgehen (Artefakt-Audit)
@@ -140,7 +160,7 @@ export function catalogAction(key,f,pts,options) {
       // zweimal schütteln, beide Hände zusammen (starr)
       o[1]+=.035*Math.sin((t-PUMP)*TAU/.7)*(t>PUMP&&t<PUMP+1.4?Math.sin((t-PUMP)*Math.PI/1.4):0);
       if(fade.has(j)) o[3]*=1-smooth((u(t)-.82)/.18);
-    }};
+    }, meet};
   }
   if(key==='zahnraeder') {
     // Runde 10b (Marc: „die Zahnräder sind ein bisschen awkward … könnten sich ja auch ineinander drehen, so wie bei der

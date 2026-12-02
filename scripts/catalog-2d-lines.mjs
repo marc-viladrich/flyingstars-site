@@ -84,7 +84,6 @@ export const HINTS = {
   schluessel: KEEP, bagger: FIELD, feuerwehr: KEEP, basketball: KEEP, amor: KEEP, kind: KEEP, heldin: KEEP,
   geburtstag: KEEP, anker: KEEP, mikrofon: KEEP, konfetti: KEEP, lkw: KEEP,
   // max: höchstens so viele Lichter; die Lucide-Fassung liest sich mit 100 am klarsten, mehr verdichtet nur die Fingerkuppen
-  handschlag: { shape: drawnShape(contours.handschlag), max: 100 },
   zuckerstange: { shape: drawnShape(contours.zuckerstange) },
   lebkuchen: { shape: drawnShape(contours.lebkuchen) },
   diskokugel: { shape: drawnShape(contours.diskokugel) },

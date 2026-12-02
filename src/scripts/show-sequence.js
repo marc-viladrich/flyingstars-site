@@ -57,7 +57,9 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const joined = (i, n) => n === i + 1 && Math.abs((scenes[n].from ?? NaN) - (scenes[i].to ?? NaN)) < 0.05;
   const inGap = (i, t) => (scenes[i].gaps ?? []).some(([a, b]) => t >= a && t < b);
   let userK = 1;
-  const rateOf = (i, t) => BASE * userK * (scenes[i].speed ?? 1) * (inGap(i, t) ? GAP : 1);
+  // Tempozonen (scene.slow: [Beginn, Ende, Faktor] in Ausschnittzeit), z. B. das Zerfließen des Bokkenrijders-Totenkopfs
+  const slowAt = (i, t) => (scenes[i].slow ?? []).reduce((k, [a, b, f]) => (t >= a && t < b ? k * f : k), 1);
+  const rateOf = (i, t) => BASE * userK * (scenes[i].speed ?? 1) * (inGap(i, t) ? GAP : 1) * slowAt(i, t);
 
   // Welt je Drohne: x, y, r, g, b, a (Farbe ohne Verstärkung; die Kamera hebt an)
   const A = new Float32Array(T * 6), B = new Float32Array(T * 6), M = new Float32Array(T * 6), tmp = new Float32Array(7);
@@ -183,7 +185,11 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       }
     } else if (tau >= c.duration - XF * rate && clipAt(n)) { startXf(n, false); return step(0); }
     tau = Math.min(tau, c.duration);
-    sample(c, tau, M); soften(cur, dt); aim = targetOf(c); progress();
+    // Im Dunkel bzw. in der Wolke vor dem direkt anschließenden Motiv rahmt die Kamera schon dieses (Runde 5, Marc: der
+    // Bokkenrijders-Schriftzug kam „von oben reingeschwebt“, weil die Kamera erst mit dem Aufleuchten nachzog; in der
+    // Show stehen die Drohnen schon dunkel bereit, dann blitzt der Schriftzug auf)
+    const lead = joined(cur, n) && clipAt(n) && (scenes[cur].gaps ?? []).some(([a, b]) => b >= c.duration - 0.05 && tau >= a);
+    sample(c, tau, M); soften(cur, dt); aim = targetOf(lead ? clipAt(n) : c); progress();
   };
 
   const still = async (i) => {

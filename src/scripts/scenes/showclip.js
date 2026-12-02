@@ -32,8 +32,8 @@ function unlift(L) {
 
 /**
  * Ein Bild aus dem Ausschnitt. n ≥ clip.K. Optionen: caption, hold (Standard: Länge des Ausschnitts), swing (Schwenk der
- * Bühne in rad), hover (der gerade Flug der Show wird zum Schweben mit kleinen Ausfallschritten, wie unser Kolibri; Marc,
- * Runde 4: „viel zu geradlinig … nicht lebendig“), sweep (ein Lichtlauf zieht schräg über ein LED-Bild; Marc, Runde 4: bei
+ * Bühne in rad), hover (der gerade Flug der Show wird zu ruhigem Schweben wie unser Kolibri; Marc, Runde 4: „viel zu
+ * geradlinig … nicht lebendig“, Runde 5: „viel smoother and more tasteful“), sweep (ein Lichtlauf zieht schräg über ein LED-Bild; Marc, Runde 4: bei
  * den Porträts „mehr von der Helligkeit“).
  */
 export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = false, hold, ...extra } = {}) {
@@ -77,10 +77,10 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
     if (drift) {
       const f = Math.min(FP - 1, Math.max(0, t * posFps)), a = Math.min(FP - 2, Math.floor(f)), u = f - a;
       o[0] -= drift[2 * a] + (drift[2 * a + 2] - drift[2 * a]) * u; o[1] -= drift[2 * a + 1] + (drift[2 * a + 3] - drift[2 * a + 1]) * u;
-      // Schweben wie hummingbird3d (scenes/natur.js): auf und ab, kleine Ausfallschritte, leichtes Drehen
-      o[1] += 0.045 * Math.sin((t * Math.PI * 2) / 1.7);
-      o[0] += 0.07 * Math.sin((t * Math.PI * 2) / 4.3) + 0.03 * Math.sin((t * Math.PI * 2) / 1.3);
-      yaw(o, 0.2 * Math.sin((t * Math.PI * 2) / 7), 0, 0);
+      // ruhiges Schweben wie hummingbird3d (scenes/natur.js): langsam auf und ab, sanftes Drehen. Runde 5 (Marc: die erste
+      // Fassung mit Ausfallschritten war „mega hektisch … viel smoother and more tasteful“)
+      o[1] += 0.03 * Math.sin((t * Math.PI * 2) / 3.4);
+      yaw(o, 0.14 * Math.sin((t * Math.PI * 2) / 12), 0, 0);
     }
     if (swing) sway(o, t, swing);
   };

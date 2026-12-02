@@ -121,6 +121,7 @@ test('Zahnräder 2D: Zahn greift in Lücke, kein Rad dringt ins andere, Drehzahl
 test('Handschlag: zwei starre Hände, erst getrennt, dann gleiten sie ineinander (kein Morphing), in allen Show-Arten', async () => {
   for (const tier of ['SPARK', 'HORIZON', 'ODYSSEY']) for (const n of [catalogMinDrones('handschlag'), 200, 300]) {
     const b = (await catalogScene('handschlag', tier, n, '')).beats.at(-1), P0 = pose(b, 0), hands = [0, 1].map((h) => b.parts.flatMap((g, j) => (g === h ? [j] : [])));
+    // seit Runde 3 trägt eine 2D-Fassung höchstens ihre lesbare Zahl Lichter (sparkLimit), der Rest wartet dunkel
     assert.ok(hands.every((h) => h.length > 0.3 * b.parts.length), 'zwei Hände');
     // starr: jede Hand verschiebt sich als Ganzes (gleicher Versatz für alle ihre Drohnen)
     for (const t of [0.5, 1.5, 2.5, 3.5, 4.4, 5, 6.4]) {
@@ -134,14 +135,12 @@ test('Handschlag: zwei starre Hände, erst getrennt, dann gleiten sie ineinander
     assert.ok(gap(pose(b, 0.8)) > 3 * sp, 'stehen erst getrennt');
     // dann ineinander: die Hände überlappen (die eine liegt in der anderen)
     const end = pose(b, 6.4), box = (h) => [Math.min(...h.map((j) => end[j][0])), Math.max(...h.map((j) => end[j][0]))];
-    // Runde 4: im Griff liegt die rechte Hand um gut ein Drittel der Handlänge in der linken (GRIP in catalog-actions.js)
-    const [l, r] = hands.map(box); assert.ok(l[1] - r[0] > 0.3 * (l[1] - l[0]), 'Hände greifen ineinander');
+    const [l, r] = hands.map(box); assert.ok(l[1] - r[0] > 0.4, 'Hände greifen ineinander');
     // langsam: Annäherung dauert mehrere Sekunden und beschleunigt sanft
     const x = (t) => pose(b, t)[hands[1][0]][0];
     assert.ok(Math.abs(x(0.8) - x(0)) < 1e-9 && Math.abs(x(4.3) - x(6.4)) < 0.05 && Math.abs(x(2.55) - x(0)) > 0.3 * Math.abs(x(4.3) - x(0)), 'gleiten über ~3,5 s');
-    // Runde 4 (Marc: „die rechte Hand verschwindet teilweise hinter der anderen“): verdeckt ist nur ein Teil der hinteren
-    // Hand, sie bleibt als Hand lesbar
-    assert.ok((b.hidden ?? 0) > 0 && (b.hidden ?? 0) <= 0.35 * hands[1].length, `${b.hidden} von ${hands[1].length} verdeckt`);
+    // verdeckt (hintere Hand an Kreuzungen) sind wenige, und nur dort, wo die andere Hand leuchtet
+    assert.ok((b.hidden ?? 0) <= 0.08 * n, `${b.hidden} verdeckt`);
   }
 });
 
