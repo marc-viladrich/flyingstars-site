@@ -53,17 +53,11 @@ test('2D: sichtbar n Drohnen (höchstens n, weniger als 1 % darunter), alle auf 
 });
 test('2D-Nachzeichnungen: gleichmäßige Abstände und keine Lichter abseits der Zielkontur bei 150 und 300 Drohnen', async () => {
   const { catalogScene, flatVariant } = await import('../src/scripts/scenes/catalog.js');
-  const limits = {
-    diskokugel: [0.22, 0.30],
-    bierkrug: [0.15, 0.08],
-    biene: [0.15, 0.09],
-    elefant: [0.19, 0.28],
-    marienkaefer: [0.12, 0.07],
-    taube: [0.10, 0.12],
-  };
-  for (const [key, [cv150, cv300]] of Object.entries(limits)) {
-    for (const [n, maxCV] of [[150, cv150], [300, cv300]]) {
-      const { id } = flatVariant(key, n);
+  // Lichter derselben Zieldichte haben bei 150 und 300 denselben Abstandsstreuungsmaßstab.
+  const limits = { diskokugel: 0.22, bierkrug: 0.15, biene: 0.15, elefant: 0.19, marienkaefer: 0.12, taube: 0.10 };
+  for (const [key, maxCV] of Object.entries(limits)) {
+    for (const n of [150, 300]) {
+      const { id } = flatVariant(key, n, 'SPARK');
       const lines = read(`linien/${id}`);
       assert.ok(lines.shape && !lines.anchor, `${key}: keine Nachzeichnung`);
       const points = read(id).points.filter((_, i) => !(lines.drop ?? []).includes(i));
@@ -76,7 +70,8 @@ test('2D-Nachzeichnungen: gleichmäßige Abstände und keine Lichter abseits der
         beat.live(p, j, 0, pose);
         return pose[3] > 0.001 ? [pose] : [];
       });
-      assert.ok(lit.length >= n - 2 && lit.length <= n, `${key}@${n}: ${lit.length} sichtbar`);
+      assert.ok(lit.length >= 100 && lit.length <= n, `${key}@${n}: ${lit.length} sichtbar`);
+      assert.equal(beat.pts.length, n, 'Flotte inklusive Reserve');
       const off = lit.filter((p) => lineDistance(contour, p) > tolerance).length;
       assert.equal(off, 0, `${key}@${n}: ${off} Lichter abseits der Zielkontur`);
       const gaps = lit.map(([x, y], i) => Math.min(...lit.map(([a, b], j) =>
@@ -157,7 +152,6 @@ test('Bühne: Reserve nur, wo auch die kleinsten Lichter die Linien nicht trenne
 const segDist = (q, A, B) => { const dx = B[0] - A[0], dy = B[1] - A[1], l2 = dx * dx + dy * dy || 1e-12, u = Math.max(0, Math.min(1, ((q[0] - A[0]) * dx + (q[1] - A[1]) * dy) / l2)); return Math.hypot(q[0] - A[0] - u * dx, q[1] - A[1] - u * dy); };
 
 test('2D: Artefakt-Prüfung der Szenen über alle Motive bei 100/200/300/399 (Zahl, Klumpen, Lücken, offene Enden, abseits)', async () => {
-  // (Runde 9: der Handschlag führte die Fingerkonturen hin und zurück; jetzt dedupliziert in catalog-actions.js)
   const bad = (await auditAll()).filter((r) => failing(r));
   assert.deepEqual(bad.map((r) => `${r.key}@${r.n}: sichtbar ${r.visible}, Klumpen ${r.clumps}, Lücken ${r.gaps}, offene Enden ${r.ends}, abseits ${r.off}`), []);
 });

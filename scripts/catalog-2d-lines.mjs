@@ -37,7 +37,7 @@ const heart = (cx, bot, top, sx, k = 120) => Array.from({ length: k }, (_, i) =>
 function builder() {
   const nodes = [], curves = [], loops = [], dots = [];
   const node = (q) => { const i = nodes.findIndex((n) => Math.hypot(n[0] - q[0], n[1] - q[1]) < 1e-6); if (i >= 0) return i; nodes.push(q); return nodes.length - 1; };
-  return { nodes, curves, loops, dots, path(p, ci) { curves.push({ a: node(p[0]), b: node(p.at(-1)), p, ci }); }, loop(p, ci) { loops.push({ p, ci }); } };
+  return { nodes, curves, loops, dots, path(p, ci, part) { curves.push({ a: node(p[0]), b: node(p.at(-1)), p, ci, part }); }, loop(p, ci) { loops.push({ p, ci }); } };
 }
 const bbox = (P) => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; };
 /** Ellipse (achsparallel) aus Punkten auf ihrem Umfang: Mitte und Halbachsen aus den zweiten Momenten. */
@@ -55,7 +55,7 @@ function drawnShape(contour) {
   return (P, pts) => {
     const { cx, cy, w, h } = bbox(P), scale = Math.min(w / drawing.w, h / drawing.h);
     const B = builder();
-    for (const { points, closed, rgb } of contour) {
+    for (const { points, closed, rgb, part } of contour) {
       const path = points.map(([x, y]) => [cx + (x - drawing.cx) * scale, cy - (y - drawing.cy) * scale]);
       if (path.length === 1) {
         B.dots.push(path[0]);
@@ -68,21 +68,24 @@ function drawnShape(contour) {
         if (d < best) { ci = i; best = d; }
       }
       if (closed) B.loop(path, ci);
-      else B.path(path, ci);
+      else B.path(path, ci, part);
     }
     return B;
   };
 }
 
 export const HINTS = {
-  fahnen: FIELD, sektflasche: FIELD, batterie: FIELD, zuckerstange: FIELD, blume: FIELD, sonne: KEEP, jubilaeum30: KEEP, leuchtturm: FIELD,
+  fahnen: FIELD, sektflasche: FIELD, batterie: FIELD, blume: FIELD, sonne: KEEP, jubilaeum30: KEEP, leuchtturm: FIELD,
   foerderturm: KEEP, schiff: KEEP, drehzahl: FIELD, golfer: FIELD, flugzeug: FIELD, golfcaddy: KEEP, palme: FIELD, regenbogen: KEEP,
   // Nachrunde (Marc, 19.11.2026: „Kein Motiv darf nach dem Umbau schlechter aussehen als seine Katalogpunkte“): jedes Motiv auf
   // den Bögen 01–10 einzeln angesehen; diese wurden als Linien unförmiger, zerschnitten oder unruhiger als der Katalog
   anstossen: KEEP, blueten: KEEP, kuhufo: KEEP, lebensbaum: KEEP, traktor: FIELD, tor: FIELD, golfplatz: FIELD, planierraupe: FIELD,
-  berge: KEEP, hubschrauber: FIELD, glocke: KEEP, schneemann: KEEP, lebkuchen: KEEP,
+  berge: KEEP, hubschrauber: FIELD, glocke: KEEP, schneemann: KEEP,
   schluessel: KEEP, bagger: FIELD, feuerwehr: KEEP, basketball: KEEP, amor: KEEP, kind: KEEP, heldin: KEEP,
   geburtstag: KEEP, anker: KEEP, mikrofon: KEEP, konfetti: KEEP, lkw: KEEP,
+  handschlag: { shape: drawnShape(contours.handschlag) },
+  zuckerstange: { shape: drawnShape(contours.zuckerstange) },
+  lebkuchen: { shape: drawnShape(contours.lebkuchen) },
   diskokugel: { shape: drawnShape(contours.diskokugel) },
   bierkrug: { shape: drawnShape(contours.bierkrug) },
   biene: { shape: drawnShape(contours.biene) },
@@ -336,7 +339,7 @@ export function deriveLines(pts0, hint = {}) {
   }
   if (hint.shape) {
     const B = hint.shape(P, pts);
-    return { s0: r4(s0), shape: true, ...extra, nodes: B.nodes.map(R), curves: B.curves.map((c) => ({ a: c.a, b: c.b, p: simplify(c.p, 0.005 * s0).map(R), ...(c.ci != null ? { ci: c.ci } : {}) })), loops: B.loops.map((l) => ({ p: simplify([...l.p, l.p[0]], 0.005 * s0).slice(0, -1).map(R), ...(l.ci != null ? { ci: l.ci } : {}) })), dots: B.dots.map(R) };
+    return { s0: r4(s0), shape: true, ...extra, nodes: B.nodes.map(R), curves: B.curves.map((c) => ({ a: c.a, b: c.b, p: simplify(c.p, 0.005 * s0).map(R), ci: c.ci, part: c.part })), loops: B.loops.map((l) => ({ p: simplify([...l.p, l.p[0]], 0.005 * s0).slice(0, -1).map(R), ...(l.ci != null ? { ci: l.ci } : {}) })), dots: B.dots.map(R) };
   }
   const r = (hint.ink ?? R_INK) * s0, cell = s0 / 5;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;

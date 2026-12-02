@@ -4,12 +4,10 @@
 // nimm die gleiche Logik wie bei den Logos, wo wir diese Liniendichte als Variable haben“): Aus den Katalogpunkten werden
 // einmal je Variante saubere Linien gewonnen (scripts/catalog-2d-lines.mjs → public/media/katalog/linien/<id>.json:
 // Mittellinien, Konturen von Flächen, Kreise, Geraden, Bögen). Zur Laufzeit tastet lineSample() sie gleichmäßig ab:
-// Knoten (Enden, Kreuzungen, Ecken) bekommen genau eine Drohne, dazwischen gleiche Abstände. Die Liniendichte folgt der
-// Drohnenzahl: wenige Drohnen = sparsam, mehr Drohnen = dichter; sichtbar sind so viele Drohnen wie gewählt (Runde 9,
-// lineSample()), ab 400 Drohnen spielt die Show-Art 3D. Motive mit Katalog-Ketten (chain) laufen durch FlyingStars' Punkte. Keine Füllung,
-// keine Punkte neben der Linie, an Kreuzungen hält jede Drohne Abstand (CLEAR). Die Katalogpunkte sind Vorlage: Farbe und
-// Bewegungsgruppe erbt jede Drohne vom nächsten Katalogpunkt (attach()).
-//
+// Knoten (Enden, Kreuzungen, Ecken) bekommen eine Drohne, dazwischen gleiche Abstände. SPARK behält bei
+// rekonstruierten Motiven die Dichte der ersten Variante. Gezeichnete Konturen dürfen bis zum festen
+// Linienabstand dichter werden. Überschüssige Drohnen bleiben in Reserve. Farbe und Bewegungsgruppe
+// erbt jede Drohne vom nächsten Katalogpunkt (attach()).
 // 3D-Motive aus dem Katalog (Kugel, Atom …, Show-Art 2D): unten analyse()/resample(), Linien in 3D nachgezeichnet.
 
 /** Kein Drohnenpaar steht enger als CLEAR · Linienabstand (an Kreuzungen und spitzen Winkeln). */
@@ -40,6 +38,18 @@ export function stageSample(L, n) {
   }
   return { ...best, dots: Math.min(DOT_MAX, dotDrones(best.pts.length, best.spacing, L.size)) };
 }
+/** SPARK: rund 8 px zwischen Punkten bei 224 px Motivbreite, mit Reserve für den Lichthof. */
+export const SPARK_LINE_SPACING = 0.036;
+
+export function sparkSample(L, n, referenceCount) {
+  // Rekonstruktionen haben keine zusätzliche Zeichnung. Bestehende Anker und Rasterzellen
+  // bewahren, aber die Lücken nach der Einstiegsdichte nicht weiter auffüllen.
+  const reference = L.anchor ? Math.min(L.all.length, referenceCount) : L.grid?.p.length ?? referenceCount;
+  const budget = L.shape ? n : Math.min(n, Math.max(100, reference));
+  const result = lineSample(L, budget, L.shape ? SPARK_LINE_SPACING * L.size : 0);
+  return { ...result, dots: result.pts.length };
+}
+
 export function dotDrones(n, spacing, size) {
   const r = spacing / size;
   return r >= DOT_MERGE || !Number.isFinite(r) ? n : Math.round(n * (DOT_MERGE / r) ** 2);
@@ -48,7 +58,7 @@ export function dotDrones(n, spacing, size) {
 /** Linien einer Variante für die Abtastung vorbereiten (einmal je Variante): Längen, Ausdehnung. */
 export function prepareLines(lines) {
   const seg = (p) => { const c = [0]; for (let i = 1; i < p.length; i++) c.push(c[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return c; };
-  const curves = lines.curves.map((c) => ({ a: c.a, b: c.b, p: c.p, c: seg(c.p), len: seg(c.p).at(-1), ci: c.ci }));
+  const curves = lines.curves.map((c) => ({ a: c.a, b: c.b, p: c.p, c: seg(c.p), len: seg(c.p).at(-1), ci: c.ci, part: c.part }));
   const loops = lines.loops.map((l) => {
     if (l.circle) return { circle: l.circle, len: 2 * Math.PI * l.circle[2], ci: l.ci };
     // Start am obersten Punkt (symmetrische Formen bleiben symmetrisch abgetastet)
@@ -61,20 +71,24 @@ export function prepareLines(lines) {
   lines.nodes.forEach(see); lines.dots.forEach(see); (lines.grid?.p ?? []).forEach(see); lines.curves.forEach((c) => c.p.forEach(see));
   lines.loops.forEach((l) => (l.circle ? [[l.circle[0] - l.circle[2], l.circle[1] - l.circle[2]], [l.circle[0] + l.circle[2], l.circle[1] + l.circle[2]]].forEach(see) : l.p.forEach(see)));
   const used = new Set(curves.flatMap((c) => [c.a, c.b]));
-  const nodeCi = new Map(); for (const c of curves) if (c.ci != null) { nodeCi.set(c.a, c.ci); nodeCi.set(c.b, c.ci); }
+  const nodeCi = new Map(), nodePart = new Map();
+  for (const c of curves) {
+    if (c.ci != null) { nodeCi.set(c.a, c.ci); nodeCi.set(c.b, c.ci); }
+    if (c.part != null) { nodePart.set(c.a, c.part); nodePart.set(c.b, c.part); }
+  }
   const anchor = Boolean(lines.anchor), lone = anchor ? lines.nodes.filter((_, i) => !used.has(i)) : [];
-  return { grid: lines.grid ?? null, anchor, bridges: lines.shape || anchor ? [] : bridgesOf(curves, loops, lines.s0), nodeCi, drop: new Set(lines.drop ?? []), s0: lines.s0, nodes: lines.nodes.filter((_, i) => used.has(i)), nodeIds: [...used].sort((a, b) => a - b), all: lines.nodes, curves, loops, dots: anchor ? lone : lines.dots, size: Math.max(x1 - x0, y1 - y0) || 1 };
+  return { shape: Boolean(lines.shape), grid: lines.grid ?? null, anchor, bridges: lines.shape || anchor ? [] : bridgesOf(curves, loops, lines.s0), nodeCi, nodePart, drop: new Set(lines.drop ?? []), s0: lines.s0, nodes: lines.nodes.filter((_, i) => used.has(i)), nodeIds: [...used].sort((a, b) => a - b), all: lines.nodes, curves, loops, dots: anchor ? lone : lines.dots, size: Math.max(x1 - x0, y1 - y0) || 1 };
 }
 
 const count = (L, s) => L.nodes.length + L.dots.length + L.curves.reduce((k, c) => k + Math.max(0, Math.round(c.len / s) - 1), 0) + L.loops.reduce((k, l) => k + Math.max(3, Math.round(l.len / s)), 0);
 /** k gleich lange Stücke einer Polylinie (Bogenlänge c), Punkte i = from … to, mit Farbindex ci. */
-function along(p, c, len, k, from, to, ci, out) {
+function along(p, c, len, k, from, to, ci, out, part) {
   let j = 1;
   for (let i = from; i <= to; i++) {
     const d = (len * i) / k;
     while (j < c.length - 1 && c[j] < d) j++;
     const u = (d - c[j - 1]) / ((c[j] - c[j - 1]) || 1);
-    out.push([p[j - 1][0] + (p[j][0] - p[j - 1][0]) * u, p[j - 1][1] + (p[j][1] - p[j - 1][1]) * u, ci]);
+    out.push([p[j - 1][0] + (p[j][0] - p[j - 1][0]) * u, p[j - 1][1] + (p[j][1] - p[j - 1][1]) * u, ci, part]);
   }
 }
 
@@ -125,8 +139,8 @@ function topUp(pts, cand, n, gap) {
 /** Rohpunkte bei Linienabstand s: Knoten, Einzelpunkte, gleichmäßige Stücke je Linie und Schleife. */
 function rawAt(L, s) {
   // Knoten tragen die Farbe einer ihrer Linien (falls die Linien eine feste Farbe haben, sonst die des Katalogs)
-  const raw = [...L.dots, ...L.nodeIds.map((i) => [...L.all[i], L.nodeCi.get(i)])];
-  for (const c of L.curves) { const k = Math.max(1, Math.round(c.len / s)); along(c.p, c.c, c.len, k, 1, k - 1, c.ci, raw); }
+  const raw = [...L.dots, ...L.nodeIds.map((i) => [...L.all[i], L.nodeCi.get(i), L.nodePart.get(i)])];
+  for (const c of L.curves) { const k = Math.max(1, Math.round(c.len / s)); along(c.p, c.c, c.len, k, 1, k - 1, c.ci, raw, c.part); }
   // Brücken über Lücken, die bei diesem Abstand sichtbar würden (zwischen 1,2 und 2,6 Abständen)
   for (const b of L.bridges ?? []) {
     if (b.d <= 1.2 * s || b.d >= 2.6 * s) continue;
@@ -202,17 +216,19 @@ function clear(raw, s) {
 }
 
 /**
- * n Drohnen gleichmäßig auf den Linien (prepareLines()). Rückgabe { pts: [[x, y, ci?]], spacing }; ci = Index des
+ * n Drohnen gleichmäßig auf den Linien (prepareLines()). Rückgabe { pts: [[x, y, ci?, part?]], spacing }; ci = Index des
  * Katalogpunkts, dessen Farbe die Linie trägt (nur bei von Hand idealisierten Formen).
- * Runde 9 (Marc, 19.11.2026: „dass die aber halt jetzt nicht nach 300 Drohnen aussehen … da brauchen wir mehr
- * Consistency“): ein 2D-Motiv zeigt sichtbar so viele Drohnen, wie gewählt sind, so dicht wie ein 3D-Motiv derselben Zahl.
- * Der Abstand wird darum auf n gelöst (höchstens n, im Mittel weniger als ein halbes Prozent darunter), keine Dichtegrenze
- * mehr. Ab 400 Drohnen spielt ohnehin die Show-Art 3D.
+ * minSpacing begrenzt die Dichte gezeichneter SPARK-Konturen. Sobald die Flotte die Kontur bei
+ * diesem Abstand ausfüllt, liefert der Sampler dieselben Punkte für jede größere Flotte.
  */
-export function lineSample(L, n) {
+export function lineSample(L, n, minSpacing = 0) {
   if (L.grid) return gridSample(L, n);
   if (L.anchor) return anchorSample(L, n);
-  let lo = L.size * 1e-4, hi = L.size * 4;
+  if (minSpacing > 0) {
+    const pts = clear(rawAt(L, minSpacing), minSpacing);
+    if (pts.length <= n) return { pts, spacing: minSpacing };
+  }
+  let lo = Math.max(L.size * 1e-4, minSpacing), hi = L.size * 4;
   for (let it = 0; it < 30; it++) { const mid = (lo + hi) / 2; if (count(L, mid) > n) lo = mid; else hi = mid; }
   // die Abstandsregel nimmt an Kreuzungen ein paar Drohnen heraus: nachregeln, bis die sichtbare Zahl n trifft
   // (Abstand und Zahl: halber Abstand ≈ doppelte Zahl; erst schätzen, dann zwischen zu dicht und zu dünn halbieren)
@@ -224,7 +240,7 @@ export function lineSample(L, n) {
     if (pts.length <= n && n - pts.length <= tol) break;
     if (pts.length > n) tooDense = Math.max(tooDense, s); else tooThin = Math.min(tooThin, s);
     const guess = s * (pts.length / n);
-    s = tooDense && tooThin < Infinity ? (guess > tooDense && guess < tooThin ? guess : (tooDense + tooThin) / 2) : guess;
+    s = Math.max(minSpacing, tooDense && tooThin < Infinity ? (guess > tooDense && guess < tooThin ? guess : (tooDense + tooThin) / 2) : guess);
   }
   const out = best ?? { pts: clear(rawAt(L, hi * 4), hi * 4).slice(0, n), spacing: hi * 4 };
   return { pts: topUp(out.pts, rawAt(L, out.spacing / 2), n, CLEAR * out.spacing), spacing: out.spacing };

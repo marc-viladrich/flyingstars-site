@@ -43,22 +43,16 @@ Drohnenzahl.
        unter dem Feuerwehrauto, Schatten unter Rädern, Streupunkte neben der Blume). Sie fallen weg (`drop` in der
        Linien-Datei) und sind keine Elternpunkte; `bright()` hätte sie sonst auf volle Helligkeit gehoben.
    - Stern zeichnet immer aus der 100er-Variante (die 143er hat doppelte Binnenlinien), `LINE_SOURCE` in `scenes/catalog.js`.
-2. **Abtasten zur Laufzeit** (`lineSample()` in `scenes/catalog-resample.js`): Jeder Knoten bekommt genau eine Drohne,
-   dazwischen gleiche Abstände. Runde 9 (Marc: „dass die aber halt jetzt nicht nach 300 Drohnen aussehen … da brauchen wir
-   mehr Consistency“): Der Abstand wird auf die gewählte Zahl gelöst, es gibt keine Dichtegrenze mehr. Ein 2D-Motiv zeigt bei
-   n Drohnen sichtbar n (gemessen: 217 von 244 Fällen genau, sonst höchstens 2 weniger) und wirkt so dicht wie ein 3D-Motiv
-   derselben Zahl. Kein Paar steht enger als `CLEAR` (0,55) Linienabstände; die letzten Drohnen kommen in die größten
-   Lücken (`topUp()`). Kurze Lücken zwischen einem Linienende und einer Nachbarlinie werden bei dichter Abtastung überbrückt
-   (`bridgesOf()`, nur bei abgeleiteten Linien, nie bei Ankermotiven). Ankermotive (`anchorSample()`) behalten alle
-   Katalogpunkte; die übrigen Drohnen verteilen sich so auf die Ankerkanten, dass die Summe genau n ergibt.
-   Stehen die Zwischenpunkte enger als `DOT_MERGE` (0,009 Motivgrößen, gemessen an der 3D-Geburtstagstorte bei 300), setzt
-   die Szene `drones` für die Lichtgröße höher (`dotDrones()`), die Lichter werden kleiner (show-field begrenzt auf 0,76).
-   Reicht auch die kleinste Lichtgröße nicht (`DOT_MAX`, `stageSample()`), leuchten nur so viele Drohnen, wie die Linien
-   tragen, der Rest wartet dunkel: Blume ab 190, Unendlich ab 350, Zuckerstange ab 370, Marienkäfer ab 390 Drohnen.
-3. **Farbe und Bewegung** (`attach()`): Jede Drohne erbt Farbe und Bewegungsgruppe vom nächsten Katalogpunkt (bei
-   idealisierten Formen die Farbe der Linie). Profile (Räder, Nadel, Flügel, Ballons …) rechnen mit der eigenen Lage und der
-   Gruppe des Elternpunkts. Zwinkern und Handschlag lesen nur Lagen und laufen direkt auf den neuen Drohnen. Anstoßen und
-   Konfetti verschieben jede Drohne wie ihren Elternpunkt. Die Szene trägt dafür `parents`.
+2. **Abtasten zur Laufzeit** (`sparkSample()` und `lineSample()`): SPARK verwendet die Einstiegsvariante. Bei
+   rekonstruierten Motiven bleibt die sichtbare Anzahl auf der Einstiegsdichte. Anker und Rasterzellen bleiben als
+   Katalogpunkte erhalten, soweit das aktuelle Budget reicht. Handgezeichnete Konturen werden bis zu einem
+   Linienabstand von 3,6 % der Motivgröße abgetastet. An Knoten und Kreuzungen gilt der Mindestabstand `CLEAR`
+   (0,55 × Linienabstand). Die übrigen Drohnen bleiben dunkel in Reserve. Flache Formationen der anderen Paketfassungen
+   verwenden außerhalb des Handschlags `stageSample()`.
+3. **Farbe und Bewegung** (`attach()`): Jede Drohne erbt Farbe und Bewegungsgruppe vom nächsten Katalogpunkt
+   (bei idealisierten Formen die Farbe der Linie). Anstoßen und Konfetti erben die Bewegung des Elternpunkts,
+   Zwinkern liest die Lage. In der Handschlagzeichnung ordnet `part` jeden Strich einer Hand zu. Die beiden
+   starren Hände nähern sich, greifen ineinander und schütteln sich zweimal.
 4. **Ab 400 Drohnen 3D** (`TWO_D_LIMIT`, `artForDrones()` in `content/show-packages.ts`): Wer im Konfigurator 2D gewählt
    hat und 400 oder mehr Drohnen einstellt, bekommt die Show-Art 3D. Darunter springt die Art wieder auf 2D, solange sie
    nicht selbst gewählt wurde. Wer bei 400+ Drohnen 2D wählt, landet bei 390. Der Preis ändert sich dabei nicht, weil 3D
@@ -76,7 +70,7 @@ python3 scripts/catalog-2d-sheet.py /tmp/bogen.json /tmp/bogen.png 8 # 8 Motive 
 node scripts/catalog-2d-sheet.mjs /tmp/b.json 100,200,300,399 --3d=geburtstag   # mit 3D-Vergleichszeile
 python3 scripts/catalog-2d-sheet.py /tmp/b.json /tmp/raster.png raster:300           # alle Motive bei 300 als Raster
 node scripts/catalog-2d-audit.mjs                                    # Artefakt-Prüfung aller 2D-Motive (Tabelle)
-node --test scripts/catalog-resample.test.mjs src/scripts/scenes/catalog-actions.test.mjs
+node --test scripts/catalog-resample.test.mjs src/scripts/scenes/catalog-actions.test.mjs src/scripts/scenes/catalog-spark-density.test.mjs
 ```
 
 `scripts/catalog-2d-audit.mjs` prüft jede Szene so, wie der Konfigurator sie zeigt (Show-Art 2D, Aktionsmotive in ihrem
@@ -84,8 +78,8 @@ Endbild), bei 100/200/300/399 Drohnen auf: sichtbare Zahl, Klumpen mit einer neu
 schon im Katalog dicht stehen, bleiben als Anker und zählen getrennt), Lücken und Streupunkte (gewollte Einzelpunkte des
 Katalogs ausgenommen), offene Linienenden mit sichtbarem Loch und Drohnen abseits des Katalogbilds. Für Ankermotive prüft
 `catalog-resample.test.mjs` zusätzlich: jeder Katalogpunkt exakt erhalten, jeder neue Punkt höchstens 0,15
-Punktabstände neben einer Ankerkante, keine Kante über eine gewollte Lücke, genau n Drohnen. Der Handschlag dedupliziert
-seine Zielkonturen (`catalog-actions.js`, Runde 9): Die Finger liefen hin und zurück, dort lagen Drohnen doppelt.
+Punktabstände neben einer Ankerkante, keine Kante über eine gewollte Lücke. Der SPARK-Dichtetest prüft alle
+spielbaren flachen Katalogmotive je Anlass bei 100, 150, 200 und 300 Drohnen auf Überfüllung und Flottengröße.
 
 Jeden Bogen ansehen: Ist ein Motiv verzerrt, verfüllt oder zerrissen? Gibt es Klumpen an Kreuzungen oder Punkte neben der
 Linie? Der Wächter prüft, dass die Linien-Dateien aktuell sind, höchstens n Drohnen auf einer Linie stehen, der Mindestabstand

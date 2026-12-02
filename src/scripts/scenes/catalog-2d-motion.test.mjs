@@ -45,7 +45,7 @@ test('2D: jede Bewegung bewegt starre Teile, nichts morpht (alle 2D-Motive)', as
 
 test('2D-Fahrzeuge: der ganze Radring dreht auf der Stelle, kein Punkt verlässt Ring oder Nabe', async () => {
   for (const key of FLAT.filter((k) => CATALOG[k].motion === 'drive')) for (const n of [catalogMinDrones(key), 200, 300]) {
-    const b = await scene(key, n), f = read(flatVariant(key, n).id), wheels = f.groups.wheels.map((w) => wheelRing(f.points, w.idx));
+    const b = await scene(key, n), f = read(flatVariant(key, n, 'SPARK').id), wheels = f.groups.wheels.map((w) => wheelRing(f.points, w.idx));
     const P0 = pose(b, 0);
     for (const w of wheels) {
       const ring = P0.flatMap((p, j) => (!reserve(b.pts[j]) && Math.abs(Math.hypot(p[0] - w.cx, p[1] - w.cy) - w.r) < 0.12 * w.r ? [j] : []));
@@ -64,7 +64,7 @@ test('2D-Fahrzeuge: der ganze Radring dreht auf der Stelle, kein Punkt verlässt
 test('Drehzahlmesser 2D: nur die Nadel dreht, um die Mitte ihres Nabenrings, von der Ruhelage bis rechts oben und zurück', async () => {
   const key = 'drehzahl';
   for (const n of [catalogMinDrones(key), 200, 300]) {
-    const b = await scene(key, n), f = read(flatVariant(key, n).id), hub = needleHub(f.points, f.groups.needle.idx, [f.groups.needle.cx, f.groups.needle.cy]);
+    const b = await scene(key, n), f = read(flatVariant(key, n, 'SPARK').id), hub = needleHub(f.points, f.groups.needle.idx, [f.groups.needle.cx, f.groups.needle.cy]);
     // der Nabenring der Katalogpunkte liegt auf diesem Kreis (vorher: Drehpunkt 0,1 daneben am Nadelende)
     const ring = f.groups.needle.idx.filter((j) => Math.abs(Math.hypot(f.points[j][0] - hub.cx, f.points[j][1] - hub.cy) - hub.r) < 0.025);
     assert.ok(ring.length >= 6 && hub.r > 0.06 && hub.r < 0.2, `Nabe: ${ring.length} Punkte, r ${hub.r.toFixed(3)}`);
@@ -121,7 +121,7 @@ test('Zahnräder 2D: Zahn greift in Lücke, kein Rad dringt ins andere, Drehzahl
 test('Handschlag: zwei starre Hände, erst getrennt, dann gleiten sie ineinander (kein Morphing), in allen Show-Arten', async () => {
   for (const tier of ['SPARK', 'HORIZON', 'ODYSSEY']) for (const n of [catalogMinDrones('handschlag'), 200, 300]) {
     const b = (await catalogScene('handschlag', tier, n, '')).beats.at(-1), P0 = pose(b, 0), hands = [0, 1].map((h) => b.parts.flatMap((g, j) => (g === h ? [j] : [])));
-    assert.ok(hands.every((h) => h.length > 0.3 * n), 'zwei Hände');
+    assert.ok(hands.every((h) => h.length > 0.3 * b.parts.length), 'zwei Hände');
     // starr: jede Hand verschiebt sich als Ganzes (gleicher Versatz für alle ihre Drohnen)
     for (const t of [0.5, 1.5, 2.5, 3.5, 4.4, 5, 6.4]) {
       const P = pose(b, t);
