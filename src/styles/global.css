@@ -857,8 +857,21 @@ html.motion-paused .rec::before { animation: none; }
 
 /* CTA-Kasten (Cta.astro, Preisversprechen): schmal und zentriert statt über die volle Breite (Marc 31.10.: auf großen
    Bildschirmen stand der Button verloren allein), Verlaufsrand wie im Prototyp, bei Kontakt-CTAs die Gesichter */
-.promise { position: relative; max-width: 53.75rem; margin-inline: auto; display: grid; justify-items: center; gap: var(--space-5-5); text-align: center; padding: clamp(var(--space-9), 5vw, var(--space-16)) clamp(var(--space-6), 5vw, var(--space-18)); border-radius: var(--radius); background: var(--surface); }
-.promise::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: var(--space-0-25); background: var(--grad); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.promise {
+  --promise-border: var(--space-0-25);
+  position: relative;
+  max-width: 53.75rem;
+  margin-inline: auto;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5-5);
+  text-align: center;
+  padding: calc(clamp(var(--space-9), 5vw, var(--space-16)) - var(--promise-border))
+    calc(clamp(var(--space-6), 5vw, var(--space-18)) - var(--promise-border));
+  border: var(--promise-border) solid transparent;
+  border-radius: var(--radius);
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box;
+}
 .promise :is(h1, h2, h3) { font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.08; letter-spacing: -0.03em; max-width: 20ch; margin-inline: auto; } /* gleich groß, egal auf welcher Ebene der Kasten steht */
 .promise p { color: var(--muted); margin: var(--space-3-5) auto 0; max-width: 48ch; }
 .promise .kicker { margin-bottom: var(--space-3); }
