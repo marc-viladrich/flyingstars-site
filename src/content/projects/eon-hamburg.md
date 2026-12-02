@@ -131,12 +131,8 @@
             "value": "Hamburg steckt voller Energie"
           },
           {
-            "_key": "k_c7694b12e2afacd6d999",
-            "value": "Wir bringen Neue Energie dazu"
-          },
-          {
             "_key": "k_5241de375bc11fe7e25f",
-            "value": "E.ON-Logo"
+            "value": "„Wir bringen Neue Energie dazu“ und E.ON-Logo"
           }
         ],
         "_key": "k_42bc8f3ca67398743e08"

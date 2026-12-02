@@ -115,12 +115,8 @@
             "value": "Hamburg is full of energy"
           },
           {
-            "_key": "k_c7694b12e2afacd6d999",
-            "value": "We bring new energy"
-          },
-          {
             "_key": "k_5241de375bc11fe7e25f",
-            "value": "E.ON logo"
+            "value": "“We bring new energy” and the E.ON logo"
           }
         ],
         "_key": "k_42bc8f3ca67398743e08"
@@ -156,12 +152,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "c24e9b8fb0778a5dde406dfcf46d239598ea7c53580d14dca853b00caafbe5ae",
+  "translationSourceHash": "e70f43ad34504a74d9ac364fd5df7f162d5885e726dd1d9dd971d6e2b8e45079",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "c24e9b8fb0778a5dde406dfcf46d239598ea7c53580d14dca853b00caafbe5ae",
+    "sourceFingerprint": "e70f43ad34504a74d9ac364fd5df7f162d5885e726dd1d9dd971d6e2b8e45079",
     "fields": [
       {
         "address": "/body",
@@ -267,8 +263,8 @@
       },
       {
         "address": "/showcase/setlist/@k_42bc8f3ca67398743e08/items/@k_5241de375bc11fe7e25f/value",
-        "sourceFingerprint": "dabfd79adaf522ec750efbeb133dd93d74edad1d97badd9564c47489d4038a0d",
-        "targetFingerprint": "8e2143b30be61d69baa72f85b8fb0da09f75b1a06eb4c405a1708c39b196ee34",
+        "sourceFingerprint": "22c7039c4ead3160b482c4dda8625f874d2ff6bd99dd9e41cd2e8d988edbbff2",
+        "targetFingerprint": "39c7f0f449d8f72c401e6123d26bcc9feee36c5311e7afd471433fc12d8b3e99",
         "status": "reviewed"
       },
       {
@@ -299,12 +295,6 @@
         "address": "/showcase/setlist/@k_42bc8f3ca67398743e08/items/@k_b633983cfabe0228f20e/value",
         "sourceFingerprint": "c3a27d7dc5a52af9eecab0e2a0e4b59c22d47b35366a687e758e86d5a2b75e81",
         "targetFingerprint": "514d106e2e39f20b8e9c387a3cc81aaf5a7a56fa4991816e7e97fc679d0384ad",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/setlist/@k_42bc8f3ca67398743e08/items/@k_c7694b12e2afacd6d999/value",
-        "sourceFingerprint": "1d947aea90d68f9951f086ed10e216e32cc034fc0f7fb7c304ca0d810beb48b1",
-        "targetFingerprint": "d30d717349dda8f6f2d42c234822a48bd8b03e26577057a6a8149609afcc9a8b",
         "status": "reviewed"
       },
       {
