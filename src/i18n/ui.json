@@ -2014,6 +2014,101 @@
     "en": "A dragon rises, circles and breathes fireworks",
     "nl": "Een draak stijgt op, cirkelt en spuwt vuurwerk"
   },
+  "showConfigurator.showclip.dragonCaption": {
+    "de": "Ein Drache windet sich in 3D durch den Himmel",
+    "en": "A dragon winds its way through the sky in 3D",
+    "nl": "Een draak kronkelt in 3D door de lucht"
+  },
+  "showConfigurator.showclip.dino": {
+    "de": "Dinosaurier",
+    "en": "Dinosaur",
+    "nl": "Dinosaurus"
+  },
+  "showConfigurator.showclip.dinoCaption": {
+    "de": "Ein Dinosaurierkopf reißt das Maul auf",
+    "en": "A dinosaur head opens its jaws wide",
+    "nl": "Een dinosauruskop spert zijn bek open"
+  },
+  "showConfigurator.showclip.owl": {
+    "de": "Eulenaugen",
+    "en": "Owl eyes",
+    "nl": "Uilenogen"
+  },
+  "showConfigurator.showclip.owlCaption": {
+    "de": "Eulenaugen leuchten auf, das Gesicht folgt",
+    "en": "Owl eyes light up, then the face appears",
+    "nl": "Uilenogen lichten op, het gezicht volgt"
+  },
+  "showConfigurator.showclip.jellyfish": {
+    "de": "Quallen",
+    "en": "Jellyfish",
+    "nl": "Kwallen"
+  },
+  "showConfigurator.showclip.jellyfishCaption": {
+    "de": "Zwei Quallen schweben durch den Nachthimmel",
+    "en": "Two jellyfish drift through the night sky",
+    "nl": "Twee kwallen zweven door de nachtlucht"
+  },
+  "showConfigurator.showclip.ledWall": {
+    "de": "LED-Wand",
+    "en": "LED wall",
+    "nl": "LED-wand"
+  },
+  "showConfigurator.showclip.ledWallCaption": {
+    "de": "Die Drohnen stehen als Raster und werden zum Bildschirm: Farbflächen, dann ein Gesicht",
+    "en": "The drones hold a grid and become a screen: colour fields, then a face",
+    "nl": "De drones staan als raster en worden een scherm: kleurvlakken, dan een gezicht"
+  },
+  "showConfigurator.showclip.tiger": {
+    "de": "Tigeraugen",
+    "en": "Tiger eyes",
+    "nl": "Tijgerogen"
+  },
+  "showConfigurator.showclip.tigerCaption": {
+    "de": "Tigeraugen öffnen sich, Licht zeichnet das Gesicht",
+    "en": "Tiger eyes open, light draws the face",
+    "nl": "Tijgerogen gaan open, licht tekent het gezicht"
+  },
+  "showConfigurator.showclip.portraits": {
+    "de": "Porträts",
+    "en": "Portraits",
+    "nl": "Portretten"
+  },
+  "showConfigurator.showclip.portraitsCaption": {
+    "de": "Zwei Porträts als Lichtbild, gezeichnet nur mit Helligkeit",
+    "en": "Two portraits in light, drawn with brightness alone",
+    "nl": "Twee portretten in licht, alleen met helderheid getekend"
+  },
+  "showConfigurator.showclip.rider": {
+    "de": "Reiter",
+    "en": "Rider",
+    "nl": "Ruiter"
+  },
+  "showConfigurator.showclip.riderCaption": {
+    "de": "Ein Kapuzenreiter aus unserer Bokkenrijders-Show",
+    "en": "A hooded rider from our Bokkenrijders show",
+    "nl": "Een ruiter met kap uit onze Bokkenrijders-show"
+  },
+  "showConfigurator.showclip.flames": {
+    "de": "Flammen",
+    "en": "Flames",
+    "nl": "Vlammen"
+  },
+  "showConfigurator.showclip.flamesCaption": {
+    "de": "Flammen lodern über die ganze Breite",
+    "en": "Flames blaze across the whole sky",
+    "nl": "Vlammen laaien over de hele breedte"
+  },
+  "showConfigurator.showclip.moon": {
+    "de": "Mond und Sterne",
+    "en": "Moon and stars",
+    "nl": "Maan en sterren"
+  },
+  "showConfigurator.showclip.moonCaption": {
+    "de": "Eine Mondsichel, um sie funkeln Sterne",
+    "en": "A crescent moon with stars twinkling around it",
+    "nl": "Een maansikkel met fonkelende sterren eromheen"
+  },
   "showConfigurator.dragonRiseCaption": {
     "de": "Ein Drache steigt in 3D auf, die Flügel schlagen",
     "en": "A dragon rises in 3D, its wings beating",

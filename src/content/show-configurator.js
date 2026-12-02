@@ -68,6 +68,11 @@ const motif = (id, label, spark, horizon, odyssey, from = S0) => {
   return { id, label, tiers, minDrones: LADDER[from[0]][from[1]] };
 };
 const v = (build, caption) => ({ build, caption });
+/**
+ * Ausschnitt aus einer echten FlyingStars-Show (scenes/showclip.js, Marc 02.12.2026) in 3D und 3D+, ab so vielen Drohnen, wie
+ * die Show Spuren hat (Frühlingsshow 300, Bokkenrijders 600). Die Drohnen spielen ihre Originalspuren, kein Nachbau.
+ */
+const showClip = (id, label, caption, clips, min) => ab(motif(id, label, null, v(`showclip:${clips}`, caption), v(`showclip:${clips}`, caption), ['HORIZON', 0]), { HORIZON: min, ODYSSEY: min });
 
 /**
  * Runde 10 (Marc 20.11.2026: „mindestens 2 freigeschaltete Motive“ bei 3D 250 und 2D 150, „Einige von den 110er/120er
@@ -343,7 +348,7 @@ return  [
     catalogMotif('wasserball', 'festival', t, locale),
     zugabe(catalogMotif('mikrofon', 'festival', t, locale)), // Runde 10: Zugaben ab 3D 250 (Bühne, Sommerfest)
     zugabe(catalogMotif('sonne', 'festival', t, locale)),
-    ab(motif('kolibri', t('showConfigurator.kolibrium'), v('hummingbird2d', t('showConfigurator.aHummingbirdTheWingsSwirlInTheLight')), v('hummingbird3d', t('showConfigurator.aHummingbirdIn3dThatBeatsWings')), v('hummingbirdStory', t('showConfigurator.aHummingbirdFliesToFlowerDrinksAndAscends'))), { SPARK: 150 }),
+    ab(motif('kolibri', t('showConfigurator.kolibrium'), v('hummingbird2d', t('showConfigurator.aHummingbirdTheWingsSwirlInTheLight')), v('clipOr:fs-kolibri:hummingbird3d', t('showConfigurator.aHummingbirdIn3dThatBeatsWings')), v('hummingbirdStory', t('showConfigurator.aHummingbirdFliesToFlowerDrinksAndAscends'))), { SPARK: 150 }),
     ab(catalogMotif('biene', 'festival', t, locale), { SPARK: 150 }),
     ab(catalogMotif('hund', 'festival', t, locale), { SPARK: 150 }),
     // Runde 9: Drache vor Delfin. Beide Geschichten beginnen mit einer Wolke; mit den 3D+-Szenen davor lägen sonst sechs Bilder
@@ -351,11 +356,16 @@ return  [
     // Runde 10b (Marc 20.11.: der Drache sah „mega krass 2D“ aus): 3D ab 200 ein aufsteigender Drache als Körper, 3D+ der
     // aztekische Drachenkopf als Relief, der sich zu euch dreht und Feuer speit (scenes/catalog-3d/drache.js), ab 300: 3D+ zeigt
     // nie weniger als 3D (scripts/show-unlock.test.mjs). dragon3d/dragonStory (scenes/festival.js) bleiben ungespielt im Code.
-    motif('drache', t('showConfigurator.dragon'), null, v('dragonRise', t('showConfigurator.dragonRiseCaption')), v('dragonHead', t('showConfigurator.dragonHeadCaption')), ['HORIZON', 0]),
+    // 02.12.2026 (Marc: der Drache der Frühlingsshow ist deutlich schöner): 3D ab 300 der echte Drache aus der Show, darunter
+    // weiter der aufsteigende Körper (clipOr, scenes/showclip.js); 3D+ bleibt der Drachenkopf, der Feuer speit
+    motif('drache', t('showConfigurator.dragon'), null, v('clipOr:fs-drache:dragonRise', t('showConfigurator.showclip.dragonCaption')), v('dragonHead', t('showConfigurator.dragonHeadCaption')), ['HORIZON', 0]),
+    showClip('dinosaurier', t('showConfigurator.showclip.dino'), t('showConfigurator.showclip.dinoCaption'), 'fs-dino', 300),
+    showClip('eulenaugen', t('showConfigurator.showclip.owl'), t('showConfigurator.showclip.owlCaption'), 'fs-eulenaugen', 300),
     // Runde 11b: die Delfin-Geschichte schaltet mit dem Papierflieger 3D+ 400 frei (ohne den Drachenflug, Marc: „sieht mega weird aus“,
     // stünde dort nur noch der Flieger; je Stufe mindestens zwei, scripts/show-unlock.test.mjs). In 3D spielt der Delfin nicht.
     ab(motif('delfin', t('showConfigurator.dolphin'), v('dolphin2d', t('showConfigurator.aDolphinOverAWave')), v('dolphin3d', t('showConfigurator.aDolphinJumpsOutOfTheWaterIn3d')), v('dolphinStory', t('showConfigurator.wavesOneDolphinJumpsDivesInTwoDolphinsJumpIn'))), { SPARK: 150, ODYSSEY: 400 }),
     // Runde 11 (große Motive): Tintenfisch hinter dem Delfin (Meer; Runde 11b ohne Korallen), ab 400 in 3D und 3D+ (scenes/gross/tintenfisch.js)
+    showClip('quallen', t('showConfigurator.showclip.jellyfish'), t('showConfigurator.showclip.jellyfishCaption'), 'fs-quallen', 300),
     ab(motif('tintenfisch', t('showConfigurator.octopus'), null, v('octopus3d', t('showConfigurator.octopus3dCaption')), v('octopusStory', t('showConfigurator.octopusStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: liest ab 300, bleibt aber bei 400 (bei 300 meldet der Finten-Wächter das Entrollen)
     // Marc 20.11.: nicht streichen, ans Ende (nur 2D, ab 150; Kuh mit UFO ab 200)
     catalogMotif('elefant', 'festival', t, locale),
@@ -415,6 +425,11 @@ return  [
     ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }), // scenes/gross/schallfeld.js
     motif('buch', t('showConfigurator.book'), v('book2d', t('showConfigurator.anOpenBookLightFlipsThePages')), v('book3d', t('showConfigurator.theBookOpensIn3dOnePageTurns')), v('bookStory', t('showConfigurator.theBookOpensAPenWritesTheLinesRise'))),
     motif('vorhang', t('showConfigurator.curtain'), v('curtain', t('showConfigurator.theCurtainMovesInTheAirDraft')), v('curtainStar', t('showConfigurator.curtainOnA3dStarIsReleased')), v('curtainStory', t('showConfigurator.curtainOnGoldRainFallsAStarRises'))),
+    // 02.12.2026 (Marc: die Drohnenshow-Szene geht stark Richtung LED-Display, „mit Helligkeit viel mehr arbeiten“): Lichtbilder
+    // aus der Frühlingsshow, in 3D und 3D+ ab 300; das Raster steht, das Bild entsteht aus Licht und Farbe
+    showClip('ledwand', t('showConfigurator.showclip.ledWall'), t('showConfigurator.showclip.ledWallCaption'), 'fs-led-wand', 300),
+    showClip('tigeraugen', t('showConfigurator.showclip.tiger'), t('showConfigurator.showclip.tigerCaption'), 'fs-tigeraugen', 300),
+    showClip('portraets', t('showConfigurator.showclip.portraits'), t('showConfigurator.showclip.portraitsCaption'), 'fs-portraet-blitz+fs-portraet-bart', 300),
     // Runde 11b (große Motive, FSK-089): Töpferscheibe, 3D und 3D+ ab 300 (Runde 11c: vorher 500; scenes/gross/toepferscheibe.js)
     ab(motif('toepferscheibe', t('showConfigurator.potteryWheel'), null, v('potteryWheel3d', t('showConfigurator.potteryWheel3dCaption')), v('potteryWheelStory', t('showConfigurator.potteryWheelStoryCaption')), ['HORIZON', 0]), { HORIZON: 300, ODYSSEY: 300 }),
     catalogMotif('taube', 'kultur', t, locale),
@@ -435,7 +450,11 @@ return  [
     zugabe(catalogMotif('anstossen', 'kultur', t, locale)),
     // die Tänzerin dreht sich erst als Körper (HORIZON 250); dancer2d bleibt ungespielt
     ab(motif('tanz', t('showConfigurator.dance'), v('dancer2d', t('showConfigurator.aDancerHerRockSwings')), v('dancer3d', t('showConfigurator.theDancerTurnsIn3dTheRockFlies')), v('dancerStory', t('showConfigurator.theDancerTurnsTheSkirtBecomesTheFlowerTheFlower')), H1), { ODYSSEY: 400 }), // Runde 10: mit den Bokkenrijders
-    motif('teufel', 'Bokkenrijders', null, null, v('bokkenrijdersStory', t('showConfigurator.bokkenrijdersStoryCaption')), O1), // Runde 16: Maske ↔ Totenkopf mit Zylinder (scenes/bokkenrijders.js); devilStory bleibt als Baustein
+    // 02.12.2026 (Marc: Motive aus der Bokkenrijders-Show für 600er-Shows im Bereich Kultur): Originalspuren, ab 600
+    showClip('reiter', t('showConfigurator.showclip.rider'), t('showConfigurator.showclip.riderCaption'), 'bk-reiter', 600),
+    showClip('flammen', t('showConfigurator.showclip.flames'), t('showConfigurator.showclip.flamesCaption'), 'bk-flammen', 600),
+    showClip('mondsichel', t('showConfigurator.showclip.moon'), t('showConfigurator.showclip.moonCaption'), 'bk-mond', 600),
+    ab(motif('teufel', 'Bokkenrijders', null, v('showclip:bk-teufel', t('showScenes.theDevilFromOurBokkenrijdersShow')), v('bokkenrijdersStory', t('showConfigurator.bokkenrijdersStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 400 }), // Runde 16: Maske ↔ Totenkopf mit Zylinder (scenes/bokkenrijders.js); devilStory bleibt als Baustein
   ] },
 ].map(occasion=>({...occasion,motifs:occasion.motifs.flatMap((m) => byStufe(m, t)),anlass:formOccasionFor(occasion.id)}));
 }

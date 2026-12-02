@@ -121,11 +121,8 @@ const AUFBAU = [
   'hochzeit 3d 400: nur pralinen',
   'hochzeit 3d 500: nur spalier',
   'hochzeit story 500: nur spalier',
-  'kultur 3d 300: nur toepferscheibe',
   'kultur 3d 500: nur orgel',
-  'kultur 3d 600: nur schallfeld',
   'kultur story 500: nur orgel',
-  'kultur story 600: nur schallfeld',
 ];
 test('Freischaltungen nur auf den Stufen der Art, je Stufe mindestens zwei Motive', () => {
   const wrong = [];

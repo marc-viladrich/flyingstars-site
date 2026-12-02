@@ -36,6 +36,7 @@ const loadText = once(() => import("./text.js"));
 const loadHeart = once(() => import("../heart-data.js"));
 const loadDevil = once(() => import("./bokkenrijders-quelle.js"));
 const loadSkull = once(() => import("./bokkenrijders.js"));
+const loadClips = once(() => import("./showclip.js"));
 const textTiers = new Map(["SPARK", "HORIZON", "ODYSSEY"].map((tier) => ["text" + tier, tier]));
 const aliases = {
   medalStory: "diveStory", fireworkFinale: "fireworkStory", planeStory: "travelStory",
@@ -64,6 +65,14 @@ export async function prepareScene(version, n) {
     const [, key, tier] = build.split(":");
     const render = await prepareCatalogScene(key, tier, n);
     return () => render(caption);
+  }
+  // Ausschnitte aus echten Shows (scenes/showclip.js): „showclip:<id>[+<id>…]“, oder „clipOr:<id>[+<id>…]:<Bauname>“ =
+  // der Ausschnitt ab so vielen Drohnen, wie die Show Spuren hat, darunter die genannte bisherige Fassung
+  if (build.startsWith("showclip:") || build.startsWith("clipOr:")) {
+    const [kind, list, fallback] = build.split(":"), ids = list.split("+"), clips = await loadClips();
+    if (kind === "clipOr" && n < Math.max(...ids.map(clips.clipTracks))) return prepareScene({ ...version, build: fallback }, n);
+    await Promise.all(ids.map(clips.loadClip));
+    return () => clips.clipScene(ids, n, caption, { swing: version.swing ?? 0 });
   }
   if (textTiers.has(build)) {
     const { textScene } = await loadText();
