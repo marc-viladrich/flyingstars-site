@@ -71,6 +71,9 @@ const form = document.querySelector("#cfg");
 if (form) {
   const $ = (s) => document.querySelector(s);
   let current = null, first = true, segment = 0;
+  // Marc 02.12.2026: neu freigeschaltete Motive leuchten in der Spur bunt auf und bleiben so, bis sie einmal gespielt
+  // wurden (Index des Motivs im Anlass = segment); die Namen werden bewusst nicht eingeblendet
+  const unseen = new Set();
   const track = $("#cfg-track"), marks = $("#cfg-marks"), play = $("#cfg-play"), stage = $(".cfg-stage"), tip = $("#cfg-tip"), player = $("#cfg-player"), locks = $("#cfg-locks");
   let drawn = null, scrubbing = false, lastTick = 0, tipAt = null;
   // Runde 10 (Marc: Motive „zu weit nach unten“, am Handy „zu klein“): die Bühne zählt nur bis zur Steuerleiste, die Motive
@@ -85,7 +88,9 @@ if (form) {
     fitProjected: true,
     onBeat: (k, beat) => {
       $("#cfg-scene").textContent = beat.caption;
+      const was = segment;
       segment = beat.segment ?? 0;
+      if (was !== segment && unseen.delete(was)) drawTrack(field.timeline());
       if (tour && current && k >= current.loopTo) tour = false; // the text ran through once; the round goes on without it
       showStyle(beat.textStyle ?? style);
       // ein gezeigter Hinweis zu einem gesperrten Motiv (is-locked) bleibt stehen, bis der Zeiger bzw. Fokus geht
@@ -116,6 +121,7 @@ if (form) {
       track.setAttribute("aria-valuemax", String(tl.beats.length));
       if (tl.beats.length > 40) marks.dataset.dense = "2"; else if (tl.beats.length > 16) marks.dataset.dense = "1"; else delete marks.dataset.dense;
     }
+    [...marks.children].forEach((m, k) => m.classList.toggle("is-new", unseen.has(tl.beats[k]?.segment ?? -1)));
     const total = tl.est.reduce((a, b) => a + b, 0), before = tl.est.slice(0, tl.beat).reduce((a, b) => a + b, 0);
     const at = (preview ?? (before + tl.frac * tl.est[tl.beat]) / total) * total;
     // each mark fills with the package colour as far as the show has come (the gaps between marks stay empty)
@@ -647,6 +653,7 @@ if (form) {
     const after = { pkg: pkgName(), drones }, now = after.drones > before.drones ? freshMotifs(occasion.motifs, before, after) : [];
     fresh = occasion.motifs.filter((m) => (fresh.includes(m) || now.includes(m)) && canPlay(m, after.pkg, after.drones));
     if (now.length && !logoMode) showToast(unlockNote(fresh)); // im Anlass „Euer Logo“ gibt es keine Motive
+    if (!logoMode) for (const m of now) unseen.add(occasion.motifs.indexOf(m));
     if (!fly) fresh = [];
     unlockTo = fresh.length ? occasion.motifs.indexOf(fresh[0]) : null;
     update(true, logo && !fresh.length ? LOGO_SEGMENT : undefined, { delay });
@@ -737,7 +744,7 @@ if (form) {
     const next = OCCASIONS.find((o) => o.id === occValue()), was = logoMode;
     logoMode = false; drawLogoMode();
     if (!next || (next === occasion && !was)) return;
-    occasion = next; tour = false; fresh = []; unlockTo = null;
+    occasion = next; tour = false; fresh = []; unlockTo = null; unseen.clear();
     update(false, undefined, { cloud: true });
   });
   const warm = (group, load) => {
