@@ -4,12 +4,12 @@
 // showfolge-export.py, show-data.js). Jede Drohne spielt ihre Originalspur. Folgt eine Szene in der Show direkt auf die
 // vorige, läuft die Wiedergabe ohne Schnitt weiter (der echte Übergang, auch durch die lebendigen Wolken der Show); sonst und
 // bei einem Sprung fliegt jede Drohne auf geradem Weg zu ihrem Platz im nächsten Bild, gedimmt.
-// Tempo: „1×“ ist fünffache Showzeit (Marc: „5x ist eigentlich ganz gut … das kann dann gerne einfach das 1x sein“).
+// Tempo: „1×“ nutzt das Tempo aus dem Index, bei älteren Folgen fünffache Showzeit.
 // Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Flug.
 import { unpackClip, sampleTrack } from './show-data.js';
 
-const FLY = 1.6, BASE_SPEED = 5;
+const FLY = 1.6, DEFAULT_SPEED = 5;
 const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -40,11 +40,12 @@ function loadClip(base, id) {
  */
 async function createPlayer({ canvas, src, room: roomOf, advance = true, onScene = () => {}, onProgress = () => {} }) {
   const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
+  const baseSpeed = index.speed ?? DEFAULT_SPEED;
   const scenes = index.scenes, T = index.tracks, N = scenes.length, ctx = canvas.getContext('2d');
   const shown = new Float32Array(T * 7), from = new Float32Array(T * 7), target = new Float32Array(T * 7), tmp = new Float32Array(7);
   const ready = new Map();
   const get = async (i) => { const c = await loadClip(base, scenes[(i + N) % N].id); ready.set(c.id, c); return c; };
-  let W = 0, H = 0, DPR = 1, cur = 0, tau = 0, flying = false, flyT = 0, next = 0, speed = BASE_SPEED, room = { x: 0, y: 0, w: 1, h: 1 };
+  let W = 0, H = 0, DPR = 1, cur = 0, tau = 0, flying = false, flyT = 0, next = 0, speed = baseSpeed, room = { x: 0, y: 0, w: 1, h: 1 };
   let visible = false, paused = false, frame = 0, last = 0, active = true;
 
   const resize = () => {
@@ -161,7 +162,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, onScene
     scenes, go,
     get current() { return flying ? next : cur; },
     setPaused(p) { paused = p; run(); },
-    setSpeed(k) { speed = BASE_SPEED * k; },
+    setSpeed(k) { speed = baseSpeed * k; },
     setActive(a) { active = a; run(); },
   };
 }
