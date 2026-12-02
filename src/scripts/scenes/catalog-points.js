@@ -214,6 +214,37 @@ function profile(motion, f, pts, { body = false } = {}) {
   }
 }
 
+/**
+ * Hexenkessel (Katalog Nr. 130) wie in FlyingStars' Katalogclip: der Kessel steht (statt sich zu drehen), der weiße Löffel
+ * rührt vor der Öffnung hin und her, über dem Rand steigen die farbigen Blasen auf, wachsen, flackern und vergehen, eine nach
+ * der anderen. Marc, Runde 4: „wie der Kessel blubbert … noch nicht das gesamte Potenzial ausgeschöpft“. Gruppen aus den
+ * Katalogpunkten: Blasen = alles über dem Rand (y > 0,5), nach Lage zu vier Blasen gruppiert; Löffel = die weißen Punkte.
+ */
+function cauldron(pts) {
+  const bub = pts.flatMap((p, j) => (p[1] > 0.5 ? [j] : []));
+  const spoon = new Set(pts.flatMap((p, j) => (p[1] <= 0.5 && Math.min(p[3], p[4], p[5]) > 200 ? [j] : [])));
+  // vier Blasen: k-means über x und z, Start an den vier äußersten Punkten
+  let cs = [0, 1, 2, 3].map((k) => { const s = [...bub].sort((a, b) => (pts[a][0] - pts[b][0]) * (k % 2 ? 1 : -1) + (pts[a][2] - pts[b][2]) * (k < 2 ? 1 : -1)); return [pts[s[0]][0], pts[s[0]][1], pts[s[0]][2]]; });
+  const of = new Map();
+  for (let it = 0; it < 8; it++) {
+    for (const j of bub) { let best = 0, d0 = Infinity; cs.forEach((c, k) => { const d = (pts[j][0] - c[0]) ** 2 + (pts[j][2] - c[2]) ** 2 + 0.3 * (pts[j][1] - c[1]) ** 2; if (d < d0) { d0 = d; best = k; } }); of.set(j, best); }
+    cs = cs.map((c, k) => { const m = bub.filter((j) => of.get(j) === k); return m.length ? [0, 1, 2].map((d) => m.reduce((s, j) => s + pts[j][d], 0) / m.length) : c; });
+  }
+  return (b, j, t, o) => {
+    const k = of.get(j);
+    if (k !== undefined) {
+      const c = cs[k], ph = frac(t / 3.6 + k * 0.27), sc = 0.5 + 0.7 * ph;
+      o[0] = c[0] + (b[0] - c[0]) * sc + 0.035 * Math.sin(TAU * (2 * ph + k * 0.3));
+      o[1] = c[1] + (b[1] - c[1]) * sc + (ph - 0.55) * 0.55;
+      o[2] = c[2] + (b[2] - c[2]) * sc;
+      o[3] = Math.sin(Math.PI * ph) ** 0.8 * (0.75 + 0.25 * Math.sin(t * 6 + k * 1.7 + j));
+    } else if (spoon.has(j)) {
+      yaw(o, 0.42 * Math.sin((TAU * t) / 3.2), 0, 0); // rühren: um die Mitte des Kessels vor der Öffnung hin und her
+    } else o[3] = glint(b[1], t, 4.4, 0.3, -1.2, 1.2);
+    sway(o, t, 0.16, 9);
+  };
+}
+
 /** Formation auf die Bühne: Farben aufgehellt; flach = alle z auf eine dünne Ebene (die Katalogpunkte sind teils gewölbt). */
 function prepare(f, flatten) {
   return f.points.map((p) => bright(flatten ? [p[0], p[1], p[2] * 0.25, p[3], p[4], p[5]] : p));
@@ -229,7 +260,7 @@ export async function pointScene({ key, tier, n, caption, m, name, id, f, lines,
     const derived = densify(id, source, n), order = lightRank(source);
     front = derived.length ? [...source, ...placeDerived(source, derived)] : source;
     fit = front;
-    live = derive(profile(m.motion, f, source, { body: tier !== 'SPARK' || !LIGHT_ONLY.has(m.motion) }), source, derived);
+    live = derive(key === 'hexenkessel' ? cauldron(source) : profile(m.motion, f, source, { body: tier !== 'SPARK' || !LIGHT_ONLY.has(m.motion) }), source, derived);
     drawLive = derive((b, j, t, o) => { o[3] *= trace(order[j], t, 2.2); }, source, derived);
   } else {
     // Runde 7 (Marc, 19.11.2026): flache Motive gleichmäßig auf sauberen Linien, Liniendichte aus der Drohnenzahl. Jede

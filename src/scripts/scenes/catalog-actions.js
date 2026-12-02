@@ -11,16 +11,31 @@ const smooth5 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) 
 const tone = (pts) => [3, 4, 5].map((k) => Math.round(pts.reduce((s, p) => s + (p[k] ?? 255), 0) / Math.max(1, pts.length)));
 // ------------------------------------------------------------------ Handschlag ----------
 // Die Kontur liefert die Zugehörigkeit. Überlappende Finger bleiben auch jenseits der Bildmitte bei ihrer Hand.
-function handshake(pts, hand) {
+const GRIP = 0.384; // im Griff liegt die rechte Hand um diesen Anteil der Handlänge in der linken (Runde 4)
+function handshake(drawn, hand) {
+  // Die Zeichnung zeigt die Hände getrennt (catalog-2d-contours.mjs); der Griff entsteht hier
+  const side = (h, f) => f(...drawn.filter((_, j) => hand[j] === h).map((p) => p[0]));
+  const close = side(1, Math.min) - side(0, Math.max) + GRIP * (side(0, Math.max) - side(0, Math.min));
+  const pts = drawn.map((p, j) => [p[0] + (hand[j] ? -close / 2 : close / 2), ...p.slice(1)]);
   const x = pts.map((p) => p[0]), width = Math.max(...x) - Math.min(...x);
   const gap = SPARK_LINE_SPACING * width;
   const sets = [0, 1].map((h) => pts.filter((_, j) => hand[j] === h));
-  // Im Startbild liegen selbst die äußersten Finger der beiden Hände mindestens drei Linienabstände auseinander.
-  const d = (Math.max(...sets[0].map((p) => p[0])) - Math.min(...sets[1].map((p) => p[0])) + 3.4 * gap) / 2;
+  // Im Startbild liegen selbst die äußersten Finger der beiden Hände mindestens drei Linienabstände auseinander (gemessen
+  // am wirklichen Punktabstand: bei wenigen Drohnen stehen die Punkte weiter als der Linienabstand)
+  const nnOf = (set) => set.map((p) => Math.min(...set.map((q) => (q === p ? Infinity : Math.hypot(p[0] - q[0], p[1] - q[1]))))).sort((a, b) => a - b);
+  const nn = Math.max(...sets.map((set) => { const d = nnOf(set); return d[d.length >> 1] ?? 0; }));
+  const d = (Math.max(...sets[0].map((p) => p[0])) - Math.min(...sets[1].map((p) => p[0])) + 3.6 * Math.max(gap, nn)) / 2;
   const start = [[-d, -0.12 * d], [d, 0.12 * d]];
-  // Nur direkte Überdeckungen im fertigen Griff ausblenden. Die Finger bleiben Teil der starren Hand.
+  // Runde 4: im fertigen Griff liegt die rechte Hand hinter der linken. Was von ihr innerhalb der linken Hand liegt (links und
+  // rechts, oben und unten davon Punkte der linken Hand, je im Band eines Linienabstands), geht aus; dazu Punkte direkt auf
+  // einer Linie der linken Hand. So bleiben zwei vollständige Hände, von denen die hintere teilweise verdeckt ist.
+  const band = 1.6 * gap, near = (a, b) => Math.abs(a - b) < band;
+  const inside = (p) => {
+    const row = sets[0].filter((q) => near(q[1], p[1])), col = sets[0].filter((q) => near(q[0], p[0]));
+    return row.some((q) => q[0] < p[0]) && row.some((q) => q[0] > p[0]) && col.some((q) => q[1] < p[1]) && col.some((q) => q[1] > p[1]);
+  };
   const fade = new Set(pts.flatMap((p, j) => hand[j] === 1 &&
-    sets[0].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < CLEAR * gap) ? [j] : []));
+    (inside(p) || sets[0].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < CLEAR * gap)) ? [j] : []));
   return { pts: pts.map((p, j) => [p[0] + start[hand[j]][0], p[1] + start[hand[j]][1], ...p.slice(2)]), hand, start, fade };
 }
 

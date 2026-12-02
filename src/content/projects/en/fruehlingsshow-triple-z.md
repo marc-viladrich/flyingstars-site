@@ -77,7 +77,7 @@
         "kicker": "02 · The sky as a screen",
         "title": "The drones become an LED wall",
         "text": "The drones line up in a fixed grid and work like an LED wall: fields of colour move across it, then a face appears. Here it is mostly the light that moves.",
-        "scene": "f02",
+        "scene": "f02 f03",
         "_key": "k_6950737fb8a36b4cc4e5"
       },
       {

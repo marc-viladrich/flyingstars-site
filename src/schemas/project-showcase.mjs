@@ -52,7 +52,7 @@ export const projectShowcaseSchema = z.object({
     title: fieldPolicy(z.string().min(1), 'translatable'),
     text: fieldPolicy(z.string().min(1), 'translatable'),
     image: photograph.optional(),
-    scene: fieldPolicy(z.string().regex(/^[a-z0-9]+$/).optional(), 'shared'),
+    scene: fieldPolicy(z.string().regex(/^[a-z0-9]+( [a-z0-9]+)*$/).optional(), 'shared'),
   }).refine((step) => step.image || step.scene, 'image oder scene')).min(1),
   formation: z.object({
     src: fieldPolicy(z.string().regex(/^\/media\/projekte\/[a-z]+\/formation\.json$/), 'shared'),

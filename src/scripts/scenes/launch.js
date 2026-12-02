@@ -222,7 +222,12 @@ export const builders = {
     // Code, dann wird er groß mit Scanrahmen und „Scan me“ (das Schlussbild der QR-Geschichte).
     const story = (await builders.qrStory(n)).beats, P = n - QR_DARK.length, scan = story[2];
     const small = qrCode(0.05, 0, 0.05), top = small[0][1], bottom = small[small.length - 1][1];
-    const logo = { pts: logoPoints(n).map(([x, y, z, ...c]) => [x * 1.05, y * 1.05, z, ...c]), caption: message('launch.qrLogo.logo'), hold: 2.6, run: true, live: (b, j, t, o) => { yaw(o, 0.22 * Math.sin((TAU * t) / 10)); } };
+    // Runde 4 (Marc 02.12.2026: „anfangen mit dem FlyingStars-Logo, was wir aus dem Frühlingsfest schon kennen … erst nur
+    // das FS, dann der Schriftzug“): das Logo aus der Show (ab 300 Triple Z, ab 198 Frühlingsfest Essen), sonst das gezeichnete
+    const clips = await import("./showclip.js"), id = n >= clips.clipTracks("fs-logo") ? "fs-logo" : n >= clips.clipTracks("fe-logo") ? "fe-logo" : null;
+    const logo = id
+      ? clips.clipBeat(await clips.loadClip(id), n, { caption: message('launch.qrLogo.logo'), hold: id === "fs-logo" ? 7 : 6.5, swing: 0.22 })
+      : { pts: logoPoints(n).map(([x, y, z, ...c]) => [x * 1.05, y * 1.05, z, ...c]), caption: message('launch.qrLogo.logo'), hold: 2.6, run: true, live: (b, j, t, o) => { yaw(o, 0.22 * Math.sin((TAU * t) / 10)); } };
     const phoneBeat = act([part("phone", paint(phone(P), WARM)), part("code", paint(small, WARM))], { caption: message('launch.qrLogo.phone'), hold: 3.2, live: (b, j, t, o) => {
       if (j < P) return;
       const beam = top + 0.08 - (top - bottom + 0.16) * smooth(Math.max(0, t - 0.3) / 2.2);

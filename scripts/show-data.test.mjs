@@ -23,13 +23,38 @@ test('jede Showfolge einer Fallstudie hat je Szene Daten und Vorschaubild, die D
     if (!existsSync(index)) continue;
     const { tracks, scenes } = JSON.parse(readFileSync(index, 'utf8'));
     assert.ok(scenes.length >= 3, `${slug}: zu wenige Szenen`);
-    for (const { id, storyOnly } of scenes) {
+    for (const { id, storyOnly, part } of scenes) {
       const data = JSON.parse(readFileSync(new URL(`${slug}/showfolge/${id}.json`, root), 'utf8'));
       assert.equal(data.tracks, tracks, `${slug}/${id}: Spurzahl`);
       assert.equal(data.p.length % (3 * tracks), 0, `${slug}/${id}: Positionen`);
       assert.equal(data.c.length % tracks, 0, `${slug}/${id}: Farben`);
-      // Szenen nur für die Geschichte stehen auf keiner Karte und brauchen kein Vorschaubild
-      if (!storyOnly) assert.ok(existsSync(new URL(`${slug}/showfolge/${id}.webp`, root)), `${slug}/${id}: Vorschaubild fehlt`);
+      assert.ok(Math.abs(data.p.length / (3 * tracks) - 1 - data.duration * data.posFps) < 1.01, `${slug}/${id}: Länge passt zur Bildzahl`);
+      // Szenen nur für die Geschichte und zweite Teile einer Szene stehen auf keiner Karte und brauchen kein Vorschaubild
+      if (!storyOnly && !part) assert.ok(existsSync(new URL(`${slug}/showfolge/${id}.webp`, root)), `${slug}/${id}: Vorschaubild fehlt`);
     }
   }
+});
+
+test('Showfolgen im gemeinsamen Rahmen: direkt anschließende Ausschnitte setzen nahtlos fort', () => {
+  // Marc, Runde 4: der Schriftzug „rastete ein“, weil jeder Ausschnitt einzeln eingepasst war. Im Rahmen „show“ steht jede
+  // Drohne am Ende eines Ausschnitts dort, wo sie im nächsten (from = to) beginnt.
+  const root = new URL('../public/media/projekte/', import.meta.url);
+  let checked = 0;
+  for (const slug of readdirSync(root)) {
+    const index = new URL(`${slug}/showfolge.json`, root);
+    if (!existsSync(index)) continue;
+    const { frame, scenes } = JSON.parse(readFileSync(index, 'utf8'));
+    if (frame !== 'show') continue;
+    const load = (id) => unpackClip(JSON.parse(readFileSync(new URL(`${slug}/showfolge/${id}.json`, root), 'utf8')));
+    for (let i = 0; i + 1 < scenes.length; i++) {
+      const a = scenes[i], b = scenes[i + 1];
+      if (Math.abs(b.from - a.to) > 0.05) continue;
+      const ca = load(a.id), cb = load(b.id), o = new Float32Array(7), q = new Float32Array(7);
+      let worst = 0;
+      for (let j = 0; j < ca.K; j += 7) { sampleTrack(ca, j, ca.duration, o); sampleTrack(cb, j, 0, q); worst = Math.max(worst, Math.hypot(o[0] - q[0], o[1] - q[1])); }
+      assert.ok(worst < 0.02, `${slug}: ${a.id} → ${b.id} springt um ${worst.toFixed(3)}`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 5, 'zu wenige Nähte geprüft');
 });

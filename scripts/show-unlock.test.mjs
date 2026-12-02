@@ -144,3 +144,12 @@ test('3D 250 und 2D 150 schalten in jedem Anlass mindestens zwei Motive frei', (
     assert.ok(fresh.length >= 2, `${o.id} ${tier} ${b}: ${fresh.map((m) => m.id).join(', ')}`);
   }
 });
+
+test('jeder Freischalt-Hinweis markiert die Motive auch in der Spur (ein Weg für Regler und Art)', async () => {
+  // Marc, Runde 4: beim Wechsel 3D → 3D+ kam „6 neue Motive freigeschaltet“, die Spur blieb grau. Hinweis und Markierung
+  // laufen deshalb nur gemeinsam über announceUnlocks.
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/scripts/show-configurator.js', import.meta.url), 'utf8');
+  assert.equal((src.match(/unlockNote\(/g) ?? []).length, 1, 'unlockNote nur in announceUnlocks');
+  assert.match(src, /function announceUnlocks[\s\S]{0,200}unlockNote\([\s\S]{0,120}unseen\.add/);
+});

@@ -944,7 +944,11 @@ a.pack:hover, a.pack:focus-visible { border-color: color-mix(in srgb, var(--c) 7
    mehr über der Abdunklung liegen). Das Standbild blendet aus, sobald das Hintergrund-Reel läuft. */
 .hero .hero-media { z-index: 0; pointer-events: none; }
 .hero .hero-media > img { transition: opacity var(--dur-reel) var(--ease-default); }
-.hero.reel-on .hero-media > img { opacity: 0; }
+/* Runde 4 (Marc: „ein smootheres Fade Out … dass es more intentional wirkt“): das Video blendet langsam und weich über das
+   stehende Titelbild; das Bild geht erst, wenn das Video ganz da ist. Vorher blendeten beide gleichzeitig, in der Mitte
+   dunkelte die Bühne kurz ab. Zurück (kein Video) kommt das Bild sofort wieder. */
+.hero.reel-on .reel { transition: opacity 1.9s cubic-bezier(0.45, 0, 0.25, 1); }
+.hero.reel-on .hero-media > img { opacity: 0; transition: opacity 0.3s linear 1.9s; }
 .hero .hero-copy { z-index: 4; }
 
 .promise { grid-template-columns: minmax(0, 1fr); } /* Spalte füllt den Kasten, sonst sitzt der Inhalt links */

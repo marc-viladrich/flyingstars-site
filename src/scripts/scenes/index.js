@@ -70,11 +70,12 @@ export async function prepareScene(version, n) {
   // Ausschnitte aus echten Shows (scenes/showclip.js): „showclip:<id>[+<id>…]“, oder „clipOr:<id>[+<id>…]:<Bauname>“ =
   // der Ausschnitt ab so vielen Drohnen, wie die Show Spuren hat, darunter die genannte bisherige Fassung
   if (build.startsWith("showclip:") || build.startsWith("clipOr:")) {
-    const [kind, list, rest] = build.split(":"), ids = list.split("+"), clips = await loadClips();
+    // clipOr: der Rest ist die Fassung darunter (darf selbst wieder clipOr:… sein, z. B. Logo aus Triple Z ab 300, aus
+    // Essen ab 198); Optionen (clipOptions, z. B. „swing,sweep,hold=6“) hinter den IDs nach „|“ oder bei showclip als Rest
+    const [kind, list, ...more] = build.split(":"), rest = more.join(":"), [idPart, optPart = ""] = list.split("|"), ids = idPart.split("+"), clips = await loadClips();
     if (kind === "clipOr" && n < Math.max(...ids.map(clips.clipTracks))) return prepareScene({ ...version, build: rest }, n);
     await Promise.all(ids.map(clips.loadClip));
-    // „:swing“ (3D+): die Bühne schwenkt langsam, die Tiefe der Show wird sichtbar
-    return () => clips.clipScene(ids, n, caption, { swing: kind === "showclip" && rest === "swing" ? 0.22 : 0 });
+    return () => clips.clipScene(ids, n, caption, clips.clipOptions(kind === "showclip" ? [optPart, rest].filter(Boolean).join(",") : optPart));
   }
   if (textTiers.has(build)) {
     const { textScene } = await loadText();

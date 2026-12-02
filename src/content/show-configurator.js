@@ -75,7 +75,9 @@ const v = (build, caption) => ({ build, caption });
  * die Show Spuren hat (Frühlingsshow 300, Bokkenrijders 600). Die Drohnen spielen ihre Originalspuren, kein Nachbau.
  * 3D+ schwenkt die Bühne dabei langsam, damit die Tiefe sichtbar wird (jedes Paket hat seine eigene Fassung).
  */
-const showClip = (id, label, caption, clips, min) => ab(motif(id, label, null, v(`showclip:${clips}`, caption), v(`showclip:${clips}:swing`, caption), ['HORIZON', 0]), { HORIZON: min, ODYSSEY: min });
+const showClip = (id, label, caption, clips, min, { horizon = '', odyssey = 'swing' } = {}) => ab(motif(id, label, null, v(`showclip:${clips}${horizon ? `:${horizon}` : ''}`, caption), v(`showclip:${clips}:${odyssey}`, caption), ['HORIZON', 0]), { HORIZON: min, ODYSSEY: min });
+/** Katalogmotiv, das ab so vielen Drohnen, wie die Show Spuren hat, als Ausschnitt aus einer echten Show spielt (clipOr). */
+const withShowClip = (m, clip, opts = { HORIZON: '', ODYSSEY: 'swing' }) => ({ ...m, tiers: Object.fromEntries(Object.entries(m.tiers).map(([pkg, ver]) => [pkg, pkg in opts ? { ...ver, build: `clipOr:${clip}${opts[pkg] ? `|${opts[pkg]}` : ''}:${ver.build}` } : ver])) });
 
 /**
  * Runde 10 (Marc 20.11.2026: „mindestens 2 freigeschaltete Motive“ bei 3D 250 und 2D 150, „Einige von den 110er/120er
@@ -205,7 +207,7 @@ return  [
     withoutTier(catalogMotif('stern', 'silvester', t, locale), 'ODYSSEY', 'schnee'),
     catalogMotif('diskokugel', 'silvester', t, locale),
     catalogMotif('marienkaefer', 'silvester', t, locale),
-    catalogMotif('galaxie', 'silvester', t, locale),
+    withShowClip(catalogMotif('galaxie', 'silvester', t, locale), 'fs-galaxie'), // Runde 4 (Marc: „lieber so eine Spiralgalaxie mit 300 Drohnen“): ab 300 die drehende Spirale aus der Frühlingsshow
     catalogMotif('kugel', 'silvester', t, locale),
     catalogMotif('atom', 'silvester', t, locale),
     catalogMotif('glocke', 'silvester', t, locale),
@@ -221,11 +223,14 @@ return  [
     motif('klee', t('showConfigurator.clover'), v('clover2d', t('showConfigurator.aLuckyCloverTurns')), v('clover3d', t('showConfigurator.theLuckyCloverIn3d')), v('cloverStory', t('showConfigurator.threeLeavesBecomeFourHappinessForTheNewYear'))),
   ] },
   { id: 'launch', label: t('showConfigurator.marketing'), motifs: [
+    // Runde 4 (Marc 02.12.2026: „das erste Logo, was man sieht, ist das FlyingStars-Logo … erst nur das FS und dann der
+    // Schriftzug, so wie im Frühlingsfest … bei 200 Drohnen müsste möglich sein … bei 3D+ wird es zum Handy mit QR-Code“):
+    // das Logo eröffnet Marketing. Ab 300 der Ausschnitt aus Triple Z, ab 198 der aus dem Frühlingsfest Essen; in 3D+ ist
+    // es der Anfang der QR-Geschichte (qrLogoStory: das Showlogo zerlegt sich zu Handy und QR-Code).
+    motif('logo', 'Logo', v('clipOr:fs-logo:clipOr:fe-logo:logo', t('showConfigurator.exampleLogoWithLightSkating')), v('clipOr:fs-logo:clipOr:fe-logo:logo3d', t('showConfigurator.exampleLogoIn3dWithLightGlimmer')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))),
     // Runde 10 (Marc 20.11.: „zuerst die Chat- und QR-Code-Sequenz als Einstieg, dann das Logo und dann erst die Rakete“);
     // der QR-Code spielt jetzt auch in 2D (qr2d, ab 100 Drohnen) und 3D
-    ab(motif('qr', 'QR-Code', v('qr2d', t('showConfigurator.qrCodeWithScanMe')), v('qrHorizon', t('showConfigurator.aLightBeamScansTheQrCodeBuildsUp')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))), { SPARK: 150 }), // Runde 16: in 3D+ zerlegt sich das Logo zu Handy und QR-Code (scenes/launch.js); qrStory bleibt als Baustein // Marc 20.11.: „erst ab 150 Drohnen … wirklich brauchbar“; bei 100 eröffnet das Logo
-    // 02.12.2026 (Marc: das FlyingStars-Logo wie in der Frühlingsshow, „mega clean Schrift“): ab 300 der Ausschnitt aus der Show
-    motif('logo', 'Logo', v('clipOr:fs-logo:logo', t('showConfigurator.exampleLogoWithLightSkating')), v('clipOr:fs-logo:logo3d', t('showConfigurator.exampleLogoIn3dWithLightGlimmer')), v('logoStory', t('showConfigurator.yourLogoBecomesA3dRingOfLight'))),
+    withoutTier(ab(motif('qr', 'QR-Code', v('qr2d', t('showConfigurator.qrCodeWithScanMe')), v('qrHorizon', t('showConfigurator.aLightBeamScansTheQrCodeBuildsUp')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))), { SPARK: 150 }), 'ODYSSEY', 'logo'), // 3D+: steckt in der Logo-Geschichte // Runde 16: in 3D+ zerlegt sich das Logo zu Handy und QR-Code (scenes/launch.js); qrStory bleibt als Baustein // Marc 20.11.: „erst ab 150 Drohnen … wirklich brauchbar“; bei 100 eröffnet das Logo
     // 02.12.2026 (Marc: „die kannst du von mir aus wirklich ersetzen durch die aus dem Katalog … für 3D Plus passt diese
     // Animation deutlich besser zu dem Assembly and Disassembly into dann halt den Satelliten“): die Rakete nach Katalog Nr. 148
     // mit Stufentrennung, in 3D+ wird die Oberstufe zum Satelliten (scenes/rakete.js). Die Mondlandung ist entfallen: sie war
@@ -234,7 +239,7 @@ return  [
     // Runde 11 (große Motive): der Satellit als Steigerung der Rakete, ab 400 in 3D und 3D+; seine Teile heißen wie im
     // Raketenstart (rocket, trail), die Kapsel bleibt beim Wechsel in ihrem Teil (scenes/gross/satellit.js)
     ab(motif('satellit', t('showConfigurator.satellite'), null, v('satellite3d', t('showConfigurator.satellite3dCaption')), v('satelliteStory', t('showConfigurator.satelliteStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: liest ab 400
-    catalogMotif('galaxie', 'launch', t, locale),
+    withShowClip(catalogMotif('galaxie', 'launch', t, locale), 'fs-galaxie'),
     catalogMotif('batterie', 'launch', t, locale),
     catalogMotif('atom', 'launch', t, locale),
     // Runde 11c (Marc 21.11.: „der Robotergreifer … könnte in 3D+ ja auch Teil von der aktuellen Story mit dem süßen Roboter
@@ -347,7 +352,7 @@ return  [
     catalogMotif('wasserball', 'festival', t, locale),
     zugabe(catalogMotif('mikrofon', 'festival', t, locale)), // Runde 10: Zugaben ab 3D 250 (Bühne, Sommerfest)
     zugabe(catalogMotif('sonne', 'festival', t, locale)),
-    ab(motif('kolibri', t('showConfigurator.kolibrium'), v('hummingbird2d', t('showConfigurator.aHummingbirdTheWingsSwirlInTheLight')), v('clipOr:fs-kolibri:hummingbird3d', t('showConfigurator.aHummingbirdIn3dThatBeatsWings')), v('hummingbirdStory', t('showConfigurator.aHummingbirdFliesToFlowerDrinksAndAscends'))), { SPARK: 150 }),
+    ab(motif('kolibri', t('showConfigurator.kolibrium'), v('hummingbird2d', t('showConfigurator.aHummingbirdTheWingsSwirlInTheLight')), v('clipOr:fs-kolibri|hover:hummingbird3d', t('showConfigurator.aHummingbirdIn3dThatBeatsWings')), v('hummingbirdStory', t('showConfigurator.aHummingbirdFliesToFlowerDrinksAndAscends'))), { SPARK: 150 }),
     ab(catalogMotif('biene', 'festival', t, locale), { SPARK: 150 }),
     ab(catalogMotif('hund', 'festival', t, locale), { SPARK: 150 }),
     // Runde 9: Drache vor Delfin. Beide Geschichten beginnen mit einer Wolke; mit den 3D+-Szenen davor lägen sonst sechs Bilder
@@ -430,11 +435,11 @@ return  [
     // aus der Frühlingsshow, in 3D und 3D+ ab 300; das Raster steht, das Bild entsteht aus Licht und Farbe
     showClip('ledwand', t('showConfigurator.showclip.ledWall'), t('showConfigurator.showclip.ledWallCaption'), 'fs-led-wand', 300),
     showClip('tigeraugen', t('showConfigurator.showclip.tiger'), t('showConfigurator.showclip.tigerCaption'), 'fs-tigeraugen', 300),
-    showClip('portraets', t('showConfigurator.showclip.portraits'), t('showConfigurator.showclip.portraitsCaption'), 'fs-portraet-blitz+fs-portraet-bart', 300),
+    showClip('portraets', t('showConfigurator.showclip.portraits'), t('showConfigurator.showclip.portraitsCaption'), 'fs-portraet-blitz+fs-portraet-bart', 300, { horizon: 'swing,sweep', odyssey: 'turn,sweep' }), // Runde 4 (Marc: „zu lange … sehr statisch … der Schwenk ruhig schon bei 3D … mehr von der Helligkeit“): je 6 s, Schwenk und Lichtlauf
     // Runde 11b (große Motive, FSK-089): Töpferscheibe, 3D und 3D+ ab 300 (Runde 11c: vorher 500; scenes/gross/toepferscheibe.js)
     ab(motif('toepferscheibe', t('showConfigurator.potteryWheel'), null, v('potteryWheel3d', t('showConfigurator.potteryWheel3dCaption')), v('potteryWheelStory', t('showConfigurator.potteryWheelStoryCaption')), ['HORIZON', 0]), { HORIZON: 300, ODYSSEY: 300 }),
     catalogMotif('taube', 'kultur', t, locale),
-    catalogMotif('galaxie', 'kultur', t, locale),
+    withShowClip(catalogMotif('galaxie', 'kultur', t, locale), 'fs-galaxie'),
     catalogMotif('mikrofon', 'kultur', t, locale),
     catalogMotif('diskokugel', 'kultur', t, locale),
     catalogMotif('heldin', 'kultur', t, locale),

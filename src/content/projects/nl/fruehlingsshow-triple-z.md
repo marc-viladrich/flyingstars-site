@@ -77,7 +77,7 @@
         "kicker": "02 · De hemel als scherm",
         "title": "De drones worden een LED-wand",
         "text": "De drones stellen zich op in een vast raster en werken als een LED-wand: kleurvlakken schuiven over het veld, dan verschijnt een gezicht. Hier beweegt vooral het licht.",
-        "scene": "f02",
+        "scene": "f02 f03",
         "_key": "k_6950737fb8a36b4cc4e5"
       },
       {

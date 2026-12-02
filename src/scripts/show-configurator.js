@@ -652,11 +652,19 @@ if (form) {
     // only more drones unlock: going down to a smaller package can bring back its simpler versions, that is no news
     const after = { pkg: pkgName(), drones }, now = after.drones > before.drones ? freshMotifs(occasion.motifs, before, after) : [];
     fresh = occasion.motifs.filter((m) => (fresh.includes(m) || now.includes(m)) && canPlay(m, after.pkg, after.drones));
-    if (now.length && !logoMode) showToast(unlockNote(fresh)); // im Anlass „Euer Logo“ gibt es keine Motive
-    if (!logoMode) for (const m of now) unseen.add(occasion.motifs.indexOf(m));
+    announceUnlocks(now, fresh);
     if (!fly) fresh = [];
     unlockTo = fresh.length ? occasion.motifs.indexOf(fresh[0]) : null;
     update(true, logo && !fresh.length ? LOGO_SEGMENT : undefined, { delay });
+  }
+
+  /** Neu freigeschaltete Motive: Hinweis (note: die Liste im Hinweis) und bunte Markierung in der Spur, bis sie gespielt
+   * sind. Ein Weg für Regler und Art (Marc, Runde 4: beim Wechsel 3D → 3D+ stand der Hinweis, die Spur blieb grau). Im
+   * Anlass „Euer Logo“ gibt es keine Motive. */
+  function announceUnlocks(now, note = now) {
+    if (!now.length || logoMode) return;
+    showToast(unlockNote(note));
+    for (const m of now) unseen.add(occasion.motifs.indexOf(m));
   }
 
   // ---------- Runde 5/6: Art der Show, Hinweis an der Mindestzahl, Upgrades eingeklappt ----------
@@ -701,7 +709,7 @@ if (form) {
     drones = stopAtLeast(art, drones); // 3D+ hat 100er-Stufen (Punkt 8)
     const up = SHOW_ARTS.indexOf(art) > SHOW_ARTS.indexOf(artOfPackage(before.pkg)); // nur aufwärts ist es Neues
     const now = up ? freshMotifs(occasion.motifs, before, { pkg: pkgName(), drones }) : [];
-    if (now.length && !logoMode) showToast(unlockNote(now));
+    announceUnlocks(now);
     fresh = []; unlockTo = null;
     // von vorn: ab 3D laufen die räumlichen und erzählten Motive zuerst (buildSequence), so zeigt der Wechsel sofort,
     // was die Art ausmacht; auf dem laufenden Motiv zu bleiben zeigte oft eine flache Katalogformation

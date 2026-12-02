@@ -52,9 +52,10 @@ const cr = (p0, p1, p2, p3, u) => {
 
 /**
  * Zustand von Spur j zur Zeit t (s, im Ausschnitt geklemmt) nach out: [x, y, z, r, g, b, a]. Positionen weich durch die
- * Abtastpunkte, Farbe überblendet (angehoben, siehe lifted), An- und Ausgehen weich (a 0 … 1). false = aus.
+ * Abtastpunkte, Farbe überblendet (angehoben, siehe lifted), An- und Ausgehen weich (a 0 … 1). false = aus; die Position
+ * steht auch dann in out (die Showfolge überblendet über sie). gain: eigene Verstärkung (Showfolge: 1, sie hebt selbst an).
  */
-export function sampleTrack(clip, j, t, out) {
+export function sampleTrack(clip, j, t, out, gain = clip.gain ?? 1) {
   const { K, FP, FC, posFps, colFps, duration, pos, col } = clip, tt = Math.max(0, Math.min(duration, t));
   const fp = Math.min(FP - 1, tt * posFps), a = Math.min(FP - 2, Math.floor(fp)), u = fp - a, S = 3 * K;
   const i1 = 3 * (a * K + j), i0 = a > 0 ? i1 - S : i1, i2 = i1 + S, i3 = a + 2 < FP ? i2 + S : i2;
@@ -62,7 +63,7 @@ export function sampleTrack(clip, j, t, out) {
   const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc)), w = fc - c, c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
   if (!c0 && !c1) { out[6] = 0; return false; }
   const p0 = rgbOf(c0 || c1), p1 = rgbOf(c1 || c0);
-  lifted(p0[0] + (p1[0] - p0[0]) * w, p0[1] + (p1[1] - p0[1]) * w, p0[2] + (p1[2] - p0[2]) * w, out, clip.gain ?? 1);
+  lifted(p0[0] + (p1[0] - p0[0]) * w, p0[1] + (p1[1] - p0[1]) * w, p0[2] + (p1[2] - p0[2]) * w, out, gain);
   out[6] = !c0 ? w : !c1 ? 1 - w : 1;
   return true;
 }

@@ -99,7 +99,7 @@
         "kicker": "02 · Der Himmel als Bildschirm",
         "title": "Die Drohnen werden zur LED-Wand",
         "text": "Die Drohnen stellen sich als festes Raster auf und arbeiten wie eine LED-Wand: Farbflächen wandern über das Feld, dann erscheint ein Gesicht. Bewegt wird hier vor allem das Licht.",
-        "scene": "f02",
+        "scene": "f02 f03",
         "_key": "k_6950737fb8a36b4cc4e5"
       },
       {

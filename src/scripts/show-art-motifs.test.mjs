@@ -48,7 +48,7 @@ test('3D+ spielt die einzelne 3D-Szene jedes 3D+-Motivs vor seiner Geschichte, 3
   for (const [id, [stufe]] of Object.entries(STUFE_EIGEN)) if (stufe === '3D+') assert.ok(scenes.some(([x]) => x === id), `${id}: 3D+-Motiv ohne eigene Szene vor der Geschichte`);
   for (const [id, build] of scenes) {
     // clipOr:<Ausschnitt>:<Bauname> spielt ab der Spurzahl der Show den Ausschnitt, darunter die genannte Fassung (scenes/showclip.js)
-    const scene = all.filter(({ m }) => Object.values(m.tiers).some((v) => v.build.replace(/^clipOr:[^:]+:/, '') === build));
+    const scene = all.filter(({ m }) => Object.values(m.tiers).some((v) => v.build.replace(/^(clipOr:[^:]+:)+/, '') === build));
     assert.ok(scene.length >= 1, `${build} spielt nirgends`);
     for (const { o, m, i } of scene) {
       assert.deepEqual(Object.keys(m.tiers), ['ODYSSEY'], `${o.id} ${m.id}: ${build} nur in 3D+`);

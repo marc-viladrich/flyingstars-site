@@ -46,9 +46,9 @@ const formationBody = [t('case.hintMouse'), t('case.hintHeadMouse')].reduce((tex
 // Marc, 02.12.2026: die Show ist das Hauptinterface der Fallstudie, im Kopf statt Video, die Motive als Karten darunter;
 // ohne Zeit und Drohnenzahl je Motiv. Die Bühne spielt die Originalspuren (show-sequence.js); ohne Showdatei bleibt der Kopf
 // wie bisher (Titelbild, Video).
-const sequenceAll = data.sequence ? JSON.parse(readFileSync(join(process.cwd(), 'public', data.sequence.src), 'utf8')) as { scenes: { id: string; storyOnly?: boolean }[] } : undefined;
-// Szenen nur für die Geschichte (storyOnly) stehen nicht in der Kartenleiste
-const sequence = sequenceAll ? { ...sequenceAll, scenes: sequenceAll.scenes.filter((s) => !s.storyOnly) } : undefined;
+const sequenceAll = data.sequence ? JSON.parse(readFileSync(join(process.cwd(), 'public', data.sequence.src), 'utf8')) as { scenes: { id: string; storyOnly?: boolean; part?: boolean }[] } : undefined;
+// Szenen nur für die Geschichte (storyOnly) und zweite Teile einer Szene (part) stehen nicht in der Kartenleiste
+const sequence = sequenceAll ? { ...sequenceAll, scenes: sequenceAll.scenes.filter((s) => !s.storyOnly && !s.part) } : undefined;
 const seqBase = data.sequence?.src.replace(/\.json$/, '/');
 const seqGroup = sequence ? data.setlist.at(-1) : undefined;
 if (sequence && seqGroup && seqGroup.items.length !== sequence.scenes.length) throw new Error(`${project.id}: Showfolge hat ${sequence.scenes.length} Bilder, die letzte Setlist-Gruppe ${seqGroup.items.length} Namen`);
@@ -78,7 +78,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
        kein Abspielknopf. Das Titelbild bleibt sichtbar, bis ein ausreichend großes Video läuft. Skript: src/scripts/hero-reel.ts.
        Mit Showdatei spielt statt des Videos die Show selbst (show-sequence.js). */}
   <section class:list={['c-hero', { 'has-seq': sequence }]} aria-labelledby="case-h" data-reel-host={sequence ? undefined : ''} data-seq={data.sequence?.src}>
-    <div class="hero-media" aria-hidden="true">{still && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage></canvas>}</div>
+    <div class="hero-media" aria-hidden="true">{still && !sequence && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage></canvas>}</div>
     {reelSources.length > 0 && !sequence && <video class="reel" data-reel data-case-reel-sources={JSON.stringify(reelSources)} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
     <div class="shade" aria-hidden="true"></div>
     <div class="c-top mono">
