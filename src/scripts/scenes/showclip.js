@@ -7,6 +7,7 @@
 // Ein Ausschnitt braucht so viele Drohnen, wie die Show Spuren hat (300 bzw. 600). Mit weniger spielt die Fassung, die
 // version.fallback nennt (scenes/index.js, clipOr:…), weitere Drohnen warten in Reserve.
 import { sway } from '../show-motion.js';
+import { unpackClip as unpack, rgbOf } from '../show-data.js';
 
 const cache = new Map();
 /** Spuren je Show (Präfix der Ausschnitt-ID): so viele Drohnen braucht ein Ausschnitt, bevor er geladen ist. */
@@ -17,17 +18,6 @@ export function loadClip(id) {
   return cache.get(id);
 }
 
-function unpack(d) {
-  const K = d.tracks, FP = d.p.length / (3 * K), FC = d.c.length / K;
-  const pos = new Float32Array(d.p.length), col = new Int32Array(d.c.length);
-  // Ab dem zweiten Bild stehen nur Änderungen (clips-export.py)
-  for (let i = 0; i < d.p.length; i++) pos[i] = i < 3 * K ? d.p[i] : pos[i - 3 * K] + d.p[i];
-  for (let i = 0; i < d.c.length; i++) col[i] = i < K ? d.c[i] : col[i - K] + d.c[i];
-  for (let i = 0; i < pos.length; i++) pos[i] /= d.q;
-  return { id: d.id, K, FP, FC, posFps: d.posFps, colFps: d.colFps, duration: d.duration, box: d.box.map((p) => p.map((v) => v / d.q)), pos, col };
-}
-
-const rgbOf = (c) => [((c >> 8) & 15) * 17, ((c >> 4) & 15) * 17, (c & 15) * 17];
 /**
  * LED-Bilder leben von Helligkeitsstufen. Der Konfigurator zeichnet Farbe voll und Helligkeit über live[3], und lift()
  * (show-tempo.js) hebt 0,2–0,6 an. Darum: Farbe auf volle Sättigung bringen, Helligkeit getrennt, und so vorverzerren, dass

@@ -44,12 +44,14 @@ const formationHint = formationDeep ? [t('case.hintHeadMouse'), t('case.hintHead
 const formationBody = [t('case.hintMouse'), t('case.hintHeadMouse')].reduce((text, mouse) => text.endsWith(mouse) ? text.slice(0, -mouse.length).trimEnd() : text, formationText);
 // Showfolge (show-sequence.js): Zeit und Zahl der leuchtenden Drohnen je Bild aus der Showdatei; die Namen liefert die letzte
 // Setlist-Gruppe in derselben Reihenfolge, frühere Gruppen (z. B. ein Teaser) bleiben als Liste darunter.
-const sequence = data.sequence ? JSON.parse(readFileSync(join(process.cwd(), 'public', data.sequence.src), 'utf8')) as { src: string; scenes: { t: number; n: number }[] } : undefined;
-if (sequence) sequence.src = data.sequence!.src;
+// Marc, 02.12.2026: die Show ist das Hauptinterface der Fallstudie, im Kopf statt Video, die Motive als Karten darunter;
+// ohne Zeit und Drohnenzahl je Motiv. Die Bühne spielt die Originalspuren (show-sequence.js); ohne Showdatei bleibt der Kopf
+// wie bisher (Titelbild, Video).
+const sequence = data.sequence ? JSON.parse(readFileSync(join(process.cwd(), 'public', data.sequence.src), 'utf8')) as { scenes: { id: string }[] } : undefined;
+const seqBase = data.sequence?.src.replace(/\.json$/, '/');
 const seqGroup = sequence ? data.setlist.at(-1) : undefined;
 if (sequence && seqGroup && seqGroup.items.length !== sequence.scenes.length) throw new Error(`${project.id}: Showfolge hat ${sequence.scenes.length} Bilder, die letzte Setlist-Gruppe ${seqGroup.items.length} Namen`);
-const otherGroups = sequence ? data.setlist.slice(0, -1) : [];
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const setlistGroups = sequence ? data.setlist.slice(0, -1) : data.setlist;
 // Eckdaten: Datum immer ausgeschrieben und lokalisiert, nie ISO oder Ziffern (Audit 4, E3); factRef hält die Editor-Zuordnung
 const credits = Astro.props.project.data.showcase!.credits.map((item) => ({ ...item, value: readableDate(item.value), factRef: item.value }));
 // Längste Kennzahl der Reihe: bindet die Zahlgröße an die Zellbreite (facts.css, .c-num dd)
@@ -66,9 +68,9 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
 <div class="case" style={`--accent:${data.accent}`}>
   {/* Kopf wie auf der Startseite (Marc, 01.11.2026): Showvideo rechts, stumm im Loop, nach links ins Schwarz ausgeblendet;
        kein Abspielknopf. Bis das Video läuft (und auf dem Handy), steht das Titelbild. Skript: src/scripts/hero-reel.ts */}
-  <section class="c-hero" aria-labelledby="case-h" data-reel-host>
-    <div class="hero-media" aria-hidden="true">{still && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}</div>
-    {reelSources && <video class="reel" data-reel data-src={reelSources.full} data-src-small={reelSources.small} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
+  <section class:list={['c-hero', { 'has-seq': sequence }]} aria-labelledby="case-h" data-reel-host={sequence ? undefined : ''} data-seq={data.sequence?.src}>
+    <div class="hero-media" aria-hidden="true">{still && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage></canvas>}</div>
+    {reelSources && !sequence && <video class="reel" data-reel data-src={reelSources.full} data-src-small={reelSources.small} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
     <div class="shade" aria-hidden="true"></div>
     <div class="c-top mono">
       <nav class="crumbs" aria-label={t('casestudy.breadcrumbs')}><a href={localHref("/")}>{t('casestudy.home')}</a><span aria-hidden="true">/</span><a href={localHref("/referenzen/")}>{t('casestudy.ourWork')}</a><span aria-hidden="true">/</span><span aria-current="page">{data.name}</span></nav>
@@ -78,6 +80,11 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
       {data.kicker && <span class="c-kick mono">{data.kicker}</span>}
       <h1 id="case-h" class="c-h1"><span class="sr-only">{data.name}: </span><span class="c-name" style={`--chars:${data.titleChars}`} aria-hidden="true">{data.titleLines.map((line) => <span>{line.value}</span>)}</span><span class="c-tag">{data.tagline}</span></h1>
     </div>
+    {sequence && seqGroup && <div class="c-seq-bar">
+      <ol class="c-seq-rail" data-seq-rail aria-label={seqGroup.title}>{seqGroup.items.map((item, i) => <li><button class="c-seq-card" type="button" data-seq-card><img src={`${seqBase}${sequence.scenes[i].id}.webp`} width="240" height="240" alt="" loading="lazy" decoding="async" /><span class="mono">{count(i + 1)}</span><b>{item.value}</b></button></li>)}</ol>
+      <SliderNav class="c-seq-nav" />
+      <button class="c-seq-pause" type="button" data-seq-pause aria-pressed="false" aria-label={t('casestudy.pauseAnimation')} title={t('casestudy.pauseAnimation')} data-pause={t('casestudy.pauseAnimation')} data-play={t('case.resumeAnimation')}><span aria-hidden="true"></span></button>
+    </div>}
     <FactList items={credits} variant="credits" />
   </section>
 
@@ -118,17 +125,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
     <SliderNav class="c-reel-nav" />
   </section>}
 
-  {sequence && seqGroup ? <section class="c-seq" aria-labelledby="set-h" data-seq={sequence.src}>
-    <div class="c-seq-head"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><p>{data.sequence!.text}</p></div>
-    <div class="c-seq-stage">
-      <canvas data-seq-stage aria-hidden="true"></canvas>
-      <p class="c-seq-now" data-seq-now aria-hidden="true"></p>
-      <button class="btn small c-seq-pause" type="button" data-seq-pause aria-pressed="false" data-pause={t('casestudy.pauseAnimation')} data-play={t('case.resumeAnimation')}><span data-seq-pause-label>{t('casestudy.pauseAnimation')}</span></button>
-    </div>
-    <div class="c-seq-rail" tabindex="-1"><ol aria-label={seqGroup.title}>{seqGroup.items.map((item, i) => <li><button class="c-seq-card" type="button" data-seq-card data-k={`${count(i + 1)} / ${count(seqGroup.items.length)} · ${clock(sequence.scenes[i].t)} · ${t('projectcard.valueDrones', { v0: sequence.scenes[i].n.toLocaleString(formatLocale) })}`}><canvas aria-hidden="true"></canvas><span class="mono">{count(i + 1)} · {clock(sequence.scenes[i].t)}</span><b>{item.value}</b></button></li>)}</ol></div>
-    {otherGroups.length > 0 && <div class="groups c-setlist-more">{otherGroups.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div>}
-  </section>
-  : <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups">{data.setlist.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div></section>}
+  {setlistGroups.length > 0 && <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups">{setlistGroups.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div></section>}
   {data.press.length > 0 && <section class="c-press" aria-label={t('casestudy.press')}>{data.press.map((clip) => <article class="clip"><div class="mast">{clip.publication}<span>{clip.date}</span></div><b>{clip.title}</b><p>{clip.text}</p></article>)}</section>}
 
   {nextData && nextImage && <a class="c-next" href={localHref(`/${nextData.route}/`)} data-dot-img data-step="10">
@@ -146,7 +143,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
 </style>
 <script>import './case.js';</script>
 <script>
-  // Showfolge erst nahe der Bühne laden (Daten 50–70 kB gzip)
+  // Showfolge im Kopf: Daten je Szene 20–50 kB gzip, laden einzeln nach (show-sequence.js)
   import { whenNear } from '../../scripts/when-near.mjs';
   document.querySelectorAll<HTMLElement>('[data-seq]').forEach((root) => whenNear(root, () => import('../../scripts/show-sequence.js').then((m) => m.mountShowSequence(root))));
 </script>
