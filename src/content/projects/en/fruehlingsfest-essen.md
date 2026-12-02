@@ -96,6 +96,7 @@
           "alt": "An animal-shaped light formation at the spring festival",
           "caption": "An animal-shaped light formation at the spring festival"
         },
+        "scene": "f01",
         "_key": "k_9667a6e1168eafcd9e74"
       },
       {
@@ -106,9 +107,14 @@
           "alt": "Glowing circles above the garden",
           "caption": "Glowing circles above the garden"
         },
+        "scene": "f02",
         "_key": "k_46a2b3474e60cd1eb8bd"
       }
     ],
+    "sequence": {
+      "src": "/media/projekte/fruehlingsfest-essen/showfolge.json",
+      "text": "We recreated the formations from the show film and catalogue poses. The player links them with short animated flights."
+    },
     "gallery": [
       {
         "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
@@ -138,15 +144,47 @@
     "portrait": false,
     "setlist": [
       {
-        "title": "Storyboard",
+        "title": "Show sequence",
         "items": [
           {
-            "_key": "k_9ff78bd4bca3b064dd30",
-            "value": "FlyingStars colours at dusk"
+            "_key": "k_22d47fb34644ad24f1",
+            "value": "Cow and UFO"
           },
           {
-            "_key": "k_d21f5642687282c6c03a",
-            "value": "Moving shapes from a free-form choreography"
+            "_key": "k_06933e18293446df09",
+            "value": "Ringed eye with a planetary core"
+          },
+          {
+            "_key": "k_6bde84d37c80f431c7",
+            "value": "Glowing pyramid"
+          },
+          {
+            "_key": "k_ebbc302675149a8977",
+            "value": "Orange ring"
+          },
+          {
+            "_key": "k_6a7c1ddadbfba82eda",
+            "value": "Colour spiral"
+          },
+          {
+            "_key": "k_4c68fd9b318f73788b",
+            "value": "Disc of shifting colours"
+          },
+          {
+            "_key": "k_01d2f9a84b25b21323",
+            "value": "Eye with a moving pupil"
+          },
+          {
+            "_key": "k_ed750f392c291ebaec",
+            "value": "Mountain landscape with sun"
+          },
+          {
+            "_key": "k_9428ed563c399c9e93",
+            "value": "Light fireworks"
+          },
+          {
+            "_key": "k_70754a07dbf2e93321",
+            "value": "FlyingStars logo"
           }
         ],
         "_key": "k_5b88bf0a302811e9b2a5"
@@ -182,12 +220,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "85af580e65add66f752d7a8dd9187b4cf8f2bc2e93fd2a0c04d682ebccf709ac",
+  "translationSourceHash": "608c2c0d9cd7ab0da7327fbce8a61ac1ba64631c6f1b0b346924d403e3291794",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "85af580e65add66f752d7a8dd9187b4cf8f2bc2e93fd2a0c04d682ebccf709ac",
+    "sourceFingerprint": "608c2c0d9cd7ab0da7327fbce8a61ac1ba64631c6f1b0b346924d403e3291794",
     "fields": [
       {
         "address": "/body",
@@ -334,27 +372,75 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/sequence",
-        "sourceFingerprint": "c8a3419861b8a73db048db983759b6e5ef3b9a3ec6bd3df5e2e8963d56d4e36a",
-        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
+        "address": "/showcase/sequence/text",
+        "sourceFingerprint": "c89b566eb4d2b3231084bb609d0d725a2a13d4b12e829c0deb268d0ecd3243ea",
+        "targetFingerprint": "1bbb5c84af82569524b66ab1d9b9b5543040bce9aa566b935e7a6bee2decdee5",
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_9ff78bd4bca3b064dd30/value",
-        "sourceFingerprint": "2f45d16f4486a19495966b4316adbf696df73fbcab787aa723d0615f1b4eefa4",
-        "targetFingerprint": "9a56cd8a9b210c6d5c20e82a0dc2ccdd5737c8700aab8d6301b31a2beaf8c64a",
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_01d2f9a84b25b21323/value",
+        "sourceFingerprint": "67c45d911f2d894e95b795501c7b56c931b5c2fa31d00591cebefdea837d26e6",
+        "targetFingerprint": "af32dfa08aebd8d3e11dfdbe669072ccc32940625a5c7d085314a467a8c5b97a",
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_d21f5642687282c6c03a/value",
-        "sourceFingerprint": "f1a1a709da8137a8829bfc874732a453de480f5bd3d46d6227c86503d91738d5",
-        "targetFingerprint": "3819c428ed37f553dfca01adef2b27f31ca89ffb37a7e528aecb31c6a4326891",
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_06933e18293446df09/value",
+        "sourceFingerprint": "a8f1fbf70eeb5c4a81569c0580bae4d0023a4df61cdaf2faea6a207228d8b1b6",
+        "targetFingerprint": "b517db92b3f0e0c5c37c1ae1913c257eb562621e74459ddad573b73ab196fc1b",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_22d47fb34644ad24f1/value",
+        "sourceFingerprint": "c61357e4324ebb5fab72748ae7a36dadb362fbd2b93109edd9b8893cfcf7e769",
+        "targetFingerprint": "05930f8950e6151acbcdf84c1e962fb8c7da68e52b66010d0e917f00a8afc016",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_4c68fd9b318f73788b/value",
+        "sourceFingerprint": "3afeb11b44cee3960599009956939f726a60fee426ce6d11e2f0dc249dce5acf",
+        "targetFingerprint": "584730a8ce905dba56d481b04ca796c35d9b6a5e090e3c862ddb7e15f0b2aa4a",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_6a7c1ddadbfba82eda/value",
+        "sourceFingerprint": "af7facedf7ad8ed1d068eaa10fa99d08d368ad453845e14babd231c3bbc59b75",
+        "targetFingerprint": "4a4c99df55d0548062c94ecdaab4ffbdffcbd7c378c0d47e5fb4cf40f80501b7",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_6bde84d37c80f431c7/value",
+        "sourceFingerprint": "28c212d0c3bb8f8d859382138ea219f82d46b75130d7c4dccbade8cc42389516",
+        "targetFingerprint": "d73228201e81a0605728e20993a62fdaf4196594889f983e8d65b735558cd814",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_70754a07dbf2e93321/value",
+        "sourceFingerprint": "e92bb1ec7cbb8d04bed840fc99209eed51ac13d304560598ed213fbf963fd783",
+        "targetFingerprint": "5c9138834587ea3354485bb900f449cbdb7d1022a7ee91ae224087ba0e6cfd75",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_9428ed563c399c9e93/value",
+        "sourceFingerprint": "cf96bb5d96f92a588090a22b36d4b6ed09c73c29126cf429f9eab4a06a641ea4",
+        "targetFingerprint": "0a1d861b4b2165e063ce8134aeb625f8d84c02afa713b277439014d4516f4db5",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_ebbc302675149a8977/value",
+        "sourceFingerprint": "db9011989db5d0fdc71b5f602161da580d155af0fc65ac3c7e82ddec882c517c",
+        "targetFingerprint": "5a35b3cf625be15b56d9c79ac47d6c00c7a268efac9fb3a48e50b018d18fd23c",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_ed750f392c291ebaec/value",
+        "sourceFingerprint": "0d524d87bd98d6f5d5a7512bec9448015e40c999d45582fa2136ce8e8db2edae",
+        "targetFingerprint": "b9b9d179714145daf010bf3a2ead0939cec76f69a14c6c5e5c0dcafa530a9b02",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/title",
-        "sourceFingerprint": "451e4992449ed8517d0fe132b814e4f7c2684dd4a1d7014fc64ce74210530beb",
-        "targetFingerprint": "892f18408be2b5c0f8e7137e226a8064c04c7da3d64d2a13af0363c5ae467eba",
+        "sourceFingerprint": "7c388ae4756f1d414e8c70b89a4a4d9c9cb09e2449e7f36b98286aafed6ec7ec",
+        "targetFingerprint": "e364b812c9a1eab14bb5334d5680fcb5dcd10302455e2c62bb227be9c8dbd65c",
         "status": "reviewed"
       },
       {
