@@ -157,7 +157,7 @@
 .c-seq-card canvas { width: 100%; aspect-ratio: 1; border-radius: var(--radius-12); background: var(--night); border: 1px solid var(--line); transition: border-color var(--dur-control); }
 .c-seq-card .mono { font-size: var(--text-xs); letter-spacing: 0.08em; color: var(--faint); margin-top: var(--space-1); }
 .c-seq-card b { font: 500 var(--text-sm)/1.25 var(--body); color: var(--muted); transition: color var(--dur-control); }
-.c-seq-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 1px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; opacity: 0; }
+.c-seq-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.125rem; border-radius: 0.0625rem; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; opacity: 0; }
 .c-seq-card:hover canvas, .c-seq-card:focus-visible canvas { border-color: var(--line-strong); }
 .c-seq-card:hover b { color: var(--text); }
 .c-seq-card.on canvas { border-color: var(--accent); }

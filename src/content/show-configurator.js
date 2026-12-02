@@ -71,8 +71,9 @@ const v = (build, caption) => ({ build, caption });
 /**
  * Ausschnitt aus einer echten FlyingStars-Show (scenes/showclip.js, Marc 02.12.2026) in 3D und 3D+, ab so vielen Drohnen, wie
  * die Show Spuren hat (Frühlingsshow 300, Bokkenrijders 600). Die Drohnen spielen ihre Originalspuren, kein Nachbau.
+ * 3D+ schwenkt die Bühne dabei langsam, damit die Tiefe sichtbar wird (jedes Paket hat seine eigene Fassung).
  */
-const showClip = (id, label, caption, clips, min) => ab(motif(id, label, null, v(`showclip:${clips}`, caption), v(`showclip:${clips}`, caption), ['HORIZON', 0]), { HORIZON: min, ODYSSEY: min });
+const showClip = (id, label, caption, clips, min) => ab(motif(id, label, null, v(`showclip:${clips}`, caption), v(`showclip:${clips}:swing`, caption), ['HORIZON', 0]), { HORIZON: min, ODYSSEY: min });
 
 /**
  * Runde 10 (Marc 20.11.2026: „mindestens 2 freigeschaltete Motive“ bei 3D 250 und 2D 150, „Einige von den 110er/120er
@@ -366,8 +367,8 @@ return  [
     // stünde dort nur noch der Flieger; je Stufe mindestens zwei, scripts/show-unlock.test.mjs). In 3D spielt der Delfin nicht.
     ab(motif('delfin', t('showConfigurator.dolphin'), v('dolphin2d', t('showConfigurator.aDolphinOverAWave')), v('dolphin3d', t('showConfigurator.aDolphinJumpsOutOfTheWaterIn3d')), v('dolphinStory', t('showConfigurator.wavesOneDolphinJumpsDivesInTwoDolphinsJumpIn'))), { SPARK: 150, ODYSSEY: 400 }),
     // Runde 11 (große Motive): Tintenfisch hinter dem Delfin (Meer; Runde 11b ohne Korallen), ab 400 in 3D und 3D+ (scenes/gross/tintenfisch.js)
-    showClip('quallen', t('showConfigurator.showclip.jellyfish'), t('showConfigurator.showclip.jellyfishCaption'), 'fs-quallen', 300),
     ab(motif('tintenfisch', t('showConfigurator.octopus'), null, v('octopus3d', t('showConfigurator.octopus3dCaption')), v('octopusStory', t('showConfigurator.octopusStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: liest ab 300, bleibt aber bei 400 (bei 300 meldet der Finten-Wächter das Entrollen)
+    showClip('quallen', t('showConfigurator.showclip.jellyfish'), t('showConfigurator.showclip.jellyfishCaption'), 'fs-quallen', 300), // 02.12.2026: Quallen aus der Frühlingsshow, nach dem Tintenfisch (Meer)
     // Marc 20.11.: nicht streichen, ans Ende (nur 2D, ab 150; Kuh mit UFO ab 200)
     catalogMotif('elefant', 'festival', t, locale),
     catalogMotif('hasen', 'festival', t, locale),
@@ -419,13 +420,13 @@ return  [
   { id: 'kultur', label: t('showConfigurator.culture'), motifs: [
     // Runde 9: die Harfe (Licht zupft die Saiten) eröffnet Kultur, das Buch folgt
     motif('noten', t('packageDetails.music'), v('notes2d', t('showConfigurator.twoNotesWeighInTime')), v('harpHorizon', t('showConfigurator.aHarpLightPlucksTheStringsNotesRise')), v('harpStory', t('showConfigurator.theStringsSoundNTheNotesFlyNOfThem'))),
-    // 02.12.2026 (Marc: die Lautstärke-Animation mit den Balken, Katalog Nr. 219): Equalizer aus Licht (scenes/equalizer.js)
-    motif('equalizer', t('showConfigurator.showclip.equalizer'), v('equalizer2d', t('showConfigurator.showclip.equalizer2d')), v('equalizer3d', t('showConfigurator.showclip.equalizer3d')), v('equalizerStory', t('showConfigurator.showclip.equalizerStory'))),
     // Runde 11b (große Motive, FSK-090): Orgel als Steigerung der Harfe, direkt dahinter, 3D und 3D+ ab 500 (Runde 11c, vorher 600); in 3D+ werden
     // die Notenlinien zu Pfeifen, der Notenschlüssel zum Gehäuse und die fünf Noten zu den Kränzen der Türme (gleiche Teile)
     ab(motif('orgel', t('showConfigurator.organ'), null, v('organ3d', t('showConfigurator.organ3dCaption')), v('organStory', t('showConfigurator.organStoryCaption')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }), // scenes/gross/orgel.js
     // Runde 11b (FSK-029): Schallfeld zwischen zwei Lautsprechern ab 600 (Runde 11c, vorher 900), nach der Orgel; dieselbe Fassung auch im Stadtfest
     ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }), // scenes/gross/schallfeld.js
+    // 02.12.2026 (Marc: die Lautstärke-Animation mit den Balken, Katalog Nr. 219), hinter Harfe, Orgel und Schallfeld: Equalizer aus Licht (scenes/equalizer.js)
+    motif('equalizer', t('showConfigurator.showclip.equalizer'), v('equalizer2d', t('showConfigurator.showclip.equalizer2d')), v('equalizer3d', t('showConfigurator.showclip.equalizer3d')), v('equalizerStory', t('showConfigurator.showclip.equalizerStory'))),
     motif('buch', t('showConfigurator.book'), v('book2d', t('showConfigurator.anOpenBookLightFlipsThePages')), v('book3d', t('showConfigurator.theBookOpensIn3dOnePageTurns')), v('bookStory', t('showConfigurator.theBookOpensAPenWritesTheLinesRise'))),
     motif('vorhang', t('showConfigurator.curtain'), v('curtain', t('showConfigurator.theCurtainMovesInTheAirDraft')), v('curtainStar', t('showConfigurator.curtainOnA3dStarIsReleased')), v('curtainStory', t('showConfigurator.curtainOnGoldRainFallsAStarRises'))),
     // 02.12.2026 (Marc: die Drohnenshow-Szene geht stark Richtung LED-Display, „mit Helligkeit viel mehr arbeiten“): Lichtbilder
