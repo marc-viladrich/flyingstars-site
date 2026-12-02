@@ -20,6 +20,12 @@
   "drones": {
     "project": "eon-hamburg",
     "field": "drones"
+  },
+  "cover": {
+    "src": "/assets/8a571b8fa84ec1ea3a39213f719cf085d7b5b9b4f18860946bf52ed1d561ef1d.webp",
+    "alt": "Das E.ON-Logo aus Drohnen über dem Hamburger Hafen",
+    "width": 1600,
+    "height": 1200
   }
 }
 ---

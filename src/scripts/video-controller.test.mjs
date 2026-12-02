@@ -66,3 +66,18 @@ test('Ein Policy-Abonnement pro Browser, dynamische Änderungen und vollständig
     a(); assert.equal(doc.registrations,2); b(); assert.equal(doc.registrations,0); assert.equal(query.registrations,0); assert.equal(connection.registrations,0); assert.equal(observer.disconnected,true);
   } finally { for (const [k,d] of Object.entries(saved)) if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k]; }
 });
+
+test('Bei einer leeren Quellenauswahl bleibt das Standbild sichtbar und Wiedergabe später möglich', async () => {
+  const video = new Video(), states = [];
+  let source = '';
+  const player = createPlayback(video, { source: () => source, onState: on => states.push(on) });
+  player.update(true); await tick();
+  assert.equal(video.src, '');
+  assert.equal(video.plays, 0);
+  assert.deepEqual(states, []);
+  source = '/film.mp4';
+  player.update(true); await tick();
+  video.resolve(); await tick();
+  assert.equal(video.src, source);
+  assert.deepEqual(states, [true]);
+});

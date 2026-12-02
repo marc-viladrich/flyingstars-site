@@ -9,10 +9,10 @@ const { t, localHref, formatLocale } = forPath(Astro.url.pathname);
 import { localeFromPath } from '../../i18n/routing.mjs';
 const locale = localeFromPath(Astro.url.pathname);
 import type { CollectionEntry } from 'astro:content';
-import { videoPath } from '../../lib/videos';
+import { caseHeroSources } from '../../lib/case-hero-videos';
 import CtaBox from '../CtaBox.astro';
 import { inquiryPath } from '../../content/occasions.mjs';
-import { optimizedImage } from '../../lib/media';
+import { optimizedHeroImage, optimizedImage } from '../../lib/media';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -30,10 +30,8 @@ const uniqueImages = [...new Set([...data.story.map((s) => s.image.src), ...data
 const images = new Map(await Promise.all(uniqueImages.map(async (src) => [src, await optimizedImage(src)] as const)));
 const nextImage = next?.data.cover ? await optimizedImage(next.data.cover.src) : undefined;
 const filmLinks = Array.isArray(data.videoLink) ? data.videoLink : data.videoLink ? [data.videoLink] : [];
-const heroVideo = data.heroVideo;
-const reelSources = heroVideo?.startsWith('/') ? { full: heroVideo, small: heroVideo } :
-  heroVideo ? { full: videoPath(heroVideo), small: videoPath(heroVideo, 'preview') } : undefined;
-const still = project.data.cover ? await optimizedImage(project.data.cover.src, 960) : undefined;
+const reelSources = caseHeroSources(data.heroVideo);
+const still = project.data.cover ? await optimizedHeroImage(project.data.cover.src) : undefined;
 const count = (n: number) => String(n).padStart(2, '0');
 // Formation: die Aufforderung zum Mitmachen hängt am Eingabegerät und am Renderer (case.js: flache Formation weicht dem
 // Zeiger aus, ein 3D-Kopf aus der Showdatei schaut ihm nach), nicht am redaktionellen Text. Sie kommt daher aus den
@@ -67,10 +65,11 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
 ---
 <div class="case" style={`--accent:${data.accent}`}>
   {/* Kopf wie auf der Startseite (Marc, 01.11.2026): Showvideo rechts, stumm im Loop, nach links ins Schwarz ausgeblendet;
-       kein Abspielknopf. Bis das Video läuft (und auf dem Handy), steht das Titelbild. Skript: src/scripts/hero-reel.ts */}
+       kein Abspielknopf. Das Titelbild bleibt sichtbar, bis ein ausreichend großes Video läuft. Skript: src/scripts/hero-reel.ts.
+       Mit Showdatei spielt statt des Videos die Show selbst (show-sequence.js). */}
   <section class:list={['c-hero', { 'has-seq': sequence }]} aria-labelledby="case-h" data-reel-host={sequence ? undefined : ''} data-seq={data.sequence?.src}>
     <div class="hero-media" aria-hidden="true">{still && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage></canvas>}</div>
-    {reelSources && !sequence && <video class="reel" data-reel data-src={reelSources.full} data-src-small={reelSources.small} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
+    {reelSources.length > 0 && !sequence && <video class="reel" data-reel data-case-reel-sources={JSON.stringify(reelSources)} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
     <div class="shade" aria-hidden="true"></div>
     <div class="c-top mono">
       <nav class="crumbs" aria-label={t('casestudy.breadcrumbs')}><a href={localHref("/")}>{t('casestudy.home')}</a><span aria-hidden="true">/</span><a href={localHref("/referenzen/")}>{t('casestudy.ourWork')}</a><span aria-hidden="true">/</span><span aria-current="page">{data.name}</span></nav>

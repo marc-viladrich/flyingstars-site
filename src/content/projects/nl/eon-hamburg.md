@@ -19,15 +19,21 @@
     "field": "drones"
   },
   "summary": "Met {{project.eon-hamburg.drones}} drones maakten we van de haven van Hamburg het grootste podium van de E.ON New Energy Experience 2026.",
+  "cover": {
+    "src": "/assets/8a571b8fa84ec1ea3a39213f719cf085d7b5b9b4f18860946bf52ed1d561ef1d.webp",
+    "alt": "Het E.ON-logo gevormd door drones boven de haven van Hamburg",
+    "width": 1600,
+    "height": 1200
+  },
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "fe4a7a65f08fdd20597d2be8c62431eed3518325cff922b8d6fb131902af2030",
+  "translationSourceHash": "913736da28c994f93b2db67a12195baebe0178b6e90d1c28b2d47db9159f8140",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "fe4a7a65f08fdd20597d2be8c62431eed3518325cff922b8d6fb131902af2030",
+    "sourceFingerprint": "913736da28c994f93b2db67a12195baebe0178b6e90d1c28b2d47db9159f8140",
     "fields": [
       {
         "address": "/body",
@@ -36,10 +42,10 @@
         "status": "adopted-existing"
       },
       {
-        "address": "/cover",
-        "sourceFingerprint": "ffa13c8ba2e439d435e9ed63abdc535e2d4d9db64ca053ec1a1357226cde81c1",
-        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
-        "status": "adopted-existing"
+        "address": "/cover/alt",
+        "sourceFingerprint": "cb4dc23e65959cc6dd3d6130eca8e38b56636942a447b022f5df60c3f08eb61c",
+        "targetFingerprint": "518115991f066acd20a102c15ab4564fc4dd369f950324a124c22d36edcce0c2",
+        "status": "reviewed"
       },
       {
         "address": "/showcase",
