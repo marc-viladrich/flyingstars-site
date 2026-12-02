@@ -38,7 +38,11 @@ test('Festpaket direkt anfragen und im Preisformular wiederfinden', async ({ pag
   if (isMobile) await page.locator('#pakete .mtabs').getByText('ODYSSEY', { exact: true }).click();
   await page.getByRole('link', { name: 'ODYSSEY anfragen' }).click();
   await expect(page).toHaveURL(url => url.pathname === pricing && url.hash === '#anfrage');
-  await expect(page.locator('#inquiry-form').getByRole('radio', { name: 'ODYSSEY', exact: true })).toBeChecked();
+  // 02.12.: das Formular fragt nach Art der Show, Drohnenzahl und Budget; das Paket setzt alle drei
+  const form = page.locator('#inquiry-form');
+  await expect(form.getByRole('radio', { name: '3D+', exact: true })).toBeChecked();
+  await expect(form.locator('[name=drohnen]')).toHaveValue('300');
+  await expect(form.locator('[name=budget]')).toHaveValue('34.900 €');
 });
 
 test('Gewählte Extras landen vorbelegt im Preisformular', async ({ page }) => {

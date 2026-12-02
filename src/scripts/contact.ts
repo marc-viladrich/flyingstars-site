@@ -6,6 +6,8 @@ import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
+import { showBudget, type ShowArt } from '../content/show-packages';
+import { money } from '../lib/price-core.mjs';
 let selectPackage: ((name: string) => void) | undefined;
 export function pickPackage(name: string) { selectPackage?.(name); }
 const form = document.querySelector<HTMLFormElement>('#inquiry-form');
@@ -58,15 +60,46 @@ if (form) {
   clearErrorsOnInput(form);
   const params = new URLSearchParams(location.search);
   const prefill=parseInquiry(params);
-  const selected = prefill.paket;
-  const packs = [...form.querySelectorAll<HTMLInputElement>('[name=paket]')];
-  const pick = selected ? packs.find((input) => input.value === selected) : undefined;
-  if (pick) pick.checked = true;
-  const drones = prefill.drohnen;
-  if (drones !== undefined) {
-    const input = document.createElement('input'); input.type = 'hidden'; input.name = 'drohnen'; input.value = String(drones); form.append(input);
-  }
-  packs.forEach((input) => input.addEventListener('change', () => form.querySelector('[name=drohnen]')?.remove()));
+  // 02.12. (Marc): Art der Show, Drohnenzahl und Budget statt Paket. Vorbelegt aus der Adresse (Konfigurator, alte
+  // ?paket=…-Links über parseInquiry), alles änderbar. Das Budget ist ein Richtwert aus Art, Drohnenzahl und Extras und
+  // rechnet mit, solange niemand selbst etwas hineinschreibt.
+  const artInputs = [...form.querySelectorAll<HTMLInputElement>('[name=art]')];
+  const dronesInput = form.querySelector<HTMLInputElement>('[name=drohnen]')!;
+  const budgetInput = form.querySelector<HTMLInputElement>('[name=budget]')!;
+  const locale = localeFromPath(location.pathname);
+  const formatBudget = (amount: number) => money(amount, locale);
+  let autoBudget = '';
+  const chosenArt = () => artInputs.find((input) => input.checked)?.value;
+  const syncBudget = () => {
+    if (budgetInput.value && budgetInput.value !== autoBudget) return; // eigene Angabe bleibt stehen
+    const art = chosenArt(), drones = Number(dronesInput.value);
+    const extras = [...form.querySelectorAll<HTMLInputElement>('[name=extras]:checked')].map((input) => input.value);
+    autoBudget = art && art !== 'offen' && drones ? formatBudget(showBudget(art as ShowArt, drones, extras)) : '';
+    budgetInput.value = autoBudget;
+  };
+  const setShow = ({ art, drones, budget }: { art?: string; drones?: number; budget?: number }) => {
+    const input = art ? artInputs.find((i) => i.value === art) : undefined;
+    if (input) input.checked = true;
+    if (drones) dronesInput.value = String(drones);
+    // ein übergebener Betrag (Festpreis, Preisbox) gilt als Richtwert, solange er zur Auswahl passt
+    if (budget) { autoBudget = formatBudget(budget); budgetInput.value = autoBudget; } else syncBudget();
+  };
+  setShow({ art: prefill.art, drones: prefill.drohnen, budget: prefill.budget });
+  // eine Art mit höherem Einstieg hebt eine kleinere Drohnenzahl an (wie der Regler im Konfigurator)
+  artInputs.forEach((input) => input.addEventListener('change', () => {
+    const min = Number(input.dataset.artMin);
+    if (min && dronesInput.value && Number(dronesInput.value) < min) dronesInput.value = String(min);
+    syncBudget();
+  }));
+  dronesInput.addEventListener('input', syncBudget);
+  form.addEventListener('change', (event) => { if ((event.target as HTMLInputElement).name === 'extras') syncBudget(); });
+  window.addEventListener('flyingstars:logo-inquiry', () => {
+    // Das im Konfigurator angehängte Logo bringt seine Drohnenzahl und Art mit (nur bei einem neuen Anhang)
+    const shown = logoInquiry.takeShow();
+    if (shown) setShow({ art: shown.art, drones: shown.drones });
+  });
+  // ein Anhang aus dieser Sitzung (andere Seite, neu geladen): Angaben aus der Adresse gehen vor
+  void logoInquiryReady.then(() => { const shown = logoInquiry.takeShow(); if (shown && !prefill.drohnen) setShow({ art: shown.art, drones: shown.drones }); });
   // Text typed into the price calculator's sky preview and the show put together in the configurator, written into
   // the message as an editable draft. Values are only assigned, never parsed as HTML.
   const skyText = prefill.text;
@@ -76,10 +109,10 @@ if (form) {
   if (draft && message && !message.value) message.value = draft;
   // Paketkarten auf derselben Seite (Startseite): Klick wählt das Paket im Formular und springt hin, statt zu /kontakt/
   selectPackage = (name) => {
-    const input = packs.find((p) => p.value === name);
-    if (!input) return;
-    input.checked = true;
-    form.querySelector('[name=drohnen]')?.remove();
+    const pack = parseInquiry(new URLSearchParams({ paket: name }));
+    if (!pack.art) return;
+    autoBudget = ''; budgetInput.value = '';
+    setShow({ art: pack.art, drones: pack.drohnen, budget: pack.budget });
     show(0, false);
     form.closest('section')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     history.replaceState(null, '', '#anfrage');

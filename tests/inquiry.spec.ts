@@ -2,14 +2,19 @@ import {createTranslator} from '../src/i18n/ui.mjs';
 const t=createTranslator('de');
 import { test, expect } from '@playwright/test';
 
-test('Anfrage behält Paketauswahl, alle Showdetails und ehrlichen Versandstatus', async ({ page }) => {
+test('Anfrage übernimmt Art der Show, Drohnenzahl und Budget aus einem Paketlink, alle Showdetails und ehrlichen Versandstatus', async ({ page }) => {
   let submitted: string | undefined;
   await page.route('**/api/contact', async (route) => {
     submitted = route.request().postData() || '';
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok:true,state:'not-configured' }) });
   });
   await page.goto('/?paket=HORIZON&drohnen=220#anfrage');
-  await expect(page.getByRole('radio',{name:'HORIZON',exact:true})).toBeChecked();
+  // 02.12.: ?paket=HORIZON wählt 3D; die eigene Drohnenzahl gilt, das Budget ist der Richtwert dazu
+  await expect(page.locator('#inquiry-form [name=art][value="3d"]')).toBeChecked();
+  await expect(page.getByLabel(t('contactform.drones'))).toHaveValue('220');
+  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('20.800 €');
+  await expect(page.locator('#inquiry-form [data-art-for="3d"]')).toBeVisible();
+  await expect(page.locator('#inquiry-form [data-art-for="2d"]')).toBeHidden();
   await page.evaluate(() => document.fonts.ready);
   await expect.poll(() => page.locator('#anfrage-h').evaluate(node => node.getBoundingClientRect().top)).toBeGreaterThan(70);
   await page.getByRole('button',{name:t('contactform.next'),exact:true}).click();
@@ -28,7 +33,7 @@ test('Anfrage behält Paketauswahl, alle Showdetails und ehrlichen Versandstatus
   await page.getByLabel(t('contactform.yourPhoneNumber')).fill('01234');
   await page.getByRole('button',{name:t('contactform.sendEnquiry'),exact:true}).click();
   await expect(page.getByRole('status')).toContainText('Es wurde nichts gesendet.');
-  for (const value of ['HORIZON','220','Osnabrück','2026-12-01','Produktlaunch mit Musik','01234']) expect(submitted).toContain(value);
+  for (const value of ['name="art"\r\n\r\n3d','name="drohnen"\r\n\r\n220','20.800 €','Osnabrück','2026-12-01','Produktlaunch mit Musik','01234']) expect(submitted).toContain(value);
   await expect(page.getByLabel(t('contactform.yourName'))).toHaveValue('Marc Viladrich');
 });
 
@@ -49,14 +54,20 @@ test('Mobiles Menü hält den Fokus und gibt ihn beim Schließen zurück', async
 });
 
 
-test('Neue Paketauswahl entfernt eine zuvor berechnete Drohnenanzahl', async ({page}) => {
+test('Eine Art mit höherem Einstieg hebt die Drohnenzahl an, das Budget rechnet mit, ein eigenes Budget bleibt', async ({page}) => {
   let submitted = '';
   await page.route('**/api/contact', async route => {
     submitted = route.request().postData() || '';
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,state:'not-configured'})});
   });
-  await page.goto('/?paket=ODYSSEY&drohnen=1000#anfrage');
-  await page.locator('#inquiry-form').getByText('SPARK',{exact:true}).click();
+  await page.goto('/?art=2d&drohnen=150#anfrage');
+  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('12.400 €');
+  await page.locator('#inquiry-form').getByText('3D+',{exact:true}).click();
+  await expect(page.getByLabel(t('contactform.drones'))).toHaveValue('300');
+  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('34.900 €');
+  await page.getByLabel(t('contactform.budget')).fill('ca. 30.000 €');
+  await page.getByLabel(t('contactform.drones')).fill('400');
+  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('ca. 30.000 €');
   await page.locator('#inquiry-form').getByText('Unternehmen',{exact:true}).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
   await page.getByText('Noch nicht festgelegt').click();
@@ -66,8 +77,8 @@ test('Neue Paketauswahl entfernt eine zuvor berechnete Drohnenanzahl', async ({p
   await page.getByLabel(t('contactform.yourEmailAddress')).fill('marc@example.test');
   await page.getByRole('button',{name:t('contactform.sendEnquiry'),exact:true}).click();
   await expect(page.getByRole('status')).toContainText('Es wurde nichts gesendet');
-  expect(submitted).toContain('SPARK');
-  expect(submitted).not.toContain('name="drohnen"');
+  for (const value of ['name="art"\r\n\r\nstory','name="drohnen"\r\n\r\n400','ca. 30.000 €']) expect(submitted).toContain(value);
+  expect(submitted).not.toContain('name="paket"');
 });
 
 // Die Preisseite hat seit dem 30.10.2026 keinen eigenen Schwarm mehr (Rechner durch den Show-Konfigurator ersetzt).

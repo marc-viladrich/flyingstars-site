@@ -5,6 +5,7 @@ import packageData from './show-packages.json' with {type:'json'};
 export type ShowPackage = Exclude<keyof typeof packageData, 'services'>;
 import {PACKAGE_NAMES as packageNames} from './package-identity.mjs';
 import previewPolicy from './preview-policy.json' with {type:'json'};
+import SHOW_EXTRAS from './show-extras.json' with {type:'json'};
 export const PACKAGE_NAMES = packageNames as ShowPackage[];
 export const SHOW_PACKAGES = Object.fromEntries(PACKAGE_NAMES.map(name=>[name,{...packageData[name],max:packageData[name].max??Infinity}])) as Record<ShowPackage,{base:number;max:number;price:number;step:number;add:number;color:number[];labelKey:string;orb:string}>;
 // Source provenance travels with this computed view of the canonical JSON, never with displayed text.
@@ -128,6 +129,13 @@ export function showArtPrice(art: ShowArt, drones: number): number {
   const n = Math.max(snapDrones(drones), artMin(art));
   if (art === 'story') return priceFor('ODYSSEY', n) as number;
   return individualPrice(n);
+}
+
+/** Richtwert einer Show mit Extras (Foto & Video kommt dazu, Indoor hebt auf den Indoor-Einstieg; übrige Upgrades nach
+ * Aufwand): Preisbox des Konfigurators und vorbelegtes Budget im Anfrageformular (02.12., Marc). */
+export function showBudget(art: ShowArt, drones: number, extras: readonly string[] = []): number {
+  const price = showArtPrice(art, drones) + (extras.includes('film') ? SHOW_EXTRAS.film.price.amount : 0);
+  return extras.includes('indoor') ? Math.max(price, SHOW_EXTRAS.indoor.price.amount) : price;
 }
 
 /**

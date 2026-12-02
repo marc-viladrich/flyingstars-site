@@ -22,7 +22,7 @@ import { textFormationAsync } from '../text-formation.js';
 import { INTRO_HOLD, introTexts, SKY, skyDate, START_COUNT } from './himmel-texte.js';
 import { FORM_OCCASION, HIMMEL_MOTIFS, occasionMotif } from './anlass-motiv.js';
 
-type Spec = { motif: string; budget?: number } | { figure: 'bokkenrijders' } | { text: string; count: number } | { burst: true } | { seq: Spec[]; once?: boolean };
+type Spec = { motif: string; budget?: number } | { figure: 'bokkenrijders' } | { text: string; count: number } | { burst: true } | { logo: number } | { seq: Spec[]; once?: boolean };
 type Box = { x: number; y: number; w: number; h: number };
 type Place = 'head' | 'form';
 type React = (slot: Slot, on: (spec: Spec) => void) => void;
@@ -43,7 +43,18 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const still = () => reducedMotion.matches || html().classList.contains('motion-paused');
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lang = () => (['de', 'en', 'nl'].includes(html().lang) ? html().lang : 'de') as 'de' | 'en' | 'nl';
-const idOf = (s: Spec): string => ('motif' in s ? `m:${s.motif}:${s.budget ?? N}` : 'figure' in s ? `f:${s.figure}` : 'text' in s ? `t:${s.text}:${s.count}` : 'burst' in s ? 'burst' : `q:${s.seq.map(idOf).join('+')}`);
+const idOf = (s: Spec): string => ('motif' in s ? `m:${s.motif}:${s.budget ?? N}` : 'figure' in s ? `f:${s.figure}` : 'text' in s ? `t:${s.text}:${s.count}` : 'burst' in s ? 'burst' : 'logo' in s ? `l:${s.logo}` : `q:${s.seq.map(idOf).join('+')}`);
+
+/** 02.12. (Marc): das im Konfigurator angehängte Logo als Formation über dem Formular. Die Punkte legt logo-inquiry.mjs
+ *  unter diesem Schlüssel ab (y nach unten, Farben 0–255), 30 Minuten wie der Anhang selbst. */
+const LOGO_SKY = 'flyingstars:logo-sky';
+type LogoSky = { at: number; pts: number[][] };
+function logoSky(): LogoSky | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(LOGO_SKY) || 'null') as LogoSky | null;
+    return v && Date.now() - v.at < 30 * 60 * 1000 && Array.isArray(v.pts) && v.pts.length >= 12 ? v : null;
+  } catch { return null; }
+}
 
 /* ---------- Szenen: echte Formationen ---------- */
 
@@ -118,6 +129,13 @@ async function build(spec: Spec, id: string): Promise<Scene> {
     const f = await textFormationAsync(spec.text, spec.count);
     if (!f || !f.pts.length) throw new Error('Text ergibt keine Formation');
     return finish(id, f.pts, (_i, x) => gradientAt((x + 1) / 2), {});
+  }
+  if ('logo' in spec) {
+    const sky = logoSky();
+    if (!sky || sky.at !== spec.logo) throw new Error('Logo nicht mehr da');
+    // gleichmäßig auf den Schwarm ausgedünnt (ein Logo über 300 Drohnen zeigt seine Kontur mit weniger Punkten)
+    const raw = evenSubset(sky.pts.map(([x, y, r, g, b]) => [x, -y, 0, r, g, b]), N) as number[][];
+    return finish(id, raw, (i) => lit(raw[i][3], raw[i][4], raw[i][5]), {});
   }
   if ('figure' in spec) {
     // Kundenformation aus einer echten Show (Maske der Bokkenrijders, 600 Punkte, räumlich), gleichmäßig auf den Schwarm
@@ -730,20 +748,23 @@ const clean = (v: string, max = 24) => v.replace(/[^\p{L}\p{N} .&-]/gu, '').repl
 /** Formular: Anlass → Motiv, Ort → der Name am Himmel, Datum → Datum und Countdown, Paket → Drohnenzahl, Absenden → Dank. */
 const form: React = (slot, on) => {
   const f = slot.host as HTMLFormElement;
-  const count = () => ({ SPARK: 100, HORIZON: 200, ODYSSEY: 300 } as Record<string, number>)[(f.querySelector<HTMLInputElement>('input[name="paket"]:checked')?.value ?? '')] ?? 200;
+  // Art der Show → Drohnenzahl am Himmel (2D 100, 3D 200, 3D+ 300; 02.12. statt des Pakets)
+  const count = () => ({ '2d': 100, '3d': 200, story: 300 } as Record<string, number>)[(f.querySelector<HTMLInputElement>('input[name="art"]:checked')?.value ?? '')] ?? 200;
+  // Ruhebild: das angehängte Logo, sonst EURE SHOW
+  const rest = (): Spec => { const sky = logoSky(); return sky ? { logo: sky.at } : { text: SKY[lang()].start, count: START_COUNT }; };
   let lastText = '', lastMotif: string | null = null, after = '', t = 0, ort = '';
   const word = (text: string): Spec => ({ text, count: Math.min(innerWidth < 700 ? 110 : N, Math.max(innerWidth < 700 ? 0 : count(), text.replace(/\s/g, '').length * 12)) });
   const show = () => {
     if (lastText) on(after ? { seq: [word(lastText), word(after)] } : word(lastText));
     else if (lastMotif) on({ motif: lastMotif, budget: count() < 300 ? Math.max(count(), 160) : 300 });
-    else on({ text: SKY[lang()].start, count: START_COUNT });
+    else on(rest());
   };
   const h = (e: Event) => {
     const el = e.target as HTMLInputElement;
     // Wer etwas eingibt, beendet den Auftakt sofort (beim Ort wartet das Bild sonst noch 520 ms auf die Eingabe)
-    if ('seq' in slot.spec && slot.spec.once) on({ text: SKY[lang()].start, count: START_COUNT });
+    if ('seq' in slot.spec && slot.spec.once) on(rest());
     if (el.name === 'anlass') { lastMotif = FORM_OCCASION[el.value as keyof typeof FORM_OCCASION] ?? occasionMotif(el.closest('label')?.textContent ?? '') ?? 'stern'; lastText = ''; after = ''; show(); }
-    else if (el.name === 'paket') show();
+    else if (el.name === 'art') show();
     // Nur echte Änderungen: Das change-Ereignis beim Verlassen des Felds würde sonst ein danach gewähltes Datum überschreiben
     else if (el.name === 'ort' && el.value !== ort) { ort = el.value; clearTimeout(t); t = window.setTimeout(() => { lastText = clean(el.value, 18); after = ''; show(); }, 520); }
     else if (el.name === 'datum' && el.value) { const [y, mo, d] = el.value.split('-'); if (y && mo && d) {
@@ -755,12 +776,21 @@ const form: React = (slot, on) => {
   // Abgeschickt: Der Himmel bedankt sich beim Namen, danach steht der Stern
   window.addEventListener('flyingstars:lead-confirmed', () => { const first = clean(f.querySelector<HTMLInputElement>('#f-name')?.value ?? '', 30).split(' ')[0].slice(0, 10).toUpperCase(); on({ seq: [word(`${SKY[lang()].thanks} ${first}`.trim()), { motif: 'stern', budget: N }] }); });
   f.addEventListener('input', h); f.addEventListener('change', h);
+  // Ein Logo kommt dazu (Konfigurator auf derselben Seite) oder fällt weg (Kachel entfernt): solange niemand Ort, Datum oder
+  // Anlass gewählt hat, steht es am Himmel
+  window.addEventListener('flyingstars:logo-inquiry', () => { if (!lastText && !lastMotif) show(); });
 };
 
 /* ---------- Bühnenplan ---------- */
 
 /** Start des Formulars: einmal je Seitenaufruf der Auftakt EURE SHOW → EUER TAG → heute → EURE SHOW (himmel-texte.js). */
-const intro = (): Spec => ({ seq: introTexts(lang()).map((text) => ({ text, count: START_COUNT })), once: true });
+// Mit angehängtem Logo (02.12.): EURE SHOW → Logo → EUER TAG → heute → Logo, danach steht das Logo; bei reduzierter
+// Bewegung (der Auftakt steht dann auf seinem ersten Bild) gleich das Logo
+const intro = (): Spec => {
+  const texts: Spec[] = introTexts(lang()).map((text) => ({ text, count: START_COUNT })), sky = logoSky();
+  if (sky && still()) return { logo: sky.at };
+  return { seq: sky ? [texts[0], { logo: sky.at }, ...texts.slice(1, -1), { logo: sky.at }] : texts, once: true };
+};
 const FORM: SlotDef = { sel: '#inquiry-form', place: 'form', spec: intro, react: form };
 const path = () => location.pathname.replace(/^\/(en|nl)(?=\/)/, '');
 

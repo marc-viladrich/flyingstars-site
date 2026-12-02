@@ -1,4 +1,12 @@
 [
+  {"key":"contactform.drones","locale":"en","origin":"machine-new","components":["src/components/sections/ContactForm.astro"]},
+  {"key":"contactform.drones","locale":"nl","origin":"machine-new","components":["src/components/sections/ContactForm.astro"]},
+  {"key":"contactform.dronesRange","locale":"en","origin":"machine-new","components":["src/components/sections/ContactForm.astro"]},
+  {"key":"contactform.dronesRange","locale":"nl","origin":"machine-new","components":["src/components/sections/ContactForm.astro"]},
+  {"key":"contactform.budget","locale":"en","origin":"machine-new","components":["src/components/sections/ContactForm.astro"]},
+  {"key":"contactform.budget","locale":"nl","origin":"machine-new","components":["src/components/sections/ContactForm.astro"]},
+  {"key":"contactform.budgetHint","locale":"en","origin":"machine-new","components":["src/components/sections/ContactForm.astro"]},
+  {"key":"contactform.budgetHint","locale":"nl","origin":"machine-new","components":["src/components/sections/ContactForm.astro"]},
   {"key":"chopper404.thisPageDoesnTExist","locale":"en","origin":"machine-new","components":["src/components/Chopper404.astro"]},
   {"key":"chopper404.thisPageDoesnTExist","locale":"nl","origin":"machine-new","components":["src/components/Chopper404.astro"]},
   {"key":"chopper404.chopperTheOfficeDogFliesBackAndForthAsA","locale":"en","origin":"machine-new","components":["src/components/Chopper404.astro"]},

@@ -1,5 +1,5 @@
 import { LOGO_BODY_LIMIT, brevoAttachments } from '../../src/content/logo-attachments.mjs';
-import {INQUIRY_PACKAGES,INQUIRY_LIMITS} from '../../src/content/inquiry.mjs';
+import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS} from '../../src/content/inquiry.mjs';
 import {FORM_OCCASION_IDS,occasionLabel} from '../../src/content/occasions.mjs';
 import { createTranslator } from '../../src/i18n/ui.mjs';
 import { LOCALES, localizedHref, localeFromPath } from '../../src/i18n/routing.mjs';
@@ -31,7 +31,8 @@ interface Reply { request: Request; locale: string; t: Translate; kind: Kind }
 
 const MAX_BODY = LOGO_BODY_LIMIT; // Auch ohne oder mit falschem Content-Length durchsetzen.
 const MAX = INQUIRY_LIMITS;
-const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'paket', 'drohnen', 'telefon', 'firma', 'ref'];
+// 02.12.: art + budget statt paket im Formular; paket bleibt erlaubt (Seiten aus dem Cache, alte Formulare)
+const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen', 'budget', 'paket', 'telefon', 'firma', 'ref'];
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }): Promise<Response> => {
@@ -106,6 +107,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (Object.values(extra).some((value) => value.length > INQUIRY_LIMITS.extra || CONTROL.test(value))) return fail(400, 'contactAPI.additional');
   if (extra.anlass && !FORM_OCCASION_IDS.includes(extra.anlass)) return fail(400, 'contactAPI.occasion');
   if (extra.paket && !INQUIRY_PACKAGES.includes(extra.paket)) return fail(400, 'contactAPI.package');
+  if (extra.art && !INQUIRY_ARTS.includes(extra.art)) return fail(400, 'contactAPI.additional');
   if (extra.ref && !INQUIRY_REF.test(extra.ref)) return fail(400, 'contactAPI.additional');
   if (extra['datum-offen'] && extra['datum-offen'] !== 'ja') return fail(400, 'contactAPI.openDate');
   if (extra.datum && (!/^\d{4}-\d{2}-\d{2}$/.test(extra.datum) || !Number.isFinite(Date.parse(extra.datum)) || new Date(extra.datum).toISOString().slice(0, 10) !== extra.datum)) return fail(400, 'contactAPI.date');
@@ -117,6 +119,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (extras.length) extra.extras = [...new Set(extras)].join(', ');
   // Im Postfach lesbar: deutsche Bezeichnung aus der zentralen Anlass-Liste, Schlüssel in Klammern für Filter/Regeln.
   if (extra.anlass) extra.anlass = `${occasionLabel(extra.anlass, 'de')} (${extra.anlass})`;
+  if (extra.art) extra.art = extra.art === 'offen' ? 'noch offen' : `${createTranslator('de')(`preise.artName.${extra.art}`)} (${extra.art})`;
 
   let attachment;
   try { attachment = await brevoAttachments(form); }

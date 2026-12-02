@@ -21,8 +21,9 @@
   .ask .field { display: grid; gap: var(--space-1-75); min-width: 0; align-content: start; }
   .ask .lbl { font-size: var(--text-sm); color: var(--text); }
   .ask .lbl em { font-style: normal; color: var(--faint); margin-left: var(--space-1); }
-  .ask input[type=text], .ask input[type=email], .ask input[type=tel], .ask input[type=date], .ask select, .ask textarea { width: 100%; height: var(--field-height, 3rem); min-height: 3rem; padding: var(--space-2-75) var(--space-3-5); background-color: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-12); color: var(--text); font: inherit; font-size: var(--text-base); color-scheme: dark; }
+  .ask input[type=text], .ask input[type=email], .ask input[type=tel], .ask input[type=date], .ask input[type=number], .ask select, .ask textarea { width: 100%; height: var(--field-height, 3rem); min-height: 3rem; padding: var(--space-2-75) var(--space-3-5); background-color: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-12); color: var(--text); font: inherit; font-size: var(--text-base); color-scheme: dark; }
   .ask input:disabled { opacity: 0.5; }
+  .ask input[type=number] { font-variant-numeric: tabular-nums; }
   .ask textarea { --field-height: 6.875rem; resize: vertical; }
   .ask input:focus-visible, .ask select:focus-visible, .ask textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
   .ask .hint { font-size: var(--text-label); color: var(--faint); }
@@ -50,9 +51,14 @@
   @media (prefers-reduced-motion: reduce) { .ask.has-opt .opt.open { animation: none; } }
   .ask .actions { display: flex; gap: var(--space-2-5); }
   /* Runde 28: übernommenes Logo als Angabe im ersten Schritt (Kacheln wie Anhänge, je einzeln entfernbar) */
+  /* 02.12. (Marc): die drei Merkmale der gewählten Art der Show als Erinnerung, dieselben wie in der Preisbox des
+     Konfigurators. Nur die gewählte Art, ohne Wahl nichts (kein Leerraum). */
+  .ask .art-points ul { display: none; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-label); color: var(--muted); }
+  .ask .art-points li { display: inline-flex; align-items: baseline; gap: var(--space-1-5); }
+  .ask .art-points li::before { content: ""; flex: none; width: 0.3125rem; height: 0.3125rem; border-radius: var(--radius-round); background: var(--accent); transform: translateY(-0.0625rem); }
+  .ask .show-art:has([value="2d"]:checked) [data-art-for="2d"], .ask .show-art:has([value="3d"]:checked) [data-art-for="3d"], .ask .show-art:has([value="story"]:checked) [data-art-for="story"] { display: flex; }
   .ask .logo-att-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2-5); }
   .ask .logo-att-list li { display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; padding: var(--space-1-5) var(--space-1-5) var(--space-1-5) var(--space-1-5); border: 1px solid var(--line-strong); border-radius: var(--radius-12); background: var(--surface); min-width: 0; }
-  .ask .logo-att-list li[data-logo-item="drones"] { padding-left: var(--space-3-5); }
   .ask .logo-att-thumb { flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: var(--radius-9); overflow: hidden; }
   .ask .logo-att-thumb.is-original { background: var(--text); padding: var(--space-1-5); }
   .ask .logo-att-thumb.is-preview { background: rgb(var(--rgb-media-ground)); }
@@ -65,7 +71,7 @@
   .ask .logo-att-x:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: 0.0625rem; }
   .ask [aria-invalid="true"] { border-color: var(--bad); }
   /* deutliche Hover-Zustände */
-  .ask :is(input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea):hover { border-color: rgb(var(--rgb-text) / 0.4); }
+  .ask :is(input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], select, textarea):hover { border-color: rgb(var(--rgb-text) / 0.4); }
   .ask .hint.check:hover { color: var(--text); }
 
   @media (--nav-collapsed) {

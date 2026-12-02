@@ -554,6 +554,26 @@
     "en": "Which package?",
     "nl": "Welk pakket?"
   },
+  "contactform.drones": {
+    "de": "Anzahl Drohnen",
+    "en": "Number of drones",
+    "nl": "Aantal drones"
+  },
+  "contactform.dronesRange": {
+    "de": "Bitte eine Zahl zwischen {min} und {max} angeben.",
+    "en": "Please enter a number between {min} and {max}.",
+    "nl": "Vul een getal tussen {min} en {max} in."
+  },
+  "contactform.budget": {
+    "de": "Budget",
+    "en": "Budget",
+    "nl": "Budget"
+  },
+  "contactform.budgetHint": {
+    "de": "Richtwert nach Art der Show und Drohnenzahl, netto zzgl. Anfahrt. Ihr könnt ihn gern ändern.",
+    "en": "Guide price for this type of show and number of drones, net, plus travel. Feel free to change it.",
+    "nl": "Richtprijs voor dit soort show en aantal drones, netto, exclusief reiskosten. Pas hem gerust aan."
+  },
   "contactform.optional": {
     "de": "optional",
     "en": "optional",

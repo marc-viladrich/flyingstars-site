@@ -46,12 +46,11 @@ const YOUR_SHOW_KEYS = { '2d': 'preise.yourShow.2d', '3d': 'preise.yourShow.3d',
 // - der gleitende Rahmen an den Paketknöpfen ist reines CSS (ShowConfigurator.astro): er folgt dem Radio, also auch dem
 //   Regler, der unten in update() das Paket umstellt
 import { getConfiguratorContent, unlockAt, bySeason, artForMotif, occasionOfMotif } from "../content/show-configurator.js";
-import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, DRONE_STEP, PACKAGE_NAMES, SHOW_ARTS, ART_TIER, artMin, artOfPackage, showArtPrice, snapDrones, TWO_D_LIMIT, artForDrones, droneStops, stopAtLeast, stopNearest, stopStep } from "../content/show-packages";
+import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, DRONE_STEP, PACKAGE_NAMES, SHOW_ARTS, ART_TIER, artMin, artOfPackage, showArtPrice, showBudget, snapDrones, TWO_D_LIMIT, artForDrones, droneStops, stopAtLeast, stopNearest, stopStep } from "../content/show-packages";
 import { DENSITIES, RISKY } from "./logo-density.mjs";
 import { logoAdvice } from "./logo-advice.mjs";
 import { logoFrame } from "./logo-stage.mjs";
 import { LANDMARK_EXAMPLES } from "./logo-examples.mjs";
-import SHOW_EXTRAS from "../content/show-extras.json" with { type: "json" };
 import { money } from "../lib/price.mjs";
 // Preisseite nach Moritz (17.11.2026): keine Paketwahl mehr. Zwei Zustände:
 // - preset (SPARK/HORIZON/ODYSSEY): Startpunkt aus einer Paketkarte („SPARK anpassen“, ?paket=SPARK). Feste Drohnenzahl des
@@ -554,9 +553,7 @@ if (form) {
    * Indoor-Einstieg (Moritz: „ab 15.000 Euro“); die übrigen Upgrades kosten „nach Aufwand“ und stehen nur in der Anfrage. */
   function currentPrice() {
     if (preset) return SHOW_PACKAGES[preset].price;
-    const up = chosenUpgrades();
-    const price = showArtPrice(pricedArt(), pricedDrones()) + (up.includes("film") ? SHOW_EXTRAS.film.price.amount : 0);
-    return up.includes("indoor") ? Math.max(price, SHOW_EXTRAS.indoor.price.amount) : price;
+    return showBudget(pricedArt(), pricedDrones(), chosenUpgrades());
   }
   function drawPrice() {
     // Runde 10 (Marc 20.11.2026: „ab 300 Drohnen rausnehmen“, „keinen Bindestrich zwischen Typ und Show“): „Eure 2D Show“,
@@ -587,7 +584,8 @@ if (form) {
       preset ? message('preise.summaryPackage', { name: preset, drones: pricedDrones(), price: amount }) : message('preise.summaryIndividual', { drones: pricedDrones(), price: amount }),
       ...(up.length ? [message('preise.summaryUpgrades', { list: upBoxes.filter(box => box.checked).map(box => box.dataset.label).join(', ') })] : []),
     ].join("\n");
-    const inquiry = inquiryHref({paket:preset ?? undefined,drohnen:pricedDrones(),anlass:up.includes("indoor") ? "indoor" : occasion.anlass,extras:up,show:summary},locale,'/drohnenshow-preise/#anfrage'); // das Formular steht seit Moritz' Preistext auf der Preisseite
+    // 02.12. (Marc): das Formular fragt nach Art der Show, Drohnenzahl und Budget statt nach dem Paket; alle drei vorbelegt
+    const inquiry = inquiryHref({paket:preset ?? undefined,art:pricedArt(),drohnen:pricedDrones(),budget:price,anlass:up.includes("indoor") ? "indoor" : occasion.anlass,extras:up,show:summary},locale,'/drohnenshow-preise/#anfrage'); // das Formular steht seit Moritz' Preistext auf der Preisseite
     $("#cfg-cta").href = inquiry; $("#cfg-bar-cta").href = inquiry;
     drawLocks();
     drawBudget();
@@ -1014,15 +1012,15 @@ if (form) {
     if (artForDrones(art, drones) !== art) { art = artForDrones(art, drones); auto3d = true; drawArt(); floorNote('preise.art2dMax', TWO_D_LIMIT); }
     // Runde 28: erst zurück zur Show, dann den Anfrage-Anhang im Hintergrund vorbereiten (das Punktbild zu kodieren dauert
     // spürbar). Ein Anhang, der sich nicht vorbereiten lässt, hält die Übernahme nicht auf; die Anfrage geht dann ohne ihn.
-    const file = logo.file, example = logo.example, pts = lastLogoPts, n = drones;
+    const file = logo.file, example = logo.example, pts = lastLogoPts, n = drones, shownArt = art;
     back.click();
-    await attachLogo(file, example, pts, n);
+    await attachLogo(file, example, pts, n, shownArt);
   });
   /** Eine Quelle für den Logo-Anhang der Anfrage: ersetzt jeden früher übernommenen Anhang. Beispiel-Logos fremder Marken
    * hängen nie an (sie löschen nur den alten Anhang). */
-  async function attachLogo(file, example, pts, n) {
+  async function attachLogo(file, example, pts, n, shownArt) {
     if (example) { clearLogoInquiry(); return; }
-    try { await prepareLogoInquiry(file, pts, n); }
+    try { await prepareLogoInquiry(file, pts, n, shownArt); }
     catch { clearLogoInquiry(); $("#cfg-logo-status").textContent = message("logoInquiry.invalid"); }
   }
   // 02.12. (Marc): „Anfrage senden“ in der Hinweiskarte wirkt aufs Formular wie „Dieses Logo in der Show verwenden“: das
@@ -1033,7 +1031,8 @@ if (form) {
     if (!logo?.file || !lastLogoPts?.length) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // neuer Tab: der Anhang gilt nur in diesem Tab
     const target = new URL(e.currentTarget.href, location.href), here = document.getElementById(target.hash.slice(1));
-    const job = attachLogo(logo.file, logo.example, lastLogoPts, overDrones ?? drones);
+    // Art wie gewählt (ab 400 Drohnen ist 2D automatisch 3D, Runde 7)
+    const n = overDrones ?? drones, job = attachLogo(logo.file, logo.example, lastLogoPts, n, artForDrones(art, n));
     e.preventDefault();
     if (target.pathname === location.pathname && here) {
       if (location.hash === target.hash) here.scrollIntoView(); else location.hash = target.hash;

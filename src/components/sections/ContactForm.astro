@@ -2,12 +2,11 @@
 import {INQUIRY_LIMITS} from '../../content/inquiry.mjs';
 import InquiryFormStyles from '../InquiryFormStyles.astro';
 import {formOccasions,occasionForPath} from '../../content/occasions.mjs';
-import {PACKAGE_NAMES,packageLabel} from '../../content/package-identity.mjs';
 import {CONTACT} from '../people';
 import SectionHead from '../SectionHead.astro';
 import { forPath } from '../../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
-import { SHOW_PACKAGES } from '../../content/show-packages';
+import { SHOW_ARTS, artMin, DRONES_MIN, DRONES_MAX, type ShowArt } from '../../content/show-packages';
 import { getPackageDetails } from '../../content/package-details';
 const { EXTRAS } = getPackageDetails(forPath(Astro.url.pathname).locale);
 // Anfrage wie in der Designsprache-Probe (Studie 8): Headline oben bündig mit dem Formular, darunter Satz, Gesichter
@@ -24,7 +23,9 @@ const occasions = formOccasions(forPath(Astro.url.pathname).locale);
 // Auf einer Anlass-Seite (Ziel in src/content/occasions.json) ist ihr Anlass schon im HTML gewählt, also auch ohne JS.
 // Ein ?anlass=… in der Adresse (Fallstudie, Startseiten-Karte, Konfigurator) gewinnt, das setzt src/scripts/contact.ts.
 const pageOccasion = occasionForPath(Astro.url.pathname, forPath(Astro.url.pathname).locale);
-const packs: [string,string,string][] = [...PACKAGE_NAMES.map(name=>[name,name,packageLabel(name,t,{form:true})] as [string,string,string]),['offen',t('contactform.notSureYet'),'']];
+// 02.12. (Marc): statt „Welches Paket?“ Art der Show, Drohnenzahl und Budget, wie im Konfigurator. Je Art stehen ihre drei
+// Merkmale darunter (dieselben wie in der Preisbox); ohne JavaScript per :has(), vorbelegt von src/scripts/contact.ts.
+const arts: [string,string][] = [...SHOW_ARTS.map((a) => [a, t(`preise.art.${a}`)] as [string,string]), ['offen', t('contactform.notSureYet')]];
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
 ---
 <section aria-labelledby="anfrage-h" class="section alt" id="anfrage">
@@ -61,12 +62,26 @@ const packs: [string,string,string][] = [...PACKAGE_NAMES.map(name=>[name,name,p
             <span class="err" data-err-for="datum" role="alert"></span>
           </div>
         </div>
-        <div class="field">
-          <span class="lbl" id="paket-label">{t('contactform.whichPackage')} <em>{t('contactform.optional')}</em></span>
-          <div aria-labelledby="paket-label" aria-describedby="paket-hint" class="chips" role="radiogroup">
-            {packs.map(([value, label, line]) => <label title={line || undefined} style={value in SHOW_PACKAGES ? `--c: rgb(${SHOW_PACKAGES[value as keyof typeof SHOW_PACKAGES].color.join(",")})` : undefined}><input name="paket" type="radio" value={value} /><span>{label}</span></label>)}
+        <div class="field show-art">
+          <span class="lbl" id="art-label">{t('preise.art')} <em>{t('contactform.optional')}</em></span>
+          <div aria-labelledby="art-label" aria-describedby="art-points" class="chips" role="radiogroup">
+            {arts.map(([value, label]) => <label><input name="art" type="radio" value={value} data-art-min={value === 'offen' ? undefined : artMin(value as ShowArt)} /><span>{label}</span></label>)}
           </div>
-          <span class="hint" id="paket-hint">{t('contactform.sparkClassic2dHorizon3dInMotionOdyssey3dStorytelling')}</span>
+          <div class="art-points" id="art-points" aria-live="polite">
+            {SHOW_ARTS.map((a) => <ul data-art-for={a}>{[1, 2, 3].map((i) => <li>{t(`preise.artItem.${a}.${i}`)}</li>)}</ul>)}
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl" for="f-drohnen">{t('contactform.drones')} <em>{t('contactform.optional')}</em></label>
+            <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} max={DRONES_MAX} data-msg={t('contactform.dronesRange', { min: DRONES_MIN, max: DRONES_MAX })} />
+            <span class="err" data-err-for="drohnen" role="alert"></span>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-budget">{t('contactform.budget')} <em>{t('contactform.optional')}</em></label>
+            <input id="f-budget" name="budget" type="text" maxlength={INQUIRY_LIMITS.extra} aria-describedby="f-budget-hint" />
+            <span class="hint" id="f-budget-hint">{t('contactform.budgetHint')}</span>
+          </div>
         </div>
         {/* Runde 28: das im Konfigurator übernommene Logo als Angabe zur Show, im ersten Schritt nach dem Paket; Inhalt
              zeichnet logo-inquiry-form.ts. Gesendet wird erst mit der Anfrage. */}

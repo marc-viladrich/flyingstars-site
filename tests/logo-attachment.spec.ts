@@ -30,16 +30,16 @@ test('upload → use → visible removable attachments → real multipart on fin
  await form.evaluate((el,url)=>(el as HTMLFormElement).action=url,endpoint);
  await expect(form.locator('[data-logo-item=original]')).toContainText('our-logo.svg');
  await expect(form.locator('[data-logo-item=preview] img')).toBeVisible();
- await expect(form.locator('[data-logo-item=drones]')).toContainText(selectedDrones);
- await form.locator('[data-logo-item=drones] button').click();
- await expect(form.locator('[data-logo-item=drones]')).toHaveCount(0);
+ // 02.12.: Drohnenzahl im eigenen Feld statt als Kachel
+ await expect(form.locator('[name=drohnen]')).toHaveValue(selectedDrones);
+ await form.locator('[name=drohnen]').fill('');
  expect(posts).toHaveLength(0);
  await form.locator('label:has([name=anlass][value=unternehmen])').click();
  await form.locator('[name=ort]').fill('Osnabrück');await form.locator('[data-date-open]').check();
  await form.locator('[data-next]').click();await form.locator('[name=name]').fill('Logo Test');await form.locator('[name=email]').fill('test@example.test');
  await form.locator('button[type=submit]').click();
  await expect.poll(()=>posts.length).toBe(1);
- const body=posts[0].toString();expect(body).toContain('name="logo-original"; filename="our-logo.svg"');expect(body).toContain(svg);expect(body).toContain('name="logo-preview"; filename="logo-preview.png"');expect(body).not.toContain('name="drohnen"');
+ const body=posts[0].toString();expect(body).toContain('name="logo-original"; filename="our-logo.svg"');expect(body).toContain(svg);expect(body).toContain('name="logo-preview"; filename="logo-preview.png"');expect(body).not.toMatch(/name="drohnen"\r\n\r\n\d/);
  const received = await new Response(new Uint8Array(posts[0]),{headers:{'content-type':contentTypes[0]}}).formData();
  expect(await (received.get('logo-original') as File).text()).toBe(svg);
  const preview=received.get('logo-preview') as File;expect(preview.type).toBe('image/png');expect(preview.size).toBeGreaterThan(100);
@@ -85,9 +85,11 @@ test('„Anfrage senden“ in der Hinweiskarte ersetzt den früher übernommenen
  await page.locator("#cfg-over-cta").click();
  await expect(form.locator('[data-logo-item=original]')).toContainText('zweites-logo.svg');
  await expect(form.locator('[data-logo-item=original]')).not.toContainText('erstes-logo.svg');
- await expect(form.locator('[data-logo-item=drones]')).toContainText(n);
+ await expect(form.locator('[name=drohnen]')).toHaveValue(n);
  const saved=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flyingstars:logo-inquiry')||'null'));
  expect(saved?.original?.name).toBe('zweites-logo.svg');
+ // 02.12.: das Logo steht am Himmel über dem Formular
+ await expect(form.locator('.hm-own-form')).toHaveAttribute('data-himmel',/^l:\d+$/,{timeout:15000});
  // die Seite lädt nicht neu (die Query bleibt, der Konfigurator behält das Logo)
  expect(new URL(page.url()).search).toBe('?drohnen=200');
  await expect(page.locator('.cfg:has(#cfg)')).toHaveClass(/has-logo/);
