@@ -74,12 +74,14 @@ test('Showfolgen im gemeinsamen Rahmen: direkt anschließende Ausschnitte setzen
   for (const slug of readdirSync(root)) {
     const index = new URL(`${slug}/showfolge.json`, root);
     if (!existsSync(index)) continue;
-    const { frame, scenes } = JSON.parse(readFileSync(index, 'utf8'));
+    const { frame, scenes, loopJoined } = JSON.parse(readFileSync(index, 'utf8'));
     if (frame !== 'show') continue;
     const load = (id) => unpackClip(decodeFsb(readFileSync(new URL(`${slug}/showfolge/${id}.fsb`, root))));
-    for (let i = 0; i + 1 < scenes.length; i++) {
-      const a = scenes[i], b = scenes[i + 1];
-      if (Math.abs(b.from - a.to) > 0.05) continue;
+    // loopJoined: auch die Schleife vom letzten zum ersten Bild ist nahtlos (E.ON)
+    const visible = scenes.filter((s) => !s.storyOnly);
+    for (let i = 0; i < visible.length; i++) {
+      const a = visible[i], b = visible[(i + 1) % visible.length];
+      if (i + 1 === visible.length ? !loopJoined : Math.abs(b.from - a.to) > 0.05) continue;
       const ca = load(a.id), cb = load(b.id), o = new Float32Array(7), q = new Float32Array(7);
       let worst = 0;
       for (let j = 0; j < ca.K; j += 7) { sampleTrack(ca, j, ca.duration, o); sampleTrack(cb, j, 0, q); worst = Math.max(worst, Math.hypot(o[0] - q[0], o[1] - q[1])); }
