@@ -1664,6 +1664,21 @@
     "en": "The rocket leaves orbit and lands on the moon, a flag flies",
     "nl": "De raket verlaat de baan en landt op de maan, de vlag wappert"
   },
+  "showConfigurator.rocketStagesSeparate": {
+    "de": "Die Rakete startet, Booster und Unterstufe fallen ab",
+    "en": "The rocket lifts off, boosters and lower stage fall away",
+    "nl": "De raket stijgt op, boosters en onderste trap vallen af"
+  },
+  "showConfigurator.rocket3dStagesSeparate": {
+    "de": "Die Rakete als Körper startet, die Stufen trennen sich",
+    "en": "The rocket in 3D lifts off, its stages separate",
+    "nl": "De raket in 3D stijgt op, de trappen scheiden zich"
+  },
+  "showConfigurator.rocketBecomesSatellite": {
+    "de": "Start und Stufentrennung, die Oberstufe wird zum Satelliten",
+    "en": "Lift-off and stage separation, the upper stage becomes a satellite",
+    "nl": "Lancering en trapscheiding, de bovenste trap wordt een satelliet"
+  },
   "showConfigurator.exampleLogoWithLightSkating": {
     "de": "Beispiel-Logo mit Lichtlauf",
     "en": "Example logo with a travelling light effect",
@@ -2933,6 +2948,16 @@
     "de": "…und landet auf dem Mond. Flagge gehisst!",
     "en": "…and lands on the moon. Flag raised!",
     "nl": "…en landt op de maan. De vlag is gehesen!"
+  },
+  "showScenes.rocketIgnition": {
+    "de": "Zündung: die Rakete hebt ab, Booster und Unterstufe fallen ab",
+    "en": "Ignition: the rocket lifts off, boosters and lower stage fall away",
+    "nl": "Ontsteking: de raket stijgt op, boosters en onderste trap vallen af"
+  },
+  "showScenes.upperStageBecomesSatellite": {
+    "de": "Die Oberstufe zerlegt sich und wird zum Satelliten",
+    "en": "The upper stage comes apart and becomes a satellite",
+    "nl": "De bovenste trap valt uiteen en wordt een satelliet"
   },
   "showScenes.becomesARingOfLightIn3d": {
     "de": "…wird zu einem Ring aus Licht in 3D",

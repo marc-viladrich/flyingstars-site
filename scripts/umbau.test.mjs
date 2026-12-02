@@ -33,6 +33,7 @@ const stories = [
   ['jubilaeum', 'jubeltorte', [300, 400, 1000]],
   ['launch', 'qr', [300, 600]],
   ['launch', 'drehzahl', [300, 500]],
+  ['launch', 'rakete', [300, 400, 600, 1000]], // 02.12.2026: die Oberstufe wird zum Satelliten (scenes/rakete.js)
   ['kultur', 'teufel', [400, 600, 1000]],
 ];
 for (const [occasion, id, counts] of stories) for (const n of counts) {
