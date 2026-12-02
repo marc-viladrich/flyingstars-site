@@ -167,9 +167,9 @@
 .c-seq-pause[hidden] { display: none; }
 
 /* Tempo der Showfolge (1× = fünffache Showzeit, show-sequence.js), Optik wie im Konfigurator */
-.c-seq-speeds { display: flex; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-round); }
+.c-seq-speeds { display: flex; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-pill); }
 .c-seq-speeds[hidden] { display: none; }
-.c-seq-speeds button { min-width: 2.75rem; height: 2.25rem; padding: 0 var(--space-2-5); border: 0; border-radius: var(--radius-round); background: none; color: var(--muted); font: 500 var(--text-xs)/1 var(--mono); cursor: pointer; transition: color var(--dur-control), background var(--dur-control); }
+.c-seq-speeds button { min-width: 2.75rem; height: 2.25rem; padding: 0 var(--space-2-5); border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted); font: 500 var(--text-xs)/1 var(--mono); cursor: pointer; transition: color var(--dur-control), background var(--dur-control); }
 .c-seq-speeds button:hover { color: var(--text); }
 .c-seq-speeds button[aria-pressed="true"] { background: rgb(var(--rgb-text) / 0.1); color: var(--text); }
 /* Geschichte mit Szenen aus der Show statt Fotos: die klebende Bühne ist eine Leinwand auf Nachthimmel */
@@ -190,7 +190,8 @@
 .c-next { position: relative; display: grid; align-content: end; min-height: 72vh; margin: var(--section) var(--gutter); padding: clamp(var(--space-6), 4vw, var(--space-14)); border-radius: var(--radius-18); overflow: hidden; background: var(--video-ground); }
 .c-next .shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(var(--rgb-night) / 0.1) 40%, var(--night-panel)); }
 .c-next .in { position: relative; z-index: 2; display: grid; gap: var(--space-2-5); }
-.c-next b { font: 700 min(clamp(3rem, 9vw, 9.375rem), calc(128vw / var(--chars, 8)))/0.9 var(--display); letter-spacing: -0.045em; text-transform: uppercase; display: flex; align-items: center; gap: 0.2em; flex-wrap: wrap; }
+/* Großbuchstaben mit Umlaut (FRÜHLINGSFEST) ragen bei Zeilenhöhe 0,9 über die Zeile in die Zeile darüber: oben Luft */
+.c-next b { padding-top: 0.16em; font: 700 min(clamp(3rem, 9vw, 9.375rem), calc(128vw / var(--chars, 8)))/0.9 var(--display); letter-spacing: -0.045em; text-transform: uppercase; display: flex; align-items: center; gap: 0.2em; flex-wrap: wrap; }
 .c-next b i { font-style: normal; font-weight: 500; transition: transform var(--dur-standard); }
 .c-next:hover b i { transform: translateX(0.12em); }
 .c-next .k { color: rgb(var(--rgb-text) / 0.7); }

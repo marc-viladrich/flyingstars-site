@@ -50,13 +50,6 @@
       "project": "fruehlingsshow-triple-z",
       "field": "drones"
     },
-    "videoLink": [
-      {
-        "href": "https://www.youtube.com/watch?v=S3fuZRsYIvc",
-        "label": "Showfilm auf YouTube ansehen",
-        "_key": "k_337ff39ce95471039de1"
-      }
-    ],
     "credits": [
       {
         "label": "Kunde",
@@ -197,6 +190,10 @@
           {
             "_key": "k_aab3648ec2d2829ea950",
             "value": "Dinosaurier mit offenem Maul"
+          },
+          {
+            "_key": "k_6e7738e01a64713eb07c",
+            "value": "Triple-Z-Logo"
           },
           {
             "_key": "k_a6b006c66302de2c1996",

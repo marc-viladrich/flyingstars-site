@@ -9,7 +9,7 @@
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Flug.
 import { unpackClip, sampleTrack } from './show-data.js';
 
-const FLY = 1.6, BASE_SPEED = 5;
+const FLY = 1.6, FADE = 0.7;
 const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -38,13 +38,16 @@ function loadClip(base, id) {
  * Eine Bühne. opts: canvas, src (showfolge.json), room() → freier Platz in CSS-Pixeln {x, y, w, h} relativ zur Leinwand,
  * advance (true: nach der Szene weiter zur nächsten; false: die Szene wiederholt sich), onScene(i), onProgress(u).
  */
-async function createPlayer({ canvas, src, room: roomOf, advance = true, onScene = () => {}, onProgress = () => {} }) {
+async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, onScene = () => {}, onProgress = () => {} }) {
   const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
-  const scenes = index.scenes, T = index.tracks, N = scenes.length, ctx = canvas.getContext('2d');
+  // Szenen nur für die Geschichte (storyOnly, z. B. der QR-Code des Teasers) stehen nicht in der Show oben
+  const scenes = story ? index.scenes : index.scenes.filter((s) => !s.storyOnly), T = index.tracks, N = scenes.length, ctx = canvas.getContext('2d');
+  // Tempo je Show und Szene (Marc, Runde 3: Bokkenrijders fünffach, Triple Z in Echtzeit, das flackernde Herz halb so schnell)
+  const BASE = index.speed ?? 5, sceneSpeed = (i) => scenes[i]?.speed ?? 1;
   const shown = new Float32Array(T * 7), from = new Float32Array(T * 7), target = new Float32Array(T * 7), tmp = new Float32Array(7);
   const ready = new Map();
   const get = async (i) => { const c = await loadClip(base, scenes[(i + N) % N].id); ready.set(c.id, c); return c; };
-  let W = 0, H = 0, DPR = 1, cur = 0, tau = 0, flying = false, flyT = 0, next = 0, speed = BASE_SPEED, room = { x: 0, y: 0, w: 1, h: 1 };
+  let W = 0, H = 0, DPR = 1, cur = 0, tau = 0, flying = false, flyT = 0, next = 0, speed = BASE, fade = -1, room = { x: 0, y: 0, w: 1, h: 1 };
   let visible = false, paused = false, frame = 0, last = 0, active = true;
 
   const resize = () => {
@@ -56,11 +59,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, onScene
   const fitOf = (c) => {
     const [lo, hi] = c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
     const k = Math.min((room.w * 0.9) / w, (room.h * 0.92) / h), spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * k;
-    // Halo nie größer als der halbe Abstand zum Nachbarn: dichte LED-Raster (Porträts) behalten ihren Kontrast
-    // Punkt mit dem Rasterabstand größer (bis 6 px): ein Porträt aus 300 Drohnen liest sich groß nur, wenn die Punkte die
-    // Fläche tragen, wie im Vorschaubild (Marc: „auf den Preview-Bildern mega scharf … in der Ansicht checkt man das nicht“)
-    const dot = Math.max(1.1 * DPR, Math.min(6 * DPR, spacing * 0.23));
-    return { k, cx: room.x + room.w / 2 - ((lo[0] + hi[0]) / 2) * k, cy: room.y + room.h / 2 + ((lo[1] + hi[1]) / 2) * k, dot, halo: Math.max(dot * 1.5, Math.min(dot * 4 + 3 * DPR, spacing * 0.6)) };
+    // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Nur der Halo
+    // bleibt unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
+    const dot = Math.max(1.1 * DPR, Math.min(3.4 * DPR, spacing * 0.17));
+    return { k, cx: room.x + room.w / 2 - ((lo[0] + hi[0]) / 2) * k, cy: room.y + room.h / 2 + ((lo[1] + hi[1]) / 2) * k, dot, halo: Math.max(dot * 1.6, Math.min(dot * 5 + 3 * DPR, spacing * 0.5)) };
   };
   /** Zustand aller Drohnen eines Ausschnitts zur Zeit t in Bildschirmpunkten: x, y, Punkt, Halo, r, g, b … a (7 Werte: Halo über Punktgröße kodiert). */
   const state = (c, t, out) => {
@@ -73,20 +75,25 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, onScene
     }
   };
 
+  // Schleife der Geschichte: aus- und wieder einblenden statt zurückzufliegen (Marc: die Rücksprünge wirkten „awkward“)
+  const fadeK = () => (fade < 0 ? 1 : fade < FADE ? 1 - fade / FADE : Math.min(1, (fade - FADE) / FADE));
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     for (let o = 0; o < shown.length; o += 7) {
-      const a = shown[o + 6]; if (a < 0.01) continue;
+      const a = shown[o + 6] * fadeK(); if (a < 0.01) continue;
       const R = Math.floor(shown[o + 2] / 1000) || 3 * DPR; ctx.globalAlpha = a * 0.8;
       ctx.drawImage(sprite(shown[o + 3] | 0, shown[o + 4] | 0, shown[o + 5] | 0), shown[o] - R, shown[o + 1] - R, R * 2, R * 2);
     }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // Kerne ebenfalls additiv: eine gedimmte Drohne legt sich nie dunkel über eine helle (Marc: dunkle Punkte „überdecken“
+    // die farbigen, Sternenfunkeln, Mondsichel); ein dunkler Kern addiert fast nichts, wie eine Drohne am Himmel
+    ctx.globalAlpha = 1;
     for (let o = 0; o < shown.length; o += 7) {
-      const a = shown[o + 6]; if (a < 0.01) continue;
+      const a = shown[o + 6] * fadeK(); if (a < 0.01) continue;
       ctx.fillStyle = `rgba(${Math.min(255, shown[o + 3] + 16) | 0},${Math.min(255, shown[o + 4] + 16) | 0},${Math.min(255, shown[o + 5] + 16) | 0},${a.toFixed(3)})`;
       ctx.beginPath(); ctx.arc(shown[o], shown[o + 1], shown[o + 2] % 1000, 0, 7); ctx.fill();
     }
+    ctx.globalCompositeOperation = 'source-over';
   };
 
   const go = async (i, { seamless = false } = {}) => {
@@ -123,9 +130,15 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, onScene
     }
     const c = ready.get(scenes[cur].id);
     if (!c) return;
-    tau += dt * speed;
+    if (fade >= 0) {
+      fade += dt;
+      if (fade >= FADE && tau >= c.duration) tau = 0; // dunkel: von vorn
+      if (fade >= 2 * FADE) fade = -1;
+      if (tau > 0) { state(c, tau, shown); return; }
+    }
+    tau += dt * speed * sceneSpeed(cur);
     if (tau >= c.duration) {
-      if (!advance) { go(cur); return; }
+      if (!advance) { tau = c.duration; if (fade < 0) fade = 0; state(c, tau, shown); return; }
       // direkt anschließende Szene: ohne Schnitt weiter (echter Übergang der Show)
       const n = (cur + 1) % N, seamless = n > 0 && Math.abs(scenes[n].from - scenes[cur].to) < 0.05;
       go(n, { seamless }); return;
@@ -161,7 +174,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, onScene
     scenes, go,
     get current() { return flying ? next : cur; },
     setPaused(p) { paused = p; run(); },
-    setSpeed(k) { speed = BASE_SPEED * k; },
+    setSpeed(k) { speed = BASE * k; },
     setActive(a) { active = a; run(); },
   };
 }
@@ -212,7 +225,7 @@ export async function mountStoryShow(root) {
   const canvas = root.querySelector('[data-story-stage]');
   const steps = [...root.querySelectorAll('[data-story-step]')];
   const ids = steps.map((s) => s.dataset.storyScene);
-  const player = await createPlayer({ canvas, src: root.dataset.storySeq, advance: false, room: (r) => ({ x: 0, y: 0, w: r.width, h: r.height }) });
+  const player = await createPlayer({ canvas, src: root.dataset.storySeq, advance: false, story: true, room: (r) => ({ x: 0, y: 0, w: r.width, h: r.height }) });
   const at = (id) => player.scenes.findIndex((s) => s.id === id);
   root.classList.add('seq-ready');
   const show = (k) => { const i = at(ids[k]); if (i >= 0 && i !== player.current) player.go(i); };

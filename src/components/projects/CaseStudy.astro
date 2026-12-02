@@ -46,7 +46,9 @@ const formationBody = [t('case.hintMouse'), t('case.hintHeadMouse')].reduce((tex
 // Marc, 02.12.2026: die Show ist das Hauptinterface der Fallstudie, im Kopf statt Video, die Motive als Karten darunter;
 // ohne Zeit und Drohnenzahl je Motiv. Die Bühne spielt die Originalspuren (show-sequence.js); ohne Showdatei bleibt der Kopf
 // wie bisher (Titelbild, Video).
-const sequence = data.sequence ? JSON.parse(readFileSync(join(process.cwd(), 'public', data.sequence.src), 'utf8')) as { scenes: { id: string }[] } : undefined;
+const sequenceAll = data.sequence ? JSON.parse(readFileSync(join(process.cwd(), 'public', data.sequence.src), 'utf8')) as { scenes: { id: string; storyOnly?: boolean }[] } : undefined;
+// Szenen nur für die Geschichte (storyOnly) stehen nicht in der Kartenleiste
+const sequence = sequenceAll ? { ...sequenceAll, scenes: sequenceAll.scenes.filter((s) => !s.storyOnly) } : undefined;
 const seqBase = data.sequence?.src.replace(/\.json$/, '/');
 const seqGroup = sequence ? data.setlist.at(-1) : undefined;
 if (sequence && seqGroup && seqGroup.items.length !== sequence.scenes.length) throw new Error(`${project.id}: Showfolge hat ${sequence.scenes.length} Bilder, die letzte Setlist-Gruppe ${seqGroup.items.length} Namen`);

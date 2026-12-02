@@ -45,7 +45,7 @@ export function sparkSample(L, n, referenceCount) {
   // Rekonstruktionen haben keine zusätzliche Zeichnung. Bestehende Anker und Rasterzellen
   // bewahren, aber die Lücken nach der Einstiegsdichte nicht weiter auffüllen.
   const reference = L.anchor ? Math.min(L.all.length, referenceCount) : L.grid?.p.length ?? referenceCount;
-  const budget = L.shape ? n : Math.min(n, Math.max(100, reference));
+  const budget = L.shape ? Math.min(n, L.max ?? Infinity) : Math.min(n, Math.max(100, reference));
   const result = lineSample(L, budget, L.shape ? SPARK_LINE_SPACING * L.size : 0);
   return { ...result, dots: result.pts.length };
 }
@@ -77,7 +77,7 @@ export function prepareLines(lines) {
     if (c.part != null) { nodePart.set(c.a, c.part); nodePart.set(c.b, c.part); }
   }
   const anchor = Boolean(lines.anchor), lone = anchor ? lines.nodes.filter((_, i) => !used.has(i)) : [];
-  return { shape: Boolean(lines.shape), grid: lines.grid ?? null, anchor, bridges: lines.shape || anchor ? [] : bridgesOf(curves, loops, lines.s0), nodeCi, nodePart, drop: new Set(lines.drop ?? []), s0: lines.s0, nodes: lines.nodes.filter((_, i) => used.has(i)), nodeIds: [...used].sort((a, b) => a - b), all: lines.nodes, curves, loops, dots: anchor ? lone : lines.dots, size: Math.max(x1 - x0, y1 - y0) || 1 };
+  return { shape: Boolean(lines.shape), max: lines.max ?? Infinity, grid: lines.grid ?? null, anchor, bridges: lines.shape || anchor ? [] : bridgesOf(curves, loops, lines.s0), nodeCi, nodePart, drop: new Set(lines.drop ?? []), s0: lines.s0, nodes: lines.nodes.filter((_, i) => used.has(i)), nodeIds: [...used].sort((a, b) => a - b), all: lines.nodes, curves, loops, dots: anchor ? lone : lines.dots, size: Math.max(x1 - x0, y1 - y0) || 1 };
 }
 
 const count = (L, s) => L.nodes.length + L.dots.length + L.curves.reduce((k, c) => k + Math.max(0, Math.round(c.len / s) - 1), 0) + L.loops.reduce((k, l) => k + Math.max(3, Math.round(l.len / s)), 0);

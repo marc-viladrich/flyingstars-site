@@ -28,13 +28,6 @@
       "project": "fruehlingsshow-triple-z",
       "field": "drones"
     },
-    "videoLink": [
-      {
-        "href": "https://www.youtube.com/watch?v=S3fuZRsYIvc",
-        "label": "Bekijk de showfilm op YouTube",
-        "_key": "k_337ff39ce95471039de1"
-      }
-    ],
     "credits": [
       {
         "label": "Klant",
@@ -177,6 +170,10 @@
             "value": "Dinosaurus met open bek"
           },
           {
+            "_key": "k_6e7738e01a64713eb07c",
+            "value": "Triple Z-logo"
+          },
+          {
             "_key": "k_a6b006c66302de2c1996",
             "value": "FlyingStars-logo"
           }
@@ -214,12 +211,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "2b042b0c05dee4387ef5447c24d291cc7518556f1073f384116e51eeb5c2412b",
+  "translationSourceHash": "e5a46bcc2712c082c4e5212d577a70d5686727dad1bb24b0f12c082d5ff481e9",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "2b042b0c05dee4387ef5447c24d291cc7518556f1073f384116e51eeb5c2412b",
+    "sourceFingerprint": "e5a46bcc2712c082c4e5212d577a70d5686727dad1bb24b0f12c082d5ff481e9",
     "fields": [
       {
         "address": "/body",
@@ -339,6 +336,12 @@
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_581aabee42074fce4592/value",
         "sourceFingerprint": "2eb84b69bdebfd7d199f3c1480c2ade989d29a1fe9a29c26924752e2862fba39",
         "targetFingerprint": "15c477a19cb6e0fb34c11e20286d3d0f02719d784b7b63309f42e462606417cd",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_6e7738e01a64713eb07c/value",
+        "sourceFingerprint": "a35bc81a2bc8e9d9b3dbe3212a78827b9905cee956fe7ffe1e64536712eef070",
+        "targetFingerprint": "8f039d4095f643003cefb54cfff2ebcf0dc35dba60ac4508946ec7cf33970d88",
         "status": "reviewed"
       },
       {
@@ -534,9 +537,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/videoLink/@k_337ff39ce95471039de1/label",
-        "sourceFingerprint": "ec0f0485af41749400e6ccb33fabfbe45b75566aea3f90a32e236248f867663c",
-        "targetFingerprint": "b98bf85248dcb11d28b9528b77af65664a7c972b357ada4d9105ef7af209d9af",
+        "address": "/showcase/videoLink",
+        "sourceFingerprint": "4b0c01bdea26336364f1b7ce9248d4c0b10ddb4c37ee2c464db5b812b0e9a273",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

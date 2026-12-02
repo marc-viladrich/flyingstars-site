@@ -23,12 +23,13 @@ test('jede Showfolge einer Fallstudie hat je Szene Daten und Vorschaubild, die D
     if (!existsSync(index)) continue;
     const { tracks, scenes } = JSON.parse(readFileSync(index, 'utf8'));
     assert.ok(scenes.length >= 3, `${slug}: zu wenige Szenen`);
-    for (const { id } of scenes) {
+    for (const { id, storyOnly } of scenes) {
       const data = JSON.parse(readFileSync(new URL(`${slug}/showfolge/${id}.json`, root), 'utf8'));
       assert.equal(data.tracks, tracks, `${slug}/${id}: Spurzahl`);
       assert.equal(data.p.length % (3 * tracks), 0, `${slug}/${id}: Positionen`);
       assert.equal(data.c.length % tracks, 0, `${slug}/${id}: Farben`);
-      assert.ok(existsSync(new URL(`${slug}/showfolge/${id}.webp`, root)), `${slug}/${id}: Vorschaubild fehlt`);
+      // Szenen nur für die Geschichte stehen auf keiner Karte und brauchen kein Vorschaubild
+      if (!storyOnly) assert.ok(existsSync(new URL(`${slug}/showfolge/${id}.webp`, root)), `${slug}/${id}: Vorschaubild fehlt`);
     }
   }
 });

@@ -137,7 +137,7 @@
           "caption": "Finale über der Bühne"
         },
         "_key": "k_0ec459d7bac2ec0d7a01",
-        "scene": "b19"
+        "scene": "qr"
       },
       {
         "kicker": "03 · Das Musical",
@@ -299,12 +299,12 @@
             "value": "Bunter Lichtschweif"
           },
           {
-            "_key": "k_81241e74813b18cea60d",
-            "value": "Schriftzug Bokkenrijders"
+            "_key": "k_5542593854c54eeb6ba1",
+            "value": "Goldener Lichtschweif"
           },
           {
-            "_key": "k_5290e053d5b1b6489fbd",
-            "value": "Goldener Sternenhimmel"
+            "_key": "k_81241e74813b18cea60d",
+            "value": "Schriftzug Bokkenrijders"
           }
         ],
         "_key": "k_f4c817d48ace61d4bd4d"

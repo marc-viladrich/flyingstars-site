@@ -83,7 +83,8 @@ export const HINTS = {
   berge: KEEP, hubschrauber: FIELD, glocke: KEEP, schneemann: KEEP,
   schluessel: KEEP, bagger: FIELD, feuerwehr: KEEP, basketball: KEEP, amor: KEEP, kind: KEEP, heldin: KEEP,
   geburtstag: KEEP, anker: KEEP, mikrofon: KEEP, konfetti: KEEP, lkw: KEEP,
-  handschlag: { shape: drawnShape(contours.handschlag) },
+  // max: höchstens so viele Lichter; die Lucide-Fassung liest sich mit 100 am klarsten, mehr verdichtet nur die Fingerkuppen
+  handschlag: { shape: drawnShape(contours.handschlag), max: 100 },
   zuckerstange: { shape: drawnShape(contours.zuckerstange) },
   lebkuchen: { shape: drawnShape(contours.lebkuchen) },
   diskokugel: { shape: drawnShape(contours.diskokugel) },
@@ -339,7 +340,7 @@ export function deriveLines(pts0, hint = {}) {
   }
   if (hint.shape) {
     const B = hint.shape(P, pts);
-    return { s0: r4(s0), shape: true, ...extra, nodes: B.nodes.map(R), curves: B.curves.map((c) => ({ a: c.a, b: c.b, p: simplify(c.p, 0.005 * s0).map(R), ci: c.ci, part: c.part })), loops: B.loops.map((l) => ({ p: simplify([...l.p, l.p[0]], 0.005 * s0).slice(0, -1).map(R), ...(l.ci != null ? { ci: l.ci } : {}) })), dots: B.dots.map(R) };
+    return { s0: r4(s0), shape: true, ...(hint.max ? { max: hint.max } : {}), ...extra, nodes: B.nodes.map(R), curves: B.curves.map((c) => ({ a: c.a, b: c.b, p: simplify(c.p, 0.005 * s0).map(R), ci: c.ci, part: c.part })), loops: B.loops.map((l) => ({ p: simplify([...l.p, l.p[0]], 0.005 * s0).slice(0, -1).map(R), ...(l.ci != null ? { ci: l.ci } : {}) })), dots: B.dots.map(R) };
   }
   const r = (hint.ink ?? R_INK) * s0, cell = s0 / 5;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;

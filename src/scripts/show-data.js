@@ -36,15 +36,12 @@ export function unpackClip(d) {
 export const rgbOf = (c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
 
 /**
- * Helligkeit für den Bildschirm. Die Showdateien geben LED-Werte; viele Motive laufen bewusst gedimmt (Dinosaurier, Revolver),
- * am Himmel leuchtet eine Drohne trotzdem hell (Marc, 02.12.2026: „zu dunkel … ich verstehe nicht warum“). Erst die lineare
- * Verstärkung des Ausschnitts (gain, unpackClip), dann ein sanfter Exponent 0,85 auf die hellste Komponente.
- * Schreibt die Farbe nach out[3..5].
+ * Helligkeit für den Bildschirm: nur die lineare Verstärkung des Ausschnitts (gain, unpackClip), damit gedimmte Motive
+ * (Dinosaurier, Revolver) hell werden und Kontraste bleiben. Kein Exponent mehr: der hob alle Mitteltöne an und ließ die
+ * Drohnen nach Plastik aussehen (Marc, Runde 3). Schreibt die Farbe nach out[3..5].
  */
 export function lifted(r, g, b, out, gain = 1) {
-  r *= gain; g *= gain; b *= gain;
-  const m = Math.max(r, g, b, 1), k = m >= 255 ? 255 / m : (Math.pow(m / 255, 0.85) * 255) / m;
-  out[3] = Math.min(255, r * k); out[4] = Math.min(255, g * k); out[5] = Math.min(255, b * k);
+  out[3] = Math.min(255, r * gain); out[4] = Math.min(255, g * gain); out[5] = Math.min(255, b * gain);
 }
 
 // Catmull-Rom: weiche Bewegung durch die Abtastpunkte (lineare Stücke ruckeln bei jedem Knick, Marc: „stockig“)
