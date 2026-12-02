@@ -24,7 +24,7 @@ const groups = [
   ["clover2d clover3d cloverStory", () => import("./alt-kleeblatt.js")],
   ["shield shield3d shieldStory", () => import("./alt-wappen.js")],
   ["tower tower3d towerStory", () => import("./alt-fernsehturm.js")],
-  ["rocket rocket3d rocketStory", () => import("./alt-rakete.js")],
+  ["rocket rocket3d rocketStory", () => import("./rakete.js")],
   ["logo logo3d logoStory", () => import("./alt-logo.js")],
   ["notes2d masks masks3d maskStory curtain curtainStar curtainStory", () => import("./alt-theater.js")],
   ["clock clock3d clockStory champagneStory", () => import("./alt-uhr.js")],
@@ -41,13 +41,13 @@ const loadClips = once(() => import("./showclip.js"));
 const textTiers = new Map(["SPARK", "HORIZON", "ODYSSEY"].map((tier) => ["text" + tier, tier]));
 const aliases = {
   medalStory: "diveStory", fireworkFinale: "fireworkStory", planeStory: "travelStory",
-  rocketLaunch: "rocketStory", moonStory: "rocketStory", maskStoryAll: "maskStory", clockStoryAll: "clockStory",
+  maskStoryAll: "maskStory", clockStoryAll: "clockStory",
 };
 const slices = {
   diveStory: [0, 3], medalStory: [3, 4, () => message('showScenes.ripplesBecomeYourNumber')],
   fireworkStory: [0, 3], fireworkFinale: [3, 5],
   travelStory: [0, 4], planeStory: [4, 6, () => message('showScenes.paperPlaneFollowsTheRoute')],
-  rocketLaunch: [0, 3], moonStory: [2, 4], maskStory: [0, 3], clockStory: [0, 4],
+  maskStory: [0, 3], clockStory: [0, 4],
 };
 const canBeWhole = new Set(["diveStory", "fireworkStory", "travelStory", "maskStory", "clockStory"]);
 const grossModules = new Map();

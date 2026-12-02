@@ -84,7 +84,7 @@ export const STUFE_EIGEN = {
   schnee: ['3D', 'Lichterbaum als Spirale'],
   sekt: ['3D', 'eine Flasche, Perlen steigen'],
   klee: ['3D', 'ein Zeichen'],
-  rakete: ['3D', 'ein Rotationskörper, schwebt und dreht sich'],
+  rakete: ['3D', 'ein Rotationskörper, startet, die Stufen trennen sich (Katalog Nr. 148)'],
   logo: ['3D', 'Logo mit Lichtschimmer (präzise Logos gehören zu 3D)'],
   idee: ['3D', 'Glühbirne als Rotationskörper'],
   qr: ['3D', 'ein Zeichen, das sich aufbaut'],

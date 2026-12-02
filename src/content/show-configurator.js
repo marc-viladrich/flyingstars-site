@@ -226,10 +226,13 @@ return  [
     ab(motif('qr', 'QR-Code', v('qr2d', t('showConfigurator.qrCodeWithScanMe')), v('qrHorizon', t('showConfigurator.aLightBeamScansTheQrCodeBuildsUp')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))), { SPARK: 150 }), // Runde 16: in 3D+ zerlegt sich das Logo zu Handy und QR-Code (scenes/launch.js); qrStory bleibt als Baustein // Marc 20.11.: „erst ab 150 Drohnen … wirklich brauchbar“; bei 100 eröffnet das Logo
     // 02.12.2026 (Marc: das FlyingStars-Logo wie in der Frühlingsshow, „mega clean Schrift“): ab 300 der Ausschnitt aus der Show
     motif('logo', 'Logo', v('clipOr:fs-logo:logo', t('showConfigurator.exampleLogoWithLightSkating')), v('clipOr:fs-logo:logo3d', t('showConfigurator.exampleLogoIn3dWithLightGlimmer')), v('logoStory', t('showConfigurator.yourLogoBecomesA3dRingOfLight'))),
-    motif('rakete', t('showConfigurator.rocket'), v('rocket', t('showConfigurator.rocketWithFlame')), v('rocket3d', t('showConfigurator.theRocketAsABodyFloatsAndRotates')), v('rocketLaunch', t('showConfigurator.launchFromThePadTheRocketEntersOrbitAroundA'))),
-    motif('mond', t('showConfigurator.moonLanding'), null, null, v('moonStory', t('showConfigurator.theRocketLeavesOrbitAndLandsOnTheMoonA')), O1),
-    // Runde 11 (große Motive): der Satellit als Steigerung von Rakete und Mondlandung, ab 700 in 3D und 3D+; seine Teile
-    // heißen wie in der Mondlandung, die Drohnen bleiben beim Wechsel in ihrem Teil (scenes/gross/satellit.js)
+    // 02.12.2026 (Marc: „die kannst du von mir aus wirklich ersetzen durch die aus dem Katalog … für 3D Plus passt diese
+    // Animation deutlich besser zu dem Assembly and Disassembly into dann halt den Satelliten“): die Rakete nach Katalog Nr. 148
+    // mit Stufentrennung, in 3D+ wird die Oberstufe zum Satelliten (scenes/rakete.js). Die Mondlandung ist entfallen: sie war
+    // der zweite Teil der alten Orbit-Geschichte (Planet, Umlaufbahn) und ohne sie kein eigenes Motiv.
+    motif('rakete', t('showConfigurator.rocket'), v('rocket', t('showConfigurator.rocketStagesSeparate')), v('rocket3d', t('showConfigurator.rocket3dStagesSeparate')), v('rocketStory', t('showConfigurator.rocketBecomesSatellite'))),
+    // Runde 11 (große Motive): der Satellit als Steigerung der Rakete, ab 400 in 3D und 3D+; seine Teile heißen wie im
+    // Raketenstart (rocket, trail), die Kapsel bleibt beim Wechsel in ihrem Teil (scenes/gross/satellit.js)
     ab(motif('satellit', t('showConfigurator.satellite'), null, v('satellite3d', t('showConfigurator.satellite3dCaption')), v('satelliteStory', t('showConfigurator.satelliteStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: liest ab 400
     catalogMotif('galaxie', 'launch', t, locale),
     catalogMotif('batterie', 'launch', t, locale),
@@ -250,7 +253,7 @@ return  [
     // Sportwagen in 3D+ nur noch als Ziel der Tacho-Geschichte (Marc 23.11.: das Auto erschien dort doppelt)
     withoutTier(catalogMotif('sportwagen', 'launch', t, locale), 'ODYSSEY', 'drehzahl'),
     catalogMotif('hubschrauber', 'launch', t, locale),
-    ab(catalogMotif('flugzeug', 'launch', t, locale), { ODYSSEY: 400 }), // Runde 10: mit der Mondlandung die zweite Stufe von 3D+
+    ab(catalogMotif('flugzeug', 'launch', t, locale), { ODYSSEY: 400 }), // Runde 10: zweite Stufe von 3D+ (02.12.: mit dem Satelliten, die Mondlandung ist entfallen)
     catalogMotif('kugel', 'launch', t, locale),
     catalogMotif('moebius', 'launch', t, locale),
     ab(catalogMotif('pyramide', 'launch', t, locale), { SPARK: 200 }), // Runde 10: in 2D mit der Batterie ab 200 (je Stufe mindestens zwei)
@@ -463,7 +466,7 @@ return  [
  * - Stufe 3D+: keine HORIZON-Fassung, das Motiv spielt nur in 3D+ (ODYSSEY).
  * - Katalogmotiv ohne echte 3D-Fassung (weder im Register noch als räumliche Katalogformation): nur in 2D, keine flache
  *   Ersatzfassung in 3D oder 3D+.
- * - eigene Motive: Stufe aus STUFE_EIGEN; reine Geschichten (nur ODYSSEY, z. B. Mondlandung) bleiben, wie sie sind.
+ * - eigene Motive: Stufe aus STUFE_EIGEN; reine Geschichten (nur ODYSSEY, z. B. das Finale) bleiben, wie sie sind.
  * Wächter: src/scripts/show-art-motifs.test.mjs.
  */
 export function stufeOf(m) {
