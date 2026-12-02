@@ -24,6 +24,17 @@ export async function optimizedImage(src: string, width = 960, height?: number, 
   const image = await getImage({src:resolveImage(src),width:targetWidth,height:targetHeight,fit:'cover',format,quality:format === 'jpg' ? 78 : 65});
   return {src:image.src,width:Number(image.attributes.width),height:Number(image.attributes.height),attributes:image.attributes};
 }
+/** Case heroes can crop a viewport-high image. Keep the full local cover or a larger Astro rendition. */
+export async function optimizedHeroImage(src: string) {
+  const size = await sourceSize(src);
+  if (src.startsWith('/assets/')) return { src, ...size };
+  const width = Math.min(1600, size.width);
+  const height = Math.round(width * size.height / size.width);
+  const image = await getImage({ src: resolveImage(src), width, height, fit: 'cover', format: 'webp', quality: 78 });
+  return { src: image.src, width, height };
+}
+optimizedHeroImage.afeBindings = ([source]: unknown[]) => ({src:source});
+
 /** Keep the full logo and size it by its rendered height, including portrait marks. */
 export async function optimizedLogo(src: string, height: number) {
   const size = await sourceSize(src);

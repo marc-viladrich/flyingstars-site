@@ -4,8 +4,36 @@
 // 'ambient' (videoWanted), die Wahl des Knopfes hat Vorrang; die globale Pause bleibt verbindlich.
 import { createVideoController } from './video-controller';
 import { mountResponsiveHero } from './responsive-hero';
+import { selectCaseHeroSource, type CaseHeroSource } from './hero-video-sizing';
+
+function mountCaseHero(reel: HTMLVideoElement, host: HTMLElement, sources: CaseHeroSource[]) {
+  const select = () => {
+    const { width, height } = reel.getBoundingClientRect();
+    return selectCaseHeroSource(sources, width, height, getComputedStyle(reel).objectFit, devicePixelRatio);
+  };
+  let selected = select();
+  const controller = createVideoController(reel, {
+    host, trigger: 'ambient', source: () => selected,
+    onState: on => { if (on) host.classList.add('reel-on'); },
+    onError: () => host.classList.remove('reel-on'),
+  });
+  const resize = () => {
+    const next = select();
+    if (next === selected) return;
+    selected = next;
+    host.classList.remove('reel-on');
+    controller.refreshSource();
+  };
+  new ResizeObserver(resize).observe(reel);
+  window.addEventListener('resize', resize);
+}
+
 const start = () => document.querySelectorAll<HTMLVideoElement>('video[data-reel]').forEach(async (reel) => {
   const host = reel.closest<HTMLElement>('[data-reel-host]') ?? reel.parentElement!;
+  if (reel.dataset.caseReelSources) {
+    mountCaseHero(reel, host, JSON.parse(reel.dataset.caseReelSources));
+    return;
+  }
   const btn = host.querySelector<HTMLButtonElement>('[data-hero-toggle]');
   const trigger = btn ? 'manual' : 'ambient';
   const show = (on: boolean) => {
