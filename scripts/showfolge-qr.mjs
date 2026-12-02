@@ -4,6 +4,7 @@
 // Konfigurators (scenes/launch.js, qrStory: Code mit Scanlinie und SCAN ME), abgetastet in Format 3 (show-data.js). Sie steht
 // nur in der Geschichte (storyOnly), nicht in der Kartenleiste der Show.
 // Aufruf nach showfolge-export.py: node scripts/showfolge-qr.mjs
+// Nach jedem Export im Site-Repo: node scripts/showdaten-pack.mjs
 import './show-node-env.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 const { builders } = await import('../src/scripts/scenes/launch.js');

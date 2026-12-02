@@ -2,12 +2,16 @@
 // Konfigurator-Ausschnitt aus einer Showfolge, nur mit den Spuren, die im Ausschnitt leuchten (Format 3, show-data.js).
 // Marc, Runde 4: das FlyingStars-Logo aus dem Frühlingsfest Essen (erst das Zeichen, dann der Schriftzug) eröffnet Marketing
 // in 3D und 3D+ schon bei 200 Drohnen; es leuchten 198 von 220 Spuren.
-// Aufruf: node scripts/showclip-compact.mjs <showfolge-Ausschnitt.json> <Ausschnitt-ID>
+// Aufruf: node scripts/showclip-compact.mjs <showfolge-Ausschnitt.json|.fsb> <Ausschnitt-ID>
+// Nach jedem Export im Site-Repo: node scripts/showdaten-pack.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
+import { decodeFsb } from '../src/scripts/show-data-fsb.js';
 import { unpackClip } from '../src/scripts/show-data.js';
 
 const [src, id] = process.argv.slice(2);
-const raw = JSON.parse(readFileSync(src, 'utf8')), c = unpackClip(raw), BITS = raw.bits ?? 6, Q = raw.q;
+const bytes = readFileSync(src);
+const raw = src.endsWith('.fsb') ? decodeFsb(bytes) : JSON.parse(bytes.toString('utf8'));
+const c = unpackClip(raw), BITS = raw.bits ?? 6, Q = raw.q;
 const keep = [...Array(c.K).keys()].filter((j) => { for (let f = 0; f < c.FC; f++) if (c.col[f * c.K + j]) return true; return false; });
 const K = keep.length, q = [];
 for (let f = 0; f < c.FP; f++) q.push(keep.flatMap((j) => [0, 1, 2].map((d) => Math.round(c.pos[3 * (f * c.K + j) + d] * Q))));

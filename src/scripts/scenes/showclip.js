@@ -1,7 +1,7 @@
 // Ausschnitte aus echten FlyingStars-Shows als Konfigurator-Motive (Marc, 02.12.2026: Drache, Dinosaurier, Tigeraugen,
 // Porträts und LED-Wand aus der Frühlingsshow, Reiter, Flammen und Mond aus Bokkenrijders). Quelle: die Showspuren der
 // Kundenvorschau, exportiert mit clips-export.py (Hub-Ordner flyingstars/31-shows-bokkenrijders-fruehling-2026-12-02) nach
-// public/media/szenen/showclips/<id>.json. Kein Nachbau: jede Drohne spielt ihre eigene Spur aus der Show, Position und
+// public/media/szenen/showclips/<id>.fsb. Kein Nachbau: jede Drohne spielt ihre eigene Spur aus der Show, Position und
 // Farbe zwischen den Abtastpunkten linear (4 bzw. 6 je Sekunde). So bleiben Linien glatt, wie FlyingStars sie entworfen hat.
 // LED-Bilder (Porträts, Augen, LED-Wand) stehen als Raster; ihr Bild entsteht aus Licht und Farbe, nicht aus Bewegung.
 // Ein Ausschnitt braucht so viele Drohnen, wie die Show Spuren hat (300 bzw. 600). Mit weniger spielt die Fassung, die
@@ -15,7 +15,7 @@ const cache = new Map();
 export const clipTracks = (id) => ({ fs: 300, bk: 600, fe: 198 })[id.split('-')[0]] ?? Infinity;
 /** Lädt und entpackt einen Ausschnitt: Positionen [Bild][Spur][xyz] und Farben [Bild][Spur] als 0xRGB (4 Bit je Kanal). */
 export function loadClip(id) {
-  if (!cache.has(id)) cache.set(id, fetch(`/media/szenen/showclips/${id}.json`).then((r) => { if (!r.ok) throw new Error(`Showclip ${id}: HTTP ${r.status}`); return r.json(); }).then(unpack).catch((e) => { cache.delete(id); throw e; }));
+  if (!cache.has(id)) cache.set(id, fetch(`/media/szenen/showclips/${id}.fsb`).then((r) => { if (!r.ok) throw new Error(`Showclip ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(unpack).catch((e) => { cache.delete(id); throw e; }));
   return cache.get(id);
 }
 

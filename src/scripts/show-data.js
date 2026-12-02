@@ -5,8 +5,11 @@
 // Bild 1 erste, ab Bild 2 zweite Differenz; Farben mit `bits` je Kanal, ab Bild 1 Differenzen. Format 1: Positionen ×q
 // mit ersten Differenzen, Farben 4 Bit je Kanal.
 
+import { decodeFsb } from './show-data-fsb.js';
+
 /** Entpackt einen Ausschnitt: pos [Bild][Spur][xyz] in Einheiten, col [Bild][Spur] als 0xRRGGBB (0 = aus). */
 export function unpackClip(d) {
+  if (d instanceof ArrayBuffer) d = decodeFsb(d);
   const K = d.tracks, FP = d.p.length / (3 * K), FC = d.c.length / K, S = 3 * K;
   const pos = new Float32Array(d.p.length), col = new Int32Array(d.c.length);
   if (d.fmt === 3) {

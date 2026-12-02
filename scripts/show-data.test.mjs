@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { decodeFsb, encodeFsb } from '../src/scripts/show-data-fsb.js';
 import { unpackClip, sampleTrack } from '../src/scripts/show-data.js';
 
 test('Differenzen ab dem zweiten Bild werden aufsummiert, Farbe 0 heißt aus, An- und Ausgehen weich', () => {
@@ -16,6 +17,24 @@ test('Differenzen ab dem zweiten Bild werden aufsummiert, Farbe 0 heißt aus, An
   sampleTrack(clip, 1, 1, o); assert.equal(o[6], 0, 'am Ende aus');
 });
 
+test('FSB v1 erhält die JSON-Header und beide Differenzstreams verlustfrei', () => {
+  const json = JSON.stringify({
+    id: 'frühling', fmt: 3, tracks: 1, q: 1000, bits: 6, posFps: 2, colFps: 2, duration: 1,
+    box: [[-1000, -1000, 0], [1000, 1000, 1000]], lit: 1,
+    p: [-1000, 0, 700, 63, -64, 64, -65, 2000, -30000],
+    c: [262143, -130721, -131422],
+  });
+  const original = JSON.parse(json);
+  const bytes = encodeFsb(original);
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  assert.deepEqual(unpackClip(buffer), unpackClip(original));
+
+  const limits = [-2147483648, -32769, -128, 0, 127, 32768, 2147483647];
+  const decoded = decodeFsb(encodeFsb({ ...original, p: limits }));
+  assert.deepEqual({ ...decoded, p: [...decoded.p], c: [...decoded.c] }, { ...original, p: limits });
+  assert.throws(() => decodeFsb(bytes.subarray(0, -1)), /FSB/);
+});
+
 test('jede Showfolge einer Fallstudie hat je Szene Daten und Vorschaubild, die Daten passen zur Spurzahl', () => {
   const root = new URL('../public/media/projekte/', import.meta.url);
   for (const slug of readdirSync(root)) {
@@ -24,7 +43,7 @@ test('jede Showfolge einer Fallstudie hat je Szene Daten und Vorschaubild, die D
     const { tracks, scenes } = JSON.parse(readFileSync(index, 'utf8'));
     assert.ok(scenes.length >= 3, `${slug}: zu wenige Szenen`);
     for (const { id, storyOnly, part } of scenes) {
-      const data = JSON.parse(readFileSync(new URL(`${slug}/showfolge/${id}.json`, root), 'utf8'));
+      const data = decodeFsb(readFileSync(new URL(`${slug}/showfolge/${id}.fsb`, root)));
       assert.equal(data.tracks, tracks, `${slug}/${id}: Spurzahl`);
       assert.equal(data.p.length % (3 * tracks), 0, `${slug}/${id}: Positionen`);
       assert.equal(data.c.length % tracks, 0, `${slug}/${id}: Farben`);
@@ -45,7 +64,7 @@ test('Showfolgen im gemeinsamen Rahmen: direkt anschließende Ausschnitte setzen
     if (!existsSync(index)) continue;
     const { frame, scenes } = JSON.parse(readFileSync(index, 'utf8'));
     if (frame !== 'show') continue;
-    const load = (id) => unpackClip(JSON.parse(readFileSync(new URL(`${slug}/showfolge/${id}.json`, root), 'utf8')));
+    const load = (id) => unpackClip(decodeFsb(readFileSync(new URL(`${slug}/showfolge/${id}.fsb`, root))));
     for (let i = 0; i + 1 < scenes.length; i++) {
       const a = scenes[i], b = scenes[i + 1];
       if (Math.abs(b.from - a.to) > 0.05) continue;
