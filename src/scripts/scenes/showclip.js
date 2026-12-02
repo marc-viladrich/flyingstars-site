@@ -54,7 +54,7 @@ export function clipBeat(clip, n, { caption, swing = 0, ...extra } = {}) {
     o[3] = unlift((m / 255) * tmp[6]);
     if (swing) sway(o, t, swing);
   };
-  return { pts, fitPts, live, hold: duration, ...(n > K ? { offstageDrones: n - K } : {}), ...(caption ? { caption } : {}), ...extra };
+  return { pts, fitPts, live, original: true, hold: duration, ...(n > K ? { offstageDrones: n - K } : {}), ...(caption ? { caption } : {}), ...extra };
 }
 
 /** Builder für „showclip:<id>[+<id>…]“: ein oder mehrere Ausschnitte nacheinander als Bilder eines Motivs. */
