@@ -12,9 +12,11 @@ import { createTranslator } from '../i18n/ui.mjs';
 
 import {PACKAGE_NAMES,packageLabel} from './package-identity.mjs';
 import { DRONE_RANGES, DRONE_STEP, SHOW_ARTS, ART_TIER } from './show-packages.ts';
+import { SPARK_AB } from './catalog-spark.js';
 import catalog from './catalog-motifs.json' with { type: 'json' };
 import { stufeKatalog, STUFE_EIGEN, STUFE_FORMATION } from '../scripts/scenes/catalog-3d/stufen.js';
 
+export { SPARK_AB };
 export const PACKAGE_ORDER = PACKAGE_NAMES;
 // The browser receives only its page dictionary; eager exports must use that same locale.
 const defaultLocale=typeof document==='undefined'?'de':document.documentElement.lang;
@@ -88,15 +90,6 @@ const HUNDREDS = (from) => Array.from({ length: (1000 - from) / 100 + 1 }, (_, i
 export const STAGES = { SPARK: [100, 150, 200, 300], HORIZON: [200, 250, ...HUNDREDS(300)], ODYSSEY: [300, ...HUNDREDS(400)] };
 /** Kleinste Stufe ab n (über der letzten: n selbst, der Wächter meldet das). */
 const stage = (pkg, n) => STAGES[pkg].find((s) => s >= n) ?? n;
-/**
- * Flache Katalogmotive, die mit weniger Drohnen gut aussehen, als ihre kleinste Katalogvariante Punkte hat (100: 101–153,
- * 150: Feuerwehr 164, Strandliege 153):
- * die Linien werden mit weniger Drohnen gezeichnet (scenes/catalog.js flatVariant). Am Kontaktbogen bei 100 geprüft
- * (Runde 10). Nicht dabei: Motive, deren Drohnen an jedem Katalogpunkt verankert sind (Elefant, Palme, Anker, Kind,
- * Drehzahlmesser, Blüten …; bei 100 fehlen dort Teile), die Fahnen (Raster aus 117 Punkten) und die Lotusblume (zu dünn).
- * Wächter: jedes Motiv spielt bei seiner Schwelle ohne abgeschnittene Teile (scripts/show-unlock.test.mjs).
- */
-export const SPARK_AB = new Map([...['roboter', 'zahnraeder', 'sportwagen', 'lkw', 'sparschwein', 'smiley', 'handschlag', 'foerderturm', 'autoscooter', 'bierkrug', 'blume', 'unendlich', 'torte', 'fledermaeuse'].map((k) => [k, 100]), ['feuerwehr', 150], ['strandliege', 150]]);
 /** Schwelle einer Katalogfassung: die gezählte Punktzahl (min), auf die Stufe der Art gebündelt. */
 function catalogAb(key, pkg, min, first) {
   if (pkg === 'SPARK') return SPARK_AB.get(key) ?? stage(pkg, Math.max(min, 100));

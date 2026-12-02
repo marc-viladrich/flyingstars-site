@@ -1,7 +1,7 @@
 import { TAU, mix, frac, hash, yaw, roll, pitch, sway, breathe, glint, sparkle, chase, trace, wander, lightRank, part, act } from '../show-motion.js';
 import { ease } from './catalog-3d/kit.js';
 
-import { analyse, resample, placeDerived, derive, prepareLines, stageSample, attach } from './catalog-resample.js';
+import { analyse, resample, placeDerived, derive, prepareLines, stageSample, sparkSample, attach } from './catalog-resample.js';
 import { reserve, say } from './catalog-beat.js';
 
 /** Neue Drohnen einer räumlichen Variante für n Drohnen, einmal je Variante und Zahl berechnet (scenes/catalog-resample.js). */
@@ -17,14 +17,14 @@ function densify(id, pts, n) {
  * scripts/catalog-2d-lines.mjs), Farbe und Elternpunkt vom nächsten Katalogpunkt. Einmal je Variante und Zahl.
  */
 const flatCache = new Map(), prepared = new Map();
-async function flatForm(id, source, n, lines, M = null) {
-  const key = `${id}|${n}`;
+async function flatForm(id, source, n, lines, M, spark, sparkLimit) {
+  const key = `${id}|${n}|${spark}|${sparkLimit ?? ""}`;
   if (!flatCache.has(key)) {
     if (!prepared.has(id)) prepared.set(id, Promise.resolve().then(() => prepareLines(M ? mapLines(lines, M) : lines)).catch((error) => { prepared.delete(id); throw error; }));
     const L = await prepared.get(id);
     if (flatCache.size > 300) flatCache.clear();
-    const sample = stageSample(L, n);
-    flatCache.set(key, { ...attach(sample.pts, source, L.drop), anchors: sample.anchors ?? 0, dots: Math.max(sample.dots, sample.pts.length) });
+    const sample = spark ? sparkSample(L, n, sparkLimit ?? source.length) : stageSample(L, n);
+    flatCache.set(key, { ...attach(sample.pts, source, L.drop), anchors: sample.anchors ?? 0, dots: sample.dots, lineParts: sample.pts.map((p) => p[3]) });
   }
   return flatCache.get(key);
 }
@@ -219,7 +219,7 @@ function prepare(f, flatten) {
   return f.points.map((p) => bright(flatten ? [p[0], p[1], p[2] * 0.25, p[3], p[4], p[5]] : p));
 }
 
-export async function pointScene({ key, tier, n, caption, m, name, id, f, lines, catalogAction }) {
+export async function pointScene({ key, tier, n, caption, m, name, id, f, lines, spark, sparkLimit, catalogAction }) {
   const deep = m.dimension === '3D';
   const round = !deep && WHOLE_TURN.has(m.motion) ? roundingMap(f.points) : null;
   const source = prepare(f, !deep).map((p) => (round ? mapPt(round, p) : p));
@@ -235,9 +235,9 @@ export async function pointScene({ key, tier, n, caption, m, name, id, f, lines,
     // Runde 7 (Marc, 19.11.2026): flache Motive gleichmäßig auf sauberen Linien, Liniendichte aus der Drohnenzahl. Jede
     // Drohne bewegt sich wie ihr nächster Katalogpunkt: Profile rechnen mit der eigenen Lage und der Gruppe des Elternpunkts
     // (Räder, Nadel, Flügel drehen exakt), Aktionen mit Katalogindizes verschieben die Drohne wie ihren Elternpunkt.
-    const { pts: sampled, parent, anchors, dots } = await flatForm(id, source, n, lines, round);
+    const { pts: sampled, parent, anchors, dots, lineParts } = await flatForm(id, source, n, lines, round, spark || key === 'handschlag', sparkLimit);
     anchorCount = anchors; dotCount = dots;
-    const byPlace = BY_PLACE.has(key) ? catalogAction(key, f, sampled) : null;
+    const byPlace = BY_PLACE.has(key) ? catalogAction(key, f, sampled, { n, spark, lineParts }) : null;
     const action = byPlace ?? catalogAction(key, f, source);
     let base;
     if (byPlace) { base = byPlace.pts ?? sampled; live = byPlace.live; }
@@ -271,7 +271,7 @@ export async function pointScene({ key, tier, n, caption, m, name, id, f, lines,
   const rest = reserve(n - front.length, front), k = front.length;
   const run = (b, j, t, o) => { if (j >= k) { o[3] = 0; return; } live(b, j, t, o); };
   // anchors: die ersten Drohnen stehen exakt auf FlyingStars' Punkten (Runde 9); drones: Lichtgröße bei dichten Linien
-  const extra = { ...(hold ? { hold } : {}), ...(parents ? { parents, anchors: anchorCount } : {}), ...(own ? { ownForm: true } : {}), ...(hidden ? { hidden } : {}), ...(parts ? { parts } : {}), ...(dotCount > front.length ? { drones: dotCount } : {}) };
+  const extra = { ...(hold ? { hold } : {}), ...(parents ? { parents, anchors: anchorCount } : {}), ...(own ? { ownForm: true } : {}), ...(hidden ? { hidden } : {}), ...(parts ? { parts } : {}), ...(spark || dotCount > front.length ? { drones: dotCount } : {}) };
   if (tier !== 'ODYSSEY') return { beats: [{ pts: [...front, ...rest], fitPts: fit, caption, live: run, shimmer: false, ...extra }] };
   return { beats: [
     act([part('form', front), part('reserve', rest, { offstage: true })], { caption: say('lightDraws', name), hold: 1.6, live: (b, j, t, o) => { if (j >= k) { o[3] = 0; return; } drawLive(b, j, t, o); } }),
