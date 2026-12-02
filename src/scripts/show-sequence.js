@@ -34,8 +34,8 @@ function sprite(r, g, b) {
 const indexes = new Map(), clips = new Map();
 const loadIndex = (url) => { if (!indexes.has(url)) indexes.set(url, fetch(url).then((r) => r.json())); return indexes.get(url); };
 function loadClip(base, id) {
-  const url = `${base}${id}.json`;
-  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.json(); }).then(unpackClip).catch((e) => { clips.delete(url); throw e; }));
+  const url = `${base}${id}.fsb`;
+  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(unpackClip).catch((e) => { clips.delete(url); throw e; }));
   return clips.get(url);
 }
 
