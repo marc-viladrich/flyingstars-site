@@ -54,7 +54,7 @@ export const REEL_CLOUD = { cloudTime: 0.55, cloudSpread: 0.5 };
 /** Rand auf der Bühne: das Motiv füllt höchstens 82 % (Eigenbewegung, 3D-Tiefe, schmale Bühnen). */
 const ZOOM = 0.82;
 
-const WEDDING_DOVE = { occasion: "hochzeit", motif: "taube", build: "showclip:wh-taube", label: message('showTeaser.weddingDove'), drones: [100], arts: ["2d"] };
+const WEDDING_DOVE = { occasion: "hochzeit", motif: "taube", build: "showclip:wh-taube:brightness=1.18", label: message('showTeaser.weddingDove'), drones: [100], arts: ["2d"] };
 
 /**
  * Die Abläufe. Je Eintrag ein Motiv; drones: eine oder mehrere Drohnenzahlen hintereinander (das Paket folgt aus der

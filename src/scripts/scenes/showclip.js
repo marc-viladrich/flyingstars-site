@@ -38,7 +38,7 @@ function unlift(L) {
  * geradlinig … nicht lebendig“, Runde 5: „viel smoother and more tasteful“), sweep (ein Lichtlauf zieht schräg über ein LED-Bild; Marc, Runde 4: bei
  * den Porträts „mehr von der Helligkeit“).
  */
-export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = false, hold, speed = 1, ...extra } = {}) {
+export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = false, hold, speed = 1, brightness = 1, ...extra } = {}) {
   const { K, FP, FC, duration, pos, col, posFps, colFps } = clip;
   // Ruheplatz jeder Drohne: ihr erster Platz im Ausschnitt; Grundfarbe: ihre erste leuchtende Farbe (dunkle Drohnen grau)
   const pts = Array.from({ length: K }, (_, j) => {
@@ -76,7 +76,7 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
       const ph = ((t % 3.2) / 3.2) * 3.4 - 1.7, d = (o[0] * 0.8 + o[1] * 0.6) - ph;
       L = Math.min(1, L * (0.82 + 0.45 * Math.exp(-((d / 0.22) ** 2))));
     }
-    o[3] = unlift(L);
+    o[3] = unlift(Math.min(1, L * brightness));
     if (drift) {
       const f = Math.min(FP - 1, Math.max(0, sourceTime * posFps)), a = Math.min(FP - 2, Math.floor(f)), u = f - a;
       o[0] -= drift[2 * a] + (drift[2 * a + 2] - drift[2 * a]) * u; o[1] -= drift[2 * a + 1] + (drift[2 * a + 3] - drift[2 * a + 1]) * u;
@@ -96,7 +96,7 @@ export async function clipScene(ids, n, caption, opts = {}) {
   return { beats: clips.map((clip, i) => clipBeat(clip, n, { caption, ...opts, ...(i ? { seamless: false } : {}) })) };
 }
 
-/** Optionen hinter „showclip:<ids>:“, durch Komma getrennt: swing (Schwenk 3D+), turn (weiter Schwenk), hover, sweep, hold=6, speed=2.5. */
+/** Optionen hinter „showclip:<ids>:“, durch Komma getrennt: swing, turn, hover, sweep, hold=6, speed=2.5, brightness=1.18. */
 export function clipOptions(text = '') {
   const o = {};
   for (const part of text.split(',').filter(Boolean)) {
@@ -105,10 +105,11 @@ export function clipOptions(text = '') {
     else if (part === 'hover') o.hover = true;
     else if (part === 'sweep') o.sweep = true;
     else if (part.startsWith('hold=')) o.hold = Number(part.slice(5));
-    else if (part.startsWith('speed=')) {
-      const speed = Number(part.slice(6));
-      if (!Number.isFinite(speed) || speed <= 0) throw new Error(`Showclip: ungültiges Tempo ${part}`);
-      o.speed = speed;
+    else if (part.startsWith('speed=') || part.startsWith('brightness=')) {
+      const [key, raw] = part.split('=');
+      const value = Number(raw);
+      if (!Number.isFinite(value) || value <= 0 || part !== key + '=' + raw) throw new Error(`Showclip: ungültiger Wert ${part}`);
+      o[key] = value;
     }
     else throw new Error(`Showclip: unbekannte Option ${part}`);
   }

@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 
 globalThis.location ??= { pathname: '/' };
 const { buildReel } = await import('../src/scripts/show-teaser.js');
+const { clipBeat, loadClip } = await import('../src/scripts/scenes/showclip.js');
+const { lift } = await import('../src/scripts/show-tempo.js');
 
 const tiersOf = (beats) => {
   const out = {};
@@ -32,15 +34,30 @@ test('Hochzeit-Teaser: jede Art der Show behält mindestens vier Motive', async 
 });
 
 test('Hochzeit: Die Originaltaube spielt früh nach dem Auftakt beider Abläufe', async () => {
+  const clip = await loadClip('wh-taube');
+  const original = clipBeat(clip, 100);
   for (const reel of ['hochzeitHero', 'hochzeit']) {
     const { beats } = await buildReel(reel);
     const dove = beats.find((beat) => beat.reel?.motif === 'taube');
     assert.ok(dove, `${reel}: Taube fehlt`);
-    assert.equal(dove.reel.build, 'showclip:wh-taube');
+    assert.ok(dove.reel.build.startsWith('showclip:wh-taube'));
     assert.equal(dove.segment, 1);
     assert.equal(dove.original, true);
     assert.equal(dove.pts.length, 80);
     assert.equal(typeof dove.live, 'function');
     assert.ok(!beats.some((beat) => beat.reel?.motif === 'doppelherz'));
+    let before = 0, after = 0;
+    for (const t of [3, 8, 13, 18]) {
+      for (let track = 0; track < clip.K; track++) {
+        const base = new Float64Array(7), bright = new Float64Array(7);
+        original.live(original, track, t, base);
+        (dove.steady?.raw ?? dove.live)(dove, track, t, bright);
+        assert.deepEqual(bright.subarray(0, 3), base.subarray(0, 3));
+        if (!base[3]) assert.equal(bright[3], 0);
+        before += lift(base[3]);
+        after += lift(bright[3]);
+      }
+    }
+    assert.ok(after >= before * 1.04, `${reel}: Taube bleibt zu dunkel`);
   }
 });
