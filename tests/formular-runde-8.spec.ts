@@ -11,6 +11,8 @@ async function open(page: Page, url = '/kontakt/') {
   await page.locator(form).scrollIntoViewIfNeeded();
   await page.locator(`${form}.has-extras-toggle`).waitFor({ state: 'attached' }); // Formular-Skript geladen
 }
+/** Der Himmel hört erst nach seinem Start auf das Formular (erstes Bild im Fenster). */
+const skyReady = (page: Page) => page.locator('.hm-own-form[data-himmel]').waitFor({ state: 'attached', timeout: 15_000 });
 const pickArt = (page: Page, k: number) => page.locator(form).getByText(ARTS[k % 3], { exact: true }).click();
 
 test('Hinweis auf den Konfigurator: ab der 12. Änderung, einmal je Sitzung, Fokus bleibt, per Tastatur schließbar', async ({ page }) => {
@@ -45,7 +47,7 @@ test('Hinweis erscheint nicht, wenn die Anfrage aus dem Konfigurator kommt', asy
 });
 
 test('„Weiß ich noch nicht“ zeigt das LED-Display (3, 2, 1, Gesicht, Schriftzug), bei reduzierter Bewegung das Gesicht', async ({ page, browser }) => {
-  await open(page);
+  await open(page); await skyReady(page);
   await page.locator(form).getByText(t('contactform.notSureYet'), { exact: true }).click();
   const win = page.locator('.hm-own-form');
   await win.evaluate((e) => e.scrollIntoView({ block: 'center' }));
@@ -55,7 +57,7 @@ test('„Weiß ich noch nicht“ zeigt das LED-Display (3, 2, 1, Gesicht, Schrif
   await expect(page.locator('canvas.hm-folge-led')).toHaveCSS('visibility', 'visible', { timeout: 10_000 });
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const still = await ctx.newPage();
-  await open(still);
+  await open(still); await skyReady(still);
   await still.locator(form).getByText(t('contactform.notSureYet'), { exact: true }).click();
   await expect(still.locator('.hm-own-form')).toHaveAttribute('data-himmel', 'led');
   await expect(still.locator('canvas.hm-folge-led')).toHaveCount(0);
