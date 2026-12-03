@@ -1,6 +1,6 @@
 // Showfolge einer Fallstudie (CaseStudy.astro). Marc, 02.12.2026: die Show ist das Hauptinterface, oben im Kopf mit den
 // Motiven als Karten; darunter erzählt die Geschichte mit denselben Animationen statt Fotos (wie die Blog-Szenen).
-// Daten: je Szene ein Ausschnitt aus der echten Showdatei (public/media/projekte/<slug>/showfolge/<id>.json, Format 3 aus
+// Daten: je Szene ein Ausschnitt aus der echten Showdatei (public/media/projekte/<slug>/showfolge/<id>.fsb, Format 3 aus
 // showfolge-export.py, show-data.js), mit Aufbau aus der Wolke und Auflösen in die Wolke; lange Szenen als Kopf + Teil 2
 // (`part`, ohne eigene Karte). Jede Drohne spielt ihre Originalspur.
 // Übergänge (Runde 4, Marc: „die gedimmte Wolke sollte smoothly übergehen in die nächste Shape … dann kommt ein Cut“):
@@ -12,7 +12,8 @@
 // Tempo je Show und Szene (index.speed, scene.speed), Wolken- und Dunkelphasen schneller (index.gapSpeed, scene.gaps).
 // Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
-import { unpackClip, sampleTrack } from './show-data.js';
+import { sampleTrack } from './show-data.js';
+import { decodeClip } from './show-clip-decoder.js';
 
 const XF = 1.8, CAM = 0.55, RATE = 0.45;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -35,7 +36,7 @@ const indexes = new Map(), clips = new Map();
 const loadIndex = (url) => { if (!indexes.has(url)) indexes.set(url, fetch(url).then((r) => r.json())); return indexes.get(url); };
 function loadClip(base, id) {
   const url = `${base}${id}.fsb`;
-  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(unpackClip).catch((e) => { clips.delete(url); throw e; }));
+  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeClip).catch((e) => { clips.delete(url); throw e; }));
   return clips.get(url);
 }
 
@@ -108,7 +109,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const resize = () => {
     DPR = Math.min(2, devicePixelRatio || 1);
     const r = canvas.getBoundingClientRect(); W = r.width * DPR; H = r.height * DPR;
-    canvas.width = Math.round(W); canvas.height = Math.round(H);
+    if (canvas.width !== Math.round(W)) canvas.width = Math.round(W);
+    if (canvas.height !== Math.round(H)) canvas.height = Math.round(H);
     const q = roomOf(r); room = { x: q.x * DPR, y: q.y * DPR, w: Math.max(40, q.w) * DPR, h: Math.max(40, q.h) * DPR };
   };
   // Kamera: Rahmen des Motivs (box), Punktgröße aus dem Rasterabstand, Verstärkung des Ausschnitts
@@ -226,7 +228,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     step(dt); if (aim) glide(dt); draw();
     frame = requestAnimationFrame(loop);
   };
-  function run() { if (!frame && !held()) { last = 0; frame = requestAnimationFrame(loop); } }
+  function run() { if (view && !frame && !held()) { last = 0; frame = requestAnimationFrame(loop); } }
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: 0.1 }).observe(canvas);
   document.addEventListener('visibilitychange', run);
