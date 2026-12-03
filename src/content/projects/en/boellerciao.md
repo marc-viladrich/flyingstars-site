@@ -22,7 +22,7 @@
       }
     ],
     "titleChars": 11,
-    "tagline": "A New Year's Eve show for Deutsche Umwelthilfe.",
+    "tagline": "The 2025 campaign show in Lüneburg with 200 drones.",
     "accent": "#91db87",
     "drones": {
       "project": "boellerciao",
@@ -90,7 +90,7 @@
     "story": [
       {
         "title": "New Year's Eve without firecrackers",
-        "text": "We were asked by the German Environmental Aid to support their #Böllerciao campaign with a sustainable alternative to fireworks. For this purpose, the German Environmental Aid invited the press, politicians, and influencers to the Cantian Stadium in the heart of Berlin's Prenzlauer Berg. We launched {{project.boellerciao.drones}} of our drones to demonstrate that New Year's Eve can also be beautiful without firecrackers.",
+        "text": "The sequence above is from the 2025 campaign show in Lüneburg. The story below takes us back to Berlin’s Cantianstadion, where we supported the campaign with 150 drones in 2023.\n\nWe were asked by the German Environmental Aid to support their #Böllerciao campaign with a sustainable alternative to fireworks. For this purpose, the German Environmental Aid invited the press, politicians, and influencers to the Cantian Stadium in the heart of Berlin's Prenzlauer Berg. We launched {{project.boellerciao.drones}} of our drones to demonstrate that New Year's Eve can also be beautiful without firecrackers.",
         "image": {
           "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
           "alt": "Spiral light formation above the Cantianstadion",
@@ -216,6 +216,64 @@
           }
         ],
         "_key": "k_3617239619ba54645d28"
+      },
+      {
+        "title": "Lüneburg show sequence",
+        "items": [
+          {
+            "_key": "k_duh_lueneburg_01",
+            "value": "Lüneburg’s gabled houses"
+          },
+          {
+            "_key": "k_duh_lueneburg_02",
+            "value": "Town hall"
+          },
+          {
+            "_key": "k_duh_lueneburg_03",
+            "value": "Tower"
+          },
+          {
+            "_key": "k_duh_lueneburg_04",
+            "value": "#Böllerciao"
+          },
+          {
+            "_key": "k_duh_lueneburg_05",
+            "value": "For people"
+          },
+          {
+            "_key": "k_duh_lueneburg_06",
+            "value": "For animals"
+          },
+          {
+            "_key": "k_duh_lueneburg_07",
+            "value": "And for nature"
+          },
+          {
+            "_key": "k_duh_lueneburg_08",
+            "value": "Crossed-out rocket"
+          },
+          {
+            "_key": "k_duh_lueneburg_09",
+            "value": "A peaceful 2026"
+          },
+          {
+            "_key": "k_duh_lueneburg_10",
+            "value": "From Deutsche Umwelthilfe"
+          },
+          {
+            "_key": "k_duh_lueneburg_11",
+            "value": "And the City of Lüneburg"
+          },
+          {
+            "_key": "k_duh_lueneburg_12",
+            "value": "neum!"
+          },
+          {
+            "_key": "k_duh_lueneburg_13",
+            "value": "Green heart"
+          }
+        ],
+        "_key": "k_duh_lueneburg_showfolge"
       }
     ],
     "press": [],
@@ -223,6 +281,10 @@
     "cta": {
       "title": "A drone show for your event?",
       "text": "Tell us what you’re planning. We’ll work with you on the motifs and the running order."
+    },
+    "sequence": {
+      "src": "/media/projekte/boellerciao/showfolge.json",
+      "text": "The 2025 campaign show in Lüneburg with 200 drones."
     }
   },
   "date": {
@@ -248,12 +310,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "a4150e2e11622a07ba626dbb0129ce3862572bcc59ccffdaf7144bca0ca488f5",
+  "translationSourceHash": "a10334ca2ec7caa72a10cebb93c962ef7ed6b1f84c85aa51538c900a814ecf30",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "a4150e2e11622a07ba626dbb0129ce3862572bcc59ccffdaf7144bca0ca488f5",
+    "sourceFingerprint": "a10334ca2ec7caa72a10cebb93c962ef7ed6b1f84c85aa51538c900a814ecf30",
     "fields": [
       {
         "address": "/body",
@@ -424,9 +486,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/sequence",
-        "sourceFingerprint": "5b6f285adc56e8185e7f907e59789508138c30f613922172fdd761b2e9c612cb",
-        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
+        "address": "/showcase/sequence/text",
+        "sourceFingerprint": "4f3ce41b5e3ae91c03061b57aa902fcb3b68418af8d1c130fbd6dd2935ad38db",
+        "targetFingerprint": "204dad66d1ab432016f195f2477d1c035b55e328a59acb8b59c93dd82710336f",
         "status": "reviewed"
       },
       {
@@ -484,6 +546,90 @@
         "status": "reviewed"
       },
       {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_01/value",
+        "sourceFingerprint": "de09eef35f095d74585a115ee3bfd6e62e8a803a7e26f8eb8c946dd73413909a",
+        "targetFingerprint": "685b2762459862b31e613d36c615ec4713ba23af9fbe46cf96ddeb435a56433a",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_02/value",
+        "sourceFingerprint": "3c21a4962694ca456f541b00caf907e6cbbf3c82e212d37040f673763dd7e9fa",
+        "targetFingerprint": "64ffbbef84d24ae61d9a96424835926478fa3df07c633c714b821b818c80b1d3",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_03/value",
+        "sourceFingerprint": "fc0eb6fdaf249765af62eef10289dd076c9187bdbef4dfc2feb8fc4ebfa5ece3",
+        "targetFingerprint": "68e3f338cc2dc7937a8139f8828414fb47610d5e3235144c22f0f6088df0ab13",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_04/value",
+        "sourceFingerprint": "f92f74cbb02d0314cd8033236f48504f6cc686d385950c8c2f11fb46d2275597",
+        "targetFingerprint": "701818d26b13d793189b2290e68d518dd83612aafbc0e6fe3135b042f2dc244a",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_05/value",
+        "sourceFingerprint": "450f44eb3239f2ad5c28446140af738e622a662c9986a52af56868db7e9e295d",
+        "targetFingerprint": "1992e1f7549c1f7b8b5505a87ed8bb6037afe504d8183504befd2442e7f111c7",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_06/value",
+        "sourceFingerprint": "1b20a8e28e67c563ca0bf9d5be5d85ddb4fbd3a317751f68128a2308aaca1d44",
+        "targetFingerprint": "81128c4cec50bd6356ee67b2ac859e36ef259bbbaeaae59ab4f7b42e76b9d776",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_07/value",
+        "sourceFingerprint": "9a5aa8540d0961a4bd5900cc0953a9db513e9b4d02f3bd1378b80a31a2c2bde1",
+        "targetFingerprint": "deade66a7d8d2d1b0454c0fd87df149352961ba044f4829746842af648a7870d",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_08/value",
+        "sourceFingerprint": "57154d624d84843abea5605d85e56af71057b9a4f57d07a6839e70a3f0d765e3",
+        "targetFingerprint": "93a9cc2f15faab1e1930de7a90cfd7160b5bb6e895c02e1a7f5ca95c2c0bb89d",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_09/value",
+        "sourceFingerprint": "2dce77c2e70f223d72eb1933f787eeb72998a908d6bdb3f11dc6a652626513f2",
+        "targetFingerprint": "107cd9fe0b995de36273ef981dbd2eb533c89918f46dbe9f7db44c6dd30cc7f2",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_10/value",
+        "sourceFingerprint": "10821e7837227cad31f16c89b9ee13e41288e4409c05b2cc756df814c44e3b64",
+        "targetFingerprint": "33ecdc85eeb6911ef186bc2f23c0f96937420072909490881e9e011738ea70f6",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_11/value",
+        "sourceFingerprint": "c090d3c91554b5ed1a926258daebd30aee56c18ce1fa5a959a41a013c5ee42de",
+        "targetFingerprint": "fe1175d6087b240fe49c576d8bb3eda38b290c8c7e3f3e13ecbcd35970e025e8",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_12/value",
+        "sourceFingerprint": "0805eb52f916502c9496d2d7259efe34568f0f3b616786d9a1975b889210a208",
+        "targetFingerprint": "9301d4d13b160a0424e775f59d1be0de3a382d12418615351e7702b5ea17131e",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/items/@k_duh_lueneburg_13/value",
+        "sourceFingerprint": "bd66788ec857ee6ddfa633ce02f98a10eebf3b1e6d1a236c4fa3f092fa7f4493",
+        "targetFingerprint": "a3a5619b4ccf3a82196d3fe800742b550c6e82817b80adddf5c5118423f01c7a",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duh_lueneburg_showfolge/title",
+        "sourceFingerprint": "bec35da99571203c0fa94706668c7871f9efeff0f705692cf4494e3ce9104420",
+        "targetFingerprint": "9f7aa217f006e2322c805694c6729830eff5ceed12b2965748a2779f4d647613",
+        "status": "reviewed"
+      },
+      {
         "address": "/showcase/story/@k_3a9ab02882690f573c97/image/alt",
         "sourceFingerprint": "db75de91dbe564f0a393e4cee521d9bc4f90ff687c767a86ab5e1e52f041abfb",
         "targetFingerprint": "ffdd17038cf413cc941407e77786321bf1c5af8f15cd8fb4669984be714c8720",
@@ -503,8 +649,8 @@
       },
       {
         "address": "/showcase/story/@k_3a9ab02882690f573c97/text",
-        "sourceFingerprint": "3cd2578a3e7bd512b674b4128784253c6b33fa99c77ff55c3e5a2b4bc06cbd2c",
-        "targetFingerprint": "37b8fc466679dd795161b1866e8f0657b499335016af3260af7079c73950e910",
+        "sourceFingerprint": "c5de755de1756af332c79e92c55bbc5cc992b700e44dca62c17bb1fca60e50f2",
+        "targetFingerprint": "6753ec7889e32811ef040fba2186fb02b01418f9bfd90084314d1a015fc2f410",
         "status": "reviewed"
       },
       {
@@ -635,8 +781,8 @@
       },
       {
         "address": "/showcase/tagline",
-        "sourceFingerprint": "7d3eb57d29301c948890537f3ff5b2a53a3d5d2fb059169252fb2a88d8a3af23",
-        "targetFingerprint": "90082bcae34f9808effc2a6d3847803c03159356c0bd508aee1b2586ce1a37ab",
+        "sourceFingerprint": "f9d1f4c8152f12e92a200fa60566daaec4204c245716a42c7fed4ad96512d35a",
+        "targetFingerprint": "204dad66d1ab432016f195f2477d1c035b55e328a59acb8b59c93dd82710336f",
         "status": "reviewed"
       },
       {

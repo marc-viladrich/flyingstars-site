@@ -16,7 +16,11 @@ const photo = visuals.find((v) => v.photo)?.photo;
   <div class="eng-sky df-host">
     <DotField inset="-8% -2% 40% 58%" insetM="-5% 0% 55% 40%" focus="50% 50%" />
     <div class="eng-sky-field">
-      {visuals.map((v, i) => v.formation && <div class:list={['eng-sky-f', `eng-sky-f${i + 1}`]}><Formation name={v.formation} /></div>)}
+      {visuals.map((v, i) => (v.excerpt || v.formation) && <div class:list={['eng-sky-f', `eng-sky-f${i + 1}`]}>
+        {v.excerpt
+          ? <canvas class="eng-sky-clip" data-show-excerpt={v.excerpt.src} data-scene={v.excerpt.scene} aria-hidden="true"></canvas>
+          : v.formation && <Formation name={v.formation} />}
+      </div>)}
     </div>
     {photo && <div class="eng-sky-inset"><ShowPhoto slug={photo.slug} ar="4 / 3" pos={photo.pos} sizes="(min-width: 68.8125em) 24vw, 60vw" caption={false} /></div>}
   </div>
@@ -33,6 +37,13 @@ const photo = visuals.find((v) => v.photo)?.photo;
   </ol>
 </div>
 
+<script>
+  import { whenNear } from '../../scripts/when-near.mjs';
+  document.querySelectorAll<HTMLCanvasElement>('[data-show-excerpt]').forEach((canvas) => {
+    whenNear(canvas, () => import('../../scripts/show-sequence.js').then(({ mountShowExcerpt }) => mountShowExcerpt(canvas)));
+  });
+</script>
+
 <style>
   .eng-sky-wrap { display: grid; gap: clamp(var(--space-7), 4vw, var(--space-12)); }
   .eng-sky { border-radius: var(--radius); }
@@ -40,6 +51,7 @@ const photo = visuals.find((v) => v.photo)?.photo;
     background: radial-gradient(60% 70% at 30% 35%, rgb(var(--rgb-logo-orchid) / 0.1), transparent 70%), radial-gradient(50% 60% at 78% 72%, rgb(var(--rgb-logo-amber) / 0.08), transparent 70%), var(--media-ground); }
   .eng-sky-f { position: absolute; }
   .eng-sky-f1 { left: 7%; top: 13%; width: 48%; }
+  .eng-sky-clip { display: block; width: 100%; aspect-ratio: 4 / 1; }
   .eng-sky-f2 { right: 7%; bottom: 17%; width: 38%; }
   .eng-sky-inset { position: absolute; right: clamp(var(--space-5), 4vw, var(--space-12)); top: calc(-1 * clamp(var(--space-8), 5vw, var(--space-14))); width: clamp(10rem, 22%, 19rem); }
   .eng-sky-inset :global(.show-photo-media) { box-shadow: 0 1.5rem 3rem -1.5rem var(--shadow-strong); }

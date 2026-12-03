@@ -1,11 +1,11 @@
 // Motive der Partnerschaften auf /nachhaltigkeit/ (#referenzen), nach dem Titel des Eintrags (Moritz' Texte bleiben im
 // YAML). photo = Showfoto aus dem Galerie-Manifest, formation = Kampagnenname als Drohnenformation (formations.json).
 // Für Kein Bock auf Nazis gibt es (Stand 18.11.2026) kein Showfoto im Bestand; sobald eins kommt, hier eintragen.
-/** @typedef {{formation?: string, photo?: {slug: string, pos: string}}} PartnerVisual */
+/** @typedef {{formation?: string, photo?: {slug: string, pos: string}, excerpt?: {src: string, scene: string}}} PartnerVisual */
 /** @type {Record<string, PartnerVisual | undefined>} */
 const PARTNER_VISUALS = {
   'KEIN BOCK AUF NAZIS': { formation: 'KEIN BOCK AUF NAZIS' },
-  '#BÖLLERCIAO': { photo: { slug: 'boellerciao-1', pos: '50% 40%' }, formation: '#BÖLLERCIAO' },
+  '#BÖLLERCIAO': { photo: { slug: 'boellerciao-1', pos: '50% 40%' }, formation: '#BÖLLERCIAO', excerpt: { src: '/media/projekte/boellerciao/showfolge.json', scene: 'd04' } },
 };
 
 /** @param {string} title @returns {PartnerVisual} */

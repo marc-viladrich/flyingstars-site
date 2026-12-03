@@ -175,6 +175,7 @@ sections:
       - value: since 2023
         label: "#BÖLLERCIAO"
         _key: k_9d577b6e57e572327c0c
+    cta: { href: "/boellerciao/", label: "Watch the Lüneburg show" }
     look: sky
     _key: k_7b3ad6aa4b4e3680cb02
   - type: contactForm
@@ -194,13 +195,13 @@ sections:
     tags:
       - nachhaltigkeit-moritz
     _key: k_f58d716d01838151fc17
-translationSourceHash: 3b7cd3f671e0baf2cc94c5cb73f2f8ed0d73d4941603211c43e58f98808cf141
+translationSourceHash: bf455006690e26271c4a587e3c093df22defdba427f440824f038dca35ca076e
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 3b7cd3f671e0baf2cc94c5cb73f2f8ed0d73d4941603211c43e58f98808cf141
+  sourceFingerprint: bf455006690e26271c4a587e3c093df22defdba427f440824f038dca35ca076e
   fields:
     - address: /description
       sourceFingerprint: cf4c0afdd114a9e000ee105745e2d9b110c7f1765fd33ded04e809dc372678bc
@@ -210,10 +211,10 @@ translationEvidence:
       sourceFingerprint: a3d150a7014916268d68efb0f7e43a0fcbfe7d89bc7f94f352f81c04ed9c84a3
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
-    - address: /sections/@k_7b3ad6aa4b4e3680cb02/cta
-      sourceFingerprint: f907168c23e44cd4128e8ad34273e4adb51890b1c9d18a37e44cf8d1d6e5c3dc
-      targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
-      status: adopted-existing
+    - address: /sections/@k_7b3ad6aa4b4e3680cb02/cta/label
+      sourceFingerprint: ddedc745db275b73f419b2ac1022d90c8fb9c8b207cd655b7af3d422865aed27
+      targetFingerprint: 3cb426016aa707a03ce566b1402b6390e985fd7783f2a622b31ca91b5f4f1512
+      status: reviewed
     - address: /sections/@k_7b3ad6aa4b4e3680cb02/entries/@k_e6753824ae3f10493a00/kicker
       sourceFingerprint: c2d2643d913e9ee079eeecc01ce982545427e9aacf7c903c822807c9a89b3bf5
       targetFingerprint: 123f41ba8064385cdf67cf86bd39c6e7f8c0dc0e95a6fedd766fbe81733145c5

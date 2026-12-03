@@ -44,7 +44,7 @@
       }
     ],
     "titleChars": 11,
-    "tagline": "Eine Silvestershow für die Deutsche Umwelthilfe.",
+    "tagline": "Die Lüneburger Kampagnenshow von 2025 mit 200 Drohnen.",
     "accent": "#91db87",
     "drones": {
       "project": "boellerciao",
@@ -112,7 +112,7 @@
     "story": [
       {
         "title": "Silvester ohne Böller",
-        "text": "Wir wurden von der Deutschen Umwelthilfe gebeten, ihre Kampagne #Böllerciao mit einer nachhaltigen Alternative zu Feuerwerk zu unterstützen.\n\nHierzu hat die Deutsche Umwelthilfe Presse, Politik und Influencer in das Cantianstadion mitten im Berliner Prenzlauer Berg eingeladen. Wir haben {{project.boellerciao.drones}} unserer Drohnen steigen lassen und gezeigt, dass Silvester auch ohne Böller wunderschön sein kann.",
+        "text": "Oben seht ihr die Kampagnenshow aus Lüneburg von 2025. Die folgende Geschichte führt zurück ins Berliner Cantianstadion, wo wir die Kampagne 2023 mit 150 Drohnen unterstützt haben.\n\nWir wurden von der Deutschen Umwelthilfe gebeten, ihre Kampagne #Böllerciao mit einer nachhaltigen Alternative zu Feuerwerk zu unterstützen.\n\nHierzu hat die Deutsche Umwelthilfe Presse, Politik und Influencer in das Cantianstadion mitten im Berliner Prenzlauer Berg eingeladen. Wir haben {{project.boellerciao.drones}} unserer Drohnen steigen lassen und gezeigt, dass Silvester auch ohne Böller wunderschön sein kann.",
         "image": {
           "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
           "alt": "Spiralförmige Lichtformation über dem Cantianstadion",
@@ -238,6 +238,64 @@
           }
         ],
         "_key": "k_3617239619ba54645d28"
+      },
+      {
+        "title": "Showfolge aus Lüneburg",
+        "items": [
+          {
+            "_key": "k_duh_lueneburg_01",
+            "value": "Lüneburger Giebelhäuser"
+          },
+          {
+            "_key": "k_duh_lueneburg_02",
+            "value": "Rathaus"
+          },
+          {
+            "_key": "k_duh_lueneburg_03",
+            "value": "Turm"
+          },
+          {
+            "_key": "k_duh_lueneburg_04",
+            "value": "#Böllerciao"
+          },
+          {
+            "_key": "k_duh_lueneburg_05",
+            "value": "Für Mensch"
+          },
+          {
+            "_key": "k_duh_lueneburg_06",
+            "value": "Für Tier"
+          },
+          {
+            "_key": "k_duh_lueneburg_07",
+            "value": "Und Natur"
+          },
+          {
+            "_key": "k_duh_lueneburg_08",
+            "value": "Durchgestrichene Rakete"
+          },
+          {
+            "_key": "k_duh_lueneburg_09",
+            "value": "Ein friedliches 2026"
+          },
+          {
+            "_key": "k_duh_lueneburg_10",
+            "value": "Wünscht die DUH"
+          },
+          {
+            "_key": "k_duh_lueneburg_11",
+            "value": "Und die Stadt Lüneburg"
+          },
+          {
+            "_key": "k_duh_lueneburg_12",
+            "value": "neum!"
+          },
+          {
+            "_key": "k_duh_lueneburg_13",
+            "value": "Grünes Herz"
+          }
+        ],
+        "_key": "k_duh_lueneburg_showfolge"
       }
     ],
     "press": [],
@@ -245,6 +303,10 @@
     "cta": {
       "title": "Eine Drohnenshow für euer Event?",
       "text": "Erzählt uns, was ihr plant. Wir entwickeln mit euch die Motive und den Ablauf."
+    },
+    "sequence": {
+      "src": "/media/projekte/boellerciao/showfolge.json",
+      "text": "Die Lüneburger Kampagnenshow von 2025 mit 200 Drohnen."
     }
   }
 }

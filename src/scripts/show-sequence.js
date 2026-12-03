@@ -45,10 +45,12 @@ function loadClip(base, id) {
  * advance (true: die ganze Show im Kreis; false: der gewählte Bereich wiederholt sich, Geschichte), story (mit storyOnly),
  * onScene(Karte), onProgress(u der Karte).
  */
-async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, onScene = () => {}, onProgress = () => {} }) {
+async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, excerpt, onScene = () => {}, onProgress = () => {} }) {
   const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
   // Szenen nur für die Geschichte (storyOnly, z. B. der QR-Code des Teasers) stehen nicht in der Show oben
-  const scenes = story ? index.scenes : index.scenes.filter((s) => !s.storyOnly), T = index.tracks, N = scenes.length, ctx = canvas.getContext('2d');
+  const scenes = excerpt ? index.scenes.filter((s) => s.id === excerpt) : story ? index.scenes : index.scenes.filter((s) => !s.storyOnly);
+  if (!scenes.length) throw new Error(`Showfolge ohne passende Szene: ${src}`);
+  const T = index.tracks, N = scenes.length, ctx = canvas.getContext('2d');
   const BASE = index.speed ?? 5, GAP = index.gapSpeed ?? 1;
   // Karten: ein zweiter Teil (part) gehört zur Szene davor
   const cardOf = [];
@@ -256,6 +258,14 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     setSpeed(k) { userK = k; },
     setActive(a) { active = a; run(); },
   };
+}
+
+/** Einzelne Originalszene in einem dekorativen Ausschnitt derselben Show. */
+export function mountShowExcerpt(canvas) {
+  return createPlayer({
+    canvas, src: canvas.dataset.showExcerpt, excerpt: canvas.dataset.scene,
+    room: ({ width, height }) => ({ x: 0, y: 0, w: width, h: height }),
+  });
 }
 
 /** Kopf der Fallstudie: Bühne rechts vom Titel, Karten darunter mit Pfeilen, Pause und Tempo (0,5× · 1× · 2×). */
