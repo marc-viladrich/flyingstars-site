@@ -51,7 +51,7 @@
       }
     ],
     "titleChars": 12,
-    "tagline": "Duisburger Wahrzeichen über dem Innenhafen.",
+    "tagline": "Duisburger Wahrzeichen über dem Innenhafen. In der Vorschau läuft die Archivfassung mit 200 Drohnen.",
     "accent": "#66bffa",
     "drones": {
       "project": "extraschicht-duisburg",
@@ -251,6 +251,52 @@
           }
         ],
         "_key": "k_7f34f603b8cb6c201e54"
+      },
+      {
+        "title": "Showfolge aus dem Archiv",
+        "_key": "k_duisburg_archiv_showfolge",
+        "items": [
+          {
+            "_key": "k_duisburg_archiv_01",
+            "value": "Wasser und Innenhafen"
+          },
+          {
+            "_key": "k_duisburg_archiv_02",
+            "value": "Duisburg ist echt"
+          },
+          {
+            "_key": "k_duisburg_archiv_03",
+            "value": "Landschaftspark Nord"
+          },
+          {
+            "_key": "k_duisburg_archiv_04",
+            "value": "Tiger & Turtle"
+          },
+          {
+            "_key": "k_duisburg_archiv_05",
+            "value": "Speicherturm"
+          },
+          {
+            "_key": "k_duisburg_archiv_06",
+            "value": "Schwanentorbrücke"
+          },
+          {
+            "_key": "k_duisburg_archiv_07",
+            "value": "Wasserball"
+          },
+          {
+            "_key": "k_duisburg_archiv_08",
+            "value": "Rhein und Ruhr"
+          },
+          {
+            "_key": "k_duisburg_archiv_09",
+            "value": "Containerschiff"
+          },
+          {
+            "_key": "k_duisburg_archiv_10",
+            "value": "Duisburg ist echt"
+          }
+        ]
       }
     ],
     "press": [],
@@ -258,6 +304,10 @@
     "cta": {
       "title": "Eine Drohnenshow für euer Event?",
       "text": "Erzählt uns, was ihr plant. Wir entwickeln mit euch die Motive und den Ablauf."
+    },
+    "sequence": {
+      "src": "/media/projekte/extraschicht-duisburg/showfolge.json",
+      "text": "In der Vorschau läuft die Archivfassung mit 200 Drohnen."
     }
   }
 }

@@ -26,7 +26,7 @@
       }
     ],
     "titleChars": 12,
-    "tagline": "Herkenningspunten uit Duisburg boven de binnenhaven.",
+    "tagline": "Herkenningspunten uit Duisburg boven de binnenhaven. De preview toont de archiefversie met 200 drones.",
     "accent": "#66bffa",
     "drones": {
       "project": "extraschicht-duisburg",
@@ -226,6 +226,52 @@
           }
         ],
         "_key": "k_7f34f603b8cb6c201e54"
+      },
+      {
+        "title": "Showverloop uit het archief",
+        "_key": "k_duisburg_archiv_showfolge",
+        "items": [
+          {
+            "_key": "k_duisburg_archiv_01",
+            "value": "Water en de binnenhaven"
+          },
+          {
+            "_key": "k_duisburg_archiv_02",
+            "value": "Duisburg ist echt"
+          },
+          {
+            "_key": "k_duisburg_archiv_03",
+            "value": "Landschaftspark Nord"
+          },
+          {
+            "_key": "k_duisburg_archiv_04",
+            "value": "Tiger & Turtle"
+          },
+          {
+            "_key": "k_duisburg_archiv_05",
+            "value": "Opslagtoren"
+          },
+          {
+            "_key": "k_duisburg_archiv_06",
+            "value": "Schwanentorbrug"
+          },
+          {
+            "_key": "k_duisburg_archiv_07",
+            "value": "Waterpolobal"
+          },
+          {
+            "_key": "k_duisburg_archiv_08",
+            "value": "Rijn en Ruhr"
+          },
+          {
+            "_key": "k_duisburg_archiv_09",
+            "value": "Containerschip"
+          },
+          {
+            "_key": "k_duisburg_archiv_10",
+            "value": "Duisburg ist echt"
+          }
+        ]
       }
     ],
     "press": [],
@@ -233,6 +279,10 @@
     "cta": {
       "title": "Een droneshow voor jullie evenement?",
       "text": "Vertel ons wat jullie van plan zijn. Samen werken we de motieven en het verloop uit."
+    },
+    "sequence": {
+      "src": "/media/projekte/extraschicht-duisburg/showfolge.json",
+      "text": "De preview toont de archiefversie met 200 drones."
     }
   },
   "date": {
@@ -261,12 +311,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "d38423b97f8a9b4f11c5c2e3b5c5fed62d283a942c794acb2c858d702234e4d3",
+  "translationSourceHash": "87a411fbe7841a0d72ca155c5d85cb9a38e076292f6dfae75a23cdfa9ba1e6f9",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "d38423b97f8a9b4f11c5c2e3b5c5fed62d283a942c794acb2c858d702234e4d3",
+    "sourceFingerprint": "87a411fbe7841a0d72ca155c5d85cb9a38e076292f6dfae75a23cdfa9ba1e6f9",
     "fields": [
       {
         "address": "/body",
@@ -425,9 +475,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/sequence",
-        "sourceFingerprint": "f50e01a460c1d0221b47663c4873ad29e7f77764ff28a6914bd984c3b8ada622",
-        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
+        "address": "/showcase/sequence/text",
+        "sourceFingerprint": "7a5a35270da159afea89c2c612ddaffb0b2780794629277e27df943e901d12fb",
+        "targetFingerprint": "2b67b65816ea69f824ce8e4f10c29968369b6d1df9db74a88475ee72b7b4b613",
         "status": "reviewed"
       },
       {
@@ -494,6 +544,72 @@
         "address": "/showcase/setlist/@k_7f34f603b8cb6c201e54/title",
         "sourceFingerprint": "4c279429c8e91a9631e9a29d31eeed8afb55d04f9d2d81b543e7937d1b3dd397",
         "targetFingerprint": "892f18408be2b5c0f8e7137e226a8064c04c7da3d64d2a13af0363c5ae467eba",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_01/value",
+        "sourceFingerprint": "7a22b076c2a18a3f23b775359f43587e5072acb3ad7db7f1aaaedfd169050d28",
+        "targetFingerprint": "f68a46996a51f4c254e2a51fb17a3d8e60ce6e6b942b830193203660c9e2326c",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_02/value",
+        "sourceFingerprint": "19c3c889e1577b946990856e66938d4bb1cffff8930c0321c1b16afa6c2cd110",
+        "targetFingerprint": "f213d2bc3e1aafebe75203bd141427050f8eaa7522ba920043f5b4a7f65ea5cc",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_03/value",
+        "sourceFingerprint": "c946f7be7a13c90d5610f3514a8eaef519cbfb472cec319e018fae0f294b1f7c",
+        "targetFingerprint": "2f743d2ecc613813e7ca5e249834aa98e213654b2d594d3e186dc21137d823e2",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_04/value",
+        "sourceFingerprint": "ff47f86f9851a9d73fb553089db5abc84c99c33577236f6921aeabbba43ac6f9",
+        "targetFingerprint": "ae5142509b6044b03a12c4b9ccbad720d6de1bd4156df867f1f9a4623eaf2bd8",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_05/value",
+        "sourceFingerprint": "cd24618cbfe0369ab0876431f483aa8555450579534eedc000c2341d8901cf59",
+        "targetFingerprint": "1f55f9b93bc99978bbf4c4f9efb1578ffc91bb803e3a91ae6184a7d111e8bdc4",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_06/value",
+        "sourceFingerprint": "87c5230515aa0485d1353f89b40944590670e5d46807b1a3aaf9eb445186deac",
+        "targetFingerprint": "50782db570f9191f827c5a5cf35ee37ed518ec9cbf92cbf948a18daa6fef2d1b",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_07/value",
+        "sourceFingerprint": "4e0ccaa37632b958233d90c75deabe46b4e54f0cda89513f5fcf555464852535",
+        "targetFingerprint": "ed9144ac8f5c2060cfa1f96653a29803ae097ed0df754fd551c1f381ba0091ff",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_08/value",
+        "sourceFingerprint": "d1fecc1b03d886898f591866d33b6b783bd2fb7132495fcb48cba8f8048d4143",
+        "targetFingerprint": "65f98214351210ba560853f5c4549d0084680f84c903970636e02b2c6786761f",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_09/value",
+        "sourceFingerprint": "3608153d10c133be480361bf6f01866ef03e9151e58dc5cd35cb8041b41db63c",
+        "targetFingerprint": "9b45d1d9c06dceaa378f1514b1488078d71713a0728df26793f3809d7a5723ba",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_10/value",
+        "sourceFingerprint": "5fcea1b0fca011cb5999df43776614f66743d4544f50f95ddf6bab608a289be0",
+        "targetFingerprint": "f213d2bc3e1aafebe75203bd141427050f8eaa7522ba920043f5b4a7f65ea5cc",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/title",
+        "sourceFingerprint": "97674d55d43ff2bef8c3efae196c8a3ec2c27c7d8a5f51d733f46e16ccb54b8e",
+        "targetFingerprint": "424dcc60c10800e57899fbfcef904c810882c9da2693b79b673aa08ba75ac869",
         "status": "reviewed"
       },
       {
@@ -648,8 +764,8 @@
       },
       {
         "address": "/showcase/tagline",
-        "sourceFingerprint": "fda4d332cebd0966c97196096b9b2aa3be90ec5717b743214a43811fe4e9c826",
-        "targetFingerprint": "07c6557278fd2239faae85aff95c89b20a68d6b7a7f3e60514624d80bed957bb",
+        "sourceFingerprint": "08ca8039e37568655ddbf8ebebcf71b3abd912f3848b6cc149e6b8a449b285a7",
+        "targetFingerprint": "f397b71b6fb0546110225327c3ba4295d58862442b2e6b8dd8acf64f3c91d405",
         "status": "reviewed"
       },
       {

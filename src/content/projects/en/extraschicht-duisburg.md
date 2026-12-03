@@ -26,7 +26,7 @@
       }
     ],
     "titleChars": 12,
-    "tagline": "Duisburg landmarks above the inner harbour.",
+    "tagline": "Duisburg landmarks above the inner harbour. The preview plays the 200-drone archive version.",
     "accent": "#66bffa",
     "drones": {
       "project": "extraschicht-duisburg",
@@ -226,6 +226,52 @@
           }
         ],
         "_key": "k_7f34f603b8cb6c201e54"
+      },
+      {
+        "title": "Archive show sequence",
+        "_key": "k_duisburg_archiv_showfolge",
+        "items": [
+          {
+            "_key": "k_duisburg_archiv_01",
+            "value": "Water and the inner harbour"
+          },
+          {
+            "_key": "k_duisburg_archiv_02",
+            "value": "Duisburg ist echt"
+          },
+          {
+            "_key": "k_duisburg_archiv_03",
+            "value": "Landschaftspark Nord"
+          },
+          {
+            "_key": "k_duisburg_archiv_04",
+            "value": "Tiger & Turtle"
+          },
+          {
+            "_key": "k_duisburg_archiv_05",
+            "value": "Silo tower"
+          },
+          {
+            "_key": "k_duisburg_archiv_06",
+            "value": "Swan Gate Bridge"
+          },
+          {
+            "_key": "k_duisburg_archiv_07",
+            "value": "Water polo ball"
+          },
+          {
+            "_key": "k_duisburg_archiv_08",
+            "value": "Rhine and Ruhr rivers"
+          },
+          {
+            "_key": "k_duisburg_archiv_09",
+            "value": "Container ship"
+          },
+          {
+            "_key": "k_duisburg_archiv_10",
+            "value": "Duisburg ist echt"
+          }
+        ]
       }
     ],
     "press": [],
@@ -233,6 +279,10 @@
     "cta": {
       "title": "A drone show for your event?",
       "text": "Tell us what you’re planning. We’ll work with you on the motifs and the running order."
+    },
+    "sequence": {
+      "src": "/media/projekte/extraschicht-duisburg/showfolge.json",
+      "text": "The preview plays the 200-drone archive version."
     }
   },
   "date": {
@@ -261,12 +311,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "d38423b97f8a9b4f11c5c2e3b5c5fed62d283a942c794acb2c858d702234e4d3",
+  "translationSourceHash": "87a411fbe7841a0d72ca155c5d85cb9a38e076292f6dfae75a23cdfa9ba1e6f9",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "d38423b97f8a9b4f11c5c2e3b5c5fed62d283a942c794acb2c858d702234e4d3",
+    "sourceFingerprint": "87a411fbe7841a0d72ca155c5d85cb9a38e076292f6dfae75a23cdfa9ba1e6f9",
     "fields": [
       {
         "address": "/body",
@@ -425,9 +475,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/sequence",
-        "sourceFingerprint": "f50e01a460c1d0221b47663c4873ad29e7f77764ff28a6914bd984c3b8ada622",
-        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
+        "address": "/showcase/sequence/text",
+        "sourceFingerprint": "7a5a35270da159afea89c2c612ddaffb0b2780794629277e27df943e901d12fb",
+        "targetFingerprint": "43de5b81d6e48bffc1c1e30516dd14c214fc331c74d31d7e266730647c361085",
         "status": "reviewed"
       },
       {
@@ -494,6 +544,72 @@
         "address": "/showcase/setlist/@k_7f34f603b8cb6c201e54/title",
         "sourceFingerprint": "4c279429c8e91a9631e9a29d31eeed8afb55d04f9d2d81b543e7937d1b3dd397",
         "targetFingerprint": "892f18408be2b5c0f8e7137e226a8064c04c7da3d64d2a13af0363c5ae467eba",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_01/value",
+        "sourceFingerprint": "7a22b076c2a18a3f23b775359f43587e5072acb3ad7db7f1aaaedfd169050d28",
+        "targetFingerprint": "80ee55dc6afb52969ecbcbd8bed5309ca7ae90803cf56e62e9d871d113592811",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_02/value",
+        "sourceFingerprint": "19c3c889e1577b946990856e66938d4bb1cffff8930c0321c1b16afa6c2cd110",
+        "targetFingerprint": "f213d2bc3e1aafebe75203bd141427050f8eaa7522ba920043f5b4a7f65ea5cc",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_03/value",
+        "sourceFingerprint": "c946f7be7a13c90d5610f3514a8eaef519cbfb472cec319e018fae0f294b1f7c",
+        "targetFingerprint": "2f743d2ecc613813e7ca5e249834aa98e213654b2d594d3e186dc21137d823e2",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_04/value",
+        "sourceFingerprint": "ff47f86f9851a9d73fb553089db5abc84c99c33577236f6921aeabbba43ac6f9",
+        "targetFingerprint": "ae5142509b6044b03a12c4b9ccbad720d6de1bd4156df867f1f9a4623eaf2bd8",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_05/value",
+        "sourceFingerprint": "cd24618cbfe0369ab0876431f483aa8555450579534eedc000c2341d8901cf59",
+        "targetFingerprint": "135099d1c3a0fba7fabad455e59101b7c04e8c9a0345d4f969121f0c49770750",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_06/value",
+        "sourceFingerprint": "87c5230515aa0485d1353f89b40944590670e5d46807b1a3aaf9eb445186deac",
+        "targetFingerprint": "bc5bbea288ee4982782355410d1b449219f50ded7dd9176ddfb6275535d93c6a",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_07/value",
+        "sourceFingerprint": "4e0ccaa37632b958233d90c75deabe46b4e54f0cda89513f5fcf555464852535",
+        "targetFingerprint": "8ec61123b26586ca7b635bbe0db00a1e413cc39f287fee9ce1d95bc3affa16bc",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_08/value",
+        "sourceFingerprint": "d1fecc1b03d886898f591866d33b6b783bd2fb7132495fcb48cba8f8048d4143",
+        "targetFingerprint": "d26864187405f262062b293dbd406b714ce73d8d1be878f026292d24b1a16157",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_09/value",
+        "sourceFingerprint": "3608153d10c133be480361bf6f01866ef03e9151e58dc5cd35cb8041b41db63c",
+        "targetFingerprint": "63cf9b5f2f116b2907d15eb9a5e49c4dc79d502713ed910ea1260ae0cb947539",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/items/@k_duisburg_archiv_10/value",
+        "sourceFingerprint": "5fcea1b0fca011cb5999df43776614f66743d4544f50f95ddf6bab608a289be0",
+        "targetFingerprint": "f213d2bc3e1aafebe75203bd141427050f8eaa7522ba920043f5b4a7f65ea5cc",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_duisburg_archiv_showfolge/title",
+        "sourceFingerprint": "97674d55d43ff2bef8c3efae196c8a3ec2c27c7d8a5f51d733f46e16ccb54b8e",
+        "targetFingerprint": "572b58f419ed0c21f6b01f1678ca95dacb21949d393c488b24dc02ebd4f74ba6",
         "status": "reviewed"
       },
       {
@@ -648,8 +764,8 @@
       },
       {
         "address": "/showcase/tagline",
-        "sourceFingerprint": "fda4d332cebd0966c97196096b9b2aa3be90ec5717b743214a43811fe4e9c826",
-        "targetFingerprint": "dea900b5816a1df860c0aad92eeea44b93902ae927c1ee354ed3a8466258ebda",
+        "sourceFingerprint": "08ca8039e37568655ddbf8ebebcf71b3abd912f3848b6cc149e6b8a449b285a7",
+        "targetFingerprint": "8ec6561cce2ca68a069d24bf8597fc462245424958dcc000c96d5559d7a3472b",
         "status": "reviewed"
       },
       {
