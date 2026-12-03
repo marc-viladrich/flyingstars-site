@@ -73,7 +73,6 @@ export const STUFE_EIGEN = {
   dinosaurier: ['3D', 'Originalspuren der Frühlingsshow'],
   eulenaugen: ['3D', 'Lichtbild aus der Frühlingsshow'],
   quallen: ['3D', 'Originalspuren der Frühlingsshow'],
-  'wal-fontaene': ['3D', 'Originalspuren aus der Statia-Show'],
   ledwand: ['3D', 'LED-Raster aus der Frühlingsshow'],
   tigeraugen: ['3D', 'Lichtbild aus der Frühlingsshow'],
   portraets: ['3D', 'LED-Porträts aus der Frühlingsshow'],
