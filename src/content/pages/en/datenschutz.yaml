@@ -19,7 +19,11 @@ sections:
 
       The recipient mailbox and its provider may store enquiries, attachments and delivery logs. Copies may be kept in backups. We delete enquiries when their purpose ends unless a retention obligation or another lawful ground requires us to keep them. **To complete before launch:** the mailbox provider and subprocessors, safeguards for third-country transfers and retention periods for delivery logs, the mailbox, backups and hosting logs.
 
-      **Abuse prevention.** The form uses a hidden honeypot field and, when JavaScript is enabled, a short timing check. These set no cookies and load no external verification services in the browser. The Function does not pass your IP address to the SMTP server or send it to Turnstile as an additional verification parameter. A Turnstile verification path is technically prepared; the prototype does not include a widget. Activation requires a separate privacy review and updated information.
+      **Abuse prevention.** The form uses a hidden honeypot field and, when JavaScript is enabled, a short timing check. For these two checks, the browser loads no external service. The Function does not pass your IP address to the SMTP server.
+
+      **Spam protection with Cloudflare Turnstile.** When Turnstile is configured, your browser loads this service from Cloudflare, Inc. (US), as soon as you open step 2 of the enquiry form. Cloudflare processes technical data such as your IP address, browser characteristics and verification signals to detect automated enquiries. When you submit the form, our server asks Cloudflare to verify the resulting token. It sends no form contents or additional visitor IP address for this check. The legal basis is Article 6(1)(f) GDPR, our legitimate interest in protecting the enquiry form from spam and abuse.
+
+      Data may be processed in the US and other third countries. **To be specified before launch:** the applicable safeguards for international data transfers and our agreements with Cloudflare. See the [Turnstile privacy notice](https://www.cloudflare.com/turnstile-privacy-policy/) for more information. If JavaScript is disabled or verification is unavailable, you can contact us directly by email or phone.
 
       **Files and prefilled fields.** The show configurator first processes the logo in your browser. If you use it in the enquiry form, the original and the dot image are sent as attachments when you submit. You can remove either attachment before sending. Custom text and the show summary may, however, appear in the URL when switching to an enquiry. They therefore reach the hosting provider on page load. After copying them into the form, the script removes these two details from the visible URL. Only when you submit are they forwarded to the delivery service as part of the message.
 
@@ -39,13 +43,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 67c8356bbf326db944453900da4b4d074a538c2f3d44bc81931951f5a019c53d
+translationSourceHash: e5270dde7cbcfc32edfda39b3ea928cf7c093f45335624dcc3f779c0f6f52181
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 67c8356bbf326db944453900da4b4d074a538c2f3d44bc81931951f5a019c53d
+  sourceFingerprint: e5270dde7cbcfc32edfda39b3ea928cf7c093f45335624dcc3f779c0f6f52181
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -59,8 +63,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 0e95f09b4324d40a3b1a1d0a03faa2c4cad07b10df89b80104a823773b62ee7c
-      targetFingerprint: 2e440ae68347b2d5e45b3808e6a09120f813bc0d6306b31785abff2c631938a3
+      sourceFingerprint: b2fe633d7921b4604f03a2eaa84e9e08bcd3e6ddf77dd5e1009d1f794ef50f0e
+      targetFingerprint: c4507c81a34c67703e4c5b7909f4c63e2c0f2d56118c52efec3f8e861add83d8
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

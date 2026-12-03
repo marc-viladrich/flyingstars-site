@@ -12,6 +12,7 @@ const { EXTRAS } = getPackageDetails(forPath(Astro.url.pathname).locale);
 // Anfrage wie in der Designsprache-Probe (Studie 8): Headline oben bündig mit dem Formular, darunter Satz, Gesichter
 // und Kontaktwege; Formular in genau zwei Schritten. Versand, Honeypot und Vorbelegung: src/scripts/contact.ts.
 import { site } from '../../site.config';
+import { turnstileSiteKey } from '../../turnstile.config';
 import Accent from '../Accent.astro';
 import Faces from '../Faces.astro';
 import ContactWays from '../ContactWays.astro';
@@ -111,6 +112,7 @@ const arts: [string,string][] = [...SHOW_ARTS.map((a) => [a, t(`preise.art.${a}`
         <div class="opt" id="opt-firma" data-opt="firma"><div><div class="field"><label class="lbl" for="f-firma">{t('contactform.companyOrOrganisation')} <em>{t('contactform.optional')}</em></label><input autocomplete="organization" id="f-firma" maxlength={INQUIRY_LIMITS.extra} name="firma" type="text" /></div></div></div>
         {/* Freitext erst am Ende (Marc, 31.10.2026: im ersten Schritt ist das zu viel auf einmal) */}
         <div class="opt" id="opt-msg" data-opt="msg"><div><div class="field"><label class="lbl" for="f-msg">{t('contactform.anythingElseYouDLikeToTellUs')} <em>{t('contactform.optional')}</em></label><textarea id="f-msg" maxlength={INQUIRY_LIMITS.message} name="message" rows="3"></textarea></div></div></div>
+        <div class="turnstile-slot" data-turnstile={turnstileSiteKey}></div>
         <div class="actions"><button class="btn primary" type="submit">{t('contactform.sendEnquiry')}</button><button class="btn" data-back type="button">{t('contactform.back')}</button></div>
         <p class="hint">{t('contactform.processingNotice')} <a href={localHref("/datenschutz/")}>{t('contactform.privacyPolicy')}</a>.</p>
         <div aria-hidden="true" class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1" /></label></div>
@@ -119,6 +121,9 @@ const arts: [string,string][] = [...SHOW_ARTS.map((a) => [a, t(`preise.art.${a}`
     </form>
   </div>
 </section>
+<style>
+  .turnstile-slot { display: contents; }
+</style>
 <script>
   import { whenNear } from '../../scripts/when-near.mjs';
   import { deferredForm } from '../../scripts/deferred-form.mjs';

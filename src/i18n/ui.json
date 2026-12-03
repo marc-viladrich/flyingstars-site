@@ -2834,6 +2834,16 @@
     "en": "Text in the sky: {v0}",
     "nl": "Tekst aan de hemel: {v0}"
   },
+  "contact.checkingForSpam": {
+    "de": "Spam-Prüfung läuft …",
+    "en": "Checking for spam…",
+    "nl": "Spamcontrole loopt…"
+  },
+  "contact.turnstileRetry": {
+    "de": "Die Spam-Prüfung konnte nicht abgeschlossen werden. Klickt zum Wiederholen erneut auf „Anfrage senden“.",
+    "en": "The spam check could not be completed. Select “Send enquiry” to try again.",
+    "nl": "De spamcontrole kon niet worden afgerond. Kies opnieuw ‘Aanvraag versturen’ om het nog eens te proberen."
+  },
   "contact.sending": {
     "de": "Wird gesendet …",
     "en": "Sending …",
