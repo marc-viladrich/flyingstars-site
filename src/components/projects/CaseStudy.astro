@@ -93,7 +93,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
          Licht und für Hilfstechnik verborgen; dieser Satz sagt, was sie zeigt, und nennt alle Motive in ihrer Reihenfolge */}
     {sequence && seqGroup && <p class="sr-only">{t(sequenceAll?.source === 'reconstruction' ? 'casestudy.seqDescriptionFilm' : 'casestudy.seqDescriptionShow', { n: seqGroup.items.length, list: seqGroup.items.map((item) => item.value).join(', ') })}</p>}
     {sequence && seqGroup && <div class="c-seq-bar">
-      <ol class="c-seq-rail" data-seq-rail aria-label={seqGroup.title}>{seqGroup.items.map((item, i) => <li><button class="c-seq-card" type="button" data-seq-card><img src={`${seqBase}${sequence.scenes[i].id}.webp`} width="240" height="240" alt="" loading="lazy" decoding="async" /><span class="mono">{count(i + 1)}</span><b>{item.value}</b></button></li>)}</ol>
+      <ol class="c-seq-rail" data-seq-rail aria-label={seqGroup.title}>{seqGroup.items.map((item, i) => <li><button class="c-seq-card" type="button" data-seq-card><img src={`${seqBase}${sequence.scenes[i].id}.webp`} width="240" height="240" alt="" loading="lazy" decoding="async" fetchpriority="low" /><span class="mono">{count(i + 1)}</span><b>{item.value}</b></button></li>)}</ol>
       <SliderNav class="c-seq-nav" />
       <div class="c-seq-speeds" role="group" aria-label={t('showconfigurator.speed')} data-seq-speeds>{[['0.5', '0,5×'], ['1', '1×'], ['2', '2×']].map(([k, label]) => <button type="button" data-seq-speed={k} aria-pressed={k === '1' ? 'true' : 'false'}>{label}</button>)}</div>
       <button class="c-seq-pause" type="button" data-seq-pause aria-pressed="false" aria-label={t('casestudy.pauseAnimation')} title={t('casestudy.pauseAnimation')} data-pause={t('casestudy.pauseAnimation')} data-play={t('case.resumeAnimation')}><span aria-hidden="true"></span></button>
@@ -169,14 +169,26 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
 <style is:global>
   @import '../../styles/case.css';
 </style>
-<script>import './case.js';</script>
 <script>
-  // Showfolge im Kopf: Daten je Szene 20–50 kB gzip, laden einzeln nach (show-sequence.js)
-  import { whenNear } from '../../scripts/when-near.mjs';
-  document.querySelectorAll<HTMLElement>('[data-seq]').forEach((root) => whenNear(root, () => import('../../scripts/show-sequence.js').then((m) => m.mountShowSequence(root))));
-  document.querySelectorAll<HTMLElement>('[data-story-seq]').forEach((root) => whenNear(root, () => import('../../scripts/show-sequence.js').then((m) => m.mountStoryShow(root))));
+  import './case.js';
+  import { afterHeroPaint, whenNear } from '../../scripts/when-near.mjs';
+  import { STAGES } from '../../scripts/himmel/buehnen';
+  const showHeroes = document.querySelectorAll<HTMLElement>('[data-seq]');
+  // Fallstudien mit Showfolge laden den Himmel nur, wenn der Inhalt eine Bühne oder einen Verlaufskopf enthält.
+  if (showHeroes.length && document.querySelector(`.grad,${STAGES}`)) {
+    void import('../../scripts/himmel/index').then(({ initHimmel }) => initHimmel());
+  }
+  showHeroes.forEach((root) => whenNear(root, async () => {
+    // Die erste Szene lädt bereits per Preload. Der Player wartet auf den ersten Paint.
+    await afterHeroPaint();
+    const { mountShowSequence } = await import('../../scripts/show-sequence.js');
+    return mountShowSequence(root);
+  }));
+  document.querySelectorAll<HTMLElement>('[data-story-seq]').forEach((root) => {
+    whenNear(root, () => import('../../scripts/show-sequence.js').then((m) => m.mountStoryShow(root)), { rootMargin: '150px 0px' });
+  });
+  if (document.querySelector('[data-case-reel-sources]')) void import('../../scripts/hero-reel');
 </script>
-<script>import '../../scripts/hero-reel';</script>
 <style>
 
   /* Teaser aufs nächste Projekt: beim Hovern Lichtpunkte statt Foto-Zoom (dotimage.js), Abdunklung bleibt darüber */
