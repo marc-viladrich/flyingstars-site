@@ -227,12 +227,8 @@
         "title": "Showverloop",
         "items": [
           {
-            "_key": "k_nfl_archiv_01",
-            "value": "Start met lichtwaaier"
-          },
-          {
             "_key": "k_nfl_archiv_02",
-            "value": "Hoefijzer"
+            "value": "Hoefijzer met lichtwaaier"
           },
           {
             "_key": "k_nfl_archiv_03",
@@ -265,10 +261,6 @@
           {
             "_key": "k_nfl_archiv_10",
             "value": "Field goal"
-          },
-          {
-            "_key": "k_nfl_archiv_11",
-            "value": "Vonken en landing"
           }
         ],
         "_key": "k_nfl_berlin_showfolge"
@@ -282,7 +274,7 @@
     },
     "sequence": {
       "src": "/media/projekte/nfl/showfolge.json",
-      "text": "De oorspronkelijke show in versneld tempo."
+      "text": "Fragmenten uit de Berlijnse show met een hoger tempo tussen de formaties."
     }
   },
   "date": {
@@ -308,12 +300,12 @@
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "1792c21a3a8b8341a53b7dee801e77a19e702defb47979972528e069d427fb0f",
+  "translationSourceHash": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "1792c21a3a8b8341a53b7dee801e77a19e702defb47979972528e069d427fb0f",
+    "sourceFingerprint": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -513,8 +505,8 @@
       },
       {
         "address": "/showcase/sequence/text",
-        "sourceFingerprint": "448b211e825ec8950a6e8b745c7801b5da0014b0cc0275908403f3b72caafedd",
-        "targetFingerprint": "84348a123956c638c59c659bd107540ec0b21f6f9c72c542dee7a4000a3df26e",
+        "sourceFingerprint": "2e3e2d97afb9c209fecfe68c39375ab1169c4cc993eb7d8c565f594da1f1eade",
+        "targetFingerprint": "357e67dc7b25845621f4789d9cbb1931a4056492f8a6742c2948bfb896e18da2",
         "status": "reviewed"
       },
       {
@@ -584,15 +576,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_01/value",
-        "sourceFingerprint": "e6a35cae17ca7ef2dc2ad2b3b1462e8152865972a35e2105614fee2caf56b6d6",
-        "targetFingerprint": "ed5b7dc63a51322afbb1214fb36a47525716e89b413af1bb9c13a63c17769d1c",
-        "status": "reviewed"
-      },
-      {
         "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_02/value",
-        "sourceFingerprint": "e374c3c047e54e5dfd9ec4a4a4a3e0f3301844ac97cd038153e9d9684c07f343",
-        "targetFingerprint": "d3789bb06d03ee381d94311024b17aa515e8c4216b20302d66d37c054c93ed97",
+        "sourceFingerprint": "ea3bfb60f478ed51d2ca4e74dd9d033e073a7edff794ca7047001ce227675bf7",
+        "targetFingerprint": "22f1b1be1d2eb26065d6512ec471015e9827e29165da01fae312552eb0a99a63",
         "status": "reviewed"
       },
       {
@@ -641,12 +627,6 @@
         "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_10/value",
         "sourceFingerprint": "b1a4415eb7eae3ba6fcbc3cb496bdebb39030b32befd29ad4162a16bd4e5af2f",
         "targetFingerprint": "62e06e97b5c47c9d12f5e7ba127c4c4ecb943859f01649cbf4436fe11f287d2d",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_11/value",
-        "sourceFingerprint": "2e03eddb6b1d3cc320152592489e26c5e9f9a370258b29a5580c6e0c4d33dc03",
-        "targetFingerprint": "20a55096517cfc52e073d5c34506bc6e871d8a299daa0b5e72de5e35778d2ba5",
         "status": "reviewed"
       },
       {

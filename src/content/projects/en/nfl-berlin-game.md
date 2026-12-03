@@ -227,12 +227,8 @@
         "title": "Show sequence",
         "items": [
           {
-            "_key": "k_nfl_archiv_01",
-            "value": "Opening fan of lights"
-          },
-          {
             "_key": "k_nfl_archiv_02",
-            "value": "Horseshoe"
+            "value": "Horseshoe with opening fan of lights"
           },
           {
             "_key": "k_nfl_archiv_03",
@@ -265,10 +261,6 @@
           {
             "_key": "k_nfl_archiv_10",
             "value": "Field goal"
-          },
-          {
-            "_key": "k_nfl_archiv_11",
-            "value": "Sparks and landing"
           }
         ],
         "_key": "k_nfl_berlin_showfolge"
@@ -282,7 +274,7 @@
     },
     "sequence": {
       "src": "/media/projekte/nfl/showfolge.json",
-      "text": "The original show played at a faster pace."
+      "text": "Excerpts from the Berlin show with a faster pace between formations."
     }
   },
   "date": {
@@ -308,12 +300,12 @@
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "1792c21a3a8b8341a53b7dee801e77a19e702defb47979972528e069d427fb0f",
+  "translationSourceHash": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "1792c21a3a8b8341a53b7dee801e77a19e702defb47979972528e069d427fb0f",
+    "sourceFingerprint": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -513,8 +505,8 @@
       },
       {
         "address": "/showcase/sequence/text",
-        "sourceFingerprint": "448b211e825ec8950a6e8b745c7801b5da0014b0cc0275908403f3b72caafedd",
-        "targetFingerprint": "2d804c379325eaf40f63d995dccff07fff3fd5f9d1242b9ba3fb66ea9594520a",
+        "sourceFingerprint": "2e3e2d97afb9c209fecfe68c39375ab1169c4cc993eb7d8c565f594da1f1eade",
+        "targetFingerprint": "7cb95600caa0732cb4a010cc558f89397885dbbc844ec57446413a1d57237a09",
         "status": "reviewed"
       },
       {
@@ -584,15 +576,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_01/value",
-        "sourceFingerprint": "e6a35cae17ca7ef2dc2ad2b3b1462e8152865972a35e2105614fee2caf56b6d6",
-        "targetFingerprint": "b532446503f72da345e9e4e3ee52588f04601fcc9921873404da638d274a204d",
-        "status": "reviewed"
-      },
-      {
         "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_02/value",
-        "sourceFingerprint": "e374c3c047e54e5dfd9ec4a4a4a3e0f3301844ac97cd038153e9d9684c07f343",
-        "targetFingerprint": "1a799fd6f58aff5677e895bb25c67e63e83bb598ca7ecefb067292cfa0b19991",
+        "sourceFingerprint": "ea3bfb60f478ed51d2ca4e74dd9d033e073a7edff794ca7047001ce227675bf7",
+        "targetFingerprint": "5aa81c7700d8c92dc71b483d6c3a5441763ed3cd0c0f04a872582b277f33db9b",
         "status": "reviewed"
       },
       {
@@ -641,12 +627,6 @@
         "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_10/value",
         "sourceFingerprint": "b1a4415eb7eae3ba6fcbc3cb496bdebb39030b32befd29ad4162a16bd4e5af2f",
         "targetFingerprint": "62e06e97b5c47c9d12f5e7ba127c4c4ecb943859f01649cbf4436fe11f287d2d",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_11/value",
-        "sourceFingerprint": "2e03eddb6b1d3cc320152592489e26c5e9f9a370258b29a5580c6e0c4d33dc03",
-        "targetFingerprint": "2fe7fef95ca47b7cfcd32ba673a36e27cc5710f89002a77aebb44d84a7b31f80",
         "status": "reviewed"
       },
       {

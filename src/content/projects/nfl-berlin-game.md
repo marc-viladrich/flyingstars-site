@@ -39,8 +39,14 @@
     "category": "Sport · Berlin",
     "kicker": "Sport · Berlin · November 2025",
     "titleLines": [
-      {"_key":"k_592fb0357fde7378763c","value":"NFL"},
-      {"_key":"k_70ffee8d1f8b5dd5f710","value":"Berlin Game"}
+      {
+        "_key": "k_592fb0357fde7378763c",
+        "value": "NFL"
+      },
+      {
+        "_key": "k_70ffee8d1f8b5dd5f710",
+        "value": "Berlin Game"
+      }
     ],
     "titleChars": 11,
     "tagline": "Das Hufeisen der Colts über dem Olympiastadion.",
@@ -196,16 +202,46 @@
       {
         "title": "Storyboard",
         "items": [
-          {"_key":"k_b98343a07f1612e978f7","value":"Hufeisen"},
-          {"_key":"k_7767fa086e8b3275428d","value":"Berlin-Game-Logo"},
-          {"_key":"k_4487c0625b874d6accc3","value":"Flaggen der USA und Deutschlands"},
-          {"_key":"k_1e3ba7fc633621ca7a6e","value":"Indiana, Flugzeug, Deutschland"},
-          {"_key":"k_c69b4606f504a6454f6e","value":"Olympiastadion"},
-          {"_key":"k_00a985fd856c754e8df2","value":"Anvil Strike"},
-          {"_key":"k_c42badd1f543b3326eda","value":"„For the Shoe“"},
-          {"_key":"k_c8085aebd3f4ceadf81f","value":"NFL-Logo"},
-          {"_key":"k_b5e3b5e81e4e3b943d2a","value":"Football-Spieler"},
-          {"_key":"k_9bc212d261ef243d7c1d","value":"Field Goal"}
+          {
+            "_key": "k_b98343a07f1612e978f7",
+            "value": "Hufeisen"
+          },
+          {
+            "_key": "k_7767fa086e8b3275428d",
+            "value": "Berlin-Game-Logo"
+          },
+          {
+            "_key": "k_4487c0625b874d6accc3",
+            "value": "Flaggen der USA und Deutschlands"
+          },
+          {
+            "_key": "k_1e3ba7fc633621ca7a6e",
+            "value": "Indiana, Flugzeug, Deutschland"
+          },
+          {
+            "_key": "k_c69b4606f504a6454f6e",
+            "value": "Olympiastadion"
+          },
+          {
+            "_key": "k_00a985fd856c754e8df2",
+            "value": "Anvil Strike"
+          },
+          {
+            "_key": "k_c42badd1f543b3326eda",
+            "value": "„For the Shoe“"
+          },
+          {
+            "_key": "k_c8085aebd3f4ceadf81f",
+            "value": "NFL-Logo"
+          },
+          {
+            "_key": "k_b5e3b5e81e4e3b943d2a",
+            "value": "Football-Spieler"
+          },
+          {
+            "_key": "k_9bc212d261ef243d7c1d",
+            "value": "Field Goal"
+          }
         ],
         "_key": "k_6264d68abef4fed6dd26"
       },
@@ -213,12 +249,8 @@
         "title": "Showfolge",
         "items": [
           {
-            "_key": "k_nfl_archiv_01",
-            "value": "Start mit Lichtfächer"
-          },
-          {
             "_key": "k_nfl_archiv_02",
-            "value": "Hufeisen"
+            "value": "Hufeisen mit Lichtfächer"
           },
           {
             "_key": "k_nfl_archiv_03",
@@ -251,10 +283,6 @@
           {
             "_key": "k_nfl_archiv_10",
             "value": "Field Goal"
-          },
-          {
-            "_key": "k_nfl_archiv_11",
-            "value": "Funken und Landung"
           }
         ],
         "_key": "k_nfl_berlin_showfolge"
@@ -268,7 +296,7 @@
     },
     "sequence": {
       "src": "/media/projekte/nfl/showfolge.json",
-      "text": "Die Show aus der Originaldatei mit verkürzter Wiedergabezeit."
+      "text": "Ausschnitte aus der Berliner Show mit gestrafften Übergängen."
     }
   }
 }
