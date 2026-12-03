@@ -61,16 +61,6 @@ const count = `${groups.length} ${groups.length === 1 ? copy.one : copy.many}`;
   .post-toc summary:hover :global(.toc-ico) { color: var(--accent); }
   .post-toc[open]:not([data-closing]) > summary :global(.toc-ico) { transform: rotate(45deg); }
 
-  @supports (interpolate-size: allow-keywords) {
-    .post-toc::details-content { interpolate-size: allow-keywords; block-size: 0; overflow-y: clip; opacity: 0; }
-    .post-toc[open]::details-content { block-size: auto; opacity: 1; }
-    @media (prefers-reduced-motion: no-preference) {
-      :global(html:not(.motion-paused)) .post-toc::details-content {
-        transition: block-size var(--dur-disclose) var(--ease-glide), opacity var(--dur-standard) var(--ease-default),
-          content-visibility var(--dur-disclose) allow-discrete;
-      }
-    }
-  }
   @media (prefers-reduced-motion: reduce) { .post-toc, .post-toc :global(.toc-ico) { transition: none; } }
 
   /* Hauptpunkte nummeriert wie die Setlist der Projektseiten (case.css): Ziffer in Orange, Haarlinie zwischen den Punkten */

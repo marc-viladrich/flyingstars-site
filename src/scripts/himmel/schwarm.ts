@@ -343,7 +343,7 @@ class Himmel {
   tx = new Float32Array(N); ty = new Float32Array(N); tz = new Float32Array(N);
   t0 = 0; dur = 1; kind: 'cloud' | 'rise' | 'none' = 'none'; arrived = 0; born = false;
   raf = 0; spin = 0; last = 0;
-  layoutDirty = true; forceLayout = true;
+  layoutDirty = true; forceLayout = true; renderQueued = false;
   pageHeight = 0; pageWidth = 0;
   // Zeiger (Bildschirmkoordinaten) und je Drohne Versatz + Tempo der Verdrängung (Feder wie in der Nachhaltigkeits-Scrollstory)
   ptr: { x: number; y: number } | null = null; ox = new Float32Array(N); oy = new Float32Array(N); ovx = new Float32Array(N); ovy = new Float32Array(N);
@@ -455,7 +455,8 @@ class Himmel {
     this.startFolge(fs, slot, loader, torusBurst(PACKAGES.ODYSSEY.color), 'form');
   }
   own(place: Place) { const el = document.createElement('div'); el.className = `hm-own hm-own-${place}`; el.setAttribute('aria-hidden', 'true'); return el; }
-  kick() { if (!this.raf) this.raf = requestAnimationFrame(this.frame); }
+  scheduleFrame() { if (!this.raf) this.raf = requestAnimationFrame(this.frame); }
+  kick() { this.renderQueued = true; this.scheduleFrame(); }
 
   /** Ein Bild für eine Bühne bestellen; sobald es geladen ist, fliegt der Schwarm um, falls die Bühne gerade spielt. */
   want(slot: Slot, spec: Spec) {
@@ -473,13 +474,14 @@ class Himmel {
     this.last = 0; this.kick();
   }
 
-  invalidateLayout() { this.layoutDirty = true; this.kick(); }
+  invalidateLayout() { this.layoutDirty = true; this.scheduleFrame(); }
 
   layout() {
     this.layoutDirty = false;
     const force = this.forceLayout, old = this.active?.box;
     this.forceLayout = false;
     // scrollHeight würde die absolut positionierten Zeichenflächen als Seiteninhalt mitzählen.
+    const previousHeight = this.pageHeight;
     this.pageHeight = Math.max(document.body.offsetHeight, innerHeight);
     this.pageWidth = html().clientWidth;
     // Erst alle Außenmaße lesen. measure() kann für eine Bühne Platz im Seitenfluss ein- oder ausblenden.
@@ -505,13 +507,15 @@ class Himmel {
         if (this.folPts && !this.handed && this.active === slot && fs === folOf(slot)) this.folPts = f.peek();
       }
     }
-    if (!redraw) return;
+    if (!redraw) return previousHeight !== this.pageHeight &&
+      this.sf.top + this.sf.H >= Math.min(previousHeight, this.pageHeight);
     // Layout hat sich verschoben (Bilder geladen, Akkordeon offen): der stehende Schwarm zieht mit, ohne Flug
     if (old && this.active && this.born) {
       const dx = this.active.box.x + this.active.box.w / 2 - (old.x + old.w / 2), dy = this.active.box.y + this.active.box.h / 2 - (old.y + old.h / 2);
       if (dx || dy) for (let i = 0; i < N; i++) { this.x[i] += dx; this.y[i] += dy; this.fx[i] += dx; this.fy[i] += dy; this.mx[i] += dx; this.my[i] += dy; }
     }
     this.last = 0;
+    return true;
   }
 
   /** Zeichenfläche wählen und in Seitenkoordinaten ankern. Flug (wide): ein Fenster von 1,7 Bildschirmhöhen über die ganze
@@ -654,9 +658,13 @@ class Himmel {
   frame(now: number) {
     this.raf = 0;
     if (document.hidden) return;
+    const renderQueued = this.renderQueued;
+    this.renderQueued = false;
     const y = scrollY, dy = y - this.sy;
     if (Math.abs(dy) > 4) { this.dir = dy > 0 ? 1 : -1; this.sy = y; }
-    if (this.layoutDirty) this.layout();
+    const layoutChanged = this.layoutDirty && this.layout();
+    // Bei einer Höhenanimation ändert sich oft nur das Seitenende. Dann bleiben Bühne und Canvas unverändert.
+    if (!layoutChanged && !renderQueued) return;
     const stop = still();
     if (stop) {
       const f = this.handedFol ?? folOf(this.active)?.f;

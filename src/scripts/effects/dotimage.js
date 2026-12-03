@@ -8,6 +8,7 @@
 // Bewusst ohne Import aus swarm.js: das Modul läuft auf jeder Seite mit Bildkarten und soll klein bleiben (ca. 2 KB gzip),
 // der Schwarm samt Formationsplaner kommt nur auf Seiten mit Formationen dazu.
 import { REVEAL_MARGIN } from '../reveal-point.js';
+import { afterLayoutMotion } from '../layout-motion.mjs';
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const motionPaused = () => document.documentElement.classList.contains('motion-paused');
 function hash(a, b = 0) {
@@ -122,10 +123,13 @@ function nextLayerTask() {
     }
   }, 0));
 }
-const idle = typeof requestIdleCallback === 'function' ? requestIdleCallback : (work) => {
+const requestIdle = typeof requestIdleCallback === 'function' ? requestIdleCallback : (work) => {
   pendingLayers.push(work);
   if (pendingLayers.length === 1) nextLayerTask();
 };
+const idle = (work) => requestIdle((deadline) => {
+  afterLayoutMotion(() => work(deadline));
+});
 
 // Bei Bildern mit srcset meldet naturalWidth die Größe geteilt durch die gewählte Pixeldichte (z. B. 331 statt 640 px),
 // drawImage schneidet aber in echten Bildpixeln aus. Mit diesen Maßen abgetastet landete ein vergrößerter Ausschnitt
@@ -257,9 +261,11 @@ export function dotImage(wrap, { step = 8 } = {}) {
   function prepare() {
     new IntersectionObserver((es, o) => {
       if (!es[0].isIntersecting) return; o.disconnect();
-      if (img.loading === 'lazy') img.loading = 'eager';
-      const prep = () => idle(prepareLayers);
-      if (img.complete) prep(); else img.addEventListener('load', prep, { once: true });
+      afterLayoutMotion(() => {
+        if (img.loading === 'lazy') img.loading = 'eager';
+        const prep = () => idle(prepareLayers);
+        if (img.complete) prep(); else img.addEventListener('load', prep, { once: true });
+      });
     }, { rootMargin: '600px' }).observe(wrap);
   }
   function reveal() {
@@ -282,7 +288,7 @@ export function dotImage(wrap, { step = 8 } = {}) {
       };
       begin();
     };
-    new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); run(); }, { rootMargin: REVEAL_MARGIN }).observe(wrap);
+    new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); afterLayoutMotion(run); }, { rootMargin: REVEAL_MARGIN }).observe(wrap);
   }
   if (touch) { new ResizeObserver(size).observe(wrap); prepare(); reveal(); return; }
   // Auslöser ist die ganze Karte, nicht nur das Foto (Marc, 31.10.2026): Karten tragen data-dot-host

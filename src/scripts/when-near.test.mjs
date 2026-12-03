@@ -60,3 +60,37 @@ test('browsers without IntersectionObserver still enhance', async () => {
     if (previous) Object.defineProperty(globalThis, 'IntersectionObserver', previous);
   }
 });
+
+test('proximity waits for all disclosure transitions and direct input can still load', async (t) => {
+  const { beginLayoutMotion, endLayoutMotion } = await import('./layout-motion.mjs');
+  const callbacks = [];
+  mockObserver(t, class {
+    constructor(callback) { callbacks.push(callback); }
+    observe() {}
+    disconnect() {}
+  });
+  const panels = [{}, {}];
+  const idleTarget = new EventTarget();
+  const activeTarget = new EventTarget();
+  let idleCalls = 0, activeCalls = 0;
+  let loaded;
+  const idleLoaded = new Promise((resolve) => { loaded = resolve; });
+  whenNear(idleTarget, () => { idleCalls++; loaded(); });
+  const loadActive = whenNear(activeTarget, () => ++activeCalls);
+  panels.forEach(beginLayoutMotion);
+  t.after(() => panels.forEach(endLayoutMotion));
+  callbacks.forEach(callback => callback([{ isIntersecting: true }]));
+  await Promise.resolve();
+  assert.equal(idleCalls, 0, 'observer must not initialize in the animation frame');
+  assert.equal(activeCalls, 0);
+  activeTarget.dispatchEvent(new Event('focusin'));
+  assert.equal(await loadActive(), 1);
+  endLayoutMotion(panels[0]);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(idleCalls, 0, 'another panel is still animating');
+  endLayoutMotion(panels[1]);
+  assert.equal(idleCalls, 0, 'transition completion must yield before initialization');
+  await idleLoaded;
+  assert.equal(idleCalls, 1);
+  assert.equal(activeCalls, 1);
+});

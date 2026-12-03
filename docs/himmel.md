@@ -432,3 +432,14 @@ als eigener Schritt. Der Aufruf der Schriftstärke auf der Startseite lag bei 7,
 Bei Triple Z lagen die längsten Aufrufe von `show-sequence.js` bei 1,34 → 1,57 ms und im Dekodier-Worker bei
 11,87 → 14,64 ms. Beim Eintritt in den Startseiten-Teaser waren es 1,72 → 2,64 ms.
 Die Einzelmessungen schwankten unter paralleler Mac-Last. Der Vergleich in der Tabelle stammt aus dem abwechselnden Durchlauf am Endstand.
+
+## FAQ-Höhenanimation (Runde 10)
+
+Der Body-ResizeObserver stößt weiter die Messung der Bühnen an. Ein reiner Geometrie-Frame zeichnet den Schwarm erst neu,
+wenn sich eine relevante Bühne oder die Verankerung am Seitenende ändert. Flug und Eingaben fordern ihre eigenen Frames an.
+
+FAQ und Blog-Inhaltsverzeichnis animieren das Panel mit den gemeinsamen Dauer- und Easing-Tokens. Browser mit
+`interpolate-size` animieren seine Höhe per CSS. WebKit hält das native Details-Element bis zum Abschluss der
+Web-Animations-Animation offen. Während solcher Höhenanimationen warten die optionalen Starts von `whenNear` und die
+Vorbereitung der Lichtpunktbilder. Fokus und Zeiger auf dem Ziel dürfen die Erweiterung weiterhin direkt anfordern.
+`node --test src/scripts/when-near.test.mjs` prüft das Warten, zwei gleichzeitig animierende Panels und die direkte Eingabe.
