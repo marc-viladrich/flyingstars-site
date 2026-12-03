@@ -10,7 +10,8 @@ if (!url || (mode && !['--with-logo', '--without-logo'].includes(mode))) {
 }
 const origin = new URL(url).origin;
 const logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10 10H90V90H10Z" fill="none" stroke="#ff0000" stroke-width="5"/></svg>';
-const tag = new Date().toISOString();
+// Lesbare Kennung des Laufs (Marc: kein ISO-Zeitstempel als Name in der Mail)
+const tag = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/Berlin' }).format(new Date()).replace(' um ', ', ');
 const replyTo = process.env.CONTACT_E2E_REPLY_TO ?? 'formular-test@example.test';
 // Sprache der Testanfrage (de, en, nl): prüft die Eingangsbestätigung in dieser Sprache
 const locale = process.env.CONTACT_E2E_LOCALE ?? 'de';
@@ -50,12 +51,12 @@ try {
     await form.locator('[name=ort]').fill('Osnabrück');
     await form.locator('[data-date-open]').check();
     await form.locator('[data-next]').click();
-    await form.locator('[name=name]').fill(`FlyingStars Formular-Test ${tag} ${withLogo ? 'mit Logo' : 'ohne Logo'}`);
+    await form.locator('[name=name]').fill(`Testperson ${withLogo ? 'mit Logo' : 'ohne Logo'}`);
     await form.locator('[name=email]').fill(replyTo);
     const messageToggle = form.locator('[data-opt-add=msg]');
     if (await messageToggle.getAttribute('aria-expanded') === 'false') await messageToggle.click();
     await form.locator('[name=message]').fill(
-      'Hallo FlyingStars, mit dieser Testanfrage prüfen wir die Zustellung des Kontaktformulars. ' +
+      `Hallo FlyingStars, mit dieser Testanfrage (${tag}) prüfen wir die Zustellung des Kontaktformulars. ` +
       'Die Angaben zur Veranstaltung sind Beispieldaten. Ihr müsst auf diese Nachricht nicht antworten.',
     );
     // Respect the application's two-second honeypot timing check.

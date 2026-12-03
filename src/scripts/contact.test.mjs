@@ -30,8 +30,8 @@ test('Versand minimiert Metadaten und schickt nur die benötigten Maildaten', as
   assert.equal(confirmation.to, fields.email);
   assert.equal(confirmation.subject, 'Eure Anfrage bei FlyingStars');
   assert.ok(confirmation.headers.includes('Auto-Submitted: auto-replied'));
-  // Bestätigung gibt keinen Freitext zurück (Missbrauch als Versandweg für fremden Text)
-  for (const freeText of [fields.message, fields.ort]) assert.ok(!JSON.stringify(confirmation).includes(freeText), freeText);
+  // Die Bestätigung gibt alles zurück, was geschickt wurde, auch Freitext (Marc, 03.12.2026)
+  for (const sent of [fields.message, fields.ort, fields.email]) assert.ok(confirmation.text.includes(sent), sent);
   for (const excluded of ['192.0.2.1', 'form-duration', 'website', 'nicht weiterleiten']) assert.ok(!JSON.stringify(calls).includes(excluded));
 });
 
@@ -101,13 +101,13 @@ test('Herkunftsfrage: Freitext gehört nur zu „Andere“, ein Rest aus einer v
   const answer = (values) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', ref: '', ...values }), headers: { accept: 'application/json' } });
   // Wechsel von „Andere“ mit Text zu LinkedIn (ohne JavaScript bleibt der Text im Formular): gültig, ohne Freitext
   assert.deepEqual(await (await submit(answer({ quelle: 'linkedin', 'quelle-text': 'Messe in Köln' }))).json(), { ok: true, state: 'sent' });
-  assert.match(calls.at(-1).text, /quelle: linkedin\n/);
-  assert.doesNotMatch(calls.at(-1).text, /freitext|Messe/);
+  assert.match(calls.at(-1).text, /Antwort: LinkedIn\n/);
+  assert.doesNotMatch(calls.at(-1).text, /Wo genau|Messe/);
   // Ein ungültiger Rest blockiert die feste Auswahl ebenfalls nicht
   assert.equal((await submit(answer({ quelle: 'instagram', 'quelle-text': 'x'.repeat(500) }))).status, 200);
   // Bei „Andere“ geht der Text mit und bleibt geprüft
   assert.equal((await submit(answer({ quelle: 'andere', 'quelle-text': 'Messe in Köln' }))).status, 200);
-  assert.match(calls.at(-1).text, /freitext: Messe in Köln/);
+  assert.match(calls.at(-1).text, /Wo genau: Messe in Köln/);
   assert.equal((await submit(answer({ quelle: 'andere', 'quelle-text': 'x'.repeat(500) }))).status, 400);
   assert.equal((await submit(answer({ quelle: 'andere', 'quelle-text': 'a\u0007b' }))).status, 400);
   assert.equal(calls.length, 3);
@@ -199,8 +199,8 @@ test('Herkunftsantwort ohne Bezug (direkter Aufruf der Danke-Seite) wird angenom
   assert.deepEqual(await (await submit(answer({ quelle: 'instagram' }))).json(), { ok: true, state: 'sent' }); // ohne Feld ref
   assert.deepEqual(await (await submit(answer({ quelle: 'linkedin', ref: '' }))).json(), { ok: true, state: 'sent' }); // leeres ref
   assert.equal(calls.length, 2);
-  assert.equal(calls[0].subject, 'Quelle zur Anfrage über FlyingStars');
-  assert.match(calls[0].text, /ref: ohne Bezug/);
+  assert.equal(calls[0].subject, 'Quelle zur Anfrage · Instagram');
+  assert.match(calls[0].text, /Anfrage-Nr\.: ohne Bezug/);
   assert.equal((await submit(answer({ quelle: 'ki', ref: 'kein-bezug' }))).status, 400); // ein gesetzter Bezug bleibt geprüft
   // GET bleibt abgelehnt, auch mit einem Link aus der früheren Fassung
   const old = await onRequestGet({ request: new Request('https://site.example.test/api/contact?danke=1.abc&sprache=en'), env });

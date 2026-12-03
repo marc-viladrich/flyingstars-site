@@ -7,7 +7,7 @@ import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../../sr
 import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
-import { teamMail, confirmationMail, MAIL_ASSETS } from '../../src/server/contact-mails.mjs';
+import { teamMail, confirmationMail, sourceMail, MAIL_ASSETS } from '../../src/server/contact-mails.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
 import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
 
@@ -156,25 +156,32 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
     phone: extra.telefon, company: extra.firma, place: extra.ort,
     attachments: (attachment ?? []).map((file) => file.name), receivedAt: new Date(),
   });
+  // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
   const confirmation = confirmationMail({
-    ...common, name, locale: reply.locale, origin: siteOrigin, contact, hasMessage: Boolean(message), hasLogo: Boolean(attachment?.length),
+    ...common, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
     occasion: extra.anlass ? occasionLabel(extra.anlass, reply.locale) : '', art: artLabel(t), extras: extrasFor(t),
+    phone: extra.telefon, company: extra.firma, place: extra.ort, attachments: (attachment ?? []).map((file) => file.name),
   }, t);
   const images = await mailImages(env, siteOrigin, [...new Set([...team.images, ...confirmation.images])]);
-  const withImages = (mail: { subject: string; text: string; html: string; images: string[] }) => (images
-    ? { subject: mail.subject, text: mail.text, html: mail.html, inline: mail.images.map((cid) => images[cid]) }
-    : { subject: mail.subject, text: mail.text });
 
   return deliverReply(reply, env, send, {
-    ...withImages(team),
+    ...withImages(team, images),
     replyTo: { email, name },
     attachments: attachment,
   }, {
     // Eingangsbestätigung: Antworten landen beim Team, automatische Abwesenheitsnotizen bleiben aus (RFC 3834).
-    ...withImages(confirmation),
+    ...withImages(confirmation, images),
     to: email,
     headers: ['Auto-Submitted: auto-replied', 'X-Auto-Response-Suppress: All'],
   });
+}
+
+type MailImages = Awaited<ReturnType<typeof mailImages>>;
+/** HTML-Fassung mit ihren Bildern, oder nur Text, wenn ein Bild fehlt (kein Bild mit kaputtem Verweis). */
+function withImages(mail: { subject: string; text: string; html: string; images: string[] }, images: MailImages) {
+  return images
+    ? { subject: mail.subject, text: mail.text, html: mail.html, inline: mail.images.map((cid) => images[cid]) }
+    : { subject: mail.subject, text: mail.text };
 }
 
 /** Bildteile der Mails. Fehlt eines, gehen die Mails als Text (kein Bild mit kaputtem Verweis). */
@@ -207,10 +214,8 @@ async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Pr
   const text = value === SOURCE_OTHER ? get('quelle-text') : '';
   if (text.length > SOURCE_TEXT_MAX || CONTROL.test(text)) return fail(400, 'contactAPI.additional');
   if (ref && !INQUIRY_REF.test(ref)) return fail(400, 'contactAPI.additional');
-  return deliverReply(reply, env, send, {
-    subject: `Quelle zur Anfrage über ${siteName(env)}${ref ? ` (${ref})` : ''}`,
-    text: `Wo habt ihr das erste Mal von uns gehört?\nquelle: ${value}${text ? `\nfreitext: ${text}` : ''}\nref: ${ref || 'ohne Bezug (direkter Aufruf, ohne JavaScript oder neue Sitzung)'}\n`,
-  });
+  const mail = sourceMail({ value, text, ref, locale: reply.locale, receivedAt: new Date(), site: siteName(env) });
+  return deliverReply(reply, env, send, withImages(mail, await mailImages(env, new URL(reply.request.url).origin, mail.images)));
 }
 
 async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: ContactMail, confirmation?: ContactMail): Promise<Response> {

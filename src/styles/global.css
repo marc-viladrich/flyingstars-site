@@ -345,7 +345,9 @@ html.motion-paused { scroll-behavior: auto !important; }
 .nav.scrolled { background: rgb(var(--rgb-ground) / 0.78); backdrop-filter: blur(0.875rem); -webkit-backdrop-filter: blur(0.875rem); border-bottom-color: var(--line); padding-top: calc(var(--space-3) + env(safe-area-inset-top, 0rem)); padding-bottom: var(--space-3); }
 .logo { display: flex; align-items: center; gap: var(--space-3); }
 .logo svg { width: 2rem; height: 2rem; }
-.logo span { font: 600 var(--text-label)/1 var(--body); letter-spacing: 0.24em; }
+.logo span { --logo-track: 0.24em; font: 600 var(--text-label)/1 var(--body); letter-spacing: var(--logo-track); }
+/* Λ wie im FlyingStars-Logo (A ohne Querstrich, scripts/wordmark.py); steht auf der Grundlinie und trägt die Laufweite selbst */
+.logo .lambda { display: inline-block; width: 0.7275em; height: 0.7275em; margin-right: var(--logo-track); fill: currentColor; vertical-align: baseline; }
 /* schmale Leiste (1001–1100 px): nur das Zeichen, sonst reicht der Platz für die längeren Menüeinträge (NL) nicht */
 @media (--nav-expanded) and (--grid-stacked) { .logo span { display: none; } }
 .nav nav { margin-left: auto; display: flex; gap: clamp(var(--space-3-5), 1.5vw, var(--space-7)); font-size: var(--text-sm); color: var(--ink-secondary); }
@@ -677,7 +679,7 @@ td.us { color: var(--text); background: var(--fill-soft); }
 .hero .kicker { margin:0; }
 .hero .video-player video { position:absolute;inset:0;z-index:1; }
 .hero { min-height:40rem; }
-@media (--mobile) { .hero .hero-copy { left:var(--pad);bottom:7.5rem; } .hero .spec { display:none; } .hero .video-play { bottom:1.875rem; } .logo span { letter-spacing:.17em; } }
+@media (--mobile) { .hero .hero-copy { left:var(--pad);bottom:7.5rem; } .hero .spec { display:none; } .hero .video-play { bottom:1.875rem; } .logo span { --logo-track:.17em; } }
 .form fieldset { border:0;margin:0;padding:0;display:grid;gap:var(--space-4-5); }
 .form .field>label, .form #occasion-label { font-size:var(--text-sm);color:var(--muted); }
 .form-status { color:var(--text);font-size:var(--text-control);line-height:1.6; }

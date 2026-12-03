@@ -509,20 +509,40 @@
     "en": "Extras",
     "nl": "Extra's"
   },
-  "mail.confirm.receivedMessageLogo": {
-    "de": "Eure Nachricht und euer Logo sind ebenfalls bei uns angekommen.",
-    "en": "Your message and your logo have reached us as well.",
-    "nl": "Jullie bericht en jullie logo zijn ook bij ons aangekomen."
+  "mail.confirm.name": {
+    "de": "Name",
+    "en": "Name",
+    "nl": "Naam"
   },
-  "mail.confirm.receivedMessage": {
-    "de": "Eure Nachricht ist ebenfalls bei uns angekommen.",
-    "en": "Your message has reached us as well.",
-    "nl": "Jullie bericht is ook bij ons aangekomen."
+  "mail.confirm.email": {
+    "de": "E-Mail",
+    "en": "Email",
+    "nl": "E-mail"
   },
-  "mail.confirm.receivedLogo": {
-    "de": "Euer Logo ist ebenfalls bei uns angekommen.",
-    "en": "Your logo has reached us as well.",
-    "nl": "Jullie logo is ook bij ons aangekomen."
+  "mail.confirm.phone": {
+    "de": "Telefon",
+    "en": "Phone",
+    "nl": "Telefoon"
+  },
+  "mail.confirm.company": {
+    "de": "Firma",
+    "en": "Company",
+    "nl": "Bedrijf"
+  },
+  "mail.confirm.place": {
+    "de": "Ort",
+    "en": "Location",
+    "nl": "Locatie"
+  },
+  "mail.confirm.logo": {
+    "de": "Logo",
+    "en": "Logo",
+    "nl": "Logo"
+  },
+  "mail.confirm.message": {
+    "de": "Eure Nachricht",
+    "en": "Your message",
+    "nl": "Jullie bericht"
   },
   "mail.confirm.until": {
     "de": "Bis wir uns melden",
