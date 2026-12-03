@@ -208,6 +208,56 @@
           {"_key":"k_9bc212d261ef243d7c1d","value":"Field Goal"}
         ],
         "_key": "k_6264d68abef4fed6dd26"
+      },
+      {
+        "title": "Showfolge",
+        "items": [
+          {
+            "_key": "k_nfl_archiv_01",
+            "value": "Start mit Lichtfächer"
+          },
+          {
+            "_key": "k_nfl_archiv_02",
+            "value": "Hufeisen"
+          },
+          {
+            "_key": "k_nfl_archiv_03",
+            "value": "Berlin-Game-Schild"
+          },
+          {
+            "_key": "k_nfl_archiv_04",
+            "value": "Indiana, Flugzeug und Deutschland"
+          },
+          {
+            "_key": "k_nfl_archiv_05",
+            "value": "Olympiastadion"
+          },
+          {
+            "_key": "k_nfl_archiv_06",
+            "value": "Hufeisen auf dem Amboss"
+          },
+          {
+            "_key": "k_nfl_archiv_07",
+            "value": "For the Shoe"
+          },
+          {
+            "_key": "k_nfl_archiv_08",
+            "value": "NFL-Schild"
+          },
+          {
+            "_key": "k_nfl_archiv_09",
+            "value": "Der Spieler fängt den Football"
+          },
+          {
+            "_key": "k_nfl_archiv_10",
+            "value": "Field Goal"
+          },
+          {
+            "_key": "k_nfl_archiv_11",
+            "value": "Funken und Landung"
+          }
+        ],
+        "_key": "k_nfl_berlin_showfolge"
       }
     ],
     "press": [],
@@ -215,6 +265,10 @@
     "cta": {
       "title": "Euer Stadion, eure Fans?",
       "text": "Für Vereine, Ligen und Sponsoren planen wir Shows, die im Stadion und auf Social Media funktionieren."
+    },
+    "sequence": {
+      "src": "/media/projekte/nfl/showfolge.json",
+      "text": "Die Show aus der Originaldatei mit verkürzter Wiedergabezeit."
     }
   }
 }
