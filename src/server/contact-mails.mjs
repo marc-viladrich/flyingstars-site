@@ -95,6 +95,13 @@ const shortDate = (iso) => (iso ? new Intl.DateTimeFormat('de-DE', { day: 'numer
 /** Betreff der Team-Mail; die Herkunftsantwort braucht denselben Betreff, damit Gmail sie in den Verlauf hängt. */
 export const teamSubject = (occasion, date) => ['Neue Anfrage', occasion, date ? shortDate(date) : ''].filter(Boolean).join(' · ');
 
+/** Neue Angabe der Ergänzungsmail ganz oben: Mailprogramme blenden in Verläufen Text aus, der schon in der ersten Mail
+ * stand („See More“, „Gekürzten Inhalt anzeigen“). Was oben und anders aussieht, bleibt sichtbar. */
+const sourceBox = (text) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0;"><tr>`
+  + `<td style="padding:14px 18px;border:1px solid ${C.accent};border-radius:6px;font:400 16px/1.5 ${BODY};color:${C.text};">`
+  + `<span style="font:500 12px/1 ${DISPLAY};letter-spacing:0.08em;text-transform:uppercase;color:${C.accent};">Ergänzt · Wo habt ihr von uns gehört?</span><br>`
+  + `<span style="display:inline-block;margin-top:8px;">${e(text)}</span></td></tr></table>`;
+
 /** Kopfzeile der Team-Mails: Logo links, Kennzeichnung rechts, darunter die Verlaufslinie. */
 const teamHeader = (tag) => row('32px 40px 0', `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="vertical-align:middle;">${logo()}</td>`
     + `<td align="right" style="vertical-align:middle;">${label(tag)}</td></tr></table>`)
@@ -142,7 +149,7 @@ export function teamMail(q) {
     teamHeader('Website-Anfrage'),
     row('36px 40px 0', kicker(`Neue Anfrage · ${received}`) + h1(e(who))
       + (lead ? `<p class="num" style="margin:12px 0 0;font:400 17px/1.55 ${BODY};color:${C.muted};">${keepLast(e(lead))}</p>` : '')
-      + (q.source ? `<p style="margin:12px 0 0;font:400 15px/1.55 ${BODY};color:${C.accent};">${keepLast(e('Vollständige Anfrage, ergänzt um die Antwort auf der Danke-Seite.'))}</p>` : '')),
+      + (q.source ? sourceBox(sourceText) : '')),
     row('28px 40px 0', buttons),
     row('32px 40px 0', facts('Eckdaten', [
       ...factList.map(([k, v]) => [k, v && e(v)]),
@@ -161,7 +168,7 @@ export function teamMail(q) {
 
   const text = [
     `Neue Anfrage über ${q.site ?? 'FlyingStars'} · ${received}`, '', who, lead, '',
-    ...(q.source ? ['Vollständige Anfrage, ergänzt um die Antwort auf der Danke-Seite.', ''] : []),
+    ...(q.source ? [`Ergänzt · Wo habt ihr von uns gehört? ${sourceText}`, ''] : []),
     ...[...factList, ['E-Mail', q.email], ['Telefon', q.phone], ['Sprache', language], ['Formular', pageUrl], ['Herkunft', sourceText]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
     ...(q.message ? ['', 'Nachricht:', q.message] : []),
     ...(q.attachments?.length ? ['', `Anhang${q.source ? ' (an der ersten Mail)' : ''}: ${q.attachments.join(', ')}`] : []),
