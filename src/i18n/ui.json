@@ -544,15 +544,10 @@
     "en": "Your message",
     "nl": "Jullie bericht"
   },
-  "mail.confirm.suggested": {
-    "de": "Vorschlag",
-    "en": "suggested",
-    "nl": "voorstel"
-  },
-  "mail.confirm.guidePrice": {
-    "de": "Richtpreis",
-    "en": "guide price",
-    "nl": "richtprijs"
+  "mail.confirm.guideValue": {
+    "de": "Richtwert",
+    "en": "indicative",
+    "nl": "indicatief"
   },
   "mail.confirm.until": {
     "de": "Bis wir uns melden",

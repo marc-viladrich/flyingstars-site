@@ -241,9 +241,9 @@ test('Herkunftsantwort mit signierten Anfragedaten: vollständige Team-Mail im V
   const first = await post(request({ ref: 'a1b2c3d4e5f6', art: '3d', message: 'Bitte mit Feuerwerk-Optik' }), signed, send);
   const { followUp } = await first.json();
   assert.ok(followUp && followUp.data && followUp.at && followUp.sig, 'Antwort enthält signierte Daten');
-  assert.match(calls[0].text, /^Show: 3D Show · 200 Drohnen \(Vorschlag\)$/m, 'leere Drohnenzahl als Vorschlag');
-  assert.match(calls[0].text, /^Budget: .+ \(Richtpreis laut Formular\)$/m, 'leeres Budget als Richtpreis');
-  assert.match(calls[1].text, /\(Richtpreis\)/, 'Richtpreis auch in der Bestätigung');
+  assert.match(calls[0].text, /^Show: 3D Show · 200 Drohnen \(Richtwert\)$/m, 'leere Drohnenzahl als Vorschlag');
+  assert.match(calls[0].text, /^Budget: .+ \(Richtwert\)$/m, 'leeres Budget als Richtpreis');
+  assert.match(calls[1].text, /\(Richtwert\)/, 'Richtpreis auch in der Bestätigung');
   const answer = (values) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', quelle: 'andere', 'quelle-text': 'Messe Essen', ref: 'a1b2c3d4e5f6', ...values }), headers: { accept: 'application/json' } });
   const fields = { anfrage: followUp.data, 'anfrage-zeit': followUp.at, 'anfrage-sig': followUp.sig };
   await post(answer(fields), signed, send);

@@ -121,8 +121,8 @@ export function teamMail(q) {
   const lead = [q.occasion, when && `am ${when}`, q.place && `in ${q.place}`].filter(Boolean).join(' ');
   const subject = (q.source ? 'Re: ' : '') + teamSubject(q.occasion, q.date);
   const received = receivedAt(q.receivedAt);
-  const show = [q.art, q.drones && `${q.drones} Drohnen${q.dronesSuggested ? ' (Vorschlag)' : ''}`].filter(Boolean).join(' · ');
-  const budget = q.budget && (q.budgetSuggested ? `${q.budget} (Richtpreis laut Formular)` : q.budget);
+  const show = [q.art, q.drones && `${q.drones} Drohnen${q.dronesSuggested ? ' (Richtwert)' : ''}`].filter(Boolean).join(' · ');
+  const budget = q.budget && (q.budgetSuggested ? `${q.budget} (Richtwert)` : q.budget);
   const sourceText = q.source && [q.source.answer, q.source.text].filter(Boolean).join(': ');
   const language = LOCALE_NAME[q.locale] ?? q.locale;
   const pageUrl = q.page ? `https://${q.page}` : '';
@@ -222,8 +222,8 @@ export function confirmationMail(q, t) {
   const name = firstName(q.name);
   const greeting = name ? t('mail.confirm.greeting', { name }) : t('mail.confirm.greetingNoName');
   const intro = `${greeting} ${t('mail.confirm.text')}`;
-  const show = [q.art, q.drones && t('mail.confirm.drones', { n: q.drones }) + (q.dronesSuggested ? ` (${t('mail.confirm.suggested')})` : '')].filter(Boolean).join(' · ');
-  const budget = q.budget && (q.budgetSuggested ? `${q.budget} (${t('mail.confirm.guidePrice')})` : q.budget);
+  const show = [q.art, q.drones && t('mail.confirm.drones', { n: q.drones }) + (q.dronesSuggested ? ` (${t('mail.confirm.guideValue')})` : '')].filter(Boolean).join(' · ');
+  const budget = q.budget && (q.budgetSuggested ? `${q.budget} (${t('mail.confirm.guideValue')})` : q.budget);
   const factList = [
     [t('mail.confirm.name'), q.name], [t('mail.confirm.email'), q.email], [t('mail.confirm.phone'), q.phone], [t('mail.confirm.company'), q.company],
     [t('mail.confirm.occasion'), q.occasion], [t('mail.confirm.date'), q.date ? formatDate(q.date, L) : q.dateOpen ? t('mail.confirm.dateOpen') : ''],
