@@ -29,10 +29,15 @@ export function unpackClip(d) {
   }
   // Verstärkung je Ausschnitt: das 95. Perzentil der hellsten Kanäle leuchtender Drohnen wird voll hell (höchstens ×3).
   // Linear, damit Kontraste (Porträts, LED-Wand) bleiben; gedimmte Motive (Dinosaurier, Revolver) werden hell.
-  const peaks = [];
-  for (let i = 0; i < col.length; i += 7) { const c = col[i]; if (c) peaks.push(Math.max((c >> 16) & 255, (c >> 8) & 255, c & 255)); }
-  peaks.sort((x, y) => x - y);
-  const p95 = peaks.length ? peaks[Math.floor(peaks.length * 0.95)] : 255, gain = Math.min(3, 255 / Math.max(40, p95));
+  // Ein nachträglich gekürzter Export kann die Verstärkung des längeren Ausschnitts bewahren.
+  let gain = d.gain;
+  if (gain === undefined) {
+    const peaks = [];
+    for (let i = 0; i < col.length; i += 7) { const c = col[i]; if (c) peaks.push(Math.max((c >> 16) & 255, (c >> 8) & 255, c & 255)); }
+    peaks.sort((x, y) => x - y);
+    const p95 = peaks.length ? peaks[Math.floor(peaks.length * 0.95)] : 255;
+    gain = Math.min(3, 255 / Math.max(40, p95));
+  }
   return { id: d.id, K, FP, FC, posFps: d.posFps, colFps: d.colFps, duration: d.duration, box: d.box.map((p) => p.map((v) => v / d.q)), lit: d.lit, gain, pos, col };
 }
 
