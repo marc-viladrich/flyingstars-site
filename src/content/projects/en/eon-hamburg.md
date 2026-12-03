@@ -74,7 +74,7 @@
     ],
     "sequence": {
       "src": "/media/projekte/eon-hamburg/showfolge.json",
-      "text": "Recreated from the show film and catalogue formations."
+      "text": "Excerpts from the Hamburg show file, including the drones’ flight paths and changes in light."
     },
     "gallery": [],
     "portrait": false,
@@ -87,8 +87,16 @@
             "value": "Moin"
           },
           {
+            "_key": "k_eon_herz_solo",
+            "value": "Heart"
+          },
+          {
             "_key": "k_b633983cfabe0228f20e",
             "value": "Heart with anchor"
+          },
+          {
+            "_key": "k_eon_fisch_solo",
+            "value": "Fish"
           },
           {
             "_key": "k_7ebde48dd39fe67dd9fa",
@@ -156,12 +164,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "c24e9b8fb0778a5dde406dfcf46d239598ea7c53580d14dca853b00caafbe5ae",
+  "translationSourceHash": "dda0e637593b212d64d131e35c9c41898efedd5348c535a04e0e17ebb78bcfe3",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "c24e9b8fb0778a5dde406dfcf46d239598ea7c53580d14dca853b00caafbe5ae",
+    "sourceFingerprint": "dda0e637593b212d64d131e35c9c41898efedd5348c535a04e0e17ebb78bcfe3",
     "fields": [
       {
         "address": "/body",
@@ -249,8 +257,8 @@
       },
       {
         "address": "/showcase/sequence/text",
-        "sourceFingerprint": "1ae937abd88b4d4e34f741415800e1700eff4bd7efeac8609da4b16c6893a92e",
-        "targetFingerprint": "dee4e06598fe432295c5061314762a5ca4730168ef26d40f7475afcae4ca00ac",
+        "sourceFingerprint": "fc016e2cb3a05d29bb91d07c986e98c95a0fdbb668a116276848789106f7fbaf",
+        "targetFingerprint": "cc1144dfcc0fa7592d32d3c7e3385d4d47f343bf9ca4667f85508bf911ecf333",
         "status": "reviewed"
       },
       {
@@ -305,6 +313,18 @@
         "address": "/showcase/setlist/@k_42bc8f3ca67398743e08/items/@k_c7694b12e2afacd6d999/value",
         "sourceFingerprint": "1d947aea90d68f9951f086ed10e216e32cc034fc0f7fb7c304ca0d810beb48b1",
         "targetFingerprint": "d30d717349dda8f6f2d42c234822a48bd8b03e26577057a6a8149609afcc9a8b",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_42bc8f3ca67398743e08/items/@k_eon_fisch_solo/value",
+        "sourceFingerprint": "756bf4eb942e1abddf15152946636f5f53d0751a8a33f70c0e88c491ede43441",
+        "targetFingerprint": "2caf14492b06865146392998f7aa52957cf4894f225856d0389e99d7f5640bcb",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_42bc8f3ca67398743e08/items/@k_eon_herz_solo/value",
+        "sourceFingerprint": "836ba2c9cc144c428ddd703d376692bb7a7a65bf62250ae801613c855893faf5",
+        "targetFingerprint": "a3462716c0a8bf1c0dff832e4543b6986b98174a7b9489bbc61f782c39d87afc",
         "status": "reviewed"
       },
       {

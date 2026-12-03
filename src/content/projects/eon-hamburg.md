@@ -103,8 +103,16 @@
             "value": "Moin"
           },
           {
+            "_key": "k_eon_herz_solo",
+            "value": "Herz"
+          },
+          {
             "_key": "k_b633983cfabe0228f20e",
             "value": "Herz mit Anker"
+          },
+          {
+            "_key": "k_eon_fisch_solo",
+            "value": "Fisch"
           },
           {
             "_key": "k_7ebde48dd39fe67dd9fa",
@@ -149,7 +157,7 @@
     },
     "sequence": {
       "src": "/media/projekte/eon-hamburg/showfolge.json",
-      "text": "Rekonstruktion nach dem Showfilm und Katalogposen."
+      "text": "Ausschnitte aus dem Hamburger Showexport, mit den Flugwegen und Lichtwechseln der Drohnen."
     }
   }
 }
