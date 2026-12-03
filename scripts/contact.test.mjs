@@ -13,15 +13,18 @@ test('Unconfigured inquiry accepts reference fields and reports that nothing was
  assert.equal(result.status,200);assert.deepEqual(await result.json(),{ok:true,state:'not-configured'});
 });
 test('Every show detail reaches the transactional mail without changing the visitor reply-to',async()=>{
- let mail;
- const post = contactPost(async (config, site, message) => { mail = message; });
+ // Erste Mail = Team-Benachrichtigung (danach folgt die Eingangsbestätigung an die anfragende Person)
+ const mails = [];
+ const post = contactPost(async (config, site, message) => { mails.push(message); });
  const result=await post({request:request({...details,message:'Unser Produktlaunch'}),env:{SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'test-user', SMTP_PASS: 'test-pass', CONTACT_FROM:'sender@example.test',CONTACT_TO:'recipient@example.test'}});
+ const mail = mails[0];
  assert.equal(result.status,200);assert.deepEqual(mail.replyTo,{email:details.email,name:details.name});
- for (const [key,value] of Object.entries(details)) assert.ok(mail.text.includes(value),`${key} missing from actual mail`);
- assert.ok(mail.text.includes('anlass: Unternehmen (unternehmen)'),'Anlass im Postfach mit zentraler Bezeichnung');
- assert.ok(mail.text.includes('art: 3D Show (3d)'),'Art der Show im Postfach lesbar (02.12.)');
- assert.ok(mail.text.includes('budget: 19.900 €'));
- assert.ok(mail.text.includes('Unser Produktlaunch'));
+ // Freitext wörtlich, Auswahlwerte mit Bezeichnung (Teammail-Vorlage seit 03.12.2026)
+ for (const value of [details.name, details.email, details.ort, details.drohnen, details.budget, details.telefon, 'Unser Produktlaunch']) assert.ok(mail.text.includes(value),`${value} fehlt in der Mail`);
+ assert.match(mail.text, /^Anlass: Unternehmen$/m);
+ assert.match(mail.text, /^Datum: Dienstag, 1\. Dezember 2026$/m);
+ assert.match(mail.text, /^Show: 3D Show · 250 Drohnen$/m);
+ assert.match(mail.text, /^Budget: 19\.900 €$/m);
 });
 test('Unsupported occasions and injected extra headers are rejected at the endpoint',async()=>{
  for(const invalid of [{anlass:'unknown'},{telefon:'123\r\nBcc: attacker@example.test'},{drohnen:'999999'},{art:'4d'},{budget:'x\r\nBcc: attacker@example.test'}]){
