@@ -729,7 +729,7 @@
       },
       {
         "id": "film",
-        "short": "Rohaufnahmen",
+        "short": "Foto & Video",
         "icon": "camera",
         "title": "Rohaufnahmen mit Kameradrohne",
         "text": "Material für Aftermovie und Social Media.",
@@ -1503,7 +1503,7 @@
       },
       {
         "id": "film",
-        "short": "Raw footage",
+        "short": "Photo & video",
         "icon": "camera",
         "title": "Raw footage filmed by camera drone",
         "text": "Footage for your aftermovie and social media.",
@@ -2277,7 +2277,7 @@
       },
       {
         "id": "film",
-        "short": "Ruwe beelden",
+        "short": "Foto & video",
         "icon": "camera",
         "title": "Ruwe opnamen met cameradrone",
         "text": "Beelden voor de aftermovie en social media.",

@@ -6,7 +6,7 @@ import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
-import { showBudget, artMin, dronesAfterArtChange, commitDrones, DRONES_MIN, TWO_D_LIMIT, type ShowArt } from '../content/show-packages';
+import { showBudget, extrasBreakdown, artMin, dronesAfterArtChange, commitDrones, DRONES_MIN, TWO_D_LIMIT, type ShowArt } from '../content/show-packages';
 import { money } from '../lib/price-core.mjs';
 import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
@@ -85,7 +85,6 @@ if (form) {
   const priceLine = form.querySelector<HTMLElement>('[data-show-price]')!;
   const formatBudget = (amount: number) => money(amount, locale);
   const ART_NAME: Record<ShowArt, string> = { '2d': t('preise.artName.2d'), '3d': t('preise.artName.3d'), story: t('preise.artName.story') };
-  const PRICED_EXTRAS = ['film', 'indoor'];
   let autoBudget = '';
   let lastArt: ShowArt | undefined;
   const chosenArt = () => { const value = artInputs.find((input) => input.checked)?.value; return value && value !== 'offen' ? value as ShowArt : undefined; };
@@ -108,7 +107,15 @@ if (form) {
       const [before, after] = t('contactform.guidePrice', { art: ART_NAME[art], n: drones, price: '\u0000' }).split('\u0000');
       const strong = document.createElement('b'); strong.textContent = price;
       priceLine.append(before, strong, after ?? '');
-      if (extras.some((id) => !PRICED_EXTRAS.includes(id))) priceLine.append(' ', t('contactform.guidePriceEffort'));
+      // Runde 6 (Marc, 03.12.2026): je eine eigene Zeile, was die Extras beitragen; Namen wie an den Pills
+      const name = (id: string) => form.querySelector<HTMLInputElement>(`[name=extras][value="${id}"]`)?.nextElementSibling?.textContent?.trim() ?? id;
+      const { fixed, floor, effort } = extrasBreakdown(extras);
+      const lines = [
+        ...fixed.map((x) => t('contactform.guidePriceIncluded', { price: formatBudget(x.amount), name: name(x.id) })),
+        ...(floor ? [t('contactform.guidePriceIndoor', { price: formatBudget(floor.amount) })] : []),
+        ...(effort.length ? [t('contactform.guidePriceEffortList', { list: effort.map(name).join(', ') })] : []),
+      ];
+      for (const text of lines) { const line = document.createElement('span'); line.className = 'show-price-x'; line.textContent = text; priceLine.append(line); }
     }
   };
   /** Getippte Drohnenzahl übernehmen: unter der Mindestzahl anheben, über 1000 kappen, 2D ab 400 wird 3D (wie der Regler). */
@@ -117,7 +124,7 @@ if (form) {
     if (!art || n === undefined) return;
     const next = commitDrones(art, n);
     if (next.drones !== n) dronesInput.value = String(next.drones);
-    if (next.art !== art) { const input = artInputs.find((i) => i.value === next.art); if (input) { input.checked = true; lastArt = next.art; } }
+    if (next.art !== art) { const input = artInputs.find((i) => i.value === next.art); if (input) { input.checked = true; lastArt = next.art; input.dispatchEvent(new Event('input', { bubbles: true })); } } // der Himmel zeigt die neue Art
     if (next.note === 'floor') note(t('contactform.dronesRaised', { art: ART_NAME[art], n: next.drones }));
     else if (next.note === 'max') note(t('contactform.dronesMax', { n: next.drones }));
     else if (next.note === 'twoDMax') note(t('preise.art2dMax', { n: TWO_D_LIMIT }));

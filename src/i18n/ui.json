@@ -5951,20 +5951,25 @@
     "en": "Please choose a type of show, or “Not sure yet”.",
     "nl": "Kies een soort show, of „Dat weten we nog niet“."
   },
-  "contactform.artFrom": {
-    "de": "ab {n} Drohnen",
-    "en": "from {n} drones",
-    "nl": "vanaf {n} drones"
-  },
   "contactform.guidePrice": {
     "de": "Richtpreis für eine {art} mit {n} Drohnen: {price} netto, zzgl. Anfahrt.",
     "en": "Guide price for a {art} with {n} drones: {price} net, plus travel.",
     "nl": "Richtprijs voor een {art} met {n} drones: {price} netto, exclusief reiskosten."
   },
-  "contactform.guidePriceEffort": {
-    "de": "Weitere Extras rechnen wir nach Aufwand.",
-    "en": "Other extras are priced based on scope.",
-    "nl": "Overige extra's rekenen we op basis van omvang."
+  "contactform.guidePriceIncluded": {
+    "de": "Inklusive {price} für {name}.",
+    "en": "Including {price} for {name}.",
+    "nl": "Inclusief {price} voor {name}."
+  },
+  "contactform.guidePriceIndoor": {
+    "de": "Indoor-Shows beginnen bei {price}.",
+    "en": "Indoor shows start at {price}.",
+    "nl": "Indoorshows beginnen bij {price}."
+  },
+  "contactform.guidePriceEffortList": {
+    "de": "Nach Aufwand dazu: {list}.",
+    "en": "Added based on scope: {list}.",
+    "nl": "Op basis van omvang erbij: {list}."
   },
   "contactform.dronesRaised": {
     "de": "Eine {art} beginnt bei {n} Drohnen, darum steht hier jetzt {n}.",

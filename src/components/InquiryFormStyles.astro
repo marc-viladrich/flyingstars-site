@@ -57,23 +57,6 @@
   .ask .art-points li { display: inline-flex; align-items: baseline; gap: var(--space-1-5); }
   .ask .art-points li::before { content: ""; flex: none; width: 0.3125rem; height: 0.3125rem; border-radius: var(--radius-round); background: var(--accent); transform: translateY(-0.0625rem); }
   .ask .show-art:has([value="2d"]:checked) [data-art-for="2d"], .ask .show-art:has([value="3d"]:checked) [data-art-for="3d"], .ask .show-art:has([value="story"]:checked) [data-art-for="story"] { display: flex; }
-  /* Runde 5 (Marc, 03.12.2026): Art der Show als Karten mit der Form ihres Pakets (wie die Paketkarten der Preisseite: 2D Ring,
-     3D Kugel, 3D+ Torus, gezeichnet und bewegt von den Orbs in site.ts, bei reduzierter Bewegung still). Gewählt trägt die
-     Karte die Paketfarbe (--c); „Weiß ich noch nicht“ ist eine bewusste Wahl ohne Form. */
-  .ask .art-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2-5); }
-  .ask .art-card { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--space-1); padding: var(--space-3) var(--space-2) var(--space-3-5); border: 1px solid var(--line-strong); border-radius: var(--radius-12); background: var(--surface); text-align: center; cursor: pointer; transition: border-color var(--dur-control), background-color var(--dur-control), box-shadow var(--dur-control); }
-  .ask .art-card input { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-  .ask .art-card canvas { width: 3.75rem; height: 3.75rem; opacity: 0.62; transition: opacity var(--dur-control); }
-  .ask .art-q { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0.5rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-round); color: var(--faint); font: 400 var(--text-md)/1 var(--display); }
-  .ask .art-name { font: 500 var(--text-md)/1.15 var(--display); color: var(--text); }
-  .ask .art-card small { font-size: var(--text-label); line-height: 1.3; color: var(--faint); }
-  .ask .art-card.is-open .art-name { font: 400 var(--text-sm)/1.3 var(--body); color: var(--muted); text-wrap: balance; }
-  .ask .art-card:hover { border-color: var(--ink-subtle); }
-  .ask .art-card:hover canvas, .ask .art-card:has(:checked) canvas { opacity: 1; }
-  .ask .art-card:has(:checked) { border-color: var(--c, var(--text)); background: color-mix(in srgb, var(--c, var(--text)) 9%, var(--surface)); box-shadow: inset 0 0 0 1px var(--c, var(--text)); }
-  .ask .art-card:has(:checked) .art-name { color: var(--c, var(--text)); }
-  .ask .art-card:has(:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: 0.1875rem; }
-  .ask .art-cards:has([aria-invalid="true"]) .art-card { border-color: var(--bad); }
   /* Drohnenzahl, Budget, Richtpreis und Extras erscheinen erst nach der Wahl der Art (ohne :has() bleibt alles sichtbar) */
   .ask :is(.show-more, .show-extras) { display: grid; gap: var(--space-4-5); min-width: 0; }
   @supports selector(:has(*)) {
@@ -86,6 +69,9 @@
   .ask .note { color: var(--muted); }
   .ask .show-price { margin: calc(var(--space-2) * -1) 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
   .ask .show-price b { font-weight: 500; color: var(--text); }
+  /* Runde 6 (Marc, 03.12.2026): was die Extras zum Richtpreis beitragen, je eine eigene Zeile unter dem Satz („Inklusive 900 €
+     für Foto & Video.“, „Nach Aufwand dazu: …“); an den Pills selbst stehen keine Preise */
+  .ask .show-price-x { display: block; margin-top: var(--space-1); color: var(--faint); }
   .ask .show-price[hidden] { display: none; }
   .ask [data-extras-add] { justify-self: start; }
   .ask .opt-chip[hidden] { display: none; }
@@ -115,13 +101,18 @@
   .ask .cal table { width: 100%; min-width: 0; border-collapse: separate; border-spacing: 0.125rem; table-layout: fixed; }
   .ask .cal th, .ask .cal td { padding: 0; border: 0; vertical-align: middle; }
   .ask .cal th { padding: 0 0 var(--space-1-5); font: 400 var(--text-label)/1 var(--body); letter-spacing: 0; text-transform: none; color: var(--faint); text-align: center; }
-  .ask .cal td { height: 2.75rem; border-radius: var(--radius-round); text-align: center; font: 400 var(--text-base)/1 var(--body); font-variant-numeric: tabular-nums; color: var(--text); cursor: pointer; transition: background-color var(--dur-control); }
+  /* Runde 6 (Marc, 03.12.2026: „die Tageskreise sind Ellipsen“): die Zelle ist so breit, wie die Tabelle sie macht, also
+     nicht quadratisch. Den Kreis trägt ein Tag-Element mit fester Seitenlänge (aspect-ratio 1), die Zelle bleibt Gitterzelle
+     und Fokusziel. */
+  .ask .cal td { height: 2.75rem; text-align: center; font: 400 var(--text-base)/1 var(--body); font-variant-numeric: tabular-nums; color: var(--text); cursor: pointer; }
   .ask .cal td:empty { cursor: default; }
-  .ask .cal td[tabindex]:hover:not([aria-disabled="true"]):not([aria-selected="true"]) { background: var(--line-soft); }
-  .ask .cal td.is-today { box-shadow: inset 0 0 0 1px var(--accent); }
+  .ask .cal .cal-day { display: grid; place-items: center; width: min(2.5rem, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-round); transition: background-color var(--dur-control); }
+  .ask .cal td[tabindex]:hover:not([aria-disabled="true"]):not([aria-selected="true"]) .cal-day { background: var(--line-soft); }
+  .ask .cal td.is-today .cal-day { box-shadow: inset 0 0 0 1px var(--accent); }
   .ask .cal td[aria-disabled="true"] { color: rgb(var(--rgb-text) / 0.32); cursor: default; }
-  .ask .cal td[aria-selected="true"] { background: var(--text); color: var(--ground); }
-  .ask .cal td:focus-visible { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
+  .ask .cal td[aria-selected="true"] .cal-day { background: var(--text); color: var(--ground); }
+  .ask .cal td:focus-visible { outline: none; }
+  .ask .cal td:focus-visible .cal-day { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
   /* Runde 5: nach dem bestätigten Versand nur noch die Bestätigung, bis die Danke-Seite lädt (kein volles Formular mehr) */
   .ask.is-sent > :not(.form-status, .sent-next) { display: none; }
   .ask.is-sent .form-status { display: flex; gap: var(--space-3); align-items: flex-start; margin: 0; font: 500 var(--text-lg)/1.35 var(--display); color: var(--head); }
@@ -129,7 +120,7 @@
   .ask .sent-next { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-1-5); align-items: baseline; padding-left: calc(1.75rem + var(--space-3)); font-size: var(--text-sm); color: var(--muted); }
   .ask .sent-next[hidden] { display: none; }
   .ask .sent-next a { color: var(--text); text-decoration: underline; text-underline-offset: 0.1875rem; }
-  .ask .sent-bar { flex: 0 0 100%; height: 2px; margin-bottom: var(--space-1); border-radius: var(--radius-2); background: var(--line); overflow: hidden; }
+  .ask .sent-bar { flex: 0 0 100%; height: 0.125rem; margin-bottom: var(--space-1); border-radius: var(--radius-2); background: var(--line); overflow: hidden; }
   .ask .sent-bar::after { content: ""; display: block; height: 100%; background: var(--grad); transform-origin: left; animation: sent-bar var(--sent-delay, 2.4s) linear forwards; }
   @keyframes sent-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   html.motion-paused .ask .sent-bar { display: none; }
@@ -156,7 +147,6 @@
   }
   @media (--compact) {
     .ask .row2 { grid-template-columns: 1fr; }
-    .ask .art-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ask .step > .btn, .ask .actions { justify-self: stretch; }
     .ask .actions .btn { flex: 1 1 auto; }
   }

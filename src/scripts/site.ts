@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { REVEAL_MARGIN } from './reveal-point.js';
 import { whenNear } from './when-near.mjs';
+import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
 // Shared FlyingStars presentation; source: customer Vercel prototype.
 (() => {
   "use strict";
@@ -139,15 +140,9 @@ import { whenNear } from './when-near.mjs';
 
   // Laufband: die zweite Spur rendert LogoBar.astro (aria-hidden), Pause über .motion-paused in global.css
 
-  // dot figures (brand signature): ring / sphere / torus with n points
-  const GA = Math.PI * (3 - Math.sqrt(5));
-  const shapes = {
-    ring: (n) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0]; }),
-    sphere: (n) => Array.from({ length: n }, (_, i) => { const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), t = GA * i; return [Math.cos(t) * r * 0.95, y * 0.95, Math.sin(t) * r * 0.95]; }),
-    torus: (n) => { const p = [], U = 25, V = Math.round(n / U); for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) { const u = (i / U) * Math.PI * 2, v = (j / V) * Math.PI * 2 + i * 0.13; p.push([(0.68 + 0.28 * Math.cos(v)) * Math.cos(u), 0.28 * Math.sin(v), (0.68 + 0.28 * Math.cos(v)) * Math.sin(u)]); } return p.slice(0, n); },
-  };
+  // dot figures (brand signature): ring / sphere / torus with n points, shared with the inquiry sky (orb-shapes.js)
   const orbs = [...document.querySelectorAll("canvas[data-orb]")].map((c) => ({
-    c, x: c.getContext("2d"), kind: c.dataset.orb, pts: shapes[c.dataset.orb](+c.dataset.n), col: c.dataset.color.split(",").map(Number), vis: false,
+    c, x: c.getContext("2d"), kind: c.dataset.orb, pts: ORB_SHAPES[c.dataset.orb](+c.dataset.n), col: c.dataset.color.split(",").map(Number), vis: false,
   }));
   if (orbs.length) {
     // Die Schleife läuft nur, solange eine Kugel im Bild ist (vorher 60 Aufrufe pro Sekunde auf der ganzen Seite)
@@ -161,7 +156,7 @@ import { whenNear } from './when-near.mjs';
       if (o.c.width !== w || o.c.height !== h) { o.c.width = w; o.c.height = h; }
       const x = o.x; x.clearRect(0, 0, w, h);
       const s = Math.min(w, h) * 0.42, ox = w / 2, oy = h / 2;
-      const ay = o.kind === "ring" ? Math.sin(t * 0.5) * 0.7 : t * 0.4, tl = o.kind === "ring" ? 0.3 + Math.sin(t * 0.37) * 0.2 : o.kind === "torus" ? 0.6 : 0.3;
+      const { yaw: ay, tilt: tl } = orbView(o.kind, t);
       const ca = Math.cos(ay), sa = Math.sin(ay), ct = Math.cos(tl), st = Math.sin(tl);
       const proj = o.pts.map(([px, py, pz]) => { let X = px * ca + pz * sa, Z = -px * sa + pz * ca; const Y = py * ct - Z * st; Z = py * st + Z * ct; return [X, Y, Z]; }).sort((u, v) => u[2] - v[2]);
       for (const [X, Y, Z] of proj) {
@@ -170,7 +165,7 @@ import { whenNear } from './when-near.mjs';
         x.beginPath(); x.arc(ox + X * s * pr, oy - Y * s * pr, (0.55 + 1.1 * dep) * d, 0, 7); x.fill();
       }
     };
-    if (reduce) orbs.forEach((o) => draw(o, 0.8));
+    if (reduce) orbs.forEach((o) => draw(o, ORB_STILL_T));
 
   }
 

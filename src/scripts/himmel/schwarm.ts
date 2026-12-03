@@ -21,13 +21,17 @@ import { evenSubset } from '../show-geometry.js';
 import { textFormationAsync } from '../text-formation.js';
 import { INTRO_HOLD, introTexts, SKY, skyDate, START_COUNT } from './himmel-texte.js';
 import { FORM_OCCASION, HIMMEL_MOTIFS, occasionMotif } from './anlass-motiv.js';
+import { ORB_SHAPES, orbView, ORB_STILL_T } from '../orb-shapes.js';
 
-type Spec = { motif: string; budget?: number } | { figure: 'bokkenrijders' } | { text: string; count: number } | { burst: true } | { logo: number } | { seq: Spec[]; once?: boolean };
+type Orb = keyof typeof ORB_SHAPES;
+/** orb: Figur eines Pakets (Ring, Kugel, Torus) mit n Punkten in seiner Farbe; dragon: der Drachenkopf aus dem Konfigurator. */
+type Spec = { motif: string; budget?: number } | { figure: 'bokkenrijders' } | { text: string; count: number } | { burst: true } | { logo: number } | { orb: Orb; n: number; color: number[] } | { dragon: true } | { seq: Spec[]; once?: boolean };
 type Box = { x: number; y: number; w: number; h: number };
 type Place = 'head' | 'form';
 type React = (slot: Slot, on: (spec: Spec) => void) => void;
 /** pose: feste Ansicht eines räumlichen Bilds (Drehung yaw, Neigung pitch in rad) mit sanftem Hin-und-her-Schwenk (amp, period s). */
-interface Scene { id: string; n: number; pts: Float32Array; col: Uint8Array; rank: Float32Array; ax: number; ay: number; turn: boolean; pose?: { yaw: number; pitch: number; amp: number; period: number } }
+/** orb: dreht sich wie die Figur auf den Paketkarten (orbView: erst um die Hochachse, dann geneigt), Tiefe als Licht. */
+interface Scene { id: string; n: number; pts: Float32Array; col: Uint8Array; rank: Float32Array; ax: number; ay: number; turn: boolean; pose?: { yaw: number; pitch: number; amp: number; period: number }; orb?: Orb }
 /** Eine Bühne. up/tall: die Bühne darf bis up px über den Kopf wachsen (unten bündig mit dem Kopf), höchstens tall px hoch. deskOnly: spielt nur ab 900 px Breite. then: einmal je Besuch wird aus spec dieses Bild (Feuerwerk → Stern).
  *  when: spielt nur, wenn die Section es zulässt (z. B. keine eigene Formation darin). max: größte Bildbreite in px (kleines Motiv). */
 interface SlotDef { sel: string; place: Place; spec: Spec | ((host: HTMLElement) => Spec); deskOnly?: boolean; then?: Spec; react?: React; when?: (host: HTMLElement) => boolean; max?: number; folge?: boolean; up?: number; tall?: number }
@@ -43,7 +47,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const still = () => reducedMotion.matches || html().classList.contains('motion-paused');
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lang = () => (['de', 'en', 'nl'].includes(html().lang) ? html().lang : 'de') as 'de' | 'en' | 'nl';
-const idOf = (s: Spec): string => ('motif' in s ? `m:${s.motif}:${s.budget ?? N}` : 'figure' in s ? `f:${s.figure}` : 'text' in s ? `t:${s.text}:${s.count}` : 'burst' in s ? 'burst' : 'logo' in s ? `l:${s.logo}` : `q:${s.seq.map(idOf).join('+')}`);
+const idOf = (s: Spec): string => ('motif' in s ? `m:${s.motif}:${s.budget ?? N}` : 'figure' in s ? `f:${s.figure}` : 'text' in s ? `t:${s.text}:${s.count}` : 'burst' in s ? 'burst' : 'logo' in s ? `l:${s.logo}` : 'orb' in s ? `o:${s.orb}:${s.n}` : 'dragon' in s ? 'drache' : `q:${s.seq.map(idOf).join('+')}`);
 
 /** 02.12. (Marc): das im Konfigurator angehängte Logo als Formation über dem Formular. Die Punkte legt logo-inquiry.mjs
  *  unter diesem Schlüssel ab (y nach unten, Farben 0–255), 30 Minuten wie der Anhang selbst. */
@@ -62,6 +66,8 @@ type Motif = { dimension: string; base?: string; variants: Array<{ id: string; p
 /** Katalogmotive, dazu die vorberechneten Motive des Himmels (Kölner Dom für Gemeinden, anlass-motiv.js). */
 const MOTIFS: Record<string, Motif> = { ...(catalog as unknown as { motifs: Record<string, Motif> }).motifs, ...(HIMMEL_MOTIFS as Record<string, Motif>) };
 const scenes = new Map<string, Promise<Scene>>();
+/** Akt des Drachenkopfs, dessen Startbild der Himmel zeigt (drache.js: 0 zeichnet sich im Profil), und seine Punktzahl. */
+const DRAGON_BEAT = 0, DRAGON_N = 160;
 
 function finish(id: string, raw: number[][], colors: (i: number, x: number) => number[], extra: Partial<Scene>): Scene {
   const n = raw.length;
@@ -136,6 +142,24 @@ async function build(spec: Spec, id: string): Promise<Scene> {
     // gleichmäßig auf den Schwarm ausgedünnt (ein Logo über 300 Drohnen zeigt seine Kontur mit weniger Punkten)
     const raw = evenSubset(sky.pts.map(([x, y, r, g, b]) => [x, -y, 0, r, g, b]), N) as number[][];
     return finish(id, raw, (i) => lit(raw[i][3], raw[i][4], raw[i][5]), {});
+  }
+  if ('orb' in spec) {
+    // Runde 6 des Formulars (Marc, 03.12.2026): die Art der Show als Figur ihres Pakets, dieselben Punkte wie auf den
+    // Paketkarten (orb-shapes.js). Ausmaß als Kugel (ax = ay = 1), damit die drehende Figur in jeder Lage in die Bühne passt.
+    const raw = ORB_SHAPES[spec.orb](spec.n);
+    const sc = finish(id, raw, () => spec.color, { orb: spec.orb });
+    const half = Math.max(...raw.map((p) => Math.hypot(p[0], p[1], p[2])));
+    for (let i = 0; i < sc.pts.length; i++) sc.pts[i] = raw[Math.floor(i / 3)][i % 3] / half;
+    sc.ax = 1; sc.ay = 1;
+    return sc;
+  }
+  if ('dragon' in spec) {
+    // „Weiß ich noch nicht“: der aztekische Drachenkopf aus dem Konfigurator (scenes/catalog-3d/drache.js, 3D+), erst bei dieser
+    // Wahl nachgeladen. Im Profil, wie er sich zeichnet, gleichmäßig ausgedünnt: Mit 300 Drohnen auf gut 130 px Höhe verschmolzen
+    // die Punkte zu einem hellen Knäuel, mit DRAGON_N steht er so dicht wie die Katalogmotive. Ruhiger Schwenk wie die Maske.
+    const { builders } = await import('../scenes/catalog-3d/drache.js');
+    const raw = evenSubset((builders.dragonHead(N).beats[DRAGON_BEAT].pts as number[][]).map(([x, y, z, r, g, b]) => [x, y, z, r, g, b]), DRAGON_N) as number[][];
+    return finish(id, raw, (i) => lit(raw[i][3], raw[i][4], raw[i][5]), { pose: { yaw: 0, pitch: 0, amp: 0.14, period: 9 } });
   }
   if ('figure' in spec) {
     // Kundenformation aus einer echten Show (Maske der Bokkenrijders, 600 Punkte, räumlich), gleichmäßig auf den Schwarm
@@ -318,7 +342,8 @@ class Himmel {
     for (const slot of this.slots) near.observe(slot.host);
     const refresh = () => { this.layout(true); };
     // Body-Änderungen können Bühnen verschieben. Ein Akkordeon unterhalb der Bühnen ändert ihre Geometrie nicht.
-    const sizes = new ResizeObserver(() => this.layout());
+    // Wird die Seite kürzer, verankert der nächste Frame die Fläche neu (anchor), damit sie nicht über den Footer ragt
+    const sizes = new ResizeObserver(() => { this.layout(); this.kick(); });
     sizes.observe(document.body);
     for (const { host } of this.slots) sizes.observe(host);
     this.sy = scrollY;
@@ -414,7 +439,10 @@ class Himmel {
    *  heißt nur transform; neu angelegt wird eine Fläche allein bei neuer Pixelgröße. crisp: auch die Flugfläche in voller
    *  Pixeldichte (stehende Fassung bei Pause und reduzierter Bewegung). */
   anchor(wide = true, crisp = false): boolean {
-    const vh = innerHeight, w = html().clientWidth, doc = Math.max(html().scrollHeight, vh), full = Math.min(1.5, devicePixelRatio || 1);
+    // Seitenlänge aus dem Fluss (body), nicht aus scrollHeight: scrollHeight zählt die eigene Fläche mit. Wurde die Seite beim
+    // schnellen Scrollen kürzer (Inhalte darüber ändern ihre Höhe), hielt die Fläche das Dokument sonst bis zu 500 px über den
+    // Footer hinaus offen, ohne je zurückzugehen (Marc, 03.12.2026: „über den Footer hinaus scrollen“, WebKit gemessen 477 px).
+    const vh = innerHeight, w = html().clientWidth, doc = Math.max(document.body.offsetHeight, vh), full = Math.min(1.5, devicePixelRatio || 1);
     const a = this.active?.box;
     const f = !wide && a && a.w ? this.stand : this.fly, prev = this.sf;
     let L: number, T: number, W: number, H: number;
@@ -477,6 +505,16 @@ class Himmel {
     const po = sc.pose, swing = po && !stop ? po.amp * Math.sin((performance.now() / 1000 / po.period) * Math.PI * 2) : 0;
     const yaw = look + (sc.turn && !stop ? this.spin : 0) + (po ? po.yaw + swing : 0), c = Math.cos(yaw), s = Math.sin(yaw);
     const pc = Math.cos(po?.pitch ?? 0), ps = Math.sin(po?.pitch ?? 0);
+    if (sc.orb) {
+      // Figur eines Pakets: Drehung und Neigung wie auf den Paketkarten (orbView), dazu der Blickwinkel beim Vorbeiscrollen
+      const v = orbView(sc.orb, stop ? ORB_STILL_T : performance.now() / 1000), oc = Math.cos(v.yaw + look), os = Math.sin(v.yaw + look), tc = Math.cos(v.tilt), ts = Math.sin(v.tilt);
+      for (let i = 0; i < N; i++) {
+        const j = (i < sc.n ? i : i % sc.n) * 3, X0 = sc.pts[j], Y0 = sc.pts[j + 1], Z0 = sc.pts[j + 2];
+        const xr = X0 * oc + Z0 * os, z1 = -X0 * os + Z0 * oc, Y = Y0 * tc - z1 * ts, zr = Y0 * ts + z1 * tc, p = 1 / (1 - zr * 0.16);
+        this.tx[i] = cx + xr * S * p; this.ty[i] = cy - Y * S * p; this.tz[i] = zr;
+      }
+      return;
+    }
     for (let i = 0; i < N; i++) {
       const j = (i < sc.n ? i : i % sc.n) * 3, X = sc.pts[j], Y0 = sc.pts[j + 1], Z0 = sc.pts[j + 2], Y = Y0 * pc - Z0 * ps, Z = Y0 * ps + Z0 * pc;
       const xr = X * c + Z * s, zr = -X * s + Z * c, p = 1 / (1 - zr * 0.16);
@@ -585,7 +623,8 @@ class Himmel {
     // Viertel des Radius, am Schriftzug rund 13 px); zurück federt sie kritisch gedämpft, ohne Nachschwingen
     const K = 5, C = 2 * Math.sqrt(K), reach = clamp(Math.min(slot.box.w, slot.box.h) * 0.32, 44, 84), most = reach * 0.3, push = 1600 * (reach / 84), lim = most * 1.2;
     for (let i = 0; i < N; i++) {
-      const lit = i < sc.n ? 0.86 + 0.14 * (this.tz[i] + 1) / 2 : 0;
+      // Figuren der Pakete zeigen ihre Tiefe im Licht wie auf den Paketkarten (hinten matt), sonst kaum Unterschied
+      const lit = i < sc.n ? (sc.orb ? 0.3 + 0.7 * (this.tz[i] + 1) / 2 : 0.86 + 0.14 * (this.tz[i] + 1) / 2) : 0;
       let bright = lit;
       this.cw[i] = 1;
       if (flying) {
@@ -628,7 +667,7 @@ class Himmel {
     // in Bewegung, solange der Zeiger nahe ist oder eine Drohne noch zurückschwingt
     if (P && P.x > slot.box.x - 120 && P.x < slot.box.x + slot.box.w + 120 && P.y > slot.box.y - 120 && P.y < slot.box.y + slot.box.h + 120) busy = true;
     if (stir > 0.05) busy = true;
-    if (!busy) busy = sc.turn || !!sc.pose || (wave > -0.3 && wave < 1.35) || (!!sq && !done) || (!!slot.def.then && !slot.turned);
+    if (!busy) busy = sc.turn || !!sc.pose || !!sc.orb || (wave > -0.3 && wave < 1.35) || (!!sq && !done) || (!!slot.def.then && !slot.turned);
     if (busy) this.kick(); else { const wait = (9 - (since % 9)) * 1000; setTimeout(() => this.kick(), Math.min(wait, 9000)); }
   }
 
@@ -745,17 +784,27 @@ const packs: React = (slot, on) => {
 
 const clean = (v: string, max = 24) => v.replace(/[^\p{L}\p{N} .&-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-/** Formular: Anlass → Motiv, Ort → der Name am Himmel, Datum → Datum und Countdown, Paket → Drohnenzahl, Absenden → Dank. */
+/** Formular: Anlass → Motiv, Ort → der Name am Himmel, Datum → Datum und Countdown, Art der Show → ihre Figur, Absenden → Dank.
+ *  Die letzte Eingabe bestimmt das Bild; Ort und Datum gehen vor, solange sie stehen (wer tippt, sieht sein Wort). */
 const form: React = (slot, on) => {
   const f = slot.host as HTMLFormElement;
   // Art der Show → Drohnenzahl am Himmel (2D 100, 3D 200, 3D+ 300; 02.12. statt des Pakets)
   const count = () => ({ '2d': 100, '3d': 200, story: 300 } as Record<string, number>)[(f.querySelector<HTMLInputElement>('input[name="art"]:checked')?.value ?? '')] ?? 200;
   // Ruhebild: das angehängte Logo, sonst EURE SHOW
   const rest = (): Spec => { const sky = logoSky(); return sky ? { logo: sky.at } : { text: SKY[lang()].start, count: START_COUNT }; };
-  let lastText = '', lastMotif: string | null = null, after = '', t = 0, ort = '';
+  let lastText = '', lastMotif: string | null = null, lastArt: Spec | null = null, after = '', t = 0, ort = '';
+  // Runde 6 des Formulars (Marc, 03.12.2026): Art der Show → die Figur ihres Pakets wie auf den Paketkarten (2D Ring, 3D
+  // Kugel, 3D+ Torus; Figur, Punktzahl und Farbe stehen am Feld, ContactForm.astro). „Weiß ich noch nicht“ → der Drachenkopf
+  // aus dem Konfigurator. Keine Beschriftung am Bild.
+  const artSpec = (el: HTMLInputElement): Spec | null => {
+    if (el.value === 'offen') return { dragon: true };
+    const { orb, orbN, orbColor } = el.dataset;
+    return orb && orb in ORB_SHAPES && orbN && orbColor ? { orb: orb as Orb, n: Math.min(N, Number(orbN)), color: orbColor.split(',').map(Number) } : null;
+  };
   const word = (text: string): Spec => ({ text, count: Math.min(innerWidth < 700 ? 110 : N, Math.max(innerWidth < 700 ? 0 : count(), text.replace(/\s/g, '').length * 12)) });
   const show = () => {
     if (lastText) on(after ? { seq: [word(lastText), word(after)] } : word(lastText));
+    else if (lastArt) on(lastArt);
     else if (lastMotif) on({ motif: lastMotif, budget: count() < 300 ? Math.max(count(), 160) : 300 });
     else on(rest());
   };
@@ -763,8 +812,13 @@ const form: React = (slot, on) => {
     const el = e.target as HTMLInputElement;
     // Wer etwas eingibt, beendet den Auftakt sofort (beim Ort wartet das Bild sonst noch 520 ms auf die Eingabe)
     if ('seq' in slot.spec && slot.spec.once) on(rest());
-    if (el.name === 'anlass') { lastMotif = FORM_OCCASION[el.value as keyof typeof FORM_OCCASION] ?? occasionMotif(el.closest('label')?.textContent ?? '') ?? 'stern'; lastText = ''; after = ''; show(); }
-    else if (el.name === 'art') show();
+    if (el.name === 'anlass') { lastMotif = FORM_OCCASION[el.value as keyof typeof FORM_OCCASION] ?? occasionMotif(el.closest('label')?.textContent ?? '') ?? 'stern'; lastText = ''; after = ''; lastArt = null; show(); }
+    else if (el.name === 'art') {
+      // Klick feuert input und change; die Umstellung 2D → 3D ab 400 Drohnen (contact.ts) meldet sich mit input
+      const next = el.checked ? artSpec(el) : null;
+      if (!next || (!lastText && lastArt && idOf(lastArt) === idOf(next))) return;
+      lastArt = next; lastText = ''; after = ''; show();
+    }
     // Nur echte Änderungen: Das change-Ereignis beim Verlassen des Felds würde sonst ein danach gewähltes Datum überschreiben
     else if (el.name === 'ort' && el.value !== ort) { ort = el.value; clearTimeout(t); t = window.setTimeout(() => { lastText = clean(el.value, 18); after = ''; show(); }, 520); }
     else if (el.name === 'datum' && el.value) { const [y, mo, d] = el.value.split('-'); if (y && mo && d) {
@@ -778,7 +832,7 @@ const form: React = (slot, on) => {
   f.addEventListener('input', h); f.addEventListener('change', h);
   // Ein Logo kommt dazu (Konfigurator auf derselben Seite) oder fällt weg (Kachel entfernt): solange niemand Ort, Datum oder
   // Anlass gewählt hat, steht es am Himmel
-  window.addEventListener('flyingstars:logo-inquiry', () => { if (!lastText && !lastMotif) show(); });
+  window.addEventListener('flyingstars:logo-inquiry', () => { if (!lastText && !lastMotif && !lastArt) show(); });
 };
 
 /* ---------- Bühnenplan ---------- */

@@ -2,7 +2,10 @@
 // Konfigurator, und der Endpoint prüft die Mindestzahl je Art. node --experimental-strip-types --test src/scripts/contact-show.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SHOW_ARTS, artMin, dronesAfterArtChange, commitDrones, showBudget, droneStops, DRONES_MAX, TWO_D_LIMIT } from '../content/show-packages.ts';
+import { SHOW_ARTS, SHOW_PACKAGES, ART_TIER, artMin, dronesAfterArtChange, commitDrones, showBudget, showArtPrice, extrasBreakdown, droneStops, DRONES_MAX, TWO_D_LIMIT } from '../content/show-packages.ts';
+import { ORB_SHAPES, orbView } from './orb-shapes.js';
+import { getPackageDetails } from '../content/package-details.ts';
+import { createTranslator } from '../i18n/ui.mjs';
 import { INQUIRY_ART_MIN } from '../content/inquiry.mjs';
 import { contactPost } from '../../functions/api/contact.ts';
 
@@ -51,4 +54,38 @@ test('Endpoint prüft die Mindestzahl je Art auch ohne JavaScript', async () => 
   assert.equal(low.status, 400);
   assert.match((await low.json()).detail, /3D\+ Show braucht mindestens 300 Drohnen/);
   for (const [art, drohnen] of [['3d', '200'], ['story', '300'], ['2d', '100'], ['offen', '100']]) assert.equal((await post({ art, drohnen })).status, 200, `${art} ${drohnen}`);
+});
+
+// Runde 6 (Marc, 03.12.2026)
+test('Zeilen unter dem Richtpreis: dieselben Beträge wie showBudget, übrige Extras nach Aufwand in Auswahlreihenfolge', () => {
+  const picks = ['express', 'film', 'behoerden', 'kontrollzone'];
+  const { fixed, floor, effort } = extrasBreakdown(picks);
+  assert.deepEqual(fixed, [{ id: 'film', amount: 900 }]);
+  assert.equal(floor, null);
+  assert.deepEqual(effort, ['express', 'behoerden', 'kontrollzone']);
+  // der „inklusive“-Betrag ist genau das, was showBudget dazurechnet
+  assert.equal(showBudget('3d', 200, picks) - showArtPrice('3d', 200), fixed[0].amount);
+  assert.equal(extrasBreakdown(['indoor']).floor?.amount, showBudget('2d', 100, ['indoor']));
+  assert.deepEqual(extrasBreakdown([]), { fixed: [], floor: null, effort: [] });
+});
+
+test('Extra film heißt in Formular und Konfigurator gleich („Foto & Video“), nie „Rohaufnahmen“', () => {
+  for (const locale of ['de', 'en', 'nl']) {
+    const film = getPackageDetails(locale).EXTRAS.find((x) => x.id === 'film');
+    assert.equal(film.short, createTranslator(locale)('preise.up.film'), locale);
+    assert.doesNotMatch(film.short, /Roh|Raw|Ruw|Aftermovie/i, locale);
+  }
+});
+
+test('Himmel über dem Formular: jede Art hat die Figur ihres Pakets mit seiner Drohnenzahl (Ring, Kugel, Torus)', () => {
+  assert.deepEqual(SHOW_ARTS.map((a) => SHOW_PACKAGES[ART_TIER[a]].orb), ['ring', 'sphere', 'torus']);
+  for (const art of SHOW_ARTS) {
+    const { orb, base } = SHOW_PACKAGES[ART_TIER[art]];
+    const pts = ORB_SHAPES[orb](base);
+    assert.equal(pts.length, base, `${art}: ${orb}`);
+    assert.ok(pts.every((p) => p.length === 3 && p.every(Number.isFinite) && Math.hypot(...p) <= 1), `${art}: Punkte im Einheitsraum`);
+  }
+  // Ring schwenkt, Kugel und Torus drehen sich stetig
+  assert.notEqual(orbView('torus', 1).yaw, orbView('torus', 2).yaw);
+  assert.ok(Math.abs(orbView('ring', 100).yaw) <= 0.7);
 });
