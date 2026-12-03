@@ -6,6 +6,9 @@ export const INQUIRY_PACKAGES=[...PACKAGE_NAMES,'offen'];
 /** 02.12. (Marc): das Formular fragt nach Art der Show statt nach dem Paket (Werte wie im Konfigurator, show-packages.ts). */
 export const INQUIRY_ARTS=['2d','3d','story','offen'];
 const PACKAGE_ART={SPARK:'2d',HORIZON:'3d',ODYSSEY:'story'};
+/** Mindestdrohnen je Art der Show (2D 100, 3D 200, 3D+ 300): Einstieg des Pakets, das die Art einführt. Dieselben Werte wie
+ * artMin() in show-packages.ts (Wächter: src/scripts/contact-show.test.mjs); hier ohne TS, damit der Endpoint sie prüfen kann. */
+export const INQUIRY_ART_MIN=Object.fromEntries(Object.entries(PACKAGE_ART).map(([name,art])=>[art,packageData[name].base]));
 export const EXTRA_IDS=['express','film','behoerden','kontrollzone','schweiz','indoor'];
 export const INQUIRY_LIMITS={name:120,email:200,message:5000,extra:200,body:64*1024,fields:40,extras:10,extraId:30,dronesMin:100,dronesMax:1000,budgetMax:10000000,skyText:60,summary:600};
 /** URL input is untrusted. Only actual form identities and bounded plain text reach the DOM. */

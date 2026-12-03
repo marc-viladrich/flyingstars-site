@@ -6,7 +6,7 @@ import {CONTACT} from '../people';
 import SectionHead from '../SectionHead.astro';
 import { forPath } from '../../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
-import { SHOW_ARTS, artMin, DRONES_MIN, DRONES_MAX, type ShowArt } from '../../content/show-packages';
+import { SHOW_ARTS, SHOW_PACKAGES, ART_TIER, artMin, DRONES_MIN, DRONES_MAX } from '../../content/show-packages';
 import { getPackageDetails } from '../../content/package-details';
 const { EXTRAS } = getPackageDetails(forPath(Astro.url.pathname).locale);
 // Anfrage wie in der Designsprache-Probe (Studie 8): Headline oben bündig mit dem Formular, darunter Satz, Gesichter
@@ -26,7 +26,9 @@ const occasions = formOccasions(forPath(Astro.url.pathname).locale);
 const pageOccasion = occasionForPath(Astro.url.pathname, forPath(Astro.url.pathname).locale);
 // 02.12. (Marc): statt „Welches Paket?“ Art der Show, Drohnenzahl und Budget, wie im Konfigurator. Je Art stehen ihre drei
 // Merkmale darunter (dieselben wie in der Preisbox); ohne JavaScript per :has(), vorbelegt von src/scripts/contact.ts.
-const arts: [string,string][] = [...SHOW_ARTS.map((a) => [a, t(`preise.art.${a}`)] as [string,string]), ['offen', t('contactform.notSureYet')]];
+// Runde 5 (03.12., Marc): die Arten als Karten mit der Form ihres Pakets wie auf der Preisseite (2D Ring, 3D Kugel, 3D+
+// Torus; gezeichnet von den Orbs in src/scripts/site.ts, also ohne eigenes Skript), Pflichtfeld mit „Weiß ich noch nicht“.
+const arts = SHOW_ARTS.map((a) => { const p = SHOW_PACKAGES[ART_TIER[a]]; return { value: a, label: t(`preise.art.${a}`), orb: p.orb, color: p.color.join(','), n: p.base, min: artMin(a) }; });
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
 ---
 <section aria-labelledby="anfrage-h" class="section alt" id="anfrage">
@@ -58,43 +60,54 @@ const arts: [string,string][] = [...SHOW_ARTS.map((a) => [a, t(`preise.art.${a}`
           </div>
           <div class="field">
             <label class="lbl" for="f-datum">{t('contactform.whenShouldItFly')}</label>
-            <input id="f-datum" name="datum" type="date" data-msg={t('contactform.pleaseChooseADateOrSelectNotDecidedYet')} />
+            <div class="date-box" data-date-box><input id="f-datum" name="datum" type="date" data-msg={t('contactform.pleaseChooseADateOrSelectNotDecidedYet')} data-msg-past={t('contactform.dateInPast')} /></div>
             <label class="hint check"><input type="checkbox" name="datum-offen" value="ja" data-date-open /> {t('contactform.notDecidedYet')}</label>
             <span class="err" data-err-for="datum" role="alert"></span>
           </div>
         </div>
         <div class="field show-art">
-          <span class="lbl" id="art-label">{t('preise.art')} <em>{t('contactform.optional')}</em></span>
-          <div aria-labelledby="art-label" aria-describedby="art-points" class="chips" role="radiogroup">
-            {arts.map(([value, label]) => <label><input name="art" type="radio" value={value} data-art-min={value === 'offen' ? undefined : artMin(value as ShowArt)} /><span>{label}</span></label>)}
+          <span class="lbl" id="art-label">{t('preise.art')}</span>
+          <div aria-labelledby="art-label" aria-describedby="art-points" class="art-cards" role="radiogroup">
+            {arts.map((a) => <label class="art-card" style={`--c:rgb(${a.color})`}><input name="art" type="radio" value={a.value} required data-art-min={a.min} data-msg={t('contactform.artRequired')} /><canvas data-orb={a.orb} data-color={a.color} data-n={a.n} aria-hidden="true"></canvas><span class="art-name">{a.label}</span><small>{t('contactform.artFrom', { n: a.min })}</small></label>)}
+            <label class="art-card is-open"><input name="art" type="radio" value="offen" required data-msg={t('contactform.artRequired')} /><span class="art-q" aria-hidden="true">?</span><span class="art-name">{t('contactform.notSureYet')}</span></label>
           </div>
+          <span class="err" data-err-for="art" role="alert"></span>
           <div class="art-points" id="art-points" aria-live="polite">
             {SHOW_ARTS.map((a) => <ul data-art-for={a}>{[1, 2, 3].map((i) => <li>{t(`preise.artItem.${a}.${i}`)}</li>)}</ul>)}
           </div>
         </div>
-        <div class="row2">
-          <div class="field">
-            <label class="lbl" for="f-drohnen">{t('contactform.drones')} <em>{t('contactform.optional')}</em></label>
-            <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} max={DRONES_MAX} data-msg={t('contactform.dronesRange', { min: DRONES_MIN, max: DRONES_MAX })} />
-            <span class="err" data-err-for="drohnen" role="alert"></span>
+        {/* Runde 5 (Marc, 03.12.2026): Drohnenzahl, Budget und Extras erst nach der Wahl der Art (ohne JavaScript per :has()).
+             Drohnenzahl und Budget sind dann aus der Logik des Konfigurators vorbelegt, als Platzhalter, nicht als Wert; der
+             Richtpreis steht als ganzer Satz darunter und folgt Art, Drohnenzahl und Extras. Extras gehören hierher, weil
+             sie den Richtpreis ändern; eingeklappt hinter einem Knopf wie die optionalen Angaben im zweiten Schritt. */}
+        <div class="show-more" data-show-more>
+          <div class="row2">
+            <div class="field">
+              <label class="lbl" for="f-drohnen">{t('contactform.drones')} <em>{t('contactform.optional')}</em></label>
+              <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} max={DRONES_MAX} aria-describedby="f-drohnen-note show-price" data-msg={t('contactform.dronesRange', { min: DRONES_MIN, max: DRONES_MAX })} />
+              <span class="hint note" id="f-drohnen-note" aria-live="polite"></span>
+              <span class="err" data-err-for="drohnen" role="alert"></span>
+            </div>
+            <div class="field">
+              <label class="lbl" for="f-budget">{t('contactform.budget')} <em>{t('contactform.optional')}</em></label>
+              <input id="f-budget" name="budget" type="text" maxlength={INQUIRY_LIMITS.extra} aria-describedby="show-price" />
+            </div>
           </div>
-          <div class="field">
-            <label class="lbl" for="f-budget">{t('contactform.budget')} <em>{t('contactform.optional')}</em></label>
-            <input id="f-budget" name="budget" type="text" maxlength={INQUIRY_LIMITS.extra} aria-describedby="f-budget-hint" />
-            <span class="hint" id="f-budget-hint">{t('contactform.budgetHint')}</span>
+          <p class="show-price" id="show-price" data-show-price hidden></p>
+        </div>
+        {/* Extras eigener Block: erscheinen mit der Art oder sofort, wenn die Preisseite welche vorbelegt hat */}
+        <div class="show-extras" data-show-extras>
+          <button class="opt-chip" type="button" data-extras-add aria-controls="extras-field" aria-expanded="false" hidden><span aria-hidden="true">+</span> {t('contactform.addExtras')}</button>
+          <div class="field extras-field" id="extras-field" data-extras-field>
+            <span class="lbl" id="extras-label">{t('contactform.extras')} <em>{t('contactform.optional')}</em></span>
+            <div aria-labelledby="extras-label" class="chips" role="group">
+              {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} /><span>{x.short}</span></label>)}
+            </div>
           </div>
         </div>
         {/* Runde 28: das im Konfigurator übernommene Logo als Angabe zur Show, im ersten Schritt nach dem Paket; Inhalt
              zeichnet logo-inquiry-form.ts. Gesendet wird erst mit der Anfrage. */}
         <div class="field logo-att" data-logo-inquiry hidden aria-live="polite"></div>
-        {/* Extras von der Preisseite (?extras=express,film): erscheint nur, wenn dort welche gewählt wurden, damit der erste
-             Schritt sonst kurz bleibt; dann abwählbar und ergänzbar (Marc, 01.11.2026) */}
-        <div class="field" data-extras-field hidden>
-          <span class="lbl" id="extras-label">Extras <em>{t('contactform.optional')}</em></span>
-          <div aria-labelledby="extras-label" class="chips" role="group">
-            {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} /><span>{x.short}</span></label>)}
-          </div>
-        </div>
         <button class="btn primary" data-next type="button" hidden>{t('contactform.next')}</button>
       </fieldset>
       <fieldset class="step" data-step>
@@ -118,6 +131,7 @@ const arts: [string,string][] = [...SHOW_ARTS.map((a) => [a, t(`preise.art.${a}`
         <div aria-hidden="true" class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1" /></label></div>
       </fieldset>
       <p class="form-status" data-form-status data-load-error={t('contact.valuePleaseTryAgainLaterOrEmailTeamFlyingstarsArt', { email:CONTACT.email, v0: t('contact.deliveryFailed') })} role="status" tabindex="-1"></p>
+      <div class="sent-next" data-sent-next hidden><span class="sent-bar" aria-hidden="true"></span><span>{t('contactform.sentNext')}</span> <a href={localHref('/danke/')}>{t('contactform.sentNow')}</a></div>
     </form>
   </div>
 </section>

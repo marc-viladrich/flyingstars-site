@@ -754,11 +754,6 @@
     "en": "Budget",
     "nl": "Budget"
   },
-  "contactform.budgetHint": {
-    "de": "Richtwert nach Art der Show und Drohnenzahl, netto zzgl. Anfahrt. Ihr könnt ihn gern ändern.",
-    "en": "Guide price for this type of show and number of drones, net, plus travel. Feel free to change it.",
-    "nl": "Richtprijs voor dit soort show en aantal drones, netto, exclusief reiskosten. Pas hem gerust aan."
-  },
   "contactform.optional": {
     "de": "optional",
     "en": "optional",
@@ -5945,5 +5940,85 @@
   "cornerstone.feuerwerk.photoMark": {"de": "Ein rotes Markenzeichen aus Drohnen am Abendhimmel.", "en": "A red brand mark made of drones in the evening sky.", "nl": "Een rood merkteken van drones aan de avondhemel."},
   "cornerstone.feuerwerk.photoLettering": {"de": "Der Schriftzug PKE aus blauen Drohnen vor Wolken.", "en": "The letters PKE formed by blue drones against clouds.", "nl": "De letters PKE gevormd door blauwe drones tegen de wolken."},
   "cornerstone.feuerwerk.photoAnniversary": {"de": "Der Schriftzug „seit 1826“ aus weißen Drohnen in der Dämmerung.", "en": "The words “seit 1826” (since 1826) formed by white drones at dusk.", "nl": "De woorden ‘seit 1826’ (sinds 1826) gevormd door witte drones in de schemering."},
-  "cornerstone.feuerwerk.photoAdsCaption": {"de": "Markenzeichen, Schriftzug und Jubiläum am Himmel.", "en": "A brand mark, lettering and an anniversary in the sky.", "nl": "Een merkteken, een woordmerk en een jubileum aan de hemel."}
+  "cornerstone.feuerwerk.photoAdsCaption": {"de": "Markenzeichen, Schriftzug und Jubiläum am Himmel.", "en": "A brand mark, lettering and an anniversary in the sky.", "nl": "Een merkteken, een woordmerk en een jubileum aan de hemel."},
+  "contactAPI.dronesForArt": {
+    "de": "Eine {art} braucht mindestens {n} Drohnen.",
+    "en": "A {art} needs at least {n} drones.",
+    "nl": "Een {art} heeft minstens {n} drones nodig."
+  },
+  "contactform.artRequired": {
+    "de": "Bitte wählt eine Art der Show, gern auch „Weiß ich noch nicht“.",
+    "en": "Please choose a type of show, or “Not sure yet”.",
+    "nl": "Kies een soort show, of „Dat weten we nog niet“."
+  },
+  "contactform.artFrom": {
+    "de": "ab {n} Drohnen",
+    "en": "from {n} drones",
+    "nl": "vanaf {n} drones"
+  },
+  "contactform.guidePrice": {
+    "de": "Richtpreis für eine {art} mit {n} Drohnen: {price} netto, zzgl. Anfahrt.",
+    "en": "Guide price for a {art} with {n} drones: {price} net, plus travel.",
+    "nl": "Richtprijs voor een {art} met {n} drones: {price} netto, exclusief reiskosten."
+  },
+  "contactform.guidePriceEffort": {
+    "de": "Weitere Extras rechnen wir nach Aufwand.",
+    "en": "Other extras are priced based on scope.",
+    "nl": "Overige extra's rekenen we op basis van omvang."
+  },
+  "contactform.dronesRaised": {
+    "de": "Eine {art} beginnt bei {n} Drohnen, darum steht hier jetzt {n}.",
+    "en": "A {art} starts at {n} drones, so we've entered {n}.",
+    "nl": "Een {art} begint bij {n} drones, daarom staat hier nu {n}."
+  },
+  "contactform.dronesMax": {
+    "de": "Mehr als {n} Drohnen? Schreibt es uns gern in die Nachricht. Bis dahin steht hier {n}.",
+    "en": "More than {n} drones? Just tell us in your message. For now we've entered {n}.",
+    "nl": "Meer dan {n} drones? Zet het gerust in jullie bericht. Voorlopig staat hier {n}."
+  },
+  "contactform.addExtras": {
+    "de": "Extras wie Foto & Video oder Indoor",
+    "en": "Extras such as photo & video or indoor",
+    "nl": "Extra's zoals foto & video of indoor"
+  },
+  "contactform.extras": {
+    "de": "Extras",
+    "en": "Extras",
+    "nl": "Extra's"
+  },
+  "contactform.openCalendar": {
+    "de": "Kalender öffnen",
+    "en": "Open calendar",
+    "nl": "Kalender openen"
+  },
+  "contactform.chooseDate": {
+    "de": "Datum wählen",
+    "en": "Choose a date",
+    "nl": "Kies een datum"
+  },
+  "contactform.prevMonth": {
+    "de": "Vorheriger Monat",
+    "en": "Previous month",
+    "nl": "Vorige maand"
+  },
+  "contactform.nextMonth": {
+    "de": "Nächster Monat",
+    "en": "Next month",
+    "nl": "Volgende maand"
+  },
+  "contactform.dateInPast": {
+    "de": "Dieses Datum liegt in der Vergangenheit.",
+    "en": "This date is in the past.",
+    "nl": "Deze datum ligt in het verleden."
+  },
+  "contactform.sentNext": {
+    "de": "Gleich geht es weiter zur Bestätigung.",
+    "en": "Taking you to the confirmation page.",
+    "nl": "We gaan zo door naar de bevestiging."
+  },
+  "contactform.sentNow": {
+    "de": "Jetzt weiter",
+    "en": "Continue now",
+    "nl": "Nu verder"
+  }
 }

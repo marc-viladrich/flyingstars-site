@@ -40,9 +40,9 @@ test('Festpaket direkt anfragen und im Preisformular wiederfinden', async ({ pag
   await expect(page).toHaveURL(url => url.pathname === pricing && url.hash === '#anfrage');
   // 02.12.: das Formular fragt nach Art der Show, Drohnenzahl und Budget; das Paket setzt alle drei
   const form = page.locator('#inquiry-form');
-  await expect(form.getByRole('radio', { name: '3D+', exact: true })).toBeChecked();
+  await expect(form.getByRole('radio', { name: /^3D\+/ })).toBeChecked(); // Runde 5: Karte „3D+ ab 300 Drohnen“
   await expect(form.locator('[name=drohnen]')).toHaveValue('300');
-  await expect(form.locator('[name=budget]')).toHaveValue('34.900 €');
+  await expect(form.locator('[name=budget]')).toHaveValue('34.900 €'); // Festpreis aus dem Link bleibt ein Wert, der mitrechnet
 });
 
 test('Gewählte Extras landen vorbelegt im Preisformular', async ({ page }) => {

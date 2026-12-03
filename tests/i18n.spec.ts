@@ -128,7 +128,7 @@ for (const locale of ['en', 'nl'] as const) {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, state: 'not-configured' }) });
     });
     await page.goto(`/${locale}/kontakt/?paket=offen&extras=express&text=Hello&show=Custom#anfrage`);
-    await expect(page.locator('input[name=paket][value=offen]')).toBeChecked();
+    await expect(page.locator('input[name=art][value=offen]')).toBeChecked(); // ?paket=offen wählt seit 02.12. die Art „Weiß ich noch nicht“
     await expect(page).not.toHaveURL(/[?&](text|show)=/);
     await page.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
     await page.locator('#f-ort').fill('Osnabrück');

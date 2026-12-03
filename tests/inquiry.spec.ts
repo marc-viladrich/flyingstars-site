@@ -1,5 +1,6 @@
 import {createTranslator} from '../src/i18n/ui.mjs';
 const t=createTranslator('de');
+const occasion='Unternehmen';
 import { test, expect } from '@playwright/test';
 
 test('Anfrage übernimmt Art der Show, Drohnenzahl und Budget aus einem Paketlink, alle Showdetails und ehrlichen Versandstatus', async ({ page }) => {
@@ -9,10 +10,13 @@ test('Anfrage übernimmt Art der Show, Drohnenzahl und Budget aus einem Paketlin
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok:true,state:'not-configured' }) });
   });
   await page.goto('/?paket=HORIZON&drohnen=220#anfrage');
-  // 02.12.: ?paket=HORIZON wählt 3D; die eigene Drohnenzahl gilt, das Budget ist der Richtwert dazu
+  // 02.12.: ?paket=HORIZON wählt 3D; die eigene Drohnenzahl gilt. Runde 5 (03.12.): der errechnete Richtwert steht als
+  // Platzhalter im Budget und als Satz darunter, nicht als Wert
   await expect(page.locator('#inquiry-form [name=art][value="3d"]')).toBeChecked();
   await expect(page.getByLabel(t('contactform.drones'))).toHaveValue('220');
-  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('20.800 €');
+  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('');
+  await expect(page.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '20.800 €');
+  await expect(page.locator('#show-price')).toContainText('20.800 €');
   await expect(page.locator('#inquiry-form [data-art-for="3d"]')).toBeVisible();
   await expect(page.locator('#inquiry-form [data-art-for="2d"]')).toBeHidden();
   await page.evaluate(() => document.fonts.ready);
@@ -20,7 +24,7 @@ test('Anfrage übernimmt Art der Show, Drohnenzahl und Budget aus einem Paketlin
   await page.getByRole('button',{name:t('contactform.next'),exact:true}).click();
   await expect(page.getByText(t('contact.pleaseChooseAnOccasion'))).toBeVisible();
   await page.locator('#inquiry-form').getByText('Unternehmen',{exact:true}).click();
-  await page.getByLabel(t('contactform.whenShouldItFly')).fill('2026-12-01');
+  await page.getByLabel(t('contactform.whenShouldItFly')).fill('2027-12-01'); // vergangene Tage sind seit Runde 5 ein Fehler
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Osnabrück');
   await page.getByRole('button',{name:t('contactform.next'),exact:true}).click();
   // Freitext steht seit dem Fragebogen-Abgleich (30.10.2026) im zweiten Schritt
@@ -33,7 +37,7 @@ test('Anfrage übernimmt Art der Show, Drohnenzahl und Budget aus einem Paketlin
   await page.getByLabel(t('contactform.yourPhoneNumber')).fill('01234');
   await page.getByRole('button',{name:t('contactform.sendEnquiry'),exact:true}).click();
   await expect(page.getByRole('status')).toContainText('Es wurde nichts gesendet.');
-  for (const value of ['name="art"\r\n\r\n3d','name="drohnen"\r\n\r\n220','20.800 €','Osnabrück','2026-12-01','Produktlaunch mit Musik','01234']) expect(submitted).toContain(value);
+  for (const value of ['name="art"\r\n\r\n3d','name="drohnen"\r\n\r\n220','Osnabrück','2027-12-01','Produktlaunch mit Musik','01234']) expect(submitted).toContain(value);
   await expect(page.getByLabel(t('contactform.yourName'))).toHaveValue('Marc Viladrich');
 });
 
@@ -54,17 +58,22 @@ test('Mobiles Menü hält den Fokus und gibt ihn beim Schließen zurück', async
 });
 
 
-test('Eine Art mit höherem Einstieg hebt die Drohnenzahl an, das Budget rechnet mit, ein eigenes Budget bleibt', async ({page}) => {
+test('Eine Art mit höherem Einstieg hebt die Drohnenzahl an, der Richtpreis rechnet mit, ein eigenes Budget bleibt', async ({page}) => {
   let submitted = '';
   await page.route('**/api/contact', async route => {
     submitted = route.request().postData() || '';
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,state:'not-configured'})});
   });
   await page.goto('/?art=2d&drohnen=150#anfrage');
-  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('12.400 €');
+  await expect(page.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '12.400 €');
   await page.locator('#inquiry-form').getByText('3D+',{exact:true}).click();
   await expect(page.getByLabel(t('contactform.drones'))).toHaveValue('300');
-  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('34.900 €');
+  await expect(page.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '34.900 €');
+  // Runde 5: unter der Mindestzahl der Art geht nicht, die Korrektur steht am Feld
+  await page.getByLabel(t('contactform.drones')).fill('100');
+  await page.getByLabel(t('contactform.budget')).click();
+  await expect(page.getByLabel(t('contactform.drones'))).toHaveValue('300');
+  await expect(page.locator('#f-drohnen-note')).toHaveText(t('contactform.dronesRaised', { art: t('preise.artName.story'), n: 300 }));
   await page.getByLabel(t('contactform.budget')).fill('ca. 30.000 €');
   await page.getByLabel(t('contactform.drones')).fill('400');
   await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('ca. 30.000 €');
@@ -118,10 +127,56 @@ test('Optionale Angaben stehen hinter kleinen Knöpfen, vorbelegte Felder sind o
   await page.getByText('Unternehmen', { exact: true }).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
   await page.getByText('Noch nicht festgelegt').click();
+  await page.locator('#inquiry-form').getByText(t('contactform.notSureYet'), { exact: true }).click(); // Pflicht seit Runde 5
   await page.getByRole('button', { name: t('contactform.next'), exact: true }).click();
   // Nachricht ist durch den Entwurf vorbelegt und deshalb offen, Telefon noch nicht
   await expect(page.getByLabel(t('contactform.anythingElseYouDLikeToTellUs'))).toBeVisible();
   await expect(page.getByLabel(t('contactform.yourPhoneNumber'))).toBeHidden();
   await page.getByRole('button', { name: 'Telefon' }).click();
   await expect(page.getByLabel(t('contactform.yourPhoneNumber'))).toBeFocused();
+});
+
+test('Datum: mit Maus der eigene Kalender, per Tastatur bedienbar, vergangene Tage nicht wählbar', async ({page, isMobile}) => {
+  test.skip(isMobile, 'Touch-Geräte behalten den nativen Picker');
+  await page.goto('/kontakt/');
+  await page.getByLabel(t('contactform.whereWillItTakePlace')).click();
+  const opener = page.getByRole('button', { name: t('contactform.openCalendar') });
+  await expect(opener).toBeVisible();
+  await page.getByLabel(t('contactform.whenShouldItFly')).click();
+  const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('grid')).toBeVisible();
+  await expect(dialog.locator('td[aria-current=date]')).toBeFocused();
+  await page.keyboard.press('PageDown');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByLabel(t('contactform.whenShouldItFly'))).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+  await expect(page.getByLabel(t('contactform.whenShouldItFly'))).toBeFocused();
+  const chosen = await page.getByLabel(t('contactform.whenShouldItFly')).inputValue();
+  await opener.click();
+  await page.getByRole('button', { name: t('contactform.prevMonth') }).click();
+  const past = dialog.locator('td[aria-disabled=true]');
+  if (await past.count()) await past.first().click({ force: true }); // aria-disabled: Playwright klickt sonst gar nicht
+  await expect(page.getByLabel(t('contactform.whenShouldItFly'))).toHaveValue(chosen);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('Art der Show ist Pflicht; Drohnenzahl und Richtpreis erst nach der Wahl, als Platzhalter aus der Konfigurator-Logik', async ({page}) => {
+  await page.goto('/kontakt/');
+  const form = page.locator('#inquiry-form');
+  await expect(form.getByLabel(t('contactform.drones'))).toBeHidden();
+  await form.getByText(occasion, { exact: true }).click();
+  await form.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
+  await form.getByText(t('contactform.notDecidedYet')).click();
+  await form.getByRole('button', { name: t('contactform.next'), exact: true }).click();
+  await expect(form.locator('[data-err-for=art]')).toHaveText(t('contactform.artRequired'));
+  await form.getByText(t('preise.art.3d'), { exact: true }).click();
+  await expect(form.getByLabel(t('contactform.drones'))).toHaveAttribute('placeholder', '200');
+  await expect(form.getByLabel(t('contactform.drones'))).toHaveValue('');
+  await expect(form.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '15.900 €');
+  await form.getByLabel(t('contactform.drones')).fill('300');
+  await expect(form.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '25.700 €');
+  await expect(form.locator('#show-price')).toContainText('25.700 €');
 });
