@@ -21,6 +21,17 @@ const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const sprites = new Map();
+const coreColors = new Map();
+function coreColor(r, g, b) {
+  const key = (r << 16) | (g << 8) | b;
+  let color = coreColors.get(key);
+  if (!color) {
+    if (coreColors.size >= 4096) coreColors.clear();
+    color = `#${key.toString(16).padStart(6, '0')}`;
+    coreColors.set(key, color);
+  }
+  return color;
+}
 function sprite(r, g, b) {
   const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
   if (!sprites.has(key)) {
@@ -90,13 +101,16 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       lastA[j] = M[o];
     }
   };
+  const stillFades = new Map(scenes.filter((scene) => scene.stillFade).map((scene) => [scene.id, scene]));
   const sample = (c, t, out) => {
-    const soft = softById.has(c.id);
+    const soft = softById.has(c.id), steady = stillFades.get(c.id);
+    const clock = steady ? steady.still : t;
+    const opacity = steady ? smooth(Math.min(t, c.duration - t) / steady.stillFade) : 1;
     for (let j = 0, o = 0; j < T; j++, o += 6) {
       if (j >= c.K) { out[o + 5] = 0; continue; }
-      const on = sampleTrack(c, j, t, tmp, 1, soft);
+      const on = sampleTrack(c, j, clock, tmp, 1, soft);
       out[o] = tmp[0]; out[o + 1] = tmp[1];
-      if (on) { out[o + 2] = tmp[3]; out[o + 3] = tmp[4]; out[o + 4] = tmp[5]; out[o + 5] = tmp[6]; } else out[o + 5] = 0;
+      if (on) { out[o + 2] = tmp[3]; out[o + 3] = tmp[4]; out[o + 4] = tmp[5]; out[o + 5] = tmp[6] * opacity; } else out[o + 5] = 0;
     }
   };
   // Szene in eigenem Rahmen (scene.ownFrame, z. B. der QR-Code der Bokkenrijders-Geschichte, nicht aus der Showdatei):
@@ -147,7 +161,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const targetOf = (c) => {
     const [lo, hi] = cameraById.get(c.id)?.box ?? FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
     const zoom = cameraById.get(c.id)?.zoom ?? 1;
-    const s = zoom * Math.min((room.w * 0.9) / w, (room.h * 0.92) / h), spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * s;
+    const [frameWidth, frameHeight] = index.cameraSize ?? [w, h];
+    const s = zoom * Math.min((room.w * 0.9) / frameWidth, (room.h * 0.92) / frameHeight), spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * s;
     // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
     // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
     const dot = Math.max(1.1 * DPR, Math.min(3.4 * DPR, spacing * 0.17));
@@ -192,9 +207,11 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     ctx.globalAlpha = 1;
     for (let o = 0; o < lit.length; o += 6) {
       const a = lit[o + 5]; if (a < 0.01) continue;
-      ctx.fillStyle = `rgba(${Math.min(255, col(lit[o + 2]) + 16)},${Math.min(255, col(lit[o + 3]) + 16)},${Math.min(255, col(lit[o + 4]) + 16)},${a.toFixed(3)})`;
+      ctx.globalAlpha = Math.round(a * 1000) / 1000;
+      ctx.fillStyle = coreColor(Math.min(255, col(lit[o + 2]) + 16), Math.min(255, col(lit[o + 3]) + 16), Math.min(255, col(lit[o + 4]) + 16));
       ctx.beginPath(); ctx.arc(ox + lit[o] * s, oy - lit[o + 1] * s, dot, 0, 7); ctx.fill();
     }
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   };
 
@@ -230,7 +247,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
         mixDip(Math.min(1, xf.u));
         if (xf.u >= 0.5) {
           aim = targetOf(cb);
-          if (xf.separateFrame && !xf.snapped) { xf.snapped = true; view = null; glide(0); }
+          if ((xf.separateFrame || stillFades.has(scenes[xf.to].id)) && !xf.snapped) { xf.snapped = true; view = null; glide(0); }
         }
       }
       else { mix(smooth(xf.u)); aim = targetOf(cb); }
@@ -332,16 +349,18 @@ export async function mountShowSequence(root) {
   rail?.addEventListener('pointerenter', stopRail);
   rail?.addEventListener('pointerdown', stopRail);
   rail?.addEventListener('focusin', stopRail);
+  const revealCard = (card, center = false) => {
+    if (!card || !rail || rail.scrollWidth <= rail.clientWidth) return;
+    if (!center && rail.matches(':hover, :focus-within')) return;
+    const deck = rail.getBoundingClientRect(), item = card.getBoundingClientRect();
+    if (center || item.left < deck.left || item.right > deck.right - 32) {
+      rail.scrollTo({ left: rail.scrollLeft + item.left - deck.left - (deck.width - item.width) / 2, behavior: reduce() ? 'instant' : 'smooth' });
+    }
+  };
   const mark = (i) => {
     cur = i;
     cards.forEach((c, k) => { const on = k === i; c.classList.toggle('on', on); if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); c.style.setProperty('--p', '0'); });
-    const card = cards[i];
-    if (card && rail && !rail.matches(':hover, :focus-within') && rail.scrollWidth > rail.clientWidth) {
-      const deck = rail.getBoundingClientRect(), item = card.getBoundingClientRect();
-      if (item.left < deck.left || item.right > deck.right - 32) {
-        rail.scrollTo({ left: rail.scrollLeft + item.left - deck.left - (deck.width - item.width) / 2, behavior: reduce() ? 'instant' : 'smooth' });
-      }
-    }
+    revealCard(cards[i]);
   };
   // Platz für die Formation: unter der Kopfzeile, über den Karten, im Querformat rechts vom Titel
   const room = (r) => {
@@ -352,7 +371,10 @@ export async function mountShowSequence(root) {
   };
   const player = await createPlayer({ canvas, src: root.dataset.seq, room, onScene: mark, onProgress: (u) => cards[cur]?.style.setProperty('--p', u.toFixed(3)) });
   root.classList.add('seq-ready');
-  cards.forEach((c) => c.addEventListener('click', () => player.go(player.scenes.findIndex((scene) => scene.id === c.dataset.seqCard))));
+  cards.forEach((card) => card.addEventListener('click', () => {
+    player.go(player.scenes.findIndex((scene) => scene.id === card.dataset.seqCard));
+    revealCard(card, true);
+  }));
   pauseBtn?.addEventListener('click', () => {
     const p = pauseBtn.getAttribute('aria-pressed') !== 'true';
     pauseBtn.setAttribute('aria-pressed', String(p));
