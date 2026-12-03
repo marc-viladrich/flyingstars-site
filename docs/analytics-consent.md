@@ -45,7 +45,7 @@ Basic Mode: Vor einer Entscheidung und nach Ablehnung werden keinerlei Google-Re
 
 Personalisierung bleibt mangels angebotenem Personalisierungszweck immer aus. Enhanced Conversions sind im Tag explizit aus, `allow_google_signals` und `allow_ad_personalization_signals` ebenfalls. Keine Formularwerte, gehashten E-Mail-Adressen oder `user_data`. Kontoautomatik muss separat ausgeschaltet und die reale Google-Payload geprüft werden. `page_location` enthält Origin und Pfad ohne Query/Fragment; `page_referrer` und `page_title` sind leer. Das begrenzt explizite Felder, garantiert aber nicht das interne Verhalten des externen Google-Codes.
 
-`functions/api/contact.ts` erzeugt **nur nach erfolgreicher Brevo-Annahme** eine zufällige UUID v4 in `requestId`. Honeypot liefert weiterhin einen vorgetäuschten `sent`-Erfolg ohne UUID; `not-configured`, Fehler und Timeout liefern ebenfalls keine UUID. Provider-Annahme ist der technische Messpunkt, kein Beleg für Postfachzustellung oder eine qualifizierte Anfrage.
+`functions/api/contact.ts` erzeugt **nur nach erfolgreicher SMTP-Annahme** eine zufällige UUID v4 in `requestId`. Honeypot liefert weiterhin einen vorgetäuschten `sent`-Erfolg ohne UUID; `not-configured`, Fehler und Timeout liefern ebenfalls keine UUID. Provider-Annahme ist der technische Messpunkt, kein Beleg für Postfachzustellung oder eine qualifizierte Anfrage.
 
 `src/scripts/contact.ts` fordert HTTP-Erfolg, `ok === true` und `state === 'sent'`. Nur mit `requestId` löst es danach `flyingstars:lead-confirmed` aus. Der Adapter prüft UUID, aktuell gültige Einwilligung und Ziele:
 
@@ -111,7 +111,7 @@ Prüfumgebung: Node **22.22.1**, Basis `46cf22d`, Worktree `/private/tmp/fs-cons
 - Banner und Einstellungen auf Deutsch bei **1440 × 900 und 390 × 900** in beiden Browserengines als Screenshots erzeugt und geöffnet. Tastatur, Fokus-Rückgabe, Hintergrundisolation und scrollbarer Text bei 390 × 600 zusätzlich geprüft. Kein manuelles Screenreader-Audit, kein physisches iPhone und kein beobachteter Nutzertest.
 - Die GitHub-Workflows installieren jetzt Chromium **und WebKit** mit entsprechend neuem Browser-Cache-Schlüssel. Der zusätzliche aktive Dummy-Build prüft Consent und Netzwerk-Allowlist in allen vier Profilen. GitHub-CI ist gesondert am PR zu prüfen; lokale Ergebnisse werden nicht als bereits grüne Remote-CI ausgegeben.
 
-Die Tests kontaktieren **keinen Google-Server** und versenden **keine echte E-Mail**. Google-Anfragen werden abgefangen; Provider-Annahme wird durch lokale HTTP-Stubs geprüft. Reale Attribution, Google-Payloads, Brevo-Annahme und Postfacheingang bleiben Bestandteil der Live-Abnahme.
+Die Tests kontaktieren **keinen Google-Server** und versenden **keine echte E-Mail**. Google-Anfragen werden abgefangen; Provider-Annahme wird durch lokale Mailversand-Stubs geprüft. Reale Attribution, Google-Payloads, SMTP-Annahme und Postfacheingang bleiben Bestandteil der Live-Abnahme.
 
 Die vollständige Fallliste und der Abgleich liegen in `/tmp/fs-consent-case-plan.json`, `/tmp/fs-consent-case-coverage.json` und `/tmp/fs-consent-check-coverage.py`. Die finalen Consent-Screenshots stammen aus `/tmp/fs-consent-final-consent-results/consent-configured-public--59c6c-eyboard-no-overflow-and-axe-{desktop,mobile,webkit,mobile-webkit}/`. Kopien der Screenshots und entscheidenden Protokolle wurden dauerhaft unter `/Users/marcviladrich/Movies/Codex Feature Proofs/flyingstars-consent-2026-11-02/` gesichert. Alle Messungen betreffen den tatsächlich gebauten Stand, nicht die externe Google-Bibliothek.
 

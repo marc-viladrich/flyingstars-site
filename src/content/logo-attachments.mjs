@@ -68,8 +68,7 @@ export async function validateLogoFile(file, preview = false) {
   return { bytes, extension: types[file.type] };
 }
 
-// Brevo's allowlist excludes SVG and WebP. Preserve exact original bytes inside a
-// single-file, uncompressed ZIP rather than changing the type or losing the original.
+// Preserve SVG and WebP originals in a single-file, uncompressed ZIP as before.
 function zip(bytes, filename) {
   const name = new TextEncoder().encode(filename);
   let crc = 0xffffffff;
@@ -83,17 +82,16 @@ function zip(bytes, filename) {
   const e=c+46+name.length; u32(e,0x06054b50); u16(e+8,1); u16(e+10,1); u32(e+12,46+name.length); u32(e+16,c);
   return out;
 }
-export async function brevoAttachments(form) {
+export async function logoAttachments(form) {
   const result = [];
   for (const field of ['logo-original', 'logo-preview']) {
     const file = form.get(field);
     if (file === null) continue;
     const { bytes, extension } = await validateLogoFile(file, field === 'logo-preview');
-    let name = `${field}.${extension}`, payload = bytes;
-    if (extension === 'svg' || extension === 'webp') { payload = zip(bytes, name); name += '.zip'; }
-    let binary = '';
-    for (let i=0;i<payload.length;i+=8192) binary += String.fromCharCode(...payload.subarray(i,i+8192));
-    result.push({ name, content: btoa(binary) });
+    const name = `${field}.${extension}`;
+    result.push(extension === 'svg' || extension === 'webp'
+      ? { name: name + '.zip', type: 'application/zip', bytes: zip(bytes, name) }
+      : { name, type: file.type, bytes });
   }
   return result;
 }

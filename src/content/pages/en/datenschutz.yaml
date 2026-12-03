@@ -15,13 +15,13 @@ sections:
 
       Article 6(1)(b) GDPR may apply to necessary steps prior to entering a contract at your request. For general enquiries and business contacts who will not themselves be a contracting party, processing serves our legitimate interest in answering enquiries and developing business under Article 6(1)(f) GDPR. Analysis of the optional referral source requires a separate justification. This form does not subscribe you to a newsletter.
 
-      The details are sent to the Cloudflare Function. When email delivery is configured, it forwards them through Brevo to our designated email inbox. Brevo is the intended delivery service, not a newsletter list. If delivery is not configured, the form reports this; the form application then does not store the enquiry permanently or send an email. The actual delivery configuration has not been checked for this draft.
+      When delivery is configured, the Cloudflare Function sends your details and any attached logo through the FlyingStars email mailbox (SMTP). The form reports when delivery is unavailable. The application does not keep a permanent copy of the enquiry.
 
-      The application does not log messages or IP addresses and has no enquiry database of its own. When delivery is configured, data may nevertheless be stored by Brevo, in the recipient inbox and in backups. We delete enquiries when their processing purpose no longer applies, unless statutory retention obligations or other lawful grounds require otherwise. **To complete before launch:** the recipient inbox and its provider, Brevo's contracting entity and subprocessors, safeguards for third-country transfers, specific deletion periods including delivery logs, backups and hosting logs.
+      The recipient mailbox and its provider may store enquiries, attachments and delivery logs. Copies may be kept in backups. We delete enquiries when their purpose ends unless a retention obligation or another lawful ground requires us to keep them. **To complete before launch:** the mailbox provider and subprocessors, safeguards for third-country transfers and retention periods for delivery logs, the mailbox, backups and hosting logs.
 
-      **Abuse prevention.** The form uses a hidden honeypot field and, when JavaScript is enabled, a short timing check. These set no cookies and load no external verification services in the browser. The Function does not forward your IP address to Brevo or as an additional verification parameter to Turnstile. A Turnstile verification path is technically prepared; the prototype does not include a widget. Activation requires a separate privacy review and updated information.
+      **Abuse prevention.** The form uses a hidden honeypot field and, when JavaScript is enabled, a short timing check. These set no cookies and load no external verification services in the browser. The Function does not pass your IP address to the SMTP server or send it to Turnstile as an additional verification parameter. A Turnstile verification path is technically prepared; the prototype does not include a widget. Activation requires a separate privacy review and updated information.
 
-      **Files and prefilled fields.** The contact form does not accept files. A logo selected in the show configurator is processed locally in your browser and is not sent as a file. Custom text and the show summary may, however, appear in the URL when switching to an enquiry. They therefore reach the hosting provider on page load. After copying them into the form, the script removes these two details from the visible URL. Only when you submit are they forwarded to the delivery service as part of the message.
+      **Files and prefilled fields.** The show configurator first processes the logo in your browser. If you use it in the enquiry form, the original and the dot image are sent as attachments when you submit. You can remove either attachment before sending. Custom text and the show summary may, however, appear in the URL when switching to an enquiry. They therefore reach the hosting provider on page load. After copying them into the form, the script removes these two details from the visible URL. Only when you submit are they forwarded to the delivery service as part of the message.
 
       **Media and browser storage.** Fonts and optimised images are provided in the website build. Videos in the production build use a dedicated media endpoint; some start automatically. This endpoint fetches them on the server from specified sources on the existing website and the Vercel prototype. The default build has no embedded YouTube players, maps or active analytics services. Your motion-pause preference is stored in the browser for the session. The preview includes links to Calendly, WhatsApp and social networks. When opened, the respective provider's privacy information also applies. The final media storage and all active services must be checked again before publication.
 
@@ -39,13 +39,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 489d603218ff09a997074ee5f56de39108aa6eaccda040732c94a4874d877bc2
+translationSourceHash: 67c8356bbf326db944453900da4b4d074a538c2f3d44bc81931951f5a019c53d
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 489d603218ff09a997074ee5f56de39108aa6eaccda040732c94a4874d877bc2
+  sourceFingerprint: 67c8356bbf326db944453900da4b4d074a538c2f3d44bc81931951f5a019c53d
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -59,8 +59,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 17be14a12595a308e8289abdbe1d7523e5081e0152ba0395cdc1ee5bd6d53628
-      targetFingerprint: 1cdee63b7e6b3819475371e8a7a6153d4acdb77073ed9186560df159c8e3533d
+      sourceFingerprint: 0e95f09b4324d40a3b1a1d0a03faa2c4cad07b10df89b80104a823773b62ee7c
+      targetFingerprint: 2e440ae68347b2d5e45b3808e6a09120f813bc0d6306b31785abff2c631938a3
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4
