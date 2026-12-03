@@ -35,6 +35,9 @@ const headingId = `${id}-h`;
       <input type="hidden" name="ref" value="" data-source-ref />
       <input type="hidden" name="anlass" value="" data-source-thread="anlass" disabled />
       <input type="hidden" name="datum" value="" data-source-thread="datum" disabled />
+      <input type="hidden" name="anfrage" value="" data-source-followup="data" disabled />
+      <input type="hidden" name="anfrage-zeit" value="" data-source-followup="at" disabled />
+      <input type="hidden" name="anfrage-sig" value="" data-source-followup="sig" disabled />
       <fieldset class="step" aria-describedby="quelle-err">
         <legend class="thanks-q" id="thanks-q">{question}</legend>
         <div class="field">
@@ -59,7 +62,7 @@ const headingId = `${id}-h`;
 </section>
 
 <script>
-  import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY } from '../../content/inquiry-source.mjs';
+  import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../../content/inquiry-source.mjs';
   import { sendForm, SendError, setFieldError, clearErrorsOnInput } from '../../scripts/form-contract';
   import { t } from '../../i18n/ui.mjs';
   const form = document.querySelector<HTMLFormElement>('[data-source-form]');
@@ -80,6 +83,14 @@ const headingId = `${id}-h`;
         if (typeof value === 'string' && value) { input.value = value; input.disabled = false; }
       }
     } catch { /* ohne Verlauf: eigene Mail */ }
+    // Signierte Anfragedaten: der Server schickt damit die vollständige Team-Mail, ergänzt um die Herkunft
+    try {
+      const followUp = JSON.parse(read(INQUIRY_FOLLOWUP_KEY) ?? '{}') as Record<string, unknown>;
+      const inputs = [...form.querySelectorAll<HTMLInputElement>('[data-source-followup]')];
+      if (inputs.every((input) => typeof followUp[input.dataset.sourceFollowup!] === 'string')) {
+        for (const input of inputs) { input.value = followUp[input.dataset.sourceFollowup!] as string; input.disabled = false; }
+      }
+    } catch { /* ohne Daten: kurze Mail im Verlauf */ }
     form.noValidate = true;
     clearErrorsOnInput(form);
     // Ein deaktiviertes Feld gehört nicht zu FormData: der Freitext geht nur mit „Andere“ mit und bleibt beim

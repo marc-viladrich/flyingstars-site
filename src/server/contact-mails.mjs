@@ -112,11 +112,15 @@ export function teamMail(q) {
   const who = q.name;
   const when = q.date ? shortDate(q.date) : '';
   const lead = [q.occasion, when && `am ${when}`, q.place && `in ${q.place}`].filter(Boolean).join(' ');
-  const subject = teamSubject(q.occasion, q.date);
+  const subject = (q.source ? 'Re: ' : '') + teamSubject(q.occasion, q.date);
   const received = receivedAt(q.receivedAt);
-  const show = [q.art, q.drones && `${q.drones} Drohnen`].filter(Boolean).join(' · ');
+  const show = [q.art, q.drones && `${q.drones} Drohnen${q.dronesSuggested ? ' (Vorschlag)' : ''}`].filter(Boolean).join(' · ');
+  const budget = q.budget && (q.budgetSuggested ? `${q.budget} (Richtpreis laut Formular)` : q.budget);
+  const sourceText = q.source && [q.source.answer, q.source.text].filter(Boolean).join(': ');
+  const language = LOCALE_NAME[q.locale] ?? q.locale;
+  const pageUrl = q.page ? `https://${q.page}` : '';
   const dateText = q.date ? formatDate(q.date, 'de') : q.dateOpen ? 'noch offen' : '';
-  const factList = [['Anlass', q.occasion], ['Datum', dateText], ['Ort', q.place], ['Show', show], ['Budget', q.budget], ['Extras', q.extras?.join(', ')], ['Firma', q.company]];
+  const factList = [['Anlass', q.occasion], ['Datum', dateText], ['Ort', q.place], ['Show', show], ['Budget', budget], ['Extras', q.extras?.join(', ')], ['Firma', q.company]];
 
   // „Anfrage beantworten“: neue Mail an die anfragende Person mit Betreff, Anrede und der Anfrage als Zitat darunter
   const first = firstName(who);
@@ -137,27 +141,31 @@ export function teamMail(q) {
   const rows = [
     teamHeader('Website-Anfrage'),
     row('36px 40px 0', kicker(`Neue Anfrage · ${received}`) + h1(e(who))
-      + (lead ? `<p class="num" style="margin:12px 0 0;font:400 17px/1.55 ${BODY};color:${C.muted};">${keepLast(e(lead))}</p>` : '')),
+      + (lead ? `<p class="num" style="margin:12px 0 0;font:400 17px/1.55 ${BODY};color:${C.muted};">${keepLast(e(lead))}</p>` : '')
+      + (q.source ? `<p style="margin:12px 0 0;font:400 15px/1.55 ${BODY};color:${C.accent};">${keepLast(e('Vollständige Anfrage, ergänzt um die Antwort auf der Danke-Seite.'))}</p>` : '')),
     row('28px 40px 0', buttons),
     row('32px 40px 0', facts('Eckdaten', [
       ...factList.map(([k, v]) => [k, v && e(v)]),
       ['Kontakt', [mailLink(q.email), q.phone && telLink(q.phone)].filter(Boolean).join('<br>')],
+      ['Sprache', e(language)],
+      ['Formular', pageUrl && `<a href="${e(pageUrl)}" style="color:${C.text};text-decoration:underline;text-decoration-color:#5a544d;word-break:break-all;">${e(q.page)}</a>`],
+      ['Herkunft', sourceText && e(sourceText)],
     ])),
     q.message ? row('32px 40px 0', `<p style="margin:0 0 12px;">${label('Nachricht')}</p>${quote(q.message)}`) : '',
-    q.attachments?.length ? row('28px 40px 0', `<p style="margin:0;font:400 14px/1.6 ${BODY};color:${C.muted};"><span style="color:${C.faint};">Anhang</span><br>${q.attachments.map(e).join('<br>')}</p>`) : '',
+    q.attachments?.length ? row('28px 40px 0', `<p style="margin:0;font:400 14px/1.6 ${BODY};color:${C.muted};"><span style="color:${C.faint};">Anhang${q.source ? ' (an der ersten Mail)' : ''}</span><br>${q.attachments.map(e).join('<br>')}</p>`) : '',
     teamFooter([
-      `Sprache der Anfrage: ${e(LOCALE_NAME[q.locale] ?? q.locale)}`,
-      [q.page && `Formular auf ${e(q.page)}`, q.ref && `Anfrage-Nr.&nbsp;${e(q.ref)}`].filter(Boolean).join(' · '),
+      q.ref && `Anfrage-Nr.&nbsp;${e(q.ref)}`,
       `„Anfrage beantworten“ und „Antworten“ gehen direkt an ${keepLast(e(who))}.`,
     ]),
   ].join('');
 
   const text = [
     `Neue Anfrage über ${q.site ?? 'FlyingStars'} · ${received}`, '', who, lead, '',
-    ...[...factList, ['E-Mail', q.email], ['Telefon', q.phone]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
+    ...(q.source ? ['Vollständige Anfrage, ergänzt um die Antwort auf der Danke-Seite.', ''] : []),
+    ...[...factList, ['E-Mail', q.email], ['Telefon', q.phone], ['Sprache', language], ['Formular', pageUrl], ['Herkunft', sourceText]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
     ...(q.message ? ['', 'Nachricht:', q.message] : []),
-    ...(q.attachments?.length ? ['', `Anhang: ${q.attachments.join(', ')}`] : []),
-    '', `Sprache: ${LOCALE_NAME[q.locale] ?? q.locale}${q.ref ? ` · Anfrage-Nr. ${q.ref}` : ''}`, '',
+    ...(q.attachments?.length ? ['', `Anhang${q.source ? ' (an der ersten Mail)' : ''}: ${q.attachments.join(', ')}`] : []),
+    '', q.ref ? `Anfrage-Nr. ${q.ref}` : '', '',
   ].join('\n');
   const css = '.btn-cell{display:block!important;padding:0 0 10px!important}.btn-cell a{display:block!important;text-align:center}.btns{width:100%!important}';
   return { subject, text, html: head(subject, { css }) + shell([lead, show].filter(Boolean).join(' · ') + ` · Antworten geht direkt an ${who}`, rows), images: ['logo', 'line'] };
@@ -207,11 +215,12 @@ export function confirmationMail(q, t) {
   const name = firstName(q.name);
   const greeting = name ? t('mail.confirm.greeting', { name }) : t('mail.confirm.greetingNoName');
   const intro = `${greeting} ${t('mail.confirm.text')}`;
-  const show = [q.art, q.drones && t('mail.confirm.drones', { n: q.drones })].filter(Boolean).join(' · ');
+  const show = [q.art, q.drones && t('mail.confirm.drones', { n: q.drones }) + (q.dronesSuggested ? ` (${t('mail.confirm.suggested')})` : '')].filter(Boolean).join(' · ');
+  const budget = q.budget && (q.budgetSuggested ? `${q.budget} (${t('mail.confirm.guidePrice')})` : q.budget);
   const factList = [
     [t('mail.confirm.name'), q.name], [t('mail.confirm.email'), q.email], [t('mail.confirm.phone'), q.phone], [t('mail.confirm.company'), q.company],
     [t('mail.confirm.occasion'), q.occasion], [t('mail.confirm.date'), q.date ? formatDate(q.date, L) : q.dateOpen ? t('mail.confirm.dateOpen') : ''],
-    [t('mail.confirm.place'), q.place], [t('mail.confirm.show'), show], [t('mail.confirm.budget'), q.budget],
+    [t('mail.confirm.place'), q.place], [t('mail.confirm.show'), show], [t('mail.confirm.budget'), budget],
     [t('mail.confirm.extras'), q.extras?.join(', ')], [t('mail.confirm.logo'), q.attachments?.join(', ')],
   ];
   // Dateinamen untereinander, sonst bricht der Name am Bindestrich

@@ -27,7 +27,7 @@ sections:
 
       **Files and prefilled fields.** The show configurator first processes the logo in your browser. If you use it in the enquiry form, the original and the dot image are sent as attachments when you submit. You can remove either attachment before sending. Custom text and the show summary may, however, appear in the URL when switching to an enquiry. They therefore reach the hosting provider on page load. After copying them into the form, the script removes these two details from the visible URL. Only when you submit are they forwarded to the delivery service as part of the message.
 
-      **Media and browser storage.** Fonts and optimised images are provided in the website build. Videos in the production build use a dedicated media endpoint; some start automatically. This endpoint fetches them on the server from specified sources on the existing website and the Vercel prototype. The default build has no embedded YouTube players, maps or active analytics services. Your motion-pause preference is stored in the browser for the session. The preview includes links to Calendly, WhatsApp and social networks. When opened, the respective provider's privacy information also applies. The final media storage and all active services must be checked again before publication.
+      **Media and browser storage.** Fonts and optimised images are provided in the website build. Videos in the production build use a dedicated media endpoint; some start automatically. This endpoint fetches them on the server from specified sources on the existing website and the Vercel prototype. The default build has no embedded YouTube players, maps or active analytics services. Your motion-pause preference is stored in the browser for the session. After you send an enquiry, the form keeps your details (without files) with a verification signature in the browser's session storage until you close the tab. If you answer the question on the thank-you page about where you first heard of us, the page sends them along so that your complete enquiry reaches us together with this answer. Nothing is stored on the server for this. The preview includes links to Calendly, WhatsApp and social networks. When opened, the respective provider's privacy information also applies. The final media storage and all active services must be checked again before publication.
 
       **Optional analytics and advertising measurement, draft for legal review.** A configured build offers optional Google Analytics 4 for visitor statistics and Google Ads to attribute successful enquiries to ads. Without configured Google identifiers, both services and the consent dialog remain disabled. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Google may process cookies, identifiers, usage and connection data including IP addresses. Transfers to Google LLC in the USA are possible. Processing exclusively within the EU is not guaranteed.
 
@@ -43,13 +43,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 172d4abb9fc06219ea78eb72fa2d37c1316f220e4c68c9398bb273a23246e565
+translationSourceHash: 353470bdb567e32125bf1a9b2ca2d0f5ef6564508d9328743db70a9648cb37cd
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 172d4abb9fc06219ea78eb72fa2d37c1316f220e4c68c9398bb273a23246e565
+  sourceFingerprint: 353470bdb567e32125bf1a9b2ca2d0f5ef6564508d9328743db70a9648cb37cd
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -63,8 +63,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: ce1cb87a8a863cdff557f6b06d3733bd0225302f342451dcb3a367095d7a1ee4
-      targetFingerprint: cbf49d507db447814c8da044692cb2cbb009a57faf0ef5f5943a7be1e23dc6f8
+      sourceFingerprint: b119a36e93577ba5e88e3057c73a10a59863afc0c3c9bec3fc12de14b3e4e7a9
+      targetFingerprint: 9f86bdc260ae47069dd95c65224e1ab93af048e6640e7e38c3240ace75839c5f
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

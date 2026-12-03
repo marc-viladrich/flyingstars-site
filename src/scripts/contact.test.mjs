@@ -233,3 +233,29 @@ test('Herkunftsantwort hängt sich als Antwort in den Gmail-Verlauf der Team-Mai
   assert.match(calls.at(-1).subject, /^Quelle zur Anfrage/);
   assert.equal(calls.at(-1).thread, undefined);
 });
+
+test('Herkunftsantwort mit signierten Anfragedaten: vollständige Team-Mail im Verlauf; verändert oder ohne Schlüssel: kurze Mail', async () => {
+  const signed = { ...env, CONTACT_SIGNING_KEY: 'test-schluessel' };
+  const calls = [];
+  const send = async (config, site, mail) => calls.push(mail);
+  const first = await post(request({ ref: 'a1b2c3d4e5f6', art: '3d', message: 'Bitte mit Feuerwerk-Optik' }), signed, send);
+  const { followUp } = await first.json();
+  assert.ok(followUp && followUp.data && followUp.at && followUp.sig, 'Antwort enthält signierte Daten');
+  assert.match(calls[0].text, /^Show: 3D Show · 200 Drohnen \(Vorschlag\)$/m, 'leere Drohnenzahl als Vorschlag');
+  assert.match(calls[0].text, /^Budget: .+ \(Richtpreis laut Formular\)$/m, 'leeres Budget als Richtpreis');
+  assert.match(calls[1].text, /\(Richtpreis\)/, 'Richtpreis auch in der Bestätigung');
+  const answer = (values) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', quelle: 'andere', 'quelle-text': 'Messe Essen', ref: 'a1b2c3d4e5f6', ...values }), headers: { accept: 'application/json' } });
+  const fields = { anfrage: followUp.data, 'anfrage-zeit': followUp.at, 'anfrage-sig': followUp.sig };
+  await post(answer(fields), signed, send);
+  const full = calls.at(-1);
+  assert.equal(full.subject, `Re: ${calls[0].subject}`);
+  assert.match(full.text, /^Herkunft: Andere: Messe Essen$/m);
+  assert.match(full.text, /Bitte mit Feuerwerk-Optik/, 'vollständige Anfrage');
+  assert.deepEqual(full.replyTo, { email: 'test@example.test', name: 'Testperson' });
+  assert.deepEqual(full.thread, { id: 'a1b2c3d4e5f6', reply: true });
+  // Verändert, anderer Bezug, ohne Schlüssel: keine vollständige Mail
+  for (const [values, config] of [[{ ...fields, anfrage: followUp.data.replace('Testperson', 'Fremd') }, signed], [{ ...fields, ref: 'ffffffffffff' }, signed], [fields, env]]) {
+    await post(answer(values), config, send);
+    assert.doesNotMatch(calls.at(-1).text, /Feuerwerk-Optik/);
+  }
+});

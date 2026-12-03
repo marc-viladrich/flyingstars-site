@@ -7,7 +7,9 @@ import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../../sr
 import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
-import { teamMail, confirmationMail, sourceMail, teamSubject, MAIL_ASSETS } from '../../src/server/contact-mails.mjs';
+import { teamMail, confirmationMail, sourceMail, teamSubject, SOURCE_LABEL, MAIL_ASSETS } from '../../src/server/contact-mails.mjs';
+import { SHOW_ARTS, artMin, showBudget, type ShowArt } from '../../src/content/show-packages.ts';
+import { money } from '../../src/lib/price-core.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
 import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
 
@@ -25,6 +27,9 @@ interface Env extends MailEnv {
   TURNSTILE_SECRET?: string; // Erst mit passendem Widget + Datenschutzinformation aktivieren.
   /** Cloudflare Pages: statische Dateien (Bilder der Mails). Auf anderem Hosting durch einen Dateizugriff ersetzen. */
   ASSETS?: { fetch: (input: Request | string) => Promise<Response> };
+  /** Signiert die Anfragedaten, die der Browser mit der Herkunftsantwort zurückschickt (vollständige Ergänzungsmail).
+   * Ohne Schlüssel geht die Herkunftsantwort als kurze Mail im Verlauf. */
+  CONTACT_SIGNING_KEY?: string;
 }
 type Kind = 'inquiry' | 'source';
 type Translate = ReturnType<typeof createTranslator>;
@@ -150,17 +155,25 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   const de = createTranslator('de'), t = reply.t;
   const artLabel = (tr: Translate) => (extra.art ? (extra.art === 'offen' ? tr('mail.confirm.dateOpen') : tr(`preise.artName.${extra.art}`)) : extra.paket && extra.paket !== 'offen' ? `Paket ${extra.paket}` : '');
   const extrasFor = (tr: Translate) => extraIds.map((id) => (EXTRA_LABEL[id] ? tr(EXTRA_LABEL[id]) : id[0].toUpperCase() + id.slice(1)));
-  const common = { occasion: '', date: extra.datum, dateOpen: Boolean(extra['datum-offen']), drones: extra.drohnen, budget: extra.budget };
+  // Leere Drohnen-/Budgetfelder zeigt das Formular mit Vorschlägen (Platzhalter) aus der Konfigurator-Logik; die Mails
+  // nennen dieselben Werte, gekennzeichnet als Vorschlag bzw. Richtpreis (Marc, 03.12.2026).
+  const art = (SHOW_ARTS as string[]).includes(extra.art) ? extra.art as ShowArt : undefined;
+  const dronesSuggested = Boolean(art && !extra.drohnen);
+  const drones = extra.drohnen || (art ? String(artMin(art)) : '');
+  const suggestedBudget = art && !extra.budget ? showBudget(art, Math.max(Number(drones), artMin(art)), extraIds) : 0;
+  const budgetFor = (locale: string) => extra.budget || (suggestedBudget ? money(suggestedBudget, locale) : '');
+  const common = { occasion: '', date: extra.datum, dateOpen: Boolean(extra['datum-offen']), drones, dronesSuggested, budgetSuggested: Boolean(suggestedBudget) };
   const siteOrigin = new URL(request.url).origin;
-  const team = teamMail({
-    ...common, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
+  const teamInput = {
+    ...common, budget: budgetFor('de'), name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
     occasion: extra.anlass ? occasionLabel(extra.anlass, 'de') : '', art: artLabel(de), extras: extrasFor(de),
     phone: extra.telefon, company: extra.firma, place: extra.ort,
     attachments: (attachment ?? []).map((file) => file.name), receivedAt: new Date(),
-  });
+  };
+  const team = teamMail(teamInput);
   // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
   const confirmation = confirmationMail({
-    ...common, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
+    ...common, budget: budgetFor(reply.locale), name, email, message, locale: reply.locale, origin: siteOrigin, contact,
     occasion: extra.anlass ? occasionLabel(extra.anlass, reply.locale) : '', art: artLabel(t), extras: extrasFor(t),
     phone: extra.telefon, company: extra.firma, place: extra.ort, attachments: attachment?.length ? uploadedLogoName(form) : [],
   }, t);
@@ -176,7 +189,35 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
     ...withImages(confirmation, images),
     to: email,
     headers: ['Auto-Submitted: auto-replied', 'X-Auto-Response-Suppress: All'],
-  });
+  }, await followUpFor(env, extra.ref, teamInput));
+}
+
+// Vollständige Ergänzungsmail (Marc, 03.12.2026): Der Server signiert die Daten der Team-Mail und gibt sie dem Browser
+// mit; die Danke-Seite schickt sie mit der Herkunftsantwort unverändert zurück. Die Signatur beweist, dass genau diese
+// Daten aus einer angenommenen Anfrage stammen (kein Weg an Turnstile vorbei, keine veränderten Angaben). Nichts wird
+// auf dem Server gespeichert; Dateien gehen nicht erneut mit.
+const FOLLOW_UP_MAX_AGE = 24 * 60 * 60 * 1000;
+const utf8 = new TextEncoder();
+const hmacKey = (secret: string, use: KeyUsage) => crypto.subtle.importKey('raw', utf8.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [use]);
+const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = (text: string) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function followUpFor(env: Env, ref: string, input: Record<string, unknown> & { receivedAt: Date }) {
+  if (!env.CONTACT_SIGNING_KEY || !ref) return undefined;
+  const data = JSON.stringify({ ...input, receivedAt: input.receivedAt.toISOString() });
+  const at = String(Date.now());
+  const sig = b64url(new Uint8Array(await crypto.subtle.sign('HMAC', await hmacKey(env.CONTACT_SIGNING_KEY, 'sign'), utf8.encode(`${ref}.${at}.${data}`))));
+  return { followUp: { data, at, sig } };
+}
+/** Geprüfte Anfragedaten aus der Herkunftsantwort, oder null (fehlt, verändert, zu alt, anderer Bezug). */
+async function verifiedInquiry(env: Env, ref: string, data: string, at: string, sig: string) {
+  if (!env.CONTACT_SIGNING_KEY || !ref || !data || !/^\d{10,14}$/.test(at) || !/^[A-Za-z0-9_-]{43}$/.test(sig)) return null;
+  const age = Date.now() - Number(at);
+  if (age < -60_000 || age > FOLLOW_UP_MAX_AGE) return null;
+  try {
+    const ok = await crypto.subtle.verify('HMAC', await hmacKey(env.CONTACT_SIGNING_KEY, 'verify'), unb64url(sig), utf8.encode(`${ref}.${at}.${data}`));
+    const inquiry = ok ? JSON.parse(data) : null;
+    return inquiry && inquiry.ref === ref ? { ...inquiry, receivedAt: new Date(inquiry.receivedAt) } : null;
+  } catch { return null; }
 }
 
 type MailImages = Awaited<ReturnType<typeof mailImages>>;
@@ -209,13 +250,14 @@ function uploadedLogoName(form: FormData): string[] {
 }
 
 const EXTRA_LABEL: Record<string, string> = {
-  film: 'packageDetails.rawFootage', behoerden: 'packageDetails.authorityLiaison', kontrollzone: 'packageDetails.nearAirports', schweiz: 'packageDetails.switzerland',
+  // film: „Foto & Video“ wie im Konfigurator (Marc, 03.12.2026; geliefert werden Rohaufnahmen, kein Aftermovie)
+  film: 'preise.up.film', behoerden: 'packageDetails.authorityLiaison', kontrollzone: 'packageDetails.nearAirports', schweiz: 'packageDetails.switzerland',
 };
 
 async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Promise<Response> {
   const fail = (status: number, key: string) => problem(reply, status, reply.t(key));
   const get = (key: string) => String(form.get(key) ?? '').trim();
-  if ([...form.keys()].some((key) => !['kind', 'locale', 'ref', 'quelle', 'quelle-text', 'website', 'anlass', 'datum'].includes(key))) return fail(400, 'contactAPI.invalidForm');
+  if ([...form.keys()].some((key) => !['kind', 'locale', 'ref', 'quelle', 'quelle-text', 'website', 'anlass', 'datum', 'anfrage', 'anfrage-zeit', 'anfrage-sig'].includes(key))) return fail(400, 'contactAPI.invalidForm');
   const value = get('quelle'), ref = get('ref');
   // Ohne Auswahl gibt es nichts zu senden: dieselbe Meldung wie im Formular selbst.
   if (!SOURCE_IDS.includes(value)) return fail(400, 'thanks.pleaseChooseAnAnswer');
@@ -226,6 +268,12 @@ async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Pr
   if (ref && !INQUIRY_REF.test(ref)) return fail(400, 'contactAPI.additional');
   // Mit Bezug, Anlass und Datum der Anfrage (die Danke-Seite hat sie aus der Sitzung) geht die Antwort in den Gmail-Verlauf
   // der Team-Mail: gleicher Betreff mit „Re: “, In-Reply-To auf deren Message-ID. Ungültige Werte: eigener Betreff.
+  // Signierte Anfragedaten dabei: die vollständige Team-Mail noch einmal, um die Herkunft ergänzt, im selben Verlauf
+  const inquiry = await verifiedInquiry(env, ref, get('anfrage'), get('anfrage-zeit'), get('anfrage-sig'));
+  if (inquiry) {
+    const full = teamMail({ ...inquiry, source: { answer: SOURCE_LABEL[value as keyof typeof SOURCE_LABEL] ?? value, text } });
+    return deliverReply(reply, env, send, { ...withImages(full, await mailImages(env, new URL(reply.request.url).origin, full.images)), replyTo: { email: inquiry.email, name: inquiry.name }, thread: { id: ref, reply: true } });
+  }
   const anlass = get('anlass'), datum = get('datum');
   const threaded = Boolean(ref) && (!anlass || FORM_OCCASION_IDS.includes(anlass)) && (!datum || /^\d{4}-\d{2}-\d{2}$/.test(datum));
   const mail = sourceMail({ value, text, ref, locale: reply.locale, receivedAt: new Date(), site: siteName(env),
@@ -233,7 +281,7 @@ async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Pr
   return deliverReply(reply, env, send, { ...withImages(mail, await mailImages(env, new URL(reply.request.url).origin, mail.images)), ...(threaded ? { thread: { id: ref, reply: true } } : {}) });
 }
 
-async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: ContactMail, confirmation?: ContactMail): Promise<Response> {
+async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: ContactMail, confirmation?: ContactMail, answer?: object): Promise<Response> {
   const config = mailConfig(env);
   if (!config) return notConfigured(reply);
   try {
@@ -247,7 +295,7 @@ async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: Contact
   if (confirmation) {
     try { await send(config, siteName(env), confirmation); } catch { /* bewusst still: kein Versandlog */ }
   }
-  return confirmed(reply, reply.kind === 'inquiry' ? crypto.randomUUID() : undefined);
+  return confirmed(reply, reply.kind === 'inquiry' ? crypto.randomUUID() : undefined, answer);
 }
 
 /** Der Endpoint nimmt nur POST an. */
@@ -258,8 +306,8 @@ const wantsJson = (request: Request) => (request.headers.get('accept') ?? '').in
 
 /** Bestätigter Versand (oder Honeypot): JSON-Erfolg, ohne JavaScript Weiterleitung auf die Danke-Seite (Anfrage) bzw.
  * eine Bestätigungsseite (Herkunftsantwort; ein erneutes Senden beim Neuladen schickt nur dieselbe Auswahl). */
-function confirmed(reply: Reply, requestId?: string): Response {
-  if (wantsJson(reply.request)) return json({ ok: true, state: 'sent', ...(requestId ? { requestId } : {}) });
+function confirmed(reply: Reply, requestId?: string, answer?: object): Response {
+  if (wantsJson(reply.request)) return json({ ok: true, state: 'sent', ...(requestId ? { requestId } : {}), ...answer });
   const { t, locale } = reply;
   if (reply.kind === 'source') return page(reply, 200, t('thanks.answerReceived'), t('thanks.answerThanks'), [link(localizedHref('/', locale), t('contactAPI.toHome'))]);
   const location = new URL(localizedHref('/danke/', locale), reply.request.url).toString();

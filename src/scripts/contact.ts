@@ -3,7 +3,7 @@ import { logoInquiryForm } from './logo-inquiry-form';
 import {parseInquiry} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
-import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY } from '../content/inquiry-source.mjs';
+import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
 import { showBudget, artMin, dronesAfterArtChange, commitDrones, DRONES_MIN, TWO_D_LIMIT, type ShowArt } from '../content/show-packages';
@@ -254,6 +254,7 @@ if (form) {
         try {
           sessionStorage.setItem(INQUIRY_REF_KEY, ref);
           sessionStorage.setItem(INQUIRY_THREAD_KEY, JSON.stringify({ anlass: String(data.get('anlass') ?? ''), datum: data.get('datum-offen') ? '' : String(data.get('datum') ?? '') }));
+          if (result.followUp) sessionStorage.setItem(INQUIRY_FOLLOWUP_KEY, JSON.stringify(result.followUp)); else sessionStorage.removeItem(INQUIRY_FOLLOWUP_KEY);
         } catch { /* privat */ }
         form.classList.add('is-sent'); sentNext.hidden = false;
         sentNext.style.setProperty('--sent-delay', `${SENT_DELAY}ms`);

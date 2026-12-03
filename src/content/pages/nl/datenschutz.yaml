@@ -27,7 +27,7 @@ sections:
 
       **Bestanden en vooraf ingevulde gegevens.** De showconfigurator verwerkt het logo eerst in jullie browser. Als jullie het logo meenemen naar het aanvraagformulier, worden het origineel en de puntenafbeelding bij het versturen als bijlagen meegestuurd. Beide bijlagen kunnen vóór verzending worden verwijderd. Eigen tekst en de showsamenvatting kunnen bij de overstap naar de aanvraag wel in de URL staan. Daardoor bereiken ze de hostingaanbieder al bij het openen van de pagina. Nadat deze twee gegevens in het formulier zijn overgenomen, verwijdert het script ze uit de zichtbare URL. Pas bij het versturen gaan ze als onderdeel van het bericht naar de verzenddienst.
 
-      **Media en browseropslag.** Lettertypen en geoptimaliseerde afbeeldingen worden in de websitebuild aangeboden. Video’s gebruiken in de productiebuild een eigen media-endpoint; sommige starten automatisch. Dit endpoint haalt ze op de server op uit vastgelegde bronnen van de bestaande website en het Vercel-prototype. De standaardbuild bevat geen ingesloten YouTube-spelers, kaarten of actieve analysediensten. Jullie keuze om beweging te pauzeren wordt voor de sessie in de browser opgeslagen. De preview bevat links naar Calendly, WhatsApp en sociale netwerken. Bij het openen geldt ook de privacyinformatie van de betreffende aanbieder. De definitieve mediaopslag en alle actieve diensten moeten vóór publicatie opnieuw worden gecontroleerd.
+      **Media en browseropslag.** Lettertypen en geoptimaliseerde afbeeldingen worden in de websitebuild aangeboden. Video’s gebruiken in de productiebuild een eigen media-endpoint; sommige starten automatisch. Dit endpoint haalt ze op de server op uit vastgelegde bronnen van de bestaande website en het Vercel-prototype. De standaardbuild bevat geen ingesloten YouTube-spelers, kaarten of actieve analysediensten. Jullie keuze om beweging te pauzeren wordt voor de sessie in de browser opgeslagen. Na een verzonden aanvraag bewaart het formulier jullie gegevens (zonder bestanden) met een controlehandtekening in de sessieopslag van de browser tot jullie het tabblad sluiten. Als jullie op de bedankpagina de vraag beantwoorden waar jullie voor het eerst van ons hoorden, stuurt de pagina ze mee, zodat jullie volledige aanvraag samen met dit antwoord bij ons aankomt. Op de server wordt hiervoor niets opgeslagen. De preview bevat links naar Calendly, WhatsApp en sociale netwerken. Bij het openen geldt ook de privacyinformatie van de betreffende aanbieder. De definitieve mediaopslag en alle actieve diensten moeten vóór publicatie opnieuw worden gecontroleerd.
 
       **Optionele analyse en advertentiemeting, concept voor juridische toetsing.** Een ingestelde build biedt vrijwillig Google Analytics 4 voor bezoekersstatistieken en Google Ads om geslaagde aanvragen aan advertenties toe te schrijven. Zonder ingestelde Google-identificatoren blijven beide diensten en het toestemmingsvenster uitgeschakeld. De aanbieder is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ierland. Google kan cookies, identificatoren, gebruiks- en verbindingsgegevens inclusief het IP-adres verwerken. Doorgifte aan Google LLC in de VS is mogelijk. Uitsluitende verwerking in de EU wordt niet gegarandeerd.
 
@@ -43,13 +43,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 172d4abb9fc06219ea78eb72fa2d37c1316f220e4c68c9398bb273a23246e565
+translationSourceHash: 353470bdb567e32125bf1a9b2ca2d0f5ef6564508d9328743db70a9648cb37cd
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 172d4abb9fc06219ea78eb72fa2d37c1316f220e4c68c9398bb273a23246e565
+  sourceFingerprint: 353470bdb567e32125bf1a9b2ca2d0f5ef6564508d9328743db70a9648cb37cd
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -63,8 +63,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: ce1cb87a8a863cdff557f6b06d3733bd0225302f342451dcb3a367095d7a1ee4
-      targetFingerprint: 9c18bd1d4b3e6c63159a1d98912da8da8333d73644854c4acb447a3f1948b47f
+      sourceFingerprint: b119a36e93577ba5e88e3057c73a10a59863afc0c3c9bec3fc12de14b3e4e7a9
+      targetFingerprint: 0df6f61cd864fad4b764e65c3b63edacd950c1f3711104f66859a9fa6d051626
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

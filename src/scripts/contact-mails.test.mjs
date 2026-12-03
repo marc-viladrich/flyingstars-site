@@ -10,7 +10,7 @@ import { buildMime } from '../server/mime.mjs';
 import { createTranslator } from '../i18n/ui.mjs';
 import { contact } from '../content/contact.mjs';
 
-const inquiry = { name: 'Anna Becker', email: 'anna@example.test', phone: '0171 2345678', company: 'Becker & Söhne', occasion: 'Hochzeit', date: '2027-06-14', place: 'Schloss <b>Paffendorf</b>', art: '3D Show', drones: '200', budget: 'ca. 25.000 €', extras: ['Rohmaterial'], message: 'Hallo <script>x</script>\nzweite Zeile', attachments: ['logo.svg'], locale: 'nl', page: '/nl/kontakt/', ref: 'a1b2c3d4e5f6', receivedAt: new Date('2026-12-03T13:32:00Z') };
+const inquiry = { name: 'Anna Becker', email: 'anna@example.test', phone: '0171 2345678', company: 'Becker & Söhne', occasion: 'Hochzeit', date: '2027-06-14', place: 'Schloss <b>Paffendorf</b>', art: '3D Show', drones: '200', budget: 'ca. 25.000 €', extras: ['Rohmaterial'], message: 'Hallo <script>x</script>\nzweite Zeile', attachments: ['logo.svg'], locale: 'nl', page: 'flyingstars.art/nl/kontakt/', ref: 'a1b2c3d4e5f6', receivedAt: new Date('2026-12-03T13:32:00Z') };
 
 test('Teammail: Eingang lesbar oben, „Anfrage beantworten“ mit Zitat, Sprache, alles maskiert', () => {
   const mail = teamMail(inquiry);
@@ -26,7 +26,8 @@ test('Teammail: Eingang lesbar oben, „Anfrage beantworten“ mit Zitat, Sprach
   assert.match(body, /Eure Anfrage vom 3\. Dezember 2026:\r\n> Anlass: Hochzeit/);
   assert.match(body, /> Hallo <script>x<\/script>\r\n> zweite Zeile$/);
   assert.match(mail.html, />Anfrage beantworten</);
-  assert.match(mail.html, /Sprache der Anfrage: Niederländisch/);
+  assert.match(mail.html, /Sprache<\/td><td[^>]*>Niederländisch/, 'Sprache in den Eckdaten');
+  assert.match(mail.html, /Formular<\/td><td[^>]*><a href="https:\/\/flyingstars\.art\/nl\/kontakt\/"/, 'Formular in den Eckdaten');
   assert.match(mail.html, /Montag, 14\. Juni 2027/);
   assert.ok(!mail.html.includes('<script>') && !mail.html.includes('<b>Paffendorf'));
   assert.match(mail.text, /Nachricht:\nHallo <script>x<\/script>/);
