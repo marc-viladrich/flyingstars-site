@@ -3,7 +3,8 @@ const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render
 type WidgetOptions = {
   sitekey: string;
   appearance: 'interaction-only';
-  size: 'compact';
+  size: 'flexible';
+  theme: 'dark';
   language: string;
   'response-field': false;
   retry: 'never';
@@ -66,7 +67,7 @@ export function contactTurnstile(container: HTMLElement, locale: string) {
       onFailure?.();
     };
     const id = api.render(container, {
-      sitekey, appearance: 'interaction-only', size: 'compact', language: locale,
+      sitekey, appearance: 'interaction-only', size: 'flexible', theme: 'dark', language: locale,
       'response-field': false, retry: 'never', 'refresh-expired': 'auto', 'refresh-timeout': 'manual',
       callback(value) {
         if (failed) return;

@@ -43,6 +43,17 @@ try {
       });
       await expect(page.locator('#cfg-logo-n')).toHaveText(/[1-9][0-9]+/, { timeout: 90_000 });
       await page.locator('#cfg-use-logo').click();
+      if (full) {
+        // Extras wählt man im Konfigurator; die Anfrage übernimmt sie
+        const toggle = page.locator('#cfg-up-toggle');
+        if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        for (const box of await page.locator('[name=upgrade]').all()) {
+          const value = await box.getAttribute('value');
+          const label = page.locator(`label:has([name=upgrade][value=${value}])`).first();
+          if (await label.isVisible()) { await label.click(); await expect(box).toBeChecked(); }
+        }
+      }
       await page.locator('#cfg-cta').click();
       await expect(page.locator('[data-logo-item=original]')).toContainText('test-logo.svg');
       await expect(page.locator('[data-logo-item=preview] img')).toBeVisible();
@@ -60,7 +71,7 @@ try {
       await form.locator('label:has([name=art][value=story])').click();
       await form.locator('[name=drohnen]').fill('400');
       await form.locator('[name=budget]').fill('ca. 45.000 €');
-      for (const box of await form.locator('[name=extras]').all()) { await reveal(box); await box.check(); }
+      await expect(form.locator('[name=extras]:checked')).not.toHaveCount(0);
     } else {
       await form.locator('[data-date-open]').check();
     }

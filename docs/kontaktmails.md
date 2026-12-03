@@ -19,3 +19,9 @@ Das Kontaktformular verschickt HTML-Mails im Stil der Seite (Freigabe Marc, 03.1
 
 - SPF von flyingstars.art erlaubt Google und IONOS. DMARC `p=none`, Berichte an Brevo (`rua=mailto:rua@dmarc.brevo.com`); FlyingStars nutzt Brevo etwa einmal im Jahr für Kundeneinladungen, der Eintrag bleibt.
 - DKIM-Einträge liegen je Selektor unter `<selektor>._domainkey` und bestehen nebeneinander: Brevo hat schon `brevo1`/`brevo2`. Es fehlen Google (`google._domainkey`, Schlüssel erzeugt die Google-Admin-Konsole, Eintrag kommt zu IONOS) und IONOS (Formularmails). Ohne eigenen Schlüssel signiert Google mit seiner eigenen Domain; DMARC besteht dann nur über SPF.
+
+## Turnstile und Tests (03.12.2026)
+
+- Widget „FlyingStars Kontaktformular“ im Cloudflare-Konto hey@ (Managed, ohne Pre-Clearance, `interaction-only`, `size: flexible`, `theme: dark`), Hostnamen flyingstars.art, flyingstars-site.pages.dev, localhost. Site-Key in `src/turnstile.config.ts`, Secret in gopass `kunden/flyingstars/turnstile/TURNSTILE_SECRET` und als `TURNSTILE_SECRET` in der Pages-Preview-Umgebung; Produktion bekommt es mit dem Livegang.
+- Turnstile hält Playwright auf (Kästchen, auch nach Klick): `scripts/kontakt-e2e.mjs` läuft gegen die Preview nur noch bis zur Spam-Prüfung. Für Mailproben ruft ein Skript `contactPost()` direkt auf und verschickt die so erzeugten MIME-Nachrichten über das IONOS-Konto (Muster: Hub-Ordner 36). Für automatische Browsertests wären die Cloudflare-Testschlüssel nötig (eigene Preview-Umgebung).
+- Bestätigung nennt die Logodatei mit dem hochgeladenen Namen; intern heißen die Anhänge `logo-original.*`/`logo-preview.png`.

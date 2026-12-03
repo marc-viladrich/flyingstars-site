@@ -160,7 +160,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   const confirmation = confirmationMail({
     ...common, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
     occasion: extra.anlass ? occasionLabel(extra.anlass, reply.locale) : '', art: artLabel(t), extras: extrasFor(t),
-    phone: extra.telefon, company: extra.firma, place: extra.ort, attachments: (attachment ?? []).map((file) => file.name),
+    phone: extra.telefon, company: extra.firma, place: extra.ort, attachments: attachment?.length ? uploadedLogoName(form) : [],
   }, t);
   const images = await mailImages(env, siteOrigin, [...new Set([...team.images, ...confirmation.images])]);
 
@@ -196,6 +196,13 @@ async function mailImages(env: Env, origin: string, ids: string[]) {
     }));
     return Object.fromEntries(entries);
   } catch { return null; }
+}
+
+/** Name der Logodatei, wie die Person sie hochgeladen hat (die Anhänge selbst heißen intern logo-original/-preview). */
+function uploadedLogoName(form: FormData): string[] {
+  const file = form.get('logo-original');
+  const name = file && typeof file !== 'string' ? file.name.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120) : '';
+  return name ? [name] : [];
 }
 
 const EXTRA_LABEL: Record<string, string> = {

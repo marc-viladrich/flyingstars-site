@@ -206,3 +206,14 @@ test('Herkunftsantwort ohne Bezug (direkter Aufruf der Danke-Seite) wird angenom
   const old = await onRequestGet({ request: new Request('https://site.example.test/api/contact?danke=1.abc&sprache=en'), env });
   assert.equal(old.status, 405);
 });
+
+test('Bestätigung nennt die Logodatei mit dem Namen, den die Person hochgeladen hat', async () => {
+  const calls = [];
+  const form = new FormData();
+  for (const [k, v] of Object.entries({ ...fields, locale: 'de' })) form.append(k, v);
+  form.append('logo-original', new File(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M1 1H9V9H1Z"/></svg>'], 'Mein Firmenlogo.svg', { type: 'image/svg+xml' }));
+  const response = await contactPost(async (config, site, mail) => calls.push(mail))({ request: new Request('https://site.example.test/api/contact', { method: 'POST', body: form, headers: { accept: 'application/json' } }), env });
+  assert.equal(response.status, 200);
+  assert.match(calls[1].text, /Logo: Mein Firmenlogo\.svg/);
+  assert.doesNotMatch(calls[1].text, /logo-original/);
+});
