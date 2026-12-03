@@ -116,9 +116,10 @@ export function contactTurnstile(container: HTMLElement, locale: string) {
   return {
     showStep(index: number) {
       active = index === 1;
-      // Das Fieldset blendet das vorhandene Widget aus. Beim erneuten Weiter ist kein neuer Iframe nötig.
-      // Ein Fehler wird erst beim Absenden erneut versucht; Zurück bricht einen laufenden Versandversuch ab.
-      if (active && !current) void prepare().catch(() => { /* An explicit submit retries and reports a failure. */ });
+      // Laden und Prüfen erst beim Absenden (getToken), nicht beim Öffnen von Schritt 2: Die Prüfung blockiert in
+      // WebKit/Safari den Hauptthread bis zu ~1,5 s, und der Himmel über dem Formular ruckelt sonst genau beim
+      // Schrittwechsel (Marc, 03.12.2026; gemessen: ohne Turnstile längster Frame 39 ms, mit 1.454 ms). Ein schon
+      // vorhandenes Widget bleibt beim erneuten Weiter bestehen; Zurück bricht einen laufenden Versandversuch ab.
       if (!active && current?.waiting) discard();
     },
     async getToken() {

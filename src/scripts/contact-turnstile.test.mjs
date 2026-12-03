@@ -35,14 +35,17 @@ async function fixture(t) {
 const container = (sitekey) => ({ dataset: { turnstile: sitekey } });
 const flushRender = () => new Promise(resolve => setImmediate(resolve));
 
-test('no Turnstile request on initialization or step 1, exactly one request in step 2', async (t) => {
+test('no Turnstile request on initialization or on any step change; the script loads once, on submit', async (t) => {
   const { contactTurnstile, requests, widgets } = await fixture(t);
   const check = contactTurnstile(container('site-key'), 'nl');
   assert.equal(requests.length, 0);
   check.showStep(0);
+  check.showStep(1);
+  check.showStep(0);
+  check.showStep(1);
+  // Marc, 03.12.2026: die Prüfung ruckelte beim Schrittwechsel – erst das Absenden lädt und prüft
   assert.equal(requests.length, 0);
-  check.showStep(1);
-  check.showStep(1);
+  const first = check.getToken();
   assert.deepEqual(requests.map(script => script.src), [
     'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
   ]);
@@ -51,8 +54,8 @@ test('no Turnstile request on initialization or step 1, exactly one request in s
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].language, 'nl');
   assert.equal(widgets[0].appearance, 'interaction-only');
-
   widgets[0].callback('first-token');
+  assert.equal(await first, 'first-token');
   assert.equal(await check.getToken(), 'first-token');
   widgets[0]['expired-callback']();
   const refreshed = check.getToken();
@@ -92,9 +95,11 @@ test('back and forward reuse the widget, but back cancels a submission waiting f
   const { contactTurnstile, requests, widgets } = await fixture(t);
   const check = contactTurnstile(container('site-key'), 'de');
   check.showStep(1);
+  const first = check.getToken();
   requests[0].onload();
   await flushRender();
   widgets[0].callback('valid-token');
+  assert.equal(await first, 'valid-token');
 
   check.showStep(0);
   await assert.rejects(check.getToken(), /verification unavailable/);
@@ -109,7 +114,11 @@ test('back and forward reuse the widget, but back cancels a submission waiting f
   await assert.rejects(waiting, /verification unavailable/);
   check.showStep(1);
   await flushRender();
-  assert.equal(widgets.length, 2);
+  assert.equal(widgets.length, 1, 'kein neues Widget allein durch den Schrittwechsel');
+  const again = check.getToken();
+  await flushRender();
+  widgets[1].callback('again-token');
+  assert.equal(await again, 'again-token');
   assert.equal(requests.length, 1);
 });
 
@@ -117,9 +126,11 @@ test('a failed widget retries on submit, not on step changes', async (t) => {
   const { contactTurnstile, requests, widgets } = await fixture(t);
   const check = contactTurnstile(container('site-key'), 'de');
   check.showStep(1);
+  const first = check.getToken();
   requests[0].onload();
   await flushRender();
   widgets[0]['error-callback']();
+  await assert.rejects(first, /verification unavailable/);
   check.showStep(0);
   check.showStep(1);
   await flushRender();
