@@ -96,13 +96,13 @@ test('MIME: Text + HTML als alternative, Bilder als related mit Content-ID, Logo
 
 test('MIME-Verlauf, Testbetreff hinter „Re: “ und Blindkopie auch in Produktion', async () => {
   const { mailConfig, testSubject } = await import('../server/contact-mail.ts');
-  const from = { email: 'team@flyingstars.art', name: 'FlyingStars' };
+  const from = { email: 'team@example.test', name: 'FlyingStars' };
   const root = buildMime({ from, to: 'a@example.test', subject: 's', text: 't', thread: { id: 'a1b2c3d4e5f6' } });
-  assert.match(root, /^Message-ID: <anfrage-a1b2c3d4e5f6@flyingstars\.art>\r$/m);
+  assert.match(root, /^Message-ID: <anfrage-a1b2c3d4e5f6@example\.test>\r$/m);
   assert.doesNotMatch(root, /^In-Reply-To:/m);
   const answer = buildMime({ from, to: 'a@example.test', subject: 'Re: s', text: 't', thread: { id: 'a1b2c3d4e5f6', reply: true } });
-  assert.match(answer, /^In-Reply-To: <anfrage-a1b2c3d4e5f6@flyingstars\.art>\r$/m);
-  assert.match(answer, /^References: <anfrage-a1b2c3d4e5f6@flyingstars\.art>\r$/m);
+  assert.match(answer, /^In-Reply-To: <anfrage-a1b2c3d4e5f6@example\.test>\r$/m);
+  assert.match(answer, /^References: <anfrage-a1b2c3d4e5f6@example\.test>\r$/m);
   assert.doesNotMatch(answer, /^Message-ID: <anfrage-/m);
   assert.doesNotMatch(buildMime({ from, to: 'a@example.test', subject: 's', text: 't', thread: { id: 'x>\r\nBcc: y' } }), /Bcc|anfrage-/);
   assert.equal(testSubject('Re: Neue Anfrage'), 'Re: [Test FlyingStars-Formular] Neue Anfrage');
@@ -114,6 +114,6 @@ test('MIME-Verlauf, Testbetreff hinter „Re: “ und Blindkopie auch in Produkt
 });
 
 test('„Re: “ steht im Betreff als Klartext vor den kodierten Wörtern', () => {
-  const m = buildMime({ from: { email: 'team@flyingstars.art' }, to: 'a@example.test', subject: 'Re: Neue Anfrage · Privat', text: 't' });
+  const m = buildMime({ from: { email: 'team@example.test' }, to: 'a@example.test', subject: 'Re: Neue Anfrage · Privat', text: 't' });
   assert.match(m, /^Subject: Re: =\?UTF-8\?Q\?Neue_Anfrage/m);
 });
