@@ -6,9 +6,10 @@ import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
-import { showBudget, type ShowArt } from '../content/show-packages';
+import { showBudget, artMin, dronesAfterArtChange, commitDrones, DRONES_MIN, TWO_D_LIMIT, type ShowArt } from '../content/show-packages';
 import { money } from '../lib/price-core.mjs';
 import { contactTurnstile } from './contact-turnstile';
+import { dateCalendar, isoDay } from './date-field';
 let selectPackage: ((name: string) => void) | undefined;
 export function pickPackage(name: string) { selectPackage?.(name); }
 const form = document.querySelector<HTMLFormElement>('#inquiry-form');
@@ -41,16 +42,21 @@ if (form) {
   const dateOpen = form.querySelector<HTMLInputElement>('[data-date-open]');
   const syncDate = () => {
     if (!date || !dateOpen) return;
-    date.required = !dateOpen.checked; date.disabled = dateOpen.checked;
+    date.required = !dateOpen.checked; date.disabled = dateOpen.checked; calendar?.sync();
     if (dateOpen.checked) { date.value = ''; date.removeAttribute('aria-invalid'); const e = form.querySelector<HTMLElement>('[data-err-for="datum"]'); if (e) e.textContent = ''; }
   };
+  // Runde 5 (Marc, 03.12.2026: der native Kalender ist in Safari sehr klein): mit Maus ein eigener Kalender, nachgeladen beim
+  // ersten Öffnen (date-calendar.ts). Vergangene Tage sind nicht wählbar, getippt meldet das Feld es als Fehler.
+  const calendar = date ? dateCalendar(date, locale) : undefined;
+  if (date) date.min = isoDay(new Date());
   dateOpen?.addEventListener('change', syncDate); syncDate();
   const validate = (container: Element) => {
+    if (container.contains(dronesInput)) commit(); // eine noch nicht übernommene Drohnenzahl erst korrigieren, dann prüfen
     const fields = [...container.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input,select,textarea')];
     let first: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | undefined;
     fields.forEach((field) => {
       const valid = field.checkValidity();
-      setFieldError(form, field.name, valid ? '' : field.type === 'radio' ? t('contact.pleaseChooseAnOccasion') : field.validity.tooLong ? t('contact.shortenInput') : field.type === 'email' && field.value ? t('contact.pleaseEnterAValidEmailAddress') : field.dataset.msg || t('contact.pleaseFillInThisField'));
+      setFieldError(form, field.name, valid ? '' : field.type === 'radio' ? field.dataset.msg || t('contact.pleaseChooseAnOccasion') : field.validity.tooLong ? t('contact.shortenInput') : field.type === 'email' && field.value ? t('contact.pleaseEnterAValidEmailAddress') : field.validity.rangeUnderflow && field.dataset.msgPast ? field.dataset.msgPast : field.dataset.msg || t('contact.pleaseFillInThisField'));
       if (!valid) first ||= field;
     });
     first?.focus();
@@ -65,36 +71,84 @@ if (form) {
   const params = new URLSearchParams(location.search);
   const prefill=parseInquiry(params);
   // 02.12. (Marc): Art der Show, Drohnenzahl und Budget statt Paket. Vorbelegt aus der Adresse (Konfigurator, alte
-  // ?paket=…-Links über parseInquiry), alles änderbar. Das Budget ist ein Richtwert aus Art, Drohnenzahl und Extras und
-  // rechnet mit, solange niemand selbst etwas hineinschreibt.
+  // ?paket=…-Links über parseInquiry), alles änderbar.
+  // Runde 5 (Marc, 03.12.2026): dieselbe Logik wie im Konfigurator mit denselben Funktionen (show-packages.ts). Nach der
+  // Wahl der Art stehen Drohnenzahl und Richtpreis als Platzhalter im Feld, nicht als Wert; der Richtpreis steht zusätzlich
+  // als Satz darunter und folgt Art, Drohnenzahl und Extras. Ein Wechsel der Art setzt eine eingetragene Drohnenzahl wie der
+  // Konfigurator (dronesAfterArtChange), eine getippte Zahl unter der Mindestzahl der Art wird beim Verlassen des Felds
+  // angehoben, mit Hinweis am Feld (commitDrones). Ein eigenes Budget bleibt stehen; ein Budget aus der Adresse ist ein
+  // Richtwert und rechnet mit, solange es niemand ändert.
   const artInputs = [...form.querySelectorAll<HTMLInputElement>('[name=art]')];
   const dronesInput = form.querySelector<HTMLInputElement>('[name=drohnen]')!;
   const budgetInput = form.querySelector<HTMLInputElement>('[name=budget]')!;
+  const dronesNote = form.querySelector<HTMLElement>('#f-drohnen-note')!;
+  const priceLine = form.querySelector<HTMLElement>('[data-show-price]')!;
   const formatBudget = (amount: number) => money(amount, locale);
+  const ART_NAME: Record<ShowArt, string> = { '2d': t('preise.artName.2d'), '3d': t('preise.artName.3d'), story: t('preise.artName.story') };
+  const PRICED_EXTRAS = ['film', 'indoor'];
   let autoBudget = '';
-  const chosenArt = () => artInputs.find((input) => input.checked)?.value;
+  let lastArt: ShowArt | undefined;
+  const chosenArt = () => { const value = artInputs.find((input) => input.checked)?.value; return value && value !== 'offen' ? value as ShowArt : undefined; };
+  const typedDrones = () => { const n = Number(dronesInput.value); return dronesInput.value && Number.isFinite(n) && n > 0 ? Math.round(n) : undefined; };
+  const note = (text: string) => { dronesNote.textContent = text; };
   const syncBudget = () => {
-    if (budgetInput.value && budgetInput.value !== autoBudget) return; // eigene Angabe bleibt stehen
-    const art = chosenArt(), drones = Number(dronesInput.value);
+    const art = chosenArt();
+    dronesInput.min = String(art ? artMin(art) : DRONES_MIN);
+    dronesInput.placeholder = art ? String(artMin(art)) : '';
     const extras = [...form.querySelectorAll<HTMLInputElement>('[name=extras]:checked')].map((input) => input.value);
-    autoBudget = art && art !== 'offen' && drones ? formatBudget(showBudget(art as ShowArt, drones, extras)) : '';
-    budgetInput.value = autoBudget;
+    // Solange die Zahl noch getippt wird, gilt für den Preis mindestens die Mindestzahl der Art (wie showArtPrice)
+    const drones = art ? Math.max(typedDrones() ?? artMin(art), artMin(art)) : 0;
+    const price = art ? formatBudget(showBudget(art, drones, extras)) : '';
+    budgetInput.placeholder = price;
+    // ein Richtwert aus der Adresse rechnet mit (ohne Art bleibt er stehen), ein eigenes Budget nie
+    if (price && budgetInput.value && budgetInput.value === autoBudget) { budgetInput.value = price; autoBudget = price; }
+    priceLine.hidden = !art;
+    priceLine.replaceChildren();
+    if (art) {
+      const [before, after] = t('contactform.guidePrice', { art: ART_NAME[art], n: drones, price: '\u0000' }).split('\u0000');
+      const strong = document.createElement('b'); strong.textContent = price;
+      priceLine.append(before, strong, after ?? '');
+      if (extras.some((id) => !PRICED_EXTRAS.includes(id))) priceLine.append(' ', t('contactform.guidePriceEffort'));
+    }
+  };
+  /** Getippte Drohnenzahl übernehmen: unter der Mindestzahl anheben, über 1000 kappen, 2D ab 400 wird 3D (wie der Regler). */
+  const commit = () => {
+    const art = chosenArt(), n = typedDrones();
+    if (!art || n === undefined) return;
+    const next = commitDrones(art, n);
+    if (next.drones !== n) dronesInput.value = String(next.drones);
+    if (next.art !== art) { const input = artInputs.find((i) => i.value === next.art); if (input) { input.checked = true; lastArt = next.art; } }
+    if (next.note === 'floor') note(t('contactform.dronesRaised', { art: ART_NAME[art], n: next.drones }));
+    else if (next.note === 'max') note(t('contactform.dronesMax', { n: next.drones }));
+    else if (next.note === 'twoDMax') note(t('preise.art2dMax', { n: TWO_D_LIMIT }));
+    setFieldError(form, 'drohnen', '');
+    syncBudget();
   };
   const setShow = ({ art, drones, budget }: { art?: string; drones?: number; budget?: number }) => {
     const input = art ? artInputs.find((i) => i.value === art) : undefined;
     if (input) input.checked = true;
-    if (drones) dronesInput.value = String(drones);
-    // ein übergebener Betrag (Festpreis, Preisbox) gilt als Richtwert, solange er zur Auswahl passt
-    if (budget) { autoBudget = formatBudget(budget); budgetInput.value = autoBudget; } else syncBudget();
+    lastArt = chosenArt();
+    if (drones) { dronesInput.value = String(drones); commit(); note(''); }
+    // ein übergebener Betrag (Festpreis, Preisbox) ist ein Richtwert: er rechnet mit, solange niemand ihn ändert
+    if (budget) { autoBudget = formatBudget(budget); budgetInput.value = autoBudget; }
+    syncBudget();
   };
   setShow({ art: prefill.art, drones: prefill.drohnen, budget: prefill.budget });
-  // eine Art mit höherem Einstieg hebt eine kleinere Drohnenzahl an (wie der Regler im Konfigurator)
   artInputs.forEach((input) => input.addEventListener('change', () => {
-    const min = Number(input.dataset.artMin);
-    if (min && dronesInput.value && Number(dronesInput.value) < min) dronesInput.value = String(min);
+    const art = chosenArt(), n = typedDrones();
+    note('');
+    if (art && n !== undefined) {
+      const next = dronesAfterArtChange(lastArt, art, n);
+      dronesInput.value = String(next.drones);
+      if (next.note === 'floor') note(t('preise.artFloor', { art: ART_NAME[art], n: artMin(art) }));
+      else if (next.note === 'twoDMax') note(t('preise.art2dMax', { n: TWO_D_LIMIT }));
+    }
+    lastArt = art;
     syncBudget();
   }));
-  dronesInput.addEventListener('input', syncBudget);
+  dronesInput.addEventListener('input', () => { note(''); syncBudget(); });
+  dronesInput.addEventListener('change', commit);
+  budgetInput.addEventListener('input', () => { autoBudget = ''; });
   form.addEventListener('change', (event) => { if ((event.target as HTMLInputElement).name === 'extras') syncBudget(); });
   window.addEventListener('flyingstars:logo-inquiry', () => {
     // Das im Konfigurator angehängte Logo bringt seine Drohnenzahl und Art mit (nur bei einem neuen Anhang)
@@ -114,20 +168,26 @@ if (form) {
   selectPackage = (name) => {
     const pack = parseInquiry(new URLSearchParams({ paket: name }));
     if (!pack.art) return;
-    autoBudget = ''; budgetInput.value = '';
+    autoBudget = ''; budgetInput.value = ''; dronesInput.value = '';
     setShow({ art: pack.art, drones: pack.drohnen, budget: pack.budget });
     show(0, false);
     form.closest('section')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     history.replaceState(null, '', '#anfrage');
   };
-  // Extras von der Preisseite: Feld einblenden und vorbelegen
+  // Extras (Runde 5): im ersten Schritt bei Drohnenzahl und Budget, weil sie den Richtpreis ändern; eingeklappt hinter einem
+  // Knopf. Von der Preisseite gewählte Extras (?extras=…) sind vorbelegt und offen. Ohne JavaScript ist das Feld offen.
   const extras = prefill.extras;
   const extraInputs = [...form.querySelectorAll<HTMLInputElement>('[name=extras]')];
+  const extrasField = form.querySelector<HTMLElement>('[data-extras-field]')!;
+  const extrasAdd = form.querySelector<HTMLButtonElement>('[data-extras-add]')!;
+  const openExtras = (focus: boolean) => {
+    extrasField.classList.add('open'); extrasAdd.setAttribute('aria-expanded', 'true');
+    if (focus) extraInputs[0]?.focus({ preventScroll: true });
+  };
+  form.classList.add('has-extras-toggle'); extrasAdd.hidden = false;
+  extrasAdd.addEventListener('click', () => openExtras(true));
   const extraPicks = extraInputs.filter((input) => extras.includes(input.value));
-  if (extraPicks.length) {
-    extraPicks.forEach((input) => { input.checked = true; });
-    form.querySelector<HTMLElement>('[data-extras-field]')!.hidden = false;
-  }
+  if (extraPicks.length) { extraPicks.forEach((input) => { input.checked = true; }); openExtras(false); syncBudget(); }
   const occasion = prefill.anlass;
   // Ein Anlass aus der Adresse ist ausdrückliche Absicht (Fallstudie, Startseiten-Karte, Konfigurator) und schlägt die
   // Vorauswahl der Anlass-Seite; ändern kann man ihn danach frei.
@@ -140,6 +200,10 @@ if (form) {
     clean.searchParams.delete('text'); clean.searchParams.delete('show');
     history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
   }
+  const sentNext = form.querySelector<HTMLElement>('[data-sent-next]')!;
+  const SENT_DELAY = 2400;
+  // Zurück aus dem Verlauf (bfcache): wieder das Formular, nicht die Bestätigung
+  window.addEventListener('pageshow', (event) => { if (event.persisted) { form.classList.remove('is-sent'); sentNext.hidden = true; status.textContent = ''; } });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
@@ -182,15 +246,18 @@ if (form) {
         // Only the provider-confirmed response carries an opaque request UUID.
         // Honeypots intentionally show success but never carry this confirmation.
         if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
-        logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false);
+        logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); syncBudget();
         // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte
-        // Conversion-Meldung noch auf dieser Seite laufen.
+        // Conversion-Meldung noch auf dieser Seite laufen. Runde 5 (Marc, 03.12.2026: Danke-Zeichen und volles Formular
+        // zugleich ist uneindeutig): bis dahin steht nur die Bestätigung mit „Gleich geht es weiter“ und einem Link.
         // Erst hier, nach bestätigtem `sent`: der Bezug ordnet die Herkunftsantwort der Danke-Seite dieser Anfrage zu.
         try {
           sessionStorage.setItem(INQUIRY_REF_KEY, ref);
           sessionStorage.setItem(INQUIRY_THREAD_KEY, JSON.stringify({ anlass: String(data.get('anlass') ?? ''), datum: data.get('datum-offen') ? '' : String(data.get('datum') ?? '') }));
         } catch { /* privat */ }
-        setTimeout(() => location.assign(localizedHref('/danke/', localeFromPath(location.pathname))), 2400);
+        form.classList.add('is-sent'); sentNext.hidden = false;
+        sentNext.style.setProperty('--sent-delay', `${SENT_DELAY}ms`);
+        setTimeout(() => location.assign(localizedHref('/danke/', localeFromPath(location.pathname))), SENT_DELAY);
       }
     } catch (error) {
       // Servermeldungen (Validierung, Provider) wörtlich; Netz- und Formatfehler als lokalisierter Ersatztext.

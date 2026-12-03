@@ -1,5 +1,5 @@
 import { LOGO_BODY_LIMIT, logoAttachments } from '../../src/content/logo-attachments.mjs';
-import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS} from '../../src/content/inquiry.mjs';
+import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_ART_MIN,INQUIRY_LIMITS} from '../../src/content/inquiry.mjs';
 import {FORM_OCCASION_IDS,occasionLabel} from '../../src/content/occasions.mjs';
 import { createTranslator } from '../../src/i18n/ui.mjs';
 import { LOCALES, localizedHref, localeFromPath } from '../../src/i18n/routing.mjs';
@@ -122,6 +122,8 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   if (extra['datum-offen'] && extra['datum-offen'] !== 'ja') return fail(400, 'contactAPI.openDate');
   if (extra.datum && (!/^\d{4}-\d{2}-\d{2}$/.test(extra.datum) || !Number.isFinite(Date.parse(extra.datum)) || new Date(extra.datum).toISOString().slice(0, 10) !== extra.datum)) return fail(400, 'contactAPI.date');
   if (extra.drohnen && (!/^\d+$/.test(extra.drohnen) || Number(extra.drohnen) < INQUIRY_LIMITS.dronesMin || Number(extra.drohnen) > INQUIRY_LIMITS.dronesMax)) return fail(400, 'contactAPI.drones');
+  // Mindestzahl je Art der Show wie im Konfigurator und im Formular (Runde 5, 03.12.2026): 3D ab 200, 3D+ ab 300 Drohnen
+  if (extra.drohnen && INQUIRY_ART_MIN[extra.art] && Number(extra.drohnen) < INQUIRY_ART_MIN[extra.art]) return problem(reply, 400, reply.t('contactAPI.dronesForArt', { art: reply.t(`preise.artName.${extra.art}`), n: INQUIRY_ART_MIN[extra.art] }));
   if (name.length > MAX.name || email.length > MAX.email || message.length > MAX.message) return fail(400, 'contactAPI.length');
   if (!isMailbox(email)) return fail(400, 'contactAPI.email');
   if (CONTROL.test(name) || CONTROL.test(email) || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(message)) return fail(400, 'contactAPI.characters');

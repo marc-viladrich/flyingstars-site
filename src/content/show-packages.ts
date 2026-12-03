@@ -171,3 +171,30 @@ export function stopStep(art: ShowArt, n: number, dir: number, steps = 1): numbe
   i = Math.max(0, Math.min(list.length - 1, i + (steps - 1) * Math.sign(dir)));
   return list[i];
 }
+
+/**
+ * Drohnenzahl nach einem Wechsel der Show-Art, genau wie der Konfigurator (Runde 5/9, show-configurator.js): eine größere
+ * Art hebt auf ihre Mindestzahl, eine kleinere schlägt ihre Einstiegszahl vor (nie unter `need`, dem Bedarf von Text oder
+ * Logo), 2D bleibt unter TWO_D_LIMIT, das Ergebnis liegt auf einer Preisstufe. `note` sagt, welcher Hinweis dazugehört.
+ * Seit Runde 5 des Formulars (03.12.2026) rechnet auch das Anfrageformular damit (src/scripts/contact.ts).
+ */
+export function dronesAfterArtChange(from: ShowArt | undefined, to: ShowArt, drones: number, need = 0): { drones: number; note: 'floor' | 'twoDMax' | null } {
+  const down = from !== undefined && SHOW_ARTS.indexOf(to) < SHOW_ARTS.indexOf(from);
+  let n = drones, note: 'floor' | 'twoDMax' | null = null;
+  if (n < artMin(to)) { n = artMin(to); note = 'floor'; }
+  else if (down && n > artMin(to)) { n = stopAtLeast(to, Math.max(artMin(to), need)); note = 'floor'; }
+  if (to === '2d' && n >= TWO_D_LIMIT) { n = droneStops('2d').filter((s) => s < TWO_D_LIMIT).at(-1)!; note = 'twoDMax'; }
+  return { drones: stopAtLeast(to, n), note };
+}
+
+/**
+ * Eine eingetippte Drohnenzahl übernehmen (Anfrageformular, Runde 5): unter der Mindestzahl der Art wird sie angehoben,
+ * über dem Gesamtbereich gekappt, und 2D wird ab TWO_D_LIMIT zu 3D wie am Regler des Konfigurators (artForDrones).
+ * Anders als dort bleibt die Zahl sonst, wie sie getippt wurde (kein Einrasten auf Preisstufen; der Preis ist derselbe).
+ */
+export function commitDrones(art: ShowArt, drones: number): { art: ShowArt; drones: number; note: 'floor' | 'max' | 'twoDMax' | null } {
+  if (drones < artMin(art)) return { art, drones: artMin(art), note: 'floor' };
+  if (drones > DRONES_MAX) return { art: artForDrones(art, DRONES_MAX), drones: DRONES_MAX, note: 'max' };
+  const next = artForDrones(art, drones);
+  return { art: next, drones, note: next !== art ? 'twoDMax' : null };
+}

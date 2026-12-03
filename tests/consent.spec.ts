@@ -27,6 +27,7 @@ async function fillInquiry(page: Page) {
   await page.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
   await page.locator('#f-ort').fill('Osnabrück');
   await page.locator('[data-date-open]').check();
+  await page.locator('label').filter({ has: page.locator('input[name=art][value=offen]') }).click(); // Pflicht seit Runde 5
   await page.locator('[data-next]').click();
   await page.locator('#f-name').fill('Integration Test');
   await page.locator('#f-mail').fill('test@example.test');

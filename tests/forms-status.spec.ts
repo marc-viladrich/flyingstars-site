@@ -58,6 +58,7 @@ async function fillInquiry(page: Page) {
   await form.getByText(occasionLabel('unternehmen', 'de'), { exact: true }).click();
   await form.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
   await form.getByText(t('contactform.notDecidedYet')).click();
+  await form.getByText(t('contactform.notSureYet'), { exact: true }).click(); // Art der Show ist seit Runde 5 Pflicht
   await form.getByRole('button', { name: t('contactform.next'), exact: true }).click();
   await form.getByLabel(t('contactform.yourName')).fill('Testperson');
   await form.getByLabel(t('contactform.yourEmailAddress')).fill('test@example.test');
@@ -71,6 +72,9 @@ test.describe('Anfrage mit JavaScript', () => {
     const form = await fillInquiry(page);
     await form.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true }).click();
     await expect(form.getByRole('status')).toHaveText(t('contact.yourEnquiryHasBeenSentWeLlGetBackTo'));
+    // Runde 5: bis zur Danke-Seite nur die Bestätigung, nicht mehr das volle Formular
+    await expect(form.locator('[data-step]').first()).toBeHidden();
+    await expect(form.getByText(t('contactform.sentNext'))).toBeVisible();
     await expect(page).toHaveURL(/\/danke\/$/);
     await expectThanks(page);
     // Neuladen zeigt dieselbe Seite
@@ -257,6 +261,7 @@ test.describe('ohne JavaScript', () => {
     const form = page.locator('#inquiry-form');
     await form.locator('[name=anlass][value=unternehmen]').check({ force: true });
     await form.locator('[name=datum-offen]').check({ force: true });
+    await form.locator('[name=art][value=offen]').check({ force: true }); // Pflicht seit Runde 5
     await form.locator('[name=ort]').fill('Essen');
     await form.locator('[name=name]').fill('Testperson');
     await form.locator('[name=email]').fill('test@example.test');
@@ -293,6 +298,7 @@ test.describe('ohne JavaScript', () => {
     const form = page.locator('#inquiry-form');
     await form.locator('[name=anlass][value=unternehmen]').check({ force: true });
     await form.locator('[name=datum-offen]').check({ force: true });
+    await form.locator('[name=art][value=offen]').check({ force: true }); // Pflicht seit Runde 5
     await form.locator('[name=ort]').fill('Essen');
     await form.locator('[name=name]').fill('Testperson');
     await form.locator('[name=email]').fill('test@example.test');
