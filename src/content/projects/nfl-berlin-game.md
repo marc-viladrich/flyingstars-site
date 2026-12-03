@@ -250,7 +250,7 @@
         "items": [
           {
             "_key": "k_nfl_archiv_02",
-            "value": "Hufeisen mit Lichtfächer"
+            "value": "Hufeisen aus der Lichtwolke"
           },
           {
             "_key": "k_nfl_archiv_03",
