@@ -9,7 +9,10 @@ const PACKAGE_ART={SPARK:'2d',HORIZON:'3d',ODYSSEY:'story'};
 /** Mindestdrohnen je Art der Show (2D 100, 3D 200, 3D+ 300): Einstieg des Pakets, das die Art einführt. Dieselben Werte wie
  * artMin() in show-packages.ts (Wächter: src/scripts/contact-show.test.mjs); hier ohne TS, damit der Endpoint sie prüfen kann. */
 export const INQUIRY_ART_MIN=Object.fromEntries(Object.entries(PACKAGE_ART).map(([name,art])=>[art,packageData[name].base]));
-export const EXTRA_IDS=['express','film','behoerden','kontrollzone','schweiz','indoor'];
+/** Formular Runde 8 (Marc, 03.12.2026, Option B): Schweiz (fester Aufpreis, show-extras.json) und International (Flug in
+ * Nicht-EU-Ländern, nach Anfrage) sind zwei Extras. `schweiz` bedeutete schon immer die Schweiz (Paketdetails, Preislogik,
+ * Mails); nur der Konfigurator-Chip hieß bis Runde 7 „International“. Alte Links mit extras=schweiz wählen darum die Schweiz. */
+export const EXTRA_IDS=['express','film','behoerden','kontrollzone','schweiz','international','indoor'];
 export const INQUIRY_LIMITS={name:120,email:200,message:5000,extra:200,body:64*1024,fields:40,extras:10,extraId:30,dronesMin:100,dronesMax:1000,budgetMax:10000000,skyText:60,summary:600};
 /** URL input is untrusted. Only actual form identities and bounded plain text reach the DOM. */
 export function parseInquiry(input){

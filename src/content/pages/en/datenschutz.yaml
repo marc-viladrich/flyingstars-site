@@ -21,7 +21,7 @@ sections:
 
       **Abuse prevention.** The form uses a hidden honeypot field and, when JavaScript is enabled, a short timing check. For these two checks, the browser loads no external service. The Function does not pass your IP address to the SMTP server.
 
-      **Spam protection with Cloudflare Turnstile.** The enquiry form uses Cloudflare Turnstile. Your browser loads this service from Cloudflare, Inc. (US) only when you open step 2 of the enquiry form; simply visiting the website does not load it. Cloudflare processes technical data such as your IP address, browser characteristics and verification signals to detect automated enquiries. When you submit the form, our server asks Cloudflare to verify the resulting token. It sends no form contents or additional visitor IP address for this check. We use Turnstile without pre-clearance, so Turnstile sets no clearance cookie on our website. The legal basis is Article 6(1)(f) GDPR, our legitimate interest in protecting the enquiry form from spam and abuse. Turnstile is not listed in the cookie dialog because it serves only to secure the form.
+      **Spam protection with Cloudflare Turnstile.** The enquiry form uses Cloudflare Turnstile. Your browser loads this service from Cloudflare, Inc. (US) only when you send your enquiry; visiting the website and filling in the form do not load it. Cloudflare processes technical data such as your IP address, browser characteristics and verification signals to detect automated enquiries. When you submit the form, our server asks Cloudflare to verify the resulting token. It sends no form contents or additional visitor IP address for this check. We use Turnstile without pre-clearance, so Turnstile sets no clearance cookie on our website. The legal basis is Article 6(1)(f) GDPR, our legitimate interest in protecting the enquiry form from spam and abuse. Turnstile is not listed in the cookie dialog because it serves only to secure the form.
 
       Data may be processed in the US and other third countries. Cloudflare states that it is certified under the EU-U.S. Data Privacy Framework; transfers to certified companies are covered by the European Commission's adequacy decision (Article 45 GDPR). **To be checked before launch:** the active entry in the [official register](https://www.dataprivacyframework.gov/list) and our agreements with Cloudflare. See the [Turnstile privacy notice](https://www.cloudflare.com/turnstile-privacy-policy/) for more information. If JavaScript is disabled or verification is unavailable, you can contact us directly by email or phone.
 
@@ -43,13 +43,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 353470bdb567e32125bf1a9b2ca2d0f5ef6564508d9328743db70a9648cb37cd
+translationSourceHash: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 353470bdb567e32125bf1a9b2ca2d0f5ef6564508d9328743db70a9648cb37cd
+  sourceFingerprint: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -63,8 +63,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: b119a36e93577ba5e88e3057c73a10a59863afc0c3c9bec3fc12de14b3e4e7a9
-      targetFingerprint: 9f86bdc260ae47069dd95c65224e1ab93af048e6640e7e38c3240ace75839c5f
+      sourceFingerprint: e800717db35d5a5e829bdbe344a100b03b9226f5f281eb7813b9928cd4d01551
+      targetFingerprint: b7f199104ee5b8308d639c57e87298e4c7f38c26d5f98b7f041de30d298c5995
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 globalThis.document ??= { documentElement: { classList: { contains: () => false } } };
 globalThis.matchMedia ??= () => ({ matches: false });
-const { coverCrop } = await import('./dotimage.js');
+const { clipSample, coverCrop } = await import('./dotimage.js');
 
 // Wo landet Bildpunkt (u, v) im Rahmen? Foto: CSS-Regel für object-fit: cover
 const photoAt = (nw, nh, W, H, pos, u, v) => { const k = Math.max(W / nw, H / nh); return [(u - (nw - W / k) * pos.x) * k, (v - (nh - H / k) * pos.y) * k]; };
@@ -47,4 +47,15 @@ test('Bildkachel mit fester Punktmaske hat keinen Lichtpunkt-Hover', async () =>
   const masked = walk(root).filter((f) => readFileSync(f, 'utf8').includes('ecke-punkte.svg'));
   assert.ok(masked.length > 0, 'keine Komponente mit Punktmaske gefunden');
   for (const f of masked) assert.doesNotMatch(readFileSync(f, 'utf8'), /data-dot-(img|host)/, f.pathname);
+});
+
+test('Bitmap-Ausschnitt bleibt innerhalb der Bildkanten, auch wenn das Raster übersteht', () => {
+  const crop = coverCrop(640, 480, 317, 238, 40, 30, 8);
+  assert.ok(crop.sx < 0 && crop.sy < 0);
+  const [x, y, w, h, dx, dy, dw, dh] = clipSample(crop, 640, 480, 160, 120);
+  assert.deepEqual([x, y, w, h], [0, 0, 640, 480]);
+  assert.ok(dx > 0 && dy > 0);
+  assert.ok(dx + dw < 160 && dy + dh < 120);
+  assert.ok(Math.abs(dw / w - 160 / crop.sw) < 1e-12);
+  assert.ok(Math.abs(dh / h - 120 / crop.sh) < 1e-12);
 });

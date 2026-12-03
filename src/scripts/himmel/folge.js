@@ -22,6 +22,7 @@
 // Leistung (Messung 17.11.: zwei Long Tasks, zusammen 568 ms bei 4× Drosselung, weil ganze Runden am Stück gebaut wurden):
 // Zum Einstieg wird nur das erste Bild gebaut; jedes weitere Bild entsteht in einem eigenen Task (requestIdleCallback,
 // Safari: setTimeout), und vorgebaut wird nur ein Stück Vorrat, solange die Bühne nicht spielt zwei, wenn sie spielt.
+import { LED_CLIP, LED_DURATION } from "./led-display.js";
 import { createField } from "../show-field.js";
 import { steadyClock, yaw } from "../show-motion.js";
 import { rankOf } from "../show-tempo.js";
@@ -121,11 +122,17 @@ const FORM_PIECES = {
   torus: { kind: "raum", tags: [], steps: [O("torus3d", { swing: 0, rate: 1, hold: 3.2 })] },
 };
 
+// Das frontale LED-Display spielt nur Gesicht und Laufschrift. light 1.3 hebt das dunkle Violett im kleinen Fenster an.
+const LED_PIECES = {
+  display: { kind: "story", tags: [], steps: [{ build: `showclip:${LED_CLIP}`, pkg: "ODYSSEY", n: N, swing: 0, rate: 1, hold: LED_DURATION }] },
+};
+
 /** Varianten: Startseite (Übergabe vom Himmel-Schwarm), Indoor-Seite (eigene Bühne in #unterschied), Nachhaltigkeit der
  *  Startseite (eigene Bühne in #nachhaltigkeit) und das Himmelsfenster des Anfrageformulars (Übergabe wie die Startseite;
  *  bleed: das Canvas deckt genau das Fenster, Innenabstand des Fensters um das Bild, nichts ragt über seinen Rand). */
 const VARIANTS = {
   form: { n: N, pieces: FORM_PIECES, first: ["roboter", "baum", "torus"], opening: null, mixed: false, fill: 0.92, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 } },
+  led: { n: N, pieces: LED_PIECES, first: ["display"], opening: null, mixed: false, fill: 0.92, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 }, handover: "first" },
   himmel: { n: N, pieces: PIECES, first: FIRST, opening: OPENING, mixed: true, fill: 0.9, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.55 } },
   indoor: { n: NI, pieces: INDOOR, first: Object.keys(INDOOR), opening: null, mixed: false, fill: 0.9, light: 1.6, cloud: { cloudTime: 0.4, cloudSpread: 0.45 } },
   eco: { n: NE, pieces: ECO, first: Object.keys(ECO), opening: null, mixed: false, fill: 0.9, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.5 } },
@@ -348,7 +355,15 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
       place(b);
       if (!ready.length) return null;
       const first = ready.shift();
-      scene = { beats: [burstBeat(), ...first.beats], loopTo: first.beats.length, id: first.id };
+      // Übergabe im ersten Bild des Ausschnitts: Platz und Licht kommen aus derselben Abtastung. Das eigene Segment
+      // hält die Startzeit bei 0, auch wenn das Feld den Anflug schon vorab für die Übergabe auswertet.
+      let hand = burstBeat();
+      if (V.handover === "first") {
+        const head = first.beats[0];
+        hand = { pts: head.pts, fitPts: head.fitPts, live: (p, j, _t, out) => head.live?.(p, j, 0, out), segment: -1, drones: NV, hold: 0.5, rate: 1 };
+        first.beats[0] = { ...head, cloud: false };
+      }
+      scene = { beats: [hand, ...first.beats], loopTo: first.beats.length, id: first.id };
       field.setPaused(true);
       showScene(scene, { instant: true, at: 0 });
       prepare();

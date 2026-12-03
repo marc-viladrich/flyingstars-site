@@ -81,6 +81,7 @@ export function contactTurnstile(container: HTMLElement, locale: string) {
     });
     return {
       get failed() { return failed; },
+      get waiting() { return onFailure !== undefined; },
       getToken() {
         if (failed) return Promise.reject(new Error('Turnstile challenge failed'));
         if (token && Date.now() < expiresAt) return Promise.resolve(token);
@@ -115,16 +116,20 @@ export function contactTurnstile(container: HTMLElement, locale: string) {
   return {
     showStep(index: number) {
       active = index === 1;
-      if (active) void prepare().catch(() => { /* An explicit submit retries and reports a failure. */ });
-      else discard();
+      // Laden und Prüfen erst beim Absenden (getToken), nicht beim Öffnen von Schritt 2: Die Prüfung blockiert in
+      // WebKit/Safari den Hauptthread bis zu ~1,5 s, und der Himmel über dem Formular ruckelt sonst genau beim
+      // Schrittwechsel (Marc, 03.12.2026; gemessen: ohne Turnstile längster Frame 39 ms, mit 1.454 ms). Ein schon
+      // vorhandenes Widget bleibt beim erneuten Weiter bestehen; Zurück bricht einen laufenden Versandversuch ab.
+      if (!active && current?.waiting) discard();
     },
     async getToken() {
+      let widget: typeof current;
       try {
-        const widget = await prepare();
-        if (!widget) throw new Error('Turnstile step closed');
+        if (active) widget = await prepare();
+        if (!active || !widget) throw new Error('Turnstile step closed');
         return await widget.getToken();
       } catch {
-        discard();
+        if (widget && current === widget) discard();
         throw new Error('Turnstile verification unavailable');
       }
     },

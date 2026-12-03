@@ -366,7 +366,7 @@
       {
         "id": "footage",
         "category": "service",
-        "label": "Video der Show (Rohaufnahmen)",
+        "label": "Foto- & Videomaterial der Show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -375,7 +375,7 @@
         "cards": {
           "ODYSSEY": [
             {
-              "text": "Video der Show (Rohaufnahmen)",
+              "text": "Foto- & Videomaterial der Show",
               "order": 5
             }
           ]
@@ -520,7 +520,7 @@
             "items": [
               "Mehrere Feedbackschleifen",
               "Eigene Projektleitung",
-              "Video der Show (Rohaufnahmen)",
+              "Foto- & Videomaterial der Show",
               "Auf Wunsch Vor-Ort-Termin vorab"
             ]
           }
@@ -670,7 +670,7 @@
       },
       {
         "id": "footage",
-        "label": "Video der Show (Rohaufnahmen)",
+        "label": "Foto- & Videomaterial der Show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -729,10 +729,10 @@
       },
       {
         "id": "film",
-        "short": "Foto & Video",
+        "short": "Foto- & Videomaterial",
         "icon": "camera",
-        "title": "Rohaufnahmen mit Kameradrohne",
-        "text": "Material für Aftermovie und Social Media.",
+        "title": "Ungeschnittenes Foto- & Videomaterial",
+        "text": "Ungeschnittene Aufnahmen von Kameradrohne und Bodenkameras, Material für euer Aftermovie und Social Media.",
         "price": "900 €, bei ODYSSEY inklusive"
       },
       {
@@ -758,6 +758,14 @@
         "title": "Shows in der Schweiz",
         "text": "BAZL-Antrag und Zollabwicklung für unsere Flotte.",
         "price": "+1.900 € netto"
+      },
+      {
+        "id": "international",
+        "short": "Außerhalb Europas",
+        "icon": "globe",
+        "title": "Shows außerhalb Europas",
+        "text": "Anreise, Genehmigungen und Zoll für unsere Flotte bei Shows außerhalb Europas.",
+        "price": "Preis auf Anfrage"
       },
       {
         "id": "indoor",
@@ -1140,7 +1148,7 @@
       {
         "id": "footage",
         "category": "service",
-        "label": "Show video, raw footage",
+        "label": "Photo & video footage of the show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -1149,7 +1157,7 @@
         "cards": {
           "ODYSSEY": [
             {
-              "text": "Show video, raw footage",
+              "text": "Photo & video footage of the show",
               "order": 5
             }
           ]
@@ -1294,7 +1302,7 @@
             "items": [
               "Multiple feedback rounds",
               "Dedicated project manager",
-              "Show video, raw footage",
+              "Photo & video footage of the show",
               "Advance site visit on request"
             ]
           }
@@ -1444,7 +1452,7 @@
       },
       {
         "id": "footage",
-        "label": "Show video, raw footage",
+        "label": "Photo & video footage of the show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -1503,10 +1511,10 @@
       },
       {
         "id": "film",
-        "short": "Photo & video",
+        "short": "Photo & video footage",
         "icon": "camera",
-        "title": "Raw footage filmed by camera drone",
-        "text": "Footage for your aftermovie and social media.",
+        "title": "Uncut photo & video footage",
+        "text": "Uncut footage from a camera drone and ground cameras, material for your aftermovie and social media.",
         "price": "€900, included in ODYSSEY"
       },
       {
@@ -1532,6 +1540,14 @@
         "title": "Shows in Switzerland",
         "text": "FOCA application and customs clearance for our fleet.",
         "price": "+€1,900 excluding VAT"
+      },
+      {
+        "id": "international",
+        "short": "Outside Europe",
+        "icon": "globe",
+        "title": "Shows outside Europe",
+        "text": "Travel, permits and customs for our fleet at shows outside Europe.",
+        "price": "Price on request"
       },
       {
         "id": "indoor",
@@ -1914,7 +1930,7 @@
       {
         "id": "footage",
         "category": "service",
-        "label": "Video van de show, ruwe beelden",
+        "label": "Foto- en videomateriaal van de show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -1923,7 +1939,7 @@
         "cards": {
           "ODYSSEY": [
             {
-              "text": "Video van de show, ruwe beelden",
+              "text": "Foto- en videomateriaal van de show",
               "order": 5
             }
           ]
@@ -2068,7 +2084,7 @@
             "items": [
               "Meerdere feedbackrondes",
               "Eigen projectleiding",
-              "Video van de show, ruwe beelden",
+              "Foto- en videomateriaal van de show",
               "Vooraf een locatiebezoek op aanvraag"
             ]
           }
@@ -2218,7 +2234,7 @@
       },
       {
         "id": "footage",
-        "label": "Video van de show, ruwe beelden",
+        "label": "Foto- en videomateriaal van de show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -2277,10 +2293,10 @@
       },
       {
         "id": "film",
-        "short": "Foto & video",
+        "short": "Foto- en videomateriaal",
         "icon": "camera",
-        "title": "Ruwe opnamen met cameradrone",
-        "text": "Beelden voor de aftermovie en social media.",
+        "title": "Ongemonteerd foto- en videomateriaal",
+        "text": "Ongemonteerde opnamen van een cameradrone en grondcamera’s, materiaal voor jullie aftermovie en social media.",
         "price": "€ 900, inbegrepen bij ODYSSEY"
       },
       {
@@ -2306,6 +2322,14 @@
         "title": "Shows in Zwitserland",
         "text": "BAZL-aanvraag en douaneafhandeling voor onze vloot.",
         "price": "+€ 1.900 exclusief btw"
+      },
+      {
+        "id": "international",
+        "short": "Buiten Europa",
+        "icon": "globe",
+        "title": "Shows buiten Europa",
+        "text": "Reis, vergunningen en douane voor onze vloot bij shows buiten Europa.",
+        "price": "Prijs op aanvraag"
       },
       {
         "id": "indoor",

@@ -32,3 +32,37 @@ test('Formular bei 3D+: höchstens 400 Drohnen, Runde vollständig, Baunamen reg
   const registry = readFileSync('src/scripts/scenes/index.js', 'utf8') + readFileSync('src/scripts/scenes/gross/index.js', 'utf8');
   for (const [, build] of pieces.matchAll(/O\("([^"]+)"/g)) assert.match(registry, new RegExp(`\\b${build}\\b`), `${build} nicht registriert`);
 });
+
+// Das Display beginnt mit dem Gesicht; die Laufschrift und die frontale Ebene bleiben erhalten.
+test('„Weiß ich noch nicht“: frontales Gesicht und Laufschrift, 300 Drohnen', async () => {
+  const schwarm = readFileSync('src/scripts/himmel/schwarm.ts', 'utf8');
+  assert.match(schwarm, /el\.value === 'offen'\) return \{ led: true \}/);
+  assert.doesNotMatch(schwarm, /dragon: true|catalog-3d\/drache/);
+  const led = src.slice(src.indexOf('const LED_PIECES = {'), src.indexOf('/** Varianten:'));
+  assert.ok(led.includes('build: `showclip:${LED_CLIP}`'));
+  assert.match(src, /led: \{ n: N, pieces: LED_PIECES, first: \["display"\][^\n]*handover: "first"/);
+  const { LED_CLIP, LED_DURATION, LED_FACE_T } = await import('../src/scripts/himmel/led-display.js');
+  const { unpackClip, sampleTrack } = await import('../src/scripts/show-data.js');
+  const buf = readFileSync(`public/media/szenen/showclips/${LED_CLIP}.fsb`);
+  const clip = unpackClip(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+  assert.equal(clip.K, 300);
+  assert.equal(clip.duration, LED_DURATION);
+  const o = new Float32Array(7);
+  const sample = (t) => {
+    const points = [];
+    for (let j = 0; j < clip.K; j++) if (sampleTrack(clip, j, t, o) && o[6] > 0.5) points.push([...o]);
+    return points;
+  };
+  assert.ok(sample(0).length < 150, 'Der Ausschnitt beginnt mit dem Aufbau des Gesichts');
+  const face = sample(LED_FACE_T);
+  assert.ok(face.length > 200 && face.length < 290, `Gesicht: ${face.length}`);
+  const mean = (axis) => face.reduce((sum, p) => sum + p[axis], 0) / face.length;
+  const [x, z] = [mean(0), mean(2)];
+  const slope = face.reduce((sum, p) => sum + (p[0] - x) * (p[2] - z), 0)
+    / face.reduce((sum, p) => sum + (p[0] - x) ** 2, 0);
+  assert.ok(Math.abs(slope) < 0.02, `LED-Ebene in der Tiefe geneigt: ${slope}`);
+  for (const t of [7.25, 10.25]) {
+    const n = sample(t).length;
+    assert.ok(n > 30 && n < 130, `Laufschrift bei ${t} s: ${n}`);
+  }
+});

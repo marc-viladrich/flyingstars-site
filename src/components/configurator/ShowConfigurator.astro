@@ -62,11 +62,13 @@ const locale = forPath(Astro.url.pathname).locale;
 const effort = t('preise.upPrice.effort');
 const upgrades = [
   ['express', effort], ['film', '+' + euro(SHOW_EXTRAS.film.price.amount, locale)], ['kontrollzone', effort],
-  ['behoerden', effort], ['schweiz', '+' + euro(SHOW_EXTRAS.schweiz.price.amount, locale)], ['indoor', `${t('price.from')} ${euro(SHOW_EXTRAS.indoor.price.amount, locale)}`],
+  ['behoerden', effort], ['schweiz', '+' + euro(SHOW_EXTRAS.schweiz.price.amount, locale)], ['international', t('preise.upPrice.request')], ['indoor', `${t('price.from')} ${euro(SHOW_EXTRAS.indoor.price.amount, locale)}`],
 ] as const;
 // Formular Runde 7 (Marc, 03.12.2026): die Schweiz kostet den Betrag der Paketdetails (Aufpreis, show-extras.json) statt
 // „nach Anfrage“, die Preisbox rechnet ihn mit (showBudget). Foto & Video ist bei 3D+ im Paket: das Skript schreibt dann
 // „inklusive“ an den Chip (data-included) und rechnet nichts dazu.
+// Formular Runde 8 (Marc, 03.12.2026, Option B): Schweiz und International getrennt. Der Chip `schweiz` heißt jetzt
+// „Schweiz“ (+1.900 €), „Außerhalb Europas“ (Fernanreise, ID `international`) ist „nach Anfrage“.
 const always = [['design', 'pen-tool'], ['music', 'music'], ['tech', 'cpu'], ['permit', 'stamp'], ['safety', 'shield-check'], ['insurance', 'umbrella'], ['crew', 'users'], ['flight', 'timer']] as const;
 const firstCaption = list[0].motifs[0].tiers[startPkg]?.caption ?? '';
 // Runde 5 (Marc, 18.11.2026): Art der Show als zweite Hauptgröße (2D · 3D · 3D mit Storytelling), Start wie das Startpaket

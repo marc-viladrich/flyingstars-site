@@ -10,6 +10,7 @@ import { showBudget, extrasBreakdown, artMin, dronesAfterArtChange, commitDrones
 import { money } from '../lib/price-core.mjs';
 import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
+import { unsureHint } from './unsure-hint';
 let selectPackage: ((name: string) => void) | undefined;
 export function pickPackage(name: string) { selectPackage?.(name); }
 const form = document.querySelector<HTMLFormElement>('#inquiry-form');
@@ -65,11 +66,14 @@ if (form) {
   form.noValidate = true;
   form.querySelectorAll<HTMLElement>('.ask-steps').forEach((element) => { element.hidden = false; });
   form.querySelector<HTMLElement>('[data-next]')?.removeAttribute('hidden');
-  form.querySelector('[data-next]')?.addEventListener('click', () => { if (validate(steps[step])) show(1); });
+  form.querySelector('[data-next]')?.addEventListener('click', () => { if (validate(steps[step])) { show(1); hint.settle(); } });
   form.querySelector('[data-back]')?.addEventListener('click', () => show(0));
   clearErrorsOnInput(form);
   const params = new URLSearchParams(location.search);
   const prefill=parseInquiry(params);
+  // Runde 8 (Marc, 03.12.2026): wer viel herumprobiert, bekommt einmal je Sitzung den Hinweis auf den Konfigurator; nicht,
+  // wer schon von dort kommt (der Konfigurator schickt immer die Zusammenfassung `show` mit)
+  const hint = unsureHint(form, { fromConfigurator: params.has('show') });
   // 02.12. (Marc): Art der Show, Drohnenzahl und Budget statt Paket. Vorbelegt aus der Adresse (Konfigurator, alte
   // ?paket=…-Links über parseInquiry), alles änderbar.
   // Runde 5 (Marc, 03.12.2026): dieselbe Logik wie im Konfigurator mit denselben Funktionen (show-packages.ts). Nach der
@@ -152,7 +156,8 @@ if (form) {
     if (art && n !== undefined) {
       const next = dronesAfterArtChange(lastArt, art, n);
       dronesInput.value = String(next.drones);
-      if (next.note === 'floor') note(t('preise.artFloor', { art: ART_NAME[art], n: artMin(art) }));
+      // Runde 8 (Marc, 03.12.2026): derselbe kurze Satz wie beim Eintippen, für jede Art („Eine 3D+ Show beginnt bei 300 Drohnen.“)
+      if (next.note === 'floor') note(t('contactform.dronesRaised', { art: ART_NAME[art], n: artMin(art) }));
       else if (next.note === 'twoDMax') note(t('preise.art2dMax', { n: TWO_D_LIMIT }));
     }
     lastArt = art;
@@ -166,6 +171,7 @@ if (form) {
     const n = stepFrom ?? typedDrones();
     dronesInput.value = String(n === undefined ? artMin(art) : n < artMin(art) && dir > 0 ? artMin(art) : stopStep(art, n, dir, steps));
     note(''); commit(); stepFrom = typedDrones();
+    hint.note('drohnen', true); // per Taste oder Pfeil im Feld: eine echte Änderung, auch ohne change-Ereignis
     return true;
   };
   dronesInput.addEventListener('focus', () => { stepFrom = typedDrones(); });
@@ -185,10 +191,10 @@ if (form) {
   window.addEventListener('flyingstars:logo-inquiry', () => {
     // Das im Konfigurator angehängte Logo bringt seine Drohnenzahl und Art mit (nur bei einem neuen Anhang)
     const shown = logoInquiry.takeShow();
-    if (shown) setShow({ art: shown.art, drones: shown.drones });
+    if (shown) { setShow({ art: shown.art, drones: shown.drones }); hint.skip(); }
   });
   // ein Anhang aus dieser Sitzung (andere Seite, neu geladen): Angaben aus der Adresse gehen vor
-  void logoInquiryReady.then(() => { const shown = logoInquiry.takeShow(); if (shown && !prefill.drohnen) setShow({ art: shown.art, drones: shown.drones }); });
+  void logoInquiryReady.then(() => { const shown = logoInquiry.takeShow(); if (shown && !prefill.drohnen) { setShow({ art: shown.art, drones: shown.drones }); hint.skip(); } });
   // Text typed into the price calculator's sky preview and the show put together in the configurator, written into
   // the message as an editable draft. Values are only assigned, never parsed as HTML.
   const skyText = prefill.text;
@@ -225,6 +231,7 @@ if (form) {
   // Vorauswahl der Anlass-Seite; ändern kann man ihn danach frei.
   const occasionInput = occasion ? [...form.querySelectorAll<HTMLInputElement>('[name=anlass]')].find((input) => input.value === occasion) : undefined;
   if (occasionInput) occasionInput.checked = true;
+  hint.seed(); // Vorbelegung ist der Ausgangswert, zählt nicht als Änderung
   // Freitext gehört nicht dauerhaft in die URL. Der erste HTTP-Aufruf ist zu diesem
   // Zeitpunkt bereits beim Hoster angekommen; das ersetzt keine Log-Minimierung.
   if (params.has('text') || params.has('show')) {
@@ -241,7 +248,7 @@ if (form) {
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     if (button.disabled) return;
     if (step === 0) {
-      if (validate(steps[0])) show(1);
+      if (validate(steps[0])) { show(1); hint.settle(); }
       return;
     }
     const invalid = steps.findIndex((fieldset) => !validate(fieldset));

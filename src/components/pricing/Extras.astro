@@ -17,22 +17,25 @@ const locale = forPath(Astro.url.pathname).locale;
 const { EXTRAS } = getPackageDetails(locale);
 // Moritz' Preistext (17.11.2026): Upgrades in seiner Reihenfolge, je Überschrift, Zeile darunter, Text und Preis. Die IDs
 // bleiben die des Anfragevertrags; dieselben sechs stehen als Pills im Konfigurator und bleiben mit diesem Raster gleich.
-const ORDER = ['indoor', 'express', 'film', 'kontrollzone', 'behoerden', 'schweiz'] as const;
+// Formular Runde 8 (Marc, 03.12.2026, Option B): Schweiz mit dem Aufpreis der Paketdetails, International (Nicht-EU) auf Anfrage
+const ORDER = ['indoor', 'express', 'film', 'kontrollzone', 'behoerden', 'schweiz', 'international'] as const;
 const priceOf = (id: string) => id === 'film' ? t('preise.x.film.price', { price: money(SHOW_EXTRAS.film.price.amount, locale) })
-  : id === 'indoor' ? t('preise.x.indoor.price', { price: money(SHOW_EXTRAS.indoor.price.amount, locale) }) : t('preise.x.effort');
+  : id === 'indoor' ? t('preise.x.indoor.price', { price: money(SHOW_EXTRAS.indoor.price.amount, locale) })
+  : id === 'schweiz' ? t('preise.x.surcharge', { price: money(SHOW_EXTRAS.schweiz.price.amount, locale) })
+  : id === 'international' ? t('preise.x.request') : t('preise.x.effort');
 const items = ORDER.map((id) => { const x = EXTRAS.find((e) => e.id === id)!; return { ...x, title: t(`preise.x.${id}.title`), sub: t(`preise.x.${id}.sub`), text: t(`preise.x.${id}.text`), price: priceOf(id) }; });
 interface Props { kicker?: string; headline?: string; text?: string; surface?: 'alt' | 'plain' }
 const { kicker = t('preise.upKicker'), headline = t('preise.upHeadline'), text = t('preise.upText'), surface = 'alt' } = Astro.props;
 ---
 <section class:list={['section', { alt: surface === 'alt' }]} id="zusaetze" aria-labelledby="zusaetze-h">
   <SectionHead kicker={kicker} headline={headline} text={text} id="zusaetze-h" />
-  <div class="ig xg" data-extras>
+  <div class="ig cols-4 xg" data-extras>
     {items.map((x) => (
       <IconFeature class="ic xc" icon={x.icon} iconClass="xc-ico" title={x.title} text={x.text} textId={`x-${x.id}-t`}>
         <input slot="before" class="xc-box" type="checkbox" id={`x-${x.id}`} value={x.id} data-short={x.short} aria-describedby={`x-${x.id}-s x-${x.id}-t x-${x.id}-p`} />
         <label slot="title" for={`x-${x.id}`}>{x.title}</label>
         <p slot="sub" class="xc-sub" id={`x-${x.id}-s`}>{x.sub}</p>
-        <span class="xc-price mono" {...(['film','indoor'].includes(x.id)?field({collection:'showExtras',id:'configuration'},[x.id,'price','amount'],{mode:'panel'}):{})} id={`x-${x.id}-p`}>{x.price}</span>
+        <span class="xc-price mono" {...(['film','indoor','schweiz'].includes(x.id)?field({collection:'showExtras',id:'configuration'},[x.id,'price','amount'],{mode:'panel'}):{})} id={`x-${x.id}-p`}>{x.price}</span>
         <span class="xc-added mono" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.4} />{t('extras.addedToEnquiry')}</span>
         {x.link && <a class="link xc-link" href={localHref(x.link.href)}>{x.link.label} <span aria-hidden="true">→</span></a>}
       </IconFeature>
@@ -86,6 +89,9 @@ const { kicker = t('preise.upKicker'), headline = t('preise.upHeadline'), text =
     .xbar { padding: var(--space-3-5); }
     .xbar .btn { width: 100%; justify-content: center; }
   }
+  /* Runde 8 (Schweiz und International getrennt): sieben Extras. Breit vier Spalten (4 + 3), auf dem Tablet zwei; dort läuft
+     die letzte Zelle über beide Spalten, statt allein neben einer Lücke zu stehen. */
+  @media (--grid-stacked) and (min-width: 40.0625em) { .xg > :global(.xc:last-child:nth-child(odd)) { grid-column: 1 / -1; } }
   @media (prefers-reduced-motion: reduce) { .xc-box, .xbar, .xc :global(.xc-ico), .xc-added { transition: none; } }
 </style>
 

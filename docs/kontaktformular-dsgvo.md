@@ -161,3 +161,6 @@ Abschließende lokale Prüfung:
 - `git diff --check`: ohne Fehler. Keine Abhängigkeiten oder fremden Seiten geändert.
 
 Lokale Belege liegen unter `/private/tmp/fs-dsgvo/` und `/tmp/fs-dsgvo-*.log`, insbesondere `form-1440.png`, `form-390.png`, `ui-proof.mjs`, Basis-/Arbeitsbranch-Testlogs und Function-Testlog. Temporäre Belege sind kein dauerhaftes Archiv.
+
+
+**03.12.2026 abends:** Turnstile lädt und prüft erst beim Absenden (`getToken`), nicht mehr beim Öffnen von Schritt 2. Grund: Die Prüfung blockierte in WebKit/Safari den Hauptthread bis zu 1,45 s, der Himmel über dem Formular ruckelte genau beim Schrittwechsel (gemessen ohne Turnstile: längster Frame 39 ms). Datenschutztext DE/EN/NL angepasst.

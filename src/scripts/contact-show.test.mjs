@@ -7,7 +7,7 @@ import { SHOW_EXTRAS } from '../content/show-extras.mjs';
 import { ORB_SHAPES, orbView } from './orb-shapes.js';
 import { getPackageDetails } from '../content/package-details.ts';
 import { createTranslator } from '../i18n/ui.mjs';
-import { INQUIRY_ART_MIN } from '../content/inquiry.mjs';
+import { INQUIRY_ART_MIN, EXTRA_IDS, parseInquiry } from '../content/inquiry.mjs';
 import { contactPost } from '../../functions/api/contact.ts';
 
 test('Mindestzahl je Art: Endpoint und Formular nutzen dieselben Werte (2D 100, 3D 200, 3D+ 300)', () => {
@@ -119,11 +119,12 @@ test('Paketkarten: Aufpreis je Stufe aus der Preislogik in der Formulierung der 
   assert.equal(getPackageDetails('en').addOnLine('ODYSSEY'), '+€9,900 per 100 drones');
 });
 
-test('Extra film heißt in Formular und Konfigurator gleich („Foto & Video“), nie „Rohaufnahmen“', () => {
-  for (const locale of ['de', 'en', 'nl']) {
-    const film = getPackageDetails(locale).EXTRAS.find((x) => x.id === 'film');
-    assert.equal(film.short, createTranslator(locale)('preise.up.film'), locale);
-    assert.doesNotMatch(film.short, /Roh|Raw|Ruw|Aftermovie/i, locale);
+// Marc, 03.12.2026 abends: eine Bezeichnung überall (Formular, Konfigurator, Preisseite, Mails): „Foto- & Videomaterial“
+test('Extra film heißt überall „Foto- & Videomaterial“', () => {
+  const want = { de: 'Foto- & Videomaterial', en: 'Photo & video footage', nl: 'Foto- en videomateriaal' };
+  for (const [locale, label] of Object.entries(want)) {
+    const t = createTranslator(locale);
+    for (const key of ['packageDetails.rawFootage', 'preise.up.film', 'preise.x.film.title']) assert.equal(t(key), label, `${locale} ${key}`);
   }
 });
 
@@ -138,4 +139,46 @@ test('Himmel über dem Formular: jede Art hat die Figur ihres Pakets mit seiner 
   // Ring schwenkt, Kugel und Torus drehen sich stetig
   assert.notEqual(orbView('torus', 1).yaw, orbView('torus', 2).yaw);
   assert.ok(Math.abs(orbView('ring', 100).yaw) <= 0.7);
+});
+
+// Runde 8 (Marc, 03.12.2026), Option B: Schweiz und International sind zwei Extras
+test('Schweiz (+1.900 €) und International (Nicht-EU, nach Anfrage) getrennt: Formular, Konfigurator, Paketdetails, Richtpreis', () => {
+  assert.ok(EXTRA_IDS.includes('schweiz') && EXTRA_IDS.includes('international'));
+  for (const locale of ['de', 'en', 'nl']) {
+    const t = createTranslator(locale), x = getPackageDetails(locale).EXTRAS;
+    assert.deepEqual(x.map((e) => e.id), EXTRA_IDS, locale); // jedes Extra hat seine Pill im Formular
+    assert.equal(x.find((e) => e.id === 'schweiz').short, t('packageDetails.switzerland'), locale);
+    assert.equal(t('preise.up.schweiz'), t('packageDetails.switzerland'), locale); // Konfigurator-Chip = Pill im Formular
+    assert.equal(t('preise.x.schweiz.title'), t('packageDetails.switzerland'), locale); // Raster der Preisseite
+    assert.equal(t('preise.up.international'), t('packageDetails.international'), locale);
+    assert.doesNotMatch(t('preise.up.schweiz'), /Internation/i, locale);
+    assert.equal(x.find((e) => e.id === 'international').price, t('packageDetails.priceOnRequest'), locale);
+  }
+  assert.equal(createTranslator('de')('preise.up.international'), 'Außerhalb Europas'); // Marc, 03.12.2026 abends: statt „International“/„Nicht-EU“
+  for (const art of SHOW_ARTS) {
+    // International kostet nichts Festes: Richtpreis unverändert, Zeile „nach Aufwand“; Schweiz kommt fest dazu
+    assert.equal(showBudget(art, artMin(art), ['international']), showArtPrice(art, artMin(art)), art);
+    assert.equal(showBudget(art, artMin(art), ['schweiz', 'international']), showArtPrice(art, artMin(art)) + 1900, art);
+    assert.deepEqual(extrasBreakdown(['international', 'schweiz'], art), { fixed: [{ id: 'schweiz', amount: 1900 }], included: [], floor: null, effort: ['international'] });
+  }
+  assert.equal(createTranslator('de')('contactform.guidePriceSwiss', { price: '1.900 €' }), 'Inklusive 1.900 € Aufpreis für die Schweiz.');
+});
+
+test('Übergabe Konfigurator → Formular: extras=schweiz,international kommt an; alte Links mit schweiz wählen die Schweiz', () => {
+  assert.deepEqual(parseInquiry('extras=schweiz,international,quatsch').extras, ['schweiz', 'international']);
+  assert.deepEqual(parseInquiry('extras=schweiz').extras, ['schweiz']); // Bedeutung der ID unverändert (Paketdetails, Preis)
+  assert.equal(showBudget('3d', 200, parseInquiry('extras=schweiz').extras), showArtPrice('3d', 200) + SHOW_EXTRAS.schweiz.price.amount);
+});
+
+test('Korrekturhinweis kurz: „Eine 3D+ Show beginnt bei 300 Drohnen.“ ohne Nachsatz, für jede Art', () => {
+  const de = createTranslator('de');
+  assert.equal(de('contactform.dronesRaised', { art: de('preise.artName.story'), n: 300 }), 'Eine 3D+ Show beginnt bei 300 Drohnen.');
+  for (const locale of ['de', 'en', 'nl']) {
+    const t = createTranslator(locale);
+    for (const art of SHOW_ARTS) {
+      const text = t('contactform.dronesRaised', { art: t(`preise.artName.${art}`), n: artMin(art) });
+      assert.match(text, new RegExp(`${artMin(art)} (Drohnen|drones)\\.$`), `${locale} ${art}: ${text}`);
+      assert.doesNotMatch(text, /darum|so we|daarom/, `${locale} ${art}`);
+    }
+  }
 });

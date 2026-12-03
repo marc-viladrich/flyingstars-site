@@ -78,6 +78,19 @@
   .ask [data-extras-add] { justify-self: start; }
   .ask .opt-chip[hidden] { display: none; }
   .ask.has-extras-toggle .extras-field:not(.open) { display: none; }
+  /* Runde 8 (Marc, 03.12.2026): Hinweis auf den Konfigurator für alle, die viel herumprobieren (unsure-hint.ts). Klein und
+     ruhig über den Feldern, eine feine Fläche wie der Hover im Icon-Raster, kein Signalton; gleitet herein. */
+  .ask .unsure { position: relative; display: grid; gap: var(--space-1-5); padding: var(--space-3-5) var(--space-10) var(--space-3-5) var(--space-4); border-radius: var(--radius-12); background: var(--ig-mark); box-shadow: var(--ig-mark-shadow); font-size: var(--text-sm); line-height: 1.5; color: var(--muted); overflow-anchor: none; animation: opt-in var(--dur-enter) var(--ease-enter); }
+  .ask .unsure p { margin: 0; text-wrap: pretty; }
+  .ask .unsure b { font-weight: 500; color: var(--text); }
+  .ask .unsure .link { padding-bottom: 0; }
+  .ask .unsure-x { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--faint); cursor: pointer; transition: color var(--dur-control), background-color var(--dur-control); }
+  .ask .unsure-x:hover { color: var(--text); background: var(--fill-quiet); }
+  .ask .unsure-x:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: 0; }
+  .ask .unsure.is-leaving { animation: unsure-out var(--dur-standard) var(--ease-default) forwards; }
+  @keyframes unsure-out { to { opacity: 0; transform: translateY(-0.25rem); } }
+  html.motion-paused .ask .unsure { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .ask .unsure { animation: none; } }
   .ask.has-extras-toggle .extras-field.open { animation: opt-in var(--dur-enter) var(--ease-enter); }
   html.motion-paused .ask :is(.show-more, .extras-field.open) { animation: none; }
   @media (prefers-reduced-motion: reduce) { .ask :is(.show-more, .extras-field.open) { animation: none; } }

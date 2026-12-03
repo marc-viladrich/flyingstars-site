@@ -250,8 +250,8 @@ function uploadedLogoName(form: FormData): string[] {
 }
 
 const EXTRA_LABEL: Record<string, string> = {
-  // film: „Foto & Video“ wie im Konfigurator (Marc, 03.12.2026; geliefert werden Rohaufnahmen, kein Aftermovie)
-  film: 'preise.up.film', behoerden: 'packageDetails.authorityLiaison', kontrollzone: 'packageDetails.nearAirports', schweiz: 'packageDetails.switzerland',
+  // film: „Foto- & Videomaterial“ überall gleich (Marc, 03.12.2026 abends: einheitlich, nicht „Aftermovie“, nicht „Rohaufnahmen“)
+  film: 'packageDetails.rawFootage', behoerden: 'packageDetails.authorityLiaison', kontrollzone: 'packageDetails.nearAirports', schweiz: 'packageDetails.switzerland', international: 'packageDetails.international',
 };
 
 async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Promise<Response> {
