@@ -16,7 +16,7 @@ import { sampleTrack } from './show-data.js';
 import { decodeClip } from './show-clip-decoder.js';
 import { advanceSceneTime } from './show-sequence-time.mjs';
 
-const XF = 1.8, CAM = 0.55, RATE = 0.45;
+const XF = 1.8, CAM = 0.55, RATE = 0.45, FIRST_PREFETCH_LEAD = 3;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -221,7 +221,13 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   // Ablauf: cur/tau = laufender Ausschnitt; xf = Überblendung zu xf.to (A läuft weiter oder steht als Momentaufnahme)
   let cur = 0, tau = 0, rate = rateOf(0, 0), xf = null, range = [0, N - 1], card = -1;
   let visible = false, paused = false, frame = 0, last = 0, active = true, selection = 0;
-  const enter = (i) => { if (cardOf[i] !== card) { card = cardOf[i]; onScene(card); } get(i + 1 < N ? i + 1 : range[0]).catch(() => {}); };
+  let firstPrefetchPending = advance && !excerpt && N > 1;
+  const prefetch = (i) => { get(i).catch(() => {}); };
+  const enter = (i) => {
+    if (cardOf[i] !== card) { card = cardOf[i]; onScene(card); }
+    if (i !== 0) firstPrefetchPending = false;
+    if (!firstPrefetchPending) prefetch(i + 1 < N ? i + 1 : range[0]);
+  };
   const progress = () => {
     const g0 = groupStart(cur), g1 = groupEnd(cur);
     let total = 0, done = 0;
@@ -262,7 +268,13 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     rate += (rateOf(cur, tau) - rate) * (1 - Math.exp(-dt / RATE));
     tau = advanceTime(cur, tau, dt, rate);
     const n = nextOf(cur);
-    if (joined(cur, n)) {
+    const linked = joined(cur, n);
+    // Beim Start bekommt die erste Datei die Verbindung allein. Danach bleibt Vorlauf für den nächsten Übergang.
+    if (firstPrefetchPending && c.duration - tau <= Math.max(rate, rateOf(cur, tau)) * (FIRST_PREFETCH_LEAD + (linked ? 0 : XF))) {
+      firstPrefetchPending = false;
+      prefetch(n);
+    }
+    if (linked) {
       if (tau >= c.duration) {
         const cn = clipAt(n);
         if (cn) { tau -= c.duration; cur = n; enter(n); sample(cn, tau, M); soften(n, dt); aim = targetOf(cn); progress(); return; }
@@ -273,7 +285,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     // Im Dunkel bzw. in der Wolke vor dem direkt anschließenden Motiv rahmt die Kamera schon dieses (Runde 5, Marc: der
     // Bokkenrijders-Schriftzug kam „von oben reingeschwebt“, weil die Kamera erst mit dem Aufleuchten nachzog; in der
     // Show stehen die Drohnen schon dunkel bereit, dann blitzt der Schriftzug auf)
-    const lead = joined(cur, n) && clipAt(n) && (scenes[cur].gaps ?? []).some(([a, b]) => b >= c.duration - 0.05 && tau >= a);
+    const lead = linked && clipAt(n) && (scenes[cur].gaps ?? []).some(([a, b]) => b >= c.duration - 0.05 && tau >= a);
     sample(c, tau, M); soften(cur, dt); aim = targetOf(lead ? clipAt(n) : c); progress();
   };
 
