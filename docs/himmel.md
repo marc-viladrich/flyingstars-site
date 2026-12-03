@@ -61,6 +61,27 @@ Die Himmelszeile (Eingabefeld nach `#kundinnen`, Besucher tippen ein Wort, der S
   nutzt seitdem die heutigen Formularwerte (vorher alte Schlüssel, NL „Bedrijven“ und „Privé“ bekamen den Stern). Der
   Förderturm bleibt im Konfigurator. Wächter: `scripts/himmel-anlass-motiv.test.mjs`.
 
+## Formular: Art der Show im Himmelsfenster (Formular Runden 6–8, 03.12.2026)
+
+- 2D, 3D: die Figur des Pakets (Ring, Kugel). 3D+: kleine Show-Folge (`folge.js`, Variante `form`: Roboter, Lichterbaum,
+  Torus).
+- **„Weiß ich noch nicht“ (Runde 8, Marc: „nicht der Drachenkopf … das LED-Display aus der Frühlingsfest-Show“):** Variante
+  `led`. Ausschnitt der echten Showspuren von Triple Z, 209–226,75 s (`public/media/szenen/showclips/fs-led-321.fsb`, 175 KB,
+  41 KB gzip, Farbe mit 12 Bildern je s). Er wurde mit `clips-export.py … fs-led-321` im Hub-Ordner
+  `31-shows-bokkenrijders-fruehling-2026-12-02` exportiert und mit `node scripts/showdaten-pack.mjs` gepackt. Im Original zählt
+  die Show von 9 herunter, der Ausschnitt beginnt am Ende der Vier: 3 → 2 → 1 (je 1 s, Echtzeit), dann das Gesicht, dann die
+  Laufschrift FLYINGSTARS, danach über die lebendige Wolke von vorn. Zwischen Ziffern, Gesicht und Schrift läuft die Show wie
+  im Original (keine erfundenen Übergänge).
+- Übergabe: Der Schwarm fliegt ins Display, wie es vor der Drei steht (`handover: "first"`: jede Drohne an ihrem Platz in ihrer
+  ersten Farbe). Das Übergabebild hat ein eigenes `segment`. Mit dem `segment` des Ausschnitts hielte das Feld beide für ein
+  Motiv und stellte beim sofortigen Aufbau den Ausschnitt bei 2,5 s hin, dann fehlten Drei und Zwei.
+- Jede Art hat ihre eigene Folge (`slot.fols.form` / `slot.fols.led`); `handedFol` merkt sich die spielende, damit beim
+  Wechsel der Art die richtige ihre Drohnen zurückgibt.
+- Reduzierte Bewegung und Pause: Das Gesicht steht (`data-himmel="led"`). Es wird keine Folge geladen. Licht nur in dieser
+  Variante 1,3, weil das Gesicht im Original dunkelviolett ist.
+- Wächter: `scripts/himmel-folge-drohnen.test.mjs` (Ziffern, Gesicht, Laufschrift an ihren Zeiten, 300 Spuren, kein
+  Drachenkopf mehr).
+
 ## Show-Folge bei `#warum-drohnen` (Runde 3, 17.11.2026; Runden 4 und 5, 18.11.2026)
 
 Marc, 15.11.: „quasi never-ending loop … Spark-Horizon-Odyssey-Transformationen und -Eskalationen“. 17.11.: „Die Motive müssen

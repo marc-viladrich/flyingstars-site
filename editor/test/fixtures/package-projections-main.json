@@ -729,7 +729,7 @@
       },
       {
         "id": "film",
-        "short": "Foto & Video",
+        "short": "Rohaufnahmen",
         "icon": "camera",
         "title": "Rohaufnahmen mit Kameradrohne",
         "text": "Material für Aftermovie und Social Media.",
@@ -758,6 +758,14 @@
         "title": "Shows in der Schweiz",
         "text": "BAZL-Antrag und Zollabwicklung für unsere Flotte.",
         "price": "+1.900 € netto"
+      },
+      {
+        "id": "international",
+        "short": "International",
+        "icon": "globe",
+        "title": "Shows außerhalb der EU",
+        "text": "Genehmigungen und Zoll für unsere Flotte in Nicht-EU-Ländern.",
+        "price": "Preis auf Anfrage"
       },
       {
         "id": "indoor",
@@ -1503,7 +1511,7 @@
       },
       {
         "id": "film",
-        "short": "Photo & video",
+        "short": "Raw footage",
         "icon": "camera",
         "title": "Raw footage filmed by camera drone",
         "text": "Footage for your aftermovie and social media.",
@@ -1532,6 +1540,14 @@
         "title": "Shows in Switzerland",
         "text": "FOCA application and customs clearance for our fleet.",
         "price": "+€1,900 excluding VAT"
+      },
+      {
+        "id": "international",
+        "short": "International",
+        "icon": "globe",
+        "title": "Shows outside the EU",
+        "text": "Permits and customs for our fleet in non-EU countries.",
+        "price": "Price on request"
       },
       {
         "id": "indoor",
@@ -2277,7 +2293,7 @@
       },
       {
         "id": "film",
-        "short": "Foto & video",
+        "short": "Ruwe beelden",
         "icon": "camera",
         "title": "Ruwe opnamen met cameradrone",
         "text": "Beelden voor de aftermovie en social media.",
@@ -2306,6 +2322,14 @@
         "title": "Shows in Zwitserland",
         "text": "BAZL-aanvraag en douaneafhandeling voor onze vloot.",
         "price": "+€ 1.900 exclusief btw"
+      },
+      {
+        "id": "international",
+        "short": "Internationaal",
+        "icon": "globe",
+        "title": "Shows buiten de EU",
+        "text": "Vergunningen en douane voor onze vloot in niet-EU-landen.",
+        "price": "Prijs op aanvraag"
       },
       {
         "id": "indoor",
