@@ -64,7 +64,7 @@ Header merge Vary Accept-Encoding
 </FilesMatch>
 </IfModule>
 
-# Text only. Missing optional compression extensions must not break delivery.
+# Text and packed show clips. Missing optional compression extensions must not break delivery.
 <IfModule mod_filter.c>
 <IfModule mod_brotli.c>
 AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/javascript application/javascript application/json application/xml text/xml image/svg+xml
@@ -73,5 +73,17 @@ AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/javascr
 AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/xml text/xml image/svg+xml
 </IfModule>
 </IfModule>
+
+<FilesMatch "(?i)\\.fsb$">
+ForceType application/octet-stream
+<IfModule mod_filter.c>
+<IfModule mod_brotli.c>
+AddOutputFilterByType BROTLI_COMPRESS application/octet-stream
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE application/octet-stream
+</IfModule>
+</IfModule>
+</FilesMatch>
 `;
 }
