@@ -228,7 +228,7 @@
         "items": [
           {
             "_key": "k_nfl_archiv_02",
-            "value": "Hoefijzer uit een lichtwolk"
+            "value": "Hoefijzer met lichtwaaier"
           },
           {
             "_key": "k_nfl_archiv_03",
@@ -300,12 +300,12 @@
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "4a782b632885ab419337c3e615e7f30ec461fabd6b8ba3ac0358557fa0999f5c",
+  "translationSourceHash": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "4a782b632885ab419337c3e615e7f30ec461fabd6b8ba3ac0358557fa0999f5c",
+    "sourceFingerprint": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -577,8 +577,8 @@
       },
       {
         "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_02/value",
-        "sourceFingerprint": "9f31094a0e14b56eeca6dcdb4f70eca46c2c04a2282b6113e79287ee8eb6e161",
-        "targetFingerprint": "21646d1371cb8e5a015e9f208febe3257316dca88c4c8beac18945990c7bb55f",
+        "sourceFingerprint": "ea3bfb60f478ed51d2ca4e74dd9d033e073a7edff794ca7047001ce227675bf7",
+        "targetFingerprint": "22f1b1be1d2eb26065d6512ec471015e9827e29165da01fae312552eb0a99a63",
         "status": "reviewed"
       },
       {

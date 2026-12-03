@@ -228,7 +228,7 @@
         "items": [
           {
             "_key": "k_nfl_archiv_02",
-            "value": "Horseshoe from a cloud of light"
+            "value": "Horseshoe with opening fan of lights"
           },
           {
             "_key": "k_nfl_archiv_03",
@@ -300,12 +300,12 @@
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "4a782b632885ab419337c3e615e7f30ec461fabd6b8ba3ac0358557fa0999f5c",
+  "translationSourceHash": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "4a782b632885ab419337c3e615e7f30ec461fabd6b8ba3ac0358557fa0999f5c",
+    "sourceFingerprint": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -577,8 +577,8 @@
       },
       {
         "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_02/value",
-        "sourceFingerprint": "9f31094a0e14b56eeca6dcdb4f70eca46c2c04a2282b6113e79287ee8eb6e161",
-        "targetFingerprint": "10bad186b510d7b5df7f2cde3f53862073e14d4af5339eb77f6975cdca31b762",
+        "sourceFingerprint": "ea3bfb60f478ed51d2ca4e74dd9d033e073a7edff794ca7047001ce227675bf7",
+        "targetFingerprint": "5aa81c7700d8c92dc71b483d6c3a5441763ed3cd0c0f04a872582b277f33db9b",
         "status": "reviewed"
       },
       {
