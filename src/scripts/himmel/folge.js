@@ -121,11 +121,24 @@ const FORM_PIECES = {
   torus: { kind: "raum", tags: [], steps: [O("torus3d", { swing: 0, rate: 1, hold: 3.2 })] },
 };
 
+/** „Weiß ich noch nicht“ im Himmelsfenster des Formulars (Formular Runde 8, Marc 03.12.2026: „nicht der Drachenkopf …
+ *  das LED-Display aus der Frühlingsfest-Show: ein Countdown 3, 2, 1, dann das Gesicht auf dem Display, dann der Schriftzug
+ *  FlyingStars“). Kein Nachbau: der Ausschnitt der echten Showspuren (Triple Z, 209–226,75 s; scenes/showclip.js,
+ *  public/media/szenen/showclips/fs-led-321.fsb, exportiert mit clips-export.py im Hub-Ordner 31-shows-…). Die Show zählt im
+ *  Original von 9 herunter; der Ausschnitt beginnt am Ende der Vier. Gesicht und Laufschrift folgen in der Show direkt, darum
+ *  laufen sie wie dort ineinander (Rule 43: keine erfundene Bewegung). In Echtzeit (rate 1): eine Ziffer je Sekunde wie in
+ *  der Show. Übergabe: Der Schwarm fliegt in das Display, wie es vor der Drei steht (handover „first“: das erste Bild des
+ *  Ausschnitts, jede Drohne an ihrem Platz), dann spielt der Ausschnitt; danach über die lebendige Wolke von vorn. */
+const LED_PIECES = {
+  display: { kind: "story", tags: [], steps: [{ build: "showclip:fs-led-321", pkg: "ODYSSEY", n: N, swing: 0, rate: 1, hold: 17.25 }] },
+};
+
 /** Varianten: Startseite (Übergabe vom Himmel-Schwarm), Indoor-Seite (eigene Bühne in #unterschied), Nachhaltigkeit der
  *  Startseite (eigene Bühne in #nachhaltigkeit) und das Himmelsfenster des Anfrageformulars (Übergabe wie die Startseite;
  *  bleed: das Canvas deckt genau das Fenster, Innenabstand des Fensters um das Bild, nichts ragt über seinen Rand). */
 const VARIANTS = {
   form: { n: N, pieces: FORM_PIECES, first: ["roboter", "baum", "torus"], opening: null, mixed: false, fill: 0.92, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 } },
+  led: { n: N, pieces: LED_PIECES, first: ["display"], opening: null, mixed: false, fill: 0.92, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 }, handover: "first" },
   himmel: { n: N, pieces: PIECES, first: FIRST, opening: OPENING, mixed: true, fill: 0.9, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.55 } },
   indoor: { n: NI, pieces: INDOOR, first: Object.keys(INDOOR), opening: null, mixed: false, fill: 0.9, light: 1.6, cloud: { cloudTime: 0.4, cloudSpread: 0.45 } },
   eco: { n: NE, pieces: ECO, first: Object.keys(ECO), opening: null, mixed: false, fill: 0.9, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.5 } },
@@ -348,7 +361,15 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
       place(b);
       if (!ready.length) return null;
       const first = ready.shift();
-      scene = { beats: [burstBeat(), ...first.beats], loopTo: first.beats.length, id: first.id };
+      // handover „first“ (LED-Display): Übergabebild ist das erste Bild des Stücks selbst, gleicher Rahmen (segment, fitPts),
+      // jede Drohne an ihrem Platz in ihrer ersten Farbe; das Stück beginnt ohne Wolke, nur das Licht schaltet um
+      let hand = burstBeat();
+      if (V.handover === "first") {
+        const head = first.beats[0];
+        hand = { pts: head.pts, fitPts: head.fitPts, segment: head.segment, drones: NV, hold: 0.5, rate: 1 };
+        first.beats[0] = { ...head, cloud: false };
+      }
+      scene = { beats: [hand, ...first.beats], loopTo: first.beats.length, id: first.id };
       field.setPaused(true);
       showScene(scene, { instant: true, at: 0 });
       prepare();

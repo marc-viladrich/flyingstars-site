@@ -1769,6 +1769,21 @@
     "en": "Switzerland",
     "nl": "Zwitserland"
   },
+  "packageDetails.international": {
+    "de": "International",
+    "en": "International",
+    "nl": "Internationaal"
+  },
+  "packageDetails.showsOutsideTheEu": {
+    "de": "Shows außerhalb der EU",
+    "en": "Shows outside the EU",
+    "nl": "Shows buiten de EU"
+  },
+  "packageDetails.permitsAndCustomsNonEu": {
+    "de": "Genehmigungen und Zoll für unsere Flotte in Nicht-EU-Ländern.",
+    "en": "Permits and customs for our fleet in non-EU countries.",
+    "nl": "Vergunningen en douane voor onze vloot in niet-EU-landen."
+  },
   "packageDetails.showsInSwitzerland": {
     "de": "Shows in der Schweiz",
     "en": "Shows in Switzerland",
@@ -4722,6 +4737,11 @@
     "nl": "Uitgebreide ondersteuning bij instanties"
   },
   "preise.up.schweiz": {
+    "de": "Schweiz",
+    "en": "Switzerland",
+    "nl": "Zwitserland"
+  },
+  "preise.up.international": {
     "de": "International",
     "en": "International",
     "nl": "Internationaal"
@@ -4752,6 +4772,11 @@
     "nl": "Wij nemen de volledige communicatie over"
   },
   "preise.upDesc.schweiz": {
+    "de": "BAZL-Antrag und Zoll für unsere Flotte",
+    "en": "FOCA application and customs for our fleet",
+    "nl": "BAZL-aanvraag en douane voor onze vloot"
+  },
+  "preise.upDesc.international": {
     "de": "Flug in Nicht-EU-Ländern",
     "en": "Flights in non-EU countries",
     "nl": "Vlucht in niet-EU-landen"
@@ -5192,16 +5217,31 @@
     "nl": "Wij nemen de volledige communicatie met alle benodigde instanties en overheden over."
   },
   "preise.x.schweiz.title": {
+    "de": "Schweiz",
+    "en": "Switzerland",
+    "nl": "Zwitserland"
+  },
+  "preise.x.schweiz.sub": {
+    "de": "Shows in der Schweiz",
+    "en": "Shows in Switzerland",
+    "nl": "Shows in Zwitserland"
+  },
+  "preise.x.schweiz.text": {
+    "de": "BAZL-Antrag und Zollabwicklung für unsere Flotte.",
+    "en": "FOCA application and customs clearance for our fleet.",
+    "nl": "BAZL-aanvraag en douaneafhandeling voor onze vloot."
+  },
+  "preise.x.international.title": {
     "de": "International",
     "en": "International",
     "nl": "Internationaal"
   },
-  "preise.x.schweiz.sub": {
+  "preise.x.international.sub": {
     "de": "Überall auf der Welt",
     "en": "Anywhere in the world",
     "nl": "Overal ter wereld"
   },
-  "preise.x.schweiz.text": {
+  "preise.x.international.text": {
     "de": "Genehmigungen und Zoll für unsere Flotte in Nicht-EU-Ländern.",
     "en": "Permits and customs for our fleet in non-EU countries.",
     "nl": "Vergunningen en douane voor onze vloot in niet-EU-landen."
@@ -5210,6 +5250,16 @@
     "de": "Aufpreis nach Aufwand",
     "en": "Surcharge based on scope",
     "nl": "Meerprijs op basis van omvang"
+  },
+  "preise.x.request": {
+    "de": "Preis auf Anfrage",
+    "en": "Price on request",
+    "nl": "Prijs op aanvraag"
+  },
+  "preise.x.surcharge": {
+    "de": "Aufpreis {price} (netto)",
+    "en": "Surcharge {price} (excluding VAT)",
+    "nl": "Meerprijs {price} (exclusief btw)"
   },
   "preise.contactKicker": {
     "de": "Drohnenshow buchen & Kosten klären",
@@ -5977,9 +6027,9 @@
     "nl": "Inclusief {price} voor Zwitserland."
   },
   "contactform.guidePriceFilmIncluded": {
-    "de": "Foto & Video ist bei 3D+ inklusive.",
-    "en": "Photo & video is included with 3D+.",
-    "nl": "Foto & video is inbegrepen bij 3D+."
+    "de": "Rohaufnahmen sind bei 3D+ inklusive.",
+    "en": "Raw footage is included with 3D+.",
+    "nl": "Ruwe beelden zijn inbegrepen bij 3D+."
   },
   "contactform.guidePriceSameUpTo": {
     "de": "Derselbe Preis gilt bis {n} Drohnen.",
@@ -5997,9 +6047,9 @@
     "nl": "Op basis van omvang erbij: {list}."
   },
   "contactform.dronesRaised": {
-    "de": "Eine {art} beginnt bei {n} Drohnen, darum steht hier jetzt {n}.",
-    "en": "A {art} starts at {n} drones, so we've entered {n}.",
-    "nl": "Een {art} begint bij {n} drones, daarom staat hier nu {n}."
+    "de": "Eine {art} beginnt bei {n} Drohnen.",
+    "en": "A {art} starts at {n} drones.",
+    "nl": "Een {art} begint bij {n} drones."
   },
   "contactform.dronesMax": {
     "de": "Mehr als {n} Drohnen? Schreibt es uns gern in die Nachricht. Bis dahin steht hier {n}.",
@@ -6007,9 +6057,9 @@
     "nl": "Meer dan {n} drones? Zet het gerust in jullie bericht. Voorlopig staat hier {n}."
   },
   "contactform.addExtras": {
-    "de": "Extras wie Foto & Video oder Indoor",
-    "en": "Extras such as photo & video or indoor",
-    "nl": "Extra's zoals foto & video of indoor"
+    "de": "Extras wie Express oder Indoor-Show",
+    "en": "Extras such as express or an indoor show",
+    "nl": "Extra's zoals express of een indoorshow"
   },
   "contactform.extras": {
     "de": "Extras",
@@ -6050,5 +6100,25 @@
     "de": "Jetzt weiter",
     "en": "Continue now",
     "nl": "Nu verder"
+  },
+  "contactform.unsureTitle": {
+    "de": "Noch unsicher?",
+    "en": "Still unsure?",
+    "nl": "Nog twijfels?"
+  },
+  "contactform.unsureText": {
+    "de": "Im Konfigurator könnt ihr eure Show zusammenstellen und seht sie gleich am Himmel.",
+    "en": "In the configurator you can put your show together and see it in the sky right away.",
+    "nl": "In de configurator kunnen jullie de show samenstellen en meteen aan de hemel zien."
+  },
+  "contactform.unsureLink": {
+    "de": "Zum Konfigurator",
+    "en": "Open the configurator",
+    "nl": "Naar de configurator"
+  },
+  "contactform.unsureClose": {
+    "de": "Hinweis schließen",
+    "en": "Close hint",
+    "nl": "Tip sluiten"
   }
 }

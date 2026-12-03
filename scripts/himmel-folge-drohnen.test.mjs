@@ -32,3 +32,25 @@ test('Formular bei 3D+: höchstens 400 Drohnen, Runde vollständig, Baunamen reg
   const registry = readFileSync('src/scripts/scenes/index.js', 'utf8') + readFileSync('src/scripts/scenes/gross/index.js', 'utf8');
   for (const [, build] of pieces.matchAll(/O\("([^"]+)"/g)) assert.match(registry, new RegExp(`\\b${build}\\b`), `${build} nicht registriert`);
 });
+
+// Formular Runde 8 (Marc 03.12.2026): „Weiß ich noch nicht“ zeigt das LED-Display der Frühlingsshow statt des Drachenkopfs:
+// 3, 2, 1, dann das Gesicht, dann der Schriftzug FlyingStars, aus den echten Showspuren (fs-led-321.fsb).
+test('„Weiß ich noch nicht“: LED-Display 3, 2, 1 → Gesicht → Schriftzug, 300 Drohnen, kein Drachenkopf mehr', async () => {
+  const schwarm = readFileSync('src/scripts/himmel/schwarm.ts', 'utf8');
+  assert.match(schwarm, /el\.value === 'offen'\) return \{ led: true \}/);
+  assert.doesNotMatch(schwarm, /dragon: true|catalog-3d\/drache/);
+  const led = src.slice(src.indexOf('const LED_PIECES = {'), src.indexOf('/** Varianten:'));
+  assert.match(led, /build: "showclip:fs-led-321", pkg: "ODYSSEY", n: N/);
+  assert.match(src, /led: \{ n: N, pieces: LED_PIECES, first: \["display"\][^\n]*handover: "first"/);
+  const { unpackClip, sampleTrack } = await import('../src/scripts/show-data.js');
+  const buf = readFileSync('public/media/szenen/showclips/fs-led-321.fsb');
+  const clip = unpackClip(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+  assert.equal(clip.K, 300);
+  const hold = Number(led.match(/hold: ([\d.]+)/)[1]);
+  assert.ok(clip.duration >= hold && clip.duration <= hold + 0.9, `Dauer ${clip.duration} s, Standzeit ${hold} s`); // restage: H = hold + 0,9
+  const o = new Float32Array(7), lit = (t) => { let n = 0; for (let j = 0; j < clip.K; j++) if (sampleTrack(clip, j, t, o) && o[6] > 0.5) n++; return n; };
+  // Ziffern: volles Display mit dunkler Ziffer (3 bei 0,5 s, 2 bei 1,5 s, 1 bei 2,5 s), dann das Gesicht, dann die Laufschrift
+  for (const t of [0.5, 1.5, 2.5]) { const n = lit(t); assert.ok(n > 200 && n < 296, `Ziffer bei ${t} s: ${n} leuchtend`); }
+  const face = lit(6.5); assert.ok(face > 200 && face < 290, `Gesicht: ${face}`);
+  for (const t of [11, 14]) { const n = lit(t); assert.ok(n > 30 && n < 130, `Laufschrift bei ${t} s: ${n}`); }
+});

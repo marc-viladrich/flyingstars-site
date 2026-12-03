@@ -137,15 +137,19 @@ const COMPARISON_NOTE = t('packageDetails.youProvideTheOnSiteSoundSystemAsTheEve
 
 /** Extras on the pricing page. Selectable since 01.11.2026 (Marc): the chosen ones travel as `?extras=<id>,<id>` into the
  * inquiry form (field „Extras“, src/components/sections/ContactForm.astro). `id` is that URL/form value, `short` the chip
- * label in the form and in the summary bar. No eyebrow line in the card any more. Round 6 (Marc, 03.12.2026): film is
- * „Foto & Video“ as in the configurator (preise.up.film), not „Rohaufnahmen“; FlyingStars deliver raw footage, not an edited film. */
+ * label in the form and in the summary bar. No eyebrow line in the card any more. Round 6 (Marc, 03.12.2026): film was
+ * „Foto & Video“ as in the configurator. Formular Runde 8 (Marc, 03.12.2026): in the form again „Rohaufnahmen“ (FlyingStars
+ * deliver raw footage, not an edited film, and the mails say so too); the configurator chip keeps „Foto & Video“
+ * (preise.up.film), the two labels differ on purpose until Marc decides otherwise. Runde 8, Option B: Schweiz (+1.900 €) and
+ * International (non-EU, on request) are two extras. */
 interface Extra { id: string; short: string; icon: string; title: string; text: string; price: string; link?: { label: string; href: string } }
 const extraDetails = {
   express: { short: 'Express', icon: 'zap', title: t('packageDetails.aShowInUnderTwoWeeks'), text: t('packageDetails.lessThan14DaysUntilTheShowWePrioritiseDesign'), price: t('packageDetails.surchargeBasedOnScope') },
-  film: { short: t('preise.up.film'), icon: 'camera', title: t('packageDetails.rawFootageFilmedByCameraDrone'), text: t('packageDetails.footageForYourAftermovieAndSocialMedia'), price: t('packageDetails.900IncludedInOdyssey',values) },
+  film: { short: t('packageDetails.rawFootage'), icon: 'camera', title: t('packageDetails.rawFootageFilmedByCameraDrone'), text: t('packageDetails.footageForYourAftermovieAndSocialMedia'), price: t('packageDetails.900IncludedInOdyssey',values) },
   behoerden: { short: t('packageDetails.authorityLiaison'), icon: 'landmark', title: t('packageDetails.extendedAuthorityLiaison'), text: t('packageDetails.weHandleAllCommunicationWithPublicOfficesAndAuthorities'), price: t('packageDetails.priceOnRequest') },
   kontrollzone: { short: t('packageDetails.nearAirports'), icon: 'plane', title: t('packageDetails.controlledAirspaceAndAirportLocations'), text: t('packageDetails.forControlledAirspaceAndSitesNearAirports'), price: t('packageDetails.priceOnRequest') },
   schweiz: { short: t('packageDetails.switzerland'), icon: 'swiss', title: t('packageDetails.showsInSwitzerland'), text: t('packageDetails.focaApplicationAndCustomsClearanceForOurFleet'), price: t('packageDetails.1900ExcludingVat',values) },
+  international: { short: t('packageDetails.international'), icon: 'globe', title: t('packageDetails.showsOutsideTheEu'), text: t('packageDetails.permitsAndCustomsNonEu'), price: t('packageDetails.priceOnRequest') },
   indoor: { short: 'Indoor', icon: 'building-2', title: t('packageDetails.indoorDroneShows'), text: t('packageDetails.20To50Drones5To8MinutesCeilingHeight',values), price: t('packageDetails.fromApprox15000ExcludingVatFor20Drones',values), link: { label: t('packageDetails.moreAboutIndoorShows'), href: '/drohnenshow-indoor/' } },
 };
 const EXTRAS: Extra[]=EXTRA_IDS.map(id=>({id,...extraDetails[id as keyof typeof extraDetails]}));
