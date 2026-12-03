@@ -14,6 +14,7 @@
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
 import { sampleTrack } from './show-data.js';
 import { decodeClip } from './show-clip-decoder.js';
+import { advanceSceneTime } from './show-sequence-time.mjs';
 
 const XF = 1.8, CAM = 0.55, RATE = 0.45;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -60,6 +61,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const joined = (i, n) => (n === i + 1 && Math.abs((scenes[n].from ?? NaN) - (scenes[i].to ?? NaN)) < 0.05) || (advance && index.loopJoined && i === N - 1 && n === 0);
   const inGap = (i, t) => (scenes[i].gaps ?? []).some(([a, b]) => t >= a && t < b);
   let userK = 1;
+  const advanceTime = (i, time, dt, rate) => advanceSceneTime(time, dt, rate, scenes[i].holds ?? [], userK);
   // Tempozonen (scene.slow: [Beginn, Ende, Faktor] in Ausschnittzeit), z. B. das Zerfließen des Bokkenrijders-Totenkopfs
   const slowAt = (i, t) => (scenes[i].slow ?? []).reduce((k, [a, b, f]) => (t >= a && t < b ? k * f : k), 1);
   const rateOf = (i, t) => BASE * userK * (scenes[i].speed ?? 1) * (inGap(i, t) ? GAP : 1) * slowAt(i, t);
@@ -182,9 +184,9 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (!c) return;
     if (xf) {
       const cb = clipAt(xf.to);
-      if (!xf.held) { tau = Math.min(c.duration, tau + dt * rate); sample(c, tau, A); }
+      if (!xf.held) { tau = Math.min(c.duration, advanceTime(cur, tau, dt, rate)); sample(c, tau, A); }
       if (!cb) { M.set(A); return; }
-      xf.u += dt / XF; xf.tauB = Math.min(cb.duration, xf.tauB + dt * rateOf(xf.to, xf.tauB));
+      xf.u += dt / XF; xf.tauB = Math.min(cb.duration, advanceTime(xf.to, xf.tauB, dt, rateOf(xf.to, xf.tauB)));
       sample(cb, xf.tauB, B);
       if (xf.dip) { mixDip(Math.min(1, xf.u)); if (xf.u >= 0.5 && !xf.snapped) { xf.snapped = true; aim = targetOf(cb); view = null; glide(0); } }
       else { mix(smooth(xf.u)); aim = targetOf(cb); }
@@ -193,7 +195,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       return;
     }
     rate += (rateOf(cur, tau) - rate) * (1 - Math.exp(-dt / RATE));
-    tau += dt * rate;
+    tau = advanceTime(cur, tau, dt, rate);
     const n = nextOf(cur);
     if (joined(cur, n)) {
       if (tau >= c.duration) {
@@ -211,7 +213,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
 
   const still = async (i) => {
-    const c = await get(i); cur = i; tau = c.duration / 2; xf = null;
+    const c = await get(i); cur = i; tau = scenes[i].still ?? c.duration / 2; xf = null;
     sample(c, tau, M); aim = targetOf(c); view = null; glide(0); draw();
   };
   const go = async (i, opts = {}) => {
