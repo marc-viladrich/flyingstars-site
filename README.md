@@ -2,7 +2,7 @@
 
 Website: **[flyingstars-site.pages.dev](https://flyingstars-site.pages.dev/)** · [Blog](https://flyingstars-site.pages.dev/blog/) · [Design-Referenz](https://flyingstars-relaunch.vercel.app/)
 
-Astro-Instanz des `astro-site-template` für den Flying-Stars-Relaunch. Dieser Branch setzt die Kundenreferenz mit Startseite, Preisrechner und vier Case-Seiten um. Die Produktionsseite aktualisiert sich erst nach dem freigegebenen Merge. [Umsetzung und Unterschiede zur Vercel-Vorlage](docs/flyingstars-reference.md) und [Brevo-/CLI-Anleitung](docs/credentials.md).
+Astro-Instanz des `astro-site-template` für den Flying-Stars-Relaunch. Dieser Branch setzt die Kundenreferenz mit Startseite, Preisrechner und vier Case-Seiten um. Die Produktionsseite aktualisiert sich erst nach dem freigegebenen Merge. [Umsetzung und Unterschiede zur Vercel-Vorlage](docs/flyingstars-reference.md) und [SMTP-Einrichtung](docs/credentials.md).
 
 ## Deployment und Editor
 
@@ -77,7 +77,7 @@ Die Editor-Integration verwendet vollständige Inhaltsdateien und renderseitige 
 | `CLAUDE_CODE_OAUTH_TOKEN` | Spur B, Subscription-Auth | lokal `claude setup-token` (Pro/Max). Läuft auf das Kontingent des Erzeugers |
 | `BOT_TOKEN` | PRs und Issue-Rückmeldungen erstellen, CI/Preview ohne zusätzlichen Freigabeklick starten | Für den Prototyp Marcs Token; langfristig GitHub-App-Installationstoken oder eingeschränkter PAT. Rechte passend zum Workflow: Contents, Pull requests und Issues write |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Deploy (nur bei Cloudflare Pages) | Dashboard → Profil → API-Tokens → Custom Token mit Account-Permission „Cloudflare Pages: Edit“; Account-ID aus `wrangler whoami` |
-| `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` | Mailversand des Kontaktformulars (Pages-Function-Secrets, nicht GitHub) | `wrangler pages secret put BREVO_API_KEY --project-name <name>`; ohne diese Werte antwortet das Formular ehrlich mit „nicht konfiguriert“ und speichert nichts |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_FROM`, `CONTACT_TO` | Mailversand des Kontaktformulars (Pages-Function-Secrets, nicht GitHub) | [Einrichtung der Pages-Secrets](docs/credentials.md); ohne diese Werte antwortet das Formular ehrlich mit „nicht konfiguriert“ und speichert nichts |
 
 **Warum `BOT_TOKEN`?** Mit einem eigenen Token starten die PR-Workflows automatisch. Der eingebaute `GITHUB_TOKEN` kann bei bestimmten PR-Ereignissen ebenfalls Workflows erzeugen, verlangt aber eine zusätzliche Freigabe. Ein Token aus Marcs Account genügt für den Prototyp. Ein weiterer Token desselben Accounts ändert die Identität nicht. Eine eigenständige GitHub-App kann PRs als Bot öffnen, die Marc dann offiziell genehmigen kann. [GitHub-Workflow-Regeln](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow).
 
@@ -85,7 +85,7 @@ Vor dem Claude-Start prüft der Workflow Schreibrechte des ursprünglichen und g
 
 ## Kontaktformular
 
-`src/components/sections/ContactForm.astro` postet ohne JavaScript an `site.formEndpoint`, standardmäßig `/api/contact`. Dahinter liegt `functions/api/contact.ts`, eine Cloudflare Pages Function nur aus Web-Standard-APIs (Request, FormData, fetch): validiert, prüft Honeypot und optional Turnstile, sendet per Brevo, speichert nichts, leitet auf `/danke/` weiter. Der Versand bleibt bis zur Brevo-Einrichtung deaktiviert und meldet dies ehrlich. Lokal testen mit `flyingstars-cf wrangler pages dev dist` (auf Marcs Mac eingerichtet).
+`src/components/sections/ContactForm.astro` postet ohne JavaScript an `site.formEndpoint`, standardmäßig `/api/contact`. Dahinter liegt `functions/api/contact.ts`, eine Cloudflare Pages Function: validiert, prüft Honeypot und optional Turnstile, versendet über das E-Mail-Postfach von FlyingStars (SMTP), speichert nichts, leitet auf `/danke/` weiter. Der Versand bleibt bis zur SMTP-Einrichtung deaktiviert und meldet dies ehrlich. Lokal testen mit `npx wrangler pages dev dist`.
 
 Hot-Swap: Entweder die Function auf eine andere Runtime kopieren (Deno, Node, EU-Worker) und `PUBLIC_FORM_ENDPOINT` auf deren URL setzen, oder einen externen Dienst eintragen (EU-Kandidat laut Recherche: Form.taxi). Das Formular-HTML bleibt gleich.
 

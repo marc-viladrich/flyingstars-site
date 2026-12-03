@@ -22,6 +22,7 @@
 // Leistung (Messung 17.11.: zwei Long Tasks, zusammen 568 ms bei 4× Drosselung, weil ganze Runden am Stück gebaut wurden):
 // Zum Einstieg wird nur das erste Bild gebaut; jedes weitere Bild entsteht in einem eigenen Task (requestIdleCallback,
 // Safari: setTimeout), und vorgebaut wird nur ein Stück Vorrat, solange die Bühne nicht spielt zwei, wenn sie spielt.
+import { LED_CLIP, LED_DURATION } from "./led-display.js";
 import { createField } from "../show-field.js";
 import { steadyClock, yaw } from "../show-motion.js";
 import { rankOf } from "../show-tempo.js";
@@ -108,9 +109,30 @@ const E = (key, hold) => ({ build: `eco:${key}`, pkg: "SPARK", n: NE, hold, rate
 const ECO_ROW = [["schall", 3.2], ["flotte", 2.6], ["blitz", 2.4]];
 const ECO = Object.fromEntries(ECO_ROW.map(([k, hold]) => [k, { kind: "eco", tags: [], steps: [E(k, hold)] }]));
 
-/** Varianten: Startseite (Übergabe vom Himmel-Schwarm), Indoor-Seite (eigene Bühne in #unterschied) und Nachhaltigkeit der
- *  Startseite (eigene Bühne in #nachhaltigkeit). */
+/** Himmelsfenster über dem Anfrageformular bei der Art 3D+ (Formular Runde 7, Marc 03.12.2026: „statt nur des Torus 2–3
+ *  zusammenhängende Motive in Schleife mit Dramaturgie … z. B. Zusammenbau/Zerfall des Roboters oder der Weihnachtsbaum“,
+ *  „ganz klein, im bestehenden Himmelsfenster“). Der Schwarm kommt als Torus des Pakets (Übergabebild wie die Blüte oben),
+ *  dann in fester Runde: der kleine Roboter erwacht und zerlegt sich zum Greifarm, der ein Modul einsetzt (robotGripperStory,
+ *  ab 400 Drohnen, die 100 zusätzlichen steigen dunkel von unten auf), der Lichterbaum (Flocke → räumlich → Baum → sein
+ *  Stern wächst, snowTreeStarStory) und wieder der Torus. Dieselben Geschichten und Übergänge wie im Konfigurator; zwischen
+ *  den Stücken die lebendige Wolke. Keine Beschriftung. Reduzierte Bewegung und Pause: der Torus steht (schwarm.ts). */
+const FORM_PIECES = {
+  roboter: { kind: "story", tags: [], steps: [O("robotGripperStory", { n: 400, story: 11 })] },
+  baum: { kind: "story", tags: [], steps: [O("snowTreeStarStory", { story: 10 })] },
+  torus: { kind: "raum", tags: [], steps: [O("torus3d", { swing: 0, rate: 1, hold: 3.2 })] },
+};
+
+// Das frontale LED-Display spielt nur Gesicht und Laufschrift. light 1.3 hebt das dunkle Violett im kleinen Fenster an.
+const LED_PIECES = {
+  display: { kind: "story", tags: [], steps: [{ build: `showclip:${LED_CLIP}`, pkg: "ODYSSEY", n: N, swing: 0, rate: 1, hold: LED_DURATION }] },
+};
+
+/** Varianten: Startseite (Übergabe vom Himmel-Schwarm), Indoor-Seite (eigene Bühne in #unterschied), Nachhaltigkeit der
+ *  Startseite (eigene Bühne in #nachhaltigkeit) und das Himmelsfenster des Anfrageformulars (Übergabe wie die Startseite;
+ *  bleed: das Canvas deckt genau das Fenster, Innenabstand des Fensters um das Bild, nichts ragt über seinen Rand). */
 const VARIANTS = {
+  form: { n: N, pieces: FORM_PIECES, first: ["roboter", "baum", "torus"], opening: null, mixed: false, fill: 0.92, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 } },
+  led: { n: N, pieces: LED_PIECES, first: ["display"], opening: null, mixed: false, fill: 0.92, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 }, handover: "first" },
   himmel: { n: N, pieces: PIECES, first: FIRST, opening: OPENING, mixed: true, fill: 0.9, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.55 } },
   indoor: { n: NI, pieces: INDOOR, first: Object.keys(INDOOR), opening: null, mixed: false, fill: 0.9, light: 1.6, cloud: { cloudTime: 0.4, cloudSpread: 0.45 } },
   eco: { n: NE, pieces: ECO, first: Object.keys(ECO), opening: null, mixed: false, fill: 0.9, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.5 } },
@@ -155,7 +177,7 @@ function steadyBeat(b) {
  * variant "indoor": eigene Bühne ohne Schwarm; das Canvas liegt per CSS in seiner Bühne (siehe mountFolge()).
  * @param {HTMLCanvasElement} canvas
  * order: eigene Reihenfolge der Stücke ohne Auftakt (Prüfwerkzeuge, Kontaktbögen).
- * @param {{ locale?: string, burst?: number[][], rnd?: () => number, variant?: "himmel" | "indoor" | "eco", order?: string[], buildShow?: (step: {build: string, pkg: string, n: number, whole?: boolean}) => Promise<object[]> }} [opts]
+ * @param {{ locale?: string, burst?: number[][], rnd?: () => number, variant?: "himmel" | "indoor" | "eco" | "form", order?: string[], buildShow?: (step: {build: string, pkg: string, n: number, whole?: boolean}) => Promise<object[]> }} [opts]
  */
 export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "himmel", order = null, buildShow } = {}) {
   const V = VARIANTS[variant] ?? VARIANTS.himmel, NV = V.n, PIECE = V.pieces;
@@ -309,9 +331,10 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
       // Feldmitte ist die Canvas- und damit die Bühnenmitte)
       frame = { x: canvas.offsetLeft, y: canvas.offsetTop, w: canvas.offsetWidth, h: canvas.offsetHeight };
     } else {
-      const vw = document.documentElement.clientWidth;
-      const mx = Math.max(0, Math.min(80, box.x, vw - box.x - box.w)), my = Math.round(Math.min(240, box.h * 0.6));
-      frame = { x: Math.round(box.x - mx), y: Math.round(box.y - my), w: Math.round(box.w + 2 * mx), h: Math.round(box.h + 2 * my) };
+      const vw = document.documentElement.clientWidth, bl = V.bleed;
+      const mx = bl ? bl.x : Math.max(0, Math.min(80, box.x, vw - box.x - box.w)), my = Math.round(Math.min(240, box.h * 0.6));
+      frame = bl ? { x: Math.round(box.x - bl.x), y: Math.round(box.y - bl.top), w: Math.round(box.w + 2 * bl.x), h: Math.round(box.h + bl.top + bl.bottom) }
+        : { x: Math.round(box.x - mx), y: Math.round(box.y - my), w: Math.round(box.w + 2 * mx), h: Math.round(box.h + 2 * my) };
       const st = canvas.style;
       st.left = frame.x + "px"; st.top = frame.y + "px"; st.width = frame.w + "px"; st.height = frame.h + "px";
     }
@@ -332,7 +355,15 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
       place(b);
       if (!ready.length) return null;
       const first = ready.shift();
-      scene = { beats: [burstBeat(), ...first.beats], loopTo: first.beats.length, id: first.id };
+      // Übergabe im ersten Bild des Ausschnitts: Platz und Licht kommen aus derselben Abtastung. Das eigene Segment
+      // hält die Startzeit bei 0, auch wenn das Feld den Anflug schon vorab für die Übergabe auswertet.
+      let hand = burstBeat();
+      if (V.handover === "first") {
+        const head = first.beats[0];
+        hand = { pts: head.pts, fitPts: head.fitPts, live: (p, j, _t, out) => head.live?.(p, j, 0, out), segment: -1, drones: NV, hold: 0.5, rate: 1 };
+        first.beats[0] = { ...head, cloud: false };
+      }
+      scene = { beats: [hand, ...first.beats], loopTo: first.beats.length, id: first.id };
       field.setPaused(true);
       showScene(scene, { instant: true, at: 0 });
       prepare();

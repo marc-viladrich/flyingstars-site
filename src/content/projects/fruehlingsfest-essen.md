@@ -118,7 +118,8 @@
           "alt": "Eine tierförmige Lichtformation beim Frühlingsfest",
           "caption": "Eine tierförmige Lichtformation beim Frühlingsfest"
         },
-        "_key": "k_9667a6e1168eafcd9e74"
+        "_key": "k_9667a6e1168eafcd9e74",
+        "scene": "f01"
       },
       {
         "title": "In unseren Farben",
@@ -128,7 +129,8 @@
           "alt": "Leuchtende Kreise über dem Garten",
           "caption": "Leuchtende Kreise über dem Garten"
         },
-        "_key": "k_46a2b3474e60cd1eb8bd"
+        "_key": "k_46a2b3474e60cd1eb8bd",
+        "scene": "f02"
       }
     ],
     "gallery": [
@@ -160,15 +162,47 @@
     "portrait": false,
     "setlist": [
       {
-        "title": "Storyboard",
+        "title": "Showfolge",
         "items": [
           {
-            "_key": "k_9ff78bd4bca3b064dd30",
-            "value": "FlyingStars-Farben in der Dämmerung"
+            "_key": "k_22d47fb34644ad24f1",
+            "value": "Kuh und UFO"
           },
           {
-            "_key": "k_d21f5642687282c6c03a",
-            "value": "Frei entworfene, bewegte Formen"
+            "_key": "k_06933e18293446df09",
+            "value": "Ringauge mit Planetenkern"
+          },
+          {
+            "_key": "k_6bde84d37c80f431c7",
+            "value": "Leuchtende Pyramide"
+          },
+          {
+            "_key": "k_ebbc302675149a8977",
+            "value": "Orangefarbener Ring"
+          },
+          {
+            "_key": "k_6a7c1ddadbfba82eda",
+            "value": "Farbspirale"
+          },
+          {
+            "_key": "k_4c68fd9b318f73788b",
+            "value": "Bunte Rundfläche"
+          },
+          {
+            "_key": "k_01d2f9a84b25b21323",
+            "value": "Auge mit wandernder Pupille"
+          },
+          {
+            "_key": "k_ed750f392c291ebaec",
+            "value": "Berglandschaft mit Sonne"
+          },
+          {
+            "_key": "k_9428ed563c399c9e93",
+            "value": "Lichtfeuerwerk"
+          },
+          {
+            "_key": "k_70754a07dbf2e93321",
+            "value": "FlyingStars-Logo"
           }
         ],
         "_key": "k_5b88bf0a302811e9b2a5"
@@ -179,6 +213,10 @@
     "cta": {
       "title": "Eine Drohnenshow für euer Event?",
       "text": "Erzählt uns, was ihr plant. Wir entwickeln mit euch die Motive und den Ablauf."
+    },
+    "sequence": {
+      "src": "/media/projekte/fruehlingsfest-essen/showfolge.json",
+      "text": "Wir haben die Motive aus dem Showfilm und Katalogposen nachgebaut. Der Player verbindet sie mit kurzen animierten Flügen."
     }
   }
 }

@@ -96,6 +96,7 @@
           "alt": "Een lichtformatie in de vorm van een dier op het lentefeest",
           "caption": "Een lichtformatie in de vorm van een dier op het lentefeest"
         },
+        "scene": "f01",
         "_key": "k_9667a6e1168eafcd9e74"
       },
       {
@@ -106,9 +107,14 @@
           "alt": "Lichtgevende cirkels boven de tuin",
           "caption": "Lichtgevende cirkels boven de tuin"
         },
+        "scene": "f02",
         "_key": "k_46a2b3474e60cd1eb8bd"
       }
     ],
+    "sequence": {
+      "src": "/media/projekte/fruehlingsfest-essen/showfolge.json",
+      "text": "We hebben de figuren nagebouwd met de showfilm en figuren uit de catalogus. De speler verbindt ze met korte geanimeerde vluchten."
+    },
     "gallery": [
       {
         "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
@@ -138,15 +144,47 @@
     "portrait": false,
     "setlist": [
       {
-        "title": "Storyboard",
+        "title": "Showverloop",
         "items": [
           {
-            "_key": "k_9ff78bd4bca3b064dd30",
-            "value": "FlyingStars-kleuren in de schemering"
+            "_key": "k_22d47fb34644ad24f1",
+            "value": "Koe en ufo"
           },
           {
-            "_key": "k_d21f5642687282c6c03a",
-            "value": "Bewegende vormen uit een vrije choreografie"
+            "_key": "k_06933e18293446df09",
+            "value": "Oog met ringen en planeetkern"
+          },
+          {
+            "_key": "k_6bde84d37c80f431c7",
+            "value": "Lichtgevende piramide"
+          },
+          {
+            "_key": "k_ebbc302675149a8977",
+            "value": "Oranje ring"
+          },
+          {
+            "_key": "k_6a7c1ddadbfba82eda",
+            "value": "Kleurenspiraal"
+          },
+          {
+            "_key": "k_4c68fd9b318f73788b",
+            "value": "Schijf met wisselende kleuren"
+          },
+          {
+            "_key": "k_01d2f9a84b25b21323",
+            "value": "Oog met bewegende pupil"
+          },
+          {
+            "_key": "k_ed750f392c291ebaec",
+            "value": "Berglandschap met zon"
+          },
+          {
+            "_key": "k_9428ed563c399c9e93",
+            "value": "Lichtvuurwerk"
+          },
+          {
+            "_key": "k_70754a07dbf2e93321",
+            "value": "FlyingStars-logo"
           }
         ],
         "_key": "k_5b88bf0a302811e9b2a5"
@@ -182,12 +220,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "0ee67658198061fb6913887d45a21ccfa2d0c1e01d333ae86e3f08a050213a3e",
+  "translationSourceHash": "608c2c0d9cd7ab0da7327fbce8a61ac1ba64631c6f1b0b346924d403e3291794",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "0ee67658198061fb6913887d45a21ccfa2d0c1e01d333ae86e3f08a050213a3e",
+    "sourceFingerprint": "608c2c0d9cd7ab0da7327fbce8a61ac1ba64631c6f1b0b346924d403e3291794",
     "fields": [
       {
         "address": "/body",
@@ -334,21 +372,75 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_9ff78bd4bca3b064dd30/value",
-        "sourceFingerprint": "2f45d16f4486a19495966b4316adbf696df73fbcab787aa723d0615f1b4eefa4",
-        "targetFingerprint": "a9b4d910787732b4bf9dab38b6725a70f74c89411e2dba33673c661127e953ac",
+        "address": "/showcase/sequence/text",
+        "sourceFingerprint": "c89b566eb4d2b3231084bb609d0d725a2a13d4b12e829c0deb268d0ecd3243ea",
+        "targetFingerprint": "965543b6dcc429fde61e537383bcf9078de8a68d88913dfb40e6e3b4f150d427",
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_d21f5642687282c6c03a/value",
-        "sourceFingerprint": "f1a1a709da8137a8829bfc874732a453de480f5bd3d46d6227c86503d91738d5",
-        "targetFingerprint": "3cfebf72dadbcd2fe43b544de5941fa226551952da5349b781cf4d512c6dc347",
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_01d2f9a84b25b21323/value",
+        "sourceFingerprint": "67c45d911f2d894e95b795501c7b56c931b5c2fa31d00591cebefdea837d26e6",
+        "targetFingerprint": "27a981c91d970908c4c61144ff881fb9ab18fb064560e3335e83c6c388be89e3",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_06933e18293446df09/value",
+        "sourceFingerprint": "a8f1fbf70eeb5c4a81569c0580bae4d0023a4df61cdaf2faea6a207228d8b1b6",
+        "targetFingerprint": "b32b9d52c2661d4bc05aacaaa073f90fdc93d8a2a4ed668282ccb72e27611e6c",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_22d47fb34644ad24f1/value",
+        "sourceFingerprint": "c61357e4324ebb5fab72748ae7a36dadb362fbd2b93109edd9b8893cfcf7e769",
+        "targetFingerprint": "1cc4ce3b4e6cb87751c8eca2d0bfa81d02b24c3ea0b84b558c414becdf465979",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_4c68fd9b318f73788b/value",
+        "sourceFingerprint": "3afeb11b44cee3960599009956939f726a60fee426ce6d11e2f0dc249dce5acf",
+        "targetFingerprint": "1a8c42d9e90d980b4ea472ed03287d52bdf053aaa4651cd27f1fcfdc79f73934",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_6a7c1ddadbfba82eda/value",
+        "sourceFingerprint": "af7facedf7ad8ed1d068eaa10fa99d08d368ad453845e14babd231c3bbc59b75",
+        "targetFingerprint": "c6aba0db22a175502aab843e06aa59372e0be22b4fc640e7478286eaa2d816e9",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_6bde84d37c80f431c7/value",
+        "sourceFingerprint": "28c212d0c3bb8f8d859382138ea219f82d46b75130d7c4dccbade8cc42389516",
+        "targetFingerprint": "e0653af305e5a7fd406108b3260f960bad727c7df040a8fae4688e5ba7b50079",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_70754a07dbf2e93321/value",
+        "sourceFingerprint": "e92bb1ec7cbb8d04bed840fc99209eed51ac13d304560598ed213fbf963fd783",
+        "targetFingerprint": "e032141de7dfb9ae3a245c6b41920b523ec404d3c43841fdf21c288de04697c2",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_9428ed563c399c9e93/value",
+        "sourceFingerprint": "cf96bb5d96f92a588090a22b36d4b6ed09c73c29126cf429f9eab4a06a641ea4",
+        "targetFingerprint": "2f2167388bd49036021cd4f082cd16e580400e52afd8b1c8648fe3735f0da98a",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_ebbc302675149a8977/value",
+        "sourceFingerprint": "db9011989db5d0fdc71b5f602161da580d155af0fc65ac3c7e82ddec882c517c",
+        "targetFingerprint": "dcb9e70535ba3ec70e1b5b4157690b0e082a902dc09e9a390cf4b90ea3051717",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_ed750f392c291ebaec/value",
+        "sourceFingerprint": "0d524d87bd98d6f5d5a7512bec9448015e40c999d45582fa2136ce8e8db2edae",
+        "targetFingerprint": "6c8ba4d6a7eb12650b6dedfa90993dd4dc059cc98b4d23a2f87f93054b5cba09",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/title",
-        "sourceFingerprint": "451e4992449ed8517d0fe132b814e4f7c2684dd4a1d7014fc64ce74210530beb",
-        "targetFingerprint": "892f18408be2b5c0f8e7137e226a8064c04c7da3d64d2a13af0363c5ae467eba",
+        "sourceFingerprint": "7c388ae4756f1d414e8c70b89a4a4d9c9cb09e2449e7f36b98286aafed6ec7ec",
+        "targetFingerprint": "366a36b6223d1ab122990f9d153871e734f5013fbfd5a6f40c19af3df3b59598",
         "status": "reviewed"
       },
       {

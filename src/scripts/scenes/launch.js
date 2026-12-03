@@ -92,20 +92,12 @@ function roundRect(cx, cy, w, h, r, tail = -1) {
   return { pts };
 }
 
-/** "SCAN ME" in single-stroke capitals (corners read better than script with the ~75 drones left over), centred. */
-function scanMe(n, h = 0.36, w = 0.26, gap = 0.12) {
-  const G = {
-    S: [[[1, 0.86], [0.8, 1], [0.2, 1], [0, 0.82], [0, 0.62], [0.2, 0.5], [0.8, 0.5], [1, 0.38], [1, 0.16], [0.8, 0], [0.2, 0], [0, 0.14]]],
-    C: [[[1, 0.84], [0.78, 1], [0.22, 1], [0, 0.8], [0, 0.2], [0.22, 0], [0.78, 0], [1, 0.16]]],
-    A: [[[0, 0], [0.5, 1], [1, 0]], [[0.24, 0.42], [0.76, 0.42]]],
-    N: [[[0, 0], [0, 1], [1, 0], [1, 1]]],
-    M: [[[0, 0], [0, 1], [0.5, 0.42], [1, 1], [1, 0]]],
-    E: [[[1, 1], [0, 1], [0, 0], [1, 0]], [[0, 0.5], [0.72, 0.5]]],
-  };
-  const paths = [], text = "SCAN ME"; let x = 0;
-  for (const ch of text) { if (ch === " ") { x += w * 0.8; continue; } for (const st of G[ch]) paths.push(line(...st.map(([u, v]) => [x + u * w, v * h]))); x += w + gap; }
-  const width = x - gap;
-  return flat(sampleOutline(paths, n).map(([px, py]) => [px - width / 2, py - h / 2]));
+/** Use the configurator's print lettering, keeping the scan scene's original text box. */
+async function scanMe(n) {
+  const { lettering } = await import("./text.js");
+  const pts = await lettering("SCAN ME", "print", n, 1.184);
+  const ys = pts.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  return pts.map(([x, y]) => [x, -1.5 + 0.36 * ((y - lo) / (hi - lo) - 0.5), 0]);
 }
 
 // The phone of the QR story: outline, speaker and home bar; chat bubbles in front of the screen (incoming left,
@@ -190,7 +182,7 @@ export const builders = {
       o[3] = t > T || b[1] > y ? 1 + 0.5 * near : 0.14 + 1.3 * near;
     } }] };
   },
-  qrStory(n) {
+  async qrStory(n) {
     // Eine Nachricht kommt an → die Nachrichten werden in der lebendigen Wolke zum QR-Code im Display (das Handy bleibt
     // stehen, dreizehnte Fassung) → groß, mit
     // Scanrahmen und „Scan me“. The phone's drones become frame and lettering, the message drones become the code.
@@ -199,7 +191,7 @@ export const builders = {
     const big = qrCode(0.1, 0, 0.32), F = 1.3, BR = 24, SC = 2;
     // fünfzehnte Fassung (Marc: der Scan von oben nach unten auch in ODYSSEY): zwei Drohnen der Schrift werden die Enden
     // der Scanlinie, wie in HORIZON, zwischen Code und Scanrahmen
-    const frame = paint(bracketCorners(BR, 0, 0.32, F, 0.42), GOLD), words = paint(scanMe(P - BR - SC).map(([x, y]) => [x, y - 1.5, 0]), GOLD);
+    const frame = paint(bracketCorners(BR, 0, 0.32, F, 0.42), GOLD), words = paint(await scanMe(P - BR - SC), GOLD);
     const SX = 1.15, STOP = 1.08, ST = 2.8, SP = 7, ends = paint(Array.from({ length: SC }, (_, k) => [k % 2 ? SX : -SX, 0.32 + STOP, 0]), GOLD);
     const appear = (k) => 0.35 + 1.05 * k; // the bubbles come in one after the other, each rises a little into place
     return { beats: [
@@ -223,14 +215,19 @@ export const builders = {
     ] };
   },
 
-  qrLogoStory(n) {
+  async qrLogoStory(n) {
     // Runde 16 (Marc 21.11.2026: „aus dem FlyingStars-Logo zerlegt sich die Formation und setzt sich zu Handy + QR-Code
     // zusammen“): das Logo steht, dann löst es sich Stück für Stück und setzt sich ohne Wolke zum Handy zusammen, erst das
     // Gehäuse von unten nach oben, dann der Code Zeile für Zeile von oben (scenes/umbau.js); eine Scanlinie läuft über den
     // Code, dann wird er groß mit Scanrahmen und „Scan me“ (das Schlussbild der QR-Geschichte).
-    const story = builders.qrStory(n).beats, P = n - QR_DARK.length, scan = story[2];
+    const story = (await builders.qrStory(n)).beats, P = n - QR_DARK.length, scan = story[2];
     const small = qrCode(0.05, 0, 0.05), top = small[0][1], bottom = small[small.length - 1][1];
-    const logo = { pts: logoPoints(n).map(([x, y, z, ...c]) => [x * 1.05, y * 1.05, z, ...c]), caption: message('launch.qrLogo.logo'), hold: 2.6, run: true, live: (b, j, t, o) => { yaw(o, 0.22 * Math.sin((TAU * t) / 10)); } };
+    // Runde 4 (Marc 02.12.2026: „anfangen mit dem FlyingStars-Logo, was wir aus dem Frühlingsfest schon kennen … erst nur
+    // das FS, dann der Schriftzug“): das Logo aus der Show (ab 300 Triple Z, ab 198 Frühlingsfest Essen), sonst das gezeichnete
+    const clips = await import("./showclip.js"), id = n >= clips.clipTracks("fs-logo") ? "fs-logo" : n >= clips.clipTracks("fe-logo") ? "fe-logo" : null;
+    const logo = id
+      ? clips.clipBeat(await clips.loadClip(id), n, { caption: message('launch.qrLogo.logo'), hold: id === "fs-logo" ? 7 : 6.5, swing: 0.22 })
+      : { pts: logoPoints(n).map(([x, y, z, ...c]) => [x * 1.05, y * 1.05, z, ...c]), caption: message('launch.qrLogo.logo'), hold: 2.6, run: true, live: (b, j, t, o) => { yaw(o, 0.22 * Math.sin((TAU * t) / 10)); } };
     const phoneBeat = act([part("phone", paint(phone(P), WARM)), part("code", paint(small, WARM))], { caption: message('launch.qrLogo.phone'), hold: 3.2, live: (b, j, t, o) => {
       if (j < P) return;
       const beam = top + 0.08 - (top - bottom + 0.16) * smooth(Math.max(0, t - 0.3) / 2.2);

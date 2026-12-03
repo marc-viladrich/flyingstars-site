@@ -7,34 +7,28 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { createTranslator } from '../src/i18n/ui.mjs';
 import { occasionLabel } from '../src/content/occasions.mjs';
-import { onRequestPost } from '../functions/api/contact';
+import { contactPost } from '../functions/api/contact';
 import { SOURCE_DONE_ID, INQUIRY_REF_KEY } from '../src/content/inquiry-source.mjs';
 
 const t = createTranslator('de');
 const json = (route: Route, body: object, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 const RECEIVED = { de: 'Danke für eure Anfrage! Wir haben sie erhalten', en: 'Thank you for your enquiry!', nl: 'Bedankt voor jullie aanvraag!' } as const;
-const CONFIGURED = { BREVO_API_KEY: 'test', CONTACT_TO: 'inbox@example.test', CONTACT_FROM: 'form@example.test' };
+const CONFIGURED = { SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'test-user', SMTP_PASS: 'test-pass', CONTACT_TO: 'inbox@example.test', CONTACT_FROM: 'form@example.test' };
 /** Der Endpoint unter /api/contact */
 const API = (url: URL) => url.pathname === '/api/contact';
 /** Der echte Endpoint beantwortet die Anfrage (gleicher Ursprung, echte Header). Mit `mails` ist der Versand
- * eingerichtet: Brevo wird nur für diesen Aufruf im Testprozess ersetzt und der Mailtext gesammelt, nichts verlässt
+ * eingerichtet: der SMTP-Transport wird ersetzt und der Mailtext gesammelt, nichts verlässt
  * den Rechner. Ohne `mails` fehlt die Versandkonfiguration. Eine Weiterleitung des Endpoints kann Playwright in WebKit
  * nicht als 303 ausliefern: Status und Ziel landen in `redirects`, der Browser folgt demselben Ziel per GET
  * (Meta-Refresh, ohne JavaScript). */
 const endpoint = (mails?: string[], redirects: { status: number; location: string }[] = []) => async (route: Route) => {
   const request = route.request();
   const env = mails ? CONFIGURED : {};
-  const call = async () => onRequestPost({
+  const post = contactPost(async (_config, _site, mail) => { mails?.push(mail.text); });
+  const response = await post({
     request: new Request(request.url(), { method: 'POST', headers: await request.allHeaders(), body: request.postDataBuffer() ? new Uint8Array(request.postDataBuffer()!) : null }),
     env,
   });
-  let response: Response;
-  if (!mails) response = await call();
-  else {
-    const original = globalThis.fetch;
-    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => { mails.push(JSON.parse(String(init?.body)).textContent); return new Response('{}', { status: 201 }); }) as typeof fetch;
-    try { response = await call(); } finally { globalThis.fetch = original; }
-  }
   const location = response.headers.get('location');
   if (response.status >= 300 && response.status < 400 && location) {
     redirects.push({ status: response.status, location });
@@ -64,6 +58,7 @@ async function fillInquiry(page: Page) {
   await form.getByText(occasionLabel('unternehmen', 'de'), { exact: true }).click();
   await form.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
   await form.getByText(t('contactform.notDecidedYet')).click();
+  await form.getByText(t('contactform.notSureYet'), { exact: true }).click(); // Art der Show ist seit Runde 5 Pflicht
   await form.getByRole('button', { name: t('contactform.next'), exact: true }).click();
   await form.getByLabel(t('contactform.yourName')).fill('Testperson');
   await form.getByLabel(t('contactform.yourEmailAddress')).fill('test@example.test');
@@ -77,6 +72,9 @@ test.describe('Anfrage mit JavaScript', () => {
     const form = await fillInquiry(page);
     await form.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true }).click();
     await expect(form.getByRole('status')).toHaveText(t('contact.yourEnquiryHasBeenSentWeLlGetBackTo'));
+    // Runde 5: bis zur Danke-Seite nur die Bestätigung, nicht mehr das volle Formular
+    await expect(form.locator('[data-step]').first()).toBeHidden();
+    await expect(form.getByText(t('contactform.sentNext'))).toBeVisible();
     await expect(page).toHaveURL(/\/danke\/$/);
     await expectThanks(page);
     // Neuladen zeigt dieselbe Seite
@@ -263,6 +261,7 @@ test.describe('ohne JavaScript', () => {
     const form = page.locator('#inquiry-form');
     await form.locator('[name=anlass][value=unternehmen]').check({ force: true });
     await form.locator('[name=datum-offen]').check({ force: true });
+    await form.locator('[name=art][value=offen]').check({ force: true }); // Pflicht seit Runde 5
     await form.locator('[name=ort]').fill('Essen');
     await form.locator('[name=name]').fill('Testperson');
     await form.locator('[name=email]').fill('test@example.test');
@@ -299,6 +298,7 @@ test.describe('ohne JavaScript', () => {
     const form = page.locator('#inquiry-form');
     await form.locator('[name=anlass][value=unternehmen]').check({ force: true });
     await form.locator('[name=datum-offen]').check({ force: true });
+    await form.locator('[name=art][value=offen]').check({ force: true }); // Pflicht seit Runde 5
     await form.locator('[name=ort]').fill('Essen');
     await form.locator('[name=name]').fill('Testperson');
     await form.locator('[name=email]').fill('test@example.test');

@@ -46,12 +46,11 @@ const YOUR_SHOW_KEYS = { '2d': 'preise.yourShow.2d', '3d': 'preise.yourShow.3d',
 // - der gleitende Rahmen an den Paketknöpfen ist reines CSS (ShowConfigurator.astro): er folgt dem Radio, also auch dem
 //   Regler, der unten in update() das Paket umstellt
 import { getConfiguratorContent, unlockAt, bySeason, artForMotif, occasionOfMotif } from "../content/show-configurator.js";
-import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, DRONE_STEP, PACKAGE_NAMES, SHOW_ARTS, ART_TIER, artMin, artOfPackage, showArtPrice, snapDrones, TWO_D_LIMIT, artForDrones, droneStops, stopAtLeast, stopNearest, stopStep } from "../content/show-packages";
+import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, DRONE_STEP, PACKAGE_NAMES, SHOW_ARTS, ART_TIER, artMin, artOfPackage, showArtPrice, showBudget, filmIncluded, snapDrones, TWO_D_LIMIT, artForDrones, droneStops, stopAtLeast, stopNearest, stopStep } from "../content/show-packages";
 import { DENSITIES, RISKY } from "./logo-density.mjs";
 import { logoAdvice } from "./logo-advice.mjs";
 import { logoFrame } from "./logo-stage.mjs";
 import { LANDMARK_EXAMPLES } from "./logo-examples.mjs";
-import SHOW_EXTRAS from "../content/show-extras.json" with { type: "json" };
 import { money } from "../lib/price.mjs";
 // Preisseite nach Moritz (17.11.2026): keine Paketwahl mehr. Zwei Zustände:
 // - preset (SPARK/HORIZON/ODYSSEY): Startpunkt aus einer Paketkarte („SPARK anpassen“, ?paket=SPARK). Feste Drohnenzahl des
@@ -72,6 +71,9 @@ const form = document.querySelector("#cfg");
 if (form) {
   const $ = (s) => document.querySelector(s);
   let current = null, first = true, segment = 0;
+  // Marc 02.12.2026: neu freigeschaltete Motive leuchten in der Spur bunt auf und bleiben so, bis sie einmal gespielt
+  // wurden (Index des Motivs im Anlass = segment); die Namen werden bewusst nicht eingeblendet
+  const unseen = new Set();
   const track = $("#cfg-track"), marks = $("#cfg-marks"), play = $("#cfg-play"), stage = $(".cfg-stage"), tip = $("#cfg-tip"), player = $("#cfg-player"), locks = $("#cfg-locks");
   let drawn = null, scrubbing = false, lastTick = 0, tipAt = null;
   // Runde 10 (Marc: Motive „zu weit nach unten“, am Handy „zu klein“): die Bühne zählt nur bis zur Steuerleiste, die Motive
@@ -86,7 +88,9 @@ if (form) {
     fitProjected: true,
     onBeat: (k, beat) => {
       $("#cfg-scene").textContent = beat.caption;
+      const was = segment;
       segment = beat.segment ?? 0;
+      if (was !== segment && unseen.delete(was)) drawTrack(field.timeline());
       if (tour && current && k >= current.loopTo) tour = false; // the text ran through once; the round goes on without it
       showStyle(beat.textStyle ?? style);
       // ein gezeigter Hinweis zu einem gesperrten Motiv (is-locked) bleibt stehen, bis der Zeiger bzw. Fokus geht
@@ -117,6 +121,7 @@ if (form) {
       track.setAttribute("aria-valuemax", String(tl.beats.length));
       if (tl.beats.length > 40) marks.dataset.dense = "2"; else if (tl.beats.length > 16) marks.dataset.dense = "1"; else delete marks.dataset.dense;
     }
+    [...marks.children].forEach((m, k) => m.classList.toggle("is-new", unseen.has(tl.beats[k]?.segment ?? -1)));
     const total = tl.est.reduce((a, b) => a + b, 0), before = tl.est.slice(0, tl.beat).reduce((a, b) => a + b, 0);
     const at = (preview ?? (before + tl.frac * tl.est[tl.beat]) / total) * total;
     // each mark fills with the package colour as far as the show has come (the gaps between marks stay empty)
@@ -262,7 +267,7 @@ if (form) {
   let logo = null, logoId = 0, logoURL = null;
   // Runde 27: Logo-Modus. logoMode: die Bühne zeigt Logos (Kundenlogos, bis ein eigenes da ist); lm: logo-mode.js, erst bei
   // Bedarf geladen; session: der Konverter für das eigene Logo (logo-v10); logoVer zählt Änderungen an Reglern/Entfernungen
-  let logoMode = false, lm = null, session = null, logoVer = 0, lastLogoPts = null, editor = null, overClosed = false, minimapURL = null;
+  let logoMode = false, lm = null, session = null, logoVer = 0, lastLogoPts = null, editor = null, overClosed = false, overDrones = null, minimapURL = null;
   // Runde 10b: Hinweis zum Algorithmus im Logo-Modus, bestätigt je Sitzung (drawNotice weiter unten)
   const NOTICE_KEY = "fs-logo-hinweis";
   let noticeOk = false;
@@ -352,6 +357,9 @@ if (form) {
     }
     session ??= mod.logoSession(source.file, logoOptions());
     sessionAnchor = n;
+    // 02.12.: im Automatikzustand die Messung der Reglerstufe schon jetzt beginnen, neben der Berechnung des Logos
+    // (Beispiele ohne Entfernungen haben ihre Stufe vorberechnet)
+    if (detailAuto.getAttribute("aria-pressed") === "true" && !(source.example && !session.removed.length)) mod.primeDensity(source.file, n, session.removed);
     const activeSession = session, version = logoVer;
     // Prepared examples carry the converter density; edited logos use the worker.
     let pts;
@@ -432,6 +440,7 @@ if (form) {
   }
   function showOver(pts, n) {
     const over = pts.length > n, card = $("#cfg-over-card");
+    overDrones = n;
     drawCount(pts);
     card.hidden = !(logoMode && over) || overClosed;
     if (!over) return;
@@ -536,7 +545,7 @@ if (form) {
       if (logoMode) { field.setPaused(false); setPlay(false); }
       // Runde 10 (Marc 20.11.2026: „doch keine gute Idee, am Anfang die lebendige Wolke zu zeigen … direkt mit dem ersten
       // Motiv reinstarten“): der Einstieg über die Wolke aus Runde 9 ist wieder raus, das erste Motiv steht sofort
-      field.show(built, drones, size(), { instant: first, at: k, cloud: logo?.example ? false : cloud }); // Beispiele: sofort fliegen, ohne Wolke, aber mit Übergang
+      field.show(built, drones, size(), { instant: first, reveal: first, at: k, cloud: logo?.example ? false : cloud }); // Beispiele: sofort fliegen, ohne Wolke, aber mit Übergang
       first = false;
       drawTrack(field.timeline());
       if (document.activeElement === track) showTip(field.beat());
@@ -550,9 +559,7 @@ if (form) {
    * Indoor-Einstieg (Moritz: „ab 15.000 Euro“); die übrigen Upgrades kosten „nach Aufwand“ und stehen nur in der Anfrage. */
   function currentPrice() {
     if (preset) return SHOW_PACKAGES[preset].price;
-    const up = chosenUpgrades();
-    const price = showArtPrice(pricedArt(), pricedDrones()) + (up.includes("film") ? SHOW_EXTRAS.film.price.amount : 0);
-    return up.includes("indoor") ? Math.max(price, SHOW_EXTRAS.indoor.price.amount) : price;
+    return showBudget(pricedArt(), pricedDrones(), chosenUpgrades());
   }
   function drawPrice() {
     // Runde 10 (Marc 20.11.2026: „ab 300 Drohnen rausnehmen“, „keinen Bindestrich zwischen Typ und Show“): „Eure 2D Show“,
@@ -583,7 +590,8 @@ if (form) {
       preset ? message('preise.summaryPackage', { name: preset, drones: pricedDrones(), price: amount }) : message('preise.summaryIndividual', { drones: pricedDrones(), price: amount }),
       ...(up.length ? [message('preise.summaryUpgrades', { list: upBoxes.filter(box => box.checked).map(box => box.dataset.label).join(', ') })] : []),
     ].join("\n");
-    const inquiry = inquiryHref({paket:preset ?? undefined,drohnen:pricedDrones(),anlass:up.includes("indoor") ? "indoor" : occasion.anlass,extras:up,show:summary},locale,'/drohnenshow-preise/#anfrage'); // das Formular steht seit Moritz' Preistext auf der Preisseite
+    // 02.12. (Marc): das Formular fragt nach Art der Show, Drohnenzahl und Budget statt nach dem Paket; alle drei vorbelegt
+    const inquiry = inquiryHref({paket:preset ?? undefined,art:pricedArt(),drohnen:pricedDrones(),budget:price,anlass:up.includes("indoor") ? "indoor" : occasion.anlass,extras:up,show:summary},locale,'/drohnenshow-preise/#anfrage'); // das Formular steht seit Moritz' Preistext auf der Preisseite
     $("#cfg-cta").href = inquiry; $("#cfg-bar-cta").href = inquiry;
     drawLocks();
     drawBudget();
@@ -644,10 +652,19 @@ if (form) {
     // only more drones unlock: going down to a smaller package can bring back its simpler versions, that is no news
     const after = { pkg: pkgName(), drones }, now = after.drones > before.drones ? freshMotifs(occasion.motifs, before, after) : [];
     fresh = occasion.motifs.filter((m) => (fresh.includes(m) || now.includes(m)) && canPlay(m, after.pkg, after.drones));
-    if (now.length && !logoMode) showToast(unlockNote(fresh)); // im Anlass „Euer Logo“ gibt es keine Motive
+    announceUnlocks(now, fresh);
     if (!fly) fresh = [];
     unlockTo = fresh.length ? occasion.motifs.indexOf(fresh[0]) : null;
     update(true, logo && !fresh.length ? LOGO_SEGMENT : undefined, { delay });
+  }
+
+  /** Neu freigeschaltete Motive: Hinweis (note: die Liste im Hinweis) und bunte Markierung in der Spur, bis sie gespielt
+   * sind. Ein Weg für Regler und Art (Marc, Runde 4: beim Wechsel 3D → 3D+ stand der Hinweis, die Spur blieb grau). Im
+   * Anlass „Euer Logo“ gibt es keine Motive. */
+  function announceUnlocks(now, note = now) {
+    if (!now.length || logoMode) return;
+    showToast(unlockNote(note));
+    for (const m of now) unseen.add(occasion.motifs.indexOf(m));
   }
 
   // ---------- Runde 5/6: Art der Show, Hinweis an der Mindestzahl, Upgrades eingeklappt ----------
@@ -665,6 +682,8 @@ if (form) {
     floorTimer = setTimeout(() => floorEl.parentElement.classList.remove("is-note"), 2600);
   }
   function drawUpCount() {
+    // Foto & Video ist bei 3D+ im Paket (filmIncluded, Formular Runde 7): „inklusive“ statt „+900 €“, die Preisbox rechnet nichts dazu
+    for (const small of upGroup.querySelectorAll("small[data-included]")) small.textContent = filmIncluded(pricedArt()) ? small.dataset.included : small.dataset.price;
     const n = chosenUpgrades().length;
     upCount.textContent = n ? message('preise.upCount', { n }) : message('showconfigurator.optional');
     upCount.classList.toggle("is-set", n > 0);
@@ -692,7 +711,7 @@ if (form) {
     drones = stopAtLeast(art, drones); // 3D+ hat 100er-Stufen (Punkt 8)
     const up = SHOW_ARTS.indexOf(art) > SHOW_ARTS.indexOf(artOfPackage(before.pkg)); // nur aufwärts ist es Neues
     const now = up ? freshMotifs(occasion.motifs, before, { pkg: pkgName(), drones }) : [];
-    if (now.length && !logoMode) showToast(unlockNote(now));
+    announceUnlocks(now);
     fresh = []; unlockTo = null;
     // von vorn: ab 3D laufen die räumlichen und erzählten Motive zuerst (buildSequence), so zeigt der Wechsel sofort,
     // was die Art ausmacht; auf dem laufenden Motiv zu bleiben zeigte oft eine flache Katalogformation
@@ -735,7 +754,7 @@ if (form) {
     const next = OCCASIONS.find((o) => o.id === occValue()), was = logoMode;
     logoMode = false; drawLogoMode();
     if (!next || (next === occasion && !was)) return;
-    occasion = next; tour = false; fresh = []; unlockTo = null;
+    occasion = next; tour = false; fresh = []; unlockTo = null; unseen.clear();
     update(false, undefined, { cloud: true });
   });
   const warm = (group, load) => {
@@ -861,7 +880,7 @@ if (form) {
   const file = $("#cfg-file"), upload = $("#cfg-upload"), off = $("#cfg-logo-off");
   function dropLogo() {
     logo = null; logoId++; session?.dispose(); session = null; sessionAnchor = null; lastLogoPts = null; logoVer = 0;
-    densityJob++; detail.removeAttribute("aria-busy"); detail.style.opacity = "";
+    densityJob++; detail.removeAttribute("aria-busy"); detail.classList.remove("is-measuring");
     overClosed = false; editor?.reset(); $("#cfg-over-card").hidden = true; drawCount(null);
     if (minimapURL) URL.revokeObjectURL(minimapURL); minimapURL = null; drawLogoMode();
     if (logoURL) URL.revokeObjectURL(logoURL);
@@ -1010,11 +1029,34 @@ if (form) {
     if (artForDrones(art, drones) !== art) { art = artForDrones(art, drones); auto3d = true; drawArt(); floorNote('preise.art2dMax', TWO_D_LIMIT); }
     // Runde 28: erst zurück zur Show, dann den Anfrage-Anhang im Hintergrund vorbereiten (das Punktbild zu kodieren dauert
     // spürbar). Ein Anhang, der sich nicht vorbereiten lässt, hält die Übernahme nicht auf; die Anfrage geht dann ohne ihn.
-    const file = logo.file, example = logo.example, pts = lastLogoPts, n = drones;
+    const file = logo.file, example = logo.example, pts = lastLogoPts, n = drones, shownArt = art;
     back.click();
+    await attachLogo(file, example, pts, n, shownArt);
+  });
+  /** Eine Quelle für den Logo-Anhang der Anfrage: ersetzt jeden früher übernommenen Anhang. Beispiel-Logos fremder Marken
+   * hängen nie an (sie löschen nur den alten Anhang). */
+  async function attachLogo(file, example, pts, n, shownArt) {
     if (example) { clearLogoInquiry(); return; }
-    try { await prepareLogoInquiry(file, pts, n); }
+    try { await prepareLogoInquiry(file, pts, n, shownArt); }
     catch { clearLogoInquiry(); $("#cfg-logo-status").textContent = message("logoInquiry.invalid"); }
+  }
+  // 02.12. (Marc): „Anfrage senden“ in der Hinweiskarte wirkt aufs Formular wie „Dieses Logo in der Show verwenden“: das
+  // aktuelle Logo mit der Zahl aus dem Hinweis ersetzt den früheren Anhang. Steht das Formular auf dieser Seite, nur dorthin
+  // scrollen (auch wenn die Adresse eine Query trägt: ein Neuladen bräche das Kodieren ab und verlöre den Konfigurator);
+  // der Anhang erscheint, sobald er kodiert ist. Sonst erst kodieren, dann wechseln (sessionStorage).
+  $("#cfg-over-cta").addEventListener("click", async (e) => {
+    if (!logo?.file || !lastLogoPts?.length) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // neuer Tab: der Anhang gilt nur in diesem Tab
+    const target = new URL(e.currentTarget.href, location.href), here = document.getElementById(target.hash.slice(1));
+    // Art wie gewählt (ab 400 Drohnen ist 2D automatisch 3D, Runde 7)
+    const n = overDrones ?? drones, job = attachLogo(logo.file, logo.example, lastLogoPts, n, artForDrones(art, n));
+    e.preventDefault();
+    if (target.pathname === location.pathname && here) {
+      if (location.hash === target.hash) here.scrollIntoView(); else location.hash = target.hash;
+      return;
+    }
+    await job;
+    location.assign(target.href);
   });
   back.addEventListener("click", () => { occRadio(occasion.id).checked = true; occGroup.dispatchEvent(new Event("change", { bubbles: true })); occRadio(occasion.id).focus(); });
   minimap.addEventListener("click", () => { const big = minimap.getAttribute("aria-pressed") !== "true"; minimap.setAttribute("aria-pressed", String(big)); });
@@ -1057,12 +1099,15 @@ if (form) {
       // runterschiebe, steigt die Drohnenanzahl“): während der Messung steht der Griff vorläufig ganz unten statt auf seiner
       // alten Stelle (Mitte). Wer vorher schiebt, kann nur nach oben (mehr Detail, mehr Drohnen); die Messung selbst beginnt
       // mit Stufe 0 und ist bei Wappen damit nach einer Umrechnung fertig (logo-density.mjs)
+      // 02.12. (Marc: „geht zuerst ganz nach links … erst nach einer deutlich spürbaren Verzögerung“): der Griff ist während
+      // der Messung unsichtbar (is-measuring) statt links zu stehen, und erscheint gleich an seiner Stelle; gemessen wird
+      // parallel und mit Vorlauf ab dem Hochladen (logo-density.mjs → searchDensityParallel)
       detail.value = "0";
-      detail.setAttribute("aria-busy", "true"); detail.style.opacity = "0.45";
+      detail.setAttribute("aria-busy", "true"); detail.classList.add("is-measuring");
       index = await mod.effectiveDensity(source.file, n, auto, { removed: session?.removed ?? [], stopped: () => !live() }).then((x) => x.index, () => null);
     }
     if (job !== densityJob) return;
-    detail.removeAttribute("aria-busy"); detail.style.opacity = "";
+    detail.removeAttribute("aria-busy"); detail.classList.remove("is-measuring");
     if (!live()) return;
     if (index != null) detail.value = String(index);
     drawRisk();

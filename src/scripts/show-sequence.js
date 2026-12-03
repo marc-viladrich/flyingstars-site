@@ -1,0 +1,319 @@
+// Showfolge einer Fallstudie (CaseStudy.astro). Marc, 02.12.2026: die Show ist das Hauptinterface, oben im Kopf mit den
+// Motiven als Karten; darunter erzählt die Geschichte mit denselben Animationen statt Fotos (wie die Blog-Szenen).
+// Daten: je Szene ein Ausschnitt aus der echten Showdatei (public/media/projekte/<slug>/showfolge/<id>.fsb, Format 3 aus
+// showfolge-export.py, show-data.js), mit Aufbau aus der Wolke und Auflösen in die Wolke; lange Szenen als Kopf + Teil 2
+// (`part`, ohne eigene Karte). Jede Drohne spielt ihre Originalspur.
+// Übergänge (Runde 4, Marc: „die gedimmte Wolke sollte smoothly übergehen in die nächste Shape … dann kommt ein Cut“):
+// - Folgt eine Szene in der Show direkt (from = to der vorigen), läuft die Wiedergabe ohne Naht weiter. Alle Ausschnitte
+//   einer Show liegen in einem gemeinsamen Rahmen (frame: "show"); die Kamera gleitet zum Rahmen des neuen Motivs, statt zu
+//   springen, ebenso Helligkeit und Tempo (vorher rastete z. B. der Bokkenrijders-Schriftzug ein).
+// - Sonst und bei Karten oder Schritten: Überblendung. Beide Ausschnitte laufen weiter, jede Drohne geht von ihrem Platz
+//   in der alten Wolke zu ihrem Platz in der neuen; wer nur auf einer Seite leuchtet, blendet an Ort und Stelle ein oder aus.
+// Tempo je Show und Szene (index.speed, scene.speed), Wolken- und Dunkelphasen schneller (index.gapSpeed, scene.gaps).
+// Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
+// Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
+import { sampleTrack } from './show-data.js';
+import { decodeClip } from './show-clip-decoder.js';
+
+const XF = 1.8, CAM = 0.55, RATE = 0.45;
+const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const sprites = new Map();
+function sprite(r, g, b) {
+  const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+  if (!sprites.has(key)) {
+    const s = document.createElement('canvas'), R = 32, c = `${(r >> 4) * 16 + 8},${(g >> 4) * 16 + 8},${(b >> 4) * 16 + 8}`;
+    s.width = s.height = R * 2;
+    const x = s.getContext('2d'), gr = x.createRadialGradient(R, R, 0, R, R, R);
+    gr.addColorStop(0, `rgba(${c},0.3)`); gr.addColorStop(0.35, `rgba(${c},0.08)`); gr.addColorStop(1, `rgba(${c},0)`);
+    x.fillStyle = gr; x.fillRect(0, 0, R * 2, R * 2); sprites.set(key, s);
+  }
+  return sprites.get(key);
+}
+
+const indexes = new Map(), clips = new Map();
+const loadIndex = (url) => { if (!indexes.has(url)) indexes.set(url, fetch(url).then((r) => r.json())); return indexes.get(url); };
+function loadClip(base, id) {
+  const url = `${base}${id}.fsb`;
+  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeClip).catch((e) => { clips.delete(url); throw e; }));
+  return clips.get(url);
+}
+
+/**
+ * Eine Bühne. opts: canvas, src (showfolge.json), room() → freier Platz in CSS-Pixeln {x, y, w, h} relativ zur Leinwand,
+ * advance (true: die ganze Show im Kreis; false: der gewählte Bereich wiederholt sich, Geschichte), story (mit storyOnly),
+ * onScene(Karte), onProgress(u der Karte).
+ */
+async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, onScene = () => {}, onProgress = () => {} }) {
+  const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
+  // Szenen nur für die Geschichte (storyOnly, z. B. der QR-Code des Teasers) stehen nicht in der Show oben
+  const scenes = story ? index.scenes : index.scenes.filter((s) => !s.storyOnly), T = index.tracks, N = scenes.length, ctx = canvas.getContext('2d');
+  const BASE = index.speed ?? 5, GAP = index.gapSpeed ?? 1;
+  // Karten: ein zweiter Teil (part) gehört zur Szene davor
+  const cardOf = [];
+  scenes.forEach((s, i) => { cardOf[i] = i === 0 ? 0 : cardOf[i - 1] + (s.part ? 0 : 1); });
+  const groupEnd = (i) => { let j = i; while (j + 1 < N && scenes[j + 1].part) j++; return j; };
+  const groupStart = (i) => { let j = i; while (j > 0 && scenes[j].part) j--; return j; };
+  const joined = (i, n) => (n === i + 1 && Math.abs((scenes[n].from ?? NaN) - (scenes[i].to ?? NaN)) < 0.05) || (advance && index.loopJoined && i === N - 1 && n === 0);
+  const inGap = (i, t) => (scenes[i].gaps ?? []).some(([a, b]) => t >= a && t < b);
+  let userK = 1;
+  // Tempozonen (scene.slow: [Beginn, Ende, Faktor] in Ausschnittzeit), z. B. das Zerfließen des Bokkenrijders-Totenkopfs
+  const slowAt = (i, t) => (scenes[i].slow ?? []).reduce((k, [a, b, f]) => (t >= a && t < b ? k * f : k), 1);
+  const rateOf = (i, t) => BASE * userK * (scenes[i].speed ?? 1) * (inGap(i, t) ? GAP : 1) * slowAt(i, t);
+
+  // Welt je Drohne: x, y, r, g, b, a (Farbe ohne Verstärkung; die Kamera hebt an)
+  const A = new Float32Array(T * 6), B = new Float32Array(T * 6), M = new Float32Array(T * 6), tmp = new Float32Array(7);
+  // Weiches Einschalten je Szene (scene.attack, s): eine Drohne wird höchstens so schnell hell. Marc, Runde 4: der
+  // Bokkenrijders-Schriftzug „flasht von der Mitte aus rein“ – in der Show gehen alle Lichter in einem Bild an.
+  const lastA = new Float32Array(T);
+  const soften = (i, dt) => {
+    const k = scenes[i]?.attack;
+    for (let j = 0, o = 5; j < T; j++, o += 6) {
+      if (k && M[o] > lastA[j]) M[o] = Math.min(M[o], lastA[j] + dt / k);
+      lastA[j] = M[o];
+    }
+  };
+  const sample = (c, t, out) => {
+    for (let j = 0, o = 0; j < T; j++, o += 6) {
+      if (j >= c.K) { out[o + 5] = 0; continue; }
+      const on = sampleTrack(c, j, t, tmp, 1);
+      out[o] = tmp[0]; out[o + 1] = tmp[1];
+      if (on) { out[o + 2] = tmp[3]; out[o + 3] = tmp[4]; out[o + 4] = tmp[5]; out[o + 5] = tmp[6]; } else out[o + 5] = 0;
+    }
+  };
+  // Szene in eigenem Rahmen (scene.ownFrame, z. B. der QR-Code der Bokkenrijders-Geschichte, nicht aus der Showdatei):
+  // kein Flug zwischen den Koordinaten zweier Rahmen, sondern aus- und wieder einblenden (Runde 6, Marc: „weird entry“)
+  const mixDip = (w) => {
+    const first = w < 0.5, k = first ? 1 - smooth(w / 0.5) : smooth((w - 0.5) / 0.5), src = first ? A : B;
+    for (let o = 0; o < M.length; o += 6) { for (let d = 0; d < 5; d++) M[o + d] = src[o + d]; M[o + 5] = src[o + 5] * k; }
+  };
+  // Überblendung: beide leuchten → Weg und Farbe gleiten; nur eine Seite → an Ort und Stelle ein- oder ausblenden
+  const mix = (w) => {
+    for (let o = 0; o < M.length; o += 6) {
+      const a0 = A[o + 5], a1 = B[o + 5];
+      if (a0 > 0.01 && a1 > 0.01) {
+        for (let d = 0; d < 5; d++) M[o + d] = A[o + d] + (B[o + d] - A[o + d]) * w;
+        M[o + 5] = a0 + (a1 - a0) * w;
+      } else if (a1 > 0.01) { for (let d = 0; d < 5; d++) M[o + d] = B[o + d]; M[o + 5] = a1 * smooth((w - 0.2) / 0.8); }
+      else if (a0 > 0.01) { for (let d = 0; d < 5; d++) M[o + d] = A[o + d]; M[o + 5] = a0 * smooth(1 - w / 0.8); }
+      else M[o + 5] = 0;
+    }
+  };
+
+  const ready = new Map();
+  const get = async (i) => { const c = await loadClip(base, scenes[(i + N) % N].id); ready.set(c.id, c); return c; };
+  const clipAt = (i) => ready.get(scenes[i].id);
+
+  let W = 0, H = 0, DPR = 1, room = { x: 0, y: 0, w: 1, h: 1 };
+  const resize = () => {
+    DPR = Math.min(2, devicePixelRatio || 1);
+    const r = canvas.getBoundingClientRect(); W = r.width * DPR; H = r.height * DPR;
+    if (canvas.width !== Math.round(W)) canvas.width = Math.round(W);
+    if (canvas.height !== Math.round(H)) canvas.height = Math.round(H);
+    const q = roomOf(r); room = { x: q.x * DPR, y: q.y * DPR, w: Math.max(40, q.w) * DPR, h: Math.max(40, q.h) * DPR };
+  };
+  // Kamera: Rahmen des Motivs (box), Punktgröße aus dem Rasterabstand, Verstärkung des Ausschnitts
+  // Eine Show darf ihren Rahmen selbst festlegen (index.box): die Kamera steht dann still (Runde 6, Marc zu E.ON: „viel zu
+  // zoomy“); sonst rahmt sie je Motiv (echte Shows, deren Motive ähnlich groß sind)
+  const FIXED = index.box ?? null;
+  const targetOf = (c) => {
+    const [lo, hi] = FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
+    const s = Math.min((room.w * 0.9) / w, (room.h * 0.92) / h), spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * s;
+    // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
+    // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
+    const dot = Math.max(1.1 * DPR, Math.min(3.4 * DPR, spacing * 0.17));
+    return { x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, s, dot, halo: Math.max(dot * 1.6, Math.min(dot * 5 + 3 * DPR, spacing * 0.5)), gain: c.gain };
+  };
+  let view = null, aim = null;
+  const glide = (dt) => {
+    if (!view) { view = { ...aim }; return; }
+    const k = 1 - Math.exp(-dt / CAM);
+    for (const key of ['x', 'y', 'dot', 'halo', 'gain']) view[key] += (aim[key] - view[key]) * k;
+    view.s *= (aim.s / view.s) ** k;
+  };
+
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+    if (!view) return;
+    const { s, dot, halo, gain } = view, ox = room.x + room.w / 2 - view.x * s, oy = room.y + room.h / 2 + view.y * s, R = Math.max(2, Math.round(halo));
+    const col = (v) => Math.min(255, v * gain) | 0;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 1;
+    for (let o = 0; o < M.length; o += 6) {
+      const a = M[o + 5]; if (a < 0.01) continue;
+      ctx.globalAlpha = a * 0.8;
+      ctx.drawImage(sprite(col(M[o + 2]), col(M[o + 3]), col(M[o + 4])), ox + M[o] * s - R, oy - M[o + 1] * s - R, R * 2, R * 2);
+    }
+    // Kerne ebenfalls additiv: eine gedimmte Drohne legt sich nie dunkel über eine helle (Marc: dunkle Punkte „überdecken“
+    // die farbigen, Sternenfunkeln, Mondsichel); ein dunkler Kern addiert fast nichts, wie eine Drohne am Himmel
+    ctx.globalAlpha = 1;
+    for (let o = 0; o < M.length; o += 6) {
+      const a = M[o + 5]; if (a < 0.01) continue;
+      ctx.fillStyle = `rgba(${Math.min(255, col(M[o + 2]) + 16)},${Math.min(255, col(M[o + 3]) + 16)},${Math.min(255, col(M[o + 4]) + 16)},${a.toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(ox + M[o] * s, oy - M[o + 1] * s, dot, 0, 7); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  };
+
+  // Ablauf: cur/tau = laufender Ausschnitt; xf = Überblendung zu xf.to (A läuft weiter oder steht als Momentaufnahme)
+  let cur = 0, tau = 0, rate = rateOf(0, 0), xf = null, range = [0, N - 1], card = -1;
+  let visible = false, paused = false, frame = 0, last = 0, active = true;
+  const enter = (i) => { if (cardOf[i] !== card) { card = cardOf[i]; onScene(card); } get(i + 1 < N ? i + 1 : range[0]).catch(() => {}); };
+  const progress = () => {
+    const g0 = groupStart(cur), g1 = groupEnd(cur);
+    let total = 0, done = 0;
+    for (let i = g0; i <= g1; i++) { const c = clipAt(i), d = c ? c.duration : scenes[i].duration; if (i < cur) done += d; total += d; }
+    onProgress(Math.min(1, (done + tau) / Math.max(0.01, total)));
+  };
+  const startXf = (to, snapshot) => {
+    if (snapshot) A.set(M);
+    xf = { to, tauB: 0, u: 0, held: snapshot, dip: Boolean(scenes[to].ownFrame || scenes[cur].ownFrame) };
+    enter(to);
+  };
+  const nextOf = (i) => (advance ? (i + 1) % N : i + 1 > range[1] ? range[0] : i + 1);
+
+  const step = (dt) => {
+    const c = clipAt(cur);
+    if (!c) return;
+    if (xf) {
+      const cb = clipAt(xf.to);
+      if (!xf.held) { tau = Math.min(c.duration, tau + dt * rate); sample(c, tau, A); }
+      if (!cb) { M.set(A); return; }
+      xf.u += dt / XF; xf.tauB = Math.min(cb.duration, xf.tauB + dt * rateOf(xf.to, xf.tauB));
+      sample(cb, xf.tauB, B);
+      if (xf.dip) { mixDip(Math.min(1, xf.u)); if (xf.u >= 0.5 && !xf.snapped) { xf.snapped = true; aim = targetOf(cb); view = null; glide(0); } }
+      else { mix(smooth(xf.u)); aim = targetOf(cb); }
+      soften(xf.to, dt);
+      if (xf.u >= 1) { cur = xf.to; tau = xf.tauB; rate = rateOf(cur, tau); xf = null; }
+      return;
+    }
+    rate += (rateOf(cur, tau) - rate) * (1 - Math.exp(-dt / RATE));
+    tau += dt * rate;
+    const n = nextOf(cur);
+    if (joined(cur, n)) {
+      if (tau >= c.duration) {
+        const cn = clipAt(n);
+        if (cn) { tau -= c.duration; cur = n; enter(n); sample(cn, tau, M); soften(n, dt); aim = targetOf(cn); progress(); return; }
+        tau = c.duration;
+      }
+    } else if (tau >= c.duration - XF * rate && clipAt(n)) { startXf(n, false); return step(0); }
+    tau = Math.min(tau, c.duration);
+    // Im Dunkel bzw. in der Wolke vor dem direkt anschließenden Motiv rahmt die Kamera schon dieses (Runde 5, Marc: der
+    // Bokkenrijders-Schriftzug kam „von oben reingeschwebt“, weil die Kamera erst mit dem Aufleuchten nachzog; in der
+    // Show stehen die Drohnen schon dunkel bereit, dann blitzt der Schriftzug auf)
+    const lead = joined(cur, n) && clipAt(n) && (scenes[cur].gaps ?? []).some(([a, b]) => b >= c.duration - 0.05 && tau >= a);
+    sample(c, tau, M); soften(cur, dt); aim = targetOf(lead ? clipAt(n) : c); progress();
+  };
+
+  const still = async (i) => {
+    const c = await get(i); cur = i; tau = c.duration / 2; xf = null;
+    sample(c, tau, M); aim = targetOf(c); view = null; glide(0); draw();
+  };
+  const go = async (i, opts = {}) => {
+    i = (i + N) % N;
+    if (opts.range) range = opts.range;
+    if (reduce()) { enter(i); await still(i); return; }
+    if (i === (xf ? xf.to : cur) && !opts.restart) return;
+    startXf(i, Boolean(xf));
+    await get(i).catch(() => {});
+    run();
+  };
+
+  const held = () => !active || reduce() || paused || !visible || document.hidden || document.documentElement.classList.contains('motion-paused');
+  const loop = (now) => {
+    frame = 0;
+    if (held()) return;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    step(dt); if (aim) glide(dt); draw();
+    frame = requestAnimationFrame(loop);
+  };
+  function run() { if (view && !frame && !held()) { last = 0; frame = requestAnimationFrame(loop); } }
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: 0.1 }).observe(canvas);
+  document.addEventListener('visibilitychange', run);
+  document.addEventListener('flyingstars:motion-change', run);
+  if ('ResizeObserver' in window) new ResizeObserver(() => {
+    resize();
+    const c = clipAt(xf ? xf.to : cur);
+    if (c) { aim = targetOf(c); view = null; glide(0); draw(); }
+  }).observe(canvas);
+
+  resize();
+  if (reduce()) { enter(0); await still(0); }
+  else {
+    // Runde 6 (Marc: 2–3 s dunkel, bis das erste Motiv erscheint): die Show beginnt kurz vor ihrem ersten Motiv statt am
+    // Anfang des dunklen Vorlaufs (scene.gaps[0] = Aufbau aus dem Dunkel bzw. der Wolke)
+    const first = await get(0), lead = (scenes[0].gaps ?? []).find(([a]) => a === 0);
+    tau = lead ? Math.max(0, Math.min(first.duration, lead[1]) - 0.6 * BASE * (scenes[0].speed ?? 1)) : 0;
+    sample(first, tau, M); aim = targetOf(first); glide(0); enter(0); draw();
+  }
+  run();
+  return {
+    scenes, cardOf, go, groupEnd,
+    get current() { return xf ? xf.to : cur; },
+    setPaused(p) { paused = p; run(); },
+    setSpeed(k) { userK = k; },
+    setActive(a) { active = a; run(); },
+  };
+}
+
+/** Kopf der Fallstudie: Bühne rechts vom Titel, Karten darunter mit Pfeilen, Pause und Tempo (0,5× · 1× · 2×). */
+export async function mountShowSequence(root) {
+  const canvas = root.querySelector('[data-seq-stage]'), rail = root.querySelector('[data-seq-rail]');
+  const cards = [...root.querySelectorAll('[data-seq-card]')], pauseBtn = root.querySelector('[data-seq-pause]');
+  const speeds = [...root.querySelectorAll('[data-seq-speed]')];
+  if (reduce()) { if (pauseBtn) pauseBtn.hidden = true; speeds.forEach((b) => { b.closest('[data-seq-speeds]')?.setAttribute('hidden', ''); }); }
+  let cur = 0;
+  const mark = (i) => {
+    cur = i;
+    cards.forEach((c, k) => { const on = k === i; c.classList.toggle('on', on); if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); c.style.setProperty('--p', '0'); });
+    const card = cards[i];
+    if (card && rail && rail.scrollWidth > rail.clientWidth) {
+      const l = card.parentElement.offsetLeft, rw = rail.clientWidth;
+      if (l < rail.scrollLeft || l + card.offsetWidth > rail.scrollLeft + rw) rail.scrollTo({ left: l - (rw - card.offsetWidth) / 2, behavior: reduce() ? 'auto' : 'smooth' });
+    }
+  };
+  // Platz für die Formation: unter der Kopfzeile, über den Karten, im Querformat rechts vom Titel
+  const room = (r) => {
+    const top = Math.max(0, (root.querySelector('.c-top')?.getBoundingClientRect().bottom ?? r.top) - r.top) + 12;
+    const bottom = rail ? Math.min(r.height, rail.getBoundingClientRect().top - r.top) - 16 : r.height;
+    const wide = getComputedStyle(canvas.parentElement).position === 'absolute', left = wide ? r.width * 0.3 : 0;
+    return { x: left, y: top, w: r.width - left, h: bottom - top };
+  };
+  const player = await createPlayer({ canvas, src: root.dataset.seq, room, onScene: mark, onProgress: (u) => cards[cur]?.style.setProperty('--p', u.toFixed(3)) });
+  root.classList.add('seq-ready');
+  cards.forEach((c, i) => c.addEventListener('click', () => player.go(player.cardOf.indexOf(i))));
+  pauseBtn?.addEventListener('click', () => {
+    const p = pauseBtn.getAttribute('aria-pressed') !== 'true';
+    pauseBtn.setAttribute('aria-pressed', String(p));
+    pauseBtn.setAttribute('aria-label', p ? pauseBtn.dataset.play : pauseBtn.dataset.pause); pauseBtn.title = pauseBtn.getAttribute('aria-label');
+    player.setPaused(p);
+  });
+  speeds.forEach((b) => b.addEventListener('click', () => {
+    speeds.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    player.setSpeed(Number(b.dataset.seqSpeed));
+  }));
+}
+
+/**
+ * Geschichte unter dem Kopf (c-story mit data-story-scene): die klebende Bühne zeigt die Szene des Schritts in der Mitte des
+ * Bildschirms und wiederholt sie, über ihre Wolke hinweg; beim Wechsel blendet die Formation ins nächste Bild über (wie die
+ * Blog-Szenen). Ein Schritt darf mehrere Szenen nennen („f02 f03“: LED-Wand mit Countdown, dann das Gesicht).
+ */
+export async function mountStoryShow(root) {
+  const canvas = root.querySelector('[data-story-stage]');
+  const steps = [...root.querySelectorAll('[data-story-step]')];
+  const player = await createPlayer({ canvas, src: root.dataset.storySeq, advance: false, story: true, room: (r) => ({ x: 0, y: 0, w: r.width, h: r.height }) });
+  const at = (id) => player.scenes.findIndex((s) => s.id === id);
+  const ranges = steps.map((s) => {
+    const ids = (s.dataset.storyScene ?? '').split(/\s+/).filter(Boolean), a = at(ids[0]), b = at(ids.at(-1));
+    return a < 0 || b < 0 ? null : [a, player.groupEnd(b)];
+  });
+  root.classList.add('seq-ready');
+  let shown = -1;
+  const show = (k) => { const r = ranges[k]; if (!r || k === shown) return; shown = k; player.go(r[0], { range: r, restart: true }); };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(steps.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach((s) => io.observe(s));
+  show(0);
+}

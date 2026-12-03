@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateLogoFile, brevoAttachments, LOGO_FILE_LIMIT, LOGO_BODY_LIMIT } from '../content/logo-attachments.mjs';
-import { onRequestPost } from '../../functions/api/contact.ts';
+import { validateLogoFile, logoAttachments, LOGO_FILE_LIMIT, LOGO_BODY_LIMIT } from '../content/logo-attachments.mjs';
+import { contactPost } from '../../functions/api/contact.ts';
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10 10L90 90" stroke="red"/></svg>';
 const file = text => new File([text], 'client.svg', { type:'image/svg+xml' });
 test('static SVG accepted; active, external and spoofed images rejected', async () => {
@@ -12,18 +12,19 @@ test('static SVG accepted; active, external and spoofed images rejected', async 
 });
 test('adapter sends exact original bytes in valid uncompressed ZIP with safe generated filename', async () => {
  const form = new FormData(); form.set('logo-original',file(svg));
- const [attachment] = await brevoAttachments(form);
+ const [attachment] = await logoAttachments(form);
  assert.equal(attachment.name,'logo-original.svg.zip');
- const zip = Buffer.from(attachment.content,'base64');
+ const zip = Buffer.from(attachment.bytes);
  assert.equal(zip.readUInt32LE(0),0x04034b50);
  const nameLength = zip.readUInt16LE(26), length = zip.readUInt32LE(18);
  assert.equal(zip.subarray(30+nameLength,30+nameLength+length).toString(),svg);
 });
-test('multipart reaches Brevo as real attachment; duplicates/unknown files/oversize fail before provider', async t => {
- const calls=[]; t.mock.method(globalThis,'fetch',async (url,init) => { calls.push(JSON.parse(init.body)); return new Response('{}',{status:201}); });
+test('multipart reaches the SMTP sender as real attachment; duplicates/unknown files/oversize fail before provider', async () => {
+ const calls=[];
+ const post=contactPost(async (config, site, mail) => { calls.push(mail); });
  const data=()=>{const f=new FormData();for(const [k,v] of Object.entries({name:'Test',email:'test@example.test',anlass:'unternehmen'}))f.set(k,v);f.set('logo-original',file(svg));return f;};
- const send=f=>onRequestPost({request:new Request('https://site.test/api/contact',{method:'POST',body:f,headers:{accept:'application/json'}}),env:{BREVO_API_KEY:'fake',CONTACT_TO:'in@example.test',CONTACT_FROM:'out@example.test'}});
- assert.equal((await send(data())).status,200);assert.equal(calls[0].attachment.length,1);
+ const send=f=>post({request:new Request('https://site.test/api/contact',{method:'POST',body:f,headers:{accept:'application/json'}}),env:{SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'test-user', SMTP_PASS: 'test-pass', CONTACT_TO:'in@example.test',CONTACT_FROM:'out@example.test'}});
+ assert.equal((await send(data())).status,200);assert.equal(calls[0].attachments.length,1);
  for(const kind of ['duplicate','unknown','fake','large']) { const f=data();if(kind==='duplicate')f.append('logo-original',file(svg));if(kind==='unknown')f.set('unknown',file(svg));if(kind==='fake')f.set('logo-original',new File(['fake'],'x.png',{type:'image/png'}));if(kind==='large')f.set('logo-original',new File([new Uint8Array(LOGO_BODY_LIMIT)],'x.png',{type:'image/png'}));assert.ok((await send(f)).status>=400); }
  assert.equal(calls.length,1);
 });

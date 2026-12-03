@@ -1,27 +1,25 @@
 # Zugangsdaten für Kontaktformular und Agent
 
-## Brevo für das Kontaktformular einrichten
+## Versand über das E-Mail-Postfach von FlyingStars (SMTP)
 
-Das Formular nutzt die Brevo-API für eine Nachricht an ein festes Empfängerpostfach. Eine Newsletterliste oder ein E-Mail-Template ist dafür nicht nötig. Die Adresse der anfragenden Person wird als Antwortadresse gesetzt, nicht als Absender.
+Die Cloudflare Pages Function sendet Anfragen und Herkunftsantworten an ein festes Empfängerpostfach. Bei Anfragen steht die Besucheradresse im Reply-To.
 
-1. Bei [Brevo](https://app.brevo.com/) anmelden und die Kontoangaben vervollständigen.
-2. Unter **Einstellungen → Absender, Domains, IPs → Domains** die eigene Absenderdomain hinzufügen. Die von Brevo angezeigten DNS-Einträge beim Domainanbieter eintragen und die Authentifizierung prüfen. Nur eine selbst kontrollierte Domain verwenden, keine Gmail-Adresse oder `pages.dev`. Bei einem vorhandenen DMARC-Eintrag die Angaben mit Brevos Anleitung abgleichen. [Domainauthentifizierung](https://help.brevo.com/hc/en-us/articles/12163873383186-Authenticate-your-domain-with-Brevo-Brevo-code-DKIM-DMARC)
-3. Unter **Absender → Absender hinzufügen** den Namen `Flying Stars` und die gewünschte Absenderadresse eintragen. Eine authentifizierte Domain verifiziert den Absender automatisch. Andernfalls den sechsstelligen Code aus der Bestätigungsmail eingeben. Diese Adresse wird `CONTACT_FROM`. [Absender einrichten](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email)
-4. [SMTP & API → API-Schlüssel](https://app.brevo.com/settings/keys/api) öffnen. **Neuen API-Schlüssel generieren** wählen, `Flying Stars Kontaktformular` als Namen vergeben und generieren. Hier wird ein API-Schlüssel benötigt, kein SMTP-Schlüssel. Der Schlüssel erscheint nur einmal. Im Passwortmanager speichern und direkt im vorgesehenen Secret-Feld hinterlegen, nicht in Chat, Issues oder Git. [API-Schlüssel erstellen](https://developers.brevo.com/docs/api-key-authentication)
-5. In Cloudflare **Workers & Pages → flyingstars-site → Settings → Variables and Secrets → Add** öffnen. Für **Production** folgende Werte setzen:
+| Name | Wert |
+|---|---|
+| `SMTP_HOST` | Hostname des Postfachanbieters |
+| `SMTP_PORT` | `465` mit implizitem TLS oder `587` mit STARTTLS |
+| `SMTP_USER` | SMTP-Benutzername des Postfachs |
+| `SMTP_PASS` | SMTP-Passwort des Postfachs |
+| `CONTACT_FROM` | Absenderadresse des SMTP-Kontos |
+| `CONTACT_TO` | Empfängeradresse für Anfragen und Herkunftsantworten |
 
-   | Name | Wert | Art |
-   |---|---|---|
-   | `BREVO_API_KEY` | Erzeugter Brevo-Schlüssel | Verschlüsseltes Secret |
-   | `CONTACT_FROM` | Verifizierte Absenderadresse | Variable |
-   | `CONTACT_TO` | Postfach für eingehende Anfragen | Variable |
-   | `SITE_NAME` | `Flying Stars` | Variable |
+Die sechs Werte vor dem jeweiligen Deployment als Secrets in **Workers & Pages → flyingstars-site → Settings → Variables and Secrets** für Production bzw. Preview hinterlegen. Bei fehlender Versandkonfiguration liefert die Function `not-configured`. `SITE_NAME` kann den Anzeigenamen des Absenders setzen. `TURNSTILE_SECRET` setzt ein passendes Widget voraus. [Cloudflare-Bindings](https://developers.cloudflare.com/pages/functions/bindings/)
 
-   Für Preview separat konfigurieren und ein Testpostfach als Empfänger verwenden, falls dort echter Versand gewünscht ist. Danach neu deployen. Die Werte müssen vor dem Deployment gesetzt sein, das sie verwendet. Eine lokale `.env` konfiguriert den Cloudflare-Produktionsbetrieb nicht automatisch. [Cloudflare-Bindings](https://developers.cloudflare.com/pages/functions/bindings/)
-6. Das veröffentlichte Formular mit einer eindeutig als Test bezeichneten Nachricht abschicken. Eingang im Empfängerpostfach und eine Antwort an die anfragende Adresse prüfen. Ohne `BREVO_API_KEY`, `CONTACT_FROM` oder `CONTACT_TO` versendet die Function nichts und meldet `not-configured`.
-7. Falls Brevo die Transaktionsplattform als deaktiviert meldet, über den Support im Brevo-Konto die Aktivierung des Transaktionsversands beantragen. [Brevo-Fehlerbehebung](https://help.brevo.com/hc/en-us/articles/115000188150-Troubleshooting-Issues-with-Brevo-SMTP)
+Für Preview und lokale Tests aktiviert `CONTACT_TEST_MODE=true` das Betreffpräfix `[Test FlyingStars-Formular]`; die Eingangsbestätigung geht dann ebenfalls an `CONTACT_TO`, nie an die eingetippte Adresse. `CONTACT_TEST_COPY` (nur im Testmodus) legt jede Mail zusätzlich als Blindkopie in ein prüfbares Postfach. Das Absenderpostfach bekommt keine Kopie mehr: In Produktion ist es FlyingStars' eigenes Postfach.
 
-`functions/api/contact.ts` liest diese Werte aus der Cloudflare-Laufzeit. Für lokale Tests kann Wrangler sie aus einer ignorierten `.env` oder `.dev.vars` laden. Beide Dateien nicht gleichzeitig verwenden und niemals committen. `TURNSTILE_SECRET` ist optional und setzt voraus, dass das Formular auch ein passendes Turnstile-Token liefert. [Lokale Secrets](https://developers.cloudflare.com/pages/functions/bindings/#local-development-with-secrets)
+Preview seit 03.12.2026: FlyingStars' IONOS-Versandkonto (gopass `kunden/flyingstars/ionos-smtp/wordpress-bestand/*`, smtp.ionos.de, 587 STARTTLS, Absender team@flyingstars.art), Empfänger hey@marcviladrich.com, Testkopie an Marcs Biohost-Postfach. `CONTACT_SIGNING_KEY` (gopass kunden/flyingstars/kontaktformular/) signiert die Daten für die vollständige Ergänzungsmail; Produktion braucht einen eigenen Wert. `CONTACT_BCC` schickt in jeder Umgebung eine Blindkopie (für die ersten Wochen nach dem Livegang an Marc, danach löschen). Für Produktion dieselben SMTP-Werte, `CONTACT_TO` = team@flyingstars.art, ohne Testmodus. Vor dem Livegang DKIM für flyingstars.art bei IONOS einschalten (siehe docs/kontaktmails.md). Wrangler kann die Werte für lokale Tests mit `CLOUDFLARE_INCLUDE_PROCESS_ENV=true` aus der Prozessumgebung übernehmen.
+
+Nach dem Preview-Deployment schickt `node scripts/kontakt-e2e.mjs <url>` eine Anfrage ohne und eine mit Testlogo und beantwortet die Herkunftsfrage pro Anfrage. Mit `--without-logo` oder `--with-logo` lässt sich ein einzelner Ablauf prüfen. `CONTACT_E2E_REPLY_TO` setzt bei Bedarf eine erreichbare Antwortadresse für die Testanfrage. Im Zielpostfach Eingang, Reply-To und Anhänge prüfen.
 
 ## Claude-OAuth und das Restrisiko
 
@@ -45,16 +43,4 @@ Für dieses Projekt den unterstützten Claude-Weg zunächst beibehalten. Codex a
 
 ## Cloudflare direkt per CLI/API
 
-Auf Marcs Mac ist Wrangler 4.147.0 unter `~/.local/share/flyingstars-cloudflare` eingerichtet. Der Befehl `~/.local/bin/flyingstars-cf` verwendet den vorhandenen, auf das FlyingStars-Konto begrenzten Pages-Token und die Account-ID aus der ignorierten Hub-`.env`. Er lädt ausschließlich diese beiden Werte und verwendet Node 22. Zugangsdaten werden nicht ausgegeben.
-
-```sh
-flyingstars-cf status
-flyingstars-cf deployments
-flyingstars-cf secrets
-flyingstars-cf secret-put BREVO_API_KEY
-flyingstars-cf wrangler pages dev dist --port 4400
-```
-
-`secret-put` nimmt den Wert über Wranglers geschützte Eingabe entgegen. Für einen anderen lokalen Worktree: `flyingstars-cf wrangler --cwd /pfad/zum/worktree pages dev dist --port 4400`. Browserzugriff ist für laufende Deployments, Projektabfragen und Secrets nicht erforderlich. Die Produktionsveröffentlichung erfolgt nach freigegebenem Merge über GitHub Actions; dieser Wrapper ersetzt die vorhandenen GitHub-Secrets nicht.
-
-Brevo wird später eingerichtet. Dann außerdem `CONTACT_FROM`, `CONTACT_TO` und `SITE_NAME` konfigurieren, die statische Danke-Seite auf den Versandzustand abstimmen und einen tatsächlichen Zustelltest ausführen. Verschiedene Preview-/Produktionswerte können über die Pages-Projekt-API gesetzt werden; keine Zugangsdaten in Kommandozeilenargumente schreiben.
+Der lokale Helfer `flyingstars-cf` unterstützt Projekt- und Deploymentabfragen. Änderungen am Preview-Projekt können über die Pages-Projekt-API im Abschnitt `deployment_configs.preview.env_vars` gesetzt werden. Für den lokalen Versandtest den Astro-Build mit `npx wrangler pages dev dist` starten. [Cloudflare Pages API](https://developers.cloudflare.com/api/resources/pages/subresources/projects/methods/edit/)

@@ -1,7 +1,7 @@
 import { TAU, mix, frac, hash, yaw, roll, pitch, sway, breathe, glint, sparkle, chase, trace, wander, lightRank, part, act } from '../show-motion.js';
 import { ease } from './catalog-3d/kit.js';
 
-import { analyse, resample, placeDerived, derive, prepareLines, stageSample, attach } from './catalog-resample.js';
+import { analyse, resample, placeDerived, derive, prepareLines, stageSample, sparkSample, attach } from './catalog-resample.js';
 import { reserve, say } from './catalog-beat.js';
 
 /** Neue Drohnen einer räumlichen Variante für n Drohnen, einmal je Variante und Zahl berechnet (scenes/catalog-resample.js). */
@@ -17,21 +17,21 @@ function densify(id, pts, n) {
  * scripts/catalog-2d-lines.mjs), Farbe und Elternpunkt vom nächsten Katalogpunkt. Einmal je Variante und Zahl.
  */
 const flatCache = new Map(), prepared = new Map();
-async function flatForm(id, source, n, lines, M = null) {
-  const key = `${id}|${n}`;
+async function flatForm(id, source, n, lines, M, spark, sparkLimit) {
+  const key = `${id}|${n}|${spark}|${sparkLimit ?? ""}`;
   if (!flatCache.has(key)) {
     if (!prepared.has(id)) prepared.set(id, Promise.resolve().then(() => prepareLines(M ? mapLines(lines, M) : lines)).catch((error) => { prepared.delete(id); throw error; }));
     const L = await prepared.get(id);
     if (flatCache.size > 300) flatCache.clear();
-    const sample = stageSample(L, n);
-    flatCache.set(key, { ...attach(sample.pts, source, L.drop), anchors: sample.anchors ?? 0, dots: Math.max(sample.dots, sample.pts.length) });
+    const sample = spark ? sparkSample(L, n, sparkLimit ?? source.length) : stageSample(L, n);
+    flatCache.set(key, { ...attach(sample.pts, source, L.drop), anchors: sample.anchors ?? 0, dots: sample.dots, lineParts: sample.pts.map((p) => p[3]) });
   }
   return flatCache.get(key);
 }
 /** Aktionen, die nur Lagen lesen (keine Katalogindizes): sie laufen direkt auf den abgetasteten Drohnen. */
-const BY_PLACE = new Set(['smiley', 'handschlag', 'zahnraeder']);
+const BY_PLACE = new Set(['smiley', 'handschlag', 'zahnraeder', 'batterie']);
 /** Aktionen, die eine eigene Form bauen (starre Hände, Räder im Eingriff): die Drohnen haben keinen Katalog-Elternpunkt. */
-const OWN_FORM = new Set(['handschlag', 'zahnraeder']);
+const OWN_FORM = new Set(['handschlag', 'zahnraeder', 'batterie']);
 /** Profile, die das ganze Bild in der Bildebene drehen: das Bild muss rund sein, sonst eiert es (Wächter im Test). */
 export const WHOLE_TURN = new Set(['swirl', 'spin']);
 /** Profile, deren Motive in SPARK nur Licht bewegen, auch wenn sie räumlich sind (siehe glow, shimmer). */
@@ -214,12 +214,43 @@ function profile(motion, f, pts, { body = false } = {}) {
   }
 }
 
+/**
+ * Hexenkessel (Katalog Nr. 130) wie in FlyingStars' Katalogclip: der Kessel steht (statt sich zu drehen), der weiße Löffel
+ * rührt vor der Öffnung hin und her, über dem Rand steigen die farbigen Blasen auf, wachsen, flackern und vergehen, eine nach
+ * der anderen. Marc, Runde 4: „wie der Kessel blubbert … noch nicht das gesamte Potenzial ausgeschöpft“. Gruppen aus den
+ * Katalogpunkten: Blasen = alles über dem Rand (y > 0,5), nach Lage zu vier Blasen gruppiert; Löffel = die weißen Punkte.
+ */
+function cauldron(pts) {
+  const bub = pts.flatMap((p, j) => (p[1] > 0.5 ? [j] : []));
+  const spoon = new Set(pts.flatMap((p, j) => (p[1] <= 0.5 && Math.min(p[3], p[4], p[5]) > 200 ? [j] : [])));
+  // vier Blasen: k-means über x und z, Start an den vier äußersten Punkten
+  let cs = [0, 1, 2, 3].map((k) => { const s = [...bub].sort((a, b) => (pts[a][0] - pts[b][0]) * (k % 2 ? 1 : -1) + (pts[a][2] - pts[b][2]) * (k < 2 ? 1 : -1)); return [pts[s[0]][0], pts[s[0]][1], pts[s[0]][2]]; });
+  const of = new Map();
+  for (let it = 0; it < 8; it++) {
+    for (const j of bub) { let best = 0, d0 = Infinity; cs.forEach((c, k) => { const d = (pts[j][0] - c[0]) ** 2 + (pts[j][2] - c[2]) ** 2 + 0.3 * (pts[j][1] - c[1]) ** 2; if (d < d0) { d0 = d; best = k; } }); of.set(j, best); }
+    cs = cs.map((c, k) => { const m = bub.filter((j) => of.get(j) === k); return m.length ? [0, 1, 2].map((d) => m.reduce((s, j) => s + pts[j][d], 0) / m.length) : c; });
+  }
+  return (b, j, t, o) => {
+    const k = of.get(j);
+    if (k !== undefined) {
+      const c = cs[k], ph = frac(t / 3.6 + k * 0.27), sc = 0.5 + 0.7 * ph;
+      o[0] = c[0] + (b[0] - c[0]) * sc + 0.035 * Math.sin(TAU * (2 * ph + k * 0.3));
+      o[1] = c[1] + (b[1] - c[1]) * sc + (ph - 0.55) * 0.55;
+      o[2] = c[2] + (b[2] - c[2]) * sc;
+      o[3] = Math.sin(Math.PI * ph) ** 0.8 * (0.75 + 0.25 * Math.sin(t * 6 + k * 1.7 + j));
+    } else if (spoon.has(j)) {
+      yaw(o, 0.42 * Math.sin((TAU * t) / 3.2), 0, 0); // rühren: um die Mitte des Kessels vor der Öffnung hin und her
+    } else o[3] = glint(b[1], t, 4.4, 0.3, -1.2, 1.2);
+    sway(o, t, 0.16, 9);
+  };
+}
+
 /** Formation auf die Bühne: Farben aufgehellt; flach = alle z auf eine dünne Ebene (die Katalogpunkte sind teils gewölbt). */
 function prepare(f, flatten) {
   return f.points.map((p) => bright(flatten ? [p[0], p[1], p[2] * 0.25, p[3], p[4], p[5]] : p));
 }
 
-export async function pointScene({ key, tier, n, caption, m, name, id, f, lines, catalogAction }) {
+export async function pointScene({ key, tier, n, caption, m, name, id, f, lines, spark, sparkLimit, catalogAction }) {
   const deep = m.dimension === '3D';
   const round = !deep && WHOLE_TURN.has(m.motion) ? roundingMap(f.points) : null;
   const source = prepare(f, !deep).map((p) => (round ? mapPt(round, p) : p));
@@ -229,15 +260,15 @@ export async function pointScene({ key, tier, n, caption, m, name, id, f, lines,
     const derived = densify(id, source, n), order = lightRank(source);
     front = derived.length ? [...source, ...placeDerived(source, derived)] : source;
     fit = front;
-    live = derive(profile(m.motion, f, source, { body: tier !== 'SPARK' || !LIGHT_ONLY.has(m.motion) }), source, derived);
+    live = derive(key === 'hexenkessel' ? cauldron(source) : profile(m.motion, f, source, { body: tier !== 'SPARK' || !LIGHT_ONLY.has(m.motion) }), source, derived);
     drawLive = derive((b, j, t, o) => { o[3] *= trace(order[j], t, 2.2); }, source, derived);
   } else {
     // Runde 7 (Marc, 19.11.2026): flache Motive gleichmäßig auf sauberen Linien, Liniendichte aus der Drohnenzahl. Jede
     // Drohne bewegt sich wie ihr nächster Katalogpunkt: Profile rechnen mit der eigenen Lage und der Gruppe des Elternpunkts
     // (Räder, Nadel, Flügel drehen exakt), Aktionen mit Katalogindizes verschieben die Drohne wie ihren Elternpunkt.
-    const { pts: sampled, parent, anchors, dots } = await flatForm(id, source, n, lines, round);
+    const { pts: sampled, parent, anchors, dots, lineParts } = await flatForm(id, source, n, lines, round, spark, sparkLimit);
     anchorCount = anchors; dotCount = dots;
-    const byPlace = BY_PLACE.has(key) ? catalogAction(key, f, sampled) : null;
+    const byPlace = BY_PLACE.has(key) ? catalogAction(key, f, sampled, { n, spark, lineParts }) : null;
     const action = byPlace ?? catalogAction(key, f, source);
     let base;
     if (byPlace) { base = byPlace.pts ?? sampled; live = byPlace.live; }
@@ -271,7 +302,7 @@ export async function pointScene({ key, tier, n, caption, m, name, id, f, lines,
   const rest = reserve(n - front.length, front), k = front.length;
   const run = (b, j, t, o) => { if (j >= k) { o[3] = 0; return; } live(b, j, t, o); };
   // anchors: die ersten Drohnen stehen exakt auf FlyingStars' Punkten (Runde 9); drones: Lichtgröße bei dichten Linien
-  const extra = { ...(hold ? { hold } : {}), ...(parents ? { parents, anchors: anchorCount } : {}), ...(own ? { ownForm: true } : {}), ...(hidden ? { hidden } : {}), ...(parts ? { parts } : {}), ...(dotCount > front.length ? { drones: dotCount } : {}) };
+  const extra = { ...(hold ? { hold } : {}), ...(parents ? { parents, anchors: anchorCount } : {}), ...(own ? { ownForm: true } : {}), ...(hidden ? { hidden } : {}), ...(parts ? { parts } : {}), ...(spark || dotCount > front.length ? { drones: dotCount } : {}) };
   if (tier !== 'ODYSSEY') return { beats: [{ pts: [...front, ...rest], fitPts: fit, caption, live: run, shimmer: false, ...extra }] };
   return { beats: [
     act([part('form', front), part('reserve', rest, { offstage: true })], { caption: say('lightDraws', name), hold: 1.6, live: (b, j, t, o) => { if (j >= k) { o[3] = 0; return; } drawLive(b, j, t, o); } }),

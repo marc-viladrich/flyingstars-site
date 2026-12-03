@@ -14,6 +14,10 @@ Git-Historie, Commit `b31d7c9`). Verbindliche Regeln: `docs/DESIGN.md` → „Hi
 - **Schriftstärke der Verlaufsworte:** der markierte Begriff jeder Überschrift wird beim Hineinscrollen einmal von 300 zur
   Stärke der Überschrift dicker (seit Runde 7, 19.11.2026; ersetzt den Lichtlauf der H1). Regeln: `docs/DESIGN.md` → Himmel.
 
+## Browsersuche in Verlaufsüberschriften
+
+Die Schriftanimation misst jedes farbige Wort mit einem unsichtbaren `::before`. Firefox behandelt den darin generierten Text bei `display: block` als Abschnittsgrenze für die Seitensuche. Das trennte „rund fliegt“ auf der Startseite. Die Messkopie bleibt jetzt als `inline-block` in der Zeile. Ihr negativer Endabstand bringt das sichtbare Wort an denselben Zeilenanfang zurück. Der gemeinsame Guard in `scripts/staerke-glow.test.mjs` sichert diese Layoutregel.
+
 ## Bühnenplan
 
 Eine Bühne spielt nur, wenn ihre ID im DOM steht und neben dem Section-Kopf Platz ist (`free()`); sonst passiert dort nichts.
@@ -56,6 +60,23 @@ Die Himmelszeile (Eingabefeld nach `#kundinnen`, Besucher tippen ein Wort, der S
   einem Strich (3,6 px Abstand, Nachbarmotive 5–8 px). Zuordnung an beiden Stellen in `anlass-motiv.js`; `FORM_OCCASION`
   nutzt seitdem die heutigen Formularwerte (vorher alte Schlüssel, NL „Bedrijven“ und „Privé“ bekamen den Stern). Der
   Förderturm bleibt im Konfigurator. Wächter: `scripts/himmel-anlass-motiv.test.mjs`.
+
+## Formular: Art der Show im Himmelsfenster (Formular Runden 6–8, 03.12.2026)
+
+- 2D, 3D: die Figur des Pakets (Ring, Kugel). 3D+: kleine Show-Folge (`folge.js`, Variante `form`: Roboter, Lichterbaum,
+  Torus).
+- **„Weiß ich noch nicht“:** Variante `led` mit Gesicht und Laufschrift FLYINGSTARS aus Triple Z (212,75–226,75 s,
+  `public/media/szenen/showclips/fs-led-display.fsb`). Export mit `clips-export.py` aus dem Hub-Ordner
+  `31-shows-bokkenrijders-fruehling-2026-12-02`, 12 Farbbilder je Sekunde. Für den Frontalblick läuft der Export mit
+  `proj="ortho"`. Die dominante horizontale Achse der 300 Positionen bei 215,5 s bestimmt die Bildrechte
+  (Ost/Nord ungefähr 0,173649/−0,984808, Vorzeichen zum ursprünglichen Sichtpunkt ausgerichtet).
+- Übergabe: Der Schwarm nimmt Position und Licht aus dem ersten Bild des Ausschnitts (`handover: "first"`). Ein eigenes
+  Segment hält diesen Zustand bis zur Übergabe. Danach spielt die Show in Originalreihenfolge und setzt mit der Wolke neu an.
+- Jede Art hat ihre eigene Folge (`slot.fols.form` / `slot.fols.led`); `handedFol` merkt sich die spielende, damit beim
+  Wechsel der Art die richtige ihre Drohnen zurückgibt.
+- Reduzierte Bewegung und Pause: Das Gesicht steht (`data-himmel="led"`). Es wird keine Folge geladen. Licht nur in dieser
+  Variante 1,3, weil das Gesicht im Original dunkelviolett ist.
+- Wächter: `scripts/himmel-folge-drohnen.test.mjs` (Gesicht und Laufschrift an ihren Zeiten, frontale Ebene und 300 Spuren).
 
 ## Show-Folge bei `#warum-drohnen` (Runde 3, 17.11.2026; Runden 4 und 5, 18.11.2026)
 
@@ -235,6 +256,12 @@ LCP 1,1–1,9 s; Vorschau 96 Punkte, LCP 2,7 s.
   als das Standbild darunter (`FlightHero.astro`). Chrome meldet ein späteres Element nur, wenn es größer ist; so bleibt das
   Standbild (`fetchpriority="high"`, 720er-Fassung per `srcset`) das LCP-Element. Das Video trägt kein `poster` mehr: Es ist erst
   sichtbar, wenn es spielt, und das `poster` lud ein zweites Standbild im kritischen Pfad.
+  **Aktualisierung vom 27.11.:** Der auf LCP-Einstufung zielende Inset wurde entfernt. Bildgröße, Ladepriorität und regelbasierter
+  Autoplay-Start folgen weiter der Nutzbarkeit. Die Frame-Zeit wird zusätzlich zum LCP geprüft.
+- **Mobiler Startseitenfilm früher anfordern:** Wenn das Showreel der erste Abschnitt ist, fragt der Browser die mobile Quelle
+  beim Lesen des HTML an. Die Decoder-Abfrage wählt weiterhin zwischen AV1 und H.264. Der bestehende Player übernimmt dieselbe Anfrage. Das Standbild bleibt bis zur Wiedergabe sichtbar. Reduzierte Bewegung, Datensparmodus, gespeicherte
+  Pause, Sprachweiterleitung sowie Anker- und Verlaufssprünge überspringen diesen frühen Abruf. Die Startregel für reguläre
+  Wiedergabe und für den Play-Knopf liegt weiter beim bestehenden Player.
 - **Schwarm nach dem ersten Bild:** `index.ts` lädt `schwarm.ts` per `import()` erst nach `load` und dem ersten Bild des
   Hero-Videos (spätestens 2,5 s nach `load`, Seiten ohne Video 1,5 s), dann im Leerlauf; wer vorher scrollt, bekommt ihn sofort.
   Motive lädt der Schwarm erst, wenn ihre Bühne näher als gut eine Bildschirmhöhe ist. (Die Himmelszeile stand dafür sofort im
@@ -365,3 +392,54 @@ effect“, Punkte zu klein (sollen wie beim Lichtpunkt-Hover auf Bildern sein), 
 - Kein Wächter-Test für Bewegung und Bilder von Schwarm und Show-Folge (für die Ladezeit siehe Performance).
 - Show-Folge: Auswahl und Reihenfolge sind Entwürfe, nicht mit FlyingStars abgestimmt.
   Gesichtet auf der deutschen Startseite; en/nl nutzen dieselben Stücke (die Folge enthält keine Worte mehr).
+
+
+## Performance bei Formular, FAQ und schnellem Scrollen (Runde 9, 03.12.2026)
+
+- **Turnstile.** Beim Zurückgehen blendet das Fieldset das vorhandene Widget aus. Beim erneuten Weiter bleibt derselbe
+  Iframe erhalten. Ein bereits wartender Versandversuch wird abgebrochen, Fehler werden beim Absenden neu versucht.
+  Nach Verwendung entfernt das Formular das Widget wie bisher. Im Browser-Kontrolllauf entstanden bei drei Wechseln
+  je Browser ein Iframe statt drei. WebKit mit aktiven Turnstile-Anfragen: 5,1 % / 75 ms → 3,0 % / 100 ms. Die Spitze
+  lag bei der ersten Prüfung. Chromium: 0 % / 16,8 ms → 0,6 % / 66,6 ms.
+- **Geometrie der Bühnen.** Der ResizeObserver markiert nur ausstehende Geometriearbeit. Der nächste Frame liest die
+  Seitenmaße aus dem Body und prüft die Bühnen einmal. Beim Formular zählt das eigene Himmelsfenster. Andere
+  Größenänderungen lesen die Lage des Fensters, ohne die Formation oder ihre Maße neu aufzubauen.
+- **Verankerung.** Die Flugfläche folgt der Seite bei Bedarf per Transform. Beim Kürzerwerden zählt zusätzlich, ob die
+  bisherige Position noch vor dem Seitenende liegt. Die jeweils inaktive Schwarmfläche nimmt am Überlauf nicht teil.
+  Den Guard für Seitenhöhenänderungen führt `scripts/himmel-perf.test.mjs` aus.
+- **Lichtpunktbilder.** `dotimage.js` wartet beim Vorbereiten auf ein dekodiertes Bitmap. Der Quellausschnitt wird an den Bildkanten
+  abgeschnitten, WebKit könnte das Bitmap sonst leer zeichnen. Die Ebenen entstehen in kurzen Leerlaufaufgaben. Gleich große Zeichenflächen werden vom ResizeObserver nicht erneut angelegt.
+- **Verlaufsüberschriften.** Ein IntersectionObserver löst bereits beim ersten sichtbaren Pixel aus. Der ältere
+  Seitenende-Fallback hat bei jedem Scroll-Event Seitenmaße gelesen und damit in Chromium Style-Berechnungen erzwungen.
+
+Vergleich am lokalen Build (1440 × 900, Pixeldichte 2, ungedrosselt, Basis `5184019e`). Angegeben sind der Anteil rAF-Abstände
+über 20 ms und der größte Abstand. Chromium lief mit CDP-Trace, WebKit mit rAF. Das Formular schaltete dreimal mit drei Extras
+vor und zurück, das FAQ dreimal auf und zu. Gescrollt wurde mit 2650 CSS-Pixeln/s. Im Ausgangsbuild stand kein FAQ auf
+`/kontakt/`, daher lief das Akkordeon auf der Startseite. Externe Requests waren im Paarvergleich gesperrt.
+
+| Ablauf | Chromium vorher → nachher | WebKit vorher → nachher |
+|---|---|---|
+| Formular mit Extras | 0,6 % / 33,3 ms → 0 % / 16,8 ms | 4,1 % / 99 ms → 0,9 % / 28 ms |
+| FAQ | 0,5 % / 50 ms → 0,5 % / 33,3 ms | 29,3 % / 106 ms → 26,7 % / 67 ms |
+| Schnellscrollen Startseite | 0 % / 16,8 ms → 0 % / 16,8 ms | 18,8 % / 190 ms → 12 % / 68 ms |
+| Schnellscrollen Triple Z | 0 % / 16,8 ms → 0 % / 16,8 ms | 6,8 % / 93 ms → 4,8 % / 86 ms |
+
+Das Formular schrieb in beiden Ständen null Canvas-Größen. Der längste Formular-Click-Handler im Chromium-Trace lag bei
+2,83 → 2,91 ms. Ohne Höhenanimation als WebKit-Kontrolle kam das FAQ auf 0,9 % / 42 ms. Beim Schnellscrollen lagen die
+längsten Aufrufe von `dotimage.js` bei 25,61 → 22,22 ms auf der Startseite und 19,64 → 19,08 ms bei Triple Z.
+Die Bilddekodierung auf der Startseite hatte im Hauptthread bis 17,36 → 15,65 ms, im Endstand steht sie im Trace
+als eigener Schritt. Der Aufruf der Schriftstärke auf der Startseite lag bei 7,37 → 0,06 ms, weil er keine Seitenhöhe mehr liest.
+Bei Triple Z lagen die längsten Aufrufe von `show-sequence.js` bei 1,34 → 1,57 ms und im Dekodier-Worker bei
+11,87 → 14,64 ms. Beim Eintritt in den Startseiten-Teaser waren es 1,72 → 2,64 ms.
+Die Einzelmessungen schwankten unter paralleler Mac-Last. Der Vergleich in der Tabelle stammt aus dem abwechselnden Durchlauf am Endstand.
+
+## FAQ-Höhenanimation (Runde 10)
+
+Der Body-ResizeObserver stößt weiter die Messung der Bühnen an. Ein reiner Geometrie-Frame zeichnet den Schwarm erst neu,
+wenn sich eine relevante Bühne oder die Verankerung am Seitenende ändert. Flug und Eingaben fordern ihre eigenen Frames an.
+
+FAQ und Blog-Inhaltsverzeichnis animieren das Panel mit den gemeinsamen Dauer- und Easing-Tokens. Browser mit
+`interpolate-size` animieren seine Höhe per CSS. WebKit hält das native Details-Element bis zum Abschluss der
+Web-Animations-Animation offen. Während solcher Höhenanimationen warten die optionalen Starts von `whenNear` und die
+Vorbereitung der Lichtpunktbilder. Fokus und Zeiger auf dem Ziel dürfen die Erweiterung weiterhin direkt anfordern.
+`node --test src/scripts/when-near.test.mjs` prüft das Warten, zwei gleichzeitig animierende Panels und die direkte Eingabe.

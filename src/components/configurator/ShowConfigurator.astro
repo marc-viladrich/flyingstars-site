@@ -43,14 +43,8 @@ const Heading = headingLevel === 1 ? 'h1' : 'h2';
 // Anordnung je Breite ist die Variante has-head (show-configurator.css). Ohne Slot bleibt alles wie bisher (Überschrift im
 // Bedienfeld).
 const hasHead = Astro.slots.has('head');
-// Erstes Standbild (18.11.2026): Bis die Engine nach dem Laden ihr erstes Bild zeichnet, steht auf der Bühne eine ruhige
-// Lichtwolke aus dem Server-HTML statt einer schwarzen Fläche; das Skript blendet sie aus, sobald die Leinwand Punkte
-// trägt (is-live). Deterministisch, ohne Zufall pro Build.
-const poster = Array.from({ length: 150 }, (_, i) => {
-  const h = (k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-  const a = h(1) * Math.PI * 2, r = Math.sqrt(h(2)) * (0.55 + 0.45 * h(3));
-  return { x: 80 + Math.cos(a) * r * 40, y: 45 + Math.sin(a) * r * 36, o: 0.18 + 0.5 * (1 - r) * h(4) + 0.12, s: 0.34 + 0.22 * h(5) };
-});
+// Runde 5 (03.12.2026, Marc: erst eine Wolke, dann ruckelt es, dann das Motiv): kein Standbild mehr aus dem Server-HTML;
+// die Bühne ist schwarz, bis das erste Motiv als Lichtwelle von der Mitte aus angeht (show-field.js, reveal).
 
 // Runde 11: Anlässe in der Ordnung der Startseiten-Karten, Saison vorn (bySeason). Der Build kennt nur seinen eigenen
 // Monat; das Skript ordnet beim Laden mit dem Monat des Besuchs neu und wählt den ersten Anlass (show-configurator.js)
@@ -68,8 +62,13 @@ const locale = forPath(Astro.url.pathname).locale;
 const effort = t('preise.upPrice.effort');
 const upgrades = [
   ['express', effort], ['film', '+' + euro(SHOW_EXTRAS.film.price.amount, locale)], ['kontrollzone', effort],
-  ['behoerden', effort], ['schweiz', t('preise.upPrice.request')], ['indoor', `${t('price.from')} ${euro(SHOW_EXTRAS.indoor.price.amount, locale)}`],
+  ['behoerden', effort], ['schweiz', '+' + euro(SHOW_EXTRAS.schweiz.price.amount, locale)], ['international', t('preise.upPrice.request')], ['indoor', `${t('price.from')} ${euro(SHOW_EXTRAS.indoor.price.amount, locale)}`],
 ] as const;
+// Formular Runde 7 (Marc, 03.12.2026): die Schweiz kostet den Betrag der Paketdetails (Aufpreis, show-extras.json) statt
+// „nach Anfrage“, die Preisbox rechnet ihn mit (showBudget). Foto & Video ist bei 3D+ im Paket: das Skript schreibt dann
+// „inklusive“ an den Chip (data-included) und rechnet nichts dazu.
+// Formular Runde 8 (Marc, 03.12.2026, Option B): Schweiz und International getrennt. Der Chip `schweiz` heißt jetzt
+// „Schweiz“ (+1.900 €), „Außerhalb Europas“ (Fernanreise, ID `international`) ist „nach Anfrage“.
 const always = [['design', 'pen-tool'], ['music', 'music'], ['tech', 'cpu'], ['permit', 'stamp'], ['safety', 'shield-check'], ['insurance', 'umbrella'], ['crew', 'users'], ['flight', 'timer']] as const;
 const firstCaption = list[0].motifs[0].tiers[startPkg]?.caption ?? '';
 // Runde 5 (Marc, 18.11.2026): Art der Show als zweite Hauptgröße (2D · 3D · 3D mit Storytelling), Start wie das Startpaket
@@ -92,7 +91,6 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
     {hasHead && Astro.slots.has('facts') && <div class="cfg-facts" data-head-part><slot name="facts" /></div>}
     {hasHead && Astro.slots.has('intro') && <div class="cfg-intro" data-head-part><slot name="intro" /></div>}
     <div class="cfg-stage" role="group" aria-label={t('showconfigurator.showPreview')} aria-describedby="cfg-scene" data-bleed>
-      <svg class="cfg-poster" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true">{poster.map((p) => <circle cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r={p.s.toFixed(2)} fill-opacity={p.o.toFixed(2)} />)}</svg>
       <canvas id="cfg-field" aria-hidden="true"></canvas>
       {/* vierzehnte Fassung: ein Klick irgendwo auf die Bühne hält die Vorführung an oder lässt sie weiterlaufen (wie bei
            YouTube); als echter Knopf erreichbar, Leertaste und Eingabe schalten um */}
@@ -247,7 +245,7 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
               <div class="chips cfg-up" id="cfg-upgrades">
                 {upgrades.map(([id, price]) => {
                   const label = t(`preise.up.${id}`);
-                  return <label title={t(`preise.upDesc.${id}`)}><input type="checkbox" name="upgrade" value={id} data-label={label} /><span>{label}<small class="mono">{price}</small></span></label>;
+                  return <label title={t(`preise.upDesc.${id}`)}><input type="checkbox" name="upgrade" value={id} data-label={label} /><span>{label}<small class="mono" data-price={price} data-included={id === 'film' ? t('preise.upPrice.included') : undefined}>{price}</small></span></label>;
                 })}
               </div>
             </fieldset>
@@ -313,8 +311,4 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
 </script>
 
 <style>
-  /* erstes Standbild der Bühne: ruhige Lichtwolke über der Steuerleiste, weicht dem ersten Bild der Engine (is-live) */
-  .cfg-poster { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 4rem); fill: rgb(var(--rgb-text)); pointer-events: none; transition: opacity var(--dur-reveal) var(--ease-default); }
-  :global(.cfg.is-live) .cfg-poster { opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .cfg-poster { transition: none; } }
 </style>

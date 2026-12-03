@@ -1,7 +1,7 @@
 // Artefakt-Prüfung der 2D-Katalogmotive (Runde 9, Marc 19.11.2026: „dass wir halt Artefakte noch haben, wie jetzt beim
 // Feuerwehrauto … da brauchen wir mehr Consistency“). Prüft die Szene so, wie der Konfigurator sie zeigt (Show-Art 2D,
 // Ruhelage), für jedes 2D-Motiv und jede Drohnenzahl:
-//   sichtbar  leuchtende Drohnen (ohne die graue Reserve), soll ≈ n sein
+//   sichtbar  leuchtende Drohnen (ohne die graue Reserve), gemäß Abtastung und Reserve
 //   klumpen   Drohnen, deren nächster Nachbar näher steht als 0,45 · typischer Abstand (Klumpen, doppelte Linien)
 //   luecken   Drohnen auf einer Linie, deren nächster Nachbar weiter weg ist als 2,6 · typischer Abstand (Sprünge,
 //             abgerissene Linien, Streupunkte); gewollte Einzelpunkte des Katalogs (Sterne, Skalenstriche) zählen nicht
@@ -12,7 +12,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const { catalogScene, CATALOG, flatVariant, catalogMinDrones } = await import('../src/scripts/scenes/catalog.js');
-const { prepareLines, stageSample } = await import('../src/scripts/scenes/catalog-resample.js');
+const { SPARK_AB } = await import('../src/content/catalog-spark.js');
+const { prepareLines, sparkSample } = await import('../src/scripts/scenes/catalog-resample.js');
 const read = (path) => JSON.parse(readFileSync(new URL(`../public/media/katalog/${path}.json`, import.meta.url), 'utf8'));
 
 export const LIMITS = { short: (n) => Math.max(3, Math.round(0.01 * n)), clumps: 0, gaps: 0, off: 0, ends: 0 };
@@ -44,18 +45,19 @@ export async function audit(key, n) {
   const t = beat.hold ?? 0, lit = [];
   const rest = []; // Index der Drohne (für ihren Elternpunkt im Katalog)
   beat.pts.forEach((p, j) => { const o = [p[0], p[1], p[2] || 0, 1]; beat.live(p, j, t, o); if (o[3] > 0.05) { lit.push([o[0], o[1]]); rest.push(j); } });
-  const v = flatVariant(key, n), src = read(v.id).points, L = read(`linien/${v.id}`);
+  const v = flatVariant(key, n, 'SPARK'), src = read(v.id).points, L = read(`linien/${v.id}`);
   const who = [], nn = nearest(lit, who), typical = [...nn].sort((a, b) => a - b)[nn.length >> 1];
-  // gewollte Einzelpunkte: Drohnen, deren Elternpunkt im Katalog allein steht (Sterne, Konfetti, Skalenstriche)
+  // Gewollte Einzelpunkte stammen aus der Zielzeichnung oder haben einen alleinstehenden Katalog-Elternpunkt.
   const iso = src.map((p, i) => !src.some((q, k) => k !== i && Math.hypot(q[0] - p[0], q[1] - p[1]) < 1.6 * L.s0));
-  const isDot = (j) => beat.parents ? iso[beat.parents[j]] === true : false;
+  const isDot = (p, j) => iso[beat.parents?.[j]] === true ||
+    (L.shape && L.dots.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6));
   // Klumpen: nur wo eine neue Drohne beteiligt ist; zwei Katalogpunkte, die schon im Katalog so dicht stehen, bleiben als
   // Anker an ihrer Stelle (Runde 9) und werden getrennt gezählt
   const anchor = (i) => rest[i] < (beat.anchors ?? 0);
   const clumps = nn.filter((d, i) => d < 0.45 * typical && !(anchor(i) && anchor(who[i]))).length;
   const catalogPairs = nn.filter((d, i) => d < 0.45 * typical && anchor(i) && anchor(who[i])).length;
   // (Katalogpunkte selbst sind nie eine Lücke: Innenpunkte einer Fläche und Naben bleiben gewollt einzeln, Runde 9)
-  const gaps = lit.filter((p, i) => nn[i] > 2.6 * typical && !isDot(rest[i]) && !(rest[i] < (beat.anchors ?? 0))).length;
+  const gaps = lit.filter((p, i) => nn[i] > 2.6 * typical && !isDot(p, rest[i]) && !(rest[i] < (beat.anchors ?? 0))).length;
   let off = 0;
   // Runde 10b: eigene Formen (starre Hände, Räder im Eingriff, rund gezogene Galaxie; beat.ownForm) misst niemand am Katalogbild
   if (!L.shape && !beat.hold && !beat.ownForm) { // Aktionen enden in ihrem eigenen Bild (Händedruck, gezogene Schnur), nicht im Katalog
@@ -75,9 +77,9 @@ export async function audit(key, n) {
       }
     }
   }
-  // sichtbar soll sein, was die Bühne bei n zeigt (Reserve nur, wo auch die kleinsten Lichter die Linien nicht trennen)
+  // Sichtbar soll sein, was die Zeichnung bei der SPARK-Zieldichte trägt.
   // (eigene Form: was die Szene selbst zeigt, abzüglich der Drohnen, die im Endbild verdeckt sind, beat.hidden)
-  const expected = beat.ownForm ? beat.pts.filter((p) => !(p[3] === 60 && p[4] === 60 && p[5] === 60)).length - (beat.hidden ?? 0) : Math.min(n, stageSample(prepareLines(L), n).pts.length);
+  const expected = beat.ownForm ? beat.pts.filter((p) => !(p[3] === 60 && p[4] === 60 && p[5] === 60)).length - (beat.hidden ?? 0) : Math.min(n, sparkSample(prepareLines(L), n, SPARK_AB.get(key) ?? src.length).pts.length);
   return { key, n, visible: lit.length, reserve: n - expected, catalogPairs, ends, short: expected - lit.length, typical, clumps, gaps, off };
 }
 

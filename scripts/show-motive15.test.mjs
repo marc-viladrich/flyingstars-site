@@ -1,6 +1,6 @@
 // Fünfzehnte Fassung (Marc, 30.10.2026, 22 Uhr): Wächter für die Motiv-Änderungen dieser Runde (ohne Browser).
 //   - FLYINGSTARS als Formation ohne Querstrich im A (Glyphe „Λ“ des Textplaners)
-//   - Raketenflamme hängt an der Düse (Start und Landung), statt als Säule bis zum Boden zu reichen
+//   - Raketenflamme hängt an der Düse (Start und, seit 02.12.2026, Oberstufe nach der Stufentrennung), statt als Säule bis zum Boden
 //   - QR-Code in ODYSSEY: die Scanlinie läuft von oben nach unten über den Code
 //   - Antrag: die Hand aus FlyingStars' eigener Show (Foto), mit Armband, der Ring sitzt am Ende auf dem Ringfinger
 import './show-node-env.mjs';
@@ -24,32 +24,27 @@ test('FLYINGSTARS steht wie im Logo ohne Querstrich im A', async () => {
   assert.ok(r && r.pts.length === 200 && !r.unknown.length, 'der Textplaner kennt die Glyphe');
 });
 
-test('Raketenflamme: hängt an der Düse, wächst beim Start, keine Säule bis zum Boden', async () => {
+// 02.12.2026: die Rakete nach Katalog Nr. 148 (scenes/rakete.js). Die Flamme der Unterstufe hängt an ihrer Düse, nach der
+// Stufentrennung zündet die Oberstufe ihre eigene Flamme an ihrer Düse (vorher: Rampe, Orbit, Mondlandung).
+test('Raketenflamme: hängt an der Düse, wächst beim Start, keine Säule; nach der Stufentrennung an der Oberstufe', async () => {
   for (const n of [300, 450, 600]) {
     const seq = await buildSequence([motif('launch', 'rakete')], 'ODYSSEY', n, [255, 255, 255], 'launch');
-    const go = seq.beats.find((b) => b.caption.startsWith('Zündung')), trail = go.groups.findIndex((g) => g.name === 'trail');
-    const start = go.groups.slice(0, trail).reduce((s, g) => s + g.count, 0), TR = go.groups[trail].count, RK = go.groups[0].count;
-    for (const t of [0, 1.5, 3, 6, 9]) {
-      const rocket = Array.from({ length: RK }, (_, j) => at(go, j, t)), flame = Array.from({ length: TR }, (_, k) => at(go, start + k, t));
-      const nozzle = Math.min(...rocket.filter((p) => Math.abs(p[0] - rocket[0][0]) < 0.2).map((p) => p[1]));
-      const top = Math.max(...flame.map((p) => p[1])), bottom = Math.min(...flame.map((p) => p[1]));
+    const go = seq.beats.find((b) => b.caption.startsWith('Zündung'));
+    const range = (name) => { let s = 0; for (const g of go.groups) { if (g.name === name) return Array.from({ length: g.count }, (_, k) => s + k); s += g.count; } return []; };
+    const check = (t, stage, flameName, minLength) => {
+      const body = range(stage).map((j) => at(go, j, t)), flame = range(flameName).map((j) => at(go, j, t)).filter((o) => o[3] > 0.3);
+      const nozzle = Math.min(...body.filter((p) => Math.abs(p[0]) < 0.12).map((p) => p[1]));
+      const top = Math.max(...flame.map((p) => p[1])), bottom = Math.min(...flame.map((p) => p[1])), L = top - bottom;
+      assert.ok(flame.length > 5, `n ${n}, t ${t}: ${flameName} leuchtet`);
       assert.ok(Math.abs(top - nozzle) < 0.12, `n ${n}, t ${t}: Flamme beginnt an der Düse (${top.toFixed(2)} / ${nozzle.toFixed(2)})`);
-      assert.ok(top - bottom < 0.75, `n ${n}, t ${t}: Flamme ${(top - bottom).toFixed(2)} lang, keine Säule`);
-      if (t >= 6) assert.ok(top - bottom > 0.35, 'nach der Zündung eine lange Flamme');
-      // Flammenform: am breitesten nah an der Düse, zur Spitze hin schmal (vorher umgekehrt: ein dünner Stiel an der Düse
-      // und ein breiter Klumpen unten an der Rampe)
-      const L = top - bottom, width = (a, b) => { const xs = flame.filter((p) => p[1] <= top - a * L && p[1] >= top - b * L).map((p) => p[0]); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; };
+      assert.ok(L < 0.75, `n ${n}, t ${t}: Flamme ${L.toFixed(2)} lang, keine Säule`);
+      if (minLength) assert.ok(L > minLength, `n ${n}, t ${t}: nach der Zündung eine lange Flamme (${L.toFixed(2)})`);
+      // Flammenform: am breitesten nah an der Düse, zur Spitze hin schmal
+      const width = (a, b) => { const xs = flame.filter((p) => p[1] <= top - a * L && p[1] >= top - b * L).map((p) => p[0]); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; };
       assert.ok(width(0.15, 0.5) > 1.4 * width(0.75, 1), `n ${n}, t ${t}: oben ${width(0.15, 0.5).toFixed(2)} breit, Spitze ${width(0.75, 1).toFixed(2)}`);
-    }
-    // Landung (eigenes Motiv „Mondlandung“): die leuchtenden Flammendrohnen beginnen an der Düse (vorher eine Lücke)
-    if (n < 400) continue; // die Mondlandung spielt ab 3D+ 400 (Freischalt-Leiter, Runde 10)
-    const moon = await buildSequence([motif('launch', 'mond')], 'ODYSSEY', n, [255, 255, 255], 'launch');
-    const land = moon.beats.find((b) => b.caption.includes('landet')), g = land.groups, s0 = g.slice(0, g.findIndex((x) => x.name === 'trail')).reduce((a, x) => a + x.count, 0);
-    for (const t of [0.5, 2, 3.5]) {
-      const rocket = Array.from({ length: g[0].count }, (_, j) => at(land, j, t)), nozzle = Math.min(...rocket.filter((p) => Math.abs(p[0] - (-0.05)) < 0.1).map((p) => p[1]));
-      const lit = Array.from({ length: g.find((x) => x.name === 'trail').count }, (_, k) => at(land, s0 + k, t)).filter((o) => o[3] > 0.3);
-      assert.ok(Math.abs(Math.max(...lit.map((o) => o[1])) - nozzle) < 0.08, `Landung t ${t}: Flamme an der Düse`);
-    }
+    };
+    for (const t of [0, 1.5, 3, 4.5]) check(t, 'stage1', 'trail', t >= 3 ? 0.3 : 0);
+    for (const t of [7.5, 9.5]) check(t, 'stage2', 'flame2', 0.15);
   }
 });
 

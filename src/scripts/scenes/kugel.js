@@ -4,6 +4,8 @@
 // Publikum gekippt, die sich gleichmäßig um ihre Achse dreht; Licht läuft die Breitenkreise entlang.
 import { TAU, WARM, GOLD, CYAN, mix, paint, yaw, pitch, glint } from "../show-motion.js";
 import { sample3d, share } from "../show-shapes.js";
+import { ORB_SHAPES, orbView } from "../orb-shapes.js";
+import packages from "../../content/show-packages.json" with { type: "json" };
 
 export const builders = {};
 
@@ -23,4 +25,12 @@ builders.sphere3d = (n, caption) => {
     pitch(o, TILT);
     if (j < np) o[3] = glint(Math.atan2(b[2], b[0]), t, 2.6, 0.45, -Math.PI, Math.PI);
   } }] };
+};
+
+// Torus des Pakets ODYSSEY (3D+) für die Folge im Himmelsfenster des Anfrageformulars (Formular Runde 7, Marc 03.12.2026).
+// Dieselbe Figur, Farbe und Drehung wie auf den Paketkarten und im Himmel (orb-shapes.js: Punkte, orbView: erst um die
+// Hochachse, dann zum Publikum geneigt), damit Übergabe und Rückkehr ohne Sprung aussehen.
+builders.torus3d = (n, caption) => {
+  const pts = paint(ORB_SHAPES.torus(n), packages.ODYSSEY.color);
+  return { beats: [{ pts, caption, live: (b, j, t, o) => { const v = orbView("torus", t); yaw(o, v.yaw); pitch(o, v.tilt); } }] };
 };

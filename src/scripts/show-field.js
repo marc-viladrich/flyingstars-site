@@ -123,6 +123,10 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   let droneCount = 300, radNow = 0, radAt = 0; // Drohnenzahl der Show (Größe der Lichter), aktuelle Lichtgröße
   let vt = 0, lastReal = 0, rate = 1, userPaused = false, cloud = false, settled = 0, flightN = 0, flightC = 0;
   const now = () => vt;
+  // Erstes Bild der Seite (Runde 5, Marc: „wie bei den Referenzen … aus dem Schwarz … in so einer Punktewelle angeschaltet,
+  // vom Zentrum aus“): das Motiv steht fertig, seine Lichter gehen als Welle von der Mitte nach außen an
+  const REVEAL = 1.7;
+  let revealAt = -1, revealR = new Float32Array(0);
   const still = () => held() || userPaused;
 
   function resize() {
@@ -508,7 +512,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
 
   /** Shows a scene at a size factor (1 = fills the stage), starting at beat at; instant: already formed (first view
    * of the page). Paused or reduced motion shows the motif of that beat at rest. */
-  function show(next, droneCountOf, sizeFactor = 1, { instant = false, at = 0, cloud: viaCloud = false } = {}) {
+  function show(next, droneCountOf, sizeFactor = 1, { instant = false, at = 0, cloud: viaCloud = false, reveal = false } = {}) {
     if (!next?.beats?.length) return; // eine Szene ohne Bilder ändert nichts: das bisherige Bild bleibt stehen
     let required = Math.max(active, leaveEnd);
     for (const b of next.beats) required = Math.max(required, b.pts.length);
@@ -517,6 +521,15 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     groupOf.fill(""); // a new scene: every drone is free to take any place
     const k = Math.max(0, Math.min(scene.beats.length - 1, at));
     if (instant || still()) settle(now(), motifEnd(k)); else startBeat(k, now(), false, viaCloud);
+    if (instant && reveal && !still()) {
+      revealR = new Float32Array(active);
+      let cx = 0, cy = 0, m = 0, R = 1e-6;
+      for (let i = 0; i < active; i++) if (alpha[i] > 0.01) { cx += pos[i * 3]; cy += pos[i * 3 + 1]; m++; }
+      cx /= m || 1; cy /= m || 1;
+      for (let i = 0; i < active; i++) { revealR[i] = Math.hypot(pos[i * 3] - cx, pos[i * 3 + 1] - cy); R = Math.max(R, revealR[i]); }
+      for (let i = 0; i < active; i++) revealR[i] /= R;
+      revealAt = now();
+    } else revealAt = -1;
     render(); sync();
   }
   /** Ergänzt fertige Ausschnitte, ohne den laufenden Flug anzufassen. */
@@ -594,7 +607,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
       // Runde 17: außer das letzte Bild baut das erste schon selbst zusammen (scene.loopJoined, Schleife im Teaser)
       else if (scene.loopTo !== undefined) startBeat(scene.loopTo, t, true, !scene.loopJoined, Boolean(scene.loopJoined));
     }
-    return !arrived || beat < scene.beats.length - 1 || scene.loopTo !== undefined || Boolean(b.live) || Boolean(b.shimmer);
+    return revealAt >= 0 || !arrived || beat < scene.beats.length - 1 || scene.loopTo !== undefined || Boolean(b.live) || Boolean(b.shimmer);
   }
 
   function render() {
@@ -603,13 +616,17 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     const ct = TILT_C, st = TILT_S, fr = frameOf();
     const S = fr.S * DPR, ox = fr.ox * DPR, oy = fr.oy * DPR, list = [];
     const visibleEnd = Math.max(active, leaveEnd);
+    const rv = revealAt >= 0 ? (now() - revealAt) / REVEAL : Infinity;
+    if (rv > 1.4) revealAt = -1;
     for (let i = 0; i < visibleEnd; i++) {
       if (alpha[i] < 0.01) continue;
+      const w = rv === Infinity || i >= revealR.length ? 1 : smooth((rv - revealR[i] * 0.75) / 0.3);
+      if (w < 0.01) continue;
       const k = i * 3, y = pos[k + 1], z = pos[k + 2];
       const Y = y * ct - z * st, Z = y * st + z * ct, pr = 3.4 / (3.4 - Z);
       // depth shading: drones further back are dimmer, which makes volumes read as volumes
       const depth = Math.max(0, Math.min(1, (Z / (size * fitK || 1) + 0.6) / 1.2));
-      list.push([ox + pos[k] * S * pr, oy - Y * S * pr, Z, pr, alpha[i] * (0.78 + 0.22 * depth), col[k] | 0, col[k + 1] | 0, col[k + 2] | 0]);
+      list.push([ox + pos[k] * S * pr, oy - Y * S * pr, Z, pr, w * alpha[i] * (0.78 + 0.22 * depth), col[k] | 0, col[k + 1] | 0, col[k + 2] | 0]);
     }
     canvas.dataset.lit = String(list.length); // drones lit right now, read by the tests
     // alle Lichter additiv wie in der Probe (die Reihenfolge spielt dabei keine Rolle); Tiefe macht ein Licht etwas

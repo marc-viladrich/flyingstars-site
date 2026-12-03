@@ -6,14 +6,14 @@ Das Formular zeigt beide Dateien mit Thumbnail, Name und Größe sowie die Drohn
 
 ## Versand und Grenzen
 
-Bestehender Weg: Cloudflare Pages Function → Brevo Transactional Email → konfiguriertes FlyingStars-Postfach. Keine neue Abhängigkeit, kein öffentlicher Downloadlink und keine zusätzliche serverseitige Ablage. Brevos [API-Referenz](https://developers.brevo.com/reference/send-transac-email) erlaubt Base64-Anhänge, jedoch keine direkten SVG-/WebP-Anhänge. Diese Originale kommen deshalb unverändert als einzelne Datei in einem unkomprimierten ZIP. PNG/JPG und Punkte-PNG werden direkt angehängt. Namen beim Versand sind fest vorgegeben; Kunden-Dateinamen werden nicht als Mailheader oder Archivpfad verwendet.
+Die Cloudflare Pages Function versendet die Anfrage über das E-Mail-Postfach von FlyingStars (SMTP). PNG/JPG und Punkte-PNG werden direkt als MIME-Anhänge versendet. SVG- und WebP-Originale bleiben als einzelne Datei in einem unkomprimierten ZIP erhalten. Die Funktion verwendet feste Dateinamen und legt keine öffentlich erreichbare Kopie an.
 
 Pro Datei maximal 2 MiB, genau zwei erlaubte Dateifelder, insgesamt 4 MiB + 64 KiB Request. Das deckelt Pufferverbrauch und Base64-Mailpayload auf etwa 5,4 MiB plus Text. Die Punkteansicht ist 1000 × 1000 Pixel. Rasterdateien werden nach deklarierter MIME-Art, tatsächlicher Signatur, Containermerkmalen und maximal 16 Millionen Pixeln geprüft. Dies ist kein vollständiger PNG/JPEG/WebP-Decoder und kein Virenscanner. SVG akzeptiert nur eine eingeschränkte statische Geometrie mit erlaubten Elementen und Attributen; Skripte, Eventhandler, CSS, externe Ressourcen, Entities und Fremd-HTML werden abgewiesen. SVG wird serverseitig niemals ausgeführt oder gerendert; im Browser nur als `img` verwendet.
 
 ## Vor Livebetrieb offen
 
-- Tatsächliche Brevo-/Postfachzustellung mit real konfiguriertem Dienst prüfen. Tests verwenden ausschließlich lokale Provider-/HTTP-Mocks.
-- Datenschutzerklärung für Anhänge, Cloudflare, Brevo und Postfach vervollständigen; AV-Verträge, Transfers, Aufbewahrung und Löschung betrieblich bestätigen. Keine Aussage über reine EU-Verarbeitung.
+- Zustellung der Anhänge nach Einrichtung des Produktionspostfachs prüfen.
+- Datenschutzerklärung für Anhänge, Cloudflare und Postfachanbieter vervollständigen; AV-Verträge, Transfers, Aufbewahrung und Löschung betrieblich bestätigen. Keine Aussage über reine EU-Verarbeitung.
 - Gestaltung der Formularliste und feinere Fehlertexte können im Designpass folgen.
 
 ## Gezielte Prüfung

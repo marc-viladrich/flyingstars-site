@@ -15,15 +15,19 @@ sections:
 
       Article 6(1)(b) GDPR may apply to necessary steps prior to entering a contract at your request. For general enquiries and business contacts who will not themselves be a contracting party, processing serves our legitimate interest in answering enquiries and developing business under Article 6(1)(f) GDPR. Analysis of the optional referral source requires a separate justification. This form does not subscribe you to a newsletter.
 
-      The details are sent to the Cloudflare Function. When email delivery is configured, it forwards them through Brevo to our designated email inbox. Brevo is the intended delivery service, not a newsletter list. If delivery is not configured, the form reports this; the form application then does not store the enquiry permanently or send an email. The actual delivery configuration has not been checked for this draft.
+      When delivery is configured, the Cloudflare Function sends your details and any attached logo through the FlyingStars email mailbox (SMTP). The form reports when delivery is unavailable. The application does not keep a permanent copy of the enquiry.
 
-      The application does not log messages or IP addresses and has no enquiry database of its own. When delivery is configured, data may nevertheless be stored by Brevo, in the recipient inbox and in backups. We delete enquiries when their processing purpose no longer applies, unless statutory retention obligations or other lawful grounds require otherwise. **To complete before launch:** the recipient inbox and its provider, Brevo's contracting entity and subprocessors, safeguards for third-country transfers, specific deletion periods including delivery logs, backups and hosting logs.
+      The recipient mailbox and its provider may store enquiries, attachments and delivery logs. Copies may be kept in backups. We delete enquiries when their purpose ends unless a retention obligation or another lawful ground requires us to keep them. **To complete before launch:** the mailbox provider and subprocessors, safeguards for third-country transfers and retention periods for delivery logs, the mailbox, backups and hosting logs.
 
-      **Abuse prevention.** The form uses a hidden honeypot field and, when JavaScript is enabled, a short timing check. These set no cookies and load no external verification services in the browser. The Function does not forward your IP address to Brevo or as an additional verification parameter to Turnstile. A Turnstile verification path is technically prepared; the prototype does not include a widget. Activation requires a separate privacy review and updated information.
+      **Abuse prevention.** The form uses a hidden honeypot field and, when JavaScript is enabled, a short timing check. For these two checks, the browser loads no external service. The Function does not pass your IP address to the SMTP server.
 
-      **Files and prefilled fields.** The contact form does not accept files. A logo selected in the show configurator is processed locally in your browser and is not sent as a file. Custom text and the show summary may, however, appear in the URL when switching to an enquiry. They therefore reach the hosting provider on page load. After copying them into the form, the script removes these two details from the visible URL. Only when you submit are they forwarded to the delivery service as part of the message.
+      **Spam protection with Cloudflare Turnstile.** The enquiry form uses Cloudflare Turnstile. Your browser loads this service from Cloudflare, Inc. (US) only when you send your enquiry; visiting the website and filling in the form do not load it. Cloudflare processes technical data such as your IP address, browser characteristics and verification signals to detect automated enquiries. When you submit the form, our server asks Cloudflare to verify the resulting token. It sends no form contents or additional visitor IP address for this check. We use Turnstile without pre-clearance, so Turnstile sets no clearance cookie on our website. The legal basis is Article 6(1)(f) GDPR, our legitimate interest in protecting the enquiry form from spam and abuse. Turnstile is not listed in the cookie dialog because it serves only to secure the form.
 
-      **Media and browser storage.** Fonts and optimised images are provided in the website build. Videos in the production build use a dedicated media endpoint; some start automatically. This endpoint fetches them on the server from specified sources on the existing website and the Vercel prototype. The default build has no embedded YouTube players, maps or active analytics services. Your motion-pause preference is stored in the browser for the session. The preview includes links to Calendly, WhatsApp and social networks. When opened, the respective provider's privacy information also applies. The final media storage and all active services must be checked again before publication.
+      Data may be processed in the US and other third countries. Cloudflare states that it is certified under the EU-U.S. Data Privacy Framework; transfers to certified companies are covered by the European Commission's adequacy decision (Article 45 GDPR). **To be checked before launch:** the active entry in the [official register](https://www.dataprivacyframework.gov/list) and our agreements with Cloudflare. See the [Turnstile privacy notice](https://www.cloudflare.com/turnstile-privacy-policy/) for more information. If JavaScript is disabled or verification is unavailable, you can contact us directly by email or phone.
+
+      **Files and prefilled fields.** The show configurator first processes the logo in your browser. If you use it in the enquiry form, the original and the dot image are sent as attachments when you submit. You can remove either attachment before sending. Custom text and the show summary may, however, appear in the URL when switching to an enquiry. They therefore reach the hosting provider on page load. After copying them into the form, the script removes these two details from the visible URL. Only when you submit are they forwarded to the delivery service as part of the message.
+
+      **Media and browser storage.** Fonts and optimised images are provided in the website build. Videos in the production build use a dedicated media endpoint; some start automatically. This endpoint fetches them on the server from specified sources on the existing website and the Vercel prototype. The default build has no embedded YouTube players, maps or active analytics services. Your motion-pause preference is stored in the browser for the session. After you send an enquiry, the form keeps your details (without files) with a verification signature in the browser's session storage until you close the tab. If you answer the question on the thank-you page about where you first heard of us, the page sends them along so that your complete enquiry reaches us together with this answer. Nothing is stored on the server for this. The preview includes links to Calendly, WhatsApp and social networks. When opened, the respective provider's privacy information also applies. The final media storage and all active services must be checked again before publication.
 
       **Optional analytics and advertising measurement, draft for legal review.** A configured build offers optional Google Analytics 4 for visitor statistics and Google Ads to attribute successful enquiries to ads. Without configured Google identifiers, both services and the consent dialog remain disabled. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Google may process cookies, identifiers, usage and connection data including IP addresses. Transfers to Google LLC in the USA are possible. Processing exclusively within the EU is not guaranteed.
 
@@ -39,13 +43,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 489d603218ff09a997074ee5f56de39108aa6eaccda040732c94a4874d877bc2
+translationSourceHash: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 489d603218ff09a997074ee5f56de39108aa6eaccda040732c94a4874d877bc2
+  sourceFingerprint: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -59,8 +63,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 17be14a12595a308e8289abdbe1d7523e5081e0152ba0395cdc1ee5bd6d53628
-      targetFingerprint: 1cdee63b7e6b3819475371e8a7a6153d4acdb77073ed9186560df159c8e3533d
+      sourceFingerprint: e800717db35d5a5e829bdbe344a100b03b9226f5f281eb7813b9928cd4d01551
+      targetFingerprint: b7f199104ee5b8308d639c57e87298e4c7f38c26d5f98b7f041de30d298c5995
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

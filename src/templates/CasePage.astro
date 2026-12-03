@@ -2,11 +2,20 @@
 import type { CollectionEntry } from 'astro:content';
 import {projectView} from '../content/project-facts.mjs';
 import Base from '../layouts/Base.astro';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import CaseStudy from '../components/projects/CaseStudy.astro';
 
 interface Props { project: CollectionEntry<'projects'>; }
 const project = projectView(Astro.props.project);
+// Runde 6 (Marc: 2–3 s dunkel bis zum ersten Motiv): Index und erste Szene der Showfolge laden mit der Seite, nicht erst,
+// wenn das Skript läuft (show-sequence.js nutzt denselben Preload). Die große Szene lädt mit niedriger Priorität,
+// damit CSS und Schriften zuerst Bandbreite bekommen.
+const seqSrc = project.data.showcase?.sequence?.src;
+const seqFirst = seqSrc ? (JSON.parse(readFileSync(join(process.cwd(), 'public', seqSrc), 'utf8')).scenes as { id: string; storyOnly?: boolean }[]).find((s) => !s.storyOnly)?.id : undefined;
 ---
-<Base title={project.data.showcase!.meta.title} description={project.data.showcase!.meta.description} image={project.data.cover?.src} navSection="/referenzen/">
+<Base title={project.data.showcase!.meta.title} description={project.data.showcase!.meta.description} image={project.data.cover?.src} navSection="/referenzen/" hasShowSequence={Boolean(seqSrc)}>
+  {seqSrc && <link slot="head" rel="preload" as="fetch" crossorigin="anonymous" href={seqSrc} />}
+  {seqSrc && seqFirst && <link slot="head" rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="low" href={`${seqSrc.replace(/\.json$/, '/')}${seqFirst}.fsb`} />}
   <CaseStudy project={Astro.props.project} />
 </Base>

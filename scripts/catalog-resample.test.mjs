@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { analyse, resample, placeDerived, DENSE_MAX, prepareLines, lineSample, stageSample, attach, CLEAR, DOT_MAX, dotDrones } from '../src/scripts/scenes/catalog-resample.js';
-import { linesFor, lineEdges, graph, noise } from './catalog-2d-lines.mjs';
+import { HINTS, linesFor, lineEdges, graph, noise } from './catalog-2d-lines.mjs';
 import { auditAll, failing } from './catalog-2d-audit.mjs';
 import { artForDrones, TWO_D_LIMIT, showArtPrice } from '../src/content/show-packages.ts';
 
@@ -51,6 +51,39 @@ test('2D: sichtbar n Drohnen (höchstens n, weniger als 1 % darunter), alle auf 
     }
   }
 });
+test('2D-Nachzeichnungen: gleichmäßige Abstände und keine Lichter abseits der Zielkontur bei 150 und 300 Drohnen', async () => {
+  const { catalogScene, flatVariant } = await import('../src/scripts/scenes/catalog.js');
+  // Lichter derselben Zieldichte haben bei 150 und 300 denselben Abstandsstreuungsmaßstab.
+  const limits = { diskokugel: 0.22, bierkrug: 0.15, biene: 0.15, elefant: 0.19, marienkaefer: 0.12, taube: 0.10 };
+  for (const [key, maxCV] of Object.entries(limits)) {
+    for (const n of [150, 300]) {
+      const { id } = flatVariant(key, n, 'SPARK');
+      const lines = read(`linien/${id}`);
+      assert.ok(lines.shape && !lines.anchor, `${key}: keine Nachzeichnung`);
+      const points = read(id).points.filter((_, i) => !(lines.drop ?? []).includes(i));
+      // Gegen die gezeichnete Kurve vor der Vereinfachung und Rundung der JSON-Datei messen.
+      const contour = HINTS[key].shape(points.map((p) => p.slice(0, 2)), points);
+      const tolerance = 0.02 * prepareLines(lines).size;
+      const { beats: [beat] } = await catalogScene(key, 'SPARK', n, '');
+      const lit = beat.pts.flatMap((p, j) => {
+        const pose = [...p.slice(0, 3), 1];
+        beat.live(p, j, 0, pose);
+        return pose[3] > 0.001 ? [pose] : [];
+      });
+      assert.ok(lit.length >= 100 && lit.length <= n, `${key}@${n}: ${lit.length} sichtbar`);
+      assert.equal(beat.pts.length, n, 'Flotte inklusive Reserve');
+      const off = lit.filter((p) => lineDistance(contour, p) > tolerance).length;
+      assert.equal(off, 0, `${key}@${n}: ${off} Lichter abseits der Zielkontur`);
+      const gaps = lit.map(([x, y], i) => Math.min(...lit.map(([a, b], j) =>
+        i === j ? Infinity : Math.hypot(x - a, y - b)
+      )));
+      const mean = gaps.reduce((sum, d) => sum + d, 0) / gaps.length;
+      const cv = Math.sqrt(gaps.reduce((sum, d) => sum + (d - mean) ** 2, 0) / gaps.length) / mean;
+      assert.ok(cv <= maxCV, `${key}@${n}: Abstands-CV ${cv.toFixed(3)} > ${maxCV}`);
+    }
+  }
+});
+
 test('2D-Ankermotive: Katalogpunkte bleiben exakt, neue Drohnen nur auf kurzen Ankerkanten, keine im Inneren einer Fläche', () => {
   for (const { key, v, pts } of flat) {
     const lines = read(`linien/${v.id}`);
@@ -119,7 +152,6 @@ test('Bühne: Reserve nur, wo auch die kleinsten Lichter die Linien nicht trenne
 const segDist = (q, A, B) => { const dx = B[0] - A[0], dy = B[1] - A[1], l2 = dx * dx + dy * dy || 1e-12, u = Math.max(0, Math.min(1, ((q[0] - A[0]) * dx + (q[1] - A[1]) * dy) / l2)); return Math.hypot(q[0] - A[0] - u * dx, q[1] - A[1] - u * dy); };
 
 test('2D: Artefakt-Prüfung der Szenen über alle Motive bei 100/200/300/399 (Zahl, Klumpen, Lücken, offene Enden, abseits)', async () => {
-  // (Runde 9: der Handschlag führte die Fingerkonturen hin und zurück; jetzt dedupliziert in catalog-actions.js)
   const bad = (await auditAll()).filter((r) => failing(r));
   assert.deepEqual(bad.map((r) => `${r.key}@${r.n}: sichtbar ${r.visible}, Klumpen ${r.clumps}, Lücken ${r.gaps}, offene Enden ${r.ends}, abseits ${r.off}`), []);
 });

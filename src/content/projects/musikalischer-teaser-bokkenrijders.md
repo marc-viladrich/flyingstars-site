@@ -39,8 +39,14 @@
     "category": "Musical · Maastricht",
     "kicker": "Musical · Maastricht · 2025/26",
     "titleLines": [
-      {"_key":"k_33d88d215fdcfe01e284","value":"Bokken"},
-      {"_key":"k_c720f2f8ddad20b89d9c","value":"rijders"}
+      {
+        "_key": "k_33d88d215fdcfe01e284",
+        "value": "Bokken"
+      },
+      {
+        "_key": "k_c720f2f8ddad20b89d9c",
+        "value": "rijders"
+      }
     ],
     "titleChars": 7,
     "tagline": "{{project.bokkenrijders-musical-2026.drones}} Drohnen spielen im Musical mit.",
@@ -118,7 +124,8 @@
           "alt": "Der Teufel",
           "caption": "Der Teufel"
         },
-        "_key": "k_3fafc607ad09eaf5b4ab"
+        "_key": "k_3fafc607ad09eaf5b4ab",
+        "scene": "b16"
       },
       {
         "kicker": "02 · Der Teaser",
@@ -129,7 +136,8 @@
           "alt": "Finale über der Bühne",
           "caption": "Finale über der Bühne"
         },
-        "_key": "k_0ec459d7bac2ec0d7a01"
+        "_key": "k_0ec459d7bac2ec0d7a01",
+        "scene": "qr"
       },
       {
         "kicker": "03 · Das Musical",
@@ -140,7 +148,8 @@
           "alt": "Totenkopf mit Zylinder",
           "caption": "Totenkopf mit Zylinder"
         },
-        "_key": "k_291b00dac6ccc6405326"
+        "_key": "k_291b00dac6ccc6405326",
+        "scene": "b01"
       },
       {
         "kicker": "04 · Die Herausforderung",
@@ -151,13 +160,18 @@
           "alt": "Das Publikum zückt die Handys",
           "caption": "Das Publikum zückt die Handys"
         },
-        "_key": "k_9560db4f03836fbf7224"
+        "_key": "k_9560db4f03836fbf7224",
+        "scene": "b09"
       }
     ],
     "formation": {
       "src": "/media/projekte/bokkenrijders/formation.json",
       "title": "Der Teufel, Drohne für Drohne.",
       "text": "Diese Punkte stammen aus unserer Original-Showdatei: alle {{project.bokkenrijders-musical-2026.drones}} Drohnen an ihrer echten Position, so wie das Publikum von unten auf den Kopf geschaut hat. Bewegt die Maus, er schaut euch hinterher."
+    },
+    "sequence": {
+      "src": "/media/projekte/bokkenrijders/showfolge.json",
+      "text": "Diese Bilder stammen aus unserer Showdatei des Musicals, Drohne für Drohne. Zwischen zwei Bildern fliegt jede Drohne von ihrem Platz im einen Bild zu ihrem Platz im nächsten."
     },
     "gallery": [
       {
@@ -202,24 +216,96 @@
       {
         "title": "Teaser 2025",
         "items": [
-          {"_key":"k_540ae166f7ae6c17fa92","value":"Schriftzug BOKKENRIJDERS"},
-          {"_key":"k_b350d869ae268df58653","value":"Wachsendes Unheil"},
-          {"_key":"k_eb3019393f47b7e1159d","value":"Der Teufel"},
-          {"_key":"k_46e1e745d39e9805ca8b","value":"Drei Bokkenrijders"},
-          {"_key":"k_de9dc0f977ec82b84a25","value":"Sternenhimmel"},
-          {"_key":"k_734c06b23c8ebec69e82","value":"„LOCATIE GEUSSELT“"},
-          {"_key":"k_a88a64ae13dbaaab5d0f","value":"QR-Code zum Ticketshop"}
+          {
+            "_key": "k_540ae166f7ae6c17fa92",
+            "value": "Schriftzug BOKKENRIJDERS"
+          },
+          {
+            "_key": "k_b350d869ae268df58653",
+            "value": "Wachsendes Unheil"
+          },
+          {
+            "_key": "k_eb3019393f47b7e1159d",
+            "value": "Der Teufel"
+          },
+          {
+            "_key": "k_46e1e745d39e9805ca8b",
+            "value": "Drei Bokkenrijders"
+          },
+          {
+            "_key": "k_de9dc0f977ec82b84a25",
+            "value": "Sternenhimmel"
+          },
+          {
+            "_key": "k_734c06b23c8ebec69e82",
+            "value": "„LOCATIE GEUSSELT“"
+          },
+          {
+            "_key": "k_a88a64ae13dbaaab5d0f",
+            "value": "QR-Code zum Ticketshop"
+          }
         ],
         "_key": "k_b2fb765812505baaa7b0"
       },
       {
         "title": "Musical 2026",
         "items": [
-          {"_key":"k_0db2601de4ed351b6074","value":"Totenkopf mit Zylinder"},
-          {"_key":"k_1dd0246128f9cc7e588f","value":"Bluttränen"},
-          {"_key":"k_f1ac4c049e6019aeddfa","value":"Schlagendes Herz"},
-          {"_key":"k_65797c6dcc8a7d175afa","value":"Funken und Sternenhimmel"},
-          {"_key":"k_906fa73ec80552065e7e","value":"Teufelskopf"}
+          {
+            "_key": "k_c4d7384e7d0e19ff8616",
+            "value": "Totenkopf mit Zylinder"
+          },
+          {
+            "_key": "k_68caf62abdb769aa521e",
+            "value": "Funkenherz"
+          },
+          {
+            "_key": "k_c9b62bf17b681d0c1ee0",
+            "value": "Schlagendes Herz"
+          },
+          {
+            "_key": "k_fc4fdfb737c44fe2e307",
+            "value": "Sternenfunkeln"
+          },
+          {
+            "_key": "k_aed62631697a3df40d0f",
+            "value": "Mondsichel und Sterne"
+          },
+          {
+            "_key": "k_9433a39b043bfea93fde",
+            "value": "Windwirbel"
+          },
+          {
+            "_key": "k_5f095c659202d2d9d9ed",
+            "value": "Herz mit weißer Spirale"
+          },
+          {
+            "_key": "k_46888fc2e41de12c9bd5",
+            "value": "Teufelskopf"
+          },
+          {
+            "_key": "k_99746057344844cd0379",
+            "value": "Reiter in Blau und Rosa"
+          },
+          {
+            "_key": "k_7cc1b2d3df42c3203539",
+            "value": "Flammen"
+          },
+          {
+            "_key": "k_26c49ef196179fa944f0",
+            "value": "Reiter in Blau und Rot"
+          },
+          {
+            "_key": "k_117d8c4fc886f1b6257f",
+            "value": "Bunter Lichtschweif"
+          },
+          {
+            "_key": "k_5542593854c54eeb6ba1",
+            "value": "Goldener Lichtschweif"
+          },
+          {
+            "_key": "k_81241e74813b18cea60d",
+            "value": "Schriftzug Bokkenrijders"
+          }
         ],
         "_key": "k_f4c817d48ace61d4bd4d"
       }

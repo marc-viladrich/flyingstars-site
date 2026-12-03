@@ -86,7 +86,7 @@ for (const locale of ['de', 'en', 'nl'] as const) {
    await expect(page).toHaveURL(url => url.pathname === pricing && url.searchParams.get('paket') === 'SPARK' && url.hash === '#anfrage');
 
    const form = page.locator('#inquiry-form');
-   for (const selector of ['[name=anlass][value=unternehmen]', '[name=paket][value=SPARK]', '[name=datum-offen]']) {
+   for (const selector of ['[name=anlass][value=unternehmen]', '[name=art][value="2d"]', '[name=datum-offen]']) {
     const option = form.locator(selector);
     await option.press('Space');
     await expect(option).toBeChecked();
@@ -107,7 +107,7 @@ for (const locale of ['de', 'en', 'nl'] as const) {
    expect(submitted?.get('name')).toBe('Müller & Söhne');
    expect(submitted?.get('ort')).toBe('Köln & Düsseldorf');
    expect(submitted?.get('message')).toBe('Eine Show + Musik, 50% Herzen <3');
-   expect(submitted?.get('paket')).toBe('SPARK');
+   expect(submitted?.get('art')).toBe('2d');
    expect(submitted?.has('form-duration')).toBe(false);
   });
  });

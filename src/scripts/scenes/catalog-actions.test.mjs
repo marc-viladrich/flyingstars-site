@@ -2,7 +2,7 @@ import '../../../scripts/show-node-env.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {catalogScene,CATALOG} from './catalog.js';
+import {catalogScene,CATALOG,flatVariant} from './catalog.js';
 import {glassGroups} from './catalog-actions.js';
 const pose=(b,t)=>b.pts.map((p,j)=>{const o=[...p.slice(0,3),1];b.live(p,j,t,o);return o;});
 for(const key of ['smiley','handschlag','konfetti','anstossen']) {
@@ -46,6 +46,8 @@ test('glasses clink: both stay lit, swing apart and back to touching rims, never
   if(v.points===108) {assert.ok(left.has(54));assert.ok(right.has(67));}
   const b=(await catalogScene('anstossen','SPARK',v.points,'')).beats[0];
   // Runde 7: die Drohnen sind neu abgetastet; jede gehört über ihren Elternpunkt (b.parents) zum Glas oder zu den Funken
+  const source = flatVariant('anstossen', v.points, 'SPARK');
+  if (source.id !== v.id) ({left,right,sparks}=glassGroups(JSON.parse(await readFile(new URL(`../../../public/media/katalog/${source.id}.json`,import.meta.url)))));
   const lift=(idx)=>new Set(b.pts.flatMap((_,j)=>j<b.parents.length&&idx.has(b.parents[j])?[j]:[]));
   ({left,right,sparks}={left:lift(left),right:lift(right),sparks:lift(sparks)});
   const cx=(o,idx)=>[...idx].reduce((s,j)=>s+o[j][0],0)/idx.size, gap=(o)=>cx(o,right)-cx(o,left), rest=gap(pose(b,0));
@@ -59,7 +61,7 @@ test('glasses clink: both stay lit, swing apart and back to touching rims, never
 test('pull precedes confetti, barrel stays still and all hidden drones move continuously',async()=>{
  for(const v of CATALOG.konfetti.variants){const b=(await catalogScene('konfetti','SPARK',v.points,'')).beats[0];
  const start=pose(b,0),pulled=pose(b,1.5),fired=pose(b,4.5);
- const hidden=start.flatMap((p,j)=>p[3]===0?[j]:[]);assert.ok(hidden.length>10);
+ const hidden=start.flatMap((p,j)=>p[3]===0&&j<b.parents.length?[j]:[]);assert.ok(hidden.length>10);
  for(const j of hidden){assert.equal(pulled[j][3],0);assert.equal(fired[j][3],1);}
  assert.ok(pulled.some((p,j)=>p[3]>0&&Math.abs(p[1]-start[j][1])>.1),'trigger pulled');
  assert.ok(start.filter((p,j)=>p[3]>0&&p.slice(0,3).every((x,k)=>x===fired[j][k])).length>20,'barrel stable');

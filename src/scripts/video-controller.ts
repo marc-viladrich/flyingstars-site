@@ -29,7 +29,7 @@ export function createPlayback(video: HTMLVideoElement, { source, onState = () =
       let assigned = false;
       if (!video.src) {
         const src = await source();
-        if (!current()) return;
+        if (!current() || !src) return;
         video.src = src;
         assigned = true;
       }
@@ -49,10 +49,12 @@ export function createPlayback(video: HTMLVideoElement, { source, onState = () =
         resumeAt = 0;
       }
       if (disposed || !desired || request !== generation) return;
-      return video.play();
-    }).then(() => {
+      await video.play();
+      return true;
+    }).then(started => {
       if (disposed || !desired || request !== generation) { if (!desired || disposed) video.pause(); return; }
-      pending = false; playing = true; onState(true);
+      pending = false;
+      if (started) { playing = true; onState(true); }
     }).catch(reason => {
       if (request !== generation || disposed) return;
       // A decoder rejection is a media failure. Autoplay denial/AbortError must

@@ -1,7 +1,5 @@
 import { localeFromPath, localeFormat } from '../../i18n/routing.mjs';
 const formatLocale = localeFormat(localeFromPath(location.pathname));
-import { t } from '../../i18n/ui.mjs';
-import { mountFormation } from '../../scripts/formation-play.js';
 // FlyingStars project pages: count-up numbers, scrollytelling, the real formation to play with, film reel
 // Adapted from the client-supplied reference; no third-party runtime requests.
 (() => {
@@ -66,5 +64,12 @@ import { mountFormation } from '../../scripts/formation-play.js';
   // the formation: real drone positions read from the footage, or taken from the show file (then with real depth as
   // 7th value) – they take off when the section comes into view
   const cv = document.querySelector("canvas[data-formation]");
-  if (cv) mountFormation(cv, { tally: document.querySelector("[data-tally]"), replay: document.querySelector("[data-replay]"), pause: document.querySelector("[data-formation-pause]"), copy: cv.parentElement.querySelector(".c-play-copy") });
+  if (cv) import('../../scripts/formation-play.js').then(({ mountFormation }) => {
+    mountFormation(cv, {
+      tally: document.querySelector("[data-tally]"),
+      replay: document.querySelector("[data-replay]"),
+      pause: document.querySelector("[data-formation-pause]"),
+      copy: cv.parentElement.querySelector(".c-play-copy"),
+    });
+  });
 })();

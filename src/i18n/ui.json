@@ -419,6 +419,181 @@
     "en": "Pause animation",
     "nl": "Animatie pauzeren"
   },
+  "casestudy.seqDescriptionShow": {
+    "de": "Die Show als Animation aus den Originaldaten der Drohnen, {n} Bilder nacheinander: {list}.",
+    "en": "The show as an animation from the drones' original flight data, {n} pictures in sequence: {list}.",
+    "nl": "De show als animatie uit de originele vluchtgegevens van de drones, {n} beelden na elkaar: {list}."
+  },
+  "casestudy.seqDescriptionFilm": {
+    "de": "Die Show als Animation, nachgebaut aus dem Showfilm, {n} Bilder nacheinander: {list}.",
+    "en": "The show as an animation, rebuilt from the show film, {n} pictures in sequence: {list}.",
+    "nl": "De show als animatie, nagebouwd uit de showfilm, {n} beelden na elkaar: {list}."
+  },
+  "mail.confirm.subject": {
+    "de": "Eure Anfrage bei FlyingStars",
+    "en": "Your enquiry with FlyingStars",
+    "nl": "Jullie aanvraag bij FlyingStars"
+  },
+  "mail.confirm.preheader": {
+    "de": "Danke! Wir melden uns innerhalb von maximal 48 Stunden bei euch zurück.",
+    "en": "Thank you! We will get back to you within 48 hours at the latest.",
+    "nl": "Bedankt! We nemen binnen uiterlijk 48 uur contact met jullie op."
+  },
+  "mail.confirm.kicker": {
+    "de": "Eure Anfrage",
+    "en": "Your enquiry",
+    "nl": "Jullie aanvraag"
+  },
+  "mail.confirm.headline": {
+    "de": "Chopper freut sich darauf, euch *kennenzulernen*!",
+    "en": "Chopper is looking forward to *meeting you*!",
+    "nl": "Chopper kijkt ernaar uit om jullie te *leren kennen*!"
+  },
+  "mail.confirm.chopperAlt": {
+    "de": "Chopper, unser Bürohund, als Drohnenformation mit Propeller",
+    "en": "Chopper, our office dog, as a drone formation with a propeller",
+    "nl": "Chopper, onze kantoorhond, als droneformatie met propeller"
+  },
+  "mail.confirm.greeting": {
+    "de": "Hallo {name}, danke für eure Anfrage!",
+    "en": "Hi {name}, thank you for your enquiry!",
+    "nl": "Hallo {name}, bedankt voor jullie aanvraag!"
+  },
+  "mail.confirm.greetingNoName": {
+    "de": "Danke für eure Anfrage!",
+    "en": "Thank you for your enquiry!",
+    "nl": "Bedankt voor jullie aanvraag!"
+  },
+  "mail.confirm.text": {
+    "de": "Wir haben sie erhalten und melden uns innerhalb von maximal 48 Stunden bei euch zurück.",
+    "en": "We've received it and will get back to you within 48 hours at the latest.",
+    "nl": "We hebben hem ontvangen en nemen binnen uiterlijk 48 uur contact met jullie op."
+  },
+  "mail.confirm.summary": {
+    "de": "Das habt ihr uns geschickt",
+    "en": "What you sent us",
+    "nl": "Dit hebben jullie ons gestuurd"
+  },
+  "mail.confirm.occasion": {
+    "de": "Anlass",
+    "en": "Occasion",
+    "nl": "Gelegenheid"
+  },
+  "mail.confirm.date": {
+    "de": "Datum",
+    "en": "Date",
+    "nl": "Datum"
+  },
+  "mail.confirm.dateOpen": {
+    "de": "noch offen",
+    "en": "not fixed yet",
+    "nl": "nog open"
+  },
+  "mail.confirm.show": {
+    "de": "Show",
+    "en": "Show",
+    "nl": "Show"
+  },
+  "mail.confirm.drones": {
+    "de": "{n} Drohnen",
+    "en": "{n} drones",
+    "nl": "{n} drones"
+  },
+  "mail.confirm.budget": {
+    "de": "Budget",
+    "en": "Budget",
+    "nl": "Budget"
+  },
+  "mail.confirm.extras": {
+    "de": "Extras",
+    "en": "Extras",
+    "nl": "Extra's"
+  },
+  "mail.confirm.name": {
+    "de": "Name",
+    "en": "Name",
+    "nl": "Naam"
+  },
+  "mail.confirm.email": {
+    "de": "E-Mail",
+    "en": "Email",
+    "nl": "E-mail"
+  },
+  "mail.confirm.phone": {
+    "de": "Telefon",
+    "en": "Phone",
+    "nl": "Telefoon"
+  },
+  "mail.confirm.company": {
+    "de": "Firma",
+    "en": "Company",
+    "nl": "Bedrijf"
+  },
+  "mail.confirm.place": {
+    "de": "Ort",
+    "en": "Location",
+    "nl": "Locatie"
+  },
+  "mail.confirm.logo": {
+    "de": "Logo",
+    "en": "Logo",
+    "nl": "Logo"
+  },
+  "mail.confirm.message": {
+    "de": "Eure Nachricht",
+    "en": "Your message",
+    "nl": "Jullie bericht"
+  },
+  "mail.confirm.guideValue": {
+    "de": "Richtwert",
+    "en": "indicative",
+    "nl": "indicatief"
+  },
+  "mail.confirm.until": {
+    "de": "Bis wir uns melden",
+    "en": "Until we get back to you",
+    "nl": "Tot we contact opnemen"
+  },
+  "mail.confirm.callQ": {
+    "de": "Lieber gleich sprechen?",
+    "en": "Rather talk right away?",
+    "nl": "Liever meteen praten?"
+  },
+  "mail.confirm.callLink": {
+    "de": "Termin für ein Videogespräch wählen",
+    "en": "Pick a time for a video call",
+    "nl": "Kies een moment voor een videogesprek"
+  },
+  "mail.confirm.refsQ": {
+    "de": "Lust auf Inspiration?",
+    "en": "Looking for inspiration?",
+    "nl": "Zin in inspiratie?"
+  },
+  "mail.confirm.refsLink": {
+    "de": "Shows ansehen, die wir schon geflogen sind",
+    "en": "See shows we've already flown",
+    "nl": "Bekijk shows die we al hebben gevlogen"
+  },
+  "mail.confirm.questions": {
+    "de": "Fragen oder etwas vergessen? Antwortet einfach auf diese Mail oder ruft uns an:",
+    "en": "Questions, or forgot something? Just reply to this email or give us a call:",
+    "nl": "Vragen of iets vergeten? Beantwoord gewoon deze mail of bel ons:"
+  },
+  "mail.confirm.imprint": {
+    "de": "Impressum",
+    "en": "Legal notice",
+    "nl": "Colofon"
+  },
+  "mail.confirm.privacy": {
+    "de": "Datenschutz",
+    "en": "Privacy",
+    "nl": "Privacy"
+  },
+  "mail.confirm.why": {
+    "de": "Ihr bekommt diese Mail, weil auf {site} mit dieser Adresse eine Anfrage gestellt wurde. Wart ihr das nicht? Dann könnt ihr sie einfach ignorieren.",
+    "en": "You're receiving this email because an enquiry was made on {site} with this address. Wasn't you? Then you can simply ignore it.",
+    "nl": "Jullie ontvangen deze mail omdat er op {site} met dit adres een aanvraag is gedaan. Waren jullie dat niet? Dan kunnen jullie hem gewoon negeren."
+  },
   "casestudy.theShowIn": {
     "de": "Die Show in",
     "en": "The show in",
@@ -448,6 +623,21 @@
     "de": "{v0} Drohnen",
     "en": "{v0} drones",
     "nl": "{v0} drones"
+  },
+  "case.filmHeading": {
+    "de": "Der Showfilm.",
+    "en": "The show film.",
+    "nl": "De showfilm."
+  },
+  "youtube.play": {
+    "de": "Video abspielen",
+    "en": "Play video",
+    "nl": "Video afspelen"
+  },
+  "youtube.note": {
+    "de": "Mit dem Klick lädt YouTube das Video im erweiterten Datenschutzmodus. Dabei werden Daten an Google übertragen.",
+    "en": "Clicking loads the video from YouTube in privacy-enhanced mode. Data is transferred to Google in the process.",
+    "nl": "Met de klik laadt YouTube de video in de privacyvriendelijke modus. Daarbij worden gegevens naar Google verzonden."
   },
   "case.valueDronesValue": {
     "de": "{v0} Drohnen {v1}",
@@ -553,6 +743,21 @@
     "de": "Welches Paket?",
     "en": "Which package?",
     "nl": "Welk pakket?"
+  },
+  "contactform.drones": {
+    "de": "Anzahl Drohnen",
+    "en": "Number of drones",
+    "nl": "Aantal drones"
+  },
+  "contactform.dronesRange": {
+    "de": "Bitte eine Zahl zwischen {min} und {max} angeben.",
+    "en": "Please enter a number between {min} and {max}.",
+    "nl": "Vul een getal tussen {min} en {max} in."
+  },
+  "contactform.budget": {
+    "de": "Budget",
+    "en": "Budget",
+    "nl": "Budget"
   },
   "contactform.optional": {
     "de": "optional",
@@ -1310,9 +1515,9 @@
     "nl": "Meerdere feedbackrondes"
   },
   "packageDetails.showVideoRawFootage": {
-    "de": "Video der Show (Rohaufnahmen)",
-    "en": "Show video, raw footage",
-    "nl": "Video van de show, ruwe beelden"
+    "de": "Foto- & Videomaterial der Show",
+    "en": "Photo & video footage of the show",
+    "nl": "Foto- en videomateriaal van de show"
   },
   "packageDetails.advanceSiteVisitOnRequest": {
     "de": "Auf Wunsch Vor-Ort-Termin vorab",
@@ -1505,19 +1710,19 @@
     "nl": "Toeslag naar werkzaamheden"
   },
   "packageDetails.rawFootage": {
-    "de": "Rohaufnahmen",
-    "en": "Raw footage",
-    "nl": "Ruwe beelden"
+    "de": "Foto- & Videomaterial",
+    "en": "Photo & video footage",
+    "nl": "Foto- en videomateriaal"
   },
   "packageDetails.rawFootageFilmedByCameraDrone": {
-    "de": "Rohaufnahmen mit Kameradrohne",
-    "en": "Raw footage filmed by camera drone",
-    "nl": "Ruwe opnamen met cameradrone"
+    "de": "Ungeschnittenes Foto- & Videomaterial",
+    "en": "Uncut photo & video footage",
+    "nl": "Ongemonteerd foto- en videomateriaal"
   },
   "packageDetails.footageForYourAftermovieAndSocialMedia": {
-    "de": "Material für Aftermovie und Social Media.",
-    "en": "Footage for your aftermovie and social media.",
-    "nl": "Beelden voor de aftermovie en social media."
+    "de": "Ungeschnittene Aufnahmen von Kameradrohne und Bodenkameras, Material für euer Aftermovie und Social Media.",
+    "en": "Uncut footage from a camera drone and ground cameras, material for your aftermovie and social media.",
+    "nl": "Ongemonteerde opnamen van een cameradrone en grondcamera’s, materiaal voor jullie aftermovie en social media."
   },
   "packageDetails.900IncludedInOdyssey": {
     "de": "{filmPrice}, bei {filmIncluded} inklusive",
@@ -1563,6 +1768,21 @@
     "de": "Schweiz",
     "en": "Switzerland",
     "nl": "Zwitserland"
+  },
+  "packageDetails.international": {
+    "de": "Außerhalb Europas",
+    "en": "Outside Europe",
+    "nl": "Buiten Europa"
+  },
+  "packageDetails.showsOutsideTheEu": {
+    "de": "Shows außerhalb Europas",
+    "en": "Shows outside Europe",
+    "nl": "Shows buiten Europa"
+  },
+  "packageDetails.permitsAndCustomsNonEu": {
+    "de": "Anreise, Genehmigungen und Zoll für unsere Flotte bei Shows außerhalb Europas.",
+    "en": "Travel, permits and customs for our fleet at shows outside Europe.",
+    "nl": "Reis, vergunningen en douane voor onze vloot bij shows buiten Europa."
   },
   "packageDetails.showsInSwitzerland": {
     "de": "Shows in der Schweiz",
@@ -1643,6 +1863,21 @@
     "de": "Aus dem Orbit landet die Rakete auf dem Mond, die Flagge weht",
     "en": "The rocket leaves orbit and lands on the moon, a flag flies",
     "nl": "De raket verlaat de baan en landt op de maan, de vlag wappert"
+  },
+  "showConfigurator.rocketStagesSeparate": {
+    "de": "Die Rakete startet, Booster und Unterstufe fallen ab",
+    "en": "The rocket lifts off, boosters and lower stage fall away",
+    "nl": "De raket stijgt op, boosters en onderste trap vallen af"
+  },
+  "showConfigurator.rocket3dStagesSeparate": {
+    "de": "Die Rakete als Körper startet, die Stufen trennen sich",
+    "en": "The rocket in 3D lifts off, its stages separate",
+    "nl": "De raket in 3D stijgt op, de trappen scheiden zich"
+  },
+  "showConfigurator.rocketBecomesSatellite": {
+    "de": "Start und Stufentrennung, die Oberstufe wird zum Satelliten",
+    "en": "Lift-off and stage separation, the upper stage becomes a satellite",
+    "nl": "Lancering en trapscheiding, de bovenste trap wordt een satelliet"
   },
   "showConfigurator.exampleLogoWithLightSkating": {
     "de": "Beispiel-Logo mit Lichtlauf",
@@ -1993,6 +2228,121 @@
     "de": "Ein Drache steigt auf, kreist und speit ein Feuerwerk",
     "en": "A dragon rises, circles and breathes fireworks",
     "nl": "Een draak stijgt op, cirkelt en spuwt vuurwerk"
+  },
+  "showConfigurator.showclip.equalizer": {
+    "de": "Equalizer",
+    "en": "Equalizer",
+    "nl": "Equalizer"
+  },
+  "showConfigurator.showclip.equalizer2d": {
+    "de": "Ein Equalizer aus Licht, die Balken springen im Takt",
+    "en": "An equalizer made of light, its bars jump to the beat",
+    "nl": "Een equalizer van licht, de balken springen op de maat"
+  },
+  "showConfigurator.showclip.equalizer3d": {
+    "de": "Der Equalizer in 3D, die Balken springen im Takt",
+    "en": "The equalizer in 3D, its bars jump to the beat",
+    "nl": "De equalizer in 3D, de balken springen op de maat"
+  },
+  "showConfigurator.showclip.equalizerStory": {
+    "de": "Die Musik wird sichtbar: Balken im Takt, ein Lichtpuls läuft darüber",
+    "en": "The music becomes visible: bars on the beat, a pulse of light runs across",
+    "nl": "De muziek wordt zichtbaar: balken op de maat, een lichtpuls loopt erover"
+  },
+  "showConfigurator.showclip.dragonCaption": {
+    "de": "Ein Drache windet sich in 3D durch den Himmel",
+    "en": "A dragon winds its way through the sky in 3D",
+    "nl": "Een draak kronkelt in 3D door de lucht"
+  },
+  "showConfigurator.showclip.dino": {
+    "de": "Dinosaurier",
+    "en": "Dinosaur",
+    "nl": "Dinosaurus"
+  },
+  "showConfigurator.showclip.dinoCaption": {
+    "de": "Ein Dinosaurierkopf reißt das Maul auf",
+    "en": "A dinosaur head opens its jaws wide",
+    "nl": "Een dinosauruskop spert zijn bek open"
+  },
+  "showConfigurator.showclip.owl": {
+    "de": "Eulenaugen",
+    "en": "Owl eyes",
+    "nl": "Uilenogen"
+  },
+  "showConfigurator.showclip.owlCaption": {
+    "de": "Eulenaugen leuchten auf, das Gesicht folgt",
+    "en": "Owl eyes light up, then the face appears",
+    "nl": "Uilenogen lichten op, het gezicht volgt"
+  },
+  "showConfigurator.showclip.jellyfish": {
+    "de": "Quallen",
+    "en": "Jellyfish",
+    "nl": "Kwallen"
+  },
+  "showConfigurator.showclip.jellyfishCaption": {
+    "de": "Zwei Quallen schweben durch den Nachthimmel",
+    "en": "Two jellyfish drift through the night sky",
+    "nl": "Twee kwallen zweven door de nachtlucht"
+  },
+  "showConfigurator.showclip.ledWall": {
+    "de": "LED-Wand",
+    "en": "LED wall",
+    "nl": "LED-wand"
+  },
+  "showConfigurator.showclip.ledWallCaption": {
+    "de": "Die Drohnen stehen als Raster und werden zum Bildschirm: Farbflächen, dann ein Gesicht",
+    "en": "The drones hold a grid and become a screen: colour fields, then a face",
+    "nl": "De drones staan als raster en worden een scherm: kleurvlakken, dan een gezicht"
+  },
+  "showConfigurator.showclip.tiger": {
+    "de": "Tigeraugen",
+    "en": "Tiger eyes",
+    "nl": "Tijgerogen"
+  },
+  "showConfigurator.showclip.tigerCaption": {
+    "de": "Tigeraugen öffnen sich, Licht zeichnet das Gesicht",
+    "en": "Tiger eyes open, light draws the face",
+    "nl": "Tijgerogen gaan open, licht tekent het gezicht"
+  },
+  "showConfigurator.showclip.portraits": {
+    "de": "Porträts",
+    "en": "Portraits",
+    "nl": "Portretten"
+  },
+  "showConfigurator.showclip.portraitsCaption": {
+    "de": "Zwei Porträts als Lichtbild, gezeichnet nur mit Helligkeit",
+    "en": "Two portraits in light, drawn with brightness alone",
+    "nl": "Twee portretten in licht, alleen met helderheid getekend"
+  },
+  "showConfigurator.showclip.rider": {
+    "de": "Reiter",
+    "en": "Rider",
+    "nl": "Ruiter"
+  },
+  "showConfigurator.showclip.riderCaption": {
+    "de": "Ein Kapuzenreiter aus unserer Bokkenrijders-Show",
+    "en": "A hooded rider from our Bokkenrijders show",
+    "nl": "Een ruiter met kap uit onze Bokkenrijders-show"
+  },
+  "showConfigurator.showclip.flames": {
+    "de": "Flammen",
+    "en": "Flames",
+    "nl": "Vlammen"
+  },
+  "showConfigurator.showclip.flamesCaption": {
+    "de": "Flammen lodern über die ganze Breite",
+    "en": "Flames blaze across the whole sky",
+    "nl": "Vlammen laaien over de hele breedte"
+  },
+  "showConfigurator.showclip.moon": {
+    "de": "Mond und Sterne",
+    "en": "Moon and stars",
+    "nl": "Maan en sterren"
+  },
+  "showConfigurator.showclip.moonCaption": {
+    "de": "Eine Mondsichel, um sie funkeln Sterne",
+    "en": "A crescent moon with stars twinkling around it",
+    "nl": "Een maansikkel met fonkelende sterren eromheen"
   },
   "showConfigurator.dragonRiseCaption": {
     "de": "Ein Drache steigt in 3D auf, die Flügel schlagen",
@@ -2519,6 +2869,16 @@
     "en": "Text in the sky: {v0}",
     "nl": "Tekst aan de hemel: {v0}"
   },
+  "contact.checkingForSpam": {
+    "de": "Spam-Prüfung läuft …",
+    "en": "Checking for spam…",
+    "nl": "Spamcontrole loopt…"
+  },
+  "contact.turnstileRetry": {
+    "de": "Die Spam-Prüfung konnte nicht abgeschlossen werden. Klickt zum Wiederholen erneut auf „Anfrage senden“.",
+    "en": "The spam check could not be completed. Select “Send enquiry” to try again.",
+    "nl": "De spamcontrole kon niet worden afgerond. Kies opnieuw ‘Aanvraag versturen’ om het nog eens te proberen."
+  },
   "contact.sending": {
     "de": "Wird gesendet …",
     "en": "Sending …",
@@ -2798,6 +3158,16 @@
     "de": "…und landet auf dem Mond. Flagge gehisst!",
     "en": "…and lands on the moon. Flag raised!",
     "nl": "…en landt op de maan. De vlag is gehesen!"
+  },
+  "showScenes.rocketIgnition": {
+    "de": "Zündung: die Rakete hebt ab, Booster und Unterstufe fallen ab",
+    "en": "Ignition: the rocket lifts off, boosters and lower stage fall away",
+    "nl": "Ontsteking: de raket stijgt op, boosters en onderste trap vallen af"
+  },
+  "showScenes.upperStageBecomesSatellite": {
+    "de": "Die Oberstufe zerlegt sich und wird zum Satelliten",
+    "en": "The upper stage comes apart and becomes a satellite",
+    "nl": "De bovenste trap valt uiteen en wordt een satelliet"
   },
   "showScenes.becomesARingOfLightIn3d": {
     "de": "…wird zu einem Ring aus Licht in 3D",
@@ -4352,9 +4722,9 @@
     "nl": "Express"
   },
   "preise.up.film": {
-    "de": "Foto & Video",
-    "en": "Photo & video",
-    "nl": "Foto & video"
+    "de": "Foto- & Videomaterial",
+    "en": "Photo & video footage",
+    "nl": "Foto- en videomateriaal"
   },
   "preise.up.kontrollzone": {
     "de": "Sondergenehmigung",
@@ -4367,9 +4737,14 @@
     "nl": "Uitgebreide ondersteuning bij instanties"
   },
   "preise.up.schweiz": {
-    "de": "International",
-    "en": "International",
-    "nl": "Internationaal"
+    "de": "Schweiz",
+    "en": "Switzerland",
+    "nl": "Zwitserland"
+  },
+  "preise.up.international": {
+    "de": "Außerhalb Europas",
+    "en": "Outside Europe",
+    "nl": "Buiten Europa"
   },
   "preise.up.indoor": {
     "de": "Indoor",
@@ -4382,9 +4757,9 @@
     "nl": "Planning in minder dan 14 dagen"
   },
   "preise.upDesc.film": {
-    "de": "Rohaufnahmen von Drohnen- und Bodenkameras",
-    "en": "Raw footage from drone and ground cameras",
-    "nl": "Ruwe opnamen van drone- en grondcamera's"
+    "de": "Ungeschnittene Aufnahmen von Drohnen- und Bodenkameras",
+    "en": "Uncut footage from drone and ground cameras",
+    "nl": "Ongemonteerde opnamen van drone- en grondcamera’s"
   },
   "preise.upDesc.kontrollzone": {
     "de": "Für Kontrollzonen wie (Flug-)Häfen und Menschenmengen",
@@ -4397,9 +4772,14 @@
     "nl": "Wij nemen de volledige communicatie over"
   },
   "preise.upDesc.schweiz": {
-    "de": "Flug in Nicht-EU-Ländern",
-    "en": "Flights in non-EU countries",
-    "nl": "Vlucht in niet-EU-landen"
+    "de": "BAZL-Antrag und Zoll für unsere Flotte",
+    "en": "FOCA application and customs for our fleet",
+    "nl": "BAZL-aanvraag en douane voor onze vloot"
+  },
+  "preise.upDesc.international": {
+    "de": "Shows mit Fernanreise, etwa in Übersee",
+    "en": "Shows with long-haul travel, such as overseas",
+    "nl": "Shows met een verre reis, bijvoorbeeld overzee"
   },
   "preise.upDesc.indoor": {
     "de": "Wir holen den Himmel rein",
@@ -4415,6 +4795,11 @@
     "de": "nach Anfrage",
     "en": "on request",
     "nl": "op aanvraag"
+  },
+  "preise.upPrice.included": {
+    "de": "inklusive",
+    "en": "included",
+    "nl": "inbegrepen"
   },
   "preise.summaryIndividual": {
     "de": "Unsere Show: {drones} Drohnen, {price} netto (Preis laut Konfigurator)",
@@ -4782,9 +5167,9 @@
     "nl": "Door snellere vergunningsprocedures kunnen we het proces versnellen."
   },
   "preise.x.film.title": {
-    "de": "Foto & Video",
-    "en": "Photo & video",
-    "nl": "Foto & video"
+    "de": "Foto- & Videomaterial",
+    "en": "Photo & video footage",
+    "nl": "Foto- en videomateriaal"
   },
   "preise.x.film.sub": {
     "de": "Hält den Moment fest",
@@ -4792,9 +5177,9 @@
     "nl": "Legt het moment vast"
   },
   "preise.x.film.text": {
-    "de": "Kameradrohne und Bodenkameras sammeln Rohaufnahmen für Aftermovies.",
-    "en": "A camera drone and ground cameras collect raw footage for aftermovies.",
-    "nl": "Een cameradrone en grondcamera's verzamelen ruwe opnamen voor aftermovies."
+    "de": "Kameradrohne und Bodenkameras liefern ungeschnittenes Material für euer Aftermovie.",
+    "en": "A camera drone and ground cameras deliver uncut footage for your aftermovie.",
+    "nl": "Een cameradrone en grondcamera’s leveren ongemonteerd materiaal voor jullie aftermovie."
   },
   "preise.x.film.price": {
     "de": "{price} (netto)",
@@ -4832,24 +5217,49 @@
     "nl": "Wij nemen de volledige communicatie met alle benodigde instanties en overheden over."
   },
   "preise.x.schweiz.title": {
-    "de": "International",
-    "en": "International",
-    "nl": "Internationaal"
+    "de": "Schweiz",
+    "en": "Switzerland",
+    "nl": "Zwitserland"
   },
   "preise.x.schweiz.sub": {
+    "de": "Shows in der Schweiz",
+    "en": "Shows in Switzerland",
+    "nl": "Shows in Zwitserland"
+  },
+  "preise.x.schweiz.text": {
+    "de": "BAZL-Antrag und Zollabwicklung für unsere Flotte.",
+    "en": "FOCA application and customs clearance for our fleet.",
+    "nl": "BAZL-aanvraag en douaneafhandeling voor onze vloot."
+  },
+  "preise.x.international.title": {
+    "de": "Außerhalb Europas",
+    "en": "Outside Europe",
+    "nl": "Buiten Europa"
+  },
+  "preise.x.international.sub": {
     "de": "Überall auf der Welt",
     "en": "Anywhere in the world",
     "nl": "Overal ter wereld"
   },
-  "preise.x.schweiz.text": {
-    "de": "Genehmigungen und Zoll für unsere Flotte in Nicht-EU-Ländern.",
-    "en": "Permits and customs for our fleet in non-EU countries.",
-    "nl": "Vergunningen en douane voor onze vloot in niet-EU-landen."
+  "preise.x.international.text": {
+    "de": "Anreise, Genehmigungen und Zoll für unsere Flotte bei Shows außerhalb Europas.",
+    "en": "Travel, permits and customs for our fleet at shows outside Europe.",
+    "nl": "Reis, vergunningen en douane voor onze vloot bij shows buiten Europa."
   },
   "preise.x.effort": {
     "de": "Aufpreis nach Aufwand",
     "en": "Surcharge based on scope",
     "nl": "Meerprijs op basis van omvang"
+  },
+  "preise.x.request": {
+    "de": "Preis auf Anfrage",
+    "en": "Price on request",
+    "nl": "Prijs op aanvraag"
+  },
+  "preise.x.surcharge": {
+    "de": "Aufpreis {price} (netto)",
+    "en": "Surcharge {price} (excluding VAT)",
+    "nl": "Meerprijs {price} (exclusief btw)"
   },
   "preise.contactKicker": {
     "de": "Drohnenshow buchen & Kosten klären",
@@ -5590,5 +6000,125 @@
   "cornerstone.feuerwerk.photoMark": {"de": "Ein rotes Markenzeichen aus Drohnen am Abendhimmel.", "en": "A red brand mark made of drones in the evening sky.", "nl": "Een rood merkteken van drones aan de avondhemel."},
   "cornerstone.feuerwerk.photoLettering": {"de": "Der Schriftzug PKE aus blauen Drohnen vor Wolken.", "en": "The letters PKE formed by blue drones against clouds.", "nl": "De letters PKE gevormd door blauwe drones tegen de wolken."},
   "cornerstone.feuerwerk.photoAnniversary": {"de": "Der Schriftzug „seit 1826“ aus weißen Drohnen in der Dämmerung.", "en": "The words “seit 1826” (since 1826) formed by white drones at dusk.", "nl": "De woorden ‘seit 1826’ (sinds 1826) gevormd door witte drones in de schemering."},
-  "cornerstone.feuerwerk.photoAdsCaption": {"de": "Markenzeichen, Schriftzug und Jubiläum am Himmel.", "en": "A brand mark, lettering and an anniversary in the sky.", "nl": "Een merkteken, een woordmerk en een jubileum aan de hemel."}
+  "cornerstone.feuerwerk.photoAdsCaption": {"de": "Markenzeichen, Schriftzug und Jubiläum am Himmel.", "en": "A brand mark, lettering and an anniversary in the sky.", "nl": "Een merkteken, een woordmerk en een jubileum aan de hemel."},
+  "contactAPI.dronesForArt": {
+    "de": "Eine {art} braucht mindestens {n} Drohnen.",
+    "en": "A {art} needs at least {n} drones.",
+    "nl": "Een {art} heeft minstens {n} drones nodig."
+  },
+  "contactform.artRequired": {
+    "de": "Bitte wählt eine Art der Show, gern auch „Weiß ich noch nicht“.",
+    "en": "Please choose a type of show, or “Not sure yet”.",
+    "nl": "Kies een soort show, of „Dat weten we nog niet“."
+  },
+  "contactform.guidePrice": {
+    "de": "Richtpreis für eine {art} mit {n} Drohnen: {price} netto, zzgl. Anfahrt.",
+    "en": "Guide price for a {art} with {n} drones: {price} net, plus travel.",
+    "nl": "Richtprijs voor een {art} met {n} drones: {price} netto, exclusief reiskosten."
+  },
+  "contactform.guidePriceIncluded": {
+    "de": "Inklusive {price} für {name}.",
+    "en": "Including {price} for {name}.",
+    "nl": "Inclusief {price} voor {name}."
+  },
+  "contactform.guidePriceSwiss": {
+    "de": "Inklusive {price} Aufpreis für die Schweiz.",
+    "en": "Including a {price} surcharge for Switzerland.",
+    "nl": "Inclusief {price} toeslag voor Zwitserland."
+  },
+  "contactform.guidePriceFilmIncluded": {
+    "de": "Foto- & Videomaterial ist bei 3D+ inklusive.",
+    "en": "Photo & video footage is included with 3D+.",
+    "nl": "Foto- en videomateriaal is inbegrepen bij 3D+."
+  },
+  "contactform.guidePriceSameUpTo": {
+    "de": "Derselbe Preis gilt bis {n} Drohnen.",
+    "en": "The same price applies up to {n} drones.",
+    "nl": "Dezelfde prijs geldt tot {n} drones."
+  },
+  "contactform.guidePriceIndoor": {
+    "de": "Indoor-Shows beginnen bei {price}.",
+    "en": "Indoor shows start at {price}.",
+    "nl": "Indoorshows beginnen bij {price}."
+  },
+  "contactform.guidePriceEffortList": {
+    "de": "Nach Aufwand dazu: {list}.",
+    "en": "Added based on scope: {list}.",
+    "nl": "Op basis van omvang erbij: {list}."
+  },
+  "contactform.dronesRaised": {
+    "de": "Eine {art} beginnt bei {n} Drohnen.",
+    "en": "A {art} starts at {n} drones.",
+    "nl": "Een {art} begint bij {n} drones."
+  },
+  "contactform.dronesMax": {
+    "de": "Mehr als {n} Drohnen? Schreibt es uns gern in die Nachricht. Bis dahin steht hier {n}.",
+    "en": "More than {n} drones? Just tell us in your message. For now we've entered {n}.",
+    "nl": "Meer dan {n} drones? Zet het gerust in jullie bericht. Voorlopig staat hier {n}."
+  },
+  "contactform.addExtras": {
+    "de": "Extras wie Express oder Indoor-Show",
+    "en": "Extras such as express or an indoor show",
+    "nl": "Extra's zoals express of een indoorshow"
+  },
+  "contactform.extras": {
+    "de": "Extras",
+    "en": "Extras",
+    "nl": "Extra's"
+  },
+  "contactform.openCalendar": {
+    "de": "Kalender öffnen",
+    "en": "Open calendar",
+    "nl": "Kalender openen"
+  },
+  "contactform.chooseDate": {
+    "de": "Datum wählen",
+    "en": "Choose a date",
+    "nl": "Kies een datum"
+  },
+  "contactform.prevMonth": {
+    "de": "Vorheriger Monat",
+    "en": "Previous month",
+    "nl": "Vorige maand"
+  },
+  "contactform.nextMonth": {
+    "de": "Nächster Monat",
+    "en": "Next month",
+    "nl": "Volgende maand"
+  },
+  "contactform.dateInPast": {
+    "de": "Dieses Datum liegt in der Vergangenheit.",
+    "en": "This date is in the past.",
+    "nl": "Deze datum ligt in het verleden."
+  },
+  "contactform.sentNext": {
+    "de": "Gleich geht es weiter zur Bestätigung.",
+    "en": "Taking you to the confirmation page.",
+    "nl": "We gaan zo door naar de bevestiging."
+  },
+  "contactform.sentNow": {
+    "de": "Jetzt weiter",
+    "en": "Continue now",
+    "nl": "Nu verder"
+  },
+  "contactform.unsureTitle": {
+    "de": "Noch unsicher?",
+    "en": "Still unsure?",
+    "nl": "Nog twijfels?"
+  },
+  "contactform.unsureText": {
+    "de": "Im Konfigurator könnt ihr eure Show zusammenstellen und seht sie gleich am Himmel.",
+    "en": "In the configurator you can put your show together and see it in the sky right away.",
+    "nl": "In de configurator kunnen jullie de show samenstellen en meteen aan de hemel zien."
+  },
+  "contactform.unsureLink": {
+    "de": "Zum Konfigurator",
+    "en": "Open the configurator",
+    "nl": "Naar de configurator"
+  },
+  "contactform.unsureClose": {
+    "de": "Hinweis schließen",
+    "en": "Close hint",
+    "nl": "Tip sluiten"
+  }
 }

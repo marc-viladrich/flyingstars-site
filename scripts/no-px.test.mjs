@@ -106,6 +106,8 @@ export function disposition(d, raw, source='') {
   return {action:'convert',reason:p.startsWith('@')?'em, geteilt durch 16; initiale Browser-Schriftgröße.':'rem, geteilt durch 16; Geometrie bei Root 16px unverändert.'};
 }
 export function boundaryReason(file, context) {
+ // HTML-Mails: Outlook und Gmail rechnen kein rem gegen eine Root-Schrift; Mailvorlagen brauchen px in Inline-Styles und Bildmaßen
+ if(file==='src/server/contact-mails.mjs')return 'HTML-Mail-Vorlage (Tabellen + Inline-Styles): Mailprogramme verlangen px.';
  if(file==='src/scripts/video-controller.ts'&&context==='autoMediaQuery = `(min-width: ${minAutoWidth}px)`,')return 'Dokumentierter Pixelvertrag minAutoWidth; responsive Aufrufer verwenden autoMediaQuery in em.';
  if(/\brootMargin\s*:|^export const REVEAL_MARGIN\s*=/.test(context))return 'IntersectionObserver-API: px-Grenze beibehalten; rem bei Bedarf vorher auflösen.';
  if(file==='src/components/Chopper404.astro'&&/formation\(\{.*font: '700 220px /.test(context))return 'Canvas-Formationsschrift in festen Rasterkoordinaten.';
@@ -116,6 +118,7 @@ export function boundaryReason(file, context) {
  if(file==='src/scripts/grid-glide.ts'&&/^set\('--ig-(?:w0|x)', `\$\{(?:base\.w|cell\.offsetLeft)\}px`\); set\('--ig-(?:h0|y)', `\$\{(?:base\.h|cell\.offsetTop)\}px`\);$/.test(context))return 'offsetLeft/offsetTop/offsetWidth der Rasterzelle sind CSS-px.';
  if(file==='src/components/sections/Faq.astro'&&/^\{ height: `\$\{(?:from|to)\}px`, opacity(?:: closing \? 0 : 1)? \},$/.test(context))return 'Höhe aus getBoundingClientRect der ungepolsterten Antwort-Hülle ist CSS-px (Web-Animations-Ersatz für interpolate-size, Runde 10).';
 if(file==='src/components/sections/Faq.astro'&&/^running = answer\.animate\(\[\{ height: `\$\{from\}px`, opacity: [^}]*\}, \{ height: (?:`\$\{answer\.scrollHeight\}px`|'0'), opacity: [01] \}\], timing\(\)\);$/.test(context))return 'Höhe aus getBoundingClientRect/scrollHeight der Antwort ist CSS-px (Web-Animations-Ersatz für interpolate-size).';
+ if(file==='src/scripts/details-disclosure.ts'&&/^\{ height: `\$\{(?:from|to)\}px`, opacity(?:: closing \? 0 : 1)? \},$/.test(context))return 'Höhe aus getBoundingClientRect des Panels ist CSS-px (Web-Animations-Ersatz für interpolate-size, wie Faq.astro).';
  if(file==='src/components/landing/LandingSite.astro'&&context==='{ transform: `translateY(${-height}px)`, offset: 0.42, easing: easeFall },')return 'Sprung eines SVG-<g> in Benutzerkoordinaten des viewBox.';
  return null;
 }

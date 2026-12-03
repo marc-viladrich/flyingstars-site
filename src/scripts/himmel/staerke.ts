@@ -77,17 +77,15 @@ if (stacked.length) {
 }
 
 export function staerke(): void {
-  const pending = new Set(words.filter((el) => !el.classList.contains('st-an')));
-  if (!pending.size) return;
-  const visible = new Set<Element>();
-  const fill = (el: Element) => { el.classList.add('st-an'); pending.delete(el as HTMLElement); late.unobserve(el); seen.unobserve(el); visible.delete(el); };
-  const late = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) fill(e.target); }, { rootMargin: LATE, threshold: 0 });
-  // Seitenende: was nie über 58 % kommt, füllt sich sichtbar am Ende
-  const atEnd = () => {
-    if (!pending.size || innerHeight + scrollY < document.documentElement.scrollHeight - 2) return;
-    for (const el of [...visible]) if (pending.has(el as HTMLElement)) fill(el);
-  };
-  const seen = new IntersectionObserver((entries) => { for (const e of entries) { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); } atEnd(); });
-  for (const el of pending) { late.observe(el); seen.observe(el); }
-  addEventListener('scroll', atEnd, { passive: true });
+  const pending = words.filter((el) => !el.classList.contains('st-an'));
+  if (!pending.length) return;
+  // Seit Runde 16 reicht der erste sichtbare Pixel auch am Seitenende.
+  const enter = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add('st-an');
+      enter.unobserve(target);
+    }
+  }, { rootMargin: LATE, threshold: 0 });
+  for (const el of pending) enter.observe(el);
 }

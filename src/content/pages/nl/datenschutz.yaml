@@ -15,15 +15,19 @@ sections:
 
       Voor noodzakelijke precontractuele stappen op jullie verzoek kan artikel 6, lid 1, onder b AVG van toepassing zijn. Bij algemene vragen en zakelijke contactpersonen die zelf geen contractspartij worden, dient de verwerking ons gerechtvaardigd belang bij het beantwoorden van vragen en het aangaan van zakelijke contacten volgens artikel 6, lid 1, onder f AVG. De analyse van de vrijwillige herkomstinformatie vraagt om een afzonderlijke onderbouwing. Dit formulier wordt niet gebruikt voor een nieuwsbrief.
 
-      De gegevens worden naar de Cloudflare Function gestuurd. Als verzending is ingesteld, stuurt deze ze via Brevo door naar ons aangewezen e-mailpostvak. Brevo is de beoogde verzenddienst, geen nieuwsbrieflijst. Als verzending niet is ingesteld, meldt het formulier dit; de formulierapplicatie slaat de aanvraag dan niet blijvend op en verstuurt geen e-mail. De feitelijke verzendconfiguratie is voor dit concept niet gecontroleerd.
+      Als verzending is ingesteld, verstuurt de Cloudflare Function de gegevens en het eventueel bijgevoegde logo via het e-mailpostvak van FlyingStars (SMTP). Het formulier meldt het wanneer verzending niet is ingesteld. De applicatie bewaart geen permanente kopie van de aanvraag.
 
-      De applicatie houdt geen logs met berichten of IP-adressen bij en heeft geen eigen database voor aanvragen. Als verzending is ingesteld, kunnen gegevens wel bij Brevo, in het ontvangende postvak en in back-ups worden opgeslagen. We verwijderen aanvragen zodra het verwerkingsdoel vervalt, voor zover wettelijke bewaarplichten of andere toegestane gronden zich daar niet tegen verzetten. **Vóór de livegang aan te vullen:** het ontvangende postvak en de aanbieder daarvan, de contractspartij en subverwerkers van Brevo, waarborgen voor doorgifte naar derde landen en concrete verwijdertermijnen voor onder meer verzendlogs, back-ups en hostinglogs.
+      Het ontvangende postvak en de aanbieder daarvan kunnen aanvragen, bijlagen en verzendlogs bewaren. Kopieën kunnen in back-ups staan. We verwijderen aanvragen zodra het doel vervalt, tenzij een wettelijke bewaarplicht of een andere geldige grond verdere bewaring vereist. **Vóór de livegang aan te vullen:** de aanbieder en subverwerkers, waarborgen voor doorgifte naar derde landen en bewaartermijnen voor verzendlogs, postvak, back-ups en hostinglogs.
 
-      **Bescherming tegen misbruik.** Het formulier gebruikt een verborgen lokveld en bij ingeschakeld JavaScript een korte tijdcontrole. Hiervoor worden geen cookies geplaatst en geen externe controlediensten in de browser geladen. De Function geeft jullie IP-adres niet door aan Brevo en ook niet als aanvullende controleparameter aan Turnstile. Een controlepad voor Turnstile is technisch voorbereid; er is geen widget in het prototype opgenomen. Activering vraagt om een afzonderlijke privacytoets en bijgewerkte informatie.
+      **Bescherming tegen misbruik.** Het formulier gebruikt een verborgen lokveld en bij ingeschakeld JavaScript een korte tijdcontrole. Voor deze twee controles laadt de browser geen externe dienst. De Function geeft jullie IP-adres niet door aan de SMTP-server.
 
-      **Bestanden en vooraf ingevulde gegevens.** Het contactformulier accepteert geen bestanden. Een logo dat in de showconfigurator is gekozen, wordt lokaal in de browser verwerkt en niet als bestand meegestuurd. Eigen tekst en de showsamenvatting kunnen bij de overstap naar de aanvraag wel in de URL staan. Daardoor bereiken ze de hostingaanbieder al bij het openen van de pagina. Nadat deze twee gegevens in het formulier zijn overgenomen, verwijdert het script ze uit de zichtbare URL. Pas bij het versturen gaan ze als onderdeel van het bericht naar de verzenddienst.
+      **Spambescherming met Cloudflare Turnstile.** Het aanvraagformulier gebruikt Cloudflare Turnstile. Jullie browser laadt deze dienst van Cloudflare, Inc. (VS) pas als jullie de aanvraag versturen; bij het bezoeken van de website en het invullen van het formulier wordt hij niet geladen. Cloudflare verwerkt technische gegevens zoals jullie IP-adres, browserkenmerken en controlesignalen om geautomatiseerde aanvragen te herkennen. Bij het versturen laat onze server het aangemaakte token door Cloudflare controleren. Voor deze controle stuurt de server geen formuliergegevens of extra IP-adres van de bezoeker mee. We gebruiken Turnstile zonder pre-clearance; daarbij plaatst Turnstile op onze website geen vrijgavecookie. De rechtsgrond is artikel 6, lid 1, onder f AVG, ons gerechtvaardigd belang om het aanvraagformulier tegen spam en misbruik te beschermen. Turnstile staat niet in het cookievenster, omdat het uitsluitend het formulier beveiligt.
 
-      **Media en browseropslag.** Lettertypen en geoptimaliseerde afbeeldingen worden in de websitebuild aangeboden. Video’s gebruiken in de productiebuild een eigen media-endpoint; sommige starten automatisch. Dit endpoint haalt ze op de server op uit vastgelegde bronnen van de bestaande website en het Vercel-prototype. De standaardbuild bevat geen ingesloten YouTube-spelers, kaarten of actieve analysediensten. Jullie keuze om beweging te pauzeren wordt voor de sessie in de browser opgeslagen. De preview bevat links naar Calendly, WhatsApp en sociale netwerken. Bij het openen geldt ook de privacyinformatie van de betreffende aanbieder. De definitieve mediaopslag en alle actieve diensten moeten vóór publicatie opnieuw worden gecontroleerd.
+      Gegevens kunnen in de VS en andere derde landen worden verwerkt. Cloudflare geeft aan gecertificeerd te zijn onder het EU-VS Data Privacy Framework; voor doorgifte aan gecertificeerde bedrijven geldt het adequaatheidsbesluit van de Europese Commissie (artikel 45 AVG). **Vóór de livegang te controleren:** de actieve vermelding in het [officiële register](https://www.dataprivacyframework.gov/list) en onze afspraken met Cloudflare. Meer informatie staat in de [privacyverklaring voor Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/). Zonder JavaScript of als de controle niet beschikbaar is, kunnen jullie ons rechtstreeks bereiken per e-mail of telefoon.
+
+      **Bestanden en vooraf ingevulde gegevens.** De showconfigurator verwerkt het logo eerst in jullie browser. Als jullie het logo meenemen naar het aanvraagformulier, worden het origineel en de puntenafbeelding bij het versturen als bijlagen meegestuurd. Beide bijlagen kunnen vóór verzending worden verwijderd. Eigen tekst en de showsamenvatting kunnen bij de overstap naar de aanvraag wel in de URL staan. Daardoor bereiken ze de hostingaanbieder al bij het openen van de pagina. Nadat deze twee gegevens in het formulier zijn overgenomen, verwijdert het script ze uit de zichtbare URL. Pas bij het versturen gaan ze als onderdeel van het bericht naar de verzenddienst.
+
+      **Media en browseropslag.** Lettertypen en geoptimaliseerde afbeeldingen worden in de websitebuild aangeboden. Video’s gebruiken in de productiebuild een eigen media-endpoint; sommige starten automatisch. Dit endpoint haalt ze op de server op uit vastgelegde bronnen van de bestaande website en het Vercel-prototype. De standaardbuild bevat geen ingesloten YouTube-spelers, kaarten of actieve analysediensten. Jullie keuze om beweging te pauzeren wordt voor de sessie in de browser opgeslagen. Na een verzonden aanvraag bewaart het formulier jullie gegevens (zonder bestanden) met een controlehandtekening in de sessieopslag van de browser tot jullie het tabblad sluiten. Als jullie op de bedankpagina de vraag beantwoorden waar jullie voor het eerst van ons hoorden, stuurt de pagina ze mee, zodat jullie volledige aanvraag samen met dit antwoord bij ons aankomt. Op de server wordt hiervoor niets opgeslagen. De preview bevat links naar Calendly, WhatsApp en sociale netwerken. Bij het openen geldt ook de privacyinformatie van de betreffende aanbieder. De definitieve mediaopslag en alle actieve diensten moeten vóór publicatie opnieuw worden gecontroleerd.
 
       **Optionele analyse en advertentiemeting, concept voor juridische toetsing.** Een ingestelde build biedt vrijwillig Google Analytics 4 voor bezoekersstatistieken en Google Ads om geslaagde aanvragen aan advertenties toe te schrijven. Zonder ingestelde Google-identificatoren blijven beide diensten en het toestemmingsvenster uitgeschakeld. De aanbieder is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ierland. Google kan cookies, identificatoren, gebruiks- en verbindingsgegevens inclusief het IP-adres verwerken. Doorgifte aan Google LLC in de VS is mogelijk. Uitsluitende verwerking in de EU wordt niet gegarandeerd.
 
@@ -39,13 +43,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 489d603218ff09a997074ee5f56de39108aa6eaccda040732c94a4874d877bc2
+translationSourceHash: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 489d603218ff09a997074ee5f56de39108aa6eaccda040732c94a4874d877bc2
+  sourceFingerprint: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -59,8 +63,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 17be14a12595a308e8289abdbe1d7523e5081e0152ba0395cdc1ee5bd6d53628
-      targetFingerprint: 289b7dada8afe3c07c9815f15f1223bcf5c5478d5c780329e86d99994f7eb748
+      sourceFingerprint: e800717db35d5a5e829bdbe344a100b03b9226f5f281eb7813b9928cd4d01551
+      targetFingerprint: eceebd8ae07e4e910d79e1a54fe08e995c4b14719a890b78b5922c7b36aa16b7
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

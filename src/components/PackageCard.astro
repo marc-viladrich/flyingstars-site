@@ -9,7 +9,7 @@ import { getPackageDetails } from '../content/package-details';
 interface Props { packageId: ShowPackage; variant?: 'summary' | 'detailed'; headingId: string; level?: 'h2' | 'h3'; highlight?: boolean; badge?: string; pointsOverride?: string[]; label?: string; sky?: string; tabIndex?: number }
 const { packageId, variant = 'summary', headingId, level: C = 'h3', highlight, pointsOverride, tabIndex } = Astro.props;
 const { t, locale } = forPath(Astro.url.pathname);
-const { PACKAGE_FEATURES, PACKAGE_POINTS, PACKAGE_DETAILS, dronesLine, showtimeLine } = getPackageDetails(locale);
+const { PACKAGE_FEATURES, PACKAGE_POINTS, PACKAGE_DETAILS, dronesLine, showtimeLine, addOnLine } = getPackageDetails(locale);
 const { badge = PACKAGE_DETAILS[packageId].often, label = PACKAGE_DETAILS[packageId].label, sky } = Astro.props;
 const p = { name: packageId, ...SHOW_PACKAGES[packageId], shape: SHOW_PACKAGES[packageId].orb };
 const money = (v: number) => startingPrice(v,forPath(Astro.url.pathname).locale);
@@ -28,11 +28,12 @@ const key = packageId.toLowerCase();
 <article class:list={['tier', { 'is-rec': highlight }]} data-mtab={tabIndex} style={`--dot:rgb(${p.color.join(',')})`} aria-labelledby={headingId}>
       {/* Preisseite nach Moritz (17.11.2026): feste Beispielpakete mit Festpreis. Zwei Wege je Karte: anfragen (Formular auf
            derselben Seite, Paket vorbelegt) oder anpassen (Konfigurator startet mit diesem Paket, nach der ersten Änderung
-           „Eure Show“). Texte aus preise.<paket>.* im UI-Wörterbuch. */}
+           „Eure Show“). Texte aus preise.<paket>.* im UI-Wörterbuch. Unter der Drohnenzahl der Aufpreis je Stufe (Formular
+           Runde 7, Marc 03.12.2026), aus derselben Preislogik wie Regler und Formular (addOnLine → addOnStep). */}
       <canvas data-orb={p.shape} data-color={p.color.join(',')} data-n={p.base} aria-hidden="true"></canvas>
       <div class="head"><C id={headingId}>{p.name}</C><span class="badge">{badge ?? PACKAGE_FEATURES[p.name].badge}</span></div>
       <p class="tag">{t(`preise.${key}.tag`)}</p>
-      <div class="p"><b>{euro(p.price, locale)}</b><span class="mono">{t('preise.factNet')}</span><span class="mono tier-drones">{t('preise.drones', { n: p.base })}</span></div>
+      <div class="p"><b>{euro(p.price, locale)}</b><span class="mono">{t('preise.factNet')}</span><span class="mono tier-drones">{t('preise.drones', { n: p.base })}</span><span class="mono scale-note">{addOnLine(p.name)}</span></div>
       <p class="tier-story">{t(`preise.${key}.story`)}</p>
       {PACKAGE_FEATURES[p.name].plus && <span class="plus">{PACKAGE_FEATURES[p.name].plus}</span>}
       <ul>{[1, 2, 3].map((i) => <li>{t(`preise.${key}.p${i}`)}</li>)}</ul>

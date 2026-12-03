@@ -11,6 +11,8 @@ on:
         options:
           - manual-preview
           - feat-designsprache-poc
+          - formular-logo
+          - showfolgen
 concurrency:
   group: deploy-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true

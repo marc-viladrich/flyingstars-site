@@ -1,18 +1,10 @@
 # Kontaktformular: Datenschutzprüfung und Entscheidungen
 
-Stand: 2. November 2026. Geprüft ab Commit `7bd1fbf`, Branch `feat/designsprache-poc`. Arbeitsbranch `codex/kontaktformular-dsgvo`. Dies ist eine technische und datenschutzrechtliche Orientierung, keine Rechtsberatung und keine Freigabe für den Livebetrieb. FlyingStars bleibt verantwortlich; die Datenschutzberatung muss Rechtsgrundlagen, Verträge, Drittlandtransfers und Fristen bestätigen.
+Ursprüngliche Prüfung: 2. November 2026. Versanddokumentation auf SMTP aktualisiert. Geprüft ab Commit `7bd1fbf`, Branch `feat/designsprache-poc`. Arbeitsbranch `codex/kontaktformular-dsgvo`. Dies ist eine technische und datenschutzrechtliche Orientierung, keine Rechtsberatung und keine Freigabe für den Livebetrieb. FlyingStars bleibt verantwortlich; die Datenschutzberatung muss Rechtsgrundlagen, Verträge, Drittlandtransfers und Fristen bestätigen.
 
-## Ergebnis und Schwere der Befunde
+## Versand und offene Angaben
 
-**Vor produktivem Versand zu klären:** Die bisherige Vorschau-Erklärung war sachlich falsch: Auch ohne Brevo-Versand verarbeitet Cloudflare IP-Adressen und abgeschickte Inhalte. Videos starten teilweise automatisch. Cloudflare Pages Functions läuft standardmäßig global; ein EU-Mailanbieter macht diese Eingangsstufe nicht zu EU-only. Der neue Text in `datenschutz.yaml` ist deshalb ausdrücklich ein Entwurf zur rechtlichen Prüfung.
-
-**Hohe Priorität für den Betrieb:** Der Code enthält keinen Nachweis abgeschlossener AV-Verträge, eingeschalteter Brevo-Löschfristen oder des Postfachanbieters. Das kann ein Repository nicht belegen. Keine Secrets, `.env`-Dateien oder Konten wurden gelesen. Angaben „Versand noch nicht eingerichtet“ sind dokumentierter Projektstand, keine Prüfung der aktuellen Production-Secrets. Ein fehlendes `BREVO_API_KEY`, `CONTACT_FROM` oder `CONTACT_TO` unterbindet den Versand im Code.
-
-**Technische Mängel behoben:** Gesamteingaben waren unbeschränkt, kaputte Multipart-Anfragen und Netzausfälle nicht abgefangen. Dateien wurden implizit zu Strings umgewandelt, optionale Felder clientseitig nicht mitvalidiert. Die Function hat jetzt ein echtes 64-KiB-Streamlimit, lehnt Dateien/mehrdeutige Einzelwerte ab, prüft Längen und Auswahlwerte und gibt kontrollierte Fehler ohne Providerinterna aus. Die bereits vorhandene Honeypot-Prüfung bleibt; eine umgehbare Zeitfalle ergänzt sie.
-
-**Mittlere Priorität:** Eigener Showtext reist bisher in `?text=` oder `?show=` zur Anfrage. Das kann Namen oder private Eventdetails in URL-Logs und den Browserverlauf bringen. Das Formular entfernt beide Parameter nach Übernahme aus der aktuellen URL. Den ersten HTTP-Aufruf und vorgeschaltete Logs verhindert das nicht. Eine spätere Übergabe über kurzlebigen Browser-Speicher braucht einen gemeinsamen Umbau des Konfigurators und ist hier bewusst keine stillschweigende Änderung an fremden Dateien.
-
-**Bereits gut:** Festes Empfängerpostfach, verifizierter Server-Absender, Besucheradresse nur als Reply-To, Plaintext-Mail, kein Newsletterkontakt, keine eigene Datenbank, keine `console`-Logs mit Inhalt/IP und bereits ein Datenschutzlink ohne Pflichtcheckbox. Kein Datei-Upload im Anfrageformular.
+Die Cloudflare Pages Function verarbeitet Verbindungsdaten und abgeschickte Inhalte. Bei eingerichtetem Versand sendet sie Kontaktanfragen und Herkunftsantworten über das E-Mail-Postfach von FlyingStars (SMTP). Der Anbieter des Produktionspostfachs, seine Datenstandorte, Verträge und Löschfristen sind vor der Freigabe zu bestätigen. Der Datenschutztext ist ein Entwurf.
 
 ## Tatsächlicher Datenfluss
 
@@ -22,21 +14,25 @@ Browser
   → Cloudflare Pages: IP, URL einschließlich Query, technische HTTP-Metadaten
   ← statische Seite, lokale Fonts/Bilder, Formularskript
 
+Browser, beim Öffnen von Schritt 2 (nur mit Site-Key und JavaScript)
+  → Cloudflare Turnstile: IP, Browsermerkmale und Prüfsignale
+  ← Token für die Anfrage
+
 Browser, erst nach Absenden
-  POST /api/contact: Felder + Honeypot + bei JS Bearbeitungsdauer in ms
+  POST /api/contact: Felder + Honeypot + bei JS Bearbeitungsdauer in ms + ggf. Token
   → Cloudflare Pages Function: Größen-/Feldprüfung, Honeypot, Zeitfalle
-      ├─ kein Mail-Setup: keine Mail / keine eigene dauerhafte Formularablage
       ├─ optional TURNSTILE_SECRET: Tokenprüfung bei Cloudflare Siteverify
       │    nur Secret + Token; kein zusätzliches remoteip aus dem Formularcode
-      └─ Mail-Setup aktiv: POST https://api.brevo.com/v3/smtp/email
-           → Brevo: Kontaktangaben + Showdetails als Textmail, Reply-To
+      ├─ kein Mail-Setup: keine Mail / keine eigene dauerhafte Formularablage
+      └─ Mail-Setup aktiv: Versand über das E-Mail-Postfach von FlyingStars (SMTP)
+           → Textmail mit Reply-To der anfragenden Person, ggf. mit Logoanhängen
            → festes CONTACT_TO-Postfach: Anfrage, Metadaten, Mail-Backups
            → zuständige FlyingStars-Mitarbeitende beantworten/bearbeiten
 ```
 
-Honeypot-Treffer werden ohne Versand wie Erfolg beantwortet. Ungültige und zu große Anfragen gehen nicht zu Brevo. Die Zeitfalle prüft die Bearbeitungsdauer von mindestens zwei Sekunden nur, wenn der Browser das Feld mitsendet. Sie speichert keinen absoluten Zeitpunkt und vermeidet Uhrabweichungen zwischen Browser und Server. Sie ist kein belastbarer Botnachweis.
+Honeypot-Treffer werden ohne Versand wie Erfolg beantwortet. Ungültige und zu große Anfragen werden nicht per SMTP versendet. Die Zeitfalle prüft die Bearbeitungsdauer von mindestens zwei Sekunden nur, wenn der Browser das Feld mitsendet. Sie speichert keinen absoluten Zeitpunkt und vermeidet Uhrabweichungen zwischen Browser und Server. Sie ist kein belastbarer Botnachweis.
 
-`PUBLIC_FORM_ENDPOINT` kann das Formular an einen anderen Dienst richten. Der geprüfte Fallback ist `/api/contact`. Vor jedem abweichenden Build muss die tatsächlich gerenderte `action` geprüft werden; fremde Endpoints ändern Datenfluss, Vertragspartner, Fehlermeldungen und Spam-Schutz. Brevo ist kein sicherer Browser-Endpoint: Der API-Key gehört ausschließlich in die Serverlaufzeit. [Brevo API](https://developers.brevo.com/docs/send-a-transactional-email)
+`PUBLIC_FORM_ENDPOINT` kann das Formular an einen anderen Dienst richten. Der geprüfte Fallback ist `/api/contact`. Vor jedem abweichenden Build muss die tatsächlich gerenderte `action` geprüft werden; fremde Endpoints ändern Datenfluss, Vertragspartner, Fehlermeldungen und Spam-Schutz. SMTP-Zugangsdaten gehören ausschließlich in die Serverlaufzeit.
 
 ## Daten und Zwecke
 
@@ -55,13 +51,14 @@ Alle Felder sind zusammen mit der Kontaktadresse personenbezogene Daten, auch we
 | `firma` | Freiwillig zur geschäftlichen Zuordnung | Mailtext, höchstens 200 Zeichen |
 | `quelle` | Freiwillige Herkunftsangabe zur Bewertung der Kontaktwege | Mailtext, höchstens 200 Zeichen; eigener Zweck, keine automatische Werbeeinwilligung |
 | `message` | Freiwillige Idee/Zusatzinformationen; kann Show-Zusammenfassung und eigenen Text enthalten | Mailtext, höchstens 5000 Zeichen; keine besonderen Daten nach Art. 9 verlangen |
+| Logo-Original und Punktebild | Optionale Anhänge für die Planung der Show | Jeweils höchstens 2 MiB, Versand mit der Anfrage |
 | `website` | Versteckter Honeypot, soll leer bleiben | Nur lokale Prüfung in der Function, kein Mailfeld |
 | `form-duration` | Bei JS kurze Missbrauchsprüfung | Nur Dauer in ms, kein Cookie/Storage, kein Mailfeld; ohne JS nicht nötig |
-| `cf-turnstile-response` | Nur bei künftiger Turnstile-Integration | Token zur Siteverify-API, nicht in die Mail; maximal 2048 Zeichen |
-| IP, User-Agent, URL, Zeitpunkt und HTTP-Metadaten | Hosting, Zustellung, Sicherheit; technische Erhebung schon vor Submit | Cloudflare sieht sie; der Anwendungscode speichert/loggt sie nicht und reicht Besucher-IP/UA nicht an Brevo weiter |
-| E-Mail-Metadaten und Bearbeitungsdaten | Transport, Antwort und Nachverfolgung der Anfrage | Brevo, Empfänger-Mailanbieter und intern; keine Besucherstammdatenliste wird angelegt |
+| `cf-turnstile-response` | Nur bei eingerichtetem Turnstile | Token zur Siteverify-API, nicht in die Mail; maximal 2048 Zeichen |
+| IP, User-Agent, URL, Zeitpunkt und HTTP-Metadaten | Hosting, Zustellung, Sicherheit; technische Erhebung schon vor Submit | Cloudflare sieht sie; der Anwendungscode speichert/loggt sie nicht und reicht Besucher-IP/UA nicht an den SMTP-Server weiter |
+| E-Mail-Metadaten und Bearbeitungsdaten | Transport, Antwort und Nachverfolgung der Anfrage | SMTP- und Empfängerpostfachanbieter und intern; keine Besucherstammdatenliste wird angelegt |
 
-Ein Request darf einschließlich Kodierung und Multipart-Rahmen höchstens 64 KiB haben. Unbekannte Textfelder werden nicht weitergereicht. Dateien werden abgelehnt, bevor ein externer Prüfdienst oder Brevo aufgerufen wird. Die API verlangt bewusst weniger Showdaten als die Showoberfläche, damit allgemeine Textanfragen ohne erfundenen Anlass möglich bleiben.
+Ein Request ohne Anhänge ist auf 64 KiB begrenzt. Das Anfrageformular kann das Logo-Original und ein Punkte-PNG mit jeweils höchstens 2 MiB übermitteln. Die Function prüft Format und Größe. Namen von hochgeladenen Dateien werden durch feste Anhangsnamen ersetzt. Unbekannte Textfelder werden nicht per Mail weitergereicht.
 
 ## Rechtsgrundlagen und Checkbox
 
@@ -79,11 +76,11 @@ Cloudflare, Inc. ist ein US-Unternehmen. Pages Functions baut auf Workers auf un
 
 Vor Betrieb das anwendbare Cloudflare-DPA nach Art. 28 dokumentieren, einschließlich Unterauftragsverarbeitern, Sicherheitsmaßnahmen und Weiterübermittlungen. Das veröffentlichte DPA enthält SCC und DPF-Regelungen. Das amtliche Register führt Cloudflare am Recherchetag als aktiv zertifiziert; für erfasste Transfers kann Art. 45 einschlägig sein. DPF ist keine EU-Lokalisierung und ersetzt weder Rechtsgrundlage noch AVV oder Transparenz. Bei SCC die erforderliche Transferprüfung und ergänzende Maßnahmen anhand des tatsächlichen Datenflusses bewerten. Zertifizierung und Rechtslage vor Livegang erneut prüfen. [Cloudflare DPA](https://www.cloudflare.com/cloudflare-customer-dpa/), [DPF-Register Cloudflare](https://www.dataprivacyframework.gov/participant/5666), [EU-Kommission zu US-Transfers](https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/eu-us-data-transfers_en), [DSGVO Kapitel V](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02016R0679-20160504)
 
-### Brevo als Mailversand
+### Versand über das E-Mail-Postfach von FlyingStars (SMTP)
 
-Brevo nennt in seinem eigenen [Agenturvertrag](https://partners.brevo.com/experts-agreement) Sendinblue SAS, Paris, Frankreich, als Gesellschaft hinter dem Handelsnamen. Welcher Vertrag FlyingStars konkret bindet, ist im Konto zu bestätigen. Der Code verwendet `api.brevo.com/v3/smtp/email`, keinen auswählbaren EU-Regionsendpunkt. Brevo dokumentiert Datenbankhosting in Frankreich/Deutschland und Infrastruktur in Belgien. Das ist keine Garantie, dass sämtliche Verarbeitung in der EU bleibt. Das veröffentlichte DPA, Appendix 3 der Terms, erlaubt auch Drittlandverarbeitung und nennt unter anderem Cloudflare sowie Konzerngesellschaften in Indien/USA. FlyingStars muss die tatsächliche Vertragsgesellschaft und einschlägige Unterauftragnehmer für seinen Dienst prüfen. Die Marke „Brevo“ allein reicht als Vertragsnachweis nicht. [Datenstandorte](https://help.brevo.com/hc/en-us/articles/360001005510-Data-storage-location), [Brevo Terms/DPA](https://www.brevo.com/legal/termsofuse/)
+Die Function überträgt Name, E-Mail-Adresse, Anlass und weitere ausgefüllte Formulardaten sowie optionale Logoanhänge über TLS an das Postfach. Die E-Mail-Adresse der anfragenden Person ist die Antwortadresse. Die freiwillige Herkunftsantwort wird als eigene Textmail versendet. Vorschautests können eine Blindkopie an das Test-Absenderpostfach senden.
 
-Die Function sendet ausschließlich eine interne Transaktionsmail. Es werden kein Newsletterkontakt und kein CRM-Datensatz über die API angelegt. Der Request ist Plaintext und enthält keinen selbst eingebauten Trackingpixel. Brevos Versandtracking, Vorschauen und Logs sind trotzdem im Konto zu prüfen und für diesen internen Zweck soweit möglich abzuschalten oder zu minimieren. Nicht ungeprüft behaupten, dass ein bestimmter API-Schalter Tracking zuverlässig deaktiviert. [Tracking-Einstellungen](https://help.brevo.com/hc/en-us/articles/37114679474706-About-email-tracking-pixels-and-the-CNIL-recommendation-in-Brevo)
+Vor der Produktionsfreigabe den SMTP- und Postfachanbieter, seine Unterauftragnehmer, Speicherorte und Löschfristen für Mailinhalte, Versandprotokolle und Backups dokumentieren. Im Fall eines Timeouts kann der SMTP-Server die Nachricht bereits angenommen haben. Die Function wiederholt den Versand nicht automatisch. Die SMTP-Annahme bestätigt den Transport bis zum Server. Der Eingang im Zielpostfach wird separat geprüft.
 
 ### Empfängerpostfach
 
@@ -93,21 +90,34 @@ Die Function sendet ausschließlich eine interne Transaktionsmail. Es werden kei
 
 Keine eigene Datenbank bedeutet keine automatische Löschung der gesamten Kette. Der Anwendungscode schreibt keine Inhalte, IPs, Tokens oder Providerfehler in Logs. Die Antwort enthält `Cache-Control: no-store`; das unterbindet keine plattformeigene Protokollierung. Anfragen und FormData existieren während der Verarbeitung im Arbeitsspeicher. Cloudflare-Einstellungen zu Observability, Requestlogs, Logpush, WAF, Sampling, Aufbewahrung und Vollzugriff müssen separat geprüft werden. Keine Roh-Requests für Debugging loggen; für Betriebszahlen genügen aggregierte Status-/Fehlerklassen ohne Inhalt und Identifikatoren.
 
-Brevo dokumentiert standardmäßig unbefristete Transaktionslogs und erlaubt eine Begrenzung auf 1–24 Monate. Für die Vorschau-Aufbewahrung sind die offiziellen Aussagen zum Default widersprüchlich. Deshalb im Konto prüfen, nicht raten. Empfehlung: niedrigste passende Logfrist einstellen, aktuell mindestens einen Monat, neue Nachrichtenvorschauen nicht speichern und vorhandene Inhalte/Altbestände gesondert bereinigen. Diese Frist ist eine Anbieterfunktion, keine gesetzliche Aufbewahrungspflicht. [Logs](https://help.brevo.com/hc/en-us/articles/360021533839-Manage-your-transactional-logs-and-email-previews), [Aufbewahrungseinstellungen](https://help.brevo.com/hc/en-us/articles/4415743225746-Configure-a-custom-retention-period-for-your-transactional-logs-and-email-previews)
-
 Als zu beschließende Arbeitsregel: nicht weiterverfolgte Anfragen drei Monate nach Abschluss löschen, einschließlich lokaler Kopien und Papierkorb, sofern keine dokumentierte Erforderlichkeit entgegensteht. Bei Verträgen oder aufbewahrungspflichtiger Geschäftskorrespondenz nach Dokumentenart gesonderte gesetzliche Fristen bestimmen; keine pauschale Mehrjahresfrist für jede Kontaktanfrage. Backups mit festem Ablauf, eingeschränktem Zugriff und geregelter Wiederherstellung/Löschung erfassen. Die Dreimonatsregel ist ein Vorschlag, im Code nicht automatisiert umgesetzt. Für Art. 13 eine beschlossene konkrete Frist oder überprüfbare Kriterien veröffentlichen. [DSGVO Art. 5 Abs. 1 e, Art. 13 Abs. 2 a und Art. 17](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02016R0679-20160504)
 
 ## Dateien, Spam-Schutz und Fehlermeldungen
 
-Der Logo-Selektor auf der Preisseite gehört zum lokalen Show-Konfigurator. PNG/JPEG/WebP werden per Blob-URL, SVG als lokale Bildquelle verarbeitet. Er liegt außerhalb des Kontaktformulars. Es wird nur der Satz „Eigenes Logo: in der Vorschau ausprobiert“ in die Show-Zusammenfassung übernommen, keine Datei, kein Dateiname und kein Dateiinhalt. Bei künftigen Uploads wären ein eigener Zweck, Größen-/MIME-/Inhaltsprüfung, Berechtigungen, Schadsoftwareprüfung, kurze Löschfristen, isolierter EU-Speicher und genaue Empfängerinformationen nötig. Jetzt Dateien ausdrücklich abweisen.
+Der Logo-Selektor auf der Preisseite verarbeitet Bilder im Browser. Erst beim Absenden der Anfrage werden ausgewählte Anhänge an die Pages Function übertragen. Die Function prüft beide Anhänge und versendet sie mit der Anfrage.
 
 Honeypot und Zeitfalle sind ein datensparsamer Einstieg. Beide sind leicht umgehbar und kein Rate-Limit. **Empfohlen vor offenem Produktivbetrieb:** wirksames plattformseitiges Rate-Limit für POST auf diesen Pfad und ein kleines Versandbudget/Alarmierung. Keine IP-Sperrliste als improvisierte Prozessvariable in global verteilten Functions. Wenn IP-basierte Limits nötig werden, Zweck, kurze TTL, Zugriff und Rechtsgrundlage festlegen. Ein IP-Hash ist grundsätzlich keine sichere Anonymisierung; auch Cloudflare-WAF verarbeitet IPs. Keine neuen Trackingdienste allein zur Spam-Abwehr einführen.
 
-Turnstile ist nur serverseitig vorbereitet. Im Browser gibt es weder Widget noch Site-Key noch externes Script. `TURNSTILE_SECRET` allein würde alle echten Anfragen ohne Token blockieren. Bei Integration müssen Widget, Tokenablauf, Fehler-/barrierearme Ausweichwege, Hostbindung und serverseitige Prüfung gemeinsam stehen. Die Function prüft bereits den zurückgegebenen Hostnamen und sendet kein optionales `remoteip`. Das macht Turnstile nicht anonym: das Widget verarbeitet selbst technische Browserdaten und IP. Cloudflare benennt eigene Verantwortlichkeit für Teile der Bot-Erkennungsverbesserung. Pre-clearance kann Cookies setzen. [Serverprüfung](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/), [Pre-clearance](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/pre-clearance/)
+### Cloudflare Turnstile
+
+Mit öffentlichem Site-Key lädt das Anfrageformular Turnstile beim Öffnen von Schritt 2. Der Managed-Modus mit `interaction-only` zeigt das Widget nur bei erforderlicher Interaktion. Cloudflare dokumentiert das explizite Rendern für dynamische Formulare. Die Erkennung im Produktivbetrieb wurde mit diesem Ladezeitpunkt noch nicht gemessen. Ein Token gilt 300 Sekunden und ist nur einmal verwendbar. Die Function prüft den zurückgegebenen Hostnamen und sendet kein optionales `remoteip`. Das Widget verarbeitet selbst technische Browserdaten und die IP-Adresse. Cloudflare beschreibt im Turnstile Privacy Addendum auch eigene Verantwortlichkeit für Teile der Verbesserung der Bot-Erkennung. Pre-clearance bleibt deaktiviert. [Client-Rendering](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/), [Serverprüfung](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)
+
+Ohne JavaScript bleiben die Formularfelder sichtbar. Sobald das serverseitige Secret gesetzt ist, führt ein gültiger Formular-POST ohne Token zur lokalisierten Fehlerseite mit E-Mail-Adresse, Telefonnummer und Rückweg zum Formular. Bei einem Lade- oder Prüffehler im Browser bleiben die Eingaben stehen und der Formularstatus bietet einen erneuten Versuch und den E-Mail-Weg an. Logo-Anhänge gehen über dasselbe Anfrageformular. Für die freiwillige Herkunftsfrage auf der Danke-Seite prüft die Function keinen Turnstile-Token.
+
+**Freigabe vor Aktivierung:** FlyingStars bzw. die Datenschutzberatung muss die neue Passage in DE, EN und NL freigeben, einschließlich Interessenabwägung, Rollenverteilung, Endgerätezugriff und einschlägiger Garantien für Drittlandtransfers. [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)
+
+Friendly Captcha bietet als EU-Alternative einen dedizierten EU-Endpunkt für Widget und Verifikation an. [Friendly Captcha](https://developer.friendlycaptcha.com/docs/v2/guides/eu-endpoint)
+
+#### Einrichtung und Hosting
+
+1. Im Cloudflare-Dashboard **Turnstile → Add widget** wählen. Name `FlyingStars Kontaktformular`, Modus **Managed**, Hostnamen `flyingstars.art`, `flyingstars-site.pages.dev` (deckt `manual-preview.flyingstars-site.pages.dev` mit ab) und `localhost`. Pre-clearance deaktiviert lassen. [Hostname-Verwaltung](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/)
+2. Den öffentlichen Site-Key in `src/turnstile.config.ts` eintragen. Das Secret in der privaten Laufzeitkonfiguration als `TURNSTILE_SECRET` setzen, sobald der zugehörige Client auf derselben Umgebung bereitsteht. Für lokale Tests die offiziellen Testschlüssel getrennt verwenden. Die Testantwort meldet `example.com` als Hostname. Der bestehende Abgleich lehnt sie für `localhost` erwartungsgemäß ab. [Testschlüssel](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+3. Turnstile funktioniert auf Hetzner mit derselben Browserintegration. Ein Webhosting-Tarif mit rein statischer Auslieferung braucht einen separaten Backend-Dienst für `POST /api/contact`. Bei einem Node-Betrieb kann ein HTTP-Adapter den bestehenden Handler mit der privaten Laufzeitkonfiguration und einer Web-Request aufrufen. Den Versand muss der Adapter separat anbinden, da der bisherige SMTP-Transport `cloudflare:sockets` nutzt. Der Server benötigt ausgehendes HTTPS zu `challenges.cloudflare.com` für Siteverify per `fetch`. Die öffentliche URL am Adapter muss dem tatsächlichen Host entsprechen, auch hinter einem Reverse Proxy. Für einen neuen öffentlichen Host den Hostnamen am Widget ergänzen. Falls der Hoster eine CSP setzt, `challenges.cloudflare.com` für Script und Frame freigeben. [Hostingunabhängigkeit](https://developers.cloudflare.com/turnstile/get-started/), [CSP](https://developers.cloudflare.com/turnstile/reference/content-security-policy/)
+
 
 reCAPTCHA wäre ein weiterer Google-Datenfluss und setzt laut eigener Dokumentation `_GRECAPTCHA`. Auch die seit April 2026 beschriebene Auftragsverarbeiterrolle ist kein pauschaler Rechtmäßigkeitsnachweis. Für beide Produkte DSGVO und Endgerätezugriffe nach § 25 TDDDG getrennt bewerten; „Art. 6 f, deshalb kein Consent nötig“ reicht dafür nicht. Bei geringem Spamaufkommen bleiben die lokalen Mechanismen mit Rate-Limit die bevorzugte Lösung. [Google FAQ](https://docs.cloud.google.com/recaptcha/docs/faq), [DSK Orientierungshilfe digitale Dienste](https://www.datenschutzkonferenz-online.de/media/oh/OH_Digitale_Dienste.pdf), [§ 25 TDDDG](https://www.gesetze-im-internet.de/ttdsg/__25.html)
 
-Fehlertexte benennen Eingabeproblem, fehlende Einrichtung oder vorübergehenden Ausfall. Keine Rohantworten, Mailinhalte oder Schlüssel ausgeben. Ungültige Eingaben bleiben im Formular zur Korrektur erhalten. Ein Netzwerk-Timeout kann eintreten, nachdem Brevo die Mail angenommen hat; deshalb meldet die Function „Versand konnte nicht bestätigt werden“ und wiederholt nicht automatisch. Ein API-Erfolg bedeutet Annahme durch Brevo, keine garantierte Zustellung ins Postfach. Zustellung/Bounces vor Livegang separat testen. Die statische `/danke/`-Seite behauptet weiterhin fehlende Einrichtung und muss vor Aktivierung echten Versands mit dem tatsächlichen Status abgestimmt werden. Das ist ein offener Freigabepunkt außerhalb der hier bearbeiteten Inhaltsdateien.
+Fehlertexte benennen Eingabeprobleme, fehlende Einrichtung und Versandfehler. SMTP-Rohantworten und Zugangsdaten kommen nicht in die Formularantwort.
 
 ## Drittressourcen und Consent auf der Seite
 
@@ -123,31 +133,19 @@ Aus diesem Stand folgt kein Bedarf für ein pauschales Analyse-Cookiebanner. Das
 ## Was vor Livegang erforderlich ist
 
 1. Verantwortliche FlyingStars GmbH, Kontaktdaten und gegebenenfalls Datenschutzbeauftragten bestätigen; finale Erklärung nach Art. 13 freigeben. Zwecke, b/f-Zuordnung und konkrete Interessen dokumentieren, Pflicht-/freiwillige Felder und Folgen fehlender Angaben erklären. Automatisierte Spam-Aussortierung transparent beschreiben; keine erhebliche Art.-22-Entscheidung im Prototyp erkennbar.
-2. AVV/DPA-Kette Cloudflare, Brevo, Postfachanbieter und einschlägige Unterauftragnehmer dokumentieren; Drittlandgarantien konkret benennen und zugänglich machen. DPF-Status/Transferprüfung erneut kontrollieren. „EU-only“ für diesen Stack nicht zusagen.
-3. Beschlossene Löschfristen und reale Einstellungen für Hostinglogs, Brevo-Logs/Vorschauen, Postfach, Backups und spätere CRM-Kopien festlegen. Betroffenenrechte, Widerspruch nach Art. 21, Beschwerderecht und Aufsicht ergänzen. Technische und organisatorische Maßnahmen mit Zugriffsrechten/MFA/TLS prüfen. [Art. 13/28/32 DSGVO](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02016R0679-20160504)
-4. Build-Endpoint, Domain und aktive Accountdienste kontrollieren. Absende-/Fehler-/Danke-Zustände auf aktivierten Versand abstimmen. Mit freigegebenem Testpostfach echte Annahme, Eingang und Antwort testen; hier wurde keine Mail versendet.
+2. AVV/DPA-Kette Cloudflare, Postfachanbieter und einschlägige Unterauftragnehmer dokumentieren; Drittlandgarantien konkret benennen und zugänglich machen. DPF-Status/Transferprüfung erneut kontrollieren. „EU-only“ für diesen Stack nicht zusagen.
+3. Beschlossene Löschfristen und reale Einstellungen für Hostinglogs, SMTP-Versandprotokolle, Postfach, Backups und spätere CRM-Kopien festlegen. Betroffenenrechte, Widerspruch nach Art. 21, Beschwerderecht und Aufsicht ergänzen. Technische und organisatorische Maßnahmen mit Zugriffsrechten/MFA/TLS prüfen. [Art. 13/28/32 DSGVO](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02016R0679-20160504)
+4. Build-Endpoint, Domain und aktive Accountdienste kontrollieren. Absende-/Fehler-/Danke-Zustände auf aktivierten Versand abstimmen. Mit freigegebenem Testpostfach SMTP-Annahme, Eingang und Antwort testen.
 
 ## Empfohlen
 
 - Datensparsame lokale Spam-Prüfung beibehalten, wirksames Rate-Limit und Versandbudget ergänzen, bevor der Endpoint offen beworben wird.
-- Brevo-Tracking für interne Anfragen deaktivieren, Vorschauen unterbinden, minimale Logfrist einstellen und Altbestände prüfen. Ausschließlich benötigte Mitarbeiterpostfächer nutzen.
+- Zugriffe auf die benötigten Mitarbeiterpostfächer begrenzen. Aufbewahrung und Löschung von Versandprotokollen und Mailkopien beim Postfachanbieter prüfen.
 - Freitext künftig ohne URL-Query übergeben. Bis dahin keine personenbezogenen Namen oder sensiblen Inhalte im Konfigurator anfordern. Hoster-Logs mit Querystrings gesondert minimieren.
 - `quelle` entfernen, wenn niemand sie auswertet. Formularhinweis schlank halten und finalen Datenschutztext leicht erreichbar machen. Weitere Pflichtdaten erst bei konkreter Notwendigkeit erheben.
 - Finale Quelle und Betriebsstandort für Medien konsolidieren. Keine Nachhaltigkeitsaussage allein aus „statisch“ oder „EU“ ableiten.
 
-## Optional: passendere EU-Architektur
-
-Die Entscheidung aus Design-Space Abschnitt 13 favorisierte Form.taxi. Abschnitt 15 akzeptierte Cloudflare Functions ausdrücklich als schnellen Prototyp; EU-Dienste sollten später folgen. Das ist eine offene Architekturentscheidung, kein bereits erfülltes EU-Versprechen.
-
-**Form.taxi**, betrieben von wrkt*biz Reinhard Söllradl in Österreich, ist für einen betreuungsarmen EU-Formulardienst der naheliegende Prüf-Kandidat. Der Betreiber dokumentiert ALL-INKL in Dresden, EU-Mailversand via Mailjet, Friendly Captcha und EU-Verarbeitung der Formularsendungen. AVV wird im Panel abgeschlossen. Archivierte Einsendungen können bis zu einem Jahr bleiben, Spam einen Monat. Das ist eine zusätzliche Datenablage und muss zur Löschregel passen. Kontingente, Löschfunktionen, Unterauftragnehmer und den vollständigen Vertrag vor Abschluss prüfen. Eigene Weiterleitungen können die EU-Kette verlassen. Brevo ist bei direktem Mailjet-Versand nicht nötig; eine zusätzliche Brevo-Anbindung erfordert nachgewiesene Webhook-Authentifizierung und gegebenenfalls einen Adapter. Für das bestehende `fetch` braucht es einen Response-Adapter oder einen geprüften No-JS-Submitweg, nicht nur einen neuen URL-Wert. [Form.taxi Datenschutz](https://docs.form.taxi/de/privacy)
-
-**Eigener EU-Endpoint auf Hetzner oder Scaleway** gibt mehr Kontrolle über Verarbeitung, Logs und Löschung. Hetzner ausdrücklich mit Standort Deutschland/Finnland wählen, nicht automatisch jeden weltweiten Standort akzeptieren. Scaleway mit passender EU-Region und separat geprüftem Dienst-AVV wählen. Ein kleiner gehärteter Node- oder anderer Webdienst genügt fachlich; Updates, Monitoring, Missbrauchsschutz, Zertifikate, Backups und Störungen bleiben eigene Betriebsarbeit. Der bestehende Request/Response-Code ist weitgehend portabel, Deployment/Rate-Limits/Secrets sind es nicht automatisch. Ein EU-Endpoint hinter weiterhin vorgeschaltetem Cloudflare wäre keine vollständig EU-exklusive Eingangsstufe. [Hetzner Datenschutz und EU-Standorte](https://docs.hetzner.com/de/general/company-and-policy/data-protection-at-hetzner/)
-
-**Scaleway Transactional Email** kann zusätzlich Brevo ersetzen. TEM ist in Paris `fr-par`; die Produktdokumentation nennt Frankreich für Inhalte, Metadaten, Logs und Backups. API/SMTP-Anbindung, DKIM/SPF/DMARC, Absenderfreigabe, Retouren und Limits wären neu zu testen. Das Dokument belegt die TEM-Datenorte, nicht automatisch alle anderen Scaleway-Produkte oder die Gesamtwebsite. [Scaleway TEM Datenschutz](https://www.scaleway.com/en/docs/transactional-email/reference-content/data-privacy/)
-
-Wenn „EU-only“ die Positionierung tragen soll, reicht ein Austausch des Mailversands nicht: Eingang/Hosting, Medien, Formulardienst und Postfach einschließlich Support/Unterauftragnehmern müssen zusammenpassen. Für dieses kleine Formular wirkt Form.taxi organisatorisch einfacher als ein eigener Container. Wer keine zusätzliche Formularablage möchte und den Betrieb übernimmt, kann den eigenen EU-Endpoint bevorzugen. Open Source ist dabei eine Wahl der eingesetzten Software, keine Eigenschaft von Cloudflare, Form.taxi oder einem bloßen EU-Server und keine DSGVO-Garantie.
-
-## Prüfprotokoll
+## Prüfprotokoll der ursprünglichen Datenschutzprüfung
 
 Keine produktiven Requests, Kontozugriffe oder Zustelltests, keine Secrets gelesen, kein Push oder Deployment.
 
@@ -163,3 +161,6 @@ Abschließende lokale Prüfung:
 - `git diff --check`: ohne Fehler. Keine Abhängigkeiten oder fremden Seiten geändert.
 
 Lokale Belege liegen unter `/private/tmp/fs-dsgvo/` und `/tmp/fs-dsgvo-*.log`, insbesondere `form-1440.png`, `form-390.png`, `ui-proof.mjs`, Basis-/Arbeitsbranch-Testlogs und Function-Testlog. Temporäre Belege sind kein dauerhaftes Archiv.
+
+
+**03.12.2026 abends:** Turnstile lädt und prüft erst beim Absenden (`getToken`), nicht mehr beim Öffnen von Schritt 2. Grund: Die Prüfung blockierte in WebKit/Safari den Hauptthread bis zu 1,45 s, der Himmel über dem Formular ruckelte genau beim Schrittwechsel (gemessen ohne Turnstile: längster Frame 39 ms). Datenschutztext DE/EN/NL angepasst.

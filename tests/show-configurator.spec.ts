@@ -75,7 +75,7 @@ test('Direktlink öffnet Anlass, Paket und Motiv', async ({ page }) => {
   await page.goto(`${CFG}?anlass=launch&paket=HORIZON&motiv=rakete#konfigurator`);
   await expect(chosenOccasion(page)).toHaveValue('launch');
   await expect(page.locator('#cfg-pkg')).toHaveText('HORIZON');
-  await expect(scene(page)).toHaveText('Die Rakete als Körper schwebt und dreht sich');
+  await expect(scene(page)).toHaveText('Die Rakete als Körper startet, die Stufen trennen sich');
 });
 
 /** Drone count shown next to the slider. */

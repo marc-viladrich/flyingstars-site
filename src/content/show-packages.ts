@@ -5,6 +5,7 @@ import packageData from './show-packages.json' with {type:'json'};
 export type ShowPackage = Exclude<keyof typeof packageData, 'services'>;
 import {PACKAGE_NAMES as packageNames} from './package-identity.mjs';
 import previewPolicy from './preview-policy.json' with {type:'json'};
+import SHOW_EXTRAS from './show-extras.json' with {type:'json'};
 export const PACKAGE_NAMES = packageNames as ShowPackage[];
 export const SHOW_PACKAGES = Object.fromEntries(PACKAGE_NAMES.map(name=>[name,{...packageData[name],max:packageData[name].max??Infinity}])) as Record<ShowPackage,{base:number;max:number;price:number;step:number;add:number;color:number[];labelKey:string;orb:string}>;
 // Source provenance travels with this computed view of the canonical JSON, never with displayed text.
@@ -130,6 +131,53 @@ export function showArtPrice(art: ShowArt, drones: number): number {
   return individualPrice(n);
 }
 
+/** Ist Foto & Video bei dieser Art schon im Preis? Bei 3D+ ja (ODYSSEY, show-extras.json `film.includedIn`; Formular
+ * Runde 7, Marc 03.12.2026: „bei 3D+ ist Foto & Video im Paket enthalten, keine +900 € aufschlagen“). */
+export const filmIncluded = (art: ShowArt | undefined): boolean => !!art && (SHOW_EXTRAS.film.includedIn as string[]).includes(ART_TIER[art]);
+
+/** Extras mit festem Aufpreis in der Reihenfolge der Auswahl: Foto & Video (außer bei 3D+, dort inklusive) und die Schweiz
+ * (Formular Runde 7, Marc 03.12.2026: es gilt der Betrag der Paketdetails, show-extras.json `schweiz.price`, Qualifier
+ * „surcharge“ = Aufpreis, statt „nach Anfrage“). */
+type FixedExtra = { id: 'film' | 'schweiz'; amount: number };
+function fixedExtras(art: ShowArt | undefined, extras: readonly string[]): FixedExtra[] {
+  return extras.flatMap((id): FixedExtra[] => (id === 'film' && !filmIncluded(art) ? [{ id: 'film', amount: SHOW_EXTRAS.film.price.amount }]
+    : id === 'schweiz' ? [{ id: 'schweiz', amount: SHOW_EXTRAS.schweiz.price.amount }] : []));
+}
+
+/** Richtwert einer Show mit Extras (Foto & Video und die Schweiz kommen dazu, Indoor hebt auf den Indoor-Einstieg; übrige
+ * Upgrades nach Aufwand): Preisbox des Konfigurators, vorbelegtes Budget im Anfrageformular und die Mails (02.12., Marc). */
+export function showBudget(art: ShowArt, drones: number, extras: readonly string[] = []): number {
+  const price = showArtPrice(art, drones) + fixedExtras(art, extras).reduce((sum, x) => sum + x.amount, 0);
+  return extras.includes('indoor') ? Math.max(price, SHOW_EXTRAS.indoor.price.amount) : price;
+}
+
+/** Was die Extras zum Richtwert von showBudget beitragen, für die Zeilen unter dem Richtpreis im Anfrageformular (Runde 6,
+ * Marc 03.12.2026): feste Beträge (Foto & Video, Schweiz), schon Enthaltenes (Foto & Video bei 3D+), Einstieg (Indoor hebt
+ * auf mindestens diesen Betrag), alle übrigen nach Aufwand, in der gewählten Reihenfolge. Dieselben Zahlen wie showBudget,
+ * damit Satz und Betrag nie auseinanderlaufen. */
+export function extrasBreakdown(extras: readonly string[], art?: ShowArt): { fixed: { id: 'film' | 'schweiz'; amount: number }[]; included: 'film'[]; floor: { id: 'indoor'; amount: number } | null; effort: string[] } {
+  return {
+    fixed: fixedExtras(art, extras),
+    included: extras.includes('film') && filmIncluded(art) ? ['film'] : [],
+    floor: extras.includes('indoor') ? { id: 'indoor', amount: SHOW_EXTRAS.indoor.price.amount } : null,
+    effort: extras.filter((id) => id !== 'film' && id !== 'indoor' && id !== 'schweiz'),
+  };
+}
+
+/**
+ * Aufpreis je Stufe für die Paketkarten der Preisseite (Formular Runde 7, Marc 03.12.2026: „wieder die Angabe pro Stufe
+ * einblenden“; Formulierung der früheren Fassung bis 17.11.2026 „+900 € je 10 Drohnen, bis 150 Drohnen“, addOnLine in
+ * package-details.ts). Abgeleitet aus droneStops/showArtPrice der Art des Pakets, nicht aus der Tabelle: erste Stufe über
+ * der Einstiegszahl, und wie weit derselbe Aufpreis gilt (`upTo`, nur wenn er vor dem Ende des Reglers wechselt).
+ */
+export function addOnStep(art: ShowArt): { add: number; step: number; upTo: number | null } {
+  const list = droneStops(art), price = (n: number) => showArtPrice(art, n);
+  const step = list[1] - list[0], add = price(list[1]) - price(list[0]);
+  let i = 1;
+  while (i + 1 < list.length && list[i + 1] - list[i] === step && price(list[i + 1]) - price(list[i]) === add) i++;
+  return { add, step, upTo: i + 1 < list.length ? list[i] : null };
+}
+
 /**
  * Runde 9 (Marc 20.11.2026: „warum ein Jump von 200 auf 210 Drohnen so einen großen Unterschied macht … dass wir dann
  * auch nur genau diese Schritte ermöglichen“): die einstellbaren Drohnenzahlen je Art der Show sind genau die Preisstufen
@@ -162,4 +210,31 @@ export function stopStep(art: ShowArt, n: number, dir: number, steps = 1): numbe
   if (i < 0) return dir > 0 ? list.at(-1)! : list[0];
   i = Math.max(0, Math.min(list.length - 1, i + (steps - 1) * Math.sign(dir)));
   return list[i];
+}
+
+/**
+ * Drohnenzahl nach einem Wechsel der Show-Art, genau wie der Konfigurator (Runde 5/9, show-configurator.js): eine größere
+ * Art hebt auf ihre Mindestzahl, eine kleinere schlägt ihre Einstiegszahl vor (nie unter `need`, dem Bedarf von Text oder
+ * Logo), 2D bleibt unter TWO_D_LIMIT, das Ergebnis liegt auf einer Preisstufe. `note` sagt, welcher Hinweis dazugehört.
+ * Seit Runde 5 des Formulars (03.12.2026) rechnet auch das Anfrageformular damit (src/scripts/contact.ts).
+ */
+export function dronesAfterArtChange(from: ShowArt | undefined, to: ShowArt, drones: number, need = 0): { drones: number; note: 'floor' | 'twoDMax' | null } {
+  const down = from !== undefined && SHOW_ARTS.indexOf(to) < SHOW_ARTS.indexOf(from);
+  let n = drones, note: 'floor' | 'twoDMax' | null = null;
+  if (n < artMin(to)) { n = artMin(to); note = 'floor'; }
+  else if (down && n > artMin(to)) { n = stopAtLeast(to, Math.max(artMin(to), need)); note = 'floor'; }
+  if (to === '2d' && n >= TWO_D_LIMIT) { n = droneStops('2d').filter((s) => s < TWO_D_LIMIT).at(-1)!; note = 'twoDMax'; }
+  return { drones: stopAtLeast(to, n), note };
+}
+
+/**
+ * Eine eingetippte Drohnenzahl übernehmen (Anfrageformular, Runde 5): unter der Mindestzahl der Art wird sie angehoben,
+ * über dem Gesamtbereich gekappt, und 2D wird ab TWO_D_LIMIT zu 3D wie am Regler des Konfigurators (artForDrones).
+ * Anders als dort bleibt die Zahl sonst, wie sie getippt wurde (kein Einrasten auf Preisstufen; der Preis ist derselbe).
+ */
+export function commitDrones(art: ShowArt, drones: number): { art: ShowArt; drones: number; note: 'floor' | 'max' | 'twoDMax' | null } {
+  if (drones < artMin(art)) return { art, drones: artMin(art), note: 'floor' };
+  if (drones > DRONES_MAX) return { art: artForDrones(art, DRONES_MAX), drones: DRONES_MAX, note: 'max' };
+  const next = artForDrones(art, drones);
+  return { art: next, drones, note: next !== art ? 'twoDMax' : null };
 }

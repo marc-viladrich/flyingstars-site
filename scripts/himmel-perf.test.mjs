@@ -97,3 +97,15 @@ test('Runde 6: Verdrängung sanft (kleiner Radius, Ausschlag rund ein Viertel, w
   assert.match(src, /const K = 5, C = 2 \* Math\.sqrt\(K\), reach = clamp\(Math\.min\(slot\.box\.w, slot\.box\.h\) \* 0\.32, 44, 84\), most = reach \* 0\.3,/);
   assert.match(src, /push \* Math\.max\(0, 1 - Math\.hypot\(this\.ox\[i\], this\.oy\[i\]\) \/ most\)/, 'Stoß sättigt weich am Höchstausschlag');
 });
+
+test('Formular und FAQ: Seitenhöhe ist keine neue Bühnengeometrie', () => {
+  const src = read('src/scripts/himmel/schwarm.ts');
+  assert.match(src, /new ResizeObserver\(\(\) => this\.invalidateLayout\(\)\)/);
+  assert.match(src, /const bounds = this\.slots\.map\(\(slot\) => page\(slot\.def\.place === 'form' \? slot\.own! : slot\.host\)\)/);
+  const layout = src.slice(src.indexOf('  layout() {'), src.indexOf('  anchor('));
+  assert.match(layout, /if \(force \|\| !prev \|\| prev\.w !== next\.w \|\| prev\.h !== next\.h\) measure\(slot\)/);
+  assert.doesNotMatch(layout, /this\.(?:go|want|put)\(|this\.(?:fly|stand)\.H = 0|\.cv\.(?:width|height)\s*=/);
+  const anchor = src.slice(src.indexOf('  anchor('), src.indexOf('  inRange('));
+  assert.match(anchor, /f\.top \+ H <= doc/);
+  assert.doesNotMatch(anchor, /offsetHeight|scrollHeight/);
+});

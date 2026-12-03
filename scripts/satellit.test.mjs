@@ -39,10 +39,10 @@ function motion(b, every = 1) {
 }
 const groupRange = (b, name) => { let s = 0; for (const g of b.groups) { if (g.name === name) return [s, s + g.count]; s += g.count; } return [0, 0]; };
 
-test('im Konfigurator: Marketing, direkt hinter der Mondlandung, 3D und 3D+ ab 400 (Runde 11c), nachgeladen', () => {
+test('im Konfigurator: Marketing, direkt hinter der Rakete (02.12.2026: die Mondlandung ist entfallen), 3D und 3D+ ab 400 (Runde 11c), nachgeladen', () => {
   const launch = OCCASIONS.find((o) => o.id === 'launch'), i = launch.motifs.findIndex((m) => m.id === 'satellit'), m = launch.motifs[i];
   assert.ok(m, 'Satellit fehlt im Marketing');
-  assert.equal(launch.motifs[i - 1].id, 'mond', 'Satellit steht nicht direkt hinter der Mondlandung');
+  assert.equal(launch.motifs[i - 1].id, 'rakete', 'Satellit steht nicht direkt hinter der Rakete');
   assert.deepEqual(Object.keys(m.tiers), ['HORIZON', 'ODYSSEY']);
   assert.equal(m.tiers.HORIZON.build, 'satellite3d'); assert.equal(m.tiers.HORIZON.minDrones, MIN);
   assert.equal(m.tiers.ODYSSEY.build, 'satelliteStory'); assert.equal(m.tiers.ODYSSEY.minDrones, MIN);

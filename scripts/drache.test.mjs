@@ -43,9 +43,11 @@ function motion(b, n, every = 1) {
 }
 const extent = (pts, k) => Math.max(...pts.map((p) => p[k])) - Math.min(...pts.map((p) => p[k]));
 
-test('im Konfigurator: 3D ab 200 aufsteigend, 3D+ ab 300 der Kopf, kein Drachenflug (Marc 20.11.: „sieht mega weird aus“)', async () => {
+// 02.12.2026 (Marc: der Drache der Frühlingsshow ist deutlich schöner): ab 300 spielt 3D den echten Drachen aus der Show,
+// darunter weiter der aufsteigende Körper (clipOr, scenes/showclip.js)
+test('im Konfigurator: 3D ab 200 aufsteigend (ab 300 der Drache der Frühlingsshow), 3D+ ab 300 der Kopf, kein Drachenflug (Marc 20.11.: „sieht mega weird aus“)', async () => {
   const fest = OCCASIONS.find((o) => o.id === 'festival'), m = fest.motifs.find((x) => x.id === 'drache');
-  assert.equal(m.tiers.HORIZON.build, 'dragonRise'); assert.equal(m.tiers.HORIZON.minDrones, 200);
+  assert.equal(m.tiers.HORIZON.build, 'clipOr:fs-drache:dragonRise'); assert.equal(m.tiers.HORIZON.minDrones, 200);
   assert.equal(m.tiers.ODYSSEY.build, 'dragonHead'); assert.equal(m.tiers.ODYSSEY.minDrones, 300);
   assert.ok(!fest.motifs.some((x) => x.id === 'drachenflug'), 'Drachenflug ist wieder in der Liste');
   for (const b of ['dragonRise', 'dragonHead']) assert.equal(await loadBuilder(b), builders[b], `${b} nicht in scenes/index.js`);

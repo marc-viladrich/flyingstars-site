@@ -68,11 +68,23 @@ export const KLASSE_KATALOG = {
  * Begründung]. Gilt für deren HORIZON-Fassung; eingestuft nach Bildunterschrift und docs/katalog-3d.md.
  */
 export const STUFE_EIGEN = {
+  // 02.12.2026: Ausschnitte aus echten FlyingStars-Shows (scenes/showclip.js), in 3D und 3D+ ab 300 bzw. 600
+  equalizer: ['3D', 'ein Raster, die Balken springen im Takt'],
+  dinosaurier: ['3D', 'Originalspuren der Frühlingsshow'],
+  eulenaugen: ['3D', 'Lichtbild aus der Frühlingsshow'],
+  quallen: ['3D', 'Originalspuren der Frühlingsshow'],
+  ledwand: ['3D', 'LED-Raster aus der Frühlingsshow'],
+  tigeraugen: ['3D', 'Lichtbild aus der Frühlingsshow'],
+  portraets: ['3D', 'LED-Porträts aus der Frühlingsshow'],
+  reiter: ['3D', 'Originalspuren der Bokkenrijders-Show'],
+  flammen: ['3D', 'Originalspuren der Bokkenrijders-Show'],
+  mondsichel: ['3D', 'Originalspuren der Bokkenrijders-Show'],
+  teufel: ['3D', 'Teufelskopf aus der Bokkenrijders-Show (3D+: Maske und Totenkopf)'],
   uhr: ['3D', 'Zifferblatt als Körper, die Zeiger laufen'],
   schnee: ['3D', 'Lichterbaum als Spirale'],
   sekt: ['3D', 'eine Flasche, Perlen steigen'],
   klee: ['3D', 'ein Zeichen'],
-  rakete: ['3D', 'ein Rotationskörper, schwebt und dreht sich'],
+  rakete: ['3D', 'ein Rotationskörper, startet, die Stufen trennen sich (Katalog Nr. 148)'],
   logo: ['3D', 'Logo mit Lichtschimmer (präzise Logos gehören zu 3D)'],
   idee: ['3D', 'Glühbirne als Rotationskörper'],
   qr: ['3D', 'ein Zeichen, das sich aufbaut'],

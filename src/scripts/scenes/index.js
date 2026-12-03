@@ -12,7 +12,8 @@ const groups = [
   ["fireworkSpark fireworkHorizon fireworkStory snow2d tree3d treeStory champagne3d", () => import("./winter.js")],
   ["compass2d compass3d travelStory dragon3d dragonStory wheel2d wheel3d wheelStory", () => import("./festival.js")],
   ["hummingbird2d hummingbird3d hummingbirdStory dolphin2d dolphin3d dolphinStory", () => import("./natur.js")],
-  ["sphere3d", () => import("./kugel.js")],
+  ["sphere3d torus3d", () => import("./kugel.js")],
+  ["equalizer2d equalizer3d equalizerStory", () => import("./equalizer.js")],
   ["snow3d snowTree3d snowTreeStory snowTreeStarStory", () => import("./schnee.js")],
   ["fernsehturm2d fernsehturm3d fernsehturmPlus rheinturm2d rheinturm3d rheinturmPlus tor2d tor3d torPlus dom2d dom3d domPlus elphi2d elphi3d elphiPlus schwebebahn2d schwebebahn3d schwebebahnPlus schluessel2d schluessel3d schluesselPlus skyline2d skyline3d skylinePlus siegessaeule2d siegessaeule3d siegessaeulePlus jahre2d jahre3d jahrePlus", () => import("./wahrzeichen.js")],
   ["dragonRise dragonHead", () => import("./catalog-3d/drache.js")],
@@ -23,7 +24,7 @@ const groups = [
   ["clover2d clover3d cloverStory", () => import("./alt-kleeblatt.js")],
   ["shield shield3d shieldStory", () => import("./alt-wappen.js")],
   ["tower tower3d towerStory", () => import("./alt-fernsehturm.js")],
-  ["rocket rocket3d rocketStory", () => import("./alt-rakete.js")],
+  ["rocket rocket3d rocketStory", () => import("./rakete.js")],
   ["logo logo3d logoStory", () => import("./alt-logo.js")],
   ["notes2d masks masks3d maskStory curtain curtainStar curtainStory", () => import("./alt-theater.js")],
   ["clock clock3d clockStory champagneStory", () => import("./alt-uhr.js")],
@@ -36,16 +37,17 @@ const loadText = once(() => import("./text.js"));
 const loadHeart = once(() => import("../heart-data.js"));
 const loadDevil = once(() => import("./bokkenrijders-quelle.js"));
 const loadSkull = once(() => import("./bokkenrijders.js"));
+const loadClips = once(() => import("./showclip.js"));
 const textTiers = new Map(["SPARK", "HORIZON", "ODYSSEY"].map((tier) => ["text" + tier, tier]));
 const aliases = {
   medalStory: "diveStory", fireworkFinale: "fireworkStory", planeStory: "travelStory",
-  rocketLaunch: "rocketStory", moonStory: "rocketStory", maskStoryAll: "maskStory", clockStoryAll: "clockStory",
+  maskStoryAll: "maskStory", clockStoryAll: "clockStory",
 };
 const slices = {
   diveStory: [0, 3], medalStory: [3, 4, () => message('showScenes.ripplesBecomeYourNumber')],
   fireworkStory: [0, 3], fireworkFinale: [3, 5],
   travelStory: [0, 4], planeStory: [4, 6, () => message('showScenes.paperPlaneFollowsTheRoute')],
-  rocketLaunch: [0, 3], moonStory: [2, 4], maskStory: [0, 3], clockStory: [0, 4],
+  maskStory: [0, 3], clockStory: [0, 4],
 };
 const canBeWhole = new Set(["diveStory", "fireworkStory", "travelStory", "maskStory", "clockStory"]);
 const grossModules = new Map();
@@ -64,6 +66,16 @@ export async function prepareScene(version, n) {
     const [, key, tier] = build.split(":");
     const render = await prepareCatalogScene(key, tier, n);
     return () => render(caption);
+  }
+  // Ausschnitte aus echten Shows (scenes/showclip.js): „showclip:<id>[+<id>…]“, oder „clipOr:<id>[+<id>…]:<Bauname>“ =
+  // der Ausschnitt ab so vielen Drohnen, wie die Show Spuren hat, darunter die genannte bisherige Fassung
+  if (build.startsWith("showclip:") || build.startsWith("clipOr:")) {
+    // clipOr: der Rest ist die Fassung darunter (darf selbst wieder clipOr:… sein, z. B. Logo aus Triple Z ab 300, aus
+    // Essen ab 198); Optionen (clipOptions, z. B. „swing,sweep,hold=6“) hinter den IDs nach „|“ oder bei showclip als Rest
+    const [kind, list, ...more] = build.split(":"), rest = more.join(":"), [idPart, optPart = ""] = list.split("|"), ids = idPart.split("+"), clips = await loadClips();
+    if (kind === "clipOr" && n < Math.max(...ids.map(clips.clipTracks))) return prepareScene({ ...version, build: rest }, n);
+    await Promise.all(ids.map(clips.loadClip));
+    return () => clips.clipScene(ids, n, caption, clips.clipOptions(kind === "showclip" ? [optPart, rest].filter(Boolean).join(",") : optPart));
   }
   if (textTiers.has(build)) {
     const { textScene } = await loadText();

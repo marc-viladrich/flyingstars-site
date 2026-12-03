@@ -138,6 +138,47 @@
 .c-setlist li { counter-increment: s; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: baseline; padding: var(--space-3-5) 0; border-bottom: 1px solid var(--line); font: 500 clamp(1.3125rem, 2.1vw, 1.875rem)/1.2 var(--display); letter-spacing: -0.02em; }
 .c-setlist li::before { content: counter(s, decimal-leading-zero); font: 500 var(--text-xs)/1 var(--mono); letter-spacing: 0.1em; color: var(--accent); }
 
+/* Showfolge im Kopf (show-sequence.js, Marc 02.12.2026): die Show selbst statt Video, die Motive als Karten darunter. Ohne
+   JavaScript und bis die Show steht, bleibt das Titelbild; die Leinwand blendet darüber ein. */
+.c-hero.has-seq { grid-template-rows: auto 1fr auto auto; }
+.c-hero.has-seq .hero-media canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--dur-reel) var(--ease-default); }
+.c-hero.has-seq.seq-ready .hero-media canvas { opacity: 1; }
+.c-hero.has-seq.seq-ready .hero-media img { opacity: 0; }
+.c-hero.has-seq .shade { background: linear-gradient(90deg, var(--ground) 0%, rgb(var(--rgb-ground) / 0) 40%); }
+.c-seq-bar { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; column-gap: var(--space-4); padding-bottom: var(--space-6); }
+.c-seq-rail { list-style: none; margin: 0; padding: 0 3rem 0 0; display: flex; gap: var(--space-3); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
+.c-seq-rail::-webkit-scrollbar { display: none; }
+.c-seq-rail li { flex: 0 0 clamp(6.5rem, 8.5vw, 8.5rem); min-width: 0; scroll-snap-align: start; }
+.c-seq-card { position: relative; display: grid; gap: var(--space-1-5); width: 100%; padding: 0 0 var(--space-2-5); margin: 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
+.c-seq-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--radius-12); border: 1px solid var(--line); background: var(--night); transition: border-color var(--dur-control); }
+.c-seq-card .mono { font-size: var(--text-xs); letter-spacing: 0.08em; color: var(--faint); }
+.c-seq-card b { font: 500 var(--text-sm)/1.25 var(--body); color: var(--muted); hyphens: auto; overflow-wrap: break-word; transition: color var(--dur-control); }
+.c-seq-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.125rem; border-radius: 0.0625rem; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; opacity: 0; }
+.c-seq-card:hover img, .c-seq-card:focus-visible img { border-color: var(--line-strong); }
+.c-seq-card:hover b, .c-seq-card.on b { color: var(--text); }
+.c-seq-card.on img { border-color: var(--accent); }
+.c-seq-card.on .mono { color: var(--accent); }
+.c-seq-card.on::after { opacity: 1; }
+.c-seq-bar .c-seq-nav { padding: 0; margin: 0; align-self: center; }
+.c-seq-pause { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-round); border: 1px solid var(--line-strong); background: transparent; color: var(--text); cursor: pointer; display: grid; place-items: center; }
+.c-seq-pause:hover { border-color: var(--ink-half); }
+.c-seq-pause span { width: 0.625rem; height: 0.75rem; border-inline: 0.1875rem solid currentColor; }
+.c-seq-pause[aria-pressed="true"] span { width: 0; height: 0; border-inline: 0; border-block: 0.4375rem solid transparent; border-left: 0.6875rem solid currentColor; margin-left: 0.1875rem; }
+.c-seq-pause[hidden] { display: none; }
+
+/* Tempo der Showfolge (1× = fünffache Showzeit, show-sequence.js), Optik wie im Konfigurator */
+.c-seq-speeds { display: flex; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-pill); }
+.c-seq-speeds[hidden] { display: none; }
+.c-seq-speeds button { min-width: 2.75rem; height: 2.25rem; padding: 0 var(--space-2-5); border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted); font: 500 var(--text-xs)/1 var(--mono); cursor: pointer; transition: color var(--dur-control), background var(--dur-control); }
+.c-seq-speeds button:hover { color: var(--text); }
+.c-seq-speeds button[aria-pressed="true"] { background: rgb(var(--rgb-text) / 0.1); color: var(--text); }
+/* Geschichte mit Szenen aus der Show statt Fotos: die klebende Bühne ist eine Leinwand auf Nachthimmel */
+.c-story.has-scenes .c-media { background: radial-gradient(90% 70% at 50% 40%, #13100e 0%, var(--night) 70%); border: 1px solid var(--line); }
+.c-story.has-scenes .c-media canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.c-story.has-scenes .c-media::after { height: 18%; }
+/* Showfilm (YouTubeEmbed.astro) */
+.c-film { padding: 0 var(--gutter) var(--section); display: grid; gap: clamp(var(--space-6), 3vw, var(--space-10)); }
+
 .c-press { padding: var(--section) var(--gutter); display: grid; place-items: center; }
 .clip { background: #f3eee4; color: var(--paper-ink); width: min(100%, 45rem); padding: clamp(var(--space-6), 4vw, var(--space-11)); transform: rotate(-1.6deg); box-shadow: 0 1.875rem 5rem var(--shadow-ink); display: grid; gap: var(--space-3-5); position: relative; }
 .clip::before { content: ""; position: absolute; top: -0.875rem; left: 50%; width: 7.5rem; height: 1.75rem; transform: translateX(-50%) rotate(2deg); background: var(--ink-subtle); }
@@ -149,7 +190,8 @@
 .c-next { position: relative; display: grid; align-content: end; min-height: 72vh; margin: var(--section) var(--gutter); padding: clamp(var(--space-6), 4vw, var(--space-14)); border-radius: var(--radius-18); overflow: hidden; background: var(--video-ground); }
 .c-next .shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(var(--rgb-night) / 0.1) 40%, var(--night-panel)); }
 .c-next .in { position: relative; z-index: 2; display: grid; gap: var(--space-2-5); }
-.c-next b { font: 700 min(clamp(3rem, 9vw, 9.375rem), calc(128vw / var(--chars, 8)))/0.9 var(--display); letter-spacing: -0.045em; text-transform: uppercase; display: flex; align-items: center; gap: 0.2em; flex-wrap: wrap; }
+/* Großbuchstaben mit Umlaut (FRÜHLINGSFEST) ragen bei Zeilenhöhe 0,9 über die Zeile in die Zeile darüber: oben Luft */
+.c-next b { padding-top: 0.16em; font: 700 min(clamp(3rem, 9vw, 9.375rem), calc(128vw / var(--chars, 8)))/0.9 var(--display); letter-spacing: -0.045em; text-transform: uppercase; display: flex; align-items: center; gap: 0.2em; flex-wrap: wrap; }
 .c-next b i { font-style: normal; font-weight: 500; transition: transform var(--dur-standard); }
 .c-next:hover b i { transform: translateX(0.12em); }
 .c-next .k { color: rgb(var(--rgb-text) / 0.7); }
@@ -157,6 +199,9 @@
 @media (--nav-collapsed) {
   .c-story { grid-template-columns: 1fr; }
   .c-media { display: none; }
+  /* Geschichte mit Szenen: die Bühne klebt oben über dem Text statt zu verschwinden (wie die Blog-Szenen hochkant) */
+  .c-story.has-scenes .c-media { display: block; position: sticky; top: var(--nav-h, 4rem); z-index: 2; height: min(42svh, 22rem); }
+  .c-story.has-scenes .c-step { min-height: 60svh; }
   .c-step { min-height: 0; padding: var(--space-5) 0 var(--space-9); }
   .c-step figure { display: block; border-radius: var(--radius-14); overflow: hidden; aspect-ratio: 16 / 10; }
   .c-step figure.tall { aspect-ratio: 4 / 5; max-width: 26.25rem; }
@@ -189,10 +234,28 @@
 /* Referenz-Kopf im gerahmten Medienrahmen auch auf Hochformat-Tablets (iPad 768×1024, 820×1180, 1024×1366): eine
    hochformatige Bühne schneidet die breiten Showbilder sonst seitlich an (Audit 3, V7). Maßgeblich ist das Seitenverhältnis,
    nicht nur die Breite. */
-@media (--mobile), (orientation: portrait) and (--grid-stacked) {
+@media (--mobile), (orientation: portrait) and (--grid-stacked), (orientation: landscape) and (--phone-short) {
   .c-hero { min-height: 0; grid-template-rows: auto auto auto auto; padding-bottom: 0; }
   .c-hero > .hero-media, .c-hero > .reel { grid-row: 2; grid-column: 1; position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 16 / 10; margin-top: var(--space-4-5); border-radius: var(--radius-14); overflow: hidden; -webkit-mask-image: none; mask-image: none; }
   .c-hero > .shade { display: none; }
   .c-hero > .c-title { grid-row: 3; padding-top: var(--space-6); }
   .c-hero > .c-credits { grid-row: 4; }
+  /* Showfolge: die Bühne quadratisch (die Motive sind etwa so hoch wie breit), die Karten direkt darunter */
+  .c-hero.has-seq { grid-template-rows: auto auto auto auto auto; }
+  .c-hero.has-seq > .hero-media { aspect-ratio: 1; max-height: 70svh; }
+  .c-hero.has-seq > .c-seq-bar { grid-row: 3; padding-top: var(--space-3-5); padding-bottom: 0; }
+  /* die Kartenleiste behält die volle Breite, Pfeile und Pause stehen darunter rechts */
+  .c-hero.has-seq .c-seq-bar { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: var(--space-3); }
+  .c-hero.has-seq .c-seq-rail { grid-column: 1 / -1; }
+  .c-hero.has-seq .c-seq-nav { grid-column: 2; }
+  .c-hero.has-seq .c-seq-speeds { grid-column: 2; }
+  .c-hero.has-seq .c-seq-pause { grid-column: 3; }
+  .c-hero.has-seq .c-seq-bar .c-seq-nav { grid-column: 1; justify-self: start; }
+  .c-hero.has-seq > .c-title { grid-row: 4; }
+  .c-hero.has-seq > .c-credits { grid-row: 5; }
+}
+/* Handy quer: gleicher gerahmter Kopf wie im Hochformat, der Rahmen bleibt aber im Fenster (sonst ist die Bühne höher als
+   der Bildschirm) */
+@media (orientation: landscape) and (--phone-short) {
+  .c-hero > .hero-media, .c-hero > .reel, .c-hero.has-seq > .hero-media { max-height: 72svh; }
 }

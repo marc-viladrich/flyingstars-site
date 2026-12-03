@@ -1,7 +1,7 @@
 // Semantic masks traced against the catalogue point renders, not x<0: tilted bowls cross the centre.
 // Indices refer to immutable catalogue variants. Spark points above the rims belong to neither glass.
 import { smooth, roll, TAU } from '../show-motion.js';
-import { sampleOutline } from '../show-geometry.js';
+import { circle, sampleOutline } from '../show-geometry.js';
 import { assemble, curves } from './catalog-3d/kit.js';
 
 /** Glatter als smooth: Geschwindigkeit UND Beschleunigung sind an beiden Enden null (ruhiges Anfliegen, sanftes Ankommen). */
@@ -88,14 +88,31 @@ export function gearPhases(gears = GEARS_2D, phase0 = 0.15) {
   }
   return ph;
 }
-/** n Drohnen auf zwei Rädern (unter 170) oder drei, je mit Nabenring; gear[j] = Rad der Drohne. */
-function gearTrain(src) {
-  const n = src.length, k = n < 170 ? 2 : 3, ph = gearPhases();
-  const parts = GEARS_2D.slice(0, k).flatMap((g, i) => [
-    curves(`g${i}`, [gearOutline(g, ph[i])]),
-    curves(`h${i}`, [{ pts: Array.from({ length: 24 }, (_, m) => [g.c[0] + Math.cos((m / 24) * TAU) * g.pitch * 0.26, g.c[1] + Math.sin((m / 24) * TAU) * g.pitch * 0.26, 0]), closed: true }], { w: 0.8 }),
+/** Zwei oder drei Räder mit Nabenring; gear[j] = Rad der Drohne. */
+function gearTrain(src, { n = src.length, spark } = {}) {
+  const gears = GEARS_2D.slice(0, n < 170 ? 2 : 3), ph = gearPhases(), c = tone(src);
+  const outlines = gears.map((g, i) => gearOutline(g, ph[i]));
+  const hubs = gears.map((g) => circle(...g.c, g.pitch * 0.26, 24));
+  if (spark) {
+    // Gleiche Zahl pro Zahn: Nach einer Zahnteilung leuchten wieder dieselben Positionen.
+    const perTooth = gears.length === 2 ? 4 : 6;
+    // Die Abtastung beginnt an unterschiedlichen Zahnflanken, damit am Eingriff zwei Lichter
+    // im Ausgangsbild nicht aufeinanderliegen.
+    const startAt = gears.length === 2 ? [5, 2] : [3, 1, 3];
+    const rings = gears.map(({ teeth }, i) => {
+      const { pts } = outlines[i], start = startAt[i];
+      const outline = { pts: [...pts.slice(start), ...pts.slice(0, start)] };
+      return [...sampleOutline([outline], teeth * perTooth), ...sampleOutline([hubs[i]], teeth)];
+    });
+    return {
+      pts: rings.flatMap((points) => points.map(([x, y]) => [x, y, 0, ...c])),
+      gear: rings.flatMap((points, i) => points.map(() => i)),
+    };
+  }
+  const parts = gears.flatMap((_, i) => [
+    curves(`g${i}`, [outlines[i]]), curves(`h${i}`, [hubs[i]], { w: 0.8 }),
   ]);
-  const shape = assemble(parts, n), c = tone(src);
+  const shape = assemble(parts, src.length);
   return { pts: shape.pts.map((p) => [p[0], p[1], 0, ...c]), gear: shape.tags.map((t) => +t.slice(1)) };
 }
 const LEFT = {
@@ -116,7 +133,7 @@ export function glassGroups(f) {
 const progress = (t, start, duration) => smooth((t-start)/duration);
 const interpolate = (p,q,u,o) => { for(let k=0;k<3;k++) o[k]=p[k]+(q[k]-p[k])*u; };
 /** Dedicated actions share the catalogue's stable point identity and the engine's reduced-motion path. */
-export function catalogAction(key,f,pts) {
+export function catalogAction(key,f,pts,options) {
   if(key==='smiley') {
     const eye=pts.flatMap((p,j)=>p[0]>.12&&p[0]<.55&&p[1]>.02&&p[1]<.36?[j]:[]).sort((a,b)=>pts[a][0]-pts[b][0]);
     // Claude, Runde 28: alle Augendrohnen auf einer kurzen Linie standen dichter als jede andere Stelle des Bildes und
@@ -145,12 +162,31 @@ export function catalogAction(key,f,pts) {
       if(fade.has(j)) o[3]*=1-smooth((u(t)-.82)/.18);
     }, meet};
   }
+  if(key==='batterie') {
+    // Runde 6 (Marc 03.12.2026: „wie in einer digitalen Batterieanzeige … von Rot zu Orange zu Grün … sanftes Befüllen und
+    // Farbänderung, das reicht“): Gehäuse und Pol stehen ruhig, die vier Balken gehen nacheinander weich an; alle leuchtenden
+    // Balken tragen die Farbe des Ladestands. Voll hält sie, dann gehen die Balken sanft aus, und es lädt von vorn.
+    const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+    const W=x1-x0, H=y1-y0;
+    // Balken: innen (Abstand zum Gehäuserand), Index nach x; Gehäuse und Pol: der Rest (Zeichnung: Gehäuse 12–80, Pol bis 87)
+    const bodyR=x0+W*(68/75), inner=(p)=>p[0]>x0+W*0.06&&p[0]<bodyR-W*0.06&&p[1]>y0+H*0.12&&p[1]<y1-H*0.12;
+    const bar=pts.map(p=>inner(p)?Math.max(0,Math.min(3,Math.round((12+(p[0]-x0)/W*75-24.875)/15.25))):-1); // Balkenmitten 24,875 + 15,25·k
+    const LEVEL=[[255,70,55],[255,150,40],[200,220,60],[80,225,110]], CYCLE=7.2, STEP=1.0, FILL=0.45;
+    const level=(t)=>{const u=t%CYCLE; return Math.min(4,u/STEP);};
+    return {pts, parts:bar.map(b=>b<0?0:1+b), duration:CYCLE, live:(b,j,t,o)=>{
+      const k=bar[j]; if(k<0) return;
+      const u=t%CYCLE, L=level(t), out=u>CYCLE-1.0?smooth((CYCLE-u)/1.0):1;
+      const on=smooth((L-k)/FILL)*out, c=Math.min(3,Math.max(0,Math.ceil(L)-1)), f=smooth((L-c)/FILL), prev=LEVEL[Math.max(0,c-1)], col=LEVEL[c];
+      o[3]=0.12+0.88*on;
+      o[4]=prev[0]+(col[0]-prev[0])*f; o[5]=prev[1]+(col[1]-prev[1])*f; o[6]=prev[2]+(col[2]-prev[2])*f;
+    }};
+  }
   if(key==='zahnraeder') {
     // Runde 10b (Marc: „die Zahnräder sind ein bisschen awkward … könnten sich ja auch ineinander drehen, so wie bei der
     // 3D-Version“): vorher drehte sich das ganze Katalogbild (ein Rad und zwei angeschnittene Räder) als ein Stück. Jetzt
     // ganze Räder im Eingriff wie in catalog-3d/technik.js: Zahn greift in Lücke, Drehzahl umgekehrt proportional zur
     // Zähnezahl, gegenläufig; jede Drohne fährt starr mit ihrem Rad.
-    const {pts:out,gear}=gearTrain(pts);
+    const {pts:out,gear}=gearTrain(pts, options);
     return {pts:out, parts:gear, live:(b,j,t,o)=>{const g=GEARS_2D[gear[j]]; roll(o,GEAR_SPEED*g.w*t,g.c[0],g.c[1]);}};
   }
   if(key==='anstossen') {

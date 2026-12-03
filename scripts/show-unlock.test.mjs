@@ -121,11 +121,8 @@ const AUFBAU = [
   'hochzeit 3d 400: nur pralinen',
   'hochzeit 3d 500: nur spalier',
   'hochzeit story 500: nur spalier',
-  'kultur 3d 300: nur toepferscheibe',
   'kultur 3d 500: nur orgel',
-  'kultur 3d 600: nur schallfeld',
   'kultur story 500: nur orgel',
-  'kultur story 600: nur schallfeld',
 ];
 test('Freischaltungen nur auf den Stufen der Art, je Stufe mindestens zwei Motive', () => {
   const wrong = [];
@@ -146,4 +143,13 @@ test('3D 250 und 2D 150 schalten in jedem Anlass mindestens zwei Motive frei', (
     const fresh = freshMotifs(o.motifs, { pkg: tier, drones: a }, { pkg: tier, drones: b });
     assert.ok(fresh.length >= 2, `${o.id} ${tier} ${b}: ${fresh.map((m) => m.id).join(', ')}`);
   }
+});
+
+test('jeder Freischalt-Hinweis markiert die Motive auch in der Spur (ein Weg für Regler und Art)', async () => {
+  // Marc, Runde 4: beim Wechsel 3D → 3D+ kam „6 neue Motive freigeschaltet“, die Spur blieb grau. Hinweis und Markierung
+  // laufen deshalb nur gemeinsam über announceUnlocks.
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/scripts/show-configurator.js', import.meta.url), 'utf8');
+  assert.equal((src.match(/unlockNote\(/g) ?? []).length, 1, 'unlockNote nur in announceUnlocks');
+  assert.match(src, /function announceUnlocks[\s\S]{0,200}unlockNote\([\s\S]{0,120}unseen\.add/);
 });
