@@ -9,9 +9,9 @@
   "featured": false,
   "draft": false,
   "cover": {
-    "src": "/assets/de2a9d3c36584269dfda37f6866c8410d6513e466285e52973fc88ee2ec91bed.webp",
-    "width": 1600,
-    "height": 900,
+    "src": "/assets/3b4d9c7a4b899468022dadd85e7ed058aafc98acb7935d5ecd0b73a41fea403c.webp",
+    "width": 240,
+    "height": 240,
     "alt": "Containerschiff"
   },
   "showcase": {

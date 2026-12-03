@@ -156,20 +156,20 @@
   },
   "summary": "With {{project.eon-hamburg.drones}} drones, we turned the Port of Hamburg into the biggest stage of the E.ON New Energy Experience 2026.",
   "cover": {
-    "src": "/assets/9a6c18a15f10ad0c3d026208846bf8048631d3adc7707a2ab5ea916ae9bf78df.webp",
+    "src": "/assets/8a571b8fa84ec1ea3a39213f719cf085d7b5b9b4f18860946bf52ed1d561ef1d.webp",
     "alt": "The E.ON logo formed by drones over the Port of Hamburg",
     "width": 1600,
-    "height": 900
+    "height": 1200
   },
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "7490fccd53774c0349399b6b6bc2e773164e494a0ce3b0a2d8025c71d3ab54fc",
+  "translationSourceHash": "dda0e637593b212d64d131e35c9c41898efedd5348c535a04e0e17ebb78bcfe3",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "7490fccd53774c0349399b6b6bc2e773164e494a0ce3b0a2d8025c71d3ab54fc",
+    "sourceFingerprint": "dda0e637593b212d64d131e35c9c41898efedd5348c535a04e0e17ebb78bcfe3",
     "fields": [
       {
         "address": "/body",
@@ -179,7 +179,7 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "a1368547ef24a01b394d59d3bfbe228f6759bdae68f7919237f22ec6839062d0",
+        "sourceFingerprint": "cb4dc23e65959cc6dd3d6130eca8e38b56636942a447b022f5df60c3f08eb61c",
         "targetFingerprint": "d11601a1017297799cfe3947b9397eb4fb61e29b99208934804c0c2f7357af62",
         "status": "reviewed"
       },
