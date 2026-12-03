@@ -4,8 +4,10 @@ import { chromium, expect } from '@playwright/test';
 import { localizedHref } from '../src/i18n/routing.mjs';
 
 const [url, mode] = process.argv.slice(2);
-if (!url || (mode && !['--with-logo', '--without-logo'].includes(mode))) {
-  console.error('Usage: node scripts/kontakt-e2e.mjs <url> [--with-logo|--without-logo]');
+// --full: eine Anfrage mit Logo, in der alles ausgefüllt ist (Datum, Show-Art, Drohnen, Budget, alle Extras, Telefon,
+// Firma, Nachricht) – zeigt beide Mails vollständig.
+if (!url || (mode && !['--with-logo', '--without-logo', '--full'].includes(mode))) {
+  console.error('Usage: node scripts/kontakt-e2e.mjs <url> [--with-logo|--without-logo|--full]');
   process.exit(1);
 }
 const origin = new URL(url).origin;
@@ -30,7 +32,8 @@ async function submit(page, form, label) {
 }
 
 try {
-  for (const withLogo of mode === '--with-logo' ? [true] : mode === '--without-logo' ? [false] : [false, true]) {
+  const full = mode === '--full';
+  for (const withLogo of mode === '--with-logo' || full ? [true] : mode === '--without-logo' ? [false] : [false, true]) {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     if (withLogo) {
       await page.goto(at('/drohnenshow-preise/?drohnen=200#konfigurator'));
@@ -48,11 +51,29 @@ try {
     }
     const form = page.locator('#inquiry-form');
     await form.locator('label:has([name=anlass][value=unternehmen])').click();
-    await form.locator('[name=ort]').fill('Osnabrück');
-    await form.locator('[data-date-open]').check();
+    await form.locator('[name=ort]').fill(full ? 'Schloss Paffendorf, Bergheim' : 'Osnabrück');
+    if (full) {
+      const reveal = (locator) => locator.evaluate((el) => el.closest('details')?.setAttribute('open', ''));
+      const next = new Date(Date.now() + 200 * 864e5).toISOString().slice(0, 10);
+      await form.locator('[name=datum]').fill(next);
+      await reveal(form.locator('[name=art][value=story]'));
+      await form.locator('label:has([name=art][value=story])').click();
+      await form.locator('[name=drohnen]').fill('400');
+      await form.locator('[name=budget]').fill('ca. 45.000 €');
+      for (const box of await form.locator('[name=extras]').all()) { await reveal(box); await box.check(); }
+    } else {
+      await form.locator('[data-date-open]').check();
+    }
     await form.locator('[data-next]').click();
-    await form.locator('[name=name]').fill(`Testperson ${withLogo ? 'mit Logo' : 'ohne Logo'}`);
+    await form.locator('[name=name]').fill(full ? 'Anna Beispiel' : `Testperson ${withLogo ? 'mit Logo' : 'ohne Logo'}`);
     await form.locator('[name=email]').fill(replyTo);
+    if (full) {
+      for (const [toggle, field, value] of [['tel', 'telefon', '0171 2345678'], ['firma', 'firma', 'Beispiel Events GmbH']]) {
+        const add = form.locator(`[data-opt-add=${toggle}]`);
+        if (await add.getAttribute('aria-expanded') === 'false') await add.click();
+        await form.locator(`[name=${field}]`).fill(value);
+      }
+    }
     const messageToggle = form.locator('[data-opt-add=msg]');
     if (await messageToggle.getAttribute('aria-expanded') === 'false') await messageToggle.click();
     await form.locator('[name=message]').fill(
