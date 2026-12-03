@@ -102,6 +102,12 @@ test('SMTP 550 becomes the form delivery error and SMTP response text stays priv
   assert.doesNotMatch(result.detail, /Private data/);
 });
 
+test('reine ASCII-Kopfzeilen bleiben Klartext', () => {
+  const message = buildMime({ from: { email: config.from, name: 'FlyingStars' }, to: config.recipients[0], subject: 'Quelle zur Anfrage (abc123)', text: 'x' });
+  assert.match(message, /^Subject: Quelle zur Anfrage \(abc123\)\r$/m);
+  assert.match(message, /^From: "FlyingStars" </m);
+});
+
 test('UTF-8 MIME subject and Reply-To, folded text and typed attachment', () => {
   const subject = 'Anfrage über die größte Bühne 🎆 '.repeat(4);
   const message = buildMime({
@@ -111,9 +117,11 @@ test('UTF-8 MIME subject and Reply-To, folded text and typed attachment', () => 
     attachments: [{ name: 'logo-preview.png', type: 'image/png', bytes: Uint8Array.of(137, 80, 78, 71) }],
   });
   const subjectHeader = /^Subject: (.*(?:\r\n .*)*)/m.exec(message)[1];
-  assert.equal([...subjectHeader.matchAll(/=\?UTF-8\?B\?([^?]+)\?=/g)].map(([, word]) =>
-    Buffer.from(word, 'base64').toString('utf8')).join(''), subject);
-  assert.match(message, /^Reply-To: =\?UTF-8\?B\?SsO2cmc=\?= <visitor@example\.test>/m);
+  // Q-Kodierung (RFC 2047): _ = Leerzeichen, =XX = Byte; Base64 für lesbaren Text gilt als Spamzeichen (Biohost: 550)
+  const decodeQ = (w) => Buffer.from(w.replace(/_/g, ' ').replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))), 'latin1').toString('utf8');
+  assert.equal([...subjectHeader.matchAll(/=\?UTF-8\?Q\?([^?]+)\?=/g)].map(([, word]) => decodeQ(word)).join(''), subject);
+  assert.doesNotMatch(message, /\?B\?/, 'keine Base64-Kopfzeilen');
+  assert.match(message, /^Reply-To: =\?UTF-8\?Q\?J=C3=B6rg\?= <visitor@example\.test>/m);
   assert.match(message, /Content-Type: text\/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nGr=C3=BC=C3=9Fe\r\nZweite Zeile/);
   assert.match(message, /Content-Type: image\/png\r\nContent-Disposition: attachment; filename="logo-preview.png"\r\nContent-Transfer-Encoding: base64\r\n\r\niVBORw==/);
   assert.doesNotMatch(message, /^Bcc:/mi);

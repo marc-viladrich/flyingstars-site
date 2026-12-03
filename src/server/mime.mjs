@@ -3,21 +3,23 @@ import { base64, isMailbox } from './smtp.mjs';
 const CRLF = '\r\n';
 const utf8 = new TextEncoder();
 
+// Kopfzeilen: reines ASCII bleibt Klartext, sonst Q-Kodierung (RFC 2047). Base64 für überwiegend lesbaren Text gilt bei
+// Spamfiltern als Spamzeichen (FROM_EXCESS_BASE64, SUBJ_EXCESS_BASE64); Biohost wies die Testmails damit als Spam ab.
+const ASCII = /^[\x20-\x7e]*$/;
 function encodedWords(text) {
-  // 45 bytes yield at most 60 Base64 characters, leaving room for the wrapper.
-  const chunks = [];
-  let chunk = [];
+  if (ASCII.test(text) && !/=\?/.test(text)) return text;
+  // Q-Wörter von höchstens 75 Zeichen: Präfix =?UTF-8?Q? und Suffix ?= lassen 63 Zeichen Nutzlast
+  const words = [];
+  let word = '';
   for (const char of text) {
-    const bytes = utf8.encode(char);
-    if (chunk.length + bytes.length > 45) {
-      chunks.push(chunk);
-      chunk = [];
-    }
-    chunk.push(...bytes);
+    const token = /[A-Za-z0-9!*+\-/]/.test(char) ? char : char === ' ' ? '_' : [...utf8.encode(char)].map((b) => '=' + b.toString(16).toUpperCase().padStart(2, '0')).join('');
+    if (word.length + token.length > 63) { words.push(word); word = ''; }
+    word += token;
   }
-  chunks.push(chunk);
-  return chunks.map((bytes) => `=?UTF-8?B?${base64(Uint8Array.from(bytes))}?=`).join(CRLF + ' ');
+  words.push(word);
+  return words.map((w) => `=?UTF-8?Q?${w}?=`).join(CRLF + ' ');
 }
+const quotedName = (name) => (ASCII.test(name) ? `"${name.replace(/["\\]/g, '\\$&')}"` : encodedWords(name));
 
 function quotedPrintable(text) {
   return text.split(/\r\n|\r|\n/).map((line) => {
@@ -42,7 +44,7 @@ function quotedPrintable(text) {
 const wrapBase64 = (bytes) => base64(bytes).match(/.{1,76}/g)?.join(CRLF) ?? '';
 function address({ email, name }) {
   if (!isMailbox(email)) throw Error('Invalid mail header address');
-  return name ? `${encodedWords(name)} <${email}>` : `<${email}>`;
+  return name ? `${quotedName(name)} <${email}>` : `<${email}>`;
 }
 
 export function buildMime({ from, to, replyTo, subject, text, attachments = [] }) {
