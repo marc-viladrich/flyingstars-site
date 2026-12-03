@@ -6,7 +6,7 @@ Stand: 6. Oktober 2026. Marc hat den vollständigen Erstdurchlauf der [geteilten
 
 Die sechs erreichbaren Referenzseiten sind in Astro umgesetzt: Startseite, `/drohnenshow-preise/` und die vier Cases Bokkenrijders, NFL Berlin Game, Ford Explorer und PUMA. Die vorhandenen Blog-, FAQ-, Kontakt- und Projekt-Routen bleiben nutzbar. Projekt-Aliasse unter `/projekte/` setzen die kanonische URL auf den jeweiligen Referenzpfad.
 
-Die Startseite verwendet typisierte Sections für Video-Hero, Anlässe, Kennzahlen, Nachhaltigkeit und die bestehenden Pakete, Schritte, Vergleiche, Team, Logos, Projekte, FAQ und Anfrage. Case-Inhalte liegen als strukturierte Projektdaten vor; ein gemeinsames Layout rendert Videos, Scrollstory, Galerie, Formationsanzeige, Setlist und den nächsten Case. Das Anfrageformular überträgt Anlass, Datum, Ort, Paket, Drohnenzahl, Telefon und Nachricht bis zur vorhandenen Brevo-Function.
+Die Startseite verwendet typisierte Sections für Video-Hero, Anlässe, Kennzahlen, Nachhaltigkeit und die bestehenden Pakete, Schritte, Vergleiche, Team, Logos, Projekte, FAQ und Anfrage. Case-Inhalte liegen als strukturierte Projektdaten vor; ein gemeinsames Layout rendert Videos, Scrollstory, Galerie, Formationsanzeige, Setlist und den nächsten Case. Das Anfrageformular überträgt Anlass, Datum, Ort, Paket, Drohnenzahl, Telefon und Nachricht an die Pages Function.
 
 Der Preisrechner übernimmt die Preisregeln der Referenz aus gemeinsamen Paketdaten. 100 Drohnen ergeben SPARK / 7.900 €, 160 HORIZON / 15.900 €, 300 ODYSSEY / 34.900 € und 1.000 ODYSSEY / 104.200 €, jeweils netto zuzüglich Anfahrt. Die Textformation lädt ihren Planer erst bei eigener Texteingabe; Herzgeometrie wird separat geladen. Die Simulation ersetzt keine technische Flugplanung.
 
@@ -16,7 +16,7 @@ Videos starten auf Klick. Das hält das bestehende 1-MB-Budget für den ersten S
 
 Die deutschen Inhalte sind vorhanden. EN/NL und mehrere Legal-/Anlasslinks der Referenz waren `#`-Platzhalter. Die Umsetzung bietet echte Anfrage- und Seitenlinks; Sprachversionen werden erst nach Übersetzung ergänzt. Rechtliche Seiten verweisen auf die bestehende FlyingStars-Website und benötigen vor einer endgültigen Domain-Veröffentlichung die vom Kunden freigegebenen Texte.
 
-Brevo bleibt auf Marcs Wunsch unkonfiguriert. Ohne die drei Versandwerte bestätigt das Formular ausdrücklich, dass nichts gesendet oder gespeichert wurde; Eingaben bleiben erhalten. Die tatsächliche Mailzustellung wird erst bei der späteren Brevo-Einrichtung geprüft. Die statische Danke-Seite ist derzeit für diesen Zustand formuliert und muss dabei ebenfalls aktualisiert werden.
+Der Versand läuft über das E-Mail-Postfach von FlyingStars (SMTP). Ohne die sechs Versandwerte meldet das Formular, dass nichts gesendet wurde. Eingaben bleiben erhalten.
 
 ## Gemeinsame Bedienung und Prüfungen
 

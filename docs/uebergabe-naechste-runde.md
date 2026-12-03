@@ -9,13 +9,13 @@ Stand 12.11.2026 (spät), Branch `feat/logo-runde-5` (Basis `main` 96d2646). Nic
 - Über dem Paketnamen „Passendes Paket für euer Logo“. Paket, Preis und Anfrage rechnen mit der buchbaren Zehnerstufe (Puma 194 → 200 → HORIZON, vorher SPARK).
 - „Dieses Logo in der Show verwenden“ ist deaktiviert, bis das Logo berechnet ist.
 - Motiv-Animationen (Codex, Branch `feat/motiv-animationen`, gemergt): Smiley zwinkert (Lid aus jeder zweiten Augendrohne), Handschlag schließt zum Griff, Konfettikanone wird gezogen und stößt dann aus, beim Anstoßen schiebt sich nur das rechte Glas vor das linke (geprüfte Glasmasken statt `x < 0`). Nachweise `docs/motiv-animationen/`.
-- Logo als Anhang der Anfrage (Codex, Branch `feat/logo-anhang`, gemergt; Doku `docs/integrations/logo-attachments.md`). Im Formular Schritt 1 als Feld „Euer Logo“ mit Original, Punktbild und Drohnenzahl, je entfernbar; Versand erst mit der Anfrage über Brevo. Upload-Hinweis im Konfigurator entsprechend geändert.
+- Logo als Anhang der Anfrage (Codex, Branch `feat/logo-anhang`, gemergt; Doku `docs/integrations/logo-attachments.md`). Im Formular Schritt 1 als Feld „Euer Logo“ mit Original, Punktbild und Drohnenzahl, je entfernbar; Versand erst mit der Anfrage über das E-Mail-Postfach von FlyingStars (SMTP). Upload-Hinweis im Konfigurator entsprechend geändert.
 - WebKit-Absturz beim Verkleinern: auf 96d2646 mit Playwright-WebKit 26.6 in zehn Läufen nicht reproduzierbar (Bericht im Worktree `/tmp/fs-webkit-resize/research/`). Keine Safari-Aussage.
 - Text-Drohnenkopplung an die Budget-Flexibilität entfällt: der Regler wurde in Runde 27 entfernt.
 
 ## Offen
 
-- Logo-Anhang: echte Brevo-Zustellung prüfen; Datenschutzerklärung für Anhänge ergänzen (Cloudflare, Brevo, Aufbewahrung/Löschung) — Entscheidung bei FlyingStars.
+- Logo-Anhang: Zustellung im FlyingStars-Postfach prüfen; Datenschutzerklärung für Anhänge ergänzen (Cloudflare, Postfachanbieter, Aufbewahrung/Löschung) — Entscheidung bei FlyingStars.
 - Anstoßen: das linke Glas blendet als Ganzes aus, keine punktgenaue Verdeckung. Handschlag-Endform ist aus späten Clipframes angenähert. Mindestabstände echter Drohnen für die vier Animationen nicht geprüft.
 - Nicht geprüft: Marcs Safari 18.6, echte Handys.
 

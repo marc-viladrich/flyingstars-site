@@ -1,4 +1,4 @@
-import { LOGO_BODY_LIMIT, brevoAttachments } from '../../src/content/logo-attachments.mjs';
+import { LOGO_BODY_LIMIT, logoAttachments } from '../../src/content/logo-attachments.mjs';
 import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS} from '../../src/content/inquiry.mjs';
 import {FORM_OCCASION_IDS,occasionLabel} from '../../src/content/occasions.mjs';
 import { createTranslator } from '../../src/i18n/ui.mjs';
@@ -6,9 +6,12 @@ import { LOCALES, localizedHref, localeFromPath } from '../../src/i18n/routing.m
 import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../../src/content/inquiry-source.mjs';
 import { contact } from '../../src/content/contact.mjs';
 
-// Cloudflare Pages Function. Nur Web-Standard-APIs für einen späteren EU-Umzug.
-// Keine eigene dauerhafte Ablage und keine Anwendungslogs. Hosting, Brevo und
-// Empfängerpostfach verarbeiten/speichern dennoch Daten, siehe Datenschutz-Doku.
+import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
+import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
+import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
+
+// Cloudflare Pages Function. Hosting und Postfach verarbeiten Daten.
+// Die Anwendung speichert keine Anfragen und schreibt keine Versandlogs.
 //
 // Antwortvertrag (docs/DESIGN.md, „Versandzustände“): Mit `Accept: application/json` antwortet der Endpoint immer
 // JSON ({ok:true,state:'sent'|'not-configured'} oder {ok:false,detail}). Ohne JavaScript leitet nur ein bestätigter
@@ -17,12 +20,8 @@ import { contact } from '../../src/content/contact.mjs';
 // „gesendet“ schaltete, ist damit entfallen. Eine bestätigte Herkunftsantwort beantwortet der Endpoint ohne JavaScript
 // selbst mit einer Bestätigungsseite. Fehler und fehlende Versandkonfiguration
 // antworten mit einer lesbaren Seite am Formularziel, damit die Zurück-Taste die Eingaben behält.
-interface Env {
-  BREVO_API_KEY?: string;
-  CONTACT_TO?: string;
-  CONTACT_FROM?: string;
+interface Env extends MailEnv {
   TURNSTILE_SECRET?: string; // Erst mit passendem Widget + Datenschutzinformation aktivieren.
-  SITE_NAME?: string;
 }
 type Kind = 'inquiry' | 'source';
 type Translate = ReturnType<typeof createTranslator>;
@@ -35,7 +34,13 @@ const MAX = INQUIRY_LIMITS;
 const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen', 'budget', 'paket', 'telefon', 'firma', 'ref'];
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
-export const onRequestPost = async ({ request, env }: { request: Request; env: Env }): Promise<Response> => {
+export function contactPost(send: Deliver) {
+  return (context: { request: Request; env: Env }) => postContact(context, send);
+}
+
+export const onRequestPost = contactPost(deliver);
+
+async function postContact({ request, env }: { request: Request; env: Env }, send: Deliver): Promise<Response> {
   // Frühe Fehler verwenden die Sprache und das Formular der gleichursprünglichen Seite.
   const reply: Reply = { request, locale: 'de', t: createTranslator('de'), kind: 'inquiry' };
   try {
@@ -92,7 +97,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (get('website')) return confirmed(reply);
   // Zweite kleine Meldung von der Danke-Seite: woher die Anfrage kam. Keine Personendaten, nur Auswahl, optionaler
   // Kurztext und der Zufallswert der Anfrage (src/content/inquiry-source.mjs).
-  if (reply.kind === 'source') return source(reply, env, form);
+  if (reply.kind === 'source') return source(reply, env, form, send);
   // Ergänzende, umgehbare Zeitfalle. Kein Tracking, keine Sperre für No-JS.
   const duration = get('form-duration');
   if (duration && (!/^\d{1,12}$/.test(duration) || Number(duration) < 2000)) {
@@ -113,7 +118,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (extra.datum && (!/^\d{4}-\d{2}-\d{2}$/.test(extra.datum) || !Number.isFinite(Date.parse(extra.datum)) || new Date(extra.datum).toISOString().slice(0, 10) !== extra.datum)) return fail(400, 'contactAPI.date');
   if (extra.drohnen && (!/^\d+$/.test(extra.drohnen) || Number(extra.drohnen) < INQUIRY_LIMITS.dronesMin || Number(extra.drohnen) > INQUIRY_LIMITS.dronesMax)) return fail(400, 'contactAPI.drones');
   if (name.length > MAX.name || email.length > MAX.email || message.length > MAX.message) return fail(400, 'contactAPI.length');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(400, 'contactAPI.email');
+  if (!isMailbox(email)) return fail(400, 'contactAPI.email');
   if (CONTROL.test(name) || CONTROL.test(email) || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(message)) return fail(400, 'contactAPI.characters');
   if (extra['datum-offen']) extra.datum = ''; // Nicht zugleich offenes und festes Datum versenden.
   if (extras.length) extra.extras = [...new Set(extras)].join(', ');
@@ -122,7 +127,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (extra.art) extra.art = extra.art === 'offen' ? 'noch offen' : `${createTranslator('de')(`preise.artName.${extra.art}`)} (${extra.art})`;
 
   let attachment;
-  try { attachment = await brevoAttachments(form); }
+  try { attachment = await logoAttachments(form); }
   catch { return fail(400, 'logoInquiry.invalid'); }
 
   if (env.TURNSTILE_SECRET) {
@@ -139,31 +144,16 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     } catch { return fail(503, 'contactAPI.spamUnavailable'); }
   }
 
-  if (!configured(env)) return notConfigured(reply);
-  const site = siteName(env);
-  try {
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST', signal: AbortSignal.timeout(10_000),
-      headers: { 'api-key': env.BREVO_API_KEY!, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({
-        ...(attachment.length ? { attachment } : {}),
-        sender: { email: env.CONTACT_FROM, name: site }, to: [{ email: env.CONTACT_TO }], replyTo: { email, name },
-        // Namen nicht zusätzlich in den Betreff und damit in Betreff-/Benachrichtigungslogs schreiben.
-        subject: `Anfrage über ${site}`,
-        textContent: `Name: ${name}\nE-Mail: ${email}\n${Object.entries(extra).filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`).join('\n')}\n\n${message}\n`,
-      }),
-    });
-    if (!response.ok) return fail(502, 'contactAPI.delivery');
-  } catch {
-    // Keine Fehlerobjekte/Providerantworten loggen oder ausgeben. Bei Timeout ist
-    // eine Annahme durch Brevo möglich; kein automatischer Retry mit Duplikatrisiko.
-    return fail(503, 'contactAPI.unconfirmed');
-  }
-  // Generated only after Brevo accepted the message. Never for honeypot/preview/error.
-  return confirmed(reply, crypto.randomUUID());
-};
+  return deliverReply(reply, env, send, {
+    replyTo: { email, name },
+    attachments: attachment,
+    // Namen nicht zusätzlich in den Betreff und damit in Betreff-/Benachrichtigungslogs schreiben.
+    subject: `Anfrage über ${siteName(env)}`,
+    text: `Name: ${name}\nE-Mail: ${email}\n${Object.entries(extra).filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`).join('\n')}\n\n${message}\n`,
+  });
+}
 
-async function source(reply: Reply, env: Env, form: FormData): Promise<Response> {
+async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Promise<Response> {
   const fail = (status: number, key: string) => problem(reply, status, reply.t(key));
   const get = (key: string) => String(form.get(key) ?? '').trim();
   if ([...form.keys()].some((key) => !['kind', 'locale', 'ref', 'quelle', 'quelle-text', 'website'].includes(key))) return fail(400, 'contactAPI.invalidForm');
@@ -175,27 +165,28 @@ async function source(reply: Reply, env: Env, form: FormData): Promise<Response>
   const text = value === SOURCE_OTHER ? get('quelle-text') : '';
   if (text.length > SOURCE_TEXT_MAX || CONTROL.test(text)) return fail(400, 'contactAPI.additional');
   if (ref && !INQUIRY_REF.test(ref)) return fail(400, 'contactAPI.additional');
-  if (!configured(env)) return notConfigured(reply);
-  const site = siteName(env);
+  return deliverReply(reply, env, send, {
+    subject: `Quelle zur Anfrage über ${siteName(env)}${ref ? ` (${ref})` : ''}`,
+    text: `Wo habt ihr das erste Mal von uns gehört?\nquelle: ${value}${text ? `\nfreitext: ${text}` : ''}\nref: ${ref || 'ohne Bezug (direkter Aufruf, ohne JavaScript oder neue Sitzung)'}\n`,
+  });
+}
+
+async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: ContactMail): Promise<Response> {
+  const config = mailConfig(env);
+  if (!config) return notConfigured(reply);
   try {
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST', signal: AbortSignal.timeout(10_000),
-      headers: { 'api-key': env.BREVO_API_KEY!, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({
-        sender: { email: env.CONTACT_FROM, name: site }, to: [{ email: env.CONTACT_TO }],
-        subject: `Quelle zur Anfrage über ${site}${ref ? ` (${ref})` : ''}`,
-        textContent: `Wo habt ihr das erste Mal von uns gehört?\nquelle: ${value}${text ? `\nfreitext: ${text}` : ''}\nref: ${ref || 'ohne Bezug (direkter Aufruf, ohne JavaScript oder neue Sitzung)'}\n`,
-      }),
-    });
-    if (!response.ok) return fail(502, 'contactAPI.delivery');
-  } catch { return fail(503, 'contactAPI.unconfirmed'); }
-  return confirmed(reply);
+    await send(config, siteName(env), mail);
+  } catch (error) {
+    // Keine SMTP-Antworten ausgeben. Nach einem Timeout kann die Mail bereits angenommen sein.
+    if (error instanceof SmtpRejection) return problem(reply, 502, reply.t('contactAPI.delivery'));
+    return problem(reply, 503, reply.t('contactAPI.unconfirmed'));
+  }
+  return confirmed(reply, reply.kind === 'inquiry' ? crypto.randomUUID() : undefined);
 }
 
 /** Der Endpoint nimmt nur POST an. */
 export const onRequestGet = async (): Promise<Response> => json({ ok: false, detail: createTranslator('de')('contactAPI.post') }, 405);
 
-const configured = (env: Env) => Boolean(env.BREVO_API_KEY && env.CONTACT_TO && env.CONTACT_FROM);
 const siteName = (env: Env) => (env.SITE_NAME ?? 'Website').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
 const wantsJson = (request: Request) => (request.headers.get('accept') ?? '').includes('application/json');
 

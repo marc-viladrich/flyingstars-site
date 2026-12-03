@@ -1,29 +1,29 @@
 // Zusätzlicher Endpoint-Guard: node --experimental-strip-types --test src/scripts/contact.test.mjs
-// Mock-Versand ausschließlich im Prozess; keine echten Anfragen an Brevo/Cloudflare.
+// Mock-Versand ausschließlich im Prozess.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { onRequestPost, onRequestGet } from '../../functions/api/contact.ts';
+import { SmtpRejection } from '../server/smtp.mjs';
+import { contactPost, onRequestGet } from '../../functions/api/contact.ts';
 
-const env = { BREVO_API_KEY: 'test-key', CONTACT_FROM: 'form@example.test', CONTACT_TO: 'inbox@example.test', SITE_NAME: 'FlyingStars' };
+const env = { SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'test-user', SMTP_PASS: 'test-pass', CONTACT_FROM: 'form@example.test', CONTACT_TO: 'inbox@example.test', SITE_NAME: 'FlyingStars' };
 const fields = { name: 'Testperson', email: 'test@example.test', anlass: 'unternehmen', ort: 'Essen', 'datum-offen': 'ja', message: 'Nur eine Testnachricht.' };
 const request = (values = {}, headers = {}) => new Request('https://site.example.test/api/contact', {
   method: 'POST', body: new URLSearchParams({ ...fields, ...values }), headers: { accept: 'application/json', ...headers },
 });
-const post = (req, config = env) => onRequestPost({ request: req, env: config });
+const post = (req, config = env, send = async () => {}) => contactPost(send)({ request: req, env: config });
 
-test('Versand minimiert Metadaten und schickt nur die benötigten Maildaten', async t => {
+test('Versand minimiert Metadaten und schickt nur die benötigten Maildaten', async () => {
   const calls = [];
-  t.mock.method(globalThis, 'fetch', async (url, init) => { calls.push({ url, init }); return new Response('{}', { status: 201 }); });
-  const response = await post(request({ 'form-duration': '2500', website: '', unbekannt: 'nicht weiterleiten' }, { 'cf-connecting-ip': '192.0.2.1' }));
+  const send = async (config, site, mail) => calls.push({ config, mail });
+  const response = await post(request({ 'form-duration': '2500', website: '', unbekannt: 'nicht weiterleiten' }, { 'cf-connecting-ip': '192.0.2.1' }), env, send);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, 'https://api.brevo.com/v3/smtp/email');
-  const payload = JSON.parse(calls[0].init.body);
+  const { config, mail: payload } = calls[0];
   assert.equal(payload.replyTo.email, fields.email);
-  assert.equal(payload.to[0].email, env.CONTACT_TO);
+  assert.equal(config.to, env.CONTACT_TO);
   assert.equal(payload.subject, 'Anfrage über FlyingStars');
-  assert.ok(payload.textContent.includes(fields.message));
+  assert.ok(payload.text.includes(fields.message));
   for (const excluded of ['192.0.2.1', 'form-duration', 'website', 'nicht weiterleiten']) assert.ok(!JSON.stringify(payload).includes(excluded));
 });
 
@@ -44,24 +44,23 @@ test('Honeypot, Vorschau und No-JS senden ohne Konfiguration keine Mail', async 
   assert.match(html, /href="mailto:team@flyingstars\.art"/);
 });
 
-test('Ohne JavaScript erscheinen Fehler als lesbare Seite mit Statuscode statt als JSON', async t => {
-  t.mock.method(globalThis, 'fetch', async () => new Response('vertraulich', { status: 500 }));
+test('Ohne JavaScript erscheinen Fehler als lesbare Seite mit Statuscode statt als JSON', async () => {
+  const send = async () => { throw new SmtpRejection(550); };
   const invalid = await post(request({ email: 'ungültig', locale: 'nl' }, { accept: 'text/html' }));
   assert.equal(invalid.status, 400);
   const html = await invalid.text();
   assert.match(html, /<html lang="nl">/);
   assert.match(html, /Ongeldig e-mailadres\./);
   assert.match(html, /<h1>De aanvraag kon niet worden verstuurd\.<\/h1>/);
-  const failed = await post(request({}, { accept: 'text/html' }));
+  const failed = await post(request({}, { accept: 'text/html' }), env, send);
   assert.equal(failed.status, 502);
   const text = await failed.text();
   assert.ok(!text.includes('vertraulich'));
   assert.ok(!text.includes('<script'));
-  assert.equal((await post(request({}, { accept: 'text/html' }))).headers.get('content-security-policy')?.startsWith("default-src 'none'"), true);
+  assert.equal(failed.headers.get('content-security-policy')?.startsWith("default-src 'none'"), true);
 });
 
-test('Erfolg ohne JavaScript: Anfrage auf die Danke-Seite der Sprache, Herkunftsantwort als eigene Bestätigungsseite', async t => {
-  t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 201 }));
+test('Erfolg ohne JavaScript: Anfrage auf die Danke-Seite der Sprache, Herkunftsantwort als eigene Bestätigungsseite', async () => {
   // Die Danke-Seite zeigt Dank und Herkunftsfrage immer (Marc, 19.11.2026); kein signierter Link, kein Zustand „gesendet“
   for (const [locale, path] of [['de', '/danke/'], ['en', '/en/danke/'], ['nl', '/nl/danke/']]) {
     const inquiry = await post(request({ locale }, { accept: 'text/html' }));
@@ -70,7 +69,7 @@ test('Erfolg ohne JavaScript: Anfrage auf die Danke-Seite der Sprache, Herkunfts
     assert.equal(inquiry.headers.get('location'), 'https://site.example.test' + path);
   }
   // Honeypot ohne Versandkonfiguration: derselbe Weg, keine Mail
-  const unsigned = await onRequestPost({ request: new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ ...fields, website: 'bot' }), headers: { accept: 'text/html' } }), env: {} });
+  const unsigned = await contactPost(async () => { throw Error("No mail expected"); })({ request: new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ ...fields, website: 'bot' }), headers: { accept: 'text/html' } }), env: {} });
   assert.equal(unsigned.status, 303);
   assert.equal(unsigned.headers.get('location'), 'https://site.example.test/danke/');
   const answer = (values, headers = {}) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', ref: '', ...values }), headers: { accept: 'text/html', ...headers } });
@@ -87,34 +86,35 @@ test('Erfolg ohne JavaScript: Anfrage auf die Danke-Seite der Sprache, Herkunfts
   assert.match(await nl.text(), /<html lang="nl">[\s\S]*href="\/nl\/"/);
 });
 
-test('Herkunftsfrage: Freitext gehört nur zu „Andere“, ein Rest aus einer vorherigen Wahl wird verworfen', async t => {
+test('Herkunftsfrage: Freitext gehört nur zu „Andere“, ein Rest aus einer vorherigen Wahl wird verworfen', async () => {
   const calls = [];
-  t.mock.method(globalThis, 'fetch', async (url, init) => { calls.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); });
+  const send = async (config, site, mail) => calls.push(mail);
+  const submit = (req) => post(req, env, send);
   const answer = (values) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', ref: '', ...values }), headers: { accept: 'application/json' } });
   // Wechsel von „Andere“ mit Text zu LinkedIn (ohne JavaScript bleibt der Text im Formular): gültig, ohne Freitext
-  assert.deepEqual(await (await post(answer({ quelle: 'linkedin', 'quelle-text': 'Messe in Köln' }))).json(), { ok: true, state: 'sent' });
-  assert.match(calls.at(-1).textContent, /quelle: linkedin\n/);
-  assert.doesNotMatch(calls.at(-1).textContent, /freitext|Messe/);
+  assert.deepEqual(await (await submit(answer({ quelle: 'linkedin', 'quelle-text': 'Messe in Köln' }))).json(), { ok: true, state: 'sent' });
+  assert.match(calls.at(-1).text, /quelle: linkedin\n/);
+  assert.doesNotMatch(calls.at(-1).text, /freitext|Messe/);
   // Ein ungültiger Rest blockiert die feste Auswahl ebenfalls nicht
-  assert.equal((await post(answer({ quelle: 'instagram', 'quelle-text': 'x'.repeat(500) }))).status, 200);
+  assert.equal((await submit(answer({ quelle: 'instagram', 'quelle-text': 'x'.repeat(500) }))).status, 200);
   // Bei „Andere“ geht der Text mit und bleibt geprüft
-  assert.equal((await post(answer({ quelle: 'andere', 'quelle-text': 'Messe in Köln' }))).status, 200);
-  assert.match(calls.at(-1).textContent, /freitext: Messe in Köln/);
-  assert.equal((await post(answer({ quelle: 'andere', 'quelle-text': 'x'.repeat(500) }))).status, 400);
-  assert.equal((await post(answer({ quelle: 'andere', 'quelle-text': 'a\u0007b' }))).status, 400);
+  assert.equal((await submit(answer({ quelle: 'andere', 'quelle-text': 'Messe in Köln' }))).status, 200);
+  assert.match(calls.at(-1).text, /freitext: Messe in Köln/);
+  assert.equal((await submit(answer({ quelle: 'andere', 'quelle-text': 'x'.repeat(500) }))).status, 400);
+  assert.equal((await submit(answer({ quelle: 'andere', 'quelle-text': 'a\u0007b' }))).status, 400);
   assert.equal(calls.length, 3);
 });
 
-test('Herkunftsfrage: Auswahl ist Pflicht, Erfolg nur nach bestätigtem Versand', async t => {
+test('Herkunftsfrage: Auswahl ist Pflicht, Erfolg nur nach bestätigtem Versand', async () => {
   let calls = 0;
-  t.mock.method(globalThis, 'fetch', async () => { calls++; return new Response('{}', { status: 201 }); });
+  const send = async () => { calls++; };
   const answer = (values, headers = { accept: 'application/json' }) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', ref: 'a1b2c3d4e5f6', ...values }), headers });
   const missing = await post(answer({}));
   assert.equal(missing.status, 400);
   assert.deepEqual(await missing.json(), { ok: false, detail: 'Bitte wählt eine Antwort aus.' });
   assert.deepEqual(await (await post(answer({ quelle: 'ki' }), {})).json(), { ok: true, state: 'not-configured' });
   assert.equal(calls, 0);
-  assert.deepEqual(await (await post(answer({ quelle: 'ki' }))).json(), { ok: true, state: 'sent' });
+  assert.deepEqual(await (await post(answer({ quelle: 'ki' }), env, send)).json(), { ok: true, state: 'sent' });
   assert.equal(calls, 1);
   const unconfigured = await post(answer({ quelle: 'ki' }, { accept: 'text/html' }), {});
   assert.equal(unconfigured.status, 503);
@@ -123,14 +123,14 @@ test('Herkunftsfrage: Auswahl ist Pflicht, Erfolg nur nach bestätigtem Versand'
   assert.match(html, /href="\/danke\/#danke"/);
 });
 
-test('Zeitfalle, Pflichtwerte, Länge, Headerzeichen und Auswahlwerte werden geprüft', async t => {
+test('Zeitfalle, Pflichtwerte, Länge, Headerzeichen und Auswahlwerte werden geprüft', async () => {
   let calls = 0;
-  t.mock.method(globalThis, 'fetch', async () => { calls++; return new Response('{}'); });
+  const send = async () => { calls++; };
   for (const values of [
     { 'form-duration': '100' }, { 'form-duration': 'unbekannt' }, { name: '' }, { name: 'x'.repeat(121) },
     { email: 'ungültig' }, { name: 'Name\nBcc: test@example.test' }, { message: 'x'.repeat(5001) },
     { telefon: 'x'.repeat(201) }, { anlass: 'ungültig' }, { paket: 'FREI' }, { datum: '2026-02-31' }, { drohnen: '1001' },
-  ]) assert.equal((await post(request(values))).status, 400, JSON.stringify(values).slice(0, 80));
+  ]) assert.equal((await post(request(values), env, send)).status, 400, JSON.stringify(values).slice(0, 80));
   assert.equal(calls, 0);
   assert.equal((await post(request())).status, 200); // Kein JS / kein Dauer-Feld ist erlaubt.
 });
@@ -151,13 +151,11 @@ test('Gesamtgröße wird auch ohne Content-Length vor FormData-Auswertung begren
   assert.equal((await post(new Request(duplicate.url, { method: 'POST', headers: duplicate.headers, body: body + '&email=other%40example.test' }))).status, 400);
 });
 
-test('Providerfehler bleiben kontrolliert und enthalten keine Providerinterna', async t => {
-  t.mock.method(globalThis, 'fetch', async () => new Response('vertrauliche Providerantwort', { status: 500 }));
-  let response = await post(request());
+test('Providerfehler bleiben kontrolliert und enthalten keine Providerinterna', async () => {
+  let response = await post(request(), env, async () => { throw new SmtpRejection(550); });
   assert.equal(response.status, 502);
   assert.ok(!(await response.text()).includes('vertrauliche'));
-  globalThis.fetch = async () => { throw new Error('internes Secret'); };
-  response = await post(request());
+  response = await post(request(), env, async () => { throw new Error('internes Secret'); });
   assert.equal(response.status, 503);
   assert.ok(!(await response.text()).includes('Secret'));
 });
@@ -172,7 +170,7 @@ test('Turnstile ist optional, prüft Hostname und erhält keine Besucher-IP', as
   assert.equal((await post(request(), config)).status, 403);
   assert.equal(calls.length, 0);
   assert.equal((await post(request({ 'cf-turnstile-response': 'test-token' }, { 'cf-connecting-ip': '192.0.2.1' }), config)).status, 200);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 1);
   const payload = JSON.parse(calls[0].init.body);
   assert.ok(!('remoteip' in payload));
   globalThis.fetch = async () => new Response(JSON.stringify({ success: true, hostname: 'fremd.example.test' }));
@@ -185,16 +183,17 @@ test('Turnstile ist optional, prüft Hostname und erhält keine Besucher-IP', as
   assert.equal(get.headers.get('allow'), 'POST');
 });
 
-test('Herkunftsantwort ohne Bezug (direkter Aufruf der Danke-Seite) wird angenommen und als solche gekennzeichnet', async t => {
+test('Herkunftsantwort ohne Bezug (direkter Aufruf der Danke-Seite) wird angenommen und als solche gekennzeichnet', async () => {
   const calls = [];
-  t.mock.method(globalThis, 'fetch', async (url, init) => { calls.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); });
+  const send = async (config, site, mail) => calls.push(mail);
+  const submit = (req) => post(req, env, send);
   const answer = (values) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', ...values }), headers: { accept: 'application/json' } });
-  assert.deepEqual(await (await post(answer({ quelle: 'instagram' }))).json(), { ok: true, state: 'sent' }); // ohne Feld ref
-  assert.deepEqual(await (await post(answer({ quelle: 'linkedin', ref: '' }))).json(), { ok: true, state: 'sent' }); // leeres ref
+  assert.deepEqual(await (await submit(answer({ quelle: 'instagram' }))).json(), { ok: true, state: 'sent' }); // ohne Feld ref
+  assert.deepEqual(await (await submit(answer({ quelle: 'linkedin', ref: '' }))).json(), { ok: true, state: 'sent' }); // leeres ref
   assert.equal(calls.length, 2);
   assert.equal(calls[0].subject, 'Quelle zur Anfrage über FlyingStars');
-  assert.match(calls[0].textContent, /ref: ohne Bezug/);
-  assert.equal((await post(answer({ quelle: 'ki', ref: 'kein-bezug' }))).status, 400); // ein gesetzter Bezug bleibt geprüft
+  assert.match(calls[0].text, /ref: ohne Bezug/);
+  assert.equal((await submit(answer({ quelle: 'ki', ref: 'kein-bezug' }))).status, 400); // ein gesetzter Bezug bleibt geprüft
   // GET bleibt abgelehnt, auch mit einem Link aus der früheren Fassung
   const old = await onRequestGet({ request: new Request('https://site.example.test/api/contact?danke=1.abc&sprache=en'), env });
   assert.equal(old.status, 405);
