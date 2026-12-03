@@ -194,7 +194,7 @@ sections:
           - label: Express bij minder dan 14 dagen voorbereiding
             value: naar werkzaamheden
             _key: k_32a04e8638a5ebde994e
-          - label: Ruwe opnamen met cameradrone
+          - label: Foto- en videomateriaal van de cameradrone
             value: "{{offer.film.priceSuffix}}"
             _key: k_903664b3354da0589651
         _key: k_f5339bfda589f5d657de
@@ -303,13 +303,13 @@ sections:
     tags:
       - hochzeit-moritz
     _key: k_9db54091e8c639b6fa66
-translationSourceHash: a19cd46c3132670c937379b2b777cff945bbc999048603e41730fdb5f1792fdb
+translationSourceHash: dcbcc880d403453be835caaf7d728c800e0f530478a35c738ab92168a74a5e3d
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: a19cd46c3132670c937379b2b777cff945bbc999048603e41730fdb5f1792fdb
+  sourceFingerprint: dcbcc880d403453be835caaf7d728c800e0f530478a35c738ab92168a74a5e3d
   fields:
     - address: /description
       sourceFingerprint: 009061880b28b361c1e58eb3a95d32f8b75db6e448071c0ec4f55fa2f6a90b4a
@@ -440,8 +440,8 @@ translationEvidence:
       targetFingerprint: 20ceb690f0f6d0b39c3650925906b8cd282763730ab8a860210ccd0501634365
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/groups/@k_f5339bfda589f5d657de/items/@k_903664b3354da0589651/label
-      sourceFingerprint: 57067d1fec8028f97a718aefea72eb055cb2ee96658a347286a72b3502dfcff0
-      targetFingerprint: c146016f229d8d32045a70f17e0e7db864fbcddde3005081c8f3308e75d5b207
+      sourceFingerprint: 982486ef160e77e74c7bcbb74db85990ec7fc456d486ec3f00c4879809dff1f2
+      targetFingerprint: 5df47309feb49038676885d7adfabe44805e951db4c5d4a2b0501501a5885793
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/groups/@k_f5339bfda589f5d657de/items/@k_903664b3354da0589651/value
       sourceFingerprint: 55389f7ac7f33d9931174dfc5d544544939ca0c51c2576c35131b2e020a38ea7

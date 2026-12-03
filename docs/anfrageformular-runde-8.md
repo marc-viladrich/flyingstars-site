@@ -6,7 +6,7 @@ Vorgänger: Runden 5–7 (Commits e2ac37c1, 96cd984c, 1d9c267f). Branch `feat/fo
 
 - `schweiz` = Schweiz, Aufpreis 1.900 € (`show-extras.json → schweiz.price`). Steht so in Konfigurator (Chip „Schweiz
   +1.900 €“), Formular-Pill, Raster der Preisseite („Aufpreis 1.900 € (netto)“) und Paketdetails und wird im Richtpreis
-  (`showBudget`) mitgerechnet. Preiszeile im Formular: „Inklusive 1.900 € für die Schweiz.“
+  (`showBudget`) mitgerechnet. Preiszeile im Formular: „Inklusive 1.900 € Aufpreis für die Schweiz.“
 - `international` (neu) = Flug in Nicht-EU-Ländern, nach Anfrage. Es gibt keinen festen Betrag, darum steht es im Formular in
   der Zeile „Nach Aufwand dazu: …“.
 - Migration: Die ID `schweiz` hat ihre Bedeutung behalten (Paketdetails, Preislogik und Mails meinten immer die Schweiz). Nur
@@ -48,3 +48,8 @@ Art (vorher dort „3D+ ab 300 Drohnen“).
 Unit: `src/scripts/contact-show.test.mjs`, `src/scripts/unsure-count.test.mjs`, `scripts/himmel-folge-drohnen.test.mjs`.
 Browser (Chromium und WebKit, 390/820/1440, Laptop 1366 × 768) mit einem Prüfskript außerhalb des Repos, Turnstile und Versand
 per Route-Mock.
+
+
+## Nachtrag (Marc, 03.12.2026 abends): eine Bezeichnung für `film`
+
+Überall „Foto- & Videomaterial“ (EN „Photo & video footage“, NL „Foto- en videomateriaal“): Formular, Konfigurator, Preisseite, Paketdetails, Hochzeitsseite, Mails. Beschreibung: „Ungeschnittene Aufnahmen …“. Nicht „Aftermovie“ (FlyingStars liefert ungeschnittenes Material) und nicht „Rohaufnahmen“ (Marc: „gar nicht sexy“). Die Abschnitte oben zu „Rohaufnahmen“ sind damit überholt.

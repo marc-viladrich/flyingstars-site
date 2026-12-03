@@ -194,7 +194,7 @@ sections:
           - label: Express with under 14 days' notice
             value: based on scope
             _key: k_32a04e8638a5ebde994e
-          - label: Raw footage filmed by camera drone
+          - label: Photo & video footage from the camera drone
             value: "{{offer.film.priceSuffix}}"
             _key: k_903664b3354da0589651
         _key: k_f5339bfda589f5d657de
@@ -303,13 +303,13 @@ sections:
     tags:
       - hochzeit-moritz
     _key: k_9db54091e8c639b6fa66
-translationSourceHash: a19cd46c3132670c937379b2b777cff945bbc999048603e41730fdb5f1792fdb
+translationSourceHash: dcbcc880d403453be835caaf7d728c800e0f530478a35c738ab92168a74a5e3d
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: a19cd46c3132670c937379b2b777cff945bbc999048603e41730fdb5f1792fdb
+  sourceFingerprint: dcbcc880d403453be835caaf7d728c800e0f530478a35c738ab92168a74a5e3d
   fields:
     - address: /description
       sourceFingerprint: 009061880b28b361c1e58eb3a95d32f8b75db6e448071c0ec4f55fa2f6a90b4a
@@ -440,8 +440,8 @@ translationEvidence:
       targetFingerprint: 61937a9524943e344683043a8414c85dbfcefe0375496f54a5f0700f7e71b3a0
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/groups/@k_f5339bfda589f5d657de/items/@k_903664b3354da0589651/label
-      sourceFingerprint: 57067d1fec8028f97a718aefea72eb055cb2ee96658a347286a72b3502dfcff0
-      targetFingerprint: 33d2b7d4e9a5b9c285981505c6a216674b9e9d51853ba5260015eee571808293
+      sourceFingerprint: 982486ef160e77e74c7bcbb74db85990ec7fc456d486ec3f00c4879809dff1f2
+      targetFingerprint: d143907e2c28c39a48767d9f59a0a19d9e98bb4441c3e4ec3435c4d5130070a9
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/groups/@k_f5339bfda589f5d657de/items/@k_903664b3354da0589651/value
       sourceFingerprint: 55389f7ac7f33d9931174dfc5d544544939ca0c51c2576c35131b2e020a38ea7

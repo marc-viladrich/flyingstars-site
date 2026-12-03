@@ -119,19 +119,13 @@ test('Paketkarten: Aufpreis je Stufe aus der Preislogik in der Formulierung der 
   assert.equal(getPackageDetails('en').addOnLine('ODYSSEY'), '+€9,900 per 100 drones');
 });
 
-// Runde 8 (Marc, 03.12.2026): im Formular wieder „Rohaufnahmen“ (wie die Mails), der Konfigurator-Chip bleibt „Foto & Video“
-test('Extra film heißt im Formular „Rohaufnahmen“ (wie in den Mails), der Konfigurator-Chip bleibt „Foto & Video“', () => {
-  const want = { de: 'Rohaufnahmen', en: 'Raw footage', nl: 'Ruwe beelden' };
-  for (const locale of ['de', 'en', 'nl']) {
-    const t = createTranslator(locale), film = getPackageDetails(locale).EXTRAS.find((x) => x.id === 'film');
-    assert.equal(film.short, want[locale], locale);
-    assert.equal(film.short, t('packageDetails.rawFootage'), locale); // dieselbe Bezeichnung wie die Mails (EXTRA_LABEL)
-    assert.match(t('contactform.guidePriceFilmIncluded'), new RegExp(want[locale], 'i'), locale);
-    assert.doesNotMatch(t('contactform.guidePriceFilmIncluded'), /Foto|Photo/i, locale);
+// Marc, 03.12.2026 abends: eine Bezeichnung überall (Formular, Konfigurator, Preisseite, Mails): „Foto- & Videomaterial“
+test('Extra film heißt überall „Foto- & Videomaterial“', () => {
+  const want = { de: 'Foto- & Videomaterial', en: 'Photo & video footage', nl: 'Foto- en videomateriaal' };
+  for (const [locale, label] of Object.entries(want)) {
+    const t = createTranslator(locale);
+    for (const key of ['packageDetails.rawFootage', 'preise.up.film', 'preise.x.film.title']) assert.equal(t(key), label, `${locale} ${key}`);
   }
-  assert.equal(createTranslator('de')('preise.up.film'), 'Foto & Video'); // bewusst abweichend, siehe Bericht Runde 8
-  assert.equal(createTranslator('de')('contactform.addExtras'), 'Extras wie Express oder Indoor-Show');
-  for (const locale of ['en', 'nl']) assert.match(createTranslator(locale)('contactform.addExtras'), /express.*indoor/i, locale);
 });
 
 test('Himmel über dem Formular: jede Art hat die Figur ihres Pakets mit seiner Drohnenzahl (Ring, Kugel, Torus)', () => {
@@ -167,7 +161,7 @@ test('Schweiz (+1.900 €) und International (Nicht-EU, nach Anfrage) getrennt: 
     assert.equal(showBudget(art, artMin(art), ['schweiz', 'international']), showArtPrice(art, artMin(art)) + 1900, art);
     assert.deepEqual(extrasBreakdown(['international', 'schweiz'], art), { fixed: [{ id: 'schweiz', amount: 1900 }], included: [], floor: null, effort: ['international'] });
   }
-  assert.equal(createTranslator('de')('contactform.guidePriceSwiss', { price: '1.900 €' }), 'Inklusive 1.900 € für die Schweiz.');
+  assert.equal(createTranslator('de')('contactform.guidePriceSwiss', { price: '1.900 €' }), 'Inklusive 1.900 € Aufpreis für die Schweiz.');
 });
 
 test('Übergabe Konfigurator → Formular: extras=schweiz,international kommt an; alte Links mit schweiz wählen die Schweiz', () => {

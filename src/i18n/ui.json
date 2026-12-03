@@ -1515,9 +1515,9 @@
     "nl": "Meerdere feedbackrondes"
   },
   "packageDetails.showVideoRawFootage": {
-    "de": "Video der Show (Rohaufnahmen)",
-    "en": "Show video, raw footage",
-    "nl": "Video van de show, ruwe beelden"
+    "de": "Foto- & Videomaterial der Show",
+    "en": "Photo & video footage of the show",
+    "nl": "Foto- en videomateriaal van de show"
   },
   "packageDetails.advanceSiteVisitOnRequest": {
     "de": "Auf Wunsch Vor-Ort-Termin vorab",
@@ -1710,19 +1710,19 @@
     "nl": "Toeslag naar werkzaamheden"
   },
   "packageDetails.rawFootage": {
-    "de": "Rohaufnahmen",
-    "en": "Raw footage",
-    "nl": "Ruwe beelden"
+    "de": "Foto- & Videomaterial",
+    "en": "Photo & video footage",
+    "nl": "Foto- en videomateriaal"
   },
   "packageDetails.rawFootageFilmedByCameraDrone": {
-    "de": "Rohaufnahmen mit Kameradrohne",
-    "en": "Raw footage filmed by camera drone",
-    "nl": "Ruwe opnamen met cameradrone"
+    "de": "Ungeschnittenes Foto- & Videomaterial",
+    "en": "Uncut photo & video footage",
+    "nl": "Ongemonteerd foto- en videomateriaal"
   },
   "packageDetails.footageForYourAftermovieAndSocialMedia": {
-    "de": "Material für Aftermovie und Social Media.",
-    "en": "Footage for your aftermovie and social media.",
-    "nl": "Beelden voor de aftermovie en social media."
+    "de": "Ungeschnittene Aufnahmen von Kameradrohne und Bodenkameras, Material für euer Aftermovie und Social Media.",
+    "en": "Uncut footage from a camera drone and ground cameras, material for your aftermovie and social media.",
+    "nl": "Ongemonteerde opnamen van een cameradrone en grondcamera’s, materiaal voor jullie aftermovie en social media."
   },
   "packageDetails.900IncludedInOdyssey": {
     "de": "{filmPrice}, bei {filmIncluded} inklusive",
@@ -4722,9 +4722,9 @@
     "nl": "Express"
   },
   "preise.up.film": {
-    "de": "Foto & Video",
-    "en": "Photo & video",
-    "nl": "Foto & video"
+    "de": "Foto- & Videomaterial",
+    "en": "Photo & video footage",
+    "nl": "Foto- en videomateriaal"
   },
   "preise.up.kontrollzone": {
     "de": "Sondergenehmigung",
@@ -4757,9 +4757,9 @@
     "nl": "Planning in minder dan 14 dagen"
   },
   "preise.upDesc.film": {
-    "de": "Rohaufnahmen von Drohnen- und Bodenkameras",
-    "en": "Raw footage from drone and ground cameras",
-    "nl": "Ruwe opnamen van drone- en grondcamera's"
+    "de": "Ungeschnittene Aufnahmen von Drohnen- und Bodenkameras",
+    "en": "Uncut footage from drone and ground cameras",
+    "nl": "Ongemonteerde opnamen van drone- en grondcamera’s"
   },
   "preise.upDesc.kontrollzone": {
     "de": "Für Kontrollzonen wie (Flug-)Häfen und Menschenmengen",
@@ -5167,9 +5167,9 @@
     "nl": "Door snellere vergunningsprocedures kunnen we het proces versnellen."
   },
   "preise.x.film.title": {
-    "de": "Foto & Video",
-    "en": "Photo & video",
-    "nl": "Foto & video"
+    "de": "Foto- & Videomaterial",
+    "en": "Photo & video footage",
+    "nl": "Foto- en videomateriaal"
   },
   "preise.x.film.sub": {
     "de": "Hält den Moment fest",
@@ -5177,9 +5177,9 @@
     "nl": "Legt het moment vast"
   },
   "preise.x.film.text": {
-    "de": "Kameradrohne und Bodenkameras sammeln Rohaufnahmen für Aftermovies.",
-    "en": "A camera drone and ground cameras collect raw footage for aftermovies.",
-    "nl": "Een cameradrone en grondcamera's verzamelen ruwe opnamen voor aftermovies."
+    "de": "Kameradrohne und Bodenkameras liefern ungeschnittenes Material für euer Aftermovie.",
+    "en": "A camera drone and ground cameras deliver uncut footage for your aftermovie.",
+    "nl": "Een cameradrone en grondcamera’s leveren ongemonteerd materiaal voor jullie aftermovie."
   },
   "preise.x.film.price": {
     "de": "{price} (netto)",
@@ -6022,14 +6022,14 @@
     "nl": "Inclusief {price} voor {name}."
   },
   "contactform.guidePriceSwiss": {
-    "de": "Inklusive {price} für die Schweiz.",
-    "en": "Including {price} for Switzerland.",
-    "nl": "Inclusief {price} voor Zwitserland."
+    "de": "Inklusive {price} Aufpreis für die Schweiz.",
+    "en": "Including a {price} surcharge for Switzerland.",
+    "nl": "Inclusief {price} toeslag voor Zwitserland."
   },
   "contactform.guidePriceFilmIncluded": {
-    "de": "Rohaufnahmen sind bei 3D+ inklusive.",
-    "en": "Raw footage is included with 3D+.",
-    "nl": "Ruwe beelden zijn inbegrepen bij 3D+."
+    "de": "Foto- & Videomaterial ist bei 3D+ inklusive.",
+    "en": "Photo & video footage is included with 3D+.",
+    "nl": "Foto- en videomateriaal is inbegrepen bij 3D+."
   },
   "contactform.guidePriceSameUpTo": {
     "de": "Derselbe Preis gilt bis {n} Drohnen.",

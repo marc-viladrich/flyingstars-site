@@ -366,7 +366,7 @@
       {
         "id": "footage",
         "category": "service",
-        "label": "Video der Show (Rohaufnahmen)",
+        "label": "Foto- & Videomaterial der Show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -375,7 +375,7 @@
         "cards": {
           "ODYSSEY": [
             {
-              "text": "Video der Show (Rohaufnahmen)",
+              "text": "Foto- & Videomaterial der Show",
               "order": 5
             }
           ]
@@ -520,7 +520,7 @@
             "items": [
               "Mehrere Feedbackschleifen",
               "Eigene Projektleitung",
-              "Video der Show (Rohaufnahmen)",
+              "Foto- & Videomaterial der Show",
               "Auf Wunsch Vor-Ort-Termin vorab"
             ]
           }
@@ -670,7 +670,7 @@
       },
       {
         "id": "footage",
-        "label": "Video der Show (Rohaufnahmen)",
+        "label": "Foto- & Videomaterial der Show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -729,10 +729,10 @@
       },
       {
         "id": "film",
-        "short": "Rohaufnahmen",
+        "short": "Foto- & Videomaterial",
         "icon": "camera",
-        "title": "Rohaufnahmen mit Kameradrohne",
-        "text": "Material für Aftermovie und Social Media.",
+        "title": "Ungeschnittenes Foto- & Videomaterial",
+        "text": "Ungeschnittene Aufnahmen von Kameradrohne und Bodenkameras, Material für euer Aftermovie und Social Media.",
         "price": "900 €, bei ODYSSEY inklusive"
       },
       {
@@ -1148,7 +1148,7 @@
       {
         "id": "footage",
         "category": "service",
-        "label": "Show video, raw footage",
+        "label": "Photo & video footage of the show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -1157,7 +1157,7 @@
         "cards": {
           "ODYSSEY": [
             {
-              "text": "Show video, raw footage",
+              "text": "Photo & video footage of the show",
               "order": 5
             }
           ]
@@ -1302,7 +1302,7 @@
             "items": [
               "Multiple feedback rounds",
               "Dedicated project manager",
-              "Show video, raw footage",
+              "Photo & video footage of the show",
               "Advance site visit on request"
             ]
           }
@@ -1452,7 +1452,7 @@
       },
       {
         "id": "footage",
-        "label": "Show video, raw footage",
+        "label": "Photo & video footage of the show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -1511,10 +1511,10 @@
       },
       {
         "id": "film",
-        "short": "Raw footage",
+        "short": "Photo & video footage",
         "icon": "camera",
-        "title": "Raw footage filmed by camera drone",
-        "text": "Footage for your aftermovie and social media.",
+        "title": "Uncut photo & video footage",
+        "text": "Uncut footage from a camera drone and ground cameras, material for your aftermovie and social media.",
         "price": "€900, included in ODYSSEY"
       },
       {
@@ -1930,7 +1930,7 @@
       {
         "id": "footage",
         "category": "service",
-        "label": "Video van de show, ruwe beelden",
+        "label": "Foto- en videomateriaal van de show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -1939,7 +1939,7 @@
         "cards": {
           "ODYSSEY": [
             {
-              "text": "Video van de show, ruwe beelden",
+              "text": "Foto- en videomateriaal van de show",
               "order": 5
             }
           ]
@@ -2084,7 +2084,7 @@
             "items": [
               "Meerdere feedbackrondes",
               "Eigen projectleiding",
-              "Video van de show, ruwe beelden",
+              "Foto- en videomateriaal van de show",
               "Vooraf een locatiebezoek op aanvraag"
             ]
           }
@@ -2234,7 +2234,7 @@
       },
       {
         "id": "footage",
-        "label": "Video van de show, ruwe beelden",
+        "label": "Foto- en videomateriaal van de show",
         "cells": [
           "+900 €",
           "+900 €",
@@ -2293,10 +2293,10 @@
       },
       {
         "id": "film",
-        "short": "Ruwe beelden",
+        "short": "Foto- en videomateriaal",
         "icon": "camera",
-        "title": "Ruwe opnamen met cameradrone",
-        "text": "Beelden voor de aftermovie en social media.",
+        "title": "Ongemonteerd foto- en videomateriaal",
+        "text": "Ongemonteerde opnamen van een cameradrone en grondcamera’s, materiaal voor jullie aftermovie en social media.",
         "price": "€ 900, inbegrepen bij ODYSSEY"
       },
       {

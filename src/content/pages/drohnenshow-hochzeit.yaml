@@ -117,7 +117,7 @@ sections:
         items:
           - { label: Anfahrt ab Gelsenkirchen, value: nach Ort, "_key": "k_149ad168bfbf92228a1d" }
           - { label: Express unter 14 Tagen Vorlauf, value: nach Aufwand, "_key": "k_32a04e8638a5ebde994e" }
-          - { label: Rohaufnahmen mit Kameradrohne, value: "{{offer.film.priceSuffix}}", "_key": "k_903664b3354da0589651" }
+          - { label: Foto- & Videomaterial der Kameradrohne, value: "{{offer.film.priceSuffix}}", "_key": "k_903664b3354da0589651" }
         _key: k_f5339bfda589f5d657de
     bonus: { value: { fact: earlyBookingPercent, display: discount }, text: "Frühbucherrabatt: Bucht ihr bis zum Jahresende für eine Hochzeit im nächsten Jahr." }
     cta: { label: Pakete ansehen, href: "/drohnenshow-preise/?anlass=hochzeit&paket=SPARK#konfigurator" }
