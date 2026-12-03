@@ -54,10 +54,7 @@ export const REEL_CLOUD = { cloudTime: 0.55, cloudSpread: 0.5 };
 /** Rand auf der Bühne: das Motiv füllt höchstens 82 % (Eigenbewegung, 3D-Tiefe, schmale Bühnen). */
 const ZOOM = 0.82;
 
-const WEDDING_ORIGINALS = [
-  { occasion: "hochzeit", motif: "doppelherz", build: "showclip:wh-doppelherz", label: message('showTeaser.weddingDoubleHeart'), drones: [100], arts: ["2d"] },
-  { occasion: "hochzeit", motif: "taube", build: "showclip:wh-taube", label: message('showTeaser.weddingDove'), drones: [100], arts: ["2d"] },
-];
+const WEDDING_DOVE = { occasion: "hochzeit", motif: "taube", build: "showclip:wh-taube", label: message('showTeaser.weddingDove'), drones: [100], arts: ["2d"] };
 
 /**
  * Die Abläufe. Je Eintrag ein Motiv; drones: eine oder mehrere Drohnenzahlen hintereinander (das Paket folgt aus der
@@ -111,9 +108,9 @@ export const REELS = {
   // nicht wählen (die Show stellen sie sich selbst zusammen): Herz 2D → Herztunnel → Amors Pfeil, Eheringe 2D → Solitär 3D,
   // der Ring an der Hand, Sektgläser 2D → 3D, Torte 2D → 3D, Sektflasche 3D → Korkenknall 3D+. Die Arten wechseln sich ab,
   // damit jede Pill-Wahl („Art der Show“) genug eigene Motive behält.
-  hochzeit: { still: 3, label: message('configuratorteaser.initialsInsideAHeartAHeartIn2dAsA'), items: [
+  hochzeit: { still: 2, label: message('configuratorteaser.initialsInsideAHeartAHeartIn2dAsA'), items: [
     { occasion: "hochzeit", kind: "text", value: "Anna & Ben", style: "initials", drones: [100, 200, 300], beats: [0], note: [message('showTeaser.yourInitials'), message('showTeaser.inTheSky')] },
-    ...WEDDING_ORIGINALS,
+    WEDDING_DOVE,
     { occasion: "hochzeit", motif: "herz", drones: [100, 200, 300] }, // Herz 2D → Herztunnel (3D) → Amors Pfeil (3D+)
     { occasion: "hochzeit", motif: "ring", drones: [100, 200] }, // Eheringe 2D → Solitär 3D
     { occasion: "hochzeit", motif: "antrag", drones: [300], beats: [-2, -1] }, // der Ring findet den Ringfinger (3D+)
@@ -134,7 +131,7 @@ export const REELS = {
   // Runde 20f: Doppelungen mit dem Hochzeit-Teaser darunter (REELS.hochzeit) sind erwünscht.
   hochzeitHero: { still: 1, label: "", items: [
     { occasion: "hochzeit", motif: "herz", drones: [100, 200] }, // Herz in 2D → Herztunnel
-    ...WEDDING_ORIGINALS,
+    WEDDING_DOVE,
     { occasion: "hochzeit", motif: "antrag", drones: [300], beats: [-2, -1] }, // der Ring findet den Ringfinger, „Ja“
     { occasion: "silvester", motif: "sekt", drones: [300] }, // Sektflasche, der Korken knallt (3D+)
     { occasion: "hochzeit", motif: "torte", drones: [100, 200] }, // Hochzeitstorte 2D → 3D

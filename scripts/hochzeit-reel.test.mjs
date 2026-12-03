@@ -31,17 +31,16 @@ test('Hochzeit-Teaser: jede Art der Show behält mindestens vier Motive', async 
   }
 });
 
-test('Hochzeit: Doppelherz und Taube spielen früh in beiden Abläufen aus den Originaldaten', async () => {
+test('Hochzeit: Die Originaltaube spielt früh nach dem Auftakt beider Abläufe', async () => {
   for (const reel of ['hochzeitHero', 'hochzeit']) {
     const { beats } = await buildReel(reel);
-    for (const [motif, clip] of [['doppelherz', 'wh-doppelherz'], ['taube', 'wh-taube']]) {
-      const beat = beats.find((item) => item.reel?.motif === motif);
-      assert.ok(beat, `${reel}: ${motif} fehlt`);
-      assert.equal(beat.reel.build, `showclip:${clip}`);
-      assert.ok(beat.segment <= 2, `${reel}: ${motif} spielt zu spät`);
-      assert.equal(beat.original, true);
-      assert.equal(beat.pts.length, 80);
-      assert.equal(typeof beat.live, 'function');
-    }
+    const dove = beats.find((beat) => beat.reel?.motif === 'taube');
+    assert.ok(dove, `${reel}: Taube fehlt`);
+    assert.equal(dove.reel.build, 'showclip:wh-taube');
+    assert.equal(dove.segment, 1);
+    assert.equal(dove.original, true);
+    assert.equal(dove.pts.length, 80);
+    assert.equal(typeof dove.live, 'function');
+    assert.ok(!beats.some((beat) => beat.reel?.motif === 'doppelherz'));
   }
 });
