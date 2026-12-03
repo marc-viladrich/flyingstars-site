@@ -58,14 +58,19 @@ const multipart = (type, boundary, parts) => [`Content-Type: multipart/${type}; 
  * im HTML als cid:<id>) darum multipart/related, mit `attachments` außen multipart/mixed. `headers`: zusätzliche,
  * bereits gültige ASCII-Kopfzeilen (z. B. Auto-Submitted).
  */
-export function buildMime({ from, to, replyTo, subject, text, html, inline = [], attachments = [], headers: extra = [] }) {
+export function buildMime({ from, to, replyTo, subject, text, html, inline = [], attachments = [], headers: extra = [], thread }) {
+  const domain = from.email.split('@')[1];
+  // Gesprächskennung: die Team-Mail trägt sie als Message-ID, eine spätere Antwort verweist darauf (Gmail-Verlauf)
+  const threadId = thread && /^[a-z0-9-]{1,64}$/.test(thread.id) ? `<anfrage-${thread.id}@${domain}>` : '';
   const headers = [
     `From: ${address(from)}`,
     `To: ${address({ email: to })}`,
     ...(replyTo ? [`Reply-To: ${address(replyTo)}`] : []),
-    `Subject: ${encodedWords(subject)}`,
+    // „Re: “ bleibt Klartext vor den kodierten Wörtern, damit jedes Mailprogramm die Antwort erkennt
+    `Subject: ${/^Re: /.test(subject) ? 'Re: ' + encodedWords(subject.slice(4)) : encodedWords(subject)}`,
     `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
-    `Message-ID: <${crypto.randomUUID()}@${from.email.split('@')[1]}>`,
+    `Message-ID: ${threadId && !thread.reply ? threadId : `<${crypto.randomUUID()}@${domain}>`}`,
+    ...(threadId && thread.reply ? [`In-Reply-To: ${threadId}`, `References: ${threadId}`] : []),
     'MIME-Version: 1.0',
     ...extra.filter((line) => /^[A-Za-z-]+: [\x20-\x7e]+$/.test(line)),
   ];

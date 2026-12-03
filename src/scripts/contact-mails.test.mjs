@@ -92,3 +92,27 @@ test('MIME: Text + HTML als alternative, Bilder als related mit Content-ID, Logo
   assert.doesNotMatch(message, /Injected/);
   assert.throws(() => buildMime({ from: { email: 'a@example.test' }, to: 'b@example.test', subject: 's', text: 't', html: 'h', inline: [{ cid: 'x"y', type: 'image/png', bytes: new Uint8Array() }] }));
 });
+
+test('MIME-Verlauf, Testbetreff hinter „Re: “ und Blindkopie auch in Produktion', async () => {
+  const { mailConfig, testSubject } = await import('../server/contact-mail.ts');
+  const from = { email: 'team@flyingstars.art', name: 'FlyingStars' };
+  const root = buildMime({ from, to: 'a@example.test', subject: 's', text: 't', thread: { id: 'a1b2c3d4e5f6' } });
+  assert.match(root, /^Message-ID: <anfrage-a1b2c3d4e5f6@flyingstars\.art>\r$/m);
+  assert.doesNotMatch(root, /^In-Reply-To:/m);
+  const answer = buildMime({ from, to: 'a@example.test', subject: 'Re: s', text: 't', thread: { id: 'a1b2c3d4e5f6', reply: true } });
+  assert.match(answer, /^In-Reply-To: <anfrage-a1b2c3d4e5f6@flyingstars\.art>\r$/m);
+  assert.match(answer, /^References: <anfrage-a1b2c3d4e5f6@flyingstars\.art>\r$/m);
+  assert.doesNotMatch(answer, /^Message-ID: <anfrage-/m);
+  assert.doesNotMatch(buildMime({ from, to: 'a@example.test', subject: 's', text: 't', thread: { id: 'x>\r\nBcc: y' } }), /Bcc|anfrage-/);
+  assert.equal(testSubject('Re: Neue Anfrage'), 'Re: [Test FlyingStars-Formular] Neue Anfrage');
+  assert.equal(testSubject('Neue Anfrage'), '[Test FlyingStars-Formular] Neue Anfrage');
+  const base = { SMTP_HOST: 'smtp.example.test', SMTP_PORT: '587', SMTP_USER: 'u', SMTP_PASS: 'p', CONTACT_FROM: 'team@example.test', CONTACT_TO: 'team@example.test' };
+  assert.deepEqual(mailConfig({ ...base, CONTACT_BCC: 'marc@example.test' }).recipients, ['team@example.test', 'marc@example.test']);
+  assert.deepEqual(mailConfig({ ...base, CONTACT_BCC: 'kein-postfach' }).recipients, ['team@example.test']);
+  assert.deepEqual(mailConfig({ ...base, CONTACT_TEST_COPY: 'kopie@example.test' }).recipients, ['team@example.test'], 'Testkopie nur im Testmodus');
+});
+
+test('„Re: “ steht im Betreff als Klartext vor den kodierten Wörtern', () => {
+  const m = buildMime({ from: { email: 'team@flyingstars.art' }, to: 'a@example.test', subject: 'Re: Neue Anfrage · Privat', text: 't' });
+  assert.match(m, /^Subject: Re: =\?UTF-8\?Q\?Neue_Anfrage/m);
+});

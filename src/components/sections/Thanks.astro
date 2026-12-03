@@ -33,6 +33,8 @@ const headingId = `${id}-h`;
       <input type="hidden" name="kind" value="quelle" />
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="ref" value="" data-source-ref />
+      <input type="hidden" name="anlass" value="" data-source-thread="anlass" disabled />
+      <input type="hidden" name="datum" value="" data-source-thread="datum" disabled />
       <fieldset class="step" aria-describedby="quelle-err">
         <legend class="thanks-q" id="thanks-q">{question}</legend>
         <div class="field">
@@ -57,7 +59,7 @@ const headingId = `${id}-h`;
 </section>
 
 <script>
-  import { INQUIRY_REF_KEY } from '../../content/inquiry-source.mjs';
+  import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY } from '../../content/inquiry-source.mjs';
   import { sendForm, SendError, setFieldError, clearErrorsOnInput } from '../../scripts/form-contract';
   import { t } from '../../i18n/ui.mjs';
   const form = document.querySelector<HTMLFormElement>('[data-source-form]');
@@ -69,6 +71,15 @@ const headingId = `${id}-h`;
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     // Bezug zur Anfrage, wenn das Anfrageformular in dieser Sitzung einen abgelegt hat; sonst geht die Antwort ohne Bezug
     form.querySelector<HTMLInputElement>('[data-source-ref]')!.value = read(INQUIRY_REF_KEY) ?? '';
+    // Anlass und Datum der Anfrage: die Antwort landet damit im Gmail-Verlauf der Team-Mail. Leere Felder bleiben
+    // deaktiviert und gehen nicht mit.
+    try {
+      const thread = JSON.parse(read(INQUIRY_THREAD_KEY) ?? '{}') as Record<string, unknown>;
+      for (const input of form.querySelectorAll<HTMLInputElement>('[data-source-thread]')) {
+        const value = thread[input.dataset.sourceThread!];
+        if (typeof value === 'string' && value) { input.value = value; input.disabled = false; }
+      }
+    } catch { /* ohne Verlauf: eigene Mail */ }
     form.noValidate = true;
     clearErrorsOnInput(form);
     // Ein deaktiviertes Feld gehört nicht zu FormData: der Freitext geht nur mit „Andere“ mit und bleibt beim

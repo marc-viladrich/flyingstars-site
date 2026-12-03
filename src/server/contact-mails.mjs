@@ -92,6 +92,9 @@ const DAY = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', ye
 export const receivedAt = (date) => `${RECEIVED.format(date ?? new Date())} Uhr`;
 const shortDate = (iso) => (iso ? new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)) : '');
 
+/** Betreff der Team-Mail; die Herkunftsantwort braucht denselben Betreff, damit Gmail sie in den Verlauf hängt. */
+export const teamSubject = (occasion, date) => ['Neue Anfrage', occasion, date ? shortDate(date) : ''].filter(Boolean).join(' · ');
+
 /** Kopfzeile der Team-Mails: Logo links, Kennzeichnung rechts, darunter die Verlaufslinie. */
 const teamHeader = (tag) => row('32px 40px 0', `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="vertical-align:middle;">${logo()}</td>`
     + `<td align="right" style="vertical-align:middle;">${label(tag)}</td></tr></table>`)
@@ -109,7 +112,7 @@ export function teamMail(q) {
   const who = q.name;
   const when = q.date ? shortDate(q.date) : '';
   const lead = [q.occasion, when && `am ${when}`, q.place && `in ${q.place}`].filter(Boolean).join(' ');
-  const subject = ['Neue Anfrage', q.occasion, when].filter(Boolean).join(' · ');
+  const subject = teamSubject(q.occasion, q.date);
   const received = receivedAt(q.receivedAt);
   const show = [q.art, q.drones && `${q.drones} Drohnen`].filter(Boolean).join(' · ');
   const dateText = q.date ? formatDate(q.date, 'de') : q.dateOpen ? 'noch offen' : '';
@@ -166,11 +169,15 @@ export const SOURCE_LABEL = {
   linkedin: 'LinkedIn', instagram: 'Instagram', empfehlung: 'Persönliche Empfehlung', andere: 'Andere',
 };
 
-/** Herkunftsantwort der Danke-Seite ans Team. { value, text, ref, locale, receivedAt, site } */
+/**
+ * Herkunftsantwort der Danke-Seite ans Team. { value, text, ref, locale, receivedAt, site, replyTo? }
+ * `replyTo` = Betreff der Team-Mail: dann geht sie als „Re: …“ in deren Gmail-Verlauf (Marc, 03.12.2026), sonst
+ * (ohne JavaScript, neue Sitzung) mit eigenem Betreff.
+ */
 export function sourceMail(q) {
   const answer = SOURCE_LABEL[q.value] ?? q.value;
   const headline = q.text ? `${answer}: ${q.text}` : answer;
-  const subject = ['Quelle zur Anfrage', answer, q.ref && `Nr. ${q.ref}`].filter(Boolean).join(' · ');
+  const subject = q.replyTo ? `Re: ${q.replyTo}` : ['Quelle zur Anfrage', answer, q.ref && `Nr. ${q.ref}`].filter(Boolean).join(' · ');
   const received = receivedAt(q.receivedAt);
   const rows = [
     teamHeader('Herkunft'),

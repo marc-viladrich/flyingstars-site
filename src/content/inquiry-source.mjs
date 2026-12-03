@@ -12,6 +12,9 @@ export const INQUIRY_REF = /^[a-f0-9]{12}$/;
 /** sessionStorage-Schlüssel des Bezugs (nur Korrelation der Herkunftsantwort). Das Anfrageformular schreibt ihn erst
  * nach einem vom Endpoint bestätigten `sent`. */
 export const INQUIRY_REF_KEY = 'fs-anfrage-ref';
+/** Anlass und Datum der Anfrage ({anlass, datum}, sessionStorage): damit geht die Herkunftsantwort mit dem Betreff der
+ * Team-Mail als Antwort in deren Gmail-Verlauf. */
+export const INQUIRY_THREAD_KEY = 'fs-anfrage-verlauf';
 /** Rückmeldung nach bestätigter Herkunftsantwort, nur per Skript. Ohne JavaScript antwortet /api/contact selbst mit
  * einer Bestätigungsseite; ein frei aufrufbares Sprungziel zeigt nie einen Versand an. */
 export const SOURCE_DONE_ID = 'danke-antwort';

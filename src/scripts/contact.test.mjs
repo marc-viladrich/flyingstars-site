@@ -217,3 +217,19 @@ test('Bestätigung nennt die Logodatei mit dem Namen, den die Person hochgeladen
   assert.match(calls[1].text, /Logo: Mein Firmenlogo\.svg/);
   assert.doesNotMatch(calls[1].text, /logo-original/);
 });
+
+test('Herkunftsantwort hängt sich als Antwort in den Gmail-Verlauf der Team-Mail', async () => {
+  const calls = [];
+  const send = async (config, site, mail) => calls.push(mail);
+  await post(request({ ref: 'a1b2c3d4e5f6', 'datum-offen': '', datum: '2027-06-14' }), env, send);
+  const team = calls[0];
+  assert.deepEqual(team.thread, { id: 'a1b2c3d4e5f6' });
+  const answer = (values) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', quelle: 'instagram', ...values }), headers: { accept: 'application/json' } });
+  await post(answer({ ref: 'a1b2c3d4e5f6', anlass: 'unternehmen', datum: '2027-06-14' }), env, send);
+  assert.equal(calls.at(-1).subject, `Re: ${team.subject}`);
+  assert.deepEqual(calls.at(-1).thread, { id: 'a1b2c3d4e5f6', reply: true });
+  // Ohne Bezug oder mit ungültigem Anlass: eigene Mail mit eigenem Betreff
+  await post(answer({ ref: 'a1b2c3d4e5f6', anlass: 'erfunden' }), env, send);
+  assert.match(calls.at(-1).subject, /^Quelle zur Anfrage/);
+  assert.equal(calls.at(-1).thread, undefined);
+});

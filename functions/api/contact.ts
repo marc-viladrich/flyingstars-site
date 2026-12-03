@@ -7,7 +7,7 @@ import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../../sr
 import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
-import { teamMail, confirmationMail, sourceMail, MAIL_ASSETS } from '../../src/server/contact-mails.mjs';
+import { teamMail, confirmationMail, sourceMail, teamSubject, MAIL_ASSETS } from '../../src/server/contact-mails.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
 import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
 
@@ -168,6 +168,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
     ...withImages(team, images),
     replyTo: { email, name },
     attachments: attachment,
+    ...(extra.ref ? { thread: { id: extra.ref } } : {}),
   }, {
     // Eingangsbestätigung: Antworten landen beim Team, automatische Abwesenheitsnotizen bleiben aus (RFC 3834).
     ...withImages(confirmation, images),
@@ -212,7 +213,7 @@ const EXTRA_LABEL: Record<string, string> = {
 async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Promise<Response> {
   const fail = (status: number, key: string) => problem(reply, status, reply.t(key));
   const get = (key: string) => String(form.get(key) ?? '').trim();
-  if ([...form.keys()].some((key) => !['kind', 'locale', 'ref', 'quelle', 'quelle-text', 'website'].includes(key))) return fail(400, 'contactAPI.invalidForm');
+  if ([...form.keys()].some((key) => !['kind', 'locale', 'ref', 'quelle', 'quelle-text', 'website', 'anlass', 'datum'].includes(key))) return fail(400, 'contactAPI.invalidForm');
   const value = get('quelle'), ref = get('ref');
   // Ohne Auswahl gibt es nichts zu senden: dieselbe Meldung wie im Formular selbst.
   if (!SOURCE_IDS.includes(value)) return fail(400, 'thanks.pleaseChooseAnAnswer');
@@ -221,8 +222,13 @@ async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Pr
   const text = value === SOURCE_OTHER ? get('quelle-text') : '';
   if (text.length > SOURCE_TEXT_MAX || CONTROL.test(text)) return fail(400, 'contactAPI.additional');
   if (ref && !INQUIRY_REF.test(ref)) return fail(400, 'contactAPI.additional');
-  const mail = sourceMail({ value, text, ref, locale: reply.locale, receivedAt: new Date(), site: siteName(env) });
-  return deliverReply(reply, env, send, withImages(mail, await mailImages(env, new URL(reply.request.url).origin, mail.images)));
+  // Mit Bezug, Anlass und Datum der Anfrage (die Danke-Seite hat sie aus der Sitzung) geht die Antwort in den Gmail-Verlauf
+  // der Team-Mail: gleicher Betreff mit „Re: “, In-Reply-To auf deren Message-ID. Ungültige Werte: eigener Betreff.
+  const anlass = get('anlass'), datum = get('datum');
+  const threaded = Boolean(ref) && (!anlass || FORM_OCCASION_IDS.includes(anlass)) && (!datum || /^\d{4}-\d{2}-\d{2}$/.test(datum));
+  const mail = sourceMail({ value, text, ref, locale: reply.locale, receivedAt: new Date(), site: siteName(env),
+    replyTo: threaded ? teamSubject(anlass ? occasionLabel(anlass, 'de') : '', datum) : undefined });
+  return deliverReply(reply, env, send, { ...withImages(mail, await mailImages(env, new URL(reply.request.url).origin, mail.images)), ...(threaded ? { thread: { id: ref, reply: true } } : {}) });
 }
 
 async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: ContactMail, confirmation?: ContactMail): Promise<Response> {

@@ -3,7 +3,7 @@ import { logoInquiryForm } from './logo-inquiry-form';
 import {parseInquiry} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
-import { INQUIRY_REF_KEY } from '../content/inquiry-source.mjs';
+import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
 import { showBudget, type ShowArt } from '../content/show-packages';
@@ -186,7 +186,10 @@ if (form) {
         // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte
         // Conversion-Meldung noch auf dieser Seite laufen.
         // Erst hier, nach bestätigtem `sent`: der Bezug ordnet die Herkunftsantwort der Danke-Seite dieser Anfrage zu.
-        try { sessionStorage.setItem(INQUIRY_REF_KEY, ref); } catch { /* privat */ }
+        try {
+          sessionStorage.setItem(INQUIRY_REF_KEY, ref);
+          sessionStorage.setItem(INQUIRY_THREAD_KEY, JSON.stringify({ anlass: String(data.get('anlass') ?? ''), datum: data.get('datum-offen') ? '' : String(data.get('datum') ?? '') }));
+        } catch { /* privat */ }
         setTimeout(() => location.assign(localizedHref('/danke/', localeFromPath(location.pathname))), 2400);
       }
     } catch (error) {
