@@ -9,10 +9,10 @@
   "featured": false,
   "draft": false,
   "cover": {
-    "src": "/assets/fe620859ba3300a10d09b5ac81cf4adfc7ca5579325aa1f4e13ade1c45c4e10e.webp",
-    "width": 240,
-    "height": 240,
-    "alt": "Kein Herz für Nazis und Stabil bleiben"
+    "src": "/assets/f4a7bf863c712fe3a019f6eaf3b6a4676095c0c318af04a45dc6ce33117f30b4.webp",
+    "width": 1600,
+    "height": 900,
+    "alt": "Ein Megafon aus Drohnen über dem Schriftzug „STABIL BLEIBEN“"
   },
   "showcase": {
     "route": "kein-bock-auf-nazis",

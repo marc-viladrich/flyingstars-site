@@ -9,10 +9,10 @@
   "featured": false,
   "draft": false,
   "cover": {
-    "src": "/assets/fe620859ba3300a10d09b5ac81cf4adfc7ca5579325aa1f4e13ade1c45c4e10e.webp",
-    "width": 240,
-    "height": 240,
-    "alt": "Geen hart voor nazi’s en Houd stand"
+    "src": "/assets/f4a7bf863c712fe3a019f6eaf3b6a4676095c0c318af04a45dc6ce33117f30b4.webp",
+    "width": 1600,
+    "height": 900,
+    "alt": "Een megafoon van drones boven de woorden ‘STABIL BLEIBEN’"
   },
   "showcase": {
     "route": "kein-bock-auf-nazis",
@@ -116,11 +116,12 @@
     }
   },
   "translationContractVersion": 2,
-  "translationSourceHash": "b757ccb65e8201f14c48bc8e9c6e1c9c3c6847ecf626cd87fd426e7754d2b6c1",
+  "translationSourceHash": "0eac223a8e48dbd06d5d93c58bb3d2ccfab87b8a6e399561f8220c94404a0a45",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
+    "sourceFingerprint": "0eac223a8e48dbd06d5d93c58bb3d2ccfab87b8a6e399561f8220c94404a0a45",
     "fields": [
       {
         "address": "/body",
@@ -136,8 +137,8 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "6cf0ce85597c8a62c8afa21df562651a2c9231e1fc485ce244f27eda363685b4",
-        "targetFingerprint": "a74795fded6f13d07467fea79e3f2adee05bfc28554c031f6f259ac574bbd9cf",
+        "sourceFingerprint": "78a18c7017600ead1e12509198da8066f35507f0d3873b705a1f6fc68c4e90fd",
+        "targetFingerprint": "ee09d166777a799dfc099f028af0932d3267e4806eaf1902aa9e8d89d8679197",
         "status": "reviewed"
       },
       {
@@ -356,8 +357,7 @@
         "targetFingerprint": "1af087503f3ec6d820367d72e516bb7e8f74840e99c4ac36072628ab1a47d04b",
         "status": "reviewed"
       }
-    ],
-    "sourceFingerprint": "b757ccb65e8201f14c48bc8e9c6e1c9c3c6847ecf626cd87fd426e7754d2b6c1"
+    ]
   }
 }
 ---
