@@ -761,10 +761,10 @@
       },
       {
         "id": "international",
-        "short": "International",
+        "short": "Außerhalb Europas",
         "icon": "globe",
-        "title": "Shows außerhalb der EU",
-        "text": "Genehmigungen und Zoll für unsere Flotte in Nicht-EU-Ländern.",
+        "title": "Shows außerhalb Europas",
+        "text": "Anreise, Genehmigungen und Zoll für unsere Flotte bei Shows außerhalb Europas.",
         "price": "Preis auf Anfrage"
       },
       {
@@ -1543,10 +1543,10 @@
       },
       {
         "id": "international",
-        "short": "International",
+        "short": "Outside Europe",
         "icon": "globe",
-        "title": "Shows outside the EU",
-        "text": "Permits and customs for our fleet in non-EU countries.",
+        "title": "Shows outside Europe",
+        "text": "Travel, permits and customs for our fleet at shows outside Europe.",
         "price": "Price on request"
       },
       {
@@ -2325,10 +2325,10 @@
       },
       {
         "id": "international",
-        "short": "Internationaal",
+        "short": "Buiten Europa",
         "icon": "globe",
-        "title": "Shows buiten de EU",
-        "text": "Vergunningen en douane voor onze vloot in niet-EU-landen.",
+        "title": "Shows buiten Europa",
+        "text": "Reis, vergunningen en douane voor onze vloot bij shows buiten Europa.",
         "price": "Prijs op aanvraag"
       },
       {

@@ -154,7 +154,7 @@ test('Schweiz (+1.900 €) und International (Nicht-EU, nach Anfrage) getrennt: 
     assert.doesNotMatch(t('preise.up.schweiz'), /Internation/i, locale);
     assert.equal(x.find((e) => e.id === 'international').price, t('packageDetails.priceOnRequest'), locale);
   }
-  assert.equal(createTranslator('de')('preise.upDesc.international'), 'Flug in Nicht-EU-Ländern');
+  assert.equal(createTranslator('de')('preise.up.international'), 'Außerhalb Europas'); // Marc, 03.12.2026 abends: statt „International“/„Nicht-EU“
   for (const art of SHOW_ARTS) {
     // International kostet nichts Festes: Richtpreis unverändert, Zeile „nach Aufwand“; Schweiz kommt fest dazu
     assert.equal(showBudget(art, artMin(art), ['international']), showArtPrice(art, artMin(art)), art);

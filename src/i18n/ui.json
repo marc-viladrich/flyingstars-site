@@ -1770,19 +1770,19 @@
     "nl": "Zwitserland"
   },
   "packageDetails.international": {
-    "de": "International",
-    "en": "International",
-    "nl": "Internationaal"
+    "de": "Außerhalb Europas",
+    "en": "Outside Europe",
+    "nl": "Buiten Europa"
   },
   "packageDetails.showsOutsideTheEu": {
-    "de": "Shows außerhalb der EU",
-    "en": "Shows outside the EU",
-    "nl": "Shows buiten de EU"
+    "de": "Shows außerhalb Europas",
+    "en": "Shows outside Europe",
+    "nl": "Shows buiten Europa"
   },
   "packageDetails.permitsAndCustomsNonEu": {
-    "de": "Genehmigungen und Zoll für unsere Flotte in Nicht-EU-Ländern.",
-    "en": "Permits and customs for our fleet in non-EU countries.",
-    "nl": "Vergunningen en douane voor onze vloot in niet-EU-landen."
+    "de": "Anreise, Genehmigungen und Zoll für unsere Flotte bei Shows außerhalb Europas.",
+    "en": "Travel, permits and customs for our fleet at shows outside Europe.",
+    "nl": "Reis, vergunningen en douane voor onze vloot bij shows buiten Europa."
   },
   "packageDetails.showsInSwitzerland": {
     "de": "Shows in der Schweiz",
@@ -4742,9 +4742,9 @@
     "nl": "Zwitserland"
   },
   "preise.up.international": {
-    "de": "International",
-    "en": "International",
-    "nl": "Internationaal"
+    "de": "Außerhalb Europas",
+    "en": "Outside Europe",
+    "nl": "Buiten Europa"
   },
   "preise.up.indoor": {
     "de": "Indoor",
@@ -4777,9 +4777,9 @@
     "nl": "BAZL-aanvraag en douane voor onze vloot"
   },
   "preise.upDesc.international": {
-    "de": "Flug in Nicht-EU-Ländern",
-    "en": "Flights in non-EU countries",
-    "nl": "Vlucht in niet-EU-landen"
+    "de": "Shows mit Fernanreise, etwa in Übersee",
+    "en": "Shows with long-haul travel, such as overseas",
+    "nl": "Shows met een verre reis, bijvoorbeeld overzee"
   },
   "preise.upDesc.indoor": {
     "de": "Wir holen den Himmel rein",
@@ -5232,9 +5232,9 @@
     "nl": "BAZL-aanvraag en douaneafhandeling voor onze vloot."
   },
   "preise.x.international.title": {
-    "de": "International",
-    "en": "International",
-    "nl": "Internationaal"
+    "de": "Außerhalb Europas",
+    "en": "Outside Europe",
+    "nl": "Buiten Europa"
   },
   "preise.x.international.sub": {
     "de": "Überall auf der Welt",
@@ -5242,9 +5242,9 @@
     "nl": "Overal ter wereld"
   },
   "preise.x.international.text": {
-    "de": "Genehmigungen und Zoll für unsere Flotte in Nicht-EU-Ländern.",
-    "en": "Permits and customs for our fleet in non-EU countries.",
-    "nl": "Vergunningen en douane voor onze vloot in niet-EU-landen."
+    "de": "Anreise, Genehmigungen und Zoll für unsere Flotte bei Shows außerhalb Europas.",
+    "en": "Travel, permits and customs for our fleet at shows outside Europe.",
+    "nl": "Reis, vergunningen en douane voor onze vloot bij shows buiten Europa."
   },
   "preise.x.effort": {
     "de": "Aufpreis nach Aufwand",
