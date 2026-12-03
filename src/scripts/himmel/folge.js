@@ -22,6 +22,7 @@
 // Leistung (Messung 17.11.: zwei Long Tasks, zusammen 568 ms bei 4× Drosselung, weil ganze Runden am Stück gebaut wurden):
 // Zum Einstieg wird nur das erste Bild gebaut; jedes weitere Bild entsteht in einem eigenen Task (requestIdleCallback,
 // Safari: setTimeout), und vorgebaut wird nur ein Stück Vorrat, solange die Bühne nicht spielt zwei, wenn sie spielt.
+import { LED_CLIP, LED_DURATION } from "./led-display.js";
 import { createField } from "../show-field.js";
 import { steadyClock, yaw } from "../show-motion.js";
 import { rankOf } from "../show-tempo.js";
@@ -121,17 +122,9 @@ const FORM_PIECES = {
   torus: { kind: "raum", tags: [], steps: [O("torus3d", { swing: 0, rate: 1, hold: 3.2 })] },
 };
 
-/** „Weiß ich noch nicht“ im Himmelsfenster des Formulars (Formular Runde 8, Marc 03.12.2026: „nicht der Drachenkopf …
- *  das LED-Display aus der Frühlingsfest-Show: ein Countdown 3, 2, 1, dann das Gesicht auf dem Display, dann der Schriftzug
- *  FlyingStars“). Kein Nachbau: der Ausschnitt der echten Showspuren (Triple Z, 209–226,75 s; scenes/showclip.js,
- *  public/media/szenen/showclips/fs-led-321.fsb, exportiert mit clips-export.py im Hub-Ordner 31-shows-…). Die Show zählt im
- *  Original von 9 herunter; der Ausschnitt beginnt am Ende der Vier. Gesicht und Laufschrift folgen in der Show direkt, darum
- *  laufen sie wie dort ineinander (Rule 43: keine erfundene Bewegung). In Echtzeit (rate 1): eine Ziffer je Sekunde wie in
- *  der Show. Übergabe: Der Schwarm fliegt in das Display, wie es vor der Drei steht (handover „first“: das erste Bild des
- *  Ausschnitts, jede Drohne an ihrem Platz), dann spielt der Ausschnitt; danach über die lebendige Wolke von vorn. */
-// light 1.3 (nur diese Variante): das Gesicht ist im Original ein dunkles Violett und stand im kleinen Fenster zu matt
+// Das frontale LED-Display spielt nur Gesicht und Laufschrift. light 1.3 hebt das dunkle Violett im kleinen Fenster an.
 const LED_PIECES = {
-  display: { kind: "story", tags: [], steps: [{ build: "showclip:fs-led-321", pkg: "ODYSSEY", n: N, swing: 0, rate: 1, hold: 17.25 }] },
+  display: { kind: "story", tags: [], steps: [{ build: `showclip:${LED_CLIP}`, pkg: "ODYSSEY", n: N, swing: 0, rate: 1, hold: LED_DURATION }] },
 };
 
 /** Varianten: Startseite (Übergabe vom Himmel-Schwarm), Indoor-Seite (eigene Bühne in #unterschied), Nachhaltigkeit der
@@ -362,15 +355,12 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
       place(b);
       if (!ready.length) return null;
       const first = ready.shift();
-      // handover „first“ (LED-Display): Übergabebild ist das erste Bild des Stücks selbst, jede Drohne an ihrem Platz in ihrer
-      // ersten Farbe (wie der Schwarm sie bringt); das Stück beginnt ohne Wolke, nur das Licht schaltet um. Gleicher Rahmen
-      // über dieselben fitPts und ein leeres live (Feld und zoomAll rechnen bewegte Bilder mit 0,9), aber ein eigenes segment:
-      // Bei gleichem segment hielte das Feld beide für ein Motiv und stellte beim sofortigen Aufbau (settle) schon den
-      // Ausschnitt bei 2,5 s hin, die Drei und die Zwei fehlten (Runde 8, Kontaktbogen).
+      // Übergabe im ersten Bild des Ausschnitts: Platz und Licht kommen aus derselben Abtastung. Das eigene Segment
+      // hält die Startzeit bei 0, auch wenn das Feld den Anflug schon vorab für die Übergabe auswertet.
       let hand = burstBeat();
       if (V.handover === "first") {
         const head = first.beats[0];
-        hand = { pts: head.pts, fitPts: head.fitPts, live: () => {}, segment: -1, drones: NV, hold: 0.5, rate: 1 };
+        hand = { pts: head.pts, fitPts: head.fitPts, live: (p, j, _t, out) => head.live?.(p, j, 0, out), segment: -1, drones: NV, hold: 0.5, rate: 1 };
         first.beats[0] = { ...head, cloud: false };
       }
       scene = { beats: [hand, ...first.beats], loopTo: first.beats.length, id: first.id };

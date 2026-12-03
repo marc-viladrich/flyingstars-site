@@ -70,7 +70,7 @@ test('Verlaufsworte: später auslösen, dünn verharren, dann zuschnappen ohne �
   const late = Number(ts.match(/const LATE = '0% 0% (-?\d+)% 0%'/)?.[1]);
   assert.equal(late, 0, `Auslösung bei ${late} %`); // Runde 16: beim ersten sichtbaren Pixel
   assert.match(ts, /rootMargin: LATE, threshold: 0 \}/);
-  assert.match(ts, /scrollHeight - 2/, 'Wörter am Seitenende füllen sich trotzdem');
+  assert.doesNotMatch(ts, /scrollHeight|addEventListener\('scroll'/, 'Beim Scrollen dürfen keine Seitenmaße erzwungen werden');
 });
 
 test('Fallstudien: Konturzeile greift nur an der zweiten Titelzeile', () => {

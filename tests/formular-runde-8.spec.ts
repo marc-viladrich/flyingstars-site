@@ -46,13 +46,13 @@ test('Hinweis erscheint nicht, wenn die Anfrage aus dem Konfigurator kommt', asy
   await expect(page.locator('[data-unsure]')).toHaveCount(0);
 });
 
-test('„Weiß ich noch nicht“ zeigt das LED-Display (3, 2, 1, Gesicht, Schriftzug), bei reduzierter Bewegung das Gesicht', async ({ page, browser }) => {
+test('„Weiß ich noch nicht“ zeigt das LED-Display (Gesicht, Schriftzug), bei reduzierter Bewegung das Gesicht', async ({ page, browser }) => {
   await open(page); await skyReady(page);
   await page.locator(form).getByText(t('contactform.notSureYet'), { exact: true }).click();
   const win = page.locator('.hm-own-form');
   await win.evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await expect(win).toHaveAttribute('data-himmel', 'led');
-  // Die Folge des Konfigurators übernimmt und spielt den Ausschnitt fs-led-321
+  // Die Folge des Konfigurators übernimmt und spielt den frontalen Ausschnitt fs-led-display
   await expect(page.locator('canvas.hm-folge-led')).toHaveAttribute('data-piece', 'display', { timeout: 20_000 });
   await expect(page.locator('canvas.hm-folge-led')).toHaveCSS('visibility', 'visible', { timeout: 10_000 });
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
