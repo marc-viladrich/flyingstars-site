@@ -29,7 +29,7 @@ const { kicker = t('preise.upKicker'), headline = t('preise.upHeadline'), text =
 ---
 <section class:list={['section', { alt: surface === 'alt' }]} id="zusaetze" aria-labelledby="zusaetze-h">
   <SectionHead kicker={kicker} headline={headline} text={text} id="zusaetze-h" />
-  <div class="ig xg" data-extras>
+  <div class="ig cols-4 xg" data-extras>
     {items.map((x) => (
       <IconFeature class="ic xc" icon={x.icon} iconClass="xc-ico" title={x.title} text={x.text} textId={`x-${x.id}-t`}>
         <input slot="before" class="xc-box" type="checkbox" id={`x-${x.id}`} value={x.id} data-short={x.short} aria-describedby={`x-${x.id}-s x-${x.id}-t x-${x.id}-p`} />
@@ -89,6 +89,9 @@ const { kicker = t('preise.upKicker'), headline = t('preise.upHeadline'), text =
     .xbar { padding: var(--space-3-5); }
     .xbar .btn { width: 100%; justify-content: center; }
   }
+  /* Runde 8 (Schweiz und International getrennt): sieben Extras. Breit vier Spalten (4 + 3), auf dem Tablet zwei; dort läuft
+     die letzte Zelle über beide Spalten, statt allein neben einer Lücke zu stehen. */
+  @media (--grid-stacked) and (min-width: 40.0625em) { .xg > :global(.xc:last-child:nth-child(odd)) { grid-column: 1 / -1; } }
   @media (prefers-reduced-motion: reduce) { .xc-box, .xbar, .xc :global(.xc-ico), .xc-added { transition: none; } }
 </style>
 

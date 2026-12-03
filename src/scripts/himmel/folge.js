@@ -361,12 +361,15 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
       place(b);
       if (!ready.length) return null;
       const first = ready.shift();
-      // handover „first“ (LED-Display): Übergabebild ist das erste Bild des Stücks selbst, gleicher Rahmen (segment, fitPts),
-      // jede Drohne an ihrem Platz in ihrer ersten Farbe; das Stück beginnt ohne Wolke, nur das Licht schaltet um
+      // handover „first“ (LED-Display): Übergabebild ist das erste Bild des Stücks selbst, jede Drohne an ihrem Platz in ihrer
+      // ersten Farbe (wie der Schwarm sie bringt); das Stück beginnt ohne Wolke, nur das Licht schaltet um. Gleicher Rahmen
+      // über dieselben fitPts und ein leeres live (Feld und zoomAll rechnen bewegte Bilder mit 0,9), aber ein eigenes segment:
+      // Bei gleichem segment hielte das Feld beide für ein Motiv und stellte beim sofortigen Aufbau (settle) schon den
+      // Ausschnitt bei 2,5 s hin, die Drei und die Zwei fehlten (Runde 8, Kontaktbogen).
       let hand = burstBeat();
       if (V.handover === "first") {
         const head = first.beats[0];
-        hand = { pts: head.pts, fitPts: head.fitPts, segment: head.segment, drones: NV, hold: 0.5, rate: 1 };
+        hand = { pts: head.pts, fitPts: head.fitPts, live: () => {}, segment: -1, drones: NV, hold: 0.5, rate: 1 };
         first.beats[0] = { ...head, cloud: false };
       }
       scene = { beats: [hand, ...first.beats], loopTo: first.beats.length, id: first.id };
