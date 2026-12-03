@@ -187,7 +187,7 @@ async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: Contact
 /** Der Endpoint nimmt nur POST an. */
 export const onRequestGet = async (): Promise<Response> => json({ ok: false, detail: createTranslator('de')('contactAPI.post') }, 405);
 
-const siteName = (env: Env) => (env.SITE_NAME ?? 'Website').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
+const siteName = (env: Env) => (env.SITE_NAME ?? 'FlyingStars').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
 const wantsJson = (request: Request) => (request.headers.get('accept') ?? '').includes('application/json');
 
 /** Bestätigter Versand (oder Honeypot): JSON-Erfolg, ohne JavaScript Weiterleitung auf die Danke-Seite (Anfrage) bzw.
