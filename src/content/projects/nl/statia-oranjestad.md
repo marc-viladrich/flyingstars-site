@@ -9,9 +9,9 @@
   "featured": false,
   "draft": false,
   "cover": {
-    "src": "/assets/75f5d3f598275ad129ae0350834040803a02f086e0a52cfea8bd02cd387cf704.webp",
-    "width": 1600,
-    "height": 900,
+    "src": "/assets/c9e180359aecadc869cb9e52f52c0ac8a4b1c85d1894526208aa8c7235698aa2.webp",
+    "width": 240,
+    "height": 240,
     "alt": "Walvis met fontein"
   },
   "showcase": {
@@ -145,7 +145,7 @@
           },
           {
             "_key": "k_statia_s16_title",
-            "value": "Bevrijding"
+            "value": "Figuur met lichtstralen"
           },
           {
             "_key": "k_statia_s17_title",
@@ -162,12 +162,12 @@
     }
   },
   "translationContractVersion": 2,
-  "translationSourceHash": "1d5d36ec014a3c54e80e733b3dc1fe409eade28a8a2e52f58ee6468b411ec832",
+  "translationSourceHash": "239450771dd81b92dfc840b643699bc9bba1c1d739801845777edd11760946e8",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "1d5d36ec014a3c54e80e733b3dc1fe409eade28a8a2e52f58ee6468b411ec832",
+    "sourceFingerprint": "239450771dd81b92dfc840b643699bc9bba1c1d739801845777edd11760946e8",
     "fields": [
       {
         "address": "/body",
@@ -183,7 +183,7 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "8bb9175b5f726ff15eb93f3ea7bf84da14ba3f8fed672a7cefb312140173a670",
+        "sourceFingerprint": "b49abc1ba0105f912d0a5d21955cc93bde2bf4fb7576d002b5915ed01593a536",
         "targetFingerprint": "66a2a5bb6c22d38943863903a872eb52afa1208aa1100c2ef77b53f8ae8929e5",
         "status": "reviewed"
       },
@@ -363,8 +363,8 @@
       },
       {
         "address": "/showcase/setlist/@k_statia_setlist/items/@k_statia_s16_title/value",
-        "sourceFingerprint": "8372b8ad03e2d5e1c3de1a6fc99b8140f87f3a4344ef3a8a7487518918dfa4da",
-        "targetFingerprint": "98e122631dfd9da0a82035b6ff1743cdca484e5f5cefa57fbebc0285dd1491d8",
+        "sourceFingerprint": "032595e1b78db28757e1641dffdb318faa9bbecd13e32cfe8dd430abd5d157b2",
+        "targetFingerprint": "594a6cd38526f4fff7f3ee848d7acbbbf1da969e47ba1c6194e8ca29c7250315",
         "status": "reviewed"
       },
       {

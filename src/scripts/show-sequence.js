@@ -162,7 +162,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     const [lo, hi] = cameraById.get(c.id)?.box ?? FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
     const zoom = cameraById.get(c.id)?.zoom ?? 1;
     const [frameWidth, frameHeight] = index.cameraSize ?? [w, h];
-    const s = zoom * Math.min((room.w * 0.9) / frameWidth, (room.h * 0.92) / frameHeight), spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * s;
+    const frameScale = Math.min((room.w * 0.9) / frameWidth, (room.h * 0.92) / frameHeight);
+    const s = zoom * (index.fitMotifs ? Math.min((room.w * 0.9) / w, (room.h * 0.92) / h) : frameScale);
+    // Statia: Der engere Bildausschnitt vergrößert die Formation. Punktgröße und Halo folgen weiter dem alten Rahmen.
+    const spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * (index.fitMotifs ? frameScale : s);
     // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
     // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
     const dot = Math.max(1.1 * DPR, Math.min(3.4 * DPR, spacing * 0.17));
