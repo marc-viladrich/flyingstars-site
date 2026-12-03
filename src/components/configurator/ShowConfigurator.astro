@@ -62,8 +62,11 @@ const locale = forPath(Astro.url.pathname).locale;
 const effort = t('preise.upPrice.effort');
 const upgrades = [
   ['express', effort], ['film', '+' + euro(SHOW_EXTRAS.film.price.amount, locale)], ['kontrollzone', effort],
-  ['behoerden', effort], ['schweiz', t('preise.upPrice.request')], ['indoor', `${t('price.from')} ${euro(SHOW_EXTRAS.indoor.price.amount, locale)}`],
+  ['behoerden', effort], ['schweiz', '+' + euro(SHOW_EXTRAS.schweiz.price.amount, locale)], ['indoor', `${t('price.from')} ${euro(SHOW_EXTRAS.indoor.price.amount, locale)}`],
 ] as const;
+// Formular Runde 7 (Marc, 03.12.2026): die Schweiz kostet den Betrag der Paketdetails (Aufpreis, show-extras.json) statt
+// „nach Anfrage“, die Preisbox rechnet ihn mit (showBudget). Foto & Video ist bei 3D+ im Paket: das Skript schreibt dann
+// „inklusive“ an den Chip (data-included) und rechnet nichts dazu.
 const always = [['design', 'pen-tool'], ['music', 'music'], ['tech', 'cpu'], ['permit', 'stamp'], ['safety', 'shield-check'], ['insurance', 'umbrella'], ['crew', 'users'], ['flight', 'timer']] as const;
 const firstCaption = list[0].motifs[0].tiers[startPkg]?.caption ?? '';
 // Runde 5 (Marc, 18.11.2026): Art der Show als zweite Hauptgröße (2D · 3D · 3D mit Storytelling), Start wie das Startpaket
@@ -240,7 +243,7 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
               <div class="chips cfg-up" id="cfg-upgrades">
                 {upgrades.map(([id, price]) => {
                   const label = t(`preise.up.${id}`);
-                  return <label title={t(`preise.upDesc.${id}`)}><input type="checkbox" name="upgrade" value={id} data-label={label} /><span>{label}<small class="mono">{price}</small></span></label>;
+                  return <label title={t(`preise.upDesc.${id}`)}><input type="checkbox" name="upgrade" value={id} data-label={label} /><span>{label}<small class="mono" data-price={price} data-included={id === 'film' ? t('preise.upPrice.included') : undefined}>{price}</small></span></label>;
                 })}
               </div>
             </fieldset>

@@ -46,7 +46,7 @@ const YOUR_SHOW_KEYS = { '2d': 'preise.yourShow.2d', '3d': 'preise.yourShow.3d',
 // - der gleitende Rahmen an den Paketknöpfen ist reines CSS (ShowConfigurator.astro): er folgt dem Radio, also auch dem
 //   Regler, der unten in update() das Paket umstellt
 import { getConfiguratorContent, unlockAt, bySeason, artForMotif, occasionOfMotif } from "../content/show-configurator.js";
-import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, DRONE_STEP, PACKAGE_NAMES, SHOW_ARTS, ART_TIER, artMin, artOfPackage, showArtPrice, showBudget, snapDrones, TWO_D_LIMIT, artForDrones, droneStops, stopAtLeast, stopNearest, stopStep } from "../content/show-packages";
+import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, DRONE_STEP, PACKAGE_NAMES, SHOW_ARTS, ART_TIER, artMin, artOfPackage, showArtPrice, showBudget, filmIncluded, snapDrones, TWO_D_LIMIT, artForDrones, droneStops, stopAtLeast, stopNearest, stopStep } from "../content/show-packages";
 import { DENSITIES, RISKY } from "./logo-density.mjs";
 import { logoAdvice } from "./logo-advice.mjs";
 import { logoFrame } from "./logo-stage.mjs";
@@ -682,6 +682,8 @@ if (form) {
     floorTimer = setTimeout(() => floorEl.parentElement.classList.remove("is-note"), 2600);
   }
   function drawUpCount() {
+    // Foto & Video ist bei 3D+ im Paket (filmIncluded, Formular Runde 7): „inklusive“ statt „+900 €“, die Preisbox rechnet nichts dazu
+    for (const small of upGroup.querySelectorAll("small[data-included]")) small.textContent = filmIncluded(pricedArt()) ? small.dataset.included : small.dataset.price;
     const n = chosenUpgrades().length;
     upCount.textContent = n ? message('preise.upCount', { n }) : message('showconfigurator.optional');
     upCount.classList.toggle("is-set", n > 0);

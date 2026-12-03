@@ -131,22 +131,51 @@ export function showArtPrice(art: ShowArt, drones: number): number {
   return individualPrice(n);
 }
 
-/** Richtwert einer Show mit Extras (Foto & Video kommt dazu, Indoor hebt auf den Indoor-Einstieg; übrige Upgrades nach
- * Aufwand): Preisbox des Konfigurators und vorbelegtes Budget im Anfrageformular (02.12., Marc). */
+/** Ist Foto & Video bei dieser Art schon im Preis? Bei 3D+ ja (ODYSSEY, show-extras.json `film.includedIn`; Formular
+ * Runde 7, Marc 03.12.2026: „bei 3D+ ist Foto & Video im Paket enthalten, keine +900 € aufschlagen“). */
+export const filmIncluded = (art: ShowArt | undefined): boolean => !!art && (SHOW_EXTRAS.film.includedIn as string[]).includes(ART_TIER[art]);
+
+/** Extras mit festem Aufpreis in der Reihenfolge der Auswahl: Foto & Video (außer bei 3D+, dort inklusive) und die Schweiz
+ * (Formular Runde 7, Marc 03.12.2026: es gilt der Betrag der Paketdetails, show-extras.json `schweiz.price`, Qualifier
+ * „surcharge“ = Aufpreis, statt „nach Anfrage“). */
+type FixedExtra = { id: 'film' | 'schweiz'; amount: number };
+function fixedExtras(art: ShowArt | undefined, extras: readonly string[]): FixedExtra[] {
+  return extras.flatMap((id): FixedExtra[] => (id === 'film' && !filmIncluded(art) ? [{ id: 'film', amount: SHOW_EXTRAS.film.price.amount }]
+    : id === 'schweiz' ? [{ id: 'schweiz', amount: SHOW_EXTRAS.schweiz.price.amount }] : []));
+}
+
+/** Richtwert einer Show mit Extras (Foto & Video und die Schweiz kommen dazu, Indoor hebt auf den Indoor-Einstieg; übrige
+ * Upgrades nach Aufwand): Preisbox des Konfigurators, vorbelegtes Budget im Anfrageformular und die Mails (02.12., Marc). */
 export function showBudget(art: ShowArt, drones: number, extras: readonly string[] = []): number {
-  const price = showArtPrice(art, drones) + (extras.includes('film') ? SHOW_EXTRAS.film.price.amount : 0);
+  const price = showArtPrice(art, drones) + fixedExtras(art, extras).reduce((sum, x) => sum + x.amount, 0);
   return extras.includes('indoor') ? Math.max(price, SHOW_EXTRAS.indoor.price.amount) : price;
 }
 
 /** Was die Extras zum Richtwert von showBudget beitragen, für die Zeilen unter dem Richtpreis im Anfrageformular (Runde 6,
- * Marc 03.12.2026): fester Betrag (Foto & Video), Einstieg (Indoor hebt auf mindestens diesen Betrag), alle übrigen nach
- * Aufwand, in der gewählten Reihenfolge. Dieselben Zahlen wie showBudget, damit Satz und Betrag nie auseinanderlaufen. */
-export function extrasBreakdown(extras: readonly string[]): { fixed: { id: 'film'; amount: number }[]; floor: { id: 'indoor'; amount: number } | null; effort: string[] } {
+ * Marc 03.12.2026): feste Beträge (Foto & Video, Schweiz), schon Enthaltenes (Foto & Video bei 3D+), Einstieg (Indoor hebt
+ * auf mindestens diesen Betrag), alle übrigen nach Aufwand, in der gewählten Reihenfolge. Dieselben Zahlen wie showBudget,
+ * damit Satz und Betrag nie auseinanderlaufen. */
+export function extrasBreakdown(extras: readonly string[], art?: ShowArt): { fixed: { id: 'film' | 'schweiz'; amount: number }[]; included: 'film'[]; floor: { id: 'indoor'; amount: number } | null; effort: string[] } {
   return {
-    fixed: extras.includes('film') ? [{ id: 'film', amount: SHOW_EXTRAS.film.price.amount }] : [],
+    fixed: fixedExtras(art, extras),
+    included: extras.includes('film') && filmIncluded(art) ? ['film'] : [],
     floor: extras.includes('indoor') ? { id: 'indoor', amount: SHOW_EXTRAS.indoor.price.amount } : null,
-    effort: extras.filter((id) => id !== 'film' && id !== 'indoor'),
+    effort: extras.filter((id) => id !== 'film' && id !== 'indoor' && id !== 'schweiz'),
   };
+}
+
+/**
+ * Aufpreis je Stufe für die Paketkarten der Preisseite (Formular Runde 7, Marc 03.12.2026: „wieder die Angabe pro Stufe
+ * einblenden“; Formulierung der früheren Fassung bis 17.11.2026 „+900 € je 10 Drohnen, bis 150 Drohnen“, addOnLine in
+ * package-details.ts). Abgeleitet aus droneStops/showArtPrice der Art des Pakets, nicht aus der Tabelle: erste Stufe über
+ * der Einstiegszahl, und wie weit derselbe Aufpreis gilt (`upTo`, nur wenn er vor dem Ende des Reglers wechselt).
+ */
+export function addOnStep(art: ShowArt): { add: number; step: number; upTo: number | null } {
+  const list = droneStops(art), price = (n: number) => showArtPrice(art, n);
+  const step = list[1] - list[0], add = price(list[1]) - price(list[0]);
+  let i = 1;
+  while (i + 1 < list.length && list[i + 1] - list[i] === step && price(list[i + 1]) - price(list[i]) === add) i++;
+  return { add, step, upTo: i + 1 < list.length ? list[i] : null };
 }
 
 /**

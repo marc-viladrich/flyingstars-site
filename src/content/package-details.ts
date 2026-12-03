@@ -9,7 +9,7 @@ import { localeFormat } from '../i18n/routing.mjs';
  * The price questions live in the FAQ collection (tag `preise`), so the FAQ page and the pricing page share them.
  * Prices and drone counts come only from show-packages.ts. Facts follow the FlyingStars questionnaire of 21.10.2026:
  * no duration per package, 40 % deposit, cancellation scale from the AGB, extras as confirmed there. */
-import { SHOW_PACKAGES, type ShowPackage } from './show-packages.ts';
+import { SHOW_PACKAGES, addOnStep, artOfPackage, type ShowPackage } from './show-packages.ts';
 
 export function getPackageDetails(locale = 'de', duration = SHOW_DURATION, extras = SHOW_EXTRAS) {
 const t = createTranslator(locale);
@@ -68,10 +68,12 @@ function showtimeLine(_name?: ShowPackage): string {
   return t('packageDetails.showtimeLine',durationValues(duration));
 }
 
-/** "+900 € je 10 Drohnen, bis 150 Drohnen", built from the price table so it can never drift. */
+/** "+900 € je 10 Drohnen, bis 150 Drohnen" (Formulierung der Paketkarten bis 17.11.2026, Formular Runde 7: wieder auf den
+ * Karten der Preisseite). Aus der Preislogik der Art des Pakets (addOnStep: Preisstufen wie im Konfigurator und im
+ * Formular), damit Karte, Regler und Richtpreis nie auseinanderlaufen. */
 function addOnLine(name: ShowPackage): string {
-  const p = SHOW_PACKAGES[name];
-  return t('packageDetails.valuePerValueDronesvalue', { v0: money(p.add), v1: p.step, v2: Number.isFinite(p.max) ? t('pricing.upTo', { count: p.max }) : '' });
+  const { add, step, upTo } = addOnStep(artOfPackage(name));
+  return t('packageDetails.valuePerValueDronesvalue', { v0: money(add), v1: step, v2: upTo ? t('pricing.upTo', { count: upTo }) : '' });
 }
 
 /** Comparison "Alle Leistungen". A cell of `null` means: not part of this package, `true`: included (checkmark, wie auf

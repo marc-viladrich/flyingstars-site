@@ -4771,6 +4771,11 @@
     "en": "on request",
     "nl": "op aanvraag"
   },
+  "preise.upPrice.included": {
+    "de": "inklusive",
+    "en": "included",
+    "nl": "inbegrepen"
+  },
   "preise.summaryIndividual": {
     "de": "Unsere Show: {drones} Drohnen, {price} netto (Preis laut Konfigurator)",
     "en": "Our show: {drones} drones, {price} excluding VAT (configurator price)",
@@ -5965,6 +5970,21 @@
     "de": "Inklusive {price} für {name}.",
     "en": "Including {price} for {name}.",
     "nl": "Inclusief {price} voor {name}."
+  },
+  "contactform.guidePriceSwiss": {
+    "de": "Inklusive {price} für die Schweiz.",
+    "en": "Including {price} for Switzerland.",
+    "nl": "Inclusief {price} voor Zwitserland."
+  },
+  "contactform.guidePriceFilmIncluded": {
+    "de": "Foto & Video ist bei 3D+ inklusive.",
+    "en": "Photo & video is included with 3D+.",
+    "nl": "Foto & video is inbegrepen bij 3D+."
+  },
+  "contactform.guidePriceSameUpTo": {
+    "de": "Derselbe Preis gilt bis {n} Drohnen.",
+    "en": "The same price applies up to {n} drones.",
+    "nl": "Dezelfde prijs geldt tot {n} drones."
   },
   "contactform.guidePriceIndoor": {
     "de": "Indoor-Shows beginnen bei {price}.",

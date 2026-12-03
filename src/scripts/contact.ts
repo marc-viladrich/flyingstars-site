@@ -6,7 +6,7 @@ import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
-import { showBudget, extrasBreakdown, artMin, dronesAfterArtChange, commitDrones, DRONES_MIN, TWO_D_LIMIT, type ShowArt } from '../content/show-packages';
+import { showBudget, extrasBreakdown, artMin, dronesAfterArtChange, commitDrones, droneStops, stopAtLeast, stopStep, DRONES_MIN, DRONES_MAX, TWO_D_LIMIT, type ShowArt } from '../content/show-packages';
 import { money } from '../lib/price-core.mjs';
 import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
@@ -109,9 +109,14 @@ if (form) {
       priceLine.append(before, strong, after ?? '');
       // Runde 6 (Marc, 03.12.2026): je eine eigene Zeile, was die Extras beitragen; Namen wie an den Pills
       const name = (id: string) => form.querySelector<HTMLInputElement>(`[name=extras][value="${id}"]`)?.nextElementSibling?.textContent?.trim() ?? id;
-      const { fixed, floor, effort } = extrasBreakdown(extras);
+      // Runde 7 (Marc, 03.12.2026): Foto & Video ist bei 3D+ inklusive (kein Aufpreis), die Schweiz kostet den Betrag der
+      // Paketdetails. Eine getippte Zahl zwischen zwei Preisstufen kostet wie die nächste Stufe: das sagt eine eigene Zeile.
+      const { fixed, included, floor, effort } = extrasBreakdown(extras, art);
+      const typed = typedDrones(), stop = typed !== undefined && typed >= artMin(art) && typed <= DRONES_MAX && !droneStops(art).includes(typed) ? stopAtLeast(art, typed) : 0;
       const lines = [
-        ...fixed.map((x) => t('contactform.guidePriceIncluded', { price: formatBudget(x.amount), name: name(x.id) })),
+        ...(stop > typed! ? [t('contactform.guidePriceSameUpTo', { n: stop })] : []),
+        ...fixed.map((x) => x.id === 'schweiz' ? t('contactform.guidePriceSwiss', { price: formatBudget(x.amount) }) : t('contactform.guidePriceIncluded', { price: formatBudget(x.amount), name: name(x.id) })),
+        ...included.map(() => t('contactform.guidePriceFilmIncluded')),
         ...(floor ? [t('contactform.guidePriceIndoor', { price: formatBudget(floor.amount) })] : []),
         ...(effort.length ? [t('contactform.guidePriceEffortList', { list: effort.map(name).join(', ') })] : []),
       ];
@@ -153,8 +158,28 @@ if (form) {
     lastArt = art;
     syncBudget();
   }));
-  dronesInput.addEventListener('input', () => { note(''); syncBudget(); });
-  dronesInput.addEventListener('change', commit);
+  // Runde 7 (Marc, 03.12.2026): Pfeiltasten, Bild-Tasten und die Pfeile im Feld springen zur nächsten Preisstufe wie der
+  // Regler des Konfigurators (droneStops/stopStep), jeder Schritt ändert also den Preis. Eintippen bleibt frei.
+  let stepFrom: number | undefined;
+  const stepTo = (dir: number, steps = 1) => {
+    const art = chosenArt(); if (!art) return false;
+    const n = stepFrom ?? typedDrones();
+    dronesInput.value = String(n === undefined ? artMin(art) : n < artMin(art) && dir > 0 ? artMin(art) : stopStep(art, n, dir, steps));
+    note(''); commit(); stepFrom = typedDrones();
+    return true;
+  };
+  dronesInput.addEventListener('focus', () => { stepFrom = typedDrones(); });
+  dronesInput.addEventListener('keydown', (e) => {
+    const dir = { ArrowUp: 1, ArrowDown: -1, PageUp: 1, PageDown: -1 }[e.key];
+    if (dir && stepTo(dir, e.key.startsWith('Page') ? 5 : 1)) e.preventDefault();
+  });
+  dronesInput.addEventListener('input', (e) => {
+    // Die Pfeile im Feld (Maus, Mausrad) melden sich ohne inputType und um genau 1 versetzt: dann zur nächsten Stufe
+    const kind = (e as InputEvent).inputType, n = typedDrones();
+    if (!kind && stepFrom !== undefined && n !== undefined && Math.abs(n - stepFrom) === 1 && stepTo(Math.sign(n - stepFrom))) return;
+    stepFrom = n; note(''); syncBudget();
+  });
+  dronesInput.addEventListener('change', () => { commit(); stepFrom = typedDrones(); });
   budgetInput.addEventListener('input', () => { autoBudget = ''; });
   form.addEventListener('change', (event) => { if ((event.target as HTMLInputElement).name === 'extras') syncBudget(); });
   window.addEventListener('flyingstars:logo-inquiry', () => {

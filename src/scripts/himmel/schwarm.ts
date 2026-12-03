@@ -22,10 +22,13 @@ import { textFormationAsync } from '../text-formation.js';
 import { INTRO_HOLD, introTexts, SKY, skyDate, START_COUNT } from './himmel-texte.js';
 import { FORM_OCCASION, HIMMEL_MOTIFS, occasionMotif } from './anlass-motiv.js';
 import { ORB_SHAPES, orbView, ORB_STILL_T } from '../orb-shapes.js';
+import PACKAGES from '../../content/show-packages.json';
 
 type Orb = keyof typeof ORB_SHAPES;
 /** orb: Figur eines Pakets (Ring, Kugel, Torus) mit n Punkten in seiner Farbe; dragon: der Drachenkopf aus dem Konfigurator. */
-type Spec = { motif: string; budget?: number } | { figure: 'bokkenrijders' } | { text: string; count: number } | { burst: true } | { logo: number } | { orb: Orb; n: number; color: number[] } | { dragon: true } | { seq: Spec[]; once?: boolean };
+/** story: die Art 3D+ im Himmelsfenster des Formulars, eine kleine Show-Folge (folge.js, Variante form); der Schwarm selbst
+ *  zeigt dafür den Torus des Pakets (Anflug, Laden, reduzierte Bewegung). */
+type Spec = { motif: string; budget?: number } | { figure: 'bokkenrijders' } | { text: string; count: number } | { burst: true } | { logo: number } | { orb: Orb; n: number; color: number[] } | { dragon: true } | { story: true } | { seq: Spec[]; once?: boolean };
 type Box = { x: number; y: number; w: number; h: number };
 type Place = 'head' | 'form';
 type React = (slot: Slot, on: (spec: Spec) => void) => void;
@@ -37,8 +40,10 @@ interface Scene { id: string; n: number; pts: Float32Array; col: Uint8Array; ran
 interface SlotDef { sel: string; place: Place; spec: Spec | ((host: HTMLElement) => Spec); deskOnly?: boolean; then?: Spec; react?: React; when?: (host: HTMLElement) => boolean; max?: number; folge?: boolean; up?: number; tall?: number }
 /** Die Show-Folge (folge.js), erst nahe an ihrer Section geladen. */
 interface Folge { ready: Promise<void>; canEnter(): boolean; place(box: Box): unknown; enter(box: Box): { pts: number[][]; radius: number } | null; peek(): number[][]; play(): void; leave(): number[][]; hide(): void }
-export type FolgeLoader = (canvas: HTMLCanvasElement, burst: number[][]) => Promise<Folge>;
-interface Slot { def: SlotDef; host: HTMLElement; bounds?: Box; box: Box; scene: Scene | null; want: string; spec: Spec; first: Spec; seqAt: number; own: HTMLElement | null; turned: boolean; heldAt: number }
+export type FolgeLoader = (canvas: HTMLCanvasElement, burst: number[][], variant?: 'himmel' | 'form') => Promise<Folge>;
+/** Show-Folge einer Bühne: f sobald gebaut, burst das Bild, als das der Schwarm anfliegt (Blüte, Torus). */
+interface FolgeSlot { f: Folge | null; burst: Scene | null }
+interface Slot { def: SlotDef; host: HTMLElement; bounds?: Box; box: Box; scene: Scene | null; want: string; spec: Spec; first: Spec; seqAt: number; own: HTMLElement | null; turned: boolean; heldAt: number; fol?: FolgeSlot }
 
 const N = 300;
 const DESK = 900;
@@ -47,7 +52,17 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const still = () => reducedMotion.matches || html().classList.contains('motion-paused');
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lang = () => (['de', 'en', 'nl'].includes(html().lang) ? html().lang : 'de') as 'de' | 'en' | 'nl';
-const idOf = (s: Spec): string => ('motif' in s ? `m:${s.motif}:${s.budget ?? N}` : 'figure' in s ? `f:${s.figure}` : 'text' in s ? `t:${s.text}:${s.count}` : 'burst' in s ? 'burst' : 'logo' in s ? `l:${s.logo}` : 'orb' in s ? `o:${s.orb}:${s.n}` : 'dragon' in s ? 'drache' : `q:${s.seq.map(idOf).join('+')}`);
+const idOf = (s: Spec): string => ('motif' in s ? `m:${s.motif}:${s.budget ?? N}` : 'figure' in s ? `f:${s.figure}` : 'text' in s ? `t:${s.text}:${s.count}` : 'burst' in s ? 'burst' : 'logo' in s ? `l:${s.logo}` : 'orb' in s ? `o:${s.orb}:${s.n}` : 'dragon' in s ? 'drache' : 'story' in s ? 'folge3d' : `q:${s.seq.map(idOf).join('+')}`);
+/** Spielt diese Bühne gerade eine Show-Folge? #warum-drohnen immer, das Formular bei 3D+. */
+const usesFolge = (slot: Slot | null): boolean => !!slot && (!!slot.def.folge || 'story' in slot.spec);
+/** Torus des Pakets ODYSSEY in der Lage, in der die Folge ihn übernimmt (orbView bei t = 0, wie torus3d in scenes/kugel.js):
+ *  [x, y, z, r, g, b], y nach oben. */
+/** Der Torus des Pakets ODYSSEY als Bild des Schwarms (wie auf der Paketkarte). */
+const storyTorus = (): Spec => ({ orb: 'torus', n: PACKAGES.ODYSSEY.base, color: PACKAGES.ODYSSEY.color });
+const torusBurst = (color: number[]): number[][] => {
+  const v = orbView('torus', 0), oc = Math.cos(v.yaw), os = Math.sin(v.yaw), tc = Math.cos(v.tilt), ts = Math.sin(v.tilt);
+  return ORB_SHAPES.torus(N).map(([x, y, z]) => { const xr = x * oc + z * os, z1 = -x * os + z * oc; return [xr, y * tc - z1 * ts, y * ts + z1 * tc, ...color]; });
+};
 
 /** 02.12. (Marc): das im Konfigurator angehängte Logo als Formation über dem Formular. Die Punkte legt logo-inquiry.mjs
  *  unter diesem Schlüssel ab (y nach unten, Farben 0–255), 30 Minuten wie der Anhang selbst. */
@@ -153,6 +168,7 @@ async function build(spec: Spec, id: string): Promise<Scene> {
     sc.ax = 1; sc.ay = 1;
     return sc;
   }
+  if ('story' in spec) return load(storyTorus());
   if ('dragon' in spec) {
     // „Weiß ich noch nicht“: der aztekische Drachenkopf aus dem Konfigurator (scenes/catalog-3d/drache.js, 3D+), erst bei dieser
     // Wahl nachgeladen. Im Profil, wie er sich zeichnet, gleichmäßig ausgedünnt: Mit 300 Drohnen auf gut 130 px Höhe verschmolzen
@@ -310,8 +326,9 @@ class Himmel {
   // Zeiger (Bildschirmkoordinaten) und je Drohne Versatz + Tempo der Verdrängung (Feder wie in der Nachhaltigkeits-Scrollstory)
   ptr: { x: number; y: number } | null = null; ox = new Float32Array(N); oy = new Float32Array(N); ovx = new Float32Array(N); ovy = new Float32Array(N);
   dir = 1; sy = 0;
-  // Show-Folge (#warum-drohnen): fol geladen, folPts Ziele des Anflugs (Seitenkoordinaten), handed = die Folge spielt
-  fol: Folge | null = null; folReady = false; folPts: number[][] | null = null; folRad = 0; handed = false; burstScene: Scene | null = null;
+  // Show-Folge der aktiven Bühne (#warum-drohnen, Formular bei 3D+; je Bühne in slot.fol): folPts Ziele des Anflugs
+  // (Seitenkoordinaten), handed = die Folge spielt
+  folPts: number[][] | null = null; folRad = 0; handed = false; loader?: FolgeLoader;
   // Farbe und Lichtgröße im Flug: von der zuletzt gezeigten Farbe (cc) zur Farbe des Ziels, Gewicht cw je Drohne
   cc = new Uint8Array(N * 3); fc = new Uint8Array(N * 3); cw = new Float32Array(N).fill(1); rad0 = 0; rad1 = 0;
 
@@ -324,7 +341,12 @@ class Himmel {
       const first = typeof def.spec === 'function' ? def.spec(host) : def.spec;
       const slot: Slot = { def, host, box: NONE, scene: null, want: '', spec: first, first, seqAt: 0, own: null, turned: false, heldAt: 0 };
       // Platz im Seitenfluss: auf dem Handy über der Überschrift, im Formular als Himmelsfenster
-      if (def.place === 'form') { slot.own = this.own('form'); host.prepend(slot.own); }
+      if (def.place === 'form') {
+        slot.own = this.own('form'); host.prepend(slot.own);
+        // Wer 3D+ ansteuert, wählt es oft gleich: die Folge (Engine des Konfigurators) schon beim Zeigen oder Fokus laden
+        const ahead = (e: Event) => { if ((e.target as HTMLElement).closest('label')?.querySelector('input[name="art"][value="story"]')) this.formFolge(slot); };
+        host.addEventListener('pointerover', ahead, { passive: true }); host.addEventListener('focusin', ahead);
+      }
       else if (!def.deskOnly) { slot.own = this.own('head'); (host.querySelector(HEAD) ?? host).prepend(slot.own); }
       this.slots.push(slot);
       def.react?.(slot, (spec) => this.want(slot, spec));
@@ -365,6 +387,7 @@ class Himmel {
     document.addEventListener('flyingstars:motion-change', motionChanged);
     reducedMotion.addEventListener('change', motionChanged);
     document.fonts?.ready.then(refresh);
+    this.loader = loadFolge;
     const fs = this.slots.find((s) => s.def.folge);
     if (fs && loadFolge) this.loadFolge(fs, loadFolge);
     this.frame = this.frame.bind(this);
@@ -372,17 +395,32 @@ class Himmel {
   }
   /** Die Show-Folge laden, sobald ihre Section näher als zwei Bildschirmhöhen ist (die Engine des Konfigurators ist groß). */
   loadFolge(slot: Slot, createFolge: FolgeLoader) {
-    void load({ burst: true }).then((sc) => { this.burstScene = sc; });
+    const fs: FolgeSlot = slot.fol = { f: null, burst: null };
+    void load({ burst: true }).then((sc) => { fs.burst = sc; });
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      const cv = document.createElement('canvas'); cv.className = 'hm-folge'; this.layer.append(cv);
-      createFolge(cv, burstPts()).then((f) => {
-        f.place(slot.box);
-        return f.ready.then(() => { this.fol = f; this.folReady = true; this.last = 0; this.kick(); });
-      }).catch((e) => console.warn('Show-Folge nicht verfügbar:', e));
+      this.startFolge(slot, createFolge, burstPts(), 'himmel');
     }, { rootMargin: '120% 0px' });
     io.observe(slot.host);
+  }
+  /** Die Folge der Bühne bauen (Canvas in der Fläche des Schwarms); sobald das erste Stück steht, darf der Schwarm übergeben. */
+  startFolge(slot: Slot, createFolge: FolgeLoader, burst: number[][], variant: 'himmel' | 'form') {
+    const fs = slot.fol!;
+    const cv = document.createElement('canvas'); cv.className = `hm-folge hm-folge-${variant}`; this.layer.append(cv);
+    createFolge(cv, burst, variant).then((f) => {
+      f.place(slot.box);
+      return f.ready.then(() => { fs.f = f; this.last = 0; this.kick(); });
+    }).catch((e) => console.warn('Show-Folge nicht verfügbar:', e));
+  }
+  /** Formular bei 3D+ (Runde 7): die Folge des Himmelsfensters erst laden, wenn jemand die Art 3D+ ansteuert oder wählt. Die
+   *  Engine des Konfigurators kommt dann nach (folge-laden.ts); bis sie steht, zeigt der Schwarm den Torus selbst. */
+  formFolge(slot: Slot) {
+    if (slot.fol || still()) return;
+    const fs: FolgeSlot = slot.fol = { f: null, burst: null };
+    void load({ story: true }).then((sc) => { fs.burst = sc; });
+    const loader = this.loader ?? (async (cv: HTMLCanvasElement, burst: number[][], variant?: 'himmel' | 'form') => (await import('./folge-laden')).loadFolge(cv, burst, variant));
+    this.startFolge(slot, loader, torusBurst(PACKAGES.ODYSSEY.color), 'form');
   }
   own(place: Place) { const el = document.createElement('div'); el.className = `hm-own hm-own-${place}`; el.setAttribute('aria-hidden', 'true'); return el; }
   kick() { if (!this.raf) this.raf = requestAnimationFrame(this.frame); }
@@ -390,6 +428,7 @@ class Himmel {
   /** Ein Bild für eine Bühne bestellen; sobald es geladen ist, fliegt der Schwarm um, falls die Bühne gerade spielt. */
   want(slot: Slot, spec: Spec) {
     const id = idOf(spec); if (slot.want === id) return;
+    if ('story' in spec) this.formFolge(slot);
     slot.want = id; slot.spec = spec; slot.seqAt = 0;
     load(spec).then((sc) => { if (slot.want !== id) return; this.put(slot, sc); }).catch(() => {});
     // Einmal-Folgen (Auftakt des Formulars) laden ihr nächstes Bild erst beim Wechsel: Das Datum braucht den Textplaner
@@ -419,9 +458,10 @@ class Himmel {
       if (!force && before.x === after.x && before.y === after.y && before.w === after.w && before.h === after.h) continue;
       // Eine entfernte Bühne braucht erst einen neuen Frame, wenn sie ins Spiel kommt.
       redraw ||= slot === this.active || still() || Boolean(slot.scene && (this.inRange(slot, before) || this.inRange(slot, after)));
-      if (this.fol && slot.def.folge && after.w) {
-        this.fol.place(after);
-        if (this.folPts && !this.handed) this.folPts = this.fol.peek();
+      const f = slot.fol?.f;
+      if (f && after.w) {
+        f.place(after);
+        if (this.folPts && !this.handed && this.active === slot) this.folPts = f.peek();
       }
     }
     if (!redraw) return;
@@ -496,7 +536,7 @@ class Himmel {
   aim(slot: Slot, sc: Scene) {
     const { box } = slot, vh = innerHeight, stop = still();
     // Anflug auf die Show-Folge: genau dorthin, wo deren Blüte steht (Übergabe ohne Sprung)
-    if (this.folPts && slot.def.folge && !stop) { for (let i = 0; i < N; i++) { const p = this.folPts[i]; this.tx[i] = p[0]; this.ty[i] = p[1]; this.tz[i] = 0; } return; }
+    if (this.folPts && usesFolge(slot) && !stop) { for (let i = 0; i < N; i++) { const p = this.folPts[i]; this.tx[i] = p[0]; this.ty[i] = p[1]; this.tz[i] = 0; } return; }
     const rad = innerWidth < 700 ? 0.86 : 0.92;
     const S = Math.min((box.w * rad) / 2 / Math.max(sc.ax, 0.2), (box.h * rad) / 2 / Math.max(sc.ay, 0.2));
     const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
@@ -524,11 +564,17 @@ class Himmel {
 
   /** Flug zur Bühne starten: von dort, wo jede Drohne gerade ist. */
   go(slot: Slot, base = 0) {
-    // Show-Folge: Der Schwarm kommt als Blüte; die Folge stellt ihre Blüte bereit und nennt, wo jede Drohne hin soll
+    // Spielt die Folge dieser Bühne noch (im Formular eine andere Art gewählt), gibt sie die Drohnen erst zurück
+    if (this.handed) this.takeBack();
+    // Show-Folge: Der Schwarm kommt als Blüte (Formular: als Torus); die Folge stellt dieses Bild bereit und nennt, wo jede
+    // Drohne hin soll
     this.folPts = null;
-    if (slot.def.folge && this.folReady && this.fol && this.burstScene && !still()) {
-      slot.scene = this.burstScene; slot.want = idOf(slot.first); slot.spec = slot.first; slot.turned = false;
-      const e = this.fol.enter(slot.box);
+    if ('story' in slot.spec && !slot.fol) this.formFolge(slot); // z. B. 3D+ bei Pause gewählt, jetzt läuft die Bewegung
+    const fs = slot.fol;
+    if (usesFolge(slot) && fs?.f && fs.burst && !still()) {
+      slot.scene = fs.burst;
+      if (slot.def.folge) { slot.want = idOf(slot.first); slot.spec = slot.first; slot.turned = false; }
+      const e = fs.f.enter(slot.box);
       if (e) { this.folPts = e.pts; this.folRad = e.radius / Math.min(1.5, devicePixelRatio || 1); } // Gerätepixel der Folge → CSS-Pixel
     }
     const sc = slot.scene; if (!sc) return;
@@ -571,7 +617,8 @@ class Himmel {
     if (document.hidden) return;
     const stop = still();
     if (stop) {
-      if (this.fol && (this.handed || this.folPts)) { this.fol.hide(); this.handed = false; this.folPts = null; }
+      const f = this.active?.fol?.f;
+      if (f && (this.handed || this.folPts)) { f.hide(); this.handed = false; this.folPts = null; }
       // Stehende Fassung: jede Bühne zeigt ihr (End-)Bild, nichts fliegt
       for (const s of this.slots) if (s.def.then && !s.turned) { s.turned = true; this.want(s, s.def.then); }
       const moved = this.anchor(true, true);
@@ -598,9 +645,11 @@ class Himmel {
     const u = clamp((now - this.t0) / this.dur), flying = u < 1 && this.kind !== 'none';
     if (!flying && !this.arrived) this.arrived = now;
     // Angekommen: Übergabe an die Show-Folge, die dieselbe Blüte an derselben Stelle zeigt
-    if (!flying && this.folPts && slot.def.folge && this.fol) { this.fol.play(); this.handed = true; this.clear(); return; }
-    // Die nächste Runde war beim Anflug noch nicht gebaut: Die Blüte steht, bis sie fertig ist, dann kurzer Flug in deren Blüte
-    if (!flying && !this.folPts && slot.def.folge && this.fol?.canEnter() && now - this.arrived > 300) this.go(slot, 900);
+    const fol = usesFolge(slot) ? slot.fol?.f : null;
+    if (!flying && this.folPts && fol) { fol.play(); this.handed = true; this.clear(); return; }
+    // Die nächste Runde war beim Anflug noch nicht gebaut (Formular: die Folge lädt noch): Die Blüte bzw. der Torus steht, bis
+    // sie fertig ist, dann kurzer Flug in deren Bild
+    if (!flying && !this.folPts && fol?.canEnter() && slot.fol?.burst && now - this.arrived > 300) this.go(slot, 900);
     const inView = slot.box.y > scrollY + vh * 0.04 && slot.box.y + slot.box.h < scrollY + vh * 0.96;
     // Geschichte in Akten (ODYSSEY, Formular: Datum → Countdown): nach einer Standzeit folgt das nächste Bild.
     // Einmal-Folge (Auftakt des Formulars): die Standzeit zählt nur, solange das Bild ganz im Blick steht; am Ende steht sie.
@@ -613,7 +662,7 @@ class Himmel {
       if (sq.once && sq.seq[slot.seqAt + 1]) void load(sq.seq[slot.seqAt + 1]).catch(() => {});
     }
     // Verwandlung (Feuerwerk → Stern): einmal, sobald das Bild gut anderthalb Sekunden ganz im Blick stand
-    if (!flying && slot.def.then && !slot.turned && inView && now - this.arrived > 1600 && !(slot.def.folge && this.folReady)) { slot.turned = true; this.want(slot, slot.def.then); }
+    if (!flying && slot.def.then && !slot.turned && inView && now - this.arrived > 1600 && !(slot.def.folge && slot.fol?.f)) { slot.turned = true; this.want(slot, slot.def.then); }
     const since = this.arrived ? (now - this.arrived) / 1000 : 0, wave = this.arrived && since >= 0 ? ((since % 9) / 1.7) * 1.5 - 0.25 : -9;
     // Verdrängung nur am stehenden Bild; im Flug ruht sie (der Abflug startet dort, wo jede Drohne gerade ist)
     const P = !flying && this.ptr ? { x: this.ptr.x + scrollX, y: this.ptr.y + scrollY } : null;
@@ -673,7 +722,7 @@ class Himmel {
 
   /** Die Show-Folge gibt ihre Drohnen zurück: Lage, Licht und Farbe so, wie sie gerade zu sehen sind. */
   takeBack() {
-    const pts = this.fol!.leave();
+    const pts = this.active!.fol!.f!.leave();
     for (let i = 0; i < N; i++) { const p = pts[i]; this.x[i] = p[0]; this.y[i] = p[1]; this.b[i] = p[2]; this.cc[i * 3] = p[3]; this.cc[i * 3 + 1] = p[4]; this.cc[i * 3 + 2] = p[5]; }
     this.handed = false; this.folPts = null; this.rad1 = this.folRad; this.last = 0;
   }
@@ -681,7 +730,7 @@ class Himmel {
   /** Seitenwechsel: Lage und Farbe jeder Drohne (relativ zum Bildschirm) für ein paar Sekunden mitnehmen. */
   remember() {
     if (!this.born || !this.shown || still()) return;
-    const sc = this.shown, out: number[] = [], live = this.handed ? this.fol!.peek() : null;
+    const sc = this.shown, out: number[] = [], live = this.handed ? this.active!.fol!.f!.peek() : null;
     for (let i = 0; i < N; i++) {
       if (live) { const p = live[i]; out.push(Math.round(p[0] - scrollX), Math.round(p[1] - scrollY), Math.round(p[2] * 100), p[3], p[4], p[5]); continue; }
       const j = (i < sc.n ? i : i % sc.n) * 3; out.push(Math.round(this.x[i] - scrollX), Math.round(this.y[i] - scrollY), Math.round(this.b[i] * 100), sc.col[j], sc.col[j + 1], sc.col[j + 2]);
@@ -719,7 +768,7 @@ class Himmel {
    *  bei der Übergabe an die Show-Folge, deren Lichter etwas größer sind). */
   draw(sc: Scene, u = 1) {
     this.clear();
-    const { cc, fc, cw } = this, { g } = this.sf, goal = this.folPts && this.active?.def.folge ? this.folRad : this.radius(this.active!.box);
+    const { cc, fc, cw } = this, { g } = this.sf, goal = this.folPts && usesFolge(this.active) ? this.folRad : this.radius(this.active!.box);
     const rad = this.rad1 = u >= 1 || !this.rad0 ? goal : this.rad0 + (goal - this.rad0) * u;
     g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < N; i++) {
@@ -796,8 +845,10 @@ const form: React = (slot, on) => {
   // Runde 6 des Formulars (Marc, 03.12.2026): Art der Show → die Figur ihres Pakets wie auf den Paketkarten (2D Ring, 3D
   // Kugel, 3D+ Torus; Figur, Punktzahl und Farbe stehen am Feld, ContactForm.astro). „Weiß ich noch nicht“ → der Drachenkopf
   // aus dem Konfigurator. Keine Beschriftung am Bild.
+  // Runde 7 (Marc, 03.12.2026): 3D+ → eine kleine Show-Folge statt nur des Torus (Roboter, Lichterbaum, Torus; folge.js)
   const artSpec = (el: HTMLInputElement): Spec | null => {
     if (el.value === 'offen') return { dragon: true };
+    if (el.value === 'story') return { story: true };
     const { orb, orbN, orbColor } = el.dataset;
     return orb && orb in ORB_SHAPES && orbN && orbColor ? { orb: orb as Orb, n: Math.min(N, Number(orbN)), color: orbColor.split(',').map(Number) } : null;
   };

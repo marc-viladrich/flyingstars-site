@@ -2,7 +2,8 @@
 // Konfigurator, und der Endpoint prüft die Mindestzahl je Art. node --experimental-strip-types --test src/scripts/contact-show.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SHOW_ARTS, SHOW_PACKAGES, ART_TIER, artMin, dronesAfterArtChange, commitDrones, showBudget, showArtPrice, extrasBreakdown, droneStops, DRONES_MAX, TWO_D_LIMIT } from '../content/show-packages.ts';
+import { SHOW_ARTS, SHOW_PACKAGES, ART_TIER, artMin, dronesAfterArtChange, commitDrones, showBudget, showArtPrice, extrasBreakdown, droneStops, stopStep, addOnStep, filmIncluded, DRONES_MAX, TWO_D_LIMIT } from '../content/show-packages.ts';
+import { SHOW_EXTRAS } from '../content/show-extras.mjs';
 import { ORB_SHAPES, orbView } from './orb-shapes.js';
 import { getPackageDetails } from '../content/package-details.ts';
 import { createTranslator } from '../i18n/ui.mjs';
@@ -66,7 +67,56 @@ test('Zeilen unter dem Richtpreis: dieselben Beträge wie showBudget, übrige Ex
   // der „inklusive“-Betrag ist genau das, was showBudget dazurechnet
   assert.equal(showBudget('3d', 200, picks) - showArtPrice('3d', 200), fixed[0].amount);
   assert.equal(extrasBreakdown(['indoor']).floor?.amount, showBudget('2d', 100, ['indoor']));
-  assert.deepEqual(extrasBreakdown([]), { fixed: [], floor: null, effort: [] });
+  assert.deepEqual(extrasBreakdown([]), { fixed: [], included: [], floor: null, effort: [] });
+});
+
+// Runde 7 (Marc, 03.12.2026)
+test('Foto & Video ist bei 3D+ inklusive: kein Aufpreis im Richtpreis, eine Zeile „inklusive“ statt „+900 €“', () => {
+  assert.deepEqual(SHOW_ARTS.map(filmIncluded), [false, false, true]);
+  assert.equal(SHOW_EXTRAS.film.includedIn.includes(ART_TIER.story), true);
+  assert.equal(showBudget('story', 300, ['film']), showArtPrice('story', 300));
+  assert.equal(showBudget('story', 300, ['film']), SHOW_PACKAGES.ODYSSEY.price); // derselbe Preis wie das Paket ODYSSEY
+  assert.equal(showBudget('3d', 200, ['film']), showArtPrice('3d', 200) + SHOW_EXTRAS.film.price.amount);
+  assert.deepEqual(extrasBreakdown(['film'], 'story'), { fixed: [], included: ['film'], floor: null, effort: [] });
+  assert.deepEqual(extrasBreakdown(['film'], '2d').fixed, [{ id: 'film', amount: SHOW_EXTRAS.film.price.amount }]);
+});
+
+test('Schweiz: Aufpreis aus den Paketdetails statt „nach Anfrage“, im Richtpreis mitgerechnet', () => {
+  assert.equal(SHOW_EXTRAS.schweiz.price.qualifier, 'surcharge');
+  for (const art of SHOW_ARTS) {
+    assert.equal(showBudget(art, artMin(art), ['schweiz']) - showArtPrice(art, artMin(art)), SHOW_EXTRAS.schweiz.price.amount, art);
+    const { fixed, effort } = extrasBreakdown(['express', 'schweiz', 'film'], art);
+    assert.ok(!effort.includes('schweiz'), art);
+    // Satz und Betrag laufen nie auseinander: die festen Zeilen ergeben genau den Aufschlag von showBudget
+    assert.equal(fixed.reduce((sum, x) => sum + x.amount, 0), showBudget(art, artMin(art), ['express', 'schweiz', 'film']) - showArtPrice(art, artMin(art)), art);
+  }
+  assert.match(getPackageDetails('de').EXTRAS.find((x) => x.id === 'schweiz').price, /1\.900/);
+});
+
+test('Pfeiltasten im Formular springen Preisstufen: jeder Schritt ändert den Preis, auch von einer getippten Zahl aus', () => {
+  for (const art of SHOW_ARTS) {
+    for (let n = artMin(art); n < DRONES_MAX;) {
+      const next = stopStep(art, n, 1);
+      assert.ok(next > n && showArtPrice(art, next) > showArtPrice(art, n), `${art} ${n} → ${next}`);
+      assert.equal(stopStep(art, next, -1), droneStops(art).filter((s) => s < next).at(-1), `${art} ${next} zurück`);
+      n = next;
+    }
+  }
+  assert.equal(stopStep('3d', 220, 1), 250);
+  assert.equal(stopStep('3d', 220, -1), 200);
+  assert.equal(stopStep('story', 300, 1), 400);
+});
+
+test('Paketkarten: Aufpreis je Stufe aus der Preislogik in der Formulierung der früheren Karten', () => {
+  assert.deepEqual(addOnStep('2d'), { add: 900, step: 10, upTo: 150 });
+  assert.deepEqual(addOnStep('3d'), { add: 4900, step: 50, upTo: null });
+  assert.deepEqual(addOnStep('story'), { add: 9900, step: 100, upTo: null });
+  for (const art of SHOW_ARTS) { const { add, step } = addOnStep(art); assert.equal(showArtPrice(art, artMin(art) + step) - showArtPrice(art, artMin(art)), add, art); }
+  const de = getPackageDetails('de');
+  assert.equal(de.addOnLine('SPARK'), '+900 € je 10 Drohnen, bis 150 Drohnen');
+  assert.equal(de.addOnLine('HORIZON'), '+4.900 € je 50 Drohnen');
+  assert.equal(de.addOnLine('ODYSSEY'), '+9.900 € je 100 Drohnen');
+  assert.equal(getPackageDetails('en').addOnLine('ODYSSEY'), '+€9,900 per 100 drones');
 });
 
 test('Extra film heißt in Formular und Konfigurator gleich („Foto & Video“), nie „Rohaufnahmen“', () => {

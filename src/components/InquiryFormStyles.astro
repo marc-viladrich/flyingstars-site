@@ -66,7 +66,9 @@
   .ask .show-more:not([hidden]) { animation: opt-in var(--dur-enter) var(--ease-enter); }
   .ask input::placeholder { color: var(--faint); opacity: 1; }
   .ask .note:empty { display: none; }
-  .ask .note { color: var(--muted); }
+  /* Runde 7 (Marc, 03.12.2026): der Hinweis am Feld meldet eine Korrektur (z. B. 100 Drohnen bei 3D+ → 300), darum in der
+     Akzentfarbe: das war so nicht möglich */
+  .ask .note { color: var(--accent); }
   .ask .show-price { margin: calc(var(--space-2) * -1) 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
   .ask .show-price b { font-weight: 500; color: var(--text); }
   /* Runde 6 (Marc, 03.12.2026): was die Extras zum Richtpreis beitragen, je eine eigene Zeile unter dem Satz („Inklusive 900 €
