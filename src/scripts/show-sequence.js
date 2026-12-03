@@ -119,9 +119,11 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   // Eine Show darf ihren Rahmen selbst festlegen (index.box): die Kamera steht dann still (Runde 6, Marc zu E.ON: „viel zu
   // zoomy“); sonst rahmt sie je Motiv (echte Shows, deren Motive ähnlich groß sind)
   const FIXED = index.box ?? null;
+  const cameraById = new Map(scenes.map(({ id, box, zoom }) => [id, { box, zoom }]));
   const targetOf = (c) => {
-    const [lo, hi] = FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
-    const s = Math.min((room.w * 0.9) / w, (room.h * 0.92) / h), spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * s;
+    const [lo, hi] = cameraById.get(c.id)?.box ?? FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
+    const zoom = cameraById.get(c.id)?.zoom ?? 1;
+    const s = zoom * Math.min((room.w * 0.9) / w, (room.h * 0.92) / h), spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * s;
     // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
     // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
     const dot = Math.max(1.1 * DPR, Math.min(3.4 * DPR, spacing * 0.17));
