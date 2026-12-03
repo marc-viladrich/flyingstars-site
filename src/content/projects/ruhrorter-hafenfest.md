@@ -1,0 +1,123 @@
+---
+{
+  "title": "Ruhrorter Hafenfest",
+  "date": "2025-08-16",
+  "location": "Duisburg-Ruhrort",
+  "occasion": "gemeinden",
+  "drones": 250,
+  "summary": "Zum 30. Ruhrorter Hafenfest zeigten 250 Drohnen Hafenwellen, Frachtschiffe, den Hafenmast und Schimanski über Duisburg.",
+  "featured": false,
+  "draft": false,
+  "cover": {
+    "src": "/assets/3b4d9c7a4b899468022dadd85e7ed058aafc98acb7935d5ecd0b73a41fea403c.webp",
+    "width": 240,
+    "height": 240,
+    "alt": "Containerschiff"
+  },
+  "showcase": {
+    "route": "ruhrorter-hafenfest",
+    "order": 24,
+    "name": "Ruhrorter Hafenfest",
+    "meta": {
+      "title": "Ruhrorter Hafenfest",
+      "description": "Zum 30. Ruhrorter Hafenfest zeigten 250 Drohnen Hafenwellen, Frachtschiffe, den Hafenmast und Schimanski über Duisburg."
+    },
+    "cardTitle": "Ruhrorter Hafenfest",
+    "category": "Stadtfest",
+    "titleLines": [
+      {
+        "_key": "k_ruhrort_title_01",
+        "value": "Ruhrorter"
+      },
+      {
+        "_key": "k_ruhrort_title_02",
+        "value": "Hafenfest"
+      }
+    ],
+    "titleChars": 10,
+    "tagline": "250 Drohnen über dem Duisburger Hafen.",
+    "accent": "#74ceff",
+    "drones": 250,
+    "credits": [
+      {
+        "_key": "k_ruhrort_location",
+        "label": "Ort",
+        "value": "Duisburg-Ruhrort"
+      }
+    ],
+    "numbers": [
+      {
+        "_key": "k_ruhrort_drones",
+        "value": 250,
+        "label": "Drohnen"
+      }
+    ],
+    "story": [
+      {
+        "_key": "k_ruhrort_story_01",
+        "title": "Ruhrort feiert den Hafen",
+        "text": "Auf die Wellen folgt der Schriftzug zum 30. Ruhrorter Hafenfest. Danach bauen sich Rumpf und Container eines Frachtschiffs aus Lichtpunkten auf.",
+        "scene": "r01 r02 r03"
+      },
+      {
+        "_key": "k_ruhrort_story_02",
+        "title": "Wahrzeichen aus Licht",
+        "text": "Raddampfer, Schimanski und der Hafenmast gehören zur Bildfolge über Ruhrort. Den Abschluss dieses Ausschnitts bildet Duisburg ist echt.",
+        "scene": "r05 r06 r07 r08"
+      }
+    ],
+    "sequence": {
+      "src": "/media/projekte/ruhrorter-hafenfest/showfolge.json",
+      "text": "250 Drohnen über dem Duisburger Hafen."
+    },
+    "gallery": [],
+    "portrait": false,
+    "setlist": [
+      {
+        "_key": "k_ruhrort_setlist",
+        "title": "Showfolge",
+        "items": [
+          {
+            "_key": "k_ruhrort_r01_title",
+            "value": "Drei Hafenwellen"
+          },
+          {
+            "_key": "k_ruhrort_r02_title",
+            "value": "30. Ruhrorter Hafenfest"
+          },
+          {
+            "_key": "k_ruhrort_r03_title",
+            "value": "Containerschiff"
+          },
+          {
+            "_key": "k_ruhrort_r04_title",
+            "value": "Duisburger Hafen"
+          },
+          {
+            "_key": "k_ruhrort_r05_title",
+            "value": "Raddampfer"
+          },
+          {
+            "_key": "k_ruhrort_r06_title",
+            "value": "Schimanski"
+          },
+          {
+            "_key": "k_ruhrort_r07_title",
+            "value": "Hafenmast"
+          },
+          {
+            "_key": "k_ruhrort_r08_title",
+            "value": "Duisburg ist echt"
+          }
+        ]
+      }
+    ],
+    "press": [],
+    "nextRoute": "extraschicht-duisburg",
+    "cta": {
+      "title": "Eine Drohnenshow für euer Event?",
+      "text": "Erzählt uns, was ihr plant. Wir entwickeln mit euch die Motive und den Ablauf."
+    }
+  }
+}
+---
