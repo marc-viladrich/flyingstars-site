@@ -113,7 +113,7 @@
     ],
     "sequence": {
       "src": "/media/projekte/fruehlingsfest-essen/showfolge.json",
-      "text": "We hebben de figuren nagebouwd met de showfilm en figuren uit de catalogus. De speler verbindt ze met korte geanimeerde vluchten."
+      "text": "De reeks toont fragmenten uit het oorspronkelijke showbestand met de vliegbanen en lichtwisselingen van de drones."
     },
     "gallery": [
       {
@@ -155,6 +155,18 @@
             "value": "Oog met ringen en planeetkern"
           },
           {
+            "_key": "k_essen_lichtmatrix_01",
+            "value": "Lichtkrant op de lichtmatrix"
+          },
+          {
+            "_key": "k_essen_lichtmatrix_02",
+            "value": "Kleurwisselingen op de lichtmatrix"
+          },
+          {
+            "_key": "k_essen_lichtmatrix_03",
+            "value": "Lichtlussen en golven"
+          },
+          {
             "_key": "k_6bde84d37c80f431c7",
             "value": "Lichtgevende piramide"
           },
@@ -176,7 +188,7 @@
           },
           {
             "_key": "k_ed750f392c291ebaec",
-            "value": "Berglandschap met zon"
+            "value": "Berglandschap door de seizoenen heen"
           },
           {
             "_key": "k_9428ed563c399c9e93",
@@ -220,12 +232,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "608c2c0d9cd7ab0da7327fbce8a61ac1ba64631c6f1b0b346924d403e3291794",
+  "translationSourceHash": "beb80381c08f5bc7b6b0f1c460def907c0b1b253f138daa9cc41b94787348ea4",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "608c2c0d9cd7ab0da7327fbce8a61ac1ba64631c6f1b0b346924d403e3291794",
+    "sourceFingerprint": "beb80381c08f5bc7b6b0f1c460def907c0b1b253f138daa9cc41b94787348ea4",
     "fields": [
       {
         "address": "/body",
@@ -373,8 +385,8 @@
       },
       {
         "address": "/showcase/sequence/text",
-        "sourceFingerprint": "c89b566eb4d2b3231084bb609d0d725a2a13d4b12e829c0deb268d0ecd3243ea",
-        "targetFingerprint": "965543b6dcc429fde61e537383bcf9078de8a68d88913dfb40e6e3b4f150d427",
+        "sourceFingerprint": "d7597855aec55da79dc1170e79fe3e9a525acf8a7a364ce5a6dd662cca397ddf",
+        "targetFingerprint": "b9de4d23d6903fa5b12ca7bac938a8db3c7ba01ed20e23c60f3fa144d8b1f45f",
         "status": "reviewed"
       },
       {
@@ -433,8 +445,26 @@
       },
       {
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_ed750f392c291ebaec/value",
-        "sourceFingerprint": "0d524d87bd98d6f5d5a7512bec9448015e40c999d45582fa2136ce8e8db2edae",
-        "targetFingerprint": "6c8ba4d6a7eb12650b6dedfa90993dd4dc059cc98b4d23a2f87f93054b5cba09",
+        "sourceFingerprint": "3b0e61e658b32fdba340cc6bbcebeb9446240589137a76f54fd4ec2c53dd13de",
+        "targetFingerprint": "4ba9ea338c6edd21e8288410e0004b6ae89c02163695d4d77832d91213e42b3b",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_essen_lichtmatrix_01/value",
+        "sourceFingerprint": "a21f5cc5d15190b4a183bcaa94fe14273a11e02af664f9c218ee479537c2f5f6",
+        "targetFingerprint": "98b27c0692944b1416e699d9f2ebf1b923314529b0906059008e5db94d1ee9e6",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_essen_lichtmatrix_02/value",
+        "sourceFingerprint": "0b7bd3e56ead19de4a1c7e6ab72ca7ae086683fc5aea540ed44be3fe7edfaadd",
+        "targetFingerprint": "87dcb0ae1f54daf426710f3325e14bdfd8c472b7f3eae88a76122bdb79f15433",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_essen_lichtmatrix_03/value",
+        "sourceFingerprint": "ef0559d233c2d8d3cde22322029a87b4497a41aedab6a501cb5d2be4a459a744",
+        "targetFingerprint": "37fe43f583f47b251307f72cae78a07bd44f674eac7dcaf1b2e1f34de0b1e503",
         "status": "reviewed"
       },
       {

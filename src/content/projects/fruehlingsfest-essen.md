@@ -173,6 +173,18 @@
             "value": "Ringauge mit Planetenkern"
           },
           {
+            "_key": "k_essen_lichtmatrix_01",
+            "value": "Laufschrift auf der Lichtmatrix"
+          },
+          {
+            "_key": "k_essen_lichtmatrix_02",
+            "value": "Farbwechsel auf der Lichtmatrix"
+          },
+          {
+            "_key": "k_essen_lichtmatrix_03",
+            "value": "Lichtschleifen und Wellen"
+          },
+          {
             "_key": "k_6bde84d37c80f431c7",
             "value": "Leuchtende Pyramide"
           },
@@ -194,7 +206,7 @@
           },
           {
             "_key": "k_ed750f392c291ebaec",
-            "value": "Berglandschaft mit Sonne"
+            "value": "Berglandschaft im Wechsel der Jahreszeiten"
           },
           {
             "_key": "k_9428ed563c399c9e93",
@@ -216,7 +228,7 @@
     },
     "sequence": {
       "src": "/media/projekte/fruehlingsfest-essen/showfolge.json",
-      "text": "Wir haben die Motive aus dem Showfilm und Katalogposen nachgebaut. Der Player verbindet sie mit kurzen animierten Flügen."
+      "text": "Die Showfolge zeigt Ausschnitte aus der Originaldatei mit den Lichtwechseln und Flugwegen der Drohnen."
     }
   }
 }
