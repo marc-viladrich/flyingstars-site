@@ -9,9 +9,9 @@
   "featured": false,
   "draft": false,
   "cover": {
-    "src": "/assets/c9e180359aecadc869cb9e52f52c0ac8a4b1c85d1894526208aa8c7235698aa2.webp",
-    "width": 240,
-    "height": 240,
+    "src": "/assets/75f5d3f598275ad129ae0350834040803a02f086e0a52cfea8bd02cd387cf704.webp",
+    "width": 1600,
+    "height": 900,
     "alt": "Wal mit Fontäne"
   },
   "showcase": {
@@ -145,7 +145,7 @@
           },
           {
             "_key": "k_statia_s16_title",
-            "value": "Figur mit Lichtstrahlen"
+            "value": "Befreiung"
           },
           {
             "_key": "k_statia_s17_title",
