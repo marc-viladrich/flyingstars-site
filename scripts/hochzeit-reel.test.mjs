@@ -30,3 +30,18 @@ test('Hochzeit-Teaser: jede Art der Show behält mindestens vier Motive', async 
     assert.ok(motifs.size >= 4, `${art}: nur ${[...motifs].join(', ')}`);
   }
 });
+
+test('Hochzeit: Doppelherz und Taube spielen früh in beiden Abläufen aus den Originaldaten', async () => {
+  for (const reel of ['hochzeitHero', 'hochzeit']) {
+    const { beats } = await buildReel(reel);
+    for (const [motif, clip] of [['doppelherz', 'wh-doppelherz'], ['taube', 'wh-taube']]) {
+      const beat = beats.find((item) => item.reel?.motif === motif);
+      assert.ok(beat, `${reel}: ${motif} fehlt`);
+      assert.equal(beat.reel.build, `showclip:${clip}`);
+      assert.ok(beat.segment <= 2, `${reel}: ${motif} spielt zu spät`);
+      assert.equal(beat.original, true);
+      assert.equal(beat.pts.length, 80);
+      assert.equal(typeof beat.live, 'function');
+    }
+  }
+});
