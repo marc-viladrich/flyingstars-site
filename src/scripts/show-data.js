@@ -58,29 +58,28 @@ const cr = (p0, p1, p2, p3, u) => {
  * Abtastpunkte, Farbe überblendet (angehoben, siehe lifted), An- und Ausgehen weich (a 0 … 1). false = aus; die Position
  * steht auch dann in out (die Showfolge überblendet über sie). gain: eigene Verstärkung (Showfolge: 1, sie hebt selbst an).
  */
-export function sampleTrack(clip, j, t, out, gain = clip.gain ?? 1) {
+export function sampleTrack(clip, j, t, out, gain = clip.gain ?? 1, softLight = false) {
   const { K, FP, FC, posFps, colFps, duration, pos, col } = clip, tt = Math.max(0, Math.min(duration, t));
   const fp = Math.min(FP - 1, tt * posFps), a = Math.min(FP - 2, Math.floor(fp)), u = fp - a, S = 3 * K;
   const i1 = 3 * (a * K + j), i0 = a > 0 ? i1 - S : i1, i2 = i1 + S, i3 = a + 2 < FP ? i2 + S : i2;
   for (let d = 0; d < 3; d++) out[d] = cr(pos[i0 + d], pos[i1 + d], pos[i2 + d], pos[i3 + d], u);
-  const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc)), w = fc - c, c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
+  const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc)), w = fc - c;
+  const c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
   if (!c0 && !c1) { out[6] = 0; return false; }
-  const p0 = rgbOf(c0 || c1), p1 = rgbOf(c1 || c0);
-  // Harte Wechsel bleiben hart (Runde 6, Marc: „weirde Artefakte“ beim Wechsel der Bokkenrijders-Reiter von Blau zu Rot):
-  // eine LED schaltet in einem Bild. Geht ein helles Licht an oder aus oder springt die Farbe weit (Blau → Rot), schaltet
-  // die Drohne in der Mitte zwischen zwei Abtastpunkten, statt über- oder auszublenden; sonst stünden zwei Posen eines
-  // Daumenkinos gleichzeitig da, und Blau → Rot liefe über Violett. Weiche Verläufe (Farbwellen, Auflösen) bleiben weich.
-  if (!c0 || !c1) {
-    const q = c0 ? p0 : p1;
-    if (Math.max(q[0], q[1], q[2]) > 140) {
-      if (c0 ? w >= 0.5 : w < 0.5) { out[6] = 0; return false; }
-      lifted(q[0], q[1], q[2], out, gain); out[6] = 1; return true;
-    }
-  } else if (Math.abs(p0[0] - p1[0]) + Math.abs(p0[1] - p1[1]) + Math.abs(p0[2] - p1[2]) > 260) {
-    const q = w < 0.5 ? p0 : p1;
-    lifted(q[0], q[1], q[2], out, gain); out[6] = 1; return true;
+  const p0 = c0 || c1, p1 = c1 || c0;
+  const r0 = p0 >> 16, g0 = (p0 >> 8) & 255, b0 = p0 & 255;
+  const r1 = p1 >> 16, g1 = (p1 >> 8) & 255, b1 = p1 & 255;
+  // Default: retain hard LED switches in source scenes with distinct poses.
+  if (!softLight && (!c0 || !c1) && Math.max(r0, g0, b0) > 140) {
+    if (c0 ? w >= 0.5 : w < 0.5) { out[6] = 0; return false; }
+    lifted(r0, g0, b0, out, gain); out[6] = 1; return true;
   }
-  lifted(p0[0] + (p1[0] - p0[0]) * w, p0[1] + (p1[1] - p0[1]) * w, p0[2] + (p1[2] - p0[2]) * w, out, gain);
+  if (!softLight && Math.abs(r0 - r1) + Math.abs(g0 - g1) + Math.abs(b0 - b1) > 260) {
+    if (w < 0.5) lifted(r0, g0, b0, out, gain);
+    else lifted(r1, g1, b1, out, gain);
+    out[6] = 1; return true;
+  }
+  lifted(r0 + (r1 - r0) * w, g0 + (g1 - g0) * w, b0 + (b1 - b0) * w, out, gain);
   out[6] = !c0 ? w : !c1 ? 1 - w : 1;
   return true;
 }

@@ -35,10 +35,17 @@ function sprite(r, g, b) {
 
 const indexes = new Map(), clips = new Map();
 const loadIndex = (url) => { if (!indexes.has(url)) indexes.set(url, fetch(url).then((r) => r.json())); return indexes.get(url); };
-function loadClip(base, id) {
+function loadClip(base, id, limit) {
   const url = `${base}${id}.fsb`;
   if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeClip).catch((e) => { clips.delete(url); throw e; }));
-  return clips.get(url);
+  const promise = clips.get(url);
+  if (limit) {
+    clips.delete(url);
+    clips.set(url, promise);
+    const siblings = [...clips.keys()].filter((key) => key.startsWith(base));
+    for (const key of siblings.slice(0, Math.max(0, siblings.length - limit))) clips.delete(key);
+  }
+  return promise;
 }
 
 /**
@@ -52,7 +59,12 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const scenes = excerpt ? index.scenes.filter((s) => s.id === excerpt) : story ? index.scenes : index.scenes.filter((s) => !s.storyOnly);
   if (!scenes.length) throw new Error(`Showfolge ohne passende Szene: ${src}`);
   const T = index.tracks, N = scenes.length, ctx = canvas.getContext('2d');
-  const BASE = index.speed ?? 5, GAP = index.gapSpeed ?? 1;
+  const profile = story ? index.storyStyle ?? {} : {};
+  const BASE = (index.speed ?? 5) * (profile.speed ?? 1);
+  const GAP = (index.gapSpeed ?? 1) * (profile.gapSpeed ?? 1);
+  const clockForStill = (i, c) => scenes[i].still ?? c.duration / 2;
+  const quietStill = (i) => story && scenes[i].storyStill;
+  const softById = new Set(scenes.filter((s) => s.softLight || index.softLight || profile.lightTime).map((s) => s.id));
   // Karten: ein zweiter Teil (part) gehört zur Szene davor
   const cardOf = [];
   scenes.forEach((s, i) => { cardOf[i] = i === 0 ? 0 : cardOf[i - 1] + (s.part ? 0 : 1); });
@@ -61,13 +73,13 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const joined = (i, n) => (n === i + 1 && Math.abs((scenes[n].from ?? NaN) - (scenes[i].to ?? NaN)) < 0.05) || (advance && index.loopJoined && i === N - 1 && n === 0);
   const inGap = (i, t) => (scenes[i].gaps ?? []).some(([a, b]) => t >= a && t < b);
   let userK = 1;
-  const advanceTime = (i, time, dt, rate) => advanceSceneTime(time, dt, rate, scenes[i].holds ?? [], userK);
+  const advanceTime = (i, time, dt, rate) => advanceSceneTime(time, dt, rate, scenes[i].holds ?? [], userK / (profile.holdScale ?? 1));
   // Tempozonen (scene.slow: [Beginn, Ende, Faktor] in Ausschnittzeit), z. B. das Zerfließen des Bokkenrijders-Totenkopfs
   const slowAt = (i, t) => (scenes[i].slow ?? []).reduce((k, [a, b, f]) => (t >= a && t < b ? k * f : k), 1);
   const rateOf = (i, t) => BASE * userK * (scenes[i].speed ?? 1) * (inGap(i, t) ? GAP : 1) * slowAt(i, t);
 
   // Welt je Drohne: x, y, r, g, b, a (Farbe ohne Verstärkung; die Kamera hebt an)
-  const A = new Float32Array(T * 6), B = new Float32Array(T * 6), M = new Float32Array(T * 6), tmp = new Float32Array(7);
+  const A = new Float32Array(T * 6), B = new Float32Array(T * 6), M = new Float32Array(T * 6), lit = new Float32Array(T * 6), tmp = new Float32Array(7);
   // Weiches Einschalten je Szene (scene.attack, s): eine Drohne wird höchstens so schnell hell. Marc, Runde 4: der
   // Bokkenrijders-Schriftzug „flasht von der Mitte aus rein“ – in der Show gehen alle Lichter in einem Bild an.
   const lastA = new Float32Array(T);
@@ -79,9 +91,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     }
   };
   const sample = (c, t, out) => {
+    const soft = softById.has(c.id);
     for (let j = 0, o = 0; j < T; j++, o += 6) {
       if (j >= c.K) { out[o + 5] = 0; continue; }
-      const on = sampleTrack(c, j, t, tmp, 1);
+      const on = sampleTrack(c, j, t, tmp, 1, soft);
       out[o] = tmp[0]; out[o + 1] = tmp[1];
       if (on) { out[o + 2] = tmp[3]; out[o + 3] = tmp[4]; out[o + 4] = tmp[5]; out[o + 5] = tmp[6]; } else out[o + 5] = 0;
     }
@@ -106,12 +119,21 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
 
   const ready = new Map();
-  const get = async (i) => { const c = await loadClip(base, scenes[(i + N) % N].id); ready.set(c.id, c); return c; };
+  const get = async (i) => {
+    const id = scenes[(i + N) % N].id;
+    const c = ready.get(id) ?? await loadClip(base, id, index.maxCachedClips);
+    ready.delete(id); ready.set(id, c);
+    if (index.maxCachedClips && ready.size > index.maxCachedClips) {
+      const oldest = [...ready.keys()].find((key) => key !== id && key !== scenes[cur].id && key !== scenes[xf?.to]?.id);
+      if (oldest) ready.delete(oldest);
+    }
+    return c;
+  };
   const clipAt = (i) => ready.get(scenes[i].id);
 
   let W = 0, H = 0, DPR = 1, room = { x: 0, y: 0, w: 1, h: 1 };
   const resize = () => {
-    DPR = Math.min(2, devicePixelRatio || 1);
+    DPR = Math.min(index.dprLimit ?? 2, devicePixelRatio || 1);
     const r = canvas.getBoundingClientRect(); W = r.width * DPR; H = r.height * DPR;
     if (canvas.width !== Math.round(W)) canvas.width = Math.round(W);
     if (canvas.height !== Math.round(H)) canvas.height = Math.round(H);
@@ -129,7 +151,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
     // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
     const dot = Math.max(1.1 * DPR, Math.min(3.4 * DPR, spacing * 0.17));
-    return { x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, s, dot, halo: Math.max(dot * 1.6, Math.min(dot * 5 + 3 * DPR, spacing * 0.5)), gain: c.gain };
+    return { x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, s, dot, halo: Math.max(dot * 1.6, Math.min(dot * 5 + 3 * DPR, spacing * 0.5)), gain: c.gain * (profile.brightness ?? 1) };
   };
   let view = null, aim = null;
   const glide = (dt) => {
@@ -139,6 +161,20 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     view.s *= (aim.s / view.s) ** k;
   };
 
+  const filterLights = (elapsed) => {
+    const seconds = profile.lightTime ?? scenes[xf?.to ?? cur].lightTime ?? index.lightTime;
+    if (!seconds || (!xf && quietStill(cur))) { lit.set(M); return; }
+    const k = 1 - Math.exp(-elapsed / seconds);
+    for (let o = 0; o < M.length; o += 6) {
+      lit[o] = M[o]; lit[o + 1] = M[o + 1];
+      if (M[o + 5] > 0) {
+        const colorWeight = lit[o + 5] < 0.01 ? 1 : k;
+        for (let d = 2; d < 5; d++) lit[o + d] += (M[o + d] - lit[o + d]) * colorWeight;
+      }
+      lit[o + 5] += (M[o + 5] - lit[o + 5]) * k;
+    }
+  };
+
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
     if (!view) return;
@@ -146,25 +182,25 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     const col = (v) => Math.min(255, v * gain) | 0;
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 1;
-    for (let o = 0; o < M.length; o += 6) {
-      const a = M[o + 5]; if (a < 0.01) continue;
+    for (let o = 0; o < lit.length; o += 6) {
+      const a = lit[o + 5]; if (a < 0.01) continue;
       ctx.globalAlpha = a * 0.8;
-      ctx.drawImage(sprite(col(M[o + 2]), col(M[o + 3]), col(M[o + 4])), ox + M[o] * s - R, oy - M[o + 1] * s - R, R * 2, R * 2);
+      ctx.drawImage(sprite(col(lit[o + 2]), col(lit[o + 3]), col(lit[o + 4])), ox + lit[o] * s - R, oy - lit[o + 1] * s - R, R * 2, R * 2);
     }
     // Kerne ebenfalls additiv: eine gedimmte Drohne legt sich nie dunkel über eine helle (Marc: dunkle Punkte „überdecken“
     // die farbigen, Sternenfunkeln, Mondsichel); ein dunkler Kern addiert fast nichts, wie eine Drohne am Himmel
     ctx.globalAlpha = 1;
-    for (let o = 0; o < M.length; o += 6) {
-      const a = M[o + 5]; if (a < 0.01) continue;
-      ctx.fillStyle = `rgba(${Math.min(255, col(M[o + 2]) + 16)},${Math.min(255, col(M[o + 3]) + 16)},${Math.min(255, col(M[o + 4]) + 16)},${a.toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(ox + M[o] * s, oy - M[o + 1] * s, dot, 0, 7); ctx.fill();
+    for (let o = 0; o < lit.length; o += 6) {
+      const a = lit[o + 5]; if (a < 0.01) continue;
+      ctx.fillStyle = `rgba(${Math.min(255, col(lit[o + 2]) + 16)},${Math.min(255, col(lit[o + 3]) + 16)},${Math.min(255, col(lit[o + 4]) + 16)},${a.toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(ox + lit[o] * s, oy - lit[o + 1] * s, dot, 0, 7); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
   };
 
   // Ablauf: cur/tau = laufender Ausschnitt; xf = Überblendung zu xf.to (A läuft weiter oder steht als Momentaufnahme)
   let cur = 0, tau = 0, rate = rateOf(0, 0), xf = null, range = [0, N - 1], card = -1;
-  let visible = false, paused = false, frame = 0, last = 0, active = true;
+  let visible = false, paused = false, frame = 0, last = 0, active = true, selection = 0;
   const enter = (i) => { if (cardOf[i] !== card) { card = cardOf[i]; onScene(card); } get(i + 1 < N ? i + 1 : range[0]).catch(() => {}); };
   const progress = () => {
     const g0 = groupStart(cur), g1 = groupEnd(cur);
@@ -173,8 +209,9 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     onProgress(Math.min(1, (done + tau) / Math.max(0.01, total)));
   };
   const startXf = (to, snapshot) => {
-    if (snapshot) A.set(M);
-    xf = { to, tauB: 0, u: 0, held: snapshot, dip: Boolean(scenes[to].ownFrame || scenes[cur].ownFrame) };
+    if (snapshot) A.set(lit);
+    const separateFrame = Boolean(scenes[to].ownFrame || scenes[cur].ownFrame);
+    xf = { to, tauB: 0, u: 0, held: snapshot, dip: separateFrame || index.dip, separateFrame };
     enter(to);
   };
   const nextOf = (i) => (advance ? (i + 1) % N : i + 1 > range[1] ? range[0] : i + 1);
@@ -184,16 +221,24 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (!c) return;
     if (xf) {
       const cb = clipAt(xf.to);
-      if (!xf.held) { tau = Math.min(c.duration, advanceTime(cur, tau, dt, rate)); sample(c, tau, A); }
+      if (!xf.held) { if (!quietStill(cur)) tau = Math.min(c.duration, advanceTime(cur, tau, dt, rate)); sample(c, tau, A); }
       if (!cb) { M.set(A); return; }
-      xf.u += dt / XF; xf.tauB = Math.min(cb.duration, advanceTime(xf.to, xf.tauB, dt, rateOf(xf.to, xf.tauB)));
+      xf.u += dt / XF;
+      xf.tauB = quietStill(xf.to) ? clockForStill(xf.to, cb) : Math.min(cb.duration, advanceTime(xf.to, xf.tauB, dt, rateOf(xf.to, xf.tauB)));
       sample(cb, xf.tauB, B);
-      if (xf.dip) { mixDip(Math.min(1, xf.u)); if (xf.u >= 0.5 && !xf.snapped) { xf.snapped = true; aim = targetOf(cb); view = null; glide(0); } }
+      if (xf.dip) {
+        mixDip(Math.min(1, xf.u));
+        if (xf.u >= 0.5) {
+          aim = targetOf(cb);
+          if (xf.separateFrame && !xf.snapped) { xf.snapped = true; view = null; glide(0); }
+        }
+      }
       else { mix(smooth(xf.u)); aim = targetOf(cb); }
       soften(xf.to, dt);
       if (xf.u >= 1) { cur = xf.to; tau = xf.tauB; rate = rateOf(cur, tau); xf = null; }
       return;
     }
+    if (quietStill(cur)) return;
     rate += (rateOf(cur, tau) - rate) * (1 - Math.exp(-dt / RATE));
     tau = advanceTime(cur, tau, dt, rate);
     const n = nextOf(cur);
@@ -212,26 +257,29 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     sample(c, tau, M); soften(cur, dt); aim = targetOf(lead ? clipAt(n) : c); progress();
   };
 
-  const still = async (i) => {
-    const c = await get(i); cur = i; tau = scenes[i].still ?? c.duration / 2; xf = null;
-    sample(c, tau, M); aim = targetOf(c); view = null; glide(0); draw();
+  const still = async (i, request = selection) => {
+    const c = await get(i);
+    if (request !== selection) return;
+    cur = i; tau = clockForStill(i, c); xf = null;
+    sample(c, tau, M); lit.set(M); aim = targetOf(c); view = null; glide(0); draw();
   };
   const go = async (i, opts = {}) => {
-    i = (i + N) % N;
+    if (i < 0 || i >= N) return;
+    selection++;
     if (opts.range) range = opts.range;
-    if (reduce()) { enter(i); await still(i); return; }
+    if (reduce() || paused) { enter(i); await still(i); return; }
     if (i === (xf ? xf.to : cur) && !opts.restart) return;
     startXf(i, Boolean(xf));
     await get(i).catch(() => {});
     run();
   };
 
-  const held = () => !active || reduce() || paused || !visible || document.hidden || document.documentElement.classList.contains('motion-paused');
+  const held = () => !active || reduce() || paused || (!xf && quietStill(cur)) || !visible || document.hidden || document.documentElement.classList.contains('motion-paused');
   const loop = (now) => {
     frame = 0;
     if (held()) return;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
-    step(dt); if (aim) glide(dt); draw();
+    step(dt); if (aim) glide(dt); filterLights(dt); draw();
     frame = requestAnimationFrame(loop);
   };
   function run() { if (view && !frame && !held()) { last = 0; frame = requestAnimationFrame(loop); } }
@@ -252,7 +300,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     // Anfang des dunklen Vorlaufs (scene.gaps[0] = Aufbau aus dem Dunkel bzw. der Wolke)
     const first = await get(0), lead = (scenes[0].gaps ?? []).find(([a]) => a === 0);
     tau = lead ? Math.max(0, Math.min(first.duration, lead[1]) - 0.6 * BASE * (scenes[0].speed ?? 1)) : 0;
-    sample(first, tau, M); aim = targetOf(first); glide(0); enter(0); draw();
+    sample(first, tau, M); lit.set(M); aim = targetOf(first); glide(0); enter(0); draw();
   }
   run();
   return {
@@ -279,13 +327,20 @@ export async function mountShowSequence(root) {
   const speeds = [...root.querySelectorAll('[data-seq-speed]')];
   if (reduce()) { if (pauseBtn) pauseBtn.hidden = true; speeds.forEach((b) => { b.closest('[data-seq-speeds]')?.setAttribute('hidden', ''); }); }
   let cur = 0;
+  // A moving rail can put another button under the pointer before the click lands.
+  const stopRail = () => rail?.scrollTo({ left: rail.scrollLeft, behavior: 'instant' });
+  rail?.addEventListener('pointerenter', stopRail);
+  rail?.addEventListener('pointerdown', stopRail);
+  rail?.addEventListener('focusin', stopRail);
   const mark = (i) => {
     cur = i;
     cards.forEach((c, k) => { const on = k === i; c.classList.toggle('on', on); if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); c.style.setProperty('--p', '0'); });
     const card = cards[i];
-    if (card && rail && rail.scrollWidth > rail.clientWidth) {
-      const l = card.parentElement.offsetLeft, rw = rail.clientWidth;
-      if (l < rail.scrollLeft || l + card.offsetWidth > rail.scrollLeft + rw) rail.scrollTo({ left: l - (rw - card.offsetWidth) / 2, behavior: reduce() ? 'auto' : 'smooth' });
+    if (card && rail && !rail.matches(':hover, :focus-within') && rail.scrollWidth > rail.clientWidth) {
+      const deck = rail.getBoundingClientRect(), item = card.getBoundingClientRect();
+      if (item.left < deck.left || item.right > deck.right - 32) {
+        rail.scrollTo({ left: rail.scrollLeft + item.left - deck.left - (deck.width - item.width) / 2, behavior: reduce() ? 'instant' : 'smooth' });
+      }
     }
   };
   // Platz für die Formation: unter der Kopfzeile, über den Karten, im Querformat rechts vom Titel
@@ -297,7 +352,7 @@ export async function mountShowSequence(root) {
   };
   const player = await createPlayer({ canvas, src: root.dataset.seq, room, onScene: mark, onProgress: (u) => cards[cur]?.style.setProperty('--p', u.toFixed(3)) });
   root.classList.add('seq-ready');
-  cards.forEach((c, i) => c.addEventListener('click', () => player.go(player.cardOf.indexOf(i))));
+  cards.forEach((c) => c.addEventListener('click', () => player.go(player.scenes.findIndex((scene) => scene.id === c.dataset.seqCard))));
   pauseBtn?.addEventListener('click', () => {
     const p = pauseBtn.getAttribute('aria-pressed') !== 'true';
     pauseBtn.setAttribute('aria-pressed', String(p));
