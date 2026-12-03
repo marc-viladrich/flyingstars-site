@@ -138,6 +138,17 @@ export function showBudget(art: ShowArt, drones: number, extras: readonly string
   return extras.includes('indoor') ? Math.max(price, SHOW_EXTRAS.indoor.price.amount) : price;
 }
 
+/** Was die Extras zum Richtwert von showBudget beitragen, für die Zeilen unter dem Richtpreis im Anfrageformular (Runde 6,
+ * Marc 03.12.2026): fester Betrag (Foto & Video), Einstieg (Indoor hebt auf mindestens diesen Betrag), alle übrigen nach
+ * Aufwand, in der gewählten Reihenfolge. Dieselben Zahlen wie showBudget, damit Satz und Betrag nie auseinanderlaufen. */
+export function extrasBreakdown(extras: readonly string[]): { fixed: { id: 'film'; amount: number }[]; floor: { id: 'indoor'; amount: number } | null; effort: string[] } {
+  return {
+    fixed: extras.includes('film') ? [{ id: 'film', amount: SHOW_EXTRAS.film.price.amount }] : [],
+    floor: extras.includes('indoor') ? { id: 'indoor', amount: SHOW_EXTRAS.indoor.price.amount } : null,
+    effort: extras.filter((id) => id !== 'film' && id !== 'indoor'),
+  };
+}
+
 /**
  * Runde 9 (Marc 20.11.2026: „warum ein Jump von 200 auf 210 Drohnen so einen großen Unterschied macht … dass wir dann
  * auch nur genau diese Schritte ermöglichen“): die einstellbaren Drohnenzahlen je Art der Show sind genau die Preisstufen

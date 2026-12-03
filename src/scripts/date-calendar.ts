@@ -67,7 +67,9 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
     for (let d = 1; d <= days; d++) {
       const date = new Date(focusDay.getFullYear(), focusDay.getMonth(), d);
       const cell = document.createElement('td');
-      cell.textContent = String(d); cell.dataset.iso = isoDay(date);
+      // der Kreis sitzt auf einem eigenen Tag-Element mit fester Seitenlänge (die Zelle ist breiter als hoch, Runde 6)
+      const day = document.createElement('span'); day.className = 'cal-day'; day.textContent = String(d);
+      cell.append(day); cell.dataset.iso = isoDay(date);
       cell.setAttribute('aria-label', fullDate.format(date));
       cell.tabIndex = sameDay(date, focusDay) ? 0 : -1;
       cell.setAttribute('aria-selected', String(sameDay(date, selected)));

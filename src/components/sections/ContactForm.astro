@@ -26,9 +26,14 @@ const occasions = formOccasions(forPath(Astro.url.pathname).locale);
 const pageOccasion = occasionForPath(Astro.url.pathname, forPath(Astro.url.pathname).locale);
 // 02.12. (Marc): statt „Welches Paket?“ Art der Show, Drohnenzahl und Budget, wie im Konfigurator. Je Art stehen ihre drei
 // Merkmale darunter (dieselben wie in der Preisbox); ohne JavaScript per :has(), vorbelegt von src/scripts/contact.ts.
-// Runde 5 (03.12., Marc): die Arten als Karten mit der Form ihres Pakets wie auf der Preisseite (2D Ring, 3D Kugel, 3D+
-// Torus; gezeichnet von den Orbs in src/scripts/site.ts, also ohne eigenes Skript), Pflichtfeld mit „Weiß ich noch nicht“.
-const arts = SHOW_ARTS.map((a) => { const p = SHOW_PACKAGES[ART_TIER[a]]; return { value: a, label: t(`preise.art.${a}`), orb: p.orb, color: p.color.join(','), n: p.base, min: artMin(a) }; });
+// Runde 5 (03.12., Marc): Pflichtfeld mit „Weiß ich noch nicht“. Runde 6 (Marc, 03.12.): wieder als Pills an dieser Stelle
+// (die Karten mit Formen waren „zu chunky“), ohne „ab N Drohnen“, die Mindestzahl steht als Platzhalter im Feld Drohnen.
+// Die Form der Art zeigt jetzt der Himmel über dem Formular (src/scripts/himmel/schwarm.ts): Figur, Punktzahl und Farbe
+// ihres Pakets (2D Ring, 3D Kugel, 3D+ Torus wie auf den Paketkarten) stehen dafür am Feld, eine Quelle: show-packages.json.
+const arts: { value: string; label: string; min?: number; orb?: string; n?: number; color?: string }[] = [
+  ...SHOW_ARTS.map((a) => { const p = SHOW_PACKAGES[ART_TIER[a]]; return { value: a, label: t(`preise.art.${a}`), min: artMin(a), orb: p.orb, n: p.base, color: p.color.join(',') }; }),
+  { value: 'offen', label: t('contactform.notSureYet') },
+];
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
 ---
 <section aria-labelledby="anfrage-h" class="section alt" id="anfrage">
@@ -67,9 +72,8 @@ const arts = SHOW_ARTS.map((a) => { const p = SHOW_PACKAGES[ART_TIER[a]]; return
         </div>
         <div class="field show-art">
           <span class="lbl" id="art-label">{t('preise.art')}</span>
-          <div aria-labelledby="art-label" aria-describedby="art-points" class="art-cards" role="radiogroup">
-            {arts.map((a) => <label class="art-card" style={`--c:rgb(${a.color})`}><input name="art" type="radio" value={a.value} required data-art-min={a.min} data-msg={t('contactform.artRequired')} /><canvas data-orb={a.orb} data-color={a.color} data-n={a.n} aria-hidden="true"></canvas><span class="art-name">{a.label}</span><small>{t('contactform.artFrom', { n: a.min })}</small></label>)}
-            <label class="art-card is-open"><input name="art" type="radio" value="offen" required data-msg={t('contactform.artRequired')} /><span class="art-q" aria-hidden="true">?</span><span class="art-name">{t('contactform.notSureYet')}</span></label>
+          <div aria-labelledby="art-label" aria-describedby="art-points" class="chips" role="radiogroup">
+            {arts.map((a) => <label><input name="art" type="radio" value={a.value} required data-art-min={a.min} data-orb={a.orb} data-orb-n={a.n} data-orb-color={a.color} data-msg={t('contactform.artRequired')} /><span>{a.label}</span></label>)}
           </div>
           <span class="err" data-err-for="art" role="alert"></span>
           <div class="art-points" id="art-points" aria-live="polite">
