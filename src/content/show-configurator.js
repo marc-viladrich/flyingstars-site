@@ -297,7 +297,10 @@ return  [
     motif('wahrzeichen', t('showConfigurator.landmarks'), v('fernsehturm2d', t('showConfigurator.exampleBerlinTvTowerWithWarningLight')), v('fernsehturm3d', t('showConfigurator.wahrzeichen.fernsehturm3d')), v('fernsehturmPlus', t('showConfigurator.wahrzeichen.fernsehturmPlus'))),
     // Runde 11b (große Motive, FSK-049): Werkhalle wird Zukunftscampus, nach den Wahrzeichen, 3D und 3D+ ab 700 (Runde 11c, vorher 1000; in 3D+ wird der Rauch ein Lichtstrom, der den Campus baut)
     ab(motif('werkhalle', t('showConfigurator.factoryCampus'), null, v('factoryCampus3d', t('showConfigurator.factoryCampus3dCaption')), v('factoryCampusStory', t('showConfigurator.factoryCampusStoryCaption')), ['HORIZON', 0]), { HORIZON: 700, ODYSSEY: 700 }), // scenes/gross/werkhalle.js
-    catalogMotif('handschlag', 'jubilaeum', t, locale),
+    withShowClip(
+      withShowClip(catalogMotif('handschlag', 'jubilaeum', t, locale), 'ahk-handschlag-100', { SPARK: 'speed=2.5' }),
+      'ahk-handschlag', { SPARK: 'speed=2.5' },
+    ),
     catalogMotif('stern', 'jubilaeum', t, locale),
     catalogMotif('atom', 'jubilaeum', t, locale),
     catalogMotif('pyramide', 'jubilaeum', t, locale),
@@ -370,6 +373,7 @@ return  [
     ab(motif('delfin', t('showConfigurator.dolphin'), v('dolphin2d', t('showConfigurator.aDolphinOverAWave')), v('dolphin3d', t('showConfigurator.aDolphinJumpsOutOfTheWaterIn3d')), v('dolphinStory', t('showConfigurator.wavesOneDolphinJumpsDivesInTwoDolphinsJumpIn'))), { SPARK: 150, ODYSSEY: 400 }),
     // Runde 11 (große Motive): Tintenfisch hinter dem Delfin (Meer; Runde 11b ohne Korallen), ab 400 in 3D und 3D+ (scenes/gross/tintenfisch.js)
     ab(motif('tintenfisch', t('showConfigurator.octopus'), null, v('octopus3d', t('showConfigurator.octopus3dCaption')), v('octopusStory', t('showConfigurator.octopusStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: liest ab 300, bleibt aber bei 400 (bei 300 meldet der Finten-Wächter das Entrollen)
+    showClip('wal-fontaene', t('showConfigurator.showclip.whale'), t('showConfigurator.showclip.whaleCaption'), 'statia-wal', 700, { odyssey: 'speed=1.25' }),
     showClip('quallen', t('showConfigurator.showclip.jellyfish'), t('showConfigurator.showclip.jellyfishCaption'), 'fs-quallen', 300), // 02.12.2026: Quallen aus der Frühlingsshow, nach dem Tintenfisch (Meer)
     // Marc 20.11.: nicht streichen, ans Ende (nur 2D, ab 150; Kuh mit UFO ab 200)
     catalogMotif('elefant', 'festival', t, locale),

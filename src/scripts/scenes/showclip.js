@@ -7,15 +7,18 @@
 // Ein Ausschnitt braucht so viele Drohnen, wie die Show Spuren hat (300 bzw. 600). Mit weniger spielt die Fassung, die
 // version.fallback nennt (scenes/index.js, clipOr:…), weitere Drohnen warten in Reserve.
 import { sway, yaw } from '../show-motion.js';
-import { unpackClip as unpack, rgbOf, sampleTrack } from '../show-data.js';
+import { rgbOf, sampleTrack } from '../show-data.js';
+import { decodeClip } from '../show-clip-decoder.js';
 
 const cache = new Map();
 /** Spuren je Show (Präfix der Ausschnitt-ID): so viele Drohnen braucht ein Ausschnitt, bevor er geladen ist. */
 // fe: Frühlingsfest Essen (Nachbau, nur die 198 leuchtenden Spuren, scripts/showclip-compact.mjs)
-export const clipTracks = (id) => ({ fs: 300, bk: 600, fe: 198 })[id.split('-')[0]] ?? Infinity;
+const counts = { 'ahk-handschlag': 120, 'ahk-handschlag-100': 100, 'statia-wal': 700 };
+const showCounts = { fs: 300, bk: 600, fe: 198, wh: 80 };
+export const clipTracks = (id) => counts[id] ?? showCounts[id.split('-')[0]] ?? Infinity;
 /** Lädt und entpackt einen Ausschnitt: Positionen [Bild][Spur][xyz] und Farben [Bild][Spur] als 0xRGB (4 Bit je Kanal). */
 export function loadClip(id) {
-  if (!cache.has(id)) cache.set(id, fetch(`/media/szenen/showclips/${id}.fsb`).then((r) => { if (!r.ok) throw new Error(`Showclip ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(unpack).catch((e) => { cache.delete(id); throw e; }));
+  if (!cache.has(id)) cache.set(id, fetch(`/media/szenen/showclips/${id}.fsb`).then((r) => { if (!r.ok) throw new Error(`Showclip ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeClip).catch((e) => { cache.delete(id); throw e; }));
   return cache.get(id);
 }
 
@@ -31,12 +34,12 @@ function unlift(L) {
 }
 
 /**
- * Ein Bild aus dem Ausschnitt. n ≥ clip.K. Optionen: caption, hold (Standard: Länge des Ausschnitts), swing (Schwenk der
+ * Ein Bild aus dem Ausschnitt. n ≥ clip.K. Optionen: caption, hold (Standard: Länge des Ausschnitts), speed (gleichmäßiges Wiedergabetempo), swing (Schwenk der
  * Bühne in rad), hover (der gerade Flug der Show wird zu ruhigem Schweben wie unser Kolibri; Marc, Runde 4: „viel zu
  * geradlinig … nicht lebendig“, Runde 5: „viel smoother and more tasteful“), sweep (ein Lichtlauf zieht schräg über ein LED-Bild; Marc, Runde 4: bei
  * den Porträts „mehr von der Helligkeit“).
  */
-export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = false, hold, ...extra } = {}) {
+export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = false, hold, speed = 1, ...extra } = {}) {
   const { K, FP, FC, duration, pos, col, posFps, colFps } = clip;
   // Ruheplatz jeder Drohne: ihr erster Platz im Ausschnitt; Grundfarbe: ihre erste leuchtende Farbe (dunkle Drohnen grau)
   const pts = Array.from({ length: K }, (_, j) => {
@@ -63,7 +66,8 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
   // Position weich durch die Abtastpunkte, Farbe angehoben (show-data.js, wie die Fallstudien; Marc 02.12.: „viel zu dunkel“)
   const tmp = new Float32Array(7);
   const live = (b, j, t, o) => {
-    if (!sampleTrack(clip, j, t, tmp) && tmp[6] <= 0) { o[3] = 0; return; }
+    const sourceTime = t * speed;
+    if (!sampleTrack(clip, j, sourceTime, tmp) && tmp[6] <= 0) { o[3] = 0; return; }
     o[0] = tmp[0]; o[1] = tmp[1]; o[2] = tmp[2];
     const m = Math.max(tmp[3], tmp[4], tmp[5], 1);
     o[4] = (tmp[3] / m) * 255; o[5] = (tmp[4] / m) * 255; o[6] = (tmp[5] / m) * 255;
@@ -75,7 +79,7 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
     }
     o[3] = unlift(L);
     if (drift) {
-      const f = Math.min(FP - 1, Math.max(0, t * posFps)), a = Math.min(FP - 2, Math.floor(f)), u = f - a;
+      const f = Math.min(FP - 1, Math.max(0, sourceTime * posFps)), a = Math.min(FP - 2, Math.floor(f)), u = f - a;
       o[0] -= drift[2 * a] + (drift[2 * a + 2] - drift[2 * a]) * u; o[1] -= drift[2 * a + 1] + (drift[2 * a + 3] - drift[2 * a + 1]) * u;
       // ruhiges Schweben wie hummingbird3d (scenes/natur.js): langsam auf und ab, sanftes Drehen. Runde 5 (Marc: die erste
       // Fassung mit Ausfallschritten war „mega hektisch … viel smoother and more tasteful“)
@@ -84,7 +88,7 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
     }
     if (swing) sway(o, t, swing);
   };
-  return { pts, fitPts, live, original: true, hold: hold ?? duration, ...(n > K ? { offstageDrones: n - K } : {}), ...(caption ? { caption } : {}), ...extra };
+  return { pts, fitPts, live, original: true, hold: hold ?? duration / speed, ...(n > K ? { offstageDrones: n - K } : {}), ...(caption ? { caption } : {}), ...extra };
 }
 
 /** Builder für „showclip:<id>[+<id>…]“: ein oder mehrere Ausschnitte nacheinander als Bilder eines Motivs. */
@@ -93,7 +97,7 @@ export async function clipScene(ids, n, caption, opts = {}) {
   return { beats: clips.map((clip, i) => clipBeat(clip, n, { caption, ...opts, ...(i ? { seamless: false } : {}) })) };
 }
 
-/** Optionen hinter „showclip:<ids>:“, durch Komma getrennt: swing (Schwenk 3D+), turn (weiter Schwenk), hover, sweep, hold=6. */
+/** Optionen hinter „showclip:<ids>:“, durch Komma getrennt: swing (Schwenk 3D+), turn (weiter Schwenk), hover, sweep, hold=6, speed=2.5. */
 export function clipOptions(text = '') {
   const o = {};
   for (const part of text.split(',').filter(Boolean)) {
@@ -102,6 +106,11 @@ export function clipOptions(text = '') {
     else if (part === 'hover') o.hover = true;
     else if (part === 'sweep') o.sweep = true;
     else if (part.startsWith('hold=')) o.hold = Number(part.slice(5));
+    else if (part.startsWith('speed=')) {
+      const speed = Number(part.slice(6));
+      if (!Number.isFinite(speed) || speed <= 0) throw new Error(`Showclip: ungültiges Tempo ${part}`);
+      o.speed = speed;
+    }
     else throw new Error(`Showclip: unbekannte Option ${part}`);
   }
   return o;

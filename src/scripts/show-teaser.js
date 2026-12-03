@@ -110,12 +110,14 @@ export const REELS = {
     { occasion: "hochzeit", kind: "text", value: "Anna & Ben", style: "initials", drones: [100, 200, 300], beats: [0], note: [message('showTeaser.yourInitials'), message('showTeaser.inTheSky')] },
     { occasion: "hochzeit", motif: "herz", drones: [100, 200, 300] }, // Herz 2D → Herztunnel (3D) → Amors Pfeil (3D+)
     { occasion: "hochzeit", motif: "ring", drones: [100, 200] }, // Eheringe 2D → Solitär 3D
+    { occasion: "hochzeit", motif: "doppelherz", build: "showclip:wh-doppelherz", label: message('showTeaser.weddingDoubleHeart'), drones: [100], arts: ["2d"] },
     { occasion: "hochzeit", motif: "antrag", drones: [300], beats: [-2, -1] }, // der Ring findet den Ringfinger (3D+)
     { occasion: "hochzeit", motif: "glaeser", drones: [100, 200] }, // anstoßende Gläser 2D → Sektgläser 3D mit Perlen
     { occasion: "hochzeit", motif: "torte", drones: [100, 200] }, // Hochzeitstorte 2D → 3D
     { occasion: "silvester", motif: "sekt", drones: [200, 300] }, // Sektflasche 3D, dann knallt der Korken (3D+)
     { occasion: "hochzeit", motif: "unendlich", drones: [150, 250] },
     { occasion: "hochzeit", motif: "falter", drones: [150, 400] }, // Schmetterling 2D, dann landet er auf der Blüte (3D+)
+    { occasion: "hochzeit", motif: "taube", build: "showclip:wh-taube", label: message('showTeaser.weddingDove'), drones: [100], arts: ["2d"] },
     { occasion: "hochzeit", motif: "spalier", drones: [500], beats: [0, -1] },
   ] },
   // Runde 14: Seitenkopf der Hochzeitsseite statt des Showreels (Moritz und Marc: das Showreel zeigt Marken und öffentliche
