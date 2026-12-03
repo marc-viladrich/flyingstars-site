@@ -91,52 +91,32 @@
       {
         "title": "Oud en nieuw zonder knalvuurwerk",
         "text": "Hierboven zie je de campagneshow uit Lüneburg van 2025. Het verhaal hieronder gaat terug naar het Cantianstadion in Berlijn, waar we de campagne in 2023 met 150 drones steunden.\n\nDeutsche Umwelthilfe vroeg ons om de campagne #Böllerciao te steunen met een duurzaam alternatief voor vuurwerk. De organisatie nodigde pers, politici en influencers uit in het Cantianstadion, midden in de Berlijnse wijk Prenzlauer Berg. We lieten {{project.boellerciao.drones}} drones opstijgen om te laten zien hoe mooi oud en nieuw zonder knalvuurwerk kan zijn.",
-        "image": {
-          "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
-          "alt": "Spiraalvormige lichtformatie boven het Cantianstadion",
-          "caption": "Spiraalvormige lichtformatie boven het Cantianstadion"
-        },
-        "_key": "k_3a9ab02882690f573c97"
+        "_key": "k_3a9ab02882690f573c97",
+        "scene": "d08"
       },
       {
         "title": "De aanvraag",
         "text": "Deutsche Umwelthilfe is een organisatie zonder winstoogmerk. Met #Böllerciao wilde ze een vuurwerkverbod rond de jaarwisseling bereiken en laten zien dat er alternatieven zijn die geen vuurwerkafval achterlaten en dieren geen last bezorgen door knallen.",
-        "image": {
-          "src": "/assets/aae1f1645adc4690bfdfce952495b83dd969641dab26374dc3ecc8dfb5ceef84.webp",
-          "alt": "Een lichtspiraal gezien vanuit het publiek",
-          "caption": "Een lichtspiraal gezien vanuit het publiek"
-        },
-        "_key": "k_3f5159444a33bebc21e8"
+        "_key": "k_3f5159444a33bebc21e8",
+        "scene": "d04"
       },
       {
         "title": "De voorbereiding",
         "text": "Voor het evenement zocht Deutsche Umwelthilfe zoveel mogelijk publieke zichtbaarheid. We hadden in Berlijn een plek nodig die ruim genoeg was om aan de veiligheidsvoorwaarden te voldoen. Het Cantianstadion voldeed aan beide eisen. Voorbijgangers en omwonenden konden meekijken, ook vanuit hun ramen. Deutsche Umwelthilfe vroeg om een mix van nieuwjaarswensen, dieren en planten en slogans uit de campagne.",
-        "image": {
-          "src": "/assets/7108338964f40038b5ee9395f33676f631e44112b49f930f007138e97f6bd30f.webp",
-          "alt": "Diermotieven van lichtpunten",
-          "caption": "Diermotieven van lichtpunten"
-        },
-        "_key": "k_54c32ff0889b9e2e55e7"
+        "_key": "k_54c32ff0889b9e2e55e7",
+        "scene": "d01 d02"
       },
       {
         "title": "De uitvoering",
         "text": "We kwamen vier uur voor de show aan, bouwden de apparatuur op en kalibreerden de drones. Overdag is het stadion een openbare hardloopbaan. Daarom mochten we het terrein niet vroegtijdig afsluiten. Onze opstelling werkte zelfstandig op een klein, voorbereid deel van het terrein, zonder de lopers te hinderen. Grotere zones hoefden alleen tijdens de show afgesloten te worden, maximaal vijftien minuten. Die korte afsluiting stelt eigenaren en instanties vaak gerust.\n\nDe filmploeg van Deutsche Umwelthilfe legde de voorbereiding vast. Na overleg met de fotografen over het zicht gingen we op tijd van start. De gasten reageerden enthousiast en we zagen omwonenden vanuit hun ramen aandachtig toekijken.",
-        "image": {
-          "src": "/assets/fb58d41750699311f9ae9f60807b28d6ea5a6935ae7f026bfb1382dde7cec030.webp",
-          "alt": "Dieren in een cirkel van lichtpunten",
-          "caption": "Dieren in een cirkel van lichtpunten"
-        },
-        "_key": "k_eedc2847417c65e3395e"
+        "_key": "k_eedc2847417c65e3395e",
+        "scene": "d05 d06 d07"
       },
       {
         "title": "De terugblik",
         "text": "Deutsche Umwelthilfe was tevreden over de show en de media-aandacht. Grote kranten en sociale media besteedden er aandacht aan. We waren blij dat we de campagne konden steunen. Met de teksten en logo's brachten we precies haar boodschap in beeld. In de terugblik van Deutsche Umwelthilfe zien jullie aan het begin ook hoe we de show voorbereidden.",
-        "image": {
-          "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
-          "alt": "Spiraalvormige lichtformatie boven het Cantianstadion",
-          "caption": "Spiraalvormige lichtformatie boven het Cantianstadion"
-        },
-        "_key": "k_de83e8a49e406333c10b"
+        "_key": "k_de83e8a49e406333c10b",
+        "scene": "d13"
       }
     ],
     "gallery": [
@@ -310,12 +290,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "a10334ca2ec7caa72a10cebb93c962ef7ed6b1f84c85aa51538c900a814ecf30",
+  "translationSourceHash": "c33a385efe5966527d8ec5ffc530679376bfb493dbeee30382efb058f6a0ca00",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "a10334ca2ec7caa72a10cebb93c962ef7ed6b1f84c85aa51538c900a814ecf30",
+    "sourceFingerprint": "c33a385efe5966527d8ec5ffc530679376bfb493dbeee30382efb058f6a0ca00",
     "fields": [
       {
         "address": "/body",
@@ -630,15 +610,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_3a9ab02882690f573c97/image/alt",
-        "sourceFingerprint": "db75de91dbe564f0a393e4cee521d9bc4f90ff687c767a86ab5e1e52f041abfb",
-        "targetFingerprint": "20322dea9ee48263f10bebafc3be12158ef1c97b5e3e6db58408e9f34dfca514",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_3a9ab02882690f573c97/image/caption",
-        "sourceFingerprint": "4345893f01d869e3fe3c93bb2109c867ee406df375294df2d9cdae77969bf3cb",
-        "targetFingerprint": "20322dea9ee48263f10bebafc3be12158ef1c97b5e3e6db58408e9f34dfca514",
+        "address": "/showcase/story/@k_3a9ab02882690f573c97/image",
+        "sourceFingerprint": "dab61a8e5d55feebaf53a303dfd1b12dd165ec8d9dc52f0f30e83567c96d75e4",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -660,15 +634,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_3f5159444a33bebc21e8/image/alt",
-        "sourceFingerprint": "71da4ff5882e042c730860ac9b0868ba653eb33823c32d15a1f2ceae7cfd2165",
-        "targetFingerprint": "70182bf847d8a6ac1065c49f54b620ba4295a64b7219bc66e53b350f65fa7b29",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_3f5159444a33bebc21e8/image/caption",
-        "sourceFingerprint": "611ba4ac9ff352558c0b9ccb110c3be177ca86a57ae8804eedf2dad6419453c7",
-        "targetFingerprint": "70182bf847d8a6ac1065c49f54b620ba4295a64b7219bc66e53b350f65fa7b29",
+        "address": "/showcase/story/@k_3f5159444a33bebc21e8/image",
+        "sourceFingerprint": "4bb00b806c28b266b94d14b47869a914847536ff3618588920b854a931d6f470",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -690,15 +658,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_54c32ff0889b9e2e55e7/image/alt",
-        "sourceFingerprint": "6ecc40679ef58c8ffd438e708f2a3b7be838f8789a2d40c78714610c202171e5",
-        "targetFingerprint": "9daf04751de86a70de8a5470b655fa8f663bed8987f63f4ba10f6135d7c04efe",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_54c32ff0889b9e2e55e7/image/caption",
-        "sourceFingerprint": "624e53fa918615809bb5c3fda936e421d3e3ec127092d786b5e0b7e9902ff506",
-        "targetFingerprint": "9daf04751de86a70de8a5470b655fa8f663bed8987f63f4ba10f6135d7c04efe",
+        "address": "/showcase/story/@k_54c32ff0889b9e2e55e7/image",
+        "sourceFingerprint": "a20af271a4a522fd0f6e65fb0aee509e267a6d2c9714f72ad5e55961e756baee",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -720,15 +682,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_de83e8a49e406333c10b/image/alt",
-        "sourceFingerprint": "8e986c8aa6fe23eedba0bd969e23dd85987f24b81b77274a2ca832182c7303d0",
-        "targetFingerprint": "20322dea9ee48263f10bebafc3be12158ef1c97b5e3e6db58408e9f34dfca514",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_de83e8a49e406333c10b/image/caption",
-        "sourceFingerprint": "20e745fdc00465564dcf4731fbc96f15351c3afdf93ddf70ac63583b5b670348",
-        "targetFingerprint": "20322dea9ee48263f10bebafc3be12158ef1c97b5e3e6db58408e9f34dfca514",
+        "address": "/showcase/story/@k_de83e8a49e406333c10b/image",
+        "sourceFingerprint": "b928796f8b84adfc56eb528d7b08c986040edda0bd1a36399b45b667ed14c213",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -750,15 +706,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_eedc2847417c65e3395e/image/alt",
-        "sourceFingerprint": "3600286cac61afd6ac87e5462b7ca9b5d2bbbc6e75e1447b9a0771f5e75c6310",
-        "targetFingerprint": "16de0c45d7cc4f366ce03a6783b81b45304472d33cf56c5359f32ec2fb6b6dc4",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_eedc2847417c65e3395e/image/caption",
-        "sourceFingerprint": "3cf9b84d344360d86bbc81edc153e658337dd477d8e5bee2c1960ecff4ea88c6",
-        "targetFingerprint": "16de0c45d7cc4f366ce03a6783b81b45304472d33cf56c5359f32ec2fb6b6dc4",
+        "address": "/showcase/story/@k_eedc2847417c65e3395e/image",
+        "sourceFingerprint": "e10453c7d92851cc73824b906108f7b55d42c42928ee1b3dcd4a003afead7243",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

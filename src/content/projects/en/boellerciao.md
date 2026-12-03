@@ -91,52 +91,32 @@
       {
         "title": "New Year's Eve without firecrackers",
         "text": "The sequence above is from the 2025 campaign show in Lüneburg. The story below takes us back to Berlin’s Cantianstadion, where we supported the campaign with 150 drones in 2023.\n\nWe were asked by the German Environmental Aid to support their #Böllerciao campaign with a sustainable alternative to fireworks. For this purpose, the German Environmental Aid invited the press, politicians, and influencers to the Cantian Stadium in the heart of Berlin's Prenzlauer Berg. We launched {{project.boellerciao.drones}} of our drones to demonstrate that New Year's Eve can also be beautiful without firecrackers.",
-        "image": {
-          "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
-          "alt": "Spiral light formation above the Cantianstadion",
-          "caption": "Spiral light formation above the Cantianstadion"
-        },
-        "_key": "k_3a9ab02882690f573c97"
+        "_key": "k_3a9ab02882690f573c97",
+        "scene": "d08"
       },
       {
         "title": "The request",
         "text": "The German Environmental Aid (Deutsche Umwelthilfe) approached us as a non-profit organisation to support their campaign #Böllerciao. The campaign aims to enforce a fireworks ban on New Year's Eve. To this end, the German Environmental Aid wants to demonstrate that there are sustainable alternatives to fireworks that produce no waste and do not harm animals through noise.\n\nA drone show is, of course, a perfect solution for this. We showcased that New Year's Eve can be incredible even without fireworks.",
-        "image": {
-          "src": "/assets/aae1f1645adc4690bfdfce952495b83dd969641dab26374dc3ecc8dfb5ceef84.webp",
-          "alt": "A spiral of light seen from the audience",
-          "caption": "A spiral of light seen from the audience"
-        },
-        "_key": "k_3f5159444a33bebc21e8"
+        "_key": "k_3f5159444a33bebc21e8",
+        "scene": "d04"
       },
       {
         "title": "The preparation",
         "text": "The German Environmental Aid wanted to achieve maximum visibility for their influencer event in Berlin. Therefore, we faced the challenge of finding a location that, on one hand, had enough space to meet all safety requirements within the urban area of Berlin, and on the other hand, provided great public visibility. The Cantian Stadium was the perfect venue for these requirements. The show was observed by many passers-by and residents from their windows.\n\nThe German Environmental Aid requested a mix of New Year’s greetings, animals and plants, and slogans from the campaign as motifs.",
-        "image": {
-          "src": "/assets/7108338964f40038b5ee9395f33676f631e44112b49f930f007138e97f6bd30f.webp",
-          "alt": "Animal motifs made of points of light",
-          "caption": "Animal motifs made of points of light"
-        },
-        "_key": "k_54c32ff0889b9e2e55e7"
+        "_key": "k_54c32ff0889b9e2e55e7",
+        "scene": "d01 d02"
       },
       {
         "title": "The show",
         "text": "We arrived at the stadium four hours before the show and set up our equipment, calibrating the drones. Since the stadium is used as a public running track during the day, it was a requirement that we not close the stadium too early. However, as our setup was self-sufficient and did not hinder anyone, this was not a problem. We only need a small prepared area for our shows. Larger areas must only be closed off during the show, which lasts a maximum of 15 minutes. This often reassures property owners or authorities.\n\nThe preparations went smoothly, and the film crew from the German Environmental Aid documented the process. After a brief coordination with the photographers for the best viewing area, we started on time. All the guests present were thrilled, and we noticed that even residents were watching intently from their apartment windows.",
-        "image": {
-          "src": "/assets/fb58d41750699311f9ae9f60807b28d6ea5a6935ae7f026bfb1382dde7cec030.webp",
-          "alt": "Animals inside a circle of lights",
-          "caption": "Animals inside a circle of lights"
-        },
-        "_key": "k_eedc2847417c65e3395e"
+        "_key": "k_eedc2847417c65e3395e",
+        "scene": "d05 d06 d07"
       },
       {
         "title": "The outcome",
         "text": "The German Environmental Aid was very pleased with the show, particularly with the media attention it received. There were numerous articles in major newspapers and on social media. We were happy to support this worthy cause and be part of such an important message. Especially through the ability to display text and logos, we accurately convey the client's message into the sky. This helped give the campaign the necessary boost. Once again, it was evident that drone shows still attract significant attention from the press.\n\nThe opening of the German Environmental Aid’s event film shows how we prepared for the show.",
-        "image": {
-          "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
-          "alt": "Spiral light formation above the Cantianstadion",
-          "caption": "Spiral light formation above the Cantianstadion"
-        },
-        "_key": "k_de83e8a49e406333c10b"
+        "_key": "k_de83e8a49e406333c10b",
+        "scene": "d13"
       }
     ],
     "gallery": [
@@ -310,12 +290,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "a10334ca2ec7caa72a10cebb93c962ef7ed6b1f84c85aa51538c900a814ecf30",
+  "translationSourceHash": "c33a385efe5966527d8ec5ffc530679376bfb493dbeee30382efb058f6a0ca00",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "a10334ca2ec7caa72a10cebb93c962ef7ed6b1f84c85aa51538c900a814ecf30",
+    "sourceFingerprint": "c33a385efe5966527d8ec5ffc530679376bfb493dbeee30382efb058f6a0ca00",
     "fields": [
       {
         "address": "/body",
@@ -630,15 +610,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_3a9ab02882690f573c97/image/alt",
-        "sourceFingerprint": "db75de91dbe564f0a393e4cee521d9bc4f90ff687c767a86ab5e1e52f041abfb",
-        "targetFingerprint": "ffdd17038cf413cc941407e77786321bf1c5af8f15cd8fb4669984be714c8720",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_3a9ab02882690f573c97/image/caption",
-        "sourceFingerprint": "4345893f01d869e3fe3c93bb2109c867ee406df375294df2d9cdae77969bf3cb",
-        "targetFingerprint": "ffdd17038cf413cc941407e77786321bf1c5af8f15cd8fb4669984be714c8720",
+        "address": "/showcase/story/@k_3a9ab02882690f573c97/image",
+        "sourceFingerprint": "dab61a8e5d55feebaf53a303dfd1b12dd165ec8d9dc52f0f30e83567c96d75e4",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -660,15 +634,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_3f5159444a33bebc21e8/image/alt",
-        "sourceFingerprint": "71da4ff5882e042c730860ac9b0868ba653eb33823c32d15a1f2ceae7cfd2165",
-        "targetFingerprint": "b1906cecd4bdb2895482dd51989bc8fb9c2338f82d68d0a87b0a3db2898ee0ec",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_3f5159444a33bebc21e8/image/caption",
-        "sourceFingerprint": "611ba4ac9ff352558c0b9ccb110c3be177ca86a57ae8804eedf2dad6419453c7",
-        "targetFingerprint": "b1906cecd4bdb2895482dd51989bc8fb9c2338f82d68d0a87b0a3db2898ee0ec",
+        "address": "/showcase/story/@k_3f5159444a33bebc21e8/image",
+        "sourceFingerprint": "4bb00b806c28b266b94d14b47869a914847536ff3618588920b854a931d6f470",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -690,15 +658,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_54c32ff0889b9e2e55e7/image/alt",
-        "sourceFingerprint": "6ecc40679ef58c8ffd438e708f2a3b7be838f8789a2d40c78714610c202171e5",
-        "targetFingerprint": "04f1bfa2385a060a6f2e8824a7975471ec5c96676525c93f08b4a2b94e3741d4",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_54c32ff0889b9e2e55e7/image/caption",
-        "sourceFingerprint": "624e53fa918615809bb5c3fda936e421d3e3ec127092d786b5e0b7e9902ff506",
-        "targetFingerprint": "04f1bfa2385a060a6f2e8824a7975471ec5c96676525c93f08b4a2b94e3741d4",
+        "address": "/showcase/story/@k_54c32ff0889b9e2e55e7/image",
+        "sourceFingerprint": "a20af271a4a522fd0f6e65fb0aee509e267a6d2c9714f72ad5e55961e756baee",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -720,15 +682,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_de83e8a49e406333c10b/image/alt",
-        "sourceFingerprint": "8e986c8aa6fe23eedba0bd969e23dd85987f24b81b77274a2ca832182c7303d0",
-        "targetFingerprint": "ffdd17038cf413cc941407e77786321bf1c5af8f15cd8fb4669984be714c8720",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_de83e8a49e406333c10b/image/caption",
-        "sourceFingerprint": "20e745fdc00465564dcf4731fbc96f15351c3afdf93ddf70ac63583b5b670348",
-        "targetFingerprint": "ffdd17038cf413cc941407e77786321bf1c5af8f15cd8fb4669984be714c8720",
+        "address": "/showcase/story/@k_de83e8a49e406333c10b/image",
+        "sourceFingerprint": "b928796f8b84adfc56eb528d7b08c986040edda0bd1a36399b45b667ed14c213",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -750,15 +706,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_eedc2847417c65e3395e/image/alt",
-        "sourceFingerprint": "3600286cac61afd6ac87e5462b7ca9b5d2bbbc6e75e1447b9a0771f5e75c6310",
-        "targetFingerprint": "518a656989e8b85042e5e793fc4f865796972e2b015ca7c09b432d95dc751b5f",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_eedc2847417c65e3395e/image/caption",
-        "sourceFingerprint": "3cf9b84d344360d86bbc81edc153e658337dd477d8e5bee2c1960ecff4ea88c6",
-        "targetFingerprint": "518a656989e8b85042e5e793fc4f865796972e2b015ca7c09b432d95dc751b5f",
+        "address": "/showcase/story/@k_eedc2847417c65e3395e/image",
+        "sourceFingerprint": "e10453c7d92851cc73824b906108f7b55d42c42928ee1b3dcd4a003afead7243",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

@@ -113,52 +113,32 @@
       {
         "title": "Silvester ohne Böller",
         "text": "Oben seht ihr die Kampagnenshow aus Lüneburg von 2025. Die folgende Geschichte führt zurück ins Berliner Cantianstadion, wo wir die Kampagne 2023 mit 150 Drohnen unterstützt haben.\n\nWir wurden von der Deutschen Umwelthilfe gebeten, ihre Kampagne #Böllerciao mit einer nachhaltigen Alternative zu Feuerwerk zu unterstützen.\n\nHierzu hat die Deutsche Umwelthilfe Presse, Politik und Influencer in das Cantianstadion mitten im Berliner Prenzlauer Berg eingeladen. Wir haben {{project.boellerciao.drones}} unserer Drohnen steigen lassen und gezeigt, dass Silvester auch ohne Böller wunderschön sein kann.",
-        "image": {
-          "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
-          "alt": "Spiralförmige Lichtformation über dem Cantianstadion",
-          "caption": "Spiralförmige Lichtformation über dem Cantianstadion"
-        },
-        "_key": "k_3a9ab02882690f573c97"
+        "_key": "k_3a9ab02882690f573c97",
+        "scene": "d08"
       },
       {
         "title": "Die Anfrage",
         "text": "Die Deutsche Umwelthilfe kam als gemeinnütziger Verein auf uns zu, damit wir ihre Kampagne #Böllerciao unterstützen. Die Kampagne diente dazu ein Feuerwerksverbot an Silvester durchzusetzen. Hierzu möchte die Deutsche Umwelthilfe zeigen, dass es nachhaltige Alternativen zu Feuerwerk gibt, welche keinen Feuerwerksmüll hinterlassen und Tiere nicht durch Knallgeräusche belasten. Hierfür bietet sich eine Drohnenshow natürlich perfekt an. Wir haben gezeigt, dass Silvester auch ohne Feuerwerk unglaublich sein kann.",
-        "image": {
-          "src": "/assets/aae1f1645adc4690bfdfce952495b83dd969641dab26374dc3ecc8dfb5ceef84.webp",
-          "alt": "Eine Lichtspirale, vom Publikum aus gesehen",
-          "caption": "Eine Lichtspirale, vom Publikum aus gesehen"
-        },
-        "_key": "k_3f5159444a33bebc21e8"
+        "_key": "k_3f5159444a33bebc21e8",
+        "scene": "d04"
       },
       {
         "title": "Die Vorbereitung",
         "text": "Die Deutsche Umwelthilfe wollte für ihr Influencer-Event in Berlin eine möglichst große Sichtbarkeit haben. Wir hatten also die Herausforderung, einen Ort zu finden, welcher auf der einen Seite, im urbanen Raum in Berlin genug Platz hatte, um alle Sicherheitsanforderungen zu erfüllen und auf der anderen Seite eine große öffentliche Sichtbarkeit hat. Das Cantianstadion war für diese Anforderungen der perfekte Ort. Die Show wurde unter anderem von vielen Passanten und Anwohnern an ihren Fenstern beobachtet. Die Deutsche Umwelthilfe wollte als Motive eine Mischung aus Neujahresgrüßen, Tieren & Pflanzen und Claims der Kampagne.",
-        "image": {
-          "src": "/assets/7108338964f40038b5ee9395f33676f631e44112b49f930f007138e97f6bd30f.webp",
-          "alt": "Tiermotive aus Lichtpunkten",
-          "caption": "Tiermotive aus Lichtpunkten"
-        },
-        "_key": "k_54c32ff0889b9e2e55e7"
+        "_key": "k_54c32ff0889b9e2e55e7",
+        "scene": "d01 d02"
       },
       {
         "title": "Die Durchführung",
         "text": "Wir sind 4 Stunden vor der Show am Stadion angekommen und haben unsere Technik aufgebaut und die Drohnen kalibriert. Da das Stadion tagsüber als öffentliche Laufstrecke genutzt wird, war eine Auflage, dass wir das Stadion nicht so früh sperren. Da wir mit unserer Technik aber niemanden behindern und autark alles aufbauen war dies kein Problem. Wir brauchen für unsere Shows nur eine kleine vorbereitete Fläche. Größere Gebiete müssen nur während der Show, also maximal 15 Minuten gesperrt werden. Dies beruhigt oft Eigentümer oder Behörden.\n\nDie Vorbereitungen liefen reibungslos und das Filmteam der Deutschen Umwelthilfe hat den Prozess dokumentiert. Nach einer kurzen Abstimmung mit den Fotografen für den bestmöglichen Sichtbereich sind wir pünktlich gestartet. Alle anwesenden Gäste waren begeistert und wir haben gesehen, dass selbst Anwohner an den Fenstern ihrer Wohnungen gespannt zugeschaut haben.",
-        "image": {
-          "src": "/assets/fb58d41750699311f9ae9f60807b28d6ea5a6935ae7f026bfb1382dde7cec030.webp",
-          "alt": "Tiere in einem Kreis aus Lichtpunkten",
-          "caption": "Tiere in einem Kreis aus Lichtpunkten"
-        },
-        "_key": "k_eedc2847417c65e3395e"
+        "_key": "k_eedc2847417c65e3395e",
+        "scene": "d05 d06 d07"
       },
       {
         "title": "Das Fazit",
         "text": "Die Deutsche Umwelthilfe war sehr zufrieden mit der Show und insbesondere der medialen Aufmerksamkeit. Es gab viele Artikel in großen Zeitungen und auf Social Media. Wir waren glücklich den guten Zweck zu unterstützen und ein Teil dieser wichtigen Message zu sein. Gerade durch die Möglichkeit Text und Logos darzustellen transportieren wir immer passgenau die Message des Kunden in den Himmel. Wir konnten so helfen der Kampagne den nötigen Boost zu geben. Man hat wieder einmal gemerkt, dass Drohnen-Shows bei der Presse noch immer für viel Aufmerksamkeit sorgen. Dank der Drohnen-Show gab es viel mediale Aufmerksamkeit in der Presse und auf Social Media:\n\nIm Rückblick der Deutschen Umwelthilfe seht ihr am Anfang auch, wie wir die Show vorbereitet haben.",
-        "image": {
-          "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
-          "alt": "Spiralförmige Lichtformation über dem Cantianstadion",
-          "caption": "Spiralförmige Lichtformation über dem Cantianstadion"
-        },
-        "_key": "k_de83e8a49e406333c10b"
+        "_key": "k_de83e8a49e406333c10b",
+        "scene": "d13"
       }
     ],
     "gallery": [
