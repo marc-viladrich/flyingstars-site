@@ -9,9 +9,9 @@
   "featured": false,
   "draft": false,
   "cover": {
-    "src": "/assets/c9e180359aecadc869cb9e52f52c0ac8a4b1c85d1894526208aa8c7235698aa2.webp",
-    "width": 240,
-    "height": 240,
+    "src": "/assets/75f5d3f598275ad129ae0350834040803a02f086e0a52cfea8bd02cd387cf704.webp",
+    "width": 1600,
+    "height": 900,
     "alt": "Whale spout"
   },
   "showcase": {
@@ -145,7 +145,7 @@
           },
           {
             "_key": "k_statia_s16_title",
-            "value": "Figure with rays of light"
+            "value": "Liberation"
           },
           {
             "_key": "k_statia_s17_title",
@@ -162,12 +162,12 @@
     }
   },
   "translationContractVersion": 2,
-  "translationSourceHash": "239450771dd81b92dfc840b643699bc9bba1c1d739801845777edd11760946e8",
+  "translationSourceHash": "1d5d36ec014a3c54e80e733b3dc1fe409eade28a8a2e52f58ee6468b411ec832",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "239450771dd81b92dfc840b643699bc9bba1c1d739801845777edd11760946e8",
+    "sourceFingerprint": "1d5d36ec014a3c54e80e733b3dc1fe409eade28a8a2e52f58ee6468b411ec832",
     "fields": [
       {
         "address": "/body",
@@ -183,7 +183,7 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "b49abc1ba0105f912d0a5d21955cc93bde2bf4fb7576d002b5915ed01593a536",
+        "sourceFingerprint": "8bb9175b5f726ff15eb93f3ea7bf84da14ba3f8fed672a7cefb312140173a670",
         "targetFingerprint": "1402865981b404413661239a7894be0460c087ffe7e687bcce771b41e78ca094",
         "status": "reviewed"
       },
@@ -363,8 +363,8 @@
       },
       {
         "address": "/showcase/setlist/@k_statia_setlist/items/@k_statia_s16_title/value",
-        "sourceFingerprint": "032595e1b78db28757e1641dffdb318faa9bbecd13e32cfe8dd430abd5d157b2",
-        "targetFingerprint": "a52128b9820a7b15e44194bef73e8b1d7db9b13aeeab7f203b4efbc012e1a1b1",
+        "sourceFingerprint": "8372b8ad03e2d5e1c3de1a6fc99b8140f87f3a4344ef3a8a7487518918dfa4da",
+        "targetFingerprint": "f9fbe539337c64dea52e7b4dd330004fb0572fdb884ac815aae65e0a5d6b7d13",
         "status": "reviewed"
       },
       {

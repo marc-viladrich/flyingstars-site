@@ -9,9 +9,9 @@
   "featured": false,
   "draft": false,
   "cover": {
-    "src": "/assets/3b4d9c7a4b899468022dadd85e7ed058aafc98acb7935d5ecd0b73a41fea403c.webp",
-    "width": 240,
-    "height": 240,
+    "src": "/assets/de2a9d3c36584269dfda37f6866c8410d6513e466285e52973fc88ee2ec91bed.webp",
+    "width": 1600,
+    "height": 900,
     "alt": "Container ship"
   },
   "showcase": {
@@ -120,11 +120,12 @@
     }
   },
   "translationContractVersion": 2,
-  "translationSourceHash": "7932e1d235a556199ab9e765706a75538a00035658bb92ae9eb64fb24cb7c9ac",
+  "translationSourceHash": "631e63cb71aa5576969c10539c6de798f11dbf943905520e5a09f8ef38af992a",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
+    "sourceFingerprint": "631e63cb71aa5576969c10539c6de798f11dbf943905520e5a09f8ef38af992a",
     "fields": [
       {
         "address": "/body",
@@ -140,7 +141,7 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "9f6d1e19d06b060d71040090c119263f32d394b922bb69449bbb2bef668eca04",
+        "sourceFingerprint": "2abc7af473e2c2a60d11914f7f2ab57b6f67617cf5dcca6c9d3d3fec10c46781",
         "targetFingerprint": "63cf9b5f2f116b2907d15eb9a5e49c4dc79d502713ed910ea1260ae0cb947539",
         "status": "reviewed"
       },
@@ -366,8 +367,7 @@
         "targetFingerprint": "407882cf8fbad46a2ebea0192a0741e237688b375801fa059dc4fe9fb6728320",
         "status": "reviewed"
       }
-    ],
-    "sourceFingerprint": "7932e1d235a556199ab9e765706a75538a00035658bb92ae9eb64fb24cb7c9ac"
+    ]
   }
 }
 ---

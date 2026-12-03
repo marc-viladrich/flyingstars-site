@@ -203,7 +203,7 @@
   },
   "summary": "Onze lenteshow bij Triple Z: fabeldieren, LED-beelden en portretten van 300 drones.",
   "cover": {
-    "src": "/assets/470658a99ec71e959bf91360da7ba1d2b58c94b93b2afa90d23ae3113c9514a6.webp",
+    "src": "/assets/5df0f4e7b4ccc929355bb9aef4eed892f2924a47e923ca461d9d352a7f381802.webp",
     "alt": "Een draak van drones in regenboogkleuren",
     "width": 1600,
     "height": 900
@@ -211,12 +211,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "e5a46bcc2712c082c4e5212d577a70d5686727dad1bb24b0f12c082d5ff481e9",
+  "translationSourceHash": "ee9757b4405af7c895d715836fb4f86d158d1a8388f0f43ccae610a9c52277cc",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "e5a46bcc2712c082c4e5212d577a70d5686727dad1bb24b0f12c082d5ff481e9",
+    "sourceFingerprint": "ee9757b4405af7c895d715836fb4f86d158d1a8388f0f43ccae610a9c52277cc",
     "fields": [
       {
         "address": "/body",
@@ -226,7 +226,7 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "4441bcd633c6f8a3264e34d34f8a861355bd9e4c9fa72b122bf05952a06ebb64",
+        "sourceFingerprint": "4a7cc92484f1356a6e889d560af039b1e2cf22dd49558a838fa67066a5e1ddbb",
         "targetFingerprint": "b673553e2793ab7c72bd66b97b2c6e150767f0a53ef6ef762616193edd9830ad",
         "status": "reviewed"
       },
