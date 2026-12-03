@@ -22,7 +22,7 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/470658a99ec71e959bf91360da7ba1d2b58c94b93b2afa90d23ae3113c9514a6.webp",
+    "src": "/assets/5df0f4e7b4ccc929355bb9aef4eed892f2924a47e923ca461d9d352a7f381802.webp",
     "width": 1600,
     "height": 900,
     "alt": "Ein Drache aus Drohnen in Regenbogenfarben"

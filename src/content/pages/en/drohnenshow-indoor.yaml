@@ -237,9 +237,9 @@ sections:
     headline: As fascinating as *fireworks*, as safe as lasers
     text: |-
       We bring the sparkle, the glamour and the amazed guests of fireworks under your roof. Without debris or smoke, and with nothing but a soft hum.
-  
+
       Your indoor drone show is a {{duration.indoor.min}}- to {{duration.indoor.max}}-minute choreography that captivates every visitor. After all, hardly any guest has ever seen one of these magical dances – let alone indoors.
-  
+
       That is why we design fascinating motifs, set to music, that tell your story. From 50 drones, also with bespoke figures such as your logo or your initials.
     cta:
       label: Request a show
@@ -285,9 +285,9 @@ sections:
     headline: For a worry-free performance
     text: |-
       We meet the strict safety requirements that apply to indoor drone shows. That is why we need a clear area of about 10 x 10 metres and a ceiling height of at least three metres. One advantage indoors: wind and weather pose no risk (of cancellation).
-  
+
       We also rely on redundant safety mechanisms. The rotors are physically protected and all components are CE certified. The drones fly slowly and weigh less than 200 grams.
-  
+
       We are certified by the German Federal Aviation Office and EU Aviation Safety. TÜV NORD also certifies that our fleet complies with noise protection standards. Should the worst happen, our liability insurance covers you for up to €1.3 million.
     variant: indoor
     diagram:
