@@ -15,7 +15,9 @@ Die Cloudflare Pages Function sendet Anfragen und Herkunftsantworten an ein fest
 
 Die sechs Werte vor dem jeweiligen Deployment als Secrets in **Workers & Pages → flyingstars-site → Settings → Variables and Secrets** für Production bzw. Preview hinterlegen. Bei fehlender Versandkonfiguration liefert die Function `not-configured`. `SITE_NAME` kann den Anzeigenamen des Absenders setzen. `TURNSTILE_SECRET` setzt ein passendes Widget voraus. [Cloudflare-Bindings](https://developers.cloudflare.com/pages/functions/bindings/)
 
-Für Preview und lokale Tests aktiviert `CONTACT_TEST_MODE=true` das Betreffpräfix `[Test FlyingStars-Formular]`. Das SMTP-Absenderpostfach bekommt dann eine Blindkopie. Wrangler kann die Werte für lokale Tests mit `CLOUDFLARE_INCLUDE_PROCESS_ENV=true` aus der Prozessumgebung übernehmen.
+Für Preview und lokale Tests aktiviert `CONTACT_TEST_MODE=true` das Betreffpräfix `[Test FlyingStars-Formular]`; die Eingangsbestätigung geht dann ebenfalls an `CONTACT_TO`, nie an die eingetippte Adresse. `CONTACT_TEST_COPY` (nur im Testmodus) legt jede Mail zusätzlich als Blindkopie in ein prüfbares Postfach. Das Absenderpostfach bekommt keine Kopie mehr: In Produktion ist es FlyingStars' eigenes Postfach.
+
+Preview seit 03.12.2026: FlyingStars' IONOS-Versandkonto (gopass `kunden/flyingstars/ionos-smtp/wordpress-bestand/*`, smtp.ionos.de, 587 STARTTLS, Absender team@flyingstars.art), Empfänger hey@marcviladrich.com, Testkopie an Marcs Biohost-Postfach. Für Produktion dieselben SMTP-Werte, `CONTACT_TO` = team@flyingstars.art, ohne Testmodus. Vor dem Livegang DKIM für flyingstars.art bei IONOS einschalten (siehe docs/kontaktmails.md). Wrangler kann die Werte für lokale Tests mit `CLOUDFLARE_INCLUDE_PROCESS_ENV=true` aus der Prozessumgebung übernehmen.
 
 Nach dem Preview-Deployment schickt `node scripts/kontakt-e2e.mjs <url>` eine Anfrage ohne und eine mit Testlogo und beantwortet die Herkunftsfrage pro Anfrage. Mit `--without-logo` oder `--with-logo` lässt sich ein einzelner Ablauf prüfen. `CONTACT_E2E_REPLY_TO` setzt bei Bedarf eine erreichbare Antwortadresse für die Testanfrage. Im Zielpostfach Eingang, Reply-To und Anhänge prüfen.
 

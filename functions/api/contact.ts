@@ -7,6 +7,7 @@ import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../../sr
 import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
+import { teamMail, confirmationMail, MAIL_ASSETS } from '../../src/server/contact-mails.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
 import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
 
@@ -22,6 +23,8 @@ import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
 // antworten mit einer lesbaren Seite am Formularziel, damit die Zurück-Taste die Eingaben behält.
 interface Env extends MailEnv {
   TURNSTILE_SECRET?: string; // Erst mit passendem Widget + Datenschutzinformation aktivieren.
+  /** Cloudflare Pages: statische Dateien (Bilder der Mails). Auf anderem Hosting durch einen Dateizugriff ersetzen. */
+  ASSETS?: { fetch: (input: Request | string) => Promise<Response> };
 }
 type Kind = 'inquiry' | 'source';
 type Translate = ReturnType<typeof createTranslator>;
@@ -43,9 +46,11 @@ export const onRequestPost = contactPost(deliver);
 async function postContact({ request, env }: { request: Request; env: Env }, send: Deliver): Promise<Response> {
   // Frühe Fehler verwenden die Sprache und das Formular der gleichursprünglichen Seite.
   const reply: Reply = { request, locale: 'de', t: createTranslator('de'), kind: 'inquiry' };
+  let pagePath = '';
   try {
     const page = new URL(request.headers.get('referer') ?? request.url);
     if (page.origin === new URL(request.url).origin) {
+      pagePath = page.pathname;
       reply.locale = localeFromPath(page.pathname);
       reply.kind = page.pathname === localizedHref('/danke/', reply.locale) ? 'source' : 'inquiry';
     }
@@ -121,11 +126,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   if (!isMailbox(email)) return fail(400, 'contactAPI.email');
   if (CONTROL.test(name) || CONTROL.test(email) || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(message)) return fail(400, 'contactAPI.characters');
   if (extra['datum-offen']) extra.datum = ''; // Nicht zugleich offenes und festes Datum versenden.
-  if (extras.length) extra.extras = [...new Set(extras)].join(', ');
-  // Im Postfach lesbar: deutsche Bezeichnung aus der zentralen Anlass-Liste, Schlüssel in Klammern für Filter/Regeln.
-  if (extra.anlass) extra.anlass = `${occasionLabel(extra.anlass, 'de')} (${extra.anlass})`;
-  if (extra.art) extra.art = extra.art === 'offen' ? 'noch offen' : `${createTranslator('de')(`preise.artName.${extra.art}`)} (${extra.art})`;
-
+  const extraIds = [...new Set(extras)];
   let attachment;
   try { attachment = await logoAttachments(form); }
   catch { return fail(400, 'logoInquiry.invalid'); }
@@ -144,14 +145,55 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
     } catch { return fail(503, 'contactAPI.spamUnavailable'); }
   }
 
+  const de = createTranslator('de'), t = reply.t;
+  const artLabel = (tr: Translate) => (extra.art ? (extra.art === 'offen' ? tr('mail.confirm.dateOpen') : tr(`preise.artName.${extra.art}`)) : extra.paket && extra.paket !== 'offen' ? `Paket ${extra.paket}` : '');
+  const extrasFor = (tr: Translate) => extraIds.map((id) => (EXTRA_LABEL[id] ? tr(EXTRA_LABEL[id]) : id[0].toUpperCase() + id.slice(1)));
+  const common = { occasion: '', date: extra.datum, dateOpen: Boolean(extra['datum-offen']), drones: extra.drohnen, budget: extra.budget };
+  const siteOrigin = new URL(request.url).origin;
+  const team = teamMail({
+    ...common, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
+    occasion: extra.anlass ? occasionLabel(extra.anlass, 'de') : '', art: artLabel(de), extras: extrasFor(de),
+    phone: extra.telefon, company: extra.firma, place: extra.ort,
+    attachments: (attachment ?? []).map((file) => file.name), receivedAt: new Date(),
+  });
+  const confirmation = confirmationMail({
+    ...common, name, locale: reply.locale, origin: siteOrigin, contact, hasMessage: Boolean(message), hasLogo: Boolean(attachment?.length),
+    occasion: extra.anlass ? occasionLabel(extra.anlass, reply.locale) : '', art: artLabel(t), extras: extrasFor(t),
+  }, t);
+  const images = await mailImages(env, siteOrigin, [...new Set([...team.images, ...confirmation.images])]);
+  const withImages = (mail: { subject: string; text: string; html: string; images: string[] }) => (images
+    ? { subject: mail.subject, text: mail.text, html: mail.html, inline: mail.images.map((cid) => images[cid]) }
+    : { subject: mail.subject, text: mail.text });
+
   return deliverReply(reply, env, send, {
+    ...withImages(team),
     replyTo: { email, name },
     attachments: attachment,
-    // Namen nicht zusätzlich in den Betreff und damit in Betreff-/Benachrichtigungslogs schreiben.
-    subject: `Anfrage über ${siteName(env)}`,
-    text: `Name: ${name}\nE-Mail: ${email}\n${Object.entries(extra).filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`).join('\n')}\n\n${message}\n`,
+  }, {
+    // Eingangsbestätigung: Antworten landen beim Team, automatische Abwesenheitsnotizen bleiben aus (RFC 3834).
+    ...withImages(confirmation),
+    to: email,
+    headers: ['Auto-Submitted: auto-replied', 'X-Auto-Response-Suppress: All'],
   });
 }
+
+/** Bildteile der Mails. Fehlt eines, gehen die Mails als Text (kein Bild mit kaputtem Verweis). */
+async function mailImages(env: Env, origin: string, ids: string[]) {
+  if (!env.ASSETS) return null;
+  try {
+    const entries = await Promise.all(ids.map(async (cid) => {
+      const asset = MAIL_ASSETS[cid as keyof typeof MAIL_ASSETS];
+      const response = await env.ASSETS!.fetch(new Request(new URL(asset.path, origin)));
+      if (!response.ok) throw Error(asset.path);
+      return [cid, { cid, name: asset.path.split('/').pop()!, type: asset.type, bytes: new Uint8Array(await response.arrayBuffer()) }] as const;
+    }));
+    return Object.fromEntries(entries);
+  } catch { return null; }
+}
+
+const EXTRA_LABEL: Record<string, string> = {
+  film: 'packageDetails.rawFootage', behoerden: 'packageDetails.authorityLiaison', kontrollzone: 'packageDetails.nearAirports', schweiz: 'packageDetails.switzerland',
+};
 
 async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Promise<Response> {
   const fail = (status: number, key: string) => problem(reply, status, reply.t(key));
@@ -171,7 +213,7 @@ async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Pr
   });
 }
 
-async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: ContactMail): Promise<Response> {
+async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: ContactMail, confirmation?: ContactMail): Promise<Response> {
   const config = mailConfig(env);
   if (!config) return notConfigured(reply);
   try {
@@ -180,6 +222,10 @@ async function deliverReply(reply: Reply, env: Env, send: Deliver, mail: Contact
     // Keine SMTP-Antworten ausgeben. Nach einem Timeout kann die Mail bereits angenommen sein.
     if (error instanceof SmtpRejection) return problem(reply, 502, reply.t('contactAPI.delivery'));
     return problem(reply, 503, reply.t('contactAPI.unconfirmed'));
+  }
+  // Die Anfrage ist beim Team. Eine gescheiterte Bestätigung (Tippfehler in der Adresse, Postfach voll) ändert daran nichts.
+  if (confirmation) {
+    try { await send(config, siteName(env), confirmation); } catch { /* bewusst still: kein Versandlog */ }
   }
   return confirmed(reply, reply.kind === 'inquiry' ? crypto.randomUUID() : undefined);
 }

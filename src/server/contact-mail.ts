@@ -9,14 +9,21 @@ export interface MailEnv {
   CONTACT_FROM?: string;
   CONTACT_TO?: string;
   CONTACT_TEST_MODE?: string;
+  /** Nur im Testmodus: zusätzliche Kopie jeder Mail (Umschlagempfänger), z. B. ein per IMAP prüfbares Postfach. */
+  CONTACT_TEST_COPY?: string;
   SITE_NAME?: string;
 }
 
 export interface ContactMail {
   subject: string;
   text: string;
+  html?: string;
+  inline?: { cid: string; name: string; type: string; bytes: Uint8Array }[];
   replyTo?: { email: string; name: string };
   attachments?: { name: string; type: string; bytes: Uint8Array }[];
+  /** Empfänger statt CONTACT_TO (Eingangsbestätigung an die anfragende Person). */
+  to?: string;
+  headers?: string[];
 }
 
 export function mailConfig(env: MailEnv) {
@@ -26,9 +33,10 @@ export function mailConfig(env: MailEnv) {
   // The unprivileged local TLS sink uses 2465.
   const sink = test && host === '127.0.0.1' && port === 2465;
   if (!host || !user || !pass || !from || !to || (!sink && port !== 465 && port !== 587) || !isMailbox(from) || !isMailbox(to)) return;
-  // A test copy is an envelope recipient only. Avoid duplicate RCPT when both addresses are the same.
-  const recipients = test && from.toLowerCase() !== to.toLowerCase() ? [to, from] : [to];
-  return { host, port, user, pass, from, to, recipients, test };
+  // Testkopie nur an ein ausdrücklich genanntes Postfach (nie an den Absender: das ist in Produktion FlyingStars' eigenes
+  // Postfach). Nur Umschlagempfänger, kein doppeltes RCPT.
+  const copy = test && isMailbox(env.CONTACT_TEST_COPY) ? env.CONTACT_TEST_COPY! : '';
+  return { host, port, user, pass, from, to, copy, recipients: copy && copy.toLowerCase() !== to.toLowerCase() ? [to, copy] : [to], test };
 }
 
 export type Deliver = (config: NonNullable<ReturnType<typeof mailConfig>>, site: string, mail: ContactMail) => Promise<void>;
@@ -36,11 +44,14 @@ export type Deliver = (config: NonNullable<ReturnType<typeof mailConfig>>, site:
 export const deliver: Deliver = async (config, site, mail) => {
   // @ts-ignore Cloudflare Pages supplies this built-in module at runtime.
   const { connect } = await import('cloudflare:sockets');
+  // Testmodus: auch die Bestätigung geht an CONTACT_TO, nie an eine eingetippte Adresse (die Preview ist öffentlich).
+  const to = config.test ? config.to : (mail.to ?? config.to);
+  const recipients = [to, ...(config.copy && config.copy.toLowerCase() !== to.toLowerCase() ? [config.copy] : [])];
   const message = buildMime({
     ...mail,
     subject: config.test ? `[Test FlyingStars-Formular] ${mail.subject}` : mail.subject,
     from: { email: config.from, name: site },
-    to: config.to,
+    to,
   });
-  await sendSmtp(connect, config, message);
+  await sendSmtp(connect, { ...config, recipients }, message);
 };

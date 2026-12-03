@@ -47,7 +47,18 @@ function address({ email, name }) {
   return name ? `${quotedName(name)} <${email}>` : `<${email}>`;
 }
 
-export function buildMime({ from, to, replyTo, subject, text, attachments = [] }) {
+const CID = /^[a-z0-9_]{1,40}$/;
+const boundaryFor = (kind) => `flyingstars-${kind}-${crypto.randomUUID()}`;
+/** Teil mit eigenen Kopfzeilen; `lines` sind die Kopfzeilen, danach Leerzeile und Inhalt. */
+const part = (boundary, lines) => [`--${boundary}`, ...lines];
+const multipart = (type, boundary, parts) => [`Content-Type: multipart/${type}; boundary="${boundary}"`, '', ...parts.flat(), `--${boundary}--`];
+
+/**
+ * Baut die Nachricht. Nur Text: text/plain. Mit `html`: multipart/alternative (Text + HTML), mit `inline` (Bilder,
+ * im HTML als cid:<id>) darum multipart/related, mit `attachments` außen multipart/mixed. `headers`: zusätzliche,
+ * bereits gültige ASCII-Kopfzeilen (z. B. Auto-Submitted).
+ */
+export function buildMime({ from, to, replyTo, subject, text, html, inline = [], attachments = [], headers: extra = [] }) {
   const headers = [
     `From: ${address(from)}`,
     `To: ${address({ email: to })}`,
@@ -56,24 +67,38 @@ export function buildMime({ from, to, replyTo, subject, text, attachments = [] }
     `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
     `Message-ID: <${crypto.randomUUID()}@${from.email.split('@')[1]}>`,
     'MIME-Version: 1.0',
+    ...extra.filter((line) => /^[A-Za-z-]+: [\x20-\x7e]+$/.test(line)),
   ];
-  const body = [
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: quoted-printable',
-    '',
-    quotedPrintable(text),
-  ];
+  const plain = ['Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: quoted-printable', '', quotedPrintable(text)];
+  let body = plain;
+  if (html) {
+    const alt = boundaryFor('alt');
+    body = multipart('alternative', alt, [
+      part(alt, plain),
+      part(alt, ['Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: quoted-printable', '', quotedPrintable(html)]),
+    ]);
+    if (inline.length) {
+      const rel = boundaryFor('rel');
+      body = multipart('related', rel, [
+        part(rel, body),
+        ...inline.map(({ cid, name, type, bytes }) => {
+          if (!CID.test(cid) || !/^image\/(png|gif|jpeg)$/.test(type)) throw Error('Invalid inline image');
+          return part(rel, [`Content-Type: ${type}`, `Content-ID: <${cid}>`, `Content-Disposition: inline; filename="${name ?? cid}"`, 'Content-Transfer-Encoding: base64', '', wrapBase64(bytes)]);
+        }),
+      ]);
+    }
+  }
   if (!attachments.length) return [...headers, ...body, ''].join(CRLF);
 
-  const boundary = `flyingstars-${crypto.randomUUID()}`;
+  const mixed = boundaryFor('mixed');
   return [
-    ...headers, `Content-Type: multipart/mixed; boundary="${boundary}"`, '',
-    `--${boundary}`, ...body,
-    ...attachments.flatMap(({ name, type, bytes }) => [
-      `--${boundary}`, `Content-Type: ${type}`,
-      `Content-Disposition: attachment; filename="${name}"`,
-      'Content-Transfer-Encoding: base64', '', wrapBase64(bytes),
+    ...headers,
+    ...multipart('mixed', mixed, [
+      part(mixed, body),
+      ...attachments.map(({ name, type, bytes }) => part(mixed, [
+        `Content-Type: ${type}`, `Content-Disposition: attachment; filename="${name}"`, 'Content-Transfer-Encoding: base64', '', wrapBase64(bytes),
+      ])),
     ]),
-    `--${boundary}--`, '',
+    '',
   ].join(CRLF);
 }

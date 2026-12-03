@@ -429,6 +429,146 @@
     "en": "The show as an animation, rebuilt from the show film, {n} pictures in sequence: {list}.",
     "nl": "De show als animatie, nagebouwd uit de showfilm, {n} beelden na elkaar: {list}."
   },
+  "mail.confirm.subject": {
+    "de": "Eure Anfrage bei FlyingStars",
+    "en": "Your enquiry with FlyingStars",
+    "nl": "Jullie aanvraag bij FlyingStars"
+  },
+  "mail.confirm.preheader": {
+    "de": "Danke! Wir melden uns innerhalb von maximal 48 Stunden bei euch zurück.",
+    "en": "Thank you! We will get back to you within 48 hours at the latest.",
+    "nl": "Bedankt! We nemen binnen uiterlijk 48 uur contact met jullie op."
+  },
+  "mail.confirm.kicker": {
+    "de": "Eure Anfrage",
+    "en": "Your enquiry",
+    "nl": "Jullie aanvraag"
+  },
+  "mail.confirm.headline": {
+    "de": "Chopper freut sich darauf, euch *kennenzulernen*!",
+    "en": "Chopper is looking forward to *meeting you*!",
+    "nl": "Chopper kijkt ernaar uit om jullie te *leren kennen*!"
+  },
+  "mail.confirm.chopperAlt": {
+    "de": "Chopper, unser Bürohund, als Drohnenformation mit Propeller",
+    "en": "Chopper, our office dog, as a drone formation with a propeller",
+    "nl": "Chopper, onze kantoorhond, als droneformatie met propeller"
+  },
+  "mail.confirm.greeting": {
+    "de": "Hallo {name}, danke für eure Anfrage!",
+    "en": "Hi {name}, thank you for your enquiry!",
+    "nl": "Hallo {name}, bedankt voor jullie aanvraag!"
+  },
+  "mail.confirm.greetingNoName": {
+    "de": "Danke für eure Anfrage!",
+    "en": "Thank you for your enquiry!",
+    "nl": "Bedankt voor jullie aanvraag!"
+  },
+  "mail.confirm.text": {
+    "de": "Wir haben sie erhalten und melden uns innerhalb von maximal 48 Stunden bei euch zurück.",
+    "en": "We've received it and will get back to you within 48 hours at the latest.",
+    "nl": "We hebben hem ontvangen en nemen binnen uiterlijk 48 uur contact met jullie op."
+  },
+  "mail.confirm.summary": {
+    "de": "Das habt ihr uns geschickt",
+    "en": "What you sent us",
+    "nl": "Dit hebben jullie ons gestuurd"
+  },
+  "mail.confirm.occasion": {
+    "de": "Anlass",
+    "en": "Occasion",
+    "nl": "Gelegenheid"
+  },
+  "mail.confirm.date": {
+    "de": "Datum",
+    "en": "Date",
+    "nl": "Datum"
+  },
+  "mail.confirm.dateOpen": {
+    "de": "noch offen",
+    "en": "not fixed yet",
+    "nl": "nog open"
+  },
+  "mail.confirm.show": {
+    "de": "Show",
+    "en": "Show",
+    "nl": "Show"
+  },
+  "mail.confirm.drones": {
+    "de": "{n} Drohnen",
+    "en": "{n} drones",
+    "nl": "{n} drones"
+  },
+  "mail.confirm.budget": {
+    "de": "Budget",
+    "en": "Budget",
+    "nl": "Budget"
+  },
+  "mail.confirm.extras": {
+    "de": "Extras",
+    "en": "Extras",
+    "nl": "Extra's"
+  },
+  "mail.confirm.receivedMessageLogo": {
+    "de": "Eure Nachricht und euer Logo sind ebenfalls bei uns angekommen.",
+    "en": "Your message and your logo have reached us as well.",
+    "nl": "Jullie bericht en jullie logo zijn ook bij ons aangekomen."
+  },
+  "mail.confirm.receivedMessage": {
+    "de": "Eure Nachricht ist ebenfalls bei uns angekommen.",
+    "en": "Your message has reached us as well.",
+    "nl": "Jullie bericht is ook bij ons aangekomen."
+  },
+  "mail.confirm.receivedLogo": {
+    "de": "Euer Logo ist ebenfalls bei uns angekommen.",
+    "en": "Your logo has reached us as well.",
+    "nl": "Jullie logo is ook bij ons aangekomen."
+  },
+  "mail.confirm.until": {
+    "de": "Bis wir uns melden",
+    "en": "Until we get back to you",
+    "nl": "Tot we contact opnemen"
+  },
+  "mail.confirm.callQ": {
+    "de": "Lieber gleich sprechen?",
+    "en": "Rather talk right away?",
+    "nl": "Liever meteen praten?"
+  },
+  "mail.confirm.callLink": {
+    "de": "Termin für ein Videogespräch wählen",
+    "en": "Pick a time for a video call",
+    "nl": "Kies een moment voor een videogesprek"
+  },
+  "mail.confirm.refsQ": {
+    "de": "Lust auf Inspiration?",
+    "en": "Looking for inspiration?",
+    "nl": "Zin in inspiratie?"
+  },
+  "mail.confirm.refsLink": {
+    "de": "Shows ansehen, die wir schon geflogen sind",
+    "en": "See shows we've already flown",
+    "nl": "Bekijk shows die we al hebben gevlogen"
+  },
+  "mail.confirm.questions": {
+    "de": "Fragen oder etwas vergessen? Antwortet einfach auf diese Mail oder ruft uns an:",
+    "en": "Questions, or forgot something? Just reply to this email or give us a call:",
+    "nl": "Vragen of iets vergeten? Beantwoord gewoon deze mail of bel ons:"
+  },
+  "mail.confirm.imprint": {
+    "de": "Impressum",
+    "en": "Legal notice",
+    "nl": "Colofon"
+  },
+  "mail.confirm.privacy": {
+    "de": "Datenschutz",
+    "en": "Privacy",
+    "nl": "Privacy"
+  },
+  "mail.confirm.why": {
+    "de": "Ihr bekommt diese Mail, weil auf {site} mit dieser Adresse eine Anfrage gestellt wurde. Wart ihr das nicht? Dann könnt ihr sie einfach ignorieren.",
+    "en": "You're receiving this email because an enquiry was made on {site} with this address. Wasn't you? Then you can simply ignore it.",
+    "nl": "Jullie ontvangen deze mail omdat er op {site} met dit adres een aanvraag is gedaan. Waren jullie dat niet? Dan kunnen jullie hem gewoon negeren."
+  },
   "casestudy.theShowIn": {
     "de": "Die Show in",
     "en": "The show in",

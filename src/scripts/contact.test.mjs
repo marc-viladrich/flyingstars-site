@@ -18,13 +18,21 @@ test('Versand minimiert Metadaten und schickt nur die benötigten Maildaten', as
   const response = await post(request({ 'form-duration': '2500', website: '', unbekannt: 'nicht weiterleiten' }, { 'cf-connecting-ip': '192.0.2.1' }), env, send);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.equal(calls.length, 1);
+  // Zwei Mails: Benachrichtigung ans Team, danach die Eingangsbestätigung an die anfragende Person
+  assert.equal(calls.length, 2);
   const { config, mail: payload } = calls[0];
   assert.equal(payload.replyTo.email, fields.email);
   assert.equal(config.to, env.CONTACT_TO);
-  assert.equal(payload.subject, 'Anfrage über FlyingStars');
+  assert.equal(payload.to, undefined);
+  assert.match(payload.subject, /^Neue Anfrage · /);
   assert.ok(payload.text.includes(fields.message));
-  for (const excluded of ['192.0.2.1', 'form-duration', 'website', 'nicht weiterleiten']) assert.ok(!JSON.stringify(payload).includes(excluded));
+  const confirmation = calls[1].mail;
+  assert.equal(confirmation.to, fields.email);
+  assert.equal(confirmation.subject, 'Eure Anfrage bei FlyingStars');
+  assert.ok(confirmation.headers.includes('Auto-Submitted: auto-replied'));
+  // Bestätigung gibt keinen Freitext zurück (Missbrauch als Versandweg für fremden Text)
+  for (const freeText of [fields.message, fields.ort]) assert.ok(!JSON.stringify(confirmation).includes(freeText), freeText);
+  for (const excluded of ['192.0.2.1', 'form-duration', 'website', 'nicht weiterleiten']) assert.ok(!JSON.stringify(calls).includes(excluded));
 });
 
 test('Honeypot, Vorschau und No-JS senden ohne Konfiguration keine Mail', async t => {
