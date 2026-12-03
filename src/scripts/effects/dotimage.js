@@ -40,9 +40,18 @@ export function coverCrop(nw, nh, W, H, cols, rows, step, pos = { x: 0.5, y: 0.5
   return { sx: rx + gx / k, sy: ry + gy / k, sw: (cols * step) / k, sh: (rows * step) / k, k, rx, ry, gx, gy };
 }
 
+// WebKit zeichnet beim ImageBitmap keinen Ausschnitt, der über seine Kanten reicht. Das Raster darf überstehen.
+// Die Bildkante wird deshalb vor drawImage abgeschnitten. Der Zielausschnitt behält seine Lage und Skalierung.
+export function clipSample({ sx, sy, sw, sh }, width, height, tw, th) {
+  const x = Math.max(0, sx), y = Math.max(0, sy);
+  const w = Math.max(0, Math.min(width, sx + sw) - x), h = Math.max(0, Math.min(height, sy + sh) - y);
+  const scaleX = tw / sw, scaleY = th / sh;
+  return [x, y, w, h, (x - sx) * scaleX, (y - sy) * scaleY, w * scaleX, h * scaleY];
+}
+
 // 18.11.2026 (Long Task an der Grenze warum-drohnen → projekte, Chromium 4×: eine Karte kostete am Stück 60–75 ms): der
 // Aufbau als Folge kleiner Schritte. buildLayers() läuft sie wie bisher in einem Zug durch (erster Hover vor dem Leerlauf),
-// prepare() verteilt sie auf Leerlauf-Tasks von höchstens etwa 8 ms. Das Ergebnis ist in beiden Fällen dasselbe.
+// prepare() verteilt sie auf kurze Leerlauf-Tasks. Das Ergebnis ist in beiden Fällen dasselbe.
 function buildLayers(img, W, H, step, pos) {
   const it = layerSteps(img, W, H, step, pos);
   let r = it.next();
@@ -53,13 +62,12 @@ function* layerSteps(img, W, H, step, pos = { x: 0.5, y: 0.5 }) {
   // Raster immer mindestens so groß wie der Rahmen (aufgerundet, mittig, Überstand wird abgeschnitten). Abgerundet blieb
   // ein dunkler Rand von bis zu einer Zelle, und beim Zurückwechseln aufs Foto „schnappte“ das Bild (Marc, 31.10.2026, Team)
   const cols = Math.max(1, Math.ceil(W / step)), rows = Math.max(1, Math.ceil(H / step));
-  // Bild im Seitenverhältnis des Rahmens (object-fit: cover) abtasten. img ist hier immer eine eigene Kopie ohne srcset
-  // (source() unten): naturalWidth sind dann echte Bildpixel, also derselbe Maßstab, in dem drawImage ausschneidet.
-  const { sx, sy, sw, sh } = coverCrop(img.naturalWidth, img.naturalHeight, W, H, cols, rows, step, pos);
+  // Die Quelle ist ein Bitmap mit echten Bildpixeln, unabhängig von der für srcset gewählten Dichte.
+  const crop = coverCrop(img.width, img.height, W, H, cols, rows, step, pos);
   // 4× feiner abtasten und je Zelle das hellste Pixel nehmen: Drohnen und Stadtlichter bleiben Lichter
   const F = 4, t = document.createElement('canvas'); t.width = cols * F; t.height = rows * F;
   const tg = t.getContext('2d', { willReadFrequently: true });
-  tg.drawImage(img, sx, sy, sw, sh, 0, 0, cols * F, rows * F);
+  tg.drawImage(img, ...clipSample(crop, img.width, img.height, t.width, t.height));
   const px = tg.getImageData(0, 0, cols * F, rows * F).data, TW = cols * F;
   yield;
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
@@ -103,6 +111,22 @@ function* layerSteps(img, W, H, step, pos = { x: 0.5, y: 0.5 }) {
   return { bands, halo };
 }
 
+// WebKit ohne requestIdleCallback: Alle Karten teilen sich den Leerlauf zwischen zwei Frames.
+const pendingLayers = [];
+function nextLayerTask() {
+  requestAnimationFrame(() => setTimeout(() => {
+    try { pendingLayers[0](); }
+    finally {
+      pendingLayers.shift();
+      if (pendingLayers.length) nextLayerTask();
+    }
+  }, 0));
+}
+const idle = typeof requestIdleCallback === 'function' ? requestIdleCallback : (work) => {
+  pendingLayers.push(work);
+  if (pendingLayers.length === 1) nextLayerTask();
+};
+
 // Bei Bildern mit srcset meldet naturalWidth die Größe geteilt durch die gewählte Pixeldichte (z. B. 331 statt 640 px),
 // drawImage schneidet aber in echten Bildpixeln aus. Mit diesen Maßen abgetastet landete ein vergrößerter Ausschnitt
 // oben links auf der Karte, je nach Fensterbreite stärker (Marc, 31.10.2026). Deshalb tasten wir eine Kopie der
@@ -110,11 +134,21 @@ function* layerSteps(img, W, H, step, pos = { x: 0.5, y: 0.5 }) {
 function source(img) {
   const url = img.currentSrc || img.src;
   if (img.__dotSrc?.url === url) return img.__dotSrc;
+  img.__dotSrc?.bitmap?.close();
   const copy = new Image(); copy.decoding = 'async'; copy.src = url;
-  const entry = img.__dotSrc = { url, copy, ok: false };
-  const done = () => { entry.ok = copy.naturalWidth > 0; };
-  if (copy.complete) done(); else copy.addEventListener('load', done, { once: true });
+  // Ein Image kann nach decode() beim ersten Canvas-Zugriff erneut dekodieren. Das Bitmap hält die Pixel bereit.
+  const entry = img.__dotSrc = { url, bitmap: null, decoded: null };
+  entry.decoded = copy.decode().then(() => createImageBitmap(copy)).then((bitmap) => {
+    if (img.__dotSrc === entry) entry.bitmap = bitmap;
+    else bitmap.close();
+  }, () => {});
   return entry;
+}
+
+function release(img, src) {
+  if (img.__dotSrc === src) delete img.__dotSrc;
+  src.bitmap?.close();
+  src.bitmap = null;
 }
 
 const IN = 0.7, OUT = 0.45; // Sekunden für Welle hin und zurück (Marc, 31.10.2026: „gerne ein ganzes Stück schneller“)
@@ -134,13 +168,23 @@ export function dotImage(wrap, { step = 8 } = {}) {
   // weiche Lichtpunkte brauchen keine Retina-Auflösung: 1× halbiert die Pixelarbeit je Frame
   let base, layers = null, p = 0, target = 0, raf = 0, last = 0, W = 0, H = 0, T = 0, amp = 0, slow = 0, calm = false;
   let built = '';
-  const size = () => { W = wrap.clientWidth; H = wrap.clientHeight; cv.width = W; cv.height = H; layers = null; if (p > 0 && ready()) draw(); };
+  const size = () => {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (W === w && H === h) return;
+    W = w; H = h; cv.width = W; cv.height = H; layers = null;
+    if (p > 0) {
+      if (ready()) draw();
+      else { img.style.opacity = ''; go(target); }
+    }
+  };
   const ready = () => {
     if (!img.complete || !img.naturalWidth || !W) return null;
+    const pos = objectPos(img), key = `${img.currentSrc || img.src}|${pos.x}|${pos.y}`;
+    if (layers && built === key) return layers;
     const src = source(img);
-    if (!src.ok) { src.copy.addEventListener('load', () => { src.ok = true; if (target) go(target); }, { once: true }); return null; }
-    const pos = objectPos(img), key = `${src.url}|${pos.x}|${pos.y}`;
-    if (!layers || built !== key) { layers = buildLayers(src.copy, W, H, step, pos); built = key; }
+    if (!src.bitmap) return null;
+    layers = buildLayers(src.bitmap, W, H, step, pos); built = key;
+    release(img, src);
     return layers;
   };
 
@@ -170,7 +214,7 @@ export function dotImage(wrap, { step = 8 } = {}) {
     // Glüh-Stärke gleitet: erst wenn das Bild fertig gezeichnet ist, weich hoch; beim Verlassen weich runter
     const want = target === 1 && p === 1 && !calm ? 0.2 : 0;
     amp += (want - amp) * Math.min(1, dt * 1.2);
-    draw();
+    if (layers) draw();
     // Sicherung für Geräte ohne Grafikbeschleunigung: dauerhaft langsame Frames → Bild bleibt ruhig stehen
     slow = slow * 0.9 + (dt > 0.034 ? 0.1 : 0); if (slow > 0.35) calm = true;
     const busy = p !== target || amp > 0.002 || (target === 1 && !calm && !still());
@@ -179,35 +223,42 @@ export function dotImage(wrap, { step = 8 } = {}) {
   const go = t => {
     target = t;
     if (reduceMotion() || motionPaused()) return;
-    if (!ready()) return;
+    if (!ready()) {
+      if (target && W && img.complete && img.naturalWidth) {
+        const src = source(img);
+        void src.decoded.then(() => { if (src.bitmap && target && img.__dotSrc === src) go(target); });
+      }
+      return;
+    }
     if (!raf) raf = requestAnimationFrame(tick);
   };
   // Reveal auf Touch-Geräten: Bilder, die beim Laden schon im Bild sind, bleiben einfach Foto. Alle anderen sind bis
   // zum Erscheinen verborgen (.dot-pending); beim Hereinscrollen zeichnet eine Lichtpunkt-Welle das Bild, das kurz
   // glüht und dann zum Foto wird. Sicherung: Kommt das Bild nicht rechtzeitig, erscheint nach 250 ms einfach das Foto.
   // Ebenen im Leerlauf vorbereiten, sobald das Bild in der Nähe ist: der erste Hover bzw. Reveal startet ohne Wartezeit
-  const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
-  /** Ebenen in Stücken vorbereiten (je Leerlauf höchstens etwa 8 ms); ändert sich die Größe unterwegs, gilt das Ergebnis nicht. */
-  function prepareLayers() {
+  /** Ebenen in kurzen Leerlaufaufgaben vorbereiten; bei neuer Größe oder Bildquelle verfällt das Ergebnis. */
+  function prepareLayers(deadline) {
     if (layers || !img.complete || !img.naturalWidth || !W) return;
     const src = source(img);
-    if (!src.ok) { src.copy.addEventListener('load', () => { src.ok = true; idle(prepareLayers); }, { once: true }); return; }
-    const pos = objectPos(img), key = `${src.url}|${pos.x}|${pos.y}`, w = W, h = H, it = layerSteps(src.copy, w, h, step, pos);
-    const run = () => {
-      if (layers || w !== W || h !== H) return; // inzwischen synchron gebaut (Hover) oder neue Größe
+    if (!src.bitmap) { void src.decoded.then(() => { if (src.bitmap) idle(prepareLayers); }); return; }
+    const pos = objectPos(img), key = `${src.url}|${pos.x}|${pos.y}`, w = W, h = H, it = layerSteps(src.bitmap, w, h, step, pos);
+    const run = (deadline) => {
+      if (layers || !src.bitmap) return;
+      if (src.url !== (img.currentSrc || img.src)) { release(img, src); return; }
+      if (w !== W || h !== H) { idle(prepareLayers); return; }
       const t = performance.now();
-      let r = it.next();
-      while (!r.done && performance.now() - t < 8) r = it.next();
-      if (!r.done) { setTimeout(run, 0); return; }
-      layers = r.value; built = key;
+      let r;
+      do { r = it.next(); } while (!r.done && performance.now() - t < 4 && (!deadline || deadline.timeRemaining() > 1));
+      if (!r.done) { idle(run); return; }
+      layers = r.value; built = key; release(img, src);
     };
-    run();
+    run(deadline);
   }
   function prepare() {
     new IntersectionObserver((es, o) => {
       if (!es[0].isIntersecting) return; o.disconnect();
       if (img.loading === 'lazy') img.loading = 'eager';
-      const prep = () => idle(() => { source(img); idle(prepareLayers); });
+      const prep = () => idle(prepareLayers);
       if (img.complete) prep(); else img.addEventListener('load', prep, { once: true });
     }, { rootMargin: '600px' }).observe(wrap);
   }

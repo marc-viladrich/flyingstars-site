@@ -21,6 +21,7 @@ import { evenSubset } from '../show-geometry.js';
 import { textFormationAsync } from '../text-formation.js';
 import { INTRO_HOLD, introTexts, SKY, skyDate, START_COUNT } from './himmel-texte.js';
 import { FORM_OCCASION, HIMMEL_MOTIFS, occasionMotif } from './anlass-motiv.js';
+import { LED_CLIP, LED_FACE_T } from './led-display.js';
 import { ORB_SHAPES, orbView, ORB_STILL_T } from '../orb-shapes.js';
 import PACKAGES from '../../content/show-packages.json';
 
@@ -43,7 +44,7 @@ interface SlotDef { sel: string; place: Place; spec: Spec | ((host: HTMLElement)
 interface Folge { ready: Promise<void>; canEnter(): boolean; place(box: Box): unknown; enter(box: Box): { pts: number[][]; radius: number } | null; peek(): number[][]; play(): void; leave(): number[][]; hide(): void }
 export type FolgeLoader = (canvas: HTMLCanvasElement, burst: number[][], variant?: 'himmel' | FormFolge) => Promise<Folge>;
 /** Show-Folge einer Bühne: f sobald gebaut, burst das Bild, als das der Schwarm anfliegt (Blüte, Torus). */
-interface FolgeSlot { f: Folge | null; burst: Scene | null }
+interface FolgeSlot { f: Folge | null; burst: Scene | null; still?: Scene }
 /** fol: die Folge von #warum-drohnen; fols: die Folgen des Formulars je Art (3D+ form, „Weiß ich noch nicht“ led). */
 interface Slot { def: SlotDef; host: HTMLElement; bounds?: Box; box: Box; scene: Scene | null; want: string; spec: Spec; first: Spec; seqAt: number; own: HTMLElement | null; turned: boolean; heldAt: number; fol?: FolgeSlot; fols?: Partial<Record<FormFolge, FolgeSlot>> }
 type FormFolge = 'form' | 'led';
@@ -93,14 +94,7 @@ type Motif = { dimension: string; base?: string; variants: Array<{ id: string; p
 /** Katalogmotive, dazu die vorberechneten Motive des Himmels (Kölner Dom für Gemeinden, anlass-motiv.js). */
 const MOTIFS: Record<string, Motif> = { ...(catalog as unknown as { motifs: Record<string, Motif> }).motifs, ...(HIMMEL_MOTIFS as Record<string, Motif>) };
 const scenes = new Map<string, Promise<Scene>>();
-/**
- * „Weiß ich noch nicht“ (Formular Runde 8, Marc 03.12.2026: „nicht der Drachenkopf … das LED-Display aus der Frühlingsfest-Show:
- * 3, 2, 1, dann das Gesicht, dann der Schriftzug FlyingStars“): derselbe Ausschnitt der echten Showspuren wie die Folge
- * (scenes/showclip.js, public/media/szenen/showclips/fs-led-321.fsb, Triple Z 209–226,75 s). panel: das Display, wie es vor
- * der Drei steht (jede Drohne an ihrem Platz in ihrer ersten Farbe), dort übergibt der Schwarm an die Folge; face: das
- * Gesicht, das Standbild bei reduzierter Bewegung und bis die Folge geladen ist.
- */
-export const LED_CLIP = 'fs-led-321', LED_FACE_T = 6.5;
+// Derselbe frontale Ausschnitt wie in der Folge. Im Stand oder bis zur Übergabe ist das Gesicht zu sehen.
 let ledScenes: Promise<{ panel: Scene; face: Scene }> | null = null;
 function ledLoad() {
   ledScenes ??= (async () => {
@@ -255,7 +249,7 @@ const NONE: Box = { x: 0, y: 0, w: 0, h: 0 };
 const HEAD = '.sec-head, .intro, .faq-intro';
 function measure(slot: Slot): void {
   const { host, def } = slot, wide = innerWidth >= DESK;
-  if (def.place === 'form') { const b = page(slot.own!); slot.box = { x: b.x + 20, y: b.y + 18, w: b.w - 40, h: b.h - 36 }; return; }
+  if (def.place === 'form') { const b = slot.bounds!; slot.box = { x: b.x + 20, y: b.y + 18, w: b.w - 40, h: b.h - 36 }; return; }
   if (def.folge) { slot.box = folgeBox(host, wide); return; }
   // Kopf der Section: der Section-Kopf, sonst (einspaltiger Text ohne Kopf-Komponente) die ganze Section
   const head = host.querySelector<HTMLElement>(HEAD) ?? host;
@@ -349,6 +343,8 @@ class Himmel {
   tx = new Float32Array(N); ty = new Float32Array(N); tz = new Float32Array(N);
   t0 = 0; dur = 1; kind: 'cloud' | 'rise' | 'none' = 'none'; arrived = 0; born = false;
   raf = 0; spin = 0; last = 0;
+  layoutDirty = true; forceLayout = true;
+  pageHeight = 0; pageWidth = 0;
   // Zeiger (Bildschirmkoordinaten) und je Drohne Versatz + Tempo der Verdrängung (Feder wie in der Nachhaltigkeits-Scrollstory)
   ptr: { x: number; y: number } | null = null; ox = new Float32Array(N); oy = new Float32Array(N); ovx = new Float32Array(N); ovy = new Float32Array(N);
   dir = 1; sy = 0;
@@ -362,7 +358,7 @@ class Himmel {
 
   constructor(defs: SlotDef[], loadFolge?: FolgeLoader) {
     this.layer.className = 'hm-layer'; this.layer.setAttribute('aria-hidden', 'true');
-    for (const f of [this.fly, this.stand]) { f.cv.style.left = '0'; f.cv.style.top = '0'; f.cv.style.visibility = 'hidden'; this.layer.append(f.cv); }
+    for (const f of [this.fly, this.stand]) { f.cv.style.left = '0'; f.cv.style.top = '0'; f.cv.hidden = true; f.cv.style.visibility = 'hidden'; this.layer.append(f.cv); }
     document.body.append(this.layer);
     for (const def of defs) {
       const host = document.querySelector<HTMLElement>(def.sel); if (!host || (def.when && !def.when(host))) continue;
@@ -393,14 +389,13 @@ class Himmel {
       }
     }), { rootMargin: '120% 0px' });
     for (const slot of this.slots) near.observe(slot.host);
-    const refresh = () => { this.layout(true); };
-    // Body-Änderungen können Bühnen verschieben. Ein Akkordeon unterhalb der Bühnen ändert ihre Geometrie nicht.
-    // Wird die Seite kürzer, verankert der nächste Frame die Fläche neu (anchor), damit sie nicht über den Footer ragt
-    const sizes = new ResizeObserver(() => { this.layout(); this.kick(); });
+    const refresh = () => { this.forceLayout = true; this.invalidateLayout(); };
+    // Der Observer sammelt Änderungen. Bühne und Seitenende erst im nächsten Frame gemeinsam lesen.
+    const sizes = new ResizeObserver(() => this.invalidateLayout());
     sizes.observe(document.body);
-    for (const { host } of this.slots) sizes.observe(host);
+    for (const slot of this.slots) sizes.observe(slot.def.place === 'form' ? slot.own! : slot.host);
     this.sy = scrollY;
-    addEventListener('scroll', () => { const dy = scrollY - this.sy; if (Math.abs(dy) > 4) { this.dir = dy > 0 ? 1 : -1; this.sy = scrollY; } this.kick(); }, { passive: true });
+    addEventListener('scroll', () => this.kick(), { passive: true });
     addEventListener('resize', refresh, { passive: true });
     // Zeiger verdrängt die Drohnen im Raum, eine Feder holt sie weich zurück (Runde 5, Marc: das Aufleuchten wirkte „cheap“;
     // dieselbe Mechanik wie die Punktwolke der Nachhaltigkeits-Scrollstory, effects/eco-scrolly.js). Licht bleibt, wie es ist.
@@ -422,7 +417,7 @@ class Himmel {
     const fs = this.slots.find((s) => s.def.folge);
     if (fs && loadFolge) this.loadFolge(fs, loadFolge);
     this.frame = this.frame.bind(this);
-    this.layout(true);
+    this.kick();
   }
   /** Die Show-Folge laden, sobald ihre Section näher als zwei Bildschirmhöhen ist (die Engine des Konfigurators ist groß). */
   loadFolge(slot: Slot, createFolge: FolgeLoader) {
@@ -452,7 +447,7 @@ class Himmel {
     const loader = this.loader ?? (async (cv: HTMLCanvasElement, burst: number[][], v?: 'himmel' | FormFolge) => (await import('./folge-laden')).loadFolge(cv, burst, v));
     if (variant === 'led') {
       // Übergabebild ist das erste Bild des Ausschnitts selbst (folge.js, handover „first“); der Schwarm braucht nur Farben
-      void ledLoad().then((s) => { fs.burst = s.panel; this.kick(); }).catch(() => {});
+      void ledLoad().then((s) => { fs.burst = s.panel; fs.still = s.face; this.kick(); }).catch(() => {});
       this.startFolge(fs, slot, loader, [], 'led');
       return;
     }
@@ -478,10 +473,18 @@ class Himmel {
     this.last = 0; this.kick();
   }
 
-  layout(force = false) {
-    const old = this.active?.box;
+  invalidateLayout() { this.layoutDirty = true; this.kick(); }
+
+  layout() {
+    this.layoutDirty = false;
+    const force = this.forceLayout, old = this.active?.box;
+    this.forceLayout = false;
+    // scrollHeight würde die absolut positionierten Zeichenflächen als Seiteninhalt mitzählen.
+    this.pageHeight = Math.max(document.body.offsetHeight, innerHeight);
+    this.pageWidth = html().clientWidth;
     // Erst alle Außenmaße lesen. measure() kann für eine Bühne Platz im Seitenfluss ein- oder ausblenden.
-    const bounds = this.slots.map((slot) => page(slot.host));
+    // Beim Formular zählt das Himmelsfenster. Seine Feldsätze, Extras und der Spam-Schutz liegen darunter.
+    const bounds = this.slots.map((slot) => page(slot.def.place === 'form' ? slot.own! : slot.host));
     let redraw = force;
     for (const [i, slot] of this.slots.entries()) {
       const next = bounds[i], prev = slot.bounds, before = slot.box;
@@ -508,8 +511,7 @@ class Himmel {
       const dx = this.active.box.x + this.active.box.w / 2 - (old.x + old.w / 2), dy = this.active.box.y + this.active.box.h / 2 - (old.y + old.h / 2);
       if (dx || dy) for (let i = 0; i < N; i++) { this.x[i] += dx; this.y[i] += dy; this.fx[i] += dx; this.fy[i] += dy; this.mx[i] += dx; this.my[i] += dy; }
     }
-    this.fly.H = 0; this.stand.H = 0; this.last = 0; // Flächen neu ankern (angelegt wird nur bei neuer Pixelgröße)
-    this.kick();
+    this.last = 0;
   }
 
   /** Zeichenfläche wählen und in Seitenkoordinaten ankern. Flug (wide): ein Fenster von 1,7 Bildschirmhöhen über die ganze
@@ -517,10 +519,7 @@ class Himmel {
    *  heißt nur transform; neu angelegt wird eine Fläche allein bei neuer Pixelgröße. crisp: auch die Flugfläche in voller
    *  Pixeldichte (stehende Fassung bei Pause und reduzierter Bewegung). */
   anchor(wide = true, crisp = false): boolean {
-    // Seitenlänge aus dem Fluss (body), nicht aus scrollHeight: scrollHeight zählt die eigene Fläche mit. Wurde die Seite beim
-    // schnellen Scrollen kürzer (Inhalte darüber ändern ihre Höhe), hielt die Fläche das Dokument sonst bis zu 500 px über den
-    // Footer hinaus offen, ohne je zurückzugehen (Marc, 03.12.2026: „über den Footer hinaus scrollen“, WebKit gemessen 477 px).
-    const vh = innerHeight, w = html().clientWidth, doc = Math.max(document.body.offsetHeight, vh), full = Math.min(1.5, devicePixelRatio || 1);
+    const vh = innerHeight, w = this.pageWidth, doc = this.pageHeight, full = Math.min(1.5, devicePixelRatio || 1);
     const a = this.active?.box;
     const f = !wide && a && a.w ? this.stand : this.fly, prev = this.sf;
     let L: number, T: number, W: number, H: number;
@@ -530,7 +529,7 @@ class Himmel {
     } else {
       H = Math.min(doc, Math.round(vh * 1.7)); W = w; L = 0;
       const near = scrollY < f.top + vh * 0.06 || scrollY + vh > f.top + f.H - vh * 0.06;
-      T = f.H === H && !near ? f.top : Math.round(clamp(scrollY - (H - vh) / 2, 0, doc - H));
+      T = f.H === H && !near && f.top + H <= doc ? f.top : Math.round(clamp(scrollY - (H - vh) / 2, 0, doc - H));
     }
     if (f === prev && f.left === L && f.top === T && f.W === W && f.H === H && f.d === d) return false;
     const pw = Math.round(W * d), ph = Math.round(H * d), st = f.cv.style;
@@ -543,8 +542,9 @@ class Himmel {
     if (f !== prev) {
       // Wechsel der Fläche: die andere leeren und verstecken (kein Neuanlegen)
       prev.g.setTransform(1, 0, 0, 1, 0, 0); prev.g.clearRect(0, 0, prev.pw, prev.ph); prev.dirty = null; prev.cv.style.visibility = 'hidden';
+      f.cv.hidden = false; prev.cv.hidden = true;
       st.visibility = 'visible'; this.sf = f;
-    } else st.visibility = 'visible';
+    } else { f.cv.hidden = false; st.visibility = 'visible'; }
     return true;
   }
 
@@ -654,6 +654,9 @@ class Himmel {
   frame(now: number) {
     this.raf = 0;
     if (document.hidden) return;
+    const y = scrollY, dy = y - this.sy;
+    if (Math.abs(dy) > 4) { this.dir = dy > 0 ? 1 : -1; this.sy = y; }
+    if (this.layoutDirty) this.layout();
     const stop = still();
     if (stop) {
       const f = this.handedFol ?? folOf(this.active)?.f;
@@ -712,7 +715,7 @@ class Himmel {
     const K = 5, C = 2 * Math.sqrt(K), reach = clamp(Math.min(slot.box.w, slot.box.h) * 0.32, 44, 84), most = reach * 0.3, push = 1600 * (reach / 84), lim = most * 1.2;
     for (let i = 0; i < N; i++) {
       // Figuren der Pakete zeigen ihre Tiefe im Licht wie auf den Paketkarten (hinten matt), sonst kaum Unterschied
-      const lit = i < sc.n ? (sc.orb ? 0.3 + 0.7 * (this.tz[i] + 1) / 2 : 0.86 + 0.14 * (this.tz[i] + 1) / 2) : 0;
+      const lit = sc.id === 'led-panel' && this.folPts ? this.folPts[i][2] : i < sc.n ? (sc.orb ? 0.3 + 0.7 * (this.tz[i] + 1) / 2 : 0.86 + 0.14 * (this.tz[i] + 1) / 2) : 0;
       let bright = lit;
       this.cw[i] = 1;
       if (flying) {
@@ -824,7 +827,8 @@ class Himmel {
     const { g, top, H } = this.sf;
     g.globalCompositeOperation = 'lighter';
     for (const s of this.slots) {
-      const sc = s.scene; if (!sc || !s.box.w) continue;
+      const sc = 'led' in s.spec ? s.fols?.led?.still ?? s.scene : s.scene;
+      if (!sc || !s.box.w) continue;
       if (s.box.y + s.box.h < top || s.box.y > top + H) continue;
       this.aim(s, sc);
       const rad = this.radius(s.box);

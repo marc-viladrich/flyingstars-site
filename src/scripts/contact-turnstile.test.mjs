@@ -87,3 +87,46 @@ test('retry after script load failure and after an incomplete challenge', async 
   widgets[1].callback('confirmed-token');
   assert.equal(await retry, 'confirmed-token');
 });
+
+test('back and forward reuse the widget, but back cancels a submission waiting for a token', async (t) => {
+  const { contactTurnstile, requests, widgets } = await fixture(t);
+  const check = contactTurnstile(container('site-key'), 'de');
+  check.showStep(1);
+  requests[0].onload();
+  await flushRender();
+  widgets[0].callback('valid-token');
+
+  check.showStep(0);
+  await assert.rejects(check.getToken(), /verification unavailable/);
+  check.showStep(1);
+  assert.equal(await check.getToken(), 'valid-token');
+  assert.equal(widgets.length, 1);
+
+  widgets[0]['expired-callback']();
+  const waiting = check.getToken();
+  await flushRender();
+  check.showStep(0);
+  await assert.rejects(waiting, /verification unavailable/);
+  check.showStep(1);
+  await flushRender();
+  assert.equal(widgets.length, 2);
+  assert.equal(requests.length, 1);
+});
+
+test('a failed widget retries on submit, not on step changes', async (t) => {
+  const { contactTurnstile, requests, widgets } = await fixture(t);
+  const check = contactTurnstile(container('site-key'), 'de');
+  check.showStep(1);
+  requests[0].onload();
+  await flushRender();
+  widgets[0]['error-callback']();
+  check.showStep(0);
+  check.showStep(1);
+  await flushRender();
+  assert.equal(widgets.length, 1);
+
+  const retry = check.getToken();
+  await flushRender();
+  widgets[1].callback('confirmed-token');
+  assert.equal(await retry, 'confirmed-token');
+});
