@@ -97,7 +97,7 @@
           },
           {
             "_key": "k_statia_s04_title",
-            "value": "Zwemmend zeedier"
+            "value": "Dolfijn met kwal"
           },
           {
             "_key": "k_statia_s05_title",
@@ -105,7 +105,7 @@
           },
           {
             "_key": "k_statia_s06_title",
-            "value": "Onder water"
+            "value": "Zeeschildpad"
           },
           {
             "_key": "k_statia_s07_title",
@@ -162,11 +162,12 @@
     }
   },
   "translationContractVersion": 2,
-  "translationSourceHash": "d32ae190eb8efbb376fc78415fc09c7a5c2d3de5dfb8398e7305f249eb360365",
+  "translationSourceHash": "239450771dd81b92dfc840b643699bc9bba1c1d739801845777edd11760946e8",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
+    "sourceFingerprint": "239450771dd81b92dfc840b643699bc9bba1c1d739801845777edd11760946e8",
     "fields": [
       {
         "address": "/body",
@@ -290,8 +291,8 @@
       },
       {
         "address": "/showcase/setlist/@k_statia_setlist/items/@k_statia_s04_title/value",
-        "sourceFingerprint": "148f0237fa04653d950d20154ed2e72ac0f2c70725c654630d70dbb9694b8794",
-        "targetFingerprint": "53689520178a55f2c6a4101e5def11844cbbca732eef69e741e3af6c2ad1d8f5",
+        "sourceFingerprint": "1cc119946826a6b2247079cd4118f8ea4818ddb7eb1223ef2125e994f2ec4d30",
+        "targetFingerprint": "0e41da5a074ec1cba3363c38c1ddc5568de93fb514511364cb121a0aee5f9a4e",
         "status": "reviewed"
       },
       {
@@ -302,8 +303,8 @@
       },
       {
         "address": "/showcase/setlist/@k_statia_setlist/items/@k_statia_s06_title/value",
-        "sourceFingerprint": "e93b0029ea37bb5a11a147216c09cbdf4730dd6dd4a07f6f7c967514310c18a6",
-        "targetFingerprint": "1b2e1d465b3d9cb7238e9588e32813e6e8d30b94f90ee7b7fe6336d9d3db41c6",
+        "sourceFingerprint": "3c673e7018797ce5757c4df0139bf9737a321f16379875c7499e5410bc88604a",
+        "targetFingerprint": "42ca52e8beee50514cf1b11b09c56c5f853a24c814a477459c4bf7036f6ac021",
         "status": "reviewed"
       },
       {
@@ -486,8 +487,7 @@
         "targetFingerprint": "4a6addf9d9db7cfba6d79baf8e048b2924f0dbe313e66c4f256412c53c211b19",
         "status": "reviewed"
       }
-    ],
-    "sourceFingerprint": "d32ae190eb8efbb376fc78415fc09c7a5c2d3de5dfb8398e7305f249eb360365"
+    ]
   }
 }
 ---

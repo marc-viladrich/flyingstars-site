@@ -97,7 +97,7 @@
           },
           {
             "_key": "k_statia_s04_title",
-            "value": "Swimming sea creature"
+            "value": "Dolphin and jellyfish"
           },
           {
             "_key": "k_statia_s05_title",
@@ -105,7 +105,7 @@
           },
           {
             "_key": "k_statia_s06_title",
-            "value": "Underwater"
+            "value": "Turtle"
           },
           {
             "_key": "k_statia_s07_title",
@@ -162,11 +162,12 @@
     }
   },
   "translationContractVersion": 2,
-  "translationSourceHash": "d32ae190eb8efbb376fc78415fc09c7a5c2d3de5dfb8398e7305f249eb360365",
+  "translationSourceHash": "239450771dd81b92dfc840b643699bc9bba1c1d739801845777edd11760946e8",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
+    "sourceFingerprint": "239450771dd81b92dfc840b643699bc9bba1c1d739801845777edd11760946e8",
     "fields": [
       {
         "address": "/body",
@@ -290,8 +291,8 @@
       },
       {
         "address": "/showcase/setlist/@k_statia_setlist/items/@k_statia_s04_title/value",
-        "sourceFingerprint": "148f0237fa04653d950d20154ed2e72ac0f2c70725c654630d70dbb9694b8794",
-        "targetFingerprint": "a835dbc926c2fd070f1360247504a11bd6b3294be3164245af65597694c0ef8d",
+        "sourceFingerprint": "1cc119946826a6b2247079cd4118f8ea4818ddb7eb1223ef2125e994f2ec4d30",
+        "targetFingerprint": "c3e8741fe2971eddc2bb9b1acd6db08d6dbc35582c69c3d2ef8ffbaa4ac72a3b",
         "status": "reviewed"
       },
       {
@@ -302,8 +303,8 @@
       },
       {
         "address": "/showcase/setlist/@k_statia_setlist/items/@k_statia_s06_title/value",
-        "sourceFingerprint": "e93b0029ea37bb5a11a147216c09cbdf4730dd6dd4a07f6f7c967514310c18a6",
-        "targetFingerprint": "51a33c59649490c6cc0eae61e8cf4250b4ee15d7ab22f4228a3e0781f5c98cd3",
+        "sourceFingerprint": "3c673e7018797ce5757c4df0139bf9737a321f16379875c7499e5410bc88604a",
+        "targetFingerprint": "8d8e36f4b25c8a0c827f7ee126fb9992a5140780062812c5b5b3db11de40fd53",
         "status": "reviewed"
       },
       {
@@ -486,8 +487,7 @@
         "targetFingerprint": "4a6addf9d9db7cfba6d79baf8e048b2924f0dbe313e66c4f256412c53c211b19",
         "status": "reviewed"
       }
-    ],
-    "sourceFingerprint": "d32ae190eb8efbb376fc78415fc09c7a5c2d3de5dfb8398e7305f249eb360365"
+    ]
   }
 }
 ---

@@ -97,7 +97,7 @@
           },
           {
             "_key": "k_statia_s04_title",
-            "value": "Schwimmendes Meerestier"
+            "value": "Delfin mit Qualle"
           },
           {
             "_key": "k_statia_s05_title",
@@ -105,7 +105,7 @@
           },
           {
             "_key": "k_statia_s06_title",
-            "value": "Unter Wasser"
+            "value": "Schildkröte"
           },
           {
             "_key": "k_statia_s07_title",
