@@ -2,6 +2,8 @@
    Grenzen bleiben in em der initialen Browser-Schriftgröße; min/max-Paare behalten ihren bisherigen 1px-Abstand. */
 @custom-media --compact (max-width: 40em);
 @custom-media --mobile (max-width: 43.75em);
+/* Handy quer (Runde 6, Marc: Überschrift und Show-Bühne überlagern sich): niedrige Fenster, zusammen mit (orientation: landscape) verwendet */
+@custom-media --phone-short (max-height: 31.25em);
 @custom-media --timeline-stacked (max-width: 56.25em);
 @custom-media --nav-collapsed (max-width: 62.5em);
 @custom-media --nav-expanded (min-width: 62.5625em);

@@ -419,6 +419,16 @@
     "en": "Pause animation",
     "nl": "Animatie pauzeren"
   },
+  "casestudy.seqDescriptionShow": {
+    "de": "Die Show als Animation aus den Originaldaten der Drohnen, {n} Bilder nacheinander: {list}.",
+    "en": "The show as an animation from the drones' original flight data, {n} pictures in sequence: {list}.",
+    "nl": "De show als animatie uit de originele vluchtgegevens van de drones, {n} beelden na elkaar: {list}."
+  },
+  "casestudy.seqDescriptionFilm": {
+    "de": "Die Show als Animation, nachgebaut aus dem Showfilm, {n} Bilder nacheinander: {list}.",
+    "en": "The show as an animation, rebuilt from the show film, {n} pictures in sequence: {list}.",
+    "nl": "De show als animatie, nagebouwd uit de showfilm, {n} beelden na elkaar: {list}."
+  },
   "casestudy.theShowIn": {
     "de": "Die Show in",
     "en": "The show in",
