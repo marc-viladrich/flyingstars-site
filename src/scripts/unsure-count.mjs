@@ -5,19 +5,22 @@
 // Gezählt werden echte Änderungen an Art der Show, Drohnenzahl, Budget und Extras:
 // - nur, wenn sich der Wert des Felds wirklich ändert (Pfeiltaste hoch und wieder runter sind zwei Änderungen, das
 //   change-Ereignis beim Verlassen des Felds danach keine dritte);
-// - Änderungen am selben Feld kurz hintereinander (gedrückt gehaltene Pfeiltaste, Tippen) zählen als eine;
+// - Änderungen an Drohnenzahl oder Budget kurz hintereinander (gedrückt gehaltene Pfeiltaste, Tippen) zählen als eine;
+//   jeder Klick auf eine Art oder ein Extra zählt einzeln (schnelles Durchklicken ist genau das Herumprobieren);
 // - die Vorbelegung (Adresse, Logo aus dem Konfigurator) ist der Ausgangswert und zählt nicht.
 
 /** Ab so vielen Änderungen erscheint der Hinweis (Vorgabe: 10–15). */
 export const UNSURE_AFTER = 12;
-/** Änderungen am selben Feld innerhalb dieser Zeit (ms) zählen als eine. */
+/** Änderungen an demselben Zahlenfeld innerhalb dieser Zeit (ms) zählen als eine. */
 export const UNSURE_MERGE_MS = 1200;
+/** Felder, deren Eingaben zusammengefasst werden (Tasten, Tippen); Pills zählen je Klick. */
+export const UNSURE_MERGED = ['drohnen', 'budget'];
 
 /**
- * @param {{ after?: number, merge?: number, now?: () => number }} [opts]
+ * @param {{ after?: number, merge?: number, merged?: string[], now?: () => number }} [opts]
  * @returns {{ seed(field: string, value: string): void, note(field: string, value: string): boolean, readonly count: number }}
  */
-export function unsureCounter({ after = UNSURE_AFTER, merge = UNSURE_MERGE_MS, now = () => Date.now() } = {}) {
+export function unsureCounter({ after = UNSURE_AFTER, merge = UNSURE_MERGE_MS, merged = UNSURE_MERGED, now = () => Date.now() } = {}) {
   const values = new Map();
   let count = 0, lastField = '', lastAt = -Infinity;
   return {
@@ -28,7 +31,7 @@ export function unsureCounter({ after = UNSURE_AFTER, merge = UNSURE_MERGE_MS, n
       if (values.get(field) === value) return count >= after;
       values.set(field, value);
       const t = now();
-      if (field !== lastField || t - lastAt > merge) count++;
+      if (field !== lastField || t - lastAt > merge || !merged.includes(field)) count++;
       lastField = field; lastAt = t;
       return count >= after;
     },

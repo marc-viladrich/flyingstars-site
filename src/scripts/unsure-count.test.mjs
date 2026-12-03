@@ -34,6 +34,13 @@ test('Gehaltene Pfeiltaste und Tippen zählen als eine Änderung, getrennte Vers
   assert.equal(c.count, 3);
 });
 
+test('Schnelles Durchklicken der Art-Pills und Extras zählt je Klick', () => {
+  const now = clock(), c = unsureCounter({ now });
+  for (const art of ['2d', '3d', 'story', '2d', '3d']) { now.add(150); c.note('art', art); }
+  for (const x of ['film', 'film,schweiz', 'schweiz']) { now.add(150); c.note('extras', x); }
+  assert.equal(c.count, 8);
+});
+
 test('Hinweis: kurz, Ihr-Form, in allen Sprachen', () => {
   const de = createTranslator('de');
   assert.equal(de('contactform.unsureTitle'), 'Noch unsicher?');

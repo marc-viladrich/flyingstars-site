@@ -129,6 +129,7 @@ const FORM_PIECES = {
  *  laufen sie wie dort ineinander (Rule 43: keine erfundene Bewegung). In Echtzeit (rate 1): eine Ziffer je Sekunde wie in
  *  der Show. Übergabe: Der Schwarm fliegt in das Display, wie es vor der Drei steht (handover „first“: das erste Bild des
  *  Ausschnitts, jede Drohne an ihrem Platz), dann spielt der Ausschnitt; danach über die lebendige Wolke von vorn. */
+// light 1.3 (nur diese Variante): das Gesicht ist im Original ein dunkles Violett und stand im kleinen Fenster zu matt
 const LED_PIECES = {
   display: { kind: "story", tags: [], steps: [{ build: "showclip:fs-led-321", pkg: "ODYSSEY", n: N, swing: 0, rate: 1, hold: 17.25 }] },
 };
@@ -138,7 +139,7 @@ const LED_PIECES = {
  *  bleed: das Canvas deckt genau das Fenster, Innenabstand des Fensters um das Bild, nichts ragt über seinen Rand). */
 const VARIANTS = {
   form: { n: N, pieces: FORM_PIECES, first: ["roboter", "baum", "torus"], opening: null, mixed: false, fill: 0.92, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 } },
-  led: { n: N, pieces: LED_PIECES, first: ["display"], opening: null, mixed: false, fill: 0.92, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 }, handover: "first" },
+  led: { n: N, pieces: LED_PIECES, first: ["display"], opening: null, mixed: false, fill: 0.92, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 }, handover: "first" },
   himmel: { n: N, pieces: PIECES, first: FIRST, opening: OPENING, mixed: true, fill: 0.9, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.55 } },
   indoor: { n: NI, pieces: INDOOR, first: Object.keys(INDOOR), opening: null, mixed: false, fill: 0.9, light: 1.6, cloud: { cloudTime: 0.4, cloudSpread: 0.45 } },
   eco: { n: NE, pieces: ECO, first: Object.keys(ECO), opening: null, mixed: false, fill: 0.9, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.5 } },
