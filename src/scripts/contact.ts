@@ -8,6 +8,7 @@ import { localizedHref, localeFromPath } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
 import { showBudget, type ShowArt } from '../content/show-packages';
 import { money } from '../lib/price-core.mjs';
+import { contactTurnstile } from './contact-turnstile';
 let selectPackage: ((name: string) => void) | undefined;
 export function pickPackage(name: string) { selectPackage?.(name); }
 const form = document.querySelector<HTMLFormElement>('#inquiry-form');
@@ -23,12 +24,15 @@ if (form) {
   let opened = performance.now();
   const restartTimer = () => { opened = performance.now(); started.value = ''; };
   restartTimer(); form.append(started);
+  const locale = localeFromPath(location.pathname);
+  const turnstile = contactTurnstile(form.querySelector<HTMLElement>('[data-turnstile]')!, locale);
   let step = 0;
   const show = (index: number, focus = true) => {
     step = index;
     steps.forEach((fieldset, i) => { fieldset.hidden = i !== index; });
     marks.forEach((mark, i) => mark.classList.toggle('on', i <= index));
     form.classList.toggle('is-2', index === 1);
+    turnstile?.showStep(index);
     if (focus) label.textContent = t('contact.stepValueOfValue', { v0: index + 1, v1: steps.length });
     if (focus) steps[index].querySelector<HTMLInputElement>('input,select,textarea')?.focus();
   };
@@ -66,7 +70,6 @@ if (form) {
   const artInputs = [...form.querySelectorAll<HTMLInputElement>('[name=art]')];
   const dronesInput = form.querySelector<HTMLInputElement>('[name=drohnen]')!;
   const budgetInput = form.querySelector<HTMLInputElement>('[name=budget]')!;
-  const locale = localeFromPath(location.pathname);
   const formatBudget = (amount: number) => money(amount, locale);
   let autoBudget = '';
   const chosenArt = () => artInputs.find((input) => input.checked)?.value;
@@ -139,15 +142,35 @@ if (form) {
   }
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    if (button.disabled) return;
+    if (step === 0) {
+      if (validate(steps[0])) show(1);
+      return;
+    }
     const invalid = steps.findIndex((fieldset) => !validate(fieldset));
     if (invalid >= 0) { show(invalid, false); validate(steps[invalid]); return; }
-    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     form.querySelectorAll<HTMLButtonElement>('[data-logo-inquiry] button').forEach(b => b.disabled = true);
-    button.disabled = true; button.textContent = t('contact.sending'); status.textContent = '';
+    button.disabled = true; status.textContent = '';
     try {
       await logoInquiryReady;
+      let token: string | undefined;
+      if (turnstile) {
+        status.textContent = t('contact.checkingForSpam');
+        try {
+          token = await turnstile.getToken();
+        } catch {
+          throw new SendError(t('contact.turnstileRetry'));
+        }
+      }
+      button.textContent = t('contact.sending'); status.textContent = '';
       started.value = String(Math.floor(performance.now() - opened));
       const data = new FormData(form); logoInquiry.append(data);
+      if (token) {
+        data.set('cf-turnstile-response', token);
+        // A request can redeem the token even if the response never reaches the browser.
+        turnstile?.discard();
+      }
       // Zufallswert als Bezug für die freiwillige Quellen-Frage auf der Danke-Seite (kein Tracking, nur diese Sitzung)
       const ref = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, '0')).join('');
       data.set('ref', ref);

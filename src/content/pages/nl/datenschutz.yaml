@@ -19,7 +19,11 @@ sections:
 
       Het ontvangende postvak en de aanbieder daarvan kunnen aanvragen, bijlagen en verzendlogs bewaren. Kopieën kunnen in back-ups staan. We verwijderen aanvragen zodra het doel vervalt, tenzij een wettelijke bewaarplicht of een andere geldige grond verdere bewaring vereist. **Vóór de livegang aan te vullen:** de aanbieder en subverwerkers, waarborgen voor doorgifte naar derde landen en bewaartermijnen voor verzendlogs, postvak, back-ups en hostinglogs.
 
-      **Bescherming tegen misbruik.** Het formulier gebruikt een verborgen lokveld en bij ingeschakeld JavaScript een korte tijdcontrole. Hiervoor worden geen cookies geplaatst en geen externe controlediensten in de browser geladen. De Function geeft jullie IP-adres niet door aan de SMTP-server en stuurt het ook niet als aanvullende controleparameter naar Turnstile. Een controlepad voor Turnstile is technisch voorbereid; er is geen widget in het prototype opgenomen. Activering vraagt om een afzonderlijke privacytoets en bijgewerkte informatie.
+      **Bescherming tegen misbruik.** Het formulier gebruikt een verborgen lokveld en bij ingeschakeld JavaScript een korte tijdcontrole. Voor deze twee controles laadt de browser geen externe dienst. De Function geeft jullie IP-adres niet door aan de SMTP-server.
+
+      **Spambescherming met Cloudflare Turnstile.** Als Turnstile is ingesteld, laadt jullie browser deze dienst van Cloudflare, Inc. (VS) zodra jullie stap 2 van het aanvraagformulier openen. Cloudflare verwerkt technische gegevens zoals jullie IP-adres, browserkenmerken en controlesignalen om geautomatiseerde aanvragen te herkennen. Bij het versturen laat onze server het aangemaakte token door Cloudflare controleren. Voor deze controle stuurt de server geen formuliergegevens of extra IP-adres van de bezoeker mee. De rechtsgrond is artikel 6, lid 1, onder f AVG, ons gerechtvaardigd belang om het aanvraagformulier tegen spam en misbruik te beschermen.
+
+      Gegevens kunnen in de VS en andere derde landen worden verwerkt. **Vóór de livegang te concretiseren:** de toepasselijke waarborgen voor doorgifte naar derde landen en onze afspraken met Cloudflare. Meer informatie staat in de [privacyverklaring voor Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/). Zonder JavaScript of als de controle niet beschikbaar is, kunnen jullie ons rechtstreeks bereiken per e-mail of telefoon.
 
       **Bestanden en vooraf ingevulde gegevens.** De showconfigurator verwerkt het logo eerst in jullie browser. Als jullie het logo meenemen naar het aanvraagformulier, worden het origineel en de puntenafbeelding bij het versturen als bijlagen meegestuurd. Beide bijlagen kunnen vóór verzending worden verwijderd. Eigen tekst en de showsamenvatting kunnen bij de overstap naar de aanvraag wel in de URL staan. Daardoor bereiken ze de hostingaanbieder al bij het openen van de pagina. Nadat deze twee gegevens in het formulier zijn overgenomen, verwijdert het script ze uit de zichtbare URL. Pas bij het versturen gaan ze als onderdeel van het bericht naar de verzenddienst.
 
@@ -39,13 +43,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 67c8356bbf326db944453900da4b4d074a538c2f3d44bc81931951f5a019c53d
+translationSourceHash: e5270dde7cbcfc32edfda39b3ea928cf7c093f45335624dcc3f779c0f6f52181
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 67c8356bbf326db944453900da4b4d074a538c2f3d44bc81931951f5a019c53d
+  sourceFingerprint: e5270dde7cbcfc32edfda39b3ea928cf7c093f45335624dcc3f779c0f6f52181
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -59,8 +63,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 0e95f09b4324d40a3b1a1d0a03faa2c4cad07b10df89b80104a823773b62ee7c
-      targetFingerprint: 8a61b74198578809f7c35697e31a592ee9d7002099965a7fdb5e7dc0d9fc5a26
+      sourceFingerprint: b2fe633d7921b4604f03a2eaa84e9e08bcd3e6ddf77dd5e1009d1f794ef50f0e
+      targetFingerprint: 8f433dad8c8d8de35a8c02282d64e8e64b047dc67ffe54f591844175a3f316c6
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

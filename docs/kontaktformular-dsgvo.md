@@ -14,12 +14,16 @@ Browser
   → Cloudflare Pages: IP, URL einschließlich Query, technische HTTP-Metadaten
   ← statische Seite, lokale Fonts/Bilder, Formularskript
 
+Browser, beim Öffnen von Schritt 2 (nur mit Site-Key und JavaScript)
+  → Cloudflare Turnstile: IP, Browsermerkmale und Prüfsignale
+  ← Token für die Anfrage
+
 Browser, erst nach Absenden
-  POST /api/contact: Felder + Honeypot + bei JS Bearbeitungsdauer in ms
+  POST /api/contact: Felder + Honeypot + bei JS Bearbeitungsdauer in ms + ggf. Token
   → Cloudflare Pages Function: Größen-/Feldprüfung, Honeypot, Zeitfalle
-      ├─ kein Mail-Setup: keine Mail / keine eigene dauerhafte Formularablage
       ├─ optional TURNSTILE_SECRET: Tokenprüfung bei Cloudflare Siteverify
       │    nur Secret + Token; kein zusätzliches remoteip aus dem Formularcode
+      ├─ kein Mail-Setup: keine Mail / keine eigene dauerhafte Formularablage
       └─ Mail-Setup aktiv: Versand über das E-Mail-Postfach von FlyingStars (SMTP)
            → Textmail mit Reply-To der anfragenden Person, ggf. mit Logoanhängen
            → festes CONTACT_TO-Postfach: Anfrage, Metadaten, Mail-Backups
@@ -50,7 +54,7 @@ Alle Felder sind zusammen mit der Kontaktadresse personenbezogene Daten, auch we
 | Logo-Original und Punktebild | Optionale Anhänge für die Planung der Show | Jeweils höchstens 2 MiB, Versand mit der Anfrage |
 | `website` | Versteckter Honeypot, soll leer bleiben | Nur lokale Prüfung in der Function, kein Mailfeld |
 | `form-duration` | Bei JS kurze Missbrauchsprüfung | Nur Dauer in ms, kein Cookie/Storage, kein Mailfeld; ohne JS nicht nötig |
-| `cf-turnstile-response` | Nur bei künftiger Turnstile-Integration | Token zur Siteverify-API, nicht in die Mail; maximal 2048 Zeichen |
+| `cf-turnstile-response` | Nur bei eingerichtetem Turnstile | Token zur Siteverify-API, nicht in die Mail; maximal 2048 Zeichen |
 | IP, User-Agent, URL, Zeitpunkt und HTTP-Metadaten | Hosting, Zustellung, Sicherheit; technische Erhebung schon vor Submit | Cloudflare sieht sie; der Anwendungscode speichert/loggt sie nicht und reicht Besucher-IP/UA nicht an den SMTP-Server weiter |
 | E-Mail-Metadaten und Bearbeitungsdaten | Transport, Antwort und Nachverfolgung der Anfrage | SMTP- und Empfängerpostfachanbieter und intern; keine Besucherstammdatenliste wird angelegt |
 
@@ -94,7 +98,22 @@ Der Logo-Selektor auf der Preisseite verarbeitet Bilder im Browser. Erst beim Ab
 
 Honeypot und Zeitfalle sind ein datensparsamer Einstieg. Beide sind leicht umgehbar und kein Rate-Limit. **Empfohlen vor offenem Produktivbetrieb:** wirksames plattformseitiges Rate-Limit für POST auf diesen Pfad und ein kleines Versandbudget/Alarmierung. Keine IP-Sperrliste als improvisierte Prozessvariable in global verteilten Functions. Wenn IP-basierte Limits nötig werden, Zweck, kurze TTL, Zugriff und Rechtsgrundlage festlegen. Ein IP-Hash ist grundsätzlich keine sichere Anonymisierung; auch Cloudflare-WAF verarbeitet IPs. Keine neuen Trackingdienste allein zur Spam-Abwehr einführen.
 
-Turnstile ist nur serverseitig vorbereitet. Im Browser gibt es weder Widget noch Site-Key noch externes Script. `TURNSTILE_SECRET` allein würde alle echten Anfragen ohne Token blockieren. Bei Integration müssen Widget, Tokenablauf, Fehler-/barrierearme Ausweichwege, Hostbindung und serverseitige Prüfung gemeinsam stehen. Die Function prüft bereits den zurückgegebenen Hostnamen und sendet kein optionales `remoteip`. Das macht Turnstile nicht anonym: das Widget verarbeitet selbst technische Browserdaten und IP. Cloudflare benennt eigene Verantwortlichkeit für Teile der Bot-Erkennungsverbesserung. Pre-clearance kann Cookies setzen. [Serverprüfung](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/), [Pre-clearance](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/pre-clearance/)
+### Cloudflare Turnstile
+
+Mit öffentlichem Site-Key lädt das Anfrageformular Turnstile beim Öffnen von Schritt 2. Der Managed-Modus mit `interaction-only` zeigt das Widget nur bei erforderlicher Interaktion. Cloudflare dokumentiert das explizite Rendern für dynamische Formulare. Die Erkennung im Produktivbetrieb wurde mit diesem Ladezeitpunkt noch nicht gemessen. Ein Token gilt 300 Sekunden und ist nur einmal verwendbar. Die Function prüft den zurückgegebenen Hostnamen und sendet kein optionales `remoteip`. Das Widget verarbeitet selbst technische Browserdaten und die IP-Adresse. Cloudflare beschreibt im Turnstile Privacy Addendum auch eigene Verantwortlichkeit für Teile der Verbesserung der Bot-Erkennung. Pre-clearance bleibt deaktiviert. [Client-Rendering](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/), [Serverprüfung](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)
+
+Ohne JavaScript bleiben die Formularfelder sichtbar. Sobald das serverseitige Secret gesetzt ist, führt ein gültiger Formular-POST ohne Token zur lokalisierten Fehlerseite mit E-Mail-Adresse, Telefonnummer und Rückweg zum Formular. Bei einem Lade- oder Prüffehler im Browser bleiben die Eingaben stehen und der Formularstatus bietet einen erneuten Versuch und den E-Mail-Weg an. Logo-Anhänge gehen über dasselbe Anfrageformular. Für die freiwillige Herkunftsfrage auf der Danke-Seite prüft die Function keinen Turnstile-Token.
+
+**Freigabe vor Aktivierung:** FlyingStars bzw. die Datenschutzberatung muss die neue Passage in DE, EN und NL freigeben, einschließlich Interessenabwägung, Rollenverteilung, Endgerätezugriff und einschlägiger Garantien für Drittlandtransfers. [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)
+
+Friendly Captcha bietet als EU-Alternative einen dedizierten EU-Endpunkt für Widget und Verifikation an. [Friendly Captcha](https://developer.friendlycaptcha.com/docs/v2/guides/eu-endpoint)
+
+#### Einrichtung und Hosting
+
+1. Im Cloudflare-Dashboard **Turnstile → Add widget** wählen. Name `FlyingStars Kontaktformular`, Modus **Managed**, Hostnamen `flyingstars.art`, `flyingstars-site.pages.dev` (deckt `manual-preview.flyingstars-site.pages.dev` mit ab) und `localhost`. Pre-clearance deaktiviert lassen. [Hostname-Verwaltung](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/)
+2. Den öffentlichen Site-Key in `src/turnstile.config.ts` eintragen. Das Secret in der privaten Laufzeitkonfiguration als `TURNSTILE_SECRET` setzen, sobald der zugehörige Client auf derselben Umgebung bereitsteht. Für lokale Tests die offiziellen Testschlüssel getrennt verwenden. Die Testantwort meldet `example.com` als Hostname. Der bestehende Abgleich lehnt sie für `localhost` erwartungsgemäß ab. [Testschlüssel](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+3. Turnstile funktioniert auf Hetzner mit derselben Browserintegration. Ein Webhosting-Tarif mit rein statischer Auslieferung braucht einen separaten Backend-Dienst für `POST /api/contact`. Bei einem Node-Betrieb kann ein HTTP-Adapter den bestehenden Handler mit der privaten Laufzeitkonfiguration und einer Web-Request aufrufen. Den Versand muss der Adapter separat anbinden, da der bisherige SMTP-Transport `cloudflare:sockets` nutzt. Der Server benötigt ausgehendes HTTPS zu `challenges.cloudflare.com` für Siteverify per `fetch`. Die öffentliche URL am Adapter muss dem tatsächlichen Host entsprechen, auch hinter einem Reverse Proxy. Für einen neuen öffentlichen Host den Hostnamen am Widget ergänzen. Falls der Hoster eine CSP setzt, `challenges.cloudflare.com` für Script und Frame freigeben. [Hostingunabhängigkeit](https://developers.cloudflare.com/turnstile/get-started/), [CSP](https://developers.cloudflare.com/turnstile/reference/content-security-policy/)
+
 
 reCAPTCHA wäre ein weiterer Google-Datenfluss und setzt laut eigener Dokumentation `_GRECAPTCHA`. Auch die seit April 2026 beschriebene Auftragsverarbeiterrolle ist kein pauschaler Rechtmäßigkeitsnachweis. Für beide Produkte DSGVO und Endgerätezugriffe nach § 25 TDDDG getrennt bewerten; „Art. 6 f, deshalb kein Consent nötig“ reicht dafür nicht. Bei geringem Spamaufkommen bleiben die lokalen Mechanismen mit Rate-Limit die bevorzugte Lösung. [Google FAQ](https://docs.cloud.google.com/recaptcha/docs/faq), [DSK Orientierungshilfe digitale Dienste](https://www.datenschutzkonferenz-online.de/media/oh/OH_Digitale_Dienste.pdf), [§ 25 TDDDG](https://www.gesetze-im-internet.de/ttdsg/__25.html)
 
