@@ -6,6 +6,8 @@ import DotField from '../DotField.astro';
 import ShowPhoto from '../gallery/ShowPhoto.astro';
 import Formation from './Formation.astro';
 import { partnerVisual, splitSince } from './partners.mjs';
+import { forPath } from '../../i18n/server';
+const { localHref } = forPath(Astro.url.pathname);
 interface Entry { kicker: string; title: string; text?: string }
 interface Props { entries: Entry[]; facts: { value: unknown; label: string }[]; level: 'h2' | 'h3' }
 const { entries, facts, level: T } = Astro.props;
@@ -27,10 +29,11 @@ const photo = visuals.find((v) => v.photo)?.photo;
   <ol class="eng-sky-notes">
     {entries.map((e, i) => {
       const since = splitSince(facts[i]?.value);
+      const href = visuals[i]?.caseRoute;
       return <li>
         {since && <p class="eng-sky-since mono">{since.prefix} <span>{since.year}</span></p>}
         <span class="kicker mono">{e.kicker}</span>
-        <T>{e.title}</T>
+        <T>{href ? <a href={localHref(href)} class="link">{e.title}</a> : e.title}</T>
         {e.text && <p>{e.text}</p>}
       </li>;
     })}
