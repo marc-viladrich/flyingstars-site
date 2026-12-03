@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, expect } from '@playwright/test';
+import { localizedHref } from '../src/i18n/routing.mjs';
 
 const [url, mode] = process.argv.slice(2);
 if (!url || (mode && !['--with-logo', '--without-logo'].includes(mode))) {
@@ -11,6 +12,9 @@ const origin = new URL(url).origin;
 const logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10 10H90V90H10Z" fill="none" stroke="#ff0000" stroke-width="5"/></svg>';
 const tag = new Date().toISOString();
 const replyTo = process.env.CONTACT_E2E_REPLY_TO ?? 'formular-test@example.test';
+// Sprache der Testanfrage (de, en, nl): prüft die Eingangsbestätigung in dieser Sprache
+const locale = process.env.CONTACT_E2E_LOCALE ?? 'de';
+const at = (path) => origin + localizedHref(path, locale);
 const browser = await chromium.launch();
 
 async function submit(page, form, label) {
@@ -28,7 +32,7 @@ try {
   for (const withLogo of mode === '--with-logo' ? [true] : mode === '--without-logo' ? [false] : [false, true]) {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     if (withLogo) {
-      await page.goto(origin + '/drohnenshow-preise/?drohnen=200#konfigurator');
+      await page.goto(at('/drohnenshow-preise/?drohnen=200#konfigurator'));
       await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /[0-9]+/);
       await page.locator('#cfg-file').setInputFiles({
         name: 'test-logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(logo),
@@ -39,7 +43,7 @@ try {
       await expect(page.locator('[data-logo-item=original]')).toContainText('test-logo.svg');
       await expect(page.locator('[data-logo-item=preview] img')).toBeVisible();
     } else {
-      await page.goto(origin + '/kontakt/');
+      await page.goto(at('/kontakt/'));
     }
     const form = page.locator('#inquiry-form');
     await form.locator('label:has([name=anlass][value=unternehmen])').click();
