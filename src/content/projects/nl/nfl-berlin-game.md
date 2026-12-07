@@ -137,6 +137,10 @@
       "title": "Het NFL-shield, drone voor drone.",
       "text": "Deze punten lazen we uit de originele video, met elke drone op zijn echte positie. Beweeg de muis erdoorheen."
     },
+    "sequence": {
+      "src": "/media/projekte/nfl/showfolge.json",
+      "text": "Fragmenten uit de Berlijnse show met een hoger tempo tussen de formaties."
+    },
     "gallery": [
       {
         "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/01.jpg",
@@ -267,10 +271,6 @@
     "cta": {
       "title": "Jullie stadion, jullie fans?",
       "text": "Voor clubs, competities en sponsors plannen we shows die in het stadion en op social media werken."
-    },
-    "sequence": {
-      "src": "/media/projekte/nfl/showfolge.json",
-      "text": "Fragmenten uit de Berlijnse show met een hoger tempo tussen de formaties."
     }
   },
   "date": {
@@ -296,12 +296,12 @@
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
+  "translationSourceHash": "c652ce28d3768a06a01ce225d4a1e60a91f48ac8dccbe4af4c587680936e2381",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "72de0737698cceef96179852a5c34d98994be7fecde40922114b50f0abe3c25e",
+    "sourceFingerprint": "c652ce28d3768a06a01ce225d4a1e60a91f48ac8dccbe4af4c587680936e2381",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -599,12 +599,6 @@
         "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_06/value",
         "sourceFingerprint": "fb9b247e89f954c1692a0f780a732ce8c4171671af194f3b3a17d9faa3b27425",
         "targetFingerprint": "55ad675dedd884b0e5b004e7440a106e39ff9d7f92dbbfff2e20d9ff5a93bca0",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/setlist/@k_nfl_berlin_showfolge/items/@k_nfl_archiv_07/value",
-        "sourceFingerprint": "71b5e0581307c5ebb776ae7ba18a5fea334bdadd357f34ef22b3e0ca4c3a0059",
-        "targetFingerprint": "805a22016bffbed37cedb6c9a852adbd96a00a443efaa2c58337ed6038f7f2b8",
         "status": "reviewed"
       },
       {
