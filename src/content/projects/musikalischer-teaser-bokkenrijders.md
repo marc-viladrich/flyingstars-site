@@ -255,16 +255,8 @@
             "value": "Totenkopf mit Zylinder"
           },
           {
-            "_key": "k_68caf62abdb769aa521e",
-            "value": "Funkenherz"
-          },
-          {
             "_key": "k_c9b62bf17b681d0c1ee0",
             "value": "Schlagendes Herz"
-          },
-          {
-            "_key": "k_fc4fdfb737c44fe2e307",
-            "value": "Sternenfunkeln"
           },
           {
             "_key": "k_aed62631697a3df40d0f",
@@ -297,10 +289,6 @@
           {
             "_key": "k_117d8c4fc886f1b6257f",
             "value": "Bunter Lichtschweif"
-          },
-          {
-            "_key": "k_5542593854c54eeb6ba1",
-            "value": "Goldener Lichtschweif"
           },
           {
             "_key": "k_81241e74813b18cea60d",
