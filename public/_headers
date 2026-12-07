@@ -26,6 +26,38 @@ https://flyingstars-site.pages.dev/*
   Content-Length: 214043
   Cache-Control: public, max-age=31536000, immutable, no-transform
 
+/media/video/showfolge-boellerciao-preview-v1.mp4
+  Content-Length: 162011
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/showfolge-eon-hamburg-preview-v1.mp4
+  Content-Length: 202219
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/showfolge-extraschicht-duisburg-preview-v1.mp4
+  Content-Length: 122920
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/showfolge-fruehlingsfest-essen-preview-v1.mp4
+  Content-Length: 196947
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/showfolge-fruehlingsshow-triple-z-preview-v1.mp4
+  Content-Length: 212290
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/showfolge-kein-bock-auf-nazis-preview-v1.mp4
+  Content-Length: 138620
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/showfolge-ruhrorter-hafenfest-preview-v1.mp4
+  Content-Length: 118463
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/showfolge-statia-oranjestad-preview-v1.mp4
+  Content-Length: 130938
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
 /media/video/showreel-mobile-480-v1.mp4
   Content-Length: 776265
   Cache-Control: public, max-age=31536000, immutable, no-transform

@@ -20,6 +20,20 @@ export const videoPreviews: Record<VideoKey, string> = {
   siemensIndoor: '/media/video/siemensIndoor-preview-v1.mp4',
 };
 
+/** Kartenvorschau für Referenzen ohne Showvideo (Feedback 07.12.2026, D04): ein Zusammenschnitt aus drei Highlights der
+ *  Showfolge, wie sie die Fallstudie zeigt. Schlüssel = Projekt-ID. Aufnahme vom Showfolgen-Canvas, auf Schwarz
+ *  komponiert (sonst verlieren die Halos ihre Transparenz), 768 × 432, H.264 CRF 34; Ablauf in tools/showfolge-vorschau/README.md. */
+export const showfolgePreviews: Record<string, string> = {
+  'boellerciao': '/media/video/showfolge-boellerciao-preview-v1.mp4',
+  'eon-hamburg': '/media/video/showfolge-eon-hamburg-preview-v1.mp4',
+  'extraschicht-duisburg': '/media/video/showfolge-extraschicht-duisburg-preview-v1.mp4',
+  'fruehlingsfest-essen': '/media/video/showfolge-fruehlingsfest-essen-preview-v1.mp4',
+  'fruehlingsshow-triple-z': '/media/video/showfolge-fruehlingsshow-triple-z-preview-v1.mp4',
+  'kein-bock-auf-nazis': '/media/video/showfolge-kein-bock-auf-nazis-preview-v1.mp4',
+  'ruhrorter-hafenfest': '/media/video/showfolge-ruhrorter-hafenfest-preview-v1.mp4',
+  'statia-oranjestad': '/media/video/showfolge-statia-oranjestad-preview-v1.mp4',
+};
+
 /** 480p-Fassungen der Seitenköpfe für das Handy (Marc, 21.11.2026: „autoplay … aber halt auch 480p für geringe
  *  Datenmengen“). 854 × 480, H.264 CRF 29, gleicher Ausschnitt wie die Vorschau; Encode in docs/video-diaet.md. */
 export const videoMobile: Partial<Record<VideoKey, string>> = {

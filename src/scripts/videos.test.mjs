@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { videos, videoPath, videoPreviews, videoMobile } from '../lib/videos.ts';
+import { videos, videoPath, videoPreviews, videoMobile, showfolgePreviews } from '../lib/videos.ts';
 import { readdirSync } from 'node:fs';
 
 // Inspect the actual MP4 track handlers, not filenames or the muted HTML attribute.
@@ -30,7 +30,7 @@ test('jede registrierte Quelle hat eine lokale Vorschau; Originale bleiben im fe
 
 test('alle ausgelieferten Vorschauen sind kleine Faststart-MP4s mit genau einer stummen H.264-Videospur', () => {
   let total = 0;
-  for (const path of [...Object.values(videoPreviews), ...Object.values(videoMobile)]) {
+  for (const path of [...Object.values(videoPreviews), ...Object.values(videoMobile), ...Object.values(showfolgePreviews)]) {
     assert.match(path, /^\/media\/video\/[\w-]+\.mp4$/);
     const bytes = readFileSync(new URL(`../../public${path}`, import.meta.url));
     if (Object.values(videoPreviews).includes(path)) total += bytes.length; // Summe: Vorschauen; Handyfassungen ersetzen sie dort
@@ -45,13 +45,17 @@ test('alle ausgelieferten Vorschauen sind kleine Faststart-MP4s mit genau einer 
     assert.equal(descriptions.data.toString('ascii', 12, 16), 'avc1', `${path}: H.264`);
   }
   assert.ok(total < 5_000_000, 'alle Vorschauen zusammen unter 5 MB');
+  // Showfolgen-Zusammenschnitte (D04): eigenes Budget, jede Karte lädt ihren Clip erst im Bild oder beim Zeigen
+  const cuts = Object.values(showfolgePreviews).map((path) => readFileSync(new URL(`../../public${path}`, import.meta.url)).length);
+  assert.ok(cuts.every((n) => n < 400_000), 'jeder Showfolgen-Zusammenschnitt unter 400 KB');
+  assert.ok(cuts.reduce((a, b) => a + b, 0) < 2_000_000, 'Showfolgen-Zusammenschnitte zusammen unter 2 MB');
 });
 
 test('Pages liefert für jede feste MP4-Vorschau die korrekte Länge und schützt sie vor Transformation', () => {
   // WebKit rejects Wrangler/Pages-style chunked MP4 responses without a known length.
   // Pin the length to the actual asset so a future re-encode cannot leave a stale header.
   const headers = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
-  for (const path of [...Object.values(videoPreviews), ...Object.values(videoMobile)]) {
+  for (const path of [...Object.values(videoPreviews), ...Object.values(videoMobile), ...Object.values(showfolgePreviews)]) {
     const block = headers.split('\n\n').find((block) => block.split('\n')[0] === path);
     assert.ok(block, `${path}: eigene Header-Regel`);
     assert.ok(block.includes(`Content-Length: ${readFileSync(new URL(`../../public${path}`, import.meta.url)).length}\n`), `${path}: tatsächliche Bytelänge`);
