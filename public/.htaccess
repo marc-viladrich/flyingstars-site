@@ -208,10 +208,13 @@ AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript appl
 </IfModule>
 
 <IfModule mod_rewrite.c>
+<IfModule mod_headers.c>
 RewriteEngine On
 RewriteCond %{HTTP:Accept-Encoding} \bbr\b
+RewriteCond %{HTTP:Accept-Encoding} !\bbr\s*;\s*q=0(?:\.0+)?(?:\s*,|$)
 RewriteCond %{REQUEST_FILENAME}\.br -f
-RewriteRule ^(.+\.fsb)$ $1.br [L]
+RewriteRule ^(.+\.fsb)$ /$1.br [L,E=no-gzip:1,E=no-brotli:1]
+</IfModule>
 </IfModule>
 
 <FilesMatch "(?i)\.fsb\.br$">
