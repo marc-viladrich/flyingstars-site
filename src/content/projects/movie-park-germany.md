@@ -152,11 +152,6 @@
       {
         "title": "Das Fazit",
         "text": "Die Shows sind gut verlaufen und waren etwas so noch nicht gezeigtes in deutschen Freizeitparks. Trotz des stürmisch nassen Wetters im November/Dezember konnte ein Großteil der Shows geflogen werden. Am Ende blieben viele begeisterte Besucher der Movie Parks.",
-        "image": {
-          "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
-          "alt": "Filmklappe über dem weihnachtlich beleuchteten Movie Park",
-          "caption": "Filmklappe über dem weihnachtlich beleuchteten Movie Park"
-        },
         "_key": "k_58ca3e847985dbd34189"
       }
     ],

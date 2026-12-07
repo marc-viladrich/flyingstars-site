@@ -161,11 +161,6 @@
       {
         "title": "Das Fazit",
         "text": "Für uns war die Jubiläumsshow in Eisenhüttenstadt ein besonderes Projekt: eine Verbindung von Tradition, Gemeinschaft und moderner Technologie. Wir sind stolz, Teil dieses historischen Jubiläums gewesen zu sein und mit unserer Drohnenshow ein Stück Stadtgeschichte in Licht zu erzählen.",
-        "image": {
-          "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
-          "alt": "Lichtformation über dem beleuchteten Stadtfest",
-          "caption": "Lichtformation über dem beleuchteten Stadtfest"
-        },
         "_key": "k_082d3d32350bc037e81e"
       }
     ],

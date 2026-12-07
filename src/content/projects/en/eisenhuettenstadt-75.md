@@ -139,11 +139,6 @@
       {
         "title": "The outcome",
         "text": "For us, the anniversary show in Eisenhüttenstadt was a special project: a combination of tradition, community, and modern technology. We are proud to have been part of this historic anniversary and to have told a piece of the city’s history in light with our drone show.",
-        "image": {
-          "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
-          "alt": "Light formation above the illuminated city festival",
-          "caption": "Light formation above the illuminated city festival"
-        },
         "_key": "k_082d3d32350bc037e81e"
       }
     ],
@@ -268,12 +263,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "43af99884f33519006c877c1d98509e855d93b893fed0a27135946649b4d79c7",
+  "translationSourceHash": "523d5b7a2136c37a20fb98ae76e239887a49f523cc30fad0a3a531e1c91efc64",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "43af99884f33519006c877c1d98509e855d93b893fed0a27135946649b4d79c7",
+    "sourceFingerprint": "523d5b7a2136c37a20fb98ae76e239887a49f523cc30fad0a3a531e1c91efc64",
     "fields": [
       {
         "address": "/body",
@@ -534,15 +529,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_082d3d32350bc037e81e/image/alt",
-        "sourceFingerprint": "5f11f0871dc22fb00449bec9bfe3fcb5261f146f2f1ed01de62e0b68f3532cd8",
-        "targetFingerprint": "04c2b86f0b387ba78beacdfeede83d00b3ca704ac5f96b60f13fadf3d176015a",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_082d3d32350bc037e81e/image/caption",
-        "sourceFingerprint": "39ca8375c1e128f838d73e83601409d928087b044580c61f3c6db7c26687f0fc",
-        "targetFingerprint": "04c2b86f0b387ba78beacdfeede83d00b3ca704ac5f96b60f13fadf3d176015a",
+        "address": "/showcase/story/@k_082d3d32350bc037e81e/image",
+        "sourceFingerprint": "4d171c76ddc673047d498922d47ae8dad3ff2b4fcbd54295b658ec5a67f6c7a1",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

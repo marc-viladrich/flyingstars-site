@@ -130,11 +130,6 @@
       {
         "title": "The show",
         "text": "The show was precisely timed, as it was integrated into the overall concept of the festival. We had to coordinate closely with the stage timetable, the fireworks team, and the two drone pilots.",
-        "image": {
-          "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
-          "alt": "Green cube above the festival grounds",
-          "caption": "Green cube above the festival grounds"
-        },
         "_key": "k_caa09d7342e905d8b1d5"
       },
       {
@@ -249,12 +244,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "9e31695bfda60a964d2d046820a813b857a3d5e43d777467e5e2ebb1bc5e8f4f",
+  "translationSourceHash": "8176bbd589bc11e709c3052686e0938637f83074798fc875bbd77b693c96fef7",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "9e31695bfda60a964d2d046820a813b857a3d5e43d777467e5e2ebb1bc5e8f4f",
+    "sourceFingerprint": "8176bbd589bc11e709c3052686e0938637f83074798fc875bbd77b693c96fef7",
     "fields": [
       {
         "address": "/body",
@@ -569,15 +564,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_caa09d7342e905d8b1d5/image/alt",
-        "sourceFingerprint": "1360f4da0f0bc827884799c93a60812f6f7d90ef7bdbdec0cb3c7b1a2dd3dcaf",
-        "targetFingerprint": "0bf7861e009b48a71e17e2c964cceb9602e58f2537b18465af4290c473e1ecca",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_caa09d7342e905d8b1d5/image/caption",
-        "sourceFingerprint": "31145851d0c3f39159a5857c66796a803552b7361a8fe8b56799c5059597570b",
-        "targetFingerprint": "0bf7861e009b48a71e17e2c964cceb9602e58f2537b18465af4290c473e1ecca",
+        "address": "/showcase/story/@k_caa09d7342e905d8b1d5/image",
+        "sourceFingerprint": "7d9fb86689594d57d34995883d3c6b4ebfede89dbb97a4bbe7c9ad4a9e289e7a",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

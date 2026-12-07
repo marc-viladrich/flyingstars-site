@@ -139,11 +139,6 @@
       {
         "title": "De terugblik",
         "text": "Voor ons kwamen traditie, gemeenschap en techniek samen in deze jubileumshow. We zijn er trots op dat we bij dit jubileum een stuk stadsgeschiedenis in licht mochten vertellen.",
-        "image": {
-          "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
-          "alt": "Lichtformatie boven het verlichte stadsfeest",
-          "caption": "Lichtformatie boven het verlichte stadsfeest"
-        },
         "_key": "k_082d3d32350bc037e81e"
       }
     ],
@@ -268,12 +263,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "43af99884f33519006c877c1d98509e855d93b893fed0a27135946649b4d79c7",
+  "translationSourceHash": "523d5b7a2136c37a20fb98ae76e239887a49f523cc30fad0a3a531e1c91efc64",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "43af99884f33519006c877c1d98509e855d93b893fed0a27135946649b4d79c7",
+    "sourceFingerprint": "523d5b7a2136c37a20fb98ae76e239887a49f523cc30fad0a3a531e1c91efc64",
     "fields": [
       {
         "address": "/body",
@@ -534,15 +529,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_082d3d32350bc037e81e/image/alt",
-        "sourceFingerprint": "5f11f0871dc22fb00449bec9bfe3fcb5261f146f2f1ed01de62e0b68f3532cd8",
-        "targetFingerprint": "e2748419728765ed688bb1358d0b2a52be0ee1e043a4513d5b0826f4b5a7ca11",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_082d3d32350bc037e81e/image/caption",
-        "sourceFingerprint": "39ca8375c1e128f838d73e83601409d928087b044580c61f3c6db7c26687f0fc",
-        "targetFingerprint": "e2748419728765ed688bb1358d0b2a52be0ee1e043a4513d5b0826f4b5a7ca11",
+        "address": "/showcase/story/@k_082d3d32350bc037e81e/image",
+        "sourceFingerprint": "4d171c76ddc673047d498922d47ae8dad3ff2b4fcbd54295b658ec5a67f6c7a1",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

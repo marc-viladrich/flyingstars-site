@@ -125,11 +125,6 @@
       {
         "title": "Red Bull Ring",
         "text": "One day before the first show at the Red Bull Ring, we travelled there for a test flight. But we weren't the only ones who wanted to do a dress rehearsal for the evening the next day. The pilots of the air show occupied the airspace first. We were therefore able to sweeten the wait for clearance from the military for our take-off with these first impressive displays. We then made the final adjustments and were ready for our performance the next day. The race track was designated as the take-off and landing area and the space above as our airspace for the show. The renowned guests from business and politics had a very good view through a glass front in their VIP lounge and were delighted.",
-        "image": {
-          "src": "/assets/50a500a2534739d3f8dbebdeb8619c3732a4d31127e290850b04e4b422bdec33.webp",
-          "alt": "Outline of an aeroplane",
-          "caption": "Outline of an aeroplane"
-        },
         "_key": "k_d199f574a985f173cc6a"
       },
       {
@@ -145,11 +140,6 @@
       {
         "title": "The outcome",
         "text": "The two days were a complete success for us and the organisers. During the day, the pilots amazed the crowd with their flying skills. In the evening, we showed that friends of loud engines and large machines can also be thrilled with small, quiet aircraft. It was also a great pleasure for us to be able to fly at two such special locations.",
-        "image": {
-          "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-          "alt": "Light formation beside an aeroplane at the Red Bull Ring",
-          "caption": "Light formation beside an aeroplane at the Red Bull Ring"
-        },
         "_key": "k_20de79d4d5457c8144b9"
       }
     ],
@@ -234,12 +224,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "96359df7567a7877c10f9c843aed48012b1fb55097761f62395a7efecfd4ec0e",
+  "translationSourceHash": "bf9c5240096d3ae6f84e2d4532474e6d56d6f129cdbbf1d8197e4f2d96759033",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "96359df7567a7877c10f9c843aed48012b1fb55097761f62395a7efecfd4ec0e",
+    "sourceFingerprint": "bf9c5240096d3ae6f84e2d4532474e6d56d6f129cdbbf1d8197e4f2d96759033",
     "fields": [
       {
         "address": "/body",
@@ -464,15 +454,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_20de79d4d5457c8144b9/image/alt",
-        "sourceFingerprint": "357e1720fa927f28e4a25488e0f5fc9d3e4d3889b702f08449753d0d848ae4ef",
-        "targetFingerprint": "ab5d4e1275696a785d73b7cc28827b452082e89a64da0e03530a52f823734e3c",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_20de79d4d5457c8144b9/image/caption",
-        "sourceFingerprint": "40d57c83b4df39659e355e745ebe5b742c8d1813d40fcc56d96d2f8cea681e9f",
-        "targetFingerprint": "ab5d4e1275696a785d73b7cc28827b452082e89a64da0e03530a52f823734e3c",
+        "address": "/showcase/story/@k_20de79d4d5457c8144b9/image",
+        "sourceFingerprint": "81e5fe7b3a8388649e394be13a4eda2698e6a7af5bfefcd187f541b0510f56a1",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -584,15 +568,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_d199f574a985f173cc6a/image/alt",
-        "sourceFingerprint": "3418bfa331745e20f0fcb8f764f34f09977f712a1df2e8be2a2f4605dee8405c",
-        "targetFingerprint": "e27105d0f39121f7f8c6ce20773de53a02a1b4f1f8b623f305c718b35f605eb8",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_d199f574a985f173cc6a/image/caption",
-        "sourceFingerprint": "b37fc82fe841f23632aecb13afc2bbb00b7cea59214c14ff806dee021ceb0dc7",
-        "targetFingerprint": "e27105d0f39121f7f8c6ce20773de53a02a1b4f1f8b623f305c718b35f605eb8",
+        "address": "/showcase/story/@k_d199f574a985f173cc6a/image",
+        "sourceFingerprint": "ec9d4469d681c6f4c793139d4122fc52ae641fcf10ee68babefc7a14bf1f3ed2",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

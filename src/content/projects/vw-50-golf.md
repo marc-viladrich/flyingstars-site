@@ -122,11 +122,6 @@
       {
         "title": "Die Durchführung",
         "text": "Vor jeder Show muss für die nötige Sicherheit gesorgt werden. Der wichtigste Teil dafür ist das Absperren eines großzügigen Sicherheitsbereiches, wofür unsere Ansprechpartner*innen von der Scalaria Resort freundlicherweise für uns erledigten. Nachdem wir unsere Flotte entlang der Promenade des Wolfgangsees platziert hatten, warteten wir per Funk auf das Startzeichen der Regie. Der Weg unserer Drohnen führte nach dem Start über das Wasser hin zu einer im See platzierten Bühne, worüber die Drohnen-Choreografie stattfand. Danach musste der Rückflug planmäßig ablaufen, da das Ende der Show mit einem Feuerwerk geplant war. Damit die Drohnen nicht abgeschossen werden, mussten wir zum richtigen Zeitpunkt den Luftraum verlassen.",
-        "image": {
-          "src": "/assets/6d6cab375ec9e852252a3f7e6b396153e4eb82b6bc39e7dc4ccbc57d1cc8060d.webp",
-          "alt": "VW-Logo über Bühne und Wolfgangsee",
-          "caption": "VW-Logo über Bühne und Wolfgangsee"
-        },
         "_key": "k_db6adecaf838bb954607"
       },
       {

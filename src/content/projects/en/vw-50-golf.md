@@ -104,11 +104,6 @@
       {
         "title": "The show",
         "text": "Before every show, the necessary security must be ensured. The most important part of this is cordoning off a large security area, which our contacts at the Scalaria Resort kindly took care of for us. Once we had positioned our fleet along the promenade of Lake Wolfgangsee, we waited by radio for the start signal from the director. After take-off, our drones made their way across the water to a stage placed in the lake, where the drone choreography took place. The return flight then had to take place according to plan, as the show was scheduled to end with a fireworks display. To prevent the drones from being shot down, we had to leave the airspace at the right time.",
-        "image": {
-          "src": "/assets/6d6cab375ec9e852252a3f7e6b396153e4eb82b6bc39e7dc4ccbc57d1cc8060d.webp",
-          "alt": "VW logo above the stage and Lake Wolfgang",
-          "caption": "VW logo above the stage and Lake Wolfgang"
-        },
         "_key": "k_db6adecaf838bb954607"
       },
       {
@@ -199,12 +194,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "07b9d0d2b0543b487a6f7c53e84af2391b053f96568e4ccbff1cb83059539b94",
+  "translationSourceHash": "20f4a92bb1a893f48f2fdc3a4cb48600862b4026ed86f17208ddb4ab2f998d5a",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "07b9d0d2b0543b487a6f7c53e84af2391b053f96568e4ccbff1cb83059539b94",
+    "sourceFingerprint": "20f4a92bb1a893f48f2fdc3a4cb48600862b4026ed86f17208ddb4ab2f998d5a",
     "fields": [
       {
         "address": "/body",
@@ -501,15 +496,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_db6adecaf838bb954607/image/alt",
-        "sourceFingerprint": "baca98a309a9536a39f8549bf76bdb9a2da9926b9715b084125e03ce06daeeb4",
-        "targetFingerprint": "bf4025b781791d474023bff307799b895fba9564d3211f2a6510e97ef1a34bc1",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_db6adecaf838bb954607/image/caption",
-        "sourceFingerprint": "abc3828c7c4011317a371ebefd4ad04bab85cdc93080fc33052fe3a7e3cefaf3",
-        "targetFingerprint": "bf4025b781791d474023bff307799b895fba9564d3211f2a6510e97ef1a34bc1",
+        "address": "/showcase/story/@k_db6adecaf838bb954607/image",
+        "sourceFingerprint": "1a888654e296db9188c73c25b4f8e6fcbbc56bc9adc0b8a94ffe370b1bebc4d9",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

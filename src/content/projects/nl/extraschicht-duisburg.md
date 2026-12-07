@@ -125,11 +125,6 @@
       {
         "title": "De voorbereiding",
         "text": "Duisburg Kontor droeg al vroeg ongeveer dertien ideeën aan, waaronder herkenbare symbolen van de stad. We adviseerden om de selectie te beperken tot tien motieven. Zo kreeg elk beeld meer ruimte en beweging.\n\nWe stemden ook de muziek samen af. Het speciaal voor Duisburg gecomponeerde ‘Duisburg ist echt’ gaf de show haar opbouw. Naast de luchtvaartvergunning waren toestemmingen nodig van grondeigenaren, de vaarweg- en scheepvaartdienst en de beheerder van het spoorwegterrein ten noorden van de haven.",
-        "image": {
-          "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
-          "alt": "Blauwe droneformatie boven de binnenhaven van Duisburg",
-          "caption": "Blauwe droneformatie boven de binnenhaven van Duisburg"
-        },
         "_key": "k_f26c5d589cb85f8d1419"
       },
       {
@@ -153,6 +148,10 @@
         "_key": "k_b1ee26a447daaca0e8f7"
       }
     ],
+    "sequence": {
+      "src": "/media/projekte/extraschicht-duisburg/showfolge.json",
+      "text": "De preview toont de archiefversie met 200 drones."
+    },
     "gallery": [
       {
         "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
@@ -229,7 +228,6 @@
       },
       {
         "title": "Showverloop uit het archief",
-        "_key": "k_duisburg_archiv_showfolge",
         "items": [
           {
             "_key": "k_duisburg_archiv_01",
@@ -271,7 +269,8 @@
             "_key": "k_duisburg_archiv_10",
             "value": "Duisburg ist echt"
           }
-        ]
+        ],
+        "_key": "k_duisburg_archiv_showfolge"
       }
     ],
     "press": [],
@@ -279,10 +278,6 @@
     "cta": {
       "title": "Een droneshow voor jullie evenement?",
       "text": "Vertel ons wat jullie van plan zijn. Samen werken we de motieven en het verloop uit."
-    },
-    "sequence": {
-      "src": "/media/projekte/extraschicht-duisburg/showfolge.json",
-      "text": "De preview toont de archiefversie met 200 drones."
     }
   },
   "date": {
@@ -311,12 +306,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "87a411fbe7841a0d72ca155c5d85cb9a38e076292f6dfae75a23cdfa9ba1e6f9",
+  "translationSourceHash": "e03f0a4318d19e77da660a95b0b0e0d5391f3c4cb293b555bd5f19617cefa2a6",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "87a411fbe7841a0d72ca155c5d85cb9a38e076292f6dfae75a23cdfa9ba1e6f9",
+    "sourceFingerprint": "e03f0a4318d19e77da660a95b0b0e0d5391f3c4cb293b555bd5f19617cefa2a6",
     "fields": [
       {
         "address": "/body",
@@ -733,15 +728,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_f26c5d589cb85f8d1419/image/alt",
-        "sourceFingerprint": "0276236fdfbc89ae0fb0ec9c31550e5cbfbdd3c810dd316f8559eb01a3d8175b",
-        "targetFingerprint": "9a15be6b255e7165d7dae762ab30eb469f047d7cd50e2d2fd1d3ccdbcd31bc65",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_f26c5d589cb85f8d1419/image/caption",
-        "sourceFingerprint": "fc80069d8f43fa5965ef2bf3264ade47d1cea0ad21481a452962dec933b21445",
-        "targetFingerprint": "9a15be6b255e7165d7dae762ab30eb469f047d7cd50e2d2fd1d3ccdbcd31bc65",
+        "address": "/showcase/story/@k_f26c5d589cb85f8d1419/image",
+        "sourceFingerprint": "a8e3b712f2b6cc0a428451957e63d2b1a329777a601ccb987ad87a941c2fb392",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

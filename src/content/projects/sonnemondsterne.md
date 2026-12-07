@@ -152,11 +152,6 @@
       {
         "title": "Die Durchführung",
         "text": "Die Show wurde genau getaktet, da die Show in das Gesamtkonzept des Festivals eingebettet wurde. Wir mussten uns genau mit dem Timetable der Bühne, den Feuerwerkern und den zwei Drohnenpiloten abstimmen.",
-        "image": {
-          "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
-          "alt": "Grüner Würfel über dem Festivalgelände",
-          "caption": "Grüner Würfel über dem Festivalgelände"
-        },
         "_key": "k_caa09d7342e905d8b1d5"
       },
       {

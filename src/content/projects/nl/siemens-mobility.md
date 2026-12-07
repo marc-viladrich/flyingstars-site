@@ -135,11 +135,6 @@
       {
         "title": "De terugblik",
         "text": "Op sommige dagen is het weer onze grootste uitdaging. Door vooruit te kijken en op tijd te overleggen konden we deze toespraak toch met drones begeleiden.",
-        "image": {
-          "src": "/assets/69e776542f367ab9e5868ab520a9ca95adc8b3d6cb927cf53fb2fbcda930a4a6.webp",
-          "alt": "ICE-treinformatie boven de Wannsee",
-          "caption": "ICE-treinformatie boven de Wannsee"
-        },
         "_key": "k_1965afb1a99b914f848b"
       }
     ],
@@ -236,12 +231,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "8cc0cd4c52a463f95e580a3383545faac1ac1ddef0573bd98040a77e8462322b",
+  "translationSourceHash": "abc33d3f06b9405fd7ab399f64660ef1cb65d79701c0a5ae57231eb341abcc5c",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "8cc0cd4c52a463f95e580a3383545faac1ac1ddef0573bd98040a77e8462322b",
+    "sourceFingerprint": "abc33d3f06b9405fd7ab399f64660ef1cb65d79701c0a5ae57231eb341abcc5c",
     "fields": [
       {
         "address": "/body",
@@ -478,15 +473,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_1965afb1a99b914f848b/image/alt",
-        "sourceFingerprint": "f8f60fc4db77bdb32a1e390c7fd4a32c7eaa2a3fa93bdb58bc42c887cf2d0007",
-        "targetFingerprint": "cdaa0b4bb4dc176d571abbef3c96b52cf760f19a5129419a2f4d5a44c97e9907",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_1965afb1a99b914f848b/image/caption",
-        "sourceFingerprint": "2ea8c2b8d8dbaa5d77832f047f0b6d7dc8f812bc48a63da0368f7e2b322e2a47",
-        "targetFingerprint": "cdaa0b4bb4dc176d571abbef3c96b52cf760f19a5129419a2f4d5a44c97e9907",
+        "address": "/showcase/story/@k_1965afb1a99b914f848b/image",
+        "sourceFingerprint": "9bdf78a21834fcd08b7550222ac2148dcba5ea34685143ce8aeed8e79d58358c",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

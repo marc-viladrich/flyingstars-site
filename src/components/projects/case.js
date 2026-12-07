@@ -40,7 +40,9 @@ const formatLocale = localeFormat(localeFromPath(location.pathname));
   if (steps.length) {
     const show = (i) => {
       steps.forEach((s, k) => s.classList.toggle("on", k === i));
-      scenes.forEach((s, k) => s.classList.toggle("on", k === i));
+      // Ein Schritt ohne eigenes Bild lässt das vorige stehen (Marc, 07.12.2026: dasselbe Bild dreimal ist nicht veröffentlichbar)
+      const pick = scenes.reduce((found, s, k) => (Number(s.dataset.step ?? k) <= i ? k : found), 0);
+      scenes.forEach((s, k) => s.classList.toggle("on", k === pick));
       if (progress) progress.textContent = `${String(i + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
     };
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(steps.indexOf(e.target)); }), { rootMargin: "-45% 0px -45% 0px" });

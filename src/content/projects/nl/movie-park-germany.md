@@ -130,11 +130,6 @@
       {
         "title": "De terugblik",
         "text": "De shows verliepen goed. Zoiets was nog niet eerder in Duitse attractieparken vertoond. Ondanks het natte, stormachtige weer in november en december konden we een groot deel van de shows vliegen. Veel bezoekers reageerden enthousiast.",
-        "image": {
-          "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
-          "alt": "Filmklapper boven het in kerststijl verlichte Movie Park",
-          "caption": "Filmklapper boven het in kerststijl verlichte Movie Park"
-        },
         "_key": "k_58ca3e847985dbd34189"
       }
     ],
@@ -223,12 +218,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "0769b7787f1ef04dd9eb1fbc9caa375c04a41fe20082cd60ed6e53df549cc892",
+  "translationSourceHash": "a271b7b0b1de20858fbc5b15e7a39249b540cac5eac6b337395ea7af80cb5402",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "0769b7787f1ef04dd9eb1fbc9caa375c04a41fe20082cd60ed6e53df549cc892",
+    "sourceFingerprint": "a271b7b0b1de20858fbc5b15e7a39249b540cac5eac6b337395ea7af80cb5402",
     "fields": [
       {
         "address": "/body",
@@ -477,15 +472,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_58ca3e847985dbd34189/image/alt",
-        "sourceFingerprint": "eb9116edf33c88475a3d775a484c2f6a31526068d487c30abce065447a8bea50",
-        "targetFingerprint": "0899cf98d0775561dd6abe6b386d34d9ea93da0a8811d1e9fa17a7f957749284",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_58ca3e847985dbd34189/image/caption",
-        "sourceFingerprint": "8a58292d99136024bad703819095fb515e32a493a32d3ca17dde9de3bf78ee7c",
-        "targetFingerprint": "0899cf98d0775561dd6abe6b386d34d9ea93da0a8811d1e9fa17a7f957749284",
+        "address": "/showcase/story/@k_58ca3e847985dbd34189/image",
+        "sourceFingerprint": "f75e8fc0c23409ae99120a70e46808f108f977c31bc54afcc4e15b02b2035e98",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

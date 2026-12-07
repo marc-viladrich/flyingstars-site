@@ -125,11 +125,6 @@
       {
         "title": "Red Bull Ring",
         "text": "Een dag voor de eerste show op de Red Bull Ring kwamen we aan voor een proefvlucht. De piloten van de vliegshow waren ons voor met hun generale repetitie. Terwijl we op toestemming van het leger wachtten, zagen we hun eerste demonstraties. Daarna werkten we de laatste details bij. Bij ons optreden de volgende dag diende het circuit als start- en landingsplaats, met de lucht erboven als vlieggebied. Bekende gasten uit het bedrijfsleven en de politiek volgden de show achter de glazen pui van hun vipruimte.",
-        "image": {
-          "src": "/assets/50a500a2534739d3f8dbebdeb8619c3732a4d31127e290850b04e4b422bdec33.webp",
-          "alt": "Silhouet van een vliegtuig",
-          "caption": "Silhouet van een vliegtuig"
-        },
         "_key": "k_d199f574a985f173cc6a"
       },
       {
@@ -145,11 +140,6 @@
       {
         "title": "De terugblik",
         "text": "Voor ons en de organisatoren waren beide dagen geslaagd. Overdag maakten de piloten indruk met hun vliegkunsten. 's Avonds zagen we dat ook liefhebbers van luide motoren en grote machines enthousiast konden worden van kleine, stille toestellen. We waren blij dat we op beide locaties mochten vliegen.",
-        "image": {
-          "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-          "alt": "Lichtformatie naast een vliegtuig bij de Red Bull Ring",
-          "caption": "Lichtformatie naast een vliegtuig bij de Red Bull Ring"
-        },
         "_key": "k_20de79d4d5457c8144b9"
       }
     ],
@@ -234,12 +224,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "96359df7567a7877c10f9c843aed48012b1fb55097761f62395a7efecfd4ec0e",
+  "translationSourceHash": "bf9c5240096d3ae6f84e2d4532474e6d56d6f129cdbbf1d8197e4f2d96759033",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "96359df7567a7877c10f9c843aed48012b1fb55097761f62395a7efecfd4ec0e",
+    "sourceFingerprint": "bf9c5240096d3ae6f84e2d4532474e6d56d6f129cdbbf1d8197e4f2d96759033",
     "fields": [
       {
         "address": "/body",
@@ -464,15 +454,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_20de79d4d5457c8144b9/image/alt",
-        "sourceFingerprint": "357e1720fa927f28e4a25488e0f5fc9d3e4d3889b702f08449753d0d848ae4ef",
-        "targetFingerprint": "68ce6f60c7c69f92a1074b6e48deff269d26a6374c45ec0743f2400c0a8ca101",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_20de79d4d5457c8144b9/image/caption",
-        "sourceFingerprint": "40d57c83b4df39659e355e745ebe5b742c8d1813d40fcc56d96d2f8cea681e9f",
-        "targetFingerprint": "68ce6f60c7c69f92a1074b6e48deff269d26a6374c45ec0743f2400c0a8ca101",
+        "address": "/showcase/story/@k_20de79d4d5457c8144b9/image",
+        "sourceFingerprint": "81e5fe7b3a8388649e394be13a4eda2698e6a7af5bfefcd187f541b0510f56a1",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
@@ -584,15 +568,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_d199f574a985f173cc6a/image/alt",
-        "sourceFingerprint": "3418bfa331745e20f0fcb8f764f34f09977f712a1df2e8be2a2f4605dee8405c",
-        "targetFingerprint": "7a4553dc558d2b2152f50d3e7a3851267b402d12f710d2c68666201de6d0dffe",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_d199f574a985f173cc6a/image/caption",
-        "sourceFingerprint": "b37fc82fe841f23632aecb13afc2bbb00b7cea59214c14ff806dee021ceb0dc7",
-        "targetFingerprint": "7a4553dc558d2b2152f50d3e7a3851267b402d12f710d2c68666201de6d0dffe",
+        "address": "/showcase/story/@k_d199f574a985f173cc6a/image",
+        "sourceFingerprint": "ec9d4469d681c6f4c793139d4122fc52ae641fcf10ee68babefc7a14bf1f3ed2",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

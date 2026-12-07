@@ -53,7 +53,10 @@ export const projectShowcaseSchema = z.object({
     text: fieldPolicy(z.string().min(1), 'translatable'),
     image: photograph.optional(),
     scene: fieldPolicy(z.string().regex(/^[a-z0-9]+( [a-z0-9]+)*$/).optional(), 'shared'),
-  }).refine((step) => step.image || step.scene, 'image oder scene')).min(1),
+  // Ein Schritt ohne Bild lässt das vorige stehen (Marc, 07.12.2026: dasselbe Bild mehrfach ist nicht veröffentlichbar);
+  // der erste braucht eines, und eine Geschichte aus Szenen hat in jedem Schritt eine
+  })).min(1).refine((steps) => !steps.length || steps[0].image || steps[0].scene, 'erster Schritt: image oder scene')
+    .refine((steps) => !steps.some((step) => step.scene) || steps.every((step) => step.scene), 'scene in allen Schritten oder in keinem'),
   formation: z.object({
     src: fieldPolicy(z.string().regex(/^\/media\/projekte\/[a-z]+\/formation\.json$/), 'shared'),
     title: fieldPolicy(z.string().min(1), 'translatable'),

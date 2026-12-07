@@ -133,7 +133,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
   </section>
   : <section class="c-story" aria-label={t('casestudy.theStory')}>
     <div class="c-media" aria-hidden="true">
-      {data.story.map((step, index) => step.image && <figure data-scene class:list={{ on: index === 0 }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt="" loading="lazy" decoding="async" /></figure>)}
+      {data.story.map((step, index) => step.image && <figure data-scene data-step={index} class:list={{ on: index === 0 }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt="" loading="lazy" decoding="async" /></figure>)}
       <div class="meta mono"><span>{data.name}</span><span data-progress>01 / {count(data.story.length)}</span></div>
     </div>
     <div class="c-steps">

@@ -147,11 +147,6 @@
       {
         "title": "Red Bull Ring",
         "text": "Einen Tag vor der ersten Show am Red Bull Ring, sind wir für einen Probeflug angereist. Wir waren aber nicht die einzigen, die für den Abend am nächsten Tag eine Generalprobe machen wollten. Die Piloten der Flugshow haben den Luftraum erst einmal besetzt. Die Wartezeit auf die Freigabe des Militärs für unseren Start konnten wir uns deshalb mit diesen ersten imposanten Einlagen versüßen. Danach haben wir letzte Feinheiten angepasst und waren bereit für unseren Auftritt am nächsten Tag. Die Rennstrecke wurde als Start- und Landeplatz ausgemacht und der Raum darüber als unser Luftraum für die Show. Die namhaften Gäste aus Wirtschaft und Politik hatten durch eine Glasfront in ihrer VIP-Lounge eine sehr gute Sicht und waren begeistert.",
-        "image": {
-          "src": "/assets/50a500a2534739d3f8dbebdeb8619c3732a4d31127e290850b04e4b422bdec33.webp",
-          "alt": "Silhouette eines Flugzeugs",
-          "caption": "Silhouette eines Flugzeugs"
-        },
         "_key": "k_d199f574a985f173cc6a"
       },
       {
@@ -167,11 +162,6 @@
       {
         "title": "Das Fazit",
         "text": "Die beiden Tage waren für uns und die Veranstalter*innen ein voller Erfolg. Am Tag haben die Pilot*innen mit ihren Flugkünsten die Menge zum Staunen gebracht. Am Abend haben wir dann gezeigt, dass man Freund*innen von lauten Motoren und großen Maschinen auch mit kleinen, leisen Fluggeräten begeistern kann. Es war uns dabei auch eine große Freude an zwei solch besonderen Orten fliegen zu dürfen.",
-        "image": {
-          "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-          "alt": "Lichtformation neben einem Flugzeug am Red Bull Ring",
-          "caption": "Lichtformation neben einem Flugzeug am Red Bull Ring"
-        },
         "_key": "k_20de79d4d5457c8144b9"
       }
     ],

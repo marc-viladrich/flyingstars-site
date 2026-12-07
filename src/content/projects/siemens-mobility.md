@@ -157,11 +157,6 @@
       {
         "title": "Das Fazit",
         "text": "Das Wetter ist für uns an manchen Tagen die größte Herausforderung. Mit Voraussicht und guter Kommunikation kann man aber auch verhindern, dass eine gute Idee nicht ins Wasser fällt. Wir durften einem Vortrag eine besondere Note verleihen, die allen Zuhörer*innen lange in Erinnerung bleiben wird.",
-        "image": {
-          "src": "/assets/69e776542f367ab9e5868ab520a9ca95adc8b3d6cb927cf53fb2fbcda930a4a6.webp",
-          "alt": "ICE-Formation über dem Wannsee",
-          "caption": "ICE-Formation über dem Wannsee"
-        },
         "_key": "k_1965afb1a99b914f848b"
       }
     ],

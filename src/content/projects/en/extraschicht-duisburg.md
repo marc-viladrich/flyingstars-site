@@ -125,11 +125,6 @@
       {
         "title": "The preparation",
         "text": "Early on, Duisburg Kontor submitted around 13 suggestions, including many iconic Duisburg symbols. We then provided design feedback and recommended focusing the selection on 10 motifs to give each image more presence and movement.\n\nThe musical arrangement was also agreed upon jointly, and the piece composed especially for Duisburg, “Duisburg ist echt” (Duisburg is real), also found its place as a dramatic backdrop.\n\nIn addition to aviation law, other approvals from various authorities were required for the technical implementation, including property owners, the Waterways and Shipping Authority, and the operator of the railway facility to the north.",
-        "image": {
-          "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
-          "alt": "Blue drone formation above Duisburg inner harbour",
-          "caption": "Blue drone formation above Duisburg inner harbour"
-        },
         "_key": "k_f26c5d589cb85f8d1419"
       },
       {
@@ -153,6 +148,10 @@
         "_key": "k_b1ee26a447daaca0e8f7"
       }
     ],
+    "sequence": {
+      "src": "/media/projekte/extraschicht-duisburg/showfolge.json",
+      "text": "The preview plays the 200-drone archive version."
+    },
     "gallery": [
       {
         "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
@@ -229,7 +228,6 @@
       },
       {
         "title": "Archive show sequence",
-        "_key": "k_duisburg_archiv_showfolge",
         "items": [
           {
             "_key": "k_duisburg_archiv_01",
@@ -271,7 +269,8 @@
             "_key": "k_duisburg_archiv_10",
             "value": "Duisburg ist echt"
           }
-        ]
+        ],
+        "_key": "k_duisburg_archiv_showfolge"
       }
     ],
     "press": [],
@@ -279,10 +278,6 @@
     "cta": {
       "title": "A drone show for your event?",
       "text": "Tell us what you’re planning. We’ll work with you on the motifs and the running order."
-    },
-    "sequence": {
-      "src": "/media/projekte/extraschicht-duisburg/showfolge.json",
-      "text": "The preview plays the 200-drone archive version."
     }
   },
   "date": {
@@ -311,12 +306,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "87a411fbe7841a0d72ca155c5d85cb9a38e076292f6dfae75a23cdfa9ba1e6f9",
+  "translationSourceHash": "e03f0a4318d19e77da660a95b0b0e0d5391f3c4cb293b555bd5f19617cefa2a6",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "87a411fbe7841a0d72ca155c5d85cb9a38e076292f6dfae75a23cdfa9ba1e6f9",
+    "sourceFingerprint": "e03f0a4318d19e77da660a95b0b0e0d5391f3c4cb293b555bd5f19617cefa2a6",
     "fields": [
       {
         "address": "/body",
@@ -733,15 +728,9 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/story/@k_f26c5d589cb85f8d1419/image/alt",
-        "sourceFingerprint": "0276236fdfbc89ae0fb0ec9c31550e5cbfbdd3c810dd316f8559eb01a3d8175b",
-        "targetFingerprint": "a33912e7c5652d15a46b1efce3e09d8c063d19b309633b302237fbc73e5ceb80",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/story/@k_f26c5d589cb85f8d1419/image/caption",
-        "sourceFingerprint": "fc80069d8f43fa5965ef2bf3264ade47d1cea0ad21481a452962dec933b21445",
-        "targetFingerprint": "a33912e7c5652d15a46b1efce3e09d8c063d19b309633b302237fbc73e5ceb80",
+        "address": "/showcase/story/@k_f26c5d589cb85f8d1419/image",
+        "sourceFingerprint": "a8e3b712f2b6cc0a428451957e63d2b1a329777a601ccb987ad87a941c2fb392",
+        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {

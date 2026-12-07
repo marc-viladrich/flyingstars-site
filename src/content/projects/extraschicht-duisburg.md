@@ -150,11 +150,6 @@
       {
         "title": "Die Vorbereitung",
         "text": "Bereits früh wurden von Duisburg Kontor etwa 13 Wünsche übermittelt, darunter viele ikonische Duisburger Symbole. Wir gaben daraufhin gestalterisches Feedback und empfahlen, die Auswahl auf 10 Motive zu konzentrieren, um jedem Bild mehr Präsenz und Bewegung zu geben.\n\nAuch die musikalische Gestaltung wurde gemeinsam abgestimmt und das extra für Duisburg komponierte Stück: “Duisburg ist echt” fand ebenfalls als dramaturgischen Rahmen Raum.\n\nFür die technische Umsetzung waren neben der luftfahrtrechtlichen Genehmigung weitere Genehmigungen durch verschiedene Stellen erforderlich – darunter Grundstückseigentümer*innen, Wasserstraßen- und Schifffahrtsamt sowie der Betreiber der nördlich gelegenen Bahnanlage.",
-        "image": {
-          "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
-          "alt": "Blaue Drohnenformation über dem Duisburger Innenhafen",
-          "caption": "Blaue Drohnenformation über dem Duisburger Innenhafen"
-        },
         "_key": "k_f26c5d589cb85f8d1419"
       },
       {
