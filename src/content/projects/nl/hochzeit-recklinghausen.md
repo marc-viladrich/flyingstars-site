@@ -85,9 +85,9 @@
         "title": "De familie plant de verrassing.",
         "text": "De familie van het bruidspaar nam vier maanden voor de bruiloft contact op. Voor 29 juni 2024 werd een show met {{project.hochzeit-recklinghausen.drones}} drones voorbereid. Motieven en muziek werden met de familie afgestemd.",
         "image": {
-          "src": "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg",
-          "alt": "Twee bloemen van paarse en blauwe drones boven bomen in Recklinghausen",
-          "caption": "Twee bloemen van paarse en blauwe drones boven bomen in Recklinghausen"
+          "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
+          "alt": "Het bruidspaar als silhouet in een hart van drones",
+          "caption": "Het bruidspaar als silhouet in een hart van drones"
         },
         "_key": "k_3559fa87461efa2cb1f4"
       },
@@ -105,13 +105,17 @@
         "title": "De show wacht tot het onweer voorbij is.",
         "text": "Onweer vertraagde de start. Het team pakte de drones weer in en verschoof de show in overleg met de familie. Later konden duiven, ringen, harten en de initialen van het paar alsnog vliegen.",
         "image": {
-          "src": "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg",
-          "alt": "Twee bloemen van paarse en blauwe drones boven bomen in Recklinghausen",
-          "caption": "Twee bloemen van paarse en blauwe drones boven bomen in Recklinghausen"
+          "src": "/assets/729a9e18370077a1608a1907dbde56baf9f04f66040b20c5cdc135ac15372e51.webp",
+          "alt": "Twee trouwringen met een diamant van drones boven de bomen",
+          "caption": "Twee trouwringen met een diamant van drones boven de bomen"
         },
         "_key": "k_26b3f06503fe72781b89"
       }
     ],
+    "sequence": {
+      "src": "/media/projekte/hochzeit-recklinghausen/showfolge.json",
+      "text": "Het showverloop is een reconstructie: het bruidspaar en de ringen komen uit foto’s van de show, de andere motieven uit de FlyingStars-catalogus."
+    },
     "gallery": [
       {
         "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
@@ -129,15 +133,35 @@
     "portrait": false,
     "setlist": [
       {
-        "title": "Motieven van de show",
+        "title": "Showverloop",
         "items": [
           {
-            "_key": "k_f0c0c20e11eb2d6b5ea8",
-            "value": "Duif, ringen en harten"
+            "_key": "k_hz_folge_01",
+            "value": "Bruidspaar in een hart"
           },
           {
-            "_key": "k_ef5603d76e6f86e660fb",
-            "value": "Initialen van het bruidspaar"
+            "_key": "k_hz_folge_02",
+            "value": "Veronika + Felix"
+          },
+          {
+            "_key": "k_hz_folge_03",
+            "value": "Oneindigheidsteken"
+          },
+          {
+            "_key": "k_hz_folge_04",
+            "value": "Ringen met een diamant"
+          },
+          {
+            "_key": "k_hz_folge_05",
+            "value": "Twee bloesems"
+          },
+          {
+            "_key": "k_hz_folge_06",
+            "value": "Ballonnen"
+          },
+          {
+            "_key": "k_hz_folge_07",
+            "value": "Klinkende glazen"
           }
         ],
         "_key": "k_a41c9e7a2a252c19f0ec"
@@ -173,12 +197,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "cdfe4255662c1c2a7116bcfd5e8135195e80629446f32a612866daec1337cf5b",
+  "translationSourceHash": "63ed21a729e0141e79ec95961c08373be3e9ea141fd2a0f0195d3ebccd1835ed",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "cdfe4255662c1c2a7116bcfd5e8135195e80629446f32a612866daec1337cf5b",
+    "sourceFingerprint": "63ed21a729e0141e79ec95961c08373be3e9ea141fd2a0f0195d3ebccd1835ed",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -317,40 +341,70 @@
         "status": "adopted-existing"
       },
       {
-        "address": "/showcase/sequence",
-        "sourceFingerprint": "d9c01cf9e8d07fd9d3d506825de62f7b2a9263846779ebb687fd6f1b76942614",
-        "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
+        "address": "/showcase/sequence/text",
+        "sourceFingerprint": "16eaaf1c32830b694c5d3d3685d59173befa618c14e057da71591f6dd79c0329",
+        "targetFingerprint": "9ebbc910e42159a5e2e0e5a49c4a078cdec82904af824e0b0cc50d7a8ec035ed",
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_ef5603d76e6f86e660fb/value",
-        "sourceFingerprint": "24462fb063b03a008e1274da81c8bb8c06651a46098dfd14b5bd0638235535ae",
-        "targetFingerprint": "71c9583f06090ac5e74552f83dd6b6c4ebf242126ce5b5478835dbb71626bb58",
-        "status": "adopted-existing"
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_01/value",
+        "sourceFingerprint": "c7acdff63f700e1dbde1c70df4b2b7ca8332bb55e0aba77601d78b88352444c0",
+        "targetFingerprint": "737c8661e6464f87ad63f53dbb64ae64e7489a26da700b3a504dbda2b33f0d6e",
+        "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_f0c0c20e11eb2d6b5ea8/value",
-        "sourceFingerprint": "a8d46709cbb3ea3f4797dbf82156879d65c18c60c91a54c52ebdcb3be996dad7",
-        "targetFingerprint": "2a5dbe415eb8e64f843e971c1a7c85cc7322e75bb0dc4fa0c9cd67e1d9d20c4a",
-        "status": "adopted-existing"
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_02/value",
+        "sourceFingerprint": "2a8d1bff80a6634259c642b8952d7fca24b6a3d77b132c34c88c1c53745eb454",
+        "targetFingerprint": "cbc1143b720a12a07ab3e8efd1dd383da41b58d444b104750fc4c2411e14c544",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_03/value",
+        "sourceFingerprint": "ccb7c584460e26782a799e0993c3ba5e8c610a45305f0a6b6c1269e86ab23a56",
+        "targetFingerprint": "c98df28bf9a89cf27c7e12c85d3148128cbdcde0dc1c99fec3bbe1e07353cead",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_04/value",
+        "sourceFingerprint": "4d4d7b345f9a8312c5815e406b4dd82bf23afa9a09de9fd4ff1605c3e1a82d68",
+        "targetFingerprint": "8b56b46e29bd43fb786a2477a3908edf60577e20da82fa775c43e0ea61ed2cf2",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_05/value",
+        "sourceFingerprint": "81bb3ed7d3d261eb0234433c392bd29ad5ce673607112bdcb5868ab9b0cf2dac",
+        "targetFingerprint": "bae51a6418ac20d3b7ea13932a96baabe66b083cad458d2297049eb18ca20ec1",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_06/value",
+        "sourceFingerprint": "4edecf9b90c702be369c3589398ab4b4dbf30da25278ae6eef2f018fa8f08fb7",
+        "targetFingerprint": "3eee683caf9dda324ba5f6beb1b9d66ee48034c97cfbbe671bbf652f6c312e0f",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_07/value",
+        "sourceFingerprint": "da83a7c95aa6e684888e2d11b3e53f0c58a21f9ddec3ee3e794f663996bdd123",
+        "targetFingerprint": "4f370835125d1225b8dd38e8d377b15181f43a72a26ac298e5645bda45a7570a",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/title",
-        "sourceFingerprint": "e3903fdf0e3a862989f38bc3830c3af4d7e5865ec0b81a9b8f6a6be066d77591",
-        "targetFingerprint": "b26a2605586a7a8c280f4ed2834212c9f7f4b24295d96740c4027f3bed2ccab2",
-        "status": "adopted-existing"
+        "sourceFingerprint": "e0bdf0eb6994d3f34e9d22006332d0de6b047ac05d8bf0dd205633c21796e940",
+        "targetFingerprint": "366a36b6223d1ab122990f9d153871e734f5013fbfd5a6f40c19af3df3b59598",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_26b3f06503fe72781b89/image/alt",
-        "sourceFingerprint": "76cf57d40cb40fb43b71fd5a166903e6e604a5f8172477a508e75a317594caee",
-        "targetFingerprint": "be30c2909e035a335fd5ade36978d3a36f20578e195df0da08e4f1247017948a",
-        "status": "adopted-existing"
+        "sourceFingerprint": "417172f8bc84ea0bba684ebfe3a56f874f6b2f899fa17dcea77dabd452f873a9",
+        "targetFingerprint": "d1996b6654ea64cc79ba7950b80c0bb0048447211495bfa72f8baa7953bf6fac",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_26b3f06503fe72781b89/image/caption",
-        "sourceFingerprint": "724924529ec140af6ac19dd9cfe82c85a8040120a5032f5992bac92259cce5eb",
-        "targetFingerprint": "be30c2909e035a335fd5ade36978d3a36f20578e195df0da08e4f1247017948a",
-        "status": "adopted-existing"
+        "sourceFingerprint": "50dc93c4259878ed8f5dec43f2af5ec3651e7cd6c31fe142c9648bb3d870b546",
+        "targetFingerprint": "d1996b6654ea64cc79ba7950b80c0bb0048447211495bfa72f8baa7953bf6fac",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_26b3f06503fe72781b89/kicker",
@@ -372,15 +426,15 @@
       },
       {
         "address": "/showcase/story/@k_3559fa87461efa2cb1f4/image/alt",
-        "sourceFingerprint": "3ca8fa88268bfcddbf3dd7277fd0ef131759829408dfe7a84d80a59ce8f8cd0d",
-        "targetFingerprint": "be30c2909e035a335fd5ade36978d3a36f20578e195df0da08e4f1247017948a",
-        "status": "adopted-existing"
+        "sourceFingerprint": "3110370dd14a7ddfae8bac2756659b9795e525edcba6f63eaefd37b3aa2e5fe3",
+        "targetFingerprint": "b705a73876ddd5f5f7d35a674aa84131203d8217fd06c17a77645631f158cdc7",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_3559fa87461efa2cb1f4/image/caption",
-        "sourceFingerprint": "7ba45261086a01a9d2c0dfddbfad997bb2ace1cbc1bff25a6b1418aa5fec9b38",
-        "targetFingerprint": "be30c2909e035a335fd5ade36978d3a36f20578e195df0da08e4f1247017948a",
-        "status": "adopted-existing"
+        "sourceFingerprint": "083815a3416afbe684e5e1a0bf1315d15b040af81a5f05f4a5befda4e04b98ca",
+        "targetFingerprint": "b705a73876ddd5f5f7d35a674aa84131203d8217fd06c17a77645631f158cdc7",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_3559fa87461efa2cb1f4/kicker",

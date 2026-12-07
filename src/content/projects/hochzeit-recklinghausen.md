@@ -103,9 +103,9 @@
         "title": "Die Familie plant die Überraschung.",
         "text": "Vier Monate vor der Hochzeit fragte die Familie des Brautpaars an. Für den 29. Juni 2024 entstand eine Show mit {{project.hochzeit-recklinghausen.drones}} Drohnen. Motive und Musik wurden mit der Familie abgestimmt.",
         "image": {
-          "src": "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg",
-          "alt": "Zwei Blüten aus violetten und blauen Drohnen über Bäumen in Recklinghausen",
-          "caption": "Zwei Blüten aus violetten und blauen Drohnen über Bäumen in Recklinghausen"
+          "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
+          "alt": "Das Brautpaar als Silhouette in einem Herz aus Drohnen",
+          "caption": "Das Brautpaar als Silhouette in einem Herz aus Drohnen"
         },
         "_key": "k_3559fa87461efa2cb1f4"
       },
@@ -123,9 +123,9 @@
         "title": "Die Show wartet das Gewitter ab.",
         "text": "Eine Gewitterfront verzögerte den Start. Das Team packte die bereits aufgestellten Drohnen wieder ein und verschob die Show in Absprache mit der Familie. Später konnten Tauben, Ringe, Herzen und persönliche Initialen fliegen.",
         "image": {
-          "src": "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg",
-          "alt": "Zwei Blüten aus violetten und blauen Drohnen über Bäumen in Recklinghausen",
-          "caption": "Zwei Blüten aus violetten und blauen Drohnen über Bäumen in Recklinghausen"
+          "src": "/assets/729a9e18370077a1608a1907dbde56baf9f04f66040b20c5cdc135ac15372e51.webp",
+          "alt": "Zwei Eheringe mit Diamant aus Drohnen über den Bäumen",
+          "caption": "Zwei Eheringe mit Diamant aus Drohnen über den Bäumen"
         },
         "_key": "k_26b3f06503fe72781b89"
       }
@@ -146,15 +146,35 @@
     ],
     "setlist": [
       {
-        "title": "Motive der Show",
+        "title": "Showfolge",
         "items": [
           {
-            "_key": "k_f0c0c20e11eb2d6b5ea8",
-            "value": "Taube, Ringe und Herzen"
+            "_key": "k_hz_folge_01",
+            "value": "Brautpaar im Herz"
           },
           {
-            "_key": "k_ef5603d76e6f86e660fb",
-            "value": "Initialen des Brautpaars"
+            "_key": "k_hz_folge_02",
+            "value": "Veronika + Felix"
+          },
+          {
+            "_key": "k_hz_folge_03",
+            "value": "Unendlich-Zeichen"
+          },
+          {
+            "_key": "k_hz_folge_04",
+            "value": "Ringe mit Diamant"
+          },
+          {
+            "_key": "k_hz_folge_05",
+            "value": "Zwei Blüten"
+          },
+          {
+            "_key": "k_hz_folge_06",
+            "value": "Ballons"
+          },
+          {
+            "_key": "k_hz_folge_07",
+            "value": "Anstoßende Gläser"
           }
         ],
         "_key": "k_a41c9e7a2a252c19f0ec"
@@ -168,6 +188,10 @@
     "cta": {
       "title": "Plant ihr einen ähnlichen Anlass?",
       "text": "Schickt uns Datum, Ort und eure Idee. Wir prüfen, welche Show dort möglich ist."
+    },
+    "sequence": {
+      "src": "/media/projekte/hochzeit-recklinghausen/showfolge.json",
+      "text": "Die Showfolge ist ein Nachbau: Brautpaar und Ringe stammen aus Fotos der Show, die übrigen Motive aus dem FlyingStars-Katalog."
     }
   }
 }
