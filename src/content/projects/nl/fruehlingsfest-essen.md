@@ -163,10 +163,6 @@
             "value": "Kleurwisselingen op de lichtmatrix"
           },
           {
-            "_key": "k_essen_lichtmatrix_03",
-            "value": "Lichtlussen en golven"
-          },
-          {
             "_key": "k_6bde84d37c80f431c7",
             "value": "Lichtgevende piramide"
           },
@@ -175,24 +171,12 @@
             "value": "Oranje ring"
           },
           {
-            "_key": "k_6a7c1ddadbfba82eda",
-            "value": "Kleurenspiraal"
-          },
-          {
-            "_key": "k_4c68fd9b318f73788b",
-            "value": "Schijf met wisselende kleuren"
-          },
-          {
             "_key": "k_01d2f9a84b25b21323",
             "value": "Oog met bewegende pupil"
           },
           {
             "_key": "k_ed750f392c291ebaec",
             "value": "Berglandschap door de seizoenen heen"
-          },
-          {
-            "_key": "k_9428ed563c399c9e93",
-            "value": "Lichtvuurwerk"
           },
           {
             "_key": "k_70754a07dbf2e93321",
@@ -232,12 +216,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "beb80381c08f5bc7b6b0f1c460def907c0b1b253f138daa9cc41b94787348ea4",
+  "translationSourceHash": "59f02fab52c49c091274f57f5ebd16355b92281222cb5475164cd60a3e24c81d",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "beb80381c08f5bc7b6b0f1c460def907c0b1b253f138daa9cc41b94787348ea4",
+    "sourceFingerprint": "59f02fab52c49c091274f57f5ebd16355b92281222cb5475164cd60a3e24c81d",
     "fields": [
       {
         "address": "/body",
@@ -408,18 +392,6 @@
         "status": "reviewed"
       },
       {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_4c68fd9b318f73788b/value",
-        "sourceFingerprint": "3afeb11b44cee3960599009956939f726a60fee426ce6d11e2f0dc249dce5acf",
-        "targetFingerprint": "1a8c42d9e90d980b4ea472ed03287d52bdf053aaa4651cd27f1fcfdc79f73934",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_6a7c1ddadbfba82eda/value",
-        "sourceFingerprint": "af7facedf7ad8ed1d068eaa10fa99d08d368ad453845e14babd231c3bbc59b75",
-        "targetFingerprint": "c6aba0db22a175502aab843e06aa59372e0be22b4fc640e7478286eaa2d816e9",
-        "status": "reviewed"
-      },
-      {
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_6bde84d37c80f431c7/value",
         "sourceFingerprint": "28c212d0c3bb8f8d859382138ea219f82d46b75130d7c4dccbade8cc42389516",
         "targetFingerprint": "e0653af305e5a7fd406108b3260f960bad727c7df040a8fae4688e5ba7b50079",
@@ -429,12 +401,6 @@
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_70754a07dbf2e93321/value",
         "sourceFingerprint": "e92bb1ec7cbb8d04bed840fc99209eed51ac13d304560598ed213fbf963fd783",
         "targetFingerprint": "e032141de7dfb9ae3a245c6b41920b523ec404d3c43841fdf21c288de04697c2",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_9428ed563c399c9e93/value",
-        "sourceFingerprint": "cf96bb5d96f92a588090a22b36d4b6ed09c73c29126cf429f9eab4a06a641ea4",
-        "targetFingerprint": "2f2167388bd49036021cd4f082cd16e580400e52afd8b1c8648fe3735f0da98a",
         "status": "reviewed"
       },
       {
@@ -459,12 +425,6 @@
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_essen_lichtmatrix_02/value",
         "sourceFingerprint": "0b7bd3e56ead19de4a1c7e6ab72ca7ae086683fc5aea540ed44be3fe7edfaadd",
         "targetFingerprint": "87dcb0ae1f54daf426710f3325e14bdfd8c472b7f3eae88a76122bdb79f15433",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_essen_lichtmatrix_03/value",
-        "sourceFingerprint": "ef0559d233c2d8d3cde22322029a87b4497a41aedab6a501cb5d2be4a459a744",
-        "targetFingerprint": "37fe43f583f47b251307f72cae78a07bd44f674eac7dcaf1b2e1f34de0b1e503",
         "status": "reviewed"
       },
       {

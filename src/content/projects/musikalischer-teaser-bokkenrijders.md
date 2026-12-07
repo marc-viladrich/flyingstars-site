@@ -287,10 +287,6 @@
             "value": "Reiter in Blau und Rot"
           },
           {
-            "_key": "k_117d8c4fc886f1b6257f",
-            "value": "Bunter Lichtschweif"
-          },
-          {
             "_key": "k_81241e74813b18cea60d",
             "value": "Schriftzug Bokkenrijders"
           }

@@ -181,10 +181,6 @@
             "value": "Farbwechsel auf der Lichtmatrix"
           },
           {
-            "_key": "k_essen_lichtmatrix_03",
-            "value": "Lichtschleifen und Wellen"
-          },
-          {
             "_key": "k_6bde84d37c80f431c7",
             "value": "Leuchtende Pyramide"
           },
@@ -193,24 +189,12 @@
             "value": "Orangefarbener Ring"
           },
           {
-            "_key": "k_6a7c1ddadbfba82eda",
-            "value": "Farbspirale"
-          },
-          {
-            "_key": "k_4c68fd9b318f73788b",
-            "value": "Bunte Rundfläche"
-          },
-          {
             "_key": "k_01d2f9a84b25b21323",
             "value": "Auge mit wandernder Pupille"
           },
           {
             "_key": "k_ed750f392c291ebaec",
             "value": "Berglandschaft im Wechsel der Jahreszeiten"
-          },
-          {
-            "_key": "k_9428ed563c399c9e93",
-            "value": "Lichtfeuerwerk"
           },
           {
             "_key": "k_70754a07dbf2e93321",
