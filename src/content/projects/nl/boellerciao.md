@@ -91,35 +91,45 @@
       {
         "title": "Oud en nieuw zonder knalvuurwerk",
         "text": "Hierboven zie je de campagneshow uit Lüneburg van 2025. Het verhaal hieronder gaat terug naar het Cantianstadion in Berlijn, waar we de campagne in 2023 met 150 drones steunden.\n\nDeutsche Umwelthilfe vroeg ons om de campagne #Böllerciao te steunen met een duurzaam alternatief voor vuurwerk. De organisatie nodigde pers, politici en influencers uit in het Cantianstadion, midden in de Berlijnse wijk Prenzlauer Berg. We lieten {{project.boellerciao.drones}} drones opstijgen om te laten zien hoe mooi oud en nieuw zonder knalvuurwerk kan zijn.",
-        "_key": "k_3a9ab02882690f573c97",
-        "scene": "d08"
+        "scene": "d08",
+        "_key": "k_3a9ab02882690f573c97"
       },
       {
         "title": "De aanvraag",
         "text": "Deutsche Umwelthilfe is een organisatie zonder winstoogmerk. Met #Böllerciao wilde ze een vuurwerkverbod rond de jaarwisseling bereiken en laten zien dat er alternatieven zijn die geen vuurwerkafval achterlaten en dieren geen last bezorgen door knallen.",
-        "_key": "k_3f5159444a33bebc21e8",
-        "scene": "d04"
+        "scene": "d04",
+        "_key": "k_3f5159444a33bebc21e8"
       },
       {
         "title": "De voorbereiding",
         "text": "Voor het evenement zocht Deutsche Umwelthilfe zoveel mogelijk publieke zichtbaarheid. We hadden in Berlijn een plek nodig die ruim genoeg was om aan de veiligheidsvoorwaarden te voldoen. Het Cantianstadion voldeed aan beide eisen. Voorbijgangers en omwonenden konden meekijken, ook vanuit hun ramen. Deutsche Umwelthilfe vroeg om een mix van nieuwjaarswensen, dieren en planten en slogans uit de campagne.",
-        "_key": "k_54c32ff0889b9e2e55e7",
-        "scene": "d01 d02"
+        "scene": "d01 d02",
+        "_key": "k_54c32ff0889b9e2e55e7"
       },
       {
         "title": "De uitvoering",
         "text": "We kwamen vier uur voor de show aan, bouwden de apparatuur op en kalibreerden de drones. Overdag is het stadion een openbare hardloopbaan. Daarom mochten we het terrein niet vroegtijdig afsluiten. Onze opstelling werkte zelfstandig op een klein, voorbereid deel van het terrein, zonder de lopers te hinderen. Grotere zones hoefden alleen tijdens de show afgesloten te worden, maximaal vijftien minuten. Die korte afsluiting stelt eigenaren en instanties vaak gerust.\n\nDe filmploeg van Deutsche Umwelthilfe legde de voorbereiding vast. Na overleg met de fotografen over het zicht gingen we op tijd van start. De gasten reageerden enthousiast en we zagen omwonenden vanuit hun ramen aandachtig toekijken.",
-        "_key": "k_eedc2847417c65e3395e",
-        "scene": "d05 d06 d07"
+        "scene": "d05 d06 d07",
+        "_key": "k_eedc2847417c65e3395e"
       },
       {
         "title": "De terugblik",
         "text": "Deutsche Umwelthilfe was tevreden over de show en de media-aandacht. Grote kranten en sociale media besteedden er aandacht aan. We waren blij dat we de campagne konden steunen. Met de teksten en logo's brachten we precies haar boodschap in beeld. In de terugblik van Deutsche Umwelthilfe zien jullie aan het begin ook hoe we de show voorbereidden.",
-        "_key": "k_de83e8a49e406333c10b",
-        "scene": "d13"
+        "scene": "d13",
+        "_key": "k_de83e8a49e406333c10b"
       }
     ],
+    "sequence": {
+      "src": "/media/projekte/boellerciao/showfolge.json",
+      "text": "De campagneshow in Lüneburg uit 2025 met 200 drones."
+    },
     "gallery": [
+      {
+        "src": "/assets/e92ef987f89155f4da2a3f102f80698d57db3239e0b9c5edafbd312d3d735698.webp",
+        "alt": "Twee reeën van lichtpunten aan de nachthemel boven Berlijn",
+        "caption": "Twee reeën van lichtpunten aan de nachthemel boven Berlijn",
+        "_key": "k_15344e55507f71e6482a"
+      },
       {
         "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
         "alt": "Spiraalvormige lichtformatie boven het Cantianstadion",
@@ -261,10 +271,6 @@
     "cta": {
       "title": "Een droneshow voor jullie evenement?",
       "text": "Vertel ons wat jullie van plan zijn. Samen werken we de motieven en het verloop uit."
-    },
-    "sequence": {
-      "src": "/media/projekte/boellerciao/showfolge.json",
-      "text": "De campagneshow in Lüneburg uit 2025 met 200 drones."
     }
   },
   "date": {
@@ -282,20 +288,20 @@
   },
   "summary": "Voor #Böllerciao vlogen we dieren, nieuwjaarswensen en een champagnefinale boven het Cantianstadion in Berlijn.",
   "cover": {
-    "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
-    "alt": "Spiraalvormige lichtformatie boven het Cantianstadion",
-    "width": 1440,
-    "height": 740
+    "src": "/assets/dffa193c1243cae3f3df3999ab6f675a5545e3f6bc8e38fd2ac1d8afa4b91dc8.webp",
+    "alt": "Twee konijnen van lichtpunten, neus aan neus, boven de daken van Berlijn",
+    "width": 1600,
+    "height": 977
   },
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "c33a385efe5966527d8ec5ffc530679376bfb493dbeee30382efb058f6a0ca00",
+  "translationSourceHash": "17254fa04019d7ba43f3361c7ba3fd45315057c946452903218f9fccb9cc665a",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "c33a385efe5966527d8ec5ffc530679376bfb493dbeee30382efb058f6a0ca00",
+    "sourceFingerprint": "17254fa04019d7ba43f3361c7ba3fd45315057c946452903218f9fccb9cc665a",
     "fields": [
       {
         "address": "/body",
@@ -305,8 +311,8 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "71a570a95dfbe3424447578db24944b8954466242eaf971d5df47a549d7b73fa",
-        "targetFingerprint": "20322dea9ee48263f10bebafc3be12158ef1c97b5e3e6db58408e9f34dfca514",
+        "sourceFingerprint": "a32ccfb01ff02817bcd16233ba4260b06e694b53567061e51642f96a5d24466b",
+        "targetFingerprint": "34ada0ab6c8bc8196049152b4d7dc48753726632e0e3bc2befaefcfa73cbec9f",
         "status": "reviewed"
       },
       {
@@ -361,6 +367,18 @@
         "address": "/showcase/formation",
         "sourceFingerprint": "ca5f94ed58bd97f735a5369dd6abef4918918c0fc42a7b8b19b9192735146dce",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/gallery/@k_15344e55507f71e6482a/alt",
+        "sourceFingerprint": "3abcaaa3b23932d5a218fe2ec3efd86ad9ada261e5cdc1486e12215819d3d1cd",
+        "targetFingerprint": "ca18529a834208a9a9aaa618fd1db0e9458a52813a4e9e59c5fd949d5b85edd8",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/gallery/@k_15344e55507f71e6482a/caption",
+        "sourceFingerprint": "501c6155eb642fbfa73b299a29f7f29444cdf40b14a555e31546c8f6b5509d67",
+        "targetFingerprint": "ca18529a834208a9a9aaa618fd1db0e9458a52813a4e9e59c5fd949d5b85edd8",
         "status": "reviewed"
       },
       {

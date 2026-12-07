@@ -91,35 +91,45 @@
       {
         "title": "New Year's Eve without firecrackers",
         "text": "The sequence above is from the 2025 campaign show in Lüneburg. The story below takes us back to Berlin’s Cantianstadion, where we supported the campaign with 150 drones in 2023.\n\nWe were asked by the German Environmental Aid to support their #Böllerciao campaign with a sustainable alternative to fireworks. For this purpose, the German Environmental Aid invited the press, politicians, and influencers to the Cantian Stadium in the heart of Berlin's Prenzlauer Berg. We launched {{project.boellerciao.drones}} of our drones to demonstrate that New Year's Eve can also be beautiful without firecrackers.",
-        "_key": "k_3a9ab02882690f573c97",
-        "scene": "d08"
+        "scene": "d08",
+        "_key": "k_3a9ab02882690f573c97"
       },
       {
         "title": "The request",
         "text": "The German Environmental Aid (Deutsche Umwelthilfe) approached us as a non-profit organisation to support their campaign #Böllerciao. The campaign aims to enforce a fireworks ban on New Year's Eve. To this end, the German Environmental Aid wants to demonstrate that there are sustainable alternatives to fireworks that produce no waste and do not harm animals through noise.\n\nA drone show is, of course, a perfect solution for this. We showcased that New Year's Eve can be incredible even without fireworks.",
-        "_key": "k_3f5159444a33bebc21e8",
-        "scene": "d04"
+        "scene": "d04",
+        "_key": "k_3f5159444a33bebc21e8"
       },
       {
         "title": "The preparation",
         "text": "The German Environmental Aid wanted to achieve maximum visibility for their influencer event in Berlin. Therefore, we faced the challenge of finding a location that, on one hand, had enough space to meet all safety requirements within the urban area of Berlin, and on the other hand, provided great public visibility. The Cantian Stadium was the perfect venue for these requirements. The show was observed by many passers-by and residents from their windows.\n\nThe German Environmental Aid requested a mix of New Year’s greetings, animals and plants, and slogans from the campaign as motifs.",
-        "_key": "k_54c32ff0889b9e2e55e7",
-        "scene": "d01 d02"
+        "scene": "d01 d02",
+        "_key": "k_54c32ff0889b9e2e55e7"
       },
       {
         "title": "The show",
         "text": "We arrived at the stadium four hours before the show and set up our equipment, calibrating the drones. Since the stadium is used as a public running track during the day, it was a requirement that we not close the stadium too early. However, as our setup was self-sufficient and did not hinder anyone, this was not a problem. We only need a small prepared area for our shows. Larger areas must only be closed off during the show, which lasts a maximum of 15 minutes. This often reassures property owners or authorities.\n\nThe preparations went smoothly, and the film crew from the German Environmental Aid documented the process. After a brief coordination with the photographers for the best viewing area, we started on time. All the guests present were thrilled, and we noticed that even residents were watching intently from their apartment windows.",
-        "_key": "k_eedc2847417c65e3395e",
-        "scene": "d05 d06 d07"
+        "scene": "d05 d06 d07",
+        "_key": "k_eedc2847417c65e3395e"
       },
       {
         "title": "The outcome",
         "text": "The German Environmental Aid was very pleased with the show, particularly with the media attention it received. There were numerous articles in major newspapers and on social media. We were happy to support this worthy cause and be part of such an important message. Especially through the ability to display text and logos, we accurately convey the client's message into the sky. This helped give the campaign the necessary boost. Once again, it was evident that drone shows still attract significant attention from the press.\n\nThe opening of the German Environmental Aid’s event film shows how we prepared for the show.",
-        "_key": "k_de83e8a49e406333c10b",
-        "scene": "d13"
+        "scene": "d13",
+        "_key": "k_de83e8a49e406333c10b"
       }
     ],
+    "sequence": {
+      "src": "/media/projekte/boellerciao/showfolge.json",
+      "text": "The 2025 campaign show in Lüneburg with 200 drones."
+    },
     "gallery": [
+      {
+        "src": "/assets/e92ef987f89155f4da2a3f102f80698d57db3239e0b9c5edafbd312d3d735698.webp",
+        "alt": "Two deer made of points of light in the Berlin night sky",
+        "caption": "Two deer made of points of light in the Berlin night sky",
+        "_key": "k_15344e55507f71e6482a"
+      },
       {
         "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
         "alt": "Spiral light formation above the Cantianstadion",
@@ -261,10 +271,6 @@
     "cta": {
       "title": "A drone show for your event?",
       "text": "Tell us what you’re planning. We’ll work with you on the motifs and the running order."
-    },
-    "sequence": {
-      "src": "/media/projekte/boellerciao/showfolge.json",
-      "text": "The 2025 campaign show in Lüneburg with 200 drones."
     }
   },
   "date": {
@@ -282,20 +288,20 @@
   },
   "summary": "For the #Böllerciao campaign, we flew animals, New Year's greetings and a champagne finale above Berlin's Cantianstadion.",
   "cover": {
-    "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
-    "alt": "Spiral light formation above the Cantianstadion",
-    "width": 1440,
-    "height": 740
+    "src": "/assets/dffa193c1243cae3f3df3999ab6f675a5545e3f6bc8e38fd2ac1d8afa4b91dc8.webp",
+    "alt": "Two rabbits made of points of light, nose to nose, above the rooftops of Berlin",
+    "width": 1600,
+    "height": 977
   },
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "c33a385efe5966527d8ec5ffc530679376bfb493dbeee30382efb058f6a0ca00",
+  "translationSourceHash": "17254fa04019d7ba43f3361c7ba3fd45315057c946452903218f9fccb9cc665a",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "c33a385efe5966527d8ec5ffc530679376bfb493dbeee30382efb058f6a0ca00",
+    "sourceFingerprint": "17254fa04019d7ba43f3361c7ba3fd45315057c946452903218f9fccb9cc665a",
     "fields": [
       {
         "address": "/body",
@@ -305,8 +311,8 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "71a570a95dfbe3424447578db24944b8954466242eaf971d5df47a549d7b73fa",
-        "targetFingerprint": "ffdd17038cf413cc941407e77786321bf1c5af8f15cd8fb4669984be714c8720",
+        "sourceFingerprint": "a32ccfb01ff02817bcd16233ba4260b06e694b53567061e51642f96a5d24466b",
+        "targetFingerprint": "011b8116b3326890cebd598176e58f2a85bf93982ce802ebe8b47567ccc64731",
         "status": "reviewed"
       },
       {
@@ -361,6 +367,18 @@
         "address": "/showcase/formation",
         "sourceFingerprint": "ca5f94ed58bd97f735a5369dd6abef4918918c0fc42a7b8b19b9192735146dce",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/gallery/@k_15344e55507f71e6482a/alt",
+        "sourceFingerprint": "3abcaaa3b23932d5a218fe2ec3efd86ad9ada261e5cdc1486e12215819d3d1cd",
+        "targetFingerprint": "45674c5e2ef8b8489749a294b41de5f91668350891b88f71d59d213870aec383",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/gallery/@k_15344e55507f71e6482a/caption",
+        "sourceFingerprint": "501c6155eb642fbfa73b299a29f7f29444cdf40b14a555e31546c8f6b5509d67",
+        "targetFingerprint": "45674c5e2ef8b8489749a294b41de5f91668350891b88f71d59d213870aec383",
         "status": "reviewed"
       },
       {

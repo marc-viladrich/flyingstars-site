@@ -22,10 +22,10 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
-    "width": 1440,
-    "height": 740,
-    "alt": "Spiralförmige Lichtformation über dem Cantianstadion"
+    "src": "/assets/dffa193c1243cae3f3df3999ab6f675a5545e3f6bc8e38fd2ac1d8afa4b91dc8.webp",
+    "alt": "Zwei Hasen aus Lichtpunkten, Nase an Nase, über den Dächern von Berlin",
+    "width": 1600,
+    "height": 977
   },
   "showcase": {
     "route": "boellerciao",
@@ -142,6 +142,12 @@
       }
     ],
     "gallery": [
+      {
+        "src": "/assets/e92ef987f89155f4da2a3f102f80698d57db3239e0b9c5edafbd312d3d735698.webp",
+        "alt": "Zwei Rehe aus Lichtpunkten am Berliner Nachthimmel",
+        "caption": "Zwei Rehe aus Lichtpunkten am Berliner Nachthimmel",
+        "_key": "k_15344e55507f71e6482a"
+      },
       {
         "src": "/assets/07610766227ffac4be3b68f03a0399b2cae66f5c68e986d7b5ff6cbfaa503be7.webp",
         "alt": "Spiralförmige Lichtformation über dem Cantianstadion",

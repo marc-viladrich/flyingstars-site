@@ -22,10 +22,10 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg",
-    "alt": "Zwei Blüten aus violetten und blauen Drohnen über Bäumen in Recklinghausen",
-    "width": 1518,
-    "height": 854
+    "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
+    "alt": "Das Brautpaar als Silhouette in einem Herz aus Drohnen",
+    "width": 1400,
+    "height": 897
   },
   "showcase": {
     "route": "hochzeit-recklinghausen",
@@ -38,7 +38,10 @@
     "cardTitle": "{{project.hochzeit-recklinghausen.drones}} Drohnen als Hochzeitsüberraschung",
     "category": "Hochzeit · Recklinghausen",
     "titleLines": [
-      {"_key":"k_1abf150b250ee9490490","value":"HOCHZEIT"}
+      {
+        "_key": "k_1abf150b250ee9490490",
+        "value": "HOCHZEIT"
+      }
     ],
     "titleChars": 8,
     "tagline": "Eine Überraschung mit den Motiven des Brautpaars.",
@@ -127,13 +130,32 @@
         "_key": "k_26b3f06503fe72781b89"
       }
     ],
-    "gallery": [],
+    "gallery": [
+      {
+        "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
+        "alt": "Das Brautpaar als Silhouette in einem Herz aus Drohnen",
+        "caption": "Das Brautpaar als Silhouette in einem Herz aus Drohnen",
+        "_key": "k_cea905018f035d251536"
+      },
+      {
+        "src": "/assets/729a9e18370077a1608a1907dbde56baf9f04f66040b20c5cdc135ac15372e51.webp",
+        "alt": "Zwei Eheringe mit Diamant aus Drohnen über den Bäumen",
+        "caption": "Zwei Eheringe mit Diamant aus Drohnen über den Bäumen",
+        "_key": "k_a4425985b2f98f5bd10f"
+      }
+    ],
     "setlist": [
       {
         "title": "Motive der Show",
         "items": [
-          {"_key":"k_f0c0c20e11eb2d6b5ea8","value":"Taube, Ringe und Herzen"},
-          {"_key":"k_ef5603d76e6f86e660fb","value":"Initialen des Brautpaars"}
+          {
+            "_key": "k_f0c0c20e11eb2d6b5ea8",
+            "value": "Taube, Ringe und Herzen"
+          },
+          {
+            "_key": "k_ef5603d76e6f86e660fb",
+            "value": "Initialen des Brautpaars"
+          }
         ],
         "_key": "k_a41c9e7a2a252c19f0ec"
       }
