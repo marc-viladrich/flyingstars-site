@@ -1543,48 +1543,53 @@
       "kind": "image",
       "client": "Deutsche Umwelthilfe",
       "show": "#Böllerciao mit der Deutschen Umwelthilfe",
-      "location": "Berlin",
-      "year": 2023,
+      "location": null,
+      "year": 2024,
       "drones": null,
-      "alt": "Über den Dächern von Berlin schreiben Drohnen „Für Natur“ in Violett und Grün, im Vordergrund schauen Menschen zu.",
+      "alt": "Drohnen schreiben „Für Natur“ in Blau und Grün in den Nachthimmel.",
       "source": {
-        "url": "https://drive.google.com/file/d/1jEdYjHFp0u-RaIaZi7T0DC6PqC6IozNQ/view",
-        "timestampSeconds": 13.5
+        "url": "https://drive.google.com/file/d/15J0U0E8OPkI3s09qzxG9p61ULz5NKLQ1/view",
+        "crop": [
+          1253,
+          188,
+          3259,
+          3259
+        ]
       },
       "reference": "src/content/projects/boellerciao.md",
-      "rightsNote": "Standbild aus dem FlyingStars-Fundus (Drive, Auswahl Runde 9, /tmp/fs-r9/g/kandidaten.md); Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "rightsNote": "Foto „241130_Silvester-Drohnenshow_c_Gareth Harmer (9)-3.jpg“ aus dem FlyingStars-Drive (© Gareth Harmer), von FlyingStars für diese Collage vorgeschlagen (Feedback 07.12.2026). Ort der Aufnahme nicht belegt, deshalb ohne Ortsangabe; Bildnachweis klären.",
       "files": [
         {
           "file": "willkommen/fuer-natur-1-800.webp",
           "width": 800,
-          "height": 450,
+          "height": 800,
           "format": "webp",
           "upscaled": false
         },
         {
           "file": "willkommen/fuer-natur-1-800.avif",
           "width": 800,
-          "height": 450,
+          "height": 800,
           "format": "avif",
           "upscaled": false
         },
         {
           "file": "willkommen/fuer-natur-1-1600.webp",
           "width": 1600,
-          "height": 900,
+          "height": 1600,
           "format": "webp",
           "upscaled": false
         },
         {
           "file": "willkommen/fuer-natur-1-1600.avif",
           "width": 1600,
-          "height": 900,
+          "height": 1600,
           "format": "avif",
           "upscaled": false
         }
       ],
-      "sourceWidth": 1600,
-      "sourceHeight": 900
+      "sourceWidth": 5640,
+      "sourceHeight": 3764
     },
     {
       "set": "willkommen",
@@ -1695,43 +1700,48 @@
       "drones": null,
       "alt": "Gäste in Winterjacken schauen in der Silvesternacht auf ein doppeltes Herz aus Drohnen.",
       "source": {
-        "url": "https://drive.google.com/file/d/1Ke9nAU0d971DSxiHdL5CmN19Iz2LXK2O/view",
-        "timestampSeconds": 2.6
+        "url": "https://drive.google.com/file/d/1PMLP49yKD6_OWLyqfvXzlPPDAN88u7GQ/view",
+        "crop": [
+          544,
+          0,
+          1212,
+          1212
+        ]
       },
       "reference": null,
-      "rightsNote": "Standbild aus dem FlyingStars-Fundus (Drive, Auswahl Runde 9, /tmp/fs-r9/g/kandidaten.md); Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "rightsNote": "Foto „Herz (1).jpg“ aus dem FlyingStars-Drive, von FlyingStars für diese Collage vorgeschlagen (Feedback 07.12.2026); quadratisch auf das Herz zugeschnitten.",
       "files": [
         {
           "file": "willkommen/grossarl-1-800.webp",
           "width": 800,
-          "height": 450,
+          "height": 800,
           "format": "webp",
           "upscaled": false
         },
         {
           "file": "willkommen/grossarl-1-800.avif",
           "width": 800,
-          "height": 450,
+          "height": 800,
           "format": "avif",
           "upscaled": false
         },
         {
           "file": "willkommen/grossarl-1-1600.webp",
           "width": 1600,
-          "height": 900,
+          "height": 1600,
           "format": "webp",
-          "upscaled": false
+          "upscaled": true
         },
         {
           "file": "willkommen/grossarl-1-1600.avif",
           "width": 1600,
-          "height": 900,
+          "height": 1600,
           "format": "avif",
-          "upscaled": false
+          "upscaled": true
         }
       ],
-      "sourceWidth": 1600,
-      "sourceHeight": 900
+      "sourceWidth": 2559,
+      "sourceHeight": 1426
     }
   ]
 }

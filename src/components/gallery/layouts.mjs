@@ -44,7 +44,7 @@ export const GALLERY_LAYOUTS = {
     // der Schriftzug #Böllerciao sind breiter als das Quadrat und deshalb nicht dabei; hochzeit-1 und frieden-1 haben hier
     // keinen Themenbezug und bleiben im Manifest.
     items: [
-      { slug: 'grossarl-1', pos: '50% 50%' }, { slug: 'fuer-natur-1', pos: '58% 50%' }, { slug: 'lueneburg-1', pos: '45% 50%' },
+      { slug: 'grossarl-1', pos: '50% 50%' }, { slug: 'fuer-natur-1', pos: '50% 50%' }, { slug: 'lueneburg-1', pos: '45% 50%' },
       { slug: 'open-flair-1', pos: '50% 50%' }, { slug: 'boellerciao-1', pos: '50% 50%' }, { slug: 'open-flair-2', pos: '50% 50%' },
     ],
     field: { inset: '-10% 30% 26% 0%', m: '-12% 28% 30% -4%', focus: '60% 62%' },
@@ -89,8 +89,8 @@ export const GALLERY_TEXT = {
     alt: { en: 'The audience at the inner harbour looks at a blue sphere of drones above the water.', nl: 'Publiek aan de binnenhaven kijkt naar een blauwe bol van drones boven het water.' } },
   'lueneburg-1': { name: { de: 'Böllerfreies Silvester', en: 'Firework-free New Year’s Eve', nl: 'Vuurwerkvrije jaarwisseling' }, place: { de: 'Lüneburg', en: 'Lüneburg', nl: 'Lüneburg' },
     alt: { en: 'Next to the illuminated Lüneburg town hall, drones show a crossed-out firecracker.', nl: 'Naast het verlichte stadhuis van Lüneburg tonen drones een doorgestreept rotje.' } },
-  'fuer-natur-1': { name: { de: '#Böllerciao', en: '#Böllerciao', nl: '#Böllerciao' }, place: { de: 'Berlin', en: 'Berlin', nl: 'Berlijn' },
-    alt: { en: 'Above the rooftops of Berlin, drones write “Für Natur” (for nature) in purple and green while people watch in the foreground.', nl: 'Boven de daken van Berlijn schrijven drones „Für Natur” (voor de natuur) in paars en groen, op de voorgrond kijken mensen toe.' } },
+  'fuer-natur-1': { name: { de: '#Böllerciao', en: '#Böllerciao', nl: '#Böllerciao' },
+    alt: { en: 'Drones write “Für Natur” (for nature) in blue and green into the night sky.', nl: 'Drones schrijven „Für Natur” (voor de natuur) in blauw en groen aan de nachtlucht.' } },
   'open-flair-1': { name: { de: 'Open Flair', en: 'Open Flair', nl: 'Open Flair' }, place: { de: 'Eschwege', en: 'Eschwege', nl: 'Eschwege' },
     alt: { en: 'Above the festival grounds at night, drones write “Gegen den Rechtsruck” (against the shift to the right).', nl: 'Boven het festivalterrein schrijven drones ’s nachts „Gegen den Rechtsruck” (tegen de ruk naar rechts).' } },
   'open-flair-2': { name: { de: 'Open Flair', en: 'Open Flair', nl: 'Open Flair' }, place: { de: 'Eschwege', en: 'Eschwege', nl: 'Eschwege' },
