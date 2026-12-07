@@ -1,15 +1,298 @@
 // Ausschnitte aus echten FlyingStars-Showdateien (clips-export.py / showfolge-export.py im Hub-Ordner
 // flyingstars/31-shows-bokkenrijders-fruehling-2026-12-02). Geteilt von der Showfolge der Fallstudien (show-sequence.js)
 // und dem Konfigurator (scenes/showclip.js).
-// Format 3 (02.12.2026, Runde 2): Positionen in Perspektive vom Publikum (wie die Kundenvorschau), ×q, Bild 0 absolut,
-// Bild 1 erste, ab Bild 2 zweite Differenz; Farben mit `bits` je Kanal, ab Bild 1 Differenzen. Format 1: Positionen ×q
-// mit ersten Differenzen, Farben 4 Bit je Kanal.
+// Format 4 (FSB v2): 2D-Fallstudien mit adaptiven Catmull-Rom-Positions-Splines (+ optionaler globaler Affin-Kompensation)
+// und Chroma-Palette + 16-Stufen-Gamma-Helligkeit.
+// Format 3 (02.12.2026, Runde 2): Positionen in Perspektive vom Publikum, ×q, Bild 0 absolut, Bild 1 erste, ab Bild 2 zweite
+// Differenz; Farben mit `bits` je Kanal, ab Bild 1 Differenzen. Format 1: Positionen ×q mit ersten Differenzen, Farben 4 Bit.
 
 import { decodeFsb } from './show-data-fsb.js';
 
+function unpackFsbV2(d) {
+  const { tracks: K, FP, FC, posFps, colFps, duration, q, pq, pStep, colDiv, cF, cMode, pAff, lit, vLut, pal } = d;
+  const invQ = 1 / q;
+  const scaleP = pq * invQ;
+  const S = 3 * K;
+  const pos = new Float32Array(FP * S);
+
+  // 1. Reconstruct 2D positions from non-uniform Catmull-Rom knots
+  const { pCounts, pDt, pRx0, pRy0, pRxRes, pRyRes } = d;
+  let dtOff = 0;
+  let resOff = 0;
+  const ts = new Int32Array(FP);
+  const vx = new Float64Array(FP);
+  const vy = new Float64Array(FP);
+  const sx = new Float64Array(FP);
+  const sy = new Float64Array(FP);
+
+  for (let k = 0; k < K; k++) {
+    const cnt = pCounts[k];
+    const x0 = pRx0[k];
+    const y0 = pRy0[k];
+    if (cnt <= 1) {
+      const fx = x0 * scaleP;
+      const fy = y0 * scaleP;
+      for (let f = 0, o = 3 * k; f < FP; f++, o += S) {
+        pos[o] = fx;
+        pos[o + 1] = fy;
+      }
+      continue;
+    }
+
+    ts[0] = 0;
+    for (let i = 1; i < cnt - 1; i++) {
+      ts[i] = ts[i - 1] + pDt[dtOff++] * pStep;
+    }
+    ts[cnt - 1] = FP - 1;
+
+    vx[0] = x0;
+    vy[0] = y0;
+    for (let i = 1; i < cnt; i++) {
+      let px;
+      let py;
+      if (i === 1) {
+        px = vx[0];
+        py = vy[0];
+      } else {
+        const dtPrev = ts[i - 1] - ts[i - 2];
+        const dtCur = ts[i] - ts[i - 1];
+        px = vx[i - 1] + Math.round(((vx[i - 1] - vx[i - 2]) * dtCur) / dtPrev);
+        py = vy[i - 1] + Math.round(((vy[i - 1] - vy[i - 2]) * dtCur) / dtPrev);
+      }
+      vx[i] = px + pRxRes[resOff];
+      vy[i] = py + pRyRes[resOff];
+      resOff++;
+    }
+
+    if (cnt === 2) {
+      const invDt = 1 / Math.max(1, ts[1] - ts[0]);
+      sx[0] = sx[1] = (vx[1] - vx[0]) * invDt;
+      sy[0] = sy[1] = (vy[1] - vy[0]) * invDt;
+    } else {
+      const d0 = ts[1] - ts[0];
+      sx[0] = (vx[1] - vx[0]) / d0;
+      sy[0] = (vy[1] - vy[0]) / d0;
+      const dn = ts[cnt - 1] - ts[cnt - 2];
+      sx[cnt - 1] = (vx[cnt - 1] - vx[cnt - 2]) / dn;
+      sy[cnt - 1] = (vy[cnt - 1] - vy[cnt - 2]) / dn;
+      for (let i = 1; i < cnt - 1; i++) {
+        const dt0 = ts[i] - ts[i - 1];
+        const dt1 = ts[i + 1] - ts[i];
+        const invW = 1 / (dt0 + dt1);
+        sx[i] = (dt1 * ((vx[i] - vx[i - 1]) / dt0) + dt0 * ((vx[i + 1] - vx[i]) / dt1)) * invW;
+        sy[i] = (dt1 * ((vy[i] - vy[i - 1]) / dt0) + dt0 * ((vy[i + 1] - vy[i]) / dt1)) * invW;
+      }
+    }
+
+    for (let i = 0; i < cnt - 1; i++) {
+      const t0 = ts[i];
+      const t1 = ts[i + 1];
+      const dt = t1 - t0;
+      const invDt = 1 / dt;
+      const v0x = vx[i], v1x = vx[i + 1], m0x = sx[i] * dt, m1x = sx[i + 1] * dt;
+      const v0y = vy[i], v1y = vy[i + 1], m0y = sy[i] * dt, m1y = sy[i + 1] * dt;
+      const end = i === cnt - 2 ? dt : dt - 1;
+      for (let step = 0; step <= end; step++) {
+        const u = step * invDt;
+        const u2 = u * u;
+        const u3 = u2 * u;
+        const h00 = 2 * u3 - 3 * u2 + 1;
+        const h10 = u3 - 2 * u2 + u;
+        const h01 = -2 * u3 + 3 * u2;
+        const h11 = u3 - u2;
+        const o = (t0 + step) * S + 3 * k;
+        pos[o] = (h00 * v0x + h10 * m0x + h01 * v1x + h11 * m1x) * scaleP;
+        pos[o + 1] = (h00 * v0y + h10 * m0y + h01 * v1y + h11 * m1y) * scaleP;
+      }
+    }
+  }
+
+  // Optional global 2D affine motion compensation: pos[f, k] += A[f] * [x0, y0, 1]
+  if (pAff) {
+    const { pos0, aff } = d;
+    const x0Arr = new Float32Array(K);
+    const y0Arr = new Float32Array(K);
+    for (let k = 0; k < K; k++) {
+      x0Arr[k] = pos0[2 * k] * invQ;
+      y0Arr[k] = pos0[2 * k + 1] * invQ;
+    }
+    let a00 = 0, a01 = 0, a10 = 0, a11 = 0, a20 = 0, a21 = 0;
+    for (let f = 0; f < FP; f++) {
+      const ao = 6 * f;
+      a00 += aff[ao]; a01 += aff[ao + 1];
+      a10 += aff[ao + 2]; a11 += aff[ao + 3];
+      a20 += aff[ao + 4]; a21 += aff[ao + 5];
+      const m00 = a00 * 1e-4, m01 = a01 * 1e-4;
+      const m10 = a10 * 1e-4, m11 = a11 * 1e-4;
+      const t0 = a20 * invQ, t1 = a21 * invQ;
+      const base = f * S;
+      for (let k = 0, o = base; k < K; k++, o += 3) {
+        const bx = x0Arr[k];
+        const by = y0Arr[k];
+        pos[o] += bx * m00 + by * m10 + t0;
+        pos[o + 1] += bx * m01 + by * m11 + t1;
+      }
+    }
+  }
+
+  // 2. Reconstruct Luma [cF * K] (in original track order)
+  const vSub = new Uint8Array(cF * K);
+  const { perm, luma } = d;
+  if (cMode === 0) {
+    for (let k = 0; k < K; k++) {
+      const src = k * cF;
+      for (let f = 0; f < cF; f++) vSub[f * K + k] = luma[src + f];
+    }
+  } else if (cMode === 1) {
+    for (let k = 0; k < K; k++) {
+      const src = k * cF;
+      let acc = 0;
+      for (let f = 0; f < cF; f++) {
+        acc += luma[src + f];
+        vSub[f * K + k] = acc;
+      }
+    }
+  } else if (cMode === 2 || cMode === 4) {
+    for (let s = 0; s < K; s++) {
+      const k = perm[s];
+      const src = s * cF;
+      for (let f = 0; f < cF; f++) vSub[f * K + k] = luma[src + f];
+    }
+  } else if (cMode === 3) {
+    for (let s = 0; s < K; s++) {
+      const k = perm[s];
+      const base = s * cF;
+      for (let f = 0; f < cF; f++) {
+        const idx = base + f;
+        const byte = luma[idx >> 1];
+        vSub[f * K + k] = (idx & 1) ? (byte & 15) : (byte >> 4);
+      }
+    }
+  }
+
+  // 3. Reconstruct Chroma palette index [cF * K] (in original track order)
+  const cSub = new Uint16Array(cF * K);
+  if (cMode === 4) {
+    const { cDense } = d;
+    for (let s = 0; s < K; s++) {
+      const k = perm[s];
+      const src = s * cF;
+      let acc = 0;
+      for (let f = 0; f < cF; f++) {
+        acc += cDense[src + f];
+        cSub[f * K + k] = acc;
+      }
+    }
+  } else {
+    const { cCounts, cDt, cDidx } = d;
+    let evOff = 0;
+    for (let k = 0; k < K; k++) {
+      const evs = cCounts[k];
+      if (!evs) continue;
+      let t = 0;
+      let cid = 0;
+      let nextF = cDt[evOff];
+      let nextCid = cDidx[evOff];
+      evOff++;
+      let remaining = evs - 1;
+      for (let f = 0; f < cF; f++) {
+        while (f === nextF) {
+          cid = nextCid;
+          if (remaining > 0) {
+            t = nextF;
+            nextF = t + cDt[evOff];
+            nextCid = cid + cDidx[evOff];
+            evOff++;
+            remaining--;
+          } else {
+            nextF = -1;
+          }
+        }
+        cSub[f * K + k] = cid;
+      }
+    }
+  }
+
+  // 4. Combine Palette + Luma LUT -> 8-bit 0xRRGGBB, upsampling colDiv > 1 linearly to exact FC frames
+  const palLen = pal.length / 3;
+  const palR = new Float32Array(palLen);
+  const palG = new Float32Array(palLen);
+  const palB = new Float32Array(palLen);
+  for (let i = 0; i < palLen; i++) {
+    palR[i] = pal[3 * i];
+    palG[i] = pal[3 * i + 1];
+    palB[i] = pal[3 * i + 2];
+  }
+  const scaleRgb = 255 / (63 * 63);
+  const col = new Int32Array(FC * K);
+
+  if (colDiv === 1) {
+    for (let i = 0, n = FC * K; i < n; i++) {
+      const vi = vSub[i];
+      if (!vi) continue;
+      const lv = vLut[vi] * scaleRgb;
+      const cid = cSub[i];
+      const r = Math.min(255, Math.round(palR[cid] * lv));
+      const g = Math.min(255, Math.round(palG[cid] * lv));
+      const b = Math.min(255, Math.round(palB[cid] * lv));
+      col[i] = (r << 16) | (g << 8) | b;
+    }
+  } else {
+    // Subsampled frames sit at idx_f = [0, colDiv, 2*colDiv, ..., FC-1]
+    const subRgb = new Uint8Array(cF * K * 3);
+    for (let i = 0, n = cF * K; i < n; i++) {
+      const vi = vSub[i];
+      if (!vi) continue;
+      const lv = vLut[vi] * scaleRgb;
+      const cid = cSub[i];
+      const o = 3 * i;
+      subRgb[o] = Math.min(255, Math.round(palR[cid] * lv));
+      subRgb[o + 1] = Math.min(255, Math.round(palG[cid] * lv));
+      subRgb[o + 2] = Math.min(255, Math.round(palB[cid] * lv));
+    }
+    const lastIdx = cF - 1;
+    for (let i = 0; i < lastIdx; i++) {
+      const f0 = i * colDiv;
+      const f1 = i === lastIdx - 1 ? FC - 1 : (i + 1) * colDiv;
+      const span = f1 - f0;
+      const endStep = i === lastIdx - 1 ? span : span - 1;
+      const base0 = i * K * 3;
+      const base1 = (i + 1) * K * 3;
+      for (let step = 0; step <= endStep; step++) {
+        const w = step / span;
+        const iw = 1 - w;
+        const dstBase = (f0 + step) * K;
+        for (let k = 0, o0 = base0, o1 = base1; k < K; k++, o0 += 3, o1 += 3) {
+          const r = Math.round(subRgb[o0] * iw + subRgb[o1] * w);
+          const g = Math.round(subRgb[o0 + 1] * iw + subRgb[o1 + 1] * w);
+          const b = Math.round(subRgb[o0 + 2] * iw + subRgb[o1 + 2] * w);
+          col[dstBase + k] = (r | g | b) ? ((r << 16) | (g << 8) | b) : 0;
+        }
+      }
+    }
+  }
+
+  return {
+    id: d.id,
+    K,
+    FP,
+    FC,
+    posFps,
+    colFps,
+    duration,
+    box: d.box.map((p) => p.map((v) => v * invQ)),
+    lit,
+    gain: d.gain,
+    pos,
+    col,
+    is2d: true,
+  };
+}
+
 /** Entpackt einen Ausschnitt: pos [Bild][Spur][xyz] in Einheiten, col [Bild][Spur] als 0xRRGGBB (0 = aus). */
 export function unpackClip(d) {
-  if (d instanceof ArrayBuffer) d = decodeFsb(d);
+  if (d instanceof ArrayBuffer || ArrayBuffer.isView(d)) d = decodeFsb(d);
+  if (d.fmt === 4) return unpackFsbV2(d);
   const K = d.tracks, FP = d.p.length / (3 * K), FC = d.c.length / K, S = 3 * K;
   const pos = new Float32Array(d.p.length), col = new Int32Array(d.c.length);
   if (d.fmt === 3) {
@@ -64,10 +347,12 @@ const cr = (p0, p1, p2, p3, u) => {
  * steht auch dann in out (die Showfolge überblendet über sie). gain: eigene Verstärkung (Showfolge: 1, sie hebt selbst an).
  */
 export function sampleTrack(clip, j, t, out, gain = clip.gain ?? 1, softLight = false) {
-  const { K, FP, FC, posFps, colFps, duration, pos, col } = clip, tt = Math.max(0, Math.min(duration, t));
+  const { K, FP, FC, posFps, colFps, duration, pos, col, is2d } = clip, tt = Math.max(0, Math.min(duration, t));
   const fp = Math.min(FP - 1, tt * posFps), a = Math.min(FP - 2, Math.floor(fp)), u = fp - a, S = 3 * K;
   const i1 = 3 * (a * K + j), i0 = a > 0 ? i1 - S : i1, i2 = i1 + S, i3 = a + 2 < FP ? i2 + S : i2;
-  for (let d = 0; d < 3; d++) out[d] = cr(pos[i0 + d], pos[i1 + d], pos[i2 + d], pos[i3 + d], u);
+  out[0] = cr(pos[i0], pos[i1], pos[i2], pos[i3], u);
+  out[1] = cr(pos[i0 + 1], pos[i1 + 1], pos[i2 + 1], pos[i3 + 1], u);
+  out[2] = is2d ? 0 : cr(pos[i0 + 2], pos[i1 + 2], pos[i2 + 2], pos[i3 + 2], u);
   const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc)), w = fc - c;
   const c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
   if (!c0 && !c1) { out[6] = 0; return false; }

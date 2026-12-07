@@ -57,9 +57,15 @@ test('jede Showfolge einer Fallstudie hat je Szene Daten und Vorschaubild, die D
     for (const { id, storyOnly, part } of scenes) {
       const data = decodeFsb(readFileSync(new URL(`${slug}/showfolge/${id}.fsb`, root)));
       assert.equal(data.tracks, tracks, `${slug}/${id}: Spurzahl`);
-      assert.equal(data.p.length % (3 * tracks), 0, `${slug}/${id}: Positionen`);
-      assert.equal(data.c.length % tracks, 0, `${slug}/${id}: Farben`);
-      assert.ok(Math.abs(data.p.length / (3 * tracks) - 1 - data.duration * data.posFps) < 1.01, `${slug}/${id}: Länge passt zur Bildzahl`);
+      if (data.fmt === 4) {
+        assert.equal(data.pCounts.length, tracks, `${slug}/${id}: Positionen`);
+        assert.ok(Math.abs(data.FP - 1 - data.duration * data.posFps) < 1.01, `${slug}/${id}: Länge passt zur Bildzahl`);
+        assert.ok(existsSync(new URL(`${slug}/showfolge/${id}.fsb.br`, root)), `${slug}/${id}: Brotli-Datei fehlt`);
+      } else {
+        assert.equal(data.p.length % (3 * tracks), 0, `${slug}/${id}: Positionen`);
+        assert.equal(data.c.length % tracks, 0, `${slug}/${id}: Farben`);
+        assert.ok(Math.abs(data.p.length / (3 * tracks) - 1 - data.duration * data.posFps) < 1.01, `${slug}/${id}: Länge passt zur Bildzahl`);
+      }
       // Szenen nur für die Geschichte und zweite Teile einer Szene stehen auf keiner Karte und brauchen kein Vorschaubild
       if (!storyOnly && !part) assert.ok(existsSync(new URL(`${slug}/showfolge/${id}.webp`, root)), `${slug}/${id}: Vorschaubild fehlt`);
     }

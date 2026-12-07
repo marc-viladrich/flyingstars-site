@@ -29,9 +29,13 @@ function startDecoder() {
   }
 }
 
-// fetch() bleibt im Dokument und kann dadurch den Preload verwenden. Die komprimierten Daten bleiben
-// für den Fallback verfügbar. Der Worker gibt die größeren, entpackten Arrays ohne Kopie zurück.
+// Kleine FSB-v2-Clips (≤ 256 KB) entpacken in ~2–6 ms direkt ohne Worker-Kaltstart beim ersten Hero-Bild.
+const INLINE_DECODE_MAX_BYTES = 256 * 1024;
+
 export function decodeClip(buffer) {
+  if (buffer && buffer.byteLength <= INLINE_DECODE_MAX_BYTES) {
+    return Promise.resolve(unpackClip(buffer));
+  }
   if (decoder === undefined) decoder = startDecoder();
   if (!decoder) return unpackClip(buffer);
 

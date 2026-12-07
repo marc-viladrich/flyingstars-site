@@ -15,7 +15,6 @@ const seqSrc = project.data.showcase?.sequence?.src;
 const seqFirst = seqSrc ? (JSON.parse(readFileSync(join(process.cwd(), 'public', seqSrc), 'utf8')).scenes as { id: string; storyOnly?: boolean }[]).find((s) => !s.storyOnly)?.id : undefined;
 ---
 <Base title={project.data.showcase!.meta.title} description={project.data.showcase!.meta.description} image={project.data.cover?.src} navSection="/referenzen/" hasShowSequence={Boolean(seqSrc)}>
-  {seqSrc && <link slot="head" rel="preload" as="fetch" crossorigin="anonymous" href={seqSrc} />}
-  {seqSrc && seqFirst && <link slot="head" rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="low" href={`${seqSrc.replace(/\.json$/, '/')}${seqFirst}.fsb`} />}
+  {seqSrc && seqFirst && <link slot="head" rel="preload" as="fetch" crossorigin="anonymous" href={`${seqSrc.replace(/\.json$/, '/')}${seqFirst}.fsb`} />}
   <CaseStudy project={Astro.props.project} />
 </Base>

@@ -45,7 +45,13 @@ function sprite(r, g, b) {
 }
 
 const indexes = new Map(), clips = new Map();
-const loadIndex = (url) => { if (!indexes.has(url)) indexes.set(url, fetch(url).then((r) => r.json())); return indexes.get(url); };
+const loadIndex = (url) => {
+  if (!indexes.has(url)) {
+    const inline = typeof document !== 'undefined' && document.querySelector(`script[data-seq-index="${url}"]`);
+    indexes.set(url, inline ? Promise.resolve(JSON.parse(inline.textContent)) : fetch(url).then((r) => r.json()));
+  }
+  return indexes.get(url);
+};
 function loadClip(base, id, limit) {
   const url = `${base}${id}.fsb`;
   if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeClip).catch((e) => { clips.delete(url); throw e; }));

@@ -100,6 +100,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
     </div>}
     <FactList items={credits} variant="credits" />
   </section>
+  {data.sequence && sequenceAll && <script type="application/json" data-seq-index={data.sequence.src} set:html={JSON.stringify(sequenceAll)}></script>}
 
   <section class="c-figures" data-figures={figures.length} data-run-in={runIn ? '' : undefined} aria-label={t('casestudy.inNumbers')} style={`--num-chars:${numChars}`}>
     <FactList variant="numbers" items={figures} />

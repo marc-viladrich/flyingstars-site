@@ -207,8 +207,26 @@ AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript appl
 </IfModule>
 </IfModule>
 
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP:Accept-Encoding} \bbr\b
+RewriteCond %{REQUEST_FILENAME}\.br -f
+RewriteRule ^(.+\.fsb)$ $1.br [L]
+</IfModule>
+
+<FilesMatch "(?i)\.fsb\.br$">
+ForceType application/octet-stream
+<IfModule mod_headers.c>
+Header set Content-Encoding br
+Header merge Vary Accept-Encoding
+</IfModule>
+</FilesMatch>
+
 <FilesMatch "(?i)\.fsb$">
 ForceType application/octet-stream
+<IfModule mod_headers.c>
+Header merge Vary Accept-Encoding
+</IfModule>
 <IfModule mod_filter.c>
 <IfModule mod_brotli.c>
 AddOutputFilterByType BROTLI_COMPRESS application/octet-stream
