@@ -69,11 +69,9 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
         set:html={homeLanguage}
       ></script>
     )}
-    {/* UI-Wörterbuch der Seitensprache vor allen Modul-Skripten (defer läuft in Dokumentreihenfolge), siehe src/i18n/ui.mjs */}
-    <script is:inline defer data-fs-ui src={`/media/i18n/${locale}.js`}></script>
-    {/* Above-the-fold fonts: avoid moving the blog grid when fallback metrics are replaced. */}
+    {/* Above-the-fold fonts: Space Grotesk drives headlines (high priority); Inter uses metric-matched fallback so CSS and LCP hero media finish first. */}
     <link rel="preload" href="/fonts/space-grotesk-0.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-latin-400-700-v1.woff2" as="font" type="font/woff2" crossorigin fetchpriority={hasShowSequence ? 'low' : undefined} />
+    <link rel="preload" href="/fonts/inter-latin-400-700-v1.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | {site.name}</title>
     <meta name="description" content={factText(description,locale)} />
@@ -88,6 +86,8 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
     {social && <meta property="og:image:width" content={String(social.width)} />}
     {social && <meta property="og:image:height" content={String(social.height)} />}
     <slot name="head" />
+    {/* UI-Wörterbuch der Seitensprache vor allen Modul-Skripten (defer läuft in Dokumentreihenfolge), siehe src/i18n/ui.mjs */}
+    <script is:inline defer data-fs-ui src={`/media/i18n/${locale}.js`}></script>
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {/* Reveal-Startzustand vor dem ersten Bild: nur mit Bewegung (keine reduzierte Bewegung, keine gespeicherte Pause) */}
