@@ -4,4 +4,4 @@ tags: [preise-moritz]
 order: 6
 ---
 
-Ja. Bei Buchung für das Folgejahr erhaltet ihr 10 % Rabatt.
+Ja. Bucht ihr mindestens sechs Monate vor dem Showdatum, erhaltet ihr 10 % Rabatt.

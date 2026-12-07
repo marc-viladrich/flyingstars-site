@@ -3,14 +3,14 @@
 # Vertrag mit dem Himmel-Agenten (kundinnen, anlaesse, warum-drohnen, projekte, darum, sicherheit, nachhaltigkeit, ablauf,
 # preise, ueber, anfrage, faq). Zahlen nach Moritz (seit 2021, 150+ Shows, ab 7.900 €), nicht aus business-facts.json.
 title: Drohnenshow buchen vom Anbieter mit 150+ Shows
-description: "Für Firmen, Städte & privat in DACH & weltweit ✓ u.a. VW, NFL & Umwelthilfe ✓ Ab 7900 € ☎︎ {{contact.phone.international}}"
+description: "Für Firmen, Städte & privat in DACH & weltweit ✓ u.a. VW, NFL & Umwelthilfe ✓ Ab 7.900 € ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg
 sections:
   - type: showreelHero
     eyebrow: Drohnenshow buchen
     # „euer“ im Logoverlauf. Das wechselnde Wort darunter steht nicht in Moritz' Text und ist entfallen (Marc, 17.11.2026).
-    headline: Gestaltet *euer* Stück Himmel
-    text: Mit der Erfahrung aus über 150 Drohnenshows in Deutschland und weltweit malen wir eure Geschichte für alle sichtbar ans Firmament.
+    headline: Wir gestalten *dein* Stück Himmel. Neu.
+    text: Mit der Erfahrung aus über 150 Drohnenshows in Deutschland und weltweit malen wir eure Geschichte für alle sichtbar an den Nachthimmel.
     cta: { label: Show anfragen, href: "#anfrage" }
     secondary: { label: "☎︎ {{contact.phone.international}}", href: "{{contact.phone.href}}" }
     poster:
@@ -99,7 +99,7 @@ sections:
         title: Ein Fest, bei dem alle mitfeiern
         text: "Ob beim Volksfest, zu Weihnachten oder zu Silvester und Neujahr: Eure Wahrzeichen am Himmel verbinden die ganze Gemeinde."
         image: { src: "/media/wordpress/b434bb6c604ab3d7eabf6d4819ee32c0b19e737e4f04ee8d0c1e8bb234a51cb6.jpg", alt: Weltkugel aus Drohnen über dem Rhein bei der Extraschicht in Duisburg, width: 2544, height: 1493 }
-        facts: [ {"_key":"k_8ffd61ed67fcb00c916c","value":"Familienfreundlich ohne Knall und ohne Müll"}, {"_key":"k_3dc515322cc15f410b0b","value":"Stabiles Sicherheitskonzept für Großveranstaltungen"}, {"_key":"k_4b32252c8291bfb523a4","value":"10 % Rabatt für frühe Buchungen im Vorjahr"} ]
+        facts: [ {"_key":"k_8ffd61ed67fcb00c916c","value":"Familienfreundlich ohne Knall und ohne Müll"}, {"_key":"k_3dc515322cc15f410b0b","value":"Stabiles Sicherheitskonzept für Großveranstaltungen"}, {"_key":"k_4b32252c8291bfb523a4","value":"10 % Rabatt bei Buchung ab sechs Monaten vor der Show"} ]
         cta: { label: Für Gemeinden }
         _key: k_1304e6d833f230e8e89e
       - occasion: konzerte-festivals
@@ -161,7 +161,7 @@ sections:
     cards:
       - { ref: musikalischer-teaser-bokkenrijders, title: "Bokkenrijders: 20 Musicals", kicker: Konzert – Maastricht – 600 Drohnen, "_key": "k_2ef60090e51cf375bec9" }
       - { ref: eon-hamburg, title: "E.ON: The Future is Now", kicker: Marketing – Hamburg – 500 Drohnen, "_key": "k_ef262c704d79d8f32e03" }
-      - { ref: boellerciao, title: "Umwelthilfe: #BÖLLERCIAO", kicker: Guter Zweck – Berlin – 150 Drohnen, "_key": "k_2e558b9c482302e73d70" }
+      - { ref: boellerciao, title: "Deutsche Umwelthilfe: #BÖLLERCIAO", kicker: Guter Zweck – Berlin – 150 Drohnen, "_key": "k_2e558b9c482302e73d70" }
       - { ref: hochzeit-recklinghausen, title: "Hochzeit: Veronika & Felix", kicker: Privat – Recklinghausen – 150 Drohnen, "_key": "k_919446ff3fbd624a8349" }
       - { ref: exploring-reinvented-der-neue-ford-explorer, title: "Ford: Exploring Reinvented", kicker: Marketing – Köln – 350 Drohnen, "_key": "k_728285b99bc8bfcc3264" }
       - { ref: nfl-berlin-game, title: "NFL: Berlin Game", kicker: Sport – Berlin – 300 Drohnen, "_key": "k_0ef2d7cdd80a2a4b9f1a" }

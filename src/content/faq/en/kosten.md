@@ -4,15 +4,15 @@ tags: [faq-kosten]
 order: 1
 draft: false
 translationContractVersion: 2
-translationSourceHash: 8fb23813167794ea1f1e96789996197a7d24326c73866417256e3e09d83617fa
+translationSourceHash: 288351de1ae283cbf849e78efc774868ce2b1dcd9fd55abd9a14b755d22c28f7
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 8fb23813167794ea1f1e96789996197a7d24326c73866417256e3e09d83617fa
+  sourceFingerprint: 288351de1ae283cbf849e78efc774868ce2b1dcd9fd55abd9a14b755d22c28f7
   fields:
     - address: /body
-      sourceFingerprint: 989872c4fd4e63343b17215aed0a418a5574ff39a4f0e2392cac0a74a17c5566
+      sourceFingerprint: 390b765fe455d3618b893d2f85d402e737160498d4b5764e47201db69466dcf1
       targetFingerprint: 8c93b9081fa20d6d27422009f818b28f04bcb1f3d70cd9de84501adde05008da
       status: adopted-existing
     - address: /question

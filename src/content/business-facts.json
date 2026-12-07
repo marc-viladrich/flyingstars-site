@@ -18,9 +18,9 @@
   "earlyBookingPercent": {
     "value": 10,
     "unit": "percent",
-    "scope": "Buchung bis Jahresende für das Folgejahr",
-    "asOf": "2026-10-21",
-    "source": "FlyingStars-Fragebogen 21.10.2026; bestehende FAQ und Sicherheits-/Umwelttexte",
+    "scope": "Buchung mindestens sechs Monate vor dem Showdatum",
+    "asOf": "2026-12-07",
+    "source": "Einigung FlyingStars im Website-Feedback 07.12.2026 (Sechs-Monats-Regel); Rabatthöhe aus dem Fragebogen 21.10.2026",
     "status": "existing-claim"
   },
   "liabilityEUR": {

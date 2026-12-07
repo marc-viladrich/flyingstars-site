@@ -700,14 +700,14 @@
     "nl": "Dat weten we nog niet"
   },
   "contactform.1YourShow": {
-    "de": "1 Eure Show",
-    "en": "1 Your show",
-    "nl": "1 Jullie show"
+    "de": "1. Eure Show",
+    "en": "1. Your show",
+    "nl": "1. Jullie show"
   },
   "contactform.2AboutYou": {
-    "de": "2 Ihr",
-    "en": "2 About you",
-    "nl": "2 Over jullie"
+    "de": "2. Über euch",
+    "en": "2. About you",
+    "nl": "2. Over jullie"
   },
   "contactform.step1Of2YourShow": {
     "de": "Schritt 1 von 2: Eure Show",
@@ -730,9 +730,9 @@
     "nl": "Waar vindt de show plaats? Een plaats of postcode is voldoende."
   },
   "contactform.townOrPostcodePlusCountryForShowsAbroad": {
-    "de": "Ort oder PLZ, bei Shows im Ausland mit Land",
-    "en": "Town or postcode, plus country for shows abroad",
-    "nl": "Plaats of postcode, met het land bij shows in het buitenland"
+    "de": "Adresse, Ort oder PLZ, bei Shows im Ausland mit Land",
+    "en": "Address, town or postcode, plus country for shows abroad",
+    "nl": "Adres, plaats of postcode, met het land bij shows in het buitenland"
   },
   "contactform.whenShouldItFly": {
     "de": "Wann soll sie fliegen?",
@@ -785,7 +785,7 @@
     "nl": "Verder"
   },
   "contactform.step2Of2AboutYou": {
-    "de": "Schritt 2 von 2: Ihr",
+    "de": "Schritt 2 von 2: Über euch",
     "en": "Step 2 of 2: About you",
     "nl": "Stap 2 van 2: Over jullie"
   },
@@ -1250,7 +1250,7 @@
     "nl": "Deze pagina bestaat niet. Chopper helpt jullie verder."
   },
   "site.droneShowsForBusinessesCitiesFestivalsAndWeddingsDesignPermits": {
-    "de": "FlyingStars ist ein Anbieter individueller Drohnenshows in Deutschland und weltweit. Seit 2021 sind wir über 150 Shows geflogen, unter anderem für VW, REWE und die Umwelthilfe.",
+    "de": "FlyingStars ist ein Anbieter individueller Drohnenshows in Deutschland und weltweit. Seit 2021 sind wir über 150 Shows geflogen, unter anderem für VW, REWE und die Deutsche Umwelthilfe.",
     "en": "FlyingStars is a provider of bespoke drone shows in Germany and worldwide. Since 2021 we have flown more than 150 shows, for clients including VW, REWE and Deutsche Umwelthilfe.",
     "nl": "FlyingStars is een aanbieder van droneshows op maat in Duitsland en wereldwijd. Sinds 2021 hebben we meer dan 150 shows gevlogen, onder meer voor VW, REWE en de Deutsche Umwelthilfe."
   },
@@ -4622,9 +4622,9 @@
     "nl": "Stel het pakket samen dat jullie *verhaal* vertelt"
   },
   "preise.heroText": {
-    "de": "Unsere Outdoor-Drohnenshows beginnen bei 7900 Euro (netto) zuzüglich Anfahrt. Mehr Drohnen, mehr Personalisierung, mehr Spektakel? Können wir. Vollkommen transparent und ohne Überraschungen, damit ihr den Preis immer im Blick behaltet.",
-    "en": "Our outdoor drone shows start at 7,900 euros (excluding VAT) plus travel. More drones, more personalisation, more spectacle? We can do that. Fully transparent and without surprises, so you always keep track of the price.",
-    "nl": "Onze outdoor-droneshows beginnen bij 7.900 euro (exclusief btw) plus reiskosten. Meer drones, meer personalisatie, meer spektakel? Kunnen we. Volledig transparant en zonder verrassingen, zodat jullie de prijs altijd in beeld houden."
+    "de": "Unsere Outdoor-Drohnenshows beginnen bei 7.900 € (netto) zuzüglich Anfahrt. Mehr Drohnen, mehr Personalisierung, mehr Spektakel? Können wir. Vollkommen transparent und ohne Überraschungen, damit ihr den Preis immer im Blick behaltet.",
+    "en": "Our outdoor drone shows start at €7,900 (excluding VAT) plus travel. More drones, more personalisation, more spectacle? We can do that. Fully transparent and without surprises, so you always keep track of the price.",
+    "nl": "Onze outdoor-droneshows beginnen bij € 7.900 (exclusief btw) plus reiskosten. Meer drones, meer personalisatie, meer spektakel? Kunnen we. Volledig transparant en zonder verrassingen, zodat jullie de prijs altijd in beeld houden."
   },
   "preise.heroCta": {
     "de": "Baut eure Show",
@@ -4952,9 +4952,9 @@
     "nl": "Ergens anders goedkoper gezien? Wij gaan mee."
   },
   "preise.promise3": {
-    "de": "10 % Frühbuchungsrabatt bei Buchung im Vorjahr.",
-    "en": "10% early booking discount when you book in the previous year.",
-    "nl": "10% vroegboekkorting bij boeking in het jaar ervoor."
+    "de": "10 % Frühbuchungsrabatt bei Buchung mindestens sechs Monate vor der Show.",
+    "en": "10% early booking discount when you book at least six months before the show.",
+    "nl": "10% vroegboekkorting bij boeking minstens zes maanden voor de show."
   },
   "preise.promiseCta": {
     "de": "Angebot prüfen",
@@ -5197,9 +5197,9 @@
     "nl": "Een cameradrone en grondcamera’s leveren ongemonteerd materiaal voor jullie aftermovie."
   },
   "preise.x.film.price": {
-    "de": "{price} (netto)",
-    "en": "{price} (excluding VAT)",
-    "nl": "{price} (exclusief btw)"
+    "de": "Ab {price} (netto)",
+    "en": "From {price} (excluding VAT)",
+    "nl": "Vanaf {price} (exclusief btw)"
   },
   "preise.x.kontrollzone.title": {
     "de": "Sondergenehmigungen",
