@@ -1,0 +1,31 @@
+/* Minimal vanilla-cookieconsent base for layout: 'box', position: 'bottom right' (replaces 32 KB library CSS). */
+#cc-main {
+  --cc-z-index: 2147483647;
+  --cc-modal-margin: 1rem;
+  --cc-modal-transition-duration: var(--dur-control);
+  background: transparent;
+  color: var(--cc-primary-color);
+  font-family: var(--cc-font-family);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  line-height: 1.15;
+  -webkit-text-size-adjust: 100%;
+  position: fixed;
+  z-index: var(--cc-z-index);
+}
+#cc-main :after, #cc-main :before, #cc-main a, #cc-main button, #cc-main div, #cc-main h2, #cc-main input, #cc-main p, #cc-main span { all: unset; box-sizing: border-box; }
+#cc-main button > span { pointer-events: none; }
+#cc-main .cm { position: fixed; max-width: 24rem; display: flex; flex-direction: column; background: var(--cc-bg); border-radius: var(--cc-modal-border-radius); z-index: 1; overflow: hidden; visibility: hidden; opacity: 0; transform: translateY(1.6em); }
+#cc-main .cm--bottom { bottom: var(--cc-modal-margin); }
+#cc-main .cm--right { right: var(--cc-modal-margin); margin-left: var(--cc-modal-margin); }
+#cc-main .cm__body { position: relative; display: flex; flex-direction: column; justify-content: space-between; }
+#cc-main .cm__texts { display: flex; flex-direction: column; justify-content: center; flex: 1; }
+#cc-main .cm__desc { color: var(--cc-secondary-color); overflow-x: visible; overflow-y: auto; }
+#cc-main .cm__btns { display: flex; flex-direction: column; justify-content: center; }
+#cc-main .cm__btn { color: var(--cc-btn-primary-color); background: var(--cc-btn-primary-bg); border: 1px solid var(--cc-btn-primary-border-color); text-align: center; border-radius: var(--cc-btn-border-radius); cursor: pointer; }
+#cc-main .cm__btn:hover { color: var(--cc-btn-primary-hover-color); background: var(--cc-btn-primary-hover-bg); border-color: var(--cc-btn-primary-hover-border-color); }
+#cc-main .cc--anim .cm { transition: opacity var(--cc-modal-transition-duration) var(--ease-default), visibility var(--cc-modal-transition-duration) var(--ease-default), transform var(--cc-modal-transition-duration) var(--ease-default); }
+#cc-main .cc--anim .cm__btn { transition: background-color var(--dur-quick), border-color var(--dur-quick), color var(--dur-quick); }
+.show--consent #cc-main .cc--anim .cm { opacity: 1; visibility: visible; transform: translateY(0); }

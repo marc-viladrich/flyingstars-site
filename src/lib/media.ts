@@ -20,10 +20,33 @@ export async function optimizedImage(src: string, width = 960, height?: number, 
   const size = await sourceSize(src);
   const targetWidth = Math.min(width, 960, size.width);
   const targetHeight = height ?? Math.round(targetWidth * size.height / size.width);
-  if(src.startsWith('/assets/'))return {src,width:targetWidth,height:targetHeight,attributes:{width:targetWidth,height:targetHeight}};
+  if(src.startsWith('/assets/'))return {src,width:targetWidth,height:targetHeight,attributes:{}};
   const image = await getImage({src:resolveImage(src),width:targetWidth,height:targetHeight,fit:'cover',format,quality:format === 'jpg' ? 78 : 65});
-  return {src:image.src,width:Number(image.attributes.width),height:Number(image.attributes.height),attributes:image.attributes};
+  return {src:image.src,width:Number(image.attributes.width),height:Number(image.attributes.height),attributes:{}};
 }
+
+/** Generate responsive WebP renditions with srcset for hero and card images so mobile never downloads desktop sizes. */
+export async function optimizedResponsiveImage(src: string, widths: number[] = [480, 720, 960], maxWidth = 960) {
+  const size = await sourceSize(src);
+  const targetWidth = Math.min(maxWidth, 960, size.width);
+  const targetHeight = Math.round(targetWidth * size.height / size.width);
+  if (src.startsWith('/assets/')) return { src, width: targetWidth, height: targetHeight, srcset: undefined as string | undefined };
+  const resolved = resolveImage(src);
+  const list = [...new Set([...widths.filter((w) => w < targetWidth), targetWidth])].sort((a, b) => a - b);
+  const renditions = await Promise.all(list.map(async (w) => {
+    const h = Math.round(w * size.height / size.width);
+    const img = await getImage({ src: resolved, width: w, height: h, fit: 'cover', format: 'webp', quality: 65 });
+    return { src: img.src, width: Number(img.attributes.width) || w, height: Number(img.attributes.height) || h };
+  }));
+  const largest = renditions[renditions.length - 1];
+  return {
+    src: largest.src,
+    width: largest.width,
+    height: largest.height,
+    srcset: renditions.length > 1 ? renditions.map((r) => `${r.src} ${r.width}w`).join(', ') : undefined,
+  };
+}
+optimizedResponsiveImage.afeBindings = ([source]: unknown[]) => ({ src: source });
 /** Case heroes can crop a viewport-high image. Keep the full local cover or a larger Astro rendition. */
 export async function optimizedHeroImage(src: string) {
   const size = await sourceSize(src);

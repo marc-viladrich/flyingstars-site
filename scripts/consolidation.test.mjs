@@ -70,7 +70,7 @@ test('Einzelbild-Rahmen, Presse-Einträge und CSS-Dauerschleifen haben je einen 
     assert.match(s, /<ImageFrame /);
     assert.doesNotMatch(s, /<DotField|<figure|data-curtain|<Picture /);
   }
-  assert.match(read('src/components/ImageFrame.astro'), /<DotField \/><figure data-curtain><Picture /);
+  assert.match(read('src/components/ImageFrame.astro'), /<DotField \/><figure data-curtain[^>]*><Picture /);
   assert.doesNotMatch(read('src/styles/global.css'), /\.(?:page-hero-media|tm-media)\b/);
   // Presse: Pressezeile und Presseraster rendern denselben Eintrag
   const bar = read('src/components/sections/LogoBar.astro');

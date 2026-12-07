@@ -175,7 +175,7 @@ sections:
       - value: since 2023
         label: "#BÖLLERCIAO"
         _key: k_9d577b6e57e572327c0c
-    cta: { href: "/boellerciao/", label: "Watch the Lüneburg show" }
+    cta: { href: "/referenzen/boellerciao/", label: "Watch the Lüneburg show" }
     look: sky
     _key: k_7b3ad6aa4b4e3680cb02
   - type: contactForm

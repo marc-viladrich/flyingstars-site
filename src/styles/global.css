@@ -223,8 +223,8 @@
   --grad: linear-gradient(90deg, var(--logo-amber) 0%, var(--logo-orchid) 50%, var(--cyan) 100%);
   /* weicher, schräger Verlauf für kleine Flächen (Nummernkreise): ohne sichtbare Bänder */
   --grad-soft: linear-gradient(135deg, var(--logo-amber) 0%, var(--logo-coral) 22%, var(--logo-orchid) 50%, var(--logo-blue) 76%, var(--cyan) 100%);
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --display: "Space Grotesk", "Space Grotesk Fallback", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Inter Fallback", "Segoe UI", system-ui, sans-serif;
   --mono: var(--display);
   --pad: clamp(1.25rem, 4vw, 4rem);
   /* Inhaltsbreite (Marc, 31.10.2026): ab 1920 px Fensterbreite wächst der Inhalt nicht weiter (1920 − 2 × 64 px).
@@ -375,7 +375,6 @@ html.motion-paused { scroll-behavior: auto !important; }
 .hero .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--rgb-night) / 0.88) 0%, var(--night-half) 45%, rgb(var(--rgb-night) / 0.12) 78%), linear-gradient(rgb(var(--rgb-night) / 0) 58%, var(--night-panel) 100%); }
 /* Showreel-Label oben rechts in der Ecke eingerastet */
 .rec { position: absolute; top: calc(var(--fr-t) + var(--fr-arm) - var(--fr-lh) / 2); right: calc(var(--gutter) + 0.875rem); z-index: 3; display: flex; align-items: center; gap: var(--space-2-5); line-height: var(--fr-lh); color: rgb(var(--rgb-text) / 0.8); }
-@keyframes blink { 50% { opacity: 0.2; } }
 .hero-copy { position: absolute; z-index: 3; left: calc(var(--gutter) + 1.75rem); right: var(--gutter); bottom: clamp(4rem, 12vh, 7.75rem); max-width: 48.75rem; display: grid; gap: var(--space-5-5); }
 .hero h1 { font-size: var(--text-4xl); line-height: 1; letter-spacing: -0.035em; max-width: 14ch; }
 /* rotating slogan word: always its own line, so the headline above never re-wraps */
@@ -445,16 +444,6 @@ td.us { color: var(--text); background: var(--fill-soft); }
 .pack .meta { color: var(--faint); }
 .pack-note { margin-top: var(--space-5); color: var(--faint); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); }
 
-/* inquiry */
-.form { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(var(--space-5-5), 3vw, var(--space-8-5)); display: grid; gap: var(--space-4-5); }
-.form .progress { display: flex; justify-content: space-between; color: var(--faint); }
-.form .bar { height: 2px; background: var(--line); border-radius: var(--radius-2); overflow: hidden; }
-.form .bar i { display: block; height: 100%; width: 50%; background: var(--grad); transition: width var(--dur-underline); }
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3-5); }
-.fields .full { grid-column: 1 / -1; }
-.field { display: grid; gap: var(--space-1-5); }
-.field label { font-size: var(--text-sm); color: var(--muted); }
-.field .err { font-size: var(--text-label); color: var(--bad); min-height: 0; }
 /* Auswahl-Pills (Formular, Referenzfilter): EIN Regelsatz für alle Zustände (Marc, 02.11.2026: gewählte Pill wurde beim
    Zeigen weiß auf weiß). Hover hebt nur ungewählte hervor; eine gewählte Pill bleibt beim Zeigen, wie sie ist.
    Pills mit --c (Paketfarbe) nehmen die Farbe für Rand, Hover und Auswahl. */
@@ -474,10 +463,6 @@ td.us { color: var(--text); background: var(--fill-soft); }
    (4,5:1; 3:1 gälte nur für große Schrift und Rahmen); beim Zeigen und im Tastaturfokus werden sie voll. */
 .chips-quiet input:not(:checked) + span { color: rgb(var(--rgb-text) / 0.49); transition: color var(--dur-color) var(--ease-default), border-color var(--dur-color) var(--ease-default); }
 .chips-quiet label:hover input:not(:checked) + span, .chips-quiet input:focus-visible:not(:checked) + span { color: var(--text); border-color: var(--ink-subtle); }
-.form .row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
-.form .hint { font-size: var(--text-label); color: var(--faint); max-width: 36ch; }
-.success { display: grid; gap: var(--space-3); }
-.success h3 { font-size: 1.625rem; }
 
 /* FAQ und Inhaltsverzeichnis: Die native Hülle hält den Inhalt beim Schließen bis zum Animationsende sichtbar. */
 details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
@@ -659,7 +644,6 @@ details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
 @media (--compact) {
   .logo span { display: none; }
   .occasions, .projects { grid-template-columns: 1fr; }
-  .fields { grid-template-columns: 1fr; }
   .footer .cols { grid-template-columns: 1fr; grid-template-areas: 'brand' 'contact' 'pages' 'occ' 'social'; grid-template-rows: none; }
   .footer-contact { margin-top: var(--space-8); }
   .pack { grid-template-columns: 4.5rem minmax(0, 1fr); }
@@ -703,11 +687,8 @@ details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
 .hero .video-player video { position:absolute;inset:0;z-index:1; }
 .hero { min-height:40rem; }
 @media (--mobile) { .hero .hero-copy { left:var(--pad);bottom:7.5rem; } .hero .spec { display:none; } .hero .video-play { bottom:1.875rem; } .logo span { --logo-track:.17em; } }
-.form fieldset { border:0;margin:0;padding:0;display:grid;gap:var(--space-4-5); }
-.form .field>label, .form #occasion-label { font-size:var(--text-sm);color:var(--muted); }
 .form-status { color:var(--text);font-size:var(--text-control);line-height:1.6; }
 .honeypot { position:absolute;left:-624.9375rem;width:1px;height:1px;overflow:hidden; }
-.form button:disabled { opacity:.6;cursor:wait; }
 .hero .hero-media { isolation:auto; }
 .hero:has(.video-active) .hero-copy, .hero:has(.video-active)>.shade, .hero:has(.video-active)>.frame, .hero:has(.video-active)>.spec { opacity:0;pointer-events:none; }
 /* Global motion pause (WCAG 2.2.2) lives in the header so it never covers page content. */
@@ -923,15 +904,6 @@ a.pack:hover, a.pack:focus-visible { border-color: color-mix(in srgb, var(--c) 7
 .prose > .kicker { margin-bottom: var(--space-3-5); }
 .prose > .kicker + :is(h1, h2, h3) { margin-top: 0; }
 
-/* Leistungsvergleich (Preisseite): Spaltenköpfe mit Paketfigur und Paketfarbe wie auf den Karten, Häkchen statt Fußnote */
-#leistungen thead th.pk { text-align: left; vertical-align: bottom; }
-#leistungen thead th.pk canvas { display: block; width: 3.5rem; height: 3.5rem; margin-bottom: var(--space-2-5); }
-#leistungen thead th.pk .pk-name { display: block; color: var(--c); font: 700 var(--text-control)/1.2 var(--display); letter-spacing: 0.06em; }
-#leistungen thead th.pk .mono { display: block; margin-top: var(--space-1); color: var(--muted); }
-#leistungen thead th.pk::after { background: var(--c); }
-#leistungen td.yes svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
-#leistungen td.no { color: var(--faint); }
-
 /* Vergleich Drohne/Feuerwerk/Laser: Kriterienspalte schmaler mit Silbentrennung */
 .section.alt table th[scope="row"] { width: 26%; hyphens: auto; -webkit-hyphens: auto; }
 
@@ -1082,7 +1054,7 @@ a.pack { grid-template-rows: auto auto 1fr; align-items: start; row-gap: var(--s
 @media (--mobile) {
   .hero { height: auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "media" "copy"; padding: calc(var(--space-19) + env(safe-area-inset-top, 0rem)) var(--pad) var(--space-11); background: var(--ground); --fr-arm: 1rem; }
   .hero > .hero-media, .hero > .reel, .hero > .rec { grid-area: media; position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; width: 100%; }
-  .hero > .frame { grid-area: media; position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; }
+  .hero > .media-frame.frame { grid-area: media; position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; }
   .hero > .hero-media, .hero > .reel { height: auto; aspect-ratio: 16 / 10; border-radius: var(--radius-14); overflow: hidden; -webkit-mask-image: none; mask-image: none; }
   .hero > .hero-media img { width: 100%; height: 100%; object-fit: cover; }
   .hero > .shade { display: none; }

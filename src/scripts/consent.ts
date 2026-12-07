@@ -150,17 +150,25 @@ async function initConsent(element: HTMLElement) {
       warning.hidden = false;
     }
   };
-  // Fetch consent CSS alongside the page without blocking the first screen.
-  const preload = document.querySelector<HTMLLinkElement>('link[data-consent-styles]');
-  if (!preload) throw new Error('Consent stylesheet unavailable');
-  await new Promise<void>((resolve, reject) => {
-    const stylesheet = document.createElement('link');
-    stylesheet.rel = 'stylesheet';
-    stylesheet.href = preload.href;
-    stylesheet.onload = () => resolve();
-    stylesheet.onerror = () => reject(new Error('Consent stylesheet failed to load'));
-    document.head.append(stylesheet);
-  });
+  // Lazy-load minimal consent CSS only when the notice is actually going to be shown (0 bytes for returning visitors).
+  const stylesHref = element.dataset.consentStyles ?? document.querySelector<HTMLLinkElement>('link[data-consent-styles]')?.href;
+  let stylesPromise: Promise<void> | null = null;
+  const ensureConsentStyles = () => {
+    if (!stylesHref) return Promise.reject(new Error('Consent stylesheet unavailable'));
+    if (!stylesPromise) {
+      stylesPromise = new Promise<void>((resolve, reject) => {
+        const stylesheet = document.createElement('link');
+        stylesheet.rel = 'stylesheet';
+        stylesheet.href = stylesHref;
+        stylesheet.onload = () => resolve();
+        stylesheet.onerror = () => reject(new Error('Consent stylesheet failed to load'));
+        document.head.append(stylesheet);
+      });
+    }
+    return stylesPromise;
+  };
+  const shouldAutoShow = !previous && !/\/(datenschutz|impressum)\/$/.test(location.pathname);
+  if (shouldAutoShow) await ensureConsentStyles();
   await CookieConsent.run({
     mode: 'opt-in', revision: consentRevision(config), autoShow: false,
     hideFromBots: false, disablePageInteraction: false, manageScriptTags: false,
@@ -262,10 +270,11 @@ async function initConsent(element: HTMLElement) {
   element.after(warning);
   reopen.hidden = false;
   let reopened = false;
-  reopen.addEventListener('click', () => {
+  reopen.addEventListener('click', async () => {
     reopened = true;
     returnFocus = reopen;
     reopen.focus({ preventScroll: true }); // Safari pointer clicks do not focus buttons.
+    await ensureConsentStyles();
     CookieConsent.show(true);
     syncToggles();
     requestAnimationFrame(() => document.querySelector<HTMLElement>('#cc-main .cm')?.focus({ preventScroll: true }));
@@ -291,7 +300,7 @@ async function initConsent(element: HTMLElement) {
   window.addEventListener('load', focusVisibleModal, { once: true });
   window.addEventListener('focus', focusVisibleModal);
   window.addEventListener('pageshow', (event) => { if (event.persisted) reloadWithoutTags(); else focusVisibleModal(); });
-  if (!previous && !/\/(datenschutz|impressum)\/$/.test(location.pathname)) CookieConsent.show(true);
+  if (shouldAutoShow) CookieConsent.show(true);
 
   const sent = new Set<string>();
   window.addEventListener('flyingstars:lead-confirmed', (event) => {

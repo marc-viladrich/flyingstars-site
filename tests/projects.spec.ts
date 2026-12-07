@@ -3,10 +3,10 @@ import { redirects } from './routes';
 import { LOCALES, localizedHref } from '../src/i18n/routing.mjs';
 
 const cases = [
-  { route: '/musikalischer-teaser-bokkenrijders/', name: 'Bokkenrijders', droneCount: 600, pictures: 6, next: '/nfl-berlin-game/' },
-  { route: '/nfl-berlin-game/', name: 'NFL Berlin Game', droneCount: 289, pictures: 6, next: '/exploring-reinvented-der-neue-ford-explorer/' },
-  { route: '/exploring-reinvented-der-neue-ford-explorer/', name: 'Ford Explorer', droneCount: 369, pictures: 6, next: '/puma-bundesliga/' },
-  { route: '/puma-bundesliga/', name: 'PUMA', droneCount: 78, pictures: 4, next: '/musikalischer-teaser-bokkenrijders/' },
+  { route: '/referenzen/musikalischer-teaser-bokkenrijders/', name: 'Bokkenrijders', droneCount: 600, pictures: 6, next: '/referenzen/nfl-berlin-game/' },
+  { route: '/referenzen/nfl-berlin-game/', name: 'NFL Berlin Game', droneCount: 289, pictures: 6, next: '/referenzen/exploring-reinvented-der-neue-ford-explorer/' },
+  { route: '/referenzen/exploring-reinvented-der-neue-ford-explorer/', name: 'Ford Explorer', droneCount: 369, pictures: 6, next: '/referenzen/puma-bundesliga/' },
+  { route: '/referenzen/puma-bundesliga/', name: 'PUMA', droneCount: 78, pictures: 4, next: '/referenzen/musikalischer-teaser-bokkenrijders/' },
 ];
 
 for (const project of cases) {
@@ -44,7 +44,7 @@ test('Referenzen verlinken alle vier Fälle und blenden redaktionelle Entwürfe 
 });
 
 test('Bildergalerie lässt sich mit der Tastatur horizontal bedienen', async ({ page }) => {
-  await page.goto('/musikalischer-teaser-bokkenrijders/');
+  await page.goto('/referenzen/musikalischer-teaser-bokkenrijders/');
   const gallery = page.getByRole('region', { name: 'Bokkenrijders: Bildergalerie' });
   await gallery.scrollIntoViewIfNeeded();
   await gallery.focus();
@@ -54,7 +54,7 @@ test('Bildergalerie lässt sich mit der Tastatur horizontal bedienen', async ({ 
 
 test('Reduzierte Bewegung zeigt eine statische echte Formation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/musikalischer-teaser-bokkenrijders/');
+  await page.goto('/referenzen/musikalischer-teaser-bokkenrijders/');
   await page.locator('.c-play').scrollIntoViewIfNeeded();
   await expect(page.locator('[data-tally]')).toContainText('600 Drohnen');
   await expect(page.locator('[data-formation-pause]')).toBeHidden();
@@ -67,18 +67,24 @@ test('Reduzierte Bewegung zeigt eine statische echte Formation', async ({ page }
   })).toBe(true);
 });
 
-// „Projekte“ heißt seit dem 30.10.2026 „Referenzen“. Alte Adressen leiten weiter, die Fallstudien bleiben unter ihren Live-URLs.
+// „Projekte“ heißt seit dem 30.10.2026 „Referenzen“. Alte Adressen leiten auf die neuen /referenzen/-URLs weiter.
 const moved: Record<string, string> = {
   '/projekte/': '/referenzen/',
-  ...Object.fromEntries(cases.map((c) => [`/projekte${c.route}`, c.route])),
   '/leistungen/': '/drohnenshow-preise/',
   '/warum-wir/': '/ueber-uns/',
   // Konfigurator steht seit der sechzehnten Fassung (31.10.2026) direkt auf der Preisseite
   '/show-konfigurator/': '/drohnenshow-preise/#konfigurator',
 };
+const consolidatedPosts: Record<string, string> = {
+  '/en/blog/2025-08-05-netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new/': '/en/blog/2025-07-14-niederlande-feuerwerk-verbot/',
+  '/en/netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new/': '/en/blog/2025-07-14-niederlande-feuerwerk-verbot/',
+};
 
 test('Alte Adressen leiten auf die neue Seite weiter', async ({ page }) => {
-  const localizedMoves = Object.fromEntries(LOCALES.flatMap(locale => Object.entries(moved).map(([from, to]) => [localizedHref(from, locale), localizedHref(to, locale)])));
+  const localizedMoves = {
+    ...Object.fromEntries(LOCALES.flatMap(locale => Object.entries(moved).map(([from, to]) => [localizedHref(from, locale), localizedHref(to, locale)]))),
+    ...consolidatedPosts,
+  };
   expect(redirects).toEqual(Object.keys(localizedMoves).sort());
   for (const [from, to] of Object.entries(localizedMoves)) {
     await page.goto(from);
@@ -105,7 +111,7 @@ for (const project of addedCases) {
   test(`${project.name}: belegte Geschichte ohne erfundene Medien`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`/${project.route}/`);
+    await page.goto(`/referenzen/${project.route}/`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(project.name);
     await expect(page.locator('.c-step')).toHaveCount(3);
     await expect(page.locator('.c-hero video, .c-play')).toHaveCount(0);
@@ -130,7 +136,7 @@ test('Alle Hochzeits- und Werbekarten verlinken sprachgleiche Fallstudien', asyn
       await expect(linked).toHaveCount(slug.endsWith('hochzeit') ? 2 : 4);
       for (const card of await linked.all()) {
         const href = await card.getAttribute('href');
-        expect(href).toMatch(locale === 'de' ? /^\/(?!en\/|nl\/)/ : new RegExp(`^/${locale}/`));
+        expect(href).toMatch(locale === 'de' ? /^\/referenzen\// : new RegExp(`^/${locale}/referenzen/`));
       }
     }
   }

@@ -157,7 +157,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
   {setlistGroups.length > 0 && !sequence && <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups">{setlistGroups.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div></section>}
   {data.press.length > 0 && <section class="c-press" aria-label={t('casestudy.press')}>{data.press.map((clip) => <article class="clip"><div class="mast">{clip.publication}<span>{clip.date}</span></div><b>{clip.title}</b><p>{clip.text}</p></article>)}</section>}
 
-  {nextData && nextImage && <a class="c-next" href={localHref(`/${nextData.route}/`)} data-dot-img data-step="10">
+  {nextData && nextImage && <a class="c-next" href={localHref(`/referenzen/${nextData.route}/`)} data-dot-img data-step="10">
     <img class="next-poster" src={nextImage.src} {...nextImage.attributes} width={nextImage.width} height={nextImage.height} alt="" loading="lazy" decoding="async" />
     <div class="shade" aria-hidden="true"></div><div class="in"><span class="k mono">{t('casestudy.nextProject')} {count(nextData.order)} / {count(available.length)}{nextData.drones && ` · ${nextData.drones} ${t('configuratorteaser.drones')}`}</span><b style={`--chars:${Math.max(...nextData.name.split(/\s+/).map((word) => word.length))}`}>{nextData.name} <i aria-hidden="true">→</i></b></div>
   </a>}

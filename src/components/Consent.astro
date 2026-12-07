@@ -2,11 +2,11 @@
 import { forPath } from '../i18n/server';
 import { trackingConfig } from '../lib/consent.mjs';
 const { t, localHref } = forPath(Astro.url.pathname);
-interface Props { config: ReturnType<typeof trackingConfig>; }
-const { config } = Astro.props;
+interface Props { config: ReturnType<typeof trackingConfig>; stylesUrl: string; }
+const { config, stylesUrl } = Astro.props;
 // Pass only this locale's consent copy to the optional browser chunk.
 const names = ['title', 'summary', 'choices', 'privacy', 'analytics', 'ads', 'reject', 'accept', 'save', 'revision', 'storageError'];
 const copy = Object.fromEntries(names.map((name) => [name, t(`consent.${name}`)]));
 ---
-<div id="consent-config" hidden data-config={JSON.stringify(config)} data-copy={JSON.stringify(copy)} data-privacy={localHref('/datenschutz/')}></div>
+<div id="consent-config" hidden data-config={JSON.stringify(config)} data-copy={JSON.stringify(copy)} data-privacy={localHref('/datenschutz/')} data-consent-styles={stylesUrl}></div>
 <script>import '../scripts/consent';</script>

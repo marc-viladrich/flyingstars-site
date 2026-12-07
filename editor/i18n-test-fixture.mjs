@@ -52,10 +52,21 @@ import path from 'node:path';
 export async function optimizedImage(src:string,width=960,height?:number,_format?:string){
  const size=src.startsWith('/assets/')?await sharp(path.join(process.cwd(),'public',src)).metadata():{width:1600,height:900};
  const w=Math.min(width,960,size.width!),h=height??Math.round(w*size.height!/size.width!);
- return {src,width:w,height:h,attributes:{width:w,height:h}};
+ return {src,width:w,height:h,attributes:{}};
+}
+export async function optimizedResponsiveImage(src:string,_widths?:number[],maxWidth=960){
+ const img=await optimizedImage(src,maxWidth);
+ return {src:img.src,width:img.width,height:img.height,srcset:undefined as string|undefined};
+}
+export async function optimizedHeroImage(src:string){
+ const img=await optimizedImage(src,1600);
+ return {src:img.src,width:img.width,height:img.height};
 }
 export async function optimizedLogo(src:string,height:number){return optimizedImage(src,height*3,height);}
-optimizedImage.afeBindings=([source]:unknown[])=>({src:source});optimizedLogo.afeBindings=optimizedImage.afeBindings;
+optimizedImage.afeBindings=([source]:unknown[])=>({src:source});
+optimizedResponsiveImage.afeBindings=optimizedImage.afeBindings;
+optimizedHeroImage.afeBindings=optimizedImage.afeBindings;
+optimizedLogo.afeBindings=optimizedImage.afeBindings;
 `);
   if(forCI){
     const installedRoot=fileURLToPath(new URL('./',import.meta.resolve('astro-frontend-editor/package.json'))),packageRoot=path.join(root,'private-product');

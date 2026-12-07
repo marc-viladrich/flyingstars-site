@@ -13,7 +13,7 @@ import Base from '../layouts/Base.astro';
 import Cta from '../components/sections/Cta.astro';
 import PostGrid from '../components/blog/PostGrid.astro';
 import SectionHead from '../components/SectionHead.astro';
-import { optimizedImage } from '../lib/media';
+import { optimizedImage, optimizedResponsiveImage } from '../lib/media';
 import { authorOf, dateOf, readingMinutes, topicOf, sortPosts } from '../components/blog/post-meta';
 import PostBody from '../components/blog/PostBody.astro';
 import PostToc from '../components/blog/PostToc.astro';
@@ -29,7 +29,7 @@ const teamHref = localHref('/ueber-uns/#team');
 const authorRecord = { collection: 'people', id: AUTHOR.id };
 const { Content, headings } = await render(post);
 const contents = post.data.legacyPath ? headings : [];
-const cover = post.data.cover ? await optimizedImage(post.data.cover.src, 1600) : undefined;
+const cover = post.data.cover ? await optimizedResponsiveImage(post.data.cover.src, [480, 768, 960]) : undefined;
 const face = await optimizedImage(AUTHOR.image.src, 160);
 const more = sortPosts(await localizedCollection('posts', locale, p => !p.data.draft && p.id !== post.id)).slice(0, 3);
 const updated = post.data.updated && post.data.updated.valueOf() !== post.data.date.valueOf() ? new Intl.DateTimeFormat(formatLocale, { dateStyle: 'long' }).format(post.data.updated) : undefined;
@@ -64,8 +64,8 @@ const jsonLd = JSON.stringify({
         <p class="when"><time datetime={post.data.date.toISOString()}>{dateOf(post)}</time> · {readingMinutes(post)} {t('postcard.minRead')}{updated && <> · {t('blog.updated', { date: updated })}</>}</p>
       </div>
     </header>
-    {cs ? <figure class="post-cover" data-curtain><picture><source srcset={cs.cover.avif} type="image/avif" /><img src={cs.cover.webp} width={cs.cover.width} height={cs.cover.height} alt={coverAlt} loading="eager" decoding="async" fetchpriority="high" /></picture></figure>
-      : cover && <figure class="post-cover" data-curtain><img src={cover.src} {...cover.attributes} width={cover.width} height={cover.height} alt={post.data.cover!.alt} loading="eager" decoding="async" fetchpriority="high" /></figure>}
+    {cs ? <figure class="post-cover"><picture><source srcset={cs.cover.avif} type="image/avif" /><img src={cs.cover.webp} width={cs.cover.width} height={cs.cover.height} alt={coverAlt} loading="eager" decoding="async" fetchpriority="high" /></picture></figure>
+      : cover && <figure class="post-cover"><img src={cover.src} srcset={cover.srcset} sizes={cover.srcset ? '(max-width: 64rem) 92vw, 64rem' : undefined} width={cover.width} height={cover.height} alt={post.data.cover!.alt} loading="eager" decoding="async" fetchpriority="high" /></figure>}
     {editing ? <div class="post-body" {...body(post)}><Content /></div>
       : <PostBody postId={post.id} article={cs} preserveImages={Boolean(post.data.legacyPath)}>
           <PostToc headings={contents} locale={locale} />

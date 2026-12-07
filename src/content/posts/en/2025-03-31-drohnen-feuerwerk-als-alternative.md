@@ -13,7 +13,7 @@ Fireworks have been a staple of celebrations for centuries – from New Year’s
 
 These drone light shows deliver spectacular effects in the sky – without harmful emissions or loud sounds. Planning and executing a drone show is also cost-efficient and safe, making it an attractive option for many organizers.
 
-See how FlyingStars put this idea into practice at the [Böllerciao show in Berlin](/en/boellerciao/).
+See how FlyingStars put this idea into practice at the [Böllerciao show in Berlin](/en/referenzen/boellerciao/).
 
 ## What Are Drone Shows?
 

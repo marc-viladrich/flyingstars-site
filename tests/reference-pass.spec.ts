@@ -14,10 +14,10 @@ const expectSocialImage = async (page: Page) => {
 };
 
 const cases = [
-  { route: '/musikalischer-teaser-bokkenrijders/', nextChars: 6, title: 'Bokkenrijders: 600 Drohnen im Musical in Maastricht | FlyingStars' },
-  { route: '/nfl-berlin-game/', nextChars: 8, title: 'NFL Berlin Game: 300 Drohnen für die Indianapolis Colts | FlyingStars' },
-  { route: '/exploring-reinvented-der-neue-ford-explorer/', nextChars: 4, title: 'Exploring Reinvented: 350 Drohnen für den neuen Ford Explorer | FlyingStars' },
-  { route: '/puma-bundesliga/', nextChars: 13, title: 'PUMA: 100 Drohnen zum Anstoß eines Bundesliga-Derbys | FlyingStars' },
+  { route: '/referenzen/musikalischer-teaser-bokkenrijders/', nextChars: 6, title: 'Bokkenrijders: 600 Drohnen im Musical in Maastricht | FlyingStars' },
+  { route: '/referenzen/nfl-berlin-game/', nextChars: 8, title: 'NFL Berlin Game: 300 Drohnen für die Indianapolis Colts | FlyingStars' },
+  { route: '/referenzen/exploring-reinvented-der-neue-ford-explorer/', nextChars: 4, title: 'Exploring Reinvented: 350 Drohnen für den neuen Ford Explorer | FlyingStars' },
+  { route: '/referenzen/puma-bundesliga/', nextChars: 13, title: 'PUMA: 100 Drohnen zum Anstoß eines Bundesliga-Derbys | FlyingStars' },
 ];
 
 /** Puts the element at the bottom edge of the viewport and reports what the visitor would hit at its corners. */
@@ -34,14 +34,14 @@ test('Globaler Pausenschalter sitzt im Header und verdeckt keine Bedienelemente'
   await page.goto('/drohnenshow-preise/');
   await expect(page.locator('header.nav').getByRole('button', { name: 'Bewegung pausieren', exact: true })).toBeVisible();
   for (const selector of ['#pakete .is-rec .btn.primary', '#pakete .is-rec .tier-actions .link']) expect(await hitAtBottom(page, selector), selector).toBe(true);
-  await page.goto('/nfl-berlin-game/');
+  await page.goto('/referenzen/nfl-berlin-game/');
   expect(await hitAtBottom(page, '.c-credits div:first-child dd')).toBe(true);
 });
 
 test('Pausierte Bewegung bleibt beim Seitenwechsel pausiert', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Bewegung pausieren', exact: true }).click();
-  await page.goto('/musikalischer-teaser-bokkenrijders/');
+  await page.goto('/referenzen/musikalischer-teaser-bokkenrijders/');
   await expect(page.getByRole('button', { name: 'Bewegung fortsetzen', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveClass(/motion-paused/);
   await page.getByRole('button', { name: 'Bewegung fortsetzen', exact: true }).click();
@@ -79,7 +79,7 @@ test('Text am Himmel wandert mit der Anfrage ins Formular', async ({ page }) => 
 
 test('Scrollstory hebt auf breiten Bildschirmen nur den aktiven Abschnitt hervor', async ({ page }, info) => {
   test.skip(!['desktop', 'webkit'].includes(info.project.name), 'Mobil stehen alle Abschnitte untereinander mit eigenem Bild.');
-  await page.goto('/musikalischer-teaser-bokkenrijders/');
+  await page.goto('/referenzen/musikalischer-teaser-bokkenrijders/');
   const steps = page.locator('.c-step');
   await steps.nth(1).scrollIntoViewIfNeeded();
   await expect(steps.nth(1)).toHaveClass(/\bon\b/);
@@ -100,7 +100,7 @@ const colouredPixels = (page: Page, selector: string) => page.locator(selector).
 
 test('Formationen erscheinen fertig, wenn die Bewegung schon pausiert ist', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('flyingstars:motion', 'paused'));
-  await page.goto('/nfl-berlin-game/');
+  await page.goto('/referenzen/nfl-berlin-game/');
   await page.locator('.c-play').scrollIntoViewIfNeeded();
   await expect(page.locator('[data-tally]')).toContainText('289 Drohnen');
   await expect.poll(() => colouredPixels(page, 'canvas[data-formation]')).toBeGreaterThan(500);

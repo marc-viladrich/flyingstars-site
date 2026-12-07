@@ -56,7 +56,8 @@ const formation = (seed: string) => {
 <section class="section refs" id={id} aria-labelledby={`${id}-h`} data-refs>
   <SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H} />
 
-  <form class="rf-bar" aria-label={t('references.filterOurWork')} data-ref-filter hidden>
+  <noscript><style>[data-ref-filter],[data-ref-status]{display:none!important}</style></noscript>
+  <form class="rf-bar" aria-label={t('references.filterOurWork')} data-ref-filter>
     {showPills && <fieldset class="rf-occ" data-param="anlass">
       <legend class="sr-only">{t('showconfigurator.occasion')}</legend>
       <div class="chips rf-pills">
@@ -74,11 +75,11 @@ const formation = (seed: string) => {
       </label>)}
     </div>}
   </form>
-  <p class="rf-status" role="status" data-ref-status hidden><b class="grad" data-n>{projects.length}</b> <span data-ref-label>Shows</span> <button class="rf-reset" type="button" data-ref-reset hidden>{t('references.resetFilters')}</button></p>
+  <p class="rf-status" role="status" data-ref-status><b class="grad" data-n>{projects.length}</b> <span data-ref-label>Shows</span> <button class="rf-reset" type="button" data-ref-reset hidden>{t('references.resetFilters')}</button></p>
 
   <div class="rf-lists">
     {featured.length > 0 && <div class="rf-grid rf-feature" data-ref-list>
-      {featured.map((p, i) => <div class="ref-item" {...data(p)}><ProjectCard project={p} i={i} level={C} year autoplay={i === 0} /></div>)}
+      {featured.map((p, i) => <div class="ref-item" {...data(p)}><ProjectCard project={p} i={i} level={C} year autoplay={i === 0} priority={i === 0} sizes="(max-width: 45em) 92vw, 46vw" /></div>)}
     </div>}
     {rest.length > 0 && <div class="rf-grid rf-rest" data-ref-list>
       {rest.map((p, i) => <div class="ref-item" {...data(p)}>

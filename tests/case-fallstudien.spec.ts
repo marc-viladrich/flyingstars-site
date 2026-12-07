@@ -3,8 +3,8 @@ import { test, expect, devices, type Page } from '@playwright/test';
 // Fallstudien nach Audit 3 (V5–V7, V9): Kennzahlen bleiben in ihrer Zelle, der Endwert steht immer im Text,
 // einspaltig ist keine Überschrift gedimmt, im Hochformat steht das Motiv im eigenen Rahmen.
 // Nur Desktop-Chromium und Desktop-WebKit; die Breiten setzt der Test selbst.
-const routes = ['/musikalischer-teaser-bokkenrijders/', '/nfl-berlin-game/', '/exploring-reinvented-der-neue-ford-explorer/', '/puma-bundesliga/',
-  '/heiratsantrag-hugenpoet/', '/hochzeit-recklinghausen/', '/loreal-prada-rheinturm/'];
+const routes = ['/referenzen/musikalischer-teaser-bokkenrijders/', '/referenzen/nfl-berlin-game/', '/referenzen/exploring-reinvented-der-neue-ford-explorer/', '/referenzen/puma-bundesliga/',
+  '/referenzen/heiratsantrag-hugenpoet/', '/referenzen/hochzeit-recklinghausen/', '/referenzen/loreal-prada-rheinturm/'];
 test.beforeEach(({}, info) => { test.skip(!['desktop', 'webkit'].includes(info.project.name), 'Breiten setzt der Test selbst'); });
 
 /** Text des Werts ohne dekorative (aria-hidden) Teile. */
@@ -28,7 +28,7 @@ for (const [width, height] of [[1024, 768], [1180, 820], [1440, 900], [1920, 108
   test(`V9: „12.000“ neben „20“ bleibt in der eigenen Spalte bei ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height });
-    await page.goto('/musikalischer-teaser-bokkenrijders/');
+    await page.goto('/referenzen/musikalischer-teaser-bokkenrijders/');
     await page.evaluate(() => document.fonts.ready);
     await page.locator('.c-numbers').scrollIntoViewIfNeeded();
     const cells = await overflow(page);
@@ -55,7 +55,7 @@ test('V9: alle Fallstudien halten ihre Kennzahlen in der Zelle (1024 und 1180)',
 
 test('V5: der Endwert steht vor, während und nach dem Hochzählen im Text', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/musikalischer-teaser-bokkenrijders/');
+  await page.goto('/referenzen/musikalischer-teaser-bokkenrijders/');
   // vor dem Erscheinen: Endwert, nicht „0“
   expect(await semanticValue(page, 1)).toBe('12.000');
   await page.locator('.c-numbers').scrollIntoViewIfNeeded();
@@ -72,7 +72,7 @@ test('V5: der Endwert steht vor, während und nach dem Hochzählen im Text', asy
 
 test('V5: die Pausetaste der Seite zeigt sofort den Endwert', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/nfl-berlin-game/');
+  await page.goto('/referenzen/nfl-berlin-game/');
   await page.locator('.c-numbers').scrollIntoViewIfNeeded();
   const dd = page.locator('.c-num dd').first();
   await expect(dd).toHaveClass(/is-counting/);
@@ -85,14 +85,14 @@ test('V5: die Pausetaste der Seite zeigt sofort den Endwert', async ({ page }) =
 test('V5: bei reduzierter Bewegung oder schon pausierter Seite wird nicht gezählt', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/musikalischer-teaser-bokkenrijders/');
+  await page.goto('/referenzen/musikalischer-teaser-bokkenrijders/');
   await page.locator('.c-numbers').scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   await expect(page.locator('.c-num .count-run, .c-num dd.is-counting')).toHaveCount(0);
   await expect(page.locator('.c-num dd').nth(1)).toHaveText('12.000');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => sessionStorage.setItem('flyingstars:motion', 'paused'));
-  await page.goto('/musikalischer-teaser-bokkenrijders/');
+  await page.goto('/referenzen/musikalischer-teaser-bokkenrijders/');
   await page.locator('.c-numbers').scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   await expect(page.locator('.c-num .count-run, .c-num dd.is-counting')).toHaveCount(0);
@@ -106,12 +106,12 @@ test('V6: einspaltig steht jede Überschrift der Geschichte in voller Stärke, z
   })));
   for (const [width, height] of [[390, 844], [820, 1180]]) {
     await page.setViewportSize({ width, height });
-    await page.goto('/nfl-berlin-game/');
+    await page.goto('/referenzen/nfl-berlin-game/');
     await page.locator('.c-step').nth(3).scrollIntoViewIfNeeded();
     for (const step of await opacities()) expect(step, `${width}px`).toEqual([1, 1, 1]);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/nfl-berlin-game/');
+  await page.goto('/referenzen/nfl-berlin-game/');
   await page.locator('.c-step').nth(1).scrollIntoViewIfNeeded();
   await expect(page.locator('.c-step').nth(1)).toHaveClass(/\bon\b/);
   await expect.poll(async () => (await opacities())[0][0]).toBeLessThan(1);
@@ -133,7 +133,7 @@ test('V7: im Hochformat steht das Motiv im eigenen Rahmen, quer bleibt der seitl
     }
   }
   await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto('/nfl-berlin-game/');
+  await page.goto('/referenzen/nfl-berlin-game/');
   const wide = await page.locator('.c-hero .hero-media').evaluate((m) => ({ position: getComputedStyle(m).position, share: m.getBoundingClientRect().width / innerWidth }));
   expect(wide.position).toBe('absolute');
   expect(wide.share).toBeCloseTo(0.64, 1);
@@ -158,21 +158,21 @@ for (const [width, height] of [[1024, 768], [1440, 900], [1920, 1080], [768, 102
     await page.setViewportSize({ width, height });
     const span = (b: Awaited<ReturnType<typeof band>>, right: number) => (right - b.content.left) / (b.content.right - b.content.left);
     // Satz beginnt mit Zahl und Label: der Rest wird zum Label, „220 Drohnen“ steht nur einmal
-    await page.goto('/heiratsantrag-hugenpoet/');
+    await page.goto('/referenzen/heiratsantrag-hugenpoet/');
     let b = await band(page);
     expect(norm(b.nums[0].label)).toBe((await description(page)).replace(/^220 /, ''));
     expect(b.text.match(/220/g)).toHaveLength(1);
     expect(b.nums[0].dd!.right).toBeLessThan(b.nums[0].dt!.left);
     expect(span(b, b.nums[0].dt!.right)).toBeGreaterThan(0.6);
     // Satz ohne Zahl: steht als Lead neben „350 / Drohnen“
-    await page.goto('/loreal-prada-rheinturm/');
+    await page.goto('/referenzen/loreal-prada-rheinturm/');
     b = await band(page);
     expect(norm(b.leadText!)).toBe(await description(page));
     expect(b.nums[0].label).toBe('Drohnen');
     expect(b.nums[0].dd!.right).toBeLessThan(b.lead!.left);
     expect(span(b, b.lead!.right)).toBeGreaterThan(0.6);
     // zwei Zahlen: Label neben der Zahl
-    await page.goto('/hochzeit-recklinghausen/');
+    await page.goto('/referenzen/hochzeit-recklinghausen/');
     b = await band(page);
     for (const n of b.nums) expect(n.dd!.right).toBeLessThan(n.dt!.left);
   });
@@ -181,7 +181,7 @@ for (const [width, height] of [[1024, 768], [1440, 900], [1920, 1080], [768, 102
 test('Rule 34: auf dem Handy stehen Zahl und Satz untereinander', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ['/heiratsantrag-hugenpoet/', '/loreal-prada-rheinturm/', '/hochzeit-recklinghausen/']) {
+  for (const route of ['/referenzen/heiratsantrag-hugenpoet/', '/referenzen/loreal-prada-rheinturm/', '/referenzen/hochzeit-recklinghausen/']) {
     await page.goto(route);
     const b = await band(page);
     const below = b.lead ?? b.nums[0].dt!;
@@ -211,7 +211,7 @@ test('E9: eine Zahlgröße je Reihe, ausgehend von der schmalsten Zelle (1024, 1
 
 test('E9: eine Textauswahl der laufenden Zahl enthält nur den Endwert', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/musikalischer-teaser-bokkenrijders/');
+  await page.goto('/referenzen/musikalischer-teaser-bokkenrijders/');
   await page.locator('.c-numbers').scrollIntoViewIfNeeded();
   const dd = page.locator('.c-num dd').nth(1);
   await expect(dd).toHaveClass(/is-counting/);
@@ -223,7 +223,7 @@ test('E1: drei Kennzahlen im Tablet-Hochformat tragen ihr Label neben der Zahl u
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [[768, 1024], [820, 1180]]) {
     await page.setViewportSize({ width, height });
-    for (const route of ['/nfl-berlin-game/', '/musikalischer-teaser-bokkenrijders/', '/exploring-reinvented-der-neue-ford-explorer/', '/puma-bundesliga/']) {
+    for (const route of ['/referenzen/nfl-berlin-game/', '/referenzen/musikalischer-teaser-bokkenrijders/', '/referenzen/exploring-reinvented-der-neue-ford-explorer/', '/referenzen/puma-bundesliga/']) {
       await page.goto(route);
       const b = await band(page);
       expect(b.nums).toHaveLength(3);
@@ -244,9 +244,9 @@ test('E3: Eckdaten zeigen Daten ausgeschrieben und lokalisiert, nie ISO oder Zif
     expect(text, `${locale}${route}`).not.toMatch(/\b\d{4}-\d{2}(-\d{2})?\b|\b\d{1,2}\.\d{1,2}\.\d{4}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/);
   }
   const date = async (path: string) => norm(await page.locator('.c-hero .c-credits div').nth(2).locator('dd').innerText()).toLowerCase();
-  await page.goto('/hochzeit-recklinghausen/'); expect(await date('de')).toBe('29. juni 2024');
-  await page.goto('/en/hochzeit-recklinghausen/'); expect(await date('en')).toBe('29 june 2024');
-  await page.goto('/nl/hochzeit-recklinghausen/'); expect(await date('nl')).toBe('29 juni 2024');
+  await page.goto('/referenzen/hochzeit-recklinghausen/'); expect(await date('de')).toBe('29. juni 2024');
+  await page.goto('/en/referenzen/hochzeit-recklinghausen/'); expect(await date('en')).toBe('29 june 2024');
+  await page.goto('/nl/referenzen/hochzeit-recklinghausen/'); expect(await date('nl')).toBe('29 juni 2024');
 });
 
 /** Leuchtende Drohnenkerne (Deckkraft > 40 %) im Bereich der Beschriftung der Formation. */
@@ -265,7 +265,7 @@ test('E7: keine Drohne leuchtet unter Überschrift und Absatz der Formation (Han
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1180, 820], [1440, 900], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
-    for (const route of ['/nfl-berlin-game/', '/musikalischer-teaser-bokkenrijders/', '/exploring-reinvented-der-neue-ford-explorer/', '/puma-bundesliga/']) {
+    for (const route of ['/referenzen/nfl-berlin-game/', '/referenzen/musikalischer-teaser-bokkenrijders/', '/referenzen/exploring-reinvented-der-neue-ford-explorer/', '/referenzen/puma-bundesliga/']) {
       await page.goto(route);
       await page.locator('.c-play').scrollIntoViewIfNeeded();
       await expect(page.locator('[data-tally]')).toContainText(/\d/);
@@ -286,7 +286,7 @@ test('E8: die Formation fordert nur Frames an, solange sie sichtbar ist und nich
     window.requestAnimationFrame = (cb) => { if (/CaseStudy\.astro_astro_type_script_index_0/.test(new Error().stack ?? '')) w.__caseFrames++; return raf(cb); };
   });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/nfl-berlin-game/');
+  await page.goto('/referenzen/nfl-berlin-game/');
   const frames = async (ms: number) => { await page.evaluate(() => { (window as unknown as { __caseFrames: number }).__caseFrames = 0; }); await page.waitForTimeout(ms); return page.evaluate(() => (window as unknown as { __caseFrames: number }).__caseFrames); };
   expect(await frames(1000), 'Seitenanfang, Formation weit unten').toBe(0);
   await page.locator('.c-play').scrollIntoViewIfNeeded();
@@ -315,16 +315,16 @@ test('C2: Fallstudien-Stile laden nur die Fallstudien-Routen', async ({ page }) 
     return Promise.all(hrefs.map(async (href) => (await page.request.get(href)).text()));
   };
   for (const path of ['/', '/drohnenshow-preise/', '/referenzen/']) for (const css of await sheets(path)) expect(css, path).not.toMatch(/\.c-(hero|step|figures|play)\b/);
-  expect((await sheets('/nfl-berlin-game/')).some((css) => /\.c-hero\b/.test(css) && /\.c-figures\b/.test(css))).toBe(true);
+  expect((await sheets('/referenzen/nfl-berlin-game/')).some((css) => /\.c-hero\b/.test(css) && /\.c-figures\b/.test(css))).toBe(true);
 });
 
 // Nachauftrag 4b: Die Mitmach-Aufforderung der Formation passt zum Eingabegerät. Maus: „Fahrt mit der Maus hindurch.“,
 // Touch: Finger statt Maus (case.js reagiert auf Tippen und seitliches Ziehen). Genau eine Fassung ist sichtbar.
 const formationCases = [
-  { route: '/nfl-berlin-game/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
-  { route: '/puma-bundesliga/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
-  { route: '/exploring-reinvented-der-neue-ford-explorer/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
-  { route: '/musikalischer-teaser-bokkenrijders/', mouse: { de: 'Bewegt die Maus, er schaut euch hinterher.', en: "Move your mouse and he'll follow you with his eyes.", nl: 'Beweeg de muis, hij kijkt jullie na.' }, touch: { de: 'Tippt auf die Formation, er schaut euch hinterher.', en: "Tap the formation and he'll follow you with his eyes.", nl: 'Tik op de formatie, hij kijkt jullie na.' } },
+  { route: '/referenzen/nfl-berlin-game/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
+  { route: '/referenzen/puma-bundesliga/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
+  { route: '/referenzen/exploring-reinvented-der-neue-ford-explorer/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
+  { route: '/referenzen/musikalischer-teaser-bokkenrijders/', mouse: { de: 'Bewegt die Maus, er schaut euch hinterher.', en: "Move your mouse and he'll follow you with his eyes.", nl: 'Beweeg de muis, hij kijkt jullie na.' }, touch: { de: 'Tippt auf die Formation, er schaut euch hinterher.', en: "Tap the formation and he'll follow you with his eyes.", nl: 'Tik op de formatie, hij kijkt jullie na.' } },
 ] as const;
 const visibleCopy = (page: Page) => page.locator('.c-play-copy p').evaluate((p) => (p as HTMLElement).innerText.replace(/\s+/g, ' ').trim());
 

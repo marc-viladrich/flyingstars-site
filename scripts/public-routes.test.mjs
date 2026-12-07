@@ -20,9 +20,9 @@ test('Alle tatsächlichen öffentlichen Inhaltsrouten und AFE-Ziele stammen aus 
  assert.deepEqual(routes.map(route=>route.path).sort(),expected.sort());
  for(const record of records){const source=site.sourceFor(record.id);assert.equal(site.recordRoute(record),contentRoute(source.address.collection,source.address.id,record.data));}
  for(const route of routes)for(const locale of LOCALES){const localized=localizedHref(route.path,locale);assert.equal(localizedPath(splitLocale(localized).path,locale),localized);}
- assert.equal(Object.keys(astroRedirects()).length,24);
+ assert.equal(Object.keys(astroRedirects()).length,14);
  assert.throws(()=>publicRouteEntries({pages:[{id:'blog',data:{}}],projects:[],posts:[]}),/Doppelte öffentliche Route/);
- const aliases=projectAliases('heiratsantrag-hugenpoet',{showcase:{route:'heiratsantrag-hugenpoet'}});assert.equal(aliases.length,3);assert.equal(aliases[2].to,'/nl/heiratsantrag-hugenpoet/');
+ assert.deepEqual(projectAliases('heiratsantrag-hugenpoet',{showcase:{route:'heiratsantrag-hugenpoet'}}),[]);
 });
 test('Redirects erkennen widersprüchliche Ziele vor der Map-Projektion und lösen nur eindeutige Ketten auf',async()=>{
  assert.throws(()=>resolveRedirects([{from:'/a',to:'/b/'},{from:'/a/',to:'/c/'}]),/Widersprüchlicher Redirect/);
@@ -76,10 +76,10 @@ test('Das WordPress-Inventar führt jeden Showbericht auf eine vorhandene sprach
   }else assertDirect(from,to);
  }
  for(const [from,to] of [
-  ['/100-drohnen-fur-puma-zum-anstoss-eines-bundesliga-derbys/','/puma-bundesliga/'],
-  ['/en/100-drones-for-puma-at-the-start-of-a-bundesliga-derby/','/en/puma-bundesliga/'],
-  ['/ford-drohnenshow/','/exploring-reinvented-der-neue-ford-explorer/'],
-  ['/en/ford-droneshow/','/en/exploring-reinvented-der-neue-ford-explorer/'],
+  ['/100-drohnen-fur-puma-zum-anstoss-eines-bundesliga-derbys/','/referenzen/puma-bundesliga/'],
+  ['/en/100-drones-for-puma-at-the-start-of-a-bundesliga-derby/','/en/referenzen/puma-bundesliga/'],
+  ['/ford-drohnenshow/','/referenzen/exploring-reinvented-der-neue-ford-explorer/'],
+  ['/en/ford-droneshow/','/en/referenzen/exploring-reinvented-der-neue-ford-explorer/'],
  ]){
   assert.ok(cases.has(to),'Fehlende Fallstudie '+to);
   assertDirect(from,to);
@@ -100,9 +100,18 @@ test('WordPress-Artikel haben eindeutige sprachgleiche Ziele auf beiden Hosts', 
       return [from, to];
     }));
   const targets = new Set();
+  const consolidated = astroRedirects();
   for (const post of posts) {
-    assert.equal(post.data.draft, false);
     const { legacyPath } = post.data;
+    const consolidatedTarget = consolidated[legacyPath];
+    if (post.data.draft && consolidatedTarget) {
+      assert.equal(consolidatedTarget.startsWith('/en/'), legacyPath.startsWith('/en/'));
+      assert.equal(delivery.get(legacyPath + '/'), consolidatedTarget);
+      assert.equal(preview.get(legacyPath), consolidatedTarget);
+      assert.equal(preview.get(legacyPath + '/'), consolidatedTarget);
+      continue;
+    }
+    assert.equal(post.data.draft, false);
     const target = contentRoute('posts', post.id.slice('post/'.length), post.data);
     assert.equal(target.startsWith('/en/'), legacyPath.startsWith('/en/'));
     assert.equal(delivery.get(legacyPath + '/'), target);

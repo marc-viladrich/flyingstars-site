@@ -2,10 +2,10 @@
 // Raster für Blogkarten: drei Spalten ab 1100 px, darunter zwei, auf dem Handy eine. Einheitliche Karten auch in der letzten Zeile.
 import type { CollectionEntry } from 'astro:content';
 import PostCard from './PostCard.astro';
-interface Props { posts: CollectionEntry<'posts'>[]; level?: 'h2' | 'h3' }
-const { posts, level = 'h2' } = Astro.props;
+interface Props { posts: CollectionEntry<'posts'>[]; level?: 'h2' | 'h3'; priorityCount?: number }
+const { posts, level = 'h2', priorityCount = 0 } = Astro.props;
 ---
-<div class="post-grid" data-count={posts.length}>{posts.map((post, i) => <PostCard post={post} i={i} level={level} />)}</div>
+<div class="post-grid" data-count={posts.length}>{posts.map((post, i) => <PostCard post={post} i={i} level={level} priority={i < priorityCount} />)}</div>
 
 <style>
   .post-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(var(--space-8), 3vw, var(--space-12)) var(--card-grid-gap); }

@@ -51,45 +51,45 @@ const f = layout.field;
   </div>
 </div>
 
-<style is:global>
-  /* global, weil die Kacheln eine eigene Komponente sind; alles hängt an .gal */
+<style>
+  /* gescopt an .gal, damit route-css die Galerie auf Seiten ohne Bildleiter entfernt; Kacheln (GalleryTile) hängen darunter */
   .gal { --g-gap: clamp(0.875rem, 1.4vw, 1.5rem); --g-r: var(--radius-14); --g-ease: var(--ease-lift); --g-dur: var(--dur-reveal); --g-lift: 0rem; }
   /* Kopf → Text ist --head-gap-text; die Leiter ist Inhalt und steht im Abstand --head-gap-content unter dem Kopf */
-  .gal .g-head .section-head { margin-bottom: 0; }
+  .gal .g-head :global(.section-head) { margin-bottom: 0; }
   /* der erste Absatz (auch im Fließtextblock .prose) beginnt genau am Abstand Kopf → Text, im Raster kollabiert nichts */
-  .gal .g-copy > :first-child, .gal .g-copy > :first-child > :first-child { margin-top: 0; }
-  .gal .g-copy > :last-child { margin-bottom: 0; }
+  .gal .g-copy > :global(:first-child), .gal .g-copy > :global(:first-child > :first-child) { margin-top: 0; }
+  .gal .g-copy > :global(:last-child) { margin-bottom: 0; }
 
   .gal .g-ladder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--g-gap); align-items: start; }
   /* Säule je Spalte, um ihre Stufe versetzt; margin-top in % bezieht sich auf die Spaltenbreite */
   .gal .g-lcol { display: flex; flex-direction: column; gap: var(--g-gap); margin-top: var(--rise); min-width: 0; }
-  .gal .g-tile { margin: 0; position: relative; display: block; border-radius: var(--g-r); color: var(--text); text-decoration: none; aspect-ratio: var(--ar);
+  .gal :global(.g-tile) { margin: 0; position: relative; display: block; border-radius: var(--g-r); color: var(--text); text-decoration: none; aspect-ratio: var(--ar);
     transition: transform var(--g-dur) var(--g-ease); }
   /* Schatten als eigene Ebene: nur ihre Deckkraft wird animiert */
-  .gal .g-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 1.25rem 2.5rem -1rem var(--shadow-strong); opacity: 0; transition: opacity var(--g-dur) var(--g-ease); pointer-events: none; }
-  .gal .g-media { position: absolute; inset: 0; overflow: hidden; border-radius: var(--g-r); background: var(--media-ground); --curtain-r: var(--g-r); }
-  .gal .g-media picture { display: contents; }
-  .gal .g-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); display: block;
+  .gal :global(.g-tile::after) { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 1.25rem 2.5rem -1rem var(--shadow-strong); opacity: 0; transition: opacity var(--g-dur) var(--g-ease); pointer-events: none; }
+  .gal :global(.g-media) { position: absolute; inset: 0; overflow: hidden; border-radius: var(--g-r); background: var(--media-ground); --curtain-r: var(--g-r); }
+  .gal :global(.g-media picture) { display: contents; }
+  .gal :global(.g-media img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); display: block;
     filter: brightness(0.92); transition: transform var(--dur-slow-long) var(--ease-reveal), filter var(--g-dur) var(--g-ease); transition-delay: calc(var(--i, 0) * var(--dur-stagger)), 0s; }
   /* Vorhang wie global ([data-curtain] > img), hier sitzt das Foto in <picture> */
-  .reveal .gal .g-media[data-curtain]:not(.is-in) img { transform: scale(1.28); }
+  :global(.reveal) .gal :global(.g-media[data-curtain]:not(.is-in) img) { transform: scale(1.28); }
 
   /* Zeile Kunde · Ort · Drohnen, wie die Zähler auf den Referenzkarten; nur beim Zeigen, immer nur an einem Bild */
-  .gal .g-cap { position: absolute; z-index: 2; left: 0.5rem; bottom: 0.5rem; max-width: calc(100% - 1rem); padding: var(--space-1-5) var(--space-2-25);
+  .gal :global(.g-cap) { position: absolute; z-index: 2; left: 0.5rem; bottom: 0.5rem; max-width: calc(100% - 1rem); padding: var(--space-1-5) var(--space-2-25);
     border-radius: var(--radius-4); background: var(--overlay-media); -webkit-backdrop-filter: blur(0.5rem); backdrop-filter: blur(0.5rem);
     line-height: 1.35; opacity: 0; transform: translateY(0.375rem); pointer-events: none;
     transition: opacity var(--g-dur) var(--g-ease), transform var(--g-dur) var(--g-ease); }
   @media (hover: hover) and (pointer: fine) {
-    .gal .g-tile:hover { transform: translateY(-0.375rem); }
-    .gal .g-tile:hover::after { opacity: 1; }
-    .gal .g-tile:hover img { filter: brightness(1.08); }
-    .gal .g-tile:hover .g-cap { opacity: 1; transform: none; transition-delay: var(--dur-stagger-reveal); }
+    .gal :global(.g-tile:hover) { transform: translateY(-0.375rem); }
+    .gal :global(.g-tile:hover::after) { opacity: 1; }
+    .gal :global(.g-tile:hover img) { filter: brightness(1.08); }
+    .gal :global(.g-tile:hover .g-cap) { opacity: 1; transform: none; transition-delay: var(--dur-stagger-reveal); }
   }
-  .gal .g-tile:focus-visible .g-cap { opacity: 1; transform: none; }
+  .gal :global(.g-tile:focus-visible .g-cap) { opacity: 1; transform: none; }
   /* Lange Ortsnamen („Mönchengladbach“) dürfen umbrechen statt über die Kachel und die Seite hinauszuragen; bei schmalen
      Kacheln (Leiter quer über die Breite) bleibt die Zeile ganz weg, sie hätte dort keinen Platz */
-  .gal .g-cap { overflow-wrap: anywhere; }
-  @media (hover: none), (pointer: coarse), (--mobile) { .gal .g-cap { display: none; } }
+  .gal :global(.g-cap) { overflow-wrap: anywhere; }
+  @media (hover: none), (pointer: coarse), (--mobile) { .gal :global(.g-cap) { display: none; } }
 
   /* Breit: fünf gleiche Spalten, Text über zwei, Leiter über drei; die Leiter beginnt oben bündig mit dem Text */
   @media (--grid-expanded) {
@@ -116,7 +116,7 @@ const f = layout.field;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .gal .g-tile, .gal .g-tile::after, .gal .g-cap, .gal .g-media img { transition: none; }
-    .gal .g-tile:hover { transform: none; }
+    .gal :global(.g-tile), .gal :global(.g-tile::after), .gal :global(.g-cap), .gal :global(.g-media img) { transition: none; }
+    .gal :global(.g-tile:hover) { transform: none; }
   }
 </style>

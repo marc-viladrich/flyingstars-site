@@ -91,7 +91,7 @@ test('Eine Art mit höherem Einstieg hebt die Drohnenzahl an, der Richtpreis rec
 });
 
 // Die Preisseite hat seit dem 30.10.2026 keinen eigenen Schwarm mehr (Rechner durch den Show-Konfigurator ersetzt).
-for (const route of ['/musikalischer-teaser-bokkenrijders/']) {
+for (const route of ['/referenzen/musikalischer-teaser-bokkenrijders/']) {
   test(`Gemeinsame Pausenfunktion hält die Formation an: ${route}`, async ({page}) => {
     await page.goto(route);
     const canvas = page.locator('canvas[data-formation]');

@@ -20,7 +20,7 @@ const { headline, text, image, cta, secondary, kicker } = Astro.props;
       </div>
     )}
   </div>
-  {image && <ImageFrame class="page-hero-media" image={image} loading="eager" sizes="(min-width: 64rem) 50vw, 100vw" />}
+  {image && <ImageFrame class="page-hero-media" image={image} loading="eager" fetchpriority="high" curtain={false} sizes="(min-width: 64rem) 50vw, 100vw" />}
 </section>
 
 <style>

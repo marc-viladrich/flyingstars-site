@@ -7,7 +7,7 @@ const PARTNER_VISUALS = {
   'KEIN BOCK AUF NAZIS': {
     formation: 'KEIN BOCK AUF NAZIS',
     excerpt: { src: '/media/projekte/kein-bock-auf-nazis/showfolge.json', scene: 'k06' },
-    caseRoute: '/kein-bock-auf-nazis/',
+    caseRoute: '/referenzen/kein-bock-auf-nazis/',
   },
   '#BÖLLERCIAO': { photo: { slug: 'boellerciao-1', pos: '50% 40%' }, formation: '#BÖLLERCIAO', excerpt: { src: '/media/projekte/boellerciao/showfolge.json', scene: 'd04' } },
 };

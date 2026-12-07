@@ -15,7 +15,7 @@ const { t, localHref, fact } = forPath(Astro.url.pathname);
 import type { Section } from '../../content.config';
 import Accent from '../Accent.astro';
 import Icon from '../Icon.astro';
-import { optimizedImage } from '../../lib/media';
+import { optimizedResponsiveImage } from '../../lib/media';
 import { videos, videoPath } from '../../lib/videos';
 type Props = Extract<Section, { type: 'landingHero' }> & { index: number };
 // Runde 14 (Marc und Moritz, 21.11.2026, Hochzeit): statt `video` kann `show` stehen, dann zeigt der Rahmen Formationen aus
@@ -24,7 +24,8 @@ type Props = Extract<Section, { type: 'landingHero' }> & { index: number };
 // Die Engine lädt erst nach dem Laden der Seite, in Stufen und im Leerlauf. Genau eins von beiden.
 const { kicker, headline, text, cta, secondary, video, show, videoLabel = t('common.showreel'), poster, facts } = Astro.props;
 if (Boolean(video) === Boolean(show)) throw new Error('landingHero braucht genau eins von video und show');
-const still = await optimizedImage(poster.src, 960);
+const still = await optimizedResponsiveImage(poster.src, [480, 720, 960]);
+const stillSizes = '(max-width: 68.75em) 92vw, 52vw';
 const src = video && videoPath(videos[video], 'preview');
 const small = video && videoPath(videos[video], 'mobile');
 // Telefon-Knopf mit Lucide-Telefon (Runde 16, Marc: Porträts im Seitenkopf „passen so nicht“)
@@ -39,11 +40,11 @@ const showLabels = { hochzeitHero: t('landinghero.weddingShowLabel') };
     {facts.length > 0 && <FactList items={facts} variant="hero" />}
   </div>
   {show ? <MediaFrame class="lh-media lh-show" corners="inset" data-lh-show={show} data-lh-label={showLabels[show]}>
-    <img src={still.src} width={still.width} height={still.height} alt={poster.alt} loading="eager" fetchpriority="high" decoding="async" />
+    <img src={still.src} srcset={still.srcset} sizes={still.srcset ? stillSizes : undefined} width={still.width} height={still.height} alt={poster.alt} loading="eager" fetchpriority="high" decoding="async" />
     <canvas data-lh-field aria-hidden="true"></canvas>
     <span class="lh-rec lh-art mono" aria-hidden="true" data-lh-art></span>
   </MediaFrame> : <MediaFrame class="lh-media" corners="inset" data-lh-reel>
-    <img src={still.src} width={still.width} height={still.height} alt={poster.alt} loading="eager" fetchpriority="high" decoding="async" />
+    <img src={still.src} srcset={still.srcset} sizes={still.srcset ? stillSizes : undefined} width={still.width} height={still.height} alt={poster.alt} loading="eager" fetchpriority="high" decoding="async" />
     <video data-src={src} data-src-small={small} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <span class="lh-rec mono" aria-hidden="true">{videoLabel}</span>
     <button class="lh-toggle mono" type="button" data-lh-toggle aria-pressed="false" hidden>

@@ -16,11 +16,21 @@ import postcss from 'postcss';
 
 const CID = /data-astro-cid-([a-z0-9]+)/g;
 const LINK_TAG = /<link\b[^>]*>/gi;
+const HEAD_TAG = /(<head\b[^>]*>)([\s\S]*?)(<\/head>)/i;
+const HEAD_ITEM = /<link\b[^>]*>|<style\b[^>]*>[\s\S]*?<\/style\s*>/gi;
+const STYLE_TAG = /^<style\b([^>]*)>([\s\S]*?)<\/style\s*>$/i;
+const INLINE_STYLE_ATTR = /\sstyle=(?:"([^"]*)"|'([^']*)')/gi;
+const ANIM_PROP = /^(?:-(?:webkit|moz|o)-)?animation(?:-name)?$/i;
+const KEYFRAMES_RULE = /^(?:-(?:webkit|moz|o)-)?keyframes$/i;
 const BUNDLE = /^\/_astro\/[^"?#]+\.css$/;
 /** global.css definiert die Kopfrollen in :root; daran ist das Basis-Stylesheet im Build zu erkennen. */
 export const BASE_MARKER = /--head-gap-text:/;
+/** Bis zu dieser Rohgröße wird das zugeschnittene Seiten-CSS nach Base inline in <head> eingebettet (spart 1–3 Roundtrips). */
+export const INLINE_ROUTE_CSS_MAX = 16 * 1024;
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find((v) => v !== undefined);
 const rels = (tag) => (attr(tag, 'rel') ?? '').toLowerCase().split(/\s+/);
+const escapeStyle = (css) => css.replace(/<\/style/gi, '<\\/style');
+const stripCharset = (css) => css.replace(/^@charset\s+["'][^"']+["'];?/i, '');
 
 /** CSS-Bündel, auf die ein <link> zeigt: angewendete Stylesheets und Preloads (as="style"). */
 export function cssLinks(html) {
@@ -61,20 +71,12 @@ export function requiredCids(selector) {
 
 const canMatch = (rule, present) => requiredCids(rule.selector).some((cids) => [...cids].every((cid) => present.has(cid)));
 
-/** Regeln entfernen, die auf einer Seite mit den Scoping-Attributen `present` nie greifen; leere Gruppen fallen mit weg.
- *  Ein benannter @layer-Block legt beim ersten Auftreten die Rangfolge der Ebene fest. Wird er leer, bleibt er deshalb als
- *  Anweisung (@layer name;) an seiner Stelle stehen, statt zu verschwinden. */
-export function pruneCss(css, present) {
-  const root = postcss.parse(css);
-  root.walkRules((rule) => {
-    if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
-    if (!canMatch(rule, present)) rule.remove();
-  });
+const removeEmptyAtRules = (root) => {
   let emptied = true;
   while (emptied) {
     emptied = false;
     root.walkAtRules((at) => {
-      if (!at.nodes || at.nodes.length || /keyframes$/i.test(at.name)) return;
+      if (!at.nodes || at.nodes.length || KEYFRAMES_RULE.test(at.name)) return;
       if (/^layer$/i.test(at.name) && at.params.trim()) {
         const parent = at.parent;
         at.replaceWith(postcss.atRule({ name: at.name, params: at.params }));
@@ -83,6 +85,55 @@ export function pruneCss(css, present) {
       else { at.remove(); emptied = true; }
     });
   }
+};
+
+/** Regeln entfernen, die auf einer Seite mit den Scoping-Attributen `present` nie greifen; leere Gruppen fallen mit weg.
+ *  Ein benannter @layer-Block legt beim ersten Auftreten die Rangfolge der Ebene fest. Wird er leer, bleibt er deshalb als
+ *  Anweisung (@layer name;) an seiner Stelle stehen, statt zu verschwinden. */
+export function pruneCss(css, present) {
+  const root = postcss.parse(css);
+  root.walkRules((rule) => {
+    if (rule.parent?.type === 'atrule' && KEYFRAMES_RULE.test(rule.parent.name)) return;
+    if (!canMatch(rule, present)) rule.remove();
+  });
+  removeEmptyAtRules(root);
+  return root.toString();
+}
+
+/** Sammelt mögliche Keyframe-Namen aus Animations-Deklarationen (inkl. Custom Properties und Inline-style-Attributen). */
+export function usedKeyframes(css, html = '') {
+  const names = new Set();
+  const collect = (value) => {
+    for (const m of value.matchAll(/["']([^"']+)["']|([a-zA-Z_-][\w-]*)/g)) names.add(m[1] ?? m[2]);
+  };
+  if (css) {
+    postcss.parse(css).walkDecls((decl) => {
+      if (ANIM_PROP.test(decl.prop) || decl.prop.startsWith('--')) collect(decl.value);
+    });
+  }
+  if (html) {
+    for (const m of html.matchAll(INLINE_STYLE_ATTR)) {
+      const styleVal = m[1] ?? m[2] ?? '';
+      for (const a of styleVal.matchAll(/\banimation(?:-name)?\s*:([^;]*)/gi)) collect(a[1]);
+    }
+  }
+  return names;
+}
+
+/** Entfernt @keyframes, deren Name in keiner verbleibenden Regel der Seite vorkommt. */
+export function pruneKeyframes(css, referenced) {
+  if (!/@(?:-(?:webkit|moz|o)-)?keyframes\b/i.test(css)) return css;
+  const root = postcss.parse(css);
+  let changed = false;
+  root.walkAtRules(KEYFRAMES_RULE, (at) => {
+    const name = at.params.trim().replace(/^["']|["']$/g, '');
+    if (!referenced.has(name)) {
+      at.remove();
+      changed = true;
+    }
+  });
+  if (!changed) return css;
+  removeEmptyAtRules(root);
   return root.toString();
 }
 
@@ -98,47 +149,233 @@ async function htmlFiles(dir) {
   return out;
 }
 
+function scanCssItems(region, allowStyle) {
+  const items = [];
+  for (const m of region.matchAll(HEAD_ITEM)) {
+    const tag = m[0], start = m.index, end = start + tag.length;
+    if (/^<style\b/i.test(tag)) {
+      if (!allowStyle) continue;
+      const sm = tag.match(STYLE_TAG);
+      if (!sm) continue;
+      const attrs = sm[1].trim();
+      const plain = !attrs || /^type=(?:"text\/css"|'text\/css'|text\/css)$/i.test(attrs);
+      items.push({ kind: plain ? 'style' : 'attr-style', attrs: sm[1], css: sm[2], start, end, tag });
+      continue;
+    }
+    const rel = rels(tag), href = attr(tag, 'href');
+    if (rel.includes('stylesheet')) {
+      const media = (attr(tag, 'media') ?? '').trim().toLowerCase();
+      if (href && BUNDLE.test(href) && (!media || media === 'all')) items.push({ kind: 'bundle-sheet', href, start, end, tag });
+      else items.push({ kind: 'other-sheet', href, start, end, tag });
+    } else if (rel.includes('preload') && (attr(tag, 'as') ?? '').toLowerCase() === 'style' && href && BUNDLE.test(href)) {
+      items.push({ kind: 'preload', href, start, end, tag });
+    }
+  }
+  return items;
+}
+
+function applyReplacements(text, replacements) {
+  if (!replacements.length) return text;
+  let out = text;
+  for (const { start, end, value } of [...replacements].sort((a, b) => b.start - a.start)) {
+    out = out.slice(0, start) + value + out.slice(end);
+  }
+  return out;
+}
+
+const rewriteHrefAttr = (tag, target) => tag.replace(/(\shref=)(["']?)[^"'\s>]+\2/i, `$1$2${target}$2`);
+
 /** Wendet die Regel auf ein fertiges dist/ an. Gibt je Ausgangsdatei die erzeugten Varianten zurück. */
 export async function splitRouteCss(dist) {
-  const sources = new Map(); // href -> { css, cids }
-  const variants = new Map(); // href -> Map(key -> href)
+  const sources = new Map(); // href -> { css, cids, isBase }
+  const prunedCache = new Map(); // `${href}\0${key}` -> pruned css
+  const variants = new Map(); // href -> Map(key -> target)
+  const replacedSources = new Set();
   const pages = [];
+
+  const readSource = async (href) => {
+    if (!sources.has(href)) {
+      const css = await readFile(path.join(dist, href), 'utf8');
+      sources.set(href, {
+        css,
+        cids: new Set([...css.matchAll(CID)].map((m) => m[1])),
+        isBase: BASE_MARKER.test(css),
+      });
+    }
+    return sources.get(href);
+  };
+
+  const pruneSource = (href, source, present) => {
+    const missing = [...source.cids].filter((cid) => !present.has(cid)).sort();
+    if (!missing.length) return source.css;
+    const cacheKey = `${href}\0${missing.join(',')}`;
+    if (!prunedCache.has(cacheKey)) prunedCache.set(cacheKey, pruneCss(source.css, present));
+    return prunedCache.get(cacheKey);
+  };
+
+  const writeVariant = async (sourceKey, css, templateHref) => {
+    const h = hash(css);
+    const byKey = variants.get(sourceKey) ?? new Map();
+    variants.set(sourceKey, byKey);
+    if (!byKey.has(h)) {
+      const target = templateHref.replace(/\.css$/, `.${h}.css`);
+      await writeFile(path.join(dist, target), css);
+      byKey.set(h, target);
+    }
+    return byKey.get(h);
+  };
+
   for (const file of await htmlFiles(dist)) {
     const html = await readFile(file, 'utf8');
-    const sheets = [...new Set(cssLinks(html).filter((l) => l.kind === 'stylesheet').map((l) => l.href))];
-    if (!sheets.length) { pages.push({ file, html }); continue; }
-    const present = new Set([...html.matchAll(CID)].map((m) => m[1]));
-    const map = new Map();
-    for (const href of sheets) {
-      if (!sources.has(href)) {
-        const css = await readFile(path.join(dist, href), 'utf8');
-        sources.set(href, { css, cids: new Set([...css.matchAll(CID)].map((m) => m[1])) });
+    const headMatch = html.match(HEAD_TAG);
+    const regionStart = headMatch ? headMatch.index + headMatch[1].length : 0;
+    const region = headMatch ? headMatch[2] : html;
+    const items = scanCssItems(region, Boolean(headMatch));
+    const sheetItems = items.filter((i) => i.kind === 'bundle-sheet' || i.kind === 'other-sheet');
+    const styleItems = items.filter((i) => i.kind === 'style' || i.kind === 'attr-style');
+    if (!sheetItems.length && !styleItems.length) { pages.push({ file, html }); continue; }
+
+    // Scoping-Attribute nur aus dem DOM-Markup lesen, nicht aus Selektoren in <style>-Tags
+    const markupOnly = html.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '');
+    const present = new Set([...markupOnly.matchAll(CID)].map((m) => m[1]));
+    for (const s of sheetItems) if (s.kind === 'bundle-sheet') await readSource(s.href);
+
+    const replacements = [];
+
+    // Nur Inline-<style> im <head> (keine verlinkten Stylesheets)
+    if (!sheetItems.length) {
+      const prunedStyles = styleItems.map((item) => ({ item, css: pruneCss(item.css, present) }));
+      const referenced = usedKeyframes(prunedStyles.map((x) => x.css).join('\n'), html);
+      for (const entry of prunedStyles) {
+        const finalCss = pruneKeyframes(entry.css, referenced);
+        if (!finalCss.trim()) replacements.push({ start: entry.item.start, end: entry.item.end, value: '' });
+        else if (finalCss !== entry.item.css) replacements.push({ start: entry.item.start, end: entry.item.end, value: `<style${entry.item.attrs}>${escapeStyle(finalCss)}</style>` });
       }
-      const { css, cids } = sources.get(href);
-      const missing = [...cids].filter((cid) => !present.has(cid)).sort();
-      if (!missing.length) continue;
-      const byKey = variants.get(href) ?? new Map();
-      variants.set(href, byKey);
-      const key = missing.join(',');
-      if (!byKey.has(key)) {
-        const pruned = pruneCss(css, present);
-        const target = href.replace(/\.css$/, `.${hash(pruned)}.css`);
-        await writeFile(path.join(dist, target), pruned);
-        byKey.set(key, target);
-      }
-      map.set(href, byKey.get(key));
+      const nextRegion = applyReplacements(region, replacements);
+      const next = nextRegion === region ? html : html.slice(0, regionStart) + nextRegion + html.slice(regionStart + region.length);
+      if (next !== html) await writeFile(file, next);
+      pages.push({ file, html: next });
+      continue;
     }
-    const next = map.size ? rewriteLinks(html, map) : html;
+
+    const baseAt = sheetItems.findIndex((s) => s.kind === 'bundle-sheet' && sources.get(s.href).isBase);
+    // Wenn das Basis-Stylesheet nicht an erster Stelle steht, nicht konsolidieren — der Kaskaden-Wächter unten meldet den Fehler.
+    if (baseAt !== 0) {
+      pages.push({ file, html });
+      continue;
+    }
+
+    const baseItem = sheetItems[0];
+    const baseSource = sources.get(baseItem.href);
+    const baseCss = pruneSource(baseItem.href, baseSource, present);
+    if (baseCss !== baseSource.css) {
+      const target = await writeVariant(baseItem.href, baseCss, baseItem.href);
+      replacedSources.add(baseItem.href);
+      replacements.push({ start: baseItem.start, end: baseItem.end, value: rewriteHrefAttr(baseItem.tag, target) });
+      for (const p of items) if (p.kind === 'preload' && p.href === baseItem.href) {
+        replacements.push({ start: p.start, end: p.end, value: rewriteHrefAttr(p.tag, target) });
+      }
+    }
+
+    const baseIdx = items.indexOf(baseItem);
+    const preStyles = items.slice(0, baseIdx).filter((i) => i.kind === 'style' || i.kind === 'attr-style');
+    const afterBase = items.slice(baseIdx + 1);
+    const hasPostBlocker = afterBase.some((i) => i.kind === 'other-sheet' || i.kind === 'attr-style');
+    const postItems = hasPostBlocker
+      ? afterBase.filter((i) => i.kind === 'bundle-sheet' || i.kind === 'style' || i.kind === 'attr-style')
+      : afterBase.filter((i) => i.kind === 'bundle-sheet' || i.kind === 'style');
+
+    const prePruned = preStyles.map((item) => ({ item, css: pruneCss(item.css, present) }));
+    const seenPostHrefs = new Set();
+    const postPruned = postItems.map((item) => {
+      if (item.kind === 'bundle-sheet') {
+        if (seenPostHrefs.has(item.href)) return { item, css: '', duplicate: true };
+        seenPostHrefs.add(item.href);
+        return { item, css: pruneSource(item.href, sources.get(item.href), present), duplicate: false };
+      }
+      return { item, css: pruneCss(item.css, present), duplicate: false };
+    });
+
+    const referenced = usedKeyframes(
+      [baseCss, ...prePruned.map((x) => x.css), ...postPruned.map((x) => x.css)].join('\n'),
+      html,
+    );
+
+    for (const entry of prePruned) {
+      const finalCss = pruneKeyframes(entry.css, referenced);
+      if (!finalCss.trim()) replacements.push({ start: entry.item.start, end: entry.item.end, value: '' });
+      else if (finalCss !== entry.item.css) replacements.push({ start: entry.item.start, end: entry.item.end, value: `<style${entry.item.attrs}>${escapeStyle(finalCss)}</style>` });
+    }
+
+    for (const entry of postPruned) entry.finalCss = entry.css ? pruneKeyframes(entry.css, referenced) : '';
+
+    const postBundleHrefs = new Set(postPruned.filter((e) => e.item.kind === 'bundle-sheet').map((e) => e.item.href));
+    const canConsolidate = !hasPostBlocker && (postPruned.length >= 2 || (postPruned.length === 1 && postPruned[0].item.kind === 'style'));
+
+    if (!canConsolidate) {
+      // Einzelnes Komponenten-Stylesheet (oder nicht faltbare Mischung): je Tag umschreiben bzw. leeres entfernen
+      const rewritten = new Map();
+      const dropped = new Set();
+      for (const entry of postPruned) {
+        const { item, finalCss } = entry;
+        if (item.kind === 'bundle-sheet') {
+          const orig = sources.get(item.href).css;
+          if (!finalCss.trim()) {
+            replacements.push({ start: item.start, end: item.end, value: '' });
+            dropped.add(item.href);
+            replacedSources.add(item.href);
+          } else if (finalCss !== orig) {
+            const target = await writeVariant(item.href, finalCss, item.href);
+            replacements.push({ start: item.start, end: item.end, value: rewriteHrefAttr(item.tag, target) });
+            rewritten.set(item.href, target);
+            replacedSources.add(item.href);
+          }
+        } else {
+          if (!finalCss.trim()) replacements.push({ start: item.start, end: item.end, value: '' });
+          else if (finalCss !== item.css) replacements.push({ start: item.start, end: item.end, value: `<style${item.attrs}>${escapeStyle(finalCss)}</style>` });
+        }
+      }
+      for (const p of items) if (p.kind === 'preload') {
+        if (dropped.has(p.href)) replacements.push({ start: p.start, end: p.end, value: '' });
+        else if (rewritten.has(p.href)) replacements.push({ start: p.start, end: p.end, value: rewriteHrefAttr(p.tag, rewritten.get(p.href)) });
+      }
+    } else {
+      // Mehrere Komponenten-Bündel / Inline-<style> nach Base in exakter Kaskadenfolge zusammenführen
+      const nonEmpty = postPruned.filter((e) => e.finalCss.trim().length > 0);
+      for (const href of postBundleHrefs) replacedSources.add(href);
+      for (const p of items) if (p.kind === 'preload' && postBundleHrefs.has(p.href)) {
+        replacements.push({ start: p.start, end: p.end, value: '' });
+      }
+      if (!nonEmpty.length) {
+        for (const entry of postPruned) replacements.push({ start: entry.item.start, end: entry.item.end, value: '' });
+      } else {
+        const combined = nonEmpty.map((e, i) => (i === 0 ? e.finalCss : stripCharset(e.finalCss))).join('');
+        const first = postPruned[0].item;
+        let replacement;
+        if (postBundleHrefs.size === 0 || Buffer.byteLength(combined, 'utf8') <= INLINE_ROUTE_CSS_MAX) {
+          replacement = `<style>${escapeStyle(combined)}</style>`;
+        } else {
+          const target = await writeVariant('/_astro/route.css', combined, '/_astro/route.css');
+          replacement = `<link rel="stylesheet" href="${target}">`;
+        }
+        replacements.push({ start: first.start, end: first.end, value: replacement });
+        for (const entry of postPruned.slice(1)) replacements.push({ start: entry.item.start, end: entry.item.end, value: '' });
+      }
+    }
+
+    const nextRegion = applyReplacements(region, replacements);
+    const next = nextRegion === region ? html : html.slice(0, regionStart) + nextRegion + html.slice(regionStart + region.length);
     if (next !== html) await writeFile(file, next);
     pages.push({ file, html: next });
   }
+
   // Ausgangsdateien nur löschen, wenn weder eine Seite (in welchem Tag auch immer) noch ein Skript sie noch nennt
   const scripts = (await readdir(path.join(dist, '_astro')).catch(() => []))
     .filter((name) => name.endsWith('.js'));
   const scriptText = (await Promise.all(scripts.map((name) => readFile(path.join(dist, '_astro', name), 'utf8')))).join('\n');
-  for (const href of variants.keys()) {
+  for (const href of replacedSources) {
     if (pages.some((p) => p.html.includes(href)) || scriptText.includes(path.basename(href))) continue;
-    await rm(path.join(dist, href));
+    await rm(path.join(dist, href), { force: true });
   }
   // Wächter am gebauten Ergebnis: jede CSS-Referenz jeder Seite zeigt auf eine vorhandene Datei
   const broken = [];

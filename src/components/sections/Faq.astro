@@ -67,32 +67,29 @@ const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '
   .faq-jump .mono { font-size: var(--text-xs); color: var(--accent); }
   /* Frage als Überschrift im summary: sieht aus wie bisher */
   .faq-q { font: inherit; letter-spacing: inherit; margin: 0; color: inherit; }
-  .faq-grouped :global(.faq-group) { scroll-margin-top: 5.5rem; }
-</style>
+  .faq-grouped .faq-group { scroll-margin-top: 5.5rem; }
 
-<style is:global>
-  /* FAQ-Raster, Akkordeon und Gruppen (aus global.css hierher, Audit 18.11.2026 C2): global, weil Antworten (FaqAnswer)
-     und Abschluss (CtaBox) eigene Komponenten sind; alles hängt an .faq-grid, .faq bzw. .faq-grouped */
+  /* FAQ-Raster, Akkordeon und Gruppen (gescopt an Faq.astro, damit route-css es auf Nicht-FAQ-Seiten entfernt) */
   .faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--head-gap-content) clamp(var(--space-7), 5vw, var(--space-20)); align-items: start; }
-  .faq-grid .intro { position: sticky; top: 6.875rem; }
-  .faq-grid .intro p { color: var(--muted); max-width: 40ch; }
+  .faq-grid :global(.intro) { position: sticky; top: 6.875rem; }
+  .faq-grid :global(.intro p) { color: var(--muted); max-width: 40ch; }
   .faq { border-top: 1px solid var(--line-strong); }
   .faq details { border-bottom: 1px solid var(--line); }
   .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: var(--space-5); padding: var(--space-5-5) 0; font: 500 clamp(1.125rem, 1.5vw, 1.3125rem)/1.3 var(--display); letter-spacing: -0.01em; }
   .faq summary::-webkit-details-marker { display: none; }
   /* Akkordeon-Icon: Lucide „plus“ (Icon.astro), dreht beim Öffnen weich zum X (Runde 5) */
-  .faq-ico { flex: 0 0 auto; color: var(--text); transition: transform var(--dur-disclose) var(--ease-glide), color var(--dur-control); }
-  .faq summary:hover .faq-ico { color: var(--accent); }
-  .faq details[open]:not([data-closing]) > summary .faq-ico { transform: rotate(45deg); }
-  @media (prefers-reduced-motion: reduce) { .faq-ico { transition: none; } }
-  html.motion-paused .faq-ico { transition: none; }
+  .faq :global(.faq-ico) { flex: 0 0 auto; color: var(--text); transition: transform var(--dur-disclose) var(--ease-glide), color var(--dur-control); }
+  .faq summary:hover :global(.faq-ico) { color: var(--accent); }
+  .faq details[open]:not([data-closing]) > summary :global(.faq-ico) { transform: rotate(45deg); }
+  @media (prefers-reduced-motion: reduce) { .faq :global(.faq-ico) { transition: none; } }
+  :global(html.motion-paused) .faq :global(.faq-ico) { transition: none; }
   .faq .answer { padding: 0 0 var(--space-6); color: var(--muted); display: grid; gap: var(--space-2-5); max-width: 64ch; }
-  .faq .answer ul { margin: 0; padding-left: var(--space-4-5); display: grid; gap: var(--space-1-5); }
-  .faq .answer a { color: var(--text); border-bottom: 1px solid var(--line-strong); transition: border-color var(--dur-control); }
-  .faq .answer a:hover { border-color: var(--text); }
+  .faq .answer :global(ul) { margin: 0; padding-left: var(--space-4-5); display: grid; gap: var(--space-1-5); }
+  .faq .answer :global(a) { color: var(--text); border-bottom: 1px solid var(--line-strong); transition: border-color var(--dur-control); }
+  .faq .answer :global(a:hover) { border-color: var(--text); }
   @media (--nav-collapsed) {
     .faq-grid { grid-template-columns: 1fr; }
-    .faq-grid .intro { position: static; }
+    .faq-grid :global(.intro) { position: static; }
   }
 
   /* FAQ: Gruppen und Abschluss */
@@ -101,8 +98,8 @@ const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '
 
   /* FAQ mit Kategorien: Kopf über die volle Breite, je Kategorie eine Zeile mit mitlaufendem Kategorietitel links */
   .faq-grouped .faq-grid { grid-template-columns: 1fr; row-gap: var(--head-gap-content); }
-  .faq-grouped .faq-grid .intro { position: static; max-width: none; margin-bottom: 0; }
-  .faq-grouped .faq-grid .intro > p { max-width: 52ch; }
+  .faq-grouped .faq-grid :global(.intro) { position: static; max-width: none; margin-bottom: 0; }
+  .faq-grouped .faq-grid :global(.intro > p) { max-width: 52ch; }
   .faq-grouped .faq-body { gap: 0; }
   .faq-grouped .faq-group { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(var(--space-7), 5vw, var(--space-20)); align-items: start; padding: clamp(var(--space-7), 4vw, var(--space-12)) 0; border-top: 1px solid var(--line-strong); }
   .faq-grouped .faq-group-h { position: sticky; top: 6.5rem; margin: 0; padding-top: var(--space-4-5); font: 500 clamp(1.625rem, 2.6vw, 2.375rem)/1.08 var(--display); letter-spacing: -0.025em; color: var(--head); }
@@ -114,8 +111,8 @@ const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '
     .faq-grouped .faq-group-h { top: var(--nav-h); z-index: 2; padding: var(--space-3-5) 0 var(--space-3); background: color-mix(in srgb, var(--ground) 92%, transparent); backdrop-filter: blur(0.625rem); -webkit-backdrop-filter: blur(0.625rem); font-size: 1.5rem; }
     .faq-grouped .faq-group-h::before { display: inline; margin: 0 var(--space-2-5) 0 0; }
     /* Kopfzeile ausgewichen (nav-away, global.css): Kategorie rückt nach oben wie die Paket-Reiter */
-    :root.nav-away .faq-grouped .faq-group-h { top: 0; }
+    :global(:root.nav-away) .faq-grouped .faq-group-h { top: 0; }
   }
 
-  .faq-cta { margin-top: clamp(var(--space-10), 5vw, var(--space-18)); width: 100%; }
+  .faq-body :global(.faq-cta) { margin-top: clamp(var(--space-10), 5vw, var(--space-18)); width: 100%; }
 </style>

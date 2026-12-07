@@ -43,6 +43,11 @@ https://flyingstars-site.pages.dev/*
   Content-Length: 36220
   Cache-Control: public, max-age=31536000, immutable
 
+/fonts/space-grotesk-0.woff2
+  Content-Type: font/woff2
+  Content-Length: 21488
+  Cache-Control: public, max-age=31536000, immutable
+
 # Freigegebene Hero-Renditions (src/data/hero-video.json), versioniert und unveränderlich.
 /media/video-lab/*
   Cache-Control: public, max-age=31536000, immutable, no-transform

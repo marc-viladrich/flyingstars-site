@@ -91,7 +91,7 @@ sections:
       - { value: seit 2025, label: Kein Bock auf Nazis, "_key": "k_e87e2228c45bc9d2a903" }
       - { value: seit 2023, label: "#BÖLLERCIAO", "_key": "k_9d577b6e57e572327c0c" }
     todo: FlyingStars muss ein Showfoto oder einen kurzen Loop von Kein Bock auf Nazis liefern (z. B. Open Flair 08.08.2025 oder Erfurt 02.07.2026) und die Namensnennung beider Partner freigeben.
-    cta: { href: "/boellerciao/", label: "Lüneburger Show ansehen" }
+    cta: { href: "/referenzen/boellerciao/", label: "Lüneburger Show ansehen" }
     look: sky
     _key: k_7b3ad6aa4b4e3680cb02
 

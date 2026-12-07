@@ -39,7 +39,7 @@ const crew = image ? [] : await Promise.all(FOUNDERS.map(async (p) => ({ ...p, i
   </div>
   {image
     ? <figure class="cd-photo"><Picture {...image} /></figure>
-    : <ul class="cd-crew" aria-label={t('contactDetails.team')}>{crew.map((p) => <li><div class="portrait" data-dot-img data-step="6"><img src={p.img.src} width={p.img.width} height={p.img.height} alt={p.image.alt} loading="lazy" decoding="async" /></div><span>{p.name}</span></li>)}</ul>}
+    : <ul class="cd-crew" aria-label={t('contactDetails.team')}>{crew.map((p) => <li><div class="portrait" data-dot-img data-step="6"><img src={p.img.src} width={p.img.width} height={p.img.height} alt="" loading="lazy" decoding="async" /></div><span>{p.name}</span></li>)}</ul>}
 </section>
 <style>
   .contact-details { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(var(--space-10), 6vw, var(--space-28)); align-items: center; }
