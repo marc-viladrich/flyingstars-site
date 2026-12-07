@@ -267,10 +267,6 @@
             "value": "Windwirbel"
           },
           {
-            "_key": "k_5f095c659202d2d9d9ed",
-            "value": "Herz mit weißer Spirale"
-          },
-          {
             "_key": "k_46888fc2e41de12c9bd5",
             "value": "Teufelskopf"
           },
