@@ -247,10 +247,6 @@
             "value": "Horseshoe on the anvil"
           },
           {
-            "_key": "k_nfl_archiv_07",
-            "value": "For the Shoe"
-          },
-          {
             "_key": "k_nfl_archiv_08",
             "value": "NFL shield"
           },

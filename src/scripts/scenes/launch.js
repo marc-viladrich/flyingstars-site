@@ -92,12 +92,19 @@ function roundRect(cx, cy, w, h, r, tail = -1) {
   return { pts };
 }
 
+/** Drones that light „SCAN ME“ at most (Marc, 07.12.2026: in unserer typischen Drohnenschrift, nicht als Umriss). With
+ * 24 per letter the text planner draws single-stroke letters with visible dots; from 30 per letter it switches to outline,
+ * and in between the single stroke closes into a line. Further drones of the lettering stay dark on its points. */
+export const SCAN_ME_LIT = 144;
+
 /** Use the configurator's print lettering, keeping the scan scene's original text box. */
 async function scanMe(n) {
   const { lettering } = await import("./text.js");
-  const pts = await lettering("SCAN ME", "print", n, 1.184);
+  const lit = Math.min(n, SCAN_ME_LIT);
+  const pts = await lettering("SCAN ME", "print", lit, 1.184);
   const ys = pts.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
-  return pts.map(([x, y]) => [x, -1.5 + 0.36 * ((y - lo) / (hi - lo) - 0.5), 0]);
+  const out = pts.map(([x, y]) => [x, -1.5 + 0.36 * ((y - lo) / (hi - lo) - 0.5), 0]);
+  return out.concat(Array.from({ length: n - out.length }, (_, k) => out[k % out.length]));
 }
 
 // The phone of the QR story: outline, speaker and home bar; chat bubbles in front of the screen (incoming left,
@@ -210,7 +217,7 @@ export const builders = {
         if (j >= P) { o[3] = 1 + 0.9 * Math.exp(-(((b[1] - y) / 0.09) ** 2)); return; }
         if (j >= P - SC) { o[1] = y; o[3] = 1.5; return; }
         if (j < BR) { const k = 1 + 0.03 * Math.sin((TAU * t) / 3.4); o[0] = b[0] * k; o[1] = 0.32 + (b[1] - 0.32) * k; o[3] = breathe(t, 3.4); } // the frame breathes
-        else o[3] = trace((j - BR) / (P - BR - SC), t, 1.6, { dim: 0.25 });
+        else { const w = Math.min(P - BR - SC, SCAN_ME_LIT); o[3] = j - BR < w ? trace((j - BR) / w, t, 1.6, { dim: 0.25 }) : 0; }
       } }),
     ] };
   },

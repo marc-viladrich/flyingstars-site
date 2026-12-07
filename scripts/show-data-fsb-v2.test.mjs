@@ -38,7 +38,8 @@ test('jede FSB-v2-Datei hat eine bytegenau passende Brotli-11-Kopie (.fsb.br) un
       checked++;
     }
   }
-  assert.ok(checked >= 130, `zu wenige Clips geprüft: ${checked}`);
+  // 07.12.2026: Showfolgen zum Highlight-Reel gekürzt (Bokkenrijders, Frühlingsfest), seitdem 129 Clips
+  assert.ok(checked >= 125, `zu wenige Clips geprüft: ${checked}`);
 });
 
 const CLIPS_ROOT = new URL('../public/media/szenen/showclips/', import.meta.url);
