@@ -307,18 +307,26 @@ function folgeBox(host: HTMLElement, wide: boolean): Box {
 
 /* ---------- Zeichnen ---------- */
 
-const sprites = new Map<string, { c: HTMLCanvasElement; R: number }>();
-function sprite(r: number, g: number, b: number, rad: number, hot: boolean) {
-  const key = `${r >> 3},${g >> 3},${b >> 3},${rad},${hot ? 1 : 0}`;
+// Feste Referenzgröße (wie show-field.js): beim Zeichnen skaliert statt je Viertelpixel-Schritt hunderte Canvases neu anzulegen;
+// 16 Stufen je Kanal + LRU-Abbau statt hartem clear() bei 3000 (vermeidet WebKit-Frame-Spikes beim Scrollen/Fliegen).
+const SPRITE_RAD = 8;
+const MAX_SPRITES = 2048;
+const sprites = new Map<number, { c: HTMLCanvasElement; R: number }>();
+function sprite(r: number, g: number, b: number, hot: boolean) {
+  const qr = r >> 4, qg = g >> 4, qb = b >> 4;
+  const key = (((qr << 8) | (qg << 4) | qb) << 1) | (hot ? 1 : 0);
   let s = sprites.get(key); if (s) return s;
-  const R = Math.ceil(rad * (hot ? 5 : 3.4)), c = document.createElement('canvas');
+  const rr = Math.min(255, qr * 16 + 8), gg = Math.min(255, qg * 16 + 8), bb = Math.min(255, qb * 16 + 8);
+  const rad = SPRITE_RAD, R = Math.ceil(rad * (hot ? 5 : 3.4)), c = document.createElement('canvas');
   c.width = c.height = R * 2; const x = c.getContext('2d')!;
   const lift = (v: number) => Math.min(255, v + 70);
   const gr = x.createRadialGradient(R, R, 0, R, R, R);
-  if (hot) { gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(rad / R, `rgba(${lift(r)},${lift(g)},${lift(b)},0.55)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); }
-  else { const core = `rgb(${lift(r)},${lift(g)},${lift(b)})`; gr.addColorStop(0, core); gr.addColorStop((rad * 0.8) / R, core); gr.addColorStop((rad * 1.15) / R, `rgba(${r},${g},${b},0.24)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); }
+  if (hot) { gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(rad / R, `rgba(${lift(rr)},${lift(gg)},${lift(bb)},0.55)`); gr.addColorStop(1, `rgba(${rr},${gg},${bb},0)`); }
+  else { const core = `rgb(${lift(rr)},${lift(gg)},${lift(bb)})`; gr.addColorStop(0, core); gr.addColorStop((rad * 0.8) / R, core); gr.addColorStop((rad * 1.15) / R, `rgba(${rr},${gg},${bb},0.24)`); gr.addColorStop(1, `rgba(${rr},${gg},${bb},0)`); }
   x.fillStyle = gr; x.fillRect(0, 0, R * 2, R * 2);
-  s = { c, R }; if (sprites.size > 3000) sprites.clear(); sprites.set(key, s);
+  s = { c, R };
+  if (sprites.size >= MAX_SPRITES) { let drop = 256; for (const k of sprites.keys()) { sprites.delete(k); if (--drop <= 0) break; } }
+  sprites.set(key, s);
   return s;
 }
 
@@ -802,14 +810,14 @@ class Himmel {
     if (f.dirty) { if (f.dirty[2] > f.dirty[0]) g.clearRect(f.dirty[0] - 2, f.dirty[1] - 2, f.dirty[2] - f.dirty[0] + 4, f.dirty[3] - f.dirty[1] + 4); } else g.clearRect(0, 0, f.pw, f.ph);
     f.dirty = [Infinity, Infinity, -Infinity, -Infinity];
   }
-  /** rad in CSS-Pixeln; die Fläche rechnet in ihre Pixeldichte um (Sprites in Viertelpixel-Stufen). */
+  /** rad in CSS-Pixeln; skaliert das feste Referenz-Sprite (wie show-field.js) ohne neue Canvases im Flug. */
   dot(xp: number, yp: number, br: number, r: number, gg: number, b: number, rad: number) {
     const f = this.sf, { g, d, dirty } = f, X = (xp - f.left) * d, Y = (yp - f.top) * d;
     if (Y < -40 || Y > f.ph + 40 || br < 0.02) return;
-    const px = Math.max(1, Math.round(rad * d * 4) / 4), sp = sprite(r, gg, b, px, false);
-    g.globalAlpha = Math.min(1, br); g.drawImage(sp.c, X - sp.R, Y - sp.R);
-    let R = sp.R;
-    if (br > 1.02) { const hot = sprite(r, gg, b, px, true); g.globalAlpha = Math.min(1, br - 1); g.drawImage(hot.c, X - hot.R, Y - hot.R); R = hot.R; }
+    const scale = Math.max(1, rad * d) / SPRITE_RAD, sp = sprite(r, gg, b, false);
+    let R = sp.R * scale;
+    g.globalAlpha = Math.min(1, br); g.drawImage(sp.c, X - R, Y - R, R * 2, R * 2);
+    if (br > 1.02) { const hot = sprite(r, gg, b, true), Q = hot.R * scale; g.globalAlpha = Math.min(1, br - 1); g.drawImage(hot.c, X - Q, Y - Q, Q * 2, Q * 2); R = Q; }
     if (dirty) { dirty[0] = Math.min(dirty[0], X - R); dirty[1] = Math.min(dirty[1], Y - R); dirty[2] = Math.max(dirty[2], X + R); dirty[3] = Math.max(dirty[3], Y + R); }
   }
   /** Lichtgröße in CSS-Pixeln. */

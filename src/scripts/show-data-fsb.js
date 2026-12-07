@@ -1,6 +1,6 @@
 // FSB v1 (0x46534201): "FSB\x01", drei uint32 LE (Headerbytes, Positionswerte, Farbwerte), UTF-8-JSON, p/c Zigzag-Varints.
 // FSB v2 (0x46534202): "FSB\x02", uint32 LE (Headerbytes), UTF-8-JSON (fmt: 4), gefolgt von kompakten Spline-Positions-
-// und Chroma/Luma-Farbstreams (2D-Fallstudien-Ausschnitte, ausgelegt für Brotli-11 / HTTP-Kompression).
+// und Chroma/Luma-Farbstreams (2D-Fallstudien und 3D-Showclips, ausgelegt für Brotli-11 / HTTP-Kompression).
 const PREFIX_V1 = 16;
 const PREFIX_V2 = 8;
 const MAGIC_V1 = 0x46534201;
@@ -69,11 +69,14 @@ function decodeFsbV2(bytes, view) {
     if (cnt > 2) dtLen += cnt - 2;
     if (cnt > 1) resLen += cnt - 1;
   }
+  const dims = header.dims === 3 ? 3 : 2;
   const pDt = readUVarints(bytes, state, dtLen);
   const pRx0 = readSVarints(bytes, state, K);
   const pRy0 = readSVarints(bytes, state, K);
+  const pRz0 = dims === 3 ? readSVarints(bytes, state, K) : null;
   const pRxRes = readSVarints(bytes, state, resLen);
   const pRyRes = readSVarints(bytes, state, resLen);
+  const pRzRes = dims === 3 ? readSVarints(bytes, state, resLen) : null;
 
   let perm = null;
   if (cMode >= 2) {
@@ -111,7 +114,7 @@ function decodeFsbV2(bytes, view) {
   state.off += lumaLen;
 
   if (state.off !== bytes.length) throw new Error(`FSB-v2-Streamlänge stimmt nicht (${state.off} != ${bytes.length})`);
-  return { ...header, v: 2, pos0, aff, pCounts, pDt, pRx0, pRy0, pRxRes, pRyRes, perm, cCounts, cDt, cDidx, cDense, luma };
+  return { ...header, v: 2, dims, pos0, aff, pCounts, pDt, pRx0, pRy0, pRz0, pRxRes, pRyRes, pRzRes, perm, cCounts, cDt, cDidx, cDense, luma };
 }
 
 export function decodeFsb(input) {

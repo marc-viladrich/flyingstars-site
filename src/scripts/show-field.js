@@ -614,21 +614,10 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!scene) return;
     const ct = TILT_C, st = TILT_S, fr = frameOf();
-    const S = fr.S * DPR, ox = fr.ox * DPR, oy = fr.oy * DPR, list = [];
+    const S = fr.S * DPR, ox = fr.ox * DPR, oy = fr.oy * DPR;
     const visibleEnd = Math.max(active, leaveEnd);
     const rv = revealAt >= 0 ? (now() - revealAt) / REVEAL : Infinity;
     if (rv > 1.4) revealAt = -1;
-    for (let i = 0; i < visibleEnd; i++) {
-      if (alpha[i] < 0.01) continue;
-      const w = rv === Infinity || i >= revealR.length ? 1 : smooth((rv - revealR[i] * 0.75) / 0.3);
-      if (w < 0.01) continue;
-      const k = i * 3, y = pos[k + 1], z = pos[k + 2];
-      const Y = y * ct - z * st, Z = y * st + z * ct, pr = 3.4 / (3.4 - Z);
-      // depth shading: drones further back are dimmer, which makes volumes read as volumes
-      const depth = Math.max(0, Math.min(1, (Z / (size * fitK || 1) + 0.6) / 1.2));
-      list.push([ox + pos[k] * S * pr, oy - Y * S * pr, Z, pr, w * alpha[i] * (0.78 + 0.22 * depth), col[k] | 0, col[k + 1] | 0, col[k + 2] | 0]);
-    }
-    canvas.dataset.lit = String(list.length); // drones lit right now, read by the tests
     // alle Lichter additiv wie in der Probe (die Reihenfolge spielt dabei keine Rolle); Tiefe macht ein Licht etwas
     // größer bzw. kleiner (Perspektive), Licht über 1 legt das helle Sprite darüber
     const goal = Math.round(dotRadius(scene.beats[beat]?.drones ?? droneCount, S / DPR) * lightScale * 4) / 4, halo = haloOf(S / DPR);
@@ -636,14 +625,27 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     const wall = performance.now();
     if (!(radNow > 0) || still()) radNow = goal;
     else if (radNow !== goal && wall - radAt > 90) { radAt = wall; radNow = Math.abs(goal - radNow) <= 0.25 ? goal : radNow + Math.sign(goal - radNow) * 0.25; }
-    const rad = radNow;
+    const kScale = radNow / SPRITE_RAD, depthDiv = size * fitK || 1;
+    let litCount = 0;
     ctx.globalCompositeOperation = "lighter";
-    for (const [px, py, , pr, a, r, g, b] of list) {
-      const k = rad / SPRITE_RAD, sp = sprite(r, g, b, rad, false, halo), R = sp.R * k * pr;
+    for (let i = 0; i < visibleEnd; i++) {
+      if (alpha[i] < 0.01) continue;
+      const w = rv === Infinity || i >= revealR.length ? 1 : smooth((rv - revealR[i] * 0.75) / 0.3);
+      if (w < 0.01) continue;
+      litCount++;
+      const k = i * 3, y = pos[k + 1], z = pos[k + 2];
+      const Y = y * ct - z * st, Z = y * st + z * ct, pr = 3.4 / (3.4 - Z);
+      // depth shading: drones further back are dimmer, which makes volumes read as volumes
+      const depth = Math.max(0, Math.min(1, (Z / depthDiv + 0.6) / 1.2));
+      const px = ox + pos[k] * S * pr, py = oy - Y * S * pr;
+      const a = w * alpha[i] * (0.78 + 0.22 * depth);
+      const r = col[k] | 0, g = col[k + 1] | 0, b = col[k + 2] | 0;
+      const sp = sprite(r, g, b, radNow, false, halo), R = sp.R * kScale * pr;
       ctx.globalAlpha = Math.min(1, a); ctx.drawImage(sp.c, px - R, py - R, R * 2, R * 2);
-      if (a > 1.02) { const hot = sprite(r, g, b, rad, true, halo), Q = hot.R * k * pr; ctx.globalAlpha = Math.min(1, a - 1); ctx.drawImage(hot.c, px - Q, py - Q, Q * 2, Q * 2); }
+      if (a > 1.02) { const hot = sprite(r, g, b, radNow, true, halo), Q = hot.R * kScale * pr; ctx.globalAlpha = Math.min(1, a - 1); ctx.drawImage(hot.c, px - Q, py - Q, Q * 2, Q * 2); }
     }
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    canvas.dataset.lit = String(litCount); // drones lit right now, read by the tests
   }
 
   // Himmel, Runde 5 (18.11.2026): Während eines Bildes steht frame auf −1. Startet jemand aus dem Bild heraus eine neue

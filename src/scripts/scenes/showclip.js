@@ -7,7 +7,8 @@
 // Ein Ausschnitt braucht so viele Drohnen, wie die Show Spuren hat (300 bzw. 600). Mit weniger spielt die Fassung, die
 // version.fallback nennt (scenes/index.js, clipOr:…), weitere Drohnen warten in Reserve.
 import { sway, yaw } from '../show-motion.js';
-import { unpackClip as unpack, rgbOf, sampleTrack } from '../show-data.js';
+import { rgbOf, sampleTrack } from '../show-data.js';
+import { decodeClip } from '../show-clip-decoder.js';
 
 const cache = new Map();
 /** Spuren je Show (Präfix der Ausschnitt-ID): so viele Drohnen braucht ein Ausschnitt, bevor er geladen ist. */
@@ -17,7 +18,7 @@ const showCounts = { fs: 300, bk: 600, fe: 198, wh: 80 };
 export const clipTracks = (id) => counts[id] ?? showCounts[id.split('-')[0]] ?? Infinity;
 /** Lädt und entpackt einen Ausschnitt: Positionen [Bild][Spur][xyz] und Farben [Bild][Spur] als 0xRGB (4 Bit je Kanal). */
 export function loadClip(id) {
-  if (!cache.has(id)) cache.set(id, fetch(`/media/szenen/showclips/${id}.fsb`).then((r) => { if (!r.ok) throw new Error(`Showclip ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(unpack).catch((e) => { cache.delete(id); throw e; }));
+  if (!cache.has(id)) cache.set(id, fetch(`/media/szenen/showclips/${id}.fsb`).then((r) => { if (!r.ok) throw new Error(`Showclip ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((buf) => decodeClip(buf)).catch((e) => { cache.delete(id); throw e; }));
   return cache.get(id);
 }
 

@@ -18,30 +18,220 @@ import { advanceSceneTime } from './show-sequence-time.mjs';
 
 const XF = 1.8, CAM = 0.55, RATE = 0.45, FIRST_PREFETCH_LEAD = 3;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
-const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+const reduce = () => Boolean(reduceQuery?.matches);
 
 const sprites = new Map();
-const coreColors = new Map();
-function coreColor(r, g, b) {
-  const key = (r << 16) | (g << 8) | b;
-  let color = coreColors.get(key);
-  if (!color) {
-    if (coreColors.size >= 4096) coreColors.clear();
-    color = `#${key.toString(16).padStart(6, '0')}`;
-    coreColors.set(key, color);
+const MAX_SPRITES = 2048;
+function combinedSprite(r, g, b, dotRatio) {
+  const qr = r >> 4, qg = g >> 4, qb = b >> 4;
+  const qd = Math.min(31, Math.max(1, Math.round(dotRatio * 40)));
+  const key = (((qr << 8) | (qg << 4) | qb) << 5) | qd;
+  let s = sprites.get(key);
+  if (s) return s;
+  const R = 32;
+  const cr = qr * 16 + 8, cg = qg * 16 + 8, cb = qb * 16 + 8;
+  s = document.createElement('canvas');
+  s.width = s.height = R * 2;
+  const x = s.getContext('2d');
+  const gr = x.createRadialGradient(R, R, 0, R, R, R);
+  gr.addColorStop(0, `rgba(${cr},${cg},${cb},0.24)`);
+  gr.addColorStop(0.35, `rgba(${cr},${cg},${cb},0.064)`);
+  gr.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+  x.fillStyle = gr;
+  x.fillRect(0, 0, R * 2, R * 2);
+  x.globalCompositeOperation = 'lighter';
+  x.fillStyle = `rgb(${Math.min(255, cr + 16)},${Math.min(255, cg + 16)},${Math.min(255, cb + 16)})`;
+  x.beginPath();
+  x.arc(R, R, (qd / 40) * R, 0, 7);
+  x.fill();
+  if (sprites.size >= MAX_SPRITES) {
+    let drop = 256;
+    for (const k of sprites.keys()) { sprites.delete(k); if (--drop <= 0) break; }
   }
-  return color;
+  sprites.set(key, s);
+  return s;
 }
-function sprite(r, g, b) {
-  const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
-  if (!sprites.has(key)) {
-    const s = document.createElement('canvas'), R = 32, c = `${(r >> 4) * 16 + 8},${(g >> 4) * 16 + 8},${(b >> 4) * 16 + 8}`;
-    s.width = s.height = R * 2;
-    const x = s.getContext('2d'), gr = x.createRadialGradient(R, R, 0, R, R, R);
-    gr.addColorStop(0, `rgba(${c},0.3)`); gr.addColorStop(0.35, `rgba(${c},0.08)`); gr.addColorStop(1, `rgba(${c},0)`);
-    x.fillStyle = gr; x.fillRect(0, 0, R * 2, R * 2); sprites.set(key, s);
+
+const VERT_SRC = `
+precision mediump float;
+attribute vec2 a_pos;
+attribute vec4 a_col;
+uniform vec2 u_res;
+uniform vec2 u_origin;
+uniform float u_scale;
+uniform float u_gain;
+uniform float u_pointSize;
+varying vec3 v_rgb;
+varying float v_alpha;
+void main() {
+  if (a_col.a < 0.01) {
+    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+    gl_PointSize = 0.0;
+    v_rgb = vec3(0.0);
+    v_alpha = 0.0;
+    return;
   }
-  return sprites.get(key);
+  vec2 px = vec2(u_origin.x + a_pos.x * u_scale, u_origin.y - a_pos.y * u_scale);
+  vec2 ndc = vec2((px.x / u_res.x) * 2.0 - 1.0, 1.0 - (px.y / u_res.y) * 2.0);
+  gl_Position = vec4(ndc, 0.0, 1.0);
+  gl_PointSize = u_pointSize;
+  v_rgb = clamp(floor(a_col.rgb * u_gain), 0.0, 255.0) / 255.0;
+  v_alpha = a_col.a;
+}`;
+
+const FRAG_SRC = `
+precision mediump float;
+uniform float u_pointSize;
+uniform float u_dot;
+uniform float u_halo;
+varying vec3 v_rgb;
+varying float v_alpha;
+void main() {
+  float dist = length((gl_PointCoord - 0.5) * u_pointSize);
+  float maxR = max(u_halo, u_dot + 1.0);
+  if (dist > maxR) discard;
+  float haloA = 0.0;
+  if (dist < u_halo) {
+    float t = dist / u_halo;
+    float h = t < 0.35
+      ? mix(0.30, 0.08, t / 0.35)
+      : mix(0.08, 0.0, (t - 0.35) / 0.65);
+    haloA = h * (v_alpha * 0.8);
+  }
+  float coreCov = 1.0 - smoothstep(u_dot - 0.55, u_dot + 0.55, dist);
+  float coreA = v_alpha * coreCov;
+  vec3 coreRgb = min(vec3(1.0), v_rgb + (16.0 / 255.0));
+  vec3 outRgb = v_rgb * haloA + coreRgb * coreA;
+  float outA = min(1.0, haloA + coreA);
+  gl_FragColor = vec4(outRgb, outA);
+}`;
+
+function createWebGLRenderer(canvas, trackCount) {
+  let gl = null;
+  try {
+    gl = canvas.getContext('webgl', {
+      alpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: true,
+      preserveDrawingBuffer: false,
+      failIfMajorPerformanceCaveat: true,
+      powerPreference: 'high-performance',
+    });
+  } catch {
+    return null;
+  }
+  if (!gl) return null;
+  const maxPointSize = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)?.[1] ?? 0;
+  if (maxPointSize < 64) return null;
+
+  let prog = null, buf = null, locs = null, lost = false;
+  const compile = (type, src) => {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { gl.deleteShader(sh); return null; }
+    return sh;
+  };
+  const setup = () => {
+    const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+    if (!vs || !fs) return false;
+    prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl.deleteProgram(prog); prog = null; return false; }
+    buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, trackCount * 6 * 4, gl.DYNAMIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, 'a_pos');
+    const aCol = gl.getAttribLocation(prog, 'a_col');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(aCol);
+    gl.vertexAttribPointer(aCol, 4, gl.FLOAT, false, 24, 8);
+    locs = {
+      res: gl.getUniformLocation(prog, 'u_res'),
+      origin: gl.getUniformLocation(prog, 'u_origin'),
+      scale: gl.getUniformLocation(prog, 'u_scale'),
+      gain: gl.getUniformLocation(prog, 'u_gain'),
+      pointSize: gl.getUniformLocation(prog, 'u_pointSize'),
+      dot: gl.getUniformLocation(prog, 'u_dot'),
+      halo: gl.getUniformLocation(prog, 'u_halo'),
+    };
+    gl.useProgram(prog);
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.clearColor(0, 0, 0, 0);
+    return true;
+  };
+  if (!setup()) return null;
+
+  let onRestore = () => {};
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; if (setup()) onRestore(); });
+
+  return {
+    webgl: true,
+    setOnRestore(fn) { onRestore = fn; },
+    draw(lit, cw, ch, ox, oy, s, dot, halo, gain) {
+      if (lost || !cw || !ch) return;
+      gl.viewport(0, 0, cw, ch);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      const R = Math.max(2, Math.round(halo));
+      const pointSize = Math.min(maxPointSize, Math.ceil(Math.max(R, dot + 1) * 2) + 2);
+      gl.uniform2f(locs.res, cw, ch);
+      gl.uniform2f(locs.origin, ox, oy);
+      gl.uniform1f(locs.scale, s);
+      gl.uniform1f(locs.gain, gain);
+      gl.uniform1f(locs.pointSize, pointSize);
+      gl.uniform1f(locs.dot, dot);
+      gl.uniform1f(locs.halo, R);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, lit);
+      gl.drawArrays(gl.POINTS, 0, trackCount);
+    },
+    clear(cw, ch) {
+      if (lost || !cw || !ch) return;
+      gl.viewport(0, 0, cw, ch);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    },
+  };
+}
+
+function createCanvas2DRenderer(canvas) {
+  const ctx = canvas.getContext('2d');
+  return {
+    webgl: false,
+    setOnRestore() {},
+    draw(lit, cw, ch, ox, oy, s, dot, halo, gain) {
+      ctx.clearRect(0, 0, cw, ch);
+      const R = Math.max(2, Math.round(halo));
+      const dotRatio = dot / R;
+      const col = (v) => Math.min(255, v * gain) | 0;
+      ctx.globalCompositeOperation = 'lighter';
+      for (let o = 0; o < lit.length; o += 6) {
+        const a = lit[o + 5]; if (a < 0.01) continue;
+        ctx.globalAlpha = a;
+        ctx.drawImage(
+          combinedSprite(col(lit[o + 2]), col(lit[o + 3]), col(lit[o + 4]), dotRatio),
+          ox + lit[o] * s - R,
+          oy - lit[o + 1] * s - R,
+          R * 2,
+          R * 2,
+        );
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    },
+    clear(cw, ch) { ctx.clearRect(0, 0, cw, ch); },
+  };
 }
 
 const indexes = new Map(), clips = new Map();
@@ -52,9 +242,9 @@ const loadIndex = (url) => {
   }
   return indexes.get(url);
 };
-function loadClip(base, id, limit) {
+function loadClip(base, id, limit, inline = false) {
   const url = `${base}${id}.fsb`;
-  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeClip).catch((e) => { clips.delete(url); throw e; }));
+  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((buf) => decodeClip(buf, { inline })).catch((e) => { clips.delete(url); throw e; }));
   const promise = clips.get(url);
   if (limit) {
     clips.delete(url);
@@ -75,7 +265,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   // Szenen nur für die Geschichte (storyOnly, z. B. der QR-Code des Teasers) stehen nicht in der Show oben
   const scenes = excerpt ? index.scenes.filter((s) => s.id === excerpt) : story ? index.scenes : index.scenes.filter((s) => !s.storyOnly);
   if (!scenes.length) throw new Error(`Showfolge ohne passende Szene: ${src}`);
-  const T = index.tracks, N = scenes.length, ctx = canvas.getContext('2d');
+  const T = index.tracks, N = scenes.length;
+  const renderer = createWebGLRenderer(canvas, T) ?? createCanvas2DRenderer(canvas);
   const profile = story ? index.storyStyle ?? {} : {};
   const BASE = (index.speed ?? 5) * (profile.speed ?? 1);
   const GAP = (index.gapSpeed ?? 1) * (profile.gapSpeed ?? 1);
@@ -139,9 +330,9 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
 
   const ready = new Map();
-  const get = async (i) => {
+  const get = async (i, inline = false) => {
     const id = scenes[(i + N) % N].id;
-    const c = ready.get(id) ?? await loadClip(base, id, index.maxCachedClips);
+    const c = ready.get(id) ?? await loadClip(base, id, index.maxCachedClips, inline);
     ready.delete(id); ready.set(id, c);
     if (index.maxCachedClips && ready.size > index.maxCachedClips) {
       const oldest = [...ready.keys()].find((key) => key !== id && key !== scenes[cur].id && key !== scenes[xf?.to]?.id);
@@ -153,7 +344,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
 
   let W = 0, H = 0, DPR = 1, room = { x: 0, y: 0, w: 1, h: 1 };
   const resize = () => {
-    DPR = Math.min(index.dprLimit ?? 2, devicePixelRatio || 1);
+    const cap = renderer.webgl ? (index.dprLimit ?? 2) : Math.min(index.dprLimit ?? 1.5, 1.5);
+    DPR = Math.min(cap, devicePixelRatio || 1);
     const r = canvas.getBoundingClientRect(); W = r.width * DPR; H = r.height * DPR;
     if (canvas.width !== Math.round(W)) canvas.width = Math.round(W);
     if (canvas.height !== Math.round(H)) canvas.height = Math.round(H);
@@ -200,29 +392,12 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
 
   const draw = () => {
-    ctx.clearRect(0, 0, W, H);
-    if (!view) return;
-    const { s, dot, halo, gain } = view, ox = room.x + room.w / 2 - view.x * s, oy = room.y + room.h / 2 + view.y * s, R = Math.max(2, Math.round(halo));
-    const col = (v) => Math.min(255, v * gain) | 0;
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 1;
-    for (let o = 0; o < lit.length; o += 6) {
-      const a = lit[o + 5]; if (a < 0.01) continue;
-      ctx.globalAlpha = a * 0.8;
-      ctx.drawImage(sprite(col(lit[o + 2]), col(lit[o + 3]), col(lit[o + 4])), ox + lit[o] * s - R, oy - lit[o + 1] * s - R, R * 2, R * 2);
-    }
-    // Kerne ebenfalls additiv: eine gedimmte Drohne legt sich nie dunkel über eine helle (Marc: dunkle Punkte „überdecken“
-    // die farbigen, Sternenfunkeln, Mondsichel); ein dunkler Kern addiert fast nichts, wie eine Drohne am Himmel
-    ctx.globalAlpha = 1;
-    for (let o = 0; o < lit.length; o += 6) {
-      const a = lit[o + 5]; if (a < 0.01) continue;
-      ctx.globalAlpha = Math.round(a * 1000) / 1000;
-      ctx.fillStyle = coreColor(Math.min(255, col(lit[o + 2]) + 16), Math.min(255, col(lit[o + 3]) + 16), Math.min(255, col(lit[o + 4]) + 16));
-      ctx.beginPath(); ctx.arc(ox + lit[o] * s, oy - lit[o + 1] * s, dot, 0, 7); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
+    const cw = canvas.width, ch = canvas.height;
+    if (!view) { renderer.clear(cw, ch); return; }
+    const { s, dot, halo, gain } = view, ox = room.x + room.w / 2 - view.x * s, oy = room.y + room.h / 2 + view.y * s;
+    renderer.draw(lit, cw, ch, ox, oy, s, dot, halo, gain);
   };
+  renderer.setOnRestore(draw);
 
   // Ablauf: cur/tau = laufender Ausschnitt; xf = Überblendung zu xf.to (A läuft weiter oder steht als Momentaufnahme)
   let cur = 0, tau = 0, rate = rateOf(0, 0), xf = null, range = [0, N - 1], card = -1;
@@ -336,7 +511,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   else {
     // Runde 6 (Marc: 2–3 s dunkel, bis das erste Motiv erscheint): die Show beginnt kurz vor ihrem ersten Motiv statt am
     // Anfang des dunklen Vorlaufs (scene.gaps[0] = Aufbau aus dem Dunkel bzw. der Wolke)
-    const first = await get(0), lead = (scenes[0].gaps ?? []).find(([a]) => a === 0);
+    const first = await get(0, true), lead = (scenes[0].gaps ?? []).find(([a]) => a === 0);
     tau = lead ? Math.max(0, Math.min(first.duration, lead[1]) - 0.6 * BASE * (scenes[0].speed ?? 1)) : 0;
     sample(first, tau, M); lit.set(M); aim = targetOf(first); glide(0); enter(0); draw();
   }
@@ -390,7 +565,17 @@ export async function mountShowSequence(root) {
     const wide = getComputedStyle(canvas.parentElement).position === 'absolute', left = wide ? r.width * 0.3 : 0;
     return { x: left, y: top, w: r.width - left, h: bottom - top };
   };
-  const player = await createPlayer({ canvas, src: root.dataset.seq, room, onScene: mark, onProgress: (u) => cards[cur]?.style.setProperty('--p', u.toFixed(3)) });
+  let lastProgress = '';
+  const player = await createPlayer({
+    canvas,
+    src: root.dataset.seq,
+    room,
+    onScene: (i) => { lastProgress = ''; mark(i); },
+    onProgress: (u) => {
+      const p = u.toFixed(3);
+      if (p !== lastProgress) { lastProgress = p; cards[cur]?.style.setProperty('--p', p); }
+    },
+  });
   root.classList.add('seq-ready');
   cards.forEach((card) => card.addEventListener('click', () => {
     player.go(player.scenes.findIndex((scene) => scene.id === card.dataset.seqCard));

@@ -15,26 +15,32 @@ function unpackFsbV2(d) {
   const S = 3 * K;
   const pos = new Float32Array(FP * S);
 
-  // 1. Reconstruct 2D positions from non-uniform Catmull-Rom knots
-  const { pCounts, pDt, pRx0, pRy0, pRxRes, pRyRes } = d;
+  // 1. Reconstruct 2D or 3D positions from non-uniform Catmull-Rom knots
+  const is2d = d.dims !== 3;
+  const { pCounts, pDt, pRx0, pRy0, pRz0, pRxRes, pRyRes, pRzRes } = d;
   let dtOff = 0;
   let resOff = 0;
   const ts = new Int32Array(FP);
   const vx = new Float64Array(FP);
   const vy = new Float64Array(FP);
+  const vz = is2d ? null : new Float64Array(FP);
   const sx = new Float64Array(FP);
   const sy = new Float64Array(FP);
+  const sz = is2d ? null : new Float64Array(FP);
 
   for (let k = 0; k < K; k++) {
     const cnt = pCounts[k];
     const x0 = pRx0[k];
     const y0 = pRy0[k];
+    const z0 = is2d ? 0 : pRz0[k];
     if (cnt <= 1) {
       const fx = x0 * scaleP;
       const fy = y0 * scaleP;
+      const fz = z0 * scaleP;
       for (let f = 0, o = 3 * k; f < FP; f++, o += S) {
         pos[o] = fx;
         pos[o + 1] = fy;
+        if (!is2d) pos[o + 2] = fz;
       }
       continue;
     }
@@ -47,20 +53,25 @@ function unpackFsbV2(d) {
 
     vx[0] = x0;
     vy[0] = y0;
+    if (!is2d) vz[0] = z0;
     for (let i = 1; i < cnt; i++) {
       let px;
       let py;
+      let pz = 0;
       if (i === 1) {
         px = vx[0];
         py = vy[0];
+        if (!is2d) pz = vz[0];
       } else {
         const dtPrev = ts[i - 1] - ts[i - 2];
         const dtCur = ts[i] - ts[i - 1];
         px = vx[i - 1] + Math.round(((vx[i - 1] - vx[i - 2]) * dtCur) / dtPrev);
         py = vy[i - 1] + Math.round(((vy[i - 1] - vy[i - 2]) * dtCur) / dtPrev);
+        if (!is2d) pz = vz[i - 1] + Math.round(((vz[i - 1] - vz[i - 2]) * dtCur) / dtPrev);
       }
       vx[i] = px + pRxRes[resOff];
       vy[i] = py + pRyRes[resOff];
+      if (!is2d) vz[i] = pz + pRzRes[resOff];
       resOff++;
     }
 
@@ -68,19 +79,23 @@ function unpackFsbV2(d) {
       const invDt = 1 / Math.max(1, ts[1] - ts[0]);
       sx[0] = sx[1] = (vx[1] - vx[0]) * invDt;
       sy[0] = sy[1] = (vy[1] - vy[0]) * invDt;
+      if (!is2d) sz[0] = sz[1] = (vz[1] - vz[0]) * invDt;
     } else {
       const d0 = ts[1] - ts[0];
       sx[0] = (vx[1] - vx[0]) / d0;
       sy[0] = (vy[1] - vy[0]) / d0;
+      if (!is2d) sz[0] = (vz[1] - vz[0]) / d0;
       const dn = ts[cnt - 1] - ts[cnt - 2];
       sx[cnt - 1] = (vx[cnt - 1] - vx[cnt - 2]) / dn;
       sy[cnt - 1] = (vy[cnt - 1] - vy[cnt - 2]) / dn;
+      if (!is2d) sz[cnt - 1] = (vz[cnt - 1] - vz[cnt - 2]) / dn;
       for (let i = 1; i < cnt - 1; i++) {
         const dt0 = ts[i] - ts[i - 1];
         const dt1 = ts[i + 1] - ts[i];
         const invW = 1 / (dt0 + dt1);
         sx[i] = (dt1 * ((vx[i] - vx[i - 1]) / dt0) + dt0 * ((vx[i + 1] - vx[i]) / dt1)) * invW;
         sy[i] = (dt1 * ((vy[i] - vy[i - 1]) / dt0) + dt0 * ((vy[i + 1] - vy[i]) / dt1)) * invW;
+        if (!is2d) sz[i] = (dt1 * ((vz[i] - vz[i - 1]) / dt0) + dt0 * ((vz[i + 1] - vz[i]) / dt1)) * invW;
       }
     }
 
@@ -91,6 +106,7 @@ function unpackFsbV2(d) {
       const invDt = 1 / dt;
       const v0x = vx[i], v1x = vx[i + 1], m0x = sx[i] * dt, m1x = sx[i + 1] * dt;
       const v0y = vy[i], v1y = vy[i + 1], m0y = sy[i] * dt, m1y = sy[i + 1] * dt;
+      const v0z = is2d ? 0 : vz[i], v1z = is2d ? 0 : vz[i + 1], m0z = is2d ? 0 : sz[i] * dt, m1z = is2d ? 0 : sz[i + 1] * dt;
       const end = i === cnt - 2 ? dt : dt - 1;
       for (let step = 0; step <= end; step++) {
         const u = step * invDt;
@@ -103,6 +119,7 @@ function unpackFsbV2(d) {
         const o = (t0 + step) * S + 3 * k;
         pos[o] = (h00 * v0x + h10 * m0x + h01 * v1x + h11 * m1x) * scaleP;
         pos[o + 1] = (h00 * v0y + h10 * m0y + h01 * v1y + h11 * m1y) * scaleP;
+        if (!is2d) pos[o + 2] = (h00 * v0z + h10 * m0z + h01 * v1z + h11 * m1z) * scaleP;
       }
     }
   }
@@ -285,7 +302,7 @@ function unpackFsbV2(d) {
     gain: d.gain,
     pos,
     col,
-    is2d: true,
+    is2d,
   };
 }
 

@@ -280,21 +280,21 @@ def fit_lsq_cr_track(raw_k, need, eps, quant, knot_step=2):
     return ts, vals_q, max_e, float(np.sum(diff ** 2)), diff.size
 
 
-def encode_positions_mode(pos_xy, lit_p, eps=2.5, quant=3, use_affine=False):
-    FP, K, _ = pos_xy.shape
-    work_xy = pos_xy.astype(np.float64)
+def encode_positions_mode(pos_in, lit_p, eps=2.5, quant=3, use_affine=False):
+    FP, K, D = pos_in.shape
+    work = pos_in.astype(np.float64)
     prefix_bytes = b""
 
-    if use_affine and FP > 2 and K >= 4:
+    if use_affine and D == 2 and FP > 2 and K >= 4:
         # Exact integer-quantized affine transform matching JS decoder!
-        pos0_q = np.round(pos_xy[0]).astype(np.int32) # [K, 2] in q=1000 units
+        pos0_q = np.round(pos_in[0]).astype(np.int32) # [K, 2] in q=1000 units
         X0 = np.hstack([pos0_q.astype(np.float64) / 1000.0, np.ones((K, 1))]) # [K, 3]
         pinv = np.linalg.pinv(X0)
         aff_abs = np.empty((FP, 6), dtype=np.int32)
         pred_aff = np.empty((FP, K, 2), dtype=np.float64)
         for f in range(FP):
-            # Solve X0 @ A_f = pos_xy[f] / 1000.0
-            A_f = pinv @ (pos_xy[f].astype(np.float64) / 1000.0) # [3, 2]
+            # Solve X0 @ A_f = pos_in[f] / 1000.0
+            A_f = pinv @ (pos_in[f].astype(np.float64) / 1000.0) # [3, 2]
             m00 = int(round(A_f[0, 0] * 10000.0))
             m01 = int(round(A_f[0, 1] * 10000.0))
             m10 = int(round(A_f[1, 0] * 10000.0))
@@ -307,20 +307,20 @@ def encode_positions_mode(pos_xy, lit_p, eps=2.5, quant=3, use_affine=False):
             by = pos0_q[:, 1].astype(np.float64) / 1000.0
             pred_aff[f, :, 0] = (bx * (m00 * 1e-4) + by * (m10 * 1e-4)) * 1000.0 + t0
             pred_aff[f, :, 1] = (bx * (m01 * 1e-4) + by * (m11 * 1e-4)) * 1000.0 + t1
-        work_xy = pos_xy.astype(np.float64) - pred_aff
+        work = pos_in.astype(np.float64) - pred_aff
         aff_diff = np.empty_like(aff_abs)
         aff_diff[0] = aff_abs[0]
         aff_diff[1:] = aff_abs[1:] - aff_abs[:-1]
         prefix_bytes = varint_s(pos0_q.reshape(-1)) + varint_s(aff_diff.reshape(-1))
 
-    counts, dt_raw, rx0, ry0, rx_res, ry_res = [], [], [], [], [], []
+    counts, dt_raw, rx0, ry0, rz0, rx_res, ry_res, rz_res = [], [], [], [], [], [], [], []
     max_err = 0.0
     rms_sq = 0.0
     rms_n = 0
     all_even = True
 
     for k in range(K):
-        ts, vals, e, sq, n = fit_lsq_cr_track(work_xy[:, k, :], lit_p[:, k], eps, quant, knot_step=2)
+        ts, vals, e, sq, n = fit_lsq_cr_track(work[:, k, :], lit_p[:, k], eps, quant, knot_step=2)
         if e > max_err:
             max_err = e
         rms_sq += sq
@@ -329,6 +329,8 @@ def encode_positions_mode(pos_xy, lit_p, eps=2.5, quant=3, use_affine=False):
         counts.append(cnt)
         rx0.append(int(vals[0, 0]))
         ry0.append(int(vals[0, 1]))
+        if D == 3:
+            rz0.append(int(vals[0, 2]))
         if cnt <= 1:
             continue
         for i in range(1, cnt - 1):
@@ -339,18 +341,28 @@ def encode_positions_mode(pos_xy, lit_p, eps=2.5, quant=3, use_affine=False):
         for i in range(1, cnt):
             if i == 1:
                 px, py = int(vals[0, 0]), int(vals[0, 1])
+                pz = int(vals[0, 2]) if D == 3 else 0
             else:
                 dt_p = int(ts[i - 1] - ts[i - 2])
                 dt_c = int(ts[i] - ts[i - 1])
                 # Match JS Math.round (half towards +infinity) using floor(x + 0.5)
                 px = int(vals[i - 1, 0]) + int(np.floor(((int(vals[i - 1, 0]) - int(vals[i - 2, 0])) * dt_c) / dt_p + 0.5))
                 py = int(vals[i - 1, 1]) + int(np.floor(((int(vals[i - 1, 1]) - int(vals[i - 2, 1])) * dt_c) / dt_p + 0.5))
+                if D == 3:
+                    pz = int(vals[i - 1, 2]) + int(np.floor(((int(vals[i - 1, 2]) - int(vals[i - 2, 2])) * dt_c) / dt_p + 0.5))
             rx_res.append(int(vals[i, 0]) - px)
             ry_res.append(int(vals[i, 1]) - py)
+            if D == 3:
+                rz_res.append(int(vals[i, 2]) - pz)
 
     p_step = 2 if (all_even and len(dt_raw) > 0) else 1
     dt_enc = [d // p_step for d in dt_raw]
-    blob = prefix_bytes + varint_u(counts) + varint_u(dt_enc) + varint_s(rx0) + varint_s(ry0) + varint_s(rx_res) + varint_s(ry_res)
+    if D == 3:
+        blob = (prefix_bytes + varint_u(counts) + varint_u(dt_enc)
+                + varint_s(rx0) + varint_s(ry0) + varint_s(rz0)
+                + varint_s(rx_res) + varint_s(ry_res) + varint_s(rz_res))
+    else:
+        blob = prefix_bytes + varint_u(counts) + varint_u(dt_enc) + varint_s(rx0) + varint_s(ry0) + varint_s(rx_res) + varint_s(ry_res)
     rms = float(np.sqrt(rms_sq / max(1, rms_n)))
     return blob, p_step, max_err, rms
 
@@ -534,7 +546,7 @@ def encode_colors(rgb, hdr, show_cfg, scene_cfg):
     return best_blob, best_div, cF, c_mode, pal_flat, mae, p95
 
 
-def pack_clip(src_path, dst_path, show_cfg, scene_cfg):
+def pack_clip(src_path, dst_path, show_cfg, scene_cfg, dims=2):
     raw_v1 = open(src_path, "rb").read()
     old_raw = len(raw_v1)
     old_gz = len(gzip.compress(raw_v1, 6))
@@ -570,11 +582,12 @@ def pack_clip(src_path, dst_path, show_cfg, scene_cfg):
         lit_p[1] = True
         lit_p[-2] = True
 
-    pos_xy = pos[:, :, :2]
-    p_blob0, p_step0, p_max0, p_rms0 = encode_positions_mode(pos_xy, lit_p, eps=2.5, quant=3, use_affine=False)
+    pos_in = pos[:, :, :dims]
+    p_blob0, p_step0, p_max0, p_rms0 = encode_positions_mode(pos_in, lit_p, eps=2.5, quant=3, use_affine=False)
     p_blob, p_step, p_max, p_rms, p_aff = p_blob0, p_step0, p_max0, p_rms0, 0
-    # Only try global affine if affine prediction explains >30% of motion variance (fast O(FP*K) pre-check)
-    if FP > 2 and K >= 100:
+    # Only try global affine for 2D if affine prediction explains >30% of motion variance (fast O(FP*K) pre-check)
+    if dims == 2 and FP > 2 and K >= 100:
+        pos_xy = pos_in
         X0 = np.hstack([pos_xy[0].astype(np.float64), np.ones((K, 1))])
         pinv = np.linalg.pinv(X0)
         d_raw = pos_xy.astype(np.float64) - pos_xy[0:1].astype(np.float64)
@@ -595,6 +608,7 @@ def pack_clip(src_path, dst_path, show_cfg, scene_cfg):
     v2_hdr = {
         "id": hdr["id"],
         "fmt": 4,
+        **({"dims": 3} if dims == 3 else {}),
         "tracks": K,
         "FP": FP,
         "FC": FC,
@@ -651,13 +665,49 @@ def pack_clip(src_path, dst_path, show_cfg, scene_cfg):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", required=True, help="Source public/media/projekte directory (with FSB v1)")
-    ap.add_argument("--dst", required=True, help="Destination public/media/projekte directory (writes FSB v2 + .br)")
+    ap.add_argument("--src", required=True, help="Source directory (projekte/ for 2D shows or szenen/showclips for 3D clips)")
+    ap.add_argument("--dst", required=True, help="Destination directory (writes FSB v2 + .br)")
+    ap.add_argument("--mode", choices=["shows", "clips"], default="shows", help="Pack 2D case-study shows or 3D showclips")
     ap.add_argument("--report", default="", help="Optional JSON report path")
-    ap.add_argument("--only", nargs="*", default=[], help="Optional project slugs to process")
+    ap.add_argument("--only", nargs="*", default=[], help="Optional project slugs or clip IDs to process")
     args = ap.parse_args()
 
     t0 = time.time()
+    if args.mode == "clips":
+        files = sorted(glob.glob(os.path.join(args.src, "*.fsb")))
+        stats = []
+        print(f"{'clip':26s} {'K':>4s} {'FP':>4s} | {'OLD raw':>8s} {'OLD gz':>7s} | {'NEW raw':>8s} {'NEW gz':>7s} {'NEW br':>7s} | {'raw/br':>6s} {'gz/br':>6s} | {'maxPx':>5s} {'MAE':>4s}")
+        print("-" * 116)
+        for src_f in files:
+            name = os.path.basename(src_f)
+            cid = name[:-4]
+            if args.only and cid not in args.only:
+                continue
+            dst_f = os.path.join(args.dst, name)
+            st = pack_clip(src_f, dst_f, {}, {}, dims=3)
+            stats.append(st)
+            print(f"{cid:26s} {st['tracks']:4d} {st['FP']:4d} | {st['old_raw']/1024:7.1f}K {st['old_gz']/1024:6.1f}K | "
+                  f"{st['new_raw']/1024:7.1f}K {st['new_gz']/1024:6.1f}K {st['new_br']/1024:6.1f}K | "
+                  f"{st['old_raw']/st['new_br']:5.1f}x {st['old_gz']/st['new_br']:5.2f}x | {st['pos_max_px']:5.2f} {st['col_mae_255']:4.1f}", flush=True)
+        g_old_raw = sum(x["old_raw"] for x in stats)
+        g_old_gz = sum(x["old_gz"] for x in stats)
+        g_new_raw = sum(x["new_raw"] for x in stats)
+        g_new_gz = sum(x["new_gz"] for x in stats)
+        g_new_br = sum(x["new_br"] for x in stats)
+        print("-" * 116)
+        print(f"{'TOTAL':26s} {len(stats):4d} {'':>4s} | {g_old_raw/1024:7.1f}K {g_old_gz/1024:6.1f}K | "
+              f"{g_new_raw/1024:7.1f}K {g_new_gz/1024:6.1f}K {g_new_br/1024:6.1f}K | "
+              f"{g_old_raw/g_new_br:5.1f}x {g_old_gz/g_new_br:5.2f}x | elapsed={time.time()-t0:.1f}s")
+        if args.report:
+            with open(args.report, "w") as fh:
+                json.dump({"clips": stats, "totals": {
+                    "clips": len(stats), "old_raw": g_old_raw, "old_gz": g_old_gz,
+                    "new_raw": g_new_raw, "new_gz": g_new_gz, "new_br": g_new_br,
+                    "ratio_raw_to_br": round(g_old_raw / g_new_br, 2),
+                    "ratio_gz_to_br": round(g_old_gz / g_new_br, 2),
+                }}, fh, indent=2)
+        return
+
     shows = sorted(glob.glob(os.path.join(args.src, "*", "showfolge.json")))
     report = {"shows": {}, "totals": {}}
     g_old_raw = g_old_gz = g_new_raw = g_new_gz = g_new_br = 0

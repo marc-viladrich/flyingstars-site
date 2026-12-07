@@ -40,3 +40,33 @@ test('jede FSB-v2-Datei hat eine bytegenau passende Brotli-11-Kopie (.fsb.br) un
   }
   assert.ok(checked >= 130, `zu wenige Clips geprüft: ${checked}`);
 });
+
+const CLIPS_ROOT = new URL('../public/media/szenen/showclips/', import.meta.url);
+
+test('jeder 3D-Showclip (Konfigurator / Formular) nutzt FSB v2 (dims: 3) mit bytegenauer .fsb.br-Kopie', () => {
+  const files = readdirSync(CLIPS_ROOT).filter((name) => name.endsWith('.fsb')).sort();
+  assert.ok(files.length >= 20, `zu wenige Showclips gefunden: ${files.length}`);
+  for (const file of files) {
+    const fsbBytes = readFileSync(new URL(file, CLIPS_ROOT));
+    const brBytes = readFileSync(new URL(`${file}.br`, CLIPS_ROOT));
+    assert.ok(brotliDecompressSync(brBytes).equals(fsbBytes), `${file}: .fsb.br stimmt nicht bytegenau mit .fsb überein`);
+
+    const decoded = decodeFsb(fsbBytes);
+    assert.equal(decoded.fmt, 4, `${file}: erwarte FSB v2 (fmt: 4)`);
+    assert.equal(decoded.dims, 3, `${file}: erwarte dims: 3`);
+    assert.throws(() => decodeFsb(fsbBytes.subarray(0, -1)), /FSB/);
+
+    const clip = unpackClip(decoded);
+    assert.equal(clip.is2d, false, `${file}: 3D-Showclip darf nicht is2d sein`);
+    assert.ok(Number.isFinite(clip.gain) && clip.gain > 0 && clip.gain <= 3);
+
+    const out = new Float32Array(7);
+    let hasZ = false;
+    for (let j = 0; j < clip.K; j += Math.max(1, Math.floor(clip.K / 20))) {
+      sampleTrack(clip, j, clip.duration * 0.5, out);
+      assert.ok(Number.isFinite(out[0]) && Number.isFinite(out[1]) && Number.isFinite(out[2]), `${file}: ungültige 3D-Position`);
+      if (Math.abs(out[2]) > 0.01) hasZ = true;
+    }
+    assert.ok(hasZ, `${file}: erwarte echte 3D-Tiefe (z != 0)`);
+  }
+});
