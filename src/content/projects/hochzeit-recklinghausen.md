@@ -148,34 +148,17 @@
       {
         "title": "Showfolge",
         "items": [
-          {
-            "_key": "k_hz_folge_01",
-            "value": "Brautpaar im Herz"
-          },
-          {
-            "_key": "k_hz_folge_02",
-            "value": "Veronika + Felix"
-          },
-          {
-            "_key": "k_hz_folge_03",
-            "value": "Unendlich-Zeichen"
-          },
-          {
-            "_key": "k_hz_folge_04",
-            "value": "Ringe mit Diamant"
-          },
-          {
-            "_key": "k_hz_folge_05",
-            "value": "Zwei Blüten"
-          },
-          {
-            "_key": "k_hz_folge_06",
-            "value": "Ballons"
-          },
-          {
-            "_key": "k_hz_folge_07",
-            "value": "Anstoßende Gläser"
-          }
+          {"_key":"k_hz_folge_01","value":"Brautpaar im Herz"},
+          {"_key":"k_hz_folge_02","value":"Veronika + Felix"},
+          {"_key":"k_hz_folge_03","value":"Herz mit Pfeil"},
+          {"_key":"k_hz_folge_04","value":"Love und Unendlich-Zeichen"},
+          {"_key":"k_hz_folge_05","value":"Ringe mit Diamant"},
+          {"_key":"k_hz_folge_06","value":"Zwei Blüten"},
+          {"_key":"k_hz_folge_07","value":"Ballons"},
+          {"_key":"k_hz_folge_08","value":"Taube"},
+          {"_key":"k_hz_folge_09","value":"Doppelherz"},
+          {"_key":"k_hz_folge_10","value":"Anstoßende Gläser"},
+          {"_key":"k_hz_folge_11","value":"Feuerwerk"}
         ],
         "_key": "k_a41c9e7a2a252c19f0ec"
       }
@@ -191,7 +174,7 @@
     },
     "sequence": {
       "src": "/media/projekte/hochzeit-recklinghausen/showfolge.json",
-      "text": "Die Showfolge ist ein Nachbau: Brautpaar und Ringe stammen aus Fotos der Show, die übrigen Motive aus dem FlyingStars-Katalog."
+      "text": "Die Showfolge ist ein Nachbau: Das Brautpaar im Herz stammt aus einem Foto der Show, die bewegten Motive aus Showdateien anderer FlyingStars-Shows mit denselben Motiven."
     }
   }
 }

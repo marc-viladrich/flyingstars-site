@@ -114,7 +114,7 @@
     ],
     "sequence": {
       "src": "/media/projekte/hochzeit-recklinghausen/showfolge.json",
-      "text": "The sequence is a reconstruction: the couple and the rings come from photos of the show, the other motifs from the FlyingStars catalogue."
+      "text": "The sequence is a reconstruction: the couple in the heart comes from a photo of the show, the moving motifs from show files of other FlyingStars shows with the same motifs."
     },
     "gallery": [
       {
@@ -145,23 +145,39 @@
           },
           {
             "_key": "k_hz_folge_03",
-            "value": "Infinity sign"
+            "value": "Heart with an arrow"
           },
           {
             "_key": "k_hz_folge_04",
-            "value": "Rings with a diamond"
+            "value": "Love and infinity sign"
           },
           {
             "_key": "k_hz_folge_05",
-            "value": "Two blossoms"
+            "value": "Rings with a diamond"
           },
           {
             "_key": "k_hz_folge_06",
-            "value": "Balloons"
+            "value": "Two blossoms"
           },
           {
             "_key": "k_hz_folge_07",
+            "value": "Balloons"
+          },
+          {
+            "_key": "k_hz_folge_08",
+            "value": "Dove"
+          },
+          {
+            "_key": "k_hz_folge_09",
+            "value": "Double heart"
+          },
+          {
+            "_key": "k_hz_folge_10",
             "value": "Clinking glasses"
+          },
+          {
+            "_key": "k_hz_folge_11",
+            "value": "Fireworks"
           }
         ],
         "_key": "k_a41c9e7a2a252c19f0ec"
@@ -197,12 +213,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "63ed21a729e0141e79ec95961c08373be3e9ea141fd2a0f0195d3ebccd1835ed",
+  "translationSourceHash": "24acb18fa0364c5376b9d261873fa03904af73b89eeb958f5b40a3cede99ab92",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "63ed21a729e0141e79ec95961c08373be3e9ea141fd2a0f0195d3ebccd1835ed",
+    "sourceFingerprint": "24acb18fa0364c5376b9d261873fa03904af73b89eeb958f5b40a3cede99ab92",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -342,8 +358,8 @@
       },
       {
         "address": "/showcase/sequence/text",
-        "sourceFingerprint": "16eaaf1c32830b694c5d3d3685d59173befa618c14e057da71591f6dd79c0329",
-        "targetFingerprint": "d3660c21eb16f330dd00f48ee3222344cc99eabdfbbf7da3f5a681ecee4b7d4a",
+        "sourceFingerprint": "6a6ef64efebf2f12c5770119a4d87defce6c739e6c0385b9e980205a493d079b",
+        "targetFingerprint": "d258c261c9a82a68fe0c6dc0eaee35bae2059683f3e8371a048cb5ebc1f4b695",
         "status": "reviewed"
       },
       {
@@ -360,32 +376,56 @@
       },
       {
         "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_03/value",
-        "sourceFingerprint": "ccb7c584460e26782a799e0993c3ba5e8c610a45305f0a6b6c1269e86ab23a56",
-        "targetFingerprint": "5ae32a569abfb8ee3cfcff93a512772bbed075861696dba7707aacd785faf728",
+        "sourceFingerprint": "4e7cb2e4850d02b22712c09f6116486c957e9090dd7de73ad6bea74b6fd3aecf",
+        "targetFingerprint": "17f33664ad33db740cbb6225f31cc2cc817b26179be3c3acb8e65999578cd628",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_04/value",
-        "sourceFingerprint": "4d4d7b345f9a8312c5815e406b4dd82bf23afa9a09de9fd4ff1605c3e1a82d68",
-        "targetFingerprint": "e0203582aef5624570aff630453ba384f3ba11618c51d473f130e6fcc2416cc5",
+        "sourceFingerprint": "5734c9d483955c6a10c596799ee2319e694c2a9ffa25bc2af904512eb496ddaa",
+        "targetFingerprint": "0cd717661f3a77fb0af5291aee2392cb05d05058d3e7f42988ae59b2b45a8336",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_05/value",
-        "sourceFingerprint": "81bb3ed7d3d261eb0234433c392bd29ad5ce673607112bdcb5868ab9b0cf2dac",
-        "targetFingerprint": "29c4149ab5583d170cadaf945110788b4fa1a996137700af1436d83ee8e6207e",
+        "sourceFingerprint": "7c8e8b37d2e31d714bd69098cef2efe97cb0d1f065cbdaf3ee164833ae691b07",
+        "targetFingerprint": "e0203582aef5624570aff630453ba384f3ba11618c51d473f130e6fcc2416cc5",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_06/value",
-        "sourceFingerprint": "4edecf9b90c702be369c3589398ab4b4dbf30da25278ae6eef2f018fa8f08fb7",
-        "targetFingerprint": "75fa0535d0528894e3057e27beb3aa52067dc37f4c79ff636cb73df981a5a05e",
+        "sourceFingerprint": "c58140b79731312fc1f35e7947bd8d1db17c676897be3efae49dc1b22a609737",
+        "targetFingerprint": "29c4149ab5583d170cadaf945110788b4fa1a996137700af1436d83ee8e6207e",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_07/value",
-        "sourceFingerprint": "da83a7c95aa6e684888e2d11b3e53f0c58a21f9ddec3ee3e794f663996bdd123",
+        "sourceFingerprint": "fb888ab1c76b864ff412dbea71b715624646472071e14128b3323122fb01c495",
+        "targetFingerprint": "75fa0535d0528894e3057e27beb3aa52067dc37f4c79ff636cb73df981a5a05e",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_08/value",
+        "sourceFingerprint": "0fd141021785a75ec69a25b23aa1b65854f78003ea8c3b11939c8f9b577a171b",
+        "targetFingerprint": "07c660372a763b3db65a5a2cc1c4934cbb89f8a0f7c5706c399e538a62599fee",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_09/value",
+        "sourceFingerprint": "de0d18b43bd83422bc7292e50645aeeb71470c399dd4ebc74c2b8b41c8515bf0",
+        "targetFingerprint": "319a38a39cea47c3a84d384b951843036b78e15dbf49dbb2bd7ce6189fc1bc9c",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_10/value",
+        "sourceFingerprint": "e4f439cb3903bd71ab137ab4a81a13d0f2764f04c0a0555491eee37f524b699f",
         "targetFingerprint": "a2a773231e5e2ea79edb1617d7e887e6795c28f48ed42400063deca5384de258",
+        "status": "reviewed"
+      },
+      {
+        "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_11/value",
+        "sourceFingerprint": "7b13ee3f3191c2e05f7e7b4c862f09f79b1ecbe92fd38c9f7988572e4c456229",
+        "targetFingerprint": "27827bbcbff57e4d243be273862c4b2d66121f4f7a1280be7b8ca10d3408dd24",
         "status": "reviewed"
       },
       {
