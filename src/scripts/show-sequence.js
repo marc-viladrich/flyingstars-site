@@ -14,9 +14,9 @@
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
 import { sampleTrack } from './show-data.js';
 import { decodeClip } from './show-clip-decoder.js';
-import { advanceSceneTime } from './show-sequence-time.mjs';
+import { advanceSceneTime, paceSegments, pacedRate } from './show-sequence-time.mjs';
 
-const XF = 1.8, CAM = 0.55, RATE = 0.45, FIRST_PREFETCH_LEAD = 3;
+const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 const reduceQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const reduce = () => Boolean(reduceQuery?.matches);
@@ -281,10 +281,24 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const joined = (i, n) => (n === i + 1 && Math.abs((scenes[n].from ?? NaN) - (scenes[i].to ?? NaN)) < 0.05) || (advance && index.loopJoined && i === N - 1 && n === 0);
   const inGap = (i, t) => (scenes[i].gaps ?? []).some(([a, b]) => t >= a && t < b);
   let userK = 1;
-  const advanceTime = (i, time, dt, rate) => advanceSceneTime(time, dt, rate, scenes[i].holds ?? [], userK / (profile.holdScale ?? 1));
+  // Highlight-Takt nur in der Show oben (Marc, 07.12.2026: „kein Motiv länger als anderthalb Sekunden“, Übergänge kurz):
+  // je Ausschnitt Abschnitte dunkel/steht/bewegt (show-sequence-time.mjs), dort mindestens so schnell, dass jeder seine
+  // Höchstdauer einhält. Die Geschichte darunter wiederholt einzelne Szenen und bleibt beim alten Tempo.
+  const paced = advance && !story && !excerpt;
+  const XFT = paced ? XF_PACED : XF, RATE_T = paced ? RATE_PACED : RATE;
+  const paceById = new Map();
+  const paceOf = (i) => {
+    const c = clipAt(i);
+    if (!c) return [];
+    let segs = paceById.get(c.id);
+    if (!segs) { segs = paceSegments(c, scenes[i].gaps ?? []); paceById.set(c.id, segs); }
+    return segs;
+  };
+  const advanceTime = (i, time, dt, rate) => (paced ? time + dt * rate : advanceSceneTime(time, dt, rate, scenes[i].holds ?? [], userK / (profile.holdScale ?? 1)));
   // Tempozonen (scene.slow: [Beginn, Ende, Faktor] in Ausschnittzeit), z. B. das Zerfließen des Bokkenrijders-Totenkopfs
   const slowAt = (i, t) => (scenes[i].slow ?? []).reduce((k, [a, b, f]) => (t >= a && t < b ? k * f : k), 1);
-  const rateOf = (i, t) => BASE * userK * (scenes[i].speed ?? 1) * (inGap(i, t) ? GAP : 1) * slowAt(i, t);
+  const naturalRate = (i, t) => BASE * userK * (scenes[i].speed ?? 1) * (inGap(i, t) ? GAP : 1) * slowAt(i, t);
+  const rateOf = (i, t) => (paced ? pacedRate(t, naturalRate(i, t), scenes[i].holds ?? [], paceOf(i), userK) : naturalRate(i, t));
 
   // Welt je Drohne: x, y, r, g, b, a (Farbe ohne Verstärkung; die Kamera hebt an)
   const A = new Float32Array(T * 6), B = new Float32Array(T * 6), M = new Float32Array(T * 6), lit = new Float32Array(T * 6), tmp = new Float32Array(7);
@@ -312,8 +326,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
   // Szene in eigenem Rahmen (scene.ownFrame, z. B. der QR-Code der Bokkenrijders-Geschichte, nicht aus der Showdatei):
   // kein Flug zwischen den Koordinaten zweier Rahmen, sondern aus- und wieder einblenden (Runde 6, Marc: „weird entry“)
-  const mixDip = (w) => {
-    const first = w < 0.5, k = first ? 1 - smooth(w / 0.5) : smooth((w - 0.5) / 0.5), src = first ? A : B;
+  // scene.flash: in der zweiten Hälfte gehen alle Lichter in einem Bild an (Marc, 07.12.2026, Bokkenrijders-Schriftzug:
+  // „aus dem Nichts … auf einmal in einem Schlag aufleuchten, so wie im Video“), statt einzublenden
+  const mixDip = (w, flash = false) => {
+    const first = w < 0.5, k = first ? 1 - smooth(w / 0.5) : flash ? 1 : smooth((w - 0.5) / 0.5), src = first ? A : B;
     for (let o = 0; o < M.length; o += 6) { for (let d = 0; d < 5; d++) M[o + d] = src[o + d]; M[o + 5] = src[o + 5] * k; }
   };
   // Überblendung: beide leuchten → Weg und Farbe gleiten; nur eine Seite → an Ort und Stelle ein- oder ausblenden
@@ -418,7 +434,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const startXf = (to, snapshot) => {
     if (snapshot) A.set(lit);
     const separateFrame = Boolean(scenes[to].ownFrame || scenes[cur].ownFrame);
-    xf = { to, tauB: 0, u: 0, held: snapshot, dip: separateFrame || index.dip, separateFrame };
+    const flash = Boolean(scenes[to].flash);
+    xf = { to, tauB: 0, u: 0, held: snapshot, dip: separateFrame || index.dip || flash, separateFrame, flash };
     enter(to);
   };
   const nextOf = (i) => (advance ? (i + 1) % N : i + 1 > range[1] ? range[0] : i + 1);
@@ -430,14 +447,14 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       const cb = clipAt(xf.to);
       if (!xf.held) { if (!quietStill(cur)) tau = Math.min(c.duration, advanceTime(cur, tau, dt, rate)); sample(c, tau, A); }
       if (!cb) { M.set(A); return; }
-      xf.u += dt / XF;
+      xf.u += dt / XFT;
       xf.tauB = quietStill(xf.to) ? clockForStill(xf.to, cb) : Math.min(cb.duration, advanceTime(xf.to, xf.tauB, dt, rateOf(xf.to, xf.tauB)));
       sample(cb, xf.tauB, B);
       if (xf.dip) {
-        mixDip(Math.min(1, xf.u));
+        mixDip(Math.min(1, xf.u), xf.flash);
         if (xf.u >= 0.5) {
           aim = targetOf(cb);
-          if ((xf.separateFrame || stillFades.has(scenes[xf.to].id)) && !xf.snapped) { xf.snapped = true; view = null; glide(0); }
+          if ((xf.separateFrame || xf.flash || stillFades.has(scenes[xf.to].id)) && !xf.snapped) { xf.snapped = true; view = null; glide(0); }
         }
       }
       else { mix(smooth(xf.u)); aim = targetOf(cb); }
@@ -446,12 +463,12 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       return;
     }
     if (quietStill(cur)) return;
-    rate += (rateOf(cur, tau) - rate) * (1 - Math.exp(-dt / RATE));
+    rate += (rateOf(cur, tau) - rate) * (1 - Math.exp(-dt / RATE_T));
     tau = advanceTime(cur, tau, dt, rate);
     const n = nextOf(cur);
     const linked = joined(cur, n);
     // Beim Start bekommt die erste Datei die Verbindung allein. Danach bleibt Vorlauf für den nächsten Übergang.
-    if (firstPrefetchPending && c.duration - tau <= Math.max(rate, rateOf(cur, tau)) * (FIRST_PREFETCH_LEAD + (linked ? 0 : XF))) {
+    if (firstPrefetchPending && c.duration - tau <= Math.max(rate, rateOf(cur, tau)) * (FIRST_PREFETCH_LEAD + (linked ? 0 : XFT))) {
       firstPrefetchPending = false;
       prefetch(n);
     }
@@ -461,7 +478,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
         if (cn) { tau -= c.duration; cur = n; enter(n); sample(cn, tau, M); soften(n, dt); aim = targetOf(cn); progress(); return; }
         tau = c.duration;
       }
-    } else if (tau >= c.duration - XF * rate && clipAt(n)) { startXf(n, false); return step(0); }
+    } else if (tau >= c.duration - XFT * rate && clipAt(n)) { startXf(n, false); return step(0); }
     tau = Math.min(tau, c.duration);
     // Im Dunkel bzw. in der Wolke vor dem direkt anschließenden Motiv rahmt die Kamera schon dieses (Runde 5, Marc: der
     // Bokkenrijders-Schriftzug kam „von oben reingeschwebt“, weil die Kamera erst mit dem Aufleuchten nachzog; in der
@@ -513,6 +530,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     // Anfang des dunklen Vorlaufs (scene.gaps[0] = Aufbau aus dem Dunkel bzw. der Wolke)
     const first = await get(0, true), lead = (scenes[0].gaps ?? []).find(([a]) => a === 0);
     tau = lead ? Math.max(0, Math.min(first.duration, lead[1]) - 0.6 * BASE * (scenes[0].speed ?? 1)) : 0;
+    // Mit Highlight-Takt: gut eine Drittelsekunde vor dem ersten Motiv (Marc zur NFL: die langsame Wolke am Anfang rauslassen)
+    // (NFL: der erste Ausschnitt ist nur Wolke vor dem Hufeisen, dann beginnt die Show an seinem Ende)
+    if (paced) { const motif = paceOf(0).find((x) => x.kind !== 'dark'), at = motif ? motif.a : first.duration; tau = Math.max(0, at - 0.35 * rateOf(0, Math.max(0, at - 0.01))); }
+    rate = rateOf(0, tau);
     sample(first, tau, M); lit.set(M); aim = targetOf(first); glide(0); enter(0); draw();
   }
   run();
