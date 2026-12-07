@@ -6,7 +6,7 @@ sections:
   - type: landingHero
     kicker: Droneshow voor reclame en marketing
     headline: Maak de *hemel* tot jullie product­ambassadeur
-    text: "Niemand kan om jullie logo heen: met de ervaring van meer dan 150 droneshows voor start-ups, mkb-bedrijven en wereldconcerns bouwen we choreografieën die harten en kassa's vullen."
+    text: "Niemand kan om jullie logo heen: met de ervaring van meer dan 150 droneshows voor start-ups, mkb-bedrijven en wereldconcerns bouwen we choreografieën die harten vullen."
     cta:
       label: Show aanvragen
       href: "#anfrage"
@@ -191,7 +191,7 @@ sections:
         icon: cpu
         _key: k_af05b8945c8be9debc06
       - title: Muziek
-        text: Laat de drones dansen op jullie playlist.
+        text: "Jullie playlist, jullie soundlogo of een eigen compositie: de drones dansen erop."
         icon: music
         _key: k_6fde2934223b459a104b
       - title: Promotiemateriaal
@@ -393,12 +393,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: c092d7c62988dd28c8c939e7238807dbbc86e1365bd1762c18588f7f140508b7
+translationSourceHash: cf7bef31aec28817f804e7589a0acfa136d884547fe14ea2a675afe835126370
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: c092d7c62988dd28c8c939e7238807dbbc86e1365bd1762c18588f7f140508b7
+  sourceFingerprint: cf7bef31aec28817f804e7589a0acfa136d884547fe14ea2a675afe835126370
   fields:
     - address: /description
       sourceFingerprint: 3880c3d9feca41ff29e2bc0843896c52b8bd46af149caf0ba22a44fe54577c95
@@ -821,8 +821,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_6fde2934223b459a104b/text
-      sourceFingerprint: c50112f28786f2e9b0541277f16d4c789146850efc569213b66bd34fb5f194fb
-      targetFingerprint: 0237be82098f2ce724f3d4056aa9ddead18ce7e6aa22c58d0a4ff10877a76d94
+      sourceFingerprint: 66cdc0f5af217f4c79e15b4b296288f53ba960156547a3946dd1a1d2a4610be0
+      targetFingerprint: 23905d9625e49a7ac9e267317ed5e9e310bfb25d474dc63feefbb971a38743df
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_6fde2934223b459a104b/title
       sourceFingerprint: c39095d2751b9ebd1cc6d7f828894ee219fadb282b86dfae2be07948821c84d0
@@ -1161,8 +1161,8 @@ translationEvidence:
       targetFingerprint: d565d5bf27bfc6003a71f0677e9449fbefea929baa8c3ade457cd15c9fdedc66
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/text
-      sourceFingerprint: c1766c3122137abe6d5aa1ac48a43b9f03fa011be9f9ddea8106e4e30a8392bb
-      targetFingerprint: 475d005f2d362d00ba2cf08e5c8a093f7cd59c43ff67056731f40a8198a47e8c
+      sourceFingerprint: 028e44d547cd2cf1279a0b8e8baa2b0efe140cc94272907867452a112309a8f1
+      targetFingerprint: 058d535c04cdb50c1074cef286163c22075e1273c1ce39e88e551194b7d19fc6
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/videoLabel
       sourceFingerprint: 864ff7984b36319399b5d2cdb3d2f5d2a39d5518a664e22106cbc6cf76d4043d

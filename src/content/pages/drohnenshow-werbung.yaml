@@ -9,7 +9,7 @@ sections:
     kicker: Drohnenshow für Werbung und Marketing
     # weicher Trennstrich: das Wort ist breiter als die Textspalte des Heros (1440 px); „Himmel“ im Logoverlauf
     headline: "Macht den *Himmel* zu eurem Produkt­botschafter"
-    text: "An eurem Logo kommt niemand vorbei: Mit der Erfahrung von über 150 Drohnenshows für Start-ups, KMUs und Weltkonzerne bauen wir Choreografien, die Herzen und Konto füllen."
+    text: "An eurem Logo kommt niemand vorbei: Mit der Erfahrung von über 150 Drohnenshows für Start-ups, KMUs und Weltkonzerne bauen wir Choreografien, die Herzen füllen."
     cta: { label: Show anfragen, href: "#anfrage" }
     secondary: { label: "☎︎ {{contact.phone.international}}", href: "{{contact.phone.href}}" }
     video: ford
@@ -90,7 +90,7 @@ sections:
     surface: alt
     steps:
       - { icon: cpu, title: Technik, text: "Wir stellen Hardware, Software und Lichtdrohnen.", "_key": "k_af05b8945c8be9debc06" }
-      - { icon: music, title: Musik, text: Lasst die Drohnen zu eurer Playlist tanzen., "_key": "k_6fde2934223b459a104b" }
+      - { icon: music, title: Musik, text: "Eure Playlist, euer Soundlogo oder eine eigene Komposition: Die Drohnen tanzen dazu.", "_key": "k_6fde2934223b459a104b" }
       - { icon: camera, title: Werbematerial, text: Auf Wunsch kreieren wir Fotos und Filmaufnahmen., "_key": "k_b70646235e480f243d27" }
       - { icon: file-badge, title: Genehmigungen, text: Wir übernehmen die komplette Bürokratie., "_key": "k_a6468dcb0adc9a4e3750" }
       - { icon: shield-check, title: Sicherheit, text: "LBA- und EASA-zertifiziert, Haftpflicht bis 1,3 Mio. Euro.", "_key": "k_9730a94aee3b6c9a4cd7" }
