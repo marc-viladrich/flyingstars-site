@@ -30,7 +30,7 @@ type Orb = keyof typeof ORB_SHAPES;
  *  der Frühlingsshow (Runde 8; bis Runde 7 der Drachenkopf aus dem Konfigurator). */
 /** story: die Art 3D+ im Himmelsfenster des Formulars, eine kleine Show-Folge (folge.js, Variante form); der Schwarm selbst
  *  zeigt dafür den Torus des Pakets (Anflug, Laden, reduzierte Bewegung). */
-type Spec = { motif: string; budget?: number } | { figure: 'bokkenrijders' } | { text: string; count: number } | { burst: true } | { logo: number } | { orb: Orb; n: number; color: number[] } | { story: true } | { led: true } | { seq: Spec[]; once?: boolean };
+type Spec = { motif: string; budget?: number } | { figure: 'bokkenrijders' | 'statia-oranjestad' } | { text: string; count: number } | { burst: true } | { logo: number } | { orb: Orb; n: number; color: number[] } | { story: true } | { led: true } | { seq: Spec[]; once?: boolean };
 type Box = { x: number; y: number; w: number; h: number };
 type Place = 'head' | 'form';
 type React = (slot: Slot, on: (spec: Spec) => void) => void;
@@ -198,14 +198,16 @@ async function build(spec: Spec, id: string): Promise<Scene> {
   if ('story' in spec) return load(storyTorus());
   if ('led' in spec) return (await ledLoad()).face;
   if ('figure' in spec) {
-    // Kundenformation aus einer echten Show (Maske der Bokkenrijders, 600 Punkte, räumlich), gleichmäßig auf den Schwarm
-    // ausgedünnt wie in der Show-Folge (show-scenes.js → devil). Steht ruhig; Tiefe zeigt sich im Blickwinkel beim Scrollen.
+    // Kundenformation aus einer echten Show, gleichmäßig auf den Schwarm ausgedünnt wie in der Show-Folge. Räumliche Formationen
+    // (Maske der Bokkenrijders, 600 Punkte) stehen in Dreiviertelansicht mit Schwenk; flache Bilder aus der Publikumsperspektive
+    // (Wal mit Fontäne aus Statia, 702 Punkte, Szene s05) stehen wie ein 2D-Katalogmotiv.
     const r = await fetch(`/media/projekte/${spec.figure}/formation.json`);
     if (!r.ok) throw new Error(`Formation ${spec.figure}: HTTP ${r.status}`);
     const d = (await r.json()) as { dots: number[][] };
     const raw = (evenSubset(d.dots.map(([x, y, cr, cg, cb, , z]) => [x, y, z ?? 0, cr, cg, cb]), N) as number[][]);
     // Dreiviertelansicht mit langsamem Schwenk (Marc, 18.11.: „größer und eingedrehter, damit man sie besser erkennt“)
-    return finish(id, raw, (i) => (raw[i][3] + raw[i][4] + raw[i][5] === 0 ? [70, 70, 70] : lit(raw[i][3], raw[i][4], raw[i][5])), { pose: { yaw: 0.38, pitch: 0, amp: 0.22, period: 9 } });
+    const deep = raw.some((p) => p[2] !== 0);
+    return finish(id, raw, (i) => (raw[i][3] + raw[i][4] + raw[i][5] === 0 ? [70, 70, 70] : lit(raw[i][3], raw[i][4], raw[i][5])), deep ? { pose: { yaw: 0.38, pitch: 0, amp: 0.22, period: 9 } } : {});
   }
   const m = MOTIFS[spec.motif];
   if (!m) throw new Error(`Katalogmotiv ${spec.motif} fehlt`);
@@ -965,8 +967,9 @@ function plan(): SlotDef[] {
     { sel: '#anlaesse', place: 'head', deskOnly: true, spec: { motif: 'anstossen' }, react: anlaesse },
     // Show-Folge: Blüte, dann SPARK → HORIZON → ODYSSEY in Runden (folge.js); stehend (Pause, reduzierte Bewegung) der Stern
     { sel: '#warum-drohnen', place: 'head', folge: true, spec: { burst: true }, then: { motif: 'stern', budget: N } },
-    // Referenzen: die Maske aus der Bokkenrijders-Show (erstes Referenzbild), statt der Galaxie (Marc, 18.11.: Spirale „zu lame“)
-    { sel: '#projekte', place: 'head', deskOnly: true, spec: { figure: 'bokkenrijders' }, up: 190, tall: 440, max: 540 },
+    // Referenzen: der Wal mit Fontäne aus der Karibik-Show in Statia (Marc, 07.12.: statt der Teufelsmaske der Bokkenrijders;
+    // davor 18.11. die Maske statt der Galaxie, Spirale „zu lame“)
+    { sel: '#projekte', place: 'head', deskOnly: true, spec: { figure: 'statia-oranjestad' }, up: 190, tall: 440, max: 540 },
     { sel: '#preise', place: 'head', spec: priceSpec, react: packs, when: priceRoom },
     { sel: '#ueber', place: 'head', deskOnly: true, spec: { motif: 'smiley' } },
     FORM,
