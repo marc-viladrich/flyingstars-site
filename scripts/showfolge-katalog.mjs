@@ -16,7 +16,7 @@ const SHOWS = {
   'hochzeit-recklinghausen': { n: 150, scenes: [
     // Reihenfolge wie im Showfilm (YouTube-Storyboard WRoA4dbs88w, 07.12.2026): Brautpaar im Herz, Namen, Unendlich-Zeichen,
     // Ringe mit Diamant, zwei Blüten, Ballons, Gläser. Ausgelassen: Herz mit Pfeil, zwei Tauben, Feuerwerk (kein Katalogmotiv,
-    // kein scharfes Bild). Brautpaar und Ringe: Lichtpunkte aus den Fotos der Show (38-hochzeit-recklinghausen/foto-punkte.py)
+    // kein scharfes Bild). Brautpaar und Ringe: Lichtpunkte aus den Fotos der Show (39-hochzeit-recklinghausen/foto-punkte.py)
     { id: 'h01', points: 'brautpaar-herz', duration: 8, still: 3 },
     // Namen ohne Schmuck: Paket SPARK schreibt nur die Schrift, mit allen Drohnen. Im Film Schreibschrift auf drei Zeilen; die
     // Schreibschrift des Konfigurators ist bei 150 Drohnen (~10 je Buchstabe) unlesbar, die Einstrich-Druckschrift nicht
