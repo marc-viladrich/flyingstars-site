@@ -889,7 +889,8 @@ html.motion-paused .rec::before { animation: none; }
 /* Nachhaltigkeit: Konturschrift für „Kein Rauch.“ wie im Prototyp, auch bei der Rauch-Zahl in der Scrollstory */
 .eco-title span.o { color: transparent; -webkit-text-stroke: 1.5px var(--ink-bright); }
 /* Vier Punkte unter der Scrollstory, im selben Vierer-Raster wie die Zahlen, große Icons in Orange */
-.eco-pillars { list-style: none; margin: clamp(var(--space-12), 6vw, var(--space-20)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-9) clamp(var(--space-5), 3vw, var(--space-11)); }
+/* D01 (07.12.2026): Spalten nach Inhalt, Restraum gleich verteilt → gleiche sichtbare Abstände zwischen den vier Blöcken */
+.eco-pillars { list-style: none; margin: clamp(var(--space-12), 6vw, var(--space-20)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, max-content)); justify-content: space-between; gap: var(--space-9) clamp(var(--space-5), 3vw, var(--space-11)); }
 @media (--nav-collapsed) { .eco-pillars { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 35em) { .eco-pillars { grid-template-columns: 1fr; } }
 

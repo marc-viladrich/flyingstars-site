@@ -408,7 +408,9 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
   .st-download :global(.ico) { width: 1.125rem; height: 1.125rem; flex: 0 0 auto; }
   /* Zulassungen als ruhige Logo-Reihe unter Text und Karte */
   .st-proof { margin-top: clamp(var(--space-9), 4.5vw, var(--space-14)); padding-top: clamp(var(--space-6), 3vw, var(--space-9)); border-top: 1px solid var(--line); }
-  .st-proof :global(.quality ul) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* D01 (07.12.2026): Spalten nach Inhalt, Restraum gleich verteilt, damit die sichtbaren Abstände zwischen LBA, EASA und
+     naturstrom gleich sind (bei gleich breiten Spalten hingen sie von der Textlänge ab) */
+  .st-proof :global(.quality ul) { grid-template-columns: repeat(3, minmax(0, max-content)); justify-content: space-between; }
   .st-safeguards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); margin-top: clamp(var(--space-10), 5vw, var(--space-18)); padding-block: var(--space-8); border-block: 1px solid var(--line); }
   @media (prefers-reduced-motion: reduce) { .ly, .ly-drones, .dr, .dr *, .pp, .zone, .zone *, .st-num, .st-lbl, .st-tips li { transition: none !important; animation: none !important; } }
   @media (max-width: 60em) {

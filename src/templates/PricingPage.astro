@@ -38,7 +38,7 @@ const included = [
 ].map(([, icon, title, text]) => ({ icon, title, text }));
 const facts = [
   { value: startingPrice(SHOW_PACKAGES.SPARK.price, locale), label: t('preise.factNet') },
-  { value: `${number(DRONES_MIN)}–${number(DRONES_MAX)}`, label: t('preise.factDrones') },
+  { value: `${number(DRONES_MIN)}–${number(DRONES_MAX)}+`, label: t('preise.factDrones') },
   { value: '10 %', label: t('preise.factEarly') },
 ];
 const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3')]].map(([icon, text]) => ({ icon, text }));
