@@ -36,7 +36,10 @@ type Place = 'head' | 'form';
 type React = (slot: Slot, on: (spec: Spec) => void) => void;
 /** pose: feste Ansicht eines räumlichen Bilds (Drehung yaw, Neigung pitch in rad) mit sanftem Hin-und-her-Schwenk (amp, period s). */
 /** orb: dreht sich wie die Figur auf den Paketkarten (orbView: erst um die Hochachse, dann geneigt), Tiefe als Licht. */
-interface Scene { id: string; n: number; pts: Float32Array; col: Uint8Array; rank: Float32Array; ax: number; ay: number; turn: boolean; pose?: { yaw: number; pitch: number; amp: number; period: number }; orb?: Orb }
+/** anim: Bewegungsschleife aus einer echten Showspur (Wal mit Fontäne, formation.json → anim). pos: je Bild und Drohne x, y im
+ *  Raum von pts; a: Licht je Bild und Drohne (0–1); cur/lit: aktuelles Bild, in aim() je Frame gefüllt. */
+interface Anim { from: number; a0: number; b0: number; blend: number; fps: number; speed: number; frames: number; pos: Float32Array; a: Float32Array; cur: Float32Array; lit: Float32Array }
+interface Scene { id: string; n: number; pts: Float32Array; col: Uint8Array; rank: Float32Array; ax: number; ay: number; turn: boolean; pose?: { yaw: number; pitch: number; amp: number; period: number }; orb?: Orb; anim?: Anim }
 /** Eine Bühne. up/tall: die Bühne darf bis up px über den Kopf wachsen (unten bündig mit dem Kopf), höchstens tall px hoch. deskOnly: spielt nur ab 900 px Breite. then: einmal je Besuch wird aus spec dieses Bild (Feuerwerk → Stern).
  *  when: spielt nur, wenn die Section es zulässt (z. B. keine eigene Formation darin). max: größte Bildbreite in px (kleines Motiv). */
 interface SlotDef { sel: string; place: Place; spec: Spec | ((host: HTMLElement) => Spec); deskOnly?: boolean; then?: Spec; react?: React; when?: (host: HTMLElement) => boolean; max?: number; folge?: boolean; up?: number; tall?: number }
@@ -124,6 +127,40 @@ function finish(id: string, raw: number[][], colors: (i: number, x: number) => n
   const rank = lightOrder(raw.map((p) => ({ x: (p[0] - cx) / half, y: -(p[1] - cy) / half })));
   return { id, n, pts, col, rank, ax: (x1 - x0) / 2 / half, ay: (y1 - y0) / 2 / half, turn: false, ...extra };
 }
+/** Bewegungsschleife einer Figur (tools: formation.json → anim, je Drohne differenzkodiert ×1000 im Raum der dots). */
+interface AnimData { from: number; loop: [number, number]; blend: number; fps: number; speed: number; n: number; frames: number; x: number[]; y: number[]; a: number[] }
+function animOf(d: AnimData, raw: number[][]): Anim {
+  // dieselbe Normierung wie finish()
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of raw) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, half = Math.max(x1 - x0, y1 - y0, 1e-6) / 2, F = d.frames, n = d.n;
+  const pos = new Float32Array(F * n * 2), a = new Float32Array(F * n);
+  for (let i = 0; i < n; i++) {
+    let x = 0, y = 0;
+    for (let f = 0; f < F; f++) {
+      const k = i * F + f; x += d.x[k]; y += d.y[k];
+      pos[(f * n + i) * 2] = (x / 1000 - cx) / half; pos[(f * n + i) * 2 + 1] = (y / 1000 - cy) / half; a[f * n + i] = d.a[k] / 9;
+    }
+  }
+  return { from: d.from, a0: d.loop[0], b0: d.loop[1], blend: d.blend, fps: d.fps, speed: d.speed, frames: F, pos, a, cur: new Float32Array(n * 3), lit: new Float32Array(n).fill(1) };
+}
+/** Bild der Schleife zur Zeit T (s): Clipzeit läuft von a0 bis b0, die letzten blend s blenden in die Zeit vor a0 über. */
+function animAt(an: Anim, sc: Scene, T: number) {
+  const n = sc.n, L = an.b0 - an.a0, tau = an.a0 + ((T * an.speed) % L + L) % L;
+  const w = smoothstep((tau - (an.b0 - an.blend)) / an.blend);
+  const at = (t: number, i: number, out: number[]) => {
+    const u = clamp((t - an.from) * an.fps, 0, an.frames - 1), f = Math.min(an.frames - 2, Math.floor(u)), r = u - f, p = (f * n + i) * 2, q = p + n * 2;
+    out[0] = an.pos[p] + (an.pos[q] - an.pos[p]) * r; out[1] = an.pos[p + 1] + (an.pos[q + 1] - an.pos[p + 1]) * r;
+    out[2] = an.a[f * n + i] + (an.a[(f + 1) * n + i] - an.a[f * n + i]) * r;
+  };
+  const A = [0, 0, 0], B = [0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    at(tau, i, A);
+    if (w > 0) { at(tau - L, i, B); for (let k = 0; k < 3; k++) A[k] += (B[k] - A[k]) * w; }
+    an.cur[i * 3] = A[0]; an.cur[i * 3 + 1] = A[1]; an.cur[i * 3 + 2] = sc.pts[i * 3 + 2]; an.lit[i] = A[2];
+  }
+}
+const smoothstep = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 /** Dunkle Katalogfarben (Braun, Dunkelgrün) hell genug für den Bildschirm; der Farbton bleibt. */
 function lit(r: number, g: number, b: number): number[] {
   const m = Math.max(r, g, b); if (m === 0) return [237, 230, 218];
@@ -203,11 +240,14 @@ async function build(spec: Spec, id: string): Promise<Scene> {
     // (Wal mit Fontäne aus Statia, 702 Punkte, Szene s05) stehen wie ein 2D-Katalogmotiv.
     const r = await fetch(`/media/projekte/${spec.figure}/formation.json`);
     if (!r.ok) throw new Error(`Formation ${spec.figure}: HTTP ${r.status}`);
-    const d = (await r.json()) as { dots: number[][] };
+    const d = (await r.json()) as { dots: number[][]; anim?: AnimData };
     const raw = (evenSubset(d.dots.map(([x, y, cr, cg, cb, , z]) => [x, y, z ?? 0, cr, cg, cb]), N) as number[][]);
     // Dreiviertelansicht mit langsamem Schwenk (Marc, 18.11.: „größer und eingedrehter, damit man sie besser erkennt“)
     const deep = raw.some((p) => p[2] !== 0);
-    return finish(id, raw, (i) => (raw[i][3] + raw[i][4] + raw[i][5] === 0 ? [70, 70, 70] : lit(raw[i][3], raw[i][4], raw[i][5])), deep ? { pose: { yaw: 0.38, pitch: 0, amp: 0.22, period: 9 } } : {});
+    const sc = finish(id, raw, (i) => (raw[i][3] + raw[i][4] + raw[i][5] === 0 ? [70, 70, 70] : lit(raw[i][3], raw[i][4], raw[i][5])), deep ? { pose: { yaw: 0.38, pitch: 0, amp: 0.22, period: 9 } } : {});
+    // Marc, 07.12.2026: der Wal bewegt sich und die Fontäne kommt raus. Das Standbild (pts) bleibt das Bild mit Fontäne.
+    if (d.anim && d.anim.n === raw.length) sc.anim = animOf(d.anim, raw);
+    return sc;
   }
   const m = MOTIFS[spec.motif];
   if (!m) throw new Error(`Katalogmotiv ${spec.motif} fehlt`);
@@ -607,8 +647,11 @@ class Himmel {
       }
       return;
     }
+    const an = sc.anim && !stop ? sc.anim : null;
+    if (an) animAt(an, sc, performance.now() / 1000);
+    const P = an ? an.cur : sc.pts;
     for (let i = 0; i < N; i++) {
-      const j = (i < sc.n ? i : i % sc.n) * 3, X = sc.pts[j], Y0 = sc.pts[j + 1], Z0 = sc.pts[j + 2], Y = Y0 * pc - Z0 * ps, Z = Y0 * ps + Z0 * pc;
+      const j = (i < sc.n ? i : i % sc.n) * 3, X = P[j], Y0 = P[j + 1], Z0 = P[j + 2], Y = Y0 * pc - Z0 * ps, Z = Y0 * ps + Z0 * pc;
       const xr = X * c + Z * s, zr = -X * s + Z * c, p = 1 / (1 - zr * 0.16);
       this.tx[i] = cx + xr * S * p; this.ty[i] = cy - Y * S * p; this.tz[i] = zr;
     }
@@ -765,6 +808,8 @@ class Himmel {
         // Augen der Maske glühen wie in der Show (show-scenes.js → devilBeat), sanft pulsierend
         if (sc.pose && i < sc.n) { const q = i * 3; if (sc.col[q] > 200 && sc.col[q + 1] > 100 && sc.col[q + 2] < 160) bright = 1.35 + 0.35 * Math.abs(Math.sin(T * 1.5)); }
       }
+      // Bewegungsschleife: die Drohnen der Fontäne leuchten nur, solange sie in der Show leuchten
+      if (sc.anim && i < sc.n && !still()) bright *= sc.anim.lit[i];
       this.b[i] = bright;
     }
     this.draw(sc, flying ? u : 1);
@@ -776,7 +821,7 @@ class Himmel {
     // in Bewegung, solange der Zeiger nahe ist oder eine Drohne noch zurückschwingt
     if (P && P.x > slot.box.x - 120 && P.x < slot.box.x + slot.box.w + 120 && P.y > slot.box.y - 120 && P.y < slot.box.y + slot.box.h + 120) busy = true;
     if (stir > 0.05) busy = true;
-    if (!busy) busy = sc.turn || !!sc.pose || !!sc.orb || (wave > -0.3 && wave < 1.35) || (!!sq && !done) || (!!slot.def.then && !slot.turned);
+    if (!busy) busy = sc.turn || !!sc.pose || !!sc.orb || !!sc.anim || (wave > -0.3 && wave < 1.35) || (!!sq && !done) || (!!slot.def.then && !slot.turned);
     if (busy) this.kick(); else { const wait = (9 - (since % 9)) * 1000; setTimeout(() => this.kick(), Math.min(wait, 9000)); }
   }
 
