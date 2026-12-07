@@ -634,11 +634,6 @@
     "en": "The show on video.",
     "nl": "De show op video."
   },
-  "case.clipNote": {
-    "de": "Originalaufnahme der Show, ohne Ton.",
-    "en": "Original footage of the show, without sound.",
-    "nl": "Originele opname van de show, zonder geluid."
-  },
   "youtube.play": {
     "de": "Video abspielen",
     "en": "Play video",

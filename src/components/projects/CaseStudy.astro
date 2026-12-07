@@ -111,7 +111,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
   {data.sequence && sequenceAll && <script type="application/json" data-seq-index={data.sequence.src} set:html={JSON.stringify(sequenceAll)}></script>}
 
   {film && <section class="c-film" aria-labelledby="film-h"><SectionHead variant="contents" headline={t('case.filmHeading')} id="film-h" /><YouTubeEmbed id={film.id!} title={`${data.name}: ${film.link.label}`} poster={still} /></section>}
-  {clip && <section class="c-film" aria-labelledby="film-h"><SectionHead variant="contents" headline={t('case.clipHeading')} id="film-h" /><div class="c-clip"><video src={clip} poster={clipPoster?.src} width={clipPoster?.width} height={clipPoster?.height} controls preload="none" playsinline aria-label={`${data.name}: ${t('case.clipNote')}`}></video><p class="c-clip-note">{t('case.clipNote')}</p></div></section>}
+  {clip && <section class="c-film" aria-labelledby="film-h"><SectionHead variant="contents" headline={t('case.clipHeading')} id="film-h" /><div class="c-clip"><video src={clip} poster={clipPoster?.src} width={clipPoster?.width} height={clipPoster?.height} controls preload="none" playsinline aria-label={`${data.name}: ${t('case.clipHeading')}`}></video></div></section>}
 
   <section class="c-figures" data-figures={figures.length} data-run-in={runIn ? '' : undefined} aria-label={t('casestudy.inNumbers')} style={`--num-chars:${numChars}`}>
     <FactList variant="numbers" items={figures} />

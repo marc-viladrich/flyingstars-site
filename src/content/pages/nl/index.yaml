@@ -364,7 +364,7 @@ sections:
         kicker: Goed doel – Berlijn – 150 drones
         _key: k_2e558b9c482302e73d70
       - ref: hochzeit-recklinghausen
-        title: "Bruiloft: Veronika & Felix"
+        title: Bruiloft in Recklinghausen
         kicker: Privé – Recklinghausen – 150 drones
         _key: k_919446ff3fbd624a8349
       - ref: exploring-reinvented-der-neue-ford-explorer
@@ -521,12 +521,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: ae77a6fab7c156a89fc387862970e8afc1759272a64d057e364eb1051e1e28ce
+translationSourceHash: 59b3ff6dd5502a406d7dc7fc564857bdf2971cbf53e735032d1ade810f63ee27
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: ae77a6fab7c156a89fc387862970e8afc1759272a64d057e364eb1051e1e28ce
+  sourceFingerprint: 59b3ff6dd5502a406d7dc7fc564857bdf2971cbf53e735032d1ade810f63ee27
   fields:
     - address: /description
       sourceFingerprint: c6056c3c8a7ed0449ff867adbdaab5ff71f80ad716a5ff13038cdea2e9e4a9db
@@ -1457,8 +1457,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c25f10c971a03e70f6ba/cards/@k_919446ff3fbd624a8349/title
-      sourceFingerprint: 10df86923c53d30d95d6498529f8463aade0fddb0eead0b72b008447fa76b4f5
-      targetFingerprint: b6836e67418554a329997f1fe9928e23e91d2b9ac728cf60aa95a7af2c86f517
+      sourceFingerprint: 8ae1679b3867f60e867e352374bf8bb0a123f885f2523c1a09b7783b7ac1c9c6
+      targetFingerprint: 88de66b8e3b773fbcdb518e29309a13c5f633b93b1e12d6281a2a6a6eb0c8519
       status: reviewed
     - address: /sections/@k_c25f10c971a03e70f6ba/cards/@k_ef262c704d79d8f32e03/kicker
       sourceFingerprint: 168d8ee9d09aa9267a8477a3f1a91f959503cb4e5fb5d3d65b305b794115a684

@@ -162,7 +162,7 @@ sections:
       - { ref: musikalischer-teaser-bokkenrijders, title: "Bokkenrijders: 20 Musicals", kicker: Konzert – Maastricht – 600 Drohnen, "_key": "k_2ef60090e51cf375bec9" }
       - { ref: eon-hamburg, title: "E.ON: The Future is Now", kicker: Marketing – Hamburg – 500 Drohnen, "_key": "k_ef262c704d79d8f32e03" }
       - { ref: boellerciao, title: "Deutsche Umwelthilfe: #BÖLLERCIAO", kicker: Guter Zweck – Berlin – 150 Drohnen, "_key": "k_2e558b9c482302e73d70" }
-      - { ref: hochzeit-recklinghausen, title: "Hochzeit: Veronika & Felix", kicker: Privat – Recklinghausen – 150 Drohnen, "_key": "k_919446ff3fbd624a8349" }
+      - { ref: hochzeit-recklinghausen, title: Hochzeit in Recklinghausen, kicker: Privat – Recklinghausen – 150 Drohnen, "_key": "k_919446ff3fbd624a8349" }
       - { ref: exploring-reinvented-der-neue-ford-explorer, title: "Ford: Exploring Reinvented", kicker: Marketing – Köln – 350 Drohnen, "_key": "k_728285b99bc8bfcc3264" }
       - { ref: nfl-berlin-game, title: "NFL: Berlin Game", kicker: Sport – Berlin – 300 Drohnen, "_key": "k_0ef2d7cdd80a2a4b9f1a" }
     cta: { label: Entdeckt mehr, href: /referenzen/ }
