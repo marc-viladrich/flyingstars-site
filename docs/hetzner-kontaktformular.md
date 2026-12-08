@@ -43,4 +43,11 @@ node --test scripts/contact-php.test.mjs    # PHP gegen Pages Function
 for f in public/api/contact.php public/api/_lib/*.php; do php -l "$f"; done
 ```
 
-Echter Versand auf dem Host am 08.12.2026: Testverzeichnis `~/public_html/_probe-contact/`, Konfiguration mit Cloudflares Turnstile-Testschlüsseln und Marcs Testpostfach, beide Mails per SMTP angenommen (Bericht im Hub-Ordner `freelance/clients/flyingstars/39-hetzner-cicd-2026-12-08/`).
+Echter Versand auf dem Host am 08.12.2026: Endpoint, Bibliotheken und Mailbilder in `~/public_html/_probe-contact/`, angesprochen über `/usr/local/php84/bin/php-cgi` mit CGI-Umgebung und multipart-Body wie vom Formularskript (mit SVG-Logo und kommagetrennten Extras). Per HTTP ging es nicht mehr, weil der Front-Controller seit 15:04 jede Anfrage an flyingstars.art in `_site/current` leitet. Konfiguration aus gopass, Testmodus, Empfänger Marc, Cloudflares Turnstile-Testschlüssel `1x0000000000000000000000000000000AA`.
+
+- Host `flyingstars.art`: 403 `contactAPI.spam`, kein SMTP. Der Testschlüssel meldet `hostname: example.com`; die Hostname-Bindung greift.
+- Host `example.com`: 200 `state: sent`, Team- und Bestätigungsmail (53 KB / 450 KB) über smtp.ionos.de:587, STARTTLS mit TLS 1.3, AUTH PLAIN, beide mit 250 angenommen.
+
+Der erste echte HTTP-Aufruf folgt mit dem ersten Release, das `api/contact.php` enthält (Umschreibung `/api/contact` → `/api/contact.php` in der Release-`.htaccess`).
+
+**Stand der Host-Konfiguration nach dem Test:** Testmodus, `CONTACT_TO` = Marc, Turnstile-Testschlüssel. Vor dem Launch `CONTACT_TO`, `CONTACT_TEST_MODE` und `TURNSTILE_SECRET` auf die echten Werte setzen.
