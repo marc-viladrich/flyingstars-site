@@ -56,7 +56,7 @@ Echter Versand auf dem Host am 08.12.2026: Endpoint, Bibliotheken und Mailbilder
 
 Der erste echte HTTP-Aufruf folgt mit dem ersten Release, das `api/contact.php` enthält (Umschreibung `/api/contact` → `/api/contact.php` in der Release-`.htaccess`).
 
-**Stand der Host-Konfiguration (08.12.2026):** `contact.php` und `contact.preview.php` sind identisch: Testmodus, `CONTACT_TO` = Marc, Turnstile-Testschlüssel. `contact.preview.php` bleibt so.
+**Stand der Host-Konfiguration (08.12.2026, abends):** `contact.php`: Testmodus, `CONTACT_TO` = Marc, Turnstile-Testschlüssel. `contact.preview.php`: Testmodus, `CONTACT_TO` = Marc, **echtes** Turnstile-Secret aus gopass. Der Testschlüssel meldet `hostname: example.com` und scheitert deshalb an der Hostname-Bindung (403 `contactAPI.spam`); das Widget „FlyingStars Kontaktformular“ (Modus managed, `appearance: interaction-only`) erlaubt `flyingstars.art` samt Subdomains, also auch `preview.`. Automatisierte Browser bekommen die Checkbox zu sehen; ein echter Versand auf der Preview lässt sich deshalb nur von Hand prüfen.
 
 **Zum Launch nur in `contact.php` ändern** (Werte aus gopass, nie auf der Kommandozeile ausgeben):
 
