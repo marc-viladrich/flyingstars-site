@@ -606,7 +606,7 @@ const WAPPEN = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"
 // Der Live-Konverter ist raus. Im Anlass „Logo“ zeigt der Himmel 48 geprüfte Logos der Reihe nach (logo-showcase.mjs);
 // links Zahl, Name, Art, ‹ Pause ›, Filter und Namen; ein eigenes Logo geht als Datei mit der Anfrage
 // (tests/logo-attachment.spec.ts). Daten und Lage jedes Logos prüft src/scripts/logo-showcase.test.mjs ohne Browser.
-const SHOWCASE_START = ['flyingstars', 'fckoeln', 'afdtonne', 'ahk', 'alteoldenburger'];
+const SHOWCASE_START = ['flyingstars', 'fckoeln', 'ahk', 'alteoldenburger', 'amazon'];
 const openShowcase = async (page: Page, query = '?anlass=logo') => {
   await page.goto(`${CFG}${query}#konfigurator`);
   await expect(page.locator('#cfg-showcase')).toBeVisible();
@@ -624,7 +624,7 @@ test('Schaufenster: Direktlinks öffnen den Logo-Anlass, Show-Bedienung tritt zu
     await expect(page.locator('#cfg-sc-badge')).toHaveText('Echte Show');
     await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 69');
     await expect(page.locator('#cfg-sc-chips [data-logo]:not([hidden])')).toHaveCount(69);
-    await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(1);
+    await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(2);
     await expect(page.locator('#cfg-sc-chips [aria-pressed="true"]')).toHaveText('FlyingStars');
     // nur Show-Modus: Drohnenregler, Art, Preis, eigener Text; keine Reste des Konverters
     for (const sel of ['#cfg-drones', '.cfg-art', '.cfg-sum', '#cfg-text', '#cfg-player']) await expect(page.locator(sel)).toBeHidden();
@@ -674,35 +674,35 @@ test('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name 
   await page.locator('#cfg-sc-prev').click();
   await page.locator('#cfg-sc-prev').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'apple');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('31 / 69');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('30 / 69');
 });
 
-test('Schaufenster: Filter Echte Shows, Städte (mit Bremen & Nieheim), Marken; Trennlinie nur in Alle', async ({ page }) => {
+test('Schaufenster: Filter Echte Shows, Städte (mit Nieheim), Marken; Trennlinien nur in Alle', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openShowcase(page);
   const visible = () => page.locator('#cfg-sc-chips [data-logo]:not([hidden])');
-  await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(1);
+  await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(2);
   await page.locator('#cfg-sc-filters label:has([value="city"])').click();
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(0);
   await expect(visible()).toHaveCount(13);
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'berlin');
   await expect(page.locator('#cfg-sc-badge')).toHaveText('Stadt');
   await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 13');
-  await page.locator('#cfg-sc-chips [data-logo="bremen"]').click();
-  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bremen');
-  // Bremen gehört auch zu den echten Shows: der Filterwechsel bleibt auf dem Logo
+  await page.locator('#cfg-sc-chips [data-logo="nieheim"]').click();
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'nieheim');
+  // Nieheim gehört auch zu den echten Shows: der Filterwechsel bleibt auf dem Logo
   await page.locator('#cfg-sc-filters label:has([value="real"])').click();
-  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bremen');
-  await expect(visible()).toHaveCount(28);
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'nieheim');
+  await expect(visible()).toHaveCount(27);
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(0);
   await page.locator('#cfg-sc-filters label:has([value="brand"])').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'adidas');
   await expect(visible()).toHaveCount(30);
   await page.locator('#cfg-sc-filters label:has([value="all"])').click();
   await expect(visible()).toHaveCount(69);
-  await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(1);
+  await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(2);
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'adidas');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('29 / 69');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('28 / 69');
 });
 
 test('Schaufenster: jedes Logo steht mittig auf der Bühne, Luft oben ≈ Luft unten, nichts am Rand', async ({ page }) => {

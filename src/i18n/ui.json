@@ -6142,6 +6142,7 @@
   "logoShowcase.filter.city": {"de":"Städte","en":"Cities","nl":"Steden"},
   "logoShowcase.filter.brand": {"de":"Marken","en":"Brands","nl":"Merken"},
   "logoShowcase.chips": {"de":"Logo wählen","en":"Choose a logo","nl":"Kies een logo"},
+  "logoShowcase.divider.real": {"de":"Echte Shows","en":"Real shows","nl":"Echte shows"},
   "logoShowcase.divider.examples": {"de":"Weitere Beispiele","en":"More examples","nl":"Meer voorbeelden"},
   "logoShowcase.prev": {"de":"Vorheriges Logo","en":"Previous logo","nl":"Vorig logo"},
   "logoShowcase.next": {"de":"Nächstes Logo","en":"Next logo","nl":"Volgend logo"},

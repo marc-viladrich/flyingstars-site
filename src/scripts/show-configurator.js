@@ -824,23 +824,29 @@ if (form) {
   const back = $("#cfg-back"), showcase = $("#cfg-showcase"), scChips = $("#cfg-sc-chips"), scPlay = $("#cfg-sc-play");
   let chipsFor = null, scShown = null, countFrom = 0, countRaf = 0;
   const BADGE = (kind) => (kind === "city" ? message('logoShowcase.badge.city') : kind === "brand" ? message('logoShowcase.badge.brand') : kind === "catalog" ? message('logoShowcase.badge.catalog') : message('logoShowcase.badge.real'));
-  /** Namen zum Anspringen in der aktuellen Filterreihenfolge; in „Alle“ trennt eine feine Linie echte Shows von Beispielen. */
+  /** Namen zum Anspringen in der aktuellen Filterreihenfolge; in „Alle“ gliedern feine Überschriften echte Shows und Beispiele. */
   function drawShowcaseChips(list, mod) {
     const key = `${scFilter}:${list.map((l) => l.id).join(",")}`;
     if (chipsFor !== key) {
       chipsFor = key;
+      const makeDivider = (text, first = false) => {
+        const sep = document.createElement("div");
+        sep.className = first ? "cfg-sc-divider cfg-sc-divider--top" : "cfg-sc-divider";
+        sep.setAttribute("role", "separator");
+        const label = document.createElement("span");
+        label.textContent = text;
+        sep.append(label);
+        return sep;
+      };
       const nodes = [];
       let divided = false;
+      if (scFilter === "all" && list.some((l) => l.category === "real")) {
+        nodes.push(makeDivider(message('logoShowcase.divider.real'), true));
+      }
       for (const l of list) {
         if (scFilter === "all" && !divided && l.category !== "real") {
           divided = true;
-          const sep = document.createElement("div");
-          sep.className = "cfg-sc-divider";
-          sep.setAttribute("role", "separator");
-          const label = document.createElement("span");
-          label.textContent = message('logoShowcase.divider.examples');
-          sep.append(label);
-          nodes.push(sep);
+          nodes.push(makeDivider(message('logoShowcase.divider.examples')));
         }
         const b = document.createElement("button");
         b.type = "button"; b.className = "cfg-sc-chip"; b.dataset.logo = l.id; b.textContent = l.label;

@@ -412,6 +412,7 @@
 .cfg-sc-filters { --chip-height: 2rem; --chip-padding: 0 var(--space-3); --chip-font-size: var(--text-sm); --chips-gap: var(--space-1-5); }
 .cfg-sc-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--space-1-5); margin-top: calc(-1 * var(--space-2)); padding: var(--space-0-5) 0; }
 .cfg-sc-divider { flex: 1 0 100%; display: flex; align-items: center; gap: var(--space-2-5); margin: var(--space-2) 0 var(--space-1); color: var(--faint); font: 500 0.72rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; }
+.cfg-sc-divider--top { margin-top: var(--space-1); }
 .cfg-sc-divider::before, .cfg-sc-divider::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
 .cfg-sc-divider::before { flex: 0 0 0.75rem; }
 .cfg-sc-chip { flex: none; min-height: 1.875rem; padding: 0 var(--space-2-5); border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-label)/1 var(--body); cursor: pointer; transition: color var(--dur-control), border-color var(--dur-control), background-color var(--dur-control); }
