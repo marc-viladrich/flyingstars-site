@@ -141,6 +141,11 @@
    "en": "To the homepage",
    "nl": "Naar de homepage"
   },
+  "contactAPI.tooMany": {
+   "de": "Von eurem Anschluss kamen gerade zu viele Anfragen. Bitte versucht es später erneut oder schreibt direkt per E-Mail.",
+   "en": "Too many enquiries have come from your connection just now. Please try again later or email us directly.",
+   "nl": "Er kwamen zojuist te veel aanvragen van jullie verbinding. Probeer het later opnieuw of mail ons direct."
+  },
   "contactAPI.unconfirmed": {
    "de": "Der Versand konnte nicht bestätigt werden. Bitte kontaktiert uns direkt per E-Mail.",
    "en": "Delivery could not be confirmed. Please contact us directly by email.",

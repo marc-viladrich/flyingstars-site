@@ -7,7 +7,7 @@ Stand 08.12.2026. Launch auf Hetzner Webhosting L am 15.12.2026; bis dahin bleib
 | Datei | Aufgabe |
 | --- | --- |
 | `public/api/contact.php` | Einstieg. Apache schreibt `/api/contact` intern hierher um (Regel in der `.htaccess`, Branch `hetzner/pipeline`); das Formular postet weiter auf `/api/contact`. |
-| `public/api/_lib/*.php` | Logik: `endpoint.php` (Ablauf wie `contact.ts`), `mails.php` (Vorlagen wie `src/server/contact-mails.mjs`), `mime.php`, `smtp.php` (PHP-Streams, 587 STARTTLS / 465 TLS, Zertifikatsprüfung), `logo.php` (Logo-Anhänge), `form.php` (Anfrage, Formulardaten), `data.php`, `util.php` (JavaScript-Semantik: Längen in UTF-16, `trim`, Wahrheitswerte). |
+| `public/api/_lib/*.php` | Logik: `endpoint.php` (Ablauf wie `contact.ts`), `ratelimit.php` (Rate-Limit, nur Hetzner), `mails.php` (Vorlagen wie `src/server/contact-mails.mjs`), `mime.php`, `smtp.php` (PHP-Streams, 587 STARTTLS / 465 TLS, Zertifikatsprüfung), `logo.php` (Logo-Anhänge), `form.php` (Anfrage, Formulardaten), `data.php`, `util.php` (JavaScript-Semantik: Längen in UTF-16, `trim`, Wahrheitswerte). |
 | `public/api/_lib/.htaccess` | `Require all denied`: die Bibliotheken sind nicht direkt aufrufbar. |
 | `public/api/_lib/contact-data.json` | Übersetzungen, Grenzen, Anlässe, Kontaktdaten, Richtpreise, Datumsformate, Mailschrift. Erzeugt von `scripts/contact-php-data.mjs` aus denselben Modulen wie die Pages Function; beim Build schreibt `scripts/contact-php-build.mjs` sie frisch nach `dist/`. Nie von Hand ändern. |
 | `deploy/hetzner/contact.config.example.php` | Vorlage der Konfiguration, ohne Werte. |
@@ -18,7 +18,7 @@ Die Mailbilder (`media/mail/*.png|gif`) liest der Endpoint aus dem ausgelieferte
 
 ## Konfiguration
 
-Datei `/usr/home/gbg9jya/flyingstars/config/contact.php` (Modus 600, außerhalb des Webroots; anderer Pfad über die Umgebungsvariable `FS_CONTACT_CONFIG`). Sie gibt ein Array mit denselben Namen wie die Variablen im Pages-Projekt zurück: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_FROM`, `CONTACT_TO`, `CONTACT_BCC`, `CONTACT_TEST_MODE`, `CONTACT_TEST_COPY`, `SITE_NAME`, `TURNSTILE_SECRET`, `CONTACT_SIGNING_KEY`, dazu optional `SMTP_TRANSCRIPT` (Mitschrift zur Fehlersuche, siehe Vorlage). Fehlt die Datei oder ein Pflichtwert, antwortet der Endpoint wie auf Cloudflare mit `state: 'not-configured'`.
+Datei `/usr/home/gbg9jya/flyingstars/config/contact.php` (Modus 600, außerhalb des Webroots; anderer Pfad über die Umgebungsvariable `FS_CONTACT_CONFIG`). Sie gibt ein Array mit denselben Namen wie die Variablen im Pages-Projekt zurück: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_FROM`, `CONTACT_TO`, `CONTACT_BCC`, `CONTACT_TEST_MODE`, `CONTACT_TEST_COPY`, `SITE_NAME`, `TURNSTILE_SECRET`, `CONTACT_SIGNING_KEY`, dazu optional `SMTP_TRANSCRIPT` (Mitschrift zur Fehlersuche, siehe Vorlage), `CONTACT_RATE_DIR` und `CONTACT_TRUSTED_PROXIES` (Rate-Limit, unten). Fehlt die Datei oder ein Pflichtwert, antwortet der Endpoint wie auf Cloudflare mit `state: 'not-configured'`.
 
 Werte aus gopass, nie über die Kommandozeile ausgeben:
 
@@ -33,13 +33,17 @@ Werte aus gopass, nie über die Kommandozeile ausgeben:
 - Bei `multipart/form-data` (Formularskript) prüft PHP doppelte Felder nur noch eingeschränkt (zusammengefallene Felder sind nicht erkennbar) und die Gesamtgröße über `Content-Length`. Datei- und Feldgrenzen gelten unverändert.
 - Turnstile per curl mit 10 s Zeitlimit statt `fetch`; HMAC mit `hash_hmac` statt WebCrypto (gleiche Signatur, Test wacht).
 - Unerwartete Fehler (Ausnahme im PHP-Code) antworten mit 500 und JSON `contactAPI.unconfirmed`; auf Cloudflare liefert die Plattform dann eine eigene 500-Seite.
-- Kein Rate-Limit auf Hetzner (auf Cloudflare war es als WAF-Regel geplant). Offen.
+- **Rate-Limit** (nur Hetzner; auf Cloudflare war es als WAF-Regel geplant): je Besucher höchstens 5 Versände in 10 Minuten und 20 in 24 Stunden, Anfragen und Herkunftsantworten der Danke-Seite zusammen (die Herkunftsantwort hat kein Turnstile). Gezählt wird erst direkt vor dem Versand, nach allen Prüfungen und nach Turnstile; abgelehnte Versuche zählen nicht. Darüber antwortet der Endpoint mit 429 und `contactAPI.tooMany` im üblichen Fehlerformat (JSON `{ok:false,detail}` oder lesbare Seite), ohne Mail.
+  - Besucher = `REMOTE_ADDR`. Auf Hetzner setzt `mod_remoteip` sie schon auf die echte Besucher-IP (geprüft am 08.12.2026 mit einer Probedatei: `X-Forwarded-For` kommt nicht an, `X-Real-IP` reicht der Proxy ungeprüft vom Browser durch und wird deshalb nie gelesen). Nur wenn `REMOTE_ADDR` in `CONTACT_TRUSTED_PROXIES` steht (kommagetrennt, Standard leer), zählt der letzte Eintrag von `X-Forwarded-For`. IPv6 zählt je /64.
+  - Ablage `CONTACT_RATE_DIR`, Standard `/usr/home/gbg9jya/flyingstars/contact-rate` (zwei Ebenen über der Konfigurationsdatei, außerhalb des Webroots, wird mit Modus 700 angelegt); `off` schaltet das Limit ab. Eine Datei je Besucher mit den Zeitpunkten der letzten 24 Stunden, Name = HMAC-SHA-256 der IP mit einem zufälligen Schlüssel (`.key`, Modus 600), also keine IP im Klartext; `flock` je Datei, verwaiste Dateien räumt der Endpoint gelegentlich selbst weg. Ist die Ablage nicht beschreibbar, bleibt das Formular offen.
+  - Test: `scripts/contact-ratelimit.test.mjs`. Die Pages Function hat kein Gegenstück; der Paritätstest läuft ohne Limit.
 
 ## Prüfen
 
 ```sh
 node scripts/contact-php-data.mjs           # Daten neu erzeugen (nach Änderungen an Texten, Preisen, Anlässen)
 node --test scripts/contact-php.test.mjs    # PHP gegen Pages Function
+node --test scripts/contact-ratelimit.test.mjs  # Rate-Limit
 for f in public/api/contact.php public/api/_lib/*.php; do php -l "$f"; done
 ```
 

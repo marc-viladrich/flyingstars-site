@@ -14,6 +14,7 @@ require_once __DIR__ . '/mime.php';
 require_once __DIR__ . '/smtp.php';
 require_once __DIR__ . '/logo.php';
 require_once __DIR__ . '/form.php';
+require_once __DIR__ . '/ratelimit.php';
 
 const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen', 'budget', 'paket', 'telefon', 'firma', 'ref'];
 const CONTROL = '/[\x{0}-\x{1f}\x{7f}]/u';
@@ -57,6 +58,8 @@ final class Env
         public \Closure $verify,
         /** Millisekunden seit 1970 */
         public \Closure $now,
+        /** fn(): bool  Rate-Limit je Besucher (ratelimit.php): true = senden, false = 429. null = kein Limit */
+        public ?\Closure $admit = null,
     ) {}
 
     public function get(string $key): string
@@ -383,6 +386,8 @@ function deliver_reply(Reply $reply, Env $env, array $mail, ?array $confirmation
 {
     $config = mail_config($env);
     if (!$config) return not_configured($reply);
+    // Zählt Anfragen und Herkunftsantworten (die kein Turnstile haben) erst hier, nach allen Prüfungen.
+    if ($env->admit !== null && !($env->admit)()) return problem($reply, 429, ($reply->t)('contactAPI.tooMany'));
     try {
         ($env->send)($config, site_name($env), $mail);
     } catch (SmtpRejection) {
@@ -474,9 +479,14 @@ function turnstile_verify(string $secret, string $token): ?array
 }
 
 /** Konfiguration außerhalb des Webroots: PHP-Datei, die ein Array mit den Namen der Cloudflare-Variablen zurückgibt. */
+function config_path(): string
+{
+    return getenv('FS_CONTACT_CONFIG') ?: DEFAULT_CONFIG;
+}
+
 function load_config(): array
 {
-    $path = getenv('FS_CONTACT_CONFIG') ?: DEFAULT_CONFIG;
+    $path = config_path();
     if (!is_file($path)) return [];
     $config = (static fn () => include $path)();
     return is_array($config) ? $config : [];
@@ -511,6 +521,7 @@ function main(): void
             function (array $smtp, string $site, array $mail) use ($log) { deliver($smtp, $site, $mail, $log); },
             fn (string $secret, string $token) => turnstile_verify($secret, $token),
             fn () => floor(microtime(true) * 1000),
+            rate_limiter($config, config_path(), $_SERVER),
         );
         emit(handle(request_from_globals(data()['limits']['logoBody']), $env));
     } catch (\Throwable) {

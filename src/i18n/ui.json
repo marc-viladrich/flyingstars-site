@@ -4199,6 +4199,11 @@
     "en": "Invalid date.",
     "nl": "Ongeldige datum."
   },
+  "contactAPI.tooMany": {
+    "de": "Von eurem Anschluss kamen gerade zu viele Anfragen. Bitte versucht es später erneut oder schreibt direkt per E-Mail.",
+    "en": "Too many enquiries have come from your connection just now. Please try again later or email us directly.",
+    "nl": "Er kwamen zojuist te veel aanvragen van jullie verbinding. Probeer het later opnieuw of mail ons direct."
+  },
   "contactAPI.spamUnavailable": {
     "de": "Die Spam-Prüfung ist gerade nicht erreichbar. Bitte versucht es später erneut.",
     "en": "The spam check is currently unavailable. Please try again later.",

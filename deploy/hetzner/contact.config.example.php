@@ -29,4 +29,10 @@ return [
     // Nur zur Fehlersuche: SMTP-Mitschrift ohne Zugangsdaten und Nachrichteninhalt, aber mit Umschlagadressen, an diese
     // Datei anhängen (außerhalb des Webroots). Danach wieder leeren und die Datei löschen.
     'SMTP_TRANSCRIPT' => '',
+    // Rate-Limit (5 Versände in 10 Minuten, 20 am Tag je Besucher): Ablage außerhalb des Webroots; leer = Standard
+    // /usr/home/gbg9jya/flyingstars/contact-rate, 'off' = abgeschaltet
+    'CONTACT_RATE_DIR' => '',
+    // Nur hinter einem eigenen Proxy: dessen IPs (kommagetrennt); dann zählt der letzte X-Forwarded-For-Eintrag.
+    // Auf Hetzner leer lassen, REMOTE_ADDR ist dort schon die Besucher-IP.
+    'CONTACT_TRUSTED_PROXIES' => '',
 ];

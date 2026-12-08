@@ -70,6 +70,8 @@ $env = new Env(
         return $t;
     },
     fn () => (float) $job['now'],
+    // Rate-Limit: Liste der Antworten je Versandversuch (true = senden), fehlt = kein Limit
+    isset($job['admit']) ? function () use (&$job) { return (bool) array_shift($job['admit']); } : null,
 );
 $response = handle($request, $env);
 foreach ($tmp ?? [] as $path) @unlink($path);
