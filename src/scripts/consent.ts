@@ -1,5 +1,5 @@
 import * as CookieConsent from 'vanilla-cookieconsent';
-import { CONSENT_KEY, CONSENT_LIFETIME, DENIED, consentRevision, readConsent, consentSignals, trackingConfig } from '../lib/consent.mjs';
+import { CONSENT_KEY, CONSENT_LIFETIME, DENIED, consentRevision, readConsent, restoreAction, consentSignals, trackingConfig } from '../lib/consent.mjs';
 
 type Choices = { analytics: boolean; marketing: boolean };
 declare global {
@@ -80,7 +80,10 @@ async function initConsent(element: HTMLElement) {
     }
   }
 
+  let reloading = false;
   function reloadWithoutTags() {
+    if (reloading) return; // pageshow and a queued storage event can both ask for it
+    reloading = true;
     if (config.ga) (window as unknown as Record<string, unknown>)[`ga-disable-${config.ga}`] = true;
     removeGoogleCookies();
     // Unload the running Google library. No extra denied ping in the old document.
@@ -288,8 +291,29 @@ async function initConsent(element: HTMLElement) {
     CookieConsent.hide();
     returnFocus?.focus({ preventScroll: true });
   });
+  // Compare the stored decision with the one this document applied. Running tags stop by reload (fail closed); a new
+  // grant boots fresh so the library's in-memory choice matches the record; anything narrower is adopted in place.
+  function syncStored() {
+    const record = stored();
+    const action = restoreAction(current, record, loaded);
+    if (action === 'reload') { reloadWithoutTags(); return; }
+    if (action === 'update') {
+      // Nothing was loaded, so the queue stays local.
+      current = record;
+      choices = { analytics: record?.analytics ?? false, marketing: record?.marketing ?? false };
+      window.gtag('consent', 'update', consentSignals(choices));
+      if (!record) { try { localStorage.removeItem(CONSENT_KEY); } catch { /* next read fails closed */ } }
+      if (record && document.documentElement.classList.contains('show--consent') && !reopened) CookieConsent.hide();
+      // Expired or cleared: ask again, as a fresh page load would.
+      if (!record && !/\/(datenschutz|impressum)\/$/.test(location.pathname)) void ensureConsentStyles().then(() => { CookieConsent.show(true); syncToggles(); }, () => {});
+      syncToggles();
+    } else if (record) current = record; // Same choices, possibly re-saved with a later expiry.
+    if (current) scheduleExpiry(current.expiresAt); else clearTimeout(expiryTimer);
+    if (!choices.analytics && !choices.marketing) removeGoogleCookies();
+  }
+  // Other tabs. Chromium also delivers events queued while this page sat in the back/forward cache after restoring it.
   window.addEventListener('storage', (event) => {
-    if (event.key === CONSENT_KEY || event.key === null) reloadWithoutTags();
+    if (event.key === CONSENT_KEY || event.key === null) syncStored();
   });
   // The library cycles Tab inside the notice even when it is not modal. A corner notice must not trap the keyboard:
   // stop its handler before it runs and let the browser move focus on to the page.
@@ -299,7 +323,8 @@ async function initConsent(element: HTMLElement) {
   }, true);
   window.addEventListener('load', focusVisibleModal, { once: true });
   window.addEventListener('focus', focusVisibleModal);
-  window.addEventListener('pageshow', (event) => { if (event.persisted) reloadWithoutTags(); else focusVisibleModal(); });
+  // Back/forward cache: keep the restored page unless the stored decision changed meanwhile.
+  window.addEventListener('pageshow', (event) => { if (event.persisted) syncStored(); focusVisibleModal(); });
   if (shouldAutoShow) CookieConsent.show(true);
 
   const sent = new Set<string>();
