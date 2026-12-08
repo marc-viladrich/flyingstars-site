@@ -107,8 +107,8 @@ test('Formationen erscheinen fertig, wenn die Bewegung schon pausiert ist', asyn
 });
 
 test('Anlass-Seiten: Klick irgendwo aufs Video hält es an und startet es wieder', async ({ page }) => {
-  // astro preview hat die Pages Function /api/media nicht: ein winziges Testvideo ersetzt das Showreel
-  await page.route('**/api/media**', (route) => route.fulfill({ path: 'tests/fixtures/tiny.webm', contentType: 'video/webm' }));
+  // Ein winziges Testvideo ersetzt das Original des Seitenkopfs (seit 08.12.2026 lokal unter /media/video/)
+  await page.route('**/media/video/*.mp4', (route) => route.fulfill({ path: 'tests/fixtures/tiny.webm', contentType: 'video/webm' }));
   await page.goto('/drohnenshow-werbung/');
   const host = page.locator('[data-lh-reel]');
   const toggle = page.locator('[data-lh-toggle]');

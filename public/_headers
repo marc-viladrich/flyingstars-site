@@ -38,6 +38,22 @@ https://flyingstars-site.pages.dev/*
   Content-Length: 120584
   Cache-Control: public, max-age=31536000, immutable, no-transform
 
+/media/video/bokkenrijders-v1.mp4
+  Content-Length: 1105755
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/nfl-v1.mp4
+  Content-Length: 804593
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/ford-v1.mp4
+  Content-Length: 2144131
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/puma-v1.mp4
+  Content-Length: 1412013
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
 /fonts/inter-latin-400-700-v1.woff2
   Content-Type: font/woff2
   Content-Length: 36220

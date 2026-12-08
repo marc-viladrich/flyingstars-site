@@ -17,10 +17,12 @@ function boxes(bytes) {
 }
 const child = (box, type) => boxes(box.data).find((entry) => entry.type === type);
 
-test('jede registrierte Quelle hat eine lokale Vorschau; Originale bleiben im festen Proxy', () => {
+test('jede registrierte Quelle hat eine lokale Vorschau; Originale liegen lokal im Repo (Hetzner, 08.12.2026)', () => {
   assert.deepEqual(Object.keys(videoPreviews).sort(), Object.keys(videos).sort());
   for (const [key, src] of Object.entries(videos)) {
-    assert.equal(videoPath(src), `/api/media?asset=${key}`);
+    assert.match(src, /^\/media\/video\/[\w-]+\.mp4$/, key);
+    assert.ok(readFileSync(new URL(`../../public${src}`, import.meta.url)).length > 100_000, `${key}: Original im Repo`);
+    assert.equal(videoPath(src), src);
     assert.equal(videoPath(src, 'preview'), videoPreviews[key]);
   }
   for (const src of ['https://attacker.test/video.mp4', '__proto__', videos.nfl.replace('.mp4', '.webm')]) {
@@ -51,7 +53,7 @@ test('Pages liefert für jede feste MP4-Vorschau die korrekte Länge und schütz
   // WebKit rejects Wrangler/Pages-style chunked MP4 responses without a known length.
   // Pin the length to the actual asset so a future re-encode cannot leave a stale header.
   const headers = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
-  for (const path of [...Object.values(videoPreviews), ...Object.values(videoMobile)]) {
+  for (const path of [...Object.values(videoPreviews), ...Object.values(videoMobile), ...Object.values(videos).filter((src) => src.endsWith('-v1.mp4'))]) {
     const block = headers.split('\n\n').find((block) => block.split('\n')[0] === path);
     assert.ok(block, `${path}: eigene Header-Regel`);
     assert.ok(block.includes(`Content-Length: ${readFileSync(new URL(`../../public${path}`, import.meta.url)).length}\n`), `${path}: tatsächliche Bytelänge`);
