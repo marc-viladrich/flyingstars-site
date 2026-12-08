@@ -23,7 +23,26 @@ Der Publisher baut den Kandidaten bereits vor dem Push auf main. Diese bewusste 
 
 ## Gemeinsame CI und Host-Hook
 
-`ci.yml` läuft bei PRs (Branch-Schutz verlangt den Check `gates`) und auf Abruf (Actions → CI → Run workflow), nicht bei Pushes auf main: Inhalte aus dem Editor gehen ohne diesen 15- bis 20-minütigen Lauf online. Der Editor baut jeden Stand schon beim Speichern lokal; scheitert der Build im Deploy, bleibt der bisherige Stand online. Die CI läuft mit der Node-Version aus `.nvmrc` (26), installiert mit `npm ci` und ruft `npm run ci` auf. Derselbe Einstieg `editor/ci/check.mjs` läuft im Offline-Nachweis: Astro check, sämtliche Editor- und Site-Unit-Tests, Astro-Build mit `FLYINGSTARS_OFFLINE_MEDIA=1`. Die bisherigen Browser-, Link- und Lighthouse-Gates folgen in GitHub. Der E2E-Test ruft die CI in einer Testkopie auf; nur dieser äußere Pipeline-Test wird im inneren Lauf ausgelassen, um Rekursion zu verhindern.
+`ci.yml` läuft bei PRs (Branch-Schutz verlangt den Check `gates`) und auf Abruf (Actions → CI → Run workflow), nicht bei Pushes auf main. Inhalte aus dem Editor gehen ohne diesen Lauf online. Der Editor baut jeden Stand schon beim Speichern lokal; scheitert der Build im Deploy, bleibt der bisherige Stand online.
+
+**Pflicht-Check `gates` (seit 08.12.2026 minimal, Marc: „wirklich einfach nur das Minimalste“).** Er führt nur `npm ci`, `astro check` und den Offline-Build (`FLYINGSTARS_OFFLINE_MEDIA=1`) aus. Danach folgt `scripts/smoke-routes.mjs` über den gebauten Output:
+- Jede Route aus der Sitemap (DE/EN/NL) liefert über einen lokalen statischen Server 200.
+- Der sichtbare Text jeder Route ist zu mindestens 90 % gleich derselben Route im Build der PR-Basis. Gemessen wird mit dem Dice-Koeffizienten über Wortpaare.
+- Die Basis wird im selben Lauf gebaut, in einem Worktree `../base`.
+- Neue und entfallene Routen sowie alle Routen unter der Schwelle stehen in der Job-Zusammenfassung. Neue und entfallene Routen lassen den Check nicht scheitern.
+- Scheitert der Build der Basis selbst, läuft der Check ohne Textvergleich und vermerkt das.
+
+Lokal: `node scripts/smoke-routes.mjs --head dist --base <anderer-build>/dist`.
+
+**Große Änderung gewollt:** Am PR das Label `grosse-aenderung` setzen. Der Check startet dann ohne Textvergleich neu; der 200-Check bleibt.
+
+**Nur auf Abruf und nicht blockierend** (Actions → CI → Run workflow) laufen die bisherigen Suites unverändert:
+- `npm run ci` mit allen Editor- und Site-Unit-Tests
+- Produktions-Build mit Artefakt-Guards
+- Links, Lighthouse und Consent
+- die fünf Playwright-Lanes
+
+Die Node-Version kommt aus `.nvmrc`. Der E2E-Test ruft `npm run ci` in einer Testkopie auf; nur dieser äußere Pipeline-Test wird im inneren Lauf ausgelassen, um Rekursion zu verhindern.
 
 ### Editor-Paket und laufende Updates
 
