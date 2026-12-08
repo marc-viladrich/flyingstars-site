@@ -146,7 +146,7 @@
 .c-hero.has-seq.seq-ready .hero-media img { opacity: 0; }
 .c-hero.has-seq .shade { background: linear-gradient(90deg, var(--ground) 0%, rgb(var(--rgb-ground) / 0) 40%); }
 .c-seq-bar { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; column-gap: var(--space-4); padding-bottom: var(--space-6); }
-.c-seq-rail { list-style: none; margin: 0; padding: 0 3rem 0 0; display: flex; gap: var(--space-3); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
+.c-seq-rail { list-style: none; margin: 0; padding: 0 3rem 0 0; display: flex; gap: var(--space-3); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
 .c-seq-rail::-webkit-scrollbar { display: none; }
 .c-seq-rail li { flex: 0 0 clamp(6.5rem, 8.5vw, 8.5rem); min-width: 0; scroll-snap-align: start; }
 .c-seq-card { position: relative; display: grid; gap: var(--space-1-5); width: 100%; padding: 0 0 var(--space-2-5); margin: 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
