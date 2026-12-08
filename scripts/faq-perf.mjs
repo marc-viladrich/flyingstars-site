@@ -21,7 +21,8 @@ try {
   await page.evaluate(async () => { await document.fonts.ready; });
   const summary = page.locator('.faq details:not([open]) > summary').first();
   await summary.scrollIntoViewIfNeeded();
-  await page.locator('.hm-own-form').waitFor({ state: 'attached' });
+  // Der Schwarm läuft (seine Ebene ist da). Das Himmelsfenster steht schon im HTML und taugt nicht mehr als Signal.
+  await page.locator('.hm-layer').waitFor({ state: 'attached' });
   const question = await summary.textContent();
   const trigger = page.locator('.faq summary').filter({ hasText: question });
   const details = trigger.locator('..');

@@ -1,5 +1,6 @@
 /* Himmel: Schwarm, Punktübergänge zwischen Sections und die Schriftstärke der Verlaufsworte (docs/himmel.md).
-   Den Schwarm fügt src/scripts/himmel/schwarm.ts ein; die Regeln dafür greifen nur an eingefügten Elementen. */
+   Den Schwarm fügt src/scripts/himmel/schwarm.ts ein; die Regeln dafür greifen an eingefügten Elementen, das Himmelsfenster
+   des Formulars steht dagegen schon im HTML. */
 
 /* ---------- Schwarm ---------- */
 /* Ebene in Seitenkoordinaten: scrollt mit dem Inhalt, stehende Bilder brauchen kein JavaScript */
@@ -33,9 +34,14 @@
 .hm-own { display: none; }
 .hm-gap-on .hm-own-head { display: block; width: 100%; height: 13rem; margin-bottom: var(--space-4); }
 
-/* Himmelsfenster über dem Formular: die Anfrage zeigt, was man gerade beschreibt */
+/* Himmelsfenster über dem Formular: die Anfrage zeigt, was man gerade beschreibt. Das Fenster steht im HTML
+   (ContactForm.astro) und hält seinen Platz ab dem ersten Bild; der Schwarm übernimmt die Fläche nach seinem verzögerten
+   Import (schwarm.ts), es springt nichts. Sichtbar nur, wo der Schwarm sicher kommt: mit JavaScript und IntersectionObserver
+   (html.reveal bzw. html.motion-paused, Inline-Skript im Kopf vor dem ersten Bild). Ohne bleibt die Fläche weg wie bisher.
+   Wächter: scripts/himmel-formular-auftakt.test.mjs, tests/himmel-fenster-platz.spec.ts */
+html:is(.reveal, .motion-paused) .hm-own-form { display: block; }
 .hm-own-form {
-  display: block; height: 10.5rem;
+  height: 10.5rem;
   margin: calc(-1 * clamp(var(--space-5-5), 3vw, var(--space-9))) calc(-1 * clamp(var(--space-5-5), 3vw, var(--space-9))) 0;
   border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0;
   background: radial-gradient(120% 90% at 50% 120%, rgb(var(--rgb-text) / 0.045), transparent 60%), rgb(var(--rgb-night) / 0.55);

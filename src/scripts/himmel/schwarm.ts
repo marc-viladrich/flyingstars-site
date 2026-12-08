@@ -426,7 +426,12 @@ class Himmel {
       const slot: Slot = { def, host, box: NONE, scene: null, want: '', spec: first, first, seqAt: 0, own: null, turned: false, heldAt: 0 };
       // Platz im Seitenfluss: auf dem Handy über der Überschrift, im Formular als Himmelsfenster
       if (def.place === 'form') {
-        slot.own = this.own('form'); host.prepend(slot.own);
+        // Das Himmelsfenster steht schon im HTML (ContactForm.astro) und hält seinen Platz ab dem ersten Bild (himmel.css).
+        // Der Schwarm übernimmt die Fläche, statt sie nach seinem verzögerten Import einzufügen: Das schob die Felder um gut
+        // 150 px nach unten, ein Klick auf „Weiter“ zwischen pointerdown und pointerup traf den Feldsatz (08.12.2026).
+        const win = host.querySelector<HTMLElement>(':scope > .hm-own-form');
+        if (!win) { console.warn('Himmel: Formular ohne Himmelsfenster', def.sel); continue; }
+        slot.own = win;
         // Wer 3D+ ansteuert, wählt es oft gleich: die Folge (Engine des Konfigurators) schon beim Zeigen oder Fokus laden
         const ahead = (e: Event) => {
           const v = (e.target as HTMLElement).closest('label')?.querySelector<HTMLInputElement>('input[name="art"]')?.value;
