@@ -59,3 +59,17 @@ export function consentSignals(choices) {
     // No remarketing or personalized advertising, including after accepting all.
   };
 }
+
+/**
+ * What a document restored from the back/forward cache must do with the consent it applied.
+ * applied/stored: readConsent results (null = no valid decision); loaded: Google tags run in this document.
+ * keep: unchanged. update: narrower or gone, nothing loaded, adopt it in place. reload: tags must stop, or a new
+ * grant has to boot fresh so the library's in-memory choice and the stored record cannot drift apart.
+ */
+export function restoreAction(applied, stored, loaded) {
+  if (!applied && !stored) return 'keep';
+  if (applied && stored && applied.analytics === stored.analytics && applied.marketing === stored.marketing) return 'keep';
+  if (loaded) return 'reload';
+  const widened = stored && ((stored.analytics && !applied?.analytics) || (stored.marketing && !applied?.marketing));
+  return widened ? 'reload' : 'update';
+}
