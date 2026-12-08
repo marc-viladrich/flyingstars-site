@@ -1,10 +1,19 @@
 ---
 {
   "title": "Statia Day in Oranjestad",
-  "date": "2026-11-15",
-  "location": "Oranjestad, Sint Eustatius",
+  "date": {
+    "project": "statia-oranjestad",
+    "field": "date"
+  },
+  "location": {
+    "project": "statia-oranjestad",
+    "field": "location"
+  },
   "occasion": "gemeinden",
-  "drones": 702,
+  "drones": {
+    "project": "statia-oranjestad",
+    "field": "drones"
+  },
   "summary": "In Oranjestad erzählten 702 Drohnen zum Statia Day 250 von der Natur der Insel und vom First Salute des Jahres 1776.",
   "featured": false,
   "draft": false,
@@ -37,12 +46,18 @@
     "titleChars": 10,
     "tagline": "702 Drohnen zur Geschichte und Natur von Sint Eustatius.",
     "accent": "#82c5ff",
-    "drones": 702,
+    "drones": {
+      "project": "statia-oranjestad",
+      "field": "drones"
+    },
     "credits": [
       {
         "_key": "k_statia_location",
         "label": "Ort",
-        "value": "Oranjestad, Sint Eustatius"
+        "value": {
+          "project": "statia-oranjestad",
+          "field": "location"
+        }
       }
     ],
     "numbers": [

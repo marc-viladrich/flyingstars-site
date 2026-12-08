@@ -182,5 +182,23 @@
     "location": "Stadion De Geusselt, Maastricht",
     "drones": 600,
     "shows": 20
+  },
+  "kein-bock-auf-nazis": {
+    "date": "2025-08-08",
+    "client": "Auftraggeber offen (Platzhalter)",
+    "location": "Eschwege",
+    "drones": 220
+  },
+  "ruhrorter-hafenfest": {
+    "date": "2025-08-16",
+    "client": "Auftraggeber offen (Platzhalter)",
+    "location": "Duisburg-Ruhrort",
+    "drones": 250
+  },
+  "statia-oranjestad": {
+    "date": "2026-11-15",
+    "client": "Auftraggeber offen (Platzhalter)",
+    "location": "Oranjestad, Sint Eustatius",
+    "drones": 702
   }
 }

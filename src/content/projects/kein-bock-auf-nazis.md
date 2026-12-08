@@ -1,10 +1,19 @@
 ---
 {
   "title": "Kein Bock auf Nazis",
-  "date": "2025-08-08",
-  "location": "Eschwege",
+  "date": {
+    "project": "kein-bock-auf-nazis",
+    "field": "date"
+  },
+  "location": {
+    "project": "kein-bock-auf-nazis",
+    "field": "location"
+  },
   "occasion": "sonstiges",
-  "drones": 220,
+  "drones": {
+    "project": "kein-bock-auf-nazis",
+    "field": "drones"
+  },
   "summary": "Beim Open Flair in Eschwege zeigten 220 Drohnen die Kampagne Kein Bock auf Nazis mit Herz und Megafon am Nachthimmel.",
   "featured": false,
   "draft": false,
@@ -37,12 +46,18 @@
     "titleChars": 10,
     "tagline": "Die Drohnenshow beim Open Flair in Eschwege.",
     "accent": "#fb7781",
-    "drones": 220,
+    "drones": {
+      "project": "kein-bock-auf-nazis",
+      "field": "drones"
+    },
     "credits": [
       {
         "_key": "k_kbn_location",
         "label": "Ort",
-        "value": "Eschwege"
+        "value": {
+          "project": "kein-bock-auf-nazis",
+          "field": "location"
+        }
       }
     ],
     "numbers": [

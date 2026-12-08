@@ -1,10 +1,19 @@
 ---
 {
   "title": "Ruhrorter Hafenfest",
-  "date": "2025-08-16",
-  "location": "Duisburg-Ruhrort",
+  "date": {
+    "project": "ruhrorter-hafenfest",
+    "field": "date"
+  },
+  "location": {
+    "project": "ruhrorter-hafenfest",
+    "field": "location"
+  },
   "occasion": "gemeinden",
-  "drones": 250,
+  "drones": {
+    "project": "ruhrorter-hafenfest",
+    "field": "drones"
+  },
   "summary": "Zum 30. Ruhrorter Hafenfest zeigten 250 Drohnen Hafenwellen, Frachtschiffe, den Hafenmast und Schimanski über Duisburg.",
   "featured": false,
   "draft": false,
@@ -37,12 +46,18 @@
     "titleChars": 10,
     "tagline": "250 Drohnen über dem Duisburger Hafen.",
     "accent": "#74ceff",
-    "drones": 250,
+    "drones": {
+      "project": "ruhrorter-hafenfest",
+      "field": "drones"
+    },
     "credits": [
       {
         "_key": "k_ruhrort_location",
         "label": "Ort",
-        "value": "Duisburg-Ruhrort"
+        "value": {
+          "project": "ruhrorter-hafenfest",
+          "field": "location"
+        }
       }
     ],
     "numbers": [

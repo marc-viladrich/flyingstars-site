@@ -1,10 +1,19 @@
 ---
 {
   "title": "Havenfeest Ruhrort",
-  "date": "2025-08-16",
-  "location": "Duisburg-Ruhrort",
+  "date": {
+    "project": "ruhrorter-hafenfest",
+    "field": "date"
+  },
+  "location": {
+    "project": "ruhrorter-hafenfest",
+    "field": "location"
+  },
   "occasion": "gemeinden",
-  "drones": 250,
+  "drones": {
+    "project": "ruhrorter-hafenfest",
+    "field": "drones"
+  },
   "summary": "Voor het 30e havenfeest in Ruhrort vormden 250 drones golven, vrachtschepen, de havenmast en Schimanski boven Duisburg.",
   "featured": false,
   "draft": false,
@@ -37,12 +46,18 @@
     "titleChars": 10,
     "tagline": "250 drones boven de haven van Duisburg.",
     "accent": "#74ceff",
-    "drones": 250,
+    "drones": {
+      "project": "ruhrorter-hafenfest",
+      "field": "drones"
+    },
     "credits": [
       {
         "_key": "k_ruhrort_location",
         "label": "Locatie",
-        "value": "Duisburg-Ruhrort"
+        "value": {
+          "project": "ruhrorter-hafenfest",
+          "field": "location"
+        }
       }
     ],
     "numbers": [
@@ -120,250 +135,238 @@
     }
   },
   "translationContractVersion": 2,
-  "translationSourceHash": "631e63cb71aa5576969c10539c6de798f11dbf943905520e5a09f8ef38af992a",
+  "translationSourceHash": "a62cf6594104cf4cc96a902ecd2a3e1834d5af17d87d89bb912da737be8f0c98",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "631e63cb71aa5576969c10539c6de798f11dbf943905520e5a09f8ef38af992a",
+    "sourceFingerprint": "a62cf6594104cf4cc96a902ecd2a3e1834d5af17d87d89bb912da737be8f0c98",
     "fields": [
       {
         "address": "/body",
-        "sourceFingerprint": "8747a47e72ce6ae33e5f5b51a9554f1536a8733e30edb0ffb630a60ee1c5d503",
+        "sourceFingerprint": "9e38f9db87e788bf16d51f2b3bf7fa01b23cad82b3031b2f61098719fa27cb9c",
         "targetFingerprint": "16b2a3fbe6384c970a031dfdb4bf6e133daed7b04de6ff65e80eaf79bf5a91ad",
         "status": "reviewed"
       },
       {
         "address": "/client",
-        "sourceFingerprint": "9768bebbea36978f449f350ac991f1ddd5666420982e30f39065c990222926a2",
+        "sourceFingerprint": "df710ffffac63cae3fb9633e95192132fcce98a2333de9012cf2365efe5f4d4e",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "2abc7af473e2c2a60d11914f7f2ab57b6f67617cf5dcca6c9d3d3fec10c46781",
+        "sourceFingerprint": "d3a8fe4ddbfa1710bcfdd3c705cc8f5feb4b25c58edcf8b45cc8e0f5581763dc",
         "targetFingerprint": "9b45d1d9c06dceaa378f1514b1488078d71713a0728df26793f3809d7a5723ba",
         "status": "reviewed"
       },
       {
-        "address": "/location",
-        "sourceFingerprint": "ed4cf377b81248c53aae22653d4193d7989443f68954206a3d2d8ff47c30631f",
-        "targetFingerprint": "583b24cbdcf8ba268ad912a293d3fed9d6c7e7a7b37d3def04b8a6acad4115f3",
-        "status": "reviewed"
-      },
-      {
         "address": "/showcase/cardTitle",
-        "sourceFingerprint": "193a08acf98de06c53dd6b83ad72e91f1da35a31916eaf20a96572af06124eb9",
+        "sourceFingerprint": "99276ccfd833a482f5d07bedbc24b43bf26e85727254e616fee05cb0ea1e6c33",
         "targetFingerprint": "7527212776bf92fe5386b09f8ad2432791ca07de9512ff4b1eaeb451abd67a60",
         "status": "reviewed"
       },
       {
         "address": "/showcase/category",
-        "sourceFingerprint": "ef02911b71a74ab0f21d81a5724521e7526f47ec59b65fb5126259e62069959e",
+        "sourceFingerprint": "e4782c9833876c2aeb5d10e00fc25aba22ba4d54bf38d0702554d982d4cfc192",
         "targetFingerprint": "86f01ad22ba9b41182fedc6b7f1f8a7d5a181f2268619ba58c312ec8170b54dc",
         "status": "reviewed"
       },
       {
         "address": "/showcase/credits/@k_ruhrort_location/label",
-        "sourceFingerprint": "b014d6281e865331cf2459f07db0c449171a4f0adbe32d2073e639e93f1ee8e3",
+        "sourceFingerprint": "4f6d9ab721f718364ba98b2ba365d826a26ad66782483f8056a72574e04d9522",
         "targetFingerprint": "df1402cde645f401efc57d560a280b1744a34e821849720482bd7482bb400b15",
         "status": "reviewed"
       },
       {
-        "address": "/showcase/credits/@k_ruhrort_location/value",
-        "sourceFingerprint": "a69afe47440db11f1c66f6f1bb7a889c79641f6146f7acd76cc2609e098ad67c",
-        "targetFingerprint": "583b24cbdcf8ba268ad912a293d3fed9d6c7e7a7b37d3def04b8a6acad4115f3",
-        "status": "reviewed"
-      },
-      {
         "address": "/showcase/cta/text",
-        "sourceFingerprint": "bdb98993de9b660536cb1e9dd2b82889bba15e20f9c6d96bab4bd9dad64ac590",
+        "sourceFingerprint": "b6002aa2ddf799012c441030fdbe5e1d61a2fa6bff0f622cd3a38f5d6deaf32d",
         "targetFingerprint": "a1a8d62931ee1ff998eae468901d85ea970700ea8f542e1db7cd2c47595eae4f",
         "status": "reviewed"
       },
       {
         "address": "/showcase/cta/title",
-        "sourceFingerprint": "cb6789380c04dad8d5bb54875ccdcc06c60a355ea6ca4e8e29bad9a733b3dc8b",
+        "sourceFingerprint": "49d476a567f3057e0cba3c367aee0384156b910d1c46ebb7f7580f03069d9549",
         "targetFingerprint": "195f1750f341f4bd119a958ef82fda0edf480f6aa18a291a909e7ca7368953c6",
         "status": "reviewed"
       },
       {
         "address": "/showcase/formation",
-        "sourceFingerprint": "8e85c9b6720b3612f97cc0e77744185f1b5bc43360793689a3b32a31a2f4eadc",
+        "sourceFingerprint": "6327066d71556a18dcd7aa127dc4809f90bcbc91ce1a1817682095a7e40291ab",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
         "address": "/showcase/kicker",
-        "sourceFingerprint": "09c3bd281dd4ffa7116e9b6353b4a4aa194ea70fe5d761e997d962b1b9f7b3b4",
+        "sourceFingerprint": "83a6724f79904411fe8256531398761fa934590d90b1161b385434749220c874",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
         "address": "/showcase/meta/description",
-        "sourceFingerprint": "22975b584d7c4b466657338a8c6d5813a5cb581339f45f6add6cf7accf4edb6d",
+        "sourceFingerprint": "ead44cc8265ff7a8ea85590e2915664487eedbfb510f9a6ad4fa9626bfd11c49",
         "targetFingerprint": "1a33a9c83619e51d31bb5632af986a87228f37ae0716cae25b0b569c2ae6dbe4",
         "status": "reviewed"
       },
       {
         "address": "/showcase/meta/title",
-        "sourceFingerprint": "4bd45b6873464c90e0b29a8c36bbcbc7f3327a516a83cf7b6ec1d28633252dd9",
+        "sourceFingerprint": "fda295da4262b2e3d5472e3e98ea0a4172b2edfdd0a2182bb5d486e5658fadfb",
         "targetFingerprint": "7527212776bf92fe5386b09f8ad2432791ca07de9512ff4b1eaeb451abd67a60",
         "status": "reviewed"
       },
       {
         "address": "/showcase/name",
-        "sourceFingerprint": "430360c0bcf47057399693030c3a0c54128752fdae16151d224ff01f95a4a8bb",
+        "sourceFingerprint": "16bca7cc68fc586456dc7560864d4d2367106b90440ad6ac11862ff8ad705937",
         "targetFingerprint": "7527212776bf92fe5386b09f8ad2432791ca07de9512ff4b1eaeb451abd67a60",
         "status": "reviewed"
       },
       {
         "address": "/showcase/numbers/@k_ruhrort_drones/label",
-        "sourceFingerprint": "5d94fab223dc1c35138636d478c96e69e06edc9c4635d3ff41f0f63ad7230923",
+        "sourceFingerprint": "8a7596d27dbb9277007fb439a5d69331dbcb3b1977bc569ed6a9ea7f738cbc77",
         "targetFingerprint": "b361ca6c7f8fbbe206d1af18923b1166bcadbd2dd64672ee691ea7750dc16f95",
         "status": "reviewed"
       },
       {
         "address": "/showcase/sequence/text",
-        "sourceFingerprint": "4bf2d820f4d304d9a22933c97a2eada8e655db6eae68e951ceb1bee91a7a39d1",
+        "sourceFingerprint": "e4f72eee73249fca08753cfbdefe8a5c6be971e122c6ca6d979df50e9bcbedd2",
         "targetFingerprint": "9daf0b184e1e39f4f3ed75a0bf318dc3e0cc9a1c752958edecc83e5dff512986",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_ruhrort_setlist/items/@k_ruhrort_r01_title/value",
-        "sourceFingerprint": "b375503191122b69d88a811b86fee53f1bbb7fbdedcfa0dd8a2c8edab3b4d2e3",
+        "sourceFingerprint": "95d87904f1e7bde2c1b74ef232b3263a99d5c5e2734d3d12e59974a63b16db18",
         "targetFingerprint": "07853daa49173e4972ce26bff3151d91942f1e678d30548665407bf1809281cd",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_ruhrort_setlist/items/@k_ruhrort_r02_title/value",
-        "sourceFingerprint": "aec1deada0f6672dedce84823ba38d691b79e58fa088c8c4b961b7aff3fbb598",
+        "sourceFingerprint": "cfbe0a7838ba974dfe613da7ee1af2c5dc3c1ff53baaf6c015ffa0266e34cc45",
         "targetFingerprint": "d0c3af9d83c333bfea27ca2abee1aa211f3037f3ebde7ad724f9c96dbeff7825",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_ruhrort_setlist/items/@k_ruhrort_r03_title/value",
-        "sourceFingerprint": "ad4af78903348a6e0bf7ce1ff503c03e47838990e143bc25a27bbf0908ef338e",
+        "sourceFingerprint": "51599bce1a04bbe5041762d5423df89e5eacc43338b64e49cdeb43adc1241ef8",
         "targetFingerprint": "9b45d1d9c06dceaa378f1514b1488078d71713a0728df26793f3809d7a5723ba",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_ruhrort_setlist/items/@k_ruhrort_r04_title/value",
-        "sourceFingerprint": "2b1321ccaf4316339d1190b190a7015e7e7b737ca7fbe2f3e41c429d0211f33c",
+        "sourceFingerprint": "a0823fbbc246baae70e900a613251cc6dfc28c48593d4e4b119937ee38054fba",
         "targetFingerprint": "133aadafee2fc11dc580bca50f44225fd0de1ab69280bb8b569590c9af729fb7",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_ruhrort_setlist/items/@k_ruhrort_r05_title/value",
-        "sourceFingerprint": "c34223867da024b0475a3a0a62310b8dd1523c1bf82716dee36fd13480481b83",
+        "sourceFingerprint": "c282c5e74270dac05c5308b1a5ec78188196662d76b7251bf641f397b1a89e9c",
         "targetFingerprint": "22c8db6695e2ea8b920dbfb9b34f6e716918ad9a19c5ab84fa659e32f77d94ef",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_ruhrort_setlist/items/@k_ruhrort_r06_title/value",
-        "sourceFingerprint": "e4e2c438c2970aeb5df19f6709c0e1cc7f6bfc3ed8965367c55dbe75661126fc",
+        "sourceFingerprint": "2e2c981d460ec243f05e8b8bbdc90f0925b0bce0701bdeb4ca0dd3ad1b60d7fe",
         "targetFingerprint": "246e30a60dbd33b29fa6a35276c02086f464fd77fdee880a421a427d5e8644b6",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_ruhrort_setlist/items/@k_ruhrort_r07_title/value",
-        "sourceFingerprint": "5fb7d612f50dbd35879fbb192597038503c70a5f3f98a35e3a43801129d10d20",
+        "sourceFingerprint": "97ece1b5bea044723281563022505e1c7139b644b4be6067c08cda6ab0d62f13",
         "targetFingerprint": "e13628005344044852bb5d8b12633229c4bcafa653aeffbed9cbbb4785bd801c",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_ruhrort_setlist/items/@k_ruhrort_r08_title/value",
-        "sourceFingerprint": "0412cdebdbd1d9ee5f2867678f2fde89008e163be3cfb4e6f3872f748eb76372",
+        "sourceFingerprint": "a3b6911c461e1b7dd30f50fbf9de387f8d163335aaedec07ad073ebd480ddfbb",
         "targetFingerprint": "f213d2bc3e1aafebe75203bd141427050f8eaa7522ba920043f5b4a7f65ea5cc",
         "status": "reviewed"
       },
       {
         "address": "/showcase/setlist/@k_ruhrort_setlist/title",
-        "sourceFingerprint": "d0ce7249ecdaaf011fcb9c75c6fc750f218d395d173be012acbfe4f02e65f0a0",
+        "sourceFingerprint": "206ddf63aee5c76639ae986a589942bc15bf2186cc5aa4547d7b7a746a1f3b86",
         "targetFingerprint": "366a36b6223d1ab122990f9d153871e734f5013fbfd5a6f40c19af3df3b59598",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_ruhrort_story_01/image",
-        "sourceFingerprint": "d937f108906ae949e4a9e678665a4afff3707f11e3e2e0c7a3260502bfa96699",
+        "sourceFingerprint": "4bc92ebbfb3956846c8a0f71daeab6c4557f55c1137573810ba37a73287fc6d0",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_ruhrort_story_01/kicker",
-        "sourceFingerprint": "13043dc5e5fdd4325e42ccc24b29c9a3e4ff753e097ef3cf72cbd32e897be3ca",
+        "sourceFingerprint": "ec7ec529a813e7c469dbdb879c173bc9ae7f6004862a3c26a761fc0cb5b6d1e5",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_ruhrort_story_01/text",
-        "sourceFingerprint": "9d2629aa598d8807212ef511f63317bf8526686a08cfce00df4de67ddabf0197",
+        "sourceFingerprint": "6d2a6a97318f88bde46819a51874b65763a7a73d801b322da70b0f0981eb13a6",
         "targetFingerprint": "b6a4fb9a13afe045823677abd6b1ce1a5f45fd2dc75500c21e1ecfda2ed3b246",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_ruhrort_story_01/title",
-        "sourceFingerprint": "6555d9ef34dee2986269cb3b07b3b846ddff8054525655233defd844a5f3f56d",
+        "sourceFingerprint": "9f8f81c5e76d24bd61e0d33bccc8165838ac95603356f69771e51f51b1adaf8a",
         "targetFingerprint": "b385923b210168721da6770fe4f6c34546d1450cd220210fa054e7f19ac808e8",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_ruhrort_story_02/image",
-        "sourceFingerprint": "810f55e212d2b6f4d13cb4271fcf9e6c2bae3ae9605c19733c6e34b35b2727ee",
+        "sourceFingerprint": "492653c7c9e380945315599a308d2b4257d0956e9437bb4ffcdaf202e8ab1cf4",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_ruhrort_story_02/kicker",
-        "sourceFingerprint": "d7223daf9948205a419597ae00e295addb197276ca9c364934d5bbe825de88b2",
+        "sourceFingerprint": "51d239a08fb5c0e7cf6583f86d93ff4be883cbb33937b2d85f709c056cc62914",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_ruhrort_story_02/text",
-        "sourceFingerprint": "acf8aaef7642592571a03a7dc07046cb387c6316ce76391b4430f055e069449f",
+        "sourceFingerprint": "f69b0672a9b67edccf56513787517c7450a35a9e126e639ab48d94f639c807f8",
         "targetFingerprint": "84c8989b3120967ac8370c64c2598882ece26245537a216ded09d163dbcca295",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_ruhrort_story_02/title",
-        "sourceFingerprint": "8544a1cbb7aa7e3aba9b9f6949271e6a29877d93d26ae0118a0e3346fe5aade2",
+        "sourceFingerprint": "f1708f79b84c82bdc8e116957722f15042849978a6f84ebf066497968de028e6",
         "targetFingerprint": "f1dcb012e6dda8a9e66ababe1c0b2e2050d7e8f5ccd6e0031a5d1d9b38f032ad",
         "status": "reviewed"
       },
       {
         "address": "/showcase/tagline",
-        "sourceFingerprint": "bbecdf6871f344bb5d044f949505a3b8be37e00c0499efc823bc281503fa4111",
+        "sourceFingerprint": "c33c83acbb8c2eb4119aef6f7825b02bd2985c15f18544adfec9ad66924f7f2e",
         "targetFingerprint": "9daf0b184e1e39f4f3ed75a0bf318dc3e0cc9a1c752958edecc83e5dff512986",
         "status": "reviewed"
       },
       {
         "address": "/showcase/titleLines/@k_ruhrort_title_01/value",
-        "sourceFingerprint": "6273586047fa79bbd2df5c346a9a365e9c8c80c1a121cc926c9831dfbf3d1f79",
+        "sourceFingerprint": "01dfd14e1ca63963ee7bd23d3bf2a493f23366f100b627fcfa17f63e5f8d9968",
         "targetFingerprint": "6b0106f753c5031896bac9f75d6a1cd70de2125ba6931743edecd47ac90e828f",
         "status": "reviewed"
       },
       {
         "address": "/showcase/titleLines/@k_ruhrort_title_02/value",
-        "sourceFingerprint": "ae9822dc124cc0d905aa678d6cfb6a147ac9edfa3014b6e4982517e62b3601aa",
+        "sourceFingerprint": "99b6752cb1e19bfaa078a3622baad4094bc8ad6e0be54e56997b63de3721dd2e",
         "targetFingerprint": "4c119775cced296a19766691f6b30b74782ce97c2346d805abcf25fee6b55aaf",
         "status": "reviewed"
       },
       {
         "address": "/showcase/videoLink",
-        "sourceFingerprint": "7ea59cac5e71073879cc8dbfeee72aaa83dec5e88f216f7352fbdd9ef6032926",
+        "sourceFingerprint": "77d2289e1db5e916358042b21f416b6c3dfff91373bd180d1c006e79e3a86a20",
         "targetFingerprint": "a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17",
         "status": "reviewed"
       },
       {
         "address": "/summary",
-        "sourceFingerprint": "7f74b2f3684098ff82a74e554d2b26701c7cc9fb2cf9afe276a2744467c3a14d",
+        "sourceFingerprint": "812c94c110646474b087109427a803924f69608d93f8cf6013e71f58f00fceff",
         "targetFingerprint": "1a33a9c83619e51d31bb5632af986a87228f37ae0716cae25b0b569c2ae6dbe4",
         "status": "reviewed"
       },
       {
         "address": "/title",
-        "sourceFingerprint": "ac1ec27c96ba92109a552d41ab583f738218139cbbe04fcce44610b27a652ce8",
+        "sourceFingerprint": "3250da377f922a219b8f9ebe3cd8c0b4b21a98f933583c0457681baa1be1cbef",
         "targetFingerprint": "7527212776bf92fe5386b09f8ad2432791ca07de9512ff4b1eaeb451abd67a60",
         "status": "reviewed"
       }
