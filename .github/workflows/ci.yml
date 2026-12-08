@@ -65,16 +65,24 @@ jobs:
       - name: Playwright-Version
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      # Getrennt wiederherstellen und speichern: actions/cache speichert nur bei grünem Job, ein roter Lauf ließ den
+      # Cache sonst leer, und die Neuinstallation lief in das Zeitlimit.
+      - uses: actions/cache/restore@v4
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Playwright-Browser
-        timeout-minutes: 6
+        timeout-minutes: 12
         run: |
           if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = true ]; then npx playwright install-deps chromium webkit
           else npx playwright install --with-deps chromium webkit; fi
+      - uses: actions/cache/save@v4
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Interne Links (lychee)
         uses: lycheeverse/lychee-action@v2
         with:
@@ -129,16 +137,24 @@ jobs:
       - name: Playwright-Version
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      # Getrennt wiederherstellen und speichern: actions/cache speichert nur bei grünem Job, ein roter Lauf ließ den
+      # Cache sonst leer, und die Neuinstallation lief in das Zeitlimit.
+      - uses: actions/cache/restore@v4
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Playwright-Browser
-        timeout-minutes: 6
+        timeout-minutes: 12
         run: |
           if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = true ]; then npx playwright install-deps chromium webkit
           else npx playwright install --with-deps chromium webkit; fi
+      - uses: actions/cache/save@v4
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Playwright (axe, Request-Allowlist, HTML-Hygiene und Physik)
         # Physik isoliert und seriell: keine anderen Browser belasten diesen Runner.
         # Die übrigen Projekte behalten alle Tests, außer den hier separat geprüften Physikfällen.
