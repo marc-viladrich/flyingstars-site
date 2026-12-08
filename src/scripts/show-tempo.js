@@ -76,6 +76,12 @@ export function runLight(u, tau, params = TEMPO.run) {
  * Punkte liegen auf einer Linie (lokal eindimensional). Flächen, Körperoberflächen und Punktwolken bekommen keinen.
  */
 export function runFits(beat) {
+  const run = lightRunCandidate(beat);
+  return run === undefined ? isLineFormation(beat.pts) : run;
+}
+
+/** true/false fixes the light effect, undefined delegates the remaining decision to the point geometry. */
+export function lightRunCandidate(beat) {
   if (beat.run !== undefined) return beat.run;
   if (beat.shimmer === false || beat.interlude) return false;
   const pts = beat.pts, n = pts.length, out = [0, 0, 0, 1];
@@ -85,6 +91,11 @@ export function runFits(beat) {
     for (let j = 0; j < n; j += 3) for (const t of [0.4, 1.3, 2.6, 4.1]) { const p = pts[j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2] || 0; out[3] = 1; beat.live(p, j, t, out); if (Math.abs(lift(out[3]) - 1) > 0.03) { own++; break; } }
     if (own > n / 3 * 0.05) return false;
   }
+}
+
+/** Nur Linien und Konturen: Die vier nächsten Nachbarn liegen überwiegend auf einer Geraden. */
+export function isLineFormation(pts) {
+  const n = pts.length;
   // Linie: die vier nächsten Nachbarn liegen fast auf einer Geraden (größte Hauptachse dominiert)
   let linear = 0, tested = 0;
   const step = Math.max(1, Math.floor(n / 90));

@@ -86,6 +86,7 @@ if (form) {
       return { top: VIEW_GAP, bottom: p.height ? Math.max(0, s.bottom - p.top) + VIEW_GAP : 0 };
     },
     fitProjected: true,
+    fitWhenUsed: true,
     onBeat: (k, beat) => {
       $("#cfg-scene").textContent = beat.caption;
       const was = segment;

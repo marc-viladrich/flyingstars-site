@@ -1,6 +1,7 @@
 import { mix, WARM, steadyClock } from "./show-motion.js";
 import { transitions, planClouds } from "./scenes/interludes.js";
-import { TEMPO, runFits } from "./show-tempo.js";
+import { TEMPO, lightRunCandidate } from "./show-tempo.js";
+import { compute } from "./scenes/compute.js";
 import { prepareScene } from "./scenes/index.js";
 
 const nearWhite = (r, g, b) => Math.min(r, g, b) > 190 && Math.max(r, g, b) - Math.min(r, g, b) < 45;
@@ -62,7 +63,16 @@ export async function buildSequence(motifs, pkg, n, tint, occasion = "") {
   if (loop?.figure) through(loop, shown[0]);
   const pause = async () => { if (now() - slice > 8) { await nextTask(); slice = now(); } };
   await steady(beats, pause);
-  for (const b of beats) { await pause(); b.run = runFits(b); }
+  const undecided = [];
+  for (const b of beats) {
+    await pause();
+    b.run = lightRunCandidate(b);
+    if (b.run === undefined) undecided.push(b);
+  }
+  if (undecided.length) {
+    const runs = await compute('lightRuns', undecided.map((b) => b.pts));
+    undecided.forEach((b, i) => { b.run = runs[i]; });
+  }
   planClouds(beats);
   return { beats, loopTo: 0 };
 }

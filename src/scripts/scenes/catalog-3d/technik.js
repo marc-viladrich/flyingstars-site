@@ -6,6 +6,7 @@
 // kommen dazu, wenn die Drohnen dafür reichen (ab etwa 330, voll ab 400).
 import { GOLD, WARM, ORANGE, RED, VIOLET, CYAN, BLUE, DIAMOND, mix, yaw, roll, pitch, glint, breathe, chase, wander } from '../../show-motion.js';
 import { ellipsoid, revolve, tube, curves, spot, assemble, colour, ease, turn, rankBy, isPlus, TAU } from './kit.js';
+import { body } from './body.js';
 
 /** Kreis um c mit Radius r in der Ebene mit den Achsen u, v (Standard: Bildebene). */
 const circle = (c, r, k = 40, u = [1, 0, 0], v = [0, 1, 0]) => ({ pts: Array.from({ length: k }, (_, i) => { const a = (i / k) * TAU; return [0, 1, 2].map((d) => (c[d] || 0) + (u[d] * Math.cos(a) + v[d] * Math.sin(a)) * r); }), closed: true });
@@ -46,7 +47,7 @@ function wheel(tag, c, r, z0, z1, { spokes = 0, treads = 0 } = {}) {
 // schwingen abwechselnd, die Zangen schnappen, die Augen zwinkern.
 const BOT = { x: -0.04 };
 const SHOULDERS = [[-1, [BOT.x - 0.43, -0.2]], [1, [BOT.x + 0.43, -0.2]]];
-export function roboter(n) {
+export const roboter = body(function* (n) {
   const rich = n >= 350, mer = 2;
   const head = revolve('bot', [BOT.x, 0], [[0.32, 0.26], [0.31, 0.42], [0.25, 0.56], [0.14, 0.67], [0, 0.72]], { meridians: mer, rings: rich ? [0.6] : [], phase: 0 });
   const jaw = revolve('jaw', [BOT.x, 0], [[0.4, 0.04], [0.4, 0.25]], { meridians: mer, rings: [0.04, 0.25], phase: 0 });
@@ -71,7 +72,7 @@ export function roboter(n) {
   const rollers = WH.map(([x, y]) => wheel('roller', [x, y], 0.17, rich ? -0.12 : 0, rich ? 0.12 : 0.04, { treads: rich ? 6 : 0 }));
   const hubs = WH.map(([x, y]) => spot('hub', [x, y, rich ? 0.13 : 0.05], rich ? 4 : 3, 0.04));
   const parts = [head, jaw, belly, ...eyes, grille, antenna, bulb, ...SHOULDERS.flatMap(([s, p]) => arm(s, p)), ...rollers, ...hubs];
-  const shape = assemble(parts, n);
+  const shape = yield () => assemble(parts, n);
   const metal = (p) => mix(DIAMOND, CYAN, 0.2 + 0.3 * (0.75 - p[1]) / 1.2);
   const pts = colour(shape, { jaw: CYAN, eye: GOLD, grille: mix(CYAN, WARM, 0.45), mast: WARM, bulb: ORANGE, roller: mix(WARM, BLUE, 0.45), hub: GOLD, 'joint-1': GOLD, joint1: GOLD, 'claw-1': WARM, claw1: WARM }, metal);
   const rank = rankBy(pts, (p) => -p[1] + 0.3 * p[0]);
@@ -85,7 +86,8 @@ export function roboter(n) {
     o[3] = tag === 'eye' ? (Math.sin((t * TAU) / 5.2) > 0.97 ? 0.35 : 1.2) : tag === 'bulb' ? breathe(t, 1.4) + 0.15 : tag === 'jaw' ? glint(b[0], t, 3.6, 0.35, -0.5, 0.5) : tag === 'bot' ? wander(rank[j], t, 6, 0.25, 0.1) : 1;
     turn(o, t, 0.34, 0.4, 13, BOT.x, 0);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Zahnräder ----------
 // Drei Zahnräder, die ineinandergreifen (Zähnezahl im Verhältnis der Radien, sie drehen sich passend gegeneinander):
@@ -110,7 +112,7 @@ function gearOutline({ c, pitch, teeth }, phase, k = 6) {
 }
 // Runde 9: 3D zeigt zwei flache Räder mit Nabenring, die sich drehen; 3D+ das dritte Rad, Stärke (glatte Rückseite),
 // Speichenkranz und herausstehende Achsen, dazu Glanz, der um die Zähne läuft.
-export function zahnraeder(n, stufe) {
+export const zahnraeder = body(function* (n, stufe) {
   const rich = isPlus(stufe, n), thick = rich ? 0.08 : 0;
   const parts = [];
   GEARS.forEach((g, gi) => {
@@ -135,7 +137,7 @@ export function zahnraeder(n, stufe) {
     const hub = g.pitch * 0.24;
     parts.push(curves(`hub${gi}`, [circle([g.c[0], g.c[1], thick + 0.01], hub, 22), ...(rich ? [circle([g.c[0], g.c[1], thick + 0.15], hub, 22)] : [])], { w: 1 }));
   });
-  const shape = assemble(parts, n);
+  const shape = yield () => assemble(parts, n);
   const hue = [mix(WARM, VIOLET, 0.32), mix(WARM, CYAN, 0.35), mix(GOLD, WARM, 0.35)];
   const pts = colour(shape, { gear0: hue[0], gear1: hue[1], gear2: hue[2], hub0: GOLD, hub1: GOLD, hub2: ORANGE }, WARM);
   return { pts, live: (b, j, t, o) => {
@@ -145,7 +147,8 @@ export function zahnraeder(n, stufe) {
     o[3] = tag.startsWith('hub') ? breathe(t, 3, gi * 0.6) : glint(Math.atan2(b[1] - g.c[1], b[0] - g.c[0]), t, 4.5, 0.3, -Math.PI, Math.PI);
     turn(o, t, -0.36, 0.42, 14, -0.1, 0);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Drehzahlmesser ----------
 // Ein Rundinstrument: Gehäuse als kurzer Zylinder (Ring vorn, Ring hinten, Kanten), Skala mit Strichen über 270°, die
@@ -155,7 +158,7 @@ const DIAL = { r: 0.96, a0: (225 * Math.PI) / 180, a1: (-45 * Math.PI) / 180 };
 const NEEDLE_REST = (158 * Math.PI) / 180, NEEDLE_PEAK = (12 * Math.PI) / 180;
 // Runde 9: 3D zeigt Ring, Skala und Nadel (die Nadel dreht hoch); 3D+ das Gehäuse in der Tiefe, mehr Striche, den roten
 // Bogen, die Digitalanzeige und Licht, das der Nadel folgt.
-export function drehzahl(n, stufe) {
+export const drehzahl = body(function* (n, stufe) {
   const rich = isPlus(stufe, n);
   const R = DIAL.r, depth = rich ? 0.16 : 0;
   const rim = curves('rim', [circle([0, 0, 0.05], R, 64), ...(rich ? [circle([0, 0, -depth], R * 0.97, 56), ...Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * TAU + 0.2; return [[Math.cos(a) * R, Math.sin(a) * R, 0.05], [Math.cos(a) * R * 0.97, Math.sin(a) * R * 0.97, -depth]]; })] : [])], { w: 1 });
@@ -171,7 +174,7 @@ export function drehzahl(n, stufe) {
   const cap = ellipsoid('cap', [0, 0, 0.1], [0.075, 0.075, 0.05], { lat: [] });
   const readout = curves('readout', [outline([[-0.26, -0.42], [0.26, -0.42], [0.26, -0.6], [-0.26, -0.6]], 0.01)], { w: 0.9 });
   const digits = curves('digit', [-0.15, 0, 0.15].map((x) => [[x - 0.04, -0.51, 0.015], [x + 0.04, -0.51, 0.015]]), { w: 1 });
-  const shape = assemble(rich ? [rim, scale, zone, needle, cap, readout, digits] : [rim, scale, zone, needle, cap], n);
+  const shape = yield () => assemble(rich ? [rim, scale, zone, needle, cap, readout, digits] : [rim, scale, zone, needle, cap], n);
   const pts = colour(shape, { rim: mix(WARM, CYAN, 0.2), tick: WARM, redline: RED, needle: mix(RED, ORANGE, 0.35), cap: GOLD, readout: mix(CYAN, WARM, 0.35), digit: CYAN }, WARM);
   const ang = pts.map((p) => Math.atan2(p[1], p[0]));
   const needleAt = (t) => NEEDLE_REST + (NEEDLE_PEAK - NEEDLE_REST) * ease(t, 6.5);
@@ -186,7 +189,8 @@ export function drehzahl(n, stufe) {
     turn(o, t, 0.36, 0.42, 14);
     pitch(o, 0.1);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Sportwagen ----------
 // Seitenansicht mit der Nase links wie im Katalog: flache Karosserie als Kastenkörper (Seitenkontur auf beiden Seiten,
@@ -199,7 +203,7 @@ const CAR = [
   [-0.62, -0.08], [-0.45, -0.05, 0.92], [-0.22, 0.05, 0.72], [0.0, 0.06, 0.72], [0.22, -0.03, 0.86], [0.38, -0.04], [0.41, -0.12], [0.41, -0.2],
 ];
 const CAR_EDGE = { noseTop: 21, noseLow: 20, shield: 24, roofF: 25, roofB: 26, deck: 27, tail: 29 };
-export function sportwagen(n) {
+export const sportwagen = body(function* (n) {
   const rich = n >= 330, edges = rich ? Object.values(CAR_EDGE) : [CAR_EDGE.noseTop, CAR_EDGE.roofF, CAR_EDGE.roofB, CAR_EDGE.tail];
   const body = box('car', CAR, CAR_HALF, edges, { both: true });
   const winPoly = [[-0.4, -0.065, 0.88], [-0.2, 0.025, 0.74], [0.0, 0.035, 0.74], [0.18, -0.045, 0.84]];
@@ -208,7 +212,7 @@ export function sportwagen(n) {
   const wheels = WHEELS_X.flatMap((x) => [tyre(x, CAR_HALF + 0.02), ...(rich || n >= 260 ? [tyre(x, -CAR_HALF - 0.02)] : [])]);
   const lights = [1, -1].flatMap((s) => [spot('head', [-1.02, -0.17, s * 0.18], rich ? 4 : 3, 0.03, [-1, 0, 0]), spot('tail', [0.42, -0.13, s * 0.2], 3, 0.025, [1, 0, 0])]);
   const wind = curves('wind', [[-0.02, 0.0, 0.62], [0.08, 0.1, 0.5], [-0.12, -0.18, 0.7]].slice(0, rich ? 3 : 2).map(([y, z, L]) => Array.from({ length: 10 }, (_, i) => [0.58 + (L * i) / 9, y + 0.02 * Math.sin(i), z])), { w: 0.8 });
-  const shape = assemble([body, windows, ...wheels, ...lights, wind], n);
+  const shape = yield () => assemble([body, windows, ...wheels, ...lights, wind], n);
   const pts = colour(shape, { window: mix(CYAN, WARM, 0.35), wheel0: WARM, wheel1: WARM, head: GOLD, tail: RED, wind: mix(WARM, BLUE, 0.4) }, (p) => mix(RED, ORANGE, 0.1 + 0.25 * Math.max(0, p[1] + 0.1)));
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
@@ -218,7 +222,8 @@ export function sportwagen(n) {
     turn(o, t, -0.38, 0.28, 14, -0.3, 0);
     pitch(o, 0.16);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Hubschrauber ----------
 // Seitenansicht mit der Kanzel links wie im Katalog: Rumpf als Ellipsoid mit Querschnitt-Reifen, Kanzelscheibe auf beiden
@@ -226,7 +231,7 @@ export function sportwagen(n) {
 // liegt waagerecht über dem Rumpf (im 2D-Bild ein Strich) und dreht sich; im Schwenk zeigt er seine Fläche.
 const MAST = [-0.47, 0.32];
 const TAIL_ROTOR = [0.88, 0.2, 0.05];
-export function hubschrauber(n) {
+export const hubschrauber = body(function* (n) {
   const rich = n >= 330;
   const cab = { c: [-0.58, -0.01], r: [0.43, 0.2, 0.19] };
   const fuselage = ellipsoid('heli', cab.c, cab.r, { lat: rich ? [0] : [] });
@@ -248,7 +253,7 @@ export function hubschrauber(n) {
   const bow = (x) => (rich ? Array.from({ length: 9 }, (_, i) => { const u = -1 + i / 4; return [x, -0.38 + 0.2 * (1 - u * u) ** 0.6, skidZ * u]; }) : [[x, -0.38, 0], [x, -0.19, 0]]);
   const bows = curves('skid', [bow(-0.76), bow(-0.42)], { w: 0.9 });
   const beacon = spot('beacon', [0.96, 0.4, 0], 3, 0.02);
-  const shape = assemble([fuselage, girth, windows, boom, fin, ...stab, mast, ...hubs, blades, tailBlades, skids, bows, beacon], n);
+  const shape = yield () => assemble([fuselage, girth, windows, boom, fin, ...stab, mast, ...hubs, blades, tailBlades, skids, bows, beacon], n);
   const pts = colour(shape, { window: CYAN, rotor: DIAMOND, trotor: DIAMOND, hub: RED, mast: WARM, skid: mix(WARM, BLUE, 0.35), fin: mix(WARM, CYAN, 0.2), beacon: RED }, (p) => mix(WARM, CYAN, 0.12 + 0.15 * (0.2 - p[1])));
   const rank = rankBy(pts, (p) => p[0]);
   return { pts, live: (b, j, t, o) => {
@@ -262,7 +267,8 @@ export function hubschrauber(n) {
     turn(o, t, -0.4, 0.36, 14, -0.25, 0);
     pitch(o, 0.14);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Flugzeug ----------
 // Runde 9 (Marc: „wir haben 3D-Versionen vom Sportwagen und Helikopter, aber vom Flugzeug nicht“): Verkehrsflugzeug wie im
@@ -272,7 +278,7 @@ export function hubschrauber(n) {
 // Positionslichter rot links, grün rechts, ein Blitzlicht am Leitwerk. Das Flugzeug neigt sich sanft in die Kurve.
 const PLANE = { roll: -0.2, c: [0.0, 0.02] };
 const FUSE = (s) => (s < 0.08 ? 0.03 + 0.08 * Math.sqrt(s / 0.08) : s > 0.9 ? 0.11 - 0.07 * ((s - 0.9) / 0.1) ** 0.6 : 0.11);
-export function flugzeug(n) {
+export const flugzeug = body(function* (n) {
   const rich = n >= 330;
   const local = [];
   // Rumpf: hinten (Heck, x = -1) nach vorn (Nase, x = 1); Heck leicht nach oben gezogen
@@ -291,7 +297,7 @@ export function flugzeug(n) {
   local.push(curves('window', [Array.from({ length: 16 }, (_, i) => side(-0.6 + (1.3 * i) / 15))], { w: rich ? 0.9 : 0.6 }));
   local.push(curves('cockpit', [[side(0.82), [0.9, 0.05, 0.06], [0.93, 0.03, 0.0]]], { w: 1.2 }));
   const lights = [spot('red', [-0.56, -0.03, 0.93], 3, 0.02), spot('green', [-0.56, -0.03, -0.93], 3, 0.02), spot('strobe', [-1.04, 0.5, 0], 1, 0.01)];
-  const shape = assemble([...local, ...lights], n);
+  const shape = yield () => assemble([...local, ...lights], n);
   const lp = shape.pts.map((p) => [...p]);
   const place = (o) => { roll(o, PLANE.roll); o[0] += PLANE.c[0]; o[1] += PLANE.c[1]; };
   const world = lp.map((p) => { const o = [...p]; place(o); return o; });
@@ -308,7 +314,8 @@ export function flugzeug(n) {
     turn(o, t, 0.5, 0.36, 14);
     pitch(o, 0.34); // etwas von oben: die Tragflächen zeigen ihre Form
   } };
-}
+
+});
 
 /** Radhaus: Halbkreis über dem Rad (cx, cy) mit Radius r, als Teil einer Seitenkontur von rechts nach links. */
 const arch = (cx, cy, r, k = 9) => Array.from({ length: k }, (_, i) => { const a = (i / (k - 1)) * Math.PI; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
@@ -320,7 +327,7 @@ const axle = (tag, x, y, r, z, spokes) => [1, -1].map((s) => curves(tag, [circle
 // Kastenkörper, beide mit Seitenkontur auf beiden Seiten und Querkanten, drei Achsen, Scheinwerfer, Rücklichter.
 // Die Räder rollen, der Wagen federt.
 const LKW = { half: 0.32, axles: [-0.66, 0.1, 0.62], wy: -0.33, wr: 0.14 };
-export function lkw(n) {
+export const lkw = body(function* (n) {
   const rich = n >= 330, H = LKW.half;
   const cargo = box('cargo', [[-0.96, -0.22], [0.28, -0.22], [0.28, 0.48], [-0.96, 0.48]], H, [0, 1, 2, 3]);
   const cab = box('cab', [[0.32, -0.3], [0.96, -0.3], [0.96, 0.04], [0.86, 0.32, 0.92], [0.32, 0.36, 0.92]], H * 0.96, rich ? [1, 2, 3, 4] : [2, 3]);
@@ -329,7 +336,7 @@ export function lkw(n) {
   const chassis = curves('chassis', [[[-0.9, -0.3, 0], [0.32, -0.3, 0]]], { w: 0.8 });
   const wheels = LKW.axles.flatMap((x, k) => axle(`wheel${k}`, x, LKW.wy, LKW.wr, H + 0.02, rich ? 4 : 3).slice(0, rich || n >= 260 ? 2 : 1));
   const lights = [1, -1].flatMap((s) => [spot('head', [0.97, -0.14, s * 0.22], 3, 0.025, [1, 0, 0]), spot('tail', [-0.97, -0.12, s * 0.26], 3, 0.025, [-1, 0, 0])]);
-  const shape = assemble([cargo, cab, windows, chassis, ...wheels, ...lights], n);
+  const shape = yield () => assemble([cargo, cab, windows, chassis, ...wheels, ...lights], n);
   const pts = colour(shape, { cab: mix(WARM, CYAN, 0.2), window: CYAN, chassis: mix(WARM, BLUE, 0.3), head: GOLD, tail: RED, wheel0: WARM, wheel1: WARM, wheel2: WARM }, (p) => mix(BLUE, VIOLET, 0.25 + 0.3 * (p[1] + 0.2)));
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
@@ -339,14 +346,15 @@ export function lkw(n) {
     turn(o, t, 0.42, 0.3, 14, 0, 0);
     pitch(o, 0.16);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Feuerwehrauto ----------
 // Seitenansicht wie im Katalog, das Führerhaus rechts: Aufbau mit Radhäusern und Führerhaus als Kastenkörper, auf dem
 // Dach die Drehleiter (zwei Holme mit Sprossen in der Tiefe), Blaulicht auf dem Führerhaus. Die Leiter richtet sich ein
 // Stück auf und senkt sich wieder, das Blaulicht blinkt, die Räder rollen.
 const FW = { half: 0.33, axles: [-0.6, 0.64], wy: 0.0, wr: 0.17, hinge: [-0.74, 0.66] };
-export function feuerwehr(n) {
+export const feuerwehr = body(function* (n) {
   const rich = n >= 330, H = FW.half;
   const bodyPoly = [[0.6, 0.02], ...arch(FW.axles[0], FW.wy, FW.wr + 0.04), [-0.96, 0.02], [-0.96, 0.48], [0.6, 0.48]];
   const body = box('truck', bodyPoly, H, rich ? [bodyPoly.length - 3, bodyPoly.length - 2, bodyPoly.length - 1, 0] : [bodyPoly.length - 2, bodyPoly.length - 1]);
@@ -360,7 +368,7 @@ export function feuerwehr(n) {
   const wheels = FW.axles.flatMap((x, k) => axle(`wheel${k}`, x, FW.wy, FW.wr, H + 0.02, rich ? 5 : 3).slice(0, rich || n >= 260 ? 2 : 1));
   const beacon = spot('beacon', [0.74, 0.62, 0], rich ? 4 : 3, 0.035, [0, 1, 0]);
   const head = [1, -1].map((s) => spot('head', [0.99, 0.12, s * 0.22], 3, 0.025, [1, 0, 0]));
-  const shape = assemble([body, cab, windows, ladder, stripe, ...wheels, beacon, ...head], n);
+  const shape = yield () => assemble([body, cab, windows, ladder, stripe, ...wheels, beacon, ...head], n);
   const pts = colour(shape, { cab: RED, window: CYAN, ladder: mix(WARM, GOLD, 0.35), stripe: WARM, beacon: BLUE, head: GOLD, wheel0: WARM, wheel1: WARM }, RED);
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
@@ -370,4 +378,5 @@ export function feuerwehr(n) {
     turn(o, t, 0.42, 0.3, 14, 0, 0);
     pitch(o, 0.16);
   } };
-}
+
+});

@@ -107,14 +107,11 @@ export function starOutline(u, cx, cy, s, ratio) {
 /** Sanfter Anlauf einer Bewegung, die danach gleichmäßig weiterläuft (Geschwindigkeit 0 → 1 über ramp). */
 const runIn = (t, ramp = 1.5) => (t <= 0 ? 0 : t < ramp ? (t * t) / (2 * ramp) : t - ramp / 2);
 
-builders.snowTreeStarStory = (n, caption) => {
-  const story = builders.snowTreeStory(n, caption).beats;
-  const turnBeat = story[story.length - 1];
+export function treeStarPlan(n, end) {
   const S = CROWN.S, L = n - S;
-  // Wo jede Drohne am Ende des Baumbilds steht (seine Uhr endet bei TREE_TURN_HOLD; der Baum hat sich gedreht)
-  const end = turnBeat.pts.map((p, j) => { const o = [p[0], p[1], p[2] || 0, 1]; turnBeat.live(p, j, TREE_TURN_HOLD, o); return o; });
   // der große Stern in seiner Ruhelage bei t = 0 (wie body3d in scenes/catalog.js)
-  const big = stern(n, "3D+"), rest = big.pts.map((p, j) => { const o = [p[0], p[1], p[2], 1]; big.live(p, j, 0, o); return [o[0], o[1], o[2], p[3], p[4], p[5]]; });
+  const plan = stern.plan(n, "3D+"), shape = plan.geometry(), big = plan.animate(shape);
+  const rest = big.pts.map((p, j) => { const o = [p[0], p[1], p[2], 1]; big.live(p, j, 0, o); return [o[0], o[1], o[2], p[3], p[4], p[5]]; });
   const atRest = (x, y, z = 0) => { const o = [x, y, z, 1]; big.live([x, y, z], 0, 0, o); return o; }; // gleiche Neigung wie die Ruhelage
   const centre = atRest(BIG.cx, BIG.cy);
   const rim = big.pts.map((p, j) => j).filter((j) => Math.abs(big.pts[j][2]) < 1e-9);
@@ -132,6 +129,19 @@ builders.snowTreeStarStory = (n, caption) => {
   const freeRim = rim.filter((j) => !used[j]), firstN = Math.min(freeRim.length, L);
   take(reel.slice(0, firstN), reel.slice(0, firstN).map((j) => end[j]), freeRim);
   take(reel.slice(firstN), reel.slice(firstN).map((j) => end[j]), rest.map((p, j) => j).filter((j) => !used[j]));
+  return { shape, rest, centre, slotOf, leave };
+}
+
+builders.snowTreeStarStory = (n, caption, _version, compute) => {
+  const story = builders.snowTreeStory(n, caption).beats, turnBeat = story.at(-1);
+  // Wo jede Drohne am Ende des Baumbilds steht (seine Uhr endet bei TREE_TURN_HOLD; der Baum hat sich gedreht)
+  const end = turnBeat.pts.map((p, j) => { const o = [p[0], p[1], p[2] || 0, 1]; turnBeat.live(p, j, TREE_TURN_HOLD, o); return o; });
+  const finish = (plan) => finishTreeStar(n, story, end, plan);
+  return compute ? compute('treeStarPlan', n, end).then(finish) : finish(treeStarPlan(n, end));
+};
+
+function finishTreeStar(n, story, end, { shape, rest, centre, slotOf, leave }) {
+  const S = CROWN.S, L = n - S, turnBeat = story.at(-1), big = stern.plan(n, "3D+").animate(shape);
   // Lage auf dem wachsenden Stern: g = 0 Größe und Ort des Baumsterns, g = 1 der große Stern
   const scaleAt = (g) => (CROWN.scale + (BIG.R - CROWN.scale) * g) / BIG.R;
   const onStar = (k, g, o) => { const e = rest[k], s = scaleAt(g); o[0] = CROWN.cx + (centre[0] - CROWN.cx) * g + (e[0] - centre[0]) * s; o[1] = CROWN.cy + (centre[1] - CROWN.cy) * g + (e[1] - centre[1]) * s; o[2] = centre[2] * g + (e[2] - centre[2]) * s; };
@@ -159,4 +169,4 @@ builders.snowTreeStarStory = (n, caption) => {
     },
   });
   return { beats: [...story.slice(0, -1), { ...turnBeat, hold: TREE_TURN_HOLD }, grown] };
-};
+}

@@ -2,6 +2,7 @@
 // und Reifen, Kanten und Deckflächen als eigene Linien. Bewegt wird, was das Ding tut (Lichtstrahl, Korken, Wellen).
 import { GOLD, WARM, ORANGE, RED, PINK, VIOLET, CYAN, BLUE, GREEN, mix, yaw, roll, pitch, glint, breathe, chase, sparkle, hash } from '../../show-motion.js';
 import { ellipsoid, revolve, tube, curves, spot, assemble, colour, ease, turn, posed, poseLine, posePart, isPlus, TAU } from './kit.js';
+import { body } from './body.js';
 // Runde 9: die einfachen Gegenstände (Stufe 3D, stufen.js) haben zwei Fassungen. 3D+ ist die bisherige, aufwendige
 // Fassung; 3D zeigt die Grundkörper mit weniger Profillinien, ohne Zierteile und ohne Eigenbewegung, im ruhigen Schwenk.
 
@@ -11,7 +12,7 @@ import { ellipsoid, revolve, tube, curves, spot, assemble, colour, ease, turn, p
 // Laterne (die Drohnen fliegen langsam im Kreis, das Licht wird nach außen schwächer). Davor Felsen und das Meer als
 // Wellenreihen in der Tiefe; im 2D-Bild sind es zwei Wellenlinien.
 const LX = -0.18, LY = 0.42; // Laternenmitte
-export function leuchtturm(n) {
+export const leuchtturm = body(function* (n) {
   const q = n / 300;
   const tower = revolve('tower', [LX, -0.22], [[0.18, 0], [0.125, 0.56]], { meridians: q > 1.2 ? 10 : 8, rings: [0.0, 0.14, 0.28, 0.42, 0.56] });
   const gallery = curves('gallery', [0.19, 0.19].map((r, k) => ({ pts: Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * TAU; return [LX + Math.cos(a) * r, 0.34 + k * 0.07, Math.sin(a) * r]; }), closed: true })));
@@ -22,7 +23,7 @@ export function leuchtturm(n) {
   const rocks = [[-0.34, -0.27, 0.06, 0.22, 0.1, 0.2], [-0.0, -0.3, -0.06, 0.22, 0.09, 0.17], [-0.5, -0.34, 0.14, 0.14, 0.07, 0.13], [0.16, -0.33, 0.12, 0.13, 0.06, 0.11]]
     .map(([x, y, z, a, b, c]) => ellipsoid('rock', [x, y, z], [a, b, c], { lat: [0.3] }));
   const sea = curves('sea', [-0.35, 0, 0.35].map((z, r) => ({ pts: Array.from({ length: 60 }, (_, i) => { const x = -0.8 + (1.6 * i) / 59; return [x, -0.3 - 0.17 * z + 0.04 * Math.sin(6 * x + r * 1.7), z]; }) })), { w: 1 });
-  const shape = assemble([tower, gallery, posts, lantern, roof, beam(0.4), beam(0.4 + Math.PI), ...rocks, sea], n);
+  const shape = yield () => assemble([tower, gallery, posts, lantern, roof, beam(0.4), beam(0.4 + Math.PI), ...rocks, sea], n);
   const stripe = (p) => (Math.floor((p[1] + 0.22) / 0.14) % 2 ? WARM : RED);
   const pts = colour(shape, { tower: stripe, gallery: WARM, lantern: GOLD, roof: RED, beam: mix(GOLD, WARM, 0.4), rock: mix(WARM, BLUE, 0.35), sea: (p) => mix(CYAN, BLUE, 0.3 + 0.4 * (p[2] + 0.5)) }, WARM);
   return { pts, live: (b, j, t, o) => {
@@ -32,7 +33,8 @@ export function leuchtturm(n) {
     else if (tag === 'sea') { o[1] += 0.03 * Math.sin(2.4 * b[0] - 1.3 * t + b[2] * 3); o[3] = glint(b[0], t, 5, 0.3); }
     turn(o, t, -0.28, 0.32, 14, LX, 0);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Sektflasche ----------
 // Schräg wie im Katalog: der Flaschenkörper als Rotationskörper (Meridiane, Reifen), Etikett und Folie am Hals, der
@@ -40,7 +42,7 @@ export function leuchtturm(n) {
 // Etikett wandert herum), der Korken wippt.
 const BOTTLE = { c: [-0.22, -0.1], roll: -0.89 };
 const PROFILE = [[0.27, -0.78], [0.285, -0.7], [0.285, 0.02], [0.24, 0.2], [0.12, 0.36], [0.088, 0.47], [0.088, 0.68], [0.1, 0.73]];
-export function sektflasche(n, stufe) {
+export const sektflasche = body(function* (n, stufe) {
   const P = isPlus(stufe, n), q = n / 300;
   const body = revolve('glass', [0, 0], PROFILE, P ? { meridians: q > 1.2 ? 10 : 8, rings: [-0.78, -0.45, 0.2, 0.36], phase: 0.2 } : { meridians: 4, rings: [-0.78, 0.36], phase: 0.2 });
   const foil = revolve('foil', [0, 0], [[0.092, 0.5], [0.092, 0.6], [0.104, 0.72]], { meridians: 6, rings: [0.5, 0.6], phase: 0.5, solid: false });
@@ -48,7 +50,7 @@ export function sektflasche(n, stufe) {
   const label = curves('label', [arc(-0.4, 0.75, 2.4), arc(-0.08, 0.75, 2.4), { pts: [[Math.cos(0.75) * 0.292, -0.4, Math.sin(0.75) * 0.292], [Math.cos(0.75) * 0.292, -0.08, Math.sin(0.75) * 0.292]] }, { pts: [[Math.cos(2.4) * 0.292, -0.4, Math.sin(2.4) * 0.292], [Math.cos(2.4) * 0.292, -0.08, Math.sin(2.4) * 0.292]] }, arc(-0.24, 1.05, 2.1)], { w: 1.3 });
   const cork = revolve('cork', [0, 0.86], [[0.07, 0], [0.085, 0.05], [0.07, 0.1]], { meridians: 5, rings: [0, 0.1], phase: 0.1, solid: false });
   const spray = curves('spray', [-0.7, -0.25, 0.25, 0.7].map((a) => ({ pts: Array.from({ length: 8 }, (_, i) => { const u = 0.08 + i * 0.07; return [Math.sin(a) * u * 0.55, 0.98 + u * 1.4, Math.cos(a) * u * 0.4]; }) })), { w: 0.9 });
-  const shape = assemble(P ? [body, foil, label, cork, spray] : [body, cork], n);
+  const shape = yield () => assemble(P ? [body, foil, label, cork, spray] : [body, cork], n);
   // die Flasche wird im eigenen Rahmen gebaut (Achse = y) und schräg gestellt
   const local = shape.pts.map((p) => [...p]);
   const place = (o) => { roll(o, BOTTLE.roll); o[0] += BOTTLE.c[0]; o[1] += BOTTLE.c[1]; };
@@ -65,14 +67,15 @@ export function sektflasche(n, stufe) {
     o[3] = tag === 'spray' ? chase(-p[1], t, 0.7, 0.35, 0.5, 1.4) : tag === 'label' ? glint(p[1], t, 3, 0.3, -0.5, 0) : tag === 'foil' ? 1.15 : 1;
     turn(o, t, 0.2, 0.3, 14);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Konfetti-Kanone ----------
 // Das Rohr als Rotationskörper mit violetter Mündung, schräg auf zwei Rädern, die in der Tiefe zu beiden Seiten stehen;
 // das Konfetti fliegt als räumlicher Kegel aus der Mündung, glitzert und treibt ein Stück hinaus und zurück.
 const CANNON = { c: [-0.42, -0.5], roll: -0.76 };
 const MUZZLE = posed([0, 1.02, 0], CANNON.roll, CANNON.c), AIM = (() => { const d = posed([0, 1, 0], CANNON.roll, [0, 0]); return [d[0], d[1], 0]; })();
-export function konfetti(n) {
+export const konfetti = body(function* (n) {
   const barrel = posePart(revolve('barrel', [0, 0], [[0.17, 0], [0.18, 0.08], [0.15, 0.62], [0.15, 0.72], [0.24, 1.02]], { meridians: 6, rings: [0.08, 0.4, 0.72], phase: 0.3 }), CANNON.roll, CANNON.c);
   const muzzle = curves('muzzle', [poseLine({ pts: Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * TAU; return [Math.cos(a) * 0.24, 1.02, Math.sin(a) * 0.24]; }), closed: true }, CANNON.roll, CANNON.c)], { w: 1.2 });
   const wheel = (z) => curves('wheel', [{ pts: Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * TAU; return [-0.5 + Math.cos(a) * 0.24, -0.7 + Math.sin(a) * 0.24, z]; }), closed: true }, ...[0, 1, 2].map((k) => { const a = (k / 3) * Math.PI + 0.3; return [[-0.5 + Math.cos(a) * 0.22, -0.7 + Math.sin(a) * 0.22, z], [-0.5 - Math.cos(a) * 0.22, -0.7 - Math.sin(a) * 0.22, z]]; })]);
@@ -83,7 +86,7 @@ export function konfetti(n) {
     const u = i / 39, d = 0.05 + L * u * 0.8, cx = MUZZLE[0] + AIM[0] * d + nn[0] * a * d, cy = MUZZLE[1] + AIM[1] * d + nn[1] * a * d, cz = b * d, w = u * 6.5 + k, r = 0.04 + 0.06 * u;
     return [cx + nn[0] * Math.cos(w) * r, cy + nn[1] * Math.cos(w) * r, cz + Math.sin(w) * r];
   }) }], { w: 0.8 }));
-  const shape = assemble([barrel, muzzle, wheel(0.3), wheel(-0.3), axle, ...streamers], n);
+  const shape = yield () => assemble([barrel, muzzle, wheel(0.3), wheel(-0.3), axle, ...streamers], n);
   const pal = [GOLD, PINK, CYAN, ORANGE, VIOLET, GREEN];
   const pts = colour(shape, { barrel: WARM, muzzle: VIOLET, wheel: mix(WARM, GOLD, 0.4), }, WARM).map((p, j) => (shape.tags[j].startsWith('confetti') ? [p[0], p[1], p[2], ...pal[+shape.tags[j].slice(8)]] : p));
   const dist = shape.pts.map((p) => Math.hypot(p[0] - MUZZLE[0], p[1] - MUZZLE[1]));
@@ -92,19 +95,20 @@ export function konfetti(n) {
     else if (shape.tags[j] === 'muzzle') o[3] = 1.2;
     turn(o, t, -0.3, 0.32, 13);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Diskokugel ----------
 // Eine Kugel aus Breitenkreisen und Meridianen an ihrer Schnur; die Meridiane drehen sich im ruhenden Umriss, ein
 // Lichtfleck wandert über die Spiegel, um die Kugel blitzen Lichtsterne in verschiedener Tiefe.
-export function diskokugel(n, stufe) {
+export const diskokugel = body(function* (n, stufe) {
   const P = isPlus(stufe, n), C = [0, -0.17], R = 0.56;
   const outline = ellipsoid('outline', C, [R, R, R], { lat: [] });
   const lat = ellipsoid('facet', C, [R, R, R], { silhouette: false, lat: P ? [-0.7, -0.38, 0, 0.38, 0.7] : [-0.45, 0, 0.45] });
   const mer = ellipsoid('mer', C, [R, R, R], { silhouette: false, mer: P ? [0.5, 1.05, 1.6, 2.15, 2.7] : [0.8, 2.35] });
   const cord = curves('cord', [[[C[0], C[1] + R, 0], [C[0], 0.95, 0]], { pts: Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * TAU; return [C[0] + Math.cos(a) * 0.07, C[1] + R + 0.03, Math.sin(a) * 0.07]; }), closed: true }], { w: 0.8 });
   const glints = [[-0.78, -0.72, 0.2], [0.78, 0.22, -0.2], [0.95, -0.02, 0.25], [-0.85, 0.42, -0.25], [0.62, 0.78, 0.1], [-0.55, 0.8, 0.15]].map((p) => spot('glint', p, 4, 0.06));
-  const shape = assemble(P ? [outline, lat, mer, cord, ...glints] : [outline, lat, mer, cord], n);
+  const shape = yield () => assemble(P ? [outline, lat, mer, cord, ...glints] : [outline, lat, mer, cord], n);
   const pts = colour(shape, { cord: mix(WARM, GOLD, 0.5), glint: mix(WARM, CYAN, 0.3), mer: mix(WARM, VIOLET, 0.2) }, (p) => mix(WARM, CYAN, 0.12 + 0.2 * hash(p[0] * 13 + p[1] * 7)));
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
@@ -113,13 +117,14 @@ export function diskokugel(n, stufe) {
     else if (tag === 'glint') o[3] = 0.4 + 1.1 * Math.max(0, Math.sin(t * 1.3 + j * 0.9)) ** 3;
     turn(o, t, 0, 0.2, 14);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Ballons ----------
 // Fünf Ballons wie im Katalog, als Körper in unterschiedlicher Tiefe; jeder hat Knoten und Schnur, die Schnüre
 // schwingen durch den Raum. Jeder Ballon schwebt in eigenem Takt.
 const BALLOONS = [[-0.86, 0.02, 0.22, [GREEN, VIOLET]], [-0.45, 0.52, -0.22, [RED, ORANGE]], [-0.05, 0.22, 0.1, [ORANGE, PINK]], [0.42, 0.52, -0.12, [CYAN, GREEN]], [0.8, 0.22, 0.26, [GOLD, GREEN]]];
-export function ballons(n, stufe) {
+export const ballons = body(function* (n, stufe) {
   const P = isPlus(stufe, n);
   const parts = BALLOONS.flatMap(([x, y, z], k) => {
     const knot = [x, y - 0.2, z], end = [x + (k % 2 ? 0.08 : -0.06), y - 0.82, z - 0.12];
@@ -129,7 +134,7 @@ export function ballons(n, stufe) {
       curves(`s${k}`, [{ pts: Array.from({ length: 16 }, (_, i) => { const u = i / 15; return [knot[0] + (end[0] - knot[0]) * u + 0.04 * Math.sin(u * 7 + k), knot[1] + (end[1] - knot[1]) * u, knot[2] + (end[2] - knot[2]) * u + 0.05 * Math.sin(u * 5 + k * 2)]; }) }], { w: 0.75 }),
     ];
   });
-  const shape = assemble(parts, n);
+  const shape = yield () => assemble(parts, n);
   const of = shape.tags.map((g) => +g.slice(1)), isString = shape.tags.map((g) => g[0] === 's');
   const pts = colour(shape, {}, WARM).map((p, j) => { const [, by, , [c0, c1]] = BALLOONS[of[j]]; return [p[0], p[1], p[2], ...(isString[j] ? mix(WARM, c0, 0.25) : mix(c0, c1, (by + 0.18 - p[1]) / 0.36))]; });
   return { pts, live: (b, j, t, o) => {
@@ -140,17 +145,18 @@ export function ballons(n, stufe) {
     roll(o, 0.05 * (ease(t + ph, 4.2) - ease(ph, 4.2)) * (isString[j] ? 1 : 0.5), x, y - 0.2);
     turn(o, t, -0.25, 0.4, 13);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Basketball ----------
 // Kugel mit ruhigem Umriss; die Nähte (Äquator, ein Meridian, zwei gebogene Seitennähte) drehen sich darin.
-export function basketball(n, stufe) {
+export const basketball = body(function* (n, stufe) {
   const P = isPlus(stufe, n), R = 0.95;
   const outline = ellipsoid('outline', [0, 0], [R, R, R], { lat: [] });
   const seam = (f) => ({ pts: Array.from({ length: 64 }, (_, i) => f((i / 64) * TAU)), closed: true });
   const seams = curves('seam', [seam((a) => [Math.cos(a) * R, 0, Math.sin(a) * R]), seam((a) => [0, Math.cos(a) * R, Math.sin(a) * R]),
     ...(P ? [1, -1].map((s) => seam((a) => [s * 0.62 * R, Math.cos(a) * 0.78 * R, Math.sin(a) * 0.78 * R])) : [])], { w: 1 });
-  const shape = assemble([outline, seams], n);
+  const shape = yield () => assemble([outline, seams], n);
   const pts = colour(shape, { seam: mix(ORANGE, WARM, 0.35) }, mix(ORANGE, GOLD, 0.25));
   return { pts, live: (b, j, t, o) => {
     if (!P) { roll(o, 0.18); turn(o, t, 0.3, 0.3, 14); return; }
@@ -158,7 +164,8 @@ export function basketball(n, stufe) {
     else o[3] = glint(b[0] + b[1], t, 4, 0.3);
     roll(o, 0.18);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Zuckerstange ----------
 // Eine Röhre entlang des Stocks mit Haken; zwei rote Spiralstreifen laufen um sie herum, Licht wandert die Streifen
@@ -170,7 +177,7 @@ function canePath() {
   for (let i = 1; i <= 30; i++) { const a = a0 - ((a0 - 0.05) * i) / 30; pts.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]); }
   return pts;
 }
-export function zuckerstange(n, stufe) {
+export const zuckerstange = body(function* (n, stufe) {
   const P = isPlus(stufe, n);
   const path = canePath(), R = 0.1, L = [0];
   for (let i = 1; i < path.length; i++) L.push(L[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
@@ -180,7 +187,7 @@ export function zuckerstange(n, stufe) {
   const sides = curves('cane', [0, Math.PI].map((th) => ({ pts: Array.from({ length: K + 1 }, (_, i) => surf(i / K, th)) })), { w: 0.8 });
   const ends = curves('cane', [0, 1].map((s) => ({ pts: Array.from({ length: 20 }, (_, i) => surf(s, (i / 20) * TAU)), closed: true })), { w: 0.8 });
   const stripes = curves('stripe', (P ? [0, Math.PI] : [0]).map((ph) => ({ pts: Array.from({ length: K + 1 }, (_, i) => surf(i / K, ph + (i / K) * turns * TAU)) })), { w: 1.15 });
-  const shape = assemble([sides, ends, stripes], n);
+  const shape = yield () => assemble([sides, ends, stripes], n);
   const pts = colour(shape, { stripe: RED }, WARM);
   const along = shape.pts.map((p) => { let best = 0, d = Infinity; for (let i = 0; i <= 60; i++) { const q = at(i / 60).p, e = Math.hypot(p[0] - q[0], p[1] - q[1]); if (e < d) { d = e; best = i / 60; } } return best; });
   return { pts, live: (b, j, t, o) => {
@@ -188,7 +195,8 @@ export function zuckerstange(n, stufe) {
     o[3] = shape.tags[j] === 'stripe' ? chase(along[j], t, 0.12, 0.25, 0.85, 1.35) : 1;
     turn(o, t, -0.35, 0.4, 13, -0.1, 0);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Glocke ----------
 // Zwei Glocken unter einer Schleife wie im Katalog, jede ein Rotationskörper mit Klöppel, nach außen geneigt; die
@@ -196,7 +204,7 @@ export function zuckerstange(n, stufe) {
 // weiter als sie; beim Ausschlag blitzt der Rand.
 const KNOT = [0, 0.3];
 const BELLS = [[-1, -0.3, -0.16, 0.14], [1, 0.3, -0.2, -0.14]]; // Seite, Mitte x, Mitte y, z
-export function glocke(n, stufe) {
+export const glocke = body(function* (n, stufe) {
   const P = isPlus(stufe, n);
   const profile = [[0.42, -0.36], [0.38, -0.29], [0.29, -0.14], [0.24, 0.05], [0.23, 0.18], [0.17, 0.28], [0.08, 0.34], [0.02, 0.35]].map(([r, y]) => [r * 1.2, y * 1.2]);
   const parts = BELLS.flatMap(([s, x, y, z], k) => {
@@ -208,7 +216,7 @@ export function glocke(n, stufe) {
   });
   const loop = (s) => ({ pts: Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * TAU, x = 0.26 + 0.24 * Math.cos(a), y = 0.15 * Math.sin(a); return [KNOT[0] + s * x, KNOT[1] + 0.14 + y + 0.18 * x, -0.14 * x * s]; }), closed: true });
   const bow = curves('bow', [loop(1), loop(-1), { pts: Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * TAU; return [KNOT[0] + Math.cos(a) * 0.06, KNOT[1] + 0.12 + Math.sin(a) * 0.05, 0.03]; }), closed: true }], { w: 1.05 });
-  const shape = assemble([...parts, bow], n);
+  const shape = yield () => assemble([...parts, bow], n);
   const pts = colour(shape, { bow: RED, clap0: mix(GOLD, WARM, 0.5), clap1: mix(GOLD, WARM, 0.5) }, (p) => mix(GOLD, WARM, Math.max(0, p[1] + 0.2) * 0.6));
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
@@ -220,12 +228,13 @@ export function glocke(n, stufe) {
     }
     turn(o, t, -0.25, 0.32, 13);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Geburtstagstorte ----------
 // Drei Stockwerke als Zylinder (Ränder, senkrechte Kanten, ein Zuckerguss-Rand mit Wellen), oben eine Kerze mit
 // flackernder Flamme. Die Torte dreht sich langsam auf ihrem Teller.
-export function geburtstag(n, stufe) {
+export const geburtstag = body(function* (n, stufe) {
   const P = isPlus(stufe, n);
   const tier = (tag, y0, y1, r, k) => revolve(tag, [0, 0], [[r, y0], [r, y1]], { meridians: k, rings: [y0, y1], phase: 0.3 });
   const icing = (y, r, waves) => ({ pts: Array.from({ length: 72 }, (_, i) => { const a = (i / 72) * TAU; return [Math.cos(a) * r * 1.01, y - 0.045 * (0.5 + 0.5 * Math.cos(a * waves)), Math.sin(a) * r * 1.01]; }), closed: true });
@@ -234,7 +243,7 @@ export function geburtstag(n, stufe) {
   const drips = curves('icing', [icing(-0.55, 0.62, 12), icing(-0.18, 0.46, 10), icing(0.12, 0.3, 8)], { w: 1.1 });
   const candle = revolve('candle', [0, 0.12], [[0.045, 0], [0.045, 0.44]], { meridians: 2, rings: [0.42], phase: 0 });
   const flame = curves('flame', [0, Math.PI / 2].map((ph) => ({ pts: Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * TAU, w = 0.1 * Math.sin(a) * Math.sin(a / 2); return [Math.cos(ph) * w, 0.74 + 0.16 * Math.cos(a), Math.sin(ph) * w]; }), closed: true })), { w: 1.3 });
-  const shape = assemble(P ? [plate, t1, t2, t3, drips, candle, flame] : [t1, t2, t3, candle], n);
+  const shape = yield () => assemble(P ? [plate, t1, t2, t3, drips, candle, flame] : [t1, t2, t3, candle], n);
   const pts = colour(shape, { plate: mix(WARM, CYAN, 0.3), tier1: mix(PINK, WARM, 0.4), tier2: WARM, tier3: mix(PINK, WARM, 0.4), icing: GOLD, candle: mix(CYAN, WARM, 0.4), flame: (p) => mix(GOLD, ORANGE, (p[1] - 0.58) / 0.32) }, WARM);
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
@@ -243,13 +252,14 @@ export function geburtstag(n, stufe) {
     else { yaw(o, t * 0.35); if (tag === 'icing') o[3] = glint(Math.atan2(b[2], b[0]), t, 4, 0.4, -Math.PI, Math.PI); }
     pitch(o, 0.22);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Mikrofon ----------
 // Schräg wie im Katalog: der Griff als sich verjüngende Röhre, der Kopf als Gitterkugel (Breitenkreise und Meridiane,
 // die sich im ruhenden Umriss drehen), ringsum Noten in verschiedener Tiefe, die im Takt wippen.
 const MIC = { head: [0.05, 0.3], base: [-0.5, -0.72], r: 0.2 };
-export function mikrofon(n, stufe) {
+export const mikrofon = body(function* (n, stufe) {
   const P = isPlus(stufe, n);
   const grille = ellipsoid('outline', MIC.head, [MIC.r, MIC.r, MIC.r], { lat: [] });
   const mesh = ellipsoid('mesh', MIC.head, [MIC.r, MIC.r, MIC.r], { silhouette: false, lat: [-0.5, 0, 0.5], mer: [0.6, 1.6, 2.6] });
@@ -258,7 +268,7 @@ export function mikrofon(n, stufe) {
   const note = (x, y, z, k, beam) => { const head = (cx, cy) => ({ pts: Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * TAU; return [cx + Math.cos(a) * 0.055, cy + Math.sin(a) * 0.04, z]; }), closed: true });
     return curves(`note${k}`, beam ? [head(x, y), head(x + 0.18, y - 0.04), [[x + 0.05, y, z], [x + 0.05, y + 0.26, z], [x + 0.23, y + 0.22, z], [x + 0.23, y - 0.04, z]]] : [head(x, y), [[x + 0.05, y, z], [x + 0.05, y + 0.26, z], [x + 0.13, y + 0.18, z]]], { w: 0.9 }); };
   const notes = [note(-0.85, 0.25, 0.2, 0, false), note(0.55, 0.45, -0.2, 1, true), note(-0.35, 0.68, -0.1, 2, true), note(0.62, -0.35, 0.18, 3, false), note(0.05, -0.85, -0.15, 4, false)];
-  const shape = assemble(P ? [grille, mesh, handle, collar, ...notes] : [grille, handle], n);
+  const shape = yield () => assemble(P ? [grille, mesh, handle, collar, ...notes] : [grille, handle], n);
   const pts = colour(shape, { outline: mix(WARM, CYAN, 0.25), mesh: mix(WARM, CYAN, 0.35), collar: GOLD, handle: mix(WARM, VIOLET, 0.25) }, (p) => (p[1] > 0 ? GOLD : PINK));
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
@@ -267,12 +277,13 @@ export function mikrofon(n, stufe) {
     else if (tag.startsWith('note')) { const k = +tag.slice(4); o[1] += 0.05 * (ease(t + k * 0.4, 1.6) - ease(k * 0.4, 1.6)); o[3] = breathe(t, 1.6, k * 0.4); }
     turn(o, t, -0.3, 0.32, 13);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Cocktailglas ----------
 // Kelch, Stiel und Fuß als Rotationskörper, darin die Oberfläche des Drinks als Ring, ein Strohhalm schräg im Glas und
 // ein Fähnchen; das Glas dreht sich langsam, Licht läuft über den Drink.
-export function cocktail(n, stufe) {
+export const cocktail = body(function* (n, stufe) {
   const P = isPlus(stufe, n);
   const glass = revolve('glass', [0.15, 0], [[0.36, -1], [0.3, -0.98], [0.04, -0.93], [0.03, -0.6], [0.06, -0.52], [0.24, -0.4], [0.3, -0.2], [0.28, 0.0], [0.22, 0.22]], { meridians: 6, rings: [-1, 0.22], phase: 0.3 });
   const drink = curves('drink', [{ pts: Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * TAU; return [0.15 + Math.cos(a) * 0.27, 0.06, Math.sin(a) * 0.27]; }), closed: true }], { w: 1.2 });
@@ -281,7 +292,7 @@ export function cocktail(n, stufe) {
   const umb = (p) => posed(p, 0.45, [-0.36, 0.62, -0.05]);
   const flag = curves('flag', [poseLine({ pts: [[0, -0.42, 0], [0, 0.12, 0]] }, 0.45, [-0.36, 0.62, -0.05]), { pts: Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * TAU; return umb([Math.cos(a) * 0.3, 0.02 + 0.03 * Math.cos(a * 8), Math.sin(a) * 0.3]); }), closed: true },
     ...Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * TAU; return [umb([0, 0.14, 0]), umb([Math.cos(a) * 0.3, 0.02, Math.sin(a) * 0.3])]; })], { w: 1.1 });
-  const shape = assemble(P ? [glass, drink, straw, flag] : [glass, straw], n);
+  const shape = yield () => assemble(P ? [glass, drink, straw, flag] : [glass, straw], n);
   const pts = colour(shape, { drink: GOLD, straw: RED, flag: (p) => (p[1] > 0.55 ? mix(RED, PINK, 0.3) : mix(GOLD, WARM, 0.4)) }, (p) => mix(WARM, CYAN, 0.3));
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
@@ -290,19 +301,20 @@ export function cocktail(n, stufe) {
     if (tag === 'flag') yaw(o, 0.5 * Math.sin((t * TAU) / 5), -0.36, -0.05);
     turn(o, t, -0.3, 0.38, 13, 0.15, 0);
   } };
-}
+
+});
 
 // ---------------------------------------------------------------- Bierkrug ----------
 // Ein bauchiger Krug als Rotationskörper mit Henkel (Röhre im Bogen), darüber eine Schaumkrone, die über den Rand quillt;
 // Bläschen steigen als Licht auf.
-export function bierkrug(n, stufe) {
+export const bierkrug = body(function* (n, stufe) {
   const P = isPlus(stufe, n);
   const mug = revolve('mug', [-0.3, 0], [[0.5, -0.95], [0.58, -0.86], [0.6, -0.2], [0.58, 0.55], [0.6, 0.62]], { meridians: P ? 8 : 4, rings: P ? [-0.95, -0.7, 0.62] : [-0.95, 0.62], phase: 0.2 });
   const handle = tube('handle', Array.from({ length: 13 }, (_, i) => { const a = -Math.PI / 2 + (i / 12) * Math.PI; return [0.28 + Math.cos(a) * 0.42, -0.15 + Math.sin(a) * 0.42, 0]; }), 0.07, { hoops: 2, crest: true, caps: [false, false] });
   const foam = curves('foam', [{ pts: Array.from({ length: 72 }, (_, i) => { const a = (i / 72) * TAU; return [-0.3 + Math.cos(a) * 0.63, 0.66 + 0.04 * Math.cos(a * 9), Math.sin(a) * 0.63]; }), closed: true },
     ...[[0.22, 0.8], [0.4, 0.88]].map(([r, y]) => ({ pts: Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * TAU; return [-0.3 + Math.cos(a) * r * (1 + 0.06 * Math.sin(a * 5)), y + 0.03 * Math.sin(a * 7), Math.sin(a) * r]; }), closed: true })),
     { pts: Array.from({ length: 20 }, (_, i) => { const a = Math.PI * (i / 19); return [-0.3 + Math.cos(a) * 0.55, 0.66 + Math.sin(a) * 0.32, 0]; }) }], { w: 1 });
-  const shape = assemble(P ? [mug, handle, foam] : [mug, handle], n);
+  const shape = yield () => assemble(P ? [mug, handle, foam] : [mug, handle], n);
   const pts = colour(shape, { foam: WARM, handle: mix(GOLD, WARM, 0.3) }, (p) => mix(GOLD, ORANGE, 0.3 - 0.3 * p[1]));
   return { pts, live: (b, j, t, o) => {
     if (!P) { turn(o, t, -0.35, 0.3, 14, -0.3, 0); return; }
@@ -310,4 +322,5 @@ export function bierkrug(n, stufe) {
     else if (shape.tags[j] === 'foam') o[3] = sparkle(j, t, 0.85, 1.25);
     turn(o, t, -0.35, 0.36, 13, -0.3, 0);
   } };
-}
+
+});
