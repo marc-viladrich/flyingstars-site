@@ -1,5 +1,4 @@
-import { prepareLogoInquiry, clearLogoInquiry } from './logo-inquiry.mjs';
-import { budgetFormation } from "./logo-v10/budget-formation.mjs";
+import { attachLogoFile, clearLogoInquiry, getLogoInquiry, logoInquiryReady } from './logo-inquiry.mjs';
 import {inquiryHref} from '../content/inquiry.mjs';
 import {startingPrice} from '../lib/price.mjs';
 import {durationValues} from '../content/show-duration.mjs';
@@ -47,10 +46,7 @@ const YOUR_SHOW_KEYS = { '2d': 'preise.yourShow.2d', '3d': 'preise.yourShow.3d',
 //   Regler, der unten in update() das Paket umstellt
 import { getConfiguratorContent, unlockAt, bySeason, artForMotif, occasionOfMotif } from "../content/show-configurator.js";
 import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, DRONE_STEP, PACKAGE_NAMES, SHOW_ARTS, ART_TIER, artMin, artOfPackage, showArtPrice, showBudget, filmIncluded, snapDrones, TWO_D_LIMIT, artForDrones, droneStops, stopAtLeast, stopNearest, stopStep } from "../content/show-packages";
-import { DENSITIES, RISKY } from "./logo-density.mjs";
-import { logoAdvice } from "./logo-advice.mjs";
 import { logoFrame } from "./logo-stage.mjs";
-import { LANDMARK_EXAMPLES } from "./logo-examples.mjs";
 import { money } from "../lib/price.mjs";
 // Preisseite nach Moritz (17.11.2026): keine Paketwahl mehr. Zwei Zustände:
 // - preset (SPARK/HORIZON/ODYSSEY): Startpunkt aus einer Paketkarte („SPARK anpassen“, ?paket=SPARK). Feste Drohnenzahl des
@@ -64,7 +60,7 @@ import { money } from "../lib/price.mjs";
 // und ein kurzer Hinweis unter dem Regler sagt warum. Preis: showArtPrice (content/show-packages.ts).
 import { createField } from "./show-field.js";
 import { buildSequence, preloadScenes } from "./show-scenes.js";
-import { composeShow, canPlay, possibleFrom, minDronesOf, freshMotifs, unlockNote, LOGO_SEGMENT, TOUR_SEGMENT, TOUR_STYLES, TEMPO } from "./show-tempo.js";
+import { composeShow, canPlay, possibleFrom, minDronesOf, freshMotifs, unlockNote, TOUR_SEGMENT, TOUR_STYLES, TEMPO } from "./show-tempo.js";
 import { chars } from "./text-formation.js";
 
 const form = document.querySelector("#cfg");
@@ -88,6 +84,7 @@ if (form) {
     fitProjected: true,
     onBeat: (k, beat) => {
       $("#cfg-scene").textContent = beat.caption;
+      if (beat.showcase) drawShowcaseNow(k, beat.showcase);
       const was = segment;
       segment = beat.segment ?? 0;
       if (was !== segment && unseen.delete(was)) drawTrack(field.timeline());
@@ -225,6 +222,9 @@ if (form) {
   const setPlay = (paused) => {
     play.setAttribute("aria-label", paused ? message('showConfigurator.playThePreview') : message('showconfigurator.pauseThePreview2')); play.dataset.paused = String(paused);
     hit.setAttribute("aria-pressed", String(paused));
+    // Logo-Schaufenster: derselbe Zustand am Knopf links (Pause / Abspielen)
+    const sp = $("#cfg-sc-play");
+    if (sp) { sp.dataset.paused = String(paused); sp.setAttribute("aria-label", paused ? sp.dataset.labelPlay : sp.dataset.labelPause); }
   };
   const togglePause = () => { field.setPaused(!field.paused()); setPlay(field.paused()); };
   play.addEventListener("click", togglePause);
@@ -262,17 +262,15 @@ if (form) {
   const occValue = () => occGroup.querySelector("input:checked")?.value;
   const chosenEarly = (inputs) => [...inputs].find((i) => i.checked && !i.defaultChecked);
   const earlyOccasion = OCCASIONS.find((o) => o.id === chosenEarly(occGroup.querySelectorAll("input"))?.value);
+  const earlyLogo = chosenEarly(occGroup.querySelectorAll("input"))?.value === "logo"; // „Logo“ angeklickt, bevor das Skript lud
   occRadio((earlyOccasion ?? ordered[0]).id).checked = true;
   let occasion = earlyOccasion ?? ordered[0], job = 0, text = "", style = "script", tour = false;
-  let logo = null, logoId = 0, logoURL = null;
-  // Runde 27: Logo-Modus. logoMode: die Bühne zeigt Logos (Kundenlogos, bis ein eigenes da ist); lm: logo-mode.js, erst bei
-  // Bedarf geladen; session: der Konverter für das eigene Logo (logo-v10); logoVer zählt Änderungen an Reglern/Entfernungen
-  let logoMode = false, lm = null, session = null, logoVer = 0, lastLogoPts = null, editor = null, overClosed = false, overDrones = null, minimapURL = null;
-  // Runde 10b: Hinweis zum Algorithmus im Logo-Modus, bestätigt je Sitzung (drawNotice weiter unten)
-  const NOTICE_KEY = "fs-logo-hinweis";
-  let noticeOk = false;
-  try { noticeOk = sessionStorage.getItem(NOTICE_KEY) === "1"; } catch {}
-  const logoModule = () => (lm ??= import("./logo-mode.js").catch((error) => { lm = null; throw error; }));
+  // 08.12.2026: Anlass „Logo“ = Logo-Schaufenster (logo-showcase.mjs, erst bei Bedarf geladen). Ein eigenes Logo wird nicht
+  // mehr umgerechnet; es hängt als Datei an der Anfrage (logo-inquiry.mjs) und ist im Schaufenster wie im Feld „Euer Logo“
+  // dasselbe. sc: das Modul; scFilter: gewählter Filter; scList: die Logos des Filters in der Reihenfolge des Himmels
+  let logoMode = false, sc = null, scFilter = "all", scList = [];
+  const showcaseModule = () => (sc ??= import("./logo-showcase.mjs").catch((error) => { sc = null; throw error; }));
+  const hasAttachment = () => Boolean(getLogoInquiry()?.original);
   const slider = $("#cfg-drones");
   let drones = Number(slider.value);
   /** @type {null | "SPARK" | "HORIZON" | "ODYSSEY"} */
@@ -314,20 +312,13 @@ if (form) {
   /** The text style the stage shows is marked in the picker (Text-Durchlauf), without changing the chosen one. */
   const showStyle = (s) => { const r = form.querySelector(`[name=textstyle][value="${s}"]`); if (r && !r.checked) r.checked = true; };
 
-  // Runde 28: im Logo-Anlass zählt die buchbare Zahl, also die Empfehlung auf die nächste Zehnerstufe aufgerundet (wie
-  // „Dieses Logo in der Show verwenden“ sie setzt). Sonst zeigt Puma mit 194 SPARK, die Show bekommt aber 200 = HORIZON.
-  // Runde 9 (Punkt 8): der Bedarf rundet auf die nächste Preisstufe der Art auf (nie darunter, derselbe Preis)
-  // Runde 10b (Marc: „152 Drohnen empfohlen … Eure 3D Show … matcht gar nicht“): große Zahl, Preiskarte, Anfrage und „Dieses
-  // Logo in der Show verwenden“ folgen EINER Empfehlung aus logo-advice.mjs (Show-Art und buchbare Drohnenzahl; 152 bei
-  // eingestellter 3D-Show → 2D mit 160)
-  const advice = () => (logoMode && lastLogoPts?.length ? logoAdvice(lastLogoPts.length, art, { SHOW_ARTS, artMin, stopAtLeast, artForDrones }) : null);
-  const pricedDrones = () => advice()?.drones ?? drones;
-  const pricedArt = () => advice()?.art ?? art;
+  const pricedDrones = () => drones;
+  const pricedArt = () => art;
   const artGroup = $("#cfg-arts"), artRadios = [...artGroup.querySelectorAll("input[name=art]")];
   let art = artRadios.find((r) => r.checked && !r.defaultChecked)?.value ?? artRadios.find((r) => r.checked)?.value ?? "3d";
   const pkgName = () => ART_TIER[art];
-  /** Preisstufen des Reglers (Punkt 8): die der Art; im Logo-Anlass die von 2D (gewünschte Zahl ab 100). */
-  const stopArt = () => (logoMode ? "2d" : art);
+  /** Preisstufen des Reglers (Punkt 8): die der Art. */
+  const stopArt = () => art;
   const step = () => STEPS.find((s) => s.pkg === pkgName());
   // same spacing between drones: the picture's area grows with the drone count up to ODYSSEY's 300, above that the
   // picture keeps the stage's size and gets denser
@@ -338,186 +329,44 @@ if (form) {
     if (!cache.has(key)) cache.set(key, make().catch((error) => { cache.delete(key); throw error; }));
     return cache.get(key);
   };
-  /** Points of the uploaded logo for n drones (logo-v10, Kontur; Farben schon für den Nachthimmel aufgehellt). Braucht das
-   * Logo mehr als n Drohnen, steht es mit seiner eigenen Zahl da, und der Hinweis im Logo-Modus sagt es ehrlich. */
-  const darkReserve = (lit, n) => Array.from({ length: Math.max(0, n - lit.length) }, (_, i) => { const q = lit[(i * 7) % lit.length]; return [q[0], q[1], -0.45 - 0.04 * (i % 3), 0, 0, 0]; });
-  // Only an explicit choice in the logo occasion changes the recommendation anchor.
-  // Applying the recommendation or changing the show package must never feed back into it.
-  const LOGO_ANCHOR_MAX = 200;
-  let logoWanted = null, sessionAnchor = null;
-  // Runde 14: ein Wahrzeichen-Beispiel (Bremen) folgt der gewünschten Zahl bis zu seiner vollen Zeichnung (300), wie im Stadtfest
-  const logoAnchor = () => Math.max(DRONES_MIN, Math.min(logoWanted ?? drones, LANDMARK_EXAMPLES[logo?.example]?.max ?? LOGO_ANCHOR_MAX));
-  const recommendation = (source) => memo(`logo-recommendation|${logoId}|${logoAnchor()}|${logoVer}`, () => logoPoints(source, logoAnchor()));
-  const logoPoints = async (source, n) => {
-    const mod = await logoModule();
-    if (source !== logo) throw new Error("stopped");
-    if (session && sessionAnchor !== null && sessionAnchor !== n) {
-      const removed = session.removed, options = session.options;
-      session.dispose(); session = mod.logoSession(source.file, options); session.setRemoved(removed);
-    }
-    session ??= mod.logoSession(source.file, logoOptions());
-    sessionAnchor = n;
-    // 02.12.: im Automatikzustand die Messung der Reglerstufe schon jetzt beginnen, neben der Berechnung des Logos
-    // (Beispiele ohne Entfernungen haben ihre Stufe vorberechnet)
-    if (detailAuto.getAttribute("aria-pressed") === "true" && !(source.example && !session.removed.length)) mod.primeDensity(source.file, n, session.removed);
-    const activeSession = session, version = logoVer;
-    // Prepared examples carry the converter density; edited logos use the worker.
-    let pts;
-    if (source.example && detailAuto.getAttribute("aria-pressed") === "true" && !session.removed.length) {
-      const prepared = await mod.exampleFormation(source.example, n).catch(() => null);
-      if (Number.isFinite(prepared?.meta?.density)) pts = prepared;
-    }
-    pts ??= await activeSession.formation(n);
-    if (!pts.length) throw new Error("leer");
-    if (source === logo && activeSession === session && version === logoVer) {
-      form.dataset.logoState = "ready";
-      lastLogoPts = pts; $("#cfg-logo-status").textContent = "";
-      // Runde 9 (Punkt 1): im Automatikzustand steht der Griff auf der gemessenen Stufe des automatischen Bilds
-      if (detailAuto.getAttribute("aria-pressed") === "true") void placeAutoDensity(source, n, pts.length);
-      editor ??= mod.stageEditor({ canvas: $("#cfg-pick"), band: $("#cfg-edit-band"), bar: $("#cfg-edit-bar"), text: $("#cfg-edit-text"), remove: $("#cfg-edit-remove"), restore: $("#cfg-edit-restore"), clear: $("#cfg-edit-clear"), all: $("#cfg-edit-all") }, {
-        screenOf: field.screenOf,
-        onChange: (list) => { if (!session) return; session.setRemoved(list); logoVer++; showCloud(); update(true, LOGO_SEGMENT, { cloud: true }); },
-      });
-      editor.show(pts, session.removed); drawLogoMode();
-      showOver(pts, logoWanted ?? drones);
-    }
-    // Die Empfehlung zählt ausschließlich leuchtende Punkte; Reserven gehören nur zur Show.
-    const lit = pts.map((p) => [p.x, -p.y, 0, ...p.c]);
-    return lit;
-  };
-  // Strict show conversions have their own lifetime; they cannot replace the editor/recommendation session.
-  const showLogoPoints = async (source, n) => {
-    const recommended = await recommendation(source);
-    if (source !== logo) throw new Error("stopped");
-    if (n >= recommended.length) return [...recommended, ...darkReserve(recommended, n)];
-    const mod = await logoModule(), options = logoOptions();
-    const maxDensity = lastLogoPts?.meta?.density ?? lastLogoPts?.meta?.auto?.density ?? densityOf(+detail.value);
-    let pts;
-    if (source.example && detailAuto.getAttribute("aria-pressed") === "true" && !session.removed.length) {
-      pts = await mod.exampleFormation(source.example, logoAnchor(), n).catch(() => null);
-    }
-    if (!pts) {
-      // Runde 12 (Spotify, Marc: „IMMER NOCH broken“): die knappere Show-Fassung zeigt denselben Logoteil wie die Automatik.
-      // Mit part "auto" nahm der strenge Lauf Bildmarke und Schriftzug zusammen und die Wellen zerfielen.
-      const part = lastLogoPts?.meta?.part === "mark" ? "mark" : "auto";
-      const strict = mod.logoSession(source.file, { ...options, part, flex: "strict", hardMax: n, density: undefined });
-      strict.setRemoved(session.removed);
-      try {
-        pts = await budgetFormation(async density => {
-          strict.setOptions({ density });
-          return strict.formation(n);
-        }, n, maxDensity);
-      } finally { strict.dispose(); }
-    }
-    const lit = pts.map(p => [p.x, -p.y, 0, ...p.c]);
-    const out = [...lit, ...darkReserve(lit, n)];
-    if (lit.length > n) out.minimum = lit.length;
-    return out;
-  };
-  /** Runde 27 (Marc 12.11., dritte Runde, wie im lokalen Prototyp): Im Anlass „Euer Logo“ ist die große Zahl die
-   * Empfehlung; der Regler ist die gewünschte Drohnenanzahl. Der Hinweis steht als Karte unten auf der Bühne.
-   * Runde 28 (Marc: „zwei Knobs sind verwirrend“): der Regler hat nur noch den einen, bedienbaren Griff; die Empfehlung
-   * steht allein in der großen Zahl. Über dem Paketnamen sagt „Passendes Paket für euer Logo“, woher das Paket kommt (ohne
-   * Zahl: die buchbare Zehnerstufe, z. B. 200 bei 194 empfohlenen, stünde sonst widersprüchlich unter der großen Zahl). */
-  function drawCount(pts) {
-    const own = logoMode && !!logo, box = $("#cfg-logo-count");
-    $("#cfg-drones-label").textContent = message(logoMode ? 'logoMode.wanted' : 'configuratorteaser.drones');
-    box.hidden = !own || !pts;
-    const label = $("#cfg-pkg-label");
-    label.hidden = !own || !pts;
-    // Runde 28: „Dieses Logo in der Show verwenden“ erst, wenn das Logo berechnet ist (vorher übernahm ein schneller Klick nichts)
-    $("#cfg-use-logo").disabled = !pts;
-    if (!own || !pts) return;
-    // Runde 10b: die große Zahl ist die buchbare Empfehlung (dieselbe wie Preiskarte und Übernahme), nicht der Rohbedarf
-    const need = advice()?.drones ?? pts.length;
-    $("#cfg-logo-n").textContent = String(need);
-    // Runde 27, vierte Runde: die Zahl in der Farbe des Pakets, das diese Zahl braucht (über dem Regler: Koralle)
-    const hi = +slider.max;
-    const color = need > hi ? "var(--logo-coral)" : "var(--accent)";
-    form.closest(".cfg").style.setProperty("--logo-need", color);
-    label.textContent = message('logoMode.fittingPackage');
-    drawPrice();
+  /** Ein Logo des Schaufensters als Bild der Show: Lichtlauf wie früher bei Logos, eigene Drohnenzahl (Lichtgröße), dunkle
+   * Reserve bis zur größten Zahl der Runde, damit beim Wechsel keine Drohnen ins Bild fliegen oder es verlassen. Platzierung
+   * wie im Logo-Modus bisher: ganz in der freien Bühne, mittig (logo-stage.mjs). Kein Weg durch die Wolke: das nächste Logo
+   * formt sich direkt aus dem vorigen. */
+  const SHOWCASE_HOLD = 2;
+  function showcaseBeat(logo, k, total) {
+    const lit = sc_decode(logo), r = stage.getBoundingClientRect();
+    const reserve = Array.from({ length: Math.max(0, total - lit.length) }, (_, i) => { const q = lit[(i * 7) % lit.length]; return [q[0], q[1], -0.45 - 0.04 * (i % 3), 0, 0, 0]; });
+    const n = lit.length;
+    return {
+      pts: [...lit, ...reserve], caption: message('logoShowcase.caption', { name: logo.label, n: logo.n }), motif: logo.id, hold: SHOWCASE_HOLD,
+      segment: k, logo: true, showcase: logo, run: true, runLight: TEMPO.logoRun, drones: Math.max(n, 100),
+      live: (_, j, __, o) => { if (j >= n) o[3] = 0; },
+      ...logoFrame(lit, { W: r.width, H: r.height }),
+    };
   }
-  function showOver(pts, n) {
-    const over = pts.length > n, card = $("#cfg-over-card");
-    overDrones = n;
-    drawCount(pts);
-    card.hidden = !(logoMode && over) || overClosed;
-    if (!over) return;
-    const [lead, tail] = message('logoMode.over', { wanted: "\u0000", n }).split("\u0000"), b = document.createElement("b");
-    b.textContent = String(pts.length);
-    $("#cfg-over-text").replaceChildren(lead ?? "", b, tail ?? "");
+  let sc_decode = null;
+  /** Logo-Modus: die Logos des gewählten Filters als eine Runde, die sich wiederholt. */
+  async function showcaseShow() {
+    const mod = await showcaseModule(), all = await mod.loadShowcase();
+    sc_decode = mod.decodeLogo;
+    scList = all.filter((l) => mod.inFilter(l, scFilter));
+    drawShowcaseChips(all, mod);
+    if (!scList.length) return null;
+    const total = Math.max(...scList.map((l) => l.n));
+    return { beats: scList.map((l, k) => showcaseBeat(l, k, total)), loopTo: 0 };
   }
-  /** Lebendige Wolke als eigenes Bild, sofort beim Hochladen und solange gerechnet wird (keine Rechenzeit nötig). */
-  // Runde 27, vierte Runde (Marc: „zu predictable“): eine verzerrte Uhr gibt Tempowechsel (mal fast still, mal schnell),
-  // Breite, Höhe, Lage und Drehung der Wolke wandern unregelmäßig, ab und zu ballt sie sich in drei lose Haufen und löst
-  // sich wieder; jede Drohne hat ihre eigene Phase, jede siebte schweift weiter aus. Nichts davon ergibt ein Motiv.
-  const stillQuery = matchMedia("(prefers-reduced-motion: reduce)");
-  const CLUMPS = [[-0.42, -0.12], [0.36, 0.2], [0.18, -0.3]];
-  const cloudLive = (p, j, t, o) => {
-    if (stillQuery.matches) return;
-    const w = t * 0.75 + 1.5 * Math.sin(t * 0.21) + 0.8 * Math.sin(t * 0.47 + 2.1);
-    const sx = 1 + 0.18 * Math.sin(t * 0.17 + 0.6) + 0.07 * Math.sin(t * 0.41);
-    const sy = 1 + 0.25 * Math.sin(t * 0.23 + 2.4) + 0.1 * Math.sin(t * 0.53 + 1);
-    const rot = 0.4 * Math.sin(t * 0.11 + 0.5) * Math.sin(t * 0.07 + 1.2), c = Math.cos(rot), s = Math.sin(rot);
-    const gather = Math.max(0, Math.sin(t * 0.09 + 2.2)) ** 4 * 0.55, [kx, ky] = CLUMPS[j % 3];
-    const amp = j % 7 === 0 ? 0.12 : 0.05, x = p[0] * sx, y = p[1] * sy;
-    const ox = x * c - y * s + 0.12 * Math.sin(t * 0.13 + 1.3) + amp * Math.sin(w * 1.1 + j * 1.31) + 0.03 * Math.sin(w * 2.3 + j * 0.37);
-    const oy = x * s + y * c + 0.08 * Math.sin(t * 0.19 + 4) + amp * 0.8 * Math.cos(w * 0.9 + j * 2.17);
-    o[0] = ox + (kx + 0.35 * p[0] - ox) * gather; o[1] = oy + (ky + 0.35 * p[1] - oy) * gather;
-    o[2] = p[2] + 0.12 * Math.sin(w * 0.6 + j * 0.73);
-    o[3] = 0.5 + 0.45 * Math.sin(w * 1.3 + j * 0.9) ** 2;
-  };
-  function showCloud() {
-    if (logoMode) { field.setPaused(false); setPlay(false); }
-    const pts = Array.from({ length: drones }, (_, i) => { const a = i * 2.39996, r = Math.sqrt((i + 0.5) / drones); return [Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.55, Math.sin(i * 1.7) * 0.25, 210, 220, 255]; });
-    field.show({ beats: [{ pts, caption: message('logoMode.computing'), motif: "cloud", hold: 600, cloud: true, segment: LOGO_SEGMENT, live: cloudLive }], loopTo: 0 }, drones, size(), { cloud: true });
-  }
-  /** Ein Logo als Bild der Show (Lichtlauf, dunkle Reserve wie bei composeShow). */
-  const logoBeat = (pts, caption, segment, hold = TEMPO.logoHold) => {
-    const b = { pts, caption, motif: caption, hold, cloud: true, segment, logo: true, run: true, runLight: TEMPO.logoRun };
-    if (pts.length > drones) b.drones = pts.length; // über der Zahl: die Lichter so groß wie bei einer Show dieser Größe
-    const dark = pts.findIndex((p) => p[3] + p[4] + p[5] === 0);
-    if (dark >= 0) b.live = (_, j, t, o) => { if (j >= dark) o[3] = 0; };
-    if (logoMode) Object.assign(b, logoStageFrame(pts.filter((p) => p[3] + p[4] + p[5] > 0)));
-    return b;
-  };
-  /** Runde 9 (Punkt 4): das Logo ganz in der freien Fläche über der Hinweiskarte und der Minimap (logo-stage.mjs). */
-  const logoStageFrame = (lit) => {
-    const r = $(".cfg-stage").getBoundingClientRect();
-    // Runde 10b: Abdeckungen mit ihrer Breite; die Bühne kürzt das Band nur, wenn das Logo über ihnen steht
-    const covers = [$("#cfg-over-card"), minimap].filter((el) => el && !el.hidden).map((el) => { const c = el.getBoundingClientRect(); return { top: c.top - r.top, left: c.left - r.left, right: c.right - r.left }; }).filter((c) => c.top > r.height * 0.45);
-    return logoFrame(lit, { W: r.width, H: r.height, covers });
-  };
-  /** Logo-Modus: das eigene Logo allein, sonst die Kundenlogos, die in diese Drohnenzahl passen. */
-  async function logoShow() {
-    if (logo) {
-      const pts = await recommendation(logo);
-      return { beats: [logoBeat(pts, message('showConfigurator.yourLogo'), LOGO_SEGMENT, 30)], loopTo: 0 };
-    }
-    const mod = await logoModule(), list = await mod.customerLogos(drones);
-    if (!list.length) return null;
-    return { beats: list.map((x, i) => { const lit = x.pts.map(([px, py]) => [px, -py, 0, 255, 255, 255]); return logoBeat([...lit, ...darkReserve(lit, drones)], x.fits ? message('logoMode.customer', { name: x.name }) : message('logoMode.customerFrom', { name: x.name, n: x.n }), i, 3.4); }), loopTo: 0 };
-  }
-  const logoFailed = (id) => {
-    if (id !== logoId) return;
-    $("#cfg-logo-status").textContent = message('showConfigurator.weCouldnTConvertThisFileAnSvgOrA');
-    dropLogo();
-  };
   const sequence = async () => {
     const showDrones = drones, showOccasion = occasion, textStyle = text ? style : null;
-    if (logoMode) { const shown = await memo(`logomode|${showDrones}|${logoAnchor()}|${logoId}|${logoVer}|${overClosed}`, () => logoShow()); if (shown) return shown; }
+    if (logoMode) { const shown = await memo(`showcase|${scFilter}`, () => showcaseShow()); if (shown) return shown; }
     // Paket-Startpunkt: die Show in seiner Farbe; individuell warmweiß ohne Farbton (keine versteckten Paketwechsel)
     const tint = preset ? SHOW_PACKAGES[preset].color : null;
-    const p = pkgName(), base = `${occasion.id}|${p}|${showDrones}|${preset ?? "frei"}`, id = logoId, src = logo, withTour = tour && text;
+    const p = pkgName(), base = `${occasion.id}|${p}|${showDrones}|${preset ?? "frei"}`, withTour = tour && text;
     const main = memo(`main|${base}|${text}|${style}`, () => buildSequence(motifs(), p, showDrones, tint, occasion.id));
     const tourSeq = withTour ? memo(`tour|${base}|${text}`, () => buildSequence(TOUR_STYLES.map(textMotif), p, showDrones, tint, occasion.id)) : null;
-    const logoPts = src ? memo(`logo-show|${id}|${showDrones}|${logoAnchor()}|${logoVer}`, () => showLogoPoints(src, showDrones)).catch((error) => { console.warn("Logo konnte nicht umgerechnet werden", error); if (id === logoId) $("#cfg-logo-status").textContent = message('showConfigurator.weCouldnTConvertThisFileAnSvgOrA'); return null; }) : null;
-    return memo(`show|${base}|${text}|${style}|${withTour}|${src ? id + "." + logoVer + "." + logoAnchor() : 0}`, async () => {
-      const points = await logoPts;
+    return memo(`show|${base}|${text}|${style}|${withTour}`, async () => {
       return composeShow({
-        logoCaption: points?.minimum ? message('logoMode.minimum', { n: points.minimum }) : src && showDrones < (await recommendation(src)).length ? message('logoMode.simplified', { n: showDrones }) : message('showConfigurator.yourLogo'),
-        main: await main, tour: await tourSeq, logo: points, textStyle, textSegment: showOccasion.motifs.length,
+        main: await main, tour: await tourSeq, textStyle, textSegment: showOccasion.motifs.length,
         tourCaption: (caption, s) => message('configurator.captionStyle', { caption, style: STYLE_LABEL[s] }),
       });
     });
@@ -542,10 +391,9 @@ if (form) {
       if (k < 0 && at !== null && at >= 0 && at < TOUR_SEGMENT) k = land((s) => s > at && s < TOUR_SEGMENT);
       if (k < 0) k = built.loopTo;
       // the first picture of the page stands already, like a show that is already in the sky
-      if (logoMode) { field.setPaused(false); setPlay(false); }
       // Runde 10 (Marc 20.11.2026: „doch keine gute Idee, am Anfang die lebendige Wolke zu zeigen … direkt mit dem ersten
       // Motiv reinstarten“): der Einstieg über die Wolke aus Runde 9 ist wieder raus, das erste Motiv steht sofort
-      field.show(built, drones, size(), { instant: first, reveal: first, at: k, cloud: logo?.example ? false : cloud }); // Beispiele: sofort fliegen, ohne Wolke, aber mit Übergang
+      field.show(built, logoMode ? Math.max(...built.beats.map((b) => b.drones ?? 0), drones) : drones, size(), { instant: first, reveal: first, at: k, cloud });
       first = false;
       drawTrack(field.timeline());
       if (document.activeElement === track) showTip(field.beat());
@@ -568,17 +416,17 @@ if (form) {
     section.classList.toggle("is-individual", !preset);
     $("#cfg-new").textContent = preset ?? ""; $("#cfg-new").hidden = !preset;
     if (preset) document.documentElement.style.setProperty("--pkg", `rgb(${SHOW_PACKAGES[preset].color.join(",")})`);
-    const displayedDrones = logoMode ? (logoWanted ?? drones) : drones;
+    const displayedDrones = drones;
     if (Number(slider.value) !== displayedDrones) slider.value = String(displayedDrones);
     const pct = (n) => `${(((n - DRONES_MIN) / (DRONES_MAX - DRONES_MIN)) * 100).toFixed(2)}%`;
     slider.style.setProperty("--fill", pct(displayedDrones));
-    slider.style.setProperty("--floor", pct(logoMode ? DRONES_MIN : artMin(art)));
+    slider.style.setProperty("--floor", pct(artMin(art)));
     drawArt();
     slider.setAttribute("aria-valuetext", message('showConfigurator.valueDronesValue', { v0: displayedDrones, v1: name }));
     // Festpreis ohne „ab“, frei gerechnet mit „ab“ (Anfahrt und Aufpreise nach Aufwand kommen dazu)
     const amount = preset ? money(price, locale) : eur(price);
     for (const [sel, txt] of [["#cfg-pkg", boxName], ["#cfg-bar-pkg", name], ["#cfg-price", amount], ["#cfg-bar-price", amount], ["#cfg-dronecount", String(displayedDrones)]]) $(sel).textContent = txt;
-    if (!logoMode) { const label = $("#cfg-pkg-label"); label.hidden = !preset; label.textContent = preset ? message("preise.fixedPrice") : ""; }
+    { const label = $("#cfg-pkg-label"); label.hidden = !preset; label.textContent = preset ? message("preise.fixedPrice") : ""; }
     $("#cfg-meta").textContent = message('showConfigurator.valueExcludingVatAndTravel', { v0: message('packageDetails.showtimeLine',durationValues()) }); // Drohnenzahl und Art stehen an ihren Reglern (Runde 9, Runde 6)
     const up = chosenUpgrades();
     const summary = [
@@ -586,13 +434,20 @@ if (form) {
       message('preise.summaryArt', { art: message(ART_NAME_KEYS[pricedArt()]) }),
       message('configurator.motifs', { list: occasion.motifs.filter((m) => canPlay(m, s.pkg, drones)).map((m) => m.label).join(', ') }),
       ...(text ? [message('showConfigurator.customTextValueValue', { v0: text, v1: STYLE_LABEL[style] })] : []),
-      ...(logo ? [message('showConfigurator.customLogoTriedInThePreview')] : []),
+      ...(hasAttachment() ? [message('logoShowcase.summaryLogo')] : []),
       preset ? message('preise.summaryPackage', { name: preset, drones: pricedDrones(), price: amount }) : message('preise.summaryIndividual', { drones: pricedDrones(), price: amount }),
       ...(up.length ? [message('preise.summaryUpgrades', { list: upBoxes.filter(box => box.checked).map(box => box.dataset.label).join(', ') })] : []),
     ].join("\n");
     // 02.12. (Marc): das Formular fragt nach Art der Show, Drohnenzahl und Budget statt nach dem Paket; alle drei vorbelegt
     const inquiry = inquiryHref({paket:preset ?? undefined,art:pricedArt(),drohnen:pricedDrones(),budget:price,anlass:up.includes("indoor") ? "indoor" : occasion.anlass,extras:up,show:summary},locale,'/drohnenshow-preise/#anfrage'); // das Formular steht seit Moritz' Preistext auf der Preisseite
     $("#cfg-cta").href = inquiry; $("#cfg-bar-cta").href = inquiry;
+    // Logo-Schaufenster: „Show mit Logo anfragen“ fragt eine Firmenshow an, mit der eingestellten Art, Zahl und dem Logo
+    const logoSummary = [
+      ...(hasAttachment() ? [message('logoShowcase.summaryLogo')] : []),
+      message('preise.summaryArt', { art: message(ART_NAME_KEYS[pricedArt()]) }),
+      preset ? message('preise.summaryPackage', { name: preset, drones: pricedDrones(), price: amount }) : message('preise.summaryIndividual', { drones: pricedDrones(), price: amount }),
+    ].join("\n");
+    $("#cfg-sc-cta").href = inquiryHref({paket:preset ?? undefined,art:pricedArt(),drohnen:pricedDrones(),budget:price,anlass:"unternehmen",extras:up,show:logoSummary},locale,'/drohnenshow-preise/#anfrage');
     drawLocks();
     drawBudget();
     drawUpCount();
@@ -629,7 +484,7 @@ if (form) {
   // Paketknopf (fly: false) meldet es, bleibt aber beim Motiv auf der Bühne (der Vergleich „dasselbe Motiv, größeres
   // Paket“); Regler und gesperrte Lichtpunkte fliegen wie bisher zum neuen Motiv.
   function setDrones(n, { delay = 0, fly = true, up = false } = {}) {
-    const before = { pkg: pkgName(), drones }, need = textNeed(text), previousAnchor = logoAnchor();
+    const before = { pkg: pkgName(), drones }, need = textNeed(text);
     // Runde 5: nie unter die Mindestzahl der Show-Art (3D ab 200, Storytelling ab 300); der Hinweis ersetzt kurz die Skala
     // (eine nur automatisch auf 3D gestellte 2D-Show geht wieder bis zur 2D-Mindestzahl hinunter)
     if (!logoMode && n < artMin(auto3d ? "2d" : art)) { n = artMin(auto3d ? "2d" : art); floorNote(); }
@@ -644,18 +499,13 @@ if (form) {
     // geht, ist wieder bei 2D, solange die Art nicht selbst gewählt wurde
     if (!logoMode && artForDrones(art, drones) !== art) { art = artForDrones(art, drones); auto3d = true; drawArt(); floorNote('preise.art2dMax', TWO_D_LIMIT); }
     else if (!logoMode && auto3d && drones < TWO_D_LIMIT) { art = "2d"; auto3d = false; drawArt(); }
-    if (logoMode) {
-      logoWanted = drones;
-      if (previousAnchor !== logoAnchor()) logoVer++;
-    }
-    else if (logo && drones < (lastLogoPts?.length ?? 0)) showCloud();
     // only more drones unlock: going down to a smaller package can bring back its simpler versions, that is no news
     const after = { pkg: pkgName(), drones }, now = after.drones > before.drones ? freshMotifs(occasion.motifs, before, after) : [];
     fresh = occasion.motifs.filter((m) => (fresh.includes(m) || now.includes(m)) && canPlay(m, after.pkg, after.drones));
     announceUnlocks(now, fresh);
     if (!fly) fresh = [];
     unlockTo = fresh.length ? occasion.motifs.indexOf(fresh[0]) : null;
-    update(true, logo && !fresh.length ? LOGO_SEGMENT : undefined, { delay });
+    update(true, undefined, { delay });
   }
 
   /** Neu freigeschaltete Motive: Hinweis (note: die Liste im Hinweis) und bunte Markierung in der Spur, bis sie gespielt
@@ -705,7 +555,7 @@ if (form) {
     // Runde 9 (Punkt 5, Marc: „wenn ich auf 2D gehe, die Drohnenanzahl auf 100 reduzieren. In die eine Richtung machen wir
     // das ja schon“): eine kleinere Art schlägt ihre Einstiegszahl vor (2D 100, 3D 200), wie die größere ihre Mindestzahl;
     // nie unter den Bedarf des eigenen Texts oder des übernommenen Logos
-    else if (down && drones > artMin(art)) { drones = stopAtLeast(art, Math.max(artMin(art), textNeed(text), logo && lastLogoPts ? lastLogoPts.length : 0)); floorNote(); }
+    else if (down && drones > artMin(art)) { drones = stopAtLeast(art, Math.max(artMin(art), textNeed(text))); floorNote(); }
     // 2D reicht bis unter TWO_D_LIMIT (Runde 7): braucht das Logo mehr, bleibt es bei der größten 2D-Stufe davor
     if (art === "2d" && drones >= TWO_D_LIMIT) { drones = droneStops("2d").filter((n) => n < TWO_D_LIMIT).at(-1); floorNote('preise.art2dMax', TWO_D_LIMIT); }
     drones = stopAtLeast(art, drones); // 3D+ hat 100er-Stufen (Punkt 8)
@@ -741,18 +591,19 @@ if (form) {
   slider.addEventListener("keydown", (e) => {
     const k = STEP_KEYS[e.key]; if (!k) return;
     e.preventDefault(); first = false;
-    const at = logoMode ? (logoWanted ?? drones) : drones;
+    const at = drones;
     // an der Mindestzahl der Art sagt der Hinweis wie bisher, warum es nicht tiefer geht
-    if (!logoMode && k < 0 && at <= artMin(auto3d ? "2d" : art)) { floorNote(); return; }
+    if (k < 0 && at <= artMin(auto3d ? "2d" : art)) { floorNote(); return; }
     setDrones(stopStep(auto3d ? "2d" : stopArt(), at, Math.sign(k), Math.abs(k)));
   });
   slider.addEventListener("change", () => setDrones(Number(slider.value)));
   // a new occasion is reached through the living cloud (Marc: „beim Wechsel des Anlasses immer“)
   occGroup.addEventListener("change", () => {
     // Runde 27: „Euer Logo“ ist der Logo-Modus; der Anlass davor bleibt für Zusammenfassung und Rückweg
-    if (occValue() === "logo") { leavePreset(); logoMode = true; drawLogoMode(); fresh = []; unlockTo = null; update(false, logo ? LOGO_SEGMENT : undefined, { cloud: true }); return; }
+    if (occValue() === "logo") { enterLogoMode(); return; }
     const next = OCCASIONS.find((o) => o.id === occValue()), was = logoMode;
     logoMode = false; drawLogoMode();
+    if (was) { field.setPaused(false); setPlay(false); } // zurück zur Show: sie läuft, auch wenn das Schaufenster angehalten war
     if (!next || (next === occasion && !was)) return;
     occasion = next; tour = false; fresh = []; unlockTo = null; unseen.clear();
     update(false, undefined, { cloud: true });
@@ -765,14 +616,14 @@ if (form) {
     }, { passive: true });
   };
   warm(occGroup, (value) => {
-    if (value === "logo") return logoMode ? null : logoModule().then((mod) => mod.customerLogos(drones));
+    if (value === "logo") return logoMode ? null : showcaseModule().then((mod) => mod.loadShowcase());
     const next = OCCASIONS.find((o) => o.id === value);
     if (next && (next !== occasion || logoMode)) return preloadScenes(next.motifs, pkgName(), drones);
   });
   warm(artGroup, (next) => {
     if (next === art || logoMode || !SHOW_ARTS.includes(next)) return;
     const down = SHOW_ARTS.indexOf(next) < SHOW_ARTS.indexOf(art);
-    let count = down ? Math.max(artMin(next), textNeed(text), logo && lastLogoPts ? lastLogoPts.length : 0) : Math.max(artMin(next), drones);
+    let count = down ? Math.max(artMin(next), textNeed(text)) : Math.max(artMin(next), drones);
     if (next === "2d" && count >= TWO_D_LIMIT) count = droneStops("2d").filter((n) => n < TWO_D_LIMIT).at(-1);
     return preloadScenes(occasion.motifs, ART_TIER[next], stopAtLeast(next, count));
   });
@@ -837,7 +688,7 @@ if (form) {
     const need = textNeed(text);
     textNote = need > drones ? "raised" : "";
     if (need > drones) { leavePreset(); drones = stopAtLeast(art, need); fresh = []; unlockTo = null; }
-    update(true, text ? TOUR_SEGMENT : isText(was) ? (logo ? LOGO_SEGMENT : 0) : was);
+    update(true, text ? TOUR_SEGMENT : isText(was) ? 0 : was);
   };
   // Runde 10b: das X im Feld erscheint, sobald etwas drinsteht; ein Klick leert das Feld und wirkt sofort wie ein leeres Feld
   // (kein Warten auf die Tipp-Pause), der Fokus bleibt im Feld
@@ -876,50 +727,60 @@ if (form) {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && legal.classList.contains("is-open")) { openTip(false); } });
   document.addEventListener("pointerdown", (e) => { if (pinned && !info.contains(e.target) && !legal.contains(e.target)) openTip(false); });
 
-  // ---------- Eigenes Logo (vierzehnte Fassung) ----------
+  // ---------- Eigenes Logo: als Datei an die Anfrage (08.12.2026, Logo-Schaufenster) ----------
+  // Kein Umrechnen mehr im Browser: Feld „Euer Logo“, die Karte im Schaufenster und die Ablagefläche auf der Bühne hängen
+  // die Datei an die Anfrage (logo-inquiry.mjs, sessionStorage dieses Tabs, 30 Minuten). Das Design-Team bereitet die
+  // Drohnen-Vorschau fürs Erstgespräch vor. Alle drei zeigen denselben Anhang (Ereignis flyingstars:logo-inquiry).
   const file = $("#cfg-file"), upload = $("#cfg-upload"), off = $("#cfg-logo-off");
-  function dropLogo() {
-    logo = null; logoId++; session?.dispose(); session = null; sessionAnchor = null; lastLogoPts = null; logoVer = 0;
-    densityJob++; detail.removeAttribute("aria-busy"); detail.classList.remove("is-measuring");
-    overClosed = false; editor?.reset(); $("#cfg-over-card").hidden = true; drawCount(null);
-    if (minimapURL) URL.revokeObjectURL(minimapURL); minimapURL = null; drawLogoMode();
-    if (logoURL) URL.revokeObjectURL(logoURL);
-    logoURL = null; off.hidden = true; upload.classList.remove("has-logo"); file.value = "";
+  const scFile = $("#cfg-sc-file"), scDrop = $("#cfg-sc-drop"), scAttached = $("#cfg-sc-attached"), scStatus = $("#cfg-sc-status");
+  const uploadLabel = upload.querySelector("span"), uploadText = uploadLabel.textContent;
+  let thumbURL = null, attaching = null;
+  /** Den Anhang überall zeigen: Feld „Euer Logo“ (Dateiname, ×), Karte im Schaufenster (Vorschau, Name, ×). */
+  function drawAttachment() {
+    const chosen = getLogoInquiry()?.original ?? null;
+    off.hidden = !chosen; upload.classList.toggle("has-logo", Boolean(chosen));
+    uploadLabel.textContent = chosen ? chosen.name : uploadText;
+    scAttached.hidden = !chosen; scDrop.hidden = Boolean(chosen);
+    if (thumbURL) URL.revokeObjectURL(thumbURL);
+    thumbURL = chosen ? URL.createObjectURL(chosen) : null;
+    if (chosen) { $("#cfg-sc-thumb").src = thumbURL; $("#cfg-sc-filename").textContent = chosen.name; }
+    drawPrice();
   }
-  /** Reads the file in the browser only: SVG as text, pictures as a blob URL. Nothing leaves the page. */
-  function takeFile(f, example = null) {
-    if (!f) return;
-    const status = $("#cfg-logo-status");
-    if (!/^image\/(svg\+xml|png|jpeg|webp)$/.test(f.type)) { status.textContent = message('showConfigurator.pleaseChooseAnSvgPngOrJpg'); return; }
-    status.textContent = "";
-    const use = (source) => {
-      form.dataset.logoExample = example ?? "";
-      dropLogo(); logoWanted ??= drones; logo = { ...source, example }; logoId++;
-      if (source.kind === "image") logoURL = source.src;
-      off.hidden = false; upload.classList.add("has-logo");
-      leavePreset(); logoMode = true; occRadio("logo").checked = true; // Runde 27: ein eigenes Logo öffnet den Anlass „Euer Logo“
-      if (source.file) { minimapURL = URL.createObjectURL(source.file); $("#cfg-minimap-img").src = minimapURL; }
-      // sofort die lebendige Wolke, bis das Logo gerechnet ist. Runde 20: nicht bei Beispielen. Ihre Formation liegt
-      // vorberechnet bereit (loadExample ist vor takeFile abgewartet), sie fliegen direkt aus dem alten Bild ins neue.
-      drawLogoMode(); if (!example) showCloud();
-      first = false; fresh = []; unlockTo = null; tour = false; // the logo comes now; the text run-through is over
-      update(true, LOGO_SEGMENT, { cloud: true });
-    };
-    if (f.type === "image/svg+xml") f.text().then((markup) => use({ kind: "svg", markup, file: f }), () => { status.textContent = message('showConfigurator.weCouldnTReadThisFile'); });
-    else use({ kind: "image", src: URL.createObjectURL(f), file: f });
+  const showStatus = (text) => { $("#cfg-logo-status").textContent = text; scStatus.textContent = text; };
+  /** Prüft und hängt die Datei an. Nichts wird umgerechnet oder hochgeladen, bevor die Anfrage abgeschickt ist. */
+  function takeFile(f) {
+    if (!f) return null;
+    if (!/^image\/(svg\+xml|png|jpeg|webp)$/.test(f.type)) { showStatus(message('showConfigurator.pleaseChooseAnSvgPngOrJpg')); return null; }
+    showStatus("");
+    attaching = attachLogoFile(f, drones, art).catch(() => showStatus(message("logoInquiry.invalid"))).finally(() => { attaching = null; });
+    first = false;
+    if (!logoMode) showToast(message('logoShowcase.attached'));
+    return attaching;
   }
-  off.addEventListener("click", () => {
-    const was = segment; dropLogo(); $("#cfg-logo-status").textContent = "";
-    update(true, was === LOGO_SEGMENT ? 0 : was); upload.querySelector("input").focus();
+  function dropLogo() { clearLogoInquiry(); showStatus(""); file.value = ""; scFile.value = ""; }
+  window.addEventListener("flyingstars:logo-inquiry", drawAttachment);
+  void logoInquiryReady.then(drawAttachment);
+  off.addEventListener("click", () => { dropLogo(); upload.querySelector("input").focus(); });
+  $("#cfg-sc-remove").addEventListener("click", () => { dropLogo(); scFile.focus(); });
+  scFile.addEventListener("change", () => { takeFile(scFile.files?.[0]); scFile.value = ""; });
+  // „Show mit Logo anfragen“: ein Anhang, der gerade noch kodiert wird, geht mit; steht das Formular auf dieser Seite, nur
+  // dorthin scrollen (der Anhang erscheint dort über das Ereignis), sonst zur Anfrage wechseln
+  $("#cfg-sc-cta").addEventListener("click", async (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!attaching) return;
+    e.preventDefault();
+    const href = e.currentTarget.href;
+    await attaching;
+    location.assign(href);
   });
   // Fünfzehnte Fassung (Marc, Kompromiss): Beim ersten Mal, wenn die Maus über die Bühne fährt, zeigt sich die Dropzone
-  // einmal als Einladung (abgedunkelt, weichgezeichnet, „Dein Logo hier reinziehen“). Sie geht, wenn die Maus die Bühne
-  // verlässt, bei einem Klick (der hält die Show an) oder nach 3,5 s; danach erscheint sie nur noch beim Ziehen einer
-  // Datei oder beim Zeigen auf „Logo“. Einmal je Seitenaufruf, ohne Speicher (keine Spur im Browser).
+  // einmal als Einladung (abgedunkelt, „Euer Logo hier reinziehen“). Sie geht, wenn die Maus die Bühne verlässt, bei einem
+  // Klick (der hält die Show an) oder nach 3,5 s; danach erscheint sie nur noch beim Ziehen einer Datei oder beim Zeigen auf
+  // „Logo“. Einmal je Seitenaufruf, ohne Speicher (keine Spur im Browser).
   let invited = false, inviteTimer = 0;
   const endInvite = () => { clearTimeout(inviteTimer); stage.classList.remove("is-invite"); };
   stage.addEventListener("pointerenter", (e) => {
-    if (invited || e.pointerType !== "mouse" || logo) return;
+    if (invited || e.pointerType !== "mouse" || logoMode || hasAttachment()) return;
     invited = true; stage.classList.add("is-invite");
     inviteTimer = setTimeout(endInvite, 3500);
   });
@@ -927,7 +788,7 @@ if (form) {
   // nach dem Ablegen oder Auswählen verschwindet die Dropzone sofort, bis die Maus die Bühne (bzw. den Knopf) verlassen hat
   const done = () => { endInvite(); stage.classList.add("is-done"); };
   stage.addEventListener("pointerleave", () => { endInvite(); stage.classList.remove("is-done"); });
-  file.addEventListener("change", () => { done(); takeFile(file.files?.[0]); });
+  file.addEventListener("change", () => { done(); takeFile(file.files?.[0]); file.value = ""; });
   // pointing at „Logo“ shows where a file can also be dropped: the stage steps back
   // Runde 25 (Marc: am Handy bleibt das Overlay manchmal stehen): nur mit der Maus. Ein Tippen löst auf Touch-Geräten
   // pointerenter aus, das passende pointerleave kommt nach dem Dateidialog (oder dessen Abbruch) oft nie an.
@@ -937,17 +798,18 @@ if (form) {
   file.addEventListener("click", () => { stage.classList.remove("is-target", "is-invite"); });
   file.addEventListener("cancel", () => { stage.classList.remove("is-target", "is-done"); });
   window.addEventListener("focus", () => { if (!stage.matches(":hover")) stage.classList.remove("is-target"); });
-  // Dateien ziehen: die Bühne (und der Knopf) nehmen sie an; überall sonst wird nichts geöffnet
+  // Dateien ziehen: Bühne, Knopf „Euer Logo“ und die Karte im Schaufenster nehmen sie an; überall sonst wird nichts geöffnet
   const hasFiles = (e) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
-  const onTarget = (e) => stage.contains(e.target) || upload.contains(e.target);
+  const onTarget = (e) => stage.contains(e.target) || upload.contains(e.target) || scDrop.contains(e.target) || scAttached.contains(e.target);
   let dragDepth = 0;
-  const endDrag = () => { dragDepth = 0; stage.classList.remove("is-page-drag", "is-drag"); };
-  document.addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; dragDepth++; stage.classList.add("is-page-drag"); stage.classList.toggle("is-drag", onTarget(e)); });
+  const endDrag = () => { dragDepth = 0; stage.classList.remove("is-page-drag", "is-drag"); scDrop.classList.remove("is-drag"); };
+  document.addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; dragDepth++; stage.classList.add("is-page-drag"); stage.classList.toggle("is-drag", stage.contains(e.target)); });
   document.addEventListener("dragleave", (e) => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) endDrag(); });
   document.addEventListener("dragover", (e) => {
     if (!hasFiles(e)) return;
     e.preventDefault(); // otherwise the browser would open the file instead of the page
-    const ok = onTarget(e); e.dataTransfer.dropEffect = ok ? "copy" : "none"; stage.classList.toggle("is-drag", ok);
+    const ok = onTarget(e); e.dataTransfer.dropEffect = ok ? "copy" : "none";
+    stage.classList.toggle("is-drag", stage.contains(e.target)); scDrop.classList.toggle("is-drag", scDrop.contains(e.target));
   });
   document.addEventListener("drop", (e) => {
     if (!hasFiles(e)) return;
@@ -955,175 +817,88 @@ if (form) {
     if (onTarget(e)) { done(); takeFile(e.dataTransfer.files?.[0]); }
   });
 
-  // ---------- Runde 27: Anlass „Euer Logo“ ----------
-  // Marc 12.11. (zweite Runde): im Anlass nur Drohnenzahl, Liniendichte, „Euer Text, euer Logo“ und die Preiskachel; Anlass-
-  // und Paketwahl treten zurück (ein Knopf führt zurück zu den Anlässen); kein Abspielen/Anhalten, keine Motiv-Leiste; Formen
-  // direkt auf der Bühne anklicken und entfernen; Minimap mit dem Original
-  // Runde 10b (Marc 20.11.2026): Hinweis zum Algorithmus über der Dropzone, im Logo-Modus von Anfang an, bis „Verstanden“;
-  // die Sitzung merkt es sich (sessionStorage, ohne Speicher einfach bei jedem Aufruf erneut)
-  // Runde 14 (Marc 21.11.): Hinweis und Ablagefläche nacheinander statt gleichzeitig. Erst steht nur der Hinweis auf der
-  // Bühne; nach „Verstanden“ die Ablagefläche („Euer Logo hier reinziehen“). Ein Klick oder Tippen auf die Fläche öffnet
-  // die Dateiauswahl, am Handy der einzige Weg auf der Bühne.
-  // Runde 20 (Marc 22.11.: nach Spotify/Puma „bleibt die Bühne verschwommen“): Schleier nur, solange nichts gewählt ist.
-  // Ein Beispiel zählt jetzt wie ein eigenes Logo (die Runde-14-Regel „Beispiel-Logos zählen nicht“ ist ersetzt); mit
-  // gewähltem Logo ist die Bühne frei und fängt keine Klicks. Der Hinweis zum Algorithmus tritt dann ebenfalls zurück und
-  // kommt mit × wieder, solange er nicht bestätigt ist. Ein laufender Datei-Drag zeigt die Ablagefläche weiterhin
-  // (is-page-drag/is-drag), der Upload-Knopf im Bedienfeld bleibt immer erreichbar.
-  function drawNotice() {
-    const empty = logoMode && !logo, on = empty && !noticeOk;
-    stage.classList.toggle("is-notice", on); $("#cfg-notice").hidden = !on;
-    stage.classList.toggle("is-await", empty && noticeOk);
+  // ---------- Logo-Schaufenster (08.12.2026) ----------
+  // Der Himmel zeigt die Logos des Filters der Reihe nach (ein Bild je Logo, rund 4 s, show-field.js wechselt selbst). Ein
+  // Klick auf einen Namen springt dorthin und hält an; Abspielen läuft von dort weiter. Reduzierte Bewegung oder die globale
+  // Pause der Seite halten den Durchlauf an (show-field.js), Vor/Zurück und Namen funktionieren weiter.
+  const back = $("#cfg-back"), showcase = $("#cfg-showcase"), scChips = $("#cfg-sc-chips"), scPlay = $("#cfg-sc-play");
+  let chipsFor = null, scShown = null, countFrom = 0, countRaf = 0;
+  const BADGE = (kind) => (kind === "city" ? message('logoShowcase.badge.city') : kind === "brand" ? message('logoShowcase.badge.brand') : kind === "catalog" ? message('logoShowcase.badge.catalog') : message('logoShowcase.badge.real'));
+  /** Namen zum Anspringen, einmal aus den Daten gebaut; der Filter blendet aus, was nicht dazugehört. */
+  function drawShowcaseChips(all, mod) {
+    if (chipsFor !== all) {
+      chipsFor = all;
+      scChips.replaceChildren(...all.map((l) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "cfg-sc-chip"; b.dataset.logo = l.id; b.textContent = l.label; b.setAttribute("aria-pressed", "false");
+        return b;
+      }));
+    }
+    for (const b of scChips.children) b.hidden = !scList.some((l) => l.id === b.dataset.logo);
+    sc_badge = mod.badgeKind;
   }
-  // Runde 20 (Marc: „Klickt man auf Verstanden, öffnet sich sofort der Datei-Upload“): Klicks sind gescoped. Der Klick auf
-  // „Verstanden“ stieg zur Ablagefläche auf, die zu diesem Zeitpunkt schon is-await war und file.click() rief. Die Fläche
-  // öffnet die Dateiauswahl jetzt nur für einen Klick, der auf ihr selbst begonnen hat (pointerdown in is-await, nicht auf
-  // einem Bedienelement darin) und auf ihr endet. Bedienelemente in Hinweis und Schleier (Knöpfe, Links, Felder, auch
-  // künftige) lösen nie eine Aktion der Fläche aus; Tastatur-Klicks (Enter, Leertaste) kommen ohne pointerdown und öffnen
-  // deshalb nie die Dateiauswahl über die Fläche.
-  const drop = $(".cfg-drop");
-  const DROP_CONTROLS = "button, a, input, select, textarea, label, [role='note']";
-  const ownDropClick = (e) => e.target instanceof Element && drop.contains(e.target) && !e.target.closest(DROP_CONTROLS);
-  let dropPress = false;
-  drop.addEventListener("pointerdown", (e) => { dropPress = e.isPrimary && e.button === 0 && stage.classList.contains("is-await") && ownDropClick(e); });
-  drop.addEventListener("click", (e) => {
-    const press = dropPress; dropPress = false;
-    if (!press || !ownDropClick(e) || !stage.classList.contains("is-await")) return;
-    file.click();
+  let sc_badge = () => "real";
+  /** Zahl, Name, Art, Position und gewählter Name für das Logo auf dem Himmel. */
+  function drawShowcaseNow(k, logo) {
+    if (!logoMode) return;
+    scShown = logo.id; form.dataset.showcase = logo.id;
+    $("#cfg-sc-label").textContent = logo.label;
+    const badge = $("#cfg-sc-badge"), kind = sc_badge(logo);
+    badge.hidden = false; badge.dataset.kind = kind; badge.textContent = BADGE(kind);
+    const pos = $("#cfg-sc-pos");
+    pos.textContent = `${k + 1} / ${scList.length}`;
+    pos.setAttribute("aria-label", message('logoShowcase.position', { i: k + 1, n: scList.length }));
+    for (const b of scChips.children) {
+      const on = b.dataset.logo === logo.id;
+      if ((b.getAttribute("aria-pressed") === "true") !== on) b.setAttribute("aria-pressed", String(on));
+      // der gewählte Name bleibt im sichtbaren Teil der Liste (nur die Liste scrollt, nie die Seite)
+      if (on && !b.hidden) { const top = b.offsetTop - scChips.offsetTop, bottom = top + b.offsetHeight; if (top < scChips.scrollTop || bottom > scChips.scrollTop + scChips.clientHeight) scChips.scrollTo({ top: Math.max(0, top - 6), behavior: stillMotion() ? "auto" : "smooth" }); }
+    }
+    countTo(logo.n);
+  }
+  const stillMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Die große Zahl zählt weich zur Drohnenzahl des neuen Logos (bei reduzierter Bewegung springt sie). */
+  function countTo(n) {
+    const el = $("#cfg-sc-n"); cancelAnimationFrame(countRaf);
+    if (stillMotion() || !Number.isFinite(countFrom) || !countFrom) { countFrom = n; el.textContent = String(n); return; }
+    const from = countFrom, t0 = performance.now(), dur = 450;
+    const stepCount = (now) => { const u = Math.min(1, (now - t0) / dur), e = 1 - (1 - u) ** 3; countFrom = Math.round(from + (n - from) * e); el.textContent = String(countFrom); if (u < 1) countRaf = requestAnimationFrame(stepCount); };
+    countRaf = requestAnimationFrame(stepCount);
+  }
+  const scIndex = () => Math.max(0, scList.findIndex((l) => l.id === scShown));
+  scChips.addEventListener("click", (e) => {
+    const id = e.target.closest?.("[data-logo]")?.dataset.logo; if (!id) return;
+    const k = scList.findIndex((l) => l.id === id); if (k < 0) return;
+    field.setPaused(true); setPlay(true); field.goto(k);
   });
-  $("#cfg-notice-ok").addEventListener("click", () => { noticeOk = true; try { sessionStorage.setItem(NOTICE_KEY, "1"); } catch {} drawNotice(); });
-  const tools = $("#cfg-logo-tools"), own = $("#cfg-logo-own"), detail = $("#cfg-detail"), detailAuto = $("#cfg-detail-auto"), back = $("#cfg-back"), minimap = $("#cfg-minimap");
+  $("#cfg-sc-prev").addEventListener("click", () => { if (scList.length) field.goto((scIndex() - 1 + scList.length) % scList.length); });
+  $("#cfg-sc-next").addEventListener("click", () => { if (scList.length) field.goto((scIndex() + 1) % scList.length); });
+  scPlay.addEventListener("click", togglePause);
+  $("#cfg-sc-filters").addEventListener("change", (e) => {
+    const next = e.target?.value; if (!next || next === scFilter) return;
+    scFilter = next;
+    // das Logo auf dem Himmel bleibt, wenn es zum Filter gehört; sonst beginnt der Filter mit seinem ersten Logo
+    void showcaseModule().then(async (mod) => {
+      const all = await mod.loadShowcase(), list = all.filter((l) => mod.inFilter(l, scFilter)), k = list.findIndex((l) => l.id === scShown);
+      // die Runde eines Filters kann aus dem Zwischenspeicher kommen; Liste und Namen gelten deshalb schon hier
+      scList = list; drawShowcaseChips(all, mod);
+      update(false, k >= 0 ? k : 0);
+    });
+  });
+  /** Anlass „Logo“: Schaufenster an, die Show-Bedienung tritt zurück; der Durchlauf beginnt beim ersten Logo des Filters. */
+  function enterLogoMode() {
+    leavePreset(); logoMode = true; occRadio("logo").checked = true;
+    fresh = []; unlockTo = null; field.setPaused(false); setPlay(false);
+    drawLogoMode();
+    update(false, 0, { cloud: true });
+  }
   function drawLogoMode() {
-    const mine = logoMode && !!logo;
-    field.setMotionIndependent(logoMode);
-    form.closest(".cfg").classList.toggle("is-logomode", logoMode);
-    form.closest(".cfg").classList.toggle("has-logo", mine);
-    back.hidden = !logoMode; tools.hidden = !logoMode; $("#cfg-use-logo").hidden = !mine; own.hidden = !mine; minimap.hidden = !mine || !minimapURL;
-    if (logoMode) { field.setPaused(false); setPlay(false); }
-    const wrap = $(".cfg-own-wrap");
-    if (logoMode) {
-      $(".cfg-logo-own").before($(".cfg-drones"));
-    } else { form.insertBefore($(".cfg-drones"), wrap); }
-    $("#cfg-hit").hidden = logoMode; // ein Klick auf die Bühne wählt Formen statt anzuhalten
-    drawNotice();
-    editor?.setActive(mine);
-    drawCount(mine ? lastLogoPts : null);
-    if (!mine) $("#cfg-over-card").hidden = true;
+    field.setMotionIndependent(false);
+    section.classList.toggle("is-logomode", logoMode);
+    back.hidden = !logoMode; showcase.hidden = !logoMode;
+    if (!logoMode) { delete form.dataset.showcase; scShown = null; }
   }
-  // Runde 27, vierte Runde: im Logo-Anlass keine Preisanfrage (der Preis gilt der ganzen Show, nicht dem Logo allein):
-  // „Dieses Logo in der Show verwenden“ geht zurück zum Anlass davor, mit dem Logo und der empfohlenen Drohnenzahl
-  $("#cfg-use-logo").addEventListener("click", async () => {
-    if (!logo?.file || !lastLogoPts?.length) return;
-    const need = lastLogoPts?.length ?? 0;
-    // die Empfehlung gilt in beide Richtungen (Cupra mit 92 → SPARK); Runde 9: aufgerundet auf die nächste Preisstufe der
-    // Art (233 → 250 bei 3D, 300 bei 3D+), nie unter den Bedarf, damit die Show dieselbe Formation zeigt wie der Logo-Modus
-    // Runde 10b: genau die Empfehlung der Preiskarte (logo-advice.mjs), Show-Art eingeschlossen (152 bei 3D → 2D mit 160)
-    // kommt die Empfehlung über die 2D-Grenze (2D ab 400 → 3D), ist das 3D „automatisch“ wie am Regler: wer wieder unter 400
-    // geht, ist wieder bei 2D (Runde 7)
-    if (need) {
-      const a = advice(), auto = art === "2d" && a.art === artForDrones("2d", a.drones) && a.art !== "2d";
-      leavePreset();
-      if (a.art !== art) { art = a.art; auto3d = auto; drawArt(); if (auto) floorNote('preise.art2dMax', TWO_D_LIMIT); }
-      drones = a.drones; slider.value = String(drones);
-    }
-    // ab 400 Drohnen ist 2D automatisch 3D (Runde 7), auch bei der Übernahme eines Logos
-    if (artForDrones(art, drones) !== art) { art = artForDrones(art, drones); auto3d = true; drawArt(); floorNote('preise.art2dMax', TWO_D_LIMIT); }
-    // Runde 28: erst zurück zur Show, dann den Anfrage-Anhang im Hintergrund vorbereiten (das Punktbild zu kodieren dauert
-    // spürbar). Ein Anhang, der sich nicht vorbereiten lässt, hält die Übernahme nicht auf; die Anfrage geht dann ohne ihn.
-    const file = logo.file, example = logo.example, pts = lastLogoPts, n = drones, shownArt = art;
-    back.click();
-    await attachLogo(file, example, pts, n, shownArt);
-  });
-  /** Eine Quelle für den Logo-Anhang der Anfrage: ersetzt jeden früher übernommenen Anhang. Beispiel-Logos fremder Marken
-   * hängen nie an (sie löschen nur den alten Anhang). */
-  async function attachLogo(file, example, pts, n, shownArt) {
-    if (example) { clearLogoInquiry(); return; }
-    try { await prepareLogoInquiry(file, pts, n, shownArt); }
-    catch { clearLogoInquiry(); $("#cfg-logo-status").textContent = message("logoInquiry.invalid"); }
-  }
-  // 02.12. (Marc): „Anfrage senden“ in der Hinweiskarte wirkt aufs Formular wie „Dieses Logo in der Show verwenden“: das
-  // aktuelle Logo mit der Zahl aus dem Hinweis ersetzt den früheren Anhang. Steht das Formular auf dieser Seite, nur dorthin
-  // scrollen (auch wenn die Adresse eine Query trägt: ein Neuladen bräche das Kodieren ab und verlöre den Konfigurator);
-  // der Anhang erscheint, sobald er kodiert ist. Sonst erst kodieren, dann wechseln (sessionStorage).
-  $("#cfg-over-cta").addEventListener("click", async (e) => {
-    if (!logo?.file || !lastLogoPts?.length) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // neuer Tab: der Anhang gilt nur in diesem Tab
-    const target = new URL(e.currentTarget.href, location.href), here = document.getElementById(target.hash.slice(1));
-    // Art wie gewählt (ab 400 Drohnen ist 2D automatisch 3D, Runde 7)
-    const n = overDrones ?? drones, job = attachLogo(logo.file, logo.example, lastLogoPts, n, artForDrones(art, n));
-    e.preventDefault();
-    if (target.pathname === location.pathname && here) {
-      if (location.hash === target.hash) here.scrollIntoView(); else location.hash = target.hash;
-      return;
-    }
-    await job;
-    location.assign(target.href);
-  });
   back.addEventListener("click", () => { occRadio(occasion.id).checked = true; occGroup.dispatchEvent(new Event("change", { bubbles: true })); occRadio(occasion.id).focus(); });
-  minimap.addEventListener("click", () => { const big = minimap.getAttribute("aria-pressed") !== "true"; minimap.setAttribute("aria-pressed", String(big)); });
-  // ohne Karte hat das Logo die ganze Bühne (Runde 9: der Rahmen folgt der freien Fläche)
-  $("#cfg-over-close").addEventListener("click", () => { overClosed = true; $("#cfg-over-card").hidden = true; if (logoMode && logo) update(true, LOGO_SEGMENT); });
-  // Beispiele: wie ein eigenes Logo (die Datei kommt aus public/media/logo-modus/beispiele/)
-  let exampleRequest = 0;
-  const preloadExample = id => logoModule().then(mod => mod.loadExample(id));
-  for (const button of $("#cfg-examples").querySelectorAll("button")) {
-    button.addEventListener("pointerenter", () => void preloadExample(button.dataset.example));
-    button.addEventListener("focus", () => void preloadExample(button.dataset.example));
-  }
-  $("#cfg-examples").addEventListener("click", async (e) => {
-    const id = e.target.closest("[data-example]")?.dataset.example; if (!id) return;
-    form.dataset.logoState = "computing";
-    const request = ++exampleRequest;
-    try {
-      const mod = await logoModule(); await mod.loadExample(id);
-      const f = await mod.exampleFile(id); // Runde 14: Bremen aus den Linien des Stadtfest-Schlüssels, sonst die SVG-Datei
-      if (request !== exampleRequest) return;
-      detailAuto.setAttribute("aria-pressed", "true"); takeFile(f, id);
-    } catch { $("#cfg-logo-status").textContent = message('showConfigurator.weCouldnTReadThisFile'); }
-  });
-  /** Regler wie im Prototyp: Liniendichte (Automatisch oder von Hand), Budget-Flexibilität, Was zeigen. Gelten auch für das
-   * nächste Logo. */
-  // Runde 27, vierte Runde (Marc): unten drei Risikostufen, oben fünf Stufen mehr Detail für komplexe Wappen (DENSITIES, RISKY
-  // in logo-density.mjs)
-  const densityOf = (v) => DENSITIES[v];
-  /** Runde 9 (Punkt 1): Griff der Liniendichte im Automatikzustand auf die Stufe, deren Bild so viele Drohnen braucht wie das
-   * automatische (vorberechnet bei unveränderten Beispielen, sonst im Hintergrund gemessen; bis dahin ist der Griff blass).
-   * Ein Schritt nach unten braucht dann nie mehr Drohnen als die Automatik. */
-  let densityJob = 0;
-  async function placeAutoDensity(source, n, auto) {
-    const job = ++densityJob, mod = await logoModule();
-    const live = () => job === densityJob && source === logo && detailAuto.getAttribute("aria-pressed") === "true";
-    let index = null;
-    if (source.example && !session?.removed.length) index = await mod.preparedDensity(source.example, n).catch(() => null);
-    if (index == null && live()) {
-      // Runde 10b (Marc: „bei komplexeren hochgeladenen Logos wird die Liniendichte in der Mitte angesetzt, und wenn ich sie
-      // runterschiebe, steigt die Drohnenanzahl“): während der Messung steht der Griff vorläufig ganz unten statt auf seiner
-      // alten Stelle (Mitte). Wer vorher schiebt, kann nur nach oben (mehr Detail, mehr Drohnen); die Messung selbst beginnt
-      // mit Stufe 0 und ist bei Wappen damit nach einer Umrechnung fertig (logo-density.mjs)
-      // 02.12. (Marc: „geht zuerst ganz nach links … erst nach einer deutlich spürbaren Verzögerung“): der Griff ist während
-      // der Messung unsichtbar (is-measuring) statt links zu stehen, und erscheint gleich an seiner Stelle; gemessen wird
-      // parallel und mit Vorlauf ab dem Hochladen (logo-density.mjs → searchDensityParallel)
-      detail.value = "0";
-      detail.setAttribute("aria-busy", "true"); detail.classList.add("is-measuring");
-      index = await mod.effectiveDensity(source.file, n, auto, { removed: session?.removed ?? [], stopped: () => !live() }).then((x) => x.index, () => null);
-    }
-    if (job !== densityJob) return;
-    detail.removeAttribute("aria-busy"); detail.classList.remove("is-measuring");
-    if (!live()) return;
-    if (index != null) detail.value = String(index);
-    drawRisk();
-  }
-  const logoOptions = () => ({ flex: "auto", part: "auto", ...(detailAuto.getAttribute("aria-pressed") === "true" ? {} : { density: densityOf(+detail.value) }) });
-  function setLogoOptions() {
-    if (!session) return;
-    session.setOptions({ density: undefined, ...logoOptions() });
-    logoVer++; showCloud(); update(true, LOGO_SEGMENT, { cloud: true });
-  }
-  // die untersten drei Stufen sind der Risikobereich (rot auf der Spur); der kurze Hinweis steht nur, solange der Griff dort ist
-  // Runde 9: auch im Automatikzustand, denn der Griff zeigt jetzt die wirksame Stufe (Firefox bei 100 Drohnen: Stufe 2)
-  const drawRisk = () => { $("#cfg-density-risk").hidden = detail.hasAttribute("aria-busy") || +detail.value > RISKY; };
-  detail.addEventListener("input", () => { detailAuto.setAttribute("aria-pressed", "false"); drawRisk(); });
-  detail.addEventListener("change", () => { detailAuto.setAttribute("aria-pressed", "false"); drawRisk(); setLogoOptions(); });
-  detailAuto.addEventListener("click", () => { const on = detailAuto.getAttribute("aria-pressed") !== "true"; detailAuto.setAttribute("aria-pressed", String(on)); drawRisk(); setLogoOptions(); });
 
   // on phones the stage sticks on top and the price bar at the bottom: a focused field is scrolled between them
   // (scroll-margin in the CSS does it in Chromium; WebKit ignores it when focusing)
@@ -1161,5 +936,9 @@ if (form) {
 
   setPlay(false);
   if (motifNote) floorNote("preise.artForMotif", artMin(art), { motif: motifNote });
-  update(false, linkedMotif >= 0 ? linkedMotif : undefined);
+  // Direktlink ins Logo-Schaufenster: /drohnenshow-preise/?anlass=logo#konfigurator (auch ?mode=logo oder #logo-showcase)
+  const wantsLogo = earlyLogo || params.get("anlass") === "logo" || params.get("mode") === "logo" || location.hash === "#logo-showcase";
+  if (wantsLogo) { logoMode = true; occRadio("logo").checked = true; drawLogoMode(); }
+  update(false, wantsLogo ? 0 : linkedMotif >= 0 ? linkedMotif : undefined);
+  if (location.hash === "#logo-showcase") section.scrollIntoView({ block: "start" });
 }

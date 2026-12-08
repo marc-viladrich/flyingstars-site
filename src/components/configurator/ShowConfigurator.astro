@@ -21,7 +21,6 @@ import { SHOW_EXTRAS } from '../../content/show-extras.mjs';
 import { durationValues as durations } from '../../content/show-duration.mjs';
 import { money as euro } from '../../lib/price.mjs';
 import Icon from '../Icon.astro';
-import { LOGO_EXAMPLES } from '../../scripts/logo-examples.mjs'; // Runde 10b, Agent L: Beispiel-Logos (eine Liste für Knöpfe, Daten, Tests)
 
 interface Props {
   /** Anker der Section (Sprungziel, z. B. /drohnenshow-preise/#konfigurator) */
@@ -97,30 +96,9 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
       <button type="button" class="cfg-hit" id="cfg-hit" aria-label={t('showconfigurator.pauseThePreview')} aria-pressed="false"></button>
       <span class="cfg-flash" id="cfg-flash" aria-hidden="true"><svg class="i-pause" viewBox="0 0 16 16"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z"/></svg></span>
       <div class="cfg-caption"><em id="cfg-new" hidden>{STEPS[start].pkg}</em></div>
-      <div class="cfg-drop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span class="cfg-drop-drag" aria-hidden="true">{t('showconfigurator.dragYourLogoHere')}</span><span class="cfg-drop-tap" aria-hidden="true">{t('showconfigurator.tapToChooseYourLogo')}</span><small aria-hidden="true">{t('showconfigurator.svgPngOrJpg')}</small>
-        {/* Runde 10b (Marc 20.11.): im Logo-Modus von Anfang an, bis „Verstanden“ (die Sitzung merkt es sich); die Dropzone
-             bleibt dabei Ablageziel */}
-        <div class="cfg-notice" id="cfg-notice" role="note" hidden><p><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>{t('logoMode.notice')}</span></p><button type="button" id="cfg-notice-ok">{t('logoMode.noticeOk')}</button></div>
-      </div>
+      <div class="cfg-drop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span class="cfg-drop-drag" aria-hidden="true">{t('showconfigurator.dragYourLogoHere')}</span><span class="cfg-drop-tap" aria-hidden="true">{t('showconfigurator.tapToChooseYourLogo')}</span><small aria-hidden="true">{t('showconfigurator.svgPngOrJpg')}</small></div>
       <span class="sr-only" id="cfg-scene">{firstCaption}</span>
       <p class="cfg-toast" id="cfg-toast" role="status"></p>
-      {/* Runde 27: Anlass „Euer Logo“. Formen direkt auf der Bühne anklicken (cfg-pick liegt über dem Feld, nur mit eigenem
-           Logo), Rahmen aufziehen, entfernen; Hinweis bei zu vielen Drohnen als Karte auf der Bühne; Minimap mit dem Original */}
-      <canvas class="cfg-pick" id="cfg-pick" aria-label={t('logoMode.editHint')} hidden></canvas>
-      <div class="cfg-edit-band" id="cfg-edit-band" hidden></div>
-      <div class="cfg-edit-bar" id="cfg-edit-bar" hidden>
-        <span id="cfg-edit-text"></span>
-        <button type="button" id="cfg-edit-remove" hidden>{t('logoMode.remove')}</button>
-        <button type="button" id="cfg-edit-restore" hidden>{t('logoMode.restore')}</button>
-        <button type="button" id="cfg-edit-clear" hidden>{t('logoMode.clear')}</button>
-        <button type="button" id="cfg-edit-all" hidden>{t('logoMode.restoreAll')}</button>
-      </div>
-      <button type="button" class="cfg-minimap" id="cfg-minimap" aria-pressed="false" aria-label={t('logoMode.original')} hidden><img id="cfg-minimap-img" alt="" /></button>
-      <div class="cfg-over-card" id="cfg-over-card" role="status" hidden>
-        <p id="cfg-over-text"></p>
-        <a href={localHref("/drohnenshow-preise/#anfrage")} id="cfg-over-cta">{t('logoMode.overCta')}</a>
-        <button type="button" class="cfg-over-close" id="cfg-over-close" aria-label={t('logoMode.close')}>×</button>
-      </div>
       <p class="cfg-error" id="cfg-error" role="status" hidden>{t('showconfigurator.thePreviewIsCurrentlyUnavailableYouCanStillChooseA')}</p>
       <div class="cfg-player" id="cfg-player" role="group" aria-label={t('showconfigurator.previewPlayback')}>
         <button type="button" class="cfg-play" id="cfg-play" aria-label={t('showconfigurator.pauseThePreview2')} data-paused="false">
@@ -148,6 +126,44 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
            Radio-Gruppe mit der gemeinsamen .chips-Komponente. Nicht gewählte Anlässe gedämpft, beim Zeigen voll
            (Variante .chips-quiet der gemeinsamen Pills, global.css). Reihenfolge nach Saison ordnet das Skript beim Laden neu. */}
       <button type="button" class="cfg-back" id="cfg-back" hidden>← {t('logoMode.back')}</button>
+      {/* 08.12.2026: Logo-Schaufenster statt Live-Konverter. Der Himmel zeigt 48 geprüfte Logos der Reihe nach
+           (logo-showcase.mjs); links Zahl, Name und Art des Logos, Filter und Namen zum Anspringen. Ein eigenes Logo wird
+           nicht umgerechnet, sondern mit der Anfrage geschickt (logo-inquiry.mjs). Filter und Namen baut das Skript aus den
+           Daten, damit Liste und Himmel nie auseinanderlaufen. */}
+      <div class="cfg-showcase" id="cfg-showcase" hidden>
+        <div class="cfg-sc-now">
+          <p class="cfg-sc-count"><b id="cfg-sc-n">–</b> <span>{t('logoShowcase.drones')}</span></p>
+          <p class="cfg-sc-name"><span id="cfg-sc-label">{t('logoShowcase.loading')}</span> <span class="cfg-sc-badge" id="cfg-sc-badge" hidden></span></p>
+          <div class="cfg-sc-nav" role="group" aria-label={t('showconfigurator.previewPlayback')}>
+            <button type="button" class="cfg-sc-step" id="cfg-sc-prev" aria-label={t('logoShowcase.prev')}>‹</button>
+            <button type="button" class="cfg-sc-play" id="cfg-sc-play" data-paused="false" aria-label={t('logoShowcase.pause')} data-label-pause={t('logoShowcase.pause')} data-label-play={t('logoShowcase.play')}>
+              <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg>
+              <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z"/></svg>
+            </button>
+            <button type="button" class="cfg-sc-step" id="cfg-sc-next" aria-label={t('logoShowcase.next')}>›</button>
+            <span class="cfg-sc-pos mono" id="cfg-sc-pos" aria-live="off"></span>
+          </div>
+        </div>
+        <div class="chips chips-quiet cfg-sc-filters" id="cfg-sc-filters" role="radiogroup" aria-label={t('logoShowcase.filters')}>
+          {(['all', 'real', 'city', 'brand'] as const).map((f, i) => <label><input type="radio" name="sc-filter" value={f} checked={i === 0} /><span>{t(`logoShowcase.filter.${f}`)}</span></label>)}
+        </div>
+        <div class="cfg-sc-chips" id="cfg-sc-chips" role="group" aria-label={t('logoShowcase.chips')}></div>
+        <div class="cfg-sc-upload" id="cfg-sc-upload">
+          <label class="cfg-sc-drop" id="cfg-sc-drop">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <span class="cfg-sc-drop-text"><b>{t('logoShowcase.upload')}</b><small>{t('logoShowcase.types')}</small></span>
+            <input id="cfg-sc-file" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" aria-describedby="cfg-sc-hint" />
+          </label>
+          <div class="cfg-sc-file" id="cfg-sc-attached" hidden>
+            <span class="cfg-sc-thumb"><img id="cfg-sc-thumb" alt="" width="48" height="48" /></span>
+            <span class="cfg-sc-meta"><b id="cfg-sc-filename"></b><small>{t('logoShowcase.attached')}</small></span>
+            <button type="button" class="cfg-sc-x" id="cfg-sc-remove" aria-label={t('logoShowcase.remove')} title={t('logoShowcase.remove')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+          </div>
+          <p class="cfg-sc-hint" id="cfg-sc-hint">{t('logoShowcase.uploadHint')}</p>
+          <p class="cfg-sc-status" id="cfg-sc-status" role="status"></p>
+          <a class="btn primary cfg-sc-cta" id="cfg-sc-cta" href={localHref("/drohnenshow-preise/#anfrage")}>{t('logoShowcase.cta')}</a>
+        </div>
+      </div>
       <fieldset class="cfg-block cfg-occasion">
         <legend>{t('showconfigurator.occasion')}</legend>
         <div class="chips chips-quiet cfg-occasions" id="cfg-occasion">
@@ -174,7 +190,6 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
       </fieldset>
 
       <div class="cfg-block cfg-drones">
-        <p class="cfg-logo-count" id="cfg-logo-count" role="status" hidden><b id="cfg-logo-n"></b> <span>{t('logoMode.needed')}</span></p>
         <div class="cfg-drones-head"><label for="cfg-drones" id="cfg-drones-label">{t('configuratorteaser.drones')}</label><output id="cfg-dronecount" for="cfg-drones">{first.base}</output></div>
         <div class="cfg-drone-slider"><input class="cfg-range cfg-range-fill" id="cfg-drones" {...record({collection:'previewPolicy',id:'configuration'})} type="range" min={DRONES_MIN} max={DRONES_MAX} step={DRONE_STEP} value={first.base} style={`--fill: ${at(first.base).toFixed(2)}%; --floor: ${at(artMin(startArt)).toFixed(2)}%`} /></div>
         <div class="cfg-ticks-row">
@@ -197,23 +212,6 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
           </span>
           <label class="cfg-upload" id="cfg-upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>{t('showConfigurator.yourLogo')}</span><input id="cfg-file" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" aria-describedby="cfg-legal" /></label>
           <button type="button" class="cfg-logo-off" id="cfg-logo-off" aria-label={t('showconfigurator.removeLogo')} hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
-        </div>
-        {/* Runde 27: Logo-Modus. Die Bühne zeigt Kundenlogos als Formation (nur die, die in die Drohnenzahl passen), ein
-             eigenes Logo kommt per Ziehen oder Datei; erst dann erscheinen Detailgrad, Budget-Flexibilität und Teile entfernen */}
-        {/* Runde 27 (Marc 12.11., dritte Runde): Logik und Regler wie im lokalen Prototyp (23-logo-drohnen-konverter/app-v10),
-             ohne Beschreibungstexte: Beispiele, Liniendichte, Budget-Flexibilität, Was zeigen */}
-        <div class="cfg-logo-tools" id="cfg-logo-tools" hidden>
-          <div class="cfg-tool">
-            <span class="cfg-tool-head">{t('logoMode.examples')}</span>
-            <div class="cfg-examples" id="cfg-examples">{LOGO_EXAMPLES.map(([id, name]) => <button type="button" data-example={id}>{name}</button>)}</div>
-          </div>
-          <div class="cfg-logo-own" id="cfg-logo-own" hidden>
-            <div class="cfg-tool">
-              <div class="cfg-tool-head"><label for="cfg-detail">{t('logoMode.density')}</label><button type="button" class="cfg-auto" id="cfg-detail-auto" aria-pressed="true">{t('logoMode.auto')}</button></div>
-              <input class="cfg-range cfg-range-plain" id="cfg-detail" type="range" min="0" max="18" step="1" value="8" aria-describedby="cfg-density-risk" />
-              <span class="cfg-density-risk" id="cfg-density-risk" hidden>{t('logoMode.densityRisk')}</span>
-            </div>
-          </div>
         </div>
         <div class="chips cfg-styles" id="cfg-styles" hidden>
           {[['script', t('showconfigurator.handwriting')], ['print', t('showconfigurator.printLettering')], ['initials', t('showconfigurator.initials')]].map(([v, l], i) => <label><input type="radio" name="textstyle" value={v} checked={i === 0} /><span>{l}</span></label>)}
@@ -262,7 +260,6 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
           <p class="cfg-meta mono" id="cfg-meta" {...field({collection:'showDuration',id:'configuration'},['outdoor','min'],{mode:'panel'})}>{t('packageDetails.showtimeLine',durationValues())} {t('showconfigurator.excludingVatAndTravel')}</p>
         </div>
         <a class="btn primary cfg-cta" id="cfg-cta" href={localHref("/drohnenshow-preise/#anfrage")}>{t('showconfigurator.enquireAboutThisShow')}</a>
-        <button type="button" class="btn primary cfg-use-logo" id="cfg-use-logo" hidden>{t('logoMode.useLogo')}</button>
         <p class="cfg-note" id="cfg-note">{t('showconfigurator.allMotifsShownHereAreExamplesWeCreateOriginalDesigns')}</p>
       </div>
 

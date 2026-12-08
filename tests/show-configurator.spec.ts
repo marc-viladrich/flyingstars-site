@@ -130,9 +130,9 @@ test('Große Bildschirme: Bedienung links, Bühne rechts; mobil gestapelt', asyn
 });
 
 // Runde 11 (Marc 20.11.2026: „das Konfigurator-Window ist auf dem Laptop viel zu eng … dann wäre das Overlay auch nicht
-// komplett broken“): Bei Laptop-Fenstern ist die Bühne mindestens 36 rem hoch, und der Logo-Hinweis steht samt Knopf
-// ganz in der Ablagefläche, in allen drei Sprachen.
-test('Laptop: Bühne mindestens 36 rem hoch, Logo-Hinweis passt in die Ablagefläche', async ({ page }, info) => {
+// komplett broken“): Bei Laptop-Fenstern ist die Bühne mindestens 36 rem hoch. 08.12.2026: statt des Logo-Hinweises steht
+// im Logo-Anlass das Schaufenster; seine Bedienung bleibt in der linken Spalte, die Namenliste scrollt in sich.
+test('Laptop: Bühne mindestens 36 rem hoch, Logo-Schaufenster bleibt in seiner Spalte', async ({ page }, info) => {
   test.skip(!!info.project.use.isMobile, 'Desktop-Fenster');
   test.setTimeout(180000);
   for (const prefix of ['', '/en', '/nl']) for (const [w, h] of [[1100, 700], [1280, 720], [1366, 768], [1440, 800], [1920, 1080]]) {
@@ -141,16 +141,20 @@ test('Laptop: Bühne mindestens 36 rem hoch, Logo-Hinweis passt in die Ablagefl�
     await page.reload(); // gleiche Adresse mit Anker lädt sonst nicht neu, und der Logo-Anlass bliebe offen
     await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /[0-9]+/);
     await tap(page, page.locator('[data-occasion="logo"]'));
-    await expect(page.locator('.cfg-notice')).toBeVisible();
+    await expect(page.locator('#cfg-showcase')).toBeVisible();
+    await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', /.+/);
     const m = await page.evaluate(() => {
       const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-      const stage = r('.cfg-stage'), drop = r('.cfg-drop'), notice = r('.cfg-notice');
-      return { rem, stage: stage.height, inDrop: notice.top >= drop.top - 1 && notice.bottom <= drop.bottom + 1, inStage: drop.top >= stage.top && drop.bottom <= stage.bottom };
+      const stage = r('.cfg-stage'), panel = r('#cfg-showcase'), chips = document.querySelector<HTMLElement>('#cfg-sc-chips')!;
+      const inside = [...document.querySelectorAll('#cfg-showcase *')].every((el) => { const b = el.getBoundingClientRect(); return !b.width || (b.left >= panel.left - 1 && b.right <= panel.right + 1); });
+      return { rem, stage: stage.height, beside: panel.right <= stage.left, inside, chips: chips.clientHeight, scrolls: chips.scrollHeight > chips.clientHeight };
     });
     expect(m.stage, `${prefix || '/de'} ${w}×${h}: Bühnenhöhe`).toBeGreaterThanOrEqual(36 * m.rem - 1);
-    expect(m.inDrop, `${prefix || '/de'} ${w}×${h}: Hinweis in der Ablagefläche`).toBe(true);
-    expect(m.inStage, `${prefix || '/de'} ${w}×${h}: Ablagefläche in der Bühne`).toBe(true);
+    expect(m.beside, `${prefix || '/de'} ${w}×${h}: Schaufenster links neben der Bühne`).toBe(true);
+    expect(m.inside, `${prefix || '/de'} ${w}×${h}: nichts ragt aus der Spalte`).toBe(true);
+    expect(m.chips, `${prefix || '/de'} ${w}×${h}: Namenliste kompakt`).toBeLessThanOrEqual(150);
+    expect(m.scrolls, `${prefix || '/de'} ${w}×${h}: Namenliste scrollt in sich`).toBe(true);
   }
 });
 
@@ -237,7 +241,7 @@ test('Ein Klick auf die Bühne beendet die Einladung und hält die Show an', asy
   await expect(page.locator('#cfg-hit')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Logo, Text-Durchlauf, Anlasswechsel und Rücksprung bleiben fliegbar (Grenzen wie tests/show-physics.spec.ts)', async ({ page }, info) => {
+test('Logo-Anhang, Text-Durchlauf, Anlasswechsel und Rücksprung bleiben fliegbar (Grenzen wie tests/show-physics.spec.ts)', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'Die Bewegung ist auf allen Geräten dieselbe.');
   test.setTimeout(600_000);
   const { expectFlyable, measure } = await import('./helpers/physics');
@@ -245,21 +249,21 @@ test('Logo, Text-Durchlauf, Anlasswechsel und Rücksprung bleiben fliegbar (Gren
   await page.goto(`${CFG}?anlass=hochzeit&paket=ODYSSEY&drohnen=600#konfigurator`);
   await page.clock.runFor(1000);
   await page.evaluate(() => { (window as unknown as { __showTrace: unknown[] }).__showTrace = []; });
+  // 08.12.2026: ein eigenes Logo hängt nur an der Anfrage; die Show bleibt, wie sie ist
   await page.locator('#cfg-file').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: LOGO_PNG });
   await page.clock.runFor(2000);
-  await expect(scene(page)).toHaveText('Euer Logo');
-  await page.locator('#cfg-use-logo').click();
+  await expect(page.locator('#cfg-upload')).toHaveClass(/has-logo/);
+  await expect(scene(page)).not.toHaveText('Euer Logo');
   await expect(chosenOccasion(page)).toHaveValue('hochzeit');
-  // Applying a logo sets the show to the recommended fleet rather than the URL's starting count.
   const showDrones = Number(await droneCount(page).textContent());
-  expect(showDrones).toBeGreaterThanOrEqual(300);
+  expect(showDrones).toBe(600);
   await page.locator('#cfg-text').fill('Anna & Ben');
   await page.locator('#cfg-text').press('Enter');
   await page.clock.runFor(90_000); // the run-through, the logo, motifs
-  expectFlyable(await measure(page), 'Logo und Text-Durchlauf', 600, 92);
+  expectFlyable(await measure(page), 'Text-Durchlauf', 600, 92);
   await occasion(page, 'kultur'); // through the cloud
   await expect(chosenOccasion(page)).toHaveValue('kultur');
-  await page.clock.runFor(150_000); // a whole round and the loop back to the logo
+  await page.clock.runFor(150_000); // a whole round and the loop back to the start
   expectFlyable(await measure(page), 'Anlasswechsel und Rücksprung', showDrones, 150);
 });
 
@@ -597,160 +601,161 @@ test('Runde 10b: „Herz mit Initialen“ in der Hochzeit kommt aus dem Text-Weg
   await expect(field(page)).toHaveAttribute('data-points', '100'); // schon bei 100 Drohnen (Marc)
 });
 
-test('Runde 10b: im Logo-Modus steht jedes Beispiel-Logo mittig, Luft oben ≈ Luft unten', async ({ page }) => {
+const WAPPEN = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500"><path d="M35 25H465L437 315Q420 438 250 478Q80 438 63 315Z" fill="#ad1b23" stroke="#ffe66c" stroke-width="16"/><path d="M220 58H280V180H412V240H280V420H220V240H88V180H220Z" fill="#ffe66c"/></svg>`;
+
+// ---------- Logo-Schaufenster (08.12.2026) ----------
+// Der Live-Konverter ist raus. Im Anlass „Logo“ zeigt der Himmel 48 geprüfte Logos der Reihe nach (logo-showcase.mjs);
+// links Zahl, Name, Art, ‹ Pause ›, Filter und Namen; ein eigenes Logo geht als Datei mit der Anfrage
+// (tests/logo-attachment.spec.ts). Daten und Lage jedes Logos prüft src/scripts/logo-showcase.test.mjs ohne Browser.
+const SHOWCASE_START = ['flyingstars', 'oslofjord', 'eon', 'puma', 'muenchen'];
+const openShowcase = async (page: Page, query = '?anlass=logo') => {
+  await page.goto(`${CFG}${query}#konfigurator`);
+  await expect(page.locator('#cfg-showcase')).toBeVisible();
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', /.+/, { timeout: 15_000 });
+};
+const shown = (page: Page) => page.locator('#cfg').getAttribute('data-showcase');
+
+test('Schaufenster: Direktlinks öffnen den Logo-Anlass, Show-Bedienung tritt zurück, FlyingStars eröffnet', async ({ page }) => {
+  for (const query of ['?anlass=logo', '?mode=logo']) {
+    await openShowcase(page, query);
+    await expect(page.locator('#cfg-occasion input:checked')).toHaveValue('logo');
+    await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'flyingstars');
+    await expect(page.locator('#cfg-sc-n')).toHaveText('198');
+    await expect(page.locator('#cfg-sc-label')).toHaveText('FlyingStars');
+    await expect(page.locator('#cfg-sc-badge')).toHaveText('Echte Show');
+    await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 48');
+    await expect(page.locator('#cfg-sc-chips [data-logo]:not([hidden])')).toHaveCount(48);
+    await expect(page.locator('#cfg-sc-chips [aria-pressed="true"]')).toHaveText('FlyingStars');
+    // nur Show-Modus: Drohnenregler, Art, Preis, eigener Text; keine Reste des Konverters
+    for (const sel of ['#cfg-drones', '.cfg-art', '.cfg-sum', '#cfg-text', '#cfg-player']) await expect(page.locator(sel)).toBeHidden();
+    for (const sel of ['#cfg-detail', '#cfg-examples', '#cfg-over-card', '#cfg-use-logo', '#cfg-notice', '#cfg-minimap', '#cfg-pick']) await expect(page.locator(sel)).toHaveCount(0);
+    await expect(field(page)).toHaveAttribute('data-lit', '198');
+  }
+  await page.goto(`${CFG}#logo-showcase`);
+  await expect(page.locator('#cfg-showcase')).toBeVisible();
+  await expect(page.locator('#cfg-occasion input:checked')).toHaveValue('logo');
+  // zurück zur Show: Regler wieder da, Schaufenster weg
+  await page.locator('#cfg-back').click();
+  await expect(page.locator('#cfg-showcase')).toBeHidden();
+  await expect(page.locator('#cfg-drones')).toBeVisible();
+  await expect(page.locator('#cfg')).not.toHaveAttribute('data-showcase', /.+/);
+});
+
+test('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name anklicken hält an, Abspielen läuft weiter', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Zeitmessung einmal, die Bewegung ist überall dieselbe');
+  test.setTimeout(90_000);
+  await openShowcase(page);
+  const seen: [string, number][] = [];
+  await page.exposeFunction('__seen', (id: string, t: number) => { seen.push([id, t]); });
+  await page.evaluate(() => {
+    const form = document.querySelector('#cfg')!, log = () => (window as unknown as { __seen: (id: string, t: number) => void }).__seen(form.getAttribute('data-showcase') ?? '', performance.now());
+    log(); new MutationObserver(log).observe(form, { attributes: true, attributeFilter: ['data-showcase'] });
+  });
+  await expect.poll(() => seen.length, { timeout: 25_000 }).toBeGreaterThanOrEqual(5);
+  const ids = seen.map(([id]) => id);
+  expect(ids.slice(0, 5)).toEqual(SHOWCASE_START);
+  const gaps = seen.slice(2, 5).map(([, t], i) => (t - seen[i + 1][1]) / 1000);
+  for (const g of gaps) { expect(g, `Abstand ${g.toFixed(2)} s`).toBeGreaterThan(3); expect(g).toBeLessThan(5.5); }
+  // ein Name: sofort dorthin, angehalten
+  await page.locator('#cfg-sc-chips [data-logo="apple"]').click();
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'apple');
+  await expect(page.locator('#cfg-sc-play')).toHaveAttribute('data-paused', 'true');
+  await expect(page.locator('#cfg-sc-play')).toHaveAccessibleName('Abspielen');
+  await expect(page.locator('#cfg-sc-n')).toHaveText('82');
+  await expect(page.locator('#cfg-sc-badge')).toHaveText('Beispiel');
+  await page.waitForTimeout(5500);
+  expect(await shown(page)).toBe('apple');
+  await page.locator('#cfg-sc-play').click();
+  await expect(page.locator('#cfg-sc-play')).toHaveAttribute('data-paused', 'false');
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'testfuchs', { timeout: 7_000 });
+  // Vor/Zurück
+  await page.locator('#cfg-sc-next').click();
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'facc');
+  await page.locator('#cfg-sc-prev').click();
+  await page.locator('#cfg-sc-prev').click();
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'apple');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('14 / 48');
+});
+
+test('Schaufenster: Filter Echte Shows, Städte (mit Bremen), Marken; der Himmel folgt dem Filter', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(`${CFG}#konfigurator`);
-  await expect.poll(async () => Number(await field(page).getAttribute('data-lit'))).toBeGreaterThan(0);
-  await page.locator('#cfg-occasion label[data-occasion="logo"] input').evaluate((i) => (i as HTMLInputElement).click());
-  for (const id of await page.locator('#cfg-examples [data-example]').evaluateAll((l) => l.map((x) => (x as HTMLElement).dataset.example!))) {
-    await page.locator(`#cfg-examples [data-example="${id}"]`).evaluate((b) => (b as HTMLButtonElement).click());
-    // bis das Logo gerechnet ist, steht die lebendige Wolke auf der Bühne
-    await expect(scene(page)).not.toHaveText(/berechnet/, { timeout: 15_000 });
-    await page.waitForTimeout(800);
+  await openShowcase(page);
+  const visible = () => page.locator('#cfg-sc-chips [data-logo]:not([hidden])');
+  await page.locator('#cfg-sc-filters label:has([value="city"])').click();
+  await expect(visible()).toHaveText(['Stadt München', 'Stadt Nieheim', 'Stadt Berlin', 'Stadt Bremen']);
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'muenchen');
+  await expect(page.locator('#cfg-sc-badge')).toHaveText('Stadt');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 4');
+  await page.locator('#cfg-sc-next').click(); await page.locator('#cfg-sc-next').click(); await page.locator('#cfg-sc-next').click();
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bremen');
+  // Bremen gehört auch zu den echten Shows: der Filterwechsel bleibt auf dem Logo
+  await page.locator('#cfg-sc-filters label:has([value="real"])').click();
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bremen');
+  await expect(visible()).toHaveCount(11);
+  await page.locator('#cfg-sc-filters label:has([value="brand"])').click();
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'oslofjord');
+  await expect(visible()).toHaveCount(34);
+  await page.locator('#cfg-sc-filters label:has([value="all"])').click();
+  await expect(visible()).toHaveCount(48);
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'oslofjord');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('2 / 48');
+});
+
+test('Schaufenster: jedes Logo steht mittig auf der Bühne, Luft oben ≈ Luft unten, nichts am Rand', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openShowcase(page);
+  // reduzierte Bewegung: kein Pause-Knopf, aber Namen und Vor/Zurück
+  await expect(page.locator('#cfg-sc-play')).toBeHidden();
+  for (const id of await page.locator('#cfg-sc-chips [data-logo]').evaluateAll((l) => l.map((x) => (x as HTMLElement).dataset.logo!))) {
+    await page.locator(`#cfg-sc-chips [data-logo="${id}"]`).evaluate((b) => (b as HTMLButtonElement).click());
+    await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', id);
     const m = await page.evaluate(() => {
       const c = document.querySelector<HTMLCanvasElement>('#cfg-field')!, s = document.querySelector('.cfg-stage')!.getBoundingClientRect(), k = c.width / c.getBoundingClientRect().width;
       const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
       let x0 = Infinity, x1 = -1, y0 = Infinity, y1 = -1;
-      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const o = (y * c.width + x) * 4; if (d[o] + d[o + 1] + d[o + 2] > 300) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
-      // mittig in der Bühne oder, wenn es einer Abdeckung (Hinweiskarte, Minimap) ausweicht, im Teil darüber
-      const floors = [s.height];
-      for (const sel of ['#cfg-over-card', '#cfg-minimap']) { const el = document.querySelector<HTMLElement>(sel); if (!el || el.hidden) continue; const r = el.getBoundingClientRect(); if (r.height && r.left - s.left < x1 / k && r.right - s.left > x0 / k && r.top - s.top > s.height * 0.45) floors.push(r.top - s.top); }
-      const top = y0 / k, gaps = floors.map((f) => f - y1 / k);
-      return { top, gaps, best: Math.min(...gaps.map((g) => Math.abs(top - g))), H: s.height };
+      for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) { const o = (y * c.width + x) * 4; if (d[o] + d[o + 1] + d[o + 2] > 300) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+      return { top: y0 / k, bottom: s.height - y1 / k, left: x0 / k, right: s.width - x1 / k, H: s.height, W: s.width };
     });
-    // Lichthöfe zählen mit; die Abdeckung bekommt 4 % Abstand: Unterschied höchstens 8 % der Bühnenhöhe
-    expect(m.best, `${id}: oben ${m.top.toFixed(0)} px, unten ${m.gaps.map((g) => g.toFixed(0)).join(' / ')} px`).toBeLessThanOrEqual(0.08 * m.H);
+    expect(Math.abs(m.top - m.bottom), `${id}: oben ${m.top.toFixed(0)} px, unten ${m.bottom.toFixed(0)} px`).toBeLessThanOrEqual(0.08 * m.H);
+    expect(Math.abs(m.left - m.right), `${id}: links ${m.left.toFixed(0)} px, rechts ${m.right.toFixed(0)} px`).toBeLessThanOrEqual(0.08 * m.W);
+    expect(Math.min(m.top, m.bottom, m.left, m.right), `${id}: am Rand`).toBeGreaterThan(4);
   }
 });
 
-
-// ---------- Runde 20 (22.11.2026): Logo-Modus, Klicks gescoped, Schleier nur ohne Logo ----------
-// Marc: „Klickt man auf Verstanden, öffnet sich sofort der Datei-Upload“ und nach Spotify/Puma „bleibt die Bühne
-// verschwommen hinter ‚Euer Logo hier reinziehen‘“. Ursachenanalyse: der Klick auf „Verstanden“ stieg zur Ablagefläche auf,
-// die schon is-await war und file.click() rief; is-await blieb über Beispiel-Logos stehen (docs/show-konfigurator.md).
-const WAPPEN = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500"><path d="M35 25H465L437 315Q420 438 250 478Q80 438 63 315Z" fill="#ad1b23" stroke="#ffe66c" stroke-width="16"/><path d="M220 58H280V180H412V240H280V420H220V240H88V180H220Z" fill="#ffe66c"/></svg>`;
-/** Logo-Anlass frisch öffnen: Hinweis unbestätigt, Show-Uhr für die Anflugzeit mitlesen. */
-const openLogoMode = async (page: Page) => {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __frameClock: number; __showTrace: { push: (x: number[]) => void } };
-    w.__frameClock = 0; w.__showTrace = { push([t]) { w.__frameClock = t; } };
-  });
-  await page.goto(`${CFG}?drohnen=200&art=2d#konfigurator`);
-  await expect(field(page)).toHaveAttribute('data-points', /[0-9]+/);
-  await tap(page, page.locator('[data-occasion="logo"]'));
-  await expect(page.locator('#cfg-notice')).toBeVisible();
-};
-const chooserCount = (page: Page) => { const n = { v: 0 }; page.on('filechooser', () => { n.v++; }); return n; };
-/** Das Bild auf der Bühne ist fertig angeflogen (Show-Uhr über die gemessene Flugdauer hinaus). */
-const settled = async (page: Page, example: string) => {
-  await page.waitForFunction((id) => {
-    const form = document.querySelector<HTMLElement>('#cfg')!;
-    return form.dataset.logoExample === id && form.dataset.logoState === 'ready' && !/berechnet/.test(document.querySelector('#cfg-scene')!.textContent ?? '');
-  }, example, { timeout: 20_000 });
-  const mark = await page.evaluate(() => ({ now: (window as unknown as { __frameClock: number }).__frameClock, flight: +(document.querySelector<HTMLElement>('#cfg-field')!.dataset.flight || 0) }));
-  await page.waitForFunction(({ now, flight }) => (window as unknown as { __frameClock: number }).__frameClock - now > flight + 0.3, mark, { timeout: 20_000 });
-};
-/** Zustand der Ablagefläche und Farben auf dem Canvas (rot = Testwappen, grün = Spotify). */
-const stageState = (page: Page) => page.evaluate(() => {
-  const stage = document.querySelector('.cfg-stage')!, drop = getComputedStyle(document.querySelector('.cfg-drop')!);
-  const c = document.querySelector<HTMLCanvasElement>('#cfg-field')!, d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
-  let green = 0, red = 0, white = 0;
-  for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] < 80) continue;
-    if (d[i + 1] > d[i] + 25 && d[i + 1] > d[i + 2] + 25) green++;
-    if (d[i] > d[i + 1] + 30 && d[i] > d[i + 2] + 30) red++;
-    if (Math.min(d[i], d[i + 1], d[i + 2]) > 180) white++;
-  }
-  return { classes: [...stage.classList], opacity: drop.opacity, pointer: drop.pointerEvents, backdrop: drop.backdropFilter || 'none', green, red, white };
-});
-/** Minimap zeigt genau die Datei des Beispiels. */
-const minimapIs = (page: Page, id: string) => page.evaluate(async (example) => {
-  const src = document.querySelector<HTMLImageElement>('#cfg-minimap-img')!.getAttribute('src');
-  if (!src) return false;
-  const [a, b] = await Promise.all([fetch(src).then((r) => r.text()), fetch(`/media/logo-modus/beispiele/${example}.svg`).then((r) => r.text())]);
-  return a === b;
-}, id);
-
-for (const how of ['Maus', 'Enter', 'Leertaste'] as const) {
-  test(`Runde 20: „Verstanden“ per ${how} öffnet keine Dateiauswahl, danach öffnet der Upload-Knopf genau eine`, async ({ page }) => {
-    await openLogoMode(page);
-    const chooser = chooserCount(page), ok = page.locator('#cfg-notice-ok');
-    if (how === 'Maus') await ok.click();
-    else { await ok.focus(); await page.keyboard.press(how === 'Enter' ? 'Enter' : 'Space'); }
-    await expect(page.locator('#cfg-notice')).toBeHidden();
-    await expect(page.locator('.cfg-stage')).toHaveClass(/is-await/);
-    await page.waitForTimeout(600); // ein verspäteter Dialog hätte jetzt Zeit gehabt
-    expect(chooser.v, 'Dateiauswahl nach „Verstanden“').toBe(0);
-    await reach(page, page.locator('#cfg-upload'));
-    await Promise.all([page.waitForEvent('filechooser'), page.locator('#cfg-upload').click()]);
-    await page.waitForTimeout(300);
-    expect(chooser.v, 'Upload-Knopf öffnet genau einen Dialog').toBe(1);
-  });
-}
-
-test('Runde 20: ein Klick auf die leere Ablagefläche öffnet die Dateiauswahl, ein Druck auf „Verstanden“ mit Loslassen auf der Fläche nicht', async ({ page }, info) => {
-  await openLogoMode(page);
-  const chooser = chooserCount(page), ok = page.locator('#cfg-notice-ok');
-  if (!info.project.use.isMobile) {
-    // gedrückt auf „Verstanden“, losgelassen auf der Fläche (der Klick landet dann beim gemeinsamen Vorfahren)
-    const b = (await ok.boundingBox())!, d = (await page.locator('.cfg-drop').boundingBox())!;
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
-    await page.mouse.move(d.x + 30, d.y + 30, { steps: 3 }); await page.mouse.up();
-    await page.waitForTimeout(400);
-    expect(chooser.v, 'Druck auf „Verstanden“ endet auf der Fläche').toBe(0);
-  }
-  if (await ok.isVisible()) await ok.click();
-  await expect(page.locator('.cfg-stage')).toHaveClass(/is-await/);
-  expect(chooser.v).toBe(0);
-  const d = (await page.locator('.cfg-drop').boundingBox())!;
-  await Promise.all([page.waitForEvent('filechooser'), page.mouse.click(d.x + 30, d.y + 30)]);
-  expect(chooser.v, 'Klick auf die leere Fläche').toBe(1);
+test('Schaufenster: eine Datei auf die Bühne ziehen hängt sie an, ohne Umrechnung; der Himmel zeigt weiter die Logos', async ({ page }) => {
+  const workers: string[] = []; page.on('worker', (w) => workers.push(w.url()));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openShowcase(page);
+  await page.evaluate((markup) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([markup], 'test-wappen.svg', { type: 'image/svg+xml' }));
+    const stage = document.querySelector('.cfg-stage')!;
+    for (const type of ['dragenter', 'dragover']) stage.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+    if (!stage.classList.contains('is-page-drag')) throw new Error('Drag zeigt die Ablagefläche nicht');
+    stage.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+  }, WAPPEN);
+  await expect(page.locator('#cfg-sc-attached')).toBeVisible();
+  await expect(page.locator('#cfg-sc-filename')).toHaveText('test-wappen.svg');
+  await expect(page.locator('.cfg-stage')).not.toHaveClass(/is-page-drag|is-drag/);
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'flyingstars');
+  await page.locator('#cfg-sc-remove').click();
+  await expect(page.locator('#cfg-sc-attached')).toBeHidden();
+  await expect(page.locator('#cfg-sc-drop')).toBeVisible();
+  expect(workers.filter((url) => /logo-worker/.test(url))).toEqual([]);
 });
 
-for (const start of ['ohne Upload', 'nach Datei-Drop'] as const) {
-  test(`Runde 20: Spotify und Puma ${start} stehen frei, ohne Schleier, × bringt die Aufforderung zurück`, async ({ page }) => {
-    test.setTimeout(90_000);
-    await openLogoMode(page);
-    await page.locator('#cfg-notice-ok').click();
-    await expect(page.locator('.cfg-stage')).toHaveClass(/is-await/);
-    if (start === 'nach Datei-Drop') {
-      await page.evaluate((markup) => {
-        const dt = new DataTransfer();
-        dt.items.add(new File([markup], 'test-wappen.svg', { type: 'image/svg+xml' }));
-        const stage = document.querySelector('.cfg-stage')!;
-        for (const type of ['dragenter', 'dragover']) stage.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
-        if (!stage.classList.contains('is-page-drag')) throw new Error('Drag zeigt die Ablagefläche nicht');
-        stage.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-      }, WAPPEN);
-      await settled(page, '');
-      const s = await stageState(page);
-      expect(s.classes, 'nach dem Drop').not.toContain('is-page-drag');
-      expect(s.classes).not.toContain('is-drag');
-      expect(s.classes).not.toContain('is-await');
-      expect(s.red, 'Testwappen auf der Bühne').toBeGreaterThan(50);
-    }
-    for (const id of ['spotify', 'puma']) {
-      await tap(page, page.locator(`#cfg-examples [data-example="${id}"]`));
-      await settled(page, id);
-      await expect(page.locator('.cfg-drop')).toHaveCSS('opacity', '0');
-      const s = await stageState(page);
-      expect(s.classes, `${id}: kein Schleier, kein Hinweis`).not.toContain('is-await');
-      expect(s.classes).not.toContain('is-notice');
-      expect(s.classes).not.toContain('is-page-drag');
-      expect(s.pointer, `${id}: Fläche fängt keine Klicks`).toBe('none');
-      expect(s.backdrop, `${id}: kein Weichzeichner`).toBe('none');
-      expect(s.red, `${id}: kein Testwappen mehr`).toBe(0);
-      if (id === 'spotify') expect(s.green, 'Spotify grün am Himmel').toBeGreaterThan(100);
-      else { expect(s.green, 'Puma: kein Spotify mehr').toBe(0); expect(s.white, 'Puma weiß am Himmel').toBeGreaterThan(100); }
-      expect(await minimapIs(page, id), `${id}: Minimap`).toBe(true);
-      await expect(page.locator('#cfg-logo-n')).toHaveText(/^[0-9]+$/);
-    }
-    // der Upload-Knopf bleibt über dem Beispiel erreichbar
-    await reach(page, page.locator('#cfg-upload'));
-    await expect(page.locator('#cfg-upload')).toBeVisible();
-    await tap(page, page.locator('#cfg-logo-off'));
-    await expect(page.locator('.cfg-stage')).toHaveClass(/is-await/);
-    await expect(page.locator('.cfg-drop')).toHaveCSS('opacity', '1');
-    await expect(page.locator('.cfg-drop')).toHaveCSS('pointer-events', 'auto');
-  });
-}
+test('Schaufenster: der Wechsel zwischen Logos bleibt fliegbar (Grenzen wie tests/show-physics.spec.ts)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Die Bewegung ist auf allen Geräten dieselbe.');
+  test.setTimeout(300_000);
+  const { expectFlyable, measure } = await import('./helpers/physics');
+  await page.clock.install();
+  await page.goto(`${CFG}?anlass=logo#konfigurator`);
+  // der Konfigurator lädt nach; erst wenn das erste Logo auf dem Himmel steht, beginnt die Messung
+  await expect(page.locator('#cfg-showcase')).toBeVisible();
+  await expect.poll(async () => { await page.clock.runFor(250); return shown(page); }, { timeout: 20_000 }).toBe('flyingstars');
+  await page.evaluate(() => { (window as unknown as { __showTrace: unknown[] }).__showTrace = []; });
+  await page.clock.runFor(60_000); // gut 15 Logos mit 62 bis 294 Drohnen
+  expect(await shown(page)).not.toBe('flyingstars');
+  expectFlyable(await measure(page), 'Logo-Schaufenster', 250, 55);
+});

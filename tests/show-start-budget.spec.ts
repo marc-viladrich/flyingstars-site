@@ -27,7 +27,7 @@ test('Preisseite lädt nur die Winterrunde innerhalb des Startbudgets', async ({
   await page.waitForTimeout(3300); // Start einschließlich Leerlauf-Imports
   expect(requests.filter((url) => url.endsWith('.json')).sort()).toEqual(points);
   expect(workers).toEqual([]);
-  expect(requests.filter((url) => /\/(?:wahrzeichen|sport|alt-ehe|catalog-actions|text-worker|logo-mode|kultur|technik)[.-]/.test(url))).toEqual([]);
+  expect(requests.filter((url) => /\/(?:wahrzeichen|sport|alt-ehe|catalog-actions|text-worker|logo-mode|logo-showcase|showcase-logos|kultur|technik)[.-]/.test(url))).toEqual([]);
   expect(requests).toHaveLength(new Set(requests).size);
   const sizes = await Promise.all(requests.map(async (url) => {
     const bytes = await readFile(resolve('dist', '.' + url));

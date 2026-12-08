@@ -41,8 +41,8 @@ try {
       await page.locator('#cfg-file').setInputFiles({
         name: 'test-logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(logo),
       });
-      await expect(page.locator('#cfg-logo-n')).toHaveText(/[1-9][0-9]+/, { timeout: 90_000 });
-      await page.locator('#cfg-use-logo').click();
+      // 08.12.2026: das Logo wird nicht mehr umgerechnet, es hängt nur noch als Datei an der Anfrage
+      await expect(page.locator('#cfg-upload')).toHaveClass(/has-logo/);
       if (full) {
         // Extras wählt man im Konfigurator; die Anfrage übernimmt sie
         const toggle = page.locator('#cfg-up-toggle');
@@ -56,7 +56,7 @@ try {
       }
       await page.locator('#cfg-cta').click();
       await expect(page.locator('[data-logo-item=original]')).toContainText('test-logo.svg');
-      await expect(page.locator('[data-logo-item=preview] img')).toBeVisible();
+      await expect(page.locator('[data-logo-item=preview]')).toHaveCount(0);
     } else {
       await page.goto(at('/kontakt/'));
     }

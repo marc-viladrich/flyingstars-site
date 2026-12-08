@@ -32,6 +32,22 @@ export function removeLogoInquiry(key) { if (selection) { selection = { ...selec
     if (saved) { saved[key] = null; sessionStorage.setItem(storageKey, JSON.stringify(saved)); }
   } catch { forgetStore(); }
   notify(); } }
+const encode = async f => {
+  let binary = ''; const bytes = new Uint8Array(await f.arrayBuffer());
+  for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
+  return { name:f.name, type:f.type, data:btoa(binary) };
+};
+/** 08.12. (Logo-Schaufenster): ein eigenes Logo geht nur noch als Original mit der Anfrage, ohne Umrechnung in Punkte und
+ * ohne Punkt-Vorschau (die bereitet das Design-Team fürs Erstgespräch vor). drones/art: die Show, die gerade eingestellt ist. */
+export async function attachLogoFile(file, drones, art) {
+  await validateLogoFile(file);
+  const saved = { at:Date.now(), original:await encode(file), preview:null, drones, art };
+  // Tab-scoped, expires after 30 minutes; a full quota fails visibly (the caller shows it) instead of dropping the file.
+  sessionStorage.setItem(storageKey, JSON.stringify(saved));
+  forgetSky(); // ohne Punkte kein eigenes Logo am Himmel über dem Formular
+  preparedAt = saved.at; selection = { original:file, preview:null, drones, art };
+  notify();
+}
 export async function prepareLogoInquiry(file, points, drones, art) {
   await validateLogoFile(file);
   const canvas = document.createElement('canvas'); canvas.width = 1000; canvas.height = 1000;
@@ -43,11 +59,6 @@ export async function prepareLogoInquiry(file, points, drones, art) {
   const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
   if (!blob || blob.size > LOGO_FILE_LIMIT) throw Error('attachment');
   const next = { original: file, preview: new File([blob], 'logo-preview.png', {type:'image/png'}), drones, art };
-  const encode = async f => {
-    let binary = ''; const bytes = new Uint8Array(await f.arrayBuffer());
-    for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
-    return { name:f.name, type:f.type, data:btoa(binary) };
-  };
   // Tab-scoped, expires after 30 minutes, cleared on confirmed send/removal.
   // A full quota fails preparation visibly rather than silently dropping the attachment.
   const saved = { at:Date.now(), original:await encode(file), preview:await encode(next.preview), drones, art };
