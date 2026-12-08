@@ -1,9 +1,10 @@
 # Editor auf Hetzner: Subdomain-Ordner mit `.htaccess`-Proxy
 
-Stand 08.12.2026. Vorbereitet, **nicht eingerichtet**: Auf dem Host läuft noch kein Editor, unter `public_html`
-ist nichts angelegt. Dieser Weg ersetzt die konsoleH-Node-App aus `docs/deployment.md`: Die Node-App bräuchte
-`editor.flyingstars.art` als eigene Domain im Paket; hier ist `editor` eine normale konsoleH-**Subdomain** von
-`flyingstars.art` (keine Zusatzdomain, keine Zusatzkosten).
+Stand 08.12.2026 abends: **eingerichtet und läuft** (Editor-Paket 0.4.0). Es fehlt nur das Zertifikat für
+`editor.flyingstars.art`; bis dahin leitet HTTP auf HTTPS um, und HTTPS liefert das `*.your-server.de`-Zertifikat.
+Dieser Weg ersetzt die konsoleH-Node-App aus `docs/deployment.md`: Die Node-App bräuchte `editor.flyingstars.art`
+als eigene Domain im Paket; hier ist `editor` eine normale konsoleH-**Subdomain** von `flyingstars.art` (keine
+Zusatzdomain, keine Zusatzkosten).
 
 ```text
 Browser ─HTTPS→ Hetzner-Frontproxy (TLS, X-Forwarded-Proto) → Apache, Subdomain editor → public_html/_editor/.htaccess
@@ -17,31 +18,101 @@ erlaubt). Ab 0.4.0 gilt bei Verbindungen von `AFE_TRUSTED_PROXIES` der letzte Ei
 `AFE_PROXY_SECRET` zählen diese Köpfe nur, wenn Apache den geheimen Kopf mitschickt. Die Paket-Doku dazu:
 `node_modules/astro-frontend-editor/docs/authentication.md`, Abschnitt „Hinter einem Reverse-Proxy“.
 
+## Stand bis zum Launch (wichtig)
+
+`main` hat noch Paket 0.3.1. Damit der Editor schon jetzt mit 0.4.0 läuft, steht der Host-Klon auf
+**`release/launch-2026-12`**: `content/draft` wurde am 08.12. auf `origin/release/launch-2026-12` gesetzt (vorher
+gleich `origin/main`, keine eigenen Commits), danach `npm ci --omit=dev`. Der lokale Ref `main` blieb `origin/main`.
+Folgen und Sicherungen:
+
+- **Entwürfe** pusht der Editor nach `content/draft` auf GitHub (Fast-forward vom alten Stand `ce63f4ee`; beim
+  ersten Start am 08.12. auf `822e38f8` geprüft). Kein Workflow reagiert auf diesen Branch.
+- **Freigeben ist bis zum Launch wirkungslos, zweifach:** (1) `editor.env` setzt `AFE_PUBLIC_WEBROOT` auf den
+  privaten Ordner `~/flyingstars/prelaunch-public/current`; `_site/current` (Nachweis-Build `f94e39be`) fasst der
+  Editor nicht an. Der Editor aktiviert dort beim Start den Build des lokalen `main` (`5b8cd54b`). (2) Der Push
+  nach `main` scheitert am Branch-Schutz (unten). Ein Freigabeversuch würde vorher die 368 Release-Commits auf
+  `origin/main` rebasen und bauen; ergebnislos, aber unnötig. Bitte bis zum Launch nicht freigeben.
+- **Code-Updates des Release-Branches** kommen nicht automatisch (der Produktions-Deploy aus `tick.sh` ist aus).
+  Von Hand: `cd ~/flyingstars/site && git fetch origin release/launch-2026-12 && git rebase
+  origin/release/launch-2026-12 && npm ci --omit=dev && sh ~/flyingstars/bin/editor-ensure.sh --restart`
+  (nur bei sauberem Klon; ein Rebase mit gespeicherten Entwürfen ersetzt danach `content/draft` per Lease).
+
+**Zum Launch**, nach dem Merge von `release/launch-2026-12` nach `main` (als Merge-Commit, nicht Squash: sonst
+kann der Rebase des Host-Entwurfs auf `main` die Release-Commits nicht als enthalten erkennen): Branch-Schutz umstellen (unten), in
+`~/.config/flyingstars/editor.env` die Zeile `AFE_PUBLIC_WEBROOT=…/prelaunch-public/current` löschen, dann
+`touch ~/flyingstars/config/production-auto-deploy` (der nächste `tick.sh` rebasiert den Entwurf auf `main`, baut,
+schaltet `_site/current` um und startet den Editor über `DEPLOY_RESTART_CMD` neu). Danach
+`~/flyingstars/prelaunch-public` löschen.
+
+## Git: Deploy-Key des Hosts
+
+- Schlüssel `~/.ssh/flyingstars-site-deploy` (ed25519, auf dem Host erzeugt, verlässt ihn nie), als GitHub-Deploy-Key
+  „hetzner-editor-host“ mit Schreibrecht nur für `marc-viladrich/flyingstars-site` (ID 172539850).
+- `~/.ssh/config`: `Host github-flyingstars-site` → `github.com`, `IdentitiesOnly yes`, `StrictHostKeyChecking yes`,
+  `UserKnownHostsFile ~/.ssh/known_hosts_github` (Schlüssel aus `gh api meta`, ED25519
+  `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`).
+- Im Host-Klon nur die **Push**-URL: `git remote set-url --push origin
+  git@github-flyingstars-site:marc-viladrich/flyingstars-site.git`. Fetch bleibt HTTPS (öffentliches Repo), und
+  `remote-setup.sh` prüft `git remote get-url origin` weiter gegen die HTTPS-Adresse.
+
+**Branch-Schutz von `main` blockiert die Freigabe.** `main` hat einen klassischen Schutz mit „Require a pull
+request“ (0 Reviews), Pflicht-Check `gates` (strict) und `enforce_admins: false`. Ausnahmen davon gelten nur für
+Admins; ein Deploy-Key ist nie Admin und kann im klassischen Schutz nicht als Ausnahme eingetragen werden. Ein
+Push des Editors nach `main` wird also abgelehnt (bis zum Launch erwünscht). Nötige Änderung zum Launch: den
+klassischen Schutz durch ein **Ruleset** für `main` ersetzen, mit denselben Regeln (Pull Request mit 0 Reviews und
+Pflicht-Auflösung von Kommentaren, Status-Check `gates` strict, Force-Push und Löschen gesperrt) und der
+Bypass-Liste **„Repository admin“ (always)** und **„Deploy keys“ (always)**; danach den klassischen Schutz löschen.
+Per API etwa:
+
+```sh
+gh api -X POST repos/marc-viladrich/flyingstars-site/rulesets --input - <<'EOF'
+{"name":"main","target":"branch","enforcement":"active",
+ "conditions":{"ref_name":{"include":["refs/heads/main"],"exclude":[]}},
+ "bypass_actors":[{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"},
+                  {"actor_type":"DeployKey","bypass_mode":"always"}],
+ "rules":[{"type":"deletion"},{"type":"non_fast_forward"},
+  {"type":"pull_request","parameters":{"required_approving_review_count":0,"dismiss_stale_reviews_on_push":true,
+    "require_code_owner_review":false,"require_last_push_approval":false,"required_review_thread_resolution":true}},
+  {"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":true,
+    "required_status_checks":[{"context":"gates","integration_id":15368}]}}]}
+EOF
+gh api -X DELETE repos/marc-viladrich/flyingstars-site/branches/main/protection
+```
+
+Nicht vor dem Merge umstellen: Sonst schiebt ein Klick auf „Freigeben“ den ganzen Release-Branch am PR vorbei
+nach `main`.
+
 ## Warum der geheime Kopf
 
 Auf dem Webhosting teilen sich viele Kunden einen Server. Jeder von ihnen erreicht `127.0.0.1:38542` und
 könnte dort `X-Forwarded-For` frei setzen, um das Login-Limit (fünf Versuche pro Minute und Adresse) zu
 umgehen. Mit `AFE_PROXY_SECRET` liest der Editor `X-Forwarded-*` nur, wenn die Anfrage
 `X-AFE-Proxy-Secret` mit dem richtigen Wert trägt; den setzt allein unsere `.htaccess` (und überschreibt dabei
-jeden Wert aus dem Browser). Andere Prozesse zählen dann als `127.0.0.1` und kommen mit einem gefälschten Host
-nicht an der Host-Prüfung vorbei. Passwort (ab 15 Zeichen) und TOTP gelten ohnehin.
+jeden Wert aus dem Browser). Andere Prozesse zählen dann alle als `127.0.0.1` und teilen sich dieses Limit.
+Die Anmeldeseite selbst erreichen sie trotzdem, wenn sie `Host: editor.flyingstars.art` direkt setzen (gemessen:
+200); das ist kein Fehler, das Geheimnis schützt nur die Client-Adresse. Passwort (ab 15 Zeichen) und TOTP gelten
+ohnehin.
 
 ## Dateien und Pfade
 
 ```text
-/usr/www/users/gbg9jya/_editor/.htaccess             Docroot der Subdomain editor (nur diese Datei)
-/usr/home/gbg9jya/flyingstars/site                    Host-Klon (AFE_SITE_ROOT, wie Deploy)
-/usr/home/gbg9jya/flyingstars/state                   AFE_STATE_DIR (Konten, Builds, Übersetzungsspeicher), außerhalb des Webroots
-/usr/home/gbg9jya/flyingstars/bin/editor-ensure.sh    Start, Watchdog, Neustart
+/usr/www/users/gbg9jya/_editor/.htaccess              Docroot der Subdomain editor (nur diese Datei), 604, Gruppe users
+/usr/home/gbg9jya/flyingstars/site                    Host-Klon (AFE_SITE_ROOT), bis zum Launch auf release/launch-2026-12
+/usr/home/gbg9jya/flyingstars/state                   AFE_STATE_DIR (Konten in runtime-private/, Builds, Übersetzungsspeicher)
+/usr/home/gbg9jya/flyingstars/prelaunch-public/       Ziel von Freigaben bis zum Launch (danach löschen)
+/usr/home/gbg9jya/flyingstars/bin/editor-ensure.sh    Start, Watchdog, Neustart (aus deploy/hetzner/kit/, 700)
 /usr/home/gbg9jya/.config/flyingstars/editor.env      Editor-Variablen inkl. Geheimnis (600)
+/usr/home/gbg9jya/.ssh/flyingstars-site-deploy        Deploy-Key (600), dazu ~/.ssh/config und known_hosts_github
 /usr/home/gbg9jya/flyingstars/run/editor.pid          PID des laufenden Editors
 /usr/home/gbg9jya/flyingstars/logs/editor.log         Ausgabe des Editors (Rotation bei 5 MB)
 ```
 
-`deploy-config.sh` (von `setup-host.sh`) liefert schon `AFE_SITE_ROOT`, `AFE_STATE_DIR`,
+`deploy-config.sh` (von `setup-host.sh`) liefert `AFE_SITE_ROOT`, `AFE_STATE_DIR`,
 `AFE_PUBLIC_WEBROOT=/usr/www/users/gbg9jya/_site/current`, `AFE_CANONICAL_ORIGIN`,
-`AFE_EDITOR_ORIGIN=https://editor.flyingstars.art`, `AFE_GIT_REMOTE=origin` und Node 26 im `PATH`; sie enthält
-keine Geheimnisse. Die Editor-eigenen Werte kommen in `editor.env`.
+`AFE_EDITOR_ORIGIN=https://editor.flyingstars.art`, `AFE_GIT_REMOTE=origin`, Node 26 im `PATH` und seit
+08.12.2026 `DEPLOY_RESTART_CMD="sh $HOME/flyingstars/bin/editor-ensure.sh --restart"` (vorige Fassung:
+`~/flyingstars/backup/deploy-config.sh.2026-12-08-vor-editor`); sie enthält keine Geheimnisse. Die Editor-eigenen
+Werte kommen in `editor.env`, das danach geladen wird und Vorrang hat.
 
 ## `.htaccess` für `public_html/_editor`
 
@@ -78,150 +149,115 @@ Anmerkungen:
   den üblichen Proxy-Timeouts von 60 s; bei Zeitüberschreitung den Fall im Log prüfen.
 - Uploads: Medien bis zur Grenze des Adapters (`mediaPolicy.maxBytes`) und Speichern bis 20 MB JSON gehen durch
   Frontproxy und Apache. Ein 413 vom Frontproxy wäre beim ersten großen Bild sichtbar; dann Hetzner fragen.
-- Der Port `38542` ist frei gewählt. Vor dem ersten Start prüfen, dass niemand darauf lauscht:
-  `curl -s -m 2 http://127.0.0.1:38542/ ; echo $?` → `7` (keine Verbindung). Sonst Port in `editor.env` und
-  `.htaccess` gemeinsam ändern.
+- Port `38542` war am 08.12. frei (`curl -s -m 2 http://127.0.0.1:38542/` → Exit 7). Bei Änderung Port in
+  `editor.env` und `.htaccess` gemeinsam ändern.
+
+**Rechte: `604`, Gruppe `users`** (nicht `640`). Apache liest als `www-data` und ist für unsere Dateien „other“;
+`640` gäbe 403/500. Andere Kunden sind in der Gruppe `users`, und für sie gilt die (leere) Gruppenspalte; dazu ist
+`/usr/www/users` selbst `d--x--x--- www-data:users`. Das Geheimnis lesen also nur wir und Apache. Geprüft:
+`curl -sI http://editor.flyingstars.art/editor/login` → 301 auf `https://…` (die Datei wird gelesen).
 
 ## `~/.config/flyingstars/editor.env`
 
 ```sh
-# FlyingStars-Editor (Proxy-Weg). Rechte 600. Geladen von ~/flyingstars/bin/editor-ensure.sh nach deploy-config.sh.
+# FlyingStars-Editor (Proxy-Weg, docs/editor-hetzner.md). Rechte 600.
 export AFE_PORT=38542
 export AFE_HOST=127.0.0.1
 export AFE_TRUSTED_PROXIES=127.0.0.1,::1
-export AFE_PROXY_SECRET=...        # einmalig: openssl rand -hex 32 (derselbe Wert steht in _editor/.htaccess)
+export AFE_PROXY_SECRET=...        # derselbe Wert steht in /usr/www/users/gbg9jya/_editor/.htaccess
 export AFE_PREVIEW=static          # Vorschau per astro build je Änderung, kein zweiter Dauerprozess
 export AFE_AUTH=on
-# Optional, wie bisher: export AFE_DEEPL_API_KEY=...  (Übersetzungsvorschläge)
+# Bis zum Launch (siehe oben), dann löschen:
+export AFE_PUBLIC_WEBROOT=/usr/home/gbg9jya/flyingstars/prelaunch-public/current
+# Optional: export AFE_DEEPL_API_KEY=...  (Übersetzungsvorschläge)
 ```
 
-Anlegen (einmalig per SSH, nachdem die Subdomain existiert): `editor.env` mit dem Block oben schreiben, die
-`.htaccess` mit dem Block aus dem vorigen Abschnitt nach `/usr/www/users/gbg9jya/_editor/.htaccess` (beide mit
-`cat > … <<'EOF'`, also ohne Shell-Ersetzung, sonst gehen `$1` und `%{…}` verloren). Dann dasselbe Geheimnis in
-beide Dateien, ohne es auszugeben:
+So angelegt (beide Dateien mit `cat > … <<'EOF'`, also ohne Shell-Ersetzung, sonst gehen `$1` und `%{…}`
+verloren), dann dasselbe Geheimnis in beide, ohne es auszugeben:
 
 ```sh
 umask 077; s=$(openssl rand -hex 32)
-sed -i "s/^export AFE_PROXY_SECRET=.*/export AFE_PROXY_SECRET=$s/" ~/.config/flyingstars/editor.env
+sed -i "s/^export AFE_PROXY_SECRET=[^ ]*/export AFE_PROXY_SECRET=$s/" ~/.config/flyingstars/editor.env
 sed -i "s/@SECRET@/$s/" /usr/www/users/gbg9jya/_editor/.htaccess; unset s
-chmod 600 ~/.config/flyingstars/editor.env; chmod 640 /usr/www/users/gbg9jya/_editor/.htaccess
+chmod 600 ~/.config/flyingstars/editor.env
+chgrp users /usr/www/users/gbg9jya/_editor/.htaccess; chmod 604 /usr/www/users/gbg9jya/_editor/.htaccess
 ```
 
-Rechte der `.htaccess`: Apache liest als anderer Benutzer. Ob `640` mit Hetzners Gruppenzuordnung reicht, beim
-Einrichten prüfen (`chmod 640`, dann `curl … /editor/login` → 200; bei 403/500 zurück auf `644`). Mit `644` ist
-das Geheimnis für andere Kunden lesbar, sofern sie in den Ordner dürfen (`ls -ld /usr/www/users/gbg9jya`); dann
-schützt es nur noch gegen Prozesse ohne Dateizugriff.
+Zum Rotieren dasselbe mit dem alten Wert statt `@SECRET@`, dann `editor-ensure.sh --restart`.
 
-`AFE_EDITOR_ORIGIN`, `AFE_SITE_ROOT`, `AFE_STATE_DIR`, `AFE_PUBLIC_WEBROOT`, `AFE_CANONICAL_ORIGIN` und
-`AFE_GIT_REMOTE` kommen aus `deploy-config.sh`. Mit gesetztem `AFE_PUBLIC_WEBROOT` startet der Editor keinen
-zweiten (öffentlichen) Server; Freigaben landen über den atomaren Symlinkwechsel in `_site/current`.
+## `editor-ensure.sh` (Start, Watchdog, Neustart)
 
-## `~/flyingstars/bin/editor-ensure.sh`
+Quelle: `deploy/hetzner/kit/editor-ensure.sh`; `setup-host.sh` (über `remote-setup.sh`) installiert es nach
+`~/flyingstars/bin/editor-ensure.sh` (700). Ein Befehl für drei Aufrufer: Watchdog (`tick.sh`, ohne Argument),
+Deploy (`--restart` als `DEPLOY_RESTART_CMD`) und Hand (`--status`, `--stop`). Er kehrt immer schnell zurück und
+wartet nie auf einen fertig gestarteten Editor; Deploy und Editor teilen sich den Repository-Lock, ein wartender
+Neustart liefe sonst in einen Lock-Timeout (`docs/deployment.md`). Ohne `editor.env` tut der Watchdog nichts.
 
-Ein Befehl für drei Aufrufer: Watchdog (regelmäßig, ohne Argument), Deploy (`--restart` als
-`DEPLOY_RESTART_CMD`) und Hand (`--status`, `--stop`). Er kehrt immer schnell zurück und wartet nie auf einen
-fertig gestarteten Editor; Deploy und Editor teilen sich den Repository-Lock, ein wartender Neustart liefe sonst
-in einen Lock-Timeout (`docs/deployment.md`). Rechte 700.
+- Start: `nohup setsid node editor/server.mjs` im Host-Klon, `umask 022` (Freigaben müssen für Apache lesbar
+  sein), Ausgabe nach `logs/editor.log`, PID nach `run/editor.pid`.
+- Gesund heißt: `GET /editor/login` auf `127.0.0.1:$AFE_PORT` mit `X-Forwarded-Host`, `X-Forwarded-Proto: https`
+  und geheimem Kopf (über stdin an curl, nicht in der Prozessliste) antwortet 200. Antwortet ein Prozess länger
+  als 180 s nicht, startet der Watchdog ihn neu.
+- Abweichung vom ersten Entwurf: Der Editor erbt die Sperre des Skripts (fd 9) nicht mehr (`9>&-`); sonst hätte
+  er sie dauerhaft gehalten, jeder Watchdog-Lauf hätte aufgegeben und `--restart` wäre in den 30-s-Timeout gelaufen.
+
+**Einbindung:** `tick.sh` ruft `~/flyingstars/bin/editor-ensure.sh` am Ende jedes Laufs auf, außerhalb der
+Build-Sperre, und auch dann, wenn ein anderer Lauf die Sperre hält (sonst gäbe es während langer Builds keinen
+Watchdog). Damit genügt der `tick.sh`-Cronjob alle 5 Minuten; ein eigener Cronjob für `editor-ensure.sh` ist
+nicht nötig. Per `nohup` gestartete Prozesse überleben SSH-Abmeldungen, aber keinen Neustart des Servers
+(`hetzner-faehigkeiten.md`, Abschnitt 2); der nächste Cron-Lauf startet den Editor dann neu. Startet ihn der
+Deploy-Hook (PHP-FPM), lebt er in dessen cgroup und endet bei einem FPM-Neustart; auch dann hilft der nächste
+Cron-Lauf.
+
+## Konten
+
+Paket 0.4.0 kennt keinen Einrichtungslink; Konten legt `manage-accounts.mjs add` mit Passwort an. Für Marc am
+08.12.2026: Konto `marc` (Marc Viladrich, hey@marcviladrich.com) mit einem zufälligen Startpasswort (39 Zeichen,
+auf dem Host erzeugt, über `AFE_NEW_PASSWORD` übergeben, nie ausgegeben), danach `mustChangePassword = 1` in
+`editor-auth.sqlite` gesetzt (wie bei `accounts migrate`). Das Startpasswort liegt in gopass unter
+`kunden/flyingstars/editor/marc-initial-password` (per stdin aus dem Host gelesen, Host-Kopie gelöscht). Erste
+Anmeldung über HTTPS: Startpasswort → neues Passwort (Pflicht) → Authenticator einrichten →
+Wiederherstellungscodes sichern. Das Startpasswort läuft nicht ab, gilt aber nur bis zu diesem ersten Wechsel;
+`manage-accounts.mjs list` zeigt bis dahin „Passwortwechsel nötig“. Weitere Konten (Moritz, FlyingStars) auf
+dieselbe Weise:
 
 ```sh
-#!/bin/sh
-# FlyingStars-Editor auf dem Hetzner-Webhosting: läuft er nicht oder antwortet dauerhaft nicht, starten.
-#   editor-ensure.sh             Watchdog (Cron/tick.sh): starten, falls nötig
-#   editor-ensure.sh --restart   nach einem Deploy: beenden und neu starten (kehrt sofort zurück)
-#   editor-ensure.sh --stop      beenden
-#   editor-ensure.sh --status    Zustand ausgeben (Exit 0 = gesund)
-set -eu
-: "${HOME:=$(cd ~ && pwd)}"; export HOME
-. "$HOME/.config/flyingstars/deploy-config.sh"
-. "$HOME/.config/flyingstars/editor.env"
-base=${FLYINGSTARS_HOME:-$HOME/flyingstars}
-run=$base/run logs=$base/logs
-pidfile=$run/editor.pid log=$logs/editor.log
-host=${AFE_EDITOR_ORIGIN#https://}
-grace=180   # Sekunden, die ein frisch gestarteter Editor zum Hochfahren hat (Initial-Build)
-mkdir -p "$run" "$logs"
-action=${1:-ensure}
-case "$action" in ensure|--restart|--stop|--status) ;; *) echo "Aufruf: editor-ensure.sh [--restart|--stop|--status]" >&2; exit 2 ;; esac
-
-say() { printf '%s [ensure %s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$$" "$*" >> "$log"; }
-pid() { p=$(cat "$pidfile" 2>/dev/null || true); [ -n "$p" ] && ps -p "$p" -o args= 2>/dev/null | grep -q 'editor/server\.mjs' && echo "$p"; }
-age() { ps -p "$1" -o etimes= 2>/dev/null | tr -d ' '; }
-# Antwortet der Editor über denselben Weg wie hinter Apache (Host per X-Forwarded-Host, geheimer Kopf)?
-# Der Kopf geht über stdin an curl, damit das Geheimnis nicht in der Prozessliste steht.
-healthy() {
-  code=$(printf 'X-Forwarded-Host: %s\nX-Forwarded-Proto: https\nX-AFE-Proxy-Secret: %s\n' "$host" "$AFE_PROXY_SECRET" \
-    | curl -s -o /dev/null -m 5 -w '%{http_code}' -H @- "http://127.0.0.1:$AFE_PORT/editor/login" || true)
-  [ "$code" = 200 ]
-}
-stop() {
-  p=$(pid) || return 0
-  say "beende $p"; kill "$p" 2>/dev/null || true
-  i=0; while [ $i -lt 20 ] && ps -p "$p" >/dev/null 2>&1; do sleep 0.5; i=$((i + 1)); done
-  ps -p "$p" >/dev/null 2>&1 && { say "$p reagiert nicht, KILL"; kill -9 "$p" 2>/dev/null || true; }
-  rm -f "$pidfile"
-}
-start() {
-  # Log-Rotation (5 MB, 3 alte Dateien).
-  if [ -f "$log" ] && [ "$(wc -c < "$log")" -gt 5242880 ]; then
-    for i in 2 1; do [ -f "$log.$i" ] && mv -f "$log.$i" "$log.$((i + 1))"; done; mv -f "$log" "$log.1"
-  fi
-  cd "$AFE_SITE_ROOT"
-  # Eigene Sitzung, damit der Editor Cron, tick.sh und SSH-Abmeldungen überlebt. Kein Server-Neustart: dafür
-  # ruft der Watchdog dieses Skript regelmäßig auf.
-  nohup setsid node editor/server.mjs >> "$log" 2>&1 < /dev/null &
-  echo $! > "$pidfile"
-  say "gestartet: $! (Port $AFE_PORT)"
-}
-
-# Nur ein Aufruf zur Zeit; ein Watchdog-Lauf während eines Neustarts gibt einfach auf.
-exec 9>"$run/editor-ensure.lock"
-if [ "$action" = ensure ]; then flock -n 9 || exit 0; else flock -w 30 9; fi
-
-case "$action" in
-  --status)
-    if p=$(pid); then
-      if healthy; then echo "läuft, gesund: PID $p seit $(age "$p") s"; exit 0; fi
-      echo "läuft, antwortet nicht: PID $p seit $(age "$p") s"; exit 1
-    fi
-    echo "läuft nicht"; exit 1 ;;
-  --stop) stop ;;
-  --restart) stop; start ;;
-  ensure)
-    if p=$(pid); then
-      healthy && exit 0
-      a=$(age "$p"); [ "${a:-0}" -lt "$grace" ] && exit 0   # fährt noch hoch
-      say "PID $p antwortet seit $a s nicht, Neustart"; stop
-    fi
-    start ;;
-esac
+. ~/.config/flyingstars/deploy-config.sh; . ~/.config/flyingstars/editor.env; cd ~/flyingstars/site
+node editor/manage-accounts.mjs add moritz --name "…" --email …   # Passwort verdeckt abgefragt (oder AFE_NEW_PASSWORD)
 ```
 
-Prüfen, was das Skript tut, bevor es als Watchdog läuft: einmal von Hand `sh ~/flyingstars/bin/editor-ensure.sh`,
-dann `editor-ensure.sh --status` bis „gesund“ (erster Start baut, rund 10–20 s), danach
-`tail -n 50 ~/flyingstars/logs/editor.log`.
+Vor HTTPS kann sich niemand anmelden: Über einen SSH-Tunnel fehlt der geheime Kopf, der Editor sieht
+`Host: 127.0.0.1:38542` und antwortet 403 (so gewollt).
 
-### Einbindung (für `tick.sh` und `deploy-config.sh`)
+## Nachweis (08.12.2026)
 
-- **Watchdog:** `sh "$HOME/flyingstars/bin/editor-ensure.sh"` bei jedem `tick.sh`-Lauf (am Ende, außerhalb des
-  Build-Locks) und zusätzlich über den konsoleH-Cronjob alle 5 Minuten. Das ersetzt `@reboot`: Per `nohup`
-  gestartete Prozesse überleben SSH-Abmeldungen, aber keinen Neustart des Servers (`hetzner-faehigkeiten.md`,
-  Abschnitt 2); der nächste Watchdog-Lauf startet den Editor dann neu. Ausgabe: keine (alles ins Editor-Log).
-- **Nach einem Code-Deploy:** in `deploy-config.sh`
-  `export DEPLOY_RESTART_CMD="sh $HOME/flyingstars/bin/editor-ensure.sh --restart"`. `host-update.mjs` ruft
-  ihn erst nach erfolgreichem Build und Symlinkwechsel auf; Saves sind währenddessen über den Repository-Lock
-  gesperrt, das Beenden unterbricht also keinen Commit.
-- Der Watchdog startet nichts, solange `editor.env` fehlt (das `.` bricht mit Fehler ab): Bis Marc die Subdomain
-  angelegt hat, kann `tick.sh` den Aufruf schon enthalten, wenn er den Fehler ignoriert
-  (`[ -f "$HOME/.config/flyingstars/editor.env" ] && sh … || true`).
+```text
+editor-ensure.sh --status              läuft, gesund: PID … (Start bis gesund 26 s inkl. Initial-Build, Neustart 1 s)
+127.0.0.1:38542 ohne Köpfe             403 {"error":"Host nicht erlaubt."}
+  X-Forwarded-Host ohne/falsches Geheimnis   403 Host nicht erlaubt
+  Geheimnis + Host + https             200
+  Geheimnis + Host + http              403 Protokoll nicht erlaubt (X-Forwarded-Proto: http)
+  Geheimnis + fremder X-Forwarded-Host 403
+SSH-Tunnel vom Mac ohne Köpfe          403 (wie oben)
+http://editor.flyingstars.art/          301 → https://editor.flyingstars.art/ (auch mit gefälschtem X-Forwarded-Proto: https)
+http://…/.well-known/acme-challenge/<probe>   200 aus _editor (Probedatei danach gelöscht), fehlende Datei 404
+https://editor.flyingstars.art/         Zertifikat *.your-server.de (Let's Encrypt für editor fehlt)
+--restart                              kehrt nach 1 s zurück, alter Prozess beendet, neuer nach 1 s gesund
+kill -9, dann tick.sh                  tick.sh startet den Editor neu (1 s), gesund
+content/draft auf GitHub               822e38f8 (Push des Editors über den Deploy-Key beim Start)
+scripts/hetzner-pull-deploy.test.mjs + hetzner-preview.test.mjs auf dem Host: 4/4 bestanden
+```
 
 ## Speicher
 
 Gemessen auf dem Host (08.12.2026): Ein `astro build` der Site braucht **1,4–1,8 GB** Spitzen-RSS (meist außerhalb
-des V8-Heaps, `--max-old-space-size` hilft kaum). Der Editor selbst liegt deutlich darunter. Mit
-`AFE_PREVIEW=static` baut er bei jeder gespeicherten Änderung und beim Freigeben; gleichzeitig können der
-Deploy aus `tick.sh` und ein Preview-Build laufen, im ungünstigsten Fall also drei Builds (rund 5 GB). SSH- und
-Cron-Prozesse haben auf dem Account kein Speicherlimit (`memory.max=max`, 128 GB im Server), es gibt also keinen
-harten Abbruch, aber wir teilen den Server mit anderen Kunden. Deshalb:
+des V8-Heaps, `--max-old-space-size` hilft kaum). Der Editor selbst: **130–195 MB RSS** im Leerlauf; beim Start mit
+Initial-Build (Entwurf und Vorschau, `AFE_PREVIEW=static`) Spitze **2,4 GB** für Editor und Build zusammen. Eine
+Freigabe ist nicht gemessen (bis zum Launch bewusst keine). Mit `AFE_PREVIEW=static` baut der Editor bei jeder
+gespeicherten Änderung und beim Freigeben; gleichzeitig können der Deploy aus `tick.sh` und ein Preview-Build
+laufen, im ungünstigsten Fall also drei Builds (rund 5–6 GB). SSH- und Cron-Prozesse haben auf dem Account kein
+Speicherlimit (`memory.max=max`, 128 GB im Server), es gibt also keinen harten Abbruch, aber wir teilen den
+Server mit anderen Kunden. Deshalb:
 
 - `AFE_PREVIEW=static` lassen (`live` hält zusätzlich einen `astro dev` dauerhaft im Speicher).
 - Kein `ulimit -v`: Node reserviert viel virtuellen Adressraum und stürzt damit sofort ab.
@@ -229,32 +265,23 @@ harten Abbruch, aber wir teilen den Server mit anderen Kunden. Deshalb:
   Wenn dauerhaft mehr als zwei Builds parallel laufen, Previews in `tick.sh` während laufender Editor-Builds
   zurückstellen.
 
-## Paketversion in der Site
+## Was Marc noch klickt
 
-Die Site braucht `astro-frontend-editor` ab 0.4.0 (`npm:@marc-viladrich/astro-frontend-editor@0.4.0` samt
-Lockfile, eigener Commit). Der Host installiert das Paket mit seinem `read:packages`-Token aus `~/.npmrc`, sobald
-`host-update.mjs` den geänderten Lockfile sieht (`npm ci --omit=dev`).
+1. **SSL/HTTPS → SSL-Accounts:** Let's Encrypt für `editor.flyingstars.art` (Dateivalidierung; DNS zeigt schon auf
+   Hetzner, `/.well-known/acme-challenge/` ist geprüft). `www.editor.flyingstars.art` gibt es im DNS nicht
+   (NXDOMAIN); verlangt konsoleH die www-Variante mit, vorher bei IONOS `www.editor` → 213.133.104.59 (A) und
+   `2a01:4f8:d0a:2766::2` (AAAA) anlegen.
+2. **Cronjob-Manager:** `*/5 * * * *`, Interpreter `/bin/bash`, Befehl
+   `/usr/home/gbg9jya/flyingstars/deploy-kit/tick.sh` (enthält den Editor-Watchdog), danach die Probe-Crontab
+   entfernen (`crontab -r`).
+3. Danach im Browser `https://editor.flyingstars.art/editor/` öffnen, mit `marc` und dem Startpasswort aus gopass
+   anmelden, Passwort ändern, Authenticator einrichten. Antwortet die Seite mit 403 und
+   `{"error":"Host nicht erlaubt."}`, kommt der geheime Kopf nicht an (Wert in `.htaccess` und `editor.env`
+   vergleichen); bei `Protokoll nicht erlaubt (X-Forwarded-Proto: http)` meldet der Frontproxy HTTP.
 
-## Was Marc in konsoleH klickt
-
-1. **Subdomain:** flyingstars.art → Subdomains → `editor`, Zielverzeichnis `_editor` (normale Subdomain,
-   **kein** Node.js aktivieren, keine Zusatzdomain).
-2. **SSL/HTTPS → SSL-Accounts:** Let's Encrypt für `editor.flyingstars.art` (Dateivalidierung; erst wenn DNS auf
-   Hetzner zeigt). Die `.htaccess` lässt `/.well-known/acme-challenge/` durch, auch für Verlängerungen.
-3. **Cronjob-Manager:** `*/5 * * * *` → `sh /usr/home/gbg9jya/flyingstars/bin/editor-ensure.sh` (falls der
-   Watchdog nicht schon über `tick.sh` läuft).
-
-Danach per SSH (Agent oder Marc): `editor.env` und `.htaccess` mit gemeinsamem Geheimnis anlegen (oben),
-Konto anlegen (`node editor/manage-accounts.mjs add …`, siehe `docs/deployment.md`), Editor starten und prüfen:
+Prüfen nach dem Zertifikat:
 
 ```sh
-sh ~/flyingstars/bin/editor-ensure.sh && sleep 20 && sh ~/flyingstars/bin/editor-ensure.sh --status
-curl -sI http://editor.flyingstars.art/editor/login | head -3          # 301 → https://editor.flyingstars.art/…
 curl -s -o /dev/null -w '%{http_code}\n' https://editor.flyingstars.art/editor/login   # 200
-curl -s -o /dev/null -w '%{http_code}\n' -H 'X-Forwarded-Host: editor.flyingstars.art' http://127.0.0.1:38542/editor/login  # 403
+ssh flyingstars-hetzner 'sh ~/flyingstars/bin/editor-ensure.sh --status; tail -n 20 ~/flyingstars/logs/editor.log'
 ```
-
-Dann im Browser `https://editor.flyingstars.art/editor/` öffnen, anmelden, Authenticator einrichten. Antwortet
-`https://editor.flyingstars.art/editor/login` mit 403 und `{"error":"Host nicht erlaubt."}`, kommt der geheime
-Kopf nicht an (Wert in `.htaccess` und `editor.env` vergleichen, `RequestHeader` erlaubt?); bei
-`Protokoll nicht erlaubt (X-Forwarded-Proto: http)` meldet der Frontproxy HTTP, dann die HTTPS-Umleitung prüfen.
