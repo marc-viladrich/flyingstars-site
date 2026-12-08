@@ -18,12 +18,13 @@ test('Paketänderung projiziert Form, Farbe, Bezeichnung und Basis; separater Vo
   assert.match(pricing,/data-orb="torus" data-color="10,20,30" data-n="110"/);
   const packages=pricing.split('id="pakete"')[1]?.split('</section>')[0];
   assert.ok(packages?.includes(money(data.SPARK.price,locale)),`${locale}: Festpreis der Paketkarte`);
-  const form=html=>html.split('id="inquiry-form"')[1]?.split('</form>')[0];
-  assert.ok(form(pricing)?.includes(`title="${label}"`),`${locale}: Paketbezeichnung im Preisformular`);
+  // Seit ff6f9252 (02.12.2026) fragt das Anfrageformular die Art der Show statt des Pakets; die Bezeichnung erreicht den
+  // Konfigurator der Preisseite über dessen UI-Wörterbuch (STEPS, packageLabel).
+  const ui=/<script\b[^>]*data-fs-ui[^>]*src="([^"]+)"/.exec(pricing)?.[1]??/<script\b[^>]*src="([^"]+)"[^>]*data-fs-ui/.exec(pricing)?.[1];
+  assert.ok(ui,`${locale}: UI-Wörterbuch der Preisseite`);
+  assert.ok((await readFile(path.join(artifact.site,ui),'utf8')).includes(label[0].toLocaleUpperCase()+label.slice(1)),`${locale}: Paketbezeichnung im UI-Wörterbuch der Preisseite`);
   // The preview policy does not rewrite the commercial package or its price.
   const stored=JSON.parse(await readFile(path.join(proof.dir,'src/content/show-packages.json'),'utf8'));
   assert.equal(stored.SPARK.price,data.SPARK.price);assert.equal(stored.SPARK.max,150);
-  const contact=await readFile(path.join(artifact.site,prefix,'kontakt/index.html'),'utf8');
-  assert.ok(form(contact)?.includes(`title="${label}"`),`${locale}: Paketbezeichnung im Kontaktformular`);
  }
 });

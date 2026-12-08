@@ -1,5 +1,5 @@
 // Wächter Ladezeit Himmel (docs/himmel.md → Performance): Der Schwarm darf den Seitenstart nicht wieder mitladen,
-// das Hero-Video darf auf dem Handy nicht zum LCP-Element werden, das Canvas darf beim Mitwandern keinen CLS erzeugen.
+// das Hero-Standbild lädt zuerst, das Canvas darf beim Mitwandern keinen CLS erzeugen.
 // Quelltext-Prüfung ohne Build, Laufzeit wenige Millisekunden. Die Messung am Build: npm run perf:start.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,13 +34,14 @@ test('Base.astro lädt Himmel nur über index.ts', () => {
   assert.doesNotMatch(src, /scripts\/himmel\/(schwarm|folge)/);
 });
 
-test('Hero: Standbild ist das erste Bild, das Video wird auf dem Handy nicht zum LCP-Element', () => {
+test('Hero: Standbild ist das erste Bild mit hoher Ladepriorität, das Video ohne poster', () => {
   const src = read('src/components/sections/FlightHero.astro');
   const video = src.match(/<video class="reel"[^>]*>/)?.[0] ?? '';
   assert.ok(video, 'Hero-Video fehlt');
   assert.doesNotMatch(video, /\bposter=/, 'poster lädt ein zweites Standbild im kritischen Pfad');
   assert.match(src, /<img [^>]*fetchpriority="high"/, 'Standbild ohne fetchpriority="high"');
-  assert.match(src, /@media \(--mobile\)\s*\{[^}]*\.hero > \.reel\s*\{\s*clip-path:\s*inset\(/, 'Video muss auf dem Handy kleiner als das Standbild bleiben (clip-path)');
+  // Der 1-px-Inset gegen die LCP-Einstufung des Videos ist seit 27.11.2026 bewusst entfernt (0f2210e2, docs/himmel.md → Performance).
+  assert.doesNotMatch(src, /\.hero > \.reel\s*\{\s*clip-path:\s*inset\(/, 'kein künstlicher Inset am Hero-Video');
 });
 
 test('Schwarm-Canvas wandert per transform (kein CLS beim Scrollen)', () => {

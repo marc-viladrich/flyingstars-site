@@ -29,7 +29,11 @@ test('Sprachwahl öffnet wie „Anlässe“: Zeigen und Fokus, reines CSS, Liste
   assert.match(src, /\.lang-pop \{ position: absolute;/);
   // Safari 18 kennt kein Anchor Positioning, ein natives Popover landete dort neben dem Knopf (Marc, 04.11.2026)
   assert.doesNotMatch(src, /popovertarget|<div popover|position-anchor|anchor\(/);
-  assert.doesNotMatch(src, /addEventListener\(['"](click|mouseenter|pointerenter)/);
+  assert.doesNotMatch(src, /addEventListener\(['"](mouseenter|pointerenter)/);
+  // Öffnen bleibt reines CSS. Klicks hören nur die Sprachlinks selbst ab, um die gewählte Sprache zu merken
+  // (617f6d61, 27.11.2026: Browser-Sprachpräferenz beim Einstieg auf der Startseite).
+  assert.deepEqual([...src.matchAll(/(\w+)\.addEventListener\(['"]click/g)].map((m) => m[1]), ['link']);
+  assert.match(src, /querySelectorAll<HTMLAnchorElement>\('\[data-language-link\]'\)\.forEach\(\(link\)/);
   const base = read('src/layouts/Base.astro');
   assert.equal((base.match(/<LanguageSwitch [^>]*id="/g) ?? []).length, 2, 'Kopf und Menü brauchen je eine eigene id');
 });

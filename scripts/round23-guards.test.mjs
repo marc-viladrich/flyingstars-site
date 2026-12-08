@@ -28,7 +28,10 @@ test('Gebaute Browser-Chunks ohne Top-Level-await', { skip: !existsSync(new URL(
 
 test('UI-Wörterbuch als klassisches Skript vor den Modulen, ui.mjs liest synchron', () => {
   const base = read('src/layouts/Base.astro');
-  assert.match(base, /<meta charset="utf-8" \/>\n[^\n]*\n\s*<script is:inline defer data-fs-ui src=\{`\/media\/i18n\/\$\{locale\}\.js`\}><\/script>/);
+  // Seit 4308bf9c (07.12.2026) steht das Skript bewusst hinter den Kopf-Stylesheets; defer hält die Reihenfolge vor den Modulen.
+  const ui = base.indexOf('<script is:inline defer data-fs-ui src={`/media/i18n/${locale}.js`}></script>');
+  assert.ok(ui > 0 && ui < base.indexOf('</head>'), 'UI-Wörterbuch im Kopf');
+  assert.ok(ui < base.search(/<script(?![^>]*is:inline)[^>]*>/), 'vor dem ersten Modul-Skript');
   assert.match(read('src/i18n/browser-dictionary.mjs'), /globalThis\.__FS_UI__=/);
   assert.doesNotMatch(read('src/i18n/ui.mjs'), /^[^/\n]*\bawait\b/m);
 });

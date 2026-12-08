@@ -26,8 +26,9 @@ test('Film, Schweiz und Indoor besitzen wirksame numerische Preise; Formatierung
  assert.ok(!getPackageDetails('de',SHOW_DURATION,extras).PACKAGE_DETAILS.ODYSSEY.care.includes('Rohmaterial-Video'));
  const details=getPackageDetails('de',SHOW_DURATION,extras);
  assert.equal(details.COMPARISON.find(s=>s.id==='footage').cells[1],true);
- assert.ok(details.PACKAGE_FEATURES.HORIZON.groups.some(g=>g.items.includes('Video der Show (Rohaufnahmen)')));
- assert.ok(!details.PACKAGE_FEATURES.ODYSSEY.groups.some(g=>g.items.includes('Video der Show (Rohaufnahmen)')));
+ // Bezeichnung seit 5184019e (03.12.2026): „Foto- & Videomaterial der Show“
+ assert.ok(details.PACKAGE_FEATURES.HORIZON.groups.some(g=>g.items.includes('Foto- & Videomaterial der Show')));
+ assert.ok(!details.PACKAGE_FEATURES.ODYSSEY.groups.some(g=>g.items.includes('Foto- & Videomaterial der Show')));
  assert.deepEqual(priceParts(SHOW_EXTRAS.indoor.price,'en'),{prefix:'from approx.',amount:'€15,000'});
  assert.equal(offerText('{{offer.film.priceSuffix}}','en'),'900 €');
  const source=readFileSync(new URL('../src/components/landing/LandingPrice.astro',import.meta.url),'utf8');

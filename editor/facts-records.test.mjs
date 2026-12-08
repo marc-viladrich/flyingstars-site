@@ -12,7 +12,9 @@ test('Ein natives AFE-Speichern von Person und Projektfakten erreicht die echten
  const state=await store.state(),person=state.records.find(r=>r.id==='person/florian-becker'),facts=state.records.find(r=>r.id==='site/project-facts');
  assert.ok(person);assert.ok(facts);
  const before={};for(const locale of ['','en/','nl/'])for(const name of ['index','ueber-uns']){const f=`src/content/pages/${locale}${name}.yaml`;before[f]=await readFile(path.join(dir,f),'utf8');}
- const photo='https://flyingstars.art/wp-content/uploads/2024/08/Ronja_Teamfoto.jpg';
+ // Seit 0a6c8e7e (27.11.2026) liegen die Relaunch-Medien selbst gehostet unter /media/wordpress/: dasselbe Quellbild wie Ronja
+ const photo=JSON.parse(await readFile(path.join(dir,'src/content/people/ronja-donsbach.json'),'utf8')).image.src;
+ assert.match(photo,/^\/media\/wordpress\//);
  const saved=await store.save(reviewedRequest(state,[
   [person.id,['name'],'Beweisname'],[person.id,['image','src'],photo],
   ...Object.entries({drones:101,client:'Beweiskunde',location:'Beweisort',date:'2022-11-12'}).map(([key,value])=>[facts.id,['puma-bundesliga',key],value]),
