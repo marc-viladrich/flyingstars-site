@@ -6,6 +6,7 @@
 // Reine Funktionen ohne DOM, damit Node sie prüfen kann (logo-showcase.test.mjs).
 
 export const SHOWCASE_URL = '/media/logo-modus/showcase-logos.json';
+export const DRAFTS_URL = '/media/logo-modus/showcase-entwuerfe.json';
 /** Abstand zwischen zwei Logos im automatischen Durchlauf (Sekunden, Anflug eingeschlossen). */
 export const SHOWCASE_CYCLE = 4;
 export const SHOWCASE_FILTERS = ['all', 'real', 'city'];
@@ -58,12 +59,22 @@ export function decodeLogo(logo) {
   return pts;
 }
 
-let cached = null;
-/** Lädt das Schaufenster einmal je Seitenaufruf; ein Fehler darf es später noch einmal versuchen. */
-export function loadShowcase(fetcher = (url) => fetch(url)) {
-  cached ??= Promise.resolve(fetcher(SHOWCASE_URL))
-    .then((r) => { if (!r.ok) throw new Error(`Schaufenster: ${r.status}`); return r.json(); })
-    .then((data) => orderShowcase(data.logos))
-    .catch((error) => { cached = null; throw error; });
-  return cached;
+const cache = new Map();
+/** Lädt das Schaufenster einmal je Seitenaufruf; optional ?entwurf=alle oder ?entwurf=<id> für nicht veröffentlichte Vorschauen. */
+export function loadShowcase(fetcher = (url) => fetch(url), draft = '') {
+  const key = String(draft || '').trim().toLowerCase();
+  if (cache.has(key)) return cache.get(key);
+  const readJson = (url) => Promise.resolve(fetcher(url)).then((r) => { if (!r.ok) throw new Error(`Schaufenster: ${r.status}`); return r.json(); });
+  const p = (!key
+    ? readJson(SHOWCASE_URL).then((d) => orderShowcase(d.logos))
+    : Promise.all([readJson(SHOWCASE_URL), readJson(DRAFTS_URL).catch(() => ({ logos: [] }))]).then(([pub, dr]) => {
+        const extra = (key === 'alle' || key === 'all' || key === '1')
+          ? dr.logos
+          : dr.logos.filter((l) => l.id === key);
+        const ids = new Set(pub.logos.map((l) => l.id));
+        return orderShowcase([...pub.logos, ...extra.filter((l) => !ids.has(l.id))]);
+      })
+  ).catch((error) => { cache.delete(key); throw error; });
+  cache.set(key, p);
+  return p;
 }

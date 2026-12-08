@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { SHOWCASE_FILTERS, orderShowcase, filterShowcase, inFilter, badgeKind, decodeLogo, loadShowcase } from './logo-showcase.mjs';
+import { SHOWCASE_FILTERS, SHOWCASE_URL, DRAFTS_URL, orderShowcase, filterShowcase, inFilter, badgeKind, decodeLogo, loadShowcase } from './logo-showcase.mjs';
 import { logoFrame, LOGO_AREA } from './logo-stage.mjs';
 import { createField } from './show-field.js';
 
@@ -67,6 +67,18 @@ test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & St
   }
   assert.equal(badgeKind(ordered.find((l) => l.id === 'flyingstars')), 'real');
   assert.equal(badgeKind(ordered.find((l) => l.id === 'hamburg')), 'city');
+});
+
+test('Entwürfe: separate Datei bleibt ohne ?entwurf außen vor, ?entwurf=<id> lädt nur dieses Motiv, ?entwurf=alle lädt alle 12', async () => {
+  const draftFile = new URL('../../public/media/logo-modus/showcase-entwuerfe.json', import.meta.url);
+  const draftData = JSON.parse(fs.readFileSync(draftFile, 'utf8'));
+  assert.equal(draftData.logos.length, 12);
+  const fakeFetch = async (url) => ({ ok: true, json: async () => (url === DRAFTS_URL ? draftData : data) });
+  const onlyFfm = await loadShowcase(fakeFetch, 'frankfurt');
+  assert.equal(onlyFfm.length, data.logos.length + 1);
+  assert.ok(onlyFfm.some((l) => l.id === 'frankfurt') && !onlyFfm.some((l) => l.id === 'kiel'));
+  const withAll = await loadShowcase(fakeFetch, 'alle');
+  assert.equal(withAll.length, data.logos.length + 12);
 });
 
 test('decodeLogo: Bildkoordinaten (y nach unten) werden Himmelskoordinaten (y nach oben), Farben aus der Palette', () => {

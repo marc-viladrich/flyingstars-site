@@ -345,10 +345,12 @@ if (form) {
       ...logoFrame(lit, { W: r.width, H: r.height }),
     };
   }
+  const draftParam = (new URLSearchParams(location.search).get("entwurf") ?? "").trim().toLowerCase();
   let sc_decode = null;
+  let draftPendingJump = draftParam && draftParam !== "alle" && draftParam !== "all" && draftParam !== "1" ? draftParam : "";
   /** Logo-Modus: die Logos des gewählten Filters als eine Runde, die sich wiederholt. */
   async function showcaseShow() {
-    const mod = await showcaseModule(), all = await mod.loadShowcase();
+    const mod = await showcaseModule(), all = await mod.loadShowcase(undefined, draftParam);
     sc_decode = mod.decodeLogo;
     scList = mod.filterShowcase(all, scFilter);
     drawShowcaseChips(scList, mod);
@@ -616,7 +618,7 @@ if (form) {
     }, { passive: true });
   };
   warm(occGroup, (value) => {
-    if (value === "logo") return logoMode ? null : showcaseModule().then((mod) => mod.loadShowcase());
+    if (value === "logo") return logoMode ? null : showcaseModule().then((mod) => mod.loadShowcase(undefined, draftParam));
     const next = OCCASIONS.find((o) => o.id === value);
     if (next && (next !== occasion || logoMode)) return preloadScenes(next.motifs, pkgName(), drones);
   });
@@ -897,7 +899,7 @@ if (form) {
     scFilter = next;
     // das Logo auf dem Himmel bleibt, wenn es zum Filter gehört; sonst beginnt der Filter mit seinem ersten Logo
     void showcaseModule().then(async (mod) => {
-      const all = await mod.loadShowcase(), list = mod.filterShowcase(all, scFilter), k = list.findIndex((l) => l.id === scShown);
+      const all = await mod.loadShowcase(undefined, draftParam), list = mod.filterShowcase(all, scFilter), k = list.findIndex((l) => l.id === scShown);
       // die Runde eines Filters kann aus dem Zwischenspeicher kommen; Liste und Namen gelten deshalb schon hier
       scList = list; drawShowcaseChips(scList, mod);
       update(false, k >= 0 ? k : 0);
@@ -954,9 +956,28 @@ if (form) {
 
   setPlay(false);
   if (motifNote) floorNote("preise.artForMotif", artMin(art), { motif: motifNote });
-  // Direktlink ins Logo-Schaufenster: /drohnenshow-preise/?anlass=logo#konfigurator (auch ?mode=logo oder #logo-showcase)
-  const wantsLogo = earlyLogo || params.get("anlass") === "logo" || params.get("mode") === "logo" || location.hash === "#logo-showcase";
-  if (wantsLogo) { logoMode = true; occRadio("logo").checked = true; drawLogoMode(); }
-  update(false, wantsLogo ? 0 : linkedMotif >= 0 ? linkedMotif : undefined);
+  // Direktlink ins Logo-Schaufenster: /drohnenshow-preise/?anlass=logo#konfigurator (auch ?mode=logo, ?entwurf=<id|alle> oder #logo-showcase)
+  const wantsLogo = earlyLogo || !!draftParam || params.get("anlass") === "logo" || params.get("mode") === "logo" || location.hash === "#logo-showcase";
+  if (wantsLogo) {
+    logoMode = true; occRadio("logo").checked = true;
+    if (draftParam === "alle" || draftParam === "all" || draftParam === "1") {
+      scFilter = "city";
+      const cityRadio = form.querySelector('#cfg-sc-filters input[value="city"]');
+      if (cityRadio) cityRadio.checked = true;
+    }
+    drawLogoMode();
+  }
+  if (draftPendingJump) {
+    const targetId = draftPendingJump; draftPendingJump = "";
+    void showcaseModule().then(async (mod) => {
+      const all = await mod.loadShowcase(undefined, draftParam);
+      scList = mod.filterShowcase(all, scFilter);
+      const idx = scList.findIndex((l) => l.id === targetId);
+      update(false, idx >= 0 ? idx : 0);
+      if (idx >= 0) { field.setPaused(true); setPlay(true); }
+    });
+  } else {
+    update(false, wantsLogo ? 0 : linkedMotif >= 0 ? linkedMotif : undefined);
+  }
   if (location.hash === "#logo-showcase") section.scrollIntoView({ block: "start" });
 }
