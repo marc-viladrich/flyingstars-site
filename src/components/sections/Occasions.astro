@@ -39,7 +39,5 @@ const items = await Promise.all(cards.map(async card => ({ ...card, kicker: card
     });
     // Scroll-Snap hält sonst die bisher erste Karte fest, die vorgezogene Saisonkarte lag links außerhalb (03.11.2026)
     track.scrollTo({ left: 0, behavior: 'instant' });
-    const edge = () => track.classList.toggle('at-end', track.scrollLeft + track.clientWidth >= track.scrollWidth - 4);
-    track.addEventListener('scroll', edge, { passive: true }); edge();
   });
 </script>

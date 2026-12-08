@@ -14,27 +14,43 @@ const { class: cls } = Astro.props;
 </div>
 
 <script>
+  import { inScrollFrame } from '../scripts/scroll-frame';
+
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLElement>('[data-slider-nav]').forEach((nav) => {
-    const track = nav.previousElementSibling as HTMLElement | null;
-    if (!track) return;
+    const track = nav.previousElementSibling;
+    if (!(track instanceof HTMLElement)) return;
     const [prev, next] = nav.querySelectorAll<HTMLButtonElement>('[data-slide]');
-    // eine Karte samt Abstand, gemessen statt fest verdrahtet (Kartenbreiten wechseln mit der Fensterbreite)
-    const step = () => {
-      const first = track.firstElementChild as HTMLElement | null;
-      return (first?.getBoundingClientRect().width ?? track.clientWidth) + (parseFloat(getComputedStyle(track).columnGap) || 0);
+    if (!prev || !next) return;
+    let step = 0, max = 0, left = 0, dirty = true;
+    const update = () => {
+      if (dirty) {
+        const width = track.clientWidth;
+        step = (track.firstElementChild?.getBoundingClientRect().width ?? width) + (parseFloat(getComputedStyle(track).columnGap) || 0);
+        max = track.scrollWidth - width;
+        left = track.scrollLeft;
+        dirty = false;
+      }
+      const start = left <= 4, end = left >= max - 4;
+      return () => {
+        if (prev.disabled !== start) prev.disabled = start;
+        if (next.disabled !== end) next.disabled = end;
+        if (nav.hidden !== (start && end)) nav.hidden = start && end;
+        track.classList.toggle('at-end', end);
+      };
     };
-    nav.querySelectorAll<HTMLButtonElement>('[data-slide]').forEach((b) => b.addEventListener('click', () =>
-      track.scrollBy({ left: Number(b.dataset.slide) * step(), behavior: reduce.matches ? 'auto' : 'smooth' })));
-    const edge = () => {
-      const start = track.scrollLeft <= 4, end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-      prev.disabled = start; next.disabled = end;
-      nav.hidden = start && end; // alles passt hinein: keine Pfeile
-    };
-    track.addEventListener('scroll', edge, { passive: true });
-    // Kein synchrones edge() beim Start: Astro bettet dieses Modul inline ein, und WebKit führt Inline-Module aus, bevor das
-    // Stylesheet greift. Eine Messung hier erzwingt Layout mit Browser-Standardstilen, danach blendet jedes Element von
-    // Schwarz/Link-Blau auf seine Farbe über. Der ResizeObserver meldet die Anfangsgröße ohnehin vor dem ersten Bild.
-    new ResizeObserver(edge).observe(track);
+    const invalidate = () => { dirty = true; inScrollFrame(update); };
+    // Auch gleich breite Tracks können durch die Breite ihrer Karten neuen Überlauf bekommen.
+    // Die erste Messung folgt dem ResizeObserver, nachdem WebKit das Stylesheet angewandt hat.
+    const sizes = new ResizeObserver(invalidate);
+    sizes.observe(track);
+    for (const card of track.children) sizes.observe(card);
+    track.addEventListener('scroll', () => { left = track.scrollLeft; inScrollFrame(update); }, { passive: true });
+    document.fonts.ready.then(invalidate);
+    document.fonts.addEventListener('loadingdone', invalidate);
+    for (const button of [prev, next]) {
+      button.addEventListener('click', () =>
+        track.scrollBy({ left: Number(button.dataset.slide) * step, behavior: reduce.matches ? 'auto' : 'smooth' }));
+    }
   });
 </script>

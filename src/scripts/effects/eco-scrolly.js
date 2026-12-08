@@ -2,6 +2,7 @@
 // Die Bühne bleibt stehen, während vier Zahlen nacheinander den Bildschirm übernehmen; im Hintergrund fliegt die Flotte
 // eine passende Figur (Schallwelle, die zur Ruhe kommt; eine Null; die geparkte Flotte; ein Blitz für den Strom).
 // Globale Pause hält die Figur an; das Modul lädt erst nahe der Section.
+import { onPageScroll } from '../scroll-frame';
 import { prepareEcoScrolly } from './eco-scrolly-setup.mjs';
 export function ecoScrolly(scrolly) {
   const paused = () => document.documentElement.classList.contains('motion-paused');
@@ -91,16 +92,30 @@ export function ecoScrolly(scrolly) {
       facts.forEach((f, k) => { f.classList.toggle("on", k === i); f.classList.toggle("past", k < i); });
       if (count && facts[i].contains(count)) countUp();
     };
-    const onScroll = () => {
-      const r = scrolly.getBoundingClientRect(), n = facts.length, p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))), i = Math.min(n - 1, Math.floor(p * n));
-      steps.forEach((li, k) => { li.style.setProperty("--fill", Math.min(1, Math.max(0, p * n - k)).toFixed(3)); li.classList.toggle("on", k === i); });
-      if (i !== cur) show(i);
-    };
-    addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    let top, distance = 1, previousProgress;
+    const fills = [];
+    onPageScroll(({ y, layoutChanged }) => {
+      if (layoutChanged || top === undefined) {
+        const rect = scrolly.getBoundingClientRect();
+        top = rect.top + y;
+        distance = Math.max(1, rect.height - innerHeight);
+      }
+      const n = facts.length, p = Math.min(1, Math.max(0, (y - top) / distance));
+      if (p === previousProgress) return;
+      previousProgress = p;
+      const i = Math.min(n - 1, Math.floor(p * n));
+      return () => {
+        steps.forEach((li, k) => {
+          const fill = Math.min(1, Math.max(0, p * n - k)).toFixed(3);
+          if (fill !== fills[k]) { li.style.setProperty("--fill", fill); fills[k] = fill; }
+          if (i !== cur) li.classList.toggle("on", k === i);
+        });
+        if (i !== cur) show(i);
+      };
+    });
     pin.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; const r = cv.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; });
     pin.addEventListener("pointerleave", () => { mouse = null; });
-    if ("ResizeObserver" in window) new ResizeObserver(() => { size(); onScroll(); }).observe(cv);
+    if ("ResizeObserver" in window) new ResizeObserver(() => { size(); }).observe(cv);
     new IntersectionObserver((es) => { seen = es[0].isIntersecting; if (seen && !launched) launch(); }).observe(scrolly);
     let last = 0;
     const frame = (dt) => { step(dt); draw(); };
