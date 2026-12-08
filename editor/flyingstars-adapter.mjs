@@ -107,7 +107,8 @@ export async function createFlyingStarsAdapter(root) {
   omitField:(_source,_data,field)=>['translationSourceHash','translationContractVersion','translationEvidence','legacyPath'].includes(field[0])||field.at(-1)==='_key',
   readOnlyPaths:(source,data)=>localeOf(source.id)&&!data.legacyPath?sharedPaths(source.schema,data):[],
   ...localeTransactions(root,sourceFor),
-  buildEnvironment:({editor,origin,imageCache})=>({SITE_URL:origin,...editor?{AFE_MODE:'editor'}:{},...imageCache?{FLYINGSTARS_IMAGE_CACHE_DIR:imageCache}:{}}),
+  // Public builds on the host (deploy hook) keep the consent-gated tag IDs, which the package does not forward.
+  buildEnvironment:({editor,origin,imageCache})=>({SITE_URL:origin,...editor?{AFE_MODE:'editor'}:Object.fromEntries(['PUBLIC_GA_ID','PUBLIC_GOOGLE_ADS_ID','PUBLIC_GOOGLE_ADS_LABEL'].filter(name=>process.env[name]).map(name=>[name,process.env[name]])),...imageCache?{FLYINGSTARS_IMAGE_CACHE_DIR:imageCache}:{}}),
   recordGroup:id=>id.split('/')[0],
   // Suggestions target the shared review dialog; the browser does not register overlay storage.
   languages:()=>({source:'de',locales:{en:'English',nl:'Nederlands'}}),
