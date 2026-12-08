@@ -64,6 +64,10 @@ https://flyingstars-site.pages.dev/*
   Content-Length: 21488
   Cache-Control: public, max-age=31536000, immutable
 
+# Wörterbücher mit Inhalts-Hash im Namen (scripts/browser-ui-graph.mjs: sha256 des Inhalts), unveränderlich.
+/media/i18n/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Freigegebene Hero-Renditions (src/data/hero-video.json), versioniert und unveränderlich.
 /media/video-lab/*
   Cache-Control: public, max-age=31536000, immutable, no-transform

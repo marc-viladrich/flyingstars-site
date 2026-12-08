@@ -4,7 +4,7 @@
 // von /apps/… auf der Hauptdomain, während eine App-Subdomain unverändert antwortet. Ohne lokalen Apache übersprungen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {access,mkdtemp,mkdir,readFile,writeFile,copyFile,symlink,rm} from 'node:fs/promises';
+import {access,mkdtemp,mkdir,readFile,writeFile,copyFile,symlink,rm,utimes} from 'node:fs/promises';
 import {spawn,spawnSync} from 'node:child_process';
 import net from 'node:net';
 import http from 'node:http';
@@ -49,7 +49,18 @@ async function startApache(t) {
   await copyFile(path.join(root,'public/.htaccess'),path.join(demo,'.htaccess'));
   await writeFile(path.join(demo,'index.html'),'<!doctype html><title>Demo</title>');
   await writeFile(path.join(demo,'_astro','app.AbCdEf12.js'),'1');
+  await writeFile(path.join(demo,'_astro','bild_Z1AdmiE.webp'),'1');
+  for(const dir of ['fonts','brand','media/video-lab','media/i18n'])await mkdir(path.join(demo,dir),{recursive:true});
+  await writeFile(path.join(demo,'media','i18n','de.0123456789abcdef.js'),'1');
+  await writeFile(path.join(demo,'fonts','space-grotesk-0.woff2'),'1');
+  await writeFile(path.join(demo,'brand','logo.svg'),'<svg/>');
+  await writeFile(path.join(demo,'media','video-lab','loop16-h264-1440-v9.mp4'),'0123456789');
   await symlink('.r/demo-1',path.join(previews,'demo'));
+  // Zweiter Branch für den Wechsel per Cookie (gleiche URL, anderer Inhalt).
+  const zwei=path.join(previews,'.r','zwei-1');await mkdir(zwei);
+  await copyFile(path.join(root,'public/.htaccess'),path.join(zwei,'.htaccess'));
+  await writeFile(path.join(zwei,'index.html'),'<!doctype html><title>Zweiter Branch</title>');
+  await symlink('.r/zwei-1',path.join(previews,'zwei'));
   // Let's-Encrypt-Dateivalidierung (konsoleH legt die Dateien in .well-known/acme-challenge/ der Docroot ab).
   for(const dir of [previews,webroot]){await mkdir(path.join(dir,'.well-known','acme-challenge'),{recursive:true});await writeFile(path.join(dir,'.well-known','acme-challenge','tok123'),'tok123.key\n');}
   // Deploy-Hook im festen Ordner _previews/_hook/ (wie remote-setup.sh).
@@ -57,6 +68,8 @@ async function startApache(t) {
   await writeFile(path.join(previews,'_hook','deploy.php'),'hook');
   const port=await freePort();
   const required=['mpm_event','unixd','authz_core','dir','headers','rewrite','mime'];
+  // Komprimierung wie auf dem Host (mod_brotli fehlt im macOS-Apache, mod_deflate zeigt dasselbe ETag-Verhalten).
+  for(const name of ['filter','deflate'])try{await access(path.join(modules,`mod_${name}.so`));required.push(name);}catch{}
   const vhost=(name,docroot)=>`<VirtualHost 127.0.0.1:${port}>\nServerName ${name}\nDocumentRoot "${docroot}"\n</VirtualHost>`;
   const config=[`ServerRoot "${folder}"`,'ServerName flyingstars.art',`Listen 127.0.0.1:${port}`,`PidFile "${folder}/httpd.pid"`,`ErrorLog "${folder}/error.log"`,
     ...required.map(name=>`LoadModule ${name}_module "${modules}/mod_${name}.so"`),
@@ -145,16 +158,65 @@ test('/apps/… nur über die App-Subdomains: Hauptdomain und www gesperrt, Subd
   assert.equal((await request(apache.port,'flyingstars.art','/appsx')).status,404);
 });
 
-test('Previews: keine Antwort wird gecacht, auch keine Assets mit Hash',async t=>{
+test('Previews: HTML und Dateien ohne Hash no-cache, mit Hash oder Version immutable, Fehler no-store',async t=>{
   const apache=await startApache(t);if(!apache)return;
   const entry=await request(apache.port,'preview.flyingstars.art','/__branch/demo/');
   assert.equal(entry.status,302);assert.match(String(entry.headers['set-cookie']),/fsb=demo/);
-  for(const [target,cookie,status] of [['/','fsb=demo',200],['/_astro/app.AbCdEf12.js','fsb=demo',200],['/index.html','fsb=demo',200],['/',undefined,200],['/fehlt/','fsb=demo',404]]) {
-    const res=await request(apache.port,'preview.flyingstars.art',target,cookie?{Cookie:cookie}:{});
+  assert.equal(entry.headers['cache-control'],'private, no-store');
+  const REVALIDATE='private, no-cache', NO='private, no-store', ASTRO='public, max-age=31536000, immutable', MEDIA='public, max-age=31536000, immutable, no-transform';
+  for(const [target,cookie,status,cache,headers] of [
+    ['/','fsb=demo',200,REVALIDATE],['/index.html','fsb=demo',200,REVALIDATE],['/',undefined,200,REVALIDATE],
+    ['/brand/logo.svg','fsb=demo',200,REVALIDATE],
+    // Astro-Bilder mit kurzem Options-Hash (nicht Inhalt) bleiben wie in Produktion nicht immutable.
+    ['/_astro/bild_Z1AdmiE.webp','fsb=demo',200,REVALIDATE],
+    ['/fehlt/','fsb=demo',404,NO],['/_astro/fehlt.AbCdEf12.js','fsb=demo',404,NO],
+    ['/brand','fsb=demo',301,NO],
+    ['/_astro/app.AbCdEf12.js','fsb=demo',200,ASTRO],
+    ['/fonts/space-grotesk-0.woff2','fsb=demo',200,ASTRO],
+    ['/media/i18n/de.0123456789abcdef.js','fsb=demo',200,ASTRO],
+    ['/media/video-lab/loop16-h264-1440-v9.mp4','fsb=demo',200,MEDIA],
+    ['/media/video-lab/loop16-h264-1440-v9.mp4','fsb=demo',206,MEDIA,{Range:'bytes=0-1'}],
+    // Ohne gültiges Cookie gibt es keine Datei des Branches, also auch nichts Cachebares.
+    ['/_astro/app.AbCdEf12.js',undefined,404,NO],
+  ]) {
+    const res=await request(apache.port,'preview.flyingstars.art',target,{...(cookie?{Cookie:cookie}:{}),...headers});
     assert.equal(res.status,status,target);
-    assert.equal(res.headers['cache-control'],'private, no-store',target+' '+cookie);
+    assert.equal(res.headers['cache-control'],cache,target+' '+cookie);
+    if(cache===REVALIDATE)assert.match(res.headers.vary??'',/\bCookie\b/,target);
+    // Antworten aus dem Release (nicht die Weiterleitungen des Routers): nosniff wie auf Cloudflare.
+    if(cookie&&status!==301)assert.equal(res.headers['x-content-type-options'],'nosniff',target);
   }
   assert.match((await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo'})).body,/Demo/);
+});
+
+test('Previews: Rückfrage liefert 304 im selben Branch und den neuen Inhalt nach dem Branchwechsel',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  const first=await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo'});
+  assert.equal(first.status,200);assert.ok(first.headers.etag);
+  const same=await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo','If-None-Match':first.headers.etag});
+  assert.equal(same.status,304);assert.equal(same.headers['cache-control'],'private, no-cache');
+  const switched=await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=zwei','If-None-Match':first.headers.etag});
+  assert.equal(switched.status,200);assert.match(switched.body,/Zweiter Branch/);
+});
+
+test('Komprimierte Antworten: ETag mit -gzip/-br wird bei If-None-Match wiedererkannt (304)',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  // Eigene Probedateien: groß genug zum Komprimieren und älter als eine Sekunde (sonst ist das ETag schwach).
+  const www=path.join(apache.folder,'www'), body='<!doctype html><title>Probe</title>'+'<p>Drohnenshow</p>'.repeat(200);
+  const probes=[['flyingstars.art','/probe.html',path.join(www,'_site','current.release-test','probe.html'),{}],
+    ['preview.flyingstars.art','/probe.svg',path.join(www,'_previews','.r','demo-1','probe.svg'),{Cookie:'fsb=demo'}]];
+  for(const [,,file] of probes){await writeFile(file,file.endsWith('.svg')?'<svg xmlns="http://www.w3.org/2000/svg">'+'<g/>'.repeat(500)+'</svg>':body);await utimes(file,new Date(2026,0,1),new Date(2026,0,1));}
+  for(const [host,target,,headers] of probes) {
+    const first=await request(apache.port,host,target,{'Accept-Encoding':'gzip',...headers});
+    assert.equal(first.status,200,target);
+    if(first.headers['content-encoding']!=='gzip'){t.skip('mod_deflate fehlt');return;}
+    assert.match(first.headers.etag,/^"[^"]+-gzip"$/,target);
+    const again=await request(apache.port,host,target,{'Accept-Encoding':'gzip','If-None-Match':first.headers.etag,...headers});
+    assert.equal(again.status,304,host+target);
+    // Ein geändertes Dokument bleibt 200.
+    const changed=await request(apache.port,host,target,{'Accept-Encoding':'gzip','If-None-Match':'"0-0-gzip"',...headers});
+    assert.equal(changed.status,200,host+target);
+  }
 });
 
 test("Let's-Encrypt-Dateivalidierung: acme-challenge direkt aus der Docroot, auf Preview, www.preview und der Hauptdomain",async t=>{

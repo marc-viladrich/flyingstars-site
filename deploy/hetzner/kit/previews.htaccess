@@ -6,11 +6,17 @@ DirectorySlash Off
 DirectoryIndex index.html
 <IfModule mod_headers.c>
 Header always set X-Robots-Tag "noindex, nofollow"
-# Previews nie cachen, auch keine Assets: ein Branch-Update ersetzt Dateien unter derselben URL, und das Cookie wählt
-# den Branch (gleiche URL, anderer Inhalt). <If> wird nach allen .htaccess zusammengeführt und überschreibt damit die
-# Cache-Regeln der Release-.htaccess.
+# Previews nur mit Rückfrage cachen: ein Branch-Update ersetzt Dateien unter derselben URL, und das Cookie wählt den
+# Branch (gleiche URL, anderer Inhalt). no-cache prüft jede Antwort vor der Verwendung per ETag (304 oder neuer Inhalt),
+# ist also nie veraltet, erlaubt aber 304 und den Back/Forward-Cache (no-store verhinderte beides). Gleiche ETags in
+# zwei Branches gibt es nur bei per Hardlink geteilten, also identischen Dateien. <If> wird nach allen .htaccess
+# zusammengeführt und überschreibt damit die Cache-Regeln der Release-.htaccess. Ausnahme: was die Release-.htaccess
+# als immutable markiert (Astro-Dateien mit Inhalts-Hash, versionierte Medien und Schriften aus public/_headers), hat in
+# jedem Branch unter derselben URL denselben Inhalt und bleibt cachebar. Weiterleitungen und Fehler: no-store.
 <If "true">
-Header always set Cache-Control "private, no-store"
+Header always set Cache-Control "private, no-cache" "expr=%{resp:Cache-Control} !~ /\bimmutable\b/"
+Header always merge Vary "Cookie" "expr=%{resp:Cache-Control} == 'private, no-cache'"
+Header always set Cache-Control "private, no-store" "expr=%{REQUEST_STATUS} >= 300 && %{REQUEST_STATUS} != 304"
 </If>
 </IfModule>
 <IfModule mod_rewrite.c>
