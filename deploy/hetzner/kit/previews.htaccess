@@ -15,6 +15,11 @@ Header always set Cache-Control "private, no-store"
 </IfModule>
 <IfModule mod_rewrite.c>
 RewriteEngine On
+# Let's-Encrypt-Dateivalidierung von konsoleH (auch für www.<preview-host>, gleiche Docroot): direkt als Datei aus
+# dieser Docroot, ohne Hostprüfung und Branch-Cookie. Der Ordner .well-known liegt neben den Previews und wird von
+# preview-host.sh/tick.sh nie angefasst (die räumen nur Symlinks, .r/ und .meta/ auf).
+RewriteRule ^\.well-known/acme-challenge/ - [END]
+
 RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteCond %{HTTP_HOST} !^@HOSTRE@$ [NC]
 RewriteRule ^ - [R=404,L]

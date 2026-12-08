@@ -50,6 +50,11 @@ async function startApache(t) {
   await writeFile(path.join(demo,'index.html'),'<!doctype html><title>Demo</title>');
   await writeFile(path.join(demo,'_astro','app.AbCdEf12.js'),'1');
   await symlink('.r/demo-1',path.join(previews,'demo'));
+  // Let's-Encrypt-Dateivalidierung (konsoleH legt die Dateien in .well-known/acme-challenge/ der Docroot ab).
+  for(const dir of [previews,webroot]){await mkdir(path.join(dir,'.well-known','acme-challenge'),{recursive:true});await writeFile(path.join(dir,'.well-known','acme-challenge','tok123'),'tok123.key\n');}
+  // Deploy-Hook im festen Ordner _previews/_hook/ (wie remote-setup.sh).
+  await mkdir(path.join(previews,'_hook'));await copyFile(path.join(kit,'hook.htaccess'),path.join(previews,'_hook','.htaccess'));
+  await writeFile(path.join(previews,'_hook','deploy.php'),'hook');
   const port=await freePort();
   const required=['mpm_event','unixd','authz_core','dir','headers','rewrite','mime'];
   const vhost=(name,docroot)=>`<VirtualHost 127.0.0.1:${port}>\nServerName ${name}\nDocumentRoot "${docroot}"\n</VirtualHost>`;
@@ -57,7 +62,7 @@ async function startApache(t) {
     ...required.map(name=>`LoadModule ${name}_module "${modules}/mod_${name}.so"`),
     `<Directory "${webroot}">`,'AllowOverride All','Options FollowSymLinks','Require all granted','</Directory>',
     vhost('flyingstars.art',webroot).replace('</VirtualHost>','ServerAlias www.flyingstars.art\n</VirtualHost>'),
-    vhost('preview.flyingstars.art',path.join(webroot,'_previews')),vhost('intern.flyingstars.art',path.join(webroot,'apps','intern'))].join('\n');
+    vhost('preview.flyingstars.art',path.join(webroot,'_previews')).replace('</VirtualHost>','ServerAlias www.preview.flyingstars.art\n</VirtualHost>'),vhost('intern.flyingstars.art',path.join(webroot,'apps','intern'))].join('\n');
   const conf=path.join(folder,'httpd.conf');await writeFile(conf,config);
   const child=spawn(httpd,['-f',conf,'-DFOREGROUND'],{stdio:['ignore','ignore','pipe']});
   let stderr='';child.stderr.on('data',d=>{stderr+=d;});
@@ -150,4 +155,27 @@ test('Previews: keine Antwort wird gecacht, auch keine Assets mit Hash',async t=
     assert.equal(res.headers['cache-control'],'private, no-store',target+' '+cookie);
   }
   assert.match((await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo'})).body,/Demo/);
+});
+
+test("Let's-Encrypt-Dateivalidierung: acme-challenge direkt aus der Docroot, auf Preview, www.preview und der Hauptdomain",async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  for(const [host,headers] of [['preview.flyingstars.art',{}],['preview.flyingstars.art',{Cookie:'fsb=demo'}],['www.preview.flyingstars.art',{}],['flyingstars.art',{}],['www.flyingstars.art',{}]]) {
+    const res=await request(apache.port,host,'/.well-known/acme-challenge/tok123',headers);
+    assert.equal(res.status,200,host+JSON.stringify(headers));assert.equal(res.body,'tok123.key\n',host);
+    assert.equal(res.headers.location,undefined,host);
+  }
+  assert.equal((await request(apache.port,'preview.flyingstars.art','/.well-known/acme-challenge/fehlt')).status,404);
+  // Sonst bleibt www.preview gesperrt.
+  assert.equal((await request(apache.port,'www.preview.flyingstars.art','/')).status,404);
+});
+
+test('Deploy-Hook: fester Ordner _previews/_hook, unabhängig vom Branch-Cookie, nur deploy.php erreichbar',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  for(const headers of [{},{Cookie:'fsb=demo'}]) {
+    const res=await request(apache.port,'preview.flyingstars.art','/_hook/deploy.php',headers);
+    assert.equal(res.status,200,JSON.stringify(headers));assert.equal(res.body,'hook');
+  }
+  for(const target of ['/_hook/','/_hook/.htaccess','/_hook/x.php'])assert.equal((await request(apache.port,'preview.flyingstars.art',target)).status,404,target);
+  // Auf der Hauptdomain gibt es den Hook nicht (Front-Controller leitet in den Release).
+  assert.equal((await request(apache.port,'flyingstars.art','/_hook/deploy.php')).status,404);
 });
