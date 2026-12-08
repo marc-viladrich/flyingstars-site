@@ -622,8 +622,8 @@ test('Schaufenster: Direktlinks öffnen den Logo-Anlass, Show-Bedienung tritt zu
     await expect(page.locator('#cfg-sc-n')).toHaveText('198');
     await expect(page.locator('#cfg-sc-label')).toHaveText('FlyingStars');
     await expect(page.locator('#cfg-sc-badge')).toHaveText('Echte Show');
-    await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 69');
-    await expect(page.locator('#cfg-sc-chips [data-logo]:not([hidden])')).toHaveCount(69);
+    await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 35');
+    await expect(page.locator('#cfg-sc-chips [data-logo]:not([hidden])')).toHaveCount(35);
     await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(2);
     await expect(page.locator('#cfg-sc-chips [aria-pressed="true"]')).toHaveText('FlyingStars');
     // nur Show-Modus: Drohnenregler, Art, Preis, eigener Text; keine Reste des Konverters
@@ -657,52 +657,49 @@ test('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name 
   const gaps = seen.slice(2, 5).map(([, t], i) => (t - seen[i + 1][1]) / 1000);
   for (const g of gaps) { expect(g, `Abstand ${g.toFixed(2)} s`).toBeGreaterThan(3); expect(g).toBeLessThan(5.5); }
   // ein Name: sofort dorthin, angehalten
-  await page.locator('#cfg-sc-chips [data-logo="apple"]').click();
-  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'apple');
+  await page.locator('#cfg-sc-chips [data-logo="bosch"]').click();
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bosch');
   await expect(page.locator('#cfg-sc-play')).toHaveAttribute('data-paused', 'true');
   await expect(page.locator('#cfg-sc-play')).toHaveAccessibleName('Abspielen');
-  await expect(page.locator('#cfg-sc-n')).toHaveText('82');
-  await expect(page.locator('#cfg-sc-badge')).toHaveText('Beispiel');
+  await expect(page.locator('#cfg-sc-n')).toHaveText('118');
+  await expect(page.locator('#cfg-sc-badge')).toHaveText('Echte Show');
   await page.waitForTimeout(5500);
-  expect(await shown(page)).toBe('apple');
+  expect(await shown(page)).toBe('bosch');
   await page.locator('#cfg-sc-play').click();
   await expect(page.locator('#cfg-sc-play')).toHaveAttribute('data-paused', 'false');
-  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bosch', { timeout: 7_000 });
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'dkb', { timeout: 7_000 });
   // Vor/Zurück
   await page.locator('#cfg-sc-next').click();
-  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'carrefour');
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'duisburg');
   await page.locator('#cfg-sc-prev').click();
   await page.locator('#cfg-sc-prev').click();
-  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'apple');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('32 / 69');
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bosch');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('7 / 35');
 });
 
-test('Schaufenster: Filter Echte Shows, Städte (mit Nieheim), Marken; Trennlinien nur in Alle', async ({ page }) => {
+test('Schaufenster: Filter Echte Shows & Städte (mit Nieheim); Trennlinien nur in Alle', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openShowcase(page);
   const visible = () => page.locator('#cfg-sc-chips [data-logo]:not([hidden])');
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(2);
   await page.locator('#cfg-sc-filters label:has([value="city"])').click();
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(0);
-  await expect(visible()).toHaveCount(13);
+  await expect(visible()).toHaveText(['Stadt Berlin', 'Stadt Bremen', 'Stadt Hamburg', 'Stadt Nieheim']);
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'berlin');
   await expect(page.locator('#cfg-sc-badge')).toHaveText('Stadt');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 13');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 4');
   await page.locator('#cfg-sc-chips [data-logo="nieheim"]').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'nieheim');
   // Nieheim gehört auch zu den echten Shows: der Filterwechsel bleibt auf dem Logo
   await page.locator('#cfg-sc-filters label:has([value="real"])').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'nieheim');
-  await expect(visible()).toHaveCount(29);
+  await expect(visible()).toHaveCount(32);
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(0);
-  await page.locator('#cfg-sc-filters label:has([value="brand"])').click();
-  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'adidas');
-  await expect(visible()).toHaveCount(28);
   await page.locator('#cfg-sc-filters label:has([value="all"])').click();
-  await expect(visible()).toHaveCount(69);
+  await expect(visible()).toHaveCount(35);
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(2);
-  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'adidas');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('30 / 69');
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'nieheim');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('27 / 35');
 });
 
 test('Schaufenster: jedes Logo steht mittig auf der Bühne, Luft oben ≈ Luft unten, nichts am Rand', async ({ page }) => {

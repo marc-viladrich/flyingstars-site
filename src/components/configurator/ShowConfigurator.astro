@@ -145,7 +145,7 @@ const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
           </div>
         </div>
         <div class="chips chips-quiet cfg-sc-filters" id="cfg-sc-filters" role="radiogroup" aria-label={t('logoShowcase.filters')}>
-          {(['all', 'real', 'city', 'brand'] as const).map((f, i) => <label><input type="radio" name="sc-filter" value={f} checked={i === 0} /><span>{t(`logoShowcase.filter.${f}`)}</span></label>)}
+          {(['all', 'real', 'city'] as const).map((f, i) => <label><input type="radio" name="sc-filter" value={f} checked={i === 0} /><span>{t(`logoShowcase.filter.${f}`)}</span></label>)}
         </div>
         <div class="cfg-sc-chips" id="cfg-sc-chips" role="group" aria-label={t('logoShowcase.chips')}></div>
         <div class="cfg-sc-upload" id="cfg-sc-upload">
