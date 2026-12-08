@@ -4,7 +4,7 @@
 // von /apps/… auf der Hauptdomain, während eine App-Subdomain unverändert antwortet. Ohne lokalen Apache übersprungen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {access,mkdtemp,mkdir,readFile,writeFile,copyFile,symlink,rm} from 'node:fs/promises';
+import {access,mkdtemp,mkdir,readFile,writeFile,copyFile,symlink,rm,utimes} from 'node:fs/promises';
 import {spawn,spawnSync} from 'node:child_process';
 import net from 'node:net';
 import http from 'node:http';
@@ -62,6 +62,8 @@ async function startApache(t) {
   await writeFile(path.join(previews,'_hook','deploy.php'),'hook');
   const port=await freePort();
   const required=['mpm_event','unixd','authz_core','dir','headers','rewrite','mime'];
+  // Komprimierung wie auf dem Host (mod_brotli fehlt im macOS-Apache, mod_deflate zeigt dasselbe ETag-Verhalten).
+  for(const name of ['filter','deflate'])try{await access(path.join(modules,`mod_${name}.so`));required.push(name);}catch{}
   const vhost=(name,docroot)=>`<VirtualHost 127.0.0.1:${port}>\nServerName ${name}\nDocumentRoot "${docroot}"\n</VirtualHost>`;
   const config=[`ServerRoot "${folder}"`,'ServerName flyingstars.art',`Listen 127.0.0.1:${port}`,`PidFile "${folder}/httpd.pid"`,`ErrorLog "${folder}/error.log"`,
     ...required.map(name=>`LoadModule ${name}_module "${modules}/mod_${name}.so"`),
@@ -174,6 +176,26 @@ test('Previews: nur Dateien mit Inhalts-Hash oder Version cachebar, alles andere
     assert.equal(res.headers['cache-control'],cache,target+' '+cookie);
   }
   assert.match((await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo'})).body,/Demo/);
+});
+
+test('Komprimierte Antworten: ETag mit -gzip/-br wird bei If-None-Match wiedererkannt (304)',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  // Eigene Probedateien: groß genug zum Komprimieren und älter als eine Sekunde (sonst ist das ETag schwach).
+  const www=path.join(apache.folder,'www'), body='<!doctype html><title>Probe</title>'+'<p>Drohnenshow</p>'.repeat(200);
+  const probes=[['flyingstars.art','/probe.html',path.join(www,'_site','current.release-test','probe.html'),{}],
+    ['preview.flyingstars.art','/probe.svg',path.join(www,'_previews','.r','demo-1','probe.svg'),{Cookie:'fsb=demo'}]];
+  for(const [,,file] of probes){await writeFile(file,file.endsWith('.svg')?'<svg xmlns="http://www.w3.org/2000/svg">'+'<g/>'.repeat(500)+'</svg>':body);await utimes(file,new Date(2026,0,1),new Date(2026,0,1));}
+  for(const [host,target,,headers] of probes) {
+    const first=await request(apache.port,host,target,{'Accept-Encoding':'gzip',...headers});
+    assert.equal(first.status,200,target);
+    if(first.headers['content-encoding']!=='gzip'){t.skip('mod_deflate fehlt');return;}
+    assert.match(first.headers.etag,/^"[^"]+-gzip"$/,target);
+    const again=await request(apache.port,host,target,{'Accept-Encoding':'gzip','If-None-Match':first.headers.etag,...headers});
+    assert.equal(again.status,304,host+target);
+    // Ein geändertes Dokument bleibt 200.
+    const changed=await request(apache.port,host,target,{'Accept-Encoding':'gzip','If-None-Match':'"0-0-gzip"',...headers});
+    assert.equal(changed.status,200,host+target);
+  }
 });
 
 test("Let's-Encrypt-Dateivalidierung: acme-challenge direkt aus der Docroot, auf Preview, www.preview und der Hauptdomain",async t=>{
