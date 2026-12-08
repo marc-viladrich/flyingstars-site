@@ -43,8 +43,9 @@ export function headerCacheRules(text=readFileSync(new URL('../../public/_header
   return [...groups].map(([value,paths])=>({value,pattern:paths.map(p=>escapeRegex(p).replaceAll('\\*','[^ ?]*')).join('|')}));
 }
 
-// First supported language tag with a non-zero weight (q values are only checked for zero, header order decides).
-const acceptLanguage=locale=>`^(?:\\s*(?!(?:${LOCALES.join('|')})(?:[-;,\\s]|$))[^,]*,)*\\s*${locale}(?:-[a-z0-9]+)*\\s*(?:;\\s*q\\s*=\\s*(?:1(?:\\.0*)?|0?\\.\\d*[1-9]\\d*))?\\s*(?:,|$)`;
+// First supported language tag with a non-zero weight: unsupported tags and tags with q=0 are skipped, otherwise
+// the header order decides (browsers send descending weights; functions/index.ts sorts them exactly).
+const acceptLanguage=locale=>`^(?:\\s*(?:(?!(?:${LOCALES.join('|')})(?:[-;,\\s]|$))[^,]*|[^,;]*;\\s*q\\s*=\\s*0(?:\\.0*)?\\s*),)*\\s*${locale}(?:-[a-z0-9]+)*\\s*(?:;\\s*q\\s*=\\s*(?:1(?:\\.0*)?|0?\\.\\d*[1-9]\\d*))?\\s*(?:,|$)`;
 
 /** Release .htaccess. Host-neutral: on Hetzner the front controller (public_html/.htaccess) or the preview router
  * rewrites into the release folder, so %{REQUEST_URI} is internal; public paths are read from %{THE_REQUEST}. */

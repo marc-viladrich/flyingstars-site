@@ -1,0 +1,31 @@
+# FlyingStars Front-Controller für /usr/www/users/<konto>/.htaccess (= public_html).
+# Verwaltet von deploy/hetzner/setup-host.sh, auf dem Host nicht von Hand ändern.
+# Wirkt nur für flyingstars.art und www.flyingstars.art. apps/ (intern/katalog/show) und der
+# Hetzner-Platzhalter index.htm bleiben unberührt; der Platzhalter antwortet, bis _site/current existiert.
+# Keine Header-Direktiven hier: sie würden an alle Unterordner vererbt, auch an apps/.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Apps und Let's-Encrypt-Dateivalidierung laufen nie durch den Front-Controller.
+RewriteRule ^(?:apps|\.well-known/acme-challenge)(?:/|$) - [L]
+
+RewriteCond %{HTTP_HOST} ^www\.flyingstars\.art$ [NC]
+RewriteRule ^ @CANONICAL@%{REQUEST_URI} [R=301,L,NE]
+
+# HTTPS erzwingen (setup-host.sh --force-https). Hetzners Proxy beendet TLS; X-Forwarded-Proto verhindert eine Schleife.
+@HTTPS@RewriteCond %{HTTP_HOST} ^flyingstars\.art$ [NC]
+@HTTPS@RewriteCond %{HTTPS} !=on
+@HTTPS@RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+@HTTPS@RewriteRule ^ https://flyingstars.art%{REQUEST_URI} [R=301,L,NE]
+
+# Schrägstrich für Verzeichnisse selbst ergänzen (DirectorySlash würde den internen Pfad zeigen).
+RewriteCond %{HTTP_HOST} ^flyingstars\.art$ [NC]
+RewriteCond %{DOCUMENT_ROOT}/_site/current/index.html -f
+RewriteCond %{DOCUMENT_ROOT}/_site/current/$1 -d
+RewriteRule ^(.*[^/])$ /$1/ [R=301,L]
+
+# Alles Weitere intern in den aktiven Release (Symlink, Wechsel per rename durch host-update.mjs).
+RewriteCond %{HTTP_HOST} ^flyingstars\.art$ [NC]
+RewriteCond %{REQUEST_URI} !^/_site/
+RewriteCond %{DOCUMENT_ROOT}/_site/current/index.html -f
+RewriteRule ^(.*)$ /_site/current/$1 [L]
+</IfModule>

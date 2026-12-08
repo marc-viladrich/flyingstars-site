@@ -144,14 +144,14 @@ RewriteCond %{THE_REQUEST} ^\S+\ /(?:\?\S*)?\ HTTP/
 RewriteCond %{HTTP:Sec-Fetch-Site} !^same-origin$ [NC]
 RewriteCond %{HTTP_HOST}@@%{HTTP_REFERER} !^([^@]+)@@https?://\1(?:[/:?]|$) [NC]
 RewriteCond %{HTTP_COOKIE} !(?:^|;)\s*fs-language-switched=1\s*(?:;|$)
-RewriteCond %{HTTP:Accept-Language} ^(?:\s*(?!(?:de|en|nl)(?:[-;,\s]|$))[^,]*,)*\s*en(?:-[a-z0-9]+)*\s*(?:;\s*q\s*=\s*(?:1(?:\.0*)?|0?\.\d*[1-9]\d*))?\s*(?:,|$) [NC]
+RewriteCond %{HTTP:Accept-Language} ^(?:\s*(?:(?!(?:de|en|nl)(?:[-;,\s]|$))[^,]*|[^,;]*;\s*q\s*=\s*0(?:\.0*)?\s*),)*\s*en(?:-[a-z0-9]+)*\s*(?:;\s*q\s*=\s*(?:1(?:\.0*)?|0?\.\d*[1-9]\d*))?\s*(?:,|$) [NC]
 RewriteRule ^(?:index\.html)?$ /en/ [R=302,L,E=FS_LANGUAGE_REDIRECT:1]
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
 RewriteCond %{THE_REQUEST} ^\S+\ /(?:\?\S*)?\ HTTP/
 RewriteCond %{HTTP:Sec-Fetch-Site} !^same-origin$ [NC]
 RewriteCond %{HTTP_HOST}@@%{HTTP_REFERER} !^([^@]+)@@https?://\1(?:[/:?]|$) [NC]
 RewriteCond %{HTTP_COOKIE} !(?:^|;)\s*fs-language-switched=1\s*(?:;|$)
-RewriteCond %{HTTP:Accept-Language} ^(?:\s*(?!(?:de|en|nl)(?:[-;,\s]|$))[^,]*,)*\s*nl(?:-[a-z0-9]+)*\s*(?:;\s*q\s*=\s*(?:1(?:\.0*)?|0?\.\d*[1-9]\d*))?\s*(?:,|$) [NC]
+RewriteCond %{HTTP:Accept-Language} ^(?:\s*(?:(?!(?:de|en|nl)(?:[-;,\s]|$))[^,]*|[^,;]*;\s*q\s*=\s*0(?:\.0*)?\s*),)*\s*nl(?:-[a-z0-9]+)*\s*(?:;\s*q\s*=\s*(?:1(?:\.0*)?|0?\.\d*[1-9]\d*))?\s*(?:,|$) [NC]
 RewriteRule ^(?:index\.html)?$ /nl/ [R=302,L,E=FS_LANGUAGE_REDIRECT:1]
 </IfModule>
 

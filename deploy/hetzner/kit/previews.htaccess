@@ -1,0 +1,38 @@
+# FlyingStars Branch-Previews. Verwaltet von deploy/hetzner/setup-host.sh.
+# Einstieg <host>@BASE@__branch/<slug>/ setzt das Cookie fsb=<slug>; danach geht jede Anfrage intern nach
+# @TARGET@/<slug>/ (Symlink auf .r/<slug>-<lauf>/). Ohne gültiges Cookie: Übersicht index.html, sonst 404.
+Options -Indexes -MultiViews +FollowSymLinks
+DirectorySlash Off
+DirectoryIndex index.html
+<IfModule mod_headers.c>
+Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{HTTP_HOST} !^@HOSTRE@$ [NC]
+RewriteRule ^ - [R=404,L]
+
+RewriteRule ^__branch/([a-z0-9][a-z0-9-]{0,62})/?$ @BASE@ [R=302,L,CO=fsb:$1:%{HTTP_HOST}:10080:@BASE@:false:true]
+RewriteRule ^__branch/?$ @BASE@ [R=302,L,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true]
+
+RewriteCond %{HTTP_COOKIE} (?:^|;)\s*fsb=([a-z0-9][a-z0-9-]{0,62})\s*(?:;|$)
+RewriteRule ^ - [E=FSB:%1]
+RewriteCond %{ENV:FSB} .
+RewriteCond @DIR@/%{ENV:FSB}/index.html -f
+RewriteRule ^ - [E=FSB_OK:1]
+
+RewriteCond %{ENV:FSB_OK} =1
+RewriteCond @DIR@/%{ENV:FSB}/$1 -d
+RewriteRule ^(.*[^/])$ @BASE@$1/ [R=301,L]
+# Auch interne Folgeanfragen (ErrorDocument /404.html, .fsb -> .fsb.br) gehen in den Branch, nur nie doppelt.
+RewriteCond %{ENV:FSB_OK} =1
+RewriteCond %{ENV:FSB}@@%{REQUEST_URI} !^([^@]+)@@@TARGET@/\1/
+RewriteRule ^(.*)$ @TARGET@/%{ENV:FSB}/$1 [L]
+
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteRule ^(?:index\.html)?$ @TARGET@/index.html [L]
+RewriteCond %{ENV:REDIRECT_STATUS} !^$
+RewriteRule ^index\.html$ - [L]
+RewriteRule ^ - [R=404,L]
+</IfModule>
