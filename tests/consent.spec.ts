@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { isTurnstile, fulfillTurnstile } from './helpers/turnstile';
 
 const enabled = process.env.CONSENT_TEST_ENABLED === '1';
 const ga = process.env.PUBLIC_GA_ID || 'G-CONSENTTEST';
@@ -11,9 +12,6 @@ const requests = new WeakMap<Page, string[]>();
 // Turnstile is a required, consent-independent part of the contact form (loaded only on submit). It is served by a
 // mock and logged separately, so `requests` keeps meaning "tracking/external requests" and its assertions stay strict.
 const turnstileLoads = new WeakMap<Page, string[]>();
-const isTurnstile = (url: URL) => url.hostname === 'challenges.cloudflare.com' && url.pathname === '/turnstile/v0/api.js';
-// Matches the `Turnstile` type in src/scripts/contact-turnstile.ts: render() hands out a token asynchronously.
-const turnstileMock = `window.turnstile = { render(el, opts) { setTimeout(() => opts.callback('test-token')); return 'w1'; }, remove() {} };`;
 const commands = (page: Page) => page.evaluate(() => ((window as any).dataLayer ?? []).map((value: any) => Array.from(value)));
 const events = async (page: Page) => (await commands(page)).filter((value: any) => value[0] === 'event');
 const emitLead = (page: Page, requestId = id) => page.evaluate((requestId) => window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId } })), requestId);
@@ -54,7 +52,7 @@ test.beforeEach(async ({ page }) => {
     if (url.hostname === '127.0.0.1') return route.continue();
     if (isTurnstile(url)) {
       turnstile.push(url.href);
-      return route.fulfill({ status: 200, contentType: 'application/javascript', body: turnstileMock });
+      return fulfillTurnstile(route);
     }
     intercepted.push(url.href);
     // Every external request is intercepted, including all secondary Google requests.
