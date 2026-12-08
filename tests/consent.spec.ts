@@ -8,6 +8,12 @@ const label = process.env.PUBLIC_GOOGLE_ADS_LABEL || 'TEST_LABEL';
 const key = 'flyingstars:consent';
 const id = '12345678-1234-4123-8123-123456789abc';
 const requests = new WeakMap<Page, string[]>();
+// Turnstile is a required, consent-independent part of the contact form (loaded only on submit). It is served by a
+// mock and logged separately, so `requests` keeps meaning "tracking/external requests" and its assertions stay strict.
+const turnstileLoads = new WeakMap<Page, string[]>();
+const isTurnstile = (url: URL) => url.hostname === 'challenges.cloudflare.com' && url.pathname === '/turnstile/v0/api.js';
+// Matches the `Turnstile` type in src/scripts/contact-turnstile.ts: render() hands out a token asynchronously.
+const turnstileMock = `window.turnstile = { render(el, opts) { setTimeout(() => opts.callback('test-token')); return 'w1'; }, remove() {} };`;
 const commands = (page: Page) => page.evaluate(() => ((window as any).dataLayer ?? []).map((value: any) => Array.from(value)));
 const events = async (page: Page) => (await commands(page)).filter((value: any) => value[0] === 'event');
 const emitLead = (page: Page, requestId = id) => page.evaluate((requestId) => window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId } })), requestId);
@@ -28,17 +34,28 @@ async function fillInquiry(page: Page) {
   await page.locator('#f-ort').fill('Osnabrück');
   await page.locator('[data-date-open]').check();
   await page.locator('label').filter({ has: page.locator('input[name=art][value=offen]') }).click(); // Pflicht seit Runde 5
-  await page.locator('[data-next]').click();
+  // WebKit under serial load occasionally drops the first "Weiter" click (all fields valid, step 1 stays, no error).
+  // Retry the step change instead of timing out on an invisible step-2 field.
+  await expect(async () => {
+    await page.locator('[data-next]').click({ timeout: 2_000 });
+    await expect(page.locator('#f-name')).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
   await page.locator('#f-name').fill('Integration Test');
   await page.locator('#f-mail').fill('test@example.test');
 }
 
 test.beforeEach(async ({ page }) => {
   const intercepted: string[] = [];
+  const turnstile: string[] = [];
   requests.set(page, intercepted);
+  turnstileLoads.set(page, turnstile);
   await page.context().route('**/*', (route) => {
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue();
+    if (isTurnstile(url)) {
+      turnstile.push(url.href);
+      return route.fulfill({ status: 200, contentType: 'application/javascript', body: turnstileMock });
+    }
     intercepted.push(url.href);
     // Every external request is intercepted, including all secondary Google requests.
     return route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* intercepted Google tag */' });
@@ -243,7 +260,12 @@ test.describe('configured public IDs', () => {
     await fillInquiry(page);
     await page.locator('button[type=submit]').click();
     await expect(page.locator('[data-form-status]')).not.toHaveText('');
+    // The status first reads "checking for spam" while Turnstile hands out its token; the submit button is
+    // re-enabled only once the whole send attempt (POST and response handling) has finished.
+    await expect(page.locator('button[type=submit]')).toBeEnabled();
     expect(submits).toBe(1);
+    expect(turnstileLoads.get(page)).toHaveLength(1);
+    expect(requests.get(page)!.every((url) => url.startsWith('https://www.googletagmanager.com/'))).toBe(true);
     expect((await events(page)).map((value: any) => value[1])).toEqual(state === 'confirmed' ? ['conversion', 'generate_lead'] : []);
     await page.goto('/danke/'); expect(await events(page)).toEqual([]);
   });
@@ -256,6 +278,8 @@ test.describe('configured public IDs', () => {
     await expect(page.locator('[data-form-status]')).toContainText('gesendet');
     expect(await events(page)).toEqual([]);
     await openSettings(page);
+    // The reopened card animates in; on small viewports a click during the transition hits a re-rendered node.
+    await expect.poll(() => consent(page).evaluate(el => getComputedStyle(el).opacity)).toBe('1');
     await settings(page).getByRole('button', { name: 'Akzeptieren', exact: true }).click();
     await expect(page.locator('script[data-consent-tag]')).toHaveCount(1);
     expect(await events(page)).toEqual([]);
