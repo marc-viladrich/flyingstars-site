@@ -85,7 +85,7 @@ test('preview-host.sh index: Branch-Links übernehmen den angefragten Pfad, nur 
     };
     assert.deepEqual(run(''),{href:'__branch/demo/',shown:false,text:''});
     assert.deepEqual(run('?pfad=/kontakt/'),{href:'__branch/demo/kontakt/',shown:true,text:'/kontakt/'});
-    // So schreibt der Router Pfad und Query hinein (B, BNE=/).
+    // So schreibt der Router Pfad und Query hinein (B, BNE=/-._~).
     assert.equal(run('?pfad=/en/x/?src%3da%26b%3dc%2520d').href,'__branch/demo/en/x/?src=a&b=c%20d');
     assert.equal(run('?pfad=/%c3%bcber/').href,'__branch/demo/über/');
     for(const evil of ['?pfad=//evil.com','?pfad=https://evil.com','?pfad=/\\evil.com','?pfad=%5C%5Cevil.com','?pfad=javascript:alert(1)','?pfad=/a%0Ab','?pfad=evil.com','?pfad=/'])
