@@ -44,8 +44,8 @@ render() { # <vorlage> <ziel> sed-Ausdrücke…
 }
 
 # 1. Private Ordner außerhalb des Webroots.
-mkdir -p "$base/logs" "$state" "$config_dir"
-chmod 700 "$state" "$config_dir"
+mkdir -p "$base/logs" "$base/run" "$base/config" "$state" "$config_dir"
+chmod 700 "$state" "$config_dir" "$base/config"
 
 # 2. Host-Klon auf content/draft (Ausgangsstand origin/main; der Deploy-Hook rebasiert ihn).
 if [ ! -d "$site/.git" ]; then
@@ -66,12 +66,12 @@ if [ "$skip_npm" = 0 ] && [ ! -d "$site/node_modules/astro" ]; then
   else say "ÜBERSPRUNGEN: npm ci (kein ~/.npmrc mit read:packages-Token)"; fi
 fi
 
-# 4. Deploy-Konfiguration für deploy-hetzner.yml und preview-host.sh (Shell-Exports, Modus 600).
+# 4. Deploy-Konfiguration für tick.sh und preview-host.sh (Shell-Exports, Modus 600).
 if [ ! -f "$config" ] || [ "$rewrite_config" = 1 ]; then
   tmp=$(mktemp "$config_dir/.deploy-config.XXXXXX")
   cat > "$tmp" <<CONFIG
 # FlyingStars Deploy-Konfiguration. Angelegt von deploy/hetzner/setup-host.sh, danach von Hand gepflegt.
-# Geladen von deploy-hetzner.yml (SSH) und deploy/hetzner/preview-host.sh. Keine Geheimnisse hier.
+# Geladen von deploy/hetzner/kit/tick.sh (Pull-Deploy) und preview-host.sh. Keine Geheimnisse hier.
 export NODEVERSION=26
 export PATH="/usr/local/nodejs/26/bin:\$PATH"
 export AFE_SITE_ROOT="$site"
@@ -119,5 +119,20 @@ case "$preview_test" in
   off)
     if [ -d "$webroot/_pvtest" ]; then rm -f "$webroot/_pvtest/.htaccess" && rmdir "$webroot/_pvtest" && say "entfernt: $webroot/_pvtest"; fi ;;
 esac
+
+# 8. Pull-Deploy: Abgleichskript, Hook-Geheimnis (nur hier und als GitHub-Secret DEPLOY_HOOK_SECRET) und der feste
+#    Hook-Ordner _previews/_hook/ (unabhängig von jedem Release, slug-Namen beginnen nie mit _).
+chmod 755 "$kit/tick.sh"
+secret=$base/config/deploy-hook-secret
+if [ ! -s "$secret" ]; then
+  (umask 077; head -c 48 /dev/urandom | base64 | tr -d '\n/+=' > "$secret.new-$$" && mv -f "$secret.new-$$" "$secret")
+  say "Hook-Geheimnis erzeugt: $secret (nach GitHub übertragen, docs/deployment.md)"
+fi
+chmod 600 "$secret"
+mkdir -p "$webroot/_previews/_hook"
+install_file "$kit/hook.htaccess" "$webroot/_previews/_hook/.htaccess"
+install_file "$kit/deploy-hook.php" "$webroot/_previews/_hook/deploy.php"
+[ -f "$base/config/production-auto-deploy" ] && say "Produktion: automatischer Deploy AN ($base/config/production-auto-deploy)" \
+  || say "Produktion: automatischer Deploy aus (Datei $base/config/production-auto-deploy fehlt)"
 
 say "Host eingerichtet: Klon $site · State $state · Webroot $webroot · HTTPS erzwingen: $force_https"

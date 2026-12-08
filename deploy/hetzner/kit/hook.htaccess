@@ -1,0 +1,7 @@
+# Deploy-Hook unter preview.flyingstars.art/_hook/. Verwaltet von deploy/hetzner/setup-host.sh.
+# Eigene Rewrite-Regeln ersetzen die des Preview-Routers (_previews/.htaccess): Das Branch-Cookie wirkt hier nicht,
+# der Hook hängt an keinem Release und keiner Preview. Erreichbar ist nur deploy.php.
+Options -Indexes -MultiViews
+DirectoryIndex disabled
+RewriteEngine On
+RewriteRule !^deploy\.php$ - [R=404,L]
