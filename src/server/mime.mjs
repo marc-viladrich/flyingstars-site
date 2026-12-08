@@ -57,6 +57,7 @@ const multipart = (type, boundary, parts) => [`Content-Type: multipart/${type}; 
  * Baut die Nachricht. Nur Text: text/plain. Mit `html`: multipart/alternative (Text + HTML), mit `inline` (Bilder,
  * im HTML als cid:<id>) darum multipart/related, mit `attachments` außen multipart/mixed. `headers`: zusätzliche,
  * bereits gültige ASCII-Kopfzeilen (z. B. Auto-Submitted).
+ * @param {{ from: any, to: any, replyTo?: any, subject: any, text: any, html?: any, inline?: any[], attachments?: any[], headers?: string[], thread?: any }} message
  */
 export function buildMime({ from, to, replyTo, subject, text, html, inline = [], attachments = [], headers: extra = [], thread }) {
   const domain = from.email.split('@')[1];

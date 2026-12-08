@@ -49,7 +49,7 @@ function loadScript() {
 }
 
 export function contactTurnstile(container: HTMLElement, locale: string) {
-  const sitekey = container.dataset.turnstile;
+  const sitekey = container.dataset.turnstile ?? '';
   if (!sitekey) return;
 
   let active = false;

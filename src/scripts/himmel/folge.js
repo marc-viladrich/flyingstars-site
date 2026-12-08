@@ -177,7 +177,7 @@ function steadyBeat(b) {
  * variant "indoor": eigene Bühne ohne Schwarm; das Canvas liegt per CSS in seiner Bühne (siehe mountFolge()).
  * @param {HTMLCanvasElement} canvas
  * order: eigene Reihenfolge der Stücke ohne Auftakt (Prüfwerkzeuge, Kontaktbögen).
- * @param {{ locale?: string, burst?: number[][], rnd?: () => number, variant?: "himmel" | "indoor" | "eco" | "form", order?: string[], buildShow?: (step: {build: string, pkg: string, n: number, whole?: boolean}) => Promise<object[]> }} [opts]
+ * @param {{ locale?: string, burst?: number[][], rnd?: () => number, variant?: "himmel" | "indoor" | "eco" | "form" | "led", order?: string[], buildShow?: (step: {build: string, pkg: string, n: number, whole?: boolean}) => Promise<object[]> }} [opts]
  */
 export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "himmel", order = null, buildShow } = {}) {
   const V = VARIANTS[variant] ?? VARIANTS.himmel, NV = V.n, PIECE = V.pieces;
