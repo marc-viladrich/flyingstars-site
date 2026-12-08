@@ -1,0 +1,193 @@
+name: Hetzner preview
+# Branch-Previews auf Hetzner: preview.flyingstars.art/__branch/<slug>/ setzt ein Cookie, danach zeigt die ganze
+# Domain diesen Branch. Gebaut wird hier in Actions, hochgeladen per rsync (gleiche Dateien als Hardlink zum
+# vorigen Stand der Preview und zur Produktion), umgeschaltet per Symlink (deploy/hetzner/kit/preview-host.sh).
+# Läuft parallel zu deploy-cloudflare-preview.yml, bis Cloudflare abgeschaltet wird.
+on:
+  push:
+    branches:
+      - 'release/**'
+      - 'hetzner/**'
+      # Branches mit Cloudflare-Vorschauziel (Inventar 08.12.2026); greift, sobald sie diese Datei enthalten.
+      - 'codex/flyingstars-feedback-quick-wins'
+      - 'experiment/fsb-v2'
+      - 'feat/showfolgen'
+      - 'feat/formular-logo-show'
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  # Läuft immer mit der Workflow-Datei von main (GitHub-Regel), wirkt also erst nach dem Merge nach main.
+  delete:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch (leer = der oben gewählte)'
+        required: false
+        default: ''
+      action:
+        description: 'Preview bauen oder entfernen'
+        required: true
+        default: deploy
+        type: choice
+        options: [deploy, remove]
+permissions:
+  contents: read
+concurrency:
+  group: hetzner-preview-${{ github.event_name == 'delete' && github.event.ref || github.head_ref || inputs.branch || github.ref_name }}
+  cancel-in-progress: true
+env:
+  PREVIEW_ORIGIN: https://preview.flyingstars.art
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'push') ||
+      (github.event_name == 'workflow_dispatch' && inputs.action == 'deploy') ||
+      (github.event_name == 'pull_request' && github.event.action != 'closed' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read # privates Editor-Paket über GITHUB_TOKEN
+      pull-requests: write
+    steps:
+      - name: Branch und Preview-Name
+        id: target
+        env:
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || inputs.branch || github.ref_name }}
+          SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || '' }}
+        run: |
+          slug=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-63 | sed -E 's/-+$//')
+          printf '%s' "$slug" | grep -Eq '^[a-z0-9][a-z0-9-]{0,62}$' && [ "$slug" != none ] || { echo "::error::Kein gültiger Preview-Name aus $BRANCH"; exit 1; }
+          { echo "branch=$BRANCH"; echo "slug=$slug"; echo "ref=${SHA:-$BRANCH}"; } >> "$GITHUB_OUTPUT"
+      # Hilfsskripte immer aus dem Stand dieses Workflows, auch wenn ein älterer Branch gebaut wird.
+      - uses: actions/checkout@v6
+        with: { path: pipeline, sparse-checkout: deploy/hetzner }
+      - uses: actions/checkout@v6
+        with: { path: site, ref: '${{ steps.target.outputs.ref }}' }
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@marc-viladrich'
+      - run: npm ci
+        working-directory: site
+        # Private editor package (GitHub Packages): GITHUB_TOKEN of this run; the package grants this repo read access.
+        env: { NODE_AUTH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - run: npx astro build
+        working-directory: site
+        env:
+          SITE_URL: ${{ env.PREVIEW_ORIGIN }}
+          MEDIA_HOST: ${{ vars.MEDIA_HOST }}
+          PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
+          PUBLIC_GOOGLE_ADS_ID: ${{ vars.PUBLIC_GOOGLE_ADS_ID }}
+          PUBLIC_GOOGLE_ADS_LABEL: ${{ vars.PUBLIC_GOOGLE_ADS_LABEL }}
+          PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
+      - name: SSH zum Host
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: &ssh-setup |
+          set -euo pipefail
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            test -n "${!name}" || { echo "::error::$name fehlt"; exit 1; }
+          done
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+          printf 'Host deploy\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' \
+            "$DEPLOY_HOST" "$DEPLOY_USER" "${DEPLOY_PORT:-222}" > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+      - name: Hochladen und umschalten
+        env:
+          SLUG: ${{ steps.target.outputs.slug }}
+          BRANCH: ${{ steps.target.outputs.branch }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          sha=$(git -C site rev-parse HEAD)
+          script=pipeline/deploy/hetzner/kit/preview-host.sh
+          plan=$(ssh deploy "sh -s -- prepare '$SLUG'" < "$script")
+          incoming=$(printf '%s\n' "$plan" | sed -n 's/^INCOMING=//p')
+          test -n "$incoming" || { echo "::error::Host lieferte keinen Upload-Ordner"; exit 1; }
+          links=()
+          while IFS= read -r dir; do [ -n "$dir" ] && links+=("--link-dest=$dir"); done < <(printf '%s\n' "$plan" | sed -n 's/^LINKDEST=//p')
+          # Prüfsummen statt Zeitstempel: frische Build-Dateien gleichen Inhalts werden Hardlinks.
+          rsync -rlc --stats "${links[@]}" site/dist/ "deploy:$incoming/" > rsync.log
+          grep -E '^(Number of (regular )?files|Total transferred file size|Total bytes sent)' rsync.log || true
+          ssh deploy "sh -s -- activate '$SLUG' '$incoming' '${BRANCH//\'/}' '$sha' '$PR'" < "$script"
+          url="$PREVIEW_ORIGIN/__branch/$SLUG/"
+          {
+            echo "### Hetzner-Preview: \`$BRANCH\`"
+            echo
+            echo "**$url** (setzt die Branch-Auswahl für diesen Browser, danach zeigt die ganze Domain diesen Stand)"
+            echo
+            echo "Gebaut aus \`${sha:0:7}\` · Übersicht aller Previews: $PREVIEW_ORIGIN/"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "PREVIEW_URL=$url" >> "$GITHUB_ENV"
+          echo "PREVIEW_SHA=$sha" >> "$GITHUB_ENV"
+      - name: Preview-Link in den PR schreiben
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- hetzner-preview-url -->';
+            const body = `${marker}\n**Hetzner-Preview:** ${process.env.PREVIEW_URL}\n\nGebaut aus \`${process.env.PREVIEW_SHA.slice(0,7)}\`. Der Link setzt die Branch-Auswahl per Cookie; Übersicht: ${process.env.PREVIEW_ORIGIN}/`;
+            const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: context.issue.number });
+            const existing = comments.find(c => c.body?.startsWith(marker));
+            if (existing) await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+
+  remove:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.action == 'remove') ||
+      (github.event_name == 'delete' && github.event.ref_type == 'branch') ||
+      (github.event_name == 'pull_request' && github.event.action == 'closed' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Preview-Name
+        id: target
+        env:
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.event_name == 'delete' && github.event.ref || inputs.branch || github.ref_name }}
+        run: |
+          slug=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-63 | sed -E 's/-+$//')
+          printf '%s' "$slug" | grep -Eq '^[a-z0-9][a-z0-9-]{0,62}$' && [ "$slug" != none ] || { echo "::error::Kein gültiger Preview-Name aus $BRANCH"; exit 1; }
+          { echo "branch=$BRANCH"; echo "slug=$slug"; } >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with: { path: pipeline, sparse-checkout: deploy/hetzner }
+      - name: SSH zum Host
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: *ssh-setup
+      - name: Preview entfernen
+        env:
+          SLUG: ${{ steps.target.outputs.slug }}
+        run: |
+          set -euo pipefail
+          script=pipeline/deploy/hetzner/kit/preview-host.sh
+          if [ ! -f "$script" ]; then echo "::notice::$script fehlt in diesem Stand (vor dem Merge nach main), nichts entfernt"; exit 0; fi
+          ssh deploy "sh -s -- remove '$SLUG'" < "$script"
+          echo "Hetzner-Preview \`$SLUG\` entfernt." >> "$GITHUB_STEP_SUMMARY"
+      - name: PR-Kommentar aktualisieren
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- hetzner-preview-url -->';
+            const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: context.issue.number });
+            const existing = comments.find(c => c.body?.startsWith(marker));
+            if (existing) await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body: `${marker}\n~~Hetzner-Preview~~ entfernt (PR geschlossen).` });
