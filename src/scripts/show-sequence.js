@@ -13,7 +13,7 @@
 // Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
 import { createTrackSampler } from './show-data.js';
-import { decodeClip } from './show-clip-decoder.js';
+import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
 import { advanceSceneTime, paceSegments, pacedRate } from './show-sequence-time.mjs';
 
@@ -243,9 +243,9 @@ const loadIndex = (url) => {
   }
   return indexes.get(url);
 };
-function loadClip(base, id, limit, inline = false) {
+function loadClip(base, id, limit) {
   const url = `${base}${id}.fsb`;
-  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((buf) => decodeClip(buf, { inline })).catch((e) => { clips.delete(url); throw e; }));
+  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((buf) => decodeClip(buf)).catch((e) => { clips.delete(url); throw e; }));
   const promise = clips.get(url);
   if (limit) {
     clips.delete(url);
@@ -263,6 +263,7 @@ function loadClip(base, id, limit, inline = false) {
  */
 async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, excerpt, onScene = () => {}, onProgress = () => {} }) {
   const frames = showFrameScheduler(canvas.ownerDocument);
+  warmClipDecoder();
   const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
   // Szenen nur für die Geschichte (storyOnly, z. B. der QR-Code des Teasers) stehen nicht in der Show oben
   const scenes = excerpt ? index.scenes.filter((s) => s.id === excerpt) : story ? index.scenes : index.scenes.filter((s) => !s.storyOnly);
@@ -351,9 +352,9 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
 
   const ready = new Map();
-  const get = async (i, inline = false) => {
+  const get = async (i) => {
     const id = scenes[(i + N) % N].id;
-    const c = ready.get(id) ?? await loadClip(base, id, index.maxCachedClips, inline);
+    const c = ready.get(id) ?? await loadClip(base, id, index.maxCachedClips);
     ready.delete(id); ready.set(id, c);
     if (index.maxCachedClips && ready.size > index.maxCachedClips) {
       const oldest = [...ready.keys()].find((key) => key !== id && key !== scenes[cur].id && key !== scenes[xf?.to]?.id);
@@ -549,7 +550,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   else {
     // Runde 6 (Marc: 2–3 s dunkel, bis das erste Motiv erscheint): die Show beginnt kurz vor ihrem ersten Motiv statt am
     // Anfang des dunklen Vorlaufs (scene.gaps[0] = Aufbau aus dem Dunkel bzw. der Wolke)
-    const first = await get(0, true), lead = (scenes[0].gaps ?? []).find(([a]) => a === 0);
+    const first = await get(0), lead = (scenes[0].gaps ?? []).find(([a]) => a === 0);
     tau = lead ? Math.max(0, Math.min(first.duration, lead[1]) - 0.6 * BASE * (scenes[0].speed ?? 1)) : 0;
     // Mit Highlight-Takt: gut eine Drittelsekunde vor dem ersten Motiv (Marc zur NFL: die langsame Wolke am Anfang rauslassen)
     // (NFL: der erste Ausschnitt ist nur Wolke vor dem Hufeisen, dann beginnt die Show an seinem Ende)
