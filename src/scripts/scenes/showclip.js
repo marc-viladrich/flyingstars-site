@@ -7,7 +7,7 @@
 // Ein Ausschnitt braucht so viele Drohnen, wie die Show Spuren hat (300 bzw. 600). Mit weniger spielt die Fassung, die
 // version.fallback nennt (scenes/index.js, clipOr:…), weitere Drohnen warten in Reserve.
 import { sway, yaw } from '../show-motion.js';
-import { rgbOf, sampleTrack } from '../show-data.js';
+import { createTrackSampler, rgbOf } from '../show-data.js';
 import { decodeClip } from '../show-clip-decoder.js';
 
 const cache = new Map();
@@ -64,10 +64,10 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
     for (let f = 0; f < FP; f++) { drift[2 * f] -= mx; drift[2 * f + 1] -= my; }
   }
   // Position weich durch die Abtastpunkte, Farbe angehoben (show-data.js, wie die Fallstudien; Marc 02.12.: „viel zu dunkel“)
-  const tmp = new Float32Array(7);
+  const tmp = new Float32Array(7), sample = createTrackSampler(clip);
   const live = (b, j, t, o) => {
     const sourceTime = t * speed;
-    if (!sampleTrack(clip, j, sourceTime, tmp) && tmp[6] <= 0) { o[3] = 0; return; }
+    if (!sample(sourceTime, j, tmp) && tmp[6] <= 0) { o[3] = 0; return; }
     o[0] = tmp[0]; o[1] = tmp[1]; o[2] = tmp[2];
     const m = Math.max(tmp[3], tmp[4], tmp[5], 1);
     o[4] = (tmp[3] / m) * 255; o[5] = (tmp[4] / m) * 255; o[6] = (tmp[5] / m) * 255;

@@ -32,6 +32,8 @@
 // - Lichtlauf und Staffelung der Wolke folgen den Linien der Form (rankOf() → lightOrder(), show-tempo.js).
 import { assign, flightTime, along, ease, LIMITS } from "./show-flight.js";
 import { TEMPO, lift, runLight, rankOf, hilbertOrder } from "./show-tempo.js";
+import { createFieldRenderer, SPRITE_RAD } from "./show-field-renderer.js";
+import { showFrameScheduler } from "./show-frame.js";
 
 const INITIAL_CAPACITY = 1000;
 // Runde 6 (18.11.2026, Marc: „very bad performance problems for the configurator“): die optimale Zuordnung kostet kubisch;
@@ -40,7 +42,7 @@ const INITIAL_CAPACITY = 1000;
 // optimal zugeordnet: benachbarte Drohnen fliegen zu benachbarten Plätzen, innerhalb des Blocks ohne Kreuzungen. Jeder Block
 // bekommt mindestens so viele Plätze wie Drohnen. (Vorher galt ab 1000 eine reine Hilbert-Zuordnung ohne Optimierung.)
 const OPTIMAL_MAX = 128, BLOCK = 48;
-const SPRITE_RAD = 8; // Referenzgröße der Licht-Sprites in Gerätepixeln (sprite())
+const spriteKey = (r, g, b, halo) => (((r >> 4) * 256 + (g >> 4) * 16 + (b >> 4)) * 2) * 10_000 + Math.round(halo * 2);
 export function assignScalable(from, to) {
   const n = from.length / 3, m = to.length / 3;
   if (Math.max(n, m) <= OPTIMAL_MAX) return assign(from, to);
@@ -88,7 +90,7 @@ const outside = (i, out) => {
 // Leiste zählt nicht mehr mit. fitProjected: die Einpassung misst das Motiv so, wie es gezeichnet wird (mit Kippung und
 // Perspektive), statt nur die Punkte; 3D-Motive mit Tiefe rutschten sonst nach unten bzw. stießen oben an.
 export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread = 1, outside: away = outside, flightRate = null, joinLate = false, lightScale = 1, flightMax = 0, view = null, fitProjected = false, fitWhenUsed = false } = {}) {
-  const ctx = canvas.getContext("2d");
+  const frames = showFrameScheduler(canvas.ownerDocument ?? document);
   const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let capacity = INITIAL_CAPACITY;
   let pos = new Float64Array(capacity * 3), col = new Float32Array(capacity * 3), alpha = new Float32Array(capacity), vel = new Float64Array(capacity * 3);
@@ -115,7 +117,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   }
   let W = 0, H = 0, DPR = 1, frame = 0, again = false, visible = true, lastT = 0, inset = { top: 0, bottom: 0 };
   let scene = null, beat = 0, beatAt = 0, flight = 0, spread = 0, order = null, active = 0, leaveEnd = 0, size = 1, fitK = 1, fitX = 0, fitY = 0;
-  const glow = new Map();
+  let renderer, lastLit = -1;
   let motionIndependent = false;
   const held = () => reduceQuery.matches || (!motionIndependent && document.documentElement.classList.contains("motion-paused")) || document.hidden;
   // Show-Uhr: vt rückt nur in der Render-Schleife vor, um die echte Zeit seit dem letzten Bild mal rate (höchstens
@@ -143,41 +145,6 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
       useFit(scene.beats[beat]);
     }
     render();
-  }
-  // Lichtpunkte wie in der Designsprache-Probe (fünfzehnte Fassung, Marc: „weniger hochwertig als die Probe-Seite“;
-  // Swarm.draw()/sprite() der früheren Designsprache-Probe): ein vorgerendertes Sprite je Farbe und Größe, klarer Kern (voll
-  // bis 0,8 r, aufgehellt), schmaler Übergang auf einen schwachen Hof (0,24 bei 1,15 r, aus bei 3,4 r). Licht über 1
-  // (Lichtlauf, Funkeln) legt ein zweites Sprite darüber: weißer Kern, weiterer Schein in der Drohnenfarbe. Vorher war
-  // jede Drohne ein voller Kreis von etwa 3 px plus ein Hof von 10 px mit 35 % Deckkraft: groß, weich, verschwommen.
-  // Sechzehnte Fassung, Leistung (Marc, 31.10.2026: „die Seite hängt, nachdem der Teaser eine Weile läuft“): Im Flug
-  // werden die Farben stetig zwischen altem und neuem Motiv überblendet. Mit 32 Stufen je Kanal entstand dabei laufend
-  // ein neuer Schlüssel, bei 4000 Sprites wurde der Speicher ganz geleert und neu gefüllt: gemessen rund 145 neue
-  // Canvas-Elemente je Sekunde, in WebKit 500–900 MB statt 250–300 MB. Jetzt 16 Stufen je Kanal (Abweichung höchstens
-  // 8/255, auf einem leuchtenden Punkt unsichtbar), das Sprite in der Mitte seiner Stufe, und bei vollem Speicher fallen
-  // nur die ältesten Einträge heraus.
-  // Runde 6 (18.11.2026): Sprites in einer festen Referenzgröße (SPRITE_RAD Gerätepixel), beim Zeichnen auf die Lichtgröße
-  // skaliert (spriteScale). Vorher entstand je Farbe und Viertelpixel-Größe ein eigenes Canvas; nach einem Wechsel der
-  // Drohnenzahl wandert die Lichtgröße in Viertelpixel-Schritten, und jeder Schritt legte für alle Farben neue Canvases an
-  // (je Schritt ein Bild von 60 ms bei 4× Drossel, in WebKit 75–99 ms). Verkleinert sieht der weiche Verlauf gleich aus.
-  function sprite(r, g, b, rad, hot, halo = 3.4) {
-    rad = SPRITE_RAD;
-    const qr = r >> 4, qg = g >> 4, qb = b >> 4, key = ((((qr * 16 + qg) * 16 + qb) * 2 + (hot ? 1 : 0)) * 1e4) + Math.round(halo * 2);
-    let s = glow.get(key); if (s) return s;
-    r = Math.min(255, qr * 16 + 8); g = Math.min(255, qg * 16 + 8); b = Math.min(255, qb * 16 + 8);
-    const R = Math.ceil(rad * (hot ? halo * 1.47 : halo)), c = document.createElement("canvas");
-    c.width = c.height = R * 2;
-    const x = c.getContext("2d"), up = (v) => Math.min(255, v + 70), gr = x.createRadialGradient(R, R, 0, R, R, R);
-    if (hot) { gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(rad / R, `rgba(${up(r)},${up(g)},${up(b)},0.55)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); }
-    else {
-      const core = `rgb(${up(r)},${up(g)},${up(b)})`;
-      gr.addColorStop(0, core); gr.addColorStop((rad * 0.8) / R, core);
-      gr.addColorStop((rad * 1.15) / R, `rgba(${r},${g},${b},0.24)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
-    }
-    x.fillStyle = gr; x.fillRect(0, 0, R * 2, R * 2);
-    s = { c, R };
-    if (glow.size >= 6000) { let drop = 500; for (const k of glow.keys()) { glow.delete(k); if (--drop <= 0) break; } } // die ältesten zuerst
-    glow.set(key, s);
-    return s;
   }
   /** Radius eines Lichts in Gerätepixeln: wie in der Probe 2,1 px bis 300 Drohnen (bis dahin wächst das Bild mit der
    * Drohnenzahl, der Abstand bleibt gleich), darüber kleiner, weil das Bild dichter wird (bei 600 etwa 1,6 px wie in
@@ -649,11 +616,12 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   }
 
   function render() {
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!scene) return;
+    const visibleEnd = Math.max(active, leaveEnd);
+    renderer ??= createFieldRenderer(canvas, render);
+    const paint = renderer.begin(canvas.width, canvas.height, visibleEnd * 2);
     const ct = TILT_C, st = TILT_S, fr = frameOf();
     const S = fr.S * DPR, ox = fr.ox * DPR, oy = fr.oy * DPR;
-    const visibleEnd = Math.max(active, leaveEnd);
     const rv = revealAt >= 0 ? (now() - revealAt) / REVEAL : Infinity;
     if (rv > 1.4) revealAt = -1;
     // alle Lichter additiv wie in der Probe (die Reihenfolge spielt dabei keine Rolle); Tiefe macht ein Licht etwas
@@ -665,25 +633,24 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     else if (radNow !== goal && wall - radAt > 90) { radAt = wall; radNow = Math.abs(goal - radNow) <= 0.25 ? goal : radNow + Math.sign(goal - radNow) * 0.25; }
     const kScale = radNow / SPRITE_RAD, depthDiv = size * fitK || 1;
     let litCount = 0;
-    ctx.globalCompositeOperation = "lighter";
     for (let i = 0; i < visibleEnd; i++) {
       if (alpha[i] < 0.01) continue;
       const w = rv === Infinity || i >= revealR.length ? 1 : smooth((rv - revealR[i] * 0.75) / 0.3);
       if (w < 0.01) continue;
       litCount++;
+      if (!paint) continue;
       const k = i * 3, y = pos[k + 1], z = pos[k + 2];
       const Y = y * ct - z * st, Z = y * st + z * ct, pr = 3.4 / (3.4 - Z);
       // depth shading: drones further back are dimmer, which makes volumes read as volumes
       const depth = Math.max(0, Math.min(1, (Z / depthDiv + 0.6) / 1.2));
       const px = ox + pos[k] * S * pr, py = oy - Y * S * pr;
       const a = w * alpha[i] * (0.78 + 0.22 * depth);
-      const r = col[k] | 0, g = col[k + 1] | 0, b = col[k + 2] | 0;
-      const sp = sprite(r, g, b, radNow, false, halo), R = sp.R * kScale * pr;
-      ctx.globalAlpha = Math.min(1, a); ctx.drawImage(sp.c, px - R, py - R, R * 2, R * 2);
-      if (a > 1.02) { const hot = sprite(r, g, b, radNow, true, halo), Q = hot.R * kScale * pr; ctx.globalAlpha = Math.min(1, a - 1); ctx.drawImage(hot.c, px - Q, py - Q, Q * 2, Q * 2); }
+      const key = spriteKey(col[k], col[k + 1], col[k + 2], halo), scale = kScale * pr;
+      renderer.sprite(key, halo, px, py, scale, Math.min(1, a));
+      if (a > 1.02) renderer.sprite(key + 10_000, halo, px, py, scale, Math.min(1, a - 1));
     }
-    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-    canvas.dataset.lit = String(litCount); // drones lit right now, read by the tests
+    if (paint) renderer.end();
+    if (litCount !== lastLit) { lastLit = litCount; canvas.dataset.lit = String(litCount); }
   }
 
   // Himmel, Runde 5 (18.11.2026): Während eines Bildes steht frame auf −1. Startet jemand aus dem Bild heraus eine neue
@@ -701,17 +668,17 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     // physics test hook: positions of every drone in the air, in display units
     if (window.__showTrace) window.__showTrace.push([t, Array.from(pos.subarray(0, Math.max(active, leaveEnd) * 3)), beat, active, leaveEnd]);
     if (frame !== -1) return; // sync() hat in diesem Bild angehalten (oder schon neu angestoßen)
-    if (busy || again) frame = requestAnimationFrame(loop);
+    if (busy || again) { frame = 1; frames.request(loop); }
     else { frame = 0; canvas.dataset.running = "false"; } // nothing moves: no more frames until the next change
   }
   function sync() {
-    if (visible && !still()) { if (frame === -1) again = true; else if (!frame && scene) { canvas.dataset.running = "true"; lastReal = 0; frame = requestAnimationFrame(loop); } }
+    if (visible && !still()) { if (frame === -1) again = true; else if (!frame && scene) { canvas.dataset.running = "true"; lastReal = 0; frame = 1; frames.request(loop); } }
     else {
-      if (frame > 0) cancelAnimationFrame(frame);
+      if (frame > 0) frames.cancel(loop);
       frame = 0; canvas.dataset.running = "false";
       // reduzierte Bewegung, globale Pause, verdeckter Tab: das Motiv in Ruhe; Pause der Vorführ-Steuerung: genau dieses Bild
       if (scene && held()) settle(now(), beat);
-      if (scene) { render(); tick(); }
+      if (scene && visible) { render(); tick(); }
     }
   }
 
