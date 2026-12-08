@@ -49,6 +49,11 @@ async function startApache(t) {
   await copyFile(path.join(root,'public/.htaccess'),path.join(demo,'.htaccess'));
   await writeFile(path.join(demo,'index.html'),'<!doctype html><title>Demo</title>');
   await writeFile(path.join(demo,'_astro','app.AbCdEf12.js'),'1');
+  await writeFile(path.join(demo,'_astro','bild_Z1AdmiE.webp'),'1');
+  for(const dir of ['fonts','brand','media/video-lab'])await mkdir(path.join(demo,dir),{recursive:true});
+  await writeFile(path.join(demo,'fonts','space-grotesk-0.woff2'),'1');
+  await writeFile(path.join(demo,'brand','logo.svg'),'<svg/>');
+  await writeFile(path.join(demo,'media','video-lab','loop16-h264-1440-v9.mp4'),'0123456789');
   await symlink('.r/demo-1',path.join(previews,'demo'));
   // Let's-Encrypt-Dateivalidierung (konsoleH legt die Dateien in .well-known/acme-challenge/ der Docroot ab).
   for(const dir of [previews,webroot]){await mkdir(path.join(dir,'.well-known','acme-challenge'),{recursive:true});await writeFile(path.join(dir,'.well-known','acme-challenge','tok123'),'tok123.key\n');}
@@ -145,14 +150,28 @@ test('/apps/… nur über die App-Subdomains: Hauptdomain und www gesperrt, Subd
   assert.equal((await request(apache.port,'flyingstars.art','/appsx')).status,404);
 });
 
-test('Previews: keine Antwort wird gecacht, auch keine Assets mit Hash',async t=>{
+test('Previews: nur Dateien mit Inhalts-Hash oder Version cachebar, alles andere no-store',async t=>{
   const apache=await startApache(t);if(!apache)return;
   const entry=await request(apache.port,'preview.flyingstars.art','/__branch/demo/');
   assert.equal(entry.status,302);assert.match(String(entry.headers['set-cookie']),/fsb=demo/);
-  for(const [target,cookie,status] of [['/','fsb=demo',200],['/_astro/app.AbCdEf12.js','fsb=demo',200],['/index.html','fsb=demo',200],['/',undefined,200],['/fehlt/','fsb=demo',404]]) {
-    const res=await request(apache.port,'preview.flyingstars.art',target,cookie?{Cookie:cookie}:{});
+  assert.equal(entry.headers['cache-control'],'private, no-store');
+  const NO='private, no-store', ASTRO='public, max-age=31536000, immutable', MEDIA='public, max-age=31536000, immutable, no-transform';
+  for(const [target,cookie,status,cache,headers] of [
+    ['/','fsb=demo',200,NO],['/index.html','fsb=demo',200,NO],['/',undefined,200,NO],['/fehlt/','fsb=demo',404,NO],
+    ['/brand/logo.svg','fsb=demo',200,NO],
+    // Astro-Bilder mit kurzem Options-Hash (nicht Inhalt) bleiben wie in Produktion nicht immutable, hier no-store.
+    ['/_astro/bild_Z1AdmiE.webp','fsb=demo',200,NO],
+    ['/_astro/fehlt.AbCdEf12.js','fsb=demo',404,NO],
+    ['/_astro/app.AbCdEf12.js','fsb=demo',200,ASTRO],
+    ['/fonts/space-grotesk-0.woff2','fsb=demo',200,ASTRO],
+    ['/media/video-lab/loop16-h264-1440-v9.mp4','fsb=demo',200,MEDIA],
+    ['/media/video-lab/loop16-h264-1440-v9.mp4','fsb=demo',206,MEDIA,{Range:'bytes=0-1'}],
+    // Ohne gültiges Cookie gibt es keine Datei des Branches, also auch nichts Cachebares.
+    ['/_astro/app.AbCdEf12.js',undefined,404,NO],
+  ]) {
+    const res=await request(apache.port,'preview.flyingstars.art',target,{...(cookie?{Cookie:cookie}:{}),...headers});
     assert.equal(res.status,status,target);
-    assert.equal(res.headers['cache-control'],'private, no-store',target+' '+cookie);
+    assert.equal(res.headers['cache-control'],cache,target+' '+cookie);
   }
   assert.match((await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo'})).body,/Demo/);
 });
