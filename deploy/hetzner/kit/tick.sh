@@ -14,6 +14,8 @@
 #   per rsync --link-dest nach _previews/.r/… und per preview-host.sh umgeschaltet. Previews, deren Branch es auf
 #   GitHub nicht mehr gibt, werden entfernt. Branches ohne deploy/hetzner/kit (ältere Stände) werden übersprungen.
 # Ein Stand, dessen Build scheiterte, wird erst mit einem neuen Commit (oder --retry) erneut versucht.
+# Editor: am Ende jedes Laufs (auch wenn ein anderer Lauf gerade baut) ~/flyingstars/bin/editor-ensure.sh als Watchdog,
+#   außerhalb der Build-Sperre; ohne ~/.config/flyingstars/editor.env passiert nichts (docs/editor-hetzner.md).
 # Läufe sind über flock serialisiert. Ein Aufruf, der die Sperre nicht bekommt, hinterlässt eine Markierung; der
 # laufende Durchgang macht dann noch einen Abgleich (kein Push geht verloren, auch nicht während eines Builds).
 set -eu
@@ -186,13 +188,20 @@ pass() {
   write_status
 }
 
+# Watchdog des Editors: kehrt sofort zurück (eigene Sperre), Ausgabe nur ins Editor-Log. Fehler brechen tick.sh nicht ab.
+ensure_editor() {
+  [ -f "$HOME/.config/flyingstars/editor.env" ] && [ -f "$base/bin/editor-ensure.sh" ] || return 0
+  sh "$base/bin/editor-ensure.sh" 9>&- >/dev/null 2>&1 || say "editor-ensure.sh fehlgeschlagen (Log $logs/editor.log)"
+}
+
 # Markierung vor dem Sperrversuch, Prüfung nach dem Freigeben: so verpasst kein gleichzeitiger Aufruf einen Abgleich.
 touch "$run/pending"
 while :; do
   exec 9>>"$run/tick.lock"
-  flock -n 9 || exit 0
+  flock -n 9 || { exec 9>&-; ensure_editor; exit 0; }
   rotate
   while [ -e "$run/pending" ]; do rm -f "$run/pending"; pass; done
   flock -u 9; exec 9>&-
   [ -e "$run/pending" ] || break
 done
+ensure_editor

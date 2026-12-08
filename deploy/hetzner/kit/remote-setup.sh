@@ -86,9 +86,9 @@ export FLYINGSTARS_PREVIEWS_ROOT="$webroot/_previews"
 export PUBLIC_GA_ID="${PUBLIC_GA_ID:-}"
 export PUBLIC_GOOGLE_ADS_ID="${PUBLIC_GOOGLE_ADS_ID:-}"
 export PUBLIC_GOOGLE_ADS_LABEL="${PUBLIC_GOOGLE_ADS_LABEL:-}"
-# Der Editor läuft noch nicht als konsoleH-Node-App. Nach deren Einrichtung durch den geprüften Neustart ersetzen
-# (docs/deployment.md, Abschnitt Editor-Neustart).
-export DEPLOY_RESTART_CMD='echo "Kein Editor-Neustart: konsoleH-Node-App noch nicht eingerichtet"'
+# Editor-Neustart nach einem Code-Deploy (docs/editor-hetzner.md); kehrt sofort zurück. Ohne editor.env ein Fehler,
+# der nur protokolliert wird.
+export DEPLOY_RESTART_CMD="sh \$HOME/flyingstars/bin/editor-ensure.sh --restart"
 CONFIG
   chmod 600 "$tmp" && mv -f "$tmp" "$config"
   say "geschrieben: $config"
@@ -134,5 +134,12 @@ install_file "$kit/hook.htaccess" "$webroot/_previews/_hook/.htaccess"
 install_file "$kit/deploy-hook.php" "$webroot/_previews/_hook/deploy.php"
 [ -f "$base/config/production-auto-deploy" ] && say "Produktion: automatischer Deploy AN ($base/config/production-auto-deploy)" \
   || say "Produktion: automatischer Deploy aus (Datei $base/config/production-auto-deploy fehlt)"
+
+# 9. Editor-Watchdog (Start, Neustart, Status; docs/editor-hetzner.md). Aktiv erst mit ~/.config/flyingstars/editor.env.
+mkdir -p "$base/bin"
+install_file "$kit/editor-ensure.sh" "$base/bin/editor-ensure.sh"
+chmod 700 "$base/bin/editor-ensure.sh"
+[ -f "$config_dir/editor.env" ] && say "Editor: eingerichtet ($config_dir/editor.env)" \
+  || say "Editor: nicht eingerichtet ($config_dir/editor.env fehlt, Watchdog tut nichts)"
 
 say "Host eingerichtet: Klon $site · State $state · Webroot $webroot · HTTPS erzwingen: $force_https"
