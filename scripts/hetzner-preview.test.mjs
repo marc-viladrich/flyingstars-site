@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp,mkdir,writeFile,readFile,readdir,readlink,rm,symlink,access} from 'node:fs/promises';
+import vm from 'node:vm';
+import {mkdtemp,mkdir,writeFile,readFile,readdir,readlink,rm,symlink,access,chmod} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -56,5 +57,38 @@ test('preview-host.sh: Umschalten unter Sperre, alter Name desselben Branches un
     run('remove',name,'release/launch-2026-12');
     assert.deepEqual((await readdir(root)).filter(f=>!f.startsWith('.')).sort(),['index.html']);
     assert.match(await readFile(path.join(root,'index.html'),'utf8'),/Keine Previews/);
+  } finally {await rm(home,{recursive:true,force:true});}
+});
+
+// Übersicht mit ?pfad=… (Router leitet Aufrufe ohne gültiges Cookie dorthin): die Branch-Links führen direkt auf die
+// angefragte Seite, unsichere Werte lassen die Links unverändert. Die Sperre spielt für den Inhalt keine Rolle, ohne
+// flock läuft index deshalb mit einem Ersatz, der sofort zurückkehrt.
+test('preview-host.sh index: Branch-Links übernehmen den angefragten Pfad, nur sichere relative Pfade',async()=>{
+  const home=await mkdtemp(path.join(os.tmpdir(),'fs-preview-index-')), root=path.join(home,'public_html','_previews');
+  try {
+    await mkdir(path.join(root,'.r','demo-1'),{recursive:true});await mkdir(path.join(root,'.meta'));
+    await writeFile(path.join(root,'.r','demo-1','index.html'),'x');await symlink('.r/demo-1',path.join(root,'demo'));
+    await writeFile(path.join(root,'.meta','demo.txt'),'branch=feat/<demo>\nsha=abcdef0123\ndate=08.12.2026 10:00\npr=7\n');
+    let PATH=process.env.PATH;
+    if(!hasFlock){await mkdir(path.join(home,'bin'));await writeFile(path.join(home,'bin','flock'),'#!/bin/sh\nexit 0\n');await chmod(path.join(home,'bin','flock'),0o755);PATH=path.join(home,'bin')+':'+PATH;}
+    const env={...process.env,PATH,HOME:home,FLYINGSTARS_WEBROOT:path.join(home,'public_html'),FLYINGSTARS_PREVIEWS_ROOT:root};
+    const r=spawnSync('sh',[path.join(kit,'preview-host.sh'),'index'],{encoding:'utf8',env});assert.equal(r.status,0,r.stderr);
+    const html=await readFile(path.join(root,'index.html'),'utf8');
+    assert.match(html,/<a data-branch href="__branch\/demo\/">feat\/&lt;demo&gt;<\/a>/);
+    const script=/<script>([\s\S]*?)<\/script>/.exec(html)[1];
+    const run=search=>{
+      const link={href:'__branch/demo/',getAttribute(){return this.href;},setAttribute(_,v){this.href=v;}};
+      const box={hidden:true,code:{textContent:''},querySelector(){return this.code;}};
+      const document={getElementById:()=>box,querySelectorAll:()=>[link]};
+      vm.runInNewContext(script,{document,location:{search},URLSearchParams});
+      return {href:link.href,shown:!box.hidden,text:box.code.textContent};
+    };
+    assert.deepEqual(run(''),{href:'__branch/demo/',shown:false,text:''});
+    assert.deepEqual(run('?pfad=/kontakt/'),{href:'__branch/demo/kontakt/',shown:true,text:'/kontakt/'});
+    // So schreibt der Router Pfad und Query hinein (B, BNE=/).
+    assert.equal(run('?pfad=/en/x/?src%3da%26b%3dc%2520d').href,'__branch/demo/en/x/?src=a&b=c%20d');
+    assert.equal(run('?pfad=/%c3%bcber/').href,'__branch/demo/über/');
+    for(const evil of ['?pfad=//evil.com','?pfad=https://evil.com','?pfad=/\\evil.com','?pfad=%5C%5Cevil.com','?pfad=javascript:alert(1)','?pfad=/a%0Ab','?pfad=evil.com','?pfad=/'])
+      assert.deepEqual(run(evil),{href:'__branch/demo/',shown:false,text:''},evil);
   } finally {await rm(home,{recursive:true,force:true});}
 });

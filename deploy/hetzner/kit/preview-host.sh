@@ -62,9 +62,10 @@ write_index() {
   tmp=$(mktemp "$root/.index.XXXXXX")
   {
     printf '%s\n' '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' \
-      '<meta name="robots" content="noindex,nofollow"><title>FlyingStars · Previews</title>' \
-      '<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem;color:#111;background:#fff}a{color:#0645ad}li{margin:.6rem 0}small{color:#555}</style></head><body>' \
-      '<h1>FlyingStars · Previews</h1><p>Ein Link setzt ein Cookie für diesen Browser; danach zeigt die ganze Domain diesen Branch. <a href="__branch/">Auswahl zurücksetzen</a>.</p><ul>'
+      '<meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><title>FlyingStars · Previews</title>' \
+      '<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem;color:#111;background:#fff}a{color:#0645ad}li{margin:.6rem 0}small{color:#555}code{word-break:break-all}</style></head><body>' \
+      '<h1>FlyingStars · Previews</h1><p>Ein Link setzt ein Cookie für diesen Browser; danach zeigt die ganze Domain diesen Branch. <a href="__branch/">Auswahl zurücksetzen</a>.</p>' \
+      '<p id="pfad" hidden>Angefragte Seite: <code></code>. Die Links unten öffnen sie im gewählten Branch.</p><ul>'
     found=0
     for meta in "$root"/.meta/*.txt; do
       [ -f "$meta" ] || continue
@@ -73,10 +74,16 @@ write_index() {
       found=1
       branch=$(sed -n 's/^branch=//p' "$meta"); sha=$(sed -n 's/^sha=//p' "$meta" | cut -c1-7)
       date=$(sed -n 's/^date=//p' "$meta"); pr=$(sed -n 's/^pr=//p' "$meta")
-      printf '<li><a href="__branch/%s/">%s</a> <small>%s · %s%s</small></li>\n' "$slug" "$(html "$branch")" "$sha" "$(html "$date")" "${pr:+ · PR #$pr}"
+      printf '<li><a data-branch href="__branch/%s/">%s</a> <small>%s · %s%s</small></li>\n' "$slug" "$(html "$branch")" "$sha" "$(html "$date")" "${pr:+ · PR #$pr}"
     done
     [ "$found" = 1 ] || printf '%s\n' '<li>Keine Previews vorhanden.</li>'
-    printf '%s\n' '</ul></body></html>'
+    # ?pfad=/… kommt vom Router (Aufruf ohne gültiges Cookie). Nur relative Pfade mit genau einem führenden /, ohne \
+    # und Steuerzeichen; der Router prüft beim Einstieg noch einmal. Ohne JavaScript führen die Links auf die Startseite.
+    printf '%s\n' '</ul><script>(function(){var p=new URLSearchParams(location.search).get("pfad");' \
+      'if(!p||p==="/"||!/^\/(?![\/\\])[^\\\u0000-\u001f\u007f]*$/.test(p))return;' \
+      'var box=document.getElementById("pfad");box.querySelector("code").textContent=p;box.hidden=false;' \
+      'document.querySelectorAll("a[data-branch]").forEach(function(a){a.setAttribute("href",a.getAttribute("href").replace(/\/$/,"")+p);});' \
+      '})();</script></body></html>'
   } > "$tmp"
   chmod 644 "$tmp" && mv -f "$tmp" "$root/index.html"
 }
