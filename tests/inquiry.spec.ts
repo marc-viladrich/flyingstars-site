@@ -2,6 +2,10 @@ import {createTranslator} from '../src/i18n/ui.mjs';
 const t=createTranslator('de');
 const occasion='Unternehmen';
 import { test, expect } from '@playwright/test';
+import { mockTurnstile } from './helpers/turnstile';
+
+// Der Versand braucht window.turnstile; das Skript kommt im Test aus dem Mock statt von Cloudflare
+test.beforeEach(({ page }) => mockTurnstile(page));
 
 test('Anfrage übernimmt Art der Show, Drohnenzahl und Budget aus einem Paketlink, alle Showdetails und ehrlichen Versandstatus', async ({ page }) => {
   let submitted: string | undefined;
@@ -91,12 +95,14 @@ test('Eine Art mit höherem Einstieg hebt die Drohnenzahl an, der Richtpreis rec
 });
 
 // Die Preisseite hat seit dem 30.10.2026 keinen eigenen Schwarm mehr (Rechner durch den Show-Konfigurator ersetzt).
-for (const route of ['/referenzen/musikalischer-teaser-bokkenrijders/']) {
+// Bokkenrijders hat seit dem 02.12.2026 eine Showfolge statt der Formationsbühne (CaseStudy.astro: formation && !sequence);
+// geprüft wird deshalb eine Fallstudie, die noch die Formationsbühne zeigt.
+for (const route of ['/referenzen/exploring-reinvented-der-neue-ford-explorer/']) {
   test(`Gemeinsame Pausenfunktion hält die Formation an: ${route}`, async ({page}) => {
     await page.goto(route);
     const canvas = page.locator('canvas[data-formation]');
     await canvas.scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-tally]')).toContainText('600 Drohnen');
+    await expect(page.locator('[data-tally]')).toContainText(/\d Drohnen/);
     const frame = () => canvas.evaluate(node => (node as HTMLCanvasElement).toDataURL());
     await expect.poll(frame).not.toBe(await frame());
     await page.getByRole('button',{name:'Bewegung pausieren',exact:true}).click();
