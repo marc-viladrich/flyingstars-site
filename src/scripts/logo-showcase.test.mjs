@@ -14,10 +14,10 @@ const text = fs.readFileSync(file, 'utf8'), data = JSON.parse(text);
 
 test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenzahlen, klein genug zum sofortigen Laden', () => {
   assert.equal(data.version, 1);
-  assert.equal(data.logos.length, 48);
+  assert.equal(data.logos.length, 36);
   assert.equal(new Set(data.logos.map((l) => l.id)).size, data.logos.length, 'Ids eindeutig');
-  assert.ok(!data.logos.some((l) => ['oslofjord', 'vercel', 'facc', 'afdtonne', 'keinherzfuernazis', 'nike', 'apple', 'adidas', 'ikea', 'mcdonalds', 'wwf', 'cupra'].includes(l.id)), 'fremde & entfernte Logos bleiben weg');
-  assert.ok(gzipSync(text).length < 48 * 1024, `gzip ${gzipSync(text).length} B`);
+  assert.ok(!data.logos.some((l) => ['oslofjord', 'vercel', 'facc', 'afdtonne', 'keinherzfuernazis', 'nike', 'apple', 'adidas', 'ikea', 'mcdonalds', 'wwf', 'cupra', 'berlin', 'bremen', 'erfurt', 'frankfurt', 'kiel', 'magdeburg', 'nrw', 'rlp', 'sachsen', 'sachsenanhalt', 'schleswigholstein', 'thueringen'].includes(l.id)), 'fremde & unveröffentlichte Entwurfs-Logos bleiben weg');
+  assert.ok(gzipSync(text).length < 40 * 1024, `gzip ${gzipSync(text).length} B`);
   for (const l of data.logos) {
     assert.ok(l.label && typeof l.label === 'string', `${l.id}: Name`);
     assert.ok(['real', 'city', 'brand'].includes(l.category), `${l.id}: Kategorie ${l.category}`);
@@ -51,13 +51,13 @@ test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & St
   for (const f of SHOWCASE_FILTERS) assert.ok(ordered.some((l) => inFilter(l, f)), `Filter ${f} leer`);
   assert.equal(filterShowcase(ordered, 'all').length, data.logos.length);
   assert.equal(filterShowcase(ordered, 'real').length, 32);
-  assert.equal(filterShowcase(ordered, 'city').length, 17);
+  assert.equal(filterShowcase(ordered, 'city').length, 5);
   const cities = filterShowcase(ordered, 'city');
   for (let i = 1; i < cities.length; i++) assert.ok(cmp(cities[i - 1], cities[i]) <= 0, `Städte & Länder A–Z: ${cities[i - 1].label} <= ${cities[i].label}`);
   for (const l of ordered) assert.ok(['real', 'city'].some((f) => inFilter(l, f)), `${l.id} in keinem Filter`);
   const nieheim = ordered.find((l) => l.id === 'nieheim');
   assert.ok(inFilter(nieheim, 'real') && inFilter(nieheim, 'city'), 'nieheim: Echte Show und Stadt');
-  for (const freeSym of ['bayern', 'berlin', 'bremen', 'erfurt', 'franken', 'frankfurt', 'hamburg', 'hessen', 'kiel', 'magdeburg', 'nrw', 'rlp', 'sachsen', 'sachsenanhalt', 'schleswigholstein', 'thueringen']) {
+  for (const freeSym of ['bayern', 'franken', 'hamburg', 'hessen']) {
     const entry = ordered.find((l) => l.id === freeSym);
     assert.ok(entry && entry.category === 'city' && !inFilter(entry, 'real') && inFilter(entry, 'city'), `${freeSym}: unten bei Städte & Länder`);
   }
