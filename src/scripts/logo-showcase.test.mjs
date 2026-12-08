@@ -39,7 +39,7 @@ test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & St
   const ordered = await loadShowcase(async () => ({ ok: true, json: async () => data }));
   assert.equal(ordered[0].id, 'flyingstars');
   const realCount = ordered.filter((l) => l.category === 'real').length;
-  assert.equal(realCount, 27);
+  assert.equal(realCount, 29);
   assert.ok(ordered.slice(0, realCount).every((l) => l.category === 'real'), 'alle echten Shows stehen vorn');
   assert.ok(ordered.slice(realCount).every((l) => l.category !== 'real'), 'alle übrigen stehen danach');
   const cmp = (a, b) => a.label.localeCompare(b.label, 'de', { sensitivity: 'base' });
@@ -50,9 +50,9 @@ test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & St
   assert.deepEqual(orderShowcase(data.logos).map((l) => l.id), ordered.map((l) => l.id));
   for (const f of SHOWCASE_FILTERS) assert.ok(ordered.some((l) => inFilter(l, f)), `Filter ${f} leer`);
   assert.equal(filterShowcase(ordered, 'all').length, data.logos.length);
-  assert.equal(filterShowcase(ordered, 'real').length, 27);
+  assert.equal(filterShowcase(ordered, 'real').length, 29);
   assert.equal(filterShowcase(ordered, 'city').length, 13);
-  assert.equal(filterShowcase(ordered, 'brand').length, 30);
+  assert.equal(filterShowcase(ordered, 'brand').length, 28);
   const cities = filterShowcase(ordered, 'city');
   for (let i = 1; i < cities.length; i++) assert.ok(cmp(cities[i - 1], cities[i]) <= 0, `Städte A–Z: ${cities[i - 1].label} <= ${cities[i].label}`);
   for (const l of ordered) assert.ok(['real', 'city', 'brand'].some((f) => inFilter(l, f)), `${l.id} in keinem Filter`);
@@ -60,7 +60,7 @@ test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & St
   assert.ok(inFilter(nieheim, 'real') && inFilter(nieheim, 'city'), 'nieheim: Echte Show und Stadt');
   const bremen = ordered.find((l) => l.id === 'bremen');
   assert.ok(bremen.category === 'city' && !inFilter(bremen, 'real') && inFilter(bremen, 'city'), 'bremen: unten bei den Städten');
-  for (const realBrand of ['eon', 'puma', 'duisburg', 'ruhrort']) {
+  for (const realBrand of ['eon', 'puma', 'spotify', 'volkswagen', 'duisburg', 'ruhrort']) {
     assert.equal(ordered.find((l) => l.id === realBrand)?.category, 'real', `${realBrand}: Echte Show`);
   }
   assert.equal(badgeKind(ordered.find((l) => l.id === 'flyingstars')), 'real');

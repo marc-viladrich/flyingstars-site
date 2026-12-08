@@ -674,7 +674,7 @@ test('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name 
   await page.locator('#cfg-sc-prev').click();
   await page.locator('#cfg-sc-prev').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'apple');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('30 / 69');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('32 / 69');
 });
 
 test('Schaufenster: Filter Echte Shows, Städte (mit Nieheim), Marken; Trennlinien nur in Alle', async ({ page }) => {
@@ -693,16 +693,16 @@ test('Schaufenster: Filter Echte Shows, Städte (mit Nieheim), Marken; Trennlini
   // Nieheim gehört auch zu den echten Shows: der Filterwechsel bleibt auf dem Logo
   await page.locator('#cfg-sc-filters label:has([value="real"])').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'nieheim');
-  await expect(visible()).toHaveCount(27);
+  await expect(visible()).toHaveCount(29);
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(0);
   await page.locator('#cfg-sc-filters label:has([value="brand"])').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'adidas');
-  await expect(visible()).toHaveCount(30);
+  await expect(visible()).toHaveCount(28);
   await page.locator('#cfg-sc-filters label:has([value="all"])').click();
   await expect(visible()).toHaveCount(69);
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(2);
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'adidas');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('28 / 69');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('30 / 69');
 });
 
 test('Schaufenster: jedes Logo steht mittig auf der Bühne, Luft oben ≈ Luft unten, nichts am Rand', async ({ page }) => {
