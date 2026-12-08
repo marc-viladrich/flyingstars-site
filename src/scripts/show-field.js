@@ -87,7 +87,7 @@ const outside = (i, out) => {
 // Konfigurator: über seiner Steuerleiste); die Motive stehen in dessen Mitte statt in der Mitte der ganzen Leinwand, die
 // Leiste zählt nicht mehr mit. fitProjected: die Einpassung misst das Motiv so, wie es gezeichnet wird (mit Kippung und
 // Perspektive), statt nur die Punkte; 3D-Motive mit Tiefe rutschten sonst nach unten bzw. stießen oben an.
-export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread = 1, outside: away = outside, flightRate = null, joinLate = false, lightScale = 1, flightMax = 0, view = null, fitProjected = false } = {}) {
+export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread = 1, outside: away = outside, flightRate = null, joinLate = false, lightScale = 1, flightMax = 0, view = null, fitProjected = false, fitWhenUsed = false } = {}) {
   const ctx = canvas.getContext("2d");
   const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let capacity = INITIAL_CAPACITY;
@@ -130,12 +130,18 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   const still = () => held() || userPaused;
 
   function resize() {
-    DPR = Math.min(1.5, devicePixelRatio || 1);
-    const r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
-    inset = view?.() ?? { top: 0, bottom: 0 };
-    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    const dpr = Math.min(1.5, devicePixelRatio || 1), { width, height } = canvas.getBoundingClientRect();
+    const nextInset = view?.() ?? { top: 0, bottom: 0 };
+    if (width === W && height === H && dpr === DPR && nextInset.top === inset.top && nextInset.bottom === inset.bottom) return;
+    W = width; H = height; DPR = dpr; inset = nextInset;
+    const pixelWidth = Math.round(W * DPR), pixelHeight = Math.round(H * DPR);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     // mit view hängt die Einpassung von der Bühne ab: neu einpassen, das stehende Bild folgt sofort (Flüge ab dem nächsten)
-    if (view && fitProjected && scene) { fit(scene.beats); useFit(scene.beats[beat]); }
+    if (view && fitProjected && scene) {
+      if (!fitWhenUsed) fit(scene.beats);
+      useFit(scene.beats[beat]);
+    }
     render();
   }
   // Lichtpunkte wie in der Designsprache-Probe (fünfzehnte Fassung, Marc: „weniger hochwertig als die Probe-Seite“;
@@ -281,32 +287,63 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     const best = options.sort((p, q) => q.k * (q.centred ? 1.05 : 1) - p.k * (p.centred ? 1.05 : 1))[0];
     if (best) { f.k = best.k; f.x = best.x; f.y = best.y; }
   }
-  /** One scale per motif (beats with the same segment, optionally split by a named frame), so a story keeps its
-   * proportions and every motif of a sequence fills the stage. */
-  function fit(beats) {
-    const segments = new Map();
-    for (const b of beats) { const key = `${b.segment ?? 0}|${b.frame ?? ""}`; if (!segments.has(key)) segments.set(key, []); segments.get(key).push(b); }
-    for (const list of segments.values()) {
-      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-      for (const b of list) for (const p of b.fitPts ?? b.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-      // zoom: a picture may ask to fill more of the stage than its drone count would give it (the wide glitter band)
-      const z = (list.some((b) => b.live) ? 0.9 : 1) * (list[0].zoom ?? 1), f = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: z / Math.max((x1 - x0) / 2 / 1.15, (y1 - y0) / 2 / 0.75, 1e-6) };
-      // Runde 10: auf das gezeichnete Bild nachführen (vier Schritte reichen, die Perspektive ist schwach): Mitte des
-      // projizierten Rahmens auf die Bildmitte, größte Ausdehnung auf dieselben Grenzen wie oben. Mit view darf ein hohes
-      // Motiv die freie Höhe nutzen, wenn die Bühne höher ist, als die Breite erlaubt (Handy hochkant: „zu klein“)
-      const ay = view ? Math.max(0.75, (0.45 * Math.max(1, H - inset.top - inset.bottom)) / (frameOf().S || 1)) : 0.75;
-      const sets = fitProjected ? [edgePts([...list.map((b) => b.fitPts ?? b.pts), ...list.map(motionPts)])] : [];
-      if (fitProjected) for (let pass = 0; pass < 4; pass++) {
-        const q = projectedBox(sets, f.x, f.y, f.k), hx = (q.x1 - q.x0) / 2 / size, hy = (q.y1 - q.y0) / 2 / size, worst = Math.max(hx / 1.15, hy / ay);
-        if (!(worst > 0)) break;
-        f.x += (q.x0 + q.x1) / 2 / (f.k * size); f.y += (q.y0 + q.y1) / 2 / (f.k * size * TILT_C);
-        f.k *= z / worst;
-      }
-      if (fitProjected && list[0].area && W && H) placeInArea(f, sets, list[0].area);
-      for (const b of list) b.fit = f;
+  /** Pro Motiv und Bildausschnitt ein gemeinsamer Maßstab. */
+  function fitGroups(beats) {
+    const groups = new Map();
+    for (const b of beats) {
+      const key = `${b.segment ?? 0}|${b.frame ?? ""}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(b);
     }
+    return groups.values();
   }
-  const useFit = (b) => { fitK = b.fit.k; fitX = b.fit.x; fitY = b.fit.y; };
+  function fitGroup(list) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const b of list) for (const p of b.fitPts ?? b.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    // zoom: a picture may ask to fill more of the stage than its drone count would give it (the wide glitter band)
+    const z = (list.some((b) => b.live) ? 0.9 : 1) * (list[0].zoom ?? 1), f = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: z / Math.max((x1 - x0) / 2 / 1.15, (y1 - y0) / 2 / 0.75, 1e-6) };
+    // Runde 10: auf das gezeichnete Bild nachführen (vier Schritte reichen, die Perspektive ist schwach): Mitte des
+    // projizierten Rahmens auf die Bildmitte, größte Ausdehnung auf dieselben Grenzen wie oben. Mit view darf ein hohes
+    // Motiv die freie Höhe nutzen, wenn die Bühne höher ist, als die Breite erlaubt (Handy hochkant: „zu klein“)
+    const ay = view ? Math.max(0.75, (0.45 * Math.max(1, H - inset.top - inset.bottom)) / (frameOf().S || 1)) : 0.75;
+    const sets = fitProjected ? [edgePts([...list.map((b) => b.fitPts ?? b.pts), ...list.map(motionPts)])] : [];
+    if (fitProjected) for (let pass = 0; pass < 4; pass++) {
+      const q = projectedBox(sets, f.x, f.y, f.k), hx = (q.x1 - q.x0) / 2 / size, hy = (q.y1 - q.y0) / 2 / size, worst = Math.max(hx / 1.15, hy / ay);
+      if (!(worst > 0)) break;
+      f.x += (q.x0 + q.x1) / 2 / (f.k * size); f.y += (q.y0 + q.y1) / 2 / (f.k * size * TILT_C);
+      f.k *= z / worst;
+    }
+    if (fitProjected && list[0].area && W && H) placeInArea(f, sets, list[0].area);
+    for (const b of list) b.fit = f;
+  }
+  function fit(beats) {
+    for (const list of fitGroups(beats)) fitGroup(list);
+  }
+  const fittedScenes = new WeakMap();
+  function useFit(b) {
+    if (fitWhenUsed) {
+      let indexed = fittedScenes.get(scene);
+      if (indexed?.length !== scene.beats.length) {
+        const byBeat = new Map();
+        for (const list of fitGroups(scene.beats)) {
+          const group = { list, layout: null };
+          for (const item of list) byBeat.set(item, group);
+        }
+        indexed = { length: scene.beats.length, byBeat };
+        fittedScenes.set(scene, indexed);
+      }
+      const group = indexed.byBeat.get(b);
+      const layout = `${W}|${H}|${inset.top}|${inset.bottom}|${size}`;
+      if (layout !== group.layout) {
+        fitGroup(group.list);
+        group.fit = b.fit;
+        group.layout = layout;
+      } else {
+        for (const item of group.list) item.fit = group.fit;
+      }
+    }
+    fitK = b.fit.k; fitX = b.fit.x; fitY = b.fit.y;
+  }
   /** The last beat of the motif that beat k belongs to: where a paused view rests. */
   const motifEnd = (k) => { let e = k; while (e + 1 < scene.beats.length && (scene.beats[e + 1].segment ?? 0) === (scene.beats[k].segment ?? 0)) e++; return e; };
   const groupsOf = (b) => b.groups ?? [{ name: "*", count: b.pts.length }];
@@ -517,7 +554,8 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     let required = Math.max(active, leaveEnd);
     for (const b of next.beats) required = Math.max(required, b.pts.length);
     ensureCapacity(required);
-    scene = next; size = sizeFactor; droneCount = droneCountOf || 300; fit(scene.beats);
+    scene = next; size = sizeFactor; droneCount = droneCountOf || 300;
+    if (!fitWhenUsed) fit(scene.beats);
     groupOf.fill(""); // a new scene: every drone is free to take any place
     const k = Math.max(0, Math.min(scene.beats.length - 1, at));
     if (instant || still()) settle(now(), motifEnd(k)); else startBeat(k, now(), false, viaCloud);
@@ -540,7 +578,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
       if (joined) next.loopJoined = true;
     }
     if (scene !== next) return;
-    fit(beats);
+    if (!fitWhenUsed) fit(beats);
     estimates.delete(scene);
     sync();
   }

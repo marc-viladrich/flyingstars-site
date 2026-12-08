@@ -166,7 +166,7 @@ const schwenk = ({ amp, period }) => (t) => amp * Math.sin((t * TAU) / period);
 const E = { cy: -0.32, rx: 1.12, ry: 0.32, band: 0.16 };
 const A2 = [0.35, 0.35 + TAU / 4, 0.35 + TAU / 2, 0.35 + (3 * TAU) / 4].map((a) => -a); // Kerzen versetzt, keine verdeckt eine andere
 const on2 = (a, k = 1) => [Math.cos(a) * E.rx * k, E.cy + Math.sin(a) * E.ry * k];
-function flat2d(n) {
+export function wreathFlat(n) {
   const ell = (k) => ({ pts: Array.from({ length: 160 }, (_, i) => { const a = (i / 160) * TAU; return [Math.cos(a) * (E.rx * k), E.cy + Math.sin(a) * (E.ry * k), 0]; }), closed: true });
   const kOut = 1 + E.band / E.rx, kIn = 1 - E.band / E.rx;
   const tufts = [];
@@ -207,15 +207,18 @@ const headAz = (t) => { const x = Math.max(0, t - SPUR.wait), r = SPUR.ramp; ret
 const reach = (c) => SPUR.wait + SPUR.ramp / 2 + (CANDLE_AT[c] - A_START) / OMEGA;
 const ease5 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10));
 
-function storyBeat(n, caption) {
-  const { pts: rest, tags, f, flameStart } = wreathModel(n);
+export function wreathStoryPlan(n) {
+  const model = wreathModel(n), { pts: rest, f, flameStart } = model;
   // Band: je Kerze f Drohnen auf ihrem Viertel, optimal (Summe der Quadratwege) ihren Flammenplätzen zugeordnet
-  const band = new Array(4 * f), groupAz = new Array(4 * f);
+  const band = new Array(4 * f);
   for (let c = 0; c < 4; c++) {
     const piece = bandPiece(c, f), slots = rest.slice(flameStart + c * f, flameStart + (c + 1) * f), flat3 = (l) => Float64Array.from(l.flatMap((p) => [p[0], p[1], p[2]]));
     const a = assign(flat3(slots), flat3(piece)); // Platz i ← Bandpunkt a[i]
-    slots.forEach((_, i) => { band[c * f + i] = piece[a[i]]; groupAz[c * f + i] = Math.atan2(piece[a[i]][2], piece[a[i]][0]); });
+    slots.forEach((_, i) => { band[c * f + i] = piece[a[i]]; });
   }
+  return { model, band };
+}
+function storyBeat(caption, { model: { pts: rest, tags, f, flameStart }, band }) {
   const lit = [0, 1, 2, 3].map((c) => reach(c) - SPUR.lift + SPUR.fly), end = lit[3] + SPUR.glow;
   // Drehteller wie bisher (läuft sanft an, nur in eine Richtung), aber auf SCHWENK.plus verkleinert: am Ende rund 0,5 statt 1,3 rad
   const turn = (t) => (SCHWENK.plus * 0.16 * Math.max(0, t - 0.6) ** 2) / (1 + Math.max(0, t - 0.6));
@@ -252,8 +255,9 @@ function storyBeat(n, caption) {
 }
 
 export const builders = {
-  adventskranz2d: (n, caption) => {
-    const { pts, tags } = flat2d(n), rank = lightRank(pts);
+  adventskranz2d: async (n, caption, _version, compute) => {
+    const { pts, tags } = compute ? await compute('wreathFlat', n) : wreathFlat(n);
+    const rank = lightRank(pts);
     const colour = (tag, p) => (tag === 'aussen' || tag === 'innen' ? FIR : tag === 'spitze' ? mix(FIR, WARM, 0.15) : tag.startsWith('kerze') ? CANDLE : flameTint(Math.max(0, Math.min(1, (p[1] - 0.1) / 0.6))));
     const fy = tags.map((tag, j) => (tag.startsWith('flamme') ? pts[j][1] : 0)), fmin = {};
     tags.forEach((tag, j) => { if (tag.startsWith('flamme')) fmin[tag] = Math.min(fmin[tag] ?? Infinity, fy[j]); });
@@ -264,8 +268,8 @@ export const builders = {
     };
     return { beats: [{ pts: pts.map((p, j) => [p[0], p[1], 0, ...colour(tags[j], p)]), caption, live, shimmer: false }] };
   },
-  adventskranz3d: (n, caption) => {
-    const { pts, tags, flameStart } = wreathModel(n);
+  adventskranz3d: async (n, caption, _version, compute) => {
+    const { pts, tags, flameStart } = compute ? await compute('wreathModel', n) : wreathModel(n);
     const turn = schwenk(SCHWENK.s3); // steadyClock lässt den Schwenk sanft anlaufen und auslaufen
     const live = (b, j, t, o) => {
       const p = pts[j]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2];
@@ -277,8 +281,9 @@ export const builders = {
     const out = pts.map((p, j) => { const o = [p[0], p[1], p[2], 1]; live(null, j, 0, o); return [o[0], o[1], o[2], ...colourOf(tags[j], p)]; });
     return { beats: [{ pts: out, caption, hold: 7, live, shimmer: false }] };
   },
-  adventskranzStory: (n, caption) => {
-    const b = storyBeat(n, caption);
+  adventskranzStory: async (n, caption, _version, compute) => {
+    const plan = compute ? await compute('wreathStoryPlan', n) : wreathStoryPlan(n);
+    const b = storyBeat(caption, plan);
     return { beats: [{ pts: b.pts, caption: b.caption, hold: b.hold, live: b.live, shimmer: false, fitPts: b.fitPts }] };
   },
 };

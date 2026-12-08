@@ -441,8 +441,8 @@ const legs = (step, bend) => ({ hipL: 0.11 * step, kneeL: -0.1 * bend - 0.09 * (
 // ---------------------------------------------------------------- Fassungen ----------
 /** 3D (HORIZON): das Paar dreht sich im Walzer über den Parkettkreis, das Kleid schwingt mit Nachlauf. */
 const HOLD3D = 11;
-function firstDance3d(n, caption) {
-  const M = model(n), wz = waltz({ from: 0.4, to: 9.2, turns: 2, psi0: PSI_W });
+function firstDance3d(M, caption) {
+  const wz = waltz({ from: 0.4, to: 9.2, turns: 2, psi0: PSI_W });
   const state = (u) => {
     const bob = wz.bob(u), step = wz.step(u), pose = { ...HOLD, hands: lifted(HOLD.hands, bob), m: { ...HOLD.m, dy: bob, ...legs(step, bob / 0.022) }, f: { ...HOLD.f, dy: bob } };
     return { pose, pc: [0, 0], psi: wz.psi(u), S: wz.S(u), vy: 0 };
@@ -457,8 +457,8 @@ const ARRIVE_HOLD = 5.2, TAKE_HOLD = 4.3, WALTZ_HOLD = 10.8, DIP_HOLD = 7.5;
 /** Drehung des Paares im Walzer und im Dip: die Braut steht genau seitlich, die Figuren quer zum Publikum (dann laufen
  * Kleid und Schleier beim Drehen gleichmäßig hin und her, ohne angeschnittenen ersten Bogen) */
 const PSI_W = Math.atan2(W[2] - CH[2], W[0] - CH[0]);
-function firstDanceStory(n) {
-  const M = model(n), F = M.floor;
+function firstDanceStory(M) {
+  const F = M.floor;
   // Lichter: in den ersten Bildern ein schwacher Kranz, im Dip laufen sie von vorn aus nach hinten an
   const lampAngle = (j) => { const p = F.pts[j - (M.nb + M.nd + M.nv)]; return Math.atan2(p[0], p[2]); }; // 0 = vorn (zum Publikum)
   // Akt 1: sie kommen von hinten über das Parkett nach vorn in die Mitte; der Parkettkreis zeichnet sich
@@ -523,6 +523,6 @@ function firstDanceStory(n) {
 const add3 = ([x, z], [a, b]) => [x + a, z + b];
 
 export const builders = {
-  firstDance3d: (n, caption) => firstDance3d(n, caption),
-  firstDanceStory: (n) => firstDanceStory(n),
+  firstDance3d: async (n, caption, _version, compute) => firstDance3d(compute ? await compute('danceModel', n) : model(n), caption),
+  firstDanceStory: async (n, _caption, _version, compute) => firstDanceStory(compute ? await compute('danceModel', n) : model(n)),
 };

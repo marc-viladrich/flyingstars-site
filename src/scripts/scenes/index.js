@@ -1,6 +1,7 @@
 import { t as message } from "../../i18n/ui.mjs";
 import { prepareCatalogScene } from "./catalog.js";
 import { GROSS } from "./gross/index.js";
+import { compute } from './compute.js';
 import { once } from "./load-once.js";
 
 // Verwandte Fassungen teilen sich ein Modul. Der Bauname gilt anlassübergreifend.
@@ -98,7 +99,7 @@ export async function prepareScene(version, n) {
     name === "maskStory" && !slice ? loadDevil().then((module) => module.loadFigure()) : null,
   ]);
   return async () => {
-    const scene = await builder(n, caption, name === "maskStory" && slice ? { ...version, omitDevil: true } : version);
+    const scene = await builder(n, caption, name === "maskStory" && slice ? { ...version, omitDevil: true } : version, compute);
     if (!slice) return scene;
     const [from, to, first] = slice, beats = scene.beats.slice(from, to);
     if (first) beats[0] = { ...beats[0], caption: first() }; // Bildunterschrift in der Seitensprache (23.11.: war fest Deutsch)

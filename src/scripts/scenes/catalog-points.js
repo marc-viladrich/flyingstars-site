@@ -3,30 +3,25 @@ import { ease } from './catalog-3d/kit.js';
 
 import { analyse, resample, placeDerived, derive, prepareLines, stageSample, sparkSample, attach } from './catalog-resample.js';
 import { reserve, say } from './catalog-beat.js';
+import { load } from './catalog-assets.js';
 
 /** Neue Drohnen einer räumlichen Variante für n Drohnen, einmal je Variante und Zahl berechnet (scenes/catalog-resample.js). */
-const dense = new Map(), analysed = new Map();
-function densify(id, pts, n) {
-  const key = `${id}|${n}`;
-  if (!analysed.has(id)) analysed.set(id, analyse(pts, { flat: false })); // Linien: einmal je Variante
-  if (!dense.has(key)) { if (dense.size > 300) dense.clear(); dense.set(key, resample(pts, n, { flat: false, analysis: analysed.get(id) })); }
-  return dense.get(key);
-}
-/**
- * Flache Variante auf n Drohnen (Runde 7): gleichmäßig auf ihren sauberen Linien (public/media/katalog/linien/, aus
- * scripts/catalog-2d-lines.mjs), Farbe und Elternpunkt vom nächsten Katalogpunkt. Einmal je Variante und Zahl.
- */
-const flatCache = new Map(), prepared = new Map();
-async function flatForm(id, source, n, lines, M, spark, sparkLimit) {
-  const key = `${id}|${n}|${spark}|${sparkLimit ?? ""}`;
-  if (!flatCache.has(key)) {
-    if (!prepared.has(id)) prepared.set(id, Promise.resolve().then(() => prepareLines(M ? mapLines(lines, M) : lines)).catch((error) => { prepared.delete(id); throw error; }));
-    const L = await prepared.get(id);
-    if (flatCache.size > 300) flatCache.clear();
-    const sample = spark ? sparkSample(L, n, sparkLimit ?? source.length) : stageSample(L, n);
-    flatCache.set(key, { ...attach(sample.pts, source, L.drop), anchors: sample.anchors ?? 0, dots: sample.dots, lineParts: sample.pts.map((p) => p[3]) });
+const analysed = new Map(), prepared = new Map();
+
+/** Abtastung und Zuordnung der Katalogpunkte. Das Ergebnis enthält nur Daten für die Bewegung. */
+export async function pointGeometry({ id, n, flat, motion, spark, sparkLimit }) {
+  const [f, lines] = await Promise.all([load(id), flat ? load(id, 'linien/') : null]);
+  const round = flat && WHOLE_TURN.has(motion) ? roundingMap(f.points) : null;
+  const source = prepare(f, flat).map((p) => (round ? mapPt(round, p) : p));
+  const needle = f.groups?.needle;
+  const hub = motion === 'needle' && needle?.idx?.length ? needleHub(source, needle.idx, [needle.cx, needle.cy]) : null;
+  if (!flat) {
+    if (!analysed.has(id)) analysed.set(id, analyse(source, { flat: false }));
+    return { f, source, derived: resample(source, n, { flat: false, analysis: analysed.get(id) }), hub };
   }
-  return flatCache.get(key);
+  if (!prepared.has(id)) prepared.set(id, prepareLines(round ? mapLines(lines, round) : lines));
+  const L = prepared.get(id), sample = spark ? sparkSample(L, n, sparkLimit ?? source.length) : stageSample(L, n);
+  return { f, source, round, hub, ...attach(sample.pts, source, L.drop), anchors: sample.anchors ?? 0, dots: sample.dots, lineParts: sample.pts.map((p) => p[3]) };
 }
 /** Aktionen, die nur Lagen lesen (keine Katalogindizes): sie laufen direkt auf den abgetasteten Drohnen. */
 const BY_PLACE = new Set(['smiley', 'handschlag', 'zahnraeder', 'batterie']);
@@ -115,7 +110,7 @@ function mapLines(L, T) {
  * Bewegung eines Profils für die Punkte einer Formation (Einheitskoordinaten). Gibt live(b, j, t, o) für die ersten
  * pts.length Drohnen zurück. depthShow: ganze Form drehen (HORIZON/ODYSSEY und echte 3D-Formationen).
  */
-function profile(motion, f, pts, { body = false } = {}) {
+function profile(motion, f, pts, { body = false, needleHub = null } = {}) {
   const rank = lightRank(pts), g = f.groups ?? {};
   const lift = (j, t) => wander(rank[j], t, 5, 0.35, 0.09);
   const turnAll = (o, t) => { yaw(o, t * 0.32); pitch(o, 0.12 * Math.sin(t * 0.35)); };
@@ -140,7 +135,7 @@ function profile(motion, f, pts, { body = false } = {}) {
       // Runde 10b (Marc: „bei 3D mega nice und smooth, bei 2D sehr awkward“): Drehpunkt war das Nadelende neben der Nabe,
       // die Nadel eierte um 0,1 Bildbreiten; jetzt die Mitte des Nabenrings (needleHub). Bewegung wie in 3D
       // (catalog-3d/technik.js drehzahl: ease über 6,5 s, von der Ruhelage im Uhrzeigersinn bis rechts oben), nur die Nadel.
-      const list = g.needle?.idx ?? [], idx = new Set(list), hub = list.length ? needleHub(pts, list, [g.needle.cx, g.needle.cy]) : { cx: 0, cy: 0 };
+      const list = g.needle?.idx ?? [], idx = new Set(list), hub = needleHub ?? { cx: 0, cy: 0 };
       const tip = list.reduce((m, j) => (Math.hypot(pts[j][0] - hub.cx, pts[j][1] - hub.cy) > Math.hypot(pts[m][0] - hub.cx, pts[m][1] - hub.cy) ? j : m), list[0] ?? 0);
       const rest = Math.atan2(pts[tip][1] - hub.cy, pts[tip][0] - hub.cx), sweep = (((rest - NEEDLE_PEAK) % TAU) + TAU) % TAU;
       const angle = (t) => sweep * ease(t, 6.5), dir = pts.map((p) => Math.atan2(p[1] - hub.cy, p[0] - hub.cx));
@@ -250,23 +245,22 @@ function prepare(f, flatten) {
   return f.points.map((p) => bright(flatten ? [p[0], p[1], p[2] * 0.25, p[3], p[4], p[5]] : p));
 }
 
-export async function pointScene({ key, tier, n, caption, m, name, id, f, lines, spark, sparkLimit, catalogAction }) {
+export function pointScene({ key, tier, n, caption, m, name, geometry, spark, catalogAction }) {
   const deep = m.dimension === '3D';
-  const round = !deep && WHOLE_TURN.has(m.motion) ? roundingMap(f.points) : null;
-  const source = prepare(f, !deep).map((p) => (round ? mapPt(round, p) : p));
+  const { f, source, round, hub } = geometry;
   let front, fit, live, drawLive, hold, parents, parts, hidden = 0, own = false, anchorCount = 0, dotCount = n;
   if (deep) {
     // räumliche Formationen: Katalogpunkte behalten Platz und Index, neue Drohnen zeichnen die Linien nach (derive())
-    const derived = densify(id, source, n), order = lightRank(source);
+    const { derived } = geometry, order = lightRank(source);
     front = derived.length ? [...source, ...placeDerived(source, derived)] : source;
     fit = front;
-    live = derive(key === 'hexenkessel' ? cauldron(source) : profile(m.motion, f, source, { body: tier !== 'SPARK' || !LIGHT_ONLY.has(m.motion) }), source, derived);
+    live = derive(key === 'hexenkessel' ? cauldron(source) : profile(m.motion, f, source, { body: tier !== 'SPARK' || !LIGHT_ONLY.has(m.motion), needleHub: hub }), source, derived);
     drawLive = derive((b, j, t, o) => { o[3] *= trace(order[j], t, 2.2); }, source, derived);
   } else {
     // Runde 7 (Marc, 19.11.2026): flache Motive gleichmäßig auf sauberen Linien, Liniendichte aus der Drohnenzahl. Jede
     // Drohne bewegt sich wie ihr nächster Katalogpunkt: Profile rechnen mit der eigenen Lage und der Gruppe des Elternpunkts
     // (Räder, Nadel, Flügel drehen exakt), Aktionen mit Katalogindizes verschieben die Drohne wie ihren Elternpunkt.
-    const { pts: sampled, parent, anchors, dots, lineParts } = await flatForm(id, source, n, lines, round, spark, sparkLimit);
+    const { pts: sampled, parent, anchors, dots, lineParts } = geometry;
     anchorCount = anchors; dotCount = dots;
     const byPlace = BY_PLACE.has(key) ? catalogAction(key, f, sampled, { n, spark, lineParts }) : null;
     const action = byPlace ?? catalogAction(key, f, source);
@@ -283,7 +277,7 @@ export async function pointScene({ key, tier, n, caption, m, name, id, f, lines,
       };
     } else {
       base = sampled;
-      const own = profile(m.motion, f, source, { body: false });
+      const own = profile(m.motion, f, source, { body: false, needleHub: hub });
       live = (b, j, t, o) => own(b, parent[j], t, o);
     }
     front = base;

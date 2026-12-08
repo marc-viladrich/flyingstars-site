@@ -13,6 +13,9 @@ import { colourRuns, targetKey, selectedPoints, widenSelection, selectElement, s
 import { nearestHit, rectUnits } from "./logo-v10/pick.mjs";
 import { bindRubberBand } from "./logo-v10/rubber-band.mjs";
 import { cleanRows } from "./logo-rows.mjs";
+import { compute } from './scenes/compute.js';
+import { memoize } from './scenes/load-once.js';
+import { unpackPoints } from './scenes/point-buffer.js';
 import { DENSITIES, searchDensityParallel } from "./logo-density.mjs";
 import { isLandmark, landmarkFormation, landmarkSession, landmarkDensity, landmarkSvg } from "./logo-landmark.mjs";
 
@@ -27,29 +30,12 @@ export async function exampleFile(id) {
   return new File([await r.blob()], `${id}.svg`, { type: "image/svg+xml" });
 }
 
-let examples = null;
-/** Die Kundenlogos für n Drohnen: [{ name, pts: [[x, y], …] (y nach unten, lange Seite in [-1, 1]), n }]. */
-export async function customerLogos(n) {
-  examples ??= fetch("/media/logo-modus/kundenlogos.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).catch((error) => { examples = null; throw error; });
-  const data = await examples;
-  // nur von Hand freigegebene Bilder (ok: geprüft in 23-logo-drohnen-konverter/screens/v10-kundenlogos); je Logo das größte
-  // freigegebene Bild bis zur gewählten Zahl. Passen weniger als zwei, kommen die kleinsten freigegebenen Bilder darüber
-  // dazu, mit ihrer eigenen Zahl (die Bildunterschrift nennt sie): lieber ein ehrliches „ab 400“ als ein wackliges Logo
-  const pick = (logo, test) => { const c = [...data.counts].filter((k) => logo.steps[k]?.ok && test(k)); return c.length ? c : null; };
-  const out = [];
-  for (const logo of data.logos) { const c = pick(logo, (k) => k <= n && logo.steps[k].n <= n * 1.05); if (c) out.push({ logo, k: c.at(-1), fits: true }); }
-  if (out.length < 2) {
-    const more = [];
-    for (const logo of data.logos) { if (out.some((x) => x.logo === logo)) continue; const c = pick(logo, (k) => k > n); if (c) more.push({ logo, k: c[0], fits: false }); }
-    out.push(...more.sort((x, y) => x.k - y.k).slice(0, 4 - out.length));
-  }
-  return out.map(({ logo, k, fits }) => {
-    const s = logo.steps[k], raw = []; for (let i = 0; i < s.p.length; i += 2) raw.push({ x: s.p[i] / 1000, y: s.p[i + 1] / 1000 });
-    // dieselbe Nachbearbeitung wie bei Beispielen und eigenen Logos (logo-rows.mjs: schmale Bänder, Glättung quer zur Linie)
-    return { id: logo.id, name: logo.name, pts: cleanRows(raw).map((p) => [p.x, p.y]), n: s.n, fits };
-  });
-}
-
+/** Teilt auch den angefangenen Auftrag zwischen Zeigerkontakt und Auswahl. */
+const customerScenes = memoize(async (n) => {
+  const logos = await compute('customerLogos', n);
+  return logos.map((logo) => ({ ...logo, pts: unpackPoints(logo.pts, 2) }));
+}, 20);
+export const customerLogos = (n) => customerScenes(n, n);
 /**
  * Eine Sitzung je hochgeladener Datei. opts: { flex: 'auto'|'strict'|'medium'|'flexible', density?: Zahl }.
  * formation(n) → Punkte [{ x, y, c: [r, g, b] }] mit meta { n, wanted, over, … } (Farben schon für den Nachthimmel).

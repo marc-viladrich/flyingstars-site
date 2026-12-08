@@ -310,8 +310,10 @@ const w2role = (a, b, u) => (a === b ? a : a >= 2 || b >= 2 ? Math.max(a, b) : a
 const VIEW = { d3: 0.3, plus: 0.22 };
 const TILT = 0.09;
 
-function countdownBeat(n, caption, plus) {
-  const flips = plus ? STORY_FLIPS : new Set(), model = countdownModel(n, flips), tl = timeline(model), pose = makePose(model, tl, plus);
+export const countdownPlan = (n, plus) => countdownModel(n, plus ? STORY_FLIPS : new Set());
+
+function countdownBeat(n, caption, plus, model) {
+  const tl = timeline(model), pose = makePose(model, tl, plus);
   const hold = plus ? tl.land.at(-1) + 0.5 : tl.end, view = plus ? VIEW.plus : VIEW.d3;
   const colour = (j) => { let dig = 0; for (let k = 0; k < LABELS.length; k++) if (model.ROLE[k][j] === 0) dig++; return model.ROLE[0][j] === 2 ? TICKC : model.ROLE[0][j] === 3 ? BEZELC : dig > LABELS.length / 2 ? DIGIT : RINGC; };
   const live = (b, j, t, o) => {
@@ -366,7 +368,7 @@ function blocks(from, to, flat3, size = 72) {
   }
   return out;
 }
-function finaleBeat(n, caption, startPts) {
+export function countdownFinale(n, startPts) {
   // je Ebene (Vorzeichen von z am Ende von Akt 1) die Halbkugel derselben Seite; optimale Zuordnung je Halbkugel
   const globe = new Array(n), ray = new Array(n), groups = [[], []];
   startPts.forEach((p, j) => groups[p[2] >= 0 ? 0 : 1].push(j));
@@ -377,6 +379,9 @@ function finaleBeat(n, caption, startPts) {
     const a = blocks(ids.map((j) => startPts[j]), g, flat3, 170); ids.forEach((j, q) => { globe[j] = g[a[q]]; });
     const b = blocks(ids.map((j) => globe[j]), r, flat3); ids.forEach((j, q) => { ray[j] = r[b[q]]; });
   }
+  return { globe, ray };
+}
+function finaleBeat(caption, startPts, { globe, ray }) {
   const T1 = FOLD[0] + FOLD[1], T2 = T1 + FUSE, T3 = T2 + BLAST;
   const live = (b, j, t, o) => {
     const p = startPts[j], g = globe[j], q = ray[j], w = ease((t - FOLD[0]) / FOLD[1]), e = ease((t - T2) / BLAST);
@@ -402,14 +407,17 @@ function finaleBeat(n, caption, startPts) {
 }
 
 export const builders = {
-  countdown3d: (n, caption) => {
-    const b = countdownBeat(n, caption, false);
+  countdown3d: async (n, caption, _version, compute) => {
+    const model = compute ? await compute('countdownPlan', n, false) : countdownPlan(n, false);
+    const b = countdownBeat(n, caption, false, model);
     return { beats: [{ pts: b.pts, caption, hold: b.hold, live: b.live, shimmer: false }] };
   },
-  countdownStory: (n, caption) => {
-    const a = countdownBeat(n, message('showConfigurator.countdown.storyCount'), true);
+  countdownStory: async (n, caption, _version, compute) => {
+    const model = compute ? await compute('countdownPlan', n, true) : countdownPlan(n, true);
+    const a = countdownBeat(n, message('showConfigurator.countdown.storyCount'), true, model);
     const endPts = a.pts.map((p, j) => { const o = [p[0], p[1], p[2], 1]; a.live(p, j, a.hold, o); return [o[0], o[1], o[2], p[3], p[4], p[5]]; });
-    const fin = finaleBeat(n, message('showConfigurator.countdown.storyZero'), endPts);
+    const finale = compute ? await compute('countdownFinale', n, endPts) : countdownFinale(n, endPts);
+    const fin = finaleBeat(message('showConfigurator.countdown.storyZero'), endPts, finale);
     const group = (pts) => [part('drohnen', pts, { rigid: true })];
     return { beats: [
       // writes (wie der Baumstern, scenes/schnee.js): die Drehung der Ziffer um π ist der Inhalt. Vorder- und Hinterebene laufen

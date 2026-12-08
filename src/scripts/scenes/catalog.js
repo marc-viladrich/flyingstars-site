@@ -1,16 +1,10 @@
 import { SPARK_AB } from '../../content/catalog-spark.js';
 import catalog from '../../content/catalog-motifs.json' with { type: 'json' };
-import { bodyBuilder } from './catalog-3d/load.js';
+import { bodyBuilder, LIT_MAX } from './catalog-3d/load.js';
 import { lang } from './catalog-beat.js';
-import { once } from './load-once.js';
+import { memoize, once } from './load-once.js';
+import { compute } from './compute.js';
 
-const cache = new Map();
-/** Formation einer Variante, einmal geladen (fetch auf public/, in Node-Tests aus scripts/show-node-env.mjs). */
-function load(id, dir = '') {
-  const url = `/media/katalog/${dir}${id}.json`;
-  if (!cache.has(url)) cache.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Katalog ${dir}${id}: HTTP ${r.status}`); return r.json(); }).catch((e) => { cache.delete(url); throw e; }));
-  return cache.get(url);
-}
 export const CATALOG = catalog.motifs;
 const LINE_SOURCE = { stern: 0 };
 /** Variante, die ein Motiv bei n Drohnen zeichnet (flache Motive mit LINE_SOURCE immer aus derselben). */
@@ -39,6 +33,11 @@ export function catalogMinDrones(key) {
 const loadBody = once(() => import('./catalog-body.js'));
 const loadPoints = once(() => import('./catalog-points.js'));
 const loadActions = once(() => import('./catalog-actions.js'));
+const bodyData = memoize(async (key, n, tier) => {
+  const [geometry, { unpackBody }] = await Promise.all([compute('bodyGeometry', key, n, tier), loadBody()]);
+  return unpackBody(geometry);
+}, 40);
+const pointData = memoize((options) => compute('pointGeometry', options), 80);
 const flatActions = new Set(['smiley', 'handschlag', 'zahnraeder', 'anstossen', 'konfetti', 'batterie']);
 const noAction = () => null;
 // Runde 6 (Marc 03.12.2026: der Handschlag von früher war besser): er trägt in 2D wieder alle Drohnen wie am 20.11.; die
@@ -52,18 +51,23 @@ export async function prepareCatalogScene(key, tier, n) {
   const name = m.name[lang()] ?? m.name.de;
   const body = tier !== 'SPARK' && bodyBuilder(key);
   if (body) {
-    const [{ bodyScene }, builder] = await Promise.all([loadBody(), body()]);
-    return () => bodyScene(builder, key, tier, n, name);
+    const count = Math.min(n, LIT_MAX), stufe = tier === 'ODYSSEY' ? '3D+' : '3D';
+    const [{ bodyScene }, builder, geometry] = await Promise.all([
+      loadBody(), body(), bodyData(`${key}|${count}|${stufe}`, key, count, stufe),
+    ]);
+    return () => bodyScene(builder, geometry, tier, n, name);
   }
   const flat = m.dimension !== '3D';
   const spark = tier === 'SPARK' && flat && n >= 100;
   const v = flatVariant(key, n, tier);
   if (!v) throw new Error(`Katalogmotiv ${key}: keine Variante für ${n} Drohnen`);
-  const [{ pointScene }, f, lines, actions] = await Promise.all([
-    loadPoints(), load(v.id), flat ? load(v.id, 'linien/') : null,
+  const sparkLimit = FULL_SPARK.has(key) ? Infinity : SPARK_AB.get(key);
+  const options = { id: v.id, n, flat, motion: m.motion, spark, sparkLimit };
+  const [{ pointScene }, geometry, actions] = await Promise.all([
+    loadPoints(), pointData(`${v.id}|${n}|${flat}|${m.motion}|${spark}|${sparkLimit}`, options),
     flat && flatActions.has(key) ? loadActions() : null,
   ]);
-  return (caption) => pointScene({ key, tier, n, caption, m, name, id: v.id, f, lines, spark, sparkLimit: FULL_SPARK.has(key) ? Infinity : SPARK_AB.get(key), catalogAction: actions?.catalogAction ?? noAction });
+  return (caption) => pointScene({ key, tier, n, caption, m, name, geometry, spark, catalogAction: actions?.catalogAction ?? noAction });
 }
 
 export async function catalogScene(key, tier, n, caption) {
