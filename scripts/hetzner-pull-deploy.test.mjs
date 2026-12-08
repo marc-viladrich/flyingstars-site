@@ -63,9 +63,12 @@ test('tick.sh: baut geänderte Preview-Branches einmal, merkt Fehlschläge, entf
     await mkdir(path.join(webroot,'_site'),{recursive:true});
     git(dir,'init','--quiet','--bare',origin);
     git(dir,'init','--quiet','-b','main',dev);git(dev,'config','user.email','t@example.invalid');git(dev,'config','user.name','t');
-    await writeFile(path.join(dev,'build.txt'),'ok\n');git(dev,'add','.');git(dev,'commit','--quiet','-m','a');
+    // hetzner/old: Stand vor dem Kit, bekommt keine Preview.
+    await writeFile(path.join(dev,'build.txt'),'ok\n');git(dev,'add','.');git(dev,'commit','--quiet','-m','vor dem Kit');git(dev,'branch','hetzner/old');
+    await mkdir(path.join(dev,'deploy/hetzner/kit'),{recursive:true});await writeFile(path.join(dev,'deploy/hetzner/kit/preview-host.sh'),'');
+    git(dev,'add','.');git(dev,'commit','--quiet','-m','a');
     for(const b of ['release/x','hetzner/y','feature/z'])git(dev,'branch',b);
-    git(dev,'push','--quiet',origin,'main','release/x','hetzner/y','feature/z');
+    git(dev,'push','--quiet',origin,'main','release/x','hetzner/y','feature/z','hetzner/old');
     const builds=path.join(dir,'builds.log');
     // Test-Build: schreibt dist/ aus build.txt; „fail“ in build.txt lässt den Build scheitern.
     const build=`grep -qx ok build.txt && mkdir -p dist && cp build.txt dist/index.html && touch dist/.htaccess && git rev-parse HEAD >> '${builds}'`;
@@ -82,6 +85,8 @@ test('tick.sh: baut geänderte Preview-Branches einmal, merkt Fehlschläge, entf
     assert.match(await meta('release/x'),new RegExp(`branch=release/x\nsha=${a}`));
     assert.match(await meta('hetzner/y'),/branch=hetzner\/y/);
     assert.equal(await exists(path.join(previews,'.meta',slug('feature/z')+'.txt')),false,'Branch ohne Preview-Muster');
+    assert.equal(await exists(path.join(previews,'.meta',slug('hetzner/old')+'.txt')),false,'Branch ohne Kit');
+    assert.match(await log(),/übersprungen: hetzner\/old/);
     assert.equal(await readFile(path.join(previews,slug('release/x'),'index.html'),'utf8'),'ok\n');
     assert.equal(await built(),2);
     assert.doesNotMatch(await log(),/Produktion/,'ohne Freigabedatei kein Produktionsdeploy');
@@ -90,6 +95,7 @@ test('tick.sh: baut geänderte Preview-Branches einmal, merkt Fehlschläge, entf
 
     tick();
     assert.equal(await built(),2,'unveränderte Branches werden nicht neu gebaut');
+    assert.equal((await log()).match(/übersprungen/g).length,1,'übersprungener Stand wird nicht erneut geholt');
 
     // Neuer Commit auf release/x, der nicht baut: alter Stand bleibt, kein zweiter Versuch ohne neuen Commit.
     git(dev,'switch','--quiet','release/x');await writeFile(path.join(dev,'build.txt'),'fail\n');git(dev,'commit','--quiet','-am','b');

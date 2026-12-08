@@ -12,7 +12,7 @@
 # Previews: Branches nach den Mustern unten (Liste wie bisher preview-hetzner.yml). Gebaut wird nacheinander in
 #   einer eigenen Arbeitskopie ~/flyingstars/previews/work (blobless Klon, nicht der Host-Klon des Editors), dann
 #   per rsync --link-dest nach _previews/.r/… und per preview-host.sh umgeschaltet. Previews, deren Branch es auf
-#   GitHub nicht mehr gibt, werden entfernt.
+#   GitHub nicht mehr gibt, werden entfernt. Branches ohne deploy/hetzner/kit (ältere Stände) werden übersprungen.
 # Ein Stand, dessen Build scheiterte, wird erst mit einem neuen Commit (oder --retry) erneut versucht.
 # Läufe sind über flock serialisiert. Ein Aufruf, der die Sperre nicht bekommt, hinterlässt eine Markierung; der
 # laufende Durchgang macht dann noch einen Abgleich (kein Push geht verloren, auch nicht während eines Builds).
@@ -65,7 +65,7 @@ write_status() {
 const fs=require('fs'),path=require('path');const [dir,out]=process.argv.slice(2);
 const read=f=>{try{return fs.readFileSync(path.join(dir,f),'utf8').trim();}catch{return null;}};
 const targets={};
-for(const f of fs.readdirSync(dir)){const m=/^(.+)\.(ok|failed|error|at|branch)$/.exec(f);if(!m)continue;(targets[m[1]]??={})[m[2]]=read(f);}
+for(const f of fs.readdirSync(dir)){const m=/^(.+)\.(ok|failed|skipped|error|at|branch)$/.exec(f);if(!m)continue;(targets[m[1]]??={})[m[2]]=read(f);}
 const status={updated:new Date().toISOString(),targets};
 fs.writeFileSync(out+'.tmp',JSON.stringify(status,null,2)+'\n');fs.renameSync(out+'.tmp',out);
 NODE
@@ -80,6 +80,7 @@ remote_heads() {
 
 should_build() { # <ziel> <sha> <aktueller sha>
   [ "$2" = "$3" ] && return 1
+  [ "$(cat "$run/state/$1.skipped" 2>/dev/null)" = "$2" ] && return 1
   if [ "$retry" = 0 ] && [ "$(cat "$run/state/$1.failed" 2>/dev/null)" = "$2" ]; then return 1; fi
   return 0
 }
@@ -103,7 +104,7 @@ preview_env() { # minimale Umgebung für npm/astro (keine AFE_*-Variablen des Ed
   env -i PATH="$PATH" HOME="$HOME" LANG="${LANG:-C.UTF-8}" TMPDIR="${TMPDIR:-/tmp}" \
     SITE_URL="$preview_origin" MEDIA_HOST="${MEDIA_HOST:-}" PUBLIC_FORM_ENDPOINT="${PUBLIC_FORM_ENDPOINT:-}" \
     PUBLIC_GA_ID="${PUBLIC_GA_ID:-}" PUBLIC_GOOGLE_ADS_ID="${PUBLIC_GOOGLE_ADS_ID:-}" PUBLIC_GOOGLE_ADS_LABEL="${PUBLIC_GOOGLE_ADS_LABEL:-}" \
-    FLYINGSTARS_IMAGE_CACHE_DIR="$base/previews/astro-cache" "$@"
+    ASTRO_TELEMETRY_DISABLED=1 FLYINGSTARS_IMAGE_CACHE_DIR="$base/previews/astro-cache" "$@"
 }
 build_preview() { # <branch> <sha> <slug>; Ergebnis in $work/dist, gebauter Commit in $built (Branch kann weiter sein)
   if [ ! -d "$work/.git" ]; then
@@ -111,6 +112,8 @@ build_preview() { # <branch> <sha> <slug>; Ergebnis in $work/dist, gebauter Comm
   fi
   git -C "$work" fetch --quiet --no-tags origin "+refs/heads/$1:refs/fs/$3" || return 1
   built=$(git -C "$work" rev-parse "refs/fs/$3") || return 1
+  # Nur Branches, die die Hetzner-Auslieferung schon enthalten (wie bisher: Previews greifen erst mit dem Kit).
+  git -C "$work" cat-file -e "$built:deploy/hetzner/kit/preview-host.sh" 2>/dev/null || return 2
   git -C "$work" checkout --quiet --force --detach "$built" || return 1
   git -C "$work" clean -qffdx -e /node_modules || return 1
   # Nur für Tests (scripts/hetzner-pull-deploy.test.mjs): eigener Build-Befehl statt npm ci + astro build.
@@ -129,10 +132,14 @@ build_preview() { # <branch> <sha> <slug>; Ergebnis in $work/dist, gebauter Comm
 }
 deploy_preview() { # <branch> <sha> <slug>
   start=$(date +%s)
-  say "Preview $3: $1 $2 bauen"
-  if ! build_preview "$1" "$2" "$3"; then
+  say "Preview $3: $1 $2 holen und bauen"
+  if build_preview "$1" "$2" "$3"; then rc=0; else rc=$?; fi
+  if [ "$rc" = 2 ]; then
+    printf '%s\n' "$built" > "$run/state/preview-$3.skipped"; say "Preview $3 übersprungen: $1 $built enthält deploy/hetzner/kit noch nicht"; return 0
+  elif [ "$rc" != 0 ]; then
     record "preview-$3" failed "$2" "Build fehlgeschlagen (Log $log)"; say "FEHLER Preview $3 ($1 $2), alter Stand bleibt"; return 0
   fi
+  rm -f "$run/state/preview-$3.skipped"
   plan=$(sh "$kit/preview-host.sh" prepare "$3" 2>>"$log") || { say "FEHLER prepare $3"; return 0; }
   incoming=$(printf '%s\n' "$plan" | sed -n 's/^INCOMING=//p')
   links=$(printf '%s\n' "$plan" | sed -n 's/^LINKDEST=/--link-dest=/p' | tr '\n' ' ')

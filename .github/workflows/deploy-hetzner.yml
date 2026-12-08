@@ -1,6 +1,7 @@
 name: Hetzner deploy
-# Wie deploy-cloudflare.yml: jeder Stand auf main, ohne vorgeschaltete CI; der Host baut selbst und schaltet nur
-# nach erfolgreichem Build um.
+# Pull-Deploy: GitHub hat keinen Zugang zum Host. Dieser Lauf sendet nur ein signiertes Signal an den Deploy-Hook;
+# der Host holt main selbst aus dem öffentlichen Repository, baut und schaltet nur nach erfolgreichem Build um
+# (deploy/hetzner/kit/tick.sh, docs/deployment.md). Wie deploy-cloudflare.yml ohne vorgeschaltete CI.
 on:
   push:
     branches: [main]
@@ -8,46 +9,22 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: hetzner-production
+  group: hetzner-signal-production
   cancel-in-progress: false
 jobs:
-  deploy:
-    # Aus, bis main die Hetzner-.htaccess enthält: Repository-Variable HETZNER_DEPLOY=on schaltet den Deploy ein.
-    # Host: www59.your-server.de, SSH-Port 222 (Secret DEPLOY_PORT), Pfade in ~/.config/flyingstars/deploy-config.sh.
+  signal:
+    # HETZNER_DEPLOY=on: main-Pushes melden sich sofort. Ob der Host Produktion überhaupt automatisch deployt, entscheidet
+    # die Datei ~/flyingstars/config/production-auto-deploy auf dem Host (ohne sie bleibt der Abgleich für main aus).
     if: vars.HETZNER_DEPLOY == 'on'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment: production
+    timeout-minutes: 5
     steps:
-      - name: SSH-Deploy-Hook ausführen
+      - uses: actions/checkout@v6
+        with: { sparse-checkout: deploy/hetzner }
+      - name: Host benachrichtigen
         env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          DEPLOY_SHA: ${{ github.sha }}
-        shell: bash
+          DEPLOY_HOOK_SECRET: ${{ secrets.DEPLOY_HOOK_SECRET }}
+          DEPLOY_HOOK_URL: ${{ vars.DEPLOY_HOOK_URL }}
         run: |
-          set -euo pipefail
-          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_PATH; do
-            test -n "${!name}" || { echo "::error::$name fehlt"; exit 1; }
-          done
-          sshdir=$(mktemp -d)
-          trap 'rm -rf "$sshdir"' EXIT
-          printf '%s\n' "$DEPLOY_SSH_KEY" > "$sshdir/key"
-          # Einträge der Form [www59.your-server.de]:222 (ssh-keyscan -p 222), unabhängig geprüft.
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$sshdir/known_hosts"
-          chmod 600 "$sshdir/key" "$sshdir/known_hosts"
-          # Quote the remote path as one shell argument; no secret values are logged.
-          quoted_path=$(printf '%s' "$DEPLOY_PATH" | sed "s/'/'\\\\''/g")
-          ssh -p "${DEPLOY_PORT:-222}" -i "$sshdir/key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$sshdir/known_hosts" \
-            "$DEPLOY_USER@$DEPLOY_HOST" "sh -s -- '$quoted_path' '$DEPLOY_SHA'" <<'REMOTE'
-          set -eu
-          cd "$1"
-          # Private shell config sets the same paths/origins/restart as the konsoleH app.
-          . "$HOME/.config/flyingstars/deploy-config.sh"
-          export DEPLOY_EXPECTED_MAIN="$2"
-          node editor/deploy/host-update.mjs
-          REMOTE
+          sh deploy/hetzner/signal-host.sh
+          echo "Signal an den Host gesendet (${GITHUB_SHA:0:7}). Der Host baut selbst; Protokoll: ~/flyingstars/logs/tick.log." >> "$GITHUB_STEP_SUMMARY"
