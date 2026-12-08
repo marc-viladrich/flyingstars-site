@@ -91,7 +91,7 @@ sections:
       - occasion: agenturen
         title: Wir fliegen, damit ihr glänzt
         text: Stecht bei eurem Pitch mit einer Werbemaßnahme hervor, die bisher kaum eine Agentur bieten kann – und fast garantiert in der Presse landet.
-        image: { src: "https://flyingstars-relaunch.vercel.app/media/projekte/ford.jpg", alt: Ford-Schriftzug aus Drohnen über dem Werksgelände in Köln, width: 1600, height: 900 }
+        image: { src: "/media/wordpress/43f7b8eb562fb87d455f35c8c08f5e3147295c11aeb4d5222dafbd42b19fae83.jpg", alt: Ford-Schriftzug aus Drohnen über dem Werksgelände in Köln, width: 1600, height: 900 }
         facts: [ {"_key":"k_dbe87518b0de611daea8","value":"20+ Referenzen als Anbieter im Hintergrund"}, {"_key":"k_1ed7d18fd84211270b81","value":"Provisionen in vierstelliger Höhe möglich"}, {"_key":"k_472e026516f5c4ec5417","value":"Wir unterschreiben auf Wunsch NDAs"} ]
         cta: { label: Für Agenturen }
         _key: k_a03e52c907d2cd5b020d
@@ -105,7 +105,7 @@ sections:
       - occasion: konzerte-festivals
         title: Die Aufführung eures Lebens
         text: Perfekt abgestimmt auf die Musik entsteht ein spektakuläres Gesamtkunstwerk, das eure Besucher:innen mitreißt.
-        image: { src: "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders.jpg", alt: "Schriftzug Bokkenrijders aus Drohnen über der Freilichtbühne in Maastricht, Publikum im Vordergrund", width: 1600, height: 900 }
+        image: { src: "/media/wordpress/e65248ae4cd50b6209b82920a3eb4c9cd9bb990675a6e52968e4f596a40c0eae.jpg", alt: "Schriftzug Bokkenrijders aus Drohnen über der Freilichtbühne in Maastricht, Publikum im Vordergrund", width: 1600, height: 900 }
         facts: [ {"_key":"k_1fae717b431538abda93","value":"Erfahrung aus 25+ Musicals, Konzerten und Festivals"}, {"_key":"k_56527763d1e0988969c3","value":"Kurzfristige Vorbereitung in unter zwei Wochen möglich"}, {"_key":"k_8c5fc6d6807dba5a897d","value":"Koordination mit Bühnentechnik und Musiker:innen"} ]
         cta: { label: "Für Konzerte & Festivals" }
         _key: k_d47a8ce2e40175c20824

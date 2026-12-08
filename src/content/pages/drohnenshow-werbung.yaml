@@ -16,7 +16,7 @@ sections:
     videoLabel: Ford Explorer · Köln
     # Standbild aus dem Ford-Video (Bild 03 der Fallstudie: aufsteigende Drohnen), damit Rahmenbeschriftung und Bild dasselbe Projekt zeigen
     poster:
-      src: https://flyingstars-relaunch.vercel.app/media/projekte/ford/03.jpg
+      src: /media/wordpress/5f70b8893d5cbb52b84b92819c476fb039e60296ba708ee11e4b8971fe9543a1.jpg
       alt: Blaue Drohnen steigen über dem Ford-Werksgelände in Köln auf
       width: 1280
       height: 720

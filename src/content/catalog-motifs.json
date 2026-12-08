@@ -38,7 +38,7 @@
  },
  "source": {
   "title": "FlyingStars-Motivkatalog",
-  "url": "https://flyingstars-katalog-web.vercel.app/",
+  "url": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L41",
   "snapshot": "2026-11-05",
   "note": "Eingebetteter Katalogstand, Punkte gezählt; Auswahl ist ein Vorschlag an FlyingStars, keine Flugfreigabe."
  },
@@ -534,7 +534,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/konfetti-100.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L537"
     },
     {
      "id": "m-cef98ff37d5b9b24",
@@ -2024,7 +2024,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/discokugel-100.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2027"
     }
    ]
   },
@@ -2047,7 +2047,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/blume2.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2050"
     }
    ]
   },
@@ -2070,7 +2070,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/blume1.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2073"
     }
    ]
   },
@@ -2095,7 +2095,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/biene.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2098"
     }
    ]
   },
@@ -2120,7 +2120,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/marienkaefer.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2123"
     }
    ]
   },
@@ -2143,7 +2143,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/roboter.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2146"
     }
    ]
   },
@@ -2166,7 +2166,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/schraube.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2169"
     }
    ]
   },
@@ -2189,7 +2189,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/zahnraeder.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2192"
     }
    ]
   },
@@ -2214,7 +2214,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/lkw.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2217"
     }
    ]
   },
@@ -2239,7 +2239,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/bagger.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2242"
     }
    ]
   },
@@ -2264,7 +2264,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/feuerwehrauto-100.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2267"
     }
    ]
   },
@@ -2287,7 +2287,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/foerderturm-100.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2290"
     }
    ]
   },
@@ -2312,7 +2312,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/basketball.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2315"
     }
    ]
   },
@@ -2337,7 +2337,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/amor-100.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2340"
     }
    ]
   },
@@ -2362,7 +2362,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/jubilaeum-1150.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2365"
     }
    ]
   },
@@ -2385,7 +2385,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/kind-150.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2388"
     }
    ]
   },
@@ -2410,7 +2410,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/sparschwein-100.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2413"
     }
    ]
   },
@@ -2433,7 +2433,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/superheldin-150.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2436"
     }
    ]
   },
@@ -2458,7 +2458,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/torte-150.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2461"
     }
    ]
   },
@@ -2484,7 +2484,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/robbe-150.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2487"
     }
    ]
   },
@@ -2509,7 +2509,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/anker-150.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2512"
     }
    ]
   },
@@ -2534,7 +2534,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/autoscooter-100.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2537"
     }
    ]
   },
@@ -2559,7 +2559,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/leuchtturm-150.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2562"
     }
    ]
   },
@@ -2584,7 +2584,7 @@
      "declared": 150,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/micro-150.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2587"
     }
    ]
   },
@@ -2607,7 +2607,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/lotusblume-100.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2610"
     }
    ]
   },
@@ -2630,7 +2630,7 @@
      "declared": 100,
      "depth": 0,
      "clip": false,
-     "fromImage": "https://flyingstars-katalog-web.vercel.app/images/sonne.jpg"
+     "fromImage": "https://github.com/marc-viladrich/flyingstars-site/blob/8bf0e8c9e1df3915b0a87293fa3fa6f9369d8c65/src/content/catalog-motifs.json#L2633"
     }
    ]
   }

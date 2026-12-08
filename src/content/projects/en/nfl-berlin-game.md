@@ -92,7 +92,7 @@
         "title": "A team comes to Germany",
         "text": "The show tells the journey of the Colts: from the horseshoe logo to the outlines of Indiana and a plane to Germany, plus the flags of the USA and Germany.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/01.jpg",
+          "src": "/media/wordpress/cc83e971c91341ee73592b710fa4fc63ad6c066408a95027c0b0f916303ea67c.jpg",
           "alt": "The Colts horseshoe",
           "caption": "The Colts horseshoe"
         },
@@ -103,7 +103,7 @@
         "title": "The Olympiastadion as a stage",
         "text": "We flew above the Olympiastadion, where the Berlin Game took place. The stadium itself also appears in the show as a drone formation.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/05.jpg",
+          "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",
           "alt": "The Olympic Stadium",
           "caption": "The Olympic Stadium"
         },
@@ -114,7 +114,7 @@
         "title": "Two permits instead of one",
         "text": "Drones near an NFL game need approval from the NFL Security Department as well as the aviation permit. We handled both.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/04.jpg",
+          "src": "/media/wordpress/f394c4c1d8de7302ea971cd6541d0b07f6f83cec8c3b0962495adc34fdf8167f.jpg",
           "alt": "Shield over the stadium",
           "caption": "Shield over the stadium"
         },
@@ -125,7 +125,7 @@
         "title": "Not our first NFL project",
         "text": "Already in January 2024 we announced the Carolina Panthers as host of the Munich Game with 250 drones over the Munich Olympic Lake.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/03.jpg",
+          "src": "/media/wordpress/46d4e583b0546760a605e81644fd516bdb633aaf1659c352ad7a6c4cbc68397a.jpg",
           "alt": "The NFL Shield",
           "caption": "The NFL Shield"
         },
@@ -143,37 +143,37 @@
     },
     "gallery": [
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/01.jpg",
+        "src": "/media/wordpress/cc83e971c91341ee73592b710fa4fc63ad6c066408a95027c0b0f916303ea67c.jpg",
         "alt": "The Colts horseshoe, NFL Berlin Game",
         "caption": "The Colts horseshoe",
         "_key": "k_50c52314d7ad61a8e48a"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/02.jpg",
+        "src": "/media/wordpress/d4e979cc7bb865cd00cc370165851d86ae421b212dcf58ae1e13f180929dca53.jpg",
         "alt": "Berlin Game 2025, NFL Berlin Game",
         "caption": "Berlin Game 2025",
         "_key": "k_47d2b0fe5017db58e26f"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/03.jpg",
+        "src": "/media/wordpress/46d4e583b0546760a605e81644fd516bdb633aaf1659c352ad7a6c4cbc68397a.jpg",
         "alt": "The NFL shield, NFL Berlin Game",
         "caption": "The NFL Shield",
         "_key": "k_4d7b34f1ad2192c30dee"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/04.jpg",
+        "src": "/media/wordpress/f394c4c1d8de7302ea971cd6541d0b07f6f83cec8c3b0962495adc34fdf8167f.jpg",
         "alt": "Shield above the stadium, NFL Berlin Game",
         "caption": "Shield over the stadium",
         "_key": "k_2ec936e436f29ce28df7"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/05.jpg",
+        "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",
         "alt": "The Olympiastadion, NFL Berlin Game",
         "caption": "The Olympic Stadium",
         "_key": "k_6bf2223609796ee75f0c"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/06.jpg",
+        "src": "/media/wordpress/55de99871c0940ad771733aa16fba5eacb98e985432870582bc7324442146744.jpg",
         "alt": "The catch, NFL Berlin Game",
         "caption": "The catch",
         "_key": "k_00bc659c97c3f8596b55"
@@ -288,7 +288,7 @@
   },
   "summary": "The Colts horseshoe above the Olympiastadion. Sport · Berlin.",
   "cover": {
-    "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl.jpg",
+    "src": "/media/wordpress/7918762312b4b049c7499b005366737a08b465e40cd750af30e414952fdcccd8.jpg",
     "alt": "NFL Berlin Game drone show by FlyingStars",
     "width": 1600,
     "height": 900
@@ -296,12 +296,12 @@
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "c652ce28d3768a06a01ce225d4a1e60a91f48ac8dccbe4af4c587680936e2381",
+  "translationSourceHash": "c30f591267e5c996f47f7487ae8df66e77c2be21e4f5b2d6b32a1fd767a9cf08",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "c652ce28d3768a06a01ce225d4a1e60a91f48ac8dccbe4af4c587680936e2381",
+    "sourceFingerprint": "c30f591267e5c996f47f7487ae8df66e77c2be21e4f5b2d6b32a1fd767a9cf08",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -315,7 +315,7 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "be55940153e9c423848f5e1ef2d90bdb08c93fd4552311b12c935a439d930c5f",
+        "sourceFingerprint": "98425084121bbe10da5441fece0e3ef9c557be5e219b3bec2bf03bcf10245f77",
         "targetFingerprint": "400b70ed68d4f17d0f04e09481ad751e33be7c4e6f8a4b912cab6840911e94dc",
         "status": "reviewed"
       },
@@ -387,73 +387,73 @@
       },
       {
         "address": "/showcase/gallery/@k_00bc659c97c3f8596b55/alt",
-        "sourceFingerprint": "7ddd5d74e74e997aa4e70cdbb633b81c7776b5d02a9b4ae6d2ee61a38692f17f",
+        "sourceFingerprint": "903e63ac4377a0656bfaf83df3e85cbf640b1e5e575fdeb30afb4f774771cc4f",
         "targetFingerprint": "4b8507f5f6ac400d24ddc6dbd726556bf974a9e3f1fc4f7227f15e2d2a64ed69",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_00bc659c97c3f8596b55/caption",
-        "sourceFingerprint": "4cea27a37084d67adf0a6c50129cf4181c40cc8d499fcc2b8ff8fa7b4afc1d71",
+        "sourceFingerprint": "e18c539cd1513288bb468bbdc8394978ef7c0976ce57aebd8ee6af8376fa9535",
         "targetFingerprint": "74a864a2cd7067497426529644c79c7ae46cd04f38b530bc0ffed4b29d9085f2",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_2ec936e436f29ce28df7/alt",
-        "sourceFingerprint": "74773ca0f3b2fbd9dc1158d377fdd5aa32bb812dbb5a815e9aa9dbd58693f337",
+        "sourceFingerprint": "2d769d66fe993788cbb0c854c593a865015646e8367271bbee32de51740ee39a",
         "targetFingerprint": "29b6c047f9a119ee9ae1010a7b57e2fe60553785d4a00f3d88ac99d65572bb69",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_2ec936e436f29ce28df7/caption",
-        "sourceFingerprint": "2a8e78177148489310c3420587ca5ac03349dc539c95ba5f75f92b677ad11281",
+        "sourceFingerprint": "edc500c796b27c47a42f81fbaf3a0f168a82284869dab82cae4e4d05e599004a",
         "targetFingerprint": "1022fb2150595ce51cbb3f03990684a727762fdcefbbf91aa0eb5ec11b7161d0",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_47d2b0fe5017db58e26f/alt",
-        "sourceFingerprint": "b4dfd608ca9681990263a05a0378a663eb6900ae9c80a93a8c7b0278642cc63c",
+        "sourceFingerprint": "e7c7a56afcc3287b2ca2f680c59e45b5a415bb47583ba01f55f67b0eaa15aed2",
         "targetFingerprint": "d96afa345c9b662ac04aabcdc1066d3fece5236ed5ac29c03e91b268dd279852",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_47d2b0fe5017db58e26f/caption",
-        "sourceFingerprint": "1a1cf00e466b5085a8ca916fbc067a927809efb7ae5e821d7e81ee8083bec3de",
+        "sourceFingerprint": "044298bd929415d2f6c31e0a6c96aa24b6194cfdeeb2e32681161d3be41ee3f4",
         "targetFingerprint": "810353c62a5cb08b30e643fc93d2a9c6c8b2c069fb09d574d0f303e77ab6f9ad",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_4d7b34f1ad2192c30dee/alt",
-        "sourceFingerprint": "26aca9f765d6f87cb4299d1be5bdc0d7aefc6f18de262ae5220ae1b5e7b8f558",
+        "sourceFingerprint": "d1706e1cc8dc0c5e7af8fa6af3002d39dbbcb519c53c8ac82b6fcf792a0e9077",
         "targetFingerprint": "715424a6293a3efce5bb87cbaf799dffd21233dfe3231a60bbdd45d609bbcf83",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_4d7b34f1ad2192c30dee/caption",
-        "sourceFingerprint": "0780bad95332d6fd3ebd95f9d8811865a27feddd0dfc28c3885b17dd8d784873",
+        "sourceFingerprint": "9b824c50d7408eca642b41ed149902f23168a3f410ec70303418c3a9c844034b",
         "targetFingerprint": "ecda94dd25120c0afedae97e9b373a0d3753f57b2c193964582db3a4f10f6c56",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_50c52314d7ad61a8e48a/alt",
-        "sourceFingerprint": "50fbfa26d8045f6bcae097ba3ff999d7cc631e0b68d4ff116d000e90b19e77e3",
+        "sourceFingerprint": "f861e7fb9f066c2269a2909425724f24357cc842ba912473fe4b81af4c6ecab3",
         "targetFingerprint": "322ff78bff62df54d283f8b1824a2e24be0ccd065b8b4bb6c41d862670684763",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_50c52314d7ad61a8e48a/caption",
-        "sourceFingerprint": "bcd98c465d5cee5b7eee94931020ddea143011a6ad7a85fb71979fd8c819d0fc",
+        "sourceFingerprint": "519ccec4b5503d16864227fb838ded6f235463c4da3186915ae341459133be08",
         "targetFingerprint": "b403d7a035c3785fe5bfb2737f857256598df57981ad083367f48be6836347a1",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_6bf2223609796ee75f0c/alt",
-        "sourceFingerprint": "697a7bafeb450f5f5f884ef312786f23c9b7d81fc118e6de400c1bc67c0f6bc5",
+        "sourceFingerprint": "6b5403e7ee00b4b8652beb400afe9ceedf5f1d8b0c34a40012cbc351eaf1c800",
         "targetFingerprint": "246510aea056a101fe250965474ec5387652206a0351446d91b32ccbf344b40e",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_6bf2223609796ee75f0c/caption",
-        "sourceFingerprint": "77dbf2b5bab09d8c12c549a622e544dcd965925cbb5422bf0b6bd1b8e32dc25f",
+        "sourceFingerprint": "36645729d6d01b76d63fb34c029926f61240f230ea72eb4ceb79e84a4bd72a4a",
         "targetFingerprint": "38937ae6cec37377eacb894cb296f21e46218863aa7f90c5c5bd59f25523e061",
         "status": "reviewed"
       },
@@ -627,13 +627,13 @@
       },
       {
         "address": "/showcase/story/@k_5044b030b580416229ab/image/alt",
-        "sourceFingerprint": "dbecfe0b7b4204ff1d0757759cda6f8401515b44b70a89cca3bd3d94c724637a",
+        "sourceFingerprint": "7dced24dab9b2d29f12d0c942b49f5386f1e5cc53c061c4032004aafeea85e57",
         "targetFingerprint": "b403d7a035c3785fe5bfb2737f857256598df57981ad083367f48be6836347a1",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_5044b030b580416229ab/image/caption",
-        "sourceFingerprint": "48eae5d9ef3d17bb1fdccfce155e2a98299c6f42e64800c0108ee8d135986f52",
+        "sourceFingerprint": "c41780d807459ae581bf55e941df6042d9afc52a9a44769627a4dfc7b24d8fb4",
         "targetFingerprint": "b403d7a035c3785fe5bfb2737f857256598df57981ad083367f48be6836347a1",
         "status": "reviewed"
       },
@@ -657,13 +657,13 @@
       },
       {
         "address": "/showcase/story/@k_67816117a9bda0ace750/image/alt",
-        "sourceFingerprint": "9d7ac986a8bbbf1506d34b9011bc392cdfe3bffa444b3b5ed826f1c086b9d341",
+        "sourceFingerprint": "fb0ae8029d0b4bf53e608c14be2bf8659edd04fa7f984d4c534ba084369f21cb",
         "targetFingerprint": "ecda94dd25120c0afedae97e9b373a0d3753f57b2c193964582db3a4f10f6c56",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_67816117a9bda0ace750/image/caption",
-        "sourceFingerprint": "865662ebb7602b9db064b20d10c314cd747c178e9f86336b77f52bf4a994dd64",
+        "sourceFingerprint": "39daa780d7b1cfe4a8b28feef3f508d89f1e2926d69449fc72fa52081b26044a",
         "targetFingerprint": "ecda94dd25120c0afedae97e9b373a0d3753f57b2c193964582db3a4f10f6c56",
         "status": "reviewed"
       },
@@ -687,13 +687,13 @@
       },
       {
         "address": "/showcase/story/@k_9b14a51dc666b1d1f3f2/image/alt",
-        "sourceFingerprint": "05211ab152352be00b6c373ec2668611aa0f872e7f8543ff6c024b6503db85f5",
+        "sourceFingerprint": "738ff63bbd251e4eb73a9e677aca573a5a722e9734b8f060c3eb852900dcbbc7",
         "targetFingerprint": "1022fb2150595ce51cbb3f03990684a727762fdcefbbf91aa0eb5ec11b7161d0",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_9b14a51dc666b1d1f3f2/image/caption",
-        "sourceFingerprint": "eb4033b0dea72cccc2e9f9edc9ba3982093619cc39b39995709d5b158f76dfc1",
+        "sourceFingerprint": "84066035d92601f1c6befa690ebaa9804de0165a580d10015de74211b15f7d52",
         "targetFingerprint": "1022fb2150595ce51cbb3f03990684a727762fdcefbbf91aa0eb5ec11b7161d0",
         "status": "reviewed"
       },
@@ -717,13 +717,13 @@
       },
       {
         "address": "/showcase/story/@k_d14aa4875a785d7c6b52/image/alt",
-        "sourceFingerprint": "17fe8028f999ec9e292b862eb38c61708d67a7ce02b9dc36c53dbdca603e8147",
+        "sourceFingerprint": "a5f78a7cac93d1b29a3113ad0202e58a37432c4e57679c035b5e6280fb35d2d2",
         "targetFingerprint": "38937ae6cec37377eacb894cb296f21e46218863aa7f90c5c5bd59f25523e061",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_d14aa4875a785d7c6b52/image/caption",
-        "sourceFingerprint": "3d684df4ef0d37a50a468c9f3c207a83f26280508c76a618b6d3d0793611a7d9",
+        "sourceFingerprint": "fc63af182d1e14566a2cfc451b21b7af24749074650db41649157c002f74c275",
         "targetFingerprint": "38937ae6cec37377eacb894cb296f21e46218863aa7f90c5c5bd59f25523e061",
         "status": "reviewed"
       },
