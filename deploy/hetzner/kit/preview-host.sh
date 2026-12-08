@@ -3,9 +3,11 @@
 # oder auf dem Host als `sh ~/flyingstars/deploy-kit/preview-host.sh <befehl> …`.
 #   prepare  <slug>                          → gibt INCOMING=<ordner> und LINKDEST=<ordner> (je Zeile) aus
 #   activate <slug> <incoming> <branch> <sha> [pr]  → schaltet <slug> atomar auf den hochgeladenen Ordner
-#   remove   <slug>                          → entfernt die Preview samt Release-Ordner
+#   remove   <slug> [branch]                 → entfernt die Preview samt Release-Ordner
 #   index                                    → schreibt die Übersicht _previews/index.html neu
-# Fasst nur Dateien unter _previews/ an.
+# Fasst nur Dateien unter _previews/ an. Alle Befehle laufen nacheinander (flock auf .meta/lock), auch wenn mehrere
+# Workflow-Läufe gleichzeitig ankommen. prepare räumt abgebrochene Uploads auf (nicht verlinkt, älter als 1 Tag);
+# activate und remove entfernen auch Previews desselben Branches unter einem älteren Namen (Slug-Schema bis 08.12.2026).
 set -eu
 umask 002
 [ -f "$HOME/.config/flyingstars/deploy-config.sh" ] && . "$HOME/.config/flyingstars/deploy-config.sh"
@@ -21,6 +23,38 @@ current_release() { # absoluter Ordner, auf den <slug> zeigt, oder leer
   target=$(readlink "$root/$1")
   case "$target" in .r/"$1"-*) [ -d "$root/$target" ] && printf '%s\n' "$root/$target" ;; esac
   return 0
+}
+# Release-Ordner, auf die gerade ein Slug zeigt (je Zeile).
+linked_releases() {
+  for link in "$root"/*; do
+    [ -L "$link" ] || continue
+    case "$(readlink "$link")" in .r/*) printf '%s\n' "$root/$(readlink "$link")" ;; esac
+  done
+}
+# Abgebrochene Uploads: Ordner unter .r/, auf die kein Slug zeigt und die seit über einem Tag unverändert sind.
+cleanup_incoming() {
+  linked=$(linked_releases)
+  find "$root/.r" -mindepth 1 -maxdepth 1 -type d -mmin +1440 | while IFS= read -r dir; do
+    printf '%s\n' "$linked" | grep -Fqx "$dir" && continue
+    case "$dir" in "$root/.r/"?*) rm -rf "$dir" && echo "Abgebrochenen Upload entfernt: $(basename "$dir")" >&2 ;; esac
+  done
+}
+remove_slug() { # <slug>
+  previous=$(current_release "$1")
+  rm -f "$root/$1" "$root/.meta/$1.txt"
+  [ -n "$previous" ] && rm -rf "$previous"
+  return 0
+}
+# Previews desselben Branches unter einem anderen Slug (älteres Namensschema) entfernen.
+remove_other_slugs() { # <slug> <branch>
+  [ -n "$2" ] || return 0
+  for meta in "$root"/.meta/*.txt; do
+    [ -f "$meta" ] || continue
+    other=$(basename "$meta" .txt)
+    [ "$other" != "$1" ] && [ "$(sed -n 's/^branch=//p' "$meta")" = "$2" ] || continue
+    printf '%s' "$other" | grep -Eq '^[a-z0-9][a-z0-9-]{0,62}$' || continue
+    remove_slug "$other"; echo "Preview unter altem Namen entfernt: $other"
+  done
 }
 html() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g'; }
 
@@ -48,9 +82,13 @@ write_index() {
 }
 
 command=${1:-}
+# Ein Befehl zur Zeit: Symlinks, .meta und index.html werden nie von zwei Läufen gleichzeitig geschrieben.
+exec 9>>"$root/.meta/lock"
+flock -w 300 9 || { echo "Preview-Sperre nicht frei (300 s)" >&2; exit 1; }
 case "$command" in
   prepare)
     check_slug "$2"
+    cleanup_incoming
     incoming="$root/.r/$2-$(date +%Y%m%d%H%M%S)-$$"
     mkdir "$incoming"
     printf 'INCOMING=%s\n' "$incoming"
@@ -68,13 +106,13 @@ case "$command" in
     mv -fT "$root/.$2.next" "$root/$2"
     printf 'branch=%s\nsha=%s\ndate=%s\npr=%s\n' "$branch" "$sha" "$(date '+%d.%m.%Y %H:%M')" "$pr" > "$root/.meta/$2.txt"
     [ -n "$previous" ] && [ "$previous" != "$incoming" ] && rm -rf "$previous"
+    remove_other_slugs "$2" "$branch"
     write_index
     echo "Preview aktiv: $2 → $(basename "$incoming")" ;;
   remove)
     check_slug "$2"
-    previous=$(current_release "$2")
-    rm -f "$root/$2" "$root/.meta/$2.txt"
-    [ -n "$previous" ] && rm -rf "$previous"
+    remove_slug "$2"
+    remove_other_slugs "$2" "${3:-}"
     write_index
     echo "Preview entfernt: $2" ;;
   index) write_index ;;

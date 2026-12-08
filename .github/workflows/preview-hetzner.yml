@@ -29,20 +29,49 @@ on:
         default: deploy
         type: choice
         options: [deploy, remove]
+# Sicherheit: kein pull_request_target. PRs aus Forks bekommen keine Secrets und werden unten ausgeschlossen; Previews
+# bauen nur Branches dieses Repositorys, also nur Personen mit Schreibrecht. Preview-Code läuft unter demselben
+# Hosting-Konto wie die Produktion (bewusster, dokumentierter Kompromiss, docs/deployment.md).
 permissions:
   contents: read
-concurrency:
-  group: hetzner-preview-${{ github.event_name == 'delete' && github.event.ref || github.head_ref || inputs.branch || github.ref_name }}
-  cancel-in-progress: true
 env:
   PREVIEW_ORIGIN: https://preview.flyingstars.art
 jobs:
+  # Branch und eindeutiger Preview-Name (deploy/hetzner/kit/preview-slug.sh); der Name ist zugleich die
+  # Concurrency-Gruppe von deploy und remove, damit zwei Läufe nie gleichzeitig dieselbe Preview umschalten.
+  target:
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      branch: ${{ steps.target.outputs.branch }}
+      slug: ${{ steps.target.outputs.slug }}
+      ref: ${{ steps.target.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: pipeline, sparse-checkout: deploy/hetzner }
+      - name: Branch und Preview-Name
+        id: target
+        env:
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.event_name == 'delete' && github.event.ref || inputs.branch || github.ref_name }}
+          SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || '' }}
+        run: |
+          slug=$(sh pipeline/deploy/hetzner/kit/preview-slug.sh "$BRANCH")
+          printf '%s' "$slug" | grep -Eq '^[a-z0-9][a-z0-9-]{0,62}$' || { echo "::error::Kein gültiger Preview-Name aus $BRANCH"; exit 1; }
+          { echo "branch=$BRANCH"; echo "slug=$slug"; echo "ref=${SHA:-$BRANCH}"; } >> "$GITHUB_OUTPUT"
+
   deploy:
+    needs: target
     if: >-
       (github.event_name == 'push') ||
       (github.event_name == 'workflow_dispatch' && inputs.action == 'deploy') ||
       (github.event_name == 'pull_request' && github.event.action != 'closed' &&
        github.event.pull_request.head.repo.full_name == github.repository)
+    concurrency:
+      group: hetzner-preview-${{ needs.target.outputs.slug }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -50,20 +79,11 @@ jobs:
       packages: read # privates Editor-Paket über GITHUB_TOKEN
       pull-requests: write
     steps:
-      - name: Branch und Preview-Name
-        id: target
-        env:
-          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || inputs.branch || github.ref_name }}
-          SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || '' }}
-        run: |
-          slug=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-63 | sed -E 's/-+$//')
-          printf '%s' "$slug" | grep -Eq '^[a-z0-9][a-z0-9-]{0,62}$' && [ "$slug" != none ] || { echo "::error::Kein gültiger Preview-Name aus $BRANCH"; exit 1; }
-          { echo "branch=$BRANCH"; echo "slug=$slug"; echo "ref=${SHA:-$BRANCH}"; } >> "$GITHUB_OUTPUT"
       # Hilfsskripte immer aus dem Stand dieses Workflows, auch wenn ein älterer Branch gebaut wird.
       - uses: actions/checkout@v6
         with: { path: pipeline, sparse-checkout: deploy/hetzner }
       - uses: actions/checkout@v6
-        with: { path: site, ref: '${{ steps.target.outputs.ref }}' }
+        with: { path: site, ref: '${{ needs.target.outputs.ref }}' }
       - uses: actions/setup-node@v6
         with:
           node-version-file: site/.nvmrc
@@ -105,8 +125,8 @@ jobs:
           chmod 600 ~/.ssh/config
       - name: Hochladen und umschalten
         env:
-          SLUG: ${{ steps.target.outputs.slug }}
-          BRANCH: ${{ steps.target.outputs.branch }}
+          SLUG: ${{ needs.target.outputs.slug }}
+          BRANCH: ${{ needs.target.outputs.branch }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
@@ -144,25 +164,21 @@ jobs:
             else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
 
   remove:
+    needs: target
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.action == 'remove') ||
       (github.event_name == 'delete' && github.event.ref_type == 'branch') ||
       (github.event_name == 'pull_request' && github.event.action == 'closed' &&
        github.event.pull_request.head.repo.full_name == github.repository)
+    concurrency:
+      group: hetzner-preview-${{ needs.target.outputs.slug }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
     steps:
-      - name: Preview-Name
-        id: target
-        env:
-          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.event_name == 'delete' && github.event.ref || inputs.branch || github.ref_name }}
-        run: |
-          slug=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-63 | sed -E 's/-+$//')
-          printf '%s' "$slug" | grep -Eq '^[a-z0-9][a-z0-9-]{0,62}$' && [ "$slug" != none ] || { echo "::error::Kein gültiger Preview-Name aus $BRANCH"; exit 1; }
-          { echo "branch=$BRANCH"; echo "slug=$slug"; } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
         with: { path: pipeline, sparse-checkout: deploy/hetzner }
       - name: SSH zum Host
@@ -175,12 +191,13 @@ jobs:
         run: *ssh-setup
       - name: Preview entfernen
         env:
-          SLUG: ${{ steps.target.outputs.slug }}
+          SLUG: ${{ needs.target.outputs.slug }}
+          BRANCH: ${{ needs.target.outputs.branch }}
         run: |
           set -euo pipefail
           script=pipeline/deploy/hetzner/kit/preview-host.sh
           if [ ! -f "$script" ]; then echo "::notice::$script fehlt in diesem Stand (vor dem Merge nach main), nichts entfernt"; exit 0; fi
-          ssh deploy "sh -s -- remove '$SLUG'" < "$script"
+          ssh deploy "sh -s -- remove '$SLUG' '${BRANCH//\'/}'" < "$script"
           echo "Hetzner-Preview \`$SLUG\` entfernt." >> "$GITHUB_STEP_SUMMARY"
       - name: PR-Kommentar aktualisieren
         if: github.event_name == 'pull_request'

@@ -40,6 +40,16 @@ async function startApache(t) {
   // Wie die echten Apps: eigene Rewrite-Regeln (HTTPS-Umleitung) ersetzen die des Front-Controllers.
   await writeFile(path.join(webroot,'apps','intern','.htaccess'),'Options -Indexes\nRewriteEngine On\nRewriteCond %{HTTPS} off\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]\n');
   await writeFile(path.join(webroot,'apps','intern','intern.css'),'body{}');
+  // Preview-Router mit einer Preview „demo“ (Release-.htaccess wie in Produktion).
+  const previews=path.join(webroot,'_previews'), demo=path.join(previews,'.r','demo-1');
+  await mkdir(path.join(demo,'_astro'),{recursive:true});await mkdir(path.join(previews,'.meta'));
+  const router=(await readFile(path.join(kit,'previews.htaccess'),'utf8')).replaceAll('@HOSTRE@','preview\\.flyingstars\\.art').replaceAll('@BASE@','/').replaceAll('@TARGET@','').replaceAll('@DIR@',previews);
+  await writeFile(path.join(previews,'.htaccess'),router);
+  await writeFile(path.join(previews,'index.html'),'<!doctype html><title>Previews</title>');
+  await copyFile(path.join(root,'public/.htaccess'),path.join(demo,'.htaccess'));
+  await writeFile(path.join(demo,'index.html'),'<!doctype html><title>Demo</title>');
+  await writeFile(path.join(demo,'_astro','app.AbCdEf12.js'),'1');
+  await symlink('.r/demo-1',path.join(previews,'demo'));
   const port=await freePort();
   const required=['mpm_event','unixd','authz_core','dir','headers','rewrite','mime'];
   const vhost=(name,docroot)=>`<VirtualHost 127.0.0.1:${port}>\nServerName ${name}\nDocumentRoot "${docroot}"\n</VirtualHost>`;
@@ -128,4 +138,16 @@ test('/apps/… nur über die App-Subdomains: Hauptdomain und www gesperrt, Subd
   const subApps=await request(apache.port,'intern.flyingstars.art','/apps/');
   assert.equal(subApps.status,301);assert.equal(subApps.headers.location,'https://intern.flyingstars.art/apps/');
   assert.equal((await request(apache.port,'flyingstars.art','/appsx')).status,404);
+});
+
+test('Previews: keine Antwort wird gecacht, auch keine Assets mit Hash',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  const entry=await request(apache.port,'preview.flyingstars.art','/__branch/demo/');
+  assert.equal(entry.status,302);assert.match(String(entry.headers['set-cookie']),/fsb=demo/);
+  for(const [target,cookie,status] of [['/','fsb=demo',200],['/_astro/app.AbCdEf12.js','fsb=demo',200],['/index.html','fsb=demo',200],['/',undefined,200],['/fehlt/','fsb=demo',404]]) {
+    const res=await request(apache.port,'preview.flyingstars.art',target,cookie?{Cookie:cookie}:{});
+    assert.equal(res.status,status,target);
+    assert.equal(res.headers['cache-control'],'private, no-store',target+' '+cookie);
+  }
+  assert.match((await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo'})).body,/Demo/);
 });
