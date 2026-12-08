@@ -23,10 +23,11 @@ test('multipart reaches the SMTP sender as real attachment; duplicates/unknown f
  const calls=[];
  const post=contactPost(async (config, site, mail) => { calls.push(mail); });
  const data=()=>{const f=new FormData();for(const [k,v] of Object.entries({name:'Test',email:'test@example.test',anlass:'unternehmen'}))f.set(k,v);f.set('logo-original',file(svg));return f;};
- const send=f=>post({request:new Request('https://site.test/api/contact',{method:'POST',body:f,headers:{accept:'application/json'}}),env:{SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'test-user', SMTP_PASS: 'test-pass', CONTACT_TO:'in@example.test',CONTACT_FROM:'out@example.test'}});
- assert.equal((await send(data())).status,200);assert.equal(calls[0].attachments.length,1);
+ // FormData vorher serialisieren: bricht der Endpoint einen FormData-Strom ab, meldet undici sonst nachträglich "ReadableStream is already closed".
+ const send=async f=>{const r=new Response(f);return post({request:new Request('https://site.test/api/contact',{method:'POST',body:await r.arrayBuffer(),headers:{accept:'application/json','content-type':r.headers.get('content-type')}}),env:{SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'test-user', SMTP_PASS: 'test-pass', CONTACT_TO:'in@example.test',CONTACT_FROM:'out@example.test'}});};
+ assert.equal((await send(data())).status,200);assert.equal(calls[0].attachments.length,1);const sent=calls.length;
  for(const kind of ['duplicate','unknown','fake','large']) { const f=data();if(kind==='duplicate')f.append('logo-original',file(svg));if(kind==='unknown')f.set('unknown',file(svg));if(kind==='fake')f.set('logo-original',new File(['fake'],'x.png',{type:'image/png'}));if(kind==='large')f.set('logo-original',new File([new Uint8Array(LOGO_BODY_LIMIT)],'x.png',{type:'image/png'}));assert.ok((await send(f)).status>=400); }
- assert.equal(calls.length,1);
+ assert.equal(calls.length,sent);
 });
 test('PNG/JPEG/WebP signatures, dimensions and preview type are checked', async () => {
  const {default:sharp}=await import('sharp');

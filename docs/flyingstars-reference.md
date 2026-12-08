@@ -12,7 +12,7 @@ Der Preisrechner übernimmt die Preisregeln der Referenz aus gemeinsamen Paketda
 
 ## Bewusste Anpassungen
 
-Videos starten auf Klick. Das hält das bestehende 1-MB-Budget für den ersten Seitenaufruf ein. Die feste Medienregistrierung in `src/lib/videos.ts` und `functions/api/media.ts` streamt nur die fünf bekannten Kundenvideos über dieselbe Origin und unterstützt Range-Anfragen. Kundendateien bleiben außerhalb von Git; Astro erzeugt lokale optimierte Bildvarianten beim Build. Fonts werden einschließlich Lizenz lokal ausgeliefert. Formationsdaten der Referenz liegen als lokale JSON-Dateien vor und laden auf den Case-Seiten erst beim Annähern an die Darstellung.
+Videos starten auf Klick. Das hält das bestehende 1-MB-Budget für den ersten Seitenaufruf ein. Die feste Medienregistrierung in `src/lib/videos.ts` zeigt nur auf lokale Kundenvideos unter `public/media/video/` (seit 08.12.2026 auch die vier früheren Proxy-Originale); `functions/api/media.ts` leitet alte Proxy-Links nur noch um. Kundendateien bleiben außerhalb von Git; Astro erzeugt lokale optimierte Bildvarianten beim Build. Fonts werden einschließlich Lizenz lokal ausgeliefert. Formationsdaten der Referenz liegen als lokale JSON-Dateien vor und laden auf den Case-Seiten erst beim Annähern an die Darstellung.
 
 Die deutschen Inhalte sind vorhanden. EN/NL und mehrere Legal-/Anlasslinks der Referenz waren `#`-Platzhalter. Die Umsetzung bietet echte Anfrage- und Seitenlinks; Sprachversionen werden erst nach Übersetzung ergänzt. Rechtliche Seiten verweisen auf die bestehende FlyingStars-Website und benötigen vor einer endgültigen Domain-Veröffentlichung die vom Kunden freigegebenen Texte.
 

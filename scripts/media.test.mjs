@@ -2,18 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {onRequestGet} from '../functions/api/media.ts';
 
-test('Video proxy uses a fixed source, preserves ranges and does not follow redirects',async()=>{
+// Seit dem Hetzner-Umzug (08.12.2026) liegen alle Originale im Repo. Die Pages Function bleibt bis zum Abschalten von
+// Cloudflare nur für alte Links (/api/media?asset=…) stehen und leitet auf die statische Datei um, ohne Netzabruf.
+test('Alte Proxy-Links leiten auf die lokale Datei um, ohne Netzabruf',async()=>{
  const original=globalThis.fetch;
- globalThis.fetch=async(url,options)=>{
-  assert.equal(url,'https://flyingstars-relaunch.vercel.app/media/projekte/nfl.mp4');
-  assert.equal(options.redirect,'manual');
-  assert.equal(options.headers.get('range'),'bytes=0-31');
-  return new Response(new Uint8Array(32),{status:206,headers:{'content-range':'bytes 0-31/804593','content-length':'32','accept-ranges':'bytes'}});
- };
+ globalThis.fetch=async()=>{throw new Error('Kein Netzabruf erwartet');};
  try {
-  const response=await onRequestGet({request:new Request('https://site.test/api/media?asset=nfl',{headers:{range:'bytes=0-31'}})});
-  assert.equal(response.status,206);assert.equal(response.headers.get('content-type'),'video/mp4');
-  assert.equal(response.headers.get('content-range'),'bytes 0-31/804593');assert.equal((await response.arrayBuffer()).byteLength,32);
+  for(const asset of ['bokkenrijders','nfl','ford','puma']){
+   const response=await onRequestGet({request:new Request('https://site.test/api/media?asset='+asset,{headers:{range:'bytes=0-31'}})});
+   assert.equal(response.status,308);
+   assert.equal(response.headers.get('location'),`https://site.test/media/video/${asset}-v1.mp4`);
+  }
  }finally{globalThis.fetch=original;}
 });
 test('Unknown media keys cannot trigger a remote request',async()=>{
@@ -21,14 +20,5 @@ test('Unknown media keys cannot trigger a remote request',async()=>{
  globalThis.fetch=async()=>{throw new Error('Unknown source was fetched');};
  try {
   for(const asset of ['https://attacker.test/file','__proto__','missing']) assert.equal((await onRequestGet({request:new Request('https://site.test/api/media?asset='+encodeURIComponent(asset))})).status,404);
- }finally{globalThis.fetch=original;}
-});
-test('Redirects and upstream failures produce a controlled unavailable response',async()=>{
- const original=globalThis.fetch;
- try {
-  for(const fail of [async()=>new Response(null,{status:302,headers:{location:'https://attacker.test'}}),async()=>{throw new Error('Network unavailable');}]){
-   globalThis.fetch=fail;
-   assert.equal((await onRequestGet({request:new Request('https://site.test/api/media?asset=nfl')})).status,502);
-  }
  }finally{globalThis.fetch=original;}
 });

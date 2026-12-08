@@ -7,7 +7,7 @@ import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../../sr
 import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
-import { teamMail, confirmationMail, sourceMail, teamSubject, SOURCE_LABEL, MAIL_ASSETS } from '../../src/server/contact-mails.mjs';
+import { teamMail, confirmationMail, sourceMail, teamSubject, SOURCE_LABEL, MAIL_ASSETS, EXTRA_LABEL } from '../../src/server/contact-mails.mjs';
 import { SHOW_ARTS, artMin, showBudget, type ShowArt } from '../../src/content/show-packages.ts';
 import { money } from '../../src/lib/price-core.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
@@ -116,7 +116,9 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
 
   const name = get('name'), email = get('email'), message = get('message');
   const extra: Record<string, string> = Object.fromEntries(EXTRA_FIELDS.map((key) => [key, get(key)]));
-  const extras = form.getAll('extras').map((value) => String(value).trim()).filter(Boolean);
+  // Mehrere Extras kommen als wiederholtes Feld (ohne JavaScript) oder kommagetrennt in einem Feld (Formularskript seit
+  // 08.12.2026: PHP auf Hetzner sieht bei multipart/form-data nur den letzten Wert eines wiederholten Felds).
+  const extras = form.getAll('extras').flatMap((value) => String(value).split(',')).map((value) => value.trim()).filter(Boolean);
   if (extras.length > INQUIRY_LIMITS.extras || extras.some((value) => !/^[a-z]+(-[a-z]+)*$/.test(value) || value.length > INQUIRY_LIMITS.extraId)) return fail(400, 'contactAPI.extras');
   if (!name || !email || (!message && !extra.anlass)) return fail(400, 'contactAPI.required');
   if (Object.values(extra).some((value) => value.length > INQUIRY_LIMITS.extra || CONTROL.test(value))) return fail(400, 'contactAPI.additional');
@@ -154,7 +156,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
 
   const de = createTranslator('de'), t = reply.t;
   const artLabel = (tr: Translate) => (extra.art ? (extra.art === 'offen' ? tr('mail.confirm.dateOpen') : tr(`preise.artName.${extra.art}`)) : extra.paket && extra.paket !== 'offen' ? `Paket ${extra.paket}` : '');
-  const extrasFor = (tr: Translate) => extraIds.map((id) => (EXTRA_LABEL[id] ? tr(EXTRA_LABEL[id]) : id[0].toUpperCase() + id.slice(1)));
+  const extrasFor = (tr: Translate) => extraIds.map((id) => (Object.hasOwn(EXTRA_LABEL, id) ? tr(EXTRA_LABEL[id as keyof typeof EXTRA_LABEL]) : id[0].toUpperCase() + id.slice(1)));
   // Leere Drohnen-/Budgetfelder zeigt das Formular mit Vorschlägen (Platzhalter) aus der Konfigurator-Logik; die Mails
   // nennen dieselben Werte, gekennzeichnet als Vorschlag bzw. Richtpreis (Marc, 03.12.2026).
   const art = (SHOW_ARTS as string[]).includes(extra.art) ? extra.art as ShowArt : undefined;
@@ -249,10 +251,6 @@ function uploadedLogoName(form: FormData): string[] {
   return name ? [name] : [];
 }
 
-const EXTRA_LABEL: Record<string, string> = {
-  // film: „Foto- & Videomaterial“ überall gleich (Marc, 03.12.2026 abends: einheitlich, nicht „Aftermovie“, nicht „Rohaufnahmen“)
-  film: 'packageDetails.rawFootage', behoerden: 'packageDetails.authorityLiaison', kontrollzone: 'packageDetails.nearAirports', schweiz: 'packageDetails.switzerland', international: 'packageDetails.international',
-};
 
 async function source(reply: Reply, env: Env, form: FormData, send: Deliver): Promise<Response> {
   const fail = (status: number, key: string) => problem(reply, status, reply.t(key));
