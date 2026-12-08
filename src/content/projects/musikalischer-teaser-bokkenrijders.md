@@ -20,7 +20,7 @@
   },
   "summary": "{{project.bokkenrijders-musical-2026.drones}} Drohnen spielen im Musical mit. Musical · Maastricht.",
   "cover": {
-    "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders.jpg",
+    "src": "/media/wordpress/e65248ae4cd50b6209b82920a3eb4c9cd9bb990675a6e52968e4f596a40c0eae.jpg",
     "alt": "Bokkenrijders – Drohnenshow von FlyingStars",
     "width": 1600,
     "height": 900
@@ -120,7 +120,7 @@
         "title": "Reiter, die durch die Luft fliegen",
         "text": "Der Legende nach ritten die Bokkenrijders auf Ziegenböcken durch die Nacht, vom Teufel gesandt. Drinnen hätte man das mit Hologrammen erzählt. Unter freiem Himmel suchten Produzent Servé Hermans und Produktionsleiterin Roos Aerts nach etwas Größerem und kamen zu uns nach Gelsenkirchen.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/03.jpg",
+          "src": "/media/wordpress/75acaeffd06fecf26e4971359a6ee431f0d92171ad4f77986e6d8628a536a2ba.jpg",
           "alt": "Der Teufel",
           "caption": "Der Teufel"
         },
@@ -132,7 +132,7 @@
         "title": "Ein QR-Code als Finale",
         "text": "Am {{project.musikalischer-teaser-bokkenrijders.date.long}} stiegen {{project.musikalischer-teaser-bokkenrijders.drones}} Drohnen über der Locatie Geusselt auf: der Schriftzug BOKKENRIJDERS, der Teufel, drei mystische Reiter, ein Sternenhimmel. Zum Schluss ein riesiger QR-Code, der direkt zum Ticketverkauf führte.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/06.jpg",
+          "src": "/media/wordpress/0efb3a2d24da507ce7f37f906f37d61730bbbf814be9f5c1c3dca6e7c797edd3.jpg",
           "alt": "Finale über der Bühne",
           "caption": "Finale über der Bühne"
         },
@@ -144,7 +144,7 @@
         "title": "Die Drohnen gehören zum Finale",
         "text": "Im Juni 2026 flogen wir {{project.bokkenrijders-musical-2026.shows}} Aufführungen mit je {{project.bokkenrijders-musical-2026.drones}} Drohnen. Nach der Hinrichtung der Hauptfigur erscheint ihr Totenkopf mit Zylinder am Himmel. Er weint Blut, das zu einem schlagenden Herzen wird. Funken werden zum Sternenhimmel, am Ende blickt der Teufel ins Publikum.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/01.jpg",
+          "src": "/media/wordpress/8d5ff38409c4ea3b2840b32b8d5203ed9222b0ffe7130425a3e7a0c0716e1932.jpg",
           "alt": "Totenkopf mit Zylinder",
           "caption": "Totenkopf mit Zylinder"
         },
@@ -156,7 +156,7 @@
         "title": "Flughafen, Hotel, zwei Autobahnen",
         "text": "Alles direkt nebenan, dazu kaum Erfahrungswerte für so eine Show in den Niederlanden. Geflogen wird erst bei Dunkelheit und wenn der Flughafen geschlossen ist. Wir fliegen bis Windstärke 5, bei stärkerem Wind oder Starkregen bleiben die Drohnen am Boden.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/02.jpg",
+          "src": "/media/wordpress/e123f4b3fecb844ee200168c2716829c1c319c7dd118f7cd9e0544049bbdd60a.jpg",
           "alt": "Das Publikum zückt die Handys",
           "caption": "Das Publikum zückt die Handys"
         },
@@ -175,37 +175,37 @@
     },
     "gallery": [
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/01.jpg",
+        "src": "/media/wordpress/8d5ff38409c4ea3b2840b32b8d5203ed9222b0ffe7130425a3e7a0c0716e1932.jpg",
         "alt": "Totenkopf mit Zylinder – Bokkenrijders",
         "caption": "Totenkopf mit Zylinder",
         "_key": "k_e692df385b900f15dec9"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/02.jpg",
+        "src": "/media/wordpress/e123f4b3fecb844ee200168c2716829c1c319c7dd118f7cd9e0544049bbdd60a.jpg",
         "alt": "Das Publikum zückt die Handys – Bokkenrijders",
         "caption": "Das Publikum zückt die Handys",
         "_key": "k_b096c5761f6b371c0b92"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/03.jpg",
+        "src": "/media/wordpress/75acaeffd06fecf26e4971359a6ee431f0d92171ad4f77986e6d8628a536a2ba.jpg",
         "alt": "Der Teufel – Bokkenrijders",
         "caption": "Der Teufel",
         "_key": "k_60066346b794e6c0c11d"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/04.jpg",
+        "src": "/media/wordpress/5026a2a5686a36d451e3de4fb0662de0cd3851bc0477234a225738a8a4eadf21.jpg",
         "alt": "Das Herz – Bokkenrijders",
         "caption": "Das Herz",
         "_key": "k_8c88e701a5f0e870e0b4"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/05.jpg",
+        "src": "/media/wordpress/27f1a4c3f8abe6700d0d45eb9059c3a9fad88b2011e74f3a89b4e6059775db53.jpg",
         "alt": "Flammen über dem Gelände – Bokkenrijders",
         "caption": "Flammen über dem Gelände",
         "_key": "k_0ec32d3712258a20de76"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders/06.jpg",
+        "src": "/media/wordpress/0efb3a2d24da507ce7f37f906f37d61730bbbf814be9f5c1c3dca6e7c797edd3.jpg",
         "alt": "Finale über der Bühne – Bokkenrijders",
         "caption": "Finale über der Bühne",
         "_key": "k_ce1faaf9e6ec3773c80a"
