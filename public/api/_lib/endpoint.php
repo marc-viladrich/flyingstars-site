@@ -20,6 +20,8 @@ const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen',
 const CONTROL = '/[\x{0}-\x{1f}\x{7f}]/u';
 const FOLLOW_UP_MAX_AGE = 24 * 60 * 60 * 1000;
 const DEFAULT_CONFIG = '/usr/home/gbg9jya/flyingstars/config/contact.php';
+/** Hetzner-Vorschauen (docs/deployment.md → Previews). Ihre Releases liegen unter _previews/ in der Webroot. */
+const PREVIEW_HOST = 'preview.flyingstars.art';
 
 final class Response
 {
@@ -478,18 +480,45 @@ function turnstile_verify(string $secret, string $token): ?array
     return $status >= 200 && $status < 300 ? $result : ['success' => false];
 }
 
-/** Konfiguration außerhalb des Webroots: PHP-Datei, die ein Array mit den Namen der Cloudflare-Variablen zurückgibt. */
-function config_path(): string
+/**
+ * Konfiguration außerhalb des Webroots: PHP-Datei, die ein Array mit den Namen der Cloudflare-Variablen zurückgibt.
+ * Previews (Host preview.flyingstars.art oder ein Release unter _previews/) lesen eine eigene Datei daneben
+ * (contact.php → contact.preview.php), nie die der Produktion. docs/hetzner-kontaktformular.md → Konfiguration.
+ * $server/$root nur für Tests; sonst die laufende Anfrage und die Dokumentwurzel dieses Releases.
+ */
+function config_path(?array $server = null, ?string $root = null): string
 {
-    return getenv('FS_CONTACT_CONFIG') ?: DEFAULT_CONFIG;
+    $path = getenv('FS_CONTACT_CONFIG') ?: DEFAULT_CONFIG;
+    return is_preview($server ?? $_SERVER, $root ?? dirname(__DIR__, 2)) ? preview_config_path($path) : $path;
 }
 
-function load_config(): array
+function preview_config_path(string $path): string
 {
-    $path = config_path();
+    return (str_ends_with($path, '.php') ? substr($path, 0, -4) : $path) . '.preview.php';
+}
+
+/** Vorschau, wenn der Host die Preview-Domain ist oder dieses Release unter _previews/ liegt (__DIR__ ist ohne Symlinks). */
+function is_preview(array $server, string $root): bool
+{
+    $host = strtolower(trim((string) ($server['HTTP_HOST'] ?? $server['SERVER_NAME'] ?? '')));
+    $host = rtrim((string) preg_replace('/:\d+$/', '', $host), '.');
+    return $host === PREVIEW_HOST || str_contains(str_replace('\\', '/', $root) . '/', '/_previews/');
+}
+
+/**
+ * Previews laufen immer im Testmodus: Bestätigungen gehen an CONTACT_TO der Preview-Datei, nie an eine eingetippte
+ * Adresse. Fehlt die Preview-Datei, bleibt das Formular dort unkonfiguriert (state: not-configured), es geht keine Mail raus.
+ */
+function load_config(?array $server = null, ?string $root = null): array
+{
+    $server ??= $_SERVER;
+    $root ??= dirname(__DIR__, 2);
+    $path = config_path($server, $root);
     if (!is_file($path)) return [];
     $config = (static fn () => include $path)();
-    return is_array($config) ? $config : [];
+    if (!is_array($config)) return [];
+    if (is_preview($server, $root)) $config['CONTACT_TEST_MODE'] = 'true';
+    return $config;
 }
 
 /** Optionale SMTP-Mitschrift zur Fehlersuche (SMTP_TRANSCRIPT = Datei außerhalb des Webroots). Ohne Zugangsdaten und

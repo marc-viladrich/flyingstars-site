@@ -20,6 +20,8 @@ Die Mailbilder (`media/mail/*.png|gif`) liest der Endpoint aus dem ausgelieferte
 
 Datei `/usr/home/gbg9jya/flyingstars/config/contact.php` (Modus 600, außerhalb des Webroots; anderer Pfad über die Umgebungsvariable `FS_CONTACT_CONFIG`). Sie gibt ein Array mit denselben Namen wie die Variablen im Pages-Projekt zurück: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_FROM`, `CONTACT_TO`, `CONTACT_BCC`, `CONTACT_TEST_MODE`, `CONTACT_TEST_COPY`, `SITE_NAME`, `TURNSTILE_SECRET`, `CONTACT_SIGNING_KEY`, dazu optional `SMTP_TRANSCRIPT` (Mitschrift zur Fehlersuche, siehe Vorlage), `CONTACT_RATE_DIR` und `CONTACT_TRUSTED_PROXIES` (Rate-Limit, unten). Fehlt die Datei oder ein Pflichtwert, antwortet der Endpoint wie auf Cloudflare mit `state: 'not-configured'`.
 
+**Produktion und Previews getrennt (seit 08.12.2026):** Previews lesen `/usr/home/gbg9jya/flyingstars/config/contact.preview.php` (gleicher Ordner und Aufbau, Modus 600; bei `FS_CONTACT_CONFIG` entsprechend `<name>.preview.php`). Preview heißt: Host `preview.flyingstars.art` oder das Release liegt unter `_previews/` (`is_preview()` in `endpoint.php`). Previews laufen immer im Testmodus (`CONTACT_TEST_MODE` wird dort auf `true` gesetzt, Bestätigungen gehen an `CONTACT_TO` der Preview-Datei, nie an eine eingetippte Adresse). Fehlt `contact.preview.php`, antwortet das Formular der Preview mit `state: 'not-configured'` und verschickt nichts; die Produktionsdatei liest eine Preview nie. Das Rate-Limit teilen sich beide (`contact-rate`). Test: `scripts/contact-config.test.mjs`.
+
 Werte aus gopass, nie über die Kommandozeile ausgeben:
 
 - SMTP heute: FlyingStars' IONOS-Postfach `kunden/flyingstars/ionos-smtp/wordpress-bestand/*` (smtp.ionos.de, 587).
@@ -54,4 +56,16 @@ Echter Versand auf dem Host am 08.12.2026: Endpoint, Bibliotheken und Mailbilder
 
 Der erste echte HTTP-Aufruf folgt mit dem ersten Release, das `api/contact.php` enthält (Umschreibung `/api/contact` → `/api/contact.php` in der Release-`.htaccess`).
 
-**Stand der Host-Konfiguration nach dem Test:** Testmodus, `CONTACT_TO` = Marc, Turnstile-Testschlüssel. Vor dem Launch `CONTACT_TO`, `CONTACT_TEST_MODE` und `TURNSTILE_SECRET` auf die echten Werte setzen.
+**Stand der Host-Konfiguration (08.12.2026):** `contact.php` und `contact.preview.php` sind identisch: Testmodus, `CONTACT_TO` = Marc, Turnstile-Testschlüssel. `contact.preview.php` bleibt so.
+
+**Zum Launch nur in `contact.php` ändern** (Werte aus gopass, nie auf der Kommandozeile ausgeben):
+
+| Schlüssel | heute | Launch |
+| --- | --- | --- |
+| `CONTACT_TEST_MODE` | `'true'` | `'false'` |
+| `CONTACT_TO` | Marc | Anfrage-Postfach von FlyingStars |
+| `TURNSTILE_SECRET` | Testschlüssel `1x0000000000000000000000000000000AA` | `kunden/flyingstars/turnstile/TURNSTILE_SECRET` |
+| `CONTACT_TEST_COPY` | ggf. gesetzt | leeren (wirkt nur im Testmodus) |
+| `CONTACT_BCC` | prüfen | gewünschte Blindkopie oder leer |
+
+`SMTP_*`, `CONTACT_FROM`, `SITE_NAME` und `CONTACT_SIGNING_KEY` bleiben. Danach eine echte Anfrage auf `flyingstars.art` und eine auf der Preview schicken: Produktion ohne `[Test FlyingStars-Formular]` im Betreff an FlyingStars, Preview mit Kennzeichen an Marc.

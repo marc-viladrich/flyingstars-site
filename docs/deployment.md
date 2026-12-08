@@ -86,7 +86,7 @@ Stand 08.12.2026. Konto `gbg9jya` auf `www59.your-server.de` (IP 213.133.104.59)
 /usr/home/gbg9jya/flyingstars/site          Host-Klon (content/draft), für Apache gesperrt
 /usr/home/gbg9jya/flyingstars/state         AFE_STATE_DIR (runtime-public/<hash>/ mit Quelle und Build je Deploy)
 /usr/home/gbg9jya/flyingstars/deploy-kit    Kopie von deploy/hetzner/kit (setup-host.sh)
-/usr/home/gbg9jya/flyingstars/config        deploy-hook-secret, production-auto-deploy (Schalter), contact.php (700)
+/usr/home/gbg9jya/flyingstars/config        deploy-hook-secret, production-auto-deploy (Schalter), contact.php + contact.preview.php (600)
 /usr/home/gbg9jya/flyingstars/run           tick.lock, pending, status.json, state/ (Pull-Deploy)
 /usr/home/gbg9jya/flyingstars/previews      work/ (Arbeitskopie für Preview-Builds), astro-cache/
 /usr/home/gbg9jya/flyingstars/logs          tick.log (+ .1 … .5)
