@@ -212,7 +212,10 @@ function reelParts(reel, { art = null, zoom = ZOOM } = {}) {
     const occasion = OCCASIONS.find((o) => o.id === r0.occasion), motif = r0.motif && occasion?.motifs.find((m) => m.id === r0.motif);
     // Runde 9 (Einstufung 3D/3D+, Konfigurator-Agent): ein 3D+-Motiv hat keine HORIZON-Fassung mehr; seine einzelne 3D-Szene
     // steht als eigenes Motiv davor (of: Motiv-ID), z. B. der Herztunnel
-    const ownOf = () => occasion?.motifs.find((m) => m.of === r0.motif)?.tiers.ODYSSEY;
+    // Fehlt einem Motiv die 3D+-Fassung, weil eine Geschichte desselben Anlasses sein Bild zeigt (coveredBy, z. B. der
+    // QR-Code in der Logo-Geschichte seit 02.12.2026), spielt deren 3D+-Fassung
+    const ownOf = () => occasion?.motifs.find((m) => m.of === r0.motif)?.tiers.ODYSSEY
+      ?? (motif?.coveredBy ? occasion.motifs.find((m) => m.id === motif.coveredBy)?.tiers.ODYSSEY : undefined);
     const r = lock ? lockItem(r0, lock, motif, ownOf()) : r0;
     if (!r) { skipped = true; continue; }
     // ein direkter Flug (cloud: false) gilt nur nach dem Motiv, auf das er sich bezieht; fiel das weg, kommt die Wolke

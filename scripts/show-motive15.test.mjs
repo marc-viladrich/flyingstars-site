@@ -49,7 +49,8 @@ test('Raketenflamme: hängt an der Düse, wächst beim Start, keine Säule; nach
 });
 
 test('QR-Code in ODYSSEY: eine Scanlinie läuft von oben nach unten über den Code', async () => {
-  const seq = await buildSequence([motif('launch', 'qr')], 'ODYSSEY', 300, [255, 255, 255], 'launch');
+  // seit 96cb94b2 (02.12.2026) ist die 3D+-Fassung des QR-Codes der Anfang der Logo-Geschichte (qrLogoStory)
+  const seq = await buildSequence([motif('launch', 'logo')], 'ODYSSEY', 300, [255, 255, 255], 'launch');
   const scan = seq.beats.find((b) => b.caption.startsWith('„Scan me“'));
   const phone = scan.groups[0].count, ends = [phone - 2, phone - 1], code = Array.from({ length: scan.pts.length - phone }, (_, k) => phone + k);
   const ys = code.map((j) => scan.pts[j][1]), top = Math.max(...ys), bottom = Math.min(...ys);
