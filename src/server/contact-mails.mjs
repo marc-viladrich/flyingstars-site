@@ -178,6 +178,12 @@ export function teamMail(q) {
   return { subject, text, html: head(subject, { css }) + shell([lead, show].filter(Boolean).join(' · ') + ` · Antworten geht direkt an ${who}`, rows), images: ['logo', 'line'] };
 }
 
+/** Bezeichnungen der Extras in den Mails (Übersetzungsschlüssel); unbekannte Extras erscheinen mit großem Anfangsbuchstaben.
+ * film: „Foto- & Videomaterial“ überall gleich (Marc, 03.12.2026 abends: einheitlich, nicht „Aftermovie“, nicht „Rohaufnahmen“) */
+export const EXTRA_LABEL = {
+  film: 'packageDetails.rawFootage', behoerden: 'packageDetails.authorityLiaison', kontrollzone: 'packageDetails.nearAirports', schweiz: 'packageDetails.switzerland', international: 'packageDetails.international',
+};
+
 /** Antworten der Herkunftsfrage auf der Danke-Seite, wie sie dort heißen (src/content/pages/danke.yaml, Test wacht). */
 export const SOURCE_LABEL = {
   suchmaschine: 'Suchmaschine (Google, Ecosia, …)', 'google-werbung': 'Werbung auf Google', ki: 'KI-System (ChatGPT, Claude, Gemini, …)',

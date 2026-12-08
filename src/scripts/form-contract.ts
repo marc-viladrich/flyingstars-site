@@ -11,6 +11,10 @@ export class SendError extends Error {
 }
 
 export async function sendForm(action: string, body: FormData): Promise<SendResult> {
+  // Mehrere Extras als eine kommagetrennte Angabe (Hetzner, 08.12.2026): PHP wertet multipart/form-data selbst aus und
+  // behält von einem wiederholten Feld nur den letzten Wert. Beide Endpoints nehmen beide Formen an.
+  const extras = body.getAll('extras').map(String);
+  if (extras.length > 1) body.set('extras', extras.join(','));
   let response: Response;
   try { response = await fetch(action, { method: 'POST', body, headers: { Accept: 'application/json' } }); }
   catch { throw new SendError(); }
