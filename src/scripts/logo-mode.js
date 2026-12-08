@@ -1,3 +1,6 @@
+// RUHEND seit 08.12.2026: Der Konfigurator lädt dieses Modul nicht mehr. Im Anlass „Logo“ zeigt er das Logo-Schaufenster
+// (logo-showcase.mjs), ein eigenes Logo geht als Datei mit der Anfrage (logo-inquiry.mjs). Konverter (logo-v10/) und
+// dieses Modul bleiben mit ihren Unit-Tests als Werkzeug fürs Design-Team erhalten, bis entschieden ist, ob sie wegkommen.
 // Logo-Modus des Show-Konfigurators (Runde 27, Marc 12.11.2026). Wird erst geladen, wenn jemand in den Logo-Modus wechselt
 // oder ein Logo hochlädt (show-configurator.js importiert dieses Modul dynamisch; der Konverter selbst rechnet im Worker
 // von logo-v10/ und lädt mit der ersten eigenen Datei).
