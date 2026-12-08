@@ -359,34 +359,52 @@ const cr = (p0, p1, p2, p3, u) => {
 };
 
 /**
- * Zustand von Spur j zur Zeit t (s, im Ausschnitt geklemmt) nach out: [x, y, z, r, g, b, a]. Positionen weich durch die
- * Abtastpunkte, Farbe überblendet (angehoben, siehe lifted), An- und Ausgehen weich (a 0 … 1). false = aus; die Position
- * steht auch dann in out (die Showfolge überblendet über sie). gain: eigene Verstärkung (Showfolge: 1, sie hebt selbst an).
+ * Bereitet die Zeitindizes für alle Spuren eines Ausschnitts einmal pro Abtastzeit vor.
+ * Schreibt [x, y, z, r, g, b, a] nach out. Auch dunkle Spuren behalten ihre Position.
+ * Die 2D-Showfolge braucht keine Z-Koordinate, die Konfiguratorbühne schon.
  */
-export function sampleTrack(clip, j, t, out, gain = clip.gain ?? 1, softLight = false) {
-  const { K, FP, FC, posFps, colFps, duration, pos, col, is2d } = clip, tt = Math.max(0, Math.min(duration, t));
-  const fp = Math.min(FP - 1, tt * posFps), a = Math.min(FP - 2, Math.floor(fp)), u = fp - a, S = 3 * K;
-  const i1 = 3 * (a * K + j), i0 = a > 0 ? i1 - S : i1, i2 = i1 + S, i3 = a + 2 < FP ? i2 + S : i2;
-  out[0] = cr(pos[i0], pos[i1], pos[i2], pos[i3], u);
-  out[1] = cr(pos[i0 + 1], pos[i1 + 1], pos[i2 + 1], pos[i3 + 1], u);
-  out[2] = is2d ? 0 : cr(pos[i0 + 2], pos[i1 + 2], pos[i2 + 2], pos[i3 + 2], u);
-  const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc)), w = fc - c;
-  const c0 = col[c * K + j], c1 = col[(c + 1) * K + j];
-  if (!c0 && !c1) { out[6] = 0; return false; }
-  const p0 = c0 || c1, p1 = c1 || c0;
-  const r0 = p0 >> 16, g0 = (p0 >> 8) & 255, b0 = p0 & 255;
-  const r1 = p1 >> 16, g1 = (p1 >> 8) & 255, b1 = p1 & 255;
-  // Default: retain hard LED switches in source scenes with distinct poses.
-  if (!softLight && (!c0 || !c1) && Math.max(r0, g0, b0) > 140) {
-    if (c0 ? w >= 0.5 : w < 0.5) { out[6] = 0; return false; }
-    lifted(r0, g0, b0, out, gain); out[6] = 1; return true;
-  }
-  if (!softLight && Math.abs(r0 - r1) + Math.abs(g0 - g1) + Math.abs(b0 - b1) > 260) {
-    if (w < 0.5) lifted(r0, g0, b0, out, gain);
-    else lifted(r1, g1, b1, out, gain);
-    out[6] = 1; return true;
-  }
-  lifted(r0 + (r1 - r0) * w, g0 + (g1 - g0) * w, b0 + (b1 - b0) * w, out, gain);
-  out[6] = !c0 ? w : !c1 ? 1 - w : 1;
-  return true;
+export function createTrackSampler(clip, planar = false) {
+  const { K, FP, FC, posFps, colFps, duration, pos, col, is2d } = clip, S = 3 * K;
+  let time = NaN, i0, i1, i2, i3, c0At, c1At, u, w;
+  return function sample(t, j, out, gain = clip.gain ?? 1, softLight = false) {
+    if (t !== time) {
+      time = t;
+      const tt = Math.max(0, Math.min(duration, t));
+      const fp = Math.min(FP - 1, tt * posFps), a = Math.min(FP - 2, Math.floor(fp));
+      u = fp - a;
+      i1 = a * S; i0 = a > 0 ? i1 - S : i1; i2 = i1 + S; i3 = a + 2 < FP ? i2 + S : i2;
+      const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc));
+      w = fc - c;
+      c0At = c * K; c1At = (c + 1) * K;
+    }
+    const p = j * 3;
+    out[0] = cr(pos[i0 + p], pos[i1 + p], pos[i2 + p], pos[i3 + p], u);
+    out[1] = cr(pos[i0 + p + 1], pos[i1 + p + 1], pos[i2 + p + 1], pos[i3 + p + 1], u);
+    out[2] = is2d || planar ? 0 : cr(pos[i0 + p + 2], pos[i1 + p + 2], pos[i2 + p + 2], pos[i3 + p + 2], u);
+    const c0 = col[c0At + j], c1 = col[c1At + j];
+    if (!c0 && !c1) { out[6] = 0; return false; }
+    const p0 = c0 || c1, p1 = c1 || c0;
+    const r0 = p0 >> 16, g0 = (p0 >> 8) & 255, b0 = p0 & 255;
+    const r1 = p1 >> 16, g1 = (p1 >> 8) & 255, b1 = p1 & 255;
+    // Default: retain hard LED switches in source scenes with distinct poses.
+    if (!softLight && (!c0 || !c1) && Math.max(r0, g0, b0) > 140) {
+      if (c0 ? w >= 0.5 : w < 0.5) { out[6] = 0; return false; }
+      lifted(r0, g0, b0, out, gain); out[6] = 1; return true;
+    }
+    if (!softLight && Math.abs(r0 - r1) + Math.abs(g0 - g1) + Math.abs(b0 - b1) > 260) {
+      if (w < 0.5) lifted(r0, g0, b0, out, gain);
+      else lifted(r1, g1, b1, out, gain);
+      out[6] = 1; return true;
+    }
+    lifted(r0 + (r1 - r0) * w, g0 + (g1 - g0) * w, b0 + (b1 - b0) * w, out, gain);
+    out[6] = !c0 ? w : !c1 ? 1 - w : 1;
+    return true;
+  };
+}
+
+const trackSamplers = new WeakMap();
+export function sampleTrack(clip, j, t, out, gain, softLight) {
+  let sample = trackSamplers.get(clip);
+  if (!sample) { sample = createTrackSampler(clip); trackSamplers.set(clip, sample); }
+  return sample(t, j, out, gain, softLight);
 }

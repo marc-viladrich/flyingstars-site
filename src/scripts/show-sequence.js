@@ -12,8 +12,9 @@
 // Tempo je Show und Szene (index.speed, scene.speed), Wolken- und Dunkelphasen schneller (index.gapSpeed, scene.gaps).
 // Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
-import { sampleTrack } from './show-data.js';
+import { createTrackSampler } from './show-data.js';
 import { decodeClip } from './show-clip-decoder.js';
+import { showFrameScheduler } from './show-frame.js';
 import { advanceSceneTime, paceSegments, pacedRate } from './show-sequence-time.mjs';
 
 const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3;
@@ -261,6 +262,7 @@ function loadClip(base, id, limit, inline = false) {
  * onScene(Karte), onProgress(u der Karte).
  */
 async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, excerpt, onScene = () => {}, onProgress = () => {} }) {
+  const frames = showFrameScheduler(canvas.ownerDocument);
   const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
   // Szenen nur für die Geschichte (storyOnly, z. B. der QR-Code des Teasers) stehen nicht in der Show oben
   const scenes = excerpt ? index.scenes.filter((s) => s.id === excerpt) : story ? index.scenes : index.scenes.filter((s) => !s.storyOnly);
@@ -313,13 +315,16 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     }
   };
   const stillFades = new Map(scenes.filter((scene) => scene.stillFade).map((scene) => [scene.id, scene]));
+  const clipSamplers = new WeakMap();
   const sample = (c, t, out) => {
+    let track = clipSamplers.get(c);
+    if (!track) { track = createTrackSampler(c, true); clipSamplers.set(c, track); }
     const soft = softById.has(c.id), steady = stillFades.get(c.id);
     const clock = steady ? steady.still : t;
     const opacity = steady ? smooth(Math.min(t, c.duration - t) / steady.stillFade) : 1;
     for (let j = 0, o = 0; j < T; j++, o += 6) {
       if (j >= c.K) { out[o + 5] = 0; continue; }
-      const on = sampleTrack(c, j, clock, tmp, 1, soft);
+      const on = track(clock, j, tmp, 1, soft);
       out[o] = tmp[0]; out[o + 1] = tmp[1];
       if (on) { out[o + 2] = tmp[3]; out[o + 3] = tmp[4]; out[o + 4] = tmp[5]; out[o + 5] = tmp[6] * opacity; } else out[o + 5] = 0;
     }
@@ -358,14 +363,18 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
   const clipAt = (i) => ready.get(scenes[i].id);
 
-  let W = 0, H = 0, DPR = 1, room = { x: 0, y: 0, w: 1, h: 1 };
+  let DPR = 1, room = { x: 0, y: 0, w: 1, h: 1 };
+  let targets = new WeakMap();
   const resize = () => {
     const cap = renderer.webgl ? (index.dprLimit ?? 2) : Math.min(index.dprLimit ?? 1.5, 1.5);
+    const previousDpr = DPR;
     DPR = Math.min(cap, devicePixelRatio || 1);
-    const r = canvas.getBoundingClientRect(); W = r.width * DPR; H = r.height * DPR;
-    if (canvas.width !== Math.round(W)) canvas.width = Math.round(W);
-    if (canvas.height !== Math.round(H)) canvas.height = Math.round(H);
-    const q = roomOf(r); room = { x: q.x * DPR, y: q.y * DPR, w: Math.max(40, q.w) * DPR, h: Math.max(40, q.h) * DPR };
+    const r = canvas.getBoundingClientRect(), width = Math.round(r.width * DPR), height = Math.round(r.height * DPR);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const q = roomOf(r), next = { x: q.x * DPR, y: q.y * DPR, w: Math.max(40, q.w) * DPR, h: Math.max(40, q.h) * DPR };
+    if (next.w !== room.w || next.h !== room.h || previousDpr !== DPR) targets = new WeakMap();
+    room = next;
   };
   // Kamera: Rahmen des Motivs (box), Punktgröße aus dem Rasterabstand, Verstärkung des Ausschnitts
   // Eine Show darf ihren Rahmen selbst festlegen (index.box): die Kamera steht dann still (Runde 6, Marc zu E.ON: „viel zu
@@ -373,6 +382,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const FIXED = index.box ?? null;
   const cameraById = new Map(scenes.map(({ id, box, zoom }) => [id, { box, zoom }]));
   const targetOf = (c) => {
+    const cached = targets.get(c);
+    if (cached) return cached;
     const [lo, hi] = cameraById.get(c.id)?.box ?? FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
     const zoom = cameraById.get(c.id)?.zoom ?? 1;
     const [frameWidth, frameHeight] = index.cameraSize ?? [w, h];
@@ -383,13 +394,16 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
     // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
     const dot = Math.max(1.1 * DPR, Math.min(3.4 * DPR, spacing * 0.17));
-    return { x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, s, dot, halo: Math.max(dot * 1.6, Math.min(dot * 5 + 3 * DPR, spacing * 0.5)), gain: c.gain * (profile.brightness ?? 1) };
+    const target = { x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, s, dot, halo: Math.max(dot * 1.6, Math.min(dot * 5 + 3 * DPR, spacing * 0.5)), gain: c.gain * (profile.brightness ?? 1) };
+    targets.set(c, target);
+    return target;
   };
   let view = null, aim = null;
+  const cameraChannels = ['x', 'y', 'dot', 'halo', 'gain'];
   const glide = (dt) => {
     if (!view) { view = { ...aim }; return; }
     const k = 1 - Math.exp(-dt / CAM);
-    for (const key of ['x', 'y', 'dot', 'halo', 'gain']) view[key] += (aim[key] - view[key]) * k;
+    for (const key of cameraChannels) view[key] += (aim[key] - view[key]) * k;
     view.s *= (aim.s / view.s) ** k;
   };
 
@@ -417,7 +431,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
 
   // Ablauf: cur/tau = laufender Ausschnitt; xf = Überblendung zu xf.to (A läuft weiter oder steht als Momentaufnahme)
   let cur = 0, tau = 0, rate = rateOf(0, 0), xf = null, range = [0, N - 1], card = -1;
-  let visible = false, paused = false, frame = 0, last = 0, active = true, selection = 0;
+  let visible = false, paused = false, running = false, last = 0, active = true, selection = 0;
   let firstPrefetchPending = advance && !excerpt && N > 1;
   const prefetch = (i) => { get(i).catch(() => {}); };
   const enter = (i) => {
@@ -506,13 +520,20 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
 
   const held = () => !active || reduce() || paused || (!xf && quietStill(cur)) || !visible || document.hidden || document.documentElement.classList.contains('motion-paused');
   const loop = (now) => {
-    frame = 0;
-    if (held()) return;
+    if (held()) { running = false; return; }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
     step(dt); if (aim) glide(dt); filterLights(dt); draw();
-    frame = requestAnimationFrame(loop);
+    run();
   };
-  function run() { if (view && !frame && !held()) { last = 0; frame = requestAnimationFrame(loop); } }
+  function run() {
+    if (!view || held()) {
+      running = false;
+      frames.cancel(loop);
+      return;
+    }
+    if (!running) { running = true; last = 0; }
+    frames.request(loop);
+  }
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: 0.1 }).observe(canvas);
   document.addEventListener('visibilitychange', run);
