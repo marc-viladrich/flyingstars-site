@@ -48,6 +48,7 @@ async function startApache(t) {
   await writeFile(path.join(previews,'index.html'),'<!doctype html><title>Previews</title>');
   await copyFile(path.join(root,'public/.htaccess'),path.join(demo,'.htaccess'));
   await writeFile(path.join(demo,'index.html'),'<!doctype html><title>Demo</title>');
+  await mkdir(path.join(demo,'kontakt'));await writeFile(path.join(demo,'kontakt','index.html'),'<!doctype html><title>Kontakt Demo</title>');
   await writeFile(path.join(demo,'_astro','app.AbCdEf12.js'),'1');
   await writeFile(path.join(demo,'_astro','bild_Z1AdmiE.webp'),'1');
   for(const dir of ['fonts','brand','media/video-lab','media/i18n'])await mkdir(path.join(demo,dir),{recursive:true});
@@ -176,8 +177,8 @@ test('Previews: HTML und Dateien ohne Hash no-cache, mit Hash oder Version immut
     ['/media/i18n/de.0123456789abcdef.js','fsb=demo',200,ASTRO],
     ['/media/video-lab/loop16-h264-1440-v9.mp4','fsb=demo',200,MEDIA],
     ['/media/video-lab/loop16-h264-1440-v9.mp4','fsb=demo',206,MEDIA,{Range:'bytes=0-1'}],
-    // Ohne gültiges Cookie gibt es keine Datei des Branches, also auch nichts Cachebares.
-    ['/_astro/app.AbCdEf12.js',undefined,404,NO],
+    // Ohne gültiges Cookie gibt es keine Datei des Branches, also auch nichts Cachebares (Weiterleitung zur Übersicht).
+    ['/_astro/app.AbCdEf12.js',undefined,302,NO],
   ]) {
     const res=await request(apache.port,'preview.flyingstars.art',target,{...(cookie?{Cookie:cookie}:{}),...headers});
     assert.equal(res.status,status,target);
@@ -240,4 +241,71 @@ test('Deploy-Hook: fester Ordner _previews/_hook, unabhängig vom Branch-Cookie,
   for(const target of ['/_hook/','/_hook/.htaccess','/_hook/x.php'])assert.equal((await request(apache.port,'preview.flyingstars.art',target)).status,404,target);
   // Auf der Hauptdomain gibt es den Hook nicht (Front-Controller leitet in den Release).
   assert.equal((await request(apache.port,'flyingstars.art','/_hook/deploy.php')).status,404);
+});
+
+test('Previews: Deep-Links über __branch/<slug>/<pfad>, ohne gültiges Cookie zur Übersicht mit Pfad',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  const get=(target,headers={})=>request(apache.port,'preview.flyingstars.art',target,headers);
+  const NO='private, no-store', ORIGIN='http://preview.flyingstars.art';
+  // Apache schreibt die Ziele absolut; Pfad und Query müssen auf demselben Host bleiben.
+  const local=location=>{assert.ok(location.startsWith(ORIGIN+'/'),location);return location.slice(ORIGIN.length);};
+  // Einstieg: Cookie wie bisher, Weiterleitung auf den Pfad, Query bleibt.
+  for(const [from,to] of [
+    ['/__branch/demo','/'],['/__branch/demo/','/'],['/__branch/demo/?x=1','/?x=1'],
+    ['/__branch/demo/kontakt/','/kontakt/'],['/__branch/demo/kontakt','/kontakt'],
+    ['/__branch/demo/kontakt/?show=1&a=b%20c','/kontakt/?show=1&a=b%20c'],
+    ['/__branch/demo/en/drohnenshow-preise/','/en/drohnenshow-preise/'],
+  ]) {
+    const res=await get(from);
+    assert.equal(res.status,302,from);assert.equal(local(res.headers.location),to,from);
+    assert.match(String(res.headers['set-cookie']),/^fsb=demo;/,from);
+    assert.equal(res.headers['cache-control'],NO,from);
+  }
+  // Ohne Slash: mit Cookie ergänzt der Router den Slash, sobald es den Ordner gibt.
+  const brand=await get('/brand',{Cookie:'fsb=demo'});
+  assert.equal(brand.status,301);assert.equal(local(brand.headers.location),'/brand/');
+  // Unbekannter Branch oder Zurücksetzen: Cookie none, dann führt der Pfad zur Übersicht.
+  for(const [from,to] of [['/__branch/weg/kontakt/?a=1','/kontakt/?a=1'],['/__branch/weg/','/'],['/__branch/none/kontakt/','/kontakt/'],
+    ['/__branch/','/'],['/__branch','/']]) {
+    const res=await get(from,{Cookie:'fsb=demo'});
+    assert.equal(res.status,302,from);assert.equal(local(res.headers.location),to,from);
+    assert.match(String(res.headers['set-cookie']),/^fsb=none;/,from);
+  }
+  // Open-Redirect-Versuche bleiben auf diesem Host.
+  for(const from of ['/__branch/demo//evil.com','/__branch/demo//evil.com/','/__branch/x//evil.com','/__branch/demo/%5Cevil.com',
+    '/__branch/demo/%5C%5Cevil.com','/__branch/demo/https://evil.com','/__branch/demo/%2F%2Fevil.com','/__branch//evil.com']) {
+    const res=await get(from);
+    if(res.status!==302){assert.equal(res.status,404,from);continue;}
+    const location=local(res.headers.location);
+    assert.match(location,/^\/(?![/\\])/,from+' → '+location);assert.doesNotMatch(location,/\\/,from);
+    assert.equal(new URL(location,ORIGIN).host,'preview.flyingstars.art',from+' → '+location);
+  }
+  // Ohne gültiges Cookie (keins, none, Branch entfernt): jede Adresse außer der Übersicht leitet dorthin, mit Pfad und Query.
+  for(const cookie of [undefined,'fsb=none','fsb=weg','fsb=Demo','other=1; fsb=../demo']) {
+    const headers=cookie?{Cookie:cookie}:{};
+    for(const [from,pfad] of [['/kontakt/','/kontakt/'],['/kontakt','/kontakt'],['/en/drohnenshow-preise/?src=a&b=c%20d','/en/drohnenshow-preise/?src=a&b=c%20d'],
+      ['/_astro/app.AbCdEf12.js','/_astro/app.AbCdEf12.js'],['/a+b/?q=1+2','/a+b/?q=1+2'],['/x%20y/','/x y/']]) {
+      const res=await get(from,headers);
+      assert.equal(res.status,302,from+' '+cookie);
+      const location=new URL(local(res.headers.location),ORIGIN);
+      assert.equal(location.pathname,'/',from);assert.equal(location.host,'preview.flyingstars.art',from);
+      assert.equal(location.searchParams.get('pfad'),pfad,from+' '+cookie);
+      assert.deepEqual([...location.searchParams.keys()],['pfad'],from);
+      assert.equal(res.headers['cache-control'],NO,from);
+    }
+    for(const target of ['/','/index.html','/?pfad=/kontakt/','/?pfad=//evil.com','/?pfad=https://evil.com']) {
+      const res=await get(target,headers);
+      assert.equal(res.status,200,target+' '+cookie);assert.match(res.body,/Previews/,target);
+      assert.equal(res.headers['cache-control'],'private, no-cache',target);assert.match(res.headers.vary??'',/\bCookie\b/,target);
+    }
+  }
+  // Danach: Cookie gesetzt, die Seite kommt aus dem Branch.
+  assert.match((await get('/kontakt/',{Cookie:'fsb=demo'})).body,/Kontakt Demo/);
+  // ACME und Hook bleiben ohne Cookie erreichbar.
+  assert.equal((await get('/.well-known/acme-challenge/tok123')).status,200);
+  assert.equal((await get('/_hook/deploy.php')).body,'hook');
+  assert.equal((await get('/_hook/x.php')).status,404);
+  // Andere Hosts auf derselben Docroot bleiben gesperrt, auch für Deep-Links.
+  assert.equal((await request(apache.port,'www.preview.flyingstars.art','/__branch/demo/kontakt/')).status,404);
+  assert.equal((await request(apache.port,'www.preview.flyingstars.art','/kontakt/')).status,404);
 });

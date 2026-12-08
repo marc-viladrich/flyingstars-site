@@ -1,6 +1,8 @@
 # FlyingStars Branch-Previews. Verwaltet von deploy/hetzner/setup-host.sh.
-# Einstieg <host>@BASE@__branch/<slug>/ setzt das Cookie fsb=<slug>; danach geht jede Anfrage intern nach
-# @TARGET@/<slug>/ (Symlink auf .r/<slug>-<lauf>/). Ohne gültiges Cookie: Übersicht index.html, sonst 404.
+# Einstieg <host>@BASE@__branch/<slug>/<pfad> setzt das Cookie fsb=<slug> und leitet auf @BASE@<pfad> (Query bleibt);
+# danach geht jede Anfrage intern nach @TARGET@/<slug>/ (Symlink auf .r/<slug>-<lauf>/). Ohne gültiges Cookie (keins,
+# fsb=none, Branch entfernt) zeigt @BASE@ die Übersicht index.html, jede andere Adresse leitet dorthin mit
+# ?pfad=/<pfad>[?<query>]; die Übersicht hängt den Pfad an ihre Branch-Links.
 Options -Indexes -MultiViews +FollowSymLinks
 DirectorySlash Off
 DirectoryIndex index.html
@@ -30,8 +32,13 @@ RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteCond %{HTTP_HOST} !^@HOSTRE@$ [NC]
 RewriteRule ^ - [R=404,L]
 
-RewriteRule ^__branch/([a-z0-9][a-z0-9-]{0,62})/?$ @BASE@ [R=302,L,CO=fsb:$1:%{HTTP_HOST}:10080:@BASE@:false:true]
-RewriteRule ^__branch/?$ @BASE@ [R=302,L,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true]
+# Deep-Link in einen vorhandenen Branch. Der Rest darf nicht mit / oder \ beginnen und kein \ enthalten: @BASE@ endet
+# auf /, das Ziel bleibt also ein Pfad auf diesem Host (kein //evil.com, kein /\evil.com, kein Schema).
+RewriteCond @DIR@/$1/index.html -f
+RewriteRule ^__branch/([a-z0-9][a-z0-9-]{0,62})(?:/((?![/\\])[^\\]*))?$ @BASE@$2 [R=302,L,CO=fsb:$1:%{HTTP_HOST}:10080:@BASE@:false:true]
+# Unbekannter Branch (oder __branch/ zum Zurücksetzen): Auswahl löschen und auf den Pfad, der dann zur Übersicht führt.
+RewriteRule ^__branch/[^/]*(?:/((?![/\\])[^\\]*))?$ @BASE@$1 [R=302,L,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true]
+RewriteRule ^__branch(?:/.*)?$ @BASE@ [R=302,L,QSD,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true]
 
 RewriteCond %{HTTP_COOKIE} (?:^|;)\s*fsb=([a-z0-9][a-z0-9-]{0,62})\s*(?:;|$)
 RewriteRule ^ - [E=FSB:%1]
@@ -51,5 +58,12 @@ RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteRule ^(?:index\.html)?$ @TARGET@/index.html [L]
 RewriteCond %{ENV:REDIRECT_STATUS} !^$
 RewriteRule ^index\.html$ - [L]
+# Ohne gültiges Cookie: zur Übersicht, Pfad und Query als pfad=…; B kodiert alles außer Buchstaben, Ziffern und /-._~
+# (BNE, ab Apache 2.4.57), NE verhindert, dass Apache das Ergebnis noch einmal kodiert.
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{QUERY_STRING} ^(.+)$
+RewriteRule ^(.*)$ @BASE@?pfad=/$1?%1 [R=302,L,NE,B,BNE=/-._~]
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteRule ^(.*)$ @BASE@?pfad=/$1 [R=302,L,NE,B,BNE=/-._~]
 RewriteRule ^ - [R=404,L]
 </IfModule>
