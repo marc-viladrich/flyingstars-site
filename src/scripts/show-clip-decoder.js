@@ -29,15 +29,19 @@ function startDecoder() {
   }
 }
 
-// Beim ersten Bild vor Start der Render-Schleife darf ein kleiner FSB-v2-Clip direkt entpacken (kein Worker-Kaltstart).
-// Alle nachgeladenen Clips während der Wiedergabe laufen immer im Worker, damit kein Frame ruckelt.
-const INLINE_DECODE_MAX_BYTES = 256 * 1024;
-
-export function decodeClip(buffer, { inline = false } = {}) {
-  if (inline && buffer && buffer.byteLength <= INLINE_DECODE_MAX_BYTES) {
-    return Promise.resolve(unpackClip(buffer));
-  }
+/** Startet den Worker, bevor der erste Clip geladen ist: Sein Kaltstart läuft parallel zum Download, nicht danach. */
+export function warmClipDecoder() {
   if (decoder === undefined) decoder = startDecoder();
+}
+
+// Jeder Clip entpackt im Worker, auch der erste einer Bühne (08.12.2026). Vorher entpackte der erste Clip bis 256 KB
+// direkt auf dem Hauptthread, um den Kaltstart des Workers zu sparen; das war der längste Frame der Fallstudien
+// (Chromium-LoAF „Response.arrayBuffer.then“, je Aufruf der Bokkenrijders-Fallstudie rund 77 ms bei 4× und
+// 105–115 ms bei 6× CPU-Drossel). Den Kaltstart
+// fängt warmClipDecoder() ab. Der Puffer wird kopiert, nicht übertragen: Die Kopie kostet unter 0,1 ms (400 KB), und nur
+// so kann der Ausweichweg nach einem Worker-Absturz den Clip noch auf dem Hauptthread entpacken.
+export function decodeClip(buffer) {
+  warmClipDecoder();
   if (!decoder) return unpackClip(buffer);
 
   return new Promise((resolve, reject) => {
