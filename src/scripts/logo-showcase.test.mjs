@@ -12,11 +12,11 @@ import { createField } from './show-field.js';
 const file = new URL('../../public/media/logo-modus/showcase-logos.json', import.meta.url);
 const text = fs.readFileSync(file, 'utf8'), data = JSON.parse(text);
 
-test('Schaufenster: 48 Logos mit gültigen Punkten, Farben und Drohnenzahlen, klein genug zum sofortigen Laden', () => {
+test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenzahlen, klein genug zum sofortigen Laden', () => {
   assert.equal(data.version, 1);
-  assert.equal(data.logos.length, 48);
-  assert.equal(new Set(data.logos.map((l) => l.id)).size, 48, 'Ids eindeutig');
-  assert.ok(gzipSync(text).length < 40 * 1024, `gzip ${gzipSync(text).length} B`);
+  assert.equal(data.logos.length, 70);
+  assert.equal(new Set(data.logos.map((l) => l.id)).size, data.logos.length, 'Ids eindeutig');
+  assert.ok(gzipSync(text).length < 65 * 1024, `gzip ${gzipSync(text).length} B`);
   for (const l of data.logos) {
     assert.ok(l.label && typeof l.label === 'string', `${l.id}: Name`);
     assert.ok(['real', 'city', 'brand'].includes(l.category), `${l.id}: Kategorie ${l.category}`);
@@ -37,11 +37,11 @@ test('Schaufenster: 48 Logos mit gültigen Punkten, Farben und Drohnenzahlen, kl
 test('Durchlauf beginnt mit den bestellten Referenzen, danach alle übrigen; Filter decken alles ab', async () => {
   const ordered = await loadShowcase(async () => ({ ok: true, json: async () => data }));
   assert.deepEqual(ordered.slice(0, SHOWCASE_ORDER.length).map((l) => l.id), SHOWCASE_ORDER);
-  assert.equal(ordered.length, 48);
+  assert.equal(ordered.length, data.logos.length);
   assert.deepEqual(new Set(ordered.map((l) => l.id)), new Set(data.logos.map((l) => l.id)));
   assert.deepEqual(orderShowcase(data.logos).map((l) => l.id), ordered.map((l) => l.id));
   for (const f of SHOWCASE_FILTERS) assert.ok(ordered.some((l) => inFilter(l, f)), `Filter ${f} leer`);
-  assert.equal(ordered.filter((l) => inFilter(l, 'all')).length, 48);
+  assert.equal(ordered.filter((l) => inFilter(l, 'all')).length, data.logos.length);
   for (const l of ordered) assert.ok(['real', 'city', 'brand'].some((f) => inFilter(l, f)), `${l.id} in keinem Filter`);
   const bremen = ordered.find((l) => l.id === 'bremen');
   assert.ok(inFilter(bremen, 'real') && inFilter(bremen, 'city'), 'Bremen: Echte Show und Stadt');

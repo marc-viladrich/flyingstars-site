@@ -410,10 +410,7 @@
 :root.motion-paused .cfg-sc-play { display: none !important; }
 .cfg-sc-pos { margin-left: var(--space-2); font-size: var(--text-xs); color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .cfg-sc-filters { --chip-height: 2rem; --chip-padding: 0 var(--space-3); --chip-font-size: var(--text-sm); --chips-gap: var(--space-1-5); }
-.cfg-sc-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--space-1-5); max-height: 8.75rem; margin-top: calc(-1 * var(--space-2)); padding: var(--space-0-5) var(--space-1) var(--space-0-5) 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
-.cfg-sc-chips::-webkit-scrollbar { width: 0.375rem; }
-.cfg-sc-chips::-webkit-scrollbar-thumb { border-radius: var(--radius-pill); background: var(--line-strong); }
-.cfg-sc-chips::-webkit-scrollbar-track { background: transparent; }
+.cfg-sc-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--space-1-5); margin-top: calc(-1 * var(--space-2)); padding: var(--space-0-5) 0; }
 .cfg-sc-chip { flex: none; min-height: 1.875rem; padding: 0 var(--space-2-5); border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-label)/1 var(--body); cursor: pointer; transition: color var(--dur-control), border-color var(--dur-control), background-color var(--dur-control); }
 .cfg-sc-chip[hidden] { display: none; }
 .cfg-sc-chip:hover { color: var(--text); border-color: var(--line-strong); }
@@ -448,5 +445,4 @@
 @media (--compact) {
   .cfg-showcase { gap: var(--space-4); }
   .cfg-sc-count b { font-size: 2.5rem; }
-  .cfg-sc-chips { max-height: 7.25rem; }
 }

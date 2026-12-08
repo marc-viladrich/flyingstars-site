@@ -10,9 +10,12 @@ export const SHOWCASE_URL = '/media/logo-modus/showcase-logos.json';
 export const SHOWCASE_CYCLE = 4;
 /** Reihenfolge des Durchlaufs: die stärksten Referenzen zuerst, danach die übrigen in Dateireihenfolge. */
 export const SHOWCASE_ORDER = [
-  'flyingstars', 'oslofjord', 'eon', 'puma', 'muenchen', 'duolingo', 'westfalen', 'spotify', 'adidas', 'ikea', 'amazon',
-  'nieheim', 'nike', 'apple', 'testfuchs', 'facc', 'berlin', 'bremen', 'spacex', 'mastercard', 'adobe', 'mcdonalds', 'dkb',
-  'sixt', 'volkswagen', 'ebay', 'nordwest', 'ahk', 'trinkgut', 'edeka', 'nfl',
+  'flyingstars', 'bmw', 'oslofjord', 'eon', 'puma', 'muenchen', 'duolingo', 'westfalen', 'spotify', 'adidas', 'ikea',
+  'koeln', 'amazon', 'wiesbaden', 'nike', 'apple', 'testfuchs', 'hamburg', 'berlin', 'bremen', 'spacex', 'mastercard',
+  'adobe', 'mcdonalds', 'stuttgart', 'dkb', 'sixt', 'volkswagen', 'ebay', 'figma', 'shopify', 'nordwest', 'ahk',
+  'trinkgut', 'edeka', 'marktkauf', 'nfl', 'colts', 'fckoeln', 'mainz', 'regensburg', 'freiburg', 'erfurt', 'muenster',
+  'nieheim', 'duisport', 'haniel', 'hgk', 'rhenus', 'vgh', 'alteoldenburger', 'joynext', 'karls', 'shazam', 'evernote',
+  'sparkasse', 'keinherzfuernazis', 'fckafd', 'afdtonne',
 ];
 export const SHOWCASE_FILTERS = ['all', 'real', 'city', 'brand'];
 /** Echte Show, die zugleich eine Stadt ist (Bremer Stadtfest): erscheint unter beiden Filtern. */

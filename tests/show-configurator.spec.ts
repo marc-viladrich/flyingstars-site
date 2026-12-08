@@ -153,8 +153,7 @@ test('Laptop: Bühne mindestens 36 rem hoch, Logo-Schaufenster bleibt in seiner 
     expect(m.stage, `${prefix || '/de'} ${w}×${h}: Bühnenhöhe`).toBeGreaterThanOrEqual(36 * m.rem - 1);
     expect(m.beside, `${prefix || '/de'} ${w}×${h}: Schaufenster links neben der Bühne`).toBe(true);
     expect(m.inside, `${prefix || '/de'} ${w}×${h}: nichts ragt aus der Spalte`).toBe(true);
-    expect(m.chips, `${prefix || '/de'} ${w}×${h}: Namenliste kompakt`).toBeLessThanOrEqual(150);
-    expect(m.scrolls, `${prefix || '/de'} ${w}×${h}: Namenliste scrollt in sich`).toBe(true);
+    expect(m.scrolls, `${prefix || '/de'} ${w}×${h}: Namenliste zeigt alle ohne Scrollbalken`).toBe(false);
   }
 });
 
@@ -607,7 +606,7 @@ const WAPPEN = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"
 // Der Live-Konverter ist raus. Im Anlass „Logo“ zeigt der Himmel 48 geprüfte Logos der Reihe nach (logo-showcase.mjs);
 // links Zahl, Name, Art, ‹ Pause ›, Filter und Namen; ein eigenes Logo geht als Datei mit der Anfrage
 // (tests/logo-attachment.spec.ts). Daten und Lage jedes Logos prüft src/scripts/logo-showcase.test.mjs ohne Browser.
-const SHOWCASE_START = ['flyingstars', 'oslofjord', 'eon', 'puma', 'muenchen'];
+const SHOWCASE_START = ['flyingstars', 'bmw', 'oslofjord', 'eon', 'puma'];
 const openShowcase = async (page: Page, query = '?anlass=logo') => {
   await page.goto(`${CFG}${query}#konfigurator`);
   await expect(page.locator('#cfg-showcase')).toBeVisible();
@@ -623,8 +622,8 @@ test('Schaufenster: Direktlinks öffnen den Logo-Anlass, Show-Bedienung tritt zu
     await expect(page.locator('#cfg-sc-n')).toHaveText('198');
     await expect(page.locator('#cfg-sc-label')).toHaveText('FlyingStars');
     await expect(page.locator('#cfg-sc-badge')).toHaveText('Echte Show');
-    await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 48');
-    await expect(page.locator('#cfg-sc-chips [data-logo]:not([hidden])')).toHaveCount(48);
+    await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 70');
+    await expect(page.locator('#cfg-sc-chips [data-logo]:not([hidden])')).toHaveCount(70);
     await expect(page.locator('#cfg-sc-chips [aria-pressed="true"]')).toHaveText('FlyingStars');
     // nur Show-Modus: Drohnenregler, Art, Preis, eigener Text; keine Reste des Konverters
     for (const sel of ['#cfg-drones', '.cfg-art', '.cfg-sum', '#cfg-text', '#cfg-player']) await expect(page.locator(sel)).toBeHidden();
@@ -670,11 +669,11 @@ test('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name 
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'testfuchs', { timeout: 7_000 });
   // Vor/Zurück
   await page.locator('#cfg-sc-next').click();
-  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'facc');
+  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'hamburg');
   await page.locator('#cfg-sc-prev').click();
   await page.locator('#cfg-sc-prev').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'apple');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('14 / 48');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('16 / 70');
 });
 
 test('Schaufenster: Filter Echte Shows, Städte (mit Bremen), Marken; der Himmel folgt dem Filter', async ({ page }) => {
@@ -682,23 +681,23 @@ test('Schaufenster: Filter Echte Shows, Städte (mit Bremen), Marken; der Himmel
   await openShowcase(page);
   const visible = () => page.locator('#cfg-sc-chips [data-logo]:not([hidden])');
   await page.locator('#cfg-sc-filters label:has([value="city"])').click();
-  await expect(visible()).toHaveText(['Stadt München', 'Stadt Nieheim', 'Stadt Berlin', 'Stadt Bremen']);
+  await expect(visible()).toHaveCount(13);
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'muenchen');
   await expect(page.locator('#cfg-sc-badge')).toHaveText('Stadt');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 4');
-  await page.locator('#cfg-sc-next').click(); await page.locator('#cfg-sc-next').click(); await page.locator('#cfg-sc-next').click();
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 13');
+  await page.locator('#cfg-sc-chips [data-logo="bremen"]').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bremen');
   // Bremen gehört auch zu den echten Shows: der Filterwechsel bleibt auf dem Logo
   await page.locator('#cfg-sc-filters label:has([value="real"])').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bremen');
-  await expect(visible()).toHaveCount(11);
+  await expect(visible()).toHaveCount(25);
   await page.locator('#cfg-sc-filters label:has([value="brand"])').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'oslofjord');
-  await expect(visible()).toHaveCount(34);
+  await expect(visible()).toHaveCount(33);
   await page.locator('#cfg-sc-filters label:has([value="all"])').click();
-  await expect(visible()).toHaveCount(48);
+  await expect(visible()).toHaveCount(70);
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'oslofjord');
-  await expect(page.locator('#cfg-sc-pos')).toHaveText('2 / 48');
+  await expect(page.locator('#cfg-sc-pos')).toHaveText('3 / 70');
 });
 
 test('Schaufenster: jedes Logo steht mittig auf der Bühne, Luft oben ≈ Luft unten, nichts am Rand', async ({ page }) => {
