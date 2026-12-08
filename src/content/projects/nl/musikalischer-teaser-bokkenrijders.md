@@ -33,7 +33,7 @@
       "project": "musikalischer-teaser-bokkenrijders",
       "field": "drones"
     },
-    "heroVideo": "https://flyingstars-relaunch.vercel.app/media/projekte/bokkenrijders.mp4",
+    "heroVideo": "/media/video/bokkenrijders-v1.mp4",
     "credits": [
       {
         "label": "Klant",

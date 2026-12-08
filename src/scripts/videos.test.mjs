@@ -76,3 +76,24 @@ test('jedes Video eines Anlass-Seitenkopfs hat eine 480p-Handyfassung unter 1 MB
     assert.ok(readFileSync(new URL(`../../public${videoMobile[key]}`, import.meta.url)).length < 1_000_000, `${key}: unter 1 MB`);
   }
 });
+
+// Wächter (08.12.2026): Seit 0e1e8502 liegen die vier Proxy-Originale unter /media/video/. Inhalte mit der alten
+// Vercel-URL fanden in ProjectCard/refs/CaseStudy keinen Treffer, Karten zeigten Lichtpunkte statt Loop.
+test('jedes heroVideo in allen Sprachen ist eine registrierte Quelle oder ein Clip unter public/media/projekte/', () => {
+  const root = new URL('../content/projects/', import.meta.url);
+  const files = [];
+  for (const dir of ['', 'en/', 'nl/']) for (const name of readdirSync(new URL(dir, root))) if (name.endsWith('.md')) files.push(new URL(dir + name, root));
+  const registered = new Set(Object.values(videos));
+  let seen = 0;
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /flyingstars-relaunch\.vercel\.app\/\S*\.mp4/, `${file.pathname}: alte Vercel-Videoquelle`);
+    for (const [, src] of text.matchAll(/"heroVideo":\s*"([^"]+)"/g)) {
+      seen++;
+      if (registered.has(src)) continue;
+      assert.match(src, /^\/media\/projekte\/[a-z0-9-]+\/[a-z0-9-]+\.mp4$/, `${file.pathname}: ${src}`);
+      assert.ok(readFileSync(new URL(`../../public${src}`, import.meta.url)).length > 0, `${file.pathname}: ${src} fehlt in public/`);
+    }
+  }
+  assert.ok(seen >= 48, `nur ${seen} heroVideo-Einträge gefunden`);
+});

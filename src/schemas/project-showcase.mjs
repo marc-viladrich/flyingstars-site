@@ -15,7 +15,8 @@ const photograph = z.object({
   caption: fieldPolicy(z.string().min(1), 'translatable'),
 }).meta(imageMetadata);
 
-const localClip = /^\/media\/projekte\/[a-z0-9-]+\/[a-z0-9-]+\.mp4$/;
+// Projektordner-Clips oder die registrierten Originale aus src/lib/videos.ts (/media/video/<key>-v1.mp4, seit 08.12.2026 lokal).
+const localClip = /^\/media\/(?:projekte\/[a-z0-9-]+\/[a-z0-9-]+|video\/[a-z0-9-]+)\.mp4$/;
 const clipSource = z.string().refine(value => localClip.test(value) || z.url().safeParse(value).success);
 const caseLink = z.object({
   href: fieldPolicy(z.string().refine(value => localClip.test(value) || z.url({protocol:/^https$/}).safeParse(value).success), 'shared'),

@@ -33,7 +33,7 @@
       "project": "puma-bundesliga",
       "field": "drones"
     },
-    "heroVideo": "https://flyingstars-relaunch.vercel.app/media/projekte/puma.mp4",
+    "heroVideo": "/media/video/puma-v1.mp4",
     "credits": [
       {
         "label": "Klant",

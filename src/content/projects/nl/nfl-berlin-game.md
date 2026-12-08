@@ -33,7 +33,7 @@
       "project": "nfl-berlin-game",
       "field": "drones"
     },
-    "heroVideo": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl.mp4",
+    "heroVideo": "/media/video/nfl-v1.mp4",
     "credits": [
       {
         "label": "Klant",

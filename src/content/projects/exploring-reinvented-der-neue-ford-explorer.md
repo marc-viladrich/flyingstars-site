@@ -50,7 +50,7 @@
       "project": "exploring-reinvented-der-neue-ford-explorer",
       "field": "drones"
     },
-    "heroVideo": "https://flyingstars-relaunch.vercel.app/media/projekte/ford.mp4",
+    "heroVideo": "/media/video/ford-v1.mp4",
     "credits": [
       {
         "label": "Kunde",
