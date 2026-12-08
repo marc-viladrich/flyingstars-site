@@ -23,7 +23,7 @@ Der Publisher baut den Kandidaten bereits vor dem Push auf main. Diese bewusste 
 
 ## Gemeinsame CI und Host-Hook
 
-`ci.yml` läuft bei PRs (Branch-Schutz verlangt den Check `gates`) und auf Abruf (Actions → CI → Run workflow), nicht bei Pushes auf main: Inhalte aus dem Editor gehen ohne diesen 15- bis 20-minütigen Lauf online. Der Editor baut jeden Stand schon beim Speichern lokal; scheitert der Build im Deploy, bleibt der bisherige Stand online. Die CI läuft mit der Node-Version aus `.nvmrc` (24), installiert mit `npm ci` und ruft `npm run ci` auf. Derselbe Einstieg `editor/ci/check.mjs` läuft im Offline-Nachweis: Astro check, sämtliche Editor- und Site-Unit-Tests, Astro-Build mit `FLYINGSTARS_OFFLINE_MEDIA=1`. Die bisherigen Browser-, Link- und Lighthouse-Gates folgen in GitHub. Der E2E-Test ruft die CI in einer Testkopie auf; nur dieser äußere Pipeline-Test wird im inneren Lauf ausgelassen, um Rekursion zu verhindern.
+`ci.yml` läuft bei PRs (Branch-Schutz verlangt den Check `gates`) und auf Abruf (Actions → CI → Run workflow), nicht bei Pushes auf main: Inhalte aus dem Editor gehen ohne diesen 15- bis 20-minütigen Lauf online. Der Editor baut jeden Stand schon beim Speichern lokal; scheitert der Build im Deploy, bleibt der bisherige Stand online. Die CI läuft mit der Node-Version aus `.nvmrc` (26), installiert mit `npm ci` und ruft `npm run ci` auf. Derselbe Einstieg `editor/ci/check.mjs` läuft im Offline-Nachweis: Astro check, sämtliche Editor- und Site-Unit-Tests, Astro-Build mit `FLYINGSTARS_OFFLINE_MEDIA=1`. Die bisherigen Browser-, Link- und Lighthouse-Gates folgen in GitHub. Der E2E-Test ruft die CI in einer Testkopie auf; nur dieser äußere Pipeline-Test wird im inneren Lauf ausgelassen, um Rekursion zu verhindern.
 
 ### Editor-Paket und laufende Updates
 
@@ -31,11 +31,11 @@ Der Editor ist ein eigenes, privates Repository (`marc-viladrich/astro-frontend-
 
 Lesen darf das Paket ein klassisches GitHub-Token mit nur `read:packages`. Es liegt an drei Stellen: als Actions-Secret und als Dependabot-Secret `PACKAGES_READ_TOKEN` dieses Repos sowie in `~/.npmrc` auf jedem Rechner und Host, der `npm ci` ausführt. Das Skript `scripts/connect-site.sh <owner/repo>` im Editor-Repo setzt alle drei in einem Schritt.
 
-Dependabot (`.github/dependabot.yml`) schlägt montags gebündelte Minor- und Patch-Updates vor, Actions monatlich, neue Editor-Versionen ebenfalls. Jeder dieser PRs läuft durch `ci.yml`; gemergt wird von Hand. Node selbst aktualisiert Dependabot nicht: `.nvmrc` (24) gibt die Hauptversion vor, CI und Host nehmen die aktuelle 24.x.
+Dependabot (`.github/dependabot.yml`) schlägt montags gebündelte Minor- und Patch-Updates vor, Actions monatlich, neue Editor-Versionen ebenfalls. Jeder dieser PRs läuft durch `ci.yml`; gemergt wird von Hand. Node selbst aktualisiert Dependabot nicht: `.nvmrc` (26) gibt die Hauptversion vor; CI nimmt die aktuelle 26.x, der Host die vorinstallierte (`/usr/local/nodejs/26`, am 08.12.2026 v26.14.0).
 
-`deploy-hetzner.yml` startet bei jedem Push auf main oder manuell, ohne vorgeschaltete CI. SSH übergibt den Hash des Pushes; ist main bis zum Fetch weitergelaufen, bricht der Hook ab. Deployments werden in Actions und durch den Dateilock des Editors serialisiert.
+`deploy-hetzner.yml` startet bei jedem Push auf main oder manuell, ohne vorgeschaltete CI, sobald die Repository-Variable `HETZNER_DEPLOY=on` gesetzt ist. Es verbindet sich per SSH über Port 222 (Secret `DEPLOY_PORT`) und lädt `~/.config/flyingstars/deploy-config.sh`. SSH übergibt den Hash des Pushes; ist main bis zum Fetch weitergelaufen, bricht der Hook ab. Deployments werden in Actions und durch den Dateilock des Editors serialisiert.
 
-`editor/deploy/host-update.mjs` holt GitHub, prüft einen sauberen Host-Klon und bereitet den Rebase isoliert vor. Bei geändertem Lockfile installiert er in der isolierten Arbeitskopie `npm ci --omit=dev`; sonst nutzt er die vorhandenen Dependencies. Astro, Sitemap, YAML, Zod, marked und sharp sind Runtime-Dependencies, damit der Host selbst bauen kann. Der neue Editor wird mit `node --check` (Launcher `editor/server.mjs` des Kandidaten) und einer echten Handler-Anfrage ohne Socket (`editor/deploy/handler-smoke.mjs` des Kandidaten, die das Editor-Paket aus dessen `node_modules` lädt) geprüft. Die Ablauflogik selbst liegt im Paket (`hostUpdate` aus `astro-frontend-editor/runtime`); `editor/deploy/host-update.mjs` übergibt nur Adapter, Kompatibilitätsnamen und diese Prüfschritte. Erst ein erfolgreicher öffentlicher Build für origin/main bewegt den Host-Klon und aktiviert die Ausgabe. Danach führt der Hook `DEPLOY_RESTART_CMD` aus. Ein fehlgeschlagener Build oder Rebase verändert weder den Klon noch den aktiven Public-Release.
+`editor/deploy/host-update.mjs` holt GitHub, prüft einen sauberen Host-Klon und bereitet den Rebase isoliert vor. Bei geändertem Lockfile installiert er in der isolierten Arbeitskopie `npm ci --omit=dev`; sonst nutzt er die vorhandenen Dependencies. Astro, Sitemap, YAML, Zod, marked und sharp sind Runtime-Dependencies, damit der Host selbst bauen kann. Der neue Editor wird mit `node --check` (Launcher `editor/server.mjs` des Kandidaten) und einer echten Handler-Anfrage ohne Socket (`editor/deploy/handler-smoke.mjs` des Kandidaten, die das Editor-Paket aus dessen `node_modules` lädt) geprüft. Der Smoke-Test liest dabei den rebasierten Entwurf (HEAD des Kandidaten, über einen kurzlebigen Branch `flyingstars-smoke-*`), nicht `refs/heads/content/draft`: Sonst trifft neuer Code auf alten Inhalt, und jeder Deploy mit einem neuen Pflichtfeld samt Daten scheitert (auf Hetzner am 08.12.2026 beobachtet, `indoorDroneWeightMaxGrams`). Die Ablauflogik selbst liegt im Paket (`hostUpdate` aus `astro-frontend-editor/runtime`); `editor/deploy/host-update.mjs` übergibt nur Adapter, Kompatibilitätsnamen und diese Prüfschritte. Erst ein erfolgreicher öffentlicher Build für origin/main bewegt den Host-Klon und aktiviert die Ausgabe. Danach führt der Hook `DEPLOY_RESTART_CMD` aus. Ein fehlgeschlagener Build oder Rebase verändert weder den Klon noch den aktiven Public-Release.
 
 Save, Publish und Deploy teilen sich `.git/flyingstars-operation.lock`. Der Push hält diesen Lock nur für kurze lokale Snapshots, niemals während einer Netzwerkanfrage. Nach einem hart abgebrochenen Prozess kann ein Lock zurückbleiben. Seine PID prüfen und ihn erst entfernen, wenn der Besitzer sicher nicht mehr läuft. Ein Neustartbefehl muss den Neustart anstoßen und zurückkehren; wartet er auf einen neuen Editor-Save, entsteht ein Lock-Timeout.
 
@@ -55,7 +55,7 @@ Die vollständige Variablen- und CLI-Tabelle mit Defaults steht in [Runtime-Opti
 | `AFE_DRAFT_BRANCH` / `AFE_PUBLISHED_BRANCH` | keine | `content/draft` / `main` |
 | `AFE_UPLOAD_REMOTE` / `AFE_LIVE_URL` | keine | Entwicklerrechner: lokal freigeben, dann von Hand hochladen (siehe unten) |
 | `AFE_AUTH` / `AFE_ACCOUNTS` | `EDITOR_AUTH` / `EDITOR_ACCOUNTS` | Anmeldung und private Kontodatei |
-| `AFE_PREVIEW=static` | – | Vorschau ohne zusätzlichen Dauerprozess: jeder Entwurf wird einmal gebaut (FlyingStars gemessen 2,1 s und 468 MB Spitze je Entwurf, danach kein Prozess). `AFE_PREVIEW=0` schaltet sie ganz ab |
+| `AFE_PREVIEW=static` | – | Vorschau ohne zusätzlichen Dauerprozess: jeder Entwurf wird einmal gebaut (auf dem Mac 2,1 s und 468 MB Spitze, auf dem Hetzner-Host 7–10 s und **1,4–1,8 GB** Spitzen-RSS je Build, gemessen 08.12.2026; danach kein Prozess). `AFE_PREVIEW=0` schaltet sie ganz ab |
 | `DEPLOY_RESTART_CMD` | unverändert | Auf dem Account geprüfter Neustartbefehl |
 
 Im State-Ordner liegen `runtime/`, `runtime-public/`, `preview/`, `runtime-private/editor-auth.sqlite` mit `editor-auth-secret` und `translation-memory.json`. Konten (`node editor/manage-accounts.mjs backup` schreibt die Datenbankkopie und daneben den Schlüssel als `<datei>.secret`; beide nur gemeinsam aufbewahren und wiederherstellen) und State brauchen eigene private Backups; Git sichert Inhalte und die hochgeladenen Medienbytes, nicht Passwörter oder den Übersetzungsspeicher.
@@ -76,18 +76,82 @@ Für Aufrufe aus einem anderen Verzeichnis `AFE_SITE_ROOT` und `AFE_STATE_DIR` s
 
 Der Start verweigert State innerhalb des Klons, State im öffentlichen Webroot und einen öffentlichen Webroot innerhalb des State-Ordners. Klon und Webroot müssen ebenfalls getrennt liegen. Sowohl konfigurierte Pfade als auch Symlink-Ziele werden geprüft, auch wenn die letzten Verzeichnisse noch fehlen. Fehler erscheinen auf Deutsch vor dem Laden von Konten, Site-Modulen oder dem Öffnen eines Listeners.
 
+## Hetzner-Host: Aufbau, Previews, Einrichtung
+
+Stand 08.12.2026. Konto `gbg9jya` auf `www59.your-server.de` (IP 213.133.104.59), SSH nur über **Port 222**. Messungen und Begründungen: Hub-Ordner `freelance/clients/flyingstars/39-hetzner-cicd-2026-12-08/hetzner-faehigkeiten.md`.
+
+### Aufbau
+
+```text
+/usr/home/gbg9jya/flyingstars/site          Host-Klon (content/draft), für Apache gesperrt
+/usr/home/gbg9jya/flyingstars/state         AFE_STATE_DIR (runtime-public/<hash>/ mit Quelle und Build je Deploy)
+/usr/home/gbg9jya/flyingstars/deploy-kit    Kopie von deploy/hetzner/kit (setup-host.sh)
+/usr/home/gbg9jya/.config/flyingstars/deploy-config.sh   Shell-Exports für Deploy und Previews (600)
+/usr/home/gbg9jya/.npmrc                    read:packages-Token für das Editor-Paket (600)
+/usr/www/users/gbg9jya/.htaccess            Front-Controller, nur flyingstars.art|www
+/usr/www/users/gbg9jya/_site/current  ->  current.release-<hash>-<uuid>   AFE_PUBLIC_WEBROOT
+/usr/www/users/gbg9jya/_site/current.previous                            Rückweg (Symlink)
+/usr/www/users/gbg9jya/_previews/           Docroot von preview.flyingstars.art (Router-.htaccess)
+/usr/www/users/gbg9jya/_previews/<slug>  -> .r/<slug>-<zeit>-<pid>/      eine Preview je Branch
+/usr/www/users/gbg9jya/apps/                intern/katalog/show (Flos Apps), vom Deploy nie berührt
+```
+
+`~/public_html` ist ein root-eigener Symlink auf `/usr/www/users/gbg9jya`; die Docroot der Hauptdomain lässt sich nicht auf einen Symlink legen. Deshalb leitet ein **Front-Controller** (`deploy/hetzner/kit/front.htaccess`) jede Anfrage an `flyingstars.art` intern nach `/_site/current/…` um. Er ergänzt den Schrägstrich bei Verzeichnissen selbst, leitet `www` auf die Apex-Domain und lässt `apps/`, `/.well-known/acme-challenge/` und andere Hosts unberührt. Solange `_site/current/index.html` fehlt, antwortet weiter der Hetzner-Platzhalter `index.htm`. HTTPS erzwingt er erst mit `setup-host.sh --force-https` (nach dem Let's-Encrypt-Zertifikat); die Prüfung nutzt `%{HTTPS}` und zusätzlich `X-Forwarded-Proto`, weil Hetzners Proxy TLS beendet. Header-Direktiven stehen bewusst nicht in dieser Datei, weil Apache sie an alle Unterordner vererbt, auch an `apps/`.
+
+Die Release-`.htaccess` (`public/.htaccess`, erzeugt von `scripts/generate-public-delivery.mjs`) ist hostneutral und gilt für Produktion und Previews:
+
+- keine Host- oder HTTPS-Weiterleitung mehr (liegt im Front-Controller); direkte Aufrufe von `/_site/…` und `/_previews/…` antworten 404,
+- Cache-Regeln lesen den öffentlichen Pfad aus `%{THE_REQUEST}`, weil `%{REQUEST_URI}` nach dem internen Umschreiben der Release-Pfad ist; `immutable` für `/_astro/*` mit Hash und für die versionierten Videos und Schriften aus `public/_headers` (nach Änderungen an `_headers` den Generator erneut laufen lassen, der Test vergleicht),
+- Sprachweiche auf `/` wie `functions/index.ts`: externer Einstieg ohne Cookie `fs-language-switched=1`, ohne eigenen Referer und ohne `Sec-Fetch-Site: same-origin` → 302 auf `/en/` oder `/nl/`, `private, no-store`, `Vary` wie dort. Abweichung: Sprachen mit `q=0` und nicht unterstützte Sprachen werden übersprungen, sonst entscheidet die Reihenfolge im Header statt der genauen Gewichte,
+- `/api/contact` wird intern auf `api/contact.php` umgeschrieben (kein Redirect, POST bleibt erhalten). PHP 8.4 läuft in Releases und Previews (geprüft mit einer Probedatei),
+- `.fsb` wird als `.fsb.br` mit `Content-Encoding: br` ausgeliefert (über einen zweiten internen Sprung durch Front-Controller bzw. Router).
+
+### Produktion
+
+`deploy-hetzner.yml` → SSH (Port 222) → `node editor/deploy/host-update.mjs` im Host-Klon: Fetch, isolierter Rebase des Entwurfs, bei geändertem Lockfile `npm ci --omit=dev`, Smoke-Test, `astro build` auf dem Host, Kopie nach `_site/current.release-…`, Symlinkwechsel per rename. Erster echter Lauf am 08.12.2026: 38 s einschließlich `npm ci`, Release 153 MB. Der Build braucht auf dem Host **1,4–1,8 GB RAM** (nicht 470 MB wie auf dem Mac); SSH-Sitzungen haben kein Speicherlimit, die konsoleH-Node-App dagegen schon.
+
+`hostUpdate` gibt `astro build` nur `PATH`, `HOME`, `TMPDIR`, `LANG`, `MEDIA_HOST` und `PUBLIC_FORM_ENDPOINT` weiter. Die Consent-Tag-IDs (`PUBLIC_GA_ID`, `PUBLIC_GOOGLE_ADS_ID`, `PUBLIC_GOOGLE_ADS_LABEL`) stehen deshalb in `deploy-config.sh` und werden über den Adapter-Hook `buildEnvironment` an öffentliche Builds übergeben. Das wirkt, sobald `main` diesen Hook enthält: `host-update.mjs` lädt den Adapter aus dem Arbeitsstand des Klons.
+
+Alte Releases werden nicht automatisch gelöscht: je Deploy bleiben ein Ordner unter `_site/` und einer unter `state/runtime-public/` (nach dem ersten Deploy: Release 153 MB, State 626 MB; Kontingent 100 GB). Aufräumen nur, was weder `current` noch `current.previous` ist.
+
+**Reihenfolge vor `HETZNER_DEPLOY=on`:** Erst muss `main` die neue Release-`.htaccess` enthalten. Die alte leitet hinter dem Front-Controller auf den internen Pfad `https://flyingstars.art/_site/current/…` um. Bis dahin ist `_site/current` der Nachweis-Build von `hetzner/pipeline` (f94e39be), einmalig von Hand mit `AFE_PUBLISHED_BRANCH=hetzner/pipeline` deployt; der Host-Klon steht danach wieder auf `origin/main`.
+
+### Previews
+
+`preview-hetzner.yml` baut bei Pushes auf `release/**`, `hetzner/**` und die Branches mit Cloudflare-Vorschauziel, bei PRs aus diesem Repository und manuell (Actions → Hetzner preview → Run workflow, Eingabe `branch` für einen beliebigen Branch, `action` deploy oder remove). Gebaut wird in Actions mit `SITE_URL=https://preview.flyingstars.art`, hochgeladen per `rsync -rlc --link-dest` (gleiche Dateien werden Hardlinks auf den vorigen Stand der Preview und auf die Produktion; erster Lauf: 1.708 von 1.875 Dateien verlinkt, 0,8 MB übertragen), umgeschaltet per Symlink. Der Lauf schreibt den Link in die Zusammenfassung und bei PRs als Kommentar. Beim Schließen des PRs, beim Löschen des Branches (wirkt erst, wenn der Workflow auf `main` liegt) oder manuell wird die Preview entfernt.
+
+Aufruf: `https://preview.flyingstars.art/__branch/<slug>/` setzt das Cookie `fsb=<slug>` (7 Tage) und leitet auf `/`. Danach zeigt die ganze Domain diesen Branch, wurzelrelative Links und Weiterleitungen funktionieren ohne Astro-`base`. `/` ohne gültiges Cookie zeigt die Übersicht aller Previews, `/__branch/` setzt die Auswahl zurück. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow`. Grenze: ein Browser sieht zur selben Zeit einen Branch. `<slug>` ist der Branchname in Kleinbuchstaben, alles außer `a–z0–9` wird zu `-` (`hetzner/pipeline` → `hetzner-pipeline`).
+
+### Einrichtung und Pflege des Hosts
+
+`deploy/hetzner/setup-host.sh [ssh-ziel] [--force-https] [--rewrite-config]` überträgt `deploy/hetzner/kit/` und richtet idempotent ein: Klon (HTTPS, das Repository ist öffentlich) auf `content/draft` aus `origin/main`, `npm ci --omit=dev`, State, `deploy-config.sh` (nur wenn sie fehlt), `_site/`, `_previews/` und die drei `.htaccess`-Dateien. Eine fremde `public_html/.htaccess` überschreibt es nicht. `--preview-test` legt den Router zusätzlich unter `flyingstars.art/_pvtest/` an (Probeweg ohne Subdomain), `--remove-preview-test` entfernt ihn wieder.
+
+- **Node** stellt Hetzner über einen Wrapper bereit (`/usr/bin/node` wählt `/usr/local/nodejs/$NODEVERSION`). `deploy-config.sh` setzt Node 26 fest in den `PATH`. Die konsoleH-Node-App läuft als systemd-Dienst mit Socket-Aktivierung: Die Shim übernimmt den **ersten** `listen()` des Prozesses (beim Editor der Editor-Server), `AFE_PORT` ist dort bedeutungslos.
+- **`.env`-Falle:** Dieselbe Shim lädt automatisch `.env`, `.env.dev`/`.env.prod` und `ENVFILE_PATH` aus dem Arbeitsverzeichnis. Im Host-Klon darf deshalb keine `.env` liegen (das Setup warnt). SSH-Deploys laden keine `.env`.
+- **Token:** `~/.npmrc` mit `read:packages` (gopass `kunden/flyingstars/github/packages-read-token`), nur per Pipe schreiben, nie ausgeben.
+- **Actions-Schlüssel:** `~/.ssh/id_ed25519_flyingstars_actions_deploy` auf Marcs Mac, öffentlicher Teil in `~/.ssh/authorized_keys` des Hosts mit `no-pty,no-agent-forwarding,no-port-forwarding,no-X11-forwarding`. Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PORT`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` (`[www59.your-server.de]:222`, ED25519 `SHA256:FfZp4i649V/7eYZtvHS69a7ucZzHtxUgu4DMBRsBqPA`), `DEPLOY_PATH`.
+- **Editor-Neustart:** `DEPLOY_RESTART_CMD` ist ein Platzhalter (`echo …`), solange der Editor nicht als konsoleH-Node-App läuft. Nach der Einrichtung den Neustart prüfen (`ps -u gbg9jya -o pid,etime,cmd | grep server.mjs`, Prozess beenden, Anfrage an `https://editor.flyingstars.art/`, erneut `ps`) und erst dann den Befehl in `deploy-config.sh` eintragen.
+
+### Klicks in konsoleH
+
+1. **Public SSH Keys → Edit keyfile:** Der Actions-Schlüssel (Kommentar `github-actions flyingstars-site deploy (2026-12-08)`) steht schon in `authorized_keys`. Im Editor bestätigen und speichern, Marcs Schlüssel nicht entfernen. Sonst kann konsoleH die Datei beim nächsten Speichern überschreiben (Sicherung: `~/.ssh/authorized_keys.bak-20261208`).
+2. **Subdomain `preview`** mit Ziel `_previews`: angelegt und geprüft (08.12.2026).
+3. **DNS am Umstelltag:** `preview` muss wie `@` und `www` auf 213.133.104.59 zeigen (heute löst es noch über IONOS auf 217.160.0.192 auf).
+4. **SSL/HTTPS → SSL-Accounts:** Let's Encrypt für `flyingstars.art`, `www`, `preview` (und später `editor`), erst nach der DNS-Umstellung. Danach `deploy/hetzner/setup-host.sh --force-https`.
+5. **Editor:** Domain `editor.flyingstars.art` anlegen und Node.js aktivieren, wie im Hub-Dokument `hetzner-faehigkeiten.md`, Abschnitt „Klicks in konsoleH“, Punkte 1–2 (Arbeitsverzeichnis `flyingstars/site`, Memory Limit mindestens 2048 MB).
+
 ## Einmalige Einrichtung durch Marc
 
 1. GitHub-Repository wählen und die lokale Implementierung über einen normalen PR nach main übernehmen. Es wurde hier nichts zu einem echten Remote gepusht. `main` muss direkte Fast-forward-Pushes des redaktionellen Host-Schlüssels erlauben; ein zwingender PR-only-Schutz für diesen Schlüssel verhindert die Editor-Freigabe.
-2. GitHub-Environment `production` einrichten. Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_PATH`. `DEPLOY_PATH` ist der absolute private Klonpfad. Den Host-Key unabhängig prüfen; die Action benutzt kein automatisches Vertrauen via ssh-keyscan.
+2. GitHub-Environment `production` einrichten (entsteht beim ersten Lauf von selbst; die Secrets liegen seit 08.12.2026 auf Repository-Ebene). Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_PATH`. `DEPLOY_PATH` ist der absolute private Klonpfad. Den Host-Key unabhängig prüfen; die Action benutzt kein automatisches Vertrauen via ssh-keyscan.
 3. Den Actions-SSH-Schlüssel für den Webhosting-Nutzer hinterlegen. Einen separaten GitHub-Deploy-Key mit Schreibzugriff für den Host einrichten, damit er fetch und die Pushes nach content/draft und main ausführen kann. GitHub-Host-Key und SSH-Konfiguration am Account prüfen. Schlüssel bleiben außerhalb des Klons.
-4. Node 26 LTS oder weiterhin Node 24 ab 24.15, Git und npm auf dem Account prüfen. `node editor/hosting-probe.mjs --build <klon>` misst die tatsächlichen Rechte und Ressourcen. Für das private Editor-Paket ein Token mit nur `read:packages` in `~/.npmrc` des Accounts (`//npm.pkg.github.com/:_authToken=…`, Rechte 600). Erster Clone außerhalb `public_html`, `npm ci --omit=dev`, `git switch -c content/draft origin/main`. Falls es bereits einen Remote-Entwurf gibt, diesen bewusst als Startstand wählen.
+4. Seit 08.12.2026 erledigt `deploy/hetzner/setup-host.sh` die Schritte 4, 5 (ohne konsoleH-Node-App) und 7; siehe oben. Node 26 LTS oder weiterhin Node 24 ab 24.15, Git und npm auf dem Account prüfen. `node editor/hosting-probe.mjs --build <klon>` misst die tatsächlichen Rechte und Ressourcen. Für das private Editor-Paket ein Token mit nur `read:packages` in `~/.npmrc` des Accounts (`//npm.pkg.github.com/:_authToken=…`, Rechte 600). Erster Clone außerhalb `public_html`, `npm ci --omit=dev`, `git switch -c content/draft origin/main`. Falls es bereits einen Remote-Entwurf gibt, diesen bewusst als Startstand wählen.
 5. Private State-Ablage und öffentlichen Apache-Webroot einrichten. Die öffentliche Domain bleibt eine statische Apache-Domain. Die Editor-Subdomain wird in konsoleH als Node-App mit Arbeitsverzeichnis `<klon>`, Startskript `editor/server.mjs`, HTTPS, Logdatei, Node-Version und geeignetem Speicherlimit eingerichtet. `AFE_AUTH=on`, `AFE_SITE_ROOT`, `AFE_EDITOR_ORIGIN`, `AFE_CANONICAL_ORIGIN`, State-, Webroot- und Portvariablen setzen. Der Proxy muss den öffentlichen Host unverändert weitergeben; erst wenn `editor/hosting-probe.mjs` zeigt, dass er `X-Forwarded-For` setzt, `AFE_TRUSTED_PROXIES` auf seine IP stellen (sonst teilen sich alle Editoren ein Login-Limit). Lauscht der Proxy nicht über Loopback, `AFE_HOST` setzen. Für den Anfang `AFE_PREVIEW=static` (Vorschau ohne zweiten Dauerprozess); `live` erst, wenn das Speicherlimit einen dauerhaften `astro dev` trägt. Die bisherigen Namen bleiben gültig.
 6. Mit `node editor/manage-accounts.mjs add marc --name "Marc Viladrich" --email hey@marcviladrich.com` ein Konto im privaten State anlegen (Passwort mindestens 15 Zeichen, wird im Terminal abgefragt). Wer eine alte `editor-accounts.json` mitbringt, führt stattdessen einmal `node editor/manage-accounts.mjs migrate` aus. Beim ersten Login auf HTTPS richtet jede Person eine Authenticator-App ein und sichert ihre zehn Wiederherstellungscodes.
 7. Unter `$HOME/.config/flyingstars/deploy-config.sh` mit Modus 600 dieselben öffentlichen Origins, Pfade, Node-PATH, nötige Buildvariablen und `DEPLOY_RESTART_CMD` als Shell-Exports eintragen. Die SSH-Action lädt diese private Datei; konsoleH-Umgebungsvariablen werden nicht automatisch an eine SSH-Sitzung vererbt. Kein `.env` im Klon nötig.
 8. Neustart am echten Account prüfen, dann `node editor/deploy/host-update.mjs` und anschließend eine reale Code-PR sowie Save/Freigabe testen. Kandidaten für den Neustart sind ein von Hetzner bestätigter konsoleH-Automationsweg, ein bestätigter Restart-Dateitrigger oder das Beenden des eigenen Node-Prozesses bei belegtem Supervisor-Neustart. Keiner dieser Wege ist hier verifiziert; keinen davon ungeprüft als Produktionsbefehl eintragen.
 
-`deploy-cloudflare-preview.yml` ersetzt das frühere automatische `deploy.yml`. Es läuft ausschließlich per `workflow_dispatch` und ist ein optionaler manueller Preview-Weg. Der automatische Produktionsweg ist Hetzner. `agent.yml` und `content-intake.yml` öffnen weiterhin PRs gegen main.
+`deploy-cloudflare-preview.yml` ersetzt das frühere automatische `deploy.yml`. Es läuft ausschließlich per `workflow_dispatch` und bleibt bis zum Launch neben `preview-hetzner.yml` bestehen. Der automatische Produktionsweg ist Hetzner. `agent.yml` und `content-intake.yml` öffnen weiterhin PRs gegen main.
 
 ## Nachweis und Rückweg
 
