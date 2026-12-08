@@ -50,3 +50,7 @@ Der bestehende Stand wurde ohne neue menschliche Freigabe als `adopted-existing`
 [Entwurf](umbau-entwurf.md), [Teil 1](teil-1-umsetzung.md), [Teil 2 und Prüfungen](teil-2-umsetzung.md), [frühere Übernahmeberichte](historie-bis-i01.md).
 
 Die [mechanische UI-Abhängigkeitsmigration](ui-dependency-migration.md) dokumentiert die Eingrenzung der Token-Fingerprints und die unveränderten Bestandsnachweise.
+
+## Dateien je Sprache (Datenblatt)
+
+Das Technik-Datenblatt gibt es seit 08.12.2026 in drei Fassungen: `FlyingStars-Technik-Datenblatt.pdf` (DE), `FlyingStars-Technical-Data-Sheet.pdf` (EN), `FlyingStars-Technisch-Informatieblad.pdf` (NL), alle unter `public/media/downloads/`. Inhalte verlinken weiter die deutsche Datei; das Feld (`siteDownloadSchema.href`, FAQ-Link) bleibt `shared`, Übersetzungsnachweise und `translationSourceHash` ändern sich dadurch nicht. Beim Ausgeben ersetzt `localizedHref` den Pfad über `LOCALIZED_ASSETS` in `src/i18n/routing.mjs` durch die Fassung der Seitensprache. Neue Sprachfassung einer Datei: Datei ablegen, Eintrag in `LOCALIZED_ASSETS`, Wächter `scripts/downloads.test.mjs`. Wer im Editor auf DE ein anderes Datenblatt verlinkt, verlinkt es in allen Sprachen, bis dafür ebenfalls ein Eintrag existiert.
