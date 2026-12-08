@@ -41,6 +41,26 @@ test('der Schwarm spielt den Auftakt als Einmal-Folge, eine Eingabe beendet ihn'
   assert.match(src, /spec: intro, react: form/);
   assert.match(src, /once: true/);
   assert.match(src, /if \('seq' in slot\.spec && slot\.spec\.once\) on\(/, 'jede Eingabe ersetzt den Auftakt sofort');
-  // Das Himmelsfenster ist für Screenreader verborgen: die Rotation wird nicht vorgelesen
+  // Die Flächen über Section-Köpfen sind für Screenreader verborgen
   assert.match(src, /el\.className = `hm-own hm-own-\$\{place\}`; el\.setAttribute\('aria-hidden', 'true'\)/);
+});
+
+test('das Himmelsfenster steht im HTML und hält seinen Platz, der Schwarm übernimmt es (08.12.2026)', () => {
+  // Vorher fügte der Schwarm das Fenster erst nach seinem verzögerten Import in das Formular ein: Die Felder rutschten um
+  // gut 150 px nach unten, ein Klick auf „Weiter“ zwischen pointerdown und pointerup traf den Feldsatz. Browser-Wächter:
+  // tests/himmel-fenster-platz.spec.ts
+  const form = read('src/components/sections/ContactForm.astro');
+  const open = form.indexOf('id="inquiry-form"');
+  assert.ok(open > 0, 'Formular gefunden');
+  const firstChild = form.slice(form.indexOf('>', open) + 1).split('\n').map((l) => l.trim()).find((l) => l.startsWith('<'));
+  // für Screenreader verborgen: die Rotation des Auftakts wird nicht vorgelesen
+  assert.equal(firstChild, '<div class="hm-own hm-own-form" aria-hidden="true"></div>', 'Himmelsfenster als erstes Kind des Formulars');
+  const src = read('src/scripts/himmel/schwarm.ts');
+  assert.doesNotMatch(src, /this\.own\('form'\)/, 'der Schwarm legt kein zweites Fenster an');
+  assert.match(src, /querySelector<HTMLElement>\(':scope > \.hm-own-form'\)/);
+  // Platz nur, wo der Schwarm sicher kommt; ohne JavaScript bleibt die Fläche weg
+  const css = read('src/styles/himmel.css');
+  assert.match(css, /^\.hm-own \{ display: none; \}/m);
+  assert.match(css, /^html:is\(\.reveal, \.motion-paused\) \.hm-own-form \{ display: block; \}/m);
+  assert.doesNotMatch(css.match(/^\.hm-own-form \{[^}]*\}/m)[0], /display/, 'die Grundregel schaltet das Fenster nicht ohne JavaScript ein');
 });
