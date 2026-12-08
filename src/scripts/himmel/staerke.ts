@@ -10,7 +10,7 @@ const SEL = ':is(h1, h2, h3) .grad';
 // Runde 16 (Marc: „sobald der erste Pixel des Headings sichtbar ist“): kein Rand, kein Schwellenwert
 const LATE = '0% 0% 0% 0%';
 
-function stack(el: HTMLElement): void {
+function stack(el: HTMLElement, weight: string): void {
   if (el.classList.contains('st-bereit')) return;
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const texts: Text[] = [];
@@ -36,40 +36,48 @@ function stack(el: HTMLElement): void {
     // Farbe malt der Hintergrund des Worts (zweite Ebene in Überschriftenfarbe, himmel.css), nicht eine eigene Füllfarbe:
     // Safari malte das Satzzeichen bei Moritz schwarz (Runde 14, „?“ auf der Presseseite)
     const p = document.createElement('span'); p.className = 'st-p'; p.textContent = m[0];
-    p.style.fontWeight = getComputedStyle(el.parentElement ?? el).fontWeight;
+    p.style.fontWeight = weight;
     last.firstElementChild!.append(p); last.dataset.t += m[0];
   }
   el.classList.add('st-bereit');
 }
 
 const PAD = 0.3; // em, Malfläche des Worts über seine Hülle hinaus (himmel.css .grad .st-v)
-function verlauf(el: HTMLElement): void {
+function verlauf(el: HTMLElement): (() => void) | undefined {
   const frags = [...el.getClientRects()]; if (!frags.length) return;
   const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
   // ohne hereingezogenes Satzzeichen (.st-p), wie vorher
   const ink = getComputedStyle(el.parentElement ?? el).color;
   const total = frags.reduce((n, q) => n + q.width, 0) - [...el.querySelectorAll('.st-p')].reduce((n, p) => n + p.getBoundingClientRect().width, 0);
+  const writes = [] as (() => void)[];
   for (const w of el.querySelectorAll<HTMLElement>('.st-w')) {
     const q = w.getBoundingClientRect(), mid = q.top + q.height / 2;
     let i = frags.findIndex((f) => mid >= f.top && mid <= f.bottom); if (i < 0) i = 0;
     const offset = frags.slice(0, i).reduce((n, f) => n + f.width, 0) + (q.left - frags[i].left);
     const v = w.firstElementChild as HTMLElement;
-    v.style.setProperty('--st-bw', `${(total / fs).toFixed(4)}em`);
-    v.style.setProperty('--st-bx', `${(PAD - offset / fs).toFixed(4)}em`);
-    // Satzzeichen (.st-p): Überschriftenfarbe, bei jedem Ausrichten neu gelesen (auch nach dem Laden der Schriften)
-    if (v.querySelector('.st-p')) v.style.setProperty('--st-ink', ink);
+    const punct = v.querySelector('.st-p');
+    writes.push(() => {
+      v.style.setProperty('--st-bw', `${(total / fs).toFixed(4)}em`);
+      v.style.setProperty('--st-bx', `${(PAD - offset / fs).toFixed(4)}em`);
+      // Satzzeichen behalten die Überschriftenfarbe, auch nach dem Laden der Schriften.
+      if (punct) v.style.setProperty('--st-ink', ink);
+    });
   }
+  return () => { for (const write of writes) write(); };
 }
 
 const live = () => document.documentElement.classList.contains('reveal') && 'IntersectionObserver' in window;
 // Hüllen sofort beim Import (vor dem ersten Bild); staerke() startet nur die Auslöser
 const words = [...document.querySelectorAll<HTMLElement>(SEL)];
-for (const el of words) {
-  if (el.closest('[data-afe]') || !live()) el.classList.add('st-an');
-  else stack(el);
+const enabled = live();
+const weights = words.map((el) => el.closest('[data-afe]') || !enabled ? null : getComputedStyle(el.parentElement ?? el).fontWeight);
+for (const [i, el] of words.entries()) {
+  const weight = weights[i];
+  if (weight === null) el.classList.add('st-an');
+  else stack(el, weight);
 }
 const stacked = words.filter((el) => el.classList.contains('st-bereit'));
-const ausrichten = () => { for (const el of stacked) verlauf(el); };
+const ausrichten = () => { for (const write of stacked.map(verlauf)) write?.(); };
 ausrichten();
 if (stacked.length) {
   (document.fonts?.ready ?? Promise.resolve()).then(ausrichten);

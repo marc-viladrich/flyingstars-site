@@ -59,3 +59,70 @@ test('Bitmap-Ausschnitt bleibt innerhalb der Bildkanten, auch wenn das Raster ü
   assert.ok(Math.abs(dw / w - 160 / crop.sw) < 1e-12);
   assert.ok(Math.abs(dh / h - 120 / crop.sh) < 1e-12);
 });
+
+test('Kalter Hover übernimmt die vorbereiteten Ebenen, ohne im Eingabe-Handler zu messen oder zu zeichnen', async (t) => {
+  const idle = [], frames = [], events = {}, intersections = [];
+  let reads = 0, sampled = 0, draws = 0, resize;
+  const context = {
+    beginPath() {}, arc() {}, fill() {}, fillRect() {}, setTransform() {}, clearRect() {},
+    getImageData() { sampled++; return { data: new Uint8ClampedArray(4 * 4 * 4).fill(100) }; },
+    drawImage() { draws++; },
+  };
+  const makeCanvas = () => ({ getContext: () => context, setAttribute() {} });
+  const canvas = makeCanvas();
+  const img = {
+    complete: true, naturalWidth: 8, src: 'card.jpg', style: { opacity: '' },
+    after() {}, addEventListener() {},
+  };
+  const host = { addEventListener(event, fn) { events[event] = fn; } };
+  const wrap = {
+    clientWidth: 8, clientHeight: 8, dataset: {},
+    querySelector: () => img, closest: () => host,
+  };
+  const globals = {
+    document: { documentElement: { classList: { contains: () => false } }, createElement: () => contextReady ? makeCanvas() : canvas },
+    matchMedia: (query) => ({ matches: query.startsWith('(hover:') }),
+    addEventListener() {},
+    getComputedStyle() { reads++; return { objectPosition: '50% 50%', opacity: '1' }; },
+    requestIdleCallback(callback) { idle.push(callback); },
+    requestAnimationFrame(callback) { frames.push(callback); return frames.length; },
+    Image: class { async decode() {} },
+    createImageBitmap: async () => ({ width: 8, height: 8, close() {} }),
+    ResizeObserver: class { constructor(callback) { resize = callback; } observe() {} },
+    IntersectionObserver: class { constructor(callback) { intersections.push(callback); } observe() {} },
+  };
+  let contextReady = false;
+  const previous = Object.getOwnPropertyDescriptors(globalThis);
+  t.after(() => {
+    for (const key of Object.keys(globals)) {
+      if (previous[key]) Object.defineProperty(globalThis, key, previous[key]);
+      else delete globalThis[key];
+    }
+  });
+  for (const [key, value] of Object.entries(globals)) {
+    Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+  }
+  const { dotImage } = await import('./dotimage.js?cold-hover');
+  dotImage(wrap);
+  contextReady = true;
+  resize();
+  intersections[0]([{ isIntersecting: true }]);
+  assert.equal(idle.length, 1);
+
+  events.pointerenter({ pointerType: 'mouse' });
+  assert.equal(sampled, 0);
+  assert.equal(reads, 0);
+  assert.equal(frames.length, 0);
+
+  while (idle.length) {
+    idle.shift()({ timeRemaining: () => 10 });
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  assert.equal(sampled, 1);
+  assert.ok(reads > 0);
+  assert.equal(canvas.width, 8);
+  assert.equal(frames.length, 1);
+  const preparationDraws = draws;
+  frames.shift()(16);
+  assert.ok(draws > preparationDraws);
+});

@@ -104,9 +104,17 @@ test('Formular und FAQ: Seitenhöhe ist keine neue Bühnengeometrie', () => {
   assert.match(src, /new ResizeObserver\(\(\) => this\.invalidateLayout\(\)\)/);
   assert.match(src, /const bounds = this\.slots\.map\(\(slot\) => page\(slot\.def\.place === 'form' \? slot\.own! : slot\.host\)\)/);
   const layout = src.slice(src.indexOf('  layout() {'), src.indexOf('  anchor('));
-  assert.match(layout, /if \(force \|\| !prev \|\| prev\.w !== next\.w \|\| prev\.h !== next\.h\) measure\(slot\)/);
+  assert.match(layout, /if \(force \|\| !prev \|\| prev\.w !== next\.w \|\| prev\.h !== next\.h\) measure\(slot, page, this\.viewW\)/);
   assert.doesNotMatch(layout, /this\.(?:go|want|put)\(|this\.(?:fly|stand)\.H = 0|\.cv\.(?:width|height)\s*=/);
   const anchor = src.slice(src.indexOf('  anchor('), src.indexOf('  inRange('));
   assert.match(anchor, /f\.top \+ H <= doc/);
   assert.doesNotMatch(anchor, /offsetHeight|scrollHeight/);
+});
+
+test('Zeichnen und Scroll-Handler lesen nur gemeldete Geometrie', () => {
+  const src = read('src/scripts/himmel/schwarm.ts');
+  const render = src.slice(src.indexOf('  anchor('), src.indexOf('  /** Die Show-Folge gibt ihre Drohnen zurück'));
+  assert.doesNotMatch(render, /getBoundingClientRect|getComputedStyle|\.offset(?:Width|Height)|\.client(?:Width|Height)|\b(?:scrollX|scrollY|innerWidth|innerHeight)\b/);
+  assert.match(src, /new IntersectionObserver\(\(\[entry\]\) => \{[\s\S]*?this\.viewY = -entry\.boundingClientRect\.top/);
+  assert.match(src, /addEventListener\('scroll', readScroll,/);
 });
