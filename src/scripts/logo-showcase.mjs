@@ -1,4 +1,4 @@
-// Logo-Schaufenster des Show-Konfigurators (08.12.2026). Ersetzt im Anlass „Logo“ den Live-Konverter (logo-v10): 48 von
+// Logo-Schaufenster des Show-Konfigurators (08.12.2026). Ersetzt im Anlass „Logo“ den Live-Konverter (logo-v10): 69 von
 // Hand geprüfte Logos als fertige Drohnenformationen aus public/media/logo-modus/showcase-logos.json, die der Himmel der
 // Reihe nach zeigt. Ein eigenes Logo wird nicht mehr umgerechnet, sondern mit der Anfrage geschickt (logo-inquiry.mjs).
 // Datenformat: { version: 1, coords, logos: [{ id, label, category: 'real'|'city'|'brand', badge?, n, aspect, palette,
@@ -8,23 +8,23 @@
 export const SHOWCASE_URL = '/media/logo-modus/showcase-logos.json';
 /** Abstand zwischen zwei Logos im automatischen Durchlauf (Sekunden, Anflug eingeschlossen). */
 export const SHOWCASE_CYCLE = 4;
-/** Reihenfolge des Durchlaufs: die stärksten Referenzen zuerst, danach die übrigen in Dateireihenfolge. */
-export const SHOWCASE_ORDER = [
-  'flyingstars', 'bmw', 'oslofjord', 'eon', 'puma', 'muenchen', 'duolingo', 'westfalen', 'spotify', 'adidas', 'ikea',
-  'koeln', 'amazon', 'wiesbaden', 'nike', 'apple', 'testfuchs', 'hamburg', 'berlin', 'bremen', 'spacex', 'mastercard',
-  'adobe', 'mcdonalds', 'stuttgart', 'dkb', 'sixt', 'volkswagen', 'ebay', 'figma', 'shopify', 'nordwest', 'ahk',
-  'trinkgut', 'edeka', 'marktkauf', 'nfl', 'colts', 'fckoeln', 'mainz', 'regensburg', 'freiburg', 'erfurt', 'muenster',
-  'nieheim', 'duisport', 'haniel', 'hgk', 'rhenus', 'vgh', 'alteoldenburger', 'joynext', 'karls', 'shazam', 'evernote',
-  'sparkasse', 'keinherzfuernazis', 'fckafd', 'afdtonne',
-];
 export const SHOWCASE_FILTERS = ['all', 'real', 'city', 'brand'];
-/** Echte Show, die zugleich eine Stadt ist (Bremer Stadtfest): erscheint unter beiden Filtern. */
-const ALSO_CITY = new Set(['bremen']);
+/** Echte Shows, die zugleich Städte sind (Bremer Stadtfest, Nieheim): erscheinen unter beiden Filtern. */
+const ALSO_CITY = new Set(['bremen', 'nieheim']);
+const byAlpha = (a, b) => a.label.localeCompare(b.label, 'de', { sensitivity: 'base' });
 
-/** Logos in der Reihenfolge des Durchlaufs (unbekannte Ids der Liste werden übersprungen). */
+/**
+ * Reihenfolge des Durchlaufs: FlyingStars immer als Erstes, danach alle übrigen echten Shows alphabetisch,
+ * gefolgt von allen weiteren Beispielen & Städten alphabetisch.
+ */
 export function orderShowcase(logos) {
-  const rank = new Map(SHOWCASE_ORDER.map((id, i) => [id, i]));
-  return logos.map((logo, i) => ({ logo, i })).sort((a, b) => (rank.get(a.logo.id) ?? SHOWCASE_ORDER.length + a.i) - (rank.get(b.logo.id) ?? SHOWCASE_ORDER.length + b.i)).map((x) => x.logo);
+  return [...logos].sort((a, b) => {
+    if (a.id === 'flyingstars' && b.id !== 'flyingstars') return -1;
+    if (b.id === 'flyingstars' && a.id !== 'flyingstars') return 1;
+    const ar = a.category === 'real' ? 0 : 1, br = b.category === 'real' ? 0 : 1;
+    if (ar !== br) return ar - br;
+    return byAlpha(a, b);
+  });
 }
 
 /** Gehört das Logo zum Filter? all · real (Echte Shows) · city (Städte) · brand (Marken). */
@@ -33,6 +33,13 @@ export function inFilter(logo, filter) {
   if (filter === 'city') return logo.category === 'city' || ALSO_CITY.has(logo.id);
   if (filter === 'brand') return logo.category === 'brand';
   return true;
+}
+
+/** Gefilterte Liste in der Anzeigereihenfolge: „Alle“/„Echte Shows“ wie orderShowcase, Städte/Marken rein alphabetisch. */
+export function filterShowcase(ordered, filter) {
+  const list = ordered.filter((l) => inFilter(l, filter));
+  if (filter === 'city' || filter === 'brand') return [...list].sort(byAlpha);
+  return list;
 }
 
 /** Art des Hinweises am Namen: real (Echte Show), catalog (Motiv aus dem FlyingStars-Katalog), city (Stadt), brand (Beispiel). */

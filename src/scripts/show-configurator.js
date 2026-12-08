@@ -350,8 +350,8 @@ if (form) {
   async function showcaseShow() {
     const mod = await showcaseModule(), all = await mod.loadShowcase();
     sc_decode = mod.decodeLogo;
-    scList = all.filter((l) => mod.inFilter(l, scFilter));
-    drawShowcaseChips(all, mod);
+    scList = mod.filterShowcase(all, scFilter);
+    drawShowcaseChips(scList, mod);
     if (!scList.length) return null;
     const total = Math.max(...scList.map((l) => l.n));
     return { beats: scList.map((l, k) => showcaseBeat(l, k, total)), loopTo: 0 };
@@ -824,17 +824,31 @@ if (form) {
   const back = $("#cfg-back"), showcase = $("#cfg-showcase"), scChips = $("#cfg-sc-chips"), scPlay = $("#cfg-sc-play");
   let chipsFor = null, scShown = null, countFrom = 0, countRaf = 0;
   const BADGE = (kind) => (kind === "city" ? message('logoShowcase.badge.city') : kind === "brand" ? message('logoShowcase.badge.brand') : kind === "catalog" ? message('logoShowcase.badge.catalog') : message('logoShowcase.badge.real'));
-  /** Namen zum Anspringen, einmal aus den Daten gebaut; der Filter blendet aus, was nicht dazugehört. */
-  function drawShowcaseChips(all, mod) {
-    if (chipsFor !== all) {
-      chipsFor = all;
-      scChips.replaceChildren(...all.map((l) => {
+  /** Namen zum Anspringen in der aktuellen Filterreihenfolge; in „Alle“ trennt eine feine Linie echte Shows von Beispielen. */
+  function drawShowcaseChips(list, mod) {
+    const key = `${scFilter}:${list.map((l) => l.id).join(",")}`;
+    if (chipsFor !== key) {
+      chipsFor = key;
+      const nodes = [];
+      let divided = false;
+      for (const l of list) {
+        if (scFilter === "all" && !divided && l.category !== "real") {
+          divided = true;
+          const sep = document.createElement("div");
+          sep.className = "cfg-sc-divider";
+          sep.setAttribute("role", "separator");
+          const label = document.createElement("span");
+          label.textContent = message('logoShowcase.divider.examples');
+          sep.append(label);
+          nodes.push(sep);
+        }
         const b = document.createElement("button");
-        b.type = "button"; b.className = "cfg-sc-chip"; b.dataset.logo = l.id; b.textContent = l.label; b.setAttribute("aria-pressed", "false");
-        return b;
-      }));
+        b.type = "button"; b.className = "cfg-sc-chip"; b.dataset.logo = l.id; b.textContent = l.label;
+        b.setAttribute("aria-pressed", String(l.id === scShown));
+        nodes.push(b);
+      }
+      scChips.replaceChildren(...nodes);
     }
-    for (const b of scChips.children) b.hidden = !scList.some((l) => l.id === b.dataset.logo);
     sc_badge = mod.badgeKind;
   }
   let sc_badge = () => "real";
@@ -848,11 +862,9 @@ if (form) {
     const pos = $("#cfg-sc-pos");
     pos.textContent = `${k + 1} / ${scList.length}`;
     pos.setAttribute("aria-label", message('logoShowcase.position', { i: k + 1, n: scList.length }));
-    for (const b of scChips.children) {
+    for (const b of scChips.querySelectorAll("[data-logo]")) {
       const on = b.dataset.logo === logo.id;
       if ((b.getAttribute("aria-pressed") === "true") !== on) b.setAttribute("aria-pressed", String(on));
-      // der gewählte Name bleibt im sichtbaren Teil der Liste (nur die Liste scrollt, nie die Seite)
-      if (on && !b.hidden) { const top = b.offsetTop - scChips.offsetTop, bottom = top + b.offsetHeight; if (top < scChips.scrollTop || bottom > scChips.scrollTop + scChips.clientHeight) scChips.scrollTo({ top: Math.max(0, top - 6), behavior: stillMotion() ? "auto" : "smooth" }); }
     }
     countTo(logo.n);
   }
@@ -879,9 +891,9 @@ if (form) {
     scFilter = next;
     // das Logo auf dem Himmel bleibt, wenn es zum Filter gehört; sonst beginnt der Filter mit seinem ersten Logo
     void showcaseModule().then(async (mod) => {
-      const all = await mod.loadShowcase(), list = all.filter((l) => mod.inFilter(l, scFilter)), k = list.findIndex((l) => l.id === scShown);
+      const all = await mod.loadShowcase(), list = mod.filterShowcase(all, scFilter), k = list.findIndex((l) => l.id === scShown);
       // die Runde eines Filters kann aus dem Zwischenspeicher kommen; Liste und Namen gelten deshalb schon hier
-      scList = list; drawShowcaseChips(all, mod);
+      scList = list; drawShowcaseChips(scList, mod);
       update(false, k >= 0 ? k : 0);
     });
   });

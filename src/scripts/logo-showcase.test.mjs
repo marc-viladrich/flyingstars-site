@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { SHOWCASE_ORDER, SHOWCASE_FILTERS, orderShowcase, inFilter, badgeKind, decodeLogo, loadShowcase } from './logo-showcase.mjs';
+import { SHOWCASE_FILTERS, orderShowcase, filterShowcase, inFilter, badgeKind, decodeLogo, loadShowcase } from './logo-showcase.mjs';
 import { logoFrame, LOGO_AREA } from './logo-stage.mjs';
 import { createField } from './show-field.js';
 
@@ -14,8 +14,9 @@ const text = fs.readFileSync(file, 'utf8'), data = JSON.parse(text);
 
 test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenzahlen, klein genug zum sofortigen Laden', () => {
   assert.equal(data.version, 1);
-  assert.equal(data.logos.length, 70);
+  assert.equal(data.logos.length, 69);
   assert.equal(new Set(data.logos.map((l) => l.id)).size, data.logos.length, 'Ids eindeutig');
+  assert.ok(!data.logos.some((l) => l.id === 'oslofjord' || l.id === 'vercel' || l.id === 'facc'), 'Oslofjord, Vercel, FACC entfernt');
   assert.ok(gzipSync(text).length < 65 * 1024, `gzip ${gzipSync(text).length} B`);
   for (const l of data.logos) {
     assert.ok(l.label && typeof l.label === 'string', `${l.id}: Name`);
@@ -34,17 +35,34 @@ test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenza
   }
 });
 
-test('Durchlauf beginnt mit den bestellten Referenzen, danach alle übrigen; Filter decken alles ab', async () => {
+test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & Städte A–Z; Filter decken alles ab', async () => {
   const ordered = await loadShowcase(async () => ({ ok: true, json: async () => data }));
-  assert.deepEqual(ordered.slice(0, SHOWCASE_ORDER.length).map((l) => l.id), SHOWCASE_ORDER);
+  assert.equal(ordered[0].id, 'flyingstars');
+  const realCount = ordered.filter((l) => l.category === 'real').length;
+  assert.equal(realCount, 28);
+  assert.ok(ordered.slice(0, realCount).every((l) => l.category === 'real'), 'alle echten Shows stehen vorn');
+  assert.ok(ordered.slice(realCount).every((l) => l.category !== 'real'), 'alle übrigen stehen danach');
+  const cmp = (a, b) => a.label.localeCompare(b.label, 'de', { sensitivity: 'base' });
+  for (let i = 2; i < realCount; i++) assert.ok(cmp(ordered[i - 1], ordered[i]) <= 0, `Echte Shows A–Z: ${ordered[i - 1].label} <= ${ordered[i].label}`);
+  for (let i = realCount + 1; i < ordered.length; i++) assert.ok(cmp(ordered[i - 1], ordered[i]) <= 0, `Beispiele A–Z: ${ordered[i - 1].label} <= ${ordered[i].label}`);
   assert.equal(ordered.length, data.logos.length);
   assert.deepEqual(new Set(ordered.map((l) => l.id)), new Set(data.logos.map((l) => l.id)));
   assert.deepEqual(orderShowcase(data.logos).map((l) => l.id), ordered.map((l) => l.id));
   for (const f of SHOWCASE_FILTERS) assert.ok(ordered.some((l) => inFilter(l, f)), `Filter ${f} leer`);
-  assert.equal(ordered.filter((l) => inFilter(l, 'all')).length, data.logos.length);
+  assert.equal(filterShowcase(ordered, 'all').length, data.logos.length);
+  assert.equal(filterShowcase(ordered, 'real').length, 28);
+  assert.equal(filterShowcase(ordered, 'city').length, 13);
+  assert.equal(filterShowcase(ordered, 'brand').length, 30);
+  const cities = filterShowcase(ordered, 'city');
+  for (let i = 1; i < cities.length; i++) assert.ok(cmp(cities[i - 1], cities[i]) <= 0, `Städte A–Z: ${cities[i - 1].label} <= ${cities[i].label}`);
   for (const l of ordered) assert.ok(['real', 'city', 'brand'].some((f) => inFilter(l, f)), `${l.id} in keinem Filter`);
-  const bremen = ordered.find((l) => l.id === 'bremen');
-  assert.ok(inFilter(bremen, 'real') && inFilter(bremen, 'city'), 'Bremen: Echte Show und Stadt');
+  for (const cityReal of ['bremen', 'nieheim']) {
+    const entry = ordered.find((l) => l.id === cityReal);
+    assert.ok(inFilter(entry, 'real') && inFilter(entry, 'city'), `${cityReal}: Echte Show und Stadt`);
+  }
+  for (const realBrand of ['eon', 'puma']) {
+    assert.equal(ordered.find((l) => l.id === realBrand)?.category, 'real', `${realBrand}: Echte Show`);
+  }
   assert.equal(badgeKind(ordered.find((l) => l.id === 'flyingstars')), 'real');
   assert.equal(badgeKind(ordered.find((l) => l.id === 'amazon')), 'catalog');
   assert.equal(badgeKind(ordered.find((l) => l.id === 'muenchen')), 'city');
