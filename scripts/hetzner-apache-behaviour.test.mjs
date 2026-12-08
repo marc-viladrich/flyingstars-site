@@ -50,7 +50,8 @@ async function startApache(t) {
   await writeFile(path.join(demo,'index.html'),'<!doctype html><title>Demo</title>');
   await writeFile(path.join(demo,'_astro','app.AbCdEf12.js'),'1');
   await writeFile(path.join(demo,'_astro','bild_Z1AdmiE.webp'),'1');
-  for(const dir of ['fonts','brand','media/video-lab'])await mkdir(path.join(demo,dir),{recursive:true});
+  for(const dir of ['fonts','brand','media/video-lab','media/i18n'])await mkdir(path.join(demo,dir),{recursive:true});
+  await writeFile(path.join(demo,'media','i18n','de.0123456789abcdef.js'),'1');
   await writeFile(path.join(demo,'fonts','space-grotesk-0.woff2'),'1');
   await writeFile(path.join(demo,'brand','logo.svg'),'<svg/>');
   await writeFile(path.join(demo,'media','video-lab','loop16-h264-1440-v9.mp4'),'0123456789');
@@ -172,6 +173,7 @@ test('Previews: HTML und Dateien ohne Hash no-cache, mit Hash oder Version immut
     ['/brand','fsb=demo',301,NO],
     ['/_astro/app.AbCdEf12.js','fsb=demo',200,ASTRO],
     ['/fonts/space-grotesk-0.woff2','fsb=demo',200,ASTRO],
+    ['/media/i18n/de.0123456789abcdef.js','fsb=demo',200,ASTRO],
     ['/media/video-lab/loop16-h264-1440-v9.mp4','fsb=demo',200,MEDIA],
     ['/media/video-lab/loop16-h264-1440-v9.mp4','fsb=demo',206,MEDIA,{Range:'bytes=0-1'}],
     // Ohne gültiges Cookie gibt es keine Datei des Branches, also auch nichts Cachebares.
@@ -181,6 +183,8 @@ test('Previews: HTML und Dateien ohne Hash no-cache, mit Hash oder Version immut
     assert.equal(res.status,status,target);
     assert.equal(res.headers['cache-control'],cache,target+' '+cookie);
     if(cache===REVALIDATE)assert.match(res.headers.vary??'',/\bCookie\b/,target);
+    // Antworten aus dem Release (nicht die Weiterleitungen des Routers): nosniff wie auf Cloudflare.
+    if(cookie&&status!==301)assert.equal(res.headers['x-content-type-options'],'nosniff',target);
   }
   assert.match((await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo'})).body,/Demo/);
 });

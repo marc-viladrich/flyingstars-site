@@ -117,6 +117,8 @@ ${languages}
 </IfModule>
 
 <IfModule mod_headers.c>
+# As on Cloudflare Pages: browsers must not guess a MIME type (scripts, styles, .fsb data).
+Header always set X-Content-Type-Options "nosniff"
 # mod_brotli/mod_deflate append -br/-gzip to the ETag of a compressed response and then never match it in
 # If-None-Match: HTML (no-cache) and expired SVG/JSON/JS came back as full 200 on every revalidation, never 304.
 # *AlterETag is server config only; offering the base ETag as well restores 304 (Cloudflare answers 304 here).
