@@ -324,14 +324,21 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
    *  aber nie über den Fensterrand. Die Feldmitte liegt in der Canvas-Mitte, darum ringsum symmetrische Ränder.
    *  Indoor: box in Koordinaten der Bühne (0, 0, Breite, Höhe); Lage und Größe des Canvas stehen im CSS. */
   let frame = { x: 0, y: 0, w: 0, h: 0 }, box = { x: 0, y: 0, w: 1, h: 1 };
-  function place(b) {
+  let viewportWidth = 0;
+  function place(b, vw) {
+    const staged = STAGED.has(variant);
+    if (!staged) {
+      vw ??= document.documentElement.clientWidth;
+      if (viewportWidth === vw && box.x === b.x && box.y === b.y && box.w === b.w && box.h === b.h) return frame;
+      viewportWidth = vw;
+    }
     box = b;
-    if (STAGED.has(variant)) {
+    if (staged) {
       // Bühnenkoordinaten; Lage und Größe des Canvas stehen im CSS der Komponente (--stage-bleed ringsum symmetrisch, die
       // Feldmitte ist die Canvas- und damit die Bühnenmitte)
       frame = { x: canvas.offsetLeft, y: canvas.offsetTop, w: canvas.offsetWidth, h: canvas.offsetHeight };
     } else {
-      const vw = document.documentElement.clientWidth, bl = V.bleed;
+      const bl = V.bleed;
       const mx = bl ? bl.x : Math.max(0, Math.min(80, box.x, vw - box.x - box.w)), my = Math.round(Math.min(240, box.h * 0.6));
       frame = bl ? { x: Math.round(box.x - bl.x), y: Math.round(box.y - bl.top), w: Math.round(box.w + 2 * bl.x), h: Math.round(box.h + bl.top + bl.bottom) }
         : { x: Math.round(box.x - mx), y: Math.round(box.y - my), w: Math.round(box.w + 2 * mx), h: Math.round(box.h + 2 * my) };
@@ -351,8 +358,8 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
     /** Ist das nächste Stück gebaut? (Wer schnell zurückkommt, wartet sonst auf es.) */
     canEnter: () => ready.length > 0,
     /** Für den Anflug: die Blüte steht (unsichtbar) bereit; Lage der 300 Drohnen in Seitenkoordinaten und Lichtgröße. */
-    enter(b) {
-      place(b);
+    enter(b, vw) {
+      place(b, vw);
       if (!ready.length) return null;
       const first = ready.shift();
       // Übergabe im ersten Bild des Ausschnitts: Platz und Licht kommen aus derselben Abtastung. Das eigene Segment

@@ -13,7 +13,11 @@ export function initHimmel(loadFolge?: FolgeLoader) {
   let go = false;
   const start = () => {
     if (go) return; go = true;
-    import('./schwarm').then(({ initSchwarm }) => initSchwarm(loadFolge)).catch((e) => console.warn('Himmel nicht verfügbar:', e));
+    import('./schwarm').then(async ({ initSchwarm }) => {
+      // Modul auswerten, DOM einsetzen und die Bühnen nach dem ersten Layout messen sind getrennte Schritte.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      initSchwarm(loadFolge);
+    }).catch((e) => console.warn('Himmel nicht verfügbar:', e));
   };
   const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 150));
   const afterFirstView = (then: () => void) => {

@@ -44,12 +44,12 @@ interface Scene { id: string; n: number; pts: Float32Array; col: Uint8Array; ran
  *  when: spielt nur, wenn die Section es zulässt (z. B. keine eigene Formation darin). max: größte Bildbreite in px (kleines Motiv). */
 interface SlotDef { sel: string; place: Place; spec: Spec | ((host: HTMLElement) => Spec); deskOnly?: boolean; then?: Spec; react?: React; when?: (host: HTMLElement) => boolean; max?: number; folge?: boolean; up?: number; tall?: number }
 /** Die Show-Folge (folge.js), erst nahe an ihrer Section geladen. */
-interface Folge { ready: Promise<void>; canEnter(): boolean; place(box: Box): unknown; enter(box: Box): { pts: number[][]; radius: number } | null; peek(): number[][]; play(): void; leave(): number[][]; hide(): void }
+interface Folge { ready: Promise<void>; canEnter(): boolean; place(box: Box, viewportWidth: number): unknown; enter(box: Box, viewportWidth: number): { pts: number[][]; radius: number } | null; peek(): number[][]; play(): void; leave(): number[][]; hide(): void }
 export type FolgeLoader = (canvas: HTMLCanvasElement, burst: number[][], variant?: 'himmel' | FormFolge) => Promise<Folge>;
 /** Show-Folge einer Bühne: f sobald gebaut, burst das Bild, als das der Schwarm anfliegt (Blüte, Torus). */
 interface FolgeSlot { f: Folge | null; burst: Scene | null; still?: Scene }
 /** fol: die Folge von #warum-drohnen; fols: die Folgen des Formulars je Art (3D+ form, „Weiß ich noch nicht“ led). */
-interface Slot { def: SlotDef; host: HTMLElement; bounds?: Box; box: Box; scene: Scene | null; want: string; spec: Spec; first: Spec; seqAt: number; own: HTMLElement | null; turned: boolean; heldAt: number; fol?: FolgeSlot; fols?: Partial<Record<FormFolge, FolgeSlot>> }
+interface Slot { def: SlotDef; host: HTMLElement; bounds?: Box; box: Box; gap?: boolean; scene: Scene | null; want: string; spec: Spec; first: Spec; seqAt: number; own: HTMLElement | null; turned: boolean; heldAt: number; fol?: FolgeSlot; fols?: Partial<Record<FormFolge, FolgeSlot>> }
 type FormFolge = 'form' | 'led';
 
 const N = 300;
@@ -148,16 +148,23 @@ function animOf(d: AnimData, raw: number[][]): Anim {
 function animAt(an: Anim, sc: Scene, T: number) {
   const n = sc.n, L = an.b0 - an.a0, tau = an.a0 + ((T * an.speed) % L + L) % L;
   const w = smoothstep((tau - (an.b0 - an.blend)) / an.blend);
-  const at = (t: number, i: number, out: number[]) => {
-    const u = clamp((t - an.from) * an.fps, 0, an.frames - 1), f = Math.min(an.frames - 2, Math.floor(u)), r = u - f, p = (f * n + i) * 2, q = p + n * 2;
-    out[0] = an.pos[p] + (an.pos[q] - an.pos[p]) * r; out[1] = an.pos[p + 1] + (an.pos[q + 1] - an.pos[p + 1]) * r;
-    out[2] = an.a[f * n + i] + (an.a[(f + 1) * n + i] - an.a[f * n + i]) * r;
-  };
-  const A = [0, 0, 0], B = [0, 0, 0];
+  const u = clamp((tau - an.from) * an.fps, 0, an.frames - 1);
+  const f = Math.min(an.frames - 2, Math.floor(u)), r = u - f;
+  const wrapU = w > 0 ? clamp((tau - L - an.from) * an.fps, 0, an.frames - 1) : 0;
+  const wrapF = Math.min(an.frames - 2, Math.floor(wrapU)), wrapR = wrapU - wrapF;
+  const { pos, a, cur, lit } = an;
   for (let i = 0; i < n; i++) {
-    at(tau, i, A);
-    if (w > 0) { at(tau - L, i, B); for (let k = 0; k < 3; k++) A[k] += (B[k] - A[k]) * w; }
-    an.cur[i * 3] = A[0]; an.cur[i * 3 + 1] = A[1]; an.cur[i * 3 + 2] = sc.pts[i * 3 + 2]; an.lit[i] = A[2];
+    const k = f * n + i, p = k * 2, q = p + n * 2;
+    let x = pos[p] + (pos[q] - pos[p]) * r;
+    let y = pos[p + 1] + (pos[q + 1] - pos[p + 1]) * r;
+    let alpha = a[k] + (a[k + n] - a[k]) * r;
+    if (w > 0) {
+      const j = wrapF * n + i, v = j * 2, next = v + n * 2;
+      x += (pos[v] + (pos[next] - pos[v]) * wrapR - x) * w;
+      y += (pos[v + 1] + (pos[next + 1] - pos[v + 1]) * wrapR - y) * w;
+      alpha += (a[j] + (a[j + n] - a[j]) * wrapR - alpha) * w;
+    }
+    cur[i * 3] = x; cur[i * 3 + 1] = y; cur[i * 3 + 2] = sc.pts[i * 3 + 2]; lit[i] = alpha;
   }
 }
 const smoothstep = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -264,13 +271,13 @@ async function build(spec: Spec, id: string): Promise<Scene> {
 
 /* ---------- Bühnen: wo ein Bild stehen darf ---------- */
 
-const page = (el: Element): Box => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
+type PageBox = (el: Element) => Box;
 const num = (v: string) => parseFloat(v) || 0;
 
 /** Alles, was in einer Section Blicke bindet. Ein Bild darf nichts davon berühren (Marc, 13.11.: „squished in“). */
 const SOLID = 'h1, h2, h3, h4, p, li, dt, dd, img, picture, video, canvas, figure, table, article, a, button, input, label, summary, blockquote';
 const AIR = 40;
-function free(host: HTMLElement, box: Box, skip: Element | null): boolean {
+function free(host: HTMLElement, box: Box, skip: Element | null, page: PageBox): boolean {
   const x0 = box.x - AIR, x1 = box.x + box.w + AIR, y0 = box.y - AIR, y1 = box.y + box.h + AIR;
   for (const el of host.querySelectorAll<HTMLElement>(SOLID)) {
     if (skip?.contains(el)) continue;
@@ -289,10 +296,10 @@ function free(host: HTMLElement, box: Box, skip: Element | null): boolean {
 
 const NONE: Box = { x: 0, y: 0, w: 0, h: 0 };
 const HEAD = '.sec-head, .intro, .faq-intro';
-function measure(slot: Slot): void {
-  const { host, def } = slot, wide = innerWidth >= DESK;
+function measure(slot: Slot, page: PageBox, viewWidth: number): void {
+  const { host, def } = slot, wide = viewWidth >= DESK;
   if (def.place === 'form') { const b = slot.bounds!; slot.box = { x: b.x + 20, y: b.y + 18, w: b.w - 40, h: b.h - 36 }; return; }
-  if (def.folge) { slot.box = folgeBox(host, wide); return; }
+  if (def.folge) { slot.box = folgeBox(host, viewWidth, page); return; }
   // Kopf der Section: der Section-Kopf, sonst (einspaltiger Text ohne Kopf-Komponente) die ganze Section
   const head = host.querySelector<HTMLElement>(HEAD) ?? host;
   let used = 0, top = Infinity, bottom = -Infinity;
@@ -310,11 +317,12 @@ function measure(slot: Slot): void {
     const tall = def.tall ?? Math.min(380, def.max ?? 380);
     if (y1 - y0 > tall) { if (def.up) y0 = y1 - tall; else { const mid = (top + bottom) / 2; y0 = mid - tall / 2; y1 = mid + tall / 2; } }
     box = { x: left, y: y0, w, h: y1 - y0 };
-    roomy = box.h >= Math.min(170, tall) && free(host, box, head === host ? null : head);
+    roomy = box.h >= Math.min(170, tall) && free(host, box, head === host ? null : head, page);
   }
   // Schmale Bildschirme und volle Sections: Nur Bühnen, die dort etwas zeigen, was man nicht schon sieht, bekommen eigenen Platz
-  host.classList.toggle('hm-gap-on', !roomy && !def.deskOnly);
-  slot.box = roomy ? box : def.deskOnly || !slot.own ? NONE : page(slot.own);
+  const gap = !roomy && !!slot.own;
+  slot.box = roomy ? box : gap ? page(slot.own!) : NONE;
+  if (slot.own) slot.gap = gap;
 }
 
 /** Bühne der Show-Folge (#warum-drohnen). Breit: rechts neben dem Text, das dominante Element der Section (bei 1440 px gut
@@ -323,7 +331,7 @@ function measure(slot: Slot): void {
 /** Maße der Show-Folge-Bühne in CSS-Pixeln: Luft zum Text (Anteil der Fensterbreite, mindestens/höchstens), Abstand zu den
  *  Section-Kanten, kleinste sinnvolle Breite. */
 const FOLGE = { gapVw: 0.05, gapMin: 64, gapMax: 112, edge: 24, minWidth: 340 } as const;
-function folgeBox(host: HTMLElement, wide: boolean): Box {
+function folgeBox(host: HTMLElement, viewWidth: number, page: PageBox): Box {
   const hostBox = page(host), cs = getComputedStyle(host), right = hostBox.x + hostBox.w - num(cs.paddingRight);
   // Die Fläche unter dem Text reserviert himmel.css (--folge-below, bis 1311 px); solange es sie gibt, spielt die Folge dort.
   // Vorher galt sie nur unter 900 px, und zwischen 900 und 1300 px blieb die Section ohne Show (rechts zu wenig Platz).
@@ -332,19 +340,19 @@ function folgeBox(host: HTMLElement, wide: boolean): Box {
     const left = hostBox.x + num(cs.paddingLeft);
     return { x: left, y: hostBox.y + hostBox.h - num(cs.paddingBottom) - h, w: right - left, h };
   }
-  if (!wide) return NONE;
+  if (viewWidth < DESK) return NONE;
   let used = 0, top = Infinity, bottom = -Infinity;
   for (const el of host.querySelectorAll<HTMLElement>(`${SOLID}, .kicker`)) { const b = page(el); if (!b.w || !b.h) continue; used = Math.max(used, b.x + b.w); top = Math.min(top, b.y); bottom = Math.max(bottom, b.y + b.h); }
   if (!Number.isFinite(top)) return NONE;
   // Runde 5 (Marc, 18.11.2026: „insbesondere on a big screen … noch um einiges größer, wir haben mehr Platz“): die ganze
   // Fläche rechts vom Text bis zur Content-Kante und über die Höhe der Section (bis 24 px an ihre Kanten), nicht mehr
   // höchstens 720 × 500 px. Abstand zum Text 64–112 px; free() prüft weiter, dass nichts berührt wird.
-  const gap = clamp(innerWidth * FOLGE.gapVw, FOLGE.gapMin, FOLGE.gapMax), left = used + gap, w = right - left;
+  const gap = clamp(viewWidth * FOLGE.gapVw, FOLGE.gapMin, FOLGE.gapMax), left = used + gap, w = right - left;
   if (w < FOLGE.minWidth) return NONE;
   const y0 = hostBox.y + FOLGE.edge, y1 = hostBox.y + hostBox.h - FOLGE.edge, hb = Math.min(y1 - y0, Math.max(bottom - top + 80, w * 1.1));
   const mid = Math.min(y1 - hb / 2, Math.max(y0 + hb / 2, (top + bottom) / 2));
   const box = { x: left, y: mid - hb / 2, w, h: hb };
-  return free(host, box, null) ? box : NONE;
+  return free(host, box, null, page) ? box : NONE;
 }
 
 /* ---------- Zeichnen ---------- */
@@ -375,8 +383,8 @@ function sprite(r: number, g: number, b: number, hot: boolean) {
 /* ---------- Der Schwarm ---------- */
 
 /** Eine Zeichenfläche in Seitenkoordinaten. pw/ph: angelegte Pixelgröße (nur bei Änderung neu anlegen, das kostet). */
-interface Surface { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; left: number; top: number; W: number; H: number; d: number; pw: number; ph: number; dirty: number[] | null }
-const surface = (): Surface => { const cv = document.createElement('canvas'); return { cv, g: cv.getContext('2d')!, left: 0, top: 0, W: 0, H: 0, d: 1, pw: 0, ph: 0, dirty: null }; };
+interface Surface { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; left: number; top: number; W: number; H: number; d: number; pw: number; ph: number; dirty: Float64Array; needsClear: boolean }
+const surface = (): Surface => { const cv = document.createElement('canvas'); return { cv, g: cv.getContext('2d')!, left: 0, top: 0, W: 0, H: 0, d: 1, pw: 0, ph: 0, dirty: new Float64Array(4), needsClear: true }; };
 
 class Himmel {
   layer = document.createElement('div');
@@ -392,9 +400,11 @@ class Himmel {
   mx = new Float32Array(N); my = new Float32Array(N); d0 = new Float32Array(N);
   tx = new Float32Array(N); ty = new Float32Array(N); tz = new Float32Array(N);
   t0 = 0; dur = 1; kind: 'cloud' | 'rise' | 'none' = 'none'; arrived = 0; born = false;
-  raf = 0; spin = 0; last = 0;
-  layoutDirty = true; forceLayout = true; renderQueued = false;
+  raf = 0; wake = 0; spin = 0; last = 0;
+  forceLayout = true; layoutTask = 0; gapFrame = 0;
+  gaps = new Map<HTMLElement, boolean>();
   pageHeight = 0; pageWidth = 0;
+  viewX = 0; viewY = 0; viewW = 0; viewH = 0; dpr = 1;
   // Zeiger (Bildschirmkoordinaten) und je Drohne Versatz + Tempo der Verdrängung (Feder wie in der Nachhaltigkeits-Scrollstory)
   ptr: { x: number; y: number } | null = null; ox = new Float32Array(N); oy = new Float32Array(N); ovx = new Float32Array(N); ovy = new Float32Array(N);
   dir = 1; sy = 0;
@@ -439,25 +449,53 @@ class Himmel {
       }
     }), { rootMargin: '120% 0px' });
     for (const slot of this.slots) near.observe(slot.host);
-    const refresh = () => { this.forceLayout = true; this.invalidateLayout(); };
-    // Der Observer sammelt Änderungen. Bühne und Seitenende erst im nächsten Frame gemeinsam lesen.
+    this.frame = this.frame.bind(this);
+    // ResizeObserver liefert die Geometrie nach dem Layout. Der Zeichenloop liest nur den Snapshot.
     const sizes = new ResizeObserver(() => this.invalidateLayout());
     sizes.observe(document.body);
-    for (const slot of this.slots) sizes.observe(slot.def.place === 'form' ? slot.own! : slot.host);
-    this.sy = scrollY;
-    addEventListener('scroll', () => this.kick(), { passive: true });
+    for (const slot of this.slots) {
+      sizes.observe(slot.host);
+      if (slot.own) sizes.observe(slot.own);
+    }
+    const refresh = () => {
+      this.forceLayout = true;
+      if (!this.layoutTask) this.layoutTask = window.setTimeout(() => this.invalidateLayout(), 0);
+    };
+    // Die Ebene beginnt bei (0, 0) im Dokument. Ihre vom Browser gelieferte Position ergibt das Scroll-Offset.
+    // Beim Scrollen nur eine Messung bestellen: scrollX/Y im Event würde bei ausstehenden Stiländerungen Layout erzwingen.
+    const scrollPosition = new IntersectionObserver(([entry]) => {
+      scrollPosition.unobserve(this.layer);
+      this.viewX = -entry.boundingClientRect.left;
+      this.viewY = -entry.boundingClientRect.top;
+      this.kick();
+    });
+    const readScroll = () => scrollPosition.observe(this.layer);
+    addEventListener('scroll', readScroll, { passive: true });
     addEventListener('resize', refresh, { passive: true });
+    const watchDensity = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
+      refresh();
+      watchDensity();
+    }, { once: true });
+    watchDensity();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        cancelAnimationFrame(this.raf); this.raf = 0;
+        clearTimeout(this.wake); this.wake = 0;
+      } else {
+        this.last = 0;
+        readScroll();
+      }
+    });
     // Zeiger verdrängt die Drohnen im Raum, eine Feder holt sie weich zurück (Runde 5, Marc: das Aufleuchten wirkte „cheap“;
     // dieselbe Mechanik wie die Punktwolke der Nachhaltigkeits-Scrollstory, effects/eco-scrolly.js). Licht bleibt, wie es ist.
     addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch' || still()) return;
       this.ptr = { x: e.clientX, y: e.clientY };
-      const a = this.active?.box, px = e.pageX, py = e.pageY;
+      const a = this.active?.box, px = e.clientX + this.viewX, py = e.clientY + this.viewY;
       if (a && px > a.x - 120 && px < a.x + a.w + 120 && py > a.y - 120 && py < a.y + a.h + 120) this.kick();
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { this.ptr = null; this.kick(); });
     addEventListener('pagehide', () => this.remember());
-    this.recall();
     // Pause oder Fortsetzen (html.motion-paused): neu zeichnen, stehend oder fliegend
     const motionChanged = () => { this.last = 0; this.kick(); };
     document.addEventListener('flyingstars:motion-change', motionChanged);
@@ -466,8 +504,6 @@ class Himmel {
     this.loader = loadFolge;
     const fs = this.slots.find((s) => s.def.folge);
     if (fs && loadFolge) this.loadFolge(fs, loadFolge);
-    this.frame = this.frame.bind(this);
-    this.kick();
   }
   /** Die Show-Folge laden, sobald ihre Section näher als zwei Bildschirmhöhen ist (die Engine des Konfigurators ist groß). */
   loadFolge(slot: Slot, createFolge: FolgeLoader) {
@@ -484,8 +520,13 @@ class Himmel {
   startFolge(fs: FolgeSlot, slot: Slot, createFolge: FolgeLoader, burst: number[][], variant: 'himmel' | FormFolge) {
     const cv = document.createElement('canvas'); cv.className = `hm-folge hm-folge-${variant}`; this.layer.append(cv);
     createFolge(cv, burst, variant).then((f) => {
-      f.place(slot.box);
-      return f.ready.then(() => { fs.f = f; this.last = 0; this.kick(); });
+      if (slot.box.w) f.place(slot.box, this.pageWidth);
+      return f.ready.then(() => {
+        if (slot.box.w) f.place(slot.box, this.pageWidth);
+        fs.f = f;
+        this.last = 0;
+        this.kick();
+      });
     }).catch((e) => console.warn('Show-Folge nicht verfügbar:', e));
   }
   /** Formular bei 3D+ (Runde 7): die Folge des Himmelsfensters erst laden, wenn jemand die Art 3D+ ansteuert oder wählt. Die
@@ -505,8 +546,10 @@ class Himmel {
     this.startFolge(fs, slot, loader, torusBurst(PACKAGES.ODYSSEY.color), 'form');
   }
   own(place: Place) { const el = document.createElement('div'); el.className = `hm-own hm-own-${place}`; el.setAttribute('aria-hidden', 'true'); return el; }
-  scheduleFrame() { if (!this.raf) this.raf = requestAnimationFrame(this.frame); }
-  kick() { this.renderQueued = true; this.scheduleFrame(); }
+  kick() {
+    if (this.wake) { clearTimeout(this.wake); this.wake = 0; }
+    if (!this.raf && this.pageWidth && !document.hidden) this.raf = requestAnimationFrame(this.frame);
+  }
 
   /** Ein Bild für eine Bühne bestellen; sobald es geladen ist, fliegt der Schwarm um, falls die Bühne gerade spielt. */
   want(slot: Slot, spec: Spec) {
@@ -520,40 +563,71 @@ class Himmel {
   put(slot: Slot, sc: Scene) {
     slot.scene = sc;
     if (slot.own) slot.own.dataset.himmel = sc.id; // welches Bild die Bühne trägt (für Wächter-Tests; das Fenster ist aria-hidden)
-    if (!still() && this.active === slot && this.shown !== sc) this.go(slot, 1250);
+    if (!document.hidden && !still() && this.active === slot && this.shown !== sc) this.go(slot, 1250);
     this.last = 0; this.kick();
   }
 
-  invalidateLayout() { this.layoutDirty = true; this.scheduleFrame(); }
+  invalidateLayout() {
+    if (this.layoutTask) { clearTimeout(this.layoutTask); this.layoutTask = 0; }
+    if (this.layout()) this.kick();
+  }
+
+  updateGaps() {
+    if (this.gapFrame || !this.gaps.size) return;
+    this.gapFrame = requestAnimationFrame(() => {
+      this.gapFrame = 0;
+      for (const [host, gap] of this.gaps) host.classList.toggle('hm-gap-on', gap);
+      this.gaps.clear();
+      this.forceLayout = true;
+    });
+  }
 
   layout() {
-    this.layoutDirty = false;
     const force = this.forceLayout, old = this.active?.box;
     this.forceLayout = false;
     // scrollHeight würde die absolut positionierten Zeichenflächen als Seiteninhalt mitzählen.
-    const previousHeight = this.pageHeight;
-    this.pageHeight = Math.max(document.body.offsetHeight, innerHeight);
+    const previousHeight = this.pageHeight, previousWidth = this.pageWidth;
+    const origin = this.layer.getBoundingClientRect();
+    this.viewX = -origin.left; this.viewY = -origin.top;
+    if (!previousWidth) { this.sy = this.viewY; this.recall(); }
+    const page: PageBox = (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
+    };
+    this.viewH = innerHeight; this.viewW = innerWidth;
+    this.dpr = Math.min(1.5, devicePixelRatio || 1);
+    this.pageHeight = Math.max(document.body.offsetHeight, this.viewH);
     this.pageWidth = html().clientWidth;
-    // Erst alle Außenmaße lesen. measure() kann für eine Bühne Platz im Seitenfluss ein- oder ausblenden.
+    // Alle Bühnen lesen, bevor Abstände oder Canvas-Geometrie geschrieben werden.
     // Beim Formular zählt das Himmelsfenster. Seine Feldsätze, Extras und der Spam-Schutz liegen darunter.
     const bounds = this.slots.map((slot) => page(slot.def.place === 'form' ? slot.own! : slot.host));
-    let redraw = force;
+    let redraw = force || previousWidth !== this.pageWidth;
+    const placements: Slot[] = [];
     for (const [i, slot] of this.slots.entries()) {
       const next = bounds[i], prev = slot.bounds, before = slot.box;
       slot.bounds = next;
-      if (force || !prev || prev.w !== next.w || prev.h !== next.h) measure(slot);
+      if (force || !prev || prev.w !== next.w || prev.h !== next.h) measure(slot, page, this.viewW);
       else if (before.w && (prev.x !== next.x || prev.y !== next.y)) {
         // Verschiebt sich nur der Block, gelten Kollisionsprüfung und Maße weiter.
         slot.box = { ...before, x: before.x + next.x - prev.x, y: before.y + next.y - prev.y };
+      }
+      if (slot.gap !== undefined) {
+        if (slot.host.classList.contains('hm-gap-on') !== slot.gap) this.gaps.set(slot.host, slot.gap);
+        else this.gaps.delete(slot.host);
       }
       const after = slot.box;
       if (!force && before.x === after.x && before.y === after.y && before.w === after.w && before.h === after.h) continue;
       // Eine entfernte Bühne braucht erst einen neuen Frame, wenn sie ins Spiel kommt.
       redraw ||= slot === this.active || still() || Boolean(slot.scene && (this.inRange(slot, before) || this.inRange(slot, after)));
+      if (after.w && (slot.fol || slot.fols)) placements.push(slot);
+    }
+    // Reservierten Platz außerhalb der ResizeObserver-Zustellung umschalten; dessen nächste Meldung liefert die neue Box.
+    this.updateGaps();
+    for (const slot of placements) {
       for (const fs of [slot.fol, ...Object.values(slot.fols ?? {})]) {
         const f = fs?.f;
-        if (!f || !after.w) continue;
-        f.place(after);
+        if (!f) continue;
+        f.place(slot.box, this.pageWidth);
         if (this.folPts && !this.handed && this.active === slot && fs === folOf(slot)) this.folPts = f.peek();
       }
     }
@@ -573,7 +647,7 @@ class Himmel {
    *  heißt nur transform; neu angelegt wird eine Fläche allein bei neuer Pixelgröße. crisp: auch die Flugfläche in voller
    *  Pixeldichte (stehende Fassung bei Pause und reduzierter Bewegung). */
   anchor(wide = true, crisp = false): boolean {
-    const vh = innerHeight, w = this.pageWidth, doc = this.pageHeight, full = Math.min(1.5, devicePixelRatio || 1);
+    const vh = this.viewH, w = this.pageWidth, doc = this.pageHeight, full = this.dpr;
     const a = this.active?.box;
     const f = !wide && a && a.w ? this.stand : this.fly, prev = this.sf;
     let L: number, T: number, W: number, H: number;
@@ -582,20 +656,20 @@ class Himmel {
       L = Math.max(0, Math.floor(a!.x - 70)); T = Math.max(0, Math.floor(a!.y - 70)); W = Math.min(w - L, Math.ceil(a!.w + 140)); H = Math.min(doc - T, Math.ceil(a!.h + 140));
     } else {
       H = Math.min(doc, Math.round(vh * 1.7)); W = w; L = 0;
-      const near = scrollY < f.top + vh * 0.06 || scrollY + vh > f.top + f.H - vh * 0.06;
-      T = f.H === H && !near && f.top + H <= doc ? f.top : Math.round(clamp(scrollY - (H - vh) / 2, 0, doc - H));
+      const near = this.viewY < f.top + vh * 0.06 || this.viewY + vh > f.top + f.H - vh * 0.06;
+      T = f.H === H && !near && f.top + H <= doc ? f.top : Math.round(clamp(this.viewY - (H - vh) / 2, 0, doc - H));
     }
     if (f === prev && f.left === L && f.top === T && f.W === W && f.H === H && f.d === d) return false;
     const pw = Math.round(W * d), ph = Math.round(H * d), st = f.cv.style;
-    if (f.pw !== pw || f.ph !== ph) { f.cv.width = f.pw = pw; f.cv.height = f.ph = ph; st.width = W + 'px'; st.height = H + 'px'; f.dirty = null; }
-    else if (f.left !== L || f.top !== T || f.d !== d) { f.g.setTransform(1, 0, 0, 1, 0, 0); f.g.clearRect(0, 0, pw, ph); f.dirty = null; }
+    if (f.pw !== pw || f.ph !== ph) { f.cv.width = f.pw = pw; f.cv.height = f.ph = ph; st.width = W + 'px'; st.height = H + 'px'; f.needsClear = true; }
+    else if (f.left !== L || f.top !== T || f.d !== d) { f.g.setTransform(1, 0, 0, 1, 0, 0); f.g.clearRect(0, 0, pw, ph); f.needsClear = true; }
     f.left = L; f.top = T; f.W = W; f.H = H; f.d = d;
     // Lage per transform statt left/top: Ein verschobenes Canvas zählte sonst bei jedem Mitwandern als Layout-Verschiebung
     // (CLS bis 1,0 je Scrollstrecke bei echten Besuchern; Lighthouse scrollt nicht und sah es nie)
     st.transform = 'translate(' + L + 'px, ' + T + 'px)';
     if (f !== prev) {
       // Wechsel der Fläche: die andere leeren und verstecken (kein Neuanlegen)
-      prev.g.setTransform(1, 0, 0, 1, 0, 0); prev.g.clearRect(0, 0, prev.pw, prev.ph); prev.dirty = null; prev.cv.style.visibility = 'hidden';
+      prev.g.setTransform(1, 0, 0, 1, 0, 0); prev.g.clearRect(0, 0, prev.pw, prev.ph); prev.needsClear = true; prev.cv.style.visibility = 'hidden';
       f.cv.hidden = false; prev.cv.hidden = true;
       st.visibility = 'visible'; this.sf = f;
     } else { f.cv.hidden = false; st.visibility = 'visible'; }
@@ -603,7 +677,7 @@ class Himmel {
   }
 
   inRange(slot: Slot, box = slot.box): boolean {
-    const vh = innerHeight, y = scrollY;
+    const vh = this.viewH, y = this.viewY;
     // Das Formular fliegt etwas früher an, weil der Einleitungstext auf dem Handy länger ist.
     const ahead = this.dir > 0 ? (slot.def.place === 'form' ? vh * 1.2 : vh * 0.3) : 60;
     return box.w > 0 && box.y + box.h >= y - (this.dir < 0 ? vh * 0.3 : 60) && box.y <= y + vh + ahead;
@@ -612,7 +686,7 @@ class Himmel {
   /** Welche Bühne spielt. Der Blick eilt dem Scrollen voraus: Der Schwarm fliegt los, sobald die nächste Bühne ins Bild kommt,
    *  und steht, wenn man dort ankommt (Marc, 13.11.: nicht auf eine leere Fläche warten). Wer im Formular tippt, behält sein Bild. */
   pick(): Slot | null {
-    const vh = innerHeight, line = scrollY + vh * (0.5 + 0.16 * this.dir);
+    const vh = this.viewH, line = this.viewY + vh * (0.5 + 0.16 * this.dir);
     const form = this.slots.find((s) => s.def.place === 'form');
     if (form && form.host.contains(document.activeElement) && form.scene) return form;
     let best: Slot | null = null, bd = Infinity;
@@ -626,14 +700,14 @@ class Himmel {
 
   /** Ziele der Formation in Seitenkoordinaten (mit Blickwinkel und Drehung). */
   aim(slot: Slot, sc: Scene) {
-    const { box } = slot, vh = innerHeight, stop = still();
+    const { box } = slot, vh = this.viewH, stop = still();
     // Anflug auf die Show-Folge: genau dorthin, wo deren Blüte steht (Übergabe ohne Sprung)
     if (this.folPts && usesFolge(slot) && !stop) { for (let i = 0; i < N; i++) { const p = this.folPts[i]; this.tx[i] = p[0]; this.ty[i] = p[1]; this.tz[i] = 0; } return; }
-    const rad = innerWidth < 700 ? 0.86 : 0.92;
+    const rad = this.viewW < 700 ? 0.86 : 0.92;
     const S = Math.min((box.w * rad) / 2 / Math.max(sc.ax, 0.2), (box.h * rad) / 2 / Math.max(sc.ay, 0.2));
     const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
     // Blickwinkel: wer am Bild vorbeiscrollt, sieht es leicht von der Seite (eine Formation steht im Raum)
-    const look = stop ? 0 : clamp((cy - (scrollY + vh / 2)) / vh, -1, 1) * (sc.pose ? 0.2 : 0.42); // eine feste Ansicht nur wenig mitdrehen
+    const look = stop ? 0 : clamp((cy - (this.viewY + vh / 2)) / vh, -1, 1) * (sc.pose ? 0.2 : 0.42); // eine feste Ansicht nur wenig mitdrehen
     const po = sc.pose, swing = po && !stop ? po.amp * Math.sin((performance.now() / 1000 / po.period) * Math.PI * 2) : 0;
     const yaw = look + (sc.turn && !stop ? this.spin : 0) + (po ? po.yaw + swing : 0), c = Math.cos(yaw), s = Math.sin(yaw);
     const pc = Math.cos(po?.pitch ?? 0), ps = Math.sin(po?.pitch ?? 0);
@@ -670,8 +744,8 @@ class Himmel {
     if (usesFolge(slot) && fs?.f && fs.burst && !still()) {
       slot.scene = fs.burst;
       if (slot.def.folge) { slot.want = idOf(slot.first); slot.spec = slot.first; slot.turned = false; }
-      const e = fs.f.enter(slot.box);
-      if (e) { this.folPts = e.pts; this.folRad = e.radius / Math.min(1.5, devicePixelRatio || 1); } // Gerätepixel der Folge → CSS-Pixel
+      const e = fs.f.enter(slot.box, this.pageWidth);
+      if (e) { this.folPts = e.pts; this.folRad = e.radius / this.dpr; } // Gerätepixel der Folge → CSS-Pixel
     }
     const sc = slot.scene; if (!sc) return;
     const now = performance.now();
@@ -679,15 +753,15 @@ class Himmel {
     this.fc.set(this.cc); this.rad0 = this.rad1 || this.radius(slot.box);
     this.ox.fill(0); this.oy.fill(0); this.ovx.fill(0); this.ovy.fill(0); // der Abflug beginnt an der sichtbaren Lage (x, y)
     this.aim(slot, sc);
-    const first = !this.born, vh = innerHeight;
+    const first = !this.born, vh = this.viewH;
     let far = 0;
     for (let i = 0; i < N; i++) {
       if (first) { // Start: die Drohnen stehen in Reihen unter dem Bildrand und steigen auf
-        const cols = 30; this.x[i] = slot.box.x + slot.box.w / 2 + ((i % cols) - (cols - 1) / 2) * 13; this.y[i] = scrollY + vh + 30 + Math.floor(i / cols) * 13; this.b[i] = 0;
+        const cols = 30; this.x[i] = slot.box.x + slot.box.w / 2 + ((i % cols) - (cols - 1) / 2) * 13; this.y[i] = this.viewY + vh + 30 + Math.floor(i / cols) * 13; this.b[i] = 0;
       }
-      else if (this.y[i] < scrollY - 140 || this.y[i] > scrollY + vh + 140) {
+      else if (this.y[i] < this.viewY - 140 || this.y[i] > this.viewY + vh + 140) {
         // Der Schwarm stand weit weg (lange Strecke ohne Bühne): Er kommt aus seiner Richtung, aber von knapp außerhalb des Bildes
-        this.y[i] = this.y[i] < scrollY ? scrollY - 60 - hash(i, 17) * 150 : scrollY + vh + 60 + hash(i, 17) * 150; this.b[i] = 0;
+        this.y[i] = this.y[i] < this.viewY ? this.viewY - 60 - hash(i, 17) * 150 : this.viewY + vh + 60 + hash(i, 17) * 150; this.b[i] = 0;
       }
       this.fx[i] = this.x[i]; this.fy[i] = this.y[i]; this.fb[i] = this.b[i];
       const dx = this.tx[i] - this.fx[i], dy = this.ty[i] - this.fy[i], dist = Math.hypot(dx, dy); far = Math.max(far, dist);
@@ -702,7 +776,7 @@ class Himmel {
     this.kind = first ? 'rise' : 'cloud';
     // Kurzer Flug, wo niemand warten soll: am Formular (Ziel der Show, oft per Link angesprungen) und an Bühnen, die beim
     // Abflug schon im Bild sind (schnelles Scrollen)
-    const visible = slot.box.y < scrollY + vh && slot.box.y + slot.box.h > scrollY;
+    const visible = slot.box.y < this.viewY + vh && slot.box.y + slot.box.h > this.viewY;
     this.t0 = now; this.dur = base || (visible || slot.def.place === 'form' ? 1000 : clamp(1200 + far * 0.65, 1400, 2500));
     this.arrived = 0;
     this.kick();
@@ -711,13 +785,8 @@ class Himmel {
   frame(now: number) {
     this.raf = 0;
     if (document.hidden) return;
-    const renderQueued = this.renderQueued;
-    this.renderQueued = false;
-    const y = scrollY, dy = y - this.sy;
+    const y = this.viewY, dy = y - this.sy;
     if (Math.abs(dy) > 4) { this.dir = dy > 0 ? 1 : -1; this.sy = y; }
-    const layoutChanged = this.layoutDirty && this.layout();
-    // Bei einer Höhenanimation ändert sich oft nur das Seitenende. Dann bleiben Bühne und Canvas unverändert.
-    if (!layoutChanged && !renderQueued) return;
     const stop = still();
     if (stop) {
       const f = this.handedFol ?? folOf(this.active)?.f;
@@ -729,23 +798,25 @@ class Himmel {
       this.last = -1; this.born = false; this.active = null; this.shown = null;
       return;
     }
-    // Die Show-Folge spielt: Der Schwarm zeichnet nichts, bis eine andere Bühne dran ist; dann übernimmt er die Drohnen
+    const target = this.pick();
+    // Die Show-Folge spielt: Der Schwarm zeichnet bis zum Bühnenwechsel nichts.
     if (this.handed) {
-      const next = this.pick();
-      if (!next || next === this.active) return;
+      if (!target || target === this.active) return;
       this.takeBack();
     }
+    // Solange es kein Motiv gibt, braucht der Schwarm noch keine Zeichenfläche.
+    if (!target && !this.shown) return;
     const flight = (this.kind !== 'none' && performance.now() - this.t0 < this.dur + 80) || !this.shown;
     this.anchor(flight);
     const T = now / 1000, dt = this.last > 0 ? Math.min(0.05, (now - this.last) / 1000) : 0; this.last = now;
-    const target = this.pick();
     if (target && target.scene && (target !== this.active || this.shown !== target.scene)) this.go(target, target === this.active ? 1250 : 0);
     const slot = this.active, sc = this.shown;
     if (!slot || !sc) { this.clear(); return; }
-    const vh = innerHeight, seen = slot.box.y + slot.box.h > scrollY - 80 && slot.box.y < scrollY + vh + 80;
+    const vh = this.viewH, seen = slot.box.y + slot.box.h > this.viewY - 80 && slot.box.y < this.viewY + vh + 80;
+    const u = clamp((now - this.t0) / this.dur), flying = u < 1 && this.kind !== 'none';
+    if (!seen && !flying && this.arrived && !this.folPts) { this.last = 0; return; }
     if (sc.turn && seen) this.spin += dt * 0.32;
     this.aim(slot, sc);
-    const u = clamp((now - this.t0) / this.dur), flying = u < 1 && this.kind !== 'none';
     if (!flying && !this.arrived) this.arrived = now;
     // Angekommen: Übergabe an die Show-Folge, die dieselbe Blüte an derselben Stelle zeigt
     const fol = usesFolge(slot) ? folOf(slot)?.f : null;
@@ -753,7 +824,7 @@ class Himmel {
     // Die nächste Runde war beim Anflug noch nicht gebaut (Formular: die Folge lädt noch): Die Blüte bzw. der Torus steht, bis
     // sie fertig ist, dann kurzer Flug in deren Bild
     if (!flying && !this.folPts && fol?.canEnter() && folOf(slot)?.burst && now - this.arrived > 300) this.go(slot, 900);
-    const inView = slot.box.y > scrollY + vh * 0.04 && slot.box.y + slot.box.h < scrollY + vh * 0.96;
+    const inView = slot.box.y > this.viewY + vh * 0.04 && slot.box.y + slot.box.h < this.viewY + vh * 0.96;
     // Geschichte in Akten (ODYSSEY, Formular: Datum → Countdown): nach einer Standzeit folgt das nächste Bild.
     // Einmal-Folge (Auftakt des Formulars): die Standzeit zählt nur, solange das Bild ganz im Blick steht; am Ende steht sie.
     const sq = 'seq' in slot.spec ? slot.spec : null, done = !!sq?.once && slot.seqAt >= sq.seq.length - 1;
@@ -768,7 +839,8 @@ class Himmel {
     if (!flying && slot.def.then && !slot.turned && inView && now - this.arrived > 1600 && !(slot.def.folge && slot.fol?.f)) { slot.turned = true; this.want(slot, slot.def.then); }
     const since = this.arrived ? (now - this.arrived) / 1000 : 0, wave = this.arrived && since >= 0 ? ((since % 9) / 1.7) * 1.5 - 0.25 : -9;
     // Verdrängung nur am stehenden Bild; im Flug ruht sie (der Abflug startet dort, wo jede Drohne gerade ist)
-    const P = !flying && this.ptr ? { x: this.ptr.x + scrollX, y: this.ptr.y + scrollY } : null;
+    const P = flying ? null : this.ptr;
+    const px = P ? P.x + this.viewX : 0, py = P ? P.y + this.viewY : 0;
     let busy = flying, stir = 0;
     // Wirkradius nach Bühnengröße (Formular-Schriftzug rund 44 px, große Bilder bis 84 px). Runde 6 (Marc: „a bit too strong“):
     // Der Stoß ist schnell wie in der Scrollstory, sättigt aber weich, je näher eine Drohne ihrem Höchstausschlag kommt (gut ein
@@ -798,7 +870,7 @@ class Himmel {
         if (i < sc.n && dt) {
           // Feder zurück an den Platz, kritisch gedämpft: weich, ohne Nachschwingen
           let vx = this.ovx[i] + (-K * this.ox[i] - C * this.ovx[i]) * dt, vy = this.ovy[i] + (-K * this.oy[i] - C * this.ovy[i]) * dt;
-          if (P) { const mx = this.tx[i] + this.ox[i] - P.x, my = this.ty[i] + this.oy[i] - P.y, md = Math.hypot(mx, my); if (md < reach && md > 0.1) { const f = (1 - md / reach) ** 2 * push * Math.max(0, 1 - Math.hypot(this.ox[i], this.oy[i]) / most) * dt; vx += (mx / md) * f; vy += (my / md) * f; } }
+          if (P) { const mx = this.tx[i] + this.ox[i] - px, my = this.ty[i] + this.oy[i] - py, md = Math.hypot(mx, my); if (md < reach && md > 0.1) { const f = (1 - md / reach) ** 2 * push * Math.max(0, 1 - Math.hypot(this.ox[i], this.oy[i]) / most) * dt; vx += (mx / md) * f; vy += (my / md) * f; } }
           this.ovx[i] = vx; this.ovy[i] = vy; this.ox[i] = clamp(this.ox[i] + vx * dt, -lim, lim); this.oy[i] = clamp(this.oy[i] + vy * dt, -lim, lim);
           stir = Math.max(stir, Math.abs(this.ox[i]) + Math.abs(this.oy[i]) + Math.abs(vx) + Math.abs(vy));
         }
@@ -809,7 +881,7 @@ class Himmel {
         if (sc.pose && i < sc.n) { const q = i * 3; if (sc.col[q] > 200 && sc.col[q + 1] > 100 && sc.col[q + 2] < 160) bright = 1.35 + 0.35 * Math.abs(Math.sin(T * 1.5)); }
       }
       // Bewegungsschleife: die Drohnen der Fontäne leuchten nur, solange sie in der Show leuchten
-      if (sc.anim && i < sc.n && !still()) bright *= sc.anim.lit[i];
+      if (sc.anim && i < sc.n) bright *= sc.anim.lit[i];
       this.b[i] = bright;
     }
     this.draw(sc, flying ? u : 1);
@@ -819,10 +891,14 @@ class Himmel {
     // „Framerate-Drop bei der Transition“; Messung tools/himmel/flug-probe.mjs)
     if (!seen && !flying) return;
     // in Bewegung, solange der Zeiger nahe ist oder eine Drohne noch zurückschwingt
-    if (P && P.x > slot.box.x - 120 && P.x < slot.box.x + slot.box.w + 120 && P.y > slot.box.y - 120 && P.y < slot.box.y + slot.box.h + 120) busy = true;
+    if (P && px > slot.box.x - 120 && px < slot.box.x + slot.box.w + 120 && py > slot.box.y - 120 && py < slot.box.y + slot.box.h + 120) busy = true;
     if (stir > 0.05) busy = true;
     if (!busy) busy = sc.turn || !!sc.pose || !!sc.orb || !!sc.anim || (wave > -0.3 && wave < 1.35) || (!!sq && !done) || (!!slot.def.then && !slot.turned);
-    if (busy) this.kick(); else { const wait = (9 - (since % 9)) * 1000; setTimeout(() => this.kick(), Math.min(wait, 9000)); }
+    if (busy) this.kick();
+    else {
+      const wait = (9 - (since % 9)) * 1000;
+      this.wake = window.setTimeout(() => this.kick(), Math.min(wait, 9000));
+    }
   }
 
   /** Die Show-Folge gibt ihre Drohnen zurück: Lage, Licht und Farbe so, wie sie gerade zu sehen sind. */
@@ -847,15 +923,18 @@ class Himmel {
       const raw = sessionStorage.getItem('flyingstars:himmel'); sessionStorage.removeItem('flyingstars:himmel');
       const v = raw ? (JSON.parse(raw) as { t: number; d: number[] }) : null;
       if (!v || Date.now() - v.t > 6000 || v.d.length !== N * 6 || still()) return;
-      for (let i = 0; i < N; i++) { this.x[i] = v.d[i * 6] + scrollX; this.y[i] = v.d[i * 6 + 1] + scrollY; this.b[i] = v.d[i * 6 + 2] / 100; }
+      for (let i = 0; i < N; i++) { this.x[i] = v.d[i * 6] + this.viewX; this.y[i] = v.d[i * 6 + 1] + this.viewY; this.b[i] = v.d[i * 6 + 2] / 100; }
       this.born = true;
     } catch { /* privater Modus */ }
   }
 
   clear() {
-    const f = this.sf, { g } = f; g.setTransform(1, 0, 0, 1, 0, 0);
-    if (f.dirty) { if (f.dirty[2] > f.dirty[0]) g.clearRect(f.dirty[0] - 2, f.dirty[1] - 2, f.dirty[2] - f.dirty[0] + 4, f.dirty[3] - f.dirty[1] + 4); } else g.clearRect(0, 0, f.pw, f.ph);
-    f.dirty = [Infinity, Infinity, -Infinity, -Infinity];
+    const f = this.sf, { g, dirty } = f; g.setTransform(1, 0, 0, 1, 0, 0);
+    if (f.needsClear) g.clearRect(0, 0, f.pw, f.ph);
+    else if (dirty[2] > dirty[0]) g.clearRect(dirty[0] - 2, dirty[1] - 2, dirty[2] - dirty[0] + 4, dirty[3] - dirty[1] + 4);
+    f.needsClear = false;
+    dirty[0] = dirty[1] = Infinity;
+    dirty[2] = dirty[3] = -Infinity;
   }
   /** rad in CSS-Pixeln; skaliert das feste Referenz-Sprite (wie show-field.js) ohne neue Canvases im Flug. */
   dot(xp: number, yp: number, br: number, r: number, gg: number, b: number, rad: number) {
@@ -865,7 +944,7 @@ class Himmel {
     let R = sp.R * scale;
     g.globalAlpha = Math.min(1, br); g.drawImage(sp.c, X - R, Y - R, R * 2, R * 2);
     if (br > 1.02) { const hot = sprite(r, gg, b, true), Q = hot.R * scale; g.globalAlpha = Math.min(1, br - 1); g.drawImage(hot.c, X - Q, Y - Q, Q * 2, Q * 2); R = Q; }
-    if (dirty) { dirty[0] = Math.min(dirty[0], X - R); dirty[1] = Math.min(dirty[1], Y - R); dirty[2] = Math.max(dirty[2], X + R); dirty[3] = Math.max(dirty[3], Y + R); }
+    dirty[0] = Math.min(dirty[0], X - R); dirty[1] = Math.min(dirty[1], Y - R); dirty[2] = Math.max(dirty[2], X + R); dirty[3] = Math.max(dirty[3], Y + R);
   }
   /** Lichtgröße in CSS-Pixeln. */
   radius(box: Box) { return box.w < 320 ? 1.5 : 1.9; }
@@ -1035,8 +1114,7 @@ function plan(): SlotDef[] {
 let started = false;
 export function initSchwarm(loadFolge?: FolgeLoader): void {
   if (started) return;
-  const defs = plan().filter((d) => document.querySelector(d.sel));
-  if (!defs.length) return;
+  const defs = plan();
   started = true;
   new Himmel(defs, loadFolge);
 }
