@@ -152,7 +152,9 @@ function spalier3d(n, caption) {
 
 // Geschichte: Zeiten der Akte
 const ACT = [0, 5, 11, 16, 25];
-const S_OPEN = { at: 5.3, step: 0.6, dur: 1.5 }, RINGS = { at: 16.4, dur: 3.8, spread: 2.4 };
+// RINGS.spread 2.4 → 1.4 (08.12.2026): Mit dem ruhigen Schwenk aus Runde 20f überschwangen bei 3D+ 1000 einzelne Lichter
+// gegen ihre Nachbarn (Finten-Wächter, Bild „Am Ende des Wegs warten zwei Ringe“). Engerer Versatz von hinten nach vorn.
+const S_OPEN = { at: 5.3, step: 0.6, dur: 1.5 }, RINGS = { at: 16.4, dur: 3.8, spread: 1.4 };
 function spalierStory(n) {
   const m = model(n), col = colours(m), L0 = m.nw + m.nf;
   // zwei verschlungene Ringe hinten im Tunnel, über dem Weg: einer aufrecht zum Publikum, einer um 60° gedreht
