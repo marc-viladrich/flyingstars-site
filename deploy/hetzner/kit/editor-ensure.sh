@@ -25,8 +25,28 @@ grace=180   # Sekunden, die ein frisch gestarteter Editor zum Hochfahren hat (In
 mkdir -p "$run" "$logs"
 
 say() { printf '%s [ensure %s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$$" "$*" >> "$log"; }
-pid() { p=$(cat "$pidfile" 2>/dev/null || true); [ -n "$p" ] && ps -p "$p" -o args= 2>/dev/null | grep -q 'editor/server\.mjs' && echo "$p"; }
-age() { ps -p "$1" -o etimes= 2>/dev/null | tr -d ' '; }
+# Belegt jemand den Port (Exit 7 = keine Verbindung)?
+port_busy() { rc=0; curl -s -o /dev/null -m 3 "http://127.0.0.1:$AFE_PORT/" || rc=$?; [ "$rc" != 7 ]; }
+# PID des Editors. Der Deploy-Hook läuft in PHP-FPM; dessen /proc blendet Prozesse aus SSH- und Cron-Sitzungen aus
+# (hidepid, gemessen 08.12.2026), kill -0 erreicht sie aber. Unsichtbar gilt die PID aus der Datei, wenn sie lebt
+# und der Port belegt ist. Sichtbar muss die Befehlszeile passen. Ohne gültige Datei: laufenden Editor im Klon suchen.
+pid() {
+  p=$(cat "$pidfile" 2>/dev/null || true)
+  if [ -n "$p" ]; then
+    args=$(ps -p "$p" -o args= 2>/dev/null || true)
+    case "$args" in
+      *editor/server.mjs*) echo "$p"; return 0 ;;
+      '') if kill -0 "$p" 2>/dev/null && port_busy; then echo "$p"; return 0; fi ;;
+    esac
+  fi
+  for q in $(pgrep -u "$(id -u)" -f '^node editor/server\.mjs' 2>/dev/null || true); do
+    [ "$(readlink "/proc/$q/cwd" 2>/dev/null)" = "$(cd "$AFE_SITE_ROOT" && pwd -P)" ] || continue
+    echo "$q" > "$pidfile"; say "PID-Datei korrigiert: $q"; echo "$q"; return 0
+  done
+  return 1
+}
+# Laufzeit seit dem Start, aus der PID-Datei (ps sieht den Prozess nicht in jedem Kontext).
+age() { echo $(( $(date +%s) - $(stat -c %Y "$pidfile" 2>/dev/null || date +%s) )); }
 # Antwortet der Editor über denselben Weg wie hinter Apache (Host per X-Forwarded-Host, geheimer Kopf)?
 # Der Kopf geht über stdin an curl, damit das Geheimnis nicht in der Prozessliste steht.
 healthy() {
@@ -37,8 +57,8 @@ healthy() {
 stop() {
   p=$(pid) || return 0
   say "beende $p"; kill "$p" 2>/dev/null || true
-  i=0; while [ $i -lt 20 ] && ps -p "$p" >/dev/null 2>&1; do sleep 0.5; i=$((i + 1)); done
-  ps -p "$p" >/dev/null 2>&1 && { say "$p reagiert nicht, KILL"; kill -9 "$p" 2>/dev/null || true; }
+  i=0; while [ $i -lt 20 ] && kill -0 "$p" 2>/dev/null; do sleep 0.5; i=$((i + 1)); done
+  kill -0 "$p" 2>/dev/null && { say "$p reagiert nicht, KILL"; kill -9 "$p" 2>/dev/null || true; sleep 1; }
   rm -f "$pidfile"
 }
 start() {
@@ -46,6 +66,8 @@ start() {
   if [ -f "$log" ] && [ "$(wc -c < "$log")" -gt 5242880 ]; then
     for i in 2 1; do [ -f "$log.$i" ] && mv -f "$log.$i" "$log.$((i + 1))"; done; mv -f "$log" "$log.1"
   fi
+  # Nie ein zweiter Editor: belegt jemand den Port, den dieser Aufruf nicht als Editor erkennt, nur protokollieren.
+  if port_busy; then say "Port $AFE_PORT belegt, kein Start (Editor für diesen Aufruf nicht erkennbar?)"; return 0; fi
   cd "$AFE_SITE_ROOT"
   # Freigaben landen im Webroot, Apache liest dort als "other".
   umask 022
@@ -63,16 +85,17 @@ if [ "$action" = ensure ]; then flock -n 9 || exit 0; else flock -w 30 9; fi
 case "$action" in
   --status)
     if p=$(pid); then
-      if healthy; then echo "läuft, gesund: PID $p seit $(age "$p") s"; exit 0; fi
-      echo "läuft, antwortet nicht: PID $p seit $(age "$p") s"; exit 1
+      if healthy; then echo "läuft, gesund: PID $p seit $(age) s"; exit 0; fi
+      echo "läuft, antwortet nicht: PID $p seit $(age) s"; exit 1
     fi
+    if healthy; then echo "antwortet gesund, PID unbekannt"; exit 0; fi
     echo "läuft nicht"; exit 1 ;;
   --stop) stop ;;
   --restart) stop; start ;;
   ensure)
+    healthy && exit 0
     if p=$(pid); then
-      healthy && exit 0
-      a=$(age "$p"); [ "${a:-0}" -lt "$grace" ] && exit 0   # fährt noch hoch
+      a=$(age); [ "$a" -lt "$grace" ] && exit 0   # fährt noch hoch
       say "PID $p antwortet seit $a s nicht, Neustart"; stop
     fi
     start ;;

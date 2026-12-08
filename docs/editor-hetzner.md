@@ -198,8 +198,14 @@ Neustart liefe sonst in einen Lock-Timeout (`docs/deployment.md`). Ohne `editor.
 - Gesund heißt: `GET /editor/login` auf `127.0.0.1:$AFE_PORT` mit `X-Forwarded-Host`, `X-Forwarded-Proto: https`
   und geheimem Kopf (über stdin an curl, nicht in der Prozessliste) antwortet 200. Antwortet ein Prozess länger
   als 180 s nicht, startet der Watchdog ihn neu.
-- Abweichung vom ersten Entwurf: Der Editor erbt die Sperre des Skripts (fd 9) nicht mehr (`9>&-`); sonst hätte
+- Abweichungen vom ersten Entwurf: (1) Der Editor erbt die Sperre des Skripts (fd 9) nicht (`9>&-`); sonst hätte
   er sie dauerhaft gehalten, jeder Watchdog-Lauf hätte aufgegeben und `--restart` wäre in den 30-s-Timeout gelaufen.
+  (2) Prozesse sind nicht in jedem Kontext sichtbar: Der Deploy-Hook (und damit `tick.sh` und `DEPLOY_RESTART_CMD`
+  nach einem Hook-Deploy) läuft in `php84-fpm_gbg9jya.service`, dessen `/proc` (hidepid) Prozesse aus SSH und Cron
+  ausblendet, und umgekehrt. `kill` erreicht sie trotzdem. Deshalb prüft der Watchdog zuerst die Gesundheit über
+  HTTP, eine unsichtbare PID aus der PID-Datei gilt, wenn sie lebt und der Port belegt ist, die Laufzeit kommt aus
+  dem Alter der PID-Datei, und ein Start unterbleibt, solange der Port belegt ist. Der erste Entwurf hatte aus dem
+  Hook heraus einen zweiten Editor gestartet (`EADDRINUSE`) und dabei die PID-Datei überschrieben.
 
 **Einbindung:** `tick.sh` ruft `~/flyingstars/bin/editor-ensure.sh` am Ende jedes Laufs auf, außerhalb der
 Build-Sperre, und auch dann, wenn ein anderer Lauf die Sperre hält (sonst gäbe es während langer Builds keinen
@@ -243,6 +249,8 @@ http://editor.flyingstars.art/          301 → https://editor.flyingstars.art/ 
 http://…/.well-known/acme-challenge/<probe>   200 aus _editor (Probedatei danach gelöscht), fehlende Datei 404
 https://editor.flyingstars.art/         Zertifikat *.your-server.de (Let's Encrypt für editor fehlt)
 --restart                              kehrt nach 1 s zurück, alter Prozess beendet, neuer nach 1 s gesund
+--restart aus PHP-FPM (Hook → tick.sh) beendet den per SSH gestarteten Editor, startet neu; umgekehrt ebenso
+Hook → tick.sh bei gesundem Editor     kein Eingriff (keine Logzeile)
 kill -9, dann tick.sh                  tick.sh startet den Editor neu (1 s), gesund
 content/draft auf GitHub               822e38f8 (Push des Editors über den Deploy-Key beim Start)
 scripts/hetzner-pull-deploy.test.mjs + hetzner-preview.test.mjs auf dem Host: 4/4 bestanden
