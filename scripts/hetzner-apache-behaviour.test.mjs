@@ -55,6 +55,11 @@ async function startApache(t) {
   await writeFile(path.join(demo,'brand','logo.svg'),'<svg/>');
   await writeFile(path.join(demo,'media','video-lab','loop16-h264-1440-v9.mp4'),'0123456789');
   await symlink('.r/demo-1',path.join(previews,'demo'));
+  // Zweiter Branch für den Wechsel per Cookie (gleiche URL, anderer Inhalt).
+  const zwei=path.join(previews,'.r','zwei-1');await mkdir(zwei);
+  await copyFile(path.join(root,'public/.htaccess'),path.join(zwei,'.htaccess'));
+  await writeFile(path.join(zwei,'index.html'),'<!doctype html><title>Zweiter Branch</title>');
+  await symlink('.r/zwei-1',path.join(previews,'zwei'));
   // Let's-Encrypt-Dateivalidierung (konsoleH legt die Dateien in .well-known/acme-challenge/ der Docroot ab).
   for(const dir of [previews,webroot]){await mkdir(path.join(dir,'.well-known','acme-challenge'),{recursive:true});await writeFile(path.join(dir,'.well-known','acme-challenge','tok123'),'tok123.key\n');}
   // Deploy-Hook im festen Ordner _previews/_hook/ (wie remote-setup.sh).
@@ -152,18 +157,19 @@ test('/apps/… nur über die App-Subdomains: Hauptdomain und www gesperrt, Subd
   assert.equal((await request(apache.port,'flyingstars.art','/appsx')).status,404);
 });
 
-test('Previews: nur Dateien mit Inhalts-Hash oder Version cachebar, alles andere no-store',async t=>{
+test('Previews: HTML und Dateien ohne Hash no-cache, mit Hash oder Version immutable, Fehler no-store',async t=>{
   const apache=await startApache(t);if(!apache)return;
   const entry=await request(apache.port,'preview.flyingstars.art','/__branch/demo/');
   assert.equal(entry.status,302);assert.match(String(entry.headers['set-cookie']),/fsb=demo/);
   assert.equal(entry.headers['cache-control'],'private, no-store');
-  const NO='private, no-store', ASTRO='public, max-age=31536000, immutable', MEDIA='public, max-age=31536000, immutable, no-transform';
+  const REVALIDATE='private, no-cache', NO='private, no-store', ASTRO='public, max-age=31536000, immutable', MEDIA='public, max-age=31536000, immutable, no-transform';
   for(const [target,cookie,status,cache,headers] of [
-    ['/','fsb=demo',200,NO],['/index.html','fsb=demo',200,NO],['/',undefined,200,NO],['/fehlt/','fsb=demo',404,NO],
-    ['/brand/logo.svg','fsb=demo',200,NO],
-    // Astro-Bilder mit kurzem Options-Hash (nicht Inhalt) bleiben wie in Produktion nicht immutable, hier no-store.
-    ['/_astro/bild_Z1AdmiE.webp','fsb=demo',200,NO],
-    ['/_astro/fehlt.AbCdEf12.js','fsb=demo',404,NO],
+    ['/','fsb=demo',200,REVALIDATE],['/index.html','fsb=demo',200,REVALIDATE],['/',undefined,200,REVALIDATE],
+    ['/brand/logo.svg','fsb=demo',200,REVALIDATE],
+    // Astro-Bilder mit kurzem Options-Hash (nicht Inhalt) bleiben wie in Produktion nicht immutable.
+    ['/_astro/bild_Z1AdmiE.webp','fsb=demo',200,REVALIDATE],
+    ['/fehlt/','fsb=demo',404,NO],['/_astro/fehlt.AbCdEf12.js','fsb=demo',404,NO],
+    ['/brand','fsb=demo',301,NO],
     ['/_astro/app.AbCdEf12.js','fsb=demo',200,ASTRO],
     ['/fonts/space-grotesk-0.woff2','fsb=demo',200,ASTRO],
     ['/media/video-lab/loop16-h264-1440-v9.mp4','fsb=demo',200,MEDIA],
@@ -174,8 +180,19 @@ test('Previews: nur Dateien mit Inhalts-Hash oder Version cachebar, alles andere
     const res=await request(apache.port,'preview.flyingstars.art',target,{...(cookie?{Cookie:cookie}:{}),...headers});
     assert.equal(res.status,status,target);
     assert.equal(res.headers['cache-control'],cache,target+' '+cookie);
+    if(cache===REVALIDATE)assert.match(res.headers.vary??'',/\bCookie\b/,target);
   }
   assert.match((await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo'})).body,/Demo/);
+});
+
+test('Previews: Rückfrage liefert 304 im selben Branch und den neuen Inhalt nach dem Branchwechsel',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  const first=await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo'});
+  assert.equal(first.status,200);assert.ok(first.headers.etag);
+  const same=await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=demo','If-None-Match':first.headers.etag});
+  assert.equal(same.status,304);assert.equal(same.headers['cache-control'],'private, no-cache');
+  const switched=await request(apache.port,'preview.flyingstars.art','/',{Cookie:'fsb=zwei','If-None-Match':first.headers.etag});
+  assert.equal(switched.status,200);assert.match(switched.body,/Zweiter Branch/);
 });
 
 test('Komprimierte Antworten: ETag mit -gzip/-br wird bei If-None-Match wiedererkannt (304)',async t=>{
