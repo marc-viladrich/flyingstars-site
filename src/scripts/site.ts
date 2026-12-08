@@ -1,5 +1,7 @@
 // @ts-nocheck
 import { REVEAL_MARGIN } from './reveal-point.js';
+import { clampScrollY, navScrollStep } from './nav-scroll';
+import { onPageScroll } from './scroll-frame';
 import { whenNear } from './when-near.mjs';
 import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
 // Shared FlyingStars presentation; source: customer Vercel prototype.
@@ -45,24 +47,26 @@ import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
   // Scrollbereich begrenzt, sonst meldet das Rückfedern am Seitenende eine Aufwärtsbewegung und holte die Kopfzeile zurück.
   const root = document.documentElement;
   const SCROLL_KEYS = new Set([" ", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"]);
-  const clampY = () => Math.min(Math.max(scrollY, 0), Math.max(0, root.scrollHeight - root.clientHeight));
-  let lastY = clampY(), ticking = false, live = false, quiet = 0;
-  const arm = () => { live = true; clearTimeout(quiet); quiet = window.setTimeout(() => { live = false; }, 250); };
+  let lastY: number | undefined, gestureUntil = -Infinity;
+  const arm = () => { gestureUntil = performance.now() + 250; };
   addEventListener("touchmove", arm, { passive: true });
   addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) arm(); }, { passive: true });
   addEventListener("keydown", (e) => { const t = e.target as HTMLElement | null; if (SCROLL_KEYS.has(e.key) && !t?.closest("input, textarea, select, [contenteditable]")) arm(); }, { passive: true });
-  addEventListener("click", () => { live = false; clearTimeout(quiet); }, { capture: true, passive: true });
-  const onScroll = () => {
-    ticking = false;
-    const y = clampY(), dy = y - lastY;
-    if (y < 80 || document.querySelector("dialog[open]") || busy()) { root.classList.remove("nav-away"); lastY = y; return; }
-    if (!live) { lastY = y; return; } // Sprung oder Skript-Scrollen: Kopfzeile und Preisleiste bleiben, wie sie sind
-    arm(); // Trägheit nach dem Loslassen gehört noch zur Geste
-    if (Math.abs(dy) < 8) return; // kleine Zitterer (Adressleiste) ändern nichts, sie sammeln sich bis 8 px
-    root.classList.toggle("nav-away", dy > 0);
-    lastY = y;
-  };
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener("click", () => { gestureUntil = -Infinity; }, { capture: true, passive: true });
+  onPageScroll(({ y, maxY, scrolled }) => {
+    const position = clampScrollY(y, maxY);
+    if (!scrolled) {
+      lastY ??= position;
+      return;
+    }
+    const previous = clampScrollY(lastY ?? position, maxY);
+    const next = navScrollStep(previous, position, performance.now() < gestureUntil, position >= 80 && (Boolean(document.querySelector("dialog[open]")) || busy()));
+    lastY = next.lastY;
+    if (next.extendGesture) arm();
+    if (next.away !== undefined && next.away !== root.classList.contains("nav-away")) {
+      return () => root.classList.toggle("nav-away", next.away);
+    }
+  });
   // Tastatur: wer per Tab in die Kopfzeile springt, holt sie zurück
   nav?.addEventListener("focusin", () => root.classList.remove("nav-away"));
   const menu = document.getElementById("mobile-menu");
@@ -114,11 +118,6 @@ import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
   const crewRow = matchMedia("(max-width: 40em)");
   const syncCrew = () => document.querySelectorAll("[data-crew]").forEach((row) => crewRow.matches ? row.setAttribute("tabindex", "0") : row.removeAttribute("tabindex"));
   syncCrew(); crewRow.addEventListener("change", syncCrew);
-  // Klebende Tabellenköpfe ([data-sticky-strip]: Reiter der Vergleiche, Kopf der Aufgaben-Tabelle) decken in der Farbe ihrer
-  // Section. Gemessen beim ersten Scrollen, dann sind alle Stylesheets angewandt (WebKit meldete beim Laden noch transparent).
-  addEventListener("scroll", () => document.querySelectorAll("[data-sticky-strip]").forEach((head) => {
-    for (let el = head.parentElement; el; el = el.parentElement) { const bg = getComputedStyle(el).backgroundColor; if (bg && !/rgba\(.*,\s*0\)$|transparent/.test(bg)) { head.style.setProperty("--strip", bg); break; } }
-  }), { once: true, passive: true });
   // Enhancement and font loading can change the height above an incoming hash link.
   // Align it after layout settles so calculator inquiries stay below the fixed nav.
   if (location.hash) window.addEventListener('load', () => {
@@ -142,16 +141,39 @@ import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
 
   // dot figures (brand signature): ring / sphere / torus with n points, shared with the inquiry sky (orb-shapes.js)
   const orbs = [...document.querySelectorAll("canvas[data-orb]")].map((c) => ({
-    c, x: c.getContext("2d"), kind: c.dataset.orb, pts: ORB_SHAPES[c.dataset.orb](+c.dataset.n), col: c.dataset.color.split(",").map(Number), vis: false,
+    c, x: c.getContext("2d"), kind: c.dataset.orb, pts: ORB_SHAPES[c.dataset.orb](+c.dataset.n), col: c.dataset.color.split(",").map(Number), vis: false, width: 0, height: 0,
   }));
   if (orbs.length) {
     // Die Schleife läuft nur, solange eine Kugel im Bild ist (vorher 60 Aufrufe pro Sekunde auf der ganzen Seite)
     let running = false;
-    const loop = (now) => { if (!orbs.some((o) => o.vis)) { running = false; return; } orbs.forEach((o) => o.vis && !paused && !document.hidden && draw(o, now / 1000)); requestAnimationFrame(loop); };
-    const io = new IntersectionObserver((es) => { es.forEach((e) => { const o = orbs.find((q) => q.c === e.target); if (o) o.vis = e.isIntersecting; }); if (!reduce && !running && orbs.some((o) => o.vis)) { running = true; requestAnimationFrame(loop); } });
-    orbs.forEach((o) => io.observe(o.c));
+    const loop = (now) => {
+      if (reduce || paused || document.hidden || !orbs.some((o) => o.vis)) { running = false; return; }
+      orbs.forEach((o) => { if (o.vis) draw(o, now / 1000); });
+      requestAnimationFrame(loop);
+    };
+    const start = () => {
+      if (running || reduce || paused || document.hidden || !orbs.some((o) => o.vis)) return;
+      running = true;
+      requestAnimationFrame(loop);
+    };
+    const byCanvas = new Map(orbs.map((o) => [o.c, o]));
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { byCanvas.get(e.target).vis = e.isIntersecting; });
+      start();
+    });
+    const resize = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        const o = byCanvas.get(target);
+        o.width = contentRect.width;
+        o.height = contentRect.height;
+        if (reduce) draw(o, ORB_STILL_T);
+      }
+    });
+    orbs.forEach((o) => { io.observe(o.c); resize.observe(o.c); });
+    document.addEventListener('flyingstars:motion-change', start);
+    document.addEventListener('visibilitychange', start);
     const draw = (o, t) => {
-      const r = o.c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * d), h = Math.round(r.height * d);
+      const d = Math.min(2, devicePixelRatio || 1), w = Math.round(o.width * d), h = Math.round(o.height * d);
       if (!w || !h) return;
       if (o.c.width !== w || o.c.height !== h) { o.c.width = w; o.c.height = h; }
       const x = o.x; x.clearRect(0, 0, w, h);
@@ -165,8 +187,6 @@ import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
         x.beginPath(); x.arc(ox + X * s * pr, oy - Y * s * pr, (0.55 + 1.1 * dep) * d, 0, 7); x.fill();
       }
     };
-    if (reduce) orbs.forEach((o) => draw(o, ORB_STILL_T));
-
   }
 
   // Reveal beim Scrollen: den Startzustand setzt das Inline-Skript im <head> (html.reveal), vor dem ersten Bild.

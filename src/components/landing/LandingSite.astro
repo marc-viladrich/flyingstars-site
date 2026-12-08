@@ -94,6 +94,7 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
 
 
 <script>
+  import { inScrollFrame, onPageLayout, onPageScroll } from '../../scripts/scroll-frame';
   import { REVEAL_MARGIN } from '../../scripts/reveal-point.js';
   // Popover an der Karte: Zeigen (Maus) auf Nummer oder Zone, Fokus oder Tippen öffnet die Erklärung der Zone neben der
   // Nummer. Esc, Tippen daneben oder Verlassen der Karte mit der Maus schließt. Positionierung klassisch per JavaScript,
@@ -198,24 +199,34 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
     };
     // Tippen während des Schwungscrollens: die Lage gilt erst, wenn die Seite steht. Ist die Erklärung dann angeschnitten
     // und die Nummer zu sehen, sucht sie ihren Platz neu und blendet dort weich ein
-    let settleScroll = 0;
-    const clipped = (el: Element) => {
-      const r = el.getBoundingClientRect(), top = Math.max(0, document.querySelector('.nav')?.getBoundingClientRect().bottom ?? 0);
-      return r.top < top - 1 || r.bottom > (visualViewport?.height ?? innerHeight) + 1;
+    let settleScroll = 0, stopWatching: (() => void) | undefined;
+    const nav = document.querySelector('.nav');
+    const onSettledScroll = () => {
+      const hot = hots.find((b) => b.dataset.hot === current), tip = tips.find((el) => el.dataset.tip === current);
+      if (!hot || !tip) return;
+      const top = Math.max(0, nav?.getBoundingClientRect().bottom ?? 0), bottom = visualViewport?.height ?? innerHeight;
+      const clipped = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return r.top < top - 1 || r.bottom > bottom + 1;
+      };
+      if (clipped(hot) || !clipped(tip)) return;
+      place(current);
+      if (!still) tip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time('--dur-control'), easing: css.getPropertyValue('--ease-default').trim() });
     };
-    addEventListener('scroll', () => {
+    const settleAfterScroll = () => {
       if (!current) return;
       clearTimeout(settleScroll);
-      settleScroll = window.setTimeout(() => {
-        const hot = hots.find((b) => b.dataset.hot === current), tip = tips.find((el) => el.dataset.tip === current);
-        if (!hot || !tip || clipped(hot) || !clipped(tip)) return;
-        place(current);
-        if (!still) tip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time('--dur-control'), easing: css.getPropertyValue('--ease-default').trim() });
-      }, 140);
-    }, { passive: true });
+      settleScroll = window.setTimeout(onSettledScroll, 140);
+    };
     const show = (zone: string) => {
       if (running) settle();
       current = zone;
+      if (zone) stopWatching ??= onPageScroll(({ scrolled }) => { if (scrolled) settleAfterScroll(); });
+      else {
+        stopWatching?.();
+        stopWatching = undefined;
+        clearTimeout(settleScroll);
+      }
       fig.classList.toggle('has-on', Boolean(zone));
       // Start- und Landefläche gewählt: die Drohnen stehen wieder im Startraster, sonst zeigen sie das Motiv
       phase(zone && zone === gridZone ? 'grid' : 'motif');
@@ -246,7 +257,8 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
     map.addEventListener('pointerleave', (e) => { if ((e as PointerEvent).pointerType === 'mouse' && !touched && !map.contains(document.activeElement)) show(''); });
     map.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) { const hot = hots.find((b) => b.dataset.hot === current); show(''); restoring = true; hot?.focus({ preventScroll: true }); restoring = false; } });
     document.addEventListener('click', (e) => { if (current && !map.contains(e.target as Node)) show(''); });
-    addEventListener('resize', () => { if (current) place(current); }, { passive: true });
+    const reposition = () => { if (current) return () => place(current); };
+    onPageLayout(() => { if (current) inScrollFrame(reposition); });
     fig.classList.add('is-live');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { map.classList.add('is-ready'); return; }
     let armed = true; // true: Ausgangslage steht, der nächste Eintritt spielt
