@@ -10,7 +10,10 @@ const cases = [
 ];
 
 // Bokkenrijders und NFL zeigen seit Dezember 2026 die Showfolge statt Galerie und Formation (case-fallstudien.spec.ts).
-for (const project of cases.filter(c => c.droneCount)) {
+type Case = (typeof cases)[number];
+type FormationCase = Case & { droneCount: number; pictures: number; next: string };
+const hasFormation = (c: Case): c is FormationCase => 'droneCount' in c && typeof c.droneCount === 'number';
+for (const project of cases.filter(hasFormation)) {
   test(`${project.name}: Geschichte, echte Formation und nächstes Projekt`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
