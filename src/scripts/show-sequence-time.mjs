@@ -22,6 +22,18 @@ export function advanceSceneTime(time, elapsed, rate, holds, userSpeed) {
 // entpackten Ausschnitt (clip.pace, show-clip-decoder.js). Hier stehen nur die Regeln, die im Takt jedes Bildes laufen;
 // paceSegments wird bewusst nicht von hier re-exportiert: sonst verpackt der Bundler das Modul für den Notfall-Import im
 // Decoder als Namensraum, und das Startbündel der Fallstudien wächst.
+/**
+ * Lichtuhr der Showfolge oben (scene.lightPace: [[a, b, skip], …] in Ausschnittzeit). Im Fenster [a, b) läuft das Licht
+ * um den Faktor (b − a − skip) / (b − a) langsamer als die Drohnen; bei b springt es um `skip` (ganze Takte oder Pulse,
+ * damit das Muster dort gleich aussieht) und läuft danach wieder synchron. Marc, 09.12.2026 (Extraschicht u01, Triple Z
+ * f07): „nur das Blinken verlangsamen, die Bewegung der Drohnen bleibt gleich“. Abschnitte und Standzeiten (paceSegments)
+ * rechnen weiter mit den unveränderten Farbdaten, der Takt der Szene bleibt gleich.
+ */
+export function lightAt(pace, t) {
+  if (pace) for (const [a, b, skip] of pace) if (t >= a && t < b) return a + ((t - a) * (b - a - skip)) / (b - a);
+  return t;
+}
+
 export const PACE_CAPS = { dark: 0.8, still: 1.3, move: 2.2, stand: 1.5 };
 
 /** Standzeit [f, e] zur Zeit t, sonst null. */

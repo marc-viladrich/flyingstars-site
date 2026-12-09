@@ -10,12 +10,14 @@
 // LUM (Anteil am hellsten Zustand des Felds in dieser Szene) gegen die Richtung des vorigen, dazu jeder große Farbwechsel
 // (mittlere Farbe des Felds, Summe der Kanäle ≥ COLOR, z. B. Türkis ↔ Orange bei gleicher Helligkeit). Ein Treffer ist ein
 // Zeitpunkt, zu dem Felder mit mehr als SHARE des Lichts in der letzten Sekunde mehr als MAX Blitze hatten (≥ 2·MAX+1
-// Wechsel). Überblendungen zählen nicht (zwei Szenen gemischt, kein Motiv).
+// Wechsel). Überblendungen zählen nicht (zwei Szenen gemischt, kein Motiv). Das Licht folgt der Lichtuhr des Players
+// (scene.lightPace, lightAt in show-sequence-time.mjs), die Positionen der Ausschnittzeit.
 //
 // Aufruf: node tools/showfolge-takt/blitz.mjs [slug …]   (ohne slug: alle Showfolgen)
 import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createTrackSampler } from '../../src/scripts/show-data.js';
+import { lightAt } from '../../src/scripts/show-sequence-time.mjs';
 import { loadShow, simulate } from './messen.mjs';
 
 export const FLASH = { GRID: 2, LUM: 0.4, COLOR: 0.5, WINDOW: 1, MAX: 3, SHARE: 0.5 };
@@ -41,9 +43,10 @@ export function flashCheck(show, { fps = 60, userK = 1, rules = FLASH, ...clock 
   const cells = frames.map((f) => {
     if (f.xf) return null;
     const clip = clips[f.cur], [[x0, y0], [x1, y1]] = clip.box, w = Math.max(1e-6, x1 - x0), h = Math.max(1e-6, y1 - y0);
+    const tc = lightAt(scenes[f.cur].lightPace, f.tau);
     const Y = new Float64Array(C), R = new Float64Array(C), Gr = new Float64Array(C), B = new Float64Array(C);
     for (let j = 0; j < clip.K; j++) {
-      if (!samplers[f.cur](f.tau, j, out, clip.gain ?? 1, soft[f.cur])) continue;
+      if (!samplers[f.cur](f.tau, j, out, clip.gain ?? 1, soft[f.cur], tc)) continue;
       const a = out[6], r = out[3] * a, g = out[4] * a, b = out[5] * a;
       const cx = Math.min(G - 1, Math.max(0, Math.floor(((out[0] - x0) / w) * G))), cy = Math.min(G - 1, Math.max(0, Math.floor(((out[1] - y0) / h) * G)));
       const c = cy * G + cx;
