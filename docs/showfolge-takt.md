@@ -53,6 +53,13 @@ node tools/showfolge-takt/aufnahme.mjs out.webm eon-hamburg 28 http://localhost:
 Modell überein. Die Aufnahme komponiert den WebGL-Canvas jedes Bild auf Schwarz (kein `captureStream` auf dem
 WebGL-Canvas, Learned Rule 48 im Hub).
 
+Wo gerechnet wird: Die Abschnitte und Standzeiten (`paceSegments`, `src/scripts/show-sequence-pace.mjs`) berechnet der
+Decoder-Worker (`show-clip-worker.js`) beim Entpacken mit `scene.gaps` und liefert sie als `clip.pace` mit; der
+Frame-Callback des Players liest sie nur. Vorher lief die Analyse beim ersten Bild jedes Ausschnitts im Frame-Callback
+(E.ON bei Chromium 6× CPU bis 80 ms in einem Bild). Ohne Worker rechnet der Ausweichweg im Decoder, ebenfalls vor der
+Übergabe. Ruckeln messen: `node tools/showfolge-takt/ruckeln.mjs [--dist <Build>] [--cpu 6] [--engine webkit --headed]`
+(LoAF, rAF-Lücken, Median aus 3 Läufen à 30 s), `--profile` ordnet lange Frame-Callbacks Funktionen zu.
+
 Wächter: `src/scripts/show-sequence-time.test.mjs` (jede Standzeit 1,5 s, jedes Motiv steht über die Player-Uhr
 ≥ 1,4 s ohne Überblendung, Aufbau und Auflösen wie vorher, alle Showfolgen).
 

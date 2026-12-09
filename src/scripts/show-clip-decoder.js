@@ -40,21 +40,27 @@ export function warmClipDecoder() {
 // 105–115 ms bei 6× CPU-Drossel). Den Kaltstart
 // fängt warmClipDecoder() ab. Der Puffer wird kopiert, nicht übertragen: Die Kopie kostet unter 0,1 ms (400 KB), und nur
 // so kann der Ausweichweg nach einem Worker-Absturz den Clip noch auf dem Hauptthread entpacken.
-export function decodeClip(buffer) {
+// Mit { gaps } (Showfolge) liefert der Worker die Abschnitte des Highlight-Takts gleich mit (clip.pace, 09.12.2026): Die
+// Analyse kostete auf dem Hauptthread beim ersten Bild eines Ausschnitts bis 80 ms (E.ON, Chromium 6× CPU). Nur der
+// Ausweichweg ohne Worker rechnet sie hier, ebenfalls vor der Übergabe und nie im Frame-Callback; das Modul lädt er erst
+// dann, damit es nicht im Startbündel steht.
+const onMainThread = async (buffer, gaps) => {
+  const clip = unpackClip(await buffer);
+  if (gaps) clip.pace = (await import('./show-sequence-pace.mjs')).paceSegments(clip, gaps);
+  return clip;
+};
+
+export function decodeClip(buffer, { gaps } = {}) {
   warmClipDecoder();
-  if (!decoder) return unpackClip(buffer);
+  if (!decoder) return onMainThread(buffer, gaps);
 
   return new Promise((resolve, reject) => {
     const id = nextId++;
     try {
-      decoder.postMessage({ id, buffer });
-      pending.set(id, {
-        resolve,
-        reject,
-        fallback: () => resolve(Promise.resolve(buffer).then(unpackClip)),
-      });
+      decoder.postMessage({ id, buffer, gaps });
+      pending.set(id, { resolve, reject, fallback: () => resolve(onMainThread(buffer, gaps)) });
     } catch {
-      resolve(Promise.resolve(buffer).then(unpackClip));
+      resolve(onMainThread(buffer, gaps));
     }
   });
 }

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { decodeFsb } from './show-data-fsb.js';
 import { unpackClip } from './show-data.js';
-import { PACE_CAPS, paceSegments, pacedRate, standAt } from './show-sequence-time.mjs';
+import { PACE_CAPS, pacedRate, standAt } from './show-sequence-time.mjs';
+import { paceSegments } from './show-sequence-pace.mjs';
 import { loadShow, measure } from '../../tools/showfolge-takt/messen.mjs';
 
 // Künstlicher Ausschnitt, 1 Bild je Sekunde: 0–4 dunkel, 4–12 steht weiß, 12–16 dreht sich, 16–24 steht rot (neues LED-Bild)
