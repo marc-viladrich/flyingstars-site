@@ -119,10 +119,12 @@ export function formation(source, n, opts = {}) {
 }
 // Text fliegt wie in echten FlyingStars-Shows in der Einstrich-Schrift ihres eigenen Textplaners
 // (Drohne auf jeder Ecke und jedem Ende, gleichmäßige Abstände), nicht als abgetastete Pixelschrift.
+// Der Planer rechnet am Stück mehrere hundert Millisekunden (404-Seite, „404“ mit 226 Drohnen: 334–362 ms bei 6× Drossel,
+// 71–100 ms in WebKit ohne Drossel). Darum: vorberechnet (primeTextFormation, z. B. im Build) sofort, sonst im Worker.
 async function strokeText(text, n) {
   const tf = await import('../text-formation.js');
-  await tf.loadTextEngine();
-  const r = tf.textFormation(String(text).replace(/\s*\n\s*/g, ' ').trim(), n);
+  const value = String(text).replace(/\s*\n\s*/g, ' ').trim();
+  const r = tf.hasTextFormation(value, n) ? tf.textFormation(value, n) : await tf.textFormationAsync(value, n);
   if (!r || !r.pts.length) return null;
   const sc = 2 / Math.max(r.size[0], r.size[1], 1e-6);
   return r.pts.map(([x, y]) => ({ x: x * sc, y: -y * sc, c: null, wt: 1 }));

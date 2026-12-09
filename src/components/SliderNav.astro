@@ -42,11 +42,19 @@ const { class: cls } = Astro.props;
     const invalidate = () => { dirty = true; inScrollFrame(update); };
     // Auch gleich breite Tracks können durch die Breite ihrer Karten neuen Überlauf bekommen.
     // Die erste Messung folgt dem ResizeObserver, nachdem WebKit das Stylesheet angewandt hat.
-    const sizes = new ResizeObserver(invalidate);
+    // document.fonts.ready erst dort abfragen: Chromium rechnet beim Zugriff Stil und Layout der ganzen Seite. Beim Laden
+    // zog das das erste Layout der Fallstudien in dieses Skript (6× Drossel: 92–99 ms erzwungen, 09.12.2026); im
+    // ResizeObserver steht das Layout schon, die Abfrage kostet nichts.
+    let fontsWatched = false;
+    const sizes = new ResizeObserver(() => {
+      invalidate();
+      if (fontsWatched) return;
+      fontsWatched = true;
+      document.fonts.ready.then(invalidate);
+    });
     sizes.observe(track);
     for (const card of track.children) sizes.observe(card);
     track.addEventListener('scroll', () => { left = track.scrollLeft; inScrollFrame(update); }, { passive: true });
-    document.fonts.ready.then(invalidate);
     document.fonts.addEventListener('loadingdone', invalidate);
     for (const button of [prev, next]) {
       button.addEventListener('click', () =>

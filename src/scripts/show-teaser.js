@@ -32,6 +32,7 @@ import { t as message } from '../i18n/ui.mjs';
 import { getConfiguratorContent } from "../content/show-configurator.js";
 import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, ART_TIER, TWO_D_LIMIT, artMin, configuratorPrice, packageForDrones } from "../content/show-packages.ts";
 import { createField } from "./show-field.js";
+import { prepareFieldRenderer } from "./show-field-renderer.js";
 import { rankOf } from "./show-tempo.js";
 import { buildSequence } from "./show-scenes.js";
 import { once } from "./scenes/load-once.js";
@@ -348,6 +349,9 @@ export function initTeaser(root) {
   const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const field = createField(q("field"), { onBeat: (k, beat) => { sync(beat); if (streaming && field.isShowing(streaming.scene)) streaming.advance(k); }, ...REEL_CLOUD, fitProjected: true, view: () => ({ top: rem(), bottom: rem() * 3.5 }) });
   field.setRate(REEL_RATE);
+  // WebGL-Kontext und Shader im Leerlauf anlegen, lange bevor die Bühne nah ist: im ersten show() kosteten sie sonst
+  // zusammen mit dem ersten Bild einen langen Frame genau beim Hereinscrollen (Messung 09.12.2026)
+  idle().then(() => { if (!root.dataset.cftLoaded) prepareFieldRenderer(q("field")); });
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let done = false, picks = 0;
   // je Art ein eigener Ablauf, erst gebaut, wenn jemand die Art wählt (der gemischte Ablauf sofort)

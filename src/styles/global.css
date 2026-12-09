@@ -569,8 +569,11 @@ details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
 .eco-steps li.on { color: var(--text); }
 .eco-proof { margin-top: clamp(var(--space-7), 4vw, var(--space-11)); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3-5) var(--space-8); padding: var(--space-5-5) var(--space-6-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .eco-proof > :not(img) { grid-column: 2; }
-.eco-proof:not(:has(img)) { grid-template-columns: 1fr; }
-.eco-proof:not(:has(img)) > * { grid-column: 1; }
+/* Ohne Siegel eine Spalte. Klasse aus dem Rendern statt einer :has()-Abfrage in :not(): die ließ Chromium bei jeder
+   DOM-Änderung irgendwo auf der Seite das ganze Dokument neu stylen (1173 Elemente, rund 5 ms je Beat des Show-Teasers,
+   30–50 ms bei 6× Drossel; gemessen 09.12.2026) */
+.eco-proof.no-img { grid-template-columns: 1fr; }
+.eco-proof.no-img > * { grid-column: 1; }
 /* Handy: Logo über den Punkten statt daneben, sonst bleibt für die Punkte eine schmale Spalte (17.11.2026). Mit .eco-sec,
    weil global.css in mehreren CSS-Chunks landet und ein später geladener Chunk sonst die Grundregel zurücksetzt. */
 @media (--compact) { .eco-sec .eco-proof { grid-template-columns: 1fr; } .eco-sec .eco-proof > * { grid-column: 1; } .eco-sec .eco-proof img { grid-row: auto; justify-self: start; } }

@@ -121,7 +121,15 @@ const requestIdle = typeof requestIdleCallback === 'function' ? requestIdleCallb
   if (pendingLayers.length === 1) nextLayerTask();
 };
 // Ein Bitmap hat echte Bildpixel; naturalWidth kann bei srcset bereits durch die Pixeldichte geteilt sein.
+// Aus den Bilddaten (Blob) dekodiert der Browser im Hintergrund. Aus einem <img> dekodierte Chromium synchron im
+// Hauptthread: 25–67 ms je Foto bei 6× Drossel, als Frames ohne Skript mitten im Überfahren der Referenzkarten
+// (Trace 09.12.2026). Die Datei kommt aus dem HTTP-Cache, das <img> hat sie schon geladen (prepare wartet auf complete).
+// Scheitert das Laden (fremder Host ohne CORS, Richtlinie, kein Netz), dekodiert die Kopie des Fotos wie bisher.
 async function imageBitmap(url) {
+  try {
+    const response = await fetch(url, { cache: 'force-cache' });
+    if (response.ok) return await createImageBitmap(await response.blob());
+  } catch { /* Rückweg unten */ }
   const copy = new Image();
   copy.decoding = 'async';
   copy.src = url;

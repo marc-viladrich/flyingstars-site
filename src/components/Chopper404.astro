@@ -8,10 +8,19 @@ const { t, localHref } = forPath(Astro.url.pathname);
 interface Props { level?: 'h1' | 'h2'; }
 const { level = 'h1' } = Astro.props;
 const H = level;
+// Die Formation „404“ steht fest (Text und Drohnenzahl): der Einstrich-Textplaner rechnet sie einmal im Build. Im Browser
+// kostete er am Stück 334–362 ms bei 6× Drossel und 71–100 ms in WebKit ohne Drossel (Messung 09.12.2026) und lud dazu
+// rund 43 KB Planer (gzip). Die Seite legt die Punkte vorab in den Zwischenspeicher (primeTextFormation), formation() nimmt sie
+// von dort, das Bild ist dasselbe. Gerundet auf 1 mm bei rund 88 m Breite: weit unter einem Bildpunkt.
+import { loadTextEngine, textFormation } from '../scripts/text-formation.js';
+import { CHOPPER_COUNT } from '../scripts/effects/chopper.js';
+await loadTextEngine();
+const planned = textFormation('404', CHOPPER_COUNT);
+const plan404 = planned?.pts.flatMap(([x, y]: number[]) => [Math.round(x * 1000), Math.round(y * 1000)]).join(','); // Millimeter, x,y,x,y,…
 ---
 {/* Der Seitenrahmen gehört zur Komponente, damit DE und EN/NL nicht auseinanderlaufen (Runde 22) */}
 <div class="page-404">
-<div class="chopper" data-chopper>
+<div class="chopper" data-chopper data-plan={plan404}>
   <canvas class="chopper-stage" data-stage role="img" aria-label={t('chopper404.chopperTheOfficeDogFliesBackAndForthAsA')}></canvas>
   <div class="chopper-copy">
     <H class="chopper-h"><span class="kicker mono">{t('404.kicker')}</span> <span class="head-line">{t('404.headline')}</span></H>
@@ -28,6 +37,16 @@ const H = level;
   import { CHOPPER_COUNT, chopperBehaviour, chopperColors, chopperParts } from '../scripts/effects/chopper.js';
   for (const root of document.querySelectorAll<HTMLElement>('[data-chopper]')) {
     const cv = root.querySelector<HTMLCanvasElement>('[data-stage]')!;
+    // im Build gerechnet (siehe oben); fehlt der Plan, rechnet formation() im Worker. text-formation.js lädt formation()
+    // ohnehin nach, darum auch hier erst bei Bedarf (das Startgewicht der Seite bleibt gleich)
+    const primed = async () => {
+      const mm = root.dataset.plan?.split(',').map(Number);
+      if (!mm?.length) return;
+      const { primeTextFormation } = await import('../scripts/text-formation.js');
+      const pts = [];
+      for (let i = 0; i + 1 < mm.length; i += 2) pts.push([mm[i] / 1000, mm[i + 1] / 1000]);
+      primeTextFormation('404', CHOPPER_COUNT, pts);
+    };
     let started = false;
     // erst rechnen, wenn die Bühne in die Nähe kommt
     new IntersectionObserver(async (es, o) => {
@@ -41,7 +60,7 @@ const H = level;
         a.addEventListener('blur', () => { attention = false; });
       });
       const [pts, behaviour, parts] = await Promise.all([
-        formation({ kind: 'text', text: '404', font: '700 220px "Space Grotesk", sans-serif' }, CHOPPER_COUNT),
+        primed().then(() => formation({ kind: 'text', text: '404', font: '700 220px "Space Grotesk", sans-serif' }, CHOPPER_COUNT)),
         chopperBehaviour(() => attention), chopperParts(),
       ]);
       sw.set(pts, { mode: 'rise', dur: 1800 });
