@@ -26,7 +26,9 @@ test('Preisseite lädt nur die Winterrunde innerhalb des Startbudgets', async ({
   await expect(page.locator('#cfg-marks .is-motif')).toHaveCount(12);
   await page.waitForTimeout(3300); // Start einschließlich Leerlauf-Imports
   expect(requests.filter((url) => url.endsWith('.json')).sort()).toEqual(points);
-  expect(workers).toEqual([]);
+  // Seit perf/konfigurator (c7aaaad1, 08.12.2026) baut der gemeinsame Szenen-Worker (scenes/compute.js) die Geometrie
+  // abseits des Hauptthreads; er ist der einzige erlaubte Worker beim Start. Logo- und Text-Worker bleiben aus.
+  expect(workers.map((url) => new URL(url).pathname.replace(/-[\w-]{8}\.js$/, '.js'))).toEqual(workers.length ? ['/_astro/compute-worker.js'] : []);
   expect(requests.filter((url) => /\/(?:wahrzeichen|sport|alt-ehe|catalog-actions|text-worker|logo-mode|logo-showcase|showcase-logos|kultur|technik)[.-]/.test(url))).toEqual([]);
   expect(requests).toHaveLength(new Set(requests).size);
   const sizes = await Promise.all(requests.map(async (url) => {
