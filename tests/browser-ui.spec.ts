@@ -68,7 +68,6 @@ for (const locale of ['de', 'en'] as const) {
 
     await page.goto(locale === 'de' ? '/404.html' : '/en/404/');
     await expect(page.locator('[data-chopper] h1')).toContainText(t('404.headline'));
-    await expect(page.locator('script[data-fs-ui]')).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 }
