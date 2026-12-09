@@ -19,11 +19,11 @@ function synthetic() {
 }
 
 // Echtzeit je Abschnitt, getrennt nach Standzeit und Rest (Anflug, Auflösen, Bewegung, Dunkel)
-const realTimes = (clip, segments, natural, holds = [], userSpeed = 1) => {
+const realTimes = (clip, segments, natural, holds = [], userSpeed = 1, caps = PACE_CAPS) => {
   const per = segments.map(() => ({ stand: 0, rest: 0 })), dt = 1 / 240;
   for (let t = 0; t < clip.duration;) {
     const i = Math.max(0, segments.findIndex((s) => t >= s.a && t < s.b));
-    per[i][standAt(segments, t) ? 'stand' : 'rest'] += dt; t += dt * pacedRate(t, natural, holds, segments, userSpeed);
+    per[i][standAt(segments, t) ? 'stand' : 'rest'] += dt; t += dt * pacedRate(t, natural, holds, segments, userSpeed, caps);
   }
   return per;
 };
@@ -104,8 +104,12 @@ const SLUGS = (() => {
   return readdirSync(ROOT).filter((slug) => existsSync(new URL(`${slug}/showfolge.json`, ROOT)));
 })();
 
+// Standzeit einer Szene: scene.stand, sonst index.stand, sonst 1,5 s (Marc legt sie je Show fest, 09.12.2026: Porträts,
+// Countdown, Field Goal kürzer, Erdkugel länger)
+const standOf = (index, scene) => scene.stand ?? index.stand ?? PACE_CAPS.stand;
+
 // Wächter über alle echten Showfolgen: jede Szene der Show oben hält den Takt ein (Marc, 07.12.2026: Böllerciao-Turm, NFL-Schild)
-test('alle Showfolgen: Anflug, Bewegung und Dunkel nie länger als der Takt erlaubt, Standzeit 1,5 s', () => {
+test('alle Showfolgen: Anflug, Bewegung und Dunkel nie länger als der Takt erlaubt, Standzeit 1,5 s bzw. scene.stand', () => {
   const ROOT = new URL('../../public/media/projekte/', import.meta.url);
   let checked = 0, stands = 0;
   for (const slug of SLUGS) {
@@ -113,10 +117,11 @@ test('alle Showfolgen: Anflug, Bewegung und Dunkel nie länger als der Takt erla
     for (const scene of index.scenes.filter((s) => !s.storyOnly)) {
       const clip = unpackClip(decodeFsb(readFileSync(new URL(`${slug}/showfolge/${scene.id}.fsb`, ROOT))));
       const segs = paceSegments(clip, scene.gaps ?? []);
-      realTimes(clip, segs, (index.speed ?? 5) * (scene.speed ?? 1), scene.holds ?? []).forEach(({ stand, rest }, i) => {
+      const want = standOf(index, scene);
+      realTimes(clip, segs, (index.speed ?? 5) * (scene.speed ?? 1), scene.holds ?? [], 1, { ...PACE_CAPS, stand: want }).forEach(({ stand, rest }, i) => {
         const where = `${slug}/${scene.id} ${segs[i].kind} ${segs[i].a.toFixed(1)}–${segs[i].b.toFixed(1)}`;
         assert.ok(rest <= PACE_CAPS[segs[i].kind] + 0.1, `${where}: ${rest.toFixed(2)} s`);
-        if (segs[i].stand) { stands++; assert.ok(Math.abs(stand - PACE_CAPS.stand) < 0.05, `${where}: steht ${stand.toFixed(2)} s`); }
+        if (segs[i].stand) { stands++; assert.ok(Math.abs(stand - want) < 0.05, `${where}: steht ${stand.toFixed(2)} s statt ${want} s`); }
       });
       checked++;
     }
@@ -125,13 +130,14 @@ test('alle Showfolgen: Anflug, Bewegung und Dunkel nie länger als der Takt erla
 });
 
 // Über die Uhr des Players (Glättung, Überblendung, nahtlose Anschlüsse): jedes Motiv steht sichtbar mindestens 1,4 s
-// ohne Überblendung darüber, und Anflug/Auflösen bleiben so lang wie vorher.
-test('alle Showfolgen, Player-Uhr: jedes Motiv steht ≥ 1,4 s fertig geformt, Übergänge unverändert', () => {
+// (bzw. 93 % seiner scene.stand) ohne Überblendung darüber, und Anflug/Auflösen bleiben so lang wie vorher.
+test('alle Showfolgen, Player-Uhr: jedes Motiv steht seine Standzeit fertig geformt, Übergänge unverändert', () => {
   for (const slug of SLUGS) {
     const show = loadShow(slug), now = measure(show), before = new Map(measure(show, { legacy: true }).motifs.map((m) => [m.key, m]));
     assert.ok(now.motifs.length >= 5, `${slug}: ${now.motifs.length} Motive`);
     for (const m of now.motifs) {
-      assert.ok(m.steht >= 1.4 && m.steht <= 1.7, `${slug}/${m.scene} ${m.at}: steht ${m.steht.toFixed(2)} s`);
+      const want = standOf(show.index, show.scenes.find((s) => s.id === m.scene));
+      assert.ok(m.steht >= 0.93 * want && m.steht <= want + 0.2, `${slug}/${m.scene} ${m.at}: steht ${m.steht.toFixed(2)} s statt ${want} s`);
       const o = before.get(m.key);
       if (!o || o.steht < 0.1) continue;
       // Aufbau wie vorher; Auflösen höchstens um das Anlaufen aus der langsamen Standzeit länger (Tempo-Glättung 0,12 s)
