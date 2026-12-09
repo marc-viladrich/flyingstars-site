@@ -67,8 +67,11 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
   const tmp = new Float32Array(7), sample = createTrackSampler(clip);
   const live = (b, j, t, o) => {
     const sourceTime = t * speed;
-    if (!sample(sourceTime, j, tmp) && tmp[6] <= 0) { o[3] = 0; return; }
+    // Auch dunkel fliegt jede Drohne ihre Spur weiter (Position immer aus der Show): Ohne das stand sie dunkel an ihrem
+    // Ruheplatz und sprang beim Aufleuchten in einem Bild an ihren Platz in der Spur (Galaxie, LED-Raster: bis 28 Einheiten/s).
+    const lit = sample(sourceTime, j, tmp) || tmp[6] > 0;
     o[0] = tmp[0]; o[1] = tmp[1]; o[2] = tmp[2];
+    if (!lit) { o[3] = 0; placeAt(o, sourceTime, t); return; }
     const m = Math.max(tmp[3], tmp[4], tmp[5], 1);
     o[4] = (tmp[3] / m) * 255; o[5] = (tmp[4] / m) * 255; o[6] = (tmp[5] / m) * 255;
     let L = (m / 255) * tmp[6];
@@ -78,6 +81,10 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
       L = Math.min(1, L * (0.82 + 0.45 * Math.exp(-((d / 0.22) ** 2))));
     }
     o[3] = unlift(Math.min(1, L * brightness));
+    placeAt(o, sourceTime, t);
+  };
+  // Schweben und Schwenk gelten für jede Drohne, ob hell oder dunkel, sonst springt sie beim Aufleuchten um den Versatz
+  const placeAt = (o, sourceTime, t) => {
     if (drift) {
       const f = Math.min(FP - 1, Math.max(0, sourceTime * posFps)), a = Math.min(FP - 2, Math.floor(f)), u = f - a;
       o[0] -= drift[2 * a] + (drift[2 * a + 2] - drift[2 * a]) * u; o[1] -= drift[2 * a + 1] + (drift[2 * a + 3] - drift[2 * a + 1]) * u;
