@@ -30,16 +30,20 @@ const SHOWS = {
     { id: 'h03', clip: 'herz-mit-pfeil', still: 16 },
     { id: 'h04', clip: 'love', still: 8 },
     { id: 'h05', clip: 'unendlich', still: 10, part: true },
-    // Ringe drehen sich: die Ringe des Konfigurators (scenes/hochzeit.js ringsLink), verschlungen, dann Solitär mit Diamant
-    { id: 'h06', builder: 'ringsLink', beat: 0, duration: 7, still: 3 },
-    { id: 'h07', builder: 'ringsLink', beat: 1, duration: 5, still: 3, part: true },
-    // Highlight-Schnitt: cut kürzt lange Archivausschnitte auf den Kern (Blüten drehen sich, Gläser stoßen an, Herz schlägt)
-    { id: 'h08', clip: 'zwei-blueten', cut: [16, 31], still: 30 },
+    // Ringe drehen sich: die Ringe des Konfigurators (scenes/hochzeit.js ringsLink), verschlungen, dann Solitär mit Diamant.
+    // Runde 09.12. (Marc: Ringe → Ringe mit Diamant → Blüten „sehr schnell“): die Drehung lief nur in den Überblendungen,
+    // jetzt in Teilstücken von 2 s im Originaltempo (parts, siehe unten)
+    { id: 'h06', builder: 'ringsLink', beat: 0, duration: 6, still: 3, parts: [[0, 2], [2, 4], [4, 6]] },
+    { id: 'h07', builder: 'ringsLink', beat: 1, duration: 4, still: 3, part: true, parts: [[0, 2], [2, 4]] },
+    // Highlight-Schnitt: cut kürzt lange Archivausschnitte auf den Kern (Blüten drehen sich, Gläser stoßen an, Herz schlägt).
+    // Blüten: das Aufblühen steht, die Drehung danach (sonst ×10) in Teilstücken im Originaltempo; Kartenbild weiter aus cut
+    { id: 'h08', clip: 'zwei-blueten', cut: [16, 31], still: 30, parts: [[16, 20], [20, 22], [22, 24]] },
     { id: 'h09', key: 'ballons', duration: 6, still: 3 },
-    { id: 'h10', clip: 'taube', cut: [3, 11], still: 8 },
+    // Zwei Tauben (Marc 09.12.): die Archivtaube schaut nach rechts, die gespiegelte Kopie steht rechts daneben
+    { id: 'h10', clip: 'taube', cut: [3, 11], still: 8, mirror: { gap: 0.15 }, parts: [[3, 7, { stand: 3 }], [7, 11, { stand: 3 }]] },
     { id: 'h11', clip: 'doppelherz', cut: [2, 8], still: 6 },
     { id: 'h12', clip: 'sektglaeser', cut: [3, 15], still: 14 },
-    { id: 'h13', clip: 'feuerwerk', cut: [1, 10], still: 9 },
+    { id: 'h13', clip: 'feuerwerk', cut: [1, 10], still: 9, parts: [[1, 6, { stand: 3 }], [6, 10]] },
   ] },
 };
 
@@ -77,7 +81,7 @@ function photoBeat(name, n) {
 // Verstärkung, Rahmen und lit des ganzen Ausschnitts bleiben, damit Helligkeit, Kamera und Punktgröße gleich bleiben.
 // Grund (07.12.2026): Archivausschnitte tragen mehrere Momente (Blüten 56 s, Doppelherz sechs Schläge); im Highlight-Schnitt
 // zählt nur der Kern des Motivs.
-function cutClip(d, [from, to]) {
+function decode3(d) {
   const K = d.tracks, S = 3 * K, FP = d.p.length / S, FC = d.c.length / K;
   const pos = new Float64Array(d.p.length), v = new Float64Array(S), col = new Int32Array(d.c.length);
   for (let i = 0; i < d.p.length; i++) {
@@ -86,23 +90,58 @@ function cutClip(d, [from, to]) {
     else { const k = i % S; v[k] += d.p[i]; pos[i] = pos[i - S] + v[k]; }
   }
   for (let i = 0; i < d.c.length; i++) col[i] = i < K ? d.c[i] : col[i - K] + d.c[i];
-  const f0 = Math.round(from * d.posFps), f1 = Math.min(FP - 1, Math.round(to * d.posFps)), duration = (f1 - f0) / d.posFps;
-  const c0 = Math.round(from * d.colFps), c1 = Math.min(FC - 1, c0 + Math.round(duration * d.colFps));
+  return { K, S, FP, FC, pos, col };
+}
+
+// Absolute Positionen (Bild × 3K) und Farben (Bild × K) wieder als Format-3-Differenzen
+function encode3(pos, col, S, K, f0, f1, c0, c1) {
   const p = Array.from(pos.subarray(f0 * S, (f0 + 1) * S));
   for (let i = 0; i < S && f1 > f0; i++) p.push(pos[(f0 + 1) * S + i] - pos[f0 * S + i]);
   for (let f = f0 + 2; f <= f1; f++) for (let i = 0; i < S; i++) p.push(pos[f * S + i] - 2 * pos[(f - 1) * S + i] + pos[(f - 2) * S + i]);
   const c = Array.from(col.subarray(c0 * K, (c0 + 1) * K));
   for (let f = c0 + 1; f <= c1; f++) for (let j = 0; j < K; j++) c.push(col[f * K + j] - col[(f - 1) * K + j]);
-  return { ...d, duration, gain: unpackClip(d).gain, p, c };
+  return { p, c };
+}
+
+function cutClip(d, [from, to]) {
+  const { S, K, FP, FC, pos, col } = decode3(d);
+  const f0 = Math.round(from * d.posFps), f1 = Math.min(FP - 1, Math.round(to * d.posFps)), duration = (f1 - f0) / d.posFps;
+  const c0 = Math.round(from * d.colFps), c1 = Math.min(FC - 1, c0 + Math.round(duration * d.colFps));
+  return { ...d, duration, gain: d.gain ?? unpackClip(d).gain, ...encode3(pos, col, S, K, f0, f1, c0, c1) };
+}
+
+// Gespiegelte Kopie (Marc 09.12.2026 zur Taube: „das müssten eigentlich zwei Tauben sein, die dann halt gespiegelt sind und
+// die beide leicht ihre Flügel schlagen“; im Archiv gibt es nur eine). Die Kopie bekommt eigene Spuren, gespiegelt an einer
+// senkrechten Achse rechts neben dem Motiv (gap = Abstand der Schnäbel in Motivbreiten), mit denselben Lichtern im selben
+// Takt. Danach neu eingepasst (längste Seite 2) mit neuem Rahmen; Verstärkung bleibt.
+function mirrorClip(d, { gap = 0.15 } = {}) {
+  const { S, K, FP, FC, pos, col } = decode3(d);
+  const [[x0, y0], [x1, y1]] = d.box, axis = x1 + (gap * (x1 - x0)) / 2, cy = (y0 + y1) / 2;
+  const k = (2 * d.q) / Math.max(2 * (axis - x0), y1 - y0);
+  const K2 = 2 * K, S2 = 3 * K2, pos2 = new Float64Array(FP * S2), col2 = new Int32Array(FC * K2);
+  for (let f = 0; f < FP; f++) for (let j = 0; j < K; j++) {
+    const x = pos[f * S + 3 * j], y = pos[f * S + 3 * j + 1], z = pos[f * S + 3 * j + 2];
+    for (const [jj, xx] of [[j, x - axis], [K + j, axis - x]]) {
+      pos2[f * S2 + 3 * jj] = Math.round(xx * k); pos2[f * S2 + 3 * jj + 1] = Math.round((y - cy) * k); pos2[f * S2 + 3 * jj + 2] = Math.round(z * k);
+    }
+  }
+  for (let f = 0; f < FC; f++) for (let j = 0; j < K; j++) col2[f * K2 + j] = col2[f * K2 + K + j] = col[f * K + j];
+  const box = [[Math.round((x0 - axis) * k), Math.round((y0 - cy) * k), 0], [Math.round((axis - x0) * k), Math.round((y1 - cy) * k), 0]];
+  return { ...d, tracks: K2, box, lit: 2 * d.lit, gain: d.gain ?? unpackClip(d).gain, ...encode3(pos2, col2, S2, K2, 0, FP - 1, 0, FC - 1) };
 }
 
 // Archivausschnitt: unverändert übernehmen (oder mit cut auf den Kern gekürzt); Kartenbild aus den entpackten Spuren.
 // still und cut in Sekunden des Archivausschnitts.
-function archiveClip(s) {
+function archiveClip(s, cut = s.cut) {
   if (!ARCHIV) throw new Error(`${s.id}: FS_ARCHIV_CLIPS fehlt (Ordner der Archivausschnitte ${s.clip}.json)`);
   const full = JSON.parse(readFileSync(`${ARCHIV}/${s.clip}.json`, 'utf8'));
-  const d = s.cut ? cutClip(full, s.cut) : full, still = s.still - (s.cut?.[0] ?? 0);
-  if (still < 0 || still > d.duration) throw new Error(`${s.id}: still ${s.still} liegt außerhalb von cut ${s.cut}`);
+  const cutOnly = cut ? cutClip(full, cut) : full, d = s.mirror ? mirrorClip(cutOnly, s.mirror) : cutOnly;
+  return stillData(s, d, s.still - (cut?.[0] ?? 0));
+}
+
+// Kartenbild-Daten zum Standbild (Sekunden im Ausschnitt) aus den entpackten Spuren
+function stillData(s, d, still) {
+  still = Math.min(Math.max(still, 0), d.duration);
   const c = unpackClip(d), o = new Float32Array(7), at = Math.round(still * POS_FPS), atC = Math.round(still * COL_FPS);
   const P = [], C = [];
   P[at] = []; C[atC] = [];
@@ -176,15 +215,41 @@ const index = { source: 'reconstruction', tracks: show.n, speed: 1, scenes: [] }
 const built = [];
 let t0 = 0;
 for (const s of show.scenes) {
-  const archived = s.clip ? archiveClip(s) : null;
+  if (s.clip && !s.parts && s.still - (s.cut?.[0] ?? 0) < 0) throw new Error(`${s.id}: still ${s.still} liegt außerhalb von cut ${s.cut}`);
+  const archived = s.clip && !s.parts ? archiveClip(s) : null;
   if (archived) s.duration = archived.clip.duration;
-  const data = archived ? archived.data : await sample(s, s.n ?? show.n, s.duration), still = archived ? archived.still : s.still;
-  const clip = archived ? archived.clip : encode(s.id, data, s.duration);
+  const data = archived ? archived.data : s.clip ? null : await sample(s, s.n ?? show.n, s.duration), still = archived ? archived.still : s.still;
+  const clip = archived ? archived.clip : s.clip ? null : encode(s.id, data, s.duration);
+  if (s.parts) {
+    // Teilstücke (neu, 09.12.2026): ein bewegtes Motiv als direkt anschließende Ausschnitte (to = nächstes from, eine Karte).
+    // Der Player begrenzt jede Bewegung eines Ausschnitts auf 2,2 s; die Ringe (7 s Drehung) waren dadurch nur in den
+    // Überblendungen zu sehen, die Blüten drehten sich ×10 (Marc: „sehr schnell“). In Stücken bis 2,2 s läuft die Bewegung
+    // im Originaltempo weiter, ohne Naht: Rahmen, Verstärkung und Spuren kommen aus einem gemeinsamen Ausschnitt.
+    // parts: [[von, bis, {Indexfelder}?], …] in Sekunden des Archivausschnitts bzw. der erzeugten Szene
+    const whole = s.clip ? null : clip;
+    for (const [k, [from, to, extra]] of s.parts.entries()) {
+      const id = k ? `${s.id}-${k + 1}` : s.id;
+      const piece = s.clip ? archiveClip({ ...s, id, still: Math.min(Math.max(s.still, from), to) }, [from, to]) : null;
+      const pc = piece ? piece.clip : { ...cutClip(whole, [from, to]), id };
+      index.tracks = Math.max(index.tracks, pc.tracks);
+      built.push(pc);
+      if (!k) {
+        const card = s.clip ? archiveClip(s) : null;
+        await thumb(card ? card.data : data, card ? card.still : s.still, new URL(`showfolge/${s.id}.webp`, dir));
+      }
+      const pStill = piece ? piece.still : Math.min(Math.max(s.still - from, 0), pc.duration);
+      index.scenes.push({ id, from: t0, to: t0 + pc.duration, duration: pc.duration, still: pStill, ...(s.part || k ? { part: true } : {}), ...extra });
+      t0 += pc.duration;
+      console.log(id, s.clip ?? s.key ?? s.builder, pc.tracks, 'Spuren', pc.lit, 'leuchtend', `${from}–${to}`);
+    }
+    t0 += GAP;
+    continue;
+  }
   index.tracks = Math.max(index.tracks, clip.tracks);
   built.push(clip);
   await thumb(data, still, new URL(`showfolge/${s.id}.webp`, dir));
   // Lücke zwischen to und dem nächsten from: der Player fliegt über die Wolke zum nächsten Motiv
-  index.scenes.push({ id: s.id, from: t0, to: t0 + s.duration, duration: s.duration, still, ...(s.part ? { part: true } : {}) });
+  index.scenes.push({ id: s.id, from: t0, to: t0 + s.duration, duration: s.duration, still, ...(s.part ? { part: true } : {}), ...s.index });
   t0 += s.duration + GAP;
   console.log(s.id, s.clip ?? s.key ?? s.points ?? s.builder ?? s.text.value, clip.tracks, 'Spuren', clip.lit, 'leuchtend');
 }
