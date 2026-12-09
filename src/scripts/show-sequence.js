@@ -15,7 +15,7 @@
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
-import { advanceSceneTime, paceSegments, pacedRate } from './show-sequence-time.mjs';
+import { PACE_CAPS, advanceSceneTime, firstStandStart, lastStandEnd, paceSegments, pacedRate, standAt, stopAtStand } from './show-sequence-time.mjs';
 
 const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -286,7 +286,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   let userK = 1;
   // Highlight-Takt nur in der Show oben (Marc, 07.12.2026: „kein Motiv länger als anderthalb Sekunden“, Übergänge kurz):
   // je Ausschnitt Abschnitte dunkel/steht/bewegt (show-sequence-time.mjs), dort mindestens so schnell, dass jeder seine
-  // Höchstdauer einhält. Die Geschichte darunter wiederholt einzelne Szenen und bleibt beim alten Tempo.
+  // Höchstdauer einhält. Seit 09.12.2026 steht jedes fertig geformte Motiv 1,5 s (Standzeit, scene.stand bzw. index.stand
+  // in Sekunden), Anflug und Auflösen laufen im alten Tempo. Die Geschichte darunter bleibt beim alten Tempo.
   const paced = advance && !story && !excerpt;
   const XFT = paced ? XF_PACED : XF, RATE_T = paced ? RATE_PACED : RATE;
   const paceById = new Map();
@@ -297,11 +298,12 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (!segs) { segs = paceSegments(c, scenes[i].gaps ?? []); paceById.set(c.id, segs); }
     return segs;
   };
+  const capsOf = (i) => ({ ...PACE_CAPS, stand: scenes[i].stand ?? index.stand ?? PACE_CAPS.stand });
   const advanceTime = (i, time, dt, rate) => (paced ? time + dt * rate : advanceSceneTime(time, dt, rate, scenes[i].holds ?? [], userK / (profile.holdScale ?? 1)));
   // Tempozonen (scene.slow: [Beginn, Ende, Faktor] in Ausschnittzeit), z. B. das Zerfließen des Bokkenrijders-Totenkopfs
   const slowAt = (i, t) => (scenes[i].slow ?? []).reduce((k, [a, b, f]) => (t >= a && t < b ? k * f : k), 1);
   const naturalRate = (i, t) => BASE * userK * (scenes[i].speed ?? 1) * (inGap(i, t) ? GAP : 1) * slowAt(i, t);
-  const rateOf = (i, t) => (paced ? pacedRate(t, naturalRate(i, t), scenes[i].holds ?? [], paceOf(i), userK) : naturalRate(i, t));
+  const rateOf = (i, t) => (paced ? pacedRate(t, naturalRate(i, t), scenes[i].holds ?? [], paceOf(i), userK, capsOf(i)) : naturalRate(i, t));
 
   // Welt je Drohne: x, y, r, g, b, a (Farbe ohne Verstärkung; die Kamera hebt an)
   const A = new Float32Array(T * 6), B = new Float32Array(T * 6), M = new Float32Array(T * 6), lit = new Float32Array(T * 6), tmp = new Float32Array(7);
@@ -464,6 +466,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       if (!cb) { M.set(A); return; }
       xf.u += dt / XFT;
       xf.tauB = quietStill(xf.to) ? clockForStill(xf.to, cb) : Math.min(cb.duration, advanceTime(xf.to, xf.tauB, dt, rateOf(xf.to, xf.tauB)));
+      // Die Standzeit der neuen Szene beginnt erst nach der Überblendung (sonst verging sie bei kurzem Vorlauf darunter)
+      if (paced && !quietStill(xf.to)) xf.tauB = Math.min(xf.tauB, firstStandStart(paceOf(xf.to)));
       sample(cb, xf.tauB, B);
       if (xf.dip) {
         mixDip(Math.min(1, xf.u), xf.flash);
@@ -478,8 +482,11 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       return;
     }
     if (quietStill(cur)) return;
-    rate += (rateOf(cur, tau) - rate) * (1 - Math.exp(-dt / RATE_T));
-    tau = advanceTime(cur, tau, dt, rate);
+    // In die Standzeit ohne Nachlauf: das geglättete Tempo hätte sie sonst mit dem schnelleren Anflug angeschnitten
+    // (die Drohnen stehen dort schon, ein Tempowechsel ist nicht zu sehen)
+    const target = rateOf(cur, tau);
+    rate = paced && target < rate && standAt(paceOf(cur), tau) ? target : rate + (target - rate) * (1 - Math.exp(-dt / RATE_T));
+    tau = paced ? stopAtStand(paceOf(cur), tau, advanceTime(cur, tau, dt, rate)) : advanceTime(cur, tau, dt, rate);
     const n = nextOf(cur);
     const linked = joined(cur, n);
     // Beim Start bekommt die erste Datei die Verbindung allein. Danach bleibt Vorlauf für den nächsten Übergang.
@@ -490,10 +497,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (linked) {
       if (tau >= c.duration) {
         const cn = clipAt(n);
-        if (cn) { tau -= c.duration; cur = n; enter(n); sample(cn, tau, M); soften(n, dt); aim = targetOf(cn); progress(); return; }
+        if (cn) { tau = paced ? stopAtStand(paceOf(n), -1, tau - c.duration) : tau - c.duration; cur = n; enter(n); sample(cn, tau, M); soften(n, dt); aim = targetOf(cn); progress(); return; }
         tau = c.duration;
       }
-    } else if (tau >= c.duration - XFT * rate && clipAt(n)) { startXf(n, false); return step(0); }
+    } else if (tau >= c.duration - XFT * rate && (!paced || tau >= lastStandEnd(paceOf(cur))) && clipAt(n)) { startXf(n, false); return step(0); }
     tau = Math.min(tau, c.duration);
     // Im Dunkel bzw. in der Wolke vor dem direkt anschließenden Motiv rahmt die Kamera schon dieses (Runde 5, Marc: der
     // Bokkenrijders-Schriftzug kam „von oben reingeschwebt“, weil die Kamera erst mit dem Aufleuchten nachzog; in der
