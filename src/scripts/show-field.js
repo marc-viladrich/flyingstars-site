@@ -668,7 +668,9 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   // mehrfach vor und die Frame-Zeit stieg bei 4× gedrosselter CPU von 17 auf 83 ms.
   function loop(ms) {
     frame = -1; again = false;
-    if (!visible || still() || !scene) { frame = 0; return; }
+    // Hält das Bild an (reduzierte Bewegung, Pause, verdeckter Tab), stellt der Loop den Ruhezustand selbst her, statt sich
+    // allein auf das change-Ereignis zu verlassen: Chromium verschluckt es, wenn matches kurz vor dem Umschalten gelesen wurde.
+    if (!visible || still() || !scene) { frame = 0; sync(); return; }
     const real = ms / 1000;
     if (lastReal) vt += Math.min(0.1, Math.max(0, real - lastReal)) * (flightRate && vt - beatAt < flight + spread ? Math.max(flightRate, flightMax ? (flight + spread) / flightMax : 0) : rate);
     lastReal = real;
