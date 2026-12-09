@@ -113,7 +113,7 @@ const factItems = await Promise.all(facts.map(async (fact) => {
     <ol class="eco-steps mono" aria-hidden="true">{facts.map((fact, i) => <li style={`--k:${i}`}>{fact.label}</li>)}</ol>
   </div></div>}
   {pillars.length > 0 && <ul {...field({collection:"sustainabilityPillars",id:"configuration"},[locale,"pillars"],{mode:"panel"})} class="eco-pillars">{pillars.map((p) => <IconFeature as="li" icon={PICON[p.icon]} title={p.title} text={p.text} />)}</ul>}
-  {(points.length > 0 || campaign || proofText) && <div class="eco-proof">
+  {(points.length > 0 || campaign || proofText) && <div class:list={["eco-proof", !(proofImage && proof) && "no-img"]}>
     {proofImage && proof && <img src={proof.src} width={Math.round(proof.width / 2)} height={Math.round(proof.height / 2)} alt={proofImage.alt} loading="lazy" decoding="async" />}
     {points.length > 0 && <ul class="eco-points">{points.map((point) => <li><span>{parts(point.value).map((part) => part.includes('-') ? <span class="nowrap">{part}</span> : part)}</span></li>)}</ul>}
     {(proofText || campaign) && <p>{proofText}{campaign && <> <b>#Böllerciao:</b> {campaign}</>}</p>}

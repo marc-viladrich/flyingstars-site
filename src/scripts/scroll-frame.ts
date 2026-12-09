@@ -102,12 +102,19 @@ const invalidateLayout = () => {
 
 export function onPageLayout(invalidate: () => void) {
   if (!layoutListeners.size) {
-    const observer = new ResizeObserver(invalidateLayout);
+    // document.fonts.ready rechnet in Chromium beim Zugriff Stil und Layout (in WebKit document.fonts.status). Beim Start
+    // eines Moduls zog das das erste Layout der Seite in das Skript; im ersten ResizeObserver-Aufruf steht es schon.
+    let fontsWatched = false;
+    const observer = new ResizeObserver(() => {
+      invalidateLayout();
+      if (fontsWatched) return;
+      fontsWatched = true;
+      document.fonts.ready.then(invalidateLayout);
+    });
     observer.observe(document.documentElement);
     observer.observe(document.body);
     window.addEventListener('resize', invalidateLayout, { passive: true });
     window.addEventListener('pageshow', invalidateLayout);
-    document.fonts.ready.then(invalidateLayout);
     document.fonts.addEventListener('loadingdone', invalidateLayout);
   }
   layoutListeners.add(invalidate);

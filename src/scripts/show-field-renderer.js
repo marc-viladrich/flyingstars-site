@@ -185,8 +185,23 @@ function cacheSprite(cache, key, entry) {
   return entry;
 }
 
+// Vorbereitete WebGL-Renderer je Leinwand (prepareFieldRenderer). Der erste show() einer Bühne legte Kontext, Shader und
+// Puffer am Stück an, genau wenn sie in die Nähe kommt (Show-Teaser: rund 8 ms getContext plus Warten auf die GPU bei 6×
+// Drossel, 09.12.2026). Wer die Bühne kennt, bevor sie zu sehen ist, legt den Renderer im Leerlauf an; createFieldRenderer()
+// übernimmt ihn dann. Gleicher Kontext, gleiche Einstellungen, gleiches Bild.
+const prepared = new WeakMap(), taken = new WeakSet();
+export function prepareFieldRenderer(canvas) {
+  if (prepared.has(canvas) || taken.has(canvas)) return; // schon vorbereitet oder schon in Gebrauch
+  let restore = () => {};
+  const renderer = webglRenderer(canvas, () => restore());
+  prepared.set(canvas, renderer && { renderer, adopt: (onRestore) => { restore = onRestore; } });
+}
+
 export function createFieldRenderer(canvas, onRestore) {
-  const renderer = webglRenderer(canvas, onRestore);
+  const ready = prepared.get(canvas);
+  prepared.delete(canvas); taken.add(canvas);
+  if (ready) ready.adopt(onRestore);
+  const renderer = ready === undefined ? webglRenderer(canvas, onRestore) : ready?.renderer;
   if (renderer) return renderer;
 
   const ctx = canvas.getContext("2d"), sprites = new Map();
