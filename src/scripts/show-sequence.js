@@ -15,7 +15,7 @@
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
-import { PACE_CAPS, advanceSceneTime, firstStandStart, lastStandEnd, paceSegments, pacedRate, standAt, stopAtStand } from './show-sequence-time.mjs';
+import { PACE_CAPS, advanceSceneTime, firstStandStart, lastStandEnd, pacedRate, standAt, stopAtStand } from './show-sequence-time.mjs';
 
 const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -243,9 +243,11 @@ const loadIndex = (url) => {
   }
   return indexes.get(url);
 };
-function loadClip(base, id, limit) {
+// gaps: scene.gaps der Szene. Der Decoder-Worker liefert damit die Abschnitte des Highlight-Takts (clip.pace) gleich mit;
+// Show oben, Geschichte und Ausschnitt einer Seite teilen den Clip und lesen dieselbe Szene aus demselben Index.
+function loadClip(base, id, limit, gaps = []) {
   const url = `${base}${id}.fsb`;
-  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((buf) => decodeClip(buf)).catch((e) => { clips.delete(url); throw e; }));
+  if (!clips.has(url)) clips.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showfolge ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((buf) => decodeClip(buf, { gaps })).catch((e) => { clips.delete(url); throw e; }));
   const promise = clips.get(url);
   if (limit) {
     clips.delete(url);
@@ -290,14 +292,9 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   // in Sekunden), Anflug und Auflösen laufen im alten Tempo. Die Geschichte darunter bleibt beim alten Tempo.
   const paced = advance && !story && !excerpt;
   const XFT = paced ? XF_PACED : XF, RATE_T = paced ? RATE_PACED : RATE;
-  const paceById = new Map();
-  const paceOf = (i) => {
-    const c = clipAt(i);
-    if (!c) return [];
-    let segs = paceById.get(c.id);
-    if (!segs) { segs = paceSegments(c, scenes[i].gaps ?? []); paceById.set(c.id, segs); }
-    return segs;
-  };
+  // Abschnitte kommen fertig mit dem Clip (clip.pace, im Decoder-Worker berechnet). Vorher rechnete sie paceSegments hier
+  // beim ersten Abspielen eines Ausschnitts, mitten im Frame-Callback: bis 80 ms in einem Bild (E.ON, Chromium 6× CPU).
+  const paceOf = (i) => clipAt(i)?.pace ?? [];
   const capsOf = (i) => ({ ...PACE_CAPS, stand: scenes[i].stand ?? index.stand ?? PACE_CAPS.stand });
   const advanceTime = (i, time, dt, rate) => (paced ? time + dt * rate : advanceSceneTime(time, dt, rate, scenes[i].holds ?? [], userK / (profile.holdScale ?? 1)));
   // Tempozonen (scene.slow: [Beginn, Ende, Faktor] in Ausschnittzeit), z. B. das Zerfließen des Bokkenrijders-Totenkopfs
@@ -355,8 +352,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
 
   const ready = new Map();
   const get = async (i) => {
-    const id = scenes[(i + N) % N].id;
-    const c = ready.get(id) ?? await loadClip(base, id, index.maxCachedClips);
+    const { id, gaps } = scenes[(i + N) % N];
+    const c = ready.get(id) ?? await loadClip(base, id, index.maxCachedClips, gaps ?? []);
     ready.delete(id); ready.set(id, c);
     if (index.maxCachedClips && ready.size > index.maxCachedClips) {
       const oldest = [...ready.keys()].find((key) => key !== id && key !== scenes[cur].id && key !== scenes[xf?.to]?.id);

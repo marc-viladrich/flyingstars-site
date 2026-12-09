@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { decodeFsb } from '../../src/scripts/show-data-fsb.js';
 import { unpackClip } from '../../src/scripts/show-data.js';
 import * as current from '../../src/scripts/show-sequence-time.mjs';
+import { paceSegments } from '../../src/scripts/show-sequence-pace.mjs';
 
 const XF_PACED = 1.1, RATE_PACED = 0.12, FPS = 60;
 const ROOT = new URL('../../public/media/projekte/', import.meta.url);
@@ -25,7 +26,7 @@ export function loadShow(slug) {
 /** Simuliert die Uhr der Show oben über `loops` Umläufe. Liefert je Bild { cur, tau, xf } (xf: { to, tauB }). */
 export function simulate({ index, scenes, clips }, { time = current, legacy = false, userK = 1, loops = 1.3, fps = FPS } = {}) {
   const N = scenes.length, BASE = index.speed ?? 5, GAP = index.gapSpeed ?? 1;
-  const segs = clips.map((c, i) => current.paceSegments(c, scenes[i].gaps ?? []));
+  const segs = clips.map((c, i) => paceSegments(c, scenes[i].gaps ?? []));
   const caps = (i) => ({ ...current.PACE_CAPS, stand: scenes[i].stand ?? index.stand ?? current.PACE_CAPS.stand });
   const inGap = (i, t) => (scenes[i].gaps ?? []).some(([a, b]) => t >= a && t < b);
   const slowAt = (i, t) => (scenes[i].slow ?? []).reduce((k, [a, b, f]) => (t >= a && t < b ? k * f : k), 1);
