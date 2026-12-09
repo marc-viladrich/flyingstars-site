@@ -19,11 +19,11 @@ function synthetic() {
 }
 
 // Echtzeit je Abschnitt, getrennt nach Standzeit und Rest (Anflug, Auflösen, Bewegung, Dunkel)
-const realTimes = (clip, segments, natural, holds = [], userSpeed = 1) => {
+const realTimes = (clip, segments, natural, holds = [], userSpeed = 1, caps = PACE_CAPS) => {
   const per = segments.map(() => ({ stand: 0, rest: 0 })), dt = 1 / 240;
   for (let t = 0; t < clip.duration;) {
     const i = Math.max(0, segments.findIndex((s) => t >= s.a && t < s.b));
-    per[i][standAt(segments, t) ? 'stand' : 'rest'] += dt; t += dt * pacedRate(t, natural, holds, segments, userSpeed);
+    per[i][standAt(segments, t) ? 'stand' : 'rest'] += dt; t += dt * pacedRate(t, natural, holds, segments, userSpeed, caps);
   }
   return per;
 };
@@ -105,7 +105,8 @@ const SLUGS = (() => {
 })();
 
 // Wächter über alle echten Showfolgen: jede Szene der Show oben hält den Takt ein (Marc, 07.12.2026: Böllerciao-Turm, NFL-Schild)
-test('alle Showfolgen: Anflug, Bewegung und Dunkel nie länger als der Takt erlaubt, Standzeit 1,5 s', () => {
+// Standzeit 1,5 s, außer eine Szene oder Show setzt stand (Runde 09.12.2026: Laufschrift, Pyramide, Tauben, Feuerwerk)
+test('alle Showfolgen: Anflug, Bewegung und Dunkel nie länger als der Takt erlaubt, Standzeit 1,5 s oder stand', () => {
   const ROOT = new URL('../../public/media/projekte/', import.meta.url);
   let checked = 0, stands = 0;
   for (const slug of SLUGS) {
@@ -113,10 +114,11 @@ test('alle Showfolgen: Anflug, Bewegung und Dunkel nie länger als der Takt erla
     for (const scene of index.scenes.filter((s) => !s.storyOnly)) {
       const clip = unpackClip(decodeFsb(readFileSync(new URL(`${slug}/showfolge/${scene.id}.fsb`, ROOT))));
       const segs = paceSegments(clip, scene.gaps ?? []);
-      realTimes(clip, segs, (index.speed ?? 5) * (scene.speed ?? 1), scene.holds ?? []).forEach(({ stand, rest }, i) => {
+      const S = scene.stand ?? index.stand ?? PACE_CAPS.stand, caps = { ...PACE_CAPS, stand: S };
+      realTimes(clip, segs, (index.speed ?? 5) * (scene.speed ?? 1), scene.holds ?? [], 1, caps).forEach(({ stand, rest }, i) => {
         const where = `${slug}/${scene.id} ${segs[i].kind} ${segs[i].a.toFixed(1)}–${segs[i].b.toFixed(1)}`;
         assert.ok(rest <= PACE_CAPS[segs[i].kind] + 0.1, `${where}: ${rest.toFixed(2)} s`);
-        if (segs[i].stand) { stands++; assert.ok(Math.abs(stand - PACE_CAPS.stand) < 0.05, `${where}: steht ${stand.toFixed(2)} s`); }
+        if (segs[i].stand) { stands++; assert.ok(Math.abs(stand - S) < 0.05, `${where}: steht ${stand.toFixed(2)} s statt ${S} s`); }
       });
       checked++;
     }
@@ -131,7 +133,8 @@ test('alle Showfolgen, Player-Uhr: jedes Motiv steht ≥ 1,4 s fertig geformt, �
     const show = loadShow(slug), now = measure(show), before = new Map(measure(show, { legacy: true }).motifs.map((m) => [m.key, m]));
     assert.ok(now.motifs.length >= 5, `${slug}: ${now.motifs.length} Motive`);
     for (const m of now.motifs) {
-      assert.ok(m.steht >= 1.4 && m.steht <= 1.7, `${slug}/${m.scene} ${m.at}: steht ${m.steht.toFixed(2)} s`);
+      const S = show.scenes.find((s) => s.id === m.scene)?.stand ?? show.index.stand ?? PACE_CAPS.stand;
+      assert.ok(m.steht >= S - 0.1 && m.steht <= S + 0.2, `${slug}/${m.scene} ${m.at}: steht ${m.steht.toFixed(2)} s statt ${S} s`);
       const o = before.get(m.key);
       if (!o || o.steht < 0.1) continue;
       // Aufbau wie vorher; Auflösen höchstens um das Anlaufen aus der langsamen Standzeit länger (Tempo-Glättung 0,12 s)

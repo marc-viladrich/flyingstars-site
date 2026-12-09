@@ -29,7 +29,7 @@ Zeitmodell steht in `src/scripts/show-sequence-time.mjs`; die Geschichte darunte
 
 | Feld | Wirkung in der Show oben |
 |---|---|
-| `scene.stand`, `index.stand` (neu, Sekunden) | Standzeit dieser Szene bzw. Show statt 1,5 s. Bisher nirgends gesetzt. |
+| `scene.stand`, `index.stand` (neu, Sekunden) | Standzeit dieser Szene bzw. Show statt 1,5 s. Gesetzt seit Runde 09.12. (siehe unten): Essen f02-2/f03/f04/f05, Böllerciao d03, Hochzeit h10/h10-2/h13. |
 | Tempo-Knopf 0,5× / 2× | skaliert auch die Standzeit (3 s / 0,75 s). |
 | `index.speed`, `index.gapSpeed`, `scene.speed`, `scene.slow`, `scene.gaps` | unverändert: bestimmen Anflug, Wolke und Bewegung. |
 | `scene.holds` | gelten in einer Standzeit nicht mehr (sie stammen aus dem Tempo der Geschichte). Außerhalb unverändert. |
@@ -181,3 +181,52 @@ Umlauf (erstes Motiv bis erstes Motiv): **34,13 s → 41,40 s**
 | d10 | 15.6–35.6 | 0,27 → 0,27 | 1,07 → 1,52 | 0,00 → 0,00 | 0,80 → 0,83 |
 | d11 | 0.8–19.4 | 0,03 → 0,05 | 1,22 → 1,50 | 0,02 → 0,03 | 0,82 → 0,83 |
 | d12 | 1.4–39 | 0,07 → 0,07 | 1,28 → 1,52 | 0,00 → 0,00 | 1,17 → 1,22 |
+
+## Runde 09.12.2026: Lichtanimationen in stehenden Motiven, Blitz-Wächter
+
+Ursache aller drei Rückmeldungen (Marc): Eine Standzeit presst jede Lichtanimation eines stehenden Motivs in 1,5 s.
+Lange Lichtfolgen (Laufschrift 14 s, Farbwechsel, Pyramide 14 s, Turmstrahl 21 s) liefen dadurch 9- bis 14-mal so
+schnell wie in der Show. Bewegte Motive ohne Standzeit (Hochzeitsringe, 7 s Drehung) begrenzt der Takt auf 2,2 s je
+Bewegung; die Ringe waren deshalb nur in den Überblendungen zu sehen.
+
+Behoben wird das in den Daten und im Index, nicht im Player:
+
+- **Schnitt** (`cutOut` im Archivplan, Hub `38-showarchiv-showfolgen/archiv-export.py`): Wiederholungen einer
+  Lichtfolge fallen heraus. Nur dort, wo alle leuchtenden Drohnen stehen, sonst springen sie an der Naht (geprüft mit
+  `41-showfolgen-feedback-2026-12-09/b/analyse/stillstand.py` und `naehte.py`). `boxFrom` behält den Motivrahmen des
+  ungeschnittenen Fensters, damit Kamera und Motivgröße gleich bleiben.
+- **Lichtfenster** (`lightWindow`): Böllerciao-Turm, der Strahl leuchtet einmal je Richtung (links, Mitte, rechts, je
+  0,25 s im Original), danach steht der Turm ohne Strahl; alle übrigen Lichter wie im Original.
+- **`colFps`**: Farbrate eines Ausschnitts (Laufschrift Essen f03: 24 statt 8 Bilder je s, eine LED-Spalte je Bild).
+- **`scene.stand`**: die Standzeit dieser Szene in Sekunden, so dass die Lichtfolge ruhig läuft (Laufschrift ×0,6,
+  Pyramide und Feuerring ×1,1–2,1).
+- **Teilstücke** (`part: true`, `from` = `to` des Vorgängers): ein Motiv als direkt anschließende Ausschnitte. Jeder hat
+  eigene Abschnitte und eigene Standzeit (Ringauge Essen f02 → f02/f02-2, Tauben und Feuerwerk der Hochzeit) bzw. läuft
+  in Bewegungen ≤ 2,2 s im Originaltempo (Ringe, Solitär, Blüten). Katalog-Exporter: `parts: [[von, bis, {Indexfelder}]]`
+  in `scripts/showfolge-katalog.mjs`; Rahmen, Verstärkung und Spuren kommen aus einem gemeinsamen Ausschnitt, die Naht
+  ist unsichtbar. Archivplan: zwei Szenen mit `boxFrom` auf das ungeteilte Fenster. Nebenwirkung: Das gepackte Format
+  (v2) wählt seine Farbpalette je Ausschnitt; im ersten Teil des Ringauges teilen sich dadurch drei Standzeiten feiner
+  (f02 20–28,6 s: 1,05/0,67/1,16-fach statt 1,7–1,9-fach).
+- **`mirror`** (Katalog-Exporter): gespiegelte Kopie eines Archivausschnitts mit eigenen Spuren und demselben
+  Lichttakt (zwei Tauben, Schnabel zu Schnabel; im Archiv gibt es nur eine).
+
+Alle neuen Felder sind optional; ohne sie erzeugen beide Exporter bytegleiche Dateien wie vorher (geprüft an Hochzeit
+Recklinghausen, Heiratsantrag Hugenpoet, Essen f01/f05, Böllerciao d02/d03).
+
+### Blitz-Wächter
+
+`tools/showfolge-takt/blitz.mjs` (Test: `src/scripts/show-sequence-flash.test.mjs`) spielt jede Showfolge über die
+Player-Uhr ab und zählt Blitze nach WCAG 2.3.1: Das Motiv wird in 2 × 2 Felder geteilt. Ein Wechsel ist eine Änderung
+der Leuchtdichte eines Felds um mindestens 40 % seines hellsten Zustands in dieser Szene (gegenläufig zum vorigen) oder
+ein großer Farbwechsel. Treffer: Felder mit mehr als der Hälfte des Lichts haben in einer Sekunde mehr als drei Blitze.
+Laufschrift, Drehung und Funkeln einzelner Drohnen sind keine Blitze. Im Originaltempo hat keine Show einen Treffer;
+alle Treffer entstehen durch die Raffung.
+
+```sh
+node tools/showfolge-takt/blitz.mjs                    # alle Showfolgen
+node tools/showfolge-takt/blitz.mjs fruehlingsfest-essen
+```
+
+Stand 09.12.2026 ohne Treffer bis auf `extraschicht-duisburg` u01 und `fruehlingsshow-triple-z` f07, f07-2 (nicht Teil
+dieser Runde, Entscheidung bei Marc). Der Test lässt nur diese bekannten Treffer zu; jeder neue lässt ihn scheitern.
+Der Tempo-Knopf 2× verdoppelt alle Blitzraten und wird nicht geprüft.
