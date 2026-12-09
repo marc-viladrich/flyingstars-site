@@ -264,16 +264,25 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     }
     return groups.values();
   }
-  function fitGroup(list) {
+  /** Was die Einpassung einer Gruppe von der Bühne unabhängig braucht: Rahmen der Punkte und Randpunkte samt Eigenbewegung.
+   * Mit cache (die Gruppe in useFit) einmal je Gruppe: nach einem Resize rechnet die Bühne nur noch die Projektion neu,
+   * statt live() jedes Bildes erneut abzutasten (09.12.2026, Neueinpassung nach Resize bis 98 ms bei 6× Drossel). */
+  function fitBasis(list, cache) {
+    if (cache?.basis) return cache.basis;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const b of list) for (const p of b.fitPts ?? b.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    const basis = { x0, x1, y0, y1, sets: fitProjected ? [edgePts([...list.map((b) => b.fitPts ?? b.pts), ...list.map(motionPts)])] : [] };
+    if (cache) cache.basis = basis;
+    return basis;
+  }
+  function fitGroup(list, cache = null) {
+    const { x0, x1, y0, y1, sets } = fitBasis(list, cache);
     // zoom: a picture may ask to fill more of the stage than its drone count would give it (the wide glitter band)
     const z = (list.some((b) => b.live) ? 0.9 : 1) * (list[0].zoom ?? 1), f = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: z / Math.max((x1 - x0) / 2 / 1.15, (y1 - y0) / 2 / 0.75, 1e-6) };
     // Runde 10: auf das gezeichnete Bild nachführen (vier Schritte reichen, die Perspektive ist schwach): Mitte des
     // projizierten Rahmens auf die Bildmitte, größte Ausdehnung auf dieselben Grenzen wie oben. Mit view darf ein hohes
     // Motiv die freie Höhe nutzen, wenn die Bühne höher ist, als die Breite erlaubt (Handy hochkant: „zu klein“)
     const ay = view ? Math.max(0.75, (0.45 * Math.max(1, H - inset.top - inset.bottom)) / (frameOf().S || 1)) : 0.75;
-    const sets = fitProjected ? [edgePts([...list.map((b) => b.fitPts ?? b.pts), ...list.map(motionPts)])] : [];
     if (fitProjected) for (let pass = 0; pass < 4; pass++) {
       const q = projectedBox(sets, f.x, f.y, f.k), hx = (q.x1 - q.x0) / 2 / size, hy = (q.y1 - q.y0) / 2 / size, worst = Math.max(hx / 1.15, hy / ay);
       if (!(worst > 0)) break;
@@ -302,7 +311,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
       const group = indexed.byBeat.get(b);
       const layout = `${W}|${H}|${inset.top}|${inset.bottom}|${size}`;
       if (layout !== group.layout) {
-        fitGroup(group.list);
+        fitGroup(group.list, group);
         group.fit = b.fit;
         group.layout = layout;
       } else {
