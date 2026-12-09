@@ -155,10 +155,6 @@
             "value": "Oog met ringen en planeetkern"
           },
           {
-            "_key": "k_essen_lichtmatrix_01",
-            "value": "Lichtkrant op de lichtmatrix"
-          },
-          {
             "_key": "k_essen_lichtmatrix_02",
             "value": "Kleurwisselingen op de lichtmatrix"
           },
@@ -216,12 +212,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "59f02fab52c49c091274f57f5ebd16355b92281222cb5475164cd60a3e24c81d",
+  "translationSourceHash": "01340dce96ed4c122d608696d7f59b17674f72f0f519b6b97ad18fbe8dd6fa65",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "59f02fab52c49c091274f57f5ebd16355b92281222cb5475164cd60a3e24c81d",
+    "sourceFingerprint": "01340dce96ed4c122d608696d7f59b17674f72f0f519b6b97ad18fbe8dd6fa65",
     "fields": [
       {
         "address": "/body",
@@ -413,12 +409,6 @@
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_ed750f392c291ebaec/value",
         "sourceFingerprint": "3b0e61e658b32fdba340cc6bbcebeb9446240589137a76f54fd4ec2c53dd13de",
         "targetFingerprint": "4ba9ea338c6edd21e8288410e0004b6ae89c02163695d4d77832d91213e42b3b",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_essen_lichtmatrix_01/value",
-        "sourceFingerprint": "a21f5cc5d15190b4a183bcaa94fe14273a11e02af664f9c218ee479537c2f5f6",
-        "targetFingerprint": "98b27c0692944b1416e699d9f2ebf1b923314529b0906059008e5db94d1ee9e6",
         "status": "reviewed"
       },
       {

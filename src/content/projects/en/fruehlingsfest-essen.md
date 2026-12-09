@@ -155,10 +155,6 @@
             "value": "Ringed eye with a planetary core"
           },
           {
-            "_key": "k_essen_lichtmatrix_01",
-            "value": "Scrolling text on the light matrix"
-          },
-          {
             "_key": "k_essen_lichtmatrix_02",
             "value": "Changing colours on the light matrix"
           },
@@ -216,12 +212,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "59f02fab52c49c091274f57f5ebd16355b92281222cb5475164cd60a3e24c81d",
+  "translationSourceHash": "01340dce96ed4c122d608696d7f59b17674f72f0f519b6b97ad18fbe8dd6fa65",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "59f02fab52c49c091274f57f5ebd16355b92281222cb5475164cd60a3e24c81d",
+    "sourceFingerprint": "01340dce96ed4c122d608696d7f59b17674f72f0f519b6b97ad18fbe8dd6fa65",
     "fields": [
       {
         "address": "/body",
@@ -413,12 +409,6 @@
         "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_ed750f392c291ebaec/value",
         "sourceFingerprint": "3b0e61e658b32fdba340cc6bbcebeb9446240589137a76f54fd4ec2c53dd13de",
         "targetFingerprint": "8e77a36de6803a35a25deb76a278cab157cfe9c2a683a6687f61dc780ed6bb7e",
-        "status": "reviewed"
-      },
-      {
-        "address": "/showcase/setlist/@k_5b88bf0a302811e9b2a5/items/@k_essen_lichtmatrix_01/value",
-        "sourceFingerprint": "a21f5cc5d15190b4a183bcaa94fe14273a11e02af664f9c218ee479537c2f5f6",
-        "targetFingerprint": "0f08aaa527aa1de262d23fa2ef8255f81a41db1cadc7393159857cb84d22093c",
         "status": "reviewed"
       },
       {

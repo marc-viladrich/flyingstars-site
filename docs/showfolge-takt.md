@@ -29,7 +29,7 @@ Zeitmodell steht in `src/scripts/show-sequence-time.mjs`; die Geschichte darunte
 
 | Feld | Wirkung in der Show oben |
 |---|---|
-| `scene.stand`, `index.stand` (neu, Sekunden) | Standzeit dieser Szene bzw. Show statt 1,5 s. Gesetzt seit Runde 09.12. (siehe unten): Essen f02-2/f03/f04/f05, Böllerciao d03, Hochzeit h10/h10-2/h13. |
+| `scene.stand`, `index.stand` (neu, Sekunden) | Standzeit dieser Szene bzw. Show statt 1,5 s. Gesetzt seit Runde 09.12. (siehe unten): Essen f02-2/f04/f05, Böllerciao d03, Hochzeit h10/h10-2/h13. |
 | Tempo-Knopf 0,5× / 2× | skaliert auch die Standzeit (3 s / 0,75 s). |
 | `index.speed`, `index.gapSpeed`, `scene.speed`, `scene.slow`, `scene.gaps` | unverändert: bestimmen Anflug, Wolke und Bewegung. |
 | `scene.holds` | gelten in einer Standzeit nicht mehr (sie stammen aus dem Tempo der Geschichte). Außerhalb unverändert. |
@@ -197,7 +197,8 @@ Behoben wird das in den Daten und im Index, nicht im Player:
   ungeschnittenen Fensters, damit Kamera und Motivgröße gleich bleiben.
 - **Lichtfenster** (`lightWindow`): Böllerciao-Turm, der Strahl leuchtet einmal je Richtung (links, Mitte, rechts, je
   0,25 s im Original), danach steht der Turm ohne Strahl; alle übrigen Lichter wie im Original.
-- **`colFps`**: Farbrate eines Ausschnitts (Laufschrift Essen f03: 24 statt 8 Bilder je s, eine LED-Spalte je Bild).
+- **`colFps`**: Farbrate eines Ausschnitts (Laufschrift Essen f03: 24 statt 8 Bilder je s, eine LED-Spalte je Bild; die
+  Szene ist seit dem Abend des 09.12. entfernt, siehe unten).
 - **`scene.stand`**: die Standzeit dieser Szene in Sekunden, so dass die Lichtfolge ruhig läuft (Laufschrift ×0,6,
   Pyramide und Feuerring ×1,1–2,1).
 - **Teilstücke** (`part: true`, `from` = `to` des Vorgängers): ein Motiv als direkt anschließende Ausschnitte. Jeder hat
@@ -230,3 +231,22 @@ node tools/showfolge-takt/blitz.mjs fruehlingsfest-essen
 Stand 09.12.2026 ohne Treffer bis auf `extraschicht-duisburg` u01 und `fruehlingsshow-triple-z` f07, f07-2 (nicht Teil
 dieser Runde, Entscheidung bei Marc). Der Test lässt nur diese bekannten Treffer zu; jeder neue lässt ihn scheitern.
 Der Tempo-Knopf 2× verdoppelt alle Blitzraten und wird nicht geprüft.
+
+## Runde 09.12.2026 abends
+
+**Essen ohne Laufschrift.** Marc: „Ne fuck it, dann lass uns die Szene einfach komplett rausnehmen, lohnt sich nicht.“
+Szene f03 ist aus `showfolge.json`, den Daten (`f03.fsb`, `.fsb.br`, `.webp`), der Setlist (DE/EN/NL, Übersetzungsnachweise
+neu gestempelt) und dem Archivplan entfernt (Hub `41-showfolgen-feedback-2026-12-09/b/plaene/bauen.py`: `"f03": {"drop":
+true}`; der gemeinsame Rahmen `frameWindows` behält ihr Fenster, damit die übrigen Ausschnitte bytegleich bleiben). f02-2
+und f03b schließen nicht mehr aneinander an und werden wie andere nicht benachbarte Szenen über die Wolke überblendet
+(1,1 s, f02-2 erlischt in seiner dunklen Lücke, f03b blendet aus dem Dunkel auf). Alle übrigen Motive messen gleich,
+Umlauf 143,2 → 117,2 s.
+
+**Blitz-Treffer Extraschicht u01, Triple Z f07/f07-2: noch offen.** Marc: „nur das Blinken verlangsamen, die Bewegung der
+Drohnen bleibt gleich“. Beide sind Lichtpulse im Takt der Musik (u01 128 BPM, ein Takt = 15 Farbbilder; f07 etwa 2 Hz),
+die Standzeit rafft sie 2,5- bis 5,5-fach. Ein langsameres Licht nur in den Daten (Farbbilder gestreckt, Sprung um ganze
+Takte, Positionen bytegleich) beseitigt alle Treffer, ändert aber den Takt: `paceSegments` leitet Abschnitte und
+Standzeiten aus denselben Farbdaten ab (Helligkeit je 0,2 s, Farbsprünge, welche Drohnen leuchten), u01 zerfiel in 12
+Abschnitte. Das braucht eine Änderung im Player (Lichtuhr je Szene neben der Ausschnittzeit); Prototyp und Befund im Hub
+unter `41-showfolgen-feedback-2026-12-09/c/`. Bis dahin bleiben die beiden Shows in der Ausnahmeliste des Blitz-Tests.
+

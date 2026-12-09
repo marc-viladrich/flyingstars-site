@@ -173,10 +173,6 @@
             "value": "Ringauge mit Planetenkern"
           },
           {
-            "_key": "k_essen_lichtmatrix_01",
-            "value": "Laufschrift auf der Lichtmatrix"
-          },
-          {
             "_key": "k_essen_lichtmatrix_02",
             "value": "Farbwechsel auf der Lichtmatrix"
           },
