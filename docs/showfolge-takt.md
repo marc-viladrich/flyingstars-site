@@ -32,6 +32,7 @@ Zeitmodell steht in `src/scripts/show-sequence-time.mjs`; die Geschichte darunte
 | `scene.stand`, `index.stand` (neu, Sekunden) | Standzeit dieser Szene bzw. Show statt 1,5 s. Gesetzt seit Runde 09.12. (siehe unten): Essen f02-2/f04/f05, Böllerciao d03, Hochzeit h10/h10-2/h13. |
 | Tempo-Knopf 0,5× / 2× | skaliert auch die Standzeit (3 s / 0,75 s). |
 | `index.speed`, `index.gapSpeed`, `scene.speed`, `scene.slow`, `scene.gaps` | unverändert: bestimmen Anflug, Wolke und Bewegung. |
+| `scene.lightPace` (neu, 09.12.2026) | Lichtuhr: `[[a, b, skip], …]` in Ausschnittzeit. Im Fenster läuft nur das Licht um (b − a − skip) / (b − a) langsamer, bei b springt es um `skip` (ganze Takte bzw. Pulse, damit das Muster gleich aussieht) und läuft danach wieder mit. Positionen, Abschnitte und Standzeiten bleiben unverändert (paceSegments rechnet mit den Originalfarben). Nur Show oben, nicht Geschichte/Ausschnitt. Gesetzt: Extraschicht u01, Triple Z f07/f07-2 (Blitz-Treffer, siehe unten). |
 | `scene.holds` | gelten in einer Standzeit nicht mehr (sie stammen aus dem Tempo der Geschichte). Außerhalb unverändert. |
 
 Holds, die bisher die Standzeit in der Show oben verkürzt haben und jetzt von den 1,5 s ersetzt werden: Böllerciao d01
@@ -257,3 +258,24 @@ Standzeiten aus denselben Farbdaten ab (Helligkeit je 0,2 s, Farbsprünge, welch
 Abschnitte. Das braucht eine Änderung im Player (Lichtuhr je Szene neben der Ausschnittzeit); Prototyp und Befund im Hub
 unter `41-showfolgen-feedback-2026-12-09/c/`. Bis dahin bleiben die beiden Shows in der Ausnahmeliste des Blitz-Tests.
 
+
+## Lichtuhr (09.12.2026)
+
+Marc zu Extraschicht u01 und Triple Z f07/f07-2: „nur das Blinken verlangsamen, die Bewegung der Drohnen bleibt gleich“.
+In den Daten lässt sich das Licht nicht verlangsamen, ohne den Takt zu ändern: paceSegments liest Abschnitte und
+Standzeiten aus denselben Farbdaten (gestrecktes Licht = neue Motive mit eigener Standzeit, u01 4 → 15 Abschnitte). Deshalb
+hat der Player eine zweite Uhr fürs Licht: `createTrackSampler(...)(t, j, out, gain, soft, tc)` nimmt die Farben aus `tc`,
+die Positionen aus `t`; `tc = lightAt(scene.lightPace, t)` (`show-sequence-time.mjs`), auch in `tools/showfolge-takt/blitz.mjs`.
+
+| Szene | lightPace | Licht im Fenster | Blitz vorher → nachher |
+|---|---|---|---|
+| u01 | `[[3.25,5.375,1],[5.625,13.75,7],[16.875,29.25,11.25]]` | 0,53× / 0,14× / 0,09× der Ausschnittzeit | 84 % / 12 je s → 0 % / 3 je s |
+| f07 | `[[3.75,9.25,4]]` | 0,27× | 100 % / 5 je s → 27 % / 3 je s |
+| f07-2 | `[[0,3.75,2.5]]` | 0,33× | 53 % / 5 je s → 0 % / 2 je s |
+
+Prüfung: Fensterenden springen höchstens so stark wie ein gewöhnlicher Bildschritt der Szene (Farbdifferenz je Drohne
+unter dem 95-%-Wert); das vorgeschlagene Zusatzfenster u01 `[5.375,5.625,0.25]` ist entfallen, es hielt das Licht
+4 Bilder an und sprang dann zu Beginn der zweiten Standzeit stärker als jeder Schritt im Original. `messen.mjs` ist für
+alle Shows bytegleich, die Positionen je Player-Bild sind gleich (Differenz 0). Wächter: `show-sequence-flash.test.mjs`
+ohne Ausnahmeliste, `show-sequence-time.test.mjs` (Lichtuhr ändert den Takt nicht), `scripts/show-data.test.mjs`.
+Exportpläne im Hub: `38-showarchiv…/duisburg/szenen.json` (u01), `31-…/showfolge-export.py` (`light_pace`).

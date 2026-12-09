@@ -15,7 +15,7 @@
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
-import { PACE_CAPS, advanceSceneTime, firstStandStart, lastStandEnd, pacedRate, standAt, stopAtStand } from './show-sequence-time.mjs';
+import { PACE_CAPS, advanceSceneTime, firstStandStart, lastStandEnd, lightAt, pacedRate, standAt, stopAtStand } from './show-sequence-time.mjs';
 
 const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -315,16 +315,18 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     }
   };
   const stillFades = new Map(scenes.filter((scene) => scene.stillFade).map((scene) => [scene.id, scene]));
+  // Lichtuhr (scene.lightPace) nur in der Show oben: dort rafft die Standzeit das Licht mit, die Geschichte läuft im alten Tempo
+  const lightPaceById = new Map(paced ? scenes.filter((scene) => scene.lightPace).map((scene) => [scene.id, scene.lightPace]) : []);
   const clipSamplers = new WeakMap();
   const sample = (c, t, out) => {
     let track = clipSamplers.get(c);
     if (!track) { track = createTrackSampler(c, true); clipSamplers.set(c, track); }
     const soft = softById.has(c.id), steady = stillFades.get(c.id);
-    const clock = steady ? steady.still : t;
+    const clock = steady ? steady.still : t, lightClock = lightAt(lightPaceById.get(c.id), clock);
     const opacity = steady ? smooth(Math.min(t, c.duration - t) / steady.stillFade) : 1;
     for (let j = 0, o = 0; j < T; j++, o += 6) {
       if (j >= c.K) { out[o + 5] = 0; continue; }
-      const on = track(clock, j, tmp, 1, soft);
+      const on = track(clock, j, tmp, 1, soft, lightClock);
       out[o] = tmp[0]; out[o + 1] = tmp[1];
       if (on) { out[o + 2] = tmp[3]; out[o + 3] = tmp[4]; out[o + 4] = tmp[5]; out[o + 5] = tmp[6] * opacity; } else out[o + 5] = 0;
     }

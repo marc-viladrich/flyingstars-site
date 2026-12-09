@@ -365,15 +365,17 @@ const cr = (p0, p1, p2, p3, u) => {
  */
 export function createTrackSampler(clip, planar = false) {
   const { K, FP, FC, posFps, colFps, duration, pos, col, is2d } = clip, S = 3 * K;
-  let time = NaN, i0, i1, i2, i3, c0At, c1At, u, w;
-  return function sample(t, j, out, gain = clip.gain ?? 1, softLight = false) {
-    if (t !== time) {
-      time = t;
+  let time = NaN, ctime = NaN, i0, i1, i2, i3, c0At, c1At, u, w;
+  // tc: eigene Lichtuhr (Ausschnittzeit für die Farben, Standard t). Die Showfolge oben verlangsamt damit nur das Blinken,
+  // die Drohnen fliegen weiter nach t (scene.lightPace, show-sequence-time.mjs lightAt).
+  return function sample(t, j, out, gain = clip.gain ?? 1, softLight = false, tc = t) {
+    if (t !== time || tc !== ctime) {
+      time = t; ctime = tc;
       const tt = Math.max(0, Math.min(duration, t));
       const fp = Math.min(FP - 1, tt * posFps), a = Math.min(FP - 2, Math.floor(fp));
       u = fp - a;
       i1 = a * S; i0 = a > 0 ? i1 - S : i1; i2 = i1 + S; i3 = a + 2 < FP ? i2 + S : i2;
-      const fc = Math.min(FC - 1, tt * colFps), c = Math.min(FC - 2, Math.floor(fc));
+      const fc = Math.min(FC - 1, Math.max(0, Math.min(duration, tc)) * colFps), c = Math.min(FC - 2, Math.floor(fc));
       w = fc - c;
       c0At = c * K; c1At = (c + 1) * K;
     }

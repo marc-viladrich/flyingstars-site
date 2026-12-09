@@ -6,13 +6,6 @@ import assert from 'node:assert/strict';
 import { allSlugs, flashCheck } from '../../tools/showfolge-takt/blitz.mjs';
 import { loadShow } from '../../tools/showfolge-takt/messen.mjs';
 
-// Bekannte Treffer in Showfolgen, die nicht in dieser Runde behandelt wurden (Entscheidung bei Marc, Bericht 09.12.2026).
-// Die Liste darf nur kürzer werden: neue Treffer, auch in diesen Shows, lassen den Test scheitern.
-const KNOWN = {
-  'extraschicht-duisburg': ['u01'],
-  'fruehlingsshow-triple-z': ['f07', 'f07-2'],
-};
-
 // Künstliche Szene im Quelltempo: Raster aus 24 Spalten × 4 Zeilen, light(t, x, y) gibt 0 oder 1
 function synthetic(light, D = 6) {
   const W = 24, H = 4, K = W * H, posFps = 5, colFps = 24, FP = D * posFps + 1, FC = D * colFps + 1;
@@ -41,12 +34,13 @@ test('eine Laufschrift schaltet jede Drohne oft, blitzt aber nicht', () => {
   assert.equal(hitsOf(synthetic((t, x, y) => glyph(x + Math.floor(t * 24), y))).length, 0);
 });
 
-test('keine Showfolge blitzt über die Player-Uhr öfter als dreimal je Sekunde (außer bekannten Treffern)', () => {
+// Seit der Lichtuhr (scene.lightPace, 09.12.2026) ohne Ausnahmen: Extraschicht u01 und Triple Z f07/f07-2 blinken
+// langsamer, die Drohnen fliegen wie vorher.
+test('keine Showfolge blitzt über die Player-Uhr öfter als dreimal je Sekunde', () => {
   const found = {};
   for (const slug of allSlugs()) {
     const { hits } = flashCheck(loadShow(slug));
-    const fresh = hits.filter((h) => !(KNOWN[slug] ?? []).includes(h.scene));
-    if (fresh.length) found[slug] = fresh.map((h) => `${h.scene} ${h.from.toFixed(2)}–${h.to.toFixed(2)} s (${Math.round(h.share * 100)} %)`);
+    if (hits.length) found[slug] = hits.map((h) => `${h.scene} ${h.from.toFixed(2)}–${h.to.toFixed(2)} s (${Math.round(h.share * 100)} %)`);
   }
   assert.deepEqual(found, {});
 });

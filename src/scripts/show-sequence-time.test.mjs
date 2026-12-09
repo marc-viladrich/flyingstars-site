@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { decodeFsb } from './show-data-fsb.js';
 import { unpackClip } from './show-data.js';
-import { PACE_CAPS, pacedRate, standAt } from './show-sequence-time.mjs';
+import { PACE_CAPS, lightAt, pacedRate, standAt } from './show-sequence-time.mjs';
 import { paceSegments } from './show-sequence-pace.mjs';
 import { loadShow, measure } from '../../tools/showfolge-takt/messen.mjs';
 
@@ -155,4 +155,25 @@ test('Standzeit je Szene (scene.stand) und Tempo der Nutzerin', () => {
   const b09 = measure(slow).motifs.find((m) => m.scene === 'b09');
   assert.ok(Math.abs(b09.steht - 2.5) < 0.1, `b09 steht ${b09.steht.toFixed(2)} s`);
   for (const m of measure(show, { userK: 2 }).motifs) assert.ok(m.steht >= 0.7 && m.steht <= 0.85, `${m.scene} bei 2×: ${m.steht.toFixed(2)} s`);
+});
+
+test('Lichtuhr (scene.lightPace): im Fenster langsamer, am Ende Sprung um skip, sonst Ausschnittzeit', () => {
+  const pace = [[2, 6, 3], [8, 9, 0.5]];
+  assert.equal(lightAt(undefined, 4.2), 4.2);
+  assert.equal(lightAt(pace, 1), 1);
+  assert.equal(lightAt(pace, 2), 2);
+  assert.equal(lightAt(pace, 4), 2.5, 'Faktor (6 − 2 − 3) / 4 = 0,25');
+  assert.equal(lightAt(pace, 6 - 1e-9) < 3 + 1e-6, true, 'kurz vor dem Ende b − skip');
+  assert.equal(lightAt(pace, 6), 6, 'ab b wieder synchron');
+  assert.equal(lightAt(pace, 8.5), 8.25);
+});
+
+test('Lichtuhr ändert den Takt nicht: Abschnitte und Standzeiten von Extraschicht und Triple Z wie ohne lightPace', () => {
+  for (const slug of ['extraschicht-duisburg', 'fruehlingsshow-triple-z']) {
+    const show = loadShow(slug), paced = show.scenes.filter((s) => s.lightPace);
+    assert.ok(paced.length > 0, `${slug} ohne lightPace`);
+    const withPace = measure(show);
+    for (const s of paced) delete s.lightPace;
+    assert.deepEqual(measure(show), withPace);
+  }
 });

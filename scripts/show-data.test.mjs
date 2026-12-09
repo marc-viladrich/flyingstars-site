@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { decodeFsb, encodeFsb } from '../src/scripts/show-data-fsb.js';
-import { unpackClip, sampleTrack } from '../src/scripts/show-data.js';
+import { unpackClip, sampleTrack, createTrackSampler } from '../src/scripts/show-data.js';
 
 test('Differenzen ab dem zweiten Bild werden aufsummiert, Farbe 0 heißt aus, An- und Ausgehen weich', () => {
   // 2 Spuren, 2 Positionsbilder, 2 Farbbilder; Spur 1 geht im zweiten Farbbild aus
@@ -27,6 +27,23 @@ test('gedimmte Lichter gehen weich aus, große Farbsprünge schalten hart', () =
   sampleTrack(clip, 0, 0.5, o, 1); assert.ok(Math.abs(o[6] - 0.5) < 1e-6, 'gedimmt: weich');
   sampleTrack(clip, 1, 0.4, o, 1); assert.deepEqual([o[3], o[4], o[5]], [0, 0, 255], 'vor der Mitte Blau');
   sampleTrack(clip, 1, 0.6, o, 1); assert.deepEqual([o[3], o[4], o[5]], [255, 0, 0], 'danach Rot, kein Violett');
+});
+
+test('eigene Lichtuhr (6. Argument): Farbe nach tc, Position nach t', () => {
+  // Spur 0 fliegt von x 0 nach 1 und wechselt von Rot zu Grün; ohne tc folgen beide derselben Uhr
+  const clip = unpackClip({ id: 't', tracks: 1, q: 250, posFps: 1, colFps: 1, duration: 1, box: [[-250, -250, 0], [250, 250, 0]], lit: 1,
+    p: [0, 0, 0, 250, 0, 0], c: [0xf00, -0xf00 + 0x0f0] });
+  const sample = createTrackSampler(clip, true), o = new Float32Array(7), ref = new Float32Array(7);
+  assert.equal(sample(0.9, 0, ref), true);
+  assert.equal(sample(0.9, 0, o, undefined, false, 0.9), true);
+  assert.deepEqual([...o], [...ref], 'tc = t ist der Standard');
+  assert.equal(sample(0.9, 0, o, undefined, false, 0.1), true);
+  assert.equal(o[0], ref[0], 'Position bleibt bei t');
+  assert.deepEqual([o[3], o[4], o[5]], [255, 0, 0], 'Farbe aus tc = 0,1 (noch rot)');
+  assert.deepEqual([ref[3], ref[4], ref[5]], [0, 255, 0], 'ohne Lichtuhr schon grün');
+  // gleiches t, anderes tc: der Zwischenspeicher je Zeit darf die alte Farbe nicht liefern
+  assert.equal(sample(0.9, 0, o, undefined, false, 0.9), true);
+  assert.deepEqual([o[3], o[4], o[5]], [0, 255, 0]);
 });
 
 test('FSB v1 erhält die JSON-Header und beide Differenzstreams verlustfrei', () => {
