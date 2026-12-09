@@ -22,7 +22,7 @@
     "field": "drones"
   },
   "cover": {
-    "src": "https://flyingstars.art/wp-content/uploads/2025/07/Heiratsantrag_Headerbild.jpg",
+    "src": "/media/wordpress/e5335e03c0f24b635a352d38986c5c1699fe65d337d73502a9a20db4b558f8c9.jpg",
     "alt": "Eine Hand mit Ring aus Drohnen über den Baumkronen am Schloss Hugenpoet",
     "width": 2063,
     "height": 1303
@@ -95,31 +95,24 @@
         "title": "Musik führt zum Antrag.",
         "text": "Am 10. September 2024 begleitete eine Violinistin die künftige Braut vom Innenhof durch Schloss Hugenpoet. Im Garten wartete ihr Partner. Über ihm leuchtete das Datum 10.09., der gemeinsame Geburtstag der beiden.",
         "image": {
-          "src": "https://flyingstars.art/wp-content/uploads/2025/07/Heiratsantrag_Headerbild.jpg",
+          "src": "/media/wordpress/e5335e03c0f24b635a352d38986c5c1699fe65d337d73502a9a20db4b558f8c9.jpg",
           "alt": "Eine Hand mit Ring aus Drohnen über den Baumkronen am Schloss Hugenpoet",
           "caption": "Eine Hand mit Ring aus Drohnen über den Baumkronen am Schloss Hugenpoet"
         },
-        "_key": "k_674c3883179de135e7a9"
+        "_key": "k_674c3883179de135e7a9",
+        "scene": "a01"
       },
       {
         "title": "Aus der Schatulle wird ein Ring.",
         "text": "{{project.heiratsantrag-hugenpoet.drones}} Drohnen bildeten über den Baumkronen eine Schmuckschatulle. Ein Ring bewegte sich daraus an den Finger einer dargestellten Hand. Diese Abfolge verband das Motiv mit dem bevorstehenden Antrag.",
-        "image": {
-          "src": "https://flyingstars.art/wp-content/uploads/2025/07/Heiratsantrag_Headerbild.jpg",
-          "alt": "Eine Hand mit Ring aus Drohnen über den Baumkronen am Schloss Hugenpoet",
-          "caption": "Eine Hand mit Ring aus Drohnen über den Baumkronen am Schloss Hugenpoet"
-        },
-        "_key": "k_30d647b347497c16a128"
+        "_key": "k_30d647b347497c16a128",
+        "scene": "a02 a04"
       },
       {
         "title": "Die Frage steht am Himmel.",
         "text": "Danach formten die Drohnen die Frage „Do you want to be my Forever?“. Sie sagte Ja. Freund:innen und Familie waren als Überraschungsgäste dabei und sahen anschließend weitere Showmotive.",
-        "image": {
-          "src": "https://flyingstars.art/wp-content/uploads/2025/07/Heiratsantrag_Headerbild.jpg",
-          "alt": "Eine Hand mit Ring aus Drohnen über den Baumkronen am Schloss Hugenpoet",
-          "caption": "Eine Hand mit Ring aus Drohnen über den Baumkronen am Schloss Hugenpoet"
-        },
-        "_key": "k_2a2e2c7ea4c5a4f7a68b"
+        "_key": "k_2a2e2c7ea4c5a4f7a68b",
+        "scene": "a05"
       }
     ],
     "gallery": [],
@@ -128,8 +121,11 @@
         "title": "Motive der Show",
         "items": [
           {"_key":"k_029e68cd969f82bda64e","value":"Datum 10.09."},
-          {"_key":"k_82e1c2a0984886669fcf","value":"Schmuckschatulle, Ring und Hand"},
-          {"_key":"k_3d853dfb7341559762f3","value":"Do you want to be my Forever?"}
+          {"_key":"k_82e1c2a0984886669fcf","value":"Schmuckschatulle mit Ring"},
+          {"_key":"k_hp_folge_03","value":"Der Ring an der Hand"},
+          {"_key":"k_3d853dfb7341559762f3","value":"Do you want to be my Forever?"},
+          {"_key":"k_hp_folge_05","value":"Brautpaar im Herz"},
+          {"_key":"k_hp_folge_06","value":"Herz mit Pfeil"}
         ],
         "_key": "k_beea2d98b971bb4d89b1"
       }
@@ -139,6 +135,10 @@
       "label": "Originalfilm der Show auf YouTube ansehen"
     },
     "nextRoute": "loreal-prada-rheinturm",
+    "sequence": {
+      "src": "/media/projekte/heiratsantrag-hugenpoet/showfolge.json",
+      "text": "Die Showfolge ist ein Nachbau: Schatulle, Ring und Hand nach dieser Show, Brautpaar im Herz und Herz mit Pfeil aus anderen FlyingStars-Shows."
+    },
     "cta": {
       "title": "Plant ihr einen ähnlichen Anlass?",
       "text": "Schickt uns Datum, Ort und eure Idee. Wir prüfen, welche Show dort möglich ist."

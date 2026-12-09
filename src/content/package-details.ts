@@ -9,7 +9,7 @@ import { localeFormat } from '../i18n/routing.mjs';
  * The price questions live in the FAQ collection (tag `preise`), so the FAQ page and the pricing page share them.
  * Prices and drone counts come only from show-packages.ts. Facts follow the FlyingStars questionnaire of 21.10.2026:
  * no duration per package, 40 % deposit, cancellation scale from the AGB, extras as confirmed there. */
-import { SHOW_PACKAGES, type ShowPackage } from './show-packages.ts';
+import { SHOW_PACKAGES, addOnStep, artOfPackage, type ShowPackage } from './show-packages.ts';
 
 export function getPackageDetails(locale = 'de', duration = SHOW_DURATION, extras = SHOW_EXTRAS) {
 const t = createTranslator(locale);
@@ -68,10 +68,12 @@ function showtimeLine(_name?: ShowPackage): string {
   return t('packageDetails.showtimeLine',durationValues(duration));
 }
 
-/** "+900 € je 10 Drohnen, bis 150 Drohnen", built from the price table so it can never drift. */
+/** "+900 € je 10 Drohnen, bis 150 Drohnen" (Formulierung der Paketkarten bis 17.11.2026, Formular Runde 7: wieder auf den
+ * Karten der Preisseite). Aus der Preislogik der Art des Pakets (addOnStep: Preisstufen wie im Konfigurator und im
+ * Formular), damit Karte, Regler und Richtpreis nie auseinanderlaufen. */
 function addOnLine(name: ShowPackage): string {
-  const p = SHOW_PACKAGES[name];
-  return t('packageDetails.valuePerValueDronesvalue', { v0: money(p.add), v1: p.step, v2: Number.isFinite(p.max) ? t('pricing.upTo', { count: p.max }) : '' });
+  const { add, step, upTo } = addOnStep(artOfPackage(name));
+  return t('packageDetails.valuePerValueDronesvalue', { v0: money(add), v1: step, v2: upTo ? t('pricing.upTo', { count: upTo }) : '' });
 }
 
 /** Comparison "Alle Leistungen". A cell of `null` means: not part of this package, `true`: included (checkmark, wie auf
@@ -135,7 +137,11 @@ const COMPARISON_NOTE = t('packageDetails.youProvideTheOnSiteSoundSystemAsTheEve
 
 /** Extras on the pricing page. Selectable since 01.11.2026 (Marc): the chosen ones travel as `?extras=<id>,<id>` into the
  * inquiry form (field „Extras“, src/components/sections/ContactForm.astro). `id` is that URL/form value, `short` the chip
- * label in the form and in the summary bar. No eyebrow line in the card any more. */
+ * label in the form and in the summary bar. No eyebrow line in the card any more. Round 6 (Marc, 03.12.2026): film was
+ * „Foto & Video“ as in the configurator. Formular Runde 8 (Marc, 03.12.2026): in the form again „Rohaufnahmen“ (FlyingStars
+ * deliver raw footage, not an edited film, and the mails say so too); the configurator chip keeps „Foto & Video“
+ * (preise.up.film), the two labels differ on purpose until Marc decides otherwise. Runde 8, Option B: Schweiz (+1.900 €) and
+ * International (non-EU, on request) are two extras. */
 interface Extra { id: string; short: string; icon: string; title: string; text: string; price: string; link?: { label: string; href: string } }
 const extraDetails = {
   express: { short: 'Express', icon: 'zap', title: t('packageDetails.aShowInUnderTwoWeeks'), text: t('packageDetails.lessThan14DaysUntilTheShowWePrioritiseDesign'), price: t('packageDetails.surchargeBasedOnScope') },
@@ -143,6 +149,7 @@ const extraDetails = {
   behoerden: { short: t('packageDetails.authorityLiaison'), icon: 'landmark', title: t('packageDetails.extendedAuthorityLiaison'), text: t('packageDetails.weHandleAllCommunicationWithPublicOfficesAndAuthorities'), price: t('packageDetails.priceOnRequest') },
   kontrollzone: { short: t('packageDetails.nearAirports'), icon: 'plane', title: t('packageDetails.controlledAirspaceAndAirportLocations'), text: t('packageDetails.forControlledAirspaceAndSitesNearAirports'), price: t('packageDetails.priceOnRequest') },
   schweiz: { short: t('packageDetails.switzerland'), icon: 'swiss', title: t('packageDetails.showsInSwitzerland'), text: t('packageDetails.focaApplicationAndCustomsClearanceForOurFleet'), price: t('packageDetails.1900ExcludingVat',values) },
+  international: { short: t('packageDetails.international'), icon: 'globe', title: t('packageDetails.showsOutsideTheEu'), text: t('packageDetails.permitsAndCustomsNonEu'), price: t('packageDetails.priceOnRequest') },
   indoor: { short: 'Indoor', icon: 'building-2', title: t('packageDetails.indoorDroneShows'), text: t('packageDetails.20To50Drones5To8MinutesCeilingHeight',values), price: t('packageDetails.fromApprox15000ExcludingVatFor20Drones',values), link: { label: t('packageDetails.moreAboutIndoorShows'), href: '/drohnenshow-indoor/' } },
 };
 const EXTRAS: Extra[]=EXTRA_IDS.map(id=>({id,...extraDetails[id as keyof typeof extraDetails]}));

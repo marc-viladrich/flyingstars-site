@@ -1,0 +1,170 @@
+---
+// Anfrageformular (aus global.css hierher, Audit 2, C2): Raster der Anfrage (.inquiry) und Formular-Box (.ask). Zwei
+// Besitzer teilen es, die Anfrage (ContactForm.astro) und die Danke-Seite mit der Herkunftsfrage (Thanks.astro); beide
+// binden diese Komponente ein, sie rendert kein Markup. Kopf links oben bündig mit dem Formular; Gesichter und Kontaktwege
+// besitzen Faces.astro und ContactWays.astro.
+// Bewusst eine Komponente mit gescoptem Style-Block (statt CSS-Import): Ein Import (auch ?inline) aus ContactForm verschob
+// Vites Bündelreihenfolge auf der Preisseite (IconFeature vor global.css); scripts/route-css.mjs bricht dann den Build ab.
+// Der verborgene Anker (<span>) trägt Astros Scoping-Attribut, sodass route-css diese Regeln auf Seiten ohne Anfrage/Danke entfernt.
+---
+<span data-inquiry-scope hidden aria-hidden="true"></span>
+<style>
+  span ~ :global(.inquiry) { display: grid; align-items: start; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--head-gap-content) clamp(var(--space-6), 4vw, var(--space-14)); }
+  span ~ :global(.inquiry .intro) { align-content: start; }
+  span ~ :global(.inquiry .intro h1), span ~ :global(.inquiry .intro h2) { font-size: var(--text-3xl); line-height: 1.04; max-width: 16ch; }
+  span ~ :global(.inquiry .intro .lead) { max-width: 40ch; }
+  span ~ :global(:where(.inquiry) .ask) { padding: clamp(var(--space-5-5), 3vw, var(--space-9)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); display: grid; gap: var(--space-4-5); min-width: 0; }
+  span ~ :global(:where(.inquiry) .ask .ask-steps) { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2-5) var(--space-4); font-size: var(--text-label); color: var(--faint); }
+  span ~ :global(:where(.inquiry) .ask .ask-steps .on) { color: var(--text); }
+  span ~ :global(:where(.inquiry) .ask .ask-steps i) { grid-column: 1 / -1; height: var(--space-0-5); background: var(--line); border-radius: var(--radius-2); position: relative; overflow: hidden; }
+  span ~ :global(:where(.inquiry) .ask .ask-steps i::after) { content: ""; position: absolute; inset: 0 50% 0 0; background: var(--grad); transition: right var(--dur-fade); }
+  span ~ :global(:where(.inquiry) .ask.is-2 .ask-steps i::after) { right: 0; }
+  span ~ :global(:where(.inquiry) .ask .step) { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-4-5); min-width: 0; }
+  span ~ :global(:where(.inquiry) .ask .field) { display: grid; gap: var(--space-1-75); min-width: 0; align-content: start; }
+  span ~ :global(:where(.inquiry) .ask .lbl) { font-size: var(--text-sm); color: var(--text); }
+  span ~ :global(:where(.inquiry) .ask .lbl em) { font-style: normal; color: var(--faint); margin-left: var(--space-1); }
+  span ~ :global(:where(.inquiry) .ask input[type=text]), span ~ :global(:where(.inquiry) .ask input[type=email]), span ~ :global(:where(.inquiry) .ask input[type=tel]), span ~ :global(:where(.inquiry) .ask input[type=date]), span ~ :global(:where(.inquiry) .ask input[type=number]), span ~ :global(:where(.inquiry) .ask select), span ~ :global(:where(.inquiry) .ask textarea) { width: 100%; height: var(--field-height, 3rem); min-height: 3rem; padding: var(--space-2-75) var(--space-3-5); background-color: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-12); color: var(--text); font: inherit; font-size: var(--text-base); color-scheme: dark; }
+  span ~ :global(:where(.inquiry) .ask input:disabled) { opacity: 0.5; }
+  span ~ :global(:where(.inquiry) .ask input[type=number]) { font-variant-numeric: tabular-nums; }
+  span ~ :global(:where(.inquiry) .ask textarea) { --field-height: 6.875rem; resize: vertical; }
+  span ~ :global(:where(.inquiry) .ask input:focus-visible), span ~ :global(:where(.inquiry) .ask select:focus-visible), span ~ :global(:where(.inquiry) .ask textarea:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
+  span ~ :global(:where(.inquiry) .ask .hint) { font-size: var(--text-label); color: var(--faint); }
+  span ~ :global(:where(.inquiry) .ask .hint.check) { display: flex; gap: var(--space-2); align-items: center; cursor: pointer; }
+  span ~ :global(:where(.inquiry) .ask .hint a) { text-decoration: underline; text-underline-offset: 0.1875rem; color: var(--muted); }
+  span ~ :global(:where(.inquiry) .ask .hint input) { accent-color: var(--orchid); width: 1rem; height: 1rem; margin: 0; }
+  span ~ :global(:where(.inquiry) .ask .err) { font-size: var(--text-label); color: var(--bad); }
+  span ~ :global(:where(.inquiry) .ask .err:empty) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .row2) { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3-5); }
+  span ~ :global(:where(.inquiry) .ask .step > .btn), span ~ :global(:where(.inquiry) .ask .actions) { justify-self: start; } /* Knöpfe linksbündig, Hauptknopf zuerst (Marc, 02.11.2026) */
+  /* Optionale Angaben im zweiten Schritt: Zeile kleiner Knöpfe; ein Feld gleitet beim Öffnen weich herein */
+  span ~ :global(:where(.inquiry) .ask .opt-add) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  span ~ :global(:where(.inquiry) .ask .opt-add[hidden]) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .opt-add-l) { font-size: var(--text-sm); color: var(--faint); margin-right: var(--space-1); }
+  span ~ :global(:where(.inquiry) .ask .opt-chip) { display: inline-flex; align-items: center; gap: var(--space-1-5); min-height: 2.125rem; padding: var(--space-1-5) 0.8125rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-sm)/1.2 var(--body); cursor: pointer; transition: color var(--dur-control), border-color var(--dur-control), opacity var(--dur-color), transform var(--dur-color); }
+  span ~ :global(:where(.inquiry) .ask .opt-chip span) { color: var(--accent); }
+  span ~ :global(:where(.inquiry) .ask .opt-chip:hover) { color: var(--text); border-color: var(--ink-subtle); }
+  span ~ :global(:where(.inquiry) .ask .opt-chip:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: 0.1875rem; }
+  span ~ :global(:where(.inquiry) .ask .opt-chip[aria-expanded="true"]) { display: none; }
+  span ~ :global(:where(.inquiry) .ask.has-opt .opt:not(.open)) { display: none; }
+  span ~ :global(:where(.inquiry) .ask.has-opt .opt.open) { animation: opt-in var(--dur-enter) var(--ease-enter); }
+  @keyframes opt-in { from { opacity: 0; transform: translateY(-0.5rem); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+  /* Eingangsanimationen beginnen unsichtbar: angehaltene Bewegung (Pause-Knopf oder Systemeinstellung) zeigt das Ziel sofort */
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask.has-opt .opt.open) { animation: none; }
+  @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask.has-opt .opt.open) { animation: none; } }
+  span ~ :global(:where(.inquiry) .ask .actions) { display: flex; gap: var(--space-2-5); }
+  /* Runde 28: übernommenes Logo als Angabe im ersten Schritt (Kacheln wie Anhänge, je einzeln entfernbar) */
+  /* 02.12. (Marc): die drei Merkmale der gewählten Art der Show als Erinnerung, dieselben wie in der Preisbox des
+     Konfigurators. Nur die gewählte Art, ohne Wahl nichts (kein Leerraum). */
+  span ~ :global(:where(.inquiry) .ask .art-points ul) { display: none; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-label); color: var(--muted); }
+  span ~ :global(:where(.inquiry) .ask .art-points li) { display: inline-flex; align-items: baseline; gap: var(--space-1-5); }
+  span ~ :global(:where(.inquiry) .ask .art-points li::before) { content: ""; flex: none; width: 0.3125rem; height: 0.3125rem; border-radius: var(--radius-round); background: var(--accent); transform: translateY(-0.0625rem); }
+  span ~ :global(:where(.inquiry) .ask .show-art:has([value="2d"]:checked) [data-art-for="2d"]), span ~ :global(:where(.inquiry) .ask .show-art:has([value="3d"]:checked) [data-art-for="3d"]), span ~ :global(:where(.inquiry) .ask .show-art:has([value="story"]:checked) [data-art-for="story"]) { display: flex; }
+  /* Drohnenzahl, Budget, Richtpreis und Extras erscheinen erst nach der Wahl der Art (ohne :has() bleibt alles sichtbar) */
+  span ~ :global(:where(.inquiry) .ask :is(.show-more, .show-extras)) { display: grid; gap: var(--space-4-5); min-width: 0; }
+  @supports selector(:has(*)) {
+    span ~ :global(:where(.inquiry) .ask .step:not(:has([name="art"]:checked)) .show-more) { display: none; }
+    span ~ :global(:where(.inquiry) .ask .step:not(:has([name="art"]:checked, [name="extras"]:checked)) .show-extras) { display: none; }
+  }
+  span ~ :global(:where(.inquiry) .ask .show-more:not([hidden])) { animation: opt-in var(--dur-enter) var(--ease-enter); }
+  span ~ :global(:where(.inquiry) .ask input::placeholder) { color: var(--faint); opacity: 1; }
+  span ~ :global(:where(.inquiry) .ask .note:empty) { display: none; }
+  /* Runde 7 (Marc, 03.12.2026): der Hinweis am Feld meldet eine Korrektur (z. B. 100 Drohnen bei 3D+ → 300), darum in der
+     Akzentfarbe: das war so nicht möglich */
+  span ~ :global(:where(.inquiry) .ask .note) { color: var(--accent); }
+  span ~ :global(:where(.inquiry) .ask .show-price) { margin: calc(var(--space-2) * -1) 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
+  span ~ :global(:where(.inquiry) .ask .show-price b) { font-weight: 500; color: var(--text); }
+  /* Runde 6 (Marc, 03.12.2026): was die Extras zum Richtpreis beitragen, je eine eigene Zeile unter dem Satz („Inklusive 900 €
+     für Foto & Video.“, „Nach Aufwand dazu: …“); an den Pills selbst stehen keine Preise */
+  span ~ :global(:where(.inquiry) .ask .show-price-x) { display: block; margin-top: var(--space-1); color: var(--faint); }
+  span ~ :global(:where(.inquiry) .ask .show-price[hidden]) { display: none; }
+  span ~ :global(:where(.inquiry) .ask [data-extras-add]) { justify-self: start; }
+  span ~ :global(:where(.inquiry) .ask .opt-chip[hidden]) { display: none; }
+  span ~ :global(:where(.inquiry) .ask.has-extras-toggle .extras-field:not(.open)) { display: none; }
+  /* Runde 8 (Marc, 03.12.2026): Hinweis auf den Konfigurator für alle, die viel herumprobieren (unsure-hint.ts). Klein und
+     ruhig über den Feldern, eine feine Fläche wie der Hover im Icon-Raster, kein Signalton; gleitet herein. */
+  span ~ :global(:where(.inquiry) .ask .unsure) { position: relative; display: grid; gap: var(--space-1-5); padding: var(--space-3-5) var(--space-10) var(--space-3-5) var(--space-4); border-radius: var(--radius-12); background: var(--ig-mark); box-shadow: var(--ig-mark-shadow); font-size: var(--text-sm); line-height: 1.5; color: var(--muted); overflow-anchor: none; animation: opt-in var(--dur-enter) var(--ease-enter); }
+  span ~ :global(:where(.inquiry) .ask .unsure p) { margin: 0; text-wrap: pretty; }
+  span ~ :global(:where(.inquiry) .ask .unsure b) { font-weight: 500; color: var(--text); }
+  span ~ :global(:where(.inquiry) .ask .unsure .link) { padding-bottom: 0; }
+  span ~ :global(:where(.inquiry) .ask .unsure-x) { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--faint); cursor: pointer; transition: color var(--dur-control), background-color var(--dur-control); }
+  span ~ :global(:where(.inquiry) .ask .unsure-x:hover) { color: var(--text); background: var(--fill-quiet); }
+  span ~ :global(:where(.inquiry) .ask .unsure-x:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: 0; }
+  span ~ :global(:where(.inquiry) .ask .unsure.is-leaving) { animation: unsure-out var(--dur-standard) var(--ease-default) forwards; }
+  @keyframes unsure-out { to { opacity: 0; transform: translateY(-0.25rem); } }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .unsure) { animation: none; }
+  @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .unsure) { animation: none; } }
+  span ~ :global(:where(.inquiry) .ask.has-extras-toggle .extras-field.open) { animation: opt-in var(--dur-enter) var(--ease-enter); }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask :is(.show-more, .extras-field.open)) { animation: none; }
+  @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask :is(.show-more, .extras-field.open)) { animation: none; } }
+  /* Datum (Runde 5): auf Geräten mit Maus ein eigener Kalender statt des kleinen nativen (date-calendar.ts); Tippen in
+     das Feld bleibt möglich, auf Touch-Geräten bleibt der große native Picker */
+  span ~ :global(:where(.inquiry) .ask .date-box) { position: relative; min-width: 0; }
+  span ~ :global(:where(.inquiry) .ask .date-box.has-cal input[type=date]) { padding-right: 3.25rem; }
+  span ~ :global(:where(.inquiry) .ask .date-box.has-cal input[type=date]::-webkit-calendar-picker-indicator) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .cal-btn) { position: absolute; right: 0.3125rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: var(--radius-9); background: transparent; color: var(--muted); cursor: pointer; transition: color var(--dur-control), background-color var(--dur-control); }
+  span ~ :global(:where(.inquiry) .ask .cal-btn svg) { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  span ~ :global(:where(.inquiry) .ask .cal-btn:hover), span ~ :global(:where(.inquiry) .ask .cal-btn[aria-expanded="true"]) { color: var(--text); background: var(--line-soft); }
+  span ~ :global(:where(.inquiry) .ask .cal-btn:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
+  span ~ :global(:where(.inquiry) .ask .cal-btn:disabled) { opacity: 0.4; cursor: default; background: transparent; }
+  span ~ :global(:where(.inquiry) .ask .cal) { position: absolute; z-index: 30; top: calc(100% + 0.5rem); right: 0; width: max(100%, 21.5rem); max-width: calc(100vw - 2rem); padding: var(--space-4) var(--space-4) var(--space-3-5); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--ground); box-shadow: var(--shadow-popover); }
+  span ~ :global(:where(.inquiry) .ask .cal[hidden]) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .cal-head) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+  span ~ :global(:where(.inquiry) .ask .cal-title) { margin: 0; font: 500 var(--text-md)/1.2 var(--display); color: var(--head); }
+  span ~ :global(:where(.inquiry) .ask .cal-nav) { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-round); background: transparent; color: var(--text); font: 400 1.25rem/1 var(--body); cursor: pointer; transition: border-color var(--dur-control); }
+  span ~ :global(:where(.inquiry) .ask .cal-nav:hover:not(:disabled)) { border-color: var(--ink-subtle); }
+  span ~ :global(:where(.inquiry) .ask .cal-nav:disabled) { opacity: 0.35; cursor: default; }
+  span ~ :global(:where(.inquiry) .ask .cal-nav:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 0.125rem; }
+  /* eigene Tabellenregeln: die globalen (Vergleichstabellen, global.css) setzen Mindestbreite, Polsterung und Linien */
+  span ~ :global(:where(.inquiry) .ask .cal table) { width: 100%; min-width: 0; border-collapse: separate; border-spacing: 0.125rem; table-layout: fixed; }
+  span ~ :global(:where(.inquiry) .ask .cal th), span ~ :global(:where(.inquiry) .ask .cal td) { padding: 0; border: 0; vertical-align: middle; }
+  span ~ :global(:where(.inquiry) .ask .cal th) { padding: 0 0 var(--space-1-5); font: 400 var(--text-label)/1 var(--body); letter-spacing: 0; text-transform: none; color: var(--faint); text-align: center; }
+  /* Runde 6 (Marc, 03.12.2026: „die Tageskreise sind Ellipsen“): die Zelle ist so breit, wie die Tabelle sie macht, also
+     nicht quadratisch. Den Kreis trägt ein Tag-Element mit fester Seitenlänge (aspect-ratio 1), die Zelle bleibt Gitterzelle
+     und Fokusziel. */
+  span ~ :global(:where(.inquiry) .ask .cal td) { height: 2.75rem; text-align: center; font: 400 var(--text-base)/1 var(--body); font-variant-numeric: tabular-nums; color: var(--text); cursor: pointer; }
+  span ~ :global(:where(.inquiry) .ask .cal td:empty) { cursor: default; }
+  span ~ :global(:where(.inquiry) .ask .cal .cal-day) { display: grid; place-items: center; width: min(2.5rem, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-round); transition: background-color var(--dur-control); }
+  span ~ :global(:where(.inquiry) .ask .cal td[tabindex]:hover:not([aria-disabled="true"]):not([aria-selected="true"]) .cal-day) { background: var(--line-soft); }
+  span ~ :global(:where(.inquiry) .ask .cal td.is-today .cal-day) { box-shadow: inset 0 0 0 1px var(--accent); }
+  span ~ :global(:where(.inquiry) .ask .cal td[aria-disabled="true"]) { color: rgb(var(--rgb-text) / 0.32); cursor: default; }
+  span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"] .cal-day) { background: var(--text); color: var(--ground); }
+  span ~ :global(:where(.inquiry) .ask .cal td:focus-visible) { outline: none; }
+  span ~ :global(:where(.inquiry) .ask .cal td:focus-visible .cal-day) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
+  /* Runde 5: nach dem bestätigten Versand nur noch die Bestätigung, bis die Danke-Seite lädt (kein volles Formular mehr) */
+  span ~ :global(:where(.inquiry) .ask.is-sent > :not(.form-status, .sent-next)) { display: none; }
+  span ~ :global(:where(.inquiry) .ask.is-sent .form-status) { display: flex; gap: var(--space-3); align-items: flex-start; margin: 0; font: 500 var(--text-lg)/1.35 var(--display); color: var(--head); }
+  span ~ :global(:where(.inquiry) .ask.is-sent .form-status::before) { content: ""; flex: none; width: 1.75rem; height: 1.75rem; margin-top: 0.0625rem; border-radius: var(--radius-round); background: var(--grad-soft, var(--grad)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-1.4 15.2-4.3-4.3 1.4-1.4 2.9 2.9 6-6 1.4 1.4-7.4 7.4Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-1.4 15.2-4.3-4.3 1.4-1.4 2.9 2.9 6-6 1.4 1.4-7.4 7.4Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  span ~ :global(:where(.inquiry) .ask .sent-next) { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-1-5); align-items: baseline; padding-left: calc(1.75rem + var(--space-3)); font-size: var(--text-sm); color: var(--muted); }
+  span ~ :global(:where(.inquiry) .ask .sent-next[hidden]) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .sent-next a) { color: var(--text); text-decoration: underline; text-underline-offset: 0.1875rem; }
+  span ~ :global(:where(.inquiry) .ask .sent-bar) { flex: 0 0 100%; height: 0.125rem; margin-bottom: var(--space-1); border-radius: var(--radius-2); background: var(--line); overflow: hidden; }
+  span ~ :global(:where(.inquiry) .ask .sent-bar::after) { content: ""; display: block; height: 100%; background: var(--grad); transform-origin: left; animation: sent-bar var(--sent-delay, var(--dur-twinkle)) var(--ease-linear) forwards; }
+  @keyframes sent-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .sent-bar) { display: none; }
+  @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .sent-bar) { display: none; } }
+  span ~ :global(:where(.inquiry) .ask .logo-att-list) { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2-5); }
+  span ~ :global(:where(.inquiry) .ask .logo-att-list li) { display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; padding: var(--space-1-5) var(--space-1-5) var(--space-1-5) var(--space-1-5); border: 1px solid var(--line-strong); border-radius: var(--radius-12); background: var(--surface); min-width: 0; }
+  span ~ :global(:where(.inquiry) .ask .logo-att-thumb) { flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: var(--radius-9); overflow: hidden; }
+  span ~ :global(:where(.inquiry) .ask .logo-att-thumb.is-original) { background: var(--text); padding: var(--space-1-5); }
+  span ~ :global(:where(.inquiry) .ask .logo-att-thumb.is-preview) { background: rgb(var(--rgb-media-ground)); }
+  span ~ :global(:where(.inquiry) .ask .logo-att-thumb img) { width: 100%; height: 100%; object-fit: contain; }
+  span ~ :global(:where(.inquiry) .ask .logo-att-cap) { display: grid; gap: var(--space-0-5); min-width: 0; font-size: var(--text-sm); color: var(--text); }
+  span ~ :global(:where(.inquiry) .ask .logo-att-cap b) { font-weight: 400; }
+  span ~ :global(:where(.inquiry) .ask .logo-att-cap small) { font-size: var(--text-label); color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 12rem; }
+  span ~ :global(:where(.inquiry) .ask .logo-att-x) { flex: none; width: 2.25rem; height: 2.25rem; border: 0; border-radius: var(--radius-round); background: transparent; color: var(--muted); font: 400 var(--text-md)/1 var(--body); cursor: pointer; }
+  span ~ :global(:where(.inquiry) .ask .logo-att-x:hover) { color: var(--text); background: var(--line-soft); }
+  span ~ :global(:where(.inquiry) .ask .logo-att-x:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: 0.0625rem; }
+  span ~ :global(:where(.inquiry) .ask [aria-invalid="true"]) { border-color: var(--bad); }
+  /* deutliche Hover-Zustände */
+  span ~ :global(:where(.inquiry) .ask :is(input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], select, textarea):hover) { border-color: rgb(var(--rgb-text) / 0.4); }
+  span ~ :global(:where(.inquiry) .ask .hint.check:hover) { color: var(--text); }
+
+  @media (--nav-collapsed) {
+    span ~ :global(.inquiry) { grid-template-columns: 1fr; }
+  }
+  @media (--compact) {
+    span ~ :global(:where(.inquiry) .ask .row2) { grid-template-columns: 1fr; }
+    span ~ :global(:where(.inquiry) .ask .step > .btn), span ~ :global(:where(.inquiry) .ask .actions) { justify-self: stretch; }
+    span ~ :global(:where(.inquiry) .ask .actions .btn) { flex: 1 1 auto; }
+  }
+</style>

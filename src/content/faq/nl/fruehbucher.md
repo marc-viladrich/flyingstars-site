@@ -1,28 +1,24 @@
 ---
-question: Is er vroegboekkorting?
-tags:
-  - preise
-order: 41
-translationSourceHash: 2a2d5ab040d5697026455dbde740a6612739bcfe28c0ade76f388e12f8ba8d02
+question: "Is er een vroegboekkorting?"
+tags: [faq-kosten]
+order: 3
 draft: false
 translationContractVersion: 2
+translationSourceHash: aded18e8418101e31a28f2e9b499254230b9aa009901e5c8d3444409f8ce8467
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 2a2d5ab040d5697026455dbde740a6612739bcfe28c0ade76f388e12f8ba8d02
-  legacy:
-    provenanceFile: docs/i18n/content-provenance.json
-    migration: I01-v2-2026-11-04
+  sourceFingerprint: aded18e8418101e31a28f2e9b499254230b9aa009901e5c8d3444409f8ce8467
   fields:
     - address: /body
-      sourceFingerprint: f9c62f0b1aac0638b011588a321676aad7289bd2dda04208333c10556b5e2e86
-      targetFingerprint: 8882c76ac5d847957cdb3c271d73c3799f58f5ca605fd6390d4208c55d883c5d
-      status: adopted-existing
+      sourceFingerprint: a9ddebd09400998b7af6292cea4b816b638f3e9bfb14c531fa340ee7e726fb04
+      targetFingerprint: fab0bd963a52d074d25426d238c20d862a58286a861f7148e501008656649714
+      status: reviewed
     - address: /question
-      sourceFingerprint: c03e359d6442d2a96c3ad0cc54bd39bdf48f2f8627af6538b9371e01c238e40f
-      targetFingerprint: 264541550d20f6a3f71f0956782ec0e46fbf1a2d2db05cf669fe729eb0c6419f
+      sourceFingerprint: 29ecbf69b780e0979614aec03cf9dec10427aecb2d1ebd9a5b5ea3ed242aa391
+      targetFingerprint: 12f32ed4707b4924ae25209879a95f799a8f72ba965ad95210b33b7e7763980d
       status: adopted-existing
 ---
 
-Ja. Boeken jullie vóór het einde van het jaar een show voor volgend jaar, dan krijgen jullie 10% korting. Dat is vooral interessant voor steden en festivals die hun seizoen vroeg plannen.
+Ja! De vroegboekkorting bedraagt 10 % als jullie minstens zes maanden voor de showdatum boeken.

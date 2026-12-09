@@ -9,7 +9,9 @@ import { join } from 'node:path';
 test('Hover im Kopf: Unterstrich je Link, gleitende Box als echtes Element (WebKit-Falle)', () => {
   const css = read('src/styles/global.css');
   // Unterstrich je Hauptpunkt (Marc 04.11.: „in sich geschlossen“) über den zentralen Unterstrich-Effekt, kein gemeinsamer Marker
-  assert.match(css, /:where\(\.hover-line, \.link, \.nav nav > a, \.nav-drop > a,/);
+  // Untermenü-Kopf (Link + Schalter, Audit 3 V3): der Unterstrich läuft wie vorher unter Wort und Chevron
+  assert.match(css, /:where\(\.hover-line, \.link, \.nav nav > a, \.nav-drop-head,/);
+  assert.match(css, /\.nav-drop:is\(:hover, :focus-within, \.is-open\):not\(\.is-dismissed\) > \.nav-drop-head, \.nav-drop:has\(a\[aria-current\]\) > \.nav-drop-head \{ background-size: 100% 0\.125rem;/);
   assert.doesNotMatch(css, /\.nav nav::after/);
   // Box in Auswahllisten: echtes Element, kein Pseudo-Element; WebKit bricht Übergänge an Pseudo-Elementen ab, sobald
   // eine :has()-Regel sie neu berechnet
@@ -27,7 +29,11 @@ test('Sprachwahl öffnet wie „Anlässe“: Zeigen und Fokus, reines CSS, Liste
   assert.match(src, /\.lang-pop \{ position: absolute;/);
   // Safari 18 kennt kein Anchor Positioning, ein natives Popover landete dort neben dem Knopf (Marc, 04.11.2026)
   assert.doesNotMatch(src, /popovertarget|<div popover|position-anchor|anchor\(/);
-  assert.doesNotMatch(src, /addEventListener\(['"](click|mouseenter|pointerenter)/);
+  assert.doesNotMatch(src, /addEventListener\(['"](mouseenter|pointerenter)/);
+  // Öffnen bleibt reines CSS. Klicks hören nur die Sprachlinks selbst ab, um die gewählte Sprache zu merken
+  // (617f6d61, 27.11.2026: Browser-Sprachpräferenz beim Einstieg auf der Startseite).
+  assert.deepEqual([...src.matchAll(/(\w+)\.addEventListener\(['"]click/g)].map((m) => m[1]), ['link']);
+  assert.match(src, /querySelectorAll<HTMLAnchorElement>\('\[data-language-link\]'\)\.forEach\(\(link\)/);
   const base = read('src/layouts/Base.astro');
   assert.equal((base.match(/<LanguageSwitch [^>]*id="/g) ?? []).length, 2, 'Kopf und Menü brauchen je eine eigene id');
 });
@@ -36,7 +42,12 @@ test('Gleitende Box: Anchor Positioning als Standard, Index-Ersatz für Browser 
   const css = read('src/styles/global.css');
   assert.match(css, /@supports \(anchor-name: --a\) \{\s*\.glide-list \{ anchor-scope/);
   assert.match(css, /\.glide-mark \{[^}]*transform: translateY\(calc\(var\(--gi\) \* 100%\)\)/);
-  for (const [file, re] of [['src/layouts/Base.astro', /class="glide-list" style=\{`--n: /], ['src/components/LanguageSwitch.astro', /class="glide-list" style=\{`--n: /]]) assert.match(read(file), re, file);
+  for (const [file, re] of [['src/layouts/Base.astro', /class="glide-list" id=\{`nav-sub-\$\{i\}`\} style=\{`--n-items: \$\{item\.children\.length\}`\}/], ['src/components/LanguageSwitch.astro', /class="glide-list" style=\{`--n: /]]) assert.match(read(file), re, file);
+  // Kopfzeile: --n = sichtbare Einträge (mit Maus ohne, auf Touch mit Übersichtseintrag); im Index-Ersatz gleicht die
+  // Box mit Maus den ausgeblendeten Übersichtseintrag um eine Zeile aus
+  assert.match(css, /\.nav-drop > ul \{ --n: var\(--n-items\); \}/);
+  assert.match(css, /@media \(hover: none\), \(pointer: coarse\) \{[^@]*\.nav-drop > ul:has\(> \.nav-drop-all\) \{ --n: calc\(var\(--n-items\) \+ 1\); \}/);
+  assert.match(css, /@supports not \(anchor-name: --a\) \{\s*@media \(hover: hover\) and \(pointer: fine\) \{ \.nav-drop > ul:has\(> \.nav-drop-all\) > \.glide-mark \{ transform: translateY\(calc\(\(var\(--gi\) - 1\) \* 100%\)\); \} \}/);
 });
 
 test('Ein Unterstrich-Effekt für alle eigenständigen Textlinks, Grundregel ohne Spezifität', () => {
@@ -62,7 +73,8 @@ test('Social-Logos im Footer aus brand-icons.ts, nicht aus Lucide', async () => 
 
 // Operative Nummern, Mail und Anschriften stehen in contact.json; CONTACT bleibt die Leseschnittstelle.
 // Rechtstexte bleiben eigenständig. Danke verwendet explizite Referenzen.
-const CONTACT_FACTS = [/team@flyingstars\.art/, /883 065 62/, /4920988306562/, /260 86 72/, /4915792608672/, /Bulmker Stra(ß|ss)e/, /Katernberger Str/];
+// Auch die internationale Schreibweise aus Moritz' Texten („+49 209 …“, Beschreibungen und Telefonknöpfe): {{contact.phone.international}}.
+const CONTACT_FACTS = [/team@flyingstars\.art/, /883 065 62/, /4920988306562/, /209 ?88306562/, /260 86 72/, /4915792608672/, /Bulmker Stra(ß|ss)e/, /Katernberger Str/];
 const ALLOWED = new Set(['src/content/contact.json', 'src/content/pages/impressum.yaml', 'src/content/pages/datenschutz.yaml']);
 const files = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url)).flatMap((name) => {
   const path = join(dir, name);
@@ -83,7 +95,7 @@ test('Operative Kontaktdaten stehen nur in contact.json', () => {
 });
 
 // Marc, 04.11.2026: Die PoC-Seiten (/poc/…, Video-Labor) sind gelöscht und sollen nicht zurückkommen. Die produktiven
-// Hero-Videos liegen weiter unter public/media/video-lab/ und werden über src/data/video-lab.json ausgewählt.
+// Hero-Videos liegen weiter unter public/media/video-lab/ (nur die freigegebenen aus src/data/hero-video.json; Labor-Encodes in archive/video-lab/).
 test('Keine PoC-Routen mehr', () => {
   assert.throws(() => statSync(new URL('../src/pages/poc', import.meta.url)), /ENOENT/);
   assert.throws(() => statSync(new URL('../public/poc', import.meta.url)), /ENOENT/);

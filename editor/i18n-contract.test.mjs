@@ -17,8 +17,8 @@ const baseline = run(), evidence = adoptionEvidence(baseline, {editorReviewed: t
 
 const knownShadowBlockers = {};
 
-test('all 132 version 2 contracts are valid without any bestandsblocker', () => {
-  assert.equal(pairs.length, 132);
+test('all 196 version 2 contracts are valid without any bestandsblocker', () => {
+  assert.equal(pairs.length, 196); // 98 Quellen × EN/NL, seit 03.12.2026 mit Triple Z, Kein Bock auf Nazis, Ruhrorter Hafenfest und Statia Day
   const blockers = {};
   for (const pair of pairs) {
     assert.equal(pair.target.translationContractVersion,2,pair.id);
@@ -111,6 +111,18 @@ test('structured references resolve their real owner file; semantic owner change
   assert.deepEqual(reviewRequired(project(model, source, target, 'en', changed), saved), ['/copy']);
   assert.throws(() => project(model, {...source, people: ['foreign']}, target, 'en', dependencies), /Missing i18n dependency/);
   assert.ok(initial.fields.find(field => field.address === '/copy').dependencies.some(dependency => dependency.meaning.file.startsWith('src/content/people/')));
+});
+
+test('Project references retain the same proof after the editor serializes a date', () => {
+  const projectId = s(z.string().meta({'x-afe': {reference: {collection:'projects', encoding:'id'}}}));
+  const model = z.object({copy:t(z.string()), related:projectId});
+  const source = {copy:'Projekt im September', related:'fixture'};
+  const target = {...source, copy:'Project in September'};
+  const withDate = date => ({projects:{fixture:{file:'src/content/projects/fixture.md', data:{date}}}});
+  const projectAt = date => project(model, source, target, 'en', withDate(date));
+  const saved = adoptionEvidence(projectAt(new Date('2026-09-15')));
+  assert.deepEqual(reviewRequired(projectAt('2026-09-15'), saved), []);
+  assert.deepEqual(reviewRequired(projectAt('2026-09-16'), saved), ['/copy']);
 });
 
 test('local date formatting can differ while referencing the same source fact', () => {

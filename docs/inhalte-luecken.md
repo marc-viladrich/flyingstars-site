@@ -158,6 +158,18 @@ Die vorhandenen 19 Referenzeinträge bleiben erhalten. Drei bestehende Kurzrefer
 | Siemens Hannover Messe und Triple Z | Im Fragebogen bestätigte Indoor-Projekte, bisher keine separaten Projekte im Repository. | FlyingStars muss konkrete Drohnenzahl, Briefing, Verlauf, freigegebene und eindeutig zugeordnete Bilder/Film liefern. Der Siemens-Film belegt Siemens und Indoor; die genaue Hannover-Messe-Zuordnung wird aus Film/Dateinamen allein nicht bewiesen. Triple Z hat kein sicher zugeordnetes Showmaterial. |
 | E.ON Hamburg und „Kein Bock auf Nazis“ | Als Meilensteine aus dem Fragebogen benannt, keine eigenen Case-Einträge. | FlyingStars muss Bildmaterial aus dem erwähnten Drive-Ordner zuordnen und das E.ON-Datum klären. |
 
+### Auftraggeber in den Projektfakten (Platzhalter, 08.12.2026)
+
+Kein Bock auf Nazis (Open Flair, Eschwege), Ruhrorter Hafenfest (Duisburg-Ruhrort) und Statia Day (Oranjestad, Sint Eustatius) verweisen für Datum, Ort und Drohnenzahl jetzt auf `src/content/project-facts.json` wie alle anderen Referenzen. Das Pflichtfeld `client` steht dort als `"Auftraggeber offen (Platzhalter)"`. Die Projektdateien verweisen nicht auf `client`, deshalb erscheint der Platzhalter nirgends auf der Website (Build vor und nach der Umstellung byte-gleich, Suche nach „Auftraggeber offen“ in `dist/` ohne Treffer).
+
+| Projekt | Offen |
+| --- | --- |
+| `kein-bock-auf-nazis` | Auftraggeber (Kampagne, Festival oder Agentur?) |
+| `ruhrorter-hafenfest` | Auftraggeber (Veranstalter des Hafenfests) |
+| `statia-oranjestad` | Auftraggeber (z. B. Inselregierung oder Veranstalter des Statia Day) |
+
+Sobald FlyingStars die Namen liefert: Wert in `project-facts.json` ersetzen (im Editor: Projektfakten). Soll der Auftraggeber auch sichtbar werden, zusätzlich `client` mit Verweis `{project, field: "client"}` in den drei Sprachfassungen setzen (Muster: `fruehlingsshow-triple-z`).
+
 Laut Fragebogen sind keine freigegebenen individuellen Kundenstimmen verfügbar. Trustpilot-/Google-Zahlen sind keine autorisierten Testimonials mit Name, Rolle und Foto. Die vorhandenen Presseabbildungen ersetzen weder Zitatfreigaben noch Belege für geschäftliche Wirkung.
 
 ## Erledigte oder bewusst nicht neu markierte Punkte

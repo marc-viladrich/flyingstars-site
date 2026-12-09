@@ -13,14 +13,14 @@
     "project": "nfl-berlin-game",
     "field": "location"
   },
-  "occasion": "firma",
+  "occasion": "unternehmen",
   "drones": {
     "project": "nfl-berlin-game",
     "field": "drones"
   },
   "summary": "Das Hufeisen der Colts über dem Olympiastadion. Sport · Berlin.",
   "cover": {
-    "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl.jpg",
+    "src": "/media/wordpress/7918762312b4b049c7499b005366737a08b465e40cd750af30e414952fdcccd8.jpg",
     "alt": "NFL Berlin Game – Drohnenshow von FlyingStars",
     "width": 1600,
     "height": 900
@@ -39,8 +39,14 @@
     "category": "Sport · Berlin",
     "kicker": "Sport · Berlin · November 2025",
     "titleLines": [
-      {"_key":"k_592fb0357fde7378763c","value":"NFL"},
-      {"_key":"k_70ffee8d1f8b5dd5f710","value":"Berlin Game"}
+      {
+        "_key": "k_592fb0357fde7378763c",
+        "value": "NFL"
+      },
+      {
+        "_key": "k_70ffee8d1f8b5dd5f710",
+        "value": "Berlin Game"
+      }
     ],
     "titleChars": 11,
     "tagline": "Das Hufeisen der Colts über dem Olympiastadion.",
@@ -49,7 +55,7 @@
       "project": "nfl-berlin-game",
       "field": "drones"
     },
-    "heroVideo": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl.mp4",
+    "heroVideo": "/media/video/nfl-v1.mp4",
     "credits": [
       {
         "label": "Kunde",
@@ -108,7 +114,7 @@
         "title": "Ein Team kommt nach Deutschland",
         "text": "Die Show erzählt die Reise der Colts: vom Hufeisen-Logo über die Umrisse von Indiana und ein Flugzeug bis nach Deutschland, dazu die Flaggen der USA und Deutschlands.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/01.jpg",
+          "src": "/media/wordpress/cc83e971c91341ee73592b710fa4fc63ad6c066408a95027c0b0f916303ea67c.jpg",
           "alt": "Das Hufeisen der Colts",
           "caption": "Das Hufeisen der Colts"
         },
@@ -119,7 +125,7 @@
         "title": "Das Olympiastadion als Bühne",
         "text": "Geflogen haben wir über dem Olympiastadion, in dem das Berlin Game stattfand. Das Stadion selbst taucht auch in der Show auf, als Formation aus Drohnen.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/05.jpg",
+          "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",
           "alt": "Das Olympiastadion",
           "caption": "Das Olympiastadion"
         },
@@ -130,7 +136,7 @@
         "title": "Zwei Genehmigungen statt einer",
         "text": "Drohnen in der Nähe eines NFL-Spiels brauchen neben der luftrechtlichen Genehmigung eine eigene Freigabe durch das Security Department der NFL. Beides haben wir übernommen.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/04.jpg",
+          "src": "/media/wordpress/f394c4c1d8de7302ea971cd6541d0b07f6f83cec8c3b0962495adc34fdf8167f.jpg",
           "alt": "Shield über dem Stadion",
           "caption": "Shield über dem Stadion"
         },
@@ -141,7 +147,7 @@
         "title": "Nicht unser erstes NFL-Projekt",
         "text": "Schon im Januar 2024 haben wir mit 250 Drohnen über dem Münchner Olympiasee die Carolina Panthers als Gastgeber des Munich Game angekündigt.",
         "image": {
-          "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/03.jpg",
+          "src": "/media/wordpress/46d4e583b0546760a605e81644fd516bdb633aaf1659c352ad7a6c4cbc68397a.jpg",
           "alt": "Das NFL-Shield",
           "caption": "Das NFL-Shield"
         },
@@ -155,37 +161,37 @@
     },
     "gallery": [
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/01.jpg",
+        "src": "/media/wordpress/cc83e971c91341ee73592b710fa4fc63ad6c066408a95027c0b0f916303ea67c.jpg",
         "alt": "Das Hufeisen der Colts – NFL Berlin Game",
         "caption": "Das Hufeisen der Colts",
         "_key": "k_50c52314d7ad61a8e48a"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/02.jpg",
+        "src": "/media/wordpress/d4e979cc7bb865cd00cc370165851d86ae421b212dcf58ae1e13f180929dca53.jpg",
         "alt": "Berlin Game 2025 – NFL Berlin Game",
         "caption": "Berlin Game 2025",
         "_key": "k_47d2b0fe5017db58e26f"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/03.jpg",
+        "src": "/media/wordpress/46d4e583b0546760a605e81644fd516bdb633aaf1659c352ad7a6c4cbc68397a.jpg",
         "alt": "Das NFL-Shield – NFL Berlin Game",
         "caption": "Das NFL-Shield",
         "_key": "k_4d7b34f1ad2192c30dee"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/04.jpg",
+        "src": "/media/wordpress/f394c4c1d8de7302ea971cd6541d0b07f6f83cec8c3b0962495adc34fdf8167f.jpg",
         "alt": "Shield über dem Stadion – NFL Berlin Game",
         "caption": "Shield über dem Stadion",
         "_key": "k_2ec936e436f29ce28df7"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/05.jpg",
+        "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",
         "alt": "Das Olympiastadion – NFL Berlin Game",
         "caption": "Das Olympiastadion",
         "_key": "k_6bf2223609796ee75f0c"
       },
       {
-        "src": "https://flyingstars-relaunch.vercel.app/media/projekte/nfl/06.jpg",
+        "src": "/media/wordpress/55de99871c0940ad771733aa16fba5eacb98e985432870582bc7324442146744.jpg",
         "alt": "Der Catch – NFL Berlin Game",
         "caption": "Der Catch",
         "_key": "k_00bc659c97c3f8596b55"
@@ -196,18 +202,86 @@
       {
         "title": "Storyboard",
         "items": [
-          {"_key":"k_b98343a07f1612e978f7","value":"Hufeisen"},
-          {"_key":"k_7767fa086e8b3275428d","value":"Berlin-Game-Logo"},
-          {"_key":"k_4487c0625b874d6accc3","value":"Flaggen der USA und Deutschlands"},
-          {"_key":"k_1e3ba7fc633621ca7a6e","value":"Indiana, Flugzeug, Deutschland"},
-          {"_key":"k_c69b4606f504a6454f6e","value":"Olympiastadion"},
-          {"_key":"k_00a985fd856c754e8df2","value":"Anvil Strike"},
-          {"_key":"k_c42badd1f543b3326eda","value":"„For the Shoe“"},
-          {"_key":"k_c8085aebd3f4ceadf81f","value":"NFL-Logo"},
-          {"_key":"k_b5e3b5e81e4e3b943d2a","value":"Football-Spieler"},
-          {"_key":"k_9bc212d261ef243d7c1d","value":"Field Goal"}
+          {
+            "_key": "k_b98343a07f1612e978f7",
+            "value": "Hufeisen"
+          },
+          {
+            "_key": "k_7767fa086e8b3275428d",
+            "value": "Berlin-Game-Logo"
+          },
+          {
+            "_key": "k_4487c0625b874d6accc3",
+            "value": "Flaggen der USA und Deutschlands"
+          },
+          {
+            "_key": "k_1e3ba7fc633621ca7a6e",
+            "value": "Indiana, Flugzeug, Deutschland"
+          },
+          {
+            "_key": "k_c69b4606f504a6454f6e",
+            "value": "Olympiastadion"
+          },
+          {
+            "_key": "k_00a985fd856c754e8df2",
+            "value": "Anvil Strike"
+          },
+          {
+            "_key": "k_c42badd1f543b3326eda",
+            "value": "„For the Shoe“"
+          },
+          {
+            "_key": "k_c8085aebd3f4ceadf81f",
+            "value": "NFL-Logo"
+          },
+          {
+            "_key": "k_b5e3b5e81e4e3b943d2a",
+            "value": "Football-Spieler"
+          },
+          {
+            "_key": "k_9bc212d261ef243d7c1d",
+            "value": "Field Goal"
+          }
         ],
         "_key": "k_6264d68abef4fed6dd26"
+      },
+      {
+        "title": "Showfolge",
+        "items": [
+          {
+            "_key": "k_nfl_archiv_02",
+            "value": "Hufeisen mit Lichtfächer"
+          },
+          {
+            "_key": "k_nfl_archiv_03",
+            "value": "Berlin-Game-Schild"
+          },
+          {
+            "_key": "k_nfl_archiv_04",
+            "value": "Indiana, Flugzeug und Deutschland"
+          },
+          {
+            "_key": "k_nfl_archiv_05",
+            "value": "Olympiastadion"
+          },
+          {
+            "_key": "k_nfl_archiv_06",
+            "value": "Hufeisen auf dem Amboss"
+          },
+          {
+            "_key": "k_nfl_archiv_08",
+            "value": "NFL-Schild"
+          },
+          {
+            "_key": "k_nfl_archiv_09",
+            "value": "Der Spieler fängt den Football"
+          },
+          {
+            "_key": "k_nfl_archiv_10",
+            "value": "Field Goal"
+          }
+        ],
+        "_key": "k_nfl_berlin_showfolge"
       }
     ],
     "press": [],
@@ -215,6 +289,10 @@
     "cta": {
       "title": "Euer Stadion, eure Fans?",
       "text": "Für Vereine, Ligen und Sponsoren planen wir Shows, die im Stadion und auf Social Media funktionieren."
+    },
+    "sequence": {
+      "src": "/media/projekte/nfl/showfolge.json",
+      "text": "Ausschnitte aus der Berliner Show mit gestrafften Übergängen."
     }
   }
 }

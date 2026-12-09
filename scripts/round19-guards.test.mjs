@@ -2,7 +2,7 @@ import {read} from './test-support/read.mjs';
 // Wächter für Runde 19 (Marc, 03.11.2026). Jeder Test hält eine Klasse fest, nicht einen Einzelfall.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import {landingSiteContent} from '../src/content/shared-blocks.mjs';
 
@@ -25,10 +25,13 @@ test('Reiterwechsel auf dem Handy lässt die Scrollposition stehen', () => {
 });
 
 test('Anlässe im Menü: nur Seiten, die es gibt, kein „Unternehmen“ auf die Startseite', () => {
+  // Seit 19.11.2026 aus der zentralen Anlass-Liste (src/content/occasions.json, Wächter: scripts/occasions.test.mjs)
   const nav = JSON.parse(read('src/content/navigation.json')).nav;
-  const occasions = nav.find((item) => item.label === 'base.occasions').children;
-  assert.deepEqual(occasions.map((c) => c.label), ['site.brandsAdvertising', 'site.agencies', 'site.wedding', 'Indoor']);
-  assert.ok(occasions.every((c) => c.href !== '/'), 'Anlass verlinkt auf die Startseite');
+  const item = nav.find((entry) => entry.label === 'base.occasions');
+  assert.equal(item.occasions, true); assert.equal(item.children, undefined, 'zweite Anlass-Liste im Menü');
+  const menu = JSON.parse(read('src/content/occasions.json')).occasions.filter((o) => o.page);
+  assert.deepEqual(menu.map((o) => o.id), ['unternehmen', 'agenturen', 'privat', 'indoor']);
+  assert.ok(menu.every((o) => o.page !== '/' && existsSync(`src/content/pages/${o.page.split('#')[0].replaceAll('/', '')}.yaml`)), 'Menü-Anlass ohne eigene Seite');
 });
 
 test('Jeder horizontale Slider hat Pfeile unter sich, auf allen Breiten', () => {
@@ -51,16 +54,22 @@ test('Zuständigkeiten: jede Aufgabe, die ihr übernehmt, nennt ein Verb', () =>
   }
 });
 
-test('Marken & Werbung hat die Zuständigkeitstabelle wie Hochzeit und Indoor', () => {
-  for (const f of ['drohnenshow-werbung', 'drohnenshow-hochzeit', 'drohnenshow-indoor']) {
-    assert.ok(parse(read(`src/content/pages/${f}.yaml`)).sections.some((s) => s.type === 'landingSite' && landingSiteContent(s,'de').responsibilities?.length), f);
+test('Standortkarte kompakt (17.11.2026): Karte mit Popovern statt Liste und Zuständigkeitstabelle, Logos darunter', () => {
+  const src = read('src/components/landing/LandingSite.astro');
+  assert.doesNotMatch(src, /st-who|<table/, 'Zuständigkeitstabelle ist zurück');
+  assert.match(src, /data-hot=\{h\.zone\}/, 'Tippflächen an den Nummern fehlen');
+  assert.match(src, /e\.key === 'Escape'/, 'Popover muss mit Esc schließen');
+  assert.doesNotMatch(src, /anchor-name|position-anchor/, 'Safari 18 kann kein Anchor Positioning');
+  for (const f of ['index', 'drohnenshow-werbung', 'drohnenshow-hochzeit', 'drohnenshow-indoor']) {
+    const site = parse(read(`src/content/pages/${f}.yaml`)).sections.find((s) => s.type === 'landingSite');
+    assert.ok(site?.quality?.filter((q) => !q.secondary).length >= 2, `${f}: Zulassungs-Logos unter der Karte fehlen`);
   }
 });
 
 test('Zonen-Zeichnung: Farben wie im Datenblatt, Zeigen wählt nur bei echter Mausbewegung', () => {
   const src = read('src/components/landing/LandingSite.astro');
   for (const zone of ['safety', 'operative', 'drones', 'start', 'guests']) assert.match(src, new RegExp(`${zone}: '#[0-9a-f]{6}'`), zone);
-  assert.match(src, /clientX !== last\.x \|\| p\.clientY !== last\.y/, 'Zuklappen unter dem Zeiger wählt sonst die falsche Zone');
+  assert.match(src, /clientX !== last\.x \|\| p\.clientY !== last\.y/, 'Verschiebt sich der Inhalt unter dem Zeiger, wählt Zeigen sonst die falsche Zone');
 });
 
 test('Cookie-Entscheidung in einer kleinen Karte mit Schaltern, kein zweiter Dialog', () => {
@@ -72,7 +81,7 @@ test('Cookie-Entscheidung in einer kleinen Karte mit Schaltern, kein zweiter Dia
 });
 
 test('Beobachtete Reveal-Elemente sind im Startzustand nicht verschoben (sonst misst der Observer die verschobene Box)', () => {
-  const css = ['src/styles/global.css', 'src/styles/facts.css', 'src/styles/media-card.css'].map(read).join('\n');
+  const css = ['src/styles/global.css', 'src/styles/facts.css', 'src/styles/case.css', 'src/styles/media-card.css'].map(read).join('\n');
   // Regeln, die das Element selbst im Zustand „noch nicht drin“ treffen (kein Kind, kein Pseudo-Element danach)
   for (const [, selector, body] of css.matchAll(/([^{}]*:not\(\.is-in\))\s*\{([^}]*)\}/g)) {
     assert.doesNotMatch(body, /transform|translate/, `${selector.trim()} verschiebt das beobachtete Element`);
@@ -86,7 +95,7 @@ test('404: Text ohne ch-Begrenzung, Schriftgrößen in rem', () => {
 });
 
 test('Auto-Raster erzwingen keine Mindestspalte breiter als der Platz (Reflow bei 320 px und großer Schrift)', () => {
-  const files = ['src/styles/global.css', 'src/styles/facts.css', 'src/styles/media-card.css',
+  const files = ['src/styles/global.css', 'src/styles/facts.css', 'src/styles/case.css', 'src/styles/media-card.css',
     ...readdirSync(new URL('../src/components/', import.meta.url), { recursive: true }).filter((f) => f.endsWith('.astro')).map((f) => `src/components/${f}`)];
   for (const f of files) {
     const bad = read(f).match(/repeat\((auto-fit|auto-fill), minmax\((?!min\()[0-9.]+(rem|px|em)/g);

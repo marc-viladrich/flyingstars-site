@@ -65,7 +65,7 @@
     "nl": "Bekijk de showvideo"
   },
   "video.theVideoIsCurrentlyUnavailablePleaseTryAgainLater": {
-    "de": "Das Video ist gerade nicht verfügbar. Bitte versuche es später erneut.",
+    "de": "Das Video ist gerade nicht verfügbar. Bitte versucht es später erneut.",
     "en": "The video is currently unavailable. Please try again later.",
     "nl": "De video is momenteel niet beschikbaar. Probeer het later opnieuw."
   },
@@ -80,19 +80,19 @@
     "nl": "Naar de showconfigurator"
   },
   "configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart": {
-    "de": "das FlyingStars-Logo, das mit mehr Drohnen schärfer wird, ein Herz in 2D, als Tunnel und in 3D, ein QR-Code, eine Rakete, die auf dem Mond landet, und eine große 3D-Maske",
-    "en": "the FlyingStars logo becoming sharper with more drones, a heart in 2D, as a tunnel and in 3D, a QR code, a rocket landing on the moon and a large 3D mask",
-    "nl": "het FlyingStars-logo dat scherper wordt met meer drones, een hart in 2D, als tunnel en in 3D, een QR-code, een raket die op de maan landt en een groot 3D-masker"
+    "de": "das FlyingStars-Logo, das mit mehr Drohnen schärfer wird, ein Herz in 2D, eine Torte in 2D und 3D, die sich zu einer 50 mit Konfetti zusammensetzt, der Bremer Schlüssel in 2D und 3D, das Logo, aus dem ein Handy mit QR-Code wird, die Elbphilharmonie, ein Drehzahlmesser, aus dem ein Sportwagen wird, der Berliner Fernsehturm, ein kleiner Roboter, der zum Greifarm wird und ein Produkt aufs Förderband setzt, und die Maske aus Bokkenrijders, die zum Totenkopf mit Zylinder wird",
+    "en": "the FlyingStars logo becoming sharper with more drones, a heart in 2D, a cake in 2D and 3D that reassembles into a 50 with confetti, the Bremen key in 2D and 3D, the logo turning into a phone with a QR code, the Elbphilharmonie, a rev counter that turns into a sports car, the Berlin TV tower, a little robot turning into a gripper arm that puts a product on a conveyor belt, and the Bokkenrijders mask turning into a skull in a top hat",
+    "nl": "het FlyingStars-logo dat scherper wordt met meer drones, een hart in 2D, een taart in 2D en 3D die zich tot een 50 met confetti vormt, de Bremer sleutel in 2D en 3D, het logo dat een telefoon met QR-code wordt, de Elbphilharmonie, een toerenteller die een sportwagen wordt, de Berlijnse tv-toren, een kleine robot die een grijparm wordt en een product op de lopende band zet, en het Bokkenrijders-masker dat een doodshoofd met hoge hoed wordt"
   },
   "configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb": {
-    "de": "ein Logo, das mit mehr Drohnen schärfer wird, Glühbirne, Spirale, ein QR-Code und eine Rakete, die auf dem Mond landet",
-    "en": "a logo becoming sharper with more drones, a light bulb, a spiral, a QR code and a rocket landing on the moon",
-    "nl": "een logo dat scherper wordt met meer drones, een gloeilamp, een spiraal, een QR-code en een raket die op de maan landt"
+    "de": "ein Logo, das mit mehr Drohnen schärfer wird, ein Drehzahlmesser, aus dem ein Sportwagen wird, eine Glühbirne in 2D und 3D, ein Logo, aus dem ein Handy mit QR-Code wird, und ein Satellit, der einen Lichtimpuls zur Erde sendet",
+    "en": "a logo becoming sharper with more drones, a rev counter that turns into a sports car, a light bulb in 2D and 3D, a logo turning into a phone with a QR code and a satellite sending a pulse of light to Earth",
+    "nl": "een logo dat scherper wordt met meer drones, een toerenteller die een sportwagen wordt, een gloeilamp in 2D en 3D, een logo dat een telefoon met QR-code wordt en een satelliet die een lichtpuls naar de aarde stuurt"
   },
   "configuratorteaser.initialsInsideAHeartAHeartIn2dAsA": {
-    "de": "Initialen im Herz, ein Herz in 2D, als Tunnel und in 3D, Sektgläser, Ringe und ein Antrag",
-    "en": "initials inside a heart, a heart in 2D, as a tunnel and in 3D, champagne glasses, rings and a proposal",
-    "nl": "initialen in een hart, een hart in 2D, als tunnel en in 3D, champagneglazen, ringen en een huwelijksaanzoek"
+    "de": "Initialen, die mit mehr Drohnen schärfer werden, eine Taube, ein Herz, das zum Herztunnel und zu Amors Pfeil wird, Eheringe und ein Solitär in 3D, ein Ring, der seinen Finger findet, anstoßende Sektgläser, eine Hochzeitstorte in 2D und 3D, eine Sektflasche, deren Korken knallt, ein Unendlich-Zeichen, ein Schmetterling, der auf einer Blüte landet und ein Weg durch Rosenbögen zu zwei Ringen",
+    "en": "initials becoming sharper with more drones, a dove, a heart that becomes a heart tunnel and Cupid's arrow, wedding rings and a solitaire in 3D, a ring finding its finger, clinking champagne glasses, a wedding cake in 2D and 3D, a champagne bottle popping its cork, an infinity sign, a butterfly landing on a flower and a path through rose arches to two rings",
+    "nl": "initialen die scherper worden met meer drones, een duif, een hart dat een hartentunnel en de pijl van Amor wordt, trouwringen en een solitair in 3D, een ring die zijn vinger vindt, klinkende champagneglazen, een bruidstaart in 2D en 3D, een champagnefles waarvan de kurk knalt, een oneindigheidsteken, een vlinder die op een bloem landt en een pad door rozenbogen naar twee ringen"
   },
   "configuratorteaser.sampleDroneShowPreviewValue": {
     "de": "Beispiel-Vorschau einer Drohnenshow: {v0}",
@@ -135,9 +135,14 @@
     "nl": "Preview pauzeren"
   },
   "showconfigurator.dragYourLogoHere": {
-    "de": "Dein Logo hier reinziehen",
+    "de": "Euer Logo hier reinziehen",
     "en": "Drag your logo here",
     "nl": "Sleep jullie logo hierheen"
+  },
+  "showconfigurator.tapToChooseYourLogo": {
+    "de": "Hier tippen und euer Logo wählen",
+    "en": "Tap here to choose your logo",
+    "nl": "Tik hier en kies jullie logo"
   },
   "showconfigurator.svgPngOrJpg": {
     "de": "SVG, PNG oder JPG",
@@ -145,7 +150,7 @@
     "nl": "SVG, PNG of JPG"
   },
   "showconfigurator.thePreviewIsCurrentlyUnavailableYouCanStillChooseA": {
-    "de": "Die Vorschau ist gerade nicht verfügbar. Du kannst weiterhin ein Paket wählen und anfragen.",
+    "de": "Die Vorschau ist gerade nicht verfügbar. Ihr könnt weiterhin ein Paket wählen und anfragen.",
     "en": "The preview is currently unavailable. You can still choose a package and send an enquiry.",
     "nl": "De preview is momenteel niet beschikbaar. Jullie kunnen wel een pakket kiezen en een aanvraag sturen."
   },
@@ -200,9 +205,9 @@
     "nl": "Pakket"
   },
   "showconfigurator.yourTextYourLogo": {
-    "de": "Euer Text, euer Logo",
-    "en": "Your text, your logo",
-    "nl": "Jullie tekst, jullie logo"
+    "de": "Euer Text oder Logo",
+    "en": "Your text or logo",
+    "nl": "Jullie tekst of logo"
   },
   "showconfigurator.optional": {
     "de": "(optional)",
@@ -223,6 +228,11 @@
     "de": "Euer Text",
     "en": "Your text",
     "nl": "Jullie tekst"
+  },
+  "showconfigurator.clearText": {
+    "de": "Text entfernen",
+    "en": "Remove text",
+    "nl": "Tekst verwijderen"
   },
   "showconfigurator.removeLogo": {
     "de": "Logo entfernen",
@@ -245,9 +255,9 @@
     "nl": "Initialen"
   },
   "showconfigurator.onlyUploadLogosYouHavePermissionToUseSuchAs": {
-    "de": "Lade nur Logos hoch, die du verwenden darfst, zum Beispiel dein eigenes. Die Datei bleibt in deinem Browser: Wir speichern und übertragen sie nicht.",
-    "en": "Only upload logos you have permission to use, such as your own. The file stays in your browser. We do not store or transfer it.",
-    "nl": "Upload alleen logo's die jullie mogen gebruiken, bijvoorbeeld jullie eigen logo. Het bestand blijft in jullie browser. We slaan het niet op en versturen het niet."
+    "de": "Ladet nur Logos hoch, die ihr verwenden dürft. Die Umrechnung läuft in eurem Browser. Übertragen wird das Logo erst, wenn ihr es mit einer Anfrage absendet.",
+    "en": "Only upload logos you may use. The conversion runs in your browser. The logo is only transferred when you send it with an enquiry.",
+    "nl": "Upload alleen logo’s die jullie mogen gebruiken. De omzetting gebeurt in jullie browser. Het logo wordt pas verstuurd als jullie het met een aanvraag meesturen."
   },
   "showconfigurator.excludingVatAndTravel": {
     "de": "· netto zzgl. Anfahrt",
@@ -270,7 +280,7 @@
     "nl": "Aanvragen"
   },
   "showconfigurator.theShowConfiguratorRequiresJavascriptFindOurPackagesAndPrices": {
-    "de": "Der Show-Konfigurator benötigt JavaScript. Die Pakete mit Preisen findest du unter",
+    "de": "Der Show-Konfigurator benötigt JavaScript. Die Pakete mit Preisen findet ihr unter",
     "en": "The show configurator requires JavaScript. Find our packages and prices under",
     "nl": "De showconfigurator heeft JavaScript nodig. Onze pakketten en prijzen staan onder"
   },
@@ -288,6 +298,11 @@
     "de": "Video anhalten",
     "en": "Pause video",
     "nl": "Video pauzeren"
+  },
+  "landinghero.weddingShowLabel": {
+    "de": "Drohnenformationen zur Hochzeit: ein Herz in 2D, das zum Herztunnel in 3D wird, eine Taube, ein Ring, der auf den Ringfinger gleitet, eine Sektflasche, deren Korken knallt, eine Hochzeitstorte in 2D und 3D, eine Pralinenschachtel, deren Pralinen zu einem Herz werden, ein Paar beim ersten Tanz, Sektgläser in 2D und 3D und eine Lichtkugel mit goldenem Herz",
+    "en": "Wedding drone formations: a heart in 2D that becomes a 3D tunnel of hearts, a dove, a ring gliding onto the ring finger, a champagne bottle popping its cork, a wedding cake in 2D and 3D, a box of chocolates whose pralines become a heart, a couple's first dance, champagne glasses in 2D and 3D and a sphere of light with a golden heart",
+    "nl": "Droneformaties voor een bruiloft: een hart in 2D dat een hartentunnel in 3D wordt, een duif, een ring die om de ringvinger glijdt, een champagnefles waarvan de kurk knalt, een bruidstaart in 2D en 3D, een bonbondoos waarvan de bonbons een hart worden, een paar bij de eerste dans, champagneglazen in 2D en 3D en een lichtbol met een gouden hart"
   },
   "landingprice.excludingVatForValueDronesPlusTravel": {
     "de": "netto für {v0} Drohnen, zzgl. Anfahrt",
@@ -344,6 +359,11 @@
     "en": "Choose the extras you'd like. They go straight into your enquiry. We'll include the price in your quote.",
     "nl": "Kies wat jullie willen toevoegen. Het komt direct in jullie aanvraag, de prijs staat in onze offerte."
   },
+  "steps.foundersReply": {
+    "de": "Wir ({names}) antworten euch innerhalb von 48 Stunden.",
+    "en": "We ({names}) will reply within 48 hours.",
+    "nl": "Wij ({names}) antwoorden jullie binnen 48 uur."
+  },
   "extras.addedToEnquiry": {
     "de": "In der Anfrage",
     "en": "Added to enquiry",
@@ -399,6 +419,181 @@
     "en": "Pause animation",
     "nl": "Animatie pauzeren"
   },
+  "casestudy.seqDescriptionShow": {
+    "de": "Die Show als Animation aus den Originaldaten der Drohnen, {n} Bilder nacheinander: {list}.",
+    "en": "The show as an animation from the drones' original flight data, {n} pictures in sequence: {list}.",
+    "nl": "De show als animatie uit de originele vluchtgegevens van de drones, {n} beelden na elkaar: {list}."
+  },
+  "casestudy.seqDescriptionFilm": {
+    "de": "Die Show als Animation, nachgebaut aus dem Showfilm, {n} Bilder nacheinander: {list}.",
+    "en": "The show as an animation, rebuilt from the show film, {n} pictures in sequence: {list}.",
+    "nl": "De show als animatie, nagebouwd uit de showfilm, {n} beelden na elkaar: {list}."
+  },
+  "mail.confirm.subject": {
+    "de": "Eure Anfrage bei FlyingStars",
+    "en": "Your enquiry with FlyingStars",
+    "nl": "Jullie aanvraag bij FlyingStars"
+  },
+  "mail.confirm.preheader": {
+    "de": "Danke! Wir melden uns innerhalb von maximal 48 Stunden bei euch zurück.",
+    "en": "Thank you! We will get back to you within 48 hours at the latest.",
+    "nl": "Bedankt! We nemen binnen uiterlijk 48 uur contact met jullie op."
+  },
+  "mail.confirm.kicker": {
+    "de": "Eure Anfrage",
+    "en": "Your enquiry",
+    "nl": "Jullie aanvraag"
+  },
+  "mail.confirm.headline": {
+    "de": "Chopper freut sich darauf, euch *kennenzulernen*!",
+    "en": "Chopper is looking forward to *meeting you*!",
+    "nl": "Chopper kijkt ernaar uit om jullie te *leren kennen*!"
+  },
+  "mail.confirm.chopperAlt": {
+    "de": "Chopper, unser Bürohund, als Drohnenformation mit Propeller",
+    "en": "Chopper, our office dog, as a drone formation with a propeller",
+    "nl": "Chopper, onze kantoorhond, als droneformatie met propeller"
+  },
+  "mail.confirm.greeting": {
+    "de": "Hallo {name}, danke für eure Anfrage!",
+    "en": "Hi {name}, thank you for your enquiry!",
+    "nl": "Hallo {name}, bedankt voor jullie aanvraag!"
+  },
+  "mail.confirm.greetingNoName": {
+    "de": "Danke für eure Anfrage!",
+    "en": "Thank you for your enquiry!",
+    "nl": "Bedankt voor jullie aanvraag!"
+  },
+  "mail.confirm.text": {
+    "de": "Wir haben sie erhalten und melden uns innerhalb von maximal 48 Stunden bei euch zurück.",
+    "en": "We've received it and will get back to you within 48 hours at the latest.",
+    "nl": "We hebben hem ontvangen en nemen binnen uiterlijk 48 uur contact met jullie op."
+  },
+  "mail.confirm.summary": {
+    "de": "Das habt ihr uns geschickt",
+    "en": "What you sent us",
+    "nl": "Dit hebben jullie ons gestuurd"
+  },
+  "mail.confirm.occasion": {
+    "de": "Anlass",
+    "en": "Occasion",
+    "nl": "Gelegenheid"
+  },
+  "mail.confirm.date": {
+    "de": "Datum",
+    "en": "Date",
+    "nl": "Datum"
+  },
+  "mail.confirm.dateOpen": {
+    "de": "noch offen",
+    "en": "not fixed yet",
+    "nl": "nog open"
+  },
+  "mail.confirm.show": {
+    "de": "Show",
+    "en": "Show",
+    "nl": "Show"
+  },
+  "mail.confirm.drones": {
+    "de": "{n} Drohnen",
+    "en": "{n} drones",
+    "nl": "{n} drones"
+  },
+  "mail.confirm.budget": {
+    "de": "Budget",
+    "en": "Budget",
+    "nl": "Budget"
+  },
+  "mail.confirm.extras": {
+    "de": "Extras",
+    "en": "Extras",
+    "nl": "Extra's"
+  },
+  "mail.confirm.name": {
+    "de": "Name",
+    "en": "Name",
+    "nl": "Naam"
+  },
+  "mail.confirm.email": {
+    "de": "E-Mail",
+    "en": "Email",
+    "nl": "E-mail"
+  },
+  "mail.confirm.phone": {
+    "de": "Telefon",
+    "en": "Phone",
+    "nl": "Telefoon"
+  },
+  "mail.confirm.company": {
+    "de": "Firma",
+    "en": "Company",
+    "nl": "Bedrijf"
+  },
+  "mail.confirm.place": {
+    "de": "Ort",
+    "en": "Location",
+    "nl": "Locatie"
+  },
+  "mail.confirm.logo": {
+    "de": "Logo",
+    "en": "Logo",
+    "nl": "Logo"
+  },
+  "mail.confirm.message": {
+    "de": "Eure Nachricht",
+    "en": "Your message",
+    "nl": "Jullie bericht"
+  },
+  "mail.confirm.guideValue": {
+    "de": "Richtwert",
+    "en": "indicative",
+    "nl": "indicatief"
+  },
+  "mail.confirm.until": {
+    "de": "Bis wir uns melden",
+    "en": "Until we get back to you",
+    "nl": "Tot we contact opnemen"
+  },
+  "mail.confirm.callQ": {
+    "de": "Lieber gleich sprechen?",
+    "en": "Rather talk right away?",
+    "nl": "Liever meteen praten?"
+  },
+  "mail.confirm.callLink": {
+    "de": "Termin für ein Videogespräch wählen",
+    "en": "Pick a time for a video call",
+    "nl": "Kies een moment voor een videogesprek"
+  },
+  "mail.confirm.refsQ": {
+    "de": "Lust auf Inspiration?",
+    "en": "Looking for inspiration?",
+    "nl": "Zin in inspiratie?"
+  },
+  "mail.confirm.refsLink": {
+    "de": "Shows ansehen, die wir schon geflogen sind",
+    "en": "See shows we've already flown",
+    "nl": "Bekijk shows die we al hebben gevlogen"
+  },
+  "mail.confirm.questions": {
+    "de": "Fragen oder etwas vergessen? Antwortet einfach auf diese Mail oder ruft uns an:",
+    "en": "Questions, or forgot something? Just reply to this email or give us a call:",
+    "nl": "Vragen of iets vergeten? Beantwoord gewoon deze mail of bel ons:"
+  },
+  "mail.confirm.imprint": {
+    "de": "Impressum",
+    "en": "Legal notice",
+    "nl": "Colofon"
+  },
+  "mail.confirm.privacy": {
+    "de": "Datenschutz",
+    "en": "Privacy",
+    "nl": "Privacy"
+  },
+  "mail.confirm.why": {
+    "de": "Ihr bekommt diese Mail, weil auf {site} mit dieser Adresse eine Anfrage gestellt wurde. Wart ihr das nicht? Dann könnt ihr sie einfach ignorieren.",
+    "en": "You're receiving this email because an enquiry was made on {site} with this address. Wasn't you? Then you can simply ignore it.",
+    "nl": "Jullie ontvangen deze mail omdat er op {site} met dit adres een aanvraag is gedaan. Waren jullie dat niet? Dan kunnen jullie hem gewoon negeren."
+  },
   "casestudy.theShowIn": {
     "de": "Die Show in",
     "en": "The show in",
@@ -429,6 +624,26 @@
     "en": "{v0} drones",
     "nl": "{v0} drones"
   },
+  "case.filmHeading": {
+    "de": "Der Showfilm.",
+    "en": "The show film.",
+    "nl": "De showfilm."
+  },
+  "case.clipHeading": {
+    "de": "Die Show im Video.",
+    "en": "The show on video.",
+    "nl": "De show op video."
+  },
+  "youtube.play": {
+    "de": "Video abspielen",
+    "en": "Play video",
+    "nl": "Video afspelen"
+  },
+  "youtube.note": {
+    "de": "Mit dem Klick lädt YouTube das Video im erweiterten Datenschutzmodus. Dabei werden Daten an Google übertragen.",
+    "en": "Clicking loads the video from YouTube in privacy-enhanced mode. Data is transferred to Google in the process.",
+    "nl": "Met de klik laadt YouTube de video in de privacyvriendelijke modus. Daarbij worden gegevens naar Google verzonden."
+  },
   "case.valueDronesValue": {
     "de": "{v0} Drohnen {v1}",
     "en": "{v0} drones {v1}",
@@ -444,35 +659,30 @@
     "en": "Resume animation",
     "nl": "Animatie hervatten"
   },
+  "case.hintMouse": {
+    "de": "Fahrt mit der Maus hindurch.",
+    "en": "Move your mouse through them.",
+    "nl": "Beweeg de muis erdoorheen."
+  },
+  "case.hintTouch": {
+    "de": "Fahrt mit dem Finger hindurch.",
+    "en": "Run a finger through them.",
+    "nl": "Beweeg een vinger erdoorheen."
+  },
+  "case.hintHeadMouse": {
+    "de": "Bewegt die Maus, er schaut euch hinterher.",
+    "en": "Move your mouse and he'll follow you with his eyes.",
+    "nl": "Beweeg de muis, hij kijkt jullie na."
+  },
+  "case.hintHeadTouch": {
+    "de": "Tippt auf die Formation, er schaut euch hinterher.",
+    "en": "Tap the formation and he'll follow you with his eyes.",
+    "nl": "Tik op de formatie, hij kijkt jullie na."
+  },
   "comparison.valueChooseATechnology": {
     "de": "{v0}: Technik wählen",
     "en": "{v0}: choose a technology",
     "nl": "{v0}: kies een techniek"
-  },
-  "contactform.corporateEvent": {
-    "de": "Firmenevent",
-    "en": "Corporate event",
-    "nl": "Bedrijfsevenement"
-  },
-  "contactform.cityFestival": {
-    "de": "Stadt & Festival",
-    "en": "City & festival",
-    "nl": "Stad & festival"
-  },
-  "contactform.agency": {
-    "de": "Agentur",
-    "en": "Agency",
-    "nl": "Bureau"
-  },
-  "contactform.weddingPrivate": {
-    "de": "Hochzeit & Privat",
-    "en": "Wedding & private",
-    "nl": "Bruiloft & privé"
-  },
-  "contactform.other": {
-    "de": "Sonstiges",
-    "en": "Other",
-    "nl": "Anders"
   },
   "contactform.3dInMotion": {
     "de": "3D in Bewegung",
@@ -484,28 +694,18 @@
     "en": "Not sure yet",
     "nl": "Dat weten we nog niet"
   },
-  "contactform.recommendation": {
-    "de": "Empfehlung",
-    "en": "Recommendation",
-    "nl": "Aanbeveling"
-  },
-  "contactform.sawAShow": {
-    "de": "Eine Show gesehen",
-    "en": "Saw a show",
-    "nl": "Een show gezien"
-  },
   "contactform.1YourShow": {
-    "de": "1 Deine Show",
-    "en": "1 Your show",
-    "nl": "1 Jullie show"
+    "de": "1. Eure Show",
+    "en": "1. Your show",
+    "nl": "1. Jullie show"
   },
   "contactform.2AboutYou": {
-    "de": "2 Du",
-    "en": "2 About you",
-    "nl": "2 Over jullie"
+    "de": "2. Über euch",
+    "en": "2. About you",
+    "nl": "2. Over jullie"
   },
   "contactform.step1Of2YourShow": {
-    "de": "Schritt 1 von 2: Deine Show",
+    "de": "Schritt 1 von 2: Eure Show",
     "en": "Step 1 of 2: Your show",
     "nl": "Stap 1 van 2: Jullie show"
   },
@@ -525,9 +725,9 @@
     "nl": "Waar vindt de show plaats? Een plaats of postcode is voldoende."
   },
   "contactform.townOrPostcodePlusCountryForShowsAbroad": {
-    "de": "Ort oder PLZ, bei Shows im Ausland mit Land",
-    "en": "Town or postcode, plus country for shows abroad",
-    "nl": "Plaats of postcode, met het land bij shows in het buitenland"
+    "de": "Adresse, Ort oder PLZ, bei Shows im Ausland mit Land",
+    "en": "Address, town or postcode, plus country for shows abroad",
+    "nl": "Adres, plaats of postcode, met het land bij shows in het buitenland"
   },
   "contactform.whenShouldItFly": {
     "de": "Wann soll sie fliegen?",
@@ -549,6 +749,21 @@
     "en": "Which package?",
     "nl": "Welk pakket?"
   },
+  "contactform.drones": {
+    "de": "Anzahl Drohnen",
+    "en": "Number of drones",
+    "nl": "Aantal drones"
+  },
+  "contactform.dronesRange": {
+    "de": "Bitte eine Zahl zwischen {min} und {max} angeben.",
+    "en": "Please enter a number between {min} and {max}.",
+    "nl": "Vul een getal tussen {min} en {max} in."
+  },
+  "contactform.budget": {
+    "de": "Budget",
+    "en": "Budget",
+    "nl": "Budget"
+  },
   "contactform.optional": {
     "de": "optional",
     "en": "optional",
@@ -565,22 +780,22 @@
     "nl": "Verder"
   },
   "contactform.step2Of2AboutYou": {
-    "de": "Schritt 2 von 2: Du",
+    "de": "Schritt 2 von 2: Über euch",
     "en": "Step 2 of 2: About you",
     "nl": "Stap 2 van 2: Over jullie"
   },
   "contactform.yourName": {
-    "de": "Dein Name",
+    "de": "Euer Name",
     "en": "Your name",
     "nl": "Jullie naam"
   },
   "contactform.whatShouldWeCallYou": {
-    "de": "Wie dürfen wir dich ansprechen?",
+    "de": "Wie dürfen wir euch ansprechen?",
     "en": "What should we call you?",
     "nl": "Hoe mogen we jullie aanspreken?"
   },
   "contactform.yourEmailAddress": {
-    "de": "Deine E-Mail-Adresse",
+    "de": "Eure E-Mail-Adresse",
     "en": "Your email address",
     "nl": "Jullie e-mailadres"
   },
@@ -590,12 +805,12 @@
     "nl": "Waar mogen we antwoorden?"
   },
   "contactform.yourPhoneNumber": {
-    "de": "Deine Telefonnummer",
+    "de": "Eure Telefonnummer",
     "en": "Your phone number",
     "nl": "Jullie telefoonnummer"
   },
   "contactform.forACallBackIfYouDLike": {
-    "de": "Für einen Rückruf, wenn du magst",
+    "de": "Für einen Rückruf, wenn ihr mögt",
     "en": "For a call back, if you'd like",
     "nl": "Voor een terugbelverzoek, als jullie dat willen"
   },
@@ -604,23 +819,13 @@
     "en": "Company or organisation",
     "nl": "Bedrijf of organisatie"
   },
-  "contactform.howDidYouHearAboutUs": {
-    "de": "Wie hast du von uns erfahren?",
-    "en": "How did you hear about us?",
-    "nl": "Hoe hebben jullie ons gevonden?"
-  },
-  "contactform.pleaseSelect": {
-    "de": "Bitte wählen",
-    "en": "Please select",
-    "nl": "Maak een keuze"
-  },
   "contactform.anythingElseYouDLikeToTellUs": {
-    "de": "Möchtest du uns noch etwas mitteilen?",
+    "de": "Möchtet ihr uns noch etwas mitteilen?",
     "en": "Anything else you'd like to tell us?",
     "nl": "Willen jullie ons nog iets vertellen?"
   },
   "contactform.bySubmittingYouAgreeThatWeMayUseYourDetails": {
-    "de": "Mit dem Absenden werden deine Angaben zur Bearbeitung der Anfrage verwendet. Mehr dazu in der",
+    "de": "Mit dem Absenden werden eure Angaben zur Bearbeitung der Anfrage verwendet. Mehr dazu in der",
     "en": "By submitting, you agree that we may use your details to handle your enquiry. Read more in our",
     "nl": "We gebruiken jullie gegevens om de aanvraag te behandelen. Lees meer in onze"
   },
@@ -964,6 +1169,16 @@
     "en": "Close menu",
     "nl": "Menu sluiten"
   },
+  "base.submenu": {
+    "de": "Untermenü {label}",
+    "en": "{label} submenu",
+    "nl": "Submenu {label}"
+  },
+  "base.submenuOverview": {
+    "de": "Übersicht",
+    "en": "Overview",
+    "nl": "Overzicht"
+  },
   "base.mobileNavigation": {
     "de": "Mobile Navigation",
     "en": "Mobile navigation",
@@ -1030,24 +1245,14 @@
     "nl": "Deze pagina bestaat niet. Chopper helpt jullie verder."
   },
   "site.droneShowsForBusinessesCitiesFestivalsAndWeddingsDesignPermits": {
-    "de": "Drohnenshows für Unternehmen, Städte, Festivals und Hochzeiten. Motive, Genehmigung und eigene Flotte aus einer Hand.",
-    "en": "Drone shows for businesses, cities, festivals and weddings. Design, permits and our own fleet from one team.",
-    "nl": "Droneshows voor bedrijven, steden, festivals en bruiloften. Ontwerp, vergunning en eigen vloot vanuit één team."
+    "de": "FlyingStars ist ein Anbieter individueller Drohnenshows in Deutschland und weltweit. Seit 2021 sind wir über 150 Shows geflogen, unter anderem für VW, REWE und die Deutsche Umwelthilfe.",
+    "en": "FlyingStars is a provider of bespoke drone shows in Germany and worldwide. Since 2021 we have flown more than 150 shows, for clients including VW, REWE and Deutsche Umwelthilfe.",
+    "nl": "FlyingStars is een aanbieder van droneshows op maat in Duitsland en wereldwijd. Sinds 2021 hebben we meer dan 150 shows gevlogen, onder meer voor VW, REWE en de Deutsche Umwelthilfe."
   },
   "site.businesses": {
     "de": "Unternehmen",
     "en": "Businesses",
     "nl": "Bedrijven"
-  },
-  "site.brandsAdvertising": {
-    "de": "Marken & Werbung",
-    "en": "Brands & advertising",
-    "nl": "Merken & reclame"
-  },
-  "site.agencies": {
-    "de": "Agenturen",
-    "en": "Agencies",
-    "nl": "Bureaus"
   },
   "site.wedding": {
     "de": "Hochzeit",
@@ -1315,9 +1520,9 @@
     "nl": "Meerdere feedbackrondes"
   },
   "packageDetails.showVideoRawFootage": {
-    "de": "Video der Show (Rohaufnahmen)",
-    "en": "Show video, raw footage",
-    "nl": "Video van de show, ruwe beelden"
+    "de": "Foto- & Videomaterial der Show",
+    "en": "Photo & video footage of the show",
+    "nl": "Foto- en videomateriaal van de show"
   },
   "packageDetails.advanceSiteVisitOnRequest": {
     "de": "Auf Wunsch Vor-Ort-Termin vorab",
@@ -1510,19 +1715,19 @@
     "nl": "Toeslag naar werkzaamheden"
   },
   "packageDetails.rawFootage": {
-    "de": "Rohaufnahmen",
-    "en": "Raw footage",
-    "nl": "Ruwe beelden"
+    "de": "Foto- & Videomaterial",
+    "en": "Photo & video footage",
+    "nl": "Foto- en videomateriaal"
   },
   "packageDetails.rawFootageFilmedByCameraDrone": {
-    "de": "Rohaufnahmen mit Kameradrohne",
-    "en": "Raw footage filmed by camera drone",
-    "nl": "Ruwe opnamen met cameradrone"
+    "de": "Ungeschnittenes Foto- & Videomaterial",
+    "en": "Uncut photo & video footage",
+    "nl": "Ongemonteerd foto- en videomateriaal"
   },
   "packageDetails.footageForYourAftermovieAndSocialMedia": {
-    "de": "Material für Aftermovie und Social Media.",
-    "en": "Footage for your aftermovie and social media.",
-    "nl": "Beelden voor de aftermovie en social media."
+    "de": "Ungeschnittene Aufnahmen von Kameradrohne und Bodenkameras, Material für euer Aftermovie und Social Media.",
+    "en": "Uncut footage from a camera drone and ground cameras, material for your aftermovie and social media.",
+    "nl": "Ongemonteerde opnamen van een cameradrone en grondcamera’s, materiaal voor jullie aftermovie en social media."
   },
   "packageDetails.900IncludedInOdyssey": {
     "de": "{filmPrice}, bei {filmIncluded} inklusive",
@@ -1568,6 +1773,21 @@
     "de": "Schweiz",
     "en": "Switzerland",
     "nl": "Zwitserland"
+  },
+  "packageDetails.international": {
+    "de": "Außerhalb Europas",
+    "en": "Outside Europe",
+    "nl": "Buiten Europa"
+  },
+  "packageDetails.showsOutsideTheEu": {
+    "de": "Shows außerhalb Europas",
+    "en": "Shows outside Europe",
+    "nl": "Shows buiten Europa"
+  },
+  "packageDetails.permitsAndCustomsNonEu": {
+    "de": "Anreise, Genehmigungen und Zoll für unsere Flotte bei Shows außerhalb Europas.",
+    "en": "Travel, permits and customs for our fleet at shows outside Europe.",
+    "nl": "Reis, vergunningen en douane voor onze vloot bij shows buiten Europa."
   },
   "packageDetails.showsInSwitzerland": {
     "de": "Shows in der Schweiz",
@@ -1648,6 +1868,21 @@
     "de": "Aus dem Orbit landet die Rakete auf dem Mond, die Flagge weht",
     "en": "The rocket leaves orbit and lands on the moon, a flag flies",
     "nl": "De raket verlaat de baan en landt op de maan, de vlag wappert"
+  },
+  "showConfigurator.rocketStagesSeparate": {
+    "de": "Die Rakete startet, Booster und Unterstufe fallen ab",
+    "en": "The rocket lifts off, boosters and lower stage fall away",
+    "nl": "De raket stijgt op, boosters en onderste trap vallen af"
+  },
+  "showConfigurator.rocket3dStagesSeparate": {
+    "de": "Die Rakete als Körper startet, die Stufen trennen sich",
+    "en": "The rocket in 3D lifts off, its stages separate",
+    "nl": "De raket in 3D stijgt op, de trappen scheiden zich"
+  },
+  "showConfigurator.rocketBecomesSatellite": {
+    "de": "Start und Stufentrennung, die Oberstufe wird zum Satelliten",
+    "en": "Lift-off and stage separation, the upper stage becomes a satellite",
+    "nl": "Lancering en trapscheiding, de bovenste trap wordt een satelliet"
   },
   "showConfigurator.exampleLogoWithLightSkating": {
     "de": "Beispiel-Logo mit Lichtlauf",
@@ -1809,6 +2044,66 @@
     "en": "Dive",
     "nl": "Duik"
   },
+  "showConfigurator.motif.shot": {
+    "de": "Torschuss",
+    "en": "Shot on goal",
+    "nl": "Schot op doel"
+  },
+  "showConfigurator.motif.jump": {
+    "de": "Sprung",
+    "en": "Jump",
+    "nl": "Sprong"
+  },
+  "showConfigurator.motif.kolibriScene": {
+    "de": "Kolibri im Flug",
+    "en": "Hummingbird in flight",
+    "nl": "Kolibrie in vlucht"
+  },
+  "showConfigurator.motif.delfinScene": {
+    "de": "Delfinsprung",
+    "en": "Dolphin leap",
+    "nl": "Dolfijnsprong"
+  },
+  "showConfigurator.motif.falterScene": {
+    "de": "Falterflug",
+    "en": "Butterfly flight",
+    "nl": "Vlindervlucht"
+  },
+  "showConfigurator.motif.lotusScene": {
+    "de": "Blütentanz",
+    "en": "Blossom dance",
+    "nl": "Bloesemdans"
+  },
+  "showConfigurator.motif.riesenradScene": {
+    "de": "Gondelrunde",
+    "en": "Gondola ride",
+    "nl": "Gondelrit"
+  },
+  "showConfigurator.motif.tanzScene": {
+    "de": "Pirouette",
+    "en": "Pirouette",
+    "nl": "Pirouette"
+  },
+  "showConfigurator.motif.herzScene": {
+    "de": "Herztunnel",
+    "en": "Heart tunnel",
+    "nl": "Hartentunnel"
+  },
+  "showConfigurator.motif.vorhangScene": {
+    "de": "Vorhang auf",
+    "en": "Curtain up",
+    "nl": "Doek op"
+  },
+  "showConfigurator.motif.feuerwerkScene": {
+    "de": "Lichtsterne",
+    "en": "Stars of light",
+    "nl": "Lichtsterren"
+  },
+  "preise.artForMotif": {
+    "de": "{motif} gibt es als {art}",
+    "en": "{motif} comes as a {art}",
+    "nl": "{motif} bestaat als {art}"
+  },
   "showConfigurator.theJumperDipsInTheWaterMovesInRings": {
     "de": "Der Springer taucht ein, das Wasser bewegt sich in Ringen",
     "en": "The diver enters the water, ripples spread",
@@ -1938,6 +2233,221 @@
     "de": "Ein Drache steigt auf, kreist und speit ein Feuerwerk",
     "en": "A dragon rises, circles and breathes fireworks",
     "nl": "Een draak stijgt op, cirkelt en spuwt vuurwerk"
+  },
+  "showConfigurator.showclip.equalizer": {
+    "de": "Equalizer",
+    "en": "Equalizer",
+    "nl": "Equalizer"
+  },
+  "showConfigurator.showclip.equalizer2d": {
+    "de": "Ein Equalizer aus Licht, die Balken springen im Takt",
+    "en": "An equalizer made of light, its bars jump to the beat",
+    "nl": "Een equalizer van licht, de balken springen op de maat"
+  },
+  "showConfigurator.showclip.equalizer3d": {
+    "de": "Der Equalizer in 3D, die Balken springen im Takt",
+    "en": "The equalizer in 3D, its bars jump to the beat",
+    "nl": "De equalizer in 3D, de balken springen op de maat"
+  },
+  "showConfigurator.showclip.equalizerStory": {
+    "de": "Die Musik wird sichtbar: Balken im Takt, ein Lichtpuls läuft darüber",
+    "en": "The music becomes visible: bars on the beat, a pulse of light runs across",
+    "nl": "De muziek wordt zichtbaar: balken op de maat, een lichtpuls loopt erover"
+  },
+  "showConfigurator.showclip.dragonCaption": {
+    "de": "Ein Drache windet sich in 3D durch den Himmel",
+    "en": "A dragon winds its way through the sky in 3D",
+    "nl": "Een draak kronkelt in 3D door de lucht"
+  },
+  "showConfigurator.showclip.dino": {
+    "de": "Dinosaurier",
+    "en": "Dinosaur",
+    "nl": "Dinosaurus"
+  },
+  "showConfigurator.showclip.dinoCaption": {
+    "de": "Ein Dinosaurierkopf reißt das Maul auf",
+    "en": "A dinosaur head opens its jaws wide",
+    "nl": "Een dinosauruskop spert zijn bek open"
+  },
+  "showConfigurator.showclip.owl": {
+    "de": "Eulenaugen",
+    "en": "Owl eyes",
+    "nl": "Uilenogen"
+  },
+  "showConfigurator.showclip.owlCaption": {
+    "de": "Eulenaugen leuchten auf, das Gesicht folgt",
+    "en": "Owl eyes light up, then the face appears",
+    "nl": "Uilenogen lichten op, het gezicht volgt"
+  },
+  "showConfigurator.showclip.jellyfish": {
+    "de": "Quallen",
+    "en": "Jellyfish",
+    "nl": "Kwallen"
+  },
+  "showConfigurator.showclip.jellyfishCaption": {
+    "de": "Zwei Quallen schweben durch den Nachthimmel",
+    "en": "Two jellyfish drift through the night sky",
+    "nl": "Twee kwallen zweven door de nachtlucht"
+  },
+  "showConfigurator.showclip.ledWall": {
+    "de": "LED-Wand",
+    "en": "LED wall",
+    "nl": "LED-wand"
+  },
+  "showConfigurator.showclip.ledWallCaption": {
+    "de": "Die Drohnen stehen als Raster und werden zum Bildschirm: Farbflächen, dann ein Gesicht",
+    "en": "The drones hold a grid and become a screen: colour fields, then a face",
+    "nl": "De drones staan als raster en worden een scherm: kleurvlakken, dan een gezicht"
+  },
+  "showConfigurator.showclip.tiger": {
+    "de": "Tigeraugen",
+    "en": "Tiger eyes",
+    "nl": "Tijgerogen"
+  },
+  "showConfigurator.showclip.tigerCaption": {
+    "de": "Tigeraugen öffnen sich, Licht zeichnet das Gesicht",
+    "en": "Tiger eyes open, light draws the face",
+    "nl": "Tijgerogen gaan open, licht tekent het gezicht"
+  },
+  "showConfigurator.showclip.portraits": {
+    "de": "Porträts",
+    "en": "Portraits",
+    "nl": "Portretten"
+  },
+  "showConfigurator.showclip.portraitsCaption": {
+    "de": "Zwei Porträts als Lichtbild, gezeichnet nur mit Helligkeit",
+    "en": "Two portraits in light, drawn with brightness alone",
+    "nl": "Twee portretten in licht, alleen met helderheid getekend"
+  },
+  "showConfigurator.showclip.rider": {
+    "de": "Reiter",
+    "en": "Rider",
+    "nl": "Ruiter"
+  },
+  "showConfigurator.showclip.riderCaption": {
+    "de": "Ein Kapuzenreiter aus unserer Bokkenrijders-Show",
+    "en": "A hooded rider from our Bokkenrijders show",
+    "nl": "Een ruiter met kap uit onze Bokkenrijders-show"
+  },
+  "showConfigurator.showclip.flames": {
+    "de": "Flammen",
+    "en": "Flames",
+    "nl": "Vlammen"
+  },
+  "showConfigurator.showclip.flamesCaption": {
+    "de": "Flammen lodern über die ganze Breite",
+    "en": "Flames blaze across the whole sky",
+    "nl": "Vlammen laaien over de hele breedte"
+  },
+  "showConfigurator.showclip.moon": {
+    "de": "Mond und Sterne",
+    "en": "Moon and stars",
+    "nl": "Maan en sterren"
+  },
+  "showConfigurator.showclip.moonCaption": {
+    "de": "Eine Mondsichel, um sie funkeln Sterne",
+    "en": "A crescent moon with stars twinkling around it",
+    "nl": "Een maansikkel met fonkelende sterren eromheen"
+  },
+  "showConfigurator.dragonRiseCaption": {
+    "de": "Ein Drache steigt in 3D auf, die Flügel schlagen",
+    "en": "A dragon rises in 3D, its wings beating",
+    "nl": "Een draak stijgt op in 3D, de vleugels slaan"
+  },
+  "showConfigurator.dragonHeadCaption": {
+    "de": "Ein aztekischer Drachenkopf dreht sich zu euch und speit Feuer",
+    "en": "An Aztec dragon head turns to you and breathes fire",
+    "nl": "Een Azteekse drakenkop draait zich naar jullie toe en spuwt vuur"
+  },
+  "showConfigurator.firstDance": {
+    "de": "Erster Tanz",
+    "en": "First dance",
+    "nl": "Eerste dans"
+  },
+  "showConfigurator.firstDance3dCaption": {
+    "de": "Das Brautpaar dreht sich im Walzer auf dem Parkett, das Kleid schwingt mit",
+    "en": "The couple turns in a waltz on the dance floor, the dress swirling with them",
+    "nl": "Het bruidspaar draait in een wals op de dansvloer, de jurk zwiert mee"
+  },
+  "showConfigurator.firstDanceStoryCaption": {
+    "de": "Das Brautpaar betritt die Tanzfläche, tanzt Walzer und endet im Dip, rundherum gehen die Lichter an",
+    "en": "The couple steps onto the dance floor, waltzes and ends in a dip as the lights come on all around",
+    "nl": "Het bruidspaar betreedt de dansvloer, walst en eindigt in een dip terwijl rondom de lichtjes aangaan"
+  },
+  "showConfigurator.satellite": {
+    "de": "Satellit",
+    "en": "Satellite",
+    "nl": "Satelliet"
+  },
+  "showConfigurator.satellite3dCaption": {
+    "de": "Ein Satellit in 3D klappt seine Solarflügel aus und dreht sie zur Sonne",
+    "en": "A satellite in 3D unfolds its solar wings and turns them to the sun",
+    "nl": "Een satelliet in 3D klapt zijn zonnevleugels uit en draait ze naar de zon"
+  },
+  "showConfigurator.satelliteStoryCaption": {
+    "de": "Über der Erde klappt ein Satellit seine Paneele aus und sendet einen Lichtimpuls",
+    "en": "Above the Earth a satellite unfolds its panels and sends a pulse of light",
+    "nl": "Boven de aarde klapt een satelliet zijn panelen uit en zendt een lichtpuls"
+  },
+  "showConfigurator.octopus": {
+    "de": "Tintenfisch",
+    "en": "Octopus",
+    "nl": "Octopus"
+  },
+  "showConfigurator.octopus3dCaption": {
+    "de": "Ein Tintenfisch in 3D, die Arme wogen und rollen sich ein",
+    "en": "An octopus in 3D, its arms sway and curl up",
+    "nl": "Een octopus in 3D, de armen golven en krullen zich op"
+  },
+  "showConfigurator.octopusStoryCaption": {
+    "de": "Ein Tintenfisch öffnet seine Arme, rollt sie ein und schwimmt davon",
+    "en": "An octopus opens its arms, curls them up and swims away",
+    "nl": "Een octopus opent zijn armen, rolt ze op en zwemt weg"
+  },
+  "showConfigurator.conveyor": {
+    "de": "Förderband",
+    "en": "Conveyor belt",
+    "nl": "Lopende band"
+  },
+  "showConfigurator.conveyor3dCaption": {
+    "de": "Ein Förderband in 3D, ein Produkt fährt durch zwei Stationen",
+    "en": "A conveyor belt in 3D, a product rides through two stations",
+    "nl": "Een lopende band in 3D, een product rijdt door twee stations"
+  },
+  "showConfigurator.conveyorStoryCaption": {
+    "de": "Auf dem Band entsteht euer Produkt: Modul rein, Deckel drauf, fertig",
+    "en": "Your product is built on the belt: module in, lid on, done",
+    "nl": "Op de band ontstaat jullie product: module erin, deksel erop, klaar"
+  },
+  "showConfigurator.robotArm": {
+    "de": "Robotergreifer",
+    "en": "Robot gripper",
+    "nl": "Robotgrijper"
+  },
+  "showConfigurator.robotArm3dCaption": {
+    "de": "Ein Roboterarm in 3D, Gelenke und Greifer bewegen sich",
+    "en": "A robot arm in 3D, joints and gripper in motion",
+    "nl": "Een robotarm in 3D, gewrichten en grijper bewegen"
+  },
+  "showConfigurator.robotArmStoryCaption": {
+    "de": "Ein Roboterarm greift ein Modul, richtet es aus und setzt es ein",
+    "en": "A robot arm picks up a module, aligns it and slots it in",
+    "nl": "Een robotarm pakt een module, lijnt hem uit en zet hem erin"
+  },
+  "showConfigurator.headquarters": {
+    "de": "Firmensitz",
+    "en": "Headquarters",
+    "nl": "Hoofdkantoor"
+  },
+  "showConfigurator.headquarters3dCaption": {
+    "de": "Euer Firmensitz in 3D, die Fenster gehen Etage für Etage an",
+    "en": "Your headquarters in 3D, the windows light up floor by floor",
+    "nl": "Jullie hoofdkantoor in 3D, de ramen gaan verdieping voor verdieping aan"
+  },
+  "showConfigurator.headquartersStoryCaption": {
+    "de": "Euer Firmensitz wächst Etage für Etage, dann leuchtet die Zahl",
+    "en": "Your headquarters grows floor by floor, then the number lights up",
+    "nl": "Jullie hoofdkantoor groeit verdieping voor verdieping, dan licht het getal op"
   },
   "showConfigurator.rings": {
     "de": "Ringe",
@@ -2159,6 +2669,81 @@
     "en": "Clock",
     "nl": "Klok"
   },
+  "showConfigurator.countdown.label": {
+    "de": "Countdown",
+    "en": "Countdown",
+    "nl": "Aftellen"
+  },
+  "showConfigurator.countdown.caption3d": {
+    "de": "Ein Countdown 3, 2, 1, 0 in 3D, jede Ziffer entsteht aus der vorigen",
+    "en": "A countdown 3, 2, 1, 0 in 3D, each digit grows out of the one before",
+    "nl": "Aftellen 3, 2, 1, 0 in 3D, elk cijfer ontstaat uit het vorige"
+  },
+  "showConfigurator.countdown.captionStory": {
+    "de": "Countdown 3, 2, 1: die Ziffern drehen sich durch die Tiefe, die Null zerspringt zum Feuerwerk",
+    "en": "Countdown 3, 2, 1: the digits turn through the depth, the zero bursts into fireworks",
+    "nl": "Aftellen 3, 2, 1: de cijfers draaien door de diepte, de nul spat uiteen in vuurwerk"
+  },
+  "showConfigurator.countdown.storyCount": {
+    "de": "Drei, zwei, eins: jede Ziffer dreht sich durch die Tiefe",
+    "en": "Three, two, one: each digit turns through the depth",
+    "nl": "Drie, twee, één: elk cijfer draait door de diepte"
+  },
+  "showConfigurator.countdown.storyZero": {
+    "de": "Null! Sie faltet sich zur Kugel und zerspringt zum Feuerwerk",
+    "en": "Zero! It folds into a sphere and bursts into fireworks",
+    "nl": "Nul! Hij vouwt zich tot een bol en spat uiteen in vuurwerk"
+  },
+  "showConfigurator.adventskranz.label": {
+    "de": "Adventskranz",
+    "en": "Advent wreath",
+    "nl": "Adventskrans"
+  },
+  "showConfigurator.adventskranz.caption2d": {
+    "de": "Ein Adventskranz, vier Kerzen brennen",
+    "en": "An Advent wreath, four candles burning",
+    "nl": "Een adventskrans, vier kaarsen branden"
+  },
+  "showConfigurator.adventskranz.caption3d": {
+    "de": "Der Adventskranz in 3D, die Flammen flackern",
+    "en": "The Advent wreath in 3D, the flames flicker",
+    "nl": "De adventskrans in 3D, de vlammen flakkeren"
+  },
+  "showConfigurator.adventskranz.captionStory": {
+    "de": "Eine warme Lichtspur zündet die vier Kerzen nacheinander an",
+    "en": "A warm trail of light lights the four candles one after another",
+    "nl": "Een warm lichtspoor steekt de vier kaarsen één voor één aan"
+  },
+  "showConfigurator.schlitten.label": {
+    "de": "Schlitten",
+    "en": "Sleigh",
+    "nl": "Slee"
+  },
+  "showConfigurator.schlitten.caption3d": {
+    "de": "Ein leerer Schlitten gleitet über die verschneiten Hügel",
+    "en": "An empty sleigh glides over the snowy hills",
+    "nl": "Een lege slee glijdt over de besneeuwde heuvels"
+  },
+  "showConfigurator.schlitten.captionStory": {
+    "de": "Der Schlitten gleitet über die Hügel, hebt ab und zieht zwei Lichtbahnen hinter sich her",
+    "en": "The sleigh glides over the hills, takes off and draws two trails of light behind it",
+    "nl": "De slee glijdt over de heuvels, stijgt op en trekt twee lichtsporen achter zich aan"
+  },
+  "showConfigurator.polarlicht.label": {
+    "de": "Polarlicht",
+    "en": "Northern lights",
+    "nl": "Noorderlicht"
+  },
+  "showConfigurator.polarlicht.caption3d": {
+    "de": "Polarlicht über einem Fjord, die Lichtvorhänge wogen",
+    "en": "Northern lights over a fjord, the curtains of light sway",
+    "nl": "Noorderlicht boven een fjord, de lichtgordijnen golven"
+  },
+  "showConfigurator.polarlicht.captionStory": {
+    "de": "Über dem Fjord entfalten sich Lichtvorhänge und ziehen über das Wasser, ihr Spiegelbild folgt",
+    "en": "Curtains of light unfold above the fjord and drift across the water, their reflection follows",
+    "nl": "Boven de fjord ontvouwen zich lichtgordijnen die over het water trekken, hun spiegelbeeld volgt"
+  },
   "showConfigurator.theHandsRunToTwelve": {
     "de": "Die Zeiger laufen auf zwölf",
     "en": "The hands move towards twelve",
@@ -2208,6 +2793,11 @@
     "de": "Aus einer Schneeflocke wird ein Lichterbaum, ein Stern geht auf",
     "en": "A snowflake becomes a tree of lights, a star appears",
     "nl": "Een sneeuwvlok wordt een lichtboom, een ster verschijnt"
+  },
+  "showConfigurator.aSnowflakeBecomesATreeOfLightsItsStarGrowsBig": {
+    "de": "Aus einer Schneeflocke wird ein Lichterbaum, sein Stern wächst zum großen Stern",
+    "en": "A snowflake becomes a tree of lights, its star grows into a great star",
+    "nl": "Een sneeuwvlok wordt een lichtboom, zijn ster groeit uit tot een grote ster"
   },
   "showConfigurator.fireworks": {
     "de": "Feuerwerk",
@@ -2265,12 +2855,12 @@
     "nl": "Stap {v0} van {v1}"
   },
   "contact.pleaseChooseAnOccasion": {
-    "de": "Bitte wähle einen Anlass.",
+    "de": "Bitte wählt einen Anlass.",
     "en": "Please choose an occasion.",
     "nl": "Kies een gelegenheid."
   },
   "contact.pleaseEnterAValidEmailAddress": {
-    "de": "Bitte gib eine gültige E-Mail-Adresse ein.",
+    "de": "Bitte gebt eine gültige E-Mail-Adresse ein.",
     "en": "Please enter a valid email address.",
     "nl": "Vul een geldig e-mailadres in."
   },
@@ -2283,6 +2873,16 @@
     "de": "Text am Himmel: {v0}",
     "en": "Text in the sky: {v0}",
     "nl": "Tekst aan de hemel: {v0}"
+  },
+  "contact.checkingForSpam": {
+    "de": "Spam-Prüfung läuft …",
+    "en": "Checking for spam…",
+    "nl": "Spamcontrole loopt…"
+  },
+  "contact.turnstileRetry": {
+    "de": "Die Spam-Prüfung konnte nicht abgeschlossen werden. Klickt zum Wiederholen erneut auf „Anfrage senden“.",
+    "en": "The spam check could not be completed. Select “Send enquiry” to try again.",
+    "nl": "De spamcontrole kon niet worden afgerond. Kies opnieuw ‘Aanvraag versturen’ om het nog eens te proberen."
   },
   "contact.sending": {
     "de": "Wird gesendet …",
@@ -2300,12 +2900,12 @@
     "nl": "Het verzenden van het formulier is nog niet ingesteld. Er is niets verzonden. De formulierapplicatie heeft jullie aanvraag niet opgeslagen. Mail ons rechtstreeks op {email}."
   },
   "contact.yourEnquiryHasBeenSentWeLlGetBackTo": {
-    "de": "Deine Anfrage wurde gesendet. Wir melden uns innerhalb von 48 Stunden.",
+    "de": "Eure Anfrage wurde gesendet. Wir melden uns innerhalb von 48 Stunden.",
     "en": "Your enquiry has been sent. We'll get back to you within 48 hours.",
     "nl": "Jullie aanvraag is verstuurd. We reageren binnen 48 uur."
   },
   "contact.valuePleaseTryAgainLaterOrEmailTeamFlyingstarsArt": {
-    "de": "{v0} Bitte versuche es später erneut oder schreibe direkt an {email}.",
+    "de": "{v0} Bitte versucht es später erneut oder schreibt direkt an {email}.",
     "en": "{v0} Please try again later or email {email} directly.",
     "nl": "{v0} Probeer het later opnieuw of mail rechtstreeks naar {email}."
   },
@@ -2409,6 +3009,11 @@
     "en": " in the sky",
     "nl": " aan de hemel"
   },
+  "showTeaser.weddingDove": {
+    "de": "Taube",
+    "en": "Dove",
+    "nl": "Duif"
+  },
   "showTeaser.theFlyingstarsLogoMadeOfValueDrones": {
     "de": "Das FlyingStars-Logo aus {v0} Drohnen",
     "en": "The FlyingStars logo made of {v0} drones",
@@ -2418,6 +3023,16 @@
     "de": "Das FlyingStars-Logo mit Schriftzug aus {v0} Drohnen",
     "en": "The FlyingStars logo with lettering made of {v0} drones",
     "nl": "Het FlyingStars-logo met tekst uit {v0} drones"
+  },
+  "showScenes.ripplesBecomeYourNumber": {
+    "de": "Die Ringe im Wasser werden zu eurer Zahl",
+    "en": "The ripples become your number",
+    "nl": "De kringen worden jullie getal"
+  },
+  "showScenes.paperPlaneFollowsTheRoute": {
+    "de": "Ein Papierflieger fliegt die Route ab",
+    "en": "A paper plane follows the route",
+    "nl": "Een papieren vliegtuig volgt de route"
   },
   "showScenes.theDevilFromOurBokkenrijdersShow": {
     "de": "Der Teufel aus unserer Show Bokkenrijders",
@@ -2554,6 +3169,16 @@
     "en": "…and lands on the moon. Flag raised!",
     "nl": "…en landt op de maan. De vlag is gehesen!"
   },
+  "showScenes.rocketIgnition": {
+    "de": "Zündung: die Rakete hebt ab, Booster und Unterstufe fallen ab",
+    "en": "Ignition: the rocket lifts off, boosters and lower stage fall away",
+    "nl": "Ontsteking: de raket stijgt op, boosters en onderste trap vallen af"
+  },
+  "showScenes.upperStageBecomesSatellite": {
+    "de": "Die Oberstufe zerlegt sich und wird zum Satelliten",
+    "en": "The upper stage comes apart and becomes a satellite",
+    "nl": "De bovenste trap valt uiteen en wordt een satelliet"
+  },
   "showScenes.becomesARingOfLightIn3d": {
     "de": "…wird zu einem Ring aus Licht in 3D",
     "en": "…becomes a ring of light in 3D",
@@ -2658,6 +3283,256 @@
     "de": "Ein Drache steigt auf",
     "en": "A dragon rises",
     "nl": "Een draak stijgt op"
+  },
+  "drache.aHeadAppears": {
+    "de": "Ein Drachenkopf zeichnet sich ab",
+    "en": "A dragon head takes shape",
+    "nl": "Een drakenkop tekent zich af"
+  },
+  "drache.itTurnsToYou": {
+    "de": "Er dreht sich zu euch",
+    "en": "It turns to you",
+    "nl": "Hij draait zich naar jullie toe"
+  },
+  "drache.opensItsMaw": {
+    "de": "Das Maul öffnet sich",
+    "en": "Its jaws open",
+    "nl": "De muil gaat open"
+  },
+  "drache.andBreathesFire": {
+    "de": "und speit Feuer",
+    "en": "and breathes fire",
+    "nl": "en spuwt vuur"
+  },
+  "ersterTanz.theyStepOntoTheFloor": {
+    "de": "Das Brautpaar betritt die Tanzfläche",
+    "en": "The couple steps onto the dance floor",
+    "nl": "Het bruidspaar betreedt de dansvloer"
+  },
+  "ersterTanz.theyTakeHold": {
+    "de": "Sie wenden sich einander zu und nehmen Haltung an",
+    "en": "They turn to each other and take hold",
+    "nl": "Ze draaien zich naar elkaar toe en nemen de danshouding aan"
+  },
+  "ersterTanz.andWaltz": {
+    "de": "…und tanzen Walzer, das Kleid schwingt mit",
+    "en": "…and waltz, the dress swirling with them",
+    "nl": "…en walsen, de jurk zwiert mee"
+  },
+  "ersterTanz.aDipAndTheLightsComeOn": {
+    "de": "Zum Schluss ein Dip, rundherum gehen die Lichter an",
+    "en": "A dip to finish, the lights come on all around",
+    "nl": "Tot slot een dip, rondom gaan de lichtjes aan"
+  },
+  "showConfigurator.radfahrer.label": {
+    "de": "Radrennen",
+    "en": "Cycle race",
+    "nl": "Wielerwedstrijd"
+  },
+  "showConfigurator.radfahrer.caption3d": {
+    "de": "Ein Radfahrer im Wiegetritt, die Straße zieht unter ihm durch",
+    "en": "A cyclist sprints out of the saddle, the road racing past beneath him",
+    "nl": "Een wielrenner sprint op de pedalen, de weg raast onder hem door"
+  },
+  "showConfigurator.radfahrer.captionStory": {
+    "de": "Ein Radfahrer sprintet durch den Zielbogen, reißt die Arme hoch, Funken sprühen",
+    "en": "A cyclist sprints through the finish arch, throws his arms up, sparks fly",
+    "nl": "Een wielrenner sprint door de finishboog, gooit zijn armen omhoog, vonken spatten"
+  },
+  "radfahrer.aRiderInFullFlow": {
+    "de": "Ein Radfahrer im vollen Tritt",
+    "en": "A cyclist pedalling hard",
+    "nl": "Een wielrenner trapt stevig door"
+  },
+  "radfahrer.inOneGoThroughTheArch": {
+    "de": "In einem Zug durch den Zielbogen, die Ziellinie leuchtet, Arme hoch",
+    "en": "Straight through the finish arch in one go, the line lights up, arms up",
+    "nl": "In één ruk door de finishboog, de finishlijn licht op, armen omhoog"
+  },
+  "showConfigurator.eislaeufer.label": {
+    "de": "Eisläuferpaar",
+    "en": "Ice-skating couple",
+    "nl": "IJsschaatspaar"
+  },
+  "showConfigurator.eislaeufer.caption3d": {
+    "de": "Ein Eisläuferpaar dreht eine Pirouette, die Kufen ziehen Lichtkreise ins Eis",
+    "en": "An ice-skating couple spins, their blades draw circles of light on the ice",
+    "nl": "Een schaatspaar draait een pirouette, de ijzers trekken lichtcirkels in het ijs"
+  },
+  "showConfigurator.eislaeufer.captionStory": {
+    "de": "Zwei Eisläufer ziehen getrennte Kurven, treffen sich zur Pirouette, ihre Spuren werden ein Herz",
+    "en": "Two skaters draw separate curves, meet for a spin, and their tracks become a heart",
+    "nl": "Twee schaatsers trekken elk een bocht, ontmoeten elkaar in een pirouette, hun sporen worden een hart"
+  },
+  "eislaeufer.theyPartAtTheTip": {
+    "de": "Zwei Eisläufer trennen sich",
+    "en": "Two skaters part ways",
+    "nl": "Twee schaatsers gaan uit elkaar"
+  },
+  "eislaeufer.eachDrawsACurve": {
+    "de": "Jeder zieht seine Kurve, sie treffen sich wieder",
+    "en": "Each draws a curve, and they meet again",
+    "nl": "Ieder trekt een bocht, en ze ontmoeten elkaar weer"
+  },
+  "eislaeufer.theyJoinHands": {
+    "de": "…und fassen sich an beiden Händen",
+    "en": "…and take each other by both hands",
+    "nl": "…en pakken elkaar bij beide handen"
+  },
+  "eislaeufer.togetherTheySpinTheHeartShines": {
+    "de": "Gemeinsam drehen sie sich, ihre Spuren leuchten als Herz",
+    "en": "Together they spin, their tracks shine as a heart",
+    "nl": "Samen draaien ze, hun sporen stralen als een hart"
+  },
+  "showConfigurator.marktplatz.label": {
+    "de": "Fest auf dem Marktplatz",
+    "en": "Party on the market square",
+    "nl": "Feest op de markt"
+  },
+  "showConfigurator.marktplatz.caption3d": {
+    "de": "Der Marktplatz mit Häuserzeile, Brunnen und Laternen, das Wasser läuft als Licht",
+    "en": "The market square with its row of houses, fountain and lanterns, the water running as light",
+    "nl": "Het marktplein met huizenrij, fontein en lantaarns, het water stroomt als licht"
+  },
+  "showConfigurator.marktplatz.captionStory": {
+    "de": "Auf dem Marktplatz gehen die Laternen an, ein Lichtkreis steigt über die Dächer und öffnet sich zum Stern",
+    "en": "On the market square the lanterns come on, a ring of light rises above the roofs and opens into a star",
+    "nl": "Op het marktplein gaan de lantaarns aan, een lichtcirkel stijgt boven de daken en opent zich tot een ster"
+  },
+  "marktplatz.nightOnTheSquare": {
+    "de": "Nacht auf dem Marktplatz",
+    "en": "Night on the market square",
+    "nl": "Nacht op het marktplein"
+  },
+  "marktplatz.lanternsComeOnFromTheEdge": {
+    "de": "Die Laternen gehen an, vom Rand zur Mitte",
+    "en": "The lanterns come on, from the edge to the middle",
+    "nl": "De lantaarns gaan aan, van de rand naar het midden"
+  },
+  "marktplatz.aRingOfLightRises": {
+    "de": "Ein Lichtkreis hebt sich über die Dächer",
+    "en": "A ring of light rises above the roofs",
+    "nl": "Een lichtcirkel stijgt boven de daken uit"
+  },
+  "marktplatz.andOpensIntoAStar": {
+    "de": "…und öffnet sich zum Stern",
+    "en": "…and opens into a star",
+    "nl": "…en opent zich tot een ster"
+  },
+  "satellit.inOrbit": {
+    "de": "Ein Satellit im Orbit über der Erde",
+    "en": "A satellite in orbit above the Earth",
+    "nl": "Een satelliet in een baan boven de aarde"
+  },
+  "satellit.firstPanel": {
+    "de": "Das erste Paneel klappt aus",
+    "en": "The first panel unfolds",
+    "nl": "Het eerste paneel klapt uit"
+  },
+  "satellit.secondPanel": {
+    "de": "dann das zweite",
+    "en": "then the second",
+    "nl": "dan het tweede"
+  },
+  "satellit.pulse": {
+    "de": "Die Antenne sendet einen Lichtimpuls zur Erde",
+    "en": "The antenna sends a pulse of light to Earth",
+    "nl": "De antenne zendt een lichtpuls naar de aarde"
+  },
+  "tintenfisch.inTheReef": {
+    "de": "Zusammengerollt regt sich etwas",
+    "en": "Something stirs, curled up",
+    "nl": "Opgerold beweegt er iets"
+  },
+  "tintenfisch.armsOpen": {
+    "de": "Die Arme öffnen sich",
+    "en": "The arms open",
+    "nl": "De armen gaan open"
+  },
+  "tintenfisch.armsCurl": {
+    "de": "und rollen sich nacheinander ein",
+    "en": "and curl up one after another",
+    "nl": "en rollen zich een voor een op"
+  },
+  "tintenfisch.jet": {
+    "de": "Mit einem Rückstoß schwimmt er nach oben",
+    "en": "With a jet it swims upwards",
+    "nl": "Met een terugstoot zwemt hij omhoog"
+  },
+  "foerderband.housingArrives": {
+    "de": "Ein Gehäuse fährt aufs Band",
+    "en": "A housing rolls onto the belt",
+    "nl": "Een behuizing rijdt de band op"
+  },
+  "foerderband.moduleIn": {
+    "de": "Der Greifer setzt das Modul ein",
+    "en": "The gripper inserts the module",
+    "nl": "De grijper plaatst de module"
+  },
+  "foerderband.lidOn": {
+    "de": "Die Presse setzt den Deckel auf",
+    "en": "The press fits the lid",
+    "nl": "De pers zet het deksel erop"
+  },
+  "foerderband.finished": {
+    "de": "Fertig: euer Produkt hebt ab",
+    "en": "Done: your product lifts off",
+    "nl": "Klaar: jullie product stijgt op"
+  },
+  "robotergreifer.becomesArm": {
+    "de": "Aus dem kleinen Roboter wird ein großer Greifarm",
+    "en": "The little robot becomes a big robot arm",
+    "nl": "De kleine robot wordt een grote robotarm"
+  },
+  "robotergreifer.gripsAndTurns": {
+    "de": "Der Greifarm nimmt das Modul und schwenkt zur Aufnahme",
+    "en": "The robot arm picks up the module and swings to the socket",
+    "nl": "De robotarm pakt de module en zwenkt naar de houder"
+  },
+  "robotergreifer.alignsAndClicks": {
+    "de": "richtet es aus und setzt es ein: Klick",
+    "en": "aligns it and slots it in: click",
+    "nl": "lijnt hem uit en zet hem erin: klik"
+  },
+  "robotergreifer.grips": {
+    "de": "Der Arm greift das Modul",
+    "en": "The arm grips the module",
+    "nl": "De arm pakt de module"
+  },
+  "robotergreifer.turns": {
+    "de": "hebt es an und dreht sich zur Aufnahme",
+    "en": "lifts it and turns to the socket",
+    "nl": "tilt hem op en draait naar de houder"
+  },
+  "robotergreifer.aligns": {
+    "de": "richtet es aus",
+    "en": "aligns it",
+    "nl": "lijnt hem uit"
+  },
+  "robotergreifer.clicks": {
+    "de": "und setzt es ein: Klick",
+    "en": "and slots it in: click",
+    "nl": "en zet hem erin: klik"
+  },
+  "firmensitz.foundation": {
+    "de": "Das Fundament steht, der Kran schwenkt ein",
+    "en": "The foundation is laid, the crane swings in",
+    "nl": "Het fundament ligt, de kraan zwenkt in"
+  },
+  "firmensitz.grows": {
+    "de": "Etage für Etage wächst der Bau",
+    "en": "Floor by floor the building grows",
+    "nl": "Verdieping voor verdieping groeit het gebouw"
+  },
+  "firmensitz.windows": {
+    "de": "die Fenster folgen einen Takt später",
+    "en": "the windows follow a beat later",
+    "nl": "de ramen volgen een tel later"
+  },
+  "firmensitz.number": {
+    "de": "und der Kran wird zur Leuchtschrift: eure 25",
+    "en": "and the crane becomes a sign of light: your 25",
+    "nl": "en de kraan wordt een lichtreclame: jullie 25"
   },
   "festival.itCirclesOnce": {
     "de": "er dreht eine Runde",
@@ -2979,6 +3854,11 @@
     "en": "A snowflake",
     "nl": "Een sneeuwvlok"
   },
+  "winter.itUnfoldsIntoSpace": {
+    "de": "…sie faltet sich auf und wird räumlich",
+    "en": "…it unfolds and becomes three-dimensional",
+    "nl": "…ze vouwt zich open en wordt ruimtelijk"
+  },
   "winter.itBecomesATreeLightDrawsItFromTheBottom": {
     "de": "aus ihr wird ein Baum, Licht zeichnet ihn von unten nach oben",
     "en": "it becomes a tree, light draws it from the bottom up",
@@ -2993,6 +3873,11 @@
     "de": "…der Baum dreht sich, die Lichterkette wechselt die Farbe",
     "en": "…the tree turns, the lights change colour",
     "nl": "…de boom draait, de lichtjes veranderen van kleur"
+  },
+  "winter.theStarOnTheTopGrowsIntoAGreatStar": {
+    "de": "…sein Stern wächst zum großen Stern, die Lichter fließen hinein",
+    "en": "…its star grows into a great star, the lights flow into it",
+    "nl": "…zijn ster groeit uit tot een grote ster, de lichtjes stromen erin"
   },
   "language.choose": {
     "de": "Sprache wählen",
@@ -3039,21 +3924,6 @@
     "en": "{count} drones",
     "nl": "{count} drones"
   },
-  "references.brands": {
-    "de": "Marken & Unternehmen",
-    "en": "Brands & businesses",
-    "nl": "Merken & bedrijven"
-  },
-  "references.cities": {
-    "de": "Städte & Festivals",
-    "en": "Cities & festivals",
-    "nl": "Steden & festivals"
-  },
-  "references.culture": {
-    "de": "Kultur & Bühne",
-    "en": "Culture & stage",
-    "nl": "Cultuur & podium"
-  },
   "references.upTo": {
     "de": "bis 150",
     "en": "up to 150",
@@ -3090,14 +3960,14 @@
     "nl": "Voorbeeldbeelden: {list}"
   },
   "configurator.newMotif": {
-    "de": "Neues Motiv freigeschaltet: {label}",
-    "en": "New motif unlocked: {label}",
-    "nl": "Nieuw beeld beschikbaar: {label}"
+    "de": "1 neues Motiv freigeschaltet",
+    "en": "1 new motif unlocked",
+    "nl": "1 nieuw beeld beschikbaar"
   },
   "configurator.newMotifs": {
-    "de": "{count} neue Motive: {list}",
-    "en": "{count} new motifs: {list}",
-    "nl": "{count} nieuwe beelden: {list}"
+    "de": "{count} neue Motive freigeschaltet",
+    "en": "{count} new motifs unlocked",
+    "nl": "{count} nieuwe beelden beschikbaar"
   },
   "configurator.captionStyle": {
     "de": "{caption}, in {style}",
@@ -3138,6 +4008,16 @@
     "de": "Programmierung",
     "en": "Programming",
     "nl": "Programmering"
+  },
+  "blog.sceneExplode": {
+    "de": "Zerlegen",
+    "en": "Take apart",
+    "nl": "Uit elkaar halen"
+  },
+  "blog.sceneAssemble": {
+    "de": "Zusammensetzen",
+    "en": "Put together",
+    "nl": "In elkaar zetten"
   },
   "contactAPI.formData": {
     "de": "Nur Formulardaten.",
@@ -3204,11 +4084,6 @@
     "en": "of {count} shows",
     "nl": "van {count} shows"
   },
-  "references.indoor": {
-    "de": "Indoor",
-    "en": "Indoor",
-    "nl": "Indoor"
-  },
   "logoBar.pressHeadline": {
     "de": "Unsere Shows waren zu sehen in",
     "en": "Our shows have appeared in",
@@ -3235,14 +4110,19 @@
     "nl": "Kies een pakket"
   },
   "landingsite.outdoorTitle": {
-    "de": "Flug- und Sicherheitsbereich von oben",
-    "en": "Flight and safety areas from above",
-    "nl": "Vlieg- en veiligheidszones van bovenaf"
+    "de": "Flug- und Sicherheitsbereiche als gestaffelte Ebenen",
+    "en": "Flight and safety areas as stacked layers",
+    "nl": "Vlieg- en veiligheidszones als gestapelde lagen"
+  },
+  "landingsite.tapHint": {
+    "de": "Zeigt oder tippt auf eine Nummer: Dann erklären wir die Zone.",
+    "en": "Point at or tap a number to see what the zone is for.",
+    "nl": "Wijs of tik een nummer aan voor uitleg over de zone."
   },
   "landingsite.indoorTitle": {
-    "de": "Raumschnitt und Startraster von oben",
-    "en": "Room cross-section and take-off grid from above",
-    "nl": "Doorsnede van de ruimte en startopstelling van bovenaf"
+    "de": "Raum mit Startraster, Flugvolumen und Decke als gestaffelte Ebenen",
+    "en": "Room with take-off grid, flight volume and ceiling as stacked layers",
+    "nl": "Ruimte met startopstelling, vliegvolume en plafond als gestapelde lagen"
   },
   "landingsite.numberedList": {
     "de": "Die Nummern entsprechen der folgenden Liste.",
@@ -3318,6 +4198,11 @@
     "de": "Datum ungültig.",
     "en": "Invalid date.",
     "nl": "Ongeldige datum."
+  },
+  "contactAPI.tooMany": {
+    "de": "Von eurem Anschluss kamen gerade zu viele Anfragen. Bitte versucht es später erneut oder schreibt direkt per E-Mail.",
+    "en": "Too many enquiries have come from your connection just now. Please try again later or email us directly.",
+    "nl": "Er kwamen zojuist te veel aanvragen van jullie verbinding. Probeer het later opnieuw of mail ons direct."
   },
   "contactAPI.spamUnavailable": {
     "de": "Die Spam-Prüfung ist gerade nicht erreichbar. Bitte versucht es später erneut.",
@@ -3439,11 +4324,6 @@
     "en": "Message",
     "nl": "Bericht"
   },
-  "contactform.addSource": {
-    "de": "Woher ihr uns kennt",
-    "en": "How you found us",
-    "nl": "Hoe jullie ons vonden"
-  },
   "consent.revision": {
     "de": "Unsere Zwecke oder Dienste haben sich geändert. Bitte trefft eure Auswahl erneut.",
     "en": "Our purposes or services have changed. Please choose again.",
@@ -3499,6 +4379,16 @@
     "en": "Post",
     "nl": "Post"
   },
+  "location.route": {
+    "de": "Route",
+    "en": "Directions",
+    "nl": "Route"
+  },
+  "location.routeLabel": {
+    "de": "Route zu {v0} auf OpenStreetMap (öffnet in neuem Tab)",
+    "en": "Directions to {v0} on OpenStreetMap (opens in a new tab)",
+    "nl": "Route naar {v0} op OpenStreetMap (opent in een nieuw tabblad)"
+  },
   "contactDetails.team": {
     "de": "Das Team",
     "en": "The team",
@@ -3543,9 +4433,9 @@
     "nl": "Jullie logo is erg fijn voor {n} drones. Met meer drones of een vereenvoudigde versie (bijvoorbeeld alleen het beeldmerk) wordt het duidelijker."
   },
   "logoMode.occasion": {
-    "de": "Euer Logo",
-    "en": "Your logo",
-    "nl": "Jullie logo"
+    "de": "Logo",
+    "en": "Logo",
+    "nl": "Logo"
   },
   "logoMode.auto": {
     "de": "Automatisch",
@@ -3611,6 +4501,11 @@
     "de": "Dieses Logo in der Show verwenden",
     "en": "Use this logo in the show",
     "nl": "Dit logo in de show gebruiken"
+  },
+  "logoMode.fittingPackage": {
+    "de": "Passend für euer Logo",
+    "en": "Matched to your logo",
+    "nl": "Passend bij jullie logo"
   },
   "logoMode.densityRisk": {
     "de": "kann unleserlich werden",
@@ -3696,5 +4591,1577 @@
     "de": "Gewünschte Drohnenanzahl",
     "en": "Desired number of drones",
     "nl": "Gewenst aantal drones"
-  }
+  },
+  "logoMode.notice": {"de": "Euer Logo setzt hier ein automatischer Algorithmus um. Er zeigt nur eine Annäherung und kann deshalb Unreinheiten enthalten. Für eine echte Show setzen wir jedes Logo sauber um, oft mit weniger Drohnen, als der Algorithmus hier annimmt.", "en": "An automatic algorithm turns your logo into drones here. It only shows an approximation and may therefore contain rough spots. For a real show we set up every logo cleanly, often with fewer drones than the algorithm estimates here.", "nl": "Een automatisch algoritme zet jullie logo hier om. Het toont alleen een benadering en kan daardoor onzuiverheden bevatten. Voor een echte show zetten we elk logo zuiver om, vaak met minder drones dan het algoritme hier inschat."},
+  "logoMode.noticeOk": {"de": "Verstanden", "en": "Got it", "nl": "Begrepen"},
+  "logoInquiry.purpose": {"de": "Wir senden das Logo erst mit eurer Anfrage und nutzen es nur für Motivprüfung, Entwurf und Angebot, nicht für Veröffentlichungen. Bitte sendet nur Logos, die ihr dafür verwenden dürft.", "en": "We only send the logo with your enquiry and use it solely to review the motif, prepare a draft and quote, not for publication. Please send only logos you may use for this.", "nl": "We versturen het logo pas met jullie aanvraag en gebruiken het alleen om het motief te beoordelen, een ontwerp te maken en een offerte op te stellen, niet voor publicatie. Stuur alleen logo’s die jullie hiervoor mogen gebruiken."},
+  "logoInquiry.original": {"de": "Original-Logo", "en": "Original logo", "nl": "Origineel logo"},
+  "logoInquiry.preview": {"de": "Punkte-Vorschau", "en": "Dot preview", "nl": "Stippenvoorbeeld"},
+  "logoInquiry.drones": {"de": "{n} Drohnen gewählt", "en": "{n} drones selected", "nl": "{n} drones gekozen"},
+  "logoInquiry.remove": {"de": "Entfernen", "en": "Remove", "nl": "Verwijderen"},
+  "logoInquiry.send": {"de": "Anfrage mit Logo senden", "en": "Send enquiry with logo", "nl": "Aanvraag met logo verzenden"},
+  "logoInquiry.invalid": {"de": "Das Logo kann nicht angehängt werden. Bitte verwendet eine statische SVG-, PNG-, JPG- oder WebP-Datei bis 2 MiB. SVGs dürfen keine aktiven oder externen Inhalte enthalten.", "en": "The logo cannot be attached. Use a static SVG, PNG, JPG or WebP file up to 2 MiB. SVGs must not contain active or external content.", "nl": "Het logo kan niet worden bijgevoegd. Gebruik een statisch SVG-, PNG-, JPG- of WebP-bestand tot 2 MiB. SVG’s mogen geen actieve of externe inhoud bevatten."},
+  "preise.metaTitle": {
+    "de": "Wie viel kosten Drohnenshows? (Preise 2027)",
+    "en": "How much do drone shows cost? (Prices 2027)",
+    "nl": "Wat kost een droneshow? (Prijzen 2027)"
+  },
+  "preise.metaDescription": {
+    "de": "Baut eure Traum-Drohnenshow selbst zusammen ✓ Transparente Kosten ✓ 10 % Rabatt sichern ☎︎ {{contact.phone.international}}",
+    "en": "Build your dream drone show yourself ✓ Transparent costs ✓ Get 10% off ☎︎ {{contact.phone.international}}",
+    "nl": "Stel jullie droomdroneshow zelf samen ✓ Transparante kosten ✓ 10% korting ☎︎ {{contact.phone.international}}"
+  },
+  "preise.heroKicker": {
+    "de": "Kosten für Drohnenshows",
+    "en": "Drone show costs",
+    "nl": "Kosten van een droneshow"
+  },
+  "preise.heroHeadline": {
+    "de": "Erstellt das Paket, das eure *Geschichte* erzählt",
+    "en": "Create the package that tells your *story*",
+    "nl": "Stel het pakket samen dat jullie *verhaal* vertelt"
+  },
+  "preise.heroText": {
+    "de": "Unsere Outdoor-Drohnenshows beginnen bei 7.900 € (netto) zuzüglich Anfahrt. Mehr Drohnen, mehr Personalisierung, mehr Spektakel? Können wir. Vollkommen transparent und ohne Überraschungen, damit ihr den Preis immer im Blick behaltet.",
+    "en": "Our outdoor drone shows start at €7,900 (excluding VAT) plus travel. More drones, more personalisation, more spectacle? We can do that. Fully transparent and without surprises, so you always keep track of the price.",
+    "nl": "Onze outdoor-droneshows beginnen bij € 7.900 (exclusief btw) plus reiskosten. Meer drones, meer personalisatie, meer spektakel? Kunnen we. Volledig transparant en zonder verrassingen, zodat jullie de prijs altijd in beeld houden."
+  },
+  "preise.heroCta": {
+    "de": "Baut eure Show",
+    "en": "Build your show",
+    "nl": "Bouw jullie show"
+  },
+  "preise.factNet": {
+    "de": "netto zzgl. Anfahrt",
+    "en": "excl. VAT, plus travel",
+    "nl": "excl. btw, plus reiskosten"
+  },
+  "preise.factDrones": {
+    "de": "Drohnen",
+    "en": "drones",
+    "nl": "drones"
+  },
+  "preise.factEarly": {
+    "de": "Frühbuchungs\u00adrabatt",
+    "en": "early booking discount",
+    "nl": "vroegboekkorting"
+  },
+  "preise.cfgKicker": {
+    "de": "Konfigurator",
+    "en": "Configurator",
+    "nl": "Configurator"
+  },
+  "preise.cfgHeadline": {
+    "de": "Baut eure Show *selbst* zusammen",
+    "en": "Build your show *yourself*",
+    "nl": "Stel jullie show *zelf* samen"
+  },
+  "showConfigurator.aHeartWithYourInitials": {
+    "de": "Ein Herz, eure Initialen darin",
+    "en": "A heart with your initials inside",
+    "nl": "Een hart met jullie initialen erin"
+  },
+  "preise.yourShow.2d": {
+    "de": "Eure 2D Show",
+    "en": "Your 2D show",
+    "nl": "Jullie 2D show"
+  },
+  "preise.yourShow.3d": {
+    "de": "Eure 3D Show",
+    "en": "Your 3D show",
+    "nl": "Jullie 3D show"
+  },
+  "preise.yourShow.story": {
+    "de": "Eure 3D+ Show",
+    "en": "Your 3D+ show",
+    "nl": "Jullie 3D+ show"
+  },
+  "preise.fixedPrice": {
+    "de": "Festes Paket · Festpreis",
+    "en": "Fixed package · fixed price",
+    "nl": "Vast pakket · vaste prijs"
+  },
+  "preise.upgrades": {
+    "de": "Upgrades",
+    "en": "Upgrades",
+    "nl": "Upgrades"
+  },
+  "preise.alwaysIncluded": {
+    "de": "Immer dabei",
+    "en": "Always included",
+    "nl": "Altijd inbegrepen"
+  },
+  "preise.inc.design": {
+    "de": "Design",
+    "en": "Design",
+    "nl": "Design"
+  },
+  "preise.inc.music": {
+    "de": "Musik",
+    "en": "Music",
+    "nl": "Muziek"
+  },
+  "preise.inc.tech": {
+    "de": "Technik",
+    "en": "Technology",
+    "nl": "Techniek"
+  },
+  "preise.inc.permit": {
+    "de": "EU-weite Genehmigung",
+    "en": "EU-wide permit",
+    "nl": "EU-brede vergunning"
+  },
+  "preise.inc.safety": {
+    "de": "Sicherheitskonzept",
+    "en": "Safety plan",
+    "nl": "Veiligheidsplan"
+  },
+  "preise.inc.insurance": {
+    "de": "Haftpflichtversicherung",
+    "en": "Liability insurance",
+    "nl": "Aansprakelijkheidsverzekering"
+  },
+  "preise.inc.crew": {
+    "de": "Team vor Ort",
+    "en": "On-site crew",
+    "nl": "Team ter plaatse"
+  },
+  "preise.inc.flight": {
+    "de": "Flug bis {max} Minuten",
+    "en": "Flight up to {max} minutes",
+    "nl": "Vlucht tot {max} minuten"
+  },
+  "preise.up.express": {
+    "de": "Express",
+    "en": "Express",
+    "nl": "Express"
+  },
+  "preise.up.film": {
+    "de": "Foto- & Videomaterial",
+    "en": "Photo & video footage",
+    "nl": "Foto- en videomateriaal"
+  },
+  "preise.up.kontrollzone": {
+    "de": "Sondergenehmigung",
+    "en": "Special permit",
+    "nl": "Speciale vergunning"
+  },
+  "preise.up.behoerden": {
+    "de": "Erweiterter Behördensupport",
+    "en": "Extended authority support",
+    "nl": "Uitgebreide ondersteuning bij instanties"
+  },
+  "preise.up.schweiz": {
+    "de": "Schweiz",
+    "en": "Switzerland",
+    "nl": "Zwitserland"
+  },
+  "preise.up.international": {
+    "de": "Außerhalb Europas",
+    "en": "Outside Europe",
+    "nl": "Buiten Europa"
+  },
+  "preise.up.indoor": {
+    "de": "Indoor",
+    "en": "Indoor",
+    "nl": "Indoor"
+  },
+  "preise.upDesc.express": {
+    "de": "Planung in unter 14 Tagen",
+    "en": "Planning in under 14 days",
+    "nl": "Planning in minder dan 14 dagen"
+  },
+  "preise.upDesc.film": {
+    "de": "Ungeschnittene Aufnahmen von Drohnen- und Bodenkameras",
+    "en": "Uncut footage from drone and ground cameras",
+    "nl": "Ongemonteerde opnamen van drone- en grondcamera’s"
+  },
+  "preise.upDesc.kontrollzone": {
+    "de": "Für Kontrollzonen wie (Flug-)Häfen und Menschenmengen",
+    "en": "For controlled zones such as (air)ports and crowds",
+    "nl": "Voor gecontroleerde zones zoals (lucht)havens en mensenmassa's"
+  },
+  "preise.upDesc.behoerden": {
+    "de": "Wir übernehmen die komplette Kommunikation",
+    "en": "We handle all communication",
+    "nl": "Wij nemen de volledige communicatie over"
+  },
+  "preise.upDesc.schweiz": {
+    "de": "BAZL-Antrag und Zoll für unsere Flotte",
+    "en": "FOCA application and customs for our fleet",
+    "nl": "BAZL-aanvraag en douane voor onze vloot"
+  },
+  "preise.upDesc.international": {
+    "de": "Shows mit Fernanreise, etwa in Übersee",
+    "en": "Shows with long-haul travel, such as overseas",
+    "nl": "Shows met een verre reis, bijvoorbeeld overzee"
+  },
+  "preise.upDesc.indoor": {
+    "de": "Wir holen den Himmel rein",
+    "en": "We bring the sky indoors",
+    "nl": "Wij halen de hemel naar binnen"
+  },
+  "preise.upPrice.effort": {
+    "de": "nach Aufwand",
+    "en": "based on scope",
+    "nl": "op basis van omvang"
+  },
+  "preise.upPrice.request": {
+    "de": "nach Anfrage",
+    "en": "on request",
+    "nl": "op aanvraag"
+  },
+  "preise.upPrice.included": {
+    "de": "inklusive",
+    "en": "included",
+    "nl": "inbegrepen"
+  },
+  "preise.summaryIndividual": {
+    "de": "Unsere Show: {drones} Drohnen, {price} netto (Preis laut Konfigurator)",
+    "en": "Our show: {drones} drones, {price} excluding VAT (configurator price)",
+    "nl": "Onze show: {drones} drones, {price} exclusief btw (prijs volgens configurator)"
+  },
+  "preise.summaryPackage": {
+    "de": "Paket {name}: {drones} Drohnen, {price} netto (Festpreis)",
+    "en": "Package {name}: {drones} drones, {price} excluding VAT (fixed price)",
+    "nl": "Pakket {name}: {drones} drones, {price} exclusief btw (vaste prijs)"
+  },
+  "preise.summaryUpgrades": {
+    "de": "Upgrades: {list}",
+    "en": "Upgrades: {list}",
+    "nl": "Upgrades: {list}"
+  },
+  "preise.art": {
+    "de": "Art der Show",
+    "en": "Type of show",
+    "nl": "Soort show"
+  },
+  "preise.art.2d": {
+    "de": "2D",
+    "en": "2D",
+    "nl": "2D"
+  },
+  "preise.art.3d": {
+    "de": "3D",
+    "en": "3D",
+    "nl": "3D"
+  },
+  "preise.art.story": {
+    "de": "3D+",
+    "en": "3D+",
+    "nl": "3D+"
+  },
+  "preise.artFrom": {
+    "de": "ab {n}",
+    "en": "from {n}",
+    "nl": "vanaf {n}"
+  },
+  "preise.artName.2d": {
+    "de": "2D Show",
+    "en": "2D show",
+    "nl": "2D show"
+  },
+  "preise.artName.3d": {
+    "de": "3D Show",
+    "en": "3D show",
+    "nl": "3D show"
+  },
+  "preise.artName.story": {
+    "de": "3D+ Show",
+    "en": "3D+ show",
+    "nl": "3D+ show"
+  },
+  "preise.artItem.2d.1": {
+    "de": "Initialen, Logos oder Stadtwappen",
+    "en": "Initials, logos or coats of arms",
+    "nl": "Initialen, logo's of stadswapens"
+  },
+  "preise.artItem.2d.2": {
+    "de": "Formationen wie Herzen und Ringe",
+    "en": "Formations such as hearts and rings",
+    "nl": "Formaties zoals harten en ringen"
+  },
+  "preise.artItem.2d.3": {
+    "de": "GEMA-freie oder bei Anmeldung lizenzierte Musik",
+    "en": "Royalty-free music or music licensed on registration",
+    "nl": "GEMA-vrije muziek of bij aanmelding gelicentieerde muziek"
+  },
+  "preise.artItem.3d.1": {
+    "de": "Präzise Logos",
+    "en": "Precise logos",
+    "nl": "Precieze logo's"
+  },
+  "preise.artItem.3d.2": {
+    "de": "Komplexe Schriftzüge",
+    "en": "Complex lettering",
+    "nl": "Complexe teksten"
+  },
+  "preise.artItem.3d.3": {
+    "de": "Synchron zu eurer Wunschmusik",
+    "en": "Synchronised to your chosen music",
+    "nl": "Synchroon met jullie gewenste muziek"
+  },
+  "preise.artItem.story.1": {
+    "de": "Mit Storytelling",
+    "en": "With storytelling",
+    "nl": "Met storytelling"
+  },
+  "preise.artItem.story.2": {
+    "de": "Dramaturgische Kurve und volumetrische Effekte",
+    "en": "A dramatic arc and volumetric effects",
+    "nl": "Een dramatische boog en volumetrische effecten"
+  },
+  "preise.artItem.story.3": {
+    "de": "Synchron zu eurer Wunschmusik",
+    "en": "Synchronised to your chosen music",
+    "nl": "Synchroon met jullie gewenste muziek"
+  },
+  "preise.artFloor": {
+    "de": "{art} ab {n} Drohnen",
+    "en": "{art} from {n} drones",
+    "nl": "{art} vanaf {n} drones"
+  },
+  "preise.art2dMax": {
+    "de": "Ab {n} Drohnen wird die Show 3D",
+    "en": "From {n} drones the show becomes 3D",
+    "nl": "Vanaf {n} drones wordt de show 3D"
+  },
+  "preise.summaryArt": {
+    "de": "Art der Show: {art}",
+    "en": "Type of show: {art}",
+    "nl": "Soort show: {art}"
+  },
+  "preise.upCount": {
+    "de": "{n} gewählt",
+    "en": "{n} selected",
+    "nl": "{n} gekozen"
+  },
+  "preise.promiseHeadline": {
+    "de": "Euer Budget, unsere *Garantie*",
+    "en": "Your budget, our *guarantee*",
+    "nl": "Jullie budget, onze *garantie*"
+  },
+  "preise.promise1": {
+    "de": "Der Preis steht im Vorhinein fest. Keine Überraschungen.",
+    "en": "The price is fixed in advance. No surprises.",
+    "nl": "De prijs staat vooraf vast. Geen verrassingen."
+  },
+  "preise.promise2": {
+    "de": "Woanders günstiger gesehen? Wir gehen mit.",
+    "en": "Seen it cheaper elsewhere? We'll match it.",
+    "nl": "Ergens anders goedkoper gezien? Wij gaan mee."
+  },
+  "preise.promise3": {
+    "de": "10 % Frühbuchungsrabatt bei Buchung mindestens sechs Monate vor der Show.",
+    "en": "10% early booking discount when you book at least six months before the show.",
+    "nl": "10% vroegboekkorting bij boeking minstens zes maanden voor de show."
+  },
+  "preise.promiseCta": {
+    "de": "Angebot prüfen",
+    "en": "Check a quote",
+    "nl": "Offerte laten checken"
+  },
+  "preise.pkgKicker": {
+    "de": "Beispielhafte Preise",
+    "en": "Example prices",
+    "nl": "Voorbeeldprijzen"
+  },
+  "preise.pkgHeadline": {
+    "de": "… oder wählt eines unserer *festen Pakete*",
+    "en": "… or choose one of our *fixed packages*",
+    "nl": "… of kies een van onze *vaste pakketten*"
+  },
+  "preise.pkgText": {
+    "de": "Unsere Pakete bieten euch einen praktischen Startpunkt. Ihr könnt sie beliebig erweitern.",
+    "en": "Our packages give you a practical starting point. You can extend them as you like.",
+    "nl": "Onze pakketten bieden jullie een praktisch startpunt. Jullie kunnen ze naar wens uitbreiden."
+  },
+  "preise.drones": {
+    "de": "{n} Drohnen",
+    "en": "{n} drones",
+    "nl": "{n} drones"
+  },
+  "preise.pkgEnquire": {
+    "de": "{name} anfragen",
+    "en": "Enquire about {name}",
+    "nl": "{name} aanvragen"
+  },
+  "preise.pkgAdjust": {
+    "de": "{name} anpassen",
+    "en": "Customise {name}",
+    "nl": "{name} aanpassen"
+  },
+  "preise.spark.tag": {
+    "de": "Der funkelnde Höhepunkt für Hochzeiten, Jubiläen und kleine Firmen- und Kulturfeiern.",
+    "en": "The sparkling highlight for weddings, anniversaries and small corporate and cultural celebrations.",
+    "nl": "Het fonkelende hoogtepunt voor bruiloften, jubilea en kleine bedrijfs- en cultuurfeesten."
+  },
+  "preise.spark.story": {
+    "de": "Individuelle 2D-Storyline aus Initialen, Logos oder Stadtwappen, kombiniert mit beliebten Formationen wie Herzen, Ringe und Sektgläser.",
+    "en": "Custom 2D storyline with initials, logos or coats of arms, combined with popular formations such as hearts, rings and champagne glasses.",
+    "nl": "Individuele 2D-verhaallijn met initialen, logo's of stadswapens, gecombineerd met populaire formaties zoals harten, ringen en champagneglazen."
+  },
+  "preise.spark.p1": {
+    "de": "Wir erstellen die Designs, ihr gebt sie frei",
+    "en": "We create the designs, you approve them",
+    "nl": "Wij maken de ontwerpen, jullie keuren ze goed"
+  },
+  "preise.spark.p2": {
+    "de": "GEMA-freie oder bei Anmeldung lizenzierte Musik",
+    "en": "Royalty-free music or music licensed on registration",
+    "nl": "GEMA-vrije muziek of bij aanmelding gelicentieerde muziek"
+  },
+  "preise.spark.p3": {
+    "de": "Standard-Genehmigungsverfahren für simple Locations",
+    "en": "Standard permit procedure for simple locations",
+    "nl": "Standaard vergunningsprocedure voor eenvoudige locaties"
+  },
+  "preise.horizon.tag": {
+    "de": "Die individuelle Inszenierung für Launches, große Firmenevents und Stadtmarketing.",
+    "en": "The custom production for launches, large corporate events and city marketing.",
+    "nl": "De individuele enscenering voor lanceringen, grote bedrijfsevenementen en citymarketing."
+  },
+  "preise.horizon.story": {
+    "de": "Vollständig individuelle 2D- und 3D-Storyline für präzise Logos, komplexe Schriftzüge und einfache 3D-Elemente.",
+    "en": "Fully custom 2D and 3D storyline for precise logos, complex lettering and simple 3D elements.",
+    "nl": "Volledig individuele 2D- en 3D-verhaallijn voor precieze logo's, complexe teksten en eenvoudige 3D-elementen."
+  },
+  "preise.horizon.p1": {
+    "de": "Kreativ-Workshop mit Storyboard plus Videovorschau",
+    "en": "Creative workshop with storyboard plus video preview",
+    "nl": "Creatieve workshop met storyboard plus videopreview"
+  },
+  "preise.horizon.p2": {
+    "de": "Synchron zu eurer Wunschmusik",
+    "en": "Synchronised to your chosen music",
+    "nl": "Synchroon met jullie gewenste muziek"
+  },
+  "preise.horizon.p3": {
+    "de": "Komplexe Genehmigungen, zum Beispiel in Flughafennähe",
+    "en": "Complex permits, for example near airports",
+    "nl": "Complexe vergunningen, bijvoorbeeld in de buurt van luchthavens"
+  },
+  "preise.odyssey.tag": {
+    "de": "Das immersive Erlebnis für große Kampagnen, Festivals und Events mit maximaler Reichweite.",
+    "en": "The immersive experience for major campaigns, festivals and events with maximum reach.",
+    "nl": "De meeslepende ervaring voor grote campagnes, festivals en evenementen met maximaal bereik."
+  },
+  "preise.odyssey.story": {
+    "de": "Komplexe individuelle 3D-Storyline mit dramaturgischer Kurve und volumetrischen Effekten, etwa der Visualisierung von Produkten im Einsatz.",
+    "en": "Complex custom 3D storyline with a dramatic arc and volumetric effects, such as visualising products in use.",
+    "nl": "Complexe individuele 3D-verhaallijn met een dramatische boog en volumetrische effecten, zoals de visualisatie van producten in gebruik."
+  },
+  "preise.odyssey.p1": {
+    "de": "Eigene Projektleitung, mehrere Feedbackschleifen",
+    "en": "Dedicated project manager, several feedback rounds",
+    "nl": "Eigen projectleiding, meerdere feedbackrondes"
+  },
+  "preise.odyssey.p2": {
+    "de": "Auf Wunsch Vor-Ort-Termin vorab",
+    "en": "On-site visit in advance on request",
+    "nl": "Op verzoek vooraf een afspraak ter plaatse"
+  },
+  "preise.odyssey.p3": {
+    "de": "Professionelle Videodokumentation",
+    "en": "Professional video documentation",
+    "nl": "Professionele videodocumentatie"
+  },
+  "preise.incKicker": {
+    "de": "Im Preis enthalten",
+    "en": "Included in the price",
+    "nl": "Inbegrepen in de prijs"
+  },
+  "preise.incHeadline": {
+    "de": "Diese Dienstleistungen sind *immer dabei*",
+    "en": "These services are *always included*",
+    "nl": "Deze diensten zijn *altijd inbegrepen*"
+  },
+  "preise.incText": {
+    "de": "Egal, ob fertiges Paket oder maßgeschneidert: Unsere Drohnenfeuerwerke bestehen immer aus allem, was eine gute Show braucht.",
+    "en": "Whether a ready-made package or tailor-made: our drone fireworks always include everything a good show needs.",
+    "nl": "Of het nu een kant-en-klaar pakket is of maatwerk: ons dronevuurwerk bevat altijd alles wat een goede show nodig heeft."
+  },
+  "preise.incItem.design": {
+    "de": "Maßgeschneiderte Kombination aus Motiven und Musik.",
+    "en": "A tailor-made combination of motifs and music.",
+    "nl": "Een combinatie van motieven en muziek op maat."
+  },
+  "preise.incItem.tech": {
+    "de": "Drohnen, Hard- und Software sind im Paket enthalten.",
+    "en": "Drones, hardware and software are included in the package.",
+    "nl": "Drones, hardware en software zitten in het pakket."
+  },
+  "preise.incItem.permit": {
+    "de": "Wir kümmern uns um alle Anträge.",
+    "en": "We take care of all applications.",
+    "nl": "Wij regelen alle aanvragen."
+  },
+  "preise.incItem.safety": {
+    "de": "100 x 100 Meter Sicherheitszone und Absicherung.",
+    "en": "100 x 100 metre safety zone and protection.",
+    "nl": "Veiligheidszone van 100 x 100 meter en beveiliging."
+  },
+  "preise.incItem.insurance": {
+    "de": "Absicherung bis 1,3 Mio. Euro in jedem Paket.",
+    "en": "Cover up to 1.3 million euros in every package.",
+    "nl": "Dekking tot 1,3 miljoen euro in elk pakket."
+  },
+  "preise.incItem.crew": {
+    "de": "Pilot:innen, Techniker:innen und Sicherheitskräfte.",
+    "en": "Pilots, technicians and security staff.",
+    "nl": "Piloten, technici en beveiligingspersoneel."
+  },
+  "preise.incItem.flightTitle": {
+    "de": "Flug",
+    "en": "Flight",
+    "nl": "Vlucht"
+  },
+  "preise.incItem.flight": {
+    "de": "Im Schnitt circa {typical} Minuten, bis {max} Minuten möglich.",
+    "en": "On average around {typical} minutes, up to {max} minutes possible.",
+    "nl": "Gemiddeld circa {typical} minuten, tot {max} minuten mogelijk."
+  },
+  "preise.incNoteTitle": {
+    "de": "Eure einzige Aufgabe",
+    "en": "Your only task",
+    "nl": "Jullie enige taak"
+  },
+  "preise.incNote": {
+    "de": "Ihr stellt nur das Einverständnis der Grundstückseigentümer:innen, die Freigabe der Motive und die musikalische Beschallung vor Ort. Den Rest erledigen wir.",
+    "en": "You only provide the landowners' consent, the approval of the motifs and the on-site sound system. We take care of the rest.",
+    "nl": "Jullie zorgen alleen voor de toestemming van de grondeigenaren, de goedkeuring van de motieven en de geluidsinstallatie ter plaatse. De rest regelen wij."
+  },
+  "preise.upKicker": {
+    "de": "Upgrades",
+    "en": "Upgrades",
+    "nl": "Upgrades"
+  },
+  "preise.upHeadline": {
+    "de": "Alles ist *möglich*",
+    "en": "Everything is *possible*",
+    "nl": "Alles is *mogelijk*"
+  },
+  "preise.upText": {
+    "de": "Mit diesen Extras macht ihr ein Event zu eurem Event. Wunsch nicht dabei? Wir erfüllen ihn trotzdem.",
+    "en": "With these extras you make an event your event. Your wish isn't listed? We'll make it happen anyway.",
+    "nl": "Met deze extra's maken jullie van een evenement jullie evenement. Wens er niet bij? We vervullen hem toch."
+  },
+  "preise.x.indoor.title": {
+    "de": "Indoor-Drohnenshow",
+    "en": "Indoor drone show",
+    "nl": "Indoor-droneshow"
+  },
+  "preise.x.indoor.sub": {
+    "de": "Holt den Himmel rein",
+    "en": "Bring the sky indoors",
+    "nl": "Haal de hemel naar binnen"
+  },
+  "preise.x.indoor.text": {
+    "de": "Indoor-Drohnenshows sind aufwändiger. Wir kalkulieren jedes Paket individuell.",
+    "en": "Indoor drone shows are more complex. We price every package individually.",
+    "nl": "Indoor-droneshows zijn bewerkelijker. We berekenen elk pakket individueel."
+  },
+  "preise.x.indoor.price": {
+    "de": "Ab {price} (netto) zuzüglich Anfahrt",
+    "en": "From {price} (excluding VAT) plus travel",
+    "nl": "Vanaf {price} (exclusief btw) plus reiskosten"
+  },
+  "preise.x.express.title": {
+    "de": "Express",
+    "en": "Express",
+    "nl": "Express"
+  },
+  "preise.x.express.sub": {
+    "de": "Planung in unter 14 Tagen",
+    "en": "Planning in under 14 days",
+    "nl": "Planning in minder dan 14 dagen"
+  },
+  "preise.x.express.text": {
+    "de": "Durch schnellere Genehmigungsverfahren können wir den Prozess beschleunigen.",
+    "en": "Faster permit procedures let us speed up the process.",
+    "nl": "Door snellere vergunningsprocedures kunnen we het proces versnellen."
+  },
+  "preise.x.film.title": {
+    "de": "Foto- & Videomaterial",
+    "en": "Photo & video footage",
+    "nl": "Foto- en videomateriaal"
+  },
+  "preise.x.film.sub": {
+    "de": "Hält den Moment fest",
+    "en": "Captures the moment",
+    "nl": "Legt het moment vast"
+  },
+  "preise.x.film.text": {
+    "de": "Kameradrohne und Bodenkameras liefern ungeschnittenes Material für euer Aftermovie.",
+    "en": "A camera drone and ground cameras deliver uncut footage for your aftermovie.",
+    "nl": "Een cameradrone en grondcamera’s leveren ongemonteerd materiaal voor jullie aftermovie."
+  },
+  "preise.x.film.price": {
+    "de": "Ab {price} (netto)",
+    "en": "From {price} (excluding VAT)",
+    "nl": "Vanaf {price} (exclusief btw)"
+  },
+  "preise.x.kontrollzone.title": {
+    "de": "Sondergenehmigungen",
+    "en": "Special permits",
+    "nl": "Speciale vergunningen"
+  },
+  "preise.x.kontrollzone.sub": {
+    "de": "Flughäfen, Häfen, Menschenmengen",
+    "en": "Airports, ports, crowds",
+    "nl": "Luchthavens, havens, mensenmassa's"
+  },
+  "preise.x.kontrollzone.text": {
+    "de": "Wir holen komplizierte Sondergenehmigungen für Kontrollzonen und Co. ein.",
+    "en": "We obtain complicated special permits for controlled zones and the like.",
+    "nl": "We vragen ingewikkelde speciale vergunningen aan voor gecontroleerde zones en dergelijke."
+  },
+  "preise.x.behoerden.title": {
+    "de": "Verwaltung",
+    "en": "Administration",
+    "nl": "Administratie"
+  },
+  "preise.x.behoerden.sub": {
+    "de": "Erweiterter Behördensupport",
+    "en": "Extended authority support",
+    "nl": "Uitgebreide ondersteuning bij instanties"
+  },
+  "preise.x.behoerden.text": {
+    "de": "Wir übernehmen die komplette Kommunikation mit allen notwendigen Ämtern und Behörden.",
+    "en": "We handle all communication with every office and authority involved.",
+    "nl": "Wij nemen de volledige communicatie met alle benodigde instanties en overheden over."
+  },
+  "preise.x.schweiz.title": {
+    "de": "Schweiz",
+    "en": "Switzerland",
+    "nl": "Zwitserland"
+  },
+  "preise.x.schweiz.sub": {
+    "de": "Shows in der Schweiz",
+    "en": "Shows in Switzerland",
+    "nl": "Shows in Zwitserland"
+  },
+  "preise.x.schweiz.text": {
+    "de": "BAZL-Antrag und Zollabwicklung für unsere Flotte.",
+    "en": "FOCA application and customs clearance for our fleet.",
+    "nl": "BAZL-aanvraag en douaneafhandeling voor onze vloot."
+  },
+  "preise.x.international.title": {
+    "de": "Außerhalb Europas",
+    "en": "Outside Europe",
+    "nl": "Buiten Europa"
+  },
+  "preise.x.international.sub": {
+    "de": "Überall auf der Welt",
+    "en": "Anywhere in the world",
+    "nl": "Overal ter wereld"
+  },
+  "preise.x.international.text": {
+    "de": "Anreise, Genehmigungen und Zoll für unsere Flotte bei Shows außerhalb Europas.",
+    "en": "Travel, permits and customs for our fleet at shows outside Europe.",
+    "nl": "Reis, vergunningen en douane voor onze vloot bij shows buiten Europa."
+  },
+  "preise.x.effort": {
+    "de": "Aufpreis nach Aufwand",
+    "en": "Surcharge based on scope",
+    "nl": "Meerprijs op basis van omvang"
+  },
+  "preise.x.request": {
+    "de": "Preis auf Anfrage",
+    "en": "Price on request",
+    "nl": "Prijs op aanvraag"
+  },
+  "preise.x.surcharge": {
+    "de": "Aufpreis {price} (netto)",
+    "en": "Surcharge {price} (excluding VAT)",
+    "nl": "Meerprijs {price} (exclusief btw)"
+  },
+  "preise.contactKicker": {
+    "de": "Drohnenshow buchen & Kosten klären",
+    "en": "Book a drone show & clarify costs",
+    "nl": "Droneshow boeken & kosten bespreken"
+  },
+  "preise.contactHeadline": {
+    "de": "Lasst uns eure *Choreografie* planen",
+    "en": "Let's plan your *choreography*",
+    "nl": "Laten we jullie *choreografie* plannen"
+  },
+  "preise.contactText": {
+    "de": "Baut mit uns eure Drohnenshow, klärt den Preis oder reserviert einen der freien Termine 2027 oder 2028. Wir antworten innerhalb von 48 Stunden.",
+    "en": "Build your drone show with us, clarify the price or reserve one of the free dates in 2027 or 2028. We reply within 48 hours.",
+    "nl": "Bouw met ons jullie droneshow, bespreek de prijs of reserveer een van de vrije data in 2027 of 2028. We antwoorden binnen 48 uur."
+  },
+  "preise.faqKicker": {
+    "de": "FAQ",
+    "en": "FAQ",
+    "nl": "FAQ"
+  },
+  "preise.faqHeadline": {
+    "de": "Häufige Fragen",
+    "en": "Frequently asked questions",
+    "nl": "Veelgestelde vragen"
+  },
+  "showConfigurator.marketing": {
+    "de": "Marketing",
+    "en": "Marketing",
+    "nl": "Marketing"
+  },
+  "preise.heroPosterAlt": {
+    "de": "Drohnenformation über der Skyline von Düsseldorf mit Rheinturm",
+    "en": "Drone formation above the Düsseldorf skyline with the Rhine Tower",
+    "nl": "Droneformatie boven de skyline van Düsseldorf met de Rheinturm"
+  },
+  "chopper.happyLabel": {
+    "de": "Chopper, unser Bürohund, als Drohnenformation: Er wedelt mit dem Schwanz und schlägt vor Freude einen Salto",
+    "en": "Chopper, our office dog, as a drone formation: he wags his tail and does a somersault for joy",
+    "nl": "Chopper, onze kantoorhond, als droneformatie: hij kwispelt en maakt van blijdschap een salto"
+  },
+  "chopper.playLabel": {
+    "de": "Chopper, unser Bürohund, und zwei Kinder als Drohnenformation: Das Mädchen wirft einen Ball, Chopper springt und fängt ihn, der Junge jubelt",
+    "en": "Chopper, our office dog, and two children as a drone formation: the girl throws a ball, Chopper jumps and catches it, the boy cheers",
+    "nl": "Chopper, onze kantoorhond, en twee kinderen als droneformatie: het meisje gooit een bal, Chopper springt en vangt hem, de jongen juicht"
+  },
+  "404.kicker": {
+    "de": "Error 404",
+    "en": "Error 404",
+    "nl": "Error 404"
+  },
+  "404.headline": {
+    "de": "Die Seite, die ihr sucht, wurde nicht gefunden",
+    "en": "The page you're looking for could not be found",
+    "nl": "De pagina die jullie zoeken, is niet gevonden"
+  },
+  "404.text": {
+    "de": "Chopper hat sich verlaufen. Helft ihr ihm zurück zur Startseite?",
+    "en": "Chopper has lost his way. Will you help him back to the homepage?",
+    "nl": "Chopper is verdwaald. Helpen jullie hem terug naar de homepage?"
+  },
+  "404.cta": {
+    "de": "Zur Startseite",
+    "en": "To the homepage",
+    "nl": "Naar de homepage"
+  },
+  "nav.press": {
+    "de": "Presse",
+    "en": "Press",
+    "nl": "Pers"
+  },
+  "thanks.stepSent": {
+    "de": "1 Anfrage gesendet",
+    "en": "1 Enquiry sent",
+    "nl": "1 Aanvraag verstuurd"
+  },
+  "thanks.stepLast": {
+    "de": "2 Eine letzte Frage",
+    "en": "2 One last question",
+    "nl": "2 Nog één vraag"
+  },
+  "thanks.pleaseChooseAnAnswer": {
+    "de": "Bitte wählt eine Antwort aus.",
+    "en": "Please choose an answer.",
+    "nl": "Kies een antwoord."
+  },
+  "thanks.answerNotSent": {
+    "de": "Eure Antwort wurde nicht gesendet.",
+    "en": "Your answer was not sent.",
+    "nl": "Jullie antwoord is niet verstuurd."
+  },
+  "thanks.answerNotConfigured": {
+    "de": "Der Formularversand ist noch nicht eingerichtet. Es wurde nichts gesendet.",
+    "en": "Form delivery has not been set up yet. Nothing was sent.",
+    "nl": "Het verzenden van formulieren is nog niet ingericht. Er is niets verstuurd."
+  },
+  "thanks.tryAgainLater": {
+    "de": "Bitte versucht es später noch einmal.",
+    "en": "Please try again later.",
+    "nl": "Probeer het later nog eens."
+  },
+  "thanks.answerReceived": {
+    "de": "Eure Antwort ist angekommen.",
+    "en": "Your answer has arrived.",
+    "nl": "Jullie antwoord is aangekomen."
+  },
+  "thanks.answerThanks": {
+    "de": "Danke, das hilft uns sehr!",
+    "en": "Thank you, that helps us a lot!",
+    "nl": "Bedankt, dat helpt ons enorm!"
+  },
+  "contactAPI.keepEntries": {
+    "de": "Über die Zurück-Taste eures Browsers bleiben eure Eingaben in der Regel erhalten.",
+    "en": "Your browser's back button usually keeps what you entered.",
+    "nl": "Met de terugknop van jullie browser blijven jullie gegevens meestal bewaard."
+  },
+  "contactAPI.backToForm": {
+    "de": "Zurück zum Formular",
+    "en": "Back to the form",
+    "nl": "Terug naar het formulier"
+  },
+  "contactAPI.toHome": {
+    "de": "Zur Startseite",
+    "en": "To the homepage",
+    "nl": "Naar de homepage"
+  },
+  "contactAPI.otherWays": {
+    "de": "Ihr erreicht uns auch direkt:",
+    "en": "You can also reach us directly:",
+    "nl": "Jullie kunnen ons ook rechtstreeks bereiken:"
+  },
+  "wahrzeichen.lightDrawsTheTvTower": {
+    "de": "Licht zeichnet den Fernsehturm",
+    "en": "Light draws the TV tower",
+    "nl": "Licht tekent de tv-toren"
+  },
+  "wahrzeichen.lightDrawsTheRheinturm": {
+    "de": "Licht zeichnet den Rheinturm",
+    "en": "Light draws the Rheinturm",
+    "nl": "Licht tekent de Rheinturm"
+  },
+  "wahrzeichen.lightDrawsTheGate": {
+    "de": "Licht zeichnet das Brandenburger Tor",
+    "en": "Light draws the Brandenburg Gate",
+    "nl": "Licht tekent de Brandenburger Poort"
+  },
+  "wahrzeichen.lightDrawsTheCathedral": {
+    "de": "Licht zeichnet den Kölner Dom",
+    "en": "Light draws Cologne Cathedral",
+    "nl": "Licht tekent de Dom van Keulen"
+  },
+  "wahrzeichen.lightDrawsTheElbphilharmonie": {
+    "de": "Licht zeichnet die Elbphilharmonie",
+    "en": "Light draws the Elbphilharmonie",
+    "nl": "Licht tekent de Elbphilharmonie"
+  },
+  "wahrzeichen.lightDrawsTheSchwebebahn": {
+    "de": "Licht zeichnet die Schwebebahn",
+    "en": "Light draws the Wuppertal suspension railway",
+    "nl": "Licht tekent de zweefspoorbaan van Wuppertal"
+  },
+  "wahrzeichen.lightWritesYourNumber": {
+    "de": "Licht schreibt eure Zahl",
+    "en": "Light writes your number",
+    "nl": "Licht schrijft jullie getal"
+  },
+  "wahrzeichen.years": {
+    "de": "JAHRE",
+    "en": "YEARS",
+    "nl": "JAAR"
+  },
+  "showConfigurator.wahrzeichen.fernsehturm": {
+    "de": "Fernsehturm",
+    "en": "TV tower",
+    "nl": "Tv-toren"
+  },
+  "showConfigurator.wahrzeichen.fernsehturm2d": {
+    "de": "Der Berliner Fernsehturm sendet, Funkwellen gehen von der Kugel aus",
+    "en": "The Berlin TV tower broadcasts, radio waves leave the sphere",
+    "nl": "De Berlijnse tv-toren zendt, radiogolven vertrekken vanaf de bol"
+  },
+  "showConfigurator.wahrzeichen.fernsehturm3d": {
+    "de": "Der Fernsehturm in 3D, Licht läuft um die Kugel, er sendet",
+    "en": "The TV tower in 3D, light runs around the sphere as it broadcasts",
+    "nl": "De tv-toren in 3D, licht loopt rond de bol terwijl hij zendt"
+  },
+  "showConfigurator.wahrzeichen.fernsehturmPlus": {
+    "de": "Die Kugel des Fernsehturms dreht sich, Funkwellen gehen hinaus",
+    "en": "The sphere of the TV tower turns, radio waves go out",
+    "nl": "De bol van de tv-toren draait, radiogolven gaan naar buiten"
+  },
+  "showConfigurator.wahrzeichen.rheinturm": {
+    "de": "Rheinturm",
+    "en": "Rheinturm",
+    "nl": "Rheinturm"
+  },
+  "showConfigurator.wahrzeichen.rheinturm2d": {
+    "de": "Der Düsseldorfer Rheinturm mit seiner Lichtzeituhr",
+    "en": "Düsseldorf’s Rheinturm with its light clock",
+    "nl": "De Rheinturm van Düsseldorf met zijn lichtklok"
+  },
+  "showConfigurator.wahrzeichen.rheinturm3d": {
+    "de": "Der Rheinturm in 3D, die Lichtzeituhr leuchtet",
+    "en": "The Rheinturm in 3D, the light clock glows",
+    "nl": "De Rheinturm in 3D, de lichtklok brandt"
+  },
+  "showConfigurator.wahrzeichen.rheinturmPlus": {
+    "de": "Die Lichtzeituhr am Rheinturm zählt die Sekunden",
+    "en": "The light clock on the Rheinturm counts the seconds",
+    "nl": "De lichtklok aan de Rheinturm telt de seconden"
+  },
+  "showConfigurator.wahrzeichen.tor": {
+    "de": "Brandenburger Tor",
+    "en": "Brandenburg Gate",
+    "nl": "Brandenburger Poort"
+  },
+  "showConfigurator.wahrzeichen.tor2d": {
+    "de": "Das Brandenburger Tor mit Quadriga",
+    "en": "The Brandenburg Gate with its quadriga",
+    "nl": "De Brandenburger Poort met quadriga"
+  },
+  "showConfigurator.wahrzeichen.tor3d": {
+    "de": "Das Tor in 3D, Licht gleitet über die Säulen",
+    "en": "The gate in 3D, light glides over the columns",
+    "nl": "De poort in 3D, licht glijdt over de zuilen"
+  },
+  "showConfigurator.wahrzeichen.torPlus": {
+    "de": "Licht fährt durch die Durchgänge des Tors",
+    "en": "Light travels through the passages of the gate",
+    "nl": "Licht trekt door de doorgangen van de poort"
+  },
+  "showConfigurator.wahrzeichen.dom": {
+    "de": "Kölner Dom",
+    "en": "Cologne Cathedral",
+    "nl": "Dom van Keulen"
+  },
+  "showConfigurator.wahrzeichen.dom2d": {
+    "de": "Die Westfassade des Kölner Doms",
+    "en": "The west front of Cologne Cathedral",
+    "nl": "De westgevel van de Dom van Keulen"
+  },
+  "showConfigurator.wahrzeichen.dom3d": {
+    "de": "Der Dom in 3D, Licht steigt an den Türmen hinauf",
+    "en": "The cathedral in 3D, light climbs the towers",
+    "nl": "De dom in 3D, licht klimt langs de torens omhoog"
+  },
+  "showConfigurator.wahrzeichen.domPlus": {
+    "de": "Licht steigt in Wellen bis zu den Kreuzblumen",
+    "en": "Light rises in waves up to the finials",
+    "nl": "Licht stijgt in golven tot aan de kruisbloemen"
+  },
+  "showConfigurator.wahrzeichen.elphi": {
+    "de": "Elbphilharmonie",
+    "en": "Elbphilharmonie",
+    "nl": "Elbphilharmonie"
+  },
+  "showConfigurator.wahrzeichen.elphi2d": {
+    "de": "Die Elbphilharmonie mit ihrer Wellenkrone",
+    "en": "The Elbphilharmonie with its crown of waves",
+    "nl": "De Elbphilharmonie met haar golvende kroon"
+  },
+  "showConfigurator.wahrzeichen.elphi3d": {
+    "de": "Die Elbphilharmonie in 3D, Licht gleitet über das Glas",
+    "en": "The Elbphilharmonie in 3D, light glides over the glass",
+    "nl": "De Elbphilharmonie in 3D, licht glijdt over het glas"
+  },
+  "showConfigurator.wahrzeichen.elphiPlus": {
+    "de": "Licht wogt über die Krone, davor glitzert die Elbe",
+    "en": "Light ripples over the crown, the Elbe glitters in front",
+    "nl": "Licht golft over de kroon, ervoor glinstert de Elbe"
+  },
+  "showConfigurator.wahrzeichen.schwebebahn": {
+    "de": "Schwebebahn",
+    "en": "Suspension railway",
+    "nl": "Zweefspoorbaan"
+  },
+  "showConfigurator.wahrzeichen.schwebebahn2d": {
+    "de": "Die Wuppertaler Schwebebahn unter ihrem Gerüst",
+    "en": "The Wuppertal suspension railway under its frame",
+    "nl": "De zweefspoorbaan van Wuppertal onder haar stellage"
+  },
+  "showConfigurator.wahrzeichen.schwebebahn3d": {
+    "de": "Die Schwebebahn in 3D, Licht läuft über die Fenster",
+    "en": "The suspension railway in 3D, light runs over the windows",
+    "nl": "De zweefspoorbaan in 3D, licht loopt over de ramen"
+  },
+  "showConfigurator.wahrzeichen.schwebebahnPlus": {
+    "de": "Die Schwebebahn fährt durch beide Stützen",
+    "en": "The suspension railway runs through both supports",
+    "nl": "De zweefspoorbaan rijdt door beide steunen"
+  },
+  "showConfigurator.wahrzeichen.jahre": {
+    "de": "Jahreszahl",
+    "en": "Anniversary number",
+    "nl": "Jubileumgetal"
+  },
+  "showConfigurator.wahrzeichen.jahre2d": {
+    "de": "Eure Zahl, darunter JAHRE",
+    "en": "Your number, with YEARS below",
+    "nl": "Jullie getal, met JAAR eronder"
+  },
+  "showConfigurator.wahrzeichen.jahre3d": {
+    "de": "Eure Zahl in 3D, Konfetti tanzt um sie herum",
+    "en": "Your number in 3D, confetti dancing around it",
+    "nl": "Jullie getal in 3D, met dansende confetti eromheen"
+  },
+  "showConfigurator.wahrzeichen.jahrePlus": {
+    "de": "Licht schreibt eure Zahl, dann tanzt Konfetti um sie herum",
+    "en": "Light writes your number, then confetti dances around it",
+    "nl": "Licht schrijft jullie getal, daarna dansen er confetti omheen"
+  },
+  "wahrzeichen.lightDrawsTheKey": {
+    "de": "Licht zeichnet den Bremer Schlüssel",
+    "en": "Light draws the Bremen key",
+    "nl": "Licht tekent de sleutel van Bremen"
+  },
+  "wahrzeichen.lightDrawsTheSkyline": {
+    "de": "Licht zeichnet die Frankfurter Skyline",
+    "en": "Light draws the Frankfurt skyline",
+    "nl": "Licht tekent de skyline van Frankfurt"
+  },
+  "wahrzeichen.lightDrawsTheVictoryColumn": {
+    "de": "Licht zeichnet die Siegessäule",
+    "en": "Light draws the Victory Column",
+    "nl": "Licht tekent de Zegezuil"
+  },
+  "showConfigurator.wahrzeichen.schluessel": {
+    "de": "Bremer Schlüssel",
+    "en": "Bremen key",
+    "nl": "Sleutel van Bremen"
+  },
+  "showConfigurator.wahrzeichen.schluessel2d": {
+    "de": "Der Bremer Schlüssel mit Bart und Reide",
+    "en": "The Bremen key with its bit and bow",
+    "nl": "De sleutel van Bremen met baard en greep"
+  },
+  "showConfigurator.wahrzeichen.schluessel3d": {
+    "de": "Der Bremer Schlüssel dreht sich wie im Schloss",
+    "en": "The Bremen key turns as if in a lock",
+    "nl": "De sleutel van Bremen draait als in een slot"
+  },
+  "showConfigurator.wahrzeichen.schluesselPlus": {
+    "de": "Licht zeichnet den Schlüssel, dann dreht er sich weit",
+    "en": "Light draws the key, then it turns wide",
+    "nl": "Licht tekent de sleutel, dan draait hij ver"
+  },
+  "showConfigurator.wahrzeichen.skyline": {
+    "de": "Frankfurter Skyline",
+    "en": "Frankfurt skyline",
+    "nl": "Skyline van Frankfurt"
+  },
+  "showConfigurator.wahrzeichen.skyline2d": {
+    "de": "Die Frankfurter Skyline mit Messeturm und Commerzbank",
+    "en": "The Frankfurt skyline with the Messeturm and Commerzbank Tower",
+    "nl": "De skyline van Frankfurt met Messeturm en Commerzbank"
+  },
+  "showConfigurator.wahrzeichen.skyline3d": {
+    "de": "Die Skyline in 3D, die Türme in der Tiefe gestaffelt",
+    "en": "The skyline in 3D, the towers staggered in depth",
+    "nl": "De skyline in 3D, de torens in de diepte gestaffeld"
+  },
+  "showConfigurator.wahrzeichen.skylinePlus": {
+    "de": "Licht steigt Etage für Etage, die Antennen blinken",
+    "en": "Light rises floor by floor, the antennas blink",
+    "nl": "Licht stijgt verdieping na verdieping, de antennes knipperen"
+  },
+  "showConfigurator.wahrzeichen.siegessaeule": {
+    "de": "Siegessäule",
+    "en": "Victory Column",
+    "nl": "Zegezuil"
+  },
+  "showConfigurator.wahrzeichen.siegessaeule2d": {
+    "de": "Die Siegessäule mit der goldenen Viktoria",
+    "en": "The Victory Column with its golden Victoria",
+    "nl": "De Zegezuil met de gouden Victoria"
+  },
+  "showConfigurator.wahrzeichen.siegessaeule3d": {
+    "de": "Die Siegessäule in 3D, Gold glänzt an den Ringen",
+    "en": "The Victory Column in 3D, gold gleams on the rings",
+    "nl": "De Zegezuil in 3D, goud glanst aan de ringen"
+  },
+  "showConfigurator.wahrzeichen.siegessaeulePlus": {
+    "de": "Licht steigt die Säule hinauf bis zur Viktoria",
+    "en": "Light climbs the column up to Victoria",
+    "nl": "Licht klimt langs de zuil omhoog tot Victoria"
+  },
+  "showConfigurator.potteryWheel": {
+    "de": "Töpferscheibe",
+    "en": "Potter's wheel",
+    "nl": "Pottenbakkersschijf"
+  },
+  "showConfigurator.potteryWheel3dCaption": {
+    "de": "Eine Vase in 3D dreht auf der Töpferscheibe, zwei Hände formen ihre Wand",
+    "en": "A vase in 3D turns on the potter's wheel, two hands shape its wall",
+    "nl": "Een vaas in 3D draait op de pottenbakkersschijf, twee handen vormen de wand"
+  },
+  "showConfigurator.potteryWheelStoryCaption": {
+    "de": "Auf der Töpferscheibe wächst aus einem Klumpen Ton eine Vase und bekommt ihre Glasur",
+    "en": "On the potter's wheel a lump of clay grows into a vase and gets its glaze",
+    "nl": "Op de pottenbakkersschijf groeit een klomp klei uit tot een vaas en krijgt zijn glazuur"
+  },
+  "toepferscheibe.lump": {
+    "de": "Ein Klumpen Ton dreht sich auf der Scheibe",
+    "en": "A lump of clay spins on the wheel",
+    "nl": "Een klomp klei draait op de schijf"
+  },
+  "toepferscheibe.centre": {
+    "de": "Zwei Hände ziehen ihn zum Zylinder hoch",
+    "en": "Two hands draw it up into a cylinder",
+    "nl": "Twee handen trekken hem op tot een cilinder"
+  },
+  "toepferscheibe.pull": {
+    "de": "Der Bauch wölbt sich, der Hals wächst nach oben",
+    "en": "The belly swells, the neck rises",
+    "nl": "De buik welft zich, de hals groeit omhoog"
+  },
+  "toepferscheibe.glaze": {
+    "de": "Die Vase steht, die Glasur steigt golden auf",
+    "en": "The vase is finished, the glaze rises in gold",
+    "nl": "De vaas staat, het glazuur stijgt goudkleurig op"
+  },
+  "showConfigurator.organ": {
+    "de": "Orgel",
+    "en": "Organ",
+    "nl": "Orgel"
+  },
+  "showConfigurator.organ3dCaption": {
+    "de": "Eine Orgel in 3D, ein Akkord wandert durch die Pfeifen, der Zimbelstern dreht sich",
+    "en": "An organ in 3D, a chord travels through the pipes, the cymbal star turns",
+    "nl": "Een orgel in 3D, een akkoord gaat door de pijpen, de cimbelster draait"
+  },
+  "showConfigurator.organStoryCaption": {
+    "de": "Licht steigt aus dem Spieltisch in die Pfeifen, bis die ganze Orgel klingt",
+    "en": "Light rises from the console into the pipes until the whole organ sounds",
+    "nl": "Licht stijgt uit de speeltafel de pijpen in, tot het hele orgel klinkt"
+  },
+  "orgel.console": {
+    "de": "Eine Orgel, am Spieltisch geht das Licht an",
+    "en": "An organ, the console lights up",
+    "nl": "Een orgel, bij de speeltafel gaat het licht aan"
+  },
+  "orgel.firstChord": {
+    "de": "Ein Akkord steigt in die kleinen Pfeifen",
+    "en": "A chord rises into the small pipes",
+    "nl": "Een akkoord stijgt in de kleine pijpen"
+  },
+  "orgel.wandering": {
+    "de": "Der Akkord wandert durch alle drei Register",
+    "en": "The chord travels through all three registers",
+    "nl": "Het akkoord gaat door alle drie registers"
+  },
+  "orgel.tutti": {
+    "de": "Volles Werk: der Klang hebt sich über die Türme",
+    "en": "Full organ: the sound rises above the towers",
+    "nl": "Vol werk: de klank stijgt boven de torens uit"
+  },
+  "showConfigurator.soundField": {
+    "de": "Schallfeld",
+    "en": "Sound field",
+    "nl": "Geluidsveld"
+  },
+  "showConfigurator.soundField3dCaption": {
+    "de": "Zwei Lautsprecher in 3D, ihre Wellen überlagern sich als Lichtfeld",
+    "en": "Two loudspeakers in 3D, their waves overlap into a field of light",
+    "nl": "Twee luidsprekers in 3D, hun golven overlappen tot een lichtveld"
+  },
+  "showConfigurator.soundFieldStoryCaption": {
+    "de": "Erst spielt ein Lautsprecher, dann beide, beim Drop bebt das ganze Feld",
+    "en": "First one speaker plays, then both, at the drop the whole field shakes",
+    "nl": "Eerst speelt één luidspreker, dan beide, bij de drop trilt het hele veld"
+  },
+  "schallfeld.silence": {
+    "de": "Zwei Lautsprecher, das Feld liegt still",
+    "en": "Two loudspeakers, the field lies still",
+    "nl": "Twee luidsprekers, het veld ligt stil"
+  },
+  "schallfeld.left": {
+    "de": "Der linke spielt, Wellen laufen über das Feld",
+    "en": "The left one plays, waves run across the field",
+    "nl": "De linker speelt, golven lopen over het veld"
+  },
+  "schallfeld.both": {
+    "de": "Der rechte setzt ein, die Wellen überlagern sich",
+    "en": "The right one joins in, the waves overlap",
+    "nl": "De rechter valt in, de golven overlappen"
+  },
+  "schallfeld.drop": {
+    "de": "Der Drop: das ganze Feld bebt im Takt",
+    "en": "The drop: the whole field shakes to the beat",
+    "nl": "De drop: het hele veld trilt op de maat"
+  },
+  "showConfigurator.factoryCampus": {
+    "de": "Werkhalle wird Campus",
+    "en": "Factory hall becomes campus",
+    "nl": "Fabriekshal wordt campus"
+  },
+  "showConfigurator.factoryCampus3dCaption": {
+    "de": "Ein Campus in 3D um die alte Werkhalle, die Fenster gehen nach und nach an",
+    "en": "A campus in 3D around the old factory hall, the windows light up one by one",
+    "nl": "Een campus in 3D rond de oude fabriekshal, de ramen gaan een voor een aan"
+  },
+  "showConfigurator.factoryCampusStoryCaption": {
+    "de": "Der Rauch der alten Werkhalle wird ein Lichtstrom, der euren Zukunftscampus Haus für Haus aufbaut",
+    "en": "The smoke of the old factory hall becomes a stream of light that builds your campus of the future house by house",
+    "nl": "De rook van de oude fabriekshal wordt een lichtstroom die jullie campus van de toekomst huis voor huis opbouwt"
+  },
+  "werkhalle.hall": {
+    "de": "Die alte Werkhalle raucht",
+    "en": "The old factory hall is smoking",
+    "nl": "De oude fabriekshal rookt"
+  },
+  "werkhalle.gate": {
+    "de": "Der Rauch wird Licht und strömt aus dem Tor",
+    "en": "The smoke turns to light and streams out of the gate",
+    "nl": "De rook wordt licht en stroomt de poort uit"
+  },
+  "werkhalle.rise": {
+    "de": "Der Lichtstrom baut Haus für Haus",
+    "en": "The stream of light builds house after house",
+    "nl": "De lichtstroom bouwt huis na huis"
+  },
+  "werkhalle.campus": {
+    "de": "Euer Zukunftscampus leuchtet",
+    "en": "Your campus of the future lights up",
+    "nl": "Jullie campus van de toekomst licht op"
+  },
+  "showConfigurator.pralinen": {
+    "de": "Pralinenschachtel",
+    "en": "Box of chocolates",
+    "nl": "Bonbondoos"
+  },
+  "showConfigurator.pralinen3dCaption": {
+    "de": "Eine offene Herzschachtel voller Pralinen, eine Lichtreihe läuft über die Fächer",
+    "en": "An open heart-shaped box full of chocolates, a row of light runs across the compartments",
+    "nl": "Een open hartvormige doos vol bonbons, een rij lichtjes loopt over de vakjes"
+  },
+  "showConfigurator.pralinenStoryCaption": {
+    "de": "Der Deckel hebt sich, Licht läuft über die Pralinen, dann steigen sie auf und werden ein Herz",
+    "en": "The lid lifts, light runs over the chocolates, then they rise and become a heart",
+    "nl": "Het deksel gaat open, licht loopt over de bonbons, dan stijgen ze op en worden een hart"
+  },
+  "pralinen.aBoxWithARibbon": {
+    "de": "Eine Herzschachtel mit Band",
+    "en": "A heart-shaped box with a ribbon",
+    "nl": "Een hartvormige doos met een lint"
+  },
+  "pralinen.theLidOpens": {
+    "de": "Der Deckel hebt sich",
+    "en": "The lid lifts",
+    "nl": "Het deksel gaat omhoog"
+  },
+  "pralinen.lightRunsOverTheTreats": {
+    "de": "Licht läuft über die Fächer",
+    "en": "Light runs across the compartments",
+    "nl": "Licht loopt over de vakjes"
+  },
+  "pralinen.theTreatsRiseIntoAHeart": {
+    "de": "Die Pralinen steigen auf und werden ein Herz",
+    "en": "The chocolates rise and form a heart",
+    "nl": "De bonbons stijgen op en vormen een hart"
+  },
+  "showConfigurator.spalier": {
+    "de": "Blütenspalier",
+    "en": "Floral trellis",
+    "nl": "Bloemenpergola"
+  },
+  "showConfigurator.spalier3dCaption": {
+    "de": "Ein Weg durch Rosenbögen, die Blüten öffnen sich paarweise bis zur Mitte",
+    "en": "A path through rose arches, the flowers open in pairs towards the middle",
+    "nl": "Een pad door rozenbogen, de bloemen openen zich paarsgewijs tot het midden"
+  },
+  "showConfigurator.spalierStoryCaption": {
+    "de": "Ein Weg durch Rosenbögen, die Blüten öffnen sich paarweise, die Lichter führen zur Mitte und werden dort zwei Ringe",
+    "en": "A path through rose arches, the flowers open in pairs, the lights lead to the middle and become two rings",
+    "nl": "Een pad door rozenbogen, de bloemen openen zich paarsgewijs, de lichtjes leiden naar het midden en worden daar twee ringen"
+  },
+  "spalier.aPathBetweenVines": {
+    "de": "Ein Weg durch Rosenbögen",
+    "en": "A path through rose arches",
+    "nl": "Een pad door rozenbogen"
+  },
+  "spalier.flowersOpenInPairs": {
+    "de": "Paarweise öffnen sich die Blüten",
+    "en": "The flowers open in pairs",
+    "nl": "Paarsgewijs openen de bloemen zich"
+  },
+  "spalier.lightsLeadToTheMiddle": {
+    "de": "Die Lichter führen euch zur Mitte",
+    "en": "The lights lead you to the middle",
+    "nl": "De lichtjes leiden jullie naar het midden"
+  },
+  "spalier.twoRingsAtTheEnd": {
+    "de": "Am Ende des Wegs warten zwei Ringe",
+    "en": "At the end of the path, two rings are waiting",
+    "nl": "Aan het eind van het pad wachten twee ringen"
+  },
+  "launch.qrLogo.logo": {
+    "de": "Euer Logo am Himmel",
+    "en": "Your logo in the sky",
+    "nl": "Jullie logo aan de hemel"
+  },
+  "launch.qrLogo.becomesPhone": {
+    "de": "Das Logo zerlegt sich und setzt sich zum Handy zusammen",
+    "en": "The logo comes apart and reassembles as a phone",
+    "nl": "Het logo valt uiteen en vormt zich opnieuw tot een telefoon"
+  },
+  "launch.qrLogo.phone": {
+    "de": "Im Display steht ein QR-Code, die Scanlinie läuft darüber",
+    "en": "A QR code appears on the screen, the scan line runs across it",
+    "nl": "Op het scherm staat een QR-code, de scanlijn loopt eroverheen"
+  },
+  "umbau.cakeTurns": {
+    "de": "Die Torte dreht sich, Licht läuft die Girlanden entlang",
+    "en": "The cake turns, light runs along the garlands",
+    "nl": "De taart draait, licht loopt langs de slingers"
+  },
+  "umbau.cakeBecomesNumber": {
+    "de": "Die Torte zerlegt sich Stockwerk für Stockwerk und wird eure {v0}",
+    "en": "The cake comes apart tier by tier and becomes your {v0}",
+    "nl": "De taart valt laag voor laag uiteen en wordt jullie {v0}"
+  },
+  "umbau.needleRevs": {
+    "de": "Die Nadel dreht hoch in den roten Bereich",
+    "en": "The needle revs up into the red zone",
+    "nl": "De naald draait op tot in het rode gebied"
+  },
+  "umbau.tachoBecomesCar": {
+    "de": "Der Drehzahlmesser zerlegt sich und setzt sich zum Sportwagen zusammen",
+    "en": "The rev counter comes apart and reassembles as a sports car",
+    "nl": "De toerenteller valt uiteen en vormt zich opnieuw tot een sportwagen"
+  },
+  "bokkenrijders.mask": {
+    "de": "Die Maske aus unserer Show Bokkenrijders, eine echte 3D-Formation",
+    "en": "The mask from our Bokkenrijders show, an actual 3D formation",
+    "nl": "Het masker uit onze show Bokkenrijders, een echte 3D-formatie"
+  },
+  "bokkenrijders.maskBecomesSkull": {
+    "de": "Die Maske zerlegt sich zum Totenkopf, aus den Hörnern wird sein Zylinder",
+    "en": "The mask comes apart into a skull, its horns become the top hat",
+    "nl": "Het masker valt uiteen tot een doodshoofd, de hoorns worden zijn hoge hoed"
+  },
+  "bokkenrijders.skullTipsHat": {
+    "de": "Der Totenkopf lüftet seinen Zylinder, weint Blut und glüht auf",
+    "en": "The skull tips its top hat, weeps blood and starts to glow",
+    "nl": "Het doodshoofd tilt zijn hoge hoed op, huilt bloed en begint te gloeien"
+  },
+  "bokkenrijders.skullBecomesMask": {
+    "de": "Glühend zerlegt er sich, aus dem Zylinder werden die Hörner der Maske",
+    "en": "Glowing, it comes apart and the top hat turns into the mask’s horns",
+    "nl": "Gloeiend valt hij uiteen en de hoge hoed wordt de hoorns van het masker"
+  },
+  "bokkenrijders.maskAgain": {
+    "de": "Die Maske, bis nur ihr Grinsen bleibt",
+    "en": "The mask, until only its grin remains",
+    "nl": "Het masker, tot alleen de grijns overblijft"
+  },
+  "showConfigurator.qrLogoStoryCaption": {
+    "de": "Euer Logo zerlegt sich zu Handy und QR-Code, dann heißt es „Scan me“",
+    "en": "Your logo comes apart into a phone with a QR code, then it says “Scan me”",
+    "nl": "Jullie logo valt uiteen tot een telefoon met QR-code, daarna staat er „Scan me”"
+  },
+  "showConfigurator.tachoCarStoryCaption": {
+    "de": "Die Nadel dreht hoch, dann setzt sich der Drehzahlmesser zum Sportwagen zusammen",
+    "en": "The needle revs up, then the rev counter reassembles as a sports car",
+    "nl": "De naald draait op, daarna vormt de toerenteller zich tot een sportwagen"
+  },
+  "showConfigurator.bokkenrijdersStoryCaption": {
+    "de": "Die Maske aus unserer Show Bokkenrijders wird ein Totenkopf mit Zylinder und wieder Maske",
+    "en": "The mask from our Bokkenrijders show becomes a skull in a top hat, then the mask again",
+    "nl": "Het masker uit onze show Bokkenrijders wordt een doodshoofd met hoge hoed en daarna weer masker"
+  },
+  "showConfigurator.jubeltorte.label": {
+    "de": "Torte und Jahreszahl",
+    "en": "Cake and anniversary number",
+    "nl": "Taart en jubileumgetal"
+  },
+  "showConfigurator.jubeltorte.captionStory": {
+    "de": "Die Torte zerlegt sich Stockwerk für Stockwerk und wird eure Zahl, Konfetti tanzt darum",
+    "en": "The cake comes apart tier by tier and becomes your number, with confetti dancing around it",
+    "nl": "De taart valt laag voor laag uiteen en wordt jullie getal, met dansende confetti eromheen"
+  },
+  "umbau.carDrives": {
+    "de": "Der Sportwagen fährt los, die Räder drehen sich",
+    "en": "The sports car pulls away, its wheels turning",
+    "nl": "De sportwagen rijdt weg, de wielen draaien"
+  },
+  "cornerstone.programmieren.cover": {"de": "Der Schriftzug NIEHEIM aus Drohnen über dem nächtlichen Horizont, als Lichtpunkt-Raster.", "en": "The word NIEHEIM spelled out by drones above the night horizon, as a grid of light points.", "nl": "Het woord NIEHEIM gevormd door drones boven de nachtelijke horizon, als raster van lichtpunten."},
+  "cornerstone.programmieren.photoPads": {"de": "Showdrohnen auf weißen Startunterlagen, im Raster auf einer gepflasterten Fläche.", "en": "Show drones on white launch pads, laid out in a grid on a paved surface.", "nl": "Showdrones op witte startplaten, in een raster op een geplaveide ondergrond."},
+  "cornerstone.programmieren.photoPadsCaption": {"de": "Showdrohnen auf ihren Startunterlagen, kurz vor dem Abheben.", "en": "Show drones on their launch pads, just before take-off.", "nl": "Showdrones op hun startplaten, vlak voor het opstijgen."},
+  "cornerstone.programmieren.photoTripod": {"de": "Ein Techniker richtet bei Sonnenuntergang auf einer Wiese ein Stativ mit GPS-Antenne aus.", "en": "A technician sets up a tripod with a GPS antenna on a meadow at sunset.", "nl": "Een technicus stelt bij zonsondergang op een weide een statief met gps-antenne op."},
+  "cornerstone.programmieren.photoBlossom": {"de": "Eine blaue Blüte aus Drohnen über dem nächtlichen Nieheim.", "en": "A blue blossom made of drones above Nieheim at night.", "nl": "Een blauwe bloem van drones boven het nachtelijke Nieheim."},
+  "cornerstone.programmieren.photoHeart": {"de": "Ein Doppelherz aus roten und violetten Drohnen am Nachthimmel.", "en": "A double heart of red and purple drones in the night sky.", "nl": "Een dubbel hart van rode en paarse drones aan de nachthemel."},
+  "cornerstone.programmieren.photoRowCaption": {"de": "Vom Startfeld zur fertigen Formation: Vorbereitung am Stativ, Blüte und Doppelherz über Nieheim.", "en": "From the launch field to the finished formation: setting up the tripod, a blossom and a double heart above Nieheim.", "nl": "Van startveld tot formatie: het statief klaarzetten, een bloem en een dubbel hart boven Nieheim."},
+  "cornerstone.programmieren.groupTools": {"de": "Werkzeug", "en": "Tools", "nl": "Gereedschap"},
+  "cornerstone.programmieren.groupFlow": {"de": "Ablauf", "en": "Process", "nl": "Verloop"},
+  "cornerstone.programmieren.sceneLabel": {"de": "Womit wir arbeiten und wie eure Show entsteht", "en": "What we work with and how your show takes shape", "nl": "Waarmee we werken en hoe jullie show ontstaat"},
+  "cornerstone.programmieren.sceneCaption": {"de": "Showdrohne und Bodenstation, dann der Weg vom Motiv über Flugbahnen, Musik und Licht und die Simulation bis zum Showabend, als Szene zu den Abschnitten im Text.", "en": "The show drone and the ground station, then the path from motif to flight paths, music and light, simulation and the show night, as a scene accompanying the sections of the text.", "nl": "De showdrone en het grondstation, daarna de weg van motief via vliegroutes, muziek en licht en de simulatie tot de showavond, als scène bij de onderdelen van de tekst."},
+  "cornerstone.programmieren.note.led": {"de": "Leuchtstarke LED", "en": "Bright LED", "nl": "Felle led"},
+  "cornerstone.programmieren.note.gps": {"de": "GPS und Gyroskop", "en": "GPS and gyroscope", "nl": "Gps en gyroscoop"},
+  "cornerstone.programmieren.note.frame": {"de": "Leichter Rahmen", "en": "Lightweight frame", "nl": "Licht frame"},
+  "cornerstone.programmieren.note.route": {"de": "Flugroute", "en": "Flight route", "nl": "Vliegroute"},
+  "cornerstone.programmieren.note.timing": {"de": "Musik und Timing", "en": "Music and timing", "nl": "Muziek en timing"},
+  "cornerstone.programmieren.note.light": {"de": "Lichtsequenz", "en": "Light sequence", "nl": "Lichtsequentie"},
+  "cornerstone.programmieren.note.wind": {"de": "Wind", "en": "Wind", "nl": "Wind"},
+  "cornerstone.programmieren.note.station": {"de": "Bodenstation", "en": "Ground station", "nl": "Grondstation"},
+  "cornerstone.programmieren.note.model": {"de": "3D-Modell", "en": "3D model", "nl": "3D-model"},
+  "cornerstone.programmieren.note.point": {"de": "Ein Punkt, eine Drohne", "en": "One point, one drone", "nl": "Eén punt, één drone"},
+  "cornerstone.programmieren.note.near": {"de": "Zu nah: korrigieren", "en": "Too close: correct", "nl": "Te dichtbij: corrigeren"},
+  "cornerstone.programmieren.note.gpsSignal": {"de": "GPS-Signal", "en": "GPS signal", "nl": "Gps-signaal"},
+  "cornerstone.programmieren.note.weather": {"de": "Wetter", "en": "Weather", "nl": "Weer"},
+  "cornerstone.programmieren.note.noFly": {"de": "Flugverbotszonen", "en": "No-fly zones", "nl": "No-flyzones"},
+  "blogpost.finaleAlt": {"de": "Das FlyingStars-Logo mit Schriftzug, aus Drohnen geformt", "en": "The FlyingStars logo and lettering, formed by drones", "nl": "Het FlyingStars-logo met woordmerk, gevormd door drones"},
+  "blogpost.finaleMore": {"de": "Euer Logo im Konfigurator", "en": "Your logo in the configurator", "nl": "Jullie logo in de configurator"},
+  "blogpost.finaleHeading": {"de": "Drohnenshows von FlyingStars", "en": "Drone shows by FlyingStars", "nl": "Droneshows van FlyingStars"},
+  "blogpost.finaleText": {"de": "Unser Logo, Drohne für Drohne. Wie euer Logo am Himmel aussieht, zeigt der Konfigurator.", "en": "Our logo, drone by drone. The configurator shows how your logo looks in the sky.", "nl": "Ons logo, drone voor drone. Hoe jullie logo aan de hemel eruitziet, laat de configurator zien."},
+  "cornerstone.funktion.cover": {"de": "Ein Doppelherz aus Drohnen über dem nächtlichen Nieheim, als Lichtpunkt-Raster.", "en": "A double heart made of drones above Nieheim at night, as a grid of light points.", "nl": "Een dubbel hart van drones boven het nachtelijke Nieheim, als raster van lichtpunten."},
+  "cornerstone.funktion.photoDrone": {"de": "Eine einzelne Showdrohne mit vier Propellern auf einer Wiese, im Gegenlicht der tief stehenden Sonne.", "en": "A single show drone with four propellers on a meadow, backlit by the low sun.", "nl": "Eén showdrone met vier propellers op een weide, in het tegenlicht van de laagstaande zon."},
+  "cornerstone.funktion.photoPads": {"de": "Zwei Showdrohnen auf weißen Startunterlagen auf einer gepflasterten Fläche, dahinter weitere Drohnen.", "en": "Two show drones on white launch pads on a paved surface, with more drones behind them.", "nl": "Twee showdrones op witte startplaten op een geplaveide ondergrond, met meer drones erachter."},
+  "cornerstone.funktion.photoDronesCaption": {"de": "Showdrohnen aus der Nähe: vier Propeller, ein leichter Rahmen und oben die LED.", "en": "Show drones up close: four propellers, a lightweight frame and the LED on top.", "nl": "Showdrones van dichtbij: vier propellers, een licht frame en bovenop de led."},
+  "cornerstone.funktion.photoNieheim": {"de": "Der Schriftzug NIEHEIM aus grünen und blauen Drohnen über einem nächtlichen Festgelände.", "en": "The word NIEHEIM spelled out by green and blue drones above a festival site at night.", "nl": "Het woord NIEHEIM gevormd door groene en blauwe drones boven een feestterrein bij nacht."},
+  "cornerstone.funktion.photoNieheimCaption": {"de": "Ein Ortsname als Formation, über dem Festgelände in Nieheim.", "en": "A town name as a formation, above the festival site in Nieheim.", "nl": "Een plaatsnaam als formatie, boven het feestterrein in Nieheim."},
+  "cornerstone.funktion.photoPark": {"de": "Ein Startraster aus Showdrohnen auf der Wiese eines Parks, umgeben von Bäumen und Skulpturen.", "en": "A launch grid of show drones on a park lawn, surrounded by trees and sculptures.", "nl": "Een startraster van showdrones op het gazon van een park, omringd door bomen en beelden."},
+  "cornerstone.funktion.photoParkCaption": {"de": "Ein Startraster im Park. Wie viele Drohnen fliegen, hängt von der freien Fläche ab.", "en": "A launch grid in a park. How many drones can fly depends on the open space available.", "nl": "Een startraster in een park. Hoeveel drones er vliegen, hangt af van de vrije ruimte."},
+  "cornerstone.funktion.groupFlow": {"de": "Ablauf", "en": "Process", "nl": "Verloop"},
+  "cornerstone.funktion.sceneLabel": {"de": "Ablauf einer Drohnenshow", "en": "How a drone show unfolds", "nl": "Het verloop van een droneshow"},
+  "cornerstone.funktion.sceneCaption": {"de": "Ablauf einer Drohnenshow in vier Schritten: Die Drohnen stehen im Animationsraster, heben gleichzeitig ab und bilden einen Kreis, der Kreis wird zum Herz, danach landet jede Drohne auf ihrem Startpunkt.", "en": "A drone show in four stages: the drones stand in the animation grid, take off together and form a circle, the circle turns into a heart, then every drone lands on its starting point.", "nl": "Een droneshow in vier stappen: de drones staan in het animatieraster, stijgen tegelijk op en vormen een cirkel, de cirkel wordt een hart, daarna landt elke drone op zijn startpunt."},
+  "cornerstone.funktion.note.grid": {"de": "Animationsraster", "en": "Animation grid", "nl": "Animatieraster"},
+  "cornerstone.funktion.note.sync": {"de": "Synchroner Start", "en": "Synchronised take-off", "nl": "Synchrone start"},
+  "cornerstone.funktion.note.change": {"de": "Formationswechsel", "en": "Change of formation", "nl": "Formatiewissel"},
+  "cornerstone.funktion.note.landing": {"de": "Landung am Startpunkt", "en": "Landing at the starting point", "nl": "Landing op het startpunt"},
+  "cornerstone.feuerwerk.cover": {"de": "Ein Peace-Zeichen aus Drohnen über dem nächtlichen Nieheim, als Lichtpunkt-Raster.", "en": "A peace sign made of drones above Nieheim at night, as a grid of light points.", "nl": "Een vredesteken van drones boven het nachtelijke Nieheim, als raster van lichtpunten."},
+  "cornerstone.feuerwerk.photoBlossom": {"de": "Eine blaue Blüte aus Drohnen am Nachthimmel, darunter die Lichter eines Festgeländes.", "en": "A blue blossom made of drones in the night sky, with the lights of a festival site below.", "nl": "Een blauwe bloem van drones aan de nachthemel, daaronder de lichten van een feestterrein."},
+  "cornerstone.feuerwerk.photoBlossomCaption": {"de": "Eine Blüte aus Drohnen über Nieheim, ganz ohne Knall.", "en": "A blossom of drones above Nieheim, without a single bang.", "nl": "Een bloem van drones boven Nieheim, helemaal zonder knal."},
+  "cornerstone.feuerwerk.compareLabel": {"de": "Drohnenshow, Feuerwerk und Lasershow im Vergleich", "en": "Drone show, fireworks and laser show compared", "nl": "Droneshow, vuurwerk en lasershow vergeleken"},
+  "cornerstone.feuerwerk.compareCaption": {"de": "Drohnenshow, Feuerwerk und Lasershow im Vergleich.", "en": "Drone show, fireworks and laser show compared.", "nl": "Droneshow, vuurwerk en lasershow vergeleken."},
+  "cornerstone.feuerwerk.photoCases": {"de": "Offene Transportkoffer mit Reihen von Showdrohnen auf einer Wiese.", "en": "Open transport cases with rows of show drones on a meadow.", "nl": "Open transportkoffers met rijen showdrones op een weide."},
+  "cornerstone.feuerwerk.photoCasesCaption": {"de": "Nach der Show zurück in die Koffer, bereit für die nächste.", "en": "Back into the cases after the show, ready for the next one.", "nl": "Na de show terug in de koffers, klaar voor de volgende."},
+  "cornerstone.feuerwerk.photoMark": {"de": "Ein rotes Markenzeichen aus Drohnen am Abendhimmel.", "en": "A red brand mark made of drones in the evening sky.", "nl": "Een rood merkteken van drones aan de avondhemel."},
+  "cornerstone.feuerwerk.photoLettering": {"de": "Der Schriftzug PKE aus blauen Drohnen vor Wolken.", "en": "The letters PKE formed by blue drones against clouds.", "nl": "De letters PKE gevormd door blauwe drones tegen de wolken."},
+  "cornerstone.feuerwerk.photoAnniversary": {"de": "Der Schriftzug „seit 1826“ aus weißen Drohnen in der Dämmerung.", "en": "The words “seit 1826” (since 1826) formed by white drones at dusk.", "nl": "De woorden ‘seit 1826’ (sinds 1826) gevormd door witte drones in de schemering."},
+  "cornerstone.feuerwerk.photoAdsCaption": {"de": "Markenzeichen, Schriftzug und Jubiläum am Himmel.", "en": "A brand mark, lettering and an anniversary in the sky.", "nl": "Een merkteken, een woordmerk en een jubileum aan de hemel."},
+  "contactAPI.dronesForArt": {
+    "de": "Eine {art} braucht mindestens {n} Drohnen.",
+    "en": "A {art} needs at least {n} drones.",
+    "nl": "Een {art} heeft minstens {n} drones nodig."
+  },
+  "contactform.artRequired": {
+    "de": "Bitte wählt eine Art der Show, gern auch „Weiß ich noch nicht“.",
+    "en": "Please choose a type of show, or “Not sure yet”.",
+    "nl": "Kies een soort show, of „Dat weten we nog niet“."
+  },
+  "contactform.guidePrice": {
+    "de": "Richtpreis für eine {art} mit {n} Drohnen: {price} netto, zzgl. Anfahrt.",
+    "en": "Guide price for a {art} with {n} drones: {price} net, plus travel.",
+    "nl": "Richtprijs voor een {art} met {n} drones: {price} netto, exclusief reiskosten."
+  },
+  "contactform.guidePriceIncluded": {
+    "de": "Inklusive {price} für {name}.",
+    "en": "Including {price} for {name}.",
+    "nl": "Inclusief {price} voor {name}."
+  },
+  "contactform.guidePriceSwiss": {
+    "de": "Inklusive {price} Aufpreis für die Schweiz.",
+    "en": "Including a {price} surcharge for Switzerland.",
+    "nl": "Inclusief {price} toeslag voor Zwitserland."
+  },
+  "contactform.guidePriceFilmIncluded": {
+    "de": "Foto- & Videomaterial ist bei 3D+ inklusive.",
+    "en": "Photo & video footage is included with 3D+.",
+    "nl": "Foto- en videomateriaal is inbegrepen bij 3D+."
+  },
+  "contactform.guidePriceSameUpTo": {
+    "de": "Derselbe Preis gilt bis {n} Drohnen.",
+    "en": "The same price applies up to {n} drones.",
+    "nl": "Dezelfde prijs geldt tot {n} drones."
+  },
+  "contactform.guidePriceIndoor": {
+    "de": "Indoor-Shows beginnen bei {price}.",
+    "en": "Indoor shows start at {price}.",
+    "nl": "Indoorshows beginnen bij {price}."
+  },
+  "contactform.guidePriceEffortList": {
+    "de": "Nach Aufwand dazu: {list}.",
+    "en": "Added based on scope: {list}.",
+    "nl": "Op basis van omvang erbij: {list}."
+  },
+  "contactform.dronesRaised": {
+    "de": "Eine {art} beginnt bei {n} Drohnen.",
+    "en": "A {art} starts at {n} drones.",
+    "nl": "Een {art} begint bij {n} drones."
+  },
+  "contactform.dronesMax": {
+    "de": "Mehr als {n} Drohnen? Schreibt es uns gern in die Nachricht. Bis dahin steht hier {n}.",
+    "en": "More than {n} drones? Just tell us in your message. For now we've entered {n}.",
+    "nl": "Meer dan {n} drones? Zet het gerust in jullie bericht. Voorlopig staat hier {n}."
+  },
+  "contactform.addExtras": {
+    "de": "Extras wie Express oder Indoor-Show",
+    "en": "Extras such as express or an indoor show",
+    "nl": "Extra's zoals express of een indoorshow"
+  },
+  "contactform.extras": {
+    "de": "Extras",
+    "en": "Extras",
+    "nl": "Extra's"
+  },
+  "contactform.openCalendar": {
+    "de": "Kalender öffnen",
+    "en": "Open calendar",
+    "nl": "Kalender openen"
+  },
+  "contactform.chooseDate": {
+    "de": "Datum wählen",
+    "en": "Choose a date",
+    "nl": "Kies een datum"
+  },
+  "contactform.prevMonth": {
+    "de": "Vorheriger Monat",
+    "en": "Previous month",
+    "nl": "Vorige maand"
+  },
+  "contactform.nextMonth": {
+    "de": "Nächster Monat",
+    "en": "Next month",
+    "nl": "Volgende maand"
+  },
+  "contactform.dateInPast": {
+    "de": "Dieses Datum liegt in der Vergangenheit.",
+    "en": "This date is in the past.",
+    "nl": "Deze datum ligt in het verleden."
+  },
+  "contactform.sentNext": {
+    "de": "Gleich geht es weiter zur Bestätigung.",
+    "en": "Taking you to the confirmation page.",
+    "nl": "We gaan zo door naar de bevestiging."
+  },
+  "contactform.sentNow": {
+    "de": "Jetzt weiter",
+    "en": "Continue now",
+    "nl": "Nu verder"
+  },
+  "contactform.unsureTitle": {
+    "de": "Noch unsicher?",
+    "en": "Still unsure?",
+    "nl": "Nog twijfels?"
+  },
+  "contactform.unsureText": {
+    "de": "Im Konfigurator könnt ihr eure Show zusammenstellen und seht sie gleich am Himmel.",
+    "en": "In the configurator you can put your show together and see it in the sky right away.",
+    "nl": "In de configurator kunnen jullie de show samenstellen en meteen aan de hemel zien."
+  },
+  "contactform.unsureLink": {
+    "de": "Zum Konfigurator",
+    "en": "Open the configurator",
+    "nl": "Naar de configurator"
+  },
+  "contactform.unsureClose": {
+    "de": "Hinweis schließen",
+    "en": "Close hint",
+    "nl": "Tip sluiten"
+  },
+  "logoShowcase.drones": {"de":"Drohnen","en":"drones","nl":"drones"},
+  "logoShowcase.badge.real": {"de":"Echte Show","en":"Real show","nl":"Echte show"},
+  "logoShowcase.badge.catalog": {"de":"Aus dem Katalog","en":"From our catalogue","nl":"Uit onze catalogus"},
+  "logoShowcase.badge.city": {"de":"Stadt & Land","en":"City & state","nl":"Stad & deelstaat"},
+  "logoShowcase.badge.brand": {"de":"Beispiel","en":"Example","nl":"Voorbeeld"},
+  "logoShowcase.filters": {"de":"Logos filtern","en":"Filter logos","nl":"Logo's filteren"},
+  "logoShowcase.filter.all": {"de":"Alle","en":"All","nl":"Alle"},
+  "logoShowcase.filter.real": {"de":"Echte Shows","en":"Real shows","nl":"Echte shows"},
+  "logoShowcase.filter.city": {"de":"Städte & Länder","en":"Cities & states","nl":"Steden & deelstaten"},
+  "logoShowcase.filter.brand": {"de":"Marken","en":"Brands","nl":"Merken"},
+  "logoShowcase.chips": {"de":"Logo wählen","en":"Choose a logo","nl":"Kies een logo"},
+  "logoShowcase.divider.real": {"de":"Echte Shows","en":"Real shows","nl":"Echte shows"},
+  "logoShowcase.divider.examples": {"de":"Städte & Länder","en":"Cities & states","nl":"Steden & deelstaten"},
+  "logoShowcase.prev": {"de":"Vorheriges Logo","en":"Previous logo","nl":"Vorig logo"},
+  "logoShowcase.next": {"de":"Nächstes Logo","en":"Next logo","nl":"Volgend logo"},
+  "logoShowcase.pause": {"de":"Pause","en":"Pause","nl":"Pauze"},
+  "logoShowcase.play": {"de":"Abspielen","en":"Play","nl":"Afspelen"},
+  "logoShowcase.position": {"de":"Logo {i} von {n}","en":"Logo {i} of {n}","nl":"Logo {i} van {n}"},
+  "logoShowcase.caption": {"de":"{name} mit {n} Drohnen","en":"{name} with {n} drones","nl":"{name} met {n} drones"},
+  "logoShowcase.loading": {"de":"Logos werden geladen …","en":"Loading logos …","nl":"Logo's worden geladen …"},
+  "logoShowcase.error": {"de":"Die Logos lassen sich gerade nicht laden.","en":"The logos can't be loaded right now.","nl":"De logo's kunnen nu niet worden geladen."},
+  "logoShowcase.upload": {"de":"Euer Logo mitschicken","en":"Send us your logo","nl":"Stuur jullie logo mee"},
+  "logoShowcase.uploadHint": {"de":"Schickt uns euer Logo direkt mit – unser Design-Team bereitet euch eine saubere Drohnen-Vorschau fürs Erstgespräch vor.","en":"Send your logo along with your enquiry – our design team will prepare a clean drone preview for your first call.","nl":"Stuur jullie logo direct mee – ons designteam maakt een nette dronepreview voor het eerste gesprek."},
+  "logoShowcase.types": {"de":"SVG, PNG, JPG oder WebP · bis 2 MB","en":"SVG, PNG, JPG or WebP · up to 2 MB","nl":"SVG, PNG, JPG of WebP · tot 2 MB"},
+  "logoShowcase.attached": {"de":"Kommt mit eurer Anfrage","en":"Sent with your enquiry","nl":"Gaat mee met jullie aanvraag"},
+  "logoShowcase.remove": {"de":"Logo entfernen","en":"Remove logo","nl":"Logo verwijderen"},
+  "logoShowcase.cta": {"de":"Show mit Logo anfragen","en":"Enquire about a logo show","nl":"Show met logo aanvragen"},
+  "logoShowcase.summaryLogo": {"de":"Eigenes Logo: mit der Anfrage geschickt","en":"Own logo: sent with the enquiry","nl":"Eigen logo: meegestuurd met de aanvraag"}
 }

@@ -4,9 +4,10 @@ import type { CollectionEntry } from 'astro:content';
 import { videos } from '../../lib/videos';
 type Project = CollectionEntry<'projects'>;
 
-export {REFERENCE_OCCASIONS as OCCASIONS} from '../../content/occasions.mjs';
-import {REFERENCE_OCCASIONS} from '../../content/occasions.mjs';
-export type Occasion = keyof typeof REFERENCE_OCCASIONS;
+import {OCCASION_IDS,projectOccasions} from '../../content/occasions.mjs';
+export {OCCASION_IDS};
+/** Haupt- und weitere Anlässe (Referenzfilter: eine Show erscheint unter jedem ihrer Anlässe). */
+export const occasionsOf = (p: Project): string[] => projectOccasions(p.data);
 // Drohnenzahl in drei Stufen, angelehnt an die Pakete (SPARK bis 150, darüber HORIZON, ab 300+ ODYSSEY-Größe)
 export const DRONE_BANDS = [
   { id: 'bis-150', labelKey: 'references.upTo', test: (n: number) => n <= 150 },
@@ -14,8 +15,8 @@ export const DRONE_BANDS = [
   { id: 'ueber-300', labelKey: 'references.over', test: (n: number) => n > 300 },
 ] as const;
 
-/** Fallstudien liegen im Wurzelverzeichnis (/<route>/); andere Referenzen haben keine eigene Seite. */
-export const hrefOf = (p: Project) => (p.data.showcase ? `/${p.data.showcase.route}/` : undefined);
+/** Fallstudien liegen unter /referenzen/<route>/; andere Referenzen haben keine eigene Seite. */
+export const hrefOf = (p: Project) => (p.data.showcase ? `/referenzen/${p.data.showcase.route}/` : undefined);
 export const dronesOf = (p: Project) => projectView(p).data.drones ?? projectView(p).data.showcase?.drones;
 export const yearOf = (p: Project) => projectView(p).data.date.getUTCFullYear();
 export const bandOf = (p: Project) => { const n = dronesOf(p); return n ? DRONE_BANDS.find((b) => b.test(n))?.id : undefined; };

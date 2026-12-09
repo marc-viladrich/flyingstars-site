@@ -1,5 +1,5 @@
 ---
-import {projectView} from '../../content/project-facts.mjs';
+import {projectView, readableDate} from '../../content/project-facts.mjs';
 import SliderNav from '../SliderNav.astro';
 import SectionHead from '../SectionHead.astro';
 import FactList from '../FactList.astro';
@@ -9,9 +9,15 @@ const { t, localHref, formatLocale } = forPath(Astro.url.pathname);
 import { localeFromPath } from '../../i18n/routing.mjs';
 const locale = localeFromPath(Astro.url.pathname);
 import type { CollectionEntry } from 'astro:content';
-import { videoPath } from '../../lib/videos';
+import { caseHeroSources } from '../../lib/case-hero-videos';
 import CtaBox from '../CtaBox.astro';
-import { optimizedImage } from '../../lib/media';
+import YouTubeEmbed from '../YouTubeEmbed.astro';
+import { inquiryPath } from '../../content/occasions.mjs';
+import { optimizedHeroImage, optimizedImage } from '../../lib/media';
+import { videoPath } from '../../lib/videos';
+import { hasVideo } from './refs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 interface Props { project: CollectionEntry<'projects'> }
 const project=projectView(Astro.props.project);
@@ -23,18 +29,65 @@ const available = (await localizedCollection('projects', locale, p => !p.data.dr
 const next = available.find((p) => p.data.showcase!.route === data.nextRoute)
   ?? available.find((p) => p.id !== project.id);
 const nextData = next?.data.showcase;
-const uniqueImages = [...new Set([...data.story.map((s) => s.image.src), ...data.gallery.map((p) => p.src)])];
+const uniqueImages = [...new Set([...data.story.flatMap((s) => (s.image ? [s.image.src] : [])), ...data.gallery.map((p) => p.src)])];
 const images = new Map(await Promise.all(uniqueImages.map(async (src) => [src, await optimizedImage(src)] as const)));
 const nextImage = next?.data.cover ? await optimizedImage(next.data.cover.src) : undefined;
-const still = project.data.cover ? await optimizedImage(project.data.cover.src, 960) : undefined;
+const filmLinks = Array.isArray(data.videoLink) ? data.videoLink : data.videoLink ? [data.videoLink] : [];
+const reelSources = caseHeroSources(data.heroVideo);
+const still = project.data.cover ? await optimizedHeroImage(project.data.cover.src) : undefined;
 const count = (n: number) => String(n).padStart(2, '0');
+// Formation: die Aufforderung zum Mitmachen hängt am Eingabegerät und am Renderer (case.js: flache Formation weicht dem
+// Zeiger aus, ein 3D-Kopf aus der Showdatei schaut ihm nach), nicht am redaktionellen Text. Sie kommt daher aus den
+// UI-Texten, je Gerät eine Fassung (case.css). Steht die alte Maus-Aufforderung noch am Ende des Textes, wird sie dort entfernt.
+const formationText = data.formation?.text.trim() ?? '';
+const formationDeep = data.formation ? (JSON.parse(readFileSync(join(process.cwd(), 'public', data.formation.src), 'utf8')) as { dots: number[][] }).dots.some((dot) => dot[6] !== undefined) : false;
+const formationHint = formationDeep ? [t('case.hintHeadMouse'), t('case.hintHeadTouch')] : [t('case.hintMouse'), t('case.hintTouch')];
+const formationBody = [t('case.hintMouse'), t('case.hintHeadMouse')].reduce((text, mouse) => text.endsWith(mouse) ? text.slice(0, -mouse.length).trimEnd() : text, formationText);
+// Showfolge (show-sequence.js): Zeit und Zahl der leuchtenden Drohnen je Bild aus der Showdatei; die Namen liefert die letzte
+// Setlist-Gruppe in derselben Reihenfolge, frühere Gruppen (z. B. ein Teaser) bleiben als Liste darunter.
+// Marc, 02.12.2026: die Show ist das Hauptinterface der Fallstudie, im Kopf statt Video, die Motive als Karten darunter;
+// ohne Zeit und Drohnenzahl je Motiv. Die Bühne spielt die Originalspuren (show-sequence.js); ohne Showdatei bleibt der Kopf
+// wie bisher (Titelbild, Video).
+const sequenceAll = data.sequence ? JSON.parse(readFileSync(join(process.cwd(), 'public', data.sequence.src), 'utf8')) as { source?: string; scenes: { id: string; storyOnly?: boolean; part?: boolean }[] } : undefined;
+// Szenen nur für die Geschichte (storyOnly) und zweite Teile einer Szene (part) stehen nicht in der Kartenleiste
+const sequence = sequenceAll ? { ...sequenceAll, scenes: sequenceAll.scenes.filter((s) => !s.storyOnly && !s.part) } : undefined;
+const seqBase = data.sequence?.src.replace(/\.json$/, '/');
+const seqGroup = sequence ? data.setlist.at(-1) : undefined;
+if (sequence && seqGroup && seqGroup.items.length !== sequence.scenes.length) throw new Error(`${project.id}: Showfolge hat ${sequence.scenes.length} Bilder, die letzte Setlist-Gruppe ${seqGroup.items.length} Namen`);
+const setlistGroups = sequence ? data.setlist.slice(0, -1) : data.setlist;
+// Mit Showfolge erzählt die Show selbst (Marc, 02.12.2026): kein Bilderkarussell, keine Liste, keine Einzelformation; die
+// Geschichte zeigt je Schritt eine Szene aus der Show statt eines Fotos (story[].scene)
+const sceneStory = Boolean(sequence && data.story.some((step) => step.scene));
+// Showfilme auf YouTube: eingebettet per Zwei-Klick (YouTubeEmbed.astro), sonst als Link
+const youtubeId = (href: string) => /(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(href)?.[1];
+const film = filmLinks.map((link) => ({ link, id: youtubeId(link.href) })).find((f) => f.id);
+const plainLinks = filmLinks.filter((link) => link !== film?.link);
+// Video direkt nach dem Kopf (Feedback 07.12.2026, D09: „wenn wir ein Video haben verlinken“). Ohne YouTube-Film zeigt der
+// Abschnitt die registrierte Originalaufnahme der Referenz (dieselbe Regel wie die Referenzkarten, refs.ts hasVideo), mit
+// Bedienelementen, ohne Autoplay und ohne Vorladen. Spielt der Kopf diese Aufnahme bereits als Loop (Fallstudie ohne
+// Showfolge, z. B. Ford, PUMA), entfällt der zweite Player.
+const clip = !film && sequence && hasVideo(Astro.props.project) ? videoPath(data.heroVideo!) : undefined;
+const clipPoster = clip && project.data.cover ? await optimizedImage(project.data.cover.src) : undefined;
+// Eckdaten: Datum immer ausgeschrieben und lokalisiert, nie ISO oder Ziffern (Audit 4, E3); factRef hält die Editor-Zuordnung
+const credits = Astro.props.project.data.showcase!.credits.map((item) => ({ ...item, value: readableDate(item.value), factRef: item.value }));
+// Längste Kennzahl der Reihe: bindet die Zahlgröße an die Zellbreite (facts.css, .c-num dd)
+const numChars = Math.max(1, ...data.numbers.map((n) => n.value.toLocaleString(formatLocale).length));
+const figures = data.numbers.map((n, i) => ({ label: n.label, value: n.value.toLocaleString(formatLocale), count: n.value, factRef: Astro.props.project.data.showcase!.numbers[i].value }));
+// Eine einzelne Kennzahl steht nicht allein in der Breite: daneben steht der Satz der Fallstudie (meta.description, sonst nur
+// im <head>). Beginnt der Satz mit genau dieser Zahl und ihrem Label („220 Drohnen begleiteten …“), wird sein Rest zum Label,
+// damit „220 Drohnen“ nicht zweimal nebeneinander steht. Kein neuer Text, nur vorhandene Falldaten.
+const single = figures.length === 1 ? figures[0] : undefined;
+const lead = single ? data.meta.description.trim() : '';
+const runIn = Boolean(single && lead.startsWith(`${single.value} `) && lead.slice(single.value.length + 1).toLowerCase().startsWith(single.label.toLowerCase()));
+if (single && runIn) single.label = lead.slice(single.value.length + 1);
 ---
 <div class="case" style={`--accent:${data.accent}`}>
   {/* Kopf wie auf der Startseite (Marc, 01.11.2026): Showvideo rechts, stumm im Loop, nach links ins Schwarz ausgeblendet;
-       kein Abspielknopf. Bis das Video läuft (und auf dem Handy), steht das Titelbild. Skript: src/scripts/hero-reel.ts */}
-  <section class="c-hero" aria-labelledby="case-h" data-reel-host>
-    <div class="hero-media" aria-hidden="true">{still && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}</div>
-    {data.heroVideo && <video class="reel" data-reel data-src={videoPath(data.heroVideo)} data-src-small={videoPath(data.heroVideo, 'preview')} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
+       kein Abspielknopf. Das Titelbild bleibt sichtbar, bis ein ausreichend großes Video läuft. Skript: src/scripts/hero-reel.ts.
+       Mit Showdatei spielt statt des Videos die Show selbst (show-sequence.js). */}
+  <section class:list={['c-hero', { 'has-seq': sequence }]} aria-labelledby="case-h" data-reel-host={sequence ? undefined : ''} data-seq={data.sequence?.src}>
+    <div class="hero-media" aria-hidden="true">{still && !sequence && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage></canvas>}{sequence && still && <noscript><img src={still.src} width={still.width} height={still.height} alt="" loading="eager" /></noscript>}</div>
+    {reelSources.length > 0 && !sequence && <video class="reel" data-reel data-case-reel-sources={JSON.stringify(reelSources)} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
     <div class="shade" aria-hidden="true"></div>
     <div class="c-top mono">
       <nav class="crumbs" aria-label={t('casestudy.breadcrumbs')}><a href={localHref("/")}>{t('casestudy.home')}</a><span aria-hidden="true">/</span><a href={localHref("/referenzen/")}>{t('casestudy.ourWork')}</a><span aria-hidden="true">/</span><span aria-current="page">{data.name}</span></nav>
@@ -44,34 +97,65 @@ const count = (n: number) => String(n).padStart(2, '0');
       {data.kicker && <span class="c-kick mono">{data.kicker}</span>}
       <h1 id="case-h" class="c-h1"><span class="sr-only">{data.name}: </span><span class="c-name" style={`--chars:${data.titleChars}`} aria-hidden="true">{data.titleLines.map((line) => <span>{line.value}</span>)}</span><span class="c-tag">{data.tagline}</span></h1>
     </div>
-    <FactList items={Astro.props.project.data.showcase!.credits} variant="credits" />
+    {/* Runde 6 (Marc: Beschreibung der Show für Screenreader und Suchmaschinen, ohne JavaScript): die Bühne ist ein Bild aus
+         Licht und für Hilfstechnik verborgen; dieser Satz sagt, was sie zeigt, und nennt alle Motive in ihrer Reihenfolge */}
+    {sequence && seqGroup && <p class="sr-only">{t(sequenceAll?.source === 'reconstruction' ? 'casestudy.seqDescriptionFilm' : 'casestudy.seqDescriptionShow', { n: seqGroup.items.length, list: seqGroup.items.map((item) => item.value).join(', ') })}</p>}
+    {sequence && seqGroup && <div class="c-seq-bar">
+      <ol class="c-seq-rail" data-seq-rail aria-label={seqGroup.title}>{seqGroup.items.map((item, i) => <li><button class="c-seq-card" type="button" data-seq-card={sequence.scenes[i].id}><img src={`${seqBase}${sequence.scenes[i].id}.webp`} width="240" height="240" alt="" loading="lazy" decoding="async" fetchpriority="low" /><span class="mono">{count(i + 1)}</span><b>{item.value}</b></button></li>)}</ol>
+      <SliderNav class="c-seq-nav" />
+      <div class="c-seq-speeds" role="group" aria-label={t('showconfigurator.speed')} data-seq-speeds>{[['0.5', '0,5×'], ['1', '1×'], ['2', '2×']].map(([k, label]) => <button type="button" data-seq-speed={k} aria-pressed={k === '1' ? 'true' : 'false'}>{label}</button>)}</div>
+      <button class="c-seq-pause" type="button" data-seq-pause aria-pressed="false" aria-label={t('casestudy.pauseAnimation')} title={t('casestudy.pauseAnimation')} data-pause={t('casestudy.pauseAnimation')} data-play={t('case.resumeAnimation')}><span aria-hidden="true"></span></button>
+    </div>}
+    <FactList items={credits} variant="credits" />
+  </section>
+  {data.sequence && sequenceAll && <script type="application/json" data-seq-index={data.sequence.src} set:html={JSON.stringify(sequenceAll)}></script>}
+
+  {film && <section class="c-film" aria-labelledby="film-h"><SectionHead variant="contents" headline={t('case.filmHeading')} id="film-h" /><YouTubeEmbed id={film.id!} title={`${data.name}: ${film.link.label}`} poster={still} /></section>}
+  {clip && <section class="c-film" aria-labelledby="film-h"><SectionHead variant="contents" headline={t('case.clipHeading')} id="film-h" /><div class="c-clip"><video src={clip} poster={clipPoster?.src} width={clipPoster?.width} height={clipPoster?.height} controls preload="none" playsinline aria-label={`${data.name}: ${t('case.clipHeading')}`}></video></div></section>}
+
+  <section class="c-figures" data-figures={figures.length} data-run-in={runIn ? '' : undefined} aria-label={t('casestudy.inNumbers')} style={`--num-chars:${numChars}`}>
+    <FactList variant="numbers" items={figures} />
+    {single && !runIn && lead && <p class="c-figures-lead">{lead}</p>}
   </section>
 
-  <section aria-label={t('casestudy.inNumbers')}><FactList variant="numbers" items={data.numbers.map((n,i) => ({ label: n.label, value: n.value.toLocaleString(formatLocale), count: n.value, factRef:Astro.props.project.data.showcase!.numbers[i].value }))} /></section>
-
-  <section class="c-story" aria-label={t('casestudy.theStory')}>
+  {sceneStory ? <section class="c-story has-scenes" aria-label={t('casestudy.theStory')} data-story-seq={data.sequence!.src}>
     <div class="c-media" aria-hidden="true">
-      {data.story.map((step, index) => <figure data-scene class:list={{ on: index === 0 }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt="" loading="lazy" decoding="async" /></figure>)}
+      <canvas data-story-stage></canvas>
+      <div class="meta mono"><span>{data.name}</span><span data-progress>01 / {count(data.story.length)}</span></div>
+    </div>
+    <div class="c-steps">
+      {data.story.map((step, index) => <article class="c-step on" data-story-step data-story-scene={step.scene}>
+        <SectionHead variant="contents" kicker={step.kicker} kickerClass="k" headline={step.title} text={step.text} id={`story-${index}-h`} />
+        {index === data.story.length - 1 && plainLinks.map(link =>
+          <a class="link" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}
+      </article>)}
+    </div>
+  </section>
+  : <section class="c-story" aria-label={t('casestudy.theStory')}>
+    <div class="c-media" aria-hidden="true">
+      {data.story.map((step, index) => step.image && <figure data-scene data-step={index} class:list={{ on: index === 0 }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt="" loading="lazy" decoding="async" /></figure>)}
       <div class="meta mono"><span>{data.name}</span><span data-progress>01 / {count(data.story.length)}</span></div>
     </div>
     <div class="c-steps">
       {data.story.map((step, index) => <article class="c-step on" data-story-step>
-        <figure class:list={{ tall: data.portrait }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt={step.image.alt} loading="lazy" decoding="async" /></figure>
+        {step.image && <figure class:list={{ tall: data.portrait }}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt={step.image.alt} loading="lazy" decoding="async" /></figure>}
         <SectionHead variant="contents" kicker={step.kicker} kickerClass="k" headline={step.title} text={step.text} id={`story-${index}-h`} />
-        {index === data.story.length - 1 && data.videoLink && <a class="link" href={data.videoLink.href}>{data.videoLink.label} <span aria-hidden="true">↗</span></a>}
+        {index === data.story.length - 1 && plainLinks.map(link =>
+          <a class="link" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}
       </article>)}
     </div>
-  </section>
+  </section>}
 
-  {data.formation && <section class="c-play" aria-labelledby="play-h">
+  {data.formation && !sequence && <section class="c-play" aria-labelledby="play-h">
     <canvas data-formation={data.formation.src} aria-hidden="true"></canvas>
     <div class="c-play-copy">
-      <SectionHead variant="contents" headline={data.formation.title} text={data.formation.text} id="play-h" />
+      <SectionHead variant="contents" headline={data.formation.title} id="play-h" />
+      <p>{formationBody}{' '}<span class="c-play-hint" data-input="mouse">{formationHint[0]}</span><span class="c-play-hint" data-input="touch">{formationHint[1]}</span></p>
       <div class="row"><button class="btn small" type="button" data-replay disabled>{t('casestudy.startAgain')}</button><button class="btn small" type="button" data-formation-pause aria-pressed="false">{t('casestudy.pauseAnimation')}</button><span class="tally mono" data-tally role="status"></span></div>
     </div>
   </section>}
 
-  {data.gallery.length > 0 && <section class="c-reel" aria-labelledby="reel-h">
+  {data.gallery.length > 0 && !sequence && <section class="c-reel" aria-labelledby="reel-h">
     <div class="c-reel-head"><SectionHead variant="contents" headline={`${t('casestudy.theShowIn')} ${data.gallery.length} ${t('casestudy.pictures')}`} id="reel-h" /></div>
     <div class:list={['c-track', { tall: data.portrait }]} tabindex="0" role="region" aria-label={t('case.gallery', { name: data.name })}>
       {data.gallery.map((picture, index) => <figure><div class="img"><img src={images.get(picture.src)!.src} {...images.get(picture.src)!.attributes} width={images.get(picture.src)!.width} height={images.get(picture.src)!.height} alt={picture.alt} loading="lazy" decoding="async" draggable="false" /></div><figcaption class="mono"><b>{count(index + 1)}</b>{picture.caption}</figcaption></figure>)}
@@ -79,17 +163,42 @@ const count = (n: number) => String(n).padStart(2, '0');
     <SliderNav class="c-reel-nav" />
   </section>}
 
-  <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups">{data.setlist.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div></section>
+  {setlistGroups.length > 0 && !sequence && <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups">{setlistGroups.map((group) => <div><h3>{group.title}</h3><ol>{group.items.map((item) => <li>{item.value}</li>)}</ol></div>)}</div></section>}
   {data.press.length > 0 && <section class="c-press" aria-label={t('casestudy.press')}>{data.press.map((clip) => <article class="clip"><div class="mast">{clip.publication}<span>{clip.date}</span></div><b>{clip.title}</b><p>{clip.text}</p></article>)}</section>}
 
-  {nextData && nextImage && <a class="c-next" href={localHref(`/${nextData.route}/`)} data-dot-img data-step="10">
+  {nextData && nextImage && <a class="c-next" href={localHref(`/referenzen/${nextData.route}/`)} data-dot-img data-step="10">
     <img class="next-poster" src={nextImage.src} {...nextImage.attributes} width={nextImage.width} height={nextImage.height} alt="" loading="lazy" decoding="async" />
-    <div class="shade" aria-hidden="true"></div><div class="in"><span class="k mono">{t('casestudy.nextProject')} {count(nextData.order)} / {count(available.length)} · {nextData.drones} {t('configuratorteaser.drones')}</span><b style={`--chars:${Math.max(...nextData.name.split(/\s+/).map((word) => word.length))}`}>{nextData.name} <i aria-hidden="true">→</i></b></div>
+    <div class="shade" aria-hidden="true"></div><div class="in"><span class="k mono">{t('casestudy.nextProject')} {count(nextData.order)} / {count(available.length)}{nextData.drones && ` · ${nextData.drones} ${t('configuratorteaser.drones')}`}</span><b style={`--chars:${Math.max(...nextData.name.split(/\s+/).map((word) => word.length))}`}>{nextData.name} <i aria-hidden="true">→</i></b></div>
   </a>}
-  <section class="section" aria-labelledby="cta-h"><CtaBox headline={data.cta.title} text={data.cta.text} button={{ label: t('chopper404.requestAShow'), href: '/#anfrage' }} id="cta-h" /></section>
+  {/* Anfrage mit dem Hauptanlass dieser Show vorausgewählt (Marc, 19.11.2026), z. B. /?anlass=konzerte-festivals#anfrage */}
+  <section class="section" aria-labelledby="cta-h"><CtaBox headline={data.cta.title} text={data.cta.text} button={{ label: t('chopper404.requestAShow'), href: inquiryPath(project.data.occasion, '/#anfrage') }} id="cta-h" /></section>
 </div>
-<script>import './case.js';</script>
-<script>import '../../scripts/hero-reel';</script>
+{/* Fallstudien-Stile (src/styles/case.css) laden nur die Fallstudien-Routen, nicht das Basis-CSS der übrigen Seiten.
+     Bewusst als globaler Style-Block und nicht als Skript-Import: ein Import verschiebt Vites Bündelreihenfolge vor global.css,
+     und scripts/route-css.mjs bricht den Build ab (wie bei InquiryFormStyles.astro). */}
+<style is:global>
+  @import '../../styles/case.css';
+</style>
+<script>
+  import './case.js';
+  import { afterHeroPaint, whenNear } from '../../scripts/when-near.mjs';
+  import { STAGES } from '../../scripts/himmel/buehnen';
+  const showHeroes = document.querySelectorAll<HTMLElement>('[data-seq]');
+  // Fallstudien mit Showfolge laden den Himmel nur, wenn der Inhalt eine Bühne oder einen Verlaufskopf enthält.
+  if (showHeroes.length && document.querySelector(`.grad,${STAGES}`)) {
+    void import('../../scripts/himmel/index').then(({ initHimmel }) => initHimmel());
+  }
+  showHeroes.forEach((root) => whenNear(root, async () => {
+    // Die erste Szene lädt bereits per Preload. Der Player wartet auf den ersten Paint.
+    await afterHeroPaint();
+    const { mountShowSequence } = await import('../../scripts/show-sequence.js');
+    return mountShowSequence(root);
+  }));
+  document.querySelectorAll<HTMLElement>('[data-story-seq]').forEach((root) => {
+    whenNear(root, () => import('../../scripts/show-sequence.js').then((m) => m.mountStoryShow(root)), { rootMargin: '150px 0px' });
+  });
+  if (document.querySelector('[data-case-reel-sources]')) void import('../../scripts/hero-reel');
+</script>
 <style>
 
   /* Teaser aufs nächste Projekt: beim Hovern Lichtpunkte statt Foto-Zoom (dotimage.js), Abdunklung bleibt darüber */

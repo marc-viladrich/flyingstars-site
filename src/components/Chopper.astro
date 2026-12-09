@@ -1,0 +1,52 @@
+---
+// Chopper, der Bürohund, als Drohnenformation mit Stimmung (Runde 4): happy (Danke, Team), play (Hochzeit, mit zwei
+// Kindern und Ball). Leichtgewichtig: ein Canvas, das Modul lädt erst kurz bevor die Bühne ins Bild kommt, bei
+// reduzierter Bewegung steht ein ruhiges Standbild. Aussehen und Teile: src/scripts/effects/chopper.js, Stimmungen:
+// chopper-moods.js. Rahmen und Fläche gibt die einbettende Seite vor; die Komponente hat keinen eigenen Karton.
+import { forPath } from '../i18n/server';
+const { t } = forPath(Astro.url.pathname);
+// scale: Anteil der kürzeren Bühnenseite, den die Formation einnimmt (Standard je Stimmung; Danke-Seite größer, Runde 7)
+interface Props { mood: 'happy' | 'play'; label?: string; class?: string; scale?: number }
+const { mood, label, class: cls, scale } = Astro.props;
+const fallback = { happy: t('chopper.happyLabel'), play: t('chopper.playLabel') }[mood];
+// Ohne JavaScript bleibt das Canvas leer: dann steht dasselbe Standbild wie bei reduzierter Bewegung, aus dem Renderer
+// aufgenommen (public/media/chopper/, transparent). Mit JavaScript lädt der Browser den noscript-Inhalt nicht.
+const still = { happy: { src: '/media/chopper/happy.webp', width: 720, height: 540 }, play: { src: '/media/chopper/play.webp', width: 1200, height: 675 } }[mood];
+---
+<canvas class:list={['chopper-mood', `is-${mood}`, cls]} data-chopper-mood={mood} data-chopper-scale={scale} role="img" aria-label={label ?? fallback}></canvas>
+<noscript><img class:list={['chopper-mood', 'is-still', `is-${mood}`, cls]} src={still.src} width={still.width} height={still.height} alt={label ?? fallback} decoding="async" /></noscript>
+
+<script>
+  // Startet bei Sichtbarkeit (mit Vorlauf, damit niemand vor einer leeren Fläche wartet)
+  const stages = document.querySelectorAll<HTMLCanvasElement>('[data-chopper-mood]');
+  if (stages.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const cv = e.target as HTMLCanvasElement, mood = cv.dataset.chopperMood as 'happy' | 'play';
+        void (async () => {
+          const [{ Swarm }, { chopperMood, MOOD_COUNT, PLAY_SCALE }] = await Promise.all([import('../scripts/effects/swarm.js'), import('../scripts/effects/chopper-moods.js')]);
+          const play = mood === 'play';
+          const sw = new Swarm(cv, { count: MOOD_COUNT[mood], scale: Number(cv.dataset.chopperScale) || (play ? PLAY_SCALE : 0.46), dot: play ? 1.7 : 1.9 });
+          const { colors, behaviour } = await chopperMood(mood);
+          sw.follow(behaviour, { dur: 2200, colors });
+          // Standbild (reduzierte Bewegung): der Schwarm zeichnet nur einen Frame; liegt dessen Zeitstempel vor dem
+          // Start der Formation, bliebe die Bühne leer. Ein zweiter Frame kurz danach zeichnet das Standbild sicher.
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('motion-paused')) setTimeout(() => sw.kick(), 80);
+        })().catch((error: unknown) => console.warn('Chopper could not start', error));
+      }
+    }, { rootMargin: '300px' });
+    stages.forEach((cv) => io.observe(cv));
+  }
+</script>
+
+<style>
+  .chopper-mood { display: block; width: 100%; aspect-ratio: 4 / 3; }
+  .chopper-mood.is-still { height: auto; object-fit: contain; }
+  @media (scripting: none) { canvas.chopper-mood { display: none; } }
+  /* Runde 10 (Marc: „die Illustration könnte ein ganzes Stück größer sein“): die Szene füllt die Bühne selbst
+     (chopper-moods.js, playScale, gemessener Rahmen ≈ 2 : 1); 16 : 9 lässt dabei kaum Leerraum */
+  .chopper-mood.is-play { aspect-ratio: 16 / 9; }
+  @media (max-width: 40em) { .chopper-mood.is-play { aspect-ratio: 4 / 3; } }
+</style>

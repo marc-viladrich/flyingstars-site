@@ -1,30 +1,56 @@
 ---
-import {field} from 'astro-frontend-editor/markers';
-import MobileTabs from './MobileTabs.astro';
+// Vergleichstabelle Drohnenshow/Feuerwerk/Laser: EIN Besitzer für Tabelle und Handyfassung. Aufrufer sind der eigene
+// Abschnitt (sections/Comparison.astro, Indoor) und die Einbettung unter dem Kopf einer Scrollstory (Sustainability.astro,
+// Nachhaltigkeit). Beide geben die Felder aus content-schema.mjs (comparisonTableFields) unverändert weiter.
+// Statuszellen einheitlich (ComparisonCell): Einordnung als Plakette oben, Erläuterung darunter. Bis 700 px je Technik ein
+// Reiter (MobileTabs, wie bei den Paketen): Tippen zeigt die Spalte über die volle Breite, der Reiterstreifen klebt unter dem
+// Header, solange die Tabelle im Bild ist (Marc, 31.10./02.11. und erneut 21.11.2026, nachdem eine Vereinheitlichung die
+// Reiter durch drei schmale Spalten ersetzt hatte). Spaltenzahl und Reiter kommen aus den Daten.
 import ComparisonCell from './ComparisonCell.astro';
+import MobileTabs from './MobileTabs.astro';
 import { comparisonTone, type ComparisonValue } from '../lib/comparison';
 import { forPath } from '../i18n/server';
-interface Column { label: string; color?: string; featured?: boolean; price?: string; orb?: { shape: string; color: string; count: number }; panelLabel?: string }
-interface Row { id?: string; label: string; cells: ComparisonValue[]; all?: string }
-interface Props { id: string; label: string; regionLabel: string; rowHeader: string; columns: Column[]; rows: Row[]; tabLabel: string; initial?: number }
-const { id, label, regionLabel, rowHeader, columns, rows, tabLabel, initial = 0 } = Astro.props;
-const { locale } = forPath(Astro.url.pathname);
+interface Row { label: string; cells?: { label: string; text?: string; tone: 'y' | 'n' | 'p' }[]; values: { value: string }[] }
+interface Props { label: string; rowHeader?: string; columns: { value: string }[]; rows: Row[]; class?: string }
+const { t, locale } = forPath(Astro.url.pathname);
+const { label, rowHeader = t('comparison.criterion'), columns, rows, class: cls } = Astro.props;
+// Die erste Spalte ist die eigene Technik (Drohnenshow) und trägt die Hervorhebung
+const cols = columns.map((c, i) => ({ label: c.value, featured: i === 0 }));
+const body = rows.map((row) => ({ label: row.label, cells: (row.cells ?? row.values.map((item) => item.value)) as ComparisonValue[] }));
+// Radiogruppe je Tabelle eindeutig (zwei Vergleiche auf einer Seite dürfen sich nicht gegenseitig umschalten)
+const tabName = `cmp-${label.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)}`;
 ---
-<div class="table-wrap mtab-hide" role="region" aria-label={regionLabel} tabindex="0">
-  <table lang={locale} style="position:relative">
-    <caption class="sr-only">{label}</caption>
-    <thead><tr><th scope="col">{rowHeader}</th>{columns.map((column) => <th scope="col" class:list={{ us: column.featured, pk: column.orb }} style={column.color && `--c:${column.color}`}>
-      {column.orb && <canvas data-orb={column.orb.shape} data-color={column.orb.color} data-n={column.orb.count} aria-hidden="true"></canvas>}
-      <span class:list={{ 'pk-name': column.orb }}>{column.label}</span>{column.price && <span class="mono">{column.price}</span>}
-    </th>)}</tr></thead>
-    <tbody>{rows.map((row) => <tr data-service={row.id}><th scope="row">{row.label}</th>
-      {row.all ? <td colspan={columns.length}><ComparisonCell value={row.all} /></td> : row.cells.map((cell, i) => <td {...(row.id==='footage'?field({collection:'showExtras',id:'configuration'},['film','price','amount'],{mode:'panel'}):{})} class:list={[comparisonTone(cell), { us: columns[i].featured }]} style={columns[i].color && `--c:${columns[i].color}`}><ComparisonCell value={cell} /></td>)}
-    </tr>)}</tbody>
-  </table>
+<div class:list={['cmp', cls]} style={`--cmp-cols:${cols.length}`}>
+  <div class="table-wrap cmp-wide" role="region" aria-label={t('comparison.table', { label })} tabindex="0">
+    <table lang={locale}>
+      <caption class="sr-only">{label}</caption>
+      <thead><tr><th scope="col">{rowHeader}</th>{cols.map((c) => <th scope="col" class:list={{ us: c.featured }}>{c.label}</th>)}</tr></thead>
+      <tbody>{body.map((row) => <tr><th scope="row">{row.label}</th>
+        {row.cells.map((cell, i) => <td class:list={[comparisonTone(cell), { us: cols[i].featured }]}><ComparisonCell value={cell} /></td>)}
+      </tr>)}</tbody>
+    </table>
+  </div>
+  <div class="cmp-narrow" data-mtabs>
+    <MobileTabs name={tabName} label={t('comparison.valueChooseATechnology', { v0: label })} tabs={cols.map((c) => ({ label: c.label, featured: c.featured }))} />
+    {cols.map((c, i) => <dl class:list={['cmp-panel', { us: c.featured }]} data-mtab={i} aria-label={c.label}>
+      {body.map((row) => <div class:list={['cmp-panel-row', comparisonTone(row.cells[i])]}><dt>{row.label}</dt><dd><ComparisonCell value={row.cells[i]} mobile /></dd></div>)}
+    </dl>)}
+  </div>
 </div>
-<div class="mtab-only" data-mtabs>
-  <MobileTabs name={`${id}-tab`} label={tabLabel} initial={initial} tabs={columns} />
-  {columns.map((column, i) => <dl class="cmp-panel" data-mtab={i} aria-label={column.panelLabel ?? column.label} style={column.color && `--c:${column.color}`}>
-    {rows.map((row) => <div data-service={row.id}><dt>{row.label}</dt><dd><ComparisonCell value={row.all ?? row.cells[i]} mobile /></dd></div>)}
-  </dl>)}
-</div>
+<style>
+  .cmp table { position: relative; }
+  .cmp :global(td .m) { display: block; width: fit-content; margin: 0 0 var(--space-2); }
+  .cmp td { font-size: var(--text-sm); line-height: 1.45; padding-block: var(--space-5); }
+  .cmp tbody th { padding-top: var(--space-5); font-size: var(--text-copy); }
+  .cmp-narrow { display: none; }
+  @media (--mobile) {
+    .cmp-wide { display: none; }
+    .cmp-narrow { display: block; }
+    .cmp-panel { margin: 0; border-top: 1px solid var(--line-strong); }
+    .cmp-panel-row { display: grid; gap: var(--space-2); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
+    .cmp-panel dt { color: var(--head); font-weight: 500; }
+    .cmp-panel dd { margin: 0; display: grid; justify-items: start; gap: var(--space-1-5); color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
+    .cmp-panel dd :global(.m) { margin: 0; }
+    .cmp-panel dd :global(.t) { display: block; }
+  }
+</style>

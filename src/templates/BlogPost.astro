@@ -1,33 +1,62 @@
 ---
-import {body,field} from 'astro-frontend-editor/markers';
+import {body,field,editorBuild} from 'astro-frontend-editor/markers';
 import { localizedCollection } from '../i18n/content';
 import { forPath } from '../i18n/server';
 const { t, localHref, formatLocale } = forPath(Astro.url.pathname);
-import { localeFromPath } from '../i18n/routing.mjs';
+import { localeFromPath, localeOfId, sourceId } from '../i18n/routing.mjs';
 const locale = localeFromPath(Astro.url.pathname);
 // Blogartikel auf Seitenniveau (Marc, 31.10.2026, Runde 8): Kicker mit Thema, Titel, Autor mit Foto, Datum und Lesezeit,
 // Titelbild mit Vorhang, lesbare Spalte (rund 68 Zeichen), am Ende Autor, Anfrage und zwei weitere Beiträge.
 // Der Artikeltext bleibt wörtlich wie auf flyingstars.art (Import 31.10.2026), Moritz überarbeitet ihn später.
-import { render, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Cta from '../components/sections/Cta.astro';
 import PostGrid from '../components/blog/PostGrid.astro';
 import SectionHead from '../components/SectionHead.astro';
-import { optimizedImage } from '../lib/media';
+import { optimizedImage, optimizedResponsiveImage } from '../lib/media';
 import { authorOf, dateOf, readingMinutes, topicOf, sortPosts } from '../components/blog/post-meta';
-interface Props { post: CollectionEntry<'posts'>; }
+import PostBody from '../components/blog/PostBody.astro';
+import PostToc from '../components/blog/PostToc.astro';
+import { cornerstoneOf } from '../components/blog/cornerstone';
+interface Props { post: CollectionEntry<'posts'> }
 const { post } = Astro.props;
-const AUTHOR=authorOf(post);
-const { Content } = await render(post);
-const cover = post.data.cover ? await optimizedImage(post.data.cover.src, 1600) : undefined;
+const alternateLocales = (await getCollection('posts', (entry) => !entry.data.draft && sourceId(entry.id) === sourceId(post.id))).map((entry) => localeOfId(entry.id));
+const AUTHOR = authorOf(post);
+const authorRole = AUTHOR.role[locale];
+const authorBio = AUTHOR.authorBio?.[locale]
+  ?? `${AUTHOR.name} ${t('blogpost.runsFlyingstarsTogetherWithRonjaDonsbachAndErwinWilmsHe')}`;
+const teamHref = localHref('/ueber-uns/#team');
+const authorRecord = { collection: 'people', id: AUTHOR.id };
+const { Content, headings } = await render(post);
+const contents = post.data.legacyPath ? headings : [];
+const cover = post.data.cover ? await optimizedResponsiveImage(post.data.cover.src, [480, 768, 960]) : undefined;
 const face = await optimizedImage(AUTHOR.image.src, 160);
 const more = sortPosts(await localizedCollection('posts', locale, p => !p.data.draft && p.id !== post.id)).slice(0, 3);
 const updated = post.data.updated && post.data.updated.valueOf() !== post.data.date.valueOf() ? new Intl.DateTimeFormat(formatLocale, { dateStyle: 'long' }).format(post.data.updated) : undefined;
+const editing = editorBuild();
+const cs = editing ? undefined : cornerstoneOf(post);
+const layout = cs?.layout ?? (cs ? 'cornerstone' : 'basic');
+const coverAlt = cs ? t(`${cs.i18n}.${cs.cover.alt}`) : undefined;
+// Suche und Vorschauen (27-blog-bilder-2026-11-21/seo-interaktive-grafiken.md, Punkte 3 und 4): og:image und BlogPosting mit
+// absoluten Bild-URLs; Cornerstone-Artikel liefern ihr Titelbild in 16:9, 4:3 und 1:1
+const abs = (src: string) => new URL(src, Astro.site).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.data.title, description: post.data.description,
+  inLanguage: locale, datePublished: post.data.date.toISOString(), dateModified: (post.data.updated ?? post.data.date).toISOString(),
+  author: { '@type': 'Person', name: AUTHOR.name, jobTitle: authorRole, description: authorBio, url: abs(teamHref) },
+  publisher: { '@type': 'Organization', name: 'FlyingStars' },
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+  image: cs ? cs.cover.social.map((s) => abs(s.src)) : cover ? [abs(cover.src)] : undefined,
+}).replace(/</g, '\\u003c');
 ---
-<Base title={post.data.title} description={post.data.description} image={post.data.cover?.src} navSection="/blog/">
-  <article class="section post" aria-labelledby="post-h">
+<Base title={post.data.title} description={post.data.description} image={cs ? undefined : post.data.cover?.src} social={cs?.cover.social[0]} ogType="article" navSection="/blog/" alternateLocales={alternateLocales}>
+  <Fragment slot="head">
+    <meta name="robots" content="max-image-preview:large" />
+    <script type="application/ld+json" set:html={jsonLd} />
+  </Fragment>
+  <article class="section post" aria-labelledby="post-h" data-blog-layout={layout} data-legacy-blog={post.data.legacyPath}>
     <header class="post-head">
-      <a class="kicker mono post-back" href={localHref("/blog/")}><span aria-hidden="true">←</span> Blog · {topicOf(post)}</a>
+      <a class="btn small post-back" href={localHref("/blog/")}><span aria-hidden="true">←</span> Blog · {topicOf(post)}</a>
       <h1 id="post-h">{post.data.title}</h1>
       <div class="byline">
         <img class="face" src={face.src} width={face.width} height={face.height} alt="" loading="eager" decoding="async" />
@@ -35,11 +64,20 @@ const updated = post.data.updated && post.data.updated.valueOf() !== post.data.d
         <p class="when"><time datetime={post.data.date.toISOString()}>{dateOf(post)}</time> · {readingMinutes(post)} {t('postcard.minRead')}{updated && <> · {t('blog.updated', { date: updated })}</>}</p>
       </div>
     </header>
-    {cover && <figure class="post-cover" data-curtain><img src={cover.src} {...cover.attributes} width={cover.width} height={cover.height} alt={post.data.cover!.alt} loading="eager" decoding="async" fetchpriority="high" /></figure>}
-    <div class="post-body" {...body(post)}><Content /></div>
+    {cs ? <figure class="post-cover"><picture><source srcset={cs.cover.avif} type="image/avif" /><img src={cs.cover.webp} width={cs.cover.width} height={cs.cover.height} alt={coverAlt} loading="eager" decoding="async" fetchpriority="high" /></picture></figure>
+      : cover && <figure class="post-cover"><img src={cover.src} srcset={cover.srcset} sizes={cover.srcset ? '(max-width: 64rem) 92vw, 64rem' : undefined} width={cover.width} height={cover.height} alt={post.data.cover!.alt} loading="eager" decoding="async" fetchpriority="high" /></figure>}
+    {editing ? <div class="post-body" {...body(post)}><Content /></div>
+      : <PostBody postId={post.id} article={cs} preserveImages={Boolean(post.data.legacyPath)}>
+          <PostToc headings={contents} locale={locale} />
+          <Content />
+        </PostBody>}
     <aside class="post-author" aria-label={t('blogpost.aboutTheAuthor')}>
       <img class="face" src={face.src} width={face.width} height={face.height} alt={AUTHOR.name} loading="lazy" decoding="async" />
-      <p><b {...field({collection:"people",id:AUTHOR.id},["name"])}>{AUTHOR.name}</b> {t('blogpost.runsFlyingstarsTogetherWithRonjaDonsbachAndErwinWilmsHe')} <a class="link" href={localHref("/ueber-uns/#team")}>{t('blogpost.theTeam')} <span aria-hidden="true">→</span></a></p>
+      <div>
+        <p class="post-author-name"><b {...field(authorRecord, ['name'])}>{AUTHOR.name}</b> <span {...field(authorRecord, ['role', locale])}>{authorRole}</span></p>
+        <p {...(AUTHOR.authorBio && field(authorRecord, ['authorBio', locale]))}>{authorBio}</p>
+        <a class="btn small" href={teamHref}>{t('blogpost.theTeam')} <span aria-hidden="true">→</span></a>
+      </div>
     </aside>
   </article>
   <Cta type="cta" index={1} headline={t('blogpost.planningYourOwnShow')} text={t('blogpost.aDateLocationAndOccasionAreEnoughForAnInitial')} button={{ label: t('chopper404.requestAShow'), href: '/kontakt/' }} />
@@ -50,7 +88,7 @@ const updated = post.data.updated && post.data.updated.valueOf() !== post.data.d
 </Base>
 
 <style>
-  .post { --measure: 42rem; display: grid; justify-items: center; padding-bottom: 0; }
+  .post { --measure: 42rem; --feature-w: 76rem; display: grid; justify-items: center; padding-bottom: 0; }
   .post > * { width: 100%; }
   .post-head { max-width: var(--measure); display: grid; gap: var(--space-5-5); margin-bottom: clamp(var(--space-8), 4vw, var(--space-13)); }
   .post-head h1 { font-size: clamp(2.125rem, 4vw, 3.5rem); line-height: 1.04; }
@@ -64,34 +102,41 @@ const updated = post.data.updated && post.data.updated.valueOf() !== post.data.d
   .face { width: 3rem; height: 3rem; border-radius: var(--radius-round); object-fit: cover; }
 
   .post-cover { max-width: 64rem; margin: 0 0 clamp(var(--space-10), 5vw, var(--space-16)); aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-16); background: var(--media-ground); --curtain-r: 1rem; }
+  .post-cover picture { display: contents; }
   .post-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-reel) var(--ease-reveal); }
 
   /* Lesespalte: Fließtext in Inter, Zwischentitel in Space Grotesk, Links und Listenpunkte in Orange */
-  .post-body { max-width: var(--measure); font-size: var(--text-md); line-height: 1.72; color: #c9bfb0; }
-  .post-body > :global(* + *) { margin-top: 1.1em; }
-  .post-body :global(h2) { font-size: clamp(1.625rem, 2.4vw, 2.125rem); line-height: 1.12; margin-top: 1.6em; }
-  .post-body :global(h3) { font-size: clamp(1.25rem, 1.7vw, 1.4375rem); line-height: 1.25; margin-top: 1.6em; }
-  .post-body :global(:is(h2, h3) + *) { margin-top: 0.6em; }
-  .post-body :global(strong) { color: var(--head); font-weight: 600; }
-  .post-body :global(a) { color: var(--accent); border-bottom: 1px solid var(--accent-line); transition: border-color var(--dur-control), color var(--dur-control); }
-  .post-body :global(a:hover) { color: var(--amber-light); border-color: var(--accent); }
-  .post-body :global(:is(ul, ol)) { padding-left: 1.3em; margin-bottom: 0; }
-  .post-body :global(li) { padding-left: 0.3em; }
-  .post-body :global(li + li) { margin-top: 0.5em; }
-  .post-body :global(li::marker) { color: var(--accent); }
-  .post-body :global(ol > li::marker) { font: 500 0.95em var(--display); }
-  .post-body :global(p:has(> img:only-child)) { margin-block: 2em; }
-  .post-body :global(img) { width: 100%; height: auto; border-radius: var(--radius-14); }
-  .post-body :global(blockquote) { margin-inline: 0; padding-left: var(--space-5); border-left: 2px solid; border-image: var(--grad) 1; color: var(--head); }
+  .post :global(.post-body) { max-width: var(--measure); font-size: var(--text-md); line-height: 1.72; color: #c9bfb0; }
+  .post :global(.post-body > * + :not(.post-show-section), .post-show-section > * + :not(h2)) { margin-top: 1.1em; }
+  .post :global(.post-body h2) { font-size: clamp(1.625rem, 2.4vw, 2.125rem); line-height: 1.12; margin-top: 1.6em; }
+  .post :global(.post-body .post-show-section > h2) { margin-top: 0; }
+  .post :global(.post-body h3) { font-size: clamp(1.25rem, 1.7vw, 1.4375rem); line-height: 1.25; margin-top: 1.6em; }
+  .post :global(.post-body :is(h2, h3) + *) { margin-top: 0.6em; }
+  /* Ein Zwischentitel am Anfang eines Blocks (Cornerstone: Textblock, Szenenschritt, Kapitel) bringt keinen eigenen Abstand mit;
+     den Abstand hält der Block. Sonst addieren sich Blockabstand und Titelabstand (Marc, 22.11.2026: „die Abstände zwischen
+     Subheadings sind viel zu groß“, gemessen am iPhone: 82 px vor jedem Zwischentitel, bis 167 px zwischen Szenenschritten). */
+  .post :global(.post-body :is(h2, h3):first-child) { margin-top: 0; }
+  .post :global(.post-body strong) { color: var(--head); font-weight: 600; }
+  .post :global(.post-body a:where(:not(.btn, .post-media-link))) { color: var(--accent); border-bottom: 1px solid var(--accent-line); transition: border-color var(--dur-control), color var(--dur-control); }
+  .post :global(.post-body a:where(:not(.btn, .post-media-link)):hover) { color: var(--amber-light); border-color: var(--accent); }
+  .post :global(.post-body :is(ul, ol)) { padding-left: 1.3em; margin-bottom: 0; }
+  .post :global(.post-body li) { padding-left: 0.3em; }
+  .post :global(.post-body li + li) { margin-top: 0.5em; }
+  .post :global(.post-body li::marker) { color: var(--accent); }
+  .post :global(.post-body ol > li::marker) { font: 500 0.95em var(--display); }
+  .post :global(.post-body p:has(> img:only-child)) { margin-block: 2em; }
+  .post :global(.post-body img) { width: 100%; height: auto; border-radius: var(--radius-14); }
+  .post :global(.post-body blockquote) { margin-inline: 0; padding-left: var(--space-5); border-left: 2px solid; border-image: var(--grad) 1; color: var(--head); }
 
   .post-author { max-width: var(--measure); display: grid; grid-template-columns: auto 1fr; gap: var(--space-4-5); align-items: start; margin-top: clamp(var(--space-12), 6vw, var(--space-18)); padding-top: var(--space-7); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--text-control); }
   .post-author .face { width: 4rem; height: 4rem; }
+  .post-author-name { display: flex; flex-wrap: wrap; column-gap: var(--space-2); margin-bottom: var(--space-2); }
   .post-author b { color: var(--head); font-weight: 500; }
-  .post-author .link { margin-top: var(--space-2-5); display: flex; }
+  .post-author .btn { margin-top: var(--space-2-5); }
   .post-more { padding-top: 0; }
 
   @media (max-width: 45em) {
-    .post-body { font-size: var(--text-copy); }
+    .post :global(.post-body) { font-size: var(--text-copy); }
     .post-cover { border-radius: var(--radius-12); --curtain-r: 0.75rem; }
   }
 </style>

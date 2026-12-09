@@ -1,3 +1,6 @@
+// RUHEND seit 08.12.2026: Der Konfigurator lädt dieses Modul nicht mehr. Im Anlass „Logo“ zeigt er das Logo-Schaufenster
+// (logo-showcase.mjs), ein eigenes Logo geht als Datei mit der Anfrage (logo-inquiry.mjs). Konverter (logo-v10/) und
+// dieses Modul bleiben mit ihren Unit-Tests als Werkzeug fürs Design-Team erhalten, bis entschieden ist, ob sie wegkommen.
 // Logo-Modus des Show-Konfigurators (Runde 27, Marc 12.11.2026). Wird erst geladen, wenn jemand in den Logo-Modus wechselt
 // oder ein Logo hochlädt (show-configurator.js importiert dieses Modul dynamisch; der Konverter selbst rechnet im Worker
 // von logo-v10/ und lädt mit der ersten eigenen Datei).
@@ -5,50 +8,70 @@
 //   23-logo-drohnen-konverter/tools/v10/examples.mjs). Gezeigt werden je Drohnenzahl nur die Logos, die in diese Zahl passen.
 // - Eigenes Logo: logo-v10 (Kontur, Budget-Flexibilität, Detailgrad), Entfernen von Teilen in einer flachen Ansicht über der
 //   Bühne (die Bühne selbst ist gekippt und fliegt; dort wäre ein Klick nicht verlässlich einer Drohne zuzuordnen).
+import { t } from "../i18n/ui.mjs";
 import { decodePoints } from "./logo-v10/prepared.mjs";
 import { exampleRaster, exampleOptions } from "./logo-v10/example-raster.mjs";
 import { logoFormations } from "./logo-v10/logo-formation.js";
 import { colourRuns, targetKey, selectedPoints, widenSelection, selectElement, selectionForAction } from "./logo-v10/groups.mjs";
 import { nearestHit, rectUnits } from "./logo-v10/pick.mjs";
 import { bindRubberBand } from "./logo-v10/rubber-band.mjs";
+import { cleanRows } from "./logo-rows.mjs";
+import { compute } from './scenes/compute.js';
+import { memoize } from './scenes/load-once.js';
+import { unpackPoints } from './scenes/point-buffer.js';
+import { DENSITIES, searchDensityParallel } from "./logo-density.mjs";
+import { isLandmark, landmarkFormation, landmarkSession, landmarkDensity, landmarkSvg } from "./logo-landmark.mjs";
 
-let examples = null;
-/** Die Kundenlogos für n Drohnen: [{ name, pts: [[x, y], …] (y nach unten, lange Seite in [-1, 1]), n }]. */
-export async function customerLogos(n) {
-  examples ??= fetch("/media/logo-modus/kundenlogos.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
-  const data = await examples;
-  // nur von Hand freigegebene Bilder (ok: geprüft in 23-logo-drohnen-konverter/screens/v10-kundenlogos); je Logo das größte
-  // freigegebene Bild bis zur gewählten Zahl. Passen weniger als zwei, kommen die kleinsten freigegebenen Bilder darüber
-  // dazu, mit ihrer eigenen Zahl (die Bildunterschrift nennt sie): lieber ein ehrliches „ab 400“ als ein wackliges Logo
-  const pick = (logo, test) => { const c = [...data.counts].filter((k) => logo.steps[k]?.ok && test(k)); return c.length ? c : null; };
-  const out = [];
-  for (const logo of data.logos) { const c = pick(logo, (k) => k <= n && logo.steps[k].n <= n * 1.05); if (c) out.push({ logo, k: c.at(-1), fits: true }); }
-  if (out.length < 2) {
-    const more = [];
-    for (const logo of data.logos) { if (out.some((x) => x.logo === logo)) continue; const c = pick(logo, (k) => k > n); if (c) more.push({ logo, k: c[0], fits: false }); }
-    out.push(...more.sort((x, y) => x.k - y.k).slice(0, 4 - out.length));
-  }
-  return out.map(({ logo, k, fits }) => {
-    const s = logo.steps[k], pts = []; for (let i = 0; i < s.p.length; i += 2) pts.push([s.p[i] / 1000, s.p[i + 1] / 1000]);
-    return { id: logo.id, name: logo.name, pts, n: s.n, fits };
-  });
+// Runde 14: Beispiele, die ein Wahrzeichen sind (Bremen = Bremer Schlüssel des Stadtfests), rechnen nicht im Konverter.
+// Ihre Datei kommt aus exampleFile() und ist hier vermerkt; logoSession() erkennt sie daran (eine hochgeladene Datei mit
+// demselben Inhalt ist ein anderes Objekt und läuft durch den Konverter).
+const landmarkFiles = new WeakMap();
+/** Die Datei eines Beispiels (für Sitzung und Minimap): sonst das SVG aus public/media/logo-modus/beispiele/. */
+export async function exampleFile(id) {
+  if (isLandmark(id)) { const f = new File([landmarkSvg(id)], `${id}.svg`, { type: "image/svg+xml" }); landmarkFiles.set(f, id); return f; }
+  const r = await fetch(`/media/logo-modus/beispiele/${id}.svg`); if (!r.ok) throw new Error(`Beispiel ${id}: ${r.status}`);
+  return new File([await r.blob()], `${id}.svg`, { type: "image/svg+xml" });
 }
 
+/** Teilt auch den angefangenen Auftrag zwischen Zeigerkontakt und Auswahl. */
+const customerScenes = memoize(async (n) => {
+  const logos = await compute('customerLogos', n);
+  return logos.map((logo) => ({ ...logo, pts: unpackPoints(logo.pts, 2) }));
+}, 20);
+export const customerLogos = (n) => customerScenes(n, n);
 /**
  * Eine Sitzung je hochgeladener Datei. opts: { flex: 'auto'|'strict'|'medium'|'flexible', density?: Zahl }.
  * formation(n) → Punkte [{ x, y, c: [r, g, b] }] mit meta { n, wanted, over, … } (Farben schon für den Nachthimmel).
  */
+/** 02.12.: Raster und Beispiel-Optionen einmal je Datei. Jede Sitzung (das Logo selbst und jede Messung der Reglerstufe)
+ * rasterte sonst die Datei neu im Hauptthread und bremste so das sichtbare Logo. Die Raster werden nur gelesen und beim
+ * Senden an den Worker kopiert. */
+const shared = new WeakMap();
+function sharedFor(file) {
+  if (!shared.has(file)) {
+    const inner = exampleRaster(file), sizes = new Map();
+    let options;
+    shared.set(file, {
+      raster: (f, size) => { if (!sizes.has(size)) { const r = inner(f, size); r.catch(() => sizes.delete(size)); sizes.set(size, r); } return sizes.get(size); },
+      options: () => (options ??= exampleOptions(file).catch((e) => { options = null; throw e; })),
+    });
+  }
+  return shared.get(file);
+}
 export function logoSession(file, init = {}) {
-  const raster = exampleRaster(file);
+  if (landmarkFiles.has(file)) return landmarkSession(landmarkFiles.get(file), init);
+  const { raster, options: sharedOptions } = sharedFor(file);
   let defaultOptions, disposed = false;
-  const defaults = () => defaultOptions ??= exampleOptions(file);
+  const defaults = () => defaultOptions ??= sharedOptions();
   let base = {};
   let opts = { flex: "auto", part: "auto", ...init }, inst = null, removed = [];
   if (opts.density == null) delete opts.density;
   const removals = () => ({ exclude: [...(base.exclude || []), ...removed.filter((r) => !r.erase).flatMap((r) => r.anchors)], erase: [...(base.erase || []), ...removed.filter((r) => r.erase).flatMap((r) => r.anchors)] });
   const fresh = () => { inst?.dispose(); inst = logoFormations(file, { opts: { ...base, ...opts }, raster }); inst.setRemovals(removals()); };
   return {
-    formation: async (n, o) => { base = await defaults(); if (disposed) throw new Error("disposed"); if (!inst) fresh(); return inst.formation(n, o); },
+    // Runde 9/10: jede Formation nachbearbeitet (logo-rows.mjs: schmale Bänder neu gelegt, quer zur Linie geglättet), wie
+    // die vorberechneten Beispiele
+    formation: async (n, o) => { base = await defaults(); if (disposed) throw new Error("disposed"); if (!inst) fresh(); return cleanRows(await inst.formation(n, o)); },
     setOptions(next) { const o = { ...opts, ...next }; if (o.density == null) delete o.density; if (JSON.stringify(o) === JSON.stringify(opts)) return false; opts = o; inst?.dispose(); inst = null; return true; },
     get options() { return { ...opts }; },
     get removed() { return removed; },
@@ -62,7 +85,7 @@ export function logoSession(file, init = {}) {
  * Feld sie zeichnet (screenOf(): Bildschirmlage je Punktindex); entfernte Teile als Geister, über eine Ausgleichsabbildung
  * Logo → Bildschirm aus den aktuellen Punkten gelegt. el: { canvas, band, bar, text, remove, restore, clear, all }.
  */
-export function stageEditor(el, { screenOf, onChange, t }) {
+export function stageEditor(el, { screenOf, onChange }) {
   const c = el.canvas, g = c.getContext("2d");
   let shown = null, groups = null, removed = [], selected = new Set(), hover = null, raf = 0, on = false;
   /** Logo-Koordinaten → Bildschirm: kleinste Quadrate über alle Punkte mit Lage (x' = a x + b, y' = c y + d) */
@@ -171,12 +194,16 @@ export const cloudLive = (p, j, t, o) => { o[0] += 0.05 * Math.sin(t * 0.8 + j *
 
 const preparedExamples = new Map();
 export function loadExample(id) {
+  if (isLandmark(id)) return Promise.resolve({ landmark: id });
   if (!preparedExamples.has(id)) preparedExamples.set(id, fetch(`/media/logo-modus/beispiele/${id}.json`).then(r => {
     if (!r.ok) throw new Error(`Beispiel ${id}: ${r.status}`); return r.json();
   }).catch(error => { preparedExamples.delete(id); throw error; }));
   return preparedExamples.get(id);
 }
 export async function exampleFormation(id, n, showBudget) {
+  // Runde 14: ein Wahrzeichen zeigt bei jeder Zahl die Punkte des Katalogmotivs (die knappere Show-Fassung = das Motiv bei
+  // der Show-Zahl), ohne cleanRows: die Punkte stehen schon gleichmäßig auf den Linien
+  if (isLandmark(id)) return landmarkFormation(id, showBudget ?? n, { n: showBudget ?? n });
   const data = await loadExample(id);
   const ref = showBudget == null ? data.steps[n] : data.strict?.[n]?.[showBudget];
   const step = typeof ref === "string" ? data.formations?.[ref] : ref;
@@ -184,5 +211,56 @@ export async function exampleFormation(id, n, showBudget) {
   const p = decodePoints(step.p), pts = [];
   for (let i=0;i<p.length;i+=5) pts.push({ x:p[i]/1000, y:p[i+1]/1000, c:data.palette[p[i+2]], e:p[i+3], cg:p[i+4], wt:1 });
   pts.meta = { frame:step.frame, elements:step.elements, colourGroups:step.colourGroups, spacing:step.spacing, density:step.density, part:step.part, auto:step.auto, n:showBudget ?? n, over:pts.length>(showBudget ?? n) };
-  return pts;
+  return cleanRows(pts);
+}
+
+/** Runde 9: die gemessene Reglerstufe des automatischen Beispielbilds bei n Drohnen (tools/v10/configurator-density.mjs
+ * im Ordner 23 misst sie mit effectiveDensity, gespeichert in beispiele/<id>.json unter density[n]). */
+export async function preparedDensity(id, n) {
+  if (isLandmark(id)) return landmarkDensity(id, n);
+  const data = await loadExample(id);
+  return data.density?.[n]?.index ?? null;
+}
+
+/**
+ * Runde 9: Reglerstufe, deren Bild so viele Drohnen braucht wie das automatische (auto) bei n Drohnen, gemessen mit
+ * denselben Umrechnungen, die eine Stufe von Hand auslöst (logoSession mit density). removed: die Entfernungen der Sitzung.
+ * Für eigene Logos und geänderte Beispiele; rechnet im Hintergrund, eine Umrechnung zur Zeit.
+ */
+export async function effectiveDensity(file, n, auto, { removed = [], stopped = () => false } = {}) {
+  const store = densityStore(file, n, removed);
+  return searchDensityParallel((i) => measureDensity(store, file, n, removed, i), auto, { stopped, counts: store.counts });
+}
+/** 02.12.: Messungen je Datei, Drohnenzahl und Entfernungen. Eine laufende Messung wird geteilt, nie doppelt gestartet; höchstens
+ * MEASURE_WORKERS Umrechnungen gleichzeitig (neben der Berechnung des Logos selbst). */
+const densityStores = new WeakMap(), MEASURE_WORKERS = 4;
+let measuring = 0; const queue = [];
+function densityStore(file, n, removed) {
+  if (!densityStores.has(file)) densityStores.set(file, new Map());
+  const byKey = densityStores.get(file), key = JSON.stringify([n, removed.map((r) => [r.erase ? 1 : 0, r.anchors])]);
+  if (!byKey.has(key)) byKey.set(key, { counts: {}, pending: new Map() });
+  return byKey.get(key);
+}
+function measureDensity(store, file, n, removed, i) {
+  if (store.counts[i] != null) return Promise.resolve(store.counts[i]);
+  if (!store.pending.has(i)) {
+    const p = new Promise((resolve, reject) => queue.push({ file, cancel: () => { store.pending.delete(i); reject(new Error("stopped")); }, run: async () => {
+      const s = logoSession(file, { flex: "auto", part: "auto", density: DENSITIES[i] });
+      try { s.setRemoved(removed); store.counts[i] = (await s.formation(n)).length; resolve(store.counts[i]); }
+      catch (e) { reject(e); } finally { s.dispose(); store.pending.delete(i); measuring--; pump(); }
+    } }));
+    store.pending.set(i, p);
+    pump();
+  }
+  return store.pending.get(i);
+}
+function pump() { while (measuring < MEASURE_WORKERS && queue.length) { measuring++; void queue.shift().run(); } }
+/** Vorlauf beim Hochladen, neben der Berechnung des Logos (die Automatik braucht er nicht). */
+export function primeDensity(file, n, removed = []) {
+  // ein neues Logo: noch nicht begonnene Messungen eines anderen fallen weg (laufende enden nach rund einer Sekunde)
+  for (const q of queue.splice(0)) if (q.file === file) queue.push(q); else q.cancel();
+  const store = densityStore(file, n, removed);
+  // nur Stufe 0: sie rechnet den gemeinsamen ersten Durchgang (logo-formation.js → sharedFirst) neben dem Logo vor. Die
+  // ganze erste Runde vorab kostete das sichtbare Logo gemessen 0,5–1 s (4 Leistungskerne), Stufe 0 allein 0,1–0,3 s.
+  measureDensity(store, file, n, removed, 0).catch(() => {});
 }

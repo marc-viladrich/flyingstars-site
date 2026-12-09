@@ -1,6 +1,8 @@
 {
   "airpower24": {
     "date": "2024-09-05",
+    "endDate": "2024-09-07",
+    "shows": 2,
     "client": "Air Power",
     "location": {
       "de": "Spielberg und Zeltweg (Österreich)",
@@ -17,6 +19,8 @@
   },
   "eisenhuettenstadt-75": {
     "date": "2025-08-30",
+    "endDate": "2025-08-31",
+    "shows": 2,
     "client": {
       "de": "Stadt Eisenhüttenstadt",
       "en": "City of Eisenhüttenstadt",
@@ -24,6 +28,12 @@
     },
     "location": "Eisenhüttenstadt",
     "drones": 250
+  },
+  "eon-hamburg": {
+    "date": "2026-09-15",
+    "client": "E.ON",
+    "location": "Hamburg",
+    "drones": 500
   },
   "exploring-reinvented-der-neue-ford-explorer": {
     "date": "2024-06-03",
@@ -54,6 +64,12 @@
     "client": "FlyingStars",
     "location": "Essen",
     "drones": 220
+  },
+  "fruehlingsshow-triple-z": {
+    "date": "2026-11",
+    "client": "FlyingStars",
+    "location": "Essen",
+    "drones": 300
   },
   "heiratsantrag-hugenpoet": {
     "date": "2024-09-10",
@@ -166,5 +182,23 @@
     "location": "Stadion De Geusselt, Maastricht",
     "drones": 600,
     "shows": 20
+  },
+  "kein-bock-auf-nazis": {
+    "date": "2025-08-08",
+    "client": "Auftraggeber offen (Platzhalter)",
+    "location": "Eschwege",
+    "drones": 220
+  },
+  "ruhrorter-hafenfest": {
+    "date": "2025-08-16",
+    "client": "Auftraggeber offen (Platzhalter)",
+    "location": "Duisburg-Ruhrort",
+    "drones": 250
+  },
+  "statia-oranjestad": {
+    "date": "2026-11-15",
+    "client": "Auftraggeber offen (Platzhalter)",
+    "location": "Oranjestad, Sint Eustatius",
+    "drones": 702
   }
 }

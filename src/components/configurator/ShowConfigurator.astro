@@ -2,7 +2,7 @@
 import {startingPrice} from '../../lib/price.mjs';
 import {record,field} from 'astro-frontend-editor/markers';
 import {durationValues} from '../../content/show-duration.mjs';
-import configuratorStyles from '../../styles/show-configurator.css?url';
+import configuratorStyles from '../../styles/show-configurator.css?inline';
 import SectionHead from '../SectionHead.astro';
 import { forPath } from '../../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
@@ -16,7 +16,11 @@ const { t, localHref } = forPath(Astro.url.pathname);
 // Direktlinks lesen Query-Parameter: /drohnenshow-preise/?anlass=launch&paket=ODYSSEY&drohnen=450&motiv=mond#konfigurator
 import { getConfiguratorContent, bySeason } from '../../content/show-configurator.js';
 const { OCCASIONS, STEPS } = getConfiguratorContent(forPath(Astro.url.pathname).locale);
-import { SHOW_PACKAGES, DRONE_RANGES, DRONES_MIN, DRONES_MAX, DRONE_STEP } from '../../content/show-packages';
+import { SHOW_PACKAGES, DRONE_RANGES, DRONES_MIN, DRONES_MAX, DRONE_STEP, SHOW_ARTS, artMin, artOfPackage, showArtPrice } from '../../content/show-packages';
+import { SHOW_EXTRAS } from '../../content/show-extras.mjs';
+import { durationValues as durations } from '../../content/show-duration.mjs';
+import { money as euro } from '../../lib/price.mjs';
+import Icon from '../Icon.astro';
 
 interface Props {
   /** Anker der Section (Sprungziel, z. B. /drohnenshow-preise/#konfigurator) */
@@ -27,9 +31,19 @@ interface Props {
   heading?: string;
   /** Kicker in Orange über der Überschrift (docs/DESIGN.md, Section-Köpfe) */
   kicker?: string;
+  /** Abschluss nach unten: section (Standard, --section) oder tight (--section-tight), wenn ein eng zugehöriger Abschnitt
+   *  folgt, z. B. das Preisversprechen. Der folgende Abschnitt setzt nur seinen eigenen Innenabstand, keinen negativen Rand */
+  end?: 'section' | 'tight';
 }
-const { id = 'konfigurator', headingLevel = 2, heading = t('showconfigurator.whatShouldHappenInTheSky'), kicker } = Astro.props;
+const { id = 'konfigurator', headingLevel = 2, heading = t('showconfigurator.whatShouldHappenInTheSky'), kicker, end = 'section' } = Astro.props;
 const Heading = headingLevel === 1 ? 'h1' : 'h2';
+// Preisseite (Marc, 18.11.2026: „open with the configurator“): Seitenkopf als Teil der Section. Die Seite liefert die
+// Überschrift (mit id="cfg-h") im Slot head, Eckdaten im Slot facts und den Einleitungstext im Slot intro; die
+// Anordnung je Breite ist die Variante has-head (show-configurator.css). Ohne Slot bleibt alles wie bisher (Überschrift im
+// Bedienfeld).
+const hasHead = Astro.slots.has('head');
+// Runde 5 (03.12.2026, Marc: erst eine Wolke, dann ruckelt es, dann das Motiv): kein Standbild mehr aus dem Server-HTML;
+// die Bühne ist schwarz, bis das erste Motiv als Lichtwelle von der Mitte aus angeht (show-field.js, reveal).
 
 // Runde 11: Anlässe in der Ordnung der Startseiten-Karten, Saison vorn (bySeason). Der Build kennt nur seinen eigenen
 // Monat; das Skript ordnet beim Laden mit dem Monat des Besuchs neu und wählt den ersten Anlass (show-configurator.js)
@@ -38,48 +52,53 @@ const start = 1;
 const money = (v: number) => startingPrice(v,forPath(Astro.url.pathname).locale);
 const startPkg = STEPS[start].pkg as keyof typeof SHOW_PACKAGES;
 const first = SHOW_PACKAGES[startPkg];
+const locale = forPath(Astro.url.pathname).locale;
+// Preisseite nach Moritz (17.11.2026): keine Paketwahl mehr. Der Konfigurator startet als „Eure 3D Show“ (Runde 10 ohne
+// Bindestrich und ohne „ab … Drohnen“; Runde 9, vorher
+// „Individuelles Paket“); ein
+// Startpunkt aus einer Paketkarte (?paket=SPARK) zeigt Namen und Festpreis, bis zur ersten Änderung (show-configurator.js).
+// Upgrades in Moritz' Reihenfolge; IDs wie im Anfragevertrag (EXTRA_IDS), damit sie als ?extras=… ins Formular gehen.
+const effort = t('preise.upPrice.effort');
+const upgrades = [
+  ['express', effort], ['film', '+' + euro(SHOW_EXTRAS.film.price.amount, locale)], ['kontrollzone', effort],
+  ['behoerden', effort], ['schweiz', '+' + euro(SHOW_EXTRAS.schweiz.price.amount, locale)], ['international', t('preise.upPrice.request')], ['indoor', `${t('price.from')} ${euro(SHOW_EXTRAS.indoor.price.amount, locale)}`],
+] as const;
+// Formular Runde 7 (Marc, 03.12.2026): die Schweiz kostet den Betrag der Paketdetails (Aufpreis, show-extras.json) statt
+// „nach Anfrage“, die Preisbox rechnet ihn mit (showBudget). Foto & Video ist bei 3D+ im Paket: das Skript schreibt dann
+// „inklusive“ an den Chip (data-included) und rechnet nichts dazu.
+// Formular Runde 8 (Marc, 03.12.2026, Option B): Schweiz und International getrennt. Der Chip `schweiz` heißt jetzt
+// „Schweiz“ (+1.900 €), „Außerhalb Europas“ (Fernanreise, ID `international`) ist „nach Anfrage“.
+const always = [['design', 'pen-tool'], ['music', 'music'], ['tech', 'cpu'], ['permit', 'stamp'], ['safety', 'shield-check'], ['insurance', 'umbrella'], ['crew', 'users'], ['flight', 'timer']] as const;
 const firstCaption = list[0].motifs[0].tiers[startPkg]?.caption ?? '';
-// Drohnenregler (zwölfte Fassung): die Spur zeigt die Bereiche der Pakete in ihrer Farbe. Seit der dreizehnten Fassung
-// schließen die Bereiche lückenlos aneinander an (eine Lücke bliebe hier leer)
+// Runde 5 (Marc, 18.11.2026): Art der Show als zweite Hauptgröße (2D · 3D · 3D mit Storytelling), Start wie das Startpaket
+const startArt = artOfPackage(startPkg);
+const startPrice = showArtPrice(startArt, first.base);
+// Drohnenregler: 100 bis 1000 ohne Paketfarben (Moritz, 17.11.2026). Die Spur füllt sich neutral bis zum Griff (--fill
+// setzt das Skript), die Marken nennen die Zahlen aus Moritz' Preisfragen
 const at = (n: number) => ((n - DRONES_MIN) / (DRONES_MAX - DRONES_MIN)) * 100;
-const rgb = (k: keyof typeof SHOW_PACKAGES) => `rgb(${SHOW_PACKAGES[k].color.join(',')})`;
-const rangeTrack = `linear-gradient(90deg, ${(Object.keys(DRONE_RANGES) as (keyof typeof SHOW_PACKAGES)[]).map((k, i, all) => {
-  const r = DRONE_RANGES[k], next = all[i + 1] ? DRONE_RANGES[all[i + 1]].min : null;
-  return [`${rgb(k)} ${at(r.min)}%`, `${rgb(k)} ${at(r.max)}%`, ...(next !== null && next - r.max > DRONE_STEP ? [`transparent ${at(r.max)}%`, `transparent ${at(next)}%`] : [])].join(', ');
-}).join(', ')})`;
-const ticks = [DRONES_MIN, ...Object.values(DRONE_RANGES).slice(1).map((r) => r.min), DRONES_MAX];
+const ticks = [DRONES_MIN, 300, 500, DRONES_MAX];
 ---
-{/* Explicit URL: the catch-all route imports the pricing template on every page.
-     Keep its namespaced styles on pages that actually render the configurator. */}
-<link rel="stylesheet" href={configuratorStyles} />
-<section class="cfg" id={id} aria-labelledby="cfg-h" style={`--pkg0: ${rgb(startPkg)}`}>
-    <div class="cfg-stage" aria-label={t('showconfigurator.showPreview')} aria-describedby="cfg-scene" data-bleed>
+<section class:list={['cfg is-individual', { 'has-head': hasHead, 'cfg-end-tight': end === 'tight' }]} id={id} aria-labelledby="cfg-h" data-head-group={hasHead ? 'tool' : undefined}>
+    {/* Die Catch-all-Route importiert das Preis-Template auf jeder Seite; die Stile kommen deshalb nur mit dem gerenderten
+         Konfigurator. In der Section statt davor, damit die Section als erstes Kind der Seite den gemeinsamen Seitenanfang
+         bekommt (.page-top, --hero-top). */}
+    <style is:inline set:html={configuratorStyles}></style>
+    {/* Kopfvertrag (layout-audit.mjs, head-gap): Kopfteile tragen data-head-part; ein anderer Block der Section, dessen
+         nächster darüber endender Nachbar ein Kopfteil ist (die Zeile davor), beginnt im Abstand der Rolle aus
+         data-head-group (--head-gap-tool) */}
+    {hasHead && <div class="cfg-head" data-head-part><slot name="head" /></div>}
+    {hasHead && Astro.slots.has('facts') && <div class="cfg-facts" data-head-part><slot name="facts" /></div>}
+    {hasHead && Astro.slots.has('intro') && <div class="cfg-intro" data-head-part><slot name="intro" /></div>}
+    <div class="cfg-stage" role="group" aria-label={t('showconfigurator.showPreview')} aria-describedby="cfg-scene" data-bleed>
       <canvas id="cfg-field" aria-hidden="true"></canvas>
       {/* vierzehnte Fassung: ein Klick irgendwo auf die Bühne hält die Vorführung an oder lässt sie weiterlaufen (wie bei
            YouTube); als echter Knopf erreichbar, Leertaste und Eingabe schalten um */}
       <button type="button" class="cfg-hit" id="cfg-hit" aria-label={t('showconfigurator.pauseThePreview')} aria-pressed="false"></button>
       <span class="cfg-flash" id="cfg-flash" aria-hidden="true"><svg class="i-pause" viewBox="0 0 16 16"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z"/></svg></span>
-      <div class="cfg-caption"><em id="cfg-new">{STEPS[start].pkg}</em></div>
-      <div class="cfg-drop" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>{t('showconfigurator.dragYourLogoHere')}</span><small>{t('showconfigurator.svgPngOrJpg')}</small></div>
+      <div class="cfg-caption"><em id="cfg-new" hidden>{STEPS[start].pkg}</em></div>
+      <div class="cfg-drop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span class="cfg-drop-drag" aria-hidden="true">{t('showconfigurator.dragYourLogoHere')}</span><span class="cfg-drop-tap" aria-hidden="true">{t('showconfigurator.tapToChooseYourLogo')}</span><small aria-hidden="true">{t('showconfigurator.svgPngOrJpg')}</small></div>
       <span class="sr-only" id="cfg-scene">{firstCaption}</span>
       <p class="cfg-toast" id="cfg-toast" role="status"></p>
-      {/* Runde 27: Anlass „Euer Logo“. Formen direkt auf der Bühne anklicken (cfg-pick liegt über dem Feld, nur mit eigenem
-           Logo), Rahmen aufziehen, entfernen; Hinweis bei zu vielen Drohnen als Karte auf der Bühne; Minimap mit dem Original */}
-      <canvas class="cfg-pick" id="cfg-pick" aria-label={t('logoMode.editHint')} hidden></canvas>
-      <div class="cfg-edit-band" id="cfg-edit-band" hidden></div>
-      <div class="cfg-edit-bar" id="cfg-edit-bar" hidden>
-        <span id="cfg-edit-text"></span>
-        <button type="button" id="cfg-edit-remove" hidden>{t('logoMode.remove')}</button>
-        <button type="button" id="cfg-edit-restore" hidden>{t('logoMode.restore')}</button>
-        <button type="button" id="cfg-edit-clear" hidden>{t('logoMode.clear')}</button>
-        <button type="button" id="cfg-edit-all" hidden>{t('logoMode.restoreAll')}</button>
-      </div>
-      <button type="button" class="cfg-minimap" id="cfg-minimap" aria-pressed="false" aria-label={t('logoMode.original')} hidden><img id="cfg-minimap-img" alt="" /></button>
-      <div class="cfg-over-card" id="cfg-over-card" role="status" hidden>
-        <p id="cfg-over-text"></p>
-        <a href={localHref("/#anfrage")} id="cfg-over-cta">{t('logoMode.overCta')}</a>
-        <button type="button" class="cfg-over-close" id="cfg-over-close" aria-label={t('logoMode.close')}>×</button>
-      </div>
       <p class="cfg-error" id="cfg-error" role="status" hidden>{t('showconfigurator.thePreviewIsCurrentlyUnavailableYouCanStillChooseA')}</p>
       <div class="cfg-player" id="cfg-player" role="group" aria-label={t('showconfigurator.previewPlayback')}>
         <button type="button" class="cfg-play" id="cfg-play" aria-label={t('showconfigurator.pauseThePreview2')} data-paused="false">
@@ -101,12 +120,50 @@ const ticks = [DRONES_MIN, ...Object.values(DRONE_RANGES).slice(1).map((r) => r.
     </div>
 
     <form class="cfg-panel" id="cfg">
-      <SectionHead variant="contents" headline={heading} kicker={kicker} id="cfg-h" level={Heading} titleClass="cfg-h" kickerClass="cfg-kicker" />
+      {!hasHead && <SectionHead variant="contents" headline={heading} kicker={kicker} id="cfg-h" level={Heading} titleClass="cfg-h" kickerClass="cfg-kicker" />}
 
       {/* Runde 22 (Marc, 04.11.2026, für die Demo: „mit einem Klick weniger durchklicken“): Anlass wieder als Pills, eine
            Radio-Gruppe mit der gemeinsamen .chips-Komponente. Nicht gewählte Anlässe gedämpft, beim Zeigen voll
            (Variante .chips-quiet der gemeinsamen Pills, global.css). Reihenfolge nach Saison ordnet das Skript beim Laden neu. */}
       <button type="button" class="cfg-back" id="cfg-back" hidden>← {t('logoMode.back')}</button>
+      {/* 08.12.2026: Logo-Schaufenster statt Live-Konverter. Der Himmel zeigt 48 geprüfte Logos der Reihe nach
+           (logo-showcase.mjs); links Zahl, Name und Art des Logos, Filter und Namen zum Anspringen. Ein eigenes Logo wird
+           nicht umgerechnet, sondern mit der Anfrage geschickt (logo-inquiry.mjs). Filter und Namen baut das Skript aus den
+           Daten, damit Liste und Himmel nie auseinanderlaufen. */}
+      <div class="cfg-showcase" id="cfg-showcase" hidden>
+        <div class="cfg-sc-now">
+          <p class="cfg-sc-count"><b id="cfg-sc-n">–</b> <span>{t('logoShowcase.drones')}</span></p>
+          <p class="cfg-sc-name"><span id="cfg-sc-label">{t('logoShowcase.loading')}</span> <span class="cfg-sc-badge" id="cfg-sc-badge" hidden></span></p>
+          <div class="cfg-sc-nav" role="group" aria-label={t('showconfigurator.previewPlayback')}>
+            <button type="button" class="cfg-sc-step" id="cfg-sc-prev" aria-label={t('logoShowcase.prev')}>‹</button>
+            <button type="button" class="cfg-sc-play" id="cfg-sc-play" data-paused="false" aria-label={t('logoShowcase.pause')} data-label-pause={t('logoShowcase.pause')} data-label-play={t('logoShowcase.play')}>
+              <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg>
+              <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z"/></svg>
+            </button>
+            <button type="button" class="cfg-sc-step" id="cfg-sc-next" aria-label={t('logoShowcase.next')}>›</button>
+            <span class="cfg-sc-pos mono" id="cfg-sc-pos" aria-live="off"></span>
+          </div>
+        </div>
+        <div class="chips chips-quiet cfg-sc-filters" id="cfg-sc-filters" role="radiogroup" aria-label={t('logoShowcase.filters')}>
+          {(['all', 'real', 'city'] as const).map((f, i) => <label><input type="radio" name="sc-filter" value={f} checked={i === 0} /><span>{t(`logoShowcase.filter.${f}`)}</span></label>)}
+        </div>
+        <div class="cfg-sc-chips" id="cfg-sc-chips" role="group" aria-label={t('logoShowcase.chips')}></div>
+        <div class="cfg-sc-upload" id="cfg-sc-upload">
+          <label class="cfg-sc-drop" id="cfg-sc-drop">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <span class="cfg-sc-drop-text"><b>{t('logoShowcase.upload')}</b><small>{t('logoShowcase.types')}</small></span>
+            <input id="cfg-sc-file" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" aria-describedby="cfg-sc-hint" />
+          </label>
+          <div class="cfg-sc-file" id="cfg-sc-attached" hidden>
+            <span class="cfg-sc-thumb"><img id="cfg-sc-thumb" alt="" width="48" height="48" /></span>
+            <span class="cfg-sc-meta"><b id="cfg-sc-filename"></b><small>{t('logoShowcase.attached')}</small></span>
+            <button type="button" class="cfg-sc-x" id="cfg-sc-remove" aria-label={t('logoShowcase.remove')} title={t('logoShowcase.remove')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+          </div>
+          <p class="cfg-sc-hint" id="cfg-sc-hint">{t('logoShowcase.uploadHint')}</p>
+          <p class="cfg-sc-status" id="cfg-sc-status" role="status"></p>
+          <a class="btn primary cfg-sc-cta" id="cfg-sc-cta" href={localHref("/drohnenshow-preise/#anfrage")}>{t('logoShowcase.cta')}</a>
+        </div>
+      </div>
       <fieldset class="cfg-block cfg-occasion">
         <legend>{t('showconfigurator.occasion')}</legend>
         <div class="chips chips-quiet cfg-occasions" id="cfg-occasion">
@@ -117,23 +174,29 @@ const ticks = [DRONES_MIN, ...Object.values(DRONE_RANGES).slice(1).map((r) => r.
         </div>
       </fieldset>
 
-      <fieldset class="cfg-block">
-        <legend>{t('showconfigurator.howComplex')}</legend>
-        {/* Runde 11: ein gleitender Rahmen statt harter Wechsel. .cfg-ind-sel zeigt das gewählte Paket und gleitet beim
-             Wechsel (Klick, Tastatur, Regler) dorthin; .cfg-ind-hover gleitet gedämpft zum Paket unter der Maus. Position
-             und Farbe kommen allein aus CSS (:has), also folgt der Rahmen jeder Änderung des Radios */}
-        <div class="cfg-pkgs" style={STEPS.map((s, i) => `--c${i}: ${rgb(s.pkg as keyof typeof SHOW_PACKAGES)}`).join('; ')}>
-          {STEPS.map((s, i) => <label style={`--c: var(--c${i})`}><input type="radio" name="pkg" value={i} checked={i === start} /><span><b>{s.pkg}</b><small>{s.label}</small></span></label>)}
-          <span class="cfg-ind cfg-ind-hover" aria-hidden="true"></span>
-          <span class="cfg-ind cfg-ind-sel" aria-hidden="true"></span>
+      {/* Paketwahl entfällt (Moritz, 17.11.2026: „Paket: Rausnehmen“). Ein Startpunkt kommt nur noch aus den Paketkarten.
+           Art der Show (Runde 5, Marc): bestimmt Fassung der Motive, Mindestzahl an Drohnen und Preis (showArtPrice).
+           Runde 6 (Marc: „einfach reguläre Pills wie beim Anlass“, 2D · 3D · 3D+): dieselbe Pill-Gruppe wie der Anlass; darunter
+           je Art drei Häkchen aus Moritz' Paketbeschreibungen. Alle drei Listen liegen übereinander (gleiche Höhe), die gewählte
+           blendet weich ein (CSS über :has, show-configurator.css). */}
+      <fieldset class="cfg-block cfg-art">
+        <legend>{t('preise.art')}</legend>
+        <div class="chips chips-quiet cfg-arts" id="cfg-arts">
+          {SHOW_ARTS.map((a) => <label data-art={a}><input type="radio" name="art" value={a} checked={a === startArt} /><span>{t(`preise.art.${a}`)}</span></label>)}
+        </div>
+        <div class="cfg-art-lists">
+          {SHOW_ARTS.map((a) => <ul class="cfg-check-list" data-art={a} role="list">{[1, 2, 3].map((k) => <li><Icon name="check" size={16} class="g" /><span>{t(`preise.artItem.${a}.${k}`)}</span></li>)}</ul>)}
         </div>
       </fieldset>
 
       <div class="cfg-block cfg-drones">
-        <p class="cfg-logo-count" id="cfg-logo-count" role="status" hidden><b id="cfg-logo-n"></b> <span>{t('logoMode.needed')}</span></p>
         <div class="cfg-drones-head"><label for="cfg-drones" id="cfg-drones-label">{t('configuratorteaser.drones')}</label><output id="cfg-dronecount" for="cfg-drones">{first.base}</output></div>
-        <div class="cfg-drone-slider"><span id="cfg-logo-marker" class="cfg-logo-marker" hidden aria-hidden="true"></span><input class="cfg-range" id="cfg-drones" {...record({collection:'previewPolicy',id:'configuration'})} type="range" min={DRONES_MIN} max={DRONES_MAX} step={DRONE_STEP} value={first.base} style={`--track: ${rangeTrack}`} /></div>
-        <div class="cfg-ticks mono" aria-hidden="true">{ticks.map((n) => <span style={`--p: ${at(n) / 100}`}>{n}</span>)}</div>
+        <div class="cfg-drone-slider"><input class="cfg-range cfg-range-fill" id="cfg-drones" {...record({collection:'previewPolicy',id:'configuration'})} type="range" min={DRONES_MIN} max={DRONES_MAX} step={DRONE_STEP} value={first.base} style={`--fill: ${at(first.base).toFixed(2)}%; --floor: ${at(artMin(startArt)).toFixed(2)}%`} /></div>
+        <div class="cfg-ticks-row">
+          <div class="cfg-ticks mono" aria-hidden="true">{ticks.map((n) => <span style={`--p: ${at(n) / 100}`}>{n}</span>)}</div>
+          {/* Runde 5: unter der Mindestzahl der Show-Art bleibt der Regler stehen; der Hinweis ersetzt kurz die Skala */}
+          <p class="cfg-floor-note" id="cfg-floor-note" role="status"></p>
+        </div>
       </div>
 
       {/* vierzehnte Fassung: eigener Text und eigenes Logo bei den Auswahlen, nicht mehr unter der Anfrage */}
@@ -141,26 +204,14 @@ const ticks = [DRONES_MIN, ...Object.values(DRONE_RANGES).slice(1).map((r) => r.
       <fieldset class="cfg-block cfg-own">
         <legend>{t('showconfigurator.yourTextYourLogo')} <span class="cfg-opt">{t('showconfigurator.optional')}</span><button type="button" class="cfg-info" id="cfg-info" aria-label={t('showconfigurator.aboutLogoUploads')} aria-expanded="false" aria-controls="cfg-legal" aria-describedby="cfg-legal"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4M8 4.9v.1"/></svg></button></legend>
         <div class="cfg-own-row">
-          <input class="cfg-text" id="cfg-text" name="text" type="text" maxlength="24" autocomplete="off" placeholder={t('showconfigurator.eGAnnaBen')} aria-label={t('showconfigurator.yourText')} />
+          {/* Runde 10b (Marc: „so ein X … am Ende des Inputfelds für Text, damit man mit einem Klick den Text rausnehmen kann“):
+               dasselbe Zeichen wie am Logo, im Feld rechts, nur mit Text sichtbar (show-configurator.js) */}
+          <span class="cfg-text-wrap">
+            <input class="cfg-text" id="cfg-text" name="text" type="text" maxlength="24" autocomplete="off" placeholder={t('showconfigurator.eGAnnaBen')} aria-label={t('showconfigurator.yourText')} />
+            <button type="button" class="cfg-text-clear" id="cfg-text-clear" aria-label={t('showconfigurator.clearText')} hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+          </span>
           <label class="cfg-upload" id="cfg-upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>{t('showConfigurator.yourLogo')}</span><input id="cfg-file" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" aria-describedby="cfg-legal" /></label>
           <button type="button" class="cfg-logo-off" id="cfg-logo-off" aria-label={t('showconfigurator.removeLogo')} hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
-        </div>
-        {/* Runde 27: Logo-Modus. Die Bühne zeigt Kundenlogos als Formation (nur die, die in die Drohnenzahl passen), ein
-             eigenes Logo kommt per Ziehen oder Datei; erst dann erscheinen Detailgrad, Budget-Flexibilität und Teile entfernen */}
-        {/* Runde 27 (Marc 12.11., dritte Runde): Logik und Regler wie im lokalen Prototyp (23-logo-drohnen-konverter/app-v10),
-             ohne Beschreibungstexte: Beispiele, Liniendichte, Budget-Flexibilität, Was zeigen */}
-        <div class="cfg-logo-tools" id="cfg-logo-tools" hidden>
-          <div class="cfg-tool">
-            <span class="cfg-tool-head">{t('logoMode.examples')}</span>
-            <div class="cfg-examples" id="cfg-examples">{[["mastercard", "Mastercard"], ["ikea", "IKEA"], ["dhl", "DHL"], ["firefox", "Firefox"], ["spotify", "Spotify"], ["nike", "Nike"], ["apple", "Apple"], ["mcdonalds", "McDonald’s"], ["adidas", "Adidas"], ["puma", "Puma"], ["cupra", "Cupra"], ["duolingo", "Duolingo"], ["energizer", "Energizer"], ["lamborghini", "Lamborghini"], ["shell", "Shell"]].map(([id, name]) => <button type="button" data-example={id}>{name}</button>)}</div>
-          </div>
-          <div class="cfg-logo-own" id="cfg-logo-own" hidden>
-            <div class="cfg-tool">
-              <div class="cfg-tool-head"><label for="cfg-detail">{t('logoMode.density')}</label><button type="button" class="cfg-auto" id="cfg-detail-auto" aria-pressed="true">{t('logoMode.auto')}</button></div>
-              <input class="cfg-range cfg-range-plain" id="cfg-detail" type="range" min="0" max="18" step="1" value="8" aria-describedby="cfg-density-risk" />
-              <span class="cfg-density-risk" id="cfg-density-risk" hidden>{t('logoMode.densityRisk')}</span>
-            </div>
-          </div>
         </div>
         <div class="chips cfg-styles" id="cfg-styles" hidden>
           {[['script', t('showconfigurator.handwriting')], ['print', t('showconfigurator.printLettering')], ['initials', t('showconfigurator.initials')]].map(([v, l], i) => <label><input type="radio" name="textstyle" value={v} checked={i === 0} /><span>{l}</span></label>)}
@@ -176,31 +227,85 @@ const ticks = [DRONES_MIN, ...Object.values(DRONE_RANGES).slice(1).map((r) => r.
       </div>
 
 
-      {/* Runde 11 (Marc: „crampt“): Paket, Preis, Dauer und Anfrage als eigene, geschlossene Fläche mit Abstand zur
-           Bedienung. Darunter nur noch die Einordnung der Motive. PLATZHALTER, bewusst nicht mehr sichtbar: Drohnenbereiche
-           und Aufpreise (DRONE_RANGES_PLACEHOLDER, SPARK_EXTRA in content/show-packages.ts) und die Freischalt-Leiter
-           (LADDER in content/show-configurator.js) sind nicht mit FlyingStars abgestimmt. */}
+      {/* Upgrades aus Moritz' Konfigurator-Text, dieselben Extras wie im Raster weiter unten (Extras.astro); beide Auswahlen
+           bleiben gleich (show-configurator.js). Runde 5 (Marc: „die Upgrades würde ich erstmal eingeklappt lassen“): eine
+           Zeile mit der Zahl der gewählten Upgrades, weich aufklappbar (grid-template-rows 0fr → 1fr, Safari ab 16) */}
+      <div class="cfg-block cfg-upgrades">
+        <button type="button" class="cfg-up-toggle" id="cfg-up-toggle" aria-expanded="false" aria-controls="cfg-up-body">
+          <span class="cfg-up-title">{t('preise.upgrades')}</span>
+          <span class="cfg-up-count" id="cfg-up-count">{t('showconfigurator.optional')}</span>
+          <svg class="cfg-up-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+        </button>
+        <div class="cfg-up-body" id="cfg-up-body">
+          <div class="cfg-up-inner" inert>
+            <fieldset class="cfg-up-set">
+              <legend class="sr-only">{t('preise.upgrades')}</legend>
+              <div class="chips cfg-up" id="cfg-upgrades">
+                {upgrades.map(([id, price]) => {
+                  const label = t(`preise.up.${id}`);
+                  return <label title={t(`preise.upDesc.${id}`)}><input type="checkbox" name="upgrade" value={id} data-label={label} /><span>{label}<small class="mono" data-price={price} data-included={id === 'film' ? t('preise.upPrice.included') : undefined}>{price}</small></span></label>;
+                })}
+              </div>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+
+      {/* Paket, Preis, Dauer und Anfrage als eigene, geschlossene Fläche (Runde 11). PLATZHALTER, bewusst nicht sichtbar:
+           Drohnenbereiche und Aufpreise (content/show-packages.ts). */}
       <div class="cfg-sum">
         <div class="cfg-result" aria-live="polite">
-          <div class="cfg-price"><b id="cfg-pkg">{STEPS[start].pkg}</b><span id="cfg-price">{money(first.price)}</span></div>
+          <p class="cfg-pkg-label" id="cfg-pkg-label" hidden></p>
+          <div class="cfg-price"><b id="cfg-pkg">{t(`preise.yourShow.${startArt}`)}</b><span id="cfg-price">{money(startPrice)}</span></div>
           <p class="cfg-meta mono" id="cfg-meta" {...field({collection:'showDuration',id:'configuration'},['outdoor','min'],{mode:'panel'})}>{t('packageDetails.showtimeLine',durationValues())} {t('showconfigurator.excludingVatAndTravel')}</p>
         </div>
-        <a class="btn primary cfg-cta" id="cfg-cta" href={localHref("/#anfrage")}>{t('showconfigurator.enquireAboutThisShow')}</a>
-        <button type="button" class="btn primary cfg-use-logo" id="cfg-use-logo" hidden>{t('logoMode.useLogo')}</button>
+        <a class="btn primary cfg-cta" id="cfg-cta" href={localHref("/drohnenshow-preise/#anfrage")}>{t('showconfigurator.enquireAboutThisShow')}</a>
         <p class="cfg-note" id="cfg-note">{t('showconfigurator.allMotifsShownHereAreExamplesWeCreateOriginalDesigns')}</p>
+      </div>
+
+      {/* Immer dabei (Marc, Runde 5/6: unter der Paket-/Preis-Box) */}
+      <div class="cfg-block cfg-always">
+        <p class="cfg-always-h" id="cfg-always-h">{t('preise.alwaysIncluded')}</p>
+        <ul class="cfg-always-list" aria-labelledby="cfg-always-h">
+          {always.map(([id, icon]) => <li><Icon name={icon} size={16} class="g" /><span>{t(`preise.inc.${id}`, durations())}</span></li>)}
+        </ul>
       </div>
     </form>
 
-    <div class="cfg-bar" aria-hidden="true"><span><b id="cfg-bar-pkg">{STEPS[start].pkg}</b> <span id="cfg-bar-price">{money(first.price)}</span></span><a class="btn small primary" href={localHref("/#anfrage")} id="cfg-bar-cta" tabindex="-1">{t('showconfigurator.sendAnEnquiry')}</a></div>
+    <div class="cfg-bar" aria-hidden="true"><span><b id="cfg-bar-pkg">{t(`preise.yourShow.${startArt}`)}</b> <span id="cfg-bar-price">{money(startPrice)}</span></span><a class="btn small primary" href={localHref("/drohnenshow-preise/#anfrage")} id="cfg-bar-cta" tabindex="-1">{t('showconfigurator.sendAnEnquiry')}</a></div>
   </section>
 
 <noscript><p class="cfg-noscript">{t('showconfigurator.theShowConfiguratorRequiresJavascriptFindOurPackagesAndPrices')} <a href={localHref("/drohnenshow-preise/#pakete")}>{t('showconfigurator.packages')}</a>.</p></noscript>
 
 <script>
-  import { whenNear } from '../../scripts/when-near.mjs';
+  import { whenNear, importInStages } from '../../scripts/when-near.mjs';
   const root = document.querySelector<HTMLElement>('.cfg');
+  // Standbild ausblenden, sobald die Leinwand etwas zeigt. 18.11.2026: ohne Rücklesen der Leinwand (drawImage +
+  // getImageData je Bild kostete bei Pixeldichte 2 und 4× Drossel spürbar Zeit im Start); die Engine schreibt die Zahl der
+  // leuchtenden Drohnen ohnehin in data-lit. Höchstens 6 s, dann geht das Standbild trotzdem.
+  const live = () => {
+    const field = root?.querySelector<HTMLCanvasElement>('#cfg-field'), until = performance.now() + 6000;
+    const check = () => {
+      if (!root || !field) return;
+      if (Number(field.dataset.lit) > 0 || performance.now() >= until) { root.classList.add('is-live'); return; }
+      requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  };
   if (root) {
-    const load = whenNear(root, () => import('../../scripts/show-configurator.js'));
+    // 18.11.2026 (Long Task beim Start, 4× Drossel): den Modulgraphen in Stufen auswerten, je Stufe ein eigener Task. Am
+    // Stück kostete das Auswerten (Szenen, Inhalte, Bedienung) zusammen mit dem ersten Layout über 60 ms.
+    const load = whenNear(root, () => importInStages(
+      // die erste Zahlformatierung lädt die Sprachdaten von Intl (bei 4× Drossel rund 15 ms): vorab in einem eigenen Task
+      () => (7900).toLocaleString({ en: 'en-GB', nl: 'nl-NL' }[document.documentElement.lang] ?? 'de-DE'),
+      () => import('../../scripts/show-field.js'),
+      () => import('../../scripts/show-scenes.js'),
+      () => import('../../content/show-configurator.js'),
+      () => import('../../scripts/show-configurator.js'),
+    ).then((m) => { live(); return m; }));
     if (location.hash || root.contains(document.activeElement)) void load().catch((error: unknown) => console.warn('Configurator could not load', error));
   }
 </script>
+
+<style>
+</style>

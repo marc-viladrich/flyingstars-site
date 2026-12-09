@@ -1,6 +1,9 @@
 // @ts-nocheck
 import { REVEAL_MARGIN } from './reveal-point.js';
+import { clampScrollY, navScrollStep } from './nav-scroll';
+import { onPageScroll } from './scroll-frame';
 import { whenNear } from './when-near.mjs';
+import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
 // Shared FlyingStars presentation; source: customer Vercel prototype.
 (() => {
   "use strict";
@@ -29,26 +32,41 @@ import { whenNear } from './when-near.mjs';
   const nav = document.querySelector("header.nav");
   const sentinel = document.querySelector(".nav-sentinel");
   if (nav && sentinel) new IntersectionObserver(([entry]) => nav.classList.toggle("scrolled", !entry.isIntersecting)).observe(sentinel);
-  // Runde 25 (Marc, 07.11.2026: am Handy „vertically ein bisschen zu eng … Header mit headroom on scroll down raus“): Auf
-  // schmalen Bildschirmen weicht die Kopfzeile beim Runterscrollen nach oben aus und kommt beim Hochscrollen zurück.
-  // Die Klasse liegt am <html>, damit klebende Elemente (Konfigurator-Bühne) den frei werdenden Platz nutzen können.
-  const narrow = matchMedia("(max-width: 62.5em)");
-  let lastY = scrollY, ticking = false, gestureAt = -Infinity;
-  for (const type of ["touchmove", "wheel", "keydown"]) addEventListener(type, () => { gestureAt = performance.now(); }, { passive: true });
+  // Runde 25 (Marc, 07.11.2026: am Handy „vertically ein bisschen zu eng … Header mit headroom on scroll down raus“): Die
+  // Kopfzeile weicht beim Runterscrollen nach oben aus und kommt beim Hochscrollen zurück. Seit Runde 15 (Marc, 22.11.2026)
+  // auf allen Seiten und bei jeder Fenstergröße, nicht mehr nur schmal. Sie bleibt stehen, solange jemand mit ihr arbeitet:
+  // Zeiger über der Kopfzeile, Fokus darin (Tastatur holt sie zurück), offenes Untermenü oder offene Sprachliste.
+  // Die Klasse liegt am <html>, damit klebende Elemente (Konfigurator-Bühne, Blog-Szene) den frei werdenden Platz nutzen.
+  const busy = () => !!nav && (nav.matches(":hover") || nav.contains(document.activeElement) || !!nav.querySelector(".nav-drop.is-open"));
+  // Runde 13 (Marc, 21.11.2026: „funktioniert sehr unregelmäßig“; Codex-Analyse): Es zählt nur Scrollen aus eigener Eingabe
+  // (Wischen, Mausrad, Scrolltasten), Sprünge zu Ankern und weiches Scrollen per Skript lassen die Kopfzeile stehen. Früher
+  // galt dafür ein festes 900-ms-Fenster ab der letzten Eingabe und eine Obergrenze von 0,8 Bildschirmhöhen je Schritt.
+  // Auf dem iPhone fiel damit die Trägheit nach dem Loslassen heraus (sie läuft oft 1–2 s weiter) und große Schritte wurden
+  // verworfen. Jetzt hält jede Scroll-Bewegung eine begonnene Geste am Leben, bis 250 ms lang nichts mehr scrollt; ein Tipp
+  // (click) beendet sie sofort, damit ein Ankersprung danach nicht als Wischen zählt. Die Position wird auf den echten
+  // Scrollbereich begrenzt, sonst meldet das Rückfedern am Seitenende eine Aufwärtsbewegung und holte die Kopfzeile zurück.
   const root = document.documentElement;
-  const onScroll = () => {
-    ticking = false;
-    const y = scrollY, dy = y - lastY;
-    if (!narrow.matches || y < 80 || document.querySelector("dialog[open]")) { root.classList.remove("nav-away"); lastY = y; return; }
-    if (Math.abs(dy) < 8) return; // kleine Zitterer (Trägheit, Adressleiste) ändern nichts
-    // nur eigenes Scrollen (Wischen, Mausrad, Tasten): Sprünge und weiches Scrollen zu einem Anker (WebKit beim Seitenaufruf
-    // mit #konfigurator) lassen Kopfzeile und Preisleiste stehen
-    if (performance.now() - gestureAt > 900 || Math.abs(dy) > innerHeight * 0.8) { lastY = y; return; }
-    root.classList.toggle("nav-away", dy > 0);
-    lastY = y;
-  };
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  narrow.addEventListener("change", onScroll);
+  const SCROLL_KEYS = new Set([" ", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"]);
+  let lastY: number | undefined, gestureUntil = -Infinity;
+  const arm = () => { gestureUntil = performance.now() + 250; };
+  addEventListener("touchmove", arm, { passive: true });
+  addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) arm(); }, { passive: true });
+  addEventListener("keydown", (e) => { const t = e.target as HTMLElement | null; if (SCROLL_KEYS.has(e.key) && !t?.closest("input, textarea, select, [contenteditable]")) arm(); }, { passive: true });
+  addEventListener("click", () => { gestureUntil = -Infinity; }, { capture: true, passive: true });
+  onPageScroll(({ y, maxY, scrolled }) => {
+    const position = clampScrollY(y, maxY);
+    if (!scrolled) {
+      lastY ??= position;
+      return;
+    }
+    const previous = clampScrollY(lastY ?? position, maxY);
+    const next = navScrollStep(previous, position, performance.now() < gestureUntil, position >= 80 && (Boolean(document.querySelector("dialog[open]")) || busy()));
+    lastY = next.lastY;
+    if (next.extendGesture) arm();
+    if (next.away !== undefined && next.away !== root.classList.contains("nav-away")) {
+      return () => root.classList.toggle("nav-away", next.away);
+    }
+  });
   // Tastatur: wer per Tab in die Kopfzeile springt, holt sie zurück
   nav?.addEventListener("focusin", () => root.classList.remove("nav-away"));
   const menu = document.getElementById("mobile-menu");
@@ -61,11 +79,45 @@ import { whenNear } from './when-near.mjs';
     menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => menu.close()));
     menu.addEventListener("close", () => { document.body.style.overflow = ""; opener.setAttribute("aria-expanded", "false"); menu.querySelectorAll("details[open]").forEach((d) => { d.open = false; }); opener.focus(); });
   }
-  // Klebende Tabellenköpfe ([data-sticky-strip]: Reiter der Vergleiche, Kopf der Aufgaben-Tabelle) decken in der Farbe ihrer
-  // Section. Gemessen beim ersten Scrollen, dann sind alle Stylesheets angewandt (WebKit meldete beim Laden noch transparent).
-  addEventListener("scroll", () => document.querySelectorAll("[data-sticky-strip]").forEach((head) => {
-    for (let el = head.parentElement; el; el = el.parentElement) { const bg = getComputedStyle(el).backgroundColor; if (bg && !/rgba\(.*,\s*0\)$|transparent/.test(bg)) { head.style.setProperty("--strip", bg); break; } }
-  }), { once: true, passive: true });
+  // Untermenüs der Kopfzeile (Anlässe, Über uns): Übersichtslink + Schalter (Disclosure). Die Maus öffnet beim Zeigen
+  // (global.css), Tipp und Tastatur über den Schalter. aria-expanded und inert folgen dem sichtbaren Zustand; Esc schließt
+  // und gibt den Fokus an den Schalter zurück, ein Tipp daneben oder Fokus außerhalb schließt. .is-dismissed hält eine per
+  // Zeigen offene Liste zu, bis die Maus sie verlässt (auf Touch bleibt :hover nach dem Tipp kleben).
+  const drops = [...document.querySelectorAll<HTMLElement>(".nav .nav-drop")].map((drop) => ({
+    drop, toggle: drop.querySelector<HTMLButtonElement>(".nav-drop-toggle"), list: drop.querySelector<HTMLElement>(":scope > ul"), hover: false,
+  })).filter((d) => d.toggle && d.list);
+  if (drops.length) {
+    const visible = (d) => d.drop.classList.contains("is-open") || (d.hover && !d.drop.classList.contains("is-dismissed"));
+    const sync = (d) => { const open = visible(d); d.toggle.setAttribute("aria-expanded", String(open)); d.list.inert = !open; };
+    const close = (d, dismiss = false) => { d.drop.classList.remove("is-open"); d.drop.classList.toggle("is-dismissed", dismiss); sync(d); };
+    drops.forEach((d) => {
+      d.drop.classList.add("is-ready"); sync(d);
+      d.toggle.addEventListener("click", () => {
+        if (visible(d)) { close(d, true); return; }
+        drops.forEach((other) => other !== d && close(other));
+        d.drop.classList.remove("is-dismissed"); d.drop.classList.add("is-open"); sync(d);
+      });
+      d.drop.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { d.hover = true; sync(d); } });
+      d.drop.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; d.hover = false; d.drop.classList.remove("is-dismissed"); sync(d); });
+      d.drop.addEventListener("focusout", (e) => { if (e.relatedTarget && !d.drop.contains(e.relatedTarget)) close(d); });
+    });
+    document.addEventListener("pointerdown", (e) => drops.forEach((d) => { if (!d.drop.contains(e.target)) close(d); }));
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      drops.forEach((d) => {
+        if (!visible(d)) return;
+        const inside = d.drop.contains(document.activeElement);
+        close(d, true);
+        if (inside) d.toggle.focus();
+      });
+    });
+    // Zurück aus dem Verlauf (bfcache): kein offen gebliebenes Untermenü
+    addEventListener("pageshow", () => drops.forEach((d) => { d.hover = false; close(d); }));
+  }
+  // Team auf dem Handy als wischbare Reihe (global.css, --compact): dann per Tastatur erreichbar, sonst kein leerer Tab-Halt
+  const crewRow = matchMedia("(max-width: 40em)");
+  const syncCrew = () => document.querySelectorAll("[data-crew]").forEach((row) => crewRow.matches ? row.setAttribute("tabindex", "0") : row.removeAttribute("tabindex"));
+  syncCrew(); crewRow.addEventListener("change", syncCrew);
   // Enhancement and font loading can change the height above an incoming hash link.
   // Align it after layout settles so calculator inquiries stay below the fixed nav.
   if (location.hash) window.addEventListener('load', () => {
@@ -87,26 +139,46 @@ import { whenNear } from './when-near.mjs';
 
   // Laufband: die zweite Spur rendert LogoBar.astro (aria-hidden), Pause über .motion-paused in global.css
 
-  // dot figures (brand signature): ring / sphere / torus with n points
-  const GA = Math.PI * (3 - Math.sqrt(5));
-  const shapes = {
-    ring: (n) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0]; }),
-    sphere: (n) => Array.from({ length: n }, (_, i) => { const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), t = GA * i; return [Math.cos(t) * r * 0.95, y * 0.95, Math.sin(t) * r * 0.95]; }),
-    torus: (n) => { const p = [], U = 25, V = Math.round(n / U); for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) { const u = (i / U) * Math.PI * 2, v = (j / V) * Math.PI * 2 + i * 0.13; p.push([(0.68 + 0.28 * Math.cos(v)) * Math.cos(u), 0.28 * Math.sin(v), (0.68 + 0.28 * Math.cos(v)) * Math.sin(u)]); } return p.slice(0, n); },
-  };
+  // dot figures (brand signature): ring / sphere / torus with n points, shared with the inquiry sky (orb-shapes.js)
   const orbs = [...document.querySelectorAll("canvas[data-orb]")].map((c) => ({
-    c, x: c.getContext("2d"), kind: c.dataset.orb, pts: shapes[c.dataset.orb](+c.dataset.n), col: c.dataset.color.split(",").map(Number), vis: false,
+    c, x: c.getContext("2d"), kind: c.dataset.orb, pts: ORB_SHAPES[c.dataset.orb](+c.dataset.n), col: c.dataset.color.split(",").map(Number), vis: false, width: 0, height: 0,
   }));
   if (orbs.length) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { const o = orbs.find((q) => q.c === e.target); if (o) o.vis = e.isIntersecting; }));
-    orbs.forEach((o) => io.observe(o.c));
+    // Die Schleife läuft nur, solange eine Kugel im Bild ist (vorher 60 Aufrufe pro Sekunde auf der ganzen Seite)
+    let running = false;
+    const loop = (now) => {
+      if (reduce || paused || document.hidden || !orbs.some((o) => o.vis)) { running = false; return; }
+      orbs.forEach((o) => { if (o.vis) draw(o, now / 1000); });
+      requestAnimationFrame(loop);
+    };
+    const start = () => {
+      if (running || reduce || paused || document.hidden || !orbs.some((o) => o.vis)) return;
+      running = true;
+      requestAnimationFrame(loop);
+    };
+    const byCanvas = new Map(orbs.map((o) => [o.c, o]));
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { byCanvas.get(e.target).vis = e.isIntersecting; });
+      start();
+    });
+    const resize = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        const o = byCanvas.get(target);
+        o.width = contentRect.width;
+        o.height = contentRect.height;
+        if (reduce) draw(o, ORB_STILL_T);
+      }
+    });
+    orbs.forEach((o) => { io.observe(o.c); resize.observe(o.c); });
+    document.addEventListener('flyingstars:motion-change', start);
+    document.addEventListener('visibilitychange', start);
     const draw = (o, t) => {
-      const r = o.c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * d), h = Math.round(r.height * d);
+      const d = Math.min(2, devicePixelRatio || 1), w = Math.round(o.width * d), h = Math.round(o.height * d);
       if (!w || !h) return;
       if (o.c.width !== w || o.c.height !== h) { o.c.width = w; o.c.height = h; }
       const x = o.x; x.clearRect(0, 0, w, h);
       const s = Math.min(w, h) * 0.42, ox = w / 2, oy = h / 2;
-      const ay = o.kind === "ring" ? Math.sin(t * 0.5) * 0.7 : t * 0.4, tl = o.kind === "ring" ? 0.3 + Math.sin(t * 0.37) * 0.2 : o.kind === "torus" ? 0.6 : 0.3;
+      const { yaw: ay, tilt: tl } = orbView(o.kind, t);
       const ca = Math.cos(ay), sa = Math.sin(ay), ct = Math.cos(tl), st = Math.sin(tl);
       const proj = o.pts.map(([px, py, pz]) => { let X = px * ca + pz * sa, Z = -px * sa + pz * ca; const Y = py * ct - Z * st; Z = py * st + Z * ct; return [X, Y, Z]; }).sort((u, v) => u[2] - v[2]);
       for (const [X, Y, Z] of proj) {
@@ -115,8 +187,6 @@ import { whenNear } from './when-near.mjs';
         x.beginPath(); x.arc(ox + X * s * pr, oy - Y * s * pr, (0.55 + 1.1 * dep) * d, 0, 7); x.fill();
       }
     };
-    if (reduce) orbs.forEach((o) => draw(o, 0.8));
-    else { const loop = (now) => { orbs.forEach((o) => o.vis && !paused && !document.hidden && draw(o, now / 1000)); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
   }
 
   // Reveal beim Scrollen: den Startzustand setzt das Inline-Skript im <head> (html.reveal), vor dem ersten Bild.

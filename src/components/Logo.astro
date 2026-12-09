@@ -1,11 +1,11 @@
 ---
 import { forPath } from '../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
-import layout from '../data/logo-dots.json';
+import lambda from '../data/wordmark-lambda.json';
 ---
 <a class="logo" href={localHref("/")} aria-label={t('logo.flyingstarsHomepage')}>
   <svg viewBox="-1.08 -1.08 2.16 2.16" aria-hidden="true">
-    {layout.dots.map(([x, y, r, g, b]) => <circle cx={x} cy={-y} r={layout.dotRadius} fill={`rgb(${r},${g},${b})`} />)}
+    <use href="#fs-logo-mark" x="-1.08" y="-1.08" width="2.16" height="2.16" />
   </svg>
-  <span>FLYINGSTARS</span>
+  <span>FLYINGST<svg class="lambda" viewBox={`0 ${-lambda.cap} ${lambda.advance} ${lambda.cap}`} aria-hidden="true"><path d={lambda.d} /></svg>RS</span>
 </a>

@@ -32,20 +32,37 @@
 // - Lichtlauf und Staffelung der Wolke folgen den Linien der Form (rankOf() → lightOrder(), show-tempo.js).
 import { assign, flightTime, along, ease, LIMITS } from "./show-flight.js";
 import { TEMPO, lift, runLight, rankOf, hilbertOrder } from "./show-tempo.js";
+import { createFieldRenderer, SPRITE_RAD } from "./show-field-renderer.js";
+import { showFrameScheduler } from "./show-frame.js";
 
 const INITIAL_CAPACITY = 1000;
-// Preserve optimal matching for ordinary shows; large logos use the existing O(n log n) Hilbert ordering.
-function assignScalable(from, to) {
-  if (Math.max(from.length, to.length) <= INITIAL_CAPACITY * 3) return assign(from, to);
+// Runde 6 (18.11.2026, Marc: „very bad performance problems for the configurator“): die optimale Zuordnung kostet kubisch;
+// mit 1000 Drohnen hielt ein Bildwechsel den Hauptthread bei 4× Drossel 2,2 s an (Blöcke von 150: noch 210 ms, von 64: 83 ms; exakt bis 200 kostete der Einflug von 200 Drohnen im Teaser noch 30 ms). Bis OPTIMAL_MAX Drohnen bleibt sie optimal.
+// Darüber werden Drohnen und Plätze in Hilbert-Reihenfolge in gleich viele Blöcke von höchstens BLOCK geteilt und je Block
+// optimal zugeordnet: benachbarte Drohnen fliegen zu benachbarten Plätzen, innerhalb des Blocks ohne Kreuzungen. Jeder Block
+// bekommt mindestens so viele Plätze wie Drohnen. (Vorher galt ab 1000 eine reine Hilbert-Zuordnung ohne Optimierung.)
+const OPTIMAL_MAX = 128, BLOCK = 48;
+const spriteKey = (r, g, b, halo) => (((r >> 4) * 256 + (g >> 4) * 16 + (b >> 4)) * 2) * 10_000 + Math.round(halo * 2);
+export function assignScalable(from, to) {
   const n = from.length / 3, m = to.length / 3;
+  if (Math.max(n, m) <= OPTIMAL_MAX) return assign(from, to);
   const rows = hilbertOrder(n, (i) => from[i * 3], (i) => from[i * 3 + 1]);
   const cols = hilbertOrder(m, (i) => to[i * 3], (i) => to[i * 3 + 1]);
-  const result = new Int32Array(n);
-  rows.forEach((i, r) => { result[i] = cols[Math.floor(r * m / n)]; });
+  const result = new Int32Array(n), blocks = Math.ceil(n / BLOCK);
+  for (let b = 0; b < blocks; b++) {
+    const r0 = Math.floor((b * n) / blocks), r1 = Math.floor(((b + 1) * n) / blocks);
+    const c0 = r0 + Math.floor((b * (m - n)) / blocks), c1 = r1 + Math.floor(((b + 1) * (m - n)) / blocks);
+    const f = new Float64Array((r1 - r0) * 3), t = new Float64Array((c1 - c0) * 3);
+    for (let k = r0; k < r1; k++) f.set(from.subarray(rows[k] * 3, rows[k] * 3 + 3), (k - r0) * 3);
+    for (let k = c0; k < c1; k++) t.set(to.subarray(cols[k] * 3, cols[k] * 3 + 3), (k - c0) * 3);
+    const a = assign(f, t);
+    for (let k = r0; k < r1; k++) result[rows[k]] = cols[c0 + a[k - r0]];
+  }
   return result;
 }
 const TILT = 0.14, TILT_C = Math.cos(TILT), TILT_S = Math.sin(TILT); // Kippung der Bühne (render), auch für die Wolkenbahnen
 const hash = (x) => { const s = Math.sin(x * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 /** Outside place of drone i (display units): where drones join from and leave to, dark when idle. */
 const outside = (i, out) => {
   const a = hash(i) * Math.PI * 2, r = 1.2 + 0.2 * hash(i + 0.5);
@@ -56,8 +73,24 @@ const outside = (i, out) => {
 // verkürzen bzw. beruhigen die lebendige Wolke (Mindestdauer bzw. Versatz der Bahn-Mittelpunkte, 1 = wie bisher); ein
 // Bild darf mit `drones` eine eigene Drohnenzahl für die Größe der Lichter nennen (Schärfe-Effekt beim Logo), die
 // Lichtgröße folgt dann in kleinen Stufen über etwa eine halbe Sekunde, ohne zu springen.
-export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread = 1 } = {}) {
-  const ctx = canvas.getContext("2d");
+// Himmel (15.11.2026, additiv, Konfigurator und Teaser setzen nichts davon): outside(i, out) legt fest, woher hinzukommende
+// Drohnen kommen und wohin überzählige fliegen (Anzeigeeinheiten; die Show-Folge bei #warum-drohnen lässt sie von unten
+// aufsteigen statt seitlich einzufliegen). drones(n) liefert Lage, Licht und Farbe der ersten n Drohnen in Canvas-Pixeln,
+// radius() die aktuelle Lichtgröße in Gerätepixeln: Damit übernimmt der Himmel-Schwarm die Drohnen ohne Sprung.
+// Himmel, Runde 3 (17.11.2026, additiv, Konfigurator und Teaser setzen nichts davon): flightRate = Tempo der Show-Uhr,
+// solange ein Bild angeflogen wird (Wolke oder Flug), unabhängig vom Tempo des Bildes selbst (setRate); null = wie bisher.
+// joinLate: Drohnen, die dunkel dazukommen, bleiben im Flug dunkel und leuchten erst kurz vor ihrem Platz auf, überzählige
+// gehen gleich zu Beginn ihres Rückflugs aus (sonst stehen sie beim Wechsel 2D → 3D als lose Punktwolke neben dem Bild).
+// Himmel, Runde 4 (18.11.2026, additiv): lightScale vergrößert die Lichter (Indoor-Reihe mit 50 Drohnen: Indoor-Drohnen
+// stehen nah und leuchten groß; 1 = wie bisher). flightMax: längste Dauer eines Anflugs in echten Sekunden; ein längerer
+// Anflug läuft entsprechend schneller als flightRate (0 = keine Grenze, wie bisher).
+// Runde 10 (Marc 20.11.2026: „die Motive sind zu weit nach unten gerückt … können an den oberen Rand“, additiv, der Himmel
+// setzt nichts davon): view() nennt den Teil der Leinwand, den nichts verdeckt, als Abstände oben/unten in CSS-Pixeln (der
+// Konfigurator: über seiner Steuerleiste); die Motive stehen in dessen Mitte statt in der Mitte der ganzen Leinwand, die
+// Leiste zählt nicht mehr mit. fitProjected: die Einpassung misst das Motiv so, wie es gezeichnet wird (mit Kippung und
+// Perspektive), statt nur die Punkte; 3D-Motive mit Tiefe rutschten sonst nach unten bzw. stießen oben an.
+export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread = 1, outside: away = outside, flightRate = null, joinLate = false, lightScale = 1, flightMax = 0, view = null, fitProjected = false, fitWhenUsed = false } = {}) {
+  const frames = showFrameScheduler(canvas.ownerDocument ?? document);
   const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let capacity = INITIAL_CAPACITY;
   let pos = new Float64Array(capacity * 3), col = new Float32Array(capacity * 3), alpha = new Float32Array(capacity), vel = new Float64Array(capacity * 3);
@@ -66,8 +99,10 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   let groupOf = new Array(capacity).fill(""), localOf = new Int32Array(capacity);
   let mid = new Float64Array(capacity * 3), rankNow = new Float32Array(capacity); // Wolke: Mittelpunkt der Bahn, Stelle im Lichtlauf
   let inCloud = new Uint8Array(capacity); // diese Drohne fliegt im laufenden Übergang durch die lebendige Wolke
-  const spot = [0, 0, 0], out = [0, 0, 0], live = [0, 0, 0, 1], rest = [0, 0, 0, 1];
-  for (let i = 0; i < capacity; i++) { outside(i, spot); pos.set(spot, i * 3); col.set([246, 241, 232], i * 3); }
+  // live: [x, y, z, Licht, r, g, b]; Runde 17: ein Bild darf die Farbe einer Drohne in live setzen (live[4] ≠ NaN), z. B.
+  // der Umbau, der unterwegs von der alten zur neuen Farbe wechselt; sonst gilt die Farbe des Punkts. rest gibt sie weiter.
+  const spot = [0, 0, 0], out = [0, 0, 0], live = [0, 0, 0, 1, NaN, 0, 0], rest = [0, 0, 0, 1, 0, 0, 0];
+  for (let i = 0; i < capacity; i++) { away(i, spot); pos.set(spot, i * 3); col.set([246, 241, 232], i * 3); }
   function ensureCapacity(required) {
     if (required <= capacity) return;
     const old = capacity, next = Math.max(required, capacity * 2);
@@ -77,12 +112,12 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     delay = grow(delay); prev = grow(prev, 3); flowOf = grow(flowOf); localOf = grow(localOf);
     mid = grow(mid, 3); rankNow = grow(rankNow); inCloud = grow(inCloud);
     groupOf.length = next; groupOf.fill("", old);
-    for (let i = old; i < next; i++) { outside(i, spot); pos.set(spot, i * 3); col.set([246, 241, 232], i * 3); }
+    for (let i = old; i < next; i++) { away(i, spot); pos.set(spot, i * 3); col.set([246, 241, 232], i * 3); }
     capacity = next;
   }
-  let W = 0, H = 0, DPR = 1, frame = 0, visible = true, lastT = 0;
+  let W = 0, H = 0, DPR = 1, frame = 0, again = false, visible = true, lastT = 0, inset = { top: 0, bottom: 0 };
   let scene = null, beat = 0, beatAt = 0, flight = 0, spread = 0, order = null, active = 0, leaveEnd = 0, size = 1, fitK = 1, fitX = 0, fitY = 0;
-  const glow = new Map();
+  let renderer, lastLit = -1;
   let motionIndependent = false;
   const held = () => reduceQuery.matches || (!motionIndependent && document.documentElement.classList.contains("motion-paused")) || document.hidden;
   // Show-Uhr: vt rückt nur in der Render-Schleife vor, um die echte Zeit seit dem letzten Bild mal rate (höchstens
@@ -90,43 +125,26 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   let droneCount = 300, radNow = 0, radAt = 0; // Drohnenzahl der Show (Größe der Lichter), aktuelle Lichtgröße
   let vt = 0, lastReal = 0, rate = 1, userPaused = false, cloud = false, settled = 0, flightN = 0, flightC = 0;
   const now = () => vt;
+  // Erstes Bild der Seite (Runde 5, Marc: „wie bei den Referenzen … aus dem Schwarz … in so einer Punktewelle angeschaltet,
+  // vom Zentrum aus“): das Motiv steht fertig, seine Lichter gehen als Welle von der Mitte nach außen an
+  const REVEAL = 1.7;
+  let revealAt = -1, revealR = new Float32Array(0);
   const still = () => held() || userPaused;
 
   function resize() {
-    DPR = Math.min(1.5, devicePixelRatio || 1);
-    const r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
-    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-    render();
-  }
-  // Lichtpunkte wie in der Designsprache-Probe (fünfzehnte Fassung, Marc: „weniger hochwertig als die Probe-Seite“;
-  // Swarm.draw()/sprite() der früheren Designsprache-Probe): ein vorgerendertes Sprite je Farbe und Größe, klarer Kern (voll
-  // bis 0,8 r, aufgehellt), schmaler Übergang auf einen schwachen Hof (0,24 bei 1,15 r, aus bei 3,4 r). Licht über 1
-  // (Lichtlauf, Funkeln) legt ein zweites Sprite darüber: weißer Kern, weiterer Schein in der Drohnenfarbe. Vorher war
-  // jede Drohne ein voller Kreis von etwa 3 px plus ein Hof von 10 px mit 35 % Deckkraft: groß, weich, verschwommen.
-  // Sechzehnte Fassung, Leistung (Marc, 31.10.2026: „die Seite hängt, nachdem der Teaser eine Weile läuft“): Im Flug
-  // werden die Farben stetig zwischen altem und neuem Motiv überblendet. Mit 32 Stufen je Kanal entstand dabei laufend
-  // ein neuer Schlüssel, bei 4000 Sprites wurde der Speicher ganz geleert und neu gefüllt: gemessen rund 145 neue
-  // Canvas-Elemente je Sekunde, in WebKit 500–900 MB statt 250–300 MB. Jetzt 16 Stufen je Kanal (Abweichung höchstens
-  // 8/255, auf einem leuchtenden Punkt unsichtbar), das Sprite in der Mitte seiner Stufe, und bei vollem Speicher fallen
-  // nur die ältesten Einträge heraus.
-  function sprite(r, g, b, rad, hot, halo = 3.4) {
-    const qr = r >> 4, qg = g >> 4, qb = b >> 4, key = ((((qr * 16 + qg) * 16 + qb) * 2 + (hot ? 1 : 0)) * 1e4) + Math.round(rad * 40) * 10 + Math.round(halo * 2);
-    let s = glow.get(key); if (s) return s;
-    r = Math.min(255, qr * 16 + 8); g = Math.min(255, qg * 16 + 8); b = Math.min(255, qb * 16 + 8);
-    const R = Math.ceil(rad * (hot ? halo * 1.47 : halo)), c = document.createElement("canvas");
-    c.width = c.height = R * 2;
-    const x = c.getContext("2d"), up = (v) => Math.min(255, v + 70), gr = x.createRadialGradient(R, R, 0, R, R, R);
-    if (hot) { gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(rad / R, `rgba(${up(r)},${up(g)},${up(b)},0.55)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); }
-    else {
-      const core = `rgb(${up(r)},${up(g)},${up(b)})`;
-      gr.addColorStop(0, core); gr.addColorStop((rad * 0.8) / R, core);
-      gr.addColorStop((rad * 1.15) / R, `rgba(${r},${g},${b},0.24)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    const dpr = Math.min(1.5, devicePixelRatio || 1), { width, height } = canvas.getBoundingClientRect();
+    const nextInset = view?.() ?? { top: 0, bottom: 0 };
+    if (width === W && height === H && dpr === DPR && nextInset.top === inset.top && nextInset.bottom === inset.bottom) return;
+    W = width; H = height; DPR = dpr; inset = nextInset;
+    const pixelWidth = Math.round(W * DPR), pixelHeight = Math.round(H * DPR);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    // mit view hängt die Einpassung von der Bühne ab: neu einpassen, das stehende Bild folgt sofort (Flüge ab dem nächsten)
+    if (view && fitProjected && scene) {
+      if (!fitWhenUsed) fit(scene.beats);
+      useFit(scene.beats[beat]);
     }
-    x.fillStyle = gr; x.fillRect(0, 0, R * 2, R * 2);
-    s = { c, R };
-    if (glow.size >= 6000) { let drop = 500; for (const k of glow.keys()) { glow.delete(k); if (--drop <= 0) break; } } // die ältesten zuerst
-    glow.set(key, s);
-    return s;
+    render();
   }
   /** Radius eines Lichts in Gerätepixeln: wie in der Probe 2,1 px bis 300 Drohnen (bis dahin wächst das Bild mit der
    * Drohnenzahl, der Abstand bleibt gleich), darüber kleiner, weil das Bild dichter wird (bei 600 etwa 1,6 px wie in
@@ -145,20 +163,163 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
    * so dicht stehen, dass sich die Höfe sonst zu einer Fläche addieren. */
   const haloOf = (S) => Math.round(Math.min(3.4, Math.max(2, 3.4 * (S / 250))) * 5) / 5;
 
-  /** One scale per motif (beats with the same segment, optionally split by a named frame), so a story keeps its
-   * proportions and every motif of a sequence fills the stage. */
-  function fit(beats) {
-    const segments = new Map();
-    for (const b of beats) { const key = `${b.segment ?? 0}|${b.frame ?? ""}`; if (!segments.has(key)) segments.set(key, []); segments.get(key).push(b); }
-    for (const list of segments.values()) {
-      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-      for (const b of list) for (const p of b.fitPts ?? b.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-      // zoom: a picture may ask to fill more of the stage than its drone count would give it (the wide glitter band)
-      const f = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: ((list.some((b) => b.live) ? 0.9 : 1) * (list[0].zoom ?? 1)) / Math.max((x1 - x0) / 2 / 1.15, (y1 - y0) / 2 / 0.75, 1e-6) };
-      for (const b of list) b.fit = f;
-    }
+  /** Maßstab S und Mitte (ox, oy) des Bildes in CSS-Pixeln, eine Stelle für render(), screenOf() und drones(). Ohne view wie
+   * bisher (schmale Leinwand: kleiner und etwas tiefer, weil oben Meldungen und unten Bedienung liegen); mit view in der
+   * Mitte des freien Teils, auf schmalen Bühnen etwas breiter (Runde 10: „teilweise auch zu klein“). */
+  function frameOf() {
+    if (!view) { const narrow = W < 600; return { S: Math.min(W * 0.36, H * (narrow ? 0.38 : 0.6)), ox: W * 0.5, oy: H * (narrow ? 0.52 : 0.5) }; }
+    const h = Math.max(1, H - inset.top - inset.bottom);
+    return { S: Math.min(W * (W < 600 ? 0.4 : 0.36), h * 0.6), ox: W * 0.5, oy: inset.top + h * 0.5 };
   }
-  const useFit = (b) => { fitK = b.fit.k; fitX = b.fit.x; fitY = b.fit.y; };
+  /** Projected extent of point lists around centre (cx, cy) at scale k: the same tilt and perspective as render(). */
+  function projectedBox(sets, cx, cy, k) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const set of sets) for (const p of set) {
+      const ux = (p[0] - cx) * k * size, uy = (p[1] - cy) * k * size, uz = (p[2] || 0) * k * size;
+      const Y = uy * TILT_C - uz * TILT_S, Z = uy * TILT_S + uz * TILT_C, pr = 3.4 / (3.4 - Z), X = ux * pr, V = Y * pr;
+      x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, V); y1 = Math.max(y1, V);
+    }
+    return { x0, x1, y0, y1 };
+  }
+  /** Runde 10: wohin die Eigenbewegung (live) eines Bildes seine sichtbaren Punkte trägt (Korken-Fontäne, sich wendende
+   * Seite, aufklappender Deckel): Stichproben über die Standzeit, höchstens 160 Punkte × 8 Zeitpunkte je Bild. Nur für
+   * Bilder ohne fitPts; wer fitPts setzt, hat selbst entschieden, was im Bild bleiben muss (Teile, die abfliegen). */
+  function motionPts(b) {
+    if (!b.live || b.fitPts) return [];
+    const out = [], o = [0, 0, 0, 1], span = Math.min(8, Number.isFinite(b.hold) ? b.hold : 2.2), every = Math.max(1, Math.floor(b.pts.length / 160));
+    for (let s = 0; s <= 7; s++) for (let j = 0; j < b.pts.length; j += every) {
+      const p = b.pts[j]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2] || 0; o[3] = 1;
+      try { b.live(p, j, (span * s) / 9, o); } catch { return out; }
+      if (o[3] > 0.3 && Number.isFinite(o[0]) && Number.isFinite(o[1])) out.push([o[0], o[1], o[2] || 0]);
+    }
+    return out;
+  }
+  /** Nur die Punkte, die eine Kante des gezeichneten Bildes bilden können: am Rand einer der Richtungen x, Bildhöhe
+   * (y·cos − z·sin, die Kippung) und deren Mischungen mit der Tiefe z (Perspektive). Die Einpassung rechnet dann je Schritt
+   * mit einigen Dutzend statt mehreren tausend Punkten (gemessen, 50 Bilder × 1000 Punkte je show(): ohne Einpassung aufs gezeichnete Bild 2,6 ms, mit 5,8 ms; tragen alle Bilder
+   * Eigenbewegung 4,2 → 12,2 ms; ohne diese Auswahl waren es 17–36 ms). */
+  const EDGE_DIRS = [1, 0, 0, 0, TILT_C, -TILT_S, 0, 0, 1, 1, 0, 0.5, 1, 0, -0.5, 0, TILT_C, 0.5 - TILT_S, 0, TILT_C, -0.5 - TILT_S], ED = EDGE_DIRS.length / 3;
+  function edgePts(sets) {
+    const lo = new Float64Array(ED).fill(Infinity), hi = new Float64Array(ED).fill(-Infinity);
+    for (const set of sets) for (const p of set) {
+      const x = p[0], y = p[1], z = p[2] || 0;
+      for (let i = 0, k = 0; i < ED; i++, k += 3) { const v = x * EDGE_DIRS[k] + y * EDGE_DIRS[k + 1] + z * EDGE_DIRS[k + 2]; if (v < lo[i]) lo[i] = v; if (v > hi[i]) hi[i] = v; }
+    }
+    for (let i = 0; i < ED; i++) { const m = (hi[i] - lo[i]) * 0.04; lo[i] += m; hi[i] -= m; }
+    const out = [];
+    for (const set of sets) for (const p of set) {
+      const x = p[0], y = p[1], z = p[2] || 0;
+      for (let i = 0, k = 0; i < ED; i++, k += 3) { const v = x * EDGE_DIRS[k] + y * EDGE_DIRS[k + 1] + z * EDGE_DIRS[k + 2]; if (v <= lo[i] || v >= hi[i]) { out.push(p); break; } }
+    }
+    return out;
+  }
+  /** Runde 10b (Marc: „die meisten Logos sind sehr nah am oberen Rand, zu viel White Space nach unten“): ein Bild mit
+   * area { top, bottom, width, maxZoom, avoid } (Anteile der Bühne) steht exakt mittig im Band top…bottom, so groß, wie
+   * Band und Breite erlauben, höchstens maxZoom × die normale Einpassung. avoid: Flächen über dem unteren Rand
+   * ({ top, left, right }), die das Band nur kürzen, wenn das Bild waagrecht über ihnen liegt (Minimap rechts unten
+   * nicht, die breite Hinweiskarte schon). Gerechnet in der echten Projektion, kein Hilfspunkt (logo-stage.mjs). */
+  function placeInArea(f, sets, a) {
+    const { S, oy } = frameOf(), cap = f.k * (a.maxZoom ?? 1), k0 = f.k, x0 = f.x, y0 = f.y;
+    const place = (top, bottom, maxW = (a.width ?? 0.88) * W, kMax = cap) => {
+      f.k = k0; f.x = x0; f.y = y0;
+      for (let pass = 0; pass < 5; pass++) {
+        let q = projectedBox(sets, f.x, f.y, f.k);
+        const hS = (q.y1 - q.y0) * S, wS = (q.x1 - q.x0) * S;
+        if (!(hS > 0) || !(wS > 0)) return null;
+        f.k = Math.min(kMax, f.k * Math.min((bottom - top) / hS, maxW / wS));
+        q = projectedBox(sets, f.x, f.y, f.k);
+        const want = (oy - (top + bottom) / 2) / S; // Bildschirm-y = oy − V · S
+        f.x += (q.x0 + q.x1) / 2 / (f.k * size); f.y += ((q.y0 + q.y1) / 2 - want) / (f.k * size * TILT_C);
+      }
+      const q = projectedBox(sets, f.x, f.y, f.k);
+      return { left: W / 2 + q.x0 * S, right: W / 2 + q.x1 * S, bottom: oy - q.y0 * S, k: f.k, x: f.x, y: f.y };
+    };
+    // erst im ganzen Band; überschneidet das fertige Logo dann eine Abdeckung, zwei Auswege, der größere gewinnt: im Band
+    // darüber (die breite Hinweiskarte) oder im ganzen Band, aber schmaler, seitlich an ihr vorbei (die Minimap in der Ecke)
+    const top = a.top * H, bottom = a.bottom * H, hits = (p) => (a.avoid ?? []).filter((c) => c.left * W < p.right && c.right * W > p.left && p.bottom > c.top * H);
+    const full = place(top, bottom);
+    if (!full) return;
+    const under = hits(full);
+    if (!under.length) return;
+    // Auswege, der größere gewinnt; bei fast gleicher Größe (5 %) der mittige im ganzen Band (Marc: „optisch mittig“)
+    const above = place(top, Math.min(bottom, ...under.map((c) => c.top * H))), options = [];
+    if (above) {
+      options.push({ ...above, centred: false });
+      // so klein, wie es über der Abdeckung sein muss, passt es vielleicht schon mittig an ihr vorbei
+      const again = place(top, bottom, (a.width ?? 0.88) * W, above.k);
+      if (again && !hits(again).length) options.push({ ...again, centred: true });
+    }
+    const side = Math.min(...under.map((c) => (c.left * W > W / 2 ? c.left * W - W / 2 : c.right * W < W / 2 ? W / 2 - c.right * W : 0)));
+    if (side > 0) { const p = place(top, bottom, 2 * side - 0.06 * W); if (p && !hits(p).length) options.push({ ...p, centred: true }); } // 3 % Luft zur Abdeckung
+    const best = options.sort((p, q) => q.k * (q.centred ? 1.05 : 1) - p.k * (p.centred ? 1.05 : 1))[0];
+    if (best) { f.k = best.k; f.x = best.x; f.y = best.y; }
+  }
+  /** Pro Motiv und Bildausschnitt ein gemeinsamer Maßstab. */
+  function fitGroups(beats) {
+    const groups = new Map();
+    for (const b of beats) {
+      const key = `${b.segment ?? 0}|${b.frame ?? ""}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(b);
+    }
+    return groups.values();
+  }
+  /** Was die Einpassung einer Gruppe von der Bühne unabhängig braucht: Rahmen der Punkte und Randpunkte samt Eigenbewegung.
+   * Mit cache (die Gruppe in useFit) einmal je Gruppe: nach einem Resize rechnet die Bühne nur noch die Projektion neu,
+   * statt live() jedes Bildes erneut abzutasten (09.12.2026, Neueinpassung nach Resize bis 98 ms bei 6× Drossel). */
+  function fitBasis(list, cache) {
+    if (cache?.basis) return cache.basis;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const b of list) for (const p of b.fitPts ?? b.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    const basis = { x0, x1, y0, y1, sets: fitProjected ? [edgePts([...list.map((b) => b.fitPts ?? b.pts), ...list.map(motionPts)])] : [] };
+    if (cache) cache.basis = basis;
+    return basis;
+  }
+  function fitGroup(list, cache = null) {
+    const { x0, x1, y0, y1, sets } = fitBasis(list, cache);
+    // zoom: a picture may ask to fill more of the stage than its drone count would give it (the wide glitter band)
+    const z = (list.some((b) => b.live) ? 0.9 : 1) * (list[0].zoom ?? 1), f = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: z / Math.max((x1 - x0) / 2 / 1.15, (y1 - y0) / 2 / 0.75, 1e-6) };
+    // Runde 10: auf das gezeichnete Bild nachführen (vier Schritte reichen, die Perspektive ist schwach): Mitte des
+    // projizierten Rahmens auf die Bildmitte, größte Ausdehnung auf dieselben Grenzen wie oben. Mit view darf ein hohes
+    // Motiv die freie Höhe nutzen, wenn die Bühne höher ist, als die Breite erlaubt (Handy hochkant: „zu klein“)
+    const ay = view ? Math.max(0.75, (0.45 * Math.max(1, H - inset.top - inset.bottom)) / (frameOf().S || 1)) : 0.75;
+    if (fitProjected) for (let pass = 0; pass < 4; pass++) {
+      const q = projectedBox(sets, f.x, f.y, f.k), hx = (q.x1 - q.x0) / 2 / size, hy = (q.y1 - q.y0) / 2 / size, worst = Math.max(hx / 1.15, hy / ay);
+      if (!(worst > 0)) break;
+      f.x += (q.x0 + q.x1) / 2 / (f.k * size); f.y += (q.y0 + q.y1) / 2 / (f.k * size * TILT_C);
+      f.k *= z / worst;
+    }
+    if (fitProjected && list[0].area && W && H) placeInArea(f, sets, list[0].area);
+    for (const b of list) b.fit = f;
+  }
+  function fit(beats) {
+    for (const list of fitGroups(beats)) fitGroup(list);
+  }
+  const fittedScenes = new WeakMap();
+  function useFit(b) {
+    if (fitWhenUsed) {
+      let indexed = fittedScenes.get(scene);
+      if (indexed?.length !== scene.beats.length) {
+        const byBeat = new Map();
+        for (const list of fitGroups(scene.beats)) {
+          const group = { list, layout: null };
+          for (const item of list) byBeat.set(item, group);
+        }
+        indexed = { length: scene.beats.length, byBeat };
+        fittedScenes.set(scene, indexed);
+      }
+      const group = indexed.byBeat.get(b);
+      const layout = `${W}|${H}|${inset.top}|${inset.bottom}|${size}`;
+      if (layout !== group.layout) {
+        fitGroup(group.list, group);
+        group.fit = b.fit;
+        group.layout = layout;
+      } else {
+        for (const item of group.list) item.fit = group.fit;
+      }
+    }
+    fitK = b.fit.k; fitX = b.fit.x; fitY = b.fit.y;
+  }
   /** The last beat of the motif that beat k belongs to: where a paused view rests. */
   const motifEnd = (k) => { let e = k; while (e + 1 < scene.beats.length && (scene.beats[e + 1].segment ?? 0) === (scene.beats[k].segment ?? 0)) e++; return e; };
   const groupsOf = (b) => b.groups ?? [{ name: "*", count: b.pts.length }];
@@ -167,7 +328,11 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   function restAt(i, t) {
     const b = scene.beats[beat], j = order[i], p = b.pts[j];
     let x = p[0], y = p[1], z = p[2] || 0, a = 1;
-    if (b.live) { live[0] = x; live[1] = y; live[2] = z; live[3] = 1; b.live(p, j, t - beatAt - flight - spread, live); x = live[0]; y = live[1]; z = live[2]; a = live[3]; }
+    rest[4] = p[3]; rest[5] = p[4]; rest[6] = p[5];
+    if (b.live) {
+      live[0] = x; live[1] = y; live[2] = z; live[3] = 1; live[4] = NaN; b.live(p, j, t - beatAt - flight - spread, live); x = live[0]; y = live[1]; z = live[2]; a = live[3];
+      if (live[4] === live[4]) { rest[4] = live[4]; rest[5] = live[5]; rest[6] = live[6]; }
+    }
     rest[0] = (x - fitX) * fitK * size; rest[1] = (y - fitY) * fitK * size; rest[2] = z * fitK * size;
     // volle Grundhelligkeit, Effekte nur obendrauf; der Lichtlauf läuft entlang der Form (ersetzt den diagonalen Schimmer)
     a = lift(a);
@@ -236,8 +401,10 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   }
 
   /** auto: the show moves on by itself (slower flights, the living cloud where the beat asks for it); otherwise a
-   * visitor's click, which answers quickly. viaCloud: reach this beat through the living cloud also on a click. */
-  function startBeat(k, t, auto = false, viaCloud = false) {
+   * visitor's click, which answers quickly. viaCloud: reach this beat through the living cloud also on a click.
+   * joined (Runde 17, Schleife): this beat begins exactly where the last one ended (scene.loopJoined: the last beat
+   * rebuilds the first one), so it starts like a seamless beat and never through the cloud. */
+  function startBeat(k, t, auto = false, viaCloud = false, joined = false) {
     ensureCapacity(Math.max(scene.beats[k].pts.length, active, leaveEnd));
     // bring every drone to where it is now: time may have passed since the last frame (slow device, async build)
     if (lastT && t > lastT) { for (let q = 0; q < Math.max(active, leaveEnd) * 3; q++) pos[q] += vel[q] * (t - lastT); lastT = t; }
@@ -246,13 +413,29 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     useFit(b);
     for (let j = 0; j < n; j++) { const p = b.pts[j]; target[j * 3] = (p[0] - fitX) * fitK * size; target[j * 3 + 1] = (p[1] - fitY) * fitK * size; target[j * 3 + 2] = (p[2] || 0) * fitK * size; }
     // drones joining come from outside (dark there); every drone beyond this beat that is still lit flies out
-    for (let i = active; i < n; i++) if (alpha[i] < 0.02) { outside(i, spot); pos.set(spot, i * 3); vel.fill(0, i * 3, i * 3 + 3); groupOf[i] = ""; }
+    for (let i = active; i < n; i++) if (alpha[i] < 0.02) { away(i, spot); pos.set(spot, i * 3); vel.fill(0, i * 3, i * 3 + 3); groupOf[i] = ""; }
     const previousEnd = Math.max(active, leaveEnd);
+    // Runde 17 (Schleife): ein nahtloses Bild mit weniger Drohnen als das vorige übernimmt die leuchtenden. Die Engine
+    // zeigt Drohne 0 … n−1; eine leuchtende mit höherer Nummer tauscht darum die Nummer mit einer dunklen darunter (die
+    // Drohnen sind gleich, sichtbar ändert sich nichts). Sonst flöge sie hinaus und eine dunkle an ihren Platz.
+    const seamless = Boolean(b.seamless) || joined;
+    if (seamless && n < previousEnd) {
+      const swap3 = (a, x, y) => { for (let d = 0; d < 3; d++) { const v = a[x * 3 + d]; a[x * 3 + d] = a[y * 3 + d]; a[y * 3 + d] = v; } };
+      const swap1 = (a, x, y) => { const v = a[x]; a[x] = a[y]; a[y] = v; };
+      let dark = 0;
+      for (let i = n; i < previousEnd; i++) {
+        if (alpha[i] <= 0.01) continue;
+        while (dark < n && alpha[dark] > 0.01) dark++;
+        if (dark >= n) break;
+        swap3(pos, i, dark); swap3(vel, i, dark); swap3(col, i, dark); swap1(alpha, i, dark); swap1(groupOf, i, dark); swap1(localOf, i, dark); swap1(flowOf, i, dark);
+        dark++;
+      }
+    }
     leaveEnd = n;
     for (let i = n; i < previousEnd; i++) if (alpha[i] > 0.01) leaveEnd = i + 1;
     active = n;
     // lebendige Wolke: das ganze Bild (cloud: true) oder nur die genannten Teile (cloud: ["star"], Teil-Umbau)
-    const want = !held() && !userPaused && (viaCloud ? true : auto ? b.cloud : null);
+    const want = !joined && !held() && !userPaused && (viaCloud ? true : auto ? b.cloud : null);
     const parts = Array.isArray(want) ? new Set(want) : null;
     cloud = Boolean(want);
     assignPlaces(b, n, target, parts ?? cloud);
@@ -265,14 +448,18 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     for (let i = 0; i < n; i++) { const j = order[i]; ordered[i * 3] = target[j * 3]; ordered[i * 3 + 1] = target[j * 3 + 1]; ordered[i * 3 + 2] = target[j * 3 + 2]; if (!inCloud[i]) plain.push(i); }
     let longest = plain.length ? flightTime(Float64Array.from(plain.flatMap((i) => [from[i * 3], from[i * 3 + 1], from[i * 3 + 2]])), Float64Array.from(plain.flatMap((i) => [ordered[i * 3], ordered[i * 3 + 1], ordered[i * 3 + 2]])), Int32Array.from(plain, (_, r) => r), ...(auto ? [TEMPO.flight.min, TEMPO.flight.max] : [])) : 0;
     let back = 0;
-    for (let i = n; i < leaveEnd; i++) { outside(i, spot); back = Math.max(back, Math.hypot(from[i * 3] - spot[0], from[i * 3 + 1] - spot[1], from[i * 3 + 2] - spot[2])); }
+    for (let i = n; i < leaveEnd; i++) { away(i, spot); back = Math.max(back, Math.hypot(from[i * 3] - spot[0], from[i * 3 + 1] - spot[1], from[i * 3 + 2] - spot[2])); }
     if (back) longest = Math.max(longest, flightTime(Float64Array.of(0, 0, 0), Float64Array.of(back, 0, 0), [0]));
     // drones that still move fast from the last picture's own motion (a leaping dolphin, a beating wing) carry that
     // velocity into the flight and shed it over the flight (Hermite term in step: peak deceleration 4·v/flight), so
     // the flight lasts long enough to shed it gently
     let carried = 0;
     for (let i = 0; i < leaveEnd; i++) carried = Math.max(carried, Math.hypot(vel[i * 3], vel[i * 3 + 1], vel[i * 3 + 2]));
-    flightN = still() ? 0 : Math.max(longest, b.minFlight || 0, plain.length || leaveEnd > n ? 1.1 * carried : 0);
+    // Runde 17: ein Bild, das genau dort beginnt, wo das vorige endet (seamless, z. B. ein Umbau und das Bild danach), wartet
+    // nicht die Mindestflugzeit ab, wenn wirklich jede Drohne schon an ihrem Platz steht und keine hinausfliegt
+    let inPlace = seamless && leaveEnd <= n && !cloud;
+    for (let i = 0; inPlace && i < n * 3; i++) if (Math.abs(from[i] - ordered[i]) > 1e-4) inPlace = false;
+    flightN = still() || inPlace ? 0 : Math.max(longest, b.minFlight || 0, plain.length || leaveEnd > n ? 1.1 * carried : 0);
     const spreadN = still() ? 0 : Math.min(0.5, flightN * 0.25);
     flight = flightN; spread = spreadN; flightC = 0;
     if (cloud) {
@@ -313,6 +500,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
       delay[i] = flowOf[i] && i < n ? hash(i * 1.37 + k * 7.1) * spreadN * Math.min(1, d / 0.3) : 0;
     }
     canvas.dataset.points = String(n); canvas.dataset.beat = String(k); canvas.dataset.cloud = cloud ? (parts ? "part" : "all") : "";
+    canvas.dataset.flight = (flight + spread).toFixed(2); // Dauer des Anflugs in Sekunden der Show-Uhr (Prüfwerkzeuge der Show-Folge)
     onBeat?.(k, b, scene.beats.length);
     if (still()) settle(t, k);
   }
@@ -329,23 +517,46 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     for (const g of groupsOf(b)) { for (let q = 0; q < g.count; q++) { groupOf[start + q] = g.name; localOf[start + q] = q; flowOf[start + q] = g.rigid ? 0 : 1; } start += g.count; }
     // live motion shown at a calm, fully formed moment; the picture still stands its full hold from now on
     flight = 0; spread = 0; flightN = 0; flightC = 0; cloud = false; inCloud.fill(0); beatAt = t - 2.5; settled = 2.5;
-    for (let i = 0; i < n; i++) { const r = restAt(i, t); pos[i * 3] = r[0]; pos[i * 3 + 1] = r[1]; pos[i * 3 + 2] = r[2]; alpha[i] = r[3]; col.set(b.pts[i].slice(3, 6), i * 3); }
-    for (let i = n; i < previousEnd; i++) { outside(i, spot); pos.set(spot, i * 3); alpha[i] = 0; }
+    for (let i = 0; i < n; i++) { const r = restAt(i, t); pos[i * 3] = r[0]; pos[i * 3 + 1] = r[1]; pos[i * 3 + 2] = r[2]; alpha[i] = r[3]; col[i * 3] = r[4]; col[i * 3 + 1] = r[5]; col[i * 3 + 2] = r[6]; }
+    for (let i = n; i < previousEnd; i++) { away(i, spot); pos.set(spot, i * 3); alpha[i] = 0; }
     vel.fill(0); leaveEnd = n;
     canvas.dataset.beat = String(k); canvas.dataset.points = String(n); canvas.dataset.cloud = ""; onBeat?.(k, b, scene.beats.length);
   }
 
   /** Shows a scene at a size factor (1 = fills the stage), starting at beat at; instant: already formed (first view
    * of the page). Paused or reduced motion shows the motif of that beat at rest. */
-  function show(next, droneCountOf, sizeFactor = 1, { instant = false, at = 0, cloud: viaCloud = false } = {}) {
+  function show(next, droneCountOf, sizeFactor = 1, { instant = false, at = 0, cloud: viaCloud = false, reveal = false } = {}) {
+    if (!next?.beats?.length) return; // eine Szene ohne Bilder ändert nichts: das bisherige Bild bleibt stehen
     let required = Math.max(active, leaveEnd);
     for (const b of next.beats) required = Math.max(required, b.pts.length);
     ensureCapacity(required);
-    scene = next; size = sizeFactor; droneCount = droneCountOf || 300; fit(scene.beats);
+    scene = next; size = sizeFactor; droneCount = droneCountOf || 300;
+    if (!fitWhenUsed) fit(scene.beats);
     groupOf.fill(""); // a new scene: every drone is free to take any place
     const k = Math.max(0, Math.min(scene.beats.length - 1, at));
     if (instant || still()) settle(now(), motifEnd(k)); else startBeat(k, now(), false, viaCloud);
+    if (instant && reveal && !still()) {
+      revealR = new Float32Array(active);
+      let cx = 0, cy = 0, m = 0, R = 1e-6;
+      for (let i = 0; i < active; i++) if (alpha[i] > 0.01) { cx += pos[i * 3]; cy += pos[i * 3 + 1]; m++; }
+      cx /= m || 1; cy /= m || 1;
+      for (let i = 0; i < active; i++) { revealR[i] = Math.hypot(pos[i * 3] - cx, pos[i * 3 + 1] - cy); R = Math.max(R, revealR[i]); }
+      for (let i = 0; i < active; i++) revealR[i] /= R;
+      revealAt = now();
+    } else revealAt = -1;
     render(); sync();
+  }
+  /** Ergänzt fertige Ausschnitte, ohne den laufenden Flug anzufassen. */
+  function extend(next, beats, { complete, joined }) {
+    next.beats.push(...beats);
+    if (complete) {
+      next.loopTo = 0;
+      if (joined) next.loopJoined = true;
+    }
+    if (scene !== next) return;
+    if (!fitWhenUsed) fit(beats);
+    estimates.delete(scene);
+    sync();
   }
   /** Jumps to act k of the current scene (back/forward buttons). */
   function goto(k) {
@@ -361,17 +572,18 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     const b = scene.beats[beat], elapsed = t - beatAt;
     const W = flightC * TEMPO.cloudWindow;
     for (let i = 0; i < active; i++) {
-      const r = restAt(i, t), k = i * 3, c = b.pts[order[i]];
+      const r = restAt(i, t), k = i * 3;
       if (inCloud[i] && elapsed - delay[i] < W) {
         const q = Math.max(0, (elapsed - delay[i]) / W), e = ease(q), span = delay[i] + W, w = Math.min(1, elapsed / span), carry = span * (w - 2 * w * w + w * w * w);
         const A = (1 - e) * (1 - e), B = 2 * (1 - e) * e, C = e * e;
         for (let d = 0; d < 3; d++) pos[k + d] = A * from[k + d] + B * mid[k + d] + C * r[d] + fromVel[k + d] * carry;
         const f = Math.min(1, q * 1.4);
-        for (let d = 0; d < 3; d++) col[k + d] = fromCol[k + d] + (c[3 + d] - fromCol[k + d]) * f;
+        for (let d = 0; d < 3; d++) col[k + d] = fromCol[k + d] + (r[4 + d] - fromCol[k + d]) * f;
         // wartend: das alte Bild verlischt; im Flug gedimmt, einzelne Drohnen blitzen auf; kurz vor der Ankunft an.
         // Das Verlöschen läuft auch nach dem Start einer Drohne weiter (kein Helligkeitssprung, wenn sie losfliegt).
         const fading = fromAlpha[i] > 0.05 ? fromAlpha[i] * Math.max(0, 1 - (elapsed / flightC) * 3) : 0;
-        if (q <= 0) alpha[i] = fromAlpha[i] > 0.05 ? Math.max(TEMPO.cloudDim, fading) : fromAlpha[i];
+        if (joinLate && fromAlpha[i] < 0.02) alpha[i] = q < 0.7 ? 0 : r[3] * smooth((q - 0.7) / 0.3); // kommt dunkel dazu
+        else if (q <= 0) alpha[i] = fromAlpha[i] > 0.05 ? Math.max(TEMPO.cloudDim, fading) : fromAlpha[i];
         else if (q < 0.88) alpha[i] = Math.max(fading, hash(i * 0.731 + Math.floor(t / TEMPO.cloudBlink + hash(i) * 7) * 1.917) < TEMPO.cloudTwinkle ? TEMPO.cloudSpark : TEMPO.cloudDim);
         else alpha[i] = TEMPO.cloudDim + (r[3] - TEMPO.cloudDim) * ((q - 0.88) / 0.12);
         continue;
@@ -389,15 +601,15 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
         if (b.lift) { const moved = Math.min(1, Math.hypot(r[0] - fx, r[1] - fy) / 0.3); x += b.lift[0] * arc * size * moved; y += b.lift[1] * arc * size * moved; } // only what flies far arcs
         pos[k] = x + fromVel[k] * carry; pos[k + 1] = y + fromVel[k + 1] * carry; pos[k + 2] = out[2] + fromVel[k + 2] * carry;
         const f = Math.min(1, u * 1.4);
-        for (let q = 0; q < 3; q++) col[k + q] = fromCol[k + q] + (c[3 + q] - fromCol[k + q]) * f;
-        alpha[i] = fromAlpha[i] + (r[3] - fromAlpha[i]) * Math.min(1, u * 2.5); // joining drones light up as they fly in
-      } else { pos[k] = r[0]; pos[k + 1] = r[1]; pos[k + 2] = r[2]; alpha[i] = r[3]; col[k] = c[3]; col[k + 1] = c[4]; col[k + 2] = c[5]; }
+        for (let q = 0; q < 3; q++) col[k + q] = fromCol[k + q] + (r[4 + q] - fromCol[k + q]) * f;
+        alpha[i] = joinLate && fromAlpha[i] < 0.02 ? r[3] * smooth((u - 0.6) / 0.4) : fromAlpha[i] + (r[3] - fromAlpha[i]) * Math.min(1, u * 2.5); // joining drones light up as they fly in
+      } else { pos[k] = r[0]; pos[k + 1] = r[1]; pos[k + 2] = r[2]; alpha[i] = r[3]; col[k] = r[4]; col[k + 1] = r[5]; col[k + 2] = r[6]; }
     }
     // drones no longer needed fly out of the picture and switch off
     for (let i = active; i < leaveEnd; i++) {
-      const k = i * 3, u = flight ? Math.min(1, elapsed / flight) : 1, carry = flight * (u - 2 * u * u + u * u * u); outside(i, spot);
+      const k = i * 3, u = flight ? Math.min(1, elapsed / flight) : 1, carry = flight * (u - 2 * u * u + u * u * u); away(i, spot);
       along(from[k], from[k + 1], from[k + 2], spot[0], spot[1], spot[2], u, t, out);
-      pos[k] = out[0] + fromVel[k] * carry; pos[k + 1] = out[1] + fromVel[k + 1] * carry; pos[k + 2] = out[2] + fromVel[k + 2] * carry; alpha[i] = Math.max(0, fromAlpha[i] * (1 - u * 1.6));
+      pos[k] = out[0] + fromVel[k] * carry; pos[k + 1] = out[1] + fromVel[k + 1] * carry; pos[k + 2] = out[2] + fromVel[k + 2] * carry; alpha[i] = Math.max(0, fromAlpha[i] * (1 - u * (joinLate ? 4 : 1.6)));
     }
     const arrived = elapsed >= flight + spread;
     if (arrived) leaveEnd = active;
@@ -405,65 +617,79 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     if (dt > 0) for (let k = 0; k < movingEnd * 3; k++) vel[k] = (pos[k] - prev[k]) / dt;
     if (arrived && elapsed - flight - spread - settled >= (b.hold ?? 2.2)) {
       if (beat < scene.beats.length - 1) startBeat(beat + 1, t, true);
-      // vierzehnte Fassung (Marc): vom letzten Bild zurück zum ersten immer durch die lebendige Wolke, in jedem Paket
-      else if (scene.loopTo !== undefined) startBeat(scene.loopTo, t, true, true);
+      // vierzehnte Fassung (Marc): vom letzten Bild zurück zum ersten immer durch die lebendige Wolke, in jedem Paket.
+      // Runde 17: außer das letzte Bild baut das erste schon selbst zusammen (scene.loopJoined, Schleife im Teaser)
+      else if (scene.loopTo !== undefined) startBeat(scene.loopTo, t, true, !scene.loopJoined, Boolean(scene.loopJoined));
     }
-    return !arrived || beat < scene.beats.length - 1 || scene.loopTo !== undefined || Boolean(b.live) || Boolean(b.shimmer);
+    return revealAt >= 0 || !arrived || beat < scene.beats.length - 1 || scene.loopTo !== undefined || Boolean(b.live) || Boolean(b.shimmer);
   }
 
   function render() {
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!scene) return;
-    const ct = TILT_C, st = TILT_S, narrow = W < 600;
-    const S = Math.min(W * 0.36, H * (narrow ? 0.38 : 0.6)) * DPR, ox = W * 0.5 * DPR, oy = H * (narrow ? 0.52 : 0.5) * DPR, list = [];
     const visibleEnd = Math.max(active, leaveEnd);
-    for (let i = 0; i < visibleEnd; i++) {
-      if (alpha[i] < 0.01) continue;
-      const k = i * 3, y = pos[k + 1], z = pos[k + 2];
-      const Y = y * ct - z * st, Z = y * st + z * ct, pr = 3.4 / (3.4 - Z);
-      // depth shading: drones further back are dimmer, which makes volumes read as volumes
-      const depth = Math.max(0, Math.min(1, (Z / (size * fitK || 1) + 0.6) / 1.2));
-      list.push([ox + pos[k] * S * pr, oy - Y * S * pr, Z, pr, alpha[i] * (0.78 + 0.22 * depth), col[k] | 0, col[k + 1] | 0, col[k + 2] | 0]);
-    }
-    canvas.dataset.lit = String(list.length); // drones lit right now, read by the tests
+    renderer ??= createFieldRenderer(canvas, render);
+    const paint = renderer.begin(canvas.width, canvas.height, visibleEnd * 2);
+    const ct = TILT_C, st = TILT_S, fr = frameOf();
+    const S = fr.S * DPR, ox = fr.ox * DPR, oy = fr.oy * DPR;
+    const rv = revealAt >= 0 ? (now() - revealAt) / REVEAL : Infinity;
+    if (rv > 1.4) revealAt = -1;
     // alle Lichter additiv wie in der Probe (die Reihenfolge spielt dabei keine Rolle); Tiefe macht ein Licht etwas
     // größer bzw. kleiner (Perspektive), Licht über 1 legt das helle Sprite darüber
-    const goal = dotRadius(scene.beats[beat]?.drones ?? droneCount, S / DPR), halo = haloOf(S / DPR);
+    const goal = Math.round(dotRadius(scene.beats[beat]?.drones ?? droneCount, S / DPR) * lightScale * 4) / 4, halo = haloOf(S / DPR);
     // ein Bild mit eigener Drohnenzahl: die Lichtgröße wandert in Viertelpixel-Schritten dorthin (kein Sprung)
     const wall = performance.now();
     if (!(radNow > 0) || still()) radNow = goal;
     else if (radNow !== goal && wall - radAt > 90) { radAt = wall; radNow = Math.abs(goal - radNow) <= 0.25 ? goal : radNow + Math.sign(goal - radNow) * 0.25; }
-    const rad = radNow;
-    ctx.globalCompositeOperation = "lighter";
-    for (const [px, py, , pr, a, r, g, b] of list) {
-      const sp = sprite(r, g, b, rad, false, halo), R = sp.R * pr;
-      ctx.globalAlpha = Math.min(1, a); ctx.drawImage(sp.c, px - R, py - R, R * 2, R * 2);
-      if (a > 1.02) { const hot = sprite(r, g, b, rad, true, halo), Q = hot.R * pr; ctx.globalAlpha = Math.min(1, a - 1); ctx.drawImage(hot.c, px - Q, py - Q, Q * 2, Q * 2); }
+    const kScale = radNow / SPRITE_RAD, depthDiv = size * fitK || 1;
+    let litCount = 0;
+    for (let i = 0; i < visibleEnd; i++) {
+      if (alpha[i] < 0.01) continue;
+      const w = rv === Infinity || i >= revealR.length ? 1 : smooth((rv - revealR[i] * 0.75) / 0.3);
+      if (w < 0.01) continue;
+      litCount++;
+      if (!paint) continue;
+      const k = i * 3, y = pos[k + 1], z = pos[k + 2];
+      const Y = y * ct - z * st, Z = y * st + z * ct, pr = 3.4 / (3.4 - Z);
+      // depth shading: drones further back are dimmer, which makes volumes read as volumes
+      const depth = Math.max(0, Math.min(1, (Z / depthDiv + 0.6) / 1.2));
+      const px = ox + pos[k] * S * pr, py = oy - Y * S * pr;
+      const a = w * alpha[i] * (0.78 + 0.22 * depth);
+      const key = spriteKey(col[k], col[k + 1], col[k + 2], halo), scale = kScale * pr;
+      renderer.sprite(key, halo, px, py, scale, Math.min(1, a));
+      if (a > 1.02) renderer.sprite(key + 10_000, halo, px, py, scale, Math.min(1, a - 1));
     }
-    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    if (paint) renderer.end();
+    if (litCount !== lastLit) { lastLit = litCount; canvas.dataset.lit = String(litCount); }
   }
 
+  // Himmel, Runde 5 (18.11.2026): Während eines Bildes steht frame auf −1. Startet jemand aus dem Bild heraus eine neue
+  // Szene (onTick → show() → sync(), so wechselt die Show-Folge ihre Stücke), darf sync() keine zweite Schleife anstoßen.
+  // Vorher lief nach jedem Wechsel eine Schleife mehr: nach 5 Minuten rund 15 parallel, die Show-Uhr rückte je Frame
+  // mehrfach vor und die Frame-Zeit stieg bei 4× gedrosselter CPU von 17 auf 83 ms.
   function loop(ms) {
-    frame = 0;
-    if (!visible || still() || !scene) return;
+    frame = -1; again = false;
+    // Hält das Bild an (reduzierte Bewegung, Pause, verdeckter Tab), stellt der Loop den Ruhezustand selbst her, statt sich
+    // allein auf das change-Ereignis zu verlassen: Chromium verschluckt es, wenn matches kurz vor dem Umschalten gelesen wurde.
+    if (!visible || still() || !scene) { frame = 0; sync(); return; }
     const real = ms / 1000;
-    if (lastReal) vt += Math.min(0.1, Math.max(0, real - lastReal)) * rate;
+    if (lastReal) vt += Math.min(0.1, Math.max(0, real - lastReal)) * (flightRate && vt - beatAt < flight + spread ? Math.max(flightRate, flightMax ? (flight + spread) / flightMax : 0) : rate);
     lastReal = real;
     const t = vt, busy = step(t);
     render(); tick();
     // physics test hook: positions of every drone in the air, in display units
     if (window.__showTrace) window.__showTrace.push([t, Array.from(pos.subarray(0, Math.max(active, leaveEnd) * 3)), beat, active, leaveEnd]);
-    if (busy) frame = requestAnimationFrame(loop);
-    else canvas.dataset.running = "false"; // nothing moves: no more frames until the next change
+    if (frame !== -1) return; // sync() hat in diesem Bild angehalten (oder schon neu angestoßen)
+    if (busy || again) { frame = 1; frames.request(loop); }
+    else { frame = 0; canvas.dataset.running = "false"; } // nothing moves: no more frames until the next change
   }
   function sync() {
-    if (visible && !still()) { if (!frame && scene) { canvas.dataset.running = "true"; lastReal = 0; frame = requestAnimationFrame(loop); } }
+    if (visible && !still()) { if (frame === -1) again = true; else if (!frame && scene) { canvas.dataset.running = "true"; lastReal = 0; frame = 1; frames.request(loop); } }
     else {
-      if (frame) cancelAnimationFrame(frame);
+      if (frame > 0) frames.cancel(loop);
       frame = 0; canvas.dataset.running = "false";
       // reduzierte Bewegung, globale Pause, verdeckter Tab: das Motiv in Ruhe; Pause der Vorführ-Steuerung: genau dieses Bild
       if (scene && held()) settle(now(), beat);
-      if (scene) { render(); tick(); }
+      if (scene && visible) { render(); tick(); }
     }
   }
 
@@ -489,8 +715,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
    * a drone. For picking on the stage (logo mode): the same projection as render(). */
   function screenOf() {
     const b = scene?.beats[beat]; if (!b || !order) return null;
-    const ct = TILT_C, st = TILT_S, narrow = W < 600;
-    const S = Math.min(W * 0.36, H * (narrow ? 0.38 : 0.6)), ox = W * 0.5, oy = H * (narrow ? 0.52 : 0.5), out = new Array(b.pts.length).fill(null);
+    const ct = TILT_C, st = TILT_S, { S, ox, oy } = frameOf(), out = new Array(b.pts.length).fill(null);
     for (let i = 0; i < active; i++) {
       const j = order[i]; if (j < 0 || j >= b.pts.length) continue;
       const k = i * 3, y = pos[k + 1], z = pos[k + 2], Y = y * ct - z * st, Z = y * st + z * ct, pr = 3.4 / (3.4 - Z);
@@ -498,5 +723,15 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     }
     return out;
   }
-  return { setMotionIndependent(v) { motionIndependent = !!v; sync(); tick(); }, show, replay: () => goto(0), goto, beat: () => beat, setPaused, paused: () => userPaused, setRate: (r) => { rate = r; tick(); }, timeline, screenOf };
+  /** Lage (Canvas-Pixel, Projektion wie render()), Licht und Farbe der ersten n Drohnen; nicht fliegende sind dunkel. */
+  function drones(n) {
+    ensureCapacity(n);
+    const { S, ox, oy } = frameOf(), lit = Math.max(active, leaveEnd), out = [];
+    for (let i = 0; i < n; i++) {
+      const k = i * 3, y = pos[k + 1], z = pos[k + 2], Y = y * TILT_C - z * TILT_S, Z = y * TILT_S + z * TILT_C, pr = 3.4 / (3.4 - Z);
+      out.push([ox + pos[k] * S * pr, oy - Y * S * pr, i < lit ? alpha[i] : 0, col[k] | 0, col[k + 1] | 0, col[k + 2] | 0]);
+    }
+    return out;
+  }
+  return { relayout: resize, drones, radius: () => radNow, setMotionIndependent(v) { motionIndependent = !!v; sync(); tick(); }, show, extend, isShowing: (next) => scene === next, replay: () => goto(0), goto, beat: () => beat, setPaused, paused: () => userPaused, setRate: (r) => { rate = r; tick(); }, timeline, screenOf };
 }

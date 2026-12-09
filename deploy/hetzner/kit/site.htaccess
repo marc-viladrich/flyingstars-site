@@ -1,0 +1,9 @@
+# Releases der Produktion (_site/current -> current.release-<hash>-…). Verwaltet von deploy/hetzner/setup-host.sh.
+# Erreichbar nur über den Front-Controller; der Schrägstrich kommt von dort.
+Options -Indexes -MultiViews +FollowSymLinks
+DirectorySlash Off
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteRule ^ - [R=404,L]
+</IfModule>

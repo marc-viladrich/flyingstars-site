@@ -1,25 +1,19 @@
 ---
-question: How long does a drone show last?
-tags:
-  - planung
-  - hochzeit
-  - werbung
-order: 13
-translationSourceHash: 1b799a4626cf651e521a3884fe61891d8e1f404198678272c772e87b4f105e97
+question: "How long does a drone show last?"
+tags: [faq-drohnenshows]
+order: 5
 draft: false
 translationContractVersion: 2
+translationSourceHash: 077f6eb1298bfb93434c0a889c637a0f806798762f751f6044aed908a416164e
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 1b799a4626cf651e521a3884fe61891d8e1f404198678272c772e87b4f105e97
-  legacy:
-    provenanceFile: docs/i18n/content-provenance.json
-    migration: I01-v2-2026-11-04
+  sourceFingerprint: 077f6eb1298bfb93434c0a889c637a0f806798762f751f6044aed908a416164e
   fields:
     - address: /body
-      sourceFingerprint: 4e4cef01bdeda7ed38b16f858e934c9c608ccd5630ab3c44bf6a9e652c62a5a1
-      targetFingerprint: 1ab4ae78e70a57e5fb5d66057023d2cc61fe866e9a15d4f528bc67923c3cd682
+      sourceFingerprint: 8a8d82cd1aa6f3b444557b60910d7e8da9ef18da1a22529bbefc40ef8fc1b41e
+      targetFingerprint: 650853f7efa97ac6c2c732efd7164e0a05cc73234dd17bd7365f1661d3895508
       status: adopted-existing
     - address: /question
       sourceFingerprint: 5f34823be35749cb92205c4c7f3e77da31c6ea573a68d6e2cefe8ab6ef8c3694
@@ -27,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Usually around {{duration.outdoor.typical}} minutes. Up to {{duration.outdoor.max}} minutes is possible. An indoor show lasts {{duration.indoor.min}} to {{duration.indoor.max}} minutes.
+An outdoor drone show lasts up to {{duration.outdoor.max}} minutes. On average the flight takes around {{duration.outdoor.typical}} minutes. Indoors, {{duration.indoor.min}} to {{duration.indoor.max}} minutes are possible.

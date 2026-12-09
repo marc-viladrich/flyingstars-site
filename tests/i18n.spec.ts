@@ -9,9 +9,24 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('.cm')).toBeHidden();
 });
 
-for (const locale of ['en', 'nl']) {
+const aboutHeadings = {
+  en: {
+    values: 'What we stand for These values always fly with us',
+    team: 'Our team Everything from a single source',
+    location: 'Location At home in NRW',
+    places: ['Office', 'Head office'],
+  },
+  nl: {
+    values: 'Waar we voor staan Deze waarden vliegen altijd mee',
+    team: 'Ons team Alles uit één hand',
+    location: 'Locatie Thuis in NRW',
+    places: ['Kantoor', 'Hoofdkantoor'],
+  },
+};
+
+for (const locale of ['en', 'nl'] as const) {
   const t = createTranslator(locale);
-  test(`${locale}: R13 content, language metadata and localized mobile comparisons`, async ({ page }) => {
+  test(`${locale}: language metadata, localized mobile pricing and about content`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`/${locale}/drohnenshow-preise/`);
@@ -19,35 +34,88 @@ for (const locale of ['en', 'nl']) {
     for (const language of ['de', 'en', 'nl', 'x-default']) {
       await expect(page.locator(`head link[rel=alternate][hreflang="${language}"]`)).toHaveCount(1);
     }
-    await expect(page.locator('#inklusive .ig .ic')).toHaveCount(4);
-    await expect(page.locator('#inklusive')).toContainText(t('packageDetails.permitAndSafetyPlan'));
     await expect(page.locator('#cfg-upload')).toContainText(t('showConfigurator.yourLogo'));
     await expect(page.locator('.cfg-own-wrap > #cfg-legal')).toHaveCount(1);
     await expect(page.locator('fieldset #cfg-legal')).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 900 });
-    for (const id of ['pakete', 'leistungen']) {
-      const section = page.locator(`#${id}`);
-      await expect(section.getByRole('radiogroup', { name: t('mobileTabs.choosePackage') })).toBeVisible();
-      await expect(section.locator('[data-mtab="1"]')).toBeVisible();
-      await section.locator('.mtabs').getByText('SPARK', { exact: true }).click();
-      await expect(section.locator('[data-mtab="0"]')).toBeVisible();
-      await expect(section.locator('[data-mtab="1"]')).not.toBeVisible();
+
+    const art = page.locator('#konfigurator fieldset.cfg-art');
+    await expect(art.locator('legend')).toHaveText(t('preise.art'));
+    await expect(art.getByRole('radio')).toHaveCount(3);
+    await expect(art.getByRole('radio', { name: t('preise.art.3d'), exact: true })).toBeChecked();
+    await expect(art.locator('ul[data-art="3d"]')).toBeVisible();
+    await art.getByText(t('preise.art.2d'), { exact: true }).click();
+    await expect(art.getByRole('radio', { name: t('preise.art.2d'), exact: true })).toBeChecked();
+    const checks = art.locator('ul[data-art="2d"]');
+    await expect(checks).toBeVisible();
+    await expect(checks.getByRole('listitem')).toHaveText([1, 2, 3].map(i => t(`preise.artItem.2d.${i}`)));
+    await expect(art.locator('ul[data-art="3d"]')).toBeHidden();
+    await expect(art.locator('ul[data-art="story"]')).toBeHidden();
+
+    const packages = page.locator('#pakete');
+    const packageNames = ['SPARK', 'HORIZON', 'ODYSSEY'];
+    const tabs = packages.getByRole('radiogroup', { name: t('mobileTabs.choosePackage'), exact: true });
+    const cards = packages.locator('article[data-mtab]');
+    await expect(tabs).toBeVisible();
+    await expect(tabs.getByRole('radio')).toHaveCount(3);
+    await expect(cards).toHaveCount(3);
+    await expect(tabs.getByRole('radio', { name: 'HORIZON', exact: true })).toBeChecked();
+    const visibleCard = cards.filter({ visible: true });
+    await expect(visibleCard).toHaveCount(1);
+    await expect(visibleCard.getByRole('heading', { name: 'HORIZON', exact: true })).toBeVisible();
+    for (const name of packageNames) {
+      await tabs.getByText(name, { exact: true }).click();
+      await expect(tabs.getByRole('radio', { name, exact: true })).toBeChecked();
+      await expect(visibleCard).toHaveCount(1);
+      await expect(visibleCard.getByRole('heading', { name, exact: true })).toBeVisible();
+      await expect(visibleCard.locator('ul > li')).toHaveText([1, 2, 3].map(i => t(`preise.${name.toLowerCase()}.p${i}`)));
+      await expect(visibleCard.getByRole('link', { name: t('preise.pkgEnquire', { name }), exact: true })).toBeVisible();
+      await expect(visibleCard.getByRole('link', { name: t('preise.pkgAdjust', { name }), exact: true })).toBeVisible();
     }
-    await expect(page.locator('#leistungen [data-mtab="0"]')).toContainText(t('pricingpage.mobileIncluded'));
-    await expect(page.locator('#leistungen [data-mtab="0"]')).toContainText(t('pricingpage.mobileNotIncluded'));
+
+    const included = page.locator('#inklusive');
+    const services = included.locator('.ig .ic:not(.inc-note)');
+    await expect(services).toHaveCount(7);
+    await expect(services.getByRole('heading')).toHaveText([
+      ...['design', 'tech', 'permit', 'safety', 'insurance', 'crew'].map(key => t(`preise.inc.${key}`)),
+      t('preise.incItem.flightTitle'),
+    ]);
+    const note = included.locator('.ig .inc-note');
+    await expect(note).toHaveCount(1);
+    await expect(note.getByRole('heading', { name: t('preise.incNoteTitle'), exact: true })).toBeVisible();
+    await expect(note.locator('p')).toHaveText(t('preise.incNote'));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
     await page.goto(`/${locale}/ueber-uns/`);
-    await expect(page.locator('#zusammenarbeit')).toBeVisible();
-    await expect(page.locator('#sicherheit .st-items > li')).toHaveCount(5);
-    await expect(page.locator('#sicherheit .st-safeguards > div')).toHaveCount(4);
-    // Zuständigkeiten als Tabelle (seit 02.11.2026): Überschrift, Zeichenlegende, Zeilen mit FlyingStars/Ihr
-    await expect(page.locator('#sicherheit .st-who')).toContainText(t('landingsite.more'));
-    await expect(page.locator('#sicherheit .st-who tbody tr')).toHaveCount(10);
-    await expect(page.locator('#sicherheit .st-legend')).toContainText(t('landingsite.part'));
-    await expect(page.locator('#sicherheit svg title')).toHaveText(t('landingsite.outdoorTitle'));
+    const about = aboutHeadings[locale];
+    await expect(page.locator('#haltung').getByRole('heading', { name: about.values, exact: true })).toBeVisible();
+    await expect(page.locator('#team').getByRole('heading', { name: about.team, exact: true })).toBeVisible();
+    const location = page.locator('#standort');
+    await expect(location.getByRole('heading', { name: about.location, exact: true })).toBeVisible();
+    await expect(location.locator('.loc-map .loc-pin')).toHaveCount(2);
+    await expect(location.locator('.loc-places .loc-label')).toHaveText(about.places);
+
+    // Die Standortkarte auf „Über uns“ zeigt die Adressen. Das Sicherheitsdiagramm steht auf der Startseite.
+    await page.goto(`/${locale}/`);
+    const site = page.locator('#sicherheit.ls-site');
+    await expect(site.locator('.st-tips > li')).toHaveCount(5);
+    await expect(site.locator('.st-who')).toHaveCount(0);
+    await expect(site.locator('svg[role="img"]')).toHaveAccessibleName(t('landingsite.outdoorTitle'));
     for (const route of ['drohnenshow-hochzeit', 'drohnenshow-indoor']) {
       await page.goto(`/${locale}/${route}/`);
-      await expect(page.locator('.ls-site .st-items > li')).toHaveCount(5);
-      await expect(page.locator('.ls-site .st-who thead th')).toHaveCount(3);
+      const map = page.locator('.ls-site').first();
+      await expect(map.locator('.st-tips > li')).toHaveCount(5);
+      await expect(map.locator('svg[role="img"]')).toHaveAccessibleName(t(route === 'drohnenshow-indoor' ? 'landingsite.indoorTitle' : 'landingsite.outdoorTitle'));
+      // Die Nummern erscheinen erst nach der Eintrittsanimation der Karte.
+      await map.locator('[data-st-map]').scrollIntoViewIfNeeded();
+      const hotspot = map.locator('[data-hot]').first();
+      await expect(hotspot).toBeVisible();
+      await hotspot.click();
+      await expect(hotspot).toHaveAttribute('aria-expanded', 'true');
+      await expect(map.locator('.st-tips > li.on')).toBeVisible();
+      await hotspot.press('Escape');
+      await expect(hotspot).toHaveAttribute('aria-expanded', 'false');
+      await expect(map.locator('.st-tips > li.on')).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     }
     expect(errors).toEqual([]);
@@ -60,9 +128,9 @@ for (const locale of ['en', 'nl']) {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, state: 'not-configured' }) });
     });
     await page.goto(`/${locale}/kontakt/?paket=offen&extras=express&text=Hello&show=Custom#anfrage`);
-    await expect(page.locator('input[name=paket][value=offen]')).toBeChecked();
+    await expect(page.locator('input[name=art][value=offen]')).toBeChecked(); // ?paket=offen wählt seit 02.12. die Art „Weiß ich noch nicht“
     await expect(page).not.toHaveURL(/[?&](text|show)=/);
-    await page.locator('label').filter({ has: page.locator('input[name=anlass][value=firma]') }).click();
+    await page.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
     await page.locator('#f-ort').fill('Osnabrück');
     await page.locator('[data-date-open]').check();
     await page.locator('[data-next]').click();
@@ -70,12 +138,9 @@ for (const locale of ['en', 'nl']) {
     await expect(page.locator('#inquiry-form a')).toHaveAttribute('href', `/${locale}/datenschutz/`);
     await page.locator('#f-name').fill('Integration Test');
     await page.locator('#f-mail').fill('test@example.test');
-    // optionale Felder öffnen sich über ihren Knopf (seit 02.11.2026)
-    await page.locator('[data-opt-add=quelle]').click();
-    await page.locator('#f-quelle').selectOption('Empfehlung');
     await page.locator('button[type=submit]').click();
     await expect(page.locator('[data-form-status]')).toHaveText(t('contact.formDeliveryHasNotBeenSetUpYetNothingWas',{email:CONTACT.email}));
-    for (const value of [locale, 'offen', 'express', 'Empfehlung', 'Custom', 'Hello']) expect(submitted).toContain(value);
+    for (const value of [locale, 'offen', 'express', 'Custom', 'Hello']) expect(submitted).toContain(value);
     await expect(page.locator('#f-name')).toHaveValue('Integration Test');
   });
 }

@@ -180,6 +180,9 @@ function liveFeints(show, beats) {
   const bad = [], fit = fitOf(beats, show.n), out = [0, 0, 0, 1], dt = 1 / 30, PAD = 8;
   const tracks = new Map();
   beats.forEach((b, k) => {
+    // 02.12.2026: Ausschnitte aus echten Showdateien (scenes/showclip.js, original) spielen FlyingStars' eigene Choreografie
+    // (Flügelschlag des Kolibris); geprüft werden nur die Flüge hinein und hinaus
+    if (b.original) return;
     const s = fit.get(b), n = b.pts.length;
     const owner = []; for (const g of b.groups ?? [{ name: '*', count: n }]) for (let q = 0; q < g.count; q++) owner.push(g.name);
     // ohne steadyClock (älterer Stand, Bilder nur mit Licht): die Bewegung von 0 bis zur Haltezeit

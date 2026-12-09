@@ -1,5 +1,7 @@
 .fact-list { margin: 0; }
 .fact-list dd { margin: 0; }
+/* Werte sind kurz (Zahl, Ort, Name): umbrechende Werte gleichmäßig verteilen statt ein Wort allein in die letzte Zeile */
+.fact-list .fact-value { text-wrap: balance; }
 
 .spec { position: absolute; z-index: 3; margin: 0; right: calc(var(--gutter) + 0.875rem); bottom: calc(var(--fr-b) + var(--fr-arm) - var(--fr-lh) / 2); display: grid; grid-template-columns: auto auto; gap: var(--space-1) var(--space-4-5); line-height: var(--fr-lh); color: rgb(var(--rgb-text) / 0.66); }
 .spec dd { margin: 0; }
@@ -11,37 +13,6 @@
 .cell .k { color: var(--faint); display: flex; justify-content: space-between; }
 .cell .v { font: 500 clamp(1.625rem, 2.4vw, 2.125rem)/1.1 var(--display); letter-spacing: -0.02em; }
 .cell p { color: var(--muted); font-size: var(--text-control); max-width: 36ch; }
-.c-credits { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-bright); margin: 0; padding: 0; background: var(--night-half); /* Eckdaten in der Content-Breite wie alles andere (Marc, 02.11.2026) */ backdrop-filter: blur(0.5rem); -webkit-backdrop-filter: blur(0.5rem); }
-.c-credits div { padding: var(--space-4) var(--space-4) var(--space-5) 0; display: grid; gap: var(--space-1); }
-.c-credits div + div { padding-left: var(--space-4); border-left: 1px solid var(--line-medium); }
-.c-credits dt { color: var(--ink-half); }
-.c-credits dd { margin: 0; font-size: var(--text-control); }
-
-.c-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: var(--section) var(--gutter); }
-.c-num { display: grid; gap: var(--space-2-5); align-content: start; padding-right: var(--space-6); }
-.c-num + .c-num { padding-left: clamp(var(--space-4-5), 3vw, var(--space-10)); border-left: 1px solid var(--line); }
-.c-num dd { font: 700 clamp(4.5rem, 10vw, 10.5rem)/0.9 var(--display); letter-spacing: -0.05em; color: var(--accent); font-variant-numeric: tabular-nums; }
-.c-num dt { color: var(--muted); max-width: 26ch; font-size: var(--text-base); }
-
-@media (--nav-collapsed) {
-  .c-credits { grid-template-columns: 1fr 1fr; }
-}
-
-@media (--nav-collapsed) {
-  .c-credits div:nth-child(3) { padding-left: 0; border-left: 0; }
-}
-
-@media (--nav-collapsed) {
-  .c-credits div:nth-child(n + 3) { border-top: 1px solid var(--line-medium); }
-}
-
-@media (--nav-collapsed) {
-  .c-numbers { grid-template-columns: 1fr; gap: var(--space-8); }
-}
-
-@media (--nav-collapsed) {
-  .c-num + .c-num { padding-left: 0; border-left: 0; padding-top: var(--space-7); border-top: 1px solid var(--line); }
-}
 .eco-facts { margin: 0; }
 .fact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2-5) var(--space-8); align-items: end; padding: clamp(var(--space-6), 4vw, var(--space-11)) 0; }
 .fact + .fact { border-top: 1px solid var(--line); }
@@ -105,16 +76,15 @@
 .fn.o { color: transparent; -webkit-text-stroke: 1.5px var(--ink-bright); }
 .is-scrolly .fn.o { -webkit-text-stroke-width: 0.15625rem; }
 @media (--nav-collapsed) { .is-scrolly .fn.o { -webkit-text-stroke-width: 2px; } }
-@media (--mobile) {
-  .c-hero > .c-credits { grid-row: 4; }
-}
   .lh-facts { display: flex; flex-wrap: wrap; gap: 0; margin: var(--space-2-5) 0 0; padding-top: var(--space-5-5); border-top: 1px solid var(--line); width: 100%; max-width: 40rem; }
   .lh-facts > div { display: grid; gap: var(--space-1); padding-right: clamp(var(--space-4-5), 2.4vw, var(--space-8)); margin-right: clamp(var(--space-4-5), 2.4vw, var(--space-8)); border-right: 1px solid var(--line); }
   .lh-facts > div:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
-  .lh-facts dt { color: var(--faint); order: 2; }
+  /* Lange Einzelwörter (NL „vroegboekkorting“, „aansprakelijkheid“) trennen nach Sprache (html lang), notfalls brechen */
+  .lh-facts dt { color: var(--faint); order: 2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
   .lh-facts dd { margin: 0; font: 500 clamp(1.25rem, 1.8vw, 1.625rem)/1.1 var(--display); letter-spacing: -0.02em; color: var(--head); white-space: nowrap; }
+  /* Schmal: eine Spalte je Eckdatum, Breite nach Platzbedarf (lange Labels bekommen mehr als kurze Zahlen) */
   @media (--small-facts) {
-    .lh-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+    .lh-facts { display: grid; grid-template-columns: repeat(var(--fact-columns), auto); }
   }
   @media (--small-facts) {
     .lh-facts > div { padding-right: var(--space-2-5); margin-right: var(--space-2-5); }
@@ -140,5 +110,3 @@
 @media (--grid-expanded) { .sheet[data-columns="4"] .cell + .cell { padding-left: var(--space-6); border-left: 1px solid var(--line); } }
 
 .spec > div { display: contents; }
-.c-num dt { order: 2; }
-@media (--nav-expanded) { .c-numbers { grid-template-columns: repeat(var(--fact-columns), minmax(0, 1fr)); } }

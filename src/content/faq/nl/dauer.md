@@ -1,25 +1,19 @@
 ---
-question: Hoe lang duurt een droneshow?
-tags:
-  - planung
-  - hochzeit
-  - werbung
-order: 13
-translationSourceHash: 1b799a4626cf651e521a3884fe61891d8e1f404198678272c772e87b4f105e97
+question: "Hoe lang duurt een droneshow?"
+tags: [faq-drohnenshows]
+order: 5
 draft: false
 translationContractVersion: 2
+translationSourceHash: 077f6eb1298bfb93434c0a889c637a0f806798762f751f6044aed908a416164e
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 1b799a4626cf651e521a3884fe61891d8e1f404198678272c772e87b4f105e97
-  legacy:
-    provenanceFile: docs/i18n/content-provenance.json
-    migration: I01-v2-2026-11-04
+  sourceFingerprint: 077f6eb1298bfb93434c0a889c637a0f806798762f751f6044aed908a416164e
   fields:
     - address: /body
-      sourceFingerprint: 4e4cef01bdeda7ed38b16f858e934c9c608ccd5630ab3c44bf6a9e652c62a5a1
-      targetFingerprint: 9a1b9f55abae48d563792b13d8b2f7ccdf2989669365a8272a8502d42e6f8af5
+      sourceFingerprint: 8a8d82cd1aa6f3b444557b60910d7e8da9ef18da1a22529bbefc40ef8fc1b41e
+      targetFingerprint: 0dbd182c38262295066f48f1564239661ac6918c14df8cd8f1dc5fc5f1a75533
       status: adopted-existing
     - address: /question
       sourceFingerprint: 5f34823be35749cb92205c4c7f3e77da31c6ea573a68d6e2cefe8ab6ef8c3694
@@ -27,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Meestal circa {{duration.outdoor.typical}} minuten. Tot {{duration.outdoor.max}} minuten is mogelijk. Een indoor-show duurt {{duration.indoor.min}} tot {{duration.indoor.max}} minuten.
+Een droneshow buiten duurt tot {{duration.outdoor.max}} minuten. Gemiddeld duurt de vlucht zo’n {{duration.outdoor.typical}} minuten. Binnen zijn {{duration.indoor.min}} tot {{duration.indoor.max}} minuten mogelijk.

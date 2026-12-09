@@ -1,0 +1,6 @@
+<script>
+  import { initHimmel } from '../scripts/himmel/index';
+  import { loadFolge } from '../scripts/himmel/folge-laden';
+  // Nur der Himmel der Startseite spielt bei #warum-drohnen Stücke aus dem Konfigurator; das Formular lädt seine Folge selbst.
+  initHimmel(loadFolge);
+</script>

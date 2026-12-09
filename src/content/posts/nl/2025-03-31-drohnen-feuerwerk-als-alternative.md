@@ -9,36 +9,36 @@ tags:
   - Feuerwerk
   - Nachhaltigkeit
 cover:
-  src: https://flyingstars.art/wp-content/uploads/2025/03/drohnen-feuerwerk-alternative.jpg
+  src: /media/wordpress/f6c83353613bc39de64d9e5f38f318b5d7740f10540b9851bab444beb12c6dc5.jpg
   alt: Blauwe lichtdrones vormen twee vlinders boven een verlichte stad bij nacht.
   width: 1200
   height: 915
 draft: false
-translationSourceHash: a7f95f42822e3761d2b27ef943b1c6f5f584552f41a5a53255e61db44dd8c603
+translationSourceHash: 26722dd39df872e10ff9ee7773ad7817d284f4788c074369d8b0d98a76348a7e
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: a7f95f42822e3761d2b27ef943b1c6f5f584552f41a5a53255e61db44dd8c603
+  sourceFingerprint: 26722dd39df872e10ff9ee7773ad7817d284f4788c074369d8b0d98a76348a7e
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
   fields:
     - address: /body
-      sourceFingerprint: 0f88928cd3ea15df3745cc9d5ec747ee8fc8ac81cc6f68d7b2896313e71ca904
+      sourceFingerprint: 00c080fae98eb60bf026139b8876a31663eac57f22bdd28cafd687927ee96385
       targetFingerprint: 4b4464e884f7c5b993158021779db0a001fe68de9a95b259d3bc8d466e32a9ff
       status: adopted-existing
     - address: /cover/alt
-      sourceFingerprint: 9da8835a0729b68a99fabc6a3592a6247e14aee134e0750eba780561bd081ea2
+      sourceFingerprint: eace5f860ce147bef414ba50bbe2bcb2cfdaa9280ff088571f455e022e4005a4
       targetFingerprint: 20b159d709a956a5e9f5f2e68cecf7258fa8119fe183a1dc1079079f25f6ea51
       status: adopted-existing
     - address: /description
-      sourceFingerprint: da838276af24946ee8b40ad2b6bde2d3631c80e4cc8afcaf13f06b9a5b2dc51f
+      sourceFingerprint: 637548a8db21cf82a4395234d4f80384a0c781893b3618ec9d8ff87336882a32
       targetFingerprint: 1e1479e05929606ce3c3e9c479136233b7a9f2c01bade580033e4b54aad118d6
       status: adopted-existing
     - address: /title
-      sourceFingerprint: eea10e0f052d3de660c728978ffae24f851c4bc0e5c2a9ebdde73852de82206a
+      sourceFingerprint: 4f0547a70d5470655f2da618a9d472a197041eebc3bc1fa4c36a69ffcabbf02d
       targetFingerprint: 7c2850440361eab4a885906aa60c991ffbdf2d41a8f0fad0c06987aee7c46d43
       status: adopted-existing
 ---
@@ -46,7 +46,7 @@ Vuurwerk hoort al eeuwen bij feesten, van oud en nieuw en bruiloften tot grote e
 
 Deze lichtshows met drones maken beelden aan de [nachthemel](https://flyingstars.art/drohnen-fliegen-nachts-dunkel), zonder de uitstoot en knallen van pyrotechniek. De planning en uitvoering kunnen ook een kostenefficiënte en veilige optie voor organisatoren zijn.
 
-![Een droneshow bij nacht als alternatief voor vuurwerk](https://flyingstars.art/wp-content/uploads/2025/03/drohnen-feuerwerk-alternative-1024x781.jpg)
+![Een droneshow bij nacht als alternatief voor vuurwerk](/media/wordpress/5d61cf182cf245d752210ea383165b5472af32ef790ba864cd1350b97635f6b1.jpg)
 
 ## Wat zijn droneshows?
 
@@ -95,7 +95,7 @@ We zijn gespecialiseerd in **drone-lichtshows** en combineren techniek met creat
 
 Bekijk onze prijzen en vraag een show aan.
 
-![FlyingStars-logo in zwart, paars en turquoise](https://flyingstars.art/wp-content/uploads/2025/02/was-kostet-eine-drohne-flyingstars-logo-1024x499.jpg)
+![FlyingStars-logo in zwart, paars en turquoise](/media/wordpress/350a8cc09aa9f85f1626c8c5e166eaac33cc2e79a4cd8041453ac8536b470ff0.jpg)
 
 ## Droneshows van FlyingStars
 

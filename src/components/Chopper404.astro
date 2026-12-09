@@ -1,25 +1,32 @@
 ---
 import { forPath } from '../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
-// Chopper, der Bürohund, als Drohnenformation. Genutzt auf der 404-Seite und in der Designsprache-Probe.
-interface Props { headline?: string; level?: 'h1' | 'h2'; }
-// eigene Seite: h1; eingebettet (Designsprache-Probe): h2, damit die Seite nur eine h1 hat
-const { headline = t('chopper404.thisPageDoesnTExist'), level = 'h1' } = Astro.props;
+// 404 (Runde 5, Marc 18.11.2026: „wieder zurückbringen“): Chopper, der Bürohund, fliegt als Drohnenformation hin und
+// her wie vor Runde 4 (erst „404“ aus Drohnen, dann wird daraus Chopper). Texte nach Moritz: „Error 404“, ein Knopf.
+// Zeigt jemand auf den Knopf, fliegt Chopper hin und wedelt schneller.
+// Kicker und Schlagzeile bilden zusammen die h1; eingebettet (level h2) bleibt die Seite bei einer h1.
+interface Props { level?: 'h1' | 'h2'; }
+const { level = 'h1' } = Astro.props;
 const H = level;
+// Die Formation „404“ steht fest (Text und Drohnenzahl): der Einstrich-Textplaner rechnet sie einmal im Build. Im Browser
+// kostete er am Stück 334–362 ms bei 6× Drossel und 71–100 ms in WebKit ohne Drossel (Messung 09.12.2026) und lud dazu
+// rund 43 KB Planer (gzip). Die Seite legt die Punkte vorab in den Zwischenspeicher (primeTextFormation), formation() nimmt sie
+// von dort, das Bild ist dasselbe. Gerundet auf 1 mm bei rund 88 m Breite: weit unter einem Bildpunkt.
+import { loadTextEngine, textFormation } from '../scripts/text-formation.js';
+import { CHOPPER_COUNT } from '../scripts/effects/chopper.js';
+await loadTextEngine();
+const planned = textFormation('404', CHOPPER_COUNT);
+const plan404 = planned?.pts.flatMap(([x, y]: number[]) => [Math.round(x * 1000), Math.round(y * 1000)]).join(','); // Millimeter, x,y,x,y,…
 ---
-{/* Der Seitenrahmen (Ränder, Abstand oben) gehört zur Komponente, damit DE und EN/NL nicht auseinanderlaufen (Runde 22: EN/NL-404 hatte keinen Rahmen) */}
+{/* Der Seitenrahmen gehört zur Komponente, damit DE und EN/NL nicht auseinanderlaufen (Runde 22) */}
 <div class="page-404">
-<div class="chopper" data-chopper>
+<div class="chopper" data-chopper data-plan={plan404}>
   <canvas class="chopper-stage" data-stage role="img" aria-label={t('chopper404.chopperTheOfficeDogFliesBackAndForthAsA')}></canvas>
   <div class="chopper-copy">
-    <p class="code">404</p>
-    <H class="chopper-h">{headline}</H>
-    <p>{t('chopper404.chopperOurOfficeDogHasAlreadyFlownALapFor')}</p>
+    <H class="chopper-h"><span class="kicker mono">{t('404.kicker')}</span> <span class="head-line">{t('404.headline')}</span></H>
+    <p>{t('404.text')}</p>
     <nav class="chopper-ways" aria-label={t('chopper404.continueTo')}>
-      <a class="btn primary" href={localHref("/")}>{t('chopper404.backToTheHomepage')}</a>
-      <a class="btn" href={localHref("/referenzen/")}>{t('chopper404.viewOurWork')}</a>
-      <a class="btn" href={localHref("/drohnenshow-preise/")}>{t('chopper404.pricesAndPreview')}</a>
-      <a class="btn" href={localHref("/kontakt/")}>{t('chopper404.showRequest')}</a>
+      <a class="btn primary" href={localHref('/')}>{t('404.cta')}</a>
     </nav>
   </div>
 </div>
@@ -30,6 +37,16 @@ const H = level;
   import { CHOPPER_COUNT, chopperBehaviour, chopperColors, chopperParts } from '../scripts/effects/chopper.js';
   for (const root of document.querySelectorAll<HTMLElement>('[data-chopper]')) {
     const cv = root.querySelector<HTMLCanvasElement>('[data-stage]')!;
+    // im Build gerechnet (siehe oben); fehlt der Plan, rechnet formation() im Worker. text-formation.js lädt formation()
+    // ohnehin nach, darum auch hier erst bei Bedarf (das Startgewicht der Seite bleibt gleich)
+    const primed = async () => {
+      const mm = root.dataset.plan?.split(',').map(Number);
+      if (!mm?.length) return;
+      const { primeTextFormation } = await import('../scripts/text-formation.js');
+      const pts = [];
+      for (let i = 0; i + 1 < mm.length; i += 2) pts.push([mm[i] / 1000, mm[i + 1] / 1000]);
+      primeTextFormation('404', CHOPPER_COUNT, pts);
+    };
     let started = false;
     // erst rechnen, wenn die Bühne in die Nähe kommt
     new IntersectionObserver(async (es, o) => {
@@ -43,7 +60,7 @@ const H = level;
         a.addEventListener('blur', () => { attention = false; });
       });
       const [pts, behaviour, parts] = await Promise.all([
-        formation({ kind: 'text', text: '404', font: '700 220px "Space Grotesk", sans-serif' }, CHOPPER_COUNT),
+        primed().then(() => formation({ kind: 'text', text: '404', font: '700 220px "Space Grotesk", sans-serif' }, CHOPPER_COUNT)),
         chopperBehaviour(() => attention), chopperParts(),
       ]);
       sw.set(pts, { mode: 'rise', dur: 1800 });
@@ -52,3 +69,19 @@ const H = level;
     }, { rootMargin: '200px' }).observe(cv);
   }
 </script>
+
+<style>
+  /* 404: Chopper, der Bürohund (aus global.css hierher, Audit 2, C2) */
+  .chopper { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(var(--space-6), 4vw, var(--space-14)); align-items: center; }
+  .chopper-stage { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: var(--radius); background: radial-gradient(90% 70% at 50% 100%, rgb(var(--rgb-logo-amber) / 0.08), transparent 60%), var(--media-ground); }
+  .chopper-copy { display: grid; gap: var(--space-4); justify-items: start; }
+  .chopper-copy .code { font: 700 1.125rem/1 var(--display); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .chopper-h { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.04; }
+  /* ohne ch-Begrenzung (Marc, 03.11.2026): der Text läuft über die ganze Spalte */
+  .chopper-copy > p:not(.code) { color: var(--muted); font-size: 1.125rem; }
+  .chopper-ways { display: flex; flex-wrap: wrap; gap: var(--space-2-5); margin-top: var(--space-2); }
+  .page-404 { padding: 8.75rem var(--gutter) 6.25rem; min-height: 100vh; }
+  @media (--nav-collapsed) { .chopper { grid-template-columns: 1fr; } }
+  .chopper-h .kicker { display: block; margin: 0 0 var(--space-3-5); }
+  .chopper-h .head-line { display: block; }
+</style>

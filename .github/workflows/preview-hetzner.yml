@@ -1,0 +1,44 @@
+name: Hetzner preview
+# Branch-Previews auf Hetzner, Pull-Modell: GitHub sendet nur ein signiertes Signal, der Host holt die Branches selbst
+# aus dem öffentlichen Repository, baut sie nacheinander und schaltet je Branch per Symlink um; Previews gelöschter
+# Branches entfernt er (deploy/hetzner/kit/tick.sh). GitHub hat keinen Zugang zum Host. Welche Branches eine Preview
+# bekommen, steht auf dem Host in tick.sh (preview_branch), nicht hier; die Liste unten muss nur dazu passen.
+# Ohne Signal gleicht der konsoleH-Cronjob alle 5 Minuten ab. Läuft parallel zu deploy-cloudflare-preview.yml.
+on:
+  push:
+    branches:
+      - 'release/**'
+      - 'hetzner/**'
+      - 'codex/flyingstars-feedback-quick-wins'
+      - 'experiment/fsb-v2'
+      - 'feat/showfolgen'
+      - 'feat/formular-logo-show'
+  # Läuft immer mit der Workflow-Datei von main (GitHub-Regel), wirkt also erst nach dem Merge nach main.
+  delete:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hetzner-signal-preview
+  cancel-in-progress: false
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with: { sparse-checkout: deploy/hetzner }
+      - name: Host benachrichtigen
+        env:
+          DEPLOY_HOOK_SECRET: ${{ secrets.DEPLOY_HOOK_SECRET }}
+          DEPLOY_HOOK_URL: ${{ vars.DEPLOY_HOOK_URL }}
+          BRANCH: ${{ github.event_name == 'delete' && github.event.ref || github.ref_name }}
+        run: |
+          sh deploy/hetzner/signal-host.sh
+          slug=$(sh deploy/hetzner/kit/preview-slug.sh "$BRANCH")
+          {
+            echo "### Hetzner-Preview: \`$BRANCH\`"
+            echo
+            if [ "$GITHUB_EVENT_NAME" = delete ]; then echo "Branch gelöscht, der Host entfernt die Preview beim Abgleich."
+            else echo "Der Host baut den Stand selbst (1–2 min): https://preview.flyingstars.art/__branch/$slug/ · Übersicht: https://preview.flyingstars.art/"; fi
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -12,6 +12,6 @@ registerHooks({
 
 const publicDir = new URL('../public/', import.meta.url);
 globalThis.fetch = async (path) => {
-  const body = await readFile(new URL(String(path).replace(/^\//, ''), publicDir), 'utf8');
-  return { ok: true, status: 200, json: async () => JSON.parse(body) };
+  const body = await readFile(new URL(String(path).replace(/^\//, ''), publicDir));
+  return new Response(body);
 };

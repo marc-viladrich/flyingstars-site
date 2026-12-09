@@ -15,6 +15,14 @@ const photograph = z.object({
   caption: fieldPolicy(z.string().min(1), 'translatable'),
 }).meta(imageMetadata);
 
+// Projektordner-Clips oder die registrierten Originale aus src/lib/videos.ts (/media/video/<key>-v1.mp4, seit 08.12.2026 lokal).
+const localClip = /^\/media\/(?:projekte\/[a-z0-9-]+\/[a-z0-9-]+|video\/[a-z0-9-]+)\.mp4$/;
+const clipSource = z.string().refine(value => localClip.test(value) || z.url().safeParse(value).success);
+const caseLink = z.object({
+  href: fieldPolicy(z.string().refine(value => localClip.test(value) || z.url({protocol:/^https$/}).safeParse(value).success), 'shared'),
+  label: fieldPolicy(z.string().min(1), 'translatable'),
+});
+
 export const projectShowcaseSchema = z.object({
   route: grouped('Adresse', fieldPolicy(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), 'shared')),
   order: grouped('Adresse', fieldPolicy(z.number().int().positive(), 'shared')),
@@ -29,21 +37,36 @@ export const projectShowcaseSchema = z.object({
   titleChars: grouped('Titel & Darstellung', fieldPolicy(z.number().int().positive(), 'shared')),
   tagline: grouped('Titel & Darstellung', fieldPolicy(z.string().min(1), 'translatable')),
   accent: grouped('Titel & Darstellung', fieldPolicy(z.string().regex(/^#[a-fA-F0-9]{6}$/), 'shared')),
-  drones: grouped('Showdaten', z.union([fieldPolicy(z.number().int().positive(), 'shared'),projectFactRefSchema])),
-  heroVideo: grouped('Showdaten', fieldPolicy(z.url().optional(), 'shared')),
+  drones: grouped('Showdaten', z.union([fieldPolicy(z.number().int().positive(), 'shared'),projectFactRefSchema]).optional()),
+  heroVideo: grouped('Showdaten', fieldPolicy(clipSource.optional(), 'shared')),
   // A published film can be linked without inventing a self-hosted hero loop.
-  videoLink: z.object({ href: fieldPolicy(z.url(), 'shared'), label: fieldPolicy(z.string().min(1), 'translatable') }).optional(),
+  videoLink: z.union([
+    z.object({ href: fieldPolicy(z.url(), 'shared'), label: fieldPolicy(z.string().min(1), 'translatable') }),
+    z.array(caseLink).min(1),
+  ]).optional(),
   credits: z.array(z.object({ label: fieldPolicy(z.string().min(1), 'translatable'), value: z.union([fieldPolicy(z.string().min(1), 'translatable'),projectFactRefSchema]) })).min(1),
   numbers: z.array(z.object({ value: z.union([fieldPolicy(z.number().int().nonnegative(), 'shared'),projectFactRefSchema]), label: fieldPolicy(z.string().min(1), 'translatable') })).min(1),
+  // Ein Schritt zeigt ein Foto oder, mit Showfolge, eine Szene daraus (scene = ID in showfolge.json, Marc 02.12.2026:
+  // „an der Stelle, wo wir aktuell das Bild in and out faden, die unterschiedlichen Animationen“)
   story: z.array(z.object({
     kicker: fieldPolicy(z.string().min(1).optional(), 'translatable'),
     title: fieldPolicy(z.string().min(1), 'translatable'),
     text: fieldPolicy(z.string().min(1), 'translatable'),
-    image: photograph,
-  })).min(1),
+    image: photograph.optional(),
+    scene: fieldPolicy(z.string().regex(/^[a-z0-9]+( [a-z0-9]+)*$/).optional(), 'shared'),
+  // Ein Schritt ohne Bild lässt das vorige stehen (Marc, 07.12.2026: dasselbe Bild mehrfach ist nicht veröffentlichbar);
+  // der erste braucht eines, und eine Geschichte aus Szenen hat in jedem Schritt eine
+  })).min(1).refine((steps) => !steps.length || steps[0].image || steps[0].scene, 'erster Schritt: image oder scene')
+    .refine((steps) => !steps.some((step) => step.scene) || steps.every((step) => step.scene), 'scene in allen Schritten oder in keinem'),
   formation: z.object({
     src: fieldPolicy(z.string().regex(/^\/media\/projekte\/[a-z]+\/formation\.json$/), 'shared'),
     title: fieldPolicy(z.string().min(1), 'translatable'),
+    text: fieldPolicy(z.string().min(1), 'translatable'),
+  }).optional(),
+  // Showfolge aus der echten Showdatei (scripts/showfolge-export.mjs): ersetzt die Liste „Was am Himmel zu sehen war“ durch
+  // eine Bühne mit Karten. Die Namen der Bilder liefert die letzte Setlist-Gruppe, Eintrag für Eintrag (übersetzbar).
+  sequence: z.object({
+    src: fieldPolicy(z.string().regex(/^\/media\/projekte\/[a-z0-9-]+\/showfolge\.json$/), 'shared'),
     text: fieldPolicy(z.string().min(1), 'translatable'),
   }).optional(),
   gallery: z.array(photograph).default([]),

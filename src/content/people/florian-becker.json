@@ -3,7 +3,7 @@
   "order": 2,
   "founder": true,
   "image": {
-    "src": "https://flyingstars.art/wp-content/uploads/2024/08/Florian_Teamfoto.jpg",
+    "src": "/media/wordpress/1ad92eabfaa13ad304dc86e5e75c608c0c27f0d755ee3941d3539d2f57cdd1ee.jpg",
     "width": 800,
     "height": 1000
   },
@@ -16,6 +16,11 @@
     "de": "Verwaltung, Personal und Kund:innen in Deutschland. Schreibt unseren Blog.",
     "en": "Administration, staff and clients in Germany. Writes our blog.",
     "nl": "Administratie, personeel en klanten in Duitsland. Schrijft onze blog."
+  },
+  "authorBio": {
+    "de": "Seit 2021 hat Florian als Geschäftsführer von FlyingStars über 150 Drohnenshows in Deutschland und weltweit geplant und vor Ort begleitet – für Marken wie REWE, Spotify und die NFL; Gemeinden wie Gera und Eisenhüttenstadt; Vereine wie die Deutsche Umwelthilfe sowie Hochzeiten und Geburtstage. Auf unserem Blog teilt er seine Erfahrungen und Blicke hinter die Kulissen.",
+    "en": "Since 2021, Florian has planned and overseen more than 150 drone shows on site in Germany and around the world as managing director of FlyingStars. He has worked with brands such as REWE, Spotify and the NFL, towns and cities such as Gera and Eisenhüttenstadt, and organisations such as Deutsche Umwelthilfe, as well as at weddings and birthdays. On our blog, he shares what he’s learned and takes you behind the scenes.",
+    "nl": "Sinds 2021 heeft Florian als directeur van FlyingStars meer dan 150 droneshows in Duitsland en wereldwijd gepland en ter plaatse begeleid. Dat deed hij voor merken als REWE, Spotify en de NFL, gemeenten als Gera en Eisenhüttenstadt en organisaties als Deutsche Umwelthilfe, maar ook voor bruiloften en verjaardagen. Op onze blog deelt hij zijn ervaringen en geeft hij jullie een kijkje achter de schermen."
   },
   "imageAlt": {
     "de": "Florian Becker mit einer Drohne in der Hand",

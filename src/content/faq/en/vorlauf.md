@@ -1,32 +1,24 @@
 ---
-question: How much lead time do you need?
-tags:
-  - startseite
-  - planung
-  - hochzeit
-order: 1
-translationSourceHash: cbd0f64e4856a331b13bda9e3dc0464e3e2bdbf51dbdee282ec0313a9f65f27b
+question: "How much lead time do you need?"
+tags: [faq-planung]
+order: 2
 draft: false
 translationContractVersion: 2
+translationSourceHash: 785e5cb72ca5d7f64fd2cbfc94a5e65c2ca0d0faa0cf892bbc6b02d1412f405e
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: cbd0f64e4856a331b13bda9e3dc0464e3e2bdbf51dbdee282ec0313a9f65f27b
-  legacy:
-    provenanceFile: docs/i18n/content-provenance.json
-    migration: I01-v2-2026-11-04
+  sourceFingerprint: 785e5cb72ca5d7f64fd2cbfc94a5e65c2ca0d0faa0cf892bbc6b02d1412f405e
   fields:
     - address: /body
-      sourceFingerprint: ec899e9d3f56d89263cc08ba84ae32157bad4111d25a91b93b2f20b21b16037b
-      targetFingerprint: 934c2dd257f2c25138090c031acc1ef3bc3d7a540da06eb87076babf4ee290c0
-      status: adopted-existing
+      sourceFingerprint: 32b1afa013e9ed1944c8cd3f94af034ac7872f41fbda1e529f2c6c51e40a9c7f
+      targetFingerprint: 24bc4ae51d9b17b668c74ff34c8b48f354f3e8ac94698cfc9e9da09f702dba04
+      status: reviewed
     - address: /question
       sourceFingerprint: 90f610ee0798dccb0834e9abf951f45d1b8482ac44b4c9bbf44f9b8a2f89e7fc
       targetFingerprint: 35b200dfc775e5892c8ebdb71538601d992e5395a93509e0819ed5dc18a5e549
       status: adopted-existing
 ---
 
-One to two months is ideal, preferably more during peak season. Allow at least three weeks for design and your feedback. Complex permits, such as near airports, may need around three months.
-
-Anything under 14 days is an express service. There is no fixed minimum notice; we try to make it work. The surcharge depends on the scope.
+Feel free to get in touch as early as possible. Two or three months of preparation time are ideal, especially for complex permits. Remember: there’s even an early-booking discount of 10 % for bookings made at least six months before the show date! If it’s urgent, we can also plan your show within one or two weeks for an express surcharge.

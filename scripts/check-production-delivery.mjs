@@ -43,16 +43,10 @@ try {
   const records=await readEditorialRecords(source);
   for(const project of records.filter(r=>/^project\/[^/]+$/.test(r.id)&&!r.data.draft&&r.data.showcase)) {
     for(const locale of ['de','en','nl']) {
-      const short=project.data.showcase&&localizedHref(`/${project.data.showcase.route}/`,locale);
-      const nested=localizedHref(`/projekte/${project.id.slice(8)}/`,locale);
-      const canonicalRoute=short||nested;
+      const canonicalRoute=localizedHref(`/referenzen/${project.data.showcase.route}/`,locale);
       const projectHtml=await readFile(routeFile(dist,canonicalRoute),'utf8');
       assert.ok(projectHtml.includes(`<link rel="canonical" href="https://flyingstars.art${canonicalRoute}"`),`Wrong project canonical: ${canonicalRoute}`);
       if(!/<meta name="robots" content="[^"]*noindex/.test(projectHtml)) assert.ok(sitemap.includes(`https://flyingstars.art${canonicalRoute}<`),`Project missing from sitemap: ${canonicalRoute}`);
-      if(short) {
-        const alias=await readFile(routeFile(dist,nested),'utf8');assert.match(alias,/<meta http-equiv="refresh"/,`Alias must redirect: ${nested}`);
-        assert.ok(redirects.some(r=>r.from===nested&&r.to===short));
-      }
     }
   }
   let count=0;

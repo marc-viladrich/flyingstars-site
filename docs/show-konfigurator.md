@@ -1,8 +1,181 @@
-# Show-Konfigurator (Prototyp)
+# Show-Konfigurator
 
-Stand: 5. November 2026, Runde 24 (Abschnitt ganz unten: Motive aus dem FlyingStars-Katalog, Drohnenbedarf des Textes). Davor sechzehnte Fassung. Frühere Stände sind als Tags erhalten: `konfigurator-v6`, `konfigurator-v8`, `konfigurator-v9`, `konfigurator-v10`. Seit der sechzehnten Fassung ist der Konfigurator eine Komponente (`src/components/configurator/ShowConfigurator.astro`) direkt auf der Preisseite, Anker `#konfigurator`; `/show-konfigurator/` leitet dorthin weiter. Für die Startseite gibt es einen Teaser als sich selbst abspielendes Showreel (`ConfiguratorTeaser.astro`, Abschnitt „Startseiten-Teaser als Showreel“). Der Konfigurator ist ein Vorschlag an FlyingStars.
+Gültiger Stand: 20.11.2026 (Runde 9). Dieser Abschnitt beschreibt den aktuellen Vertrag. Der Anhang „Verlauf“ darunter
+protokolliert alle Fassungen seit Oktober in zeitlicher Reihenfolge; dort beschriebene Modelle (Paketwahl, Ergebnis-Spalte,
+Leistungsvergleich) gelten nur, wenn dieser Abschnitt sie nennt.
 
-## Das Modell: zwei Entscheidungen, die sich nicht gegenseitig verändern
+## Wo er steht
+
+- Komponente `src/components/configurator/ShowConfigurator.astro`, einziger Einsatz auf der Preisseite
+  (`src/templates/PricingPage.astro`, Anker `#konfigurator`). Die Seite beginnt mit ihm: H1, Einleitung und Eckdaten der
+  Preisseite sind sein Kopf (Slots `head`, `intro`, `facts`). `/show-konfigurator/` leitet dorthin weiter.
+- Logik `src/scripts/show-configurator.js`, Bühne `src/scripts/show-field.js` mit Motiven aus `src/scripts/scenes/` und
+  `show-scenes.js`, Flugbahnen `show-flight.js`. Stile `src/styles/show-configurator.css`, nur auf Seiten mit Konfigurator
+  eingebettet.
+- Startseiten-Teaser `ConfiguratorTeaser.astro` (`show-teaser.js`, `configurator-teaser.css`): selbstlaufendes Showreel
+  mit reduziertem Wireframe, ohne Paketknöpfe, Regler neutral; er verlinkt in den Konfigurator.
+- Seitenkopf der Hochzeitsseite (Runde 14, `landingHero.show: hochzeitHero`, `src/scripts/hero-show.js`): dieselbe Engine
+  und `buildReel` wie der Teaser, ohne Wireframe, Tempo `HERO_RATE` 2,2 statt 3,4, Ablauf `REELS.hochzeitHero`. Einträge
+  eines Ablaufs können mit `tier` die Fassung unabhängig von der Drohnenzahl wählen (erster Tanz in 3D bei 300). Folge und
+  Begründung: docs/DESIGN.md, „Formationen im Rahmen“. Der Teaser-Ablauf `hochzeit` zeigt seitdem Initialen, Unendlich-Zeichen
+  (2D → 3D), Sektflasche mit Korken und Blütenspalier statt Herz, Gläsern, Ringen und Antrag.
+- Runde 15 (Marc, 21.11.2026), Abläufe in `REELS` (show-teaser.js):
+  - `start`: Logo 100 → 600, Jubiläumszahl „50“ 2D → 3D → 3D+ mit Konfetti, Hochzeitstorte 2D → 3D, Fernsehturm 3D+,
+    kleiner Roboter wird lebendig und zum Greifarm, im direkten Flug ans Förderband, Bokkenrijders. Rakete, Mondlandung,
+    Amors Pfeil und QR-Code sind raus. Show-Uhr 90 s statt 84 s (Tempo unverändert).
+  - `marke`: Logo, Drehzahlmesser 3D → Sportwagen 3D+ (direkter Flug), Glühbirne 2D → 3D, QR-Geschichte, Satellit 3D+.
+  - `hochzeit`: Initialen, Unendlich-Zeichen, Schmetterling 2D → 3D+, Blütenspalier (Anfang und Ringe); die Sektflasche ist
+    raus, weil der Seitenkopf jetzt den Sektkorken zeigt.
+  - `hochzeitHero`: dazu Sektkorkenknall (3D+) und Pralinenschachtel (3D+), rund 47 s statt 35 s, Motive größer
+    (`HERO_ZOOM` 0,94 statt 0,82). Kein Motiv doppelt mit dem Teaser darunter.
+  - Lange Geschichten spielen nur ihre stärksten Bilder (`beats`); ein Eintrag mit `value` setzt den Wert der Fassung (die
+    Zahl der Jahreszahl).
+  - Teaser-Wireframe mit der Wahl „Art der Show“ 2D / 3D / 3D+ (Pills wie auf der Preisseite, echte Radioknöpfe). Ohne Wahl
+    zeigt die Pill die Art des laufenden Bildes; eine Wahl baut den Ablauf in dieser Art (`buildReel(reel, { art })`,
+    `lockItem`): jeder Eintrag in deren Fassung, Drohnenzahlen in deren Bereich (2D 100–300, 3D ab 200, 3D+ ab 300, nie
+    unter der Schwelle der Fassung), Einträge ohne Fassung fallen weg. Die Wahl setzt beim gerade gezeigten Motiv ein, der
+    Ablauf läuft danach in dieser Art weiter in Schleife. Gebaut wird je Art erst bei der Wahl.
+- Runde 16 (Marc, 21.11.2026: Folge zu kurz und repetitiv, mehr Zerlegen/Zusammensetzen wie beim Roboter):
+  - **Zerlegen und Zusammensetzen** als gemeinsamer Baustein `src/scripts/scenes/umbau.js` (`reassemble`, `chain`): ein
+    Bild steht, seine Drohnen fliegen gestaffelt nach Bauordnung auf geraden Bahnen ohne Wolke ins nächste Bild (Zuordnung
+    schichtweise, je Schicht optimal; Licht bleibt an, wo beide Bilder leuchten). Ein Bild, Teil `umbau` (`writes`), im
+    Konfigurator und im Teaser gleich. Der Roboter → Greifarm (Runde 11c) bleibt unverändert, er war das Vorbild.
+  - Neue 3D+-Fassungen im Konfigurator: Marketing `qr` → `qrLogoStory` (FlyingStars-Logo zerlegt sich zu Handy mit
+    QR-Code, dann „Scan me“; `qrStory` bleibt als Baustein), Marketing `drehzahl` → `tachoCarStory` (Drehzahlmesser →
+    Sportwagen), Jubiläum neues Motiv `jubeltorte` „Torte und Jahreszahl“ (2D/3D Katalogtorte, 3D+ `cakeNumberStory`:
+    Torte zerlegt sich zur Zahl mit Konfetti, Wert aus `version.value`, sonst 50), Kultur `teufel` →
+    `bokkenrijdersStory` (Maske → Totenkopf mit Zylinder → Maske; `scenes/bokkenrijders.js`, seit Runde 17 neu, siehe
+    unten). Der Totenkopf ist nachgebaut: im Material liegt von der Show nur die Maske als Punkte vor.
+  - `start`: Logo 100 → 600, 2D-Herz, Torte 2D → 3D → 3D+ (wird zur 50), Bremer Schlüssel 2D → 3D, QR-Geschichte,
+    Elbphilharmonie 3D, Drehzahlmesser → Sportwagen, Fernsehturm 3D+, Roboter → Greifarm → Förderband, Bokkenrijders
+    (Maske ↔ Totenkopf, 600). Show-Uhr rund 198 s statt 90 s (real rund 60 s), Tempo je Bild unverändert. Mit Pill-Wahl:
+    2D 9, 3D 8, 3D+ 11 Motive. Ein Eintrag kann mit `arts` auf Arten beschränkt sein (Herz nur 2D, in 3D+ wäre es Amors Pfeil).
+  - `marke`: Drehzahlmesser 3D → 3D+ als eine Geschichte statt zweier Einträge mit direktem Flug.
+  - Pills: ein zweiter Klick auf die gewählte Art hebt die Wahl auf, der gemischte Ablauf läuft ab dem gezeigten Motiv weiter.
+  - Wächter: `scripts/umbau.test.mjs` (Drohnenzahl je Bild, Anschluss ohne Sprung, gerade Bahnen, alle Plätze besetzt).
+- Runde 17 (Marc, 21.11.2026: der Totenkopf „krass 2D und schlecht“, er muss die räumliche Tiefe der echten 3D-Maske haben
+  und dem Motiv aus der Show entsprechen; die Übergänge auf dem Niveau von Logo → QR und Torte → 50):
+  - **Vorbild:** das Foto der Fallstudie (01.jpg) und drei öffentliche Aufnahmen des Musicals vom Juni 2026 (YouTube
+    `YH9XVV1PSTA` aus der Luft, `spEaIilm57Q` und `Qt1Y1PBdyOA` aus dem Publikum; nur zur Analyse, nicht im Repo, Frames in
+    `/tmp/fs-r17-totenkopf/vorbild/`). Befunde: Totenkopf eisblau bis weiß, Zylinder aus senkrechten Säulen (rund elf von
+    vorn), Krempe seitlich hochgerollt (von unten gesehen zwei Schlaufen), der Hut sitzt tief, große Augenhöhlen mit je
+    einem Licht, die obere Zahnreihe als Grinsen nach oben gebogen, Unterkiefer weit offen. Er weint Blut (rote Streifen
+    über Wangen und Kiefer), glüht dann von unten nach oben auf (Weiß → Gold → Orange → Rot) und zerfällt in Glut. Von der
+    Seite gefilmt ist er ein Kopf, keine Fläche; gedreht wird er in der Show nicht. Die Maske erscheint erst als Grinsen
+    (Zähne und Augen), das Gesicht baut sich von der Stirn abwärts auf, die Hörner wachsen; am Ende verlöschen Hörner und
+    Gesicht, das Grinsen bleibt.
+  - **Körper** `src/scripts/scenes/totenkopf.js`: Drohnen gleichmäßig auf Oberflächen wie bei der echten Maske, keine
+    Linienzeichnung. Schädelschale aus Querschnitten (Superellipsen), Augenhöhlen und Nasenloch als Löcher mit Rand,
+    Zahnbögen, offener Unterkiefer, Zylinder als Säulengitter, Krempe als zwei Ringe, Tränenstreifen, dazu die Schädeldecke
+    unter dem Hut (5,5 % der Drohnen, dunkel, bis er den Hut lüftet). Freie Flächen per Farthest-Point-Auswahl; der
+    Punktabstand wird aus Fläche und Linienlängen gelöst, so stehen Schale, Hut und Kiefer bei 400–600 Drohnen gleich dicht
+    (kein Paar näher als 0,7 Abstände). Tiefe/Breite 0,82 (Maske 0,59), Punktabstand/Höhe wie die Maske (±35 %). Das
+    Publikum sieht ihn von unten wie die Maske (ihre Showdaten sind „von unten, 53°“ gespeichert): Kippung −0,5 rad,
+    Bewegungen laufen im Kopf vor der Kippung.
+  - **Geschichte** `scenes/bokkenrijders.js`, rund 35 s Show-Uhr: Maske (Grinsen → Gesicht → Hörner wachsen) → Umbau, aus
+    den Hörnern wird der Zylinder, die Drohnen wechseln unterwegs von Rot zu Eisweiß → Totenkopf (schwenkt ±0,27 rad, lüftet
+    den Zylinder über der Schädeldecke, Bluttränen, Glühen von unten nach oben, flackernde Glut) → Umbau, der glühende
+    Zylinder teilt sich in die Hörner, das Grinsen kommt zuletzt → Maske, bis nur ihr Grinsen bleibt. Das Standbild bei
+    reduzierter Bewegung zeigt die ganze Maske. Die Maskenteile (Hörner, Grinsen, Gesicht) sind aus den ungetönten Farben
+    der Showdatei bestimmt, die 600 Originalpunkte bleiben unverändert.
+  - **Baustein** `scenes/umbau.js`: Die Farbe wechselt jetzt unterwegs, zur Mitte des Flugs hin (gilt für alle
+    Umbau-Geschichten: Torte → 50, Logo → QR, Drehzahlmesser → Sportwagen); die Zielfarbe wird erst beim Abspielen aus dem
+    Bild gelesen, damit gilt auch die Paketfarbe fast weißer Drohnen. Neu: `leaveOrder` (in welcher Reihenfolge das alte
+    Bild losfliegt, z. B. von oben, wenn das neue sich von oben aufbaut) und `seamless`. `chain()` übergibt dem Umbau das
+    Bild, das wirklich in der Geschichte steht.
+  - **Engine** `show-field.js`: `live` darf eine Farbe setzen (`o[4..6]`, sonst gilt die des Punkts). Ein Bild mit
+    `seamless` wartet nicht die Mindestflugzeit ab (1,8 s plus Staffel), wenn jede Drohne schon an ihrem Platz steht und
+    keine hinausfliegt; das nutzt bisher nur Bokkenrijders (sonst stand die Maske vor jedem Umbau rund 3 s still).
+  - Wächter: `scripts/totenkopf.test.mjs` (Körper gegen die echte Maske, Farbwechsel im Flug ohne Sprung mit und ohne
+    Paketfarbe, Hut/Schädeldecke/Tränen/Glühen, Grinsen am Anfang und Ende, Drohnengrenzen, Farb- und Nahtlos-Haken der
+    Engine), dazu `scripts/umbau.test.mjs` und `scripts/show-counts.test.mjs`. Kontaktbögen: `/tmp/fs-r17-totenkopf/`
+    (`geschichte.png` aus der Engine, `kontaktbogen-browser.png` aus dem Konfigurator im Browser).
+- Runde 17, Schleife (Marc, 21.11.2026: Bokkenrijders-Übergänge „mega nice“, nur das Ende abrupt), Startseiten-Teaser:
+  - Das letzte Bild (Grinsen mit glühenden Augen) steht `LOOP_LINGER` = 4,5 s Show-Uhr länger allein (rund 1,4 s statt
+    0,1 s); Hörner und Gesicht verlöschen zur selben Zeit wie bisher (`maskSkullStory(…, { linger })`, `fadeEnd`).
+  - Danach setzen sich Zähne und Augen per Umbau zum ersten Logo des Ablaufs zusammen (`loopBeat` in show-teaser.js,
+    `reassemble` mit `keepLit`: die leuchtenden Drohnen bauen das Logo, fehlende Plätze kommen dunkel dazu; `refit`: der
+    Umbau rechnet beim Abspielen zwischen den Bildausschnitten von Maske und Logo um, kein Maßstabssprung). Der nächste
+    Durchlauf beginnt mit genau diesem Logo ohne Wolke und ohne zweiten Aufbau (`scene.loopJoined`; `startBeat(…, joined)`
+    in show-field.js, ein nahtloses Bild mit weniger Drohnen übernimmt dabei die leuchtenden). Wireframe: Regler, Paket und
+    „Platz für euer Logo“ wechseln schon während des Umbaus.
+  - Gilt im gemischten Ablauf und nach der Wahl 3D+ (dort endet der Ablauf mit der Bokkenrijders-Geschichte, Bild
+    `handoff`). In 2D und 3D steht am Ende die ganze Maske ohne Geschichte, dort bleibt die lebendige Wolke zurück zum
+    Anfang; `marke` und `hochzeit` ebenso. Der Konfigurator (Kultur, 3D+) bleibt unverändert (kein `linger`, `loopTo`
+    durch die Wolke, dort beginnt die Geschichte ohnehin mit dem Grinsen).
+  - Wächter: `scripts/schleife.test.mjs`. Kontaktbögen: `/tmp/fs-r17-schleife/kontaktbogen-1440.png` und
+    `kontaktbogen-390.png` (WebKit).
+
+## Aufbau
+
+Ab Desktop links das Bedienfeld, rechts die klebende Vorschau; auf dem Handy Vorschau (klebt), Eingaben, Paket-/Preis-Box,
+„Immer dabei“, Einleitung, unten die Preisleiste. Abstand Seitenkopf → Konfigurator ist die freigegebene Ausnahme von
+`--head-gap-content` (docs/DESIGN.md).
+
+Eingaben in dieser Reihenfolge:
+1. **Anlass** (Pills `.chips-quiet`): Winter & Silvester, Marketing (ID `launch`), Jubiläum, Stadtfest, Hochzeit, Kultur,
+   Logo. Bestimmt, was am Himmel steht; ändert weder Paket noch Preis.
+2. **Art der Show** (dieselben Pills): 2D, 3D, 3D+ (`SHOW_ARTS` = `2d`, `3d`, `story`). Darunter je Art drei Häkchen aus
+   Moritz' Paketbeschreibungen, per `opacity` übergeblendet. Mindest-Drohnenzahl je Art (`artMin`): 100, 200, 300. Ein
+   Wechsel zu einer kleineren Art setzt deren Einstiegszahl (2D 100, 3D 200), nie unter den Bedarf von Text oder Logo.
+   Motive je Art nach `scenes/catalog-3d/stufen.js`: 3D nur Stufe 3D, 3D+ alle eingestuften, ohne 3D-Fassung nur 2D.
+3. **Drohnen**: Regler 100–1000, neutral (keine Paketfarben), Marken 100/300/500/1000; unter der Mindestzahl der Art hält
+   er an, ein Hinweis ersetzt kurz die Skala. Einstellbar sind nur Preisstufen (`droneStops(art)`, show-packages.ts): 2D bis
+   190 je 10, ab 200 je 50; 3D je 50; 3D+ je 100. Werte von außen runden auf (`stopAtLeast`, gleicher Preis).
+4. **Text oder Logo**: eigener Text (Textplaner im Worker) bzw. im Anlass „Logo“ der Logo-Modus (Logo-Konverter v10,
+   Abschnitt „Runde 27“ im Verlauf).
+5. **Upgrades**: eingeklappte Zeile mit Zähler, dieselben sechs Extras wie im Raster „Upgrades“ der Preisseite.
+
+Darunter die Paket-/Preis-Box mit Anfrage-Knopf und „Immer dabei“ (ruhige Liste).
+
+## Zustände und Preis
+
+- **Eure Show** (Standard; „Eure 2D Show“, „Eure 3D Show“, „Eure 3D+ Show“, Runde 10 ohne Bindestrich und ohne
+  „ab … Drohnen“, in Preisbox und Handy-Leiste gleich; in der Anfrage „Unsere Show: …“): Preis aus `showArtPrice(art, drones)` (`src/content/show-packages.ts`) mit „ab“;
+  2D = `individualPrice` je Drohnenzahl, 3D derselbe Preis ab 200, 3D+ = ODYSSEY-Preis (`priceFor('ODYSSEY')`). Show
+  warmweiß, keine Paketnamen.
+- **Startpunkt aus einer Paketkarte** (`?paket=SPARK|HORIZON|ODYSSEY#konfigurator`, auf der Preisseite ohne Neuladen):
+  Drohnenzahl und Art des Pakets, Name und Festpreis ohne „ab“, Show in der Paketfarbe. Jede Änderung an Art,
+  Drohnenzahl, Upgrades oder Logo macht daraus „Eure Show“ und entfernt `?paket=` aus der Adresse. Anlass,
+  eigener Text (solange er keine Drohnen nachfordert) und Wiedergabe ändern das Paket nicht.
+- Festes Paket und dieselbe Art mit derselben Drohnenzahl im individuellen Paket kosten gleich viel
+  (Wächter `scripts/individual-price.test.mjs`). Offene Preisfragen an Moritz: Verlauf, Runde 5.
+- Direktlinks: `?anlass=…&paket=…&drohnen=…&art=2d|3d|story&motiv=…`.
+
+## Vorschau
+
+- Fassung der Motive nach Art (2D flach, 3D als Körper mit Schwenk, 3D+ in Akten) und Drohnenzahl (`unlockAt`); ein
+  Wechsel der Art startet die Folge von vorn.
+- Erste Ansicht: das erste Motiv steht sofort (Runde 10; der Einstieg über die lebendige Wolke aus Runde 9 ist wieder
+  raus, Marc: „direkt mit dem ersten Motiv reinstarten“). Startmotive: Lichterbaum, Rakete, Wappen, Ballons, Ring, Harfe.
+- FlyingStars-Katalogmotive werden auf die Drohnenzahl abgetastet (`scenes/catalog-resample.js`), verdichtet bis 200
+  Drohnen (`DENSE_MAX`); darüber bleiben weitere Drohnen dunkel in Reserve.
+- Bewegung folgt der globalen Bewegungspolitik (Pause, reduzierte Bewegung: stehendes Bild); außerhalb des Bildes
+  hält die Bühne an.
+
+## Anfrage
+
+Der Anfrage-Knopf führt zum Formular auf derselben Seite (`/drohnenshow-preise/#anfrage`) und übergibt Paket (nur beim
+Startpunkt), Drohnenzahl, Anlass, Upgrades (`extras`) und eine Zusammenfassung mit „Art der Show“.
+
+## Prüfen
+
+- Unit: `scripts/individual-price.test.mjs`, `scripts/show-assign.test.mjs`, `scripts/catalog-resample.test.mjs`,
+  `src/scripts/show-field.test.mjs`; Runde 9: `src/scripts/drone-stops.test.mjs`, `show-art-motifs.test.mjs`,
+  `spelling-3d-plus.test.mjs`, `logo-density.test.mjs`, `logo-rows.test.mjs`, `logo-stage.test.mjs`.
+- Browser: `tests/show-configurator.spec.ts`, `tests/pricing.spec.ts`, `tests/logo-show-budget.spec.ts`,
+  `tests/show-teaser.spec.ts`.
+- Leistung: `npm run build && npm run perf:start` (LCP der Preisseite, Long Tasks), Zahlen aus Runde 6 im Verlauf.
+
+---
+
+## Anhang: Verlauf (Oktober bis 18.11.2026)
+
+Protokoll der Fassungen, älteste zuerst. Die Beschreibungen geben den damaligen Stand wieder.
+
+Damaliger Stand am 5. November 2026, Runde 24 (Abschnitt „Runde 24“: Motive aus dem FlyingStars-Katalog, Drohnenbedarf des Textes). Davor sechzehnte Fassung. Frühere Stände sind als Tags erhalten: `konfigurator-v6`, `konfigurator-v8`, `konfigurator-v9`, `konfigurator-v10`. Seit der sechzehnten Fassung ist der Konfigurator eine Komponente (`src/components/configurator/ShowConfigurator.astro`) direkt auf der Preisseite, Anker `#konfigurator`; `/show-konfigurator/` leitet dorthin weiter. Für die Startseite gibt es einen Teaser als sich selbst abspielendes Showreel (`ConfiguratorTeaser.astro`, Abschnitt „Startseiten-Teaser als Showreel“). Der Konfigurator ist ein Vorschlag an FlyingStars.
+
+### Das Modell: zwei Entscheidungen, die sich nicht gegenseitig verändern
 
 - **Anlass** (Hochzeit, Jubiläum, Launch, Kultur, Winter & Silvester, Stadtfest) bestimmt, **was** am Himmel steht: vier oder fünf Motive, die als kleine Show nacheinander laufen, und den Anlass in der Anfrage. Er verändert weder Paket noch Preis.
 - **Wie aufwendig?** hat drei Knöpfe, einen je Paket, in der Paketfarbe. Er bestimmt, **wie**: Paket, Drohnenzahl, Art der Bewegung und damit den Preis. Der Preis ändert sich genau dann, wenn ein anderer Knopf gewählt wird.
@@ -15,7 +188,7 @@ Stand: 5. November 2026, Runde 24 (Abschnitt ganz unten: Motive aus dem FlyingSt
 
 Die Preise kommen aus `priceFor()` in `src/content/show-packages.ts`; seit der zwölften Fassung bestimmt zusätzlich die Drohnenzahl den Preis (siehe unten). Publikum, Musik, Storytelling, Film und eigener Text sind bewusst nicht enthalten. Sie kommen später als sichtbare, eigene Preistreiber zurück, zum Beispiel hinter einem Aufklapper.
 
-## Warum so (Marcs Rückmeldungen)
+### Warum so (Marcs Rückmeldungen)
 
 1. **Erste Fassung, acht Bedienblöcke:** viel zu komplex. Daraus wurden zwei Entscheidungen plus Preis.
 2. **Zweite Fassung:** Anlässe setzten unsichtbar Preistreiber. Dieselbe 3D-Maske kostete 34.900 € oder 64.600 €. Daraus folgte: kein verborgener Zustand, eine Stufe je Paket.
@@ -34,7 +207,7 @@ Die Preise kommen aus `priceFor()` in `src/content/show-packages.ts`; seit der z
    - Masken-Geschichte neu: Komödie, dann tritt die Tragödie dazu, beide verbinden sich zum Theaterzeichen, daraus wird der Bokkenrijders-Teufel.
    - Die Funkwellen des Fernsehturms bewegen sich langsam nach außen und zurück, unabhängig vom Warnlicht.
 
-## Die Vorschau: drei Motive je Anlass, drei Ausbaustufen
+### Die Vorschau: drei Motive je Anlass, drei Ausbaustufen
 
 Jeder Anlass spielt drei Motive nacheinander, danach beginnt die Folge von vorn. ‹ › schalten Bild für Bild vor und zurück, im Kreis, ↻ beginnt die Show von vorn. Ein Paketwechsel verwandelt das Motiv auf der Bühne in seine Fassung für das neue Paket und spielt von dort weiter. Pausiert oder bei reduzierter Bewegung steht das aktuelle Motiv in Ruhe.
 
@@ -62,7 +235,7 @@ Jedes Motiv hat einen eigenen Maßstab, sodass es die Bühne füllt. Innerhalb e
 | | Feuerwerk | Feuerwerksstern dreht sich | drei 3D-Kugeln öffnen sich nacheinander | Feuerwerk → Silvesterkugel → sie sinkt → Ring → Knoten |
 | | Kleeblatt | Glücksklee dreht sich | Glücksklee in 3D | drei Blätter → ein viertes kommt dazu → Klee in 3D, umringt von Funken |
 
-### Objektpermanenz und fließende Übergänge (siebte Fassung)
+#### Objektpermanenz und fließende Übergänge (siebte Fassung)
 
 Marcs wichtigster Punkt zur sechsten Fassung: Objekte müssen erhalten bleiben, Übergänge müssen fließen. Innerhalb einer ODYSSEY-Geschichte ist die Drohnenzahl gleich, die Verwandlung soll also genauso organisch wirken wie ein Anlasswechsel bei SPARK.
 
@@ -77,7 +250,7 @@ Marcs wichtigster Punkt zur sechsten Fassung: Objekte müssen erhalten bleiben, 
 - **Logo:** Die Geschichte läuft als Schleife: Funkenwirbel → Logo → Wirbel → Ring aus Licht in 3D → …
 - **Silvester:** Die alte Feuerwerksgeschichte ist ersetzt durch eine volumetrische: Die Silvesterkugel sinkt, öffnet sich um Mitternacht zum Ring und verschlingt sich zum Knoten aus Licht.
 
-### Achte Fassung (Marcs Rückmeldung zur siebten)
+#### Achte Fassung (Marcs Rückmeldung zur siebten)
 
 - **Tempo:** Paketwechsel so schnell wie ein Anlasswechsel. Die Flugzeit liegt jetzt bei 1,1 bis 3,2 Sekunden (vorher bis 5), die Planungsgrenzen bei 1,8 Einheiten/s und 3 Einheiten/s². Der Physiktest prüft mit Reserve gegen 2,6 und 5,5. Neue Drohnen kommen von einem näheren Ring außerhalb des Bildes.
 - **Heller:** Lichteffekte hellen nur noch auf (Schimmer, Funkeln, Lichtlauf zwischen 0,8 und etwa 1,4). Über 1 vergrößert sich der Leuchthof und der Kern wird weißer. Die Tiefenabdunklung ist schwächer (hinten 78 % statt deutlich dunkler).
@@ -88,7 +261,7 @@ Marcs wichtigster Punkt zur sechsten Fassung: Objekte müssen erhalten bleiben, 
 - **Wappen:** eigener Entwurf im Stil eines Vereinswappens (erhöhte Mitte, Fluss, Fahne, Stern), bewusst kein bestehendes Vereinswappen.
 - **Rakete im Sonnensystem:** Aus der Ferne braucht sie weniger Drohnen; die übrigen fliegen zur Sonne. Umlaufbahnen laufen über 2,5 Sekunden sanft an (sonst Beschleunigungsspitze bei der Ankunft).
 
-### Zehnte Fassung: Körper als Skelett, Geschichten in Bildausschnitten (8. Oktober)
+#### Zehnte Fassung: Körper als Skelett, Geschichten in Bildausschnitten (8. Oktober)
 
 Marcs Rückmeldung zur neunten: Rakete und Verlobungsring in 3D wirken billig. Als Anker wurden 17 FlyingStars-Shows vom YouTube-Kanal katalogisiert (intern: `freelance/clients/flyingstars/06-show-animationen-2026-10/`, nicht im Repo). Befund: Echte Shows zeichnen 3D als Skelett (Würfelkanten, gestapelte Reifen, ein Globus aus Umriss und Meridianen), nie als Punktkugel; Übergänge sind lose Wolken, in denen das neue Bild schon als Vorform steht; ein kleines Teil darf als Objekt fliegen (der Korken), während der Rest steht.
 
@@ -98,7 +271,7 @@ Marcs Rückmeldung zur neunten: Rakete und Verlobungsring in 3D wirken billig. A
 - **Engine:** Ein Teil kann `offstage` sein (es verlässt das Bild, zählt nicht für den Ausschnitt; `fitPts` am Beat). Geschichten dürfen mehrere Ausschnitte haben (`frame`): Start und Zündung teilen einen, Orbit und Landung den zweiten. So bleibt die Rakete auf der Rampe groß.
 - **Drohnenbudget je Akt (300):** Rakete 120, Spur 60, Welt (Rampe/Planet/Mond) 85, Sterne 35. Ring-Geschichte: Ringe 260 + Sterne 40, auf der Hand: Ring 84, Hand 176, Sterne 40.
 
-### Elfte Fassung: mehr Motive, eigener Text, Animation nach echten Shows (10. Oktober)
+#### Elfte Fassung: mehr Motive, eigener Text, Animation nach echten Shows (10. Oktober)
 
 Marcs Auftrag: Motive sammeln, die inhaltlich passen, und vor allem die Art der Animation aus echten Shows übernehmen. Gemeint sind subtile, natürlich wirkende 2D-Bewegungen, Übergänge zwischen Formen und Text und Feuerwerk über Licht. Dazu kommt der eigene Text als Wow-Effekt aus dem Vercel-Prototyp, aber nicht statisch. Grundlage sind elf Videoanalysen, Codex' Auswertung von 20 Referenzclips und zwei Web-Bibliotheken. Alles liegt intern unter `freelance/clients/flyingstars/06-show-animationen-2026-10/anker-runde-2/`, nicht im Repo. Die Referenzen dienen als Denkanstoß; kein Motiv ist nachgebaut.
 
@@ -181,7 +354,7 @@ Regel (`transitions()` in `src/scripts/scenes/interludes.js`):
 - Der QR-Code kodiert `HTTPS://FLYINGSTARS.ART`. Für 198 statt 208 dunkle Module ist das Füllbyte nach dem Terminator gewählt; Lesegeräte werten es nicht aus. OpenCV liest den Code aus Bühnen-Screenshots, wenn die Punkte etwas größer gerendert werden. Mit einem echten Handy ist das noch nicht geprüft.
 - Alle Bildunterschriften sind akomo-Entwürfe.
 
-### Nur, was echte Drohnen können
+#### Nur, was echte Drohnen können
 
 Marcs Rückmeldung zur fünften Fassung: Ein Herz kann nicht im Takt pulsieren, ein Logo kann sich nicht verbiegen, Drohnen können nicht aus dem Nichts aufleuchten und mit Abgas- oder Funkentempo davonschießen. Deshalb gilt jetzt:
 
@@ -193,7 +366,7 @@ Marcs Rückmeldung zur fünften Fassung: Ein Herz kann nicht im Takt pulsieren, 
 - **Grenzen:** Die Flugdauer ergibt sich aus Geschwindigkeits- und Beschleunigungsgrenzen (`LIMITS` in `show-flight.js`, etwa 8 m/s und 5 m/s² bei einem 300-Drohnen-Bild).
 - **Test:** `tests/show-physics.spec.ts` spielt alle 30 Fassungen mit simulierter Zeit ab und misst jede Drohne in jedem Frame. Der alte pulsierende Herzschlag fällt damit nachweislich durch (0,9 statt höchstens 0,5).
 
-### Wie die Drohnen fliegen (`src/scripts/show-flight.js`)
+#### Wie die Drohnen fliegen (`src/scripts/show-flight.js`)
 
 Echte Shows fliegen anders als eine Animation, bei der jeder Punkt irgendwohin springt:
 
@@ -210,7 +383,7 @@ Kalibriert ist das an FlyingStars-Videos (Heiratsantrag, Hochzeitsüberraschung,
 - Volumen als Gitterkörper
 - ruhige Übergänge
 
-### Leistung
+#### Leistung
 
 Gemessen auf den drei aufwendigsten Geschichten mit 300 Drohnen in Bewegung, 2× Pixeldichte:
 
@@ -225,18 +398,18 @@ Gemessen auf den drei aufwendigsten Geschichten mit 300 Drohnen in Bewegung, 2×
 - Seit der achten Fassung bewegt sich auch SPARK sanft weiter und zeichnet darum laufend (100 Drohnen).
 - Pausiert oder bei reduzierter Bewegung erscheint direkt der letzte Akt in Ruhe. „Nochmal ansehen“ spielt eine Geschichte erneut ab.
 
-## Die Anfrage
+### Die Anfrage
 
 Der Anfrageknopf übergibt Paket, Drohnenzahl und Anlass sowie eine Zusammenfassung als bearbeitbaren Nachrichtenentwurf: Anlass, Stufe mit Paket und Einstiegspreis, Beispielmotive. Mobil stehen Paket, Preis und „Anfragen“ in einer festen Leiste.
 
-## Offene Fragen an FlyingStars
+### Offene Fragen an FlyingStars
 
 1. Passt die Zuordnung „2D-Vorlage = SPARK, ein 3D-Objekt = HORIZON, mehrere 3D-Objekte oder 3D-Animation = ODYSSEY“ zur Praxis?
 2. Können die Beispielmotive als Vorschau stehen, insbesondere die Formation aus der Bokkenrijders-Show?
 3. Welche Publikumsgrößen, Musik- und Storytelling-Optionen sollen als sichtbare Preistreiber dazukommen?
 4. Welche Katalogmotive gibt es wirklich? Passt das Fördergerüst von Zollverein als Wahrzeichen-Beispiel, oder ein anderes?
 
-## Prüfen
+### Prüfen
 
 - `tests/show-physics.spec.ts` spielt jede Show in allen drei Paketen ganz durch (bis zurück zum ersten Motiv) und prüft Geschwindigkeit und Beschleunigung jeder Drohne.
 - `scripts/show-flight.test.mjs` prüft:
@@ -260,7 +433,7 @@ Der Anfrageknopf übergibt Paket, Drohnenzahl und Anlass sowie eine Zusammenfass
 Offen: Die optimale Zuordnung für 300 Drohnen kostet beim Umschalten einmalig etwa 70 ms auf einem schnellen Rechner (vor dem Flug, kein Ruckeln währenddessen). Auf schwachen Geräten wäre ein Web Worker der nächste Schritt.
 
 
-## Typografie und ruhige Vorschau, 12.10.2026
+### Typografie und ruhige Vorschau, 12.10.2026
 
 Die gesamte Site verwendet nur die lokale variable Space Grotesk, 300–700. Body-, Display- und bisherige Mono-Rollen zeigen auf dieselbe Familie; Inter, JetBrains Mono und Montserrat einschließlich unbenutzter Dateien entfallen. Die im Canvas gezeichnete Schreibschrift ist lokale Geometriedaten und keine zusätzliche Webschrift. Die echte Fontdatei enthält die Gewichtsachse 300–700 und deutsche Umlaute/ß.
 
@@ -269,12 +442,12 @@ Die Vorschau zeigt nur das Paketbadge. Die redundante Drohnenzahl oben rechts en
 `tests/network-allowlist.spec.ts` prüft alle tatsächlich gebauten Routen auf genau eine lokale Fontdatei. Der Konfigurator-Test prüft alle Anlässe auf ausgeblendete Beschreibungen, erhaltene Textalternative und entfernten Zähler. Überprüfung: `npm run gates`.
 
 
-## Fließtextschrift wiederhergestellt, 12.10.2026
+### Fließtextschrift wiederhergestellt, 12.10.2026
 
 Nach Ansicht der Ein-Schrift-Fassung bevorzugt Marc Inter für die ursprünglichen Body-Rollen. Deshalb zeigt `--body` wieder auf die vorhandene lokale variable Inter. Überschriften und bisherige Mono-Rollen bleiben Space Grotesk; das Logo verwendet wie ursprünglich den Body-Token. JetBrains Mono und Montserrat bleiben entfernt. Die Fontprüfung erwartet genau die beiden lokalen Dateien auf allen gebauten Routen. Sichtbare Motivbeschreibungen und Preview-Zähler bleiben entfernt. Eine separate kuratierte Fontstudie entscheidet nicht ungefragt über die finale Designsprache.
 
 
-## Zwölfte Fassung: lebendige Wolke, Show-Uhr, Drohnenzahl, zwei Spalten (30.10.2026)
+### Zwölfte Fassung: lebendige Wolke, Show-Uhr, Drohnenzahl, zwei Spalten (30.10.2026)
 
 Grundlage sind Marcs Entscheidungen vom 30.10.2026 nach der Designsprache-Probe (Studie 2, `/poc/designsprache/`) und Codex' Codeanalyse (intern: `freelance/clients/flyingstars/17-designsprache-poc-2026-10-30/codex-befunde/konfigurator-codeanalyse.md`).
 
@@ -356,7 +529,7 @@ Grundlage sind Marcs Entscheidungen vom 30.10.2026 nach der Designsprache-Probe 
 
 **Nicht in dieser Runde:** Logo-Upload im Konfigurator. Die Preisseite `/drohnenshow-preise/` hat in diesem Branch weiter den alten Rechner (`Calculator.astro`, `pricing.js`, eigener Regler 100–1.000). Die neue Logik gilt nur in `/show-konfigurator/`.
 
-### Wie prüfen
+#### Wie prüfen
 
 - Schnell, ohne Browser: `node --test scripts/show-price.test.mjs scripts/show-counts.test.mjs scripts/show-geometry.test.mjs scripts/show-flight.test.mjs`.
   - `show-price.test.mjs` prüft:
@@ -378,7 +551,7 @@ Grundlage sind Marcs Entscheidungen vom 30.10.2026 nach der Designsprache-Probe 
 - Bei der Bühne: Eine Wolke sieht man, wenn man im Ablauf ein Motiv vor dem zweiten oder vierten ansteuert und wartet. Beispiel: `?anlass=festival&paket=ODYSSEY&motiv=kolibri`, dann auf der Spur ← drücken; nach dem Kompass zerfällt das Bild in die Wolke, und Kolibri und Blüte setzen sich zusammen.
 
 
-## Dreizehnte Fassung: nur noch die lebendige Wolke, lückenloser Regler, Motive nach Drohnenzahl (30.10.2026)
+### Dreizehnte Fassung: nur noch die lebendige Wolke, lückenloser Regler, Motive nach Drohnenzahl (30.10.2026)
 
 Grundlage ist Marcs Rückmeldung zur zwölften Fassung vom selben Tag. Fortschrittsleiste, Weiter/Zurück und Tempo bleiben unverändert („gerne so beibehalten“).
 
@@ -455,7 +628,7 @@ Grundlage ist Marcs Rückmeldung zur zwölften Fassung vom selben Tag. Fortschri
 
 **Nicht in dieser Runde:** Logo-Upload im Konfigurator, die Preisseite `/drohnenshow-preise/`, der Akt-für-Akt-Durchgang der ODYSSEY-Haltezeiten aus der zwölften Fassung.
 
-### Wie prüfen (dreizehnte Fassung)
+#### Wie prüfen (dreizehnte Fassung)
 
 - Schnell: `node --test scripts/show-clouds.test.mjs scripts/show-price.test.mjs scripts/show-counts.test.mjs scripts/show-geometry.test.mjs scripts/show-flight.test.mjs` (etwa 30 s, der Wolken-Wächter braucht die meiste Zeit).
 - Browser: `tests/show-configurator.spec.ts` („Kein Hin und Her …“, „Mehr Drohnen schalten ein Motiv frei …“), `tests/show-physics.spec.ts` (600 Drohnen jetzt für alle Anlässe, weil die freigeschalteten Motive und ihre Teil-Umbauten erst dort laufen).
@@ -463,7 +636,7 @@ Grundlage ist Marcs Rückmeldung zur zwölften Fassung vom selben Tag. Fortschri
 - Ergebnisse am 30.10.2026 (eigener Build, nicht der Dev-Server): schnelle Tests 27/27; `tests/show-configurator.spec.ts` in Chromium, WebKit und mobil grün (54 bestanden, 3 nur für Desktop übersprungen); `tests/show-physics.spec.ts` alle 12 Läufe grün (alle Anlässe in allen Paketen, dazu alle Anlässe mit 600 Drohnen); `astro check` 0 Fehler. Bildraten während einer Wolke mit 600 Drohnen: Chromium mit 4-fach gedrosselter CPU 47–51 fps (Median 16,7 ms, schlechtestes Bild 33 ms, auch das Startbild der Wolke), WebKit 75 fps.
 
 
-## Vierzehnte Fassung (A): Bedienung (30.10.2026, abends)
+### Vierzehnte Fassung (A): Bedienung (30.10.2026, abends)
 
 Grundlage ist Marcs Rückmeldung zur dreizehnten Fassung vom selben Abend. Teil B (Motive, Text-Beats, Freischalt-Schwellen) steht in einem eigenen Abschnitt. Fortschrittsleiste, Weiter/Zurück und Tempo bleiben.
 
@@ -541,7 +714,7 @@ Grundlage ist Marcs Rückmeldung zur dreizehnten Fassung vom selben Abend. Teil 
 - Pause friert das genaue Bild ein, weiter läuft es von dort.
 - Alle neuen Übergänge (Anlass, Rücksprung, Logo, Freischalten) starten aus den aktuellen Positionen und Geschwindigkeiten der Drohnen.
 
-### Wie prüfen (vierzehnte Fassung, A)
+#### Wie prüfen (vierzehnte Fassung, A)
 
 - Schnell: `node --test scripts/show-price.test.mjs`. Neu darin:
   - Freischalten beim Paketwechsel
@@ -565,7 +738,7 @@ Grundlage ist Marcs Rückmeldung zur dreizehnten Fassung vom selben Abend. Teil 
   - `astro check` 0 Fehler
 
 
-## Fünfzehnte Fassung: Feinschliff nach Marcs Rückmeldung (30.10.2026, 22 Uhr)
+### Fünfzehnte Fassung: Feinschliff nach Marcs Rückmeldung (30.10.2026, 22 Uhr)
 
 Grundregeln bleiben: kein Einrasten, keine Finten (`scripts/show-finte.test.mjs` grün), keine ruhenden Wolken (`scripts/show-clouds.test.mjs` grün), Lichtlauf über `lightOrder`.
 
@@ -637,7 +810,7 @@ Grundregeln bleiben: kein Einrasten, keine Finten (`scripts/show-finte.test.mjs`
 
 **9. Preissprünge.** Nichts geändert. Die Frage, wann der Preis springen soll, steht mit der Tabelle aller gleichen Preise in `docs/show-motive-inventar.md` („Was wir von FlyingStars brauchen“, Punkt 5).
 
-### Wie prüfen (fünfzehnte Fassung)
+#### Wie prüfen (fünfzehnte Fassung)
 
 - Schnell: `node --test scripts/show-price.test.mjs scripts/show-flight.test.mjs scripts/show-finte.test.mjs scripts/show-clouds.test.mjs scripts/show-counts.test.mjs scripts/show-geometry.test.mjs scripts/show-motive15.test.mjs`. Neu:
   - `show-motive15.test.mjs`: Schriftzug mit „Λ“, Flamme an der Düse und in Flammenform (Start und Landung), Scanlinie in ODYSSEY, Hand aus dem Foto mit Armband und Ring auf dem Ringfinger. Gegenprobe: Auf dem Stand vor dieser Runde scheitern alle vier.
@@ -658,7 +831,7 @@ Grundregeln bleiben: kein Einrasten, keine Finten (`scripts/show-finte.test.mjs`
   - Konsole ohne Fehler (Chromium und WebKit)
 
 
-## Sechzehnte Fassung: Freischalt-Leiter, größere Lichter, Komponente und Teaser (31.10.2026)
+### Sechzehnte Fassung: Freischalt-Leiter, größere Lichter, Komponente und Teaser (31.10.2026)
 
 Grundregeln bleiben: kein Einrasten, keine Finten (`scripts/show-finte.test.mjs`), keine ruhenden Wolken (`scripts/show-clouds.test.mjs`).
 
@@ -691,12 +864,12 @@ Grundregeln bleiben: kein Einrasten, keine Finten (`scripts/show-finte.test.mjs`
 - Leistung: Engine und Motive laden erst, wenn der Block auf 300 px an den Viewport herankommt (IntersectionObserver, dynamischer Import). Außerhalb des Viewports, bei `html.motion-paused` und bei reduzierter Bewegung zeichnet die Engine nicht und zeigt das Motiv in Ruhe (`createField`).
 - Prüfseite `/poc/konfigurator-teaser/`: am 04.11.2026 gelöscht (Marc); der Teaser-Test läuft auf der Startseite, die Abläufe „marke“/„hochzeit“ auf Werbung und Hochzeit.
 
-### Wie prüfen (sechzehnte Fassung)
+#### Wie prüfen (sechzehnte Fassung)
 
 - Schnell: `node --test scripts/show-unlock.test.mjs scripts/show-price.test.mjs scripts/show-geometry.test.mjs scripts/show-counts.test.mjs scripts/show-motive15.test.mjs scripts/show-flight.test.mjs`, dazu einzeln `scripts/show-clouds.test.mjs` (etwa 30 s) und `scripts/show-finte.test.mjs` (etwa 2 min).
 - Browser: `tests/show-configurator.spec.ts` (neu: gesperrte Lichtpunkte), `tests/show-teaser.spec.ts` (Laden in der Nähe des Viewports, Freischalten, Übergabe, Pause außerhalb und bei reduzierter Bewegung), `tests/show-physics.spec.ts` (neu: SPARK 190 und HORIZON 290). Die Specs laufen standardmäßig gegen `/drohnenshow-preise/`; `CFG_PATH=/poc/konfigurator-teaser/` bzw. `TEASER_PATH=/` stellen eine andere Seite ein.
 
-## Startseiten-Teaser als Showreel (31.10.2026, abends)
+### Startseiten-Teaser als Showreel (31.10.2026, abends)
 
 Marc zur ersten Teaser-Fassung: Interaktiv ist für die Startseite zu komplex. Stattdessen ein vorprogrammierter Ablauf „wie so ein Quick-Showreel“ in schnellerem Tempo durch die „Greatest Hits“ von SPARK bis ODYSSEY, dazwischen lebendige Wolken mit „Quick Morphing Action“, ein Beispiel-Logo („das könnte dein Logo sein“) und ein reduziertes, vor-animiertes Wireframe des Konfigurators.
 
@@ -709,7 +882,7 @@ Marc zur ersten Teaser-Fassung: Interaktiv ist für die Startseite zu komplex. S
 - **Props:** `id`, `href` (Standard `/drohnenshow-preise/#konfigurator`), `cta`. `occasion` und `drones` werden noch angenommen, haben aber keine Wirkung mehr.
 - **Prüfen:** `tests/show-teaser.spec.ts` (Laden in Viewport-Nähe; keine Formularelemente, ein Link, Textalternative; das Showreel läuft durch SPARK, HORIZON, ODYSSEY, zeigt das Logo und beginnt von vorn durch die Wolke; Pause außerhalb, Standbild bei reduzierter Bewegung), 12/12 in Chromium, WebKit und Pixel 7. Frame-Folge über einen Durchlauf: `/tmp/fs-r7-k/r1-sheet.png`.
 
-### Runde 8: reduziertes Wireframe, Schärfe-Effekt, Leistung (31.10.2026, abends)
+#### Runde 8: reduziertes Wireframe, Schärfe-Effekt, Leistung (31.10.2026, abends)
 
 Marcs Rückmeldung zum Showreel.
 
@@ -740,7 +913,7 @@ Marcs Rückmeldung zum Showreel.
 - Hero-Video und Teaser zusammen lasten die CPU nicht dauerhaft aus (Chromium ≈ 21 %); der Teaser zeichnet nur, solange er sichtbar ist.
 - Nicht gefunden: keine doppelten rAF-Schleifen, keine wachsenden Arrays oder Listener (konstant 163), keine langen Tasks.
 
-### Runde 9: drei Abläufe, Logo mit Schriftzug, Kolibri, weniger Text im Konfigurator (31.10.2026, nachts)
+#### Runde 9: drei Abläufe, Logo mit Schriftzug, Kolibri, weniger Text im Konfigurator (31.10.2026, nachts)
 
 **Teaser** (`ConfiguratorTeaser.astro`, `show-teaser.js`):
 - Anlass-Pills ersatzlos raus (unbeschriftet verstand sie niemand). Über den Paketknöpfen steht „Paket“, auch auf dem Handy.
@@ -767,7 +940,7 @@ Marcs Rückmeldung zum Showreel.
 
 **Prüfen:** `tests/show-teaser.spec.ts` (neu: keine Pills, „Paket“, acht Euro-Stufen, Logo zuerst und Kolibri über die Pakete, jede Drohnenzahl mit eigener Stufe, Schleier beim Zeigen und bei Fokus auf dem Knopf, Abläufe `marke` und `hochzeit` auf der Prüfseite), `tests/show-configurator.spec.ts` (neu: „Runde 9: weniger Text …“). Beide grün in Chromium, WebKit und Pixel 7 gegen einen eigenen Build (der Dev-Server lädt neu, sobald im Checkout gespeichert wird).
 
-### Runde 10: Herz über die Pakete, Rakete ohne Orbit, QR-Geschichte, gedämpfte Paketfarben (31.10.2026, nachts)
+#### Runde 10: Herz über die Pakete, Rakete ohne Orbit, QR-Geschichte, gedämpfte Paketfarben (31.10.2026, nachts)
 
 **Teaser:**
 - FLYINGSTΛRS bei 600 Drohnen deutlich größer als bei 450 (halbe Breite 1,7 statt 0,8; die Schrift trägt die zusätzlichen Drohnen). Die Logo-Stufen sind jetzt 100 / 300 / 450 / 600.
@@ -796,7 +969,7 @@ Marcs Rückmeldung zum Showreel.
 Im Konfigurator wird beim Zeigen auf einen Paketknopf der Name voll farbig. Beide Specs prüfen, dass die nicht gewählten Paketnamen farbig (nicht grau) sind und mindestens 4,5 : 1 erreichen.
 
 
-## Runde 11: Anlass als Dropdown, gleitender Paketrahmen, mehr Luft (1.11.2026)
+### Runde 11: Anlass als Dropdown, gleitender Paketrahmen, mehr Luft (1.11.2026)
 
 Marcs Rückmeldung zum Konfigurator auf der Preisseite und zum Teaser.
 
@@ -810,7 +983,7 @@ Marcs Rückmeldung zum Konfigurator auf der Preisseite und zum Teaser.
 - **Anker:** Seit der Konfigurator unter den Paketen steht, kommt man über `#konfigurator` hin. `html` hat `scroll-padding-top: 88px`, die Section bringt den Platz für die Navigation aber selbst mit (`--cfg-top`). Ohne Ausgleich landete sie 88 px zu tief, und bei 1280 × 720 lagen Spur und Anfrage-Knopf unter dem Rand. Jetzt gilt `.cfg { scroll-margin-top: -88px }`.
 - **Teaser:** Der Standard-Knopf heißt „Zum Show-Konfigurator“. Eigene Beschriftungen übergeben `drohnenshow-hochzeit.yaml` („Motive im Konfigurator ansehen“) und `drohnenshow-werbung.yaml` („Logo im Konfigurator ausprobieren“).
 
-### Wie prüfen (Runde 11)
+#### Wie prüfen (Runde 11)
 
 - `tests/show-configurator.spec.ts`: Die Specs öffnen den Konfigurator jetzt über `#konfigurator` wie jeder Link der Site. Neu sind fünf Tests:
   - Dropdown, Ordnung, Vorauswahl und `?anlass`
@@ -827,7 +1000,7 @@ Marcs Rückmeldung zum Konfigurator auf der Preisseite und zum Teaser.
 - Offen: `tests/show-physics.spec.ts` wählt den Anlass noch über `label:has([name=occasion][value=…])` und muss auf `page.locator('#cfg-occasion').selectOption(…)` umgestellt werden.
 - Screenshots in Chromium und WebKit (1440 und 390 px, Zwischenframes beim Gleiten): `/tmp/fs-r11-cfg/`.
 
-## Runde 24: Motive aus dem FlyingStars-Katalog, Drohnenbedarf des Textes (5.11.2026)
+### Runde 24: Motive aus dem FlyingStars-Katalog, Drohnenbedarf des Textes (5.11.2026)
 
 Anlass: FlyingStars hat im Meeting am 5.11. den internen Motivkatalog gezeigt. Laut Marcs Gesprächsbericht liegen die meisten geflogenen Shows zwischen 100 und 150 Drohnen. SPARK braucht deshalb die größte Auswahl. Die Einzelheiten stehen in [show-katalog-motive.md](show-katalog-motive.md).
 
@@ -838,7 +1011,7 @@ Anlass: FlyingStars hat im Meeting am 5.11. den internen Motivkatalog gezeigt. L
 - Eigener Text: zehn Drohnen je Zeichen ohne Leerzeichen (Regel des Katalogs). Unter dem Feld steht „8 von 10 Zeichen bei 100 Drohnen“. Braucht der Text mehr, steigen Drohnenzahl, Paket und Preis sichtbar mit. Ein Absenken darunter hält der Regler und sagt warum. Höchstens 24 Zeichen, also 240 Drohnen.
 - Wächter: `scripts/catalog-motifs.test.mjs` (Daten, Mindestzahlen, Varianten wachsen mit), dazu die bestehenden `show-unlock`, `show-counts`, `show-finte`, `show-clouds`.
 
-## Runde 27: Logo-Modus mit dem Logo-Konverter v10 (12.11.2026)
+### Runde 27: Logo-Modus mit dem Logo-Konverter v10 (12.11.2026)
 
 Marc (12.11.): eigener Logo-Modus im echten Konfigurator; die Logo-Regler erscheinen nur, wenn jemand ein Logo hochlädt
 oder in den Modus wechselt; im Modus laufen Kundenlogos als Formation durch; „Paket“ statt „Wie aufwendig?“; Hinweis bei
@@ -909,3 +1082,368 @@ Budget-Flexibilität als ein Regler (Zonen wie die Paketfarben am Drohnenregler)
   Hover/Fokus. Lebendige Wolke: verzerrte Uhr (Tempowechsel bis fast Stillstand), Breite/Höhe/Lage/Drehung wandern,
   gelegentlich drei lose Haufen. Der Logo-Modus läuft auch, wenn die Show vorher pausiert war (`setMotionIndependent`).
   Beim Entfernen eines Teils tauchen im entfernten Bereich keine neuen Punkte mehr auf (`removed-mask.mjs`).
+
+### Preisseite nach Moritz' Preistext: keine Paketwahl, „Individuelles Paket“ (17.11.2026)
+
+Moritz' Konzept, mit Marc abgestimmt: Der Konfigurator ist der Hauptabschnitt direkt nach dem Kopf der Preisseite. Die
+drei Pakete sind feste Beispiele mit Festpreis darunter (Paketkarten, je „X anfragen“ und „X anpassen“).
+
+- Keine Paketwahl mehr im Konfigurator. Drohnenregler 100–1000 ohne Paketfarben (Spur füllt sich neutral, `--fill`),
+  Marken 100/300/500/1000. Anlässe in Moritz' Reihenfolge: Winter & Silvester, Marketing (ID bleibt `launch`), Jubiläum,
+  Stadtfest, Hochzeit, Kultur, Logo (vorher „Euer Logo“). Neu: Upgrades als Pills (dieselben sechs Extras wie im Raster
+  „Upgrades“, beide Auswahlen bleiben gleich) und „Immer dabei“ als ruhige Liste.
+- Zwei Zustände (`preset` in `src/scripts/show-configurator.js`):
+  - Startpunkt aus einer Paketkarte („SPARK anpassen“ = `?paket=SPARK#konfigurator`; auf derselben Seite ohne Neuladen):
+    Drohnenzahl des Pakets (100/200/300), Name und Festpreis ohne „ab“, „Festes Paket · Festpreis“ darüber, Paketmarke auf
+    der Bühne, Show in der Paketfarbe.
+  - „Individuelles Paket“ (Standard): Preis frei aus `individualPrice()` mit „ab“, Show warmweiß ohne Farbton, keine
+    Paketnamen. Eine Änderung an Drohnenzahl, Upgrades oder Logo verlässt den Startpunkt und nimmt `?paket=` aus der
+    Adresse. Anlass, eigener Text (solange er keine Drohnen nachfordert) und Wiedergabe ändern das Paket nicht.
+  - Links mit `?paket=X&drohnen=N`: weicht N von der Paketzahl ab, ist das schon eine Änderung (individuell).
+- `individualPrice()` (`src/content/show-packages.ts`): bis 190 Drohnen wie bisher, ab 200 der HORIZON-Aufpreis ohne
+  Obergrenze. Trifft Moritz' Zahlen 100 = 7.900, 200 = 15.900, 300 = 25.700, 500 = 45.300; 1000 = 94.300 €. Foto & Video
+  +900 €, Indoor hebt auf mindestens 15.000 €, die übrigen Upgrades stehen „nach Aufwand“ nur in der Anfrage.
+  ODYSSEY (300 Drohnen, 34.900 €) ist ein Festpaket mit Mehrleistung und liegt über der freien Kurve. Test:
+  `scripts/individual-price.test.mjs`.
+- Intern bleibt die Fassung der Motive an der Drohnenzahl (`packageForDrones`: 2D bis 190, 3D ab 200, Geschichten ab 300),
+  Freischalt-Leiter und Hinweise unverändert.
+- Die Anfrage aus dem Konfigurator geht an das Formular auf der Preisseite (`/drohnenshow-preise/#anfrage`), mit Paket nur
+  beim Startpunkt, sonst Drohnenzahl, Upgrades (`extras`) und Zusammenfassung.
+- Startseiten-Teaser: das Wireframe zeigt keine Paketknöpfe mehr, der Regler ist neutral (nur CSS,
+  `configurator-teaser.css`); Ablauf und Bühne unverändert.
+- Offen: Die Playwright-Specs `tests/show-configurator.spec.ts`, `logo-show-budget.spec.ts`, `show-physics.spec.ts` und
+  `i18n.spec.ts` prüfen noch die alte Paketwahl bzw. den Leistungsvergleich und müssen nachgezogen werden.
+
+### Runde 5: Art der Show, ruhiger Einstieg, Katalogmotive mit der Drohnenzahl (18.11.2026)
+
+Marcs Rückmeldung zur Preisseite: Einstieg zu voll; neben der Drohnenzahl soll die Art der Show (2D, 3D, 3D mit
+Storytelling) die zweite Hauptgröße sein; die FlyingStars-Katalogmotive reagierten nicht auf die Drohnenzahl.
+
+**Einstieg.** Kopf (Kicker, H1, Einleitung, Eckdaten) steht mit deutlich mehr Abstand über dem Werkzeug
+(`--cfg-head-gap`, PricingPage.astro). Links nur die Eingaben: Anlass, Art der Show, Drohnen, Text/Logo, darunter die
+Upgrades als eingeklappte Zeile mit Zähler („2 gewählt“; `grid-template-rows` 0fr → 1fr, geschlossen `inert`). Rechts
+die Ergebnis-Spalte `.cfg-out`: Vorschau, darunter die Preis-Box als ruhige Zeile (Name, Preis, Art · Drohnen ·
+Showzeit, Anfrage-Knopf), darunter „Immer dabei“ in vier Spalten. Die Preis-Box konnte unter den Eingaben bei
+1440 × 900 nicht mehr im ersten Bildschirm stehen (gemessen: Oberkante 1128 px), unter der Vorschau steht sie bei
+781 px. Die Bühnenhöhe lässt dafür Platz (`calc(100svh - 12.9vw - 20.75rem)`). Handy: `.cfg-out` ist `display: contents`,
+Reihenfolge Vorschau (klebt), Eingaben, Preis-Box, Immer dabei, Einleitung; die Preisleiste unten bleibt.
+
+**Art der Show** (`SHOW_ARTS`, `ART_TIER`, `artMin`, `showArtPrice` in content/show-packages.ts). Drei Segmente mit
+gleitendem Rahmen, ohne Paketnamen; darunter ein Satz aus Moritz' Paketbeschreibungen samt Musik. Die Art bestimmt die
+Fassung der Motive (2D = SPARK-Fassung flach, 3D = HORIZON als Körper mit Schwenk, Storytelling = ODYSSEY in Akten) über
+den ganzen Regler; ein Wechsel startet die Folge von vorn, weil ab 3D die räumlichen Motive zuerst laufen. Freischalten
+(`unlockAt(m, drones, tier)`) gilt je Art. Mindestzahl wie das Paket, das die Art einführt: 2D 100, 3D 200, Storytelling
+300. Darunter hält der Regler an, die Spur ist dort gedämpft, und ein Hinweis ersetzt kurz die Skala („3D-Show mit
+Storytelling ab 300 Drohnen“).
+
+Preise, hergeleitet aus Moritz' Text: 2D = Preis je Drohnenzahl (`individualPrice`; 100 = 7.900, 300 = 25.700, 500 =
+45.300 €). 3D = derselbe Preis ab 200 (HORIZON 200 = 15.900 € = Preis je Drohnenzahl bei 200, also kein 3D-Aufpreis).
+Storytelling = ODYSSEY: 300 = 34.900 €; darüber der ODYSSEY-Aufpreis aus FlyingStars' Vercel-Referenz (+9.900 € je
+angefangene 100 Drohnen, `priceFor('ODYSSEY')`), den Moritz' Text nicht nennt. Damit erklärt sich die Lücke ODYSSEY
+34.900 € gegen „300 Drohnen ab 25.700 €“ als Storytelling-Aufpreis (9.200 € bei 300), und jedes feste Paket kostet genau
+so viel wie dieselbe Art mit derselben Drohnenzahl im individuellen Paket (Wächter scripts/individual-price.test.mjs).
+Musik: 2D mit GEMA-freier oder bei Anmeldung lizenzierter Musik, ab 3D synchron zur Wunschmusik, beides inklusive.
+Pakete setzen beim Anpassen Drohnenzahl und Art; jede Änderung, auch der Art, macht „Individuelles Paket“. Direktlink
+`?art=2d|3d|story`. Die Anfrage trägt „Art der Show: …“ in der Zusammenfassung.
+
+Offene Preisfragen an Moritz: (1) Storytelling über 300 Drohnen: gilt +9.900 € je angefangene 100 Drohnen aus der
+Vercel-Referenz? (2) 3D unter 200 und Storytelling unter 300 Drohnen: möglich, zu welchem Preis? (3) 2D mit 200+
+Drohnen: wirklich derselbe Preis wie 3D? (4) Wunschmusik synchron bei einer 2D-Show: Aufpreis oder inklusive?
+(5) Zwischenstufen 110–190 Drohnen: der Aufpreis (+900 € je 10 bis 150, dann +700 €) ist ein Platzhalter.
+(6) Sind HORIZON-Leistungen (Workshop, Videovorschau, komplexe Genehmigungen) bei jeder individuellen 3D-Show dabei?
+
+**Katalogmotive** (scenes/catalog-resample.js, Wächter scripts/catalog-resample.test.mjs). Vorher stand jedes
+Katalogmotiv mit den Punkten seiner Katalogvariante auf der Bühne, alle weiteren Drohnen warteten dunkel; mehr Drohnen
+änderten nichts. Jetzt wird jede Variante auf die gewählte Drohnenzahl abgetastet: Linien werden aus den Punkten
+zurückgewonnen (Relative-Neighbourhood-Graph mit Reichweitengrenze, damit Augen nicht mit dem Umriss verbunden werden),
+neue Drohnen kommen erst auf die Außenkontur, dann auf Binnenlinien (Gewicht 0,72), Einzelheiten (bis vier Punkte)
+wachsen als kleiner Lichtring, und bei großen geschlossenen Innenflächen (≥ 16 % der Silhouette) kommt ab dreifacher
+Liniendichte eine gedimmte Rasterfüllung dazu. Ohne Füllung werden die Linien weiter verdichtet (eine echte Show mit
+mehr Drohnen fliegt das Bild größer; auf der Bühne steht es gleich groß mit kleineren Lichtern). Katalogpunkte behalten
+Platz und Index (Bewegungsgruppen, Aktionen in catalog-actions.js), neue Drohnen folgen ihren Eltern (`derive`).
+Mindestzahl je Motiv unverändert (Katalogvariante). Rechenzeit: Analyse einmal je Variante (Median 0,5 ms), Abtastung je
+Drohnenzahl im Median 0,1 ms; beim Reglerziehen mit 4× CPU-Drossel bleibt die Bildzeit bei 17 ms, der Neuaufbau nach
+dem Loslassen liegt wie vorher bei rund 300 ms.
+
+Tests: tests/show-configurator.spec.ts neu geschnitten (Tests der Paketknöpfe, des Bereichswechsels, der Paketfarben und
+des Paketrahmens entfernt, sieben Tests für den neuen Ablauf), logo-show-budget.spec.ts auf „2D-Show, Regler auf 100“
+umgestellt.
+
+### Runde 6: Aufbau wie vor Runde 5, Show-Art als Pills, Verdichtung bis 200, Leistung (18.11.2026)
+
+**Aufbau.** Marc: „Keep the main logic and the main structure … exactly the same as it was before.“ Die Ergebnis-Spalte aus
+Runde 5 ist zurückgenommen: Vorschau rechts (klebend), links das Bedienfeld mit der Paket-/Preis-Box wie vor Runde 5.
+Geblieben sind nur: „Immer dabei“ unter der Paket-/Preis-Box, Upgrades eingeklappt, der größere Abstand Seitenkopf →
+Konfigurator (ab Desktop `clamp(var(--space-14), 6.5vw, var(--space-24))`, bei 1440 ≈ 94 px; die einzige bewusste Abweichung
+von `--head-gap-content`, eingetragen in docs/DESIGN.md). Die Bühne passt mit Steuerleiste auch in 1280 × 720.
+
+**Art der Show** als dieselben Pills wie der Anlass (`.chips-quiet`), „2D · 3D · 3D+“. Darunter je Art drei Häkchen aus
+Moritz' Paketbeschreibungen (`preise.artItem.*`); die drei Listen liegen in derselben Rasterzelle und blenden per `opacity`
+über (CSS über `:has`, keine Höhenänderung). Preislogik und Mindestzahlen wie in Runde 5.
+
+**Upgrades:** Beschriftung wie die übrigen Felder (Label, Zähler, Pfeil), keine Linien; Aufklappen über
+`grid-template-rows`.
+
+**Katalogmotive:** verdichtet nur bis 200 Drohnen (`DENSE_MAX` in scenes/catalog-resample.js); darüber behält das Motiv
+seine 200er-Gestalt, weitere Drohnen bleiben dunkel in Reserve.
+
+**Leistung** (Preisseite bedienen, 1440 × 900, Pixeldichte 2, Median aus 3; vorher = 25d5f80, abwechselnd gemessen):
+- Regler auf 1000: die optimale Zuordnung lief über alle 1000 Drohnen (kubisch), 2,2 s am Stück bei 4×. Jetzt bis 128 Drohnen
+  optimal, darüber Blöcke von 48 in Hilbert-Reihenfolge (show-field.js, `assignScalable`; Wege 0–7 % länger als optimal,
+  scripts/show-assign.test.mjs).
+- 3D+ (Silvester): die Jahreszahl setzte der Textplaner am Stück (513 ms bei 4×). Jetzt im Worker
+  (`textFormationAsync`, text-worker.js) für Jahreszahl, „125“, Jubiläumszahl, eigenen Text und Schriftzüge.
+- Nach jedem Wechsel der Drohnenzahl wandert die Lichtgröße in Viertelpixel-Schritten; jeder Schritt legte für alle Farben
+  neue Sprite-Canvases an (in WebKit Bilder von 75–99 ms). Jetzt ein Sprite je Farbe in Referenzgröße, beim Zeichnen
+  skaliert.
+- Modulketten von Konfigurator und Teaser werden in Stufen ausgewertet (`importInStages`, when-near.mjs). Der Teaser rechnet die
+  Lichtlauf-Reihenfolge aller Bilder im Leerlauf vor, zeigt erst, wenn die Bühne auf 300 px herankommt, und das erste Bild
+  fliegt durch die lebendige Wolke ein (ohne optimale Zuordnung). `perf:start` damit grün, auch `nachhaltigkeit → ablauf`
+  (vorher 53 ms Long Task) und `ablauf → preise`.
+- Ergebnis Chromium 4× (vorher → nachher): Regler auf 1000 Long Task 2296 → keiner, Regler auf 200 469 → keiner, 3D+ 253 →
+  keiner; übrig ein Task von 51 ms (vorher ebenso) nach dem Loslassen des Reglers, fast ganz native Canvas-Arbeit. WebKit max:
+  Regler auf 1000 251 → 37 ms, Ziehen 60 → 26, 3D+ 93 → 20, Scrollen 40 → 28 ms.
+
+### Runde 9: Liniendichte, Logo-Parität, Preisstufen, Show-Art-Stufen, Einstieg (20.11.2026)
+
+- **Liniendichte im Automatikzustand** (Marc: „bleibt dann immer in der Mitte … von 114 auf 233“). Ursache: der Griff stand
+  auf `meta.density` der Automatik (fast immer 0,6 = Stufe 8); eine Reglerstufe ist aber eine feste Liniendichte des
+  Konverters, eine andere Skala (Cupra bei 100: automatisch 114 Drohnen, Stufe 8 = 259, Stufe 3 = 101). Jetzt steht der Griff
+  auf der gemessenen Stufe mit der Drohnenzahl der Automatik, deren untere Nachbarin höchstens so viele braucht
+  (`src/scripts/logo-density.mjs`). Beispiele: vorberechnet in `beispiele/<id>.json` unter `density[n]` mit
+  `23-logo-drohnen-konverter/tools/v10/configurator-density.mjs` (nach `configurator-examples.mjs` laufen lassen, ca. 20 min);
+  eigene Logos und geänderte Beispiele: im Hintergrund gemessen (`effectiveDensity`, 5–7 Umrechnungen, gemessen 6–7 s), der
+  Griff ist so lange blass (`aria-busy`). Die rote Zone und „kann unleserlich werden“ gelten auch im Automatikzustand.
+- **Energizer** ist aus den Beispielen entfernt, **Target** (Zielscheibe ohne Schrift, schon vorberechnet) dazu.
+- **Glättung quer zur Linie** (Spotify-Schallwellen, `src/scripts/logo-rows.mjs`): der Konverter setzt Konturpunkte auf die
+  Pixeltreppe; geglättet wird nur senkrecht zur Linie bei Punkten mit zwei Nachbarn in einer Flucht (höchstens 0,3
+  Punktabstände). Spotify p90 0,093 → 0,009 Punktabstände; gilt für vorberechnete, live gerechnete und Kundenlogos.
+- **Logo-Modus und Show zeigen dieselbe Formation** (Shell): die Punkte waren gleich, aber der Logo-Modus zoomte das Logo unter
+  die Hinweiskarte. `src/scripts/logo-stage.mjs` legt es in die freie Fläche über Karte und Minimap; „Dieses Logo in der
+  Show verwenden“ rundet auf die nächste Preisstufe auf, nie unter den Bedarf.
+- **Show-Art**: Wechsel auf eine kleinere Art setzt deren Einstiegszahl (2D 100, 3D 200) mit Hinweis „2D-Show ab 100
+  Drohnen“. Einstufung 3D/3D+ aus `stufen.js` (`byStufe` in content/show-configurator.js): je Anlass 2D/3D/3D+ (gesamt):
+  Silvester 17/13/19, Marketing 16/13/18, Jubiläum 24/10/17, Stadtfest 24/7/15, Hochzeit 18/7/13, Kultur 16/12/16.
+  `scripts/show-unlock.test.mjs` prüft noch das Modell vor Runde 5 (ODYSSEY ⊇ HORIZON ⊇ SPARK, Pakete nach Drohnenzahl) und
+  muss auf die Show-Art umgestellt werden.
+- **Nachtrag Einstufung**: Fußball und Kopfsprung (Stufe 3D+, Szenen aus `scenes/catalog-3d/sport.js`) spielen ihre einzelne
+  3D-Szene in 3D+ als eigenes Motiv „Torschuss“/„Sprung“ direkt vor der Geschichte (`EIGENE_3DPLUS_SZENE`). Direktlinks auf
+  ein Motiv, das in der verlinkten Art nicht spielt, wechseln auf die nächste Art, in der es spielt (erst größer, dann
+  kleiner; `artForMotif`), mit Hinweis „Fußball gibt es als 3D+-Show“; ohne `?anlass` öffnet der Anlass des Motivs.
+  `scripts/show-counts.test.mjs`: der Golfcaddy-Test ist geteilt in Räder (2D, 100–350) und Reserve (Atom, 3D+, 600–1000).
+  Lichterbaum: in 3D und 3D+ faltet sich die Flocke räumlich auf und wird zum Baum (`snowTree3d`, `snowTreeStory`,
+  scenes/schnee.js). `scripts/show-geometry.test.mjs` prüft die Fassungen je Stufe statt „jedes Motiv hat ODYSSEY“.
+  Alle zwölf 3D+-Motive mit eigener 3D-Szene stehen in 3D+ als eigenes Motiv vor ihrer Geschichte (Namen sind
+  akomo-Entwürfe: Kolibri im Flug, Delfinsprung, Drachenflug, Falterflug, Blütentanz, Gondelrunde, Pirouette, Herztunnel,
+  Vorhang auf, Lichtsterne). Stadtfest: Drache vor Delfin, sonst zwei Wolken direkt hintereinander. Schlösser und der
+  Hinweis an der Spur nennen die Schwelle als Preisstufe (3D+: 450 → 500). `scripts/show-unlock.test.mjs` prüft je Art;
+  offen an Marc: in 3D schaltet bei Jubiläum, Stadtfest, Hochzeit und Kultur mehr Drohnen nichts mehr frei (alle späteren
+  Motive sind 3D+). Der Startseiten-Teaser nimmt für Herz bei 200 Drohnen die 3D-Szene (`of`), show-teaser.js.
+- **„Eure Show“ statt „Individuelles Paket“**, einheitlich „3D+“ (`preise.artName.story` = „3D+-Show“).
+- **Preisstufen am Regler** (Marc: „warum ein Jump von 200 auf 210“): siehe Aufbau, Punkt 3. Pfeil-/Bild-Tasten gehen eine bzw.
+  drei Stufen, Ziehen nimmt die nächste Stufe, Motivschwellen und Bedarf runden auf.
+- **Einstieg**: siehe Vorschau.
+- Geprüft (Playwright, echte Maus/Tastatur/Dateiwahl): Chromium und WebKit bei 390 und 1440 px; Messungen und Bilder unter
+  `/tmp/fs-r9/k/`.
+
+
+### Freischaltungen Runde 10 (20.11.2026)
+
+Marc: „Im Idealfall sollte es mindestens 2 freigeschaltete Motive geben“ (3D bei 250, 2D bei 150), „überrascht, wie viele
+neue Motive auf einmal möglich werden, wenn man nur auf 110 oder 120 hochschraubt“, „Einige von den 110er/120er Motiven
+könnten wir auf die 100-Drohnen-Kategorie runterbringen“.
+
+- **Stufen** (`STAGES` in `src/content/show-configurator.js`): Motive werden nur auf diesen Drohnenzahlen frei, 2D 100/150/200,
+  3D 200/250, 3D+ 300/400. Katalogmotive bündeln ihre gezählte Punktzahl auf die nächste Stufe (`catalogAb`): 113 Punkte
+  spielen ab 150, nicht ab 120. Die zweite 3D+-Sprosse ist 400 statt 450. Seit Runde 9 springt der 3D+-Regler in
+  Hunderten, also erschien 450 erst bei 500.
+- **Regel, Wächter `scripts/show-unlock.test.mjs`**: Jede Stufe, die etwas freischaltet, schaltet in jedem Anlass und jeder
+  Art mindestens zwei Motive frei. 3D 250 und 2D 150 schalten überall mindestens zwei frei. Der Wächter liest alle Anlässe
+  und Arten aus den Daten.
+- **Gesenkt auf 100** (`SPARK_AB`, am Kontaktbogen bei 100 geprüft): Roboter, Zahnräder, Sportwagen, Lkw, Sparschwein,
+  Smiley, Handschlag, Förderturm, Autoscooter, Bierkrug, Blume, Unendlich, Hochzeitstorte, Fledermäuse; Feuerwehr und
+  Strandliege auf 150. Eigene Motive auf 100: Riesenrad, Feuerwerk, Masken. Technisch zeichnen flache Katalogmotive ihre Linien auch
+  mit weniger Drohnen, als die kleinste Variante Punkte hat (`flatVariant` in `scenes/catalog.js`). Nicht gesenkt wurden
+  Motive, deren Drohnen auf jedem Katalogpunkt verankert sind (Elefant, Palme, Anker, Kind, Drehzahlmesser, Blüten,
+  Leuchtturm …: bei 100 fehlen Teile), die Fahnen (Raster mit 117 Punkten), räumliche Formationen (Kugel, Atom, Spirale:
+  jeder Katalogpunkt bleibt), die Lotusblume (zu dünn) und der Fußballer (der Kopf zerfällt). Der Wächter
+  `scripts/show-unlock-render.test.mjs` baut jedes Katalogmotiv bei seiner Schwelle und prüft, dass das Bild genau n
+  Drohnen hat und keine Ankerpunkte abgeschnitten werden.
+- **3D 250**: Marc wollte die aufwendigeren Körper nicht erst ab 250 („eher nein“). Galaxie, Atom, Pyramide, Möbius,
+  Hochzeitstorte, Wasserball und Anker spielen ab 200 und sehen am Kontaktbogen dort sauber aus. Kein Katalogmotiv mit
+  3D-Fassung braucht mehr als 200 Drohnen (das größte, der Wasserball, hat 186 Punkte). Darum schaltet 250 je Anlass zwei
+  Zugaben frei (`zugabe()`): passende 3D-Motive, die im Anlass neu sind, in 2D ab 150, in 3D+ ab 300. Silvester:
+  Cocktailglas (+ Sektkorken). Marketing: Mikrofon, Stern. Jubiläum: Sektflasche, anstoßende Gläser. Stadtfest: Mikrofon,
+  Sonne. Hochzeit: Glocke, Sektflasche. Kultur: Stern, anstoßende Gläser.
+- **3D+ ab 400**: Marketing Mondlandung + Flugzeug, Jubiläum Kopfsprung + Medaille (Schluss derselben Geschichte),
+  Stadtfest Papierflieger + Drache, Hochzeit Falter + Lotus, Kultur Tanz + Bokkenrijders, Silvester Finale + Konfettikanone.
+- **Marketing**: Reihenfolge QR-Code (Chat → QR) → Logo → Rakete → Mondlandung. Der QR-Code spielt in jeder Art, in 2D ab 150 (Marc: „erst ab da … wirklich brauchbar“). Bei 100 eröffnet das Logo.
+  In 2D tragen die drei Ankerquadrate das Bild und bekommen die meisten Drohnen: Jedes ist ein vollständiger Rahmen aus 24
+  Modulen mit gleichem Abstand, dazu ein gefüllter 3×3-Kern. Bei 100–110 Drohnen ist der Kern ein einzelner Punkt, sonst
+  blieben weniger als 15 Datenmodule. Die Datenmodule dazwischen sind eine gleichmäßige Auswahl der echten und dürfen
+  spärlich sein. Die goldenen Scan-Ecken kommen erst ab 150 Drohnen (3 je Ecke), ab 210 passt der ganze Code
+  (`qrSketch`/`qrFrame` in `scenes/launch.js`). Verworfen: halbe Auflösung und ausgedünnte Ankerquadrate. Beide lasen sich
+  am Bogen als loses Punkteraster.
+- **Hochzeit**: Der Antrag (Ring auf Hand) steht wieder direkt nach den Ringen und spielt ab dem Einstieg in 3D+ (300).
+  Ursache für das Verschwinden: Die Schwelle 450 erschien seit den 100er-Schritten von Runde 9 erst bei 500. Nur in 3D+,
+  weil es eine Geschichte in drei Akten ist. Bei 300 bekommt das Armband 14 % der Hand (32 Drohnen), ab 450 die 46 aus
+  dem Foto.
+- **Stadtfest**: Vorn stehen Agent Ws Wahrzeichen und Jahreszahl, dann Ballons, Riesenrad, Autoscooter, Bierkrug,
+  Cocktail, Stern, Förderturm, Reise. Danach Kind, Anker, Leuchtturm, Traktor, Berge, Wasserball und die beiden Zugaben.
+  Kolibri, Biene, Hund und Delfin spielen in 2D ab 150. Ganz am Ende (Marc: „ans Ende“, nicht streichen) stehen Elefant,
+  Hasen, Robbe, Strandliege und Palme ab 150, die Kuh mit UFO ab 200.
+- Kontaktbögen je Anlass (2D 100/150/200, 3D 200/250, 3D+ 300/400, neue Motive gold): erzeugt mit dem Werkzeug unter
+  `/tmp/fs-r10/m/tools/` (nicht im Repo).
+
+## Runde 10 · Bedienung und Bühne (20.11.2026)
+
+Marcs Rückmeldung zu Handy und Desktop, umgesetzt an der gemeinsamen Mechanik statt je Motiv.
+
+- **Einpassung (Desktop und Handy)**: Die Motive standen in der Mitte der ganzen Leinwand. Die Steuerleiste liegt aber
+  über deren unterem Rand, also rutschte jedes Bild nach unten (am Kontaktbogen von 353 Motiven bei 1440 × 900 lag das
+  Motiv im Median 15 px unter der Oberkante der Leiste). Dazu passte die Einpassung nur die Punkte ein, nicht das
+  gezeichnete Bild: Kippung und Perspektive schoben 3D-Körper weiter nach unten, und Eigenbewegung (Korken-Fontäne,
+  sich wendende Seite) lief oben aus dem Bild. Jetzt (`src/scripts/show-field.js`, additiv, der Himmel setzt nichts davon):
+  - `view()` nennt den freien Teil der Leinwand (Konfigurator: bis 8 px über der Steuerleiste; Teaser: über der
+    Paketzeile). Die Motive stehen in dessen Mitte; `frameOf()` ist die eine Projektion für `render`, `screenOf` und
+    `drones`. Verschwindet die Leiste (Logo-Anlass), rechnet die Bühne über einen ResizeObserver neu (`relayout`).
+  - `fitProjected` passt das gezeichnete Bild ein: Rahmen nach Kippung und Perspektive, vier Nachführschritte, dazu
+    Stichproben der Eigenbewegung (`motionPts`, 8 Zeitpunkte × höchstens 160 Punkte, nur ohne `fitPts`). Gerechnet wird
+    nur mit Randpunkten (`edgePts`).
+  - Auf schmalen Bühnen (< 600 px) darf das Bild 92 % statt 83 % der Breite nutzen, auf hohen Bühnen ein hohes Motiv
+    die freie Höhe (bis 90 %).
+  - Ergebnis am Kontaktbogen (alle Motive aller Anlässe in 2D 300 / 3D 1000 / 3D+ 1000, reduzierte Bewegung): 1440 × 900
+    Median 39 px frei oben, 42 px über der Leiste (vorher 32 / −15); iPhone 390 × 844 Median 43 / 45. Übrig sind
+    Fälle der Szenen: Kopfsprung (`fitPts` ohne das Abtauchen), schwacher Sternenkranz ums Schmuckkästchen, Zahnräder
+    3 px über der Leiste.
+  - Kosten: `show()` mit 50 Bildern × 1000 Punkten 2,6 → 5,8 ms, mit Eigenbewegung in allen Bildern 4,2 → 12,2 ms; bei
+    4× gedrosselter CPU keine Long Tasks beim Laden und bei Anlasswechseln.
+- **Bühne am Handy größer**: 50 % der Sichthöhe statt 42 % (niedrige Handys 44 statt 36 %), Variable `--cfg-stage-h`
+  trägt die Höhe auch in den Fokus-Abstand der Bedienung.
+- **Steuerleiste am Handy** (`--compact`, bis 640 px): keine Spur, keine Lichtpunkte gesperrter Motive, kein Hinweis.
+  Pause, ‹, ›, Tempo bleiben an ihren Plätzen, die Leiste bleibt so breit wie vorher (die Spur hält unsichtbar den Platz).
+- **Freischalt-Meldung**: nur die Zahl, „1 neues Motiv freigeschaltet“ / „3 neue Motive freigeschaltet“ (EN „… new
+  motif(s) unlocked“, NL „… nieuw(e) beeld(en) beschikbaar“), `unlockNote` in `show-tempo.js`.
+- **Startseiten-Teaser**: dieselbe Einpassung (`view` über der Paketzeile, `fitProjected`).
+- Wächter: `scripts/show-fit.test.mjs` (Einpassung an fünf Bühnengrößen und vier Formen, Eigenbewegung, unveränderter
+  Himmel), `src/scripts/spelling-3d-plus.test.mjs` (Namen ohne Bindestrich, keine Drohnenzahl im Titel),
+  `scripts/show-price.test.mjs` (Meldung), in `tests/show-configurator.spec.ts` vier Specs „Runde 10“ (Einstieg ohne
+  Wolke, Handy-Leiste, Preisbox-Titel, Motiv im freien Teil), alle auf dem Stand vor Runde 10 rot. Der Test-Helfer
+  `reach()` scrollt am Handy wie ein Mensch in den Streifen zwischen Bühne und Preisleiste, bevor er klickt.
+
+
+## Runde 10 · Spotify-Bänder im Logo-Modus
+
+Ursache: Schmale, gebogene Striche, die als Loch einer Fläche entstehen (Spotify-Wellen), wurden als geschlossene Kontur abgetastet, deren zwei Seiten getrennt Punkte bekamen: Innenseite dünner als Außenseite, offene oder schräge Enden, bei 200 Drohnen versprengte Punkte. Die Glättung aus Runde 9 nahm nur die Pixeltreppe quer zur Linie heraus.
+
+Änderung: `regularRibbons()` in `src/scripts/logo-rows.mjs` erkennt solche Bänder und legt dieselben Punkte neu auf ein sauberes Band (geglättete Mittellinie, konstante oder gleichmäßig verjüngte Breite, runde Enden, gleiche Abstände); `cleanRows()` = Bänder, dann die Glättung aus Runde 9. Punktzahl, Farben und Reihenfolge bleiben, damit Budget, Liniendichte und vorberechnete `density`-Werte gültig bleiben. Alle drei Wege in `logo-mode.js` nutzen `cleanRows`. Schutzregeln gegen Fehlgriffe (Sichel, Linse, Ring, Bosch-„S“, Puma-Schwanz) stehen am Code.
+
+Prüfen: `node --test src/scripts/logo-rows.test.mjs` (Unruhe-Maß über alle Logos und Stufen, Spotify live bei Dichte 4–9, Kunstformen, die unangetastet bleiben müssen).
+
+## Runde 10b · Logos mittig, Herz mit Initialen, Text-X (20.11.2026)
+
+- **Logos im Logo-Modus mittig** (Marc: „sehr nah am oberen Rand, zu viel White Space nach unten“). Ursache: `logoFrame`
+  verschob das Logo über einen unsichtbaren Hilfspunkt, gerechnet mit der Bühnen-Abbildung vor Runde 10, und die Minimap
+  rechts unten kürzte das Band auch dann, wenn das Logo gar nicht über ihr stand. Jetzt gibt `logoFrame`
+  (`logo-stage.mjs`) nur das Band an (`area`, Anteile der Bühne, Abdeckungen mit Breite), und die Bühne setzt das Logo
+  exakt mittig (`placeInArea` in `show-field.js`, gleiche Projektion wie beim Zeichnen). Überschneidet das fertige Logo eine
+  Abdeckung, gibt es drei Auswege, der größte gewinnt, mittige bei fast gleicher Größe bevorzugt: im Band darüber, so
+  verkleinert erneut mittig, oder schmaler seitlich vorbei. Gemessen über alle 15 Beispiel-Logos: 1440 × 900 vorher bis
+  71 px Unterschied zwischen Luft oben und unten (z. B. 26 / 90), jetzt mittig; 390 × 844 stieß Shell vorher oben an.
+  Wächter: `src/scripts/logo-stage.test.mjs` misst auf der echten Bühne, Spec „Runde 10b: im Logo-Modus …“.
+- **Hochzeit „Herz mit Initialen“**: kein Katalogmotiv mehr, sondern derselbe Weg wie der eigene Text im Stil Initialen
+  (`textSPARK`, Standard „A & T“, nur 2D wie zuvor, `flat`). Ab 150 Drohnen berührte der Schwung des A die Herzlinie;
+  `intoFrame` in `scenes/text.js` setzt Initialen im Herz kleiner und höher (gilt auch für den eigenen Text). Wächter:
+  `scripts/initials-heart.test.mjs` (jeder Buchstabenpunkt im Herz, Abstand zur Linie, 100–300 Drohnen).
+- **Text-X**: `#cfg-text-clear` im Feld rechts, gleiche Zeichnung wie das Logo-X, nur mit Text sichtbar, „Text entfernen“
+  (DE/EN/NL); ein Klick leert sofort und lässt den Fokus im Feld.
+
+
+## Große Motive (Runde 11, 20./21.11.2026)
+
+Marc: „für ALLE Anlässe für jede 100er Steigerungsstufe mindestens 2 Motive … sonst checkt man den Mehrwert von mehr Drohnen nicht.“ Qualitätsmaßstab: 3D-Fußballer, 3D-Fahrzeuge, Baumstern → 3D-Stern mit Übergang.
+
+- **Stufen:** `STAGES` in `src/content/show-configurator.js`: 2D 100/150/200/300, 3D 200/250/300–1000, 3D+ 300–1000 in Hunderten. Ab 400 wird 2D automatisch 3D (`TWO_D_LIMIT`).
+- **Nachladen:** Jedes große Motiv liegt in `src/scripts/scenes/gross/<motiv>.js` und wird über `gross/index.js` per `import()` erst geladen, wenn der Konfigurator es baut. Nie statisch importieren (Wächter `scripts/gross-lazy.test.mjs`). Einstufung 3D/3D+ zusätzlich in `scenes/catalog-3d/stufen.js`.
+- **Auswahl:** Marcs Freigabe von 40 Kandidaten plus Countdown steht im Hub unter `freelance/clients/flyingstars/25-motiv-shortlist-2026-11-20/marc-auswahl.md`.
+- **Erste Welle:** Countdown (Winter 900, Steigerung der Uhr), Adventskranz (Winter 300, auch 2D), Satellit (Marketing 700, nach Rakete/Mondlandung), Tintenfisch (Stadtfest 400, nach dem Delfin), Erster Tanz (Hochzeit 500, nach dem Antrag). Je Motiv ein Wächter `scripts/<motiv>.test.mjs`.
+- **Offen:** Stufen mit nur einem neuen Motiv stehen als `AUFBAU` in `scripts/show-unlock.test.mjs`; die Liste muss mit jeder Welle kürzer werden. Die meisten Stufen von 500 bis 1000 sind in den meisten Anlässen noch leer.
+- **Welle 2 (21.11.2026):** Marcs Urteil zu Welle 1: Satellit und Krake sind die Referenz („beautiful, amazing“); Countdown und Adventskranz mit deutlich weniger Drohnen (Countdown jetzt ab 400, Adventskranz 200/250/300), Krake ohne Korallen, aufsteigender 3D-Drache neu (östlicher Drache in Windungen). Neu: Schlitten 500, Polarlicht 800, Eisläuferpaar 700, Fest auf dem Marktplatz 700 (Winter und Stadtfest), Förderband 500, Robotergreifer 800, Radrennen 500 (Jubiläum und Stadtfest), Firmensitz 700, Werkhalle wird Campus 1000, Schallfeld 900 (Kultur und Stadtfest), Pralinenschachtel 600, Blütenspalier 700, Töpferscheibe 500, Orgel 600 (Steigerung der Harfe). Je Anlass 3–4 Motive ab 500. Regel aus Marcs Feedback: Schwelle = kleinste Drohnenzahl, bei der das Motiv mit lockerer Linie gut liest; mehr Drohnen bringen Teile, nicht Dichte; 3D = Objekt mit eigener Bewegung, 3D+ = Geschichte mit Höhepunkt.
+- **Startseite** (`src/scripts/himmel/folge.js`): höchstens 400 Drohnen je Stück (Wächter `scripts/himmel-folge-drohnen.test.mjs`); dabei Baumstern-Geschichte, Krake, Countdown, Drachenkopf.
+
+## Runde 12 · Beispiel-Logos (21.11.2026)
+
+Marc: „bei Bremen und Berlin die Wappenform rausnehmen … Bremen soll so nice aussehen wie im normalen Konfigurator. Und bei Ford bitte nur den Schriftzug, ohne umliegendes Oval. Und bei Rewe ist der Schriftzug einfach nicht ganz korrekt. Die Linien sind nicht gerade und die Ecken nicht rund genug. VW sieht scheiße aus, bitte raus. Spotify ist IMMER NOCH broken.“
+
+- **Berlin**: nur der Bär aus `DEU_Berlin_COA.svg`, ohne Schild. Zunge, Krallen, Zähne und Ohr sind ebenfalls raus: am Himmel waren das Punktklumpen am Kopf und an den Tatzen. Der Bär ist schwarz, am Himmel weiß. Bei 200 Drohnen 199, bei 100 Drohnen 159.
+- **Bremen** (in Runde 14 ersetzt durch den Stadtfest-Schlüssel, siehe unten): eigene vereinfachte Zeichnung des Schlüssels, nach dem Katalogmotiv Bremer Schlüssel (`scenes/wahrzeichen.js`, `KEY`, dieselben Maße): Schaft, Bart als 2×2-Raster, Reide mit vier Kreisen und nach innen gewölbten Seiten, ohne Krone und Schild. Die Striche sind dünn (11 Einheiten auf 800), damit der Konverter sie als Einzellinien zeichnet wie der Katalog; mit dicken Strichen zeichnet er Doppelkonturen und Löcher. Dunkles Schiefergrau, damit die Minimap lesbar ist; am Himmel weiß. 100 → 98, 200 → 194 Drohnen. Werkzeug: `/tmp/fs-r12/logos/tools/key.py` (nicht im Repo; die Geometrie steht im SVG).
+- **Ford**: nur der Schriftzug (`path8` aus `Ford_logo_flat.svg`) in Ford-Blau `#00095b`, Ausschnitt auf den Schriftzug. Ehrlicher Befund: ein Schreibschriftzug allein braucht viele Drohnen, weil der Konverter den Punktabstand nach den dünnsten Haarstrichen richtet. Automatik: 100–120 → 250 (Lesbarkeit leidet, „ord“ zerfällt), 130–150 → 376, 160–190 → 478, 200 → 594. Eine kräftigere Fassung (Striche +0,8 Einheiten je Seite) braucht bei 200 nur 424, zerfällt bei 100 aber völlig und verändert den Schriftzug; verworfen.
+- **REWE**: Ursache war die Quelle im Zusammenspiel mit dem Konverter, nicht die Glättung. Die Schlitze im E (20,5 Einheiten) und die Punze im R sind schmaler als zwei Punktabstände; der Konverter legte die Kontur dort schräg (die Unterkante des mittleren E-Arms lief diagonal), die R-Punze schrumpfte auf einen Punkt, und an jeder Ecke stand eine Drohne genau auf der Ecke. `rewe.svg` ist jetzt für den Himmel vorbereitet: R und W aus `Logo_REWE.svg` mit Strichen je Seite 3 Einheiten schmaler und Ecken r ≈ 8 (Rastern mit 2,25 px/Einheit, Erosion/Dilatation mit Kreisscheibe, Potrace), R-Außenecken und W-Oberecken r = 20; die beiden E als eigene Pfade mit Eckradien je Ecke (außen links r = 20, Armenden r = 12, Innenecken r = 3). Die Arme stehen in den Drohnen jetzt waagrecht, die R-Punze ist ein Ring, die Ecken links sind sichtbar rund. 221 Drohnen bei 200 (vorher 203).
+- **Volkswagen**: aus `LOGO_EXAMPLES`, `CUSTOMER_EXAMPLES`, `sizes.json`, `rasters-index.json` und den Dateien entfernt; das Kundenlogo in der Logo-Leiste (`public/brand/logos/kunde-volkswagen-weiss.svg`) bleibt.
+- **Spotify**, zwei Ursachen, beide noch sichtbar:
+  1. Liniendichte 0–3 (der Griff steht in der Automatik auf 4–6, ein, zwei Schritte nach links genügen): Der Punktabstand wird größer als die Breite der Wellen. `regularRibbons` (Runde 10) greift erst ab 0,9 Punktabständen Breite, also legte der Konverter beide Seiten jeder Welle mit 0,5–0,7 Punktabständen nebeneinander, am Himmel ein Punktgitter. Neu: `thinStrokes()` in `logo-rows.mjs` (Teil von `cleanRows`) legt jede geschlossene Kontur, die schmaler ist als ihr Punktabstand, lang genug und höchstens 150° gebogen, als eine Reihe auf ihre Mittellinie, im Punktabstand der Kontur. Die überzähligen Punkte fallen weg (zwei Drohnen stünden sonst näher als ihr Abstand); die Formation braucht dann weniger Drohnen (Stufe 2: 67 → 47). `splitLoops()` trennt Konturen, die der Konverter bei grobem Abstand ohne erkennbaren Sprung hintereinander ausgibt. Ergebnis: Stufen 1–3 zeigen drei Bögen im Kreis. Stufe 0 bleibt unruhig (eine Welle liegt zu nah am Kreis), sie ist der rote Risikobereich mit Hinweis. In keiner vorberechneten Fassung eines Beispiels greift `thinStrokes` (Wächter).
+  2. Vereinfachte Fassungen für ein kleineres Show-Budget (`strict`, genutzt, wenn in der Show weniger Drohnen gewählt sind als das Logo braucht): Mit `part: 'auto'` nahm der Konverter dort das ganze Logo, Kreis und Schriftzug „Spotify“, weil es vereinfacht hineinpasste (die Automatik zeigt nur die Bildmarke). `configurator-examples.mjs` rechnet `strict` jetzt mit dem Logoteil der Automatik (`part: 'mark'`, wenn die Automatik die Bildmarke nahm). **Offen (nicht in meiner Dateihoheit):** der Live-Weg für bearbeitete oder hochgeladene Logos in `show-configurator.js` (`showLogoPoints`, `mod.logoSession(source.file, { ...options, flex: "strict", hardMax: n, density: undefined })`) hat dasselbe Verhalten; dort fehlt `part: lastLogoPts?.meta?.part === "mark" ? "mark" : "auto"`.
+- **Werkzeuge** (Ordner 23): `configurator-examples.mjs` nimmt die Liste aus `src/scripts/logo-examples.mjs` (Shell/Target sind nicht mehr hart verdrahtet) und gibt das SVG als Text in den Browser. Vorher holte es die Datei per `fetch` vom Fixture-Server 4391, der ein anderer Checkout (`flyingstars-poc`) ist: neue Quellen wären mit dessen alter Datei unter dem neuen Hash gerastert worden. Dasselbe in `configurator-manual-rasters.mjs` (dazu `ONLY=`). Lauf: `ONLY=… node tools/v10/configurator-examples.mjs <site>`, dann `configurator-manual-rasters.mjs`, dann `configurator-density.mjs <site> http://127.0.0.1:4600 <ids>`. Rasterzwischenstände anderer Zuschnitte (Spotify-Bildmarke für `strict`) sind aus dem Cache gelöscht, sonst wüchse `spotify.raster.json` von 6 auf 18 MB.
+- **Dichte** neu gemessen für Ford, REWE, Berlin, Bremen, Spotify. Die übrigen Beispiele nicht: `thinStrokes` ändert keine ihrer vorberechneten Fassungen; bei Handstufen kann es nur Zählungen unterhalb der gemessenen Stufe senken, das hält die Regel „ein Schritt nach unten braucht nie mehr Drohnen“ ein.
+- Prüfen: `node --test src/scripts/logo-*.test.mjs` (neu: Spotify live bei Stufe 1–3 je eine Reihe, `strict` nur Bildmarke, keine schmalen Striche in vorberechneten Fassungen, synthetische Bögen, `splitLoops`, REWE mit Punze, Bremen/Berlin ohne Schild, VW raus). Der Test „hochgeladenes Wappen bremen: Automatik gröber als Stufe 0“ ist ohne Beispiel: kein Beispiel hat diesen Fall mehr (geprüft bei 100 für Nieheim, Lamborghini, DHL, Firefox); die Suche deckt der synthetische Arsenal-Test. Prüfbilder: `/tmp/fs-r12/logos/`.
+
+## Runde 14 (21.11.2026) · Logo-Hinweis nacheinander, REWE raus
+
+- **Hinweis, dann Ablagefläche** (Marc: „mega awkward, dass beides gleichzeitig angezeigt wird“, besonders am Handy): Im Logo-Modus steht zuerst nur der Hinweis zum Algorithmus mit „Verstanden“ (`.is-notice`, Ablage-Zeichen, „Euer Logo hier reinziehen“ und Dateitypen ausgeblendet). Nach „Verstanden“ bleibt die Ablagefläche stehen (`.is-await`, Schleier wie die Einladung), bis ein eigenes Logo geladen ist; Beispiel-Logos zählen nicht. **Ersetzt in Runde 20 (22.11.2026):** Beispiele zählen wie ein eigenes Logo, der Schleier steht nur ohne gewähltes Logo (siehe unten). Ein Klick oder Tippen auf die Fläche öffnet die Dateiauswahl. Ohne Maus (`hover: none`) lautet die Zeile „Hier tippen und euer Logo wählen“ (`showconfigurator.tapToChooseYourLogo`), denn gezogen wird dort nicht. Code: `drawNotice()` in `src/scripts/show-configurator.js`, Stile in `src/styles/show-configurator.css`.
+- **REWE als Beispiel entfernt** (Marc: „mir gefällt das ehrlich gesagt nicht, so wie es da dargestellt wird“): aus `LOGO_EXAMPLES`/`CUSTOMER_EXAMPLES`, den vorberechneten Daten (`public/media/logo-modus/beispiele/`, `sizes.json`, `rasters-index.json`) und der Kundenlogo-Folge (`public/media/logo-modus/kundenlogos.json`). Das Kundenlogo in der Logo-Leiste bleibt. Wächter: `src/scripts/logo-rows.test.mjs` (REWE darf nicht zurückkommen, ohne den Test bewusst zu ändern).
+- **Bremen = der Schlüssel aus dem Stadtfest** (Marc: Bremen im Logo-Modus „janky“, im Stadtfest „mega clean“; „Wir haben ja schon diese sehr gut funktionierende Variante des Bremer Schlüssels im Stadtfest drin. Lass uns das doch einfach nehmen.“). Ursache des Wackelns: `bremen.svg` war eine zweite, eigene Nachzeichnung, die der Logo-Konverter als Kontur abtastete (zwei Punktreihen je Strich, Punkte auf der Pixeltreppe, die Bartquadrate dadurch unruhig). Jetzt gilt eine Regel: **das Beispiel Bremen bei m Drohnen = `flat('schluessel', m)`** aus `src/scripts/scenes/wahrzeichen.js`, dieselben Punkte, Teile und Farben wie im Anlass Stadtfest (2D), also bis 199 Drohnen Raster, ab 200 Haken und gelbes Kreuz, ab 280 Mäander und gelbes Ornament. Bremen läuft nicht durch den Konverter und hat keine vorberechneten Daten mehr (`bremen.svg/.json/.raster.json` sowie die Einträge in `sizes.json` und `rasters-index.json` sind gelöscht; die übrigen Beispiele sind byte-gleich, Wächter mit Hash).
+  - Code: `src/scripts/logo-landmark.mjs` (Formation, Sitzung, Liniendichte, Minimap-Bild); Liste `LANDMARK_EXAMPLES` in `src/scripts/logo-examples.mjs` (`shape`, `max`, `apart`, Minimap-Farben); `logo-mode.js` gibt mit `exampleFile(id)` die Beispiel-Datei aus und erkennt sie in `logoSession()` wieder (ein hochgeladenes SVG mit denselben Bytes ist ein anderes Objekt und läuft durch den Konverter); `exampleFormation`, `preparedDensity` und `loadExample` rechnen Wahrzeichen direkt. `COLOURS` in `wahrzeichen.js` ist dafür exportiert, sonst ist das Stadtfest unverändert.
+  - Drohnenregler: die gewünschte Zahl bestimmt das Bild bis 300 (`max`, statt der Grenze 200 der Konverter-Beispiele; darüber kommen keine neuen Teile mehr, nur Dichte), damit zeigt der Logo-Modus bei 300 Drohnen den vollen Schlüssel wie das Stadtfest. Die knappere Show-Fassung (weniger Drohnen in der Show als empfohlen) ist der Schlüssel bei der Show-Zahl.
+  - Liniendichte: eine Stufe ist eine feste Punktdichte entlang der Linien wie beim Konverter, Stufe 8 (0,6) = 200 Drohnen, linear; das Bild ist der Stadtfest-Schlüssel bei dieser Zahl. Der Griff im Automatikzustand folgt derselben Regel wie bei den anderen Beispielen (`densityIndexFromCounts`, ein Schritt nach unten braucht nie mehr Drohnen), sofort ohne Messung.
+  - Teile entfernen: Teile sind die Teilnamen des Motivs. Ein Klick wählt Schaft, Bart, Kreise oder Bögen, ein zweiter den ganzen Schlüssel; das Ornament ist ein eigenes Element. Die übrigen Linien werden im selben Punktabstand neu abgetastet (z. B. ohne Bart bei 200: 112 Drohnen).
+  - Minimap: das Bild entsteht aus denselben Linien (volle Zeichnung, `landmarkSvg`), keine Datei.
+  - Prüfen: `node --test src/scripts/logo-landmark.test.mjs` (Punkte und Farben = Stadtfest für 100–300 über den echten Weg in `logo-mode.js`, Show-Fassung, Liniendichte, Entfernen, Minimap, Hash der übrigen Beispiele); `logo-stage.test.mjs` misst Bremen mittig bei 100/150/200/300; die alten Bremen-Prüfungen in `logo-rows.test.mjs` gelten jetzt für die Stadtfest-Punkte. Geprüft im Build (Chromium und WebKit, 1440 × 900): Stadtfest und Logo-Modus bei 100, 200 und 300 Drohnen nebeneinander, Bart anklicken und entfernen, alle wiederherstellen, Liniendichte, Minimap. Nicht geprüft: Handy, Marcs Safari 18.6.
+
+
+## Runde 14 (21.11.2026): Adventskranz dreht weniger
+
+Marc: „Es reicht, wenn er sich nur ein bisschen dreht wie alle anderen Figuren auch“. In 3D lief der Kranz wie auf einem
+Drehteller (0,32 rad/s, bei 7 s Haltezeit gut 2 rad; weil er viermal symmetrisch ist, wirkte das wie eine ganze Runde). Jetzt
+schwenkt er wie die Katalog-Körper (`catalog-3d/kit.js → turn()`): 0,32 rad hin und zurück, Periode 14 s (`SCHWENK` in
+`scenes/gross/adventskranz.js`). 3D+ behält den sanft anlaufenden Drehteller in eine Richtung, auf 40 % verkleinert (am Ende
+rund 0,5 statt 1,3 rad). Ein Hin-und-her oder Abbremsen in 3D+ schlug im Finten-Wächter an (Überschwingen der Flammen-Drohnen
+im Flug), der Drehteller in eine Richtung nicht. Gesichtet auf `/drohnenshow-preise/?anlass=silvester&motiv=adventskranz`
+in HORIZON und ODYSSEY, Chromium und WebKit, 1440 und 390 px.
+
+## Runde 20 (22.11.2026) · Logo-Modus: Klicks gescoped, Schleier nur ohne Logo
+
+Marc (Aufnahme in Safari 18.6): „Klickt man auf Verstanden, öffnet sich sofort der Datei-Upload. Es scheint irgendwie alles
+blockiert zu sein.“ Nach dem Wechsel auf Spotify oder Puma blieb die Bühne verschwommen hinter „Euer Logo hier reinziehen“,
+darunter stand in Safari noch das alte Wappen.
+
+- **Ursache 1, Klick ging tiefer:** „Verstanden“ liegt in `.cfg-drop`. Sein Handler setzte `is-await` synchron, derselbe
+  Klick stieg zur Fläche auf, deren Handler den schon geänderten Zustand sah und `file.click()` rief. Per Enter und
+  Leertaste genauso (Tastatur-Klick ist ein `click`-Ereignis).
+- **Regel, Klicks gescoped:** Die Fläche öffnet die Dateiauswahl nur für einen Klick, der auf ihr selbst begonnen hat
+  (`pointerdown` im Zustand `is-await`, nicht auf einem Bedienelement) und auf ihr endet. Bedienelemente in Hinweis und
+  Schleier (`button, a, input, select, textarea, label, [role=note]`, auch künftige) lösen nie eine Aktion der Fläche aus;
+  Tastatur-Klicks kommen ohne `pointerdown` und öffnen dort nie einen Dialog. Bewusste Wege zur Dateiauswahl: der
+  Upload-Knopf im Bedienfeld oder Klick/Tippen auf die leere Ablagefläche. Code: `drawNotice()` und die Handler darunter in
+  `src/scripts/show-configurator.js`.
+- **Ursache 2, Schleier über Beispielen:** Die Runde-14-Auslegung „Beispiel-Logos zählen nicht“ (Bedingung
+  `!(logo && !logo.example)`) legte `is-await` mit Weichzeichner und `pointer-events: auto` über genau die Vorschau, die
+  man gerade gewählt hatte.
+- **Regel, Schleier nur ohne Logo (ersetzt Runde 14):** Hinweis und Aufforderung stehen nur, solange weder Beispiel noch
+  eigenes Logo gewählt ist (`empty = logoMode && !logo`). Mit gewähltem Logo ist die Bühne frei, `.cfg-drop` hat Deckkraft 0
+  und `pointer-events: none`. Ein noch nicht bestätigter Hinweis tritt mit einem gewählten Logo ebenfalls zurück und kommt
+  mit × wieder. × bringt auch die Aufforderung zurück. Ein laufender Datei-Drag zeigt die Ablagefläche weiterhin
+  (`is-page-drag`/`is-drag`), der Upload-Knopf im Bedienfeld bleibt immer erreichbar. Das Zeigen auf den Upload-Knopf mit der
+  Maus (`is-target`, fünfzehnte Fassung) ist unverändert.
+- **Safari, stehen gebliebenes Bild:** Alle Zustände von `.cfg-drop` sind jetzt getönte Flächen ohne `backdrop-filter`
+  (0,64 statt 0,42 mit Weichzeichner, beim Ziehen über der Fläche 0,72, Hinweis unverändert 0,82). Hypothese aus der
+  Ursachenanalyse: Safari 18.6 hielt über dem animierten Canvas ein veraltetes Backdrop-Bild fest. Beispiele zeigen vor dem
+  Anflug keine lebendige Wolke mehr (`takeFile`: `showCloud()` nur ohne Beispiel); ihre Formation liegt vorberechnet bereit,
+  sie fliegen direkt aus dem alten Bild ins neue. Die Zahlen 200/350/450 in der Aufnahme sind die buchbaren Empfehlungen je
+  Liniendichte (`logoAdvice`), keine Änderung.
+- **Prüfung:** `tests/show-configurator.spec.ts`, Tests „Runde 20: …“ in allen vier Projekten (Chromium, WebKit, Pixel 7,
+  iPhone 13): „Verstanden“ per Maus, Enter und Leertaste ohne `filechooser`, danach genau einer über den Upload-Knopf; Druck
+  auf „Verstanden“ mit Loslassen auf der Fläche öffnet nichts, ein Klick auf die leere Fläche genau einen Dialog; Spotify und
+  Puma ohne Upload und nach simuliertem Drop: Schleier Deckkraft 0, `pointer-events: none`, kein `backdrop-filter`, Canvas
+  ohne Testwappen, Spotify grün, Puma weiß, Minimap = Beispieldatei; × bringt `is-await` zurück. Gegenprobe auf dem alten
+  Stand: alle sechs Desktop-Tests schlagen fehl. Gesichtet bei 1300 × 900 (Chromium, WebKit) und im iPhone-Profil (WebKit).
+  Nicht geprüft: Marcs Safari 18.6 mit Finder-Drop und Originaldatei, iOS-Simulator.

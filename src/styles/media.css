@@ -2,9 +2,20 @@
    Grenzen bleiben in em der initialen Browser-Schriftgröße; min/max-Paare behalten ihren bisherigen 1px-Abstand. */
 @custom-media --compact (max-width: 40em);
 @custom-media --mobile (max-width: 43.75em);
+/* Handy quer (Runde 6, Marc: Überschrift und Show-Bühne überlagern sich): niedrige Fenster, zusammen mit (orientation: landscape) verwendet */
+@custom-media --phone-short (max-height: 31.25em);
 @custom-media --timeline-stacked (max-width: 56.25em);
 @custom-media --nav-collapsed (max-width: 62.5em);
 @custom-media --nav-expanded (min-width: 62.5625em);
 @custom-media --grid-stacked (max-width: 68.75em);
 @custom-media --grid-expanded (min-width: 68.8125em);
 @custom-media --small-facts (max-width: 37.5em);
+/* Show-Folge der Startseite (himmel.css, schwarm.ts folgeBox): rechts neben dem Text erst, wenn dort mindestens 340 px frei
+   sind (Text 60ch + Abstand), darunter in einer eigenen Fläche unter dem Text */
+@custom-media --folge-below (max-width: 81.99em);
+@custom-media --folge-beside (min-width: 82em);
+/* Scroll-Geschichte im Blogartikel (StoryScene.astro): Text links, Szene rechts klebend auf jedem Querformat (min-aspect-ratio
+   5/4, in StoryScene direkt kombiniert) ab --story-wide; Runde 20 (Marc, 22.11.2026): auch am hohen Monitor, die frühere
+   Höhengrenze (--story-short, 1200 px) ist weg. Hochkant oder schmal klebt die Szene oben über dem Text. Gleiche Bedingung im
+   Skript der Komponente (Leselinie). */
+@custom-media --story-wide (min-width: 60em);

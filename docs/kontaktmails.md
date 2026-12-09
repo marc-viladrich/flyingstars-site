@@ -1,0 +1,41 @@
+# Kontaktmails
+
+Das Kontaktformular verschickt HTML-Mails im Stil der Seite (Freigabe Marc, 03.12.2026; Runde 2 am selben Tag). Vorlagen: `src/server/contact-mails.mjs`, Versand: `functions/api/contact.ts` → `src/server/contact-mail.ts` → `mime.mjs`/`smtp.mjs`.
+
+1. **Benachrichtigung ans Team** (deutsch, an `CONTACT_TO`, Reply-To = anfragende Person): oben Eingang in Worten („Donnerstag, 3. Dezember um 14:32 Uhr“), Name, Anlass/Datum/Ort, Knöpfe „Anfrage beantworten“ (neue Mail mit Betreff, Anrede und der Anfrage als Zitat) und „Anrufen“, Eckdaten, Nachricht, Anhänge, Sprache, Formularseite, Anfrage-Nr. (verbindet die spätere Herkunftsantwort).
+2. **Eingangsbestätigung** (DE/EN/NL in der Sprache der Anfrage, an die eingetippte Adresse, `Auto-Submitted: auto-replied`): Chopper als GIF, Text der Danke-Seite, **alles, was geschickt wurde** (Name, E-Mail, Telefon, Firma, Anlass, Datum, Ort, Show, Budget, Extras, Dateinamen, Nachricht), Videocall-Link aus `src/content/contact.json`, Referenzen. Scheitert sie, gilt die Anfrage trotzdem als gesendet.
+3. **Herkunftsantwort** der Danke-Seite ans Team (HTML wie die Teammail): Antwort mit den Bezeichnungen aus `danke.yaml` (`SOURCE_LABEL`, Test wacht), Freitext bei „Andere“, Anfrage-Nr.
+
+**Freitext in der Bestätigung (Marc, 03.12.2026):** Sie gibt alles zurück, damit klar ist, dass alles angekommen ist. Da sie an eine eingetippte Adresse geht, lässt sich darüber Text mit FlyingStars als Absender an Dritte schicken. Deshalb vor dem Livegang Turnstile einschalten (`src/turnstile.config.ts` + `TURNSTILE_SECRET`) und ein Rate-Limit für `/api/contact` setzen (Cloudflare WAF, eine Regel im Free-Tarif). Hochgeladene Dateien gehen nicht zurück, nur ihre Namen.
+
+## Darstellung
+
+- Bilder als eingebettete Teile (`cid:`), aus `public/media/mail/` per `env.ASSETS` geladen. Fehlt eines, gehen die Mails als reiner Text. Auf anderem Hosting (Hetzner) `mailImages()` durch Dateizugriff ersetzen.
+- Space Grotesk 500 eingebettet (`src/server/mail-font.mjs`, erzeugt von `scripts/mail-font.py`, 11 KB): Apple Mail, iOS, Outlook für Mac, Thunderbird, Samsung Mail. Gmail und Outlook für Windows laden grundsätzlich keine Webfonts, auch eingebettete nicht; dort Systemschrift. Alle Überschriften sind Text (Marc, Runde 2: kein Schlagzeilenbild), das Verlaufswort fällt dort auf Orange zurück.
+- Logo als Bild (`scripts/mail-logo.mjs` → `public/media/mail/logo.png` + `src/server/mail-logo.json`): Punktzeichen, darunter FLYINGSTΛRS wie im echten Logo. Das Λ (A ohne Querstrich) erzeugt `scripts/wordmark.py` aus Inter 600 nach `src/data/wordmark-lambda.json`; derselbe Pfad steht im Schriftzug des Website-Kopfs (`Logo.astro`, `.logo .lambda`).
+- Chopper-GIF: echte 5-s-Schleife der Danke-Seite (`chopper-moods.js`, happy) mit Salto, Propeller, Wedeln, sanftes Schweben; Salto 20 fps, Rest 10 fps; 420 × 312 (Anzeigegröße), 32 Farben, gifsicle `-O3 --lossy=80`: 283 KB (vorher 480 px, 64 Farben, 358 KB). Weniger Farben (24) oder 10 fps im Salto sparen mehr, zeigen aber Schlieren bzw. ruckeln. Erstes Bild ruhig (altes Outlook zeigt nur das erste Bild). Skript `chopper-gif.py` im Hub-Ordner `freelance/clients/flyingstars/36-kontaktmails-2026-12-03`.
+
+## Zustellbarkeit (Stand 03.12.2026)
+
+- SPF von flyingstars.art erlaubt Google und IONOS. DMARC `p=none`, Berichte an Brevo (`rua=mailto:rua@dmarc.brevo.com`); FlyingStars nutzt Brevo etwa einmal im Jahr für Kundeneinladungen, der Eintrag bleibt.
+- DKIM-Einträge liegen je Selektor unter `<selektor>._domainkey` und bestehen nebeneinander: Brevo hat schon `brevo1`/`brevo2`. Es fehlen Google (`google._domainkey`, Schlüssel erzeugt die Google-Admin-Konsole, Eintrag kommt zu IONOS) und IONOS (Formularmails). Ohne eigenen Schlüssel signiert Google mit seiner eigenen Domain; DMARC besteht dann nur über SPF.
+
+## Turnstile und Tests (03.12.2026)
+
+- Widget „FlyingStars Kontaktformular“ im Cloudflare-Konto hey@ (Managed, ohne Pre-Clearance, `interaction-only`, `size: flexible`, `theme: dark`), Hostnamen flyingstars.art, flyingstars-site.pages.dev, localhost. Site-Key in `src/turnstile.config.ts`, Secret in gopass `kunden/flyingstars/turnstile/TURNSTILE_SECRET` und als `TURNSTILE_SECRET` in der Pages-Preview-Umgebung; Produktion bekommt es mit dem Livegang.
+- Turnstile hält Playwright auf (Kästchen, auch nach Klick): `scripts/kontakt-e2e.mjs` läuft gegen die Preview nur noch bis zur Spam-Prüfung. Für Mailproben ruft ein Skript `contactPost()` direkt auf und verschickt die so erzeugten MIME-Nachrichten über das IONOS-Konto (Muster: Hub-Ordner 36). Für automatische Browsertests wären die Cloudflare-Testschlüssel nötig (eigene Preview-Umgebung).
+- Bestätigung nennt die Logodatei mit dem hochgeladenen Namen; intern heißen die Anhänge `logo-original.*`/`logo-preview.png`.
+
+## Herkunftsantwort im Verlauf, Blindkopie (03.12.2026)
+
+- Statt verzögerter Team-Mail (Analyse: Hub-Ordner 36, `codex-zusammenfuehrung-admin-mail.md`, 18–28 h und Zwischenspeicherung) geht die Herkunftsantwort als Antwort in den Verlauf der Team-Mail: Die Team-Mail trägt `Message-ID: <anfrage-<ref>@flyingstars.art>`, die Antwort `In-Reply-To`/`References` darauf und den Betreff `Re: <Betreff der Team-Mail>`. Den Betreff rekonstruiert der Server aus Anlass und Datum, die das Anfrageformular in `sessionStorage` (`INQUIRY_THREAD_KEY`) ablegt und die Danke-Seite mitschickt. Ohne diese Werte (ohne JavaScript, neue Sitzung) bleibt es eine eigene Mail „Quelle zur Anfrage · …“. Die Anfrage-Nr. steht in beiden Mails; darüber verknüpft auch die Claude-Pipeline.
+- `CONTACT_BCC` (auch in Produktion): Blindkopie jeder Mail an ein Postfach, nur Umschlagempfänger. Für die ersten Wochen nach dem Livegang an Marc; zum Abschalten die Variable im Pages-Projekt löschen.
+
+## Vollständige Ergänzungsmail, Vorschlagswerte, Eckdaten (03.12.2026 abends)
+
+- Mit `CONTACT_SIGNING_KEY` (gopass `kunden/flyingstars/kontaktformular/CONTACT_SIGNING_KEY`, Preview gesetzt) gibt der Endpoint bei einer angenommenen Anfrage `followUp: {data, at, sig}` zurück: die Daten der Team-Mail als JSON und eine HMAC-SHA-256-Signatur über `ref.at.data`. Das Formular legt sie in `sessionStorage` (`INQUIRY_FOLLOWUP_KEY`), die Danke-Seite schickt sie mit der Herkunftsantwort zurück. Ist die Signatur gültig, höchstens 24 h alt und der Bezug gleich, geht die **vollständige Team-Mail** noch einmal raus, als „Re: …“ im selben Verlauf, mit Zeile „Herkunft“ und der Antwort in einem Kasten ganz oben (Mailprogramme blenden im Verlauf wiederholten Text unter „See More“ aus; was oben steht und neu ist, bleibt sichtbar); Dateien hängen nur an der ersten Mail. Sonst die kurze Herkunftsmail. Server speichert nichts; die Signatur verhindert veränderte Angaben und Versand an Turnstile vorbei. Datenschutztext DE/EN/NL nennt den Sitzungsspeicher.
+- Leere Drohnen-/Budgetfelder: Die Mails nennen die Vorschläge des Formulars (`artMin`, `showBudget`), gekennzeichnet „(Richtwert)“ (EN „indicative“, NL „indicatief“).
+- Team-Mail: Sprache und Formularseite (als Link) stehen in den Eckdaten, nicht mehr im Fuß. Extra `film` heißt „Foto & Video“ wie im Konfigurator.
+
+
+**03.12.2026 abends:** Turnstile lädt und prüft erst beim Absenden (`getToken`), nicht mehr beim Öffnen von Schritt 2. Grund: Die Prüfung blockierte in WebKit/Safari den Hauptthread bis zu 1,45 s, der Himmel über dem Formular ruckelte genau beim Schrittwechsel (gemessen ohne Turnstile: längster Frame 39 ms). Datenschutztext DE/EN/NL angepasst.

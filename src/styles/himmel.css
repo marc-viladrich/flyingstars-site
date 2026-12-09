@@ -1,0 +1,132 @@
+/* Himmel: Schwarm, Punktübergänge zwischen Sections und die Schriftstärke der Verlaufsworte (docs/himmel.md).
+   Den Schwarm fügt src/scripts/himmel/schwarm.ts ein; die Regeln dafür greifen an eingefügten Elementen, das Himmelsfenster
+   des Formulars steht dagegen schon im HTML. */
+
+/* ---------- Schwarm ---------- */
+/* Ebene in Seitenkoordinaten: scrollt mit dem Inhalt, stehende Bilder brauchen kein JavaScript */
+.hm-layer { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 5; pointer-events: none; }
+.hm-layer canvas { position: absolute; display: block; }
+.hm-layer canvas[hidden] { display: none; }
+
+/* Show-Folge bei #warum-drohnen (folge.js): eigenes Canvas, sichtbar erst, wenn der Schwarm übergeben hat */
+.hm-layer canvas.hm-folge { visibility: hidden; }
+/* Auf schmalen Bildschirmen spielt die Folge in einer eigenen Fläche unter dem Text. Die Höhe steht von Anfang an fest
+   (Klasse reveal bzw. motion-paused setzt das Inline-Skript im Kopf vor dem ersten Bild), darum springt nichts; ohne
+   JavaScript bleibt die Fläche weg. */
+/* Platz für Stationen des Schwarms: Die Section-ID ist der Stationsvertrag (schwarm.ts, plan()), darum greifen diese Regeln
+   an IDs; scripts/himmel-stationen.test.mjs prüft, dass jede ID hier eine Station mit passender Bühne in DE/EN/NL ist.
+   Runde 5: Breit füllt die Show-Folge die Höhe der Section; oben steht dafür weniger Leerraum (Marc, 18.11.2026) */
+@media (--folge-beside) { html:is(.reveal, .motion-paused) #warum-drohnen { padding-top: clamp(5rem, 6vw, 6.5rem); } }
+/* Gestapelt: Höhe aus der Spaltenbreite (3 : 2), damit die Formation die Spalte füllt statt in einer festen Höhe klein zu
+   bleiben (Marc, Runde 9: „auf Tablet … viel zu klein“; vorher höchstens 20rem, bei 820 px rund 300 px breit). Gleiche Regel
+   wie die Bühne der Indoor-Reihe (Sustainability.astro); Wächter scripts/stacked-stages.test.mjs */
+@media (--folge-below) {
+  html:is(.reveal, .motion-paused) #warum-drohnen::after { content: ''; display: block; width: 100%; aspect-ratio: 3 / 2; min-height: 14rem; max-height: 32rem; }
+}
+
+/* Referenzen: Luft über dem Kopf für die Maske der Bokkenrijders (Marc, 18.11.: „größer“), nur wo der Schwarm sie zeigt
+   (ab 900 px, mit JavaScript; die Klasse setzt das Inline-Skript im Kopf vor dem ersten Bild, darum springt nichts) */
+@media (min-width: 56.25em) {
+  html:is(.reveal, .motion-paused) #projekte { padding-top: calc(var(--section) + 6rem); }
+}
+
+/* Platz im Seitenfluss: nur auf schmalen Bildschirmen oder in vollen Sections, über der Überschrift */
+.hm-own { display: none; }
+.hm-gap-on .hm-own-head { display: block; width: 100%; height: 13rem; margin-bottom: var(--space-4); }
+
+/* Himmelsfenster über dem Formular: die Anfrage zeigt, was man gerade beschreibt. Das Fenster steht im HTML
+   (ContactForm.astro) und hält seinen Platz ab dem ersten Bild; der Schwarm übernimmt die Fläche nach seinem verzögerten
+   Import (schwarm.ts), es springt nichts. Sichtbar nur, wo der Schwarm sicher kommt: mit JavaScript und IntersectionObserver
+   (html.reveal bzw. html.motion-paused, Inline-Skript im Kopf vor dem ersten Bild). Ohne bleibt die Fläche weg wie bisher.
+   Wächter: scripts/himmel-formular-auftakt.test.mjs, tests/himmel-fenster-platz.spec.ts */
+html:is(.reveal, .motion-paused) .hm-own-form { display: block; }
+.hm-own-form {
+  height: 10.5rem;
+  margin: calc(-1 * clamp(var(--space-5-5), 3vw, var(--space-9))) calc(-1 * clamp(var(--space-5-5), 3vw, var(--space-9))) 0;
+  border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0;
+  background: radial-gradient(120% 90% at 50% 120%, rgb(var(--rgb-text) / 0.045), transparent 60%), rgb(var(--rgb-night) / 0.55);
+}
+
+@media (max-width: 43.75em) {
+  .hm-gap-on .hm-own-head { height: 11rem; }
+  .hm-own-form { height: 8.75rem; }
+}
+
+/* ---------- Punktübergänge: jede Fläche mit eigener Farbe läuft in Punkten über ihre Kanten aus ----------
+   Masken aus tools/himmel/uebergang.mjs (Kante unten, Punkte wie beim Lichtpunkt-Hover; schmale Kachel fürs Handy). Die Punkte tragen die Farbe der Fläche
+   selbst (background-color: inherit), darum braucht der Übergang die Farbe des Nachbarn nicht und ist zwischen gleichfarbigen
+   Flächen unsichtbar. Oben reicht die Fläche nach oben, unten (gespiegelt, versetzt) nach unten; liegt darunter eine andere
+   Farbfläche, deckt deren Fläche das untere Band, und ihr oberes übernimmt. An solchen Kanten keine Trennlinie (Marc, 18.11.).
+   Jede neue Fläche mit eigener Hintergrundfarbe gehört in diese Liste; tools/himmel/uebergaenge-pruefen.mjs wacht darüber. */
+:root { --ueb-h: 7.0625rem; --ueb-maske: url(/media/uebergang.svg); }
+@media (--mobile) { :root { --ueb-h: 3.125rem; --ueb-maske: url(/media/uebergang-schmal.svg); } }
+:is(.section.alt, .c-setlist, .team-sec, .footer) { position: relative; }
+:is(.section.alt, .c-setlist, .team-sec, .footer)::before, :is(.section.alt, .c-setlist, .team-sec)::after {
+  content: ''; position: absolute; left: 0; right: 0; height: var(--ueb-h); pointer-events: none; background-color: inherit;
+  -webkit-mask: var(--ueb-maske) repeat-x 0 0 / auto 100%; mask: var(--ueb-maske) repeat-x 0 0 / auto 100%;
+}
+:is(.section.alt, .c-setlist, .team-sec, .footer)::before { bottom: 100%; }
+:is(.section.alt, .c-setlist, .team-sec)::after { top: 100%; transform: scaleY(-1); -webkit-mask-position: 23rem 0; mask-position: 23rem 0; }
+:is(.section.alt, .c-setlist, .team-sec):nth-of-type(2n)::before { -webkit-mask-position: 37rem 0; mask-position: 37rem 0; }
+/* .section.alt und .c-setlist teilen dieselbe Grundfarbe. */
+:is(.section.alt, .c-setlist) + :is(.section.alt, .c-setlist)::before,
+:is(.section.alt, .c-setlist):has(+ :is(.section.alt, .c-setlist))::after { content: none; }
+/* Das Band liegt in der Nachbarfläche. Dort auf der betroffenen Seite die volle Bandhöhe freihalten. */
+:is(main, main > div) > :is(section, .band):has(
+  + :is(.section.alt, .c-setlist, .team-sec),
+  + :is(script, noscript) + :is(.section.alt, .c-setlist, .team-sec),
+  + noscript + script + :is(.section.alt, .c-setlist, .team-sec)
+):not(:is(.section.alt, .c-setlist):has(+ :is(.section.alt, .c-setlist))),
+main:has(+ .footer) > section:last-of-type,
+main:has(+ .footer) > div:last-of-type > section:last-of-type {
+  padding-bottom: max(var(--section), calc(var(--ueb-h) + var(--ueb-inhaltsversatz, 0rem)));
+}
+:is(main, main > div) > :is(.section.alt, .c-setlist, .team-sec) + :is(section, .band):not(:is(.section.alt, .c-setlist, .team-sec)),
+:is(main, main > div) > :is(.section.alt, .c-setlist, .team-sec) + script + :is(section, .band):not(:is(.section.alt, .c-setlist, .team-sec)) {
+  padding-top: max(var(--section), var(--ueb-h));
+}
+/* Einblendende Inhalte dürfen auch während ihres vertikalen Versatzes nicht in das Band ragen. */
+.reveal .tempo { --ueb-inhaltsversatz: var(--reveal-offset); }
+.reveal .team-sec { --ueb-inhaltsversatz: var(--reveal-member-offset); }
+/* Footer (Runde 7, Marc 19.11.2026: „keine Divider-Line, sondern unsere Dot-Divider“): eigene, dunklere Fläche (--night)
+   mit demselben Übergang nach oben. Dunkler als die Seite und als die Alt-Flächen, darum ist die Kante über jeder letzten
+   Section eindeutig. Der Footer ist positioniert und malt seine Fläche, deckt also
+   das untere Band einer Fläche darüber. Ein unteres Band hat er nicht (es läge unter dem Seitenende), darum fehlt er in der
+   ::after-Liste oben. */
+
+/* ---------- Schriftstärke der Verlaufsworte ----------
+   Der markierte Begriff jeder Überschrift (.grad) steht zuerst in der dünnsten Stärke der Space Grotesk (300) und füllt sich,
+   wenn er gut im Bild ist (staerke.ts setzt .st-an), in einem Schwung zur Stärke seiner Überschrift: kurz stehen bleiben,
+   dann schnell füllen und weich ankommen, ohne über das Ziel hinaus (Runde 9, Marc: „deutlich lebendigeres Auffüllen“).
+   Hülle je Wort (staerke.ts): ::before misst das Wort in der Endstärke und bleibt als unsichtbarer Inline-Block in derselben
+   Zeile. Ein Block unterbricht die Phrasensuche in Firefox. Das sichtbare Wort (.st-v) zählt bei der Breitenmessung nicht mit
+   (width: 0, prozentuale Mindestbreite). Der negative Endabstand der Kopie lässt das sichtbare Wort am Zeilenanfang
+   der Hülle beginnen. Beim Dickerwerden bleiben Position und Umbruch fest. Vor dem Einhüllen ist das ganze Wort dünn. Ohne Bewegung (kein html.reveal, html.motion-paused) steht sofort die Endstärke. Kein Schein, kein Einblenden. */
+/* .grad davor: schlägt allgemeine span-Regeln von Überschriften (etwa .eco-title span { display: block }) */
+.grad .st-w { display: inline-block; white-space: nowrap; }
+.grad .st-w::before { content: attr(data-t); display: inline-block; height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; margin-inline-end: -100%; }
+.grad .st-v { display: inline-block; width: 0; min-width: 100%; white-space: nowrap; }
+/* Verlauf je Wort, ausgerichtet am ganzen Begriff (staerke.ts verlauf(): --st-bw Breite des Begriffs, --st-bx Versatz des
+   Worts); nötig, weil WebKit background-clip: text nicht in inline-block-Kinder malt. Die Malfläche reicht 0,3 em über die
+   Hülle hinaus: Die Tinte der letzten Glyphe läuft bis ~0,15 em über die Hülle (negativer Zeichenabstand der Überschriften
+   zählt auch nach dem letzten Zeichen, „r“/„e“ reichen über ihre Vorbreite; gemessen, Befund „Alternative“/„Kein Rauch.“); Innenabstand und Gegenrand heben sich
+   im Layout auf. */
+.grad.st-bereit { background: none; }
+/* Satzzeichen direkt nach dem Begriff steht in der Hülle (staerke.ts, .st-p) in Endstärke der Überschrift. Seine Farbe malt
+   eine zweite Hintergrundebene des Worts in Überschriftenfarbe (--st-ink), die genau hinter dem Begriff beginnt; dieselbe
+   Textmaske wie der Verlauf. Vorher trug das Zeichen eine eigene Füllfarbe, die Safari ignorierte: Moritz sah das „?“ von
+   „bereits?“ schwarz (Runde 14). Wächter: scripts/staerke-glow.test.mjs. */
+.grad .st-p { background: none; }
+.grad.st-bereit .st-v {
+  box-sizing: content-box; padding-inline: 0.3em; margin-inline: -0.3em; /* content-box: sonst zieht min-width: 100% den Innenabstand ab */
+  /* Platz für Ober- und Unterlängen in der Malfläche. Der Gegenrand erhält Grundlinie und Zeilenhöhe. */
+  padding-block: 0.125em; margin-block: -0.125em;
+  background: var(--grad) var(--st-bx, 0) 0 / var(--st-bw, 100%) 100% no-repeat, linear-gradient(var(--st-ink, transparent), var(--st-ink, transparent)) calc(var(--st-bx, 0em) + var(--st-bw, 100%)) 0 / 2em 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html.reveal:not(.motion-paused) :is(h1, h2, h3) .grad:not(.st-an, .st-bereit),
+html.reveal:not(.motion-paused) :is(h1, h2, h3) .grad.st-bereit:not(.st-an) .st-v { font-weight: 300; }
+/* Runde 14 (Marc 21.11.2026, Kurve aus seinem DialKit-Labor, freelance/clients/flyingstars/25-schrift-animation-dial):
+   easeInExpo über 960 ms; Runde 15: ausgelöst beim ersten sichtbaren Pixel, nach 0,4 s Verzögerung (Runde 16). Das Wort verharrt dünn und schnappt dann zu („clean und springy“ statt des
+   weichen Ankommens). Endstärke bleibt die der Überschrift (Marc: „es soll schon alles die gleiche Dicke 500 haben“). */
+html.reveal :is(h1, h2, h3) .grad.st-an .st-v { transition: font-weight var(--dur-weight-fill) cubic-bezier(0.7, 0, 0.84, 0) var(--dur-weight-delay); }
+html.motion-paused :is(h1, h2, h3) .grad .st-v { transition: none; }

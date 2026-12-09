@@ -19,7 +19,7 @@ export function wrap(t) { // balanced lines at word breaks: 1 line up to 14 char
 }
 export function loadTextEngine() { // the text engine is loaded only when someone needs a text (≈ 43 KB gzip)
   if (engine) return engine;
-  engine = import('./pricing-text-engine.js').then((module) => { FK = module.FK; return module; });
+  engine = import('./pricing-text-engine.js').then((module) => { FK = module.FK; return module; }).catch((error) => { engine = null; throw error; });
   return engine;
 }
 function draw(lines, count, style) { // one formation in metres, or null when it does not come out
@@ -33,6 +33,56 @@ function draw(lines, count, style) { // one formation in metres, or null when it
   if (!c.feasible && c.parity) c = FK.plan.evaluate(g, count, Object.assign({}, st, { symmetry: false }), false);
   if (!c.feasible) return null;
   return { pts: c._layout.drones.map((d) => [d.p[0] * c.s, d.p[1] * c.s, 0]), status: c.status, low: !!c.lowDensity, d: c.d_m, unknown: lay.unknown || [] };
+}
+// Himmel, Runde 3 (17.11.2026, additiv): eine fertig berechnete Formation für (value, count) hinterlegen. Der Planer kostet
+// am Stück mehrere hundert Millisekunden (die „25“ der Medaille: 0,8 s in Node); die Show-Folge der Startseite legt ihre
+// Zahl vorberechnet ab, textFormation() liefert sie dann ohne Planer, und hasTextFormation() sagt, ob er laden muss.
+const keyOf = (value, count) => wrap(value).join("/") + "|" + count;
+export const hasTextFormation = (value, count) => cache.has(keyOf(value, count));
+export function primeTextFormation(value, count, pts, style = "Umriss") {
+  if (cache.has(keyOf(value, count))) return;
+  const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), w = Math.max(...xs) - Math.min(...xs), hgt = Math.max(...ys) - Math.min(...ys);
+  if (cache.size > 60) cache.clear();
+  cache.set(keyOf(value, count), { n: count, used: pts.length, lines: wrap(value), style, perChar: count / Math.max(1, chars(value)), unknown: [], d: 2, size: [w, hgt, 0], pts: pts.map((q) => [q[0], q[1], 0]), spare: [] });
+}
+// Runde 6 (18.11.2026, additiv): dieselbe Formation, im Worker gerechnet (text-worker.js), damit der Hauptthread frei bleibt.
+// Ohne Worker (Node-Tests, alte Browser) rechnet der Hauptthread wie bisher. Das Ergebnis landet im selben Zwischenspeicher,
+// danach liefert textFormation() es sofort.
+let worker = null, seq = 0;
+const waiting = new Map();
+const inFlight = new Map();
+
+export async function textFormationAsync(value, count) {
+  const key = keyOf(value, count);
+  if (cache.has(key)) return cache.get(key);
+  if (!inFlight.has(key)) inFlight.set(key, planText(value, count, key).finally(() => inFlight.delete(key)));
+  return inFlight.get(key);
+}
+
+async function planText(value, count, key) {
+  if (worker === null) {
+    try {
+      worker = typeof Worker === "function" ? new Worker(new URL("./text-worker.js", import.meta.url), { type: "module" }) : false;
+      if (worker) {
+        worker.onmessage = ({ data }) => { const w = waiting.get(data.id); waiting.delete(data.id); w?.resolve(data); };
+        worker.onerror = (event) => {
+          worker.terminate(); worker = null;
+          for (const { reject } of waiting.values()) reject(new Error(event.message || "Textplaner konnte nicht geladen werden"));
+          waiting.clear();
+        };
+      }
+    } catch { worker = false; }
+  }
+  if (!worker) { await loadTextEngine(); return textFormation(value, count); }
+  const data = await new Promise((resolve, reject) => {
+    const id = ++seq;
+    waiting.set(id, { resolve, reject });
+    try { worker.postMessage({ id, value, count }); }
+    catch (error) { waiting.delete(id); reject(error); }
+  });
+  if (data.error) { await loadTextEngine(); return textFormation(value, count); }
+  if (data.result) { if (cache.size > 60) cache.clear(); cache.set(key, data.result); }
+  return data.result;
 }
 export function textFormation(value, count) { // engine must be loaded (loadTextEngine)
   const lines = wrap(value), perChar = count / Math.max(1, chars(value)), key = lines.join("/") + "|" + count;

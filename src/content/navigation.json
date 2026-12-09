@@ -3,24 +3,7 @@
     {
       "label": "base.occasions",
       "href": "/#anlaesse",
-      "children": [
-        {
-          "label": "site.brandsAdvertising",
-          "href": "/drohnenshow-werbung/"
-        },
-        {
-          "label": "site.agencies",
-          "href": "/drohnenshow-werbung/#agenturen"
-        },
-        {
-          "label": "site.wedding",
-          "href": "/drohnenshow-hochzeit/"
-        },
-        {
-          "label": "Indoor",
-          "href": "/drohnenshow-indoor/"
-        }
-      ]
+      "occasions": true
     },
     {
       "label": "site.prices",
@@ -32,7 +15,21 @@
     },
     {
       "label": "site.aboutUs",
-      "href": "/ueber-uns/"
+      "href": "/ueber-uns/",
+      "children": [
+        {
+          "label": "site.aboutUs",
+          "href": "/ueber-uns/"
+        },
+        {
+          "label": "blog.sustainability",
+          "href": "/nachhaltigkeit/"
+        },
+        {
+          "label": "nav.press",
+          "href": "/presse/"
+        }
+      ]
     },
     {
       "label": "FAQ",

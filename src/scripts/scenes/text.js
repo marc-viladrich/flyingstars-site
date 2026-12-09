@@ -8,7 +8,7 @@ import { t as message } from '../../i18n/ui.mjs';
 //           and the whole lettering floats a little (sink and return, like the sled in the Leipzig shows)
 //   ODYSSEY the living cloud → written by light → the letters swing as a wave in 3D inside a turning ring of light → the text
 //           becomes the other script or its initials, framed
-import { loadTextEngine, textFormation } from "../text-formation.js";
+import { textFormationAsync } from "../text-formation.js";
 import { scriptFormation, initials } from "../script-formation.js";
 import { sampleOutline, circle, heartOutline } from "../show-geometry.js";
 import { WARM, GOLD, PINK, CYAN, VIOLET, TAU, paint, mix, hash, smooth, frac, part, act, sparkle, breathe, yaw, pitch, share, reveal, wander, lightRank } from "../show-motion.js";
@@ -29,8 +29,8 @@ export const brandText = (value) => String(value).replace(/flying\s*stars/gi, "F
 
 /** Print lettering from FlyingStars' planner, centred, k points (planner spare drones join the lettering's line). */
 async function print(value, k, halfWidth = WIDTH) {
-  await loadTextEngine();
-  const r = textFormation(brandText(value), k);
+  // vorberechnete Formationen (primeTextFormation, z. B. der Teaser-Schriftzug) sofort, sonst im Worker (Runde 6)
+  const r = await textFormationAsync(brandText(value), k);
   if (!r) return null;
   const pts = r.pts.slice(0, k), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const s = (halfWidth * 2) / Math.max(1e-6, Math.max(...xs) - Math.min(...xs)), mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
@@ -63,6 +63,9 @@ const frame = (occasion, k, r) => (occasion === "hochzeit"
   : sampleOutline([circle(0, 0, r, 160)], k).map(([x, y]) => [x, y, 0]));
 
 const height = (pts) => { const ys = pts.map((p) => p[1]); return Math.max(...ys) - Math.min(...ys); };
+/** Runde 10b (Marc: „die Initialen sind nicht richtig im Herz drin“): Im Herz stehen die Initialen etwas kleiner und
+ * höher, dort, wo das Herz am breitesten ist; mittig gesetzt berührte der Schwung des A ab 150 Drohnen die Linie. */
+const intoFrame = (occasion, pts) => (occasion === "hochzeit" ? pts.map(([x, y, z, ...c]) => [x * 0.86, y * 0.86 + 0.14, z, ...c]) : pts);
 
 /** The text motif for one package. version: { value, style, occasion }. */
 export async function textScene(n, caption, version, pkg) {
@@ -71,7 +74,7 @@ export async function textScene(n, caption, version, pkg) {
   if (pkg === "SPARK") {
     const write = writeTime(label);
     if (style === "initials") {
-      const [t, f] = share(n, [3, 2]), letters = await lettering(value, style, t), rank = lightRank(letters), pts = [...paint(letters, WARM), ...paint(frame(occasion, f, 0.95), occasion === "hochzeit" ? PINK : GOLD)];
+      const [t, f] = share(n, [3, 2]), letters = intoFrame(occasion, await lettering(value, style, t)), rank = lightRank(letters), pts = [...paint(letters, WARM), ...paint(frame(occasion, f, 0.95), occasion === "hochzeit" ? PINK : GOLD)];
       const frameRank = lightRank(pts.slice(t));
       return { beats: [{ pts, caption, hold: write + HOLD, live: (b, j, tt, o) => { o[3] = j < t ? textLight(rank[j], tt, write) : textLight(frameRank[j - t], tt, write * 0.8, 0.3 + write * 0.5); } }] };
     }
@@ -80,7 +83,7 @@ export async function textScene(n, caption, version, pkg) {
   }
 
   if (pkg === "HORIZON") {
-    const [t, d] = share(n, [5, 1]), text = await lettering(value, style, t), h = height(text), rank = lightRank(text);
+    const [t, d] = share(n, [5, 1]), text = style === "initials" ? intoFrame(occasion, await lettering(value, style, t)) : await lettering(value, style, t), h = height(text), rank = lightRank(text);
     const deco = style === "initials" ? frame(occasion, d, 0.95) : ornament(occasion, d, WIDTH, h / 2 + 0.08);
     const colour = (p) => mix(WARM, occasion === "hochzeit" ? PINK : GOLD, 0.15);
     const pts = [...paint(text, colour), ...paint(deco, occasion === "hochzeit" ? PINK : GOLD)];

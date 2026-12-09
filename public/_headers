@@ -26,36 +26,53 @@ https://flyingstars-site.pages.dev/*
   Content-Length: 214043
   Cache-Control: public, max-age=31536000, immutable, no-transform
 
+/media/video/showreel-mobile-480-v1.mp4
+  Content-Length: 776265
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/ford-mobile-480-v1.mp4
+  Content-Length: 808085
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/siemensIndoor-mobile-480-v1.mp4
+  Content-Length: 120584
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/bokkenrijders-v1.mp4
+  Content-Length: 1105755
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/nfl-v1.mp4
+  Content-Length: 804593
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/ford-v1.mp4
+  Content-Length: 2144131
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/puma-v1.mp4
+  Content-Length: 1412013
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
 /fonts/inter-latin-400-700-v1.woff2
   Content-Type: font/woff2
   Content-Length: 36220
   Cache-Control: public, max-age=31536000, immutable
 
-# Versioned review media; historical files use native MIME and length.
+/fonts/space-grotesk-0.woff2
+  Content-Type: font/woff2
+  Content-Length: 21488
+  Cache-Control: public, max-age=31536000, immutable
+
+# Wörterbücher mit Inhalts-Hash im Namen (scripts/browser-ui-graph.mjs: sha256 des Inhalts), unveränderlich.
+/media/i18n/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Freigegebene Hero-Renditions (src/data/hero-video.json), versioniert und unveränderlich.
 /media/video-lab/*
   Cache-Control: public, max-age=31536000, immutable, no-transform
 
-# Explicit metadata for the current hero and comparison encodes only.
-/media/video-lab/loop16-reference-v9.mp4
-  Content-Type: video/mp4
-  Content-Length: 14302038
-
-/media/video-lab/loop16-h264-1918-v9.mp4
-  Content-Type: video/mp4
-  Content-Length: 4318027
-
-/media/video-lab/loop16-av1-1918-v9.mp4
-  Content-Type: video/mp4
-  Content-Length: 2387351
-
-/media/video-lab/loop16-h264-1600-v9.mp4
-  Content-Type: video/mp4
-  Content-Length: 3364178
-
-/media/video-lab/loop16-av1-1600-v9.mp4
-  Content-Type: video/mp4
-  Content-Length: 2138539
-
+# Explizite Länge und MIME je Rendition (WebKit braucht bekannte Response-Längen).
 /media/video-lab/loop16-h264-1440-v9.mp4
   Content-Type: video/mp4
   Content-Length: 2842185
@@ -88,6 +105,3 @@ https://flyingstars-site.pages.dev/*
   Content-Type: video/mp4
   Content-Length: 736685
 
-/media/video-lab/loop16-h264-1440-v8.mp4
-  Content-Type: video/mp4
-  Content-Length: 2917485

@@ -31,10 +31,11 @@ export const TEMPO = {
    * Pause von −0,3 bis 1,3 der Linienreihenfolge (1,6 / 0,45 ≈ 3,6 s), eine symmetrische Glocke, die nur aufhellt; er
    * beginnt mit der Ankunft und blendet über 0,8 s ein, so blitzt beim Start nichts auf. */
   logoRun: { delay: 0, duration: 3.56, period: 3.56, width: 0.06, tail: 1, strength: 0.6, fadeIn: 0.8 },
-  /** Vierzehnte Fassung: das hochgeladene Logo steht 5 s (wie in Studie 1 der Designsprache-Probe) und kehrt vor jedem
-   * zweiten Motiv zurück. */
+  /** Vierzehnte Fassung: das hochgeladene Logo steht 5 s (wie in Studie 1 der Designsprache-Probe). Runde 28 (Marc
+   * 12.11.: „nicht jedes dritte Motiv, eher jedes fünfte, sonst zu viel Logo in your face“): im Mittel liegen
+   * logoEvery Motive zwischen zwei Logos, gleichmäßig über die Runde verteilt. */
   logoHold: 5,
-  logoEvery: 2,
+  logoEvery: 4,
   /** Text-Durchlauf nach dem Tippen: je Schrift so viele Bilder, bis sie mindestens so lange stand. */
   tourHold: 5,
 };
@@ -75,15 +76,33 @@ export function runLight(u, tau, params = TEMPO.run) {
  * Punkte liegen auf einer Linie (lokal eindimensional). Flächen, Körperoberflächen und Punktwolken bekommen keinen.
  */
 export function runFits(beat) {
+  const run = lightRunCandidate(beat);
+  return run === undefined ? isLineFormation(beat.pts) : run;
+}
+
+/** true/false fixes the light effect, undefined delegates the remaining decision to the point geometry. */
+export function lightRunCandidate(beat) {
   if (beat.run !== undefined) return beat.run;
   if (beat.shimmer === false || beat.interlude) return false;
   const pts = beat.pts, n = pts.length, out = [0, 0, 0, 1];
-  // eigenes Licht: an einigen Zeitpunkten weicht die Helligkeit eines nennenswerten Teils der Drohnen von 1 ab
+  // eigenes Licht: an einigen Zeitpunkten weicht die Helligkeit eines nennenswerten Teils der Drohnen von 1 ab.
+  // Zeit außen, Drohnen innen (09.12.2026): Viele Motive rechnen ihre Pose einmal je Zeitpunkt (frame(t) im Ersten Tanz,
+  // im Drachen, im Countdown …). Wechselte die Zeit je Drohne, rechnete jeder Aufruf die ganze Pose neu, am Drohnenregler
+  // 76–149 ms je Bild bei 6× Drossel. Gezählt wird wie vorher: jede Drohne einmal, sobald sie zu einem Zeitpunkt abweicht.
   if (beat.live) {
+    const seen = new Uint8Array(n), limit = n / 3 * 0.05;
     let own = 0;
-    for (let j = 0; j < n; j += 3) for (const t of [0.4, 1.3, 2.6, 4.1]) { const p = pts[j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2] || 0; out[3] = 1; beat.live(p, j, t, out); if (Math.abs(lift(out[3]) - 1) > 0.03) { own++; break; } }
-    if (own > n / 3 * 0.05) return false;
+    for (const t of [0.4, 1.3, 2.6, 4.1]) for (let j = 0; j < n; j += 3) {
+      if (seen[j]) continue;
+      const p = pts[j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2] || 0; out[3] = 1; beat.live(p, j, t, out);
+      if (Math.abs(lift(out[3]) - 1) > 0.03) { seen[j] = 1; if (++own > limit) return false; }
+    }
   }
+}
+
+/** Nur Linien und Konturen: Die vier nächsten Nachbarn liegen überwiegend auf einer Geraden. */
+export function isLineFormation(pts) {
+  const n = pts.length;
   // Linie: die vier nächsten Nachbarn liegen fast auf einer Geraden (größte Hauptachse dominiert)
   let linear = 0, tested = 0;
   const step = Math.max(1, Math.floor(n / 90));
@@ -149,8 +168,10 @@ export const TOUR_STYLES = ["script", "print", "initials"];
  *   bzw. dem ersten Motiv. Je Schrift nur so viele Bilder, bis sie TEMPO.tourHold stand (ODYSSEY erzählt den Text in
  *   drei Akten, der letzte verwandelt ihn in eine andere Schrift; im Durchlauf entfällt das, im Finale bleibt es).
  *   Ein Bild mit tour: false lässt der Durchlauf aus.
- * - Das Logo eröffnet die Runde und kehrt vor jedem TEMPO.logoEvery-ten Motiv zurück; es wird durch die lebendige
- *   Wolke erreicht, das Bild danach dann ohne eine zweite Wolke.
+ * - Das Logo eröffnet die Runde und kehrt so oft zurück, dass im Mittel TEMPO.logoEvery Motive dazwischen liegen
+ *   (Anzahl = max(1, round(Motive / logoEvery)), gleichmäßig verteilt; eine Runde wiederholt sich, darum zählt auch der
+ *   Abstand vom letzten Logo zum Logo der nächsten Runde). Es wird durch die lebendige Wolke erreicht, das Bild danach
+ *   dann ohne eine zweite Wolke.
  * Die Bilder werden kopiert (die gebauten Sequenzen liegen im Cache und bleiben unverändert). tourCaption(caption,
  * style) benennt die Bilder des Durchlaufs für die Bildbeschreibung (z. B. „…, in Druckschrift“).
  */
@@ -180,10 +201,14 @@ export function composeShow({ main, tour = null, logo = null, logoCaption = mess
   let motifs = 0, last = null, afterLogo = false, body = main.beats;
   // with a logo the round begins with it: a figure that led back into the first motif (SPARK) is not needed there
   if (loopBeat) { let e = body.length; while (e > 0 && body[e - 1].interlude) e--; body = body.slice(0, e); }
+  let total = 0;
+  for (let i = 0, prev = null; i < body.length; i++) { const s = body[i].segment ?? 0; if (s !== prev) total++; prev = s; }
+  const returns = Math.max(1, Math.round(total / TEMPO.logoEvery));
+  const logoAt = new Set(Array.from({ length: returns }, (_, k) => Math.round((k * total) / returns)));
   for (const b of body) {
     const s = b.segment ?? 0, starts = s !== last;
     last = s;
-    if (starts && loopBeat && motifs % TEMPO.logoEvery === 0) { round.push(copy(loopBeat)); afterLogo = true; }
+    if (starts && loopBeat && logoAt.has(motifs)) { round.push(copy(loopBeat)); afterLogo = true; }
     if (starts) motifs++;
     // one cloud is enough: the picture after the logo is reached by a normal flight
     const extra = afterLogo && b.cloud === true ? { cloud: false } : {};
@@ -204,5 +229,6 @@ export const canPlay = (motif, pkg, drones) => Boolean(motif.tiers[pkg]) && minD
 export const possibleFrom = (version, rangeMin) => Math.max(minDronesOf(version), rangeMin);
 /** Motive, die bei `after` ({ pkg, drones }) spielen und bei `before` nicht, in der Reihenfolge des Anlasses. */
 export const freshMotifs = (motifs, before, after) => motifs.filter((m) => canPlay(m, after.pkg, after.drones) && !canPlay(m, before.pkg, before.drones));
-/** Freischalt-Meldung: ein Motiv mit Namen, mehrere mit Zahl und Namen. */
-export const unlockNote = (list) => (list.length === 1 ? message('configurator.newMotif', { label: list[0].label }) : message('configurator.newMotifs', { count: list.length, list: list.map((m) => m.label).join(', ') }));
+/** Freischalt-Meldung: nur die Zahl (Runde 10, Marc 20.11.2026: „sollte einfach nur sagen, wie viele Motive freigeschaltet
+ * wurden, nicht alle Namen auflisten“), „1 neues Motiv freigeschaltet“ / „3 neue Motive freigeschaltet“. */
+export const unlockNote = (list) => (list.length === 1 ? message('configurator.newMotif') : message('configurator.newMotifs', { count: list.length }));

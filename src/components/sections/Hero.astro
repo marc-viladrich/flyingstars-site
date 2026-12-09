@@ -2,7 +2,7 @@
 import { forPath } from '../../i18n/server';
 const { localHref } = forPath(Astro.url.pathname);
 // Seitenkopf für Unterseiten: große Headline, ein Satz, Aktionen; optional ein Bild mit Vorhang-Reveal.
-import Picture from '../Picture.astro';
+import ImageFrame from '../ImageFrame.astro';
 import Accent from '../Accent.astro';
 import type { Section } from '../../content.config';
 type Props = Extract<Section, { type: 'hero' }>;
@@ -10,8 +10,8 @@ const { headline, text, image, cta, secondary, kicker } = Astro.props;
 ---
 <section class:list={['page-hero', { 'has-media': image }]} aria-labelledby="hero-h">
   <div class="page-hero-copy">
-    {kicker && <span class="kicker mono">{kicker}</span>}
-    <h1 id="hero-h"><Accent text={headline} /></h1>
+    {/* Kicker und Schlagzeile bilden gemeinsam die Überschrift, wie in SectionHead und FlightHero */}
+    <h1 id="hero-h">{kicker && <><span class="kicker mono">{kicker}</span>{' '}</>}<Accent text={headline} /></h1>
     {text && <p class="lead">{text}</p>}
     {(cta || secondary) && (
       <div class="actions">
@@ -20,5 +20,19 @@ const { headline, text, image, cta, secondary, kicker } = Astro.props;
       </div>
     )}
   </div>
-  {image && <figure class="page-hero-media" data-curtain><Picture {...image} loading="eager" sizes="(min-width: 64rem) 50vw, 100vw" /></figure>}
+  {image && <ImageFrame class="page-hero-media" image={image} loading="eager" fetchpriority="high" curtain={false} sizes="(min-width: 64rem) 50vw, 100vw" />}
 </section>
+
+<style>
+  /* Seitenkopf der Unterseiten (aus global.css hierher, Audit 2, C2). Den oberen Innenabstand der ersten Section setzt
+     weiter .page-top (global.css, gemeinsamer Seitenanfang --hero-top). */
+  .page-hero { padding: clamp(var(--space-9), 6vw, var(--space-20)) var(--gutter) clamp(var(--space-12), 7vw, var(--space-24)); display: grid; gap: clamp(var(--space-7), 5vw, var(--space-18)); align-items: center; }
+  .page-hero.has-media { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* erste Zeile auf --hero-top, auch neben einem höheren Bild (Runde 18) */
+  .page-hero-copy { display: grid; gap: var(--space-5-5); justify-items: start; align-self: start; }
+  .page-hero h1 { font-size: var(--text-page); line-height: 1; letter-spacing: -0.035em; max-width: 16ch; }
+  .page-hero .lead { max-width: 52ch; }
+  /* Kicker in der h1: Abstand aus der Kopfrolle */
+  .page-hero h1 > .kicker { margin: 0 0 var(--head-gap-kicker); }
+  @media (--nav-collapsed) { .page-hero.has-media { grid-template-columns: 1fr; } }
+</style>

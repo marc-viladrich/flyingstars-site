@@ -20,11 +20,6 @@
     "gzip": 7589
   },
   {
-    "id": "spotify",
-    "bytes": 43387,
-    "gzip": 8534
-  },
-  {
     "id": "nike",
     "bytes": 19996,
     "gzip": 3680
@@ -60,23 +55,33 @@
     "gzip": 8717
   },
   {
-    "id": "energizer",
-    "bytes": 252504,
-    "gzip": 44454
-  },
-  {
     "id": "lamborghini",
     "bytes": 101372,
     "gzip": 20163
   },
   {
-    "id": "shell",
-    "bytes": 25792,
-    "gzip": 7435
+    "id": "eon",
+    "bytes": 60399,
+    "gzip": 9339
   },
   {
-    "id": "target",
-    "bytes": 42813,
-    "gzip": 10267
+    "id": "nieheim",
+    "bytes": 47866,
+    "gzip": 5212
+  },
+  {
+    "id": "ford",
+    "bytes": 197219,
+    "gzip": 38866
+  },
+  {
+    "id": "spotify",
+    "bytes": 39245,
+    "gzip": 7240
+  },
+  {
+    "id": "berlin",
+    "bytes": 31998,
+    "gzip": 5941
   }
 ]

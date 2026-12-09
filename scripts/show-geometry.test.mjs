@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sampleOutline, circle, heartOutline, rings, clock, star, extrude, torusPair, burstSphere, evenSubset } from '../src/scripts/show-geometry.js';
-import { OCCASIONS, STEPS, PACKAGE_ORDER } from '../src/content/show-configurator.js';
+import { OCCASIONS, STEPS, PACKAGE_ORDER, stufeOf } from '../src/content/show-configurator.js';
 import * as shapes from '../src/scripts/show-shapes.js';
 
 // The drone count of a package must be the drone count in the picture.
@@ -47,24 +47,46 @@ test('Motivformen haben genau die verlangte Punktzahl', () => {
   }
 });
 
-test('Jeder Anlass hat vier bis dreißig Motive (Runde 24: Katalog- und Showmotive), SPARK mindestens drei, ODYSSEY alle; jede Fassung hat ihre Mindestzahl', () => {
+test('Jeder Anlass hat vier bis fünfzig Motive (Runde 24/10: Katalog-, Show- und Wahrzeichenmotive), SPARK mindestens drei; Fassungen je Stufe; jede Fassung hat ihre Mindestzahl', () => {
   assert.deepEqual(STEPS.map((s) => s.pkg), PACKAGE_ORDER);
   for (const occasion of OCCASIONS) {
-    assert.ok(occasion.motifs.length >= 4 && occasion.motifs.length <= 30, `${occasion.id}: ${occasion.motifs.length} Motive`);
+    // Runde 10: Stadtfest mit zehn Wahrzeichen und den ans Ende gestellten Motiven (Marc) hat gut 40; Obergrenze 50
+    assert.ok(occasion.motifs.length >= 4 && occasion.motifs.length <= 50, `${occasion.id}: ${occasion.motifs.length} Motive`);
     assert.ok(occasion.motifs.filter((m) => m.tiers.SPARK).length >= 3, `${occasion.id}: SPARK keeps at least three motifs`);
     for (const motif of occasion.motifs) {
       // SPARK may leave out a motif that its drones cannot draw; every motif has an ODYSSEY version, a package that has
       // the motif keeps it in every larger package (sechzehnte Fassung: Freischalt-Leiter, minDrones je Fassung)
       const builds = PACKAGE_ORDER.map((pkg) => motif.tiers[pkg]?.build).filter(Boolean);
-      assert.ok(motif.tiers.ODYSSEY?.build, `${occasion.id}/${motif.id} misses ODYSSEY`);
-      const first = PACKAGE_ORDER.findIndex((pkg) => motif.tiers[pkg]);
-      PACKAGE_ORDER.slice(first).forEach((pkg) => assert.ok(motif.tiers[pkg], `${occasion.id}/${motif.id}: ${pkg} fehlt nach ${PACKAGE_ORDER[first]}`));
+      // Runde 9 (Einstufung 3D/3D+, scenes/catalog-3d/stufen.js): Stufe 3D spielt lückenlos ab dem ersten Paket bis ODYSSEY;
+      // Stufe 3D+ hat keine HORIZON-Fassung; ein Katalogmotiv ohne 3D-Fassung nur SPARK; eigene Geschichten ohne Stufe nur
+      // ODYSSEY. Ausgeblendet heißt: die Fassung fehlt ganz, nie eine flache Ersatzfassung in 3D.
+      const stufe = stufeOf(motif), first = PACKAGE_ORDER.findIndex((pkg) => motif.tiers[pkg]), id = `${occasion.id}/${motif.id}`;
+      assert.ok(first >= 0, `${id}: keine Fassung`);
+      // Runde 10: coveredBy = in ODYSSEY zeigt eine Story desselben Anlasses dieses Bild schon (Baumstern → großer Stern)
+      const covered = (pkg) => pkg === 'ODYSSEY' && motif.coveredBy && occasion.motifs.some((x) => x.id === motif.coveredBy && x.tiers.ODYSSEY);
+      if (stufe === '3D') PACKAGE_ORDER.slice(first).forEach((pkg) => assert.ok(motif.tiers[pkg] || covered(pkg), `${id}: ${pkg} fehlt nach ${PACKAGE_ORDER[first]}`));
+      else if (stufe === '3D+') assert.ok(!motif.tiers.HORIZON && (motif.tiers.ODYSSEY?.build || covered('ODYSSEY')), `${id}: 3D+ gehört nur nach ODYSSEY`); // 23.11.: Sportwagen steckt in 3D+ in der Tacho-Geschichte (coveredBy)
+      else if ('flat' in motif) assert.deepEqual(Object.keys(motif.tiers), ['SPARK'], `${id}: ohne 3D-Fassung nur SPARK`);
+      else assert.deepEqual(Object.keys(motif.tiers), ['ODYSSEY'], `${id}: eigene Geschichte ohne Stufe nur ODYSSEY`);
       for (const pkg of PACKAGE_ORDER) if (motif.tiers[pkg]) assert.ok(Number.isFinite(motif.tiers[pkg].minDrones), `${occasion.id}/${motif.id} ${pkg}: minDrones`);
       assert.equal(new Set(builds).size, builds.length, `${occasion.id}/${motif.id}: every package needs its own version`);
     }
   }
-  const all = OCCASIONS.flatMap((o) => o.motifs.flatMap((m) => Object.values(m.tiers).map((t) => t.build)));
-  assert.equal(new Set(all).size, all.length, 'motif versions are not shared between occasions');
+  // Runde 10b: eine Show (Anlass × Paket) zeigt keine Fassung doppelt. Über Anlässe hinweg teilen sich nur ausdrücklich
+  // gewollte Fassungen (Marc: der gemischte Fernsehturm ersetzt auch das Jubiläums-Motiv); der Drache nutzt dragonRise in 3D
+  // als „drache“ und in 3D+ als „drachenflug“, also nie zweimal in derselben Show.
+  // 02.12.2026: der Equalizer (Bühne) gehört zu Stadtfest und Kultur
+  const SHARED = new Set(['fernsehturm2d', 'fernsehturm3d', 'fernsehturmPlus', 'cyclist3d', 'cyclistStory', 'marketSquare3d', 'marketSquareStory', 'soundField3d', 'soundFieldStory', 'equalizer2d', 'equalizer3d', 'equalizerStory']);
+  for (const o of OCCASIONS) for (const pkg of PACKAGE_ORDER) {
+    const builds = o.motifs.map((m) => m.tiers[pkg]?.build).filter(Boolean);
+    assert.equal(new Set(builds).size, builds.length, `${o.id} ${pkg}: eine Fassung doppelt in derselben Show`);
+  }
+  const owner = new Map();
+  for (const o of OCCASIONS) for (const m of o.motifs) for (const t of Object.values(m.tiers)) {
+    const prev = owner.get(t.build);
+    if (prev && prev !== o.id) assert.ok(SHARED.has(t.build), `${t.build}: zwischen ${prev} und ${o.id} geteilt`);
+    owner.set(t.build, o.id);
+  }
 });
 
 test('Übergänge: höchstens zwei pro Runde in jedem Paket, Figuren nur bei SPARK und nur mit Bezug zum Anlass', async () => {

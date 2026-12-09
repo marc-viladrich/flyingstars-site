@@ -8,6 +8,7 @@
 // Bewusst ohne Import aus swarm.js: das Modul läuft auf jeder Seite mit Bildkarten und soll klein bleiben (ca. 2 KB gzip),
 // der Schwarm samt Formationsplaner kommt nur auf Seiten mit Formationen dazu.
 import { REVEAL_MARGIN } from '../reveal-point.js';
+import { afterLayoutMotion } from '../layout-motion.mjs';
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const motionPaused = () => document.documentElement.classList.contains('motion-paused');
 function hash(a, b = 0) {
@@ -40,18 +41,28 @@ export function coverCrop(nw, nh, W, H, cols, rows, step, pos = { x: 0.5, y: 0.5
   return { sx: rx + gx / k, sy: ry + gy / k, sw: (cols * step) / k, sh: (rows * step) / k, k, rx, ry, gx, gy };
 }
 
-function buildLayers(img, W, H, step, pos = { x: 0.5, y: 0.5 }) {
+// WebKit zeichnet beim ImageBitmap keinen Ausschnitt, der über seine Kanten reicht. Das Raster darf überstehen.
+// Die Bildkante wird deshalb vor drawImage abgeschnitten. Der Zielausschnitt behält seine Lage und Skalierung.
+export function clipSample({ sx, sy, sw, sh }, width, height, tw, th) {
+  const x = Math.max(0, sx), y = Math.max(0, sy);
+  const w = Math.max(0, Math.min(width, sx + sw) - x), h = Math.max(0, Math.min(height, sy + sh) - y);
+  const scaleX = tw / sw, scaleY = th / sh;
+  return [x, y, w, h, (x - sx) * scaleX, (y - sy) * scaleY, w * scaleX, h * scaleY];
+}
+
+// Bilddekodierung, Abtastung und Zeichnen laufen vor der Interaktion in getrennten Leerlaufaufgaben.
+function* layerSteps(img, W, H, step, pos = { x: 0.5, y: 0.5 }) {
   // Raster immer mindestens so groß wie der Rahmen (aufgerundet, mittig, Überstand wird abgeschnitten). Abgerundet blieb
   // ein dunkler Rand von bis zu einer Zelle, und beim Zurückwechseln aufs Foto „schnappte“ das Bild (Marc, 31.10.2026, Team)
   const cols = Math.max(1, Math.ceil(W / step)), rows = Math.max(1, Math.ceil(H / step));
-  // Bild im Seitenverhältnis des Rahmens (object-fit: cover) abtasten. img ist hier immer eine eigene Kopie ohne srcset
-  // (source() unten): naturalWidth sind dann echte Bildpixel, also derselbe Maßstab, in dem drawImage ausschneidet.
-  const { sx, sy, sw, sh } = coverCrop(img.naturalWidth, img.naturalHeight, W, H, cols, rows, step, pos);
+  // Die Quelle ist ein Bitmap mit echten Bildpixeln, unabhängig von der für srcset gewählten Dichte.
+  const crop = coverCrop(img.width, img.height, W, H, cols, rows, step, pos);
   // 4× feiner abtasten und je Zelle das hellste Pixel nehmen: Drohnen und Stadtlichter bleiben Lichter
   const F = 4, t = document.createElement('canvas'); t.width = cols * F; t.height = rows * F;
   const tg = t.getContext('2d', { willReadFrequently: true });
-  tg.drawImage(img, sx, sy, sw, sh, 0, 0, cols * F, rows * F);
+  tg.drawImage(img, ...clipSample(crop, img.width, img.height, t.width, t.height));
   const px = tg.getImageData(0, 0, cols * F, rows * F).data, TW = cols * F;
+  yield;
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   const bands = Array.from({ length: BANDS }, mk), ctx = bands.map(c => c.getContext('2d'));
   const halo = mk(), hg = halo.getContext('2d'); hg.globalCompositeOperation = 'lighter';
@@ -64,8 +75,11 @@ function buildLayers(img, W, H, step, pos = { x: 0.5, y: 0.5 }) {
       sum += l; if (l > best) { best = l; k = q; }
     }
     L[y * cols + x] = (0.65 * best + 0.35 * sum / (F * F)) / 255; K[y * cols + x] = k;
+    if (x === cols - 1 && y % 8 === 7) yield;
   }
+  yield;
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (x === 0 && y % 4 === 3) yield;
     const lum = L[y * cols + x], k = K[y * cols + x], r = px[k], g = px[k + 1], b = px[k + 2];
     // Band: schräge Welle von links unten nach rechts oben, mit Rauschen, damit die Kante organisch wirkt
     const sweep = 0.62 * (x / cols) + 0.38 * (1 - y / rows) + (hash(x, y) - 0.5) * 0.28;
@@ -79,9 +93,10 @@ function buildLayers(img, W, H, step, pos = { x: 0.5, y: 0.5 }) {
     c.fillStyle = `rgba(${lift(r)},${lift(g)},${lift(b)},${0.25 + 0.75 * lum})`;
     c.beginPath(); c.arc(ox + x * step, oy + y * step, rad, 0, 6.2832); c.fill();
     // weicher Hof nur um echte Lichtspitzen (heller als die Umgebung), sonst überstrahlt ein heller Hintergrund alles
+    if (lum <= 0.5) continue;
     let m = 0, c2 = 0;
     for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const yy = y + v, xx = x + u; if (yy >= 0 && yy < rows && xx >= 0 && xx < cols) { m += L[yy * cols + xx]; c2++; } }
-    if (lum > 0.5 && lum - m / c2 > 0.15) {
+    if (lum - m / c2 > 0.15) {
       const cx = ox + x * step, cy = oy + y * step, R = step * 2.2, gr = hg.createRadialGradient(cx, cy, 0, cx, cy, R);
       gr.addColorStop(0, `rgba(${lift(r)},${lift(g)},${lift(b)},${0.22 * lum})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
       hg.fillStyle = gr; hg.fillRect(cx - R, cy - R, R * 2, R * 2);
@@ -90,18 +105,36 @@ function buildLayers(img, W, H, step, pos = { x: 0.5, y: 0.5 }) {
   return { bands, halo };
 }
 
-// Bei Bildern mit srcset meldet naturalWidth die Größe geteilt durch die gewählte Pixeldichte (z. B. 331 statt 640 px),
-// drawImage schneidet aber in echten Bildpixeln aus. Mit diesen Maßen abgetastet landete ein vergrößerter Ausschnitt
-// oben links auf der Karte, je nach Fensterbreite stärker (Marc, 31.10.2026). Deshalb tasten wir eine Kopie der
-// gerade geladenen Datei ab, deren Maße echte Pixel sind.
-function source(img) {
-  const url = img.currentSrc || img.src;
-  if (img.__dotSrc?.url === url) return img.__dotSrc;
-  const copy = new Image(); copy.decoding = 'async'; copy.src = url;
-  const entry = img.__dotSrc = { url, copy, ok: false };
-  const done = () => { entry.ok = copy.naturalWidth > 0; };
-  if (copy.complete) done(); else copy.addEventListener('load', done, { once: true });
-  return entry;
+// WebKit ohne requestIdleCallback: Alle Karten teilen sich den Leerlauf zwischen zwei Frames.
+const pendingLayers = [];
+function nextLayerTask() {
+  requestAnimationFrame(() => setTimeout(() => {
+    try { pendingLayers[0](); }
+    finally {
+      pendingLayers.shift();
+      if (pendingLayers.length) nextLayerTask();
+    }
+  }, 0));
+}
+const requestIdle = typeof requestIdleCallback === 'function' ? requestIdleCallback : (work) => {
+  pendingLayers.push(work);
+  if (pendingLayers.length === 1) nextLayerTask();
+};
+// Ein Bitmap hat echte Bildpixel; naturalWidth kann bei srcset bereits durch die Pixeldichte geteilt sein.
+// Aus den Bilddaten (Blob) dekodiert der Browser im Hintergrund. Aus einem <img> dekodierte Chromium synchron im
+// Hauptthread: 25–67 ms je Foto bei 6× Drossel, als Frames ohne Skript mitten im Überfahren der Referenzkarten
+// (Trace 09.12.2026). Die Datei kommt aus dem HTTP-Cache, das <img> hat sie schon geladen (prepare wartet auf complete).
+// Scheitert das Laden (fremder Host ohne CORS, Richtlinie, kein Netz), dekodiert die Kopie des Fotos wie bisher.
+async function imageBitmap(url) {
+  try {
+    const response = await fetch(url, { cache: 'force-cache' });
+    if (response.ok) return await createImageBitmap(await response.blob());
+  } catch { /* Rückweg unten */ }
+  const copy = new Image();
+  copy.decoding = 'async';
+  copy.src = url;
+  await copy.decode();
+  return createImageBitmap(copy);
 }
 
 const IN = 0.7, OUT = 0.45; // Sekunden für Welle hin und zurück (Marc, 31.10.2026: „gerne ein ganzes Stück schneller“)
@@ -120,24 +153,15 @@ export function dotImage(wrap, { step = 8 } = {}) {
   const g = cv.getContext('2d');
   // weiche Lichtpunkte brauchen keine Retina-Auflösung: 1× halbiert die Pixelarbeit je Frame
   let base, layers = null, p = 0, target = 0, raf = 0, last = 0, W = 0, H = 0, T = 0, amp = 0, slow = 0, calm = false;
-  let built = '';
-  const size = () => { W = wrap.clientWidth; H = wrap.clientHeight; cv.width = W; cv.height = H; layers = null; if (p > 0 && ready()) draw(); };
-  const ready = () => {
-    if (!img.complete || !img.naturalWidth || !W) return null;
-    const src = source(img);
-    if (!src.ok) { src.copy.addEventListener('load', () => { src.ok = true; if (target) go(target); }, { once: true }); return null; }
-    const pos = objectPos(img), key = `${src.url}|${pos.x}|${pos.y}`;
-    if (!layers || built !== key) { layers = buildLayers(src.copy, W, H, step, pos); built = key; }
-    return layers;
-  };
+  let near = false, preparing = false, version = 0, preparedKey = '';
+  let onPrepared = null;
 
   function draw() {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-    // Foto bleibt stehen, bis die Welle es ganz überdeckt hat (sonst blitzen Ränder zwischen den Zellen)
-    // Grunddeckkraft aus dem CSS übernehmen (z. B. abgedunkelte Teaser); ohne Effekt bleibt das CSS allein zuständig
-    if (base === undefined) base = parseFloat(getComputedStyle(img).opacity) || 1;
+    // Das Foto bleibt bis zum Ende der Welle stehen. Die Grunddeckkraft stammt aus der Vorbereitung.
     const k = 1 - ease(clamp01((p - 0.9) / 0.1));
-    img.style.opacity = k >= 1 ? '' : String(base * k);
+    const opacity = k >= 1 ? '' : String(base * k);
+    if (img.style.opacity !== opacity) img.style.opacity = opacity;
     if (p <= 0.001) return;
     // die Lichter zeichnen das Bild Band für Band neu, direkt über dem Foto; danach ruhiges Glühen (amp gleitet von 0 hoch)
     for (let i = 0; i < BANDS; i++) {
@@ -157,62 +181,117 @@ export function dotImage(wrap, { step = 8 } = {}) {
     // Glüh-Stärke gleitet: erst wenn das Bild fertig gezeichnet ist, weich hoch; beim Verlassen weich runter
     const want = target === 1 && p === 1 && !calm ? 0.2 : 0;
     amp += (want - amp) * Math.min(1, dt * 1.2);
-    draw();
+    if (layers) draw();
     // Sicherung für Geräte ohne Grafikbeschleunigung: dauerhaft langsame Frames → Bild bleibt ruhig stehen
     slow = slow * 0.9 + (dt > 0.034 ? 0.1 : 0); if (slow > 0.35) calm = true;
     const busy = p !== target || amp > 0.002 || (target === 1 && !calm && !still());
     if (busy) raf = requestAnimationFrame(tick); else { raf = 0; last = 0; }
   };
-  const go = t => {
-    target = t;
-    if (reduceMotion() || motionPaused()) return;
-    if (!ready()) return;
-    if (!raf) raf = requestAnimationFrame(tick);
-  };
-  // Reveal auf Touch-Geräten: Bilder, die beim Laden schon im Bild sind, bleiben einfach Foto. Alle anderen sind bis
-  // zum Erscheinen verborgen (.dot-pending); beim Hereinscrollen zeichnet eine Lichtpunkt-Welle das Bild, das kurz
-  // glüht und dann zum Foto wird. Sicherung: Kommt das Bild nicht rechtzeitig, erscheint nach 250 ms einfach das Foto.
-  // Ebenen im Leerlauf vorbereiten, sobald das Bild in der Nähe ist: der erste Hover bzw. Reveal startet ohne Wartezeit
-  function prepare() {
-    const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
-    new IntersectionObserver((es, o) => {
-      if (!es[0].isIntersecting) return; o.disconnect();
-      if (img.loading === 'lazy') img.loading = 'eager';
-      const prep = () => idle(() => { source(img); idle(() => ready()); });
-      if (img.complete) prep(); else img.addEventListener('load', prep, { once: true });
-    }, { rootMargin: '600px' }).observe(wrap);
+  function animate() {
+    if (layers && (p !== target || amp > 0) && !raf && !still()) raf = requestAnimationFrame(tick);
   }
-  function reveal() {
+
+  function go(t) {
+    target = t;
+    animate();
+  }
+
+  // Genau eine Vorbereitung je Karte. Alte Ergebnisse verwerfen, wenn während der Arbeit Bildquelle oder Größe wechselt.
+  function prepare() {
+    if (preparing || !near || !img.complete || !img.naturalWidth || !W || !H) return;
+    preparing = true;
+    const generation = version, url = img.currentSrc || img.src, w = W, h = H;
+    const current = () => generation === version && url === (img.currentSrc || img.src);
+    let bitmap, it, opacity, key;
+    const idle = fn => requestIdle(deadline => {
+      if (target || onPrepared) fn(deadline);
+      else afterLayoutMotion(() => fn(deadline));
+    });
+    function finish(prepared) {
+      bitmap?.close();
+      preparing = false;
+      if (!current()) { prepare(); return; }
+      if (!prepared) return;
+      base = opacity;
+      preparedKey = key;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      layers = prepared;
+      if (p > 0) draw();
+      onPrepared?.();
+      animate();
+    }
+    function run(deadline) {
+      if (!current()) { finish(); return; }
+      const t = performance.now();
+      let r;
+      do { r = it.next(); } while (!r.done && performance.now() - t < 4 && (!deadline || deadline.timeRemaining() > 1));
+      if (r.done) finish(r.value);
+      else idle(run);
+    }
+    idle(() => {
+      if (!current()) { finish(); return; }
+      const pos = objectPos(img);
+      key = `${url}|${w}|${h}|${pos.x}|${pos.y}`;
+      if (key === preparedKey) { finish(); return; }
+      opacity = img.style.opacity && base !== undefined ? base : parseFloat(getComputedStyle(img).opacity) || 1;
+      void imageBitmap(url).then(decoded => {
+        bitmap = decoded;
+        it = layerSteps(bitmap, w, h, step, pos);
+        idle(run);
+      }, () => finish());
+    });
+  }
+
+  const invalidate = () => { version++; prepare(); };
+  img.addEventListener('load', invalidate);
+  new ResizeObserver(() => {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (W === w && H === h) return;
+    W = w; H = h;
+    invalidate();
+  }).observe(wrap);
+  new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting;
+    if (!near) return;
+    afterLayoutMotion(() => {
+      if (!near) return;
+      if (img.loading === 'lazy') img.loading = 'eager';
+      prepare();
+    });
+  }, { rootMargin: '600px' }).observe(wrap);
+  // Ein Breakpoint kann object-position ändern, auch wenn der Bildrahmen gleich groß bleibt.
+  addEventListener('resize', () => { if (near) invalidate(); }, { passive: true });
+
+  // Auf Touch-Geräten löst Scrollen die Welle aus. Wenn das Bild nach 250 ms fehlt, erscheint das Foto.
+  if (touch) {
     if (wrap.getBoundingClientRect().top < innerHeight) return;
     wrap.classList.add('dot-pending');
-    let started = false, shown = false;
-    const show = () => { shown = true; wrap.classList.remove('dot-pending'); };
-    const run = () => {
-      if (started) return; started = true;
-      // Sind die Lichtpunkte beim Hereinscrollen nicht fertig, erscheint nach 250 ms das Foto (vorher 2,5 s leerer
-      // Rahmen, Marc 03.11.2026: „viel zu spät“); eine verspätete Welle über dem schon sichtbaren Foto gibt es nicht.
-      const fallback = setTimeout(show, 250);
-      const begin = () => {
-        if (shown) return;
-        if (!ready()) return setTimeout(begin, 60);
-        clearTimeout(fallback);
-        go(1);
-        const wait = () => { if (p < 1) return requestAnimationFrame(wait); show(); setTimeout(() => go(0), 450); };
-        requestAnimationFrame(wait);
-      };
-      begin();
-    };
-    new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); run(); }, { rootMargin: REVEAL_MARGIN }).observe(wrap);
+    const show = () => { onPrepared = null; wrap.classList.remove('dot-pending'); };
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      afterLayoutMotion(() => {
+        if (still()) { show(); return; }
+        const fallback = setTimeout(show, 250);
+        const begin = () => {
+          if (still()) { show(); return; }
+          clearTimeout(fallback);
+          onPrepared = null;
+          go(1);
+          const wait = () => { if (p < 1 && !still()) return requestAnimationFrame(wait); show(); setTimeout(() => go(0), 450); };
+          requestAnimationFrame(wait);
+        };
+        if (layers) begin();
+        else onPrepared = begin;
+      });
+    }, { rootMargin: REVEAL_MARGIN }).observe(wrap);
+    return;
   }
-  if (touch) { new ResizeObserver(size).observe(wrap); prepare(); reveal(); return; }
-  // Auslöser ist die ganze Karte, nicht nur das Foto (Marc, 31.10.2026): Karten tragen data-dot-host
+
+  // Auslöser ist die ganze Karte (data-dot-host). Eingaben ändern nur das Ziel der bereits vorbereiteten Welle.
   const host = wrap.closest('[data-dot-host]') || wrap;
   host.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') go(1); });
   host.addEventListener('pointerleave', () => go(0));
   host.addEventListener('focusin', () => { if (host.matches(':focus-visible, :has(:focus-visible)')) go(1); });
   host.addEventListener('focusout', e => { if (!host.contains(e.relatedTarget)) go(0); });
-  // nicht sofort messen: ein erzwungenes Layout beim Start ließ CSS-Reveals (Team, Vorhang) erst ein- und dann wieder
-  // ausblenden; der ResizeObserver meldet die Größe ohnehin nach dem ersten Layout
-  new ResizeObserver(size).observe(wrap);
-  prepare();
 }

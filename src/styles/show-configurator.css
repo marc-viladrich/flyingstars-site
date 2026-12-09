@@ -1,7 +1,9 @@
 /* zwei Spalten wie im ursprünglichen Entwurf: Bedienung links in fester Lesebreite, die Bühne nimmt den Rest.
      Sechzehnte Fassung: eingebettet im Seitenfluss; horizontal an der globalen Inhaltsbreite (--gutter, ab 1920 px
      gedeckelt), oben Platz für die feste Navigation (--cfg-top, eine Seite kann es überschreiben) */
-  .cfg { --cfg-gutter: var(--gutter, var(--pad)); display: grid; grid-template-columns: clamp(21.25rem, 27vw, 31.25rem) minmax(0, 1fr); gap: clamp(var(--space-6), 3.4vw, var(--space-18)); padding: var(--cfg-top, 5.25rem) var(--cfg-gutter) var(--section); align-items: start; scroll-margin-top: -5.5rem; }
+  .cfg { --cfg-gutter: var(--gutter, var(--pad)); --cfg-end: var(--section); display: grid; grid-template-columns: clamp(21.25rem, 27vw, 31.25rem) minmax(0, 1fr); gap: clamp(var(--space-6), 3.4vw, var(--space-18)); padding: var(--cfg-top, 5.25rem) var(--cfg-gutter) var(--cfg-end); align-items: start; scroll-margin-top: -5.5rem; }
+  /* Abschluss tight (Prop end): ein eng zugehöriger Abschnitt folgt direkt (Preisversprechen) */
+  .cfg.cfg-end-tight { --cfg-end: var(--section-tight); }
   /* Runde 11: Seit der Konfigurator unter den Paketen steht, kommt man über den Anker #konfigurator hin. html hat
      scroll-padding-top: 88px (global.css); die Section bringt den Platz für die Navigation aber schon selbst mit
      (--cfg-top). Ohne Ausgleich landet sie 88 px zu tief, und bei 1280 × 720 rutschen Spur und Anfrage aus dem Bild */
@@ -22,6 +24,10 @@
   .cfg-marks { position: absolute; left: 0.375rem; right: 0.375rem; top: 50%; height: 0.1875rem; margin-top: -0.09375rem; display: flex; gap: var(--space-0-5); }
   .cfg-marks span { flex: 1 1 0; min-width: 0.125rem; border-radius: var(--radius-2); background: linear-gradient(90deg, var(--pkg, var(--amber)) var(--f, 0%), var(--line-emphasis) var(--f, 0%)); }
   .cfg-marks span.is-motif { margin-left: var(--space-1); }
+  /* neu freigeschaltet und noch nicht gespielt: im Logoverlauf, kurz aufleuchtend (show-configurator.js, unseen) */
+  .cfg-marks span.is-new { background: linear-gradient(90deg, var(--pkg, var(--amber)) var(--f, 0%), transparent var(--f, 0%)), var(--grad); box-shadow: 0 0 0.375rem rgb(var(--rgb-text) / 0.18); animation: cfg-new var(--dur-slow-long) var(--ease-out) 2; }
+  @keyframes cfg-new { 50% { filter: brightness(1.8); } }
+  @media (prefers-reduced-motion: reduce) { .cfg-marks span.is-new { animation: none; } }
   /* Runde 25b: mit den Katalogmotiven hat eine Runde bis zu 50 Bilder; dichte Spuren rücken enger zusammen, und die Spur
      schneidet am Rand ab, statt über die Knöpfe daneben zu laufen (auf dem Handy lag sie über ›) */
   .cfg-marks { overflow: clip; }
@@ -66,13 +72,21 @@
      Einladung (is-invite), danach nicht mehr. Nach dem Ablegen sofort weg, bis die Maus die Bühne verlassen hat
      (is-done). Mit data-drop-hover an der Bühne erscheint sie wie in Studie 1 bei jedem Überfahren. */
   .cfg-drop { position: absolute; inset: 0.875rem 0.875rem 4rem; display: grid; place-content: center; justify-items: center; gap: var(--space-2); border: 1.5px dashed rgb(var(--rgb-text) / 0.28); border-radius: calc(var(--radius) - 0.375rem); color: var(--text); text-align: center; opacity: 0; transition: opacity var(--dur-standard), border-color var(--dur-standard), background var(--dur-standard); pointer-events: none; }
-  .cfg-drop svg { width: 1.875rem; height: 1.875rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .cfg-drop span { font: 500 var(--text-md)/1.2 var(--display); }
-  .cfg-drop small { font-size: var(--text-label); color: var(--muted); }
-  .cfg-stage.is-target .cfg-drop, .cfg-stage.is-page-drag .cfg-drop, .cfg-stage.is-invite .cfg-drop { opacity: 1; background: rgb(var(--rgb-media-ground) / 0.42); -webkit-backdrop-filter: blur(0.1875rem); backdrop-filter: blur(0.1875rem); }
+  /* Nur die direkten Kinder (Ablage-Zeichen, Zeile, Dateitypen): der Hinweis im Logo-Modus liegt in derselben Fläche und
+     erbte sonst Überschriftenschrift und großes Zeichen (Marc, 21.11.2026: „sieht kaputt aus“) */
+  .cfg-drop > svg { width: 1.875rem; height: 1.875rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .cfg-drop > span { font: 500 var(--text-md)/1.2 var(--display); }
+  /* ohne Maus (Handy, Tablet) wird nicht gezogen: dort lädt die Fläche zum Tippen ein (Runde 14) */
+  .cfg-drop > .cfg-drop-tap { display: none; }
+  @media (hover: none) { .cfg-drop > .cfg-drop-drag { display: none; } .cfg-drop > .cfg-drop-tap { display: block; } }
+  .cfg-drop > small { font-size: var(--text-label); color: var(--muted); }
+  /* Runde 20 (22.11.2026): alle Zustände der Fläche als getönte Fläche ohne backdrop-filter. Safari 18.6 hielt über dem
+     animierten Canvas ein veraltetes Backdrop-Bild fest (altes Wappen unter dem Schleier, neue Punkte daneben); die
+     dichtere Tönung ersetzt den Weichzeichner. */
+  .cfg-stage.is-target .cfg-drop, .cfg-stage.is-page-drag .cfg-drop, .cfg-stage.is-invite .cfg-drop { opacity: 1; background: rgb(var(--rgb-media-ground) / 0.64); }
   /* Runde 25: :hover bleibt auf Touch-Geräten nach dem Tippen hängen, darum nur mit echtem Zeiger */
-  @media (hover: hover) { .cfg-stage[data-drop-hover]:hover .cfg-drop { opacity: 1; background: rgb(var(--rgb-media-ground) / 0.42); -webkit-backdrop-filter: blur(0.1875rem); backdrop-filter: blur(0.1875rem); } }
-  .cfg-stage.is-drag .cfg-drop { opacity: 1; border-color: var(--pkg, var(--amber)); background: rgb(var(--rgb-media-ground) / 0.55); -webkit-backdrop-filter: blur(0.25rem); backdrop-filter: blur(0.25rem); }
+  @media (hover: hover) { .cfg-stage[data-drop-hover]:hover .cfg-drop { opacity: 1; background: rgb(var(--rgb-media-ground) / 0.64); } }
+  .cfg-stage.is-drag .cfg-drop { opacity: 1; border-color: var(--pkg, var(--amber)); background: rgb(var(--rgb-media-ground) / 0.72); }
   .cfg-stage.is-done .cfg-drop { opacity: 0; transition: none; }
   /* Spur: beim Überfahren und mit Fokus ein kleiner Hinweis, ab wie vielen Drohnen die Sequenz möglich ist */
   .cfg-tip { position: absolute; bottom: calc(100% + 0.5rem); left: var(--x, 50%); transform: translateX(-50%); white-space: nowrap; padding: var(--space-1) var(--space-2-25); border: 1px solid var(--line); border-radius: var(--radius-6); background: var(--overlay-panel); color: var(--muted); font: 400 var(--text-xs)/1.3 var(--body); opacity: 0; transition: opacity var(--dur-quick) var(--ease-default); pointer-events: none; }
@@ -92,6 +106,14 @@
   /* eigener Text und Logo in einer Zeile */
   .cfg-own-row { display: flex; gap: var(--space-1-5); align-items: stretch; }
   .cfg-own-row .cfg-text { flex: 1 1 auto; min-width: 0; }
+  /* Runde 10b: Text-X im Feld, dieselbe Zeichnung wie am Logo (.cfg-logo-off), ohne eigenen Rahmen, weil es im Feld steht */
+  .cfg-text-wrap { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
+  .cfg-text-wrap:has(.cfg-text-clear:not([hidden])) .cfg-text { padding-right: 2.75rem; }
+  .cfg-text-clear { position: absolute; top: 50%; right: 0.25rem; width: 2.25rem; height: 2.25rem; margin-top: -1.125rem; border: 0; border-radius: var(--radius-8); background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+  .cfg-text-clear[hidden] { display: none; }
+  .cfg-text-clear svg { width: 0.875rem; height: 0.875rem; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .cfg-text-clear:hover { color: var(--text); background: var(--line-soft); }
+  .cfg-text-clear:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: -0.125rem; }
   .cfg-upload { position: relative; flex: none; display: inline-flex; align-items: center; gap: var(--space-1-75); min-height: 2.625rem; padding: 0 var(--space-3-5); border: 1px solid var(--line-strong); border-radius: var(--radius-10); color: var(--text); font-size: var(--text-control); cursor: pointer; }
   .cfg-upload:hover { background: var(--fill-hover); }
   .cfg-upload svg { width: 1.0625rem; height: 1.0625rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -209,8 +231,12 @@
   @media (--nav-collapsed) {
     /* Runde 25 (Marc: „ein Ticken weniger Padding nach oben“): der Sprung auf #konfigurator scrollt nach unten, die Kopfzeile
        weicht aus (nav-away); die Bühne steht beim Sprung direkt unter der Kopfzeile statt unter weiteren 4 rem Leerraum (5,5 rem = scroll-padding-top in global.css) */
-    .cfg { grid-template-columns: 1fr; padding-top: var(--space-3); scroll-margin-top: calc(var(--nav-h) - var(--space-3) - 5.5rem); gap: var(--space-5-5); padding-bottom: 7.5rem; }
-    .cfg-stage { order: 0; top: 4rem; z-index: 5; height: 42svh; min-height: 17.5rem; margin: 0 calc(var(--cfg-gutter) * -1); border-radius: 0; border-left: 0; border-right: 0; transition: top var(--dur-standard) var(--ease-default); }
+    .cfg { grid-template-columns: 1fr; padding-top: var(--space-3); scroll-margin-top: calc(var(--nav-h) - var(--space-3) - 5.5rem); gap: var(--space-5-5); }
+    .cfg:not(.cfg-end-tight) { --cfg-end: 7.5rem; }
+    /* Runde 10 (Marc 20.11.2026: „der Konfigurator-Viewport ist zu klein“): die Bühne am Handy höher, 50 statt 42 % der
+       Sichthöhe (niedrige Handys 44 statt 36 %); --cfg-stage-h trägt die Höhe auch in den Abstand für angesteuerte Felder */
+    .cfg { --cfg-stage-h: max(50svh, 17.5rem); }
+    .cfg-stage { order: 0; top: 4rem; z-index: 5; height: var(--cfg-stage-h); min-height: 0; margin: 0 calc(var(--cfg-gutter) * -1); border-radius: 0; border-left: 0; border-right: 0; transition: top var(--dur-standard) var(--ease-default); }
     /* Runde 25: ist die Kopfzeile ausgewichen (nav-away), klebt die Bühne ganz oben; die Preisleiste weicht mit nach unten aus */
     :root.nav-away .cfg-stage { top: 0; }
     :root.nav-away .cfg.is-near .cfg-bar { transform: translateY(105%); }
@@ -228,90 +254,199 @@
     .cfg.is-near .cfg-bar { transform: none; visibility: visible; transition: transform var(--dur-standard) var(--ease-default); }
     .cfg-bar b { letter-spacing: 0.06em; margin-right: var(--space-1-5); }
     /* angesteuerte Felder (Fokus, Tastatur) bleiben zwischen der klebenden Bühne und der Preisleiste sichtbar */
-    .cfg-panel :is(input, select, button, .cfg-upload) { scroll-margin: calc(4rem + max(42svh, 17.5rem) + 1rem) 0 6rem; }
+    .cfg-panel :is(input, select, button, .cfg-upload) { scroll-margin: calc(4rem + var(--cfg-stage-h) + 1rem) 0 6rem; }
   }
   /* niedrige Handys (iPhone 13: 664 px Sichthöhe): Bühne und Abstände etwas knapper, damit Anlass, Paket und Preisleiste
      beim Sprung auf #konfigurator gemeinsam zu sehen sind (der Anlass „Euer Logo“ bringt eine dritte Chipreihe) */
   @media (--nav-collapsed) and (max-height: 45em) {
     .cfg { scroll-margin-top: calc(var(--nav-h) - var(--space-3) - 8.5rem); } /* der Kicker darf beim Sprung unter der Bühne liegen; die Paketknöpfe stehen über der Preisleiste */
-    .cfg-stage { height: 36svh; min-height: 14rem; }
+    .cfg { --cfg-stage-h: max(44svh, 14rem); }
     .cfg-panel { gap: var(--space-4); }
   }
+  /* Runde 10 (Marc 20.11.2026: „die Leiste, wo man durch die Motive durchklicken kann, funktioniert on mobile gar nicht.
+     Vereinfachen, nur die zwei Pfeile“): auf schmalen Bildschirmen keine Spur, keine Lichtpunkte gesperrter Motive und kein
+     Hinweis dazu. Die Leiste bleibt so breit wie vorher und wird nur leerer: die unsichtbare Spur hält die Pfeile an ihren
+     Plätzen (‹ links neben der Pause, › vor dem Tempo). */
+  @media (--compact) {
+    .cfg-player .cfg-track { visibility: hidden; pointer-events: none; }
+    .cfg-player .cfg-locks, .cfg-player .cfg-tip { display: none; }
+  }
+  /* Handy quer (844 × 390): über der Bedienung bliebe zwischen klebender Bühne und Preisleiste kein Platz. Bedienung und
+     Bühne stehen nebeneinander wie am Desktop; die Bühne klebt rechts zwischen Kopfzeile und Preisleiste, die Bedienung
+     links hat die volle Höhe. --cfg-bar-h = Höhe der Preisleiste (Knopf small + Innenabstand) */
+  @media (--nav-collapsed) and (max-height: 32em) and (orientation: landscape) {
+    .cfg { --cfg-bar-h: calc(2.5rem + 2 * var(--space-3) + env(safe-area-inset-bottom, 0rem)); grid-template-columns: clamp(17.5rem, 42vw, 21.25rem) minmax(0, 1fr); }
+    .cfg-stage { order: 2; top: calc(var(--nav-h) + var(--space-2)); height: calc(100svh - var(--nav-h) - var(--cfg-bar-h) - 2 * var(--space-2)); min-height: 12.5rem; margin: 0; border-radius: var(--radius); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    :root.nav-away .cfg-stage { top: var(--space-2); }
+    .cfg-panel :is(input, select, button, .cfg-upload) { scroll-margin: calc(var(--nav-h) + var(--space-3)) 0 calc(var(--cfg-bar-h) + var(--space-3)); }
+  }
 
-/* Runde 27: Anlass „Euer Logo“ (Marc 12.11., zweite Runde). Im Anlass treten Anlass- und Paketwahl, Abspielleiste und
-   Motiv-Hinweise zurück; Formen werden direkt auf der Bühne gewählt (.cfg-pick über dem Feld) */
-.cfg.is-logomode .cfg-caption, .cfg.is-logomode .cfg-occasion, .cfg.is-logomode .cfg-block:has(.cfg-pkgs), .cfg.is-logomode .cfg-player, .cfg.is-logomode .cfg-locks, .cfg.is-logomode .cfg-toast { display: none; }
+/* Anlass „Logo“ = Logo-Schaufenster (08.12.2026). Die Show-Bedienung tritt zurück (Anlass, Art, Drohnenregler, eigener
+   Text, Upgrades, Preis, Abspielleiste); links stehen nur Zahl, Name, Filter, Namen und die Karte fürs eigene Logo */
+.cfg.is-logomode :is(.cfg-caption, .cfg-occasion, .cfg-player, .cfg-locks, .cfg-toast, .cfg-art, .cfg-drones, .cfg-own-wrap, .cfg-upgrades, .cfg-sum, .cfg-always), .cfg.is-logomode .cfg-bar { display: none; }
 .cfg-back { justify-self: start; min-height: 2.25rem; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-sm)/1 var(--body); cursor: pointer; }
 .cfg-back:hover { color: var(--text); }
 .cfg-occ-logo span { position: relative; }
 .cfg-occ-logo span::before { content: ""; position: absolute; inset: -0.0625rem; padding: 0.0625rem; border-radius: inherit; background: linear-gradient(90deg, rgb(var(--rgb-logo-amber)), rgb(var(--rgb-logo-orchid)), rgb(var(--rgb-cyan))); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
-.cfg-logo-tools { display: grid; gap: var(--space-4); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line); }
-.cfg-tool { display: grid; gap: var(--space-1-5); }
-.cfg-tool-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-sm); color: var(--text); }
-.cfg-auto { min-height: 1.75rem; padding: 0 var(--space-2-5); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-xs)/1 var(--body); cursor: pointer; }
-.cfg-auto[aria-pressed="true"] { color: var(--text); border-color: var(--text); background: var(--line-soft); }
-.cfg-auto:focus-visible, .cfg-back:focus-visible, .cfg-edit-bar button:focus-visible, .cfg-minimap:focus-visible, .cfg-over-close:focus-visible, .cfg-examples button:focus-visible { outline: 0.125rem solid var(--cyan); outline-offset: 0.125rem; }
 .cfg-range-plain { --track: linear-gradient(90deg, var(--line-soft), var(--muted)); }
 .cfg-scale { display: flex; justify-content: space-between; font-size: var(--text-label); color: var(--muted); }
-/* Formen wählen auf der Bühne */
-.cfg-pick { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
-.cfg-edit-band { position: absolute; z-index: 4; border: 1px dashed var(--text); background: var(--line-soft); pointer-events: none; }
-.cfg-edit-bar { position: absolute; z-index: 5; left: 0.875rem; right: 0.875rem; top: 0.875rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5); padding: var(--space-1-5) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-10); background: var(--overlay-media); font-size: var(--text-sm); color: var(--muted); }
-.cfg-edit-bar span { flex: 1 1 12rem; min-width: 0; }
-.cfg-edit-bar button { min-height: 2.25rem; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: transparent; color: var(--text); font: 400 var(--text-sm)/1 var(--body); cursor: pointer; }
-/* Minimap mit dem Original; ein Klick vergrößert sie */
-.cfg-minimap { position: absolute; z-index: 5; right: 0.875rem; bottom: 0.875rem; width: 6.5rem; height: 4.5rem; padding: var(--space-1-5); border: 1px solid var(--line); border-radius: var(--radius-6); background: var(--text); cursor: zoom-in; transition: width var(--dur-standard) var(--ease-default), height var(--dur-standard) var(--ease-default); }
-.cfg-minimap img { width: 100%; height: 100%; object-fit: contain; }
-.cfg-minimap[aria-pressed="true"] { width: min(24rem, 45%); height: min(16rem, 40%); cursor: zoom-out; }
-/* Hinweis bei zu vielen Drohnen: Karte unten auf der Bühne */
-.cfg-over-card { position: absolute; z-index: 6; left: 0.875rem; bottom: 0.875rem; max-width: min(31rem, calc(100% - 9.5rem)); padding: var(--space-2) var(--space-7) var(--space-2) var(--space-2-5); border: 1px solid var(--line); border-left: 0.125rem solid var(--amber); border-radius: var(--radius-10); background: rgb(var(--rgb-media-ground) / 0.55); -webkit-backdrop-filter: blur(0.5rem); backdrop-filter: blur(0.5rem); font-size: var(--text-xs); line-height: 1.45; color: var(--text); text-wrap: pretty; opacity: 0.78; transition: opacity var(--dur-standard) var(--ease-default); }
-.cfg-over-card:hover, .cfg-over-card:focus-within { opacity: 1; }
-.cfg-over-card p { margin: 0; }
-.cfg-over-card b { font-size: 1.15em; }
-.cfg-over-card a { display: inline-block; margin-top: var(--space-1-5); color: var(--amber); }
-.cfg-over-close { position: absolute; right: var(--space-1-5); top: var(--space-1-5); width: 1.75rem; height: 1.75rem; border: 0; border-radius: var(--radius-round); background: transparent; color: var(--muted); font-size: var(--text-md); cursor: pointer; }
 .cfg-drones { position: relative; }
-@media (prefers-reduced-motion: reduce) { .cfg-minimap { transition: none; } }
-/* schmale Bühne: Karte kompakt über die volle Breite, keine Minimap (Marc: nimmt nur Platz weg) */
-@media (--nav-collapsed) {
-  .cfg-over-card { right: 0.875rem; max-width: none; }
-  .cfg-over-card p { max-height: 2.9em; overflow: hidden; } /* zwei Zeilen; der volle Text bleibt für Screenreader im DOM */
-  .cfg-over-card a { margin-top: var(--space-1); }
-  .cfg-minimap { display: none; }
-}
-/* Runde 27, dritte Runde: große Zahl = Bedarf, rot über der gewünschten Zahl; Beispiele als Textknöpfe; Bühne niedriger */
-.cfg-logo-count { margin: 0 0 var(--space-3); display: flex; align-items: baseline; gap: var(--space-2); color: var(--muted); font-size: var(--text-sm); }
-.cfg-logo-count b { font: 600 clamp(2.25rem, 3vw, 3rem)/1 var(--display, var(--body)); color: var(--text); transition: color var(--dur-standard) var(--ease-default); }
-.cfg-logo-count b { color: var(--logo-need, var(--text)); }
-.cfg-examples { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
-.cfg-examples button { padding: 0; border: 0; background: none; color: var(--muted); font: 400 var(--text-sm)/1.6 var(--body); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-.cfg-examples button:hover { color: var(--text); }
-.cfg-logo-own { display: grid; gap: var(--space-4); }
-.cfg-logo-own[hidden] { display: none; }
-fieldset.cfg-tool { margin: 0; padding: 0; border: 0; min-width: 0; }
 .cfg-seg { --chip-height: 2rem; --chip-padding: 0 var(--space-3); --chip-font-size: var(--text-sm); --chips-gap: var(--space-1-5); }
-
-
-/* Runde 27, vierte Runde: Upload oben, dann Beispiele, Bedarf + Regler, Liniendichte. Bedarfspunkt auf dem Regler in der
-   Paketfarbe des Bedarfs (wie die große Zahl), der gewünschte Griff und seine Zahl blass; Liniendichte mit Risikobereich */
-.cfg.is-logomode .cfg-own > legend, .cfg.is-logomode .cfg-text, .cfg.is-logomode .cfg-styles, .cfg.is-logomode .cfg-text-budget { display: none; }
-.cfg.is-logomode .cfg-own-wrap { order: 0; }
-.cfg.is-logomode .cfg-own { display: grid; gap: var(--space-4); }
-.cfg.is-logomode .cfg-drones { margin-top: var(--space-4); }
-.cfg.is-logomode .cfg-drones-head, .cfg.is-logomode .cfg-drones-head output { color: var(--muted); }
 .cfg-drone-slider { position: relative; }
-.cfg-logo-marker { position: absolute; z-index: 2; left: calc(0.625rem + (100% - 1.25rem) * var(--need-p, 0)); top: 50%; width: 1.25rem; height: 1.25rem; transform: translate(-50%, -50%); border-radius: var(--radius-round); background: var(--text); border: 0.25rem solid var(--logo-need); box-shadow: 0 0 0 0.25rem var(--overlay-heavy); pointer-events: none; transition: left var(--dur-standard) var(--ease-default), border-color var(--dur-standard) var(--ease-default); }
-.cfg-logo-marker[hidden] { display: none; }
-.cfg.is-logomode #cfg-drones::-webkit-slider-thumb { border-color: var(--muted); opacity: 0.5; }
-.cfg.is-logomode #cfg-drones::-moz-range-thumb { border-color: var(--muted); opacity: 0.5; }
-.cfg-density-risk { display: block; margin-top: var(--space-1); color: var(--logo-coral); font-size: var(--text-xs); }
-.cfg-density-risk[hidden] { display: none; }
-#cfg-detail { --track: linear-gradient(90deg, var(--logo-coral) 0 14%, var(--line-soft) 14%, var(--muted) 100%); }
-@media (--nav-expanded) { .cfg.is-logomode { grid-template-columns: clamp(22.5rem, 30vw, 36rem) minmax(0, 1fr); } }
-@media (prefers-reduced-motion: reduce) { .cfg-logo-marker, .cfg-over-card { transition: none; } }
-/* im Logo-Anlass: Paketname der Empfehlung ohne Preis (der gilt der ganzen Show), dazu „Dieses Logo in der Show verwenden“;
-   ohne eigenes Logo keine leere Karte */
-.cfg.is-logomode #cfg-price, .cfg.is-logomode .cfg-meta, .cfg.is-logomode .cfg-cta, .cfg.is-logomode .cfg-note, .cfg.is-logomode .cfg-bar { display: none; }
-.cfg.is-logomode:not(.has-logo) .cfg-sum { display: none; }
 .cfg-drone-slider .cfg-range { display: block; }
-.cfg-use-logo[hidden] { display: none; }
+/* Runde 28: „Passendes Paket für N Drohnen“ über dem Paketnamen, als Beschriftung des Werts (keine Eyebrow) */
+.cfg-pkg-label { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.3; }
+.cfg-pkg-label[hidden] { display: none; }
+/* Preisseite nach Moritz (17.11.2026): keine Paketwahl, der Regler ohne Paketfarben. Die Spur füllt sich neutral bis zum
+   Griff (--fill setzt show-configurator.js); im individuellen Paket trägt der Griff das Orange der Seite, aus einer
+   Paketkarte heraus die Farbe dieses Pakets (--pkg) */
+.cfg-range-fill { --track: linear-gradient(90deg, var(--text) 0 var(--fill, 0%), transparent var(--fill, 0%)); }
+.cfg.is-individual { --pkg: var(--accent); }
+/* Upgrades: Mehrfachauswahl in der gemeinsamen Pill-Komponente, Preis als kleiner Zusatz in der Pill */
+.cfg-up { --chips-gap: var(--space-1-5); }
+.cfg-up span small { color: var(--faint); font-size: var(--text-xs); letter-spacing: 0.02em; }
+/* Immer dabei: ruhige Liste mit Icons, zwei Spalten; kein Bedienelement */
+.cfg-always { gap: var(--space-2-5); }
+.cfg-always-h { margin: 0; font-size: var(--text-control); color: var(--text); }
+.cfg-always-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: var(--space-2) var(--space-4); font-size: var(--text-sm); line-height: 1.3; color: var(--muted); } /* zwei Spalten nur, wo „Haftpflichtversicherung“ ungetrennt passt */
+.cfg-always-list li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.cfg-always-list .ico { flex: none; }
+/* lange Wörter (NL „Aansprakelijkheidsverzekering“) trennen statt die Spalte zu sprengen */
+.cfg-always-list li > span { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+
+/* ---------- Runde 5 (Marc, 18.11.2026) ---------- */
+/* Art der Show (Runde 6): dieselben Pills wie der Anlass (.chips-quiet); darunter je Art drei Häkchen. Die drei Listen
+   liegen in derselben Rasterzelle (Höhe der längsten), die gewählte blendet weich ein; visibility nimmt die anderen aus
+   dem Barrierefreiheitsbaum */
+.cfg-art-lists { display: grid; margin-top: var(--space-2); }
+.cfg-check-list { grid-area: 1 / 1; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); align-content: start; font-size: var(--text-sm); line-height: 1.3; color: var(--muted); opacity: 0; visibility: hidden; transform: translateY(0.25rem); transition: opacity var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default), visibility 0s var(--dur-standard); }
+.cfg-check-list li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.cfg-check-list .ico { flex: none; }
+.cfg-art:has(input[value="2d"]:checked) .cfg-check-list[data-art="2d"],
+.cfg-art:has(input[value="3d"]:checked) .cfg-check-list[data-art="3d"],
+.cfg-art:has(input[value="story"]:checked) .cfg-check-list[data-art="story"] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default), visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .cfg-check-list { transform: none; } }
+
+/* Drohnenregler: unter der Mindestzahl der Show-Art ist die Spur gedämpft (dort bleibt der Griff nicht stehen) */
+.cfg-range-fill { --track: linear-gradient(90deg, rgb(var(--rgb-text) / 0.28) 0 var(--floor, 0%), var(--text) var(--floor, 0%) var(--fill, 0%), transparent var(--fill, 0%)); }
+.cfg-ticks-row { position: relative; }
+.cfg-ticks { transition: opacity var(--dur-standard) var(--ease-default); }
+.cfg-floor-note { position: absolute; left: 0; right: 0; top: calc(-1 * var(--space-1)); margin: 0; font-size: var(--text-xs); line-height: 1.2; color: var(--accent); opacity: 0; transform: translateY(0.125rem); transition: opacity var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default); pointer-events: none; }
+.cfg-ticks-row.is-note .cfg-ticks { opacity: 0; }
+.cfg-ticks-row.is-note .cfg-floor-note { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .cfg-floor-note { transform: none; } }
+
+/* Upgrades eingeklappt (Marc, Runde 5/6): eine Beschriftung wie die übrigen Felder mit Zahl der gewählten Upgrades und
+   Pfeil, ohne Linien; der Inhalt klappt weich auf (grid-template-rows 0fr → 1fr, Safari ab 16), geschlossen ist er inert */
+.cfg-upgrades { gap: 0; }
+.cfg-up-toggle { display: inline-flex; align-items: baseline; gap: var(--space-1-5); justify-self: start; margin: 0 0 var(--space-1-5); padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--text-control); cursor: pointer; }
+.cfg-up-count { color: var(--faint); font-size: var(--text-label); transition: color var(--dur-standard) var(--ease-default); }
+.cfg-up-count.is-set { color: var(--accent); }
+.cfg-up-chev { flex: none; align-self: center; width: 1rem; height: 1rem; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur-standard) var(--ease-default), stroke var(--dur-standard) var(--ease-default); }
+.cfg-up-toggle[aria-expanded="true"] .cfg-up-chev { transform: rotate(180deg); }
+.cfg-up-toggle:hover .cfg-up-chev { stroke: var(--text); }
+.cfg-up-toggle:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: 0.125rem; border-radius: var(--radius-6); }
+.cfg-up-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-enter) var(--ease-glide); }
+.cfg-up-toggle[aria-expanded="true"] + .cfg-up-body { grid-template-rows: 1fr; }
+.cfg-up-inner { min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--dur-standard) var(--ease-default); }
+.cfg-up-toggle[aria-expanded="true"] + .cfg-up-body .cfg-up-inner { opacity: 1; }
+.cfg-up-set { margin: 0; padding: var(--space-1) 0 0; border: 0; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .cfg-up-body, .cfg-up-inner, .cfg-up-chev { transition: none; } }
+
+/* Variante has-head: der Konfigurator eröffnet die Seite mit Seitenkopf (Preisseite, Marc 18.11.2026: „open with the
+   configurator“). Die Slots head/intro/facts liefert die Seite. Oberkante wie jede Seite: die Section ist erstes Kind von
+   .page-top und bekommt --hero-top (global.css). Desktop: H1 über der Bedienung, Einleitung und Eckdaten über der
+   Vorschau, beide Spalten oben bündig; Kopf → Werkzeug mit der Rolle --head-gap-tool (docs/DESIGN.md). Handy: H1,
+   Eckdaten, Vorschau, Regler, die Einleitung zuletzt. */
+.cfg.has-head { grid-template-areas: "head intro" "head facts" "panel stage"; grid-template-rows: auto 1fr auto; row-gap: 0; }
+.cfg.has-head > .cfg-head { grid-area: head; }
+.cfg.has-head > .cfg-intro { grid-area: intro; }
+.cfg.has-head > .cfg-facts { grid-area: facts; margin-top: var(--head-gap-text); }
+.cfg.has-head > :is(.cfg-panel, .cfg-stage) { margin-top: var(--head-gap-tool); }
+.cfg-head :is(h1, h2) { margin: 0; font-size: clamp(2.125rem, 3vw, 3.25rem); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
+.cfg-facts > .fact-list { margin: 0; max-width: none; }
+/* Runde 11 (Marc 20.11.2026: „das Konfigurator-Window ist auf dem Laptop viel zu eng, mindestens doppelt so hohe min
+   height“): Früher passte die Bühne samt Kopf in den ersten Bildschirm und schrumpfte dafür bis auf 18 rem (1280 × 720:
+   288 px, 1440 × 800: 354 px); der Logo-Hinweis lief dabei über den Rand. Jetzt ist sie mindestens 36 rem hoch, sonst so
+   hoch wie das Fenster unter der Navigation (wie ohne Seitenkopf), höchstens 48 rem. Beim Scrollen klebt sie neben der
+   Bedienung. Wächter: tests/show-configurator.spec.ts „Laptop: Bühne …“ */
+@media (--nav-expanded) {
+  .cfg.has-head > .cfg-stage { height: clamp(36rem, calc(100svh - 6.75rem), 48rem); min-height: 0; }
+}
+@media (--nav-collapsed) {
+  .cfg.has-head { grid-template-areas: "head" "facts" "stage" "panel" "intro"; grid-template-rows: none; }
+  .cfg.has-head > .cfg-panel, .cfg.has-head > .cfg-intro { margin-top: var(--space-8); }
+  .cfg-head :is(h1, h2) { font-size: clamp(1.875rem, 7.4vw, 2.5rem); }
+}
+/* Handy quer mit Seitenkopf: H1 und Eckdaten über beiden Spalten, Bedienung und Bühne oben bündig im Abstand der
+   Werkzeug-Rolle (--head-gap-tool, wie die Bühne im Hochformat), Einleitung zuletzt */
+@media (--nav-collapsed) and (max-height: 32em) and (orientation: landscape) {
+  .cfg.has-head { grid-template-areas: "head head" "facts facts" "panel stage" "intro intro"; }
+  .cfg.has-head > :is(.cfg-panel, .cfg-stage) { margin-top: var(--head-gap-tool); }
+}
+
+/* ---------- Logo-Schaufenster (08.12.2026) ----------
+   Links: große Zahl in Orange (Drohnen des Logos auf dem Himmel), Name mit ruhigem Hinweis zur Art, daneben ‹ Pause ›
+   und die Position. Darunter die Filter in der gemeinsamen Pill-Komponente (klein), die Namen als kompakte, scrollbare
+   Liste (höchstens rund drei Zeilen, dünner Balken) und die Karte fürs eigene Logo mit der Anfrage. */
+.cfg-showcase { display: grid; gap: var(--space-5); min-width: 0; }
+.cfg-showcase[hidden] { display: none; }
+.cfg-sc-now { display: grid; gap: var(--space-1-5); }
+.cfg-sc-count { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); color: var(--muted); font-size: var(--text-sm); }
+.cfg-sc-count b { font: 600 clamp(2.75rem, 4vw, 3.75rem)/0.95 var(--display); color: var(--amber); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cfg-sc-name { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 1.75rem; font: 500 var(--text-md)/1.2 var(--display); color: var(--text); }
+.cfg-sc-badge { display: inline-flex; align-items: center; min-height: 1.375rem; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); font: 400 var(--text-xs)/1 var(--body); letter-spacing: 0.01em; color: var(--muted); }
+.cfg-sc-badge[hidden] { display: none; }
+.cfg-sc-badge[data-kind="real"] { border-color: rgb(var(--rgb-amber) / 0.55); color: var(--amber); }
+.cfg-sc-nav { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-1); }
+.cfg-sc-nav button { flex: none; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-md)/1 var(--body); cursor: pointer; transition: color var(--dur-control), border-color var(--dur-control), background-color var(--dur-control); }
+.cfg-sc-nav button:hover { color: var(--text); border-color: var(--line-strong); background: var(--fill-hover); }
+.cfg-sc-nav button:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: 0.125rem; }
+.cfg-sc-play { color: var(--text) !important; }
+.cfg-sc-play svg { width: 0.875rem; height: 0.875rem; fill: currentColor; }
+.cfg-sc-play[data-paused="false"] .i-play, .cfg-sc-play[data-paused="true"] .i-pause { display: none; }
+/* ohne Bewegung (reduzierte Bewegung, globale Pause der Seite) läuft nichts von selbst: kein Pause-Knopf, Vor/Zurück bleiben */
+@media (prefers-reduced-motion: reduce) { .cfg-sc-play { display: none !important; } }
+:root.motion-paused .cfg-sc-play { display: none !important; }
+.cfg-sc-pos { margin-left: var(--space-2); font-size: var(--text-xs); color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.cfg-sc-filters { --chip-height: 2rem; --chip-padding: 0 var(--space-3); --chip-font-size: var(--text-sm); --chips-gap: var(--space-1-5); }
+.cfg-sc-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--space-1-5); margin-top: calc(-1 * var(--space-2)); padding: var(--space-0-5) 0; }
+.cfg-sc-divider { flex: 1 0 100%; display: flex; align-items: center; gap: var(--space-2-5); margin: var(--space-2) 0 var(--space-1); color: var(--faint); font: 500 0.72rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; }
+.cfg-sc-divider--top { margin-top: var(--space-1); }
+.cfg-sc-divider::before, .cfg-sc-divider::after { content: ""; flex: 1 1 auto; height: 0.0625rem; background: var(--line); }
+.cfg-sc-divider::before { flex: 0 0 0.75rem; }
+.cfg-sc-chip { flex: none; min-height: 1.875rem; padding: 0 var(--space-2-5); border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-label)/1 var(--body); cursor: pointer; transition: color var(--dur-control), border-color var(--dur-control), background-color var(--dur-control); }
+.cfg-sc-chip[hidden] { display: none; }
+.cfg-sc-chip:hover { color: var(--text); border-color: var(--line-strong); }
+.cfg-sc-chip[aria-pressed="true"] { color: var(--ground); background: var(--amber); border-color: var(--amber); }
+.cfg-sc-chip:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: 0.0625rem; }
+/* Karte fürs eigene Logo: gestrichelte Ablage (wie die Ablagefläche auf der Bühne), angehängt als Vorschau + Name + × */
+.cfg-sc-upload { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-10); background: rgb(var(--rgb-text) / 0.025); }
+.cfg-sc-drop { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 3.5rem; padding: var(--space-2-5) var(--space-3); border: 1.5px dashed rgb(var(--rgb-text) / 0.28); border-radius: var(--radius-10); color: var(--text); cursor: pointer; transition: border-color var(--dur-control), background-color var(--dur-control); }
+.cfg-sc-drop[hidden] { display: none; }
+.cfg-sc-drop:hover, .cfg-sc-drop.is-drag { border-color: var(--amber); background: var(--fill-hover); }
+.cfg-sc-drop:focus-within { outline: 0.1875rem solid var(--cyan); outline-offset: 0.125rem; }
+.cfg-sc-drop > svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--amber); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cfg-sc-drop-text { display: grid; gap: var(--space-0-5); min-width: 0; }
+.cfg-sc-drop-text b { font: 500 var(--text-control)/1.25 var(--body); }
+.cfg-sc-drop-text small { font-size: var(--text-xs); color: var(--faint); }
+.cfg-sc-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.cfg-sc-file { display: flex; align-items: center; gap: var(--space-3); min-height: 3.5rem; padding: var(--space-1-5) var(--space-1-5) var(--space-1-5) var(--space-1-5); border: 1px solid rgb(var(--rgb-amber) / 0.55); border-radius: var(--radius-10); }
+.cfg-sc-file[hidden] { display: none; }
+.cfg-sc-thumb { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; padding: var(--space-1); border-radius: var(--radius-6); background: var(--text); } /* Logos sind meist dunkel auf transparent: heller Grund wie im Formular */
+.cfg-sc-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.cfg-sc-meta { display: grid; gap: var(--space-0-5); min-width: 0; flex: 1 1 auto; }
+.cfg-sc-meta b { font: 500 var(--text-sm)/1.25 var(--body); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cfg-sc-meta small { font-size: var(--text-xs); color: var(--amber); }
+.cfg-sc-x { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 0; border-radius: var(--radius-8); background: transparent; color: var(--muted); cursor: pointer; }
+.cfg-sc-x svg { width: 0.875rem; height: 0.875rem; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.cfg-sc-x:hover { color: var(--text); background: var(--line-soft); }
+.cfg-sc-x:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: -0.125rem; }
+.cfg-sc-hint { margin: 0; font-size: var(--text-label); line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+.cfg-sc-status { margin: 0; font-size: var(--text-label); line-height: 1.45; color: var(--logo-coral, var(--amber)); text-wrap: pretty; }
+.cfg-sc-status:empty { display: none; }
+.cfg-sc-cta { justify-self: stretch; text-align: center; }
+@media (--compact) {
+  .cfg-showcase { gap: var(--space-4); }
+  .cfg-sc-count b { font-size: 2.5rem; }
+}

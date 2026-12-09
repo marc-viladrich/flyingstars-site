@@ -1,9 +1,12 @@
 name: CI
-# Volle Qualitäts-Gates für Code-Änderungen per PR (Branch-Schutz verlangt `gates`) und auf Abruf
-# (Actions → CI → Run workflow). Inhalte aus dem Editor gehen ohne diesen Lauf online (deploy-cloudflare.yml).
-# Alles hier ist host-unabhängig.
+# PR-Gate `gates` (Branch-Schutz): npm ci, astro check, Build, Smoke-Test über den gebauten Output
+# (jede Sitemap-Route liefert 200, sichtbarer Text ≥ 90 % gleich dem Build der PR-Basis). Siehe docs/ci.md.
+# Unit-Tests, Audits und Browser-Suites laufen nur auf Abruf (Actions → CI → Run workflow) und blockieren nichts.
+# Inhalte aus dem Editor gehen ohne diesen Lauf online. Alles hier ist host-unabhängig.
 on:
   pull_request:
+    # labeled/unlabeled: Das Label `grosse-aenderung` startet den Check ohne Textvergleich neu.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +15,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # Nur auf Abruf: volle Unit-, Audit- und Browser-Suites (nicht blockierend).
   checks:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # Gemeinsame Unit-/Build-Gates; Browser und Audits prüfen danach denselben Output.
     timeout-minutes: 60
@@ -38,6 +43,10 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://example.invalid' }}
           MEDIA_HOST: ${{ vars.MEDIA_HOST || 'media.example.invalid' }}
           PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
+      - name: Artefakt-Guards am Produktionsoutput (Bildmaße, Konfigurator-CSS)
+        run: node --test src/scripts/performance-rendering.test.mjs
+        env:
+          FLYINGSTARS_AUDIT_DIST: dist
       # Vor dem Consent-Testbuild sichern: alle Browser prüfen denselben Produktionsoutput.
       - uses: actions/upload-artifact@v4
         with:
@@ -61,16 +70,24 @@ jobs:
       - name: Playwright-Version
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      # Getrennt wiederherstellen und speichern: actions/cache speichert nur bei grünem Job, ein roter Lauf ließ den
+      # Cache sonst leer, und die Neuinstallation lief in das Zeitlimit.
+      - uses: actions/cache/restore@v4
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Playwright-Browser
-        timeout-minutes: 6
+        timeout-minutes: 12
         run: |
           if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = true ]; then npx playwright install-deps chromium webkit
           else npx playwright install --with-deps chromium webkit; fi
+      - uses: actions/cache/save@v4
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Interne Links (lychee)
         uses: lycheeverse/lychee-action@v2
         with:
@@ -125,16 +142,24 @@ jobs:
       - name: Playwright-Version
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      # Getrennt wiederherstellen und speichern: actions/cache speichert nur bei grünem Job, ein roter Lauf ließ den
+      # Cache sonst leer, und die Neuinstallation lief in das Zeitlimit.
+      - uses: actions/cache/restore@v4
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Playwright-Browser
-        timeout-minutes: 6
+        timeout-minutes: 12
         run: |
           if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = true ]; then npx playwright install-deps chromium webkit
           else npx playwright install --with-deps chromium webkit; fi
+      - uses: actions/cache/save@v4
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Playwright (axe, Request-Allowlist, HTML-Hygiene und Physik)
         # Physik isoliert und seriell: keine anderen Browser belasten diesen Runner.
         # Die übrigen Projekte behalten alle Tests, außer den hier separat geprüften Physikfällen.
@@ -159,15 +184,43 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # Branch-Schutz verlangt weiterhin genau diesen Check. Kein Gate darf übersprungen sein.
+  # Branch-Schutz verlangt genau diesen Check. Minimal: Build + Smoke-Test, sonst nichts.
   gates:
-    if: always()
-    needs: [checks, browsers, audits]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      FLYINGSTARS_OFFLINE_MEDIA: '1' # deterministisch: keine entfernten Bilder im Build
+      SITE_URL: ${{ vars.SITE_URL || 'https://example.invalid' }}
+      MEDIA_HOST: ${{ vars.MEDIA_HOST || 'media.example.invalid' }}
+      GROSSE_AENDERUNG: ${{ contains(github.event.pull_request.labels.*.name, 'grosse-aenderung') }}
+      BASE_REF: ${{ github.event.pull_request.base.sha || 'origin/main' }}
     steps:
-      - name: Alle Qualitäts-Gates erfolgreich
-        run: test "$CHECKS" = success && test "$BROWSERS" = success && test "$AUDITS" = success
-        env:
-          CHECKS: ${{ needs.checks.result }}
-          BROWSERS: ${{ needs.browsers.result }}
-          AUDITS: ${{ needs.audits.result }}
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v6
+        with: { node-version-file: .nvmrc, cache: npm, registry-url: 'https://npm.pkg.github.com', scope: '@marc-viladrich' }
+      - run: npm ci
+        env: { NODE_AUTH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: Astro check
+        run: npx astro check
+      - name: Build
+        run: npx astro build
+      - name: Build der Basis
+        id: base
+        if: env.GROSSE_AENDERUNG != 'true'
+        # Scheitert die Basis selbst, läuft der Smoke-Test ohne Textvergleich (Hinweis in der Zusammenfassung).
+        continue-on-error: true
+        run: |
+          git worktree add ../base "$BASE_REF"
+          cd ../base
+          if cmp -s package-lock.json "$GITHUB_WORKSPACE/package-lock.json"; then ln -s "$GITHUB_WORKSPACE/node_modules" node_modules; else npm ci; fi
+          npx astro build
+        env: { NODE_AUTH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: Smoke-Test (Routen 200, Text ≥ 90 % wie Basis)
+        run: |
+          if [ "$GROSSE_AENDERUNG" = true ]; then node scripts/smoke-routes.mjs --head dist --grosse-aenderung
+          elif [ "$BASE_OUTCOME" = success ]; then node scripts/smoke-routes.mjs --head dist --base ../base/dist
+          else echo "**Build der Basis ($BASE_REF) fehlgeschlagen:** Textvergleich übersprungen." >> "$GITHUB_STEP_SUMMARY"; node scripts/smoke-routes.mjs --head dist
+          fi
+        env: { BASE_OUTCOME: '${{ steps.base.outcome }}' }

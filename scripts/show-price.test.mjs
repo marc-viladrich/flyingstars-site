@@ -86,17 +86,23 @@ test('Freischalten: auch ein Paketwechsel meldet alle neuen Motive, in der Reihe
       assert.deepEqual(freshMotifs(o.motifs, b, a).filter((m) => fresh.includes(m)), [], 'zurück: nichts davon ist neu');
     }
   }
-  // Hochzeit mit Motivkatalog: Die Katalogmotive haben eigene Freischaltgrenzen.
-  // Der Schmetterling spielt ab 200, Lotusblüten weiterhin ab 250 und der Antrag ab 450.
+  // Hochzeit nach der Einstufung 3D/3D+ (Runde 9, Marc): 3D zeigt nur einfache 3D-Fassungen, 3D+ die komplexen samt
+  // eigener Szene vor ihrer Geschichte. Runde 10 (Marc 20.11.2026): Freischaltungen nur auf Stufen und je Stufe mindestens
+  // zwei Motive (2D 150, 3D 250 mit zwei Zugaben, 3D+ 400); der Antrag (Ring auf Hand) spielt wieder ab dem Einstieg in 3D+ (300).
   const wedding = OCCASIONS.find((o) => o.id === 'hochzeit').motifs, ids = (list) => list.map((m) => m.id);
-  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'SPARK', drones: 140 }, { pkg: 'SPARK', drones: 150 })), ['amor', 'lotusblume']);
-  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'SPARK', drones: 100 }, { pkg: 'HORIZON', drones: 200 })), ['torte', 'amor', 'blueten', 'blume', 'lotusblume', 'unendlich', 'falter']);
-  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'HORIZON', drones: 240 }, { pkg: 'HORIZON', drones: 250 })), ['lotus']);
-  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'HORIZON', drones: 290 }, { pkg: 'ODYSSEY', drones: 300 })), []);
-  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'HORIZON', drones: 200 }, { pkg: 'ODYSSEY', drones: 600 })), ['lotus', 'antrag']);
-  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'ODYSSEY', drones: 440 }, { pkg: 'ODYSSEY', drones: 450 })), ['antrag']);
-  assert.equal(unlockNote([{ label: 'Ring' }]), 'Neues Motiv freigeschaltet: Ring');
-  assert.equal(unlockNote([{ label: 'Ring' }, { label: 'Lotusblüten' }, { label: 'Herz' }]), '3 neue Motive: Ring, Lotusblüten, Herz');
+  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'SPARK', drones: 140 }, { pkg: 'SPARK', drones: 150 })), ['amor', 'blueten', 'lotusblume', 'glocke', 'sektflasche', 'falter']);
+  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'SPARK', drones: 100 }, { pkg: 'HORIZON', drones: 200 })), []);
+  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'HORIZON', drones: 240 }, { pkg: 'HORIZON', drones: 250 })), ['glocke', 'sektflasche']); // Zugaben (Marc: die 3D-Körper bleiben bei 200)
+  // Runde 11c: der Erste Tanz spielt in 3D und 3D+ schon ab 300 (Marc: „nicht alles in 500+ reinforcen“)
+  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'HORIZON', drones: 290 }, { pkg: 'ODYSSEY', drones: 300 })), ['antrag', 'erstertanz', 'herz-szene', 'herz', 'taube', 'lotusblume']);
+  // Runde 11c: Spalier (hinter dem Tor) ab 500, Pralinenschachtel (hinter der Torte) ab 400
+  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'HORIZON', drones: 200 }, { pkg: 'ODYSSEY', drones: 600 })), ['antrag', 'erstertanz', 'spalier', 'pralinen', 'herz-szene', 'herz', 'taube', 'lotusblume', 'glocke', 'sektflasche', 'falter-szene', 'falter', 'lotus-szene', 'lotus']);
+  // Runde 11c: die Pralinenschachtel schaltet mit 3D+ 400 frei
+  assert.deepEqual(ids(freshMotifs(wedding, { pkg: 'ODYSSEY', drones: 300 }, { pkg: 'ODYSSEY', drones: 400 })), ['pralinen', 'falter-szene', 'falter', 'lotus-szene', 'lotus']);
+  // Runde 11: der Erste Tanz (3D+ ab 500) folgt auf den Antrag
+  // Runde 10: nur die Zahl, keine Namen
+  assert.equal(unlockNote([{ label: 'Ring' }]), '1 neues Motiv freigeschaltet');
+  assert.equal(unlockNote([{ label: 'Ring' }, { label: 'Lotusblüten' }, { label: 'Herz' }]), '3 neue Motive freigeschaltet');
 });
 
 test('Mindestzahl: minDrones vor min, der Hinweis an der Spur nie unter dem Paketbereich', () => {
@@ -113,7 +119,7 @@ test('Mindestzahl: minDrones vor min, der Hinweis an der Spur nie unter dem Pake
 });
 
 const line = (n, dx = 1) => Array.from({ length: n }, (_, i) => [(i / n) * dx, 0, 0, 255, 255, 255]);
-test('Abfolge: Text-Durchlauf einmal vorn, Logo eröffnet die Runde und kehrt jedes zweite Motiv zurück', () => {
+test('Abfolge: Text-Durchlauf einmal vorn, Logo eröffnet die Runde und kehrt etwa alle vier Motive zurück', () => {
   const b = (segment, extra = {}) => ({ segment, pts: line(10), hold: 2, ...extra });
   const main = { beats: [b(0), b(0, { cloud: true }), b(1, { cloud: true }), b(2, { cloud: true }), b(3, { interlude: true, cloud: true }), b(3), b(4, { interlude: true, cloud: true }), b(4), b(0, { interlude: true, cloud: true })], loopTo: 0 };
   const tour = { beats: [b(0, { hold: 3 }), b(0, { hold: 3 }), b(0, { hold: 9 }), b(1, { hold: 9 }), b(2, { interlude: true }), b(2, { hold: 9, tour: false }), b(2, { hold: 9 })] };
@@ -122,11 +128,14 @@ test('Abfolge: Text-Durchlauf einmal vorn, Logo eröffnet die Runde und kehrt je
   assert.deepEqual(intro.map((x) => x.textStyle), ['script', 'script', 'print', 'initials'], 'je Schrift bis sie 5 s stand, ohne Figuren und ohne tour: false');
   assert.deepEqual(intro.map((x) => x.segment), [TOUR_SEGMENT, TOUR_SEGMENT, TOUR_SEGMENT + 1, TOUR_SEGMENT + 2]);
   assert.equal(intro[0].caption, 'T script');
-  assert.deepEqual(round.map((x) => (x.logo ? 'L' : x.segment)), ['L', 0, 0, 1, 'L', 2, 3, 3, 'L', 4, 4], 'Logo vorn, dann vor jedem zweiten Motiv (vor dessen Figur); die Schlussfigur entfällt');
+  assert.deepEqual(round.map((x) => (x.logo ? 'L' : x.segment)), ['L', 0, 0, 1, 2, 3, 3, 4, 4], 'fünf Motive: das Logo nur vorn (die Runde wiederholt sich, also jedes sechste Bild); die Schlussfigur entfällt');
   assert.ok(round.filter((x) => x.logo).every((x) => x.cloud === true && x.hold === TEMPO.logoHold && x.segment === LOGO_SEGMENT));
-  assert.equal(round[5].cloud, false, 'nach dem Logo keine zweite Wolke');
-  assert.equal(round[9].cloud, false, 'auch eine Figur nach dem Logo fliegt normal');
+  assert.equal(round[1].cloud, undefined, 'nach dem Logo keine zweite Wolke (das erste Bild hatte keine)');
   assert.equal(round[2].cloud, true, 'Wolken mitten im Motiv bleiben');
+  // acht Motive: zweimal Logo, gleichmäßig (vor Motiv 0 und 4), nie zwei Logos kurz hintereinander
+  const eight = composeShow({ main: { beats: Array.from({ length: 8 }, (_, i) => b(i, { cloud: true })) }, logo: line(10) });
+  assert.deepEqual(eight.beats.map((x) => (x.logo ? 'L' : x.segment)), ['L', 0, 1, 2, 3, 'L', 4, 5, 6, 7]);
+  assert.equal(eight.beats[6].cloud, false, 'auch eine Figur nach dem Logo fliegt normal');
   assert.equal(round.at(-1).textStyle, 'print', 'das Text-Finale trägt die gewählte Schrift');
   assert.equal(main.beats[2].cloud, true, 'die gebauten Bilder bleiben unverändert (Cache)');
   // ohne Text und Logo: die Show des Anlasses unverändert
@@ -139,7 +148,7 @@ test('Lichtlauf folgt den Linien: kein Sprung zwischen Bildvierteln, weicher Kop
   // zwei Linien: ein Kreis und eine Linie darunter. Nachbarn im Rang liegen fast immer auch räumlich nebeneinander
   const circle = Array.from({ length: 160 }, (_, i) => { const a = (i / 160) * Math.PI * 2; return [Math.cos(a), Math.sin(a) + 0.3, 0]; });
   const base = Array.from({ length: 60 }, (_, i) => [-1 + (2 * i) / 59, -1.2, 0]);
-  const all = [...circle, ...base], pts = all.map((_, i) => all[(i * 37) % all.length]); // Eingabereihenfolge egal (37 teilerfremd zu 220)
+  const all = [...circle, ...base], pts = all.map((_, i) => all[(i * 37) % all.length]); // Eingabereihenfolge egal (37 teilerfremd zu 194)
   const gap = (2 * Math.PI / 160) * 1.6;
   const jumpsOf = (order) => order.slice(1).filter((p, i) => Math.hypot(p[0] - order[i][0], p[1] - order[i][1]) > gap * 2).length;
   const rank = rankOf({ pts }), order = pts.map((p, j) => [rank[j], p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);

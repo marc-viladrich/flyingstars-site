@@ -1,0 +1,1747 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "set": "logos",
+      "slug": "puma-1",
+      "kind": "image",
+      "client": "PUMA",
+      "show": "PUMA",
+      "location": "Borussia-Park, Mönchengladbach",
+      "year": 2022,
+      "drones": 100,
+      "alt": "Rot-blaues PUMA-Logo aus Drohnen über dem beleuchteten Stadion.",
+      "source": {
+        "repoPath": "archive/video-lab/files/original-v1.mp4",
+        "timestampSeconds": 12
+      },
+      "reference": "src/content/projects/puma-bundesliga.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/puma-1-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/puma-1-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/puma-1-1600.webp",
+          "width": 1600,
+          "height": 901,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/puma-1-1600.avif",
+          "width": 1600,
+          "height": 901,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1918,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "logos",
+      "slug": "ford-1",
+      "kind": "image",
+      "client": "Ford · Agentur Envy Create",
+      "show": "Ford Explorer",
+      "location": "Ford Electric Vehicle Center, Köln",
+      "year": 2024,
+      "drones": 350,
+      "alt": "Blauer Ford-Schriftzug aus Drohnen über dem beleuchteten Werksgelände.",
+      "source": {
+        "repoPath": "archive/video-lab/files/original-v1.mp4",
+        "timestampSeconds": 20.5
+      },
+      "reference": "src/content/projects/exploring-reinvented-der-neue-ford-explorer.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/ford-1-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/ford-1-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/ford-1-1600.webp",
+          "width": 1600,
+          "height": 901,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/ford-1-1600.avif",
+          "width": 1600,
+          "height": 901,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1918,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "logos",
+      "slug": "nfl-1",
+      "kind": "image",
+      "client": "Indianapolis Colts",
+      "show": "NFL Berlin Game",
+      "location": "Olympiastadion Berlin",
+      "year": 2025,
+      "drones": 300,
+      "alt": "Rotes NFL-Kürzel in einem blau umrandeten Schild aus Drohnen.",
+      "source": {
+        "url": "/media/wordpress/7918762312b4b049c7499b005366737a08b465e40cd750af30e414952fdcccd8.jpg"
+      },
+      "reference": "src/content/projects/nfl-berlin-game.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/nfl-1-800.webp",
+          "width": 800,
+          "height": 800,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/nfl-1-800.avif",
+          "width": 800,
+          "height": 800,
+          "format": "avif",
+          "upscaled": true
+        },
+        {
+          "file": "logos/nfl-1-1600.webp",
+          "width": 1600,
+          "height": 1600,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/nfl-1-1600.avif",
+          "width": 1600,
+          "height": 1600,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 1280,
+      "sourceHeight": 720,
+      "crop": "square-center"
+    },
+    {
+      "set": "logos",
+      "slug": "nfl-2",
+      "kind": "image",
+      "client": "Indianapolis Colts",
+      "show": "NFL Berlin Game",
+      "location": "Olympiastadion Berlin",
+      "year": 2025,
+      "drones": 300,
+      "alt": "Das Hufeisen der Indianapolis Colts aus Drohnen über dem Berliner Olympiastadion.",
+      "source": {
+        "url": "/media/wordpress/cc83e971c91341ee73592b710fa4fc63ad6c066408a95027c0b0f916303ea67c.jpg"
+      },
+      "reference": "src/content/projects/nfl-berlin-game.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/nfl-2-800.webp",
+          "width": 640,
+          "height": 800,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/nfl-2-800.avif",
+          "width": 640,
+          "height": 800,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/nfl-2-1600.webp",
+          "width": 1280,
+          "height": 1600,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/nfl-2-1600.avif",
+          "width": 1280,
+          "height": 1600,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 864,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "logos",
+      "slug": "bokkenrijders-1",
+      "kind": "image",
+      "client": "Toneelgroep Maastricht",
+      "show": "Bokkenrijders",
+      "location": "Stadion De Geusselt, Maastricht",
+      "year": 2025,
+      "drones": 600,
+      "alt": "Der Schriftzug Bokkenrijders aus Drohnen über einer blau beleuchteten Freilichtbühne.",
+      "source": {
+        "url": "/media/wordpress/e65248ae4cd50b6209b82920a3eb4c9cd9bb990675a6e52968e4f596a40c0eae.jpg"
+      },
+      "reference": "src/content/projects/musikalischer-teaser-bokkenrijders.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/bokkenrijders-1-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/bokkenrijders-1-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/bokkenrijders-1-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/bokkenrijders-1-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 1280,
+      "sourceHeight": 720
+    },
+    {
+      "set": "logos",
+      "slug": "bokkenrijders-2",
+      "kind": "image",
+      "client": "Toneelgroep Maastricht",
+      "show": "Bokkenrijders",
+      "location": "Stadion De Geusselt, Maastricht",
+      "year": 2025,
+      "drones": 600,
+      "alt": "Rotes Gesicht mit Hörnern aus Drohnen als Motiv des Musicals Bokkenrijders.",
+      "source": {
+        "url": "/media/wordpress/75acaeffd06fecf26e4971359a6ee431f0d92171ad4f77986e6d8628a536a2ba.jpg"
+      },
+      "reference": "src/content/projects/musikalischer-teaser-bokkenrijders.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/bokkenrijders-2-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/bokkenrijders-2-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/bokkenrijders-2-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/bokkenrijders-2-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 1280,
+      "sourceHeight": 720
+    },
+    {
+      "set": "logos",
+      "slug": "prada-1",
+      "kind": "image",
+      "client": "L’Oréal Deutschland / Prada",
+      "show": "L’Oréal × Prada am Rheinturm",
+      "location": "Rheinturm, Düsseldorf",
+      "year": 2023,
+      "drones": 350,
+      "alt": "Drohnen zeichnen einen gekippten Parfumflakon über der Düsseldorfer Skyline.",
+      "source": {
+        "url": "/media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg"
+      },
+      "reference": "src/content/projects/loreal-prada-rheinturm.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/prada-1-800.webp",
+          "width": 800,
+          "height": 410,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/prada-1-800.avif",
+          "width": 800,
+          "height": 410,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/prada-1-1600.webp",
+          "width": 1600,
+          "height": 821,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/prada-1-1600.avif",
+          "width": 1600,
+          "height": 821,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1920,
+      "sourceHeight": 985
+    },
+    {
+      "set": "logos",
+      "slug": "spotify-1",
+      "kind": "image",
+      "client": "Spotify",
+      "show": "Spotify: Luciano × Apache 207",
+      "location": "Prenzlauer Berg, Berlin",
+      "year": 2025,
+      "drones": 350,
+      "alt": "Blaue Drohnen schreiben „Jetzt auf Spotify“ in den Nachthimmel.",
+      "source": {
+        "url": "/media/wordpress/0b73b21581643d8ad0c6fa7e4da1e9506e38d2517006e3808538d0f90a133714.jpg"
+      },
+      "reference": "src/content/projects/spotify-luciano-apache.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/spotify-1-800.webp",
+          "width": 800,
+          "height": 433,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/spotify-1-800.avif",
+          "width": 800,
+          "height": 433,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/spotify-1-1600.webp",
+          "width": 1600,
+          "height": 867,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/spotify-1-1600.avif",
+          "width": 1600,
+          "height": 867,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 1126,
+      "sourceHeight": 610
+    },
+    {
+      "set": "logos",
+      "slug": "vw-1",
+      "kind": "image",
+      "client": "Scalaria",
+      "show": "50 Jahre VW Golf",
+      "location": "Wolfgangsee (Österreich)",
+      "year": 2024,
+      "drones": null,
+      "alt": "Das VW-Zeichen aus Drohnen über einer beleuchteten Bühne und Publikum.",
+      "source": {
+        "url": "/media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg"
+      },
+      "reference": "src/content/projects/vw-50-golf.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/vw-1-800.webp",
+          "width": 800,
+          "height": 534,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/vw-1-800.avif",
+          "width": 800,
+          "height": 534,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/vw-1-1600.webp",
+          "width": 1600,
+          "height": 1068,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/vw-1-1600.avif",
+          "width": 1600,
+          "height": 1068,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1920,
+      "sourceHeight": 1281
+    },
+    {
+      "set": "logos",
+      "slug": "siemens-1",
+      "kind": "image",
+      "client": "Siemens Mobility",
+      "show": "Siemens Mobility",
+      "location": "Wannsee-Terrassen, Berlin",
+      "year": 2024,
+      "drones": 200,
+      "alt": "Vor den Zuschauenden bilden violette Drohnen die Silhouette eines Zuges.",
+      "source": {
+        "url": "/media/wordpress/123ac6da547d5f8640f8e10ff93185eaf5bf7e582389914024408ec1581eed76.jpg"
+      },
+      "reference": "src/content/projects/siemens-mobility.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/siemens-1-800.webp",
+          "width": 800,
+          "height": 343,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/siemens-1-800.avif",
+          "width": 800,
+          "height": 343,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/siemens-1-1600.webp",
+          "width": 1600,
+          "height": 687,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/siemens-1-1600.avif",
+          "width": 1600,
+          "height": 687,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1910,
+      "sourceHeight": 820
+    },
+    {
+      "set": "logos",
+      "slug": "rewe-fc-1",
+      "kind": "image",
+      "client": "REWE × 1. FC Köln",
+      "show": "Drohnenshow vor dem Heimspiel gegen Bayern München",
+      "location": "Westkampfbahn, Köln",
+      "year": 2026,
+      "drones": 320,
+      "alt": "Leuchtende Buchstaben und Fußbälle aus Drohnen über der nebligen Westkampfbahn.",
+      "source": {
+        "url": "https://mediacenter.rewe.de/_default_upload_bucket/4809/image-thumb__4809__16x9_image/rewe-drohnenshow-stadion@2x.56a242c5.jpg",
+        "referenceUrl": "https://mediacenter.rewe.de/pressemitteilungen/rewe-fc-koeln-drohnenshow"
+      },
+      "reference": null,
+      "rightsNote": "Bild aus dem REWE-Pressecenter. Bildnachweis und Nutzung für die FlyingStars-Website klären.",
+      "files": [
+        {
+          "file": "logos/rewe-fc-1-800.webp",
+          "width": 800,
+          "height": 451,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/rewe-fc-1-800.avif",
+          "width": 800,
+          "height": 451,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/rewe-fc-1-1600.webp",
+          "width": 1600,
+          "height": 901,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/rewe-fc-1-1600.avif",
+          "width": 1600,
+          "height": 901,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 1140,
+      "sourceHeight": 642
+    },
+    {
+      "set": "willkommen",
+      "slug": "boellerciao-1",
+      "kind": "image",
+      "client": "Deutsche Umwelthilfe",
+      "show": "#Böllerciao mit der Deutschen Umwelthilfe",
+      "location": "Cantianstadion, Berlin",
+      "year": 2023,
+      "drones": 150,
+      "alt": "Drei Menschen schauen auf einen Kreis aus gelben und roten Drohnen am Nachthimmel.",
+      "source": {
+        "url": "/media/wordpress/6f3a50ece7898dadf23ca168f542a760617c3dc687806252d8f08bc763ce8cf3.png"
+      },
+      "reference": "src/content/projects/boellerciao.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "willkommen/boellerciao-1-800.webp",
+          "width": 800,
+          "height": 411,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/boellerciao-1-800.avif",
+          "width": 800,
+          "height": 411,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/boellerciao-1-1600.webp",
+          "width": 1600,
+          "height": 823,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/boellerciao-1-1600.avif",
+          "width": 1600,
+          "height": 823,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1920,
+      "sourceHeight": 987
+    },
+    {
+      "set": "willkommen",
+      "slug": "extraschicht-1",
+      "kind": "image",
+      "client": "Duisburg Kontor",
+      "show": "Extraschicht Duisburg",
+      "location": "Innenhafen Duisburg",
+      "year": 2025,
+      "drones": 250,
+      "alt": "Publikum am Innenhafen blickt auf eine blaue Kugel aus Drohnen über dem Wasser.",
+      "source": {
+        "url": "/media/wordpress/b434bb6c604ab3d7eabf6d4819ee32c0b19e737e4f04ee8d0c1e8bb234a51cb6.jpg"
+      },
+      "reference": "src/content/projects/extraschicht-duisburg.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "willkommen/extraschicht-1-800.webp",
+          "width": 800,
+          "height": 469,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/extraschicht-1-800.avif",
+          "width": 800,
+          "height": 469,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/extraschicht-1-1600.webp",
+          "width": 1600,
+          "height": 939,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/extraschicht-1-1600.avif",
+          "width": 1600,
+          "height": 939,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 2544,
+      "sourceHeight": 1493
+    },
+    {
+      "set": "willkommen",
+      "slug": "herz-1",
+      "kind": "image",
+      "client": null,
+      "show": "Drohnenshow in Nieheim",
+      "location": "Nieheim",
+      "year": 2023,
+      "drones": 70,
+      "alt": "Ein rotes Herz aus Drohnen umschließt ein kleineres blaues Herz über einer dunklen Wiese.",
+      "source": {
+        "driveId": "1VgjG974Mh0dgrp9Ujfj3d5lHqQZOQ5uS"
+      },
+      "reference": null,
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "willkommen/herz-1-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/herz-1-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/herz-1-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/herz-1-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 4032,
+      "sourceHeight": 2268
+    },
+    {
+      "set": "willkommen",
+      "slug": "frieden-1",
+      "kind": "image",
+      "client": null,
+      "show": "Drohnenshow in Nieheim",
+      "location": "Nieheim",
+      "year": 2023,
+      "drones": 70,
+      "alt": "Ein blaues Peace-Zeichen aus Drohnen leuchtet über einer dunklen Wiese.",
+      "source": {
+        "driveId": "1UtDNEiZrf4UkfdCLZhdlU42DogMl1drk"
+      },
+      "reference": null,
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "willkommen/frieden-1-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/frieden-1-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/frieden-1-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/frieden-1-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 4032,
+      "sourceHeight": 2268
+    },
+    {
+      "set": "willkommen",
+      "slug": "abendhimmel-1",
+      "kind": "image",
+      "client": "Privat",
+      "show": "Heiratsantrag auf Schloss Hugenpoet",
+      "location": "Schloss Hugenpoet, Essen",
+      "year": 2024,
+      "drones": 220,
+      "alt": "Bäume rahmen mehrere zartblaue Drohnenfiguren am Abendhimmel ein.",
+      "source": {
+        "url": "/media/wordpress/e5335e03c0f24b635a352d38986c5c1699fe65d337d73502a9a20db4b558f8c9.jpg"
+      },
+      "reference": "src/content/projects/heiratsantrag-hugenpoet.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "willkommen/abendhimmel-1-800.webp",
+          "width": 800,
+          "height": 505,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/abendhimmel-1-800.avif",
+          "width": 800,
+          "height": 505,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/abendhimmel-1-1600.webp",
+          "width": 1600,
+          "height": 1011,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/abendhimmel-1-1600.avif",
+          "width": 1600,
+          "height": 1011,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 2063,
+      "sourceHeight": 1303
+    },
+    {
+      "set": "willkommen",
+      "slug": "hochzeit-1",
+      "kind": "image",
+      "client": "Privat",
+      "show": "Hochzeitsüberraschung",
+      "location": "Recklinghausen",
+      "year": 2024,
+      "drones": 150,
+      "alt": "Violette Blüten aus Drohnen leuchten über Baumkronen am Abend.",
+      "source": {
+        "url": "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg"
+      },
+      "reference": "src/content/projects/hochzeit-recklinghausen.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "willkommen/hochzeit-1-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/hochzeit-1-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/hochzeit-1-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "willkommen/hochzeit-1-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 1518,
+      "sourceHeight": 854
+    },
+    {
+      "set": "logos",
+      "slug": "bokkenrijders-loop-1",
+      "kind": "video",
+      "client": "Toneelgroep Maastricht",
+      "show": "Bokkenrijders",
+      "location": "Stadion De Geusselt, Maastricht",
+      "year": 2025,
+      "drones": 600,
+      "alt": "Über der Freilichtbühne wechseln sich der Bokkenrijders-Schriftzug und ein leuchtender Totenkopf ab.",
+      "source": {
+        "repoPath": "public/media/video/bokkenrijders-preview-v1.mp4",
+        "startSeconds": 0,
+        "durationSeconds": 4,
+        "posterTimestampSeconds": 0.4
+      },
+      "reference": "src/content/projects/musikalischer-teaser-bokkenrijders.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/bokkenrijders-loop-1.mp4",
+          "width": 720,
+          "height": 406,
+          "duration": 4,
+          "bytes": 256455,
+          "format": "mp4"
+        },
+        {
+          "file": "logos/bokkenrijders-loop-1-poster-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/bokkenrijders-loop-1-poster-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/bokkenrijders-loop-1-poster-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/bokkenrijders-loop-1-poster-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 960,
+      "sourceHeight": 540
+    },
+    {
+      "set": "logos",
+      "slug": "nfl-loop-1",
+      "kind": "video",
+      "client": "Indianapolis Colts",
+      "show": "NFL Berlin Game",
+      "location": "Olympiastadion Berlin",
+      "year": 2025,
+      "drones": 300,
+      "alt": "Über dem Stadion erscheinen das Colts-Hufeisen, der Schriftzug Berlin Game und das NFL-Kürzel.",
+      "source": {
+        "repoPath": "public/media/video/nfl-preview-v1.mp4",
+        "startSeconds": 3.1,
+        "durationSeconds": 3.7,
+        "posterTimestampSeconds": 3.2
+      },
+      "reference": "src/content/projects/nfl-berlin-game.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/nfl-loop-1.mp4",
+          "width": 720,
+          "height": 406,
+          "duration": 3.68,
+          "bytes": 142301,
+          "format": "mp4"
+        },
+        {
+          "file": "logos/nfl-loop-1-poster-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/nfl-loop-1-poster-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/nfl-loop-1-poster-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/nfl-loop-1-poster-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 960,
+      "sourceHeight": 540
+    },
+    {
+      "set": "logos",
+      "slug": "ford-loop-1",
+      "kind": "video",
+      "client": "Ford · Agentur Envy Create",
+      "show": "Ford Explorer",
+      "location": "Ford Electric Vehicle Center, Köln",
+      "year": 2024,
+      "drones": 350,
+      "alt": "Blaue Lichtpunkte ziehen über das Werksgelände und formen den Ford-Schriftzug.",
+      "source": {
+        "repoPath": "public/media/video/ford-preview-v1.mp4",
+        "startSeconds": 1.1,
+        "durationSeconds": 3.8,
+        "posterTimestampSeconds": 4.1
+      },
+      "reference": "src/content/projects/exploring-reinvented-der-neue-ford-explorer.md",
+      "rightsNote": "Urheberangabe und Freigabe für die neue Galerie anhand der Originalquelle bestätigen.",
+      "files": [
+        {
+          "file": "logos/ford-loop-1.mp4",
+          "width": 720,
+          "height": 406,
+          "duration": 3.76,
+          "bytes": 587124,
+          "format": "mp4"
+        },
+        {
+          "file": "logos/ford-loop-1-poster-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "logos/ford-loop-1-poster-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "logos/ford-loop-1-poster-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "logos/ford-loop-1-poster-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 960,
+      "sourceHeight": 540
+    },
+    {
+      "set": "willkommen",
+      "slug": "publikum-1",
+      "kind": "image",
+      "client": null,
+      "show": "Drohnenshow aus dem Drive-Ordner Audience",
+      "location": null,
+      "year": null,
+      "drones": null,
+      "alt": "Zuschauende blicken am Abend zu zwei Herzen aus Drohnen über den Bäumen.",
+      "reference": null,
+      "rightsNote": "Nutzungsfreigabe, Bildnachweis und Kontext der Aufnahme klären.",
+      "source": {
+        "driveId": "11etF40TT85ELPEV3EpEiSnwNd5xr5bDs",
+        "timestampSeconds": 11
+      },
+      "sourceWidth": 1920,
+      "sourceHeight": 1080,
+      "files": [
+        {
+          "file": "willkommen/publikum-1-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/publikum-1-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/publikum-1-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/publikum-1-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": false
+        }
+      ]
+    },
+    {
+      "set": "willkommen",
+      "slug": "sea-you-1",
+      "kind": "image",
+      "client": null,
+      "show": "Sea You",
+      "location": null,
+      "year": null,
+      "drones": null,
+      "alt": "Über dem Festivalpublikum steht in blauen Drohnenlichtern „SEA YOU“.",
+      "reference": null,
+      "rightsNote": "Nutzungsfreigabe, Bildnachweis und Kontext der Aufnahme klären.",
+      "source": {
+        "repoPath": "archive/video-lab/files/original-v1.mp4",
+        "timestampSeconds": 6.5
+      },
+      "sourceWidth": 1918,
+      "sourceHeight": 1080,
+      "files": [
+        {
+          "file": "willkommen/sea-you-1-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/sea-you-1-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/sea-you-1-1600.webp",
+          "width": 1600,
+          "height": 901,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/sea-you-1-1600.avif",
+          "width": 1600,
+          "height": 901,
+          "format": "avif",
+          "upscaled": false
+        }
+      ]
+    },
+    {
+      "set": "indoor",
+      "slug": "siemens-indoor-1",
+      "kind": "image",
+      "client": "Siemens",
+      "show": "Siemens auf der Hannover Messe",
+      "location": "Hannover Messe",
+      "year": 2025,
+      "drones": null,
+      "alt": "Leuchtende Drohnen schweben über der Bühne der Siemens-Messeshow in Hannover, darunter der Moderator.",
+      "source": {
+        "url": "/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4",
+        "timestampSeconds": 5.5
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem Siemens-Video der Live-Seite; Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "indoor/siemens-indoor-1-800.webp",
+          "width": 800,
+          "height": 501,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-1-800.avif",
+          "width": 800,
+          "height": 501,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-1-1600.webp",
+          "width": 1600,
+          "height": 1001,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-1-1600.avif",
+          "width": 1600,
+          "height": 1001,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1726,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "indoor",
+      "slug": "siemens-indoor-2",
+      "kind": "image",
+      "client": "Siemens",
+      "show": "Siemens auf der Hannover Messe",
+      "location": "Hannover Messe",
+      "year": 2025,
+      "drones": null,
+      "alt": "Drohnen rahmen das Siemens-Xcelerator-Zeichen auf der LED-Wand über dem Moderator ein.",
+      "source": {
+        "url": "/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4",
+        "timestampSeconds": 12.5
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem Siemens-Video der Live-Seite; Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "indoor/siemens-indoor-2-800.webp",
+          "width": 800,
+          "height": 501,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-2-800.avif",
+          "width": 800,
+          "height": 501,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-2-1600.webp",
+          "width": 1600,
+          "height": 1001,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-2-1600.avif",
+          "width": 1600,
+          "height": 1001,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1726,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "indoor",
+      "slug": "siemens-indoor-3",
+      "kind": "image",
+      "client": "Siemens",
+      "show": "Siemens auf der Hannover Messe",
+      "location": "Hannover Messe",
+      "year": 2025,
+      "drones": null,
+      "alt": "Drohnen fliegen vor einer LED-Wand mit der Zeichnung eines Flugzeugs, davor der Moderator auf der Bühne.",
+      "source": {
+        "url": "/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4",
+        "timestampSeconds": 61.5
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem Siemens-Video der Live-Seite; Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "indoor/siemens-indoor-3-800.webp",
+          "width": 800,
+          "height": 501,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-3-800.avif",
+          "width": 800,
+          "height": 501,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-3-1600.webp",
+          "width": 1600,
+          "height": 1001,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-3-1600.avif",
+          "width": 1600,
+          "height": 1001,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1726,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "indoor",
+      "slug": "siemens-indoor-4",
+      "kind": "image",
+      "client": "Siemens",
+      "show": "Siemens auf der Hannover Messe",
+      "location": "Hannover Messe",
+      "year": 2025,
+      "drones": null,
+      "alt": "Drohnen schweben neben einem Doppelpfeil auf der LED-Wand über der Bühne der Siemens-Messeshow.",
+      "source": {
+        "url": "/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4",
+        "timestampSeconds": 8
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem Siemens-Video der Live-Seite; Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "indoor/siemens-indoor-4-800.webp",
+          "width": 800,
+          "height": 501,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-4-800.avif",
+          "width": 800,
+          "height": 501,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-4-1600.webp",
+          "width": 1600,
+          "height": 1001,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-4-1600.avif",
+          "width": 1600,
+          "height": 1001,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1726,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "indoor",
+      "slug": "siemens-indoor-5",
+      "kind": "image",
+      "client": "Siemens",
+      "show": "Siemens auf der Hannover Messe",
+      "location": "Hannover Messe",
+      "year": 2025,
+      "drones": null,
+      "alt": "Drohnen sitzen an den Ecken eines Rasters aus farbigen Quadraten auf der LED-Wand, davor der Moderator.",
+      "source": {
+        "url": "/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4",
+        "timestampSeconds": 20.5
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem Siemens-Video der Live-Seite; Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "indoor/siemens-indoor-5-800.webp",
+          "width": 800,
+          "height": 501,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-5-800.avif",
+          "width": 800,
+          "height": 501,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-5-1600.webp",
+          "width": 1600,
+          "height": 1001,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-5-1600.avif",
+          "width": 1600,
+          "height": 1001,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1726,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "indoor",
+      "slug": "siemens-indoor-6",
+      "kind": "image",
+      "client": "Siemens",
+      "show": "Siemens auf der Hannover Messe",
+      "location": "Hannover Messe",
+      "year": 2025,
+      "drones": null,
+      "alt": "Drohnen markieren die Ecken eines leuchtenden Würfels auf der LED-Wand über dem Moderator.",
+      "source": {
+        "url": "/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4",
+        "timestampSeconds": 30.5
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem Siemens-Video der Live-Seite; Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "indoor/siemens-indoor-6-800.webp",
+          "width": 800,
+          "height": 501,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-6-800.avif",
+          "width": 800,
+          "height": 501,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-6-1600.webp",
+          "width": 1600,
+          "height": 1001,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-6-1600.avif",
+          "width": 1600,
+          "height": 1001,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1726,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "indoor",
+      "slug": "siemens-indoor-7",
+      "kind": "image",
+      "client": "Siemens",
+      "show": "Siemens auf der Hannover Messe",
+      "location": "Hannover Messe",
+      "year": 2025,
+      "drones": null,
+      "alt": "Ein Kreis aus Drohnen umgibt einen leuchtenden Ring auf der LED-Wand, darunter der Moderator.",
+      "source": {
+        "url": "/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4",
+        "timestampSeconds": 47.5
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem Siemens-Video der Live-Seite; Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "indoor/siemens-indoor-7-800.webp",
+          "width": 800,
+          "height": 501,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-7-800.avif",
+          "width": 800,
+          "height": 501,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-7-1600.webp",
+          "width": 1600,
+          "height": 1001,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-7-1600.avif",
+          "width": 1600,
+          "height": 1001,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1726,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "indoor",
+      "slug": "siemens-indoor-8",
+      "kind": "image",
+      "client": "Siemens",
+      "show": "Siemens auf der Hannover Messe",
+      "location": "Hannover Messe",
+      "year": 2025,
+      "drones": null,
+      "alt": "Drohnen fliegen durch einen Tunnel aus Lichtlinien auf der LED-Wand über der Bühne.",
+      "source": {
+        "url": "/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4",
+        "timestampSeconds": 54.5
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem Siemens-Video der Live-Seite; Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "indoor/siemens-indoor-8-800.webp",
+          "width": 800,
+          "height": 501,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-8-800.avif",
+          "width": 800,
+          "height": 501,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-8-1600.webp",
+          "width": 1600,
+          "height": 1001,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "indoor/siemens-indoor-8-1600.avif",
+          "width": 1600,
+          "height": 1001,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1726,
+      "sourceHeight": 1080
+    },
+    {
+      "set": "willkommen",
+      "slug": "lueneburg-1",
+      "kind": "image",
+      "client": "Deutsche Umwelthilfe und Hansestadt Lüneburg",
+      "show": "Böllerfreies Silvester in Lüneburg",
+      "location": "Rathaus, Lüneburg",
+      "year": 2025,
+      "drones": null,
+      "alt": "Neben dem beleuchteten Lüneburger Rathaus zeigen Drohnen einen durchgestrichenen Böller.",
+      "source": {
+        "url": "https://drive.google.com/file/d/1fu_6zhM28HZ37lz2JCNfMJUHlvjOXDvR/view",
+        "timestampSeconds": 389
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem FlyingStars-Fundus (Drive, Auswahl Runde 9, /tmp/fs-r9/g/kandidaten.md); Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "willkommen/lueneburg-1-800.webp",
+          "width": 800,
+          "height": 450,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/lueneburg-1-800.avif",
+          "width": 800,
+          "height": 450,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/lueneburg-1-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/lueneburg-1-1600.avif",
+          "width": 1600,
+          "height": 900,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1600,
+      "sourceHeight": 900
+    },
+    {
+      "set": "willkommen",
+      "slug": "fuer-natur-1",
+      "kind": "image",
+      "client": "Deutsche Umwelthilfe",
+      "show": "#Böllerciao mit der Deutschen Umwelthilfe",
+      "location": null,
+      "year": 2024,
+      "drones": null,
+      "alt": "Drohnen schreiben „Für Natur“ in Blau und Grün in den Nachthimmel.",
+      "source": {
+        "url": "https://drive.google.com/file/d/15J0U0E8OPkI3s09qzxG9p61ULz5NKLQ1/view",
+        "crop": [
+          1253,
+          188,
+          3259,
+          3259
+        ]
+      },
+      "reference": "src/content/projects/boellerciao.md",
+      "rightsNote": "Foto „241130_Silvester-Drohnenshow_c_Gareth Harmer (9)-3.jpg“ aus dem FlyingStars-Drive (© Gareth Harmer), von FlyingStars für diese Collage vorgeschlagen (Feedback 07.12.2026). Ort der Aufnahme nicht belegt, deshalb ohne Ortsangabe; Bildnachweis klären.",
+      "files": [
+        {
+          "file": "willkommen/fuer-natur-1-800.webp",
+          "width": 800,
+          "height": 800,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/fuer-natur-1-800.avif",
+          "width": 800,
+          "height": 800,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/fuer-natur-1-1600.webp",
+          "width": 1600,
+          "height": 1600,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/fuer-natur-1-1600.avif",
+          "width": 1600,
+          "height": 1600,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 5640,
+      "sourceHeight": 3764
+    },
+    {
+      "set": "willkommen",
+      "slug": "open-flair-1",
+      "kind": "image",
+      "client": "Kein Bock auf Nazis",
+      "show": "Protestshow auf dem Open Flair",
+      "location": "Eschwege",
+      "year": 2025,
+      "drones": null,
+      "alt": "Über dem nächtlichen Festivalgelände schreiben Drohnen „Gegen den Rechtsruck“.",
+      "source": {
+        "url": "https://drive.google.com/file/d/1m5oqhfJl0WzzMivajrS0w9V1-a4pl-K9/view",
+        "timestampSeconds": 35.6
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem FlyingStars-Fundus (Drive, Auswahl Runde 9, /tmp/fs-r9/g/kandidaten.md); Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "willkommen/open-flair-1-farbkorrigiert-800.webp",
+          "width": 800,
+          "height": 889,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/open-flair-1-farbkorrigiert-800.avif",
+          "width": 800,
+          "height": 889,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/open-flair-1-farbkorrigiert-1440.webp",
+          "width": 1440,
+          "height": 1600,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/open-flair-1-farbkorrigiert-1440.avif",
+          "width": 1440,
+          "height": 1600,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1440,
+      "sourceHeight": 1600
+    },
+    {
+      "set": "willkommen",
+      "slug": "open-flair-2",
+      "kind": "image",
+      "client": "Kein Bock auf Nazis",
+      "show": "Protestshow auf dem Open Flair",
+      "location": "Eschwege",
+      "year": 2025,
+      "drones": null,
+      "alt": "Ein Regenbogen aus Drohnen steht über dem beleuchteten Festivalgelände.",
+      "source": {
+        "url": "https://drive.google.com/file/d/1m5oqhfJl0WzzMivajrS0w9V1-a4pl-K9/view",
+        "timestampSeconds": 16.52
+      },
+      "reference": null,
+      "rightsNote": "Standbild aus dem FlyingStars-Fundus (Drive, Auswahl Runde 9, /tmp/fs-r9/g/kandidaten.md); Urheberangabe und Freigabe für die Galerie bestätigen.",
+      "files": [
+        {
+          "file": "willkommen/open-flair-2-farbkorrigiert-800.webp",
+          "width": 800,
+          "height": 889,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/open-flair-2-farbkorrigiert-800.avif",
+          "width": 800,
+          "height": 889,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/open-flair-2-farbkorrigiert-1440.webp",
+          "width": 1440,
+          "height": 1600,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/open-flair-2-farbkorrigiert-1440.avif",
+          "width": 1440,
+          "height": 1600,
+          "format": "avif",
+          "upscaled": false
+        }
+      ],
+      "sourceWidth": 1440,
+      "sourceHeight": 1600
+    },
+    {
+      "set": "willkommen",
+      "slug": "grossarl-1",
+      "kind": "image",
+      "client": null,
+      "show": "Silvester 2022/23 in Großarl",
+      "location": "Großarl",
+      "year": 2022,
+      "drones": null,
+      "alt": "Gäste in Winterjacken schauen in der Silvesternacht auf ein doppeltes Herz aus Drohnen.",
+      "source": {
+        "url": "https://drive.google.com/file/d/1PMLP49yKD6_OWLyqfvXzlPPDAN88u7GQ/view",
+        "crop": [
+          544,
+          0,
+          1212,
+          1212
+        ]
+      },
+      "reference": null,
+      "rightsNote": "Foto „Herz (1).jpg“ aus dem FlyingStars-Drive, von FlyingStars für diese Collage vorgeschlagen (Feedback 07.12.2026); quadratisch auf das Herz zugeschnitten.",
+      "files": [
+        {
+          "file": "willkommen/grossarl-1-800.webp",
+          "width": 800,
+          "height": 800,
+          "format": "webp",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/grossarl-1-800.avif",
+          "width": 800,
+          "height": 800,
+          "format": "avif",
+          "upscaled": false
+        },
+        {
+          "file": "willkommen/grossarl-1-1600.webp",
+          "width": 1600,
+          "height": 1600,
+          "format": "webp",
+          "upscaled": true
+        },
+        {
+          "file": "willkommen/grossarl-1-1600.avif",
+          "width": 1600,
+          "height": 1600,
+          "format": "avif",
+          "upscaled": true
+        }
+      ],
+      "sourceWidth": 2559,
+      "sourceHeight": 1426
+    }
+  ]
+}

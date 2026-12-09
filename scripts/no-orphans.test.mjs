@@ -48,3 +48,22 @@ test('lange Schlusswörter bis 22 Zeichen und Bindestriche im letzten Wort', () 
   assert.equal(joinLastWords('mit dem elektrischen Ford E-Transit.'), 'mit dem elektrischen Ford&nbsp;E-&#8288;Transit.');
   assert.equal(joinLastWords('ein Pre-Check und Follow-up'), 'ein Pre-Check und&nbsp;Follow-&#8288;up');
 });
+test('Fließtext: lange Schlusswörter bleiben mit dem Vorgänger zusammen, kurze Listenpunkte nicht (Audit 2, N7)', () => {
+  const prose = 'Je mehr Drohnen, desto komplexere Motive sind möglich: 300+ Pixel eignen sich für emotionale 3D-Visualisierungen.';
+  assert.equal(joinLastWords(prose), prose.replace(' 3D-Visualisierungen.', '&nbsp;3D-&#8288;Visualisierungen.'));
+  // zwei Wörter in einer Paketkarte: zusammen 30 Zeichen, die Karte darf weiter umbrechen
+  assert.equal(joinLastWords('Professionele videodocumentatie'), 'Professionele videodocumentatie');
+  // auch im Fließtext bleibt ein Paar über 32 Zeichen trennbar
+  const long = 'Dafür braucht es eine eigene, frühzeitig beantragte Aufstiegsgenehmigung Sicherheitsprotokolle.';
+  assert.equal(joinLastWords(long), long);
+});
+test('Bindestrich im vorletzten Wort bleibt Umbruchstelle, gezählt wird nur der Rest (Audit 4, E6)', () => {
+  const prose = 'Unser Standort verbindet Gründergeist mit Bergbau und nordrhein-westfälischer Industrietradition.';
+  assert.equal(joinLastWords(prose), prose.replace(' Industrietradition.', '&nbsp;Industrietradition.'));
+});
+test('Langes Kompositum vor kurzem Schlusswort: verbunden und trennbar statt Überlauf (Audit 4, E6)', () => {
+  const prose = 'Weil Drohnenshows keine Pyrotechnik sind, dürfen wir viele Genehmigungsprozesse überspringen.';
+  assert.equal(joinLastWords(prose), prose.replace('Genehmigungsprozesse überspringen.', '<span class="hy">Genehmigungsprozesse</span>&nbsp;überspringen.'));
+  // kurze Blöcke (Karten, Listen) und lange Schlusswörter bleiben trennbar wie bisher
+  assert.equal(joinLastWords('Genehmigungsprozesse überspringen.'), 'Genehmigungsprozesse überspringen.');
+});

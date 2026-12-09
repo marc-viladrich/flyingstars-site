@@ -2,6 +2,8 @@ import { t as message } from '../../i18n/ui.mjs';
 // launch motifs of the eleventh version (see src/content/show-configurator.js for the build names).
 import { TAU, WARM, GOLD, VIOLET, CYAN, BLUE, mix, paint, frac, smooth, hash, yaw, pitch, roll, breathe, glint, sparkle, chase, trace, share, part, act } from "../show-motion.js";
 import { sampleOutline, evenSubset } from "../show-geometry.js";
+import { logoPoints } from "./fs-logo.js";
+import { chain } from "./umbau.js";
 
 const line = (...pts) => ({ pts, closed: false });
 const flat = (pts, z = 0) => pts.map(([x, y]) => [x, y, z]);
@@ -40,16 +42,28 @@ const inFinder = (r, c) => FINDERS.some(([fr, fc]) => Math.abs(r - fr) <= 4 && M
 /** The code's dark modules, module size m, centred on (cx, cy); row 0 on top, in reading order (row by row). */
 const qrCode = (m, cx = 0, cy = 0) => QR_DARK.map(([r, c]) => [cx + (c - 10) * m, cy + (10 - r) * m, 0]);
 
-/** The code with 100 drones: the three finder squares, a few real modules and nothing else (no real code fits). */
+/**
+ * The code with few drones (2D). Runde 10 (Marc 20.11.2026: „eine reduzierte Variante des QR-Codes … die Liniendichte
+ * reduzieren“; Nachrunde: das Erkennungsmerkmal sind die drei Ankerquadrate): the three finder squares carry the picture
+ * and get most of the drones. Every finder is its complete ring of 24 modules (even spacing, one module apart) with a
+ * filled 3 × 3 core, or one centre light while that would leave fewer than QR_MIN_DATA data modules (100–110 drones).
+ * The data modules in between are an even subset of the real ones and may be sparse. The gold scanner corners only come
+ * from 150 drones on (3 per corner, more above 210, when the whole real code of 198 modules fits).
+ */
+const QR_RING = [], QR_CORE = [];
+for (let dr = -3; dr <= 3; dr++) for (let dc = -3; dc <= 3; dc++) {
+  const d = Math.max(Math.abs(dr), Math.abs(dc));
+  if (d === 3) QR_RING.push([dr, dc]); else if (d <= 1) QR_CORE.push([dr, dc]);
+}
+const QR_DATA = QR_DARK.filter(([r, c]) => !inFinder(r, c));
+const QR_MIN_DATA = 15, QR_FRAME_FROM = 150;
+/** Drones of the scanner frame for n drones: none below QR_FRAME_FROM, then 12, and what the whole code leaves over. */
+const qrFrame = (n) => (n < QR_FRAME_FROM ? 0 : Math.max(12, n - FINDERS.length * (QR_RING.length + QR_CORE.length) - QR_DATA.length));
 function qrSketch(n, m) {
-  const finder = ([fr, fc]) => {
-    const cx = (fc - 10) * m, cy = (10 - fr) * m, s = 3 * m, sq = [[-s, s], [s, s], [s, -s], [-s, -s]], out = [];
-    for (let k = 0; k < 16; k++) { const a = sq[k >> 2], b = sq[((k >> 2) + 1) % 4], u = (k % 4) / 4; out.push([cx + a[0] + (b[0] - a[0]) * u, cy + a[1] + (b[1] - a[1]) * u, 0]); }
-    for (const [dx, dy] of [[0, 0], [-1, 1], [1, 1], [1, -1], [-1, -1]]) out.push([cx + dx * m, cy + dy * m, 0]); // the solid core
-    return out;
-  };
-  const finders = FINDERS.flatMap(finder);
-  const data = evenSubset(QR_DARK.filter(([r, c]) => !inFinder(r, c)).map(([r, c]) => [(c - 10) * m, (10 - r) * m, 0]), n - finders.length);
+  const full = n - FINDERS.length * (QR_RING.length + QR_CORE.length) >= QR_MIN_DATA;
+  const cells = [...QR_RING, ...(full ? QR_CORE : [[0, 0]])];
+  const finders = FINDERS.flatMap(([fr, fc]) => cells.map(([dr, dc]) => [(fc + dc - 10) * m, (10 - fr - dr) * m, 0]));
+  const data = evenSubset(QR_DATA.map(([r, c]) => [(c - 10) * m, (10 - r) * m, 0]), n - finders.length);
   return [...finders, ...data];
 }
 /** Corner brackets of a scanner frame around (cx, cy), half size h, arm length a; a drone sits exactly on every corner. */
@@ -78,20 +92,19 @@ function roundRect(cx, cy, w, h, r, tail = -1) {
   return { pts };
 }
 
-/** "SCAN ME" in single-stroke capitals (corners read better than script with the ~75 drones left over), centred. */
-function scanMe(n, h = 0.36, w = 0.26, gap = 0.12) {
-  const G = {
-    S: [[[1, 0.86], [0.8, 1], [0.2, 1], [0, 0.82], [0, 0.62], [0.2, 0.5], [0.8, 0.5], [1, 0.38], [1, 0.16], [0.8, 0], [0.2, 0], [0, 0.14]]],
-    C: [[[1, 0.84], [0.78, 1], [0.22, 1], [0, 0.8], [0, 0.2], [0.22, 0], [0.78, 0], [1, 0.16]]],
-    A: [[[0, 0], [0.5, 1], [1, 0]], [[0.24, 0.42], [0.76, 0.42]]],
-    N: [[[0, 0], [0, 1], [1, 0], [1, 1]]],
-    M: [[[0, 0], [0, 1], [0.5, 0.42], [1, 1], [1, 0]]],
-    E: [[[1, 1], [0, 1], [0, 0], [1, 0]], [[0, 0.5], [0.72, 0.5]]],
-  };
-  const paths = [], text = "SCAN ME"; let x = 0;
-  for (const ch of text) { if (ch === " ") { x += w * 0.8; continue; } for (const st of G[ch]) paths.push(line(...st.map(([u, v]) => [x + u * w, v * h]))); x += w + gap; }
-  const width = x - gap;
-  return flat(sampleOutline(paths, n).map(([px, py]) => [px - width / 2, py - h / 2]));
+/** Drones that light „SCAN ME“ at most (Marc, 07.12.2026: in unserer typischen Drohnenschrift, nicht als Umriss). With
+ * 24 per letter the text planner draws single-stroke letters with visible dots; from 30 per letter it switches to outline,
+ * and in between the single stroke closes into a line. Further drones of the lettering stay dark on its points. */
+export const SCAN_ME_LIT = 144;
+
+/** Use the configurator's print lettering, keeping the scan scene's original text box. */
+async function scanMe(n) {
+  const { lettering } = await import("./text.js");
+  const lit = Math.min(n, SCAN_ME_LIT);
+  const pts = await lettering("SCAN ME", "print", lit, 1.184);
+  const ys = pts.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  const out = pts.map(([x, y]) => [x, -1.5 + 0.36 * ((y - lo) / (hi - lo) - 0.5), 0]);
+  return out.concat(Array.from({ length: n - out.length }, (_, k) => out[k % out.length]));
 }
 
 // The phone of the QR story: outline, speaker and home bar; chat bubbles in front of the screen (incoming left,
@@ -156,9 +169,8 @@ export const builders = {
   // ---- Launch · QR-Code ----
   qr2d(n, caption) {
     // the finder squares, a few modules, a scanner frame; a band of light scans down over the code
-    // the sketch has at most 3 × 21 finder drones plus the dark data modules; above that (SPARK up to 190 drones since the
-    // thirteenth version) the scanner frame takes the extra drones
-    const m = 0.1, most = FINDERS.length * 21 + QR_DARK.filter(([r, c]) => !inFinder(r, c)).length, B = Math.max(20, n - most), code = paint(qrSketch(n - B, m), WARM), frame = paint(bracketCorners(B, 0, 0, 1.3, 0.36), GOLD);
+    // the frame (from QR_FRAME_FROM on) has at least 12 drones, corner and one on each arm; what the code cannot use goes to it
+    const m = 0.1, B = qrFrame(n), code = paint(qrSketch(n - B, m), WARM), frame = B ? paint(bracketCorners(B, 0, 0, 1.3, 0.36), GOLD) : [];
     return { beats: [{ pts: [...code, ...frame], caption, live: (b, j, t, o) => {
       if (j >= code.length) { o[3] = breathe(t, 3.2); return; }
       const beam = 1.25 - 2.5 * frac(t / 3.4);
@@ -177,7 +189,7 @@ export const builders = {
       o[3] = t > T || b[1] > y ? 1 + 0.5 * near : 0.14 + 1.3 * near;
     } }] };
   },
-  qrStory(n) {
+  async qrStory(n) {
     // Eine Nachricht kommt an → die Nachrichten werden in der lebendigen Wolke zum QR-Code im Display (das Handy bleibt
     // stehen, dreizehnte Fassung) → groß, mit
     // Scanrahmen und „Scan me“. The phone's drones become frame and lettering, the message drones become the code.
@@ -186,7 +198,7 @@ export const builders = {
     const big = qrCode(0.1, 0, 0.32), F = 1.3, BR = 24, SC = 2;
     // fünfzehnte Fassung (Marc: der Scan von oben nach unten auch in ODYSSEY): zwei Drohnen der Schrift werden die Enden
     // der Scanlinie, wie in HORIZON, zwischen Code und Scanrahmen
-    const frame = paint(bracketCorners(BR, 0, 0.32, F, 0.42), GOLD), words = paint(scanMe(P - BR - SC).map(([x, y]) => [x, y - 1.5, 0]), GOLD);
+    const frame = paint(bracketCorners(BR, 0, 0.32, F, 0.42), GOLD), words = paint(await scanMe(P - BR - SC), GOLD);
     const SX = 1.15, STOP = 1.08, ST = 2.8, SP = 7, ends = paint(Array.from({ length: SC }, (_, k) => [k % 2 ? SX : -SX, 0.32 + STOP, 0]), GOLD);
     const appear = (k) => 0.35 + 1.05 * k; // the bubbles come in one after the other, each rises a little into place
     return { beats: [
@@ -205,9 +217,31 @@ export const builders = {
         if (j >= P) { o[3] = 1 + 0.9 * Math.exp(-(((b[1] - y) / 0.09) ** 2)); return; }
         if (j >= P - SC) { o[1] = y; o[3] = 1.5; return; }
         if (j < BR) { const k = 1 + 0.03 * Math.sin((TAU * t) / 3.4); o[0] = b[0] * k; o[1] = 0.32 + (b[1] - 0.32) * k; o[3] = breathe(t, 3.4); } // the frame breathes
-        else o[3] = trace((j - BR) / (P - BR - SC), t, 1.6, { dim: 0.25 });
+        else { const w = Math.min(P - BR - SC, SCAN_ME_LIT); o[3] = j - BR < w ? trace((j - BR) / w, t, 1.6, { dim: 0.25 }) : 0; }
       } }),
     ] };
+  },
+
+  async qrLogoStory(n) {
+    // Runde 16 (Marc 21.11.2026: „aus dem FlyingStars-Logo zerlegt sich die Formation und setzt sich zu Handy + QR-Code
+    // zusammen“): das Logo steht, dann löst es sich Stück für Stück und setzt sich ohne Wolke zum Handy zusammen, erst das
+    // Gehäuse von unten nach oben, dann der Code Zeile für Zeile von oben (scenes/umbau.js); eine Scanlinie läuft über den
+    // Code, dann wird er groß mit Scanrahmen und „Scan me“ (das Schlussbild der QR-Geschichte).
+    const story = (await builders.qrStory(n)).beats, P = n - QR_DARK.length, scan = story[2];
+    const small = qrCode(0.05, 0, 0.05), top = small[0][1], bottom = small[small.length - 1][1];
+    // Runde 4 (Marc 02.12.2026: „anfangen mit dem FlyingStars-Logo, was wir aus dem Frühlingsfest schon kennen … erst nur
+    // das FS, dann der Schriftzug“): das Logo aus der Show (ab 300 Triple Z, ab 198 Frühlingsfest Essen), sonst das gezeichnete
+    const clips = await import("./showclip.js"), id = n >= clips.clipTracks("fs-logo") ? "fs-logo" : n >= clips.clipTracks("fe-logo") ? "fe-logo" : null;
+    const logo = id
+      ? clips.clipBeat(await clips.loadClip(id), n, { caption: message('launch.qrLogo.logo'), hold: id === "fs-logo" ? 7 : 6.5, swing: 0.22 })
+      : { pts: logoPoints(n).map(([x, y, z, ...c]) => [x * 1.05, y * 1.05, z, ...c]), caption: message('launch.qrLogo.logo'), hold: 2.6, run: true, live: (b, j, t, o) => { yaw(o, 0.22 * Math.sin((TAU * t) / 10)); } };
+    const phoneBeat = act([part("phone", paint(phone(P), WARM)), part("code", paint(small, WARM))], { caption: message('launch.qrLogo.phone'), hold: 3.2, live: (b, j, t, o) => {
+      if (j < P) return;
+      const beam = top + 0.08 - (top - bottom + 0.16) * smooth(Math.max(0, t - 0.3) / 2.2);
+      o[3] = 1 + 0.9 * Math.exp(-(((b[1] - beam) / 0.05) ** 2));
+    } });
+    const beats = chain([logo], [phoneBeat], { frame: "qrlogo", caption: message('launch.qrLogo.becomesPhone'), spread: 2.8, fly: 2.3, order: (p, i) => (i < P ? p[1] : 10 + (top - p[1])) });
+    return { beats: [...beats, scan] };
   },
 
   // ---- Launch · Spirale ----

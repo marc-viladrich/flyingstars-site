@@ -1,0 +1,125 @@
+// Pull-Deploy auf Hetzner: der Deploy-Hook (deploy/hetzner/kit/deploy-hook.php) prüft Signatur, Alter und
+// Startabstand und startet nur tick.sh; tick.sh (Abgleich mit GitHub) baut genau die Preview-Branches, die sich
+// geändert haben, versucht gescheiterte Stände nicht endlos und entfernt Previews gelöschter Branches. Produktion
+// bleibt ohne Freigabedatei unberührt. Der Hook braucht die PHP-CLI, tick.sh braucht flock (Linux, wie der Host).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn,spawnSync} from 'node:child_process';
+import {createHmac} from 'node:crypto';
+import {mkdtemp,mkdir,writeFile,readFile,readlink,rm,access,copyFile} from 'node:fs/promises';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root=fileURLToPath(new URL('../',import.meta.url)), kit=path.join(root,'deploy/hetzner/kit');
+const PHP=process.env.PHP_BIN||'php';
+const has=cmd=>spawnSync('sh',['-c',`command -v ${cmd}`],{encoding:'utf8'}).status===0;
+const freePort=()=>new Promise((resolve,reject)=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>resolve(port));});s.on('error',reject);});
+const until=async(check,ms=5000)=>{const end=Date.now()+ms;for(;;){if(await check())return;if(Date.now()>end)throw Error('Zeitüberschreitung');await new Promise(r=>setTimeout(r,50));}};
+const exists=file=>access(file).then(()=>true,()=>false);
+
+test('Deploy-Hook: nur POST mit gültiger, frischer Signatur startet tick.sh, höchstens einmal je 10 s',{skip:has(PHP)?false:'PHP-CLI fehlt'},async()=>{
+  const dir=await mkdtemp(path.join(os.tmpdir(),'fs-hook-')), home=path.join(dir,'flyingstars'), docroot=path.join(dir,'www');
+  await mkdir(path.join(home,'config'),{recursive:true});await mkdir(docroot);
+  await copyFile(path.join(kit,'deploy-hook.php'),path.join(docroot,'deploy.php'));
+  const ran=path.join(dir,'ran.log'), tick=path.join(dir,'tick.sh');
+  await writeFile(tick,`echo run >> '${ran}'\n`);
+  const port=await freePort();
+  const server=spawn(PHP,['-S',`127.0.0.1:${port}`,'-t',docroot],{env:{...process.env,FLYINGSTARS_HOME:home,FLYINGSTARS_TICK:tick},stdio:'ignore'});
+  const url=`http://127.0.0.1:${port}/deploy.php`;
+  const secret='s'.repeat(40);
+  const post=(body,signature)=>fetch(url,{method:'POST',body,headers:{'X-Hub-Signature-256':signature}});
+  const sign=(body,key=secret)=>'sha256='+createHmac('sha256',key).update(body).digest('hex');
+  const body=(ts=Math.floor(Date.now()/1000))=>JSON.stringify({ts});
+  try {
+    await until(async()=>{try{await fetch(url);return true;}catch{return false;}});
+    assert.equal((await fetch(url)).status,405,'GET');
+    assert.equal((await post(body(),sign(body()))).status,503,'ohne Geheimnis nicht eingerichtet');
+    await writeFile(path.join(home,'config','deploy-hook-secret'),secret+'\n');
+    const b=body();
+    assert.equal((await post(b,sign(b,'x'.repeat(40)))).status,401,'falsches Geheimnis');
+    assert.equal((await post(b+' ',sign(b))).status,401,'veränderter Body');
+    const old=body(Math.floor(Date.now()/1000)-600);
+    assert.equal((await post(old,sign(old))).status,401,'veraltetes Signal');
+    assert.equal(await exists(ran),false,'kein Start ohne gültiges Signal');
+    const first=await post(b,sign(b));
+    assert.equal(first.status,202);assert.match(await first.text(),/gestartet/);
+    await until(()=>exists(ran));
+    const again=body();const second=await post(again,sign(again));
+    assert.equal(second.status,202);assert.match(await second.text(),/bereits/);
+    await new Promise(r=>setTimeout(r,300));
+    assert.equal((await readFile(ran,'utf8')).trim().split('\n').length,1,'zweites Signal binnen 10 s startet nichts');
+    assert.ok(await exists(path.join(home,'run','pending')),'Markierung für den laufenden Abgleich');
+  } finally {server.kill();await rm(dir,{recursive:true,force:true});}
+});
+
+test('tick.sh: baut geänderte Preview-Branches einmal, merkt Fehlschläge, entfernt gelöschte Branches, Produktion nur mit Freigabe',{skip:has('flock')?false:'flock fehlt (nur Linux, auf dem Host ausführen)'},async()=>{
+  const dir=await mkdtemp(path.join(os.tmpdir(),'fs-tick-')), home=path.join(dir,'home'), base=path.join(home,'flyingstars');
+  const webroot=path.join(dir,'www'), previews=path.join(webroot,'_previews'), origin=path.join(dir,'origin.git'), dev=path.join(dir,'dev');
+  const git=(cwd,...args)=>{const r=spawnSync('git',args,{cwd,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim();};
+  try {
+    await mkdir(path.join(previews,'.r'),{recursive:true});await mkdir(path.join(previews,'.meta'));await mkdir(path.join(base,'config'),{recursive:true});
+    await mkdir(path.join(webroot,'_site'),{recursive:true});
+    git(dir,'init','--quiet','--bare',origin);
+    git(dir,'init','--quiet','-b','main',dev);git(dev,'config','user.email','t@example.invalid');git(dev,'config','user.name','t');
+    // hetzner/old: Stand vor dem Kit, bekommt keine Preview.
+    await writeFile(path.join(dev,'build.txt'),'ok\n');git(dev,'add','.');git(dev,'commit','--quiet','-m','vor dem Kit');git(dev,'branch','hetzner/old');
+    await mkdir(path.join(dev,'deploy/hetzner/kit'),{recursive:true});await writeFile(path.join(dev,'deploy/hetzner/kit/preview-host.sh'),'');
+    git(dev,'add','.');git(dev,'commit','--quiet','-m','a');
+    for(const b of ['release/x','hetzner/y','feature/z'])git(dev,'branch',b);
+    git(dev,'push','--quiet',origin,'main','release/x','hetzner/y','feature/z','hetzner/old');
+    const builds=path.join(dir,'builds.log');
+    // Test-Build: schreibt dist/ aus build.txt; „fail“ in build.txt lässt den Build scheitern.
+    const build=`grep -qx ok build.txt && mkdir -p dist && cp build.txt dist/index.html && touch dist/.htaccess && git rev-parse HEAD >> '${builds}'`;
+    const env={...process.env,HOME:home,FLYINGSTARS_REPO:origin,FLYINGSTARS_WEBROOT:webroot,FLYINGSTARS_PREVIEWS_ROOT:previews,
+      FLYINGSTARS_PREVIEW_BUILD:build,AFE_SITE_ROOT:path.join(dir,'kein-klon')};
+    const tick=(...args)=>{const r=spawnSync('sh',[path.join(kit,'tick.sh'),...args],{encoding:'utf8',env});assert.equal(r.status,0,r.stderr);};
+    const slug=b=>spawnSync('sh',[path.join(kit,'preview-slug.sh'),b],{encoding:'utf8'}).stdout.trim();
+    const meta=async b=>(await readFile(path.join(previews,'.meta',slug(b)+'.txt'),'utf8'));
+    const built=async()=>(await exists(builds))?(await readFile(builds,'utf8')).trim().split('\n').length:0;
+    const log=()=>readFile(path.join(base,'logs','tick.log'),'utf8');
+
+    tick();
+    const a=git(dev,'rev-parse','HEAD');
+    assert.match(await meta('release/x'),new RegExp(`branch=release/x\nsha=${a}`));
+    assert.match(await meta('hetzner/y'),/branch=hetzner\/y/);
+    assert.equal(await exists(path.join(previews,'.meta',slug('feature/z')+'.txt')),false,'Branch ohne Preview-Muster');
+    assert.equal(await exists(path.join(previews,'.meta',slug('hetzner/old')+'.txt')),false,'Branch ohne Kit');
+    assert.match(await log(),/übersprungen: hetzner\/old/);
+    assert.equal(await readFile(path.join(previews,slug('release/x'),'index.html'),'utf8'),'ok\n');
+    assert.equal(await built(),2);
+    assert.doesNotMatch(await log(),/Produktion/,'ohne Freigabedatei kein Produktionsdeploy');
+    const status=JSON.parse(await readFile(path.join(base,'run','status.json'),'utf8'));
+    assert.equal(status.targets['preview-'+slug('release/x')].ok,a);
+
+    tick();
+    assert.equal(await built(),2,'unveränderte Branches werden nicht neu gebaut');
+    assert.equal((await log()).match(/übersprungen/g).length,1,'übersprungener Stand wird nicht erneut geholt');
+
+    // Neuer Commit auf release/x, der nicht baut: alter Stand bleibt, kein zweiter Versuch ohne neuen Commit.
+    git(dev,'switch','--quiet','release/x');await writeFile(path.join(dev,'build.txt'),'fail\n');git(dev,'commit','--quiet','-am','b');
+    git(dev,'push','--quiet',origin,'release/x');
+    const before=await readlink(path.join(previews,slug('release/x')));
+    tick();tick();
+    assert.equal(await readlink(path.join(previews,slug('release/x'))),before,'Fehlschlag schaltet nicht um');
+    assert.equal((await log()).match(/FEHLER Preview/g).length,1,'gescheiterter Stand wird nicht wiederholt');
+    tick('--retry');
+    assert.equal((await log()).match(/FEHLER Preview/g).length,2,'--retry versucht erneut');
+    await writeFile(path.join(dev,'build.txt'),'ok\n');git(dev,'commit','--quiet','-am','c');git(dev,'push','--quiet',origin,'release/x');
+    tick();
+    assert.match(await meta('release/x'),new RegExp(`sha=${git(dev,'rev-parse','HEAD')}`));
+
+    // Gelöschter Branch: Preview weg, die anderen bleiben.
+    git(dev,'push','--quiet',origin,'--delete','hetzner/y');
+    tick();
+    assert.equal(await exists(path.join(previews,slug('hetzner/y'))),false);
+    assert.equal(await exists(path.join(previews,'.meta',slug('hetzner/y')+'.txt')),false);
+    assert.ok(await exists(path.join(previews,slug('release/x'),'index.html')));
+    assert.match(await readFile(path.join(previews,'index.html'),'utf8'),new RegExp(slug('release/x')));
+
+    // GitHub nicht erreichbar: nichts wird entfernt.
+    spawnSync('sh',[path.join(kit,'tick.sh')],{encoding:'utf8',env:{...env,FLYINGSTARS_REPO:path.join(dir,'fehlt.git')}});
+    assert.ok(await exists(path.join(previews,slug('release/x'),'index.html')),'ls-remote-Fehler löscht keine Preview');
+  } finally {await rm(dir,{recursive:true,force:true});}
+});

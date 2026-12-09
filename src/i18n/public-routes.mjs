@@ -3,7 +3,7 @@ import {LOCALES,entryPath,localizedHref,localeOfId,sourceId} from './routing.mjs
 export function contentRoute(collection,id,data={}){
  if(collection==='pages')return entryPath(id);
  if(collection==='posts')return localizedHref(`/blog/${sourceId(id)}/`,localeOfId(id));
- if(collection==='projects'&&data.showcase)return localizedHref(`/${data.showcase.route}/`,localeOfId(id));
+ if(collection==='projects'&&data.showcase)return localizedHref(`/referenzen/${data.showcase.route}/`,localeOfId(id));
  return null;
 }
 export const SYSTEM_ROUTES=[{kind:'pricing',path:'/drohnenshow-preise/'},{kind:'blog',path:'/blog/'}];
@@ -18,16 +18,19 @@ export function publicRouteEntries({pages,projects,posts}){
  const seen=new Set();for(const route of routes){if(seen.has(route.path))throw Error('Doppelte öffentliche Route: '+route.path);seen.add(route.path);}
  return routes;
 }
-/** Historical static aliases stay exactly as published; Apache additionally covers all current case aliases. */
+/** Top-level legacy section aliases (no dev-only per-project aliases). */
 const legacyAstroAliases={
  '/projekte':'/referenzen/',
- '/projekte/musikalischer-teaser-bokkenrijders':'/musikalischer-teaser-bokkenrijders/',
- '/projekte/nfl-berlin-game':'/nfl-berlin-game/',
- '/projekte/exploring-reinvented-der-neue-ford-explorer':'/exploring-reinvented-der-neue-ford-explorer/',
- '/projekte/puma-bundesliga':'/puma-bundesliga/',
  '/leistungen':'/drohnenshow-preise/',
  '/warum-wir':'/ueber-uns/',
  '/show-konfigurator':'/drohnenshow-preise/#konfigurator',
 };
-export const astroRedirects=()=>Object.fromEntries(LOCALES.flatMap(locale=>Object.entries(legacyAstroAliases).map(([from,to])=>[localizedHref(from,locale),localizedHref(to,locale)])));
-export const projectAliases=(id,data)=>data.showcase?LOCALES.map(locale=>({from:localizedHref(`/projekte/${sourceId(id)}/`,locale),to:contentRoute('projects',locale==='de'?sourceId(id):`${locale}/${sourceId(id)}`,data)})):[];
+const consolidatedPostAliases={
+ '/en/blog/2025-08-05-netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new':'/en/blog/2025-07-14-niederlande-feuerwerk-verbot/',
+ '/en/netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new':'/en/blog/2025-07-14-niederlande-feuerwerk-verbot/',
+};
+export const astroRedirects=()=>({
+ ...Object.fromEntries(LOCALES.flatMap(locale=>Object.entries(legacyAstroAliases).map(([from,to])=>[localizedHref(from,locale),localizedHref(to,locale)]))),
+ ...consolidatedPostAliases,
+});
+export const projectAliases=()=>[];
