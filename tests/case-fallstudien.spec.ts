@@ -123,9 +123,10 @@ test('V7: im Hochformat steht das Motiv im eigenen Rahmen, quer bleibt der seitl
     await page.setViewportSize({ width, height });
     for (const route of routes) {
       await page.goto(route);
-      const frame = await page.locator('.c-hero .hero-media').evaluate((m) => { const r = m.getBoundingClientRect(); return { w: r.width, h: r.height, left: r.left, position: getComputedStyle(m).position }; });
+      const frame = await page.locator('.c-hero .hero-media').evaluate((m) => { const r = m.getBoundingClientRect(); return { w: r.width, h: r.height, left: r.left, position: getComputedStyle(m).position, seq: m.parentElement!.classList.contains('has-seq') }; });
       expect(frame.position, `${route} ${width}×${height}`).toBe('relative');
-      expect(frame.w / frame.h).toBeCloseTo(1.6, 1);
+      // 02.12.2026 (case.css .c-hero.has-seq): eine Showfolge steht quadratisch im eigenen Rahmen, ein Foto in 16:10
+      expect(frame.w / frame.h, `${route} ${width}×${height}`).toBeCloseTo(frame.seq ? 1 : 1.6, 1);
       expect(frame.left).toBeGreaterThan(0);
       // Titel steht unter dem Bild, nicht darauf
       const title = await page.locator('.c-hero .c-title').boundingBox();
@@ -261,11 +262,15 @@ const dotsUnderCopy = (page: Page) => page.locator('.c-play').evaluate((host) =>
   return n;
 });
 
+// Seit 02.12.2026 zeigen NFL und Bokkenrijders eine Showfolge statt der Formationsbühne (CaseStudy.astro: formation && !sequence);
+// die Formation steht noch bei Ford und PUMA.
+const FORMATION_ROUTES = ['/referenzen/exploring-reinvented-der-neue-ford-explorer/', '/referenzen/puma-bundesliga/'];
+
 test('E7: keine Drohne leuchtet unter Überschrift und Absatz der Formation (Handy bis Desktop)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1180, 820], [1440, 900], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
-    for (const route of ['/referenzen/nfl-berlin-game/', '/referenzen/musikalischer-teaser-bokkenrijders/', '/referenzen/exploring-reinvented-der-neue-ford-explorer/', '/referenzen/puma-bundesliga/']) {
+    for (const route of FORMATION_ROUTES) {
       await page.goto(route);
       await page.locator('.c-play').scrollIntoViewIfNeeded();
       await expect(page.locator('[data-tally]')).toContainText(/\d/);
@@ -283,14 +288,14 @@ test('E8: die Formation fordert nur Frames an, solange sie sichtbar ist und nich
     const w = window as unknown as { __caseFrames: number };
     w.__caseFrames = 0;
     const raf = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (cb) => { if (/CaseStudy\.astro_astro_type_script_index_0/.test(new Error().stack ?? '')) w.__caseFrames++; return raf(cb); };
+    window.requestAnimationFrame = (cb) => { if (/CaseStudy\.astro_astro_type_script_index_0|formation-play/.test(new Error().stack ?? '')) w.__caseFrames++; return raf(cb); }; // die Formation zeichnet aus dem nachgeladenen formation-play.js
   });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/referenzen/nfl-berlin-game/');
+  await page.goto(FORMATION_ROUTES[0]);
   const frames = async (ms: number) => { await page.evaluate(() => { (window as unknown as { __caseFrames: number }).__caseFrames = 0; }); await page.waitForTimeout(ms); return page.evaluate(() => (window as unknown as { __caseFrames: number }).__caseFrames); };
   expect(await frames(1000), 'Seitenanfang, Formation weit unten').toBe(0);
   await page.locator('.c-play').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-tally]')).toContainText('289');
+  await expect(page.locator('[data-tally]')).toContainText('369');
   expect(await frames(1000), 'sichtbar und aktiv').toBeGreaterThan(10);
   await page.getByRole('button', { name: 'Bewegung pausieren', exact: true }).click();
   await page.waitForTimeout(100);
@@ -320,11 +325,10 @@ test('C2: Fallstudien-Stile laden nur die Fallstudien-Routen', async ({ page }) 
 
 // Nachauftrag 4b: Die Mitmach-Aufforderung der Formation passt zum Eingabegerät. Maus: „Fahrt mit der Maus hindurch.“,
 // Touch: Finger statt Maus (case.js reagiert auf Tippen und seitliches Ziehen). Genau eine Fassung ist sichtbar.
+// NFL und Bokkenrijders zeigen seit 02.12.2026 eine Showfolge ohne Formationstext (siehe FORMATION_ROUTES).
 const formationCases = [
-  { route: '/referenzen/nfl-berlin-game/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
   { route: '/referenzen/puma-bundesliga/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
   { route: '/referenzen/exploring-reinvented-der-neue-ford-explorer/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
-  { route: '/referenzen/musikalischer-teaser-bokkenrijders/', mouse: { de: 'Bewegt die Maus, er schaut euch hinterher.', en: "Move your mouse and he'll follow you with his eyes.", nl: 'Beweeg de muis, hij kijkt jullie na.' }, touch: { de: 'Tippt auf die Formation, er schaut euch hinterher.', en: "Tap the formation and he'll follow you with his eyes.", nl: 'Tik op de formatie, hij kijkt jullie na.' } },
 ] as const;
 const visibleCopy = (page: Page) => page.locator('.c-play-copy p').evaluate((p) => (p as HTMLElement).innerText.replace(/\s+/g, ' ').trim());
 

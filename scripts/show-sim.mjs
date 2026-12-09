@@ -30,7 +30,10 @@ const { SHOW_PACKAGES } = await import('../src/content/show-packages.ts');
  */
 export async function simulate({ motifs, occasion, pkg, n, fps = 30, seconds = Infinity, at = 0, onFrame, wrap }) {
   const scene = await buildSequence(motifs, pkg, n, undefined, occasion);
-  const canvas = fakeCanvas();
+  // Eigenes Dokument je Lauf: der gemeinsame Frame-Takt (show-frame.js) gilt je Dokument und merkt sich ein angefordertes
+  // Bild. Diese Attrappe verwirft beim nächsten Lauf ihre Warteschlange (queue = []), ein Browser verwirft nie ein
+  // angefordertes Bild; mit demselben Dokument käme ab dem zweiten simulate() kein Bild mehr.
+  const canvas = { ...fakeCanvas(), ownerDocument: { ...globalThis.document } };
   const field = createField(canvas, {});
   let last = null, laps = 0;
   window.__showTrace = { push: ([t, pos, beat, active]) => { onFrame?.(t, pos, beat, active, scene, field); if (last !== null && beat < last) laps++; last = beat; } };

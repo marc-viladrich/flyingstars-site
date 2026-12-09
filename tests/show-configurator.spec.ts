@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { reach, tap } from './helpers/reach';
 import { litBox } from './helpers/stage-pixels';
+import { readableCanvases, type CanvasData } from './helpers/canvas-read';
 
 // Runde 5 (18.11.2026): seit Moritz' Preistext gibt es keine Paketknöpfe mehr. Der Konfigurator startet als „Individuelles
 // Paket“; Drohnenzahl und Art der Show (2D · 3D · 3D+, Runde 6 als Pills mit Häkchen) bestimmen Vorschau und Preis, die drei Pakete sind
@@ -38,9 +39,9 @@ const walk = async (page: Page) => {
 };
 const paused = (page: Page) => page.addInitScript(() => sessionStorage.setItem('flyingstars:motion', 'paused'));
 const field = (page: Page) => page.locator('#cfg-field');
-/** Width of the lit drone picture in canvas pixels; area: width × height of its bounding box. */
+/** Width of the lit drone picture in canvas pixels; area: width × height of its bounding box. Needs readableCanvases(page). */
 const picture = (page: Page) => field(page).evaluate((node) => {
-  const c = node as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+  const c = node as HTMLCanvasElement, d = (window as unknown as { __canvasData: CanvasData }).__canvasData(c).data;
   let x0 = c.width, x1 = 0, y0 = c.height, y1 = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] > 60) { const p = (i - 3) / 4, x = p % c.width, y = Math.floor(p / c.width); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   return { width: x1 - x0, area: Math.max(0, x1 - x0) * Math.max(0, y1 - y0) };
@@ -49,6 +50,7 @@ const pictureWidth = async (page: Page) => (await picture(page)).width;
 
 test('Dasselbe Motiv wird mit dem Paket größer', async ({ page }) => {
   await paused(page);
+  await readableCanvases(page);
   const areas: number[] = [];
   // per link: a click on ODYSSEY would fly on to the motif it unlocks (Kopfsprung, ab 300)
   for (const k of [0, 2]) {
@@ -68,8 +70,10 @@ test('ODYSSEY erzählt jedes Motiv in Akten, ↻ beginnt die Show von vorn', asy
   // Runde 10: am Handy gibt es keine Strichleiste mehr (nur Pfeile), dort entfällt der Sprung an den Anfang
   if (!(await page.locator('#cfg-track').isVisible())) return;
   await page.locator('#cfg-track').focus();
-  await page.keyboard.press('Home'); // the track's start: the show from the beginning (Runde 10: Marketing beginnt mit Chat/QR)
-  await expect(scene(page)).toHaveText('Eine Nachricht kommt an');
+  await page.keyboard.press('Home'); // the track's start: the show from the beginning
+  // Runde 16 (54377284, 21.11.2026): in 3D+ eröffnet Launch mit der Logo-Geschichte (qrLogoStory: das Logo zerlegt sich zu
+  // Handy und QR-Code), nicht mehr mit dem Chat
+  await expect(scene(page)).toHaveText('Euer Logo am Himmel');
 });
 
 test('Direktlink öffnet Anlass, Paket und Motiv', async ({ page }) => {
@@ -85,6 +89,7 @@ const droneCount = (page: Page) => page.locator('#cfg-dronecount');
 test('Vorführ-Steuerung: Pause friert das Bild ein, Tempo und Bildsprung über die Spur', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await readableCanvases(page); // WebGL-Bühne: ohne erhaltenen Puffer wäre toDataURL() immer dasselbe leere Bild
   await page.goto(`${CFG}?anlass=launch&paket=ODYSSEY&motiv=idee#konfigurator`);
   await expect(scene(page)).toHaveText('Ein Glühfaden glimmt');
   const frame = () => field(page).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
@@ -171,6 +176,7 @@ const beatsSeen = (page: Page) => page.evaluate(() => (window as unknown as { __
 test('Ein Klick irgendwo auf die Bühne hält an und lässt weiterlaufen; Leertaste bei Fokus auf der Bühne', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await readableCanvases(page); // WebGL-Bühne: ohne erhaltenen Puffer wäre toDataURL() immer dasselbe leere Bild
   await page.goto(`${CFG}#konfigurator`);
   await occasion(page, 'launch');
   await page.waitForTimeout(600);
@@ -209,6 +215,10 @@ test('Spur: Überfahren und Fokus zeigen, ab wie vielen Drohnen eine Sequenz mö
   const track = page.locator('#cfg-track'), tip = page.locator('#cfg-tip');
   await expect(tip).not.toHaveClass(/is-on/);
   await expect.poll(async () => Number(await track.getAttribute('aria-valuemax'))).toBeGreaterThan(10);
+  // Seit 4c19a006 (20.11.2026) ist die Bühne am Desktop mindestens 36 rem hoch; bei 1280 × 720 steht die Spur nach dem
+  // Laden unter dem Fensterrand. Wer sie überfährt, hat sie ins Bild gescrollt.
+  await track.scrollIntoViewIfNeeded();
+  await expect(tip).not.toHaveClass(/is-on/);
   const box = (await track.boundingBox())!, seen = new Set<string>();
   for (let x = 0.02; x < 1; x += 0.04) { await page.mouse.move(box.x + box.width * x, box.y + box.height / 2); await expect(tip).toHaveClass(/is-on/); seen.add((await tip.textContent()) ?? ''); }
   // every motif of the occasion with its minimum; Runde 10: der Antrag ab dem Einstieg in 3D+ (300), die Lotusblüten mit der
@@ -430,7 +440,9 @@ test('Runde 6: Aufbau wie vor Runde 5 – Bedienung mit Paket-Box links, Vorscha
   test.skip(Boolean(info.project.use.isMobile), 'Desktop-Anordnung');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(CFG);
-  await expect(page.locator('.cfg-stage')).toBeInViewport({ ratio: 0.95 });
+  // Seit 4c19a006 (20.11.2026) ist die Bühne so hoch wie das Fenster (calc(100svh - 6.75rem), sticky); unter Kopf und
+  // Abstand beginnt sie im ersten Bildschirm und steht beim Scrollen ganz im Bild
+  await expect(page.locator('.cfg-stage')).toBeInViewport();
   await expect(page.locator('#cfg-drones')).toBeInViewport();
   const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
   const panel = await box('#cfg'), stage = await box('.cfg-stage'), sum = await box('.cfg-sum'), always = await box('.cfg-always'), up = await box('.cfg-upgrades');
@@ -463,15 +475,22 @@ test('Runde 5: die Anfrage nimmt Art der Show, Drohnenzahl und Paket mit', async
 
 // Runde 9: 2D reicht seit Runde 7 nur bis unter 400 Drohnen (Preisstufe 350), und die 2D-Verdichtung leuchtet dort alle
 // Drohnen (gemessen 20.11.2026: 350 von 350); ab 400 ist die Show 3D
-test('Runde 5/6: Katalogmotive zeichnen in 2D mit jeder Drohnenzahl dichter', async ({ page }) => {
-  for (const [n, lit] of [[150, 150], [350, 350]]) {
+// dde819cd (02.12.2026, „SPARK-Motive mit höherer Drohnenzahl lesbar halten“, docs/katalog-2d.md): gezeichnete Konturen
+// werden mit festen Punktabständen abgetastet. Mehr Drohnen machen die Zeichnung nicht mehr dichter, die Lichter bleiben
+// getrennt; was die Zeichnung nicht trägt, bleibt dunkel. Den Punktabstand selbst prüft catalog-spark-density.test.mjs.
+test('Runde 5/6: Katalogmotive zeichnen in 2D mehr als die 99 Katalogpunkte, weitere Drohnen bleiben dunkel', async ({ page }) => {
+  const lit: number[] = [];
+  for (const n of [150, 350]) {
     await page.goto(`${CFG}?anlass=silvester&motiv=lebkuchen&drohnen=${n}&art=2d#konfigurator`);
     await expect(scene(page)).toContainText('Lebkuchen');
     await expect(field(page)).toHaveAttribute('data-points', String(n));
-    // vorher leuchteten immer die 99 Katalogpunkte; Runde 6 (Marc): verdichtet nur bis 200, weitere Drohnen bleiben dunkel
-    await expect.poll(async () => Number(await field(page).getAttribute('data-lit')), { timeout: 15_000 }).toBeGreaterThan(lit * 0.9);
-    expect(Number(await field(page).getAttribute('data-lit'))).toBeLessThanOrEqual(lit * 1.05);
+    // vorher leuchteten immer die 99 Katalogpunkte; jetzt trägt die Zeichnung mindestens 100 Lichter
+    await expect.poll(async () => Number(await field(page).getAttribute('data-lit')), { timeout: 15_000 }).toBeGreaterThanOrEqual(100);
+    await page.waitForTimeout(1500); // die Formation steht
+    lit.push(Number(await field(page).getAttribute('data-lit')));
+    expect(lit.at(-1)).toBeLessThanOrEqual(Math.min(n, 200));
   }
+  expect(lit[1], 'bei 350 Drohnen dieselbe Zeichnung, die übrigen bleiben dunkel').toBeLessThanOrEqual(lit[0] * 1.05);
 });
 
 
@@ -549,12 +568,13 @@ test('Runde 10: Preisbox heißt „Eure 2D Show“, „Eure 3D Show“, „Eure 
 
 test('Runde 10: das Motiv steht im freien Teil der Bühne, über der Steuerleiste und unter der Oberkante', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // jedes Motiv steht sofort in Ruhe
+  await readableCanvases(page);
   await page.goto(`${CFG}?anlass=silvester&art=story&drohnen=600#konfigurator`);
   await expect.poll(async () => Number(await field(page).getAttribute('data-lit'))).toBeGreaterThan(0);
   for (let i = 0; i < 6; i++) {
     const r = await page.evaluate(() => {
       const c = document.querySelector<HTMLCanvasElement>('#cfg-field')!, k = c.width / c.getBoundingClientRect().width;
-      const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      const d = (window as unknown as { __canvasData: CanvasData }).__canvasData(c).data;
       let y0 = Infinity, y1 = -1;
       for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const o = (y * c.width + x) * 4; if (d[o] + d[o + 1] + d[o + 2] > 300) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
       const s = document.querySelector('.cfg-stage')!.getBoundingClientRect(), p = document.querySelector('#cfg-player')!.getBoundingClientRect();
