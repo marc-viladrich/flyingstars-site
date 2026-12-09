@@ -31,6 +31,8 @@ for (const occasion of OCCASIONS) {
     await page.goto(`${CFG}?anlass=${occasion}&art=2d&drohnen=${ARTS[0][1]}#konfigurator`); // ohne Anker lädt der Konfigurator unter der simulierten Uhr nie (whenNear)
     await page.clock.runFor(1000);
     await expect(page.locator('#cfg-occasion input[name=occasion]:checked')).toHaveValue(occasion);
+    // data-points ist die Punktzahl des aktuellen Bilds, nicht die Drohnenzahl (Motive mit weniger Punkten, z. B. launch 3D 198/200,
+    // festival 600 → 480): hier nur noch „Bild steht“; die Drohnenzahl prüft expectFlyable an den Drohnen in der Luft.
     // long enough for every motif of the sequence to form and play, and for the loop back to the first
     for (const [art, drones, seconds] of ARTS) {
       await page.evaluate(() => { (window as unknown as { __showTrace: unknown[] }).__showTrace = []; });
@@ -38,7 +40,7 @@ for (const occasion of OCCASIONS) {
       if (!(await pill.isChecked())) await page.locator(`#cfg-arts label[data-art="${art}"]`).click();
       await expect(pill).toBeChecked();
       await page.clock.runFor(1000);
-      await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', String(drones));
+      await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /^[1-9]\d*$/);
       await page.clock.runFor(seconds * 1000 - 1000);
       expectFlyable(await measure(page), `${occasion}, ${art}`, drones, seconds);
     }
@@ -55,7 +57,7 @@ for (const occasion of OCCASIONS) {
     await page.clock.install();
     await page.goto(`${CFG}?anlass=${occasion}&paket=ODYSSEY&drohnen=600#konfigurator`); // ohne Anker lädt der Konfigurator unter der simulierten Uhr nie (whenNear)
     await page.clock.runFor(1000);
-    await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', '600');
+    await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /^[1-9]\d*$/);
     await page.evaluate(() => { (window as unknown as { __showTrace: unknown[] }).__showTrace = []; });
     await page.clock.runFor(160_000);
     expectFlyable(await measure(page), `${occasion} at 600`, 600, 160);
@@ -74,7 +76,7 @@ for (const occasion of OCCASIONS) {
       await page.goto(`${CFG}?anlass=${occasion}&art=${art}&drohnen=${n}#konfigurator`);
       await page.clock.runFor(1000);
       await expect(page.locator(`#cfg-arts input[name=art][value="${art}"]`)).toBeChecked();
-      await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', String(n));
+      await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /^[1-9]\d*$/);
       await page.evaluate(() => { (window as unknown as { __showTrace: unknown[] }).__showTrace = []; });
       await page.clock.runFor(seconds * 1000);
       expectFlyable(await measure(page), `${occasion}, ${art} at ${n}`, n, seconds);

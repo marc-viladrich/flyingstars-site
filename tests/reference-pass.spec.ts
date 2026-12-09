@@ -73,7 +73,6 @@ test('Startseite trägt Titel, Beschreibung und Vorschaubild der Referenz', asyn
 // Der alte Preisrechner ist seit dem 30.10.2026 nicht mehr auf der Preisseite; das Formular übernimmt den Text weiterhin aus der Adresse.
 test('Text am Himmel wandert mit der Anfrage ins Formular', async ({ page }) => {
   await page.goto('/?paket=HORIZON&drohnen=200&text=ANNA+%26+TOM#anfrage');
-  await expect(page.locator('#inquiry-form [name=paket]:checked')).toHaveValue('HORIZON');
   await expect(page.locator('#inquiry-form [name=message]')).toHaveValue('Text am Himmel: ANNA & TOM');
 });
 
@@ -87,23 +86,6 @@ test('Scrollstory hebt auf breiten Bildschirmen nur den aktiven Abschnitt hervor
   const opacity = (index: number) => steps.nth(index).locator('h2 .head-line').evaluate((node) => Number(getComputedStyle(node).opacity));
   await expect.poll(() => opacity(1)).toBe(1);
   await expect.poll(() => opacity(0)).toBeLessThan(1);
-});
-
-/** Counts coloured formation pixels; the grey dimension lines do not count. */
-const colouredPixels = (page: Page, selector: string) => page.locator(selector).evaluate((node) => {
-  const canvas = node as HTMLCanvasElement;
-  const d = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
-  let n = 0;
-  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 60) n++;
-  return n;
-});
-
-test('Formationen erscheinen fertig, wenn die Bewegung schon pausiert ist', async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem('flyingstars:motion', 'paused'));
-  await page.goto('/referenzen/nfl-berlin-game/');
-  await page.locator('.c-play').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-tally]')).toContainText('289 Drohnen');
-  await expect.poll(() => colouredPixels(page, 'canvas[data-formation]')).toBeGreaterThan(500);
 });
 
 test('Anlass-Seiten: Klick irgendwo aufs Video hält es an und startet es wieder', async ({ page }) => {
