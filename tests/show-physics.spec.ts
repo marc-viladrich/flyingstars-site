@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectFlyable, measure, measureTrace } from './helpers/physics';
+import { IMPULSES, expectFlyable, measure, measureTrace, startTrace } from './helpers/physics';
 
 // Sechzehnte Fassung: der Konfigurator steht auf der Preisseite (CFG_PATH überschreibt das, z. B. für die Prüfseite).
 const CFG = process.env.CFG_PATH ?? '/drohnenshow-preise/';
@@ -19,6 +19,31 @@ test('Physikmessung verlangt auch bei genügend Tripeln die erwartete Drohnenzah
   expect(() => expectFlyable(result, 'Zu kleine Flotte', 2, 1)).toThrow(/Drohnen in der Luft/);
 });
 
+test('Physikmessung erlaubt den Schuss als einen kurzen Stoß, nicht als Freibrief', () => {
+  // ein Ball (eine Drohne) liegt still und wird ab Bild 10 mit 10 Einheiten/s² beschleunigt, Tempo bleibt klein
+  const kick = (tag: string, burst: number) => {
+    let x = 0, v = 0;
+    return Array.from({ length: 60 }, (_, i) => {
+      if (i >= 10 && i - 10 < burst) v += 10 / 60;
+      x += v / 60;
+      return [i / 60, [x, 0, 0], 0, 1, 1, tag] as [number, number[], ...unknown[]];
+    });
+  };
+  const opts = { impulses: IMPULSES, limit: 5.5 };
+  const shot = measureTrace(kick('er schießt', 6));
+  expect(shot.accel).toBeGreaterThan(5.5); // ohne Zuordnung zählt der Stoß normal
+  const tagged = (trace: [number, number[], ...unknown[]][]) => {
+    (globalThis as unknown as { __showTrace: unknown[] }).__showTrace = trace;
+    return measureTrace(opts);
+  };
+  const ok = tagged(kick('er schießt', 6));
+  expect(ok.accel).toBeLessThanOrEqual(5.5);
+  expect(ok.impulse.accel).toBeGreaterThan(5.5);
+  expect(ok.impulse.seconds).toBeLessThanOrEqual(0.25);
+  expect(tagged(kick('Galaxie', 6)).accel).toBeGreaterThan(5.5); // nur die Schuss-Bilder
+  expect(tagged(kick('er schießt', 30)).impulse.seconds).toBeGreaterThan(0.25); // ein Dauerstoß fällt auf
+});
+
 // Runde 6: die Paketwahl ist weg, die Fassung der Motive folgt der Art der Show (Pills 2D · 3D · 3D+, input[name=art]).
 // Start mit 2D an seiner Mindestzahl; jede höhere Art hebt die Drohnenzahl selbst auf ihre Mindestzahl (artMin), so
 // laufen dieselben drei Fassungen wie früher SPARK 100, HORIZON 200 und ODYSSEY 300.
@@ -35,7 +60,7 @@ for (const occasion of OCCASIONS) {
     // festival 600 → 480): hier nur noch „Bild steht“; die Drohnenzahl prüft expectFlyable an den Drohnen in der Luft.
     // long enough for every motif of the sequence to form and play, and for the loop back to the first
     for (const [art, drones, seconds] of ARTS) {
-      await page.evaluate(() => { (window as unknown as { __showTrace: unknown[] }).__showTrace = []; });
+      await startTrace(page);
       const pill = page.locator(`#cfg-arts input[name=art][value="${art}"]`);
       if (!(await pill.isChecked())) await page.locator(`#cfg-arts label[data-art="${art}"]`).click();
       await expect(pill).toBeChecked();
@@ -58,7 +83,7 @@ for (const occasion of OCCASIONS) {
     await page.goto(`${CFG}?anlass=${occasion}&paket=ODYSSEY&drohnen=600#konfigurator`); // ohne Anker lädt der Konfigurator unter der simulierten Uhr nie (whenNear)
     await page.clock.runFor(1000);
     await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /^[1-9]\d*$/);
-    await page.evaluate(() => { (window as unknown as { __showTrace: unknown[] }).__showTrace = []; });
+    await startTrace(page);
     await page.clock.runFor(160_000);
     expectFlyable(await measure(page), `${occasion} at 600`, 600, 160);
   });
@@ -77,7 +102,7 @@ for (const occasion of OCCASIONS) {
       await page.clock.runFor(1000);
       await expect(page.locator(`#cfg-arts input[name=art][value="${art}"]`)).toBeChecked();
       await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /^[1-9]\d*$/);
-      await page.evaluate(() => { (window as unknown as { __showTrace: unknown[] }).__showTrace = []; });
+      await startTrace(page);
       await page.clock.runFor(seconds * 1000);
       expectFlyable(await measure(page), `${occasion}, ${art} at ${n}`, n, seconds);
     }
