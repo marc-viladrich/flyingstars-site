@@ -1,8 +1,10 @@
 # FlyingStars Branch-Previews. Verwaltet von deploy/hetzner/setup-host.sh.
 # Einstieg <host>@BASE@__branch/<slug>/<pfad> setzt das Cookie fsb=<slug> und leitet auf @BASE@<pfad> (Query bleibt);
 # danach geht jede Anfrage intern nach @TARGET@/<slug>/ (Symlink auf .r/<slug>-<lauf>/). Ohne gültiges Cookie (keins,
-# fsb=none, Branch entfernt) zeigt @BASE@ die Übersicht index.html, jede andere Adresse leitet dorthin mit
-# ?pfad=/<pfad>[?<query>]; die Übersicht hängt den Pfad an ihre Branch-Links.
+# fsb=none, Branch entfernt) zeigt die Domain den Standard-Branch: Symlink _standard auf einen Slug, gesetzt von
+# preview-host.sh (jüngster release/*-Branch oder FLYINGSTARS_PREVIEW_DEFAULT). Die Übersicht index.html liegt unter
+# @BASE@__branches. Nur wenn es keinen Standard gibt, zeigt @BASE@ die Übersicht und jede andere Adresse leitet dorthin
+# mit ?pfad=/<pfad>[?<query>]; die Übersicht hängt den Pfad an ihre Branch-Links.
 Options -Indexes -MultiViews +FollowSymLinks
 DirectorySlash Off
 DirectoryIndex index.html
@@ -36,15 +38,29 @@ RewriteRule ^ - [R=404,L]
 # auf /, das Ziel bleibt also ein Pfad auf diesem Host (kein //evil.com, kein /\evil.com, kein Schema).
 RewriteCond @DIR@/$1/index.html -f
 RewriteRule ^__branch/([a-z0-9][a-z0-9-]{0,62})(?:/((?![/\\])[^\\]*))?$ @BASE@$2 [R=302,L,CO=fsb:$1:%{HTTP_HOST}:10080:@BASE@:false:true]
-# Unbekannter Branch (oder __branch/ zum Zurücksetzen): Auswahl löschen und auf den Pfad, der dann zur Übersicht führt.
+# Unbekannter Branch (oder __branch/ zum Zurücksetzen): Auswahl löschen und auf den Pfad, der dann den Standard-Branch
+# zeigt (ohne Standard: die Übersicht).
 RewriteRule ^__branch/[^/]*(?:/((?![/\\])[^\\]*))?$ @BASE@$1 [R=302,L,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true]
 RewriteRule ^__branch(?:/.*)?$ @BASE@ [R=302,L,QSD,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true]
+
+# Übersicht aller Branches, unabhängig vom Cookie. Ohne Slash am Ende, damit ihre relativen Links (__branch/<slug>/)
+# unter @BASE@ bleiben. FS_LIST markiert den internen Folgeaufruf von index.html, damit ihn der Standard-Branch nicht
+# übernimmt.
+RewriteRule ^__branches/$ @BASE@__branches [R=302,L]
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteRule ^__branches$ @TARGET@/index.html [L,E=FS_LIST:1]
+RewriteCond %{ENV:REDIRECT_FS_LIST} =1
+RewriteRule ^index\.html$ - [L]
 
 RewriteCond %{HTTP_COOKIE} (?:^|;)\s*fsb=([a-z0-9][a-z0-9-]{0,62})\s*(?:;|$)
 RewriteRule ^ - [E=FSB:%1]
 RewriteCond %{ENV:FSB} .
 RewriteCond @DIR@/%{ENV:FSB}/index.html -f
 RewriteRule ^ - [E=FSB_OK:1]
+# Ohne gültiges Cookie: Standard-Branch, sofern es ihn gibt (_standard kann nie ein Slug sein, die beginnen mit a–z/0–9).
+RewriteCond %{ENV:FSB_OK} !=1
+RewriteCond @DIR@/_standard/index.html -f
+RewriteRule ^ - [E=FSB:_standard,E=FSB_OK:1]
 
 RewriteCond %{ENV:FSB_OK} =1
 RewriteCond @DIR@/%{ENV:FSB}/$1 -d
@@ -58,7 +74,7 @@ RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteRule ^(?:index\.html)?$ @TARGET@/index.html [L]
 RewriteCond %{ENV:REDIRECT_STATUS} !^$
 RewriteRule ^index\.html$ - [L]
-# Ohne gültiges Cookie: zur Übersicht, Pfad und Query als pfad=…; B kodiert alles außer Buchstaben, Ziffern und /-._~
+# Ohne gültiges Cookie und ohne Standard-Branch: zur Übersicht, Pfad und Query als pfad=…; B kodiert alles außer Buchstaben, Ziffern und /-._~
 # (BNE, ab Apache 2.4.57), NE verhindert, dass Apache das Ergebnis noch einmal kodiert.
 RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteCond %{QUERY_STRING} ^(.+)$

@@ -90,5 +90,16 @@ test('preview-host.sh index: Branch-Links übernehmen den angefragten Pfad, nur 
     assert.equal(run('?pfad=/%c3%bcber/').href,'__branch/demo/über/');
     for(const evil of ['?pfad=//evil.com','?pfad=https://evil.com','?pfad=/\\evil.com','?pfad=%5C%5Cevil.com','?pfad=javascript:alert(1)','?pfad=/a%0Ab','?pfad=evil.com','?pfad=/'])
       assert.deepEqual(run(evil),{href:'__branch/demo/',shown:false,text:''},evil);
+    // Kein release/*-Branch: kein Standard. Mit einem: _standard zeigt auf ihn, die Übersicht nennt ihn.
+    await assert.rejects(readlink(path.join(root,'_standard')));
+    await mkdir(path.join(root,'.r','rel-1'));await writeFile(path.join(root,'.r','rel-1','index.html'),'x');await symlink('.r/rel-1',path.join(root,'rel'));
+    await writeFile(path.join(root,'.meta','rel.txt'),'branch=release/x\nsha=1\ndate=x\npr=\n');
+    const index=extra=>{const r=spawnSync('sh',[path.join(kit,'preview-host.sh'),'index'],{encoding:'utf8',env:{...env,...extra}});assert.equal(r.status,0,r.stderr);};
+    index();
+    assert.equal(await readlink(path.join(root,'_standard')),'rel');
+    assert.match(await readFile(path.join(root,'index.html'),'utf8'),/Ohne Auswahl zeigt die Domain <b>release\/x<\/b>/);
+    // Ausdrücklich gewählter Branch hat Vorrang; einer ohne Preview führt zu keinem Standard.
+    index({FLYINGSTARS_PREVIEW_DEFAULT:'feat/<demo>'});assert.equal(await readlink(path.join(root,'_standard')),'demo');
+    index({FLYINGSTARS_PREVIEW_DEFAULT:'feat/weg'});await assert.rejects(readlink(path.join(root,'_standard')));
   } finally {await rm(home,{recursive:true,force:true});}
 });

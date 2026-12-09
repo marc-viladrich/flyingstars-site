@@ -4,7 +4,9 @@
 #   prepare  <slug>                          → gibt INCOMING=<ordner> und LINKDEST=<ordner> (je Zeile) aus
 #   activate <slug> <incoming> <branch> <sha> [pr]  → schaltet <slug> atomar auf den hochgeladenen Ordner
 #   remove   <slug> [branch]                 → entfernt die Preview samt Release-Ordner
-#   index                                    → schreibt die Übersicht _previews/index.html neu
+#   index                                    → schreibt die Übersicht _previews/index.html und den Standard neu
+# Standard-Branch (was die Domain ohne Auswahl zeigt): Symlink _previews/_standard auf einen Slug. Gewählt wird
+# FLYINGSTARS_PREVIEW_DEFAULT (Branchname, deploy-config.sh), sonst der zuletzt aktualisierte release/*-Branch.
 # Fasst nur Dateien unter _previews/ an. Alle Befehle laufen nacheinander (flock auf .meta/lock), auch wenn mehrere
 # Workflow-Läufe gleichzeitig ankommen. prepare räumt abgebrochene Uploads auf (nicht verlinkt, älter als 1 Tag);
 # activate und remove entfernen auch Previews desselben Branches unter einem älteren Namen (Slug-Schema bis 08.12.2026).
@@ -58,13 +60,36 @@ remove_other_slugs() { # <slug> <branch>
 }
 html() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g'; }
 
+# Slug des Standard-Branches oder leer.
+default_slug() {
+  for meta in $(ls -t "$root"/.meta/*.txt 2>/dev/null); do
+    slug=$(basename "$meta" .txt)
+    [ -n "$(current_release "$slug")" ] || continue
+    branch=$(sed -n 's/^branch=//p' "$meta")
+    if [ -n "${FLYINGSTARS_PREVIEW_DEFAULT:-}" ]; then [ "$branch" = "$FLYINGSTARS_PREVIEW_DEFAULT" ] || continue
+    else case "$branch" in release/*) ;; *) continue ;; esac; fi
+    printf '%s\n' "$slug"; return 0
+  done
+  return 0
+}
+write_default() {
+  standard=$(default_slug)
+  if [ -n "$standard" ]; then
+    [ "$(readlink "$root/_standard" 2>/dev/null)" = "$standard" ] || ln -sfn "$standard" "$root/_standard"
+  else
+    rm -f "$root/_standard"
+  fi
+}
+
 write_index() {
+  write_default
   tmp=$(mktemp "$root/.index.XXXXXX")
   {
     printf '%s\n' '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' \
       '<meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><title>FlyingStars · Previews</title>' \
       '<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem;color:#111;background:#fff}a{color:#0645ad}li{margin:.6rem 0}small{color:#555}code{word-break:break-all}</style></head><body>' \
       '<h1>FlyingStars · Previews</h1><p>Ein Link setzt ein Cookie für diesen Browser; danach zeigt die ganze Domain diesen Branch. <a href="__branch/">Auswahl zurücksetzen</a>.</p>' \
+      "$(if [ -n "$standard" ]; then printf '<p>Ohne Auswahl zeigt die Domain <b>%s</b>.</p>' "$(html "$(sed -n 's/^branch=//p' "$root/.meta/$standard.txt")")"; fi)" \
       '<p id="pfad" hidden>Angefragte Seite: <code></code>. Die Links unten öffnen sie im gewählten Branch.</p><ul>'
     found=0
     for meta in "$root"/.meta/*.txt; do

@@ -81,7 +81,7 @@ async function startApache(t) {
   const child=spawn(httpd,['-f',conf,'-DFOREGROUND'],{stdio:['ignore','ignore','pipe']});
   let stderr='';child.stderr.on('data',d=>{stderr+=d;});
   t.after(async()=>{child.kill('SIGTERM');await new Promise(r=>child.exitCode!==null?r():child.on('exit',r));await rm(folder,{recursive:true,force:true});});
-  for(let i=0;i<100;i++){try{await request(port,'flyingstars.art','/index.html');return {port,folder};}catch{await new Promise(r=>setTimeout(r,50));}}
+  for(let i=0;i<100;i++){try{await request(port,'flyingstars.art','/index.html');return {port,folder,previews};}catch{await new Promise(r=>setTimeout(r,50));}}
   throw Error('Apache startet nicht: '+stderr);
 }
 
@@ -241,6 +241,41 @@ test('Deploy-Hook: fester Ordner _previews/_hook, unabhängig vom Branch-Cookie,
   for(const target of ['/_hook/','/_hook/.htaccess','/_hook/x.php'])assert.equal((await request(apache.port,'preview.flyingstars.art',target)).status,404,target);
   // Auf der Hauptdomain gibt es den Hook nicht (Front-Controller leitet in den Release).
   assert.equal((await request(apache.port,'flyingstars.art','/_hook/deploy.php')).status,404);
+});
+
+test('Previews: ohne gültiges Cookie zeigt der Standard-Branch (_standard), die Übersicht liegt unter /__branches',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  const get=(target,headers={})=>request(apache.port,'preview.flyingstars.art',target,headers);
+  const ORIGIN='http://preview.flyingstars.art';
+  // Ohne Standard: Übersicht unter / und /__branches, gleicher Inhalt.
+  assert.match((await get('/__branches')).body,/Previews/);
+  const slash=await get('/__branches/');assert.equal(slash.status,302);assert.equal(slash.headers.location,ORIGIN+'/__branches');
+  await symlink('zwei',path.join(apache.previews,'_standard'));
+  for(const cookie of [undefined,'fsb=none','fsb=weg','fsb=Demo']) {
+    const headers=cookie?{Cookie:cookie}:{};
+    for(const target of ['/','/index.html','/?x=1']) {
+      const res=await get(target,headers);
+      assert.equal(res.status,200,target+' '+cookie);assert.match(res.body,/Zweiter Branch/,target+' '+cookie);
+      assert.equal(res.headers['cache-control'],'private, no-cache',target);assert.match(res.headers.vary??'',/\bCookie\b/,target);
+    }
+    // Was es im Standard-Branch nicht gibt, ist ein 404 des Branches, keine Weiterleitung zur Übersicht.
+    assert.equal((await get('/kontakt/',headers)).status,404,cookie);
+    // Die Übersicht bleibt erreichbar, mit und ohne Cookie.
+    const list=await get('/__branches',headers);assert.equal(list.status,200);assert.match(list.body,/<title>Previews/,cookie);
+  }
+  assert.match((await get('/__branches',{Cookie:'fsb=demo'})).body,/<title>Previews/);
+  // Ein gewählter Branch geht weiter vor.
+  assert.match((await get('/kontakt/',{Cookie:'fsb=demo'})).body,/Kontakt Demo/);
+  assert.match((await get('/',{Cookie:'fsb=demo'})).body,/<title>Demo/);
+  // Zurücksetzen führt auf den Standard.
+  const reset=await get('/__branch/',{Cookie:'fsb=demo'});
+  assert.equal(reset.status,302);assert.match(String(reset.headers['set-cookie']),/^fsb=none;/);
+  assert.match((await get(new URL(reset.headers.location).pathname,{Cookie:'fsb=none'})).body,/Zweiter Branch/);
+  // Ein Standard ohne Preview (Branch entfernt) fällt auf die Übersicht zurück.
+  await rm(path.join(apache.previews,'zwei'));
+  assert.match((await get('/')).body,/<title>Previews/);
+  // ACME bleibt erreichbar.
+  assert.equal((await get('/.well-known/acme-challenge/tok123')).status,200);
 });
 
 test('Previews: Deep-Links über __branch/<slug>/<pfad>, ohne gültiges Cookie zur Übersicht mit Pfad',async t=>{
