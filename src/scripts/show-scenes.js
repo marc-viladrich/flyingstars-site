@@ -76,13 +76,15 @@ export async function buildSequence(motifs, pkg, n, tint, occasion = "") {
   planClouds(beats);
   return { beats, loopTo: 0 };
 }
-/** Prüfe jeden Punkt: bei großen Reserven überspringt eine Stichprobe sonst kleine bewegte Teile wie Räder. */
+/** Prüfe jeden Punkt: bei großen Reserven überspringt eine Stichprobe sonst kleine bewegte Teile wie Räder.
+ * Zeit außen, Drohnen innen: Motive mit einer Pose je Zeitpunkt (frame(t)) rechnen sie so einmal je Zeitpunkt statt je
+ * Drohne neu (lightRunCandidate() in show-tempo.js). Das Ergebnis hängt nicht von der Reihenfolge ab. */
 function moves(b) {
   if (!b.live) return false;
   const n = b.pts.length, o = [0, 0, 0, 1];
-  for (let j = 0; j < n; j++) {
-    const p = b.pts[j];
-    for (const t of [0, 0.35, 0.9, 1.7, 2.6, 4.1, 6.3]) {
+  for (const t of [0, 0.35, 0.9, 1.7, 2.6, 4.1, 6.3]) {
+    for (let j = 0; j < n; j++) {
+      const p = b.pts[j];
       o[0] = p[0]; o[1] = p[1]; o[2] = p[2] || 0; o[3] = 1; b.live(p, j, t, o);
       if (Math.abs(o[0] - p[0]) + Math.abs(o[1] - p[1]) + Math.abs(o[2] - (p[2] || 0)) > 1e-6) return true;
     }

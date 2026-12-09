@@ -134,8 +134,8 @@ const depth = (z) => (Z_NEAR - z) / (Z_NEAR - Z_FAR);
 /** Licht läuft über den Weg zur Mitte: Welle nach hinten, Paar für Paar. */
 const runLight = (z, T, period) => 1 + 0.8 * Math.exp(-(((depth(z) - ((T / period) % 1) * 1.25 + 0.1) / 0.08) ** 2));
 
-function spalier3d(n, caption) {
-  const m = model(n), col = colours(m), pairs = m.A.length;
+function spalier3d(n, caption, m = model(n)) {
+  const col = colours(m), pairs = m.A.length;
   const OPEN = { at: 0.8, step: 0.6, dur: 1.6 }, open = (T) => (p) => openOf(p, T, OPEN.at, OPEN.step, OPEN.dur);
   const done = OPEN.at + (pairs - 1) * OPEN.step + OPEN.dur;
   const yawAt = (t) => 0.32 * Math.sin((t * TAU) / 16) * smooth(t / 2);
@@ -155,8 +155,8 @@ const ACT = [0, 5, 11, 16, 25];
 // RINGS.spread 2.4 → 1.4 (08.12.2026): Mit dem ruhigen Schwenk aus Runde 20f überschwangen bei 3D+ 1000 einzelne Lichter
 // gegen ihre Nachbarn (Finten-Wächter, Bild „Am Ende des Wegs warten zwei Ringe“). Engerer Versatz von hinten nach vorn.
 const S_OPEN = { at: 5.3, step: 0.6, dur: 1.5 }, RINGS = { at: 16.4, dur: 3.8, spread: 1.4 };
-function spalierStory(n) {
-  const m = model(n), col = colours(m), L0 = m.nw + m.nf;
+function spalierStory(n, m = model(n)) {
+  const col = colours(m), L0 = m.nw + m.nf;
   // zwei verschlungene Ringe hinten im Tunnel, über dem Weg: einer aufrecht zum Publikum, einer um 60° gedreht
   const R = 0.44, cy = 0.82, zc = -1.45, ringPts = [];
   const half = Math.floor(m.nl / 2);
@@ -197,7 +197,9 @@ function spalierStory(n) {
   } }), fitPts })) };
 }
 
+// Das Modell (reine Geometrie, bis 80 ms bei 6× Drossel am Drohnenregler) rechnet der Szenen-Worker (scenes/compute-tasks.js),
+// wie beim Ersten Tanz; ohne Worker (Tests in Node) wie bisher hier.
 export const builders = {
-  spalier3d: (n, caption) => spalier3d(n, caption),
-  spalierStory: (n) => spalierStory(n),
+  spalier3d: async (n, caption, _version, compute) => spalier3d(n, caption, compute ? await compute('spalierModel', n) : model(n)),
+  spalierStory: async (n, _caption, _version, compute) => spalierStory(n, compute ? await compute('spalierModel', n) : model(n)),
 };

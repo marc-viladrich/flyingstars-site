@@ -63,6 +63,28 @@ test('der Worker überträgt den unveränderten Countdown-Plan auch bei erneuter
   assert.deepEqual(await compute('countdownPlan', 300, true), expected);
 });
 
+test('Spalier und Pralinen: das Modell aus dem Worker gibt dieselbe Show wie das lokal gerechnete', async (t) => {
+  // 09.12.2026: das Modell rechnet der Worker (Drohnenregler ruckelte bis 80 ms bei 6× Drossel); dieselben Bilder wie vorher
+  await import('../../../scripts/show-node-env.mjs');
+  const compute = startWorker(t);
+  const pose = (b, time) => b.pts.map((p, j) => { const o = [...p.slice(0, 3), 1]; b.live?.(p, j, time, o); return o; });
+  // Pralinen spielen erst ab 400 Drohnen (darunter findet model() keine Aufteilung)
+  for (const [file, task, names, counts] of [['spalier', 'spalierModel', ['spalier3d', 'spalierStory'], [300, 1000]], ['pralinen', 'pralinenModel', ['pralinen3d', 'pralinenStory'], [400, 1000]]]) {
+    const mod = await import(`./gross/${file}.js`);
+    for (const n of counts) {
+      assert.deepEqual(await compute(task, n), mod.model(n), `${task} ${n}`);
+      for (const name of names) {
+        const remote = await mod.builders[name](n, 'x', {}, compute), local = await mod.builders[name](n, 'x', {});
+        assert.equal(remote.beats.length, local.beats.length);
+        remote.beats.forEach((b, k) => {
+          assert.deepEqual(b.pts, local.beats[k].pts, `${name} ${n} Bild ${k}`);
+          for (const time of [0, 1.3, 4.1, 9]) assert.deepEqual(pose(b, time), pose(local.beats[k], time), `${name} ${n} Bild ${k} t=${time}`);
+        });
+      }
+    }
+  }
+});
+
 test('der Geometrie-Cache teilt laufende Aufträge und erlaubt nach Fehlern einen neuen Versuch', async () => {
   let calls = 0;
   const load = memoize(async (value) => {

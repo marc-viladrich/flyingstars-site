@@ -22,7 +22,6 @@ import { t as message } from '../../../i18n/ui.mjs';
 // Wächter: scripts/pralinen.test.mjs.
 import { TAU, GOLD, WARM, ORANGE, RED, PINK, mix, smooth, yaw, pitch, part, act } from '../../show-motion.js';
 import { curves, assemble } from '../catalog-3d/kit.js';
-import { assignScalable } from '../../show-field.js';
 
 const lerp = (a, b, u) => a + (b - a) * u;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -153,8 +152,8 @@ const rowLight = (z, t, period) => 1 + 0.75 * Math.exp(-((((R * 1.15 - z) - (((t
 
 function baseColours(m) { return m.pts.map((p, j) => (j >= m.nb && j < m.nb + m.nl ? lidColour(p) : colourOf(m, j))); }
 
-function pralinen3d(n, caption) {
-  const m = model(n), col = baseColours(m), L0 = m.nb, L1 = m.nb + m.nl, P0 = L1 + m.nc;
+function pralinen3d(n, caption, m = model(n)) {
+  const col = baseColours(m), L0 = m.nb, L1 = m.nb + m.nl, P0 = L1 + m.nc;
   const yawAt = (t) => 0.32 * Math.sin((t * TAU) / 15) * smooth(t / 2);
   const tiltAt = (t) => 0.05 * Math.sin((t * TAU) / 5.5) * smooth(t / 2);
   const pose = (j, t, o) => {
@@ -176,8 +175,8 @@ function pralinen3d(n, caption) {
 // Geschichte: Zeiten der Akte
 const ACT0 = [0, 5, 10.4, 15.4];
 const OPEN = { at: 5.2, dur: 4.7 }, RISE = { at: 15.8, dur: 4.2, stagger: 0.5 };
-function pralinenStory(n) {
-  const m = model(n), col = baseColours(m), L0 = m.nb, L1 = m.nb + m.nl, P0 = L1 + m.nc, NP = m.prl.length;
+function pralinenStory(n, m, assignScalable) {
+  const col = baseColours(m), L0 = m.nb, L1 = m.nb + m.nl, P0 = L1 + m.nc, NP = m.prl.length;
   // der letzte Akt dauert, bis die letzte Praline im Herzen sitzt und das Herz zweimal pulsiert hat (Pralinen fliegen
   // einzeln nacheinander, damit sich ihre Bahnen nicht kreuzen)
   const ACT = [...ACT0, RISE.at + (NP - 1) * RISE.stagger + RISE.dur + 3];
@@ -239,7 +238,10 @@ function pralinenStory(n) {
   } }), fitPts })) };
 }
 
+// Das Modell (reine Geometrie, bis 80 ms bei 6× Drossel am Drohnenregler) rechnet der Szenen-Worker (scenes/compute-tasks.js),
+// wie beim Ersten Tanz; ohne Worker (Tests in Node) wie bisher hier.
 export const builders = {
-  pralinen3d: (n, caption) => pralinen3d(n, caption),
-  pralinenStory: (n) => pralinenStory(n),
+  pralinen3d: async (n, caption, _version, compute) => pralinen3d(n, caption, compute ? await compute('pralinenModel', n) : model(n)),
+  // show-field.js erst hier: das Modul bleibt so ohne Bühne ladbar, auch im Worker
+  pralinenStory: async (n, _caption, _version, compute) => pralinenStory(n, compute ? await compute('pralinenModel', n) : model(n), (await import('../../show-field.js')).assignScalable),
 };

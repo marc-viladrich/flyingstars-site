@@ -85,11 +85,18 @@ export function lightRunCandidate(beat) {
   if (beat.run !== undefined) return beat.run;
   if (beat.shimmer === false || beat.interlude) return false;
   const pts = beat.pts, n = pts.length, out = [0, 0, 0, 1];
-  // eigenes Licht: an einigen Zeitpunkten weicht die Helligkeit eines nennenswerten Teils der Drohnen von 1 ab
+  // eigenes Licht: an einigen Zeitpunkten weicht die Helligkeit eines nennenswerten Teils der Drohnen von 1 ab.
+  // Zeit außen, Drohnen innen (09.12.2026): Viele Motive rechnen ihre Pose einmal je Zeitpunkt (frame(t) im Ersten Tanz,
+  // im Drachen, im Countdown …). Wechselte die Zeit je Drohne, rechnete jeder Aufruf die ganze Pose neu, am Drohnenregler
+  // 76–149 ms je Bild bei 6× Drossel. Gezählt wird wie vorher: jede Drohne einmal, sobald sie zu einem Zeitpunkt abweicht.
   if (beat.live) {
+    const seen = new Uint8Array(n), limit = n / 3 * 0.05;
     let own = 0;
-    for (let j = 0; j < n; j += 3) for (const t of [0.4, 1.3, 2.6, 4.1]) { const p = pts[j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2] || 0; out[3] = 1; beat.live(p, j, t, out); if (Math.abs(lift(out[3]) - 1) > 0.03) { own++; break; } }
-    if (own > n / 3 * 0.05) return false;
+    for (const t of [0.4, 1.3, 2.6, 4.1]) for (let j = 0; j < n; j += 3) {
+      if (seen[j]) continue;
+      const p = pts[j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2] || 0; out[3] = 1; beat.live(p, j, t, out);
+      if (Math.abs(lift(out[3]) - 1) > 0.03) { seen[j] = 1; if (++own > limit) return false; }
+    }
   }
 }
 
