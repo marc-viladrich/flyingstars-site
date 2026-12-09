@@ -21,12 +21,23 @@ export function advanceSceneTime(time, elapsed, rate, holds, userSpeed) {
 // müssen nicht Teil der anderthalb Sekunden sein, aber relativ kurz“). Jeder Ausschnitt wird beim Laden in Abschnitte geteilt:
 // dark = dunkel, gedimmte Wolke oder kuratierte Lücke (scene.gaps), still = Motiv steht, move = Motiv bewegt sich (Drehung,
 // Atmen, Umformen). Je Abschnitt gilt eine Höchstdauer in Echtzeit; der Player läuft dort mindestens so schnell, dass sie
-// eingehalten wird. Langsamer als sonst wird nichts.
-export const PACE_CAPS = { dark: 0.8, still: 1.3, move: 2.2 };
-// Gemessen an den echten Ausschnitten (07.12.2026, Showzeit): stehende Motive driften 0,000–0,006 Bildbreiten je Sekunde,
-// schlagendes Herz, Drehungen und Umformen 0,008–0,04. Ein Farbwechsel aller Drohnen (neues LED-Bild an derselben Stelle)
-// beginnt ein neues Motiv, auch wenn sich niemand bewegt.
+// eingehalten wird.
+// Standzeit (Marc, 09.12.2026: „1,5 Sekunden pro Motiv … viel zu schnell … dass jedes Motiv etwa 1,5 Sekunden bekommt,
+// nachdem es fertig geformt wurde und nicht mehr in Wolken-transition ist“): Ein still-Abschnitt beginnt schon, wenn die
+// Lichter bei 30 % stehen, und enthielt deshalb Anflug und Aufleuchten. Jetzt trägt er seine Standzeit stand = [f, e]:
+// ab f stehen die Drohnen (Tempo der leuchtenden Drohnen höchstens SETTLE) und leuchten voll (≥ FULL × Plateau), ab e
+// beginnt das Auflösen. Dieses Stück dauert genau PACE_CAPS.stand (oder scene.stand / index.stand) in Echtzeit, auch wenn
+// das langsamer ist als sonst. Anflug [a, f] und Auflösen [e, b] behalten ihr bisheriges Tempo.
+export const PACE_CAPS = { dark: 0.8, still: 1.3, move: 2.2, stand: 1.5 };
 const LIT = 0.25, DIM = 0.3, MOVING = 0.009, RECOLOR = 0.12, STEP = 0.2, WINDOW = 1, MIN_RUN = 0.8;
+// Fertig geformt (f): leuchtende Drohnen höchstens SETTLE Bildbreiten je Sekunde (oder 1,5 × das Minimum des Abschnitts,
+// wenn das Motiv als Ganzes langsam treibt), Helligkeit mindestens FULL × Plateau (90. Perzentil des Abschnitts). Das
+// Auflösen (e) beginnt nach der letzten Probe, in der das Motiv noch steht (Tempo höchstens MOVING, wie der Abschnitt
+// selbst) und mindestens FADE × Plateau hell ist, auch gemessen an der Helligkeit bei f (sonst stand das Abblenden am Anfang
+// von Bokkenrijders b02, das b01 fortsetzt); langsames Treiben und Funkeln (Bokkenrijders b09) gehören zum Stehen.
+// Eine Standzeit braucht mindestens MIN_STAND Ausschnittsekunden, vor einer Bewegung im selben Motiv das Doppelte: der
+// erste Umkehrpunkt einer Schwingung (Bokkenrijders b14, 1,2 s) ist kein Stehen, eine Pose vor dem Umformen schon.
+const SETTLE = 0.004, FULL = 0.85, FADE = 0.6, MIN_STAND = 1;
 
 /** Abschnitte [{ a, b, kind }] eines entpackten Ausschnitts (show-data.js unpackClip) in Ausschnittzeit. */
 export function paceSegments(clip, gaps = []) {
@@ -80,8 +91,40 @@ export function paceSegments(clip, gaps = []) {
     });
     out.push({ a, b: end, kind });
   }
+  // 4) Standzeit je still-Abschnitt. Ein Ruhepunkt zwischen zwei Bewegungen (Schwingen, Gehen) gehört zur Animation.
+  out.forEach((seg, k) => {
+    if (seg.kind !== 'still' || (out[k - 1]?.kind === 'move' && out[k + 1]?.kind === 'move')) return;
+    const own = samples.filter((s) => s.t >= seg.a - 1e-6 && s.t < seg.b - 1e-6);
+    if (!own.length) return;
+    const sums = own.map((s) => s.sum).sort((x, y) => x - y), plateau = sums[Math.min(sums.length - 1, Math.floor(sums.length * 0.9))];
+    const settle = Math.min(MOVING, Math.max(SETTLE, 1.5 * Math.min(...own.map((s) => s.speed))));
+    const first = own.find((s) => s.sum >= FULL * plateau && s.speed <= settle);
+    const last = first && own.findLast((s) => s.t >= first.t && s.sum >= FADE * Math.max(plateau, first.sum) && s.speed <= MOVING);
+    if (!first || !last) return;
+    const f = first.t, e = Math.min(seg.b, Math.round((last.t + STEP) * 1000) / 1000);
+    if (e - f >= MIN_STAND * (out[k + 1]?.kind === 'move' ? 2 : 1)) seg.stand = [f, e];
+  });
   return out;
 }
+
+/** Standzeit [f, e] zur Zeit t, sonst null. */
+export function standAt(segments, t) {
+  const s = segments.find((x) => t >= x.a && t < x.b);
+  return s?.stand && t >= s.stand[0] && t < s.stand[1] ? s.stand : null;
+}
+
+/** Ende der letzten Standzeit des Ausschnitts (0 ohne): vorher beginnt keine Überblendung zur nächsten Szene. */
+export const lastStandEnd = (segments) => segments.reduce((m, s) => (s.stand ? Math.max(m, s.stand[1]) : m), 0);
+
+/** Schritt von `from` nach `to`, der höchstens bis zum Beginn der nächsten Standzeit reicht (ein schnelles Bild davor
+ *  übersprang sonst bis zu 0,8 Ausschnittsekunden davon, E.ON e08 nach der langen e07-Wolke). */
+export function stopAtStand(segments, from, to) {
+  for (const s of segments) if (s.stand && s.stand[0] > from && s.stand[0] < to) return s.stand[0];
+  return to;
+}
+
+/** Beginn der ersten Standzeit (Infinity ohne): bis dahin läuft eine Szene, die gerade eingeblendet wird, höchstens. */
+export const firstStandStart = (segments) => segments.find((s) => s.stand)?.stand[0] ?? Infinity;
 
 /** Mindesttempo (Ausschnittsekunden je Sekunde) zur Zeit t, damit kein Abschnitt länger als seine Höchstdauer steht. */
 export function paceFloor(segments, t, caps = PACE_CAPS) {
@@ -89,8 +132,14 @@ export function paceFloor(segments, t, caps = PACE_CAPS) {
   return s ? (s.b - s.a) / caps[s.kind] : 0;
 }
 
-/** Tempo mit Highlight-Takt: natürliches Tempo (in einem hold dessen feste Dauer), mindestens paceFloor. userSpeed skaliert beides. */
+/**
+ * Tempo mit Highlight-Takt: in einer Standzeit genau so schnell, dass sie caps.stand Sekunden dauert (holds gelten dort
+ * nicht, sie stammen aus dem Tempo der Geschichte); sonst natürliches Tempo (in einem hold dessen feste Dauer), mindestens
+ * paceFloor. userSpeed skaliert alles.
+ */
 export function pacedRate(t, natural, holds, segments, userSpeed, caps = PACE_CAPS) {
+  const stand = standAt(segments, t);
+  if (stand) return ((stand[1] - stand[0]) / (caps.stand ?? PACE_CAPS.stand)) * userSpeed;
   const hold = holds.find(([from, to]) => t >= from && t < to);
   const base = hold ? ((hold[1] - hold[0]) / hold[2]) * userSpeed : natural;
   return Math.max(base, paceFloor(segments, t, caps) * userSpeed);
