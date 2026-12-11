@@ -49,6 +49,8 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
       </p>}
     </SectionHead>
     <figure {...sharedField("diagram")} class="st-fig">
+      {/* Überschrift über der Karte (Flo, Feedback 11.12.2026: „damit der Besucher weiß, was es ist“) */}
+      <T class="st-fig-h">{variant === 'outdoor' ? t('landingsite.outdoorHeading') : t('landingsite.indoorHeading')}</T>
       <div class:list={['st-map', `st-map-${variant}`]} data-st-map data-grid-zone={scene.gridZone}>
         <div class="st-stage">
         {/* Name und Beschreibung als verborgene Elemente statt <title>/<desc>: ein <title> im SVG zeigt der Browser beim
@@ -301,6 +303,7 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
   .st { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(50rem, 54%)); gap: var(--head-gap-content) clamp(var(--space-6), 3.5vw, var(--space-12)); align-items: center; }
   .st :global(.st-copy) { margin: 0; }
   .st-fig { margin: 0; min-width: 0; }
+  .st-fig-h { margin: 0 0 var(--space-4); font: 500 var(--text-md)/1.3 var(--display); letter-spacing: -0.01em; color: var(--text); }
   .st-map, .st-stage { position: relative; width: 100%; }
   .st-map svg { width: 100%; height: auto; display: block; overflow: visible; }
 

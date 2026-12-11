@@ -4,7 +4,7 @@ sections:
   - type: references
     id: referenzen
     kicker: Onze shows
-    headline: Shows die we al hebben gevlogen.
+    headline: Nachten die we *nooit vergeten*
     text: 178 shows sinds 2022, stand 21 oktober 2026. Hier vinden jullie een selectie met zeven uitgebreide praktijkverhalen.
     filters:
       - occasion
@@ -15,11 +15,11 @@ sections:
   - type: metrics
     id: pro-jahr
     kicker: In cijfers
-    headline: Shows per *jaar*.
+    headline: Shows per *jaar*
     items:
       - label: "2022"
         value: "8"
-        text: "De eerste op 13 augustus: 50 drones voor een privéverjaardag. In november PUMA in Borussia-Park."
+        text: "Onze start: 50 drones voor een privéverjaardag. Een paar weken later vlogen we voor Bogner, Bosch en boven het Borussia-Park in Mönchengladbach."
         _key: k_558285939749d8a5ecdc
       - label: "2023"
         value: "42"
@@ -144,14 +144,14 @@ sections:
       label: Vraag een show aan
       href: /kontakt/
     _key: k_c1a5be42dc3124d739c0
-translationSourceHash: da5eeb58dcc8618e7079612d512c7b67e220f7f15e2c6bb7c17c8bd4a5ad6072
+translationSourceHash: 98b55cbb10aeb90001d0524f7b4e902842a4013a943974c954e88ec4366f9bb4
 noindex: false
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: da5eeb58dcc8618e7079612d512c7b67e220f7f15e2c6bb7c17c8bd4a5ad6072
+  sourceFingerprint: 98b55cbb10aeb90001d0524f7b4e902842a4013a943974c954e88ec4366f9bb4
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -165,8 +165,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_6aab7fa758be0d59fffb/headline
-      sourceFingerprint: 84d37f59e925ddd40a07fea9beb18b3cbf0756dc5b7e692188e75f7fa079b11a
-      targetFingerprint: 5b61695cc807533fa1cb8015a639a60996fe9606ca5da60082a59aa331816a15
+      sourceFingerprint: 192a1a3b70b0a0aeb6db721c376ba2db3b028006aa27b362fea0ff8589b0b6f7
+      targetFingerprint: 320fe425904def15a2e57d21c5b9279ad704ad13e3401f6fff99b6b655ccd573
       status: adopted-existing
     - address: /sections/@k_6aab7fa758be0d59fffb/kicker
       sourceFingerprint: 86b8649d1a7d83317508accbdb23eda7ad1b75778cf13a87ca2887da5bafd045
@@ -341,8 +341,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/headline
-      sourceFingerprint: d09620c713dd1467284e23d4327321201ec406d570a54a5f48198c4b5eb0dc5b
-      targetFingerprint: 2b2277bfd1ec48064f903f6ea96cc75f8d2acbcd93aae80f8bef74045b5e8ee0
+      sourceFingerprint: 200ec0fbd6495742e2057a3d66988d23f1f132c1501293f24534020f33592609
+      targetFingerprint: b297f6756b9d541380525da2a2fbb83ee83fc023f167402b4296885c5de8f2a3
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/items/@k_2eb3255fbe18749fd330/label
       sourceFingerprint: b37f8f57e288ac85ad3ce6b98ea1b120f48abd2f1d61b0046d92df7c02923a51
@@ -357,8 +357,8 @@ translationEvidence:
       targetFingerprint: 9ede2b17c9a689103616c95a71a1d3aa583d249253967f7895507176ea2ab460
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/items/@k_558285939749d8a5ecdc/text
-      sourceFingerprint: a594b7485f0fd29c7aef7a5af57f5636ac580b571e8f51fd5e6eb1d7fc62dbca
-      targetFingerprint: 7b7a464387758b2bf1bdf7c1bc5c5fa3a5b1ea3da3445229d5a7794e4ffb47d1
+      sourceFingerprint: 2557eae40cceca84bc7437afdbcc8408d2de2d776082e3fa6b87a9a7f58e8461
+      targetFingerprint: 58e1aea2d60ed75d5d87c022419f03dbaac255bdbd6b83d94d1f979502143a07
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/items/@k_558285939749d8a5ecdc/value
       sourceFingerprint: f9a959cf7bfdae95a6df922a53f08a47e6567970104653482b5da38554a11ebe

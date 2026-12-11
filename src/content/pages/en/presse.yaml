@@ -9,7 +9,7 @@ sections:
     text: As a young start-up from North Rhine-Westphalia, we're often the media's point of contact. It's usually about our drone shows, their sustainability compared with fireworks, or technical innovation. You may well have seen us before …
     cta: { label: Get in touch, href: "#anfrage" }
     items:
-      - { id: heise, name: heise online, logo: /brand/logos/presse-heise.svg, cleared: true, title: Technical innovation, date: "2026-01", text: "In January 2026 we welcomed heise online to talk about the current state and future development of drone technology.", "_key": "k_7afe9802c73cf1eaac21", "knock": false, "featured": false }
+      - { id: heise, name: heise online, logo: /brand/logos/presse-heise.svg, cleared: true, title: Technical innovation, date: "2026-01", text: "In January 2026 we welcomed heise online to talk about the current state and future development of drone technology.", href: "https://www.heise.de/hintergrund/Drohnen-Lichtshows-Wie-es-hinter-den-Kulissen-aussieht-11089987.html?giftToken=a8418857-e862-4297-9f20-42696758e664", linkLabel: Read the article, "_key": "k_7afe9802c73cf1eaac21", "knock": false, "featured": false }
       - { id: ndr, name: NDR, logo: /brand/logos/presse-ndr.svg, cleared: true, title: "#BÖLLERCIAO", date: "2025-12-17", text: "On 17 December 2025, Hallo Niedersachsen reported on our drone show for Deutsche Umwelthilfe in Lüneburg.", "_key": "k_6b732df4e174a565ed1f", "knock": false, "featured": false }
       - { id: waz, name: WAZ, logo: /brand/logos/presse-waz.svg, cleared: true, title: Ruhrort harbour festival, date: "2025-08-13", text: "We're bringing a drone spectacle to Duisburg. On 13 August 2025 the WAZ presented the concept and interviewed our co-founder Erwin.", href: "https://www.waz.de/lokales/duisburg/article409722481/ruhrorter-hafenfest-die-geheimnisse-hinter-dem-neuen-highlight.html", linkLabel: Read the article, "_key": "k_9fca4e32123469ec0311", "knock": false, "featured": false }
       - { id: ntv, name: ntv, logo: /brand/logos/presse-ntv.svg, cleared: true, knock: true, featured: true, title: FlyingStars as a start-up, date: "2025-06-21", text: "In the ntv Startup Magazin we introduced our team and our mission. It was broadcast on 21 June 2025.", href: "https://www.n-tv.de/mediathek/magazine/startup_news/Drohnen-verwandeln-Nachthimmel-in-Showbuehne-article25835436.html", linkLabel: Watch the feature, "_key": "k_3f9037c3b9c946fc7bdb" }
@@ -23,12 +23,12 @@ sections:
     _key: k_499edb9f3b385f242d3a
 noindex: false
 translationContractVersion: 2
-translationSourceHash: b026dfbb7e900112ac8a48817e8d0719bc6a28c8b2edc83b3940cc0d98c76e9b
+translationSourceHash: 96887b66667b159b910da026d6d0aad6d1b52d55195a68c0ea72c8c9f00a1cce
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: b026dfbb7e900112ac8a48817e8d0719bc6a28c8b2edc83b3940cc0d98c76e9b
+  sourceFingerprint: 96887b66667b159b910da026d6d0aad6d1b52d55195a68c0ea72c8c9f00a1cce
   fields:
     - address: /description
       sourceFingerprint: 90e12f7a0d23ff25b500e7e6379374e0a725b546a254269f7cf37d55e043099b
@@ -111,8 +111,8 @@ translationEvidence:
       targetFingerprint: 320a7430e9faea7941e60573c69a850006349f48c55b147daa32ccaf98e759f9
       status: adopted-existing
     - address: /sections/@k_3203e6063dedf526e6f1/items/@k_7afe9802c73cf1eaac21/linkLabel
-      sourceFingerprint: 1fc4f66deafa099278f681f1b74fe3ad44aef9ea7c0ca478f282a95c8e736715
-      targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
+      sourceFingerprint: 23239d77863a6d0a3ba94cb7157134328c317c75bd48ae4892e53cfea98432c0
+      targetFingerprint: af5dbaf3adb7d0eba11812e185c3aeb69626497a3f645e43713e199139a2421b
       status: adopted-existing
     - address: /sections/@k_3203e6063dedf526e6f1/items/@k_7afe9802c73cf1eaac21/name
       sourceFingerprint: bc7286ea92b2885f2d28d5b3a080a7eba76ec8e3fe04b172d8e1ccd32063e06d

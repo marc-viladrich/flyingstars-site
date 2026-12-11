@@ -1,6 +1,6 @@
 # Landingpage Werbung und Marketing nach Moritz' Webtext (15.11.2026, „Webtext Marketing FlyingStars“): Abschnittsfolge,
 # Überschriften und Texte wortgetreu, Ansprache „ihr“. Route bleibt /drohnenshow-werbung/ (Moritz: /drohnenshow/werbung-marketing/,
-# Umstellung offen). #agenturen = Vorteile (NDA, „Wir fliegen, ihr glänzt“), Ziel der Agentur-Links in Navigation und Startseite.
+# Umstellung offen). #agenturen = Vorteile (NDA, „Wir fliegen, ihr glänzt“). Die Agentur-Links in Navigation und Startseite führen seit 11.12.2026 an den Seitenanfang (Moritz: nicht mitten in die Seite springen).
 title: Drohnenshow für Werbung & Marketing (150+ Shows)
 description: "Euer Logo, Produkt & Claim auf der größten Bühne der Welt ✓ u. a. Spotify, L’Oréal, E.ON ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
@@ -89,8 +89,8 @@ sections:
     text: Von der Idee bis zum Applaus begleiten wir euch in der gesamten Planung und Durchführung.
     surface: alt
     steps:
-      - { icon: cpu, title: Technik, text: "Wir stellen Hardware, Software und Lichtdrohnen.", "_key": "k_af05b8945c8be9debc06" }
-      - { icon: music, title: Musik, text: "Eure Playlist, euer Soundlogo oder eine eigene Komposition: Die Drohnen tanzen dazu.", "_key": "k_6fde2934223b459a104b" }
+      - { icon: cpu, title: Technik, text: "Wir stellen das komplette Equipment – sogar den Strom.", "_key": "k_af05b8945c8be9debc06" }
+      - { icon: music, title: Musik, text: "Die Drohnen tanzen zu eurer Playlist, eurem Soundlogo oder zur individuellen Komposition.", "_key": "k_6fde2934223b459a104b" }
       - { icon: camera, title: Werbematerial, text: Auf Wunsch kreieren wir Fotos und Filmaufnahmen., "_key": "k_b70646235e480f243d27" }
       - { icon: file-badge, title: Genehmigungen, text: Wir übernehmen die komplette Bürokratie., "_key": "k_a6468dcb0adc9a4e3750" }
       - { icon: shield-check, title: Sicherheit, text: "LBA- und EASA-zertifiziert, Haftpflicht bis 1,3 Mio. Euro.", "_key": "k_9730a94aee3b6c9a4cd7" }
@@ -100,7 +100,7 @@ sections:
     _key: k_5fce2f823d9e547c9f3a
 
   # Vorteile als Kacheln wie „Agenturen“ im Prototyp: „Wir fliegen, ihr glänzt“ als große Aussage, zwei Icon-Kacheln,
-  # darunter der Agentur-Abschluss mit Gesichtern (Text aus dem Prototyp). #agenturen ist Ziel der Agentur-Links.
+  # darunter der Agentur-Abschluss mit Gesichtern (Text aus dem Prototyp). Die Agentur-Links führen an den Seitenanfang (11.12.2026).
   - type: landingBento
     id: agenturen
     kicker: Vorteile
@@ -139,7 +139,7 @@ sections:
       - { ref: nfl-berlin-game, title: NFL, kicker: Sport-Event, text: "Zum NFL Berlin Game 2025 flogen 300 Drohnen das Hufeisen der Indianapolis Colts über dem Olympiastadion.", "_key": "k_de73f7479d245b809aec" }
       - { ref: puma-bundesliga, title: PUMA, kicker: Kurzfristige Aktion, text: "Die Anfrage kam 14 Tage vor dem Derby: 100 Drohnen zeigten das PUMA-Logo pünktlich zum Anstoß im Borussia-Park.", "_key": "k_87ccd298edb04bc4e9f7" }
       - { ref: eon-hamburg, title: E.ON, kicker: The Future is Now, text: "Mit 500 Drohnen machten wir den Hamburger Hafen zur größten Bühne der E.ON New Energy Experience 2026. Die Hommage an die Hansestadt begeisterte tausende Zuschauer:innen.", "_key": "k_c4bbae2e1586193f7306" }
-    cta: { label: Alle Referenzen, href: /referenzen/ }
+    cta: { label: Weitere Referenzen, href: /referenzen/ }
     todo: Für E.ON fehlen Showbild, genaues Datum und Fallstudie.
     _key: k_1f617bd698f4f907e713
 
@@ -149,9 +149,9 @@ sections:
     kicker: Ablauf
     headline: In drei Schritten zur *Show*
     steps:
-      - { title: "#1 Anfrage", text: "Ihr erzählt uns von Datum, Ort und Anlass. Wir melden uns innerhalb von 48 Stunden zurück, um ein Erstgespräch zu vereinbaren. Eine Begehung ist selten nötig.", duration: 48 h, "_key": "k_e01bd8edb2e65fef3485" }
-      - { title: "#2 Planung", text: "Wir entwickeln die Choreo samt Motiven und Musik. Ihr seid so viel involviert, wie ihr möchtet. Mit Zustimmung der Grundstückseigentümer:innen holen wir alle Genehmigungen ein.", duration: unter 2 Wochen möglich, "_key": "k_b22b05daa48eb35fd92c" }
-      - { title: "#3 Showtag", text: "Wir kümmern uns um alles: Aufbau dreieinhalb Stunden vor der Aufführung, Sicherheit, Abbau. Die Drohnen-Werbung selbst läuft für bis zu 25 Minuten.", duration: "3,5 h Aufbau · bis 25 Min Show", "_key": "k_9ebfd8a7c65e0d2211e6" }
+      - { title: "#1 Anfrage", text: "Ihr erzählt uns von Datum, Ort und Anlass. Wir melden uns innerhalb von 48 Stunden zurück, um ein Erstgespräch zu vereinbaren. Eine Begehung ist dank Satellitendaten fast nie nötig.", duration: 48 h, "_key": "k_e01bd8edb2e65fef3485" }
+      - { title: "#2 Planung", text: "Wir entwickeln die Choreo samt Motiven und Musik. Ihr seid so viel involviert, wie ihr möchtet. Mit Zustimmung der Grundstückseigentümer:innen holen wir alle Genehmigungen ein.", duration: 1–4 Wochen, "_key": "k_b22b05daa48eb35fd92c" }
+      - { title: "#3 Showtag", text: "Wir kümmern uns um alles: Aufbau dreieinhalb Stunden vor der Aufführung, Sicherheit, Abbau. Die Drohnen-Werbung selbst läuft für 10 bis 25 Minuten.", duration: "3,5 h Aufbau · 10–25 Min Show", "_key": "k_9ebfd8a7c65e0d2211e6" }
     _key: k_a7152263e0461f67ead9
 
   # Entwurf für Moritz: Standortkarte kompakt wie auf allen Seiten (Marc, 17.11.2026), Zonen erklären sich per Popover,

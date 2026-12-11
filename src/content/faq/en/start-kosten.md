@@ -5,16 +5,16 @@ tags:
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: 71b21b7bca6abde091c9cf64fd77215b2ff40f7593796453057b660628b50369
+translationSourceHash: 1bda00c65de2aa036fc0be08e0e24bc5ffaf1312adbbda3e974bc6aa854a7659
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 71b21b7bca6abde091c9cf64fd77215b2ff40f7593796453057b660628b50369
+  sourceFingerprint: 1bda00c65de2aa036fc0be08e0e24bc5ffaf1312adbbda3e974bc6aa854a7659
   fields:
     - address: /body
-      sourceFingerprint: 4e3a6c2ed8f28b2ead0be87c0c32fd04fd51368647883969ba82c9d5095743dc
-      targetFingerprint: a27a2f08673c396fb695001bd72638891670892b9475a4db5fcc61418b4d9d4b
+      sourceFingerprint: 81ea874ba06c0f99961381b1141bdcb69b884804710a0c908ec32076f72ba196
+      targetFingerprint: 317750d016ef48924fd6fe4a970f6e8e90e06c54d37d7f331835d178133cf2e7
       status: reviewed
     - address: /question
       sourceFingerprint: e709f5105c9dfcd0cb79af5c3c06e48b1a9b6c7d4d404906bd3c2d85bc0c52f4
@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-You can book our drone shows from €7,900 (net). With more drones, music and additional options, you can personalise your event.
+You can hire our drone shows from €7,900 (net). With more drones, special music requests and additional options, you can personalise your event.

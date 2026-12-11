@@ -2761,15 +2761,21 @@
  "money": {
   "de": {
    "group": ".",
-   "sample": "1.015.900"
+   "groupFrom": 10000,
+   "sample": "1.015.900",
+   "sampleFour": "7900"
   },
   "en": {
    "group": ",",
-   "sample": "1,015,900"
+   "groupFrom": 1000,
+   "sample": "1,015,900",
+   "sampleFour": "7,900"
   },
   "nl": {
    "group": ".",
-   "sample": "1.015.900"
+   "groupFrom": 1000,
+   "sample": "1.015.900",
+   "sampleFour": "7.900"
   }
  },
  "dates": {

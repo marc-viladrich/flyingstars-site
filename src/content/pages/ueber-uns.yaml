@@ -51,7 +51,7 @@ sections:
       - icon: handshake
         title: Teamarbeit
         subtitle: Alle zusammen für einen Moment
-        text: Unsere Choreografien entstehen nicht im Alleingang. Sondern im vertrauten Zusammenspiel unseres Teams und mit euch. Mit vielen Kundinnen und Kunden pflegen wir deshalb seit Jahren einen engen Kontakt.
+        text: Unsere Choreografien entstehen nicht im Alleingang. Sondern im vertrauten Zusammenspiel unseres Teams und je nach euren Wünschen mit euch. Mit vielen Kundinnen und Kunden pflegen wir deshalb seit Jahren einen engen Kontakt.
         _key: k_f25977eef0b3c3073f86
       - icon: telescope
         title: Neugier
@@ -100,9 +100,9 @@ sections:
       - { when: "2022", title: Die erste Show, text: "Unsere erste Drohnenshow findet im August auf einem privaten Geburtstag mit 50 Drohnen statt. Aufregend! Im selben Jahr folgen noch sieben weitere, unter anderem für PUMA.", "_key": "k_7d0e13be5f980d2587f6" }
       - { when: "2023", title: 42 Aufführungen, text: "2023 fliegen wir schon 42 Aufführungen. Unter anderem für die Deutsche Umwelthilfe, um die Kampagne #BÖLLERCIAO zu unterstützen. Außerdem ziehen wir ins Triple Z in Essen ein.", "_key": "k_53114f06e4c47ca208dc" }
       - { when: "2024", title: 400 Drohnen für VW, text: "Mit 400 Drohnen setzen wir für VW in Österreich einen Meilenstein. Wir fliegen insgesamt 45 Shows und verfeinern unsere Prozesse.", "_key": "k_73251c0c3357108c15e8" }
-      - { when: "2025", title: Die erste Indoor-Show, text: "Im März fliegen wir unsere erste Indoor-Show für Siemens auf der Hannover-Messe. Mit Kein Bock auf Nazis dürfen wir seit dem August 2025 regelmäßig ein Zeichen setzen.", "_key": "k_41fdee284e0f1ec28380" }
+      - { when: "2025", title: Die erste Indoor-Show, text: "Im März fliegen wir unsere erste Indoor-Show für Siemens auf der Hannover-Messe. Mit Kein Bock auf Nazis dürfen wir seit dem Februar 2025 regelmäßig ein Zeichen setzen.", "_key": "k_41fdee284e0f1ec28380" }
       - { when: "2026", title: Rekordjahr, text: "Rekordjahr: Für ein niederländisches Musical fliegen wir mit 600 Drohnen gleich 20 Nächte hintereinander! Im November folgt unsere bisher größte Show mit 700 Drohnen in der Karibik, zugleich unser weitester Auftrag.", "_key": "k_72e4446870d686464b34" }
-    cta: { label: Alle Referenzen, href: /referenzen/ }
+    cta: { label: Weitere Referenzen, href: /referenzen/ }
     todo: "Moritz' Zahlen weichen vom Bestand ab: VW Golf 350 oder 400 Drohnen (Fragebogen 350), Showzahlen je Jahr (Bestand: 178 Shows bis 21.10.2026). Titel je Jahr sind ein Entwurf."
     _key: k_65625cffa99167129c8b
 

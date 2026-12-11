@@ -187,11 +187,11 @@ sections:
     text: Van idee tot applaus begeleiden we jullie bij de hele planning en uitvoering.
     steps:
       - title: Techniek
-        text: Wij leveren hardware, software en lichtdrones.
+        text: Wij leveren alle apparatuur – zelfs de stroom.
         icon: cpu
         _key: k_af05b8945c8be9debc06
       - title: Muziek
-        text: "Jullie playlist, jullie soundlogo of een eigen compositie: de drones dansen erop."
+        text: De drones dansen op jullie playlist, jullie soundlogo of een eigen compositie.
         icon: music
         _key: k_6fde2934223b459a104b
       - title: Promotiemateriaal
@@ -250,7 +250,7 @@ sections:
     todo: Für E.ON fehlen Showbild, genaues Datum und Fallstudie.
     headline: Door *honderdduizenden* gezien
     cta:
-      label: Alle referenties
+      label: Meer referenties
       href: /referenzen/
     projects:
       - exploring-reinvented-der-neue-ford-explorer
@@ -297,18 +297,18 @@ sections:
     headline: In drie stappen naar jullie *show*
     steps:
       - title: "#1 Aanvraag"
-        text: Jullie vertellen ons datum, locatie en gelegenheid. We nemen binnen 48 uur contact op om een eerste gesprek in te plannen. Een bezichtiging is zelden nodig.
+        text: Jullie vertellen ons datum, locatie en gelegenheid. We nemen binnen 48 uur contact op om een eerste gesprek in te plannen. Dankzij satellietgegevens is een bezichtiging bijna nooit nodig.
         duration: 48 u
         gate: false
         _key: k_e01bd8edb2e65fef3485
       - title: "#2 Planning"
         text: Wij ontwikkelen de choreografie met motieven en muziek. Jullie zijn zo betrokken als jullie willen. Met toestemming van de grondeigenaren regelen wij alle vergunningen.
-        duration: mogelijk in minder dan 2 weken
+        duration: 1–4 weken
         gate: false
         _key: k_b22b05daa48eb35fd92c
       - title: "#3 Showdag"
-        text: "Wij regelen alles: opbouw drieënhalf uur voor de voorstelling, veiligheid, afbouw. De dronereclame zelf duurt tot 25 minuten."
-        duration: 3,5 u opbouw · show tot 25 min
+        text: "Wij regelen alles: opbouw drieënhalf uur voor de voorstelling, veiligheid, afbouw. De dronereclame zelf duurt 10 tot 25 minuten."
+        duration: 3,5 u opbouw · show 10–25 min
         gate: false
         _key: k_9ebfd8a7c65e0d2211e6
     _key: k_a7152263e0461f67ead9
@@ -393,12 +393,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: 4aaa162083dd4b917ba6ae966d4f77862e4ca47c69f2ab0d21ff05658fdf103e
+translationSourceHash: bce45498d05f4db198096e29b1c6ff0dc3fe4f91cfd22539bfb2e9157f148d8f
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 4aaa162083dd4b917ba6ae966d4f77862e4ca47c69f2ab0d21ff05658fdf103e
+  sourceFingerprint: bce45498d05f4db198096e29b1c6ff0dc3fe4f91cfd22539bfb2e9157f148d8f
   fields:
     - address: /description
       sourceFingerprint: 55c09d6e4bd94d5ba203989c7c57df589eef7e93ff1d1cbbb2414f0d57c2266f
@@ -521,8 +521,8 @@ translationEvidence:
       targetFingerprint: df0b1a109174f5bd4a8f61c6aff6e9ab01f329d727aaca02088bff9da0cda315
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cta/label
-      sourceFingerprint: baa54cdede52b7305631f02b4ecb06dcc9920a4cb26ee5f3c16407154d8884de
-      targetFingerprint: 60118963a12063e6b26792d058f908566fb33945cb9f16a0ff254b9acd88760a
+      sourceFingerprint: 2d6c32edcd0eae7e36b5d103b196cbb12a670e880089215e58761d504dc7c8bb
+      targetFingerprint: 68e9cc7932b58647341c2af96890a262e48726675e925c008d10513daf5d625f
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/headline
       sourceFingerprint: 256c7dcb445a909118d25fe76b7122edffd20cb8ffe9ba7d44350aded32aa825
@@ -821,8 +821,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_6fde2934223b459a104b/text
-      sourceFingerprint: 256cba056eb855fcb07fafc0c289d90f13b9158b65c2a1149cf0a8950b453f88
-      targetFingerprint: 23905d9625e49a7ac9e267317ed5e9e310bfb25d474dc63feefbb971a38743df
+      sourceFingerprint: 3d815c9d9b490dd06e95620bca3b3fc784a0c81ad8c0d3df47d83fa9716da670
+      targetFingerprint: 5e8ea692e7140aa57c5fb62d70ed04cacc67263d822abe64e2ec6de58dc51208
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_6fde2934223b459a104b/title
       sourceFingerprint: e2488180a136c355f0e4f17b8ae7687bdfc2783dee6d98e6d4ad79fad937e001
@@ -885,8 +885,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_af05b8945c8be9debc06/text
-      sourceFingerprint: db4b5f38d1f62a61074511ec4174196e8ba36cd2650590662ea67cd95671327b
-      targetFingerprint: 2ebfe91950e657b4eef380f896aa0b03b848c09e0214138c52b0da8f3b268196
+      sourceFingerprint: af26643b72b26b04b19144696026b942b982cd23e7542ad2bb557583b7246b11
+      targetFingerprint: b7cff4627088a5c18b0444407f7f1c075f35bc2498d2fa0d20b0a5aeef66fee0
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_af05b8945c8be9debc06/title
       sourceFingerprint: c48e3b59171f05c3182f22b833f7f12a536e157410c25be15534790fdb3b1764
@@ -981,20 +981,20 @@ translationEvidence:
       targetFingerprint: f88e53d0a676bd317d49bcffd51aaffc59a4cbe34d7a0f847599a45a22a91f6f
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_9ebfd8a7c65e0d2211e6/duration
-      sourceFingerprint: a192e07445d23e2524e59b41ef3b8d41cfec904666cc54a3dc4ba1beda816734
-      targetFingerprint: e64c6d694523e8a2edb265538e96f1d1214431c12813853f18f71132fee18746
+      sourceFingerprint: d487810044e1785a8eccec790c4f7a4aa90c7c28180131c035b5c42d630ac01f
+      targetFingerprint: 9898bc7a33f0a1e311a1e5cef74e0d9b1667f81c6ce33194b0a04381efe1b5c5
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_9ebfd8a7c65e0d2211e6/text
-      sourceFingerprint: 72e06651cdfbfd3050613fb9e363e766027e269bab75d1b3a47d53bc3fa42367
-      targetFingerprint: 3cce137f2d07e567f07e09646a856fa282d66a071c7fbd2336d20a71b3549e5c
+      sourceFingerprint: 9dcf36dfb1b3bcfe29c4a8dc168c8335c02c69ae07efe5f18ca38aa13312139f
+      targetFingerprint: eedc134efccc6f7c581f58dbe81c4571aa4980eb2f11e15142ee9891d7512669
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_9ebfd8a7c65e0d2211e6/title
       sourceFingerprint: e5e9a405dca63c5d1b18344d615460dcdd0261abaf24d1ed3302aee8d27deb99
       targetFingerprint: ee704ff00e34cbe3ffcdf010aef7bcd3d9da2e3a6b68ce075361679ddb33c693
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/duration
-      sourceFingerprint: 3c92f482d429e3779bbb79c43e0edd65d9e11db1c3eeaad2f1506446320b448a
-      targetFingerprint: 561d34c92c87369370164ee5aa6456f5da1dd4ea3fbff102539ade524cddc02a
+      sourceFingerprint: 5a5ff9cb3f6d6d0ec6a1deb4429c80c638a930cf15189f5f8ccf97c619f918bd
+      targetFingerprint: 967ce2b49416f5e137dd3621e26552161e569650bbcfcc192d8e5232361601c6
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/text
       sourceFingerprint: 71c360db17e516cd61f2342e401034f9bfa88bb070ca95eddb0e1aba59d2d00d
@@ -1009,8 +1009,8 @@ translationEvidence:
       targetFingerprint: 9124c8af93ad3ad71500e159f29c0542251876649a5690c08515c6972faf2ae6
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_e01bd8edb2e65fef3485/text
-      sourceFingerprint: 33a938130672f0c2c931f154c6950a25d5547ac1b1b871577c733ae1487a471b
-      targetFingerprint: 12932e80a10365e5a9cf741e8d9a964d67569bd32e2dd0ebaba00d5fe5c77cc2
+      sourceFingerprint: babceb104a5dcd604782e58196edc498b40b343d2392a7cf47239d9419f8ec4a
+      targetFingerprint: 8ef2aaa85ca193896f298b841eabb73117bfbe6bc4170c8a0d764e4bfd9a77c5
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_e01bd8edb2e65fef3485/title
       sourceFingerprint: 3c6be96d748d42b23f7f20cb119e4b630a7d47456081ab30aa3f1796cecc6f97

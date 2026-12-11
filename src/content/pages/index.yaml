@@ -1,9 +1,9 @@
 # Startseite nach Moritz' Webtext (15.11.2026, „Webtext Startseite FlyingStars“): Abschnittsfolge, Überschriften und Texte
 # wortgetreu, Ansprache durchgehend „ihr“. Kicker + Headline bilden gemeinsam die h2 (SectionHead). Section-IDs sind ein
 # Vertrag mit dem Himmel-Agenten (kundinnen, anlaesse, warum-drohnen, projekte, darum, sicherheit, nachhaltigkeit, ablauf,
-# preise, ueber, anfrage, faq). Zahlen nach Moritz (seit 2021, 150+ Shows, ab 7.900 €), nicht aus business-facts.json.
+# preise, ueber, anfrage, faq). Zahlen nach Moritz (seit 2021, 150+ Shows, ab 7900 €), nicht aus business-facts.json.
 title: Drohnenshow buchen vom Anbieter mit 150+ Shows
-description: "Für Firmen, Städte & privat in DACH & weltweit ✓ u.a. VW, NFL & Umwelthilfe ✓ Ab 7.900 € ☎︎ {{contact.phone.international}}"
+description: "Für Firmen, Städte & privat in DACH & weltweit ✓ u.a. VW, NFL & Umwelthilfe ✓ Ab 7900 € ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg
 sections:
   - type: showreelHero
@@ -68,11 +68,11 @@ sections:
     pressItems:
       - { name: ZDF, logo: /brand/logos/presse-zdf.svg, cleared: true, knock: true, note: "1, 2 oder 3", "_key": "k_4791d0a73285012bba9c" }
       - { name: WDR, logo: /brand/logos/presse-wdr.svg, cleared: true, note: Fernsehen und Interviews, "_key": "k_e6e05aa8a4af009df49f" }
-      - { name: ntv, logo: /brand/logos/presse-ntv.svg, cleared: true, knock: true, note: Startup News, href: "https://www.n-tv.de/mediathek/magazine/startup_news/Drohnen-verwandeln-Nachthimmel-in-Showbuehne-article25835436.html", "_key": "k_b210d92e4cbf25bd0560" }
-      - { name: WAZ, logo: /brand/logos/presse-waz.svg, cleared: true, note: Ruhrorter Hafenfest, href: "https://www.waz.de/lokales/duisburg/article409722481/ruhrorter-hafenfest-die-geheimnisse-hinter-dem-neuen-highlight.html", "_key": "k_af6d26f3bd912a26bb0f" }
+      - { name: ntv, logo: /brand/logos/presse-ntv.svg, cleared: true, knock: true, note: Startup News, "_key": "k_b210d92e4cbf25bd0560" }
+      - { name: WAZ, logo: /brand/logos/presse-waz.svg, cleared: true, note: Ruhrorter Hafenfest, "_key": "k_af6d26f3bd912a26bb0f" }
       - { name: heise online, logo: /brand/logos/presse-heise.svg, cleared: true, note: "Technische Innovation", "_key": "k_5e1f0a7c3b9d24e8a611" }
       - { name: NDR, logo: /brand/logos/presse-ndr.svg, cleared: true, note: "Hallo Niedersachsen", "_key": "k_8c2d4f6a1e3b5d7f9a02" }
-      - { name: Tagesspiegel, logo: /brand/logos/presse-tagesspiegel.svg, cleared: true, note: "#BÖLLERCIAO", href: "https://www.tagesspiegel.de/berlin/drohnen-statt-boller-deutsche-umwelthilfe-zeigt-alternative-zum-berliner-silvester-feuerwerk-10846906.html", "_key": "k_3a7e9c1b5d2f4a6c8e13" }
+      - { name: Tagesspiegel, logo: /brand/logos/presse-tagesspiegel.svg, cleared: true, note: "#BÖLLERCIAO", "_key": "k_3a7e9c1b5d2f4a6c8e13" }
     todo: FlyingStars muss konkrete Show-Belege für Red Bull, Lamborghini, Bentley und ABUS liefern sowie schriftliche Nutzungsfreigaben für die Presselogos und konkrete Beiträge von ZDF/WDR.
     _key: k_820f4f09cb95dca51817
 
@@ -92,7 +92,7 @@ sections:
         title: Wir fliegen, damit ihr glänzt
         text: Stecht bei eurem Pitch mit einer Werbemaßnahme hervor, die bisher kaum eine Agentur bieten kann – und fast garantiert in der Presse landet.
         image: { src: "/media/wordpress/43f7b8eb562fb87d455f35c8c08f5e3147295c11aeb4d5222dafbd42b19fae83.jpg", alt: Ford-Schriftzug aus Drohnen über dem Werksgelände in Köln, width: 1600, height: 900 }
-        facts: [ {"_key":"k_dbe87518b0de611daea8","value":"20+ Referenzen als Anbieter im Hintergrund"}, {"_key":"k_1ed7d18fd84211270b81","value":"Provisionen in vierstelliger Höhe möglich"}, {"_key":"k_472e026516f5c4ec5417","value":"Wir unterschreiben auf Wunsch NDAs"} ]
+        facts: [ {"_key":"k_dbe87518b0de611daea8","value":"20+ Referenzen als Anbieter im Hintergrund"}, {"_key":"k_1ed7d18fd84211270b81","value":"Attraktive Konditionen für Agenturen"}, {"_key":"k_472e026516f5c4ec5417","value":"Wir unterschreiben auf Wunsch NDAs"} ]
         cta: { label: Für Agenturen }
         _key: k_a03e52c907d2cd5b020d
       - occasion: gemeinden
@@ -106,7 +106,7 @@ sections:
         title: Die Aufführung eures Lebens
         text: Perfekt abgestimmt auf die Musik entsteht ein spektakuläres Gesamtkunstwerk, das eure Besucher:innen mitreißt.
         image: { src: "/media/wordpress/e65248ae4cd50b6209b82920a3eb4c9cd9bb990675a6e52968e4f596a40c0eae.jpg", alt: "Schriftzug Bokkenrijders aus Drohnen über der Freilichtbühne in Maastricht, Publikum im Vordergrund", width: 1600, height: 900 }
-        facts: [ {"_key":"k_1fae717b431538abda93","value":"Erfahrung aus 25+ Musicals, Konzerten und Festivals"}, {"_key":"k_56527763d1e0988969c3","value":"Kurzfristige Vorbereitung in unter zwei Wochen möglich"}, {"_key":"k_8c5fc6d6807dba5a897d","value":"Koordination mit Bühnentechnik und Musiker:innen"} ]
+        facts: [ {"_key":"k_1fae717b431538abda93","value":"Erfahrung aus 25+ Musicals, Konzerten und Festivals"}, {"_key":"k_8c5fc6d6807dba5a897d","value":"Koordination mit Bühnentechnik und Musiker:innen"}, {"_key":"k_56527763d1e0988969c3","value":"Jede Nacht wiederholbar für einen planbaren Höhepunkt"} ]
         cta: { label: "Für Konzerte & Festivals" }
         _key: k_d47a8ce2e40175c20824
       - occasion: privat
@@ -159,7 +159,7 @@ sections:
       - hochzeit-recklinghausen
       - nfl-berlin-game
     cards:
-      - { ref: musikalischer-teaser-bokkenrijders, title: "Bokkenrijders: 20 Musicals", kicker: Konzert – Maastricht – 600 Drohnen, "_key": "k_2ef60090e51cf375bec9" }
+      - { ref: musikalischer-teaser-bokkenrijders, title: "Bokkenrijders: 20 Musical-Shows", kicker: Konzert – Maastricht – 600 Drohnen, "_key": "k_2ef60090e51cf375bec9" }
       - { ref: eon-hamburg, title: "E.ON: The Future is Now", kicker: Marketing – Hamburg – 500 Drohnen, "_key": "k_ef262c704d79d8f32e03" }
       - { ref: boellerciao, title: "Deutsche Umwelthilfe: #BÖLLERCIAO", kicker: Guter Zweck – Berlin – 150 Drohnen, "_key": "k_2e558b9c482302e73d70" }
       - { ref: hochzeit-recklinghausen, title: Hochzeit in Recklinghausen, kicker: Privat – Recklinghausen – 150 Drohnen, "_key": "k_919446ff3fbd624a8349" }
@@ -196,7 +196,6 @@ sections:
       - { value: Zertifiziert nach Luftfahrt-Bundesamt (LBA) und EU Aviation Safety (EASA), "_key": "k_2f9d9d4b4d3dd87a1323" }
       - { value: "Haftpflicht bis 1,3 Mio. € in jedem Paket schützt euch bei Schäden", "_key": "k_bfb109faeedc4b18ba44" }
       - { value: Shows können bis Windstärke 5 und Nieselregen stattfinden, "_key": "k_79d0791028d994100866" }
-    cta: { label: Das brauchen wir von euch, href: "/faq/#planung" }
     variant: outdoor
     safetyRef: safety-concept
     quality:
@@ -230,9 +229,9 @@ sections:
     headline: Von der Idee bis zum *Applaus*
     marks:
       - { value: 48 h, label: "#1 Anfrage", text: "Sagt uns Datum, Ort und Anlass. In spätestens 48 Stunden geben wir euch eine Einschätzung. Nach dem Erstgespräch erhaltet ihr das Angebot, eine Begehung ist selten notwendig.", "_key": "k_07593dae179ab85954fb" }
-      - { value: 1–2 Wochen, label: "#2 Planung", text: "Gemeinsam entwickeln wir Storyline, Motive und Musik. Ihr seid so viel eingebunden, wie ihr möchtet. Mit Zustimmung der Grundstückseigentümer:innen holen wir alle Genehmigungen ein.", "_key": "k_8712fd69e4210fc7f3f1" }
-      - { value: "3,5 h", label: "#3 Showtag", text: "Wir organisieren Sicherheit, Aufbau und Abbau ab rund dreieinhalb Stunden vor der Show. Das Spektakel dauert bis zu {{duration.outdoor.max}} Minuten. Ihr genießt mit euren Gästen.", "_key": "k_002bb2a1e4204dd1d7d4" }
-      - { value: "bis {{duration.outdoor.max}} Min", label: "Show, dann Applaus", "_key": "k_3c30dd0af9bfae6075dc" }
+      - { value: 1–4 Wochen, label: "#2 Planung", text: "Gemeinsam entwickeln wir Storyline, Motive und Musik. Ihr seid so viel eingebunden, wie ihr möchtet. Mit Zustimmung der Grundstückseigentümer:innen holen wir alle Genehmigungen ein.", "_key": "k_8712fd69e4210fc7f3f1" }
+      - { value: "3,5 h", label: "#3 Showtag", text: "Wir organisieren Sicherheit, Aufbau und Abbau ab rund dreieinhalb Stunden vor der Show. Das Spektakel dauert {{duration.outdoor.min}} bis {{duration.outdoor.max}} Minuten. Ihr genießt mit euren Gästen.", "_key": "k_002bb2a1e4204dd1d7d4" }
+      - { value: "{{duration.outdoor.min}}–{{duration.outdoor.max}} Min", label: "Show, dann Applaus", "_key": "k_3c30dd0af9bfae6075dc" }
     # Zahlenreihe darunter wie auf main („Ablauf in Zahlen“), nur mit Moritz' Zahlen (Referenzen, „Warum Drohnen“); größte Show
     # seit November 2026: 700 Drohnen in der Karibik (Moritz, 21.11.2026), vorher Bokkenrijders mit 600
     facts:

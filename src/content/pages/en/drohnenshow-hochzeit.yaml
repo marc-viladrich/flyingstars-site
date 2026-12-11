@@ -259,8 +259,8 @@ sections:
         gate: false
         _key: k_54439060443f507bff93
       - title: "#3 Wedding"
-        text: We start preparing three and a half hours before the drone dance. The show itself lasts up to 25 minutes. You get to watch and marvel – we organise set-up, dismantling and safety.
-        duration: 3.5 h before · show up to 25 min
+        text: We start preparing three and a half hours before the drone dance. The show itself lasts 10 to 25 minutes. You get to watch and marvel – we organise set-up, dismantling and safety.
+        duration: 3.5 h before · 10–25 min show
         gate: false
         _key: k_77816c393a12e22dfcb5
     _key: k_bd1dd6072c1145a15939
@@ -303,13 +303,13 @@ sections:
     tags:
       - hochzeit-moritz
     _key: k_9db54091e8c639b6fa66
-translationSourceHash: 125eac7c83467be47061ef8e50837bb0777d543ed2fb8dfe974b2883bcd63235
+translationSourceHash: 8868d630687d109ad1ff7473dc9cff66e5ceab0c3f4a9f1af3bd8eb5cc4cc45f
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 125eac7c83467be47061ef8e50837bb0777d543ed2fb8dfe974b2883bcd63235
+  sourceFingerprint: 8868d630687d109ad1ff7473dc9cff66e5ceab0c3f4a9f1af3bd8eb5cc4cc45f
   fields:
     - address: /description
       sourceFingerprint: 815c57062129ae664f4c55d2e9d18826f48bd520b7f1b38ebcb52d6468c53626
@@ -460,7 +460,7 @@ translationEvidence:
       targetFingerprint: 7c117e765dffce672e80d683edbbad41a94124326d83cd3c59b341e8acb52688
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/text
-      sourceFingerprint: 088d7bed645fcba8e387a0745f4d712995e8c3963828e9d0e53616c0e164b9cf
+      sourceFingerprint: 28511af045587d2acc5b042aa1d29fdd2eb1de10f9dcce59d0b708387acb4304
       targetFingerprint: 49e93da6f5699b81672266455438ae33af5b23725e1bd8cbdbebbe6a14bbdede
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/unit
@@ -808,12 +808,12 @@ translationEvidence:
       targetFingerprint: a8dec62ec806c413270aaf7c0f349c39eddda2d15d44feddb67e69c2b9b4c6ad
       status: adopted-existing
     - address: /sections/@k_bd1dd6072c1145a15939/steps/@k_77816c393a12e22dfcb5/duration
-      sourceFingerprint: 92e35a200e7ea3c5361569d967b7f50c3f93a59fb32c1f933d1e814eb25cfd1f
-      targetFingerprint: 086c72d786d4d96d95dcd9dd1a94b7b4086f8384dffa86354ce060be21afdf42
+      sourceFingerprint: 883efe5ecbb69004de68217bab759fb27daacfa2d895ee2f615a2caca8f6ac9f
+      targetFingerprint: a449f8277e097168cb30ae740017b9a13f708e17118e4366d4a39e8d2d83285b
       status: adopted-existing
     - address: /sections/@k_bd1dd6072c1145a15939/steps/@k_77816c393a12e22dfcb5/text
-      sourceFingerprint: 985f22e0aa8018ca04fa30df378eb506b8045835b7d4648c015382511dd71749
-      targetFingerprint: 2d7def6781704e49db227cc97b429fc3606a31681cad2bd555284e4402a833f6
+      sourceFingerprint: c2cdc7ab73caff720746d9f063753dc30ee1606daa4b1b10b9b4554e43f5c61d
+      targetFingerprint: df77597a0e4f09ac8eea20c6eaec9f768e9b58001cc9e736fce04d4fbe80d3ca
       status: adopted-existing
     - address: /sections/@k_bd1dd6072c1145a15939/steps/@k_77816c393a12e22dfcb5/title
       sourceFingerprint: eff8bbe4b06b449f00215a3871ec7df0bafd76c70028c4de7ab9d800f347712f

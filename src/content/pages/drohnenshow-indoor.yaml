@@ -236,7 +236,7 @@ sections:
     entries:
       - { kicker: Messestand mal anders, title: Siemens, text: Auf der Hannover Messe 2025 konnten wir die digitalen Innovationen von Siemens visualisieren., "_key": "k_7c6c021cc1a855fcde60" }
       - { kicker: Ein Blick in die Zukunft, title: Triple Z, text: "Im Juni 2026 durften wir im Gründungszentrum Zeche Zollverein die Start-up-Szene NRWs begeistern.", "_key": "k_81843471e629d870eaa4" }
-    cta: { label: Alle Referenzen, href: /referenzen/ }
+    cta: { label: Weitere Referenzen, href: /referenzen/ }
     todo: "Für Siemens Hannover Messe und Triple Z fehlen Fallstudien und eindeutig zugeordnete Showbilder. Triple Z: Moritz nennt Juni 2026, der Fragebogen September 2026."
     gallery: indoor
     _key: k_47a98888ed554656bbf5

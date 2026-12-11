@@ -45,7 +45,7 @@ sections:
     steps:
       - title: Teamwork
         subtitle: All together for one moment
-        text: Our choreographies are not created single-handedly, but through the close interplay of our team and with you. That is why we have kept in close touch with many of our clients for years.
+        text: Our choreographies are not created single-handedly, but through the close interplay of our team and, as much as you wish, with you. That is why we have kept in close touch with many of our clients for years.
         icon: handshake
         _key: k_f25977eef0b3c3073f86
       - title: Curiosity
@@ -124,14 +124,14 @@ sections:
         _key: k_73251c0c3357108c15e8
       - when: "2025"
         title: The first indoor show
-        text: In March we fly our first indoor show for Siemens at the Hannover Messe. Since August 2025 we have regularly been able to make a statement with Kein Bock auf Nazis.
+        text: In March we fly our first indoor show for Siemens at the Hannover Messe. Since February 2025 we have regularly been able to make a statement with Kein Bock auf Nazis.
         _key: k_41fdee284e0f1ec28380
       - when: "2026"
         title: Record year
         text: "Record year: we fly 600 drones for a Dutch musical – 20 nights in a row! In November comes our biggest show yet, with 700 drones in the Caribbean, which is also our furthest job so far."
         _key: k_72e4446870d686464b34
     cta:
-      label: All references
+      label: More references
       href: /referenzen/
     surface: alt
     _key: k_65625cffa99167129c8b
@@ -175,13 +175,13 @@ sections:
     tags:
       - ueber-uns-moritz
     _key: k_89bce7cd130ab4ebbd41
-translationSourceHash: 5dc52cf2899297b1a3024beb051cc78a2fc9f332dca6c55fabe98a4103155ecd
+translationSourceHash: 59fca223efdc432413a6623520f5d134e8df272ab72e8593502098d227d918c8
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 5dc52cf2899297b1a3024beb051cc78a2fc9f332dca6c55fabe98a4103155ecd
+  sourceFingerprint: 59fca223efdc432413a6623520f5d134e8df272ab72e8593502098d227d918c8
   fields:
     - address: /description
       sourceFingerprint: f4f07ce38dbe985ef83f3b4149c27c3821b1c724c1b94c2cf0bef05f6e942440
@@ -340,8 +340,8 @@ translationEvidence:
       targetFingerprint: d4286eb7c87c920311ac1f52d55777b0018eeeef4be062c0180b24694619b023
       status: adopted-existing
     - address: /sections/@k_5f577f27ee53584bc075/steps/@k_f25977eef0b3c3073f86/text
-      sourceFingerprint: f3d0713d09f0f1cbb77f314a5dc1db4d92f264af782735510f9e8114ad144de0
-      targetFingerprint: 0b356cf0a8e5db4b7255b9491cfae9c97ee271d688ffcf4daedbd84a278772a9
+      sourceFingerprint: 39072923b6899a52220e78b506b56bc092390da62160e4a4ce53c302c5a81b79
+      targetFingerprint: fd7cf8a1fbfa9e354fbe9ec13538ab88bf9043e73ecba9f18016a8496569cb47
       status: adopted-existing
     - address: /sections/@k_5f577f27ee53584bc075/steps/@k_f25977eef0b3c3073f86/title
       sourceFingerprint: c41789ef3c74c5ebb6354627bc9c6c3f683dd8d218e5203161bf9677104b2ac4
@@ -352,16 +352,16 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/cta/label
-      sourceFingerprint: 00e58d234f6721f4fe3dffd0658fb89cba4f4b4b051e372e3ee603b3cda2ce69
-      targetFingerprint: 8c1c2f79b0a41e0b92839f31ca50ec21367a2ddd9a10ae3751a85df0d7058e54
+      sourceFingerprint: ab8099fd4c396a794b1ce62325f58f87d6f229b16ff2949bfe5f62d692daf2cf
+      targetFingerprint: d6660cdea68b76873fd14ff24893bd2faa7ca2134d771dc618614e30789d62ce
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/headline
       sourceFingerprint: f63ee34b71674c100758c4263851bf1e68f30d4d0ee86340f13e2db35a6984a7
       targetFingerprint: 2e6c7acf2a337ab5d903b80ea88b3ed80a47208a3c96fc027ad818e6b283c5bf
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/items/@k_41fdee284e0f1ec28380/text
-      sourceFingerprint: 589c99765bc9fd6607a071e9cb517bf52cd596a11308e44aab21f03767fadc81
-      targetFingerprint: 94b4e7e813ad097481bbe10dae9c83231bc551a8b4773ae2162007375264eb5b
+      sourceFingerprint: a4d9a1ff01fa9dc0912520ce411260802634d41b4aa50bb4a430bb89b23cc2fd
+      targetFingerprint: d7b14e27de4a53b42889bee729b273dbd0c9acac9c96d5220169099c05acc7a6
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/items/@k_41fdee284e0f1ec28380/title
       sourceFingerprint: ba441dfa71a3c480bf023679562a1965ddd4c440038ebba0bd5ec544de8896a4

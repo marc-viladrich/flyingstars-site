@@ -9,7 +9,7 @@
     {
       "id": "agenturen",
       "label": { "de": "Agenturen", "en": "Agencies", "nl": "Bureaus" },
-      "page": "/drohnenshow-werbung/#agenturen"
+      "page": "/drohnenshow-werbung/"
     },
     {
       "id": "gemeinden",

@@ -61,12 +61,16 @@ test('Menü und Footer zeigen die Anlässe mit eigener Seite, in Reihenfolge und
   const menu=menuOccasions(locale);
   assert.deepEqual(menu.map(o=>o.id),OCCASIONS.filter(o=>o.page).map(o=>o.id));
   assert.ok(menu.every(o=>o.label===pick(OCCASIONS.find(x=>x.id===o.id),locale)&&o.href===occasionHref(o.id)));
-  assert.deepEqual(footerOccasions(locale).map(o=>o.href).sort(),menu.filter(o=>!o.href.includes('#')).map(o=>o.href).sort());
+  assert.deepEqual(footerOccasions(locale).map(o=>o.href).sort(),[...new Set(menu.filter(o=>!o.href.includes('#')).map(o=>o.href))].sort());
  }
  // Marc, 19.11.2026: im Menü wieder die alten Bezeichnungen und Einträge
  assert.deepEqual(menuOccasions('de').map(o=>o.label),['Marken & Werbung','Agenturen','Hochzeit','Indoor']);
  assert.deepEqual(menuOccasions('en').map(o=>o.label),['Brands & advertising','Agencies','Wedding','Indoor']);
  assert.deepEqual(footerOccasions('de').map(o=>o.label),['Hochzeit','Indoor','Marken & Werbung']);
+ // 11.12.2026 (Moritz): Agenturen führen an den Anfang der Werbeseite. Die Seite bleibt der Werbung: einmal im Footer, im
+ // Formular ist dort „Marken & Werbung“ vorgewählt.
+ assert.equal(occasionHref('agenturen'),occasionHref('unternehmen'));
+ for(const locale of LOCALES)assert.equal(occasionForPath(localizedHref('/drohnenshow-werbung/',locale),locale),'unternehmen');
  assert.equal(menuLabel('gemeinden'),occasionLabel('gemeinden'));
  // Bekommt ein Anlass eine Seite, steht er ohne weitere Änderung im Menü
  const saved=OCCASIONS.find(o=>o.id==='gemeinden');saved.page='/drohnenshow-gemeinden/';

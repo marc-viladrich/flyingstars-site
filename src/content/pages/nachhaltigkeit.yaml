@@ -86,7 +86,7 @@ sections:
     entries:
       - { kicker: Kein Bock e.V., title: Kein Bock auf Nazis, text: Unsere Drohnenshows mobilisieren für mehr gesellschaftlichen Zusammenhalt., "_key": "k_e6753824ae3f10493a00" }
       - { kicker: Deutsche Umwelthilfe, title: "#BÖLLERCIAO", text: "Seit 2023 dürfen wir zeigen, dass es kein Feuerwerk braucht, um die Öffentlichkeit mitzureißen.", "_key": "k_f7fcb999361464ffdc9c" }
-    # Jahreszahlen aus Moritz' Meilensteinen (Über uns): Kein Bock auf Nazis seit August 2025, #Böllerciao seit 2023.
+    # Jahreszahlen aus Moritz' Meilensteinen (Über uns): Kein Bock auf Nazis seit Februar 2025 (FlyingStars, Feedback 10.12.2026), #Böllerciao seit 2023.
     facts:
       - { value: seit 2025, label: Kein Bock auf Nazis, "_key": "k_e87e2228c45bc9d2a903" }
       - { value: seit 2023, label: "#BÖLLERCIAO", "_key": "k_9d577b6e57e572327c0c" }

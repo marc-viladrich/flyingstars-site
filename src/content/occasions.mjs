@@ -20,10 +20,12 @@ export const inquiryPath=(id,target='/kontakt/')=>{occasion(id);const [path,hash
 export const occasionHref=id=>occasion(id).page??occasion(id).href??inquiryPath(id);
 /** Menü: jeder Anlass mit eigener Seite erscheint automatisch, in der Reihenfolge der Liste. */
 export const menuOccasions=(locale='de')=>OCCASIONS.flatMap(o=>o.page?[{id:o.id,label:menuLabel(o.id,locale),href:o.page}]:[]);
-/** Footer: nur ganze Seiten (kein #Abschnitt), alphabetisch wie bisher. */
-export const footerOccasions=(locale='de')=>menuOccasions(locale).filter(o=>!o.href.includes('#')).sort((a,b)=>a.label.localeCompare(b.label,locale));
+/** Footer: nur ganze Seiten (kein #Abschnitt), jede Seite einmal, alphabetisch wie bisher. Teilen sich zwei Anlässe eine
+ *  Seite (Agenturen führen seit 11.12.2026 an den Anfang der Werbeseite), gehört sie dem ersten der Liste, wie in occasionForPath. */
+export const footerOccasions=(locale='de')=>menuOccasions(locale).filter((o,i,all)=>!o.href.includes('#')&&all.findIndex(x=>x.href===o.href)===i).sort((a,b)=>a.label.localeCompare(b.label,locale));
 export const formOccasions=(locale='de')=>FORM_OCCASION_IDS.map(id=>[id,occasionLabel(id,locale)]);
-/** Anlass einer Seite, die selbst eine Anlass-Seite ist (Seite ohne #Abschnitt), z. B. /en/drohnenshow-indoor/ → indoor. */
+/** Anlass einer Seite, die selbst eine Anlass-Seite ist (Seite ohne #Abschnitt), z. B. /en/drohnenshow-indoor/ → indoor; bei
+ *  geteilter Seite der erste der Liste (/drohnenshow-werbung/ → unternehmen, nicht agenturen). */
 export function occasionForPath(pathname,locale='de'){
  return OCCASIONS.find(o=>o.page&&!o.page.includes('#')&&localizedHref(o.page,locale)===pathname)?.id;
 }

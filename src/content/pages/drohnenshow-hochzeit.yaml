@@ -102,7 +102,7 @@ sections:
     id: preise
     kicker: Kosten
     headline: Stellt *eure Show* zusammen
-    text: Unsere Drohnenshows starten bei 7.900 € (netto) zuzüglich Anfahrt. Mit mehr Drohnen, Individualisierung und Zusätzen wie Fotos oder Videos der Aufführung könnt ihr euer Paket anpassen.
+    text: Unsere Drohnenshows starten bei 7900 € (netto) zuzüglich Anfahrt. Mit mehr Drohnen, Individualisierung und Zusätzen wie Fotos oder Videos der Aufführung könnt ihr euer Paket anpassen.
     package: SPARK
     groups:
       - title: Enthalten
@@ -152,7 +152,7 @@ sections:
     steps:
       - { title: "#1 Anfrage", text: "Wann und wo heiratet ihr? In 48 Stunden melden wir uns zurück, um uns kennenzulernen und euch ein festes Angebot zu unterbreiten. Eine Begehung eurer Location ist selten nötig.", duration: 48 h, "_key": "k_6b92c66eeb04fdf588fc" }
       - { title: "#2 Vorbereitung", text: "Ihr erzählt uns von eurer Liebesgeschichte. Wir bauen daraus eine Choreografie. Und weil die Hochzeitsplanung schon stressig genug ist, kümmern wir uns auch um Genehmigungen und Co.", "_key": "k_54439060443f507bff93" }
-      - { title: "#3 Hochzeit", text: "Ab dreieinhalb Stunden vor dem Drohnentanz bereiten wir vor. Die Show selbst dauert bis zu 25 Minuten. Ihr dürft zuschauen und staunen – Auf- und Abbau sowie Sicherheit organisieren wir.", duration: "3,5 h vorher · bis 25 Min Show", "_key": "k_77816c393a12e22dfcb5" }
+      - { title: "#3 Hochzeit", text: "Ab dreieinhalb Stunden vor dem Drohnentanz bereiten wir vor. Die Show selbst dauert 10 bis 25 Minuten. Ihr dürft zuschauen und staunen – Auf- und Abbau sowie Sicherheit organisieren wir.", duration: "3,5 h vorher · 10–25 Min Show", "_key": "k_77816c393a12e22dfcb5" }
     _key: k_bd1dd6072c1145a15939
 
   - type: landingCta

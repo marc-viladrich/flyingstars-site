@@ -700,9 +700,9 @@
     "nl": "1. Jullie show"
   },
   "contactform.2AboutYou": {
-    "de": "2. Über euch",
-    "en": "2. About you",
-    "nl": "2. Over jullie"
+    "de": "2. Euer Kontakt",
+    "en": "2. Your contact details",
+    "nl": "2. Jullie contactgegevens"
   },
   "contactform.step1Of2YourShow": {
     "de": "Schritt 1 von 2: Eure Show",
@@ -780,9 +780,9 @@
     "nl": "Verder"
   },
   "contactform.step2Of2AboutYou": {
-    "de": "Schritt 2 von 2: Über euch",
-    "en": "Step 2 of 2: About you",
-    "nl": "Stap 2 van 2: Over jullie"
+    "de": "Schritt 2 von 2: Euer Kontakt",
+    "en": "Step 2 of 2: Your contact details",
+    "nl": "Stap 2 van 2: Jullie contactgegevens"
   },
   "contactform.yourName": {
     "de": "Euer Name",
@@ -895,9 +895,9 @@
     "nl": "Een paar avonden die we niet vergeten."
   },
   "projectgrid.allOurWork": {
-    "de": "Alle Referenzen",
-    "en": "All our work",
-    "nl": "Al onze shows"
+    "de": "Weitere Referenzen",
+    "en": "More of our work",
+    "nl": "Meer van onze shows"
   },
   "references.year": {
     "de": "Jahr",
@@ -950,9 +950,9 @@
     "nl": "Hoe droneshows werken, hoe we ze programmeren en wat ze van vuurwerk onderscheidt. De blog van FlyingStars."
   },
   "blogindex.howDroneShowsTakeShape": {
-    "de": "Wie Drohnenshows *entstehen*.",
-    "en": "How drone shows *take shape*.",
-    "nl": "Hoe droneshows *ontstaan*."
+    "de": "Wie Drohnenshows *entstehen*",
+    "en": "How drone shows *take shape*",
+    "nl": "Hoe droneshows *ontstaan*"
   },
   "blogindex.technologyProgrammingAndBackgroundStoriesWrittenByOurTeamMember": {
     "de": "Technik, Programmierung und Hintergründe, aufgeschrieben von {v0} aus unserem Team.",
@@ -1010,12 +1010,12 @@
     "nl": "Meer uit de blog."
   },
   "pricingpage.droneShowPricesThreePackagesFrom7900": {
-    "de": "Drohnenshow Preise: drei Pakete ab 7.900 €",
+    "de": "Drohnenshow Preise: drei Pakete ab 7900 €",
     "en": "Drone show prices: three packages from €7,900",
     "nl": "Droneshow prijzen: drie pakketten vanaf € 7.900"
   },
   "pricingpage.threeDroneShowPackagesFrom7900ExcludingVatAnd": {
-    "de": "Drei Drohnenshow-Pakete ab 7.900 € netto zzgl. Anfahrt. Design, Genehmigung und Team vor Ort sind immer enthalten. Mit Show-Konfigurator.",
+    "de": "Drei Drohnenshow-Pakete ab 7900 € netto zzgl. Anfahrt. Design, Genehmigung und Team vor Ort sind immer enthalten. Mit Show-Konfigurator.",
     "en": "Three drone show packages from €7,900 excluding VAT and travel. Design, permits and on-site crew included. Try the show configurator.",
     "nl": "Drie droneshowpakketten vanaf € 7.900 excl. btw en reiskosten. Ontwerp, vergunning en team ter plaatse inbegrepen. Met showconfigurator."
   },
@@ -4124,6 +4124,16 @@
     "en": "Room with take-off grid, flight volume and ceiling as stacked layers",
     "nl": "Ruimte met startopstelling, vliegvolume en plafond als gestapelde lagen"
   },
+  "landingsite.outdoorHeading": {
+    "de": "So planen wir das Fluggebiet",
+    "en": "How we plan the flight area",
+    "nl": "Zo plannen we het vlieggebied"
+  },
+  "landingsite.indoorHeading": {
+    "de": "So planen wir den Raum",
+    "en": "How we plan the room",
+    "nl": "Zo plannen we de ruimte"
+  },
   "landingsite.numberedList": {
     "de": "Die Nummern entsprechen der folgenden Liste.",
     "en": "The numbers correspond to the list below.",
@@ -4622,7 +4632,7 @@
     "nl": "Stel het pakket samen dat jullie *verhaal* vertelt"
   },
   "preise.heroText": {
-    "de": "Unsere Outdoor-Drohnenshows beginnen bei 7.900 € (netto) zuzüglich Anfahrt. Mehr Drohnen, mehr Personalisierung, mehr Spektakel? Können wir. Vollkommen transparent und ohne Überraschungen, damit ihr den Preis immer im Blick behaltet.",
+    "de": "Unsere Outdoor-Drohnenshows beginnen bei 7900 € (netto) zuzüglich Anfahrt. Mehr Drohnen, mehr Personalisierung, mehr Spektakel? Können wir. Vollkommen transparent und ohne Überraschungen, damit ihr den Preis immer im Blick behaltet.",
     "en": "Our outdoor drone shows start at €7,900 (excluding VAT) plus travel. More drones, more personalisation, more spectacle? We can do that. Fully transparent and without surprises, so you always keep track of the price.",
     "nl": "Onze outdoor-droneshows beginnen bij € 7.900 (exclusief btw) plus reiskosten. Meer drones, meer personalisatie, meer spektakel? Kunnen we. Volledig transparant en zonder verrassingen, zodat jullie de prijs altijd in beeld houden."
   },
@@ -5127,9 +5137,9 @@
     "nl": "Jullie enige taak"
   },
   "preise.incNote": {
-    "de": "Ihr stellt nur das Einverständnis der Grundstückseigentümer:innen, die Freigabe der Motive und die musikalische Beschallung vor Ort. Den Rest erledigen wir.",
-    "en": "You only provide the landowners' consent, the approval of the motifs and the on-site sound system. We take care of the rest.",
-    "nl": "Jullie zorgen alleen voor de toestemming van de grondeigenaren, de goedkeuring van de motieven en de geluidsinstallatie ter plaatse. De rest regelen wij."
+    "de": "Ihr gebt die Motive frei und stellt die Beschallung vor Ort. Wir unterstützen euch gerne dabei, das Einverständnis der Grundstückseigentümer:innen einzuholen.",
+    "en": "You approve the motifs and provide the on-site sound system. We are happy to help you obtain the landowners' consent.",
+    "nl": "Jullie keuren de motieven goed en zorgen voor de geluidsinstallatie ter plaatse. We helpen jullie graag om de toestemming van de grondeigenaren te verkrijgen."
   },
   "preise.upKicker": {
     "de": "Upgrades",

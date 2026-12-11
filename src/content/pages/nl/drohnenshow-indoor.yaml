@@ -433,7 +433,7 @@ sections:
         _key: k_81843471e629d870eaa4
     facts: []
     cta:
-      label: Alle referenties
+      label: Meer referenties
       href: /referenzen/
     gallery: indoor
     _key: k_47a98888ed554656bbf5
@@ -473,13 +473,13 @@ sections:
     tags:
       - indoor-moritz
     _key: k_b9b4c25755db13474604
-translationSourceHash: 4d9a42e12aa809a2d632d81baf1ce1953bb565bbf81fe990c590e296d7c66c5e
+translationSourceHash: b824ab2851ff5a5522b7f49dbfc7bbc919f9b364e22de1d43ac741ca2a1d259e
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 4d9a42e12aa809a2d632d81baf1ce1953bb565bbf81fe990c590e296d7c66c5e
+  sourceFingerprint: b824ab2851ff5a5522b7f49dbfc7bbc919f9b364e22de1d43ac741ca2a1d259e
   fields:
     - address: /description
       sourceFingerprint: c27b969fad8ba3c76f8d9aa5384748cd5098ed33473dc08d0c28af1fbb47449e
@@ -898,8 +898,8 @@ translationEvidence:
       targetFingerprint: 6f051afdfb059f12d591a79b8952500639907e82d31a2ac8a1794f9cd3d7e17f
       status: adopted-existing
     - address: /sections/@k_47a98888ed554656bbf5/cta/label
-      sourceFingerprint: b6525bab0ba06b8fc94477c2e8b7dd8848a0f84a2b4034fbbba17d45818a728d
-      targetFingerprint: 60118963a12063e6b26792d058f908566fb33945cb9f16a0ff254b9acd88760a
+      sourceFingerprint: acf25a5ee72cdd684df01402039fd6f438750cabf4b95ec06427adb98fd368d8
+      targetFingerprint: 68e9cc7932b58647341c2af96890a262e48726675e925c008d10513daf5d625f
       status: adopted-existing
     - address: /sections/@k_47a98888ed554656bbf5/entries/@k_7c6c021cc1a855fcde60/kicker
       sourceFingerprint: fe5e074973359f9a573c14350a032b5e808bcec980cbc3a2df9d61ccc079603d

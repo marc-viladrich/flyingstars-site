@@ -170,14 +170,12 @@ sections:
         logo: /brand/logos/presse-ntv.svg
         cleared: true
         knock: true
-        href: https://www.n-tv.de/mediathek/magazine/startup_news/Drohnen-verwandeln-Nachthimmel-in-Showbuehne-article25835436.html
         note: Startup News
         _key: k_b210d92e4cbf25bd0560
       - name: WAZ
         logo: /brand/logos/presse-waz.svg
         cleared: true
         knock: false
-        href: https://www.waz.de/lokales/duisburg/article409722481/ruhrorter-hafenfest-die-geheimnisse-hinter-dem-neuen-highlight.html
         note: Ruhrorter Hafenfest
         _key: k_af6d26f3bd912a26bb0f
       - name: heise online
@@ -196,7 +194,6 @@ sections:
         logo: /brand/logos/presse-tagesspiegel.svg
         cleared: true
         knock: false
-        href: https://www.tagesspiegel.de/berlin/drohnen-statt-boller-deutsche-umwelthilfe-zeigt-alternative-zum-berliner-silvester-feuerwerk-10846906.html
         note: "#BÖLLERCIAO"
         _key: k_3a7e9c1b5d2f4a6c8e13
     quality: []
@@ -236,7 +233,7 @@ sections:
           - _key: k_dbe87518b0de611daea8
             value: 20+ references as a behind-the-scenes supplier
           - _key: k_1ed7d18fd84211270b81
-            value: Commissions in the four figures possible
+            value: Attractive terms for agencies
           - _key: k_472e026516f5c4ec5417
             value: We sign NDAs on request
         cta:
@@ -271,10 +268,10 @@ sections:
         facts:
           - _key: k_1fae717b431538abda93
             value: Experience from 25+ musicals, concerts and festivals
-          - _key: k_56527763d1e0988969c3
-            value: Short-notice preparation in under two weeks possible
           - _key: k_8c5fc6d6807dba5a897d
             value: Coordination with stage crew and musicians
+          - _key: k_56527763d1e0988969c3
+            value: Repeatable every night for a reliable highlight
         cta:
           label: For concerts & festivals
         _key: k_d47a8ce2e40175c20824
@@ -352,7 +349,7 @@ sections:
       - nfl-berlin-game
     cards:
       - ref: musikalischer-teaser-bokkenrijders
-        title: "Bokkenrijders: 20 musicals"
+        title: "Bokkenrijders: 20 musical shows"
         kicker: Concert – Maastricht – 600 drones
         _key: k_2ef60090e51cf375bec9
       - ref: eon-hamburg
@@ -410,9 +407,6 @@ sections:
         value: Liability insurance of up to €1.3 million in every package protects you in case of damage
       - _key: k_79d0791028d994100866
         value: Shows can go ahead in winds up to force 5 and light drizzle
-    cta:
-      label: What we need from you
-      href: /faq/#planung
     quality:
       - title: Operating authorisation from Germany's Federal Aviation Office
         text: since July 2023
@@ -457,15 +451,15 @@ sections:
         label: "#1 Enquiry"
         text: Tell us the date, place and occasion. Within 48 hours at the latest, we give you an assessment. After the initial call you receive the quote; a site visit is rarely necessary.
         _key: k_07593dae179ab85954fb
-      - value: 1–2 weeks
+      - value: 1–4 weeks
         label: "#2 Planning"
         text: Together we develop the storyline, motifs and music. You are as involved as you want to be. With the landowners' consent, we obtain all permits.
         _key: k_8712fd69e4210fc7f3f1
       - value: 3.5 h
         label: "#3 Show day"
-        text: We organise safety, set-up and dismantling from around three and a half hours before the show. The spectacle lasts up to {{duration.outdoor.max}} minutes. You enjoy it with your guests.
+        text: We organise safety, set-up and dismantling from around three and a half hours before the show. The spectacle lasts {{duration.outdoor.min}} to {{duration.outdoor.max}} minutes. You enjoy it with your guests.
         _key: k_002bb2a1e4204dd1d7d4
-      - value: "up to {{duration.outdoor.max}} min"
+      - value: "{{duration.outdoor.min}}–{{duration.outdoor.max}} min"
         label: "Show, then applause"
         _key: k_3c30dd0af9bfae6075dc
     facts: [ { "value": "150+ shows", "label": "Experience", "text": "Since 2021, more than 30 a year", "_key": "k_b579ad8ba169056a0009" }, { "value": "700 drones", "label": "Largest show", "text": "In the Caribbean, our furthest job so far", "_key": "k_b930bc25babc12d85414" }, { "value": "100–1000+", "label": "Light pixels", "text": "From which we can build almost any motif", "_key": "k_1fdf5b88627e30e8650f" } ]
@@ -521,15 +515,15 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: 5c9b3ec881698063e4408adb9451495600ce30124ee0779b5698747ae0ae6d82
+translationSourceHash: c8b772f045db7fd31a304494de0c028646bc79d4dfb4200025ca01d864c2f6e7
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 5c9b3ec881698063e4408adb9451495600ce30124ee0779b5698747ae0ae6d82
+  sourceFingerprint: c8b772f045db7fd31a304494de0c028646bc79d4dfb4200025ca01d864c2f6e7
   fields:
     - address: /description
-      sourceFingerprint: ef1b7ff177fcfe026181b92a95cc83527c48dcc6ccafdf7af834dcdbc65f27e8
+      sourceFingerprint: 8eed4f575266f5daa4a18a9cc266f06c77f66992098d076eef3640741c21b198
       targetFingerprint: 4824ad36e3e9a1f81c4daae4944ea1a3058cbdce20da7da53cc5444abbbbfc7a
       status: reviewed
     - address: /navLabel
@@ -645,8 +639,8 @@ translationEvidence:
       targetFingerprint: 228177dff4a1ddf556d2dd7893b9946b55bc76f625577d812bdbf099b52203e6
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/marks/@k_002bb2a1e4204dd1d7d4/text
-      sourceFingerprint: 25fa1492ea829da678952819474fa79e6ef41b8b66f3775ec1f406993c584475
-      targetFingerprint: 669440520e7f185c49c3dd0ef456dbe4e5450ff0d2835b41c2aa000c173fb771
+      sourceFingerprint: cc4509ba7e9cab5317a68202a921fd6a268530858febb1f34b5685114cf9825b
+      targetFingerprint: 4c79fc9db6a1759f39279cab6584cd0acebf9ad50c6a174ca0038210216ae4a1
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/marks/@k_002bb2a1e4204dd1d7d4/value
       sourceFingerprint: 178642a1d97a3616d54c3b606e94ae444e970ecb58ed57b6ab552af2709057c8
@@ -673,8 +667,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/marks/@k_3c30dd0af9bfae6075dc/value
-      sourceFingerprint: ad1ded8a2690673de4208500b68dddc28bf7423ac82fa83e4ab174c46d4e8f7b
-      targetFingerprint: ddd6347c5fb820957d0714638c4f91407ea0ad8d145c630d3eb9f2583a0cbdf3
+      sourceFingerprint: e9823df77ba01cc82aafc7b47427738e78ac7b74f21797a91802c50fff659a46
+      targetFingerprint: 85b26353b3c02619931411bdef0910c6138f78652319cccc4bc92c7889883652
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/marks/@k_8712fd69e4210fc7f3f1/label
       sourceFingerprint: 1e703d399898d6c3a610c262b556fa0732711a38a184dc6c4f1b4ec6e3f04bb8
@@ -685,8 +679,8 @@ translationEvidence:
       targetFingerprint: e2aa475da62abf80d41a909d493f5234ce170c4f024598f178c723020ea89c3d
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/marks/@k_8712fd69e4210fc7f3f1/value
-      sourceFingerprint: ee32daf9fc37f8572139164c120d154dc106e6a2621d1a60fe63988b964a6fc3
-      targetFingerprint: 3fb87a2f0187fc68f6bd947b1398b3de382782cb113607029eab0e3a4c95beee
+      sourceFingerprint: cb0e77d66d0e4c6088a96d81006a92f87eaaad11f2fb81f557b401e1037aff08
+      targetFingerprint: 9c20266cd8c93d2c4cab370e9f241a5039646dc36faf3bdf90596aa96b56637c
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/note
       sourceFingerprint: 4c99366683362e92b1476089e511b64d387a7068abaa93aed7c29cca92d18fdb
@@ -776,9 +770,9 @@ translationEvidence:
       sourceFingerprint: b7f7093d25845515d860080f89dc59c10d5bbc86dc8aabf500399798d9f2e9f5
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
-    - address: /sections/@k_80f57143a3d7d816104c/cta/label
-      sourceFingerprint: d5380701fd96442d7f5c39fc4c44530f140b9221e423dc14b4aeba2ae2f1f6ee
-      targetFingerprint: 79cfecc6b3b372684525bb65ce930441651a89c3e90f0bdee8e10efdc0612edf
+    - address: /sections/@k_80f57143a3d7d816104c/cta
+      sourceFingerprint: d3051bf116c124169bd721d8d16e1d7b0a8025f2de029c08327548851546d915
+      targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_80f57143a3d7d816104c/diagram
       sourceFingerprint: 7528a269230fb6cbf566770ee7b458a533aed77ea6b194f9a176f41e24e164cf
@@ -1193,8 +1187,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_a03e52c907d2cd5b020d/facts/@k_1ed7d18fd84211270b81/value
-      sourceFingerprint: 3a0b5027627b59e6da8a40a8a1ba0e4c440235f1e032079317e0915e751f1cca
-      targetFingerprint: cb59371e68b649f94aeeab016abbecd03c9ba695d25c7017ae51f5373047db64
+      sourceFingerprint: 92cb9476d5af746085af0a82f88d139b67a5099d693d9454f78195579c6664a9
+      targetFingerprint: b1c41dfd5dca478957b736a420e742a526ec92f330f53ac0b7ea1021c8afc153
       status: reviewed
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_a03e52c907d2cd5b020d/facts/@k_472e026516f5c4ec5417/value
       sourceFingerprint: c26a8cb35958b4fae3d11bf60f1170b2f438f185dba4f413ee30d3291d47bef0
@@ -1305,8 +1299,8 @@ translationEvidence:
       targetFingerprint: 07fc493e162e1a68167c4467753a359ad6ff31406d927da85244ce39e0738123
       status: reviewed
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_d47a8ce2e40175c20824/facts/@k_56527763d1e0988969c3/value
-      sourceFingerprint: 988336593b600a5da4c886d57daea972f7770a93aec558ca42f9f1b1daaaf177
-      targetFingerprint: f42c5a620411aa3329b5fd1f39380c4f1de9ad2226f17e853bf4d51b183c797c
+      sourceFingerprint: 76dd8818bf8a39ceb77382ccdc9c1b59aac34b315b7edea0bee9f2cb31301109
+      targetFingerprint: ba76b9038869654915f08c15ef7275d4b2b86ec683276a0c609d9ab01e3d070e
       status: reviewed
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_d47a8ce2e40175c20824/facts/@k_8c5fc6d6807dba5a897d/value
       sourceFingerprint: 2f1c3a870ca3f3bb14264a1b7c4a62bb90d2c5ed28b33977d14d1d7a340c57b1
@@ -1433,8 +1427,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c25f10c971a03e70f6ba/cards/@k_2ef60090e51cf375bec9/title
-      sourceFingerprint: 91d0b33b59d3ae15efbc30f776a99a847112a0fb3301bca748bf5c86f478706d
-      targetFingerprint: 1fb497d1e83fb9909e8dbc667c07a49524b6719c609b3280560ff215fa0f1e94
+      sourceFingerprint: 086f1c222d1ca9e34653f282e628d5cd487a3c2021578ea3ee677250beb8d426
+      targetFingerprint: 982ef50910c4df7409e6fb64e9371a76ab99b471054144744f4608c60a5245f9
       status: reviewed
     - address: /sections/@k_c25f10c971a03e70f6ba/cards/@k_728285b99bc8bfcc3264/kicker
       sourceFingerprint: df0844345ae953b1421a8480564371dd0e116aad6d55ef5f07d27fea4084e0f0
