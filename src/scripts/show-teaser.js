@@ -30,7 +30,8 @@ import { t as message } from '../i18n/ui.mjs';
 // und ohne Finten. Geladen wird dieses Modul erst nahe am Viewport (ConfiguratorTeaser.astro); außerhalb des Viewports,
 // bei globaler Pause und bei reduzierter Bewegung zeichnet die Engine nicht weiter.
 import { getConfiguratorContent } from "../content/show-configurator.js";
-import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, ART_TIER, TWO_D_LIMIT, artMin, configuratorPrice, packageForDrones } from "../content/show-packages.ts";
+import { counter } from "./count-to.js";
+import { SHOW_PACKAGES, DRONES_MAX, ART_TIER, TWO_D_LIMIT, artMin, configuratorPrice, packageForDrones } from "../content/show-packages.ts";
 import { createField } from "./show-field.js";
 import { prepareFieldRenderer } from "./show-field-renderer.js";
 import { rankOf } from "./show-tempo.js";
@@ -319,29 +320,22 @@ export function initTeaser(root) {
   const reel = REELS[root.dataset.reel] ? root.dataset.reel : "start";
   const q = (name) => root.querySelector(`[data-cft="${name}"]`);
   const all = (name) => [...root.querySelectorAll(`[data-cft="${name}"]`)];
-  const pkgs = all("pkg"), coins = all("euro"), thumb = q("thumb"), fill = q("fill"), count = q("count"), note = q("note"), arts = all("art");
+  const coins = all("euro"), count = q("count"), note = q("note"), showCount = counter(count);
   let streaming;
-  let last = { pkg: null, n: null, note: null }, segment = 0, chosen = arts.find((a) => a.checked)?.value ?? null;
-  const press = (el) => { el.classList.remove("is-press"); void el.offsetWidth; el.classList.add("is-press"); };
-  /** Das Wireframe folgt der Bühne: Paketknopf, Regler mit Drohnenzahl, Euro-Zeichen; dazu die Schrift unten auf der Bühne. */
+  let last = { n: null, note: null };
+  /** Die Anzeige folgt der Bühne: große Drohnenzahl (zählt weich, count-to.js) und Euro-Stufen; dazu die Schrift unten auf
+   * der Bühne. Seit 11.12.2026 ohne Paket, Art der Show und Regler (Flo: der Regler täuschte Bedienbarkeit vor). */
   function sync(beat) {
     const r = beat.reel; if (!r) return;
-    root.style.setProperty("--pkg", `rgb(${SHOW_PACKAGES[r.pkg].color.join(",")})`);
-    segment = beat.segment ?? 0;
-    // Art der Show: ohne Wahl zeigt die Pill die Art des laufenden Bildes; nach einer Wahl bleibt sie bei der gewählten
-    if (!chosen) arts.forEach((a) => a.parentElement.classList.toggle("is-now", a.value === ART_OF[r.pkg]));
-    if (r.pkg !== last.pkg) { pkgs.forEach((p) => p.classList.toggle("is-on", p.dataset.id === r.pkg)); const on = pkgs.find((p) => p.dataset.id === r.pkg); if (on && last.pkg) press(on); }
     if (r.n !== last.n) {
-      const at = (r.n - DRONES_MIN) / (DRONES_MAX - DRONES_MIN);
-      thumb.style.setProperty("--at", String(at)); fill.style.setProperty("--at", String(at));
-      count.textContent = String(r.n);
+      showCount(r.n);
       const e = euros(r.n); coins.forEach((c, i) => c.classList.toggle("is-on", i < e));
     }
     if (r.note !== last.note) {
       if (r.note) { const b = document.createElement("b"); b.textContent = r.note[0]; note.replaceChildren(b, document.createTextNode(r.note[1])); }
       note.classList.toggle("is-on", Boolean(r.note));
     }
-    last = { pkg: r.pkg, n: r.n, note: r.note };
+    last = { n: r.n, note: r.note };
   }
   // Runde 10: dieselbe Einpassung wie im Konfigurator (das Motiv so gemessen, wie es gezeichnet wird, show-field.js); frei
   // bleibt unten nur der Platz der Paketzeile (.cft-note, rund 3,5 rem). Am Handy war das Motiv sonst so klein wie zuvor
@@ -353,42 +347,9 @@ export function initTeaser(root) {
   // zusammen mit dem ersten Bild einen langen Frame genau beim Hereinscrollen (Messung 09.12.2026)
   idle().then(() => { if (!root.dataset.cftLoaded) prepareFieldRenderer(q("field")); });
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let done = false, picks = 0;
-  // je Art ein eigener Ablauf, erst gebaut, wenn jemand die Art wählt (der gemischte Ablauf sofort)
-  const scenes = new Map();
-  const sceneFor = (art) => {
-    if (!scenes.has(art)) scenes.set(art, (
-      art === null && !reduce
-        ? openReel(field, reel).then((ready) => { streaming = ready; return ready.scene; })
-        : buildReel(reel, { art })
-    ).catch((error) => { scenes.delete(art); throw error; }));
-    return scenes.get(art);
-  };
-  /** Bild, mit dem eine gewählte Art einsetzt: das gerade gezeigte Motiv in dieser Art, sonst das nächste, das es dort gibt. */
-  const entry = (scene, last) => { const pick = (k) => (last ? scene.beats.findLastIndex((b) => b.segment === k) : scene.beats.findIndex((b) => b.segment === k)); for (let k = segment; k <= segment + scene.beats.length; k++) { const at = pick(k); if (at >= 0) return at; } return 0; };
-  // Runde 16 (Marc: „Klick auf die schon gewählte Stufe hebt die Wahl auf“): ein zweiter Klick (oder die Leertaste) auf
-  // die gewählte Art nimmt die Wahl zurück, der gemischte Ablauf läuft ab dem gerade gezeigten Motiv weiter. Der Klick
-  // kommt vor dem change-Ereignis: steht chosen dann schon auf dieser Art, war sie vorher gewählt.
-  arts.forEach((input) => input.addEventListener("click", () => {
-    if (chosen !== input.value) return;
-    input.checked = false; chosen = null;
-    const token = ++picks;
-    sceneFor(null).then((scene) => {
-      if (done || token !== picks || !root.dataset.cftLoaded) return;
-      field.show(scene, 300, 1, reduce ? { instant: true, at: entry(scene, true) } : { at: entry(scene, false), cloud: true });
-    }).catch(() => {});
-  }));
-  arts.forEach((input) => input.addEventListener("change", () => {
-    if (!input.checked) return;
-    chosen = input.value;
-    arts.forEach((a) => a.parentElement.classList.remove("is-now"));
-    const token = ++picks;
-    sceneFor(chosen).then((scene) => {
-      if (done || token !== picks || !root.dataset.cftLoaded) return;
-      field.show(scene, 300, 1, reduce ? { instant: true, at: entry(scene, true) } : { at: entry(scene, false), cloud: true });
-    }).catch(() => {});
-  }));
-  sceneFor(null).then((mixed) => {
+  let done = false;
+  const sceneFor = () => (reduce ? buildReel(reel) : openReel(field, reel).then((ready) => { streaming = ready; return ready.scene; }));
+  sceneFor().then((scene) => {
     if (done) return;
     // bei reduzierter Bewegung steht ein starkes Motiv in Ruhe; sonst fliegt das erste Bild ein (eine sofort stehende
     // erste Ansicht zeigte das Ende eines Motivs, beim Logo also gleich 600 Drohnen statt der Steigerung ab 100)
@@ -396,13 +357,9 @@ export function initTeaser(root) {
     // aller Bilder, Zuordnung, erstes Bild) traf beim Scrollen sonst mit dem Scroll-Handler des Himmels in ein Bild. Das erste
     // Bild kommt durch die lebendige Wolke (es ist ohnehin ein Wolken-Bild): einfliegende Drohnen brauchen keine optimale
     // Zuordnung, die Hilbert-Reihenfolge der Wolke kostet nur einen Bruchteil
-    // eine Art, die schon vor dem Start gewählt wurde, gilt von Anfang an
-    const start = async () => {
+    const start = () => {
       if (done || root.dataset.cftLoaded) return;
-      let art, scene;
-      do { art = chosen; scene = art ? await sceneFor(art) : mixed; } while (art !== chosen);
       const still = scene.beats.findLastIndex((b) => b.segment === REELS[reel].still);
-      if (done || root.dataset.cftLoaded) return;
       field.show(scene, 300, 1, reduce ? { instant: true, at: Math.max(0, still) } : { at: 0, cloud: true }); root.dataset.cftLoaded = "true";
     };
     if (!("IntersectionObserver" in window)) { start(); return; }

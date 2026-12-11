@@ -48,6 +48,7 @@ import { getConfiguratorContent, unlockAt, bySeason, artForMotif, occasionOfMoti
 import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, DRONE_STEP, PACKAGE_NAMES, SHOW_ARTS, ART_TIER, artMin, artOfPackage, showArtPrice, showBudget, filmIncluded, snapDrones, TWO_D_LIMIT, artForDrones, droneStops, stopAtLeast, stopNearest, stopStep } from "../content/show-packages";
 import { logoFrame } from "./logo-stage.mjs";
 import { money } from "../lib/price.mjs";
+import { counter } from "./count-to.js";
 // Preisseite nach Moritz (17.11.2026): keine Paketwahl mehr. Zwei Zustände:
 // - preset (SPARK/HORIZON/ODYSSEY): Startpunkt aus einer Paketkarte („SPARK anpassen“, ?paket=SPARK). Feste Drohnenzahl des
 //   Pakets, Name und Festpreis, Show in der Paketfarbe.
@@ -825,7 +826,7 @@ if (form) {
   // Klick auf einen Namen springt dorthin und hält an; Abspielen läuft von dort weiter. Reduzierte Bewegung oder die globale
   // Pause der Seite halten den Durchlauf an (show-field.js), Vor/Zurück und Namen funktionieren weiter.
   const back = $("#cfg-back"), showcase = $("#cfg-showcase"), scChips = $("#cfg-sc-chips"), scPlay = $("#cfg-sc-play");
-  let chipsFor = null, scShown = null, countFrom = 0, countRaf = 0;
+  let chipsFor = null, scShown = null, scCount = null;
   const BADGE = (kind) => (kind === "city" ? message('logoShowcase.badge.city') : kind === "brand" ? message('logoShowcase.badge.brand') : kind === "catalog" ? message('logoShowcase.badge.catalog') : message('logoShowcase.badge.real'));
   /** Namen zum Anspringen in der aktuellen Filterreihenfolge; in „Alle“ gliedern feine Überschriften echte Shows und Beispiele. */
   function drawShowcaseChips(list, mod) {
@@ -877,15 +878,8 @@ if (form) {
     }
     countTo(logo.n);
   }
-  const stillMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /** Die große Zahl zählt weich zur Drohnenzahl des neuen Logos (bei reduzierter Bewegung springt sie). */
-  function countTo(n) {
-    const el = $("#cfg-sc-n"); cancelAnimationFrame(countRaf);
-    if (stillMotion() || !Number.isFinite(countFrom) || !countFrom) { countFrom = n; el.textContent = String(n); return; }
-    const from = countFrom, t0 = performance.now(), dur = 450;
-    const stepCount = (now) => { const u = Math.min(1, (now - t0) / dur), e = 1 - (1 - u) ** 3; countFrom = Math.round(from + (n - from) * e); el.textContent = String(countFrom); if (u < 1) countRaf = requestAnimationFrame(stepCount); };
-    countRaf = requestAnimationFrame(stepCount);
-  }
+  /** Die große Zahl zählt weich zur Drohnenzahl des neuen Logos (bei reduzierter Bewegung springt sie, count-to.js). */
+  function countTo(n) { (scCount ??= counter($("#cfg-sc-n")))(n); }
   const scIndex = () => Math.max(0, scList.findIndex((l) => l.id === scShown));
   scChips.addEventListener("click", (e) => {
     const id = e.target.closest?.("[data-logo]")?.dataset.logo; if (!id) return;

@@ -22,7 +22,9 @@ const { t, localHref } = forPath(Astro.url.pathname);
 // 3D+ in denselben Pills wie auf der Preisseite (.chips.chips-quiet, Wörter preise.art.*). Als einziger Teil des Wireframes
 // bedienbar (echte Radioknöpfe, eigene Gruppe mit Namen); solange niemand wählt, zeigt die Pill die Art des laufenden Bildes
 // (.is-now). Eine Wahl spielt den Ablauf in dieser Art weiter, ab dem gerade gezeigten Motiv (show-teaser.js).
-import { SHOW_PACKAGES, DRONES_MIN, DRONES_MAX, SHOW_ARTS } from '../../content/show-packages';
+// 11.12.2026 (Flo: „Der Slider suggeriert mir, ich kann was einstellen. Es läuft aber nur ein Skript ab.“ Marc: nur die
+// Drohnenzahl groß, die hoch- und runterzählt wie im Logo-Schaufenster, dazu der Preis): Paketknöpfe, Art der Show und
+// Regler sind raus. Rechts stehen nur noch die große Zahl (count-to.js) und die Euro-Stufen, darunter der Knopf.
 
 interface Props {
   /** Präfix für die IDs */
@@ -39,11 +41,8 @@ interface Props {
   cta?: string;
 }
 const { id = 'cft', reel = 'start', href = '/drohnenshow-preise/#konfigurator', cta = t('configuratorteaser.openTheShowConfigurator') } = Astro.props;
-type Pkg = keyof typeof SHOW_PACKAGES;
-const rgb = (k: Pkg) => `rgb(${SHOW_PACKAGES[k].color.join(',')})`;
-const at = (n: number) => ((n - DRONES_MIN) / (DRONES_MAX - DRONES_MIN)) * 100;
 // Startzustand wie das erste Bild des Showreels (SPARK, 100 Drohnen, Hochzeit), damit vor dem Laden nichts springt
-const start = { pkg: 'SPARK' as Pkg, drones: 100 };
+const start = { drones: 100 };
 // Textalternative je Ablauf (dieselbe Beschreibung wie REELS[…].label in show-teaser.js)
 const labels = {
   start: t('configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart'),
@@ -54,7 +53,7 @@ const labels = {
 {/* The small, namespaced teaser stylesheet belongs only to rendered teasers.
      Inline output keeps its static layout available before optional animation downloads. */}
 <style is:inline set:html={teaserStyles} />
-<div class="cft" id={id} data-cft-root data-reel={reel} style={`--pkg: ${rgb(start.pkg)}`}>
+<div class="cft" id={id} data-cft-root data-reel={reel}>
   <div class="cft-stage">
     <div class="cft-view" role="img" aria-label={t('configuratorteaser.sampleDroneShowPreviewValue', { v0: labels[reel] ?? labels.start })}>
       <canvas data-cft="field" aria-hidden="true"></canvas>
@@ -67,29 +66,11 @@ const labels = {
   </div>
 
   <div class="cft-side">
-    {/* Wireframe des Konfigurators: reine Dekoration, folgt der Bühne (show-teaser.js) */}
-    <div class="cft-mock">
-      <div class="cft-group" aria-hidden="true">
-        <p class="cft-label">{t('configuratorteaser.package')}</p>
-        <div class="cft-pkgs" style={(Object.keys(SHOW_PACKAGES) as Pkg[]).map((k, i) => `--c${i}: ${rgb(k)}`).join('; ')}>
-          {(Object.keys(SHOW_PACKAGES) as Pkg[]).map((k) => <span class:list={['cft-pkg', { 'is-on': k === start.pkg }]} data-cft="pkg" data-id={k} style={`--c: ${rgb(k)}`}>{k}</span>)}
-          <span class="cft-ind"></span>
-        </div>
-      </div>
-      <div class="cft-group cft-art" role="radiogroup" aria-labelledby={`${id}-art`}>
-        <p class="cft-label" id={`${id}-art`}>{t('preise.art')}</p>
-        <div class="chips chips-quiet cft-arts">
-          {SHOW_ARTS.map((a, i) => <label class:list={{ 'is-now': i === 0 }}><input type="radio" name={`${id}-art`} value={a} data-cft="art" /><span>{t(`preise.art.${a}`)}</span></label>)}
-        </div>
-      </div>
-      <div class="cft-drones" aria-hidden="true">
-        <p class="cft-count"><b data-cft="count">{start.drones}</b> {t('configuratorteaser.drones')}</p>
-        <div class="cft-slider">
-          <span class="cft-fill" data-cft="fill" style={`--at: ${at(start.drones) / 100}`}></span>
-          <span class="cft-thumb" data-cft="thumb" style={`--at: ${at(start.drones) / 100}`}></span>
-        </div>
-      </div>
-      <p class="cft-price" aria-hidden="true">{[1, 2, 3, 4, 5, 6, 7, 8].map((k) => <span class:list={['cft-euro', { 'is-on': k <= 1 }]} data-cft="euro">€</span>)}</p>
+    {/* Anzeige statt Wireframe (11.12.2026): nur die große Drohnenzahl und der Preis, beide folgen der Bühne und sind
+         reine Dekoration (aria-hidden, nicht bedienbar); bedienbar ist nur der Knopf in den Konfigurator */}
+    <div class="cft-mock" aria-hidden="true">
+      <p class="cft-count"><b data-cft="count" data-n={start.drones}>{start.drones}</b> <span>{t('configuratorteaser.drones')}</span></p>
+      <p class="cft-price">{[1, 2, 3, 4, 5, 6, 7, 8].map((k) => <span class:list={['cft-euro', { 'is-on': k <= 1 }]} data-cft="euro">€</span>)}</p>
     </div>
     <a class="btn primary cft-cta" href={localHref(href)}>{cta}</a>
   </div>
