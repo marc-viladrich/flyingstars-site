@@ -5,6 +5,7 @@ import { getEntry } from 'astro:content';
 import manifest from '../../../public/media/galerie/manifest.json';
 import { GALLERY_TEXT, DRONES } from './layouts.mjs';
 import { forPath } from '../../i18n/server';
+import { formatNumber } from '../../i18n/routing.mjs';
 import { contentRoute } from '../../i18n/public-routes.mjs';
 type Entry = (typeof manifest.entries)[number];
 const bySlug = new Map(manifest.entries.map((e) => [e.slug, e as Entry]));
@@ -30,7 +31,7 @@ export async function manifestPhoto(slug: string, path: string) {
   }
   const name = text?.name?.[locale] ?? (e.client && e.client !== 'Privat' ? e.client : undefined);
   const place = text?.place?.[locale];
-  const drones = e.drones ? `${e.drones.toLocaleString(formatLocale)} ${DRONES[locale as keyof typeof DRONES]}` : undefined;
+  const drones = e.drones ? `${formatNumber(e.drones, formatLocale)} ${DRONES[locale as keyof typeof DRONES]}` : undefined;
   const caption = [name, place, drones].filter(Boolean).join(' · ');
   const alt = locale === 'de' ? e.alt : text?.alt?.[locale as 'en' | 'nl'] ?? e.alt;
   return { slug, href, caption, alt, avif: srcset('avif'), webp: srcset('webp'), src: `/media/galerie/${base.file}`, width: big.width, height: big.height };

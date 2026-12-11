@@ -51,10 +51,13 @@ function locale_from_path(string $path): string
     return preg_match('#^/(en|nl)(?:/|$)#', $path, $m) ? $m[1] : 'de';
 }
 
-/** money() aus src/lib/price-core.mjs: Ganzzahl mit Tausendertrennzeichen der Sprache. */
+/** money() aus src/lib/price-core.mjs: Ganzzahl mit Tausendertrennzeichen der Sprache; Deutsch nach Duden erst ab fünf
+ *  Stellen (7900 €, 15.000 €), groupFrom kommt aus formatNumber() in src/i18n/routing.mjs. */
 function money(int $amount, string $locale): string
 {
-    $number = number_format($amount, 0, '', data()['money'][$locale]['group'] ?? '.');
+    $fmt = data()['money'][$locale] ?? [];
+    $group = abs($amount) >= ($fmt['groupFrom'] ?? 1000) ? ($fmt['group'] ?? '.') : '';
+    $number = number_format($amount, 0, '', $group);
     return $locale === 'de' ? "$number €" : ($locale === 'en' ? "€$number" : "€ $number");
 }
 

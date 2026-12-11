@@ -1,6 +1,6 @@
-import {localeFormat} from '../i18n/routing.mjs';
+import {localeFormat,formatNumber} from '../i18n/routing.mjs';
 export function money(amount,locale='de',{style='localized'}={}){
- const number=amount.toLocaleString(localeFormat(locale));
+ const number=formatNumber(amount,localeFormat(locale));
  return style==='suffix'||locale==='de'?`${number} €`:locale==='en'?`€${number}`:`€ ${number}`;
 }
 export function priceParts(price,locale='de',{style='localized',t}={}){

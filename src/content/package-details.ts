@@ -4,7 +4,7 @@ import {packageLabel} from './package-identity.mjs';
 import {SHOW_DURATION,durationValues} from './show-duration.mjs';
 import packageData from './show-packages.json' with {type:'json'};
 import { createTranslator } from '../i18n/ui.mjs';
-import { localeFormat } from '../i18n/routing.mjs';
+import { localeFormat, formatNumber } from '../i18n/routing.mjs';
 /** Texts of the pricing page (30.10.2026, from the Elevate branch): package cards, the comparison and extras.
  * The price questions live in the FAQ collection (tag `preise`), so the FAQ page and the pricing page share them.
  * Prices and drone counts come only from show-packages.ts. Facts follow the FlyingStars questionnaire of 21.10.2026:
@@ -14,7 +14,7 @@ import { SHOW_PACKAGES, addOnStep, artOfPackage, type ShowPackage } from './show
 export function getPackageDetails(locale = 'de', duration = SHOW_DURATION, extras = SHOW_EXTRAS) {
 const t = createTranslator(locale);
 const values={...durationValues(duration),...extraValues(locale,extras),filmCare:extras.film.includedIn.includes('ODYSSEY')?t('packageDetails.filmCareListItem')+', ':''};
-const money = (v: number) => v.toLocaleString(localeFormat(locale));
+const money = (v: number) => formatNumber(v, localeFormat(locale));
 
 /** Hinweis unter den Paketkarten (Marc, 02.11.2026: „einfach Alle Preise netto zzgl. Anfahrt“). Die Showzeit steht auf jeder Karte. */
 const PRICE_NOTE = t('packageDetails.pricesNetPlusTravel');

@@ -1,4 +1,4 @@
-import { localeFromPath, localeFormat } from '../../i18n/routing.mjs';
+import { localeFromPath, localeFormat, formatNumber } from '../../i18n/routing.mjs';
 const formatLocale = localeFormat(localeFromPath(location.pathname));
 // FlyingStars project pages: count-up numbers, scrollytelling, the real formation to play with, film reel
 // Adapted from the client-supplied reference; no third-party runtime requests.
@@ -13,7 +13,7 @@ const formatLocale = localeFormat(localeFromPath(location.pathname));
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("motion-paused");
   const counters = new Set();
   document.querySelectorAll("[data-count]").forEach((el) => {
-    const to = +el.dataset.count, fmt = (v) => Math.round(v).toLocaleString(formatLocale);
+    const to = +el.dataset.count, fmt = (v) => formatNumber(Math.round(v), formatLocale);
     if (!(to > 0)) return;
     let run = null, frame = 0;
     const finish = () => { cancelAnimationFrame(frame); run?.remove(); run = null; el.classList.remove("is-counting"); counters.delete(finish); };

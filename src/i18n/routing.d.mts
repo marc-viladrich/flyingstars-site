@@ -8,5 +8,7 @@ export function localeOfId(id: string): Locale;
 export function sourceId(id: string): string;
 export function sourcePath(path: string): string;
 export function localeFormat(locale: string): string;
+/** Zahl in der Schreibweise der Sprache; Deutsch nach Duden erst ab fünf Stellen gruppiert (7900, 15.000). */
+export function formatNumber(n: number, tag?: string): string;
 export function localizedHref(href: string, locale?: string): string;
 export function entryPath(id: string): string;

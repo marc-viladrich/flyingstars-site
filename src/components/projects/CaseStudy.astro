@@ -6,7 +6,7 @@ import FactList from '../FactList.astro';
 import { localizedCollection } from '../../i18n/content';
 import { forPath } from '../../i18n/server';
 const { t, localHref, formatLocale } = forPath(Astro.url.pathname);
-import { localeFromPath } from '../../i18n/routing.mjs';
+import { localeFromPath, formatNumber } from '../../i18n/routing.mjs';
 const locale = localeFromPath(Astro.url.pathname);
 import type { CollectionEntry } from 'astro:content';
 import { caseHeroSources } from '../../lib/case-hero-videos';
@@ -71,8 +71,8 @@ const clipPoster = clip && project.data.cover ? await optimizedImage(project.dat
 // Eckdaten: Datum immer ausgeschrieben und lokalisiert, nie ISO oder Ziffern (Audit 4, E3); factRef hält die Editor-Zuordnung
 const credits = Astro.props.project.data.showcase!.credits.map((item) => ({ ...item, value: readableDate(item.value), factRef: item.value }));
 // Längste Kennzahl der Reihe: bindet die Zahlgröße an die Zellbreite (facts.css, .c-num dd)
-const numChars = Math.max(1, ...data.numbers.map((n) => n.value.toLocaleString(formatLocale).length));
-const figures = data.numbers.map((n, i) => ({ label: n.label, value: n.value.toLocaleString(formatLocale), count: n.value, factRef: Astro.props.project.data.showcase!.numbers[i].value }));
+const numChars = Math.max(1, ...data.numbers.map((n) => formatNumber(n.value, formatLocale).length));
+const figures = data.numbers.map((n, i) => ({ label: n.label, value: formatNumber(n.value, formatLocale), count: n.value, factRef: Astro.props.project.data.showcase!.numbers[i].value }));
 // Eine einzelne Kennzahl steht nicht allein in der Breite: daneben steht der Satz der Fallstudie (meta.description, sonst nur
 // im <head>). Beginnt der Satz mit genau dieser Zahl und ihrem Label („220 Drohnen begleiteten …“), wird sein Rest zum Label,
 // damit „220 Drohnen“ nicht zweimal nebeneinander steht. Kein neuer Text, nur vorhandene Falldaten.

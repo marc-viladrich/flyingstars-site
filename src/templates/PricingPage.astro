@@ -1,6 +1,7 @@
 ---
 import {startingPrice} from '../lib/price.mjs';
 import { forPath } from '../i18n/server';
+import { formatNumber } from '../i18n/routing.mjs';
 const { t, locale } = forPath(Astro.url.pathname);
 // Preisseite nach Moritz' Preistext (17.11.2026, mit Marc abgestimmt): Abschnittsfolge, Überschriften und Wortlaut von
 // Moritz, durchgehend in Ihr-Form; das Layout je Abschnitt aus den Bestandskomponenten (docs/DESIGN.md, „Neue Texte in
@@ -25,7 +26,7 @@ import { durationValues } from '../content/show-duration.mjs';
 import { getPackageDetails } from '../content/package-details';
 const { PACKAGE_DETAILS, PRICE_NOTE } = getPackageDetails(locale);
 const items = PACKAGE_NAMES.map((name) => ({ name, ...PACKAGE_DETAILS[name], badge: PACKAGE_DETAILS[name].often, highlight: Boolean(PACKAGE_DETAILS[name].often) }));
-const number = (n: number) => n.toLocaleString(locale === 'en' ? 'en-GB' : locale === 'nl' ? 'nl-NL' : 'de-DE');
+const number = (n: number) => formatNumber(n, locale === 'en' ? 'en-GB' : locale === 'nl' ? 'nl-NL' : 'de-DE');
 const d = durationValues();
 const included = [
   ['design', 'pen-tool', t('preise.inc.design'), t('preise.incItem.design')],

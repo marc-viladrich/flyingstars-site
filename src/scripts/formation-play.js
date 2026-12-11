@@ -1,4 +1,4 @@
-import { localeFromPath, localeFormat } from '../i18n/routing.mjs';
+import { localeFromPath, localeFormat, formatNumber } from '../i18n/routing.mjs';
 import { t } from '../i18n/ui.mjs';
 const formatLocale = localeFormat(localeFromPath(location.pathname));
 // Die echte Formation zum Mitspielen (aus case.js gelöst, Runde 15, 21.11.2026, für den Logo-Baustein unter Blogartikeln):
@@ -77,7 +77,7 @@ export function mountFormation(cv, { tally = null, replay = null, pause = null, 
     deep = F.dots.some((d) => d[6] !== undefined);
     pivot = deep ? Math.min(...F.dots.map((d) => d[6])) / mx - 0.1 : 0; // just behind the deepest point of the face
     D = F.dots.map(([x, y, r, g, b, v, z], i) => ({ tx: x / mx, ty: y / mx, tz: z !== undefined ? z / mx : flat ? 0 : (Math.sin(i * 12.9898) * 43758.5453 % 1) * 0.12, r, g, b, v, off: r + g + b === 0, x: x / mx, y: y / mx, z: 0, vx: 0, vy: 0, delay: 0, ph: i * 0.37 }));
-    if (tally) tally.textContent = tallyText ? tallyText(D.length, F) : t('case.valueDronesValue', { v0: D.length.toLocaleString(formatLocale), v1: F.source === "show" ? t('case.fromShow') : t('case.detected') });
+    if (tally) tally.textContent = tallyText ? tallyText(D.length, F) : t('case.valueDronesValue', { v0: formatNumber(D.length, formatLocale), v1: F.source === "show" ? t('case.fromShow') : t('case.detected') });
     onReady?.();
     resize();
     if (replay) replay.disabled = reduce;

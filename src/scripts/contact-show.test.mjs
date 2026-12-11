@@ -90,7 +90,7 @@ test('Schweiz: Aufpreis aus den Paketdetails statt „nach Anfrage“, im Richtp
     // Satz und Betrag laufen nie auseinander: die festen Zeilen ergeben genau den Aufschlag von showBudget
     assert.equal(fixed.reduce((sum, x) => sum + x.amount, 0), showBudget(art, artMin(art), ['express', 'schweiz', 'film']) - showArtPrice(art, artMin(art)), art);
   }
-  assert.match(getPackageDetails('de').EXTRAS.find((x) => x.id === 'schweiz').price, /1\.900/);
+  assert.match(getPackageDetails('de').EXTRAS.find((x) => x.id === 'schweiz').price, /^\+1900 €/);
 });
 
 test('Pfeiltasten im Formular springen Preisstufen: jeder Schritt ändert den Preis, auch von einer getippten Zahl aus', () => {
@@ -114,8 +114,8 @@ test('Paketkarten: Aufpreis je Stufe aus der Preislogik in der Formulierung der 
   for (const art of SHOW_ARTS) { const { add, step } = addOnStep(art); assert.equal(showArtPrice(art, artMin(art) + step) - showArtPrice(art, artMin(art)), add, art); }
   const de = getPackageDetails('de');
   assert.equal(de.addOnLine('SPARK'), '+900 € je 10 Drohnen, bis 150 Drohnen');
-  assert.equal(de.addOnLine('HORIZON'), '+4.900 € je 50 Drohnen');
-  assert.equal(de.addOnLine('ODYSSEY'), '+9.900 € je 100 Drohnen');
+  assert.equal(de.addOnLine('HORIZON'), '+4900 € je 50 Drohnen');
+  assert.equal(de.addOnLine('ODYSSEY'), '+9900 € je 100 Drohnen');
   assert.equal(getPackageDetails('en').addOnLine('ODYSSEY'), '+€9,900 per 100 drones');
 });
 

@@ -3,6 +3,7 @@ import {field} from 'astro-frontend-editor/markers';
 import {SHOW_EXTRAS,factText} from '../../content/show-extras.mjs';
 import {priceParts} from '../../lib/price.mjs';
 import { forPath } from '../../i18n/server';
+import { formatNumber } from '../../i18n/routing.mjs';
 const { t, localHref, formatLocale, locale } = forPath(Astro.url.pathname);
 // Preiskarte (Marc, 31.10.2026: „bei der Hochzeit insbesondere mit den Preisen … viel mehr High Quality“). Links der
 // Preis groß, bei Paketbezug mit der Punktfigur des Pakets und Preis/Drohnen aus src/content/show-packages.ts; rechts
@@ -48,7 +49,7 @@ const dotFields: Record<string, Field> = (() => {
     duration: { w: dur.indoorMax, h: 1, mode: 'range', cells: grid(dur.indoorMax, 1, (c) => c.x > minMinute), vars: `--cx0:${minMinute};--min:${minMinute}` },
   };
 })();
-const scale = p && Number.isFinite(p.max) ? t('landingprice.upToValueDronesValuePerValueAdditionalDrones', { v0: p.max, v1: p.add.toLocaleString(formatLocale), v2: p.step }) : undefined;
+const scale = p && Number.isFinite(p.max) ? t('landingprice.upToValueDronesValuePerValueAdditionalDrones', { v0: p.max, v1: formatNumber(p.add, formatLocale), v2: p.step }) : undefined;
 ---
 {factorMode ? (
 <section class="section alt lp lp-f" id={id} aria-labelledby={`${id}-h`}>

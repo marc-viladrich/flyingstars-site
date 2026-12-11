@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import messages from '../src/i18n/ui.json' with { type: 'json' };
-import { LOCALES } from '../src/i18n/routing.mjs';
+import { LOCALES, formatNumber } from '../src/i18n/routing.mjs';
 import { INQUIRY_PACKAGES, INQUIRY_ARTS, INQUIRY_ART_MIN, INQUIRY_LIMITS } from '../src/content/inquiry.mjs';
 import { FORM_OCCASION_IDS, occasionLabel } from '../src/content/occasions.mjs';
 import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../src/content/inquiry-source.mjs';
@@ -83,7 +83,7 @@ export function contactData() {
     sources: { ids: SOURCE_IDS, other: SOURCE_OTHER, textMax: SOURCE_TEXT_MAX, labels: SOURCE_LABEL, ref: INQUIRY_REF.source },
     extraLabels: EXTRA_LABEL,
     budget: budgets(),
-    money: Object.fromEntries(LOCALES.map((l) => [l, { group: (1000).toLocaleString(INTL[l]).replace(/\d/g, ''), sample: (1015900).toLocaleString(INTL[l]) }])),
+    money: Object.fromEntries(LOCALES.map((l) => [l, { group: formatNumber(1000000, INTL[l]).replace(/\d/g, '')[0], groupFrom: /\D/.test(formatNumber(1000, INTL[l])) ? 1000 : 10000, sample: formatNumber(1015900, INTL[l]), sampleFour: formatNumber(7900, INTL[l]) }])),
     dates: {
       names: Object.fromEntries(LOCALES.map((l) => [l, names(INTL[l])])),
       long: Object.fromEntries(LOCALES.map((l) => [l, pattern(INTL[l], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })])),

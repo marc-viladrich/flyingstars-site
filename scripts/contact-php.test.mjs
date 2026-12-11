@@ -2,6 +2,7 @@
 // dieselben Anfragen an beide, Antworten und Mails müssen übereinstimmen (Status, Kopfzeilen, JSON/HTML, Betreff, Text,
 // HTML der Mails, Bilder, Anhänge, Signatur der Ergänzungsmail). Dazu MIME-Aufbau und die erzeugten Daten.
 // Braucht PHP ≥ 8.4 (PHP_BIN, sonst `php`); ohne PHP wird der Test übersprungen.
+import { money as jsMoney } from '../src/lib/price-core.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -240,6 +241,10 @@ test('Formate ohne intl: Datum, Eingang, Geld', { skip }, () => {
   assert.equal(call('format_date', '2028-02-29', 'nl'), 'dinsdag 29 februari 2028');
   assert.equal(call('money', 1015900, 'en'), '€1,015,900');
   assert.equal(call('money', 15900, 'nl'), '€ 15.900');
+  // Duden (Feedback 11.12.2026): Deutsch vierstellig ohne Punkt; PHP-Mail und Seite (price-core money) schreiben gleich.
+  assert.equal(call('money', 7900, 'de'), '7900 €');
+  assert.equal(call('money', 15900, 'de'), '15.900 €');
+  for (const locale of ['de', 'en', 'nl']) for (const amount of [900, 1900, 7900, 9999, 10000, 18700, 1015900]) assert.equal(call('money', amount, locale), jsMoney(amount, locale), `${locale} ${amount}`);
   assert.equal(call('team_subject', 'Hochzeit', '2027-01-05'), 'Neue Anfrage · Hochzeit · 5. Januar 2027');
 });
 
