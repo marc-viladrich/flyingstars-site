@@ -80,7 +80,7 @@
   .lh-facts > div { display: grid; gap: var(--space-1); padding-right: clamp(var(--space-4-5), 2.4vw, var(--space-8)); margin-right: clamp(var(--space-4-5), 2.4vw, var(--space-8)); border-right: 1px solid var(--line); }
   .lh-facts > div:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
   /* Lange Einzelwörter (NL „vroegboekkorting“, „aansprakelijkheid“) trennen nach Sprache (html lang), notfalls brechen */
-  .lh-facts dt { color: var(--faint); order: 2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+  .lh-facts dt { color: var(--faint); order: 2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; text-wrap: balance; } /* kein einzelnes Wort in der letzten Zeile */
   .lh-facts dd { margin: 0; font: 500 clamp(1.25rem, 1.8vw, 1.625rem)/1.1 var(--display); letter-spacing: -0.02em; color: var(--head); white-space: nowrap; }
   /* Schmal: eine Spalte je Eckdatum, Breite nach Platzbedarf (lange Labels bekommen mehr als kurze Zahlen) */
   @media (--small-facts) {

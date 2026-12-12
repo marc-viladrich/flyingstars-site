@@ -59,12 +59,13 @@ const discounts = [
 
 <style>
   .px { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(var(--space-8), 5vw, var(--space-18)); align-items: start; }
-  .px-main { display: grid; gap: var(--space-5); }
+  .px-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   .px-switch { margin: 0; padding: 0; border: 0; min-width: 0; }
   /* gewählte Stufe in ihrer Farbe (wie die Karten darüber) */
   .px-tiers label { --chip-selected-bg: var(--c); }
   .px-tiers input:checked + span { border-color: var(--c); }
-  .px-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line-strong); }
+  /* min-width: 0 hebt die Mindestbreite der Vergleichstabellen (global.css, 42,5 rem) auf: zwei Spalten passen aufs Handy */
+  .px-table { width: 100%; min-width: 0; border-collapse: collapse; border-top: 1px solid var(--line-strong); }
   .px-table th, .px-table td { padding: clamp(var(--space-4), 1.6vw, var(--space-5)) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
   .px-table th { text-align: left; font-weight: 400; }
   .px-table td { text-align: right; }
@@ -90,7 +91,8 @@ const discounts = [
   .px-disc .is-base dd { color: var(--faint); font: 400 var(--text-xs)/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
   .px-disc-max { margin: 0; color: var(--muted); font-size: var(--text-sm); }
   @media (--grid-stacked) {
-    .px { grid-template-columns: 1fr; }
+    /* minmax(0, …): sonst setzt der breiteste Inhalt (Tabelle, Stufen-Schalter) die Spalte und die Seite scrollt seitlich */
+    .px { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 

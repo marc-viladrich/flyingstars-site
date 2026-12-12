@@ -60,12 +60,13 @@ const loops: [string, boolean[]][] = [
   .loops-h { margin: 0; font: 500 clamp(1.375rem, 2vw, 1.75rem)/1.15 var(--display); letter-spacing: -0.01em; color: var(--head); text-wrap: balance; }
   .loops-head p { margin: 0; color: var(--muted); max-width: 40ch; text-wrap: pretty; }
   .loops-wrap { grid-column: 2; }
-  .loops table { width: 100%; border-collapse: collapse; }
+  /* vier schmale Spalten: ohne die Mindestbreite der Vergleichstabellen (global.css), damit sie aufs Handy passen */
+  .loops table { width: 100%; min-width: 0; border-collapse: collapse; }
   .loops th, .loops td { padding: var(--space-3-5) var(--space-3); border-bottom: 1px solid var(--line); text-align: center; font-size: var(--text-sm); }
   .loops thead th { font: 400 var(--text-xs)/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
   .loops thead th[style] { color: var(--c); }
   .loops th:first-child { text-align: left; padding-left: 0; }
-  .loops tbody th { font-weight: 400; color: var(--text); }
+  .loops tbody th { font-weight: 400; color: var(--text); text-wrap: balance; }
   .loops .yes { display: inline-grid; color: var(--text); }
   .loops .no { color: var(--faint); }
   .loops-total th, .loops-total td { border-bottom: 0; padding-top: var(--space-4-5); }
@@ -73,12 +74,12 @@ const loops: [string, boolean[]][] = [
   .loops-total b { font: 600 1.625rem/1 var(--display); color: var(--c); font-variant-numeric: tabular-nums; }
   .loops-note { grid-column: 2; margin: 0; color: var(--faint); font-size: var(--text-xs); line-height: 1.5; text-wrap: pretty; }
   @media (--grid-stacked) {
-    .loops { grid-template-columns: 1fr; }
+    .loops { grid-template-columns: minmax(0, 1fr); }
     .loops-wrap, .loops-note { grid-column: 1; }
   }
   @media (--compact) {
     .loops th, .loops td { padding: var(--space-3) var(--space-1-5); }
     .loops thead th { font-size: 0.625rem; letter-spacing: 0.06em; }
-    .loops tbody th { font-size: var(--text-label); }
+    .loops tbody th { font-size: var(--text-label); width: 40%; } /* sonst trennt die schmale erste Spalte Wörter („Motivvor-schau“) */
   }
 </style>

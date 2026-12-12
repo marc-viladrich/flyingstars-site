@@ -6125,8 +6125,8 @@
     "nl": "tot {percent}"
   },
   "preise.factDiscount": {
-    "de": "Rabatt nach Datum und Vorlauf",
-    "en": "discount for date and lead time",
+    "de": "Rabatt nach Datum und Vorlauf",
+    "en": "discount for date and lead time",
     "nl": "korting voor datum en voorbereidingstijd"
   },
   "preise.formulaKicker": {
@@ -6405,9 +6405,9 @@
     "nl": "Feedbackronde"
   },
   "preise.loops.preview": {
-    "de": "Motivvorschau inkl. Reihenfolge (PDF)",
-    "en": "Motif preview incl. running order (PDF)",
-    "nl": "Motiefpreview incl. volgorde (pdf)"
+    "de": "Motivvorschau inkl. Reihenfolge (PDF)",
+    "en": "Motif preview incl. running order (PDF)",
+    "nl": "Motiefpreview incl. volgorde (pdf)"
   },
   "preise.loops.raw": {
     "de": "Rohanimation in Weiß",
