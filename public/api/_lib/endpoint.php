@@ -22,6 +22,8 @@ const FOLLOW_UP_MAX_AGE = 24 * 60 * 60 * 1000;
 const DEFAULT_CONFIG = '/usr/home/gbg9jya/flyingstars/config/contact.php';
 /** Hetzner-Vorschauen (docs/deployment.md → Previews). Ihre Releases liegen unter _previews/ in der Webroot. */
 const PREVIEW_HOST = 'preview.flyingstars.art';
+/** Alte Formulare (Seiten aus dem Cache) schicken noch die Art der Show statt der Drohnenzahl: ihr früheres Paket. */
+const ART_PACKAGE = ['2d' => 'SPARK', '3d' => 'HORIZON', 'story' => 'ODYSSEY'];
 
 final class Response
 {
@@ -165,10 +167,6 @@ function handle(Request $request, Env $env): Response
     if ($extra['datum-offen'] !== '' && $extra['datum-offen'] !== 'ja') return $fail(400, 'contactAPI.openDate');
     if ($extra['datum'] !== '' && (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $extra['datum'], $dm) || !valid_day((int) $dm[1], (int) $dm[2], (int) $dm[3]))) return $fail(400, 'contactAPI.date');
     if ($extra['drohnen'] !== '' && (!preg_match('/^\d+$/D', $extra['drohnen']) || (float) $extra['drohnen'] < $limits['dronesMin'] || (float) $extra['drohnen'] > $limits['dronesMax'])) return $fail(400, 'contactAPI.drones');
-    $artMinForm = $d['artMinForm'];
-    if ($extra['drohnen'] !== '' && isset($artMinForm[$extra['art']]) && (int) $extra['drohnen'] < $artMinForm[$extra['art']]) {
-        return problem($reply, 400, ($reply->t)('contactAPI.dronesForArt', ['art' => ($reply->t)('preise.artName.' . $extra['art']), 'n' => $artMinForm[$extra['art']]]));
-    }
     if (js_len($name) > $limits['name'] || js_len($email) > $limits['email'] || js_len($message) > $limits['message']) return $fail(400, 'contactAPI.length');
     if (!is_mailbox($email)) return $fail(400, 'contactAPI.email');
     if (preg_match(CONTROL, $name) || preg_match(CONTROL, $email) || preg_match('/[\x{0}-\x{8}\x{b}\x{c}\x{e}-\x{1f}\x{7f}]/u', $message)) return $fail(400, 'contactAPI.characters');
@@ -191,15 +189,13 @@ function handle(Request $request, Env $env): Response
 
     $de = translator('de');
     $t = $reply->t;
-    $artLabel = fn (\Closure $tr) => $extra['art'] !== '' ? ($extra['art'] === 'offen' ? $tr('mail.confirm.dateOpen') : $tr('preise.artName.' . $extra['art'])) : ($extra['paket'] !== '' && $extra['paket'] !== 'offen' ? 'Paket ' . $extra['paket'] : '');
     $extraLabels = $d['extraLabels'];
     $extrasFor = fn (\Closure $tr) => array_map(fn ($id) => isset($extraLabels[$id]) ? $tr($extraLabels[$id]) : strtoupper($id[0]) . substr($id, 1), $extraIds);
-    // Leere Drohnen-/Budgetfelder: dieselben Vorschläge wie im Formular, gekennzeichnet als Richtwert (Marc, 03.12.2026).
-    $art = in_array($extra['art'], $d['showArts'], true) ? $extra['art'] : null;
-    $dronesSuggested = $art !== null && $extra['drohnen'] === '';
-    $drones = $extra['drohnen'] !== '' ? $extra['drohnen'] : ($art !== null ? (string) art_min($art) : '');
-    $suggestedBudget = $art !== null && $extra['budget'] === '' ? show_budget($art, max((int) $drones, art_min($art)), $extraIds) : 0;
-    $budgetFor = fn (string $l) => $extra['budget'] !== '' ? $extra['budget'] : ($suggestedBudget ? money($suggestedBudget, $l) : '');
+    // Ein leeres Drohnenfeld zeigt das Formular mit dem Platzhalter 200; die Mails nennen denselben Wert als Richtwert, bei
+    // alten Formularen die Zahl des früheren Pakets. Dazu der Ab-Preis wie im Formular (from_price, price-model.mjs).
+    $dronesSuggested = $extra['drohnen'] === '';
+    $drones = $extra['drohnen'] !== '' ? $extra['drohnen'] : (string) package_drones($extra['paket'] !== '' ? $extra['paket'] : (ART_PACKAGE[$extra['art']] ?? ''));
+    $from = from_price((int) $drones);
     $siteOrigin = $request->origin();
     $host = substr($siteOrigin, strpos($siteOrigin, '://') + 3);
     $now = ($env->now)();
@@ -207,9 +203,9 @@ function handle(Request $request, Env $env): Response
     // Reihenfolge der Schlüssel wie im Objekt der Pages Function (die signierten Daten sind JSON-Text).
     $teamInput = [
         'occasion' => $extra['anlass'] !== '' ? occasion_label($extra['anlass'], 'de') : '', 'date' => $extra['datum'], 'dateOpen' => $extra['datum-offen'] !== '',
-        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'budgetSuggested' => (bool) $suggestedBudget,
-        'budget' => $budgetFor('de'), 'name' => $name, 'email' => $email, 'message' => $message, 'site' => site_name($env), 'locale' => $reply->locale,
-        'page' => $pagePath !== '' ? $host . $pagePath : '', 'ref' => $extra['ref'], 'art' => $artLabel($de), 'extras' => $extrasFor($de),
+        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, 'de'),
+        'budget' => $extra['budget'], 'name' => $name, 'email' => $email, 'message' => $message, 'site' => site_name($env), 'locale' => $reply->locale,
+        'page' => $pagePath !== '' ? $host . $pagePath : '', 'ref' => $extra['ref'], 'extras' => $extrasFor($de),
         'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
         'attachments' => array_map(fn ($f) => $f['name'], $attachment), 'receivedAt' => $receivedAt,
     ];
@@ -217,9 +213,9 @@ function handle(Request $request, Env $env): Response
     // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
     $confirmation = confirmation_mail([
         'occasion' => $extra['anlass'] !== '' ? occasion_label($extra['anlass'], $reply->locale) : '', 'date' => $extra['datum'], 'dateOpen' => $extra['datum-offen'] !== '',
-        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'budgetSuggested' => (bool) $suggestedBudget,
-        'budget' => $budgetFor($reply->locale), 'name' => $name, 'email' => $email, 'message' => $message, 'locale' => $reply->locale, 'origin' => $siteOrigin, 'contact' => $d['contact'],
-        'art' => $artLabel($t), 'extras' => $extrasFor($t), 'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
+        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, $reply->locale),
+        'budget' => $extra['budget'], 'name' => $name, 'email' => $email, 'message' => $message, 'locale' => $reply->locale, 'origin' => $siteOrigin, 'contact' => $d['contact'],
+        'extras' => $extrasFor($t), 'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
         'attachments' => $attachment ? uploaded_logo_name($form) : [],
     ], $t);
     $images = mail_images($env, array_values(array_unique([...$team['images'], ...$confirmation['images']])));

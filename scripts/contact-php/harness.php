@@ -29,6 +29,11 @@ if ($job['op'] === 'smtp') {
     }
     exit;
 }
+if ($job['op'] === 'map') {
+    // Eine Hilfsfunktion über viele Argumentlisten (ein PHP-Aufruf statt hunderter)
+    echo js_json(array_map(fn ($args) => ('FlyingStars\\Contact\\' . $job['fn'])(...$args), $job['args']));
+    exit;
+}
 if ($job['op'] === 'eval') {
     // Einzelne Hilfsfunktionen (Daten, Formate) mit JSON-Argumenten
     echo js_json(('FlyingStars\\Contact\\' . $job['fn'])(...$job['args']));

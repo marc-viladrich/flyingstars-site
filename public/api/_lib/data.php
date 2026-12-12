@@ -61,19 +61,21 @@ function money(int $amount, string $locale): string
     return $locale === 'de' ? "$number €" : ($locale === 'en' ? "€$number" : "€ $number");
 }
 
-/** showBudget(art, drones, extras) aus src/content/show-packages.ts über die erzeugte Tabelle. */
-function show_budget(string $art, int $drones, array $extras): int
+/** fromPrice(drones) aus src/content/price-model.mjs (Design-Stufe Freie Hand): Listenpreis abzüglich des höchstmöglichen
+ *  Rabatts, abgerundet auf volle `rounding` €. Ganzzahlig wie in JavaScript; Wächter: scripts/contact-php.test.mjs. */
+function from_price(int $drones): int
 {
-    $b = data()['budget'];
-    $n = max(min($b['max'], max($b['min'], (int) round($drones / $b['step']) * $b['step'])), $b['artMin'][$art]);
-    $mask = 0;
-    foreach ($b['extras'] as $i => $id) if (in_array($id, $extras, true)) $mask |= 1 << $i;
-    return $b['table'][$art][(string) $mask][intdiv($n - $b['min'], $b['step'])];
+    $p = data()['price'];
+    $n = min($p['max'], max($p['min'], $drones));
+    $list = $p['base'] + ($n - $p['baseDrones']) * $p['perDrone'];
+    return intdiv($list * (100 - $p['maxDiscount']), 100 * $p['rounding']) * $p['rounding'];
 }
 
-function art_min(string $art): int
+/** dronesForPackage(name) für alte Paket-Links, sonst der Startwert des Formulars (Platzhalter 200). */
+function package_drones(string $name): int
 {
-    return data()['budget']['artMin'][$art];
+    $p = data()['price'];
+    return $p['packageDrones'][$name] ?? $p['start'];
 }
 
 /** Intl.DateTimeFormat über die erzeugte Teilefolge (formatToParts), ohne intl-Erweiterung. */

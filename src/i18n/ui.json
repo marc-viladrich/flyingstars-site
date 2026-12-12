@@ -689,11 +689,6 @@
     "en": "3D in motion",
     "nl": "3D in beweging"
   },
-  "contactform.notSureYet": {
-    "de": "Weiß ich noch nicht",
-    "en": "Not sure yet",
-    "nl": "Dat weten we nog niet"
-  },
   "contactform.1YourShow": {
     "de": "1. Eure Show",
     "en": "1. Your show",
@@ -748,11 +743,6 @@
     "de": "Welches Paket?",
     "en": "Which package?",
     "nl": "Welk pakket?"
-  },
-  "contactform.drones": {
-    "de": "Anzahl Drohnen",
-    "en": "Number of drones",
-    "nl": "Aantal drones"
   },
   "contactform.dronesRange": {
     "de": "Bitte eine Zahl zwischen {min} und {max} angeben.",
@@ -6031,11 +6021,6 @@
     "en": "A {art} needs at least {n} drones.",
     "nl": "Een {art} heeft minstens {n} drones nodig."
   },
-  "contactform.artRequired": {
-    "de": "Bitte wählt eine Art der Show, gern auch „Weiß ich noch nicht“.",
-    "en": "Please choose a type of show, or “Not sure yet”.",
-    "nl": "Kies een soort show, of „Dat weten we nog niet“."
-  },
   "contactform.guidePrice": {
     "de": "Richtpreis für eine {art} mit {n} Drohnen: {price} netto, zzgl. Anfahrt.",
     "en": "Guide price for a {art} with {n} drones: {price} net, plus travel.",
@@ -6050,11 +6035,6 @@
     "de": "Inklusive {price} Aufpreis für die Schweiz.",
     "en": "Including a {price} surcharge for Switzerland.",
     "nl": "Inclusief {price} toeslag voor Zwitserland."
-  },
-  "contactform.guidePriceFilmIncluded": {
-    "de": "Foto- & Videomaterial ist bei 3D+ inklusive.",
-    "en": "Photo & video footage is included with 3D+.",
-    "nl": "Foto- en videomateriaal is inbegrepen bij 3D+."
   },
   "contactform.guidePriceSameUpTo": {
     "de": "Derselbe Preis gilt bis {n} Drohnen.",
@@ -6643,5 +6623,40 @@
     "de": "ab {price} netto, ab „Gemeinsam“ inklusive",
     "en": "from {price} excl. VAT, included from “Together”",
     "nl": "vanaf {price} excl. btw, vanaf ‘Samen’ inbegrepen"
+  },
+  "contactform.dronesQuestion": {
+    "de": "Wie viele Drohnen möchtet ihr?",
+    "en": "How many drones would you like?",
+    "nl": "Hoeveel drones willen jullie?"
+  },
+  "contactform.dronesMin": {
+    "de": "Eine Show beginnt bei {n} Drohnen.",
+    "en": "A show starts at {n} drones.",
+    "nl": "Een show begint bij {n} drones."
+  },
+  "contactform.dateDiscount": {
+    "de": "Für dieses Datum gibt es {percent} Rabatt ({list}).",
+    "en": "This date comes with a {percent} discount ({list}).",
+    "nl": "Voor deze datum krijgen jullie {percent} korting ({list})."
+  },
+  "contactform.discountEarly": {
+    "de": "Frühbucher",
+    "en": "early booking",
+    "nl": "vroegboeking"
+  },
+  "contactform.discountWinter": {
+    "de": "Winter",
+    "en": "winter",
+    "nl": "winter"
+  },
+  "contactform.discountWeekday": {
+    "de": "Mo–Do",
+    "en": "Mon–Thu",
+    "nl": "ma–do"
+  },
+  "mail.confirm.fromPrice": {
+    "de": "ab {price} netto zzgl. Anfahrt",
+    "en": "from {price} excl. VAT, plus travel",
+    "nl": "vanaf {price} excl. btw, plus reiskosten"
   }
 }

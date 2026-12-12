@@ -238,12 +238,13 @@ test('Herkunftsantwort mit signierten Anfragedaten: vollständige Team-Mail im V
   const signed = { ...env, CONTACT_SIGNING_KEY: 'test-schluessel' };
   const calls = [];
   const send = async (config, site, mail) => calls.push(mail);
-  const first = await post(request({ ref: 'a1b2c3d4e5f6', art: '3d', message: 'Bitte mit Feuerwerk-Optik' }), signed, send);
+  const first = await post(request({ ref: 'a1b2c3d4e5f6', message: 'Bitte mit Feuerwerk-Optik' }), signed, send);
   const { followUp } = await first.json();
   assert.ok(followUp && followUp.data && followUp.at && followUp.sig, 'Antwort enthält signierte Daten');
-  assert.match(calls[0].text, /^Show: 3D Show · 200 Drohnen \(Richtwert\)$/m, 'leere Drohnenzahl als Vorschlag');
-  assert.match(calls[0].text, /^Budget: .+ \(Richtwert\)$/m, 'leeres Budget als Richtpreis');
-  assert.match(calls[1].text, /\(Richtwert\)/, 'Richtpreis auch in der Bestätigung');
+  // Preismodell 2027: leere Drohnenzahl = Platzhalter 200 als Richtwert, dazu der Ab-Preis; ein leeres Budget bleibt leer
+  assert.match(calls[0].text, /^Show: 200 Drohnen \(Richtwert\) · ab 13\.400 €$/m, 'leere Drohnenzahl als Vorschlag mit Ab-Preis');
+  assert.doesNotMatch(calls[0].text, /^Budget:/m, 'kein erfundenes Budget');
+  assert.match(calls[1].text, /200 Drohnen \(Richtwert\) · ab 13\.400 € netto zzgl\. Anfahrt/, 'Drohnenzahl und Ab-Preis auch in der Bestätigung');
   const answer = (values) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', quelle: 'andere', 'quelle-text': 'Messe Essen', ref: 'a1b2c3d4e5f6', ...values }), headers: { accept: 'application/json' } });
   const fields = { anfrage: followUp.data, 'anfrage-zeit': followUp.at, 'anfrage-sig': followUp.sig };
   await post(answer(fields), signed, send);

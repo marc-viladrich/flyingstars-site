@@ -24,6 +24,7 @@ import { FORM_OCCASION, HIMMEL_MOTIFS, occasionMotif } from './anlass-motiv.js';
 import { LED_CLIP, LED_FACE_T } from './led-display.js';
 import { ORB_SHAPES, orbView, ORB_STILL_T } from '../orb-shapes.js';
 import PACKAGES from '../../content/show-packages.json';
+import { packageForDrones } from '../../content/show-packages';
 
 type Orb = keyof typeof ORB_SHAPES;
 /** orb: Figur eines Pakets (Ring, Kugel, Torus) mit n Punkten in seiner Farbe; led: „Weiß ich noch nicht“, das LED-Display
@@ -432,12 +433,12 @@ class Himmel {
         const win = host.querySelector<HTMLElement>(':scope > .hm-own-form');
         if (!win) { console.warn('Himmel: Formular ohne Himmelsfenster', def.sel); continue; }
         slot.own = win;
-        // Wer 3D+ ansteuert, wählt es oft gleich: die Folge (Engine des Konfigurators) schon beim Zeigen oder Fokus laden
+        // Wer viele Drohnen eintippt, landet oft bei der großen Figur: die Folge (Engine des Konfigurators) schon beim Tippen laden
         const ahead = (e: Event) => {
-          const v = (e.target as HTMLElement).closest('label')?.querySelector<HTMLInputElement>('input[name="art"]')?.value;
-          if (v === 'story') this.formFolge(slot, 'form'); else if (v === 'offen') this.formFolge(slot, 'led');
+          const el = e.target as HTMLInputElement;
+          if (el.name === 'drohnen' && packageForDrones(Number(el.value || el.placeholder)) === 'ODYSSEY') this.formFolge(slot, 'form');
         };
-        host.addEventListener('pointerover', ahead, { passive: true }); host.addEventListener('focusin', ahead);
+        host.addEventListener('input', ahead, { passive: true }); host.addEventListener('focusin', ahead);
       }
       else if (!def.deskOnly) { slot.own = this.own('head'); (host.querySelector(HEAD) ?? host).prepend(slot.own); }
       this.slots.push(slot);
@@ -1023,24 +1024,23 @@ const packs: React = (slot, on) => {
 
 const clean = (v: string, max = 24) => v.replace(/[^\p{L}\p{N} .&-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-/** Formular: Anlass → Motiv, Ort → der Name am Himmel, Datum → Datum und Countdown, Art der Show → ihre Figur, Absenden → Dank.
+/** Formular: Anlass → Motiv, Ort → der Name am Himmel, Datum → Datum und Countdown, Drohnenzahl → ihre Figur, Absenden → Dank.
  *  Die letzte Eingabe bestimmt das Bild; Ort und Datum gehen vor, solange sie stehen (wer tippt, sieht sein Wort). */
 const form: React = (slot, on) => {
   const f = slot.host as HTMLFormElement;
-  // Art der Show → Drohnenzahl am Himmel (2D 100, 3D 200, 3D+ 300; 02.12. statt des Pakets)
-  const count = () => ({ '2d': 100, '3d': 200, story: 300 } as Record<string, number>)[(f.querySelector<HTMLInputElement>('input[name="art"]:checked')?.value ?? '')] ?? 200;
+  // Preismodell 2027 (12.12.2026): die Drohnenzahl im Formular (Wert, sonst der Platzhalter 200) statt der Art der Show
+  const dronesField = () => f.querySelector<HTMLInputElement>('input[name="drohnen"]');
+  const count = () => { const el = dronesField(), n = Number(el?.value || el?.placeholder); return Number.isFinite(n) && n > 0 ? n : 200; };
   // Ruhebild: das angehängte Logo, sonst EURE SHOW
   const rest = (): Spec => { const sky = logoSky(); return sky ? { logo: sky.at } : { text: SKY[lang()].start, count: START_COUNT }; };
-  let lastText = '', lastMotif: string | null = null, lastArt: Spec | null = null, after = '', t = 0, ort = '';
-  // Runde 6 des Formulars (Marc, 03.12.2026): Art der Show → die Figur ihres Pakets wie auf den Paketkarten (2D Ring, 3D
-  // Kugel, 3D+ Torus; Figur, Punktzahl und Farbe stehen am Feld, ContactForm.astro). „Weiß ich noch nicht“ → der Drachenkopf
-  // aus dem Konfigurator. Keine Beschriftung am Bild.
-  // Runde 7 (Marc, 03.12.2026): 3D+ → eine kleine Show-Folge statt nur des Torus (Roboter, Lichterbaum, Torus; folge.js)
-  const artSpec = (el: HTMLInputElement): Spec | null => {
-    if (el.value === 'offen') return { led: true }; // Runde 8: das LED-Display der Frühlingsshow statt des Drachenkopfs
-    if (el.value === 'story') return { story: true };
-    const { orb, orbN, orbColor } = el.dataset;
-    return orb && orb in ORB_SHAPES && orbN && orbColor ? { orb: orb as Orb, n: Math.min(N, Number(orbN)), color: orbColor.split(',').map(Number) } : null;
+  let lastText = '', lastMotif: string | null = null, lastArt: Spec | null = null, after = '', t = 0, ort = '', dt = 0;
+  // Drohnenzahl → die Figur ihres Bereichs wie im Konfigurator (bis 199 Ring, bis 299 Kugel, ab 300 die kleine Show-Folge mit
+  // Torus; Bereiche aus preview-policy.json). Keine Beschriftung am Bild.
+  const droneSpec = (n: number): Spec => {
+    const name = packageForDrones(n);
+    if (name === 'ODYSSEY') return { story: true };
+    const p = PACKAGES[name];
+    return { orb: p.orb as Orb, n: Math.min(N, Math.max(60, n)), color: p.color };
   };
   const word = (text: string): Spec => ({ text, count: Math.min(innerWidth < 700 ? 110 : N, Math.max(innerWidth < 700 ? 0 : count(), text.replace(/\s/g, '').length * 12)) });
   const show = () => {
@@ -1054,11 +1054,15 @@ const form: React = (slot, on) => {
     // Wer etwas eingibt, beendet den Auftakt sofort (beim Ort wartet das Bild sonst noch 520 ms auf die Eingabe)
     if ('seq' in slot.spec && slot.spec.once) on(rest());
     if (el.name === 'anlass') { lastMotif = FORM_OCCASION[el.value as keyof typeof FORM_OCCASION] ?? occasionMotif(el.closest('label')?.textContent ?? '') ?? 'stern'; lastText = ''; after = ''; lastArt = null; show(); }
-    else if (el.name === 'art') {
-      // Klick feuert input und change; die Umstellung 2D → 3D ab 400 Drohnen (contact.ts) meldet sich mit input
-      const next = el.checked ? artSpec(el) : null;
-      if (!next || (!lastText && lastArt && idOf(lastArt) === idOf(next))) return;
-      lastArt = next; lastText = ''; after = ''; show();
+    else if (el.name === 'drohnen') {
+      // Erst nach einer kurzen Tipp-Pause, sonst springt die Figur bei „3“ → „30“ → „300“ durch alle Bereiche
+      clearTimeout(dt);
+      dt = window.setTimeout(() => {
+        if (!el.value) return;
+        const next = droneSpec(count());
+        if (!lastText && lastArt && idOf(lastArt) === idOf(next)) return;
+        lastArt = next; lastText = ''; after = ''; show();
+      }, 420);
     }
     // Nur echte Änderungen: Das change-Ereignis beim Verlassen des Felds würde sonst ein danach gewähltes Datum überschreiben
     else if (el.name === 'ort' && el.value !== ort) { ort = el.value; clearTimeout(t); t = window.setTimeout(() => { lastText = clean(el.value, 18); after = ''; show(); }, 520); }

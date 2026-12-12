@@ -7,7 +7,7 @@ function request(fields) {
   for (const [key,value] of Object.entries(fields)) data.set(key,value);
   return new Request('https://example.test/api/contact',{method:'POST',headers:{Accept:'application/json'},body:data});
 }
-const details = {name:'Marc',email:'marc@example.test',anlass:'unternehmen',datum:'2026-12-01',ort:'Osnabrück',art:'3d',drohnen:'250',budget:'19.900 €',telefon:'01234'};
+const details = {name:'Marc',email:'marc@example.test',anlass:'unternehmen',datum:'2026-12-01',ort:'Osnabrück',drohnen:'250',budget:'19.900 €',telefon:'01234'};
 test('Unconfigured inquiry accepts reference fields and reports that nothing was sent',async()=>{
  const result=await onRequestPost({request:request(details),env:{}});
  assert.equal(result.status,200);assert.deepEqual(await result.json(),{ok:true,state:'not-configured'});
@@ -23,7 +23,7 @@ test('Every show detail reaches the transactional mail without changing the visi
  for (const value of [details.name, details.email, details.ort, details.drohnen, details.budget, details.telefon, 'Unser Produktlaunch']) assert.ok(mail.text.includes(value),`${value} fehlt in der Mail`);
  assert.match(mail.text, /^Anlass: Unternehmen$/m);
  assert.match(mail.text, /^Datum: Dienstag, 1\. Dezember 2026$/m);
- assert.match(mail.text, /^Show: 3D Show · 250 Drohnen$/m);
+ assert.match(mail.text, /^Show: 250 Drohnen · ab 16\.750 €$/m); // Preismodell 2027: Drohnenzahl und Ab-Preis
  assert.match(mail.text, /^Budget: 19\.900 €$/m);
 });
 test('Unsupported occasions and injected extra headers are rejected at the endpoint',async()=>{
