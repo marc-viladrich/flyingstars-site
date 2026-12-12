@@ -40,10 +40,14 @@
   .cfg-rate button[aria-pressed="true"] { color: var(--text); background: var(--line); }
   /* Runde 25b: der schnelle Knopf zählt 2× … 10× hoch; feste Breite, damit „10×“ die Leiste nicht verschiebt */
   .cfg-rate button[data-rate="2"] { min-width: 3.4em; font-variant-numeric: tabular-nums; }
-  /* Drohnenregler: Spur in den Paketfarben, Lücke zwischen den Bereichen leer */
-  .cfg-drones-head { display: flex; align-items: baseline; justify-content: space-between; }
-  .cfg-drones-head label { font-size: var(--text-control); color: var(--text); }
-  .cfg-drones-head output { font: 600 1.25rem/1 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
+  /* Preismodell 2027 (12.12.2026): die Drohnenzahl ist das größte Element der Bedienung (wie die Zahl im Logo-Schaufenster
+     und im Startseiten-Teaser), darunter der Ab-Preis und klein, wovon er abhängt; Regler und Skala folgen */
+  .cfg-drones { gap: 0; }
+  .cfg-count { margin: 0; }
+  .cfg-count b { display: block; font: 600 clamp(4rem, 6.4vw, 6rem)/0.9 var(--display); color: var(--amber); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .cfg-from { margin: var(--space-3) 0 0; font: 500 clamp(1.5rem, 2.2vw, 1.875rem)/1.05 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
+  .cfg-drones .cfg-meta { margin-top: var(--space-2); }
+  .cfg-drone-slider { margin-top: var(--space-4-5); }
   /* appearance: none am Element selbst (Runde 23): sonst zeichnet Chrome Spur und Knopf im System-Design (blauer Knopf,
      graue Ränder) und die eigenen Pseudo-Elemente greifen nur halb */
   .cfg-range { -webkit-appearance: none; appearance: none; width: 100%; height: 1.75rem; margin: 0; background: transparent; cursor: pointer; }
@@ -207,14 +211,10 @@
   .cfg-styles { --chips-gap: 0.375rem; --chip-height: 2.25rem; --chip-padding: 0 0.875rem; --chip-font-size: var(--text-sm); --chip-border: var(--line); --chip-selected-bg: transparent; --chip-selected-color: var(--text); }
   .cfg-styles[hidden] { display: none; }
   /* Paket, Preis, Dauer und Anfrage als eigene Fläche (Runde 11), im Stil der Karten der Site (--surface, --line) */
-  .cfg-sum { display: grid; gap: var(--space-4-5); margin-top: clamp(var(--space-1-5), 1vw, var(--space-4)); padding: clamp(var(--space-5), 1.8vw, var(--space-7)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-  .cfg-result { display: grid; gap: var(--space-2); }
-  .cfg-price { display: flex; align-items: baseline; gap: var(--space-3-5); flex-wrap: wrap; }
-  /* Paketname in seiner Paketfarbe wie überall (Marc, 02.11.2026); --pkg setzt das Skript bei jedem Wechsel */
-  .cfg-price b, .cfg-bar b { color: var(--pkg, var(--pkg0)); transition: color var(--dur-standard) var(--ease-default); }
-  .cfg-price b { font: 600 clamp(1.5rem, 2.2vw, 1.875rem)/1 var(--display); letter-spacing: 0.02em; }
-  .cfg-price span { font: 500 clamp(1.5rem, 2.2vw, 1.875rem)/1 var(--display); color: var(--text); }
-  .cfg-meta { margin: 0; font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+  /* Anfrage: Knopf und Hinweis zu den Beispielmotiven; Zahl und Preis stehen seit dem Preismodell 2027 am Regler */
+  .cfg-sum { display: grid; gap: var(--space-3-5); }
+  .cfg-bar b { color: var(--text); }
+  .cfg-meta { margin: 0; font-size: var(--text-label); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
   .cfg-cta { justify-self: start; }
   .cfg-note { margin: 0; font-size: var(--text-label); color: var(--faint); line-height: 1.5; text-wrap: pretty; }
   .cfg-bar { display: none; }
@@ -225,8 +225,10 @@
     .cfg-h { font-size: clamp(1.625rem, 2.2vw, 2.125rem); }
     .cfg-text, .cfg-upload { min-height: 2.375rem; }
     .cfg-block > label, .cfg-block legend { margin-bottom: var(--space-0-5); }
-    .cfg-pkgs label > span { min-height: 2.875rem; padding: var(--space-1-5); }
-    .cfg-sum { margin-top: var(--space-0-5); padding: var(--space-4) var(--space-4-5); gap: var(--space-3); }
+    .cfg-count b { font-size: clamp(3.5rem, 5.2vw, 4.75rem); }
+    .cfg-from { margin-top: var(--space-2); }
+    .cfg-drone-slider { margin-top: var(--space-3); }
+    .cfg-sum { gap: var(--space-3); }
   }
   @media (--nav-collapsed) {
     /* Runde 25 (Marc: „ein Ticken weniger Padding nach oben“): der Sprung auf #konfigurator scrollt nach unten, die Kopfzeile
@@ -283,7 +285,7 @@
 
 /* Anlass „Logo“ = Logo-Schaufenster (08.12.2026). Die Show-Bedienung tritt zurück (Anlass, Art, Drohnenregler, eigener
    Text, Upgrades, Preis, Abspielleiste); links stehen nur Zahl, Name, Filter, Namen und die Karte fürs eigene Logo */
-.cfg.is-logomode :is(.cfg-caption, .cfg-occasion, .cfg-player, .cfg-locks, .cfg-toast, .cfg-art, .cfg-drones, .cfg-own-wrap, .cfg-upgrades, .cfg-sum, .cfg-always), .cfg.is-logomode .cfg-bar { display: none; }
+.cfg.is-logomode :is(.cfg-caption, .cfg-occasion, .cfg-player, .cfg-locks, .cfg-toast, .cfg-drones, .cfg-own-wrap, .cfg-sum, .cfg-always), .cfg.is-logomode .cfg-bar { display: none; }
 .cfg-back { justify-self: start; min-height: 2.25rem; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-sm)/1 var(--body); cursor: pointer; }
 .cfg-back:hover { color: var(--text); }
 .cfg-occ-logo span { position: relative; }
@@ -294,17 +296,11 @@
 .cfg-seg { --chip-height: 2rem; --chip-padding: 0 var(--space-3); --chip-font-size: var(--text-sm); --chips-gap: var(--space-1-5); }
 .cfg-drone-slider { position: relative; }
 .cfg-drone-slider .cfg-range { display: block; }
-/* Runde 28: „Passendes Paket für N Drohnen“ über dem Paketnamen, als Beschriftung des Werts (keine Eyebrow) */
-.cfg-pkg-label { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.3; }
-.cfg-pkg-label[hidden] { display: none; }
 /* Preisseite nach Moritz (17.11.2026): keine Paketwahl, der Regler ohne Paketfarben. Die Spur füllt sich neutral bis zum
    Griff (--fill setzt show-configurator.js); im individuellen Paket trägt der Griff das Orange der Seite, aus einer
    Paketkarte heraus die Farbe dieses Pakets (--pkg) */
 .cfg-range-fill { --track: linear-gradient(90deg, var(--text) 0 var(--fill, 0%), transparent var(--fill, 0%)); }
-.cfg.is-individual { --pkg: var(--accent); }
-/* Upgrades: Mehrfachauswahl in der gemeinsamen Pill-Komponente, Preis als kleiner Zusatz in der Pill */
-.cfg-up { --chips-gap: var(--space-1-5); }
-.cfg-up span small { color: var(--faint); font-size: var(--text-xs); letter-spacing: 0.02em; }
+.cfg { --pkg: var(--accent); }
 /* Immer dabei: ruhige Liste mit Icons, zwei Spalten; kein Bedienelement */
 .cfg-always { gap: var(--space-2-5); }
 .cfg-always-h { margin: 0; font-size: var(--text-control); color: var(--text); }
@@ -313,45 +309,6 @@
 .cfg-always-list .ico { flex: none; }
 /* lange Wörter (NL „Aansprakelijkheidsverzekering“) trennen statt die Spalte zu sprengen */
 .cfg-always-list li > span { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
-
-/* ---------- Runde 5 (Marc, 18.11.2026) ---------- */
-/* Art der Show (Runde 6): dieselben Pills wie der Anlass (.chips-quiet); darunter je Art drei Häkchen. Die drei Listen
-   liegen in derselben Rasterzelle (Höhe der längsten), die gewählte blendet weich ein; visibility nimmt die anderen aus
-   dem Barrierefreiheitsbaum */
-.cfg-art-lists { display: grid; margin-top: var(--space-2); }
-.cfg-check-list { grid-area: 1 / 1; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); align-content: start; font-size: var(--text-sm); line-height: 1.3; color: var(--muted); opacity: 0; visibility: hidden; transform: translateY(0.25rem); transition: opacity var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default), visibility 0s var(--dur-standard); }
-.cfg-check-list li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.cfg-check-list .ico { flex: none; }
-.cfg-art:has(input[value="2d"]:checked) .cfg-check-list[data-art="2d"],
-.cfg-art:has(input[value="3d"]:checked) .cfg-check-list[data-art="3d"],
-.cfg-art:has(input[value="story"]:checked) .cfg-check-list[data-art="story"] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default), visibility 0s; }
-@media (prefers-reduced-motion: reduce) { .cfg-check-list { transform: none; } }
-
-/* Drohnenregler: unter der Mindestzahl der Show-Art ist die Spur gedämpft (dort bleibt der Griff nicht stehen) */
-.cfg-range-fill { --track: linear-gradient(90deg, rgb(var(--rgb-text) / 0.28) 0 var(--floor, 0%), var(--text) var(--floor, 0%) var(--fill, 0%), transparent var(--fill, 0%)); }
-.cfg-ticks-row { position: relative; }
-.cfg-ticks { transition: opacity var(--dur-standard) var(--ease-default); }
-.cfg-floor-note { position: absolute; left: 0; right: 0; top: calc(-1 * var(--space-1)); margin: 0; font-size: var(--text-xs); line-height: 1.2; color: var(--accent); opacity: 0; transform: translateY(0.125rem); transition: opacity var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default); pointer-events: none; }
-.cfg-ticks-row.is-note .cfg-ticks { opacity: 0; }
-.cfg-ticks-row.is-note .cfg-floor-note { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .cfg-floor-note { transform: none; } }
-
-/* Upgrades eingeklappt (Marc, Runde 5/6): eine Beschriftung wie die übrigen Felder mit Zahl der gewählten Upgrades und
-   Pfeil, ohne Linien; der Inhalt klappt weich auf (grid-template-rows 0fr → 1fr, Safari ab 16), geschlossen ist er inert */
-.cfg-upgrades { gap: 0; }
-.cfg-up-toggle { display: inline-flex; align-items: baseline; gap: var(--space-1-5); justify-self: start; margin: 0 0 var(--space-1-5); padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--text-control); cursor: pointer; }
-.cfg-up-count { color: var(--faint); font-size: var(--text-label); transition: color var(--dur-standard) var(--ease-default); }
-.cfg-up-count.is-set { color: var(--accent); }
-.cfg-up-chev { flex: none; align-self: center; width: 1rem; height: 1rem; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur-standard) var(--ease-default), stroke var(--dur-standard) var(--ease-default); }
-.cfg-up-toggle[aria-expanded="true"] .cfg-up-chev { transform: rotate(180deg); }
-.cfg-up-toggle:hover .cfg-up-chev { stroke: var(--text); }
-.cfg-up-toggle:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: 0.125rem; border-radius: var(--radius-6); }
-.cfg-up-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-enter) var(--ease-glide); }
-.cfg-up-toggle[aria-expanded="true"] + .cfg-up-body { grid-template-rows: 1fr; }
-.cfg-up-inner { min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--dur-standard) var(--ease-default); }
-.cfg-up-toggle[aria-expanded="true"] + .cfg-up-body .cfg-up-inner { opacity: 1; }
-.cfg-up-set { margin: 0; padding: var(--space-1) 0 0; border: 0; min-width: 0; }
-@media (prefers-reduced-motion: reduce) { .cfg-up-body, .cfg-up-inner, .cfg-up-chev { transition: none; } }
 
 /* Variante has-head: der Konfigurator eröffnet die Seite mit Seitenkopf (Preisseite, Marc 18.11.2026: „open with the
    configurator“). Die Slots head/intro/facts liefert die Seite. Oberkante wie jede Seite: die Section ist erstes Kind von

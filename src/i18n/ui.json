@@ -280,14 +280,14 @@
     "nl": "Aanvragen"
   },
   "showconfigurator.theShowConfiguratorRequiresJavascriptFindOurPackagesAndPrices": {
-    "de": "Der Show-Konfigurator benötigt JavaScript. Die Pakete mit Preisen findet ihr unter",
-    "en": "The show configurator requires JavaScript. Find our packages and prices under",
-    "nl": "De showconfigurator heeft JavaScript nodig. Onze pakketten en prijzen staan onder"
+    "de": "Der Show-Konfigurator benötigt JavaScript. Wie sich der Preis zusammensetzt, steht unter",
+    "en": "The show configurator requires JavaScript. How the price is made up is explained under",
+    "nl": "De showconfigurator heeft JavaScript nodig. Hoe de prijs is opgebouwd, staat onder"
   },
   "showconfigurator.packages": {
-    "de": "Pakete",
-    "en": "Packages",
-    "nl": "Pakketten"
+    "de": "So setzt sich der Preis zusammen",
+    "en": "How the price is made up",
+    "nl": "Zo is de prijs opgebouwd"
   },
   "landinghero.playVideo": {
     "de": "Video abspielen",
@@ -6173,5 +6173,10 @@
   "logoShowcase.attached": {"de":"Kommt mit eurer Anfrage","en":"Sent with your enquiry","nl":"Gaat mee met jullie aanvraag"},
   "logoShowcase.remove": {"de":"Logo entfernen","en":"Remove logo","nl":"Logo verwijderen"},
   "logoShowcase.cta": {"de":"Show mit Logo anfragen","en":"Enquire about a logo show","nl":"Show met logo aanvragen"},
-  "logoShowcase.summaryLogo": {"de":"Eigenes Logo: mit der Anfrage geschickt","en":"Own logo: sent with the enquiry","nl":"Eigen logo: meegestuurd met de aanvraag"}
+  "logoShowcase.summaryLogo": {"de":"Eigenes Logo: mit der Anfrage geschickt","en":"Own logo: sent with the enquiry","nl":"Eigen logo: meegestuurd met de aanvraag"},
+  "showconfigurator.priceNote": {
+    "de": "abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt",
+    "en": "depends on lead time and show date · excl. VAT, plus travel",
+    "nl": "afhankelijk van voorbereidingstijd en showdatum · excl. btw, plus reiskosten"
+  }
 }
