@@ -309,11 +309,6 @@
     "en": "excluding VAT for {v0} drones, plus travel",
     "nl": "voor {v0} drones, exclusief btw en reiskosten"
   },
-  "landingprice.upToValueDronesValuePerValueAdditionalDrones": {
-    "de": "bis {v0} Drohnen: +{v1} € je {v2} weitere",
-    "en": "up to {v0} drones: +€{v1} per {v2} additional drones",
-    "nl": "tot {v0} drones: +€ {v1} per {v2} extra drones"
-  },
   "landingsite.planViewASafetyAreaOfAround100100Metres": {
     "de": "Schema von oben: Sicherheitsbereich von ca. 100 × 100 Metern, darin die Drohnenlinie und die Start- und Landefläche, das Publikum außerhalb mit Blick auf die Show. Nicht maßstäblich.",
     "en": "Plan view: a safety area of around 100 × 100 metres with the drone line and take-off and landing area inside. The audience stands outside, facing the show. Not to scale.",
@@ -4617,9 +4612,9 @@
     "nl": "Stel het pakket samen dat jullie *verhaal* vertelt"
   },
   "preise.heroText": {
-    "de": "Jede Show startet mit dem Basis-Paket: 100 Drohnen, Genehmigung, Show-Logistik, Team vor Ort und Design für {base} netto zzgl. Anfahrt. Jede weitere Drohne kostet {perDrone} netto. Wie eng ihr mitgestalten wollt, entscheidet ihr mit der Design-Stufe. Mit Rabatten nach Datum und Vorlauf ab {from}. Transparent, ohne Überraschungen.",
-    "en": "Every show starts with the base package: 100 drones, permits, show logistics, on-site crew and design for {base} excluding VAT, plus travel. Each additional drone costs {perDrone} excluding VAT. The design level decides how closely you want to shape the show with us. With discounts for date and lead time from {from}. Transparent, no surprises.",
-    "nl": "Elke show begint met het basispakket: 100 drones, vergunning, showlogistiek, team ter plaatse en ontwerp voor {base} excl. btw, plus reiskosten. Elke extra drone kost {perDrone} excl. btw. Hoe nauw jullie meedenken, bepalen jullie met het ontwerpniveau. Met kortingen voor datum en voorbereidingstijd vanaf {from}. Transparant, zonder verrassingen."
+    "de": "Jede Show startet mit dem Basis-Paket: 100 Drohnen, Genehmigung, Show-Logistik, Team vor Ort und Design für {base} netto zzgl. Anfahrt. Mehr Drohnen und eine engere Design-Stufe bauen darauf auf. Transparent, ohne Überraschungen.",
+    "en": "Every show starts with the base package: 100 drones, permits, show logistics, on-site crew and design for {base} excluding VAT, plus travel. More drones and a closer design level build on it. Transparent, no surprises.",
+    "nl": "Elke show begint met het basispakket: 100 drones, vergunning, showlogistiek, team ter plaatse en ontwerp voor {base} excl. btw, plus reiskosten. Meer drones en een nauwer ontwerpniveau bouwen daarop voort. Transparant, zonder verrassingen."
   },
   "preise.heroCta": {
     "de": "Baut eure Show",
@@ -4915,11 +4910,6 @@
     "de": "{art} ab {n} Drohnen",
     "en": "{art} from {n} drones",
     "nl": "{art} vanaf {n} drones"
-  },
-  "preise.art2dMax": {
-    "de": "Ab {n} Drohnen wird die Show 3D",
-    "en": "From {n} drones the show becomes 3D",
-    "nl": "Vanaf {n} drones wordt de show 3D"
   },
   "preise.summaryArt": {
     "de": "Art der Show: {art}",
@@ -6011,46 +6001,6 @@
   "cornerstone.feuerwerk.photoLettering": {"de": "Der Schriftzug PKE aus blauen Drohnen vor Wolken.", "en": "The letters PKE formed by blue drones against clouds.", "nl": "De letters PKE gevormd door blauwe drones tegen de wolken."},
   "cornerstone.feuerwerk.photoAnniversary": {"de": "Der Schriftzug „seit 1826“ aus weißen Drohnen in der Dämmerung.", "en": "The words “seit 1826” (since 1826) formed by white drones at dusk.", "nl": "De woorden ‘seit 1826’ (sinds 1826) gevormd door witte drones in de schemering."},
   "cornerstone.feuerwerk.photoAdsCaption": {"de": "Markenzeichen, Schriftzug und Jubiläum am Himmel.", "en": "A brand mark, lettering and an anniversary in the sky.", "nl": "Een merkteken, een woordmerk en een jubileum aan de hemel."},
-  "contactAPI.dronesForArt": {
-    "de": "Eine {art} braucht mindestens {n} Drohnen.",
-    "en": "A {art} needs at least {n} drones.",
-    "nl": "Een {art} heeft minstens {n} drones nodig."
-  },
-  "contactform.guidePrice": {
-    "de": "Richtpreis für eine {art} mit {n} Drohnen: {price} netto, zzgl. Anfahrt.",
-    "en": "Guide price for a {art} with {n} drones: {price} net, plus travel.",
-    "nl": "Richtprijs voor een {art} met {n} drones: {price} netto, exclusief reiskosten."
-  },
-  "contactform.guidePriceIncluded": {
-    "de": "Inklusive {price} für {name}.",
-    "en": "Including {price} for {name}.",
-    "nl": "Inclusief {price} voor {name}."
-  },
-  "contactform.guidePriceSwiss": {
-    "de": "Inklusive {price} Aufpreis für die Schweiz.",
-    "en": "Including a {price} surcharge for Switzerland.",
-    "nl": "Inclusief {price} toeslag voor Zwitserland."
-  },
-  "contactform.guidePriceSameUpTo": {
-    "de": "Derselbe Preis gilt bis {n} Drohnen.",
-    "en": "The same price applies up to {n} drones.",
-    "nl": "Dezelfde prijs geldt tot {n} drones."
-  },
-  "contactform.guidePriceIndoor": {
-    "de": "Indoor-Shows beginnen bei {price}.",
-    "en": "Indoor shows start at {price}.",
-    "nl": "Indoorshows beginnen bij {price}."
-  },
-  "contactform.guidePriceEffortList": {
-    "de": "Nach Aufwand dazu: {list}.",
-    "en": "Added based on scope: {list}.",
-    "nl": "Op basis van omvang erbij: {list}."
-  },
-  "contactform.dronesRaised": {
-    "de": "Eine {art} beginnt bei {n} Drohnen.",
-    "en": "A {art} starts at {n} drones.",
-    "nl": "Een {art} begint bij {n} drones."
-  },
   "contactform.dronesMax": {
     "de": "Mehr als {n} Drohnen? Schreibt es uns gern in die Nachricht. Bis dahin steht hier {n}.",
     "en": "More than {n} drones? Just tell us in your message. For now we've entered {n}.",
@@ -6160,14 +6110,14 @@
     "nl": "Droneshows vanaf {{price.from}} netto ✓ Transparante prijs per drone en ontwerpniveau ✓ tot {{price.maxDiscount}} korting ☎︎ {{contact.phone.international}}"
   },
   "preise.factFrom": {
-    "de": "100 Drohnen, netto zzgl. Anfahrt",
-    "en": "100 drones, excl. VAT, plus travel",
-    "nl": "100 drones, excl. btw, plus reiskosten"
+    "de": "100 Drohnen, netto",
+    "en": "100 drones, excl. VAT",
+    "nl": "100 drones, excl. btw"
   },
   "preise.factPerDrone": {
-    "de": "je weitere Drohne, netto",
-    "en": "per additional drone, excl. VAT",
-    "nl": "per extra drone, excl. btw"
+    "de": "je weitere Drohne",
+    "en": "per additional drone",
+    "nl": "per extra drone"
   },
   "preise.factDiscountValue": {
     "de": "bis {percent}",

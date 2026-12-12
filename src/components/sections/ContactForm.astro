@@ -8,6 +8,7 @@ import { forPath } from '../../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
 import { DRONES_MIN, DRONES_MAX, DRONES_START, fromPrice } from '../../content/price-model.mjs';
 import { startingPrice } from '../../lib/price.mjs';
+import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
 import { getPackageDetails } from '../../content/package-details';
 const { EXTRAS } = getPackageDetails(forPath(Astro.url.pathname).locale);
 // Anfrage wie in der Designsprache-Probe (Studie 8): Headline oben bündig mit dem Formular, darunter Satz, Gesichter
@@ -29,6 +30,7 @@ const pageOccasion = occasionForPath(Astro.url.pathname, forPath(Astro.url.pathn
 // steht der Ab-Preis zur Zahl (ohne JavaScript für den Platzhalter 200), src/scripts/contact.ts rechnet ihn beim Tippen mit
 // derselben Funktion wie Konfigurator und Preisseite (price-model.mjs). Budget bleibt freiwillig.
 const locale = forPath(Astro.url.pathname).locale;
+const numberTag = localeFormat(locale);
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
 ---
 <section aria-labelledby="anfrage-h" class="section alt" id="anfrage">
@@ -50,7 +52,7 @@ const locale = forPath(Astro.url.pathname).locale;
           <div class="field">
             <label class="lbl" for="f-drohnen">{t('contactform.dronesQuestion')}</label>
             <div class="drones-row">
-              <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} max={DRONES_MAX} step="1" placeholder={String(DRONES_START)} aria-describedby="f-drohnen-price f-drohnen-hint f-drohnen-note" data-msg={t('contactform.dronesRange', { min: DRONES_MIN, max: DRONES_MAX })} />
+              <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} max={DRONES_MAX} step="1" placeholder={String(DRONES_START)} aria-describedby="f-drohnen-price f-drohnen-hint f-drohnen-note" data-msg={t('contactform.dronesRange', { min: formatNumber(DRONES_MIN, numberTag), max: formatNumber(DRONES_MAX, numberTag) })} />
               <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b></p>
             </div>
             <span class="hint" id="f-drohnen-hint">{t('showconfigurator.priceNote')}</span>

@@ -51,7 +51,9 @@ const facts = [
   { value: `+${money(PRICE_MODEL.perDrone, locale)}`, label: t('preise.factPerDrone') },
   { value: t('preise.factDiscountValue', { percent: pct(max) }), label: t('preise.factDiscount') },
 ];
-const heroText = t('preise.heroText', { base: money(PRICE_MODEL.base.price, locale), perDrone: money(PRICE_MODEL.perDrone, locale), from: money(fromPrice(PRICE_MODEL.base.drones), locale) });
+// Einleitung bleibt bei drei Zeilen (1280 px): Preis je weitere Drohne und Ab-Preis stehen in den Eckdaten daneben; sonst
+// rutscht die Bühne auf Laptops (1280 × 720) unter den Fensterrand
+const heroText = t('preise.heroText', { base: money(PRICE_MODEL.base.price, locale) });
 const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3', { early: pct(early.percent), winter: pct(winter.percent), weekday: pct(weekday.percent), max: pct(max) })]].map(([icon, text]) => ({ icon, text }));
 ---
 <Base title={t('preise.metaTitle')} description={t('preise.metaDescription')}>

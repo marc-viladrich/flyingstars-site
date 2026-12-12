@@ -4,7 +4,7 @@ import {parseInquiry} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
-import { localizedHref, localeFromPath } from '../i18n/routing.mjs';
+import { localizedHref, localeFromPath, formatNumber, localeFormat } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
 import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, fromPrice, discountsFor, dronesForPackage } from '../content/price-model.mjs';
 import { percent } from '../content/offer-core.mjs';
@@ -97,8 +97,9 @@ if (form) {
     if (n === undefined) { syncPrice(); return; }
     const next = Math.min(DRONES_MAX, Math.max(DRONES_MIN, n));
     if (next !== n || String(n) !== dronesInput.value) dronesInput.value = String(next);
-    if (next > n) note(t('contactform.dronesMin', { n: next }));
-    else if (next < n) note(t('contactform.dronesMax', { n: next }));
+    const shown = formatNumber(next, localeFormat(locale)); // 1.000 statt 1000
+    if (next > n) note(t('contactform.dronesMin', { n: shown }));
+    else if (next < n) note(t('contactform.dronesMax', { n: shown }));
     setFieldError(form, 'drohnen', '');
     syncPrice();
   };

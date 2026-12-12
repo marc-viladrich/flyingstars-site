@@ -51,11 +51,6 @@
    "en": "Invalid drone count.",
    "nl": "Ongeldig aantal drones."
   },
-  "contactAPI.dronesForArt": {
-   "de": "Eine {art} braucht mindestens {n} Drohnen.",
-   "en": "A {art} needs at least {n} drones.",
-   "nl": "Een {art} heeft minstens {n} drones nodig."
-  },
   "contactAPI.email": {
    "de": "E-Mail-Adresse ungültig.",
    "en": "Invalid email address.",
