@@ -974,15 +974,20 @@
     "en": "Please enter at least {min} drones.",
     "nl": "Vul minimaal {min} drones in."
   },
+  "contactform.extraTip.express": {
+    "de": "Aufpreis nach Aufwand · im Festpreis-Angebot",
+    "en": "Surcharge based on scope · in your fixed-price offer",
+    "nl": "Toeslag naar werkzaamheden · in de vaste-prijsofferte"
+  },
+  "contactform.extraTip.international": {
+    "de": "Reise & Genehmigung nach Aufwand",
+    "en": "Travel & permits based on scope",
+    "nl": "Reis & vergunningen naar werkzaamheden"
+  },
   "contactform.extras": {
     "de": "Extras",
     "en": "Extras",
     "nl": "Extra's"
-  },
-  "contactform.extrasNote": {
-    "de": "inkl. {extras}",
-    "en": "incl. {extras}",
-    "nl": "incl. {extras}"
   },
   "contactform.forACallBackIfYouDLike": {
     "de": "Für einen Rückruf, wenn ihr mögt",
@@ -1088,6 +1093,11 @@
     "de": "Noch unsicher?",
     "en": "Still unsure?",
     "nl": "Nog twijfels?"
+  },
+  "contactform.variableExtras": {
+    "de": "* zzgl. {extras} (nach Aufwand)",
+    "en": "* plus {extras} (based on scope)",
+    "nl": "* excl. {extras} (naar werkzaamheden)"
   },
   "contactform.whatSTheOccasion": {
     "de": "Wofür ist die Show?",
@@ -3374,40 +3384,40 @@
     "en": "Early booking: book at least {months} months before the show",
     "nl": "Vroegboeken: minstens {months} maanden voor de show boeken"
   },
-  "preise.discount.earlyToggle": {
-    "de": "Frühbucher: mind. {months} Monate vorher",
-    "en": "Early bird: at least {months} months ahead",
-    "nl": "Vroegboek: min. {months} maanden vooraf"
-  },
   "preise.discount.max": {
     "de": "Zusammen höchstens {percent}.",
     "en": "Together at most {percent}.",
     "nl": "Samen maximaal {percent}."
   },
-  "preise.discount.seasonLegend": {
-    "de": "Zeitraum & Wochentag",
-    "en": "Season & weekday",
-    "nl": "Periode & weekdag"
+  "preise.discount.pick": {
+    "de": "Trifft etwas davon zu? Einfach antippen.",
+    "en": "Does any of this apply? Just tap it.",
+    "nl": "Is iets hiervan van toepassing? Tik het gewoon aan."
   },
-  "preise.discount.standard": {
-    "de": "Fr–So, April bis Oktober",
-    "en": "Fri–Sun, April to October",
-    "nl": "vr–zo, april tot oktober"
+  "preise.discount.toggle.early": {
+    "de": "Über {months} Monate Vorlauf",
+    "en": "More than {months} months ahead",
+    "nl": "Meer dan {months} maanden vooraf"
   },
-  "preise.discount.standardValue": {
-    "de": "Standard",
-    "en": "Standard",
-    "nl": "Standaard"
+  "preise.discount.toggle.weekday": {
+    "de": "Unter der Woche (Mo–Do)",
+    "en": "Weekday (Mon–Thu)",
+    "nl": "Doordeweeks (ma–do)"
   },
-  "preise.discount.weekday": {
-    "de": "Mo–Do, April bis Oktober",
-    "en": "Mon–Thu, April to October",
-    "nl": "ma–do, april tot oktober"
+  "preise.discount.toggle.weekdayHint": {
+    "de": "(April–Oktober)",
+    "en": "(April–October)",
+    "nl": "(april–oktober)"
   },
-  "preise.discount.winter": {
-    "de": "November bis März, ohne Silvester",
-    "en": "November to March, except New Year’s Eve",
-    "nl": "november tot maart, zonder oudejaarsavond"
+  "preise.discount.toggle.winter": {
+    "de": "Winter (Nov–März)",
+    "en": "Winter (Nov–Mar)",
+    "nl": "Winter (nov–mrt)"
+  },
+  "preise.discount.toggle.winterHint": {
+    "de": "(ohne Silvester)",
+    "en": "(excl. New Year’s Eve)",
+    "nl": "(excl. oud & nieuw)"
   },
   "preise.discountsHeadline": {
     "de": "Wann soll die Show sein?",
@@ -3430,9 +3440,9 @@
     "nl": "Actieve korting: −{percent}"
   },
   "preise.examples.discountCapped": {
-    "de": "Höchstrabatt −{percent} erreicht",
-    "en": "Maximum discount −{percent} reached",
-    "nl": "Maximale korting −{percent} bereikt"
+    "de": "−{percent} · Maximalrabatt",
+    "en": "−{percent} · Maximum discount",
+    "nl": "−{percent} · Maximale korting"
   },
   "preise.examples.discountNone": {
     "de": "Listenpreis ohne Rabatt",
@@ -5019,6 +5029,21 @@
     "en": "A tunnel of hearts, light flowing through",
     "nl": "Een tunnel van harten, licht stroomt door"
   },
+  "showConfigurator.adler.caption3d": {
+    "de": "Ein majestätischer 3D-Adler kreist mit weit gespannten Schwingen",
+    "en": "A majestic 3D eagle soars with wide-spread wings",
+    "nl": "Een majestueuze 3D-arend zweeft met wijd gespreide vleugels"
+  },
+  "showConfigurator.adler.captionStory": {
+    "de": "Der Adler gleitet herein, spannt seine Schwingen weit auf und kreist im goldenen Licht",
+    "en": "The eagle glides in, spreads its wings wide and circles in golden light",
+    "nl": "De arend glijdt binnen, spreidt zijn vleugels wijd en cirkelt in gouden licht"
+  },
+  "showConfigurator.adler.label": {
+    "de": "Goldadler",
+    "en": "Golden eagle",
+    "nl": "Steenarend"
+  },
   "showConfigurator.adventskranz.caption2d": {
     "de": "Ein Adventskranz, vier Kerzen brennen",
     "en": "An Advent wreath, four candles burning",
@@ -5049,6 +5074,21 @@
     "en": "Coat of arms",
     "nl": "Wapen"
   },
+  "showConfigurator.astronaut.caption3d": {
+    "de": "Ein 3D-Astronaut schwebt schwerelos mit goldenem Visier über dem Horizont",
+    "en": "A 3D astronaut floats weightlessly with a golden visor above the horizon",
+    "nl": "Een 3D-astronaut zweeft gewichtloos met gouden vizier boven de horizon"
+  },
+  "showConfigurator.astronaut.captionStory": {
+    "de": "Schwereloser Aufstieg vom Horizont, Spacewalk im Licht und Griff nach den Sternen",
+    "en": "Weightless ascent from the horizon, spacewalk in the sky and reaching for the stars",
+    "nl": "Gewichtloze opstijging vanaf de horizon, ruimtewandeling en grijpen naar de sterren"
+  },
+  "showConfigurator.astronaut.label": {
+    "de": "Astronaut",
+    "en": "Astronaut",
+    "nl": "Astronaut"
+  },
   "showConfigurator.bValueBFromValueDrones": {
     "de": "<b>{v0}</b> · ab {v1} Drohnen",
     "en": "<b>{v0}</b> · from {v1} drones",
@@ -5078,6 +5118,21 @@
     "de": "Buch",
     "en": "Book",
     "nl": "Boek"
+  },
+  "showConfigurator.buckelwal.caption3d": {
+    "de": "Ein monumentaler 3D-Buckelwal springt mit schimmernder Gischt aus dem Meer",
+    "en": "A monumental 3D humpback whale breaches from the ocean in shimmering spray",
+    "nl": "Een monumentale 3D-bultrug springt met glinsterende nevel uit de oceaan"
+  },
+  "showConfigurator.buckelwal.captionStory": {
+    "de": "Der Wal taucht auf, wölbt sich in vollem Sprung über das Wasser und gleitet majestätisch davon",
+    "en": "The whale surfaces, arches into a full breach over the ocean and glides majestically on",
+    "nl": "De walvis duikt op, buigt in volle sprong boven de zee en glijdt majestueus verder"
+  },
+  "showConfigurator.buckelwal.label": {
+    "de": "Buckelwal",
+    "en": "Humpback whale",
+    "nl": "Bultrug"
   },
   "showConfigurator.butterfly": {
     "de": "Schmetterling",
@@ -5273,6 +5328,21 @@
     "de": "Eisläuferpaar",
     "en": "Ice-skating couple",
     "nl": "IJsschaatspaar"
+  },
+  "showConfigurator.erde.caption3d": {
+    "de": "Die rotierende 3D-Erdkugel mit Kontinenten und leuchtenden Umlaufbahnen",
+    "en": "A rotating 3D Earth globe with glowing continents and orbital light arcs",
+    "nl": "Een draaiende 3D-aardbol met oplichtende continenten en lichtbanen"
+  },
+  "showConfigurator.erde.captionStory": {
+    "de": "Der blaue Planet entsteht, Kontinente leuchten auf und goldene Lichtbögen verbinden die Welt",
+    "en": "The blue planet forms, continents light up and golden arcs connect the world",
+    "nl": "De blauwe planeet ontstaat, continenten lichten op en gouden bogen verbinden de wereld"
+  },
+  "showConfigurator.erde.label": {
+    "de": "Erdkugel",
+    "en": "Planet Earth",
+    "nl": "Wereldbol"
   },
   "showConfigurator.eufahne.caption3d": {
     "de": "Wehende Europafahne in 3D mit zwölf goldenen Sternen",
@@ -5779,6 +5849,21 @@
     "en": "Leaping reindeer",
     "nl": "Springend rendier"
   },
+  "showConfigurator.riesenradgross.caption3d": {
+    "de": "Ein großes 3D-Riesenrad mit Doppelring, zwölf Gondeln und Lauflicht",
+    "en": "A grand 3D Ferris wheel with twin rims, twelve upright gondolas and chasing lights",
+    "nl": "Een groot 3D-reuzenrad met dubbele ring, twaalf gondels en looplicht"
+  },
+  "showConfigurator.riesenradgross.captionStory": {
+    "de": "Das Riesenrad erstrahlt, dreht sich ruhig mit aufrechten Gondeln und feiert im Lichtspiel",
+    "en": "The Ferris wheel lights up, turns smoothly with upright gondolas and bursts into light",
+    "nl": "Het reuzenrad licht op, draait rustig met rechte gondels en schittert in lichtgolven"
+  },
+  "showConfigurator.riesenradgross.label": {
+    "de": "Großes Riesenrad",
+    "en": "Grand Ferris wheel",
+    "nl": "Groot reuzenrad"
+  },
   "showConfigurator.rings": {
     "de": "Ringe",
     "en": "Rings",
@@ -5858,6 +5943,21 @@
     "de": "Schlitten",
     "en": "Sleigh",
     "nl": "Slee"
+  },
+  "showConfigurator.schloss.caption3d": {
+    "de": "Ein 3D-Märchenschloss mit schlanken Türmen, goldenem Tor und Sternenglanz",
+    "en": "A 3D fairytale castle with slender spires, golden archway and starlight",
+    "nl": "Een 3D-sprookjeskasteel met slanke torens, gouden poort en sterrenglans"
+  },
+  "showConfigurator.schloss.captionStory": {
+    "de": "Tor und Mauern erwachen, Türme wachsen in den Himmel und Sterne erblühen über dem Schloss",
+    "en": "Archway and walls awaken, spires rise into the sky and stars bloom above the castle",
+    "nl": "Poort en muren ontwaken, torens rijzen omhoog en sterren bloeien boven het kasteel"
+  },
+  "showConfigurator.schloss.label": {
+    "de": "Märchenschloss",
+    "en": "Fairytale castle",
+    "nl": "Sprookjeskasteel"
   },
   "showConfigurator.showclip.dino": {
     "de": "Dinosaurier",

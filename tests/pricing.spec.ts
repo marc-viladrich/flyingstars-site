@@ -64,32 +64,74 @@ test('Preisseite: eine Section „Was kostet eure Show?“ mit Formel, Design-Mi
   expect(errors).toEqual([]);
 });
 
-test('„Wann soll die Show sein?“: Rabatte anklicken, kombinieren, höchstens 15 %', async ({ page }) => {
+// Marc, 12.12.2026: „Ich will einfach nur was anklicken, was ich ohne weiteres Nachdenken beantworten kann“: drei
+// unabhängige Schalter, alle aus. Winter und Mo–Do schließen sich aus, Frühbucher kommt dazu, höchstens 15 %.
+const earlyLabel = t('preise.discount.toggle.early', { months: early.months });
+const winterLabel = t('preise.discount.toggle.winter'), weekdayLabel = t('preise.discount.toggle.weekday');
+test('„Wann soll die Show sein?“: drei Schalter ohne Pflichtwahl, Winter und Mo–Do schließen sich aus, höchstens 15 %', async ({ page }) => {
   await page.goto(pricing);
   const total = section(page).locator('.px-total');
+  const checkbox = (label: string) => option(page, label).locator('input[type=checkbox]');
+  // nichts vorausgewählt: kein „Standard“, Listenpreise
+  await expect(section(page).locator('.px-opts input[type=radio]')).toHaveCount(0);
+  await expect(section(page).locator('.px-opt')).toHaveCount(3);
+  for (const label of [earlyLabel, winterLabel, weekdayLabel]) await expect(checkbox(label)).not.toBeChecked();
+  await expect(option(page, winterLabel)).toContainText(t('preise.discount.toggle.winterHint'));
+  await expect(option(page, weekdayLabel)).toContainText(t('preise.discount.toggle.weekdayHint'));
+  await expect(option(page, earlyLabel)).toContainText(`−${pct(early.percent)}`);
+  await expect(total.locator('.px-total-v')).toHaveText(pct(0));
   await expect(total).toContainText(t('preise.examples.discountNone'));
-  await option(page, t('preise.discount.weekday')).click();
+  await expectTable(page, 'freie-hand', 0, 200);
+  // Mo–Do: −5 %
+  await option(page, weekdayLabel).click();
   await expect(total.locator('.px-total-v')).toHaveText(`−${pct(weekday.percent)}`);
   await expect(total).toContainText(t('preise.examples.discountActive', { percent: pct(weekday.percent) }));
   await expectTable(page, 'freie-hand', weekday.percent, 200);
-  // Frühbucher kommt dazu: 5 + 10 = 15 (Höchstrabatt)
-  await option(page, t('preise.discount.earlyToggle', { months: early.months })).click();
+  // Frühbucher dazu: 5 + 10 = 15, „Maximalrabatt“
+  await option(page, earlyLabel).click();
   await expect(total.locator('.px-total-v')).toHaveText(`−${pct(max)}`);
-  await expect(total).toContainText(t('preise.examples.discountCapped', { percent: pct(max) }));
+  await expect(total.locator('.px-total-l')).toHaveText(t('preise.examples.discountCapped', { percent: pct(max) }));
+  await expect(section(page).locator('.px')).toHaveClass(/is-capped/);
   await expectTable(page, 'freie-hand', max, 200);
-  // Winter + Frühbucher = 20, gedeckelt auf 15; Ab-Preis = höchster Rabatt
-  await option(page, t('preise.discount.winter')).click();
+  // Winter antippen: Mo–Do geht von selbst aus, weiter 15 %
+  await option(page, winterLabel).click();
+  await expect(checkbox(winterLabel)).toBeChecked();
+  await expect(checkbox(weekdayLabel)).not.toBeChecked();
   await expect(total.locator('.px-total-v')).toHaveText(`−${pct(max)}`);
   await section(page).locator('.px-tiers label').filter({ hasText: t('preise.tier.detail.name') }).click();
   await expectTable(page, 'detail', max, 200);
   await expect(rows(page).first().locator('.px-price')).toHaveText(money(fromPrice(100, 'detail'), 'de'));
   // Frühbucher wieder aus: nur Winter
-  await option(page, t('preise.discount.earlyToggle', { months: early.months })).click();
+  await option(page, earlyLabel).click();
   await expect(total.locator('.px-total-v')).toHaveText(`−${pct(winter.percent)}`);
+  await expect(section(page).locator('.px')).not.toHaveClass(/is-capped/);
   await expectTable(page, 'detail', winter.percent, 200);
-  // zurück auf Standard: Listenpreise
-  await option(page, t('preise.discount.standard')).click();
+  // Mo–Do antippen: Winter geht aus
+  await option(page, weekdayLabel).click();
+  await expect(checkbox(winterLabel)).not.toBeChecked();
+  await expect(total.locator('.px-total-v')).toHaveText(`−${pct(weekday.percent)}`);
+  // alles aus: wieder Listenpreise
+  await option(page, weekdayLabel).click();
+  await expect(total.locator('.px-total-v')).toHaveText(pct(0));
   await expectTable(page, 'detail', 0, 200);
+});
+
+test('Rabatt-Schalter passen auf schmale Handys (320 und 390 px), nichts scrollt seitlich', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(pricing);
+    await option(page, earlyLabel).click();
+    await option(page, winterLabel).click();
+    await expect(section(page).locator('.px-total-v')).toHaveText(`−${pct(max)}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width}`).toBeLessThanOrEqual(0);
+    const box = await section(page).locator('.px-disc').boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    for (const opt of await section(page).locator('.px-opt').all()) {
+      const b = (await opt.boundingBox())!;
+      expect(b.x + b.width, `${width}: Schalter in der Box`).toBeLessThanOrEqual(box!.x + box!.width + 0.5);
+    }
+  }
 });
 
 test('Drohnenzahl seitenweit: Konfigurator ↔ Preistabelle, eigene Zahl ersetzt die nächste Zeile', async ({ page }) => {
@@ -214,12 +256,22 @@ test.describe('ohne JavaScript', () => {
     await section(page).locator('.px-tiers label').filter({ hasText: t('preise.tier.gemeinsam.name') }).click();
     await visible('gemeinsam', 0);
     await expect(section(page).locator('.px-tier-desc span:visible')).toHaveText(t('preise.tier.gemeinsam.tag'));
-    await option(page, t('preise.discount.weekday')).click();
+    await option(page, weekdayLabel).click();
     await visible('gemeinsam', weekday.percent);
-    await option(page, t('preise.discount.earlyToggle', { months: early.months })).click();
+    await option(page, earlyLabel).click();
     await visible('gemeinsam', max);
-    await option(page, t('preise.discount.standard')).click();
+    await option(page, weekdayLabel).click();
     await visible('gemeinsam', early.percent);
+    await option(page, winterLabel).click();
+    await visible('gemeinsam', max);
+    await option(page, earlyLabel).click();
+    await visible('gemeinsam', winter.percent);
+    // ohne JavaScript können Winter und Mo–Do zugleich angekreuzt sein: es zählt der größere (Winter)
+    await option(page, weekdayLabel).click();
+    await visible('gemeinsam', winter.percent);
+    await option(page, winterLabel).click();
+    await option(page, weekdayLabel).click();
+    await visible('gemeinsam', 0);
     // die Anfrage bleibt erreichbar
     await expect(section(page).getByRole('link', { name: t('preise.examples.enquireSelection') })).toBeVisible();
   });

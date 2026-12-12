@@ -161,6 +161,13 @@ export const STUFE_EIGEN = {
   fussball3d: ['3D', '3D-Fußball aus Fünf- und Sechsecken im Stadion-Lichtring, ab 400'],
   metropole: ['3D', 'dreidimensionale Hafen-Skyline mit Schrägseilbrücke und Spiegelung, ab 1000'],
   weltenuhr: ['3D', 'astronomische 3D-Weltenuhr mit ineinandergreifenden Zahnrädern, ab 800'],
+  // 12.12.2026: SkyStage-inspirierte 500+-Showstopper
+  buckelwal: ['3D', 'springender 3D-Buckelwal mit geschwungenen Brustflossen und Gischt, ab 500'],
+  schloss: ['3D', '3D-Märchenschloss mit schlanken Türmen, goldenem Tor und Sternenglanz, ab 600'],
+  adler: ['3D', 'majestätischer 3D-Goldadler im Segelflug mit gefächerten Schwingen, ab 500'],
+  astronaut: ['3D', 'schwereloser 3D-Astronaut mit goldenem Visier über dem Horizont, ab 600'],
+  riesenradgross: ['3D', 'großes 3D-Riesenrad mit Doppelring und zwölf aufrechten Gondeln, ab 500'],
+  erde: ['3D', 'rotierende 3D-Erdkugel mit Kontinenten und leuchtenden Umlaufbahnen, ab 800'],
 };
 
 /** Katalogformationen, die schon im Katalog räumlich sind (kein Register-Eintrag, sie drehen sich als Formation). */

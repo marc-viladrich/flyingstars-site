@@ -49,6 +49,79 @@ test('Anfrage übernimmt Drohnenzahl aus einem Paketlink, zeigt den Ab-Preis, al
   await expect(page.getByLabel(t('contactform.yourName'))).toHaveValue('Marc Viladrich');
 });
 
+// Marc, 12.12.2026: Extras nach Aufwand dürfen nicht kostenlos wirken. „*“ am Preis, eine Fußnote darunter und ein kurzer
+// Hinweis direkt über dem gewählten Chip, der auf 320–390 px im Formular bleibt.
+test('Extras nach Aufwand: „*“ am Preis, Fußnote, Hinweis über dem Chip; kein seitliches Scrollen auf 320/390 px', async ({ page }) => {
+  test.setTimeout(90_000); // drei Breiten, einmal das Ausblenden nach 3,8 s abwarten
+  const form = page.locator('#inquiry-form');
+  const priceBox = form.locator('.drones-price'), star = form.locator('[data-drones-star]'), foot = form.locator('[data-drones-foot]'), tip = form.locator('[data-extra-tip]');
+  const chip = (id: string) => form.locator(`label:has([name=extras][value=${id}])`);
+  const noOverflow = async (label: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), label).toBeLessThanOrEqual(0);
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 860 });
+    await page.goto(`/kontakt/?drohnen=700&breite=${width}#anfrage`); // eigene Adresse je Breite: sonst nur ein Sprung im Dokument
+    // 700 Drohnen: Großanfrage nur für das Team (Mail), im Formular kein Großshow-Hinweis (erst über 1.500)
+    await expect(form.getByLabel(drones)).toHaveValue('700');
+    await expect(page.locator('#f-drohnen-note')).toHaveText('');
+    await form.locator('[data-extras-add]').click();
+    // ein Extra mit festem Betrag: Preis steigt, kein „*“, keine Fußnote
+    await chip('film').click();
+    await expect(form.locator('[data-drones-price]')).toHaveText(startingPrice(fromPrice(700) + 900, 'de'));
+    await expect(priceBox).not.toHaveClass(/has-variable/);
+    await expect(star).toHaveCSS('opacity', '0');
+    await expect(foot).toBeHidden();
+    await expect(tip).not.toHaveClass(/is-on/);
+    // Express: Preis bleibt, „*“ erscheint, Fußnote und Hinweis über dem Chip
+    await chip('express').click();
+    await expect(form.locator('[data-drones-price]')).toHaveText(startingPrice(fromPrice(700) + 900, 'de'));
+    await expect(priceBox).toHaveClass(/has-variable/);
+    await expect(star).toHaveCSS('opacity', '1');
+    await expect(foot).toBeVisible();
+    await expect(foot).toHaveText('* zzgl. Express (nach Aufwand)');
+    await expect(tip).toHaveClass(/is-on/);
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveText(t('contactform.extraTip.express'));
+    await expect(form.locator('[name=extras][value=express]')).toHaveAttribute('aria-describedby', 'extra-tip');
+    // Hinweis liegt über dem Chip und innerhalb des Formulars
+    await expect.poll(async () => { const tb = (await tip.boundingBox())!, cb = (await chip('express').boundingBox())!; return tb.y + tb.height <= cb.y + 1; }).toBe(true);
+    const inside = async () => {
+      const tb = (await tip.boundingBox())!, fb = (await form.locator('[data-extras-field]').boundingBox())!;
+      expect(tb.x, `${width}: links im Feld`).toBeGreaterThanOrEqual(fb.x - 0.5);
+      expect(tb.x + tb.width, `${width}: rechts im Feld`).toBeLessThanOrEqual(fb.x + fb.width + 0.5);
+      expect(tb.x + tb.width).toBeLessThanOrEqual(width);
+    };
+    await inside();
+    await noOverflow(`${width}: Express-Hinweis offen`);
+    // Außerhalb Europas dazu: Hinweis wandert, die Fußnote nennt beide
+    await chip('international').click();
+    await expect(tip).toHaveText(t('contactform.extraTip.international'));
+    await expect(foot).toHaveText('* zzgl. Express & Außerhalb Europas (nach Aufwand)');
+    await expect.poll(async () => { const tb = (await tip.boundingBox())!, cb = (await chip('international').boundingBox())!; return tb.y + tb.height <= cb.y + 1 && tb.x < cb.x + cb.width && tb.x + tb.width > cb.x; }).toBe(true);
+    await inside();
+    await noOverflow(`${width}: Außerhalb-Hinweis offen`);
+    // Escape schließt, der Hinweis verschwindet auch von selbst nach ~3,8 s
+    await page.keyboard.press('Escape');
+    await expect(tip).not.toHaveClass(/is-on/);
+    await chip('international').click(); // ab
+    await expect(foot).toHaveText('* zzgl. Express (nach Aufwand)');
+    await chip('international').click(); // wieder an
+    await expect(tip).toHaveClass(/is-on/);
+    if (width === 320) {
+      await page.mouse.move(1, 1);
+      await expect(tip).not.toHaveClass(/is-on/, { timeout: 7000 }); // von selbst nach ~3,8 s
+    } else {
+      await page.locator('#anfrage-h').click(); // Klick daneben schließt
+      await expect(tip).not.toHaveClass(/is-on/);
+    }
+    // beide ab: Preisblock wieder ruhig
+    await chip('express').click();
+    await chip('international').click();
+    await expect(foot).toBeHidden();
+    await expect(priceBox).not.toHaveClass(/has-variable/);
+    await noOverflow(`${width}: Ende`);
+  }
+});
+
 test('Mobiles Menü hält den Fokus und gibt ihn beim Schließen zurück', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
@@ -92,6 +165,9 @@ test('Drohnenzahl unter 100 wird angehoben, über 1.500 ohne Obergrenze als Gro�
   await page.locator('#inquiry-form [data-extras-add]').click();
   await page.locator('#inquiry-form label:has([name=extras][value=film])').click();
   await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(startingPrice(fromPrice(2500) + 900, 'de'));
+  // Marc, 12.12.2026: kein „inkl. Foto- & Videomaterial …“ mehr unter dem Preis, die gewählten Chips stehen direkt darunter
+  await expect(page.locator('#f-drohnen-price')).not.toContainText('inkl.');
+  await expect(page.locator('#inquiry-form [data-drones-foot]')).toBeHidden();
   await page.locator('#inquiry-form').getByText('Unternehmen',{exact:true}).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
   await page.getByText('Noch nicht festgelegt').click();

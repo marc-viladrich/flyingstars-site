@@ -16,6 +16,8 @@ import { SmtpRejection } from '../src/server/smtp.mjs';
 import { buildMime } from '../src/server/mime.mjs';
 import { fromPrice, PACKAGE_DRONES, DRONES_START } from '../src/content/price-model.mjs';
 import { contactData, serialize, OUTPUT } from './contact-php-data.mjs';
+import { isLargeLead } from '../src/server/contact-mails.mjs';
+import { LARGE_LEAD_DRONES } from '../src/content/inquiry.mjs';
 
 const PHP = process.env.PHP_BIN || 'php';
 const php = spawnSync(PHP, ['-r', 'echo PHP_VERSION;'], { encoding: 'utf8' });
@@ -159,9 +161,16 @@ test('NL ohne JavaScript, offenes Datum, Paket aus alten Links, keine Extras: 30
 // Preismodell 2027 (12.12.2026): Drohnenzahl (leer = Richtwert 200) und Ab-Preis statt Art der Show; alte Formulare schicken
 // art oder paket, die zählen als Drohnenzahl des früheren Pakets
 test('Drohnenzahl und Ab-Preis: Richtwert, krumme Zahl, Grenzen, Großanfrage, alte Formulare mit Art oder Paket', { skip }, async (t) => {
-  for (const change of [{ drohnen: '' }, { drohnen: '455', extras: ['schweiz', 'film', 'indoor'] }, { drohnen: '100' }, { drohnen: '1000' }, { drohnen: '1500' }, { drohnen: '1501' }, { drohnen: '2500', budget: 'ca. 200.000 €' }, { art: 'story', drohnen: '' }, { art: 'offen', drohnen: '' }, { paket: 'SPARK', drohnen: '' }, { paket: 'ODYSSEY', drohnen: '150' }]) {
+  for (const change of [{ drohnen: '' }, { drohnen: '455', extras: ['schweiz', 'film', 'indoor'] }, { drohnen: '100' }, { drohnen: '690' }, { drohnen: '699' }, { drohnen: '700' }, { drohnen: '1000' }, { drohnen: '1500' }, { drohnen: '1501' }, { drohnen: '2500', budget: 'ca. 200.000 €' }, { art: 'story', drohnen: '' }, { art: 'offen', drohnen: '' }, { paket: 'SPARK', drohnen: '' }, { paket: 'ODYSSEY', drohnen: '150' }]) {
     await same(t, { fields: { ...inquiry, ...change, locale: 'nl', ref: '' }, headers: { referer: `${ORIGIN}/nl/kontakt/`, accept: 'application/json' } });
   }
+});
+
+test('Großanfrage ab 700 Drohnen (Marc, 12.12.2026): PHP is_large_lead entscheidet wie isLargeLead', { skip }, () => {
+  const values = ['690', '699', '700', '701', '1500', '2500', '0700', '', '700.0', '7e2', 'abc'];
+  assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'is_large_lead', args: values.map((v) => [v]) })), values.map((v) => isLargeLead(v)));
+  assert.deepEqual(values.map((v) => isLargeLead(v)), [false, false, true, true, true, true, true, false, false, false, false]);
+  assert.equal(JSON.parse(run({ op: 'map', fn: 'large_lead_drones', args: [[]] }))[0], LARGE_LEAD_DRONES);
 });
 
 test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl ab 100 (ohne Obergrenze) wie fromPrice', { skip }, () => {

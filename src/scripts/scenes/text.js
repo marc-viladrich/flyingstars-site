@@ -2,20 +2,31 @@ import { t as message } from '../../i18n/ui.mjs';
 // The visitor's own text as the finale of the show (round 11, Marc: "Ich kann meinen eigenen Text da reinschreiben und
 // er erscheint dort direkt" – the wow effect of the client's Vercel prototype, now not a static lettering).
 // Three styles: Druckschrift (FlyingStars' own text planner — Einstrich & bold Umriss double-line), Schreibschrift
-// (calligraphic script with couple-name stacking), Initialen ("A & B" framed in a romantic heart for weddings or a
-// sleek architectural crest for other occasions). Pure, grand sky-typography without cheap stars or plain circle frames.
+// (clean single-stroke Catmull-Rom script with couple-name stacking), Initialen ("A & B" wrapped in a heart).
+// Points keep each generator's true stroke-by-stroke writing order so light traces letters organically and smoothly.
 import { textFormationAsync, chars } from "../text-formation.js";
 import { scriptFormation, initials } from "../script-formation.js";
-import { sampleOutline, heartOutline } from "../show-geometry.js";
-import { WARM, GOLD, PINK, TAU, paint, mix, smooth, part, act, breathe, yaw, share, reveal, wander, lightRank } from "../show-motion.js";
+import { heartOutline } from "../show-geometry.js";
+import { WARM, GOLD, PINK, TAU, paint, mix, smooth, part, act, breathe, yaw, share, reveal, wander } from "../show-motion.js";
 
 const WIDTH = 1.44; // generous half width of the lettering in scene units
 const MAX_PRINT_LIT = 500;
-const MAX_FRAME_LIT = 160;
-const HOLD = 3.2; // nach dem Schreiben
-const writeTime = (label) => 0.8 + 0.12 * Array.from(label).length; // etwa eine Zehntelsekunde je Zeichen
-/** Licht des Textes: erst aus dem Nichts geschrieben, danach ein wandernder Schein. */
-const textLight = (u, tt, write, delay = 0.3) => (tt < delay + write + 0.6 ? reveal(u, tt, write, { delay }) : wander(u, tt - delay - write - 0.6, 5.5, 0.32));
+const MAX_FRAME_LIT = 140;
+const HOLD = 3.6; // nach dem Schreiben
+// Bei BASE_RATE = 2 ergeben 2,0 + 0,24 s/Zeichen ~1,8–3,0 s reale Schreibdauer — ruhig, organisch und flüssig
+const writeTime = (label) => 2.0 + 0.24 * Array.from(label).length;
+const REVEAL_SOFT = 0.72;
+/** Fortlaufender Rang 0..1 entlang der natürlichen Strich- bzw. Glyphenfolge (kein Raster-Wisch, kein Nachbar-Springen). */
+const strokeRank = (len) => Float32Array.from({ length: len }, (_, i) => (len > 1 ? i / (len - 1) : 0));
+/** Symmetrischer Rang 0..1 rund um das Herz: beide Flügel laufen gleichzeitig von der oberen Kerbe zur Spitze. */
+const heartRank = (len) => Float32Array.from({ length: len }, (_, i) => {
+  const u = len > 1 ? i / (len - 1) : 0;
+  return 1 - Math.abs(1 - 2 * u);
+});
+/** Licht des Textes: erst weich und organisch in Schreibreihenfolge gezeichnet, danach ein ruhiger wandernder Schein. */
+const textLight = (u, tt, write, delay = 0.25) => (tt < delay + write + REVEAL_SOFT
+  ? reveal(u, tt, write, { delay, soft: REVEAL_SOFT })
+  : wander(u, tt - delay - write - REVEAL_SOFT, 6.0, 0.3));
 
 /** Fünfzehnte Fassung (Marc): Der Schriftzug FLYINGSTARS steht wie im Logo ohne Querstrich im A. Der Textplaner hat
  * dafür die Glyphe „Λ“ (U+039B, formwerk/font.js); wer „FlyingStars“ tippt, bekommt sie in der Druckschrift. */
@@ -50,37 +61,27 @@ async function print(value, k, halfWidth = WIDTH) {
   const h = Math.max(1e-6, Math.max(...ys) - Math.min(...ys));
   const mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
   const s = r.lines && r.lines.length > 1 ? Math.min((halfWidth * 2) / w, (halfWidth * 1.48) / h) : (halfWidth * 2) / w;
-  const litPts = pts.map(([x, y]) => [(x - mx) * s, (y - my) * s, 0]).sort((a, b) => a[0] - b[0]);
+  // Flos formwerk liefert Punkte bereits in natürlicher Glyphen- und Strichreihenfolge — diese exakt beibehalten!
+  const litPts = pts.map(([x, y]) => [(x - mx) * s, (y - my) * s, 0]);
   const out = k > litPts.length ? litPts.concat(reserveBehind(k - litPts.length, litPts)) : litPts;
   out.lit = litPts.length;
   return out;
 }
 
-/** Points of the text in a style; the order is the writing order (script) or left to right (print). Exportiert für das
+/** Points of the text in a style, preserving each engine's continuous stroke-by-stroke writing order. Exportiert für das
  * Startseiten-Showreel (Logo mit Schriftzug, show-teaser.js). `pts.lit` gibt die Anzahl leuchtender Drohnen an. */
 export async function lettering(value, style, k, halfWidth = WIDTH) {
   if (style === "initials") {
-    return scriptFormation(initials(value) || value, k, halfWidth * 0.54, { maxPerChar: 62, maxLit: 220, singleLine: true });
+    return scriptFormation(initials(value) || value, k, halfWidth * 0.54, { maxPerChar: 44, maxLit: 180, singleLine: true });
   }
   if (style === "script") return scriptFormation(value, k, halfWidth);
   const p = await print(value, k, halfWidth);
   return p ?? scriptFormation(value, k, halfWidth);
 }
 
-/** Frame of the initials: a romantic heart for weddings, a sleek beveled architectural crest otherwise (no plain circle). */
-function frame(occasion, k, r) {
-  if (occasion === "hochzeit") {
-    return heartOutline(k).map(([x, y]) => [(x / 16) * r * 1.15, (y / 16) * r * 1.15 + 0.08, 0]);
-  }
-  // Schlankes architektonisches Facetten-Emblem (abgeschrägte Raute), passend zum Seitenverhältnis der Initialen
-  const crest = {
-    pts: [
-      [-1.08 * r, 0], [-0.72 * r, 0.58 * r], [0.72 * r, 0.58 * r],
-      [1.08 * r, 0], [0.72 * r, -0.58 * r], [-0.72 * r, -0.58 * r],
-    ],
-    closed: true,
-  };
-  return sampleOutline([crest], k).map(([x, y]) => [x, y, 0]);
+/** Frame of the initials: always wrapped cleanly in a graceful heart (Marc 12.12.2026). */
+function frame(_occasion, k, r) {
+  return heartOutline(k).map(([x, y]) => [(x / 16) * r * 1.15, (y / 16) * r * 1.15 + 0.08, 0]);
 }
 
 /** Ein einziges, dezentes schwebendes Herz über dem Paarnamen – ausschließlich für Hochzeiten (keine billigen Ecksternchen). */
@@ -93,10 +94,8 @@ const topOf = (pts) => Math.max(...pts.map((p) => p[1]));
 
 /** Runde 10b (Marc: „die Initialen sind nicht richtig im Herz drin“): Im Herz stehen die Initialen etwas kleiner und
  * höher, dort, wo das Herz am breitesten ist; mittig gesetzt berührte der Schwung des A ab 150 Drohnen die Linie. */
-const intoFrame = (occasion, pts) => {
-  const out = occasion === "hochzeit"
-    ? pts.map(([x, y, z, ...c]) => [x * 0.85, y * 0.85 + 0.14, z, ...c])
-    : pts.map(([x, y, z, ...c]) => [x * 0.9, y * 0.9, z, ...c]);
+const intoFrame = (_occasion, pts) => {
+  const out = pts.map(([x, y, z, ...c]) => [x * 0.85, y * 0.85 + 0.14, z, ...c]);
   if (pts.lit !== undefined) out.lit = pts.lit;
   return out;
 };
@@ -158,8 +157,8 @@ export async function textScene(n, caption, version, pkg) {
 
   if (pkg === "SPARK") {
     const comp = await buildComposition(value, style, occasion, n, { withWeddingAccent: false });
-    const rank = lightRank(comp.textPts);
-    const decoRank = comp.decoPts.length ? lightRank(comp.decoPts) : null;
+    const rank = strokeRank(comp.litT);
+    const decoRank = comp.decoPts.length ? heartRank(comp.litD) : null;
     const pts = [...comp.textPts, ...comp.decoPts, ...comp.resPts];
     const litEnd = comp.litT + comp.litD;
     const beat = {
@@ -170,7 +169,7 @@ export async function textScene(n, caption, version, pkg) {
       live: (b, j, tt, o) => {
         if (j >= litEnd) { o[3] = 0; return; }
         if (j < comp.litT) o[3] = textLight(rank[j], tt, write);
-        else o[3] = textLight(decoRank[j - comp.litT], tt, write * 0.8, 0.3 + write * 0.5);
+        else o[3] = textLight(decoRank[j - comp.litT], tt, Math.max(1.2, write * 0.65), 0.25 + write * 0.38);
       },
     };
     return { beats: [beat] };
@@ -178,8 +177,8 @@ export async function textScene(n, caption, version, pkg) {
 
   if (pkg === "HORIZON") {
     const comp = await buildComposition(value, style, occasion, n, { withWeddingAccent: true });
-    const rank = lightRank(comp.textPts);
-    const decoRank = comp.decoPts.length ? lightRank(comp.decoPts) : null;
+    const rank = strokeRank(comp.litT);
+    const decoRank = comp.decoPts.length ? heartRank(comp.litD) : null;
     const parts = [part("text", comp.textPts)];
     if (comp.decoPts.length) parts.push(part(comp.isFrame ? "frame" : "accent", comp.decoPts));
     if (comp.resPts.length) parts.push(part("reserve", comp.resPts, { offstage: true }));
@@ -195,12 +194,13 @@ export async function textScene(n, caption, version, pkg) {
         yaw(o, 0.065 * Math.sin((tt * TAU) / 13));
         if (j < comp.litT) {
           o[3] = textLight(rank[j], tt, write);
-          if (tt > write + 0.5) applyShimmer(o, comp.textColor, comp.warmColor, rank[j], tt);
+          if (tt > write + 0.6) applyShimmer(o, comp.textColor, comp.warmColor, rank[j], tt);
         } else if (comp.isFrame) {
-          o[3] = textLight(decoRank[j - comp.litT], tt, write * 0.8, 0.3 + write * 0.5);
+          o[3] = textLight(decoRank[j - comp.litT], tt, Math.max(1.2, write * 0.65), 0.25 + write * 0.38);
         } else {
-          // Dezentes Hochzeits-Herz leuchtet weich auf und atmet ruhig über dem Namen
-          o[3] = tt < write + 0.4 ? reveal(decoRank[j - comp.litT], tt, 0.7, { delay: write - 0.1 }) : breathe(tt, 2.8);
+          // Dezentes Hochzeits-Herz erblüht symmetrisch in beiden Bögen zugleich
+          const d = 0.25 + write * 0.55, dur = 1.1;
+          o[3] = tt < d + dur + REVEAL_SOFT ? reveal(decoRank[j - comp.litT], tt, dur, { delay: d, soft: REVEAL_SOFT }) : breathe(tt, 2.8);
         }
       },
     })] };
@@ -212,10 +212,10 @@ export async function textScene(n, caption, version, pkg) {
   const otherStyle = other === "initials" && !initials(value) ? "script" : other;
   const comp2 = await buildComposition(value, otherStyle, occasion, n, { withWeddingAccent: true });
 
-  const rank1 = lightRank(comp1.textPts);
-  const decoRank1 = comp1.decoPts.length ? lightRank(comp1.decoPts) : null;
-  const rank2 = lightRank(comp2.textPts);
-  const decoRank2 = comp2.decoPts.length ? lightRank(comp2.decoPts) : null;
+  const rank1 = strokeRank(comp1.litT);
+  const decoRank1 = comp1.decoPts.length ? heartRank(comp1.litD) : null;
+  const rank2 = strokeRank(comp2.litT);
+  const decoRank2 = comp2.decoPts.length ? heartRank(comp2.litD) : null;
 
   const buildParts = (comp) => {
     const list = [part("text", comp.textPts)];
@@ -229,12 +229,12 @@ export async function textScene(n, caption, version, pkg) {
   return { beats: [
     act(buildParts(comp1), {
       caption: message('showConfigurator.lightWritesYourText'),
-      hold: 1.6 + write,
+      hold: 1.8 + write,
       cloud: true,
       live: (b, j, tt, o) => {
         if (j >= litEnd1) { o[3] = 0; return; }
-        if (j < comp1.litT) o[3] = reveal(rank1[j], tt, write, { delay: 0.2 });
-        else o[3] = reveal(decoRank1[j - comp1.litT], tt, Math.max(0.7, write * 0.7), { delay: 0.2 + write * 0.55 });
+        if (j < comp1.litT) o[3] = reveal(rank1[j], tt, write, { delay: 0.2, soft: REVEAL_SOFT });
+        else o[3] = reveal(decoRank1[j - comp1.litT], tt, Math.max(1.1, write * 0.55), { delay: 0.2 + write * 0.48, soft: REVEAL_SOFT });
       },
     }),
     act(buildParts(comp1), {

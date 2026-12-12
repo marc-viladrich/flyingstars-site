@@ -87,7 +87,8 @@ if (form) {
   const dronesNote = form.querySelector<HTMLElement>('#f-drohnen-note')!;
   const priceEl = form.querySelector<HTMLElement>('[data-drones-price]')!;
   const priceBox = priceEl.closest<HTMLElement>('.drones-price')!;
-  const extrasLine = form.querySelector<HTMLElement>('[data-drones-extras]');
+  const starEl = form.querySelector<HTMLElement>('[data-drones-star]');
+  const footEl = form.querySelector<HTMLElement>('[data-drones-foot]');
   const extraInputs = [...form.querySelectorAll<HTMLInputElement>('[name=extras]')];
   // Zwischenwerte des Zähllaufs auf volle 50 € wie im Konfigurator, der Endwert genau (Extras wie 490 € sind keine 50er)
   let target = 0;
@@ -105,11 +106,28 @@ if (form) {
     priceBox.classList.add('is-recalc');
     clearTimeout(pulse); pulse = window.setTimeout(() => priceBox.classList.remove('is-recalc'), 700);
   };
+  // Extras nach Aufwand (Marc, 12.12.2026: „unmissverständlich sichtbar, dass das nicht kostenlos ist“): „*“ am Preis, eine
+  // Fußnote darunter, beim Zuschalten ein kurzes Leuchten (nur mit Bewegung, CSS). Ohne solche Extras bleibt der Block ruhig.
+  let variableCount = 0, variablePulse = 0;
+  const syncVariable = (variable: string[]) => {
+    const on = variable.length > 0, grew = variable.length > variableCount;
+    variableCount = variable.length;
+    priceBox.classList.toggle('has-variable', on);
+    if (footEl) {
+      footEl.hidden = !on;
+      footEl.textContent = on ? t('contactform.variableExtras', { extras: extraInputs.filter((input) => variable.includes(input.value)).map((input) => input.dataset.short ?? input.value).join(' & ') }) : '';
+    }
+    if (starEl) starEl.title = on ? footEl?.textContent ?? '' : '';
+    if (grew) {
+      priceBox.classList.remove('is-variable-on'); void priceBox.offsetWidth; priceBox.classList.add('is-variable-on');
+      clearTimeout(variablePulse); variablePulse = window.setTimeout(() => priceBox.classList.remove('is-variable-on'), 1200);
+    } else if (!on) priceBox.classList.remove('is-variable-on');
+  };
   /** Ab-Preis zur Zahl im Feld und den gewählten Extras; solange getippt wird, mindestens 100, ohne Obergrenze. */
   const syncPrice = () => {
     const picked = extraInputs.filter((input) => input.checked);
-    const { amount, priced } = inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked.map((input) => input.value));
-    if (extrasLine) extrasLine.textContent = priced.length ? t('contactform.extrasNote', { extras: picked.filter((input) => priced.includes(input.value)).map((input) => input.dataset.short ?? input.value).join(', ') }) : '';
+    const { amount, variable } = inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked.map((input) => input.value));
+    syncVariable(variable);
     if (amount === target) return;
     const first = target === 0;
     target = amount; setPrice(amount);
@@ -209,6 +227,56 @@ if (form) {
   if (extraPicks.length) { extraPicks.forEach((input) => { input.checked = true; }); openExtras(false); }
   extraInputs.forEach((input) => input.addEventListener('change', syncPrice));
   syncPrice();
+  // Hinweis über einem gerade zugeschalteten Extra nach Aufwand (Marc, 12.12.2026): blendet direkt über dem Chip ein und
+  // nach 3,8 s wieder aus, sofort bei Abwahl, Escape oder Klick daneben; solange gewählt auch bei Hover und Fokus.
+  // Lage in Prozent des Extras-Felds, links und rechts ins Feld geklemmt (keine px-Werte, kein seitliches Scrollen).
+  const tip = form.querySelector<HTMLElement>('[data-extra-tip]');
+  if (tip) {
+    tip.hidden = false;
+    let tipFor: HTMLInputElement | undefined, tipTimer = 0, tipByHover = false;
+    const hideTip = () => {
+      clearTimeout(tipTimer); tipByHover = false;
+      tip.classList.remove('is-on');
+      tipFor?.removeAttribute('aria-describedby');
+      tipFor = undefined;
+    };
+    const showTip = (input: HTMLInputElement, ms = 3800) => {
+      const text = input.dataset.variable, chip = input.closest('label');
+      if (!text || !chip || !input.checked || !extrasField.classList.contains('open') && form.classList.contains('has-extras-toggle')) return;
+      if (tipFor && tipFor !== input) tipFor.removeAttribute('aria-describedby');
+      tipFor = input;
+      tip.textContent = text;
+      tip.style.setProperty('--tip-x', '0%');
+      const field = extrasField.getBoundingClientRect(), box = chip.getBoundingClientRect();
+      const w = tip.offsetWidth, center = box.left + box.width / 2 - field.left;
+      const x = Math.min(Math.max(0, center - w / 2), Math.max(0, field.width - w));
+      tip.style.setProperty('--tip-x', `${(x / field.width) * 100}%`);
+      tip.style.setProperty('--tip-y', `${((box.top - field.top) / field.height) * 100}%`);
+      tip.style.setProperty('--tip-arrow', `${(Math.min(Math.max(12, center - x), w - 12) / w) * 100}%`);
+      input.setAttribute('aria-describedby', tip.id);
+      tip.classList.add('is-on');
+      clearTimeout(tipTimer);
+      tipByHover = !ms;
+      if (ms) tipTimer = window.setTimeout(hideTip, ms);
+    };
+    const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+    for (const input of extraInputs.filter((i) => i.dataset.variable)) {
+      const chip = input.closest('label')!;
+      input.addEventListener('change', () => { if (input.checked) showTip(input); else if (tipFor === input) hideTip(); });
+      input.addEventListener('focus', () => { if (input.checked) showTip(input); });
+      input.addEventListener('blur', () => { if (tipFor === input) hideTip(); });
+      // Hover nur auf Geräten mit Maus; Wegziehen schließt nur einen Hinweis, den das Hovern geöffnet hat (ein Fingertipp
+      // meldet kurz nach dem Antippen pointerleave, der frische Hinweis bleibt seine 3,8 s stehen)
+      chip.addEventListener('pointerenter', (e) => { if (canHover.matches && e.pointerType === 'mouse' && input.checked && tipFor !== input) showTip(input, 0); });
+      chip.addEventListener('pointerleave', () => { if (tipFor === input && tipByHover && document.activeElement !== input) hideTip(); });
+    }
+    extraInputs.filter((i) => !i.dataset.variable).forEach((input) => input.addEventListener('change', hideTip));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tip.classList.contains('is-on')) hideTip(); });
+    document.addEventListener('pointerdown', (e) => { if (tipFor && !tipFor.closest('label')!.contains(e.target as Node)) hideTip(); });
+    // iOS meldet beim Scrollen resize (Adressleiste): nur eine echte Breitenänderung verschiebt die Chips
+    let tipWidth = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth !== tipWidth) { tipWidth = window.innerWidth; if (tipFor) hideTip(); } });
+  }
   const occasion = prefill.anlass;
   // Ein Anlass aus der Adresse ist ausdrückliche Absicht (Fallstudie, Startseiten-Karte, Konfigurator) und schlägt die
   // Vorauswahl der Anlass-Seite; ändern kann man ihn danach frei.

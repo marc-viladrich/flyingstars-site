@@ -96,7 +96,7 @@ export const REELS = {
     { occasion: "launch", kind: "showcaseLogo", logoId: "eon", drones: [115] },
     { occasion: "jubilaeum", motif: "jubeltorte", value: "50", drones: [100, 200], beats: { HORIZON: [0, 1, -1] } }, // Torte 2D → zerlegt sich ab 200 zur 50
     { occasion: "launch", motif: "drehzahl", drones: [150, 200], beats: { HORIZON: [0, 1, -1] } }, // Drehzahlmesser 2D → zerlegt sich ab 200 zum Sportwagen
-    { occasion: "launch", kind: "showcaseLogo", logoId: "fckafd", drones: [210] },
+    { occasion: "launch", kind: "showcaseLogo", logoId: "bmw", drones: [150] },
     { occasion: "festival", motif: "elbphilharmonie", drones: [250] },
     { occasion: "launch", kind: "showcaseLogo", logoId: "fckoeln", drones: [300] },
     { occasion: "launch", motif: "roboter", drones: [400], beats: [-2, -1] }, // Assembly/Disassembly: Roboter wird Greifarm

@@ -1,17 +1,15 @@
 // The visitor's text in a script font, as drone formation (round 11, Marc: "Druckschrift und Schreibschrift, wie in
 // den Hochzeits- und Weihnachtsvideos"). Single-stroke script EMS Allure (SIL OFL 1.1, derived from Allura; see
-// src/data/script-allure.LICENSE.txt). At higher drone counts (≥ 26 drones/char) downstrokes gain a subtle calligraphic
-// parallel twin stroke for genuine skywriting weight while capping lit drones cleanly so high counts never blow out.
-// Couple names (> 9 chars) stack gracefully across balanced lines for tall, majestic letters like the Recklinghausen
-// and Hugenpoet wedding references. Print lettering stays with FlyingStars' own text planner (text-formation.js).
+// src/data/script-allure.LICENSE.txt), softened with Catmull-Rom splines and evenly arc-length sampled in true
+// pen-writing order. Couple names (> 9 chars) stack gracefully across balanced lines for tall, majestic letters like
+// the Recklinghausen and Hugenpoet wedding references. Print lettering uses FlyingStars' own planner (text-formation.js).
 import font from "../data/script-allure.json";
 import { sampleOutline } from "./show-geometry.js";
 import { chars } from "./text-formation.js";
 
 const UMLAUT = { "ä": "a", "ö": "o", "ü": "u", "Ä": "A", "Ö": "O", "Ü": "U" };
 const LINE_GAP = 185; // optical breathing gap between lines in font units
-const MAX_SCRIPT_LIT = 460;
-const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+const MAX_SCRIPT_LIT = 420;
 
 /** Catmull-Rom through the glyph's corner points: the font stores polylines, drones should draw curves. */
 function soften(flat, steps = 4) {
@@ -84,54 +82,11 @@ function setLine(text) {
   return { strokes, width: x, minY, maxY };
 }
 
-/** Kalligrafische Doppellinie auf Abstrichen (Copperplate-Stärke bei höheren Drohnenzahlen): paralleler Schattenzug
- * entlang einer leicht geneigten Feder, weich an- und auslaufend, nur auf ausreichend langen Abstrichen. */
-function calligraphicExtras(stroke, thick = 56) {
-  const m = stroke.length;
-  if (m < 6) return [];
-  // Gewicht je Punkt: stark auf Abstrichen (dy < 0), weich auf 0 an Aufstrichen und Enden
-  const weight = new Float64Array(m);
-  for (let i = 0; i < m; i++) {
-    const a = stroke[Math.max(0, i - 1)], b = stroke[Math.min(m - 1, i + 1)];
-    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
-    const down = smooth((-dy / L - 0.24) / 0.52);
-    const edge = smooth(Math.min(i, m - 1 - i) / 4);
-    weight[i] = down * edge;
-  }
-  // Zusammenhängende Abstrich-Abschnitte abtrennen
-  const runs = [];
-  let cur = null;
-  for (let i = 0; i < m; i++) {
-    if (weight[i] > 0.14) {
-      if (!cur) cur = [];
-      cur.push(i);
-    } else if (cur) {
-      if (cur.length >= 4) runs.push(cur);
-      cur = null;
-    }
-  }
-  if (cur && cur.length >= 4) runs.push(cur);
-  // Schräger Federvektor (−18°): trennt senkrechte und schräge Abstriche sauber ohne Schlaufen zuzukleben
-  const vx = thick * 0.95, vy = -thick * 0.31;
-  const out = [];
-  for (const idx of runs) {
-    let arc = 0;
-    for (let k = 1; k < idx.length; k++) {
-      const p = stroke[idx[k - 1]], q = stroke[idx[k]];
-      arc += Math.hypot(q[0] - p[0], q[1] - p[1]);
-    }
-    if (arc < 145) continue;
-    out.push(idx.map((i) => [stroke[i][0] + vx * weight[i], stroke[i][1] + vy * weight[i]]));
-  }
-  return out;
-}
-
 /**
- * The text as script: n points in writing order, centred and scaled to halfWidth.
- * At high drone counts, caps lit drones sensibly (~52/char, max 460) and attaches `pts.lit` so callers can park
- * surplus drones dark in reserve instead of blowing out thin strokes.
+ * The text as script: n points in pure single-stroke writing order, centred and scaled to halfWidth.
+ * Caps lit drones sensibly (~38/char, max 420) and attaches `pts.lit` so callers park surplus drones dark in reserve.
  */
-export function scriptFormation(value, n, halfWidth = 1, { maxPerChar = 52, maxLit = MAX_SCRIPT_LIT, singleLine = false } = {}) {
+export function scriptFormation(value, n, halfWidth = 1, { maxPerChar = 38, maxLit = MAX_SCRIPT_LIT, singleLine = false } = {}) {
   const rawLines = singleLine ? [value.trim() || " "] : wrapScript(value);
   const built = rawLines.map((l) => setLine(l));
   // Optischer Zeilenabstand: jede Zeile sitzt mit sauberem Abstand unter dem echten Unterrand der vorigen
@@ -146,21 +101,13 @@ export function scriptFormation(value, n, halfWidth = 1, { maxPerChar = 52, maxL
   });
 
   const nChars = Math.max(1, chars(value));
-  const lit = Math.min(n, Math.min(maxLit, Math.max(90, Math.round(nChars * maxPerChar))));
-  const perChar = lit / nChars;
-  const bold = perChar >= 26;
+  const lit = Math.min(n, Math.min(maxLit, Math.max(84, Math.round(nChars * maxPerChar))));
 
-  // Jede Zeile einzeln zentrieren; ab 26 Drohnen/Zeichen kalligrafische Abstrich-Stärke direkt nach ihrem Strich
+  // Reiner, fließender Einstrich in exakter Schreibreihenfolge (ohne ruckelige Doppellinie)
   const paths = [];
   for (const l of placed) {
     for (const s of l.strokes) {
-      const centered = s.map(([x, y]) => [x - l.width / 2, y + l.y0]);
-      paths.push({ pts: centered, closed: false });
-      if (bold) {
-        for (const extra of calligraphicExtras(centered)) {
-          paths.push({ pts: extra, closed: false });
-        }
-      }
+      paths.push({ pts: s.map(([x, y]) => [x - l.width / 2, y + l.y0]), closed: false });
     }
   }
   if (!paths.length) return [];

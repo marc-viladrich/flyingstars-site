@@ -15,7 +15,7 @@ import { SPACE_GROTESK_500 } from './mail-font.mjs';
 import LOGO from './mail-logo.json' with { type: 'json' };
 import { localizedHref } from '../i18n/routing.mjs';
 import { createTranslator } from '../i18n/ui.mjs';
-import { DRONES_MAX } from '../content/price-model.mjs';
+import { LARGE_LEAD_DRONES } from '../content/inquiry.mjs';
 
 const localPath = (locale, path) => localizedHref(path, locale);
 
@@ -104,11 +104,11 @@ const sourceBox = (text) => `<table role="presentation" width="100%" cellpadding
   + `<span style="font:500 12px/1 ${DISPLAY};letter-spacing:0.08em;text-transform:uppercase;color:${C.accent};">Ergänzt · Wo habt ihr von uns gehört?</span><br>`
   + `<span style="display:inline-block;margin-top:8px;">${e(text)}</span></td></tr></table>`;
 
-/** Großanfrage (Marc, 12.12.2026): mehr Drohnen als der Regler kennt (DRONES_MAX, price-model.json). Das Formular kappt
+/** Großanfrage (Marc, 12.12.2026): ab LARGE_LEAD_DRONES (700, inquiry.mjs) Drohnen. Das Formular kappt
  * nicht mehr; die Team-Mail kennzeichnet solche Anfragen in Betreff, Kopf und einem Kasten. Die Zahl selbst bleibt
  * unverändert im Feld „Show“, damit die Pipeline sie liest. Gilt auch für die Ergänzungsmail aus signierten Daten. */
 export const LARGE_LEAD_BADGE = createTranslator('de')('contactMail.largeLeadBadge');
-export const isLargeLead = (drones) => /^\d+$/.test(String(drones ?? '')) && Number(drones) > DRONES_MAX;
+export const isLargeLead = (drones) => /^\d+$/.test(String(drones ?? '')) && Number(drones) >= LARGE_LEAD_DRONES;
 const largeBox = (drones) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0;"><tr>`
   + `<td class="num" style="padding:14px 18px;border:1px solid ${C.accent};border-radius:6px;background:${C.surface};font:500 18px/1.4 ${DISPLAY};color:${C.text};">`
   + `<span style="font:500 12px/1 ${DISPLAY};letter-spacing:0.08em;text-transform:uppercase;color:${C.accent};">${e(LARGE_LEAD_BADGE)}</span><br>`

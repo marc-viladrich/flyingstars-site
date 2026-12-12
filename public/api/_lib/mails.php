@@ -157,10 +157,10 @@ function s(array $q, string $key): string
  * dronesSuggested, from (Ab-Preis, formatiert), budget, extras[]; ältere signierte Daten noch mit art und budgetSuggested,, message, attachments[], locale, page, ref, receivedAt (DateTime),
  * site, source? {answer, text}
  */
-/** isLargeLead aus src/server/contact-mails.mjs: mehr Drohnen als DRONES_MAX (price-model.json), ohne Kappung im Formular. */
+/** isLargeLead aus src/server/contact-mails.mjs: ab LARGE_LEAD_DRONES (700, inquiry.mjs → contact-data.json largeLead). */
 function is_large_lead(mixed $drones): bool
 {
-    return is_string($drones) && preg_match('/^\d+$/D', $drones) === 1 && (float) $drones > data()['price']['max'];
+    return is_string($drones) && preg_match('/^\d+$/D', $drones) === 1 && (int) $drones >= large_lead_drones();
 }
 
 function large_lead_badge(): string

@@ -38,6 +38,15 @@ function occasion_ids(): array
     return array_keys(data()['occasions']);
 }
 
+/** LARGE_LEAD_DRONES aus src/content/inquiry.mjs (Marc, 12.12.2026: ab 700 Drohnen): ab dieser Zahl ist eine Anfrage in
+ *  der Team-Mail eine Großanfrage. Fehlt der Wert (veraltete Datei), bricht der Versand ab statt still falsch zu markieren. */
+function large_lead_drones(): int
+{
+    $n = data()['largeLead'] ?? null;
+    if (!is_int($n) || $n < 1) throw new \RuntimeException('contact-data.json ohne largeLead: node scripts/contact-php-data.mjs');
+    return $n;
+}
+
 /** localizedHref für Seitenpfade (/danke/, /kontakt/ …) und Sprachpfade; Assets und API bleiben, wie sie sind. */
 function localized_path(string $path, string $locale): string
 {

@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {inquiryHref,parseInquiry,INQUIRY_LIMITS,EXTRA_IDS,INQUIRY_PACKAGES,INQUIRY_ARTS} from '../src/content/inquiry.mjs';
+import {inquiryHref,parseInquiry,INQUIRY_LIMITS,EXTRA_IDS,INQUIRY_PACKAGES,INQUIRY_ARTS,LARGE_LEAD_DRONES} from '../src/content/inquiry.mjs';
+import {DRONES_MAX} from '../src/content/price-model.mjs';
 import {getPackageDetails} from '../src/content/package-details.ts';
 import {contactPost,onRequestPost,onRequestGet} from '../functions/api/contact.ts';
 test('Anfrage-Codec erhält Sonderzeichen, Extras, Locale und Fragment durch einen echten URL-Roundtrip',()=>{
@@ -17,7 +18,9 @@ test('Anfrage-Codec erhält Sonderzeichen, Extras, Locale und Fragment durch ein
 test('Parser begrenzt nur am Eingangsrand und lässt unbekannte IDs nicht ins Formular',()=>{
  const parsed=parseInquiry(new URLSearchParams({paket:'UNKNOWN',anlass:'kultur',drohnen:'100001',extras:'film,unknown,film',text:'x'.repeat(100),show:'y'.repeat(800)}));
  assert.equal(parsed.paket,undefined);assert.equal(parsed.anlass,undefined);assert.equal(parsed.drohnen,undefined);assert.deepEqual(parsed.extras,['film']);assert.equal(parsed.text.length,INQUIRY_LIMITS.skyText);assert.equal(parsed.show.length,INQUIRY_LIMITS.summary);
- for(const n of [100,1000,1500,2500])assert.equal(parseInquiry(`drohnen=${n}`).drohnen,n); // keine fachliche Obergrenze (Marc, 12.12.2026)
+ for(const n of [100,690,700,1000,1500,2500])assert.equal(parseInquiry(`drohnen=${n}`).drohnen,n); // keine fachliche Obergrenze (Marc, 12.12.2026)
+ // Großanfrage fürs Team ab 700 (Marc, 12.12.2026), der Großshow-Hinweis im Formular erst über dem Regler (1.500)
+ assert.equal(LARGE_LEAD_DRONES,700);assert.ok(LARGE_LEAD_DRONES<DRONES_MAX);
  assert.deepEqual(INQUIRY_PACKAGES,['SPARK','HORIZON','ODYSSEY','offen']);
 });
 test('No-JS Formulardaten erreichen den unveränderten API-Sicherheitsrand und einen sprachgleichen Rückweg',async()=>{

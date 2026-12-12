@@ -1,5 +1,5 @@
 ---
-import {INQUIRY_LIMITS} from '../../content/inquiry.mjs';
+import {INQUIRY_LIMITS,VARIABLE_EXTRAS} from '../../content/inquiry.mjs';
 import InquiryFormStyles from '../InquiryFormStyles.astro';
 import {formOccasions,occasionForPath} from '../../content/occasions.mjs';
 import {CONTACT} from '../people';
@@ -77,7 +77,9 @@ const numberTag = localeFormat(locale);
           <label class="lbl" for="f-drohnen">{t('contactform.dronesQuestion')}</label>
           <div class="drones-row">
             <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} step="1" placeholder={String(DRONES_START)} aria-describedby="f-drohnen-price f-drohnen-hint f-drohnen-note" data-msg={t('contactform.dronesRange', { min: formatNumber(DRONES_MIN, numberTag) })} />
-            <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-extras" data-drones-extras></span></p>
+            {/* Marc, 12.12.2026: kein „inkl. …“ mehr (die gewählten Extras stehen direkt darunter); Extras nach Aufwand
+                 markieren den Preis mit „*“ und einer Fußnote, contact.ts */}
+            <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-star" data-drones-star aria-hidden="true">*</span><span class="drones-foot" data-drones-foot hidden></span></p>
           </div>
           <span class="hint" id="f-drohnen-hint">{t('showconfigurator.priceNote')}</span>
           <span class="hint note" id="f-drohnen-note" aria-live="polite"></span>
@@ -90,8 +92,10 @@ const numberTag = localeFormat(locale);
           <div class="field extras-field" id="extras-field" data-extras-field>
             <span class="lbl" id="extras-label">{t('contactform.extras')} <em>{t('contactform.optional')}</em></span>
             <div aria-labelledby="extras-label" class="chips" role="group">
-              {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} data-short={x.short} /><span>{x.short}</span></label>)}
+              {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} data-short={x.short} data-variable={VARIABLE_EXTRAS.includes(x.id) ? t(`contactform.extraTip.${x.id}`) : undefined} /><span>{x.short}</span></label>)}
             </div>
+            {/* Hinweis über einem gewählten Extra nach Aufwand (contact.ts setzt Text und Lage, innerhalb des Felds geklemmt) */}
+            <span class="extra-tip" id="extra-tip" data-extra-tip role="tooltip" hidden></span>
           </div>
         </div>
         {/* Runde 28: das im Konfigurator übernommene Logo als Angabe zur Show, im ersten Schritt nach den Extras; Inhalt

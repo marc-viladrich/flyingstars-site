@@ -9,7 +9,7 @@ import { SHOW_EXTRAS } from '../content/show-extras.mjs';
 import { ORB_SHAPES, orbView } from './orb-shapes.js';
 import { getPackageDetails } from '../content/package-details.ts';
 import { createTranslator } from '../i18n/ui.mjs';
-import { EXTRA_IDS, EXTRA_AMOUNTS, INDOOR_FROM, INQUIRY_LIMITS, inquiryEstimate, parseInquiry } from '../content/inquiry.mjs';
+import { EXTRA_IDS, EXTRA_AMOUNTS, INDOOR_FROM, INQUIRY_LIMITS, LARGE_LEAD_DRONES, VARIABLE_EXTRAS, inquiryEstimate, parseInquiry } from '../content/inquiry.mjs';
 import { PRICE_MODEL } from '../content/price-model.mjs';
 import { teamMail, isLargeLead } from '../server/contact-mails.mjs';
 import { DRONES_MIN, DRONES_MAX, DRONES_START, fromPrice, discountsFor } from '../content/price-model.mjs';
@@ -56,17 +56,36 @@ test('Ab-Preis wächst mit der Drohnenzahl, ab 100, ohne Obergrenze (Großanfrag
 
 test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Untergrenze', () => {
   assert.deepEqual(EXTRA_AMOUNTS, { film: SHOW_EXTRAS.film.price.amount, schweiz: SHOW_EXTRAS.schweiz.price.amount, feedback: PRICE_MODEL.extras.feedback, behoerden: PRICE_MODEL.extras.grundstueck.price, kontrollzone: PRICE_MODEL.extras.luftfahrt.price });
-  assert.deepEqual(inquiryEstimate(200), { amount: fromPrice(200), priced: [] });
-  assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'] });
+  assert.deepEqual(inquiryEstimate(200), { amount: fromPrice(200), priced: [], variable: [] });
+  assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
   assert.equal(inquiryEstimate(300, ['schweiz', 'feedback', 'behoerden', 'kontrollzone']).amount, fromPrice(300) + 1900 + PRICE_MODEL.extras.feedback + PRICE_MODEL.extras.grundstueck.price + PRICE_MODEL.extras.luftfahrt.price);
-  assert.deepEqual(inquiryEstimate(100, ['indoor']), { amount: INDOOR_FROM, priced: ['indoor'] });
+  assert.deepEqual(inquiryEstimate(100, ['indoor']), { amount: INDOOR_FROM, priced: ['indoor'], variable: [] });
   assert.equal(inquiryEstimate(2500, ['indoor']).amount, fromPrice(2500));
-  for (const locale of ['de', 'en', 'nl']) assert.match(createTranslator(locale)('contactform.extrasNote', { extras: 'X' }), /X/, locale);
 });
 
-test('Großanfrage: über DRONES_MAX bleibt die Zahl, die Team-Mail kennzeichnet sie in Betreff, Kopf und Kasten', () => {
+test('Extras nach Aufwand (Marc, 12.12.2026): kein „inkl. …“, sondern „*“ am Preis, Fußnote und Hinweis über dem Chip', () => {
+  // Express und Außerhalb Europas haben keinen festen Betrag; alle anderen gehen in den Ab-Preis ein
+  assert.deepEqual(VARIABLE_EXTRAS, ['express', 'international']);
+  for (const id of EXTRA_IDS) assert.equal(VARIABLE_EXTRAS.includes(id), !Object.hasOwn(EXTRA_AMOUNTS, id) && id !== 'indoor', id);
+  const astro = source('../components/sections/ContactForm.astro'), script = source('./contact.ts');
+  assert.doesNotMatch(astro + script, /extrasNote|data-drones-extras/, 'keine Liste der Extras mit festem Betrag unter dem Preis');
+  assert.match(astro, /data-drones-star aria-hidden="true">\*</);
+  assert.match(astro, /data-drones-foot hidden/);
+  assert.match(astro, /data-extra-tip role="tooltip" hidden/);
+  assert.match(script, /contactform\.variableExtras/);
+  for (const locale of ['de', 'en', 'nl']) {
+    const t = createTranslator(locale);
+    assert.match(t('contactform.variableExtras', { extras: 'Express & X' }), /^\* .*Express & X/, locale);
+    for (const id of VARIABLE_EXTRAS) assert.ok(t(`contactform.extraTip.${id}`).length > 10, `${locale} ${id}`);
+  }
+  assert.equal(createTranslator('de')('contactform.variableExtras', { extras: 'Express' }), '* zzgl. Express (nach Aufwand)');
+});
+
+test('Großanfrage ab 700 Drohnen: die Zahl bleibt, die Team-Mail kennzeichnet sie in Betreff, Kopf und Kasten', () => {
   assert.ok(INQUIRY_LIMITS.dronesMax >= 99999, 'nur Schutz gegen Unsinn, keine fachliche Grenze');
-  assert.deepEqual([1500, 1501, 2500, '2500', '', undefined].map(isLargeLead), [false, true, true, true, false, false]);
+  // Marc, 12.12.2026: „lass mal ab 700 Drohnen machen. FlyingStars hatte noch nie ne Show größer als 700“
+  assert.equal(LARGE_LEAD_DRONES, 700);
+  assert.deepEqual([690, 699, 700, '700', 1500, 1501, 2500, '2500', '', undefined].map(isLargeLead), [false, false, true, true, true, true, true, true, false, false]);
   assert.equal(parseInquiry('drohnen=2500').drohnen, 2500);
   const base = { name: 'Anna', email: 'a@example.test', occasion: 'Unternehmen', drones: '2500', from: '167.850 €', locale: 'de', receivedAt: new Date('2026-12-12T10:00:00Z') };
   const large = teamMail(base);
@@ -75,8 +94,13 @@ test('Großanfrage: über DRONES_MAX bleibt die Zahl, die Team-Mail kennzeichnet
   assert.match(large.text, /Show: 2500 Drohnen · ab 167\.850 €/, 'Zahl sauber im Feld');
   assert.match(large.html, /Großanfrage/);
   assert.match(teamMail({ ...base, source: { answer: 'LinkedIn' } }).subject, /^Re: \[Großanfrage\] Neue Anfrage/);
-  const normal = teamMail({ ...base, drones: '1500' });
+  const normal = teamMail({ ...base, drones: '690' });
   assert.doesNotMatch(normal.subject + normal.text + normal.html, /Großanfrage/);
+  const seven = teamMail({ ...base, drones: '700', from: '42.000 €' });
+  assert.match(seven.subject, /^\[Großanfrage\] /);
+  assert.match(seven.html, /700 Drohnen<\/span><\/td><\/tr><\/table>/, 'Kasten mit der Zahl');
+  // ein Richtwert (leeres Feld) ist nie eine Großanfrage
+  assert.doesNotMatch(teamMail({ ...base, drones: '700', dronesSuggested: true }).subject, /Großanfrage/);
   for (const locale of ['de', 'en', 'nl']) {
     const t = createTranslator(locale);
     assert.match(t('contactform.dronesLargeShow', { n: '2.500' }), /2\.500/, locale);
@@ -112,7 +136,11 @@ test('Endpoint: jede Drohnenzahl ab 100 ohne Obergrenze und ohne Mindestzahl je 
   assert.equal(big.response.status, 200);
   assert.match(big.mails[0].subject, /^\[Großanfrage\] /);
   assert.ok(big.mails[0].text.includes(`2500 Drohnen · ab ${startingPrice(fromPrice(2500), 'de').slice(3)}`));
-  assert.doesNotMatch(big.mails[1].subject, /Großanfrage/);
+  assert.doesNotMatch(big.mails[1].subject + big.mails[1].text + big.mails[1].html, /Großanfrage/);
+  const seven = await post({ drohnen: '700' }), below = await post({ drohnen: '690' });
+  assert.match(seven.mails[0].subject, /^\[Großanfrage\] /);
+  assert.doesNotMatch(seven.mails[1].subject + seven.mails[1].text + seven.mails[1].html, /Großanfrage/, 'Bestätigung ohne internes Kennzeichen');
+  assert.doesNotMatch(below.mails[0].subject + below.mails[0].text, /Großanfrage/);
   assert.equal((await post({ drohnen: String(INQUIRY_LIMITS.dronesMax + 1) })).response.status, 400);
   // ein altes Formular aus dem Cache schickt noch ein Budget: kein 400
   assert.equal((await post({ drohnen: '300', budget: 'ca. 25.000 €' })).response.status, 200);
