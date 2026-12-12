@@ -4,4 +4,4 @@ tags: [faq-planung]
 order: 3
 ---
 
-Vor allem den Standort, das Datum und den Anlass. Daraus können wir gemeinsam mit euch eure individuelle Show planen. Zusätzlich stellt ihr uns im besten Fall die Zustimmung aller Grundstückseigentümer:innen zur Verfügung (oder wir helfen euch dabei). Um den Rest kümmern wir uns.
+Vor allem den Standort, das Datum und den Anlass. Daraus können wir gemeinsam mit euch eure individuelle Show planen. Zusätzlich stellt ihr uns im besten Fall die Zustimmung aller Grundstückseigentümer:innen zur Verfügung (oder wir helfen euch gerne dabei). Um den Rest kümmern wir uns.

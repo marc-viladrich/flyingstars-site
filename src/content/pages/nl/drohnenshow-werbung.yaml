@@ -303,7 +303,7 @@ sections:
         _key: k_e01bd8edb2e65fef3485
       - title: "#2 Planning"
         text: Wij ontwikkelen de choreografie met motieven en muziek. Jullie zijn zo betrokken als jullie willen. Met toestemming van de grondeigenaren regelen wij alle vergunningen.
-        duration: 1–4 weken
+        duration: 1–8 weken
         gate: false
         _key: k_b22b05daa48eb35fd92c
       - title: "#3 Showdag"
@@ -393,12 +393,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: bce45498d05f4db198096e29b1c6ff0dc3fe4f91cfd22539bfb2e9157f148d8f
+translationSourceHash: 4fe9063419a1f806d53286c3ad91efbaeea21fddde40515dad08da894847ffd1
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: bce45498d05f4db198096e29b1c6ff0dc3fe4f91cfd22539bfb2e9157f148d8f
+  sourceFingerprint: 4fe9063419a1f806d53286c3ad91efbaeea21fddde40515dad08da894847ffd1
   fields:
     - address: /description
       sourceFingerprint: 55c09d6e4bd94d5ba203989c7c57df589eef7e93ff1d1cbbb2414f0d57c2266f
@@ -993,8 +993,8 @@ translationEvidence:
       targetFingerprint: ee704ff00e34cbe3ffcdf010aef7bcd3d9da2e3a6b68ce075361679ddb33c693
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/duration
-      sourceFingerprint: 5a5ff9cb3f6d6d0ec6a1deb4429c80c638a930cf15189f5f8ccf97c619f918bd
-      targetFingerprint: 967ce2b49416f5e137dd3621e26552161e569650bbcfcc192d8e5232361601c6
+      sourceFingerprint: 8302ce717a61230cc9edab1a1a3087c181410a26c9b4b0d8b0005c726e1504a5
+      targetFingerprint: 24b5b7057d6f1b21fb47995d97cc2ded3729b76b7dc702210a19808a2468f9c5
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/text
       sourceFingerprint: 71c360db17e516cd61f2342e401034f9bfa88bb070ca95eddb0e1aba59d2d00d

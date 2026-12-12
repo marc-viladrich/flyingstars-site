@@ -451,7 +451,7 @@ sections:
         label: "#1 Aanvraag"
         text: Vertel ons datum, locatie en gelegenheid. Binnen uiterlijk 48 uur geven we jullie een inschatting. Na het eerste gesprek ontvangen jullie de offerte; een bezichtiging is zelden nodig.
         _key: k_07593dae179ab85954fb
-      - value: 1–4 weken
+      - value: 1–8 weken
         label: "#2 Planning"
         text: Samen ontwikkelen we verhaallijn, motieven en muziek. Jullie zijn zo betrokken als jullie willen. Met toestemming van de grondeigenaren regelen wij alle vergunningen.
         _key: k_8712fd69e4210fc7f3f1
@@ -515,15 +515,15 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: c8b772f045db7fd31a304494de0c028646bc79d4dfb4200025ca01d864c2f6e7
+translationSourceHash: 78af7bb2cdde092fa909c77c028232a0142eceb980d9914981a055c295fcce14
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: c8b772f045db7fd31a304494de0c028646bc79d4dfb4200025ca01d864c2f6e7
+  sourceFingerprint: 78af7bb2cdde092fa909c77c028232a0142eceb980d9914981a055c295fcce14
   fields:
     - address: /description
-      sourceFingerprint: 8eed4f575266f5daa4a18a9cc266f06c77f66992098d076eef3640741c21b198
+      sourceFingerprint: ef1b7ff177fcfe026181b92a95cc83527c48dcc6ccafdf7af834dcdbc65f27e8
       targetFingerprint: 89d95bf346bef6656655fdb3a827e8b346dda67e0f5add9aec0812e6738df526
       status: reviewed
     - address: /navLabel
@@ -679,8 +679,8 @@ translationEvidence:
       targetFingerprint: 4c5e38c1a1dfe5cd146600d67163ce50b9158247db794ceaeca5f53a6ad15793
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/marks/@k_8712fd69e4210fc7f3f1/value
-      sourceFingerprint: cb0e77d66d0e4c6088a96d81006a92f87eaaad11f2fb81f557b401e1037aff08
-      targetFingerprint: 967ce2b49416f5e137dd3621e26552161e569650bbcfcc192d8e5232361601c6
+      sourceFingerprint: 419aa1866095c20d0fdff69adea4711b7dc65e8277f3ef89222a672834647e2b
+      targetFingerprint: 24b5b7057d6f1b21fb47995d97cc2ded3729b76b7dc702210a19808a2468f9c5
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/note
       sourceFingerprint: 4c99366683362e92b1476089e511b64d387a7068abaa93aed7c29cca92d18fdb

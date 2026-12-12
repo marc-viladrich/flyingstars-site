@@ -102,7 +102,7 @@ sections:
     id: preise
     kicker: Kosten
     headline: Stellt *eure Show* zusammen
-    text: Unsere Drohnenshows starten bei 7900 € (netto) zuzüglich Anfahrt. Mit mehr Drohnen, Individualisierung und Zusätzen wie Fotos oder Videos der Aufführung könnt ihr euer Paket anpassen.
+    text: Unsere Drohnenshows starten bei 7.900 € (netto) zuzüglich Anfahrt. Mit mehr Drohnen, Individualisierung und Zusätzen wie Fotos oder Videos der Aufführung könnt ihr euer Paket anpassen.
     package: SPARK
     groups:
       - title: Enthalten

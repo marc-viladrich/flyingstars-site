@@ -17,8 +17,8 @@
         "label": "Mehr Drohnen",
         "cells": [
           "+900 € je 10",
-          "+4900 € je 50",
-          "+9900 € je 100"
+          "+4.900 € je 50",
+          "+9.900 € je 100"
         ]
       },
       {
@@ -542,8 +542,8 @@
         "label": "Mehr Drohnen",
         "cells": [
           "+900 € je 10",
-          "+4900 € je 50",
-          "+9900 € je 100"
+          "+4.900 € je 50",
+          "+9.900 € je 100"
         ]
       },
       {
@@ -757,7 +757,7 @@
         "icon": "swiss",
         "title": "Shows in der Schweiz",
         "text": "BAZL-Antrag und Zollabwicklung für unsere Flotte.",
-        "price": "+1900 € netto"
+        "price": "+1.900 € netto"
       },
       {
         "id": "international",

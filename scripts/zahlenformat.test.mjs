@@ -1,5 +1,5 @@
-// Feedback 11.12.2026 (Moritz: „7.900 €“ → „7900 €“): Deutsche Zahlen folgen dem Duden, vierstellige Zahlen ohne
-// Tausenderpunkt, ab fünf Stellen mit Punkt. Wächter für formatNumber (alle berechneten Beträge laufen darüber), für die
+// Feedback-Dokument K21 (Moritz und Flo, 11./12.12.2026, „Dann machen wir 7.900 €“): Deutsche Beträge und
+// Drohnenzahlen tragen den Tausenderpunkt auch bei vier Stellen, einheitlich mit den Paketpreisen. Wächter für formatNumber (alle berechneten Beträge laufen darüber), für die
 // handgeschriebenen deutschen Inhalte (Seiten, FAQ, Oberflächentexte) und für den Zähler der großen Drohnenzahl im
 // Startseiten-Teaser (count-to.js: Zielwert sofort in data-n, Zwischenwerte nur im Text, reduzierte Bewegung springt).
 // Aufruf: node --test scripts/zahlenformat.test.mjs
@@ -8,26 +8,26 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { formatNumber } from '../src/i18n/routing.mjs';
 
-test('formatNumber: Deutsch ohne Punkt bis 9999, Englisch und Niederländisch unverändert', () => {
+test('formatNumber: Deutsch mit Punkt ab vier Stellen, Englisch und Niederländisch unverändert', () => {
   assert.equal(formatNumber(900), '900');
-  assert.equal(formatNumber(7900), '7900');
-  assert.equal(formatNumber(9999), '9999');
+  assert.equal(formatNumber(7900), '7.900');
+  assert.equal(formatNumber(9999), '9.999');
   assert.equal(formatNumber(15000), '15.000');
   assert.equal(formatNumber(1300000), '1.300.000');
-  assert.equal(formatNumber(7900, 'de'), '7900');
+  assert.equal(formatNumber(7900, 'de'), '7.900');
   assert.equal(formatNumber(7900, 'en-GB'), '7,900');
   assert.equal(formatNumber(7900, 'nl-NL'), '7.900');
 });
 
-// Vierstellige Zahl mit Punkt, die nicht Teil einer längeren Zahl, Dezimalzahl oder Koordinate ist.
-const FOUR_WITH_DOT = /(^|[^0-9.,])[1-9]\.[0-9]{3}(?![0-9.,])/;
+// Vierstelliger Betrag oder vierstellige Drohnenzahl ohne Punkt (Jahreszahlen und Koordinaten bleiben frei).
+const FOUR_WITH_DOT = /(^|[^0-9.,])[1-9][0-9]{3}(?=( |\u00a0)?(€|Euro|Drohnen))/;
 const root = new URL('../src/', import.meta.url);
 const deFiles = [
   ...readdirSync(new URL('content/pages/', root)).filter(f => f.endsWith('.yaml')).map(f => `content/pages/${f}`),
   ...readdirSync(new URL('content/faq/', root)).filter(f => f.endsWith('.md')).map(f => `content/faq/${f}`),
 ];
 
-test('deutsche Seiten und FAQ schreiben vierstellige Zahlen ohne Tausenderpunkt', () => {
+test('deutsche Seiten und FAQ schreiben vierstellige Beträge und Drohnenzahlen mit Tausenderpunkt', () => {
   const hits = [];
   for (const file of deFiles) {
     readFileSync(new URL(file, root), 'utf8').split('\n').forEach((line, i) => {
@@ -38,7 +38,7 @@ test('deutsche Seiten und FAQ schreiben vierstellige Zahlen ohne Tausenderpunkt'
   assert.deepEqual(hits, []);
 });
 
-test('deutsche Oberflächentexte schreiben vierstellige Zahlen ohne Tausenderpunkt', () => {
+test('deutsche Oberflächentexte schreiben vierstellige Beträge und Drohnenzahlen mit Tausenderpunkt', () => {
   const ui = JSON.parse(readFileSync(new URL('i18n/ui.json', root), 'utf8'));
   const hits = [];
   const walk = (node, path) => {

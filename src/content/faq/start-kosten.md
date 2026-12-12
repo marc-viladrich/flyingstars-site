@@ -4,4 +4,4 @@ tags: [startseite-moritz]
 order: 3
 ---
 
-Unsere Drohnenshows könnt ihr ab 7900 € (netto) mieten. Mit mehr Drohnen, besonderen Musikwünschen und Zusatzoptionen personalisiert ihr eure Veranstaltungen.
+Unsere Drohnenshows könnt ihr ab 7.900 € (netto) buchen. Mit mehr Drohnen, besonderen Musikwünschen und Zusatzoptionen personalisiert ihr eure Veranstaltungen.

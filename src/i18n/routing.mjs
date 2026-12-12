@@ -8,9 +8,10 @@ export const localeOfId = (id) => /^(en|nl)\//.exec(id)?.[1] ?? 'de';
 export const sourceId = (id) => id.replace(/^(en|nl)\//, '');
 export const sourcePath = (path) => path.replace(/^\/(en|nl)(?=\/|[?#]|$)/, '') || '/';
 export const localeFormat = (locale) => ({ de: 'de-DE', en: 'en-GB', nl: 'nl-NL' })[locale] ?? 'de-DE';
-/** Zahl im Format einer Sprache (BCP-47-Tag wie aus localeFormat). Deutsch nach Duden: Tausenderpunkt erst ab fünf
- * Stellen, also 7900 €, aber 15.000 € (Moritz, 10.12.2026: „einheitlich die Duden-Variante“). EN und NL wie bisher. */
-export const formatNumber = (n, tag = 'de-DE') => Number(n).toLocaleString(tag, String(tag).startsWith('de') ? { useGrouping: 'min2' } : undefined);
+/** Zahl im Format einer Sprache (BCP-47-Tag wie aus localeFormat), die eine Quelle für Seite, Preislogik und PHP-Mail.
+ * Deutsch mit Tausenderpunkt auch bei vier Stellen: 7.900 € (Feedback-Dokument, K21: Moritz und Flo, 11./12.12.2026
+ * „Dann machen wir 7.900 €“; die Duden-Variante 7900 € ist damit verworfen). */
+export const formatNumber = (n, tag = 'de-DE') => Number(n).toLocaleString(tag);
 /** Dateien mit eigener Fassung je Sprache (Hetzner-Umzug 08.12.2026: Technik-Datenblatt EN/NL). Inhalte verlinken die
  * deutsche Datei in einem gemeinsamen Feld (`siteDownloadSchema.href`, FAQ-Link), das EN/NL von DE erben; beim Ausgeben
  * ersetzt localizedHref sie durch die Fassung der Seitensprache. Kein Eintrag für eine Sprache: die deutsche Datei. */

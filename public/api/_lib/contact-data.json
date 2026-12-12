@@ -2761,9 +2761,9 @@
  "money": {
   "de": {
    "group": ".",
-   "groupFrom": 10000,
+   "groupFrom": 1000,
    "sample": "1.015.900",
-   "sampleFour": "7900"
+   "sampleFour": "7.900"
   },
   "en": {
    "group": ",",

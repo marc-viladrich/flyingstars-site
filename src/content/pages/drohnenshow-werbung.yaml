@@ -150,7 +150,7 @@ sections:
     headline: In drei Schritten zur *Show*
     steps:
       - { title: "#1 Anfrage", text: "Ihr erzählt uns von Datum, Ort und Anlass. Wir melden uns innerhalb von 48 Stunden zurück, um ein Erstgespräch zu vereinbaren. Eine Begehung ist dank Satellitendaten fast nie nötig.", duration: 48 h, "_key": "k_e01bd8edb2e65fef3485" }
-      - { title: "#2 Planung", text: "Wir entwickeln die Choreo samt Motiven und Musik. Ihr seid so viel involviert, wie ihr möchtet. Mit Zustimmung der Grundstückseigentümer:innen holen wir alle Genehmigungen ein.", duration: 1–4 Wochen, "_key": "k_b22b05daa48eb35fd92c" }
+      - { title: "#2 Planung", text: "Wir entwickeln die Choreo samt Motiven und Musik. Ihr seid so viel involviert, wie ihr möchtet. Mit Zustimmung der Grundstückseigentümer:innen holen wir alle Genehmigungen ein.", duration: 1–8 Wochen, "_key": "k_b22b05daa48eb35fd92c" }
       - { title: "#3 Showtag", text: "Wir kümmern uns um alles: Aufbau dreieinhalb Stunden vor der Aufführung, Sicherheit, Abbau. Die Drohnen-Werbung selbst läuft für 10 bis 25 Minuten.", duration: "3,5 h Aufbau · 10–25 Min Show", "_key": "k_9ebfd8a7c65e0d2211e6" }
     _key: k_a7152263e0461f67ead9
 

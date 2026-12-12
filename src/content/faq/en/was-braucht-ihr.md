@@ -4,16 +4,16 @@ tags: [faq-planung]
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: 45d2e2eaee31340abb9e17f92c6792122ae2f520c5930bf76bf3271c5b2f443f
+translationSourceHash: 973bb80cc98b338b8677ed8f6ad7ea84b3ab9d8137025f108cdd3a22254bdc28
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 45d2e2eaee31340abb9e17f92c6792122ae2f520c5930bf76bf3271c5b2f443f
+  sourceFingerprint: 973bb80cc98b338b8677ed8f6ad7ea84b3ab9d8137025f108cdd3a22254bdc28
   fields:
     - address: /body
-      sourceFingerprint: 3b2ffa0d3d8b93a86133118690431e8585b4ff06bfb6ab7ed73ad99b259e1ce3
-      targetFingerprint: d2e61536bc4958be81d5ee4566835b7f90b8d01f66f8a001be39d7d8c608bfb9
+      sourceFingerprint: a704ab9e315b149d78a00dc81e72d3b5b00577ac5e2ec288e80bd8cce896a726
+      targetFingerprint: 28beee6cfb49faeb8de8a7cde2a396e7df5d9670ddbf1e770e8c1a89dd35fb50
       status: adopted-existing
     - address: /question
       sourceFingerprint: 27405de8a30b5376eb6a746d747c39308cbaccc951a754984d14ba82d279171e
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Above all the location, the date and the occasion. From that we can plan your individual show together with you. Ideally you also provide us with the consent of all landowners (or we help you with it). We take care of the rest.
+Above all the location, the date and the occasion. From that we can plan your individual show together with you. Ideally you also provide us with the consent of all landowners (or we are happy to help you with it). We take care of the rest.

@@ -5,16 +5,16 @@ tags:
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: 1bda00c65de2aa036fc0be08e0e24bc5ffaf1312adbbda3e974bc6aa854a7659
+translationSourceHash: bfdf1e779d37c0d1a0ae3e7da6a928d361f7ed6607549bcf520fb972b4666b7a
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 1bda00c65de2aa036fc0be08e0e24bc5ffaf1312adbbda3e974bc6aa854a7659
+  sourceFingerprint: bfdf1e779d37c0d1a0ae3e7da6a928d361f7ed6607549bcf520fb972b4666b7a
   fields:
     - address: /body
-      sourceFingerprint: 81ea874ba06c0f99961381b1141bdcb69b884804710a0c908ec32076f72ba196
-      targetFingerprint: 317750d016ef48924fd6fe4a970f6e8e90e06c54d37d7f331835d178133cf2e7
+      sourceFingerprint: 028caa7828c9262a26b7dee2050c72e6cf56710f5a8a9d0c7ee9817996f51019
+      targetFingerprint: f75885838b1c711e961cf1734fc612f508df5a0d6d545d8c4f1f5656e5d858bf
       status: reviewed
     - address: /question
       sourceFingerprint: e709f5105c9dfcd0cb79af5c3c06e48b1a9b6c7d4d404906bd3c2d85bc0c52f4
@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-You can hire our drone shows from €7,900 (net). With more drones, special music requests and additional options, you can personalise your event.
+You can book our drone shows from €7,900 (net). With more drones, special music requests and additional options, you can personalise your event.
