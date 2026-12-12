@@ -25,13 +25,11 @@
      von drei auf vier Stellen nichts verschiebt. */
   .cft-count { margin: 0; display: grid; gap: var(--space-2); font: 400 var(--text-base)/1 var(--display); color: var(--muted); }
   .cft-count b { font: 600 clamp(4rem, 7vw, 6.5rem)/0.9 var(--display); color: var(--amber); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-  /* Preis ohne Zahlen: sechs Euro-Zeichen, die erreichten hell */
-  .cft-price { margin: 0; padding-top: var(--space-4-5); border-top: 1px solid var(--line); font: 600 1.5rem/1 var(--display); letter-spacing: 0.04em; white-space: nowrap; }
-  .cft-euro { color: rgb(var(--rgb-text) / 0.16); transition: color var(--dur-glide) var(--ease-default); }
-  .cft-euro.is-on { color: var(--text); }
+  /* Ab-Preis zur Drohnenzahl (Preismodell 2027), zählt mit; Ziffern gleich breit, damit nichts springt */
+  .cft-price { margin: 0; padding-top: var(--space-4-5); border-top: 1px solid var(--line); font: 500 clamp(1.5rem, 2.2vw, 1.875rem)/1 var(--display); color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .cft-cta { justify-self: start; }
   @media (prefers-reduced-motion: reduce) {
-    .cft-note, .cft-hit, .cft-hit span, .cft-hit i, .cft-euro { transition: none; }
+    .cft-note, .cft-hit, .cft-hit span, .cft-hit i { transition: none; }
   }
   @media (max-width: 53.75em) {
     .cft { grid-template-columns: 1fr; gap: var(--space-4); }

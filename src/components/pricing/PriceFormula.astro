@@ -1,0 +1,32 @@
+---
+// „So setzt sich der Preis zusammen“ (Preismodell 2027, 12.12.2026, Flos Preisentwurf): vier Bausteine als Kennzahlen-Raster
+// (FactList metrics). Alle Werte aus src/content/price-model.json, nichts davon steht im Text.
+import { forPath } from '../../i18n/server';
+import SectionHead from '../SectionHead.astro';
+import FactList from '../FactList.astro';
+import { PRICE_MODEL, DRONES_MAX } from '../../content/price-model.mjs';
+import { percent } from '../../content/offer-core.mjs';
+import { money } from '../../lib/price.mjs';
+import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
+interface Props { id?: string; surface?: 'alt' | 'plain' }
+const { id = 'preis', surface = 'alt' } = Astro.props;
+const { t, locale } = forPath(Astro.url.pathname);
+const eur = (v: number) => money(v, locale), pct = percent(PRICE_MODEL.discounts.max, locale);
+const top = PRICE_MODEL.tiers.at(-1)!.surcharge;
+const items = [
+  { label: t('preise.formula.base.label'), value: eur(PRICE_MODEL.base.price), text: t('preise.formula.base.text') },
+  { label: t('preise.formula.drone.label'), value: `+${eur(PRICE_MODEL.perDrone)}`, text: t('preise.formula.drone.text', { max: formatNumber(DRONES_MAX, localeFormat(locale)) }) },
+  { label: t('preise.formula.tier.label'), value: `+${formatNumber(0, localeFormat(locale))} – ${eur(top)}`, text: t('preise.formula.tier.text') },
+  { label: t('preise.formula.discount.label'), value: t('preise.formula.discount.value', { percent: pct }), text: t('preise.formula.discount.text', { percent: pct }) },
+];
+---
+<section class:list={['section', 'pf', { alt: surface === 'alt' }]} id={id} aria-labelledby={`${id}-h`}>
+  <SectionHead kicker={t('preise.formulaKicker')} headline={t('preise.formulaHeadline')} id={`${id}-h`} />
+  <FactList variant="metrics" items={items} />
+</section>
+
+<style>
+  /* die vier Bausteine tragen die Section: Werte größer als im gewöhnlichen Kennzahlen-Raster, Zahlen gleich breit */
+  .pf :global(.cell .v) { font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pf :global(.cell) { gap: var(--space-3-5); }
+</style>

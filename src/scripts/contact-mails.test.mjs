@@ -10,7 +10,7 @@ import { buildMime } from '../server/mime.mjs';
 import { createTranslator } from '../i18n/ui.mjs';
 import { contact } from '../content/contact.mjs';
 
-const inquiry = { name: 'Anna Becker', email: 'anna@example.test', phone: '0171 2345678', company: 'Becker & Söhne', occasion: 'Hochzeit', date: '2027-06-14', place: 'Schloss <b>Paffendorf</b>', art: '3D Show', drones: '200', budget: 'ca. 25.000 €', extras: ['Rohmaterial'], message: 'Hallo <script>x</script>\nzweite Zeile', attachments: ['logo.svg'], locale: 'nl', page: 'flyingstars.art/nl/kontakt/', ref: 'a1b2c3d4e5f6', receivedAt: new Date('2026-12-03T13:32:00Z') };
+const inquiry = { name: 'Anna Becker', email: 'anna@example.test', phone: '0171 2345678', company: 'Becker & Söhne', occasion: 'Hochzeit', date: '2027-06-14', place: 'Schloss <b>Paffendorf</b>', drones: '200', from: '13.400 €', budget: 'ca. 25.000 €', extras: ['Rohmaterial'], message: 'Hallo <script>x</script>\nzweite Zeile', attachments: ['logo.svg'], locale: 'nl', page: 'flyingstars.art/nl/kontakt/', ref: 'a1b2c3d4e5f6', receivedAt: new Date('2026-12-03T13:32:00Z') };
 
 test('Teammail: Eingang lesbar oben, „Anfrage beantworten“ mit Zitat, Sprache, alles maskiert', () => {
   const mail = teamMail(inquiry);
@@ -32,6 +32,9 @@ test('Teammail: Eingang lesbar oben, „Anfrage beantworten“ mit Zitat, Sprach
   assert.ok(!mail.html.includes('<script>') && !mail.html.includes('<b>Paffendorf'));
   assert.match(mail.text, /Nachricht:\nHallo <script>x<\/script>/);
   assert.deepEqual(mail.images, ['logo', 'line']);
+  // Preismodell 2027: Drohnenzahl und Ab-Preis in einer Zeile statt Art der Show
+  assert.match(mail.html, /Show<\/td><td[^>]*>200 Drohnen · ab 13\.400 €/);
+  assert.match(teamMail({ ...inquiry, dronesSuggested: true }).html, /200 Drohnen \(Richtwert\) · ab 13\.400 €/);
 });
 
 test('Bestätigung je Sprache: Schlagzeile als Text, gibt alles zurück, was geschickt wurde', () => {
@@ -44,6 +47,7 @@ test('Bestätigung je Sprache: Schlagzeile als Text, gibt alles zurück, was ges
     for (const sent of ['Anna Becker', 'anna@example.test', '0171 2345678', 'Becker &#38; Söhne', 'Schloss &#60;b&#62;Paffendorf', 'ca. 25.000 €', 'Hallo &#60;script&#62;x&#60;/script&#62;<br>zweite Zeile', 'logo.svg']) {
       assert.ok(mail.html.includes(sent), `${locale}: ${sent}`);
     }
+    assert.ok(mail.html.includes(`${t('mail.confirm.drones', { n: '200' })} · ${t('mail.confirm.fromPrice', { price: '13.400 €' })}`), `${locale}: Drohnen und Ab-Preis`);
     assert.ok(!mail.html.includes('<script>') && !mail.html.includes('<b>Paffendorf'));
     assert.match(mail.text, new RegExp(`${t('mail.confirm.message')}:\\nHallo <script>x</script>`));
     assert.match(mail.html, new RegExp(locale === 'de' ? 'href="https://flyingstars.art/referenzen/"' : `href="https://flyingstars.art/${locale}/`));

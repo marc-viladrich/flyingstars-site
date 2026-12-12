@@ -153,8 +153,8 @@ function s(array $q, string $key): string
 }
 
 /**
- * Benachrichtigung ans Team (teamMail). $q: name, email, phone, company, occasion, date, dateOpen, place, art, drones,
- * dronesSuggested, budget, budgetSuggested, extras[], message, attachments[], locale, page, ref, receivedAt (DateTime),
+ * Benachrichtigung ans Team (teamMail). $q: name, email, phone, company, occasion, date, dateOpen, place, drones,
+ * dronesSuggested, from (Ab-Preis, formatiert), budget, extras[]; ältere signierte Daten noch mit art und budgetSuggested,, message, attachments[], locale, page, ref, receivedAt (DateTime),
  * site, source? {answer, text}
  */
 function team_mail(array $q): array
@@ -168,7 +168,7 @@ function team_mail(array $q): array
     $receivedDate = $q['receivedAt'] ?? new \DateTimeImmutable();
     $received = received_at($receivedDate);
     $drones = s($q, 'drones');
-    $show = implode(' · ', filled([s($q, 'art'), $drones !== '' ? "$drones Drohnen" . (truthy($q['dronesSuggested'] ?? null) ? ' (Richtwert)' : '') : '']));
+    $show = implode(' · ', filled([s($q, 'art'), $drones !== '' ? "$drones Drohnen" . (truthy($q['dronesSuggested'] ?? null) ? ' (Richtwert)' : '') : '', s($q, 'from') !== '' ? 'ab ' . s($q, 'from') : '']));
     $budget = s($q, 'budget') !== '' ? (truthy($q['budgetSuggested'] ?? null) ? s($q, 'budget') . ' (Richtwert)' : s($q, 'budget')) : '';
     $sourceText = $source ? implode(': ', filled([(string) ($source['answer'] ?? ''), (string) ($source['text'] ?? '')])) : '';
     $locale = s($q, 'locale');
@@ -277,8 +277,8 @@ function confirmation_mail(array $q, \Closure $t): array
     $intro = $greeting . ' ' . $t('mail.confirm.text');
     $drones = s($q, 'drones');
     $guide = $t('mail.confirm.guideValue');
-    $show = implode(' · ', filled([s($q, 'art'), $drones !== '' ? $t('mail.confirm.drones', ['n' => $drones]) . (truthy($q['dronesSuggested'] ?? null) ? " ($guide)" : '') : '']));
-    $budget = s($q, 'budget') !== '' ? (truthy($q['budgetSuggested'] ?? null) ? s($q, 'budget') . " ($guide)" : s($q, 'budget')) : '';
+    $show = implode(' · ', filled([$drones !== '' ? $t('mail.confirm.drones', ['n' => $drones]) . (truthy($q['dronesSuggested'] ?? null) ? " ($guide)" : '') : '', s($q, 'from') !== '' ? $t('mail.confirm.fromPrice', ['price' => s($q, 'from')]) : '']));
+    $budget = s($q, 'budget');
     $extras = is_array($q['extras'] ?? null) ? $q['extras'] : [];
     $attachments = is_array($q['attachments'] ?? null) ? $q['attachments'] : [];
     $date = s($q, 'date');

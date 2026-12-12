@@ -6,16 +6,35 @@ import {field} from 'astro-frontend-editor/markers';
 import { forPath } from '../i18n/server';
 import { SHOW_PACKAGES, type ShowPackage } from '../content/show-packages';
 import { getPackageDetails } from '../content/package-details';
-interface Props { packageId: ShowPackage; variant?: 'summary' | 'detailed'; headingId: string; level?: 'h2' | 'h3'; highlight?: boolean; badge?: string; pointsOverride?: string[]; label?: string; sky?: string; tabIndex?: number }
-const { packageId, variant = 'summary', headingId, level: C = 'h3', highlight, pointsOverride, tabIndex } = Astro.props;
+import { PRICE_MODEL, tierOf } from '../content/price-model.mjs';
+// Preismodell 2027 (12.12.2026): Variante `tier` = eine Design-Stufe (Freie Hand, Gemeinsam, Bis ins Detail) im Aufbau der
+// ausführlichen Paketkarte, mit Punktfigur und Farbe des Pakets an derselben Stelle (price-model.json). Inhalte wörtlich aus
+// Flos Preisentwurf (preise.tier.<id>.* im UI-Wörterbuch).
+type TierId = 'freie-hand' | 'gemeinsam' | 'detail';
+interface Props { packageId?: ShowPackage; tierId?: TierId; variant?: 'summary' | 'detailed' | 'tier'; headingId: string; level?: 'h2' | 'h3'; highlight?: boolean; badge?: string; pointsOverride?: string[]; label?: string; sky?: string; tabIndex?: number }
+const { variant = 'summary', headingId, level: C = 'h3', highlight, pointsOverride, tabIndex, tierId = 'freie-hand' } = Astro.props;
+const packageId: ShowPackage = Astro.props.packageId ?? 'SPARK';
 const { t, locale } = forPath(Astro.url.pathname);
+const tier = tierOf(tierId), tierIndex = PRICE_MODEL.tiers.findIndex((x) => x.id === tierId);
+const tierItems = Array.from({ length: tierId === 'detail' ? 7 : 6 }, (_, i) => t(`preise.tier.${tierId}.${i + 1}`));
+const tierName = t(`preise.tier.${tierId}.name`);
 const { PACKAGE_FEATURES, PACKAGE_POINTS, PACKAGE_DETAILS, dronesLine, showtimeLine, addOnLine } = getPackageDetails(locale);
 const { badge = PACKAGE_DETAILS[packageId].often, label = PACKAGE_DETAILS[packageId].label, sky } = Astro.props;
 const p = { name: packageId, ...SHOW_PACKAGES[packageId], shape: SHOW_PACKAGES[packageId].orb };
 const money = (v: number) => startingPrice(v,forPath(Astro.url.pathname).locale);
 const key = packageId.toLowerCase();
 ---
-{variant === 'summary' ? (
+{variant === 'tier' ? (
+<article class:list={['tier', 'tier-design', { 'is-rec': highlight }]} data-mtab={tabIndex} style={`--dot:rgb(${tier.color.join(',')})`} aria-labelledby={headingId}>
+      <canvas data-orb={tier.orb} data-color={tier.color.join(',')} data-n={[100, 200, 300][tierIndex]} aria-hidden="true"></canvas>
+      <div class="head"><C id={headingId}>{tierName}</C><span class="badge">{t(`preise.tier.${tierId}.badge`)}</span></div>
+      <p class="tag">{t(`preise.tier.${tierId}.tag`)}</p>
+      <div class="p"><b>{tier.surcharge ? `+${euro(tier.surcharge, locale)}` : euro(0, locale)}</b><span class="mono">{t(tier.surcharge ? 'preise.tier.surcharge' : 'preise.tier.included')}</span></div>
+      {tierIndex > 0 && <span class="plus">{t(`preise.tier.${tierId}.plus`)}</span>}
+      <ul>{tierItems.map((item) => <li>{item}</li>)}</ul>
+      <div class="tier-actions"><a class:list={['btn', { primary: highlight }]} href={inquiryHref({show:t('preise.tier.summary', { name: tierName })},locale,'/drohnenshow-preise/#anfrage')}>{t('preise.tier.enquire', { name: tierName })}</a></div>
+    </article>
+) : variant === 'summary' ? (
 <a class:list={['pack', { featured: highlight }]} aria-labelledby={headingId} href={inquiryHref({paket:p.name},locale)} data-pick-paket={p.name} style={`--c:rgb(${p.color.join(',')})`}>
       <canvas data-orb={p.shape} data-color={p.color.join(',')} data-n={p.base} aria-hidden="true"></canvas>
       <div class="pack-head"><div class="name"><C id={headingId}>{p.name}</C>{badge && <span class="chip">{badge}</span>}</div><p class="price">{money(p.price)}</p>{label && <p class="meta mono">{label}</p>}{sky && <p class="pack-sky">{sky}</p>}</div>

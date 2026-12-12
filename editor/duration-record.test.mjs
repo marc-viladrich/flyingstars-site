@@ -12,7 +12,8 @@ test('Editor-Showzeiten ändern Startseite, Konfigurator, FAQ und Indoor-Fakten 
   const home=await readFile(path.join(artifact.site,locale,'index.html'),'utf8');
   assert.match(home,/24 (?:Min|min)/);assert.doesNotMatch(home,/25 (?:Min|min)/);
   const pricing=await readFile(path.join(artifact.site,locale,'drohnenshow-preise/index.html'),'utf8');
-  assert.match(pricing,/id="cfg-meta"[^>]*>11–24/);
+  // Preismodell 2027 (12.12.2026): unter dem Ab-Preis steht der Preishinweis; die Showdauer nennt die Liste „Immer dabei“
+  assert.match(pricing,/cfg-always-list[^>]*>[\s\S]*?24 (?:Minuten|minutes|minuten)/);
   const faq=await readFile(path.join(artifact.site,locale,'faq/index.html'),'utf8');
   assert.match(faq,/14(?:[ \u00a0]|&nbsp;)(?:Minuten|minutes|minuten)/);assert.match(faq,/6 (?:bis|to|tot) 9/);
   const indoor=await readFile(path.join(artifact.site,locale,'drohnenshow-indoor/index.html'),'utf8');

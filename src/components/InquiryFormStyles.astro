@@ -53,30 +53,18 @@
   @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask.has-opt .opt.open) { animation: none; } }
   span ~ :global(:where(.inquiry) .ask .actions) { display: flex; gap: var(--space-2-5); }
   /* Runde 28: übernommenes Logo als Angabe im ersten Schritt (Kacheln wie Anhänge, je einzeln entfernbar) */
-  /* 02.12. (Marc): die drei Merkmale der gewählten Art der Show als Erinnerung, dieselben wie in der Preisbox des
-     Konfigurators. Nur die gewählte Art, ohne Wahl nichts (kein Leerraum). */
-  span ~ :global(:where(.inquiry) .ask .art-points ul) { display: none; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-label); color: var(--muted); }
-  span ~ :global(:where(.inquiry) .ask .art-points li) { display: inline-flex; align-items: baseline; gap: var(--space-1-5); }
-  span ~ :global(:where(.inquiry) .ask .art-points li::before) { content: ""; flex: none; width: 0.3125rem; height: 0.3125rem; border-radius: var(--radius-round); background: var(--accent); transform: translateY(-0.0625rem); }
-  span ~ :global(:where(.inquiry) .ask .show-art:has([value="2d"]:checked) [data-art-for="2d"]), span ~ :global(:where(.inquiry) .ask .show-art:has([value="3d"]:checked) [data-art-for="3d"]), span ~ :global(:where(.inquiry) .ask .show-art:has([value="story"]:checked) [data-art-for="story"]) { display: flex; }
-  /* Drohnenzahl, Budget, Richtpreis und Extras erscheinen erst nach der Wahl der Art (ohne :has() bleibt alles sichtbar) */
-  span ~ :global(:where(.inquiry) .ask :is(.show-more, .show-extras)) { display: grid; gap: var(--space-4-5); min-width: 0; }
-  @supports selector(:has(*)) {
-    span ~ :global(:where(.inquiry) .ask .step:not(:has([name="art"]:checked)) .show-more) { display: none; }
-    span ~ :global(:where(.inquiry) .ask .step:not(:has([name="art"]:checked, [name="extras"]:checked)) .show-extras) { display: none; }
-  }
-  span ~ :global(:where(.inquiry) .ask .show-more:not([hidden])) { animation: opt-in var(--dur-enter) var(--ease-enter); }
+  /* Preismodell 2027 (12.12.2026): Drohnenzahl als erstes Feld, der Ab-Preis steht in Akzentfarbe direkt neben der Zahl und
+     zählt beim Tippen mit (count-to.js); der Hinweis „abhängig von Vorlauf und Datum“ darunter. Extras bleiben eingeklappt. */
+  span ~ :global(:where(.inquiry) .ask .drones-row) { display: flex; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; min-width: 0; }
+  span ~ :global(:where(.inquiry) .ask .drones-row input) { flex: 0 1 8.5rem; min-width: 6.5rem; font-variant-numeric: tabular-nums; }
+  span ~ :global(:where(.inquiry) .ask .drones-price) { margin: 0; font: 500 var(--text-lg)/1.2 var(--display); letter-spacing: -0.01em; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  span ~ :global(:where(.inquiry) .ask .drones-price b) { font-weight: 500; color: var(--accent); }
+  span ~ :global(:where(.inquiry) .ask .show-extras) { display: grid; gap: var(--space-4-5); min-width: 0; }
   span ~ :global(:where(.inquiry) .ask input::placeholder) { color: var(--faint); opacity: 1; }
   span ~ :global(:where(.inquiry) .ask .note:empty) { display: none; }
   /* Runde 7 (Marc, 03.12.2026): der Hinweis am Feld meldet eine Korrektur (z. B. 100 Drohnen bei 3D+ → 300), darum in der
      Akzentfarbe: das war so nicht möglich */
   span ~ :global(:where(.inquiry) .ask .note) { color: var(--accent); }
-  span ~ :global(:where(.inquiry) .ask .show-price) { margin: calc(var(--space-2) * -1) 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
-  span ~ :global(:where(.inquiry) .ask .show-price b) { font-weight: 500; color: var(--text); }
-  /* Runde 6 (Marc, 03.12.2026): was die Extras zum Richtpreis beitragen, je eine eigene Zeile unter dem Satz („Inklusive 900 €
-     für Foto & Video.“, „Nach Aufwand dazu: …“); an den Pills selbst stehen keine Preise */
-  span ~ :global(:where(.inquiry) .ask .show-price-x) { display: block; margin-top: var(--space-1); color: var(--faint); }
-  span ~ :global(:where(.inquiry) .ask .show-price[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask [data-extras-add]) { justify-self: start; }
   span ~ :global(:where(.inquiry) .ask .opt-chip[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask.has-extras-toggle .extras-field:not(.open)) { display: none; }
@@ -94,8 +82,8 @@
   :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .unsure) { animation: none; }
   @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .unsure) { animation: none; } }
   span ~ :global(:where(.inquiry) .ask.has-extras-toggle .extras-field.open) { animation: opt-in var(--dur-enter) var(--ease-enter); }
-  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask :is(.show-more, .extras-field.open)) { animation: none; }
-  @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask :is(.show-more, .extras-field.open)) { animation: none; } }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .extras-field.open) { animation: none; }
+  @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .extras-field.open) { animation: none; } }
   /* Datum (Runde 5): auf Geräten mit Maus ein eigener Kalender statt des kleinen nativen (date-calendar.ts); Tippen in
      das Feld bleibt möglich, auf Touch-Geräten bleibt der große native Picker */
   span ~ :global(:where(.inquiry) .ask .date-box) { position: relative; min-width: 0; }

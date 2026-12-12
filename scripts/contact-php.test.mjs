@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { contactPost, onRequestGet } from '../functions/api/contact.ts';
 import { SmtpRejection } from '../src/server/smtp.mjs';
 import { buildMime } from '../src/server/mime.mjs';
+import { fromPrice, PACKAGE_DRONES, DRONES_START } from '../src/content/price-model.mjs';
 import { contactData, serialize, OUTPUT } from './contact-php-data.mjs';
 
 const PHP = process.env.PHP_BIN || 'php';
@@ -122,7 +123,7 @@ async function same(t, scenario) {
 
 const inquiry = {
   name: 'Zoë Müller-Lüdenscheidt', email: 'zoe@example.test', telefon: '+49 (0)209 883 065', firma: 'Stadtwerke Bochum', anlass: 'unternehmen', datum: '2027-06-19', ort: 'Bochum',
-  art: '3d', drohnen: '', budget: '', extras: ['film', 'schweiz'], ref: '0123456789ab', locale: 'de', 'form-duration': '4200', website: '',
+  drohnen: '', budget: '', extras: ['film', 'schweiz'], ref: '0123456789ab', locale: 'de', 'form-duration': '4200', website: '',
   message: 'Hallo zusammen,\r\nwir planen ein Sommerfest mit „Lichtshow“ – 3 000 Gäste.\r\n.\r\nViele Grüße 🚀',
 };
 const DE_FORM = { referer: `${ORIGIN}/kontakt/`, accept: 'application/json' };
@@ -140,7 +141,7 @@ test('Anfrage DE mit allen Feldern, Richtwerten, Turnstile, Signatur und Blindko
 });
 
 test('Anfrage EN multipart mit Logo (SVG als ZIP, PNG-Vorschau) und kommagetrennten Extras', { skip }, async (t) => {
-  const fields = { ...inquiry, locale: 'en', extras: 'film,indoor,behoerden', art: '2d', drohnen: '237', ref: 'ab0123456789', 'cf-turnstile-response': 'token' };
+  const fields = { ...inquiry, locale: 'en', extras: 'film,indoor,behoerden', drohnen: '237', budget: 'ca. 25.000 €', ref: 'ab0123456789', 'cf-turnstile-response': 'token' };
   const files = [['logo-original', 'Unser Logo.svg', 'image/svg+xml', SVG], ['logo-preview', 'preview.png', 'image/png', PNG]];
   const ts = await same(t, { fields, files, headers: { referer: `${ORIGIN}/en/kontakt/`, accept: 'application/json' }, config: FULL });
   assert.deepEqual(ts.mails[0].mail.attachments.map((a) => a.name), ['logo-original.svg.zip', 'logo-preview.png']);
@@ -155,16 +156,26 @@ test('NL ohne JavaScript, offenes Datum, Paket aus alten Links, keine Extras: 30
   assert.equal(ts.headers.location, `${ORIGIN}/nl/danke/`);
 });
 
-test('Richtwerte: Indoor-Mindestpreis, 3D+ mit Foto & Video inklusive, gerundete Drohnenzahl', { skip }, async (t) => {
-  for (const [art, drohnen, extras] of [['2d', '', ['indoor']], ['story', '', ['film']], ['3d', '455', ['schweiz', 'film', 'indoor']], ['offen', '', []]]) {
-    await same(t, { fields: { ...inquiry, art, drohnen, extras, locale: 'nl', ref: '' }, headers: { referer: `${ORIGIN}/nl/kontakt/`, accept: 'application/json' } });
+// Preismodell 2027 (12.12.2026): Drohnenzahl (leer = Richtwert 200) und Ab-Preis statt Art der Show; alte Formulare schicken
+// art oder paket, die zählen als Drohnenzahl des früheren Pakets
+test('Drohnenzahl und Ab-Preis: Richtwert, krumme Zahl, Grenzen, alte Formulare mit Art oder Paket', { skip }, async (t) => {
+  for (const change of [{ drohnen: '' }, { drohnen: '455', extras: ['schweiz', 'film', 'indoor'] }, { drohnen: '100' }, { drohnen: '1000' }, { art: 'story', drohnen: '' }, { art: 'offen', drohnen: '' }, { paket: 'SPARK', drohnen: '' }, { paket: 'ODYSSEY', drohnen: '150' }]) {
+    await same(t, { fields: { ...inquiry, ...change, locale: 'nl', ref: '' }, headers: { referer: `${ORIGIN}/nl/kontakt/`, accept: 'application/json' } });
   }
+});
+
+test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl 100–1.000 wie fromPrice', { skip }, () => {
+  const ns = Array.from({ length: 901 }, (_, i) => 100 + i);
+  assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: ns.map((n) => [n]) })), ns.map((n) => fromPrice(n)));
+  assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: [[50], [1200]] })), [fromPrice(100), fromPrice(1000)]);
+  assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'package_drones', args: [['SPARK'], ['HORIZON'], ['ODYSSEY'], ['offen'], ['']] })), [PACKAGE_DRONES.SPARK, PACKAGE_DRONES.HORIZON, PACKAGE_DRONES.ODYSSEY, DRONES_START, DRONES_START]);
+  assert.equal(fromPrice(200), 13400); // 7.900 + 100 × 79 = 15.800, −15 % = 13.430, abgerundet auf 50
 });
 
 test('Prüfungen: gleiche Statuscodes und Meldungen in JSON und als Seite', { skip }, async (t) => {
   const cases = [
     { name: 'x', email: 'ungültig' }, { extras: 'film,Film' }, { anlass: 'unbekannt' }, { datum: '2027-02-30' }, { datum: '2027-2-3' },
-    { drohnen: '99' }, { art: 'story', drohnen: '250' }, { art: '4d' }, { name: 'Bad\u0007Name' }, { message: 'x'.repeat(5001) }, { 'form-duration': '1500' },
+    { drohnen: '99' }, { drohnen: '1001' }, { drohnen: '2.5' }, { art: 'story', drohnen: '250' }, { art: '4d' }, { name: 'Bad\u0007Name' }, { message: 'x'.repeat(5001) }, { 'form-duration': '1500' },
     { telefon: '123\r\nBcc: x@example.test' }, { 'datum-offen': 'vielleicht' }, { ref: 'XYZ' }, { paket: 'MEGA' }, { name: '', email: '' }, { website: 'bot' },
   ];
   for (const change of cases) for (const accept of ['application/json', 'text/html']) {

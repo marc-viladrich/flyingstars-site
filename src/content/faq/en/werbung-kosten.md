@@ -5,16 +5,16 @@ tags:
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: 5f49919a8eaf489d8f52a47e2812917a9b9503fced90421bffbb5d5651a4fb9f
+translationSourceHash: ef8c21c0e62764ab9e4f10ff56409bebb92264514d90fdaa17ddd26c942186a6
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 5f49919a8eaf489d8f52a47e2812917a9b9503fced90421bffbb5d5651a4fb9f
+  sourceFingerprint: ef8c21c0e62764ab9e4f10ff56409bebb92264514d90fdaa17ddd26c942186a6
   fields:
     - address: /body
-      sourceFingerprint: 8efcd97e41106c9c3999fb9a326810a98bc0a6aace2704a7e52a93b34c51c441
-      targetFingerprint: bbd8e90effde64b2750e2b8725d488a7cc138db900d08c32c93a71e9040ae190
+      sourceFingerprint: 32a8a5dad0bcd199259ae79dc69f94f63d31f8ee5236c499ee80e02d12258b65
+      targetFingerprint: 386a1ecb198b3e40470239c380a2189ce9283b26a406d7fce727f7a1807bd125
       status: adopted-existing
     - address: /question
       sourceFingerprint: 6a64157b2a00f39e68b12c2be8554096499cccfe00aee113cd3c61eba43f1493

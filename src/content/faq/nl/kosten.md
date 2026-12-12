@@ -4,16 +4,16 @@ tags: [faq-kosten]
 order: 1
 draft: false
 translationContractVersion: 2
-translationSourceHash: 288351de1ae283cbf849e78efc774868ce2b1dcd9fd55abd9a14b755d22c28f7
+translationSourceHash: 711bb6462910bb911188766ee1d1ad356728d0794d0fe61d825322f6951e8a10
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 288351de1ae283cbf849e78efc774868ce2b1dcd9fd55abd9a14b755d22c28f7
+  sourceFingerprint: 711bb6462910bb911188766ee1d1ad356728d0794d0fe61d825322f6951e8a10
   fields:
     - address: /body
-      sourceFingerprint: 390b765fe455d3618b893d2f85d402e737160498d4b5764e47201db69466dcf1
-      targetFingerprint: 0d5efb5bf0fdce67b7b4621420651149b3defd4530c0c7288f359ddef62942ba
+      sourceFingerprint: 6c7a4300acee5acedec68a2558580b806cace426c224c7800f11ca2b40c85644
+      targetFingerprint: dd41a111f288b48594bcc6e181ab16ea0ce9e29a4ee898710b46b0b69ea8df31
       status: reviewed
     - address: /question
       sourceFingerprint: cfb2a6fe38a33c505f1fa51d93d2acf5ceeafb4bb7111335bdc05ee5665f4602

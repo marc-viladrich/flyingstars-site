@@ -1,4 +1,6 @@
-import { localeFromPath, localeFormat } from '../i18n/routing.mjs';
+import { localeFromPath, localeFormat, formatNumber } from '../i18n/routing.mjs';
+import { fromPrice } from '../content/price-model.mjs';
+import { startingPrice } from '../lib/price.mjs';
 const locale = localeFromPath(location.pathname);
 const formatLocale = localeFormat(locale);
 const { OCCASIONS } = getConfiguratorContent(locale);
@@ -31,7 +33,7 @@ import { t as message } from '../i18n/ui.mjs';
 // bei globaler Pause und bei reduzierter Bewegung zeichnet die Engine nicht weiter.
 import { getConfiguratorContent } from "../content/show-configurator.js";
 import { counter } from "./count-to.js";
-import { SHOW_PACKAGES, DRONES_MAX, ART_TIER, TWO_D_LIMIT, artMin, configuratorPrice, packageForDrones } from "../content/show-packages.ts";
+import { SHOW_PACKAGES, DRONES_MAX, ART_TIER, TWO_D_LIMIT, artMin, packageForDrones } from "../content/show-packages.ts";
 import { createField } from "./show-field.js";
 import { prepareFieldRenderer } from "./show-field-renderer.js";
 import { rankOf } from "./show-tempo.js";
@@ -311,10 +313,9 @@ async function loopBeat(last, first) {
   return Object.assign(morph, { segment: first.segment, frame: "schleife", zoom: last.zoom, fitPts: last.fitPts ?? last.pts.map((p) => p.slice(0, 3)), cloud: false, drones: first.drones, reel: first.reel });
 }
 
-/** Preis als Euro-Zeichen in acht Stufen, nach dem Preis der Drohnenzahl: 100 = €, 150 = €€, 200 = €€€, 250 = €€€€,
- * 300 = €€€€€, 400 = 6, 450 = 7, ab 510 = 8 (Runde 9: jede Drohnenzahl im Ablauf sichtbar ein € mehr). */
-export const EURO_STEPS = [7900, 12000, 15900, 20000, 34900, 44000, 54000, 64000];
-export const euros = (n) => EURO_STEPS.filter((p) => configuratorPrice(n) >= p).length;
+/** Preismodell 2027 (12.12.2026): neben der Drohnenzahl der Ab-Preis dazu (Liste − höchster Rabatt, price-model.mjs); er
+ * zählt wie die Zahl weich zum neuen Wert, Zwischenwerte auf 50 € gerundet. Vorher acht Euro-Zeichen als Stufen. */
+export const teaserPrice = (n) => fromPrice(n);
 
 /** Startet das Showreel in root (ein Element mit data-cft-root, Ablauf in data-reel). Gibt eine Funktion zum Aufräumen zurück. */
 export function initTeaser(root) {
@@ -323,7 +324,9 @@ export function initTeaser(root) {
   const reel = REELS[root.dataset.reel] ? root.dataset.reel : "start";
   const q = (name) => root.querySelector(`[data-cft="${name}"]`);
   const all = (name) => [...root.querySelectorAll(`[data-cft="${name}"]`)];
-  const coins = all("euro"), count = q("count"), note = q("note"), showCount = counter(count);
+  const priceTag = q("price"), count = q("count"), note = q("note");
+  const num = (v) => formatNumber(v, localeFormat(locale));
+  const showCount = counter(count, { format: num }), showPrice = priceTag ? counter(priceTag, { format: (v) => startingPrice(Math.round(v / 50) * 50, locale) }) : () => {};
   let streaming;
   let last = { n: null, note: null };
   /** Die Anzeige folgt der Bühne: große Drohnenzahl (zählt weich, count-to.js) und Euro-Stufen; dazu die Schrift unten auf
@@ -332,7 +335,7 @@ export function initTeaser(root) {
     const r = beat.reel; if (!r) return;
     if (r.n !== last.n) {
       showCount(r.n);
-      const e = euros(r.n); coins.forEach((c, i) => c.classList.toggle("is-on", i < e));
+      showPrice(teaserPrice(r.n));
     }
     if (r.note !== last.note) {
       if (r.note) { const b = document.createElement("b"); b.textContent = r.note[0]; note.replaceChildren(b, document.createTextNode(r.note[1])); }

@@ -1,4 +1,4 @@
-import {formOccasionFor} from './occasions.mjs';
+import {formOccasionFor,occasionLabel,CONFIGURATOR_OWN_LABEL} from './occasions.mjs';
 import { createTranslator } from '../i18n/ui.mjs';
 /**
  * Show configurator prototype v9 (Marc, 7 October 2026). Two choices:
@@ -222,7 +222,7 @@ return  [
     motif('finale', t('showConfigurator.finale'), null, null, v('fireworkFinale', t('showConfigurator.finaleAllStarsAtOnceThenGoldenRainFalls')), O1),
     motif('klee', t('showConfigurator.clover'), v('clover2d', t('showConfigurator.aLuckyCloverTurns')), v('clover3d', t('showConfigurator.theLuckyCloverIn3d')), v('cloverStory', t('showConfigurator.threeLeavesBecomeFourHappinessForTheNewYear'))),
   ] },
-  { id: 'launch', label: t('showConfigurator.marketing'), motifs: [
+  { id: 'launch', motifs: [
     // Runde 4 (Marc 02.12.2026: „das erste Logo, was man sieht, ist das FlyingStars-Logo … erst nur das FS und dann der
     // Schriftzug, so wie im Frühlingsfest … bei 200 Drohnen müsste möglich sein … bei 3D+ wird es zum Handy mit QR-Code“):
     // das Logo eröffnet Marketing. Ab 300 der Ausschnitt aus Triple Z, ab 198 der aus dem Frühlingsfest Essen; in 3D+ ist
@@ -311,7 +311,7 @@ return  [
     ab(motif('sprung', t('showConfigurator.head'), null, v('diveHorizon', t('showConfigurator.theJumperDipsInTheWaterMovesInRings')), v('diveStory', t('showConfigurator.divingBoardTakeOffSplashRipplesSpread')), H1), { ODYSSEY: 400 }), // Runde 10: mit der Medaille
     motif('medaille', t('showConfigurator.medal'), null, null, v('medalStory', t('showConfigurator.theRipplesBecomeYourNumberOnAMedalRibbon')), O1),
   ] },
-  { id: 'festival', label: t('showConfigurator.cityFestival'), motifs: [
+  { id: 'festival', motifs: [
     // Runde 10 (Marc 20.11.: das Stadtfest wirkt bei 100 Drohnen „zu random“): vorn steht, was zu einem Stadtfest gehört
     // (Wahrzeichen und Jahreszahl trägt Agent W hier ein, Ballons, Riesenrad, Autoscooter, Getränke, Stern, Förderturm, die
     // Reise durch die Stadt); Tiere und Strand folgen am Ende und erst ab 150 Drohnen
@@ -382,7 +382,7 @@ return  [
     catalogMotif('palme', 'festival', t, locale),
     catalogMotif('kuhufo', 'festival', t, locale),
   ] },
-  { id: 'hochzeit', label: t('site.wedding'), motifs: [
+  { id: 'hochzeit', motifs: [
     motif('ring', t('showConfigurator.rings'), v('weddingRings2d', t('showConfigurator.twoWeddingRingsTheStoneSparkles')), v('rings3d', t('showConfigurator.aSolitaireIn3dRingAndBrilliantSpin')), v('ringsLink', t('showConfigurator.twoWeddingRingsIntertwineIn3dAndBecomeASolitaire'))),
     // Runde 10 (Marc 20.11.: „warum ist dieses schöne Ring-auf-Hand-Motiv jetzt weg? … Bring it back please.“): seit Runde 9
     // springt der 3D+-Regler in Hunderten, die Schwelle 450 erschien erst bei 500. Jetzt ab dem Einstieg in 3D+ (300), direkt
@@ -422,7 +422,7 @@ return  [
     ab(withCatalogSpark(motif('falter', t('showConfigurator.butterfly'), v('butterfly2d', t('showConfigurator.aButterflyTheWingsShimmering')), v('butterfly3d', t('showConfigurator.aButterflyIn3dStrikesWithItsWings')), v('butterflyStory', t('showConfigurator.a3dButterflyLandsOnAFlowerTheFlowerBecomes')), S1), 'schmetterling', 'hochzeit', t, locale), { ODYSSEY: 400 }), // Runde 10: Falter und Lotus schalten 3D+ 400 frei
     ab(motif('lotus', t('showConfigurator.lotusFlowers'), null, v('lotus3d', t('showConfigurator.twoLotusFlowersIn3dRotateIntoEachOther')), v('lotusStory', t('showConfigurator.twoBudsBloomRotateIntoEachOtherAndBecomeA')), H1), { ODYSSEY: 400 }),
   ] },
-  { id: 'kultur', label: t('showConfigurator.culture'), motifs: [
+  { id: 'kultur', motifs: [
     // Runde 9: die Harfe (Licht zupft die Saiten) eröffnet Kultur, das Buch folgt
     motif('noten', t('packageDetails.music'), v('notes2d', t('showConfigurator.twoNotesWeighInTime')), v('harpHorizon', t('showConfigurator.aHarpLightPlucksTheStringsNotesRise')), v('harpStory', t('showConfigurator.theStringsSoundNTheNotesFlyNOfThem'))),
     // Runde 11b (große Motive, FSK-090): Orgel als Steigerung der Harfe, direkt dahinter, 3D und 3D+ ab 500 (Runde 11c, vorher 600); in 3D+ werden
@@ -465,7 +465,9 @@ return  [
     showClip('mondsichel', t('showConfigurator.showclip.moon'), t('showConfigurator.showclip.moonCaption'), 'bk-mond', 600),
     ab(motif('teufel', 'Bokkenrijders', null, v('showclip:bk-teufel', t('showScenes.theDevilFromOurBokkenrijdersShow')), v('bokkenrijdersStory', t('showConfigurator.bokkenrijdersStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 400 }), // Runde 16: Maske ↔ Totenkopf mit Zylinder (scenes/bokkenrijders.js); devilStory bleibt als Baustein
   ] },
-].map(occasion=>({...occasion,motifs:occasion.motifs.flatMap((m) => byStufe(m, t)),anlass:formOccasionFor(occasion.id)}));
+// 12.12.2026 (Marc: gleiche Dinge gleich benennen): Abfolgen mit genau einem Gegenstück tragen den Namen dieses Anlasses
+// aus occasions.json (wie Startseite und Formular); nur die Themen quer über die Anlässe (CONFIGURATOR_OWN_LABEL) eigene.
+].map(occasion=>({...occasion,label:CONFIGURATOR_OWN_LABEL.has(occasion.id)?occasion.label:occasionLabel(formOccasionFor(occasion.id),locale),motifs:occasion.motifs.flatMap((m) => byStufe(m, t)),anlass:formOccasionFor(occasion.id)}));
 }
 
 /**

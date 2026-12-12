@@ -47,13 +47,16 @@ test('Ein fehlender Katalogdatensatz lässt sich erneut laden und räumt die Bü
   await page.goto(path + '#konfigurator');
   const field = page.locator('#cfg-field');
   await expect(field).toHaveAttribute('data-points', '200');
+  // Preismodell 2027: Pfeiltasten gehen 10 Drohnen; 210 kommt ohne neuen Datensatz aus, 220 fordert ihn an
+  await page.locator('#cfg-drones').press('ArrowRight');
+  await expect(field).toHaveAttribute('data-points', '210');
   await page.locator('#cfg-drones').press('ArrowRight');
   await expect(page.locator('#cfg-error')).toBeVisible();
-  await expect(field).toHaveAttribute('data-points', '200');
-  await expect(field).toHaveAttribute('data-lit', '200');
-  // Mit einer anderen Stufe dieselbe Quellauflösung anfordern.
+  await expect(field).toHaveAttribute('data-points', '210');
+  await expect(field).toHaveAttribute('data-lit', '210');
+  // Mit der nächsten Zahl dieselbe Quellauflösung erneut anfordern.
   await page.locator('#cfg-drones').press('ArrowRight');
-  await expect(field).toHaveAttribute('data-points', '300');
+  await expect(field).toHaveAttribute('data-points', '230');
   await expect(page.locator('#cfg-error')).toBeHidden();
   expect(requests).toBe(2);
 });

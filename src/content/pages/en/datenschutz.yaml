@@ -11,7 +11,7 @@ sections:
 
       **Hosting.** The preview runs on Cloudflare Pages and a Cloudflare Pages Function. Cloudflare processes technical connection data, particularly your IP address, when you visit, and form data when you submit. Cloudflare is a US provider; its standard service does not guarantee processing exclusively within the EU. The legal basis for secure provision is Article 6(1)(f) GDPR, our legitimate interest in operating and protecting the website. Before launch, the data processing agreement, applicable safeguards for third-country transfers and actual log retention periods must be reviewed and specified here.
 
-      **Your enquiry.** We use your details to process and answer your enquiry and prepare a possible quote. The form asks for the occasion, town or postcode, date or an undecided date, name and email address. Package, extras, phone number, company, referral source and message are optional. The referral source helps us understand how you find us; it is not required for a quote. Please do not submit health data or other particularly sensitive information.
+      **Your enquiry.** We use your details to process and answer your enquiry and prepare a possible quote. The form asks for the occasion, town or postcode, date or an undecided date, name and email address. Number of drones, budget, extras, phone number, company, referral source and message are optional. The referral source helps us understand how you find us; it is not required for a quote. Please do not submit health data or other particularly sensitive information.
 
       Article 6(1)(b) GDPR may apply to necessary steps prior to entering a contract at your request. For general enquiries and business contacts who will not themselves be a contracting party, processing serves our legitimate interest in answering enquiries and developing business under Article 6(1)(f) GDPR. Analysis of the optional referral source requires a separate justification. This form does not subscribe you to a newsletter.
 
@@ -43,13 +43,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
+translationSourceHash: 64f4621eb2b2a19d2f36d56d29b24deb6d80d7b854d7b4fb74b35db24a0e2c60
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
+  sourceFingerprint: 64f4621eb2b2a19d2f36d56d29b24deb6d80d7b854d7b4fb74b35db24a0e2c60
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -63,8 +63,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: e800717db35d5a5e829bdbe344a100b03b9226f5f281eb7813b9928cd4d01551
-      targetFingerprint: b7f199104ee5b8308d639c57e87298e4c7f38c26d5f98b7f041de30d298c5995
+      sourceFingerprint: ae9a1a6d80924d4634e42f5c440d7b1455702238db4fd0f280c8c85347050d17
+      targetFingerprint: c784d42d7c90f0a47fbcb5ff4f123fa6d90d745c92f5e68ad34da2b8624b41b0
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

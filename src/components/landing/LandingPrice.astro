@@ -6,7 +6,8 @@ import { forPath } from '../../i18n/server';
 import { formatNumber } from '../../i18n/routing.mjs';
 const { t, localHref, formatLocale, locale } = forPath(Astro.url.pathname);
 // Preiskarte (Marc, 31.10.2026: „bei der Hochzeit insbesondere mit den Preisen … viel mehr High Quality“). Links der
-// Preis groß, bei Paketbezug mit der Punktfigur des Pakets und Preis/Drohnen aus src/content/show-packages.ts; rechts
+// Preis groß; mit `drones` der Ab-Preis aus dem Preismodell 2027 (price-model.mjs) mit der Punktfigur der Design-Stufe
+// Freie Hand, „netto für N Drohnen“ und dem Preis je weitere Drohne darunter; rechts
 // die Gruppen wie ein Kassenzettel (Bezeichnung links, Betrag rechts), optional ein Bonus im Logoverlauf.
 // Darunter der Abschluss-Kasten (CtaBox.astro, Pflichtfelder im Schema) wie auf Startseite und Preisseite:
 // mit Gesichtern oben, Satz und Knöpfen zentriert. Die Karte selbst trägt deshalb keinen Verlaufsrand.
@@ -14,19 +15,20 @@ import type { Section } from '../../content.config';
 import SectionHead from '../SectionHead.astro';
 import CtaBox from '../CtaBox.astro';
 import Icon from '../Icon.astro';
-import { SHOW_PACKAGES } from '../../content/show-packages';
+import { packageForDrones } from '../../content/show-packages';
+import { PRICE_MODEL, fromPrice, tierOf } from '../../content/price-model.mjs';
+import { money } from '../../lib/price-core.mjs';
 import { getPackageDetails } from '../../content/package-details';
 import { durationValues } from '../../content/show-duration.mjs';
 type Props = Extract<Section, { type: 'landingPrice' }> & { index: number };
-const { kicker, headline, text, package: pkg, offer, customPrice, unit, groups, bonus, closing, cta, factors, download, id = 'preise', index } = Astro.props;
+const { kicker, headline, text, drones, offer, customPrice, unit, groups, bonus, closing, cta, factors, download, id = 'preise', index } = Astro.props;
 const H = index === 0 ? 'h1' : 'h2';
 const T = index === 0 ? 'h2' : 'h3';
-const p = pkg ? SHOW_PACKAGES[pkg] : undefined;
-const {prefix:pre='',amount} = p ? priceParts({amount:p.price,currency:'EUR',qualifier:'from',net:true,travel:'excluded'},locale) : offer ? priceParts(SHOW_EXTRAS[offer].price,locale) : {prefix:customPrice?.prefix,amount:customPrice?.amount??''};
-const sub = factText(unit,locale) ?? (p ? t('landingprice.excludingVatForValueDronesPlusTravel', { v0: p.base }) : undefined);
-// Staffel nur, wenn das Paket nach oben begrenzt ist (SPARK: bis 150 Drohnen, je 10 weitere +900 €)
-// Showzeit wie auf allen Paketkarten (package-details.ts)
-const showtime = pkg ? getPackageDetails(locale).showtimeLine(pkg) : undefined;
+const tier = drones ? tierOf('freie-hand') : undefined;
+const {prefix:pre='',amount} = drones ? priceParts({amount:fromPrice(drones),currency:'EUR',qualifier:'from',net:true,travel:'excluded'},locale) : offer ? priceParts(SHOW_EXTRAS[offer].price,locale) : {prefix:customPrice?.prefix,amount:customPrice?.amount??''};
+const sub = factText(unit,locale) ?? (drones ? t('landingprice.excludingVatForValueDronesPlusTravel', { v0: formatNumber(drones, formatLocale) }) : undefined);
+// Showzeit wie auf den Karten der Preisseite (package-details.ts, Bereich der Drohnenzahl)
+const showtime = drones ? getPackageDetails(locale).showtimeLine(packageForDrones(drones)) : undefined;
 // Indoor (18.11.2026): mit Faktoren zweigeteilte Karte nach Stripe Pricing; das Startraster der kleinsten Show (20 Drohnen,
 // 1-m-Raster wie in der Sicherheitszeichnung) steht als Lichtpunkte neben dem Preis, statt einer Paketfigur
 const factorMode = Boolean(factors?.length);
@@ -49,7 +51,8 @@ const dotFields: Record<string, Field> = (() => {
     duration: { w: dur.indoorMax, h: 1, mode: 'range', cells: grid(dur.indoorMax, 1, (c) => c.x > minMinute), vars: `--cx0:${minMinute};--min:${minMinute}` },
   };
 })();
-const scale = p && Number.isFinite(p.max) ? t('landingprice.upToValueDronesValuePerValueAdditionalDrones', { v0: p.max, v1: formatNumber(p.add, formatLocale), v2: p.step }) : undefined;
+// Preis je weitere Drohne und Rabatte nach Datum (Preismodell 2027)
+const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.perDrone, locale), max: formatNumber(PRICE_MODEL.drones.max, formatLocale) }) : undefined;
 ---
 {factorMode ? (
 <section class="section alt lp lp-f" id={id} aria-labelledby={`${id}-h`}>
@@ -92,7 +95,7 @@ const scale = p && Number.isFinite(p.max) ? t('landingprice.upToValueDronesValue
   <SectionHead kicker={kicker} headline={headline} text={factText(text,locale)} id={`${id}-h`} level={H} />
   <div class="lp-card">
     <div class="lp-price">
-      {pkg && p && <div class="lp-pkg"><canvas data-orb={p.orb} data-color={p.color.join(',')} data-n={p.base} aria-hidden="true"></canvas><span class="lp-name">{pkg}</span></div>}
+      {drones && tier && <div class="lp-pkg"><canvas data-orb={tier.orb} data-color={tier.color.join(',')} data-n={drones} aria-hidden="true"></canvas><span class="lp-name">{t('preise.tier.freie-hand.name')}</span></div>}
       <p class="lp-amount" {...(offer?field({collection:'showExtras',id:'configuration'},[offer,'price','amount'],{mode:'panel'}):{})}>{pre && <span class="lp-pre mono">{pre} </span>}{amount}</p>
       {sub && <p class="lp-unit">{sub}</p>}
       {showtime && <p class="lp-unit">{showtime}</p>}
@@ -103,7 +106,7 @@ const scale = p && Number.isFinite(p.max) ? t('landingprice.upToValueDronesValue
         <div class="lp-group">
           <T class="mono">{g.title}</T>
           <ul>{g.items.map((it) => <li class:list={{ 'has-value': it.value }}>
-            {gi === 0 && pkg ? <Icon name="check" size={18} class="g" /> : gi > 0 && pkg ? <Icon name="plus" size={18} class="g" /> : <span class="lp-pt" aria-hidden="true"></span>}
+            {gi === 0 && drones ? <Icon name="check" size={18} class="g" /> : gi > 0 && drones ? <Icon name="plus" size={18} class="g" /> : <span class="lp-pt" aria-hidden="true"></span>}
             <span>{it.label}</span>{it.value && <b>{factText(it.value,locale)}</b>}
           </li>)}</ul>
         </div>

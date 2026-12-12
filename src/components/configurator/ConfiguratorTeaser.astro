@@ -1,7 +1,7 @@
 ---
 import teaserStyles from '../../styles/configurator-teaser.css?inline';
 import { forPath } from '../../i18n/server';
-const { t, localHref } = forPath(Astro.url.pathname);
+const { t, localHref, locale } = forPath(Astro.url.pathname);
 // Startseiten-Teaser des Show-Konfigurators, zweite Fassung (Marc, 31.10.2026): kein interaktiver Mini-Konfigurator,
 // sondern ein sich selbst abspielendes Mockup, „wie so ein Quick-Showreel“. Links die Bühne mit denselben Motiven und
 // Lichtern wie im Konfigurator, im schnellen Durchlauf durch die „Greatest Hits“ von SPARK bis ODYSSEY, dazwischen die
@@ -25,6 +25,9 @@ const { t, localHref } = forPath(Astro.url.pathname);
 // 11.12.2026 (Flo: „Der Slider suggeriert mir, ich kann was einstellen. Es läuft aber nur ein Skript ab.“ Marc: nur die
 // Drohnenzahl groß, die hoch- und runterzählt wie im Logo-Schaufenster, dazu der Preis): Paketknöpfe, Art der Show und
 // Regler sind raus. Rechts stehen nur noch die große Zahl (count-to.js) und die Euro-Stufen, darunter der Knopf.
+// Preismodell 2027 (12.12.2026): statt der Euro-Stufen der Ab-Preis zur Drohnenzahl (price-model.mjs), der mitzählt.
+import { fromPrice } from '../../content/price-model.mjs';
+import { startingPrice } from '../../lib/price.mjs';
 
 interface Props {
   /** Präfix für die IDs */
@@ -70,7 +73,7 @@ const labels = {
          reine Dekoration (aria-hidden, nicht bedienbar); bedienbar ist nur der Knopf in den Konfigurator */}
     <div class="cft-mock" aria-hidden="true">
       <p class="cft-count"><b data-cft="count" data-n={start.drones}>{start.drones}</b> <span>{t('configuratorteaser.drones')}</span></p>
-      <p class="cft-price">{[1, 2, 3, 4, 5, 6, 7, 8].map((k) => <span class:list={['cft-euro', { 'is-on': k <= 1 }]} data-cft="euro">€</span>)}</p>
+      <p class="cft-price"><span data-cft="price" data-n={fromPrice(start.drones)}>{startingPrice(fromPrice(start.drones), locale)}</span></p>
     </div>
     <a class="btn primary cft-cta" href={localHref(href)}>{cta}</a>
   </div>

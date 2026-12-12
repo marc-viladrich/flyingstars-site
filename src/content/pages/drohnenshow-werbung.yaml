@@ -176,12 +176,12 @@ sections:
     id: preise
     kicker: Preise
     headline: Stellt *eure Show* zusammen
-    text: Startet mit unseren Basis-Paketen und ergänzt sie um mehr Drohnen, mehr Individualisierung, mehr Spektakel. Immer im Festpaket ohne Überraschungen.
+    text: Wählt die Drohnenzahl und seht sofort den Ab-Preis. Wie viel wir für euch gestalten, legen wir gemeinsam fest, im Festpreis-Angebot ohne Überraschungen.
     href: "/drohnenshow-preise/?anlass=launch#konfigurator"
     cta: Show planen
     loop: marke
     more: { label: Alle Leistungen und Preise, href: /drohnenshow-preise/ }
-    todo: FlyingStars muss die Motive, Drohnenzahlen und Freischaltstufen anhand von docs/show-motive-inventar.md fachlich bestätigen. Die Vorschau ist kein Flugplan. Paketgrenzen und Preisstruktur 2027 sind noch offen.
+    todo: FlyingStars muss die Motive, Drohnenzahlen und Freischaltstufen anhand von docs/show-motive-inventar.md fachlich bestätigen. Die Vorschau ist kein Flugplan. Preismodell 2027 (Drohnenzahl + Design-Stufe) seit 12.12.2026 umgesetzt.
     _key: k_1f4f4d01bf5354a2a7ba
 
   - type: team

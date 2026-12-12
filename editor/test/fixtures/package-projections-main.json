@@ -733,23 +733,31 @@
         "icon": "camera",
         "title": "Ungeschnittenes Foto- & Videomaterial",
         "text": "Ungeschnittene Aufnahmen von Kameradrohne und Bodenkameras, Material für euer Aftermovie und Social Media.",
-        "price": "900 €, bei ODYSSEY inklusive"
+        "price": "ab 900 € netto"
+      },
+      {
+        "id": "feedback",
+        "short": "Feedbackschleife",
+        "icon": "message-square",
+        "title": "Weitere Feedbackschleife",
+        "text": "Euer gesammeltes Feedback in einem Dokument, eine Schleife mehr als in eurer Design-Stufe.",
+        "price": "ab 450 € netto"
       },
       {
         "id": "behoerden",
-        "short": "Behördensupport",
+        "short": "Genehmigung Grundstück",
         "icon": "landmark",
-        "title": "Erweiterter Behördensupport",
-        "text": "Wir übernehmen die gesamte Kommunikation mit Ämtern und Behörden.",
-        "price": "Preis auf Anfrage"
+        "title": "Genehmigung fürs Grundstück",
+        "text": "Wir klären die Fläche mit Eigentümer und Stadt. Ab „Gemeinsam“ inklusive.",
+        "price": "ab 490 € netto, ab „Gemeinsam“ inklusive"
       },
       {
         "id": "kontrollzone",
-        "short": "Flughafennähe",
+        "short": "Luftfahrt-Genehmigung",
         "icon": "plane",
-        "title": "Kontrollzonen und Flughafennähe",
+        "title": "Komplexe Luftfahrt-Genehmigung",
         "text": "Für Kontrollzonen und Flächen in Flughafennähe.",
-        "price": "Preis auf Anfrage"
+        "price": "ab 1.490 € netto, ab „Gemeinsam“ inklusive"
       },
       {
         "id": "schweiz",
@@ -1515,23 +1523,31 @@
         "icon": "camera",
         "title": "Uncut photo & video footage",
         "text": "Uncut footage from a camera drone and ground cameras, material for your aftermovie and social media.",
-        "price": "€900, included in ODYSSEY"
+        "price": "from €900 excl. VAT"
+      },
+      {
+        "id": "feedback",
+        "short": "Feedback round",
+        "icon": "message-square",
+        "title": "Additional feedback round",
+        "text": "Your collected feedback in one document, one round more than in your design level.",
+        "price": "from €450 excl. VAT"
       },
       {
         "id": "behoerden",
-        "short": "Authority liaison",
+        "short": "Landowner permit",
         "icon": "landmark",
-        "title": "Extended authority liaison",
-        "text": "We handle all communication with public offices and authorities.",
-        "price": "Price on request"
+        "title": "Landowner permit",
+        "text": "We clear the site with the owner and the city. Included from “Together”.",
+        "price": "from €490 excl. VAT, included from “Together”"
       },
       {
         "id": "kontrollzone",
-        "short": "Near airports",
+        "short": "Aviation permit",
         "icon": "plane",
-        "title": "Controlled airspace and airport locations",
+        "title": "Complex aviation permit",
         "text": "For controlled airspace and sites near airports.",
-        "price": "Price on request"
+        "price": "from €1,490 excl. VAT, included from “Together”"
       },
       {
         "id": "schweiz",
@@ -2297,23 +2313,31 @@
         "icon": "camera",
         "title": "Ongemonteerd foto- en videomateriaal",
         "text": "Ongemonteerde opnamen van een cameradrone en grondcamera’s, materiaal voor jullie aftermovie en social media.",
-        "price": "€ 900, inbegrepen bij ODYSSEY"
+        "price": "vanaf € 900 excl. btw"
+      },
+      {
+        "id": "feedback",
+        "short": "Feedbackronde",
+        "icon": "message-square",
+        "title": "Extra feedbackronde",
+        "text": "Jullie verzamelde feedback in één document, één ronde meer dan in jullie ontwerpniveau.",
+        "price": "vanaf € 450 excl. btw"
       },
       {
         "id": "behoerden",
-        "short": "Contact met instanties",
+        "short": "Toestemming terrein",
         "icon": "landmark",
-        "title": "Uitgebreide begeleiding bij instanties",
-        "text": "We verzorgen alle communicatie met overheidsinstanties.",
-        "price": "Prijs op aanvraag"
+        "title": "Toestemming voor het terrein",
+        "text": "We stemmen het terrein af met eigenaar en stad. Vanaf ‘Samen’ inbegrepen.",
+        "price": "vanaf € 490 excl. btw, vanaf ‘Samen’ inbegrepen"
       },
       {
         "id": "kontrollzone",
-        "short": "Bij luchthavens",
+        "short": "Luchtvaartvergunning",
         "icon": "plane",
-        "title": "Gecontroleerd luchtruim en locaties bij luchthavens",
+        "title": "Complexe luchtvaartvergunning",
         "text": "Voor gecontroleerd luchtruim en terreinen bij luchthavens.",
-        "price": "Prijs op aanvraag"
+        "price": "vanaf € 1.490 excl. btw, vanaf ‘Samen’ inbegrepen"
       },
       {
         "id": "schweiz",

@@ -347,9 +347,9 @@ sections:
   - type: landingTeaser
     id: preise
     kicker: Prijzen
-    todo: FlyingStars muss die Motive, Drohnenzahlen und Freischaltstufen anhand von docs/show-motive-inventar.md fachlich bestätigen. Die Vorschau ist kein Flugplan. Paketgrenzen und Preisstruktur 2027 sind noch offen.
+    todo: FlyingStars muss die Motive, Drohnenzahlen und Freischaltstufen anhand von docs/show-motive-inventar.md fachlich bestätigen. Die Vorschau ist kein Flugplan. Preismodell 2027 (Drohnenzahl + Design-Stufe) seit 12.12.2026 umgesetzt.
     headline: Stel *jullie show* samen
-    text: Begin met onze basispakketten en vul ze aan met meer drones, meer maatwerk, meer spektakel. Altijd als vast pakket zonder verrassingen.
+    text: Kies het aantal drones en zie meteen de vanafprijs. Hoeveel ontwerpwerk wij voor jullie doen, spreken we samen af, in een offerte met vaste prijs zonder verrassingen.
     href: /drohnenshow-preise/?anlass=launch#konfigurator
     cta: Show plannen
     loop: marke
@@ -394,12 +394,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: 94a9afdb232121beb8fb5ec662e8717e34a2187bacfdd81627667a27fecf3b88
+translationSourceHash: bd31b3488dbcc8f6e4c214f49004e67acb6bcd428231334766537886467d19a0
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 94a9afdb232121beb8fb5ec662e8717e34a2187bacfdd81627667a27fecf3b88
+  sourceFingerprint: bd31b3488dbcc8f6e4c214f49004e67acb6bcd428231334766537886467d19a0
   fields:
     - address: /description
       sourceFingerprint: 55c09d6e4bd94d5ba203989c7c57df589eef7e93ff1d1cbbb2414f0d57c2266f
@@ -446,8 +446,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_1f4f4d01bf5354a2a7ba/text
-      sourceFingerprint: 24b3067e9f2738883f7478d6fe23cf646d409850595ce454f4536fc8970cec46
-      targetFingerprint: 936b4b7196235e8e1924bb3b30e378b271db87cff33b613c825795b09904e671
+      sourceFingerprint: 9f37780005b5b44e3b5a090b3c18d69e8d5f20f1b55420c1cf944083adbb2741
+      targetFingerprint: cebf18bd1b9565401d0384eedb3d31c181ab4fc70c3bd520fe6e0fa1e9da07a0
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_78b56031fa52bc4e444c/kicker
       sourceFingerprint: a0644b5b7229abeea7f42b22381cc64c7be7bd1ad6156247031f9ecbfa5a42cc

@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../src/content/price-model.json' with {type:'json'};
+import {priceModelSchema} from '../src/schemas/price-model.mjs';
+import {listPrice,fromPrice,fromAmount,tierSurcharge,TIER_IDS,DRONES_MIN,DRONES_MAX,DRONES_START,MAX_DISCOUNT,FROM_ROUNDING,snapDrones,clampDrones,dronesToSlider,sliderToDrones,SLIDER_KNEE,dronesForPackage,discountsFor} from '../src/content/price-model.mjs';
+import {packageForDrones} from '../src/content/show-packages.ts';
+
+// Preismodell 2027 (Flo, Moritz, Marc, 12.12.2026). Zahlen aus Flos Entwurf (flyingstars-preise-2027.vercel.app).
+test('Schema nimmt das Modell an und weist widersprüchliche Änderungen ab', () => {
+  assert.ok(priceModelSchema.safeParse(data).success);
+  assert.ok(!priceModelSchema.safeParse({...data,drones:{...data.drones,start:95}}).success, 'Startwert außerhalb');
+  assert.ok(!priceModelSchema.safeParse({...data,tiers:[data.tiers[1],data.tiers[0],data.tiers[2]]}).success, 'Stufenfolge ist fest');
+  assert.ok(!priceModelSchema.safeParse({...data,base:{...data.base,drones:150}}).success, 'Basis-Paket an der Untergrenze');
+});
+
+test('Listenpreis: 7.900 € für 100 Drohnen, 79 € je weitere, ohne Staffel', () => {
+  assert.deepEqual([DRONES_MIN, DRONES_MAX, DRONES_START], [100, 1000, 200]);
+  assert.equal(listPrice(100), 7900);
+  assert.equal(listPrice(101), 7979);
+  assert.equal(listPrice(200), 15800);
+  assert.equal(listPrice(1000), 79000);
+  // Flos Beispieltabelle: Gesamtpreise je Design-Stufe (vor Rabatten)
+  const flo = { 100: [7900, 10800, 17800], 150: [11850, 14750, 21750], 200: [15800, 18700, 25700], 300: [23700, 26600, 33600], 500: [39500, 42400, 49400], 1000: [79000, 81900, 88900] };
+  for (const [n, row] of Object.entries(flo)) assert.deepEqual(TIER_IDS.map((tier) => listPrice(Number(n), tier)), row, `${n} Drohnen`);
+  assert.deepEqual(TIER_IDS.map((id) => tierSurcharge(id)), [0, 2900, 9900]);
+  // linear: jede Drohne kostet gleich viel, über den ganzen Bereich
+  for (let n = DRONES_MIN; n < DRONES_MAX; n++) assert.equal(listPrice(n + 1) - listPrice(n), 79);
+});
+
+test('Ab-Preis: Listenpreis − 15 %, abgerundet auf volle 50 € (100 Drohnen ab 6.700 €, 200 ab 13.400 €)', () => {
+  assert.equal(MAX_DISCOUNT, 15); assert.equal(FROM_ROUNDING, 50);
+  assert.equal(fromPrice(100), 6700);
+  assert.equal(fromPrice(200), 13400);
+  assert.equal(fromAmount(10000), 8500);
+  for (let n = DRONES_MIN; n <= DRONES_MAX; n++) for (const tier of TIER_IDS) {
+    const list = listPrice(n, tier), from = fromPrice(n, tier);
+    assert.equal(from % 50, 0, `${n} ${tier}: volle 50 €`);
+    assert.ok(from <= list * 0.85 && from > list * 0.85 - 50, `${n} ${tier}: ${from} ≈ ${list} − 15 %`);
+    if (n > DRONES_MIN) assert.ok(from >= fromPrice(n - 1, tier), `${n} ${tier}: fällt nie mit mehr Drohnen`);
+  }
+});
+
+test('Drohnenzahl: Bereich, Schritt und alte Paket-Links', () => {
+  assert.equal(snapDrones(204), 200); assert.equal(snapDrones(5), 100); assert.equal(snapDrones(4000), 1000);
+  assert.equal(clampDrones(137), 137); assert.equal(clampDrones(99), 100); assert.equal(clampDrones(NaN), 200);
+  assert.deepEqual(['SPARK', 'horizon', 'ODYSSEY', 'offen', null].map(dronesForPackage), [100, 200, 300, undefined, undefined]);
+  // die alten Paket-Links öffnen die Vorschau in derselben Fassung wie früher
+  assert.deepEqual([100, 200, 300].map(packageForDrones), ['SPARK', 'HORIZON', 'ODYSSEY']);
+});
+
+test('Regler: 100–300 Drohnen auf zwei Dritteln der Spur, 300–1.000 auf dem letzten Drittel (Flo)', () => {
+  assert.equal(dronesToSlider(100), 0); assert.equal(dronesToSlider(1000), 1);
+  assert.ok(Math.abs(dronesToSlider(SLIDER_KNEE.drones) - 2 / 3) < 1e-12);
+  assert.ok(Math.abs(dronesToSlider(200) - 1 / 3) < 1e-12);
+  for (let n = DRONES_MIN; n <= DRONES_MAX; n += 10) assert.equal(sliderToDrones(dronesToSlider(n)), n, `${n} hin und zurück`);
+  let last = 0;
+  for (let u = 0; u <= 1; u += 0.001) { const n = sliderToDrones(u); assert.ok(n >= last && n % 10 === 0); last = n; }
+  // im unteren Teil ist eine Zehnerstufe deutlich breiter als oben
+  assert.ok(dronesToSlider(110) - dronesToSlider(100) > 3 * (dronesToSlider(1000) - dronesToSlider(990)));
+});
+
+test('Rabatte nach Datum: Frühbucher, Winter ohne Silvester, Mo–Do April bis Oktober, zusammen höchstens 15 %', () => {
+  const today = new Date(2026, 11, 12); // Samstag, 12.12.2026
+  const ids = (iso) => discountsFor(iso, today).discounts.map((d) => d.id);
+  assert.deepEqual(ids('2027-06-12'), ['early'], 'Samstag im Juni, genau sechs Monate');
+  assert.deepEqual(ids('2027-06-11'), [], 'einen Tag zu früh, Freitag');
+  assert.deepEqual(ids('2027-06-10'), ['weekday'], 'Donnerstag im Juni');
+  assert.deepEqual(ids('2027-01-15'), ['winter']);
+  assert.deepEqual(ids('2026-12-31'), [], 'Silvester');
+  assert.deepEqual(ids('2027-11-20'), ['early', 'winter']);
+  assert.equal(discountsFor('2027-11-20', today).total, 15, '10 + 10 gedeckelt');
+  assert.equal(discountsFor('2027-07-14', today).total, 15, 'Frühbucher + Mittwoch');
+  assert.deepEqual(discountsFor('kein Datum', today), { discounts: [], total: 0 });
+});

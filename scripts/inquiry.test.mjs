@@ -6,7 +6,7 @@ test('Anfrage-Codec erhält Sonderzeichen, Extras, Locale und Fragment durch ein
  const input={paket:'HORIZON',drohnen:250,anlass:'agenturen',extras:['express','film'],text:'Müller & Söhne + 50% <3 #? é',show:'Eigene Show\nKöln & Düsseldorf: "Ja!"'};
  for(const locale of ['de','en','nl']){
   const href=inquiryHref(input,locale,'/?quelle=Empfehlung#anfrage'),url=new URL(href,'https://example.test');
-  assert.equal(url.pathname,locale==='de'?'/':`/${locale}/`);assert.equal(url.hash,'#anfrage');assert.equal(url.searchParams.get('quelle'),'Empfehlung');assert.deepEqual(parseInquiry(url.searchParams),{...input,art:'3d',budget:undefined});
+  assert.equal(url.pathname,locale==='de'?'/':`/${locale}/`);assert.equal(url.hash,'#anfrage');assert.equal(url.searchParams.get('quelle'),'Empfehlung');assert.deepEqual(parseInquiry(url.searchParams),{...input,budget:undefined});
   const withIndoor=inquiryHref({extras:['indoor'],anlass:'indoor'},locale,href),parsed=parseInquiry(new URL(withIndoor,'https://example.test').search);assert.equal(parsed.paket,'HORIZON');assert.equal(parsed.show,input.show);assert.equal(parsed.anlass,'indoor');assert.deepEqual(parsed.extras,['indoor']);
   assert.deepEqual(getPackageDetails(locale).EXTRAS.map(e=>e.id),EXTRA_IDS);
  }
@@ -36,17 +36,18 @@ test('No-JS Formulardaten erreichen den unveränderten API-Sicherheitsrand und e
  }
 });
 
-test('02.12.: Art der Show und Budget statt Paket; alte Paketlinks wählen Art, Drohnenzahl und Festpreis',()=>{
- assert.deepEqual(INQUIRY_ARTS,['2d','3d','story','offen']);
- const fromConfigurator=parseInquiry('art=story&drohnen=400&budget=44800');
- assert.equal(fromConfigurator.art,'story');assert.equal(fromConfigurator.drohnen,400);assert.equal(fromConfigurator.budget,44800);
- const card=parseInquiry('paket=ODYSSEY');
- assert.equal(card.art,'story');assert.equal(card.drohnen,300);assert.equal(card.budget,34900);
- const spark=parseInquiry('paket=SPARK&drohnen=150');
- assert.equal(spark.art,'2d');assert.equal(spark.drohnen,150);assert.equal(spark.budget,undefined); // Richtwert rechnet das Formular
- assert.equal(parseInquiry('paket=offen').art,'offen');
- const bad=parseInquiry('art=4d&budget=-5');assert.equal(bad.art,undefined);assert.equal(bad.budget,undefined);
+test('Preismodell 2027: nur Drohnenzahl und freies Budget; alte Paket- und Art-Links zeigen auf die Drohnenzahl des Pakets',()=>{
+ assert.deepEqual(INQUIRY_ARTS,['2d','3d','story','offen']); // der Endpoint nimmt sie von Seiten aus dem Cache noch an
+ const fromConfigurator=parseInquiry('drohnen=400&budget=44800');
+ assert.equal(fromConfigurator.drohnen,400);assert.equal(fromConfigurator.budget,44800);assert.equal('art' in fromConfigurator,false);
+ // kein Festpreis mehr als Budget: den Ab-Preis rechnet das Formular
+ for(const [query,drones] of [['paket=SPARK',100],['paket=HORIZON',200],['paket=ODYSSEY',300],['art=2d',100],['art=3d',200],['art=story',300],['paket=offen',undefined],['art=offen',undefined]]){
+  const parsed=parseInquiry(query);assert.equal(parsed.drohnen,drones,query);assert.equal(parsed.budget,undefined,query);
+ }
+ assert.equal(parseInquiry('paket=SPARK&drohnen=150').drohnen,150); // eine eigene Zahl geht vor
+ const bad=parseInquiry('art=4d&budget=-5');assert.equal(bad.drohnen,undefined);assert.equal(bad.budget,undefined);
  assert.equal(parseInquiry('budget=1.5').budget,undefined);assert.equal(parseInquiry(`budget=${INQUIRY_LIMITS.budgetMax+1}`).budget,undefined);
- const href=inquiryHref({art:'3d',drohnen:250,budget:19900},'de','/drohnenshow-preise/#anfrage');
- assert.equal(href,'/drohnenshow-preise/?art=3d&drohnen=250&budget=19900#anfrage');
+ // neue Links: ?drohnen=N; ein art im Auswahlobjekt schreibt der Codec nicht mehr
+ assert.equal(inquiryHref({drohnen:250,budget:19900},'de','/drohnenshow-preise/#anfrage'),'/drohnenshow-preise/?drohnen=250&budget=19900#anfrage');
+ assert.equal(inquiryHref({art:'3d',drohnen:250},'de','/kontakt/'),'/kontakt/?drohnen=250');
 });

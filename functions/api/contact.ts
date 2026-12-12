@@ -1,5 +1,5 @@
 import { LOGO_BODY_LIMIT, logoAttachments } from '../../src/content/logo-attachments.mjs';
-import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_ART_MIN,INQUIRY_LIMITS} from '../../src/content/inquiry.mjs';
+import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS} from '../../src/content/inquiry.mjs';
 import {FORM_OCCASION_IDS,occasionLabel} from '../../src/content/occasions.mjs';
 import { createTranslator } from '../../src/i18n/ui.mjs';
 import { LOCALES, localizedHref, localeFromPath } from '../../src/i18n/routing.mjs';
@@ -8,7 +8,7 @@ import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
 import { teamMail, confirmationMail, sourceMail, teamSubject, SOURCE_LABEL, MAIL_ASSETS, EXTRA_LABEL } from '../../src/server/contact-mails.mjs';
-import { SHOW_ARTS, artMin, showBudget, type ShowArt } from '../../src/content/show-packages.ts';
+import { fromPrice, dronesForPackage, DRONES_START } from '../../src/content/price-model.mjs';
 import { money } from '../../src/lib/price-core.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
 import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
@@ -38,7 +38,8 @@ interface Reply { request: Request; locale: string; t: Translate; kind: Kind }
 
 const MAX_BODY = LOGO_BODY_LIMIT; // Auch ohne oder mit falschem Content-Length durchsetzen.
 const MAX = INQUIRY_LIMITS;
-// 02.12.: art + budget statt paket im Formular; paket bleibt erlaubt (Seiten aus dem Cache, alte Formulare)
+// Preismodell 2027 (12.12.2026): das Formular schickt Drohnenzahl und Budget; art und paket bleiben erlaubt (Seiten aus dem
+// Cache, alte Formulare) und zählen nur noch, wenn keine Drohnenzahl mitkommt
 const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen', 'budget', 'paket', 'telefon', 'firma', 'ref'];
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
@@ -129,8 +130,6 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   if (extra['datum-offen'] && extra['datum-offen'] !== 'ja') return fail(400, 'contactAPI.openDate');
   if (extra.datum && (!/^\d{4}-\d{2}-\d{2}$/.test(extra.datum) || !Number.isFinite(Date.parse(extra.datum)) || new Date(extra.datum).toISOString().slice(0, 10) !== extra.datum)) return fail(400, 'contactAPI.date');
   if (extra.drohnen && (!/^\d+$/.test(extra.drohnen) || Number(extra.drohnen) < INQUIRY_LIMITS.dronesMin || Number(extra.drohnen) > INQUIRY_LIMITS.dronesMax)) return fail(400, 'contactAPI.drones');
-  // Mindestzahl je Art der Show wie im Konfigurator und im Formular (Runde 5, 03.12.2026): 3D ab 200, 3D+ ab 300 Drohnen
-  if (extra.drohnen && INQUIRY_ART_MIN[extra.art] && Number(extra.drohnen) < INQUIRY_ART_MIN[extra.art]) return problem(reply, 400, reply.t('contactAPI.dronesForArt', { art: reply.t(`preise.artName.${extra.art}`), n: INQUIRY_ART_MIN[extra.art] }));
   if (name.length > MAX.name || email.length > MAX.email || message.length > MAX.message) return fail(400, 'contactAPI.length');
   if (!isMailbox(email)) return fail(400, 'contactAPI.email');
   if (CONTROL.test(name) || CONTROL.test(email) || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(message)) return fail(400, 'contactAPI.characters');
@@ -155,28 +154,26 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   }
 
   const de = createTranslator('de'), t = reply.t;
-  const artLabel = (tr: Translate) => (extra.art ? (extra.art === 'offen' ? tr('mail.confirm.dateOpen') : tr(`preise.artName.${extra.art}`)) : extra.paket && extra.paket !== 'offen' ? `Paket ${extra.paket}` : '');
   const extrasFor = (tr: Translate) => extraIds.map((id) => (Object.hasOwn(EXTRA_LABEL, id) ? tr(EXTRA_LABEL[id as keyof typeof EXTRA_LABEL]) : id[0].toUpperCase() + id.slice(1)));
-  // Leere Drohnen-/Budgetfelder zeigt das Formular mit Vorschlägen (Platzhalter) aus der Konfigurator-Logik; die Mails
-  // nennen dieselben Werte, gekennzeichnet als Vorschlag bzw. Richtpreis (Marc, 03.12.2026).
-  const art = (SHOW_ARTS as string[]).includes(extra.art) ? extra.art as ShowArt : undefined;
-  const dronesSuggested = Boolean(art && !extra.drohnen);
-  const drones = extra.drohnen || (art ? String(artMin(art)) : '');
-  const suggestedBudget = art && !extra.budget ? showBudget(art, Math.max(Number(drones), artMin(art)), extraIds) : 0;
-  const budgetFor = (locale: string) => extra.budget || (suggestedBudget ? money(suggestedBudget, locale) : '');
-  const common = { occasion: '', date: extra.datum, dateOpen: Boolean(extra['datum-offen']), drones, dronesSuggested, budgetSuggested: Boolean(suggestedBudget) };
+  // Ein leeres Drohnenfeld zeigt das Formular mit dem Platzhalter 200; die Mails nennen denselben Wert als Richtwert, bei
+  // alten Formularen die Zahl des früheren Pakets. Dazu der Ab-Preis wie im Formular (price-model.mjs).
+  const ART_PACKAGE: Record<string, string> = { '2d': 'SPARK', '3d': 'HORIZON', story: 'ODYSSEY' };
+  const dronesSuggested = !extra.drohnen;
+  const drones = extra.drohnen || String(dronesForPackage(extra.paket) ?? dronesForPackage(ART_PACKAGE[extra.art]) ?? DRONES_START);
+  const from = fromPrice(Number(drones));
+  const common = { occasion: '', date: extra.datum, dateOpen: Boolean(extra['datum-offen']), drones, dronesSuggested };
   const siteOrigin = new URL(request.url).origin;
   const teamInput = {
-    ...common, budget: budgetFor('de'), name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
-    occasion: extra.anlass ? occasionLabel(extra.anlass, 'de') : '', art: artLabel(de), extras: extrasFor(de),
+    ...common, from: money(from, 'de'), budget: extra.budget, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
+    occasion: extra.anlass ? occasionLabel(extra.anlass, 'de') : '', extras: extrasFor(de),
     phone: extra.telefon, company: extra.firma, place: extra.ort,
     attachments: (attachment ?? []).map((file) => file.name), receivedAt: new Date(),
   };
   const team = teamMail(teamInput);
   // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
   const confirmation = confirmationMail({
-    ...common, budget: budgetFor(reply.locale), name, email, message, locale: reply.locale, origin: siteOrigin, contact,
-    occasion: extra.anlass ? occasionLabel(extra.anlass, reply.locale) : '', art: artLabel(t), extras: extrasFor(t),
+    ...common, from: money(from, reply.locale), budget: extra.budget, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
+    occasion: extra.anlass ? occasionLabel(extra.anlass, reply.locale) : '', extras: extrasFor(t),
     phone: extra.telefon, company: extra.firma, place: extra.ort, attachments: attachment?.length ? uploadedLogoName(form) : [],
   }, t);
   const images = await mailImages(env, siteOrigin, [...new Set([...team.images, ...confirmation.images])]);

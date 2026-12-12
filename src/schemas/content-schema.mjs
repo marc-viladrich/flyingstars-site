@@ -358,11 +358,11 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     more: link.optional().describe('Textlink neben dem Kleingedruckten, z. B. „Alle Leistungen und Preise“'),
   }),
   z.object({
-    // Preiskarte: ein Preis groß (aus show-packages.ts, wenn `package` gesetzt; sonst `price`), daneben Gruppen wie ein
+    // Preiskarte: ein Preis groß (Ab-Preis aus price-model.mjs, wenn `drones` gesetzt; sonst `offer` oder `customPrice`), daneben Gruppen wie ein
     // Kassenzettel, optional ein Bonus (Frühbucher) im Verlauf, darunter Gesichter und Anfrage.
     type: fieldPolicy(z.literal('landingPrice'), 'shared'), ...sectionHeading,
     headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
-    package: fieldPolicy(z.enum(PACKAGE_NAMES).optional(), 'shared'),
+    drones: fieldPolicy(z.number().int().min(100).max(1000).optional().describe('Ab-Preis für diese Drohnenzahl (Preismodell 2027, Design-Stufe Freie Hand)'), 'shared'),
     offer: fieldPolicy(z.literal('indoor').optional().describe('Sonderangebot'), 'shared'),
     customPrice: z.object({prefix:fieldPolicy(z.string().optional(), 'translatable'),amount:fieldPolicy(z.string().min(1), 'translatable')}).strict().optional().describe('Eigener Preis in ausdrücklich getrennten Teilen'),
     unit: fieldPolicy(z.string().optional().describe('Zeile unter dem Preis, z. B. "netto für 20 Drohnen"'), 'translatable'),

@@ -9,7 +9,7 @@ Stand 08.12.2026. Launch auf Hetzner Webhosting L am 15.12.2026; bis dahin bleib
 | `public/api/contact.php` | Einstieg. Apache schreibt `/api/contact` intern hierher um (Regel in der `.htaccess`, Branch `hetzner/pipeline`); das Formular postet weiter auf `/api/contact`. |
 | `public/api/_lib/*.php` | Logik: `endpoint.php` (Ablauf wie `contact.ts`), `ratelimit.php` (Rate-Limit, nur Hetzner), `mails.php` (Vorlagen wie `src/server/contact-mails.mjs`), `mime.php`, `smtp.php` (PHP-Streams, 587 STARTTLS / 465 TLS, Zertifikatsprüfung), `logo.php` (Logo-Anhänge), `form.php` (Anfrage, Formulardaten), `data.php`, `util.php` (JavaScript-Semantik: Längen in UTF-16, `trim`, Wahrheitswerte). |
 | `public/api/_lib/.htaccess` | `Require all denied`: die Bibliotheken sind nicht direkt aufrufbar. |
-| `public/api/_lib/contact-data.json` | Übersetzungen, Grenzen, Anlässe, Kontaktdaten, Richtpreise, Datumsformate, Mailschrift. Erzeugt von `scripts/contact-php-data.mjs` aus denselben Modulen wie die Pages Function; beim Build schreibt `scripts/contact-php-build.mjs` sie frisch nach `dist/`. Nie von Hand ändern. |
+| `public/api/_lib/contact-data.json` | Übersetzungen, Grenzen, Anlässe, Kontaktdaten, Parameter des Ab-Preises, Datumsformate, Mailschrift. Erzeugt von `scripts/contact-php-data.mjs` aus denselben Modulen wie die Pages Function; beim Build schreibt `scripts/contact-php-build.mjs` sie frisch nach `dist/`. Nie von Hand ändern. |
 | `deploy/hetzner/contact.config.example.php` | Vorlage der Konfiguration, ohne Werte. |
 
 Die Mailbilder (`media/mail/*.png|gif`) liest der Endpoint aus dem ausgelieferten Release (Dokumentwurzel = zwei Ebenen über `_lib/`), statt wie Cloudflare über `env.ASSETS`. Fehlt ein Bild, gehen die Mails als reiner Text (wie bisher).

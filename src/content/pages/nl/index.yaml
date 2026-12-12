@@ -1,5 +1,5 @@
 title: Droneshow boeken bij de aanbieder met 150+ shows
-description: Voor bedrijven, steden & particulieren in DACH & wereldwijd ✓ o.a. VW, NFL & Umwelthilfe ✓ Vanaf € 7.900 ☎︎ {{contact.phone.international}}
+description: Voor bedrijven, steden & particulieren in DACH & wereldwijd ✓ o.a. VW, NFL & Umwelthilfe ✓ Vanaf {{price.from}} ☎︎ {{contact.phone.international}}
 noindex: false
 image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg
 sections:
@@ -471,7 +471,7 @@ sections:
   - type: landingTeaser
     id: preise
     kicker: Prijzen
-    todo: FlyingStars muss die Motive, Drohnenzahlen und Freischaltstufen anhand von docs/show-motive-inventar.md fachlich bestätigen. Die Vorschau ist kein Flugplan. Paketgrenzen und Preisstruktur 2027 sind noch offen.
+    todo: FlyingStars muss die Motive, Drohnenzahlen und Freischaltstufen anhand von docs/show-motive-inventar.md fachlich bestätigen. Die Vorschau ist kein Flugplan. Preismodell 2027 (Drohnenzahl + Design-Stufe) seit 12.12.2026 umgesetzt.
     headline: Stel *jullie show* samen
     text: "Wij maken alles mogelijk: van kleine evenementen met een krap budget tot grote spektakels met meer drones, meer muziek en meer wow. Altijd transparant, altijd tegen een vaste prijs zonder verrassingen."
     href: /drohnenshow-preise/#konfigurator
@@ -519,16 +519,16 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: ce16d2bfebbbaa10aeec3aa08c4005374b444614027d4645fc1047f1b92c8b54
+translationSourceHash: 7573fba01ba197092541517b270237ca0948a4d2dc47f9f88d4860644e84dfa1
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: ce16d2bfebbbaa10aeec3aa08c4005374b444614027d4645fc1047f1b92c8b54
+  sourceFingerprint: 7573fba01ba197092541517b270237ca0948a4d2dc47f9f88d4860644e84dfa1
   fields:
     - address: /description
-      sourceFingerprint: ef1b7ff177fcfe026181b92a95cc83527c48dcc6ccafdf7af834dcdbc65f27e8
-      targetFingerprint: 89d95bf346bef6656655fdb3a827e8b346dda67e0f5add9aec0812e6738df526
+      sourceFingerprint: c91ca56828664851078a4833a3564d7258698e617fcb3c310f04f0fd5b9049b3
+      targetFingerprint: 85fe3729d75fb949a8e562782b4395013a4bc43e5b26cbde2d9fbd49da747ce8
       status: reviewed
     - address: /navLabel
       sourceFingerprint: 22307eec396a19c38587674cd8860609378bddf1fe52533189d102f8b5906997

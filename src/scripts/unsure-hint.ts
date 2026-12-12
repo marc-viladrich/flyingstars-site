@@ -1,6 +1,6 @@
 // Anfrageformular Runde 8 (Marc, 03.12.2026): „Noch unsicher? Im Konfigurator könnt ihr eure Show zusammenstellen und seht
-// sie gleich am Himmel.“ Ein kleiner, eingebetteter Hinweis oben im Formular, einmal je Sitzung, für alle, die an Art der
-// Show, Drohnenzahl, Budget und Extras viel herumprobieren (Zählregel: unsure-count.mjs). Kein Modal, nichts blockiert,
+// sie gleich am Himmel.“ Ein kleiner, eingebetteter Hinweis oben im Formular, einmal je Sitzung, für alle, die an
+// Drohnenzahl, Budget und Extras viel herumprobieren (Art der Show gibt es seit dem Preismodell 2027 nicht mehr) (Zählregel: unsure-count.mjs). Kein Modal, nichts blockiert,
 // der Fokus bleibt, wo er ist; Bildschirmleser hören ihn höflich (eigene, stets vorhandene Live-Region). Schließen per Knopf
 // oder Escape. Nicht für Anfragen, die schon aus dem Konfigurator kommen (Vorbelegung per Adresse, angehängtes Logo).
 // Erscheint erst, wenn der Kopf des Formulars im Bild ist: ein Hinweis außerhalb des Blicks hilft niemandem, und er soll
@@ -11,7 +11,7 @@ import { localizedHref, localeFromPath } from '../i18n/routing.mjs';
 
 /** Sitzungsmerker: „shown“ (einmal gezeigt, kommt nicht wieder) oder „skip“ (Anfrage kam aus dem Konfigurator). */
 export const UNSURE_KEY = 'flyingstars:formular-unsicher';
-const FIELDS = new Set(['art', 'drohnen', 'budget', 'extras']);
+const FIELDS = new Set(['drohnen', 'budget', 'extras']);
 
 const read = () => { try { return sessionStorage.getItem(UNSURE_KEY); } catch { return null; } };
 const write = (v: string) => { try { sessionStorage.setItem(UNSURE_KEY, v); } catch { /* privater Modus: dann je Seitenaufruf */ } };
@@ -22,7 +22,6 @@ export function unsureHint(form: HTMLFormElement, { fromConfigurator }: { fromCo
   const counter = unsureCounter();
   const valueOf = (name: string) => name === 'extras'
     ? [...form.querySelectorAll<HTMLInputElement>('[name=extras]:checked')].map((i) => i.value).sort().join(',')
-    : name === 'art' ? form.querySelector<HTMLInputElement>('[name=art]:checked')?.value ?? ''
     : form.querySelector<HTMLInputElement>(`[name=${name}]`)?.value ?? '';
   /** Ausgangswerte nach der Vorbelegung: zählen nicht als Änderung. */
   const seed = () => { for (const name of FIELDS) counter.seed(name, valueOf(name)); };
@@ -42,7 +41,7 @@ export function unsureHint(form: HTMLFormElement, { fromConfigurator }: { fromCo
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('motion-paused')) remove();
     else { box.addEventListener('animationend', remove, { once: true }); setTimeout(remove, 600); }
     // Wer per Tastatur geschlossen hat, landet wieder dort, wo er im Formular war
-    if (had) (lastField?.isConnected ? lastField : form.querySelector<HTMLElement>('[name=art]:checked, [name=art]'))?.focus({ preventScroll: true });
+    if (had) (lastField?.isConnected ? lastField : form.querySelector<HTMLElement>('[name=drohnen]'))?.focus({ preventScroll: true });
   };
   const reveal = () => {
     if (el || !pending) return;

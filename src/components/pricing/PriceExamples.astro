@@ -1,0 +1,127 @@
+---
+// Beispielpreise (Preismodell 2027, 12.12.2026): ein Schalter für die drei Design-Stufen, darunter die Summen für 100, 150,
+// 200, 300, 500 und 1.000 Drohnen. Groß der Ab-Preis (Liste − höchster Rabatt, abgerundet), klein der Listenpreis. Daneben,
+// wann welcher Rabatt gilt. Alle Werte aus price-model.mjs.
+// Ohne JavaScript lesbar: jede Zelle trägt die Werte aller drei Stufen, CSS zeigt die der gewählten (:has). Mit JavaScript
+// bleibt je Zelle ein Wert, der beim Umschalten weich zum neuen Betrag zählt (count-to.js).
+import { forPath } from '../../i18n/server';
+import SectionHead from '../SectionHead.astro';
+import { PRICE_MODEL, listPrice, fromPrice } from '../../content/price-model.mjs';
+import { percent } from '../../content/offer-core.mjs';
+import { money, startingPrice } from '../../lib/price.mjs';
+import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
+interface Props { id?: string; surface?: 'alt' | 'plain' }
+const { id = 'beispielpreise', surface = 'plain' } = Astro.props;
+const { t, locale, localHref } = forPath(Astro.url.pathname);
+const tiers = PRICE_MODEL.tiers, start = 'gemeinsam';
+const num = (n: number) => formatNumber(n, localeFormat(locale));
+const pct = (n: number) => percent(n, locale);
+const { early, winter, weekday, max } = PRICE_MODEL.discounts;
+const discounts = [
+  [t('preise.discount.standard'), t('preise.discount.standardValue')],
+  [t('preise.discount.weekday'), `−${pct(weekday.percent)}`],
+  [t('preise.discount.winter'), `−${pct(winter.percent)}`],
+  [t('preise.discount.early', { months: early.months }), `−${pct(early.percent)}`],
+];
+---
+<section class:list={['section', 'px-sec', { alt: surface === 'alt' }]} id={id} aria-labelledby={`${id}-h`}>
+  <SectionHead kicker={t('preise.examplesKicker')} headline={t('preise.examplesHeadline')} text={t('preise.examplesText', { percent: pct(max) })} id={`${id}-h`} />
+  <div class="px" data-px data-locale={locale}>
+    <div class="px-main">
+      <fieldset class="px-switch">
+        <legend class="sr-only">{t('preise.examples.tier')}</legend>
+        <div class="chips px-tiers">
+          {tiers.map((x) => <label style={`--c:rgb(${x.color.join(',')})`}><input type="radio" name={`${id}-tier`} value={x.id} checked={x.id === start} /><span>{t(`preise.tier.${x.id}.name`)}</span></label>)}
+        </div>
+      </fieldset>
+      <table class="px-table">
+        <caption class="sr-only">{t('preise.examples.table')}</caption>
+        <thead class="sr-only"><tr><th scope="col">{t('configuratorteaser.drones')}</th><th scope="col">{t('preise.examples.from')} · {t('preise.examples.list')}</th></tr></thead>
+        <tbody>
+          {PRICE_MODEL.examples.map((n) => <tr>
+            <th scope="row"><a class="px-n" href={localHref(`/drohnenshow-preise/?drohnen=${n}#konfigurator`)} data-cfg-drones={n}><b>{num(n)}</b> <span>{t('configuratorteaser.drones')}</span></a></th>
+            <td>{tiers.map((x) => <span class="px-v" data-tier={x.id} data-from={fromPrice(n, x.id)} data-list={listPrice(n, x.id)}>
+              <b class="px-from">{startingPrice(fromPrice(n, x.id), locale)}</b>
+              <small class="px-list mono">{t('preise.examples.listValue', { price: money(listPrice(n, x.id), locale) })}</small>
+            </span>)}</td>
+          </tr>)}
+        </tbody>
+      </table>
+      <p class="px-note mono">{t('preise.examples.note')}</p>
+    </div>
+    <aside class="px-disc" aria-labelledby={`${id}-disc-h`}>
+      <h3 class="px-disc-h" id={`${id}-disc-h`}>{t('preise.discountsHeadline')}</h3>
+      <dl>{discounts.map(([label, value], i) => <div class:list={{ 'is-base': i === 0 }}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      <p class="px-disc-max">{t('preise.discount.max', { percent: pct(max) })}</p>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .px { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(var(--space-8), 5vw, var(--space-18)); align-items: start; }
+  .px-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .px-switch { margin: 0; padding: 0; border: 0; min-width: 0; }
+  /* gewählte Stufe in ihrer Farbe (wie die Karten darüber) */
+  .px-tiers label { --chip-selected-bg: var(--c); }
+  .px-tiers input:checked + span { border-color: var(--c); }
+  /* min-width: 0 hebt die Mindestbreite der Vergleichstabellen (global.css, 42,5 rem) auf: zwei Spalten passen aufs Handy */
+  .px-table { width: 100%; min-width: 0; border-collapse: collapse; border-top: 1px solid var(--line-strong); }
+  .px-table th, .px-table td { padding: clamp(var(--space-4), 1.6vw, var(--space-5)) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+  .px-table th { text-align: left; font-weight: 400; }
+  .px-table td { text-align: right; }
+  .px-n { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--muted); text-decoration: none; }
+  .px-n b { font: 600 clamp(1.5rem, 2.2vw, 2rem)/1 var(--display); color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .px-n span { font-size: var(--text-sm); }
+  .px-n:hover b, .px-n:focus-visible b { color: var(--amber); }
+  .px-v { display: inline-grid; justify-items: end; gap: var(--space-1-5); }
+  .px-from { font: 500 clamp(1.5rem, 2.2vw, 2rem)/1 var(--display); color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .px-list { color: var(--faint); font-size: var(--text-xs); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* ohne JavaScript: die Werte der gewählten Stufe; mit JavaScript bleibt je Zelle nur ein Wert (is-live) */
+  .px:not(.is-live):has(input[value="freie-hand"]:checked) .px-v:not([data-tier="freie-hand"]),
+  .px:not(.is-live):has(input[value="gemeinsam"]:checked) .px-v:not([data-tier="gemeinsam"]),
+  .px:not(.is-live):has(input[value="detail"]:checked) .px-v:not([data-tier="detail"]) { display: none; }
+  .px-note { margin: 0; color: var(--faint); font-size: var(--text-xs); }
+  /* Rabatte: ruhige Liste mit Wert rechts, der Normalfall gedämpft */
+  .px-disc { display: grid; gap: var(--space-4); padding: clamp(var(--space-6), 2.6vw, var(--space-9)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .px-disc-h { margin: 0; font: 500 clamp(1.25rem, 1.6vw, 1.5rem)/1.2 var(--display); color: var(--head); }
+  .px-disc dl { margin: 0; display: grid; }
+  .px-disc dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); align-items: baseline; padding: var(--space-3-5) 0; border-bottom: 1px solid var(--line); }
+  .px-disc dt { color: var(--text); font-size: var(--text-sm); line-height: 1.4; text-wrap: pretty; }
+  .px-disc dd { margin: 0; font: 500 var(--text-md)/1 var(--display); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .px-disc .is-base dd { color: var(--faint); font: 400 var(--text-xs)/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+  .px-disc-max { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+  @media (--grid-stacked) {
+    /* minmax(0, …): sonst setzt der breiteste Inhalt (Tabelle, Stufen-Schalter) die Spalte und die Seite scrollt seitlich */
+    .px { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  import { counter } from '../../scripts/count-to.js';
+  import { startingPrice, money } from '../../lib/price.mjs';
+  import { t } from '../../i18n/ui.mjs';
+  // Je Zelle ein Wert, der beim Umschalten der Stufe weich zum neuen Betrag zählt; ohne JavaScript übernimmt das CSS
+  document.querySelectorAll<HTMLElement>('[data-px]').forEach((root) => {
+    const locale = (root.dataset.locale ?? 'de') as 'de' | 'en' | 'nl';
+    const step = (v: number) => Math.round(v / 50) * 50;
+    const cells = [...root.querySelectorAll<HTMLTableCellElement>('.px-table td')].map((td) => {
+      const spans = [...td.querySelectorAll<HTMLElement>('.px-v')];
+      const values = Object.fromEntries(spans.map((s) => [s.dataset.tier!, { from: Number(s.dataset.from), list: Number(s.dataset.list) }]));
+      const keep = spans[0];
+      for (const s of spans.slice(1)) s.remove();
+      delete keep.dataset.tier;
+      return {
+        values,
+        from: counter(keep.querySelector<HTMLElement>('.px-from')!, { format: (v: number) => startingPrice(step(v), locale) }),
+        list: counter(keep.querySelector<HTMLElement>('.px-list')!, { format: (v: number) => t('preise.examples.listValue', { price: money(step(v), locale) }) }),
+      };
+    });
+    root.classList.add('is-live');
+    const show = () => {
+      const tier = root.querySelector<HTMLInputElement>('.px-tiers input:checked')?.value ?? 'gemeinsam';
+      for (const c of cells) { const v = c.values[tier]; if (v) { c.from(v.from); c.list(v.list); } }
+    };
+    show();
+    root.querySelector('.px-tiers')?.addEventListener('change', show);
+  });
+</script>
