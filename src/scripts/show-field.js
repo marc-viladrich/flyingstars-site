@@ -35,7 +35,7 @@ import { TEMPO, lift, runLight, rankOf, hilbertOrder } from "./show-tempo.js";
 import { createFieldRenderer, SPRITE_RAD } from "./show-field-renderer.js";
 import { showFrameScheduler } from "./show-frame.js";
 
-const INITIAL_CAPACITY = 1000;
+const INITIAL_CAPACITY = 1500;
 // Runde 6 (18.11.2026, Marc: „very bad performance problems for the configurator“): die optimale Zuordnung kostet kubisch;
 // mit 1000 Drohnen hielt ein Bildwechsel den Hauptthread bei 4× Drossel 2,2 s an (Blöcke von 150: noch 210 ms, von 64: 83 ms; exakt bis 200 kostete der Einflug von 200 Drohnen im Teaser noch 30 ms). Bis OPTIMAL_MAX Drohnen bleibt sie optimal.
 // Darüber werden Drohnen und Plätze in Hilbert-Reihenfolge in gleich viele Blöcke von höchstens BLOCK geteilt und je Block

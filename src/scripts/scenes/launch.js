@@ -165,6 +165,9 @@ const put = (o, p) => { o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; };
  * then up and down with period P (cosine: the ends of the line swing evenly, no feint). */
 const scanBeam = (t, top, T, P) => (t < T ? top - 2 * top * smooth(Math.max(0, t) / T) : -top + 2 * top * (0.5 - 0.5 * Math.cos((TAU * (t - T)) / P)));
 
+const qrStoryBudget = (n) => (n >= QR_DARK.length + 60 ? QR_DARK.length : Math.max(96, Math.round(n * 0.68)));
+const qrFor = (k, m, cx = 0, cy = 0) => (k >= QR_DARK.length ? qrCode(m, cx, cy) : qrSketch(k, m).map(([x, y, z]) => [cx + x, cy + y, z]));
+
 export const builders = {
   // ---- Launch · QR-Code ----
   qr2d(n, caption) {
@@ -178,11 +181,16 @@ export const builders = {
     } }] };
   },
   qrHorizon(n, caption) {
-    // the real code: a scan line runs down and lights it row by row; the two leftover drones are the ends of the line
-    // and keep scanning up and down, the code stands still (scannable)
+    // the real code: a scan line runs down and lights it row by row; exactly two drones are the ends of the line
+    // and keep scanning up and down, the code stands still (scannable); surplus drones stay dark in reserve.
     const m = 0.1, code = paint(qrCode(m), WARM), X = 10 * m + 3.4 * m, TOP = 1.08, T = 2.8, P = 7;
-    const ends = paint(Array.from({ length: n - code.length }, (_, k) => [k % 2 ? X : -X, TOP, 0]), GOLD);
-    return { beats: [{ pts: [...code, ...ends], caption, live: (b, j, t, o) => {
+    const sc = Math.min(2, Math.max(0, n - code.length));
+    const ends = paint(Array.from({ length: sc }, (_, k) => [k % 2 ? X : -X, TOP, 0]), GOLD);
+    const lit = [...code, ...ends];
+    const extra = Math.max(0, n - lit.length);
+    const rest = Array.from({ length: extra }, (_, i) => { const p = code[(i * 7) % code.length]; return [p[0], p[1], -0.55 - 0.04 * (i % 3), 0, 0, 0]; });
+    return { beats: [{ pts: [...lit, ...rest], fitPts: lit.map((p) => p.slice(0, 3)), drones: lit.length, caption, live: (b, j, t, o) => {
+      if (j >= lit.length) { o[3] = 0; return; }
       const y = scanBeam(t, TOP, T, P);
       if (j >= code.length) { o[1] = y; o[3] = 1.5; return; }
       const near = Math.exp(-(((b[1] - y) / 0.07) ** 2));
@@ -193,9 +201,9 @@ export const builders = {
     // Eine Nachricht kommt an → die Nachrichten werden in der lebendigen Wolke zum QR-Code im Display (das Handy bleibt
     // stehen, dreizehnte Fassung) → groß, mit
     // Scanrahmen und „Scan me“. The phone's drones become frame and lettering, the message drones become the code.
-    const P = n - QR_DARK.length, body = paint(phone(P), WARM), { pts: bubbles, of } = chat(QR_DARK.length);
-    const small = qrCode(0.05, 0, 0.05), top = small[0][1], bottom = small[small.length - 1][1];
-    const big = qrCode(0.1, 0, 0.32), F = 1.3, BR = 24, SC = 2;
+    const qrN = qrStoryBudget(n), P = n - qrN, body = paint(phone(P), WARM), { pts: bubbles, of } = chat(qrN);
+    const small = qrFor(qrN, 0.05, 0, 0.05), top = Math.max(...small.map((p) => p[1])), bottom = Math.min(...small.map((p) => p[1]));
+    const big = qrFor(qrN, 0.1, 0, 0.32), F = 1.3, BR = P >= 80 ? 24 : 16, SC = 2;
     // fünfzehnte Fassung (Marc: der Scan von oben nach unten auch in ODYSSEY): zwei Drohnen der Schrift werden die Enden
     // der Scanlinie, wie in HORIZON, zwischen Code und Scanrahmen
     const frame = paint(bracketCorners(BR, 0, 0.32, F, 0.42), GOLD), words = paint(await scanMe(P - BR - SC), GOLD);
@@ -227,8 +235,8 @@ export const builders = {
     // zusammen“): das Logo steht, dann löst es sich Stück für Stück und setzt sich ohne Wolke zum Handy zusammen, erst das
     // Gehäuse von unten nach oben, dann der Code Zeile für Zeile von oben (scenes/umbau.js); eine Scanlinie läuft über den
     // Code, dann wird er groß mit Scanrahmen und „Scan me“ (das Schlussbild der QR-Geschichte).
-    const story = (await builders.qrStory(n)).beats, P = n - QR_DARK.length, scan = story[2];
-    const small = qrCode(0.05, 0, 0.05), top = small[0][1], bottom = small[small.length - 1][1];
+    const story = (await builders.qrStory(n)).beats, qrN = qrStoryBudget(n), P = n - qrN, scan = story[2];
+    const small = qrFor(qrN, 0.05, 0, 0.05), top = Math.max(...small.map((p) => p[1])), bottom = Math.min(...small.map((p) => p[1]));
     // Runde 4 (Marc 02.12.2026: „anfangen mit dem FlyingStars-Logo, was wir aus dem Frühlingsfest schon kennen … erst nur
     // das FS, dann der Schriftzug“): das Logo aus der Show (ab 300 Triple Z, ab 198 Frühlingsfest Essen), sonst das gezeichnete
     const clips = await import("./showclip.js"), id = n >= clips.clipTracks("fs-logo") ? "fs-logo" : n >= clips.clipTracks("fe-logo") ? "fe-logo" : null;

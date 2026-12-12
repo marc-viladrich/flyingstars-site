@@ -1,98 +1,193 @@
 ---
-// Beispielpreise (Preismodell 2027, 12.12.2026): ein Schalter für die drei Design-Stufen, darunter die Summen für 100, 150,
-// 200, 300, 500 und 1.000 Drohnen. Groß der Ab-Preis (Liste − höchster Rabatt, abgerundet), klein der Listenpreis. Daneben,
-// wann welcher Rabatt gilt. Alle Werte aus price-model.mjs.
-// Ohne JavaScript lesbar: jede Zelle trägt die Werte aller drei Stufen, CSS zeigt die der gewählten (:has). Mit JavaScript
-// bleibt je Zelle ein Wert, der beim Umschalten weich zum neuen Betrag zählt (count-to.js).
+// „Was kostet eure Show?“ (Marc, 12.12.2026): EINE Preis-Section statt Formel, Design-Stufen-Karten und Beispielpreisen
+// nacheinander. „Wie eng wollt ihr mitgestalten?“ samt Feedbackschleifen-Tabelle ist entfallen („nimmt zu viel Raum ein …
+// gibt einen falschen Eindruck“). Aufbau:
+//   1. Kopf „Was kostet eure Show?“, darunter die Formel als Gleichung (PriceFormula: Basis + je Drohne + Design-Mitsprache − Rabatt)
+//   2. links Design-Mitsprache (drei Chips, Start „Freie Hand“ = Preis wie im Konfigurator) und die Preistabelle,
+//      rechts „Wann soll die Show sein?“ zum Anklicken: Zeitraum & Wochentag (eine Wahl) plus Frühbucher (zuschaltbar),
+//      darunter der aktive Rabatt (zusammen höchstens discounts.max)
+//   3. Anfrage mit Drohnenzahl und Design-Mitsprache
+// Anker: #preis (Section), #beispielpreise (Tabellenblock), #pakete (Design-Mitsprache), damit alte Links weiter landen.
+// Ohne JavaScript lesbar: jede Zelle trägt die Werte aller Stufen × Rabattstufen, CSS zeigt die passende (:has). Mit
+// JavaScript bleibt je Zelle ein Wert, der beim Umschalten weich zum neuen Betrag zählt (count-to.js).
+// Drohnenzahl seitenweit (Marc: „wenn man es oben im Konfigurator auswählt … die Zeile, an der man am nächsten ist,
+// gehighlighted … die Zahl einfach beibehalten“): die nächstgelegene Zeile wird „Eure Auswahl“ und zeigt die genaue Zahl
+// samt Preis (490 statt 500); ein Klick auf eine Zeile stellt den Konfigurator auf ihre Zahl. Ereignis
+// flyingstars:drones-change {drones, source}; zusätzlich liest das Skript #cfg-dronecount[data-n] mit.
 import { forPath } from '../../i18n/server';
 import SectionHead from '../SectionHead.astro';
-import { PRICE_MODEL, listPrice, fromPrice } from '../../content/price-model.mjs';
+import PriceFormula from './PriceFormula.astro';
+import { PRICE_MODEL, DRONES_START, listPrice, discountedPrice, fromPrice, type TierId } from '../../content/price-model.mjs';
 import { percent } from '../../content/offer-core.mjs';
 import { money, startingPrice } from '../../lib/price.mjs';
 import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
+import { inquiryHref } from '../../content/inquiry.mjs';
 interface Props { id?: string; surface?: 'alt' | 'plain' }
-const { id = 'beispielpreise', surface = 'plain' } = Astro.props;
+const { id = 'preis', surface = 'plain' } = Astro.props;
 const { t, locale, localHref } = forPath(Astro.url.pathname);
-const tiers = PRICE_MODEL.tiers, start = 'gemeinsam';
+const tiers = PRICE_MODEL.tiers, start = 'freie-hand';
 const num = (n: number) => formatNumber(n, localeFormat(locale));
-const pct = (n: number) => percent(n, locale);
+const pct = (n: number) => percent(n, locale).replace(' ', '\u00a0'); // „10 %“ bricht nie um
+const eur = (n: number) => money(n, locale);
 const { early, winter, weekday, max } = PRICE_MODEL.discounts;
-const discounts = [
-  [t('preise.discount.standard'), t('preise.discount.standardValue')],
-  [t('preise.discount.weekday'), `−${pct(weekday.percent)}`],
-  [t('preise.discount.winter'), `−${pct(winter.percent)}`],
-  [t('preise.discount.early', { months: early.months }), `−${pct(early.percent)}`],
+// Zeitraum & Wochentag: genau eine Wahl; Frühbucher kommt dazu (Werte aus price-model.json, wie business-facts und Formular)
+const seasons = [
+  { id: 'standard', label: t('preise.discount.standard'), percent: 0, value: t('preise.discount.standardValue') },
+  { id: 'weekday', label: t('preise.discount.weekday'), percent: weekday.percent, value: `−${pct(weekday.percent)}` },
+  { id: 'winter', label: t('preise.discount.winter'), percent: winter.percent, value: `−${pct(winter.percent)}` },
 ];
+// alle Rabattstufen, die vorkommen können (0, 5, 10, 15): ohne JavaScript steht je Stufe ein fertiger Wert in der Zelle
+const levels = [...new Set(seasons.flatMap((s) => [s.percent, Math.min(max, s.percent + early.percent)]))].sort((a, b) => a - b);
+const capped = (p: number) => p > 0 && p >= max;
+const note = (p: number) => p === 0 ? t('preise.examples.discountNone') : capped(p) ? t('preise.examples.discountCapped', { percent: pct(max) }) : t('preise.examples.discountActive', { percent: pct(p) });
+const small = (n: number, tier: TierId, p: number) => p === 0
+  ? startingPrice(fromPrice(n, tier), locale)
+  : t('preise.examples.listValue', { price: eur(listPrice(n, tier)) });
+const startName = t(`preise.tier.${start}.name`);
+const enquire = (drones: number, name: string) => inquiryHref({ show: t('preise.tier.summary', { name }), drohnen: drones }, locale, '/drohnenshow-preise/#anfrage');
+const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START : PRICE_MODEL.examples[0];
 ---
 <section class:list={['section', 'px-sec', { alt: surface === 'alt' }]} id={id} aria-labelledby={`${id}-h`}>
-  <SectionHead kicker={t('preise.examplesKicker')} headline={t('preise.examplesHeadline')} text={t('preise.examplesText', { percent: pct(max) })} id={`${id}-h`} />
-  <div class="px" data-px data-locale={locale}>
+  <SectionHead kicker={t('preise.formulaKicker')} headline={t('preise.examplesHeadline')} text={t('preise.examples.withDiscount')} id={`${id}-h`} />
+  <PriceFormula />
+
+  <div class="px" id="beispielpreise" data-px data-locale={locale} data-discount="0">
     <div class="px-main">
-      <fieldset class="px-switch">
-        <legend class="sr-only">{t('preise.examples.tier')}</legend>
+      <fieldset class="px-switch" id="pakete">
+        <legend class="px-legend mono">{t('preise.examples.tier')}</legend>
         <div class="chips px-tiers">
-          {tiers.map((x) => <label style={`--c:rgb(${x.color.join(',')})`}><input type="radio" name={`${id}-tier`} value={x.id} checked={x.id === start} /><span>{t(`preise.tier.${x.id}.name`)}</span></label>)}
+          {tiers.map((x) => <label style={`--c:rgb(${x.color.join(',')})`}><input type="radio" name={`${id}-tier`} value={x.id} checked={x.id === start} data-name={t(`preise.tier.${x.id}.name`)} /><span>{t(`preise.tier.${x.id}.name`)} <small class="mono">{x.surcharge ? `+${eur(x.surcharge)}` : t('preise.tier.freie-hand.badge')}</small></span></label>)}
         </div>
+        <p class="px-tier-desc">{tiers.map((x) => <span data-tier={x.id}>{t(`preise.tier.${x.id}.tag`)}</span>)}</p>
       </fieldset>
+
       <table class="px-table">
         <caption class="sr-only">{t('preise.examples.table')}</caption>
-        <thead class="sr-only"><tr><th scope="col">{t('configuratorteaser.drones')}</th><th scope="col">{t('preise.examples.from')} · {t('preise.examples.list')}</th></tr></thead>
+        <thead class="sr-only"><tr><th scope="col">{t('configuratorteaser.drones')}</th><th scope="col">{t('preise.examples.list')} · {t('preise.examples.from')}</th></tr></thead>
         <tbody>
-          {PRICE_MODEL.examples.map((n) => <tr>
-            <th scope="row"><a class="px-n" href={localHref(`/drohnenshow-preise/?drohnen=${n}#konfigurator`)} data-cfg-drones={n}><b>{num(n)}</b> <span>{t('configuratorteaser.drones')}</span></a></th>
-            <td>{tiers.map((x) => <span class="px-v" data-tier={x.id} data-from={fromPrice(n, x.id)} data-list={listPrice(n, x.id)}>
-              <b class="px-from">{startingPrice(fromPrice(n, x.id), locale)}</b>
-              <small class="px-list mono">{t('preise.examples.listValue', { price: money(listPrice(n, x.id), locale) })}</small>
-            </span>)}</td>
+          {PRICE_MODEL.examples.map((n) => <tr data-base-drones={n} class:list={{ 'is-active': n === activeStart }} aria-current={n === activeStart ? 'true' : undefined}>
+            <th scope="row">
+              <a class="px-n" href={localHref(`/drohnenshow-preise/?drohnen=${n}#konfigurator`)} data-cfg-drones={n}><b class="px-count">{num(n)}</b> <span>{t('configuratorteaser.drones')}</span></a>
+              <span class="px-badge mono">{t('preise.examples.activeSelection')}</span>
+            </th>
+            <td>{tiers.map((x) => levels.map((p) => <span class="px-v" data-tier={x.id} data-pct={p}>
+              <b class="px-price">{eur(discountedPrice(n, x.id, p))}</b>
+              <small class="px-sub mono">{small(n, x.id, p)}</small>
+            </span>))}</td>
           </tr>)}
         </tbody>
       </table>
-      <p class="px-note mono">{t('preise.examples.note')}</p>
+      <div class="px-foot">
+        <a class="btn primary" href={enquire(activeStart, startName)} data-px-enquire>{t('preise.examples.enquireSelection')}</a>
+        <p class="px-note mono">{t('preise.examples.note')}</p>
+      </div>
     </div>
+
     <aside class="px-disc" aria-labelledby={`${id}-disc-h`}>
       <h3 class="px-disc-h" id={`${id}-disc-h`}>{t('preise.discountsHeadline')}</h3>
-      <dl>{discounts.map(([label, value], i) => <div class:list={{ 'is-base': i === 0 }}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      <fieldset class="px-opts px-season">
+        <legend class="px-legend mono">{t('preise.discount.seasonLegend')}</legend>
+        {seasons.map((s) => <label class="px-opt">
+          <input type="radio" name={`${id}-season`} value={s.id} data-pct={s.percent} checked={s.id === 'standard'} />
+          <span class="px-opt-l">{s.label}</span><span class:list={['px-opt-v', { 'is-base': s.percent === 0 }]}>{s.value}</span>
+        </label>)}
+      </fieldset>
+      <label class="px-opt px-early">
+        <input type="checkbox" name={`${id}-early`} value="early" data-pct={early.percent} />
+        <span class="px-opt-l">{t('preise.discount.earlyToggle', { months: early.months })}</span><span class="px-opt-v">−{pct(early.percent)}</span>
+      </label>
+      <p class="px-total">
+        <b class="px-total-v" data-pct-total aria-hidden="true">{levels.map((p) => <span data-pct={p}>{p ? `−${pct(p)}` : pct(0)}</span>)}</b>
+        <span class="px-total-l" aria-live="polite">{levels.map((p) => <span data-pct={p}>{note(p)}</span>)}</span>
+      </p>
       <p class="px-disc-max">{t('preise.discount.max', { percent: pct(max) })}</p>
     </aside>
   </div>
 </section>
 
 <style>
-  .px { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(var(--space-8), 5vw, var(--space-18)); align-items: start; }
+  .px { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(var(--space-8), 5vw, var(--space-18)); align-items: start; margin-top: clamp(var(--space-10), 5vw, var(--space-16)); }
   .px-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-  .px-switch { margin: 0; padding: 0; border: 0; min-width: 0; }
-  /* gewählte Stufe in ihrer Farbe (wie die Karten darüber) */
+  .px-switch, .px-opts { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .px-switch { display: grid; gap: var(--space-3); }
+  .px-legend { padding: 0; margin-bottom: var(--space-3); color: var(--faint); font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase; }
+  /* gewählte Stufe in ihrer Farbe; der Aufpreis klein im Chip */
   .px-tiers label { --chip-selected-bg: var(--c); }
   .px-tiers input:checked + span { border-color: var(--c); }
+  .px-tiers small { font-size: var(--text-xs); letter-spacing: 0.02em; opacity: 0.8; }
+  .px-tier-desc { margin: 0; min-height: 3em; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; max-width: 56ch; text-wrap: pretty; }
   /* min-width: 0 hebt die Mindestbreite der Vergleichstabellen (global.css, 42,5 rem) auf: zwei Spalten passen aufs Handy */
   .px-table { width: 100%; min-width: 0; border-collapse: collapse; border-top: 1px solid var(--line-strong); }
-  .px-table th, .px-table td { padding: clamp(var(--space-4), 1.6vw, var(--space-5)) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-  .px-table th { text-align: left; font-weight: 400; }
-  .px-table td { text-align: right; }
+  .px-table tr { cursor: pointer; transition: background-color var(--dur-color) var(--ease-default); }
+  .px-table th, .px-table td { padding: clamp(var(--space-4), 1.6vw, var(--space-5)) 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .px-table th { text-align: left; font-weight: 400; position: relative; }
+  .px-table td { text-align: right; padding-right: var(--space-4); }
+  .px-table th { padding-left: var(--space-4); }
   .px-n { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--muted); text-decoration: none; }
   .px-n b { font: 600 clamp(1.5rem, 2.2vw, 2rem)/1 var(--display); color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .px-n span { font-size: var(--text-sm); }
   .px-n:hover b, .px-n:focus-visible b { color: var(--amber); }
+  /* „Eure Auswahl“: weicher Flächenton, Akzentkante links, kleines Etikett unter der Zahl */
+  .px-badge { display: none; margin-top: var(--space-1-5); color: var(--amber); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; }
+  .px-table tr.is-active { background: rgb(var(--rgb-amber) / 0.07); }
+  .px-table tr.is-active th { box-shadow: inset 2px 0 0 var(--amber); }
+  .px-table tr.is-active .px-badge { display: block; }
+  .px-table tr:not(.is-active):hover { background: rgb(var(--rgb-text) / 0.03); }
   .px-v { display: inline-grid; justify-items: end; gap: var(--space-1-5); }
-  .px-from { font: 500 clamp(1.5rem, 2.2vw, 2rem)/1 var(--display); color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .px-list { color: var(--faint); font-size: var(--text-xs); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* ohne JavaScript: die Werte der gewählten Stufe; mit JavaScript bleibt je Zelle nur ein Wert (is-live) */
-  .px:not(.is-live):has(input[value="freie-hand"]:checked) .px-v:not([data-tier="freie-hand"]),
-  .px:not(.is-live):has(input[value="gemeinsam"]:checked) .px-v:not([data-tier="gemeinsam"]),
-  .px:not(.is-live):has(input[value="detail"]:checked) .px-v:not([data-tier="detail"]) { display: none; }
+  .px-price { font: 500 clamp(1.5rem, 2.2vw, 2rem)/1 var(--display); color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .px-sub { color: var(--faint); font-size: var(--text-xs); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .px-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-6); }
   .px-note { margin: 0; color: var(--faint); font-size: var(--text-xs); }
-  /* Rabatte: ruhige Liste mit Wert rechts, der Normalfall gedämpft */
+
+  /* Rabatte: Optionen zum Anklicken, Wert rechts; der aktive Rabatt unten */
   .px-disc { display: grid; gap: var(--space-4); padding: clamp(var(--space-6), 2.6vw, var(--space-9)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
   .px-disc-h { margin: 0; font: 500 clamp(1.25rem, 1.6vw, 1.5rem)/1.2 var(--display); color: var(--head); }
-  .px-disc dl { margin: 0; display: grid; }
-  .px-disc dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); align-items: baseline; padding: var(--space-3-5) 0; border-bottom: 1px solid var(--line); }
-  .px-disc dt { color: var(--text); font-size: var(--text-sm); line-height: 1.4; text-wrap: pretty; }
-  .px-disc dd { margin: 0; font: 500 var(--text-md)/1 var(--display); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .px-disc .is-base dd { color: var(--faint); font: 400 var(--text-xs)/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
-  .px-disc-max { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+  .px-opts { display: grid; gap: var(--space-2); }
+  .px-opts .px-legend { margin-bottom: var(--space-1); }
+  .px-opt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-8); cursor: pointer; transition: border-color var(--dur-control), background-color var(--dur-control); }
+  .px-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .px-opt:hover { border-color: var(--ink-subtle); }
+  .px-opt:has(input:checked) { border-color: var(--amber); background: rgb(var(--rgb-amber) / 0.08); }
+  .px-opt:has(input:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: 0.125rem; }
+  .px-opt-l { color: var(--text); font-size: var(--text-sm); line-height: 1.4; text-wrap: pretty; }
+  .px-opt-v { font: 500 var(--text-md)/1 var(--display); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .px-opt-v.is-base { color: var(--faint); font: 400 var(--text-xs)/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+  /* Frühbucher als Schalter: Kästchen links, damit „zuschaltbar“ zu sehen ist */
+  .px-early { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .px-early::before { content: ''; width: 1rem; height: 1rem; border: 1px solid var(--line-strong); border-radius: 0.25rem; transition: background-color var(--dur-control), border-color var(--dur-control); }
+  .px-early:has(input:checked)::before { background: var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 0.75rem no-repeat; border-color: var(--amber); }
+  .px-total { margin: var(--space-2) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--line-strong); display: grid; gap: var(--space-1-5); }
+  .px-total-v { font: 600 clamp(2.25rem, 3.4vw, 3rem)/1 var(--display); letter-spacing: -0.03em; color: var(--head); font-variant-numeric: tabular-nums; transition: color var(--dur-color) var(--ease-default), text-shadow var(--dur-color) var(--ease-default); }
+  .px-total-l { color: var(--muted); font-size: var(--text-sm); }
+  .px[data-discount]:not([data-discount="0"]) .px-total-v { color: var(--amber); }
+  .px.is-capped .px-total-v { text-shadow: 0 0 1.5rem rgb(var(--rgb-amber) / 0.45); }
+  /* kurzer Puls bei jeder Änderung (nur mit Bewegung) */
+  @media (prefers-reduced-motion: no-preference) {
+    .px .px-total-v.is-bump { animation: px-bump 0.45s var(--ease-default); }
+    @keyframes px-bump { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  }
+  .px-total-v { display: inline-block; transform-origin: left center; }
+  .px-disc-max { margin: 0; color: var(--faint); font-size: var(--text-xs); }
+
+  /* ohne JavaScript: Werte der gewählten Stufe und der gewählten Rabattstufe; mit JavaScript bleibt je Zelle ein Wert (is-live) */
+  .px:not(.is-live):has(input[value="freie-hand"]:checked) [data-tier]:is(.px-v, .px-tier-desc span):not([data-tier="freie-hand"]),
+  .px:not(.is-live):has(input[value="gemeinsam"]:checked) [data-tier]:is(.px-v, .px-tier-desc span):not([data-tier="gemeinsam"]),
+  .px:not(.is-live):has(input[value="detail"]:checked) [data-tier]:is(.px-v, .px-tier-desc span):not([data-tier="detail"]),
+  .px:not(.is-live):has(input[value="standard"]:checked):not(:has(.px-early input:checked)) [data-pct]:is(.px-v, .px-total span):not([data-pct="0"]),
+  .px:not(.is-live):has(input[value="weekday"]:checked):not(:has(.px-early input:checked)) [data-pct]:is(.px-v, .px-total span):not([data-pct="5"]),
+  .px:not(.is-live):has(input[value="winter"]:checked):not(:has(.px-early input:checked)) [data-pct]:is(.px-v, .px-total span):not([data-pct="10"]),
+  .px:not(.is-live):has(input[value="standard"]:checked):has(.px-early input:checked) [data-pct]:is(.px-v, .px-total span):not([data-pct="10"]),
+  .px:not(.is-live):has(input[value="weekday"]:checked):has(.px-early input:checked) [data-pct]:is(.px-v, .px-total span):not([data-pct="15"]),
+  .px:not(.is-live):has(input[value="winter"]:checked):has(.px-early input:checked) [data-pct]:is(.px-v, .px-total span):not([data-pct="15"]) { display: none; }
+
   @media (--grid-stacked) {
     /* minmax(0, …): sonst setzt der breiteste Inhalt (Tabelle, Stufen-Schalter) die Spalte und die Seite scrollt seitlich */
     .px { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (--compact) {
+    .px-table th { padding-left: var(--space-3); }
+    .px-table td { padding-right: var(--space-3); }
+    .px-foot .btn { width: 100%; justify-content: center; }
   }
 </style>
 
@@ -100,28 +195,115 @@ const discounts = [
   import { counter } from '../../scripts/count-to.js';
   import { startingPrice, money } from '../../lib/price.mjs';
   import { t } from '../../i18n/ui.mjs';
-  // Je Zelle ein Wert, der beim Umschalten der Stufe weich zum neuen Betrag zählt; ohne JavaScript übernimmt das CSS
+  import { inquiryHref } from '../../content/inquiry.mjs';
+  import { formatNumber, localeFormat, localizedHref } from '../../i18n/routing.mjs';
+  import { PRICE_MODEL, DRONES_START, MAX_DISCOUNT, clampDrones, listPrice, discountedPrice, fromPrice, dronesToSlider, type TierId } from '../../content/price-model.mjs';
+
+  type Locale = 'de' | 'en' | 'nl';
+  const EXAMPLES: number[] = PRICE_MODEL.examples;
+  /** Nächstgelegene Beispielzeile (bei Gleichstand die kleinere). */
+  const nearest = (n: number) => EXAMPLES.reduce((best, x) => Math.abs(x - n) < Math.abs(best - n) ? x : best, EXAMPLES[0]);
+  const pctText = (n: number, locale: Locale) => locale === 'de' ? `${n}\u00a0%` : `${n}%`;
+
   document.querySelectorAll<HTMLElement>('[data-px]').forEach((root) => {
-    const locale = (root.dataset.locale ?? 'de') as 'de' | 'en' | 'nl';
+    const locale = (root.dataset.locale ?? 'de') as Locale;
+    const num = (n: number) => formatNumber(n, localeFormat(locale));
     const step = (v: number) => Math.round(v / 50) * 50;
-    const cells = [...root.querySelectorAll<HTMLTableCellElement>('.px-table td')].map((td) => {
-      const spans = [...td.querySelectorAll<HTMLElement>('.px-v')];
-      const values = Object.fromEntries(spans.map((s) => [s.dataset.tier!, { from: Number(s.dataset.from), list: Number(s.dataset.list) }]));
+    const tierInputs = [...root.querySelectorAll<HTMLInputElement>('.px-tiers input')];
+    const seasonInputs = [...root.querySelectorAll<HTMLInputElement>('.px-season input')];
+    const earlyInput = root.querySelector<HTMLInputElement>('.px-early input')!;
+    const enquire = root.querySelector<HTMLAnchorElement>('[data-px-enquire]')!;
+    const totalV = root.querySelector<HTMLElement>('[data-pct-total]')!;
+    const totalL = root.querySelector<HTMLElement>('.px-total-l')!;
+
+    // je Zelle ein Wert: die übrigen Stufen und Rabattstufen entfallen, der Rest zählt weich
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('.px-table tbody tr')].map((tr) => {
+      const base = Number(tr.dataset.baseDrones);
+      const spans = [...tr.querySelectorAll<HTMLElement>('.px-v')];
       const keep = spans[0];
       for (const s of spans.slice(1)) s.remove();
-      delete keep.dataset.tier;
+      delete keep.dataset.tier; delete keep.dataset.pct;
+      const link = tr.querySelector<HTMLAnchorElement>('a[data-cfg-drones]')!;
       return {
-        values,
-        from: counter(keep.querySelector<HTMLElement>('.px-from')!, { format: (v: number) => startingPrice(step(v), locale) }),
-        list: counter(keep.querySelector<HTMLElement>('.px-list')!, { format: (v: number) => t('preise.examples.listValue', { price: money(step(v), locale) }) }),
+        tr, base, link, shown: base,
+        count: counter(tr.querySelector<HTMLElement>('.px-count')!, { format: num }),
+        price: counter(keep.querySelector<HTMLElement>('.px-price')!, { format: (v: number) => money(v, locale) }),
+        sub: keep.querySelector<HTMLElement>('.px-sub')!,
+        subCount: counter(keep.querySelector<HTMLElement>('.px-sub')!, { format: (v: number) => root.dataset.discount === '0' ? startingPrice(step(v), locale) : t('preise.examples.listValue', { price: money(v, locale) }) }),
       };
     });
+    // die Gesamtanzeige: eine Zahl statt der vorbereiteten Varianten
+    totalV.textContent = ''; totalL.textContent = '';
+    const totalCount = counter(totalV, { format: (v: number) => v ? `−${pctText(v, locale)}` : pctText(0, locale) });
     root.classList.add('is-live');
-    const show = () => {
-      const tier = root.querySelector<HTMLInputElement>('.px-tiers input:checked')?.value ?? 'gemeinsam';
-      for (const c of cells) { const v = c.values[tier]; if (v) { c.from(v.from); c.list(v.list); } }
+
+    const fromUrl = Number(new URLSearchParams(location.search).get('drohnen'));
+    const fromCfg = Number(document.querySelector<HTMLElement>('#cfg-dronecount')?.dataset.n);
+    let active = clampDrones(fromUrl || fromCfg || DRONES_START);
+
+    const tier = () => (tierInputs.find((i) => i.checked)?.value ?? 'freie-hand') as TierId;
+    const discount = () => {
+      const season = Number(seasonInputs.find((i) => i.checked)?.dataset.pct ?? 0);
+      return Math.min(MAX_DISCOUNT, season + (earlyInput.checked ? Number(earlyInput.dataset.pct) : 0));
     };
-    show();
-    root.querySelector('.px-tiers')?.addEventListener('change', show);
+
+    function draw({ bump = false } = {}) {
+      const id = tier(), pct = discount(), near = nearest(active);
+      root.dataset.discount = String(pct);
+      root.classList.toggle('is-capped', pct > 0 && pct >= MAX_DISCOUNT);
+      for (const r of rows) {
+        const on = r.base === near, n = on ? active : r.base;
+        r.tr.classList.toggle('is-active', on);
+        if (on) r.tr.setAttribute('aria-current', 'true'); else r.tr.removeAttribute('aria-current');
+        r.shown = n;
+        r.count(n);
+        r.link.dataset.cfgDrones = String(n);
+        r.link.href = localizedHref(`/drohnenshow-preise/?drohnen=${n}#konfigurator`, locale);
+        r.price(discountedPrice(n, id, pct));
+        r.subCount(pct === 0 ? fromPrice(n, id) : listPrice(n, id));
+      }
+      totalCount(pct);
+      totalL.textContent = pct === 0 ? t('preise.examples.discountNone')
+        : pct >= MAX_DISCOUNT ? t('preise.examples.discountCapped', { percent: pctText(MAX_DISCOUNT, locale) })
+        : t('preise.examples.discountActive', { percent: pctText(pct, locale) });
+      const name = tierInputs.find((i) => i.checked)?.dataset.name ?? '';
+      enquire.href = inquiryHref({ show: t('preise.tier.summary', { name }), drohnen: active }, locale, '/drohnenshow-preise/#anfrage');
+      for (const el of root.querySelectorAll<HTMLElement>('.px-tier-desc [data-tier]')) el.hidden = el.dataset.tier !== id;
+      if (bump) { totalV.classList.remove('is-bump'); void totalV.offsetWidth; totalV.classList.add('is-bump'); }
+    }
+
+    const setActive = (n: number) => {
+      const next = clampDrones(n);
+      if (!Number.isFinite(next) || next === active) return;
+      active = next; draw();
+    };
+
+    draw();
+    root.querySelector('.px-tiers')?.addEventListener('change', () => draw());
+    root.querySelector('.px-disc')?.addEventListener('change', () => draw({ bump: true }));
+
+    // seitenweite Drohnenzahl: Ereignis (Konfigurator oder andere Quellen) und die Zahl im Konfigurator selbst (data-n
+    // steht beim Ändern sofort auf dem Zielwert, count-to.js)
+    window.addEventListener('flyingstars:drones-change', (e) => {
+      const n = Number((e as CustomEvent<{ drones: number; source?: string }>).detail?.drones);
+      if (n) setActive(n);
+    });
+    const cfgCount = document.querySelector<HTMLElement>('#cfg-dronecount');
+    if (cfgCount) new MutationObserver(() => { const n = Number(cfgCount.dataset.n); if (n) setActive(n); }).observe(cfgCount, { attributes: true, attributeFilter: ['data-n'] });
+
+    // Klick auf eine Zeile (außerhalb des Zahl-Links): Zeile wird „Eure Auswahl“, der Konfigurator oben folgt still über
+    // seinen Regler (ohne Scrollen). Der Zahl-Link selbst springt wie bisher in den Konfigurator (show-configurator.js).
+    const cfgSlider = document.querySelector<HTMLInputElement>('#cfg-drones');
+    root.querySelector('.px-table tbody')?.addEventListener('click', (e) => {
+      const tr = (e.target as Element).closest<HTMLTableRowElement>('tr[data-base-drones]');
+      const row = rows.find((r) => r.tr === tr);
+      if (!row) return;
+      const n = row.shown;
+      setActive(n);
+      window.dispatchEvent(new CustomEvent('flyingstars:drones-change', { detail: { drones: n, source: 'examples' } }));
+      if ((e.target as Element).closest('a[data-cfg-drones]') || !cfgSlider) return;
+      const pos = Math.round(dronesToSlider(n) * (Number(cfgSlider.max) || 1000));
+      if (Number(cfgSlider.value) !== pos) { cfgSlider.value = String(pos); cfgSlider.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
   });
 </script>

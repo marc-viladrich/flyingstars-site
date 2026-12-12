@@ -202,7 +202,7 @@ function harpStoryScene(n) {
   // Eine Harfe → die Saiten klingen nacheinander → Noten lösen sich und fliegen in Bögen davon → …und ordnen sich auf
   // fünf Linien zur Melodie. The strings become the staff, the frame becomes the clef, the notes find their places
   // of the melody of the notes story (MELODY_X and its pitches).
-  const NF = 140, NN = 80, NS = n - NF, NS3 = NS - NN, NC = 70, NL = n - NC - NN; // act 4: clef, staff lines
+  const NF = Math.min(140, Math.round(n * 0.44)), NN = Math.min(80, Math.round(n * 0.28)), NS = n - NF, NS3 = NS - NN, NC = Math.min(70, Math.round(n * 0.24)), NL = n - NC - NN; // act 4: clef, staff lines
   const [fa, fb] = share(NF, [1, 1]), frame = [...flat(sampleOutline(harpFrame(false), fa), 0.07), ...flat(sampleOutline(harpFrame(false), fb), -0.07)];
   const full = harpStrings(NS), thin = harpStrings(NS3);
   // the notes start just in front of five strings and fly in arcs to the upper right, one after another

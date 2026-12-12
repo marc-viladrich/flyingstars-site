@@ -15,10 +15,19 @@ const cache = new Map();
 // fe: Frühlingsfest Essen (Nachbau, nur die 198 leuchtenden Spuren, scripts/showclip-compact.mjs)
 const counts = { 'ahk-handschlag': 120, 'ahk-handschlag-100': 100 };
 const showCounts = { fs: 300, bk: 600, fe: 198, wh: 80 };
+/** Referenz-Ausschnitte, die direkt aus einer Fallstudien-Showfolge geladen werden (ohne doppelte Binärdatei). */
+const clipUrls = {
+  'bk-totenkopf': '/media/projekte/bokkenrijders/showfolge/b01.fsb',
+};
+/** Standard-Ausschnittsfenster für Referenzen, die aus längeren Showfolgen stammen (b01: 0–12 s dunkel, 38,5–44 s Totenkopf mit Bluttränen). */
+const clipDefaults = {
+  'bk-totenkopf': { offset: 38.5, speed: 0.85, hold: 6.2, brightness: 1.15 },
+};
 export const clipTracks = (id) => counts[id] ?? showCounts[id.split('-')[0]] ?? Infinity;
 /** Lädt und entpackt einen Ausschnitt: Positionen [Bild][Spur][xyz] und Farben [Bild][Spur] als 0xRGB (4 Bit je Kanal). */
 export function loadClip(id) {
-  if (!cache.has(id)) cache.set(id, fetch(`/media/szenen/showclips/${id}.fsb`).then((r) => { if (!r.ok) throw new Error(`Showclip ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((buf) => decodeClip(buf)).catch((e) => { cache.delete(id); throw e; }));
+  const url = clipUrls[id] ?? `/media/szenen/showclips/${id}.fsb`;
+  if (!cache.has(id)) cache.set(id, fetch(url).then((r) => { if (!r.ok) throw new Error(`Showclip ${id}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((buf) => decodeClip(buf)).catch((e) => { cache.delete(id); throw e; }));
   return cache.get(id);
 }
 
@@ -39,15 +48,38 @@ function unlift(L) {
  * geradlinig … nicht lebendig“, Runde 5: „viel smoother and more tasteful“), sweep (ein Lichtlauf zieht schräg über ein LED-Bild; Marc, Runde 4: bei
  * den Porträts „mehr von der Helligkeit“).
  */
-export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = false, hold, speed = 1, brightness = 1, ...extra } = {}) {
+export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = false, hold, offset = 0, speed = 1, brightness = 1, ...extra } = {}) {
   const { K, FP, FC, duration, pos, col, posFps, colFps } = clip;
-  // Ruheplatz jeder Drohne: ihr erster Platz im Ausschnitt; Grundfarbe: ihre erste leuchtende Farbe (dunkle Drohnen grau)
+  const f0Pos = Math.min(FP - 1, Math.max(0, Math.round(offset * posFps)));
+  const f0Col = Math.min(FC - 1, Math.max(0, Math.round(offset * colFps)));
+  // Ruheplatz jeder Drohne: ihr erster Platz ab offset; Grundfarbe: ihre erste leuchtende Farbe ab offset
   const pts = Array.from({ length: K }, (_, j) => {
     let c = 0;
-    for (let f = 0; f < FC && !c; f++) c = col[f * K + j];
-    return [pos[3 * j], pos[3 * j + 1], pos[3 * j + 2], ...(c ? rgbOf(c) : [70, 70, 70])];
+    for (let f = f0Col; f < FC && !c; f++) c = col[f * K + j];
+    if (!c) for (let f = 0; f < FC && !c; f++) c = col[f * K + j];
+    const idx = 3 * (f0Pos * K + j);
+    return [pos[idx], pos[idx + 1], pos[idx + 2], ...(c ? rgbOf(c) : [70, 70, 70])];
   });
-  const [lo, hi] = clip.box;
+  let [lo, hi] = clip.box;
+  const activeHold = hold ?? Math.max(1, (duration - offset) / speed);
+  // Bei einem Teilfenster (offset > 0) die echte Bounding-Box der leuchtenden Drohnen im Fenster messen, damit das Motiv mittig sitzt
+  if (offset > 0) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let s = 0; s <= 6; s++) {
+      const ts = Math.min(duration, offset + (activeHold * speed * s) / 6);
+      const fp = Math.min(FP - 1, Math.max(0, Math.round(ts * posFps)));
+      const fc = Math.min(FC - 1, Math.max(0, Math.round(ts * colFps)));
+      for (let j = 0; j < K; j++) {
+        if (!col[fc * K + j]) continue;
+        const idx = 3 * (fp * K + j);
+        const x = pos[idx], y = pos[idx + 1], z = pos[idx + 2];
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (z < z0) z0 = z; if (z > z1) z1 = z;
+      }
+    }
+    if (Number.isFinite(x0)) { lo = [x0, y0, z0]; hi = [x1, y1, z1]; }
+  }
   // Bildausschnitt: alles, was im Ausschnitt leuchtet (die Box aus dem Export), nicht die dunklen Wartepositionen
   const fitPts = [[lo[0], lo[1], lo[2]], [hi[0], hi[1], hi[2]], [lo[0], hi[1], 0], [hi[0], lo[1], 0]];
   // Schweben: Mittelpunkt der leuchtenden Drohnen je Bild; sein Weg wird abgezogen und durch ein Schweben ersetzt
@@ -66,7 +98,7 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
   // Position weich durch die Abtastpunkte, Farbe angehoben (show-data.js, wie die Fallstudien; Marc 02.12.: „viel zu dunkel“)
   const tmp = new Float32Array(7), sample = createTrackSampler(clip);
   const live = (b, j, t, o) => {
-    const sourceTime = t * speed;
+    const sourceTime = offset + t * speed;
     // Auch dunkel fliegt jede Drohne ihre Spur weiter (Position immer aus der Show): Ohne das stand sie dunkel an ihrem
     // Ruheplatz und sprang beim Aufleuchten in einem Bild an ihren Platz in der Spur (Galaxie, LED-Raster: bis 28 Einheiten/s).
     const lit = sample(sourceTime, j, tmp) || tmp[6] > 0;
@@ -95,13 +127,13 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
     }
     if (swing) sway(o, t, swing);
   };
-  return { pts, fitPts, live, original: true, hold: hold ?? duration / speed, ...(n > K ? { offstageDrones: n - K } : {}), ...(caption ? { caption } : {}), ...extra };
+  return { pts, fitPts, live, original: true, hold: activeHold, ...(n > K ? { offstageDrones: n - K } : {}), ...(caption ? { caption } : {}), ...extra };
 }
 
 /** Builder für „showclip:<id>[+<id>…]“: ein oder mehrere Ausschnitte nacheinander als Bilder eines Motivs. */
 export async function clipScene(ids, n, caption, opts = {}) {
   const clips = await Promise.all(ids.map(loadClip));
-  return { beats: clips.map((clip, i) => clipBeat(clip, n, { caption, ...opts, ...(i ? { seamless: false } : {}) })) };
+  return { beats: clips.map((clip, i) => clipBeat(clip, n, { caption, ...(clipDefaults[ids[i]] ?? {}), ...opts, ...(i ? { seamless: false } : {}) })) };
 }
 
 /** Optionen hinter „showclip:<ids>:“, durch Komma getrennt: swing, turn, hover, sweep, hold=6, speed=2.5, brightness=1.18. */
@@ -113,6 +145,11 @@ export function clipOptions(text = '') {
     else if (part === 'hover') o.hover = true;
     else if (part === 'sweep') o.sweep = true;
     else if (part.startsWith('hold=')) o.hold = Number(part.slice(5));
+    else if (part.startsWith('offset=')) {
+      const value = Number(part.slice(7));
+      if (!Number.isFinite(value) || value < 0) throw new Error(`Showclip: ungültiger Wert ${part}`);
+      o.offset = value;
+    }
     else if (part.startsWith('speed=') || part.startsWith('brightness=')) {
       const [key, raw] = part.split('=');
       const value = Number(raw);

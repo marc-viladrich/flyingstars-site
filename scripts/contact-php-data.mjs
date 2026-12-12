@@ -24,7 +24,7 @@ export const OUTPUT = fileURLToPath(new URL('../public/api/_lib/contact-data.jso
 
 /** Übersetzungen, die Endpoint und Mails brauchen (flach: Schlüssel → {de,en,nl}). */
 const KEY_PREFIXES = ['contactAPI.', 'mail.confirm.'];
-const KEYS = ['contact.formDeliveryHasNotBeenSetUpYetNothingWas', 'contact.yourEnquiryCouldNotBeSent', 'logoInquiry.invalid',
+const KEYS = ['contactMail.largeLeadBadge', 'contact.formDeliveryHasNotBeenSetUpYetNothingWas', 'contact.yourEnquiryCouldNotBeSent', 'logoInquiry.invalid',
   'thanks.pleaseChooseAnAnswer', 'thanks.answerReceived', 'thanks.answerThanks', 'thanks.answerNotConfigured', 'thanks.answerNotSent',
   ...Object.values(EXTRA_LABEL)];
 

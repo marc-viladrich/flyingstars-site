@@ -122,6 +122,7 @@ if (form) {
   // Hinweis an der Spur (vierzehnte Fassung): Name der Sequenz und ab wie vielen Drohnen sie möglich ist
   /** What the sequence of beat b is and from how many drones it can be flown (its minimum, at least the package's range). */
   function tipText(b) {
+    if (b.showcase) return [b.showcase.label, b.showcase.n];
     const range = DRONE_RANGES[pkgName()].min;
     if (b.logo) return [message('showConfigurator.yourLogo'), DRONES_MIN];
     const seg = b.segment ?? 0;
@@ -225,9 +226,11 @@ if (form) {
     flash.dataset.state = field.paused() ? "pause" : "play";
     flash.classList.remove("is-on"); void flash.offsetWidth; flash.classList.add("is-on");
   });
-  // Runde 25b (Marc, 08.11.2026, zum Testen): der schnelle Knopf wird mit jedem weiteren Klick schneller, 2× → 4× → 6× →
-  // 8× → 10× und wieder 2×. Die Show-Uhr deckelt nur die echte Zeit je Bild (0,1 s), das Tempo selbst nicht.
+  // 12.12.2026 (Marc): Das bisherige 2× ist das neue Standard-Tempo (1×); 0,5× entspricht altem 1×, 2× → 4× → 6× → 8× → 10×
+  // bleiben als Multiples darüber erhalten (for those who know). Gilt für Shows und Logo-Schaufenster gleichermaßen.
+  const BASE_RATE = 2;
   const FAST = [2, 4, 6, 8, 10];
+  field.setRate(BASE_RATE);
   form.closest(".cfg").querySelectorAll("[data-rate]").forEach((b) => b.addEventListener("click", () => {
     let r = Number(b.dataset.rate);
     if (r >= 2) {
@@ -235,7 +238,7 @@ if (form) {
       r = was ? FAST[(FAST.indexOf(was) + 1) % FAST.length] : 2;
       b.dataset.current = String(r); b.textContent = `${r}×`;
     }
-    field.setRate(r);
+    field.setRate(r * BASE_RATE);
     b.parentElement.querySelectorAll("[data-rate]").forEach((o) => {
       o.setAttribute("aria-pressed", String(o === b));
       if (o !== b && Number(o.dataset.rate) >= 2) { o.dataset.current = "2"; o.textContent = "2×"; } // zurück auf 2×, sobald ein anderes Tempo gewählt ist
@@ -258,7 +261,7 @@ if (form) {
   const earlyOccasion = OCCASIONS.find((o) => o.id === chosenEarly(occGroup.querySelectorAll("input"))?.value);
   const earlyLogo = chosenEarly(occGroup.querySelectorAll("input"))?.value === "logo"; // „Logo“ angeklickt, bevor das Skript lud
   occRadio((earlyOccasion ?? ordered[0]).id).checked = true;
-  let occasion = earlyOccasion ?? ordered[0], job = 0, text = "", style = "script", tour = false;
+  let occasion = earlyOccasion ?? ordered[0], job = 0, text = "", style = "print", tour = false;
   // 08.12.2026: Anlass „Logo“ = Logo-Schaufenster (logo-showcase.mjs, erst bei Bedarf geladen). Ein eigenes Logo wird nicht
   // mehr umgerechnet; es hängt als Datei an der Anfrage (logo-inquiry.mjs) und ist im Schaufenster wie im Feld „Euer Logo“
   // dasselbe. sc: das Modul; scFilter: gewählter Filter; scList: die Logos des Filters in der Reihenfolge des Himmels
@@ -316,16 +319,18 @@ if (form) {
    * Reserve bis zur größten Zahl der Runde, damit beim Wechsel keine Drohnen ins Bild fliegen oder es verlassen. Platzierung
    * wie im Logo-Modus bisher: ganz in der freien Bühne, mittig (logo-stage.mjs). Kein Weg durch die Wolke: das nächste Logo
    * formt sich direkt aus dem vorigen. */
-  const SHOWCASE_HOLD = 2;
+  // Bei BASE_RATE = 2 entspricht hold = 6 etwa 3 s realem Stand + ~1 s Flug (~4 s je Logo bei 1×).
+  const SHOWCASE_HOLD = 6;
   function showcaseBeat(logo, k, total) {
-    const lit = sc_decode(logo), r = stage.getBoundingClientRect();
+    const lit = sc_decode(logo), r = stage.getBoundingClientRect(), pr = player.getBoundingClientRect();
+    const coverTop = pr.height ? Math.max(0, pr.top - r.top) : null;
     const reserve = Array.from({ length: Math.max(0, total - lit.length) }, (_, i) => { const q = lit[(i * 7) % lit.length]; return [q[0], q[1], -0.45 - 0.04 * (i % 3), 0, 0, 0]; });
     const n = lit.length;
     return {
       pts: [...lit, ...reserve], caption: message('logoShowcase.caption', { name: logo.label, n: logo.n }), motif: logo.id, hold: SHOWCASE_HOLD,
       segment: k, logo: true, showcase: logo, run: true, runLight: TEMPO.logoRun, drones: Math.max(n, 100),
       live: (_, j, __, o) => { if (j >= n) o[3] = 0; },
-      ...logoFrame(lit, { W: r.width, H: r.height }),
+      ...logoFrame(lit, { W: r.width, H: r.height, coverTop }),
     };
   }
   const draftParam = (new URLSearchParams(location.search).get("entwurf") ?? "").trim().toLowerCase();
@@ -386,7 +391,7 @@ if (form) {
     }
   }
 
-  let building = 0;
+  let building = 0, lastEmittedDrones = null;
   let countEl = null, priceEl = null;
   function drawPrice() {
     // Preismodell 2027: große Drohnenzahl (zählt weich), darunter der Ab-Preis; dieselben Werte in der Leiste am Handy
@@ -396,8 +401,14 @@ if (form) {
     slider.style.setProperty("--fill", `${(dronesToSlider(drones) * 100).toFixed(2)}%`);
     slider.setAttribute("aria-valuenow", String(drones));
     slider.setAttribute("aria-valuetext", message('showConfigurator.valueDronesValue', { v0: num(drones), v1: amount }));
-    (countEl ??= counter($("#cfg-dronecount"), { format: num }))(drones);
+    const droneCountNode = $("#cfg-dronecount");
+    if (droneCountNode) droneCountNode.dataset.n = String(drones);
+    (countEl ??= counter(droneCountNode, { format: num }))(drones);
     (priceEl ??= counter($("#cfg-price"), { format: (v) => eur(Math.round(v / 50) * 50) }))(price);
+    if (lastEmittedDrones !== drones) {
+      lastEmittedDrones = drones;
+      window.dispatchEvent(new CustomEvent("flyingstars:drones-change", { detail: { drones, source: "configurator" } }));
+    }
     $("#cfg-bar-pkg").textContent = `${num(drones)} ${message('configuratorteaser.drones')}`;
     $("#cfg-bar-price").textContent = amount;
     const summary = [
@@ -573,70 +584,34 @@ if (form) {
   // marked because it is on stage (or the chosen one) shows the finale too (arrow keys in the group fire click as well)
   form.querySelectorAll("[name=textstyle]").forEach((r) => r.addEventListener("click", () => { style = r.value; tour = false; update(true, occasion.motifs.length); }));
 
-  // ---------- Hinweis zum Logo als Tooltip (Runde 9: „ein bisschen zu viel Text“) ----------
-  // Klick schaltet um, Fokus und Zeigen öffnen, Esc oder Verlassen schließt (ein per Klick geöffneter Hinweis bleibt, bis
-  // man woanders hinklickt oder Esc drückt)
-  const info = $("#cfg-info"), legal = $("#cfg-legal");
-  let pinned = false;
-  // Lage: direkt unter dem Info-Zeichen, links so weit wie möglich am Zeichen, aber nie über den Rand des Blocks
-  // (Bezug: .cfg-own-wrap, position: relative)
-  const placeLegal = () => {
-    const box = legal.offsetParent?.getBoundingClientRect(), r = info.getBoundingClientRect();
-    if (!box) return;
-    const x = r.left + r.width / 2 - box.left, w = legal.offsetWidth;
-    const left = Math.max(0, Math.min(x - 20, box.width - w));
-    legal.style.setProperty("--tip-left", `${left}px`);
-    legal.style.setProperty("--tip-arrow", `${x - left}px`);
-    legal.style.setProperty("--tip-top", `${r.bottom - box.top + 10}px`);
-  };
-  const openTip = (on) => { if (on) placeLegal(); legal.classList.toggle("is-open", on); info.setAttribute("aria-expanded", String(on)); if (!on) pinned = false; };
-  info.addEventListener("click", () => { pinned = !pinned || !legal.classList.contains("is-open"); openTip(pinned); });
-  info.addEventListener("focus", () => openTip(true));
-  info.addEventListener("blur", () => { if (!pinned) openTip(false); });
-  info.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") openTip(true); });
-  info.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned && document.activeElement !== info) openTip(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && legal.classList.contains("is-open")) { openTip(false); } });
-  document.addEventListener("pointerdown", (e) => { if (pinned && !info.contains(e.target) && !legal.contains(e.target)) openTip(false); });
-
-  // ---------- Eigenes Logo: als Datei an die Anfrage (08.12.2026, Logo-Schaufenster) ----------
-  // Kein Umrechnen mehr im Browser: Feld „Euer Logo“, die Karte im Schaufenster und die Ablagefläche auf der Bühne hängen
-  // die Datei an die Anfrage (logo-inquiry.mjs, sessionStorage dieses Tabs, 30 Minuten). Das Design-Team bereitet die
-  // Drohnen-Vorschau fürs Erstgespräch vor. Alle drei zeigen denselben Anhang (Ereignis flyingstars:logo-inquiry).
-  const file = $("#cfg-file"), upload = $("#cfg-upload"), off = $("#cfg-logo-off");
+  // ---------- Eigenes Logo: nur im Logo-Schaufenster als Datei an die Anfrage (12.12.2026) ----------
+  // Im normalen Konfigurator gibt es kein „Euer Logo hochladen“ mehr; Logos haben ihren eigenen Bereich „Euer Logo“.
   const scFile = $("#cfg-sc-file"), scDrop = $("#cfg-sc-drop"), scAttached = $("#cfg-sc-attached"), scStatus = $("#cfg-sc-status");
-  const uploadLabel = upload.querySelector("span"), uploadText = uploadLabel.textContent;
   let thumbURL = null, attaching = null;
-  /** Den Anhang überall zeigen: Feld „Euer Logo“ (Dateiname, ×), Karte im Schaufenster (Vorschau, Name, ×). */
   function drawAttachment() {
     const chosen = getLogoInquiry()?.original ?? null;
-    off.hidden = !chosen; upload.classList.toggle("has-logo", Boolean(chosen));
-    uploadLabel.textContent = chosen ? chosen.name : uploadText;
-    scAttached.hidden = !chosen; scDrop.hidden = Boolean(chosen);
+    if (scAttached) scAttached.hidden = !chosen;
+    if (scDrop) scDrop.hidden = Boolean(chosen);
     if (thumbURL) URL.revokeObjectURL(thumbURL);
     thumbURL = chosen ? URL.createObjectURL(chosen) : null;
-    if (chosen) { $("#cfg-sc-thumb").src = thumbURL; $("#cfg-sc-filename").textContent = chosen.name; }
+    if (chosen) { const thumb = $("#cfg-sc-thumb"), fn = $("#cfg-sc-filename"); if (thumb) thumb.src = thumbURL; if (fn) fn.textContent = chosen.name; }
     drawPrice();
   }
-  const showStatus = (text) => { $("#cfg-logo-status").textContent = text; scStatus.textContent = text; };
-  /** Prüft und hängt die Datei an. Nichts wird umgerechnet oder hochgeladen, bevor die Anfrage abgeschickt ist. */
+  const showStatus = (text) => { if (scStatus) scStatus.textContent = text; };
   function takeFile(f) {
     if (!f) return null;
     if (!/^image\/(svg\+xml|png|jpeg|webp)$/.test(f.type)) { showStatus(message('showConfigurator.pleaseChooseAnSvgPngOrJpg')); return null; }
     showStatus("");
     attaching = attachLogoFile(f, drones, artOfPackage(pkgName())).catch(() => showStatus(message("logoInquiry.invalid"))).finally(() => { attaching = null; });
     first = false;
-    if (!logoMode) showToast(message('logoShowcase.attached'));
     return attaching;
   }
-  function dropLogo() { clearLogoInquiry(); showStatus(""); file.value = ""; scFile.value = ""; }
+  function dropLogo() { clearLogoInquiry(); showStatus(""); if (scFile) scFile.value = ""; }
   window.addEventListener("flyingstars:logo-inquiry", drawAttachment);
   void logoInquiryReady.then(drawAttachment);
-  off.addEventListener("click", () => { dropLogo(); upload.querySelector("input").focus(); });
-  $("#cfg-sc-remove").addEventListener("click", () => { dropLogo(); scFile.focus(); });
-  scFile.addEventListener("change", () => { takeFile(scFile.files?.[0]); scFile.value = ""; });
-  // „Show mit Logo anfragen“: ein Anhang, der gerade noch kodiert wird, geht mit; steht das Formular auf dieser Seite, nur
-  // dorthin scrollen (der Anhang erscheint dort über das Ereignis), sonst zur Anfrage wechseln
-  $("#cfg-sc-cta").addEventListener("click", async (e) => {
+  $("#cfg-sc-remove")?.addEventListener("click", () => { dropLogo(); scFile?.focus(); });
+  scFile?.addEventListener("change", () => { takeFile(scFile.files?.[0]); scFile.value = ""; });
+  $("#cfg-sc-cta")?.addEventListener("click", async (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     if (!attaching) return;
     e.preventDefault();
@@ -644,48 +619,22 @@ if (form) {
     await attaching;
     location.assign(href);
   });
-  // Fünfzehnte Fassung (Marc, Kompromiss): Beim ersten Mal, wenn die Maus über die Bühne fährt, zeigt sich die Dropzone
-  // einmal als Einladung (abgedunkelt, „Euer Logo hier reinziehen“). Sie geht, wenn die Maus die Bühne verlässt, bei einem
-  // Klick (der hält die Show an) oder nach 3,5 s; danach erscheint sie nur noch beim Ziehen einer Datei oder beim Zeigen auf
-  // „Logo“. Einmal je Seitenaufruf, ohne Speicher (keine Spur im Browser).
-  let invited = false, inviteTimer = 0;
-  const endInvite = () => { clearTimeout(inviteTimer); stage.classList.remove("is-invite"); };
-  stage.addEventListener("pointerenter", (e) => {
-    if (invited || e.pointerType !== "mouse" || logoMode || hasAttachment()) return;
-    invited = true; stage.classList.add("is-invite");
-    inviteTimer = setTimeout(endInvite, 3500);
-  });
-  stage.addEventListener("pointerdown", endInvite);
-  // nach dem Ablegen oder Auswählen verschwindet die Dropzone sofort, bis die Maus die Bühne (bzw. den Knopf) verlassen hat
-  const done = () => { endInvite(); stage.classList.add("is-done"); };
-  stage.addEventListener("pointerleave", () => { endInvite(); stage.classList.remove("is-done"); });
-  file.addEventListener("change", () => { done(); takeFile(file.files?.[0]); file.value = ""; });
-  // pointing at „Logo“ shows where a file can also be dropped: the stage steps back
-  // Runde 25 (Marc: am Handy bleibt das Overlay manchmal stehen): nur mit der Maus. Ein Tippen löst auf Touch-Geräten
-  // pointerenter aus, das passende pointerleave kommt nach dem Dateidialog (oder dessen Abbruch) oft nie an.
-  upload.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; invited = true; stage.classList.add("is-target"); }); // the invitation is no longer needed
-  upload.addEventListener("pointerleave", () => { stage.classList.remove("is-target", "is-done"); });
-  // wer den Dateidialog öffnet (Tippen, Tastatur), sieht die Bühne danach ohne Overlay, auch nach Abbruch
-  file.addEventListener("click", () => { stage.classList.remove("is-target", "is-invite"); });
-  file.addEventListener("cancel", () => { stage.classList.remove("is-target", "is-done"); });
-  window.addEventListener("focus", () => { if (!stage.matches(":hover")) stage.classList.remove("is-target"); });
-  // Dateien ziehen: Bühne, Knopf „Euer Logo“ und die Karte im Schaufenster nehmen sie an; überall sonst wird nichts geöffnet
   const hasFiles = (e) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
-  const onTarget = (e) => stage.contains(e.target) || upload.contains(e.target) || scDrop.contains(e.target) || scAttached.contains(e.target);
+  const onDropZone = (e) => Boolean(logoMode && ((scDrop && scDrop.contains(e.target)) || (scAttached && scAttached.contains(e.target))));
   let dragDepth = 0;
-  const endDrag = () => { dragDepth = 0; stage.classList.remove("is-page-drag", "is-drag"); scDrop.classList.remove("is-drag"); };
-  document.addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; dragDepth++; stage.classList.add("is-page-drag"); stage.classList.toggle("is-drag", stage.contains(e.target)); });
+  const endDrag = () => { dragDepth = 0; scDrop?.classList.remove("is-drag"); };
+  document.addEventListener("dragenter", (e) => { if (!hasFiles(e) || !logoMode) return; dragDepth++; });
   document.addEventListener("dragleave", (e) => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) endDrag(); });
   document.addEventListener("dragover", (e) => {
-    if (!hasFiles(e)) return;
-    e.preventDefault(); // otherwise the browser would open the file instead of the page
-    const ok = onTarget(e); e.dataTransfer.dropEffect = ok ? "copy" : "none";
-    stage.classList.toggle("is-drag", stage.contains(e.target)); scDrop.classList.toggle("is-drag", scDrop.contains(e.target));
+    if (!hasFiles(e) || !logoMode) return;
+    e.preventDefault();
+    const ok = onDropZone(e); e.dataTransfer.dropEffect = ok ? "copy" : "none";
+    scDrop?.classList.toggle("is-drag", Boolean(scDrop && scDrop.contains(e.target)));
   });
   document.addEventListener("drop", (e) => {
-    if (!hasFiles(e)) return;
+    if (!hasFiles(e) || !logoMode) return;
     e.preventDefault(); endDrag();
-    if (onTarget(e)) { done(); takeFile(e.dataTransfer.files?.[0]); }
+    if (onDropZone(e)) takeFile(e.dataTransfer.files?.[0]);
   });
 
   // ---------- Logo-Schaufenster (08.12.2026) ----------
@@ -798,6 +747,17 @@ if (form) {
 
   // eingebettet (Preisseite): die Preisleiste auf dem Handy erscheint nur, solange der Konfigurator im Bild ist
   new IntersectionObserver(([entry]) => section.classList.toggle("is-near", entry.isIntersecting), { rootMargin: "0px 0px -20% 0px" }).observe(section);
+
+  // Globale Drohnenzahl-Synchronisierung: Änderungen von anderen Komponenten der Preisseite übernehmen
+  window.addEventListener("flyingstars:drones-change", (e) => {
+    if (e.detail?.source === "configurator") return;
+    const n = Number(e.detail?.drones);
+    if (!Number.isFinite(n) || n < DRONES_MIN) return;
+    const clamped = clampDrones(n);
+    if (clamped === drones) return;
+    first = false;
+    setDrones(clamped, { up: true });
+  });
 
   // Links auf derselben Seite mit fester Drohnenzahl (data-cfg-drones, z. B. die Beispielzeilen der Preisseite): Zahl setzen,
   // ohne neu zu laden; vor dem Laden dieses Moduls führt der Link ganz normal zu ?drohnen=N#konfigurator

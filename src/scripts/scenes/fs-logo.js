@@ -24,3 +24,14 @@ export function logoPoints(n) {
   });
   return pts;
 }
+
+/**
+ * 12.12.2026 (Marc, Startseiten-Teaser ab 300 Drohnen): Die Bildmarke in zwei parallelen 3D-Ebenen (Vorder- und Rückseite
+ * in z getrennt), damit sie beim Schwenken echte räumliche Tiefe zeigt.
+ */
+export function logoPoints3d(n, depth = 0.28) {
+  const frontN = Math.ceil(n / 2), backN = n - frontN, half = depth / 2;
+  const front = logoPoints(frontN).map(([x, y, , r, g, b]) => [x, y, half, r, g, b]);
+  const back = logoPoints(backN).map(([x, y, , r, g, b]) => [x, y, -half, Math.round(r * 0.85), Math.round(g * 0.85), Math.round(b * 0.95)]);
+  return [...front, ...back];
+}

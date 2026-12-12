@@ -1,15 +1,14 @@
 import { logoInquiryReady } from './logo-inquiry.mjs';
 import { logoInquiryForm } from './logo-inquiry-form';
-import {parseInquiry} from '../content/inquiry.mjs';
+import {parseInquiry,inquiryEstimate} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath, formatNumber, localeFormat } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
-import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, fromPrice, discountsFor, dronesForPackage } from '../content/price-model.mjs';
+import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, discountsFor, dronesForPackage } from '../content/price-model.mjs';
 import { percent } from '../content/offer-core.mjs';
 import { startingPrice } from '../lib/price.mjs';
-import { money } from '../lib/price-core.mjs';
 import { counter } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
@@ -77,38 +76,77 @@ if (form) {
   // Runde 8 (Marc, 03.12.2026): wer viel herumprobiert, bekommt einmal je Sitzung den Hinweis auf den Konfigurator; nicht,
   // wer schon von dort kommt (der Konfigurator schickt immer die Zusammenfassung `show` mit)
   const hint = unsureHint(form, { fromConfigurator: params.has('show') });
-  // Preismodell 2027 (12.12.2026): nur noch die Drohnenzahl, als erstes Feld und immer sichtbar. Daneben der Ab-Preis zur
-  // Zahl (dieselbe Funktion wie Konfigurator und Preisseite, price-model.mjs), ohne Eingabe für den Platzhalter 200. Vorbelegt
-  // aus der Adresse (?drohnen=…, alte ?paket=…/?art=…-Links über parseInquiry) oder dem Logo aus dem Konfigurator. Eine
-  // getippte Zahl außerhalb von 100–1.000 wird beim Verlassen des Felds in den Bereich geholt, mit Hinweis am Feld. Das Budget
-  // ist frei: ein Betrag aus der Adresse steht als Wert darin, sonst bleibt es leer.
+  // Preismodell 2027 (12.12.2026): nur noch die Drohnenzahl, als letztes Feld der Show direkt über den Extras. Daneben der
+  // Ab-Preis (dieselbe Funktion wie Konfigurator und Preisseite, price-model.mjs) plus die Extras mit festem Betrag
+  // (inquiryEstimate, inquiry.mjs), ohne Eingabe für den Platzhalter 200. Vorbelegt aus der Adresse (?drohnen=…, alte
+  // ?paket=…/?art=…-Links über parseInquiry), dem Logo aus dem Konfigurator oder dem Konfigurator auf derselben Seite.
+  // Marc, 12.12.2026: kein Budgetfeld (die Drohnenzahl sagt es schon) und keine Obergrenze. Unter 100 wird beim Verlassen
+  // des Felds angehoben; über DRONES_MAX bleibt die Zahl stehen, mit ruhigem Hinweis „Großshow“, und der Ab-Preis rechnet
+  // linear weiter. Die Mails kennzeichnen solche Anfragen als Großanfrage.
   const dronesInput = form.querySelector<HTMLInputElement>('[name=drohnen]')!;
-  const budgetInput = form.querySelector<HTMLInputElement>('[name=budget]')!;
   const dronesNote = form.querySelector<HTMLElement>('#f-drohnen-note')!;
   const priceEl = form.querySelector<HTMLElement>('[data-drones-price]')!;
-  const setPrice = counter(priceEl, { format: (v: number) => startingPrice(Math.round(v / 50) * 50, locale) });
+  const priceBox = priceEl.closest<HTMLElement>('.drones-price')!;
+  const extrasLine = form.querySelector<HTMLElement>('[data-drones-extras]');
+  const extraInputs = [...form.querySelectorAll<HTMLInputElement>('[name=extras]')];
+  // Zwischenwerte des Zähllaufs auf volle 50 € wie im Konfigurator, der Endwert genau (Extras wie 490 € sind keine 50er)
+  let target = 0;
+  const setPrice = counter(priceEl, { format: (v: number) => startingPrice(v === target ? v : Math.round(v / 50) * 50, locale) });
   const typedDrones = () => { const n = Number(dronesInput.value); return dronesInput.value && Number.isFinite(n) && n > 0 ? Math.round(n) : undefined; };
   const note = (text: string) => { dronesNote.textContent = text; };
-  /** Ab-Preis zur Zahl im Feld; solange getippt wird, mindestens 100 und höchstens 1.000 Drohnen. */
-  const syncPrice = () => setPrice(fromPrice(Math.min(DRONES_MAX, Math.max(DRONES_MIN, typedDrones() ?? DRONES_START))));
-  /** Getippte Drohnenzahl übernehmen: unter 100 anheben, über 1.000 kappen. */
+  const shownNumber = (n: number) => formatNumber(n, localeFormat(locale)); // 1.000 statt 1000
+  /** Hinweis bei einer Großshow (über DRONES_MAX), sonst leer; eine Korrektur unter 100 überschreibt ihn in commit(). */
+  const largeNote = () => { const n = typedDrones(); note(n !== undefined && n > DRONES_MAX ? t('contactform.dronesLargeShow', { n: shownNumber(n) }) : ''); };
+  // Kurzes Aufleuchten beim Neurechnen, damit man sieht: das ändert den Preis (ohne Bewegung: nur der neue Wert)
+  let pulse = 0;
+  const flash = () => {
+    priceBox.classList.remove('is-recalc');
+    void priceBox.offsetWidth; // Animation neu starten
+    priceBox.classList.add('is-recalc');
+    clearTimeout(pulse); pulse = window.setTimeout(() => priceBox.classList.remove('is-recalc'), 700);
+  };
+  /** Ab-Preis zur Zahl im Feld und den gewählten Extras; solange getippt wird, mindestens 100, ohne Obergrenze. */
+  const syncPrice = () => {
+    const picked = extraInputs.filter((input) => input.checked);
+    const { amount, priced } = inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked.map((input) => input.value));
+    if (extrasLine) extrasLine.textContent = priced.length ? t('contactform.extrasNote', { extras: picked.filter((input) => priced.includes(input.value)).map((input) => input.dataset.short ?? input.value).join(', ') }) : '';
+    if (amount === target) return;
+    const first = target === 0;
+    target = amount; setPrice(amount);
+    if (!first) flash();
+  };
+  /** Getippte Drohnenzahl übernehmen: unter 100 anheben, nach oben offen. */
   const commit = () => {
     const n = typedDrones();
-    if (n === undefined) { syncPrice(); return; }
-    const next = Math.min(DRONES_MAX, Math.max(DRONES_MIN, n));
-    if (next !== n || String(n) !== dronesInput.value) dronesInput.value = String(next);
-    const shown = formatNumber(next, localeFormat(locale)); // 1.000 statt 1000
-    if (next > n) note(t('contactform.dronesMin', { n: shown }));
-    else if (next < n) note(t('contactform.dronesMax', { n: shown }));
+    if (n === undefined) { note(''); syncPrice(); return; }
+    const next = Math.max(DRONES_MIN, n);
+    if (String(next) !== dronesInput.value) dronesInput.value = String(next);
+    if (next > n) note(t('contactform.dronesMin', { n: shownNumber(next) }));
+    else largeNote();
     setFieldError(form, 'drohnen', '');
     syncPrice();
   };
-  const setShow = ({ drones, budget }: { drones?: number; budget?: number }) => {
-    if (drones) { dronesInput.value = String(drones); commit(); note(''); }
-    if (budget) budgetInput.value = money(budget, locale);
+  /** Drohnenzahl von außen (Adresse, Logo, Paketkarte, Konfigurator); zählt nicht als eigene Eingabe. */
+  const setShow = ({ drones }: { drones?: number }) => {
+    if (drones) { dronesInput.value = String(drones); commit(); }
     syncPrice();
   };
-  setShow({ drones: prefill.drohnen, budget: prefill.budget });
+  setShow({ drones: prefill.drohnen });
+  // Konfigurator auf derselben Seite (Preisseite): seine Drohnenzahl übernimmt das Formular, solange niemand selbst eine Zahl
+  // eingetippt hat. Das Formular sendet selbst kein flyingstars:drones-change, also keine Schleife. Was vor dem Laden dieses
+  // Moduls passiert ist, merkt sich ContactForm.astro in data-cfg-drones.
+  let dronesTyped = Boolean(prefill.drohnen);
+  const fromConfigurator = (value: unknown) => {
+    const n = Math.round(Number(value));
+    if (dronesTyped || !Number.isFinite(n) || n < DRONES_MIN || n === typedDrones()) return;
+    if (!dronesInput.value && n === DRONES_START) return; // Startwert des Konfigurators = Platzhalter, Feld bleibt leer (Richtwert)
+    setShow({ drones: n });
+  };
+  window.addEventListener('flyingstars:drones-change', (event) => {
+    const detail = (event as CustomEvent<{ drones?: number; source?: string }>).detail;
+    if (detail?.source !== 'contact-form') fromConfigurator(detail?.drones);
+  });
+  if (form.dataset.cfgDrones) fromConfigurator(form.dataset.cfgDrones);
   // Pfeiltasten und Bild-Tasten: in Zehnerschritten wie der Regler des Konfigurators (Bild ±100). Eintippen bleibt frei.
   dronesInput.addEventListener('keydown', (e) => {
     const step = { ArrowUp: DRONES_STEP, ArrowDown: -DRONES_STEP, PageUp: 10 * DRONES_STEP, PageDown: -10 * DRONES_STEP }[e.key];
@@ -116,12 +154,12 @@ if (form) {
     e.preventDefault();
     const n = typedDrones() ?? DRONES_START;
     const snapped = step > 0 ? Math.floor(n / DRONES_STEP) * DRONES_STEP + step : Math.ceil(n / DRONES_STEP) * DRONES_STEP + step;
-    dronesInput.value = String(Math.min(DRONES_MAX, Math.max(DRONES_MIN, snapped)));
-    note(''); syncPrice();
+    dronesInput.value = String(Math.max(DRONES_MIN, snapped)); // nach oben offen, auch über 1.500
+    dronesTyped = true; largeNote(); syncPrice();
     dronesInput.dispatchEvent(new Event('input', { bubbles: true })); // Himmel und Hinweis sehen die Änderung
     hint.note('drohnen', true);
   });
-  dronesInput.addEventListener('input', () => { note(''); syncPrice(); });
+  dronesInput.addEventListener('input', (event) => { if (event.isTrusted) dronesTyped = true; largeNote(); syncPrice(); });
   dronesInput.addEventListener('change', commit);
   // Rabatte zum gewählten Datum (Moritz, 12.12.2026): ein kurzer Satz unter dem Feld, sobald ein Datum steht
   const discountLine = form.querySelector<HTMLElement>('[data-date-discount]');
@@ -159,7 +197,6 @@ if (form) {
   };
   // Extras (Runde 5): im ersten Schritt bei der Show, eingeklappt hinter einem Knopf. Von der Preisseite gewählte Extras (?extras=…) sind vorbelegt und offen. Ohne JavaScript ist das Feld offen.
   const extras = prefill.extras;
-  const extraInputs = [...form.querySelectorAll<HTMLInputElement>('[name=extras]')];
   const extrasField = form.querySelector<HTMLElement>('[data-extras-field]')!;
   const extrasAdd = form.querySelector<HTMLButtonElement>('[data-extras-add]')!;
   const openExtras = (focus: boolean) => {
@@ -170,6 +207,8 @@ if (form) {
   extrasAdd.addEventListener('click', () => openExtras(true));
   const extraPicks = extraInputs.filter((input) => extras.includes(input.value));
   if (extraPicks.length) { extraPicks.forEach((input) => { input.checked = true; }); openExtras(false); }
+  extraInputs.forEach((input) => input.addEventListener('change', syncPrice));
+  syncPrice();
   const occasion = prefill.anlass;
   // Ein Anlass aus der Adresse ist ausdrückliche Absicht (Fallstudie, Startseiten-Karte, Konfigurator) und schlägt die
   // Vorauswahl der Anlass-Seite; ändern kann man ihn danach frei.
@@ -229,7 +268,7 @@ if (form) {
         // Only the provider-confirmed response carries an opaque request UUID.
         // Honeypots intentionally show success but never carry this confirmation.
         if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
-        logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note(''); syncPrice(); syncDiscount();
+        logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note(''); dronesTyped = false; syncPrice(); syncDiscount();
         // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte
         // Conversion-Meldung noch auf dieser Seite laufen. Runde 5 (Marc, 03.12.2026: Danke-Zeichen und volles Formular
         // zugleich ist uneindeutig): bis dahin steht nur die Bestätigung mit „Gleich geht es weiter“ und einem Link.

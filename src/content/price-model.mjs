@@ -26,19 +26,29 @@ export const tierOf = (id) => data.tiers.find((tier) => tier.id === id) ?? data.
 /** Aufpreis der Design-Stufe (Freie Hand 0). @param {TierId} [id] */
 export const tierSurcharge = (id = 'freie-hand') => tierOf(id).surcharge;
 
-/** Drohnenzahl im Bereich, auf ganze Drohnen. @param {number} n */
-export const clampDrones = (n) => Math.min(DRONES_MAX, Math.max(DRONES_MIN, Math.round(Number(n) || DRONES_START)));
+/** Drohnenzahl mindestens DRONES_MIN, auf ganze Drohnen (ohne Obergrenze, z. B. Großanfragen im Formular). @param {number} n */
+export const floorDrones = (n) => Math.max(DRONES_MIN, Math.round(Number(n) || DRONES_START));
+/** Drohnenzahl im Regler-Bereich (DRONES_MIN…DRONES_MAX), auf ganze Drohnen. @param {number} n */
+export const clampDrones = (n) => Math.min(DRONES_MAX, floorDrones(n));
 /** Einstellbare Drohnenzahl (Regler): im Bereich und auf Schritt. @param {number} n */
 export const snapDrones = (n) => Math.min(DRONES_MAX, Math.max(DRONES_MIN, Math.round(clampDrones(n) / DRONES_STEP) * DRONES_STEP));
 
-/** Listenpreis netto zzgl. Anfahrt, vor Rabatten. @param {number} drones @param {TierId} [tier] */
+/** Listenpreis netto zzgl. Anfahrt, vor Rabatten (gilt linear ohne Obergrenze ab DRONES_MIN). @param {number} drones @param {TierId} [tier] */
 export function listPrice(drones, tier = 'freie-hand') {
-  const n = clampDrones(drones);
+  const n = floorDrones(drones);
   return data.base.price + (n - data.base.drones) * data.perDrone + tierSurcharge(tier);
 }
+/** Rabattierter Betrag für einen Rabatt in Prozent (0…MAX_DISCOUNT): bei 0 % exakt der Betrag, sonst auf volle FROM_ROUNDING € abgerundet. @param {number} amount @param {number} [discountPercent] */
+export const discountedAmount = (amount, discountPercent = 0) => {
+  const pct = Math.min(MAX_DISCOUNT, Math.max(0, Math.round(Number(discountPercent) || 0)));
+  if (pct === 0) return amount;
+  return Math.floor((amount * (100 - pct)) / (100 * FROM_ROUNDING)) * FROM_ROUNDING;
+};
 /** Ab-Preis: Listenpreis abzüglich des höchstmöglichen Rabatts, abgerundet auf volle FROM_ROUNDING €. Ganzzahlig gerechnet,
  * damit PHP (public/api/_lib/data.php, from_price) und JavaScript dasselbe Ergebnis liefern. @param {number} amount */
-export const fromAmount = (amount) => Math.floor((amount * (100 - MAX_DISCOUNT)) / (100 * FROM_ROUNDING)) * FROM_ROUNDING;
+export const fromAmount = (amount) => discountedAmount(amount, MAX_DISCOUNT);
+/** Rabattierter Preis für Drohnenzahl, Design-Stufe und Rabatt in Prozent. @param {number} drones @param {TierId} [tier] @param {number} [discountPercent] */
+export const discountedPrice = (drones, tier = 'freie-hand', discountPercent = 0) => discountedAmount(listPrice(drones, tier), discountPercent);
 /** Ab-Preis für Drohnenzahl und Design-Stufe. @param {number} drones @param {TierId} [tier] */
 export const fromPrice = (drones, tier = 'freie-hand') => fromAmount(listPrice(drones, tier));
 

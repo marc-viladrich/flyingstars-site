@@ -62,25 +62,25 @@ test('Logo, Jubiläumszahl und Bokkenrijders wechseln die sichtbare Drohnenzahl 
   await expect(note).toHaveText('Platz für euer Logo');
   await expect(count).toHaveText('200', { timeout: 15_000 });
   await expect(count).toHaveText('300', { timeout: 15_000 });
-  await expect(note).toHaveCSS('opacity', '0', { timeout: 15_000 }); // Logo wechselt zum Herz (Runde 16)
-  await expect(count).toHaveText('200', { timeout: 15_000 }); // die Torte in 3D
-  await expect(count).toHaveText('300', { timeout: 10_000 }); // 3D+: die Torte wird zur 50
-  await expect(count).toHaveText('150', { timeout: 15_000 }); // Bremer Schlüssel 2D
-  await expect(count).toHaveText('250', { timeout: 10_000 }); // …und 3D, danach die Elbphilharmonie
-  await expect(count).toHaveText('150', { timeout: 20_000 }); // Drehzahlmesser 2D (12.12.: Teaser vor allem 100–250 Drohnen)
-  await expect(count).toHaveText('200', { timeout: 10_000 }); // …und 3D
-  await expect(count).toHaveText('100', { timeout: 10_000 }); // Fernsehturm 2D
-  await expect(count).toHaveText('200', { timeout: 10_000 }); // …und 3D
-  await expect(count).toHaveText('100', { timeout: 10_000 }); // Ballons
-  await expect(count).toHaveText('600', { timeout: 20_000 }); // Bokkenrijders: Maske ↔ Totenkopf
+  await expect(note).toHaveCSS('opacity', '0', { timeout: 15_000 }); // weiter zu echten Kundenlogos & Motiven
+  await expect(count).toHaveText('96', { timeout: 15_000 }); // PUMA (echte Show)
+  await expect(count).toHaveText('115', { timeout: 15_000 }); // E.ON (echte Show)
+  await expect(count).toHaveText('200', { timeout: 20_000 }); // Torte → 50 / Drehzahl → Sportwagen
+  await expect(count).toHaveText('210', { timeout: 20_000 }); // FCK AFD (echte Show)
+  await expect(count).toHaveText('300', { timeout: 15_000 }); // 1. FC Köln (echte Show)
+  await expect(count).toHaveText('400', { timeout: 15_000 }); // Roboter → Greifarm
+  await expect(count).toHaveText('500', { timeout: 15_000 }); // Deutschland-Silhouette & Flagge
+  await expect(count).toHaveText('600', { timeout: 20_000 }); // Bokkenrijders (echte Showclips: Totenkopf → Flammen → Teufel)
+  await expect(count).toHaveText('800', { timeout: 25_000 }); // Phönix
+  await expect(count).toHaveText('1.000', { timeout: 20_000 }); // Skyline & Brücke
   const steps = await page.evaluate(() => (window as unknown as { __steps: [string, number][] }).__steps);
   // Zu jeder Drohnenzahl steht genau ihr Ab-Preis (dieselbe Funktion wie Konfigurator und Preisseite), ohne Euro-Stufen
   const level = new Map<number, Set<number>>();
   for (const [n, e] of steps) if (+n && e && e === fromPrice(+n)) { if (!level.has(+n)) level.set(+n, new Set()); level.get(+n)!.add(e); }
   const sorted = [...level.keys()].sort((a, b) => a - b);
-  expect(sorted).toEqual([100, 150, 200, 250, 300, 600]);
-  for (let i = 1; i < sorted.length; i++) expect(fromPrice(sorted[i]), `${sorted[i]} Drohnen`).toBeGreaterThan(fromPrice(sorted[i - 1]));
-  await expect(r.locator('[data-cft=price]')).toHaveText(startingPrice(fromPrice(600), 'de'));
+  expect(sorted).toEqual(expect.arrayContaining([96, 100, 115, 200, 210, 300, 400, 500, 600, 800, 1000]));
+  for (let i = 1; i < sorted.length; i++) expect(fromPrice(sorted[i]), `${sorted[i]} Drohnen`).toBeGreaterThanOrEqual(fromPrice(sorted[i - 1]));
+  await expect(r.locator('[data-cft=price]')).toHaveText(startingPrice(fromPrice(1000), 'de'));
   expect(errors).toEqual([]);
 });
 

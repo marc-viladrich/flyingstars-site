@@ -31,9 +31,8 @@ test('Schaufenster: Logo mitschicken → Vorschau mit ×, „Show mit Logo anfra
  await expect(page.locator('#cfg-sc-filename')).toHaveText('our-logo.svg');
  await expect(page.locator('#cfg-sc-thumb')).toHaveJSProperty('complete',true);
  await expect(page.locator('#cfg-sc-drop')).toBeHidden();
- // das Feld „Euer Logo“ der Show zeigt denselben Anhang
- await expect(page.locator('#cfg-upload')).toHaveClass(/has-logo/);
  // der Himmel zeigt weiter das Schaufenster: nichts wurde umgerechnet
+ await expect(page.locator('#cfg-upload')).toHaveCount(0);
  await expect(page.locator('#cfg')).toHaveAttribute('data-showcase',/.+/);
  expect(workers.filter(url=>/logo-worker/.test(url))).toEqual([]);
  expect(posts).toHaveLength(0);
@@ -64,31 +63,31 @@ test('Schaufenster: Logo mitschicken → Vorschau mit ×, „Show mit Logo anfra
  expect(await page.evaluate(()=>sessionStorage.getItem('flyingstars:logo-inquiry'))).toBeNull();
  } finally {server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
 });
-test('Show: „Euer Logo“ hängt die Datei an, ohne Umrechnung und ohne die Show zu verlassen; × entfernt sie',async({page})=>{
+test('Schaufenster: Datei ersetzen, ungültige Datei ablehnen und mit × entfernen (ohne normalen Show-Upload)',async({page})=>{
  const workers:string[]=[]; page.on('worker',w=>workers.push(w.url()));
- await page.goto('/drohnenshow-preise/?drohnen=200#konfigurator');
- await expect(page.locator('#cfg-field')).toHaveAttribute('data-points',/[0-9]+/);
- const occasion=await page.locator('#cfg-occasion input:checked').inputValue();
- await page.locator('#cfg-file').setInputFiles({name:'erstes-logo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
- await expect(page.locator('#cfg-upload')).toHaveClass(/has-logo/);
- await expect(page.locator('#cfg-upload')).toContainText('erstes-logo.svg');
- await expect(page.locator('#cfg-logo-off')).toBeVisible();
- await expect(page.locator('#cfg-occasion input:checked')).toHaveValue(occasion);
- await expect(page.locator('.cfg:has(#cfg)')).not.toHaveClass(/is-logomode/);
+ await page.goto('/drohnenshow-preise/?anlass=logo&drohnen=200#konfigurator');
+ await expect(page.locator('#cfg-showcase')).toBeVisible();
+ await expect(page.locator('#cfg-upload')).toHaveCount(0);
+ await expect(page.locator('#cfg-file')).toHaveCount(0);
+ await page.locator('#cfg-sc-file').setInputFiles({name:'erstes-logo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+ await expect(page.locator('#cfg-sc-attached')).toBeVisible();
+ await expect(page.locator('#cfg-sc-filename')).toHaveText('erstes-logo.svg');
  const saved=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flyingstars:logo-inquiry')||'null'));
  expect(saved?.original?.name).toBe('erstes-logo.svg');expect(saved?.preview).toBeNull();expect(saved?.drones).toBe(200);
- // ein zweites Logo ersetzt das erste, im Formular steht nur das zweite
- await page.locator('#cfg-file').setInputFiles({name:'zweites-logo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(other)});
- await expect(page.locator('#cfg-upload')).toContainText('zweites-logo.svg');
+ // entfernen und neu wählen ersetzt sauber, im Formular steht nur das zweite
+ await page.locator('#cfg-sc-remove').click();
+ await expect(page.locator('#cfg-sc-attached')).toBeHidden();
+ await page.locator('#cfg-sc-file').setInputFiles({name:'zweites-logo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(other)});
+ await expect(page.locator('#cfg-sc-filename')).toHaveText('zweites-logo.svg');
  const form=page.locator('#inquiry-form');
  await expect(form.locator('[data-logo-item=original]')).toContainText('zweites-logo.svg');
  await expect(form.locator('[data-logo-item]')).toHaveCount(1);
  // ungültige Datei: Hinweis, der gültige Anhang bleibt
- await page.locator('#cfg-file').setInputFiles({name:'kaputt.png',mimeType:'image/png',buffer:Buffer.from('fake')});
- await expect(page.locator('#cfg-logo-status')).not.toBeEmpty();
- await expect(page.locator('#cfg-upload')).toContainText('zweites-logo.svg');
- await page.locator('#cfg-logo-off').click();
- await expect(page.locator('#cfg-upload')).not.toHaveClass(/has-logo/);
+ await page.locator('#cfg-sc-file').setInputFiles({name:'kaputt.png',mimeType:'image/png',buffer:Buffer.from('fake')});
+ await expect(page.locator('#cfg-sc-status')).not.toBeEmpty();
+ await expect(page.locator('#cfg-sc-filename')).toHaveText('zweites-logo.svg');
+ await page.locator('#cfg-sc-remove').click();
+ await expect(page.locator('#cfg-sc-attached')).toBeHidden();
  await expect(form.locator('[data-logo-inquiry]')).toBeHidden();
  expect(await page.evaluate(()=>sessionStorage.getItem('flyingstars:logo-inquiry'))).toBeNull();
  expect(workers.filter(url=>/logo-worker/.test(url))).toEqual([]);

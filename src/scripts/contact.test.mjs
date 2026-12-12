@@ -137,7 +137,7 @@ test('Zeitfalle, Pflichtwerte, Länge, Headerzeichen und Auswahlwerte werden gep
   for (const values of [
     { 'form-duration': '100' }, { 'form-duration': 'unbekannt' }, { name: '' }, { name: 'x'.repeat(121) },
     { email: 'ungültig' }, { name: 'Name\nBcc: test@example.test' }, { message: 'x'.repeat(5001) },
-    { telefon: 'x'.repeat(201) }, { anlass: 'ungültig' }, { paket: 'FREI' }, { datum: '2026-02-31' }, { drohnen: '1001' },
+    { telefon: 'x'.repeat(201) }, { anlass: 'ungültig' }, { paket: 'FREI' }, { datum: '2026-02-31' }, { drohnen: '100001' },
   ]) assert.equal((await post(request(values), env, send)).status, 400, JSON.stringify(values).slice(0, 80));
   assert.equal(calls, 0);
   assert.equal((await post(request())).status, 200); // Kein JS / kein Dauer-Feld ist erlaubt.

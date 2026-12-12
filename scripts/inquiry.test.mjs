@@ -15,9 +15,9 @@ test('Anfrage-Codec erhält Sonderzeichen, Extras, Locale und Fragment durch ein
  assert.throws(()=>inquiryHref({},'de','https://external.test/','https://example.test'),/derselben Origin/);
 });
 test('Parser begrenzt nur am Eingangsrand und lässt unbekannte IDs nicht ins Formular',()=>{
- const parsed=parseInquiry(new URLSearchParams({paket:'UNKNOWN',anlass:'kultur',drohnen:'1001',extras:'film,unknown,film',text:'x'.repeat(100),show:'y'.repeat(800)}));
+ const parsed=parseInquiry(new URLSearchParams({paket:'UNKNOWN',anlass:'kultur',drohnen:'100001',extras:'film,unknown,film',text:'x'.repeat(100),show:'y'.repeat(800)}));
  assert.equal(parsed.paket,undefined);assert.equal(parsed.anlass,undefined);assert.equal(parsed.drohnen,undefined);assert.deepEqual(parsed.extras,['film']);assert.equal(parsed.text.length,INQUIRY_LIMITS.skyText);assert.equal(parsed.show.length,INQUIRY_LIMITS.summary);
- for(const n of [100,1000])assert.equal(parseInquiry(`drohnen=${n}`).drohnen,n);
+ for(const n of [100,1000,1500,2500])assert.equal(parseInquiry(`drohnen=${n}`).drohnen,n); // keine fachliche Obergrenze (Marc, 12.12.2026)
  assert.deepEqual(INQUIRY_PACKAGES,['SPARK','HORIZON','ODYSSEY','offen']);
 });
 test('No-JS Formulardaten erreichen den unveränderten API-Sicherheitsrand und einen sprachgleichen Rückweg',async()=>{

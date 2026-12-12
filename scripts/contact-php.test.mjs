@@ -158,16 +158,16 @@ test('NL ohne JavaScript, offenes Datum, Paket aus alten Links, keine Extras: 30
 
 // Preismodell 2027 (12.12.2026): Drohnenzahl (leer = Richtwert 200) und Ab-Preis statt Art der Show; alte Formulare schicken
 // art oder paket, die zählen als Drohnenzahl des früheren Pakets
-test('Drohnenzahl und Ab-Preis: Richtwert, krumme Zahl, Grenzen, alte Formulare mit Art oder Paket', { skip }, async (t) => {
-  for (const change of [{ drohnen: '' }, { drohnen: '455', extras: ['schweiz', 'film', 'indoor'] }, { drohnen: '100' }, { drohnen: '1000' }, { art: 'story', drohnen: '' }, { art: 'offen', drohnen: '' }, { paket: 'SPARK', drohnen: '' }, { paket: 'ODYSSEY', drohnen: '150' }]) {
+test('Drohnenzahl und Ab-Preis: Richtwert, krumme Zahl, Grenzen, Großanfrage, alte Formulare mit Art oder Paket', { skip }, async (t) => {
+  for (const change of [{ drohnen: '' }, { drohnen: '455', extras: ['schweiz', 'film', 'indoor'] }, { drohnen: '100' }, { drohnen: '1000' }, { drohnen: '1500' }, { drohnen: '1501' }, { drohnen: '2500', budget: 'ca. 200.000 €' }, { art: 'story', drohnen: '' }, { art: 'offen', drohnen: '' }, { paket: 'SPARK', drohnen: '' }, { paket: 'ODYSSEY', drohnen: '150' }]) {
     await same(t, { fields: { ...inquiry, ...change, locale: 'nl', ref: '' }, headers: { referer: `${ORIGIN}/nl/kontakt/`, accept: 'application/json' } });
   }
 });
 
-test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl 100–1.000 wie fromPrice', { skip }, () => {
-  const ns = Array.from({ length: 901 }, (_, i) => 100 + i);
+test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl ab 100 (ohne Obergrenze) wie fromPrice', { skip }, () => {
+  const ns = Array.from({ length: 2901 }, (_, i) => 100 + i);
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: ns.map((n) => [n]) })), ns.map((n) => fromPrice(n)));
-  assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: [[50], [1200]] })), [fromPrice(100), fromPrice(1000)]);
+  assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: [[50], [1200], [2500], [99999]] })), [fromPrice(100), fromPrice(1200), fromPrice(2500), fromPrice(99999)]);
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'package_drones', args: [['SPARK'], ['HORIZON'], ['ODYSSEY'], ['offen'], ['']] })), [PACKAGE_DRONES.SPARK, PACKAGE_DRONES.HORIZON, PACKAGE_DRONES.ODYSSEY, DRONES_START, DRONES_START]);
   assert.equal(fromPrice(200), 13400); // 7.900 + 100 × 79 = 15.800, −15 % = 13.430, abgerundet auf 50
 });
@@ -175,7 +175,7 @@ test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl 100–1.000 wie fro
 test('Prüfungen: gleiche Statuscodes und Meldungen in JSON und als Seite', { skip }, async (t) => {
   const cases = [
     { name: 'x', email: 'ungültig' }, { extras: 'film,Film' }, { anlass: 'unbekannt' }, { datum: '2027-02-30' }, { datum: '2027-2-3' },
-    { drohnen: '99' }, { drohnen: '1001' }, { drohnen: '2.5' }, { art: 'story', drohnen: '250' }, { art: '4d' }, { name: 'Bad\u0007Name' }, { message: 'x'.repeat(5001) }, { 'form-duration': '1500' },
+    { drohnen: '99' }, { drohnen: '100001' }, { drohnen: '2.5' }, { art: 'story', drohnen: '250' }, { art: '4d' }, { name: 'Bad\u0007Name' }, { message: 'x'.repeat(5001) }, { 'form-duration': '1500' },
     { telefon: '123\r\nBcc: x@example.test' }, { 'datum-offen': 'vielleicht' }, { ref: 'XYZ' }, { paket: 'MEGA' }, { name: '', email: '' }, { website: 'bot' },
   ];
   for (const change of cases) for (const accept of ['application/json', 'text/html']) {

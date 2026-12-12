@@ -33,7 +33,7 @@ const hitAtBottom = (page: Page, selector: string) => page.locator(selector).eva
 test('Globaler Pausenschalter sitzt im Header und verdeckt keine Bedienelemente', async ({ page }) => {
   await page.goto('/drohnenshow-preise/');
   await expect(page.locator('header.nav').getByRole('button', { name: 'Bewegung pausieren', exact: true })).toBeVisible();
-  for (const selector of ['#pakete .is-rec .btn.primary', '#pakete .is-rec .tier-actions .link']) expect(await hitAtBottom(page, selector), selector).toBe(true);
+  for (const selector of ['#beispielpreise [data-px-enquire]', '#beispielpreise a[data-cfg-drones="300"]']) expect(await hitAtBottom(page, selector), selector).toBe(true);
   await page.goto('/referenzen/nfl-berlin-game/');
   expect(await hitAtBottom(page, '.c-credits div:first-child dd')).toBe(true);
 });

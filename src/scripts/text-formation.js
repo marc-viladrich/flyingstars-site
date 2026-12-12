@@ -84,19 +84,22 @@ async function planText(value, count, key) {
   if (data.result) { if (cache.size > 60) cache.clear(); cache.set(key, data.result); }
   return data.result;
 }
+const MAX_LIT = 520;
 export function textFormation(value, count) { // engine must be loaded (loadTextEngine)
-  const lines = wrap(value), perChar = count / Math.max(1, chars(value)), key = lines.join("/") + "|" + count;
+  const lines = wrap(value), nChars = Math.max(1, chars(value)), key = lines.join("/") + "|" + count;
   if (cache.has(key)) return cache.get(key);
-  let r = perChar >= 30 ? draw(lines, count, "outline") : null, style = "Umriss";
-  if (!r || r.low || r.status === "ungleich" || r.status === "rot") { r = draw(lines, count, "stroke"); style = "Einstrich"; }
+  // Ab hohen Drohnenzahlen (über 520) bleibt der Schriftzug klar und scharf; überzählige Drohnen gehen in spare
+  const planN = Math.min(count, MAX_LIT), perChar = planN / nChars;
+  let r = perChar >= 25 ? draw(lines, planN, "outline") : null, style = "Umriss";
+  if (!r || r.low || r.status === "ungleich" || r.status === "rot") { r = draw(lines, planN, "stroke"); style = "Einstrich"; }
   if (!r) return null;
   // at most 80 m high at 2 m spacing: a text that would be higher keeps the drones that fit, the rest wait dimmed in a
   // grid below (like the FS spare drones under a figure) – the offer adds motifs for them
   const box = (P) => { const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
-  let b = box(r.pts), used = count;
+  let b = box(r.pts), used = planN;
   const drawStyle = style === "Umriss" ? "outline" : "stroke";
   for (let it = 0; b.y1 - b.y0 > 80 && it < 5; it++) {
-    used = Math.max(10 * chars(value), Math.floor((used * 80) / (b.y1 - b.y0) * 0.97));
+    used = Math.max(10 * nChars, Math.floor((used * 80) / (b.y1 - b.y0) * 0.97));
     const r2 = draw(lines, used, drawStyle);
     if (!r2) break;
     r = r2; b = box(r.pts);
@@ -108,7 +111,7 @@ export function textFormation(value, count) { // engine must be loaded (loadText
     const pitch = 3, cols = Math.max(1, Math.min(nSpare, Math.floor(w / pitch) + 1)), top = -hgt / 2 - Math.max(9, 0.15 * hgt);
     for (let k = 0; k < nSpare; k++) { const row = Math.floor(k / cols), inRow = Math.min(cols, nSpare - row * cols), col = k - row * cols; spare.push([(col - (inRow - 1) / 2) * pitch, top - row * pitch, 0]); }
   }
-  const out = { n: count, used: pts.length, lines, style, perChar, unknown: r.unknown, d: r.d, size: [w, hgt, 0], pts, spare };
+  const out = { n: count, used: pts.length, lines, style, perChar: count / nChars, unknown: r.unknown, d: r.d, size: [w, hgt, 0], pts, spare };
   if (cache.size > 60) cache.clear();
   cache.set(key, out);
   return out;

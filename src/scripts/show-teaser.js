@@ -37,6 +37,7 @@ import { SHOW_PACKAGES, DRONES_MAX, ART_TIER, TWO_D_LIMIT, artMin, packageForDro
 import { createField } from "./show-field.js";
 import { prepareFieldRenderer } from "./show-field-renderer.js";
 import { rankOf } from "./show-tempo.js";
+import { TAU, yaw } from "./show-motion.js";
 import { buildSequence } from "./show-scenes.js";
 import { once } from "./scenes/load-once.js";
 
@@ -87,26 +88,36 @@ const QR = { occasion: "launch", motif: "qr", drones: [300] };
 // zwei, drei Höhepunkte (Torte zur 50 und Bokkenrijders-Finale, QR-Code, Amors Pfeil und Antrag).
 // Wächter: scripts/teaser-range.test.mjs.
 export const REELS = {
-  start: { still: 8, label: message('configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart'), items: [
+  start: { still: 13, label: message('configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart'), items: [
+    // 12.12.2026 (Marc): FlyingStars-Logo 100 (nur Bildmarke) → 200 (+ Schriftzug) → 300 (2-Schicht-3D-Bildmarke geschwenkt)
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
-    { occasion: "hochzeit", motif: "herz", drones: [100], arts: ["2d"] }, // 2D-Herz, ein Schein läuft die Linie entlang (in 3D+ wäre es Amors Pfeil, seit Runde 15 raus)
-    { occasion: "jubilaeum", motif: "jubeltorte", value: "50", drones: [100, 200, 300] }, // Torte 2D → 3D → 3D+: sie zerlegt sich zur 50 mit Konfetti
-    { occasion: "festival", motif: "bremerschluessel", drones: [150, 250] }, // Bremer Schlüssel 2D → 3D
-    { occasion: "festival", motif: "elbphilharmonie", drones: [250] }, // Elbphilharmonie in 3D, Licht gleitet über das Wellendach
-    { occasion: "launch", motif: "drehzahl", drones: [150, 200] }, // Drehzahlmesser 2D → 3D, die Nadel dreht hoch
-    { occasion: "festival", motif: "fernsehturm", drones: [100, 200] }, // Fernsehturm 2D → 3D
-    { occasion: "jubilaeum", motif: "ballons", drones: [100, 200] }, // Ballons 2D → 3D
-    { occasion: "kultur", motif: "teufel", drones: [600], loop: true }, // Höhepunkt: Maske → Totenkopf mit Zylinder → Maske, das Grinsen wird wieder zum Logo
+    { occasion: "launch", kind: "showcaseLogo", logoId: "puma", drones: [96] },
+    { occasion: "hochzeit", motif: "herz", drones: [100], arts: ["2d"] },
+    { occasion: "launch", kind: "showcaseLogo", logoId: "eon", drones: [115] },
+    { occasion: "jubilaeum", motif: "jubeltorte", value: "50", drones: [100, 200], beats: { HORIZON: [0, 1, -1] } }, // Torte 2D → zerlegt sich ab 200 zur 50
+    { occasion: "launch", motif: "drehzahl", drones: [150, 200], beats: { HORIZON: [0, 1, -1] } }, // Drehzahlmesser 2D → zerlegt sich ab 200 zum Sportwagen
+    { occasion: "launch", kind: "showcaseLogo", logoId: "fckafd", drones: [210] },
+    { occasion: "festival", motif: "elbphilharmonie", drones: [250] },
+    { occasion: "launch", kind: "showcaseLogo", logoId: "fckoeln", drones: [300] },
+    { occasion: "launch", motif: "roboter", drones: [400], beats: [-2, -1] }, // Assembly/Disassembly: Roboter wird Greifarm
+    { occasion: "festival", motif: "deutschlandfahne", drones: [500], beats: [-1] }, // Deutschland-Silhouette & Flagge
+    // Echte Bokkenrijders-Referenzspuren (600 Drohnen): Totenkopf mit Zylinder → Flammen → Teufelskopf
+    { occasion: "kultur", motif: "totenkopf", build: "showclip:bk-totenkopf:swing", label: "Bokkenrijders", drones: [600] },
+    { occasion: "kultur", motif: "flammen", build: "showclip:bk-flammen:hold=5.5,speed=1.5", label: "Bokkenrijders", drones: [600], cloud: false },
+    { occasion: "kultur", motif: "teufel", build: "showclip:bk-teufel:swing,hold=6", label: "Bokkenrijders", drones: [600], cloud: false },
+    { occasion: "kultur", motif: "phoenix", drones: [800], beats: [-1] }, // High-Range-Showstopper: Aufsteigender 3D-Phönix
+    { occasion: "festival", motif: "metropole", drones: [1000], beats: [-1] }, // Skyline & Brücke bei 1.000 Drohnen
   ] },
-  // Runde 15: Werbung mit den Marketing-Motiven: Drehzahlmesser in 3D → Sportwagen in 3D+ (direkter Flug), Glühbirne 2D → 3D,
-  // die QR-Code-Geschichte, der Satellit (3D+) statt der Rakete. Der Seitenkopf der Werbung ist ein Video, keine Dopplung.
-  marke: { still: 4, label: message('configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb'), items: [
+  marke: { still: 5, label: message('configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb'), items: [
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
-    { occasion: "launch", motif: "drehzahl", drones: [150, 200] }, // Drehzahlmesser 2D → 3D, die Nadel dreht hoch (der Sportwagen in 3D+ ist seit 12.12. nur noch im Konfigurator)
-    { occasion: "launch", motif: "idee", drones: [100, 200] },
+    { occasion: "launch", kind: "showcaseLogo", logoId: "sparkasse", drones: [102] },
+    { occasion: "launch", kind: "showcaseLogo", logoId: "eon", drones: [115] },
+    { occasion: "launch", motif: "drehzahl", drones: [150, 200], beats: { HORIZON: [0, 1, -1] } },
+    { occasion: "launch", motif: "idee", drones: [100, 200], beats: { HORIZON: [-1] } },
+    { occasion: "launch", kind: "showcaseLogo", logoId: "nfl", drones: [294] },
     QR,
-    { occasion: "launch", motif: "rakete", drones: [100, 200] }, // Rakete 2D → 3D
-    { occasion: "launch", motif: "zahnraeder", drones: [100, 200] }, // Zahnräder 2D → 3D
+    { occasion: "launch", motif: "roboter", drones: [400], beats: [-2, -1] },
+    { occasion: "launch", motif: "rennstrecke", drones: [600], beats: [-1] },
   ] },
   // Runde 14 (Marc und Moritz, 21.11.2026): Herz, Ring an der Hand und Sektgläser spielten nur im Seitenkopf der
   // Hochzeitsseite (hochzeitHero), der Teaser zeigte die übrigen Hochzeitsmotive. Runde 20f (Marc, 22.11.2026: „deutlich mehr
@@ -166,20 +177,39 @@ const gradAt = (u) => { const t = Math.max(0, Math.min(1, u)) * 2, i = Math.min(
  * am Ende die ganze Maske ohne Geschichte, dort bleibt die lebendige Wolke zurück zum Anfang.
  */
 export const LOOP_LINGER = 4.5;
-/** Ab dieser Drohnenzahl sieht das Logo aus, wie es soll; was darüber hinausgeht, schreibt den Schriftzug darunter. */
-export const LOGO_FULL = 300;
+/** 12.12.2026 (Marc): 100 Drohnen = nur Bildmarke, 200 = Bildmarke + Schriftzug FLYINGSTΛRS, 300 = 2-Schicht-3D-Bildmarke geschwenkt + Schriftzug. */
+export const LOGO_FULL = 120;
 const loadLogo = once(() => import("./scenes/fs-logo.js"));
+const loadShowcaseLogos = once(async () => {
+  const mod = await import("./logo-showcase.mjs");
+  const all = await mod.loadShowcase();
+  return { byId: new Map(all.map((l) => [l.id, l])), decodeLogo: mod.decodeLogo };
+});
+async function showcaseLogoBeat(logoId) {
+  const { byId, decodeLogo } = await loadShowcaseLogos();
+  const logo = byId.get(logoId);
+  if (!logo) throw new Error(`Showreel: Logo ${logoId} nicht im Schaufenster`);
+  const pts = decodeLogo(logo);
+  return { pts, hold: 2.6, run: true, frame: `sc-${logo.id}`, caption: message('logoShowcase.caption', { name: logo.label, n: logo.n }) };
+}
 async function logoBeat(n) {
-  const { logoPoints } = await loadLogo();
+  const { logoPoints, logoPoints3d } = await loadLogo();
   if (n <= LOGO_FULL) return { pts: logoPoints(n), hold: 2.2, run: true, frame: "mark", caption: message('showTeaser.theFlyingstarsLogoMadeOfValueDrones', { v0: n }) };
-  // Logo oben (verkleinert), darunter FLYINGSTΛRS in der Druckschrift des Textplaners im FlyingStars-Verlauf
-  // die Schrift trägt die zusätzlichen Drohnen: bei 450 klein unter dem Logo, bei 600 deutlich größer (Runde 10)
-  const big = n >= 600, mark = logoPoints(LOGO_FULL).map(([x, y, z, ...c]) => [x * 0.6, y * 0.6 + 0.42, z, ...c]);
+  const is3d = n >= 280;
+  const markN = is3d ? Math.min(176, Math.round(n * 0.586)) : Math.min(88, Math.floor(n * 0.44));
+  const textN = Math.max(44, n - markN);
+  const rawMark = is3d ? logoPoints3d(markN, 0.46) : logoPoints(markN);
+  const mark = rawMark.map(([x, y, z, ...c]) => [x * 0.62, y * 0.62 + 0.34, z * 0.62, ...c]);
   const [{ lettering }] = await Promise.all([import("./scenes/text.js"), loadBrandLettering()]);
-  const text = await lettering("FlyingStars", "print", n - LOGO_FULL, big ? 1.7 : 0.8);
-  const ys = text.map((p) => p[1]), top = Math.max(...ys), x0 = Math.min(...text.map((p) => p[0])), x1 = Math.max(...text.map((p) => p[0]));
-  const word = text.map(([x, y]) => [x, y - top - (big ? 0.34 : 0.4), 0, ...gradAt((x - x0) / (x1 - x0 || 1))]);
-  return { pts: [...mark, ...word], hold: 2.6, run: true, frame: "brand", caption: message('showTeaser.theFlyingstarsLogoWithLetteringMadeOfValueDrones', { v0: n }) };
+  const text = await lettering("FlyingStars", "print", textN, is3d ? 1.46 : 1.38);
+  const ys = text.map((p) => p[1]), top = Math.max(...ys), xs = text.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const word = text.map(([x, y]) => [x, y - top - 0.34, 0, ...gradAt((x - x0) / (x1 - x0 || 1))]);
+  const pts = [...mark, ...word];
+  if (!is3d) return { pts, hold: 2.6, run: true, frame: "brand", caption: message('showTeaser.theFlyingstarsLogoWithLetteringMadeOfValueDrones', { v0: n }) };
+  // 300 Drohnen: 2-Schicht-3D-Bildmarke + Schriftzug schwenken sanft hin und her, damit die zweite Ebene sichtbar wird
+  const fitPts = pts.flatMap(([x, y, z]) => [[x, y, z], [x * 1.08, y, z]]);
+  const live = (_b, _j, t, o) => { yaw(o, 0.44 * Math.sin((t * TAU) / 5.2)); };
+  return { pts, fitPts, hold: 4.2, live, shimmer: false, frame: "brand", caption: message('showTeaser.theFlyingstarsLogoWithLetteringMadeOfValueDrones', { v0: n }) };
 }
 
 /** Art der Show je Fassung (Pills „Art der Show“ wie im Konfigurator: 2D = SPARK, 3D = HORIZON, 3D+ = ODYSSEY). */
@@ -196,7 +226,7 @@ const ART_RANGE = (art) => [artMin(art), art === "2d" ? TWO_D_LIMIT - 100 : DRON
 function lockItem(r, tier, motif, own) {
   const art = ART_OF[tier], [lo, hi] = ART_RANGE(art);
   if (r.arts && !r.arts.includes(art)) return null; // Runde 16: Eintrag nur in diesen Arten (das Herz nicht als Amors Pfeil in 3D+)
-  const version = r.kind === "logo" || r.kind === "text" ? {} : r.build ? { minDrones: 0 } : motif?.tiers[tier] ?? (tier === "ODYSSEY" ? own : null);
+  const version = r.kind === "logo" || r.kind === "showcaseLogo" || r.kind === "text" ? {} : r.build ? { minDrones: 0 } : motif?.tiers[tier] ?? (tier === "ODYSSEY" ? own : null);
   if (!version) return null;
   const from = Math.max(lo, version.minDrones ?? 0);
   if (from > hi) return null;
@@ -233,6 +263,7 @@ function reelParts(reel, { art = null, zoom = ZOOM } = {}) {
       const pkg = r.tier ?? (lock && r.kind === "logo" ? lock : packageForDrones(n));
       let pick;
       if (r.kind === "logo") pick = [await logoBeat(n)];
+      else if (r.kind === "showcaseLogo") pick = [await showcaseLogoBeat(r.logoId)];
       else {
         const own = !motif?.tiers[pkg] && ownOf();
         let version = r.kind === "text" ? { build: `text${pkg}`, caption: message('showTeaser.yourInitials'), value: r.value, style: r.style, occasion: r.occasion } : r.build ? { build: r.build, caption: r.label } : motif?.tiers[pkg] ?? own;

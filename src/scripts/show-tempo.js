@@ -157,8 +157,8 @@ export function rankOf(beat) {
 /** Segmentnummern: Motive des Anlasses 0..M−1, der eigene Text als Finale M, das Logo LOGO, der Text-Durchlauf ab TOUR. */
 export const LOGO_SEGMENT = -1;
 export const TOUR_SEGMENT = 100;
-/** Reihenfolge des Text-Durchlaufs nach dem Tippen (Marc: Schreibschrift → Druckschrift → Initialen). */
-export const TOUR_STYLES = ["script", "print", "initials"];
+/** Reihenfolge des Text-Durchlaufs nach dem Tippen (Druckschrift nach Flos Planer zuerst, dann Schreibschrift → Initialen). */
+export const TOUR_STYLES = ["print", "script", "initials"];
 
 /**
  * Setzt die Show aus den gebauten Teilen zusammen. main: die Show des Anlasses (buildSequence, Segmente 0..M, der

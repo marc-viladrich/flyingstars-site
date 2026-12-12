@@ -25,8 +25,7 @@ test('Anfrage übernimmt Drohnenzahl aus einem Paketlink, zeigt den Ab-Preis, al
   await expect(page.getByLabel(drones)).toHaveValue('220');
   await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(220));
   await expect(page.locator('#f-drohnen-hint')).toHaveText(t('showconfigurator.priceNote'));
-  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('');
-  await expect(page.getByLabel(t('contactform.budget'))).not.toHaveAttribute('placeholder', /.+/);
+  await expect(page.locator('#inquiry-form [name=budget]')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   await expect.poll(() => page.locator('#anfrage-h').evaluate(node => node.getBoundingClientRect().top)).toBeGreaterThan(70);
   await page.getByRole('button',{name:t('contactform.next'),exact:true}).click();
@@ -63,11 +62,11 @@ test('Mobiles Menü hält den Fokus und gibt ihn beim Schließen zurück', async
   await page.getByRole('dialog').getByRole('link',{name:'Blog',exact:true}).click();
   await expect(page).toHaveURL(/\/blog\/$/);
   // Kicker und Schlagzeile bilden gemeinsam die Überschrift (SectionHead, Runde 6)
-  await expect(page.getByRole('heading',{level:1})).toHaveText(/^Blog\s*Wie Drohnenshows entstehen\.$/);
+  await expect(page.getByRole('heading',{level:1})).toHaveText(/^Blog\s*Wie Drohnenshows entstehen\.?$/);
 });
 
 
-test('Eine Drohnenzahl außerhalb von 100–1.000 wird beim Verlassen korrigiert, der Ab-Preis rechnet mit, ein eigenes Budget bleibt', async ({page}) => {
+test('Drohnenzahl unter 100 wird angehoben, über 1.500 ohne Obergrenze als Großshow gerechnet, Extras zählen mit', async ({page}) => {
   let submitted = '';
   await page.route('**/api/contact', async route => {
     submitted = route.request().postData() || '';
@@ -75,22 +74,24 @@ test('Eine Drohnenzahl außerhalb von 100–1.000 wird beim Verlassen korrigiert
   });
   // alte Links: ?art=story wird zum Einstieg der früheren 3D+ Show (300 Drohnen)
   await page.goto('/?art=story#anfrage');
+  await expect(page.locator('#inquiry-form [name=budget]')).toHaveCount(0);
   await expect(page.getByLabel(drones)).toHaveValue('300');
   await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(300));
   await page.getByLabel(drones).fill('50');
-  await page.getByLabel(t('contactform.budget')).click();
+  await page.getByLabel(t('contactform.whereWillItTakePlace')).click();
   await expect(page.getByLabel(drones)).toHaveValue('100');
   await expect(page.locator('#f-drohnen-note')).toHaveText(t('contactform.dronesMin', { n: '100' }));
   await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(100));
-  await page.getByLabel(drones).fill('1500');
-  await page.getByLabel(t('contactform.budget')).click();
-  await expect(page.getByLabel(drones)).toHaveValue('1000');
-  await expect(page.locator('#f-drohnen-note')).toHaveText(t('contactform.dronesMax', { n: '1.000' }));
-  await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(1000));
-  await page.getByLabel(t('contactform.budget')).fill('ca. 30.000 €');
-  await page.getByLabel(drones).fill('400');
-  await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(400));
-  await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('ca. 30.000 €');
+  // keine Obergrenze: 2.500 Drohnen bleiben stehen und zeigen den Großshow-Hinweis + linearen Ab-Preis
+  await page.getByLabel(drones).fill('2500');
+  await page.getByLabel(t('contactform.whereWillItTakePlace')).click();
+  await expect(page.getByLabel(drones)).toHaveValue('2500');
+  await expect(page.locator('#f-drohnen-note')).toHaveText(t('contactform.dronesLargeShow', { n: '2.500' }));
+  await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(2500));
+  // feste Extras zählen live dazu (+900 € Foto/Video)
+  await page.locator('#inquiry-form [data-extras-add]').click();
+  await page.locator('#inquiry-form label:has([name=extras][value=film])').click();
+  await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(startingPrice(fromPrice(2500) + 900, 'de'));
   await page.locator('#inquiry-form').getByText('Unternehmen',{exact:true}).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
   await page.getByText('Noch nicht festgelegt').click();
@@ -100,9 +101,10 @@ test('Eine Drohnenzahl außerhalb von 100–1.000 wird beim Verlassen korrigiert
   await page.getByLabel(t('contactform.yourEmailAddress')).fill('marc@example.test');
   await page.getByRole('button',{name:t('contactform.sendEnquiry'),exact:true}).click();
   await expect(page.getByRole('status')).toContainText('Es wurde nichts gesendet');
-  for (const value of ['name="drohnen"\r\n\r\n400','ca. 30.000 €']) expect(submitted).toContain(value);
+  for (const value of ['name="drohnen"\r\n\r\n2500', 'name="extras"\r\n\r\nfilm']) expect(submitted).toContain(value);
   expect(submitted).not.toContain('name="paket"');
   expect(submitted).not.toContain('name="art"');
+  expect(submitted).not.toContain('name="budget"');
 });
 
 // Die Preisseite hat seit dem 30.10.2026 keinen eigenen Schwarm mehr (Rechner durch den Show-Konfigurator ersetzt).
@@ -179,7 +181,7 @@ test('Datum: mit Maus der eigene Kalender, per Tastatur bedienbar, vergangene Ta
   await expect(dialog).toBeHidden();
 });
 
-test('Drohnenzahl steht zuerst; leer gilt der Platzhalter 200 mit Ab-Preis, Pfeiltasten gehen 10 Drohnen, das Datum zeigt seinen Rabatt', async ({page}) => {
+test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten gehen 10 Drohnen, das Datum zeigt seinen Rabatt', async ({page}) => {
   await page.goto('/kontakt/');
   const form = page.locator('#inquiry-form');
   const field = form.getByLabel(drones), price = form.locator('[data-drones-price]');
@@ -187,10 +189,14 @@ test('Drohnenzahl steht zuerst; leer gilt der Platzhalter 200 mit Ab-Preis, Pfei
   await expect(field).toHaveAttribute('placeholder', '200');
   await expect(field).toHaveValue('');
   await expect(price).toHaveText(from(200));
-  // vor dem Anlass: das erste Feld des ersten Schritts
-  const first = await form.locator('input:visible, textarea:visible').first().getAttribute('name');
-  expect(first).toBe('drohnen');
+  // neue Reihenfolge: Anlass zuerst, Ort/Datum danach, Drohnenzahl direkt vor den Extras
+  const namesOrder = await form.locator('input[name]:not([type=hidden])').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('name')))]);
+  expect(namesOrder.indexOf('anlass')).toBe(0);
+  expect(namesOrder.indexOf('ort')).toBeGreaterThan(namesOrder.indexOf('anlass'));
+  expect(namesOrder.indexOf('drohnen')).toBeGreaterThan(namesOrder.indexOf('datum'));
+  expect(namesOrder.indexOf('extras')).toBeGreaterThan(namesOrder.indexOf('drohnen'));
   await expect(form.locator('[name=art]')).toHaveCount(0);
+  await expect(form.locator('[name=budget]')).toHaveCount(0);
   await field.fill('300');
   await expect(price).toHaveText(from(300));
   await field.press('ArrowUp');

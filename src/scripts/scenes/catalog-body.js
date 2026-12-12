@@ -16,7 +16,8 @@ export function unpackBody({ shape, pts, fit, order }) {
 }
 
 export function bodyScene(builder, { shape, pts: front, fit, order }, tier, n, name) {
-  const stufe = tier === 'ODYSSEY' ? '3D+' : '3D';
+  // 12.12.2026 (Marc): Ohne 3D/3D+-Trennung spielen schon ab 200 Drohnen (HORIZON) die vollen 3D-Animationen (Winken etc.).
+  const stufe = n >= 200 ? '3D+' : '3D';
   const k = Math.min(n, LIT_MAX), rest = reserve(n - k, front);
   const { pts: built, live } = builder.plan(k, stufe).animate(shape);
   // Die vorberechneten Punkte sind die Ruhelage. Die Bewegungsfunktion erwartet weiterhin den Bauzustand.

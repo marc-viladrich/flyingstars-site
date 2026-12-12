@@ -1,5 +1,7 @@
 import { t as message } from "../../i18n/ui.mjs";
 import { prepareCatalogScene } from "./catalog.js";
+import { reserve } from "./catalog-beat.js";
+import { lightRunCandidate, isLineFormation } from "../show-tempo.js";
 import { GROSS } from "./gross/index.js";
 import { compute } from './compute.js';
 import { once } from "./load-once.js";
@@ -53,6 +55,51 @@ const slices = {
 const canBeWhole = new Set(["diveStory", "fireworkStory", "travelStory", "maskStory", "clockStory"]);
 const grossModules = new Map();
 
+/**
+ * 12.12.2026 (Marc: „viele Motive werden einfach zu dicht und heller … wie Countdown, Uhr, Schneeflocke, Weihnachtsbaum,
+ * Eisläuferpaar … ab irgendwann nicht mehr detaillierter werden, wie bei Schneemann/Diskokugel/Konfettikanone“):
+ * Optimale Höchstzahl leuchtender Drohnen je Builder. Überzählige Drohnen warten dunkel in Reserve hinter der Figur
+ * (wie catalog-body.js), die Punktgröße (beat.drones) bleibt scharf und fitPts hält den Ausschnitt stabil.
+ */
+const CAP_GROUPS = [
+  [280, "snow2d snow3d clover2d clover3d cloverStory heart2d weddingRings2d rings3d notes2d logo logo3d logoStory masks"],
+  [340, "tree3d treeStory snowTree3d snowTreeStory snowTreeStarStory spiral2d spiral3d spiralStory torus3d sphere3d qrStory qrLogoStory"],
+  [260, "qr2d qrHorizon"],
+  [360, "clock clock3d clockStory champagne3d champagneStory flutes2d bulb2d bulb3d bulbStory trophy2d trophy3d trophyStory shield shield3d shieldStory tower tower3d towerStory book2d book3d bookStory harpHorizon harpStory masks3d maskStory curtain curtainStar curtainStory compass2d compass3d wheel2d wheel3d wheelStory jahre2d adventskranz2d"],
+  [450, "dancer2d dancer3d dancerStory hummingbird2d hummingbird3d hummingbirdStory dolphin2d dolphin3d dolphinStory butterfly2d butterfly3d butterflyStory lotus3d lotusStory dragon3d dragonStory dragonRise travelStory kick2d kickHorizon diveHorizon"],
+  [480, "fireworkSpark fireworkHorizon fireworkStory kickStory diveStory heartsStory heartTunnel ringsLink ringStory dragonHead"],
+  [580, "adventskranz3d adventskranzStory"],
+  [620, "countdown3d countdownStory skaters3d skatersStory"],
+  [680, "potteryWheel3d potteryWheelStory octopus3d octopusStory"],
+  [720, "cyclist3d cyclistStory pralinen3d pralinenStory"],
+  [760, "satellite3d satelliteStory sleigh3d sleighStory robotArm3d robotArmStory"],
+  [820, "firstDance3d firstDanceStory robotGripperStory spalier3d spalierStory"],
+  [900, "organ3d organStory marketSquare3d marketSquareStory aurora3d auroraStory"],
+  [1000, "conveyor3d conveyorStory soundField3d soundFieldStory headquarters3d headquartersStory factoryCampus3d factoryCampusStory"],
+];
+export const SCENE_MAX = new Map(CAP_GROUPS.flatMap(([cap, names]) => names.split(" ").map((name) => [name, cap])));
+
+/**
+ * Ergänzt überzählige Drohnen als dunkle Reserve hinter der Figur (wie catalog-body.js):
+ * - fitPts sichert den unveränderten Bildausschnitt
+ * - run wird vor dem Auffüllen bestimmt, damit dunkle Reserve-Drohnen den Lichtlauf von Linien nicht abschalten
+ * - beat.drones = k hält die Lichtpunktgröße auf der leuchtenden Zahl (kein Verkleinern bei 1.500 Drohnen)
+ */
+function padReserve(beat, n) {
+  const k = beat.pts?.length ?? 0;
+  if (!k || k >= n) return beat;
+  if (beat.original || (beat.offstageDrones ?? 0) > 0) return { ...beat, offstageDrones: n - k };
+  const run = beat.run !== undefined ? beat.run : (lightRunCandidate(beat) ?? isLineFormation(beat.pts));
+  const fitPts = beat.fitPts ?? beat.pts.map((p) => p.slice(0, 3));
+  const rest = reserve(n - k, beat.pts);
+  const origLive = beat.live;
+  const live = origLive
+    ? (b, j, t, o) => { if (j >= k) { o[3] = 0; return; } origLive(b, j, t, o); }
+    : (b, j, t, o) => { if (j >= k) o[3] = 0; };
+  const groups = beat.groups ? [...beat.groups, { name: "reserve", count: n - k, rigid: false }] : undefined;
+  return { ...beat, pts: [...beat.pts, ...rest], fitPts, run, live, drones: beat.drones ?? k, ...(groups ? { groups } : {}) };
+}
+
 async function getBuilder(name) {
   if (modules.has(name)) return (await modules.get(name)()).builders[name];
   if (!Object.hasOwn(GROSS, name)) throw new Error(`Unbekannter Szenen-Bauname: ${name}`);
@@ -99,10 +146,12 @@ export async function prepareScene(version, n) {
     name === "maskStory" && !slice ? loadDevil().then((module) => module.loadFigure()) : null,
   ]);
   return async () => {
-    const scene = await builder(n, caption, name === "maskStory" && slice ? { ...version, omitDevil: true } : version, compute);
-    if (!slice) return scene;
-    const [from, to, first] = slice, beats = scene.beats.slice(from, to);
-    if (first) beats[0] = { ...beats[0], caption: first() }; // Bildunterschrift in der Seitensprache (23.11.: war fest Deutsch)
+    const cap = SCENE_MAX.get(name);
+    const buildN = cap ? Math.min(n, cap) : n;
+    const scene = await builder(buildN, caption, name === "maskStory" && slice ? { ...version, omitDevil: true } : version, compute);
+    const rawBeats = slice ? scene.beats.slice(slice[0], slice[1]) : scene.beats;
+    if (slice?.[2]) rawBeats[0] = { ...rawBeats[0], caption: slice[2]() }; // Bildunterschrift in der Seitensprache (23.11.: war fest Deutsch)
+    const beats = buildN < n ? rawBeats.map((b) => padReserve(b, n)) : rawBeats;
     return { ...scene, beats };
   };
 }

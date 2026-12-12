@@ -1,6 +1,7 @@
 import {PACKAGE_NAMES} from './package-identity.mjs';
 import {FORM_OCCASION_IDS} from './occasions.mjs';
-import {dronesForPackage} from './price-model.mjs';
+import {dronesForPackage,fromPrice,PRICE_MODEL} from './price-model.mjs';
+import SHOW_EXTRAS from './show-extras.json' with {type:'json'};
 import {localizedHref} from '../i18n/routing.mjs';
 export const INQUIRY_PACKAGES=[...PACKAGE_NAMES,'offen'];
 /** Preismodell 2027 (12.12.2026): das Formular fragt nur noch nach der Drohnenzahl. Art der Show (2D/3D/3D+) gibt es nicht
@@ -11,7 +12,23 @@ const ART_PACKAGE={'2d':'SPARK','3d':'HORIZON',story:'ODYSSEY'};
  * Nicht-EU-Ländern, nach Anfrage) sind zwei Extras. `schweiz` bedeutete schon immer die Schweiz (Paketdetails, Preislogik,
  * Mails); nur der Konfigurator-Chip hieß bis Runde 7 „International“. Alte Links mit extras=schweiz wählen darum die Schweiz. */
 export const EXTRA_IDS=['express','film','feedback','behoerden','kontrollzone','schweiz','international','indoor'];
-export const INQUIRY_LIMITS={name:120,email:200,message:5000,extra:200,body:64*1024,fields:40,extras:10,extraId:30,dronesMin:100,dronesMax:1000,budgetMax:10000000,skyText:60,summary:600};
+/** dronesMax ist keine fachliche Obergrenze (Marc, 12.12.2026: „wenn jemand 2500 eintragen will, dann sollen sie das ruhig
+ * machen“), nur ein Schutz gegen Unsinn; über DRONES_MAX (price-model.json) markieren die Mails eine Großanfrage. `budget`
+ * fragt das Formular seit 12.12.2026 nicht mehr ab; Seiten aus dem Cache und alte Links dürfen es weiter schicken. */
+export const INQUIRY_LIMITS={name:120,email:200,message:5000,extra:200,body:64*1024,fields:40,extras:10,extraId:30,dronesMin:100,dronesMax:100000,budgetMax:10000000,skyText:60,summary:600};
+/** Extras mit festem Betrag in der Design-Stufe „Freie Hand“ (das Formular fragt keine Stufe ab), Beträge nur aus
+ * show-extras.json und price-model.json. Express und International haben keinen festen Preis und bleiben draußen. */
+export const EXTRA_AMOUNTS={film:SHOW_EXTRAS.film.price.amount,schweiz:SHOW_EXTRAS.schweiz.price.amount,feedback:PRICE_MODEL.extras.feedback,behoerden:PRICE_MODEL.extras.grundstueck.price,kontrollzone:PRICE_MODEL.extras.luftfahrt.price};
+/** Indoor ist eine eigene Showform „ab ca.“ (show-extras.json): ihr Betrag ist die Untergrenze der Schätzung. */
+export const INDOOR_FROM=SHOW_EXTRAS.indoor.price.amount;
+/** Ab-Preis im Anfrageformular: fromPrice(Drohnen) plus die gewählten Extras mit festem Betrag, mit Indoor mindestens
+ * INDOOR_FROM. `priced` = die Extras, die in den Betrag eingegangen sind (für „inkl. …“ unter dem Preis).
+ * @param {number} drones @param {string[]} [extras] */
+export function inquiryEstimate(drones,extras=[]){
+ const priced=extras.filter(id=>Object.hasOwn(EXTRA_AMOUNTS,id)||id==='indoor');
+ const sum=fromPrice(drones)+priced.reduce((total,id)=>total+(EXTRA_AMOUNTS[id]??0),0);
+ return {amount:priced.includes('indoor')?Math.max(sum,INDOOR_FROM):sum,priced};
+}
 /** URL input is untrusted. Only actual form identities and bounded plain text reach the DOM. */
 export function parseInquiry(input){
  const params=input instanceof URLSearchParams?input:new URLSearchParams(input);

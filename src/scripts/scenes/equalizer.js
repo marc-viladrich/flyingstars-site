@@ -24,8 +24,9 @@ function level(c, cols, t) {
   return Math.max(0.08, Math.min(1, body * (0.35 + 0.65 * jitter) + 0.32 * beat * (1 - 0.6 * f)));
 }
 
+const MAX_GRID_DRONES = 420;
 function equalizer(n, caption, mode) {
-  const { cols, rows } = grid(n), used = cols * rows;
+  const { cols, rows } = grid(Math.min(n, MAX_GRID_DRONES)), used = cols * rows;
   const gx = 2 / (cols - 1), gy = gx * 0.6, h = gy * (rows - 1);
   // Bogen in 3D: die äußeren Spalten stehen weiter hinten, das Raster öffnet sich zum Publikum
   const arc = mode === "2d" ? 0 : 0.55;

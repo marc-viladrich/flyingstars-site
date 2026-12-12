@@ -51,7 +51,7 @@ export async function prepareCatalogScene(key, tier, n) {
   const name = m.name[lang()] ?? m.name.de;
   const body = tier !== 'SPARK' && bodyBuilder(key);
   if (body) {
-    const count = Math.min(n, LIT_MAX), stufe = tier === 'ODYSSEY' ? '3D+' : '3D';
+    const count = Math.min(n, LIT_MAX), stufe = n >= 200 ? '3D+' : '3D';
     const [{ bodyScene }, builder, geometry] = await Promise.all([
       loadBody(), body(), bodyData(`${key}|${count}|${stufe}`, key, count, stufe),
     ]);

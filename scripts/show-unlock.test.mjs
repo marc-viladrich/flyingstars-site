@@ -107,22 +107,7 @@ test('Gesperrte Motive nennen ihre Schwelle als Preisstufe: dort spielen sie, ei
 // entfernt seine Zeile hier. Marcs Ziel und offene Stufen: docs/show-konfigurator.md, Abschnitt „Große Motive“.
 const AUFBAU = [
   'silvester 3d 300: nur countdown',
-  'silvester 3d 500: nur marktplatz',
-  'silvester 3d 600: nur polarlicht',
-  'silvester story 500: nur marktplatz',
-  'silvester story 600: nur polarlicht',
-  'jubilaeum 3d 700: nur werkhalle',
-  'jubilaeum story 700: nur werkhalle',
-  'festival 3d 500: nur marktplatz',
-  'festival 3d 600: nur schallfeld',
-  'festival story 500: nur marktplatz',
-  'festival story 600: nur schallfeld',
   'hochzeit 3d 300: nur erstertanz',
-  'hochzeit 3d 400: nur pralinen',
-  'hochzeit 3d 500: nur spalier',
-  'hochzeit story 500: nur spalier',
-  'kultur 3d 500: nur orgel',
-  'kultur story 500: nur orgel',
 ];
 test('Freischaltungen nur auf den Stufen der Art, je Stufe mindestens zwei Motive', () => {
   const wrong = [];

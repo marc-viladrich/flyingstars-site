@@ -22,7 +22,7 @@ export const LOGO_AREA = { top: 0.08, bottom: 0.92, gap: 0.04, width: 0.88, maxZ
  */
 export function logoFrame(lit, { W, H, covers = [], coverTop = null }) {
   if (!lit.length || !W || !H) return { fitPts: lit, zoom: 1 };
-  const all = [...covers, ...(coverTop === null ? [] : [{ top: coverTop, left: 0, right: W }])];
-  const avoid = all.map((c) => ({ top: c.top / H - LOGO_AREA.gap, left: c.left / W, right: c.right / W }));
-  return { fitPts: lit, zoom: 1, area: { top: LOGO_AREA.top, bottom: LOGO_AREA.bottom, width: LOGO_AREA.width, maxZoom: LOGO_AREA.maxZoom, avoid } };
+  const bottom = coverTop === null ? LOGO_AREA.bottom : Math.max(LOGO_AREA.top + 0.15, Math.min(LOGO_AREA.bottom, coverTop / H - LOGO_AREA.gap));
+  const avoid = covers.map((c) => ({ top: c.top / H - LOGO_AREA.gap, left: c.left / W, right: c.right / W }));
+  return { fitPts: lit, zoom: 1, area: { top: LOGO_AREA.top, bottom, width: LOGO_AREA.width, maxZoom: LOGO_AREA.maxZoom, avoid } };
 }

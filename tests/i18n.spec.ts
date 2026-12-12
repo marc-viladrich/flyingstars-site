@@ -1,5 +1,6 @@
 import {contact as CONTACT} from '../src/content/contact.mjs';
 import { test, expect } from '@playwright/test';
+import { mockTurnstile } from './helpers/turnstile';
 import { createTranslator } from '../src/i18n/ui.mjs';
 
 test.beforeEach(async ({ page }) => {
@@ -34,44 +35,22 @@ for (const locale of ['en', 'nl'] as const) {
     for (const language of ['de', 'en', 'nl', 'x-default']) {
       await expect(page.locator(`head link[rel=alternate][hreflang="${language}"]`)).toHaveCount(1);
     }
-    await expect(page.locator('#cfg-upload')).toContainText(t('showConfigurator.yourLogo'));
-    await expect(page.locator('.cfg-own-wrap > #cfg-legal')).toHaveCount(1);
-    await expect(page.locator('fieldset #cfg-legal')).toHaveCount(0);
+    await expect(page.locator('#cfg-upload')).toHaveCount(0);
+    await expect(page.locator('#cfg-drones')).toBeVisible();
+    await expect(page.locator('#cfg-text')).toBeVisible();
     await page.setViewportSize({ width: 390, height: 900 });
 
-    const art = page.locator('#konfigurator fieldset.cfg-art');
-    await expect(art.locator('legend')).toHaveText(t('preise.art'));
-    await expect(art.getByRole('radio')).toHaveCount(3);
-    await expect(art.getByRole('radio', { name: t('preise.art.3d'), exact: true })).toBeChecked();
-    await expect(art.locator('ul[data-art="3d"]')).toBeVisible();
-    await art.getByText(t('preise.art.2d'), { exact: true }).click();
-    await expect(art.getByRole('radio', { name: t('preise.art.2d'), exact: true })).toBeChecked();
-    const checks = art.locator('ul[data-art="2d"]');
-    await expect(checks).toBeVisible();
-    await expect(checks.getByRole('listitem')).toHaveText([1, 2, 3].map(i => t(`preise.artItem.2d.${i}`)));
-    await expect(art.locator('ul[data-art="3d"]')).toBeHidden();
-    await expect(art.locator('ul[data-art="story"]')).toBeHidden();
-
-    const packages = page.locator('#pakete');
-    const packageNames = ['SPARK', 'HORIZON', 'ODYSSEY'];
-    const tabs = packages.getByRole('radiogroup', { name: t('mobileTabs.choosePackage'), exact: true });
-    const cards = packages.locator('article[data-mtab]');
-    await expect(tabs).toBeVisible();
-    await expect(tabs.getByRole('radio')).toHaveCount(3);
-    await expect(cards).toHaveCount(3);
-    await expect(tabs.getByRole('radio', { name: 'HORIZON', exact: true })).toBeChecked();
-    const visibleCard = cards.filter({ visible: true });
-    await expect(visibleCard).toHaveCount(1);
-    await expect(visibleCard.getByRole('heading', { name: 'HORIZON', exact: true })).toBeVisible();
-    for (const name of packageNames) {
-      await tabs.getByText(name, { exact: true }).click();
-      await expect(tabs.getByRole('radio', { name, exact: true })).toBeChecked();
-      await expect(visibleCard).toHaveCount(1);
-      await expect(visibleCard.getByRole('heading', { name, exact: true })).toBeVisible();
-      await expect(visibleCard.locator('ul > li')).toHaveText([1, 2, 3].map(i => t(`preise.${name.toLowerCase()}.p${i}`)));
-      await expect(visibleCard.getByRole('link', { name: t('preise.pkgEnquire', { name }), exact: true })).toBeVisible();
-      await expect(visibleCard.getByRole('link', { name: t('preise.pkgAdjust', { name }), exact: true })).toBeVisible();
+    const pricing = page.locator('#beispielpreise');
+    const tiers = pricing.locator('#pakete .px-tiers');
+    await expect(tiers.getByRole('radio')).toHaveCount(3);
+    await expect(tiers.locator('input[value="freie-hand"]')).toBeChecked();
+    for (const id of ['freie-hand', 'gemeinsam', 'detail'] as const) {
+      await tiers.locator(`label:has(input[value="${id}"])`).click();
+      await expect(tiers.locator(`input[value="${id}"]`)).toBeChecked();
+      await expect(pricing.locator(`.px-tier-desc [data-tier="${id}"]`)).toBeVisible();
     }
+    await expect(pricing.locator('.px-table tbody tr')).toHaveCount(7);
+    await expect(pricing.locator('[data-px-enquire]')).toBeVisible();
 
     const included = page.locator('#inklusive');
     const services = included.locator('.ig .ic:not(.inc-note)');
@@ -121,26 +100,28 @@ for (const locale of ['en', 'nl'] as const) {
     expect(errors).toEqual([]);
   });
 
-  test(`${locale}: enquiry keeps offen, extras, original values and truthful delivery notice`, async ({ page }) => {
+  test(`${locale}: enquiry keeps drohnen, extras, original values and truthful delivery notice`, async ({ page }) => {
+    await mockTurnstile(page);
     let submitted = '';
     await page.route('**/api/contact', async route => {
       submitted = route.request().postData() || '';
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, state: 'not-configured' }) });
     });
-    await page.goto(`/${locale}/kontakt/?paket=offen&extras=express&text=Hello&show=Custom#anfrage`);
-    await expect(page.locator('input[name=art][value=offen]')).toBeChecked(); // ?paket=offen wählt seit 02.12. die Art „Weiß ich noch nicht“
+    await page.goto(`/${locale}/kontakt/?drohnen=250&extras=express&text=Hello&show=Custom#anfrage`);
+    await expect(page.locator('#f-drohnen')).toHaveValue('250');
+    await expect(page.locator('input[name=art]')).toHaveCount(0);
     await expect(page).not.toHaveURL(/[?&](text|show)=/);
     await page.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
     await page.locator('#f-ort').fill('Osnabrück');
     await page.locator('[data-date-open]').check();
     await page.locator('[data-next]').click();
     await expect(page.locator('#inquiry-form')).toContainText(t('contactform.processingNotice'));
-    await expect(page.locator('#inquiry-form a')).toHaveAttribute('href', `/${locale}/datenschutz/`);
+    await expect(page.locator('#inquiry-form a[href$="/datenschutz/"]')).toHaveAttribute('href', `/${locale}/datenschutz/`);
     await page.locator('#f-name').fill('Integration Test');
     await page.locator('#f-mail').fill('test@example.test');
     await page.locator('button[type=submit]').click();
     await expect(page.locator('[data-form-status]')).toHaveText(t('contact.formDeliveryHasNotBeenSetUpYetNothingWas',{email:CONTACT.email}));
-    for (const value of [locale, 'offen', 'express', 'Custom', 'Hello']) expect(submitted).toContain(value);
+    for (const value of [locale, '250', 'express', 'Custom', 'Hello']) expect(submitted).toContain(value);
     await expect(page.locator('#f-name')).toHaveValue('Integration Test');
   });
 }

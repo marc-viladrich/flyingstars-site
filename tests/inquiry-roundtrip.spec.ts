@@ -10,9 +10,9 @@ test.use({reducedMotion:'reduce'});
 // Beispielzeile der Preisseite (feste Drohnenzahl) über Regler, Anlass und eigenen Text bis ins Formular, das Drohnenzahl,
 // Anlass und Ab-Preis übernimmt. Extras wählt man im Formular.
 const labels = {
- de: {summary:'Unsere Show: 310 Drohnen', tier:'Mit Gemeinsam anfragen', tierSummary:'Design-Stufe: Gemeinsam'},
- en: {summary:'Our show: 310 drones', tier:'Enquire with Together', tierSummary:'Design level: Together'},
- nl: {summary:'Onze show: 310 drones', tier:'Aanvragen met Samen', tierSummary:'Ontwerpniveau: Samen'},
+ de: {summary:'Unsere Show: 310 Drohnen', tier:'Mit dieser Auswahl anfragen', tierSummary:'Design-Mitsprache: Freie Hand'},
+ en: {summary:'Our show: 310 drones', tier:'Enquire with this selection', tierSummary:'Design involvement: Free Hand'},
+ nl: {summary:'Onze show: 310 drones', tier:'Aanvragen met deze keuze', tierSummary:'Ontwerpinspraak: Vrije hand'},
 } as const;
 for (const locale of ['de', 'en', 'nl'] as const) {
  const prefix = locale === 'de' ? '' : `/${locale}`;
@@ -81,9 +81,9 @@ for (const locale of ['de', 'en', 'nl'] as const) {
    });
 
    await page.goto(pricing, {waitUntil:'domcontentloaded'});
-   // die empfohlene Stufe („Gemeinsam“) ist auch auf dem Handy der offene Reiter
-   await page.locator('#pakete').getByRole('link', {name:labels[locale].tier}).press('Enter');
-   await expect(page).toHaveURL(url => url.pathname === pricing && url.searchParams.get('show') === labels[locale].tierSummary && url.hash === '#anfrage');
+   // der Anfrage-Link unter der Preistabelle trägt die aktuelle Auswahl („Freie Hand“ und Start-Drohnenzahl)
+   await page.locator('#beispielpreise').getByRole('link', {name:labels[locale].tier}).press('Enter');
+   await expect(page).toHaveURL(url => url.pathname === pricing && url.searchParams.get('show') === labels[locale].tierSummary && url.searchParams.get('drohnen') === '200' && url.hash === '#anfrage');
 
    const form = page.locator('#inquiry-form');
    await expect(form.locator('[name=art]')).toHaveCount(0);

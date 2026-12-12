@@ -157,6 +157,26 @@ function s(array $q, string $key): string
  * dronesSuggested, from (Ab-Preis, formatiert), budget, extras[]; ältere signierte Daten noch mit art und budgetSuggested,, message, attachments[], locale, page, ref, receivedAt (DateTime),
  * site, source? {answer, text}
  */
+/** isLargeLead aus src/server/contact-mails.mjs: mehr Drohnen als DRONES_MAX (price-model.json), ohne Kappung im Formular. */
+function is_large_lead(mixed $drones): bool
+{
+    return is_string($drones) && preg_match('/^\d+$/D', $drones) === 1 && (float) $drones > data()['price']['max'];
+}
+
+function large_lead_badge(): string
+{
+    return translator('de')('contactMail.largeLeadBadge');
+}
+
+/** largeBox aus src/server/contact-mails.mjs */
+function large_box(string $drones): string
+{
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0;"><tr>'
+        . '<td class="num" style="padding:14px 18px;border:1px solid ' . C['accent'] . ';border-radius:6px;background:' . C['surface'] . ';font:500 18px/1.4 ' . DISPLAY . ';color:' . C['text'] . ';">'
+        . '<span style="font:500 12px/1 ' . DISPLAY . ';letter-spacing:0.08em;text-transform:uppercase;color:' . C['accent'] . ';">' . e(large_lead_badge()) . '</span><br>'
+        . '<span style="display:inline-block;margin-top:8px;">' . e($drones) . ' Drohnen</span></td></tr></table>';
+}
+
 function team_mail(array $q): array
 {
     $who = s($q, 'name');
@@ -164,7 +184,8 @@ function team_mail(array $q): array
     $when = $date !== '' ? short_date($date) : '';
     $lead = implode(' ', filled([s($q, 'occasion'), $when !== '' ? "am $when" : '', s($q, 'place') !== '' ? 'in ' . s($q, 'place') : '']));
     $source = $q['source'] ?? null;
-    $subject = ($source ? 'Re: ' : '') . team_subject(s($q, 'occasion'), $date);
+    $large = !truthy($q['dronesSuggested'] ?? null) && is_large_lead(s($q, 'drones'));
+    $subject = ($source ? 'Re: ' : '') . ($large ? '[' . large_lead_badge() . '] ' : '') . team_subject(s($q, 'occasion'), $date);
     $receivedDate = $q['receivedAt'] ?? new \DateTimeImmutable();
     $received = received_at($receivedDate);
     $drones = s($q, 'drones');
@@ -211,8 +232,9 @@ function team_mail(array $q): array
 
     $rows = implode('', [
         team_header('Website-Anfrage'),
-        row('36px 40px 0', kicker("Neue Anfrage · $received") . h1(e($who))
+        row('36px 40px 0', kicker(($large ? large_lead_badge() . ' · ' : '') . "Neue Anfrage · $received") . h1(e($who))
             . ($lead !== '' ? '<p class="num" style="margin:12px 0 0;font:400 17px/1.55 ' . BODY . ';color:' . C['muted'] . ';">' . keep_last(e($lead)) . '</p>' : '')
+            . ($large ? large_box($drones) : '')
             . ($source ? source_box($sourceText) : '')),
         row('28px 40px 0', $buttons),
         row('32px 40px 0', facts('Eckdaten', $factRows)),
@@ -224,7 +246,7 @@ function team_mail(array $q): array
         ]),
     ]);
 
-    $text = ['Neue Anfrage über ' . (($q['site'] ?? null) ?? 'FlyingStars') . " · $received", '', $who, $lead, ''];
+    $text = [($large ? '[' . large_lead_badge() . '] ' : '') . 'Neue Anfrage über ' . (($q['site'] ?? null) ?? 'FlyingStars') . " · $received", '', $who, $lead, ''];
     if ($source) array_push($text, "Ergänzt · Wo habt ihr von uns gehört? $sourceText", '');
     foreach ([...$factList, ['E-Mail', $email], ['Telefon', $phone], ['Sprache', $language], ['Formular', $pageUrl], ['Herkunft', $sourceText]] as [$k, $v]) if (truthy($v)) $text[] = "$k: $v";
     if ($message !== '') array_push($text, '', 'Nachricht:', $message);

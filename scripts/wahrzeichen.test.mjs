@@ -128,7 +128,7 @@ test('Stadtfest: jedes Wahrzeichen und die Jahreszahl spielen in 2D ab 100 (Skyl
   for (const [key, id] of Object.entries(MOTIF)) {
     const m = festival.motifs.find((x) => x.id === id);
     assert.ok(m, `${id} fehlt im Stadtfest`);
-    assert.deepEqual(Object.fromEntries(Object.entries(m.tiers).map(([p, v]) => [p, [v.build, v.minDrones]])), { SPARK: [LANDMARKS[key]['2d'], FROM[key] ?? 100], HORIZON: [LANDMARKS[key]['3d'], 200], ODYSSEY: [LANDMARKS[key].plus, 300] }, id);
+    assert.deepEqual(Object.fromEntries(Object.entries(m.tiers).map(([p, v]) => [p, [v.build, v.minDrones]])), { SPARK: [LANDMARKS[key]['2d'], FROM[key] ?? 100], HORIZON: [key === 'schwebebahn' ? LANDMARKS[key].plus : LANDMARKS[key]['3d'], 200], ODYSSEY: [LANDMARKS[key].plus, 300] }, id);
     assert.equal(stufeOf(m), '3D', `${id}: Stufe`);
     assert.ok(STUFE_EIGEN[id], `${id}: Begründung in STUFE_EIGEN`);
   }

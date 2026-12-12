@@ -26,9 +26,19 @@ const H = level;
   <div class="actions"><a class="btn primary" href={localHref(button.href)}>{button.label}</a></div>
 </div>
 <style>
-  /* Liste: ruhige Zeilen, links bündig in einer zentrierten Spalte; Abstand zu Überschrift und Knopf trägt das Raster des
-     Kastens (.promise gap) */
-  .promise-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); justify-items: start; text-align: left; }
-  .promise-list li { display: flex; align-items: flex-start; gap: var(--space-3); color: var(--text); font-size: var(--text-md); line-height: 1.4; }
-  .promise-list :global(.ico) { flex: none; margin-top: var(--space-0-25); }
+  /* Liste (Marc, 12.12.2026: „sieht so off-balance aus … voll den Linksdrall“): Gesichter, Überschrift und Knopf stehen
+     zentriert, also auch die Zusagen. Ab 40 em drei gleich breite Spalten, Icon über dem Text, beides mittig; eine feine
+     Linie trennt sie von der Überschrift. Darunter eine schmale zentrierte Spalte. Abstand zu Überschrift und Knopf trägt
+     das Raster des Kastens (.promise gap). */
+  .promise-list {
+    list-style: none; margin: 0; padding: var(--space-5-5) 0 0; width: 100%; max-width: 46rem;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) clamp(var(--space-5), 3vw, var(--space-8));
+    border-top: 1px solid var(--line); text-align: center;
+  }
+  .promise-list li { display: grid; justify-items: center; align-content: start; gap: var(--space-2-5); color: var(--text); font-size: var(--text-base); line-height: 1.45; text-wrap: balance; }
+  .promise-list :global(.ico) { flex: none; }
+  @media (--compact) {
+    .promise-list { grid-template-columns: minmax(0, 1fr); max-width: 22rem; gap: var(--space-4-5); }
+    .promise-list li { gap: var(--space-2); }
+  }
 </style>

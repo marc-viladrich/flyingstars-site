@@ -142,6 +142,25 @@ export const STUFE_EIGEN = {
   orgel: ['3D', 'Prospekt aus drei Pfeifenregistern in Türmen, Zimbelstern, ab 500 (in 3D+ steigt ein Akkord aus dem Spieltisch, im vollen Werk steigen Klangbögen)'],
   schallfeld: ['3D', 'zwei Lautsprecher mit schwingenden Membranen, dazwischen ein Wellenfeld aus Linien, ab 600 (in 3D+ erst einer, dann beide, Drop)'],
   werkhalle: ['3D', 'alte Sheddach-Halle mit Schornstein und vier Neubauten um einen Platz, ab 700 (in 3D+ wird der Rauch ein Lichtstrom, der Haus für Haus baut)'],
+  // 12.12.2026: echte Bokkenrijders-Referenz (Totenkopf mit Zylinder) + Antrag ab 250 + 16 High-Drone-Step-Ups (400–1.500 Drohnen)
+  antrag: ['3D', 'Ringschatulle öffnet sich, der Ring fliegt an den Ringfinger, ab 250'],
+  totenkopf: ['3D', 'Originalspuren des Totenkopfs mit Zylinder aus der Bokkenrijders-Show'],
+  spiralbaum: ['3D', 'mehrschichtiger Spiral-Weihnachtsbaum mit Lichtbändern und 3D-Stern, ab 400'],
+  sternenkuppel: ['3D', 'dreifache goldene Armillarsphäre um einen 3D-Stern, ab 400'],
+  kompassgross: ['3D', 'kardanisch aufgehängter 3D-Kompass mit achtzackiger Windrose, ab 500'],
+  deutschlandfahne: ['3D', 'Deutschland-Umriss mit Bundesländern und wehender 3D-Flagge, ab 400'],
+  eufahne: ['3D', 'wehende Europafahne mit zwölf goldenen Sternen, ab 500'],
+  weinglas: ['3D', '3D-Weinglas mit schwappender Welle und Tropfenkrone, ab 500'],
+  rentiersprung: ['3D', 'springendes 3D-Rentier über Winterhügeln und Polarlichtbogen, ab 600'],
+  tanzpavillon: ['3D', 'achteckiger Hochzeitspavillon mit Lichtergirlanden und Walzerpaar, ab 600'],
+  rennstrecke: ['3D', 'GT-Sportwagen im Kurven-Drift mit Fahrtwindbändern, ab 500'],
+  zeppelin: ['3D', 'geodätischer 3D-Zeppelin mit Gondel und Propellern, ab 600'],
+  dampflok: ['3D', 'Kupfer-Dampflok mit gekoppelten Rädern über einem Viadukt, ab 600'],
+  phoenix: ['3D', 'aufsteigender 3D-Phönix mit Flügelschlag und Glut-Schweif, ab 800'],
+  bassgitarre: ['3D', '3D-Bassgitarre mit schwingenden Saiten und Schallwellen, ab 500'],
+  fussball3d: ['3D', '3D-Fußball aus Fünf- und Sechsecken im Stadion-Lichtring, ab 400'],
+  metropole: ['3D', 'dreidimensionale Hafen-Skyline mit Schrägseilbrücke und Spiegelung, ab 1000'],
+  weltenuhr: ['3D', 'astronomische 3D-Weltenuhr mit ineinandergreifenden Zahnrädern, ab 800'],
 };
 
 /** Katalogformationen, die schon im Katalog räumlich sind (kein Register-Eintrag, sie drehen sich als Formation). */

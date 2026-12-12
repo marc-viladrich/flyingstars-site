@@ -12,10 +12,10 @@ import { artMin, DRONES_MAX, SHOW_ARTS, ART_TIER } from '../content/show-package
 const catalogMotif = (m) => 'flat' in m;
 const has3d = (m) => catalogMotif(m) ? Boolean(KLASSE_KATALOG[m.catalog] || STUFE_FORMATION[m.catalog]) : Boolean(STUFE_EIGEN[m.id]);
 
-test('3D zeigt nur Motive der Stufe 3D mit echter 3D-Fassung', () => {
+test('3D zeigt ab 200 Drohnen alle eingestuften Motive (auch Figuren/Tiere/Szenen) und kein Katalogmotiv ohne 3D-Fassung', () => {
   for (const o of OCCASIONS) for (const m of o.motifs) if (m.tiers.HORIZON) {
     assert.ok(has3d(m), `${o.id} ${m.id}: in 3D ohne 3D-Fassung`);
-    assert.equal(stufeOf(m), '3D', `${o.id} ${m.id}: Stufe ${stufeOf(m)} in 3D`);
+    assert.ok(['3D', '3D+'].includes(stufeOf(m)), `${o.id} ${m.id}: Stufe ${stufeOf(m)} in 3D`);
   }
 });
 
@@ -41,21 +41,20 @@ test('am Einstieg jeder Art spielen je Anlass mindestens drei Motive, mehr Drohn
   }
 });
 
-test('3D+ spielt die einzelne 3D-Szene jedes 3D+-Motivs vor seiner Geschichte, 3D nicht', () => {
-  const all = OCCASIONS.flatMap((o) => o.motifs.map((m, i) => ({ o, m, i })));
-  const scenes = [['fussball', 'kickHorizon'], ['sprung', 'diveHorizon'], ['kolibri', 'hummingbird3d'], ['delfin', 'dolphin3d'], ['falter', 'butterfly3d'], ['lotus', 'lotus3d'], ['riesenrad', 'wheel3d'], ['tanz', 'dancer3d'], ['herz', 'heartTunnel'], ['vorhang', 'curtainStar'], ['feuerwerk', 'fireworkHorizon']];
-  // jedes eigene 3D+-Motiv mit Geschichte hat seine Szene (neue Motive fallen sonst durch)
-  for (const [id, [stufe]] of Object.entries(STUFE_EIGEN)) if (stufe === '3D+') assert.ok(scenes.some(([x]) => x === id), `${id}: 3D+-Motiv ohne eigene Szene vor der Geschichte`);
-  for (const [id, build] of scenes) {
-    // clipOr:<Ausschnitt>:<Bauname> spielt ab der Spurzahl der Show den Ausschnitt, darunter die genannte Fassung (scenes/showclip.js)
-    const scene = all.filter(({ m }) => Object.values(m.tiers).some((v) => v.build.replace(/^(clipOr:[^:]+:)+/, '') === build));
-    assert.ok(scene.length >= 1, `${build} spielt nirgends`);
-    for (const { o, m, i } of scene) {
-      assert.deepEqual(Object.keys(m.tiers), ['ODYSSEY'], `${o.id} ${m.id}: ${build} nur in 3D+`);
-      assert.equal(o.motifs[i + 1]?.id, id, `${o.id} ${m.id}: nicht direkt vor der Geschichte ${id}`);
-      assert.equal(stufeOf(m), '3D+');
-      assert.notEqual(m.label, o.motifs[i + 1].label, `${o.id} ${m.id}: gleicher Name wie die Geschichte`);
-    }
+test('ab 200 Drohnen (HORIZON) sind auch Figuren, Wink-Animationen und Umbau-Geschichten freigeschaltet', () => {
+  const byId = (occ, id) => OCCASIONS.find((o) => o.id === occ)?.motifs.find((m) => m.id === id);
+  // Wichtige Goodies, die früher erst ab 300 Drohnen spielten, laufen jetzt schon bei 200–250 Drohnen:
+  for (const [occ, id, maxMin] of [
+    ['silvester', 'lebkuchen', 200], ['silvester', 'schneemann', 200], ['silvester', 'schnee', 200],
+    ['launch', 'roboter', 200], ['launch', 'drehzahl', 200], ['launch', 'logo', 200],
+    ['jubilaeum', 'jubeltorte', 200], ['jubilaeum', 'fussball', 200],
+    ['festival', 'riesenrad', 200], ['festival', 'kolibri', 200],
+    ['hochzeit', 'ring', 200], ['hochzeit', 'glaeser', 200], ['hochzeit', 'antrag', 250],
+    ['kultur', 'noten', 200], ['kultur', 'vorhang', 200], ['kultur', 'tanz', 250],
+  ]) {
+    const m = byId(occ, id);
+    assert.ok(m?.tiers.HORIZON, `${occ}/${id}: fehlt in HORIZON (200–250 Drohnen)`);
+    assert.ok(m.tiers.HORIZON.minDrones <= maxMin, `${occ}/${id}: erst ab ${m.tiers.HORIZON.minDrones} statt <= ${maxMin}`);
   }
 });
 
@@ -70,8 +69,8 @@ test('Direktlinks: jedes Motiv in jeder Art landet in einer Art, in der es spiel
     }
     assert.equal(occasionOfMotif(OCCASIONS, m.id)?.motifs.some((x) => x.id === m.id), true);
   }
-  const fussball = OCCASIONS.flatMap((o) => o.motifs).find((m) => m.id === 'fussball');
-  assert.equal(artForMotif(fussball, '3d'), 'story');
+  const finale = OCCASIONS.flatMap((o) => o.motifs).find((m) => m.id === 'finale');
+  assert.equal(artForMotif(finale, '3d'), 'story');
   const golf = OCCASIONS.flatMap((o) => o.motifs).find((m) => m.catalog === 'golfcaddy');
   assert.equal(artForMotif(golf, 'story'), '2d');
 });

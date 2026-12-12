@@ -88,7 +88,7 @@ const withShowClip = (m, clip, opts = { HORIZON: '', ODYSSEY: 'swing' }) => ({ .
 // Runde 11 (Marc 20.11.2026: „für ALLE Anlässe für jede 100er Steigerungsstufe mindestens 2 Motive … sonst checkt man den
 // Mehrwert von mehr Drohnen nicht“): über den alten Stufen jede volle Hundert bis 1000. 2D endet bei 300, ab 400 wird
 // 2D automatisch 3D (TWO_D_LIMIT in show-packages.ts). Große Motive liegen in scenes/gross/ und laden je Motiv nach.
-const HUNDREDS = (from) => Array.from({ length: (1000 - from) / 100 + 1 }, (_, i) => from + i * 100);
+const HUNDREDS = (from) => Array.from({ length: (1500 - from) / 100 + 1 }, (_, i) => from + i * 100);
 export const STAGES = { SPARK: [100, 150, 200, 300], HORIZON: [200, 250, ...HUNDREDS(300)], ODYSSEY: [300, ...HUNDREDS(400)] };
 /** Kleinste Stufe ab n (über der letzten: n selbst, der Wächter meldet das). */
 const stage = (pkg, n) => STAGES[pkg].find((s) => s >= n) ?? n;
@@ -179,35 +179,26 @@ return  [
   // Runde 24: Katalogmotive (catalogMotif) spielen ab ihrer gezählten Punktzahl; withCatalogSpark ersetzt nur die SPARK-Fassung.
   // Moritz' Preistext (17.11.2026): Winter & Silvester zuerst, „Launch“ heißt „Marketing“ (die ID bleibt für bestehende Links)
   { id: 'silvester', label: t('showConfigurator.winterAndNewYear'), season: [11, 12], motifs: [
-    // Runde 9 (Marc 20.11.: „unspektakulär, wenn die erste Form die Uhr ist“): der Lichterbaum eröffnet, die Uhr folgt später
-    motif('schnee', t('showConfigurator.lightTree'), v('snow2d', t('showConfigurator.aSnowflakeTurns')), v('snowTree3d', t('showConfigurator.aLightTreeAsASpiralLightAscends')), v('snowTreeStarStory', t('showConfigurator.aSnowflakeBecomesATreeOfLightsItsStarGrowsBig'))), // Runde 9: die Flocke faltet sich räumlich auf und wird zum Lichterbaum; Runde 10: in 3D+ wächst sein Stern ohne Wolke zum großen 3D-Stern (scenes/schnee.js)
-    // Runde 11 (große Motive, Kandidat FSK-001): Adventskranz mit vier Kerzen nach dem Lichterbaum (Advent vor Silvester); in 3D+
-    // hebt sich ein goldenes Band Stück für Stück zu den Flammen (scenes/gross/adventskranz.js). Runde 11b (Marc: „könnte auch mit
-    // deutlich weniger Drohnen auskommen“): 2D ab 200, 3D ab 250, 3D+ ab 300 (vorher alle 300)
-    ab(motif('adventskranz', t('showConfigurator.adventskranz.label'), v('adventskranz2d', t('showConfigurator.adventskranz.caption2d')), v('adventskranz3d', t('showConfigurator.adventskranz.caption3d')), v('adventskranzStory', t('showConfigurator.adventskranz.captionStory'))), { SPARK: 150, HORIZON: 200, ODYSSEY: 300 }), // Runde 11c: 2D 150, 3D 200 (Kontaktbogen: vergleichbar)
-    // Runde 11b (große Motive, Kandidat FSK-006): Schlitten über einer Hügelkette, ab 500 in 3D und 3D+, nach dem Adventskranz
-    // (Winter vor Silvester); in 3D+ hebt er ab, wendet und zieht die Spuren als Lichtbahnen hoch (scenes/gross/schlitten.js)
-    ab(motif('schlitten', t('showConfigurator.schlitten.label'), null, v('sleigh3d', t('showConfigurator.schlitten.caption3d')), v('sleighStory', t('showConfigurator.schlitten.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: ab 400 statt 500
-    // Runde 11b (große Motive, Kandidat FSK-013): Polarlicht über einem Fjord, ab 800 in 3D und 3D+ (vier gestaffelte Lichtvorhänge,
-    // Spiegelung im Wasser; in 3D+ entfalten sie sich, wandern über den Fjord, Lichtsturm), scenes/gross/polarlicht.js
-    ab(motif('polarlicht', t('showConfigurator.polarlicht.label'), null, v('aurora3d', t('showConfigurator.polarlicht.caption3d')), v('auroraStory', t('showConfigurator.polarlicht.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }), // Runde 11c: ab 600 statt 800
-    // Runde 11b (große Motive, FSK-012): Eisläuferpaar auf der Winterbahn, ab 400 in 3D und 3D+ (Runde 11c: Schwelle gesenkt, liest bei 400 wie bei 700) (scenes/gross/eislaeufer.js)
+    // 12.12.2026 (Marc): Ohne 3D/3D+-Trennung laufen Wink-Animationen und Zerlegen/Zusammensetzen schon ab 200 Drohnen.
+    motif('schnee', t('showConfigurator.lightTree'), v('snow2d', t('showConfigurator.aSnowflakeTurns')), v('snowTreeStarStory', t('showConfigurator.aSnowflakeBecomesATreeOfLightsItsStarGrowsBig')), v('snowTreeStarStory', t('showConfigurator.aSnowflakeBecomesATreeOfLightsItsStarGrowsBig'))),
+    ab(motif('spiralbaum', t('showConfigurator.spiralbaum.label'), null, v('spiralTreePlus3d', t('showConfigurator.spiralbaum.caption3d')), v('spiralTreePlusStory', t('showConfigurator.spiralbaum.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
+    ab(motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
+    ab(motif('adventskranz', t('showConfigurator.adventskranz.label'), v('adventskranz2d', t('showConfigurator.adventskranz.caption2d')), v('adventskranz3d', t('showConfigurator.adventskranz.caption3d')), v('adventskranzStory', t('showConfigurator.adventskranz.captionStory'))), { SPARK: 150, HORIZON: 200, ODYSSEY: 300 }),
+    ab(motif('schlitten', t('showConfigurator.schlitten.label'), null, v('sleigh3d', t('showConfigurator.schlitten.caption3d')), v('sleighStory', t('showConfigurator.schlitten.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
+    ab(motif('rentiersprung', t('showConfigurator.rentiersprung.label'), null, v('reindeerLeap3d', t('showConfigurator.rentiersprung.caption3d')), v('reindeerLeapStory', t('showConfigurator.rentiersprung.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    ab(motif('polarlicht', t('showConfigurator.polarlicht.label'), null, v('aurora3d', t('showConfigurator.polarlicht.caption3d')), v('auroraStory', t('showConfigurator.polarlicht.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
     ab(motif('eislaeufer', t('showConfigurator.eislaeufer.label'), null, v('skaters3d', t('showConfigurator.eislaeufer.caption3d')), v('skatersStory', t('showConfigurator.eislaeufer.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     motif('uhr', t('showConfigurator.clock'), v('clock', t('showConfigurator.theHandsRunToTwelve')), v('clock3d', t('showConfigurator.3dWatchTheHandsAreRunning')), v('clockStory', t('showConfigurator.midnightSparksSwirlOutAndWriteTheNewYear'))),
-    // Runde 11 (große Motive, Marc: Countdown ausdrücklich gewünscht): Steigerung der Uhr, direkt dahinter; aus dem Zifferblatt
-    // wird ein Sekundenring, aus den Zeigern die „10“. In 3D+ drehen sich die letzten Ziffern durch die Tiefe und die Null
-    // zerspringt zum Feuerwerk (scenes/gross/countdown.js). Runde 11b (Marc: „mit viiiiiel viel weniger Drohnen … geringere
-    // Liniendichte“): 3D und 3D+ ab 400 statt 900
-    ab(motif('countdown', t('showConfigurator.countdown.label'), null, v('countdown3d', t('showConfigurator.countdown.caption3d')), v('countdownStory', t('showConfigurator.countdown.captionStory')), ['HORIZON', 0]), { HORIZON: 300, ODYSSEY: 300 }), // Runde 11c: 3 → 0, ab 300
+    ab(motif('countdown', t('showConfigurator.countdown.label'), null, v('countdown3d', t('showConfigurator.countdown.caption3d')), v('countdownStory', t('showConfigurator.countdown.captionStory')), ['HORIZON', 0]), { HORIZON: 300, ODYSSEY: 300 }),
+    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
     catalogMotif('sektflasche', 'silvester', t, locale),
-    // Runde 11b (große Motive, FSK-010): Silvesterfeier auf dem Marktplatz nach dem Countdown, geteilt mit dem Stadtfest, ab 500 (Runde 11c)
-    // in 3D und 3D+; Laternen vom Rand zur Mitte, ein Lichtkreis steigt und öffnet sich zum Stern (scenes/gross/marktplatz.js)
+    ab(motif('weinglas', t('showConfigurator.weinglas.label'), null, v('wineGlass3d', t('showConfigurator.weinglas.caption3d')), v('wineGlassStory', t('showConfigurator.weinglas.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('marktplatz', t('showConfigurator.marktplatz.label'), null, v('marketSquare3d', t('showConfigurator.marktplatz.caption3d')), v('marketSquareStory', t('showConfigurator.marktplatz.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
-    // Runde 10: in 3D+ wächst der Baumstern schon zum großen 3D-Stern (snowTreeStarStory), der Katalogstern käme doppelt
-    withoutTier(catalogMotif('stern', 'silvester', t, locale), 'ODYSSEY', 'schnee'),
+    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    withoutTier(withoutTier(catalogMotif('stern', 'silvester', t, locale), 'ODYSSEY', 'schnee'), 'HORIZON', 'schnee'),
     catalogMotif('diskokugel', 'silvester', t, locale),
     catalogMotif('marienkaefer', 'silvester', t, locale),
-    withShowClip(catalogMotif('galaxie', 'silvester', t, locale), 'fs-galaxie'), // Runde 4 (Marc: „lieber so eine Spiralgalaxie mit 300 Drohnen“): ab 300 die drehende Spirale aus der Frühlingsshow
+    withShowClip(catalogMotif('galaxie', 'silvester', t, locale), 'fs-galaxie'),
     catalogMotif('kugel', 'silvester', t, locale),
     catalogMotif('atom', 'silvester', t, locale),
     catalogMotif('glocke', 'silvester', t, locale),
@@ -215,88 +206,76 @@ return  [
     catalogMotif('lebkuchen', 'silvester', t, locale),
     catalogMotif('zuckerstange', 'silvester', t, locale),
     catalogMotif('anstossen', 'silvester', t, locale),
-    zugabe(catalogMotif('cocktail', 'silvester', t, locale)), // Runde 10: Zugabe ab 3D 250 (Silvesterparty)
-    motif('feuerwerk', t('showConfigurator.fireworks'), v('fireworkSpark', t('showConfigurator.fireworkStarsLightUpOneAfterTheOther')), v('fireworkHorizon', t('showConfigurator.fireworksOfLightStarsBloomAndBurn')), v('fireworkStory', t('showConfigurator.aTrailOfLightRisesStarsBloomInWaves'))), // Runde 10: 2D ab 100 (Kontaktbogen)
-    ab(catalogMotif('konfetti', 'silvester', t, locale), { ODYSSEY: 400 }), // Runde 10: mit dem Finale die zweite Stufe von 3D+
+    zugabe(catalogMotif('cocktail', 'silvester', t, locale)),
+    motif('feuerwerk', t('showConfigurator.fireworks'), v('fireworkSpark', t('showConfigurator.fireworkStarsLightUpOneAfterTheOther')), v('fireworkHorizon', t('showConfigurator.fireworksOfLightStarsBloomAndBurn')), v('fireworkStory', t('showConfigurator.aTrailOfLightRisesStarsBloomInWaves'))),
+    ab(catalogMotif('konfetti', 'silvester', t, locale), { HORIZON: 250 }),
     motif('sekt', t('showConfigurator.champagneCork'), null, v('champagne3d', t('showConfigurator.aChampagneBottleIn3dBubblesRiseInTheLight')), v('champagneStory', t('showConfigurator.aChampagneBottleTheCorkPopsAndFliesInAn')), H1),
     motif('finale', t('showConfigurator.finale'), null, null, v('fireworkFinale', t('showConfigurator.finaleAllStarsAtOnceThenGoldenRainFalls')), O1),
     motif('klee', t('showConfigurator.clover'), v('clover2d', t('showConfigurator.aLuckyCloverTurns')), v('clover3d', t('showConfigurator.theLuckyCloverIn3d')), v('cloverStory', t('showConfigurator.threeLeavesBecomeFourHappinessForTheNewYear'))),
   ] },
   { id: 'launch', motifs: [
-    // Runde 4 (Marc 02.12.2026: „das erste Logo, was man sieht, ist das FlyingStars-Logo … erst nur das FS und dann der
-    // Schriftzug, so wie im Frühlingsfest … bei 200 Drohnen müsste möglich sein … bei 3D+ wird es zum Handy mit QR-Code“):
-    // das Logo eröffnet Marketing. Ab 300 der Ausschnitt aus Triple Z, ab 198 der aus dem Frühlingsfest Essen; in 3D+ ist
-    // es der Anfang der QR-Geschichte (qrLogoStory: das Showlogo zerlegt sich zu Handy und QR-Code).
-    motif('logo', 'Logo', v('clipOr:fs-logo:clipOr:fe-logo:logo', t('showConfigurator.exampleLogoWithLightSkating')), v('clipOr:fs-logo:clipOr:fe-logo:logo3d', t('showConfigurator.exampleLogoIn3dWithLightGlimmer')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))),
-    // Runde 10 (Marc 20.11.: „zuerst die Chat- und QR-Code-Sequenz als Einstieg, dann das Logo und dann erst die Rakete“);
-    // der QR-Code spielt jetzt auch in 2D (qr2d, ab 100 Drohnen) und 3D
-    withoutTier(ab(motif('qr', 'QR-Code', v('qr2d', t('showConfigurator.qrCodeWithScanMe')), v('qrHorizon', t('showConfigurator.aLightBeamScansTheQrCodeBuildsUp')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))), { SPARK: 150 }), 'ODYSSEY', 'logo'), // 3D+: steckt in der Logo-Geschichte // Runde 16: in 3D+ zerlegt sich das Logo zu Handy und QR-Code (scenes/launch.js); qrStory bleibt als Baustein // Marc 20.11.: „erst ab 150 Drohnen … wirklich brauchbar“; bei 100 eröffnet das Logo
-    // 02.12.2026 (Marc: „die kannst du von mir aus wirklich ersetzen durch die aus dem Katalog … für 3D Plus passt diese
-    // Animation deutlich besser zu dem Assembly and Disassembly into dann halt den Satelliten“): die Rakete nach Katalog Nr. 148
-    // mit Stufentrennung, in 3D+ wird die Oberstufe zum Satelliten (scenes/rakete.js). Die Mondlandung ist entfallen: sie war
-    // der zweite Teil der alten Orbit-Geschichte (Planet, Umlaufbahn) und ohne sie kein eigenes Motiv.
-    motif('rakete', t('showConfigurator.rocket'), v('rocket', t('showConfigurator.rocketStagesSeparate')), v('rocket3d', t('showConfigurator.rocket3dStagesSeparate')), v('rocketStory', t('showConfigurator.rocketBecomesSatellite'))),
-    // Runde 11 (große Motive): der Satellit als Steigerung der Rakete, ab 400 in 3D und 3D+; seine Teile heißen wie im
-    // Raketenstart (rocket, trail), die Kapsel bleibt beim Wechsel in ihrem Teil (scenes/gross/satellit.js)
-    ab(motif('satellit', t('showConfigurator.satellite'), null, v('satellite3d', t('showConfigurator.satellite3dCaption')), v('satelliteStory', t('showConfigurator.satelliteStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: liest ab 400
+    motif('logo', 'Logo', v('clipOr:fs-logo:clipOr:fe-logo:logo', t('showConfigurator.exampleLogoWithLightSkating')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))),
+    withoutTier(withoutTier(ab(motif('qr', 'QR-Code', v('qr2d', t('showConfigurator.qrCodeWithScanMe')), v('qrHorizon', t('showConfigurator.aLightBeamScansTheQrCodeBuildsUp')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))), { SPARK: 150 }), 'ODYSSEY', 'logo'), 'HORIZON', 'logo'),
+    motif('rakete', t('showConfigurator.rocket'), v('rocket', t('showConfigurator.rocketStagesSeparate')), v('rocketStory', t('showConfigurator.rocketBecomesSatellite')), v('rocketStory', t('showConfigurator.rocketBecomesSatellite'))),
+    ab(motif('satellit', t('showConfigurator.satellite'), null, v('satellite3d', t('showConfigurator.satellite3dCaption')), v('satelliteStory', t('showConfigurator.satelliteStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
+    ab(motif('kompassgross', t('showConfigurator.kompassgross.label'), null, v('compassRose3d', t('showConfigurator.kompassgross.caption3d')), v('compassRoseStory', t('showConfigurator.kompassgross.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     withShowClip(catalogMotif('galaxie', 'launch', t, locale), 'fs-galaxie'),
     catalogMotif('batterie', 'launch', t, locale),
     catalogMotif('atom', 'launch', t, locale),
-    // Runde 11c (Marc 21.11.: „der Robotergreifer … könnte in 3D+ ja auch Teil von der aktuellen Story mit dem süßen Roboter
-    // … werden“): in 3D+ erzählt der kleine Roboter weiter; ab 400 wird er zum Greifarm, der ein Modul einsetzt
-    // (robotGripperStory in scenes/gross/robotergreifer.js, die Akte des Roboters bleiben unverändert davor)
     ((m) => ({ ...m, tiers: { ...m.tiers, ODYSSEY: { ...m.tiers.ODYSSEY, build: 'robotGripperStory' } } }))(catalogMotif('roboter', 'launch', t, locale)),
-    // Robotergreifer hinter dem Kleinen Roboter, ab 400 in 3D; in 3D+ steckt er in der Roboter-Geschichte (coveredBy)
     withoutTier(ab(motif('robotergreifer', t('showConfigurator.robotArm'), null, v('robotArm3d', t('showConfigurator.robotArm3dCaption')), v('robotArmStory', t('showConfigurator.robotArmStoryCaption')), ['HORIZON', 0]), { HORIZON: 400 }), 'ODYSSEY', 'roboter'),
     catalogMotif('zahnraeder', 'launch', t, locale),
-    // Runde 11b (große Motive): Förderband hinter den Zahnrädern (die Mechanik läuft weiter), ab 500 in 3D und 3D+ (scenes/gross/foerderband.js)
-    ab(motif('foerderband', t('showConfigurator.conveyor'), null, v('conveyor3d', t('showConfigurator.conveyor3dCaption')), v('conveyorStory', t('showConfigurator.conveyorStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: liest ab 400
-    motif('idee', t('showConfigurator.lightBulb'), v('bulb2d', t('showConfigurator.aLightBulbTheIdea')), v('bulb3d', t('showConfigurator.theLightBulbIn3dTheLightFadeNIs')), v('bulbStory', t('showConfigurator.aLightBulbFormsAroundAFilamentAndShines'))),
-    // Runde 16 (Marc: „Tachometer → Auto“, mehr Zerlegen und Zusammensetzen): in 3D+ zerlegt sich der Drehzahlmesser und
-    // setzt sich zum Sportwagen zusammen (scenes/umbau-geschichten.js); 2D und 3D bleiben die Katalogfassungen
-    ((m) => ({ ...m, tiers: { ...m.tiers, ODYSSEY: { ...m.tiers.ODYSSEY, build: 'tachoCarStory', caption: t('showConfigurator.tachoCarStoryCaption') } } }))(catalogMotif('drehzahl', 'launch', t, locale)),
-    // Sportwagen in 3D+ nur noch als Ziel der Tacho-Geschichte (Marc 23.11.: das Auto erschien dort doppelt)
-    withoutTier(catalogMotif('sportwagen', 'launch', t, locale), 'ODYSSEY', 'drehzahl'),
+    ab(motif('foerderband', t('showConfigurator.conveyor'), null, v('conveyor3d', t('showConfigurator.conveyor3dCaption')), v('conveyorStory', t('showConfigurator.conveyorStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
+    motif('idee', t('showConfigurator.lightBulb'), v('bulb2d', t('showConfigurator.aLightBulbTheIdea')), v('bulbStory', t('showConfigurator.aLightBulbFormsAroundAFilamentAndShines')), v('bulbStory', t('showConfigurator.aLightBulbFormsAroundAFilamentAndShines'))),
+    ((m) => ({ ...m, tiers: { ...m.tiers, HORIZON: { ...m.tiers.HORIZON, build: 'tachoCarStory', caption: t('showConfigurator.tachoCarStoryCaption') }, ODYSSEY: { ...m.tiers.ODYSSEY, build: 'tachoCarStory', caption: t('showConfigurator.tachoCarStoryCaption') } } }))(catalogMotif('drehzahl', 'launch', t, locale)),
+    withoutTier(withoutTier(catalogMotif('sportwagen', 'launch', t, locale), 'ODYSSEY', 'drehzahl'), 'HORIZON', 'drehzahl'),
+    ab(motif('rennstrecke', t('showConfigurator.rennstrecke.label'), null, v('sportsCarTrack3d', t('showConfigurator.rennstrecke.caption3d')), v('sportsCarTrackStory', t('showConfigurator.rennstrecke.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
+    ab(motif('zeppelin', t('showConfigurator.zeppelin.label'), null, v('zeppelin3d', t('showConfigurator.zeppelin.caption3d')), v('zeppelinStory', t('showConfigurator.zeppelin.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    ab(motif('dampflok', t('showConfigurator.dampflok.label'), null, v('steamTrain3d', t('showConfigurator.dampflok.caption3d')), v('steamTrainStory', t('showConfigurator.dampflok.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    ab(motif('phoenix', t('showConfigurator.phoenix.label'), null, v('phoenix3d', t('showConfigurator.phoenix.caption3d')), v('phoenixStory', t('showConfigurator.phoenix.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1200, ODYSSEY: 1200 }),
+    ab(motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0]), { HORIZON: 1200, ODYSSEY: 1200 }),
     catalogMotif('hubschrauber', 'launch', t, locale),
-    ab(catalogMotif('flugzeug', 'launch', t, locale), { ODYSSEY: 400 }), // Runde 10: zweite Stufe von 3D+ (02.12.: mit dem Satelliten, die Mondlandung ist entfallen)
+    ab(catalogMotif('flugzeug', 'launch', t, locale), { HORIZON: 250 }),
     catalogMotif('kugel', 'launch', t, locale),
     catalogMotif('moebius', 'launch', t, locale),
-    ab(catalogMotif('pyramide', 'launch', t, locale), { SPARK: 200 }), // Runde 10: in 2D mit der Batterie ab 200 (je Stufe mindestens zwei)
+    ab(catalogMotif('pyramide', 'launch', t, locale), { SPARK: 200 }),
     withCatalogSpark(motif('spirale', t('showConfigurator.spiral'), v('spiral2d', t('showConfigurator.aSpiralLightRunningInwards')), v('spiral3d', t('showConfigurator.aSpiralIn3dLightRisesTheWindings')), v('spiralStory', t('showConfigurator.theSpiralBecomesTheTorusThatRotatesByItself')), S1), 'spirale', 'launch', t, locale),
-    zugabe(catalogMotif('mikrofon', 'launch', t, locale)), // Runde 10: Zugaben ab 3D 250 (Präsentation, Star-Produkt)
+    zugabe(catalogMotif('mikrofon', 'launch', t, locale)),
     zugabe(catalogMotif('stern', 'launch', t, locale)),
   ] },
   { id: 'jubilaeum', label: t('showConfigurator.jubilee'), motifs: [
-    motif('wappen', t('showConfigurator.arms'), v('shield', t('showConfigurator.coatOfArmsWithStarAndFlyingFlag')), v('shield3d', t('showConfigurator.3dCoatOfArmsWithYourNumberAndWavingFlag')), v('shieldStory', t('showConfigurator.fromTheStarInTheCoatOfArmsBecomesYour'))),
+    motif('wappen', t('showConfigurator.arms'), v('shield', t('showConfigurator.coatOfArmsWithStarAndFlyingFlag')), v('shieldStory', t('showConfigurator.fromTheStarInTheCoatOfArmsBecomesYour')), v('shieldStory', t('showConfigurator.fromTheStarInTheCoatOfArmsBecomesYour'))),
     catalogMotif('ballons', 'jubilaeum', t, locale),
     catalogMotif('fahnen', 'jubilaeum', t, locale),
     motif('fussball', t('showConfigurator.football'), v('kick2d', t('showConfigurator.aPlayerTheBallRotatesOverHisFoot')), v('kickHorizon', t('showConfigurator.thePlayerShootsTheBallSpinsThroughTheAir')), v('kickStory', t('showConfigurator.aPlayerScoresTheBallBecomesYourNumber')), S1),
-    // Runde 11b (große Motive, FSK-038): Radfahrer im Zielbogen, geteilt mit dem Stadtfest (dort Stadtrennen, hier Ziel erreicht),
-    // ab 400 in 3D und 3D+ (Runde 11c; 3D+ zeigt nie weniger als 3D, und bei 300 zerfasert der Fahrer in der Zieleinfahrt) nach dem Fußballer (scenes/gross/radfahrer.js)
+    ab(motif('fussball3d', t('showConfigurator.fussball3d.label'), null, v('soccerBall3d', t('showConfigurator.fussball3d.caption3d')), v('soccerBallStory', t('showConfigurator.fussball3d.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     ab(motif('radfahrer', t('showConfigurator.radfahrer.label'), null, v('cyclist3d', t('showConfigurator.radfahrer.caption3d')), v('cyclistStory', t('showConfigurator.radfahrer.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     catalogMotif('jubilaeum30', 'jubilaeum', t, locale),
     catalogMotif('geburtstag', 'jubilaeum', t, locale),
-    // Runde 16 (Marc: „50 Jahre ↔ Torte als Zerlegen/Zusammensetzen“): die Torte in 2D und 3D wie im Katalog, in 3D+ zerlegt
-    // sie sich Stockwerk für Stockwerk und setzt sich zu eurer Zahl zusammen (scenes/umbau-geschichten.js)
-    ((m) => ({ ...m, label: t('showConfigurator.jubeltorte.label'), tiers: { ...m.tiers, ODYSSEY: { ...m.tiers.ODYSSEY, build: 'cakeNumberStory', caption: t('showConfigurator.jubeltorte.captionStory') } } }))(catalogMotif('torte', 'jubilaeum', t, locale, 'jubeltorte')),
+    ((m) => ({ ...m, label: t('showConfigurator.jubeltorte.label'), tiers: { ...m.tiers, HORIZON: { ...m.tiers.HORIZON, build: 'cakeNumberStory', caption: t('showConfigurator.jubeltorte.captionStory') }, ODYSSEY: { ...m.tiers.ODYSSEY, build: 'cakeNumberStory', caption: t('showConfigurator.jubeltorte.captionStory') } } }))(catalogMotif('torte', 'jubilaeum', t, locale, 'jubeltorte')),
     catalogMotif('golfer', 'jubilaeum', t, locale),
     catalogMotif('golfplatz', 'jubilaeum', t, locale),
     catalogMotif('golfcaddy', 'jubilaeum', t, locale),
     catalogMotif('planierraupe', 'jubilaeum', t, locale),
     catalogMotif('bagger', 'jubilaeum', t, locale),
     catalogMotif('lkw', 'jubilaeum', t, locale),
-    // Runde 11b (große Motive): Firmensitz hinter Bagger und LKW (Baustelle), ab 700 in 3D und 3D+ (scenes/gross/firmensitz.js)
-    ab(motif('firmensitz', t('showConfigurator.headquarters'), null, v('headquarters3d', t('showConfigurator.headquarters3dCaption')), v('headquartersStory', t('showConfigurator.headquartersStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: ab 400 mit 6 Etagen
+    ab(motif('firmensitz', t('showConfigurator.headquarters'), null, v('headquarters3d', t('showConfigurator.headquarters3dCaption')), v('headquartersStory', t('showConfigurator.headquartersStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     catalogMotif('feuerwehr', 'jubilaeum', t, locale),
     catalogMotif('schluessel', 'jubilaeum', t, locale),
     catalogMotif('sparschwein', 'jubilaeum', t, locale),
     catalogMotif('basketball', 'jubilaeum', t, locale),
     catalogMotif('smiley', 'jubilaeum', t, locale),
-    // Runde 10b (Marc: „Eine Mischung aus beidem“): derselbe Fernsehturm wie im Stadtfest (scenes/wahrzeichen.js); die alten Szenen
-    // tower/tower3d/towerStory bleiben nur für die Show-Folge der Startseite (himmel/folge.js)
     motif('wahrzeichen', t('showConfigurator.landmarks'), v('fernsehturm2d', t('showConfigurator.exampleBerlinTvTowerWithWarningLight')), v('fernsehturm3d', t('showConfigurator.wahrzeichen.fernsehturm3d')), v('fernsehturmPlus', t('showConfigurator.wahrzeichen.fernsehturmPlus'))),
-    // Runde 11b (große Motive, FSK-049): Werkhalle wird Zukunftscampus, nach den Wahrzeichen, 3D und 3D+ ab 700 (Runde 11c, vorher 1000; in 3D+ wird der Rauch ein Lichtstrom, der den Campus baut)
-    ab(motif('werkhalle', t('showConfigurator.factoryCampus'), null, v('factoryCampus3d', t('showConfigurator.factoryCampus3dCaption')), v('factoryCampusStory', t('showConfigurator.factoryCampusStoryCaption')), ['HORIZON', 0]), { HORIZON: 700, ODYSSEY: 700 }), // scenes/gross/werkhalle.js
+    ab(motif('werkhalle', t('showConfigurator.factoryCampus'), null, v('factoryCampus3d', t('showConfigurator.factoryCampus3dCaption')), v('factoryCampusStory', t('showConfigurator.factoryCampusStoryCaption')), ['HORIZON', 0]), { HORIZON: 700, ODYSSEY: 700 }),
+    ab(motif('dampflok', t('showConfigurator.dampflok.label'), null, v('steamTrain3d', t('showConfigurator.dampflok.caption3d')), v('steamTrainStory', t('showConfigurator.dampflok.captionStory')), ['HORIZON', 0]), { HORIZON: 700, ODYSSEY: 700 }),
+    ab(motif('weinglas', t('showConfigurator.weinglas.label'), null, v('wineGlass3d', t('showConfigurator.weinglas.caption3d')), v('wineGlassStory', t('showConfigurator.weinglas.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
+    ab(motif('kompassgross', t('showConfigurator.kompassgross.label'), null, v('compassRose3d', t('showConfigurator.kompassgross.caption3d')), v('compassRoseStory', t('showConfigurator.kompassgross.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
+    ab(motif('zeppelin', t('showConfigurator.zeppelin.label'), null, v('zeppelin3d', t('showConfigurator.zeppelin.caption3d')), v('zeppelinStory', t('showConfigurator.zeppelin.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    ab(motif('phoenix', t('showConfigurator.phoenix.label'), null, v('phoenix3d', t('showConfigurator.phoenix.caption3d')), v('phoenixStory', t('showConfigurator.phoenix.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
     withShowClip(
       withShowClip(catalogMotif('handschlag', 'jubilaeum', t, locale), 'ahk-handschlag-100', { SPARK: 'speed=2.5' }),
       'ahk-handschlag', { SPARK: 'speed=2.5' },
@@ -304,77 +283,62 @@ return  [
     catalogMotif('stern', 'jubilaeum', t, locale),
     catalogMotif('atom', 'jubilaeum', t, locale),
     catalogMotif('pyramide', 'jubilaeum', t, locale),
-    motif('pokal', t('showConfigurator.cup'), v('trophy2d', t('showConfigurator.aCupAboveItSparklingStars')), v('trophy3d', t('showConfigurator.theCupIn3dLightGlidesOverIt')), v('trophyStory', t('showConfigurator.theCupGrowsYourNumberRisesOut'))),
-    zugabe(catalogMotif('sektflasche', 'jubilaeum', t, locale)), // Runde 10: Zugaben ab 3D 250 (anstoßen aufs Jubiläum)
+    motif('pokal', t('showConfigurator.cup'), v('trophy2d', t('showConfigurator.aCupAboveItSparklingStars')), v('trophyStory', t('showConfigurator.theCupGrowsYourNumberRisesOut')), v('trophyStory', t('showConfigurator.theCupGrowsYourNumberRisesOut'))),
+    zugabe(catalogMotif('sektflasche', 'jubilaeum', t, locale)),
     zugabe(catalogMotif('anstossen', 'jubilaeum', t, locale)),
     catalogMotif('konfetti', 'jubilaeum', t, locale),
-    ab(motif('sprung', t('showConfigurator.head'), null, v('diveHorizon', t('showConfigurator.theJumperDipsInTheWaterMovesInRings')), v('diveStory', t('showConfigurator.divingBoardTakeOffSplashRipplesSpread')), H1), { ODYSSEY: 400 }), // Runde 10: mit der Medaille
+    motif('sprung', t('showConfigurator.head'), null, v('diveHorizon', t('showConfigurator.theJumperDipsInTheWaterMovesInRings')), v('diveStory', t('showConfigurator.divingBoardTakeOffSplashRipplesSpread')), H1),
     motif('medaille', t('showConfigurator.medal'), null, null, v('medalStory', t('showConfigurator.theRipplesBecomeYourNumberOnAMedalRibbon')), O1),
   ] },
   { id: 'festival', motifs: [
-    // Runde 10 (Marc 20.11.: das Stadtfest wirkt bei 100 Drohnen „zu random“): vorn steht, was zu einem Stadtfest gehört
-    // (Wahrzeichen und Jahreszahl trägt Agent W hier ein, Ballons, Riesenrad, Autoscooter, Getränke, Stern, Förderturm, die
-    // Reise durch die Stadt); Tiere und Strand folgen am Ende und erst ab 150 Drohnen
-    // Runde 10, Agent W: Wahrzeichen und Jahreszahl (scenes/wahrzeichen.js, docs/katalog-wahrzeichen.md), in 2D ab 100 Drohnen
     motif('fernsehturm', t('showConfigurator.wahrzeichen.fernsehturm'), v('fernsehturm2d', t('showConfigurator.wahrzeichen.fernsehturm2d')), v('fernsehturm3d', t('showConfigurator.wahrzeichen.fernsehturm3d')), v('fernsehturmPlus', t('showConfigurator.wahrzeichen.fernsehturmPlus'))),
     motif('brandenburgertor', t('showConfigurator.wahrzeichen.tor'), v('tor2d', t('showConfigurator.wahrzeichen.tor2d')), v('tor3d', t('showConfigurator.wahrzeichen.tor3d')), v('torPlus', t('showConfigurator.wahrzeichen.torPlus'))),
     motif('koelnerdom', t('showConfigurator.wahrzeichen.dom'), v('dom2d', t('showConfigurator.wahrzeichen.dom2d')), v('dom3d', t('showConfigurator.wahrzeichen.dom3d')), v('domPlus', t('showConfigurator.wahrzeichen.domPlus'))),
     motif('elbphilharmonie', t('showConfigurator.wahrzeichen.elphi'), v('elphi2d', t('showConfigurator.wahrzeichen.elphi2d')), v('elphi3d', t('showConfigurator.wahrzeichen.elphi3d')), v('elphiPlus', t('showConfigurator.wahrzeichen.elphiPlus'))),
     motif('rheinturm', t('showConfigurator.wahrzeichen.rheinturm'), v('rheinturm2d', t('showConfigurator.wahrzeichen.rheinturm2d')), v('rheinturm3d', t('showConfigurator.wahrzeichen.rheinturm3d')), v('rheinturmPlus', t('showConfigurator.wahrzeichen.rheinturmPlus'))),
-    motif('schwebebahn', t('showConfigurator.wahrzeichen.schwebebahn'), v('schwebebahn2d', t('showConfigurator.wahrzeichen.schwebebahn2d')), v('schwebebahn3d', t('showConfigurator.wahrzeichen.schwebebahn3d')), v('schwebebahnPlus', t('showConfigurator.wahrzeichen.schwebebahnPlus'))),
+    motif('schwebebahn', t('showConfigurator.wahrzeichen.schwebebahn'), v('schwebebahn2d', t('showConfigurator.wahrzeichen.schwebebahn2d')), v('schwebebahnPlus', t('showConfigurator.wahrzeichen.schwebebahnPlus')), v('schwebebahnPlus', t('showConfigurator.wahrzeichen.schwebebahnPlus'))),
     motif('jahreszahl', t('showConfigurator.wahrzeichen.jahre'), v('jahre2d', t('showConfigurator.wahrzeichen.jahre2d')), v('jahre3d', t('showConfigurator.wahrzeichen.jahre3d')), v('jahrePlus', t('showConfigurator.wahrzeichen.jahrePlus'))),
-    // Runde 10 (Marc: „Ja“ zu Skyline und Siegessäule, Bremer Schlüssel nach dem Wappenbild): Schlüssel ab 100, Skyline und
-    // Siegessäule erst ab 150 (bei 100 zerfasert die Skyline, die Viktoria wird zum Klumpen; Kontaktbogen, docs/katalog-wahrzeichen.md)
     motif('bremerschluessel', t('showConfigurator.wahrzeichen.schluessel'), v('schluessel2d', t('showConfigurator.wahrzeichen.schluessel2d')), v('schluessel3d', t('showConfigurator.wahrzeichen.schluessel3d')), v('schluesselPlus', t('showConfigurator.wahrzeichen.schluesselPlus'))),
     ab(motif('frankfurtskyline', t('showConfigurator.wahrzeichen.skyline'), v('skyline2d', t('showConfigurator.wahrzeichen.skyline2d')), v('skyline3d', t('showConfigurator.wahrzeichen.skyline3d')), v('skylinePlus', t('showConfigurator.wahrzeichen.skylinePlus'))), { SPARK: 150 }),
     ab(motif('siegessaeule', t('showConfigurator.wahrzeichen.siegessaeule'), v('siegessaeule2d', t('showConfigurator.wahrzeichen.siegessaeule2d')), v('siegessaeule3d', t('showConfigurator.wahrzeichen.siegessaeule3d')), v('siegessaeulePlus', t('showConfigurator.wahrzeichen.siegessaeulePlus'))), { SPARK: 150 }),
+    ab(motif('deutschlandfahne', t('showConfigurator.deutschlandfahne.label'), null, v('germanyFlag3d', t('showConfigurator.deutschlandfahne.caption3d')), v('germanyFlagStory', t('showConfigurator.deutschlandfahne.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
+    ab(motif('eufahne', t('showConfigurator.eufahne.label'), null, v('euFlag3d', t('showConfigurator.eufahne.caption3d')), v('euFlagStory', t('showConfigurator.eufahne.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     catalogMotif('ballons', 'festival', t, locale),
-    // Runde 11b (große Motive, FSK-010): Fest auf dem Marktplatz nach den Wahrzeichen, geteilt mit Winter & Silvester, ab 500 (Runde 11c)
     ab(motif('marktplatz', t('showConfigurator.marktplatz.label'), null, v('marketSquare3d', t('showConfigurator.marktplatz.caption3d')), v('marketSquareStory', t('showConfigurator.marktplatz.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
-    // Runde 10: das Riesenrad (2D am Kontaktbogen bei 100 geprüft) gehört an den Anfang
-    motif('riesenrad', t('showConfigurator.ferrisWheel'), v('wheel2d', t('showConfigurator.aFerrisWheelTurnsItsGondolasHangStill')), v('wheel3d', t('showConfigurator.theFerrisWheelIn3dTheGondolasLightUp')), v('wheelStory', t('showConfigurator.aFerrisWheelTakesShapeAndTurnsAStarBlooms'))),
-    // Runde 11b (FSK-029): Schallfeld zwischen zwei Lautsprechern (Konzert) ab 600 (Runde 11c, vorher 900), dieselbe Fassung wie in Kultur
-    ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }), // scenes/gross/schallfeld.js
-    motif('equalizer', t('showConfigurator.showclip.equalizer'), v('equalizer2d', t('showConfigurator.showclip.equalizer2d')), v('equalizer3d', t('showConfigurator.showclip.equalizer3d')), v('equalizerStory', t('showConfigurator.showclip.equalizerStory'))), // Bühne auf dem Stadtfest
+    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    motif('riesenrad', t('showConfigurator.ferrisWheel'), v('wheel2d', t('showConfigurator.aFerrisWheelTurnsItsGondolasHangStill')), v('wheelStory', t('showConfigurator.aFerrisWheelTakesShapeAndTurnsAStarBlooms')), v('wheelStory', t('showConfigurator.aFerrisWheelTakesShapeAndTurnsAStarBlooms'))),
+    ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    motif('equalizer', t('showConfigurator.showclip.equalizer'), v('equalizer2d', t('showConfigurator.showclip.equalizer2d')), v('equalizer3d', t('showConfigurator.showclip.equalizer3d')), v('equalizerStory', t('showConfigurator.showclip.equalizerStory'))),
     catalogMotif('autoscooter', 'festival', t, locale),
     catalogMotif('bierkrug', 'festival', t, locale),
     catalogMotif('cocktail', 'festival', t, locale),
     catalogMotif('stern', 'festival', t, locale),
     catalogMotif('foerderturm', 'festival', t, locale),
-    // der Papierflieger setzt die Reise fort (dieselbe Karte): direkt dahinter, ab 3D+ 400 ist es wieder eine Geschichte
     motif('reise', t('showConfigurator.travel'), v('compass2d', t('showConfigurator.aCompassTheNeedleSeeksTheNorth')), v('compass3d', t('showConfigurator.theCompassIn3dTheNeedleSwingsIn')), v('travelStory', t('showConfigurator.theCityBecomesAMapPinsLightUpAndA'))),
+    ab(motif('kompassgross', t('showConfigurator.kompassgross.label'), null, v('compassRose3d', t('showConfigurator.kompassgross.caption3d')), v('compassRoseStory', t('showConfigurator.kompassgross.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
     motif('flieger', t('showConfigurator.paperPlane'), null, null, v('planeStory', t('showConfigurator.aPaperPlaneFollowsTheRouteAndCirclesTheCompass')), O1),
-    // Runde 11b (große Motive, FSK-038): Stadtrennen, der Radfahrer sprintet durch den Zielbogen, geteilt mit dem Jubiläum,
-    // ab 400 in 3D und 3D+ (Runde 11c; 3D+ zeigt nie weniger als 3D, und bei 300 zerfasert der Fahrer in der Zieleinfahrt) (scenes/gross/radfahrer.js)
+    ab(motif('fussball3d', t('showConfigurator.fussball3d.label'), null, v('soccerBall3d', t('showConfigurator.fussball3d.caption3d')), v('soccerBallStory', t('showConfigurator.fussball3d.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     ab(motif('radfahrer', t('showConfigurator.radfahrer.label'), null, v('cyclist3d', t('showConfigurator.radfahrer.caption3d')), v('cyclistStory', t('showConfigurator.radfahrer.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
+    ab(motif('zeppelin', t('showConfigurator.zeppelin.label'), null, v('zeppelin3d', t('showConfigurator.zeppelin.caption3d')), v('zeppelinStory', t('showConfigurator.zeppelin.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    ab(motif('dampflok', t('showConfigurator.dampflok.label'), null, v('steamTrain3d', t('showConfigurator.dampflok.caption3d')), v('steamTrainStory', t('showConfigurator.dampflok.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
     catalogMotif('kind', 'festival', t, locale),
     catalogMotif('anker', 'festival', t, locale),
     catalogMotif('leuchtturm', 'festival', t, locale),
     catalogMotif('traktor', 'festival', t, locale),
     catalogMotif('berge', 'festival', t, locale),
     catalogMotif('wasserball', 'festival', t, locale),
-    zugabe(catalogMotif('mikrofon', 'festival', t, locale)), // Runde 10: Zugaben ab 3D 250 (Bühne, Sommerfest)
+    zugabe(catalogMotif('mikrofon', 'festival', t, locale)),
     zugabe(catalogMotif('sonne', 'festival', t, locale)),
     ab(motif('kolibri', t('showConfigurator.kolibrium'), v('hummingbird2d', t('showConfigurator.aHummingbirdTheWingsSwirlInTheLight')), v('clipOr:fs-kolibri|hover:hummingbird3d', t('showConfigurator.aHummingbirdIn3dThatBeatsWings')), v('hummingbirdStory', t('showConfigurator.aHummingbirdFliesToFlowerDrinksAndAscends'))), { SPARK: 150 }),
     ab(catalogMotif('biene', 'festival', t, locale), { SPARK: 150 }),
     ab(catalogMotif('hund', 'festival', t, locale), { SPARK: 150 }),
-    // Runde 9: Drache vor Delfin. Beide Geschichten beginnen mit einer Wolke; mit den 3D+-Szenen davor lägen sonst sechs Bilder
-    // zwischen ihnen, und der Wolkenplan bräuchte zwei Wolken direkt hintereinander (scripts/show-clouds.test.mjs)
-    // Runde 10b (Marc 20.11.: der Drache sah „mega krass 2D“ aus): 3D ab 200 ein aufsteigender Drache als Körper, 3D+ der
-    // aztekische Drachenkopf als Relief, der sich zu euch dreht und Feuer speit (scenes/catalog-3d/drache.js), ab 300: 3D+ zeigt
-    // nie weniger als 3D (scripts/show-unlock.test.mjs). dragon3d/dragonStory (scenes/festival.js) bleiben ungespielt im Code.
-    // 02.12.2026 (Marc: der Drache der Frühlingsshow ist deutlich schöner): 3D ab 300 der echte Drache aus der Show, darunter
-    // weiter der aufsteigende Körper (clipOr, scenes/showclip.js); 3D+ bleibt der Drachenkopf, der Feuer speit
     motif('drache', t('showConfigurator.dragon'), null, v('clipOr:fs-drache:dragonRise', t('showConfigurator.showclip.dragonCaption')), v('dragonHead', t('showConfigurator.dragonHeadCaption')), ['HORIZON', 0]),
     showClip('dinosaurier', t('showConfigurator.showclip.dino'), t('showConfigurator.showclip.dinoCaption'), 'fs-dino', 300),
     showClip('eulenaugen', t('showConfigurator.showclip.owl'), t('showConfigurator.showclip.owlCaption'), 'fs-eulenaugen', 300),
-    // Runde 11b: die Delfin-Geschichte schaltet mit dem Papierflieger 3D+ 400 frei (ohne den Drachenflug, Marc: „sieht mega weird aus“,
-    // stünde dort nur noch der Flieger; je Stufe mindestens zwei, scripts/show-unlock.test.mjs). In 3D spielt der Delfin nicht.
-    ab(motif('delfin', t('showConfigurator.dolphin'), v('dolphin2d', t('showConfigurator.aDolphinOverAWave')), v('dolphin3d', t('showConfigurator.aDolphinJumpsOutOfTheWaterIn3d')), v('dolphinStory', t('showConfigurator.wavesOneDolphinJumpsDivesInTwoDolphinsJumpIn'))), { SPARK: 150, ODYSSEY: 400 }),
-    // Runde 11 (große Motive): Tintenfisch hinter dem Delfin (Meer; Runde 11b ohne Korallen), ab 400 in 3D und 3D+ (scenes/gross/tintenfisch.js)
-    ab(motif('tintenfisch', t('showConfigurator.octopus'), null, v('octopus3d', t('showConfigurator.octopus3dCaption')), v('octopusStory', t('showConfigurator.octopusStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }), // Runde 11c: liest ab 300, bleibt aber bei 400 (bei 300 meldet der Finten-Wächter das Entrollen)
-    showClip('quallen', t('showConfigurator.showclip.jellyfish'), t('showConfigurator.showclip.jellyfishCaption'), 'fs-quallen', 300), // 02.12.2026: Quallen aus der Frühlingsshow, nach dem Tintenfisch (Meer)
-    // Marc 20.11.: nicht streichen, ans Ende (nur 2D, ab 150; Kuh mit UFO ab 200)
+    showClip('quallen', t('showConfigurator.showclip.jellyfish'), t('showConfigurator.showclip.jellyfishCaption'), 'fs-quallen', 300),
+    ab(motif('delfin', t('showConfigurator.dolphin'), v('dolphin2d', t('showConfigurator.aDolphinOverAWave')), v('dolphin3d', t('showConfigurator.aDolphinJumpsOutOfTheWaterIn3d')), v('dolphinStory', t('showConfigurator.wavesOneDolphinJumpsDivesInTwoDolphinsJumpIn'))), { SPARK: 150, HORIZON: 250 }),
+    ab(motif('tintenfisch', t('showConfigurator.octopus'), null, v('octopus3d', t('showConfigurator.octopus3dCaption')), v('octopusStory', t('showConfigurator.octopusStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     catalogMotif('elefant', 'festival', t, locale),
     catalogMotif('hasen', 'festival', t, locale),
     catalogMotif('robbe', 'festival', t, locale),
@@ -383,33 +347,25 @@ return  [
     catalogMotif('kuhufo', 'festival', t, locale),
   ] },
   { id: 'hochzeit', motifs: [
-    motif('ring', t('showConfigurator.rings'), v('weddingRings2d', t('showConfigurator.twoWeddingRingsTheStoneSparkles')), v('rings3d', t('showConfigurator.aSolitaireIn3dRingAndBrilliantSpin')), v('ringsLink', t('showConfigurator.twoWeddingRingsIntertwineIn3dAndBecomeASolitaire'))),
-    // Runde 10 (Marc 20.11.: „warum ist dieses schöne Ring-auf-Hand-Motiv jetzt weg? … Bring it back please.“): seit Runde 9
-    // springt der 3D+-Regler in Hunderten, die Schwelle 450 erschien erst bei 500. Jetzt ab dem Einstieg in 3D+ (300), direkt
-    // nach den Ringen; nur in 3D+, weil es eine Geschichte in drei Akten ist (Ring, Schachtel, Hand)
-    motif('antrag', t('showConfigurator.proposal'), null, null, v('ringStory', t('showConfigurator.aRingBoxOpensTheRingFindsTheRingFinger')), O0),
-    // Runde 11 (große Motive): Erster Tanz auf dem Parkettkreis, ab 300 in 3D und 3D+ (Runde 11c), direkt nach dem Antrag (in 3D nach den
-    // Ringen); zwei gegliederte Figuren nach der Bauweise des 3D-Fußballers, das Kleid schwingt mit Nachlauf (scenes/gross/erster-tanz.js)
+    motif('ring', t('showConfigurator.rings'), v('weddingRings2d', t('showConfigurator.twoWeddingRingsTheStoneSparkles')), v('ringsLink', t('showConfigurator.twoWeddingRingsIntertwineIn3dAndBecomeASolitaire')), v('ringsLink', t('showConfigurator.twoWeddingRingsIntertwineIn3dAndBecomeASolitaire'))),
+    motif('antrag', t('showConfigurator.proposal'), null, v('ringStory', t('showConfigurator.aRingBoxOpensTheRingFindsTheRingFinger')), v('ringStory', t('showConfigurator.aRingBoxOpensTheRingFindsTheRingFinger')), H1),
     ab(motif('erstertanz', t('showConfigurator.firstDance'), null, v('firstDance3d', t('showConfigurator.firstDance3dCaption')), v('firstDanceStory', t('showConfigurator.firstDanceStoryCaption')), ['HORIZON', 0]), { HORIZON: 300, ODYSSEY: 300 }),
     catalogMotif('doppelherz', 'hochzeit', t, locale),
     catalogMotif('tor', 'hochzeit', t, locale),
-    // Runde 11b (große Motive): Blütenspalier mit Lichterweg hinter dem Tor (vom Tor auf den Weg), ab 500 in 3D und 3D+
-    // (Runde 11c: unter 600 mit drei Bögen statt vier, vorher ab 700);
-    // ein Tunnel aus Rosenbögen fasst den Weg, die Blüten öffnen sich paarweise zur Mitte (scenes/gross/spalier.js)
     ab(motif('spalier', t('showConfigurator.spalier'), null, v('spalier3d', t('showConfigurator.spalier3dCaption')), v('spalierStory', t('showConfigurator.spalierStoryCaption')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
+    ab(motif('tanzpavillon', t('showConfigurator.tanzpavillon.label'), null, v('pavilionWaltz3d', t('showConfigurator.tanzpavillon.caption3d')), v('pavilionWaltzStory', t('showConfigurator.tanzpavillon.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    ab(motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
     catalogMotif('eheringe', 'hochzeit', t, locale),
     catalogMotif('torte', 'hochzeit', t, locale),
-    // Runde 11b (große Motive): die geöffnete Pralinenschachtel hinter der Torte, ab 400 in 3D und 3D+ (Runde 11c: unter
-    // 600 zwölf Pralinen statt 18, vorher ab 600); Herzschachtel mit
-    // Fächern und vier Pralinenformen, in 3D+ steigen die Pralinen ins Deckelherz (scenes/gross/pralinen.js)
     ab(motif('pralinen', t('showConfigurator.pralinen'), null, v('pralinen3d', t('showConfigurator.pralinen3dCaption')), v('pralinenStory', t('showConfigurator.pralinenStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     motif('herz', t('showConfigurator.heart'), v('heart2d', t('showConfigurator.aHeartLightTravelsAlongItsOutline')), v('heartTunnel', t('showConfigurator.aTunnelOfHeartsLightFlowingThrough')), v('heartsStory', t('showConfigurator.cupidSArrowStrikesA3dHeartTwoHeartsOrbit'))),
-    // Runde 10b (Marc: „die Initialen sind nicht richtig im Herz drin … das nehmen, was wir sonst dynamisch über ‚Euer Text
-    // oder Logo' definieren“): Herz und Initialen über denselben Weg wie der eigene Text (scenes/text.js, Stil initials), nur 2D
     { ...motif('initialen', catalogName('initialen', locale), { build: 'textSPARK', caption: t('showConfigurator.aHeartWithYourInitials'), value: 'A & T', style: 'initials', occasion: 'hochzeit' }, null, null), flat: true },
     catalogMotif('amor', 'hochzeit', t, locale),
     catalogMotif('taube', 'hochzeit', t, locale),
-    withCatalogSpark(motif('glaeser', t('showConfigurator.sparklingGlasses'), v('flutes2d', t('showConfigurator.twoChampagneGlassesClinkLightGlidesAcrossTheGlass')), v('flutes3d', t('showConfigurator.sparklingGlassesIn3dThePearlsRise')), v('flutesStory', t('showConfigurator.theGlassesStrikeThePearlsRiseAsHeart'))), 'anstossen', 'hochzeit', t, locale),
+    withCatalogSpark(motif('glaeser', t('showConfigurator.sparklingGlasses'), v('flutes2d', t('showConfigurator.twoChampagneGlassesClinkLightGlidesAcrossTheGlass')), v('flutesStory', t('showConfigurator.theGlassesStrikeThePearlsRiseAsHeart')), v('flutesStory', t('showConfigurator.theGlassesStrikeThePearlsRiseAsHeart'))), 'anstossen', 'hochzeit', t, locale),
+    ab(motif('weinglas', t('showConfigurator.weinglas.label'), null, v('wineGlass3d', t('showConfigurator.weinglas.caption3d')), v('wineGlassStory', t('showConfigurator.weinglas.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
+    ab(motif('phoenix', t('showConfigurator.phoenix.label'), null, v('phoenix3d', t('showConfigurator.phoenix.caption3d')), v('phoenixStory', t('showConfigurator.phoenix.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
     catalogMotif('schleife', 'hochzeit', t, locale),
     catalogMotif('blueten', 'hochzeit', t, locale),
     catalogMotif('blume', 'hochzeit', t, locale),
@@ -417,29 +373,22 @@ return  [
     catalogMotif('lotusblume', 'hochzeit', t, locale),
     catalogMotif('unendlich', 'hochzeit', t, locale),
     catalogMotif('moebius', 'hochzeit', t, locale),
-    zugabe(catalogMotif('glocke', 'hochzeit', t, locale)), // Runde 10: Zugaben ab 3D 250 (Hochzeitsglocken, Sekt)
+    withCatalogSpark(motif('falter', t('showConfigurator.butterfly'), v('butterfly2d', t('showConfigurator.aButterflyTheWingsShimmering')), v('butterfly3d', t('showConfigurator.aButterflyIn3dStrikesWithItsWings')), v('butterflyStory', t('showConfigurator.a3dButterflyLandsOnAFlowerTheFlowerBecomes')), S1), 'schmetterling', 'hochzeit', t, locale),
+    zugabe(catalogMotif('glocke', 'hochzeit', t, locale)),
     zugabe(catalogMotif('sektflasche', 'hochzeit', t, locale)),
-    ab(withCatalogSpark(motif('falter', t('showConfigurator.butterfly'), v('butterfly2d', t('showConfigurator.aButterflyTheWingsShimmering')), v('butterfly3d', t('showConfigurator.aButterflyIn3dStrikesWithItsWings')), v('butterflyStory', t('showConfigurator.a3dButterflyLandsOnAFlowerTheFlowerBecomes')), S1), 'schmetterling', 'hochzeit', t, locale), { ODYSSEY: 400 }), // Runde 10: Falter und Lotus schalten 3D+ 400 frei
-    ab(motif('lotus', t('showConfigurator.lotusFlowers'), null, v('lotus3d', t('showConfigurator.twoLotusFlowersIn3dRotateIntoEachOther')), v('lotusStory', t('showConfigurator.twoBudsBloomRotateIntoEachOtherAndBecomeA')), H1), { ODYSSEY: 400 }),
+    ab(motif('lotus', t('showConfigurator.lotusFlowers'), null, v('lotus3d', t('showConfigurator.twoLotusFlowersIn3dRotateIntoEachOther')), v('lotusStory', t('showConfigurator.twoBudsBloomRotateIntoEachOtherAndBecomeA')), H1), { HORIZON: 400, ODYSSEY: 400 }),
   ] },
   { id: 'kultur', motifs: [
-    // Runde 9: die Harfe (Licht zupft die Saiten) eröffnet Kultur, das Buch folgt
-    motif('noten', t('packageDetails.music'), v('notes2d', t('showConfigurator.twoNotesWeighInTime')), v('harpHorizon', t('showConfigurator.aHarpLightPlucksTheStringsNotesRise')), v('harpStory', t('showConfigurator.theStringsSoundNTheNotesFlyNOfThem'))),
-    // Runde 11b (große Motive, FSK-090): Orgel als Steigerung der Harfe, direkt dahinter, 3D und 3D+ ab 500 (Runde 11c, vorher 600); in 3D+ werden
-    // die Notenlinien zu Pfeifen, der Notenschlüssel zum Gehäuse und die fünf Noten zu den Kränzen der Türme (gleiche Teile)
-    ab(motif('orgel', t('showConfigurator.organ'), null, v('organ3d', t('showConfigurator.organ3dCaption')), v('organStory', t('showConfigurator.organStoryCaption')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }), // scenes/gross/orgel.js
-    // Runde 11b (FSK-029): Schallfeld zwischen zwei Lautsprechern ab 600 (Runde 11c, vorher 900), nach der Orgel; dieselbe Fassung auch im Stadtfest
-    ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }), // scenes/gross/schallfeld.js
-    // 02.12.2026 (Marc: die Lautstärke-Animation mit den Balken, Katalog Nr. 219), hinter Harfe, Orgel und Schallfeld: Equalizer aus Licht (scenes/equalizer.js)
+    motif('noten', t('packageDetails.music'), v('notes2d', t('showConfigurator.twoNotesWeighInTime')), v('harpStory', t('showConfigurator.theStringsSoundNTheNotesFlyNOfThem')), v('harpStory', t('showConfigurator.theStringsSoundNTheNotesFlyNOfThem'))),
+    ab(motif('orgel', t('showConfigurator.organ'), null, v('organ3d', t('showConfigurator.organ3dCaption')), v('organStory', t('showConfigurator.organStoryCaption')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
+    ab(motif('bassgitarre', t('showConfigurator.bassgitarre.label'), null, v('bassGuitar3d', t('showConfigurator.bassgitarre.caption3d')), v('bassGuitarStory', t('showConfigurator.bassgitarre.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
+    ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
     motif('equalizer', t('showConfigurator.showclip.equalizer'), v('equalizer2d', t('showConfigurator.showclip.equalizer2d')), v('equalizer3d', t('showConfigurator.showclip.equalizer3d')), v('equalizerStory', t('showConfigurator.showclip.equalizerStory'))),
-    motif('buch', t('showConfigurator.book'), v('book2d', t('showConfigurator.anOpenBookLightFlipsThePages')), v('book3d', t('showConfigurator.theBookOpensIn3dOnePageTurns')), v('bookStory', t('showConfigurator.theBookOpensAPenWritesTheLinesRise'))),
-    motif('vorhang', t('showConfigurator.curtain'), v('curtain', t('showConfigurator.theCurtainMovesInTheAirDraft')), v('curtainStar', t('showConfigurator.curtainOnA3dStarIsReleased')), v('curtainStory', t('showConfigurator.curtainOnGoldRainFallsAStarRises'))),
-    // 02.12.2026 (Marc: die Drohnenshow-Szene geht stark Richtung LED-Display, „mit Helligkeit viel mehr arbeiten“): Lichtbilder
-    // aus der Frühlingsshow, in 3D und 3D+ ab 300; das Raster steht, das Bild entsteht aus Licht und Farbe
+    motif('buch', t('showConfigurator.book'), v('book2d', t('showConfigurator.anOpenBookLightFlipsThePages')), v('bookStory', t('showConfigurator.theBookOpensAPenWritesTheLinesRise')), v('bookStory', t('showConfigurator.theBookOpensAPenWritesTheLinesRise'))),
+    motif('vorhang', t('showConfigurator.curtain'), v('curtain', t('showConfigurator.theCurtainMovesInTheAirDraft')), v('curtainStory', t('showConfigurator.curtainOnGoldRainFallsAStarRises')), v('curtainStory', t('showConfigurator.curtainOnGoldRainFallsAStarRises'))),
     showClip('ledwand', t('showConfigurator.showclip.ledWall'), t('showConfigurator.showclip.ledWallCaption'), 'fs-led-wand', 300),
     showClip('tigeraugen', t('showConfigurator.showclip.tiger'), t('showConfigurator.showclip.tigerCaption'), 'fs-tigeraugen', 300),
-    showClip('portraets', t('showConfigurator.showclip.portraits'), t('showConfigurator.showclip.portraitsCaption'), 'fs-portraet-blitz+fs-portraet-bart', 300, { horizon: 'swing,sweep', odyssey: 'turn,sweep' }), // Runde 4 (Marc: „zu lange … sehr statisch … der Schwenk ruhig schon bei 3D … mehr von der Helligkeit“): je 6 s, Schwenk und Lichtlauf
-    // Runde 11b (große Motive, FSK-089): Töpferscheibe, 3D und 3D+ ab 300 (Runde 11c: vorher 500; scenes/gross/toepferscheibe.js)
+    showClip('portraets', t('showConfigurator.showclip.portraits'), t('showConfigurator.showclip.portraitsCaption'), 'fs-portraet-blitz+fs-portraet-bart', 300, { horizon: 'swing,sweep', odyssey: 'turn,sweep' }),
     ab(motif('toepferscheibe', t('showConfigurator.potteryWheel'), null, v('potteryWheel3d', t('showConfigurator.potteryWheel3dCaption')), v('potteryWheelStory', t('showConfigurator.potteryWheelStoryCaption')), ['HORIZON', 0]), { HORIZON: 300, ODYSSEY: 300 }),
     catalogMotif('taube', 'kultur', t, locale),
     withShowClip(catalogMotif('galaxie', 'kultur', t, locale), 'fs-galaxie'),
@@ -448,22 +397,24 @@ return  [
     catalogMotif('heldin', 'kultur', t, locale),
     catalogMotif('sonne', 'kultur', t, locale),
     catalogMotif('peace', 'kultur', t, locale),
-    // Halloween (sechs Halloween-Events in FlyingStars' Showliste) hat keinen eigenen Anlass; vorerst bei Kultur
     catalogMotif('fledermaeuse', 'kultur', t, locale),
     catalogMotif('hexenkessel', 'kultur', t, locale),
-    motif('maske', t('showConfigurator.masks'), v('masks', t('showConfigurator.theatreMasksComedyAndTragedyWeighThemselves')), v('masks3d', t('showConfigurator.theMasksIn3d')), v('maskStory', t('showConfigurator.comedyAndTragedyJoinToFormTheTheatreSymbol'))), // Runde 10: 2D ab 100 (Kontaktbogen)
-    ab(catalogMotif('welle', 'kultur', t, locale), { SPARK: 200 }), // Runde 10: in 2D mit dem Hexenkessel ab 200 (je Stufe mindestens zwei)
+    motif('maske', t('showConfigurator.masks'), v('masks', t('showConfigurator.theatreMasksComedyAndTragedyWeighThemselves')), v('maskStory', t('showConfigurator.comedyAndTragedyJoinToFormTheTheatreSymbol')), v('maskStory', t('showConfigurator.comedyAndTragedyJoinToFormTheTheatreSymbol'))),
+    ab(catalogMotif('welle', 'kultur', t, locale), { SPARK: 200 }),
     catalogMotif('kugel', 'kultur', t, locale),
     catalogMotif('pyramide', 'kultur', t, locale),
-    zugabe(catalogMotif('stern', 'kultur', t, locale)), // Runde 10: Zugaben ab 3D 250 (Star der Bühne, Premiere)
+    zugabe(catalogMotif('stern', 'kultur', t, locale)),
     zugabe(catalogMotif('anstossen', 'kultur', t, locale)),
-    // die Tänzerin dreht sich erst als Körper (HORIZON 250); dancer2d bleibt ungespielt
-    ab(motif('tanz', t('showConfigurator.dance'), v('dancer2d', t('showConfigurator.aDancerHerRockSwings')), v('dancer3d', t('showConfigurator.theDancerTurnsIn3dTheRockFlies')), v('dancerStory', t('showConfigurator.theDancerTurnsTheSkirtBecomesTheFlowerTheFlower')), H1), { ODYSSEY: 400 }), // Runde 10: mit den Bokkenrijders
-    // 02.12.2026 (Marc: Motive aus der Bokkenrijders-Show für 600er-Shows im Bereich Kultur): Originalspuren, ab 600
+    motif('tanz', t('showConfigurator.dance'), v('dancer2d', t('showConfigurator.aDancerHerRockSwings')), v('dancer3d', t('showConfigurator.theDancerTurnsIn3dTheRockFlies')), v('dancerStory', t('showConfigurator.theDancerTurnsTheSkirtBecomesTheFlowerTheFlower')), H1),
     showClip('reiter', t('showConfigurator.showclip.rider'), t('showConfigurator.showclip.riderCaption'), 'bk-reiter', 600),
     showClip('flammen', t('showConfigurator.showclip.flames'), t('showConfigurator.showclip.flamesCaption'), 'bk-flammen', 600),
     showClip('mondsichel', t('showConfigurator.showclip.moon'), t('showConfigurator.showclip.moonCaption'), 'bk-mond', 600),
-    ab(motif('teufel', 'Bokkenrijders', null, v('showclip:bk-teufel', t('showScenes.theDevilFromOurBokkenrijdersShow')), v('bokkenrijdersStory', t('showConfigurator.bokkenrijdersStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 400 }), // Runde 16: Maske ↔ Totenkopf mit Zylinder (scenes/bokkenrijders.js); devilStory bleibt als Baustein
+    showClip('totenkopf', t('showConfigurator.showclip.skull'), t('showConfigurator.showclip.skullCaption'), 'bk-totenkopf', 600),
+    ab(motif('teufel', 'Bokkenrijders', null, v('showclip:bk-teufel', t('showScenes.theDevilFromOurBokkenrijdersShow')), v('bokkenrijdersStory', t('showConfigurator.bokkenrijdersStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    ab(motif('phoenix', t('showConfigurator.phoenix.label'), null, v('phoenix3d', t('showConfigurator.phoenix.caption3d')), v('phoenixStory', t('showConfigurator.phoenix.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    ab(motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
   ] },
 // 12.12.2026 (Marc: gleiche Dinge gleich benennen): Abfolgen mit genau einem Gegenstück tragen den Namen dieses Anlasses
 // aus occasions.json (wie Startseite und Formular); nur die Themen quer über die Anlässe (CONFIGURATOR_OWN_LABEL) eigene.
@@ -498,17 +449,13 @@ const EIGENE_3DPLUS_SZENE = {
 };
 function byStufe(m, t) {
   const stufe = stufeOf(m), tiers = { ...m.tiers };
-  if (stufe === '3D+') delete tiers.HORIZON;
-  else if (!stufe && 'flat' in m) { delete tiers.HORIZON; delete tiers.ODYSSEY; }
+  // 12.12.2026 (Marc): Ohne 3D/3D+-Trennung im Konfigurator spielen auch Figuren, Tiere, Fahrzeuge und Szenen (Stufe '3D+')
+  // schon ab 200 Drohnen in HORIZON; nur flache Katalogmotive ohne 3D-Fassung bleiben ausschließlich in 2D (SPARK).
+  if (!stufe && 'flat' in m) { delete tiers.HORIZON; delete tiers.ODYSSEY; }
   const left = PACKAGE_ORDER.filter((p) => tiers[p]);
   if (!left.length) return [];
-  const scene = stufe === '3D+' && EIGENE_3DPLUS_SZENE[m.id] && m.tiers.HORIZON && tiers.ODYSSEY
-    ? [{ id: `${m.id}-szene`, of: m.id, label: t(EIGENE_3DPLUS_SZENE[m.id]), stufe, tiers: { ODYSSEY: { ...m.tiers.HORIZON, minDrones: tiers.ODYSSEY.minDrones } }, minDrones: tiers.ODYSSEY.minDrones }]
-    : [];
-  // (flat ordnete flache Katalogformationen in 3D hinter die Körper, buildSequence; ohne 3D-Fassung spielen sie dort jetzt
-  // gar nicht mehr, alle übrigen sind echte Körper und laufen in der Reihenfolge der Liste)
   const flat = 'flat' in m ? { flat: !stufe } : {};
-  return [...scene, { ...m, ...flat, tiers, stufe: stufe ?? null, minDrones: Math.min(...left.map((p) => tiers[p].minDrones ?? 0)) }];
+  return [{ ...m, ...flat, tiers, stufe: stufe ?? null, minDrones: Math.min(...left.map((p) => tiers[p].minDrones ?? 0)) }];
 }
 
 /**

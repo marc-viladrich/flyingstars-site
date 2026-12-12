@@ -62,11 +62,12 @@ function money(int $amount, string $locale): string
 }
 
 /** fromPrice(drones) aus src/content/price-model.mjs (Design-Stufe Freie Hand): Listenpreis abzüglich des höchstmöglichen
- *  Rabatts, abgerundet auf volle `rounding` €. Ganzzahlig wie in JavaScript; Wächter: scripts/contact-php.test.mjs. */
+ *  Rabatts, abgerundet auf volle `rounding` €. Ab `min` linear ohne Obergrenze (Großanfragen über `max` rechnen weiter).
+ *  Ganzzahlig wie in JavaScript; Wächter: scripts/contact-php.test.mjs. */
 function from_price(int $drones): int
 {
     $p = data()['price'];
-    $n = min($p['max'], max($p['min'], $drones));
+    $n = max($p['min'], $drones);
     $list = $p['base'] + ($n - $p['baseDrones']) * $p['perDrone'];
     return intdiv($list * (100 - $p['maxDiscount']), 100 * $p['rounding']) * $p['rounding'];
 }

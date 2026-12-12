@@ -1,4 +1,4 @@
-// Anfrageformular nach dem Preismodell 2027 (12.12.2026): nur noch die Drohnenzahl (erstes Feld, Platzhalter 200) mit dem
+// Anfrageformular nach dem Preismodell 2027 (12.12.2026): nur noch die Drohnenzahl (letztes Feld der Show, Platzhalter 200) mit dem
 // Ab-Preis daneben, dieselbe Rechnung wie Konfigurator und Preisseite. Art der Show gibt es nicht mehr; alte Formulare und
 // Links mit art/paket kommen weiter an. node --experimental-strip-types --test src/scripts/contact-show.test.mjs
 import { test } from 'node:test';
@@ -9,17 +9,27 @@ import { SHOW_EXTRAS } from '../content/show-extras.mjs';
 import { ORB_SHAPES, orbView } from './orb-shapes.js';
 import { getPackageDetails } from '../content/package-details.ts';
 import { createTranslator } from '../i18n/ui.mjs';
-import { EXTRA_IDS, parseInquiry } from '../content/inquiry.mjs';
+import { EXTRA_IDS, EXTRA_AMOUNTS, INDOOR_FROM, INQUIRY_LIMITS, inquiryEstimate, parseInquiry } from '../content/inquiry.mjs';
+import { PRICE_MODEL } from '../content/price-model.mjs';
+import { teamMail, isLargeLead } from '../server/contact-mails.mjs';
 import { DRONES_MIN, DRONES_MAX, DRONES_START, fromPrice, discountsFor } from '../content/price-model.mjs';
 import { startingPrice } from '../lib/price.mjs';
 import { contactPost } from '../../functions/api/contact.ts';
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('Formular: Drohnenzahl als erstes Feld mit Platzhalter 200 und Ab-Preis daneben, keine Art der Show mehr', () => {
+// Marc, 12.12.2026: Anlass, Ort, Datum, dann die Drohnenzahl als letztes Feld der Show, direkt darunter die Extras. Kein
+// Budgetfeld (die Drohnenzahl sagt es schon), keine Obergrenze.
+test('Formular: Anlass, Ort/Datum, Drohnenzahl, Extras, Logo; Ab-Preis neben der Zahl, kein Budget, keine Art der Show', () => {
   const astro = source('../components/sections/ContactForm.astro');
   const step1 = astro.slice(astro.indexOf('<fieldset class="step" data-step>'), astro.indexOf('</fieldset>'));
-  assert.ok(step1.indexOf('name="drohnen"') < step1.indexOf('name="anlass"'), 'Drohnenzahl vor dem Anlass');
+  const order = ['name="anlass"', 'name="ort"', 'name="datum"', 'name="drohnen"', 'data-show-extras', 'data-logo-inquiry', 'data-next'].map((m) => step1.indexOf(m));
+  assert.ok(order.every((i) => i >= 0), JSON.stringify(order));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'Reihenfolge im ersten Schritt');
+  assert.doesNotMatch(astro, /name="budget"|f-budget/, 'kein Budgetfeld');
+  const drones = step1.slice(step1.indexOf('<input id="f-drohnen"'), step1.indexOf('/>', step1.indexOf('<input id="f-drohnen"')));
+  assert.match(drones, /min=\{DRONES_MIN\}/);
+  assert.doesNotMatch(drones, /\bmax=/, 'keine Obergrenze am Feld');
   assert.match(step1, /placeholder=\{String\(DRONES_START\)\}/);
   assert.match(step1, /data-drones-price>\{startingPrice\(fromPrice\(DRONES_START\), locale\)\}/, 'Ab-Preis ohne JavaScript für den Platzhalter');
   assert.doesNotMatch(astro, /name="art"|show-art|art-points|show-more/);
@@ -27,14 +37,52 @@ test('Formular: Drohnenzahl als erstes Feld mit Platzhalter 200 und Ab-Preis dan
   assert.equal(startingPrice(fromPrice(DRONES_START), 'de'), 'ab 13.400 €');
   // dieselbe Funktion wie Konfigurator und Teaser: keine eigene Preisrechnung im Formular
   const script = source('./contact.ts');
-  assert.match(script, /fromPrice\(/);
-  assert.doesNotMatch(script, /showBudget|artMin|commitDrones|\[name=art\]/);
+  assert.match(script, /inquiryEstimate\(/);
+  assert.doesNotMatch(script, /showBudget|artMin|commitDrones|\[name=art\]|\[name=budget\]|budgetInput/);
+  // Zahl tippen, Pfeiltasten und Konfigurator: nie auf DRONES_MAX kappen
+  assert.doesNotMatch(script, /Math\.min\(DRONES_MAX/);
+  assert.match(script, /counter\(priceEl/, 'Ab-Preis zählt wie im Logo-Konfigurator');
+  assert.match(script, /flyingstars:drones-change/, 'Konfigurator auf derselben Seite synchronisiert die Zahl');
+  assert.match(script, /contactform\.dronesLargeShow/);
 });
 
-test('Ab-Preis wächst mit der Drohnenzahl und bleibt in 100–1.000', () => {
-  for (let n = DRONES_MIN; n < DRONES_MAX; n += 10) assert.ok(fromPrice(n + 10) > fromPrice(n), `${n}`);
+test('Ab-Preis wächst mit der Drohnenzahl, ab 100, ohne Obergrenze (Großanfragen rechnen linear weiter)', () => {
+  for (let n = DRONES_MIN; n < 3000; n += 10) assert.ok(fromPrice(n + 10) > fromPrice(n), `${n}`);
   assert.equal(fromPrice(50), fromPrice(DRONES_MIN));
-  assert.equal(fromPrice(5000), fromPrice(DRONES_MAX));
+  assert.equal(DRONES_MAX, 1500);
+  assert.ok(fromPrice(2500) > fromPrice(DRONES_MAX));
+  assert.equal(fromPrice(2500), Math.floor((PRICE_MODEL.base.price + (2500 - PRICE_MODEL.base.drones) * PRICE_MODEL.perDrone) * 0.85 / 50) * 50);
+});
+
+test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Untergrenze', () => {
+  assert.deepEqual(EXTRA_AMOUNTS, { film: SHOW_EXTRAS.film.price.amount, schweiz: SHOW_EXTRAS.schweiz.price.amount, feedback: PRICE_MODEL.extras.feedback, behoerden: PRICE_MODEL.extras.grundstueck.price, kontrollzone: PRICE_MODEL.extras.luftfahrt.price });
+  assert.deepEqual(inquiryEstimate(200), { amount: fromPrice(200), priced: [] });
+  assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'] });
+  assert.equal(inquiryEstimate(300, ['schweiz', 'feedback', 'behoerden', 'kontrollzone']).amount, fromPrice(300) + 1900 + PRICE_MODEL.extras.feedback + PRICE_MODEL.extras.grundstueck.price + PRICE_MODEL.extras.luftfahrt.price);
+  assert.deepEqual(inquiryEstimate(100, ['indoor']), { amount: INDOOR_FROM, priced: ['indoor'] });
+  assert.equal(inquiryEstimate(2500, ['indoor']).amount, fromPrice(2500));
+  for (const locale of ['de', 'en', 'nl']) assert.match(createTranslator(locale)('contactform.extrasNote', { extras: 'X' }), /X/, locale);
+});
+
+test('Großanfrage: über DRONES_MAX bleibt die Zahl, die Team-Mail kennzeichnet sie in Betreff, Kopf und Kasten', () => {
+  assert.ok(INQUIRY_LIMITS.dronesMax >= 99999, 'nur Schutz gegen Unsinn, keine fachliche Grenze');
+  assert.deepEqual([1500, 1501, 2500, '2500', '', undefined].map(isLargeLead), [false, true, true, true, false, false]);
+  assert.equal(parseInquiry('drohnen=2500').drohnen, 2500);
+  const base = { name: 'Anna', email: 'a@example.test', occasion: 'Unternehmen', drones: '2500', from: '167.850 €', locale: 'de', receivedAt: new Date('2026-12-12T10:00:00Z') };
+  const large = teamMail(base);
+  assert.match(large.subject, /^\[Großanfrage\] Neue Anfrage/);
+  assert.match(large.text, /^\[Großanfrage\] /);
+  assert.match(large.text, /Show: 2500 Drohnen · ab 167\.850 €/, 'Zahl sauber im Feld');
+  assert.match(large.html, /Großanfrage/);
+  assert.match(teamMail({ ...base, source: { answer: 'LinkedIn' } }).subject, /^Re: \[Großanfrage\] Neue Anfrage/);
+  const normal = teamMail({ ...base, drones: '1500' });
+  assert.doesNotMatch(normal.subject + normal.text + normal.html, /Großanfrage/);
+  for (const locale of ['de', 'en', 'nl']) {
+    const t = createTranslator(locale);
+    assert.match(t('contactform.dronesLargeShow', { n: '2.500' }), /2\.500/, locale);
+    assert.match(t('contactform.dronesRange', { min: '100' }), /100/, locale);
+    assert.ok(t('contactMail.largeLeadBadge'), locale);
+  }
 });
 
 const env = { SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'u', SMTP_PASS: 'p', CONTACT_FROM: 'form@example.test', CONTACT_TO: 'inbox@example.test', SITE_NAME: 'FlyingStars' };
@@ -45,7 +93,7 @@ const post = async (values) => {
   return { response, mails };
 };
 
-test('Endpoint: jede Drohnenzahl 100–1.000 ohne Mindestzahl je Art; Teammail nennt Drohnenzahl und Ab-Preis', async () => {
+test('Endpoint: jede Drohnenzahl ab 100 ohne Obergrenze und ohne Mindestzahl je Art; Teammail nennt Drohnenzahl und Ab-Preis', async () => {
   for (const [values, show] of [
     [{ drohnen: '100' }, '100 Drohnen · ab 6.700 €'],
     [{ drohnen: '' }, '200 Drohnen (Richtwert) · ab 13.400 €'],
@@ -59,14 +107,21 @@ test('Endpoint: jede Drohnenzahl 100–1.000 ohne Mindestzahl je Art; Teammail n
     assert.ok(mails[0].text.includes(show) || mails[0].html.includes(show), `${JSON.stringify(values)}: ${show}`);
   }
   assert.equal((await post({ drohnen: '99' })).response.status, 400);
-  assert.equal((await post({ drohnen: '1001' })).response.status, 400);
+  // Großanfrage: angenommen, Ab-Preis linear, Team-Mail gekennzeichnet, Bestätigung ohne Kennzeichen
+  const big = await post({ drohnen: '2500' });
+  assert.equal(big.response.status, 200);
+  assert.match(big.mails[0].subject, /^\[Großanfrage\] /);
+  assert.ok(big.mails[0].text.includes(`2500 Drohnen · ab ${startingPrice(fromPrice(2500), 'de').slice(3)}`));
+  assert.doesNotMatch(big.mails[1].subject, /Großanfrage/);
+  assert.equal((await post({ drohnen: String(INQUIRY_LIMITS.dronesMax + 1) })).response.status, 400);
+  // ein altes Formular aus dem Cache schickt noch ein Budget: kein 400
+  assert.equal((await post({ drohnen: '300', budget: 'ca. 25.000 €' })).response.status, 200);
 });
 
-test('Hinweise am Feld: unter 100 angehoben, über 1.000 gekappt, kurz und in allen Sprachen', () => {
+test('Hinweise am Feld: unter 100 angehoben, kurz und in allen Sprachen', () => {
   for (const locale of ['de', 'en', 'nl']) {
     const t = createTranslator(locale);
     assert.match(t('contactform.dronesMin', { n: 100 }), /100/, locale);
-    assert.match(t('contactform.dronesMax', { n: 1000 }), /1000/, locale);
     assert.ok(t('contactform.dronesQuestion').endsWith('?'), locale);
   }
   assert.equal(createTranslator('de')('contactform.dronesQuestion'), 'Wie viele Drohnen möchtet ihr?');

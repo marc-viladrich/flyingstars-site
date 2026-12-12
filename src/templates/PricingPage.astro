@@ -5,10 +5,11 @@ import Base from '../layouts/Base.astro';
 import {startingPrice} from '../lib/price.mjs';
 import { forPath } from '../i18n/server';
 const { t, locale } = forPath(Astro.url.pathname);
-// Preismodell 2027 (12.12.2026, Flos Preisentwurf): unter dem Konfigurator und dem Preisversprechen erklärt die Seite den
-// Preis in drei Schritten: wie er sich zusammensetzt (PriceFormula), die drei Design-Stufen als Karten (DesignTiers, an der
-// Stelle der früheren Pakete, Anker #pakete bleibt) und Beispielpreise mit Rabatten (PriceExamples). Alle Zahlen aus
-// src/content/price-model.json.
+// Preismodell 2027 (12.12.2026, Flos Preisentwurf; Marcs Rückmeldung vom selben Tag): unter dem Konfigurator und dem
+// Preisversprechen steht EINE Preis-Section „Was kostet eure Show?“ (PriceExamples): die Formel als Gleichung, darunter die
+// Preistabelle mit Design-Mitsprache und „Wann soll die Show sein?“ zum Anklicken. Die Karten der Design-Stufen samt
+// Feedbackschleifen-Tabelle (DesignTiers) sind entfallen; die Anker #preis, #pakete und #beispielpreise landen alle in der
+// neuen Section. Alle Zahlen aus src/content/price-model.json.
 // Vorher: Preisseite nach Moritz' Preistext (17.11.2026, mit Marc abgestimmt): Abschnittsfolge, Überschriften und Wortlaut von
 // Moritz, durchgehend in Ihr-Form; das Layout je Abschnitt aus den Bestandskomponenten (docs/DESIGN.md, „Neue Texte in
 // bestehende Komponenten“). Der Konfigurator ist der Hauptabschnitt direkt nach dem Kopf, ohne Paketwahl. Die drei Pakete
@@ -25,15 +26,14 @@ import ShowConfigurator from '../components/configurator/ShowConfigurator.astro'
 import Extras from '../components/pricing/Extras.astro';
 import Included from '../components/pricing/Included.astro';
 import CtaBox from '../components/CtaBox.astro';
-import PriceFormula from '../components/pricing/PriceFormula.astro';
-import DesignTiers from '../components/pricing/DesignTiers.astro';
 import PriceExamples from '../components/pricing/PriceExamples.astro';
 import { durationValues } from '../content/show-duration.mjs';
 import { PRICE_MODEL, fromPrice } from '../content/price-model.mjs';
 import { percent } from '../content/offer-core.mjs';
 import { money } from '../lib/price.mjs';
-const pct = (n: number) => percent(n, locale);
-const { early, winter, weekday, max } = PRICE_MODEL.discounts;
+// geschütztes Leerzeichen: „10 %“ bricht nie zwischen Zahl und Prozentzeichen um (Preisversprechen in drei Spalten)
+const pct = (n: number) => percent(n, locale).replace(' ', '\u00a0');
+const { max } = PRICE_MODEL.discounts;
 const startFrom = startingPrice(fromPrice(PRICE_MODEL.base.drones), locale);
 const d = durationValues();
 const included = [
@@ -54,7 +54,7 @@ const facts = [
 // Einleitung bleibt bei drei Zeilen (1280 px): Preis je weitere Drohne und Ab-Preis stehen in den Eckdaten daneben; sonst
 // rutscht die Bühne auf Laptops (1280 × 720) unter den Fensterrand
 const heroText = t('preise.heroText', { base: money(PRICE_MODEL.base.price, locale) });
-const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3', { early: pct(early.percent), winter: pct(winter.percent), weekday: pct(weekday.percent), max: pct(max) })]].map(([icon, text]) => ({ icon, text }));
+const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3', { max: pct(max) })]].map(([icon, text]) => ({ icon, text }));
 ---
 <Base title={t('preise.metaTitle')} description={t('preise.metaDescription')}>
 
@@ -74,11 +74,8 @@ const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')
     <CtaBox headline={t('preise.promiseHeadline')} items={promises} button={{ label: t('preise.promiseCta'), href: '/kontakt/?anliegen=vergleich' }} id="versprechen-h" level="h2" />
   </section>
 
-  <PriceFormula id="preis" surface="plain" />
-
-  <DesignTiers id="pakete" surface="alt" />
-
-  <PriceExamples id="beispielpreise" surface="plain" />
+  {/* Flächen ab hier im Wechsel: Preis auf Grund, Leistungen hell, Upgrades auf Grund, Anfrage hell, FAQ auf Grund */}
+  <PriceExamples id="preis" surface="plain" />
 
   <Included
     kicker={t('preise.incKicker')}

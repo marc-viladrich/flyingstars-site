@@ -6,7 +6,7 @@ import {CONTACT} from '../people';
 import SectionHead from '../SectionHead.astro';
 import { forPath } from '../../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
-import { DRONES_MIN, DRONES_MAX, DRONES_START, fromPrice } from '../../content/price-model.mjs';
+import { DRONES_MIN, DRONES_START, fromPrice } from '../../content/price-model.mjs';
 import { startingPrice } from '../../lib/price.mjs';
 import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
 import { getPackageDetails } from '../../content/package-details';
@@ -26,9 +26,9 @@ const occasions = formOccasions(forPath(Astro.url.pathname).locale);
 // Auf einer Anlass-Seite (Ziel in src/content/occasions.json) ist ihr Anlass schon im HTML gewählt, also auch ohne JS.
 // Ein ?anlass=… in der Adresse (Fallstudie, Startseiten-Karte, Konfigurator) gewinnt, das setzt src/scripts/contact.ts.
 const pageOccasion = occasionForPath(Astro.url.pathname, forPath(Astro.url.pathname).locale);
-// Preismodell 2027 (12.12.2026): statt Art der Show nur noch die Drohnenzahl, immer sichtbar und als erstes Feld. Daneben
+// Preismodell 2027 (12.12.2026): statt Art der Show nur noch die Drohnenzahl, als letztes Feld der Show vor den Extras. Daneben
 // steht der Ab-Preis zur Zahl (ohne JavaScript für den Platzhalter 200), src/scripts/contact.ts rechnet ihn beim Tippen mit
-// derselben Funktion wie Konfigurator und Preisseite (price-model.mjs). Budget bleibt freiwillig.
+// derselben Funktion wie Konfigurator und Preisseite (price-model.mjs) und zählt die Extras mit festem Betrag dazu.
 const locale = forPath(Astro.url.pathname).locale;
 const numberTag = localeFormat(locale);
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
@@ -48,22 +48,6 @@ const numberTag = localeFormat(locale);
       <p class="sr-only" data-step-label aria-live="polite"></p>
       <fieldset class="step" data-step>
         <legend class="sr-only">{t('contactform.step1Of2YourShow')}</legend>
-        <div class="row2 show-size">
-          <div class="field">
-            <label class="lbl" for="f-drohnen">{t('contactform.dronesQuestion')}</label>
-            <div class="drones-row">
-              <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} max={DRONES_MAX} step="1" placeholder={String(DRONES_START)} aria-describedby="f-drohnen-price f-drohnen-hint f-drohnen-note" data-msg={t('contactform.dronesRange', { min: formatNumber(DRONES_MIN, numberTag), max: formatNumber(DRONES_MAX, numberTag) })} />
-              <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b></p>
-            </div>
-            <span class="hint" id="f-drohnen-hint">{t('showconfigurator.priceNote')}</span>
-            <span class="hint note" id="f-drohnen-note" aria-live="polite"></span>
-            <span class="err" data-err-for="drohnen" role="alert"></span>
-          </div>
-          <div class="field">
-            <label class="lbl" for="f-budget">{t('contactform.budget')} <em>{t('contactform.optional')}</em></label>
-            <input id="f-budget" name="budget" type="text" maxlength={INQUIRY_LIMITS.extra} />
-          </div>
-        </div>
         <div class="field">
           <span class="lbl" id="occasion-label">{t('contactform.whatSTheOccasion')}</span>
           <div aria-labelledby="occasion-label" class="chips" role="radiogroup">
@@ -86,13 +70,27 @@ const numberTag = localeFormat(locale);
             <span class="err" data-err-for="datum" role="alert"></span>
           </div>
         </div>
-        {/* Extras eigener Block, eingeklappt hinter einem Knopf; offen, wenn die Preisseite welche vorbelegt hat */}
+        {/* Marc, 12.12.2026: die Drohnenzahl ist das letzte Feld der Show, darunter direkt die Extras, beide bestimmen den
+             Ab-Preis daneben. Kein Budgetfeld mehr (die Drohnenzahl sagt es schon) und keine Obergrenze: eine Großshow ist ein
+             Lead, den die Pipeline aus der Zahl liest, nicht aus einem Satz in der Nachricht. */}
+        <div class="field show-size">
+          <label class="lbl" for="f-drohnen">{t('contactform.dronesQuestion')}</label>
+          <div class="drones-row">
+            <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} step="1" placeholder={String(DRONES_START)} aria-describedby="f-drohnen-price f-drohnen-hint f-drohnen-note" data-msg={t('contactform.dronesRange', { min: formatNumber(DRONES_MIN, numberTag) })} />
+            <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-extras" data-drones-extras></span></p>
+          </div>
+          <span class="hint" id="f-drohnen-hint">{t('showconfigurator.priceNote')}</span>
+          <span class="hint note" id="f-drohnen-note" aria-live="polite"></span>
+          <span class="err" data-err-for="drohnen" role="alert"></span>
+        </div>
+        {/* Extras direkt unter der Drohnenzahl, eingeklappt hinter einem Knopf; offen, wenn die Preisseite welche vorbelegt hat.
+             Extras mit festem Betrag (show-extras.json, price-model.json) rechnet contact.ts in den Ab-Preis ein. */}
         <div class="show-extras" data-show-extras>
           <button class="opt-chip" type="button" data-extras-add aria-controls="extras-field" aria-expanded="false" hidden><span aria-hidden="true">+</span> {t('contactform.addExtras')}</button>
           <div class="field extras-field" id="extras-field" data-extras-field>
             <span class="lbl" id="extras-label">{t('contactform.extras')} <em>{t('contactform.optional')}</em></span>
             <div aria-labelledby="extras-label" class="chips" role="group">
-              {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} /><span>{x.short}</span></label>)}
+              {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} data-short={x.short} /><span>{x.short}</span></label>)}
             </div>
           </div>
         </div>
@@ -135,6 +133,11 @@ const numberTag = localeFormat(locale);
   const form = document.querySelector<HTMLFormElement>('#inquiry-form');
   if (form) {
     const enhance = deferredForm(form, () => import('../../scripts/contact'));
+    // Drohnenzahl des Konfigurators auf derselben Seite merken, bis contact.ts geladen ist (das übernimmt sie dann)
+    window.addEventListener('flyingstars:drones-change', (event) => {
+      const detail = (event as CustomEvent<{ drones?: number; source?: string }>).detail;
+      if (detail?.source !== 'contact-form' && Number.isFinite(Number(detail?.drones))) form.dataset.cfgDrones = String(detail!.drones);
+    });
     const load = whenNear(form, enhance);
     window.addEventListener('flyingstars:logo-inquiry', () => { void load(); });
     const start = () => { void load().catch((error: unknown) => console.warn('Form enhancement could not load', error)); };

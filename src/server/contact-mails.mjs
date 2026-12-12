@@ -14,6 +14,8 @@
 import { SPACE_GROTESK_500 } from './mail-font.mjs';
 import LOGO from './mail-logo.json' with { type: 'json' };
 import { localizedHref } from '../i18n/routing.mjs';
+import { createTranslator } from '../i18n/ui.mjs';
+import { DRONES_MAX } from '../content/price-model.mjs';
 
 const localPath = (locale, path) => localizedHref(path, locale);
 
@@ -102,6 +104,16 @@ const sourceBox = (text) => `<table role="presentation" width="100%" cellpadding
   + `<span style="font:500 12px/1 ${DISPLAY};letter-spacing:0.08em;text-transform:uppercase;color:${C.accent};">Ergänzt · Wo habt ihr von uns gehört?</span><br>`
   + `<span style="display:inline-block;margin-top:8px;">${e(text)}</span></td></tr></table>`;
 
+/** Großanfrage (Marc, 12.12.2026): mehr Drohnen als der Regler kennt (DRONES_MAX, price-model.json). Das Formular kappt
+ * nicht mehr; die Team-Mail kennzeichnet solche Anfragen in Betreff, Kopf und einem Kasten. Die Zahl selbst bleibt
+ * unverändert im Feld „Show“, damit die Pipeline sie liest. Gilt auch für die Ergänzungsmail aus signierten Daten. */
+export const LARGE_LEAD_BADGE = createTranslator('de')('contactMail.largeLeadBadge');
+export const isLargeLead = (drones) => /^\d+$/.test(String(drones ?? '')) && Number(drones) > DRONES_MAX;
+const largeBox = (drones) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0;"><tr>`
+  + `<td class="num" style="padding:14px 18px;border:1px solid ${C.accent};border-radius:6px;background:${C.surface};font:500 18px/1.4 ${DISPLAY};color:${C.text};">`
+  + `<span style="font:500 12px/1 ${DISPLAY};letter-spacing:0.08em;text-transform:uppercase;color:${C.accent};">${e(LARGE_LEAD_BADGE)}</span><br>`
+  + `<span style="display:inline-block;margin-top:8px;">${e(drones)} Drohnen</span></td></tr></table>`;
+
 /** Kopfzeile der Team-Mails: Logo links, Kennzeichnung rechts, darunter die Verlaufslinie. */
 const teamHeader = (tag) => row('32px 40px 0', `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="vertical-align:middle;">${logo()}</td>`
     + `<td align="right" style="vertical-align:middle;">${label(tag)}</td></tr></table>`)
@@ -113,14 +125,15 @@ const MAILTO_QUOTE = 900; // Zeichen der Nachricht im vorbefüllten Antworttext;
 /**
  * Benachrichtigung ans Team. `inquiry`: Angaben aus dem Formular mit deutschen Bezeichnungen.
  * { name, email, phone, company, occasion, date (ISO), dateOpen, place, drones, dronesSuggested, from (Ab-Preis, formatiert),
- *   budget, extras: [], message,
+ *   budget (nur noch aus alten Formularen), extras: [], message,
  *   attachments: [], locale, page, ref, receivedAt (Date), site }
  */
 export function teamMail(q) {
   const who = q.name;
   const when = q.date ? shortDate(q.date) : '';
   const lead = [q.occasion, when && `am ${when}`, q.place && `in ${q.place}`].filter(Boolean).join(' ');
-  const subject = (q.source ? 'Re: ' : '') + teamSubject(q.occasion, q.date);
+  const large = !q.dronesSuggested && isLargeLead(q.drones);
+  const subject = (q.source ? 'Re: ' : '') + (large ? `[${LARGE_LEAD_BADGE}] ` : '') + teamSubject(q.occasion, q.date);
   const received = receivedAt(q.receivedAt);
   // Preismodell 2027 (12.12.2026): Drohnenzahl und Ab-Preis statt Art der Show; ältere signierte Daten (Ergänzungsmail)
   // tragen noch art und einen Richtwert-Betrag, die bleiben lesbar
@@ -150,8 +163,9 @@ export function teamMail(q) {
 
   const rows = [
     teamHeader('Website-Anfrage'),
-    row('36px 40px 0', kicker(`Neue Anfrage · ${received}`) + h1(e(who))
+    row('36px 40px 0', kicker(`${large ? `${LARGE_LEAD_BADGE} · ` : ''}Neue Anfrage · ${received}`) + h1(e(who))
       + (lead ? `<p class="num" style="margin:12px 0 0;font:400 17px/1.55 ${BODY};color:${C.muted};">${keepLast(e(lead))}</p>` : '')
+      + (large ? largeBox(q.drones) : '')
       + (q.source ? sourceBox(sourceText) : '')),
     row('28px 40px 0', buttons),
     row('32px 40px 0', facts('Eckdaten', [
@@ -170,7 +184,7 @@ export function teamMail(q) {
   ].join('');
 
   const text = [
-    `Neue Anfrage über ${q.site ?? 'FlyingStars'} · ${received}`, '', who, lead, '',
+    `${large ? `[${LARGE_LEAD_BADGE}] ` : ''}Neue Anfrage über ${q.site ?? 'FlyingStars'} · ${received}`, '', who, lead, '',
     ...(q.source ? [`Ergänzt · Wo habt ihr von uns gehört? ${sourceText}`, ''] : []),
     ...[...factList, ['E-Mail', q.email], ['Telefon', q.phone], ['Sprache', language], ['Formular', pageUrl], ['Herkunft', sourceText]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
     ...(q.message ? ['', 'Nachricht:', q.message] : []),
