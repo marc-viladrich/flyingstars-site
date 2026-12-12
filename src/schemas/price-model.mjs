@@ -7,7 +7,7 @@ const percent=fieldPolicy(z.number().int().min(0).max(100), 'shared');
 export const TIER_IDS=['freie-hand','gemeinsam','detail'];
 const tierId=fieldPolicy(z.enum(TIER_IDS), 'shared');
 const tier=z.object({
- id:tierId.describe('Design-Stufe').meta({'x-afe':{readOnly:true}}),
+ id:fieldPolicy(z.enum(TIER_IDS).describe('Design-Stufe').meta({'x-afe':{readOnly:true}}), 'shared'),
  surcharge:amount.describe('Aufpreis netto'),
  feedbackLoops:fieldPolicy(z.string().min(1).max(4), 'shared').describe('Feedbackschleifen'),
  orb:fieldPolicy(z.enum(['ring','sphere','torus']), 'shared').describe('Punktfigur'),

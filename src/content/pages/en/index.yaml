@@ -1,5 +1,5 @@
 title: Book a drone show with an operator behind 150+ shows
-description: For businesses, cities & private clients in DACH & worldwide ✓ incl. VW, NFL & Umwelthilfe ✓ From €7,900 ☎︎ {{contact.phone.international}}
+description: For businesses, cities & private clients in DACH & worldwide ✓ incl. VW, NFL & Umwelthilfe ✓ From {{price.from}} ☎︎ {{contact.phone.international}}
 noindex: false
 image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg
 sections:
@@ -515,16 +515,16 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: 78af7bb2cdde092fa909c77c028232a0142eceb980d9914981a055c295fcce14
+translationSourceHash: a47eddb78c0b89a6598c33f2eae5a5b39cec1c2f8ccf5dfdd621b73d098cf38b
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 78af7bb2cdde092fa909c77c028232a0142eceb980d9914981a055c295fcce14
+  sourceFingerprint: a47eddb78c0b89a6598c33f2eae5a5b39cec1c2f8ccf5dfdd621b73d098cf38b
   fields:
     - address: /description
-      sourceFingerprint: ef1b7ff177fcfe026181b92a95cc83527c48dcc6ccafdf7af834dcdbc65f27e8
-      targetFingerprint: 4824ad36e3e9a1f81c4daae4944ea1a3058cbdce20da7da53cc5444abbbbfc7a
+      sourceFingerprint: c91ca56828664851078a4833a3564d7258698e617fcb3c310f04f0fd5b9049b3
+      targetFingerprint: 4d2465438cc6e92d7ce7f3eb7e90db86fafab140259eec3d154f97e8a0df7f28
       status: reviewed
     - address: /navLabel
       sourceFingerprint: 22307eec396a19c38587674cd8860609378bddf1fe52533189d102f8b5906997

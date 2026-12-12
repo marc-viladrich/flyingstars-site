@@ -11,7 +11,7 @@ sections:
 
       **Hosting.** De preview draait op Cloudflare Pages en een Cloudflare Pages Function. Cloudflare verwerkt bij een bezoek technische verbindingsgegevens, met name het IP-adres, en bij het versturen de formuliergegevens. Cloudflare is een Amerikaanse aanbieder; de standaarddienst garandeert geen uitsluitende verwerking binnen de EU. De rechtsgrond voor een veilige beschikbaarstelling is artikel 6, lid 1, onder f AVG, ons gerechtvaardigd belang bij het beheer en de bescherming van de website. De verwerkersovereenkomst, toepasselijke waarborgen voor doorgifte naar derde landen en feitelijke bewaartermijnen voor logs moeten vóór de livegang worden gecontroleerd en hier worden geconcretiseerd.
 
-      **Jullie aanvraag.** We gebruiken jullie gegevens om de aanvraag te behandelen en te beantwoorden en een mogelijke offerte voor te bereiden. Het formulier vraagt naar de gelegenheid, plaats of postcode, datum of open datum, naam en e-mailadres. Pakket, extra’s, telefoon, bedrijf, herkomst van de aanbeveling en bericht zijn vrijwillig. De herkomst helpt ons te begrijpen hoe jullie ons vinden; deze is niet nodig voor een offerte. Stuur geen gezondheidsgegevens of andere bijzonder gevoelige informatie.
+      **Jullie aanvraag.** We gebruiken jullie gegevens om de aanvraag te behandelen en te beantwoorden en een mogelijke offerte voor te bereiden. Het formulier vraagt naar de gelegenheid, plaats of postcode, datum of open datum, naam en e-mailadres. Aantal drones, budget, extra’s, telefoon, bedrijf, herkomst van de aanbeveling en bericht zijn vrijwillig. De herkomst helpt ons te begrijpen hoe jullie ons vinden; deze is niet nodig voor een offerte. Stuur geen gezondheidsgegevens of andere bijzonder gevoelige informatie.
 
       Voor noodzakelijke precontractuele stappen op jullie verzoek kan artikel 6, lid 1, onder b AVG van toepassing zijn. Bij algemene vragen en zakelijke contactpersonen die zelf geen contractspartij worden, dient de verwerking ons gerechtvaardigd belang bij het beantwoorden van vragen en het aangaan van zakelijke contacten volgens artikel 6, lid 1, onder f AVG. De analyse van de vrijwillige herkomstinformatie vraagt om een afzonderlijke onderbouwing. Dit formulier wordt niet gebruikt voor een nieuwsbrief.
 
@@ -43,13 +43,13 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben. Auch die EN-/NL-Fassungen brauchen eine rechtliche und sprachliche Prüfung.
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
+translationSourceHash: 64f4621eb2b2a19d2f36d56d29b24deb6d80d7b854d7b4fb74b35db24a0e2c60
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 25016f473d3edfd649f95b348324671677979543ac308ea74e21ee6237b37bcc
+  sourceFingerprint: 64f4621eb2b2a19d2f36d56d29b24deb6d80d7b854d7b4fb74b35db24a0e2c60
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -63,8 +63,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: e800717db35d5a5e829bdbe344a100b03b9226f5f281eb7813b9928cd4d01551
-      targetFingerprint: eceebd8ae07e4e910d79e1a54fe08e995c4b14719a890b78b5922c7b36aa16b7
+      sourceFingerprint: ae9a1a6d80924d4634e42f5c440d7b1455702238db4fd0f280c8c85347050d17
+      targetFingerprint: 4a3062edbc557caf65a740d837b1680f20dfea5baaa2815b79cc9bdd523c8bcd
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

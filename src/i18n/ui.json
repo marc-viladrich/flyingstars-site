@@ -4606,11 +4606,6 @@
     "en": "How much do drone shows cost? (Prices 2027)",
     "nl": "Wat kost een droneshow? (Prijzen 2027)"
   },
-  "preise.metaDescription": {
-    "de": "Baut eure Traum-Drohnenshow selbst zusammen ✓ Transparente Kosten ✓ 10 % Rabatt sichern ☎︎ {{contact.phone.international}}",
-    "en": "Build your dream drone show yourself ✓ Transparent costs ✓ Get 10% off ☎︎ {{contact.phone.international}}",
-    "nl": "Stel jullie droomdroneshow zelf samen ✓ Transparante kosten ✓ 10% korting ☎︎ {{contact.phone.international}}"
-  },
   "preise.heroKicker": {
     "de": "Kosten für Drohnenshows",
     "en": "Drone show costs",
@@ -6658,5 +6653,10 @@
     "de": "ab {price} netto zzgl. Anfahrt",
     "en": "from {price} excl. VAT, plus travel",
     "nl": "vanaf {price} excl. btw, plus reiskosten"
+  },
+  "landingprice.perDrone": {
+    "de": "+{price} je weitere Drohne, bis {max} Drohnen",
+    "en": "+{price} per additional drone, up to {max} drones",
+    "nl": "+{price} per extra drone, tot {max} drones"
   }
 }

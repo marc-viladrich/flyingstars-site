@@ -117,7 +117,7 @@ sections:
     kicker: Choreografie op maat
     headline: Zo uniek als jullie *lovestory*
     text: Een zwerm stralende lichtshowdrones tekent jullie initialen, liefdesverklaringen en insiders aan het firmament. Afgestemd op de muziek en op maat van jullie wensen.
-    href: /drohnenshow-preise/?anlass=hochzeit&paket=SPARK#konfigurator
+    href: /drohnenshow-preise/?anlass=hochzeit&drohnen=100#konfigurator
     cta: Bekijk beelden in de configurator
     loop: hochzeit
     _key: k_52056666f5076b5e0423
@@ -168,10 +168,9 @@ sections:
   - type: landingPrice
     id: preise
     kicker: Kosten
-    todo: FlyingStars muss die Paketgrenzen, Aufpreise und Leistungen für den Relaunch bestätigen; die endgültige Preisstruktur für 2027 ist noch offen.
     headline: Stel *jullie show* samen
-    text: Onze droneshows beginnen bij € 7.900 (excl. btw) plus reiskosten. Met meer drones, maatwerk en extra's zoals foto's of video's van de voorstelling kunnen jullie het pakket aanpassen.
-    package: SPARK
+    text: Onze droneshows beginnen bij {{price.from}} (excl. btw) plus reiskosten. Met meer drones, maatwerk en extra's zoals foto's of video's van de voorstelling kunnen jullie de show aanpassen.
+    drones: 100
     groups:
       - title: Inbegrepen
         items:
@@ -210,8 +209,8 @@ sections:
         label: Show aanvragen
         href: "#anfrage"
     cta:
-      label: Pakketten bekijken
-      href: /drohnenshow-preise/?anlass=hochzeit&paket=SPARK#konfigurator
+      label: Bereken jullie prijs in de configurator
+      href: /drohnenshow-preise/?anlass=hochzeit&drohnen=100#konfigurator
     _key: k_3f8f37b2eb211e01710f
   - type: landingSite
     id: location
@@ -303,13 +302,13 @@ sections:
     tags:
       - hochzeit-moritz
     _key: k_9db54091e8c639b6fa66
-translationSourceHash: 1ee77b96ba15a4736685d71235999f764d26c22a15a4970f79a9c81f855e746b
+translationSourceHash: 4e59e6727af45c1aebe9957b73ce5df994540e954362e3e79f222f2038bf8cc0
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 1ee77b96ba15a4736685d71235999f764d26c22a15a4970f79a9c81f855e746b
+  sourceFingerprint: 4e59e6727af45c1aebe9957b73ce5df994540e954362e3e79f222f2038bf8cc0
   fields:
     - address: /description
       sourceFingerprint: 815c57062129ae664f4c55d2e9d18826f48bd520b7f1b38ebcb52d6468c53626
@@ -364,8 +363,8 @@ translationEvidence:
       targetFingerprint: 7281fae3b2721e130620aa7a587556521f7faedb22115afc19d7eb89b16c8573
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/cta/label
-      sourceFingerprint: 6f103a7fcacaa287b1ffa27d2323327c034d60d91073ad28337a5e6831db7f1c
-      targetFingerprint: 94104d06b78b84dac24e0488ff1f4a210dad9d7b4935d3c4b8f68ff2b72248a1
+      sourceFingerprint: 40c5a41c116efb67a0c9ef8e34cd74c96e249e7a00b991c9a85a8c4e4ab57367
+      targetFingerprint: cc479bace68cf666ac7db119580802c754c48e4a05836d8701d79e37f01677e6
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/customPrice
       sourceFingerprint: 081340a8111d385b70b9cdc3044efe67de1936bc0cb6fb81cc5c46e4e2847869
@@ -460,8 +459,8 @@ translationEvidence:
       targetFingerprint: 439a37e5606654956b52ffe7634f8025c02b744991b892db1b34fae1bff26c41
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/text
-      sourceFingerprint: 088d7bed645fcba8e387a0745f4d712995e8c3963828e9d0e53616c0e164b9cf
-      targetFingerprint: 63d7a19d5bdd4adedc4cdf5f60e52c458a02dc7f16c26530d7c8e21759a91d82
+      sourceFingerprint: dff759a25c5d84ecd69b38da9cdbddad770129ff2d61bd3b01218aa8255ddebc
+      targetFingerprint: aeaa242023dadbac5992a33ff40976e6d5eea6f36f3d998b32d1a9e3e827e013
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/unit
       sourceFingerprint: 17ef9c62505bc4d8e7c3a754c2a607dc5b2ccb01bc4511bec97cf5461fe1b607

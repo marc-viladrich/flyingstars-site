@@ -1,9 +1,10 @@
 # Startseite nach Moritz' Webtext (15.11.2026, „Webtext Startseite FlyingStars“): Abschnittsfolge, Überschriften und Texte
 # wortgetreu, Ansprache durchgehend „ihr“. Kicker + Headline bilden gemeinsam die h2 (SectionHead). Section-IDs sind ein
 # Vertrag mit dem Himmel-Agenten (kundinnen, anlaesse, warum-drohnen, projekte, darum, sicherheit, nachhaltigkeit, ablauf,
-# preise, ueber, anfrage, faq). Zahlen nach Moritz (seit 2021, 150+ Shows, ab 7.900 €), nicht aus business-facts.json.
+# preise, ueber, anfrage, faq). Zahlen nach Moritz (seit 2021, 150+ Shows), nicht aus business-facts.json; der Ab-Preis kommt
+# aus dem Preismodell 2027 ({{price.from}}, price-model.mjs).
 title: Drohnenshow buchen vom Anbieter mit 150+ Shows
-description: "Für Firmen, Städte & privat in DACH & weltweit ✓ u.a. VW, NFL & Umwelthilfe ✓ Ab 7.900 € ☎︎ {{contact.phone.international}}"
+description: "Für Firmen, Städte & privat in DACH & weltweit ✓ u.a. VW, NFL & Umwelthilfe ✓ Ab {{price.from}} ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg
 sections:
   - type: showreelHero

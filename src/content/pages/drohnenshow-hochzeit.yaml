@@ -54,7 +54,7 @@ sections:
     kicker: Individuelle Choreografie
     headline: So einzigartig wie eure *Lovestory*
     text: Ein Schwarm strahlender Lichtshow-Drohnen zeichnet eure Initialen, Liebesschwüre und Insider ans Firmament. Passend zur Musik und maßgeschneidert auf eure Wünsche.
-    href: "/drohnenshow-preise/?anlass=hochzeit&paket=SPARK#konfigurator"
+    href: "/drohnenshow-preise/?anlass=hochzeit&drohnen=100#konfigurator"
     cta: Motive im Konfigurator ansehen
     loop: hochzeit
     _key: k_52056666f5076b5e0423
@@ -96,14 +96,14 @@ sections:
       - { ref: hochzeit-recklinghausen, title: Hochzeit in Recklinghausen, kicker: Überraschung für das Brautpaar, text: "Veronika und Felix staunten, als plötzlich ihre Liebesgeschichte über ihnen aufflammte. Auf Wunsch der Familie durften wir die Choreografie im Geheimen vorbereiten.", "_key": "k_0df1ee61f7ea5938057b" }
     _key: k_6500b76af74b7dd741ca
 
-  # Kosten als Preiskarte wie im Prototyp (SPARK aus show-packages.ts, Kassenzettel und Frühbucher aus dem Prototyp),
-  # Moritz' Kopf und Text, sein Link „Pakete ansehen“ in den Konfigurator
+  # Kosten als Preiskarte wie im Prototyp (Ab-Preis für 100 Drohnen aus dem Preismodell 2027, price-model.mjs; Kassenzettel
+  # und Frühbucher aus dem Prototyp), Moritz' Kopf und Text, sein Link in den Konfigurator
   - type: landingPrice
     id: preise
     kicker: Kosten
     headline: Stellt *eure Show* zusammen
-    text: Unsere Drohnenshows starten bei 7.900 € (netto) zuzüglich Anfahrt. Mit mehr Drohnen, Individualisierung und Zusätzen wie Fotos oder Videos der Aufführung könnt ihr euer Paket anpassen.
-    package: SPARK
+    text: Unsere Drohnenshows starten bei {{price.from}} (netto) zuzüglich Anfahrt. Mit mehr Drohnen, Individualisierung und Zusätzen wie Fotos oder Videos der Aufführung könnt ihr eure Show anpassen.
+    drones: 100
     groups:
       - title: Enthalten
         items:
@@ -120,12 +120,11 @@ sections:
           - { label: Foto- & Videomaterial der Kameradrohne, value: "{{offer.film.priceSuffix}}", "_key": "k_903664b3354da0589651" }
         _key: k_f5339bfda589f5d657de
     bonus: { value: { fact: earlyBookingPercent, display: discount }, text: "Frühbucherrabatt: Bucht ihr mindestens sechs Monate vor eurer Hochzeit." }
-    cta: { label: Pakete ansehen, href: "/drohnenshow-preise/?anlass=hochzeit&paket=SPARK#konfigurator" }
+    cta: { label: Preis im Konfigurator berechnen, href: "/drohnenshow-preise/?anlass=hochzeit&drohnen=100#konfigurator" }
     closing:
       headline: Euer Datum steht schon?
       text: Ronja, Florian und Erwin beantworten eure Anfrage innerhalb von 48 Stunden.
       button: { label: Show anfragen, href: "#anfrage" }
-    todo: FlyingStars muss die Paketgrenzen, Aufpreise und Leistungen für den Relaunch bestätigen; die endgültige Preisstruktur für 2027 ist noch offen.
     _key: k_3f8f37b2eb211e01710f
 
   # Textentwurf für Moritz. Quellen und Konflikte: docs/sicherheitskonzept-quellen.md. Kompakt wie auf allen Seiten
