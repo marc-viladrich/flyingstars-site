@@ -103,14 +103,15 @@ test('Beim Zeigen auf die Bühne erscheint „Eigene Show zusammenstellen“, ei
 
 test('Abläufe für die Landingpages: „marke“ beginnt mit dem Logo, „hochzeit“ mit Initialen im Herz', async ({ page }) => {
   test.setTimeout(60_000);
-  for (const [path, reel, note] of [['/drohnenshow-werbung/', 'marke', 'Platz für euer Logo'], ['/drohnenshow-hochzeit/', 'hochzeit', 'Eure Initialen']] as const) {
+  // 12.12.2026: die Initialen steigen nur noch bis 200 Drohnen (Teaser vor allem 100–250), das Logo bis 300
+  for (const [path, reel, note, top] of [['/drohnenshow-werbung/', 'marke', 'Platz für euer Logo', '300'], ['/drohnenshow-hochzeit/', 'hochzeit', 'Eure Initialen', '200']] as const) {
     await page.goto(path);
     const sel = `[data-cft-root][data-reel=${reel}]`;
     await reach(page, sel);
     const annotation = root(page, sel).locator('[data-cft=note]');
     await expect(annotation).toHaveCSS('opacity', '1');
     await expect(annotation).toContainText(note);
-    await expect(root(page, sel).locator('[data-cft=count]')).toHaveText('300', { timeout: 15_000 });
+    await expect(root(page, sel).locator('[data-cft=count]')).toHaveText(top, { timeout: 15_000 });
   }
 });
 

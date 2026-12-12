@@ -87,7 +87,7 @@ const QR = { occasion: "launch", motif: "qr", drones: [300] };
 // zwei, drei Höhepunkte (Torte zur 50 und Bokkenrijders-Finale, QR-Code, Amors Pfeil und Antrag).
 // Wächter: scripts/teaser-range.test.mjs.
 export const REELS = {
-  start: { still: 10, label: message('configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart'), items: [
+  start: { still: 8, label: message('configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart'), items: [
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
     { occasion: "hochzeit", motif: "herz", drones: [100], arts: ["2d"] }, // 2D-Herz, ein Schein läuft die Linie entlang (in 3D+ wäre es Amors Pfeil, seit Runde 15 raus)
     { occasion: "jubilaeum", motif: "jubeltorte", value: "50", drones: [100, 200, 300] }, // Torte 2D → 3D → 3D+: sie zerlegt sich zur 50 mit Konfetti

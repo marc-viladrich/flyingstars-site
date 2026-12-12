@@ -20,3 +20,10 @@ for (const reel of ['start', 'marke', 'hochzeit']) {
     assert.ok(new Set(items.map(name)).size >= 6, `${reel}: zu wenige Motive`);
   });
 }
+
+// still ist ein Index im Ablauf: nach dem Entfernen von Motiven (12.12.: QR, Roboter, Förderband) zeigte die Startseite bei
+// reduzierter Bewegung sonst ein falsches Standbild. Die Startseite steht auf dem Höhepunkt (Bokkenrijders), alle im Bereich.
+test('Teaser: das Standbild bei reduzierter Bewegung liegt im Ablauf, die Startseite steht auf den Bokkenrijders', () => {
+  for (const [reel, { still, items }] of Object.entries(REELS)) assert.ok(still >= 0 && still < items.length, `${reel}: still ${still}`);
+  assert.equal(REELS.start.items[REELS.start.still].motif, 'teufel');
+});
