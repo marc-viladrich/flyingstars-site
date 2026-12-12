@@ -39,7 +39,7 @@ test('Nur Drohnenzahl und Preis, nichts Bedienbares außer genau einem Link zu S
   await expect(r.locator('[role=img]')).toHaveAttribute('aria-label', /Drohnenshow/);
 });
 
-test('Logo, Jubiläumszahl und Roboter wechseln die sichtbare Drohnenzahl und Preisindikation', async ({ page }) => {
+test('Logo, Jubiläumszahl und Bokkenrijders wechseln die sichtbare Drohnenzahl und Preisindikation', async ({ page }) => {
   test.setTimeout(150_000); // Runde 16: die Folge ist rund doppelt so lang
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -56,23 +56,24 @@ test('Logo, Jubiläumszahl und Roboter wechseln die sichtbare Drohnenzahl und Pr
   });
   await expect(note).toHaveCSS('opacity', '1');
   await expect(note).toHaveText('Platz für euer Logo');
+  await expect(count).toHaveText('200', { timeout: 15_000 });
   await expect(count).toHaveText('300', { timeout: 15_000 });
-  await expect(count).toHaveText('600', { timeout: 15_000 });
   await expect(note).toHaveCSS('opacity', '0', { timeout: 15_000 }); // Logo wechselt zum Herz (Runde 16)
   await expect(count).toHaveText('200', { timeout: 15_000 }); // die Torte in 3D
   await expect(count).toHaveText('300', { timeout: 10_000 }); // 3D+: die Torte wird zur 50
   await expect(count).toHaveText('150', { timeout: 15_000 }); // Bremer Schlüssel 2D
-  await expect(count).toHaveText('250', { timeout: 10_000 }); // …und 3D
-  await expect(count).toHaveText('300', { timeout: 10_000 }); // Logo → Handy mit QR-Code
-  await expect(count).toHaveText('250', { timeout: 15_000 }); // Elbphilharmonie
-  await expect(count).toHaveText('300', { timeout: 10_000 }); // Drehzahlmesser → Sportwagen, Fernsehturm
-  await expect(count).toHaveText('400', { timeout: 25_000 }); // Roboter und Förderband
+  await expect(count).toHaveText('250', { timeout: 10_000 }); // …und 3D, danach die Elbphilharmonie
+  await expect(count).toHaveText('150', { timeout: 20_000 }); // Drehzahlmesser 2D (12.12.: Teaser vor allem 100–250 Drohnen)
+  await expect(count).toHaveText('200', { timeout: 10_000 }); // …und 3D
+  await expect(count).toHaveText('100', { timeout: 10_000 }); // Fernsehturm 2D
+  await expect(count).toHaveText('200', { timeout: 10_000 }); // …und 3D
+  await expect(count).toHaveText('100', { timeout: 10_000 }); // Ballons
   await expect(count).toHaveText('600', { timeout: 20_000 }); // Bokkenrijders: Maske ↔ Totenkopf
   const steps = await page.evaluate(() => (window as unknown as { __steps: [string, number][] }).__steps);
   const level = new Map<number, Set<number>>();
   for (const [n, e] of steps) if (e) { if (!level.has(+n)) level.set(+n, new Set()); level.get(+n)!.add(e); }
   const sorted = [...level.keys()].sort((a, b) => a - b), euro = sorted.map((n) => Math.max(...level.get(n)!));
-  expect(sorted).toEqual([100, 150, 200, 250, 300, 400, 450, 600]);
+  expect(sorted).toEqual([100, 150, 200, 250, 300, 600]);
   for (let i = 1; i < euro.length; i++) expect(euro[i], `${sorted[i]} Drohnen`).toBeGreaterThan(euro[i - 1]);
   expect(euro.at(-1)).toBe(8);
   expect(errors).toEqual([]);

@@ -80,28 +80,31 @@ const QR = { occasion: "launch", motif: "qr", drones: [300] };
 // Konfigurator): die Torte wird eure Zahl (Jubiläum), das FlyingStars-Logo wird Handy mit QR-Code, der Drehzahlmesser
 // wird zum Sportwagen, die Bokkenrijders-Maske wird ein Totenkopf mit Zylinder und wieder Maske (Höhepunkt bei 600).
 // Die Arten wechseln sich ab (2D, 3D, 3D+), damit jede Pill-Wahl genug eigene Motive behält.
+// Feedback 12.12.2026 (Marc: „zu viele Motive über 300, zu wenige im Bereich 100–250“): Die Teaser zeigen jetzt vor allem
+// Motive in der Größe, die die meisten buchen (100–250 Drohnen, also auch die Preise darunter). Über 300 bleiben nur je
+// zwei, drei Höhepunkte (Torte zur 50 und Bokkenrijders-Finale, QR-Code, Amors Pfeil und Antrag).
+// Wächter: scripts/teaser-range.test.mjs.
 export const REELS = {
   start: { still: 10, label: message('configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart'), items: [
-    { occasion: "launch", kind: "logo", drones: [100, 300, 450, 600], note: LOGO_NOTE },
+    { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
     { occasion: "hochzeit", motif: "herz", drones: [100], arts: ["2d"] }, // 2D-Herz, ein Schein läuft die Linie entlang (in 3D+ wäre es Amors Pfeil, seit Runde 15 raus)
     { occasion: "jubilaeum", motif: "jubeltorte", value: "50", drones: [100, 200, 300] }, // Torte 2D → 3D → 3D+: sie zerlegt sich zur 50 mit Konfetti
     { occasion: "festival", motif: "bremerschluessel", drones: [150, 250] }, // Bremer Schlüssel 2D → 3D
-    { ...QR }, // 3D+: aus dem Logo werden Handy und QR-Code, dann „Scan me“
     { occasion: "festival", motif: "elbphilharmonie", drones: [250] }, // Elbphilharmonie in 3D, Licht gleitet über das Wellendach
-    { occasion: "launch", motif: "drehzahl", drones: [300] }, // 3D+: die Nadel dreht hoch, der Drehzahlmesser wird zum Sportwagen
-    { occasion: "festival", motif: "fernsehturm", drones: [300], beats: [-1] }, // die Kugel dreht sich, Funkwellen gehen hinaus (3D+)
-    { occasion: "launch", motif: "roboter", drones: [400], beats: [1, 2] }, // der kleine Roboter wird lebendig, dann zum Greifarm
-    { occasion: "launch", motif: "foerderband", drones: [400], beats: [-1], cloud: false }, // …und setzt euer Produkt aufs Band
+    { occasion: "launch", motif: "drehzahl", drones: [150, 200] }, // Drehzahlmesser 2D → 3D, die Nadel dreht hoch
+    { occasion: "festival", motif: "fernsehturm", drones: [100, 200] }, // Fernsehturm 2D → 3D
+    { occasion: "jubilaeum", motif: "ballons", drones: [100, 200] }, // Ballons 2D → 3D
     { occasion: "kultur", motif: "teufel", drones: [600], loop: true }, // Höhepunkt: Maske → Totenkopf mit Zylinder → Maske, das Grinsen wird wieder zum Logo
   ] },
   // Runde 15: Werbung mit den Marketing-Motiven: Drehzahlmesser in 3D → Sportwagen in 3D+ (direkter Flug), Glühbirne 2D → 3D,
   // die QR-Code-Geschichte, der Satellit (3D+) statt der Rakete. Der Seitenkopf der Werbung ist ein Video, keine Dopplung.
   marke: { still: 4, label: message('configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb'), items: [
-    { occasion: "launch", kind: "logo", drones: [100, 300, 450, 600], note: LOGO_NOTE },
-    { occasion: "launch", motif: "drehzahl", drones: [200, 300] }, // die Nadel dreht hoch (3D); in 3D+ zerlegt er sich zum Sportwagen (Runde 16)
+    { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
+    { occasion: "launch", motif: "drehzahl", drones: [150, 200] }, // Drehzahlmesser 2D → 3D, die Nadel dreht hoch (der Sportwagen in 3D+ ist seit 12.12. nur noch im Konfigurator)
     { occasion: "launch", motif: "idee", drones: [100, 200] },
     QR,
-    { occasion: "launch", motif: "satellit", drones: [400], beats: [0, -1] }, // im Orbit, dann der Lichtimpuls zur Erde
+    { occasion: "launch", motif: "rakete", drones: [100, 200] }, // Rakete 2D → 3D
+    { occasion: "launch", motif: "zahnraeder", drones: [100, 200] }, // Zahnräder 2D → 3D
   ] },
   // Runde 14 (Marc und Moritz, 21.11.2026): Herz, Ring an der Hand und Sektgläser spielten nur im Seitenkopf der
   // Hochzeitsseite (hochzeitHero), der Teaser zeigte die übrigen Hochzeitsmotive. Runde 20f (Marc, 22.11.2026: „deutlich mehr
@@ -111,17 +114,17 @@ export const REELS = {
   // der Ring an der Hand, Sektgläser 2D → 3D, Torte 2D → 3D, Sektflasche 3D → Korkenknall 3D+. Die Arten wechseln sich ab,
   // damit jede Pill-Wahl („Art der Show“) genug eigene Motive behält.
   hochzeit: { still: 2, label: message('configuratorteaser.initialsInsideAHeartAHeartIn2dAsA'), items: [
-    { occasion: "hochzeit", kind: "text", value: "Anna & Ben", style: "initials", drones: [100, 200, 300], beats: [0], note: [message('showTeaser.yourInitials'), message('showTeaser.inTheSky')] },
+    { occasion: "hochzeit", kind: "text", value: "Anna & Ben", style: "initials", drones: [100, 200], beats: [0], note: [message('showTeaser.yourInitials'), message('showTeaser.inTheSky')] },
     WEDDING_DOVE,
     { occasion: "hochzeit", motif: "herz", drones: [100, 200, 300] }, // Herz 2D → Herztunnel (3D) → Amors Pfeil (3D+)
     { occasion: "hochzeit", motif: "ring", drones: [100, 200] }, // Eheringe 2D → Solitär 3D
     { occasion: "hochzeit", motif: "antrag", drones: [300], beats: [-2, -1] }, // der Ring findet den Ringfinger (3D+)
     { occasion: "hochzeit", motif: "glaeser", drones: [100, 200] }, // anstoßende Gläser 2D → Sektgläser 3D mit Perlen
     { occasion: "hochzeit", motif: "torte", drones: [100, 200] }, // Hochzeitstorte 2D → 3D
-    { occasion: "silvester", motif: "sekt", drones: [200, 300] }, // Sektflasche 3D, dann knallt der Korken (3D+)
+    { occasion: "silvester", motif: "sekt", drones: [250] }, // Sektflasche 3D
     { occasion: "hochzeit", motif: "unendlich", drones: [150, 250] },
-    { occasion: "hochzeit", motif: "falter", drones: [150, 400] }, // Schmetterling 2D, dann landet er auf der Blüte (3D+)
-    { occasion: "hochzeit", motif: "spalier", drones: [500], beats: [0, -1] },
+    { occasion: "hochzeit", motif: "falter", drones: [150] }, // Schmetterling 2D
+    { occasion: "hochzeit", motif: "glocke", drones: [150, 250] }, // Hochzeitsglocke 2D → 3D (das Doppelherz bleibt draußen, die Taube ersetzt es)
   ] },
   // Runde 14: Seitenkopf der Hochzeitsseite statt des Showreels (Moritz und Marc: das Showreel zeigt Marken und öffentliche
   // Feiern). Eine Steigerung 2D → 3D bei den Motiven, die es in beiden Fassungen gibt (erst die flache Formation, dann
