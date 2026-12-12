@@ -1,10 +1,10 @@
 import {priceLine,money} from '../lib/price-core.mjs';
 import {PRICE_MODEL,fromPrice,tierSurcharge} from './price-model.mjs';
+/** Prozentwert: Deutsch mit Leerzeichen (15 %), Englisch und Niederländisch ohne (15%). */
+export const percent=(n,locale='de')=>locale==='de'?`${n} %`:`${n}%`;
 /** {{price.*}} im Seitentext (Preismodell 2027, src/content/price-model.json): nur der formatierte Betrag bzw. Prozentwert,
  * der Satz trägt die Einordnung („ab“, „zzgl.“). from = Ab-Preis für 100 Drohnen, base = Basispreis, perDrone = je weitere
  * Drohne, maxDiscount = Rabatt zusammen höchstens, tier.gemeinsam/tier.detail = Aufpreis der Design-Stufe. */
-/** Prozentwert: Deutsch mit Leerzeichen (15 %), Englisch und Niederländisch ohne (15%). */
-export const percent=(n,locale='de')=>locale==='de'?`${n} %`:`${n}%`;
 function priceFact(path,locale){
  if(path==='from')return money(fromPrice(PRICE_MODEL.base.drones),locale);
  if(path==='base')return money(PRICE_MODEL.base.price,locale);
