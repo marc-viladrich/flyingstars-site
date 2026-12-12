@@ -1,4 +1,7 @@
 ---
+// Base zuerst: sonst landet das gemeinsame Komponenten-CSS (Bündel mit PackageCard, Faq, Formular) im <head> vor dem
+// Basis-Stylesheet, und scripts/route-css.mjs bricht den Build ab (Kaskade).
+import Base from '../layouts/Base.astro';
 import {startingPrice} from '../lib/price.mjs';
 import { forPath } from '../i18n/server';
 const { t, locale } = forPath(Astro.url.pathname);
@@ -14,7 +17,6 @@ const { t, locale } = forPath(Astro.url.pathname);
 // Pakete auf Grund, Leistungen hell, Upgrades auf Grund, Anfrage hell, FAQ auf Grund. Texte unter preise.* im UI-Wörterbuch.
 // Entfallen gegenüber der Fassung vom 31.10.: Leistungsvergleich (Tabelle mit Aufpreisen je Paket, passt nicht mehr zu
 // festen Paketen) und der Abschluss „Noch unsicher, welches Paket?“ (das Formular steht jetzt auf der Seite).
-import Base from '../layouts/Base.astro';
 import Faq from '../components/sections/Faq.astro';
 import ContactForm from '../components/sections/ContactForm.astro';
 import SectionHead from '../components/SectionHead.astro';
