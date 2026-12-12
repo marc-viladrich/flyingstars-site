@@ -1,8 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
+import { fromPrice } from '../src/content/price-model.mjs';
+import { startingPrice } from '../src/lib/price.mjs';
 
 // Teaser des Show-Konfigurators (ConfiguratorTeaser.astro, src/scripts/show-teaser.js), Runde 9: ein Showreel, das sich
 // selbst abspielt, in drei Abläufen (start, marke, hochzeit). Daneben seit 11.12.2026 nur die große Drohnenzahl, die
-// weich zählt (count-to.js), und acht Euro-Stufen; kein Regler, keine Paket- oder Artwahl (Flo: der Regler täuschte
+// weich zählt (count-to.js), seit 12.12.2026 (Preismodell 2027) mit dem Ab-Preis zur Zahl darunter statt Euro-Stufen; kein Regler, keine Paket- oder Artwahl (Flo: der Regler täuschte
 // Bedienbarkeit vor). Das Logo bzw. die Initialen stehen am Anfang und werden mit mehr Drohnen schärfer; die Bühne ist
 // ein Link ohne eigenen Tab-Stopp, der Knopf bleibt der Weg per Tastatur. Keine Formularelemente. Lädt erst in der Nähe
 // des Viewports, zeichnet außerhalb nicht, steht bei reduzierter Bewegung.
@@ -21,7 +23,7 @@ test('Der Teaser lädt erst in der Nähe des Viewports', async ({ page }) => {
   await reach(page);
 });
 
-// 11.12.2026: rechts nur Anzeige (Zahl, Euro-Stufen), nichts Bedienbares außer dem Knopf
+// 11.12.2026: rechts nur Anzeige (Zahl, Ab-Preis), nichts Bedienbares außer dem Knopf
 test('Nur Drohnenzahl und Preis, nichts Bedienbares außer genau einem Link zu Show planen', async ({ page }) => {
   await page.goto(PAGE);
   const r = root(page);
@@ -29,7 +31,9 @@ test('Nur Drohnenzahl und Preis, nichts Bedienbares außer genau einem Link zu S
   await expect(r.locator('[data-cft=pkg], [data-cft=thumb], [data-cft=art], .cft-slider')).toHaveCount(0);
   await expect(r.locator('[data-cft=count]')).toBeVisible();
   await expect(r.locator('.cft-count')).toContainText('Drohnen');
-  await expect(r.locator('.cft-price [data-cft=euro]').filter({ visible: true })).toHaveCount(8);
+  await expect(r.locator('.cft-price [data-cft=euro]')).toHaveCount(0);
+  // ohne JavaScript steht der Ab-Preis der ersten Zahl im HTML (100 Drohnen)
+  await expect(r.locator('.cft-price [data-cft=price]')).toHaveText(/^ab \d/);
   await expect(r.locator('a:not([tabindex="-1"])')).toHaveCount(1);
   await expect(r.locator('a.cft-cta')).toHaveText('Show planen');
   await expect(r.locator('a.cft-cta')).toHaveAttribute('href', '/drohnenshow-preise/#konfigurator');
@@ -48,11 +52,11 @@ test('Logo, Jubiläumszahl und Roboter wechseln die sichtbare Drohnenzahl und Pr
   const r = root(page), count = r.locator('[data-cft=count]'), note = r.locator('[data-cft=note]');
   await expect(count).toBeVisible();
   await expect(r.locator('.cft-price')).toBeVisible();
-  // Stufen mitschreiben: Drohnenzahl (Zielwert in data-n, der Text zählt erst hin) → Euro-Zeichen
+  // Stufen mitschreiben: Drohnenzahl (Zielwert in data-n, der Text zählt erst hin) → Ab-Preis (Zielwert in data-n)
   await page.evaluate(() => {
-    const el = document.querySelector('[data-cft-root]')!, c = el.querySelector('[data-cft=count]')!, w = window as unknown as { __steps: [string, number][] };
-    const take = () => w.__steps.push([c.getAttribute('data-n') ?? '', Array.from(el.querySelectorAll('[data-cft=euro].is-on')).filter(e => e.getClientRects().length > 0).length]);
-    w.__steps = []; take(); new MutationObserver(take).observe(el, { subtree: true, attributes: true, attributeFilter: ['class', 'data-n'] });
+    const el = document.querySelector('[data-cft-root]')!, c = el.querySelector('[data-cft=count]')!, p = el.querySelector('[data-cft=price]')!, w = window as unknown as { __steps: [string, number][] };
+    const take = () => w.__steps.push([c.getAttribute('data-n') ?? '', Number(p.getAttribute('data-n'))]);
+    w.__steps = []; take(); new MutationObserver(take).observe(el, { subtree: true, attributes: true, attributeFilter: ['data-n'] });
   });
   await expect(note).toHaveCSS('opacity', '1');
   await expect(note).toHaveText('Platz für euer Logo');
@@ -69,12 +73,13 @@ test('Logo, Jubiläumszahl und Roboter wechseln die sichtbare Drohnenzahl und Pr
   await expect(count).toHaveText('400', { timeout: 25_000 }); // Roboter und Förderband
   await expect(count).toHaveText('600', { timeout: 20_000 }); // Bokkenrijders: Maske ↔ Totenkopf
   const steps = await page.evaluate(() => (window as unknown as { __steps: [string, number][] }).__steps);
+  // Zu jeder Drohnenzahl steht genau ihr Ab-Preis (dieselbe Funktion wie Konfigurator und Preisseite), ohne Euro-Stufen
   const level = new Map<number, Set<number>>();
-  for (const [n, e] of steps) if (e) { if (!level.has(+n)) level.set(+n, new Set()); level.get(+n)!.add(e); }
-  const sorted = [...level.keys()].sort((a, b) => a - b), euro = sorted.map((n) => Math.max(...level.get(n)!));
+  for (const [n, e] of steps) if (+n && e && e === fromPrice(+n)) { if (!level.has(+n)) level.set(+n, new Set()); level.get(+n)!.add(e); }
+  const sorted = [...level.keys()].sort((a, b) => a - b);
   expect(sorted).toEqual([100, 150, 200, 250, 300, 400, 450, 600]);
-  for (let i = 1; i < euro.length; i++) expect(euro[i], `${sorted[i]} Drohnen`).toBeGreaterThan(euro[i - 1]);
-  expect(euro.at(-1)).toBe(8);
+  for (let i = 1; i < sorted.length; i++) expect(fromPrice(sorted[i]), `${sorted[i]} Drohnen`).toBeGreaterThan(fromPrice(sorted[i - 1]));
+  await expect(r.locator('[data-cft=price]')).toHaveText(startingPrice(fromPrice(600), 'de'));
   expect(errors).toEqual([]);
 });
 
