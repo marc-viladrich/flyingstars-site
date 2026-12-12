@@ -49,14 +49,16 @@ test('Anfrage übernimmt Drohnenzahl aus einem Paketlink, zeigt den Ab-Preis, al
   await expect(page.getByLabel(t('contactform.yourName'))).toHaveValue('Marc Viladrich');
 });
 
-// Marc, 12.12.2026: Extras nach Aufwand dürfen nicht kostenlos wirken. „*“ am Preis, eine Fußnote darunter und ein kurzer
-// Hinweis direkt über dem gewählten Chip, der auf 320–390 px im Formular bleibt.
-test('Extras nach Aufwand: „*“ am Preis, Fußnote, Hinweis über dem Chip; kein seitliches Scrollen auf 320/390 px', async ({ page }) => {
+// Marc, 12.12.2026: Extras nach Aufwand dürfen nicht kostenlos wirken. „*“ am Preis und ein kurzer Hinweis direkt über dem
+// gewählten Chip, der auf 320–390 px im Formular bleibt. Runde 3 (13.12.2026): keine Fußnote mehr unter dem Preis (der Preis
+// bleibt mittig), die Extras stehen in der Hinweiszeile: „… netto zzgl. Anfahrt & Express*“.
+test('Extras nach Aufwand: „*“ am Preis, in der Hinweiszeile, Hinweis über dem Chip; kein seitliches Scrollen auf 320/390 px', async ({ page }) => {
   test.setTimeout(90_000); // drei Breiten, einmal das Ausblenden nach 3,8 s abwarten
   const form = page.locator('#inquiry-form');
-  const priceBox = form.locator('.drones-price'), star = form.locator('[data-drones-star]'), foot = form.locator('[data-drones-foot]'), tip = form.locator('[data-extra-tip]');
+  const priceBox = form.locator('.drones-price'), star = form.locator('[data-drones-star]'), foot = form.locator('#f-drohnen-hint'), tip = form.locator('[data-extra-tip]');
   const chip = (id: string) => form.locator(`label:has([name=extras][value=${id}])`);
   const noOverflow = async (label: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), label).toBeLessThanOrEqual(0);
+  const base = t('showconfigurator.priceNote');
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 860 });
     await page.goto(`/kontakt/?drohnen=700&breite=${width}#anfrage`); // eigene Adresse je Breite: sonst nur ein Sprung im Dokument
@@ -69,15 +71,18 @@ test('Extras nach Aufwand: „*“ am Preis, Fußnote, Hinweis über dem Chip; k
     await expect(form.locator('[data-drones-price]')).toHaveText(startingPrice(fromPrice(700) + 900, 'de'));
     await expect(priceBox).not.toHaveClass(/has-variable/);
     await expect(star).toHaveCSS('opacity', '0');
-    await expect(foot).toBeHidden();
+    await expect(foot).toHaveText(base);
     await expect(tip).not.toHaveClass(/is-on/);
+    await expect(form.locator('[data-drones-foot]')).toHaveCount(0);
     // Express: Preis bleibt, „*“ erscheint, Fußnote und Hinweis über dem Chip
     await chip('express').click();
     await expect(form.locator('[data-drones-price]')).toHaveText(startingPrice(fromPrice(700) + 900, 'de'));
     await expect(priceBox).toHaveClass(/has-variable/);
     await expect(star).toHaveCSS('opacity', '1');
-    await expect(foot).toBeVisible();
-    await expect(foot).toHaveText('* zzgl. Express (nach Aufwand)');
+    await expect(foot).toHaveText(`${base} & Express*`);
+    // der Preis bleibt neben dem Feld mittig (keine Zeile mehr darunter)
+    const pb = (await priceBox.boundingBox())!, ib = (await form.getByLabel(drones).boundingBox())!;
+    if (width >= 600) expect(Math.abs((pb.y + pb.height / 2) - (ib.y + ib.height / 2)), `${width}: Preis mittig zum Feld`).toBeLessThan(3);
     await expect(tip).toHaveClass(/is-on/);
     await expect(tip).toBeVisible();
     await expect(tip).toHaveText(t('contactform.extraTip.express'));
@@ -95,7 +100,7 @@ test('Extras nach Aufwand: „*“ am Preis, Fußnote, Hinweis über dem Chip; k
     // Außerhalb Europas dazu: Hinweis wandert, die Fußnote nennt beide
     await chip('international').click();
     await expect(tip).toHaveText(t('contactform.extraTip.international'));
-    await expect(foot).toHaveText('* zzgl. Express & Außerhalb Europas (nach Aufwand)');
+    await expect(foot).toHaveText(`${base.replace(/ zzgl\. Anfahrt$/, ' zzgl. Anfahrt,')} Express & Ausland*`);
     await expect.poll(async () => { const tb = (await tip.boundingBox())!, cb = (await chip('international').boundingBox())!; return tb.y + tb.height <= cb.y + 1 && tb.x < cb.x + cb.width && tb.x + tb.width > cb.x; }).toBe(true);
     await inside();
     await noOverflow(`${width}: Außerhalb-Hinweis offen`);
@@ -103,7 +108,7 @@ test('Extras nach Aufwand: „*“ am Preis, Fußnote, Hinweis über dem Chip; k
     await page.keyboard.press('Escape');
     await expect(tip).not.toHaveClass(/is-on/);
     await chip('international').click(); // ab
-    await expect(foot).toHaveText('* zzgl. Express (nach Aufwand)');
+    await expect(foot).toHaveText(`${base} & Express*`);
     await chip('international').click(); // wieder an
     await expect(tip).toHaveClass(/is-on/);
     if (width === 320) {
@@ -116,9 +121,11 @@ test('Extras nach Aufwand: „*“ am Preis, Fußnote, Hinweis über dem Chip; k
     // beide ab: Preisblock wieder ruhig
     await chip('express').click();
     await chip('international').click();
-    await expect(foot).toBeHidden();
+    await expect(foot).toHaveText(base);
     await expect(priceBox).not.toHaveClass(/has-variable/);
     await noOverflow(`${width}: Ende`);
+    await chip('film').click(); // gespeicherte Auswahl für die nächste Breite leeren
+    await expect(form.locator('[name=extras][value=film]')).not.toBeChecked();
   }
 });
 
@@ -167,7 +174,7 @@ test('Drohnenzahl unter 100 wird angehoben, über 1.500 ohne Obergrenze als Gro�
   await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(startingPrice(fromPrice(2500) + 900, 'de'));
   // Marc, 12.12.2026: kein „inkl. Foto- & Videomaterial …“ mehr unter dem Preis, die gewählten Chips stehen direkt darunter
   await expect(page.locator('#f-drohnen-price')).not.toContainText('inkl.');
-  await expect(page.locator('#inquiry-form [data-drones-foot]')).toBeHidden();
+  await expect(page.locator('#f-drohnen-hint')).toHaveText(t('showconfigurator.priceNote'));
   await page.locator('#inquiry-form').getByText('Unternehmen',{exact:true}).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
   await page.getByText('Noch nicht festgelegt').click();
@@ -294,4 +301,73 @@ test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten 
   // ohne festes Datum kein Rabatt-Hinweis
   await form.getByText(t('contactform.notDecidedYet')).click();
   await expect(discount).toHaveText('');
+});
+
+// Runde 3 (13.12.2026): Feedbackschleife als Zähler (+1 … +4, dann wieder aus), × setzt zurück, je Schleife 450 €
+test('Feedbackschleifen zählen, Extras klappen auf und zu, Design-Mitsprache im Preis, nach dem Versand ist alles leer', async ({ page }) => {
+  let submitted = '';
+  await page.route('**/api/contact', async (route) => {
+    submitted = route.request().postData() || '';
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, state: 'sent', requestId: '00000000-0000-4000-8000-000000000000' }) });
+  });
+  await page.goto('/kontakt/?drohnen=300#anfrage');
+  const form = page.locator('#inquiry-form'), price = form.locator('[data-drones-price]');
+  const toggle = form.locator('[data-extras-add]'), field = form.locator('[data-extras-field]');
+  await expect(price).toHaveText(from(300));
+  // Design-Mitsprache: Aufpreis im Ab-Preis
+  await form.locator('label:has([name=stufe][value=gemeinsam])').click();
+  await expect(price).toHaveText(startingPrice(fromPrice(300, 'gemeinsam'), 'de'));
+  // Extras auf und wieder zu
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toContainText(t('contactform.hideExtras'));
+  const fb = form.locator('label:has([name=extras][value=feedback])'), count = form.locator('.fb-n'), reset = form.locator('.fb-x');
+  await expect(reset).toBeHidden();
+  for (const n of [1, 2, 3]) {
+    await fb.click();
+    await expect(count).toHaveText(`+${n}`);
+    await expect(price).toHaveText(startingPrice(fromPrice(300, 'gemeinsam') + n * 450, 'de'));
+  }
+  await expect(form.locator('[name=extras][value=feedback]')).toBeChecked();
+  await expect(reset).toBeVisible();
+  await expect(reset).toHaveAttribute('aria-label', t('contactform.feedbackReset'));
+  expect(Number(await count.evaluate((el) => getComputedStyle(el).fontWeight))).toBeGreaterThanOrEqual(700);
+  await fb.click(); await expect(count).toHaveText('+4');
+  await fb.click(); await expect(count).toHaveText(''); // nach 4 wieder aus
+  await expect(form.locator('[name=extras][value=feedback]')).not.toBeChecked();
+  await expect(price).toHaveText(startingPrice(fromPrice(300, 'gemeinsam'), 'de'));
+  await fb.click(); await fb.click();
+  await expect(count).toHaveText('+2');
+  await reset.click();
+  await expect(count).toHaveText('');
+  await expect(reset).toBeHidden();
+  for (let i = 0; i < 3; i++) await fb.click();
+  await expect(count).toHaveText('+3');
+  await form.locator('label:has([name=extras][value=film])').click();
+  // zuklappen: der Knopf nennt die Zahl der gewählten Extras
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toContainText(t('contactform.showExtras', { n: 2 }));
+  await expect(field.locator('[name=extras][value=film]')).toBeHidden();
+  // neu laden: Stufe, Extras und Anzahl bleiben gespeichert
+  await page.reload();
+  await expect(form.locator('[name=stufe][value=gemeinsam]')).toBeChecked();
+  await expect(count).toHaveText('+3');
+  await expect(form.locator('[name=extras][value=film]')).toBeChecked();
+  await expect(price).toHaveText(startingPrice(fromPrice(300, 'gemeinsam') + 3 * 450 + 900, 'de'));
+  // versenden
+  await form.getByText(occasion, { exact: true }).click();
+  await form.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
+  await form.getByText(t('contactform.notDecidedYet')).click();
+  await page.getByRole('button', { name: t('contactform.next'), exact: true }).click();
+  await form.getByLabel(t('contactform.yourName')).fill('Marc');
+  await form.getByLabel(t('contactform.yourEmailAddress')).fill('marc@example.test');
+  await page.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true }).click();
+  await expect(page.getByRole('status')).toContainText(t('contact.yourEnquiryHasBeenSentWeLlGetBackTo'));
+  for (const value of ['name="stufe"\r\n\r\ngemeinsam', 'name="feedbackschleifen"\r\n\r\n3', 'name="extras"\r\n\r\nfilm,feedback', 'name="drohnen"\r\n\r\n300']) expect(submitted).toContain(value);
+  // gemeinsamer Zustand ist geleert
+  expect(await page.evaluate(() => localStorage.getItem('flyingstars.showState.v1'))).toBeNull();
+  await expect(count).toHaveText('');
+  await expect(form.locator('[name=stufe][value=freie-hand]')).toBeChecked();
 });

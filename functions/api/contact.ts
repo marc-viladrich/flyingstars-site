@@ -1,5 +1,5 @@
 import { LOGO_BODY_LIMIT, logoAttachments } from '../../src/content/logo-attachments.mjs';
-import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS} from '../../src/content/inquiry.mjs';
+import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS,FEEDBACK_MAX} from '../../src/content/inquiry.mjs';
 import {FORM_OCCASION_IDS,occasionLabel} from '../../src/content/occasions.mjs';
 import { createTranslator } from '../../src/i18n/ui.mjs';
 import { LOCALES, localizedHref, localeFromPath } from '../../src/i18n/routing.mjs';
@@ -8,7 +8,7 @@ import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
 import { teamMail, confirmationMail, sourceMail, teamSubject, SOURCE_LABEL, MAIL_ASSETS, EXTRA_LABEL } from '../../src/server/contact-mails.mjs';
-import { fromPrice, dronesForPackage, DRONES_START } from '../../src/content/price-model.mjs';
+import { fromPrice, dronesForPackage, tierOf, DRONES_START, TIER_IDS, type TierId } from '../../src/content/price-model.mjs';
 import { money } from '../../src/lib/price-core.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
 import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
@@ -39,8 +39,10 @@ interface Reply { request: Request; locale: string; t: Translate; kind: Kind }
 const MAX_BODY = LOGO_BODY_LIMIT; // Auch ohne oder mit falschem Content-Length durchsetzen.
 const MAX = INQUIRY_LIMITS;
 // Preismodell 2027 (12.12.2026): das Formular schickt Drohnenzahl und Budget; art und paket bleiben erlaubt (Seiten aus dem
-// Cache, alte Formulare) und zählen nur noch, wenn keine Drohnenzahl mitkommt
-const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen', 'budget', 'paket', 'telefon', 'firma', 'ref'];
+// Cache, alte Formulare) und zählen nur noch, wenn keine Drohnenzahl mitkommt. Runde 3 (13.12.2026): Design-Mitsprache
+// (`stufe`, fehlt bei alten Formularen) und die Anzahl der Feedbackschleifen (`feedbackschleifen`, 1–4; ohne das Feld zählt
+// das Extra „feedback“ als eine Schleife)
+const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen', 'budget', 'paket', 'stufe', 'feedbackschleifen', 'telefon', 'firma', 'ref'];
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
 export function contactPost(send: Deliver) {
@@ -126,6 +128,8 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   if (extra.anlass && !FORM_OCCASION_IDS.includes(extra.anlass)) return fail(400, 'contactAPI.occasion');
   if (extra.paket && !INQUIRY_PACKAGES.includes(extra.paket)) return fail(400, 'contactAPI.package');
   if (extra.art && !INQUIRY_ARTS.includes(extra.art)) return fail(400, 'contactAPI.additional');
+  if (extra.stufe && !TIER_IDS.includes(extra.stufe as TierId)) return fail(400, 'contactAPI.additional');
+  if (extra.feedbackschleifen && (!/^\d$/.test(extra.feedbackschleifen) || Number(extra.feedbackschleifen) > FEEDBACK_MAX)) return fail(400, 'contactAPI.additional');
   if (extra.ref && !INQUIRY_REF.test(extra.ref)) return fail(400, 'contactAPI.additional');
   if (extra['datum-offen'] && extra['datum-offen'] !== 'ja') return fail(400, 'contactAPI.openDate');
   if (extra.datum && (!/^\d{4}-\d{2}-\d{2}$/.test(extra.datum) || !Number.isFinite(Date.parse(extra.datum)) || new Date(extra.datum).toISOString().slice(0, 10) !== extra.datum)) return fail(400, 'contactAPI.date');
@@ -154,17 +158,22 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   }
 
   const de = createTranslator('de'), t = reply.t;
-  const extrasFor = (tr: Translate) => extraIds.map((id) => (Object.hasOwn(EXTRA_LABEL, id) ? tr(EXTRA_LABEL[id as keyof typeof EXTRA_LABEL]) : id[0].toUpperCase() + id.slice(1)));
+  // Feedbackschleifen mit Anzahl („3× Zusätzliche Feedbackschleife“); ohne Anzahl (ohne JavaScript) ist es eine
+  const feedbackRounds = Number(extra.feedbackschleifen) || 1;
+  const extrasFor = (tr: Translate) => extraIds.map((id) => (id === 'feedback' ? tr('mail.confirm.feedbackRounds', { n: feedbackRounds }) : Object.hasOwn(EXTRA_LABEL, id) ? tr(EXTRA_LABEL[id as keyof typeof EXTRA_LABEL]) : id[0].toUpperCase() + id.slice(1)));
+  // Design-Mitsprache mit Aufpreis („Gemeinsam (+2.900 €)“); der Ab-Preis rechnet ihn ein wie Formular und Preistabelle
+  const tier = extra.stufe as TierId | '';
+  const tierFor = (tr: Translate, locale: string) => (tier ? tr(`preise.tier.${tier}.name`) + (tierOf(tier).surcharge ? ` (+${money(tierOf(tier).surcharge, locale)})` : '') : '');
   // Ein leeres Drohnenfeld zeigt das Formular mit dem Platzhalter 200; die Mails nennen denselben Wert als Richtwert, bei
   // alten Formularen die Zahl des früheren Pakets. Dazu der Ab-Preis wie im Formular (price-model.mjs).
   const ART_PACKAGE: Record<string, string> = { '2d': 'SPARK', '3d': 'HORIZON', story: 'ODYSSEY' };
   const dronesSuggested = !extra.drohnen;
   const drones = extra.drohnen || String(dronesForPackage(extra.paket) ?? dronesForPackage(ART_PACKAGE[extra.art]) ?? DRONES_START);
-  const from = fromPrice(Number(drones));
+  const from = fromPrice(Number(drones), tier || 'freie-hand');
   const common = { occasion: '', date: extra.datum, dateOpen: Boolean(extra['datum-offen']), drones, dronesSuggested };
   const siteOrigin = new URL(request.url).origin;
   const teamInput = {
-    ...common, from: money(from, 'de'), budget: extra.budget, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
+    ...common, from: money(from, 'de'), tier: tierFor(de, 'de'), budget: extra.budget, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
     occasion: extra.anlass ? occasionLabel(extra.anlass, 'de') : '', extras: extrasFor(de),
     phone: extra.telefon, company: extra.firma, place: extra.ort,
     attachments: (attachment ?? []).map((file) => file.name), receivedAt: new Date(),
@@ -172,7 +181,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   const team = teamMail(teamInput);
   // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
   const confirmation = confirmationMail({
-    ...common, from: money(from, reply.locale), budget: extra.budget, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
+    ...common, from: money(from, reply.locale), tier: tierFor(t, reply.locale), budget: extra.budget, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
     occasion: extra.anlass ? occasionLabel(extra.anlass, reply.locale) : '', extras: extrasFor(t),
     phone: extra.telefon, company: extra.firma, place: extra.ort, attachments: attachment?.length ? uploadedLogoName(form) : [],
   }, t);

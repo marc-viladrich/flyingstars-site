@@ -77,13 +77,9 @@ export const GROSS = {
   harborMetropolisStory: () => import('./metropole.js'),
   celestialClockwork3d: () => import('./weltenuhr.js'),
   celestialClockworkStory: () => import('./weltenuhr.js'),
-  // 12.12.2026 (SkyStage-inspirierte 500+-Showstopper):
-  whale3d: () => import('./buckelwal.js'),
-  whaleStory: () => import('./buckelwal.js'),
+  // 12.12.2026 (SkyStage-inspirierte 500+-Showstopper; Tiere aus echter Statia-Day-Show statt starrer Nachbauten):
   castle3d: () => import('./schloss.js'),
   castleStory: () => import('./schloss.js'),
-  eagle3d: () => import('./adler.js'),
-  eagleStory: () => import('./adler.js'),
   astronaut3d: () => import('./astronaut.js'),
   astronautStory: () => import('./astronaut.js'),
   ferrisWheel3d: () => import('./riesenrad.js'),

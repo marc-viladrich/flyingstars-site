@@ -55,7 +55,7 @@
   /* Runde 28: übernommenes Logo als Angabe im ersten Schritt (Kacheln wie Anhänge, je einzeln entfernbar) */
   /* Preismodell 2027 (12.12.2026): Drohnenzahl als letztes Feld der Show, der Ab-Preis steht in Akzentfarbe direkt neben der
      Zahl und zählt beim Neurechnen mit (count-to.js). Kein „inkl. …“ mehr (Marc, 12.12.2026: die gewählten Extras stehen
-     direkt darunter); Extras nach Aufwand (Express, Außerhalb Europas) markieren den Preis mit „*“ und einer Fußnote.
+     direkt darunter); Extras nach Aufwand (Express, Außerhalb Europas) markieren den Preis mit „*“.
      Auf schmalen Handys (320–390 px) bricht der Preis unter das Feld, nichts ragt aus der Box. */
   span ~ :global(:where(.inquiry) .ask .drones-row) { display: flex; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; min-width: 0; max-width: 100%; }
   span ~ :global(:where(.inquiry) .ask .drones-row input) { flex: 0 1 8.5rem; width: 8.5rem; min-width: 6.5rem; font-variant-numeric: tabular-nums; }
@@ -64,16 +64,43 @@
   /* „*“ hält seinen Platz (kein Springen), blendet ein und wächst, sobald ein Extra nach Aufwand gewählt ist */
   span ~ :global(:where(.inquiry) .ask .drones-star) { display: inline-block; margin-left: 0.08em; color: var(--amber); opacity: 0; transform: scale(0.4); transform-origin: 30% 60%; }
   span ~ :global(:where(.inquiry) .ask .drones-price.has-variable .drones-star) { opacity: 1; transform: none; }
-  span ~ :global(:where(.inquiry) .ask .drones-foot) { display: block; margin-top: var(--space-1); font: 400 var(--text-label)/1.4 var(--body); letter-spacing: 0; color: var(--muted); overflow-wrap: anywhere; }
-  span ~ :global(:where(.inquiry) .ask .drones-foot[hidden]) { display: none; }
+  /* Runde 3 (13.12.2026): Extras nach Aufwand stehen in der Hinweiszeile unter dem Feld („… zzgl. Anfahrt & Express*“),
+     keine eigene Fußnote unter dem Preis: der Preis bleibt mittig neben dem Feld */
+  span ~ :global(:where(.inquiry) .ask .note-star) { color: var(--amber); }
+  /* Rabatt (Runde 3): eine Zeile über dem Preis mit Abzeichen und durchgestrichenem Listenpreis, wie die Preistabelle */
+  span ~ :global(:where(.inquiry) .ask .drones-deal) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2-5); margin-bottom: var(--space-1-5); font: 400 var(--text-label)/1.2 var(--body); letter-spacing: 0; }
+  span ~ :global(:where(.inquiry) .ask .drones-deal[hidden]) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .drones-badge) { display: inline-block; padding: var(--space-1) var(--space-2-5); border: 1px solid rgb(var(--rgb-amber) / 0.5); border-radius: var(--radius-pill); background: rgb(var(--rgb-amber) / 0.12); color: var(--amber); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  span ~ :global(:where(.inquiry) .ask .drones-list) { color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration-thickness: 0.0625rem; }
+  span ~ :global(:where(.inquiry) .ask .drones-price.is-capped .drones-badge) { border-color: var(--amber); background: rgb(var(--rgb-amber) / 0.2); box-shadow: 0 0 1rem rgb(var(--rgb-amber) / 0.3); }
+  @media (prefers-reduced-motion: no-preference) {
+    span ~ :global(:where(.inquiry) .ask .drones-price.is-cheer .drones-badge) { animation: deal-cheer 1.1s var(--ease-default); }
+    span ~ :global(:where(.inquiry) .ask .drones-price.is-cheer .drones-deal) { animation: opt-in var(--dur-enter) var(--ease-enter); }
+    span ~ :global(:where(.inquiry) .ask .fb-chip.is-bump .fb-n) { animation: fb-bump 0.45s var(--ease-default); }
+  }
+  @keyframes deal-cheer { 0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgb(var(--rgb-amber) / 0.45); } 40% { transform: scale(1.04); box-shadow: 0 0 0 0.5rem rgb(var(--rgb-amber) / 0); } 100% { transform: scale(1); } }
+  @keyframes fb-bump { 0% { transform: scale(1); } 35% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask :is(.drones-price.is-cheer :is(.drones-badge, .drones-deal), .fb-chip.is-bump .fb-n)) { animation: none; }
+  /* Design-Mitsprache im Formular (Runde 3): Chips wie in der Preistabelle, gewählt in ihrer Farbe, Aufpreis klein */
+  span ~ :global(:where(.inquiry) .ask .tier-chips label) { --chip-selected-bg: var(--c); }
+  span ~ :global(:where(.inquiry) .ask .tier-chips small) { font-size: var(--text-xs); letter-spacing: 0.02em; opacity: 0.8; white-space: nowrap; }
+  /* Feedbackschleife als Zähler (Runde 3): gewählt mit Bernsteinrand, „+2“ fett in Bernstein, daneben ein kleines × */
+  span ~ :global(:where(.inquiry) .ask .fb-chip) { position: relative; display: inline-flex; }
+  span ~ :global(:where(.inquiry) .ask .fb-chip input:checked + span) { color: var(--text); background: rgb(var(--rgb-amber) / 0.14); border-color: var(--amber); }
+  span ~ :global(:where(.inquiry) .ask .fb-chip.has-count label > span) { padding-right: 2.5rem; }
+  span ~ :global(:where(.inquiry) .ask .fb-chip .fb-n) { display: inline-block; font-weight: 700; color: var(--amber); font-variant-numeric: tabular-nums; }
+  span ~ :global(:where(.inquiry) .ask .fb-chip .fb-n:empty) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .fb-x) { position: absolute; top: 50%; right: var(--space-1-5); translate: 0 -50%; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: var(--radius-round); background: transparent; color: var(--muted); font: 400 var(--text-md)/1 var(--body); cursor: pointer; transition: color var(--dur-control), background-color var(--dur-control); }
+  span ~ :global(:where(.inquiry) .ask .fb-x[hidden]) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .fb-x:hover) { color: var(--text); background: rgb(var(--rgb-amber) / 0.2); }
+  span ~ :global(:where(.inquiry) .ask .fb-x:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: 0.0625rem; }
   @media (prefers-reduced-motion: no-preference) {
     span ~ :global(:where(.inquiry) .ask .drones-star) { transition: opacity var(--dur-control-soft) var(--ease-default), transform var(--dur-control-long) var(--ease-image); }
     span ~ :global(:where(.inquiry) .ask .drones-price.is-variable-on b),
     span ~ :global(:where(.inquiry) .ask .drones-price.is-variable-on .drones-star) { animation: price-variable 1.1s var(--ease-default); }
-    span ~ :global(:where(.inquiry) .ask .drones-price.is-variable-on .drones-foot) { animation: opt-in var(--dur-enter) var(--ease-enter); }
   }
   @keyframes price-variable { 0% { text-shadow: 0 0 0 transparent; } 35% { color: var(--amber); text-shadow: 0 0 0.9em rgb(var(--rgb-amber) / 0.6); } 100% { text-shadow: 0 0 0 transparent; } }
-  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .drones-price.is-variable-on :is(b, .drones-star, .drones-foot)) { animation: none; }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .drones-price.is-variable-on :is(b, .drones-star)) { animation: none; }
   /* Hinweis über einem gewählten Extra nach Aufwand (Marc, 12.12.2026), Stil wie der Rechtshinweis im Konfigurator.
      Lage in Prozent des Extras-Felds (contact.ts), innerhalb des Felds geklemmt: auf 320 px ragt nichts hinaus. */
   span ~ :global(:where(.inquiry) .ask .extras-field) { position: relative; }
@@ -96,6 +123,8 @@
      Akzentfarbe: das war so nicht möglich */
   span ~ :global(:where(.inquiry) .ask .note) { color: var(--accent); }
   span ~ :global(:where(.inquiry) .ask [data-extras-add]) { justify-self: start; }
+  /* der Extras-Knopf bleibt aufgeklappt sichtbar und klappt wieder zu (Runde 3) */
+  span ~ :global(:where(.inquiry) .ask [data-extras-add][aria-expanded="true"]) { display: inline-flex; }
   span ~ :global(:where(.inquiry) .ask .opt-chip[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask.has-extras-toggle .extras-field:not(.open)) { display: none; }
   /* Runde 8 (Marc, 03.12.2026): Hinweis auf den Konfigurator für alle, die viel herumprobieren (unsure-hint.ts). Klein und

@@ -125,7 +125,7 @@ const MAILTO_QUOTE = 900; // Zeichen der Nachricht im vorbefüllten Antworttext;
 /**
  * Benachrichtigung ans Team. `inquiry`: Angaben aus dem Formular mit deutschen Bezeichnungen.
  * { name, email, phone, company, occasion, date (ISO), dateOpen, place, drones, dronesSuggested, from (Ab-Preis, formatiert),
- *   budget (nur noch aus alten Formularen), extras: [], message,
+ *   tier (Design-Mitsprache, formatiert, fehlt bei alten Formularen), budget (nur noch aus alten Formularen), extras: [], message,
  *   attachments: [], locale, page, ref, receivedAt (Date), site }
  */
 export function teamMail(q) {
@@ -143,7 +143,7 @@ export function teamMail(q) {
   const language = LOCALE_NAME[q.locale] ?? q.locale;
   const pageUrl = q.page ? `https://${q.page}` : '';
   const dateText = q.date ? formatDate(q.date, 'de') : q.dateOpen ? 'noch offen' : '';
-  const factList = [['Anlass', q.occasion], ['Datum', dateText], ['Ort', q.place], ['Show', show], ['Budget', budget], ['Extras', q.extras?.join(', ')], ['Firma', q.company]];
+  const factList = [['Anlass', q.occasion], ['Datum', dateText], ['Ort', q.place], ['Show', show], ['Design-Mitsprache', q.tier], ['Budget', budget], ['Extras', q.extras?.join(', ')], ['Firma', q.company]];
 
   // „Anfrage beantworten“: neue Mail an die anfragende Person mit Betreff, Anrede und der Anfrage als Zitat darunter
   const first = firstName(who);
@@ -235,7 +235,8 @@ export function sourceMail(q) {
 
 /**
  * Eingangsbestätigung. `t` = Übersetzer der Anfragesprache. `q`: { locale, name, email, phone, company, occasion, date,
- * dateOpen, place, drones, dronesSuggested, from (Ab-Preis, formatiert), budget, extras: [], message, attachments: [], origin, contact }
+ * dateOpen, place, drones, dronesSuggested, from (Ab-Preis, formatiert), tier (Design-Mitsprache, formatiert), budget, extras: [],
+ * message, attachments: [], origin, contact }
  */
 export function confirmationMail(q, t) {
   const L = q.locale;
@@ -250,7 +251,7 @@ export function confirmationMail(q, t) {
   const factList = [
     [t('mail.confirm.name'), q.name], [t('mail.confirm.email'), q.email], [t('mail.confirm.phone'), q.phone], [t('mail.confirm.company'), q.company],
     [t('mail.confirm.occasion'), q.occasion], [t('mail.confirm.date'), q.date ? formatDate(q.date, L) : q.dateOpen ? t('mail.confirm.dateOpen') : ''],
-    [t('mail.confirm.place'), q.place], [t('mail.confirm.show'), show], [t('mail.confirm.budget'), budget],
+    [t('mail.confirm.place'), q.place], [t('mail.confirm.show'), show], [t('mail.confirm.tier'), q.tier], [t('mail.confirm.budget'), budget],
     [t('mail.confirm.extras'), q.extras?.join(', ')], [t('mail.confirm.logo'), q.attachments?.join(', ')],
   ];
   // Dateinamen untereinander, sonst bricht der Name am Bindestrich

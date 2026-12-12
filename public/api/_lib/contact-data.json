@@ -216,6 +216,11 @@
    "en": "Extras",
    "nl": "Extra's"
   },
+  "mail.confirm.feedbackRounds": {
+   "de": "{n}× Zusätzliche Feedbackschleife",
+   "en": "{n}× Additional feedback round",
+   "nl": "{n}× Extra feedbackronde"
+  },
   "mail.confirm.fromPrice": {
    "de": "ab {price} netto zzgl. Anfahrt",
    "en": "from {price} excl. VAT, plus travel",
@@ -326,6 +331,11 @@
    "en": "We've received it and will get back to you within 48 hours at the latest.",
    "nl": "We hebben hem ontvangen en nemen binnen uiterlijk 48 uur contact met jullie op."
   },
+  "mail.confirm.tier": {
+   "de": "Design-Mitsprache",
+   "en": "Design involvement",
+   "nl": "Ontwerpinspraak"
+  },
   "mail.confirm.until": {
    "de": "Bis wir uns melden",
    "en": "Until we get back to you",
@@ -360,6 +370,21 @@
    "de": "Schweiz",
    "en": "Switzerland",
    "nl": "Zwitserland"
+  },
+  "preise.tier.detail.name": {
+   "de": "Bis ins Detail",
+   "en": "Every Detail",
+   "nl": "Tot in detail"
+  },
+  "preise.tier.freie-hand.name": {
+   "de": "Freie Hand",
+   "en": "Free Hand",
+   "nl": "Vrije hand"
+  },
+  "preise.tier.gemeinsam.name": {
+   "de": "Gemeinsam",
+   "en": "Together",
+   "nl": "Samen"
   },
   "thanks.answerNotConfigured": {
    "de": "Der Formularversand ist noch nicht eingerichtet. Es wurde nichts gesendet.",
@@ -487,6 +512,12 @@
   "base": 7900,
   "baseDrones": 100,
   "perDrone": 79,
+  "tiers": {
+   "freie-hand": 0,
+   "gemeinsam": 2900,
+   "detail": 9900
+  },
+  "feedbackMax": 4,
   "min": 100,
   "max": 1500,
   "start": 200,

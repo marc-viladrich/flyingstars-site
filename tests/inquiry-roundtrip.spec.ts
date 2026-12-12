@@ -10,9 +10,9 @@ test.use({reducedMotion:'reduce'});
 // Beispielzeile der Preisseite (feste Drohnenzahl) über Regler, Anlass und eigenen Text bis ins Formular, das Drohnenzahl,
 // Anlass und Ab-Preis übernimmt. Extras wählt man im Formular.
 const labels = {
- de: {summary:'Unsere Show: 310 Drohnen', tier:'Mit dieser Auswahl anfragen', tierSummary:'Design-Mitsprache: Freie Hand'},
- en: {summary:'Our show: 310 drones', tier:'Enquire with this selection', tierSummary:'Design involvement: Free Hand'},
- nl: {summary:'Onze show: 310 drones', tier:'Aanvragen met deze keuze', tierSummary:'Ontwerpinspraak: Vrije hand'},
+ de: {summary:'Unsere Show: 310 Drohnen', tier:'Mit dieser Auswahl anfragen'},
+ en: {summary:'Our show: 310 drones', tier:'Enquire with this selection'},
+ nl: {summary:'Onze show: 310 drones', tier:'Aanvragen met deze keuze'},
 } as const;
 for (const locale of ['de', 'en', 'nl'] as const) {
  const prefix = locale === 'de' ? '' : `/${locale}`;
@@ -83,7 +83,7 @@ for (const locale of ['de', 'en', 'nl'] as const) {
    await page.goto(pricing, {waitUntil:'domcontentloaded'});
    // der Anfrage-Link unter der Preistabelle trägt die aktuelle Auswahl („Freie Hand“ und Start-Drohnenzahl)
    await page.locator('#beispielpreise').getByRole('link', {name:labels[locale].tier}).press('Enter');
-   await expect(page).toHaveURL(url => url.pathname === pricing && url.searchParams.get('show') === labels[locale].tierSummary && url.searchParams.get('drohnen') === '200' && url.hash === '#anfrage');
+   await expect(page).toHaveURL(url => url.pathname === pricing && url.searchParams.get('stufe') === 'freie-hand' && !url.searchParams.has('show') && url.searchParams.get('drohnen') === '200' && url.hash === '#anfrage');
 
    const form = page.locator('#inquiry-form');
    await expect(form.locator('[name=art]')).toHaveCount(0);
@@ -110,6 +110,8 @@ for (const locale of ['de', 'en', 'nl'] as const) {
    expect(submitted?.get('ort')).toBe('Köln & Düsseldorf');
    expect(submitted?.get('message')).toBe('Eine Show + Musik, 50% Herzen <3');
    expect(submitted?.get('drohnen')).toBe('250');
+   expect(submitted?.get('stufe')).toBe('freie-hand'); // ohne JavaScript die vorgewählte Design-Mitsprache
+   expect(submitted?.has('feedbackschleifen')).toBe(false);
    expect(submitted?.has('art')).toBe(false);
    expect(submitted?.has('form-duration')).toBe(false);
   });

@@ -989,10 +989,25 @@
     "en": "Extras",
     "nl": "Extra's"
   },
+  "contactform.feedbackCount": {
+    "de": "{label}: {n}×",
+    "en": "{label}: {n}×",
+    "nl": "{label}: {n}×"
+  },
+  "contactform.feedbackReset": {
+    "de": "Feedbackschleifen zurücksetzen",
+    "en": "Reset feedback rounds",
+    "nl": "Feedbackrondes wissen"
+  },
   "contactform.forACallBackIfYouDLike": {
     "de": "Für einen Rückruf, wenn ihr mögt",
     "en": "For a call back, if you'd like",
     "nl": "Voor een terugbelverzoek, als jullie dat willen"
+  },
+  "contactform.hideExtras": {
+    "de": "Extras ausblenden",
+    "en": "Hide extras",
+    "nl": "Extra's verbergen"
   },
   "contactform.next": {
     "de": "Weiter",
@@ -1008,6 +1023,16 @@
     "de": "Noch nicht festgelegt",
     "en": "Not decided yet",
     "nl": "Nog niet bekend"
+  },
+  "contactform.noteExtra.express": {
+    "de": "Express",
+    "en": "express",
+    "nl": "express"
+  },
+  "contactform.noteExtra.international": {
+    "de": "Ausland",
+    "en": "international",
+    "nl": "buitenland"
   },
   "contactform.openCalendar": {
     "de": "Kalender öffnen",
@@ -1028,6 +1053,36 @@
     "de": "Vorheriger Monat",
     "en": "Previous month",
     "nl": "Vorige maand"
+  },
+  "contactform.priceBadge.early": {
+    "de": "−{percent} · Frühbucher",
+    "en": "−{percent} · Early booking",
+    "nl": "−{percent} · Vroegboeken"
+  },
+  "contactform.priceBadge.weekday": {
+    "de": "−{percent} · Mo–Do",
+    "en": "−{percent} · Mon–Thu",
+    "nl": "−{percent} · ma–do"
+  },
+  "contactform.priceBadge.winter": {
+    "de": "−{percent} · Winter",
+    "en": "−{percent} · Winter",
+    "nl": "−{percent} · Winter"
+  },
+  "contactform.priceNoteOne": {
+    "de": "{note} & {a}",
+    "en": "{note} & {a}",
+    "nl": "{note} & {a}"
+  },
+  "contactform.priceNoteTwo": {
+    "de": "{note}, {a} & {b}",
+    "en": "{note}, {a} & {b}",
+    "nl": "{note}, {a} & {b}"
+  },
+  "contactform.priceWas": {
+    "de": "statt {price}",
+    "en": "instead of {price}",
+    "nl": "in plaats van {price}"
   },
   "contactform.privacyPolicy": {
     "de": "Datenschutzerklärung",
@@ -1053,6 +1108,11 @@
     "de": "Jetzt weiter",
     "en": "Continue now",
     "nl": "Nu verder"
+  },
+  "contactform.showExtras": {
+    "de": "Extras anzeigen ({n})",
+    "en": "Show extras ({n})",
+    "nl": "Extra's tonen ({n})"
   },
   "contactform.sparkClassic2dHorizon3dInMotionOdyssey3dStorytelling": {
     "de": "SPARK klassisch in 2D · HORIZON 3D in Bewegung · ODYSSEY erzählte 3D-Show",
@@ -1093,11 +1153,6 @@
     "de": "Noch unsicher?",
     "en": "Still unsure?",
     "nl": "Nog twijfels?"
-  },
-  "contactform.variableExtras": {
-    "de": "* zzgl. {extras} (nach Aufwand)",
-    "en": "* plus {extras} (based on scope)",
-    "nl": "* excl. {extras} (naar werkzaamheden)"
   },
   "contactform.whatSTheOccasion": {
     "de": "Wofür ist die Show?",
@@ -2389,6 +2444,11 @@
     "en": "Extras",
     "nl": "Extra's"
   },
+  "mail.confirm.feedbackRounds": {
+    "de": "{n}× Zusätzliche Feedbackschleife",
+    "en": "{n}× Additional feedback round",
+    "nl": "{n}× Extra feedbackronde"
+  },
   "mail.confirm.fromPrice": {
     "de": "ab {price} netto zzgl. Anfahrt",
     "en": "from {price} excl. VAT, plus travel",
@@ -2498,6 +2558,11 @@
     "de": "Wir haben sie erhalten und melden uns innerhalb von maximal 48 Stunden bei euch zurück.",
     "en": "We've received it and will get back to you within 48 hours at the latest.",
     "nl": "We hebben hem ontvangen en nemen binnen uiterlijk 48 uur contact met jullie op."
+  },
+  "mail.confirm.tier": {
+    "de": "Design-Mitsprache",
+    "en": "Design involvement",
+    "nl": "Ontwerpinspraak"
   },
   "mail.confirm.until": {
     "de": "Bis wir uns melden",
@@ -3395,29 +3460,29 @@
     "nl": "Is iets hiervan van toepassing? Tik het gewoon aan."
   },
   "preise.discount.toggle.early": {
-    "de": "Über {months} Monate Vorlauf",
-    "en": "More than {months} months ahead",
-    "nl": "Meer dan {months} maanden vooraf"
+    "de": "*Über {months} Monate* Vorlauf",
+    "en": "*{months}+ months* ahead",
+    "nl": "*Meer dan {months} maanden* vooruit"
   },
   "preise.discount.toggle.weekday": {
-    "de": "Unter der Woche (Mo–Do)",
-    "en": "Weekday (Mon–Thu)",
-    "nl": "Doordeweeks (ma–do)"
+    "de": "*Unter der Woche* (Mo–Do)",
+    "en": "*Midweek* (Mon–Thu)",
+    "nl": "*Doordeweeks* (ma–do)"
   },
   "preise.discount.toggle.weekdayHint": {
     "de": "(April–Oktober)",
-    "en": "(April–October)",
-    "nl": "(april–oktober)"
+    "en": "(Apr–Oct)",
+    "nl": "(apr–okt)"
   },
   "preise.discount.toggle.winter": {
-    "de": "Winter (Nov–März)",
-    "en": "Winter (Nov–Mar)",
-    "nl": "Winter (nov–mrt)"
+    "de": "*Winter* (Nov–März)",
+    "en": "*Winter* (Nov–Mar)",
+    "nl": "*Winter* (nov–mrt)"
   },
   "preise.discount.toggle.winterHint": {
     "de": "(ohne Silvester)",
-    "en": "(excl. New Year’s Eve)",
-    "nl": "(excl. oud & nieuw)"
+    "en": "(excl. NYE)",
+    "nl": "(excl. oudjaar)"
   },
   "preise.discountsHeadline": {
     "de": "Wann soll die Show sein?",
@@ -3880,9 +3945,9 @@
     "nl": "Een vergelijkbare offerte? We kijken er graag naar."
   },
   "preise.promise3": {
-    "de": "Bis zu {max} Rabatt für Frühbucher, Winter und Mo–Do.",
-    "en": "Up to {max} off for early booking, winter and Mon–Thu.",
-    "nl": "Tot {max} korting voor vroegboeken, winter en ma–do."
+    "de": "Bis zu *{max} Rabatt* – z. B. für Frühbucher oder Shows unter der Woche.",
+    "en": "Up to *{max} off* – e.g. for early bookings or weekday shows.",
+    "nl": "Tot *{max} korting* – bijv. voor vroegboekers of doordeweekse shows."
   },
   "preise.promiseCta": {
     "de": "Angebot prüfen",
@@ -4113,11 +4178,6 @@
     "de": "Im Basis-Paket",
     "en": "In the base package",
     "nl": "In het basispakket"
-  },
-  "preise.tier.summary": {
-    "de": "Design-Mitsprache: {name}",
-    "en": "Design involvement: {name}",
-    "nl": "Ontwerpinspraak: {name}"
   },
   "preise.tier.surcharge": {
     "de": "Aufpreis netto",
@@ -5029,21 +5089,6 @@
     "en": "A tunnel of hearts, light flowing through",
     "nl": "Een tunnel van harten, licht stroomt door"
   },
-  "showConfigurator.adler.caption3d": {
-    "de": "Ein majestätischer 3D-Adler kreist mit weit gespannten Schwingen",
-    "en": "A majestic 3D eagle soars with wide-spread wings",
-    "nl": "Een majestueuze 3D-arend zweeft met wijd gespreide vleugels"
-  },
-  "showConfigurator.adler.captionStory": {
-    "de": "Der Adler gleitet herein, spannt seine Schwingen weit auf und kreist im goldenen Licht",
-    "en": "The eagle glides in, spreads its wings wide and circles in golden light",
-    "nl": "De arend glijdt binnen, spreidt zijn vleugels wijd en cirkelt in gouden licht"
-  },
-  "showConfigurator.adler.label": {
-    "de": "Goldadler",
-    "en": "Golden eagle",
-    "nl": "Steenarend"
-  },
   "showConfigurator.adventskranz.caption2d": {
     "de": "Ein Adventskranz, vier Kerzen brennen",
     "en": "An Advent wreath, four candles burning",
@@ -5118,21 +5163,6 @@
     "de": "Buch",
     "en": "Book",
     "nl": "Boek"
-  },
-  "showConfigurator.buckelwal.caption3d": {
-    "de": "Ein monumentaler 3D-Buckelwal springt mit schimmernder Gischt aus dem Meer",
-    "en": "A monumental 3D humpback whale breaches from the ocean in shimmering spray",
-    "nl": "Een monumentale 3D-bultrug springt met glinsterende nevel uit de oceaan"
-  },
-  "showConfigurator.buckelwal.captionStory": {
-    "de": "Der Wal taucht auf, wölbt sich in vollem Sprung über das Wasser und gleitet majestätisch davon",
-    "en": "The whale surfaces, arches into a full breach over the ocean and glides majestically on",
-    "nl": "De walvis duikt op, buigt in volle sprong boven de zee en glijdt majestueus verder"
-  },
-  "showConfigurator.buckelwal.label": {
-    "de": "Buckelwal",
-    "en": "Humpback whale",
-    "nl": "Bultrug"
   },
   "showConfigurator.butterfly": {
     "de": "Schmetterling",
@@ -5959,6 +5989,16 @@
     "en": "Fairytale castle",
     "nl": "Sprookjeskasteel"
   },
+  "showConfigurator.showclip.birds": {
+    "de": "Vogelflug (Statia Day)",
+    "en": "Soaring birds (Statia Day)",
+    "nl": "Vogelvlucht (Statia Day)"
+  },
+  "showConfigurator.showclip.birdsCaption": {
+    "de": "Zwei leuchtende Vögel schlagen im Formationsflug mit den Flügeln – aus unserer Statia-Day-Show",
+    "en": "Two glowing birds beat their wings in formation flight – from our Statia Day show",
+    "nl": "Twee lichtgevende vogels klapwieken in formatievlucht – uit onze Statia-Day-show"
+  },
   "showConfigurator.showclip.dino": {
     "de": "Dinosaurier",
     "en": "Dinosaur",
@@ -5968,6 +6008,16 @@
     "de": "Ein Dinosaurierkopf reißt das Maul auf",
     "en": "A dinosaur head opens its jaws wide",
     "nl": "Een dinosauruskop spert zijn bek open"
+  },
+  "showConfigurator.showclip.dolphinJelly": {
+    "de": "Delfin & Quallen (Statia Day)",
+    "en": "Dolphin & jellyfish (Statia Day)",
+    "nl": "Dolfijn & kwallen (Statia Day)"
+  },
+  "showConfigurator.showclip.dolphinJellyCaption": {
+    "de": "Ein Delfin schwimmt zwischen pulsierenden Quallen – Originalspuren aus unserer Statia-Day-Show",
+    "en": "A dolphin swims between pulsing jellyfish – original tracks from our Statia Day show",
+    "nl": "Een dolfijn zwemt tussen pulserende kwallen – originele sporen uit onze Statia-Day-show"
   },
   "showConfigurator.showclip.dragonCaption": {
     "de": "Ein Drache windet sich in 3D durch den Himmel",
@@ -6083,6 +6133,16 @@
     "de": "Tigeraugen öffnen sich, Licht zeichnet das Gesicht",
     "en": "Tiger eyes open, light draws the face",
     "nl": "Tijgerogen gaan open, licht tekent het gezicht"
+  },
+  "showConfigurator.showclip.whale": {
+    "de": "Wal mit Fontäne (Statia Day)",
+    "en": "Whale with spout (Statia Day)",
+    "nl": "Walvis met fontein (Statia Day)"
+  },
+  "showConfigurator.showclip.whaleCaption": {
+    "de": "Ein Wal schwimmt durch den Himmel und stößt eine Wasserfontäne aus – aus unserer Statia-Day-Show",
+    "en": "A whale swims across the sky and blows a water spout – from our Statia Day show",
+    "nl": "Een walvis zwemt door de lucht en blaast een waterfontein – uit onze Statia-Day-show"
   },
   "showConfigurator.soundField": {
     "de": "Schallfeld",

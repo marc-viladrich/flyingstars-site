@@ -16,7 +16,8 @@ require_once __DIR__ . '/logo.php';
 require_once __DIR__ . '/form.php';
 require_once __DIR__ . '/ratelimit.php';
 
-const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen', 'budget', 'paket', 'telefon', 'firma', 'ref'];
+// Runde 3 (13.12.2026): Design-Mitsprache (`stufe`) und Anzahl der Feedbackschleifen (`feedbackschleifen`) wie in contact.ts
+const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen', 'budget', 'paket', 'stufe', 'feedbackschleifen', 'telefon', 'firma', 'ref'];
 const CONTROL = '/[\x{0}-\x{1f}\x{7f}]/u';
 const FOLLOW_UP_MAX_AGE = 24 * 60 * 60 * 1000;
 const DEFAULT_CONFIG = '/usr/home/gbg9jya/flyingstars/config/contact.php';
@@ -163,6 +164,8 @@ function handle(Request $request, Env $env): Response
     if ($extra['anlass'] !== '' && !in_array($extra['anlass'], occasion_ids(), true)) return $fail(400, 'contactAPI.occasion');
     if ($extra['paket'] !== '' && !in_array($extra['paket'], $d['packages'], true)) return $fail(400, 'contactAPI.package');
     if ($extra['art'] !== '' && !in_array($extra['art'], $d['arts'], true)) return $fail(400, 'contactAPI.additional');
+    if ($extra['stufe'] !== '' && !array_key_exists($extra['stufe'], $d['price']['tiers'])) return $fail(400, 'contactAPI.additional');
+    if ($extra['feedbackschleifen'] !== '' && (!preg_match('/^\d$/D', $extra['feedbackschleifen']) || (int) $extra['feedbackschleifen'] > $d['price']['feedbackMax'])) return $fail(400, 'contactAPI.additional');
     if ($extra['ref'] !== '' && !preg_match('/' . $d['sources']['ref'] . '/D', $extra['ref'])) return $fail(400, 'contactAPI.additional');
     if ($extra['datum-offen'] !== '' && $extra['datum-offen'] !== 'ja') return $fail(400, 'contactAPI.openDate');
     if ($extra['datum'] !== '' && (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $extra['datum'], $dm) || !valid_day((int) $dm[1], (int) $dm[2], (int) $dm[3]))) return $fail(400, 'contactAPI.date');
@@ -190,12 +193,17 @@ function handle(Request $request, Env $env): Response
     $de = translator('de');
     $t = $reply->t;
     $extraLabels = $d['extraLabels'];
-    $extrasFor = fn (\Closure $tr) => array_map(fn ($id) => isset($extraLabels[$id]) ? $tr($extraLabels[$id]) : strtoupper($id[0]) . substr($id, 1), $extraIds);
+    // Feedbackschleifen mit Anzahl; ohne Anzahl (ohne JavaScript) ist es eine
+    $feedbackRounds = (int) $extra['feedbackschleifen'] ?: 1;
+    $extrasFor = fn (\Closure $tr) => array_map(fn ($id) => $id === 'feedback' ? $tr('mail.confirm.feedbackRounds', ['n' => $feedbackRounds]) : (isset($extraLabels[$id]) ? $tr($extraLabels[$id]) : strtoupper($id[0]) . substr($id, 1)), $extraIds);
+    // Design-Mitsprache mit Aufpreis; der Ab-Preis rechnet ihn ein wie Formular und Preistabelle
+    $tier = $extra['stufe'];
+    $tierFor = fn (\Closure $tr, string $locale) => $tier !== '' ? $tr("preise.tier.$tier.name") . ($d['price']['tiers'][$tier] ? ' (+' . money($d['price']['tiers'][$tier], $locale) . ')' : '') : '';
     // Ein leeres Drohnenfeld zeigt das Formular mit dem Platzhalter 200; die Mails nennen denselben Wert als Richtwert, bei
     // alten Formularen die Zahl des früheren Pakets. Dazu der Ab-Preis wie im Formular (from_price, price-model.mjs).
     $dronesSuggested = $extra['drohnen'] === '';
     $drones = $extra['drohnen'] !== '' ? $extra['drohnen'] : (string) package_drones($extra['paket'] !== '' ? $extra['paket'] : (ART_PACKAGE[$extra['art']] ?? ''));
-    $from = from_price((int) $drones);
+    $from = from_price((int) $drones, $tier !== '' ? $tier : 'freie-hand');
     $siteOrigin = $request->origin();
     $host = substr($siteOrigin, strpos($siteOrigin, '://') + 3);
     $now = ($env->now)();
@@ -203,7 +211,7 @@ function handle(Request $request, Env $env): Response
     // Reihenfolge der Schlüssel wie im Objekt der Pages Function (die signierten Daten sind JSON-Text).
     $teamInput = [
         'occasion' => $extra['anlass'] !== '' ? occasion_label($extra['anlass'], 'de') : '', 'date' => $extra['datum'], 'dateOpen' => $extra['datum-offen'] !== '',
-        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, 'de'),
+        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, 'de'), 'tier' => $tierFor($de, 'de'),
         'budget' => $extra['budget'], 'name' => $name, 'email' => $email, 'message' => $message, 'site' => site_name($env), 'locale' => $reply->locale,
         'page' => $pagePath !== '' ? $host . $pagePath : '', 'ref' => $extra['ref'], 'extras' => $extrasFor($de),
         'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
@@ -213,7 +221,7 @@ function handle(Request $request, Env $env): Response
     // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
     $confirmation = confirmation_mail([
         'occasion' => $extra['anlass'] !== '' ? occasion_label($extra['anlass'], $reply->locale) : '', 'date' => $extra['datum'], 'dateOpen' => $extra['datum-offen'] !== '',
-        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, $reply->locale),
+        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, $reply->locale), 'tier' => $tierFor($t, $reply->locale),
         'budget' => $extra['budget'], 'name' => $name, 'email' => $email, 'message' => $message, 'locale' => $reply->locale, 'origin' => $siteOrigin, 'contact' => $d['contact'],
         'extras' => $extrasFor($t), 'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
         'attachments' => $attachment ? uploaded_logo_name($form) : [],

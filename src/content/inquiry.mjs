@@ -1,6 +1,6 @@
 import {PACKAGE_NAMES} from './package-identity.mjs';
 import {FORM_OCCASION_IDS} from './occasions.mjs';
-import {dronesForPackage,fromPrice,PRICE_MODEL} from './price-model.mjs';
+import {dronesForPackage,fromPrice,listPrice,discountedPrice,PRICE_MODEL,TIER_IDS,MAX_DISCOUNT} from './price-model.mjs';
 import SHOW_EXTRAS from './show-extras.json' with {type:'json'};
 import {localizedHref} from '../i18n/routing.mjs';
 export const INQUIRY_PACKAGES=[...PACKAGE_NAMES,'offen'];
@@ -20,32 +20,45 @@ export const LARGE_LEAD_DRONES=700;
  * machen“), nur ein Schutz gegen Unsinn; ab LARGE_LEAD_DRONES markieren die Mails eine Großanfrage. `budget`
  * fragt das Formular seit 12.12.2026 nicht mehr ab; Seiten aus dem Cache und alte Links dürfen es weiter schicken. */
 export const INQUIRY_LIMITS={name:120,email:200,message:5000,extra:200,body:64*1024,fields:40,extras:10,extraId:30,dronesMin:100,dronesMax:100000,budgetMax:10000000,skyText:60,summary:600};
-/** Extras mit festem Betrag in der Design-Stufe „Freie Hand“ (das Formular fragt keine Stufe ab), Beträge nur aus
- * show-extras.json und price-model.json. Express und International haben keinen festen Preis und bleiben draußen. */
+/** Extras mit festem Betrag, Beträge nur aus show-extras.json und price-model.json. Express und International haben keinen
+ * festen Preis und bleiben draußen. `feedback` gilt je Feedbackschleife (das Formular zählt bis FEEDBACK_MAX). */
 export const EXTRA_AMOUNTS={film:SHOW_EXTRAS.film.price.amount,schweiz:SHOW_EXTRAS.schweiz.price.amount,feedback:PRICE_MODEL.extras.feedback,behoerden:PRICE_MODEL.extras.grundstueck.price,kontrollzone:PRICE_MODEL.extras.luftfahrt.price};
-/** Extras ohne festen Betrag (Aufpreis nach Aufwand): das Formular markiert den Ab-Preis dann mit „*“ und einer Fußnote
- * (Marc, 12.12.2026), damit niemand sie für kostenlos hält. */
+/** Extras ohne festen Betrag (Aufpreis nach Aufwand): das Formular markiert den Preis dann mit „*“ und nennt sie in der
+ * Hinweiszeile unter der Drohnenzahl (Marc, 13.12.2026), damit niemand sie für kostenlos hält. */
 export const VARIABLE_EXTRAS=['express','international'];
+/** Zusätzliche Feedbackschleifen im Formular: 0 bis FEEDBACK_MAX, je PRICE_MODEL.extras.feedback (Runde 3, 13.12.2026). */
+export const FEEDBACK_MAX=4;
 /** Indoor ist eine eigene Showform „ab ca.“ (show-extras.json): ihr Betrag ist die Untergrenze der Schätzung. */
 export const INDOOR_FROM=SHOW_EXTRAS.indoor.price.amount;
-/** Ab-Preis im Anfrageformular: fromPrice(Drohnen) plus die gewählten Extras mit festem Betrag, mit Indoor mindestens
- * INDOOR_FROM. `priced` = die Extras, die in den Betrag eingegangen sind; `variable` = gewählte Extras nach Aufwand.
- * @param {number} drones @param {string[]} [extras] */
-export function inquiryEstimate(drones,extras=[]){
- const priced=extras.filter(id=>Object.hasOwn(EXTRA_AMOUNTS,id)||id==='indoor');
- const sum=fromPrice(drones)+priced.reduce((total,id)=>total+(EXTRA_AMOUNTS[id]??0),0);
- return {amount:priced.includes('indoor')?Math.max(sum,INDOOR_FROM):sum,priced,variable:extras.filter(id=>VARIABLE_EXTRAS.includes(id))};
+/** Design-Stufe aus Formular oder Adresse (`stufe`), sonst Freie Hand. @param {unknown} id @returns {import('./price-model.mjs').TierId} */
+export const tierOrDefault=id=>TIER_IDS.includes(/** @type {any} */(id))?/** @type {import('./price-model.mjs').TierId} */(id):'freie-hand';
+/** Anzahl Feedbackschleifen: ganze Zahl 0…FEEDBACK_MAX, sonst 0. @param {unknown} value */
+export const feedbackCountOf=value=>{const n=Number(value);return Number.isInteger(n)&&n>=0&&n<=FEEDBACK_MAX?n:0;};
+/** Preis im Anfrageformular, dieselbe Rechnung wie die Preistabelle (price-model.mjs): ohne Rabatt der Ab-Preis der
+ * Design-Stufe, mit Rabatt (Prozent, höchstens MAX_DISCOUNT) der rabattierte Listenpreis wie in der Tabelle. Dazu die
+ * Extras mit festem Betrag (Feedbackschleifen je Anzahl), mit Indoor mindestens INDOOR_FROM. `list` = Listenpreis samt
+ * Extras (für den durchgestrichenen Preis), `priced` = Extras im Betrag, `variable` = gewählte Extras nach Aufwand.
+ * @param {number} drones @param {string[]} [extras] @param {{tier?:string,discount?:number,feedbackCount?:number}} [options] */
+export function inquiryEstimate(drones,extras=[],{tier,discount=0,feedbackCount}={}){
+ const id=tierOrDefault(tier),pct=Math.min(MAX_DISCOUNT,Math.max(0,Math.round(Number(discount)||0)));
+ const feedback=feedbackCount===undefined?(extras.includes('feedback')?1:0):feedbackCountOf(feedbackCount);
+ const priced=extras.filter(id=>id!=='feedback'&&(Object.hasOwn(EXTRA_AMOUNTS,id)||id==='indoor'));
+ if(feedback)priced.push('feedback');
+ const add=priced.reduce((total,x)=>total+(x==='feedback'?feedback*EXTRA_AMOUNTS.feedback:EXTRA_AMOUNTS[x]??0),0);
+ const floor=sum=>priced.includes('indoor')?Math.max(sum,INDOOR_FROM):sum;
+ return {amount:floor((pct?discountedPrice(drones,id,pct):fromPrice(drones,id))+add),list:floor(listPrice(drones,id)+add),discount:pct,tier:id,feedback,priced,variable:extras.filter(x=>VARIABLE_EXTRAS.includes(x))};
 }
 /** URL input is untrusted. Only actual form identities and bounded plain text reach the DOM. */
 export function parseInquiry(input){
  const params=input instanceof URLSearchParams?input:new URLSearchParams(input);
  const selected=(key,ids)=>ids.includes(params.get(key))?params.get(key):undefined;
  const drones=Number(params.get('drohnen')),budget=Number(params.get('budget'));
- const paket=selected('paket',INQUIRY_PACKAGES),art=selected('art',INQUIRY_ARTS);
+ const paket=selected('paket',INQUIRY_PACKAGES),art=selected('art',INQUIRY_ARTS),stufe=selected('stufe',TIER_IDS);
  // Alte Links mit ?paket=… oder ?art=… (Paketkarten, Fallstudien, Konfigurator bis 12.12.2026) zeigen auf die Drohnenzahl
  // des früheren Pakets; ein Festpreis wird nicht mehr zum Budget, den Ab-Preis rechnet das Formular
  return {
   paket,
+  ...(stufe?{stufe}:{}),
   drohnen:Number.isInteger(drones)&&drones>=INQUIRY_LIMITS.dronesMin&&drones<=INQUIRY_LIMITS.dronesMax?drones:dronesForPackage(paket)??dronesForPackage(ART_PACKAGE[art]),
   budget:Number.isInteger(budget)&&budget>0&&budget<=INQUIRY_LIMITS.budgetMax?budget:undefined,
   anlass:selected('anlass',FORM_OCCASION_IDS),
@@ -59,7 +72,7 @@ export function inquiryHref(selection,locale='de',href='/kontakt/',origin='https
  const target=new URL(href,origin);
  if(href.startsWith('//')||target.origin!==new URL(origin).origin||!['http:','https:'].includes(target.protocol))throw Error('Anfrageziel muss ein lokaler Pfad derselben Origin sein.');
  const url=new URL(localizedHref(target.pathname+target.search+target.hash,locale),origin);
- for(const key of ['paket','drohnen','budget','anlass','text','show','extras'])if(Object.hasOwn(selection,key)){
+ for(const key of ['paket','stufe','drohnen','budget','anlass','text','show','extras'])if(Object.hasOwn(selection,key)){
   const value=key==='extras'?selection.extras.join(','):selection[key];
   if(value===undefined||value==='')url.searchParams.delete(key);else url.searchParams.set(key,String(value));
  }

@@ -52,6 +52,7 @@ import { createField } from "./show-field.js";
 import { buildSequence, preloadScenes } from "./show-scenes.js";
 import { composeShow, canPlay, possibleFrom, minDronesOf, freshMotifs, unlockNote, TOUR_SEGMENT, TOUR_STYLES, TEMPO } from "./show-tempo.js";
 import { chars } from "./text-formation.js";
+import { loadShowState, updateShowState } from "./show-state.mjs";
 
 const form = document.querySelector("#cfg");
 if (form) {
@@ -211,6 +212,7 @@ if (form) {
 
   // Pause: Knopf in der Leiste und die ganze Bühne (vierzehnte Fassung), beide zeigen denselben Zustand
   const hit = $("#cfg-hit"), flash = $("#cfg-flash");
+  let suppressHitUntil = 0;
   const setPlay = (paused) => {
     play.setAttribute("aria-label", paused ? message('showConfigurator.playThePreview') : message('showconfigurator.pauseThePreview2')); play.dataset.paused = String(paused);
     hit.setAttribute("aria-pressed", String(paused));
@@ -221,11 +223,63 @@ if (form) {
   const togglePause = () => { field.setPaused(!field.paused()); setPlay(field.paused()); };
   play.addEventListener("click", togglePause);
   hit.addEventListener("click", () => {
+    if (performance.now() < suppressHitUntil) return;
     togglePause();
     // a short sign in the middle of the stage, what the click did (like YouTube)
     flash.dataset.state = field.paused() ? "pause" : "play";
     flash.classList.remove("is-on"); void flash.offsetWidth; flash.classList.add("is-on");
   });
+
+  // 13.12.2026 (Marc): Pfeiltasten (Desktop) & Wischen auf der Bühne (Mobil) schalten Motive bzw. Logos vor/zurück
+  const stepNav = (dir) => {
+    first = false;
+    if (logoMode) {
+      if (scList.length) field.goto((scIndex() + dir + scList.length) % scList.length);
+    } else {
+      stepTo(dir);
+    }
+  };
+  const isNavKeyIgnored = (el) => {
+    if (!(el instanceof Element)) return false;
+    if (el.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""], [role="slider"]')) return true;
+    return false;
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (isNavKeyIgnored(e.target) || isNavKeyIgnored(document.activeElement)) return;
+    const rect = stage.getBoundingClientRect();
+    if (rect.height <= 0 || rect.bottom <= 0 || rect.top >= innerHeight) return;
+    e.preventDefault();
+    stepNav(e.key === "ArrowRight" ? 1 : -1);
+  });
+  let swipe = null;
+  stage.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1 || player.contains(e.target)) { swipe = null; return; }
+    const t = e.touches[0];
+    swipe = { x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, at: performance.now(), lock: null };
+  }, { passive: true });
+  stage.addEventListener("touchmove", (e) => {
+    if (!swipe || e.touches.length !== 1) { swipe = null; return; }
+    const t = e.touches[0];
+    swipe.x = t.clientX; swipe.y = t.clientY;
+    const dx = swipe.x - swipe.x0, dy = swipe.y - swipe.y0;
+    if (!swipe.lock && Math.hypot(dx, dy) > 12) {
+      swipe.lock = Math.abs(dx) > Math.abs(dy) * 1.35 ? "h" : "v";
+    }
+    if (swipe.lock === "h") e.preventDefault();
+  }, { passive: false });
+  stage.addEventListener("touchend", () => {
+    if (!swipe) return;
+    const { x0, y0, x, y, at, lock } = swipe;
+    swipe = null;
+    const dx = x - x0, dy = y - y0;
+    if (lock !== "v" && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.35 && performance.now() - at < 900) {
+      suppressHitUntil = performance.now() + 450;
+      stepNav(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+  stage.addEventListener("touchcancel", () => { swipe = null; }, { passive: true });
   // 12.12.2026 (Marc): Das bisherige 2× ist das neue Standard-Tempo (1×); 0,5× entspricht altem 1×, 2× → 4× → 6× → 8× → 10×
   // bleiben als Multiples darüber erhalten (for those who know). Gilt für Shows und Logo-Schaufenster gleichermaßen.
   const BASE_RATE = 2;
@@ -391,7 +445,7 @@ if (form) {
     }
   }
 
-  let building = 0, lastEmittedDrones = null;
+  let building = 0;
   let countEl = null, priceEl = null;
   function drawPrice() {
     // Preismodell 2027: große Drohnenzahl (zählt weich), darunter der Ab-Preis; dieselben Werte in der Leiste am Handy
@@ -405,10 +459,6 @@ if (form) {
     if (droneCountNode) droneCountNode.dataset.n = String(drones);
     (countEl ??= counter(droneCountNode, { format: num }))(drones);
     (priceEl ??= counter($("#cfg-price"), { format: (v) => eur(Math.round(v / 50) * 50) }))(price);
-    if (lastEmittedDrones !== drones) {
-      lastEmittedDrones = drones;
-      window.dispatchEvent(new CustomEvent("flyingstars:drones-change", { detail: { drones, source: "configurator" } }));
-    }
     $("#cfg-bar-pkg").textContent = `${num(drones)} ${message('configuratorteaser.drones')}`;
     $("#cfg-bar-price").textContent = amount;
     const summary = [
@@ -461,7 +511,7 @@ if (form) {
   // Sechzehnte Fassung: Mit der Freischalt-Leiter schaltet jeder Klick von SPARK 100 auf HORIZON ein Motiv frei. Ein
   // Paketknopf (fly: false) meldet es, bleibt aber beim Motiv auf der Bühne (der Vergleich „dasselbe Motiv, größeres
   // Paket“); Regler und gesperrte Lichtpunkte fliegen wie bisher zum neuen Motiv.
-  function setDrones(n, { delay = 0, fly = true, up = false } = {}) {
+  function setDrones(n, { delay = 0, fly = true, up = false, emit = true } = {}) {
     const before = { pkg: pkgName(), drones }, need = textNeed(text);
     // auf den Reglerschritt: Ziehen nimmt die nächste Zahl, eine Mindestzahl (Motivschwelle) die nächsthöhere
     n = up ? atLeast(n) : clampDrones(n);
@@ -469,6 +519,7 @@ if (form) {
     if (need && n < need) { textNote = "holds"; n = atLeast(need); } else if (n !== drones) textNote = ""; // dieselbe Zahl (change nach input) behält den Hinweis
     if (n !== drones) dropPackageParam();
     drones = n;
+    if (emit && drones !== before.drones) updateShowState({ drones }, "configurator");
     // only more drones unlock: going down to a smaller version can bring back its simpler motifs, that is no news
     const after = { pkg: pkgName(), drones }, now = after.drones > before.drones ? freshMotifs(occasion.motifs, before, after) : [];
     fresh = occasion.motifs.filter((m) => (fresh.includes(m) || now.includes(m)) && canPlay(m, after.pkg, after.drones));
@@ -535,10 +586,12 @@ if (form) {
   const params = new URLSearchParams(location.search), linked = OCCASIONS.find((o) => o.id === params.get("anlass")) ?? (params.get("motiv") && !occasion.motifs.some((m) => m.id === params.get("motiv")) ? occasionOfMotif(OCCASIONS, params.get("motiv")) : null);
   if (linked) { occasion = linked; occRadio(linked.id).checked = true; }
   // ältere Links: ?paket=SPARK|HORIZON|ODYSSEY → Drohnenzahl des Pakets (100/200/300), ?art=2d|3d|story → Einstieg der Art;
-  // ?drohnen=N gewinnt. Die Fassung der Motive folgt danach allein der Drohnenzahl
+  // ?drohnen=N gewinnt. Ohne Adress-Parameter greift der gemeinsame Seiten-Zustand (show-state.mjs).
+  const savedState = loadShowState();
   const linkedPkg = dronesForPackage(params.get("paket"));
   const linkedArt = { "2d": "SPARK", "3d": "HORIZON", story: "ODYSSEY" }[params.get("art") ?? ""];
   if (linkedPkg) drones = linkedPkg; else if (linkedArt) drones = dronesForPackage(linkedArt);
+  else if (!params.get("drohnen") && slider.value === slider.defaultValue && savedState.drones !== null) drones = clampDrones(savedState.drones);
   if (params.get("drohnen")) drones = clampDrones(Number(params.get("drohnen")));
   if (linkedPkg) dropPackageParam();
   let linkedMotif = occasion.motifs.findIndex((m) => m.id === params.get("motiv"));
@@ -569,7 +622,7 @@ if (form) {
     // Runde 24: braucht der Text mehr Drohnen als gewählt, steigt die Drohnenzahl (und damit Paket und Preis) sichtbar mit
     const need = textNeed(text);
     textNote = need > drones ? "raised" : "";
-    if (need > drones) { drones = atLeast(need); fresh = []; unlockTo = null; }
+    if (need > drones) { drones = atLeast(need); fresh = []; unlockTo = null; updateShowState({ drones }, "configurator"); }
     update(true, text ? TOUR_SEGMENT : isText(was) ? 0 : was);
   };
   // Runde 10b: das X im Feld erscheint, sobald etwas drinsteht; ein Klick leert das Feld und wirkt sofort wie ein leeres Feld
@@ -748,15 +801,16 @@ if (form) {
   // eingebettet (Preisseite): die Preisleiste auf dem Handy erscheint nur, solange der Konfigurator im Bild ist
   new IntersectionObserver(([entry]) => section.classList.toggle("is-near", entry.isIntersecting), { rootMargin: "0px 0px -20% 0px" }).observe(section);
 
-  // Globale Drohnenzahl-Synchronisierung: Änderungen von anderen Komponenten der Preisseite übernehmen
-  window.addEventListener("flyingstars:drones-change", (e) => {
+  // Gemeinsamer Seiten-Zustand (show-state.mjs): Änderungen aus Preistabelle oder Kontaktformular übernehmen, ohne
+  // Großshow-Zahlen (> 1.500) zurück auf das Regler-Maximum zu kappen.
+  window.addEventListener("flyingstars:state-change", (e) => {
     if (e.detail?.source === "configurator") return;
-    const n = Number(e.detail?.drones);
+    const n = Number(e.detail?.state?.drones);
     if (!Number.isFinite(n) || n < DRONES_MIN) return;
     const clamped = clampDrones(n);
     if (clamped === drones) return;
     first = false;
-    setDrones(clamped, { up: true });
+    setDrones(clamped, { up: false, emit: false, delay: e.detail?.source === "form" ? 120 : 0 });
   });
 
   // Links auf derselben Seite mit fester Drohnenzahl (data-cfg-drones, z. B. die Beispielzeilen der Preisseite): Zahl setzen,

@@ -9,10 +9,12 @@ import { SHOW_EXTRAS } from '../content/show-extras.mjs';
 import { ORB_SHAPES, orbView } from './orb-shapes.js';
 import { getPackageDetails } from '../content/package-details.ts';
 import { createTranslator } from '../i18n/ui.mjs';
-import { EXTRA_IDS, EXTRA_AMOUNTS, INDOOR_FROM, INQUIRY_LIMITS, LARGE_LEAD_DRONES, VARIABLE_EXTRAS, inquiryEstimate, parseInquiry } from '../content/inquiry.mjs';
+import { EXTRA_IDS, EXTRA_AMOUNTS, FEEDBACK_MAX, INDOOR_FROM, INQUIRY_LIMITS, LARGE_LEAD_DRONES, VARIABLE_EXTRAS, inquiryEstimate, inquiryHref, parseInquiry } from '../content/inquiry.mjs';
+import { computeDateDiscounts, discountPercent, normalizeShowState, patchFromParams, suggestedEarlyDate, emptyShowState } from './show-state.mjs';
+import { confirmationMail } from '../server/contact-mails.mjs';
 import { PRICE_MODEL } from '../content/price-model.mjs';
 import { teamMail, isLargeLead } from '../server/contact-mails.mjs';
-import { DRONES_MIN, DRONES_MAX, DRONES_START, fromPrice, discountsFor } from '../content/price-model.mjs';
+import { DRONES_MIN, DRONES_MAX, DRONES_START, MAX_DISCOUNT, fromPrice, listPrice, discountedPrice, discountsFor, tierSurcharge } from '../content/price-model.mjs';
 import { startingPrice } from '../lib/price.mjs';
 import { contactPost } from '../../functions/api/contact.ts';
 
@@ -42,7 +44,8 @@ test('Formular: Anlass, Ort/Datum, Drohnenzahl, Extras, Logo; Ab-Preis neben der
   // Zahl tippen, Pfeiltasten und Konfigurator: nie auf DRONES_MAX kappen
   assert.doesNotMatch(script, /Math\.min\(DRONES_MAX/);
   assert.match(script, /counter\(priceEl/, 'Ab-Preis zählt wie im Logo-Konfigurator');
-  assert.match(script, /flyingstars:drones-change/, 'Konfigurator auf derselben Seite synchronisiert die Zahl');
+  assert.match(script, /flyingstars:state-change/, 'Preistabelle und Konfigurator auf derselben Seite synchronisieren über den gemeinsamen Zustand');
+  assert.match(script, /from '\.\/show-state\.mjs'/);
   assert.match(script, /contactform\.dronesLargeShow/);
 });
 
@@ -56,29 +59,38 @@ test('Ab-Preis wächst mit der Drohnenzahl, ab 100, ohne Obergrenze (Großanfrag
 
 test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Untergrenze', () => {
   assert.deepEqual(EXTRA_AMOUNTS, { film: SHOW_EXTRAS.film.price.amount, schweiz: SHOW_EXTRAS.schweiz.price.amount, feedback: PRICE_MODEL.extras.feedback, behoerden: PRICE_MODEL.extras.grundstueck.price, kontrollzone: PRICE_MODEL.extras.luftfahrt.price });
-  assert.deepEqual(inquiryEstimate(200), { amount: fromPrice(200), priced: [], variable: [] });
-  assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
+  const plain = { discount: 0, tier: 'freie-hand', feedback: 0 };
+  assert.deepEqual(inquiryEstimate(200), { ...plain, amount: fromPrice(200), list: listPrice(200), priced: [], variable: [] });
+  assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { ...plain, amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, list: listPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
   assert.equal(inquiryEstimate(300, ['schweiz', 'feedback', 'behoerden', 'kontrollzone']).amount, fromPrice(300) + 1900 + PRICE_MODEL.extras.feedback + PRICE_MODEL.extras.grundstueck.price + PRICE_MODEL.extras.luftfahrt.price);
-  assert.deepEqual(inquiryEstimate(100, ['indoor']), { amount: INDOOR_FROM, priced: ['indoor'], variable: [] });
+  assert.deepEqual(inquiryEstimate(100, ['indoor']), { ...plain, amount: INDOOR_FROM, list: INDOOR_FROM, priced: ['indoor'], variable: [] });
   assert.equal(inquiryEstimate(2500, ['indoor']).amount, fromPrice(2500));
 });
 
-test('Extras nach Aufwand (Marc, 12.12.2026): kein „inkl. …“, sondern „*“ am Preis, Fußnote und Hinweis über dem Chip', () => {
+test('Extras nach Aufwand (Marc, 12.12.2026 / Runde 3): „*“ am Preis, in der Hinweiszeile genannt, keine Fußnote, Hinweis über dem Chip', () => {
   // Express und Außerhalb Europas haben keinen festen Betrag; alle anderen gehen in den Ab-Preis ein
   assert.deepEqual(VARIABLE_EXTRAS, ['express', 'international']);
   for (const id of EXTRA_IDS) assert.equal(VARIABLE_EXTRAS.includes(id), !Object.hasOwn(EXTRA_AMOUNTS, id) && id !== 'indoor', id);
   const astro = source('../components/sections/ContactForm.astro'), script = source('./contact.ts');
   assert.doesNotMatch(astro + script, /extrasNote|data-drones-extras/, 'keine Liste der Extras mit festem Betrag unter dem Preis');
   assert.match(astro, /data-drones-star aria-hidden="true">\*</);
-  assert.match(astro, /data-drones-foot hidden/);
+  // Runde 3 (Marc, 13.12.2026): die Fußnote unter dem Preis schob ihn aus der Mitte; die Extras nach Aufwand stehen jetzt
+  // in der Hinweiszeile unter dem Feld
+  assert.doesNotMatch(astro + script, /data-drones-foot|drones-foot|contactform\.variableExtras/);
+  assert.match(astro, /id="f-drohnen-hint" data-price-note>\{t\('showconfigurator\.priceNote'\)\}/);
   assert.match(astro, /data-extra-tip role="tooltip" hidden/);
-  assert.match(script, /contactform\.variableExtras/);
+  assert.match(script, /contactform\.priceNoteOne/);
+  assert.match(script, /contactform\.priceNoteTwo/);
+  const de = createTranslator('de'), note = de('showconfigurator.priceNote');
+  assert.equal(note, 'abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt');
+  assert.equal(de('contactform.priceNoteOne', { note, a: de('contactform.noteExtra.express') }) + '*', 'abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt & Express*');
+  assert.equal(de('contactform.priceNoteOne', { note, a: de('contactform.noteExtra.international') }) + '*', 'abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt & Ausland*');
+  assert.equal(de('contactform.priceNoteTwo', { note, a: de('contactform.noteExtra.express'), b: de('contactform.noteExtra.international') }) + '*', 'abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt, Express & Ausland*');
   for (const locale of ['de', 'en', 'nl']) {
     const t = createTranslator(locale);
-    assert.match(t('contactform.variableExtras', { extras: 'Express & X' }), /^\* .*Express & X/, locale);
     for (const id of VARIABLE_EXTRAS) assert.ok(t(`contactform.extraTip.${id}`).length > 10, `${locale} ${id}`);
+    for (const id of VARIABLE_EXTRAS) assert.ok(t(`contactform.noteExtra.${id}`), `${locale} ${id}`);
   }
-  assert.equal(createTranslator('de')('contactform.variableExtras', { extras: 'Express' }), '* zzgl. Express (nach Aufwand)');
 });
 
 test('Großanfrage ab 700 Drohnen: die Zahl bleibt, die Team-Mail kennzeichnet sie in Betreff, Kopf und Kasten', () => {
@@ -218,4 +230,150 @@ test('Übergabe Konfigurator → Formular: Drohnenzahl und Extras kommen an; alt
   assert.deepEqual(parseInquiry('extras=schweiz').extras, ['schweiz']);
   assert.equal(parseInquiry('drohnen=430&anlass=unternehmen').drohnen, 430);
   assert.equal(parseInquiry('paket=HORIZON').drohnen, 200);
+});
+
+// ---------- Runde 3 (13.12.2026): gemeinsamer Zustand, Design-Mitsprache, Rabatte und Feedbackschleifen im Formular ----------
+test('Formularpreis = Preistabelle: Stufe mit Aufpreis, Rabatt wie discountedPrice, Listenpreis für den Strich', () => {
+  for (const tier of ['freie-hand', 'gemeinsam', 'detail']) {
+    for (const n of [100, 200, 455, 1000, 2500]) {
+      assert.equal(inquiryEstimate(n, [], { tier }).amount, fromPrice(n, tier), `${tier} ${n} ohne Rabatt = Ab-Preis`);
+      for (const pct of [5, 10, 15]) {
+        const est = inquiryEstimate(n, [], { tier, discount: pct });
+        assert.equal(est.amount, discountedPrice(n, tier, pct), `${tier} ${n} −${pct}`);
+        assert.equal(est.list, listPrice(n, tier));
+        assert.equal(est.discount, pct);
+      }
+    }
+  }
+  assert.equal(tierSurcharge('gemeinsam'), 2900);
+  assert.equal(tierSurcharge('detail'), 9900);
+  assert.equal(inquiryEstimate(200, [], { discount: 40 }).discount, MAX_DISCOUNT, 'höchstens Maximalrabatt');
+  assert.equal(inquiryEstimate(200, [], { tier: 'unbekannt' }).tier, 'freie-hand');
+  // Extras mit festem Betrag werden nicht rabattiert, aber im Listenpreis mitgezählt
+  const film = SHOW_EXTRAS.film.price.amount;
+  assert.equal(inquiryEstimate(300, ['film'], { tier: 'gemeinsam', discount: 10 }).amount, discountedPrice(300, 'gemeinsam', 10) + film);
+  assert.equal(inquiryEstimate(300, ['film'], { tier: 'gemeinsam', discount: 10 }).list, listPrice(300, 'gemeinsam') + film);
+});
+
+test('Feedbackschleifen 0…4: je PRICE_MODEL.extras.feedback, ohne Anzahl zählt das Extra als eine', () => {
+  assert.equal(FEEDBACK_MAX, 4);
+  const each = PRICE_MODEL.extras.feedback;
+  assert.equal(each, 450);
+  for (let n = 0; n <= FEEDBACK_MAX; n++) {
+    const est = inquiryEstimate(200, n ? ['feedback'] : [], { feedbackCount: n });
+    assert.equal(est.amount, fromPrice(200) + n * each, `${n}×`);
+    assert.equal(est.feedback, n);
+    assert.equal(est.priced.includes('feedback'), n > 0);
+  }
+  assert.equal(inquiryEstimate(200, ['feedback']).amount, fromPrice(200) + each, 'alte Links: extras=feedback = eine Schleife');
+  assert.equal(inquiryEstimate(200, [], { feedbackCount: 9 }).feedback, 0, 'ungültige Anzahl zählt nicht');
+});
+
+test('show-state: Datumsrabatte wie discountsFor, Vorschlag für Frühbucher, Bereinigung und Adresse', () => {
+  const now = new Date(2026, 11, 13); // Sonntag, 13.12.2026
+  assert.deepEqual(computeDateDiscounts('2027-06-12', now), { early: false, winter: false, weekday: false }, 'Samstag, unter 6 Monaten');
+  assert.deepEqual(computeDateDiscounts('2027-06-13', now), { early: true, winter: false, weekday: false }, 'genau 6 Monate (Sonntag)');
+  assert.deepEqual(computeDateDiscounts('2027-06-15', now), { early: true, winter: false, weekday: true }, 'Dienstag im Juni');
+  assert.deepEqual(computeDateDiscounts('2027-01-20', now), { early: false, winter: true, weekday: false }, 'Mittwoch im Januar = Winter');
+  assert.deepEqual(computeDateDiscounts('2027-12-31', now), { early: true, winter: false, weekday: false }, 'Silvester ohne Winter');
+  assert.deepEqual(computeDateDiscounts('2027-12-30', now), { early: true, winter: true, weekday: false });
+  assert.deepEqual(computeDateDiscounts('', now), { early: false, winter: false, weekday: false });
+  assert.deepEqual(computeDateDiscounts('2027-02-30', now), { early: false, winter: false, weekday: false }, 'ungültig');
+  for (const iso of ['2027-03-01', '2027-07-08', '2027-11-11']) {
+    const { discounts } = discountsFor(iso, now), got = computeDateDiscounts(iso, now);
+    for (const id of ['early', 'winter', 'weekday']) assert.equal(got[id], discounts.some((d) => d.id === id), `${iso} ${id}`);
+  }
+  // Vorschlag: mindestens 6 Monate + 1 Woche, passend zur Jahreszeit, nie Silvester
+  for (const day of [new Date(2026, 11, 13), new Date(2027, 4, 2), new Date(2027, 5, 24), new Date(2027, 0, 31)]) {
+    for (const season of [{}, { winter: true }, { weekday: true }]) {
+      const iso = suggestedEarlyDate(day, season), got = computeDateDiscounts(iso, day);
+      assert.ok(got.early, `${iso} ist Frühbucher`);
+      assert.notEqual(iso.slice(5), '12-31');
+      if (season.winter) assert.ok(got.winter, `${iso} im Winter`);
+      if (season.weekday) assert.ok(got.weekday, `${iso} Mo–Do April–Oktober`);
+      if (!season.winter && !season.weekday) assert.equal(new Date(`${iso}T12:00:00`).getDay(), 6, `${iso} ist ein Samstag`);
+      const min = new Date(day.getFullYear(), day.getMonth() + 6, day.getDate() + 7);
+      assert.ok(new Date(`${iso}T12:00:00`) >= min, `${iso} ≥ 6 Monate + 1 Woche`);
+    }
+  }
+  // Rabatt in Prozent wie die Preistabelle: Jahreszeit + Frühbucher, höchstens 15
+  assert.equal(discountPercent({ early: false, winter: false, weekday: false }), 0);
+  assert.equal(discountPercent({ early: true, winter: false, weekday: false }), 10);
+  assert.equal(discountPercent({ early: false, winter: false, weekday: true }), 5);
+  assert.equal(discountPercent({ early: true, winter: false, weekday: true }), 15);
+  assert.equal(discountPercent({ early: true, winter: true, weekday: false }), 15);
+  // Bereinigung: Winter schlägt Mo–Do, Drohnen ohne Obergrenze, unbekannte Werte fallen weg
+  assert.deepEqual(normalizeShowState({ drones: '2500.4', tier: 'detail', early: true, winter: true, weekday: true, date: '2027-02-30', dateAuto: true, extras: ['film', 'feedback', 'x', 'film'], feedbackCount: 9 }),
+    { ...emptyShowState(), drones: 2500, tier: 'detail', early: true, winter: true, date: null, extras: ['film'], feedbackCount: 4 });
+  assert.equal(normalizeShowState({ drones: 20 }).drones, 100);
+  assert.equal(normalizeShowState({ drones: null }).drones, null);
+  // Adresse: ?drohnen=, ?stufe=, ?extras= (feedback = mindestens eine Schleife)
+  assert.deepEqual(patchFromParams('drohnen=450&stufe=gemeinsam&extras=film,feedback,unbekannt'), { drones: 450, tier: 'gemeinsam', extras: ['film'], feedbackCount: 1 });
+  assert.deepEqual(patchFromParams('extras=feedback', { ...emptyShowState(), feedbackCount: 3 }), { extras: [], feedbackCount: 3 });
+  assert.deepEqual(patchFromParams('drohnen=50&stufe=gold'), {});
+  // derselbe Codec trägt die Stufe in Anfrage-Links
+  assert.equal(inquiryHref({ stufe: 'detail', drohnen: 300 }, 'de', '/drohnenshow-preise/#anfrage'), '/drohnenshow-preise/?stufe=detail&drohnen=300#anfrage');
+  assert.equal(parseInquiry('stufe=gemeinsam').stufe, 'gemeinsam');
+  assert.equal('stufe' in parseInquiry('stufe=gold'), false);
+});
+
+test('Mails: Design-Mitsprache und „3× Zusätzliche Feedbackschleife“, Ab-Preis mit Aufpreis', async () => {
+  const sent = [];
+  const post = contactPost(async (_smtp, _site, mail) => { sent.push(mail); });
+  const env = { SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'u', SMTP_PASS: 'p', CONTACT_TO: 'to@example.test', CONTACT_FROM: 'from@example.test' };
+  const body = new URLSearchParams({ name: 'Anna Beispiel', email: 'anna@example.test', anlass: 'unternehmen', ort: 'Köln', drohnen: '300', stufe: 'gemeinsam', feedbackschleifen: '3', extras: 'film,feedback', locale: 'de' });
+  const response = await post({ request: new Request('https://example.test/api/contact', { method: 'POST', headers: { accept: 'application/json' }, body }), env });
+  assert.equal(response.status, 200);
+  const [team, confirm] = sent;
+  assert.match(team.text, /Design-Mitsprache: Gemeinsam \(\+2\.900 €\)/);
+  assert.match(team.text, /Extras: Foto- & Videomaterial, 3× Zusätzliche Feedbackschleife/);
+  assert.match(team.text, new RegExp(`Show: 300 Drohnen · ab ${fromPrice(300, 'gemeinsam').toLocaleString('de-DE')} €`));
+  assert.match(confirm.text, /Design-Mitsprache: Gemeinsam \(\+2\.900 €\)/);
+  assert.match(confirm.text, /3× Zusätzliche Feedbackschleife/);
+  // ungültige Werte: 400
+  for (const change of [{ stufe: 'gold' }, { feedbackschleifen: '5' }, { feedbackschleifen: 'x' }]) {
+    const bad = new URLSearchParams(body); for (const [k, v] of Object.entries(change)) bad.set(k, v);
+    const res = await post({ request: new Request('https://example.test/api/contact', { method: 'POST', headers: { accept: 'application/json' }, body: bad }), env });
+    assert.equal(res.status, 400, JSON.stringify(change));
+  }
+  // ohne Anzahl (Formular ohne JavaScript) eine Schleife; ohne Stufe (alte Formulare) keine Zeile
+  sent.length = 0;
+  const old = new URLSearchParams({ name: 'Anna', email: 'anna@example.test', anlass: 'unternehmen', extras: 'feedback', locale: 'en' });
+  await post({ request: new Request('https://example.test/api/contact', { method: 'POST', headers: { accept: 'application/json' }, body: old }), env });
+  assert.match(sent[0].text, /Extras: 1× Zusätzliche Feedbackschleife/);
+  assert.doesNotMatch(sent[0].text, /Design-Mitsprache/);
+  assert.match(sent[1].text, /1× Additional feedback round/);
+  assert.doesNotMatch(confirmationMail({ locale: 'de', name: 'A', email: 'a@example.test', origin: 'https://example.test', contact: { phone: { href: 'tel:1', international: '1' }, post: ['a'], video: { href: 'https://example.test' } } }, createTranslator('de')).text, /Design-Mitsprache/);
+});
+
+test('Formular: Design-Mitsprache, Rabatt am Preis, Feedback-Zähler, Extras auf- und zuklappen', () => {
+  const astro = source('../components/sections/ContactForm.astro'), script = source('./contact.ts');
+  const step1 = astro.slice(astro.indexOf('<fieldset class="step" data-step>'), astro.indexOf('</fieldset>'));
+  assert.ok(step1.indexOf('name="drohnen"') < step1.indexOf('name="stufe"') && step1.indexOf('name="stufe"') < step1.indexOf('data-show-extras'), 'Stufe zwischen Drohnenzahl und Extras');
+  assert.match(step1, /checked=\{x\.id === 'freie-hand'\}/, 'ohne JavaScript Freie Hand');
+  assert.match(astro, /data-drones-deal hidden/);
+  assert.match(astro, /data-drones-badge/);
+  assert.match(astro, /<s class="drones-list"/);
+  // dieselbe Rechnung wie die Preistabelle, Rabatt aus dem gemeinsamen Zustand
+  assert.match(script, /inquiryEstimate\(.*\{ tier: selectedTier\(\), discount: discountPercent\(state\), feedbackCount \}\)/);
+  assert.match(script, /computeDateDiscounts\(value\)/);
+  assert.match(script, /clearShowState\('form'\)/);
+  // Feedbackschleife zählt 0 → 1 → … → 4 → 0, × setzt zurück
+  assert.match(script, /setFeedback\(\(feedbackCount \+ 1\) % \(FEEDBACK_MAX \+ 1\)\)/);
+  assert.match(script, /name = 'feedbackschleifen'/);
+  assert.match(script, /contactform\.feedbackReset/);
+  // Extras klappen auf und wieder zu
+  assert.match(script, /setExtrasOpen\(!extrasOpen\(\)/);
+  assert.match(script, /contactform\.hideExtras/);
+  assert.match(script, /contactform\.showExtras/);
+  assert.doesNotMatch(script, /dronesTyped/, 'keine dauerhafte Sperre nach dem Tippen');
+  for (const locale of ['de', 'en', 'nl']) {
+    const t = createTranslator(locale);
+    assert.match(t('contactform.showExtras', { n: 2 }), /\(2\)$/);
+    assert.match(t('contactform.priceBadge.early', { percent: '10 %' }), /^−10 % · /);
+    assert.match(t('preise.examples.discountCapped', { percent: '15 %' }), /^−15 % · /);
+    assert.ok(t('contactform.feedbackReset'));
+  }
+  assert.equal(createTranslator('de')('contactform.showExtras', { n: 2 }), 'Extras anzeigen (2)');
+  assert.equal(createTranslator('de')('contactform.hideExtras'), 'Extras ausblenden');
 });

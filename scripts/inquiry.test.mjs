@@ -54,3 +54,8 @@ test('Preismodell 2027: nur Drohnenzahl und freies Budget; alte Paket- und Art-L
  assert.equal(inquiryHref({drohnen:250,budget:19900},'de','/drohnenshow-preise/#anfrage'),'/drohnenshow-preise/?drohnen=250&budget=19900#anfrage');
  assert.equal(inquiryHref({art:'3d',drohnen:250},'de','/kontakt/'),'/kontakt/?drohnen=250');
 });
+
+test('Runde 3 (13.12.2026): Design-Mitsprache als ?stufe= im Anfrage-Link, unbekannte Stufen fallen weg',()=>{
+ for(const stufe of ['freie-hand','gemeinsam','detail']){const href=inquiryHref({stufe,drohnen:300},'en','/en/drone-show-prices/#anfrage');assert.equal(href,`/en/drone-show-prices/?stufe=${stufe}&drohnen=300#anfrage`);assert.equal(parseInquiry(new URL(href,'https://example.test').search).stufe,stufe);}
+ assert.equal('stufe' in parseInquiry('stufe=gold&drohnen=200'),false);
+});

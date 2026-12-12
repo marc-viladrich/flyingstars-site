@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { contactPost, onRequestGet } from '../functions/api/contact.ts';
 import { SmtpRejection } from '../src/server/smtp.mjs';
 import { buildMime } from '../src/server/mime.mjs';
-import { fromPrice, PACKAGE_DRONES, DRONES_START } from '../src/content/price-model.mjs';
+import { fromPrice, PACKAGE_DRONES, DRONES_START, TIER_IDS } from '../src/content/price-model.mjs';
 import { contactData, serialize, OUTPUT } from './contact-php-data.mjs';
 import { isLargeLead } from '../src/server/contact-mails.mjs';
 import { LARGE_LEAD_DRONES } from '../src/content/inquiry.mjs';
@@ -164,6 +164,21 @@ test('Drohnenzahl und Ab-Preis: Richtwert, krumme Zahl, Grenzen, Großanfrage, a
   for (const change of [{ drohnen: '' }, { drohnen: '455', extras: ['schweiz', 'film', 'indoor'] }, { drohnen: '100' }, { drohnen: '690' }, { drohnen: '699' }, { drohnen: '700' }, { drohnen: '1000' }, { drohnen: '1500' }, { drohnen: '1501' }, { drohnen: '2500', budget: 'ca. 200.000 €' }, { art: 'story', drohnen: '' }, { art: 'offen', drohnen: '' }, { paket: 'SPARK', drohnen: '' }, { paket: 'ODYSSEY', drohnen: '150' }]) {
     await same(t, { fields: { ...inquiry, ...change, locale: 'nl', ref: '' }, headers: { referer: `${ORIGIN}/nl/kontakt/`, accept: 'application/json' } });
   }
+});
+
+// Runde 3 (13.12.2026): Design-Mitsprache (stufe) mit Aufpreis im Ab-Preis, Feedbackschleifen als Anzahl
+test('Design-Mitsprache und Feedbackschleifen: gleiche Mails, Ab-Preis mit Aufpreis, gleiche Prüfungen', { skip }, async (t) => {
+  for (const change of [
+    { stufe: 'gemeinsam', feedbackschleifen: '3', extras: ['feedback', 'film'], drohnen: '300' },
+    { stufe: 'detail', drohnen: '' }, { stufe: 'freie-hand', drohnen: '455' }, { extras: ['feedback'] }, { feedbackschleifen: '4', extras: ['feedback'], locale: 'en' },
+  ]) {
+    await same(t, { fields: { ...inquiry, ...change, ref: '' }, headers: { referer: `${ORIGIN}/kontakt/`, accept: 'application/json' } });
+  }
+  for (const change of [{ stufe: 'gold' }, { feedbackschleifen: '5' }, { feedbackschleifen: 'x' }, { feedbackschleifen: '-1' }]) {
+    for (const accept of ['application/json', 'text/html']) await same(t, { fields: { ...inquiry, ...change, ref: '' }, headers: { referer: `${ORIGIN}/kontakt/`, accept } });
+  }
+  const ns = [100, 200, 455, 1500, 2500];
+  for (const tier of TIER_IDS) assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: ns.map((n) => [n, tier]) })), ns.map((n) => fromPrice(n, tier)), tier);
 });
 
 test('Großanfrage ab 700 Drohnen (Marc, 12.12.2026): PHP is_large_lead entscheidet wie isLargeLead', { skip }, () => {

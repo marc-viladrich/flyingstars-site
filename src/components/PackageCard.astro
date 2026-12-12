@@ -32,7 +32,7 @@ const key = packageId.toLowerCase();
       <div class="p"><b>{tier.surcharge ? `+${euro(tier.surcharge, locale)}` : euro(0, locale)}</b><span class="mono">{t(tier.surcharge ? 'preise.tier.surcharge' : 'preise.tier.included')}</span></div>
       {tierIndex > 0 && <span class="plus">{t(`preise.tier.${tierId}.plus`)}</span>}
       <ul>{tierItems.map((item) => <li>{item}</li>)}</ul>
-      <div class="tier-actions"><a class:list={['btn', { primary: highlight }]} href={inquiryHref({show:t('preise.tier.summary', { name: tierName })},locale,'/drohnenshow-preise/#anfrage')}>{t('preise.tier.enquire', { name: tierName })}</a></div>
+      <div class="tier-actions"><a class:list={['btn', { primary: highlight }]} href={inquiryHref({stufe:tierId},locale,'/drohnenshow-preise/#anfrage')}>{t('preise.tier.enquire', { name: tierName })}</a></div>
     </article>
 ) : variant === 'summary' ? (
 <a class:list={['pack', { featured: highlight }]} aria-labelledby={headingId} href={inquiryHref({paket:p.name},locale)} data-pick-paket={p.name} style={`--c:rgb(${p.color.join(',')})`}>

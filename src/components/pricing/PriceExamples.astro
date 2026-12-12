@@ -14,8 +14,11 @@
 // JavaScript bleibt je Zelle ein Wert, der beim Umschalten weich zum neuen Betrag zählt (count-to.js).
 // Drohnenzahl seitenweit (Marc: „wenn man es oben im Konfigurator auswählt … die Zeile, an der man am nächsten ist,
 // gehighlighted … die Zahl einfach beibehalten“): die nächstgelegene Zeile wird „Eure Auswahl“ und zeigt die genaue Zahl
-// samt Preis (490 statt 500); ein Klick auf eine Zeile stellt den Konfigurator auf ihre Zahl. Ereignis
-// flyingstars:drones-change {drones, source}; zusätzlich liest das Skript #cfg-dronecount[data-n] mit.
+// samt Preis (490 statt 500); ein Klick auf eine Zeile stellt den Konfigurator auf ihre Zahl.
+// Runde 3 (13.12.2026): Drohnenzahl, Design-Mitsprache und die drei Rabatt-Schalter sind ein gemeinsamer Zustand mit
+// Konfigurator und Anfrageformular (src/scripts/show-state.mjs, Ereignis flyingstars:state-change), gespeichert bis zur
+// Anfrage. „Über 6 Monate Vorlauf“ trägt ins leere Datumsfeld einen passenden Tag ein (und nimmt ihn beim Abwählen wieder
+// heraus); ein selbst gewähltes Datum im Formular schaltet die Rabatte hier passend. Die Schlagwörter der Schalter sind fett.
 import { forPath } from '../../i18n/server';
 import SectionHead from '../SectionHead.astro';
 import PriceFormula from './PriceFormula.astro';
@@ -24,6 +27,7 @@ import { percent } from '../../content/offer-core.mjs';
 import { money, startingPrice } from '../../lib/price.mjs';
 import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
 import { inquiryHref } from '../../content/inquiry.mjs';
+import { accentParts } from '../accent';
 interface Props { id?: string; surface?: 'alt' | 'plain' }
 const { id = 'preis', surface = 'plain' } = Astro.props;
 const { t, locale, localHref } = forPath(Astro.url.pathname);
@@ -49,8 +53,7 @@ const note = (p: number) => p === 0 ? t('preise.examples.discountNone') : capped
 const small = (n: number, tier: TierId, p: number) => p === 0
   ? startingPrice(fromPrice(n, tier), locale)
   : t('preise.examples.listValue', { price: eur(listPrice(n, tier)) });
-const startName = t(`preise.tier.${start}.name`);
-const enquire = (drones: number, name: string) => inquiryHref({ show: t('preise.tier.summary', { name }), drohnen: drones }, locale, '/drohnenshow-preise/#anfrage');
+const enquire = (drones: number, tier: TierId) => inquiryHref({ stufe: tier, drohnen: drones }, locale, '/drohnenshow-preise/#anfrage');
 const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START : PRICE_MODEL.examples[0];
 ---
 <section class:list={['section', 'px-sec', { alt: surface === 'alt' }]} id={id} aria-labelledby={`${id}-h`}>
@@ -84,7 +87,7 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
         </tbody>
       </table>
       <div class="px-foot">
-        <a class="btn primary" href={enquire(activeStart, startName)} data-px-enquire>{t('preise.examples.enquireSelection')}</a>
+        <a class="btn primary" href={enquire(activeStart, start)} data-px-enquire>{t('preise.examples.enquireSelection')}</a>
         <p class="px-note mono">{t('preise.examples.note')}</p>
       </div>
     </div>
@@ -95,7 +98,7 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
         <legend class="px-legend">{t('preise.discount.pick')}</legend>
         {toggles.map((x) => <label class="px-opt" data-opt={x.id}>
           <input type="checkbox" name={`${id}-${x.id}`} value={x.id} data-pct={x.percent} />
-          <span class="px-opt-l">{parts(x.label)[0]}{parts(x.label)[1] && <> <span class="px-nw">{parts(x.label)[1]}</span></>}{x.hint && <> <small class="px-opt-h">{x.hint}</small></>}</span><span class="px-opt-v">−{pct(x.percent)}</span>
+          <span class="px-opt-l">{accentParts(parts(x.label)[0]).map((p) => p.g ? <strong class="px-key">{p.t}</strong> : p.t)}{parts(x.label)[1] && <> <span class="px-nw">{parts(x.label)[1]}</span></>}{x.hint && <> <small class="px-opt-h">{x.hint}</small></>}</span><span class="px-opt-v">−{pct(x.percent)}</span>
         </label>)}
       </fieldset>
       <p class="px-total">
@@ -153,7 +156,9 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
   .px-opt:hover { border-color: var(--ink-subtle); }
   .px-opt:has(input:checked) { border-color: var(--amber); background: rgb(var(--rgb-amber) / 0.08); }
   .px-opt:has(input:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: 0.125rem; }
-  .px-opt-l { color: var(--text); font-size: var(--text-sm); line-height: 1.4; text-wrap: pretty; }
+  .px-opt-l { color: var(--muted); font-size: var(--text-sm); line-height: 1.4; text-wrap: pretty; }
+  /* Runde 3: das Schlagwort jedes Schalters fett und hell, der Rest ruhiger, damit man die drei Fälle im Vorbeigehen liest */
+  .px-key { font-weight: 700; color: var(--head); }
   .px-opt-h { color: var(--faint); font-size: var(--text-xs); white-space: nowrap; }
   .px-nw { white-space: nowrap; }
   .px-opt-v { font: 500 var(--text-md)/1 var(--display); color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; transition: color var(--dur-control); }
@@ -208,7 +213,8 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
   import { t } from '../../i18n/ui.mjs';
   import { inquiryHref } from '../../content/inquiry.mjs';
   import { formatNumber, localeFormat, localizedHref } from '../../i18n/routing.mjs';
-  import { PRICE_MODEL, DRONES_START, MAX_DISCOUNT, clampDrones, listPrice, discountedPrice, fromPrice, dronesToSlider, type TierId } from '../../content/price-model.mjs';
+  import { PRICE_MODEL, DRONES_START, MAX_DISCOUNT, floorDrones, listPrice, discountedPrice, fromPrice, dronesToSlider, type TierId } from '../../content/price-model.mjs';
+  import { loadShowState, updateShowState, suggestedEarlyDate, type ShowState } from '../../scripts/show-state.mjs';
 
   type Locale = 'de' | 'en' | 'nl';
   const EXAMPLES: number[] = PRICE_MODEL.examples;
@@ -248,9 +254,18 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
     const totalCount = counter(totalV, { format: (v: number) => v ? `−${pctText(v, locale)}` : pctText(0, locale) });
     root.classList.add('is-live');
 
-    const fromUrl = Number(new URLSearchParams(location.search).get('drohnen'));
+    // Ausgangslage: gemeinsamer Zustand (Adresse vor Gespeichertem, show-state.mjs), sonst die Zahl im Konfigurator.
+    // Drohnen ohne Obergrenze wie im Formular (eine Großshow mit 2.500 rechnet linear weiter), mindestens 100.
+    const initial = loadShowState();
     const fromCfg = Number(document.querySelector<HTMLElement>('#cfg-dronecount')?.dataset.n);
-    let active = clampDrones(fromUrl || fromCfg || DRONES_START);
+    let active = floorDrones(initial.drones ?? (fromCfg || DRONES_START));
+    /** Schalter und Stufe auf den Zustand stellen (ohne eigene Meldung). */
+    const apply = (state: ShowState) => {
+      const tierId = state.tier ?? 'freie-hand';
+      for (const input of tierInputs) input.checked = input.value === tierId;
+      earlyInput.checked = state.early; winterInput.checked = state.winter; weekdayInput.checked = state.weekday;
+    };
+    apply(initial);
 
     const tier = () => (tierInputs.find((i) => i.checked)?.value ?? 'freie-hand') as TierId;
     const pctOf = (i: HTMLInputElement) => i.checked ? Number(i.dataset.pct) : 0;
@@ -279,36 +294,44 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
       totalL.textContent = pct === 0 ? t('preise.examples.discountNone')
         : pct >= MAX_DISCOUNT ? t('preise.examples.discountCapped', { percent: pctText(MAX_DISCOUNT, locale) })
         : t('preise.examples.discountActive', { percent: pctText(pct, locale) });
-      const name = tierInputs.find((i) => i.checked)?.dataset.name ?? '';
-      enquire.href = inquiryHref({ show: t('preise.tier.summary', { name }), drohnen: active }, locale, '/drohnenshow-preise/#anfrage');
+      enquire.href = inquiryHref({ stufe: id, drohnen: active }, locale, '/drohnenshow-preise/#anfrage');
       for (const el of root.querySelectorAll<HTMLElement>('.px-tier-desc [data-tier]')) el.hidden = el.dataset.tier !== id;
       if (bump) { totalV.classList.remove('is-bump'); void totalV.offsetWidth; totalV.classList.add('is-bump'); }
     }
 
     const setActive = (n: number) => {
-      const next = clampDrones(n);
+      const next = floorDrones(n);
       if (!Number.isFinite(next) || next === active) return;
       active = next; draw();
     };
 
     draw();
-    root.querySelector('.px-tiers')?.addEventListener('change', () => draw());
-    // Winter (Nov–März) und Mo–Do (April–Oktober) passen nicht zusammen: das zuletzt angetippte gewinnt, ohne Rückfrage
+    root.querySelector('.px-tiers')?.addEventListener('change', () => { draw(); updateShowState({ tier: tier() }, 'examples'); });
+    // Winter (Nov–März) und Mo–Do (April–Oktober) passen nicht zusammen: das zuletzt angetippte gewinnt, ohne Rückfrage.
+    // „Über 6 Monate Vorlauf“ und das Datum im Formular (Marc, Runde 3): angetippt trägt es einen passenden Tag ins leere
+    // Feld ein (dateAuto), abgewählt nimmt es nur diesen eingetragenen Tag wieder heraus; ein selbst gewähltes Datum bleibt.
     root.querySelector('.px-disc')?.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;
       if (input === winterInput && winterInput.checked) weekdayInput.checked = false;
       if (input === weekdayInput && weekdayInput.checked) winterInput.checked = false;
       draw({ bump: true });
+      const season = { early: earlyInput.checked, winter: winterInput.checked, weekday: weekdayInput.checked };
+      const now = loadShowState();
+      const patch: Partial<ShowState> = { ...season };
+      if (season.early && (!now.date || now.dateAuto)) Object.assign(patch, { date: suggestedEarlyDate(new Date(), season), dateAuto: true });
+      else if (!season.early && now.dateAuto) Object.assign(patch, { date: null, dateAuto: false });
+      updateShowState(patch, 'examples');
     });
 
-    // seitenweite Drohnenzahl: Ereignis (Konfigurator oder andere Quellen) und die Zahl im Konfigurator selbst (data-n
-    // steht beim Ändern sofort auf dem Zielwert, count-to.js)
-    window.addEventListener('flyingstars:drones-change', (e) => {
-      const n = Number((e as CustomEvent<{ drones: number; source?: string }>).detail?.drones);
-      if (n) setActive(n);
+    // gemeinsamer Zustand (Konfigurator, Formular, Zurücksetzen nach dem Versand): Zahl, Stufe und Rabatte folgen
+    window.addEventListener('flyingstars:state-change', (e) => {
+      const { state, source } = (e as CustomEvent<{ state: ShowState; source?: string }>).detail;
+      if (source === 'examples') return;
+      const before = discount();
+      apply(state);
+      if (state.drones !== null) active = floorDrones(state.drones);
+      draw({ bump: discount() !== before });
     });
-    const cfgCount = document.querySelector<HTMLElement>('#cfg-dronecount');
-    if (cfgCount) new MutationObserver(() => { const n = Number(cfgCount.dataset.n); if (n) setActive(n); }).observe(cfgCount, { attributes: true, attributeFilter: ['data-n'] });
 
     // Klick auf eine Zeile (außerhalb des Zahl-Links): Zeile wird „Eure Auswahl“, der Konfigurator oben folgt still über
     // seinen Regler (ohne Scrollen). Der Zahl-Link selbst springt wie bisher in den Konfigurator (show-configurator.js).
@@ -319,7 +342,7 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
       if (!row) return;
       const n = row.shown;
       setActive(n);
-      window.dispatchEvent(new CustomEvent('flyingstars:drones-change', { detail: { drones: n, source: 'examples' } }));
+      updateShowState({ drones: n }, 'examples'); // meldet auch flyingstars:drones-change für den Konfigurator
       if ((e.target as Element).closest('a[data-cfg-drones]') || !cfgSlider) return;
       const pos = Math.round(dronesToSlider(n) * (Number(cfgSlider.max) || 1000));
       if (Number(cfgSlider.value) !== pos) { cfgSlider.value = String(pos); cfgSlider.dispatchEvent(new Event('change', { bubbles: true })); }

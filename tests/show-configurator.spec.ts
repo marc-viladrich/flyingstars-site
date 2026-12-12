@@ -759,3 +759,102 @@ test('Schaufenster: der Wechsel zwischen Logos bleibt fliegbar (Grenzen wie test
   expect(await shown(page)).not.toBe('flyingstars');
   expectFlyable(await measure(page), 'Logo-Schaufenster', 250, 55);
 });
+
+test('Runde 3: Pfeiltasten links/rechts und Wischen auf der Bühne schalten Motive, Textfeld und Pause bleiben ungestört', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${CFG}?anlass=festival&drohnen=800#konfigurator`);
+  await showsDrones(page, 800);
+  await expect(field(page)).toHaveAttribute('data-beat', /\d+/);
+  const firstScene = await scene(page).textContent();
+  expect(firstScene).toBeTruthy();
+
+  // Pfeil rechts → nächstes Motiv, Pfeil links → zurück
+  await page.locator('#cfg-hit').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(scene(page)).not.toHaveText(firstScene!);
+  const secondScene = await scene(page).textContent();
+  await page.keyboard.press('ArrowLeft');
+  await expect(scene(page)).toHaveText(firstScene!);
+
+  // Im Textfeld stehlen Pfeiltasten keine Cursor-Navigation
+  await page.locator('#cfg-text').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(scene(page)).toHaveText(firstScene!);
+
+  // Touch-Swipe nach links → nächstes Motiv, ohne Pause umzuschalten
+  const pausedBefore = await page.locator('#cfg-play').getAttribute('data-paused');
+  await page.evaluate(() => {
+    const stage = document.querySelector('.cfg-stage')!;
+    const r = stage.getBoundingClientRect();
+    const y = r.top + r.height * 0.4;
+    const mk = (type: string, x: number) => {
+      const point = { identifier: 1, target: stage, clientX: x, clientY: y, pageX: x, pageY: y };
+      let ev: Event;
+      try {
+        const touch = new Touch(point);
+        ev = new TouchEvent(type, {
+          bubbles: true, cancelable: true,
+          touches: type === 'touchend' ? [] : [touch],
+          changedTouches: [touch],
+          targetTouches: type === 'touchend' ? [] : [touch],
+        });
+      } catch {
+        ev = new Event(type, { bubbles: true, cancelable: true });
+        Object.defineProperty(ev, 'touches', { value: type === 'touchend' ? [] : [point] });
+        Object.defineProperty(ev, 'changedTouches', { value: [point] });
+      }
+      stage.dispatchEvent(ev);
+    };
+    mk('touchstart', r.left + r.width * 0.75);
+    mk('touchmove', r.left + r.width * 0.45);
+    mk('touchmove', r.left + r.width * 0.25);
+    mk('touchend', r.left + r.width * 0.25);
+  });
+  await expect(scene(page)).toHaveText(secondScene!);
+  await expect(page.locator('#cfg-play')).toHaveAttribute('data-paused', pausedBefore!);
+});
+
+test('Runde 3: Drei-Wege-Sync (Formular ↔ Preistabelle ↔ Konfigurator) mit Persistenz und Großshow-Schutz', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${CFG}#konfigurator`);
+  await showsDrones(page, 200);
+
+  // Im Kontaktformular 400 eintragen → Konfigurator und Preistabelle ziehen mit (400 übernimmt die nächste Zeile)
+  const formDrones = page.locator('#anfrage input[name="drohnen"]');
+  await formDrones.scrollIntoViewIfNeeded();
+  await formDrones.fill('400');
+  await formDrones.dispatchEvent('change');
+  await showsDrones(page, 400);
+  await expect(page.locator('#beispielpreise tr.is-active')).toContainText('400');
+
+  // Neuladen behält 400 direkt im Konfigurator (kein Zurückfallen auf 200)
+  await page.reload();
+  await showsDrones(page, 400);
+
+  // Großshow 2.500 im Formular → Konfigurator kappt lokal auf 1.500, überschreibt 2.500 im Formular/State NICHT
+  await formDrones.scrollIntoViewIfNeeded();
+  await formDrones.fill('2500');
+  await formDrones.dispatchEvent('change');
+  await showsDrones(page, 1500);
+  await expect(formDrones).toHaveValue('2500');
+  await page.reload();
+  await formDrones.scrollIntoViewIfNeeded();
+  await expect(formDrones).toHaveValue('2500');
+  await showsDrones(page, 1500);
+});
+
+test('Runde 3: Echte Statia-Day-Showclips (Wal, Delfin & Quallen, Vogelflug) laden sauber ab 800 Drohnen', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [motiv, expectText] of [
+    ['walfontaene', 'Wal'],
+    ['delfinqualle', 'Delfin'],
+    ['vogelflug', 'Vögel'],
+  ] as const) {
+    await page.goto(`${CFG}?anlass=festival&drohnen=800&motiv=${motiv}#konfigurator`);
+    await expect(scene(page)).toContainText(expectText);
+    await expect(field(page)).toHaveAttribute('data-points', '702');
+  }
+  expect(errors).toEqual([]);
+});

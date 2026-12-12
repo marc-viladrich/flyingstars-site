@@ -6,8 +6,8 @@ import {CONTACT} from '../people';
 import SectionHead from '../SectionHead.astro';
 import { forPath } from '../../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
-import { DRONES_MIN, DRONES_START, fromPrice } from '../../content/price-model.mjs';
-import { startingPrice } from '../../lib/price.mjs';
+import { DRONES_MIN, DRONES_START, PRICE_MODEL, fromPrice } from '../../content/price-model.mjs';
+import { startingPrice, money } from '../../lib/price.mjs';
 import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
 import { getPackageDetails } from '../../content/package-details';
 const { EXTRAS } = getPackageDetails(forPath(Astro.url.pathname).locale);
@@ -31,6 +31,9 @@ const pageOccasion = occasionForPath(Astro.url.pathname, forPath(Astro.url.pathn
 // derselben Funktion wie Konfigurator und Preisseite (price-model.mjs) und zählt die Extras mit festem Betrag dazu.
 const locale = forPath(Astro.url.pathname).locale;
 const numberTag = localeFormat(locale);
+// Runde 3 (13.12.2026): Design-Mitsprache als dritte Angabe zur Größe der Show, dieselben drei Stufen wie in der Preistabelle
+// (Farbe, Name, Aufpreis aus price-model.json); Start Freie Hand, ohne JavaScript wird sie mitgeschickt.
+const tiers = PRICE_MODEL.tiers.map((x) => ({ id: x.id, color: x.color.join(','), name: t(`preise.tier.${x.id}.name`), extra: x.surcharge ? `+${money(x.surcharge, locale)}` : t('preise.tier.freie-hand.badge') }));
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
 ---
 <section aria-labelledby="anfrage-h" class="section alt" id="anfrage">
@@ -78,17 +81,25 @@ const numberTag = localeFormat(locale);
           <div class="drones-row">
             <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} step="1" placeholder={String(DRONES_START)} aria-describedby="f-drohnen-price f-drohnen-hint f-drohnen-note" data-msg={t('contactform.dronesRange', { min: formatNumber(DRONES_MIN, numberTag) })} />
             {/* Marc, 12.12.2026: kein „inkl. …“ mehr (die gewählten Extras stehen direkt darunter); Extras nach Aufwand
-                 markieren den Preis mit „*“ und einer Fußnote, contact.ts */}
-            <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-star" data-drones-star aria-hidden="true">*</span><span class="drones-foot" data-drones-foot hidden></span></p>
+                 markieren den Preis mit „*“ und stehen in der Hinweiszeile darunter (Runde 3: keine eigene Fußnote mehr, die
+                 schob den Preis aus der Mitte). Mit Rabatt darüber eine Zeile mit Abzeichen und Listenpreis, contact.ts */}
+            <p class="drones-price" id="f-drohnen-price" aria-live="polite"><span class="drones-deal" data-drones-deal hidden><span class="drones-badge" data-drones-badge></span><s class="drones-list" data-drones-list aria-hidden="true"></s><span class="sr-only" data-drones-was></span></span><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-star" data-drones-star aria-hidden="true">*</span></p>
           </div>
-          <span class="hint" id="f-drohnen-hint">{t('showconfigurator.priceNote')}</span>
+          <span class="hint" id="f-drohnen-hint" data-price-note>{t('showconfigurator.priceNote')}</span>
           <span class="hint note" id="f-drohnen-note" aria-live="polite"></span>
           <span class="err" data-err-for="drohnen" role="alert"></span>
+        </div>
+        <div class="field tier-field">
+          <span class="lbl" id="tier-label">{t('preise.examples.tier')}</span>
+          <div aria-labelledby="tier-label" class="chips tier-chips" role="radiogroup">
+            {tiers.map((x) => <label style={`--c:rgb(${x.color})`}><input name="stufe" type="radio" value={x.id} checked={x.id === 'freie-hand'} /><span>{x.name} <small>{x.extra}</small></span></label>)}
+          </div>
         </div>
         {/* Extras direkt unter der Drohnenzahl, eingeklappt hinter einem Knopf; offen, wenn die Preisseite welche vorbelegt hat.
              Extras mit festem Betrag (show-extras.json, price-model.json) rechnet contact.ts in den Ab-Preis ein. */}
         <div class="show-extras" data-show-extras>
           <button class="opt-chip" type="button" data-extras-add aria-controls="extras-field" aria-expanded="false" hidden><span aria-hidden="true">+</span> {t('contactform.addExtras')}</button>
+          {/* Feedbackschleife zählt mit (Runde 3): jeder Klick +1 bis +4, dann wieder aus; × setzt zurück. contact.ts */}
           <div class="field extras-field" id="extras-field" data-extras-field>
             <span class="lbl" id="extras-label">{t('contactform.extras')} <em>{t('contactform.optional')}</em></span>
             <div aria-labelledby="extras-label" class="chips" role="group">
@@ -137,10 +148,11 @@ const numberTag = localeFormat(locale);
   const form = document.querySelector<HTMLFormElement>('#inquiry-form');
   if (form) {
     const enhance = deferredForm(form, () => import('../../scripts/contact'));
-    // Drohnenzahl des Konfigurators auf derselben Seite merken, bis contact.ts geladen ist (das übernimmt sie dann)
+    // Drohnenzahl des Konfigurators auf derselben Seite merken, bis contact.ts geladen ist (Rückfall; auf der Preisseite hält
+    // sie zusätzlich der gemeinsame Zustand, show-state.mjs)
     window.addEventListener('flyingstars:drones-change', (event) => {
       const detail = (event as CustomEvent<{ drones?: number; source?: string }>).detail;
-      if (detail?.source !== 'contact-form' && Number.isFinite(Number(detail?.drones))) form.dataset.cfgDrones = String(detail!.drones);
+      if (detail?.source !== 'form' && Number.isFinite(Number(detail?.drones))) form.dataset.cfgDrones = String(detail!.drones);
     });
     const load = whenNear(form, enhance);
     window.addEventListener('flyingstars:logo-inquiry', () => { void load(); });

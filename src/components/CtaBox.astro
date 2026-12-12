@@ -8,6 +8,7 @@ import { forPath } from '../i18n/server';
 import Accent from './Accent.astro';
 import Faces from './Faces.astro';
 import Icon from './Icon.astro';
+import { accentParts } from './accent';
 type Item = { icon: string; text: string };
 type Content = { text: string; items?: never } | { items: readonly Item[]; text?: never };
 type Props = Content & { headline: string; button: { label: string; href: string }; id?: string; level?: 'h1' | 'h2' | 'h3'; class?: string; faces?: boolean };
@@ -16,27 +17,36 @@ if ((text === undefined) === (items === undefined) || (items && !items.length)) 
 const { localHref } = forPath(Astro.url.pathname);
 const H = level;
 ---
-<div class:list={['promise', cls]}>
+<div class:list={['promise', { 'is-list': Boolean(items) }, cls]}>
   {faces && <Faces />}
   <div class="promise-copy">
     <H id={id}><Accent text={headline} /></H>
     {text !== undefined && <p>{text}</p>}
   </div>
-  {items && <ul class="promise-list" role="list">{items.map((item) => <li><Icon name={item.icon} size={22} class="g" /><span>{item.text}</span></li>)}</ul>}
+  {/* *Begriff* in einer Zusage wird fett (Runde 3: „15 % Rabatt“), als Text gesetzt, nie als HTML */}
+  {items && <ul class="promise-list" role="list">{items.map((item) => <li><Icon name={item.icon} size={22} class="g" /><span>{accentParts(item.text).map((p) => p.g ? <strong>{p.t}</strong> : p.t)}</span></li>)}</ul>}
   <div class="actions"><a class="btn primary" href={localHref(button.href)}>{button.label}</a></div>
 </div>
 <style>
   /* Liste (Marc, 12.12.2026: „sieht so off-balance aus … voll den Linksdrall“): Gesichter, Überschrift und Knopf stehen
      zentriert, also auch die Zusagen. Ab 40 em drei gleich breite Spalten, Icon über dem Text, beides mittig; eine feine
      Linie trennt sie von der Überschrift. Darunter eine schmale zentrierte Spalte. Abstand zu Überschrift und Knopf trägt
-     das Raster des Kastens (.promise gap). */
+     das Raster des Kastens (.promise gap).
+     Runde 3 (13.12.2026): auf dem Desktop steht jede Zusage auf genau zwei ausgewogenen Zeilen. Dafür ist der Kasten mit
+     Liste breiter als der Text-Kasten (53,75 rem, global.css), mit etwas weniger Innenabstand, und jeder Text höchstens
+     20 rem breit: gemessen in DE/EN/NL (Chromium und WebKit) braucht die längste Zusage (DE, 539 px in einer Zeile) gut
+     19,3 rem für zwei Zeilen, die kürzeste (EN, 328 px) muss über 20 rem bleiben, sonst steht sie auf einer. Geprüft bei
+     1280 und 1440 px in tests/pricing.spec.ts. */
+  .promise.is-list { max-width: 72rem; padding-inline: calc(clamp(var(--space-6), 4vw, var(--space-12)) - var(--promise-border)); }
   .promise-list {
-    list-style: none; margin: 0; padding: var(--space-5-5) 0 0; width: 100%; max-width: 46rem;
+    list-style: none; margin: 0; padding: var(--space-5-5) 0 0; width: 100%; max-width: 68rem;
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) clamp(var(--space-5), 3vw, var(--space-8));
     border-top: 1px solid var(--line); text-align: center;
   }
   .promise-list li { display: grid; justify-items: center; align-content: start; gap: var(--space-2-5); color: var(--text); font-size: var(--text-base); line-height: 1.45; text-wrap: balance; }
+  .promise-list li > span { max-inline-size: 20rem; }
   .promise-list :global(.ico) { flex: none; }
+  .promise-list strong { font-weight: 600; color: var(--head); white-space: nowrap; }
   @media (--compact) {
     .promise-list { grid-template-columns: minmax(0, 1fr); max-width: 22rem; gap: var(--space-4-5); }
     .promise-list li { gap: var(--space-2); }

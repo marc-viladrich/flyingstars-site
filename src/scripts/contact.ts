@@ -1,14 +1,15 @@
 import { logoInquiryReady } from './logo-inquiry.mjs';
 import { logoInquiryForm } from './logo-inquiry-form';
-import {parseInquiry,inquiryEstimate} from '../content/inquiry.mjs';
+import {parseInquiry,inquiryEstimate,FEEDBACK_MAX,VARIABLE_EXTRAS} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath, formatNumber, localeFormat } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
-import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, discountsFor, dronesForPackage } from '../content/price-model.mjs';
+import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, MAX_DISCOUNT, discountsFor, dronesForPackage } from '../content/price-model.mjs';
+import { loadShowState, updateShowState, clearShowState, computeDateDiscounts, discountPercent, type ShowState } from './show-state.mjs';
 import { percent } from '../content/offer-core.mjs';
-import { startingPrice } from '../lib/price.mjs';
+import { startingPrice, money } from '../lib/price.mjs';
 import { counter } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
@@ -76,23 +77,33 @@ if (form) {
   // Runde 8 (Marc, 03.12.2026): wer viel herumprobiert, bekommt einmal je Sitzung den Hinweis auf den Konfigurator; nicht,
   // wer schon von dort kommt (der Konfigurator schickt immer die Zusammenfassung `show` mit)
   const hint = unsureHint(form, { fromConfigurator: params.has('show') });
-  // Preismodell 2027 (12.12.2026): nur noch die Drohnenzahl, als letztes Feld der Show direkt über den Extras. Daneben der
-  // Ab-Preis (dieselbe Funktion wie Konfigurator und Preisseite, price-model.mjs) plus die Extras mit festem Betrag
-  // (inquiryEstimate, inquiry.mjs), ohne Eingabe für den Platzhalter 200. Vorbelegt aus der Adresse (?drohnen=…, alte
-  // ?paket=…/?art=…-Links über parseInquiry), dem Logo aus dem Konfigurator oder dem Konfigurator auf derselben Seite.
-  // Marc, 12.12.2026: kein Budgetfeld (die Drohnenzahl sagt es schon) und keine Obergrenze. Unter 100 wird beim Verlassen
-  // des Felds angehoben; über DRONES_MAX bleibt die Zahl stehen, mit ruhigem Hinweis „Großshow“, und der Ab-Preis rechnet
-  // linear weiter. Die Mails kennzeichnen solche Anfragen als Großanfrage.
+  // Preismodell 2027 (12.12.2026): die Drohnenzahl als letztes Feld der Show, darunter Design-Mitsprache und Extras. Daneben
+  // der Preis mit derselben Rechnung wie die Preistabelle (inquiryEstimate, inquiry.mjs): ohne Rabatt der Ab-Preis, mit
+  // Rabatt der rabattierte Listenpreis samt Abzeichen und durchgestrichenem Listenpreis, plus Extras mit festem Betrag.
+  // Marc, 12.12.2026: kein Budgetfeld und keine Obergrenze. Unter 100 wird beim Verlassen des Felds angehoben; über
+  // DRONES_MAX bleibt die Zahl stehen, mit ruhigem Hinweis „Großshow“, und der Preis rechnet linear weiter.
+  // Runde 3 (13.12.2026): Drohnenzahl, Stufe, Rabatte, Datum, Extras und Feedbackschleifen sind ein gemeinsamer Zustand mit
+  // Preistabelle und Konfigurator (show-state.mjs, gespeichert bis zum Versand). Vorrang beim Laden: Adresse (?drohnen=,
+  // ?stufe=, ?extras=, alte ?paket=/?art=-Links über parseInquiry), dann Gespeichertes, dann der Konfigurator.
   const dronesInput = form.querySelector<HTMLInputElement>('[name=drohnen]')!;
   const dronesNote = form.querySelector<HTMLElement>('#f-drohnen-note')!;
   const priceEl = form.querySelector<HTMLElement>('[data-drones-price]')!;
   const priceBox = priceEl.closest<HTMLElement>('.drones-price')!;
-  const starEl = form.querySelector<HTMLElement>('[data-drones-star]');
-  const footEl = form.querySelector<HTMLElement>('[data-drones-foot]');
+  const dealEl = form.querySelector<HTMLElement>('[data-drones-deal]');
+  const badgeEl = form.querySelector<HTMLElement>('[data-drones-badge]');
+  const listEl = form.querySelector<HTMLElement>('[data-drones-list]');
+  const wasEl = form.querySelector<HTMLElement>('[data-drones-was]');
+  const priceNoteEl = form.querySelector<HTMLElement>('[data-price-note]');
+  const tierInputs = [...form.querySelectorAll<HTMLInputElement>('[name=stufe]')];
   const extraInputs = [...form.querySelectorAll<HTMLInputElement>('[name=extras]')];
-  // Zwischenwerte des Zähllaufs auf volle 50 € wie im Konfigurator, der Endwert genau (Extras wie 490 € sind keine 50er)
-  let target = 0;
-  const setPrice = counter(priceEl, { format: (v: number) => startingPrice(v === target ? v : Math.round(v / 50) * 50, locale) });
+  const feedbackInput = extraInputs.find((input) => input.value === 'feedback');
+  const shown$ = (n: number) => money(n, locale);
+  const pctText = (n: number) => percent(n, locale).replace(' ', ' '); // „10 %“ bricht nie um
+  // Zwischenwerte des Zähllaufs auf volle 50 € wie im Konfigurator, der Endwert genau (Extras wie 490 € sind keine 50er).
+  // Ohne Rabatt „ab …“ (Ab-Preis), mit Rabatt der genaue Betrag wie in der Tabelle.
+  let target = 0, exact = false;
+  const rounded = (v: number) => v === target ? v : Math.round(v / 50) * 50;
+  const setPrice = counter(priceEl, { format: (v: number) => exact ? shown$(rounded(v)) : startingPrice(rounded(v), locale) });
   const typedDrones = () => { const n = Number(dronesInput.value); return dronesInput.value && Number.isFinite(n) && n > 0 ? Math.round(n) : undefined; };
   const note = (text: string) => { dronesNote.textContent = text; };
   const shownNumber = (n: number) => formatNumber(n, localeFormat(locale)); // 1.000 statt 1000
@@ -106,31 +117,65 @@ if (form) {
     priceBox.classList.add('is-recalc');
     clearTimeout(pulse); pulse = window.setTimeout(() => priceBox.classList.remove('is-recalc'), 700);
   };
-  // Extras nach Aufwand (Marc, 12.12.2026: „unmissverständlich sichtbar, dass das nicht kostenlos ist“): „*“ am Preis, eine
-  // Fußnote darunter, beim Zuschalten ein kurzes Leuchten (nur mit Bewegung, CSS). Ohne solche Extras bleibt der Block ruhig.
+  // Extras nach Aufwand (Marc, 12.12.2026: „unmissverständlich sichtbar, dass das nicht kostenlos ist“): „*“ am Preis, beim
+  // Zuschalten ein kurzes Leuchten (nur mit Bewegung, CSS). Welche es sind, sagt die Hinweiszeile unter dem Feld (Runde 3:
+  // „… netto zzgl. Anfahrt & Express*“), damit der Preis neben dem Feld mittig bleibt.
+  const NOTE_EXTRA: Record<string, string> = { express: t('contactform.noteExtra.express'), international: t('contactform.noteExtra.international') };
   let variableCount = 0, variablePulse = 0;
   const syncVariable = (variable: string[]) => {
     const on = variable.length > 0, grew = variable.length > variableCount;
     variableCount = variable.length;
     priceBox.classList.toggle('has-variable', on);
-    if (footEl) {
-      footEl.hidden = !on;
-      footEl.textContent = on ? t('contactform.variableExtras', { extras: extraInputs.filter((input) => variable.includes(input.value)).map((input) => input.dataset.short ?? input.value).join(' & ') }) : '';
+    if (priceNoteEl) {
+      const base = t('showconfigurator.priceNote');
+      const names = VARIABLE_EXTRAS.filter((id) => variable.includes(id)).map((id) => NOTE_EXTRA[id] ?? id);
+      const text = names.length === 0 ? base : names.length === 1 ? t('contactform.priceNoteOne', { note: base, a: names[0] }) : t('contactform.priceNoteTwo', { note: base, a: names[0], b: names[1] });
+      const star = document.createElement('span');
+      star.className = 'note-star'; star.setAttribute('aria-hidden', 'true'); star.textContent = '*';
+      priceNoteEl.replaceChildren(text, ...(on ? [star] : []));
     }
-    if (starEl) starEl.title = on ? footEl?.textContent ?? '' : '';
     if (grew) {
       priceBox.classList.remove('is-variable-on'); void priceBox.offsetWidth; priceBox.classList.add('is-variable-on');
       clearTimeout(variablePulse); variablePulse = window.setTimeout(() => priceBox.classList.remove('is-variable-on'), 1200);
     } else if (!on) priceBox.classList.remove('is-variable-on');
   };
-  /** Ab-Preis zur Zahl im Feld und den gewählten Extras; solange getippt wird, mindestens 100, ohne Obergrenze. */
+  // Rabatt am Preis (Runde 3): Abzeichen „−10 % · Frühbucher“, beim Höchstrabatt „−15 % · Maximalrabatt“ in Bernstein mit
+  // weichem Leuchten (nur mit Bewegung), daneben der Listenpreis durchgestrichen. Rechnung wie in der Preistabelle.
+  let shownDiscount = 0, cheer = 0;
+  const syncDeal = (state: ShowState, pct: number, list: number) => {
+    if (!dealEl || !badgeEl || !listEl) return;
+    const capped = pct >= MAX_DISCOUNT;
+    dealEl.hidden = pct === 0;
+    priceBox.classList.toggle('has-deal', pct > 0);
+    priceBox.classList.toggle('is-capped', pct > 0 && capped);
+    if (pct > 0) {
+      badgeEl.textContent = capped ? t('preise.examples.discountCapped', { percent: pctText(MAX_DISCOUNT) })
+        : state.early ? t('contactform.priceBadge.early', { percent: pctText(pct) })
+        : state.winter ? t('contactform.priceBadge.winter', { percent: pctText(pct) })
+        : t('contactform.priceBadge.weekday', { percent: pctText(pct) });
+      listEl.textContent = shown$(list);
+      if (wasEl) wasEl.textContent = t('contactform.priceWas', { price: shown$(list) });
+    }
+    if (pct !== shownDiscount && pct > 0) {
+      priceBox.classList.remove('is-cheer'); void priceBox.offsetWidth; priceBox.classList.add('is-cheer');
+      clearTimeout(cheer); cheer = window.setTimeout(() => priceBox.classList.remove('is-cheer'), 1200);
+    }
+    shownDiscount = pct;
+  };
+  const selectedTier = () => tierInputs.find((input) => input.checked)?.value ?? 'freie-hand';
+  let feedbackCount = 0;
+  /** Preis zur Zahl im Feld, zur Stufe, zum Rabatt im gemeinsamen Zustand und zu den gewählten Extras; solange getippt
+   * wird, mindestens 100, ohne Obergrenze. */
   const syncPrice = () => {
-    const picked = extraInputs.filter((input) => input.checked);
-    const { amount, variable } = inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked.map((input) => input.value));
+    const state = loadShowState();
+    const picked = extraInputs.filter((input) => input.checked && input.value !== 'feedback').map((input) => input.value);
+    const { amount, list, discount, variable } = inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked, { tier: selectedTier(), discount: discountPercent(state), feedbackCount });
     syncVariable(variable);
-    if (amount === target) return;
+    syncDeal(state, discount, list);
+    const nextExact = discount > 0;
+    if (amount === target && nextExact === exact) return;
     const first = target === 0;
-    target = amount; setPrice(amount);
+    exact = nextExact; target = amount; setPrice(amount);
     if (!first) flash();
   };
   /** Getippte Drohnenzahl übernehmen: unter 100 anheben, nach oben offen. */
@@ -144,27 +189,29 @@ if (form) {
     setFieldError(form, 'drohnen', '');
     syncPrice();
   };
-  /** Drohnenzahl von außen (Adresse, Logo, Paketkarte, Konfigurator); zählt nicht als eigene Eingabe. */
+  /** Drohnenzahl im Feld an alle melden (Preistabelle, Konfigurator), erst ab 100: „1“ und „15“ beim Tippen von 150 nicht. */
+  const shareDrones = () => {
+    const n = typedDrones();
+    if (n === undefined) { if (!dronesInput.value) updateShowState({ drones: null }, 'form'); return; }
+    if (n >= DRONES_MIN && n !== loadShowState().drones) updateShowState({ drones: n }, 'form');
+  };
+  /** Drohnenzahl von außen (Adresse, Logo, Paketkarte, Konfigurator, Preistabelle); zählt nicht als eigene Eingabe. */
   const setShow = ({ drones }: { drones?: number }) => {
     if (drones) { dronesInput.value = String(drones); commit(); }
     syncPrice();
   };
-  setShow({ drones: prefill.drohnen });
-  // Konfigurator auf derselben Seite (Preisseite): seine Drohnenzahl übernimmt das Formular, solange niemand selbst eine Zahl
-  // eingetippt hat. Das Formular sendet selbst kein flyingstars:drones-change, also keine Schleife. Was vor dem Laden dieses
-  // Moduls passiert ist, merkt sich ContactForm.astro in data-cfg-drones.
-  let dronesTyped = Boolean(prefill.drohnen);
-  const fromConfigurator = (value: unknown) => {
+  /** Zahl aus dem gemeinsamen Zustand übernehmen, außer während jemand im Feld tippt. Der Startwert 200 bei leerem Feld
+   * bleibt Platzhalter (Richtwert), der Preis ist derselbe. */
+  const takeDrones = (value: unknown) => {
     const n = Math.round(Number(value));
-    if (dronesTyped || !Number.isFinite(n) || n < DRONES_MIN || n === typedDrones()) return;
-    if (!dronesInput.value && n === DRONES_START) return; // Startwert des Konfigurators = Platzhalter, Feld bleibt leer (Richtwert)
+    if (!Number.isFinite(n) || n < DRONES_MIN || n === typedDrones() || document.activeElement === dronesInput) return;
+    if (!dronesInput.value && n === DRONES_START) return;
     setShow({ drones: n });
   };
-  window.addEventListener('flyingstars:drones-change', (event) => {
-    const detail = (event as CustomEvent<{ drones?: number; source?: string }>).detail;
-    if (detail?.source !== 'contact-form') fromConfigurator(detail?.drones);
-  });
-  if (form.dataset.cfgDrones) fromConfigurator(form.dataset.cfgDrones);
+  const initial = loadShowState();
+  if (prefill.drohnen) { setShow({ drones: prefill.drohnen }); if (prefill.drohnen !== initial.drones) updateShowState({ drones: prefill.drohnen }, 'form'); }
+  else if (initial.drones !== null) takeDrones(initial.drones);
+  else if (form.dataset.cfgDrones) takeDrones(form.dataset.cfgDrones); // Konfigurator vor dem Laden dieses Moduls
   // Pfeiltasten und Bild-Tasten: in Zehnerschritten wie der Regler des Konfigurators (Bild ±100). Eintippen bleibt frei.
   dronesInput.addEventListener('keydown', (e) => {
     const step = { ArrowUp: DRONES_STEP, ArrowDown: -DRONES_STEP, PageUp: 10 * DRONES_STEP, PageDown: -10 * DRONES_STEP }[e.key];
@@ -173,12 +220,17 @@ if (form) {
     const n = typedDrones() ?? DRONES_START;
     const snapped = step > 0 ? Math.floor(n / DRONES_STEP) * DRONES_STEP + step : Math.ceil(n / DRONES_STEP) * DRONES_STEP + step;
     dronesInput.value = String(Math.max(DRONES_MIN, snapped)); // nach oben offen, auch über 1.500
-    dronesTyped = true; largeNote(); syncPrice();
+    largeNote(); syncPrice(); shareDrones();
     dronesInput.dispatchEvent(new Event('input', { bubbles: true })); // Himmel und Hinweis sehen die Änderung
     hint.note('drohnen', true);
   });
-  dronesInput.addEventListener('input', (event) => { if (event.isTrusted) dronesTyped = true; largeNote(); syncPrice(); });
-  dronesInput.addEventListener('change', commit);
+  dronesInput.addEventListener('input', (event) => { largeNote(); syncPrice(); if (event.isTrusted) shareDrones(); });
+  dronesInput.addEventListener('change', () => { commit(); shareDrones(); });
+  // Design-Mitsprache (Runde 3): wie die Chips der Preistabelle, Aufpreis im Preis
+  const applyTier = (id: string | null) => { for (const input of tierInputs) input.checked = input.value === (id ?? 'freie-hand'); };
+  applyTier(prefill.stufe ?? initial.tier);
+  tierInputs.forEach((input) => input.addEventListener('change', () => { syncPrice(); updateShowState({ tier: selectedTier() as ShowState['tier'] }, 'form'); }));
+
   // Rabatte zum gewählten Datum (Moritz, 12.12.2026): ein kurzer Satz unter dem Feld, sobald ein Datum steht
   const discountLine = form.querySelector<HTMLElement>('[data-date-discount]');
   const DISCOUNT_NAME = { early: t('contactform.discountEarly'), winter: t('contactform.discountWinter'), weekday: t('contactform.discountWeekday') };
@@ -187,15 +239,41 @@ if (form) {
     const { discounts, total } = date && !date.disabled ? discountsFor(date.value) : { discounts: [], total: 0 };
     discountLine.textContent = total ? t('contactform.dateDiscount', { percent: percent(total, locale), list: discounts.map((d) => DISCOUNT_NAME[d.id]).join(', ') }) : '';
   };
-  date?.addEventListener('input', syncDiscount); date?.addEventListener('change', syncDiscount); dateOpen?.addEventListener('change', syncDiscount);
+  // Datum und Rabatte (Runde 3): ein selbst gewähltes Datum schaltet die Rabatte der Preistabelle passend (früher als
+  // 6 Monate: kein Frühbucher; Winter; Mo–Do). Leeren nimmt die Datumsrabatte zurück. „Über 6 Monate Vorlauf“ in der
+  // Tabelle trägt einen Tag ein (dateAuto); den nimmt das Abwählen wieder heraus (PriceExamples.astro).
+  const today = isoDay(new Date());
+  /** Datum aus dem Zustand ins Feld (ohne Ereignis, zählt nicht als eigene Wahl); ein vergangenes fällt weg. */
+  const takeDate = (state: ShowState) => {
+    if (!date || dateOpen?.checked) return;
+    if (state.date && state.date < today) { updateShowState({ date: null }, 'form'); return; }
+    if (state.date && date.value !== state.date) date.value = state.date;
+    else if (!state.date && date.value && date.dataset.auto === date.value) date.value = '';
+    if (state.dateAuto && state.date) date.dataset.auto = state.date; else delete date.dataset.auto;
+    calendar?.sync();
+  };
+  const onDateEdit = () => {
+    if (!date || date.disabled) return;
+    delete date.dataset.auto;
+    const value = date.value, state = loadShowState();
+    if (!value) {
+      if (state.date !== null) updateShowState({ date: null, dateAuto: false, early: false, winter: false, weekday: false }, 'form');
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(value) && value >= today && (value !== state.date || state.dateAuto)) {
+      updateShowState({ ...computeDateDiscounts(value), date: value, dateAuto: false }, 'form');
+    }
+    syncDiscount(); syncPrice();
+  };
+  date?.addEventListener('input', onDateEdit); date?.addEventListener('change', onDateEdit);
+  dateOpen?.addEventListener('change', () => { if (dateOpen.checked) { delete date?.dataset.auto; updateShowState({ date: null, dateAuto: false }, 'form'); } syncDiscount(); });
+  takeDate(initial);
   syncDiscount();
   window.addEventListener('flyingstars:logo-inquiry', () => {
     // Das im Konfigurator angehängte Logo bringt seine Drohnenzahl mit (nur bei einem neuen Anhang)
     const shown = logoInquiry.takeShow();
-    if (shown) { setShow({ drones: shown.drones }); hint.skip(); }
+    if (shown) { setShow({ drones: shown.drones }); shareDrones(); hint.skip(); }
   });
   // ein Anhang aus dieser Sitzung (andere Seite, neu geladen): Angaben aus der Adresse gehen vor
-  void logoInquiryReady.then(() => { const shown = logoInquiry.takeShow(); if (shown && !prefill.drohnen) { setShow({ drones: shown.drones }); hint.skip(); } });
+  void logoInquiryReady.then(() => { const shown = logoInquiry.takeShow(); if (shown && !prefill.drohnen) { setShow({ drones: shown.drones }); shareDrones(); hint.skip(); } });
   // Text typed into the price calculator's sky preview and the show put together in the configurator, written into
   // the message as an editable draft. Values are only assigned, never parsed as HTML.
   const skyText = prefill.text;
@@ -208,25 +286,93 @@ if (form) {
   selectPackage = (name) => {
     const drones = dronesForPackage(name);
     if (!drones) return;
-    setShow({ drones });
+    setShow({ drones }); shareDrones();
     show(0, false);
     form.closest('section')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     history.replaceState(null, '', '#anfrage');
   };
-  // Extras (Runde 5): im ersten Schritt bei der Show, eingeklappt hinter einem Knopf. Von der Preisseite gewählte Extras (?extras=…) sind vorbelegt und offen. Ohne JavaScript ist das Feld offen.
-  const extras = prefill.extras;
+  // Extras (Runde 5): im ersten Schritt bei der Show, eingeklappt hinter einem Knopf. Von der Preisseite gewählte Extras
+  // (?extras=…) oder gespeicherte sind vorbelegt und offen. Ohne JavaScript ist das Feld offen. Runde 3 (13.12.2026): der
+  // Knopf klappt auch wieder zu („Extras ausblenden“); zugeklappt nennt er die Zahl der gewählten („Extras anzeigen (2)“).
   const extrasField = form.querySelector<HTMLElement>('[data-extras-field]')!;
   const extrasAdd = form.querySelector<HTMLButtonElement>('[data-extras-add]')!;
-  const openExtras = (focus: boolean) => {
-    extrasField.classList.add('open'); extrasAdd.setAttribute('aria-expanded', 'true');
-    if (focus) extraInputs[0]?.focus({ preventScroll: true });
+  const extrasOpen = () => extrasField.classList.contains('open');
+  const renderExtrasButton = () => {
+    const open = extrasOpen(), count = extraInputs.filter((input) => input.checked).length;
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true'); icon.textContent = open ? '−' : '+';
+    extrasAdd.replaceChildren(icon, ` ${open ? t('contactform.hideExtras') : count ? t('contactform.showExtras', { n: count }) : t('contactform.addExtras')}`);
+    extrasAdd.setAttribute('aria-expanded', String(open));
+  };
+  const setExtrasOpen = (open: boolean, focus = false) => {
+    extrasField.classList.toggle('open', open);
+    renderExtrasButton();
+    if (open && focus) extraInputs[0]?.focus({ preventScroll: true });
   };
   form.classList.add('has-extras-toggle'); extrasAdd.hidden = false;
-  extrasAdd.addEventListener('click', () => openExtras(true));
-  const extraPicks = extraInputs.filter((input) => extras.includes(input.value));
-  if (extraPicks.length) { extraPicks.forEach((input) => { input.checked = true; }); openExtras(false); }
-  extraInputs.forEach((input) => input.addEventListener('change', syncPrice));
+  extrasAdd.addEventListener('click', () => setExtrasOpen(!extrasOpen(), !extrasOpen()));
+  // Feedbackschleife als Zähler (Runde 3): jeder Klick zählt eine weitere Schleife (+1 … +4), danach wieder aus; das kleine
+  // × daneben setzt direkt auf null. Je Schleife PRICE_MODEL.extras.feedback (inquiry.mjs). Gesendet als Extra „feedback“
+  // (wie bisher) und als Anzahl im Feld `feedbackschleifen`; ohne JavaScript bleibt es ein einfacher Schalter (eine Schleife).
+  let setFeedback = (_n: number, _share = true) => {};
+  if (feedbackInput) {
+    const label = feedbackInput.closest('label')!, chip = label.querySelector('span')!;
+    const short = feedbackInput.dataset.short ?? '';
+    const wrap = document.createElement('div');
+    wrap.className = 'fb-chip';
+    label.before(wrap); wrap.append(label);
+    const countEl = document.createElement('b');
+    countEl.className = 'fb-n'; countEl.setAttribute('aria-hidden', 'true');
+    chip.append(countEl);
+    const reset = document.createElement('button');
+    reset.type = 'button'; reset.className = 'fb-x'; reset.hidden = true; reset.textContent = '×';
+    reset.setAttribute('aria-label', t('contactform.feedbackReset'));
+    wrap.append(reset);
+    const field = document.createElement('input');
+    field.type = 'hidden'; field.name = 'feedbackschleifen'; field.disabled = true;
+    form.append(field);
+    setFeedback = (n, share = true) => {
+      feedbackCount = Math.min(FEEDBACK_MAX, Math.max(0, n));
+      feedbackInput.checked = feedbackCount > 0;
+      field.value = feedbackCount ? String(feedbackCount) : ''; field.disabled = feedbackCount === 0;
+      countEl.textContent = feedbackCount ? `+${feedbackCount}` : '';
+      wrap.classList.toggle('has-count', feedbackCount > 0);
+      reset.hidden = feedbackCount === 0;
+      if (feedbackCount) feedbackInput.setAttribute('aria-label', t('contactform.feedbackCount', { label: short, n: feedbackCount }));
+      else feedbackInput.removeAttribute('aria-label');
+      if (feedbackCount) { wrap.classList.remove('is-bump'); void wrap.offsetWidth; wrap.classList.add('is-bump'); }
+      if (share && feedbackCount !== loadShowState().feedbackCount) updateShowState({ feedbackCount }, 'form');
+      syncPrice(); renderExtrasButton();
+    };
+    // vor den übrigen change-Hörern: der Klick hat den Haken schon umgeschaltet, hier zählt er weiter
+    feedbackInput.addEventListener('change', () => setFeedback((feedbackCount + 1) % (FEEDBACK_MAX + 1)));
+    reset.addEventListener('click', () => { setFeedback(0); feedbackInput.focus({ preventScroll: true }); });
+  }
+  /** Extras und Feedbackschleifen aus dem Zustand (ohne eigene Meldung). */
+  const takeExtras = (state: ShowState) => {
+    for (const input of extraInputs) if (input.value !== 'feedback') input.checked = state.extras.includes(input.value);
+    if (state.feedbackCount !== feedbackCount) setFeedback(state.feedbackCount, false);
+  };
+  const extras = [...new Set([...initial.extras, ...prefill.extras])];
+  takeExtras({ ...initial, extras: extras.filter((id) => id !== 'feedback'), feedbackCount: Math.max(initial.feedbackCount, prefill.extras.includes('feedback') ? 1 : 0) });
+  if (extraInputs.some((input) => input.checked)) setExtrasOpen(true);
+  else renderExtrasButton();
+  const shareExtras = () => {
+    const picked = extraInputs.filter((input) => input.checked && input.value !== 'feedback').map((input) => input.value);
+    if (picked.join() !== loadShowState().extras.join()) updateShowState({ extras: picked }, 'form');
+  };
+  extraInputs.forEach((input) => input.addEventListener('change', () => { syncPrice(); shareExtras(); renderExtrasButton(); }));
   syncPrice();
+  // gemeinsamer Zustand: was Preistabelle oder Konfigurator ändern, übernimmt das Formular (das eigene Echo nicht)
+  window.addEventListener('flyingstars:state-change', (event) => {
+    const { state, source, reset: cleared } = (event as CustomEvent<{ state: ShowState; source?: string; reset?: boolean }>).detail;
+    if (source === 'form' || cleared) return;
+    if (state.drones !== null) takeDrones(state.drones);
+    applyTier(state.tier);
+    takeExtras(state);
+    takeDate(state);
+    syncDiscount(); syncPrice();
+  });
   // Hinweis über einem gerade zugeschalteten Extra nach Aufwand (Marc, 12.12.2026): blendet direkt über dem Chip ein und
   // nach 3,8 s wieder aus, sofort bei Abwahl, Escape oder Klick daneben; solange gewählt auch bei Hover und Fokus.
   // Lage in Prozent des Extras-Felds, links und rechts ins Feld geklemmt (keine px-Werte, kein seitliches Scrollen).
@@ -271,6 +417,7 @@ if (form) {
       chip.addEventListener('pointerleave', () => { if (tipFor === input && tipByHover && document.activeElement !== input) hideTip(); });
     }
     extraInputs.filter((i) => !i.dataset.variable).forEach((input) => input.addEventListener('change', hideTip));
+    extrasAdd.addEventListener('click', hideTip); // zugeklappt steht kein Hinweis über einem verborgenen Chip
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tip.classList.contains('is-on')) hideTip(); });
     document.addEventListener('pointerdown', (e) => { if (tipFor && !tipFor.closest('label')!.contains(e.target as Node)) hideTip(); });
     // iOS meldet beim Scrollen resize (Adressleiste): nur eine echte Breitenänderung verschiebt die Chips
@@ -336,7 +483,9 @@ if (form) {
         // Only the provider-confirmed response carries an opaque request UUID.
         // Honeypots intentionally show success but never carry this confirmation.
         if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
-        logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note(''); dronesTyped = false; syncPrice(); syncDiscount();
+        logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note('');
+        // Auswahl ist verschickt: der gemeinsame Zustand (Preistabelle, Konfigurator, gespeicherte Angaben) beginnt leer
+        clearShowState('form'); delete date?.dataset.auto; setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
         // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte
         // Conversion-Meldung noch auf dieser Seite laufen. Runde 5 (Marc, 03.12.2026: Danke-Zeichen und volles Formular
         // zugleich ist uneindeutig): bis dahin steht nur die Bestätigung mit „Gleich geht es weiter“ und einem Link.

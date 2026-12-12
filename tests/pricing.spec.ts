@@ -66,8 +66,11 @@ test('Preisseite: eine Section „Was kostet eure Show?“ mit Formel, Design-Mi
 
 // Marc, 12.12.2026: „Ich will einfach nur was anklicken, was ich ohne weiteres Nachdenken beantworten kann“: drei
 // unabhängige Schalter, alle aus. Winter und Mo–Do schließen sich aus, Frühbucher kommt dazu, höchstens 15 %.
-const earlyLabel = t('preise.discount.toggle.early', { months: early.months });
-const winterLabel = t('preise.discount.toggle.winter'), weekdayLabel = t('preise.discount.toggle.weekday');
+// Runde 3 (13.12.2026): das Schlagwort je Schalter steht fett (*…* in ui.json), der Rest in ruhigem Grau
+const plain = (s: string) => s.replace(/\*/g, '');
+const bold = (s: string) => /\*([^*]+)\*/.exec(s)![1];
+const earlyLabel = plain(t('preise.discount.toggle.early', { months: early.months }));
+const winterLabel = plain(t('preise.discount.toggle.winter')), weekdayLabel = plain(t('preise.discount.toggle.weekday'));
 test('„Wann soll die Show sein?“: drei Schalter ohne Pflichtwahl, Winter und Mo–Do schließen sich aus, höchstens 15 %', async ({ page }) => {
   await page.goto(pricing);
   const total = section(page).locator('.px-total');
@@ -76,6 +79,11 @@ test('„Wann soll die Show sein?“: drei Schalter ohne Pflichtwahl, Winter und
   await expect(section(page).locator('.px-opts input[type=radio]')).toHaveCount(0);
   await expect(section(page).locator('.px-opt')).toHaveCount(3);
   for (const label of [earlyLabel, winterLabel, weekdayLabel]) await expect(checkbox(label)).not.toBeChecked();
+  for (const [label, key] of [[earlyLabel, t('preise.discount.toggle.early', { months: early.months })], [winterLabel, t('preise.discount.toggle.winter')], [weekdayLabel, t('preise.discount.toggle.weekday')]]) {
+    const strong = option(page, label).locator('strong.px-key');
+    await expect(strong).toHaveText(bold(key));
+    expect(Number(await strong.evaluate((el) => getComputedStyle(el).fontWeight))).toBeGreaterThanOrEqual(700);
+  }
   await expect(option(page, winterLabel)).toContainText(t('preise.discount.toggle.winterHint'));
   await expect(option(page, weekdayLabel)).toContainText(t('preise.discount.toggle.weekdayHint'));
   await expect(option(page, earlyLabel)).toContainText(`−${pct(early.percent)}`);
@@ -119,6 +127,7 @@ test('„Wann soll die Show sein?“: drei Schalter ohne Pflichtwahl, Winter und
 test('Rabatt-Schalter passen auf schmale Handys (320 und 390 px), nichts scrollt seitlich', async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
+    if (width !== 320) await page.evaluate(() => localStorage.clear()); // Schalter sind gespeichert (show-state.mjs)
     await page.goto(pricing);
     await option(page, earlyLabel).click();
     await option(page, winterLabel).click();
@@ -147,7 +156,8 @@ test('Drohnenzahl seitenweit: Konfigurator ↔ Preistabelle, eigene Zahl ersetzt
   // Anfrage mit genau dieser Auswahl
   const enquire = section(page).getByRole('link', { name: t('preise.examples.enquireSelection') });
   let href = new URL((await enquire.getAttribute('href'))!, page.url());
-  expect([href.pathname, href.hash, href.searchParams.get('drohnen'), href.searchParams.get('show')]).toEqual([pricing, '#anfrage', '490', t('preise.tier.summary', { name: TIERS[0].name })]);
+  // Runde 3: die Design-Mitsprache geht als ?stufe= mit (das Formular wählt sie vor), nicht mehr als Text im Nachrichtenentwurf
+  expect([href.pathname, href.hash, href.searchParams.get('drohnen'), href.searchParams.get('stufe'), href.searchParams.get('show')]).toEqual([pricing, '#anfrage', '490', TIERS[0].id, null]);
   // Regler im Konfigurator → Tabelle folgt: 500 ist eine Beispielzeile, 480 ersetzt wieder die 500
   await page.locator('#cfg-drones').focus();
   await page.keyboard.press('ArrowRight');
@@ -170,7 +180,7 @@ test('Drohnenzahl seitenweit: Konfigurator ↔ Preistabelle, eigene Zahl ersetzt
   await expect(page.locator('#cfg-dronecount')).toHaveAttribute('data-n', '1000');
   await expect(page.locator('#beispielpreise tr[data-base-drones="300"] .px-count')).toHaveText('300');
   href = new URL((await enquire.getAttribute('href'))!, page.url());
-  expect([href.searchParams.get('drohnen'), href.searchParams.get('show')]).toEqual(['1000', t('preise.tier.summary', { name: t('preise.tier.gemeinsam.name') })]);
+  expect([href.searchParams.get('drohnen'), href.searchParams.get('stufe')]).toEqual(['1000', 'gemeinsam']);
   // Klick auf die Zahl: springt in den Konfigurator (wie bisher)
   await rows(page).first().locator('a[data-cfg-drones]').click();
   await expect(page).toHaveURL(url => url.searchParams.get('drohnen') === '100' && url.hash === '#konfigurator');
@@ -194,6 +204,24 @@ test('Preisversprechen: drei Zusagen symmetrisch unter der Überschrift', async 
     expect(Math.max(...rects.map((r) => r.w)) - Math.min(...rects.map((r) => r.w))).toBeLessThan(1);
   }
   for (const align of await items.evaluateAll((els) => els.map((el) => getComputedStyle(el).textAlign))) expect(align).toBe('center');
+  // Runde 3: „Bis zu 15 % Rabatt“ fett, ohne HTML aus dem Text
+  await expect(items.nth(2).locator('strong')).toHaveText(/^15\s%\sRabatt$/);
+  await expect(items.nth(2)).toContainText('z. B. für Frühbucher oder Shows unter der Woche.');
+});
+
+// Runde 3 (Marc, 13.12.2026): auf Laptop und Desktop bricht jede Zusage in genau zwei ausgewogene Zeilen
+for (const width of [1280, 1440]) for (const prefix of ['', '/en', '/nl']) test(`Preisversprechen: jede Zusage genau zwei Zeilen bei ${width} px${prefix}`, async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop-Breiten');
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(`${prefix}${pricing}`);
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await page.locator('.promise-sec .promise-list li > span').evaluateAll((els) => els.map((el) => {
+    const range = document.createRange(); range.selectNodeContents(el);
+    const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+    const words = el.textContent!.trim().split(/\s+/), last = words.at(-1)!;
+    return { lines: tops.size, last };
+  }));
+  expect(lines.map((l) => l.lines), JSON.stringify(lines)).toEqual([2, 2, 2]);
 });
 
 test('Fragen zum Preis nennen die Anzahlung laut Fragebogen (40 %)', async ({ page }) => {
@@ -212,11 +240,12 @@ test('Auswahl direkt anfragen und im Preisformular wiederfinden', async ({ page 
   await section(page).locator('.px-tiers label').filter({ hasText: detail }).click();
   await section(page).getByRole('link', { name: t('preise.examples.enquireSelection') }).click();
   await expect(page).toHaveURL(url => url.pathname === pricing && url.hash === '#anfrage' && url.searchParams.get('drohnen') === '200');
-  // Design-Mitsprache im Nachrichtenentwurf, Drohnenzahl vorbelegt
+  // Design-Mitsprache im Formular vorgewählt (Runde 3), Drohnenzahl vorbelegt, der Ab-Preis enthält den Aufpreis
   const form = page.locator('#inquiry-form');
   await expect(form.locator('[name=drohnen]')).toHaveValue('200');
-  await expect(form.locator('[data-drones-price]')).toHaveText(startingPrice(fromPrice(200), 'de'));
-  expect(await form.locator('[name=message]').inputValue()).toContain(t('preise.tier.summary', { name: detail }));
+  await expect(form.locator('[name=stufe][value=detail]')).toBeChecked();
+  await expect(form.locator('[data-drones-price]')).toHaveText(startingPrice(fromPrice(200, 'detail'), 'de'));
+  expect(await form.locator('[name=message]').inputValue()).toBe('');
 });
 
 test('Gewählte Extras landen vorbelegt im Preisformular', async ({ page }) => {
@@ -275,4 +304,75 @@ test.describe('ohne JavaScript', () => {
     // die Anfrage bleibt erreichbar
     await expect(section(page).getByRole('link', { name: t('preise.examples.enquireSelection') })).toBeVisible();
   });
+});
+
+// Runde 3 (13.12.2026): Preistabelle und Preisformular teilen einen Zustand (show-state.mjs): Drohnen, Stufe, Rabatte und
+// Datum in beide Richtungen, gespeichert bis zum Versand
+test('Preistabelle ↔ Formular: Stufe, Drohnen und Rabatte in beide Richtungen, Frühbucher trägt ein Datum ein, bleibt nach Neuladen', async ({ page }) => {
+  await page.goto(pricing);
+  const form = page.locator('#inquiry-form'), checkbox = (label: string) => option(page, label).locator('input[type=checkbox]');
+  const price = form.locator('[data-drones-price]'), badge = form.locator('[data-drones-badge]'), list = form.locator('[data-drones-list]');
+  const dateField = form.getByLabel(t('contactform.whenShouldItFly'));
+  // Tabelle → Formular: das Formular lädt sein Skript erst in der Nähe (ContactForm.astro) und übernimmt dann den Zustand
+  await section(page).locator('.px-tiers label').filter({ hasText: t('preise.tier.gemeinsam.name') }).click();
+  await form.scrollIntoViewIfNeeded();
+  await expect(form.locator('[data-extras-add]')).toBeVisible(); // contact.ts ist geladen
+  await expect(form.locator('[name=stufe][value=gemeinsam]')).toBeChecked();
+  // … und folgt danach live: Klick auf eine Zeile
+  await page.locator('#beispielpreise tr[data-base-drones="300"] td').first().click();
+  await expect(form.locator('[name=drohnen]')).toHaveValue('300');
+  await expect(price).toHaveText(startingPrice(fromPrice(300, 'gemeinsam'), 'de'));
+  await expect(form.locator('[data-drones-deal]')).toBeHidden();
+  // Formular → Tabelle: Stufe und Drohnenzahl
+  await form.locator('label:has([name=stufe][value=detail])').click();
+  await expect(section(page).locator('.px-tiers input[value=detail]')).toBeChecked();
+  await form.locator('[name=drohnen]').fill('450');
+  await form.locator('[name=drohnen]').blur();
+  await expect(page.locator('#beispielpreise tr.is-active .px-count')).toHaveText('450');
+  await expectTable(page, 'detail', 0, 450);
+  // Frühbucher in der Tabelle: das Formular zeigt Abzeichen, Listenpreis durchgestrichen und einen Tag in über 6 Monaten
+  await option(page, earlyLabel).click();
+  await expect(badge).toHaveText(t('contactform.priceBadge.early', { percent: pct(early.percent) }));
+  await expect(list).toHaveText(money(listPrice(450, 'detail'), 'de'));
+  await expect(price).toHaveText(money(discountedPrice(450, 'detail', early.percent), 'de'));
+  const auto = await dateField.inputValue();
+  expect(auto).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(new Date(`${auto}T12:00:00`).getDay(), 'ein Samstag').toBe(6);
+  // Winter dazu: Maximalrabatt, der eingetragene Tag rückt in den Winter
+  await option(page, winterLabel).click();
+  await expect(badge).toHaveText(t('preise.examples.discountCapped', { percent: pct(max) }));
+  await expect(form.locator('.drones-price')).toHaveClass(/is-capped/);
+  await expect(price).toHaveText(money(discountedPrice(450, 'detail', max), 'de'));
+  // Neu laden: alles bleibt (localStorage)
+  await page.reload();
+  await expect(checkbox(earlyLabel)).toBeChecked();
+  await expect(checkbox(winterLabel)).toBeChecked();
+  await expect(section(page).locator('.px-tiers input[value=detail]')).toBeChecked();
+  await form.scrollIntoViewIfNeeded();
+  await expect(form.locator('[data-extras-add]')).toBeVisible();
+  await expect(form.locator('[name=stufe][value=detail]')).toBeChecked();
+  await expect(form.locator('[name=drohnen]')).toHaveValue('450');
+  await expect(price).toHaveText(money(discountedPrice(450, 'detail', max), 'de'));
+  // Frühbucher ab: der automatisch eingetragene Tag verschwindet wieder
+  await option(page, winterLabel).click();
+  await option(page, earlyLabel).click();
+  await expect(dateField).toHaveValue('');
+  await expect(form.locator('[data-drones-deal]')).toBeHidden();
+  await expect(price).toHaveText(startingPrice(fromPrice(450, 'detail'), 'de'));
+  // eigenes Datum im Formular: Dienstag im Juni in über 6 Monaten → Frühbucher + Mo–Do in der Tabelle
+  const year = new Date().getFullYear() + 2, tuesday = (() => { const d = new Date(year, 5, 1); while (d.getDay() !== 2) d.setDate(d.getDate() + 1); return d; })();
+  const iso = `${year}-06-${String(tuesday.getDate()).padStart(2, '0')}`;
+  await dateField.fill(iso);
+  await expect(checkbox(earlyLabel)).toBeChecked();
+  await expect(checkbox(weekdayLabel)).toBeChecked();
+  await expect(checkbox(winterLabel)).not.toBeChecked();
+  await expect(badge).toHaveText(t('preise.examples.discountCapped', { percent: pct(max) }));
+  // ein von Hand gewählter Tag bleibt, wenn Frühbucher abgewählt wird
+  await option(page, earlyLabel).click();
+  await expect(dateField).toHaveValue(iso);
+  await expect(badge).toHaveText(t('contactform.priceBadge.weekday', { percent: pct(weekday.percent) }));
+  // Datum leeren nimmt die Datumsrabatte zurück
+  await dateField.fill('');
+  await expect(checkbox(weekdayLabel)).not.toBeChecked();
+  await expect(form.locator('[data-drones-deal]')).toBeHidden();
 });

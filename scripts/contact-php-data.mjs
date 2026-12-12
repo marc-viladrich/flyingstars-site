@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import messages from '../src/i18n/ui.json' with { type: 'json' };
 import { LOCALES, formatNumber } from '../src/i18n/routing.mjs';
-import { INQUIRY_PACKAGES, INQUIRY_ARTS, INQUIRY_LIMITS, LARGE_LEAD_DRONES } from '../src/content/inquiry.mjs';
+import { INQUIRY_PACKAGES, INQUIRY_ARTS, INQUIRY_LIMITS, LARGE_LEAD_DRONES, FEEDBACK_MAX } from '../src/content/inquiry.mjs';
 import { FORM_OCCASION_IDS, occasionLabel } from '../src/content/occasions.mjs';
 import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../src/content/inquiry-source.mjs';
 import { contact } from '../src/content/contact.mjs';
@@ -26,7 +26,7 @@ export const OUTPUT = fileURLToPath(new URL('../public/api/_lib/contact-data.jso
 const KEY_PREFIXES = ['contactAPI.', 'mail.confirm.'];
 const KEYS = ['contactMail.largeLeadBadge', 'contact.formDeliveryHasNotBeenSetUpYetNothingWas', 'contact.yourEnquiryCouldNotBeSent', 'logoInquiry.invalid',
   'thanks.pleaseChooseAnAnswer', 'thanks.answerReceived', 'thanks.answerThanks', 'thanks.answerNotConfigured', 'thanks.answerNotSent',
-  ...Object.values(EXTRA_LABEL)];
+  ...Object.values(EXTRA_LABEL), ...PRICE_MODEL.tiers.map((tier) => `preise.tier.${tier.id}.name`)];
 
 /** Datumsformat als Teilefolge aus Intl (formatToParts an einem festen Datum): PHP setzt dieselben Teile zusammen und
  * braucht dafür keine intl-Erweiterung. Feldwerte: weekday/month = Index in die Namenslisten, day/year = Zahl,
@@ -46,9 +46,10 @@ function names(locale) {
 }
 const INTL = { de: 'de-DE', en: 'en-GB', nl: 'nl-NL' };
 
-/** Parameter des Ab-Preises (price-model.mjs, Design-Stufe Freie Hand): PHP rechnet fromPrice() ganzzahlig nach. */
+/** Parameter des Ab-Preises (price-model.mjs) samt Aufpreis je Design-Stufe: PHP rechnet fromPrice() ganzzahlig nach. */
 const price = () => ({
   base: PRICE_MODEL.base.price, baseDrones: PRICE_MODEL.base.drones, perDrone: PRICE_MODEL.perDrone,
+  tiers: Object.fromEntries(PRICE_MODEL.tiers.map((tier) => [tier.id, tier.surcharge])), feedbackMax: FEEDBACK_MAX,
   min: DRONES_MIN, max: DRONES_MAX, start: DRONES_START, maxDiscount: MAX_DISCOUNT, rounding: FROM_ROUNDING, packageDrones: PACKAGE_DRONES,
 });
 

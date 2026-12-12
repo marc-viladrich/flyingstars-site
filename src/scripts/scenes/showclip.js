@@ -14,14 +14,20 @@ const cache = new Map();
 /** Spuren je Show (Präfix der Ausschnitt-ID): so viele Drohnen braucht ein Ausschnitt, bevor er geladen ist. */
 // fe: Frühlingsfest Essen (Nachbau, nur die 198 leuchtenden Spuren, scripts/showclip-compact.mjs)
 const counts = { 'ahk-handschlag': 120, 'ahk-handschlag-100': 100 };
-const showCounts = { fs: 300, bk: 600, fe: 198, wh: 80 };
+const showCounts = { fs: 300, bk: 600, fe: 198, wh: 80, st: 702 };
 /** Referenz-Ausschnitte, die direkt aus einer Fallstudien-Showfolge geladen werden (ohne doppelte Binärdatei). */
 const clipUrls = {
   'bk-totenkopf': '/media/projekte/bokkenrijders/showfolge/b01.fsb',
+  'st-wal': '/media/projekte/statia-oranjestad/showfolge/s05.fsb',
+  'st-delfin-qualle': '/media/projekte/statia-oranjestad/showfolge/s04.fsb',
+  'st-vogelflug': '/media/projekte/statia-oranjestad/showfolge/s08.fsb',
 };
-/** Standard-Ausschnittsfenster für Referenzen, die aus längeren Showfolgen stammen (b01: 0–12 s dunkel, 38,5–44 s Totenkopf mit Bluttränen). */
+/** Standard-Ausschnittsfenster für Referenzen, die aus längeren Showfolgen stammen (b01: Totenkopf; Statia Day: echtes Rigging). */
 const clipDefaults = {
   'bk-totenkopf': { offset: 38.5, speed: 0.85, hold: 6.2, brightness: 1.15 },
+  'st-wal': { offset: 17, speed: 2.2, hold: 13.5, brightness: 1.15 },
+  'st-delfin-qualle': { offset: 18, speed: 2.2, hold: 14, brightness: 1.15 },
+  'st-vogelflug': { offset: 8, speed: 2.2, hold: 14, brightness: 1.15 },
 };
 export const clipTracks = (id) => counts[id] ?? showCounts[id.split('-')[0]] ?? Infinity;
 /** Lädt und entpackt einen Ausschnitt: Positionen [Bild][Spur][xyz] und Farben [Bild][Spur] als 0xRGB (4 Bit je Kanal). */

@@ -82,8 +82,9 @@ test('Jeder Anlass hat vier bis fünfzig Motive (Runde 24/10: Katalog-, Show- un
     'zeppelin3d', 'zeppelinStory', 'steamTrain3d', 'steamTrainStory', 'phoenix3d', 'phoenixStory',
     'soccerBall3d', 'soccerBallStory', 'harborMetropolis3d', 'harborMetropolisStory',
     'celestialClockwork3d', 'celestialClockworkStory',
-    'whale3d', 'whaleStory', 'castle3d', 'castleStory', 'eagle3d', 'eagleStory',
+    'castle3d', 'castleStory',
     'astronaut3d', 'astronautStory', 'ferrisWheel3d', 'ferrisWheelStory', 'earthGlobe3d', 'earthGlobeStory',
+    'showclip:st-wal', 'showclip:st-wal:swing', 'showclip:st-vogelflug', 'showclip:st-vogelflug:swing',
   ]);
   for (const o of OCCASIONS) for (const pkg of PACKAGE_ORDER) {
     const builds = o.motifs.map((m) => m.tiers[pkg]?.build).filter(Boolean);
