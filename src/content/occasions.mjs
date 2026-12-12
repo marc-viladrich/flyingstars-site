@@ -33,5 +33,9 @@ export function occasionForPath(pathname,locale='de'){
 export const projectOccasions=data=>[data.occasion,...(data.moreOccasions??[])].filter(Boolean);
 // Konfigurator-Abfolgen (show-configurator.js) sind eine andere Taxonomie (Motivfolgen), sie zeigen nur auf einen Anlass.
 // Reihenfolge = Reihenfolge der Konfigurator-Anlässe (Moritz' Preistext 17.11.2026: Winter & Silvester zuerst)
-export const CONFIGURATOR_FORM_MAP={silvester:'gemeinden',launch:'unternehmen',jubilaeum:'sonstiges',festival:'konzerte-festivals',hochzeit:'privat',kultur:'konzerte-festivals'};
+// 12.12.2026 (Marc: gleiche Dinge gleich benennen): Abfolgen mit genau einem Gegenstück heißen wie dieser Anlass
+// (CONFIGURATOR_OWN_LABEL leer); Winter & Silvester und Jubiläum sind Themen quer über die Anlässe und behalten ihren Namen.
+// Stadtfest gehört zu den Gemeinden (vorher Konzerte & Festivals), Jubiläum meist zu Unternehmen (vorher Sonstiges).
+export const CONFIGURATOR_FORM_MAP={silvester:'gemeinden',launch:'unternehmen',jubilaeum:'unternehmen',festival:'gemeinden',hochzeit:'privat',kultur:'konzerte-festivals'};
+export const CONFIGURATOR_OWN_LABEL=new Set(['silvester','jubilaeum']);
 export function formOccasionFor(id){const value=CONFIGURATOR_FORM_MAP[id];if(!value||!FORM_OCCASION_IDS.includes(value))throw Error('Unbekannter Konfiguratoranlass: '+id);return value;}
