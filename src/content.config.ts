@@ -26,13 +26,16 @@ navigationSchema.parse(navigationData);
 import occasionsData from './content/occasions.json' with {type:'json'};
 import {occasionsSchema} from './schemas/occasions.mjs';
 occasionsSchema.parse(occasionsData);
+import priceModel from './content/price-model.json' with {type:'json'};
+import {priceModelSchema} from './schemas/price-model.mjs';
+priceModelSchema.parse(priceModel);
 import {assertPreviewPricing} from './content/show-packages.ts';
 import packageData from './content/show-packages.json' with {type:'json'};
 import {showPackagesSchema} from './schemas/show-packages.mjs';
 showPackagesSchema.parse(packageData);
 assertPreviewPricing();
 // Reject unknown editorial tokens even in a central record that has no current visible consumer.
-for(const config of [projectFacts,businessFacts,extrasData,previewPolicy,durationData,contactData,navigationData,occasionsData,packageData,PEOPLE,SAFETY_CONCEPT,SUSTAINABILITY_PILLARS])for(const locale of LOCALES)factText(JSON.stringify(config),locale);
+for(const config of [projectFacts,businessFacts,extrasData,priceModel,previewPolicy,durationData,contactData,navigationData,occasionsData,packageData,PEOPLE,SAFETY_CONCEPT,SUSTAINABILITY_PILLARS])for(const locale of LOCALES)factText(JSON.stringify(config),locale);
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import type { z } from 'astro/zod';

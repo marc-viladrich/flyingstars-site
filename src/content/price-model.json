@@ -1,0 +1,81 @@
+{
+  "base": {
+    "price": 7900,
+    "drones": 100
+  },
+  "perDrone": 79,
+  "drones": {
+    "min": 100,
+    "max": 1000,
+    "step": 10,
+    "start": 200
+  },
+  "fromRounding": 50,
+  "tiers": [
+    {
+      "id": "freie-hand",
+      "surcharge": 0,
+      "feedbackLoops": "2",
+      "orb": "ring",
+      "color": [
+        255,
+        158,
+        41
+      ]
+    },
+    {
+      "id": "gemeinsam",
+      "surcharge": 2900,
+      "feedbackLoops": "3",
+      "orb": "sphere",
+      "color": [
+        219,
+        100,
+        232
+      ]
+    },
+    {
+      "id": "detail",
+      "surcharge": 9900,
+      "feedbackLoops": "4+",
+      "orb": "torus",
+      "color": [
+        51,
+        237,
+        242
+      ]
+    }
+  ],
+  "discounts": {
+    "early": {
+      "percent": 10,
+      "months": 6
+    },
+    "winter": {
+      "percent": 10
+    },
+    "weekday": {
+      "percent": 5
+    },
+    "max": 15
+  },
+  "examples": [
+    100,
+    150,
+    200,
+    300,
+    500,
+    1000
+  ],
+  "extras": {
+    "feedback": 450,
+    "grundstueck": {
+      "price": 490,
+      "includedFrom": "gemeinsam"
+    },
+    "luftfahrt": {
+      "price": 1490,
+      "includedFrom": "gemeinsam"
+    }
+  }
+}
