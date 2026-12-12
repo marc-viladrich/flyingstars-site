@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createTranslator } from '../src/i18n/ui.mjs';
+import { fromPrice } from '../src/content/price-model.mjs';
+import { startingPrice } from '../src/lib/price.mjs';
 
 const consent = (page: Page) => page.locator('.cm');
 const article = '/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/';
@@ -38,9 +40,11 @@ for (const locale of ['de', 'en'] as const) {
     await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /[1-9]\d*/);
     await page.locator('#cfg-occasion label[data-occasion="hochzeit"]').click();
     await expect(page.locator('#cfg-occasion input:checked')).toHaveValue('hochzeit');
-    await page.locator('#cfg-arts label[data-art="story"]').click();
-    await expect(page.locator('#cfg-arts input:checked')).toHaveValue('story');
-    await expect(page.locator('#cfg-pkg')).toHaveText(t('preise.yourShow.story'));
+    // Preismodell 2027: keine Show-Art mehr; der Regler sagt Drohnenzahl und Ab-Preis in der Sprache der Seite an
+    await page.locator('#cfg-drones').focus();
+    await page.keyboard.press('End');
+    await expect(page.locator('#cfg-drones')).toHaveAttribute('aria-valuetext', t('showConfigurator.valueDronesValue', { v0: (1000).toLocaleString(locale === 'en' ? 'en-GB' : 'de-DE'), v1: startingPrice(fromPrice(1000), locale) }));
+    await expect(page.locator('#cfg-meta')).toHaveText(t('showconfigurator.priceNote'));
     await page.locator('#cfg-text').fill('Anna & Ben');
     await page.locator('#cfg-text').press('Enter');
     await expect(page.locator('#cfg-text-budget')).toHaveText(/^[89] (?:von|of) /);

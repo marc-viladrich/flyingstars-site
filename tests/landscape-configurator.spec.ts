@@ -32,30 +32,22 @@ for (const [width, height] of SIZES) {
       await expect(page.locator('#cfg-field')).toBeVisible();
       const controls: [string, Locator][] = [
         ['Anlass', page.locator('#cfg-occasion label[data-occasion]').first()],
-        ['2D', page.locator('#cfg-arts label:has(input[value="2d"])')],
-        ['3D', page.locator('#cfg-arts label:has(input[value="3d"])')],
-        ['3D+', page.locator('#cfg-arts label:has(input[value="story"])')],
         ['Drohnen', page.locator('#cfg-drones')],
-        ['Upgrades', page.locator('#cfg-up-toggle')],
         ['Text', page.locator('#cfg-text')],
         ['Logo', page.locator('#cfg-upload')],
         ['Anfragen', page.locator('#cfg-cta')],
       ];
       for (const [name, loc] of controls) expect(await hitsItself(loc), name).toMatchObject({ ok: true });
+      // Preismodell 2027: Show-Art und Upgrades sind raus; die Drohnenzahl mit Ab-Preis steht über dem Regler
+      for (const gone of ['#cfg-arts', '#cfg-up-toggle', '#cfg-upgrades']) await expect(page.locator(gone)).toHaveCount(0);
+      expect(await hitsItself(page.locator('#cfg-price')), 'Ab-Preis').toMatchObject({ ok: true });
 
-      // echte Taps: 3D+ wählt die Art und hebt die Drohnenzahl auf die Mindestzahl (300)
-      await page.locator('#cfg-arts label:has(input[value="story"])').tap();
-      await expect(page.locator('#cfg-arts input[value="story"]')).toBeChecked();
-      await expect(page.locator('#cfg-dronecount')).toHaveText('300');
-      await page.locator('#cfg-arts label:has(input[value="2d"])').tap();
-      await expect(page.locator('#cfg-arts input[value="2d"]')).toBeChecked();
-      await page.locator('#cfg-up-toggle').tap();
-      await expect(page.locator('#cfg-up-toggle')).toHaveAttribute('aria-expanded', 'true');
-      const upgrade = page.locator('#cfg-upgrades label').first();
-      await expect(upgrade).toBeVisible();
-      expect(await hitsItself(upgrade), 'Upgrade').toMatchObject({ ok: true });
-      await upgrade.tap();
-      await expect(upgrade.locator('input')).toBeChecked();
+      // echte Taps: ein anderer Anlass wird gewählt; Regler, Logo und Anfrage: Trefferprüfung des Taps
+      const wedding = page.locator('#cfg-occasion label[data-occasion="hochzeit"]');
+      expect(await hitsItself(wedding), 'Hochzeit').toMatchObject({ ok: true });
+      await wedding.tap();
+      await expect(page.locator('#cfg-occasion input[value="hochzeit"]')).toBeChecked();
+      await page.locator('#cfg-drones').tap({ trial: true });
       await page.locator('#cfg-text').tap();
       await expect(page.locator('#cfg-text')).toBeFocused();
       // Logo-Auswahl und Anfrage öffnen Dateidialog bzw. führen weiter: nur die Trefferprüfung des Taps

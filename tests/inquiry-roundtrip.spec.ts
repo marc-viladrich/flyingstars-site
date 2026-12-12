@@ -1,42 +1,37 @@
 import {test,expect} from '@playwright/test';
 import { tap } from './helpers/reach';
 import {onRequestPost} from '../functions/api/contact';
-import { money } from '../src/lib/price-core.mjs';
+import { fromPrice } from '../src/content/price-model.mjs';
+import { startingPrice } from '../src/lib/price.mjs';
 
 test.use({reducedMotion:'reduce'});
 
+// Preismodell 2027 (12.12.2026): keine Festpakete, Show-Art und Upgrades mehr im Konfigurator. Der Weg geht von einer
+// Beispielzeile der Preisseite (feste Drohnenzahl) über Regler, Anlass und eigenen Text bis ins Formular, das Drohnenzahl,
+// Anlass und Ab-Preis übernimmt. Extras wählt man im Formular.
 const labels = {
- de: {individual:'Eure 3D+ Show', from:'ab', art:'Art der Show:'},
- en: {individual:'Your 3D+ show', from:'from', art:'Type of show:'},
- nl: {individual:'Jullie 3D+ show', from:'vanaf', art:'Soort show:'},
+ de: {summary:'Unsere Show: 310 Drohnen', tier:'Mit Gemeinsam anfragen', tierSummary:'Design-Stufe: Gemeinsam'},
+ en: {summary:'Our show: 310 drones', tier:'Enquire with Together', tierSummary:'Design level: Together'},
+ nl: {summary:'Onze show: 310 drones', tier:'Aanvragen met Samen', tierSummary:'Ontwerpniveau: Samen'},
 } as const;
 for (const locale of ['de', 'en', 'nl'] as const) {
  const prefix = locale === 'de' ? '' : `/${locale}`;
  const pricing = `${prefix}/drohnenshow-preise/`;
- test(`${locale}: Festpaket anpassen, Show-Art und Extras bis ins Preisformular übernehmen`, async ({page, isMobile}) => {
+ const from = (n: number) => startingPrice(fromPrice(n), locale);
+ test(`${locale}: Beispielpreis anpassen, Anlass und Text bis ins Preisformular übernehmen`, async ({page}) => {
   await page.goto(pricing);
-  if (isMobile) await tap(page, page.locator('#pakete .mtabs').getByText('SPARK', {exact:true}));
-  await page.locator('[data-cfg-preset=SPARK]').press('Enter');
-  await expect(page).toHaveURL(url => url.searchParams.get('paket') === 'SPARK' && url.hash === '#konfigurator');
-  await expect(page.locator('#cfg-pkg')).toHaveText('SPARK');
-  await expect(page.locator('#cfg-price')).toHaveText(money(7900, locale));
+  await tap(page, page.locator('#beispielpreise a[data-cfg-drones="300"]'));
+  await expect(page).toHaveURL(url => url.searchParams.get('drohnen') === '300' && url.hash === '#konfigurator');
+  await expect(page.locator('#cfg-dronecount')).toHaveAttribute('data-n', '300');
+  await expect(page.locator('#cfg-price')).toHaveText(from(300));
 
-  for (const [art, drones, amount] of [['3d', 200, 15900], ['story', 300, 34900], ['2d', 100, 7900], ['story', 300, 34900]] as const) {
-   await tap(page, page.locator(`#cfg-arts label[data-art="${art}"]`));
-   await expect(page.locator('#cfg-arts input:checked')).toHaveValue(art);
-   await expect(page.locator('#cfg-drones')).toHaveValue(String(drones));
-   await expect(page.locator('#cfg-price')).toHaveText(`${labels[locale].from} ${money(amount, locale)}`);
-  }
-  await expect(page.locator('#cfg-pkg')).toHaveText(labels[locale].individual);
-  await expect(page).toHaveURL(url => !url.searchParams.has('paket'));
+  await page.locator('#cfg-drones').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#cfg-drones')).toHaveAttribute('aria-valuenow', '310');
+  await expect(page.locator('#cfg-price')).toHaveText(from(310));
 
   await tap(page, page.locator('[data-occasion=hochzeit]'));
-  await tap(page, page.locator('#cfg-up-toggle'));
-  await tap(page, page.locator('#cfg-upgrades label:has([value=film])'));
-  await expect(page.locator('#x-film')).toBeChecked();
-  await tap(page, page.locator('.xc', {has:page.locator('#x-express')}));
-  await expect(page.locator('#cfg-upgrades [value=express]')).toBeChecked();
-  await expect(page.locator('#cfg-price')).toHaveText(`${labels[locale].from} ${money(35800, locale)}`);
+  await expect(page.locator('#cfg-occasion input[value=hochzeit]')).toBeChecked();
 
   const skyText = 'Müller & Söhne + 50% #?';
   const input = page.locator('#cfg-text');
@@ -48,22 +43,27 @@ for (const locale of ['de', 'en', 'nl'] as const) {
   expect(url.pathname).toBe(pricing);
   expect(url.hash).toBe('#anfrage');
   expect(url.searchParams.has('paket')).toBe(false);
+  expect(url.searchParams.get('drohnen')).toBe('310');
   await cta.click();
 
   const form = page.locator('#inquiry-form');
   await expect(page).toHaveURL(next => next.pathname === pricing && next.hash === '#anfrage' && !next.searchParams.has('show'));
   await expect(form.locator('[name=anlass][value=privat]')).toBeChecked();
-  await expect(form.locator('[name=drohnen]')).toHaveValue('300');
-  await expect(form.locator('[name=extras][value=film]')).toBeChecked();
-  await expect(form.locator('[name=extras][value=express]')).toBeChecked();
+  await expect(form.locator('[name=drohnen]')).toHaveValue('310');
+  await expect(form.locator('[data-drones-price]')).toHaveText(from(310));
+  await expect(form.locator('[name=art]')).toHaveCount(0);
   const draft = await form.locator('[name=message]').inputValue();
-  expect(draft).toContain(labels[locale].art);
+  expect(draft).toContain(labels[locale].summary);
   expect(draft).toContain(skyText);
+  // Extras bleiben im Formular wählbar (hinter dem kleinen Knopf „+ Extras“)
+  await tap(page, form.locator('[data-extras-add]'));
+  await tap(page, form.locator('label:has([name=extras][value=film])'));
+  await expect(form.locator('[name=extras][value=film]')).toBeChecked();
  });
  test.describe('ohne JavaScript', () => {
   test.use({javaScriptEnabled:false});
 
-  test(`${locale}: Paketlink und native Formularabgabe ohne eingerichteten Versand`, async ({page, isMobile}) => {
+  test(`${locale}: Link der Design-Stufe und native Formularabgabe ohne eingerichteten Versand`, async ({page}) => {
    let submitted: URLSearchParams | undefined;
    await page.route('**/api/contact', async route => {
     const request = route.request();
@@ -81,12 +81,14 @@ for (const locale of ['de', 'en', 'nl'] as const) {
    });
 
    await page.goto(pricing, {waitUntil:'domcontentloaded'});
-   if (isMobile) await tap(page, page.locator('#pakete .mtabs').getByText('SPARK', {exact:true}));
-   await page.locator('#pakete [data-pick-paket=SPARK]').press('Enter');
-   await expect(page).toHaveURL(url => url.pathname === pricing && url.searchParams.get('paket') === 'SPARK' && url.hash === '#anfrage');
+   // die empfohlene Stufe („Gemeinsam“) ist auch auf dem Handy der offene Reiter
+   await page.locator('#pakete').getByRole('link', {name:labels[locale].tier}).press('Enter');
+   await expect(page).toHaveURL(url => url.pathname === pricing && url.searchParams.get('show') === labels[locale].tierSummary && url.hash === '#anfrage');
 
    const form = page.locator('#inquiry-form');
-   for (const selector of ['[name=anlass][value=unternehmen]', '[name=art][value="2d"]', '[name=datum-offen]']) {
+   await expect(form.locator('[name=art]')).toHaveCount(0);
+   await form.locator('[name=drohnen]').fill('250');
+   for (const selector of ['[name=anlass][value=unternehmen]', '[name=datum-offen]']) {
     const option = form.locator(selector);
     await option.press('Space');
     await expect(option).toBeChecked();
@@ -107,7 +109,8 @@ for (const locale of ['de', 'en', 'nl'] as const) {
    expect(submitted?.get('name')).toBe('Müller & Söhne');
    expect(submitted?.get('ort')).toBe('Köln & Düsseldorf');
    expect(submitted?.get('message')).toBe('Eine Show + Musik, 50% Herzen <3');
-   expect(submitted?.get('art')).toBe('2d');
+   expect(submitted?.get('drohnen')).toBe('250');
+   expect(submitted?.has('art')).toBe(false);
    expect(submitted?.has('form-duration')).toBe(false);
   });
  });

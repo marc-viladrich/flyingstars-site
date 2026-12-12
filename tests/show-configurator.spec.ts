@@ -2,11 +2,15 @@ import { test, expect, type Page } from '@playwright/test';
 import { reach, tap } from './helpers/reach';
 import { litBox } from './helpers/stage-pixels';
 import { readableCanvases, type CanvasData } from './helpers/canvas-read';
+import { DRONES_START, fromPrice, dronesToSlider, sliderToDrones } from '../src/content/price-model.mjs';
+import { startingPrice } from '../src/lib/price.mjs';
 
 // Runde 5 (18.11.2026): seit Moritz' Preistext gibt es keine Paketknöpfe mehr. Der Konfigurator startet als „Individuelles
 // Paket“; Drohnenzahl und Art der Show (2D · 3D · 3D+, Runde 6 als Pills mit Häkchen) bestimmen Vorschau und Preis, die drei Pakete sind
 // feste Startpunkte („SPARK anpassen“). Die Tests der alten Paketwahl (Paketknöpfe, Bereichswechsel am Regler, Paketfarben,
 // gleitender Paketrahmen) sind entfernt und durch die Tests am Ende dieser Datei ersetzt.
+// Preismodell 2027 (12.12.2026): auch Show-Art, Paket-Startpunkte und Upgrades sind raus; Anlass und Drohnenzahl bestimmen
+// Vorschau und Ab-Preis. Alte Links mit ?paket= (SPARK 100, HORIZON 200, ODYSSEY 300) öffnen die passende Drohnenzahl.
 
 // Show configurator v13 (seamless drone ranges, motifs unlocked by the drone count, see docs). v12: Anlass plays a sequence of four or five motifs; package buttons and the drone slider set package
 // and price (every package has its own drone range, crossing it switches the package); switching the package turns the
@@ -76,10 +80,11 @@ test('ODYSSEY erzählt jedes Motiv in Akten, ↻ beginnt die Show von vorn', asy
   await expect(scene(page)).toHaveText('Euer Logo am Himmel');
 });
 
-test('Direktlink öffnet Anlass, Paket und Motiv', async ({ page }) => {
+test('Direktlink öffnet Anlass, Drohnenzahl und Motiv; ein alter Paketname wird zur Drohnenzahl', async ({ page }) => {
   await page.goto(`${CFG}?anlass=launch&paket=HORIZON&motiv=rakete#konfigurator`);
   await expect(chosenOccasion(page)).toHaveValue('launch');
-  await expect(page.locator('#cfg-pkg')).toHaveText('HORIZON');
+  await expect(page.locator('#cfg-dronecount')).toHaveAttribute('data-n', '200');
+  expect(new URL(page.url()).searchParams.get('paket')).toBeNull();
   await expect(scene(page)).toHaveText('Die Rakete als Körper startet, die Stufen trennen sich');
 });
 
@@ -320,123 +325,130 @@ test('Runde 24: Katalogmotive spielen ab ihrer Punktzahl, der eigene Text hebt d
   await expect(budget).toContainText('11 von 11 Zeichen bei 110 Drohnen');
   await expect(budget).toContainText('mindestens 110 Drohnen');
   // ein Absenken unter den Bedarf hält der Regler fest
-  await page.locator('#cfg-drones').fill('100');
+  // der Wert des Reglers ist seit dem Preismodell 2027 die Position auf der geknickten Spur, nicht die Drohnenzahl
+  const max = Number(await page.locator('#cfg-drones').getAttribute('max'));
+  await page.locator('#cfg-drones').fill(String(Math.round(dronesToSlider(100) * max)));
   await expect(page.locator('#cfg-dronecount')).toHaveText('110');
   await expect(budget).toContainText('Mit eurem Text bleiben es mindestens 110 Drohnen');
   expect(errors).toEqual([]);
 });
 
-// ---------- Runde 5: Show-Art, Paket als Startpunkt, Upgrades eingeklappt, erster Bildschirm, Katalogmotive ----------
-// Runde 10: reach/tap liegen in tests/helpers/reach.ts (auch für logo-show-budget und inquiry-roundtrip)
-const art = async (page: Page, id: '2d' | '3d' | 'story') => {
-  const pill = page.locator(`#cfg-arts label[data-art="${id}"]`);
-  await reach(page, pill);
-  await pill.click();
-};
+// ---------- Preismodell 2027 (12.12.2026): nur Anlass und Drohnenzahl ----------
+// Show-Art, Paketnamen, Paket-Startpunkte und Upgrades sind raus. Der Konfigurator zeigt die Drohnenzahl groß und zählend,
+// darunter den Ab-Preis aus src/content/price-model.mjs (Listenpreis −15 %, auf volle 50 € abgerundet) und den Hinweis,
+// wovon der Preis abhängt. Die Fassung der Motive (SPARK/HORIZON/ODYSSEY, intern) folgt allein der Drohnenzahl. Die Preise
+// selbst prüft scripts/price-model.test.mjs ohne Browser; hier geht es um Anzeige, Bedienung und Links.
 const price = (page: Page) => page.locator('#cfg-price');
+const fromText = (n: number) => startingPrice(fromPrice(n), 'de');
+const slider = (page: Page) => page.locator('#cfg-drones');
+/** Drohnenzahl, Ab-Preis und Regler stimmen überein. */
+const showsDrones = async (page: Page, n: number) => {
+  await expect(droneCount(page)).toHaveText(n.toLocaleString('de-DE'));
+  await expect(droneCount(page)).toHaveAttribute('data-n', String(n));
+  await expect(price(page)).toHaveText(fromText(n));
+  await expect(slider(page)).toHaveAttribute('aria-valuenow', String(n));
+};
 
-test('Runde 5: Start als individuelles 3D-Paket; Drohnenzahl und Art der Show bestimmen den Preis', async ({ page }) => {
+test('Preismodell 2027: Start bei 200 Drohnen mit Ab-Preis und Hinweis, ohne Show-Art, Paket und Upgrades', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${CFG}#konfigurator`);
-  await expect(page.locator('#cfg-pkg')).toHaveText('Eure 3D Show');
-  await expect(page.locator('#cfg-arts input[value="3d"]')).toBeChecked();
-  await expect(droneCount(page)).toHaveText('200');
-  await expect(price(page)).toHaveText('ab 15.900 €');
-  await expect(page.locator('.cfg-check-list[data-art="3d"]')).toBeVisible();
-  await expect(page.locator('.cfg-check-list[data-art="3d"] li')).toHaveText(['Präzise Logos', 'Komplexe Schriftzüge', 'Synchron zu eurer Wunschmusik']);
-  // Runde 9 (Punkt 5): 2D schlägt seine Einstiegszahl vor, 100 Drohnen zu 7.900 €
-  await art(page, '2d');
-  await expect(droneCount(page)).toHaveText('100');
-  await expect(price(page)).toHaveText('ab 7.900 €');
-  await expect(page.locator('#cfg-floor-note')).toHaveText('2D Show ab 100 Drohnen');
-  await page.locator('#cfg-drones').focus(); await page.keyboard.press('Home');
-  await expect(droneCount(page)).toHaveText('100');
-  await expect(price(page)).toHaveText('ab 7.900 €');
-  // Storytelling beginnt bei 300 Drohnen: die Zahl steigt mit, der Hinweis sagt warum
-  await art(page, 'story');
-  await expect(droneCount(page)).toHaveText('300');
-  await expect(price(page)).toHaveText('ab 34.900 €');
-  await expect(page.locator('#cfg-floor-note')).toHaveText('3D+ Show ab 300 Drohnen');
-  // Runde 6: die Häkchen der gewählten Art blenden ein, die anderen sind unsichtbar (auch für Screenreader)
-  await expect(page.locator('.cfg-check-list[data-art="story"]')).toBeVisible();
-  await expect(page.locator('.cfg-check-list[data-art="story"] li').first()).toHaveText('Mit Storytelling');
-  await expect(page.locator('.cfg-check-list[data-art="3d"]')).toBeHidden();
-  // der Regler bleibt an der Mindestzahl stehen
-  await page.locator('#cfg-drones').focus(); await page.keyboard.press('Home');
-  await expect(droneCount(page)).toHaveText('300');
-  await page.keyboard.press('End');
-  await expect(price(page)).toHaveText('ab 104.200 €');
+  await showsDrones(page, DRONES_START);
+  await expect(price(page)).toHaveText('ab 13.400 €');
+  await expect(page.locator('#cfg-meta')).toHaveText('abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt');
+  await expect(slider(page)).toHaveAttribute('aria-valuemin', '100');
+  await expect(slider(page)).toHaveAttribute('aria-valuemax', '1000');
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', `200 Drohnen, ${fromText(200)}`);
+  for (const gone of ['#cfg-arts', '#cfg-pkg', '#cfg-pkg-label', '#cfg-upgrades', '#cfg-up-toggle', '#cfg-floor-note', '.cfg-check-list']) await expect(page.locator(gone)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('Runde 5: die Art der Show steuert die Vorschau (2D flach, 3D als Körper, Storytelling in Akten)', async ({ page }) => {
-  // Runde 9 (Punkt 5): ein Wechsel zu einer kleineren Art setzt deren Einstiegszahl; darum von 2D aufwärts
-  await page.goto(`${CFG}?anlass=hochzeit&drohnen=300&art=2d#konfigurator`);
-  const captions: Record<string, string[]> = {};
-  for (const id of ['2d', '3d', 'story'] as const) {
-    await art(page, id);
-    await expect(field(page)).toHaveAttribute('data-points', '300');
-    await page.waitForTimeout(400);
-    captions[id] = [];
-    for (let i = 0; i < 3; i++) { captions[id].push((await scene(page).textContent()) ?? ''); await page.locator('#cfg-next').click(); }
-  }
-  // jede Art zeigt eigene Fassungen derselben Motive
-  expect(captions['2d'][0]).not.toBe(captions['3d'][0]);
-  expect(captions['3d'][0]).not.toBe(captions.story[0]);
-  expect(new Set([...captions['2d'], ...captions['3d'], ...captions.story]).size).toBeGreaterThanOrEqual(7);
-});
-
-test('Runde 5: ein Paket ist ein fester Startpunkt; jede Änderung, auch die Show-Art, macht ein individuelles Paket', async ({ page }) => {
-  await page.goto(`${CFG}?paket=HORIZON#konfigurator`);
-  await expect(page.locator('#cfg-pkg')).toHaveText('HORIZON');
-  await expect(price(page)).toHaveText('15.900 €'); // Festpreis ohne „ab“
-  await expect(page.locator('#cfg-pkg-label')).toHaveText('Festes Paket · Festpreis');
-  await expect(page.locator('#cfg-arts input[value="3d"]')).toBeChecked();
-  await art(page, '2d');
-  await expect(page.locator('#cfg-pkg')).toHaveText('Eure 2D Show');
-  await expect(price(page)).toHaveText('ab 7.900 €');
-  expect(new URL(page.url()).searchParams.get('paket')).toBeNull();
-  // ODYSSEY: Storytelling mit 300 Drohnen, Festpreis; mehr Drohnen = individuell mit dem Storytelling-Preis
-  await page.goto(`${CFG}?paket=ODYSSEY#konfigurator`);
-  await expect(page.locator('#cfg-arts input[value="story"]')).toBeChecked();
-  await expect(droneCount(page)).toHaveText('300');
-  await expect(price(page)).toHaveText('34.900 €');
-  await page.locator('#cfg-drones').focus(); await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#cfg-pkg')).toHaveText('Eure 3D+ Show');
-  await expect(droneCount(page)).toHaveText('400'); // Runde 9 (Punkt 8): eine Preisstufe weiter, 3D+ in 100er-Schritten
-  await expect(price(page)).toHaveText('ab 44.800 €');
-  // „SPARK anpassen“ auf derselben Seite setzt Drohnenzahl und Show-Art des Pakets
-  // auf dem Handy liegt die feste Preisleiste über dem Link, solange er am unteren Rand steht: Klick per Skript
-  await page.locator('a[data-cfg-preset="SPARK"]').evaluate((a: HTMLElement) => a.click());
-  await expect(page.locator('#cfg-pkg')).toHaveText('SPARK');
-  await expect(page.locator('#cfg-arts input[value="2d"]')).toBeChecked();
-  await expect(droneCount(page)).toHaveText('100');
-  await expect(price(page)).toHaveText('7.900 €');
-});
-
-test('Runde 5: Upgrades eingeklappt mit Zähler, klappen weich auf, rechnen in den Preis', async ({ page }) => {
+test('Preismodell 2027: Pfeiltasten gehen 10 Drohnen, Bild-Tasten 100, Pos1/Ende an die Grenzen; der Preis zählt mit', async ({ page }) => {
   await page.goto(`${CFG}#konfigurator`);
-  const toggle = page.locator('#cfg-up-toggle'), inner = page.locator('.cfg-up-inner');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  expect(await inner.evaluate((el) => (el as HTMLElement).inert)).toBe(true);
-  expect((await inner.boundingBox())?.height ?? 0).toBeLessThan(2);
-  expect(await page.locator('.cfg-up-body').evaluate((el) => getComputedStyle(el).transitionProperty)).toContain('grid-template-rows');
-  await expect(page.locator('#cfg-up-count')).toHaveText('(optional)');
-  await reach(page, toggle); await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  expect(await inner.evaluate((el) => (el as HTMLElement).inert)).toBe(false);
-  await reach(page, page.locator('#cfg-upgrades label:has([value="film"])')); await page.locator('#cfg-upgrades label:has([value="film"])').click();
-  await expect(page.locator('#cfg-up-count')).toHaveText('1 gewählt');
-  await expect(price(page)).toHaveText('ab 16.800 €');
-  await reach(page, page.locator('#cfg-upgrades label:has([value="indoor"])')); await page.locator('#cfg-upgrades label:has([value="indoor"])').click();
-  await expect(page.locator('#cfg-up-count')).toHaveText('2 gewählt');
-  await reach(page, toggle); await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#cfg-up-count')).toHaveText('2 gewählt');
+  await showsDrones(page, 200);
+  await slider(page).focus();
+  await page.keyboard.press('ArrowRight');
+  await showsDrones(page, 210);
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+  await showsDrones(page, 190);
+  await page.keyboard.press('PageUp');
+  await showsDrones(page, 290);
+  await page.keyboard.press('PageDown'); await page.keyboard.press('PageDown');
+  await showsDrones(page, 100);
+  await page.keyboard.press('ArrowLeft'); // unter 100 geht es nicht
+  await showsDrones(page, 100);
+  await expect(price(page)).toHaveText('ab 6.700 €');
+  await page.keyboard.press('End');
+  await showsDrones(page, 1000);
+  await page.keyboard.press('ArrowRight');
+  await showsDrones(page, 1000);
+  await page.keyboard.press('Home');
+  await showsDrones(page, 100);
 });
 
-test('Runde 6: Aufbau wie vor Runde 5 – Bedienung mit Paket-Box links, Vorschau rechts; Immer dabei unter der Box; Kopfabstand', async ({ page }, info) => {
+test('Preismodell 2027: der Regler hat einen Knick, 100–300 Drohnen liegen auf zwei Dritteln der Spur', async ({ page }) => {
+  await page.goto(`${CFG}#konfigurator`);
+  const max = Number(await slider(page).getAttribute('max'));
+  expect(max).toBeGreaterThan(90);
+  await expect(slider(page)).toHaveValue(String(Math.round(dronesToSlider(200) * max)));
+  for (const n of [300, 150, 600]) {
+    const pos = Math.round(dronesToSlider(n) * max);
+    await slider(page).fill(String(pos));
+    await showsDrones(page, sliderToDrones(pos / max));
+  }
+  expect(sliderToDrones(Math.round(dronesToSlider(300) * max) / max)).toBe(300);
+  expect(dronesToSlider(300)).toBeCloseTo(2 / 3, 2);
+  // die Füllung der Spur folgt der Position, nicht der Drohnenzahl
+  await slider(page).fill(String(Math.round(dronesToSlider(300) * max)));
+  expect(parseFloat(await slider(page).evaluate((el) => (el as HTMLElement).style.getPropertyValue('--fill')))).toBeCloseTo(66.67, 0);
+});
+
+test('Preismodell 2027: alte Paket- und Art-Links werden zur Drohnenzahl, die Adresse verliert den Paketnamen', async ({ page }) => {
+  for (const [query, n] of [['?paket=SPARK', 100], ['?paket=HORIZON', 200], ['?paket=ODYSSEY', 300], ['?art=2d', 100], ['?art=story', 300]] as const) {
+    await page.goto(`${CFG}${query}#konfigurator`);
+    await showsDrones(page, n);
+    await expect(field(page)).toHaveAttribute('data-points', String(n));
+    expect(new URL(page.url()).searchParams.get('paket')).toBeNull();
+  }
+});
+
+test('Preismodell 2027: die Fassung der Motive folgt allein der Drohnenzahl (100 flach, 200 als Körper, 300 in Akten)', async ({ page }) => {
+  const captions: Record<number, string[]> = {};
+  for (const n of [100, 200, 300]) {
+    await page.goto(`${CFG}?anlass=hochzeit&drohnen=${n}#konfigurator`);
+    await expect(field(page)).toHaveAttribute('data-points', String(n));
+    await page.waitForTimeout(400);
+    captions[n] = [];
+    for (let i = 0; i < 3; i++) { captions[n].push((await scene(page).textContent()) ?? ''); await page.locator('#cfg-next').click(); }
+  }
+  // jede Drohnenzahl-Stufe zeigt eigene Fassungen derselben Motive
+  expect(captions[100][0]).not.toBe(captions[200][0]);
+  expect(captions[200][0]).not.toBe(captions[300][0]);
+  expect(new Set([...captions[100], ...captions[200], ...captions[300]]).size).toBeGreaterThanOrEqual(7);
+});
+
+test('Preismodell 2027: die Anfrage nimmt Drohnenzahl, Anlass und Ab-Preis mit, ohne Paket', async ({ page }) => {
+  await page.goto(`${CFG}?anlass=hochzeit&drohnen=300#konfigurator`);
+  await showsDrones(page, 300);
+  for (const id of ['#cfg-cta', '#cfg-bar-cta']) {
+    const link = new URL((await page.locator(id).getAttribute('href')) ?? '', page.url());
+    expect(link.pathname).toBe('/drohnenshow-preise/');
+    expect(link.hash).toBe('#anfrage');
+    expect(link.searchParams.get('drohnen')).toBe('300');
+    expect(link.searchParams.get('anlass')).toBe('privat'); // das Formular führt die Hochzeit unter „Privat“ (occasion.anlass)
+    expect(link.searchParams.get('paket')).toBeNull();
+    expect(link.searchParams.get('show')).toContain(`Unsere Show: 300 Drohnen, ${fromText(300)} netto`);
+  }
+  // eine Beispielzeile der Preisseite setzt die Zahl ohne Neuladen
+  const row = page.locator('a[data-cfg-drones="500"]').first();
+  await row.evaluate((a: HTMLElement) => a.click()); // auf dem Handy liegt die Preisleiste über der Tabelle
+  await showsDrones(page, 500);
+  expect(new URL(page.url()).searchParams.get('drohnen')).toBe('500');
+  const link = new URL((await page.locator('#cfg-cta').getAttribute('href')) ?? '', page.url());
+  expect(link.searchParams.get('drohnen')).toBe('500');
+});
+
+test('Runde 6: Aufbau – Bedienung mit Preis-Box links, Vorschau rechts; Immer dabei unter der Box; Kopfabstand', async ({ page }, info) => {
   test.skip(Boolean(info.project.use.isMobile), 'Desktop-Anordnung');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(CFG);
@@ -445,80 +457,59 @@ test('Runde 6: Aufbau wie vor Runde 5 – Bedienung mit Paket-Box links, Vorscha
   await expect(page.locator('.cfg-stage')).toBeInViewport();
   await expect(page.locator('#cfg-drones')).toBeInViewport();
   const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
-  const panel = await box('#cfg'), stage = await box('.cfg-stage'), sum = await box('.cfg-sum'), always = await box('.cfg-always'), up = await box('.cfg-upgrades');
+  const panel = await box('#cfg'), stage = await box('.cfg-stage'), sum = await box('.cfg-sum'), always = await box('.cfg-always'), drones = await box('#cfg-drones');
   expect(panel.x + panel.width, 'Bedienung links neben der Bühne').toBeLessThanOrEqual(stage.x);
-  for (const b of [sum, always]) expect(b.x + b.width, 'Paket-Box und Immer dabei in der Bedienung').toBeLessThanOrEqual(stage.x);
-  expect(sum.y, 'Paket-Box unter den Upgrades').toBeGreaterThan(up.y + up.height - 1);
-  expect(always.y, 'Immer dabei unter der Paket-Box').toBeGreaterThan(sum.y + sum.height - 1);
+  for (const b of [sum, always]) expect(b.x + b.width, 'Preis-Box und Immer dabei in der Bedienung').toBeLessThanOrEqual(stage.x);
+  expect(sum.y, 'Preis-Box unter dem Regler').toBeGreaterThan(drones.y + drones.height - 1);
+  expect(always.y, 'Immer dabei unter der Preis-Box').toBeGreaterThan(sum.y + sum.height - 1);
   const h1 = await box('.cfg-head h1');
   expect(panel.y - (h1.y + h1.height), 'mehr Abstand Kopf → Werkzeug').toBeGreaterThanOrEqual(64);
-  // Upgrades: eine Beschriftung wie die übrigen Felder, ohne Linien
-  const toggle = page.locator('#cfg-up-toggle');
-  for (const side of ['top', 'bottom']) expect(await toggle.evaluate((el, s) => getComputedStyle(el).getPropertyValue(`border-${s}-width`), side)).toBe('0px');
+  // Zahl, Ab-Preis und Hinweis stehen untereinander, die Zahl ist das größte Element der Bedienung
+  const count = await box('#cfg-dronecount'), from = await box('#cfg-price'), meta = await box('#cfg-meta');
+  expect(from.y).toBeGreaterThanOrEqual(count.y + count.height - 1);
+  expect(meta.y).toBeGreaterThanOrEqual(from.y + from.height - 1);
+  const size = (sel: string) => page.locator(sel).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(await size('#cfg-dronecount')).toBeGreaterThan(2 * await size('#cfg-price'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
 });
 
-test('Runde 5: die Anfrage nimmt Art der Show, Drohnenzahl und Paket mit', async ({ page }) => {
-  await page.goto(`${CFG}#konfigurator`);
-  await art(page, 'story');
-  await expect(droneCount(page)).toHaveText('300');
-  // (über URLSearchParams lesen: „+“ ist seit Runde 9 Teil von „3D+“, kein kodiertes Leerzeichen)
-  const link = new URL((await page.locator('#cfg-cta').getAttribute('href')) ?? '', page.url());
-  expect(link.searchParams.get('show')).toContain('Art der Show: 3D+ Show');
-  expect(link.searchParams.get('drohnen')).toBe('300');
-  await page.goto(`${CFG}?paket=SPARK#konfigurator`);
-  await expect(page.locator('#cfg-pkg')).toHaveText('SPARK');
-  const fixed = new URL((await page.locator('#cfg-cta').getAttribute('href')) ?? '', page.url());
-  expect(fixed.searchParams.get('paket')).toBe('SPARK');
-  expect(fixed.searchParams.get('show')).toContain('Art der Show: 2D Show');
-});
-
-// Runde 9: 2D reicht seit Runde 7 nur bis unter 400 Drohnen (Preisstufe 350), und die 2D-Verdichtung leuchtet dort alle
-// Drohnen (gemessen 20.11.2026: 350 von 350); ab 400 ist die Show 3D
-// dde819cd (02.12.2026, „SPARK-Motive mit höherer Drohnenzahl lesbar halten“, docs/katalog-2d.md): gezeichnete Konturen
-// werden mit festen Punktabständen abgetastet. Mehr Drohnen machen die Zeichnung nicht mehr dichter, die Lichter bleiben
-// getrennt; was die Zeichnung nicht trägt, bleibt dunkel. Den Punktabstand selbst prüft catalog-spark-density.test.mjs.
+// Runde 9: 2D-Verdichtung (dde819cd, 02.12.2026, docs/katalog-2d.md): gezeichnete Konturen werden mit festen Punktabständen
+// abgetastet. Mehr Drohnen machen die Zeichnung nicht dichter, die Lichter bleiben getrennt; was die Zeichnung nicht trägt,
+// bleibt dunkel. Seit dem Preismodell 2027 folgt die 2D-Fassung allein der Drohnenzahl (SPARK-Bereich bis 190 Drohnen,
+// preview-policy.json). Den Punktabstand selbst prüft catalog-spark-density.test.mjs.
 test('Runde 5/6: Katalogmotive zeichnen in 2D mehr als die 99 Katalogpunkte, weitere Drohnen bleiben dunkel', async ({ page }) => {
   const lit: number[] = [];
-  for (const n of [150, 350]) {
-    await page.goto(`${CFG}?anlass=silvester&motiv=lebkuchen&drohnen=${n}&art=2d#konfigurator`);
+  for (const n of [150, 190]) {
+    await page.goto(`${CFG}?anlass=silvester&motiv=lebkuchen&drohnen=${n}#konfigurator`);
     await expect(scene(page)).toContainText('Lebkuchen');
     await expect(field(page)).toHaveAttribute('data-points', String(n));
     // vorher leuchteten immer die 99 Katalogpunkte; jetzt trägt die Zeichnung mindestens 100 Lichter
     await expect.poll(async () => Number(await field(page).getAttribute('data-lit')), { timeout: 15_000 }).toBeGreaterThanOrEqual(100);
     await page.waitForTimeout(1500); // die Formation steht
     lit.push(Number(await field(page).getAttribute('data-lit')));
-    expect(lit.at(-1)).toBeLessThanOrEqual(Math.min(n, 200));
+    expect(lit.at(-1)).toBeLessThanOrEqual(n);
   }
-  expect(lit[1], 'bei 350 Drohnen dieselbe Zeichnung, die übrigen bleiben dunkel').toBeLessThanOrEqual(lit[0] * 1.05);
+  expect(lit[1], 'bei 190 Drohnen dieselbe Zeichnung, die übrigen bleiben dunkel').toBeLessThanOrEqual(lit[0] * 1.05);
 });
 
-
-// Linkabgleich (19.11.2026): Art und Drohnenzahl werden erst nach allen Link-Werten abgeglichen. Nennt der Link die Art,
-// gilt deren Mindestzahl; sonst folgt die Art der Drohnenzahl. Die Pills „Art der Show“ zeigen den Zustand, die Bühne
-// zeigt ein Motiv, die Seite wirft keinen Fehler.
+// Linkabgleich (19.11.2026, Preismodell 2027): ?drohnen gewinnt vor ?paket und ?art und wird auf 100–1.000 begrenzt; die Bühne
+// zeigt ein Motiv mit dieser Zahl, die Seite wirft keinen Fehler.
 for (const [query, want] of [
-  ['?anlass=kultur&drohnen=190', { art: '2d', drones: '190', pkg: 'Eure 2D Show', occasion: 'kultur' }],
-  ['?art=story&drohnen=190', { art: 'story', drones: '300', pkg: 'Eure 3D+ Show' }],
-  ['?paket=ODYSSEY&drohnen=190', { art: '2d', drones: '190', pkg: 'Eure 2D Show' }],
-  ['?drohnen=400', { art: '3d', drones: '400', pkg: 'Eure 3D Show' }],
-  ['?drohnen=210', { art: '3d', drones: '250', pkg: 'Eure 3D Show' }], // Runde 9: auf die Preisstufe
+  ['?anlass=kultur&drohnen=190', { drones: 190, occasion: 'kultur' }],
+  ['?art=story&drohnen=190', { drones: 190 }],
+  ['?paket=ODYSSEY&drohnen=190', { drones: 190 }],
+  ['?drohnen=400', { drones: 400 }],
+  ['?drohnen=40', { drones: 100 }],
+  ['?drohnen=5000', { drones: 1000 }],
 ] as const) {
   test(`Linkabgleich ${query}`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(`${CFG}${query}#konfigurator`);
-    for (const id of ['2d', '3d', 'story']) {
-      if (id === want.art) await expect(page.locator(`#cfg-arts input[value="${id}"]`)).toBeChecked();
-      else await expect(page.locator(`#cfg-arts input[value="${id}"]`)).not.toBeChecked();
-    }
-    await expect(page.locator('.cfg-check-list[data-art="' + want.art + '"]')).toBeVisible();
-    await expect(page.locator('#cfg-drones')).toHaveValue(want.drones);
-    await expect(droneCount(page)).toHaveText(want.drones);
-    await expect(page.locator('#cfg-pkg')).toHaveText(want.pkg);
+    await showsDrones(page, want.drones);
     expect(new URL(page.url()).searchParams.get('paket')).toBeNull();
     if ('occasion' in want) await expect(page.locator(`input[name=occasion][value="${want.occasion}"]`)).toBeChecked();
-    await expect(field(page)).toHaveAttribute('data-points', want.drones);
+    await expect(field(page)).toHaveAttribute('data-points', String(want.drones));
     await expect(scene(page)).not.toHaveText('');
     expect(errors).toEqual([]);
   });
@@ -555,15 +546,6 @@ test('Runde 10: am Handy hat die Steuerleiste nur Pause, Pfeile und Tempo, über
   const before = await scene(page).textContent();
   await page.locator('#cfg-next').tap();
   await expect(scene(page)).not.toHaveText(before ?? '');
-});
-
-test('Runde 10: Preisbox heißt „Eure 2D Show“, „Eure 3D Show“, „Eure 3D+ Show“, ohne Drohnenzahl', async ({ page }) => {
-  await page.goto(`${CFG}#konfigurator`);
-  await expect.poll(async () => Number(await field(page).getAttribute('data-lit'))).toBeGreaterThan(0);
-  for (const [id, name] of [['2d', 'Eure 2D Show'], ['3d', 'Eure 3D Show'], ['story', 'Eure 3D+ Show']] as const) {
-    await page.locator(`#cfg-arts label[data-art="${id}"] input`).evaluate((i) => (i as HTMLInputElement).click());
-    await expect(page.locator('#cfg-pkg')).toHaveText(name);
-  }
 });
 
 test('Runde 10: das Motiv steht im freien Teil der Bühne, über der Steuerleiste und unter der Oberkante', async ({ page }) => {

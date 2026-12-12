@@ -3,26 +3,30 @@ const t=createTranslator('de');
 const occasion='Unternehmen';
 import { test, expect } from '@playwright/test';
 import { mockTurnstile } from './helpers/turnstile';
+import { fromPrice, discountsFor } from '../src/content/price-model.mjs';
+import { percent } from '../src/content/offer-core.mjs';
+import { startingPrice } from '../src/lib/price.mjs';
+const from=(n:number)=>startingPrice(fromPrice(n),'de');
+const drones=t('contactform.dronesQuestion');
 
 // Der Versand braucht window.turnstile; das Skript kommt im Test aus dem Mock statt von Cloudflare
 test.beforeEach(({ page }) => mockTurnstile(page));
 
-test('Anfrage übernimmt Art der Show, Drohnenzahl und Budget aus einem Paketlink, alle Showdetails und ehrlichen Versandstatus', async ({ page }) => {
+test('Anfrage übernimmt Drohnenzahl aus einem Paketlink, zeigt den Ab-Preis, alle Showdetails und ehrlichen Versandstatus', async ({ page }) => {
   let submitted: string | undefined;
   await page.route('**/api/contact', async (route) => {
     submitted = route.request().postData() || '';
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok:true,state:'not-configured' }) });
   });
   await page.goto('/?paket=HORIZON&drohnen=220#anfrage');
-  // 02.12.: ?paket=HORIZON wählt 3D; die eigene Drohnenzahl gilt. Runde 5 (03.12.): der errechnete Richtwert steht als
-  // Platzhalter im Budget und als Satz darunter, nicht als Wert
-  await expect(page.locator('#inquiry-form [name=art][value="3d"]')).toBeChecked();
-  await expect(page.getByLabel(t('contactform.drones'))).toHaveValue('220');
+  // Preismodell 2027 (12.12.2026): keine Art der Show mehr; die eigene Drohnenzahl gilt, daneben der Ab-Preis. Das Budget
+  // bleibt leer und ohne errechneten Platzhalter
+  await expect(page.locator('#inquiry-form [name=art]')).toHaveCount(0);
+  await expect(page.getByLabel(drones)).toHaveValue('220');
+  await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(220));
+  await expect(page.locator('#f-drohnen-hint')).toHaveText(t('showconfigurator.priceNote'));
   await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('');
-  await expect(page.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '20.800 €');
-  await expect(page.locator('#show-price')).toContainText('20.800 €');
-  await expect(page.locator('#inquiry-form [data-art-for="3d"]')).toBeVisible();
-  await expect(page.locator('#inquiry-form [data-art-for="2d"]')).toBeHidden();
+  await expect(page.getByLabel(t('contactform.budget'))).not.toHaveAttribute('placeholder', /.+/);
   await page.evaluate(() => document.fonts.ready);
   await expect.poll(() => page.locator('#anfrage-h').evaluate(node => node.getBoundingClientRect().top)).toBeGreaterThan(70);
   await page.getByRole('button',{name:t('contactform.next'),exact:true}).click();
@@ -41,7 +45,8 @@ test('Anfrage übernimmt Art der Show, Drohnenzahl und Budget aus einem Paketlin
   await page.getByLabel(t('contactform.yourPhoneNumber')).fill('01234');
   await page.getByRole('button',{name:t('contactform.sendEnquiry'),exact:true}).click();
   await expect(page.getByRole('status')).toContainText('Es wurde nichts gesendet.');
-  for (const value of ['name="art"\r\n\r\n3d','name="drohnen"\r\n\r\n220','Osnabrück','2027-12-01','Produktlaunch mit Musik','01234']) expect(submitted).toContain(value);
+  for (const value of ['name="drohnen"\r\n\r\n220','Osnabrück','2027-12-01','Produktlaunch mit Musik','01234']) expect(submitted).toContain(value);
+  expect(submitted).not.toContain('name="art"');
   await expect(page.getByLabel(t('contactform.yourName'))).toHaveValue('Marc Viladrich');
 });
 
@@ -62,24 +67,29 @@ test('Mobiles Menü hält den Fokus und gibt ihn beim Schließen zurück', async
 });
 
 
-test('Eine Art mit höherem Einstieg hebt die Drohnenzahl an, der Richtpreis rechnet mit, ein eigenes Budget bleibt', async ({page}) => {
+test('Eine Drohnenzahl außerhalb von 100–1.000 wird beim Verlassen korrigiert, der Ab-Preis rechnet mit, ein eigenes Budget bleibt', async ({page}) => {
   let submitted = '';
   await page.route('**/api/contact', async route => {
     submitted = route.request().postData() || '';
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,state:'not-configured'})});
   });
-  await page.goto('/?art=2d&drohnen=150#anfrage');
-  await expect(page.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '12.400 €');
-  await page.locator('#inquiry-form').getByText('3D+',{exact:true}).click();
-  await expect(page.getByLabel(t('contactform.drones'))).toHaveValue('300');
-  await expect(page.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '34.900 €');
-  // Runde 5: unter der Mindestzahl der Art geht nicht, die Korrektur steht am Feld
-  await page.getByLabel(t('contactform.drones')).fill('100');
+  // alte Links: ?art=story wird zum Einstieg der früheren 3D+ Show (300 Drohnen)
+  await page.goto('/?art=story#anfrage');
+  await expect(page.getByLabel(drones)).toHaveValue('300');
+  await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(300));
+  await page.getByLabel(drones).fill('50');
   await page.getByLabel(t('contactform.budget')).click();
-  await expect(page.getByLabel(t('contactform.drones'))).toHaveValue('300');
-  await expect(page.locator('#f-drohnen-note')).toHaveText(t('contactform.dronesRaised', { art: t('preise.artName.story'), n: 300 }));
+  await expect(page.getByLabel(drones)).toHaveValue('100');
+  await expect(page.locator('#f-drohnen-note')).toHaveText(t('contactform.dronesMin', { n: '100' }));
+  await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(100));
+  await page.getByLabel(drones).fill('1500');
+  await page.getByLabel(t('contactform.budget')).click();
+  await expect(page.getByLabel(drones)).toHaveValue('1000');
+  await expect(page.locator('#f-drohnen-note')).toHaveText(t('contactform.dronesMax', { n: '1.000' }));
+  await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(1000));
   await page.getByLabel(t('contactform.budget')).fill('ca. 30.000 €');
-  await page.getByLabel(t('contactform.drones')).fill('400');
+  await page.getByLabel(drones).fill('400');
+  await expect(page.locator('#inquiry-form [data-drones-price]')).toHaveText(from(400));
   await expect(page.getByLabel(t('contactform.budget'))).toHaveValue('ca. 30.000 €');
   await page.locator('#inquiry-form').getByText('Unternehmen',{exact:true}).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
@@ -90,8 +100,9 @@ test('Eine Art mit höherem Einstieg hebt die Drohnenzahl an, der Richtpreis rec
   await page.getByLabel(t('contactform.yourEmailAddress')).fill('marc@example.test');
   await page.getByRole('button',{name:t('contactform.sendEnquiry'),exact:true}).click();
   await expect(page.getByRole('status')).toContainText('Es wurde nichts gesendet');
-  for (const value of ['name="art"\r\n\r\nstory','name="drohnen"\r\n\r\n400','ca. 30.000 €']) expect(submitted).toContain(value);
+  for (const value of ['name="drohnen"\r\n\r\n400','ca. 30.000 €']) expect(submitted).toContain(value);
   expect(submitted).not.toContain('name="paket"');
+  expect(submitted).not.toContain('name="art"');
 });
 
 // Die Preisseite hat seit dem 30.10.2026 keinen eigenen Schwarm mehr (Rechner durch den Show-Konfigurator ersetzt).
@@ -133,7 +144,6 @@ test('Optionale Angaben stehen hinter kleinen Knöpfen, vorbelegte Felder sind o
   await page.getByText('Unternehmen', { exact: true }).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
   await page.getByText('Noch nicht festgelegt').click();
-  await page.locator('#inquiry-form').getByText(t('contactform.notSureYet'), { exact: true }).click(); // Pflicht seit Runde 5
   await page.getByRole('button', { name: t('contactform.next'), exact: true }).click();
   // Nachricht ist durch den Entwurf vorbelegt und deshalb offen, Telefon noch nicht
   await expect(page.getByLabel(t('contactform.anythingElseYouDLikeToTellUs'))).toBeVisible();
@@ -169,20 +179,37 @@ test('Datum: mit Maus der eigene Kalender, per Tastatur bedienbar, vergangene Ta
   await expect(dialog).toBeHidden();
 });
 
-test('Art der Show ist Pflicht; Drohnenzahl und Richtpreis erst nach der Wahl, als Platzhalter aus der Konfigurator-Logik', async ({page}) => {
+test('Drohnenzahl steht zuerst; leer gilt der Platzhalter 200 mit Ab-Preis, Pfeiltasten gehen 10 Drohnen, das Datum zeigt seinen Rabatt', async ({page}) => {
   await page.goto('/kontakt/');
   const form = page.locator('#inquiry-form');
-  await expect(form.getByLabel(t('contactform.drones'))).toBeHidden();
-  await form.getByText(occasion, { exact: true }).click();
-  await form.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
+  const field = form.getByLabel(drones), price = form.locator('[data-drones-price]');
+  await expect(field).toBeVisible();
+  await expect(field).toHaveAttribute('placeholder', '200');
+  await expect(field).toHaveValue('');
+  await expect(price).toHaveText(from(200));
+  // vor dem Anlass: das erste Feld des ersten Schritts
+  const first = await form.locator('input:visible, textarea:visible').first().getAttribute('name');
+  expect(first).toBe('drohnen');
+  await expect(form.locator('[name=art]')).toHaveCount(0);
+  await field.fill('300');
+  await expect(price).toHaveText(from(300));
+  await field.press('ArrowUp');
+  await expect(field).toHaveValue('310');
+  await expect(price).toHaveText(from(310));
+  await field.press('PageUp');
+  await expect(field).toHaveValue('410');
+  await expect(price).toHaveText(from(410));
+  // Rabatt zum Datum: dieselbe Regel wie die Preisseite (discountsFor), Hinweis am Datumsfeld
+  const discount = form.locator('[data-date-discount]');
+  await expect(discount).toHaveText('');
+  const names = {early:t('contactform.discountEarly'), winter:t('contactform.discountWinter'), weekday:t('contactform.discountWeekday')};
+  for (const iso of ['2028-01-12', '2028-06-14', '2028-08-12']) {
+   await form.getByLabel(t('contactform.whenShouldItFly')).fill(iso);
+   const {discounts,total} = discountsFor(iso);
+   expect(total, iso).toBeGreaterThan(0);
+   await expect(discount).toHaveText(t('contactform.dateDiscount', {percent: percent(total,'de'), list: discounts.map((d: {id: keyof typeof names}) => names[d.id]).join(', ')}));
+  }
+  // ohne festes Datum kein Rabatt-Hinweis
   await form.getByText(t('contactform.notDecidedYet')).click();
-  await form.getByRole('button', { name: t('contactform.next'), exact: true }).click();
-  await expect(form.locator('[data-err-for=art]')).toHaveText(t('contactform.artRequired'));
-  await form.getByText(t('preise.art.3d'), { exact: true }).click();
-  await expect(form.getByLabel(t('contactform.drones'))).toHaveAttribute('placeholder', '200');
-  await expect(form.getByLabel(t('contactform.drones'))).toHaveValue('');
-  await expect(form.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '15.900 €');
-  await form.getByLabel(t('contactform.drones')).fill('300');
-  await expect(form.getByLabel(t('contactform.budget'))).toHaveAttribute('placeholder', '25.700 €');
-  await expect(form.locator('#show-price')).toContainText('25.700 €');
+  await expect(discount).toHaveText('');
 });
