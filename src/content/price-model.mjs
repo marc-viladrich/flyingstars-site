@@ -8,8 +8,10 @@
 // Eine spätere Preisänderung ist eine Zahl in price-model.json; Wächter: src/content/price-model.test.mjs.
 import data from './price-model.json' with {type:'json'};
 
-export const PRICE_MODEL = data;
 /** @typedef {'freie-hand'|'gemeinsam'|'detail'} TierId */
+/** Das JSON mit der Stufen-ID als Vereinigungstyp (geprüft vom Schema src/schemas/price-model.mjs).
+ * @type {Omit<typeof data, 'tiers'> & {tiers: (Omit<typeof data.tiers[number], 'id'> & {id: TierId})[]}} */
+export const PRICE_MODEL = /** @type {any} */ (data);
 /** @type {TierId[]} */
 export const TIER_IDS = data.tiers.map((tier) => /** @type {TierId} */ (tier.id));
 export const DRONES_MIN = data.drones.min;

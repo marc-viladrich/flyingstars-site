@@ -9,8 +9,9 @@ export const countEase = (u) => 1 - (1 - u) ** 3;
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("motion-paused");
 
-/** Zähler für el; format(n) wandelt die Zahl in den angezeigten Text. Gibt set(n) zurück. */
-export function counter(el, { duration = COUNT_MS, format = String } = {}) {
+/** Zähler für el; format(n) wandelt die Zahl in den angezeigten Text. Gibt set(n) zurück.
+ * @param {HTMLElement} el @param {{duration?: number, format?: (n: number) => string}} [options] */
+export function counter(el, { duration = COUNT_MS, format = (n) => String(n) } = {}) {
   let shown = null, raf = 0;
   return function set(n) {
     cancelAnimationFrame(raf);
