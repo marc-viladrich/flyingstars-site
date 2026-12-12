@@ -1,9 +1,12 @@
 ---
 import {startingPrice} from '../lib/price.mjs';
 import { forPath } from '../i18n/server';
-import { formatNumber } from '../i18n/routing.mjs';
 const { t, locale } = forPath(Astro.url.pathname);
-// Preisseite nach Moritz' Preistext (17.11.2026, mit Marc abgestimmt): Abschnittsfolge, Überschriften und Wortlaut von
+// Preismodell 2027 (12.12.2026, Flos Preisentwurf): unter dem Konfigurator und dem Preisversprechen erklärt die Seite den
+// Preis in drei Schritten: wie er sich zusammensetzt (PriceFormula), die drei Design-Stufen als Karten (DesignTiers, an der
+// Stelle der früheren Pakete, Anker #pakete bleibt) und Beispielpreise mit Rabatten (PriceExamples). Alle Zahlen aus
+// src/content/price-model.json.
+// Vorher: Preisseite nach Moritz' Preistext (17.11.2026, mit Marc abgestimmt): Abschnittsfolge, Überschriften und Wortlaut von
 // Moritz, durchgehend in Ihr-Form; das Layout je Abschnitt aus den Bestandskomponenten (docs/DESIGN.md, „Neue Texte in
 // bestehende Komponenten“). Der Konfigurator ist der Hauptabschnitt direkt nach dem Kopf, ohne Paketwahl. Die drei Pakete
 // sind feste Beispiele mit Festpreis: anfragen (Formular unten, Paket vorbelegt) oder anpassen (Konfigurator startet mit
@@ -12,7 +15,6 @@ const { t, locale } = forPath(Astro.url.pathname);
 // Entfallen gegenüber der Fassung vom 31.10.: Leistungsvergleich (Tabelle mit Aufpreisen je Paket, passt nicht mehr zu
 // festen Paketen) und der Abschluss „Noch unsicher, welches Paket?“ (das Formular steht jetzt auf der Seite).
 import Base from '../layouts/Base.astro';
-import Packages from '../components/sections/Packages.astro';
 import Faq from '../components/sections/Faq.astro';
 import ContactForm from '../components/sections/ContactForm.astro';
 import SectionHead from '../components/SectionHead.astro';
@@ -21,12 +23,16 @@ import ShowConfigurator from '../components/configurator/ShowConfigurator.astro'
 import Extras from '../components/pricing/Extras.astro';
 import Included from '../components/pricing/Included.astro';
 import CtaBox from '../components/CtaBox.astro';
-import { SHOW_PACKAGES, PACKAGE_NAMES, DRONES_MIN, DRONES_MAX } from '../content/show-packages';
+import PriceFormula from '../components/pricing/PriceFormula.astro';
+import DesignTiers from '../components/pricing/DesignTiers.astro';
+import PriceExamples from '../components/pricing/PriceExamples.astro';
 import { durationValues } from '../content/show-duration.mjs';
-import { getPackageDetails } from '../content/package-details';
-const { PACKAGE_DETAILS, PRICE_NOTE } = getPackageDetails(locale);
-const items = PACKAGE_NAMES.map((name) => ({ name, ...PACKAGE_DETAILS[name], badge: PACKAGE_DETAILS[name].often, highlight: Boolean(PACKAGE_DETAILS[name].often) }));
-const number = (n: number) => formatNumber(n, locale === 'en' ? 'en-GB' : locale === 'nl' ? 'nl-NL' : 'de-DE');
+import { PRICE_MODEL, fromPrice } from '../content/price-model.mjs';
+import { percent } from '../content/offer-core.mjs';
+import { money } from '../lib/price.mjs';
+const pct = (n: number) => percent(n, locale);
+const { early, winter, weekday, max } = PRICE_MODEL.discounts;
+const startFrom = startingPrice(fromPrice(PRICE_MODEL.base.drones), locale);
 const d = durationValues();
 const included = [
   ['design', 'pen-tool', t('preise.inc.design'), t('preise.incItem.design')],
@@ -37,12 +43,14 @@ const included = [
   ['crew', 'users', t('preise.inc.crew'), t('preise.incItem.crew')],
   ['flight', 'timer', t('preise.incItem.flightTitle'), t('preise.incItem.flight', d)],
 ].map(([, icon, title, text]) => ({ icon, title, text }));
+// Eckdaten im Kopf: Ab-Preis für 100 Drohnen, Preis je weitere Drohne, Rabatt zusammen höchstens (Preismodell 2027)
 const facts = [
-  { value: startingPrice(SHOW_PACKAGES.SPARK.price, locale), label: t('preise.factNet') },
-  { value: `${number(DRONES_MIN)}–${number(DRONES_MAX)}+`, label: t('preise.factDrones') },
-  { value: '10 %', label: t('preise.factEarly') },
+  { value: startFrom, label: t('preise.factFrom') },
+  { value: `+${money(PRICE_MODEL.perDrone, locale)}`, label: t('preise.factPerDrone') },
+  { value: t('preise.factDiscountValue', { percent: pct(max) }), label: t('preise.factDiscount') },
 ];
-const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3')]].map(([icon, text]) => ({ icon, text }));
+const heroText = t('preise.heroText', { base: money(PRICE_MODEL.base.price, locale), perDrone: money(PRICE_MODEL.perDrone, locale), from: money(fromPrice(PRICE_MODEL.base.drones), locale) });
+const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3', { early: pct(early.percent), winter: pct(winter.percent), weekday: pct(weekday.percent), max: pct(max) })]].map(([icon, text]) => ({ icon, text }));
 ---
 <Base title={t('preise.metaTitle')} description={t('preise.metaDescription')}>
 
@@ -53,7 +61,7 @@ const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')
   <ShowConfigurator id="konfigurator" end="tight">
     <SectionHead slot="head" variant="embedded" kicker={t('preise.heroKicker')} headline={t('preise.heroHeadline')} id="cfg-h" level="h1" />
     <FactList slot="facts" variant="hero" items={facts} />
-    <p slot="intro" class="pp-intro">{t('preise.heroText')}</p>
+    <p slot="intro" class="pp-intro">{heroText}</p>
   </ShowConfigurator>
 
   {/* Preisversprechen direkt unter dem Konfigurator (Moritz' H3; als H2 gesetzt, weil es der erste Abschnitt nach der H1
@@ -62,18 +70,11 @@ const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')
     <CtaBox headline={t('preise.promiseHeadline')} items={promises} button={{ label: t('preise.promiseCta'), href: '/kontakt/?anliegen=vergleich' }} id="versprechen-h" level="h2" />
   </section>
 
-  <Packages
-    type="packages"
-    index={2}
-    id="pakete"
-    kicker={t('preise.pkgKicker')}
-    headline={t('preise.pkgHeadline')}
-    text={t('preise.pkgText')}
-    note={PRICE_NOTE}
-    compact={false}
-    items={items}
-    surface="plain"
-  />
+  <PriceFormula id="preis" surface="plain" />
+
+  <DesignTiers id="pakete" surface="alt" />
+
+  <PriceExamples id="beispielpreise" surface="plain" />
 
   <Included
     kicker={t('preise.incKicker')}

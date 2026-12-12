@@ -1,0 +1,84 @@
+---
+// Design-Stufen (Preismodell 2027, 12.12.2026): die drei Karten der früheren Pakete, jetzt Freie Hand, Gemeinsam, Bis ins
+// Detail. Dieselbe Karte (PackageCard, Variante tier), dieselben Farben und Punktfiguren, auf dem Handy dieselben Reiter.
+// Darunter die Feedbackschleifen je Stufe als ruhige Tabelle (Flos Preisentwurf), mit dem Preis einer weiteren Schleife.
+import { forPath } from '../../i18n/server';
+import SectionHead from '../SectionHead.astro';
+import PackageCard from '../PackageCard.astro';
+import MobileTabs from '../MobileTabs.astro';
+import Icon from '../Icon.astro';
+import { PRICE_MODEL } from '../../content/price-model.mjs';
+import { money } from '../../lib/price.mjs';
+interface Props { id?: string; surface?: 'alt' | 'plain' }
+const { id = 'pakete', surface = 'plain' } = Astro.props;
+const { t, locale } = forPath(Astro.url.pathname);
+const tiers = PRICE_MODEL.tiers;
+const rec = tiers.findIndex((x) => x.id === 'gemeinsam');
+const name = (tid: string) => t(`preise.tier.${tid}.name`);
+// Feedbackschleifen (Flo): Motivvorschau, Rohanimation in Weiß, Musik, Animation mit Farbeffekten; true = mit Schleife
+const loops: [string, boolean[]][] = [
+  ['preview', [true, true, true]],
+  ['raw', [false, false, true]],
+  ['music', [false, true, true]],
+  ['color', [true, true, true]],
+];
+---
+<section class:list={['section', { alt: surface === 'alt' }]} id={id} aria-labelledby={`${id}-h`}>
+  <SectionHead kicker={t('preise.tiersKicker')} headline={t('preise.tiersHeadline')} text={t('preise.tiersText')} id={`${id}-h`} />
+  <div data-mtabs>
+    <MobileTabs name={`${id}-tab`} label={t('preise.tierTabs')} initial={rec} tabs={tiers.map((x) => ({ label: name(x.id), color: `rgb(${x.color.join(',')})` }))} />
+    <div class="tiers-grid">{tiers.map((x, i) => <PackageCard variant="tier" tierId={x.id as 'freie-hand' | 'gemeinsam' | 'detail'} headingId={`${id}-${x.id}`} highlight={i === rec} tabIndex={i} />)}</div>
+  </div>
+
+  <div class="loops">
+    <div class="loops-head">
+      <h3 class="loops-h">{t('preise.loopsHeadline')}</h3>
+      <p>{t('preise.loopsText')}</p>
+    </div>
+    <div class="table-wrap loops-wrap" role="region" aria-labelledby={`${id}-loops-cap`} tabindex="0">
+      <table>
+        <caption class="sr-only" id={`${id}-loops-cap`}>{t('preise.loopsHeadline')}</caption>
+        <thead><tr><th scope="col">{t('preise.loops.head')}</th>{tiers.map((x) => <th scope="col" style={`--c:rgb(${x.color.join(',')})`}>{name(x.id)}</th>)}</tr></thead>
+        <tbody>
+          {loops.map(([key, has]) => <tr><th scope="row">{t(`preise.loops.${key}`)}</th>{has.map((on) => <td>{on
+            ? <span class="yes"><Icon name="check" size={18} strokeWidth={2.2} /><span class="sr-only">{t('pricingpage.included')}</span></span>
+            : <span class="no" aria-hidden="true">–</span>}{!on && <span class="sr-only">{t('pricingpage.notIncluded')}</span>}</td>)}</tr>)}
+          <tr class="loops-total"><th scope="row">{t('preise.loops.total')}</th>{tiers.map((x) => <td><b style={`--c:rgb(${x.color.join(',')})`}>{x.feedbackLoops}</b></td>)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="loops-note mono">{t('preise.loopsNote', { price: money(PRICE_MODEL.extras.feedback, locale) })}</p>
+  </div>
+</section>
+
+<style>
+  /* Karten: Geschichte und Leistungen untereinander, Knopf unten (wie die früheren Paketkarten) */
+  .tiers-grid :global(.tier-actions) { flex-direction: column; align-items: flex-start; }
+  /* Feedbackschleifen: Kopf links, Tabelle rechts; ruhige Linien, Häkchen in Textfarbe, Summe in der Farbe der Stufe */
+  .loops { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-5) clamp(var(--space-8), 5vw, var(--space-18)); margin-top: clamp(var(--space-14), 7vw, var(--space-24)); align-items: start; }
+  .loops-head { display: grid; gap: var(--space-3); }
+  .loops-h { margin: 0; font: 500 clamp(1.375rem, 2vw, 1.75rem)/1.15 var(--display); letter-spacing: -0.01em; color: var(--head); text-wrap: balance; }
+  .loops-head p { margin: 0; color: var(--muted); max-width: 40ch; text-wrap: pretty; }
+  .loops-wrap { grid-column: 2; }
+  .loops table { width: 100%; border-collapse: collapse; }
+  .loops th, .loops td { padding: var(--space-3-5) var(--space-3); border-bottom: 1px solid var(--line); text-align: center; font-size: var(--text-sm); }
+  .loops thead th { font: 400 var(--text-xs)/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+  .loops thead th[style] { color: var(--c); }
+  .loops th:first-child { text-align: left; padding-left: 0; }
+  .loops tbody th { font-weight: 400; color: var(--text); }
+  .loops .yes { display: inline-grid; color: var(--text); }
+  .loops .no { color: var(--faint); }
+  .loops-total th, .loops-total td { border-bottom: 0; padding-top: var(--space-4-5); }
+  .loops-total th { color: var(--head); font-weight: 500; }
+  .loops-total b { font: 600 1.625rem/1 var(--display); color: var(--c); font-variant-numeric: tabular-nums; }
+  .loops-note { grid-column: 2; margin: 0; color: var(--faint); font-size: var(--text-xs); line-height: 1.5; text-wrap: pretty; }
+  @media (--grid-stacked) {
+    .loops { grid-template-columns: 1fr; }
+    .loops-wrap, .loops-note { grid-column: 1; }
+  }
+  @media (--compact) {
+    .loops th, .loops td { padding: var(--space-3) var(--space-1-5); }
+    .loops thead th { font-size: 0.625rem; letter-spacing: 0.06em; }
+    .loops tbody th { font-size: var(--text-label); }
+  }
+</style>

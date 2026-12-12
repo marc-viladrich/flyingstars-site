@@ -1010,14 +1010,14 @@
     "nl": "Meer uit de blog."
   },
   "pricingpage.droneShowPricesThreePackagesFrom7900": {
-    "de": "Drohnenshow Preise: drei Pakete ab 7.900 €",
-    "en": "Drone show prices: three packages from €7,900",
-    "nl": "Droneshow prijzen: drie pakketten vanaf € 7.900"
+    "de": "Drohnenshow Preise: Basis-Paket, Preis je Drohne, Design-Stufe",
+    "en": "Drone show prices: base package, price per drone, design level",
+    "nl": "Droneshow prijzen: basispakket, prijs per drone, ontwerpniveau"
   },
   "pricingpage.threeDroneShowPackagesFrom7900ExcludingVatAnd": {
-    "de": "Drei Drohnenshow-Pakete ab 7.900 € netto zzgl. Anfahrt. Design, Genehmigung und Team vor Ort sind immer enthalten. Mit Show-Konfigurator.",
-    "en": "Three drone show packages from €7,900 excluding VAT and travel. Design, permits and on-site crew included. Try the show configurator.",
-    "nl": "Drie droneshowpakketten vanaf € 7.900 excl. btw en reiskosten. Ontwerp, vergunning en team ter plaatse inbegrepen. Met showconfigurator."
+    "de": "Drohnenshows mit 100 bis 1.000 Drohnen: Basis-Paket, Preis je Drohne und Design-Stufe, netto zzgl. Anfahrt. Design, Genehmigung und Team vor Ort sind immer enthalten.",
+    "en": "Drone shows with 100 to 1,000 drones: base package, price per drone and design level, excluding VAT and travel. Design, permits and on-site crew always included.",
+    "nl": "Droneshows met 100 tot 1.000 drones: basispakket, prijs per drone en ontwerpniveau, excl. btw en reiskosten. Ontwerp, vergunning en team ter plaatse altijd inbegrepen."
   },
   "pricingpage.pricesPackages": {
     "de": "Preise & Pakete",
@@ -4632,9 +4632,9 @@
     "nl": "Stel het pakket samen dat jullie *verhaal* vertelt"
   },
   "preise.heroText": {
-    "de": "Unsere Outdoor-Drohnenshows beginnen bei 7.900 € (netto) zuzüglich Anfahrt. Mehr Drohnen, mehr Personalisierung, mehr Spektakel? Können wir. Vollkommen transparent und ohne Überraschungen, damit ihr den Preis immer im Blick behaltet.",
-    "en": "Our outdoor drone shows start at €7,900 (excluding VAT) plus travel. More drones, more personalisation, more spectacle? We can do that. Fully transparent and without surprises, so you always keep track of the price.",
-    "nl": "Onze outdoor-droneshows beginnen bij € 7.900 (exclusief btw) plus reiskosten. Meer drones, meer personalisatie, meer spektakel? Kunnen we. Volledig transparant en zonder verrassingen, zodat jullie de prijs altijd in beeld houden."
+    "de": "Jede Show startet mit dem Basis-Paket: 100 Drohnen, Genehmigung, Show-Logistik, Team vor Ort und Design für {base} netto zzgl. Anfahrt. Jede weitere Drohne kostet {perDrone} netto. Wie eng ihr mitgestalten wollt, entscheidet ihr mit der Design-Stufe. Mit Rabatten nach Datum und Vorlauf ab {from}. Transparent, ohne Überraschungen.",
+    "en": "Every show starts with the base package: 100 drones, permits, show logistics, on-site crew and design for {base} excluding VAT, plus travel. Each additional drone costs {perDrone} excluding VAT. The design level decides how closely you want to shape the show with us. With discounts for date and lead time from {from}. Transparent, no surprises.",
+    "nl": "Elke show begint met het basispakket: 100 drones, vergunning, showlogistiek, team ter plaatse en ontwerp voor {base} excl. btw, plus reiskosten. Elke extra drone kost {perDrone} excl. btw. Hoe nauw jullie meedenken, bepalen jullie met het ontwerpniveau. Met kortingen voor datum en voorbereidingstijd vanaf {from}. Transparant, zonder verrassingen."
   },
   "preise.heroCta": {
     "de": "Baut eure Show",
@@ -4957,14 +4957,14 @@
     "nl": "De prijs staat vooraf vast. Geen verrassingen."
   },
   "preise.promise2": {
-    "de": "Woanders günstiger gesehen? Wir gehen mit.",
-    "en": "Seen it cheaper elsewhere? We'll match it.",
-    "nl": "Ergens anders goedkoper gezien? Wij gaan mee."
+    "de": "Vergleichsangebot? Wir schauen es uns gerne an.",
+    "en": "Got a competing quote? We are happy to take a look.",
+    "nl": "Een vergelijkbare offerte? We kijken er graag naar."
   },
   "preise.promise3": {
-    "de": "10 % Frühbuchungsrabatt bei Buchung mindestens sechs Monate vor der Show.",
-    "en": "10% early booking discount when you book at least six months before the show.",
-    "nl": "10% vroegboekkorting bij boeking minstens zes maanden voor de show."
+    "de": "Frühbucher −{early}, November bis März −{winter}, Montag bis Donnerstag −{weekday}. Zusammen höchstens {max}.",
+    "en": "Early booking −{early}, November to March −{winter}, Monday to Thursday −{weekday}. Together at most {max}.",
+    "nl": "Vroegboeken −{early}, november tot maart −{winter}, maandag tot donderdag −{weekday}. Samen maximaal {max}."
   },
   "preise.promiseCta": {
     "de": "Angebot prüfen",
@@ -5137,9 +5137,9 @@
     "nl": "Jullie enige taak"
   },
   "preise.incNote": {
-    "de": "Ihr gebt die Motive frei und stellt die Beschallung vor Ort. Wir unterstützen euch gerne dabei, das Einverständnis der Grundstückseigentümer:innen einzuholen.",
-    "en": "You approve the motifs and provide the on-site sound system. We are happy to help you obtain the landowners' consent.",
-    "nl": "Jullie keuren de motieven goed en zorgen voor de geluidsinstallatie ter plaatse. We helpen jullie graag om de toestemming van de grondeigenaren te verkrijgen."
+    "de": "Zustimmung des Grundstückseigentümers (Hilfe buchbar, ab „Gemeinsam“ inklusive), Freigaben und Ton vor Ort.",
+    "en": "Landowner consent (help can be booked, included from “Together”), approvals and on-site sound.",
+    "nl": "Toestemming van de grondeigenaar (hulp boekbaar, vanaf ‘Samen’ inbegrepen), goedkeuringen en geluid ter plaatse."
   },
   "preise.upKicker": {
     "de": "Upgrades",
@@ -5212,34 +5212,34 @@
     "nl": "Vanaf {price} (exclusief btw)"
   },
   "preise.x.kontrollzone.title": {
-    "de": "Sondergenehmigungen",
-    "en": "Special permits",
-    "nl": "Speciale vergunningen"
+    "de": "Komplexe Luftfahrt-Genehmigung",
+    "en": "Complex aviation permit",
+    "nl": "Complexe luchtvaartvergunning"
   },
   "preise.x.kontrollzone.sub": {
-    "de": "Flughäfen, Häfen, Menschenmengen",
-    "en": "Airports, ports, crowds",
-    "nl": "Luchthavens, havens, mensenmassa's"
+    "de": "Flughafennähe, Kontrollzonen, Menschenmengen",
+    "en": "Near airports, control zones, crowds",
+    "nl": "Nabij luchthavens, controlezones, mensenmassa’s"
   },
   "preise.x.kontrollzone.text": {
-    "de": "Wir holen komplizierte Sondergenehmigungen für Kontrollzonen und Co. ein.",
-    "en": "We obtain complicated special permits for controlled zones and the like.",
-    "nl": "We vragen ingewikkelde speciale vergunningen aan voor gecontroleerde zones en dergelijke."
+    "de": "Ab „Gemeinsam“ inklusive.",
+    "en": "Included from “Together”.",
+    "nl": "Vanaf ‘Samen’ inbegrepen."
   },
   "preise.x.behoerden.title": {
-    "de": "Verwaltung",
-    "en": "Administration",
-    "nl": "Administratie"
+    "de": "Genehmigung fürs Grundstück",
+    "en": "Landowner permit",
+    "nl": "Toestemming voor het terrein"
   },
   "preise.x.behoerden.sub": {
-    "de": "Erweiterter Behördensupport",
-    "en": "Extended authority support",
-    "nl": "Uitgebreide ondersteuning bij instanties"
+    "de": "Fläche mit Eigentümer und Stadt klären",
+    "en": "Clearing the site with owner and city",
+    "nl": "Terrein afstemmen met eigenaar en stad"
   },
   "preise.x.behoerden.text": {
-    "de": "Wir übernehmen die komplette Kommunikation mit allen notwendigen Ämtern und Behörden.",
-    "en": "We handle all communication with every office and authority involved.",
-    "nl": "Wij nemen de volledige communicatie met alle benodigde instanties en overheden over."
+    "de": "Wir klären die Fläche mit Eigentümer und Stadt. Ab „Gemeinsam“ inklusive.",
+    "en": "We clear the site with the owner and the city. Included from “Together”.",
+    "nl": "We stemmen het terrein af met eigenaar en stad. Vanaf ‘Samen’ inbegrepen."
   },
   "preise.x.schweiz.title": {
     "de": "Schweiz",
@@ -6178,5 +6178,470 @@
     "de": "abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt",
     "en": "depends on lead time and show date · excl. VAT, plus travel",
     "nl": "afhankelijk van voorbereidingstijd en showdatum · excl. btw, plus reiskosten"
+  },
+  "preise.metaDescription": {
+    "de": "Drohnenshows ab {{price.from}} netto ✓ Preis je Drohne und Design-Stufe transparent ✓ bis {{price.maxDiscount}} Rabatt ☎︎ {{contact.phone.international}}",
+    "en": "Drone shows from {{price.from}} net ✓ Transparent price per drone and design level ✓ up to {{price.maxDiscount}} off ☎︎ {{contact.phone.international}}",
+    "nl": "Droneshows vanaf {{price.from}} netto ✓ Transparante prijs per drone en ontwerpniveau ✓ tot {{price.maxDiscount}} korting ☎︎ {{contact.phone.international}}"
+  },
+  "preise.factFrom": {
+    "de": "100 Drohnen, netto zzgl. Anfahrt",
+    "en": "100 drones, excl. VAT, plus travel",
+    "nl": "100 drones, excl. btw, plus reiskosten"
+  },
+  "preise.factPerDrone": {
+    "de": "je weitere Drohne, netto",
+    "en": "per additional drone, excl. VAT",
+    "nl": "per extra drone, excl. btw"
+  },
+  "preise.factDiscountValue": {
+    "de": "bis {percent}",
+    "en": "up to {percent}",
+    "nl": "tot {percent}"
+  },
+  "preise.factDiscount": {
+    "de": "Rabatt nach Datum und Vorlauf",
+    "en": "discount for date and lead time",
+    "nl": "korting voor datum en voorbereidingstijd"
+  },
+  "preise.formulaKicker": {
+    "de": "So setzt sich der Preis zusammen",
+    "en": "How the price is made up",
+    "nl": "Zo is de prijs opgebouwd"
+  },
+  "preise.formulaHeadline": {
+    "de": "Ein Basis-Paket, ein Preis je *Drohne* und eure Design-Stufe",
+    "en": "A base package, a price per *drone* and your design level",
+    "nl": "Een basispakket, een prijs per *drone* en jullie ontwerpniveau"
+  },
+  "preise.formula.base.label": {
+    "de": "Basis-Paket · netto zzgl. Anfahrt",
+    "en": "Base package · excl. VAT, plus travel",
+    "nl": "Basispakket · excl. btw, plus reiskosten"
+  },
+  "preise.formula.base.text": {
+    "de": "100 Drohnen, Genehmigung, Show-Logistik, Team vor Ort, Sicherheitskonzept, Haftpflicht und Design „Freie Hand“.",
+    "en": "100 drones, permits, show logistics, on-site crew, safety plan, liability insurance and design “Free Hand”.",
+    "nl": "100 drones, vergunning, showlogistiek, team ter plaatse, veiligheidsplan, aansprakelijkheidsverzekering en ontwerp ‘Vrije hand’."
+  },
+  "preise.formula.drone.label": {
+    "de": "je weitere Drohne · netto",
+    "en": "per additional drone · excl. VAT",
+    "nl": "per extra drone · excl. btw"
+  },
+  "preise.formula.drone.text": {
+    "de": "Bis {max} Drohnen, ohne Staffel. Mehr Drohnen heißt mehr Details, größere Motive und mehr Wow.",
+    "en": "Up to {max} drones, no tiers. More drones mean more detail, bigger motifs and more wow.",
+    "nl": "Tot {max} drones, zonder staffel. Meer drones betekent meer details, grotere motieven en meer wow."
+  },
+  "preise.formula.tier.label": {
+    "de": "Design-Stufe · netto",
+    "en": "Design level · excl. VAT",
+    "nl": "Ontwerpniveau · excl. btw"
+  },
+  "preise.formula.tier.text": {
+    "de": "Je nachdem, wie eng ihr mitgestalten wollt: von „lasst uns machen“ bis Freigabe jedes Motivs.",
+    "en": "Depending on how closely you want to shape the show: from “leave it to us” to approving every motif.",
+    "nl": "Afhankelijk van hoe nauw jullie willen meedenken: van ‘laat het aan ons over’ tot goedkeuring van elk motief."
+  },
+  "preise.formula.discount.value": {
+    "de": "bis −{percent}",
+    "en": "up to −{percent}",
+    "nl": "tot −{percent}"
+  },
+  "preise.formula.discount.label": {
+    "de": "Rabatt nach Datum und Vorlauf",
+    "en": "Discount for date and lead time",
+    "nl": "Korting voor datum en voorbereidingstijd"
+  },
+  "preise.formula.discount.text": {
+    "de": "Frühbucher, November bis März und Montag bis Donnerstag. Zusammen höchstens {percent}.",
+    "en": "Early booking, November to March and Monday to Thursday. Together at most {percent}.",
+    "nl": "Vroegboeken, november tot maart en maandag tot donderdag. Samen maximaal {percent}."
+  },
+  "preise.tiersKicker": {
+    "de": "Design-Stufen",
+    "en": "Design levels",
+    "nl": "Ontwerpniveaus"
+  },
+  "preise.tiersHeadline": {
+    "de": "Wie eng wollt ihr *mitgestalten*?",
+    "en": "How closely do you want to *shape* it?",
+    "nl": "Hoe nauw willen jullie *meedenken*?"
+  },
+  "preise.tiersText": {
+    "de": "Jede Show ist individuell. Die Stufe entscheidet, wie viel Abstimmung wir einplanen.",
+    "en": "Every show is bespoke. The level decides how much coordination we plan in.",
+    "nl": "Elke show is maatwerk. Het niveau bepaalt hoeveel afstemming we inplannen."
+  },
+  "preise.tierTabs": {
+    "de": "Design-Stufe wählen",
+    "en": "Choose a design level",
+    "nl": "Kies een ontwerpniveau"
+  },
+  "preise.tier.freie-hand.name": {
+    "de": "Freie Hand",
+    "en": "Free Hand",
+    "nl": "Vrije hand"
+  },
+  "preise.tier.gemeinsam.name": {
+    "de": "Gemeinsam",
+    "en": "Together",
+    "nl": "Samen"
+  },
+  "preise.tier.detail.name": {
+    "de": "Bis ins Detail",
+    "en": "Every Detail",
+    "nl": "Tot in detail"
+  },
+  "preise.tier.freie-hand.claim": {
+    "de": "Ihr lasst uns machen.",
+    "en": "You leave it to us.",
+    "nl": "Jullie laten het aan ons over."
+  },
+  "preise.tier.gemeinsam.claim": {
+    "de": "Wir entwickeln die Show zusammen.",
+    "en": "We develop the show together.",
+    "nl": "We ontwikkelen de show samen."
+  },
+  "preise.tier.detail.claim": {
+    "de": "Jedes Motiv, jeder Schritt mit euch.",
+    "en": "Every motif, every step with you.",
+    "nl": "Elk motief, elke stap met jullie."
+  },
+  "preise.tier.freie-hand.badge": {
+    "de": "Inklusive",
+    "en": "Included",
+    "nl": "Inbegrepen"
+  },
+  "preise.tier.gemeinsam.badge": {
+    "de": "Beliebt",
+    "en": "Popular",
+    "nl": "Populair"
+  },
+  "preise.tier.detail.badge": {
+    "de": "Marken & Agenturen",
+    "en": "Brands & agencies",
+    "nl": "Merken & bureaus"
+  },
+  "preise.tier.freie-hand.tag": {
+    "de": "Ihr gebt uns Anlass, Logo und Stimmung. Wir gestalten, ihr gebt frei.",
+    "en": "You give us the occasion, logo and mood. We design, you approve.",
+    "nl": "Jullie geven ons de aanleiding, het logo en de sfeer. Wij ontwerpen, jullie keuren goed."
+  },
+  "preise.tier.gemeinsam.tag": {
+    "de": "Für Firmen- und Stadtevents: Wir entwickeln die Show mit euch zusammen.",
+    "en": "For corporate and city events: we develop the show together with you.",
+    "nl": "Voor bedrijfs- en stadsevenementen: we ontwikkelen de show samen met jullie."
+  },
+  "preise.tier.detail.tag": {
+    "de": "Für Kampagnen und große Bühnen: jedes Motiv, jeder Schritt mit euch abgestimmt.",
+    "en": "For campaigns and big stages: every motif, every step agreed with you.",
+    "nl": "Voor campagnes en grote podia: elk motief, elke stap met jullie afgestemd."
+  },
+  "preise.tier.included": {
+    "de": "Im Basis-Paket",
+    "en": "In the base package",
+    "nl": "In het basispakket"
+  },
+  "preise.tier.surcharge": {
+    "de": "Aufpreis netto",
+    "en": "Surcharge, excl. VAT",
+    "nl": "Meerprijs, excl. btw"
+  },
+  "preise.tier.gemeinsam.plus": {
+    "de": "Alles aus Freie Hand, plus:",
+    "en": "Everything in Free Hand, plus:",
+    "nl": "Alles uit Vrije hand, plus:"
+  },
+  "preise.tier.detail.plus": {
+    "de": "Alles aus Gemeinsam, plus:",
+    "en": "Everything in Together, plus:",
+    "nl": "Alles uit Samen, plus:"
+  },
+  "preise.tier.freie-hand.1": {
+    "de": "Briefing-Call, wir gestalten",
+    "en": "Briefing call, we design",
+    "nl": "Briefingcall, wij ontwerpen"
+  },
+  "preise.tier.freie-hand.2": {
+    "de": "Eigene Elemente einbringen",
+    "en": "Bring in your own elements",
+    "nl": "Eigen elementen inbrengen"
+  },
+  "preise.tier.freie-hand.3": {
+    "de": "Motivvorschau und Reihenfolge als PDF",
+    "en": "Motif preview and running order as a PDF",
+    "nl": "Motiefpreview en volgorde als pdf"
+  },
+  "preise.tier.freie-hand.4": {
+    "de": "Musik nach euren Wünschen als Untermalung, nicht taktgenau",
+    "en": "Music of your choice as a backdrop, not synced to the beat",
+    "nl": "Muziek naar jullie wens als achtergrond, niet op de maat"
+  },
+  "preise.tier.freie-hand.5": {
+    "de": "Feedback zu den Motiven & der Reihenfolge",
+    "en": "Feedback on the motifs & running order",
+    "nl": "Feedback op de motieven & de volgorde"
+  },
+  "preise.tier.freie-hand.6": {
+    "de": "Feinschliff-Feedback zur fertigen Show-Animation",
+    "en": "Fine-tuning feedback on the finished show animation",
+    "nl": "Feedback voor de laatste details van de afgeronde showanimatie"
+  },
+  "preise.tier.gemeinsam.1": {
+    "de": "Komplett individuelle Show",
+    "en": "Fully bespoke show",
+    "nl": "Volledig individuele show"
+  },
+  "preise.tier.gemeinsam.2": {
+    "de": "Storyboard-Abstimmung im Kreativ-Call",
+    "en": "Storyboard agreed in a creative call",
+    "nl": "Storyboard afgestemd in een creatieve call"
+  },
+  "preise.tier.gemeinsam.3": {
+    "de": "Musiksynchron zu eurer Wunschmusik",
+    "en": "Synchronised to your chosen music",
+    "nl": "Synchroon op jullie favoriete muziek"
+  },
+  "preise.tier.gemeinsam.4": {
+    "de": "Hilfe bei der Genehmigung fürs Grundstück",
+    "en": "Help with the landowner permit",
+    "nl": "Hulp bij de toestemming voor het terrein"
+  },
+  "preise.tier.gemeinsam.5": {
+    "de": "Komplexe Genehmigungen in der Luftfahrt",
+    "en": "Complex aviation permits",
+    "nl": "Complexe luchtvaartvergunningen"
+  },
+  "preise.tier.gemeinsam.6": {
+    "de": "3 Feedbackschleifen, eine davon zur Musik",
+    "en": "3 feedback rounds, one of them on the music",
+    "nl": "3 feedbackrondes, waarvan één over de muziek"
+  },
+  "preise.tier.detail.1": {
+    "de": "Kreativ-Workshop",
+    "en": "Creative workshop",
+    "nl": "Creatieve workshop"
+  },
+  "preise.tier.detail.2": {
+    "de": "Freigabe jeder Szene durch mehrere Beteiligte",
+    "en": "Every scene approved by several stakeholders",
+    "nl": "Goedkeuring van elke scène door meerdere betrokkenen"
+  },
+  "preise.tier.detail.3": {
+    "de": "3D-Animationen und Storytelling",
+    "en": "3D animations and storytelling",
+    "nl": "3D-animaties en storytelling"
+  },
+  "preise.tier.detail.4": {
+    "de": "Rohanimation in Weiß zur Freigabe",
+    "en": "Raw animation in white for approval",
+    "nl": "Ruwe animatie in wit ter goedkeuring"
+  },
+  "preise.tier.detail.5": {
+    "de": "Vor-Ort-Termin auf Wunsch",
+    "en": "On-site meeting on request",
+    "nl": "Afspraak ter plaatse op verzoek"
+  },
+  "preise.tier.detail.6": {
+    "de": "Feste Ansprechperson, Timecode-Sync vor Ort möglich",
+    "en": "Dedicated contact person, on-site timecode sync possible",
+    "nl": "Vaste contactpersoon, timecodesync ter plaatse mogelijk"
+  },
+  "preise.tier.detail.7": {
+    "de": "4+ Feedbackschleifen",
+    "en": "4+ feedback rounds",
+    "nl": "4+ feedbackrondes"
+  },
+  "preise.tier.enquire": {
+    "de": "Mit {name} anfragen",
+    "en": "Enquire with {name}",
+    "nl": "Aanvragen met {name}"
+  },
+  "preise.tier.summary": {
+    "de": "Design-Stufe: {name}",
+    "en": "Design level: {name}",
+    "nl": "Ontwerpniveau: {name}"
+  },
+  "preise.loopsHeadline": {
+    "de": "Eure Feedbackschleifen",
+    "en": "Your feedback rounds",
+    "nl": "Jullie feedbackrondes"
+  },
+  "preise.loopsText": {
+    "de": "An diesen Stellen seht ihr den Stand und gebt uns euer Feedback, bevor wir weiterarbeiten.",
+    "en": "At these points you see where things stand and give us your feedback before we carry on.",
+    "nl": "Op deze momenten zien jullie de stand van zaken en geven jullie feedback voordat we verdergaan."
+  },
+  "preise.loops.head": {
+    "de": "Feedbackschleife",
+    "en": "Feedback round",
+    "nl": "Feedbackronde"
+  },
+  "preise.loops.preview": {
+    "de": "Motivvorschau inkl. Reihenfolge (PDF)",
+    "en": "Motif preview incl. running order (PDF)",
+    "nl": "Motiefpreview incl. volgorde (pdf)"
+  },
+  "preise.loops.raw": {
+    "de": "Rohanimation in Weiß",
+    "en": "Raw animation in white",
+    "nl": "Ruwe animatie in wit"
+  },
+  "preise.loops.music": {
+    "de": "Musik",
+    "en": "Music",
+    "nl": "Muziek"
+  },
+  "preise.loops.color": {
+    "de": "Animation mit Farbeffekten passend zur Musik",
+    "en": "Animation with colour effects matched to the music",
+    "nl": "Animatie met kleureffecten passend bij de muziek"
+  },
+  "preise.loops.total": {
+    "de": "Feedbackschleifen gesamt",
+    "en": "Feedback rounds in total",
+    "nl": "Feedbackrondes totaal"
+  },
+  "preise.loopsNote": {
+    "de": "Eine Feedbackschleife ist euer gesammeltes Feedback in einem Dokument. Jede weitere Schleife kostet {price} netto.",
+    "en": "A feedback round is your collected feedback in one document. Each additional round costs {price} excluding VAT.",
+    "nl": "Een feedbackronde is jullie verzamelde feedback in één document. Elke extra ronde kost {price} excl. btw."
+  },
+  "preise.examplesKicker": {
+    "de": "Beispielhafte Preise",
+    "en": "Example prices",
+    "nl": "Voorbeeldprijzen"
+  },
+  "preise.examplesHeadline": {
+    "de": "Was kostet *eure Show*?",
+    "en": "What does *your show* cost?",
+    "nl": "Wat kost *jullie show*?"
+  },
+  "preise.examplesText": {
+    "de": "Groß der Ab-Preis mit dem höchsten Rabatt von {percent}, klein der Listenpreis vor Rabatten.",
+    "en": "In large type the from-price with the maximum discount of {percent}, in small type the list price before discounts.",
+    "nl": "Groot de vanafprijs met de hoogste korting van {percent}, klein de catalogusprijs vóór kortingen."
+  },
+  "preise.examples.tier": {
+    "de": "Design-Stufe",
+    "en": "Design level",
+    "nl": "Ontwerpniveau"
+  },
+  "preise.examples.table": {
+    "de": "Beispielpreise nach Drohnenzahl",
+    "en": "Example prices by number of drones",
+    "nl": "Voorbeeldprijzen per aantal drones"
+  },
+  "preise.examples.from": {
+    "de": "Ab-Preis",
+    "en": "From",
+    "nl": "Vanaf"
+  },
+  "preise.examples.list": {
+    "de": "Listenpreis",
+    "en": "List price",
+    "nl": "Catalogusprijs"
+  },
+  "preise.examples.listValue": {
+    "de": "Liste {price}",
+    "en": "List {price}",
+    "nl": "Catalogus {price}"
+  },
+  "preise.examples.note": {
+    "de": "Alle Preise netto zzgl. Anfahrt & Logistik.",
+    "en": "All prices excluding VAT, plus travel & logistics.",
+    "nl": "Alle prijzen excl. btw, plus reiskosten & logistiek."
+  },
+  "preise.discountsHeadline": {
+    "de": "Wann soll die Show sein?",
+    "en": "When should the show be?",
+    "nl": "Wanneer moet de show zijn?"
+  },
+  "preise.discount.standard": {
+    "de": "Fr–So, April bis Oktober",
+    "en": "Fri–Sun, April to October",
+    "nl": "vr–zo, april tot oktober"
+  },
+  "preise.discount.standardValue": {
+    "de": "Standard",
+    "en": "Standard",
+    "nl": "Standaard"
+  },
+  "preise.discount.weekday": {
+    "de": "Mo–Do, April bis Oktober",
+    "en": "Mon–Thu, April to October",
+    "nl": "ma–do, april tot oktober"
+  },
+  "preise.discount.winter": {
+    "de": "November bis März, ohne Silvester",
+    "en": "November to March, except New Year’s Eve",
+    "nl": "november tot maart, zonder oudejaarsavond"
+  },
+  "preise.discount.early": {
+    "de": "Frühbucher: Buchung mindestens {months} Monate vor der Show",
+    "en": "Early booking: book at least {months} months before the show",
+    "nl": "Vroegboeken: minstens {months} maanden voor de show boeken"
+  },
+  "preise.discount.max": {
+    "de": "Zusammen höchstens {percent}.",
+    "en": "Together at most {percent}.",
+    "nl": "Samen maximaal {percent}."
+  },
+  "preise.x.feedback.title": {
+    "de": "Weitere Feedbackschleife",
+    "en": "Additional feedback round",
+    "nl": "Extra feedbackronde"
+  },
+  "preise.x.feedback.sub": {
+    "de": "Noch eine Runde",
+    "en": "One more round",
+    "nl": "Nog een ronde"
+  },
+  "preise.x.feedback.text": {
+    "de": "Gesammeltes Feedback, eine weitere Schleife.",
+    "en": "Collected feedback, one more round.",
+    "nl": "Verzamelde feedback, een extra ronde."
+  },
+  "preise.x.from": {
+    "de": "ab {price} netto",
+    "en": "from {price} excl. VAT",
+    "nl": "vanaf {price} excl. btw"
+  },
+  "packageDetails.extra.feedback.short": {
+    "de": "Feedbackschleife",
+    "en": "Feedback round",
+    "nl": "Feedbackronde"
+  },
+  "packageDetails.extra.feedback.title": {
+    "de": "Weitere Feedbackschleife",
+    "en": "Additional feedback round",
+    "nl": "Extra feedbackronde"
+  },
+  "packageDetails.extra.feedback.text": {
+    "de": "Euer gesammeltes Feedback in einem Dokument, eine Schleife mehr als in eurer Design-Stufe.",
+    "en": "Your collected feedback in one document, one round more than in your design level.",
+    "nl": "Jullie verzamelde feedback in één document, één ronde meer dan in jullie ontwerpniveau."
+  },
+  "packageDetails.extra.behoerden.short": {
+    "de": "Genehmigung Grundstück",
+    "en": "Landowner permit",
+    "nl": "Toestemming terrein"
+  },
+  "packageDetails.extra.kontrollzone.short": {
+    "de": "Luftfahrt-Genehmigung",
+    "en": "Aviation permit",
+    "nl": "Luchtvaartvergunning"
+  },
+  "packageDetails.extra.from": {
+    "de": "ab {price} netto",
+    "en": "from {price} excl. VAT",
+    "nl": "vanaf {price} excl. btw"
+  },
+  "packageDetails.extra.fromIncluded": {
+    "de": "ab {price} netto, ab „Gemeinsam“ inklusive",
+    "en": "from {price} excl. VAT, included from “Together”",
+    "nl": "vanaf {price} excl. btw, vanaf ‘Samen’ inbegrepen"
   }
 }

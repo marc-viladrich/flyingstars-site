@@ -5,6 +5,8 @@ import {SHOW_DURATION,durationValues} from './show-duration.mjs';
 import packageData from './show-packages.json' with {type:'json'};
 import { createTranslator } from '../i18n/ui.mjs';
 import { localeFormat, formatNumber } from '../i18n/routing.mjs';
+import { money as euro } from '../lib/price-core.mjs';
+import { PRICE_MODEL } from './price-model.mjs';
 /** Texts of the pricing page (30.10.2026, from the Elevate branch): package cards, the comparison and extras.
  * The price questions live in the FAQ collection (tag `preise`), so the FAQ page and the pricing page share them.
  * Prices and drone counts come only from show-packages.ts. Facts follow the FlyingStars questionnaire of 21.10.2026:
@@ -145,9 +147,11 @@ const COMPARISON_NOTE = t('packageDetails.youProvideTheOnSiteSoundSystemAsTheEve
 interface Extra { id: string; short: string; icon: string; title: string; text: string; price: string; link?: { label: string; href: string } }
 const extraDetails = {
   express: { short: 'Express', icon: 'zap', title: t('packageDetails.aShowInUnderTwoWeeks'), text: t('packageDetails.lessThan14DaysUntilTheShowWePrioritiseDesign'), price: t('packageDetails.surchargeBasedOnScope') },
-  film: { short: t('packageDetails.rawFootage'), icon: 'camera', title: t('packageDetails.rawFootageFilmedByCameraDrone'), text: t('packageDetails.footageForYourAftermovieAndSocialMedia'), price: t('packageDetails.900IncludedInOdyssey',values) },
-  behoerden: { short: t('packageDetails.authorityLiaison'), icon: 'landmark', title: t('packageDetails.extendedAuthorityLiaison'), text: t('packageDetails.weHandleAllCommunicationWithPublicOfficesAndAuthorities'), price: t('packageDetails.priceOnRequest') },
-  kontrollzone: { short: t('packageDetails.nearAirports'), icon: 'plane', title: t('packageDetails.controlledAirspaceAndAirportLocations'), text: t('packageDetails.forControlledAirspaceAndSitesNearAirports'), price: t('packageDetails.priceOnRequest') },
+  film: { short: t('packageDetails.rawFootage'), icon: 'camera', title: t('packageDetails.rawFootageFilmedByCameraDrone'), text: t('packageDetails.footageForYourAftermovieAndSocialMedia'), price: t('packageDetails.extra.from', { price: euro(extras.film.price.amount, locale) }) },
+  // Preismodell 2027: Grundstück und Luftfahrt mit Ab-Preis, ab der Design-Stufe „Gemeinsam“ inklusive (price-model.json)
+  behoerden: { short: t('packageDetails.extra.behoerden.short'), icon: 'landmark', title: t('preise.x.behoerden.title'), text: t('preise.x.behoerden.text'), price: t('packageDetails.extra.fromIncluded', { price: euro(PRICE_MODEL.extras.grundstueck.price, locale) }) },
+  kontrollzone: { short: t('packageDetails.extra.kontrollzone.short'), icon: 'plane', title: t('preise.x.kontrollzone.title'), text: t('packageDetails.forControlledAirspaceAndSitesNearAirports'), price: t('packageDetails.extra.fromIncluded', { price: euro(PRICE_MODEL.extras.luftfahrt.price, locale) }) },
+  feedback: { short: t('packageDetails.extra.feedback.short'), icon: 'message-square', title: t('packageDetails.extra.feedback.title'), text: t('packageDetails.extra.feedback.text'), price: t('packageDetails.extra.from', { price: euro(PRICE_MODEL.extras.feedback, locale) }) },
   schweiz: { short: t('packageDetails.switzerland'), icon: 'swiss', title: t('packageDetails.showsInSwitzerland'), text: t('packageDetails.focaApplicationAndCustomsClearanceForOurFleet'), price: t('packageDetails.1900ExcludingVat',values) },
   international: { short: t('packageDetails.international'), icon: 'globe', title: t('packageDetails.showsOutsideTheEu'), text: t('packageDetails.permitsAndCustomsNonEu'), price: t('packageDetails.priceOnRequest') },
   indoor: { short: 'Indoor', icon: 'building-2', title: t('packageDetails.indoorDroneShows'), text: t('packageDetails.20To50Drones5To8MinutesCeilingHeight',values), price: t('packageDetails.fromApprox15000ExcludingVatFor20Drones',values), link: { label: t('packageDetails.moreAboutIndoorShows'), href: '/drohnenshow-indoor/' } },
