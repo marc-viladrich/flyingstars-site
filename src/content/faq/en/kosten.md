@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Our drone shows cost from 7,900 euros (net) plus travel. Where the price for your event lies depends mainly on three factors: how many drones you need, where the event takes place and which additional services you need. In our [configurator](/en/drohnenshow-preise/#konfigurator) you can put together your own package.
+Our drone shows cost from {{price.from}} (net) plus travel, depending on lead time and show date. Where the price for your event lies depends mainly on three factors: how many drones you need, where the event takes place and how closely you want to design the show with us. In our [configurator](/en/drohnenshow-preise/#konfigurator) you can see the price for your number of drones.

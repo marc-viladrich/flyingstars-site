@@ -4,4 +4,4 @@ tags: [faq-kosten]
 order: 4
 ---
 
-Wir gehen mit! Legt ihr uns ein besseres Angebot vor, schnüren wir euch bei gleicher Leistung ein günstigeres Paket.
+Wir gehen mit! Legt ihr uns ein besseres Angebot vor, machen wir euch bei gleicher Leistung ein günstigeres Angebot.

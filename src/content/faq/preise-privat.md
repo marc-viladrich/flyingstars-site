@@ -4,4 +4,4 @@ tags: [preise-moritz]
 order: 2
 ---
 
-Drohnen-Lichtshows für Privatpersonen zu buchen kostet ab 7.900 € (netto) zuzüglich Anfahrt. Unser kleinstes Paket SPARK haben wir speziell für Hochzeiten, Geburtstagsfeiern und Co. kreiert – weil jede Feier ein Highlight verdient.
+Drohnen-Lichtshows für Privatpersonen zu buchen kostet ab {{price.from}} (netto) zuzüglich Anfahrt. Schon mit 100 Drohnen zeichnen wir Initialen, Herzen oder Ringe an den Himmel – weil jede Feier ein Highlight verdient.

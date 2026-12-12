@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Yes. If you book at least six months before the show date, you get a 10% discount.
+Yes. If you book at least six months before the show date, you get a 10% discount. Shows from November to March (except New Year’s Eve) get 10%, Monday to Thursday 5%, together at most {{price.maxDiscount}}.

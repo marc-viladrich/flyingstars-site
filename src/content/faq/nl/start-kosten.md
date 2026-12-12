@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Onze droneshows kunnen jullie boeken vanaf € 7.900 (excl. btw). Met meer drones, bijzondere muziekwensen en extra opties maken jullie je evenement persoonlijk.
+Onze droneshows kunnen jullie boeken vanaf {{price.from}} (excl. btw). Met meer drones, bijzondere muziekwensen en extra opties maken jullie je evenement persoonlijk.

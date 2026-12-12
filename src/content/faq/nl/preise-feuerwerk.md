@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Dronechoreografieën zijn meestal iets duurder dan klassiek vuurwerk. Terwijl vuurwerk voor evenementen begint rond 5.000 euro (exclusief btw), ligt ons voordeligste pakket op 7.900 euro (exclusief btw). Daarvoor is het effect ook sterker: de meeste mensen zien de dansende lichtvliegers voor het eerst – een belevenis die je niet snel vergeet.
+Dronechoreografieën zijn meestal iets duurder dan klassiek vuurwerk. Terwijl vuurwerk voor evenementen begint rond 5.000 euro (exclusief btw), kost een show met 100 drones {{price.base}} (exclusief btw), met kortingen vanaf {{price.from}}. Daarvoor is het effect ook sterker: de meeste mensen zien de dansende lichtvliegers voor het eerst – een belevenis die je niet snel vergeet.

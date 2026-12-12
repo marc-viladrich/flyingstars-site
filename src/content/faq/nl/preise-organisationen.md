@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Organisaties kiezen meestal een van onze grotere pakketten, HORIZON of ODYSSEY. Die beginnen bij 15.900 euro (exclusief btw) plus reiskosten.
+Organisaties plannen meestal met 200 drones of meer en geven de show nauwer samen met ons vorm, bijvoorbeeld met het ontwerpniveau „Samen” (+{{price.tier.gemeinsam}}). 200 drones kosten {{price.list.200}} (exclusief btw) plus reiskosten, vóór kortingen.

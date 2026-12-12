@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Drone choreographies are usually a little more expensive than classic fireworks. While fireworks for events start at around 5,000 euros (excluding VAT), our most affordable package is 7,900 euros (excluding VAT). In return, the effect is stronger: most people are seeing the dancing light flyers for the first time – an experience you won't forget in a hurry.
+Drone choreographies are usually a little more expensive than classic fireworks. While fireworks for events start at around 5,000 euros (excluding VAT), a show with 100 drones costs {{price.base}} (excluding VAT), with discounts from {{price.from}}. In return, the effect is stronger: most people are seeing the dancing light flyers for the first time – an experience you won't forget in a hurry.

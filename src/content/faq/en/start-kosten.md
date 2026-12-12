@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-You can book our drone shows from €7,900 (net). With more drones, special music requests and additional options, you can personalise your event.
+You can book our drone shows from {{price.from}} (net). With more drones, special music requests and additional options, you can personalise your event.

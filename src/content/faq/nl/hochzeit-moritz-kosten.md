@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Onze pakketten beginnen bij € 7.900 (excl. btw) plus reiskosten. Wat jullie bruiloftsshow uiteindelijk kost, hangt onder meer af van het aantal drones, het ontwerp op maat en de reisafstand. Samen bespreken we wat het beste bij jullie past. Wat zeker is: we geven jullie een vaste prijs zonder verrassingen. Boekingen ruim van tevoren krijgen bovendien 10% korting.
+Een show met 100 drones begint bij {{price.from}} (excl. btw) plus reiskosten, afhankelijk van aanlooptijd en datum. Wat jullie bruiloftsshow uiteindelijk kost, hangt onder meer af van het aantal drones, het ontwerp op maat en de reisafstand. Samen bespreken we wat het beste bij jullie past. Wat zeker is: we geven jullie een vaste prijs zonder verrassingen. Boeken jullie minstens zes maanden voor de showdatum, dan krijgen jullie 10% vroegboekkorting.

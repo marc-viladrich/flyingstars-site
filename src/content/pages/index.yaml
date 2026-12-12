@@ -68,11 +68,11 @@ sections:
     pressItems:
       - { name: ZDF, logo: /brand/logos/presse-zdf.svg, cleared: true, knock: true, note: "1, 2 oder 3", "_key": "k_4791d0a73285012bba9c" }
       - { name: WDR, logo: /brand/logos/presse-wdr.svg, cleared: true, note: Fernsehen und Interviews, "_key": "k_e6e05aa8a4af009df49f" }
-      - { name: ntv, logo: /brand/logos/presse-ntv.svg, cleared: true, knock: true, note: Startup News, "_key": "k_b210d92e4cbf25bd0560" }
-      - { name: WAZ, logo: /brand/logos/presse-waz.svg, cleared: true, note: Ruhrorter Hafenfest, "_key": "k_af6d26f3bd912a26bb0f" }
-      - { name: heise online, logo: /brand/logos/presse-heise.svg, cleared: true, note: "Technische Innovation", "_key": "k_5e1f0a7c3b9d24e8a611" }
+      - { name: ntv, logo: /brand/logos/presse-ntv.svg, cleared: true, knock: true, note: Startup News, href: "https://www.n-tv.de/mediathek/magazine/startup_news/Drohnen-verwandeln-Nachthimmel-in-Showbuehne-article25835436.html", "_key": "k_b210d92e4cbf25bd0560" }
+      - { name: WAZ, logo: /brand/logos/presse-waz.svg, cleared: true, note: Ruhrorter Hafenfest, href: "https://www.waz.de/lokales/duisburg/article409722481/ruhrorter-hafenfest-die-geheimnisse-hinter-dem-neuen-highlight.html", "_key": "k_af6d26f3bd912a26bb0f" }
+      - { name: heise online, logo: /brand/logos/presse-heise.svg, cleared: true, note: "Technische Innovation", href: "https://www.heise.de/hintergrund/Drohnen-Lichtshows-Wie-es-hinter-den-Kulissen-aussieht-11089987.html?giftToken=a8418857-e862-4297-9f20-42696758e664", "_key": "k_5e1f0a7c3b9d24e8a611" }
       - { name: NDR, logo: /brand/logos/presse-ndr.svg, cleared: true, note: "Hallo Niedersachsen", "_key": "k_8c2d4f6a1e3b5d7f9a02" }
-      - { name: Tagesspiegel, logo: /brand/logos/presse-tagesspiegel.svg, cleared: true, note: "#BÖLLERCIAO", "_key": "k_3a7e9c1b5d2f4a6c8e13" }
+      - { name: Tagesspiegel, logo: /brand/logos/presse-tagesspiegel.svg, cleared: true, note: "#BÖLLERCIAO", href: "https://www.tagesspiegel.de/berlin/drohnen-statt-boller-deutsche-umwelthilfe-zeigt-alternative-zum-berliner-silvester-feuerwerk-10846906.html", "_key": "k_3a7e9c1b5d2f4a6c8e13" }
     todo: FlyingStars muss konkrete Show-Belege für Red Bull, Lamborghini, Bentley und ABUS liefern sowie schriftliche Nutzungsfreigaben für die Presselogos und konkrete Beiträge von ZDF/WDR.
     _key: k_820f4f09cb95dca51817
 
@@ -279,7 +279,7 @@ sections:
   - type: contactForm
     kicker: Drohnenshow beim Anbieter buchen
     headline: Lasst uns euren Auftritt planen
-    text: Erzählt uns von euren Ideen, stellt uns eure Frage oder reserviert einen der freien Termine 2027 und 2028. Wir antworten innerhalb von 48 Stunden.
+    text: Erzählt uns von euren Ideen, stellt uns eure Fragen oder reserviert einen der freien Termine 2027 und 2028. Wir antworten innerhalb von 48 Stunden.
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     _key: k_101f174c707888bef85a
 

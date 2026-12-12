@@ -5,16 +5,16 @@ tags:
 order: 4
 draft: false
 translationContractVersion: 2
-translationSourceHash: f8b694614840e5dfe47e57dfc4d877ea283c6650c38d916990bcced1e89af746
+translationSourceHash: 168a66e9d17b7bdc11bccffe6f077d297b150735493feb1e49c09294e828fa29
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: f8b694614840e5dfe47e57dfc4d877ea283c6650c38d916990bcced1e89af746
+  sourceFingerprint: 168a66e9d17b7bdc11bccffe6f077d297b150735493feb1e49c09294e828fa29
   fields:
     - address: /body
-      sourceFingerprint: f4459f0a2659585295502c84af9ddf5a97dcf812a5ac5ed728e7f7d9d4efc455
-      targetFingerprint: c64984d4117e9a9b42408aadf1ee510fe81f43c8dd4dbffa69fd6008ce680902
+      sourceFingerprint: bd02daf2f7f4fd09fb12dfc0bb52c52727b008fd75eded66347cdb70f791d78e
+      targetFingerprint: e7229521dad4121cd81f583d23b3ffc5bd7f970f88c4e4e6366bcc98c681a72d
       status: adopted-existing
     - address: /question
       sourceFingerprint: 85d5a370678f6459936243cc21f411b2b4ff725af3bda97097f1c3cc09fc496c
@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-We brengen de ervaring mee van meer dan 150 evenementen voor bedrijven, bureaus, gemeenten, festivals en particulieren in Duitsland, Oostenrijk, Zwitserland en wereldwijd. Met pakketten op maat, ook voor kleine evenementen, en een planning in minder dan twee weken kunnen we bovendien bijna elke wens waarmaken.
+We brengen de ervaring mee van meer dan 150 evenementen voor bedrijven, bureaus, gemeenten, festivals en particulieren in Duitsland, Oostenrijk, Zwitserland en wereldwijd. Met shows vanaf 100 drones, ook voor kleine evenementen, en een planning in minder dan twee weken kunnen we bovendien bijna elke wens waarmaken.

@@ -27,7 +27,7 @@ sections:
       - value: 700 drones
         label: grootste show
         _key: k_9b3d5f7a1c2e4b6d8f21
-      - value: "{{duration.outdoor.typical}}–{{duration.outdoor.max}} min"
+      - value: "{{duration.outdoor.min}}–{{duration.outdoor.max}} min"
         label: showduur
         _key: k_2e6a8c0b4d1f3a5c7e32
     _key: k_cabb99b46c806fc432fa
@@ -144,6 +144,7 @@ sections:
         _key: k_af6d26f3bd912a26bb0f
       - name: heise online
         logo: /brand/logos/presse-heise.svg
+        href: https://www.heise.de/hintergrund/Drohnen-Lichtshows-Wie-es-hinter-den-Kulissen-aussieht-11089987.html?giftToken=a8418857-e862-4297-9f20-42696758e664
         cleared: true
         knock: false
         note: "Technische innovatie"
@@ -307,8 +308,8 @@ sections:
         gate: false
         _key: k_b22b05daa48eb35fd92c
       - title: "#3 Showdag"
-        text: "Wij regelen alles: opbouw drieënhalf uur voor de voorstelling, veiligheid, afbouw. De dronereclame zelf duurt 10 tot 25 minuten."
-        duration: 3,5 u opbouw · show 10–25 min
+        text: "Wij regelen alles: opbouw drieënhalf uur voor de voorstelling, veiligheid, afbouw. De dronereclame zelf duurt {{duration.outdoor.min}} tot {{duration.outdoor.max}} minuten."
+        duration: "3,5 u opbouw · show {{duration.outdoor.min}}–{{duration.outdoor.max}} min"
         gate: false
         _key: k_9ebfd8a7c65e0d2211e6
     _key: k_a7152263e0461f67ead9
@@ -393,12 +394,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: 4fe9063419a1f806d53286c3ad91efbaeea21fddde40515dad08da894847ffd1
+translationSourceHash: 94a9afdb232121beb8fb5ec662e8717e34a2187bacfdd81627667a27fecf3b88
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 4fe9063419a1f806d53286c3ad91efbaeea21fddde40515dad08da894847ffd1
+  sourceFingerprint: 94a9afdb232121beb8fb5ec662e8717e34a2187bacfdd81627667a27fecf3b88
   fields:
     - address: /description
       sourceFingerprint: 55c09d6e4bd94d5ba203989c7c57df589eef7e93ff1d1cbbb2414f0d57c2266f
@@ -981,12 +982,12 @@ translationEvidence:
       targetFingerprint: f88e53d0a676bd317d49bcffd51aaffc59a4cbe34d7a0f847599a45a22a91f6f
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_9ebfd8a7c65e0d2211e6/duration
-      sourceFingerprint: d487810044e1785a8eccec790c4f7a4aa90c7c28180131c035b5c42d630ac01f
-      targetFingerprint: 9898bc7a33f0a1e311a1e5cef74e0d9b1667f81c6ce33194b0a04381efe1b5c5
+      sourceFingerprint: faf1711c7906361d9584c3b04466bbfcb35b30e561eca65e4542ee3b4558375a
+      targetFingerprint: fe025803c2a2ff401917c7a7b36860a3d02240d200fd46476296aa2c013473b0
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_9ebfd8a7c65e0d2211e6/text
-      sourceFingerprint: 9dcf36dfb1b3bcfe29c4a8dc168c8335c02c69ae07efe5f18ca38aa13312139f
-      targetFingerprint: eedc134efccc6f7c581f58dbe81c4571aa4980eb2f11e15142ee9891d7512669
+      sourceFingerprint: 0fb36cc53df6f0f8a8f04b00ef07b2b26de26cde06bfd9e3452bba4ac931daec
+      targetFingerprint: 9855c4d88e31ca4e656eefe3c03d2dd6ed91e06750f9a232dcdf09479f334c2b
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_9ebfd8a7c65e0d2211e6/title
       sourceFingerprint: e5e9a405dca63c5d1b18344d615460dcdd0261abaf24d1ed3302aee8d27deb99
@@ -1125,8 +1126,8 @@ translationEvidence:
       targetFingerprint: 63895bd42c5665a627a1c3b6bfe50ccdf17b5df9eec58a04564d6d6b20876e60
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_2e6a8c0b4d1f3a5c7e32/value
-      sourceFingerprint: 1be753ae54a232480f22e1ad9368481f9254d2e4c122f14dce9744d5ab163b94
-      targetFingerprint: 7d8849f936bba71ff6c0805ccd6d840b691b768834a85013a256354b07a424b8
+      sourceFingerprint: 58752ca927c2aac21f06a7196d29fbda9eb4078e1f87b65a75cfb1b68e3ce6ee
+      targetFingerprint: 85b26353b3c02619931411bdef0910c6138f78652319cccc4bc92c7889883652
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_4c1e8a2f7b9d3e5a6c10/label
       sourceFingerprint: e1599b57daebb826acca963e0854a9df7121ad8d63f07263adf3ed4320bfe9c2

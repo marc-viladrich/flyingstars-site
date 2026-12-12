@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Een droneshow van FlyingStars kost vanaf 7.900 euro (exclusief btw) plus reiskosten voor een voorstelling met 100 drones. Hoeveel jullie prijs bedraagt, hangt vooral af van het aantal drones, de lengte van de reis en de gewenste extra diensten. De meeste evenementen liggen in het lagere tot middelste bereik van vijf cijfers.
+Een droneshow van FlyingStars met 100 drones kost {{price.base}} (exclusief btw) plus reiskosten, elke extra drone {{price.perDrone}}. Afhankelijk van de aanlooptijd en de datum van de show is er tot {{price.maxDiscount}} korting, dan begint hij bij {{price.from}}. Daarbij komt hoe nauw jullie de show samen met ons willen vormgeven. De meeste evenementen liggen in het lagere tot middelste bereik van vijf cijfers.

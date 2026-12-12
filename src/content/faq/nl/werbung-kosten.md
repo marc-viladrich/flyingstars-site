@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Onze pakketten beginnen bij € 7.900 (excl. btw) plus reiskosten. Daarvoor krijgen jullie het volledige pakket met een eigen verhaallijn en motieven uit 100 drones. Daarmee kunnen jullie al een aantal logo's, claims en dergelijke laten zien. Hoe complexer de motieven en hoe spectaculairder de act moet worden, hoe meer de voorstelling kost.
+Onze shows beginnen bij {{price.from}} (excl. btw) plus reiskosten. Daarvoor krijgen jullie een eigen verhaallijn met motieven uit 100 drones. Daarmee kunnen jullie al een aantal logo's, claims en dergelijke laten zien. Hoe complexer de motieven en hoe spectaculairder de act moet worden, hoe meer de voorstelling kost.

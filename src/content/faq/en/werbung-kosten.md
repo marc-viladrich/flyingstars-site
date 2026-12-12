@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Our packages start at €7,900 (net) plus travel. For that you get the full package with a bespoke storyline and motifs made of 100 drones, enough to show a number of logos, claims and the like. The more complex the motifs and the more spectacular the act, the more the performance costs.
+Our shows start at {{price.from}} (net) plus travel. For that you get a bespoke storyline with motifs made of 100 drones, enough to show a number of logos, claims and the like. The more complex the motifs and the more spectacular the act, the more the performance costs.

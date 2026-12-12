@@ -69,7 +69,7 @@ sections:
       - { name: WDR, logo: /brand/logos/presse-wdr.svg, cleared: true, note: Fernsehen und Interviews, "_key": "k_e6e05aa8a4af009df49f" }
       - { name: ntv, logo: /brand/logos/presse-ntv.svg, cleared: true, knock: true, note: Startup News, href: "https://www.n-tv.de/mediathek/magazine/startup_news/Drohnen-verwandeln-Nachthimmel-in-Showbuehne-article25835436.html", "_key": "k_b210d92e4cbf25bd0560" }
       - { name: WAZ, logo: /brand/logos/presse-waz.svg, cleared: true, note: Ruhrorter Hafenfest, href: "https://www.waz.de/lokales/duisburg/article409722481/ruhrorter-hafenfest-die-geheimnisse-hinter-dem-neuen-highlight.html", "_key": "k_af6d26f3bd912a26bb0f" }
-      - { name: heise online, logo: /brand/logos/presse-heise.svg, cleared: true, note: "Technische Innovation", "_key": "k_5e1f0a7c3b9d24e8a611" }
+      - { name: heise online, logo: /brand/logos/presse-heise.svg, cleared: true, note: "Technische Innovation", href: "https://www.heise.de/hintergrund/Drohnen-Lichtshows-Wie-es-hinter-den-Kulissen-aussieht-11089987.html?giftToken=a8418857-e862-4297-9f20-42696758e664", "_key": "k_5e1f0a7c3b9d24e8a611" }
       - { name: NDR, logo: /brand/logos/presse-ndr.svg, cleared: true, note: "Hallo Niedersachsen", "_key": "k_8c2d4f6a1e3b5d7f9a02" }
       - { name: Tagesspiegel, logo: /brand/logos/presse-tagesspiegel.svg, cleared: true, note: "#BÖLLERCIAO", href: "https://www.tagesspiegel.de/berlin/drohnen-statt-boller-deutsche-umwelthilfe-zeigt-alternative-zum-berliner-silvester-feuerwerk-10846906.html", "_key": "k_3a7e9c1b5d2f4a6c8e13" }
     _key: k_48c987e8cc523f41aa47
@@ -219,7 +219,7 @@ sections:
     surface: plain
     marks:
       - { value: 48 h, label: "#1 Anfrage", text: "Teilt ihr uns das Datum, den Ort und den Anlass mit, melden wir uns innerhalb von 48 Stunden mit Ideen zurück. Ein Erstgespräch ist der nächste Schritt, ein Vor-Ort-Termin selten nötig.", "_key": "k_bcd783da285c16316e38" }
-      - { value: < 2 Wochen, label: "#2 Planung", text: "Wir bauen Storyline und Motive. Gerne könnt ihr Wünsche einbringen. Wir kümmern uns zudem um alle Genehmigungen, ihr liefert nur die Zustimmung der Grundstückseigentümer:innen.", "_key": "k_1a7a9d6124366c37cbbf" }
+      - { value: < 2 Wochen, label: "#2 Planung", text: "Wir bauen Storyline und Motive. Gerne könnt ihr Wünsche einbringen. Wir kümmern uns zudem um alle Genehmigungen, ihr liefert nur die Zustimmung der Grundstückseigentümer:innen, und auch dabei helfen wir euch gerne.", "_key": "k_1a7a9d6124366c37cbbf" }
       - { value: "3,5 h", label: "#3 Showtag", text: "Während ihr eure Gäste betreut, bauen wir auf (dreieinhalb Stunden), führen die Show durch ({{duration.indoor.min}} bis {{duration.indoor.max}} Minuten) und bauen geräuschlos wieder ab.", "_key": "k_2a47818390caa6ae1614" }
       - { value: "{{duration.indoor.min}}–{{duration.indoor.max}} Min", label: Show, "_key": "k_46482fb214bdc46258be" }
     _key: k_cca8a7702a948ca38dce

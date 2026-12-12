@@ -4,4 +4,4 @@ tags: [preise-moritz]
 order: 4
 ---
 
-Die Anzahl der Flugobjekte ist ausschlaggebend für den endgültigen Preis. Unser Paket mit 100 Drohnen beginnt etwa bei 7.900 € (netto). 300 Drohnen kosten dagegen ab 25.700 € (netto), 500 Drohnen ab 45.300 € (netto). Eine Darbietung mit 1.000 Drohnen liegt im hohen fünfstelligen oder niedrigen sechsstelligen Bereich.
+Die Anzahl der Flugobjekte ist ausschlaggebend für den Preis. 100 Drohnen kosten {{price.base}} (netto), jede weitere Drohne {{price.perDrone}}. 300 Drohnen liegen damit bei {{price.list.300}}, 500 Drohnen bei {{price.list.500}} und 1.000 Drohnen bei {{price.list.1000}} (jeweils netto, vor Rabatten von bis zu {{price.maxDiscount}}).

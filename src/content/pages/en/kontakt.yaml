@@ -4,7 +4,7 @@ sections:
   - type: contactForm
     kicker: Contact
     headline: We look forward to *meeting you*
-    text: Plan your show with us, ask your question (maybe our FAQ helps?) or reserve a date for 2027 and 2028. We'll reply within 48 hours at the latest.
+    text: Plan your show with us, ask your questions (maybe our FAQ helps?) or reserve a date for 2027 and 2028. We'll reply within 48 hours at the latest.
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     _key: k_f0a092b80d21327d2779
   - type: contactDetails
@@ -16,12 +16,12 @@ sections:
     _key: k_b12e1279f01fbae7cfb2
 noindex: false
 translationContractVersion: 2
-translationSourceHash: 389582ac07e8ceb01e0a8b48b880f48d3cee2f5cdbcaf75b6f2f687fd8339916
+translationSourceHash: 8fbe9fb064aecae2a09eae72a6d795eb601527a9613f4c5281c67fa837fed2f9
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 389582ac07e8ceb01e0a8b48b880f48d3cee2f5cdbcaf75b6f2f687fd8339916
+  sourceFingerprint: 8fbe9fb064aecae2a09eae72a6d795eb601527a9613f4c5281c67fa837fed2f9
   fields:
     - address: /description
       sourceFingerprint: 41df039b3257cd410500ba5b201578cae8754d65b5c85cffa479146cd770eafc
@@ -60,8 +60,8 @@ translationEvidence:
       targetFingerprint: 2dd680541bd42c34e82fc9a79aed01af3a90d3dd82c119d9ea99b1ac098ff81e
       status: adopted-existing
     - address: /sections/@k_f0a092b80d21327d2779/text
-      sourceFingerprint: 6b99686f1233862f59aee8e1bf9f09aa6ffb37df8ac4eab171272bcf1051617e
-      targetFingerprint: 43a7943b980bfe1af62368047a156c9044840ab7a63cb432cadd754c5f9f94db
+      sourceFingerprint: 9cd8a9563a1ce591228c03b00f9bf19a0df0f6e9da78a8fa779b4f608c541835
+      targetFingerprint: 7720c2b5fbd48616933118b72e1214956413bc0635b922b4e826b8edbd74b1de
       status: adopted-existing
     - address: /title
       sourceFingerprint: e61c085f875f0533badfe54b82c1b310ab6916f533afa7da5393d5cd82dfe230

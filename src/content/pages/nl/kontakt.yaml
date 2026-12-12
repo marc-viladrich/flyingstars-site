@@ -4,7 +4,7 @@ sections:
   - type: contactForm
     kicker: Contact
     headline: We kijken ernaar uit om jullie te *leren kennen*
-    text: Plan jullie show met ons, stel jullie vraag (misschien helpt onze FAQ?) of reserveer een datum voor 2027 en 2028. We antwoorden uiterlijk binnen 48 uur.
+    text: Plan jullie show met ons, stel jullie vragen (misschien helpt onze FAQ?) of reserveer een datum voor 2027 en 2028. We antwoorden uiterlijk binnen 48 uur.
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     _key: k_f0a092b80d21327d2779
   - type: contactDetails
@@ -16,12 +16,12 @@ sections:
     _key: k_b12e1279f01fbae7cfb2
 noindex: false
 translationContractVersion: 2
-translationSourceHash: 389582ac07e8ceb01e0a8b48b880f48d3cee2f5cdbcaf75b6f2f687fd8339916
+translationSourceHash: 8fbe9fb064aecae2a09eae72a6d795eb601527a9613f4c5281c67fa837fed2f9
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 389582ac07e8ceb01e0a8b48b880f48d3cee2f5cdbcaf75b6f2f687fd8339916
+  sourceFingerprint: 8fbe9fb064aecae2a09eae72a6d795eb601527a9613f4c5281c67fa837fed2f9
   fields:
     - address: /description
       sourceFingerprint: 41df039b3257cd410500ba5b201578cae8754d65b5c85cffa479146cd770eafc
@@ -60,8 +60,8 @@ translationEvidence:
       targetFingerprint: 2dd680541bd42c34e82fc9a79aed01af3a90d3dd82c119d9ea99b1ac098ff81e
       status: adopted-existing
     - address: /sections/@k_f0a092b80d21327d2779/text
-      sourceFingerprint: 6b99686f1233862f59aee8e1bf9f09aa6ffb37df8ac4eab171272bcf1051617e
-      targetFingerprint: b0b12532548270499de270bb9d2b0277d185ff19e1c6573d5bc89b185955a9a3
+      sourceFingerprint: 9cd8a9563a1ce591228c03b00f9bf19a0df0f6e9da78a8fa779b4f608c541835
+      targetFingerprint: b3ae1b2b95c37e0028a9d9eaa70e5a52469ddebe922677e19da44f707e587cfd
       status: adopted-existing
     - address: /title
       sourceFingerprint: e61c085f875f0533badfe54b82c1b310ab6916f533afa7da5393d5cd82dfe230

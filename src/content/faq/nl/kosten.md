@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Onze droneshows kosten vanaf 7.900 euro (netto) plus reiskosten. Waar de prijs voor jullie event ligt, hangt vooral af van drie factoren: hoeveel drones jullie nodig hebben, waar het evenement plaatsvindt en welke extra diensten jullie nodig hebben. In onze [configurator](/nl/drohnenshow-preise/#konfigurator) stellen jullie zelf jullie pakket samen.
+Onze droneshows kosten vanaf {{price.from}} (netto) plus reiskosten, afhankelijk van de aanlooptijd en de datum van de show. Waar de prijs voor jullie event ligt, hangt vooral af van drie factoren: hoeveel drones jullie nodig hebben, waar het evenement plaatsvindt en hoe nauw jullie de show samen met ons willen vormgeven. In onze [configurator](/nl/drohnenshow-preise/#konfigurator) zien jullie de prijs voor jullie aantal drones.

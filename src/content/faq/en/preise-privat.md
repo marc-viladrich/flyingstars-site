@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Booking a drone light show as a private person costs from 7,900 euros (excluding VAT) plus travel. We created our smallest package, SPARK, especially for weddings, birthday parties and the like – because every celebration deserves a highlight.
+Booking a drone light show as a private person costs from {{price.from}} (excluding VAT) plus travel. With just 100 drones we draw initials, hearts or rings in the sky – because every celebration deserves a highlight.

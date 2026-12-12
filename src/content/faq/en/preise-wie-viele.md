@@ -4,16 +4,16 @@ tags: [preise-moritz]
 order: 9
 draft: false
 translationContractVersion: 2
-translationSourceHash: 57b240e77e6c20e273ee41b76ead429a8debd0c74af06168ddf477bcb325fd44
+translationSourceHash: 7b51647324eb8ec61d2ebdaf30e62b0704c46e3bb3aa667ac5dab06ab2e0cee2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 57b240e77e6c20e273ee41b76ead429a8debd0c74af06168ddf477bcb325fd44
+  sourceFingerprint: 7b51647324eb8ec61d2ebdaf30e62b0704c46e3bb3aa667ac5dab06ab2e0cee2
   fields:
     - address: /body
-      sourceFingerprint: bdd550bda9d15810db0aea5b3454e360c56b484f634f378e55d87a8f4978428b
-      targetFingerprint: 30afbb5c96e03d05e44c54eb7f66cd061c90ab5bb5c7dc72a49b6dae0535cdb6
+      sourceFingerprint: 627d49f6fc224e23c754308fe42d58cd5ca86f009275896009c7242e6f1319fa
+      targetFingerprint: f074c83d31ca6be859a962501971d1e0be5d97af7a557078e42853958d54ffc0
       status: adopted-existing
     - address: /question
       sourceFingerprint: 6069b137537c1d2374eb558e2fb30bcacf5a6db0554d27124bc7d5e1fe0729c0
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-That depends on what you want to show! We can visualise simple lettering such as initials or simple logos with just 100 drones. 200 drones deliver more detail. From 300 light pixels, complex motifs made of several parts are possible. Together we'll find out which package suits you.
+That depends on what you want to show! We can visualise simple lettering such as initials or simple logos with just 100 drones. 200 drones deliver more detail. From 300 light pixels, complex motifs made of several parts are possible. Together we'll find out which number of drones suits you.

@@ -4,4 +4,4 @@ tags: [hochzeit-moritz]
 order: 1
 ---
 
-Unsere Pakete beginnen bei 7.900 € (netto) zuzüglich Anfahrt. Wie viel eure Hochzeitsshow am Ende kostet, hängt unter anderem von der Anzahl der Drohnen, der individuellen Gestaltung und der Anfahrt ab. Gemeinsam besprechen wir, was am besten zu euch passt. Ganz sicher geben wir euch aber einen Festpreis ohne Überraschungen. Buchungen im Voraus erhalten zusätzlich einen Rabatt von 10 %.
+Eine Show mit 100 Drohnen beginnt bei {{price.from}} (netto) zuzüglich Anfahrt, je nach Vorlauf und Datum. Wie viel eure Hochzeitsshow am Ende kostet, hängt unter anderem von der Anzahl der Drohnen, der individuellen Gestaltung und der Anfahrt ab. Gemeinsam besprechen wir, was am besten zu euch passt. Ganz sicher geben wir euch aber einen Festpreis ohne Überraschungen. Bucht ihr mindestens sechs Monate vor dem Showdatum, erhaltet ihr 10 % Frühbucherrabatt.

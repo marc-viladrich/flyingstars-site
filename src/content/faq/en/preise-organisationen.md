@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Organisations usually choose one of our larger packages, HORIZON or ODYSSEY. They start at 15,900 euros (excluding VAT) plus travel.
+Organisations usually plan with 200 drones or more and design the show more closely with us, for example with the “Together” design level (+{{price.tier.gemeinsam}}). 200 drones cost {{price.list.200}} (excluding VAT) plus travel, before discounts.

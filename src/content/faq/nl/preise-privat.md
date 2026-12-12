@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Een dronelichtshow boeken als particulier kost vanaf 7.900 euro (exclusief btw) plus reiskosten. Ons kleinste pakket SPARK hebben we speciaal gemaakt voor bruiloften, verjaardagsfeesten en dergelijke – omdat elk feest een hoogtepunt verdient.
+Een dronelichtshow boeken als particulier kost vanaf {{price.from}} (exclusief btw) plus reiskosten. Al met 100 drones tekenen we initialen, harten of ringen aan de hemel – omdat elk feest een hoogtepunt verdient.

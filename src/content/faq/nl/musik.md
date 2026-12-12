@@ -4,16 +4,16 @@ tags: [faq-drohnenshows]
 order: 4
 draft: false
 translationContractVersion: 2
-translationSourceHash: 64d3f4a4503f7cd28f00d605cf3008654147379f3224016b2af96b0c4bc4e074
+translationSourceHash: 87b0301828ac82b05791387d1e6411bac051c58e6dc65006e0af09a7fbdcba09
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 64d3f4a4503f7cd28f00d605cf3008654147379f3224016b2af96b0c4bc4e074
+  sourceFingerprint: 87b0301828ac82b05791387d1e6411bac051c58e6dc65006e0af09a7fbdcba09
   fields:
     - address: /body
-      sourceFingerprint: 9c695e5fe5d15a4441bea64aa44d8f5152b7a61ce3262268bf180a1e1da3c0a1
-      targetFingerprint: df3b9bd2be25be9b326d35aa2144250a9c059aacf14612f4f4f78b23f75fd9dc
+      sourceFingerprint: dd0c4a9a12f603c8f70d6b1f5e653f33f9d1e097adb90375c74c88f13662b824
+      targetFingerprint: 6049ce219d46cd019969c67b4bcfcf834551d7d1fee85cb30254d09b482566f8
       status: adopted-existing
     - address: /question
       sourceFingerprint: 3e07c0f39f1e443b7cfa07ada1dfb203d681b771433fce43011d6bcde088d885
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-We plannen onze choreografie rond jullie favoriete playlist. De muziekmontage zit in het pakket (rechtenvrij of jullie eigen muziek). De geluidsinstallatie ter plaatse regelt meestal de organisator. Voor een synchrone vlucht stemmen we dan af met de dj ter plaatse.
+We plannen onze choreografie rond jullie favoriete playlist. De muziekmontage zit in de prijs (rechtenvrij of jullie eigen muziek); vanaf het ontwerpniveau „Samen” plannen we de show precies op de maat. De geluidsinstallatie ter plaatse regelt meestal de organisator. Voor een synchrone vlucht stemmen we dan af met de dj ter plaatse.

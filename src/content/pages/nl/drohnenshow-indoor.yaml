@@ -186,6 +186,7 @@ sections:
         _key: k_af6d26f3bd912a26bb0f
       - name: heise online
         logo: /brand/logos/presse-heise.svg
+        href: https://www.heise.de/hintergrund/Drohnen-Lichtshows-Wie-es-hinter-den-Kulissen-aussieht-11089987.html?giftToken=a8418857-e862-4297-9f20-42696758e664
         cleared: true
         knock: false
         note: "Technische innovatie"
@@ -399,7 +400,7 @@ sections:
         _key: k_bcd783da285c16316e38
       - value: < 2 weken
         label: "#2 Planning"
-        text: Wij bouwen verhaallijn en motieven. Jullie wensen zijn van harte welkom. We regelen bovendien alle vergunningen, jullie leveren alleen de toestemming van de grondeigenaren.
+        text: Wij bouwen verhaallijn en motieven. Jullie wensen zijn van harte welkom. We regelen bovendien alle vergunningen, jullie leveren alleen de toestemming van de grondeigenaren, en ook daarbij helpen we jullie graag.
         _key: k_1a7a9d6124366c37cbbf
       - value: 3,5 u
         label: "#3 Showdag"
@@ -473,13 +474,13 @@ sections:
     tags:
       - indoor-moritz
     _key: k_b9b4c25755db13474604
-translationSourceHash: b824ab2851ff5a5522b7f49dbfc7bbc919f9b364e22de1d43ac741ca2a1d259e
+translationSourceHash: f93dc8cb502431915b46a391d3a11e7cb5283131a44c61b896bf87dcf550576a
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: b824ab2851ff5a5522b7f49dbfc7bbc919f9b364e22de1d43ac741ca2a1d259e
+  sourceFingerprint: f93dc8cb502431915b46a391d3a11e7cb5283131a44c61b896bf87dcf550576a
   fields:
     - address: /description
       sourceFingerprint: c27b969fad8ba3c76f8d9aa5384748cd5098ed33473dc08d0c28af1fbb47449e
@@ -1326,8 +1327,8 @@ translationEvidence:
       targetFingerprint: f196f9fa1a44e8ef3b48bc3c97f46f39d1a4eceb857bd133caaf6e966664aff8
       status: adopted-existing
     - address: /sections/@k_cca8a7702a948ca38dce/marks/@k_1a7a9d6124366c37cbbf/text
-      sourceFingerprint: 7a0ced1a42f8e04de1e452adae4a650ee659ac6e444dc72c15fcbeef658c2bdc
-      targetFingerprint: c19cf255bde19d5064a8da89f2a6f01d95e609c83839ce35bd79a44bcc2e956e
+      sourceFingerprint: b52a0a10ccf21b778bf433b5e90be244443ee78f9e57a2fea94c82a89a34081c
+      targetFingerprint: 721943514e3256f28e12deda083de735510180b3fdee9a7ff5332fefcdc1f5e6
       status: adopted-existing
     - address: /sections/@k_cca8a7702a948ca38dce/marks/@k_1a7a9d6124366c37cbbf/value
       sourceFingerprint: 0dc0ad36ef333576dc88d3da6d6b6cae1c5446b9e88b5e34e9204a1bddf22752

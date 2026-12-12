@@ -4,16 +4,16 @@ tags: [faq-sicherheit]
 order: 4
 draft: false
 translationContractVersion: 2
-translationSourceHash: 3c3df46017a5431c7f8f15dc8e3c75ec2de6a5f5f810b2c9f773297e443ec4a2
+translationSourceHash: 1ac2d90d33e9b8f3029d48c3212d35a98ef4fd9216c42c1f11e644917c69d771
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 3c3df46017a5431c7f8f15dc8e3c75ec2de6a5f5f810b2c9f773297e443ec4a2
+  sourceFingerprint: 1ac2d90d33e9b8f3029d48c3212d35a98ef4fd9216c42c1f11e644917c69d771
   fields:
     - address: /body
-      sourceFingerprint: a603307956d2060f7acb8810ac30bd2b3fbacc0702a465d3a4adafcd7867db51
-      targetFingerprint: acb3ba9c4c3b33281a88ffcea0e7697380b251cefde39b39d8781f9aeaebbd0c
+      sourceFingerprint: a413fd8afb5d251bbcda53415f146661f7bbeaa93e1b48bec1181e31a0f0b5c8
+      targetFingerprint: 2c778da01a87c8ff8858488d842b942d805dfbad2cc732ca6f731518d25a8f35
       status: adopted-existing
     - address: /question
       sourceFingerprint: a6e481d5ef0ca228c169be4f67c744b862e51f3f5657787bd3b38e0d75697b48
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Elk pakket omvat een aansprakelijkheidsverzekering die jullie en ons verzekert bij schade tot 1,3 miljoen euro.
+Elke show omvat een aansprakelijkheidsverzekering die jullie en ons verzekert bij schade tot 1,3 miljoen euro.

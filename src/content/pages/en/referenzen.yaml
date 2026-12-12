@@ -19,7 +19,7 @@ sections:
     items:
       - label: "2022"
         value: "8"
-        text: "Our start: 50 drones for a private birthday. A few weeks later we flew for Bogner, Bosch and over Borussia-Park in Mönchengladbach."
+        text: "Our start: 50 drones for a private birthday on 13 August. Just a few weeks later we flew for Bogner, Bosch and PUMA, among others, at Borussia-Park in Mönchengladbach."
         _key: k_558285939749d8a5ecdc
       - label: "2023"
         value: "42"
@@ -144,14 +144,14 @@ sections:
       label: Request a show
       href: /kontakt/
     _key: k_c1a5be42dc3124d739c0
-translationSourceHash: 98b55cbb10aeb90001d0524f7b4e902842a4013a943974c954e88ec4366f9bb4
+translationSourceHash: 35172571b1729596b141d4316b65b0ef72132ee6e04c971c2a0fcb3c5eeb1a1e
 noindex: false
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 98b55cbb10aeb90001d0524f7b4e902842a4013a943974c954e88ec4366f9bb4
+  sourceFingerprint: 35172571b1729596b141d4316b65b0ef72132ee6e04c971c2a0fcb3c5eeb1a1e
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -357,8 +357,8 @@ translationEvidence:
       targetFingerprint: 9ede2b17c9a689103616c95a71a1d3aa583d249253967f7895507176ea2ab460
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/items/@k_558285939749d8a5ecdc/text
-      sourceFingerprint: 2557eae40cceca84bc7437afdbcc8408d2de2d776082e3fa6b87a9a7f58e8461
-      targetFingerprint: c3b7ec3b2159566fabc7a0dd5c590a24b7dc236379f34ed2cca8d12922acc352
+      sourceFingerprint: 06bfd2d2f94c6f21d73675839def24670920312c46cee0713fce90198acf1083
+      targetFingerprint: 04b120074904110cc3a270ac6ab18dbac58ddf55aea3ae1290b1ceee0726f72e
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/items/@k_558285939749d8a5ecdc/value
       sourceFingerprint: f9a959cf7bfdae95a6df922a53f08a47e6567970104653482b5da38554a11ebe

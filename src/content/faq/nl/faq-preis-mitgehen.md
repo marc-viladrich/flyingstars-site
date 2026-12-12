@@ -4,16 +4,16 @@ tags: [faq-kosten]
 order: 4
 draft: false
 translationContractVersion: 2
-translationSourceHash: 20cae72743dd094e62e86030e98ac1f764cf44ce8b5191edea3211c82f809942
+translationSourceHash: 961f723064a3e1f2f7b2953210c253daffcbc776b91a6fdf08cd962a567d5b0d
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 20cae72743dd094e62e86030e98ac1f764cf44ce8b5191edea3211c82f809942
+  sourceFingerprint: 961f723064a3e1f2f7b2953210c253daffcbc776b91a6fdf08cd962a567d5b0d
   fields:
     - address: /body
-      sourceFingerprint: c0fd547762cfa91672ee9eb40e81e3952014844560d7c757233cbfbdb65f7b77
-      targetFingerprint: adab7981d76428fe0334353ea35b1d9c0491fda1474364f7d56203a3881a9c6d
+      sourceFingerprint: df244c038a1d0eaa2bc8ccb52072ab098bffc31babd946694540707375311931
+      targetFingerprint: 60477fea9735610f24ba75a10c307b0207358a7e0b92679887e6572024dad279
       status: adopted-existing
     - address: /question
       sourceFingerprint: dcd52e36c43c34010ae1a869623774008912919fde3b205dc9e2a3c0a1f455e2
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Wij gaan mee! Laten jullie ons een beter aanbod zien, dan stellen we bij dezelfde prestaties een voordeliger pakket voor jullie samen.
+Wij gaan mee! Laten jullie ons een beter aanbod zien, dan doen we jullie bij dezelfde prestaties een voordeliger aanbod.

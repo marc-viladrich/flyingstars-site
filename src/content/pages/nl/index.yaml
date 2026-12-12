@@ -168,18 +168,21 @@ sections:
         _key: k_e6e05aa8a4af009df49f
       - name: ntv
         logo: /brand/logos/presse-ntv.svg
+        href: https://www.n-tv.de/mediathek/magazine/startup_news/Drohnen-verwandeln-Nachthimmel-in-Showbuehne-article25835436.html
         cleared: true
         knock: true
         note: Startup News
         _key: k_b210d92e4cbf25bd0560
       - name: WAZ
         logo: /brand/logos/presse-waz.svg
+        href: https://www.waz.de/lokales/duisburg/article409722481/ruhrorter-hafenfest-die-geheimnisse-hinter-dem-neuen-highlight.html
         cleared: true
         knock: false
         note: Ruhrorter Hafenfest
         _key: k_af6d26f3bd912a26bb0f
       - name: heise online
         logo: /brand/logos/presse-heise.svg
+        href: https://www.heise.de/hintergrund/Drohnen-Lichtshows-Wie-es-hinter-den-Kulissen-aussieht-11089987.html?giftToken=a8418857-e862-4297-9f20-42696758e664
         cleared: true
         knock: false
         note: "Technische innovatie"
@@ -192,6 +195,7 @@ sections:
         _key: k_8c2d4f6a1e3b5d7f9a02
       - name: Tagesspiegel
         logo: /brand/logos/presse-tagesspiegel.svg
+        href: https://www.tagesspiegel.de/berlin/drohnen-statt-boller-deutsche-umwelthilfe-zeigt-alternative-zum-berliner-silvester-feuerwerk-10846906.html
         cleared: true
         knock: false
         note: "#BÖLLERCIAO"
@@ -500,7 +504,7 @@ sections:
     todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     kicker: Droneshow rechtstreeks bij de aanbieder boeken
     headline: Laten we jullie optreden plannen
-    text: Vertel ons over jullie ideeën, stel ons jullie vraag of reserveer een van de vrije data in 2027 en 2028. We antwoorden binnen 48 uur.
+    text: Vertel ons over jullie ideeën, stel ons jullie vragen of reserveer een van de vrije data in 2027 en 2028. We antwoorden binnen 48 uur.
     _key: k_101f174c707888bef85a
   - type: faq
     id: faq
@@ -515,12 +519,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: 78af7bb2cdde092fa909c77c028232a0142eceb980d9914981a055c295fcce14
+translationSourceHash: ce16d2bfebbbaa10aeec3aa08c4005374b444614027d4645fc1047f1b92c8b54
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 78af7bb2cdde092fa909c77c028232a0142eceb980d9914981a055c295fcce14
+  sourceFingerprint: ce16d2bfebbbaa10aeec3aa08c4005374b444614027d4645fc1047f1b92c8b54
   fields:
     - address: /description
       sourceFingerprint: ef1b7ff177fcfe026181b92a95cc83527c48dcc6ccafdf7af834dcdbc65f27e8
@@ -587,8 +591,8 @@ translationEvidence:
       targetFingerprint: ec2be2cf5292a1cc8d9edb49df6f8a686c1a3f9143ec664580b6e120d48e5397
       status: reviewed
     - address: /sections/@k_101f174c707888bef85a/text
-      sourceFingerprint: 3cd50bbf963c52d29294d3bd3569ad384a93f8920febb25934e9b02165899bbe
-      targetFingerprint: 0ce516811082d2ddcad5634253dcf2712eef3f763c3603e0629864897365a625
+      sourceFingerprint: 56e1afd5b744da60ed0f64700478663138e4da158559e23ac4833d7ca5c5ba34
+      targetFingerprint: 7dc139e4a6317d4c89c3d8b0110b1c800821417259657865c26b6a41d8a4f3b4
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/facts/@k_1fdf5b88627e30e8650f/label
       sourceFingerprint: 82a2bf898131fa54e9b6ee82f49e96b438831005ff6f6951a8bc4b8c61f6ead5

@@ -124,7 +124,7 @@ sections:
         _key: k_73251c0c3357108c15e8
       - when: "2025"
         title: De eerste indoorshow
-        text: In maart vliegen we onze eerste indoorshow voor Siemens op de Hannover Messe. Met Kein Bock auf Nazis mogen we sinds februari 2025 regelmatig een statement maken.
+        text: In maart vliegen we onze eerste indoorshow voor Siemens op de Hannover Messe. Met Kein Bock auf Nazis mogen we sinds 14 februari 2025 regelmatig een statement maken.
         _key: k_41fdee284e0f1ec28380
       - when: "2026"
         title: Recordjaar
@@ -175,13 +175,13 @@ sections:
     tags:
       - ueber-uns-moritz
     _key: k_89bce7cd130ab4ebbd41
-translationSourceHash: 59fca223efdc432413a6623520f5d134e8df272ab72e8593502098d227d918c8
+translationSourceHash: ade09be0258b9e7849c4aaf7d6e3bc070f52fcce26c416f235048434ee778e59
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 59fca223efdc432413a6623520f5d134e8df272ab72e8593502098d227d918c8
+  sourceFingerprint: ade09be0258b9e7849c4aaf7d6e3bc070f52fcce26c416f235048434ee778e59
   fields:
     - address: /description
       sourceFingerprint: f4f07ce38dbe985ef83f3b4149c27c3821b1c724c1b94c2cf0bef05f6e942440
@@ -360,8 +360,8 @@ translationEvidence:
       targetFingerprint: 12eacd4d299f7e63b05cd56619f291bfb42c4881c1c188ce69612f0e7b4f69b7
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/items/@k_41fdee284e0f1ec28380/text
-      sourceFingerprint: a4d9a1ff01fa9dc0912520ce411260802634d41b4aa50bb4a430bb89b23cc2fd
-      targetFingerprint: f70db2a84a9e5cbd8f69b98a6ee54d7bf7af55f105a63625812acb9531cc9fee
+      sourceFingerprint: e6dc350dd4edfd565ea8f170fe327e288bb6e771920dbd9432ad07deb7d6b09d
+      targetFingerprint: 36daf4cd69adcf909e2a4ccdb74121f7fb66b1a96b12d12b5c60e83672b94013
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/items/@k_41fdee284e0f1ec28380/title
       sourceFingerprint: ba441dfa71a3c480bf023679562a1965ddd4c440038ebba0bd5ec544de8896a4

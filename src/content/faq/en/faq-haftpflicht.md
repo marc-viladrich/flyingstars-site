@@ -4,16 +4,16 @@ tags: [faq-sicherheit]
 order: 4
 draft: false
 translationContractVersion: 2
-translationSourceHash: 3c3df46017a5431c7f8f15dc8e3c75ec2de6a5f5f810b2c9f773297e443ec4a2
+translationSourceHash: 1ac2d90d33e9b8f3029d48c3212d35a98ef4fd9216c42c1f11e644917c69d771
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 3c3df46017a5431c7f8f15dc8e3c75ec2de6a5f5f810b2c9f773297e443ec4a2
+  sourceFingerprint: 1ac2d90d33e9b8f3029d48c3212d35a98ef4fd9216c42c1f11e644917c69d771
   fields:
     - address: /body
-      sourceFingerprint: a603307956d2060f7acb8810ac30bd2b3fbacc0702a465d3a4adafcd7867db51
-      targetFingerprint: fb06dd5d0306918fc6c5596002d85d6ca4825a4fa8364630cb94a6cda8443582
+      sourceFingerprint: a413fd8afb5d251bbcda53415f146661f7bbeaa93e1b48bec1181e31a0f0b5c8
+      targetFingerprint: 3d4b6db86140d7f63a8ad7adf80fde6f9851af87a926a0958bf5b472c31ae73b
       status: adopted-existing
     - address: /question
       sourceFingerprint: a6e481d5ef0ca228c169be4f67c744b862e51f3f5657787bd3b38e0d75697b48
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Every package includes liability insurance that covers you and us for damage up to 1.3 million euros.
+Every show includes liability insurance that covers you and us for damage up to 1.3 million euros.

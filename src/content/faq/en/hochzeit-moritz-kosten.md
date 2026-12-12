@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Our packages start at €7,900 (net) plus travel. What your wedding show costs in the end depends on factors such as the number of drones, the bespoke design and the journey. Together we discuss what suits you best. One thing is certain: we give you a fixed price with no surprises. Advance bookings also receive a 10% discount.
+A show with 100 drones starts at {{price.from}} (net) plus travel, depending on lead time and date. What your wedding show costs in the end depends on factors such as the number of drones, the bespoke design and the journey. Together we discuss what suits you best. One thing is certain: we give you a fixed price with no surprises. If you book at least six months before the show date, you get a 10% early booking discount.

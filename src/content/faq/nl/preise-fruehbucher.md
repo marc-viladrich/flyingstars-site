@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Ja. Boeken jullie minstens zes maanden voor de showdatum, dan krijgen jullie 10% korting.
+Ja. Boeken jullie minstens zes maanden voor de showdatum, dan krijgen jullie 10% korting. Voor shows van november tot maart (behalve oudejaarsavond) geldt 10%, van maandag tot en met donderdag 5%, samen hoogstens {{price.maxDiscount}}.

@@ -87,6 +87,7 @@ sections:
         _key: k_af6d26f3bd912a26bb0f
       - name: heise online
         logo: /brand/logos/presse-heise.svg
+        href: https://www.heise.de/hintergrund/Drohnen-Lichtshows-Wie-es-hinter-den-Kulissen-aussieht-11089987.html?giftToken=a8418857-e862-4297-9f20-42696758e664
         cleared: true
         knock: false
         note: "Technische innovatie"
@@ -116,7 +117,7 @@ sections:
     id: choreografie
     kicker: Choreografie op maat
     headline: Zo uniek als jullie *lovestory*
-    text: Een zwerm stralende lichtshowdrones tekent jullie initialen, liefdesverklaringen en insiders aan het firmament. Afgestemd op de muziek en op maat van jullie wensen.
+    text: Een zwerm stralende lichtshowdrones tekent jullie initialen, liefdesverklaringen en insiders aan de nachthemel. Afgestemd op de muziek en op maat van jullie wensen.
     href: /drohnenshow-preise/?anlass=hochzeit&paket=SPARK#konfigurator
     cta: Bekijk beelden in de configurator
     loop: hochzeit
@@ -259,8 +260,8 @@ sections:
         gate: false
         _key: k_54439060443f507bff93
       - title: "#3 Bruiloft"
-        text: Vanaf drieënhalf uur voor de dronedans bereiden we alles voor. De show zelf duurt 10 tot 25 minuten. Jullie mogen kijken en genieten – opbouw, afbouw en veiligheid regelen wij.
-        duration: 3,5 u vooraf · show 10–25 min
+        text: Vanaf drieënhalf uur voor de dronedans bereiden we alles voor. De show zelf duurt {{duration.outdoor.min}} tot {{duration.outdoor.max}} minuten. Jullie mogen kijken en genieten – opbouw, afbouw en veiligheid regelen wij.
+        duration: "3,5 u vooraf · show {{duration.outdoor.min}}–{{duration.outdoor.max}} min"
         gate: false
         _key: k_77816c393a12e22dfcb5
     _key: k_bd1dd6072c1145a15939
@@ -303,13 +304,13 @@ sections:
     tags:
       - hochzeit-moritz
     _key: k_9db54091e8c639b6fa66
-translationSourceHash: 1ee77b96ba15a4736685d71235999f764d26c22a15a4970f79a9c81f855e746b
+translationSourceHash: 18140dc7142d6e5d42bf55f6b60cca15de616e1e5a2a8cd73ca5c83d568d8158
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 1ee77b96ba15a4736685d71235999f764d26c22a15a4970f79a9c81f855e746b
+  sourceFingerprint: 18140dc7142d6e5d42bf55f6b60cca15de616e1e5a2a8cd73ca5c83d568d8158
   fields:
     - address: /description
       sourceFingerprint: 815c57062129ae664f4c55d2e9d18826f48bd520b7f1b38ebcb52d6468c53626
@@ -492,8 +493,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_52056666f5076b5e0423/text
-      sourceFingerprint: 4e3dad8fdb48807c264828023cc3e7cd90311f192bcdace563acf0ca62c14477
-      targetFingerprint: 0a07b24cfc47e84bc0b6ba1f29b134ec40a4e140407084458312007200dffaef
+      sourceFingerprint: b63338317527a3d8cd77378761d756d1cac4ece1fc74a9ed882e48d01540be98
+      targetFingerprint: 759229c809d8b88b4aabaf770894c007c7ab335598b2baab7d480f2650845f03
       status: adopted-existing
     - address: /sections/@k_59a09168d2946ce16e34/campaign
       sourceFingerprint: 91a043abb3d9952e163ae6afae66579246969064eeac32a80941e64f304b5cf1
@@ -808,12 +809,12 @@ translationEvidence:
       targetFingerprint: 59689dc8b0398dd837694a5807fc013f07b1bcd458aa9e0201c98d08db4fef2d
       status: adopted-existing
     - address: /sections/@k_bd1dd6072c1145a15939/steps/@k_77816c393a12e22dfcb5/duration
-      sourceFingerprint: 883efe5ecbb69004de68217bab759fb27daacfa2d895ee2f615a2caca8f6ac9f
-      targetFingerprint: c3f5651ee3447d4e2d803a989db27271d4e25073fe1d88f3d762a077db1f0d72
+      sourceFingerprint: d9dfc769ed52993e287c6d4b454b550aefd42adb9093c3904a27ca31b61a1330
+      targetFingerprint: 38e662ee5c47baf2abcd6d0c6095d5fce53a83ba84853af0c758fd602193519e
       status: adopted-existing
     - address: /sections/@k_bd1dd6072c1145a15939/steps/@k_77816c393a12e22dfcb5/text
-      sourceFingerprint: c2cdc7ab73caff720746d9f063753dc30ee1606daa4b1b10b9b4554e43f5c61d
-      targetFingerprint: 983f1dc2bfeab9b17d35d65d2602653591f00fb18c31f9438190b1da0df367d6
+      sourceFingerprint: ad51d9646944b4e2624b05c929f67d9e0a08b601c2c040a93e7238eb9d963da0
+      targetFingerprint: 13cec9abf229fe27c724819b1766f990178c26b59691386658ccd01053afdfa7
       status: adopted-existing
     - address: /sections/@k_bd1dd6072c1145a15939/steps/@k_77816c393a12e22dfcb5/title
       sourceFingerprint: eff8bbe4b06b449f00215a3871ec7df0bafd76c70028c4de7ab9d800f347712f

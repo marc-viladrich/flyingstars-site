@@ -124,7 +124,7 @@ sections:
         _key: k_73251c0c3357108c15e8
       - when: "2025"
         title: The first indoor show
-        text: In March we fly our first indoor show for Siemens at the Hannover Messe. Since February 2025 we have regularly been able to make a statement with Kein Bock auf Nazis.
+        text: In March we fly our first indoor show for Siemens at the Hannover Messe. Since 14 February 2025 we have regularly been able to make a statement with Kein Bock auf Nazis.
         _key: k_41fdee284e0f1ec28380
       - when: "2026"
         title: Record year
@@ -175,13 +175,13 @@ sections:
     tags:
       - ueber-uns-moritz
     _key: k_89bce7cd130ab4ebbd41
-translationSourceHash: 59fca223efdc432413a6623520f5d134e8df272ab72e8593502098d227d918c8
+translationSourceHash: ade09be0258b9e7849c4aaf7d6e3bc070f52fcce26c416f235048434ee778e59
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 59fca223efdc432413a6623520f5d134e8df272ab72e8593502098d227d918c8
+  sourceFingerprint: ade09be0258b9e7849c4aaf7d6e3bc070f52fcce26c416f235048434ee778e59
   fields:
     - address: /description
       sourceFingerprint: f4f07ce38dbe985ef83f3b4149c27c3821b1c724c1b94c2cf0bef05f6e942440
@@ -360,8 +360,8 @@ translationEvidence:
       targetFingerprint: 2e6c7acf2a337ab5d903b80ea88b3ed80a47208a3c96fc027ad818e6b283c5bf
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/items/@k_41fdee284e0f1ec28380/text
-      sourceFingerprint: a4d9a1ff01fa9dc0912520ce411260802634d41b4aa50bb4a430bb89b23cc2fd
-      targetFingerprint: d7b14e27de4a53b42889bee729b273dbd0c9acac9c96d5220169099c05acc7a6
+      sourceFingerprint: e6dc350dd4edfd565ea8f170fe327e288bb6e771920dbd9432ad07deb7d6b09d
+      targetFingerprint: 3e146aedcc13604442dfd08086a55b7ba34593fd62aea810b67159857e65b8f9
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/items/@k_41fdee284e0f1ec28380/title
       sourceFingerprint: ba441dfa71a3c480bf023679562a1965ddd4c440038ebba0bd5ec544de8896a4

@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Het aantal vliegende objecten is doorslaggevend voor de uiteindelijke prijs. Ons pakket met 100 drones begint rond 7.900 euro (exclusief btw). 300 drones kosten daarentegen vanaf 25.700 euro (exclusief btw), 500 drones vanaf 45.300 euro (exclusief btw). Een voorstelling met 1000 drones ligt in het hoge bereik van vijf cijfers of het lage bereik van zes cijfers.
+Het aantal vliegende objecten is doorslaggevend voor de prijs. 100 drones kosten {{price.base}} (exclusief btw), elke extra drone {{price.perDrone}}. 300 drones komen daarmee op {{price.list.300}}, 500 drones op {{price.list.500}} en 1.000 drones op {{price.list.1000}} (telkens exclusief btw, vóór kortingen tot {{price.maxDiscount}}).
