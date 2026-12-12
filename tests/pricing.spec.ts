@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { PRICE_MODEL, fromPrice } from '../src/content/price-model.mjs';
+import { PRICE_MODEL, fromPrice, type TierId } from '../src/content/price-model.mjs';
 import { money } from '../src/lib/price-core.mjs';
 import { startingPrice } from '../src/lib/price.mjs';
 import { createTranslator } from '../src/i18n/ui.mjs';
@@ -35,7 +35,7 @@ test('Preisseite erklärt den Preis: Formel, drei Design-Stufen mit Anfrage-Link
   // Beispielpreise: eine Zeile je Beispiel, Link in den Konfigurator, Ab-Preis der gewählten Stufe (Start: Gemeinsam)
   const rows = page.locator('#beispielpreise tbody tr');
   await expect(rows).toHaveCount(PRICE_MODEL.examples.length);
-  const check = async (tier: string) => {
+  const check = async (tier: TierId) => {
     for (const [i, n] of PRICE_MODEL.examples.entries()) {
       await expect(rows.nth(i).locator('a[data-cfg-drones]')).toHaveAttribute('href', `${pricing}?drohnen=${n}#konfigurator`);
       await expect(rows.nth(i).locator('.px-from')).toHaveText(startingPrice(fromPrice(n, tier), 'de'));

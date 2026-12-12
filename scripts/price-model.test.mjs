@@ -72,3 +72,13 @@ test('Rabatte nach Datum: Frühbucher, Winter ohne Silvester, Mo–Do April bis 
   assert.equal(discountsFor('2027-07-14', today).total, 15, 'Frühbucher + Mittwoch');
   assert.deepEqual(discountsFor('kein Datum', today), { discounts: [], total: 0 });
 });
+
+// Der Frühbucherrabatt steht als Geschäftsfakt (Prosa-Wächter check-business-drift) und im Preismodell (Rechner): beide gleich.
+import {PRICE_MODEL} from "../src/content/price-model.mjs";
+import {BUSINESS_FACTS} from '../src/content/business-facts.mjs';
+import {offerTextCore} from '../src/content/offer-core.mjs';
+test('Frühbucherrabatt: Geschäftsfakt und Preismodell stimmen überein, Datumsrabatte als Platzhalter',()=>{
+ assert.equal(PRICE_MODEL.discounts.early.percent,BUSINESS_FACTS.earlyBookingPercent.value);
+ assert.equal(offerTextCore('{{price.discount.winter}} / {{price.discount.weekday}} / {{price.discount.early}}','de',{}),`${PRICE_MODEL.discounts.winter.percent} % / ${PRICE_MODEL.discounts.weekday.percent} % / ${PRICE_MODEL.discounts.early.percent} %`);
+ assert.throws(()=>offerTextCore('{{price.discount.spring}}','de',{}),/Unbekannter Preisfakt/);
+});

@@ -16,8 +16,9 @@ test('Sonderangebote: gespeicherte Preise projizieren sich in Upgrades, Anlass-P
   for(const [id,amount]of [['film',1200],['indoor',16000]]){
    assert.ok(extraPrice(id)?.includes(money(amount,locale)),`${locale}: ${id}`);
   }
-  // Seit Formular Runde 8 (4d76a64a, 03.12.2026, Option B) zeigt das Raster den gespeicherten Schweiz-Aufpreis.
-  assert.equal(extraPrice('schweiz'),createTranslator(locale)('preise.x.surcharge',{price:money(2200,locale)}));
+  // Seit Formular Runde 8 (4d76a64a, 03.12.2026, Option B) zeigt das Raster den gespeicherten Schweiz-Aufpreis;
+  // seit Preismodell 2027 (281b8b7e, 12.12.2026, Flo: „Schweiz ab 1.900 €“) als Ab-Preis.
+  assert.equal(extraPrice('schweiz'),createTranslator(locale)('preise.x.from',{price:money(2200,locale)}));
   assert.equal(state.records.find(record=>record.id==='site/show-extras').data.schweiz.price.amount,2200);
   const indoor=await readFile(path.join(artifact.site,prefix,'drohnenshow-indoor/index.html'),'utf8');
   assert.ok(indoor.includes(money(16000,locale)));assert.ok(indoor.includes('25–55'));assert.ok(!indoor.includes('{{offer.'));

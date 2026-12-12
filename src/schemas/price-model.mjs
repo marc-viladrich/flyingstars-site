@@ -21,12 +21,12 @@ export const priceModelSchema=z.object({
  fromRounding:count.describe('Ab-Preis abrunden auf volle Euro'),
  tiers:z.array(tier).length(TIER_IDS.length).describe('Design-Stufen').meta({'x-afe':{array:{key:['id'],itemLabel:['id']}}}),
  discounts:z.object({
-  early:z.object({percent,months:count.describe('Monate Vorlauf')}).strict().describe('Frühbucher'),
-  winter:z.object({percent}).strict().describe('November bis März ohne Silvester'),
-  weekday:z.object({percent}).strict().describe('Montag bis Donnerstag'),
+  early:z.object({percent:percent.describe('Rabatt in Prozent'),months:count.describe('Monate Vorlauf')}).strict().describe('Frühbucher'),
+  winter:z.object({percent:percent.describe('Rabatt in Prozent')}).strict().describe('November bis März ohne Silvester'),
+  weekday:z.object({percent:percent.describe('Rabatt in Prozent')}).strict().describe('Montag bis Donnerstag'),
   max:percent.describe('Rabatt zusammen höchstens (zugleich Abschlag des Ab-Preises)'),
  }).strict().describe('Rabatte'),
- examples:z.array(count).min(1).describe('Beispielhafte Drohnenzahlen'),
+ examples:z.array(count.describe('Drohnenzahl')).min(1).describe('Beispielhafte Drohnenzahlen'),
  extras:z.object({feedback:amount.describe('Weitere Feedbackschleife netto'),grundstueck:included.describe('Genehmigung fürs Grundstück'),luftfahrt:included.describe('Komplexe Luftfahrt-Genehmigung')}).strict().describe('Extras des Preismodells'),
 }).strict().superRefine((model,ctx)=>{
  const d=model.drones;

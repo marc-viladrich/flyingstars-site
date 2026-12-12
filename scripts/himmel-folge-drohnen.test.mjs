@@ -36,7 +36,9 @@ test('Formular bei 3D+: höchstens 400 Drohnen, Runde vollständig, Baunamen reg
 // Das Display beginnt mit dem Gesicht; die Laufschrift und die frontale Ebene bleiben erhalten.
 test('„Weiß ich noch nicht“: frontales Gesicht und Laufschrift, 300 Drohnen', async () => {
   const schwarm = readFileSync('src/scripts/himmel/schwarm.ts', 'utf8');
-  assert.match(schwarm, /el\.value === 'offen'\) return \{ led: true \}/);
+  // Seit dem Preismodell 2027 (12.12.2026, Marc: keine Show-Art mehr im Formular) gibt es „Weiß ich noch nicht“ nicht mehr und
+  // damit keinen Auslöser; Display und Ausschnitt bleiben, bis Marc entscheidet, wo das LED-Display künftig erscheint.
+  assert.match(schwarm, /'led' in spec\) return \(await ledLoad\(\)\)\.face/);
   assert.doesNotMatch(schwarm, /dragon: true|catalog-3d\/drache/);
   const led = src.slice(src.indexOf('const LED_PIECES = {'), src.indexOf('/** Varianten:'));
   assert.ok(led.includes('build: `showclip:${LED_CLIP}`'));

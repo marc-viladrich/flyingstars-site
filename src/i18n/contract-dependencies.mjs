@@ -56,7 +56,7 @@ export function tokenDependency(token, dependencies, locale) {
     // Preismodell 2027 ({{price.*}}, offer-core.mjs): nur der formatierte Betrag bzw. Prozentwert, wie priceAmount parametrisch.
     // Unbekannte Pfade wirft offerTextCore selbst.
     value = offerTextCore(`{{${token}}}`, locale, {}, {t: translatorFor(own(dependencies, 'ui'), locale)});
-    meaning = parts.join('.') === 'maxDiscount' ? {renderer: 'percent-v1'} : {renderer: 'money-v1', currency: 'EUR'};
+    meaning = parts.join('.') === 'maxDiscount' || parts[0] === 'discount' ? {renderer: 'percent-v1'} : {renderer: 'money-v1', currency: 'EUR'};
   } else throw Error(`Unknown fact token: ${token}`);
   if (value === undefined) throw Error(`Missing fact value: ${token}`);
   return {token, meaning};

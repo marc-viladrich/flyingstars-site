@@ -10,6 +10,9 @@ function priceFact(path,locale){
  if(path==='base')return money(PRICE_MODEL.base.price,locale);
  if(path==='perDrone')return money(PRICE_MODEL.perDrone,locale);
  if(path==='maxDiscount')return percent(PRICE_MODEL.discounts.max,locale);
+ // discount.early/winter/weekday = einzelne Datumsrabatte (Frühbucher, November–März ohne Silvester, Montag–Donnerstag)
+ const discount=/^discount\.(early|winter|weekday)$/.exec(path)?.[1];
+ if(discount)return percent(PRICE_MODEL.discounts[discount].percent,locale);
  // list.N = Listenpreis für N Drohnen (Design „Freie Hand“, vor Rabatten), z. B. {{price.list.300}} in der FAQ
  const list=/^list\.(\d+)$/.exec(path)?.[1];
  if(list){const n=Number(list);if(n<DRONES_MIN||n>DRONES_MAX)throw Error(`Preisfakt außerhalb des Bereichs: ${path}`);return money(listPrice(n),locale);}
