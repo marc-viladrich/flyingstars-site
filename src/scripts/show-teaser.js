@@ -88,7 +88,7 @@ const QR = { occasion: "launch", motif: "qr", drones: [300] };
 // zwei, drei Höhepunkte (Torte zur 50 und Bokkenrijders-Finale, QR-Code, Amors Pfeil und Antrag).
 // Wächter: scripts/teaser-range.test.mjs.
 export const REELS = {
-  start: { still: 13, label: message('configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart'), items: [
+  start: { still: 14, label: message('configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart'), items: [
     // 12.12.2026 (Marc): FlyingStars-Logo 100 (nur Bildmarke) → 200 (+ Schriftzug) → 300 (2-Schicht-3D-Bildmarke geschwenkt)
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
     { occasion: "launch", kind: "showcaseLogo", logoId: "puma", drones: [96] },
@@ -100,7 +100,8 @@ export const REELS = {
     { occasion: "festival", motif: "elbphilharmonie", drones: [250] },
     { occasion: "launch", kind: "showcaseLogo", logoId: "fckoeln", drones: [300] },
     { occasion: "launch", motif: "roboter", drones: [400], beats: [-2, -1] }, // Assembly/Disassembly: Roboter wird Greifarm
-    { occasion: "festival", motif: "deutschlandfahne", drones: [500], beats: [-1] }, // Deutschland-Silhouette & Flagge
+    { occasion: "festival", motif: "deutschlandfahne", drones: [500], beats: [-1] }, // Deutschland in Schwarz-Rot-Gold (Runde 7)
+    { occasion: "festival", motif: "eufahne", drones: [500], beats: [-1], cloud: false }, // Runde 7: Europafahne, direkter Flug aus Deutschland
     // Echte Bokkenrijders-Referenzspuren (600 Drohnen): Totenkopf mit Zylinder → Flammen → Teufelskopf
     { occasion: "kultur", motif: "totenkopf", build: "showclip:bk-totenkopf:swing", label: "Bokkenrijders", drones: [600] },
     { occasion: "kultur", motif: "flammen", build: "showclip:bk-flammen:hold=5.5,speed=1.5", label: "Bokkenrijders", drones: [600], cloud: false },
