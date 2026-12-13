@@ -370,7 +370,7 @@ test('Feedbackschleifen zählen, Extras klappen auf und zu, Design-Mitsprache im
   await expect(page.getByRole('status')).toContainText(t('contact.yourEnquiryHasBeenSentWeLlGetBackTo'));
   for (const value of ['name="stufe"\r\n\r\ngemeinsam', 'name="feedbackschleifen"\r\n\r\n3', 'name="extras"\r\n\r\nfilm,feedback', 'name="drohnen"\r\n\r\n300']) expect(submitted).toContain(value);
   // gemeinsamer Zustand ist geleert
-  expect(await page.evaluate(() => localStorage.getItem('flyingstars.showState.v1'))).toBeNull();
+  expect(await page.evaluate(() => sessionStorage.getItem('flyingstars.showState.v1'))).toBeNull();
   await expect(count).toHaveText('');
   await expect(form.locator('[name=stufe][value=freie-hand]')).toBeChecked();
 });

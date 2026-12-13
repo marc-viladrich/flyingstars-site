@@ -24,8 +24,18 @@ async function expectTable(page: Page, tier: TierId, discount: number, active?: 
     const row = rows(page).nth(i), n = base === near ? active! : base;
     await expect(row.locator('.px-count')).toHaveText(n.toLocaleString('de-DE'));
     await expect(row.locator('.px-price')).toHaveText(money(discountedPrice(n, tier, discount), 'de'));
-    await expect(row.locator('.px-sub')).toHaveText(discount ? t('preise.examples.listValue', { price: money(listPrice(n, tier), 'de') }) : startingPrice(fromPrice(n, tier), 'de'));
+    // Runde 5: mit Rabatt nur der Listenpreis, durchgestrichen, ohne „Liste“ davor; ohne Rabatt „ab …“
+    const sub = row.locator('.px-sub');
+    await expect(sub).toHaveText(discount ? money(listPrice(n, tier), 'de') : startingPrice(fromPrice(n, tier), 'de'));
+    expect(await sub.evaluate((el) => getComputedStyle(el).textDecorationLine), `Zeile ${n}`).toBe(discount ? 'line-through' : 'none');
+    await expect(row.locator('.px-sub-sr')).toHaveCount(1);
+    expect(await row.locator('.px-sub-sr').evaluate((el) => getComputedStyle(el).display !== 'none')).toBe(discount > 0);
   }
+  // die gewählte Zeile trägt den großen Preis in Orange (--amber), die übrigen bleiben hell
+  const amber = await page.evaluate(() => { const probe = document.createElement('i'); probe.style.color = 'var(--amber)'; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; });
+  const chosen = page.locator('#beispielpreise tr.is-active .px-price');
+  if (await chosen.count()) await expect(chosen).toHaveCSS('color', amber);
+  await expect(page.locator('#beispielpreise tr:not(.is-active) .px-price').first()).not.toHaveCSS('color', amber);
 }
 const option = (page: Page, label: string) => page.locator('#beispielpreise .px-opt').filter({ hasText: label });
 
@@ -129,7 +139,7 @@ test('„Wann soll die Show sein?“: drei Schalter ohne Pflichtwahl, Winter und
 test('Rabatt-Schalter passen auf schmale Handys (320 und 390 px), nichts scrollt seitlich', async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    if (width !== 320) await page.evaluate(() => localStorage.clear()); // Schalter sind gespeichert (show-state.mjs)
+    if (width !== 320) await page.evaluate(() => sessionStorage.clear()); // Schalter sind gespeichert (show-state.mjs, sessionStorage)
     await page.goto(pricing);
     await option(page, earlyLabel).click();
     await option(page, winterLabel).click();
@@ -289,6 +299,10 @@ test.describe('ohne JavaScript', () => {
     await expect(section(page).locator('.px-tier-desc span:visible')).toHaveText(t('preise.tier.gemeinsam.tag'));
     await option(page, weekdayLabel).click();
     await visible('gemeinsam', weekday.percent);
+    // Runde 5 auch ohne JavaScript: Listenpreis durchgestrichen, ohne „Liste“ davor
+    const sub = first.locator('.px-v:visible .px-sub');
+    await expect(sub).toHaveText(money(listPrice(n, 'gemeinsam'), 'de'));
+    expect(await sub.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('line-through');
     await option(page, earlyLabel).click();
     await visible('gemeinsam', max);
     await option(page, weekdayLabel).click();
@@ -345,7 +359,7 @@ test('Preistabelle ↔ Formular: Stufe, Drohnen und Rabatte in beide Richtungen,
   await expect(badge).toHaveText(t('preise.examples.discountCapped', { percent: pct(max) }));
   await expect(form.locator('.drones-price')).toHaveClass(/is-capped/);
   await expect(price).toHaveText(money(discountedPrice(450, 'detail', max), 'de'));
-  // Neu laden: alles bleibt (localStorage)
+  // Neu laden: alles bleibt (sessionStorage, Runde 5)
   await page.reload();
   await expect(checkbox(earlyLabel)).toBeChecked();
   await expect(checkbox(winterLabel)).toBeChecked();
@@ -377,4 +391,29 @@ test('Preistabelle ↔ Formular: Stufe, Drohnen und Rabatte in beide Richtungen,
   await dateField.fill('');
   await expect(checkbox(weekdayLabel)).not.toBeChecked();
   await expect(form.locator('[data-drones-deal]')).toBeHidden();
+});
+
+// Runde 5 (Marc, 13.12.2026: „im Formular waren teilweise Express und Foto-Video automatisch vorausgewählt, warum?“): der
+// gemeinsame Zustand lag bis Runde 4 ohne Ablauf in localStorage. Jetzt sessionStorage; ein alter Eintrag wird beim ersten
+// Laden gelöscht und nicht übernommen, ein neuer Tab beginnt leer.
+test('Alte Auswahl aus localStorage wird verworfen, ein neuer Tab beginnt ohne Extras', async ({ page, context }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('legacy-seeded')) return;
+    sessionStorage.setItem('legacy-seeded', '1');
+    localStorage.setItem('flyingstars.showState.v1', JSON.stringify({ drones: 450, tier: 'detail', early: true, winter: false, weekday: false, date: null, dateAuto: false, extras: ['express', 'film'], feedbackCount: 0 }));
+  });
+  await page.goto(`${pricing}#anfrage`);
+  await expect(page.locator('#inquiry-form [name=extras][value=express]')).not.toBeChecked();
+  await expect(page.locator('#inquiry-form [name=extras][value=film]')).not.toBeChecked();
+  await expect(section(page).locator('.px-tiers input[value=freie-hand]')).toBeChecked();
+  expect(await page.evaluate(() => localStorage.getItem('flyingstars.showState.v1'))).toBeNull();
+  // im selben Tab bleibt eine neue Auswahl über Neuladen erhalten, ein neuer Tab beginnt leer
+  await page.locator('#inquiry-form [data-extras-add]').click();
+  await page.locator('#inquiry-form [name=extras][value=film]').check({ force: true });
+  await page.reload();
+  await expect(page.locator('#inquiry-form [name=extras][value=film]')).toBeChecked();
+  const fresh = await context.newPage();
+  await fresh.goto(`${pricing}#anfrage`);
+  await expect(fresh.locator('#inquiry-form [name=extras][value=film]')).not.toBeChecked();
+  await fresh.close();
 });

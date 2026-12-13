@@ -1,4 +1,4 @@
-// Großes Motiv: Springendes 3D-Rentier über Schneekamm und Polarlicht (CAP = 960, freigeschaltet ab 600 Drohnen).
+// Großes Motiv: Springendes 3D-Rentier allein vor dem Nachthimmel (CAP = 700, freigeschaltet ab 600 Drohnen).
 // 13.12.2026 (Marc: „man sieht halt einfach, dass es nur zwei Ovale sind … mega billig … realistische und majestätische
 // Darstellung, auch wenn es deutlich mehr Drohnen braucht“): Der Körper ist keine Linienzeichnung aus Ovalen mehr,
 // sondern EINE geschlossene, modellierte Oberfläche wie bei den 1.000-Drohnen-Rentieren der Galerie:
@@ -9,42 +9,41 @@
 //   2. Fassung 2 (13.12.2026, Marc: „keine durchgehende Fläche, sondern mehrere Linien, die zusammen die volumetrische
 //      Kontur erzeugen“): die Drohnen sitzen nicht mehr gestreut auf der Hülle, sondern auf Konturlinien über dieser
 //      Hülle — 9 Längsbahnen von der Kruppe über Rücken, Flanke und Bauch, davon 5 weiter über den Hals und 3 bis zum
-//      Maul, drei bis fünf parallele Bahnen je Lauf (abgewandte Läufe gedämpft), Geweih, Ohren und Wedel als
-//      Doppelkontur, zwei schräge Halsband-Ringe mit Schalende, Nasenring. Unter 640 Rentier-Drohnen entfallen die
-//      Zwischenbahnen, damit die Linien auch bei 600 Drohnen Linien bleiben.
+//      Maul, drei parallele Bahnen je Lauf (abgewandte Läufe gedämpft), Geweih und Wedel als Doppelkontur, Ohren als
+//      feine Linie, zwei schräge Halsband-Ringe mit Schalende, Nasenring. Unter 640 Rentier-Drohnen entfallen die beiden
+//      Flankenbahnen, damit die Linien auch bei 600 Drohnen Linien bleiben.
 //   3. Bewegung: das bewährte hierarchische Skelett (Schulter → Knie → Fessel, Hüfte → Sprunggelenk → Fessel,
 //      Wirbelsäulen-Flex, Hals/Kopf, Wedel) mit Gelenkwinkeln wie in der vorigen Fassung, jetzt als Linear Blend
 //      Skinning: jede Drohne hängt mit weichen Gewichten an bis zu drei Knochen, Schulter und Hüfte gehen fließend in
 //      den Rumpf über, nichts reißt beim Absprung, in der Schwebe oder bei der Landung auf.
+//   4. Fassung 3 (13.12.2026, Marc: „ohne Hintergrund … aktuell wirkt es zu dicht und zu klein und unbeeindruckend“):
+//      Polarlicht, Schneekamm und Staubspur sind weg, die Einpassung rahmt nur noch das Rentier, das damit die ganze
+//      Bühne füllt. Weniger Drohnen (CAP 700 statt 960) mit mehr Luft zwischen den Punkten, die Binnenbahnen ruhiger als
+//      die Silhouette, kein Punkt mit weißem Kern außer den Augen, Lücken um Augen und Geweihansatz, Nase nur als Ring.
 //
-//   reindeerLeap3d:    Lebendiger Sprunglauf über dem Schneekamm mit vollem Gelenk-Zyklus und 3/4-Schwenk.
-//   reindeerLeapStory: Parabelsprung von Kuppe zu Kuppe mit aufleuchtender Sternenstaub-Spur und wogendem Polarlicht.
-import { TAU, CYAN, VIOLET, mix, smooth, yaw, pitch, part, act, share, hash } from '../../show-motion.js';
+//   reindeerLeap3d:    Lebendiger Sprunglauf an Ort und Stelle mit vollem Gelenk-Zyklus und 3/4-Schwenk.
+//   reindeerLeapStory: Heldensprung: ein flacher Bogen über die Geschichte, darauf federnde Sprünge und eine langsame
+//                      Wendung vom 3/4-Blick ins Profil.
+import { TAU, mix, smooth, yaw, pitch, part, act, hash } from '../../show-motion.js';
 import { reserve } from '../catalog-beat.js';
 
-const CAP = 960;
+const CAP = 700;
 const lerp = (a, b, u) => a + (b - a) * u;
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10));
 const clampRGB = (c) => c.map((v) => Math.max(0, Math.min(255, Math.round(v))));
 
-// Warme Fellpalette ohne nearWhite()-Konflikt (show-scenes.js: min > 190 und Spanne < 45 würde umgefärbt)
-const FUR_LIGHT = [255, 226, 176]; // Bauch, Kehle, Brust, Innenseiten
-const FUR_DEEP = [236, 164, 94]; // Rücken, Kruppe, Hals oben
-const LEG_LIGHT = [250, 214, 160];
-const HOOF_COL = [206, 120, 58];
-const ANTLER_COL = [255, 228, 150];
-const ANTLER_TIP = [255, 238, 178];
-const EYE_COL = [255, 238, 188];
+// Warme Fellpalette ohne nearWhite()-Konflikt (show-scenes.js: min > 190 und Spanne < 45 würde umgefärbt); Fassung 3 etwas
+// tiefer im Ton, der Renderer hellt den Kern ohnehin um 70 auf, sonst wirkt das Fell weiß statt golden
+const FUR_LIGHT = [248, 196, 140]; // Bauch, Kehle, Brust, Innenseiten
+const FUR_DEEP = [228, 142, 78]; // Rücken, Kruppe, Hals oben
+const LEG_LIGHT = [242, 188, 132];
+const HOOF_COL = [200, 112, 54];
+const ANTLER_COL = [252, 204, 128];
+const ANTLER_TIP = [255, 218, 150];
+const EYE_COL = [255, 236, 186];
 const CRIMSON = [236, 44, 56];
-const SNOW_COL = clampRGB([168, 214, 255]);
-const AUR_GREEN = clampRGB([84, 238, 152]);
-const AUR_CYAN = clampRGB(CYAN);
-const AUR_VIOLET = clampRGB(mix(VIOLET, [126, 118, 255], 0.38));
-const DUST_GOLD = clampRGB([255, 214, 120]);
-const DUST_ICE = clampRGB([176, 222, 255]);
 
 const MODEL_SCALE = 1.06;
-const DEER_SHARE = 0.83; // Anteil des Rentiers an den leuchtenden Drohnen
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Vektor-Helfer
@@ -169,7 +168,7 @@ function anatomy() {
     ell([0.66, 0.372, 0], [0.047, 0.04, 0.039], -0.30, bHead, 'nose'), // Maul
     ell([0.525, 0.425, 0], [0.07, 0.044, 0.051], -0.42, bHead, 'head'), // Ganasche
   ];
-  const ears = [1, -1].map((s) => cap([0.452, 0.522, s * 0.036], [0.395, 0.592, s * 0.105], 0.019, 0.006, bHead, 'ear'));
+  const ears = [1, -1].map((s) => cap([0.442, 0.505, s * 0.042], [0.372, 0.548, s * 0.112], 0.018, 0.006, bHead, 'ear'));
   const tail = [cap([-0.425, 0.075, 0], [-0.49, 0.145, 0], 0.034, 0.018, bTail, 'tail')];
 
   const legs = [];
@@ -349,7 +348,8 @@ function resample(pts, m, closed) {
   return out;
 }
 
-/** Doppelkontur um eine Spline-Kette mit Radius (Geweih, Ohr, Wedel): zwei Bahnen im Abstand ±r in der Bildebene. */
+/** Doppelkontur um eine Spline-Kette mit Radius (Geweih, Wedel): zwei Bahnen im Abstand ±r in der Bildebene. Wo die
+ * Kette spitz zuläuft (r < 0,009), trägt nur noch die erste Bahn die Spitze, sonst stehen dort doppelte Punkte. */
 function twinEdges(chain, clip) {
   const edges = [[], []];
   chain.forEach((q, i) => {
@@ -358,6 +358,7 @@ function twinEdges(chain, clip) {
     let n1 = cross(dir, [0, 0, 1]); if (len(n1) < 1e-6) n1 = [1, 0, 0]; n1 = norm(n1);
     [1, -1].forEach((e, k) => {
       const p = [q[0] + n1[0] * q[3] * e, q[1] + n1[1] * q[3] * e, q[2] + n1[2] * q[3] * e];
+      if (k === 1 && q[3] < 0.009) return;
       if (!clip || !clip(p)) edges[k].push(p);
     });
   });
@@ -367,9 +368,11 @@ function twinEdges(chain, clip) {
 // Linienbudget: Stamm-Bahnen (Rücken … Bauch über die Publikumsseite), Stufe 0 läuft bis zum Maul, Stufe 1 bis auf den
 // Kopf, Stufe 2 endet, wo der Leib in den Hals übergeht (sonst rücken die Bahnen am schmalen Hals zu eng zusammen).
 const TRUNK_LINES = 9;
-const DENSE_FROM = 640; // Rentier-Drohnen, ab denen die Zwischenbahnen dazukommen (≈ 770 Drohnen gesamt)
-const TRUNK_LEVEL = [0, 2, 1, 2, 0, 2, 1, 2, 0];
-const LEVEL_W = [0.016, 0.044, 0.084]; // Mindest-Halbbreite (z) der Hülle je Stufe
+const DENSE_FROM = 640; // Rentier-Drohnen, ab denen die beiden Flankenbahnen dazukommen (darunter fünf Bahnen am Leib)
+// Fassung 3 („zu dicht“): die beiden Bahnen direkt neben Rücken- und Bauchlinie entfallen ganz (Stufe 3 wird nie gezogen),
+// sie verdichteten nur die Silhouette; es bleiben sieben Bahnen mit dunklem Himmel dazwischen
+const TRUNK_LEVEL = [0, 3, 1, 2, 0, 2, 1, 3, 0];
+const LEVEL_W = [0.016, 0.044, 0.084, Infinity]; // Mindest-Halbbreite (z) der Hülle je Stufe
 const trunkTheta = (i) => { const s = i / (TRUNK_LINES - 1); return 0.55 * Math.acos(1 - 2 * s) + 0.45 * Math.PI * s; };
 
 let SHAPE = null;
@@ -383,6 +386,23 @@ function shape() {
   const curves = [];
   const push = (pts, tag, o = {}) => { const L = o.closed ? polyLen([...pts, pts[0]]) : polyLen(pts); if (L > 0.03 && pts.length > 1) curves.push({ pts, L, tag, mult: 1, ...o }); };
 
+  // Augen auf der Kopfhaut
+  const eyes = [1, -1].map((s) => {
+    const p = [0.532, 0.468, s * 0.05];
+    for (let it = 0; it < 5; it++) {
+      const f = trunk.field(p), h = 1e-4;
+      const gr = [(trunk.field([p[0] + h, p[1], p[2]]) - f) / h, (trunk.field([p[0], p[1] + h, p[2]]) - f) / h, (trunk.field([p[0], p[1], p[2] + h]) - f) / h];
+      const g2 = dot(gr, gr) || 1;
+      for (let q = 0; q < 3; q++) p[q] -= (f * gr[q]) / g2;
+    }
+    return p;
+  });
+
+  // Fassung 3: Lücken, damit Auge und Geweihansatz klar stehen statt in einem hellen Knoten: um jedes Auge setzen die
+  // Bahnen aus, ebenso dort, wo die Stangen aus dem Schädel wachsen; die Binnenbahnen enden vor dem Nasenring
+  const roots = A.antlers.map((ch) => ch[0][0]);
+  const nearEye = (p) => eyes.some((e) => Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]) < 0.03);
+  const nearRoot = (p) => p[1] > 0.48 && roots.some((r) => Math.hypot(p[0] - r[0], p[1] - r[1]) < 0.034);
   // Stamm
   const tAxis = axisOf(A.trunkAxis, 14);
   const tSt = stations(tAxis, 1.15, 1.2);
@@ -392,8 +412,9 @@ function shape() {
   const collarBand = (i) => collarAt.some((c) => Math.abs(i - c) <= 2);
   for (let li = 0; li < TRUNK_LINES; li++) {
     const th = trunkTheta(li), wMin = LEVEL_W[TRUNK_LEVEL[li]];
-    const segs = traceLine(tSt, trunk.field, th, 0.3, (p, st, i) => width[i] >= wMin && !collarBand(i) && !inLeg(p));
-    for (const s of segs) push(s, 'trunk', { line: li, lvl: TRUNK_LEVEL[li] });
+    const rim = li === 0 || li === TRUNK_LINES - 1;
+    const segs = traceLine(tSt, trunk.field, th, 0.3, (p, st, i) => width[i] >= wMin && !collarBand(i) && !inLeg(p) && !nearEye(p) && !nearRoot(p) && (rim || p[0] < 0.6));
+    for (const s of segs) push(s, 'trunk', { line: li, lvl: TRUNK_LEVEL[li], rim, mid: li === (TRUNK_LINES - 1) / 2 });
   }
   // je Ring schräg gelegt (im Nacken höher als an der Kehle), am unteren Ring hängt das Schalende als Schlaufe
   collarAt.forEach((ci, ri) => {
@@ -433,10 +454,11 @@ function shape() {
     const sts = stations(axisOf(g.axis, 12), 0, 1.1);
     const lw = sts.map((st) => { const d = dirAt(st, Math.PI / 2), h = rayHit(lf, st.o, d, 0.2); return h < 0 ? 0 : h * Math.cos(st.bend); });
     const near = g.side === 'R';
-    const set = near ? [[0, 0], [Math.PI / 4, 0.05], [Math.PI / 2, 0], [(3 * Math.PI) / 4, 0.05], [Math.PI, 0]] : [[0, 0], [Math.PI / 2, 0], [Math.PI, 0]];
+    // Fassung 3: drei Bahnen je Lauf (Vorderkante, Mitte, Hinterkante), die Zwischenbahnen an Schulter und Keule entfallen
+    const set = [[0, 0], [Math.PI / 2, 0], [Math.PI, 0]];
     for (const [th, wMin] of set) {
       const segs = traceLine(sts, lf, th, 0.22, (p, st, i) => lw[i] >= wMin && trunk.field(p) > -0.003);
-      for (const s of segs) push(s, 'leg', { near, fore: g.fore, side: g.side, lvl: wMin > 0 ? 2 : 0 });
+      for (const s of segs) push(s, 'leg', { mult: near ? 0.92 : 0.7, near, fore: g.fore, side: g.side, lvl: wMin > 0 ? 2 : 0, rim: th === 0 || th === Math.PI });
     }
   });
 
@@ -445,30 +467,22 @@ function shape() {
     const beam = chains[0];
     const inBeam = (p) => beam.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < q[3] * 1.05);
     chains.forEach((ch, ci) => {
-      for (const e of twinEdges(ch, ci ? inBeam : null)) push(e, 'antler', { mult: 1.12, tipFrom: e[0], main: ci === 0 });
+      // die Stange beginnt erst mit etwas Luft über der Schädeldecke (kein überheller Knoten am Ansatz)
+      const clip = (p) => trunk.field(p) < 0.026 || (ci > 0 && inBeam(p));
+      for (const e of twinEdges(ch, clip)) push(e, 'antler', { mult: 0.78, tipFrom: e[0], main: ci === 0 });
     });
   });
-  // Ohren und Wedel als feine Doppelkontur
+  // Ohren als je eine feine Linie (Fassung 3: die Doppelkontur verdichtete die Schädeldecke zu einem hellen Knoten),
+  // Wedel als Doppelkontur
   for (const s of [1, -1]) {
-    const ch = spline([[0.452, 0.522, s * 0.036, 0.017], [0.425, 0.56, s * 0.07, 0.013], [0.395, 0.592, s * 0.105, 0.004]], 6);
-    for (const e of twinEdges(ch, (p) => trunk.field(p) < 0)) push(e, 'ear', { mult: 1.1 });
+    const ch = spline([[0.442, 0.505, s * 0.042], [0.405, 0.53, s * 0.078], [0.372, 0.548, s * 0.112]], 6);
+    const line = ch.filter((p) => trunk.field(p) >= 0.012);
+    if (line.length > 2) push(line, 'ear', { mult: 0.8 });
   }
   {
     const ch = spline([[-0.43, 0.08, 0, 0.03], [-0.46, 0.115, 0, 0.026], [-0.49, 0.145, 0, 0.014]], 6);
     for (const e of twinEdges(ch, (p) => trunk.field(p) < 0)) push(e, 'tail', { mult: 0.9 });
   }
-
-  // Augen auf der Kopfhaut
-  const eyes = [1, -1].map((s) => {
-    const p = [0.532, 0.468, s * 0.05];
-    for (let it = 0; it < 5; it++) {
-      const f = trunk.field(p), h = 1e-4;
-      const gr = [(trunk.field([p[0] + h, p[1], p[2]]) - f) / h, (trunk.field([p[0], p[1] + h, p[2]]) - f) / h, (trunk.field([p[0], p[1], p[2] + h]) - f) / h];
-      const g2 = dot(gr, gr) || 1;
-      for (let q = 0; q < 3; q++) p[q] -= (f * gr[q]) / g2;
-    }
-    return p;
-  });
 
   SHAPE = { curves, eyes, prims: full.prims, field: full.field };
   return SHAPE;
@@ -529,7 +543,7 @@ function deerModel(n) {
         return;
       }
       const sk = weights(S, p);
-      const d = { p, tag: sk.tag, curve: c.tag, near: c.near, bones: sk.bones, w: sk.w, role: 0 };
+      const d = { p, tag: sk.tag, curve: c.tag, near: c.near, rim: c.rim, mid: c.mid, bones: sk.bones, w: sk.w, role: 0 };
       if (c.tag === 'collar' || c.tag === 'nose') { d.role = 2; d.crimson = true; }
       if (c.tag === 'trunk' && p[0] > 0.648) { d.role = 2; d.crimson = true; }
       deer.push(d);
@@ -559,9 +573,12 @@ function deerModel(n) {
       col = mix(FUR_DEEP, FUR_LIGHT, u + jit);
     }
     d.col = clampRGB(col);
-    // Licht: alle Bahnen gleich klar (der Glanz kommt aus den Linien selbst), die abgewandten Läufe ruhiger, damit sich
-    // gekreuzte Läufe in der Seitenansicht sauber trennen
-    d.light = d.curve === 'leg' && !d.near ? 0.38 : 1;
+    // Licht (Fassung 3): die Silhouette (Rücken- und Bauchlinie, Vorder- und Hinterkante der Läufe, Ohren, Wedel) klar,
+    // die Binnenbahnen ruhiger (unter 0,6, sonst hebt lift() sie auf volle Helligkeit), die abgewandten Läufe noch ruhiger,
+    // damit sich gekreuzte Läufe in der Seitenansicht sauber trennen
+    if (d.curve === 'leg') d.light = d.near ? (d.rim ? 1 : 0.5) : (d.rim ? 0.4 : 0.34);
+    else if (d.curve === 'trunk') d.light = d.rim ? 1 : d.mid ? 0.52 : 0.47;
+    else d.light = 1;
   });
   return deer;
 }
@@ -642,67 +659,11 @@ function skin(d, M, o) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Szene: Rentier, Schneekamm, zwei Polarlichtbänder, Sternenstaub
+// Szene: nur das Rentier vor dem dunklen Himmel (Fassung 3, 13.12.2026, Marc: „Rentier käme besser, wenn es ohne
+// Hintergrund angezeigt wäre. Aktuell wirkt es zu dicht und zu klein und unbeeindruckend.“). Kein Polarlicht, kein
+// Schneekamm, keine Staubspur mehr: die Einpassung (fit() in show-field.js) rahmt allein das springende Rentier, es füllt
+// die Bühne.
 // ---------------------------------------------------------------------------------------------------------------------
-/** Schneekamm-Höhenprofil (zwei Kuppen links/rechts, dazwischen das Tal für den Sprung). */
-const hillY = (x) => -0.90 + 0.22 * Math.exp(-(((x + 1.06) / 0.62) ** 2)) + 0.21 * Math.exp(-(((x - 1.06) / 0.62) ** 2));
-
-/** Sprungparabel im Szenenrahmen (u ∈ [0, 1] von links nach rechts). */
-const leapAt = (u) => ({
-  x: lerp(-0.86, 0.86, u),
-  y: -0.12 + 0.42 * Math.sin(Math.PI * u),
-  a: 0.26 * (1 - 2 * u),
-});
-
-function buildModel(k, story) {
-  const [nDeer, nAurora, nHill, nTrail] = share(k, [DEER_SHARE, 0.105, story ? 0.035 : 0.045, story ? 0.03 : 0.02]);
-  const deer = deerModel(nDeer);
-
-  // Schneekamm vorn: eine ruhige Linie, an den Kuppen etwas dichter
-  const hill = [];
-  for (let i = 0; i < nHill; i++) {
-    const s = (i + 0.5) / nHill;
-    const x = lerp(-1.66, 1.66, s);
-    hill.push({ p: [x, hillY(x), 0.22], col: SNOW_COL, s });
-  }
-
-  // Zwei seidige Polarlicht-Bänder hoch über dem Geweih (deutlicher Abstand zum Nachthimmel darunter)
-  const nLow = Math.round(nAurora * 0.52), nHigh = nAurora - nLow;
-  const aurora = [];
-  for (let i = 0; i < nLow; i++) {
-    const s = (i + 0.5) / nLow, x = lerp(-1.62, 1.62, s);
-    const y = 1.50 + 0.13 * Math.sin(Math.PI * s) + 0.10 * Math.sin(TAU * 1.15 * s - 0.3);
-    const z = -0.66 + 0.22 * Math.sin(TAU * 1.1 * s);
-    const col = clampRGB(s < 0.55 ? mix(AUR_GREEN, AUR_CYAN, s / 0.55) : mix(AUR_CYAN, AUR_GREEN, ((s - 0.55) / 0.45) * 0.5));
-    aurora.push({ p: [x, y, z], s, band: 0, col });
-  }
-  for (let i = 0; i < nHigh; i++) {
-    const s = (i + 0.5) / nHigh, x = lerp(-1.54, 1.54, s);
-    const y = 1.70 + 0.12 * Math.sin(Math.PI * s) - 0.11 * Math.sin(TAU * 1.1 * s + 0.4);
-    const z = -0.90 + 0.24 * Math.cos(TAU * 1.05 * s + 0.5);
-    const col = clampRGB(s < 0.5 ? mix(AUR_CYAN, AUR_VIOLET, s / 0.5) : mix(AUR_VIOLET, AUR_CYAN, ((s - 0.5) / 0.5) * 0.45));
-    aurora.push({ p: [x, y, z], s, band: 1, col });
-  }
-
-  // Sternenstaub: 3D = feiner Schimmer unter den Hufen, Story = Spur entlang der Sprungparabel
-  const trail = [];
-  for (let i = 0; i < nTrail; i++) {
-    const u = (i + 0.5) / nTrail;
-    const band = i % 2 ? 1 : -1;
-    let p;
-    if (story) {
-      const lp = leapAt(u * 0.92);
-      p = [lp.x - 0.18, lp.y - 0.30 + band * 0.07, band * 0.12];
-    } else {
-      const x = lerp(-0.95, 0.75, u);
-      p = [x, -0.80 + 0.05 * Math.sin(u * 9) + band * 0.035, band * 0.1];
-    }
-    trail.push({ p, u: u * (story ? 0.92 : 1), col: i % 3 === 0 ? DUST_ICE : DUST_GOLD });
-  }
-
-  return { deer, hill, aurora, trail, k };
-}
-
 function placeDeer(o, pose, sc) {
   const ca = Math.cos(pose.a), sa = Math.sin(pose.a);
   const x = o[0] * sc, y = o[1] * sc, z = o[2] * sc;
@@ -715,8 +676,7 @@ function placeDeer(o, pose, sc) {
 /** Gemeinsamer Bau beider Fassungen; cfg liefert Pose, Schwenk und Licht. */
 function buildScene(n, caption, cfg) {
   const k = Math.min(n, CAP);
-  const m = buildModel(k, cfg.story);
-  const iHill = m.deer.length, iAur = iHill + m.hill.length, iTrail = iAur + m.aurora.length;
+  const deer = deerModel(k);
 
   let memoT = NaN, memoM = null, memoPose = null, memoU = 0;
   const ready = (t) => {
@@ -730,59 +690,30 @@ function buildScene(n, caption, cfg) {
 
   const poseLit = (j, t, o) => {
     ready(t);
-    if (j < iHill) {
-      skin(m.deer[j], memoM, o);
-      placeDeer(o, memoPose, cfg.SC);
-    } else if (j < iAur) {
-      const p = m.hill[j - iHill].p;
-      o[0] = p[0]; o[1] = p[1]; o[2] = p[2];
-    } else if (j < iTrail) {
-      const a = m.aurora[j - iAur];
-      const ph = 1.15 * t - 4.8 * a.s + a.band * 1.7;
-      o[0] = a.p[0];
-      o[1] = a.p[1] + 0.04 * Math.sin(ph);
-      o[2] = a.p[2] + 0.09 * Math.cos(ph * 0.85);
-    } else {
-      const tr = m.trail[j - iTrail];
-      o[0] = tr.p[0];
-      o[1] = tr.p[1] + 0.018 * Math.sin(t * 1.4 + tr.u * 8);
-      o[2] = tr.p[2];
-    }
+    skin(deer[j], memoM, o);
+    placeDeer(o, memoPose, cfg.SC);
     yaw(o, cfg.yawAt(t));
     pitch(o, 0.10);
     return o;
   };
 
+  // Licht ohne Blendung: kein Punkt über 1 (sonst legt der Renderer den weißen Kern darüber), nur die Augen funkeln.
+  // Die Silhouette leuchtet klar, die Binnenbahnen ruhiger (lift() in show-tempo.js hebt alles ab 0,6 auf volle Helligkeit,
+  // deshalb liegen sie darunter), die abgewandten Läufe noch ruhiger.
   const lightLit = (j, t) => {
     ready(t);
-    if (j < iHill) {
-      const d = m.deer[j];
-      const lift = cfg.story ? 0.06 * Math.sin(Math.PI * memoU) : 0;
-      if (d.role === 1) return 0.94 + 0.12 * (0.5 + 0.5 * Math.sin(t * 1.8 - d.p[1] * 6)) + lift;
-      if (d.role === 2) return 0.86 + 0.14 * (0.5 + 0.5 * Math.sin(t * 2.1 + d.p[0] * 4)) + lift;
-      if (d.role === 3) return 1.18;
-      return d.light + lift;
-    }
-    if (j < iAur) return 0.70 + 0.12 * (0.5 + 0.5 * Math.sin(1.1 * t - m.hill[j - iHill].s * 7));
-    if (j < iTrail) {
-      const a = m.aurora[j - iAur];
-      const boost = cfg.story ? 0.14 * smooth((t - 3.2) / 3.0) : 0.06;
-      return 0.64 + boost + 0.22 * (0.5 + 0.5 * Math.sin(1.4 * t - 5.4 * a.s + a.band * 1.8));
-    }
-    const tr = m.trail[j - iTrail];
-    if (!cfg.story) return 0.36 + 0.26 * (0.5 + 0.5 * Math.sin(2.2 * t - tr.u * 11));
-    const u = memoU;
-    const wake = smooth((u - tr.u + 0.04) / 0.08);
-    const tailGlow = Math.exp(-Math.max(0, u - tr.u) / 0.45);
-    const pulse = 0.86 + 0.16 * Math.sin(2.4 * t - tr.u * 9.0);
-    return 0.2 + wake * (0.5 + 0.4 * tailGlow) * pulse;
+    const d = deer[j];
+    const lift = cfg.story ? 0.04 * Math.sin(Math.PI * memoU) : 0;
+    if (d.role === 1) return 0.5 + 0.07 * (0.5 + 0.5 * Math.sin(t * 1.8 - d.p[1] * 6)) + lift; // nach lift(): 0,88 … 0,99
+    if (d.role === 2) return 0.84 + 0.12 * (0.5 + 0.5 * Math.sin(t * 2.1 + d.p[0] * 4)) + lift;
+    if (d.role === 3) return 1.32; // das Auge als einziger funkelnder Punkt (heller Kern auch nach der Tiefenschattierung)
+    return d.light + lift;
   };
 
-  const allCols = [...m.deer, ...m.hill, ...m.aurora, ...m.trail].map((q) => q.col);
-  const litAt = (t) => allCols.map((c, j) => {
+  const litAt = (t) => deer.map((q, j) => {
     const o = [0, 0, 0, 1];
     poseLit(j, t, o);
-    return [o[0], o[1], o[2], ...c];
+    return [o[0], o[1], o[2], ...q.col];
   });
 
   const litPts = litAt(0);
@@ -790,12 +721,7 @@ function buildScene(n, caption, cfg) {
   const pts = rest.length ? [...litPts, ...rest] : litPts;
   const fitPts = cfg.fitTimes.flatMap((t) => litAt(t).map((p) => p.slice(0, 3))).filter((_, i) => i % 3 === 0);
 
-  const parts = [
-    part('hirsch', pts.slice(0, iHill), { rigid: true }),
-    part('huegel', pts.slice(iHill, iAur), { rigid: true }),
-    part('polarlicht', pts.slice(iAur, iTrail), { rigid: false }),
-    part('sternenstaub', pts.slice(iTrail, k), { rigid: false }),
-  ];
+  const parts = [part('hirsch', pts.slice(0, k), { rigid: true })];
   if (rest.length) parts.push(part('reserve', pts.slice(k), { rigid: true }));
 
   return {
@@ -822,11 +748,11 @@ function reindeerLeap3d(n, caption) {
     story: false,
     SC: 0.9,
     hold: 14,
-    fitTimes: [0, 1.75, 3.5, 5.25, 7.0, 8.75, 10.5, 12.25, 14],
+    fitTimes: [0, 0.875, 1.75, 2.625, 3.5, 4.375, 5.25, 6.125, 7.0, 8.75, 10.5, 12.25, 14],
     yawAt: (t) => 0.26 + 0.18 * Math.sin((t * TAU) / 14),
     state: (t) => {
       const ph = ((t - 0.7) * TAU) / GAIT_PERIOD;
-      return { ph, pose: { x: 0.02, y: 0.06 + 0.07 * Math.sin(ph - 0.35), a: 0.11 + 0.13 * Math.cos(ph - 0.15) } };
+      return { ph, pose: { x: 0, y: 0.045 * Math.sin(ph - 0.35), a: 0.11 + 0.11 * Math.cos(ph - 0.15) } };
     },
   });
 }
@@ -836,15 +762,16 @@ function reindeerLeapStory(n, caption) {
   const leapU = (t) => ease((t - 0.5) / 14.2);
   return buildScene(n, caption, {
     story: true,
-    SC: 0.82,
+    SC: 0.9,
     hold: 16,
-    fitTimes: [0, 2, 4, 6, 8, 10, 12, 14, 16],
+    fitTimes: [0, 0.8, 1.6, 2.4, 3.2, 4, 6, 8, 10, 12, 14, 16],
     yawAt: (t) => 0.26 - 0.36 * ease((t - 0.5) / 14.8),
+    // Heldenbogen an Ort und Stelle: ein flacher Bogen über die ganze Geschichte, darauf federn die Sprünge; das Rentier
+    // fliegt nicht mehr über die Bühne, sonst müsste die Einpassung den ganzen Weg rahmen und es wieder klein zeigen
     state: (t) => {
       const u = leapU(t);
       const ph = ((t - 0.8) * TAU) / GAIT_PERIOD;
-      const lp = leapAt(u);
-      return { ph, u, pose: { x: lp.x, y: lp.y, a: lp.a + 0.08 * Math.cos(ph - 0.15) } };
+      return { ph, u, pose: { x: lerp(-0.08, 0.08, u), y: 0.06 * Math.sin(Math.PI * u) + 0.04 * Math.sin(ph - 0.35), a: 0.12 * (1 - 2 * u) + 0.09 * Math.cos(ph - 0.15) } };
     },
   });
 }

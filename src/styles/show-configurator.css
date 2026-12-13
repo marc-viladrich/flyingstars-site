@@ -317,19 +317,21 @@
 .cfg-always-list .ico { flex: none; }
 /* lange Wörter (NL „Aansprakelijkheidsverzekering“) trennen statt die Spalte zu sprengen */
 .cfg-always-list li > span { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
-/* Runde 4 (Marc, 13.12.2026: auf dem Handy eine lange Spalte): schmal fließen die acht Leistungen als kompakte Icon-Paare
-   in Reihen, kurze („Design“, „Musik“, „Technik“) zu zweit oder dritt, lange brechen als Ganzes in die nächste Reihe;
-   Tablet und Desktop behalten das Raster oben */
+/* Runde 5 (Marc, 13.12.2026: „Entweder alles 2 column oder gar nichts“): auf dem Handy streng zwei gleich breite Spalten,
+   vier Reihen. Mehrzeilige Leistungen stehen oben bündig, das Icon mittig auf ihrer ersten Zeile; lange Wörter
+   („Haftpflichtversicherung“, NL „Aansprakelijkheidsverzekering“) trennen nach der Seitensprache (html lang), notfalls
+   bricht overflow-wrap. Tablet und Desktop behalten das Raster oben. */
 @media (--compact) {
-  .cfg-always-list { display: flex; flex-wrap: wrap; gap: var(--space-2-5) var(--space-4); }
-  .cfg-always-list li { flex: 0 1 auto; max-width: 100%; }
+  .cfg-always-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-3); }
+  .cfg-always-list li { align-items: flex-start; }
+  .cfg-always-list .ico { margin-top: calc((1.3em - 1rem) / 2); }
 }
 
 /* Variante has-head: der Konfigurator eröffnet die Seite mit Seitenkopf (Preisseite, Marc 18.11.2026: „open with the
    configurator“). Die Slots head/intro/facts liefert die Seite. Oberkante wie jede Seite: die Section ist erstes Kind von
    .page-top und bekommt --hero-top (global.css). Desktop: H1 über der Bedienung, Einleitung und Eckdaten über der
    Vorschau, beide Spalten oben bündig; Kopf → Werkzeug mit der Rolle --head-gap-tool (docs/DESIGN.md). Handy: H1,
-   Eckdaten, Vorschau, Regler, die Einleitung zuletzt. */
+   Eckdaten, Vorschau, Regler (die Einleitung entfällt dort seit Runde 5). */
 .cfg.has-head { grid-template-areas: "head intro" "head facts" "panel stage"; grid-template-rows: auto 1fr auto; row-gap: 0; }
 .cfg.has-head > .cfg-head { grid-area: head; }
 .cfg.has-head > .cfg-intro { grid-area: intro; }
@@ -345,15 +347,19 @@
 @media (--nav-expanded) {
   .cfg.has-head > .cfg-stage { height: clamp(36rem, calc(100svh - 6.75rem), 48rem); min-height: 0; }
 }
+/* Runde 5 (Marc, 13.12.2026, Handy: „Diesen langen Textblock da unten bitte raus“): schmal stand die Einleitung als
+   letzter Block unter „Immer dabei“ und wiederholte nur, was Eckdaten, Konfigurator und „Immer dabei“ schon zeigen. Sie
+   entfällt dort, wo sie unten steht (Handy und Tablet, auch quer); ab Desktop bleibt sie Moritz' Einleitung im Kopf. */
 @media (--nav-collapsed) {
-  .cfg.has-head { grid-template-areas: "head" "facts" "stage" "panel" "intro"; grid-template-rows: none; }
-  .cfg.has-head > .cfg-panel, .cfg.has-head > .cfg-intro { margin-top: var(--space-8); }
+  .cfg.has-head { grid-template-areas: "head" "facts" "stage" "panel"; grid-template-rows: none; }
+  .cfg.has-head > .cfg-panel { margin-top: var(--space-8); }
+  .cfg.has-head > .cfg-intro { display: none; }
   .cfg-head :is(h1, h2) { font-size: clamp(1.875rem, 7.4vw, 2.5rem); }
 }
 /* Handy quer mit Seitenkopf: H1 und Eckdaten über beiden Spalten, Bedienung und Bühne oben bündig im Abstand der
-   Werkzeug-Rolle (--head-gap-tool, wie die Bühne im Hochformat), Einleitung zuletzt */
+   Werkzeug-Rolle (--head-gap-tool, wie die Bühne im Hochformat); die Einleitung entfällt wie im Hochformat (Runde 5) */
 @media (--nav-collapsed) and (max-height: 32em) and (orientation: landscape) {
-  .cfg.has-head { grid-template-areas: "head head" "facts facts" "panel stage" "intro intro"; }
+  .cfg.has-head { grid-template-areas: "head head" "facts facts" "panel stage"; }
   .cfg.has-head > :is(.cfg-panel, .cfg-stage) { margin-top: var(--head-gap-tool); }
 }
 

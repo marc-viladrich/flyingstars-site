@@ -52,4 +52,7 @@ const list: Item[] = items ?? INCLUDED;
     .inc :global(.inc-head) { position: static; }
   }
   @media (--compact) { .inc-grid { --ig-cols: 1; } }
+  /* Runde 5: NL „Aansprakelijkheidsverzekering“ ist bei 320 px breiter als die Spalte (Seite scrollte 8 px seitlich);
+     lange Titel trennen nach der Seitensprache, notfalls bricht overflow-wrap */
+  @media (--compact) { .inc-grid :global(.ic-h) { min-width: 0; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; } }
 </style>

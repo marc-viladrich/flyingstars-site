@@ -568,6 +568,15 @@ if (form) {
   const nav = document.querySelector<HTMLElement>('header.nav');
   const TYPING = 'input:not([type=checkbox], [type=radio], [type=hidden], [type=file]), textarea, select';
   let guardUntil = 0, guardTimer = 0, swiped = false;
+  /** Sichtbares Label eines Felds: <label for>, umschließendes <label> oder die Legende seiner Gruppe (nicht sr-only). */
+  const labelOf = (field: HTMLElement) => {
+    const candidates = [
+      field.id ? form.querySelector<HTMLElement>(`label[for="${CSS.escape(field.id)}"]`) : null,
+      field.closest<HTMLElement>('label'),
+      field.closest('fieldset:not(.step)')?.querySelector<HTMLElement>(':scope > legend'),
+    ];
+    return candidates.find((el): el is HTMLElement => !!el && !el.classList.contains('sr-only') && el.getClientRects().length > 0 && el.getBoundingClientRect().height > 0) ?? null;
+  };
   const keepFieldInView = () => {
     const field = document.activeElement;
     if (swiped || performance.now() > guardUntil || !(field instanceof HTMLElement) || !form.contains(field) || !field.matches(TYPING)) return;
@@ -575,8 +584,12 @@ if (form) {
     const head = nav?.getBoundingClientRect(), headBottom = head && head.bottom > 0 ? head.bottom : 0;
     const top = Math.max(vv ? vv.offsetTop : 0, headBottom) + 0.75 * rem;
     const bottom = (vv ? vv.offsetTop + vv.height : innerHeight) - 0.75 * rem;
-    const r = field.getBoundingClientRect();
-    const dy = r.top < top ? r.top - top : r.bottom > bottom ? Math.min(r.bottom - bottom, r.top - top) : 0;
+    // Runde 5 (Marc, 13.12.2026, iPhone: „aktuell wird noch das input label abgeschnitten. Das muss vollständig sichtbar
+    // sein“): Oberkante ist die des Labels über dem Feld, nicht die des Felds. Reicht der Streifen nicht für Label und Feld
+    // (hohe Nachricht über der Tastatur), bleibt das Label oben stehen und das Feld läuft unten weiter.
+    const r = field.getBoundingClientRect(), label = labelOf(field)?.getBoundingClientRect();
+    const fieldTop = label ? Math.min(label.top, r.top) : r.top;
+    const dy = fieldTop < top ? fieldTop - top : r.bottom > bottom ? Math.min(r.bottom - bottom, fieldTop - top) : 0;
     if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: 'instant' });
   };
   const guard = (ms: number) => { clearTimeout(guardTimer); guardTimer = window.setTimeout(keepFieldInView, ms); };

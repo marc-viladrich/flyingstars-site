@@ -25,6 +25,10 @@
   span ~ :global(:where(.inquiry) .ask .lbl em) { font-style: normal; color: var(--faint); margin-left: var(--space-1); }
   span ~ :global(:where(.inquiry) .ask input[type=text]), span ~ :global(:where(.inquiry) .ask input[type=email]), span ~ :global(:where(.inquiry) .ask input[type=tel]), span ~ :global(:where(.inquiry) .ask input[type=date]), span ~ :global(:where(.inquiry) .ask input[type=number]), span ~ :global(:where(.inquiry) .ask select), span ~ :global(:where(.inquiry) .ask textarea) { box-sizing: border-box; display: block; width: 100%; max-width: 100%; min-width: 0; height: var(--field-height, 3rem); min-height: 3rem; padding: var(--space-2-75) var(--space-3-5); background-color: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-12); color: var(--text); font: inherit; font-size: var(--text-base); color-scheme: dark; }
   span ~ :global(:where(.inquiry) .ask input:disabled) { opacity: 0.5; }
+  /* Runde 5 (Marc, iPhone: „das input label wird abgeschnitten“): Felder halten beim Fokus-Scrollen zusätzlich zur
+     Kopfzeile (html scroll-padding-top) den Platz ihres Labels darüber frei, Label und Feld stehen ganz im Bild.
+     Die Nachkorrektur auf Touch-Geräten (contact.ts, keepFieldInView) misst das Label selbst. */
+  span ~ :global(:where(.inquiry) .ask :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) { scroll-margin-top: 2.5rem; scroll-margin-bottom: 1rem; }
   span ~ :global(:where(.inquiry) .ask input[type=number]) { font-variant-numeric: tabular-nums; }
   span ~ :global(:where(.inquiry) .ask textarea) { --field-height: 6.875rem; resize: vertical; }
   span ~ :global(:where(.inquiry) .ask input:focus-visible), span ~ :global(:where(.inquiry) .ask select:focus-visible), span ~ :global(:where(.inquiry) .ask textarea:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }

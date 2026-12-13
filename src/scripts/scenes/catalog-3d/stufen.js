@@ -151,7 +151,7 @@ export const STUFE_EIGEN = {
   deutschlandfahne: ['3D', 'Deutschland-Umriss mit Bundesländern und wehender 3D-Flagge, ab 400'],
   eufahne: ['3D', 'wehende Europafahne mit zwölf goldenen Sternen, ab 500'],
   weinglas: ['3D', '3D-Weinglas mit schwappender Welle und Tropfenkrone, ab 500'],
-  rentiersprung: ['3D', 'springendes 3D-Rentier über Winterhügeln und Polarlichtbogen, ab 600'],
+  rentiersprung: ['3D', 'springendes 3D-Rentier in fließenden Konturlinien ohne Hintergrund, ab 600'],
   tanzpavillon: ['3D', 'achteckiger Hochzeitspavillon mit Lichtergirlanden und Walzerpaar, ab 600'],
   rennstrecke: ['3D', 'GT-Sportwagen im Kurven-Drift mit Fahrtwindbändern, ab 500'],
   zeppelin: ['3D', 'geodätischer 3D-Zeppelin mit Gondel und Propellern, ab 600'],

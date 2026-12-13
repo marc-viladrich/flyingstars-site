@@ -52,9 +52,10 @@ const parts = (label: string) => { const i = label.lastIndexOf(' ('); return i <
 const levels = [...new Set(season.flatMap((p) => [p, early.percent, Math.min(max, p + early.percent)]))].sort((a, b) => a - b);
 const capped = (p: number) => p > 0 && p >= max;
 const note = (p: number) => p === 0 ? t('preise.examples.discountNone') : capped(p) ? t('preise.examples.discountCapped', { percent: pct(max) }) : t('preise.examples.discountActive', { percent: pct(p) });
-const small = (n: number, tier: TierId, p: number) => p === 0
-  ? startingPrice(fromPrice(n, tier), locale)
-  : t('preise.examples.listValue', { price: eur(listPrice(n, tier)) });
+// Runde 5 (Marc, 13.12.2026: „statt Liste einfach nur die Zahl, aber halt durchgestrichen, so wie man es aus Preisvergleichen
+// und Shops kennt“): mit Rabatt steht der Listenpreis ohne Wort davor, durchgestrichen (CSS .px-sub); für Bildschirmleser
+// nennt ein verstecktes „Listenpreis“ davor, was die Zahl ist (Durchstreichen liest kein Bildschirmleser vor)
+const small = (n: number, tier: TierId, p: number) => p === 0 ? startingPrice(fromPrice(n, tier), locale) : eur(listPrice(n, tier));
 const enquire = (drones: number, tier: TierId) => inquiryHref({ stufe: tier, drohnen: drones }, locale, '/drohnenshow-preise/#anfrage');
 const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START : PRICE_MODEL.examples[0];
 ---
@@ -83,6 +84,7 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
             </th>
             <td>{tiers.map((x) => levels.map((p) => <span class="px-v" data-tier={x.id} data-pct={p}>
               <b class="px-price">{eur(discountedPrice(n, x.id, p))}</b>
+              <span class="px-sub-sr sr-only">{t('preise.examples.list')}</span>
               <small class="px-sub mono">{small(n, x.id, p)}</small>
             </span>))}</td>
           </tr>)}
@@ -143,6 +145,14 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
   .px-v { display: inline-grid; justify-items: end; gap: var(--space-1-5); }
   .px-price { font: 500 clamp(1.5rem, 2.2vw, 2rem)/1 var(--display); color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .px-sub { color: var(--faint); font-size: var(--text-xs); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Runde 5: mit Rabatt der Listenpreis durchgestrichen wie im Shop, ohne „Liste“ davor; ohne Rabatt „ab …“ wie bisher.
+     Ohne JavaScript trägt jede Zelle ihre Rabattstufe (data-pct), mit JavaScript die Section (data-discount). */
+  .px:not(.is-live) .px-v:not([data-pct="0"]) .px-sub,
+  .px.is-live:not([data-discount="0"]) .px-sub { text-decoration: line-through; text-decoration-thickness: 0.08em; }
+  .px:not(.is-live) .px-v[data-pct="0"] .px-sub-sr,
+  .px.is-live[data-discount="0"] .px-sub-sr { display: none; }
+  /* Runde 5 (Marc: „bei der ausgewählten Anzahl würde ich den großen Preis orange machen“) */
+  .px-table tr.is-active .px-price { color: var(--amber); }
   .px-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-6); }
   .px-note { margin: 0; color: var(--faint); font-size: var(--text-xs); }
 
@@ -248,7 +258,7 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
         count: counter(tr.querySelector<HTMLElement>('.px-count')!, { format: num }),
         price: counter(keep.querySelector<HTMLElement>('.px-price')!, { format: (v: number) => money(v, locale) }),
         sub: keep.querySelector<HTMLElement>('.px-sub')!,
-        subCount: counter(keep.querySelector<HTMLElement>('.px-sub')!, { format: (v: number) => root.dataset.discount === '0' ? startingPrice(step(v), locale) : t('preise.examples.listValue', { price: money(v, locale) }) }),
+        subCount: counter(keep.querySelector<HTMLElement>('.px-sub')!, { format: (v: number) => root.dataset.discount === '0' ? startingPrice(step(v), locale) : money(v, locale) }),
       };
     });
     // die Gesamtanzeige: eine Zahl statt der vorbereiteten Varianten

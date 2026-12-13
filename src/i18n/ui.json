@@ -3504,11 +3504,6 @@
     "en": "List price",
     "nl": "Catalogusprijs"
   },
-  "preise.examples.listValue": {
-    "de": "Liste {price}",
-    "en": "List {price}",
-    "nl": "Catalogus {price}"
-  },
   "preise.examples.note": {
     "de": "Alle Preise netto zzgl. Anfahrt & Logistik.",
     "en": "All prices excluding VAT, plus travel & logistics.",
@@ -5825,14 +5820,14 @@
     "nl": "GT-sportwagen"
   },
   "showConfigurator.rentiersprung.caption3d": {
-    "de": "Springendes 3D-Rentier mit goldenem Geweih über Winterhügeln und Polarlicht",
-    "en": "Leaping 3D reindeer with golden antlers over snowy hills and aurora",
-    "nl": "Springend 3D-rendier met gouden gewei boven winterheuvels en noorderlicht"
+    "de": "Springendes 3D-Rentier mit goldenem Geweih und rotem Halsband",
+    "en": "Leaping 3D reindeer with golden antlers and crimson collar",
+    "nl": "Springend 3D-rendier met gouden gewei en rode halsband"
   },
   "showConfigurator.rentiersprung.captionStory": {
-    "de": "Das Rentier setzt zum Sprung über die Winterlandschaft an und zieht eine Sternenspur",
-    "en": "The reindeer leaps across the winter ridge leaving a glowing stardust trail",
-    "nl": "Het rendier springt over het winterlandschap met een spoor van sterrenstof"
+    "de": "Das 3D-Rentier setzt zum kraftvollen Sprung durch den Nachthimmel an",
+    "en": "The 3D reindeer bounds gracefully across the night sky",
+    "nl": "Het 3D-rendier maakt een krachtige sprong door de nachtlucht"
   },
   "showConfigurator.rentiersprung.label": {
     "de": "Rentiersprung",

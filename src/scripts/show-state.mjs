@@ -1,7 +1,11 @@
 // Gemeinsamer Zustand der Show-Auswahl (Runde 3, 13.12.2026): Konfigurator, Preistabelle („Was kostet eure Show?“) und
 // Anfrageformular lesen und schreiben dieselben Angaben. Wer etwas ändert, meldet es hier; alle anderen hören auf
-// `flyingstars:state-change` und folgen. Die Auswahl bleibt in localStorage, bis die Anfrage verschickt ist (dann leer).
+// `flyingstars:state-change` und folgen. Die Auswahl bleibt in sessionStorage, bis die Anfrage verschickt ist (dann leer).
 // Ist der Speicher gesperrt (privates Fenster, Einstellungen), gilt der Zustand nur für diese Seite.
+// Runde 5 (Marc, 13.12.2026: „im Formular waren teilweise Express und Foto-Video automatisch vorausgewählt“): bis dahin
+// localStorage ohne Ablauf, also kamen Extras aus einem Test vor Tagen bei jedem neuen Besuch wieder. sessionStorage hält
+// die Auswahl über Neuladen und Seitenwechsel im selben Tab; ein neuer Tab oder Besuch beginnt leer. Der alte Eintrag in
+// localStorage wird beim ersten Laden einmal gelöscht.
 //
 // Ältere Teile der Seite sprechen noch `flyingstars:drones-change` {drones, source}: jede Änderung der Drohnenzahl hier
 // sendet es weiter, und eine Drohnenzahl, die nur dieses Ereignis sendet (Konfigurator), landet im Zustand. Kappt der
@@ -122,7 +126,14 @@ let emittingDrones = false;
 const browser = typeof window !== 'undefined' && typeof document !== 'undefined';
 
 function storage() {
-  try { return window.localStorage; } catch { return null; }
+  try { return window.sessionStorage; } catch { return null; }
+}
+/** Altlast bis Runde 4: derselbe Schlüssel in localStorage (ohne Ablauf). Einmal je Seite entfernen. */
+let legacyCleared = false;
+function clearLegacy() {
+  if (legacyCleared) return;
+  legacyCleared = true;
+  try { window.localStorage.removeItem(SHOW_STATE_KEY); } catch { /* gesperrt */ }
 }
 /** @param {ShowState} state */
 function save(state) {
@@ -141,6 +152,7 @@ const copy = (state) => ({ ...state, extras: [...state.extras] });
 export function loadShowState() {
   if (memory) return copy(memory);
   if (!browser) return emptyShowState();
+  clearLegacy();
   const stored = read();
   const fromUrl = patchFromParams(location.search, stored);
   memory = normalizeShowState({ ...stored, ...fromUrl });
@@ -186,6 +198,7 @@ export function clearShowState(source = 'unknown') {
 // Brücke für Teile, die nur `flyingstars:drones-change` senden (Konfigurator): ihre Zahl kommt in den Zustand. Die erste
 // Meldung des Konfigurators beim Laden ist sein Startwert; steht im Zustand schon eine andere Zahl (und keine in der
 // Adresse), folgt stattdessen der Konfigurator dem Zustand.
+if (browser) clearLegacy();
 if (browser && !(/** @type {any} */ (window).__fsShowStateBridge)) {
   /** @type {any} */ (window).__fsShowStateBridge = true;
   let configuratorSeen = false;

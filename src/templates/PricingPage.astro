@@ -61,7 +61,8 @@ const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')
   {/* Marc, 18.11.2026 („For the Preise page we should open with the configurator, as Moritz mentioned“): die Seite beginnt
        mit dem Konfigurator. Moritz' H1, Einleitung und Eckdaten sind sein Kopf, die Live-Vorschau ist das Bild des ersten
        Bildschirms; das Showreel entfällt hier. Ab Desktop steht die H1 über der Bedienung, Einleitung und Eckdaten über
-       der Vorschau; auf dem Handy H1 und Eckdaten, dann Vorschau und Regler, die Einleitung nach dem Konfigurator. */}
+       der Vorschau; auf dem Handy und Tablet H1 und Eckdaten, dann Vorschau und Regler, ohne Einleitung (Runde 5, Marc:
+       „Diesen langen Textblock da unten bitte raus“; show-configurator.css). */}
   <ShowConfigurator id="konfigurator" end="tight">
     <SectionHead slot="head" variant="embedded" kicker={t('preise.heroKicker')} headline={t('preise.heroHeadline')} id="cfg-h" level="h1" />
     <FactList slot="facts" variant="hero" items={facts} />
