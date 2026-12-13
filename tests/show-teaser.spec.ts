@@ -1,10 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fromPrice } from '../src/content/price-model.mjs';
-import { startingPrice } from '../src/lib/price.mjs';
+import { EURO_LEVELS, euroLevel } from '../src/scripts/teaser-euros.mjs';
 
 // Teaser des Show-Konfigurators (ConfiguratorTeaser.astro, src/scripts/show-teaser.js), Runde 9: ein Showreel, das sich
 // selbst abspielt, in drei Abläufen (start, marke, hochzeit). Daneben seit 11.12.2026 nur die große Drohnenzahl, die
-// weich zählt (count-to.js), seit 12.12.2026 (Preismodell 2027) mit dem Ab-Preis zur Zahl darunter statt Euro-Stufen; kein Regler, keine Paket- oder Artwahl (Flo: der Regler täuschte
+// weich zählt (count-to.js), darunter die Preis-Range als acht Euro-Zeichen (Runde 7, 13.12.2026: kein echter Ab-Preis
+// mehr; die Stufe kommt aus dem Preismodell 2027, teaser-euros.mjs); kein Regler, keine Paket- oder Artwahl (Flo: der Regler täuschte
 // Bedienbarkeit vor). Das Logo bzw. die Initialen stehen am Anfang und werden mit mehr Drohnen schärfer; die Bühne ist
 // ein Link ohne eigenen Tab-Stopp, der Knopf bleibt der Weg per Tastatur. Keine Formularelemente. Lädt erst in der Nähe
 // des Viewports, zeichnet außerhalb nicht, steht bei reduzierter Bewegung.
@@ -23,7 +24,7 @@ test('Der Teaser lädt erst in der Nähe des Viewports', async ({ page }) => {
   await reach(page);
 });
 
-// 11.12.2026: rechts nur Anzeige (Zahl, Ab-Preis), nichts Bedienbares außer dem Knopf
+// 11.12.2026: rechts nur Anzeige (Zahl, Euro-Zeichen), nichts Bedienbares außer dem Knopf
 test('Nur Drohnenzahl und Preis, nichts Bedienbares außer genau einem Link zu Show planen', async ({ page }) => {
   await page.goto(PAGE);
   const r = root(page);
@@ -31,9 +32,12 @@ test('Nur Drohnenzahl und Preis, nichts Bedienbares außer genau einem Link zu S
   await expect(r.locator('[data-cft=pkg], [data-cft=thumb], [data-cft=art], .cft-slider')).toHaveCount(0);
   await expect(r.locator('[data-cft=count]')).toBeVisible();
   await expect(r.locator('.cft-count')).toContainText('Drohnen');
-  await expect(r.locator('.cft-price [data-cft=euro]')).toHaveCount(0);
-  // ohne JavaScript steht der Ab-Preis der ersten Zahl im HTML (100 Drohnen)
-  await expect(r.locator('.cft-price [data-cft=price]')).toHaveText(/^ab \d/);
+  // Runde 7 (Marc): kein echter Preis, sondern die Preis-Range: acht Euro-Zeichen, ohne JavaScript schon mit der Stufe der
+  // ersten Zahl (100 Drohnen = ein €), keine Ziffern
+  await expect(r.locator('.cft-price [data-cft=euro]').filter({ visible: true })).toHaveCount(EURO_LEVELS);
+  await expect(r.locator('.cft-price [data-cft=euro].is-on')).toHaveCount(euroLevel(100));
+  await expect(r.locator('.cft-price')).toHaveText('€'.repeat(EURO_LEVELS));
+  await expect(r.locator('.cft-price')).not.toHaveText(/\d/);
   await expect(r.locator('a:not([tabindex="-1"])')).toHaveCount(1);
   await expect(r.locator('a.cft-cta')).toHaveText('Show planen');
   await expect(r.locator('a.cft-cta')).toHaveAttribute('href', '/drohnenshow-preise/#konfigurator');
@@ -52,11 +56,11 @@ test('Logo, Jubiläumszahl und Bokkenrijders wechseln die sichtbare Drohnenzahl 
   const r = root(page), count = r.locator('[data-cft=count]'), note = r.locator('[data-cft=note]');
   await expect(count).toBeVisible();
   await expect(r.locator('.cft-price')).toBeVisible();
-  // Stufen mitschreiben: Drohnenzahl (Zielwert in data-n, der Text zählt erst hin) → Ab-Preis (Zielwert in data-n)
+  // Stufen mitschreiben: Drohnenzahl (Zielwert in data-n, der Text zählt erst hin) → helle Euro-Zeichen
   await page.evaluate(() => {
-    const el = document.querySelector('[data-cft-root]')!, c = el.querySelector('[data-cft=count]')!, p = el.querySelector('[data-cft=price]')!, w = window as unknown as { __steps: [string, number][] };
-    const take = () => w.__steps.push([c.getAttribute('data-n') ?? '', Number(p.getAttribute('data-n'))]);
-    w.__steps = []; take(); new MutationObserver(take).observe(el, { subtree: true, attributes: true, attributeFilter: ['data-n'] });
+    const el = document.querySelector('[data-cft-root]')!, c = el.querySelector('[data-cft=count]')!, w = window as unknown as { __steps: [string, number][] };
+    const take = () => w.__steps.push([c.getAttribute('data-n') ?? '', Array.from(el.querySelectorAll('[data-cft=euro].is-on')).filter((e) => e.getClientRects().length > 0).length]);
+    w.__steps = []; take(); new MutationObserver(take).observe(el, { subtree: true, attributes: true, attributeFilter: ['class', 'data-n'] });
   });
   await expect(note).toHaveCSS('opacity', '1');
   await expect(note).toHaveText('Platz für euer Logo');
@@ -75,13 +79,16 @@ test('Logo, Jubiläumszahl und Bokkenrijders wechseln die sichtbare Drohnenzahl 
   await expect(count).toHaveText('800', { timeout: 25_000 }); // Phönix
   await expect(count).toHaveText('1.000', { timeout: 20_000 }); // Skyline & Brücke
   const steps = await page.evaluate(() => (window as unknown as { __steps: [string, number][] }).__steps);
-  // Zu jeder Drohnenzahl steht genau ihr Ab-Preis (dieselbe Funktion wie Konfigurator und Preisseite), ohne Euro-Stufen
+  // Runde 7: Zu jeder Drohnenzahl leuchten genau so viele Euro-Zeichen, wie das Preismodell für sie ergibt (euroLevel aus
+  // dem Ab-Preis, teaser-euros.mjs); mehr Drohnen nie weniger €, und der Ablauf zeigt die Spanne von € bis weit hinauf
   const level = new Map<number, Set<number>>();
-  for (const [n, e] of steps) if (+n && e && e === fromPrice(+n)) { if (!level.has(+n)) level.set(+n, new Set()); level.get(+n)!.add(e); }
+  for (const [n, e] of steps) if (+n && e && e === euroLevel(+n)) { if (!level.has(+n)) level.set(+n, new Set()); level.get(+n)!.add(e); }
   const sorted = [...level.keys()].sort((a, b) => a - b);
   expect(sorted).toEqual(expect.arrayContaining([96, 100, 115, 150, 200, 250, 300, 400, 500, 600, 800, 1000]));
-  for (let i = 1; i < sorted.length; i++) expect(fromPrice(sorted[i]), `${sorted[i]} Drohnen`).toBeGreaterThanOrEqual(fromPrice(sorted[i - 1]));
-  await expect(r.locator('[data-cft=price]')).toHaveText(startingPrice(fromPrice(1000), 'de'));
+  for (let i = 1; i < sorted.length; i++) expect(euroLevel(sorted[i]), `${sorted[i]} Drohnen`).toBeGreaterThanOrEqual(euroLevel(sorted[i - 1]));
+  for (const [lo, hi] of [[100, 200], [200, 300], [300, 600], [600, 1000]]) expect(fromPrice(hi) > fromPrice(lo) && euroLevel(hi) > euroLevel(lo), `${hi} mehr € als ${lo}`).toBe(true);
+  await expect(r.locator('[data-cft=euro].is-on')).toHaveCount(euroLevel(1000));
+  await expect(r.locator('.cft-price')).not.toHaveText(/\d/);
   expect(errors).toEqual([]);
 });
 
