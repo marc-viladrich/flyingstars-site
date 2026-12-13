@@ -1,0 +1,55 @@
+# Chopper-Spielszene: geriggte Figuren (Runde 7, 13.12.2026)
+
+Die Szene „Kinder und Hunde willkommen“ auf der Hochzeitsseite (`scene: chopper-play`, `Chopper.astro`, 709 Drohnen).
+
+Marc: „wenn möglich ein ähnliches Rigging wie beim Rentier, auf ein ganz neues Level heben“. Die Szene ist eine eigene
+Zeichnung (Chopper ist der Bürohund) und stammt nicht aus FlyingStars-Katalog- oder Showdaten. Sie wurde deshalb an Ort und
+Stelle ersetzt. Der Vorher-Stand liegt in der Git-Historie (`d7c79c2e`).
+
+## Methode (`src/scripts/effects/rig2d.js`)
+
+Das Phönix-/Rentier-Paradigma für den flachen Swarm-Renderer:
+
+1. **Volumen**: Ellipsen, konische Kapseln und geglättete Umrissflächen (`blob`) als Signed Distance. Sie sind je Gruppe
+   glatt vereinigt (smooth union), sodass Hals, Schultern, Brust und Läufe ohne Nähte ineinander übergehen.
+2. **Konturlinien**: Die Silhouette ist die Nulllinie des Felds (Marching Squares im Schmalband). Ebenen verdecken die Linien
+   darunter: Haare liegen über dem Kopf, das große Schlappohr über dem Hund, die Mützenkuppel sitzt nahtlos oben auf dem
+   Schädel (ohne Quernaht über der Stirn), Arme, abgewandte Läufe und Rute liegen hinter dem Rumpf. Binnenlinien wie Kragen,
+   Kleidfalten, Strähne, Bund, Halsband, freundliches Lächeln und Schulter-/Keulenbogen leuchten mit 0,45 bis 0,75. Nur die
+   Augen haben einen hellen Kern (`sw.wt` je Drohne). Alle Bahnen haben gleichen Abstand (`allot`).
+3. **Skelett mit Linear Blend Skinning**: Jede Drohne hängt mit weichen Gewichten an bis zu drei Knochen.
+   - **Kinder**: Wurzel, Becken, Brust, Kopf, Haarspitzen bzw. Wirbel, Rock, Ober- und Unterarm. Die Beine sind
+     Streckknochen vom Becken zum stehenden Fuß (`reach`).
+   - **Dackel**: Boden (zum Stauchen), Wurzel, Hüfte, Brust, Hals, Kopf, Ohr in zwei Gliedern, Rute in drei Gliedern und
+     vier Läufe in zwei Gliedern.
+
+## Bewegung (`chopper-moods.js`, `playScene`)
+
+Der Ablauf bleibt: Das Mädchen wirft den Ball, Chopper fängt, bringt den Ball zurück und wendet sich als lebendige Wolke
+zum Jungen. Der Junge wirft dann die Frisbee. Neu sind:
+
+- **Kinder**: Sie verlagern ihr Gewicht. Das Becken schiebt und kippt, die Füße bleiben stehen. Sie werfen mit dem ganzen
+  Körper, winken mit Ober- und Unterarm, hüpfen beim Fang und jubeln mit beiden Armen. Haare, Rock und Wirbel schwingen nach.
+  Der Nachlauf wird aus der eigenen Bewegung zu einem früheren Zeitpunkt berechnet, damit die Schleife nahtlos bleibt.
+- **Chopper**: Er duckt sich, der Propeller dreht hoch und er hebt ab. In der Luft paddeln die Läufe und die Ohren wehen nach.
+  Er fängt den Ball, sinkt, landet federnd und die Ohren schwingen aus. Die Rute wedelt als Welle über drei Glieder.
+
+Chopper auf der 404-Seite, der Danke-Seite und der Team-Seite bleibt der Umriss aus `chopper.js`. Ob er überall den neuen
+Dackel bekommen soll, ist eine offene Frage an Marc.
+
+## Prüfen
+
+```sh
+node --test src/scripts/effects/chopper-rig.test.mjs scripts/chopper-play.test.mjs
+```
+
+`chopper-rig.test.mjs` prüft:
+
+- höchstens drei Knochen je Drohne
+- dass nichts reißt (Nachbarn auf einer Linie dehnen sich über die Schleife höchstens auf das 1,8-Fache)
+- die Winkhand bleibt neben dem Kopf und der Winkarm des Mädchens hält klaren Abstand zu den Haaren
+- Chopper hebt ab und der Ball sitzt am Maul
+- nahtlose Schleife und ruhige Binnenlinien
+
+Das Standbild für noscript (`public/media/chopper/play.webp`) wird bei reduzierter Bewegung aus dem Canvas
+(`toDataURL`) aufgenommen.
