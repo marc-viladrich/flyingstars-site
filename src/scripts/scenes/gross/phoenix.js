@@ -454,6 +454,8 @@ const FLAP_AMP = 0.27;
 const YAW_PERIOD = 13.2;
 const YAW_AMP = 0.3;
 const PH0 = 0.56;
+/** Maßstab auf der Bühne (siehe flightScene): 1,14 × die bisherige Einpassung des ganzen Flugs. */
+const FILL = 1.14;
 
 /** Schweiffeder in Bewegung: laufende S-Welle entlang der Feder und Fächeratmung im Takt des Flügelschlags. */
 function tailFlow(p, q, ph, lift, o) {
@@ -541,9 +543,19 @@ function flightScene(n, caption, liftBase) {
   const at = (t) => Array.from({ length: k }, (_, j) => [...pose(j, t, [0, 0, 0]), ...M.cols[j]]);
   const litPts = at(0);
   const rest = n > k ? reserve(n - k, litPts) : [];
-  const fitPts = [0, 0.55, 1.1, 1.65, 2.2, 2.75, 3.3, 3.85, 6.6, 9.9, HOLD_3D]
+  // Einpassung (Runde 7, 13.12.2026, Marc: „Phönix größer … näher an die Ränder, füllt mehr vom Canvas, majestätischer“):
+  // der ganze Flug dicht abgetastet (bisher 11 Zeitpunkte; der rechte Flügel reichte zwischen ihnen bis zu 0,39 weiter
+  // als die Einpassung annahm und konnte auf schmalen Bühnen über den Rand ragen). Weil fitPts damit die ganze
+  // Eigenbewegung enthalten, ist die Reserve der Engine für Eigenbewegung (Faktor 0,9) doppelt; FILL gibt sie dem Motiv
+  // zurück, gemessen an den Grenzen der Bühne: am Handy (390 px, die Breite begrenzt) bleiben 11 px bis zum Rand, am
+  // Desktop (die Höhe begrenzt) etwa 4 % der Bühnenhöhe. Gleiche Drohnen, gleiche Bewegung, nur der Maßstab.
+  const flight = Array.from({ length: Math.round(HOLD_3D / 0.2) + 1 }, (_, i) => Math.min(HOLD_3D, i * 0.2))
     .flatMap((t) => at(t).map((p) => p.slice(0, 3)))
-    .filter((_, i) => i % 2 === 0);
+    .filter((_, i) => i % 3 === 0);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of flight) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const fitPts = flight.map((p) => [cx + (p[0] - cx) / FILL, cy + (p[1] - cy) / FILL, p[2] / FILL]);
 
   return {
     beats: [{

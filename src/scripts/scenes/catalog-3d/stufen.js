@@ -134,7 +134,7 @@ export const STUFE_EIGEN = {
   spalier: ['3D', 'Tunnel aus Rosenbögen mit durchbrochenen Spalierseiten und Blütenpaaren über einem Lichterweg, ab 500 (in 3D+ Blüten öffnen sich paarweise, Lichter führen zur Mitte und werden zwei Ringe)'],
   firmensitz: ['3D', 'Turm aus Etagenringen mit Säulen und Fenstern, Leuchtschrift auf dem Dach, ab 700 (in 3D+ wächst er Etage für Etage, der Kran wird zur Schrift)'],
   robotergreifer: ['3D', 'Knickarm mit Gelenkzylindern und Greiferbacken, ab 800 (in 3D+ greift, richtet aus und setzt ein Modul ein)'],
-  foerderband: ['3D', 'Band um zwei Rollen, Portalgreifer und Presse, ab 500 (in 3D+ wird ein Produkt montiert und präsentiert)'],
+  foerderband: ['3D', 'Band um zwei Rollen mit Roboterarm, ab 400 (in 3D+ setzt der Arm ein Produkt zusammen, es zerlegt sich in der Luft und fügt sich wieder zusammen)'],
   eislaeufer: ['3D', 'zwei gegliederte Figuren in der Paarpirouette, Kufenspuren als Licht, ab 700 (in 3D+ ziehen ihre Spuren ein Herz)'],
   marktplatz: ['3D', 'Häuserzeile, Brunnen und Laternen als Platzmodell, ab 700 (in 3D+ steigt ein Lichtkreis und öffnet sich zum Stern)'],
   radfahrer: ['3D', 'Fahrer auf dem Rennrad, Kurbel und Speichen drehen, ab 500 (in 3D+ durch den Zielbogen, Arme hoch)'],

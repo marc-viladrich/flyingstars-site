@@ -1635,9 +1635,9 @@
     "nl": "Kerngegevens"
   },
   "foerderband.finished": {
-    "de": "Fertig: euer Produkt hebt ab",
-    "en": "Done: your product lifts off",
-    "nl": "Klaar: jullie product stijgt op"
+    "de": "Fertig: euer Produkt hebt ab, zerlegt sich in der Luft und fügt sich wieder zusammen",
+    "en": "Done: your product lifts off, comes apart in the air and snaps back together",
+    "nl": "Klaar: jullie product stijgt op, valt in de lucht uiteen en klikt weer in elkaar"
   },
   "foerderband.housingArrives": {
     "de": "Ein Gehäuse fährt aufs Band",
@@ -1645,14 +1645,14 @@
     "nl": "Een behuizing rijdt de band op"
   },
   "foerderband.lidOn": {
-    "de": "Die Presse setzt den Deckel auf",
-    "en": "The press fits the lid",
-    "nl": "De pers zet het deksel erop"
+    "de": "Der Roboterarm setzt den Deckel auf",
+    "en": "The robot arm fits the lid",
+    "nl": "De robotarm zet het deksel erop"
   },
   "foerderband.moduleIn": {
-    "de": "Der Greifer setzt das Modul ein",
-    "en": "The gripper inserts the module",
-    "nl": "De grijper plaatst de module"
+    "de": "Der Roboterarm holt das Modul und setzt es ein",
+    "en": "The robot arm picks up the module and inserts it",
+    "nl": "De robotarm pakt de module en plaatst hem"
   },
   "hochzeit.aButterflyFliesTowardsAFlower": {
     "de": "Ein Schmetterling fliegt zu einer Blüte",
@@ -5185,14 +5185,14 @@
     "nl": "Lopende band"
   },
   "showConfigurator.conveyor3dCaption": {
-    "de": "Ein Förderband in 3D, ein Produkt fährt durch zwei Stationen",
-    "en": "A conveyor belt in 3D, a product rides through two stations",
-    "nl": "Een lopende band in 3D, een product rijdt door twee stations"
+    "de": "Ein Förderband mit Roboterarm in 3D: er hebt das Produkt an, dreht es und setzt es zurück",
+    "en": "A conveyor belt with a robot arm in 3D: it lifts the product, turns it and puts it back",
+    "nl": "Een lopende band met robotarm in 3D: hij tilt het product op, draait het en zet het terug"
   },
   "showConfigurator.conveyorStoryCaption": {
-    "de": "Auf dem Band entsteht euer Produkt: Modul rein, Deckel drauf, fertig",
-    "en": "Your product is built on the belt: module in, lid on, done",
-    "nl": "Op de band ontstaat jullie product: module erin, deksel erop, klaar"
+    "de": "Ein Roboterarm baut euer Produkt am Band zusammen, in der Luft zerlegt es sich und fügt sich wieder zusammen",
+    "en": "A robot arm assembles your product on the belt, then it comes apart in the air and snaps back together",
+    "nl": "Een robotarm bouwt jullie product aan de band, in de lucht valt het uiteen en klikt het weer in elkaar"
   },
   "showConfigurator.countdown.caption3d": {
     "de": "Ein Countdown 3, 2, 1, 0 in 3D, jede Ziffer entsteht aus der vorigen",
