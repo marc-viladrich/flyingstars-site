@@ -902,6 +902,10 @@ html.motion-paused .rec::before { animation: none; }
 .eco-pillars { list-style: none; margin: clamp(var(--space-12), 6vw, var(--space-20)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, max-content)); justify-content: space-between; gap: var(--space-9) clamp(var(--space-5), 3vw, var(--space-11)); }
 @media (--nav-collapsed) { .eco-pillars { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 35em) { .eco-pillars { grid-template-columns: 1fr; } }
+/* Runde 7 (Marc, 13.12.2026): die Spalten richten sich nach ihrem Inhalt, also bestimmt die Textbreite die Spaltenbreite.
+   Eine feste Lesebreite von 36ch macht die vier Blöcke gleich breit; ohne sie stand ein Text auf einer langen Zeile neben
+   einem zweizeiligen. Zeilenumbruch bleibt text-wrap: pretty (body), damit kein Wort allein in der letzten Zeile steht. */
+.eco-pillars > .icon-feature > p { max-width: 36ch; }
 
 /* Paketkarten der Startseite sind Links: Klick wählt das Paket im Formular */
 a.pack { color: inherit; cursor: pointer; transition: border-color var(--dur-color), transform var(--dur-color) var(--ease-default), background var(--dur-color), box-shadow var(--dur-color); position: relative; }
@@ -1023,7 +1027,7 @@ a.pack { grid-template-rows: auto auto 1fr; align-items: start; row-gap: var(--s
 .ic { position: relative; display: grid; gap: var(--space-2-5); align-content: start; justify-items: start; padding: clamp(var(--space-6-5), 2.6vw, var(--space-9-5)) clamp(var(--space-5-5), 2.4vw, var(--space-8-5)) clamp(var(--space-7), 2.8vw, var(--space-10)); }
 .ic-ico { width: 2.25rem; height: 2.25rem; margin-bottom: var(--space-2-5); }
 .ic-h, .ic h3 { margin: 0; font: 500 var(--text-lg)/1.2 var(--display); letter-spacing: -0.015em; color: var(--head); }
-.ic > p { margin: 0; color: var(--muted); font-size: var(--text-control); max-width: 40ch; }
+.ic > p { margin: 0; color: var(--muted); font-size: var(--text-control); } /* Runde 7: keine Lesebreite, die Karte begrenzt die Zeile */
 @media (--grid-stacked) { .ig, .ig.cols-4 { --ig-cols: 2; } }
 /* Drei Punkte als eine Reihe (Steps, z. B. die Werte auf Über uns, Runde 14): auf dem Tablet weiter drei Spalten statt
    2 + 1 mit leerer Zelle, erst unterhalb von --mobile eine Spalte. */

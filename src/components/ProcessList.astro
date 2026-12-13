@@ -37,12 +37,14 @@ const cls = { steps: 'steps', milestones: 'ms', flow: 'lf-steps', metro: 'ruler'
   .ruler::after { background: var(--grad); transform-origin: left; transform: scaleX(1); transition: transform var(--dur-ruler) var(--ease-ruler); }
   :global(.reveal) .ruler:not(.is-in)::after { transform: scaleX(0); }
   /* Einträge bilden durch den Reveal (transform) eigene Ebenen: Linie Ebene 0, Einträge Ebene 1 (Marc 31.10.: Punkte hinter der Linie) */
-  .ruler li { position: relative; z-index: 1; display: grid; gap: var(--space-2-5); align-content: start; padding: var(--space-9-5) clamp(var(--space-3-5), 2vw, var(--space-8)) 0 0; }
+  .ruler li { position: relative; z-index: 1; display: grid; gap: var(--space-2-5); align-content: start; padding: var(--space-9-5) var(--space-9) 0 0; }
   .ruler .dot { position: absolute; z-index: 1; left: calc(var(--dot-x) - var(--dot) / 2); top: calc(var(--rail-y) - var(--dot) / 2); width: var(--dot); height: var(--dot); border-radius: var(--radius-round); background: var(--ground); border: 2px solid var(--line-strong); transition: background var(--dur-fade), border-color var(--dur-fade), box-shadow var(--dur-fade); transition-delay: calc(var(--i, 0) * var(--dur-stagger-ruler) + var(--dur-standard)); }
   .ruler.is-in .dot, :global(html:not(.reveal)) .ruler .dot { background: var(--c); border-color: var(--c); box-shadow: 0 0 0.875rem var(--c), 0 0 2px var(--white) inset; }
   .ruler .v { font: 600 clamp(2.25rem, 3.5vw, 3.625rem)/0.95 var(--display); letter-spacing: -0.045em; color: var(--head); white-space: nowrap; }
   .ruler .l { color: var(--accent); }
-  .ruler p { color: var(--muted); font-size: var(--text-control); max-width: 30ch; }
+  /* Runde 7 (Marc, 13.12.2026): keine Lesebreite am Text, die gleich breiten Spalten samt festem Abstand rechts (--space-9
+     am Eintrag) begrenzen die Zeile; mit 30ch blieb rechts neben jedem Text ungleich viel Luft */
+  .ruler p { color: var(--muted); font-size: var(--text-control); }
   .ruler [data-reveal] { transition-delay: calc(var(--i, 0) * var(--dur-stagger-ruler)); }
   @media (--timeline-stacked) {
     /* senkrecht: Schiene links in der Einrückung, Punkt auf Höhe der Zahl. Die Linie läuft als Abschnitt von Punkt zu

@@ -10,6 +10,9 @@
 @custom-media --grid-stacked (max-width: 68.75em);
 @custom-media --grid-expanded (min-width: 68.8125em);
 @custom-media --small-facts (max-width: 37.5em);
+/* Spaltenabstand der drei Zusagen im Abschluss-Kasten (CtaBox.astro, Runde 7): erst ab rund 820 px, darunter sind die
+   Spalten schmaler als ihre Lesebreite und brauchen keinen zusätzlichen Abstand */
+@custom-media --cta-gap (min-width: 51.25em);
 /* Show-Folge der Startseite (himmel.css, schwarm.ts folgeBox): rechts neben dem Text erst, wenn dort mindestens 340 px frei
    sind (Text 60ch + Abstand), darunter in einer eigenen Fläche unter dem Text */
 @custom-media --folge-below (max-width: 81.99em);
