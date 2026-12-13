@@ -49,7 +49,7 @@ const aliases = {
 const slices = {
   diveStory: [0, 3], medalStory: [3, 4, () => message('showScenes.ripplesBecomeYourNumber')],
   fireworkStory: [0, 3], fireworkFinale: [3, 5],
-  travelStory: [0, 4], planeStory: [4, 6, () => message('showScenes.paperPlaneFollowsTheRoute')],
+  travelStory: [0, 4], planeStory: [4, 5, () => message('showScenes.paperPlaneTakesALapOfHonour')],
   maskStory: [0, 3], clockStory: [0, 4],
 };
 const canBeWhole = new Set(["diveStory", "fireworkStory", "travelStory", "maskStory", "clockStory"]);

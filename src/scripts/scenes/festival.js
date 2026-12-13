@@ -1,12 +1,12 @@
 import { t as message } from '../../i18n/ui.mjs';
 // festival motifs (Reise, Drache) of the eleventh version (see src/content/show-configurator.js for the build names).
-// Reise: a compass rose whose needle settles on north; in the story an old town lies down and becomes a folded map,
-// pins light up, a paper plane flies the route and circles the compass. Drache: an own, friendly dragon drawn as a
+// Reise: a compass rose whose needle settles on north; in the story (round 7) a map of Europe lies tilted, pins light
+// up, route arcs join them, a modelled paper plane flies pin to pin and takes a lap of honour (see „Reise · Geschichte“). Drache: an own, friendly dragon drawn as a
 // line (head, a body of two strands, wings, a spade tail); in the story it rises from sparks along a path, circles
 // once and breathes a firework. Everything that moves is a smooth path; fire and sparkle are light.
 import { TAU, WARM, GOLD, PINK, CYAN, ORANGE, RED, GREEN, mix, paint, frac, smooth, hash, yaw, roll, pitch, breathe, glint, sparkle, chase, trace, burstLight, lightRank, share, part, act } from "../show-motion.js";
 import { sampleOutline } from "../show-geometry.js";
-import { sample3d, starField } from "../show-shapes.js";
+import { sample3d } from "../show-shapes.js";
 
 export const builders = {};
 
@@ -133,102 +133,224 @@ builders.compass3d = (n, caption) => {
 };
 
 // ---------- Reise · Geschichte ----------
-const GROUND = -0.8, TILT = -0.95; // the city lies back about its ground line; the map lies at the same angle
-const tilted = (x, v, w) => { const c = Math.cos(TILT), s = Math.sin(TILT), y = v - GROUND; return [x, GROUND + y * c - w * s, y * s + w * c]; };
-const FOLDS = [-1.2, -0.6, 0, 0.6, 1.2];
-/** The map is folded like a leporello: every other fold stands a little towards the audience. */
-const foldW = (u) => { const k = Math.max(0, Math.min(3, Math.floor((u + 1.2) / 0.6))), f = (u - FOLDS[k]) / 0.6; return 0.11 * (k % 2 ? 1 - f : f); };
-const onMap = (u, v, lift = 0) => tilted(u, v, foldW(u) + lift);
-const MAP_TOP = 0.85;
-// vierzehnte Fassung: die Route steigt stetig von Ort zu Ort; vorher sank sie vor dem letzten Pin ab und stieg wieder
-// (der Papierflieger ging hoch, kurz runter und wieder hoch)
-const PINS = [[-0.95, -0.5], [-0.55, 0.08], [-0.05, 0.26], [0.4, 0.34], [0.85, 0.44]];
+/*
+ * Runde 7 (13.12.2026, Marc: „sieht fake und low quality aus … Die gekippte Landkarte ist besser; am besten, wenn der
+ * Papierflieger tatsächlich die Pins auf der Karte abfliegt“). Neu aufgebaut auf der gekippten Karte, nach dem Phönix-
+ * Paradigma (wenige ruhige Linien mit Luft, ein plastischer Körper, Licht statt Füllung):
+ * - Die Karte ist ein flach liegendes Blatt (Europa, Küstenlinie generalisiert aus Längen-/Breitengraden), um 42° zum
+ *   Publikum gekippt. Nur die Küste, keine Flächen, kein Rahmen, kein Gitter.
+ * - Pins stehen senkrecht auf dem Blatt (Lissabon, Paris, Rom, Athen) und leuchten nacheinander auf.
+ * - Die Route sind Flugbögen über dem Blatt von Pin zu Pin (wie auf Flugrouten-Karten), monoton in x gebaut (PCHIP), so
+ *   fliegt nichts zurück und nichts schießt über.
+ * - Der Papierflieger ist ein Körper (Spitze, zwei Flügel mit V-Stellung, Kiel darunter) aus Kantenlinien; er sitzt auf
+ *   der Bahn, die Nase in Flugrichtung, steigt und sinkt mit ihr und legt sich in Kurven in die Kurve (Querneigung aus
+ *   der Krümmung). Hinter ihm zeichnet die Route als Leuchtspur nach, jeder Pin blitzt beim Überflug, die Küste unter
+ *   ihm leuchtet mit.
+ * Akte: Karte entsteht → Orte leuchten nacheinander auf → Route → Flug von Pin zu Pin mit Landung (travelStory, ab 300)
+ * → Ehrenrunde über der Karte mit Landung (planeStory, ab 400; eigenes Motiv „Papierflieger“).
+ */
+const MAP_G = 0.74, MG_S = Math.sin(MAP_G), MG_C = Math.cos(MAP_G); // Neigung des Blattes gegen die Waagrechte
+const LON0 = 8, LAT0 = 47.5, MAP_K = 0.105, LON_K = Math.cos((47.5 * Math.PI) / 180);
+const MAP_LON = [-11, 27], MAP_LAT = [35, 60];
+/** Länge/Breite → Blattkoordinaten (u nach Osten, v nach Norden). */
+const geo = (lon, lat) => [(lon - LON0) * LON_K * MAP_K, (lat - LAT0) * MAP_K];
+/** Blattkoordinaten (u, v) und Höhe h über dem Blatt → Bühne. Das Blatt liegt zurück, Norden ist hinten und oben. */
+const onSheet = (u, v, h = 0) => [u, v * MG_S + h * MG_C, -v * MG_C + h * MG_S];
+const sheetVec = (a) => onSheet(a[0], a[1], a[2] ?? 0);
 
-/** A generic old town: gabled houses, a church tower with a spire, a domed tower, a stepped gable. Closed, so the
- * ground line is drawn too. */
-const SKYLINE = poly([-1.25, GROUND], [-1.25, -0.3], [-1.1, -0.1], [-0.95, -0.3], [-0.95, -0.2], [-0.8, 0.0], [-0.65, -0.2], [-0.65, -0.35], [-0.5, -0.35],
-  [-0.5, 0.05], [-0.47, 0.05], [-0.36, 0.72], [-0.25, 0.05], [-0.22, 0.05], [-0.22, -0.15], [-0.08, -0.15], [0.04, 0.02], [0.16, -0.15], [0.16, -0.3], [0.3, -0.3],
-  [0.3, 0.12], ...arcPts(0.42, 0.12, 0.12, Math.PI, 0, 8).slice(1, -1), [0.54, 0.12], [0.54, -0.22],
-  [0.62, -0.22], [0.62, -0.08], [0.7, -0.08], [0.7, 0.04], [0.78, 0.04], [0.78, 0.14], [0.86, 0.14], [0.86, 0.04], [0.94, 0.04], [0.94, -0.08], [1.02, -0.08], [1.02, -0.22],
-  [1.08, -0.22], [1.16, -0.06], [1.25, -0.22], [1.25, GROUND]);
-const roofAt = (x) => { const p = SKYLINE.pts; let top = GROUND; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; if ((x - a[0]) * (x - b[0]) <= 0 && a[0] !== b[0]) top = Math.max(top, a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])); else if (Math.abs(x - a[0]) < 0.02) top = Math.max(top, a[1]); } return top; };
-/** Lit windows: a loose grid in the lower storeys, chosen by a fixed hash so it does not read as a pattern. */
-function windows(k) {
-  const cand = [];
-  for (const y of [-0.43, -0.57, -0.71]) for (let i = 0; i < 24; i++) cand.push([-1.15 + i * 0.1 + (y === -0.57 ? 0.05 : 0), y]);
-  return [[-0.36, -0.1], [-0.36, -0.24], [0.42, -0.05], ...cand.map((p, i) => [p, hash(i * 7.3 + 1)]).sort((a, b) => a[1] - b[1]).map((q) => q[0])].slice(0, k).map(([x, y]) => [x, y, 0]);
-}
-const moonPts = (k, cx = 1.0, cy = 0.82, r = 0.15) => sampleOutline([line(...arcPts(cx, cy, r, -0.35 * Math.PI, 0.85 * Math.PI, 20)), line(...arcPts(cx + r * 0.42, cy + r * 0.32, r * 0.82, 0.86 * Math.PI, -0.32 * Math.PI, 20))], k).map(([x, y]) => [x, y, 0]);
-/** Stars above the roofs (never on the spire). */
-const skyStars = (k) => starField(k * 3, -1.25, 1.25, 0.15, 1.05, 5).filter(([x, y]) => y > roofAt(x) + 0.14 && Math.hypot(x - 1.0, y - 0.82) > 0.28).slice(0, k);
+/** Küsten Europas, stark generalisiert (Grad Länge, Breite): bei 170–260 Drohnen bleibt nur, was die Form trägt
+ * (Iberien, Bretagne, Stiefel, Adria, Peloponnes, die Inseln), so steht die Linie ruhig und mit Luft. */
+const COAST = [
+  // Atlantik und Nordsee: Gibraltar bis Danzig
+  { closed: false, pts: [[-5.6, 36.0], [-8.9, 37.0], [-9.5, 38.8], [-8.8, 42.0], [-9.3, 43.1], [-7.5, 43.7], [-1.6, 43.4], [-1.2, 46.0], [-4.6, 48.2], [-1.7, 48.8], [-1.6, 49.6], [1.5, 50.2], [3.6, 51.4], [4.8, 53.0], [8.5, 53.6], [8.4, 55.5], [8.2, 56.7], [10.6, 57.7], [10.5, 56.4], [10.0, 54.5], [11.5, 54.1], [14.2, 53.9], [18.6, 54.6], [21.1, 55.7]] },
+  // Mittelmeer: Gibraltar, Italien, Adria, Griechenland bis an die Dardanellen
+  { closed: false, pts: [[-5.6, 36.0], [-2.1, 36.75], [-0.6, 37.7], [-0.2, 39.5], [0.9, 40.8], [3.2, 41.9], [3.1, 43.0], [4.8, 43.4], [7.4, 43.75], [8.9, 44.4], [10.4, 43.4], [12.3, 41.7], [15.6, 40.0], [15.65, 38.0], [16.6, 38.4], [17.1, 39.0], [17.2, 40.4], [18.5, 40.1], [16.9, 41.15], [15.9, 41.7], [14.2, 42.5], [13.6, 43.6], [12.3, 44.6], [12.4, 45.45], [13.75, 45.65], [15.2, 44.3], [16.4, 43.5], [18.1, 42.6], [19.5, 41.6], [19.4, 40.4], [20.6, 39.0], [21.6, 37.0], [22.45, 36.45], [23.1, 36.5], [22.8, 37.6], [24.0, 37.7], [23.0, 38.9], [22.6, 40.1], [22.9, 40.6], [24.5, 40.9], [26.0, 40.8]] },
+  // Großbritannien und Irland
+  { closed: true, pts: [[-5.7, 50.05], [1.4, 51.15], [1.7, 52.6], [0.1, 53.6], [-1.5, 55.0], [-2.1, 57.1], [-1.8, 57.6], [-3.9, 57.7], [-3.1, 58.6], [-5.0, 58.6], [-5.9, 56.6], [-4.9, 54.9], [-3.0, 53.8], [-4.6, 53.3], [-4.1, 52.4], [-5.25, 51.8], [-3.0, 51.5], [-5.0, 50.55]] },
+  { closed: true, pts: [[-6.1, 53.3], [-5.6, 54.6], [-7.3, 55.35], [-10.1, 53.6], [-10.4, 52.1], [-8.5, 51.6], [-6.35, 52.2]] },
+  // Sizilien
+  { closed: true, pts: [[12.4, 37.85], [15.6, 38.25], [15.1, 36.7]] },
+];
+/** Die Orte der Reise, von West nach Ost (die Flugbahn läuft in x nur vorwärts). */
+const CITIES = [[-9.14, 38.72], [2.35, 48.86], [12.5, 41.9], [23.73, 37.98]];
+const PIN_H = 0.3, PIN_TOP = PIN_H + 0.07, PLANE_S = 0.38;
 
-/** A pin: a drop standing on its tip at the foot point. */
-const pinShape = (k, foot, h = 0.3) => { const r = h * 0.3, cy = h - r; return sampleOutline([poly([0, 0], ...arcPts(0, cy, r, -0.3, Math.PI + 0.3, 14))], k).map(([x, y]) => [foot[0] + x, foot[1] + y, foot[2]]); };
-/** The paper plane in its own frame: a nose forward (a), wing span (b), keel below (c). */
-const PLANE = [line([0.24, 0, 0], [-0.17, 0.18, 0], [-0.17, 0, 0], [-0.17, -0.18, 0], [0.24, 0, 0]), line([0.24, 0, 0], [-0.17, 0, -0.08], [-0.17, 0, 0])];
-
-builders.travelStory = (n) => {
-  const PL = 40, PN = 50, RT = 60, LD = n - PL - PN - RT, perPin = share(PN, PINS.map(() => 1));
-  // act 1: the town at night
-  const town = sampleOutline([SKYLINE], LD).map(([x, y]) => [x, y, 0]), lit = windows(PN), stars = skyStars(RT), moon = moonPts(PL);
-  // act 3–5: the folded map, pins on it, the route between them as dashes on the paper
-  const mapLines = [line(...FOLDS.map((u) => onMap(u, GROUND))), line(...FOLDS.map((u) => onMap(u, MAP_TOP))), line(onMap(-1.2, GROUND), onMap(-1.2, MAP_TOP)), line(onMap(1.2, GROUND), onMap(1.2, MAP_TOP)), ...FOLDS.slice(1, -1).map((u) => line(onMap(u, GROUND), onMap(u, MAP_TOP)))];
-  const map = sample3d(mapLines, LD);
-  const pins = PINS.flatMap(([u, v], k) => pinShape(perPin[k], onMap(u, v)));
-  const route = pathOf(PINS.map(([u, v]) => [u, v, 0])), DASH = 12, per = share(RT, Array(DASH).fill(1)), routeU = [];
-  const dashes = per.flatMap((m, d) => Array.from({ length: m }, (_, i) => { const s = ((d + (0.6 * (i + 0.5)) / m) / DASH) * route.length, [u, v] = route.at(s); routeU.push(s / route.length); return onMap(u, v, 0.01); }));
-  const pinSigma = PINS.map((_, k) => route.knot(k));
-  // the plane: placed on the map at σ along the route, nose along the route, hovering a little above the paper
-  const model = sample3d(PLANE, PL);
-  const planeOnRoute = (q, s) => { const [u, v] = route.at(s), tn = route.tan(s, 0.25), a = q[0] * 1.15, b = q[1] * 1.15; const pu = u + a * tn[0] - b * tn[1], pv = v + a * tn[1] + b * tn[0]; return tilted(pu, pv, 0.27 + q[2] * 1.15); }; // a level flight above the folds
-  const S0 = -0.3, S1 = route.length + 0.12, FLY = 7, flown = (t) => S0 + (S1 - S0) * smooth((t - 0.3) / FLY);
-  const parked = model.map((q) => planeOnRoute(q, S0));
-  // act 6: the compass, the plane on an orbit around it
-  const body = compassBody(LD, RT, PN, 0.82), CY = 0.0; // land → case, route → rose, pins → needle
-  const compass = compassColours(body).map(([x, y, z, ...c]) => [x, y + CY, z, ...c]);
-  const RX = 1.3, RZ = 0.95, W = TAU / 9;
-  const orbit = (ph) => [RX * Math.cos(ph), CY + 0.12 * Math.sin(ph), RZ * Math.sin(ph)];
-  const planeOnOrbit = (q, ph) => {
-    const c = orbit(ph), T = unit(sub(orbit(ph + 0.01), orbit(ph - 0.01))), inward = unit([-Math.cos(ph), 0, -Math.sin(ph)]);
-    const S = unit([inward[0] * 0.8, -0.6, inward[2] * 0.8]); // banked into the turn, so the wings show from the front
-    let K = cross(T, S); if (K[1] > 0) K = K.map((x) => -x);
-    return [0, 1, 2].map((i) => c[i] + (T[i] * q[0] + S[i] * q[1] + K[i] * q[2]) * 1.3);
+/**
+ * Formerhaltende kubische Bahn (PCHIP, Fritsch–Carlson) durch Kontrollpunkte [u, v, h], nach Bogenlänge vermessen: Sie
+ * schwingt nie über einen Kontrollpunkt hinaus, steht an jedem Hoch- und Tiefpunkt waagrecht (über den Pins, auf den
+ * Gipfeln der Bögen) und läuft in u streng vorwärts, wenn die Punkte es tun.
+ */
+function monoPath(ctrl, per = 40) {
+  const n = ctrl.length, tau = [0];
+  for (let i = 1; i < n; i++) tau.push(tau[i - 1] + Math.max(1e-6, Math.hypot(...sub(ctrl[i], ctrl[i - 1]))));
+  const slopes = [0, 1, 2].map((q) => {
+    const d = Array.from({ length: n - 1 }, (_, i) => (ctrl[i + 1][q] - ctrl[i][q]) / (tau[i + 1] - tau[i]));
+    return Array.from({ length: n }, (_, i) => {
+      if (i === 0) return d[0];
+      if (i === n - 1) return d[n - 2];
+      if (d[i - 1] * d[i] <= 0) return 0;
+      const h0 = tau[i] - tau[i - 1], h1 = tau[i + 1] - tau[i], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
+      return (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
+    });
+  });
+  const pts = [], knots = [0];
+  for (let i = 0; i < n - 1; i++) {
+    const h = tau[i + 1] - tau[i];
+    for (let k = 0; k < per; k++) {
+      const u = k / per, h00 = 2 * u ** 3 - 3 * u * u + 1, h10 = u ** 3 - 2 * u * u + u, h01 = -2 * u ** 3 + 3 * u * u, h11 = u ** 3 - u * u;
+      pts.push([0, 1, 2].map((q) => h00 * ctrl[i][q] + h10 * h * slopes[q][i] + h01 * ctrl[i + 1][q] + h11 * h * slopes[q][i + 1]));
+    }
+  }
+  pts.push(ctrl[n - 1].slice());
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(...sub(pts[i], pts[i - 1])));
+  const at = (s) => {
+    const c = Math.max(0, Math.min(cum[cum.length - 1], s));
+    let lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= c) lo = m; else hi = m; }
+    const u = (c - cum[lo]) / (cum[hi] - cum[lo] || 1), a = pts[lo], b = pts[hi];
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
   };
-  const PH0 = 0.15, phase = (t) => { const tt = Math.max(0, t); return PH0 + W * (tt < 2 ? (tt * tt) / 4 : tt - 1); }; // the orbit starts gently
-  const circling = model.map((q) => planeOnOrbit(q, PH0));
-  const plane = (pts, rigid = false) => part("plane", paint(pts, WARM), { rigid });
-  const fold = (t) => smooth(Math.max(0, t) / 2.6);
-  const mapColour = mix(GOLD, WARM, 0.5); // pale paper, apart from the cyan route
-  const pinLight = (j0, j, t, at) => { const k = Math.min(PINS.length - 1, Math.floor((j - j0) / perPin[0])); const tk = at(k); return t < tk ? 0.18 : 1 + 0.7 * Math.exp(-(t - tk) / 0.35); };
-  const L = LD, P = LD + PN; // part offsets: land, pins, route, plane
+  return { length: cum[cum.length - 1], at, knot: (i) => cum[Math.min(cum.length - 1, i * per)] };
+}
+
+/** Flugrichtung, Querneigung und Lage des Fliegers bei σ auf einer Bahn in Blattkoordinaten. Die Querneigung folgt der
+ * Krümmung der Bahn über dem Blatt (Kurve nach links: linker Flügel tiefer), höchstens ±0,6 rad. */
+function planeFrame(path, s, bank = 0.13) {
+  const e = 0.035, d = (s0) => { const a = path.at(s0 - e), b = path.at(s0 + e); return [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; };
+  const T = unit(d(s)), head = (s0) => { const q = d(s0); return Math.atan2(q[1], q[0]); };
+  // Krümmung über ±0,16 gemittelt: die Querneigung baut sich vor der Kurve auf und nach ihr ab, statt zu schnappen
+  const cl = (x) => Math.max(e, Math.min(path.length - e, x));
+  let turn = head(cl(s + 0.16)) - head(cl(s - 0.16)); turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+  const phi = Math.max(-0.6, Math.min(0.6, (-bank * turn) / 0.32));
+  const Lh = unit([-T[1], T[0], 0]), U = cross(T, Lh), c = Math.cos(phi), sn = Math.sin(phi);
+  return { P: path.at(s), T, L: [0, 1, 2].map((i) => Lh[i] * c + U[i] * sn), U: [0, 1, 2].map((i) => U[i] * c - Lh[i] * sn) };
+}
+const placePlane = (q, f, out) => { const w = [0, 1, 2].map((i) => f.P[i] + (f.T[i] * q[0] + f.L[i] * q[1] + f.U[i] * q[2]) * PLANE_S); const p = sheetVec(w); out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; return out; };
+
+/**
+ * Der Papierflieger als Körper (a nach vorn, b nach links, c nach oben; Länge 1): Nase, zwei Flügel mit leichter
+ * V-Stellung, darunter der Kiel (gefaltete Mitte). Kanten: Vorderkanten (hell), Hinterkante, Kiel, Mittelfalz, bei mehr
+ * Drohnen die beiden Flügelfalze. kind: 0 Vorderkante, 1 Hinterkante, 2 Kiel, 3 Falz, 4 Nase (Lichtpunkt vorn).
+ */
+function paperPlane(n) {
+  const N = [0.5, 0, 0], WL = [-0.5, 0.43, 0.12], WR = [-0.5, -0.43, 0.12], C = [-0.5, 0, 0], K = [-0.44, 0, -0.21];
+  const groups = [
+    { kind: 0, lines: [line(N, WL), line(N, WR)], w: 1.25 },
+    { kind: 1, lines: [line(WL, [-0.43, 0.13, 0.02], C, [-0.43, -0.13, 0.02], WR)], w: 1 },
+    { kind: 2, lines: [line(N, K, C)], w: 1 },
+    { kind: 3, lines: n >= 44 ? [line(N, C), line([0.44, 0.012, 0.004], [-0.43, 0.13, 0.02]), line([0.44, -0.012, 0.004], [-0.43, -0.13, 0.02])] : [line(N, C)], w: 0.55 },
+  ];
+  const counts = share(n - 1, groups.map((g) => lengthOf(g.lines) * g.w)), pts = [N.slice()], kind = [4];
+  groups.forEach((g, k) => sample3d(g.lines, counts[k]).forEach((p) => { pts.push(p); kind.push(g.kind); }));
+  return { pts, kind };
+}
+
+/** Ein Pin wie auf einer Karte: runder Kopf auf einem kurzen Stiel, senkrecht auf dem Blatt (zum Publikum gewandt). */
+const pinShape = (k, [u, v]) => { const r = 0.078, cy = PIN_H - r; return sampleOutline([{ pts: arcPts(0, cy, r, -Math.PI / 2, 1.5 * Math.PI, 16).slice(0, 16), closed: true }, line([0, 0.012], [0, cy - r - 0.03])], k).map(([x, y]) => onSheet(u + x, v, y)); };
+
+/** Alles, was die Reise braucht, je Drohnenzahl einmal gebaut. */
+const travelModels = new Map();
+function travelModel(n) {
+  if (travelModels.has(n)) return travelModels.get(n);
+  const nPlane = Math.round(n * 0.11), per = Math.round(n * 0.03), nPins = per * CITIES.length, nRoute = Math.round(n * 0.13);
+  const nCoast = n - nPlane - nPins - nRoute;
+  // Küste: nur Punkte im Kartenblatt; Linien, die es verlassen, enden am letzten Punkt davor
+  const inBox = ([lon, lat]) => lon >= MAP_LON[0] && lon <= MAP_LON[1] && lat >= MAP_LAT[0] && lat <= MAP_LAT[1];
+  const coastLines = COAST.map(({ closed, pts }) => ({ closed, pts: pts.filter(inBox).map(([lon, lat]) => onSheet(...geo(lon, lat))) }));
+  const coast = sample3d(coastLines, nCoast);
+  const [u0, v0] = geo(MAP_LON[0], MAP_LAT[0]), [, v1] = geo(MAP_LON[1], MAP_LAT[1]);
+  const sites = CITIES.map(([lon, lat]) => geo(lon, lat));
+  const pins = sites.flatMap((site) => pinShape(per, site));
+  // Flugbahn: Parkplatz südlich von Lissabon → über jeden Pin → Bogen zum nächsten → Landung nordöstlich von Athen
+  const ctrl = [[...geo(-11.2, 35.9), 0.03], [...geo(-10.7, 36.6), 0.03]];
+  sites.forEach(([u, v], k) => {
+    ctrl.push([u, v, PIN_TOP]);
+    // Bogenhöhe nach Länge des Sprungs; Richtung Publikum (nach Süden) flacher, sonst stiege der Flieger auf dem Bild erst
+    // kurz an und fiele dann lang (eine Finte, scripts/show-finte.test.mjs)
+    if (k < sites.length - 1) { const [u2, v2] = sites[k + 1], len = Math.hypot(u2 - u, v2 - v), hump = Math.min(0.14 + 0.24 * len, v2 < v ? 0.45 * (v - v2) : Infinity); ctrl.push([(u + u2) / 2, (v + v2) / 2, PIN_TOP + hump]); }
+  });
+  ctrl.push([...geo(25.4, 38.9), 0.03], [...geo(25.4, 39.6), 0.03]);
+  const path = monoPath(ctrl), S0 = path.knot(1), S1 = path.knot(ctrl.length - 2), pinS = sites.map((_, k) => path.knot(2 + 2 * k));
+  // Tempo über der Bahn: über jedem Ort (wo die Bahn am engsten dreht und vom Sinken ins Steigen wechselt) fliegt er
+  // langsamer, dazwischen zieht er an. flyAt(u) gibt σ zum Anteil u der Flugzeit (Tabelle über ∫ dσ / Tempo).
+  const pace = (s0) => 1 - 0.62 * Math.max(...pinS.map((ps) => Math.exp(-(((s0 - ps) / 0.3) ** 2))));
+  const tab = [[0, S0]];
+  for (let s0 = S0, T = 0; s0 < S1; s0 += 0.004) { T += 0.004 / pace(s0 + 0.002); tab.push([T, Math.min(S1, s0 + 0.004)]); }
+  const flyAt = (u) => { const T = Math.max(0, Math.min(1, u)) * tab[tab.length - 1][0]; let lo = 0, hi = tab.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tab[m][0] <= T) lo = m; else hi = m; } const a = tab[lo], b = tab[hi]; return a[1] + ((b[1] - a[1]) * (T - a[0])) / (b[0] - a[0] || 1); };
+  const route = Array.from({ length: nRoute }, (_, i) => pinS[0] + ((i + 0.5) / nRoute) * (pinS[pinS.length - 1] - pinS[0]));
+  const routePts = route.map((s) => { const p = path.at(s); return onSheet(p[0], p[1], p[2] - 0.02); });
+  const plane = paperPlane(nPlane), restAt = (s) => plane.pts.map((q) => placePlane(q, planeFrame(path, s), [0, 0, 0]));
+  // Ehrenrunde: vom Landeplatz nach Norden, linksherum über den Rand der Karte, vorn nach Osten und Landung im Ionischen
+  // Meer (immer weiter sinkend; ein letzter Anstieg zurück zum Startplatz wäre auf dem Bild ein Überschwingen)
+  const land = ctrl[ctrl.length - 2], [lu, lv] = land, [eu] = geo(21.5, 36);
+  const loopCtrl = [[lu, lv - 0.25, 0.03], land, [lu, lv + 0.4, 0.2], [lu - 0.1, lv + 1.1, 0.38], [lu - 0.5, v1 - 0.45, 0.42], [0, v1 - 0.3, 0.42], [u0 + 0.4, v1 - 0.5, 0.42], [u0 + 0.12, 0.05, 0.42], [u0 + 0.35, v0 + 0.35, 0.36], [-0.55, v0 + 0.18, 0.22], [eu - 0.5, v0 + 0.14, 0.1], [eu, v0 + 0.12, 0.03], [eu + 0.25, v0 + 0.12, 0.03]];
+  const loop = pathOf(loopCtrl), LS0 = loop.knot(1), LS1 = loop.knot(loopCtrl.length - 2);
+  // was im Bild bleiben muss: die Küste (nicht das leere Blatt), die Pins und die Bahn des Fliegers mit seiner Spannweite
+  const around = (q) => { const out = []; for (let s = q.from; s <= q.to; s += 0.05) { const p = q.path.at(s); out.push(onSheet(p[0] - 0.16, p[1], p[2] + 0.1), onSheet(p[0] + 0.16, p[1], p[2] - 0.08)); } return out; };
+  const base = [...coast, ...pins];
+  // Reise und Papierflieger laufen in der Show direkt nacheinander: derselbe Ausschnitt, damit die Karte beim Wechsel stehen bleibt
+  const fitPts = [...base, ...around({ path, from: S0, to: S1 }), ...around({ path: loop, from: LS0, to: LS1 })];
+  const M = { n, coast, pins, per, sites, path, S0, S1, pinS, route, routePts, plane, parked: restAt(S0), landed: restAt(S1), loop, LS0, LS1, fitPts, nPlane, flyAt };
+  travelModels.set(n, M);
+  return M;
+}
+
+const COAST_COLOUR = mix(GOLD, WARM, 0.55);
+builders.travelStory = (n) => {
+  const M = travelModel(n), nC = M.coast.length, P0 = nC, R0 = P0 + M.pins.length, F0 = R0 + M.routePts.length;
+  const sheet = paint(M.coast, COAST_COLOUR);
+  const parts = (planePts) => [part("land", sheet), part("pins", paint(M.pins, PINK)), part("route", paint(M.routePts, CYAN)), part("plane", paint(planePts, WARM), { rigid: true })];
+  const pinOf = (j) => Math.floor((j - P0) / M.per);
+  const coastU = M.coast.map((p, i) => i / nC); // Zeichenreihenfolge der Küste (sample3d läuft die Linien der Reihe nach ab)
+  const planeLight = (k) => [1.15, 0.85, 0.75, 0.6, 1.45][M.plane.kind[k]];
+  const groundOf = (f) => [f.P[0], f.P[1]];
+  /** Küste unter dem Flieger: ein weicher Lichtfleck, der mit ihm über die Karte zieht. */
+  const coastGlow = (j, g) => { const p = M.coast[j], u = p[0], v = (p[1] * MG_S - p[2] * MG_C); return 1 + 0.45 * Math.exp(-((u - g[0]) ** 2 + (v - g[1]) ** 2) / 0.05); };
+  const FLY = 13.5, LOOP = 11;
+  const flying = (path, where, lights) => { let at = NaN, f = null, s = 0; return (b, j, t, o) => {
+    if (t !== at) { at = t; s = where(t); f = planeFrame(path, s); }
+    if (j >= F0) { placePlane(M.plane.pts[j - F0], f, o); o[3] = planeLight(j - F0); return; }
+    lights(j, t, o, f, s);
+  }; };
   return { beats: [
-    act([part("land", paint(town, WARM)), part("pins", paint(lit, GOLD)), part("route", paint(stars, WARM)), plane(moon)], { caption: message('festival.aCityAtNight'), hold: 1.6, live: (b, j, t, o) => {
-      if (j >= L && j < P) o[3] = 0.85 + 0.35 * sparkle(j, t, 0, 1); else if (j >= P && j < P + RT) o[3] = sparkle(j, t, 0.5, 1.2); else if (j >= P + RT) o[3] = 1.1;
-    } }),
-    act([part("land", paint(town, WARM)), part("pins", paint(lit, GOLD)), part("route", paint(stars, WARM)), plane(moon)], { caption: message('festival.itFlattensOut'), hold: 3, live: (b, j, t, o) => {
-      if (j < P) pitch(o, TILT * fold(t), GROUND, 0); // the town tips back about its ground line
-      if (j >= L && j < P) o[3] = 1; else if (j >= P && j < P + RT) o[3] = sparkle(j, t, 0.5, 1.2); else if (j >= P + RT) o[3] = 1.1;
-    } }),
-    act([part("land", paint(map, mapColour)), part("pins", paint(pins, PINK)), part("route", paint(dashes, CYAN)), plane(parked, true)], { caption: message('festival.andBecomesAMapPinsLightUp'), hold: 3.2, live: (b, j, t, o) => {
-      if (j >= L && j < P) o[3] = pinLight(L, j, t, (k) => 0.3 + 0.55 * k); else if (j >= P && j < P + RT) o[3] = 0.15;
-    } }),
-    act([part("land", paint(map, mapColour)), part("pins", paint(pins, PINK)), part("route", paint(dashes, CYAN)), plane(parked, true)], { caption: message('festival.aRouteConnectsThePlaces'), hold: 3, live: (b, j, t, o) => {
-      if (j >= L && j < P) o[3] = breathe(t, 2.6, (j - L) * 0.02); else if (j >= P && j < P + RT) o[3] = trace(routeU[j - P], t, 2.4, { delay: 0.2, dim: 0.15 });
-    } }),
-    act([part("land", paint(map, mapColour)), part("pins", paint(pins, PINK)), part("route", paint(dashes, CYAN)), plane(parked, true)], { caption: message('festival.aPaperPlaneFollowsTheRoute'), hold: FLY + 1, live: (b, j, t, o) => {
-      const s = flown(t);
-      if (j >= P + RT) { const [x, y, z] = planeOnRoute(model[j - P - RT], s); o[0] = x; o[1] = y; o[2] = z; o[3] = 1.2; }
-      else if (j >= L && j < P) { const k = Math.min(PINS.length - 1, Math.floor((j - L) / perPin[0])); o[3] = 1 + 0.7 * Math.exp(-(((s - pinSigma[k]) / 0.15) ** 2)); } // each pin flashes as the plane passes
-      else if (j >= P) o[3] = 1;
-    } }),
-    { ...act([part("land", compass.slice(0, LD)), part("pins", compass.slice(LD + RT)), part("route", compass.slice(LD, LD + RT)), plane(circling, true)], { caption: message('festival.andCirclesTheCompassPointingNorth'), cloud: ["land", "pins", "route"], live: (b, j, t, o) => {
-      if (j >= P + RT) { const [x, y, z] = planeOnOrbit(model[j - P - RT], phase(t)); o[0] = x; o[1] = y; o[2] = z; o[3] = 1.15; }
-      else if (j >= L && j < P) { roll(o, needleAngle(t, { start: 0.3, amp: 0.45, swing: 2.0, decay: 1.0 }), 0, CY); if (j - L < body.needleNorth) o[3] = 1.25; }
-      else if (j < L) o[3] = glint(Math.atan2(b[1] - CY, b[0]), t, 4.5, 0.35, -Math.PI, Math.PI);
-      else if (j - P < body.roseNorth) o[3] = 1.1 + 0.3 * (0.5 + 0.5 * Math.sin(t * 2));
-    } }), fitPts: [...compass, ...box(-RX - 0.2, RX + 0.2, -0.85, 0.85)] },
+    // 1. Die Küste zeichnet sich mit Licht, von Gibraltar die Atlantikküste hinauf, dann das Mittelmeer und die Inseln
+    { ...act(parts(M.parked), { caption: message('festival.aMapTakesShape'), hold: 3.4, live: (b, j, t, o) => {
+      const prog = t / 2.8;
+      if (j < nC) { const d = prog - coastU[j]; o[3] = 0.1 + 0.9 * smooth(d / 0.03) + 0.5 * Math.exp(-((d / 0.025) ** 2)); }
+      else if (j < R0) o[3] = 0.08;
+      else if (j < F0) o[3] = 0.04;
+      else o[3] = 0.25 * smooth((t - 2) / 1.2);
+    } }), fitPts: M.fitPts },
+    // 2. Die Orte leuchten nacheinander auf, jeder mit einem kurzen Aufblitzen
+    { ...act(parts(M.parked), { caption: message('festival.placesLightUpOneByOne'), hold: 3.2, live: (b, j, t, o) => {
+      if (j < nC) o[3] = 1;
+      else if (j < R0) { const tk = 0.35 + 0.65 * pinOf(j); o[3] = t < tk ? 0.08 + 0.92 * smooth((t - tk + 0.2) / 0.2) : 1 + 0.8 * Math.exp(-(t - tk) / 0.4); }
+      else if (j < F0) o[3] = 0.04;
+      else o[3] = 0.25 + 0.45 * smooth((t - 2.4) / 0.8);
+    } }), fitPts: M.fitPts },
+    // 3. Die Route zieht sich als Bögen von Ort zu Ort
+    { ...act(parts(M.parked), { caption: message('festival.aRouteConnectsThePlaces'), hold: 3.2, live: (b, j, t, o) => {
+      if (j < nC) o[3] = 1; else if (j < R0) o[3] = 1;
+      else if (j < F0) { const u = (j - R0 + 0.5) / M.routePts.length, d = t / 2.6 - u; o[3] = 0.04 + 0.96 * smooth(d / 0.04) + 0.5 * Math.exp(-((d / 0.03) ** 2)); }
+      else o[3] = 0.7;
+    } }), fitPts: M.fitPts },
+    // 4. Der Papierflieger startet, fliegt über jeden Pin, legt sich in die Kurven und landet hinter Athen; die Route
+    //    leuchtet hinter ihm als Spur nach, jeder Pin blitzt beim Überflug
+    { ...act(parts(M.parked), { caption: message('festival.aPaperPlaneFollowsTheRoute'), hold: FLY, live: flying(M.path, (t) => M.flyAt(t / FLY), (j, t, o, f, s) => {
+      if (j < nC) o[3] = coastGlow(j, groundOf(f));
+      else if (j < R0) { const d = s - M.pinS[pinOf(j)]; o[3] = 0.85 + 0.15 * smooth(d / 0.1) + 0.9 * Math.exp(-((d / 0.12) ** 2)); }
+      else { const d = s - PLANE_S * 0.45 - M.route[j - R0]; o[3] = 0.3 + 0.45 * smooth(d / 0.05) + 0.9 * smooth(d / 0.05) * Math.exp(-d / 0.4); }
+    }) }), fitPts: M.fitPts },
+    // 5. Ehrenrunde: der Flieger steigt auf, umrundet linksherum die Karte und setzt vorn im Ionischen Meer auf
+    { ...act(parts(M.landed), { caption: message('festival.andTakesALapOfHonour'), hold: LOOP, live: flying(M.loop, (t) => M.LS0 + (M.LS1 - M.LS0) * Math.max(0, Math.min(1, t / LOOP)), (j, t, o, f) => {
+      if (j < nC) o[3] = coastGlow(j, groundOf(f));
+      else if (j < R0) o[3] = breathe(t, 3.2, pinOf(j) * 0.4);
+      else o[3] = 0.65;
+    }) }), fitPts: M.fitPts },
   ] };
 };
+
 
 // ---------- Drache ----------
 /**

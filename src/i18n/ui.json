@@ -1549,11 +1549,6 @@
     "en": "Frequently asked questions",
     "nl": "Veelgestelde vragen"
   },
-  "festival.aCityAtNight": {
-    "de": "Eine Stadt bei Nacht",
-    "en": "A city at night",
-    "nl": "Een stad bij nacht"
-  },
   "festival.aDragonRises": {
     "de": "Ein Drache steigt auf",
     "en": "A dragon rises",
@@ -1563,6 +1558,11 @@
     "de": "Ein Riesenrad zeichnet sich in den Himmel",
     "en": "A Ferris wheel takes shape in the sky",
     "nl": "Een reuzenrad tekent zich af aan de hemel"
+  },
+  "festival.aMapTakesShape": {
+    "de": "Eine Landkarte entsteht",
+    "en": "A map takes shape",
+    "nl": "Een landkaart ontstaat"
   },
   "festival.aPaperPlaneFollowsTheRoute": {
     "de": "ein Papierflieger fliegt die Route ab",
@@ -1579,35 +1579,30 @@
     "en": "…and a star blooms above it",
     "nl": "…en erboven bloeit een ster"
   },
-  "festival.andBecomesAMapPinsLightUp": {
-    "de": "und wird zur Karte, Pins leuchten auf",
-    "en": "and becomes a map, pins light up",
-    "nl": "en wordt een kaart, pins lichten op"
-  },
   "festival.andBreathesFireworks": {
     "de": "…und speit ein Feuerwerk",
     "en": "…and breathes fireworks",
     "nl": "…en spuwt vuurwerk"
   },
-  "festival.andCirclesTheCompassPointingNorth": {
-    "de": "…und kreist um den Kompass, der nach Norden zeigt",
-    "en": "…and circles the compass pointing north",
-    "nl": "…en cirkelt rond het kompas dat naar het noorden wijst"
+  "festival.andTakesALapOfHonour": {
+    "de": "…und dreht eine Ehrenrunde über der Karte",
+    "en": "…and takes a lap of honour over the map",
+    "nl": "…en maakt een ererondje boven de kaart"
   },
   "festival.itCirclesOnce": {
     "de": "er dreht eine Runde",
     "en": "it circles once",
     "nl": "hij vliegt een rondje"
   },
-  "festival.itFlattensOut": {
-    "de": "sie legt sich flach",
-    "en": "it flattens out",
-    "nl": "ze vlakt af"
-  },
   "festival.itTurnsTheGondolasLightUpOneByOne": {
     "de": "es dreht sich, die Gondeln leuchten nacheinander auf",
     "en": "it turns, the gondolas light up one by one",
     "nl": "het draait, de gondels lichten één voor één op"
+  },
+  "festival.placesLightUpOneByOne": {
+    "de": "Orte leuchten nacheinander auf",
+    "en": "places light up one by one",
+    "nl": "plaatsen lichten een voor een op"
   },
   "firmensitz.foundation": {
     "de": "Das Fundament steht, der Kran schwenkt ein",
@@ -5005,9 +5000,9 @@
     "nl": "Een bericht komt aan en wordt een scanbare QR-code"
   },
   "showConfigurator.aPaperPlaneFollowsTheRouteAndCirclesTheCompass": {
-    "de": "Ein Papierflieger fliegt die Route ab und kreist um den Kompass",
-    "en": "A paper plane follows the route and circles the compass",
-    "nl": "Een papieren vliegtuig volgt de route en cirkelt rond het kompas"
+    "de": "Ein Papierflieger dreht eine Ehrenrunde über der Karte und landet wieder",
+    "en": "A paper plane takes a lap of honour over the map and lands again",
+    "nl": "Een papieren vliegtuig maakt een ererondje boven de kaart en landt weer"
   },
   "showConfigurator.aPlayerScoresTheBallBecomesYourNumber": {
     "de": "Ein Spieler schießt ins Tor, der Ball wird zu eurer Zahl",
@@ -6230,9 +6225,9 @@
     "nl": "Het boek opent in 3D, een pagina draait"
   },
   "showConfigurator.theCityBecomesAMapPinsLightUpAndA": {
-    "de": "Die Stadt wird zur Karte, Pins leuchten auf, eine Route verbindet die Orte",
-    "en": "The city becomes a map, pins light up and a route connects the places",
-    "nl": "De stad wordt een kaart, pins lichten op en een route verbindt de plaatsen"
+    "de": "Eine Landkarte entsteht, Orte leuchten auf, ein Papierflieger fliegt die Route ab",
+    "en": "A map takes shape, places light up and a paper plane flies the route",
+    "nl": "Een landkaart ontstaat, plaatsen lichten op en een papieren vliegtuig vliegt de route"
   },
   "showConfigurator.theCompassIn3dTheNeedleSwingsIn": {
     "de": "Der Kompass in 3D, die Nadel schwingt ein",
@@ -6814,10 +6809,10 @@
     "en": "Midnight: sparks swirl out",
     "nl": "Middernacht: de vonken zwermen uit"
   },
-  "showScenes.paperPlaneFollowsTheRoute": {
-    "de": "Ein Papierflieger fliegt die Route ab",
-    "en": "A paper plane follows the route",
-    "nl": "Een papieren vliegtuig volgt de route"
+  "showScenes.paperPlaneTakesALapOfHonour": {
+    "de": "Ein Papierflieger dreht eine Ehrenrunde über der Karte",
+    "en": "A paper plane takes a lap of honour over the map",
+    "nl": "Een papieren vliegtuig maakt een ererondje boven de kaart"
   },
   "showScenes.readyForLaunch": {
     "de": "Startklar",
