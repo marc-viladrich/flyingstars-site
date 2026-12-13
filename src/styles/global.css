@@ -269,6 +269,12 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+/* Runde 4 (Marc, 13.12.2026, Bildschirmaufnahme iPhone): Ein Tipp ins Formular öffnete die Tastatur und schob das Feld über
+   den oberen Rand hinaus, erst die erste Eingabe holte es zurück. Safari blendet das fokussierte Feld zweimal ein (beim
+   Fokus und noch einmal, wenn die Tastatur steht); mit scroll-behavior: smooth läuft die erste Bewegung noch, wenn die zweite
+   von deren Zwischenstand aus rechnet, und die Seite schießt um etwa die Tastaturhöhe übers Ziel. Solange ein Eingabefeld den
+   Fokus hat, scrollt die Seite deshalb ohne Animation; Ankersprünge bleiben weich. Nachkorrektur: contact.ts (keepFieldInView). */
+html:has(:is(input, textarea, select):focus) { scroll-behavior: auto; }
 /* durchgestrichene Null (Space Grotesk „zero“, in der Schriftdatei enthalten) auf der ganzen Seite */
 body { margin: 0; background: var(--ground); color: var(--text); font: 400 var(--text-base)/1.6 var(--body); font-feature-settings: 'zero'; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 img, video { max-width: 100%; display: block; }

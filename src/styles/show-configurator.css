@@ -274,6 +274,11 @@
   @media (--compact) {
     .cfg-player .cfg-track { visibility: hidden; pointer-events: none; }
     .cfg-player .cfg-locks, .cfg-player .cfg-tip { display: none; }
+    /* Runde 4 (Marc, 13.12.2026: „200 Drohnen“ in der Preisleiste wirkt blass): die Drohnenzahl in der Akzentfarbe der Seite,
+       kräftig, ohne Sperrung; Zahl und Preis brechen nie in sich um */
+    .cfg-bar b { color: var(--accent); font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+    .cfg-bar > span { min-width: 0; }
+    .cfg-bar #cfg-bar-price { white-space: nowrap; }
   }
   /* Handy quer (844 × 390): über der Bedienung bliebe zwischen klebender Bühne und Preisleiste kein Platz. Bedienung und
      Bühne stehen nebeneinander wie am Desktop; die Bühne klebt rechts zwischen Kopfzeile und Preisleiste, die Bedienung
@@ -312,6 +317,13 @@
 .cfg-always-list .ico { flex: none; }
 /* lange Wörter (NL „Aansprakelijkheidsverzekering“) trennen statt die Spalte zu sprengen */
 .cfg-always-list li > span { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+/* Runde 4 (Marc, 13.12.2026: auf dem Handy eine lange Spalte): schmal fließen die acht Leistungen als kompakte Icon-Paare
+   in Reihen, kurze („Design“, „Musik“, „Technik“) zu zweit oder dritt, lange brechen als Ganzes in die nächste Reihe;
+   Tablet und Desktop behalten das Raster oben */
+@media (--compact) {
+  .cfg-always-list { display: flex; flex-wrap: wrap; gap: var(--space-2-5) var(--space-4); }
+  .cfg-always-list li { flex: 0 1 auto; max-width: 100%; }
+}
 
 /* Variante has-head: der Konfigurator eröffnet die Seite mit Seitenkopf (Preisseite, Marc 18.11.2026: „open with the
    configurator“). Die Slots head/intro/facts liefert die Seite. Oberkante wie jede Seite: die Section ist erstes Kind von

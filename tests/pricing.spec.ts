@@ -85,7 +85,9 @@ test('„Wann soll die Show sein?“: drei Schalter ohne Pflichtwahl, Winter und
     expect(Number(await strong.evaluate((el) => getComputedStyle(el).fontWeight))).toBeGreaterThanOrEqual(700);
   }
   await expect(option(page, winterLabel)).toContainText(t('preise.discount.toggle.winterHint'));
-  await expect(option(page, weekdayLabel)).toContainText(t('preise.discount.toggle.weekdayHint'));
+  // Runde 4 (Marc, 13.12.2026): keine Datumsspannen mehr („Nov–März“, „Mo–Do“, „April–Oktober“), nur Worte
+  for (const label of [earlyLabel, winterLabel, weekdayLabel]) await expect(option(page, label)).not.toContainText(/Mo–Do|Nov|März|April|Oktober|Mon–Thu|Apr–Oct|ma–do/);
+  await expect(option(page, weekdayLabel).locator('.px-opt-l')).toHaveText(weekdayLabel);
   await expect(option(page, earlyLabel)).toContainText(`−${pct(early.percent)}`);
   await expect(total.locator('.px-total-v')).toHaveText(pct(0));
   await expect(total).toContainText(t('preise.examples.discountNone'));

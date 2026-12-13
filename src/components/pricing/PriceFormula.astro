@@ -18,7 +18,7 @@ const items = [
   { label: t('preise.formula.base.label'), value: eur(PRICE_MODEL.base.price), text: t('preise.formula.base.text') },
   { label: t('preise.formula.drone.label'), value: `+${eur(PRICE_MODEL.perDrone)}`, text: t('preise.formula.drone.text', { max: formatNumber(DRONES_MAX, localeFormat(locale)) }) },
   { label: t('preise.formula.tier.label'), value: `+${formatNumber(0, localeFormat(locale))} – ${eur(top)}`, text: t('preise.formula.tier.text') },
-  { label: t('preise.formula.discount.label'), value: t('preise.formula.discount.value', { percent: pct }), text: t('preise.formula.discount.text', { percent: pct }) },
+  { label: t('preise.formula.discount.label'), value: t('preise.formula.discount.value', { percent: pct }), text: t('preise.formula.discount.text') }, // Runde 4: in Worten statt Datumsspannen
 ];
 ---
 <div class="pf" data-price-formula>

@@ -70,10 +70,13 @@ test('Startseite trägt Titel, Beschreibung und Vorschaubild der Referenz', asyn
   await expectSocialImage(page);
 });
 
-// Der alte Preisrechner ist seit dem 30.10.2026 nicht mehr auf der Preisseite; das Formular übernimmt den Text weiterhin aus der Adresse.
-test('Text am Himmel wandert mit der Anfrage ins Formular', async ({ page }) => {
+// Runde 4 (Marc, 13.12.2026): das Nachrichtenfeld bleibt leer; alte Links mit ?text= setzen weiter die Drohnenzahl, der Text
+// verschwindet nur aus der Adresse
+test('Alter Himmelstext-Link: Drohnenzahl übernommen, Nachricht leer, Text aus der Adresse entfernt', async ({ page }) => {
   await page.goto('/?paket=HORIZON&drohnen=200&text=ANNA+%26+TOM#anfrage');
-  await expect(page.locator('#inquiry-form [name=message]')).toHaveValue('Text am Himmel: ANNA & TOM');
+  await expect(page.locator('#inquiry-form [name=drohnen]')).toHaveValue('200');
+  await expect(page.locator('#inquiry-form [name=message]')).toHaveValue('');
+  await expect(page).not.toHaveURL(/[?&]text=/);
 });
 
 test('Scrollstory hebt auf breiten Bildschirmen nur den aktiven Abschnitt hervor', async ({ page }, info) => {

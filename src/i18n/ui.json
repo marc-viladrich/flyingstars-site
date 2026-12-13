@@ -479,11 +479,6 @@
     "en": "{caption}, in {style}",
     "nl": "{caption}, in {style}"
   },
-  "configurator.motifs": {
-    "de": "Beispielmotive: {list}",
-    "en": "Example motifs: {list}",
-    "nl": "Voorbeeldbeelden: {list}"
-  },
   "configurator.newMotif": {
     "de": "1 neues Motiv freigeschaltet",
     "en": "1 new motif unlocked",
@@ -643,11 +638,6 @@
     "de": "Schritt {v0} von {v1}",
     "en": "Step {v0} of {v1}",
     "nl": "Stap {v0} van {v1}"
-  },
-  "contact.textInTheSkyValue": {
-    "de": "Text am Himmel: {v0}",
-    "en": "Text in the sky: {v0}",
-    "nl": "Tekst aan de hemel: {v0}"
   },
   "contact.turnstileRetry": {
     "de": "Die Spam-Prüfung konnte nicht abgeschlossen werden. Klickt zum Wiederholen erneut auf „Anfrage senden“.",
@@ -940,9 +930,9 @@
     "nl": "vroegboeking"
   },
   "contactform.discountWeekday": {
-    "de": "Mo–Do",
-    "en": "Mon–Thu",
-    "nl": "ma–do"
+    "de": "unter der Woche",
+    "en": "midweek",
+    "nl": "doordeweeks"
   },
   "contactform.discountWinter": {
     "de": "Winter",
@@ -975,14 +965,14 @@
     "nl": "Vul minimaal {min} drones in."
   },
   "contactform.extraTip.express": {
-    "de": "Aufpreis nach Aufwand · im Festpreis-Angebot",
-    "en": "Surcharge based on scope · in your fixed-price offer",
-    "nl": "Toeslag naar werkzaamheden · in de vaste-prijsofferte"
+    "de": "Aufpreis nach Aufwand",
+    "en": "Surcharge by scope",
+    "nl": "Toeslag op aanvraag"
   },
   "contactform.extraTip.international": {
-    "de": "Reise & Genehmigung nach Aufwand",
-    "en": "Travel & permits based on scope",
-    "nl": "Reis & vergunningen naar werkzaamheden"
+    "de": "Reise & Genehmigung extra",
+    "en": "Travel & permits extra",
+    "nl": "Reis & vergunningen extra"
   },
   "contactform.extras": {
     "de": "Extras",
@@ -1060,9 +1050,9 @@
     "nl": "−{percent} · Vroegboeken"
   },
   "contactform.priceBadge.weekday": {
-    "de": "−{percent} · Mo–Do",
-    "en": "−{percent} · Mon–Thu",
-    "nl": "−{percent} · ma–do"
+    "de": "−{percent} · Unter der Woche",
+    "en": "−{percent} · Midweek",
+    "nl": "−{percent} · Doordeweeks"
   },
   "contactform.priceBadge.winter": {
     "de": "−{percent} · Winter",
@@ -1084,15 +1074,10 @@
     "en": "instead of {price}",
     "nl": "in plaats van {price}"
   },
-  "contactform.privacyPolicy": {
-    "de": "Datenschutzerklärung",
-    "en": "privacy policy",
-    "nl": "privacyverklaring"
-  },
-  "contactform.processingNotice": {
-    "de": "FlyingStars verwendet eure Angaben, um eure Anfrage zu bearbeiten. Als optional gekennzeichnete Angaben sind freiwillig. Bitte sendet keine sensiblen Daten. Hinweise zu Hosting, E-Mail-Versand und euren Rechten findet ihr in der",
-    "en": "FlyingStars uses your details to handle your enquiry. Fields marked optional are voluntary. Please do not send sensitive data. Information about hosting, email delivery and your rights is available in our",
-    "nl": "FlyingStars gebruikt jullie gegevens om jullie aanvraag te behandelen. Velden die als optioneel zijn gemarkeerd, zijn vrijwillig. Stuur geen gevoelige gegevens. Informatie over hosting, e-mailverzending en jullie rechten staat in onze"
+  "contactform.privacyConsent": {
+    "de": "Mit dem Absenden dieses Formulars stimme ich der [Datenschutzerklärung] von FlyingStars zu.",
+    "en": "By submitting this form, I agree to FlyingStars' [Privacy Policy].",
+    "nl": "Door dit formulier te verzenden ga ik akkoord met het [privacybeleid] van FlyingStars."
   },
   "contactform.sendEnquiry": {
     "de": "Anfrage senden",
@@ -2369,11 +2354,6 @@
     "en": "Remove logo",
     "nl": "Logo verwijderen"
   },
-  "logoShowcase.summaryLogo": {
-    "de": "Eigenes Logo: mit der Anfrage geschickt",
-    "en": "Own logo: sent with the enquiry",
-    "nl": "Eigen logo: meegestuurd met de aanvraag"
-  },
   "logoShowcase.types": {
     "de": "SVG, PNG, JPG oder WebP · bis 2 MB",
     "en": "SVG, PNG, JPG or WebP · up to 2 MB",
@@ -2940,7 +2920,7 @@
     "nl": "Formaties uit onze catalogus"
   },
   "packageDetails.formationsFromOurCatalogueSuchAsHeartsOrRings": {
-    "de": "Formationen aus unserem Katalog, z. B. Herzen oder Ringe",
+    "de": "Formationen aus unserem Katalog, z. B. Herzen oder Ringe",
     "en": "Formations from our catalogue, such as hearts or rings",
     "nl": "Formaties uit onze catalogus, zoals harten of ringen"
   },
@@ -3000,12 +2980,12 @@
     "nl": "Meer over indoor-shows"
   },
   "packageDetails.moreComplexPermitsTooSuchAsNearAirports": {
-    "de": "Auch komplexere Genehmigungen, z. B. in Flughafennähe",
+    "de": "Auch komplexere Genehmigungen, z. B. in Flughafennähe",
     "en": "More complex permits too, such as near airports",
     "nl": "Ook complexere vergunningen, bijvoorbeeld bij luchthavens"
   },
   "packageDetails.moreComplexProceduresTooSuchAsNearAirports": {
-    "de": "Auch komplexere Verfahren, z. B. in Flughafennähe",
+    "de": "Auch komplexere Verfahren, z. B. in Flughafennähe",
     "en": "More complex procedures too, such as near airports",
     "nl": "Ook complexere procedures, bijvoorbeeld bij luchthavens"
   },
@@ -3185,12 +3165,12 @@
     "nl": "Maximaal vier eigen elementen: initialen, logo, stadswapen"
   },
   "packageDetails.upToFourCustomElementsSuchAsInitialsOrA": {
-    "de": "Bis zu vier eigene Elemente, z. B. Initialen oder Logo",
+    "de": "Bis zu vier eigene Elemente, z. B. Initialen oder Logo",
     "en": "Up to four custom elements, such as initials or a logo",
     "nl": "Maximaal vier eigen elementen, zoals initialen of een logo"
   },
   "packageDetails.upToFourSuchAsInitialsLogoOrCoatOf": {
-    "de": "Bis zu vier, z. B. Initialen, Logo, Stadtwappen",
+    "de": "Bis zu vier, z. B. Initialen, Logo, Stadtwappen",
     "en": "Up to four, such as initials, logo or coat of arms",
     "nl": "Maximaal vier, zoals initialen, logo of stadswapen"
   },
@@ -3465,22 +3445,17 @@
     "nl": "*Meer dan {months} maanden* vooruit"
   },
   "preise.discount.toggle.weekday": {
-    "de": "*Unter der Woche* (Mo–Do)",
-    "en": "*Midweek* (Mon–Thu)",
-    "nl": "*Doordeweeks* (ma–do)"
-  },
-  "preise.discount.toggle.weekdayHint": {
-    "de": "(April–Oktober)",
-    "en": "(Apr–Oct)",
-    "nl": "(apr–okt)"
+    "de": "*Unter der Woche*",
+    "en": "*Midweek*",
+    "nl": "*Doordeweeks*"
   },
   "preise.discount.toggle.winter": {
-    "de": "*Winter* (Nov–März)",
-    "en": "*Winter* (Nov–Mar)",
-    "nl": "*Winter* (nov–mrt)"
+    "de": "*Winter*",
+    "en": "*Winter*",
+    "nl": "*Winter*"
   },
   "preise.discount.toggle.winterHint": {
-    "de": "(ohne Silvester)",
+    "de": "(außer Silvester)",
     "en": "(excl. NYE)",
     "nl": "(excl. oudjaar)"
   },
@@ -3635,9 +3610,9 @@
     "nl": "Korting voor datum en voorbereidingstijd"
   },
   "preise.formula.discount.text": {
-    "de": "Frühbucher, November bis März und Montag bis Donnerstag. Zusammen höchstens {percent}.",
-    "en": "Early booking, November to March and Monday to Thursday. Together at most {percent}.",
-    "nl": "Vroegboeken, november tot maart en maandag tot donderdag. Samen maximaal {percent}."
+    "de": "Für Frühbucher und Shows im Winter (außer Silvester) oder unter der Woche.",
+    "en": "For early bookings and shows in winter (excl. NYE) or midweek.",
+    "nl": "Voor vroegboekers en shows in de winter (excl. oudjaar) of doordeweeks."
   },
   "preise.formula.discount.value": {
     "de": "bis −{percent}",
@@ -3945,7 +3920,7 @@
     "nl": "Een vergelijkbare offerte? We kijken er graag naar."
   },
   "preise.promise3": {
-    "de": "Bis zu *{max} Rabatt* – z. B. für Frühbucher oder Shows unter der Woche.",
+    "de": "Bis zu *{max} Rabatt* – z. B. für Frühbucher oder Shows unter der Woche.",
     "en": "Up to *{max} off* – e.g. for early bookings or weekday shows.",
     "nl": "Tot *{max} korting* – bijv. voor vroegboekers of doordeweekse shows."
   },
@@ -3988,11 +3963,6 @@
     "de": "Art der Show: {art}",
     "en": "Type of show: {art}",
     "nl": "Soort show: {art}"
-  },
-  "preise.summaryIndividual": {
-    "de": "Unsere Show: {drones} Drohnen, {price} netto (Preis laut Konfigurator)",
-    "en": "Our show: {drones} drones, {price} excluding VAT (configurator price)",
-    "nl": "Onze show: {drones} drones, {price} exclusief btw (prijs volgens configurator)"
   },
   "preise.summaryPackage": {
     "de": "Paket {name}: {drones} Drohnen, {price} netto (Festpreis)",
@@ -5279,11 +5249,6 @@
     "en": "Custom logo: tried in the preview",
     "nl": "Eigen logo: uitgeprobeerd in de preview"
   },
-  "showConfigurator.customTextValueValue": {
-    "de": "Eigener Text: „{v0}“ ({v1})",
-    "en": "Custom text: “{v0}” ({v1})",
-    "nl": "Eigen tekst: “{v0}” ({v1})"
-  },
   "showConfigurator.dampflok.caption3d": {
     "de": "Kupfer-Dampflok in 3D auf einem Viadukt, Räder und Dampfwolken ziehen",
     "en": "3D copper steam locomotive on a viaduct, wheels and steam plumes in motion",
@@ -5703,11 +5668,6 @@
     "de": "Vorhang auf",
     "en": "Curtain up",
     "nl": "Doek op"
-  },
-  "showConfigurator.occasionValue": {
-    "de": "Anlass: {v0}",
-    "en": "Occasion: {v0}",
-    "nl": "Gelegenheid: {v0}"
   },
   "showConfigurator.octopus": {
     "de": "Tintenfisch",
@@ -6995,7 +6955,7 @@
     "nl": "Sleep jullie logo hierheen"
   },
   "showconfigurator.eGAnnaBen": {
-    "de": "z. B. Anna & Ben",
+    "de": "z. B. Anna & Ben",
     "en": "e.g. Anna & Ben",
     "nl": "bijv. Anna & Ben"
   },

@@ -1,12 +1,12 @@
 import { logoInquiryReady } from './logo-inquiry.mjs';
 import { logoInquiryForm } from './logo-inquiry-form';
-import {parseInquiry,inquiryEstimate,FEEDBACK_MAX,VARIABLE_EXTRAS} from '../content/inquiry.mjs';
+import {parseInquiry,inquiryEstimate,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath, formatNumber, localeFormat } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
-import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, MAX_DISCOUNT, discountsFor, dronesForPackage } from '../content/price-model.mjs';
+import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, MAX_DISCOUNT, PRICE_MODEL, discountsFor, dronesForPackage } from '../content/price-model.mjs';
 import { loadShowState, updateShowState, clearShowState, computeDateDiscounts, discountPercent, type ShowState } from './show-state.mjs';
 import { percent } from '../content/offer-core.mjs';
 import { startingPrice, money } from '../lib/price.mjs';
@@ -98,6 +98,27 @@ if (form) {
   const extraInputs = [...form.querySelectorAll<HTMLInputElement>('[name=extras]')];
   const feedbackInput = extraInputs.find((input) => input.value === 'feedback');
   const shown$ = (n: number) => money(n, locale);
+  // Runde 4 (Marc, 13.12.2026): „Kassen-Moment“ beim Antippen eines Extras mit festem Betrag, einer Feedbackschleife oder
+  // einer Design-Stufe: über dem Chip steigt der Betrag der Änderung auf und verblasst (+900 € warm, −900 € kühl). Listenwert
+  // wie auf dem Chip, ohne Rabatt. Nur mit Bewegung; für Bildschirmleser stumm (der Preis daneben ist die Live-Region).
+  // Waagrecht in die Formular-Box geklemmt (kein seitliches Scrollen auf 320 px), entfernt nach animationend.
+  const deltaMotion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('motion-paused');
+  const floatDelta = (anchor: Element | null | undefined, amount: number) => {
+    if (!amount || !anchor || !deltaMotion()) return;
+    const el = document.createElement('i');
+    el.className = `price-delta ${amount > 0 ? 'is-up' : 'is-down'}`;
+    el.setAttribute('aria-hidden', 'true');
+    el.textContent = `${amount > 0 ? '+' : '−'}${shown$(Math.abs(amount))}`;
+    anchor.append(el);
+    const box = form.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const shift = r.left < box.left ? box.left - r.left : r.right > box.right ? box.right - r.right : 0;
+    if (shift) el.style.setProperty('--dx', `${(shift / rem).toFixed(3)}rem`);
+    const done = () => el.remove();
+    el.addEventListener('animationend', done, { once: true });
+    window.setTimeout(done, 1400);
+  };
+  const surcharge = (id: string) => PRICE_MODEL.tiers.find((x) => x.id === id)?.surcharge ?? 0;
   const pctText = (n: number) => percent(n, locale).replace(' ', ' '); // „10 %“ bricht nie um
   // Zwischenwerte des Zähllaufs auf volle 50 € wie im Konfigurator, der Endwert genau (Extras wie 490 € sind keine 50er).
   // Ohne Rabatt „ab …“ (Ab-Preis), mit Rabatt der genaue Betrag wie in der Tabelle.
@@ -227,9 +248,14 @@ if (form) {
   dronesInput.addEventListener('input', (event) => { largeNote(); syncPrice(); if (event.isTrusted) shareDrones(); });
   dronesInput.addEventListener('change', () => { commit(); shareDrones(); });
   // Design-Mitsprache (Runde 3): wie die Chips der Preistabelle, Aufpreis im Preis
-  const applyTier = (id: string | null) => { for (const input of tierInputs) input.checked = input.value === (id ?? 'freie-hand'); };
+  let lastTier = 'freie-hand';
+  const applyTier = (id: string | null) => { for (const input of tierInputs) input.checked = input.value === (id ?? 'freie-hand'); lastTier = selectedTier(); };
   applyTier(prefill.stufe ?? initial.tier);
-  tierInputs.forEach((input) => input.addEventListener('change', () => { syncPrice(); updateShowState({ tier: selectedTier() as ShowState['tier'] }, 'form'); }));
+  tierInputs.forEach((input) => input.addEventListener('change', () => {
+    const next = selectedTier();
+    floatDelta(input.closest('label'), surcharge(next) - surcharge(lastTier)); lastTier = next;
+    syncPrice(); updateShowState({ tier: next as ShowState['tier'] }, 'form');
+  }));
 
   // Rabatte zum gewählten Datum (Moritz, 12.12.2026): ein kurzer Satz unter dem Feld, sobald ein Datum steht
   const discountLine = form.querySelector<HTMLElement>('[data-date-discount]');
@@ -274,13 +300,11 @@ if (form) {
   });
   // ein Anhang aus dieser Sitzung (andere Seite, neu geladen): Angaben aus der Adresse gehen vor
   void logoInquiryReady.then(() => { const shown = logoInquiry.takeShow(); if (shown && !prefill.drohnen) { setShow({ drones: shown.drones }); shareDrones(); hint.skip(); } });
-  // Text typed into the price calculator's sky preview and the show put together in the configurator, written into
-  // the message as an editable draft. Values are only assigned, never parsed as HTML.
-  const skyText = prefill.text;
-  const showSummary = prefill.show;
-  const message = form.querySelector<HTMLTextAreaElement>('[name=message]');
-  const draft = [showSummary, skyText && t('contact.textInTheSkyValue', { v0: skyText })].filter(Boolean).join('\n');
-  if (draft && message && !message.value) message.value = draft;
+  // Runde 4 (Marc, 13.12.2026): „Wollt ihr uns noch etwas mitteilen?“ bleibt leer für eigene Worte. Früher stand hier eine
+  // Zusammenfassung aus dem Konfigurator (`show`, mit Drohnenzahl und Motiven) oder der Himmelstext (`text`); änderte man
+  // danach die Zahl in Schritt 1, war der Entwurf veraltet. Alles Strukturierte reist in den eigenen Feldern (anlass, drohnen,
+  // stufe, extras, feedbackschleifen, datum, ort, Logo-Anhang). Alte Links mit ?show=/?text= werden unten nur aus der Adresse
+  // entfernt.
   // Paketkarten auf derselben Seite (Startseite): Klick setzt die Drohnenzahl des Pakets im Formular und springt hin, statt
   // zu /kontakt/
   selectPackage = (name) => {
@@ -345,8 +369,9 @@ if (form) {
       syncPrice(); renderExtrasButton();
     };
     // vor den übrigen change-Hörern: der Klick hat den Haken schon umgeschaltet, hier zählt er weiter
-    feedbackInput.addEventListener('change', () => setFeedback((feedbackCount + 1) % (FEEDBACK_MAX + 1)));
-    reset.addEventListener('click', () => { setFeedback(0); feedbackInput.focus({ preventScroll: true }); });
+    const loop = EXTRA_AMOUNTS.feedback;
+    feedbackInput.addEventListener('change', () => { const prev = feedbackCount; setFeedback((feedbackCount + 1) % (FEEDBACK_MAX + 1)); floatDelta(label, (feedbackCount - prev) * loop); });
+    reset.addEventListener('click', () => { const prev = feedbackCount; setFeedback(0); floatDelta(label, -prev * loop); feedbackInput.focus({ preventScroll: true }); });
   }
   /** Extras und Feedbackschleifen aus dem Zustand (ohne eigene Meldung). */
   const takeExtras = (state: ShowState) => {
@@ -361,7 +386,11 @@ if (form) {
     const picked = extraInputs.filter((input) => input.checked && input.value !== 'feedback').map((input) => input.value);
     if (picked.join() !== loadShowState().extras.join()) updateShowState({ extras: picked }, 'form');
   };
-  extraInputs.forEach((input) => input.addEventListener('change', () => { syncPrice(); shareExtras(); renderExtrasButton(); }));
+  extraInputs.forEach((input) => input.addEventListener('change', () => {
+    const amount = input.value === 'feedback' ? 0 : (EXTRA_AMOUNTS as Record<string, number>)[input.value] ?? 0;
+    floatDelta(input.closest('label'), input.checked ? amount : -amount);
+    syncPrice(); shareExtras(); renderExtrasButton();
+  }));
   syncPrice();
   // gemeinsamer Zustand: was Preistabelle oder Konfigurator ändern, übernimmt das Formular (das eigene Echo nicht)
   window.addEventListener('flyingstars:state-change', (event) => {
@@ -528,6 +557,38 @@ if (form) {
       field?.addEventListener('change', () => { if (field.value) openOpt(box.dataset.opt!, false); });
     });
   }
+  // Runde 4 (Marc, 13.12.2026, Bildschirmaufnahme iPhone): Ein Tipp in ein Feld öffnete die Tastatur, und die Seite schob
+  // das Feld über den oberen Rand hinaus; erst die erste Eingabe holte es zurück. Safari blendet das Feld beim Fokus ein und
+  // rechnet, sobald die Tastatur steht, noch einmal; lief die erste Bewegung noch weich (scroll-behavior: smooth), schoss die
+  // zweite um etwa die Tastaturhöhe übers Ziel. global.css schaltet das weiche Scrollen während des Fokus ab; hier die
+  // Nachkorrektur: Auf Touch-Geräten liegt das Feld nach dem Fokus und während die Tastatur ein- oder ausfährt
+  // (visualViewport) im sichtbaren Streifen zwischen Kopfzeile und Tastatur, mit etwas Luft. Nur kurz nach dem Fokus und nie,
+  // sobald jemand selbst wischt: dann gehört die Seite wieder der Hand.
+  const coarse = matchMedia('(pointer: coarse)');
+  const nav = document.querySelector<HTMLElement>('header.nav');
+  const TYPING = 'input:not([type=checkbox], [type=radio], [type=hidden], [type=file]), textarea, select';
+  let guardUntil = 0, guardTimer = 0, swiped = false;
+  const keepFieldInView = () => {
+    const field = document.activeElement;
+    if (swiped || performance.now() > guardUntil || !(field instanceof HTMLElement) || !form.contains(field) || !field.matches(TYPING)) return;
+    const vv = window.visualViewport, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const head = nav?.getBoundingClientRect(), headBottom = head && head.bottom > 0 ? head.bottom : 0;
+    const top = Math.max(vv ? vv.offsetTop : 0, headBottom) + 0.75 * rem;
+    const bottom = (vv ? vv.offsetTop + vv.height : innerHeight) - 0.75 * rem;
+    const r = field.getBoundingClientRect();
+    const dy = r.top < top ? r.top - top : r.bottom > bottom ? Math.min(r.bottom - bottom, r.top - top) : 0;
+    if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: 'instant' });
+  };
+  const guard = (ms: number) => { clearTimeout(guardTimer); guardTimer = window.setTimeout(keepFieldInView, ms); };
+  const armGuard = () => { if (!coarse.matches) return; guardUntil = performance.now() + 1500; swiped = false; guard(160); };
+  const typing = (el: unknown): el is HTMLElement => el instanceof HTMLElement && form.contains(el) && el.matches(TYPING);
+  form.addEventListener('focusin', (e) => { if (typing(e.target)) armGuard(); });
+  const onViewport = () => { if (performance.now() < guardUntil) { guardUntil = Math.max(guardUntil, performance.now() + 500); guard(90); } };
+  window.visualViewport?.addEventListener('resize', onViewport);
+  window.visualViewport?.addEventListener('scroll', onViewport);
+  window.addEventListener('touchmove', () => { swiped = true; }, { passive: true });
   // Delayed enhancement must keep the field someone is already using visible.
   show(Math.max(0, steps.findIndex((fieldset) => fieldset.contains(document.activeElement))), false);
+  // Der erste Tipp lädt dieses Modul erst (ContactForm.astro, whenNear): dann hat das Feld den Fokus schon
+  if (typing(document.activeElement)) armGuard();
 }

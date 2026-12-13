@@ -34,6 +34,8 @@ const numberTag = localeFormat(locale);
 // Runde 3 (13.12.2026): Design-Mitsprache als dritte Angabe zur Größe der Show, dieselben drei Stufen wie in der Preistabelle
 // (Farbe, Name, Aufpreis aus price-model.json); Start Freie Hand, ohne JavaScript wird sie mitgeschickt.
 const tiers = PRICE_MODEL.tiers.map((x) => ({ id: x.id, color: x.color.join(','), name: t(`preise.tier.${x.id}.name`), extra: x.surcharge ? `+${money(x.surcharge, locale)}` : t('preise.tier.freie-hand.badge') }));
+// Datenschutz in einem Satz (Runde 4): Text vor, in und nach den eckigen Klammern
+const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ?? ['', t('contactform.privacyConsent'), '', '']).slice(1) as [string, string, string];
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
 ---
 <section aria-labelledby="anfrage-h" class="section alt" id="anfrage">
@@ -131,7 +133,8 @@ const tiers = PRICE_MODEL.tiers.map((x) => ({ id: x.id, color: x.color.join(',')
         <div class="opt" id="opt-msg" data-opt="msg"><div><div class="field"><label class="lbl" for="f-msg">{t('contactform.anythingElseYouDLikeToTellUs')} <em>{t('contactform.optional')}</em></label><textarea id="f-msg" maxlength={INQUIRY_LIMITS.message} name="message" rows="3"></textarea></div></div></div>
         <div class="turnstile-slot" data-turnstile={turnstileSiteKey}></div>
         <div class="actions"><button class="btn primary" type="submit">{t('contactform.sendEnquiry')}</button><button class="btn" data-back type="button">{t('contactform.back')}</button></div>
-        <p class="hint">{t('contactform.processingNotice')} <a href={localHref("/datenschutz/")}>{t('contactform.privacyPolicy')}</a>.</p>
+        {/* Runde 4 (Marc, 13.12.2026): ein Satz statt vier, der Link steht in [eckigen Klammern] im Text (ui.json) */}
+        <p class="hint privacy-line">{privacy[0]}<a href={localHref("/datenschutz/")}>{privacy[1]}</a>{privacy[2]}</p>
         <div aria-hidden="true" class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1" /></label></div>
       </fieldset>
       <p class="form-status" data-form-status data-load-error={t('contact.valuePleaseTryAgainLaterOrEmailTeamFlyingstarsArt', { email:CONTACT.email, v0: t('contact.deliveryFailed') })} role="status" tabindex="-1"></p>

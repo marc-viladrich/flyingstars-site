@@ -115,13 +115,15 @@ for (const locale of ['en', 'nl'] as const) {
     await page.locator('#f-ort').fill('Osnabrück');
     await page.locator('[data-date-open]').check();
     await page.locator('[data-next]').click();
-    await expect(page.locator('#inquiry-form')).toContainText(t('contactform.processingNotice'));
+    await expect(page.locator('#inquiry-form .privacy-line')).toHaveText(t('contactform.privacyConsent').replace(/[[\]]/g, ''));
     await expect(page.locator('#inquiry-form a[href$="/datenschutz/"]')).toHaveAttribute('href', `/${locale}/datenschutz/`);
     await page.locator('#f-name').fill('Integration Test');
     await page.locator('#f-mail').fill('test@example.test');
     await page.locator('button[type=submit]').click();
     await expect(page.locator('[data-form-status]')).toHaveText(t('contact.formDeliveryHasNotBeenSetUpYetNothingWas',{email:CONTACT.email}));
-    for (const value of [locale, '250', 'express', 'Custom', 'Hello']) expect(submitted).toContain(value);
+    for (const value of [locale, '250', 'express']) expect(submitted).toContain(value);
+    // Runde 4: ?show=/?text= füllen die Nachricht nicht mehr
+    for (const value of ['Custom', 'Hello']) expect(submitted).not.toContain(value);
     await expect(page.locator('#f-name')).toHaveValue('Integration Test');
   });
 }

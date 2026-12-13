@@ -47,8 +47,10 @@ const H = level;
   .promise-list li > span { max-inline-size: 20rem; }
   .promise-list :global(.ico) { flex: none; }
   .promise-list strong { font-weight: 600; color: var(--head); white-space: nowrap; }
+  /* Runde 4 (Marc, 13.12.2026): auf dem Handy stehen die Zusagen untereinander direkt unter der Überschrift, ohne die
+     Trennlinie (die gliedert nur die drei Spalten ab 40 em); Tablet und Desktop behalten sie */
   @media (--compact) {
-    .promise-list { grid-template-columns: minmax(0, 1fr); max-width: 22rem; gap: var(--space-4-5); }
+    .promise-list { grid-template-columns: minmax(0, 1fr); max-width: 22rem; gap: var(--space-4-5); border-top: 0; padding-top: 0; }
     .promise-list li { gap: var(--space-2); }
   }
 </style>

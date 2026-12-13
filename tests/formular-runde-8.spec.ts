@@ -17,7 +17,8 @@ const skyReady = (page: Page) => page.locator('.hm-own-form[data-himmel]').waitF
 /** Eine Änderung: ein Extra an- oder abwählen (die Extras öffnen sich beim ersten Mal über den kleinen Knopf). */
 const pickExtra = async (page: Page, k: number) => {
   const add = page.locator(`${form} [data-extras-add]`);
-  if (await add.isVisible()) await add.click();
+  // seit Runde 3 klappt der Knopf auch wieder zu: nur öffnen, solange das Feld zu ist
+  if (await add.getAttribute('aria-expanded') !== 'true') await add.click();
   await page.locator(`${form} [data-extras-field] label`).nth(k % 2).click();
 };
 

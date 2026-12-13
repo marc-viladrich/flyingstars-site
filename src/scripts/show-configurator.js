@@ -321,7 +321,6 @@ if (form) {
   // dasselbe. sc: das Modul; scFilter: gewählter Filter; scList: die Logos des Filters in der Reihenfolge des Himmels
   let logoMode = false, sc = null, scFilter = "all", scList = [];
   const showcaseModule = () => (sc ??= import("./logo-showcase.mjs").catch((error) => { sc = null; throw error; }));
-  const hasAttachment = () => Boolean(getLogoInquiry()?.original);
   // Regler mit Knick: der Wert ist die Position 0..SLIDER_STEPS auf der Spur, die Drohnenzahl rechnet price-model.mjs
   const slider = $("#cfg-drones"), SLIDER_STEPS = Number(slider.max) || 1000;
   const sliderDrones = () => sliderToDrones(Number(slider.value) / SLIDER_STEPS);
@@ -461,22 +460,13 @@ if (form) {
     (priceEl ??= counter($("#cfg-price"), { format: (v) => eur(Math.round(v / 50) * 50) }))(price);
     $("#cfg-bar-pkg").textContent = `${num(drones)} ${message('configuratorteaser.drones')}`;
     $("#cfg-bar-price").textContent = amount;
-    const summary = [
-      message('showConfigurator.occasionValue', { v0: occasion.label }),
-      message('configurator.motifs', { list: occasion.motifs.filter((m) => canPlay(m, pkgName(), drones)).map((m) => m.label).join(', ') }),
-      ...(text ? [message('showConfigurator.customTextValueValue', { v0: text, v1: STYLE_LABEL[style] })] : []),
-      ...(hasAttachment() ? [message('logoShowcase.summaryLogo')] : []),
-      message('preise.summaryIndividual', { drones: num(drones), price: amount }),
-    ].join("\n");
-    // das Formular fragt nach Drohnenzahl (vorbelegt) und zeigt den Ab-Preis dazu; das Budget bleibt das eigene Feld
-    const inquiry = inquiryHref({drohnen:drones,anlass:occasion.anlass,show:summary},locale,'/drohnenshow-preise/#anfrage');
+    // Runde 4 (Marc, 13.12.2026): das Formular übernimmt Anlass und Drohnenzahl als eigene Felder (Stufe, Extras, Datum und
+    // Feedbackschleifen über den gemeinsamen Zustand, das Logo als Anhang); das Nachrichtenfeld bleibt leer für eigene
+    // Worte. Früher kam hier eine Zusammenfassung (`show`) mit, die nach einer Änderung der Zahl im Formular veraltet war.
+    const inquiry = inquiryHref({drohnen:drones,anlass:occasion.anlass},locale,'/drohnenshow-preise/#anfrage');
     $("#cfg-cta").href = inquiry; $("#cfg-bar-cta").href = inquiry;
     // Logo-Schaufenster: „Show mit Logo anfragen“ fragt eine Firmenshow an, mit der eingestellten Zahl und dem Logo
-    const logoSummary = [
-      ...(hasAttachment() ? [message('logoShowcase.summaryLogo')] : []),
-      message('preise.summaryIndividual', { drones: num(drones), price: amount }),
-    ].join("\n");
-    $("#cfg-sc-cta").href = inquiryHref({drohnen:drones,anlass:"unternehmen",show:logoSummary},locale,'/drohnenshow-preise/#anfrage');
+    $("#cfg-sc-cta").href = inquiryHref({drohnen:drones,anlass:"unternehmen"},locale,'/drohnenshow-preise/#anfrage');
     drawLocks();
     drawBudget();
   }
@@ -664,6 +654,9 @@ if (form) {
   void logoInquiryReady.then(drawAttachment);
   $("#cfg-sc-remove")?.addEventListener("click", () => { dropLogo(); scFile?.focus(); });
   scFile?.addEventListener("change", () => { takeFile(scFile.files?.[0]); scFile.value = ""; });
+  // Wer aus dem Konfigurator anfragt, bekommt im Formular keinen Hinweis auf den Konfigurator (unsure-hint.ts, UNSURE_KEY);
+  // seit Runde 4 trägt die Adresse dafür keine Zusammenfassung mehr, der Klick merkt es sich für diese Sitzung
+  for (const id of ["#cfg-cta", "#cfg-bar-cta", "#cfg-sc-cta"]) $(id)?.addEventListener("click", () => { try { sessionStorage.setItem("flyingstars:formular-unsicher", "skip"); } catch { /* privat */ } });
   $("#cfg-sc-cta")?.addEventListener("click", async (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     if (!attaching) return;

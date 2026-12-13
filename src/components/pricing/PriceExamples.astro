@@ -36,12 +36,14 @@ const num = (n: number) => formatNumber(n, localeFormat(locale));
 const pct = (n: number) => percent(n, locale).replace(' ', '\u00a0'); // „10 %“ bricht nie um
 const eur = (n: number) => money(n, locale);
 const { early, winter, weekday, max } = PRICE_MODEL.discounts;
+// Runde 4 (Marc, 13.12.2026: keine Monats- und Wochentagsspannen, „effortless at a glance“): „Über 6 Monate“, „Winter
+// (außer Silvester)“, „Unter der Woche“; die genauen Regeln stehen in der FAQ und in price-model.mjs.
 // Drei Schalter, alle aus (Werte aus price-model.json, wie business-facts und Formular). Winter und Mo–Do sind eine
 // Jahreszeit-Wahl: höchstens eins davon zählt (ohne JavaScript bei beiden der größere), Frühbucher kommt dazu.
 const toggles = [
   { id: 'early', label: t('preise.discount.toggle.early', { months: early.months }), hint: '', percent: early.percent },
   { id: 'winter', label: t('preise.discount.toggle.winter'), hint: t('preise.discount.toggle.winterHint'), percent: winter.percent },
-  { id: 'weekday', label: t('preise.discount.toggle.weekday'), hint: t('preise.discount.toggle.weekdayHint'), percent: weekday.percent },
+  { id: 'weekday', label: t('preise.discount.toggle.weekday'), hint: '', percent: weekday.percent },
 ];
 const season = [0, weekday.percent, winter.percent];
 /** „Winter (Nov–März)“: die Klammer bricht nie am Halbgeviertstrich um (320 px) */

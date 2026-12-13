@@ -225,14 +225,17 @@ test('Porträtlogos behalten ihr Seitenverhältnis nach der Bildoptimierung', as
 });
 
 test('Optionale Angaben stehen hinter kleinen Knöpfen, vorbelegte Felder sind offen', async ({ page }) => {
+  // Runde 4: eine alte Zusammenfassung in der Adresse füllt die Nachricht nicht mehr
   await page.goto('/kontakt/?show=Anlass%3A%20Launch#anfrage');
   await page.getByText('Unternehmen', { exact: true }).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
   await page.getByText('Noch nicht festgelegt').click();
   await page.getByRole('button', { name: t('contactform.next'), exact: true }).click();
-  // Nachricht ist durch den Entwurf vorbelegt und deshalb offen, Telefon noch nicht
-  await expect(page.getByLabel(t('contactform.anythingElseYouDLikeToTellUs'))).toBeVisible();
+  // Nachricht und Telefon stehen hinter ihren Knöpfen, die Nachricht ist leer
+  await expect(page.getByLabel(t('contactform.anythingElseYouDLikeToTellUs'))).toBeHidden();
   await expect(page.getByLabel(t('contactform.yourPhoneNumber'))).toBeHidden();
+  await page.getByRole('button', { name: t('contactform.addMessage') }).click();
+  await expect(page.getByLabel(t('contactform.anythingElseYouDLikeToTellUs'))).toHaveValue('');
   await page.getByRole('button', { name: 'Telefon' }).click();
   await expect(page.getByLabel(t('contactform.yourPhoneNumber'))).toBeFocused();
 });

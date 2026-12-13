@@ -38,12 +38,13 @@ for (const locale of ['de', 'en', 'nl'] as const) {
   await input.fill(skyText);
   await input.press('Enter');
   const cta = page.locator('#cfg-cta');
-  await expect.poll(async () => new URL((await cta.getAttribute('href'))!, page.url()).searchParams.get('show')).toContain(skyText);
+  await expect.poll(async () => new URL((await cta.getAttribute('href'))!, page.url()).searchParams.get('drohnen')).toBe('310');
   const url = new URL((await cta.getAttribute('href'))!, page.url());
   expect(url.pathname).toBe(pricing);
   expect(url.hash).toBe('#anfrage');
   expect(url.searchParams.has('paket')).toBe(false);
   expect(url.searchParams.get('drohnen')).toBe('310');
+  expect(url.searchParams.has('show')).toBe(false); // Runde 4: keine Zusammenfassung in der Adresse
   await cta.click();
 
   const form = page.locator('#inquiry-form');
@@ -52,9 +53,8 @@ for (const locale of ['de', 'en', 'nl'] as const) {
   await expect(form.locator('[name=drohnen]')).toHaveValue('310');
   await expect(form.locator('[data-drones-price]')).toHaveText(from(310));
   await expect(form.locator('[name=art]')).toHaveCount(0);
-  const draft = await form.locator('[name=message]').inputValue();
-  expect(draft).toContain(labels[locale].summary);
-  expect(draft).toContain(skyText);
+  // Runde 4 (Marc, 13.12.2026): „Wollt ihr uns noch etwas mitteilen?“ bleibt leer, die Show reist in den eigenen Feldern
+  await expect(form.locator('[name=message]')).toHaveValue('');
   // Extras bleiben im Formular wählbar (hinter dem kleinen Knopf „+ Extras“)
   await tap(page, form.locator('[data-extras-add]'));
   await tap(page, form.locator('label:has([name=extras][value=film])'));

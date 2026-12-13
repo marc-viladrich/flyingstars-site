@@ -429,7 +429,8 @@ test('Preismodell 2027: die Anfrage nimmt Drohnenzahl, Anlass und Ab-Preis mit, 
     expect(link.searchParams.get('drohnen')).toBe('300');
     expect(link.searchParams.get('anlass')).toBe('privat'); // das Formular führt die Hochzeit unter „Privat“ (occasion.anlass)
     expect(link.searchParams.get('paket')).toBeNull();
-    expect(link.searchParams.get('show')).toContain(`Unsere Show: 300 Drohnen, ${fromText(300)} netto`);
+    // Runde 4 (Marc, 13.12.2026): keine Zusammenfassung mehr, das Nachrichtenfeld des Formulars bleibt leer
+    expect(link.searchParams.has('show')).toBe(false);
   }
   // eine Beispielzeile der Preisseite setzt die Zahl ohne Neuladen
   const row = page.locator('a[data-cfg-drones="500"]').first();
