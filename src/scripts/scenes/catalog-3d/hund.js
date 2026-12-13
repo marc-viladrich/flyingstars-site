@@ -7,16 +7,19 @@
 //      Unterschenkel, Sprunggelenk, Mittelfuß, Pfote); die Rute als gebogene, zur Spitze schmaler werdende Röhre.
 //   2. Drohnen auf Konturlinien über dieser Hülle statt auf Ovalen und Querreifen: Längsbahnen von der Kruppe über Rücken,
 //      Flanke und Bauch in Hals und Kopf (Rücken- und Bauchbahn laufen über Stirn, Stop und Nasenrücken bzw. Kehle und
-//      Unterkiefer bis zur Nase), je Lauf Vorder- und Hinterkante (ab 280 Drohnen eine Mittelbahn), die Schlappohren als
-//      eigene Umrisse über dem Kopf, Lefzenlinie, rotes Halsband mit Marke, Nase als Ring, Lichtpunkt im Auge; der rote
-//      Ball des Katalogmotivs („Hund mit Ball“) liegt im Fang statt als zweites Objekt daneben.
-//      Die Binnenbahnen wachsen mit den Drohnen (200: nur Silhouette, ab 280 eine Flankenbahn, Mittelbahn je Lauf,
-//      Schulter- und Keulenkontur, zweiter Ballring; ab 400 drei Flankenbahnen), damit Linien Linien bleiben und die
-//      Punkte Luft haben. Über 480 Drohnen warten die übrigen dunkel (LIT_MAX), die Drohnenzahl-Stufen bleiben wie bisher.
+//      Unterkiefer bis zur Nase), die nahen Läufe mit Vorder- und Hinterkante, die abgewandten mit einer gedämpften
+//      Mittelbahn (mehr Bahnen je Lauf wirkten ab 300 Drohnen wie Gestrüpp), die Schlappohren als offene Umrisse, die aus
+//      dem Schädel fallen, Stirnbogen über dem Auge, Lefzenlinie, rotes Halsband mit Marke, Nase als Ring, Lichtpunkt im
+//      Auge. Der Ball des Katalogmotivs („Hund mit Ball“) liegt als Tennisball vor den Vorderpfoten, hüpft und dreht sich,
+//      der Hund schaut ihm nach (im Fang las er sich als rote Nase, Runde 7 Abnahme).
+//      Die Binnenbahnen wachsen mit den Drohnen (200: nur Silhouette und nahes Ohr, ab 280 eine Flankenbahn, Schulter-
+//      und Keulenkontur, Stirnbogen, abgewandtes Ohr, Breitenring des Balls; ab 400 drei Flankenbahnen und ein zweiter
+//      Ballring), damit Linien Linien bleiben und die Punkte Luft haben. Über 480 Drohnen warten die übrigen dunkel (LIT_MAX), die Drohnenzahl-Stufen bleiben wie bisher.
 //   3. Bewegung über ein hierarchisches Skelett mit Linear Blend Skinning (bis zu drei Knochen je Drohne, weiche Gewichte
 //      an Schulter, Hüfte, Hals und Rutenansatz): ein federnder Trab an Ort und Stelle mit diagonalen Beinpaaren, die
 //      Rute wedelt (seitlich, in zwei Gliedern), der Kopf neigt sich fragend zur Seite und wendet sich dem Publikum zu,
-//      die Ohren schwingen nach. Tempo in Drohnengrenzen (scripts/catalog-3d.test.mjs), rein periodisch (keine Finten).
+//      die Ohren schwingen nach, der Kopf folgt dem hüpfenden Ball. Tempo in Drohnengrenzen (scripts/catalog-3d.test.mjs),
+//      rein periodisch (keine Finten).
 // Vorbilder (echte Shows): der Corgi über dem Buckingham Palace (SKYMAGIC, Platinum Jubilee 2022) und der Geburtstagshund
 // in Changsha (520 Drohnen, 2022) lesen sich, weil die Silhouette im reinen Profil steht, Schlappohr und Rute als
 // Erkennungszeichen eigene klare Linien haben, das Auge ein einzelner heller Punkt ist und die Farbe warm und ruhig bleibt.
@@ -31,7 +34,8 @@ const FUR_LIGHT = [246, 194, 128]; // Brust, Bauch, Kehle, Läufe innen
 const FUR_DEEP = [228, 140, 66]; // Rücken, Kruppe, Kopf oben, Ohren
 const EAR_COL = [226, 132, 58];
 const PAW_COL = [236, 168, 98];
-const BALL_COL = [240, 68, 48];
+const BALL_COL = [198, 232, 74]; // Tennisball-Gelbgrün: weder Halsband-Rot noch Fellgold
+const BALL_SEAM = [226, 246, 150];
 const EYE_COL = [255, 238, 196];
 const NOSE_COL = [214, 112, 58];
 const CRIMSON = [236, 44, 56];
@@ -69,6 +73,11 @@ function spline(ctrl, per = 4) {
 // Skelett im Baurahmen: Blick nach +x, y oben, z seitlich (+z = Publikumsseite); gespiegelt wird erst am Ende
 // ---------------------------------------------------------------------------------------------------------------------
 const LZ = 0.075; // seitlicher Abstand der Läufe von der Mittelebene
+// Ball vor den Vorderpfoten (Boden = Pfotensohle −0,506), ein Stück zum Publikum; hüpft um HOP mit Periode BOUNCE
+const BALL = { c: [0.5, -0.444, 0.05], r: 0.064 };
+const HOP = 0.07, BOUNCE = 1.6;
+/** Sprunghöhe 0…1: abgerundeter Betrag des Sinus (kurzer, weicher Bodenkontakt statt Knick, Beschleunigung begrenzt). */
+const hopAt = (t) => { const s = Math.sin((Math.PI * t) / BOUNCE), e = 0.32; return (Math.sqrt(s * s + e * e) - e) / (Math.sqrt(1 + e * e) - e); };
 const J = {
   spine: [0.0, 0.04],
   tail: [-0.405, 0.075], tail2: [-0.56, 0.15],
@@ -305,10 +314,11 @@ function shape() {
   };
   const eye = toSkin([0.527, 0.402, 0.06]);
   // Schlappohr: Ansatz am Schädel, hängt flach an der Kopfseite bis unter die Backe (Umriss im Ohrrahmen)
-  const EAR = { root: [0.425, 0.452], tip: [0.4, 0.25], w: 0.058 };
+  const EAR = { root: [0.425, 0.452], tip: [0.395, 0.236], w: 0.064 };
   const earOutline = (s) => {
     const pts = [];
-    for (let k = 0; k < 36; k++) {
+    // offen am Ansatz: der Lappen fällt aus dem Schädel heraus (ein geschlossener Ring liest sich als Oval)
+    for (let k = 4; k <= 32; k++) {
       const a = (k / 36) * TAU;
       // Tropfenform: oben schmal am Ansatz, unten rund und breit
       const v = 0.5 - 0.5 * Math.cos(a), u = Math.sin(a) * EAR.w * (0.45 + 0.75 * Math.sin(Math.PI * Math.min(1, v * 1.1) * 0.62));
@@ -324,10 +334,6 @@ function shape() {
     return Math.abs(p[0] - cx) < EAR.w * 1.25;
   };
   const nearEye = (p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]) < 0.036;
-  // Der Ball (Katalogmotiv „Hund mit Ball“) liegt im Fang statt daneben: kein zweites Objekt auf der Bühne, und das Maul
-  // bekommt einen Anlass; die Kieferbahnen setzen um ihn herum aus
-  const BALL = { c: [0.648, 0.27, 0], r: 0.045 };
-  const nearBall = (p) => Math.hypot(p[0] - BALL.c[0], p[1] - BALL.c[1]) < BALL.r + 0.014;
 
   // Stamm
   const tSt = stations(axisOf(A.trunkAxis, 12), 1.1, 1.25);
@@ -336,13 +342,13 @@ function shape() {
   const collarBand = (i) => Math.abs(i - collarAt) <= 2;
   for (const { th, lvl } of TRUNK) {
     const rim = lvl === 0;
-    const segs = traceLine(tSt, trunk.field, th, 0.3, (p, st, i) => !collarBand(i) && !inLeg(p) && !inEar(p) && !nearEye(p) && !nearBall(p)
+    const segs = traceLine(tSt, trunk.field, th, 0.3, (p, st, i) => !collarBand(i) && !inLeg(p) && !inEar(p) && !nearEye(p)
       && (rim || (p[0] < 0.27 && width[i] > 0.07)));
     for (const s of segs) push(s, rim ? 'trunk|rim' : 'trunk|in', { lvl });
   }
   // Lefzenlinie (Maulspalte) unter dem Fang
   {
-    const lip = traceLine(tSt, trunk.field, 0.74 * Math.PI, 0.3, (p) => p[0] > 0.565 && p[0] < 0.675 && !nearBall(p));
+    const lip = traceLine(tSt, trunk.field, 0.74 * Math.PI, 0.3, (p) => p[0] > 0.565 && p[0] < 0.675);
     for (const s of lip) push(s, 'lip');
   }
   // Halsband, schräg (im Nacken weiter hinten als an der Kehle), mit Marke an der Kehle
@@ -364,25 +370,36 @@ function shape() {
     for (let k = 0; k < 32; k++) { const a = (k / 32) * TAU; ring.push(add3(add3(c, u, 0.026 * Math.cos(a)), v, 0.022 * Math.sin(a))); }
     push(ring, 'nose', { closed: true, w: 1.3 });
   }
-  // Ball: Umriss zum Publikum, ab 280 Drohnen ein zweiter Ring quer dazu (Kugel statt Scheibe)
+  // Ball (Katalogmotiv „Hund mit Ball“) vor den Vorderpfoten: Umriss zum Publikum, ab 280 Drohnen ein schräger
+  // Breitenring (Kugel statt Scheibe), ab 400 ein zweiter quer dazu; er hüpft und dreht sich (BALL, live). Die Ringe
+  // stehen zu ≥ 0,8 zum Publikum: bei jedem Schwenk (turn −0,5…−0,1) bleiben sie Ellipsen und kippen nie zu einem
+  // Strich durch den Kreis (der läse sich als Verbotsschild)
   {
-    const ring = (f) => Array.from({ length: 36 }, (_, k) => f((k / 36) * TAU));
-    push(ring((a) => [BALL.c[0] + BALL.r * Math.cos(a), BALL.c[1] + BALL.r * Math.sin(a), 0.004]), 'ball', { closed: true, w: 1.25 });
-    push(ring((a) => [BALL.c[0] + 0.25 * BALL.r * Math.cos(a), BALL.c[1] + BALL.r * Math.sin(a), BALL.r * 0.97 * Math.cos(a)]), 'ball', { closed: true, w: 1.1, lvl: 1 });
+    const ring = (nrm, r) => { const nn = norm(nrm), u = norm(cross(Math.abs(nn[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], nn)), v = cross(nn, u);
+      return Array.from({ length: 40 }, (_, k) => { const a = (k / 40) * TAU; return add3(add3(BALL.c, u, r * Math.cos(a)), v, r * Math.sin(a)); }); };
+    push(ring([0, 0, 1], BALL.r), 'ball', { closed: true, w: 1.5 });
+    push(ring([0.15, 0.58, 0.8], BALL.r * 0.97), 'ball|seam', { closed: true, w: 1.5, lvl: 1 });
+    push(ring([0.55, -0.23, 0.8], BALL.r * 0.97), 'ball|seam', { closed: true, w: 1.3, lvl: 2 });
   }
   // Ohren: beide Umrisse, das abgewandte gedämpft
-  push(earOutline(1), 'ear|R', { closed: true, w: 1.05 });
-  push(earOutline(-1), 'ear|L', { closed: true, w: 0.8 });
+  push(earOutline(1), 'ear|R', { w: 1.1 });
+  push(earOutline(-1), 'ear|L', { w: 0.7, lvl: 1 }); // bei 200 Drohnen nur das nahe Ohr (sonst Knäuel am Kopf)
+  // Stirn: ein kurzer Bogen über dem Auge (freundlicher, wacher Blick), ab 280 Drohnen
+  {
+    const brow = spline([[0.556, 0.414], [0.54, 0.436], [0.515, 0.44], [0.498, 0.43]], 6).map(([x, y]) => { const q = toSkin([x, y, 0.06]); return [q[0], q[1], q[2] + 0.004]; });
+    push(brow, 'brow', { lvl: 1, w: 1.2 });
+  }
 
   // Läufe: Vorder- und Hinterkante (Stufe 0), Mitte (Stufe 1), nur außerhalb des Rumpfs
   A.legs.forEach((g, gi) => {
     const lf = legFields[gi];
     const sts = stations(axisOf(g.axis, 10), 0, 1.2);
-    // der abgewandte Lauf nur mit Vorder- und Hinterkante (sonst verdichten sich vier Läufe zu einem Knäuel)
-    for (const [th, lvl] of g.side === 'R' ? [[0, 0], [Math.PI / 2, 1], [Math.PI, 0]] : [[0, 0], [Math.PI, 0]]) {
+    // der nahe Lauf mit Vorder- und Hinterkante, der abgewandte nur mit einer Mittelbahn (gedämpft): sonst verdichten
+    // sich vier Läufe zu Gestrüpp, und die Silhouette bleibt die lauteste Linie
+    for (const th of g.side === 'R' ? [0, Math.PI] : [Math.PI / 2]) {
       const segs = traceLine(sts, lf, th, 0.2, (p) => trunk.field(p) > -0.002);
-      const tag = `${g.fore ? 'fore' : 'hind'}|${g.side}|${lvl ? 'in' : 'rim'}`;
-      for (const s of segs) push(s, tag, { lvl, w: g.side === 'R' ? 1 : 0.8 });
+      const tag = `${g.fore ? 'fore' : 'hind'}|${g.side}|rim`;
+      for (const s of segs) push(s, tag, { w: g.side === 'R' ? 1 : 0.75 });
     }
   });
   // Muskelkonturen (ab 280): Hinterkante des Oberarms bis zum Schulterblatt, Vorderkante der Keule bis in die Flanke;
@@ -459,7 +476,7 @@ function pose(t, live) {
   return {
     flex: g * 0.025 * Math.cos(2 * ph), bob: g * 0.012 * Math.cos(2 * ph - 0.6),
     neck: 0.04 * Math.sin(tilt) + g * 0.03 * Math.cos(2 * ph - 1.1),
-    head: { nod: g * 0.04 * Math.cos(2 * ph - 1.6) - 0.05 * Math.sin(tilt), tilt: 0.24 * Math.sin(tilt + 0.6), turn: 0.2 + 0.16 * Math.sin(tilt - 0.4) },
+    head: { nod: g * 0.04 * Math.cos(2 * ph - 1.6) - 0.05 * Math.sin(tilt) - 0.1 + 0.035 * hopAt(t), tilt: 0.24 * Math.sin(tilt + 0.6), turn: 0.2 + 0.16 * Math.sin(tilt - 0.4) },
     tail: { lift: 0.06 * Math.sin(tilt), wag: 0.27 * Math.sin(wag), wag2: 0.26 * Math.sin(wag - 0.7) },
     ear: g * 0.1 * Math.cos(2 * ph - 1.9) + 0.08 * Math.sin(tilt + 0.6),
     fR: fore(ph), fL: fore(ph + Math.PI), hR: hind(ph + Math.PI), hL: hind(ph),
@@ -509,7 +526,8 @@ export const hund = body(function* (n, stufe = '3D+') {
     const p = toBuild(q), tag = geometry.tags[j], [kind, side, role] = tag.split('|');
     let sk;
     if (kind === 'ear') sk = { bones: [B[`ear${side}`]], w: [1] };
-    else if (kind === 'eye' || kind === 'nose' || kind === 'lip' || kind === 'ball') sk = { bones: [B.head], w: [1] };
+    else if (kind === 'eye' || kind === 'nose' || kind === 'lip' || kind === 'brow') sk = { bones: [B.head], w: [1] };
+    else if (kind === 'ball') sk = { bones: [], w: [] };
     else sk = weights(prims, p);
     // Farbe
     const jit = (hash(j * 3.1 + 0.7) - 0.5) * 0.08;
@@ -518,7 +536,7 @@ export const hund = body(function* (n, stufe = '3D+') {
     else if (kind === 'collar') col = CRIMSON;
     else if (kind === 'tag') col = TAG_COL;
     else if (kind === 'nose') col = NOSE_COL;
-    else if (kind === 'ball') col = BALL_COL;
+    else if (kind === 'ball') col = side === 'seam' ? BALL_SEAM : BALL_COL;
     else if (kind === 'ear') col = mix(EAR_COL, FUR_DEEP, 0.3 + jit);
     else if (kind === 'fore' || kind === 'hind') {
       const paw = p[1] < -0.45;
@@ -536,7 +554,8 @@ export const hund = body(function* (n, stufe = '3D+') {
     else if (role === 'in') light = side === 'L' ? 0.34 : 0.48;
     else if (kind === 'fore' || kind === 'hind') light = side === 'L' ? 0.42 : 1;
     else if (kind === 'trunk' && side === 'in') light = 0.48;
-    else if (kind === 'ball') light = 0.95;
+    else if (kind === 'ball') light = side === 'seam' ? 0.62 : 1;
+    else if (kind === 'brow') light = 0.7;
     else if (kind === 'lip') light = 0.5;
     else if (kind === 'ear') light = side === 'L' ? 0.45 : 1;
     else if (kind === 'nose') light = 0.86;
@@ -550,6 +569,10 @@ export const hund = body(function* (n, stufe = '3D+') {
     if (t !== memoT) { memoT = t; M = boneMats(pose(t, live)); }
     const d = drones[j], x = d.p[0], y = d.p[1], z = d.p[2];
     let X = 0, Y = 0, Z = 0;
+    if (!d.bones.length) { // Ball: dreht sich um die Bildnormale (rollt nach vorn) und hüpft
+      const a = (t * TAU) / 5.5, c = Math.cos(a), s = Math.sin(a), dx = x - BALL.c[0], dy = y - BALL.c[1];
+      X = BALL.c[0] + dx * c - dy * s; Y = BALL.c[1] + dx * s + dy * c + HOP * hopAt(t); Z = z;
+    }
     for (let i = 0; i < d.bones.length; i++) {
       const [R, tr] = M[d.bones[i]], w = d.w[i];
       X += w * (R[0] * x + R[1] * y + R[2] * z + tr[0]);

@@ -58,7 +58,7 @@ Aufbau je Motiv und Drohnenzahl 2–6 ms (Median, Node, Rechner unter Last), ein
 |---|---|---|---|
 | Figur | Lebkuchenmann | dicker Keks aus Ellipsoiden und Röhren, Zuckerguss-Zickzack, Perlenknöpfe | rechter Arm winkt |
 | Figur | Schneemann | drei Globus-Kugeln, Zylinderhut, Karottennase ragt zum Publikum | lüftet den Hut |
-| Tier | Hund (Golden Retriever, Runde 7: `catalog-3d/hund.js` nach dem Rentier-Muster) | Modellierte Hülle (Brustkorb, Taille, Kruppe, Hals, Schädel mit Stop, Fang), Konturlinien statt Ovale, Schlappohren, vier Läufe mit Pfoten, gefederte Rute, Halsband, Nase als Ring, Lichtpunkt im Auge; ohne Ball | Trab an Ort und Stelle (Skelett, Linear Blend Skinning), Rute wedelt, Kopf neigt sich |
+| Tier | Hund (Golden Retriever, Runde 7: `catalog-3d/hund.js` nach dem Rentier-Muster) | Modellierte Hülle (Brustkorb, Taille, Kruppe, Hals, Schädel mit Stop, Fang), Konturlinien statt Ovale, Schlappohren, vier Läufe mit Pfoten, gefederte Rute, Halsband, Nase als Ring, Lichtpunkt im Auge, Stirnbogen; nahe Läufe zwei Bahnen, abgewandte eine gedämpfte; Tennisball vor den Vorderpfoten mit Breitenringen | Trab an Ort und Stelle (Skelett, Linear Blend Skinning), Rute wedelt, Kopf neigt sich und folgt dem hüpfenden, sich drehenden Ball |
 | Tier | Biene | Hinterleib mit Querschnitt-Reifen als Streifen, Vorder- und Hinterflügel schräg nach hinten | Flügelschlag, schwebt |
 | Tier | Friedenstaube | Körper, Kopf, gefiederte Flügel nach vorn und hinten in die Tiefe, Ölzweig | Flügelschlag um die Körperachse |
 | Tier | Marienkäfer | Kuppel mit Naht und Punkten, Kopf, Fühler, sechs Beine nach hinten | Beine im Dreifuß-Takt, Fühler tasten |

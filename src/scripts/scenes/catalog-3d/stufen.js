@@ -47,7 +47,7 @@ export const KLASSE_KATALOG = {
   lebkuchen: ['figur', 'Figur mit Armen und Beinen, winkt'],
   schneemann: ['figur', 'Figur aus drei Kugeln mit Hut, Armen und Nase, lüftet den Hut'],
   roboter: ['figur', 'Figur mit Greifarmen, Zangen und Rollen'],
-  hund: ['tier', 'Tier mit vier Läufen im Trab, Schlappohren und wedelnder Rute (Skelett mit Skinning, Runde 7)'],
+  hund: ['tier', 'Tier mit vier Läufen im Trab, Schlappohren, wedelnder Rute und hüpfendem Ball (Skelett mit Skinning, Runde 7)'],
   biene: ['tier', 'Tier mit vier Flügeln und Fühlern'],
   taube: ['tier', 'Tier mit Flügelschlag und Ölzweig'],
   marienkaefer: ['tier', 'Tier mit sechs Beinen im Laufrhythmus'],
