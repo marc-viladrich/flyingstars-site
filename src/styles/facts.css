@@ -12,7 +12,7 @@
 .sheet[data-columns]:not([data-columns="4"]) .cell:not(:nth-child(3n + 1)) { padding-left: var(--space-6); border-left: 1px solid var(--line); }
 .cell .k { color: var(--faint); display: flex; justify-content: space-between; }
 .cell .v { font: 500 clamp(1.625rem, 2.4vw, 2.125rem)/1.1 var(--display); letter-spacing: -0.02em; }
-.cell p { color: var(--muted); font-size: var(--text-control); max-width: 36ch; }
+.cell p { color: var(--muted); font-size: var(--text-control); } /* Runde 7: Zellbreite ist die Lesebreite */
 .eco-facts { margin: 0; }
 .fact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2-5) var(--space-8); align-items: end; padding: clamp(var(--space-6), 4vw, var(--space-11)) 0; }
 .fact + .fact { border-top: 1px solid var(--line); }
@@ -66,7 +66,7 @@
 .tempo-facts dt { color: var(--faint); }
 .tempo-facts dd { margin: 0; }
 .tempo-facts .v { font: 500 var(--text-2xl)/1.1 var(--display); letter-spacing: -0.02em; color: var(--head); }
-.tempo-facts .t { color: var(--muted); font-size: var(--text-sm); max-width: 32ch; }
+.tempo-facts .t { color: var(--muted); font-size: var(--text-sm); } /* Runde 7: Zellbreite ist die Lesebreite */
 @media (--timeline-stacked) {
   .tempo-facts > div + div { padding-left: 0; border-left: 0; }
 }

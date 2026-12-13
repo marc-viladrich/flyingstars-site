@@ -219,22 +219,23 @@ test('Preisversprechen: drei Zusagen symmetrisch unter der Überschrift', async 
   for (const align of await items.evaluateAll((els) => els.map((el) => getComputedStyle(el).textAlign))) expect(align).toBe('center');
   // Runde 3: „Bis zu 15 % Rabatt“ fett, ohne HTML aus dem Text
   await expect(items.nth(2).locator('strong')).toHaveText(/^15\s%\sRabatt$/);
-  await expect(items.nth(2)).toContainText('z. B. für Frühbucher oder Shows unter der Woche.');
+  expect((await items.nth(2).textContent())!.replace(/\u00ad/g, '').replace(/\s+/g, ' ')).toContain('z. B. für Frühbucher oder Shows unter der Woche.');
 });
 
-// Runde 3 (Marc, 13.12.2026): auf Laptop und Desktop bricht jede Zusage in genau zwei ausgewogene Zeilen
-for (const width of [1280, 1440]) for (const prefix of ['', '/en', '/nl']) test(`Preisversprechen: jede Zusage genau zwei Zeilen bei ${width} px${prefix}`, async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Desktop-Breiten');
+// Runde 7 (Marc, 13.12.2026): Lesebreite 28ch statt text-wrap: balance; die drei Zusagen sind gleich breit und keine läuft
+// über drei Zeilen (löst die Runde-3-Regel „genau zwei Zeilen“ ab, die mit 28ch für die Rabatt-Zusage nicht erreichbar ist)
+for (const width of [360, 701, 820, 1280, 1920]) for (const prefix of ['', '/en', '/nl']) test(`Preisversprechen: gleich breit, höchstens drei Zeilen bei ${width} px${prefix}`, async ({ page, isMobile }) => {
+  test.skip(isMobile, 'feste Breiten');
   await page.setViewportSize({ width, height: 900 });
   await page.goto(`${prefix}${pricing}`);
   await page.evaluate(() => document.fonts.ready);
-  const lines = await page.locator('.promise-sec .promise-list li > span').evaluateAll((els) => els.map((el) => {
-    const range = document.createRange(); range.selectNodeContents(el);
+  const items = await page.locator('.promise-sec .promise-list li').evaluateAll((els) => els.map((el) => {
+    const range = document.createRange(); range.selectNodeContents(el.querySelector('span')!);
     const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
-    const words = el.textContent!.trim().split(/\s+/), last = words.at(-1)!;
-    return { lines: tops.size, last };
+    return { lines: tops.size, w: el.getBoundingClientRect().width };
   }));
-  expect(lines.map((l) => l.lines), JSON.stringify(lines)).toEqual([2, 2, 2]);
+  for (const item of items) expect(item.lines, JSON.stringify(items)).toBeLessThanOrEqual(3);
+  expect(Math.max(...items.map((i) => i.w)) - Math.min(...items.map((i) => i.w)), JSON.stringify(items)).toBeLessThan(1);
 });
 
 test('Fragen zum Preis nennen die Anzahlung laut Fragebogen (40 %)', async ({ page }) => {

@@ -29,28 +29,31 @@ const H = level;
 </div>
 <style>
   /* Liste (Marc, 12.12.2026: „sieht so off-balance aus … voll den Linksdrall“): Gesichter, Überschrift und Knopf stehen
-     zentriert, also auch die Zusagen. Ab 40 em drei gleich breite Spalten, Icon über dem Text, beides mittig; eine feine
-     Linie trennt sie von der Überschrift. Darunter eine schmale zentrierte Spalte. Abstand zu Überschrift und Knopf trägt
-     das Raster des Kastens (.promise gap).
-     Runde 3 (13.12.2026): auf dem Desktop steht jede Zusage auf genau zwei ausgewogenen Zeilen. Dafür ist der Kasten mit
-     Liste breiter als der Text-Kasten (53,75 rem, global.css), mit etwas weniger Innenabstand, und jeder Text höchstens
-     20 rem breit: gemessen in DE/EN/NL (Chromium und WebKit) braucht die längste Zusage (DE, 539 px in einer Zeile) gut
-     19,3 rem für zwei Zeilen, die kürzeste (EN, 328 px) muss über 20 rem bleiben, sonst steht sie auf einer. Geprüft bei
-     1280 und 1440 px in tests/pricing.spec.ts. */
-  .promise.is-list { max-width: 72rem; padding-inline: calc(clamp(var(--space-6), 4vw, var(--space-12)) - var(--promise-border)); }
+     zentriert, also auch die Zusagen. Über 43,75 em (--mobile) drei gleich breite Spalten, Icon über dem Text, beides
+     mittig; eine feine Linie trennt sie von der Überschrift. Darunter eine schmale zentrierte Spalte. Abstand zu
+     Überschrift und Knopf trägt das Raster des Kastens (.promise gap).
+     Runde 7 (Marc, 13.12.2026, DevTools): Lesebreite statt Zeilenausgleich. Jede Zusage ist genau 28ch breit und steht
+     mittig in ihrer Spalte, damit die drei Blöcke gleich breit wirken; text-wrap: balance machte jede Zusage so schmal wie
+     ihr Text und damit die drei Blöcke ungleich. Kasten höchstens 64 rem, Liste ohne seitlichen Innenabstand. Spalten-
+     abstand erst ab --cta-gap (rund 820 px): darunter sind die Spalten schmaler als 28ch, ein Abstand würde die Zusagen nur
+     weiter auseinanderziehen. „Früh&shy;bucher“ trägt ein weiches Trennzeichen (ui.json), damit keine Zusage über drei Zeilen
+     läuft. */
+  .promise.is-list { max-width: 64rem; padding-inline: calc(clamp(var(--space-6), 4vw, var(--space-12)) - var(--promise-border)); }
   .promise-list {
-    list-style: none; margin: 0; padding: var(--space-5-5) 0 0; width: 100%; max-width: 68rem;
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) clamp(var(--space-5), 3vw, var(--space-8));
+    list-style: none; margin: 0; padding: var(--space-5-5) 0; width: 100%;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: var(--space-5) 0;
     border-top: 1px solid var(--line); text-align: center;
   }
-  .promise-list li { display: grid; justify-items: center; align-content: start; gap: var(--space-2-5); color: var(--text); font-size: var(--text-base); line-height: 1.45; text-wrap: balance; }
-  .promise-list li > span { max-inline-size: 20rem; }
+  @media (--cta-gap) { .promise-list { column-gap: var(--space-4); } }
+  .promise-list li { display: grid; justify-items: center; align-content: start; gap: var(--space-2-5); width: 28ch; max-width: 100%; color: var(--text); font-size: var(--text-base); line-height: 1.45; }
   .promise-list :global(.ico) { flex: none; }
   .promise-list strong { font-weight: 600; color: var(--head); white-space: nowrap; }
   /* Runde 4 (Marc, 13.12.2026): auf dem Handy stehen die Zusagen untereinander direkt unter der Überschrift, ohne die
-     Trennlinie (die gliedert nur die drei Spalten ab 40 em); Tablet und Desktop behalten sie */
-  @media (--compact) {
-    .promise-list { grid-template-columns: minmax(0, 1fr); max-width: 22rem; gap: var(--space-4-5); border-top: 0; padding-top: 0; }
+     Trennlinie (die gliedert nur die drei Spalten); Tablet und Desktop behalten sie. Runde 7: untereinander bis --mobile
+     (700 px) statt --compact, denn zwischen 641 und 700 px sind drei Spalten nur 185 px breit und die Rabatt-Zusage lief
+     auf vier Zeilen */
+  @media (--mobile) {
+    .promise-list { grid-template-columns: minmax(0, 1fr); max-width: 22rem; gap: var(--space-4-5); border-top: 0; padding: 0; }
     .promise-list li { gap: var(--space-2); }
   }
 </style>
