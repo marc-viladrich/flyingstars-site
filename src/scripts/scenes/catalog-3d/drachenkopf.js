@@ -9,6 +9,13 @@ import { t as message } from '../../../i18n/ui.mjs';
 // - weit zurückgeschwungene, sich in der Tiefe öffnende Hörner (Doppelkontur, ab 400 ein zweites Paar, ab 600 ein Spross);
 // - ein offenes Maul mit Fangzähnen oben und unten, der Kiefer bewegt sich wirklich;
 // - lange Barteln, die von der Nüster nach hinten wehen, eine Flammenmähne hinter dem Kopf und ein Zackenkamm im Nacken;
+// - und vor allem LESBARKEIT: Silhouette und Maul-V sind die lautesten Linien, Binnenlinien wenige und gedämpft.
+//   Abnahmekritik zur ersten Fassung dieser Runde: bei 300 zerfiel der Kopf in viele gleich laute Linien, das Maul-V und
+//   die Kopfsilhouette fehlten (die Lippenlinien endeten vor dem Mundwinkel), Hörner und Mähne nahmen dem Gesicht die
+//   Drohnen, die Bartel kringelte sich vor dem Gesicht, die Mähne war ein Strichbündel. Seither: Ober- und Unterlippe
+//   laufen in EINEN Mundwinkel, die Silhouette ist dichter besetzt (Abstandsfaktor m < 1) und heller, Binnenlinien erst ab
+//   400, eine Bartel der Publikumsseite hängt unter Kinn und Kiefer nach hinten, die Mähne sind 4–5 große geschlossene
+//   Flammenzungen, die als Ganzes wogen;
 // - Tiefe durch Schichtung: Mähne und zweites Hornpaar hinter dem Schädel, Barteln und nahe Kopfseite davor, die abgewandte
 //   Seite leiser.
 //
@@ -21,7 +28,7 @@ import { t as message } from '../../../i18n/ui.mjs';
 //    (wo Linien zusammenlaufen, behält die frühere ihre Punkte).
 // 3. Bewegung über ein Skelett Hals → Schädel → Kiefer mit weichen Gewichten (Linear Blend Skinning): der Kopf hebt sich
 //    beim Luftholen und der Hals biegt sich mit, der Kiefer öffnet sich zum Feuer, Mundwinkel und Kehle gehen weich mit.
-//    Barteln und Mähne wehen mit einer laufenden Welle quer zur Strähne.
+//    Bartel und Mähne wehen mit einer laufenden Welle quer zur Strähne; die Bartel geht nach außen zunehmend mit dem Kiefer.
 // 4. Die Flammenmähne sind die Drohnen des Feuers (wie bisher Mähne und Barteln): beim Feuerstoß fliegen sie als Strahl
 //    aus dem Maul, der sich zum Flammenkörper aufbläht (Feuer unverändert aus der vorigen Fassung, Marc gefällt es).
 //    Barteln, Hörner und Kamm bleiben am Kopf, er bleibt auch im Feuerakt ein ganzer Drache.
@@ -43,7 +50,7 @@ const rot2 = (p, a, c) => { const x = p[0] - c[0], y = p[1] - c[1], co = Math.co
 // Farben ohne nearWhite()-Konflikt (show-scenes.js: min > 190 und Spanne < 45 würde in die Paketfarbe getönt)
 const C = {
   top: [255, 196, 84], side: [255, 158, 46], low: [246, 112, 34], jaw: [240, 96, 30], horn: [250, 218, 146], hornTip: [255, 236, 176],
-  tooth: [255, 214, 118], eye: [80, 240, 232], eyeRing: [90, 226, 200], whisker: [255, 182, 70], crest: [255, 112, 36], crestTip: [236, 52, 40],
+  tooth: [255, 234, 182], eye: [200, 235, 255], eyeRing: [90, 226, 200], whisker: [255, 182, 70], crest: [255, 112, 36], crestTip: [236, 52, 40],
 };
 
 /** Catmull-Rom durch Stützpunkte (beliebige Dimension). */
@@ -79,7 +86,7 @@ function arc(pts) {
 const HINGE = [0.1, -0.1]; // Kiefergelenk (im Schädelrahmen)
 const ATLAS = [0.44, -0.16]; // Kopfgelenk auf dem Hals
 const NECK_BASE = [0.62, -0.92];
-const JAW_BIND = 0.3; // der Unterkiefer ist in der Bindepose leicht offen (so liegen Unterlippe und Zähne frei)
+const JAW_BIND = 0.4; // der Unterkiefer ist in der Bindepose leicht offen (so liegen Unterlippe und Zähne frei)
 
 function ell(c, r, rl = 0) {
   const cr = Math.cos(rl), sr = Math.sin(rl), mn = Math.min(r[0], r[1], r[2]), R = Math.max(r[0], r[1], r[2]);
@@ -177,6 +184,7 @@ const UPPER_AXIS = [[-0.95, 0.07], [-0.78, 0.065], [-0.5, 0.075], [-0.2, 0.1], [
 // Achse des Unterkiefers: Kinn → Kiefergelenk (in der Bindepose geöffnet)
 const JAW_AXIS = [[-0.8, -0.105], [-0.6, -0.1], [-0.3, -0.11], [-0.02, -0.12], [0.14, -0.12]].map((p) => jawOpen(p).slice(0, 2));
 const EYE = [-0.2, 0.175]; // Augenmitte im Profil (unter dem Brauenwulst)
+const MOUTH = [0.0, -0.1]; // Mundwinkel (Bindepose): hier treffen sich Ober- und Unterlippe
 
 /** Detailstufe nach Drohnen: 0 bis 399, 1 bis 599, 2 ab 600. */
 export const headLevel = (n) => (n >= 600 ? 2 : n >= 400 ? 1 : 0);
@@ -184,7 +192,9 @@ export const headLevel = (n) => (n >= 600 ? 2 : n >= 400 ? 1 : 0);
 // =====================================================================================================================
 // 2. Linien über der Hülle → Kandidaten (dicht), danach Poisson-Verteilung auf genau n Drohnen
 // =====================================================================================================================
-const SH = 0.01; // Kandidatenabstand auf den Linien
+// Kandidatenabstand auf den Linien je Detailstufe: grob genug für einen schnellen Aufbau, fein genug, dass der Abstand der
+// Drohnen nicht auf Vielfache davon einrastet (ab 600 Drohnen liegen sie dichter, also auch die Kandidaten)
+const SH_LV = [0.012, 0.011, 0.008];
 const lineCache = new Map();
 /**
  * Alle Linien einer Detailstufe in Bindepose. Jede Linie: { pts, tag, light, bone, m, rim, prio, meta }.
@@ -194,133 +204,138 @@ const lineCache = new Map();
 function lines(lv) {
   if (lineCache.has(lv)) return lineCache.get(lv);
   const A = anatomy(), L = [];
+  // m: Abstandsfaktor (unter 1 dichter = lauter). Rangfolge der Lautstärke: Silhouette und Maul-V, dann Auge, Braue,
+  // Zähne, Hörner, dann Mähne und Barteln, zuletzt die wenigen Binnenlinien (gedämpft und dünn besetzt).
   const push = (pts, tag, o = {}) => { if (pts.length > 1) L.push({ pts, tag, light: 1, bone: 'up', m: 1, prio: 5, ...o }); };
+  const RIM = { rim: true, prio: 2, m: 0.76 }, INNER = { light: 0.42, prio: 7, m: 1.35 };
   const eyes = [-1, 1].map((s) => onSurface(A.upper, [EYE[0], EYE[1], s * 0.2], 0.012));
-  const nearEye = (p) => eyes.some((e) => Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]) < 0.16);
-  const HORN_ROOT = [0.06, 0.31];
-  const nearHorn = (p) => Math.hypot(p[0] - HORN_ROOT[0], p[1] - HORN_ROOT[1]) < 0.1 && Math.abs(p[2]) > 0.05;
-
-  // --- Oberkopf und Hals: Längsbahnen. θ = 0 Rücken (Nasenrücken, Stirn, Nacken), ±θ Seiten, π Oberlippe und Kehle ---
-  const ust = withTip(axisOf(UPPER_AXIS, 10), 1.25);
-  const outsideJaw = (p) => A.jaw(p) > 0.012;
-  const back = (p) => p[0] > 0.3 && p[1] < 0.14; // Nacken: dort trägt der Zackenkamm die Rückenlinie
-  // Rücken (Silhouette) bis zum Hinterhaupt; Kehle und Oberlippe (Silhouette)
+  const nearEye = (p) => eyes.some((e) => Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]) < 0.17);
+  const ust = withTip(axisOf(UPPER_AXIS, 10), 1.25), jst = withTip(axisOf(JAW_AXIS, 10), 1.2);
+  const outsideJaw = (p) => A.jaw(p) > 0.012, outsideUpper = (p) => A.upper(p) > 0.012;
+  const back = (p) => p[0] > 0.3 && p[1] < 0.14; // Nacken: dort trägt der Kamm die Rückenlinie
   const short = (p) => p[1] > -0.72;
-  for (const s of traceLine(ust, A.upper, 0, (p) => !back(p))) push(s, 'kopf', { rim: true, prio: 2 });
-  for (const s of traceLine(ust, A.upper, Math.PI, (p) => outsideJaw(p) && short(p))) push(s, 'kopf', { rim: true, prio: 2, lip: true });
-  // Seitenbahnen beidseits: über Brauenwulst und Wange; die inneren enden vor der Nasenkuppe und lassen das Auge frei
-  const sideTh = lv >= 2 ? [0.9, 1.6, 2.3] : lv >= 1 ? [0.95, 1.85] : []; // bei 300 tragen Braue, Auge und Hörner die Tiefe
-  for (const k of [-1, 1]) for (const th of sideTh) {
-    const lower = th > 2;
-    for (const s of traceLine(ust, A.upper, k * th, (p) => p[0] > (lower ? -0.84 : -0.78) && p[1] > -0.3 && !nearEye(p) && !nearHorn(p) && outsideJaw(p))) push(s, 'kopf', { light: 0.45, prio: 6, side: k });
-  }
-  // Querbögen über den Nasenrücken (Schuppenkanten): lesen sich als Wölbung, ab 400
-  const crossAt = lv >= 2 ? [-0.66, -0.52, -0.38] : lv >= 1 ? [-0.6, -0.42] : [];
-  for (const x of crossAt) {
-    const st = ust.find((q) => !q.bend && q.o[0] > x), ring = [];
-    for (let a = -1.15; a <= 1.15001; a += 0.05) { const d = dirAt(st, a), h = rayHit(A.upper, st.o, d); if (h > 0) ring.push(add3(add3(st.o, d, h + 0.006), st.T, 0.03 * (1 - Math.cos(a)))); }
-    push(ring, 'schuppe', { light: 0.47, prio: 7 });
-  }
-  // Halsschuppen: zwei Bögen quer über den Hals (ab 600)
-  if (lv >= 2) for (const y of [-0.5, -0.76]) {
-    const st = ust.find((q) => !q.bend && q.o[1] < y), ring = [];
-    for (let a = 0.6; a <= 2.6; a += 0.05) for (const k of [1]) { const d = dirAt(st, k * a), h = rayHit(A.upper, st.o, d); if (h > 0) ring.push(add3(add3(st.o, d, h + 0.006), st.T, -0.04 * Math.sin(a))); }
-    push(ring, 'schuppe', { light: 0.45, prio: 7 });
-  }
+  /** Linie bis zum Mundwinkel verlängern: so treffen sich Ober- und Unterlippe in EINEM Punkt (das Maul-V). */
+  const toCorner = (seg) => { const e = seg[seg.length - 1]; return [...seg, ...spline([e, [lerp(e[0], MOUTH[0], 0.5), lerp(e[1], MOUTH[1], 0.5), 0], [MOUTH[0], MOUTH[1], 0]], 6).slice(1)]; };
+  const longest = (segs) => segs.reduce((a, b) => (b.length > a.length ? b : a), []);
 
-  // --- Zackenkamm im Nacken: die Rückenlinie hinter dem Schädel als Sägezahn, die Zacken neigen sich nach hinten ---
+  // --- Silhouette: Rücken von der Nase über Stirn und Schädel; Oberlippe und Unterlippe als Maul-V; Kinn, Kieferunterkante
+  //     und Kehle; Nacken als Kamm ---
+  for (const s of traceLine(ust, A.upper, 0, (p) => !back(p))) push(s, 'kopf', RIM);
+  push(toCorner(longest(traceLine(ust, A.upper, Math.PI, (p) => outsideJaw(p) && p[0] < -0.2))), 'kopf', { ...RIM, prio: 1, lip: true });
+  push(toCorner(longest(traceLine(jst, A.jaw, 0, (p) => outsideUpper(p) && p[0] < -0.2))), 'kiefer', { ...RIM, prio: 1, bone: 'jaw', lip: true });
+  push(longest(traceLine(jst, A.jaw, Math.PI, outsideUpper)), 'kiefer', { ...RIM, bone: 'jaw' });
+  for (const s of traceLine(ust, A.upper, Math.PI, (p) => outsideJaw(p) && p[0] > 0.12 && p[1] < -0.2 && short(p))) push(s, 'kopf', RIM); // Kehle
   {
-    const dorsal = traceLine(ust, A.upper, 0, (p) => back(p) && short(p)).flat(), ax = arc(dorsal), K = [5, 6, 7][lv], out = [];
+    const dorsal = traceLine(ust, A.upper, 0, (p) => back(p) && short(p)).flat(), ax = arc(dorsal), K = [3, 5, 6][lv], H = [0.06, 0.09, 0.1][lv], out = [];
     for (let i = 0; i <= 300; i++) {
       const u = i / 300, p = ax.at(u), q = ax.at(Math.min(1, u + 0.004)), r = ax.at(Math.max(0, u - 0.004));
-      const tx = q[0] - r[0], ty = q[1] - r[1], tl = Math.hypot(tx, ty) || 1, nx = ty / tl, ny = -tx / tl; // nach außen (vom Hals weg)
-      const f = (u * K) % 1, g = f < 0.72 ? f / 0.72 : (1 - f) / 0.28, h = 0.13 * (1 - 0.45 * u) * g ** 1.2;
+      const tx = q[0] - r[0], ty = q[1] - r[1], tl = Math.hypot(tx, ty) || 1, nx = ty / tl, ny = -tx / tl;
+      const f = (u * K) % 1, g = f < 0.72 ? f / 0.72 : (1 - f) / 0.28, h = H * (1 - 0.5 * u) * g ** 1.2;
       out.push([p[0] + nx * h + (tx / tl) * h * 0.35, p[1] + ny * h + (ty / tl) * h * 0.35, p[2]]);
     }
-    push(out, 'kamm', { rim: true, prio: 3, kamm: true });
+    push(out, 'kamm', { ...RIM, kamm: true, prio: 3 });
   }
 
-  // --- Unterkiefer: Unterlippe (oben), Seiten, Kinn und Unterkante (Silhouette) ---
-  const jst = withTip(axisOf(JAW_AXIS, 10), 1.2);
-  const outsideUpper = (p) => A.upper(p) > 0.012;
-  for (const s of traceLine(jst, A.jaw, Math.PI, outsideUpper)) push(s, 'kiefer', { bone: 'jaw', rim: true, prio: 2 });
-  for (const s of traceLine(jst, A.jaw, 0, (p) => outsideUpper(p) && p[0] < 0.02)) push(s, 'kiefer', { bone: 'jaw', light: 1, prio: 3, lip: true, rim: true });
-  if (lv >= 2) for (const k of [-1, 1]) for (const s of traceLine(jst, A.jaw, k * 1.55, (p) => outsideUpper(p) && p[0] > -0.66)) push(s, 'kiefer', { bone: 'jaw', light: 0.45, prio: 6, side: k });
-
-  // --- Auge: Lichtpunkt, darum der Mandelring; Brauenwulst als kräftige Kante, die nach hinten in eine Flamme ausläuft ---
+  // --- Auge (Lichtpunkt im Mandelring) unter dem wuchtigen Brauenwulst, Nüster ---
   for (const [i, e] of eyes.entries()) {
     const k = i ? 1 : -1;
     L.push({ pts: [e], tag: 'pupille', light: 1.4, bone: 'up', m: 0.7, prio: 0, spot: true, side: k });
-    const ring = Array.from({ length: 33 }, (_, j) => { const a = (j / 32) * TAU; return onSurface(A.upper, [EYE[0] + 0.12 * Math.cos(a), EYE[1] + 0.066 * Math.sin(a) * (1 - 0.35 * Math.cos(a)) - 0.008, k * 0.2], 0.008); });
-    push(ring, 'auge', { light: 1, prio: 1, m: 0.72, side: k, closed: true });
-    const brow = spline([[-0.44, 0.21], [-0.3, 0.31], [-0.12, 0.36], [0.06, 0.36], [0.2, 0.43], [0.3, 0.52]], 10).map(([x, y], j, a) => onSurface(A.upper, [x, y, k * (0.2 - 0.06 * (j / (a.length - 1)))], 0.012));
-    push(brow, 'braue', { prio: 1, side: k });
-    // Nüster: kleine Spirale auf der Nasenkuppe
-    const nos = Array.from({ length: 20 }, (_, j) => { const u = j / 19, a = 0.4 + u * 1.15 * TAU, r = 0.02 + 0.05 * u; return onSurface(A.upper, [-0.92 + Math.cos(a) * r, 0.11 + Math.sin(a) * r * 0.8, k * 0.12], 0.006); });
-    push(nos, 'nuester', { light: 0.85, prio: 1, m: 0.8, side: k });
+    const ring = Array.from({ length: 37 }, (_, j) => { const a = (j / 36) * TAU; return onSurface(A.upper, [EYE[0] + 0.13 * Math.cos(a), EYE[1] + 0.072 * Math.sin(a) * (1 - 0.35 * Math.cos(a)) + 0.02 * Math.cos(a) - 0.006, k * 0.2], 0.008); });
+    push(ring, 'auge', { light: 1, prio: 1, m: 0.7, side: k, closed: true });
+    const brow = spline([[-0.44, 0.19], [-0.32, 0.27], [-0.16, 0.31], [-0.01, 0.31], [0.12, 0.36], [0.2, 0.43]], 10).map(([x, y], j, a) => onSurface(A.upper, [x, y, k * (0.2 - 0.05 * (j / (a.length - 1)))], 0.014));
+    push(brow, 'braue', { prio: 1, m: 0.72, side: k, light: 1.1 });
+    const nos = Array.from({ length: 18 }, (_, j) => { const u = j / 17, a = 0.4 + u * 1.1 * TAU, r = 0.022 + 0.045 * u; return onSurface(A.upper, [-0.9 + Math.cos(a) * r, 0.12 + Math.sin(a) * r * 0.8, k * 0.12], 0.006); });
+    push(nos, 'nuester', { light: 0.85, prio: 1, m: 0.85, side: k });
   }
 
-  // --- Zähne: Fangzähne an Ober- und Unterlippe (V-Form), die Eckzähne lang ---
-  const upTeeth = lv >= 2 ? [[-0.8, 0.14], [-0.62, 0.075], [-0.46, 0.065], [-0.3, 0.055]] : lv >= 1 ? [[-0.8, 0.14], [-0.58, 0.075], [-0.38, 0.06]] : [[-0.8, 0.14], [-0.52, 0.075]];
-  const loTeeth = lv >= 1 ? [[-0.7, 0.11], [-0.52, 0.065], [-0.36, 0.055]] : [[-0.66, 0.11]];
+  // --- Fangzähne: groß, oben vorn der lange Eckzahn, unten einer; mehr Drohnen bringen weitere ---
+  const upTeeth = [[[-0.8, 0.16], [-0.52, 0.09]], [[-0.8, 0.17], [-0.58, 0.1], [-0.38, 0.075]], [[-0.8, 0.17], [-0.58, 0.1], [-0.38, 0.075]]][lv];
+  const loTeeth = [[[-0.64, 0.12]], [[-0.66, 0.13], [-0.44, 0.08]], [[-0.66, 0.13], [-0.44, 0.08]]][lv];
   for (const k of [-1, 1]) {
     for (const [x, h] of upTeeth) {
-      const st = ust.find((q) => !q.bend && q.o[0] > x), d = dirAt(st, k * 2.75), b = add3(st.o, d, rayHit(A.upper, st.o, d));
-      push([[b[0] - 0.03, b[1], b[2]], [b[0] + 0.006, b[1] - h, b[2] * 0.92], [b[0] + 0.03, b[1], b[2]]], 'zahn', { light: 1, prio: 1, m: 0.78 });
+      const st = ust.find((q) => !q.bend && q.o[0] > x), d = dirAt(st, k * 2.75), b = add3(st.o, d, rayHit(A.upper, st.o, d)), w = 0.026 + 0.06 * h;
+      push([[b[0] - w, b[1], b[2]], [b[0] + 0.008, b[1] - h, b[2] * 0.92], [b[0] + w, b[1], b[2]]], 'zahn', { light: 1, prio: 1, m: 0.8 });
     }
     for (const [x, h] of loTeeth) {
-      const st = jst.find((q) => !q.bend && q.o[0] > x), d = dirAt(st, k * 0.45), b = add3(st.o, d, rayHit(A.jaw, st.o, d)), up = st.N;
-      push([[b[0] - 0.028 * st.T[0], b[1] - 0.028 * st.T[1], b[2]], [b[0] + up[0] * h, b[1] + up[1] * h, b[2] * 0.92], [b[0] + 0.028 * st.T[0], b[1] + 0.028 * st.T[1], b[2]]], 'kieferzahn', { bone: 'jaw', light: 1, prio: 1, m: 0.78 });
+      const st = jst.find((q) => !q.bend && q.o[0] > x), d = dirAt(st, k * 0.45), b = add3(st.o, d, rayHit(A.jaw, st.o, d)), up = st.N, w = 0.024 + 0.06 * h;
+      push([[b[0] - w * st.T[0], b[1] - w * st.T[1], b[2]], [b[0] + up[0] * h, b[1] + up[1] * h, b[2] * 0.92], [b[0] + w * st.T[0], b[1] + w * st.T[1], b[2]]], 'kieferzahn', { bone: 'jaw', light: 1, prio: 1, m: 0.8 });
     }
   }
 
-  // --- Hörner als Doppelkontur: weit zurück, in der Tiefe auseinander; ab 400 ein zweites Paar, ab 600 ein Spross ---
-  const twin = (chain, tag, o = {}) => {
+  // --- Hörner: je eine geschlossene, kräftige Kontur (Doppelkante, an der Spitze verbunden), in der Tiefe auseinander;
+  //     ab 400 ein kurzes zweites Paar, ab 600 ein Spross ---
+  const horn = (chain, o = {}) => {
     const ch = spline(chain, 12), ed = [[], []];
     ch.forEach((q, i) => {
       const a = ch[Math.max(0, i - 1)], b = ch[Math.min(ch.length - 1, i + 1)], t = norm(sub(b, a)); let n1 = cross(t, [0, 0, 1]); if (len(n1) < 1e-6) n1 = [1, 0, 0]; n1 = norm(n1);
-      [1, -1].forEach((e, k) => { if (k === 1 && q[3] < 0.008) return; const p = [q[0] + n1[0] * q[3] * e, q[1] + n1[1] * q[3] * e, q[2] + n1[2] * q[3] * e]; if (A.upper(p) > 0.015) ed[k].push(p); });
+      [1, -1].forEach((e, k) => { const p = [q[0] + n1[0] * q[3] * e, q[1] + n1[1] * q[3] * e, q[2] + n1[2] * q[3] * e]; if (A.upper(p) > 0.015) ed[k].push(p); });
     });
-    ed.forEach((e, k) => push(e, tag, { light: k ? 0.8 : 1, prio: 3, rim: !k, ...o }));
+    push([...ed[0], ...ed[1].reverse()], 'horn', { light: 1, prio: 3, m: 0.95, rim: true, ...o });
   };
   for (const s of [-1, 1]) {
-    twin([[0.02, 0.3, s * 0.12, 0.062], [0.24, 0.46, s * 0.21, 0.054], [0.52, 0.6, s * 0.32, 0.042], [0.8, 0.7, s * 0.42, 0.03], [1.0, 0.82, s * 0.49, 0.017], [1.08, 0.98, s * 0.53, 0.004]], 'horn', { side: s });
-    if (lv >= 1) twin([[0.3, 0.24, s * 0.19, 0.04], [0.52, 0.32, s * 0.27, 0.033], [0.74, 0.34, s * 0.34, 0.022], [0.9, 0.42, s * 0.38, 0.004]], 'horn', { side: s, light: 0.75 });
-    if (lv >= 2) twin([[0.58, 0.62, s * 0.33, 0.022], [0.66, 0.78, s * 0.36, 0.014], [0.64, 0.92, s * 0.37, 0.003]], 'horn', { side: s });
-    // Wangenstacheln (ab 400): drei Klingen vom Kieferwinkel nach hinten
-    if (lv >= 1) for (const [a, l] of [[0.35, 0.3], [-0.05, 0.36], [-0.45, 0.28]]) {
-      const r = onSurface(A.upper, [0.26, -0.04, s * 0.2], -0.01), tip = [r[0] + l * Math.cos(a), r[1] + l * Math.sin(a), r[2] + s * 0.1];
-      push(spline([[r[0], r[1] + 0.03, r[2]], [lerp(r[0], tip[0], 0.55), lerp(r[1], tip[1], 0.55) + 0.02, lerp(r[2], tip[2], 0.5)], tip, [lerp(r[0], tip[0], 0.5), lerp(r[1], tip[1], 0.5) - 0.025, lerp(r[2], tip[2], 0.5)], [r[0] + 0.02, r[1] - 0.03, r[2]]], 8).filter((p) => A.upper(p) > 0.01), 'stachel', { light: 0.9, prio: 4, side: s });
+    horn([[0.0, 0.3, s * 0.12, 0.075], [0.2, 0.46, s * 0.2, 0.064], [0.44, 0.6, s * 0.3, 0.05], [0.68, 0.7, s * 0.39, 0.034], [0.86, 0.8, s * 0.45, 0.018], [0.96, 0.95, s * 0.49, 0.002]], { side: s });
+    if (lv >= 1) horn([[0.3, 0.24, s * 0.19, 0.045], [0.5, 0.31, s * 0.26, 0.034], [0.7, 0.33, s * 0.32, 0.02], [0.84, 0.41, s * 0.36, 0.002]], { side: s, light: 0.7, rim: false });
+    if (lv >= 2) horn([[0.5, 0.6, s * 0.31, 0.024], [0.58, 0.74, s * 0.34, 0.014], [0.56, 0.86, s * 0.35, 0.002]], { side: s, light: 0.85, rim: false });
+  }
+
+  // --- wenige, gedämpfte Binnenlinien (erst ab 400): die Wangenkante vom Auge zum Kieferwinkel, ab 600 die Seite des
+  //     Nasenrückens, zwei Schuppenbögen und die Wangenstacheln ---
+  if (lv >= 1) for (const k of [-1, 1]) {
+    for (const s of traceLine(ust, A.upper, k * 2.0, (p) => p[0] > -0.62 && p[0] < 0.34 && !nearEye(p) && outsideJaw(p))) push(s, 'kopf', { ...INNER, side: k });
+    if (lv >= 2) for (const s of traceLine(ust, A.upper, k * 0.95, (p) => p[0] > -0.82 && p[0] < -0.4 && !nearEye(p))) push(s, 'kopf', { ...INNER, side: k });
+  }
+  if (lv >= 2) {
+    for (const x of [-0.66, -0.5]) {
+      const st = ust.find((q) => !q.bend && q.o[0] > x), ring = [];
+      for (let a = -1.1; a <= 1.10001; a += 0.05) { const d = dirAt(st, a), h = rayHit(A.upper, st.o, d); if (h > 0) ring.push(add3(add3(st.o, d, h + 0.006), st.T, 0.03 * (1 - Math.cos(a)))); }
+      push(ring, 'schuppe', { ...INNER, light: 0.4 });
+    }
+    for (const s of [-1, 1]) for (const [a, l] of [[0.25, 0.26], [-0.2, 0.3]]) {
+      const r = onSurface(A.upper, [0.24, -0.06, s * 0.2], -0.01), tip = [r[0] + l * Math.cos(a), r[1] + l * Math.sin(a), r[2] + s * 0.08];
+      push(spline([[r[0], r[1] + 0.03, r[2]], [lerp(r[0], tip[0], 0.55), lerp(r[1], tip[1], 0.55) + 0.02, lerp(r[2], tip[2], 0.5)], tip, [lerp(r[0], tip[0], 0.5), lerp(r[1], tip[1], 0.5) - 0.022, lerp(r[2], tip[2], 0.5)], [r[0] + 0.02, r[1] - 0.03, r[2]]], 8).filter((p) => A.upper(p) > 0.01), 'stachel', { light: 0.75, prio: 6, m: 1.2, side: s });
     }
   }
 
-  // --- Barteln: von der Nüster in langem Schwung unter Wange und Kiefer nach hinten, sie wehen ---
-  const BL = [0.82, 0.88, 0.94][lv];
-  [-1, 1].forEach((k, wi) => {
-    const ctrl = [[-0.93, 0.13, 0.11], [-1.07, 0.2, 0.17], [-1.17, 0.34, 0.23], [-1.15, 0.52, 0.28], [-1.03, 0.64, 0.32], [-0.9, 0.66, 0.34], [-0.84, 0.58, 0.35], [-0.9, 0.53, 0.35]].map(([x, y, z], i) => [-0.93 + (x + 0.93) * (i ? BL : 1), 0.13 + (y - 0.13) * (i ? BL : 1), k * z]);
-    push(spline(ctrl, 10), 'barteln', { light: 0.9, prio: 4, wave: wi, sway: true, bone: 'skull', noFade: true });
+  // --- Barteln: von der Oberlippe ein kurzes Stück nach unten, dann in langem Schwung unter Kinn und Kiefer nach hinten.
+  //     Sie wehen, und weil sie unter dem Kiefer hängen, gehen sie beim Öffnen des Mauls nach außen hin mit dem Kiefer ---
+  const BL = [0.86, 0.94, 1.0][lv];
+  // nur die Bartel der Publikumsseite: die ferne läge hinter dem Kiefer und verdoppelte die Kinnpartie (Kontaktbogen R7)
+  [1].forEach((k, wi) => {
+    const R0 = [-0.92, 0.0];
+    const ctrl = [[-0.92, 0.0, 0.1], [-1.01, -0.15, 0.14], [-1.0, -0.38, 0.18], [-0.87, -0.6, 0.22], [-0.66, -0.76, 0.26], [-0.42, -0.85, 0.29], [-0.2, -0.88, 0.31]]
+      .map(([x, y, z], i) => [R0[0] + (x - R0[0]) * (i ? BL : 1), R0[1] + (y - R0[1]) * (i ? BL : 1), k * z]);
+    push(spline(ctrl, 10), 'barteln', { light: 0.62, prio: 4, m: 0.9, wave: wi, sway: true, bone: 'bartel', noFade: true });
   });
-  if (lv >= 1) { const z = (x, y) => jawOpen([x, y, 0]); const T = [z(-0.05, -0.06), z(-0.3, -0.05), z(-0.52, -0.02), z(-0.66, 0.03)]; push(spline(T.map((p) => [p[0], p[1], 0]), 8), 'zunge', { bone: 'jaw', light: 0.8, prio: 4 }); for (const k of [-1, 1]) push([[T[3][0], T[3][1], 0], [T[3][0] - 0.08, T[3][1] + 0.05, k * 0.035]], 'zunge', { bone: 'jaw', light: 0.8, prio: 4 }); }
-  // Kinnbart (ab 400): zwei kurze Flammen unter dem Kinn, gehen mit dem Kiefer
-  if (lv >= 2) [-1, 1].forEach((k, wi) => { const c = jawOpen([-0.74, -0.17, 0]); push(spline([[c[0], c[1], k * 0.03], [c[0] - 0.03, c[1] - 0.12, k * 0.05], [c[0] + 0.04, c[1] - 0.24, k * 0.06], [c[0] - 0.02, c[1] - 0.34, k * 0.06]], 8), 'bart', { bone: 'jaw', light: 0.85, prio: 4, wave: 10 + wi, sway: true }); });
+  if (lv >= 1) { const z = (x, y) => jawOpen([x, y, 0]); const T = [z(-0.05, -0.06), z(-0.3, -0.05), z(-0.52, -0.02), z(-0.66, 0.03)]; push(spline(T.map((p) => [p[0], p[1], 0]), 8), 'zunge', { bone: 'jaw', light: 0.75, prio: 5, m: 1.1 }); for (const k of [-1, 1]) push([[T[3][0], T[3][1], 0], [T[3][0] - 0.08, T[3][1] + 0.05, k * 0.035]], 'zunge', { bone: 'jaw', light: 0.75, prio: 5, m: 1.1 }); }
+  if (lv >= 2) [-1, 1].forEach((k, wi) => { const c = jawOpen([-0.74, -0.17, 0]); push(spline([[c[0], c[1], k * 0.03], [c[0] - 0.02, c[1] - 0.1, k * 0.05], [c[0] + 0.04, c[1] - 0.2, k * 0.06], [c[0] + 0.0, c[1] - 0.28, k * 0.06]], 8), 'bart', { bone: 'jaw', light: 0.75, prio: 6, m: 1.1, wave: 10 + wi, sway: true }); });
 
-  // --- Flammenmähne (die Feuerdrohnen): Klingen vom Hinterkopf und Nacken nach hinten, abwechselnd zu beiden Seiten ---
-  const KM = [5, 6, 7][lv];
+  // --- Flammenmähne (die Feuerdrohnen): wenige GROSSE Flammenzungen vom Hinterkopf und Nacken nach hinten, jede eine
+  //     geschlossene Kontur (breiter Ansatz, S-Schwung, eingerollte Spitze), abwechselnd leicht zu beiden Seiten ---
+  const KM = [4, 5, 5][lv];
   for (let i = 0; i < KM; i++) {
     const u0 = i / (KM - 1), s = i % 2 ? 1 : -1;
-    const rp = arc(spline([[0.44, 0.17], [0.53, -0.02], [0.59, -0.24], [0.62, -0.44], [0.64, -0.6]], 8)).at(u0);
-    const root = onSurface(A.upper, [rp[0], rp[1], s * 0.12], -0.02), ang = lerp(0.62, -0.42, u0), Lm = lerp(0.82, 0.6, u0) * [1, 1.06, 1.16][lv];
-    const c = [0, 0.3, 0.62, 1].map((t) => [root[0] + Lm * t * Math.cos(ang) - 0.12 * Math.sin(TAU * t * 0.8) * Math.sin(ang), root[1] + Lm * t * Math.sin(ang) + 0.12 * Math.sin(TAU * t * 0.8) * Math.cos(ang) + 0.08 * t * t, root[2] + s * 0.36 * t]);
-    const mid = arc(spline(c, 12));
-    for (const e of [-1, 1]) {
+    const rp = arc(spline([[0.47, 0.1], [0.54, -0.08], [0.59, -0.28], [0.61, -0.5]], 8)).at(u0);
+    // Zungen derselben Seite staffeln sich in die Tiefe (beim Kopfheben liefen sie sonst zusammen)
+    const zl = 0.04 * (i >> 1), root = onSurface(A.upper, [rp[0], rp[1], s * (0.1 + zl)], -0.03), ang = lerp(0.02, -0.95, u0), Lm = lerp(0.84, 0.62, u0) * [1, 1.05, 1.14][lv], W = lerp(0.14, 0.11, u0) * [1, 1, 1.12][lv];
+    const ca = Math.cos(ang), sa = Math.sin(ang), curl = i % 2 ? 1 : -1;
+    const mid = (t) => {
+      const sw = 0.07 * Math.sin(TAU * t * 0.8) + 0.07 * curl * smooth((t - 0.62) / 0.38) ** 2;
+      return [root[0] + Lm * t * ca - sw * sa, root[1] + Lm * t * sa + sw * ca - 0.05 * t * t, root[2] + s * (0.16 + zl) * t];
+    };
+    const edge = (e) => {
       const pts = [];
-      for (let j = 0; j <= 60; j++) {
-        const t = 0.1 + 0.9 * (j / 60), p = mid.at(t), q = mid.at(Math.min(1, t + 0.01)), r = mid.at(Math.max(0, t - 0.01)), tx = q[0] - r[0], ty = q[1] - r[1], tl = Math.hypot(tx, ty) || 1, w = 0.07 * Math.sin(Math.PI * (0.12 + 0.88 * t)) ** 0.9;
-        const pp = [p[0] - (ty / tl) * w * e, p[1] + (tx / tl) * w * e, p[2]];
+      for (let j = 0; j <= 48; j++) {
+        const t = 0.06 + 0.94 * (j / 48), p = mid(t), q = mid(Math.min(1, t + 0.01)), r = mid(Math.max(0, t - 0.01)), tx = q[0] - r[0], ty = q[1] - r[1], tl = Math.hypot(tx, ty) || 1;
+        const w = W * Math.sin(Math.PI * (0.18 + 0.82 * t)) ** 0.8, pp = [p[0] - (ty / tl) * w * e, p[1] + (tx / tl) * w * e, p[2]];
         if (A.upper(pp) > 0.01) pts.push(pp);
       }
-      push(pts, 'maehne', { light: 0.95, prio: 8, wave: 20 + i, sway: true, fire: true, root, mane: { u0, s } });
-    }
+      return pts;
+    };
+    // half: ab diesem Punkt läuft die Kontur zurück; die Welle muss dort dieselbe Richtung behalten (sonst wogen die
+    // beiden Kanten gegeneinander und stoßen an der Spitze zusammen)
+    // Die Zunge wogt als Ganzes quer zu ihrer Achse (eine Richtung für alle ihre Punkte: Vorder- und Rückkante und die
+    // eingerollte Spitze bleiben beieinander); benachbarte Zungen wogen fast im Gleichtakt, wie eine Flamme
+    push([...edge(1), ...edge(-1).reverse()], 'maehne', { light: 0.95, prio: 8, m: lv >= 2 ? 0.9 : 0.95, wave: 20 + 0.12 * i, sway: true, fire: true, root, mane: { u0, s }, waveN: [-sa, ca] });
   }
   lineCache.set(lv, L);
   return L;
@@ -359,13 +374,20 @@ function poissonRun(S, d) {
   }
   return count;
 }
-function distribute(cands, k) {
+function distribute(cands, k, SH) {
   // Startbereich aus der Gesamtlänge: bei gleichmäßigem Abstand d liegen etwa (Länge / d) Drohnen auf den Linien
-  const S = prepare(cands), d0 = (cands.length * SH) / k;
-  let lo = 0.4 * d0, hi = 1.6 * d0;
-  if (poissonRun(S, lo) < k) lo = 0.002;
-  for (let it = 0; it < 22 && hi - lo > 2e-4; it++) { const mid = (lo + hi) / 2; if (poissonRun(S, mid) >= k) lo = mid; else hi = mid; }
-  let kept = Array.from(S.kept.subarray(0, poissonRun(S, lo)));
+  // Suche des Abstands: die Zahl der Drohnen fällt etwa wie 1/d, also Sekantenschritte statt reiner Bisektion; fertig,
+  // sobald höchstens 1 % zu viele übrig bleiben (die nimmt der Ausgleich unten gleichmäßig aus den Binnenbahnen)
+  const S = prepare(cands), tol = Math.max(2, Math.round(0.01 * k));
+  let lo = 0.002, hi = 1.6 * ((cands.length * SH) / k), d = 0.8 * ((cands.length * SH) / k), loCount = -1;
+  for (let it = 0; it < 24 && hi - lo > 2e-5; it++) {
+    const c = poissonRun(S, d);
+    if (c >= k) { lo = d; loCount = c; if (c <= k + tol) break; } else hi = d;
+    const g = d * (c / k);
+    d = g > lo && g < hi ? g : (lo + hi) / 2;
+  }
+  if (loCount < 0 || poissonRun(S, lo) !== loCount) loCount = poissonRun(S, lo);
+  let kept = Array.from(S.kept.subarray(0, loCount));
   if (kept.length > k) { // Überzählige gleichmäßig aus den Binnenbahnen nehmen
     const soft = kept.filter((i) => cands[i].soft), pool = soft.length >= kept.length - k ? soft : kept, e = kept.length - k, drop = new Set();
     for (let q = 0; q < e; q++) drop.add(pool[Math.floor(((q + 0.5) * pool.length) / e)]);
@@ -386,25 +408,26 @@ const modelCache = new Map();
 /** Kopf und Feuerdrohnen mit genau n Drohnen; die Feuerdrohnen (Mähne) stehen am Ende. */
 export function headModel(n) {
   if (modelCache.has(n)) return modelCache.get(n);
-  const lv = headLevel(n), Ls = lines(lv), cands = [];
+  const lv = headLevel(n), Ls = lines(lv), cands = [], SH = SH_LV[lv];
   Ls.forEach((l, li) => {
     if (l.spot) { cands.push({ p: l.pts[0], li, u: 0, m: l.m, prio: l.prio }); return; }
     const P = l.closed ? [...l.pts, l.pts[0]] : l.pts, ax = arc(P), cnt = Math.max(1, Math.ceil(ax.L / SH));
     for (let i = 0; i <= cnt; i++) { if (l.closed && i === cnt) break; const u = i / cnt; cands.push({ p: ax.at(u), li, u, m: l.m, prio: l.prio, soft: !l.rim && l.prio >= 6 && !l.fire }); }
   });
   cands.sort((a, b) => a.prio - b.prio || a.li - b.li || a.u - b.u);
-  const kept = distribute(cands, n).map((i) => cands[i]);
+  const kept = distribute(cands, n, SH).map((i) => cands[i]);
   while (kept.length < n) kept.push(kept[kept.length % kept.length]); // (tritt nicht auf; Sicherung für Extremwerte)
   kept.sort((a, b) => (Ls[a.li].fire ? 1 : 0) - (Ls[b.li].fire ? 1 : 0) || a.li - b.li || a.u - b.u);
   const B = kept.findIndex((c) => Ls[c.li].fire);
   const pts = kept.map((c) => c.p), tags = kept.map((c) => Ls[c.li].tag);
   const info = kept.map((c) => {
     const l = Ls[c.li], p = c.p;
-    const w = l.bone === 'jaw' ? jawW(p) : 0, s = l.bone === 'skull' || l.bone === 'jaw' ? 1 : skullW(l.fire ? l.root : p);
+    // Barteln: am Ansatz Schädel, nach außen zunehmend Kiefer (sie hängen unter dem Kiefer und gehen beim Öffnen mit)
+    const w = l.bone === 'jaw' ? jawW(p) : l.bone === 'bartel' ? 0.85 * smooth((c.u - 0.12) / 0.5) : 0, s = l.bone === 'up' ? skullW(l.fire ? l.root : p) : 1;
     let wave = null;
     if (l.sway) { // Normale quer zur Strähne in der Bildebene
       const P = l.pts, i = Math.min(P.length - 2, Math.max(0, Math.round(c.u * (P.length - 1)))), dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], dl = Math.hypot(dx, dy) || 1;
-      wave = { s: l.wave, u: l.fire ? smooth(c.u < 0.5 ? c.u * 2 : 2 - c.u * 2) * 0.4 + Math.hypot(p[0] - l.root[0], p[1] - l.root[1]) * 1.2 : c.u, nx: -dy / dl, ny: dx / dl };
+      wave = { s: l.wave, u: c.u, nx: l.waveN ? l.waveN[0] : -dy / dl, ny: l.waveN ? l.waveN[1] : dx / dl };
       if (l.fire) wave.u = clamp01(Math.hypot(p[0] - l.root[0], p[1] - l.root[1], p[2] - l.root[2]) / 0.8);
     }
     return { light: l.light, noFade: !!l.noFade, rim: !!l.rim, jaw: w, skull: s, wave, side: l.side ?? Math.sign(p[2]), tag: l.tag, kamm: l.kamm ? c.u : null };
@@ -447,7 +470,7 @@ function headPose(model, j, t, ya, bn, amp, out) {
   return placeHead(out, ya);
 }
 /** Die abgewandte Kopfseite leuchtet schwächer (Tiefe als Licht), das ferne Auge fast aus. */
-const nearK = (q, ya) => { const z = q.side * Math.cos(ya); const k = smooth((z + 0.35) / 0.7); return q.tag === 'auge' || q.tag === 'pupille' ? 0.2 + 0.8 * k : 0.6 + 0.4 * k; };
+const nearK = (q, ya) => { const z = q.side * Math.cos(ya); const k = smooth((z + 0.35) / 0.7); return q.tag === 'auge' || q.tag === 'pupille' ? 0.12 + 0.88 * k : q.tag === 'braue' || q.tag === 'nuester' ? 0.18 + 0.82 * k : 0.6 + 0.4 * k; };
 const neckFade = (p) => 0.3 + 0.7 * smooth((p[1] + 0.95) / 0.4);
 
 function colourOf(model, j) {
@@ -455,18 +478,19 @@ function colourOf(model, j) {
   switch (tag) {
     case 'pupille': return C.eye;
     case 'auge': return C.eyeRing;
-    case 'braue': return mix(C.top, C.side, 0.2);
+    case 'braue': return C.hornTip;
     case 'zahn': case 'kieferzahn': return C.tooth;
     case 'horn': return mix(C.horn, C.hornTip, smooth((p[0] - 0.4) / 0.8));
     case 'stachel': return mix(C.side, C.crest, 0.5);
     case 'kamm': return mix(C.crest, C.crestTip, smooth(((q.kamm * [5, 6, 7][model.lv]) % 1) * 1.4 - 0.2) * 0.8);
     case 'barteln': case 'bart': return mix(C.whisker, C.low, 0.35 * (q.wave?.u ?? 0));
     case 'maehne': return mix(ORANGE, RED, 0.2 + 0.55 * (q.wave?.u ?? 0));
-    case 'kiefer': return mix(C.side, C.jaw, 0.6);
+    case 'kiefer': return q.rim ? mix(C.top, C.side, 0.55) : mix(C.side, C.jaw, 0.6);
     case 'nuester': return C.top;
     case 'zunge': return [236, 54, 44];
     case 'schuppe': return mix(C.top, C.side, 0.4);
-    default: { // Kopf und Hals: oben goldener, zur Seite und nach unten wärmer
+    default: { // Kopf und Hals: die Silhouette hell golden, Binnenlinien wärmer und dunkler
+      if (q.rim) return mix(C.top, C.horn, 0.35 * clamp01((p[1] + 0.1) / 0.3));
       const up = clamp01(0.5 + 0.5 * (p[1] - 0.02) / 0.25) * (p[0] < 0.35 ? 1 : 0.6);
       return mix(C.low, C.top, 0.2 + 0.8 * up * (1 - 0.4 * Math.abs(p[2]) / 0.3));
     }
@@ -503,7 +527,7 @@ function fireModel(F, lv, ya, bn) {
 const fireColour = (u) => (u < 0.25 ? mix(WARM, GOLD, u / 0.25) : u < 0.6 ? mix(GOLD, ORANGE, (u - 0.25) / 0.35) : mix(ORANGE, RED, (u - 0.6) / 0.4));
 
 // Haltungen wie bisher: Dreiviertelansicht, Drehung zum Publikum, zum Feuer zurück ins Halbprofil
-const YAW0 = 0.5, YAW1 = 0.92, YAW2 = 0.55, YAW3 = 0.38, JAW0 = 0.3, JAW1 = 0.68, LIFT = 0.16, TURN = 3.4, INHALE = 2.4;
+const YAW0 = 0.5, YAW1 = 0.92, YAW2 = 0.55, YAW3 = 0.38, JAW0 = 0.4, JAW1 = 0.74, LIFT = 0.16, TURN = 3.4, INHALE = 2.4;
 
 export function dragonHead(n) {
   const model = headModel(n), { B, F, lv } = model;
@@ -543,3 +567,4 @@ export function dragonHead(n) {
     } }), fitPts: fireView },
   ] };
 }
+
