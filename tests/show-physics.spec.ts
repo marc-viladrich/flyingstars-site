@@ -44,26 +44,24 @@ test('Physikmessung erlaubt den Schuss als einen kurzen Stoß, nicht als Freibri
   expect(tagged(kick('er schießt', 30)).impulse.seconds).toBeGreaterThan(0.25); // ein Dauerstoß fällt auf
 });
 
-// Runde 6: die Paketwahl ist weg, die Fassung der Motive folgt der Art der Show (Pills 2D · 3D · 3D+, input[name=art]).
-// Start mit 2D an seiner Mindestzahl; jede höhere Art hebt die Drohnenzahl selbst auf ihre Mindestzahl (artMin), so
-// laufen dieselben drei Fassungen wie früher SPARK 100, HORIZON 200 und ODYSSEY 300.
+// Runde 6: die Paketwahl ist weg, die Fassung der Motive folgt der Art der Show. Preismodell 2027 (Runde 7 angepasst): auch
+// die Art-Pills (#cfg-arts) sind weg, die Fassung folgt allein der Drohnenzahl (Regler #cfg-drones). Jede Art läuft an
+// ihrer Mindestzahl, so laufen dieselben drei Fassungen wie früher SPARK 100, HORIZON 200 und ODYSSEY 300.
 const ARTS = [['2d', 100, 40], ['3d', 200, 50], ['story', 300, 180]] as const;
 for (const occasion of OCCASIONS) {
   test(`Physikalisch fliegbar: ${occasion}, die ganze Show in allen drei Show-Arten`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'Die Bewegung ist auf allen Geräten dieselbe.');
     test.setTimeout(900_000);
     await page.clock.install();
-    await page.goto(`${CFG}?anlass=${occasion}&art=2d&drohnen=${ARTS[0][1]}#konfigurator`); // ohne Anker lädt der Konfigurator unter der simulierten Uhr nie (whenNear)
-    await page.clock.runFor(1000);
-    await expect(page.locator('#cfg-occasion input[name=occasion]:checked')).toHaveValue(occasion);
     // data-points ist die Punktzahl des aktuellen Bilds, nicht die Drohnenzahl (Motive mit weniger Punkten, z. B. launch 3D 198/200,
     // festival 600 → 480): hier nur noch „Bild steht“; die Drohnenzahl prüft expectFlyable an den Drohnen in der Luft.
     // long enough for every motif of the sequence to form and play, and for the loop back to the first
     for (const [art, drones, seconds] of ARTS) {
+      await page.goto(`${CFG}?anlass=${occasion}&drohnen=${drones}#konfigurator`); // ohne Anker lädt der Konfigurator unter der simulierten Uhr nie (whenNear)
+      await page.clock.runFor(1000);
+      await expect(page.locator('#cfg-occasion input[name=occasion]:checked')).toHaveValue(occasion);
+      await expect(page.locator('#cfg-drones')).toHaveAttribute('aria-valuenow', String(drones));
       await startTrace(page);
-      const pill = page.locator(`#cfg-arts input[name=art][value="${art}"]`);
-      if (!(await pill.isChecked())) await page.locator(`#cfg-arts label[data-art="${art}"]`).click();
-      await expect(pill).toBeChecked();
       await page.clock.runFor(1000);
       await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /^[1-9]\d*$/);
       await page.clock.runFor(seconds * 1000 - 1000);
@@ -91,16 +89,16 @@ for (const occasion of OCCASIONS) {
 
 // Sechzehnte Fassung (Freischalt-Leiter): Motive, die erst ab SPARK 150 bzw. HORIZON 250 spielen (Riesenrad, Lotusblüten,
 // Kopfsprung, QR-Code, Tanz, Sektflasche, Drache in HORIZON), laufen an den Obergrenzen der beiden Pakete. Seit Runde 6
-// bestimmt die Show-Art die Fassung (2D = SPARK, 3D = HORIZON); ohne `art` gälte 3D, und 190 läge unter dessen Mindestzahl.
+// bestimmt die Show-Art die Fassung (2D = SPARK, 3D = HORIZON); seit dem Preismodell 2027 folgt sie allein der Drohnenzahl.
 for (const occasion of OCCASIONS) {
   test(`Physikalisch fliegbar: ${occasion} mit SPARK 190 und HORIZON 290`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'Die Bewegung ist auf allen Geräten dieselbe.');
     test.setTimeout(900_000);
     await page.clock.install();
     for (const [art, n, seconds] of [['2d', 190, 60], ['3d', 290, 70]] as const) {
-      await page.goto(`${CFG}?anlass=${occasion}&art=${art}&drohnen=${n}#konfigurator`);
+      await page.goto(`${CFG}?anlass=${occasion}&drohnen=${n}#konfigurator`); // die Fassung (2D bis 199, 3D bis 299) folgt der Drohnenzahl
       await page.clock.runFor(1000);
-      await expect(page.locator(`#cfg-arts input[name=art][value="${art}"]`)).toBeChecked();
+      await expect(page.locator('#cfg-drones')).toHaveAttribute('aria-valuenow', String(n));
       await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /^[1-9]\d*$/);
       await startTrace(page);
       await page.clock.runFor(seconds * 1000);
