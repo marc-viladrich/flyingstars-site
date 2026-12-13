@@ -4,7 +4,8 @@ noindex: false
 image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg
 sections:
   - type: showreelHero
-    headline: Wij geven *jouw* stukje hemel vorm. Nieuw.
+    headline: "Wij ontwerpen\njouw stukje hemel"
+    words: [ {"_key":"k_82666e15854364d54a3f","value":"opnieuw"}, {"_key":"k_15bf5aebc23a1a9fea87","value":"uniek"}, {"_key":"k_e17a63a6eba973950fc3","value":"anders"}, {"_key":"k_13a7892bb90ecceca0d2","value":"spectaculair"} ]
     text: Met de ervaring van meer dan 150 droneshows in Duitsland en wereldwijd schilderen we jullie verhaal voor iedereen zichtbaar aan de nachthemel.
     eyebrow: Droneshow boeken
     cta:
@@ -519,12 +520,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: 7573fba01ba197092541517b270237ca0948a4d2dc47f9f88d4860644e84dfa1
+translationSourceHash: 26e90fc5fd41e8953829d0bc957d564201360e9867f204ffbabbc3e12f0945f7
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 7573fba01ba197092541517b270237ca0948a4d2dc47f9f88d4860644e84dfa1
+  sourceFingerprint: 26e90fc5fd41e8953829d0bc957d564201360e9867f204ffbabbc3e12f0945f7
   fields:
     - address: /description
       sourceFingerprint: c91ca56828664851078a4833a3564d7258698e617fcb3c310f04f0fd5b9049b3
@@ -1495,8 +1496,8 @@ translationEvidence:
       targetFingerprint: ac233a5f25c17d43fce062d4c16c52b150ba9ec6d199088b70de5d5f0c44d91b
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/headline
-      sourceFingerprint: ef6459c8a1ee577cb64942e1ea9f793bcf59d763c190c90b3237ebe895305aab
-      targetFingerprint: b096efb8e9e7a46af7e134605ec1ce7c608466705cdb89a841b9b2327db78880
+      sourceFingerprint: f5c83d66a90da7cd8063940cf6637e0487285502eb6c53a99068d8e0fea0e409
+      targetFingerprint: 109117cd33e331a30d50569752925e226bf3093236e1d744ff6434f21e6efdf0
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/poster/alt
       sourceFingerprint: 502ed4b27152e6d1dfeefa1ae17923dff74d15a3b2cad904e38b5c469a729c7a
@@ -1526,9 +1527,21 @@ translationEvidence:
       sourceFingerprint: 46aba01e44d3c80f56103eed3e675beaa56ca9d56490daf777cc587ea74f18e4
       targetFingerprint: f981e1331b9af1c50baae8a2c80a85aa79eeb8ac13e01c4e76cf6150a915078c
       status: reviewed
-    - address: /sections/@k_ff90806e01cb10448a60/words
-      sourceFingerprint: 2362221556d0f3ba3e972f00bf7be4871b6b5831b3de5914cb86941e0703d5c6
-      targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
+    - address: /sections/@k_ff90806e01cb10448a60/words/@k_13a7892bb90ecceca0d2/value
+      sourceFingerprint: 8c4ed227f246fb7ae3d68e2a3c8aab42e6e9bb96f7a976a4dd6742f42e16e967
+      targetFingerprint: 023c0c6e4f24b99e2d196330b53e1270ada861a98aef840f855d985e86cdbc94
+      status: reviewed
+    - address: /sections/@k_ff90806e01cb10448a60/words/@k_15bf5aebc23a1a9fea87/value
+      sourceFingerprint: f2dd401880d3813e8e871a18f83f30e6e6d45195bb314c1b13fa0e73a2893d9e
+      targetFingerprint: 1e7e1493756e2bbbc96c94367ecb22254d3957ad674f1969773ab1389cfb6966
+      status: reviewed
+    - address: /sections/@k_ff90806e01cb10448a60/words/@k_82666e15854364d54a3f/value
+      sourceFingerprint: c1657ff95a2340f6d69838821fed32bae55043f3280ef63f68708e9a1c8b2829
+      targetFingerprint: 2e16b95391581c67fdad22931e164319c0834c639490ef1eddddf1f6db72b307
+      status: reviewed
+    - address: /sections/@k_ff90806e01cb10448a60/words/@k_e17a63a6eba973950fc3/value
+      sourceFingerprint: 89148da05c4ae7ce7c449609427efa689943ee1f087286457c8512d11ba60954
+      targetFingerprint: 1481cb7e46dd4c4b4ae6f472585f349ca0d7f39f902f02daf191358f5a7506e3
       status: reviewed
     - address: /title
       sourceFingerprint: 768c70aa9b033b73f24bcc614f03c021a64e8ae70f5aa943f2310403c9fcbedf

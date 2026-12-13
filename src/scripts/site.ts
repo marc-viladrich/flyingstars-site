@@ -4,9 +4,15 @@ import { clampScrollY, navScrollStep } from './nav-scroll';
 import { onPageScroll } from './scroll-frame';
 import { whenNear } from './when-near.mjs';
 import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
+import { INQUIRY_ID, inquiryTarget, interceptInquiryLinks } from './inquiry-anchor';
+import { cardLinks } from './card-link';
+import { focusIntoView } from './focus-into-view';
 // Shared FlyingStars presentation; source: customer Vercel prototype.
 (() => {
   "use strict";
+  cardLinks(); // ganze Karte klickbar (card-link.ts, global.css → Clickable-Parent)
+  focusIntoView(); // Tab-Ziel in waagerechten Scroll-Spuren sichtbar halten (WebKit scrollt dort nicht selbst)
+  interceptInquiryLinks(); // #anfrage auf derselben Seite: gestapelt zum Formular (inquiry-anchor.ts; contact.ts lädt erst nahe am Formular)
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // A pause chosen on one page stays in effect while the visitor moves through the site.
   const stored = (() => { try { return sessionStorage.getItem('flyingstars:motion'); } catch { return null; } })();
@@ -122,18 +128,31 @@ import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
   // Align it after layout settles so calculator inquiries stay below the fixed nav.
   if (location.hash) window.addEventListener('load', () => {
     document.fonts.ready.then(() => requestAnimationFrame(() => {
-      document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start',behavior:'instant'});
+      // Runde 7: #anfrage landet gestapelt (mobil) am Formular statt an der Überschrift (inquiry-anchor.ts)
+      const id = decodeURIComponent(location.hash.slice(1));
+      (id === INQUIRY_ID ? inquiryTarget() : document.getElementById(id))?.scrollIntoView({block:'start',behavior:'instant'});
     }));
   }, {once:true});
-  // slogan: rotating word (Neu. / Einzigartig. / Anders. / Spektakulär.)
+  // Startseiten-Hero, Runde 7 (Marc, 13.12.2026): das Wort der dritten Zeile wechselt mit ruhiger Überblendung (neu →
+  // einzigartig → anders → spektakulär). Alle Wörter liegen übereinander in derselben Zelle (global.css .word), darum bleiben
+  // Breite und Höhe beim Wechsel gleich. Reduzierte Bewegung: das erste Wort steht, es kommen keine weiteren dazu.
   const word = document.querySelector("[data-rotate]");
   if (word && !reduce) {
     const words = word.dataset.rotate.split("|");
+    const first = word.querySelector(".w");
+    const spans = words.map((text, k) => {
+      if (k === 0 && first) return first;
+      const span = document.createElement("span");
+      span.className = "w"; span.textContent = text; span.setAttribute("aria-hidden", "true");
+      word.append(span);
+      return span;
+    });
     let i = 0;
     setInterval(() => {
       if (paused || document.hidden) return;
-      word.classList.add("out");
-      setTimeout(() => { i = (i + 1) % words.length; word.textContent = words[i]; word.classList.remove("out"); }, 500);
+      spans[i].classList.remove("on");
+      i = (i + 1) % spans.length;
+      spans[i].classList.add("on");
     }, 3200);
   }
 

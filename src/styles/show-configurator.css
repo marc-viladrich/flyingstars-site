@@ -259,6 +259,9 @@
     .cfg-bar b { letter-spacing: 0.06em; margin-right: var(--space-1-5); }
     /* angesteuerte Felder (Fokus, Tastatur) bleiben zwischen der klebenden Bühne und der Preisleiste sichtbar */
     .cfg-panel :is(input, select, button, .cfg-upload) { scroll-margin: calc(4rem + var(--cfg-stage-h) + 1rem) 0 6rem; }
+    /* Runde 7 (Fokus-Wächter tests/focus-visible.spec.ts): auch die Knöpfe der Bühne (Abspielen, Zeitleiste, Tempo) bleiben beim
+       Tabben über der Preisleiste, statt unter ihr zu verschwinden */
+    .cfg-player :is(button, .cfg-track) { scroll-margin-bottom: 6rem; }
   }
   /* niedrige Handys (iPhone 13: 664 px Sichthöhe): Bühne und Abstände etwas knapper, damit Anlass, Paket und Preisleiste
      beim Sprung auf #konfigurator gemeinsam zu sehen sind (der Anlass „Euer Logo“ bringt eine dritte Chipreihe) */

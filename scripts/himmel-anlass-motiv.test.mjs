@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = (file) => fileURLToPath(new URL(`../${file}`, import.meta.url));
 const read = (file) => readFileSync(root(file), 'utf8');
-const { OCCASION, FORM_OCCASION, HIMMEL_MOTIFS, occasionMotif } = await import('../src/scripts/himmel/anlass-motiv.js');
+const { OCCASION, FORM_OCCASION, HIMMEL_MOTIFS, BRAND_MOTIF, occasionMotif } = await import('../src/scripts/himmel/anlass-motiv.js');
 const { FORM_OCCASION_IDS, occasionLabel, occasionHref } = await import('../src/content/occasions.mjs');
 const { domPoints } = await import('../tools/himmel/motive-vorberechnen.mjs');
 const catalog = JSON.parse(read('src/content/catalog-motifs.json')).motifs;
@@ -25,8 +25,20 @@ test('Gemeinden fliegen den Kölner Dom, an der Anlass-Karte wie im Formular', (
 test('jeder Formularwert hat ein Motiv, das es gibt', () => {
   assert.deepEqual(Object.keys(FORM_OCCASION).sort(), [...FORM_OCCASION_IDS].sort(), 'Schlüssel = Anlässe aus occasions.json');
   for (const motif of [...Object.values(FORM_OCCASION), ...OCCASION.map(([, m]) => m)]) {
-    assert.ok(catalog[motif] || HIMMEL_MOTIFS[motif], `Motiv ${motif} fehlt`);
+    assert.ok(catalog[motif] || HIMMEL_MOTIFS[motif] || motif === BRAND_MOTIF, `Motiv ${motif} fehlt`);
   }
+});
+
+test('Unternehmen fliegen das FlyingStars-Logo mit Schriftzug, an der Anlass-Karte wie im Formular (Runde 7)', () => {
+  assert.equal(FORM_OCCASION.unternehmen, BRAND_MOTIF);
+  for (const locale of ['de', 'en', 'nl']) assert.equal(occasionMotif(occasionLabel('unternehmen', locale)), BRAND_MOTIF, `Bezeichnung ${locale}`);
+  assert.equal(occasionMotif('', occasionHref('unternehmen'), 'An eurem Logo kommt niemand vorbei'), BRAND_MOTIF);
+  assert.ok(!OCCASION.some(([, m]) => m === 'sportwagen') && !Object.values(FORM_OCCASION).includes('sportwagen'), 'kein Sportwagen mehr im Schwarm');
+  // keine neue Zeichnung: die Formation des Startseiten-Teasers (Bildmarke aus fs-logo.js, Schriftzug aus teaser-lettering.json)
+  const marke = read('src/scripts/himmel/marke.js');
+  assert.match(marke, /from '\.\.\/scenes\/fs-logo\.js'/);
+  assert.match(marke, /teaser-lettering\.json/);
+  assert.match(read('src/scripts/himmel/schwarm.ts'), /spec\.motif === BRAND_MOTIF/);
 });
 
 test('der Schwarm nutzt diese Zuordnung (keine zweite Liste in schwarm.ts)', () => {

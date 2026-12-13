@@ -30,7 +30,7 @@ const founders = new Intl.ListFormat(locale, { type: 'conjunction' }).format(FOU
   {icons ? (
     <ul class:list={['ig', { 'cols-4': cols === 4, 'cols-3': trio }]} role="list">
       {steps.map((step) => <IconFeature as="li" class="ic" icon={step.icon} title={step.title} text={step.text} level={T}>{step.subtitle && <p slot="sub" class="ic-sub">{step.subtitle}</p>}</IconFeature>)}
-      {ctaInGrid && <li class="ic ic-more"><div class="ic-more-in"><Faces /><p>{t('steps.foundersReply', { names: founders })}</p><a class="btn primary small" href={localHref(cta!.href)}>{cta!.label}</a></div></li>}
+      {ctaInGrid && <li class="ic ic-more"><div class="ic-more-in" data-card-link><Faces /><p>{t('steps.foundersReply', { names: founders })}</p><a class="btn primary small card-main" href={localHref(cta!.href)}>{cta!.label}</a></div></li>}
     </ul>
   ) : <ProcessList items={steps} variant="steps" class={ownNumbers ? 'own-n' : undefined} />}
   {cta && !ctaInGrid && <p class="steps-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}

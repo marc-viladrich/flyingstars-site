@@ -15,11 +15,10 @@ const schwarm = read('src/scripts/himmel/schwarm.ts');
 const station = (id) => schwarm.split('\n').find((line) => line.includes(`sel: '#${id}'`));
 
 test('himmel.css reserviert Platz nur an Stationen des Schwarms', () => {
-  assert.deepEqual(ids.sort(), ['projekte', 'warum-drohnen']);
+  assert.deepEqual(ids.sort(), ['warum-drohnen']);
   for (const id of ids) assert.ok(station(id), `#${id} ist keine Station in schwarm.ts`);
-  // Fläche unter dem Text für die Show-Folge, Luft über dem Kopf für die hohe Figur
+  // Fläche unter dem Text für die Show-Folge. #projekte reserviert seit Runde 7 keinen eigenen Platz mehr (normaler Abstand).
   assert.match(station('warum-drohnen'), /folge: true/);
-  assert.match(station('projekte'), /\bup: \d+/);
 });
 
 test('jede Station mit reserviertem Platz ist in DE, EN und NL eine Section der Startseite', () => {

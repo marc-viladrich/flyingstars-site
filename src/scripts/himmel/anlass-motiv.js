@@ -3,6 +3,12 @@
 // Zuordnung ohne Browser prüft.
 
 /**
+ * Unternehmen: das FlyingStars-Logo mit Schriftzug statt des Sportwagens (Runde 7, Marc 13.12.2026), an der Anlasskarte wie im
+ * Formular. Kein Katalogmotiv: schwarm.ts baut es aus der Teaser-Formation (himmel/marke.js).
+ */
+export const BRAND_MOTIF = 'flyingstars';
+
+/**
  * Anlass → Motiv, über Wörter in Kartenkicker, Link-Ziel oder Formularwert (nie über die Position der Karte).
  * Reihenfolge zählt: Die Agenturen-Karte verlinkt auf die Werbeseite (#agenturen), Silvester auf die Stadt-Anfrage.
  * Gemeinden: Kölner Dom statt Förderturm (Runde 14, Marc: eine Kirche hat jede Gemeinde, damit identifiziert man sich eher).
@@ -15,7 +21,7 @@ export const OCCASION = [
   [/konzert|festival|musical|kultur|concert|cultu/i, 'mikrofon'],
   [/indoor|halle/i, 'diskokugel'],
   [/gemeind|st[aä]dt|anlass=stadt|\bstadt\b|cit(y|ies)|town|municipal|gemeente|\bstad\b/i, 'dom'],
-  [/unternehm|firma|firmen|marke|werbung|corporate|compan|business|brand|bedrijf|merk|reclame/i, 'sportwagen'],
+  [/unternehm|firma|firmen|marke|werbung|corporate|compan|business|brand|bedrij[fv]|merk|reclame/i, BRAND_MOTIF],
 ];
 
 /** Erster Treffer in den Texten nach Vorrang, sonst null. @param {...string} texts */
@@ -31,7 +37,7 @@ export const occasionMotif = (...texts) => {
  * @type {Record<string, string>}
  */
 export const FORM_OCCASION = {
-  unternehmen: 'sportwagen', agenturen: 'handschlag', gemeinden: 'dom', 'konzerte-festivals': 'mikrofon',
+  unternehmen: BRAND_MOTIF, agenturen: 'handschlag', gemeinden: 'dom', 'konzerte-festivals': 'mikrofon',
   privat: 'doppelherz', indoor: 'diskokugel', sonstiges: 'stern',
 };
 

@@ -20,7 +20,7 @@ import { hash, lightOrder } from '../formation/index.js';
 import { evenSubset } from '../show-geometry.js';
 import { textFormationAsync } from '../text-formation.js';
 import { INTRO_HOLD, introTexts, SKY, skyDate, START_COUNT } from './himmel-texte.js';
-import { FORM_OCCASION, HIMMEL_MOTIFS, occasionMotif } from './anlass-motiv.js';
+import { BRAND_MOTIF, FORM_OCCASION, HIMMEL_MOTIFS, occasionMotif } from './anlass-motiv.js';
 import { LED_CLIP, LED_FACE_T } from './led-display.js';
 import { ORB_SHAPES, orbView, ORB_STILL_T } from '../orb-shapes.js';
 import PACKAGES from '../../content/show-packages.json';
@@ -256,6 +256,12 @@ async function build(spec: Spec, id: string): Promise<Scene> {
     // Marc, 07.12.2026: der Wal bewegt sich und die Fontäne kommt raus. Das Standbild (pts) bleibt das Bild mit Fontäne.
     if (d.anim && d.anim.n === raw.length) sc.anim = animOf(d.anim, raw);
     return sc;
+  }
+  if (spec.motif === BRAND_MOTIF) {
+    // Unternehmen (Runde 7): FlyingStars-Logo mit Schriftzug, dieselbe Formation wie im Startseiten-Teaser (marke.js)
+    const { brandPoints } = await import('./marke.js');
+    const raw = brandPoints() as number[][];
+    return finish(id, raw, (i) => lit(raw[i][3], raw[i][4], raw[i][5]), {});
   }
   const m = MOTIFS[spec.motif];
   if (!m) throw new Error(`Katalogmotiv ${spec.motif} fehlt`);

@@ -24,11 +24,9 @@
   html:is(.reveal, .motion-paused) #warum-drohnen::after { content: ''; display: block; width: 100%; aspect-ratio: 3 / 2; min-height: 14rem; max-height: 32rem; }
 }
 
-/* Referenzen: Luft über dem Kopf für die Maske der Bokkenrijders (Marc, 18.11.: „größer“), nur wo der Schwarm sie zeigt
-   (ab 900 px, mit JavaScript; die Klasse setzt das Inline-Skript im Kopf vor dem ersten Bild, darum springt nichts) */
-@media (min-width: 56.25em) {
-  html:is(.reveal, .motion-paused) #projekte { padding-top: calc(var(--section) + 6rem); }
-}
+/* Referenzen: Die zusätzlichen 6rem über dem Kopf (Luft für die hohe Maske der Bokkenrijders, 18.11.) sind seit dem Wal aus
+   Statia (07.12.) überflüssig; der Wal steht flach rechts neben der Überschrift. Runde 7 (Marc, 13.12.2026: Abstand zwischen
+   „Feuerwerk war gestern“ und „Nächte, die wir nie vergessen“ viel zu groß): #projekte hat wieder den normalen Section-Rhythmus. */
 
 /* Platz im Seitenfluss: nur auf schmalen Bildschirmen oder in vollen Sections, über der Überschrift */
 .hm-own { display: none; }

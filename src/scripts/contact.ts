@@ -15,6 +15,7 @@ import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
 import { unsureHint } from './unsure-hint';
 import { revealStep1More, recheckStep1 } from './step1-gate';
+import { scrollToInquiry } from './inquiry-anchor';
 let selectPackage: ((name: string) => void) | undefined;
 export function pickPackage(name: string) { selectPackage?.(name); }
 const form = document.querySelector<HTMLFormElement>('#inquiry-form');
@@ -317,7 +318,7 @@ if (form) {
     if (!drones) return;
     setShow({ drones }); shareDrones();
     show(0, false); revealStep1More(form); // die Paketkarte trägt ihre Show ins Formular (Runde 6)
-    form.closest('section')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    scrollToInquiry(); // gestapelt das Formular, nebeneinander die Section (inquiry-anchor.ts)
     history.replaceState(null, '', '#anfrage');
   };
   // Extras (Runde 5): im ersten Schritt bei der Show, eingeklappt hinter einem Knopf. Von der Preisseite gewählte Extras

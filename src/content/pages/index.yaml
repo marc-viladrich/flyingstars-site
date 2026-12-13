@@ -9,8 +9,11 @@ image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa9
 sections:
   - type: showreelHero
     eyebrow: Drohnenshow buchen
-    # „euer“ im Logoverlauf. Das wechselnde Wort darunter steht nicht in Moritz' Text und ist entfallen (Marc, 17.11.2026).
-    headline: Wir gestalten *dein* Stück Himmel. Neu.
+    # Runde 7 (Marc, 13.12.2026: „holprig mit zwei Punkten“): wieder drei Zeilen wie am 15.11. Der Zeilenumbruch trennt Zeile 1
+    # und 2 (FlightHero.astro), das Wort der dritten Zeile wechselt mit ruhiger Überblendung und trägt als einziges den
+    # Logoverlauf, „dein“ nicht mehr. Kleingeschrieben, ohne Punkt: der Satz läuft weiter („… Stück Himmel neu“).
+    headline: "Wir gestalten\ndein Stück Himmel"
+    words: [ {"_key":"k_82666e15854364d54a3f","value":"neu"}, {"_key":"k_15bf5aebc23a1a9fea87","value":"einzigartig"}, {"_key":"k_e17a63a6eba973950fc3","value":"anders"}, {"_key":"k_13a7892bb90ecceca0d2","value":"spektakulär"} ]
     text: Mit der Erfahrung aus über 150 Drohnenshows in Deutschland und weltweit malen wir eure Geschichte für alle sichtbar an den Nachthimmel.
     cta: { label: Show anfragen, href: "#anfrage" }
     secondary: { label: "☎︎ {{contact.phone.international}}", href: "{{contact.phone.href}}" }
