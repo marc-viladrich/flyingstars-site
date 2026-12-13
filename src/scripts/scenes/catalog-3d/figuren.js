@@ -81,39 +81,9 @@ export const schneemann = body(function* (n) {
 });
 
 // ---------------------------------------------------------------- Hund ----------
-// Seitenansicht wie im Katalog (Kopf links): Rumpf und Brust als Ellipsoide, Hals, Kopf, Schnauze, Schlappohren auf
-// beiden Seiten, vier Beine, von denen je zwei vorn und zwei hinten stehen (im 2D-Bild liegen sie übereinander), der
-// Schwanz wedelt, der Ball hüpft.
-const TAIL0 = [0.8, 0.2, 0];
-export const hund = body(function* (n) {
-  const torso = ellipsoid('dog', [0.25, 0.05], [0.58, 0.23, 0.21], { lat: [], mer: [] });
-  const chest = ellipsoid('dog', [-0.27, 0.02], [0.24, 0.26, 0.22], { lat: [0.2] });
-  // Querschnitt-Reifen des Rumpfs (senkrechte Ringe, sie lesen sich als Rippen des Körpers)
-  const girth = curves('girth', [0.02, 0.48].map((x) => { const k = Math.sqrt(1 - ((x - 0.25) / 0.58) ** 2); return { pts: Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * TAU; return [x, 0.05 + Math.sin(a) * 0.23 * k, Math.cos(a) * 0.21 * k]; }), closed: true }; }));
-  const neck = tube('dog', [[-0.38, 0.12, 0], [-0.6, 0.44, 0]], 0.12, { hoops: 1, caps: [false, false] });
-  const head = ellipsoid('dog', [-0.7, 0.54], [0.2, 0.16, 0.15], { lat: [0.35] });
-  const snout = tube('dog', [[-0.8, 0.48, 0], [-1.0, 0.44, 0]], (s) => 0.1 - 0.02 * s, { hoops: 1, caps: [false, true] });
-  const ear = (z) => curves('ear', [{ pts: [[-0.64, 0.68, z], [-0.52, 0.67, z * 1.15], [-0.45, 0.52, z * 1.3], [-0.46, 0.36, z * 1.3], [-0.54, 0.33, z * 1.25], [-0.58, 0.48, z * 1.15], [-0.64, 0.62, z]], closed: true }]);
-  const leg = (x0, x1, z) => tube('dog', [[x0, -0.02, z], [x0 + (x1 - x0) * 0.5, -0.32, z], [x1, -0.56, z]], (s) => 0.12 - 0.04 * s, { depth: 0.9, hoops: 0, crest: false, caps: [false, false] });
-  const legs = [[-0.3, -0.28, 0.11], [-0.14, -0.1, -0.11], [0.58, 0.6, 0.11], [0.74, 0.86, -0.11]];
-  const paws = legs.map(([, x1, z]) => ellipsoid('dog', [x1 - 0.05, -0.62, z], [0.12, 0.06, 0.08], { lat: [] }));
-  const tail = tube('tail', [TAIL0, [0.88, 0.32, 0], [0.92, 0.45, 0]], (s) => 0.04 - 0.02 * s, { hoops: 0, crest: false, caps: [false, true], solid: false });
-  const ball = ellipsoid('ball', [-0.92, -0.56, 0.18], [0.085, 0.085, 0.085], { lat: [0], mer: [0.8] });
-  const eyes = [1, -1].map((s) => spot('eye', [-0.76, 0.6, s * 0.12], n >= 400 ? 4 : 3, 0.02, [0, 0, s]));
-  const nose = spot('nose', [-1.05, 0.47, 0], n >= 400 ? 4 : 3, 0.025, [-1, 0, 0]);
-  const shape = yield () => assemble([torso, chest, girth, neck, head, snout, ear(0.12), ear(-0.12), ...legs.map((l) => leg(...l)), ...paws, tail, ball, ...eyes, nose], n);
-  const pts = colour(shape, { girth: mix(WARM, GOLD, 0.3), ear: mix(GOLD, ORANGE, 0.3), ball: RED, eye: DIAMOND, nose: GOLD, tail: WARM }, (p) => mix(WARM, GOLD, 0.15 + 0.25 * Math.max(0, p[0] + 0.4)));
-  const rank = rankBy(pts, (p) => -p[1] + 0.3 * p[0]);
-  return { pts, live: (b, j, t, o) => {
-    const tag = shape.tags[j];
-    if (tag === 'tail') yaw(o, 0.55 * Math.sin((t * TAU) / 1.1), TAIL0[0], TAIL0[2]); // wedelt
-    if (tag === 'ball') { o[1] += 0.09 * ease(t, 1.6); roll(o, -0.6 * ease(t, 3.2), -0.92, -0.56); }
-    if (tag === 'ear') o[1] += 0.012 * Math.sin((t * TAU) / 1.6);
-    o[3] = tag === 'dog' ? wander(rank[j], t, 6, 0.25, 0.1) : tag === 'girth' ? 0.7 : 1;
-    turn(o, t, -0.42, 0.4, 13, 0.1, 0);
-  } };
-
-});
+// Runde 7 (13.12.2026): Golden Retriever als modellierte Hülle mit Konturlinien und Skelett (eigene Datei nach dem
+// Rentier-Muster).
+export { hund } from './hund.js';
 
 // ---------------------------------------------------------------- Biene ----------
 // Von vorn wie im Katalog: der Hinterleib als Ellipsoid, dessen Querschnitt-Reifen die Streifen sind, Brust und Kopf
