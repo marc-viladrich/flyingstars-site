@@ -5275,19 +5275,19 @@
     "nl": "Dans"
   },
   "showConfigurator.deutschlandfahne.caption3d": {
-    "de": "Deutschland-Umriss mit Bundesländern und wehender 3D-Flagge",
-    "en": "Germany outline with federal states and a waving 3D flag",
-    "nl": "Contour van Duitsland met deelstaten en wapperende 3D-vlag"
+    "de": "Lichtpunkte füllen Deutschland in Schwarz, Rot und Gold und wehen wie eine Fahne",
+    "en": "Points of light fill Germany in black, red and gold and wave like a flag",
+    "nl": "Lichtpunten vullen Duitsland in zwart, rood en goud en wapperen als een vlag"
   },
   "showConfigurator.deutschlandfahne.captionStory": {
-    "de": "Erst leuchtet der Umriss Deutschlands auf, dann Bundesländer und die wehende Flagge",
-    "en": "First Germany lights up, then the federal states and the unfurling flag",
-    "nl": "Eerst licht de kaart van Duitsland op, daarna de deelstaten en de wapperende vlag"
+    "de": "Deutschland leuchtet warmweiß auf, Schwarz, Rot und Gold fließen von Nord nach Süd ein, dann weht es wie eine Fahne",
+    "en": "Germany lights up warm white, black, red and gold flow in from north to south, then it waves like a flag",
+    "nl": "Duitsland licht warmwit op, zwart, rood en goud stromen van noord naar zuid in, daarna wappert het als een vlag"
   },
   "showConfigurator.deutschlandfahne.label": {
-    "de": "Deutschland & Flagge",
-    "en": "Germany & flag",
-    "nl": "Duitsland & vlag"
+    "de": "Deutschland in Schwarz-Rot-Gold",
+    "en": "Germany in black, red and gold",
+    "nl": "Duitsland in zwart-rood-goud"
   },
   "showConfigurator.divingBoardTakeOffSplashRipplesSpread": {
     "de": "Sprungbrett, Absprung, Eintauchen, Ringe breiten sich aus",
@@ -5345,14 +5345,14 @@
     "nl": "Wereldbol"
   },
   "showConfigurator.eufahne.caption3d": {
-    "de": "Wehende Europafahne in 3D mit zwölf goldenen Sternen",
-    "en": "Waving 3D European flag with twelve golden stars",
-    "nl": "Wapperende Europese vlag in 3D met twaalf gouden sterren"
+    "de": "Europafahne: zwölf goldene Sterne im Kreis auf blauem Feld, sanft wehend",
+    "en": "European flag: twelve golden stars in a circle on a blue field, gently waving",
+    "nl": "Europese vlag: twaalf gouden sterren in een cirkel op een blauw veld, zacht wapperend"
   },
   "showConfigurator.eufahne.captionStory": {
-    "de": "Zwölf goldene Sterne leuchten im Kreis auf, darüber weht die Europafahne",
-    "en": "Twelve golden stars light up in a circle as the European flag unfurls",
-    "nl": "Twaalf gouden sterren lichten op in een cirkel terwijl de Europese vlag wappert"
+    "de": "Zwölf goldene Sterne leuchten nacheinander im Kreis auf, dann das blaue Feld, und die Europafahne weht",
+    "en": "Twelve golden stars light up one by one in a circle, then the blue field, and the European flag waves",
+    "nl": "Twaalf gouden sterren lichten een voor een op in een cirkel, dan het blauwe veld, en de Europese vlag wappert"
   },
   "showConfigurator.eufahne.label": {
     "de": "Europafahne",
