@@ -153,7 +153,7 @@ import { focusIntoView } from './focus-into-view';
       spans[i].classList.remove("on");
       i = (i + 1) % spans.length;
       spans[i].classList.add("on");
-    }, 3200);
+    }, 4000); // 0,9 s aus + 0,9 s ein, gut 2 s steht das Wort
   }
 
   // Laufband: die zweite Spur rendert LogoBar.astro (aria-hidden), Pause über .motion-paused in global.css

@@ -411,7 +411,7 @@ html.motion-paused { scroll-behavior: auto !important; }
 .hero h1 .hl { white-space: pre-line; }
 .word { display: grid; width: fit-content; white-space: nowrap; }
 .word > .w { grid-area: 1 / 1; justify-self: start; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transition: opacity var(--dur-slow) var(--ease-default); }
-.word > .w.on { opacity: 1; }
+.word > .w.on { opacity: 1; transition-delay: var(--dur-slow); } /* erst aus, dann ein: zwei Wörter überlagern sich nie (Runde 7) */
 .hero .lead { color: var(--ink-prominent); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 /* Eckdaten unten rechts in der Ecke eingerastet: die letzte Zeile mittig auf Höhe des Schenkelendes */
