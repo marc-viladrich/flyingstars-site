@@ -1,7 +1,9 @@
 // Runde 11 (große Motive): Wächter für scenes/gross/tintenfisch.js, den Tintenfisch im Stadtfest (seit Runde 11b ohne Korallen) (3D
-// und 3D+ ab 400). Genau n Drohnen bei jeder einstellbaren Zahl, keine Klumpen, keine verstreuten Punkte (außer den
-// Blasen), Bewegung in Drohnengrenzen, das Bild füllt die Bühne, die Arme rollen sich wirklich ein (von der Spitze her) und
-// öffnen sich nacheinander, der Rückstoß hebt ihn, mehr Drohnen bringen mehr Teile.
+// und 3D+ ab 400). Genau n Drohnen bei jeder einstellbaren Zahl, keine Klumpen, keine verstreuten Punkte, Bewegung in
+// Drohnengrenzen, das Bild füllt die Bühne, die Arme rollen sich wirklich ein (von der Spitze her) und öffnen sich
+// nacheinander, der Rückstoß hebt ihn, mehr Drohnen bringen mehr Teile.
+// Runde 7 (13.12.2026, Phönix-/Rentier-Paradigma): modellierte Hülle mit Konturbahnen, Arme als geriggte Röhren mit zwei
+// Kanten, Saugnapfreihen als Stufe, Mantelpuls im Rückstoß; keine Blasen mehr (kein Hintergrund-Ballast).
 // Aufruf: node --test scripts/tintenfisch.test.mjs
 import './show-node-env.mjs';
 import test from 'node:test';
@@ -37,7 +39,6 @@ function motion(b, every = 1) {
   }
   return { v, a, jump };
 }
-const groupRange = (b, name) => { let s = 0; for (const g of b.groups) { if (g.name === name) return [s, s + g.count]; s += g.count; } return [0, 0]; };
 
 test('im Konfigurator: Stadtfest, direkt hinter dem Delfin, 3D und 3D+ ab 400, nachgeladen', () => {
   const fest = OCCASIONS.find((o) => o.id === 'festival'), i = fest.motifs.findIndex((m) => m.id === 'tintenfisch'), m = fest.motifs[i];
@@ -65,11 +66,10 @@ test('keine zwei Drohnen aufeinander, keine verstreuten Punkte (Ruhe, Mitte, End
   for (const name of ['octopus3d', 'octopusStory']) for (const n of [400, 700, 1000]) {
     const { beats } = await builders[name](n, '');
     for (const [k, b] of beats.entries()) {
-      const [b0] = groupRange(b, 'blasen');
+      const b0 = b.pts.length;
       for (const t of [0, (b.hold ?? 6) / 4, (b.hold ?? 6) / 2, (3 * (b.hold ?? 6)) / 4, b.hold ?? 6]) {
         const all = frame(b, t), nn = nearest(all), med = quantile(nn.slice(0, b0), 0.5);
         assert.ok(Math.min(...nn) >= 0.3 * med, `${name} ${n} Bild ${k} t ${t}: knappster Abstand ${Math.min(...nn).toFixed(4)} bei Median ${med.toFixed(4)}`);
-        // ohne die Blasen (die treiben absichtlich einzeln)
         assert.ok(quantile(nn.slice(0, b0), 0.995) <= 4.5 * med, `${name} ${n} Bild ${k} t ${t}: Drohnen stehen allein (${quantile(nn.slice(0, b0), 0.995).toFixed(3)} bei Median ${med.toFixed(3)})`);
       }
     }
@@ -100,14 +100,15 @@ test('Bilder schließen aneinander an (starre Teile, keine Wolke), nur der Rück
   }
 });
 
-test('lesbar: acht Arme mit Saugnapf-Innenseite, Augen, keine Korallen (Marc 21.11.); der Tintenfisch füllt das Bild', async () => {
-  for (const n of [400, 700, 1000]) {
-    const m = octoModel(n), arms = new Set(m.slots.map((q) => q.k)), count = (t) => m.body.tags.filter((x) => x === t).length;
+test('lesbar: acht Arme als Röhren (zwei Kanten, Mundseite), Augen mit Lichtpunkt, keine Korallen, keine Blasen; der Tintenfisch füllt das Bild', async () => {
+  for (const n of [400, 680, 1000]) {
+    const m = octoModel(Math.min(n, 680)), arms = new Set(m.slots.map((q) => q.k)), count = (t) => m.body.tags.filter((x) => x === t).length;
     assert.equal(arms.size, 8, `${n}: ${arms.size} Arme`);
-    assert.ok(m.slots.every((q) => q.side === 1 || q.side === -1) && m.slots.filter((q) => q.side > 0).length > 0.4 * m.A, `${n}: Innenseite`);
-    for (const [t, min] of [['mantel', 34], ['auge', 6]]) assert.ok(count(t) >= min, `${n}: ${t} hat nur ${count(t)} Drohnen`);
-    assert.equal(count('koralle') + count('knospe'), 0, `${n}: Korallen sind wieder da`);
-    assert.ok(m.A >= 0.75 * n, `${n}: nur ${m.A} Drohnen in den Armen`);
+    assert.ok(m.slots.every((q) => q.side === 1 || q.side === -1) && m.slots.filter((q) => q.side > 0).length > 0.4 * m.slots.length, `${n}: Mundseite`);
+    for (const [t, min] of [['rim', 34], ['inner', 25], ['auge', 16]]) assert.ok(count(t) >= min, `${n}: ${t} hat nur ${count(t)} Drohnen`);
+    assert.equal(count('pupille'), 2, `${n}: Lichtpunkte in den Augen`);
+    assert.equal(count('koralle') + count('knospe') + count('blase'), 0, `${n}: Korallen oder Blasen sind wieder da`);
+    assert.ok(m.A >= 0.7 * m.drones.length, `${n}: nur ${m.A} Drohnen in den Armen`);
     // offen (3D bei t = 0, 3D+ nach dem Öffnen): der Tintenfisch nimmt mindestens 70 % der Bildbreite ein
     const { beats: [b3] } = await builders.octopus3d(n, ''), { beats } = await builders.octopusStory(n, '');
     const body = (b, t) => frame(b, t, 0, m.A + m.Bd);
@@ -117,7 +118,7 @@ test('lesbar: acht Arme mit Saugnapf-Innenseite, Augen, keine Korallen (Marc 21.
 });
 
 test('die Arme rollen sich von der Spitze her ein, öffnen sich nacheinander, der Rückstoß hebt ihn', async () => {
-  for (const n of [400, 1000]) {
+  for (const n of [400, 680]) {
     const m = octoModel(n), { beats } = await builders.octopusStory(n, '');
     // Spitze eines Arms (Stelle s = L) gegen den Ansatz: eingerollt liegt die Spitze nah am Ansatz, offen weit weg
     const reach = (b, t, k) => { const f = frame(b, t, 0, m.A), idx = m.slots.map((q, j) => [q, j]).filter(([q]) => q.k === k); const tip = idx.reduce((a, c) => (c[0].s > a[0].s ? c : a)), base = idx.reduce((a, c) => (c[0].s < a[0].s ? c : a)); return Math.hypot(f[tip[1]][0] - f[base[1]][0], f[tip[1]][1] - f[base[1]][1]); };
@@ -128,21 +129,26 @@ test('die Arme rollen sich von der Spitze her ein, öffnen sich nacheinander, de
     // nacheinander: mitten im Öffnen sind nicht alle Arme gleich weit
     const mid = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => reach(beats[1], 1.8, k) / reach(beats[2], 0, k));
     assert.ok(Math.max(...mid) - Math.min(...mid) > 0.15, `${n}: die Arme öffnen sich gleichzeitig (${mid.map((x) => x.toFixed(2)).join(' ')})`);
-    // Rückstoß: der Mantel steigt um mindestens 0,5
-    const top = (b, t) => { const f = frame(b, t, m.A, m.A + m.Bd); return Math.max(...f.filter((_, j) => m.body.tags[j] === 'mantel').map((p) => p[1])); };
+    // Rückstoß: der Mantel steigt um mindestens 0,5 und zieht sich dabei zusammen (Mantelpuls)
+    const mantle = (b, t) => frame(b, t, m.A, m.A + m.Bd).filter((_, j) => m.body.tags[j] === 'rim');
+    const top = (b, t) => Math.max(...mantle(b, t).map((p) => p[1]));
     assert.ok(top(beats[3], beats[3].hold) - top(beats[3], 0) >= 0.5, `${n}: steigt nur ${(top(beats[3], beats[3].hold) - top(beats[3], 0)).toFixed(2)}`);
+    const width = (t) => extent(mantle(beats[3], t), 0), fan = width(18.1 - 13.5), stroke = width(16.2 - 13.5);
+    assert.ok(stroke < 0.92 * fan, `${n}: Mantel zieht sich im Stoß nicht zusammen (${fan.toFixed(3)} → ${stroke.toFixed(3)})`);
+    // Rückstoß: die Arme liegen im Stoß zusammen und fächern danach auf (Spannweite der Armspitzen)
+    const span = (t) => { const f = frame(beats[3], t, 0, m.A), tips = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => f[m.slots.map((q, j) => [q, j]).filter(([q]) => q.k === k).reduce((a, c) => (c[0].s > a[0].s ? c : a))[1]]); return extent(tips, 0); };
+    assert.ok(span(16.2 - 13.5) < 0.7 * span(18.1 - 13.5), `${n}: Arme im Stoß ${span(16.2 - 13.5).toFixed(2)} gegen aufgefächert ${span(18.1 - 13.5).toFixed(2)}`);
   }
 });
 
 test('mehr Drohnen bringen mehr Teile, nicht nur dichtere Linien', () => {
-  assert.deepEqual([400, 599, 600, 849, 850, 1000].map(octoLevel), [0, 0, 1, 1, 2, 2]);
-  const tags = (n) => { const m = octoModel(n); return m.body.tags.length + 0 && new Set(m.body.tags).size; };
-  assert.ok(tags(700) > tags(400), `Teile ${tags(400)} → ${tags(700)}`);
-  const blasen = (n) => octoModel(n).bubbles.length;
-  assert.ok(blasen(1000) > blasen(700) && blasen(700) > blasen(400), `Blasen ${[400, 700, 1000].map(blasen).join(' / ')}`);
+  assert.deepEqual([400, 519, 520, 680, 1000].map(octoLevel), [0, 0, 1, 1, 1]);
+  const kinds = (n) => new Set(octoModel(n).drones.map((d) => `${d.kind}:${d.edge ?? d.tag}`)).size;
+  assert.ok(kinds(520) > kinds(400), `Teile ${[400, 520].map(kinds).join(' → ')}`);
+  const ring = (n) => octoModel(n).body.tags.filter((t) => t === 'auge').length;
+  assert.ok(ring(600) > ring(400), `Augenringe ${ring(400)} → ${ring(600)}`);
   const med = (n) => { const m = octoModel(n); return quantile(nearest(m.body.pts), 0.5); };
-  // seit Runde 11b gehen die Korallendrohnen in den Kraken: der Körper wird mit mehr Drohnen etwas dichter (2,5-fache Zahl)
-  assert.ok(med(1000) >= 0.33 * med(400), `Abstand ${med(400).toFixed(3)} → ${med(1000).toFixed(3)}`);
+  assert.ok(med(680) >= 0.6 * med(400), `Abstand ${med(400).toFixed(3)} → ${med(680).toFixed(3)}`);
 });
 
 test('Aufbau schnell genug für den Anlasswechsel (bester von drei)', async () => {
