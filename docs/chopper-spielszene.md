@@ -13,9 +13,10 @@ Das Phönix-/Rentier-Paradigma für den flachen Swarm-Renderer:
 1. **Volumen**: Ellipsen, konische Kapseln und geglättete Umrissflächen (`blob`) als Signed Distance. Sie sind je Gruppe
    glatt vereinigt (smooth union), sodass Hals, Schultern, Brust und Läufe ohne Nähte ineinander übergehen.
 2. **Konturlinien**: Die Silhouette ist die Nulllinie des Felds (Marching Squares im Schmalband). Ebenen verdecken die Linien
-   darunter: Haare liegen über dem Kopf, Ohr und Mütze über dem Hund, Arme, abgewandte Läufe und Rute hinter dem Rumpf.
-   Binnenlinien wie Kragen, Kleidfalten, Strähne, Bund, Halsband, Lachfalte und Schulter- und Keulenbogen leuchten mit
-   0,4 bis 0,75. Nur die Augen haben einen hellen Kern (`sw.wt` je Drohne). Alle Bahnen haben gleichen Abstand (`allot`).
+   darunter: Haare liegen über dem Kopf, das große Schlappohr über dem Hund, die Mützenkuppel sitzt nahtlos oben auf dem
+   Schädel (ohne Quernaht über der Stirn), Arme, abgewandte Läufe und Rute liegen hinter dem Rumpf. Binnenlinien wie Kragen,
+   Kleidfalten, Strähne, Bund, Halsband, freundliches Lächeln und Schulter-/Keulenbogen leuchten mit 0,45 bis 0,75. Nur die
+   Augen haben einen hellen Kern (`sw.wt` je Drohne). Alle Bahnen haben gleichen Abstand (`allot`).
 3. **Skelett mit Linear Blend Skinning**: Jede Drohne hängt mit weichen Gewichten an bis zu drei Knochen.
    - **Kinder**: Wurzel, Becken, Brust, Kopf, Haarspitzen bzw. Wirbel, Rock, Ober- und Unterarm. Die Beine sind
      Streckknochen vom Becken zum stehenden Fuß (`reach`).
@@ -46,7 +47,7 @@ node --test src/scripts/effects/chopper-rig.test.mjs scripts/chopper-play.test.m
 
 - höchstens drei Knochen je Drohne
 - dass nichts reißt (Nachbarn auf einer Linie dehnen sich über die Schleife höchstens auf das 1,8-Fache)
-- die Winkhand bleibt neben dem Kopf
+- die Winkhand bleibt neben dem Kopf und der Winkarm des Mädchens hält klaren Abstand zu den Haaren
 - Chopper hebt ab und der Ball sitzt am Maul
 - nahtlose Schleife und ruhige Binnenlinien
 

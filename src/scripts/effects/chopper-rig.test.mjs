@@ -53,6 +53,12 @@ test('die Winkhand bleibt neben dem Kopf, Chopper hebt ab und fängt mit dem Mau
     const eyes = kidRig(k).pts.map((d, j) => (d.tag === 'eye' ? a + j : -1)).filter((j) => j >= 0);
     const cx = (f.x[eyes[0]] + f.x[eyes[1]]) / 2, cy = (f.y[eyes[0]] + f.y[eyes[1]]) / 2 - 0.86 * 0.05;
     for (let i = arm[0]; i < arm[1]; i++) assert.ok(Math.hypot(f.x[i] - cx, f.y[i] - cy) > 0.86 * 0.15, `${k} ${t.toFixed(2)} s: Arm über dem Gesicht`);
+    if (k === 'girl') {
+      const hair = kidRig('girl').pts.map((d, j) => (d.tag === 'hair' ? a + j : -1)).filter((j) => j >= 0);
+      let gap = Infinity;
+      for (let i = arm[0]; i < arm[1]; i++) for (const h of hair) gap = Math.min(gap, Math.hypot(f.x[i] - f.x[h], f.y[i] - f.y[h]));
+      assert.ok(gap > 0.02, `Mädchen ${t.toFixed(2)} s: Winkarm zu nah an den Haaren (${gap.toFixed(4)})`);
+    }
   }
   const ground = s.at(0.4), air = s.at(2.15);
   const low = (f) => Math.max(...f.y.slice(0, D));
