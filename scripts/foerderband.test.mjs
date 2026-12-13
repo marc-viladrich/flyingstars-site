@@ -1,14 +1,14 @@
 // Runde 11b (große Motive): Wächter für scenes/gross/foerderband.js, das Förderband im Marketing (3D und 3D+ ab 500).
 // Genau n Drohnen bei jeder einstellbaren Zahl, keine Klumpen, keine verstreuten Punkte, Bewegung in Drohnengrenzen (auch
 // auf den engen Bögen um die Rollen), Bilder schließen aneinander an, das Gehäuse fährt (der Bandlauf selbst ist Licht,
-// Runde 11b, Finten-Wächter), Modul und Deckel werden übergeben, das Produkt hebt am Ende ab und füllt das Bild,
-// mehr Drohnen bringen mehr Teile.
+// Runde 11b, Finten-Wächter), der Roboterarm holt Modul und Deckel von der Ablage und setzt sie ein (Runde 7, 13.12.2026),
+// das Produkt hebt am Ende ab, zerlegt sich in der Luft und fügt sich wieder zusammen, mehr Drohnen bringen mehr Teile.
 // Aufruf: node --test scripts/foerderband.test.mjs
 import './show-node-env.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { builders, beltModel, beltLevel } = await import('../src/scripts/scenes/gross/foerderband.js');
+const { builders, beltModel, beltLevel, PLAN_STORY, ACT } = await import('../src/scripts/scenes/gross/foerderband.js');
 const { GROSS } = await import('../src/scripts/scenes/gross/index.js');
 const { LIMITS } = await import('../src/scripts/show-flight.js');
 const { droneStops } = await import('../src/content/show-packages.ts');
@@ -95,26 +95,43 @@ test('Bilder schließen aneinander an (starre Teile, keine Wolke)', async () => 
   }
 });
 
-test('Mechanik: das Band läuft, das Gehäuse fährt mit, Modul und Deckel wandern vom Werkzeug ins Gehäuse, das Produkt hebt ab', async () => {
+test('Mechanik: das Gehäuse fährt zum Roboterarm, der Arm setzt Modul und Deckel ein, das Produkt hebt ab, zerlegt sich und fügt sich zusammen', async () => {
   for (const n of [400, 1000]) {
     const m = beltModel(n), { beats } = await builders.conveyorStory(n, ''), B = m.B;
     const tagged = (b, t, tag) => frame(b, t, B).filter((_, k) => m.tags[k] === tag);
-    const cx = (pts) => pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = (pts) => pts.reduce((s, p) => s + p[1], 0) / pts.length;
-    // Akt 1: das Gehäuse fährt nach rechts, die Banddrohnen oben ebenfalls (gleiche Strecke)
-    const box0 = cx(tagged(beats[0], 0, 'gehaeuse')), box1 = cx(tagged(beats[0], beats[0].hold, 'gehaeuse'));
+    const c = (pts, i) => pts.reduce((s, p) => s + p[i], 0) / pts.length, dist = (a, b) => Math.hypot(c(a, 0) - c(b, 0), c(a, 1) - c(b, 1), c(a, 2) - c(b, 2));
+    // Bild 0: das Gehäuse fährt nach rechts zum Arm
+    const box0 = c(tagged(beats[0], 0, 'gehaeuse'), 0), box1 = c(tagged(beats[0], beats[0].hold, 'gehaeuse'), 0);
     assert.ok(box1 - box0 > 0.4, `${n}: Gehäuse fährt nur ${(box1 - box0).toFixed(2)}`);
-    // Modul: vorher über dem Gehäuse, nach Akt 2 im Gehäuse (Mitte des Moduls innerhalb des Gehäuses)
-    const g = tagged(beats[2], 0, 'gehaeuse'), mod = tagged(beats[2], 0, 'modul');
-    assert.ok(Math.abs(cx(mod) - cx(g)) < 0.03 && Math.abs(cy(mod) - cy(g)) < 0.06, `${n}: Modul sitzt nicht im Gehäuse`);
-    assert.ok(cy(tagged(beats[0], 0, 'modul')) > cy(tagged(beats[0], 0, 'gehaeuse')) + 0.2, `${n}: Modul hängt anfangs nicht am Greifer`);
-    // Deckel: nach Akt 3 oben auf dem Gehäuse
+    // Modul und Deckel liegen anfangs auf der Ablage, weit weg vom Gehäuse
+    assert.ok(dist(tagged(beats[0], 0, 'modul'), tagged(beats[0], 0, 'gehaeuse')) > 0.6, `${n}: Modul liegt anfangs nicht auf der Ablage`);
+    assert.ok(dist(tagged(beats[0], 0, 'deckel'), tagged(beats[0], 0, 'gehaeuse')) > 0.6, `${n}: Deckel liegt anfangs nicht auf der Ablage`);
+    // nach Bild 1 sitzt das Modul im Gehäuse, nach Bild 2 liegt der Deckel oben auf
+    const g2 = tagged(beats[2], 0, 'gehaeuse'), mod = tagged(beats[2], 0, 'modul');
+    assert.ok(Math.abs(c(mod, 0) - c(g2, 0)) < 0.03 && Math.abs(c(mod, 1) - c(g2, 1)) < 0.06, `${n}: Modul sitzt nicht im Gehäuse`);
     const g3 = tagged(beats[3], 0, 'gehaeuse'), lid = tagged(beats[3], 0, 'deckel');
-    assert.ok(Math.abs(cx(lid) - cx(g3)) < 0.03 && Math.abs(Math.max(...lid.map((p) => p[1])) - Math.max(...g3.map((p) => p[1]))) < 0.05, `${n}: Deckel liegt nicht auf dem Gehäuse`);
-    // Höhepunkt: das fertige Produkt steigt über die Anlage und wird mindestens 1,8-mal so breit
-    const end = tagged(beats[3], beats[3].hold, 'gehaeuse');
-    assert.ok(cy(end) > cy(g3) + 0.6 && extent(end, 0) > 1.8 * extent(g3, 0), `${n}: Produkt steigt ${(cy(end) - cy(g3)).toFixed(2)}, Breite ${(extent(end, 0) / extent(g3, 0)).toFixed(2)}×`);
+    assert.ok(Math.abs(c(lid, 0) - c(g3, 0)) < 0.03 && Math.abs(Math.max(...lid.map((p) => p[1])) - Math.max(...g3.map((p) => p[1]))) < 0.06, `${n}: Deckel liegt nicht auf dem Gehäuse`);
+    // Bild 3: das fertige Produkt steigt über die Anlage und wird mindestens 1,8-mal so breit, dann zerlegt es sich in der
+    // Luft (Deckel deutlich über dem Gehäuse) und fügt sich am Ende wieder zusammen
+    const tx = PLAN_STORY.hero.explode - ACT[3], top = tagged(beats[3], tx, 'gehaeuse');
+    assert.ok(c(top, 1) > c(g3, 1) + 0.5 && extent(top, 0) > 1.8 * extent(g3, 0), `${n}: Produkt steigt ${(c(top, 1) - c(g3, 1)).toFixed(2)}, Breite ${(extent(top, 0) / extent(g3, 0)).toFixed(2)}×`);
+    const gap = (t) => dist(tagged(beats[3], t, 'deckel'), tagged(beats[3], t, 'gehaeuse')); // Abstand im Raum: der Schwenk der Ansicht zählt nicht
+    const g0 = gap(tx), mid = gap(tx + 2.2), last = gap(beats[3].hold);
+    assert.ok(mid > g0 + 0.15, `${n}: zerlegt sich nicht (Abstand ${g0.toFixed(2)} → ${mid.toFixed(2)})`);
+    assert.ok(Math.abs(last - g0) < 0.02, `${n}: fügt sich nicht wieder zusammen (${g0.toFixed(2)} → ${last.toFixed(2)})`);
+    assert.equal(beats.length, 4, `${n}: vier Bilder (ein fünftes stellt zwei Wolken hintereinander, show-clouds.test.mjs)`);
     // die Anlage füllt die Bühne: mindestens 80 % der Bildbreite
     assert.ok(extent(frame(beats[1], 0), 0) >= 0.8 * extent(beats[1].fitPts, 0), `${n}: Anlage nur ${(extent(frame(beats[1], 0), 0) / extent(beats[1].fitPts, 0) * 100).toFixed(0)} % der Breite`);
+  }
+});
+
+test('der Roboterarm greift dort, wo die Teile liegen, und setzt sie dort ab, wo sie hingehören', async () => {
+  const { PLAN_STORY, ARM } = await import('../src/scripts/scenes/gross/foerderband.js');
+  // Greifpunkt der Hand und Mitte des Teils fallen beim Greifen zusammen (sonst schwebte das Teil neben der Hand)
+  for (const [body, t] of [['modul', PLAN_STORY.bodies.modul], ['deckel', PLAN_STORY.bodies.deckel]]) {
+    const times = [5, 10, 15, 20, 25].map((T) => [T, ARM.frames(PLAN_STORY.arm(T)).tip, t(T).o]);
+    const close = times.filter(([, tip, o]) => Math.hypot(tip[0] - o[0], tip[1] - o[1], tip[2] - o[2]) < 0.01);
+    assert.ok(close.length >= 1, `${body}: Hand und Teil treffen sich nie (${times.map(([T, tip, o]) => `${T}: ${Math.hypot(tip[0] - o[0], tip[1] - o[1], tip[2] - o[2]).toFixed(3)}`).join(', ')})`);
   }
 });
 
