@@ -524,7 +524,11 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   }
 
   /** Shows a scene at a size factor (1 = fills the stage), starting at beat at; instant: already formed (first view
-   * of the page). Paused or reduced motion shows the motif of that beat at rest. */
+   * of the page) at exactly that beat, and the show plays on from there. Paused or reduced motion shows the motif of
+   * that beat at rest (its last picture).
+   * Runde 7 (Marc, 13.12.2026: „Frischer Browser: Winter & Silvester startet nicht beim ersten Motiv, sondern mittendrin,
+   * der Stern formt sich aus dem Christbaum“): instant stand bis dahin auch im laufenden Ablauf am Ende des Motivs
+   * (motifEnd). Bei einer Geschichte wie Schneeflocke → Lichterbaum → Stern sprang die erste Ansicht so an deren Ende. */
   function show(next, droneCountOf, sizeFactor = 1, { instant = false, at = 0, cloud: viaCloud = false, reveal = false } = {}) {
     if (!next?.beats?.length) return; // eine Szene ohne Bilder ändert nichts: das bisherige Bild bleibt stehen
     let required = Math.max(active, leaveEnd);
@@ -534,7 +538,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     if (!fitWhenUsed) fit(scene.beats);
     groupOf.fill(""); // a new scene: every drone is free to take any place
     const k = Math.max(0, Math.min(scene.beats.length - 1, at));
-    if (instant || still()) settle(now(), motifEnd(k)); else startBeat(k, now(), false, viaCloud);
+    if (still()) settle(now(), motifEnd(k)); else if (instant) settle(now(), k); else startBeat(k, now(), false, viaCloud);
     if (instant && reveal && !still()) {
       revealR = new Float32Array(active);
       let cx = 0, cy = 0, m = 0, R = 1e-6;

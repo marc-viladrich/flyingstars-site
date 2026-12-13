@@ -93,3 +93,16 @@ test('a scene without pictures leaves the current picture standing and keeps the
   assert.doesNotThrow(() => { field.show({ beats: [] }, 100); field.show(undefined, 100); advance(30); });
   complete(120);
 });
+
+// Runde 7 (Marc, 13.12.2026): Die erste Ansicht (instant) steht im laufenden Ablauf genau auf dem verlangten Bild, nicht am
+// Ende seines Motivs. Bei Winter & Silvester begann der Konfigurator sonst mit dem Stern am Ende der Geschichte
+// Schneeflocke → Lichterbaum → Stern. Angehalten (oder bei reduzierter Bewegung) steht weiter das Ende des Motivs.
+test('instant shows the requested beat while playing and the end of its motif only when held', (t) => {
+  const { field, canvas } = fixture(t);
+  const story = () => ({ beats: [0, 0, 0, 1].map((segment) => ({ pts: points(120), segment, hold: 2 })), loopTo: 0 });
+  field.show(story(), 120, 1, { instant: true, at: 0 });
+  assert.equal(canvas.dataset.beat, '0', 'erste Ansicht beim ersten Bild des ersten Motivs');
+  field.setPaused(true);
+  field.show(story(), 120, 1, { instant: true, at: 0 });
+  assert.equal(canvas.dataset.beat, '2', 'angehalten: das fertige Motiv');
+});

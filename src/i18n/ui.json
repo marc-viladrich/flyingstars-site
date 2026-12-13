@@ -2260,14 +2260,14 @@
     "nl": "Uit onze catalogus"
   },
   "logoShowcase.badge.city": {
-    "de": "Stadt & Land",
-    "en": "City & state",
-    "nl": "Stad & deelstaat"
+    "de": "Beispiel · Stadt & Land",
+    "en": "Example · city & state",
+    "nl": "Voorbeeld · stad & deelstaat"
   },
   "logoShowcase.badge.real": {
-    "de": "Echte Show",
-    "en": "Real show",
-    "nl": "Echte show"
+    "de": "Aus unseren Shows",
+    "en": "From our shows",
+    "nl": "Uit onze shows"
   },
   "logoShowcase.caption": {
     "de": "{name} mit {n} Drohnen",
@@ -2285,14 +2285,14 @@
     "nl": "Show met logo aanvragen"
   },
   "logoShowcase.divider.examples": {
-    "de": "Städte & Länder",
-    "en": "Cities & states",
-    "nl": "Steden & deelstaten"
+    "de": "Beispiele · Städte & Länder",
+    "en": "Examples · cities & states",
+    "nl": "Voorbeelden · steden & deelstaten"
   },
   "logoShowcase.divider.real": {
-    "de": "Echte Shows",
-    "en": "Real shows",
-    "nl": "Echte shows"
+    "de": "Aus unseren Shows",
+    "en": "From our shows",
+    "nl": "Uit onze shows"
   },
   "logoShowcase.drones": {
     "de": "Drohnen",
@@ -2320,9 +2320,9 @@
     "nl": "Steden & deelstaten"
   },
   "logoShowcase.filter.real": {
-    "de": "Echte Shows",
-    "en": "Real shows",
-    "nl": "Echte shows"
+    "de": "Unsere Shows",
+    "en": "Our shows",
+    "nl": "Onze shows"
   },
   "logoShowcase.filters": {
     "de": "Logos filtern",

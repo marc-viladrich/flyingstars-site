@@ -1,6 +1,5 @@
 import { localeFromPath, localeFormat, formatNumber } from '../i18n/routing.mjs';
-import { fromPrice } from '../content/price-model.mjs';
-import { startingPrice } from '../lib/price.mjs';
+import { euroLevel } from './teaser-euros.mjs';
 const locale = localeFromPath(location.pathname);
 const formatLocale = localeFormat(locale);
 const { OCCASIONS } = getConfiguratorContent(locale);
@@ -91,7 +90,7 @@ export const REELS = {
   start: { still: 13, label: message('configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart'), items: [
     // 12.12.2026 (Marc): FlyingStars-Logo 100 (nur Bildmarke) → 200 (+ Schriftzug) → 300 (2-Schicht-3D-Bildmarke geschwenkt)
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
-    { occasion: "launch", kind: "showcaseLogo", logoId: "puma", drones: [96] },
+    { occasion: "launch", kind: "showcaseLogo", logoId: "puma", drones: [96], via: "umbau" }, // Runde 7: Logo → Logo ohne Wolke (handover)
     { occasion: "hochzeit", motif: "herz", drones: [100], arts: ["2d"] },
     { occasion: "launch", kind: "showcaseLogo", logoId: "eon", drones: [115] },
     { occasion: "jubilaeum", motif: "jubeltorte", value: "50", drones: [100, 200], beats: { HORIZON: [0, 1, -1] } }, // Torte 2D → zerlegt sich ab 200 zur 50
@@ -208,7 +207,9 @@ async function logoBeat(n) {
   if (!is3d) return { pts, hold: 2.6, run: true, frame: "brand", caption: message('showTeaser.theFlyingstarsLogoWithLetteringMadeOfValueDrones', { v0: n }) };
   // 300 Drohnen: 2-Schicht-3D-Bildmarke + Schriftzug schwenken sanft hin und her, damit die zweite Ebene sichtbar wird
   const fitPts = pts.flatMap(([x, y, z]) => [[x, y, z], [x * 1.08, y, z]]);
-  const live = (_b, _j, t, o) => { yaw(o, 0.44 * Math.sin((t * TAU) / 5.2)); };
+  // Runde 7: der Schwenk klingt in der letzten Sekunde der Haltezeit in die Frontansicht aus (ruhig, ohne Ruck), damit der
+  // Umbau zum nächsten Logo (handover) genau dort beginnt, wo das Bild steht
+  const live = (_b, _j, t, o) => { const u = Math.min(1, Math.max(0, (t - 3) / 1.2)); yaw(o, 0.44 * Math.sin((t * TAU) / 5.2) * (1 - u * u * (3 - 2 * u))); };
   return { pts, fitPts, hold: 4.2, live, shimmer: false, frame: "brand", caption: message('showTeaser.theFlyingstarsLogoWithLetteringMadeOfValueDrones', { v0: n }) };
 }
 
@@ -257,8 +258,10 @@ function reelParts(reel, { art = null, zoom = ZOOM } = {}) {
     if (!r) { skipped = true; continue; }
     // ein direkter Flug (cloud: false) gilt nur nach dem Motiv, auf das er sich bezieht; fiel das weg, kommt die Wolke
     const viaCloud = r.cloud !== false || skipped;
+    const viaUmbau = r.via === "umbau" && !skipped;
     skipped = false;
-    const steps = r.drones.map((n, step) => async () => {
+    const steps = r.drones.map((n, step) => async (before) => {
+      const prev = before?.at(-1);
       await idle();
       const pkg = r.tier ?? (lock && r.kind === "logo" ? lock : packageForDrones(n));
       let pick;
@@ -278,12 +281,16 @@ function reelParts(reel, { art = null, zoom = ZOOM } = {}) {
         // dichter werden (wie das Logo), darum ohne Schreib-Licht, mit Lichtlauf und eigenem Ausschnitt je Paket
         if (r.kind === "text") pick = pick.map((b) => ({ ...b, live: undefined, run: true, hold: 2.2 }));
       }
-      return pick.map((b, i) => ({ ...b, segment, zoom, cloud: viaCloud && step === 0 && i === 0, drones: n, reel: { ...r, pkg, n } }));
+      const framed = pick.map((b, i) => ({ ...b, segment, zoom, cloud: viaCloud && step === 0 && i === 0, drones: n, reel: { ...r, pkg, n } }));
+      if (!(viaUmbau && step === 0 && prev)) return framed;
+      // Runde 7: das Bild davor setzt sich zu diesem zusammen, ohne Wolke; das Bild danach beginnt nahtlos
+      framed[0] = { ...framed[0], cloud: false, seamless: true };
+      return [await handover(before, framed[0]), ...framed];
     });
     // Logo und Schriftzug haben je einen gemeinsamen Ausschnitt über ihre Drohnenzahlen.
     const frames = r.kind === "logo" ? [steps.filter((_, i) => r.drones[i] <= LOGO_FULL), steps.filter((_, i) => r.drones[i] > LOGO_FULL)] : steps.map((step) => [step]);
-    for (const frame of frames) if (frame.length) parts.push(async () => {
-      const beats = (await Promise.all(frame.map((step) => step()))).flat();
+    for (const frame of frames) if (frame.length) parts.push(async (before) => {
+      const beats = (await Promise.all(frame.map((step, i) => step(i === 0 ? before : null)))).flat();
       // Lichtlauf vor dem Anzeigen rechnen (O(n²)).
       for (const b of beats) rankOf(b);
       return beats;
@@ -294,7 +301,7 @@ function reelParts(reel, { art = null, zoom = ZOOM } = {}) {
 
 export async function buildReel(reel = REEL, options = {}) {
   const beats = [];
-  for (const part of reelParts(reel, options)) beats.push(...await part());
+  for (const part of reelParts(reel, options)) beats.push(...await part(beats));
   const join = await reelJoin(beats.at(-1), beats[0]);
   if (join) beats.push(join);
   return { beats, loopTo: 0, ...(join ? { loopJoined: true } : {}) };
@@ -314,7 +321,7 @@ export async function openReel(field, reel, options) {
     pending = true;
     idle().then(async () => {
       if (!field.isShowing(scene)) { pending = false; return; }
-      const beats = await parts[next]();
+      const beats = await parts[next](scene.beats);
       const complete = next + 1 === parts.length;
       const join = complete && await reelJoin(beats.at(-1), scene.beats[0]);
       if (join) beats.push(join);
@@ -333,6 +340,25 @@ export async function openReel(field, reel, options) {
   return { scene, advance };
 }
 
+/**
+ * Runde 7 (Marc, 13.12.2026: „Übergang FlyingStars-Logo → PUMA-Logo netter machen, die lebendige Wolke funktioniert da
+ * nicht“): Ein Eintrag mit via: "umbau" kommt nicht durch die Wolke, sondern setzt sich aus dem Bild davor zusammen
+ * (scenes/umbau.js). Logo → Logo ist ein Übergang mit Bezug: von links nach rechts lösen sich gleichmäßig über das alte
+ * Logo verteilte Drohnen und fliegen streifenweise geordnet an ihren Platz im neuen (links zu links, rechts zu rechts),
+ * leuchten unterwegs leicht auf; die Drohnen, die das kleinere Logo nicht braucht, glimmen im selben Durchgang kurz auf
+ * und verlöschen an ihrem Platz. Beide Bilder stehen in eigenen Ausschnitten, der Umbau rechnet zwischen ihnen um
+ * (refit, wie die Schleife). Gilt nur für diesen Eintrag, alle anderen Übergänge bleiben, wie sie sind.
+ */
+async function handover(before, next) {
+  const { reassemble } = await import("./scenes/umbau.js");
+  // der Umbau übernimmt den Ausschnitt des alten Bildes samt seiner Gruppe (dasselbe Motiv, derselbe frame: das Logo mit
+  // 200 und 300 Drohnen), damit er auf dem Bildschirm genau dort beginnt, wo es steht
+  const prev = before.at(-1), same = (b) => (b.segment ?? 0) === (prev.segment ?? 0) && (b.frame ?? "") === (prev.frame ?? "");
+  const fitPts = before.filter(same).flatMap((b) => b.fitPts ?? b.pts.map((p) => p.slice(0, 3)));
+  const morph = reassemble(prev, next, { caption: next.caption, order: (p) => p[0], leaveOrder: (p) => p[0], layers: 8, movers: "even", sparkle: 0.4, spread: 2.6, fly: 2.5, keepLit: true, refit: true, seamless: true });
+  return Object.assign(morph, { segment: next.segment, frame: `uebergabe-${next.segment}`, zoom: prev.zoom, fitPts, cloud: false, drones: next.drones, reel: next.reel });
+}
+
 /** Der Umbau vom letzten Bild zurück zum ersten (LOOP_LINGER): die leuchtenden Drohnen bauen das erste Bild, die übrigen
  * verlöschen an ihrem Platz und gehen mit dessen Start in Reserve. Beide Bilder stehen in eigenen Ausschnitten, der Umbau
  * rechnet beim Abspielen zwischen ihnen um (refit). Er gehört zum ersten Motiv (segment, Wireframe: Regler, Paket und
@@ -344,9 +370,9 @@ async function loopBeat(last, first) {
   return Object.assign(morph, { segment: first.segment, frame: "schleife", zoom: last.zoom, fitPts: last.fitPts ?? last.pts.map((p) => p.slice(0, 3)), cloud: false, drones: first.drones, reel: first.reel });
 }
 
-/** Preismodell 2027 (12.12.2026): neben der Drohnenzahl der Ab-Preis dazu (Liste − höchster Rabatt, price-model.mjs); er
- * zählt wie die Zahl weich zum neuen Wert, Zwischenwerte auf 50 € gerundet. Vorher acht Euro-Zeichen als Stufen. */
-export const teaserPrice = (n) => fromPrice(n);
+/** Runde 7 (Marc, 13.12.2026): wieder die Preis-Range als Euro-Zeichen statt des Ab-Preises (12.12.2026), die Stufe aus dem
+ * Preismodell 2027 (teaser-euros.mjs, keine festen Preisgrenzen). */
+export const euros = (n) => euroLevel(n);
 
 /** Startet das Showreel in root (ein Element mit data-cft-root, Ablauf in data-reel). Gibt eine Funktion zum Aufräumen zurück. */
 export function initTeaser(root) {
@@ -355,9 +381,11 @@ export function initTeaser(root) {
   const reel = REELS[root.dataset.reel] ? root.dataset.reel : "start";
   const q = (name) => root.querySelector(`[data-cft="${name}"]`);
   const all = (name) => [...root.querySelectorAll(`[data-cft="${name}"]`)];
-  const priceTag = q("price"), count = q("count"), note = q("note");
+  const coins = all("euro"), price = q("price"), count = q("count"), note = q("note");
   const num = (v) => formatNumber(v, localeFormat(locale));
-  const showCount = counter(count, { format: num }), showPrice = priceTag ? counter(priceTag, { format: (v) => startingPrice(Math.round(v / 50) * 50, locale) }) : () => {};
+  const showCount = counter(count, { format: num });
+  /** Euro-Zeichen: die ersten euros(n) hell; data-level trägt die Stufe (Prüfwerkzeuge). */
+  const showPrice = (n) => { const e = euros(n); coins.forEach((c, i) => c.classList.toggle("is-on", i < e)); if (price) price.dataset.level = String(e); };
   let streaming;
   let last = { n: null, note: null };
   /** Die Anzeige folgt der Bühne: große Drohnenzahl (zählt weich, count-to.js) und Euro-Stufen; dazu die Schrift unten auf
@@ -366,7 +394,7 @@ export function initTeaser(root) {
     const r = beat.reel; if (!r) return;
     if (r.n !== last.n) {
       showCount(r.n);
-      showPrice(teaserPrice(r.n));
+      showPrice(r.n);
     }
     if (r.note !== last.note) {
       if (r.note) { const b = document.createElement("b"); b.textContent = r.note[0]; note.replaceChildren(b, document.createTextNode(r.note[1])); }

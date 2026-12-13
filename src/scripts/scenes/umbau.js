@@ -49,8 +49,14 @@ const paintsAt = (beat, j, t) => { if (!beat.live) return false; const p = beat.
  * Bildschirm genau dort, wo das alte Bild steht, und endet genau dort, wo das neue beginnt, ohne Maßstabssprung.
  * from und to müssen dafür die Bilder sein, die wirklich in der Szene stehen, und das Ergebnis darf nicht kopiert werden
  * (live liest den eigenen Ausschnitt am zurückgegebenen Objekt).
+ * movers: "even" (Runde 7, Logo → Logo im Teaser): hat das neue Bild weniger Plätze, bauen es Drohnen, die gleichmäßig
+ * über das alte Bild verteilt sind (jede k-te in leaveOrder), nicht die ersten; die übrigen verlöschen nicht alle zu
+ * Beginn, sondern in derselben Staffelung (leaveOrder) wie die fliegenden: ein geordneter Durchgang über das ganze Bild.
+ * sparkle (Runde 7, 0 = aus): ein leichtes Funkeln, einmal je Drohne. Fliegende leuchten unterwegs etwas auf (statt
+ * leicht zu dimmen), verlöschende glimmen kurz auf, bevor sie ausgehen. Kein Blinken: je Drohne ein einziger weicher
+ * Anstieg, zeitlich über den Durchgang verteilt.
  */
-export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 2.2, order = (p) => p[1], leaveOrder = (p) => p[1], layers = 6, at = from.hold ?? 2.2, seamless = false, keepLit = false, refit = false } = {}) {
+export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 2.2, order = (p) => p[1], leaveOrder = (p) => p[1], layers = 6, at = from.hold ?? 2.2, seamless = false, keepLit = false, refit = false, movers: pickMovers = 'first', sparkle = 0 } = {}) {
   const A = poseAt(from, at), B = poseAt(to, 0), M = Math.max(A.length, B.length);
   const litA = A.map((o) => o[3] > 0.05), litB = B.map((o) => o[3] > 0.05);
   // Startplätze: die Drohnen des alten Bildes, fehlende parken dunkel auf den hellsten Plätzen (jeder Platz höchstens
@@ -67,8 +73,13 @@ export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 
   const byHeight = src.map((s, j) => [leaveOrder(s.p) + (s.lit ? 0 : keepLit ? 1e6 : 0.5), j]).sort((a, b) => a[0] - b[0]).map(([, j]) => j);
   const slotOf = new Int32Array(M).fill(-1), rank = new Float64Array(M);
   byOrder.forEach((i, r) => { rank[i] = r / Math.max(1, byOrder.length - 1); });
-  // überzählige Drohnen: die dunkelsten und höchsten (am Ende von byHeight) bleiben stehen
-  const movers = byHeight.slice(0, slots.length);
+  // überzählige Drohnen: die dunkelsten und höchsten (am Ende von byHeight) bleiben stehen; "even": gleichmäßig verteilt
+  // unter den leuchtenden (dunkle Startplätze zuletzt)
+  const litCount = byHeight.filter((j) => src[j].lit).length;
+  const even = pickMovers === 'even' && slots.length < litCount;
+  const movers = even ? Array.from({ length: slots.length }, (_, r) => byHeight[Math.floor(((r + 0.5) * litCount) / slots.length)]) : byHeight.slice(0, slots.length);
+  const leaveRank = new Float64Array(M);
+  byHeight.forEach((j, r) => { leaveRank[j] = r / Math.max(1, byHeight.length - 1); });
   const L = Math.max(1, Math.min(layers, Math.ceil(slots.length / 24)));
   for (let l = 0; l < L; l++) {
     const a = Math.floor((l * slots.length) / L), b = Math.floor(((l + 1) * slots.length) / L);
@@ -81,8 +92,11 @@ export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 
   for (let j = 0; j < M; j++) {
     const i = slotOf[j];
     if (i >= 0) { target[j] = slots[i].p; litT[j] = slots[i].lit ? 1 : 0; leave[j] = rank[i] * spread; }
-    else { target[j] = src[j].p; litT[j] = 0; leave[j] = 0; }
+    else { target[j] = src[j].p; litT[j] = 0; leave[j] = even ? leaveRank[j] * spread : 0; }
   }
+  // Funkeln: je Drohne eine eigene Stärke (manche glimmen deutlich, die meisten nur leicht)
+  const glint = new Float64Array(M);
+  if (sparkle) for (let j = 0; j < M; j++) { const h = Math.abs(Math.sin(j * 12.9898 + 4.1) * 43758.5453) % 1; glint[j] = sparkle * (h > 0.7 ? 1 : 0.35); }
   const pts = src.map((s) => [s.p[0], s.p[1], s.p[2], ...s.c]), litS = src.map((s) => s.lit);
   // Zielfarbe je Platz: setzt das neue Bild bei t = 0 eine eigene Farbe, diese; sonst die seines Punkts, erst beim Abspielen
   // gelesen (getönt wie das Bild selbst)
@@ -102,8 +116,8 @@ export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 
         const [rb, bx, by] = toIndex[j] ? frameInto(to.fit) : frameInto(from.fit);
         o[0] = lerp(sx, q[0] * rb + bx, u); o[1] = lerp(sy, q[1] * rb + by, u); o[2] = lerp(sz, q[2] * rb, u);
       } else for (let c = 0; c < 3; c++) o[c] = lerp(b[c], q[c], u);
-      if (litS[j] && litT[j]) o[3] = 1 - 0.3 * Math.sin(Math.PI * u);
-      else if (litS[j]) o[3] = 1 - smooth(u / 0.6);
+      if (litS[j] && litT[j]) o[3] = glint[j] ? 1 + glint[j] * Math.sin(Math.PI * u) ** 2 : 1 - 0.3 * Math.sin(Math.PI * u);
+      else if (litS[j]) o[3] = glint[j] ? (1 - smooth((u - 0.2) / 0.5)) * (1 + glint[j] * Math.sin(Math.PI * Math.min(1, u / 0.4))) : 1 - smooth(u / 0.6);
       else if (litT[j]) o[3] = smooth((u - 0.6) / 0.4);
       else o[3] = 0;
       // Farbe: unterwegs von der alten zur neuen (dunkel ankommende Drohnen gleich in der neuen)

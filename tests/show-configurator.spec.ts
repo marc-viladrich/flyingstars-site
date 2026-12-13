@@ -618,7 +618,7 @@ test('Schaufenster: Direktlinks öffnen den Logo-Anlass, Show-Bedienung tritt zu
     await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'flyingstars');
     await expect(page.locator('#cfg-sc-n')).toHaveText('198');
     await expect(page.locator('#cfg-sc-label')).toHaveText('FlyingStars');
-    await expect(page.locator('#cfg-sc-badge')).toHaveText('Echte Show');
+    await expect(page.locator('#cfg-sc-badge')).toHaveText('Aus unseren Shows');
     await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 36');
     await expect(page.locator('#cfg-sc-chips [data-logo]:not([hidden])')).toHaveCount(36);
     await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(2);
@@ -661,7 +661,7 @@ test('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name 
   await expect(page.locator('#cfg-sc-play')).toHaveAttribute('data-paused', 'true');
   await expect(page.locator('#cfg-sc-play')).toHaveAccessibleName('Abspielen');
   await expect(page.locator('#cfg-sc-n')).toHaveText('118');
-  await expect(page.locator('#cfg-sc-badge')).toHaveText('Echte Show');
+  await expect(page.locator('#cfg-sc-badge')).toHaveText('Aus unseren Shows');
   await page.waitForTimeout(5500);
   expect(await shown(page)).toBe('bosch');
   await page.locator('#cfg-sc-play').click();
@@ -676,16 +676,19 @@ test('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name 
   await expect(page.locator('#cfg-sc-pos')).toHaveText('7 / 36');
 });
 
-test('Schaufenster: Filter Echte Shows & Städte/Länder (mit Nieheim); Trennlinien nur in Alle', async ({ page }) => {
+test('Schaufenster: Filter Aus unseren Shows & Städte/Länder (mit Nieheim); Trennlinien nur in Alle', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openShowcase(page);
   const visible = () => page.locator('#cfg-sc-chips [data-logo]:not([hidden])');
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(2);
+  // Runde 7 (Marc): „aus unseren Shows“ statt „echte Shows“; Städte und Länder tragen „Beispiel“ (keine echten Kunden)
+  await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveText(['Aus unseren Shows', 'Beispiele · Städte & Länder']);
+  await expect(page.locator('#cfg-sc-filters label:has([value="real"])')).toHaveText('Unsere Shows'); // kurz, die Filterzeile bleibt einzeilig
   await page.locator('#cfg-sc-filters label:has([value="city"])').click();
   await expect(page.locator('#cfg-sc-chips .cfg-sc-divider')).toHaveCount(0);
   await expect(visible()).toHaveText(['Bayern', 'Franken', 'Hessen', 'Stadt Hamburg', 'Stadt Nieheim']);
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'bayern');
-  await expect(page.locator('#cfg-sc-badge')).toHaveText('Stadt & Land');
+  await expect(page.locator('#cfg-sc-badge')).toHaveText('Beispiel · Stadt & Land'); // Runde 7: keine echten Aufträge
   await expect(page.locator('#cfg-sc-pos')).toHaveText('1 / 5');
   await page.locator('#cfg-sc-chips [data-logo="nieheim"]').click();
   await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'nieheim');
