@@ -67,7 +67,8 @@ const CAP_GROUPS = [
   [260, "qr2d qrHorizon"],
   [360, "clock clock3d clockStory champagne3d champagneStory flutes2d bulb2d bulb3d bulbStory trophy2d trophy3d trophyStory shield shield3d shieldStory tower tower3d towerStory book2d book3d bookStory harpHorizon harpStory masks3d maskStory curtain curtainStar curtainStory compass2d compass3d wheel2d wheel3d wheelStory jahre2d adventskranz2d"],
   [450, "dancer2d dancer3d dancerStory hummingbird2d hummingbird3d hummingbirdStory dolphin2d dolphin3d dolphinStory butterfly2d butterfly3d butterflyStory lotus3d lotusStory dragon3d dragonStory dragonRise travelStory kick2d kickHorizon diveHorizon"],
-  [480, "fireworkSpark fireworkHorizon fireworkStory kickStory diveStory heartsStory heartTunnel ringsLink ringStory dragonHead"],
+  [480, "fireworkSpark fireworkHorizon fireworkStory kickStory diveStory heartsStory heartTunnel ringsLink ringStory"],
+  [700, "dragonHead"], // Runde 7 (13.12.2026): Drachenkopf als modellierte Hülle mit Konturlinien, bis 700 kommen Teile dazu
   [580, "adventskranz3d adventskranzStory"],
   [620, "countdown3d countdownStory skaters3d skatersStory"],
   [680, "potteryWheel3d potteryWheelStory octopus3d octopusStory"],

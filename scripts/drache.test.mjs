@@ -5,7 +5,9 @@
 // Feuerstoß als Höhepunkt mit eigenem Bildausschnitt). Genau n Drohnen bei jeder einstellbaren Zahl, keine Klumpen, keine
 // verstreuten Punkte, Bewegung in Drohnengrenzen, räumlich statt flach, Lesbarkeit (die Zeichen eines Drachen, wenige
 // Linien bei 300, kein zweites Auge wie eine Brille, der Kopf füllt das Bild, die Flamme den halben Himmel), Übergang ohne
-// Wolke mit denselben Drohnen, mehr Teile bei mehr Drohnen.
+// Wolke mit denselben Drohnen, mehr Teile bei mehr Drohnen. Runde 7 (13.12.2026, Marc: „nur der Kopf sieht viel zu lame
+// aus“): der Kopf neu nach dem Phönix-/Rentier-Paradigma (catalog-3d/drachenkopf.js: Hülle, Konturlinien, Skelett); die
+// Flammenmähne ist das Feuer, die Barteln bleiben am Kopf; Detailstufen 400/600, weil der Kopf jetzt bis 700 Drohnen nutzt.
 // Aufruf: node --test scripts/drache.test.mjs
 import './show-node-env.mjs';
 import test from 'node:test';
@@ -97,12 +99,15 @@ test('räumlich, nicht flach: Rumpf und Schwanz schwingen in die Tiefe, Flügel 
     assert.ok(off >= 0.3, `Drache ${n}: Kopf nur ${(off * 100).toFixed(0)} % abseits der Mittelebene`);
   }
   for (const n of [300, 500, 1000]) {
-    const h = headModel(n), pts = h.pts.slice(0, h.B), w = extent(pts, 0), off = pts.filter((p) => Math.abs(p[2]) > 0.1 * w).length / pts.length;
-    assert.ok(off >= 0.3, `Kopf ${n}: nur ${(off * 100).toFixed(0)} % abseits der Mittelebene (Hörner, Augen, Brauen, Zähne, Barteln)`);
+    // Runde 7: Hülle mit Linien auf beiden Kopfseiten; gemessen an der Kopflänge ohne die langen Hörner der alten Fassung
+    // (mindestens die Hälfte der Kopfdrohnen mehr als 6 % der Breite neben der Mittelebene; Stand R7: 57–61 %)
+    const h = headModel(n), pts = h.pts.slice(0, h.B), w = extent(pts, 0), off = pts.filter((p) => Math.abs(p[2]) > 0.06 * w).length / pts.length;
+    assert.ok(off >= 0.5, `Kopf ${n}: nur ${(off * 100).toFixed(0)} % abseits der Mittelebene (Hörner, Augen, Brauen, Zähne, Barteln)`);
   }
-  // die Drehung zum Publikum zeigt die Tiefe: die Hörner laufen auseinander (Stand 11b bei 300: Abstand der Hornspitzen in x 0,51 → 0,75)
+  // die Drehung zum Publikum zeigt die Tiefe: die Hörner laufen auseinander (Stand 11b bei 300: Abstand der Hornspitzen in x 0,51 → 0,75;
+  // Runde 7: die Hörner sind länger, gemessen werden nur ihre Spitzen ab x = 0,9)
   const { beats } = await builders.dragonHead(300, ''), h = headModel(300), b = beats[1];
-  const tips = (t) => { const xs = []; b.pts.forEach((p, j) => { if (h.tags[j] === 'horn' && h.pts[j][0] > 0.7) { const o = [p[0], p[1], p[2], 1]; b.live(p, j, t, o); xs.push(o[0]); } }); return extent(xs.map((x) => [x]), 0); };
+  const tips = (t) => { const xs = []; b.pts.forEach((p, j) => { if (h.tags[j] === 'horn' && h.pts[j][0] > 0.9) { const o = [p[0], p[1], p[2], 1]; b.live(p, j, t, o); xs.push(o[0]); } }); return extent(xs.map((x) => [x]), 0); };
   assert.ok(tips(b.hold) > 1.3 * tips(0), `Hornspitzen: ${tips(0).toFixed(2)} → ${tips(b.hold).toFixed(2)} beim Drehen`);
 });
 
@@ -110,15 +115,16 @@ test('lesbar: die Zeichen eines Drachen, wenige Linien bei 300, kein zweites Aug
   for (const n of [300, 500, 1000]) {
     const h = headModel(n), count = (...t) => h.tags.filter((x) => t.includes(x)).length;
     // Hörner, Fangzähne, Auge mit Braue, Nüster, Mähne und Barteln tragen je eigene Drohnen (ohne sie ist es kein Drachenkopf)
-    for (const [t, min] of [[['horn'], 40], [['zahn', 'kieferzahn'], 8], [['auge', 'pupille'], 10], [['braue'], 8], [['nuester'], 4], [['maehne'], 30], [['barteln'], 20]]) assert.ok(count(...t) >= min, `Kopf ${n}: ${t.join('/')} hat nur ${count(...t)} Drohnen`);
+    for (const [t, min] of [[['horn'], 40], [['zahn', 'kieferzahn'], 8], [['auge', 'pupille'], 10], [['braue'], 8], [['nuester'], 2], [['maehne'], 30], [['barteln'], 16], [['kamm'], 10], [['kiefer'], 12]]) assert.ok(count(...t) >= min, `Kopf ${n}: ${t.join('/')} hat nur ${count(...t)} Drohnen`);
     // keine Sonnenscheibe, keine Voluten mehr (Marc 20.11.: Sonne raus; Runde 11b: Drohnen gehören in den Kopf, nicht in Beiwerk)
     assert.equal(count('sonne', 'atem'), 0, `Kopf ${n}: Sonne oder Voluten`);
-    // Kopf und Feuer: wie viele Drohnen tragen später das Feuer (Mähne und Barteln), mindestens ein Viertel
+    // Kopf und Feuer: wie viele Drohnen tragen später das Feuer (seit Runde 7 die Flammenmähne), mindestens ein Viertel
     assert.ok(h.F >= 0.25 * n && h.F + h.B === n, `Kopf ${n}: ${h.F} Feuerdrohnen`);
   }
   // wenige Linien: bei 300 eine Silhouette und höchstens gut 20 Linien und Merkmale (Runde 11 waren es bei 300 über 40),
   // mit mehr Drohnen kommen prägnante Teile dazu
-  assert.ok(headLineCount(300) <= 24, `Kopf 300: ${headLineCount(300)} Linien`);
+  // Runde 7: Konturlinien über beide Kopfseiten, Zahnreihen als je ein Merkmal, die Mähne (das Feuer) zählt nicht
+  assert.ok(headLineCount(300) <= 30, `Kopf 300: ${headLineCount(300)} Linien`);
   // der Kopf (ohne Mähne und Barteln) füllt in den ersten drei Akten das Bild: mindestens 75 % von Breite und Höhe des
   // Ausschnitts (Stand 11b: 80–86 %; Runde 11 waren es etwa 40 %, weil Voluten und Sonne das Bild weiteten); im Feuerakt
   // nimmt die Flamme mindestens 40 % der Breite ein, den halben Himmel (Stand 11b: 45–56 %)
@@ -149,8 +155,9 @@ test('Übergang mit Bezug statt Wolke: Mähne und Barteln werden zum Feuer, die 
       if (k) assert.ok(!b.cloud, `Bild ${k}: Wolke mitten im Motiv`);
     }
     assert.deepEqual(beats.map((b) => b.frame ?? null), [null, null, null, 'feuer'], 'eigener Bildausschnitt nur für den Feuerstoß');
-    // die Feuerdrohnen sind in den ersten Akten Mähne und Barteln
-    assert.ok(h.tags.slice(h.B).every((t) => t === 'maehne' || t === 'barteln'), 'Feuerdrohnen sind nicht Mähne und Barteln');
+    // die Feuerdrohnen sind in den ersten Akten die Flammenmähne (Runde 7: die Barteln bleiben am Kopf und wehen weiter)
+    assert.ok(h.tags.slice(h.B).every((t) => t === 'maehne'), 'Feuerdrohnen sind nicht die Mähne');
+    assert.ok(h.tags.slice(0, h.B).includes('barteln'), 'Barteln fehlen am Kopf');
     // der Feuerstoß beginnt als enger Strahl am Maul und bläht sich auf: Breite quer zum Strahl zuerst klein, dann groß
     const f = beats[3], B = h.B, spread = (t) => { const q = frame({ ...f, pts: f.pts.slice(B), live: (p, j, tt, o) => f.live(p, j + B, tt, o) }, t); return extent(q, 1); };
     assert.ok(spread(0) < 0.4 * spread(3.2), `${n}: Strahl ${spread(0).toFixed(2)} → Flamme ${spread(3.2).toFixed(2)}`);
@@ -158,7 +165,7 @@ test('Übergang mit Bezug statt Wolke: Mähne und Barteln werden zum Feuer, die 
 });
 
 test('mehr Drohnen bringen mehr Teile, nicht nur dichtere Linien', () => {
-  assert.deepEqual([300, 399, 400, 699, 700, 1000].map(headLevel), [0, 0, 1, 1, 2, 2]);
+  assert.deepEqual([300, 399, 400, 599, 600, 1000].map(headLevel), [0, 0, 1, 1, 2, 2]);
   // aufsteigender Drache: ab 400 Beine, Barteln, Bauchschuppen und Perle, ab 700 vier Beine und mehr Mähne
   const kinds = (n) => { const c = {}; for (const q of riseModel(n).slots) c[q.kind] = (c[q.kind] ?? 0) + 1; return c; };
   const legs = (n) => new Set(riseModel(n).slots.filter((q) => q.kind === 'leg').map((q) => q.g)).size, strands = (n) => new Set(riseModel(n).slots.filter((q) => q.kind === 'mane').map((q) => q.g)).size;
