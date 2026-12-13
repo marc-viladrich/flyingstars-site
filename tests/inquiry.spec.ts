@@ -28,7 +28,13 @@ test('Anfrage übernimmt Drohnenzahl aus einem Paketlink, zeigt den Ab-Preis, al
   await expect(page.locator('#f-drohnen-hint')).toHaveText(t('showconfigurator.priceNote'));
   await expect(page.locator('#inquiry-form [name=budget]')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
-  await expect.poll(() => page.locator('#anfrage-h').evaluate(node => node.getBoundingClientRect().top)).toBeGreaterThan(70);
+  // Runde 7: gestapelt (mobil) ist das Formular das Sprungziel, nebeneinander die Section (src/scripts/inquiry-anchor.ts);
+  // das jeweilige Ziel steht unter der festen Kopfzeile
+  await expect.poll(() => page.evaluate(() => {
+    const form = document.querySelector('#inquiry-form')!, intro = document.querySelector('#anfrage .inquiry > .intro')!;
+    const stacked = form.getBoundingClientRect().top >= intro.getBoundingClientRect().bottom - 1;
+    return (stacked ? form : document.querySelector('#anfrage-h')!).getBoundingClientRect().top;
+  })).toBeGreaterThan(70);
   await page.getByRole('button',{name:t('contactform.next'),exact:true}).click();
   await expect(page.getByText(t('contact.pleaseChooseAnOccasion'))).toBeVisible();
   await page.locator('#inquiry-form').getByText('Unternehmen',{exact:true}).click();

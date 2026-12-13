@@ -32,6 +32,8 @@
   span ~ :global(:where(.inquiry) .ask input[type=number]) { font-variant-numeric: tabular-nums; }
   span ~ :global(:where(.inquiry) .ask textarea) { --field-height: 6.875rem; resize: vertical; }
   span ~ :global(:where(.inquiry) .ask input:focus-visible), span ~ :global(:where(.inquiry) .ask select:focus-visible), span ~ :global(:where(.inquiry) .ask textarea:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
+  /* WebKit setzt :focus-visible an Datumsfeldern nie, auch nicht per Tab (Safari ohne Fokusrahmen, Runde 7): dort reicht :focus, wie bei Textfeldern */
+  span ~ :global(:where(.inquiry) .ask input[type=date]:focus) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
   span ~ :global(:where(.inquiry) .ask .hint) { font-size: var(--text-label); color: var(--faint); }
   span ~ :global(:where(.inquiry) .ask .hint.check) { display: flex; gap: var(--space-2); align-items: center; cursor: pointer; }
   span ~ :global(:where(.inquiry) .ask .hint a) { text-decoration: underline; text-underline-offset: 0.1875rem; color: var(--muted); }
