@@ -2,8 +2,14 @@
 // Authoring Practices: Dialog mit Monatskopf und Tagesraster (role=grid), Pfeiltasten je Tag/Woche, Pos1/Ende je Woche,
 // Bild auf/ab je Monat (mit Umschalt je Jahr), Eingabe/Leertaste wählt, Escape schließt; der Fokus kehrt zurück. Vergangene
 // Tage sind sichtbar, aber nicht wählbar. Sprache und Wochentage über Intl, Woche ab Montag (DE/NL/EN-GB).
+// Runde 6 (Marc, 13.12.2026: „subtly, tastefully eingefärbt, wenn der Frühbucher-Rabatt eintritt … auch unter der Woche“):
+// jeder wählbare Tag trägt seinen Rabatt aus derselben Regel wie Preistabelle und Formular (discountsFor, price-model.mjs)
+// als data-discount="5|10|15" und färbt sich in drei leisen Bernsteinstufen; Name und Rabatt stehen in title und aria-label,
+// eine kleine Legende unter dem Monat erklärt die Stufen.
 import { t } from '../i18n/ui.mjs';
 import { isoDay } from './date-field';
+import { discountsFor } from '../content/price-model.mjs';
+import { percent } from '../content/offer-core.mjs';
 
 type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; returnTo: HTMLElement };
 let current: { close: (focus: boolean) => void } | undefined;
@@ -26,6 +32,7 @@ let seq = 0;
 
 function openCalendar({ input, box, button, locale, returnTo }: Options) {
   const tag = locale === 'en' ? 'en-GB' : locale === 'nl' ? 'nl-NL' : 'de-DE';
+  const pct = (n: number) => percent(n, locale).replace(' ', '\u00a0'); // „10 %“ bricht nie um
   const today = dayStart(new Date());
   const selected = parse(input.value);
   let focusDay = selected && selected >= today ? selected : today;
@@ -53,9 +60,18 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
   const thead = document.createElement('thead'); thead.append(headRow);
   const tbody = document.createElement('tbody');
   table.append(thead, tbody);
-  dialog.append(head, table);
+  // Legende (Runde 6): drei Farbstufen in einer Zeile; die Angabe je Tag steht schon in dessen Label
+  const legend = document.createElement('p'); legend.className = 'cal-legend'; legend.setAttribute('aria-hidden', 'true');
+  const legendLabel = document.createElement('span'); legendLabel.className = 'cal-legend-l'; legendLabel.textContent = t('contactform.calLegend');
+  legend.append(legendLabel);
+  for (const tier of [5, 10, 15]) {
+    const key = document.createElement('span'); key.className = 'cal-key'; key.dataset.discount = String(tier);
+    const swatch = document.createElement('i'); key.append(swatch, `−${pct(tier)}`); legend.append(key);
+  }
+  dialog.append(head, table, legend);
   const monthTitle = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric' });
   const fullDate = new Intl.DateTimeFormat(tag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const DISCOUNT_NAME = { early: t('contactform.discountEarly'), winter: t('contactform.discountWinter'), weekday: t('contactform.discountWeekday') };
 
   const render = (moveFocus: boolean) => {
     title.textContent = monthTitle.format(focusDay);
@@ -70,10 +86,20 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
       // der Kreis sitzt auf einem eigenen Tag-Element mit fester Seitenlänge (die Zelle ist breiter als hoch, Runde 6)
       const day = document.createElement('span'); day.className = 'cal-day'; day.textContent = String(d);
       cell.append(day); cell.dataset.iso = isoDay(date);
-      cell.setAttribute('aria-label', fullDate.format(date));
+      let label = fullDate.format(date);
+      if (date < today) cell.setAttribute('aria-disabled', 'true');
+      else {
+        const { discounts, total } = discountsFor(isoDay(date), today);
+        if (total) {
+          const note = t('contactform.calDiscount', { percent: pct(total), list: discounts.map((x) => DISCOUNT_NAME[x.id]).join(', ') });
+          cell.dataset.discount = String(total);
+          for (const x of discounts) cell.dataset[x.id] = 'true';
+          cell.title = note; label += ` · ${note}`;
+        }
+      }
+      cell.setAttribute('aria-label', label);
       cell.tabIndex = sameDay(date, focusDay) ? 0 : -1;
       cell.setAttribute('aria-selected', String(sameDay(date, selected)));
-      if (date < today) cell.setAttribute('aria-disabled', 'true');
       if (sameDay(date, today)) { cell.classList.add('is-today'); cell.setAttribute('aria-current', 'date'); }
       row.append(cell);
       if (row.children.length === 7) { tbody.append(row); row = document.createElement('tr'); }

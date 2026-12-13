@@ -1,4 +1,4 @@
-import { logoInquiryReady } from './logo-inquiry.mjs';
+import { logoInquiryReady, getLogoInquiry } from './logo-inquiry.mjs';
 import { logoInquiryForm } from './logo-inquiry-form';
 import {parseInquiry,inquiryEstimate,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
@@ -14,6 +14,7 @@ import { counter } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
 import { unsureHint } from './unsure-hint';
+import { revealStep1More, recheckStep1 } from './step1-gate';
 let selectPackage: ((name: string) => void) | undefined;
 export function pickPackage(name: string) { selectPackage?.(name); }
 const form = document.querySelector<HTMLFormElement>('#inquiry-form');
@@ -293,6 +294,10 @@ if (form) {
   dateOpen?.addEventListener('change', () => { if (dateOpen.checked) { delete date?.dataset.auto; updateShowState({ date: null, dateAuto: false }, 'form'); } syncDiscount(); });
   takeDate(initial);
   syncDiscount();
+  recheckStep1(form, true); // ein Datum aus dem gemeinsamen Zustand zählt wie ein eingetragenes (step1-gate.ts)
+  // Runde 6: ein angehängtes Logo gehört zu den letzten Angaben von Schritt 1 (step1-gate.ts), die stehen dann offen
+  const revealForLogo = () => { const selected = getLogoInquiry(); if (selected?.original || selected?.preview) revealStep1More(form); };
+  window.addEventListener('flyingstars:logo-inquiry', revealForLogo); void logoInquiryReady.then(revealForLogo);
   window.addEventListener('flyingstars:logo-inquiry', () => {
     // Das im Konfigurator angehängte Logo bringt seine Drohnenzahl mit (nur bei einem neuen Anhang)
     const shown = logoInquiry.takeShow();
@@ -311,7 +316,7 @@ if (form) {
     const drones = dronesForPackage(name);
     if (!drones) return;
     setShow({ drones }); shareDrones();
-    show(0, false);
+    show(0, false); revealStep1More(form); // die Paketkarte trägt ihre Show ins Formular (Runde 6)
     form.closest('section')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     history.replaceState(null, '', '#anfrage');
   };
@@ -400,7 +405,7 @@ if (form) {
     applyTier(state.tier);
     takeExtras(state);
     takeDate(state);
-    syncDiscount(); syncPrice();
+    syncDiscount(); syncPrice(); recheckStep1(form);
   });
   // Hinweis über einem gerade zugeschalteten Extra nach Aufwand (Marc, 12.12.2026): blendet direkt über dem Chip ein und
   // nach 3,8 s wieder aus, sofort bei Abwahl, Escape oder Klick daneben; solange gewählt auch bei Hover und Fokus.

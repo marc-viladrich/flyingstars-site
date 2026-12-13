@@ -18,18 +18,14 @@
 //   phoenix3d:    weiter, fließender Schwingenflug (Welle Schulter → Hand → Spitze mit deutlicher Peitsche), die Hand-
 //                 schwingen fächern im Schlag auf und federn einzeln nach, laufende S-Welle durch jede Schweiffeder,
 //                 Glutwelle vom Brustkern über Schwingen und Schweif, königlicher Schwenk ±17°.
-//   phoenixStory: drei nahtlose Akte — Aufstieg mit angelegten Schwingen → Entfalten → voller Schwingenflug
-//                 (Beat 3 ist zugleich der Teaser).
+//   phoenixStory: nur der Schwingenflug (13.12.2026, Marc: „den ersten Teil skippen“) — ein durchgehender Beat über
+//                 einen vollen Schwenkzyklus (YAW_PERIOD = 3 × FLAP_PERIOD), leicht angehoben, ohne Naht.
 import { TAU, mix, smooth, yaw, pitch, part, act, hash } from '../../show-motion.js';
 import { reserve } from '../catalog-beat.js';
 
 const CAP = 800;
 const lerp = (a, b, u) => a + (b - a) * u;
 const clamp01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u);
-const ease = (u) => {
-  const c = clamp01(u);
-  return c * c * c * (c * (c * 6 - 15) + 10);
-};
 const gauss = (x, y, cx, cy, rx, ry) => Math.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2));
 
 // Feuerpalette ohne nearWhite()-Konflikt (min. Kanal ≤ 150 → die Pakettönung überschreibt kein Gold/Rot)
@@ -409,17 +405,17 @@ function buildPhoenix(k) {
 // ---------------------------------------------------------------------------------------------------------------------
 /**
  * Elastischer Flügelschlag mit Federwellen-Verzögerung: die Schulter führt, der Mittelflügel folgt, die Hand peitscht
- * deutlich nach und wölbt sich in z. spread < 1 legt die Schwinge an, liftBias hebt sie (Aufstieg).
+ * deutlich nach und wölbt sich in z.
  */
-function flapWing(p, s, phase, amp, spread, liftBias, o) {
+function flapWing(p, s, phase, amp, o) {
   const S0 = s * SHOULDER[0];
-  const dx = (p[0] - S0) * spread, dy = p[1] - SHOULDER[1], dz = p[2] - SHOULDER[2];
+  const dx = p[0] - S0, dy = p[1] - SHOULDER[1], dz = p[2] - SHOULDER[2];
   const u = clamp01(Math.hypot(dx, dy) / 1.9);
   const waveAng = amp * Math.sin(phase - u * 0.85);
   const tipFlex = amp * 0.42 * u * u * Math.sin(phase - u * 1.55);
-  const a = s * ((liftBias + waveAng) * (0.32 + 0.68 * u) + tipFlex);
+  const a = s * (waveAng * (0.32 + 0.68 * u) + tipFlex);
   const c = Math.cos(a), sn = Math.sin(a);
-  const zBillow = -0.1 * (amp / 0.19) * u * Math.cos(phase - u * 0.85) - 0.09 * (1 - spread) * u;
+  const zBillow = -0.1 * (amp / 0.19) * u * Math.cos(phase - u * 0.85);
   o[0] = S0 + dx * c - dy * sn;
   o[1] = SHOULDER[1] + dx * sn + dy * c;
   o[2] = SHOULDER[2] + dz + zBillow;
@@ -494,7 +490,7 @@ function makeFlight(M, liftBase) {
     } else if (j < O_TA) {
       const s = j < O_WR ? -1 : 1;
       featherFlex(p, q, s, ph, FLAP_AMP, tmp);
-      flapWing(tmp, s, ph, FLAP_AMP, 1.0, 0.0, o);
+      flapWing(tmp, s, ph, FLAP_AMP, o);
       o[1] += lift;
     } else {
       tailFlow(p, q, ph, lift, o);
@@ -535,12 +531,12 @@ const groupsOf = (M, litPts, rest) => [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------------
-// 3D: majestätischer Schwingenflug
+// Schwingenflug als ein durchgehender Beat (phoenix3d und phoenixStory)
 // ---------------------------------------------------------------------------------------------------------------------
-function phoenix3d(n, caption) {
+function flightScene(n, caption, liftBase) {
   const k = Math.min(n, CAP);
   const M = buildPhoenix(k);
-  const pose = makeFlight(M, 0);
+  const pose = makeFlight(M, liftBase);
   const light = makeLight(M);
   const at = (t) => Array.from({ length: k }, (_, j) => [...pose(j, t, [0, 0, 0]), ...M.cols[j]]);
   const litPts = at(0);
@@ -552,7 +548,7 @@ function phoenix3d(n, caption) {
   return {
     beats: [{
       ...act(groupsOf(M, litPts, rest), {
-        caption: caption || 'Phönix im majestätischen Feuerflug',
+        caption,
         hold: HOLD_3D,
         live: (b, j, t, o) => {
           if (j >= k) {
@@ -571,83 +567,14 @@ function phoenix3d(n, caption) {
   };
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// 3D+ Geschichte: Aufstieg mit angelegten Schwingen → Entfalten → voller Schwingenflug (nahtlos)
-// ---------------------------------------------------------------------------------------------------------------------
-const H0 = 4.4;
-const H1 = 4.8;
-const H2 = 8.8; // zwei volle Flügelschläge
+/** 3D: majestätischer Schwingenflug. */
+function phoenix3d(n, caption) {
+  return flightScene(n, caption || 'Phönix im majestätischen Feuerflug', 0);
+}
 
+/** 3D+: direkt im Schwingenflug, leicht angehoben (früher mit Aufstieg und Entfalten davor). */
 function phoenixStory(n, caption) {
-  const k = Math.min(n, CAP);
-  const M = buildPhoenix(k);
-  const { base, O_WL, O_WR, O_TA } = M;
-  const pose2 = makeFlight(M, 0.04);
-  const light = makeLight(M);
-  const p2Start = Array.from({ length: k }, (_, j) => pose2(j, 0, [0, 0, 0]));
-
-  const risePose = (j, liftY, spread, liftBias, yawAng, o) => {
-    const p = base[j];
-    if (j < O_WL) {
-      o[0] = p[0]; o[1] = p[1] + liftY; o[2] = p[2];
-    } else if (j < O_TA) {
-      flapWing(p, j < O_WR ? -1 : 1, 0, 0, spread, liftBias, o);
-      o[1] += liftY;
-    } else {
-      o[0] = p[0] * (0.86 + 0.14 * spread);
-      o[1] = p[1] + liftY;
-      o[2] = p[2];
-    }
-    yaw(o, yawAng);
-    pitch(o, 0.07);
-    return o;
-  };
-  const p0Start = Array.from({ length: k }, (_, j) => risePose(j, -0.2, 0.8, 0.18, -0.22, [0, 0, 0]));
-  const p1Start = Array.from({ length: k }, (_, j) => risePose(j, -0.04, 0.9, 0.09, -0.11, [0, 0, 0]));
-  const blend = (A, B, H) => (j, t, o) => {
-    const u = ease(t / H), a = A[j], b = B[j];
-    o[0] = lerp(a[0], b[0], u); o[1] = lerp(a[1], b[1], u); o[2] = lerp(a[2], b[2], u);
-    return o;
-  };
-  const poses = [blend(p0Start, p1Start, H0), blend(p1Start, p2Start, H1), pose2];
-  const holds = [H0, H1, H2];
-  const offsets = [0, H0, H0 + H1];
-  const sampleAt = (fn, t) => Array.from({ length: k }, (_, j) => [...fn(j, t, [0, 0, 0]), ...M.cols[j]]);
-
-  const fitPts = [
-    ...sampleAt(poses[0], 0), ...sampleAt(poses[0], H0),
-    ...sampleAt(poses[1], H1 * 0.5), ...sampleAt(poses[1], H1),
-    ...sampleAt(pose2, FLAP_PERIOD * 0.25), ...sampleAt(pose2, FLAP_PERIOD * 0.5), ...sampleAt(pose2, FLAP_PERIOD * 0.75),
-    ...sampleAt(pose2, YAW_PERIOD * 0.25),
-  ].map((p) => p.slice(0, 3)).filter((_, i) => i % 3 === 0);
-
-  const baseRest = n > k ? reserve(n - k, sampleAt(poses[0], 0)) : [];
-  const cap = caption || 'Phönix erhebt sich und entfaltet seine Schwingen';
-
-  const beats = poses.map((poseFn, idx) => {
-    const litPts = sampleAt(poseFn, 0);
-    const rest = baseRest.map((p) => p.slice());
-    return {
-      ...act(groupsOf(M, litPts, rest), {
-        caption: cap,
-        hold: holds[idx],
-        live: (b, j, t, o) => {
-          if (j >= k) {
-            const q = rest[j - k];
-            o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = 0;
-            return;
-          }
-          poseFn(j, t, o);
-          o[3] = light(j, offsets[idx] + Math.max(0, t), idx === 1 ? 0.56 : 0.5);
-        },
-      }),
-      ...(idx > 0 ? { seamless: true } : {}),
-      fitPts,
-      drones: k,
-      shimmer: false,
-    };
-  });
-  return { beats };
+  return flightScene(n, caption || 'Phönix im majestätischen Feuerflug', 0.04);
 }
 
 export const builders = { phoenix3d, phoenixStory };

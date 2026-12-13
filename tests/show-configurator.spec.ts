@@ -4,6 +4,7 @@ import { litBox } from './helpers/stage-pixels';
 import { readableCanvases, type CanvasData } from './helpers/canvas-read';
 import { DRONES_START, fromPrice, dronesToSlider, sliderToDrones } from '../src/content/price-model.mjs';
 import { startingPrice } from '../src/lib/price.mjs';
+import { answerStep1Top } from './helpers/step1';
 
 // Runde 5 (18.11.2026): seit Moritz' Preistext gibt es keine Paketknöpfe mehr. Der Konfigurator startet als „Individuelles
 // Paket“; Drohnenzahl und Art der Show (2D · 3D · 3D+, Runde 6 als Pills mit Häkchen) bestimmen Vorschau und Preis, die drei Pakete sind
@@ -822,7 +823,9 @@ test('Runde 3: Drei-Wege-Sync (Formular ↔ Preistabelle ↔ Konfigurator) mit P
 
   // Im Kontaktformular 400 eintragen → Konfigurator und Preistabelle ziehen mit (400 übernimmt die nächste Zeile)
   const formDrones = page.locator('#anfrage input[name="drohnen"]');
-  await formDrones.scrollIntoViewIfNeeded();
+  // Runde 6: die Drohnenzahl öffnet sich im Formular erst nach Anlass, Ort und Datum
+  await page.locator('#f-ort').scrollIntoViewIfNeeded();
+  await answerStep1Top(page, { date: 'open' });
   await formDrones.fill('400');
   await formDrones.dispatchEvent('change');
   await showsDrones(page, 400);
@@ -833,7 +836,8 @@ test('Runde 3: Drei-Wege-Sync (Formular ↔ Preistabelle ↔ Konfigurator) mit P
   await showsDrones(page, 400);
 
   // Großshow 2.500 im Formular → Konfigurator kappt lokal auf 1.500, überschreibt 2.500 im Formular/State NICHT
-  await formDrones.scrollIntoViewIfNeeded();
+  await page.locator('#f-ort').scrollIntoViewIfNeeded();
+  await answerStep1Top(page, { date: 'open' });
   await formDrones.fill('2500');
   await formDrones.dispatchEvent('change');
   await showsDrones(page, 1500);

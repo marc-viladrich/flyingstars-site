@@ -6,6 +6,7 @@ import { mockTurnstile } from './helpers/turnstile';
 import { fromPrice, discountsFor } from '../src/content/price-model.mjs';
 import { percent } from '../src/content/offer-core.mjs';
 import { startingPrice } from '../src/lib/price.mjs';
+import { answerStep1Top } from './helpers/step1';
 const from=(n:number)=>startingPrice(fromPrice(n),'de');
 const drones=t('contactform.dronesQuestion');
 
@@ -269,6 +270,7 @@ test('Datum: mit Maus der eigene Kalender, per Tastatur bedienbar, vergangene Ta
 
 test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten gehen 10 Drohnen, das Datum zeigt seinen Rabatt', async ({page}) => {
   await page.goto('/kontakt/');
+  await answerStep1Top(page); // Runde 6: Drohnenzahl und Extras öffnen sich nach Anlass, Ort und Datum (Tag ohne Rabatt)
   const form = page.locator('#inquiry-form');
   const field = form.getByLabel(drones), price = form.locator('[data-drones-price]');
   await expect(field).toBeVisible();

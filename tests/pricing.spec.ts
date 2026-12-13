@@ -3,6 +3,7 @@ import { PRICE_MODEL, listPrice, fromPrice, discountedPrice, type TierId } from 
 import { money } from '../src/lib/price-core.mjs';
 import { startingPrice } from '../src/lib/price.mjs';
 import { createTranslator } from '../src/i18n/ui.mjs';
+import { answerStep1Top } from './helpers/step1';
 const t = createTranslator('de');
 // Preismodell 2027, Marcs Rückmeldung vom 12.12.2026: unter Konfigurator und Preisversprechen EINE Section „Was kostet eure
 // Show?“ (#preis) mit Formel, Design-Mitsprache, Preistabelle und „Wann soll die Show sein?“ zum Anklicken. Die Karten der
@@ -332,8 +333,12 @@ test('Preistabelle ↔ Formular: Stufe, Drohnen und Rabatte in beide Richtungen,
   // Tabelle → Formular: das Formular lädt sein Skript erst in der Nähe (ContactForm.astro) und übernimmt dann den Zustand
   await section(page).locator('.px-tiers label').filter({ hasText: t('preise.tier.gemeinsam.name') }).click();
   await form.scrollIntoViewIfNeeded();
-  await expect(form.locator('[data-extras-add]')).toBeVisible(); // contact.ts ist geladen
+  await page.locator('#inquiry-form.has-extras-toggle').waitFor({ state: 'attached' }); // contact.ts ist geladen
   await expect(form.locator('[name=stufe][value=gemeinsam]')).toBeChecked();
+  // Runde 6: die letzten Angaben öffnen sich nach Anlass, Ort und Datum; danach das Datum wieder leeren (bleibt offen)
+  await answerStep1Top(page);
+  await dateField.fill('');
+  await expect(form.locator('[data-extras-add]')).toBeVisible();
   // … und folgt danach live: Klick auf eine Zeile
   await page.locator('#beispielpreise tr[data-base-drones="300"] td').first().click();
   await expect(form.locator('[name=drohnen]')).toHaveValue('300');
@@ -365,6 +370,7 @@ test('Preistabelle ↔ Formular: Stufe, Drohnen und Rabatte in beide Richtungen,
   await expect(checkbox(winterLabel)).toBeChecked();
   await expect(section(page).locator('.px-tiers input[value=detail]')).toBeChecked();
   await form.scrollIntoViewIfNeeded();
+  await answerStep1Top(page); // Datum kommt aus dem gespeicherten Zustand, Anlass und Ort gegebenenfalls neu
   await expect(form.locator('[data-extras-add]')).toBeVisible();
   await expect(form.locator('[name=stufe][value=detail]')).toBeChecked();
   await expect(form.locator('[name=drohnen]')).toHaveValue('450');
@@ -408,6 +414,7 @@ test('Alte Auswahl aus localStorage wird verworfen, ein neuer Tab beginnt ohne E
   await expect(section(page).locator('.px-tiers input[value=freie-hand]')).toBeChecked();
   expect(await page.evaluate(() => localStorage.getItem('flyingstars.showState.v1'))).toBeNull();
   // im selben Tab bleibt eine neue Auswahl über Neuladen erhalten, ein neuer Tab beginnt leer
+  await answerStep1Top(page, { date: 'open' });
   await page.locator('#inquiry-form [data-extras-add]').click();
   await page.locator('#inquiry-form [name=extras][value=film]').check({ force: true });
   await page.reload();

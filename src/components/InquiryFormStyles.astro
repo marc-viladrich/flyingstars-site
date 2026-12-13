@@ -130,6 +130,25 @@
   @keyframes price-recalc { 0% { opacity: 0.55; text-shadow: 0 0 0 transparent; } 35% { opacity: 1; text-shadow: 0 0 0.9em color-mix(in srgb, var(--accent) 55%, transparent); } 100% { text-shadow: 0 0 0 transparent; } }
   :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .drones-price.is-recalc b) { animation: none; }
   @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .drones-price.is-recalc b) { animation: none; } }
+  /* Runde 6 (Marc, 13.12.2026): Drohnenzahl, Design-Mitsprache und Extras gleiten auf, sobald Anlass, Ort und Datum stehen
+     (step1-gate.ts). Ohne JavaScript fehlt has-step1-gate, dann ist alles offen. Zu: Zeile 0fr, unsichtbar, inert, und die
+     Lücke des Rasters darüber ist per negativem Rand geschlossen. Auf: Zeile 1fr; die Felder rücken eine Spur nach unten
+     ein. overflow: hidden nur während der Bewegung, danach (is-settled) sichtbar: aufsteigende Beträge und der Hinweis über
+     den Extras ragen über den Bereich hinaus. */
+  span ~ :global(:where(.inquiry) .ask .step1-more) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; min-width: 0; }
+  span ~ :global(:where(.inquiry) .ask .step1-more-inner) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4-5); min-width: 0; min-height: 0; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more) { grid-template-rows: 0fr; margin-top: calc(-1 * var(--space-4-5)); opacity: 0; visibility: hidden; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more-inner) { overflow: hidden; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more-inner > *) { translate: 0 -0.625rem; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-open) { grid-template-rows: 1fr; margin-top: 0; opacity: 1; visibility: visible; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-open .step1-more-inner > *) { translate: none; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-settled .step1-more-inner) { overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more) { transition: grid-template-rows var(--dur-disclose) var(--ease-enter), margin-top var(--dur-disclose) var(--ease-enter), opacity var(--dur-control-long) var(--ease-default) var(--dur-stagger-reveal), visibility 0s linear var(--dur-disclose); }
+    span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-open) { transition: grid-template-rows var(--dur-disclose) var(--ease-enter), margin-top var(--dur-disclose) var(--ease-enter), opacity var(--dur-control-long) var(--ease-default) var(--dur-stagger-reveal), visibility 0s; }
+    span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more-inner > *) { transition: translate var(--dur-enter) var(--ease-enter) var(--dur-stagger-reveal); }
+  }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask.has-step1-gate :is(.step1-more, .step1-more-inner > *)) { transition: none; }
   span ~ :global(:where(.inquiry) .ask .show-extras) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4-5); min-width: 0; }
   span ~ :global(:where(.inquiry) .ask input::placeholder) { color: var(--faint); opacity: 1; }
   span ~ :global(:where(.inquiry) .ask .note:empty) { display: none; }
@@ -188,10 +207,28 @@
   span ~ :global(:where(.inquiry) .ask .cal td) { height: 2.75rem; text-align: center; font: 400 var(--text-base)/1 var(--body); font-variant-numeric: tabular-nums; color: var(--text); cursor: pointer; }
   span ~ :global(:where(.inquiry) .ask .cal td:empty) { cursor: default; }
   span ~ :global(:where(.inquiry) .ask .cal .cal-day) { display: grid; place-items: center; width: min(2.5rem, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-round); transition: background-color var(--dur-control); }
+  /* Runde 6 (Marc, 13.12.2026: „subtly, tastefully eingefärbt, wenn der Frühbucher-Rabatt eintritt … auch unter der
+     Woche“): Rabatt je Tag aus discountsFor (date-calendar.ts) in drei leisen Bernsteinstufen statt Ampelfarben. −5 % ein
+     Hauch, −10 % (Frühbucher oder Winter) eine warme Fläche, −15 % (Höchstrabatt) dazu ein feiner Ring. Heute und die
+     gewählte Fläche bleiben darüber lesbar (Regeln unten). */
+  span ~ :global(:where(.inquiry) .ask .cal td[data-discount="5"] .cal-day) { background: rgb(var(--rgb-amber) / 0.085); }
+  span ~ :global(:where(.inquiry) .ask .cal td[data-discount="10"] .cal-day) { background: rgb(var(--rgb-amber) / 0.19); color: var(--head); }
+  span ~ :global(:where(.inquiry) .ask .cal td[data-discount="15"] .cal-day) { background: rgb(var(--rgb-amber) / 0.25); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / 0.45); color: var(--head); font-weight: 500; }
   span ~ :global(:where(.inquiry) .ask .cal td[tabindex]:hover:not([aria-disabled="true"]):not([aria-selected="true"]) .cal-day) { background: var(--line-soft); }
+  span ~ :global(:where(.inquiry) .ask .cal td[data-discount="5"]:hover:not([aria-selected="true"]) .cal-day) { background: rgb(var(--rgb-amber) / 0.16); }
+  span ~ :global(:where(.inquiry) .ask .cal td[data-discount="10"]:hover:not([aria-selected="true"]) .cal-day) { background: rgb(var(--rgb-amber) / 0.28); }
+  span ~ :global(:where(.inquiry) .ask .cal td[data-discount="15"]:hover:not([aria-selected="true"]) .cal-day) { background: rgb(var(--rgb-amber) / 0.34); }
   span ~ :global(:where(.inquiry) .ask .cal td.is-today .cal-day) { box-shadow: inset 0 0 0 1px var(--accent); }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-disabled="true"]) { color: rgb(var(--rgb-text) / 0.32); cursor: default; }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"] .cal-day) { background: var(--text); color: var(--ground); }
+  span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"]:not(.is-today) .cal-day) { box-shadow: none; }
+  /* Legende in einer Zeile unter dem Monat: dieselben drei Stufen als kleine Punkte, leise wie die Wochentage */
+  span ~ :global(:where(.inquiry) .ask .cal-legend) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1-5) var(--space-3-5); margin: var(--space-2-5) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); font: 400 var(--text-label)/1.2 var(--body); color: var(--faint); font-variant-numeric: tabular-nums; }
+  span ~ :global(:where(.inquiry) .ask .cal-key) { display: inline-flex; align-items: center; gap: var(--space-1-5); white-space: nowrap; color: var(--muted); }
+  span ~ :global(:where(.inquiry) .ask .cal-key i) { flex: none; width: 0.875rem; height: 0.875rem; border-radius: var(--radius-round); }
+  span ~ :global(:where(.inquiry) .ask .cal-key[data-discount="5"] i) { background: rgb(var(--rgb-amber) / 0.085); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / 0.14); }
+  span ~ :global(:where(.inquiry) .ask .cal-key[data-discount="10"] i) { background: rgb(var(--rgb-amber) / 0.19); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / 0.2); }
+  span ~ :global(:where(.inquiry) .ask .cal-key[data-discount="15"] i) { background: rgb(var(--rgb-amber) / 0.25); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / 0.45); }
   span ~ :global(:where(.inquiry) .ask .cal td:focus-visible) { outline: none; }
   span ~ :global(:where(.inquiry) .ask .cal td:focus-visible .cal-day) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
   /* Runde 5: nach dem bestätigten Versand nur noch die Bestätigung, bis die Danke-Seite lädt (kein volles Formular mehr) */

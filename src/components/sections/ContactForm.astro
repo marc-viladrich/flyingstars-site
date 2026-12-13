@@ -75,6 +75,10 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
             <span class="err" data-err-for="datum" role="alert"></span>
           </div>
         </div>
+        {/* Runde 6 (Marc, 13.12.2026: „die 3 letzten Felder erst anzeigen und smoothly animieren, nachdem die ersten drei
+             ausgefüllt wurden“): Drohnenzahl, Design-Mitsprache, Extras und ein Logo-Anhang gleiten auf, sobald Anlass, Ort und
+             Datum stehen (step1-gate.ts). Ohne JavaScript ist alles sichtbar; die Klasse has-step1-gate setzt erst das Skript. */}
+        <div class="step1-more" data-step1-more><div class="step1-more-inner">
         {/* Marc, 12.12.2026: die Drohnenzahl ist das letzte Feld der Show, darunter direkt die Extras, beide bestimmen den
              Ab-Preis daneben. Kein Budgetfeld mehr (die Drohnenzahl sagt es schon) und keine Obergrenze: eine Großshow ist ein
              Lead, den die Pipeline aus der Zahl liest, nicht aus einem Satz in der Nachricht. */}
@@ -114,6 +118,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
         {/* Runde 28: das im Konfigurator übernommene Logo als Angabe zur Show, im ersten Schritt nach den Extras; Inhalt
              zeichnet logo-inquiry-form.ts. Gesendet wird erst mit der Anfrage. */}
         <div class="field logo-att" data-logo-inquiry hidden aria-live="polite"></div>
+        </div></div>
         <button class="btn primary" data-next type="button" hidden>{t('contactform.next')}</button>
       </fieldset>
       <fieldset class="step" data-step>
@@ -148,8 +153,11 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
 <script>
   import { whenNear } from '../../scripts/when-near.mjs';
   import { deferredForm } from '../../scripts/deferred-form.mjs';
+  import { step1Gate } from '../../scripts/step1-gate';
   const form = document.querySelector<HTMLFormElement>('#inquiry-form');
   if (form) {
+    // Runde 6: die drei letzten Angaben von Schritt 1 warten auf Anlass, Ort und Datum; sofort, nicht erst mit contact.ts
+    step1Gate(form);
     const enhance = deferredForm(form, () => import('../../scripts/contact'));
     // Drohnenzahl des Konfigurators auf derselben Seite merken, bis contact.ts geladen ist (Rückfall; auf der Preisseite hält
     // sie zusätzlich der gemeinsame Zustand, show-state.mjs)

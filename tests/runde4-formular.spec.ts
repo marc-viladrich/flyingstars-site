@@ -46,10 +46,13 @@ test('Fokus: jedes Feld der Anfrage steht nach dem Antippen sofort sichtbar zwis
     expect(lt!, `${selector}: Label vollständig unter der Kopfzeile`).toBeGreaterThanOrEqual(b.min - 0.5);
     await page.keyboard.press('Escape'); // eigener Kalender am Datum
   };
-  for (const sel of ['#f-ort', '#f-drohnen']) await check(sel);
+  await check('#f-ort');
   await f.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
   await f.locator('#f-ort').fill('Essen');
   await f.locator('[data-date-open]').check();
+  // Runde 6: die Drohnenzahl öffnet sich erst nach Anlass, Ort und Datum
+  await expect(f.locator('[data-step1-more]')).toHaveClass(/is-settled/);
+  await check('#f-drohnen');
   await f.locator('[data-next]').click();
   for (const key of ['tel', 'firma', 'msg']) await f.locator(`[data-opt-add=${key}]`).click();
   for (const sel of ['#f-name', '#f-mail', '#f-tel', '#f-firma', '#f-msg']) await check(sel);
@@ -60,9 +63,9 @@ test('Fokus auf dem Handy: ein Feld unter der Kopfzeile oder über dem Rand holt
   test.setTimeout(60_000);
   await page.goto('/kontakt/#anfrage');
   const f = page.locator(form);
-  const drones = page.locator('#f-drohnen');
-  await drones.scrollIntoViewIfNeeded();
-  await drones.click(); // lädt das Formularmodul
+  const place = page.locator('#f-ort');
+  await place.scrollIntoViewIfNeeded();
+  await place.click(); // lädt das Formularmodul
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   // Fall aus der Aufnahme: das Feld liegt über dem oberen Rand (unter der Kopfzeile), dann kommt der Fokus ohne Browser-Scroll.
   // Runde 5 (Marc: „das input label wird abgeschnitten“): danach stehen das Label ganz unter der Kopfzeile und das Feld
@@ -79,10 +82,13 @@ test('Fokus auf dem Handy: ein Feld unter der Kopfzeile oder über dem Rand holt
       await field.evaluate((el: HTMLElement) => el.blur());
     }
   };
-  for (const sel of ['#f-ort', '#f-drohnen']) await visibleWithLabel(sel);
+  await visibleWithLabel('#f-ort');
   await f.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
   await f.locator('#f-ort').fill('Essen');
   await f.locator('[data-date-open]').check();
+  // Runde 6: die Drohnenzahl öffnet sich erst nach Anlass, Ort und Datum
+  await expect(f.locator('[data-step1-more]')).toHaveClass(/is-settled/);
+  await visibleWithLabel('#f-drohnen');
   await f.locator('[data-next]').click();
   for (const key of ['tel', 'firma', 'msg']) await f.locator(`[data-opt-add=${key}]`).click();
   for (const sel of ['#f-name', '#f-mail', '#f-tel', '#f-firma', '#f-msg']) await visibleWithLabel(sel);

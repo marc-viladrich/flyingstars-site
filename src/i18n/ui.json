@@ -904,6 +904,16 @@
     "en": "By submitting, you agree that we may use your details to handle your enquiry. Read more in our",
     "nl": "We gebruiken jullie gegevens om de aanvraag te behandelen. Lees meer in onze"
   },
+  "contactform.calDiscount": {
+    "de": "−{percent} Rabatt ({list})",
+    "en": "−{percent} discount ({list})",
+    "nl": "−{percent} korting ({list})"
+  },
+  "contactform.calLegend": {
+    "de": "Rabatt",
+    "en": "Discount",
+    "nl": "Korting"
+  },
   "contactform.chooseDate": {
     "de": "Datum wählen",
     "en": "Choose a date",
@@ -5705,9 +5715,9 @@
     "nl": "Opstijgende 3D-feniks met brede vleugels en gloeiende staartveren"
   },
   "showConfigurator.phoenix.captionStory": {
-    "de": "Aus goldener Glut erhebt sich der 3D-Phönix und breitet seine Schwingen aus",
-    "en": "From golden embers the 3D phoenix rises and spreads its wings in flight",
-    "nl": "Uit gouden gloed stijgt de 3D-feniks op en spreidt zijn vleugels"
+    "de": "Der 3D-Phönix schlägt im majestätischen Feuerflug mit seinen Schwingen",
+    "en": "The 3D phoenix soars in majestic fiery flight with sweeping wingbeats",
+    "nl": "De 3D-feniks zweeft met majestueuze vleugelslagen in vuurvlucht"
   },
   "showConfigurator.phoenix.label": {
     "de": "Phönix",
