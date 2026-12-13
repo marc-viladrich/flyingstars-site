@@ -1,0 +1,74 @@
+// Wächter für die geriggte Chopper-Spielszene (Runde 7 vom 13.12.2026, Marc: „ähnliches Rigging wie beim Rentier, auf ein
+// ganz neues Level heben“). Prüft das Rig selbst: weiche Gewichte an höchstens drei Knochen, nichts reißt über die ganze
+// Schleife, die Winkhand bleibt neben dem Kopf (erste Fassung klappte den Unterarm übers Gesicht), Chopper hebt wirklich ab
+// und fängt den Ball mit dem Maul, die Schleife ist nahtlos, Binnenlinien leuchten ruhiger als die Silhouette.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { kidRig, dogRig, KID_DRONES } from './chopper-play.js';
+import { chopperMood, MOOD_COUNT } from './chopper-moods.js';
+import { CHOPPER_COUNT } from './chopper.js';
+
+const P = 12.4, D = CHOPPER_COUNT, G = KID_DRONES.girl.body + 2 * KID_DRONES.girl.arm, B = KID_DRONES.boy.body + 2 * KID_DRONES.boy.arm;
+const RANGES = { dog: [0, D], girl: [D, D + G], boy: [D + G, D + G + B] };
+
+async function scene() {
+  const { count, colors, behaviour } = await chopperMood('play');
+  const tx = new Float32Array(count), ty = new Float32Array(count), sw = { w: 740, h: 416, scale: 0.7, retarget() {}, wt: new Float32Array(count) };
+  behaviour(1, tx, ty, sw);
+  const at = (t) => { behaviour(1 + t, tx, ty, sw); return { x: Float32Array.from(tx), y: Float32Array.from(ty), wt: Float32Array.from(sw.wt) }; };
+  return { count, colors, at };
+}
+
+test('Drohnenzahl wie bisher, jede Drohne an höchstens drei Knochen mit Gewichten, die sich zu 1 addieren', () => {
+  assert.equal(MOOD_COUNT.play, 709);
+  for (const pts of [kidRig('girl').pts, kidRig('boy').pts, dogRig().pts]) for (const d of pts) {
+    assert.ok(d.b.length >= 1 && d.b.length <= 3, `${d.tag}: ${d.b.length} Knochen`);
+    assert.ok(Math.abs(d.w.reduce((s, v) => s + v, 0) - 1) < 1e-9);
+  }
+  // weiche Übergänge: an Schulter, Ellbogen, Hüfte, Hals und Rute hängen Drohnen an mehreren Knochen
+  assert.ok(kidRig('girl').pts.filter((d) => d.b.length > 1).length > 20);
+  assert.ok(dogRig().pts.filter((d) => d.b.length > 1).length > 30);
+});
+
+test('nichts reißt: benachbarte Drohnen derselben Linie bleiben über die ganze Schleife beieinander', async () => {
+  const s = await scene(), rest = s.at(0.1);
+  // Nachbarn entlang jeder Bahn (Reihenfolge im Rig = Reihenfolge auf der Bühne: Hund, Mädchen, Junge)
+  const pairs = [];
+  for (const [off, pts] of [[0, dogRig().pts], [D, kidRig('girl').pts], [D + G, kidRig('boy').pts]]) pts.forEach((d, k) => { if (pts[k + 1]?.line === d.line) pairs.push([off + k, off + k + 1]); });
+  const len = (f, [i, j]) => Math.hypot(f.x[i] - f.x[j], f.y[i] - f.y[j]);
+  let worst = 0, where = '';
+  for (let t = 0; t < P; t += 0.1) {
+    if (t % (P / 2) > 4.55) continue; // Wende als lebendige Wolke gewollt
+    const f = s.at(t);
+    for (const pr of pairs) { const r = len(f, pr) / Math.max(len(rest, pr), 0.01); if (r > worst) { worst = r; where = `${pr[0]} bei ${t.toFixed(1)} s`; } }
+  }
+  assert.ok(worst < 1.8, `größte Dehnung ${worst.toFixed(2)} × Ruheabstand (Drohne ${where})`);
+});
+
+test('die Winkhand bleibt neben dem Kopf, Chopper hebt ab und fängt mit dem Maul', async () => {
+  const s = await scene();
+  // Kopfmitte aus den Augen (Figurrahmen: Augen 0,05 unter der Mitte), Haare reichen bis ≈ 0,15 seitlich
+  for (let t = 1.8; t < 4; t += 0.05) for (const [k, half] of [['boy', 0], ['girl', 1]]) {
+    const f = s.at(t + half * P / 2), [a, b] = RANGES[k], arm = k === 'boy' ? [a + 172 + 28, b] : [a + 170, a + 170 + 28];
+    const eyes = kidRig(k).pts.map((d, j) => (d.tag === 'eye' ? a + j : -1)).filter((j) => j >= 0);
+    const cx = (f.x[eyes[0]] + f.x[eyes[1]]) / 2, cy = (f.y[eyes[0]] + f.y[eyes[1]]) / 2 - 0.86 * 0.05;
+    for (let i = arm[0]; i < arm[1]; i++) assert.ok(Math.hypot(f.x[i] - cx, f.y[i] - cy) > 0.86 * 0.15, `${k} ${t.toFixed(2)} s: Arm über dem Gesicht`);
+  }
+  const ground = s.at(0.4), air = s.at(2.15);
+  const low = (f) => Math.max(...f.y.slice(0, D));
+  assert.ok(low(ground) - low(air) > 0.2, `Abheben ${(low(ground) - low(air)).toFixed(3)}`);
+  // Ball (13 Drohnen nach den Kindern) sitzt beim Fang am Maul: nah an der Schnauzenspitze
+  const ball = D + G + B, bx = air.x[ball + 9], by = air.y[ball + 9];
+  const dist = Math.min(...Array.from({ length: D }, (_, d) => Math.hypot(air.x[d] - bx, air.y[d] - by)));
+  assert.ok(dist < 0.06, `Ball ${dist.toFixed(3)} vom Hund`);
+});
+
+test('nahtlose Schleife und ruhige Binnenlinien', async () => {
+  const s = await scene(), a = s.at(1.3), b = s.at(1.3 + P);
+  let m = 0; for (let i = 0; i < s.count; i++) m = Math.max(m, Math.hypot(a.x[i] - b.x[i], a.y[i] - b.y[i]));
+  assert.ok(m < 1e-4, `Sprung ${m}`);
+  // Licht: Silhouette 1, Binnenlinien darunter, nur Augen über 1 (heller Kern)
+  const hot = []; a.wt.forEach((v, i) => { if (v > 1) hot.push(i); });
+  assert.equal(hot.length, 1 + 2 + 2, 'nur die Augen von Hund und Kindern funkeln');
+  assert.ok(a.wt.filter((v) => v < 0.7).length > 40, 'Binnenlinien leuchten ruhiger');
+});
