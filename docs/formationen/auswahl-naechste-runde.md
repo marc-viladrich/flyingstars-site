@@ -1,54 +1,43 @@
-# Welche Formationen lohnen eine nächste Runde?
+# Zwanzig Formationen im Vergleich
 
-Stand 14. Dezember 2026. **Die folgenden 20 Vorschläge warten auf Marcs Auswahl.** Mein Einstieg wären Zahnräder, Satellit und Eisläuferpaar. Bei allen drei lässt sich der Fehler genau eingrenzen. Für einen neuen Bewegungsablauf würde ich mit den Fledermäusen anfangen. Drei versetzte Flügelschläge verändern die ganze Szene und brauchen wenig zusätzliche Lichter.
+Stand 14. Dezember 2026. **19 Motive sind überarbeitet.** Den Lichterbaum haben wir nach der Sichtung beibehalten. Die Nummern entsprechen der Reihenfolge im lokalen Katalogvergleich.
 
 Das [Inventar](messung.md#inventar-aller-175-motive) umfasst 175 Motiv-IDs, 498 Kombinationen aus Fassung und Schwelle und 1.566 Stichproben. Die Zahlen stammen vom Mac vor den Korrekturen. Drei Sol-Prüfungen auf hatch-vps haben die Ursachen und die Auswahl eingegrenzt. Der synchronisierte Quellstand war älter. Für die Gegenprüfung lagen die Messung und das aktualisierte Register separat vor. Eine frontale Überlagerung kann zur räumlichen Form gehören. Die Stichproben ersetzen keine Sichtung jedes Bewegungsablaufs.
 
-## Zuerst die Geometrie und die erreichbaren Details prüfen
+## Was sich in der Wiedergabe geändert hat
 
-| Rang | Motiv | Befund und erster Versuch |
+| Nr. | Motiv | Änderung |
 |---:|---|---|
-| 1 | [Zahnräder](../../src/scripts/scenes/catalog-3d/technik.js) | Der Abstand zwischen mittlerer und kleiner Achse beträgt 0,777. Die Teilkreisradien ergeben zusammen 0,640. Achsen und Zahnphase wie in der 2D-Fassung koppeln und einen vollständigen Eingriff verfolgen. |
-| 2 | [Satellit](../../src/scripts/scenes/gross/satellit.js) | Die Vorschau übergibt höchstens 760 Punkte. Die Stufen bei 800 und 900 bleiben unerreichbar. Zuerst Speisehorn und Solarmodule innerhalb des Budgets staffeln. |
-| 3 | [Eisläuferpaar](../../src/scripts/scenes/gross/eislaeufer.js) | 620 Punkte erreichen die Detailstufe bei 900 nie. Schal und Kleidfalten aus dem Budget für die Bande gewinnen. Handkontakt in der Pirouette bei 400 und 620 prüfen. |
-| 4 | [Countdown](../../src/scripts/scenes/gross/countdown.js) | Der Strahlenkranz ab 800 bleibt bei maximal 620 unsichtbar. Weniger Strahlen und eine lesbare Ziffer bei 600 testen. Die zwei Tiefenebenen erklären viele der frontalen Überlagerungen. |
+| 1 | [Zahnräder](../../src/scripts/scenes/gear-train.js) | Beide Fassungen nutzen dieselben Achsen und Zahnphasen. Die kleinen Räder greifen auch während der Drehung ineinander. |
+| 2 | [Satellit](../../src/scripts/scenes/gross/satellit.js) | Ab 800 kommen Speisehorn und Streben hinzu, ab 900 das vierte Paneel und eine zweite Schüssel. Maximal 760 Punkte leuchten. |
+| 3 | [Eisläuferpaar](../../src/scripts/scenes/gross/eislaeufer.js) | Bei der Pirouette bleiben die Hände zusammen. Ab 900 gehen mehr der 620 Lichtpunkte in Schal und Kleid. |
+| 4 | [Countdown](../../src/scripts/scenes/gross/countdown.js) | Ab 480 erscheint ein Außenring und ab 600 ein Kranz aus 24 Strahlen. Die Ziffern behalten Platz. |
+| 5 | [Weinglas](../../src/scripts/scenes/gross/weinglas.js) | Tropfen lösen sich nacheinander vom Wellenkamm, beschreiben einen Bogen und verblassen beim Fallen. |
+| 6 | [Glocken](../../src/scripts/scenes/catalog-3d/dinge.js) | Die Klöppel schwingen nach. Der Rand leuchtet beim Anschlag auf. |
+| 7 | [Bassgitarre](../../src/scripts/scenes/gross/bassgitarre.js) | Jede Saite schwingt erst nach ihrem Anschlag und klingt wieder aus. |
+| 8 | [Masken](../../src/scripts/show-shapes.js) | Mehr Abstand zwischen den Gesichtern trennt die beiden Ausdrücke. |
+| 9 | [Wappen](../../src/scripts/show-shapes.js) | Die Felder sitzen nur vorne. Die Zahl hat mehr Freiraum zwischen Rand und Krone. |
+| 10 | [Buch](../../src/scripts/scenes/kultur.js) | Beim Öffnen werden die Seiten sichtbar. Die Feder hebt sich aus dem Ständer und setzt auf der Zeile an. |
+| 11 | [Porträts](../../src/scripts/scenes/showclip.js) | Die Originalbilder bleiben frontal. Nach einem Lichtlauf ruht das Bild. |
+| 12 | [AHK-Handschlag](../../src/content/show-configurator.js) | In beiden Fassungen läuft Sekunde 4 bis 25 der Aufnahme in 8,4 Modellsekunden. Beide Hände sind ab dem ersten Bild sichtbar. |
+| 13 | [Fledermäuse](../../src/scripts/scenes/catalog-3d/aktionen.js) | Drei versetzte Flugbahnen mit getrennten Schulter- und Handflügeln. |
+| 14 | [Golfer](../../src/scripts/scenes/catalog-3d/aktionen.js) | Der Spieler verlagert sein Gewicht, holt aus, trifft den Ball und schwingt durch. |
+| 15 | [Bagger](../../src/scripts/scenes/catalog-3d/aktionen.js) | Die Schaufel nimmt Erde auf. Der Oberwagen schwenkt und die Ladung fällt heraus. |
+| 16 | [Kuh und UFO](../../src/scripts/scenes/catalog-3d/aktionen.js) | Das UFO hält über der Kuh. Der Lichtkegel öffnet sich, dann hebt die Kuh ab. |
+| 17 | [Kleeblatt](../../src/scripts/scenes/alt-kleeblatt.js) | Vier gewölbte Blätter lösen die doppelten Frontkonturen auf. |
+| 18 | [Uhr](../../src/scripts/scenes/alt-uhr.js) | Das vereinfachte Zifferblatt lässt die Zeiger vor dem Rand frei stehen. |
+| 19 | [Lichterbaum](../../src/scripts/scenes/schnee.js) | Unverändert. Bei 340 Punkten bleiben in den vier geprüften Phasen Spirale und Stern getrennt. |
+| 20 | [Siegessäule](../../src/scripts/scenes/catalog-3d/wahrzeichen.js) | Die Viktoria hat getrennte Flügel und einen klareren Körper. Der gegliederte Sockel trägt eine schlankere Säule. |
 
-Die [Obergrenzen](../../src/scripts/scenes/index.js) begrenzen die tatsächlich eingesetzten Lichter vor dem Modellaufruf. Für die Detailwahl kann man das Gesamtbudget getrennt übergeben. Jedes neue Detail muss sich innerhalb der vorhandenen Lichtzahl bewähren.
+Die [Detailwahl](../../src/scripts/scenes/index.js) erhält die im Konfigurator gewählte Drohnenzahl. Für die Geometrie gilt weiter die jeweilige Obergrenze. Bei den vier neuen Handlungen bleiben die kleinen Katalogzeichnungen erhalten. Die räumlichen Fassungen spielen ab 200 und nutzen höchstens 480 sichtbare Punkte.
 
-## Vorhandene Bewegungen und Ausschnitte verfeinern
+## Hochzeitsmotive und PUMA
 
-| Rang | Motiv | Nächster Versuch |
-|---:|---|---|
-| 5 | [Weinglas](../../src/scripts/scenes/gross/weinglas.js) | Tropfen lösen sich vom Rand, fliegen in unterschiedlich hohen Bögen und sinken wieder ab. Heute bleiben sie an ihren Zielpunkten. |
-| 6 | [Glocke mit Schleife](../../src/scripts/scenes/catalog-3d/dinge.js) | Klöppel innen aufhängen, zeitversetzt ausschwingen lassen und den Lichtimpuls auf den Anschlag legen. |
-| 7 | [Bassgitarre](../../src/scripts/scenes/gross/bassgitarre.js) | Saiten erst beim jeweiligen Anschlag auslenken und ausklingen lassen. Die heutige doppelte Amplitude von 0,030 übersteigt den Abstand von 0,020 bis 0,028. |
-| 8 | [Masken](../../src/scripts/show-shapes.js) | Paar weiter öffnen und verdeckte Gesichtslinien wie in 2D reduzieren. Beide Ausdrücke müssen in der Hauptansicht lesbar bleiben. |
-| 9 | [Wappen](../../src/scripts/show-shapes.js) | Nur den Rand räumlich doppeln. Zahl und Felder vorne bei 200 und 360 vergleichen. |
-| 10 | [Buch](../../src/scripts/scenes/kultur.js) | Deckel, Blätter und Schrift beim Öffnen zeitlich trennen. Die Feder braucht im letzten Bild freien Raum. |
-| 11 | [Porträts](../../src/content/show-configurator.js) | Die sechs Sekunden langen Aufnahmen mit einer ruhigen Lesepause und nur einem Lichtlauf vergleichen. Originalgesichter erhalten. |
-| 12 | [AHK-Handschlag](../../src/content/show-configurator.js) | Die 38 Sekunden ergeben bei 2,5-fachem Tempo noch 15,2 Sekunden. Annäherung, Griff und kurze Ruhe als zusammenhängenden Ausschnitt wählen. |
+Herztunnel und Flügelherz haben ab 200 jeweils einen eigenen Platz im Ablauf. Bei Amor stehen alle Herzlinien bis zum Treffer fest und wachsen einmal gemeinsam um 2,2 Prozent. Der Falter landet am Lotus, trinkt und hebt ab. Aus den Blütenlinien entsteht das Herz. Das Kinderspiel nutzt das Hundemodell aus dem Katalog mit Choppers Propeller. Die Kinder gehen zum Wurf in die Knie und reagieren auf Ball und Frisbee.
 
-## Vier neue Handlungen
+Die erste Pose des Pumas ist der Stand auf dem Boden. Aus dem Abdruck geht die Katze ohne Zwischenhalt in die 96 Punkte des Logos über. Bei reduzierter Bewegung steht das Logo von Anfang an.
 
-Die kleinen [Katalogzeichnungen](../../src/content/catalog-motifs.json) können als Einstieg erhalten bleiben. Diese vier Vorschläge brauchen getrennt bewegliche Teile.
-
-| Rang | Motiv | Neue Handlung |
-|---:|---|---|
-| 13 | Drei Fledermäuse | Die vordere kippt in die Kurve. Die beiden anderen folgen zeitversetzt, mit getrenntem Schulter- und Handflügel. |
-| 14 | Golfer | Gewicht verlagern, über die Hüfte durchschwingen, Ball beim Kontakt lösen und im Nachschwung eine ruhige Silhouette halten. |
-| 15 | Bagger | Ausleger senken, Schaufel einrollen, Oberwagen schwenken und die Ladung als kurze Lichtkaskade ausschütten. |
-| 16 | Kuh und UFO | Das UFO bremst über der Kuh. Ein Lichtkegel öffnet sich, dann heben nacheinander Vorder- und Hinterhufe ab. |
-
-## Erst in Bewegung beurteilen
-
-| Rang | Motiv | Offene Gestaltungsfrage |
-|---:|---|---|
-| 17 | Kleeblatt | Bleiben Vorder- und Rückseite bei leichter Drehung übereinander? Ein Versuch mit vier einzeln gewölbten Blättern reicht als Vergleich. |
-| 18 | Uhr | Bei 300 sind die projizierten Abstände enger als bei 200 und 360. Zeiger vor dem Zifferblatt über eine volle Bewegung prüfen. |
-| 19 | Lichterbaum | Schneefall, Baum und Stern getrennt ansehen. Erst wenn die Zweige im Schnee verschwinden, den Hintergrund dimmen. |
-| 20 | Siegessäule | Bei 200 und 480 prüfen, wie deutlich sich die Viktoria vom Schaft abhebt. Zuerst die Sockellinien vereinfachen. |
-
-## Bereits umgesetzt
+## Frühere Anpassungen
 
 Die 30 abweichenden Freischaltungen bei 17 Motiven sind vereinheitlicht. Der [Test über alle Sprachen und Anlässe](../../src/scripts/scenes/formation-review.test.mjs) prüft auch die dunkle Reserve. Die folgenden Grenzen gelten für die Vorschau. Die Flugplanung eines konkreten Auftrags gehört zu FlyingStars.
 
