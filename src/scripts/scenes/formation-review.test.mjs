@@ -1,7 +1,7 @@
 import '../../../scripts/show-node-env.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getConfiguratorContent, OCCASIONS } from '../../content/show-configurator.js';
+import { getConfiguratorContent, OCCASIONS, unlockAt } from '../../content/show-configurator.js';
 import { DRONES_MAX } from '../../content/preview-slider.mjs';
 import { prepareScene } from './index.js';
 import { jewel, bridalBand } from './jewellery.js';
@@ -122,6 +122,13 @@ test('Amor · links unten beginnt der Bogen, das Herz pulsiert nach dem Treffer,
 });
 
 test('Hochzeit · Tunnel und Flügelherz bleiben in beiden 3D-Stufen getrennt und erscheinen je einmal', async () => {
+  const wedding = OCCASIONS.find(o=>o.id==='hochzeit');
+  for(const id of ['herz-szene','fluegelherz']) {
+    const m = wedding.motifs.find(m=>m.id===id);
+    assert.equal(unlockAt(m,190),200);
+    assert.equal(unlockAt(m,200),null);
+    assert.equal(m.tiers.HORIZON.build,m.tiers.ODYSSEY.build);
+  }
   for (const [tier,n] of [['HORIZON',200],['ODYSSEY',300],['ODYSSEY',1200]]) {
     const versions = OCCASIONS.find(o=>o.id==='hochzeit').motifs.map(m=>m.tiers[tier]).filter(v=>v?.minDrones<=n);
     for (const build of ['heartTunnel','wingedHeart']) {
