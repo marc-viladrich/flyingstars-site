@@ -13,7 +13,7 @@ const items = [
   { label: t('preise.formula.base.label'), value: money(base.price, locale), text: t('preise.formula.base.text', { n: base.drones }) },
   { label: t('preise.formula.drone.label'), value: `+${money(perDrone, locale)}`, text: t('preise.formula.drone.text', { max: formatNumber(DRONES_MAX, localeFormat(locale)) }) },
   { label: t('preise.formula.tier.label'), value: t('preise.formula.tier.value', { n: tiers.length }), text: t('preise.formula.tier.text') },
-  { label: t('preise.formula.discount.label'), value: t('preise.formula.discount.value', { percent: pct }), text: t('preise.formula.discount.text', { months: early.months, percent: pct }) },
+  { label: t('preise.formula.discount.label'), value: t('preise.formula.discount.value', { percent: pct }), text: t('preise.formula.discount.text', { months: early.months, percent: pct, drones: formatNumber(early.minDrones, localeFormat(locale)) }) },
 ];
 ---
 <div class="pf" id="beispielpreise" data-price-formula>

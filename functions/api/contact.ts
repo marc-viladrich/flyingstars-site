@@ -10,6 +10,7 @@ import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
 import { teamMail, confirmationMail, sourceMail, teamSubject, SOURCE_LABEL, MAIL_ASSETS, EXTRA_LABEL } from '../../src/server/contact-mails.mjs';
 import { showQuote, dronesForPackage, tierOf, DRONES_START, TIER_IDS, type TierId } from '../../src/content/price-model.mjs';
 import { money } from '../../src/lib/price-core.mjs';
+import { percent } from '../../src/content/offer-core.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
 import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
 
@@ -169,11 +170,14 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   const ART_PACKAGE: Record<string, string> = { '2d': 'SPARK', '3d': 'HORIZON', story: 'ODYSSEY' };
   const dronesSuggested = !extra.drohnen;
   const drones = extra.drohnen || String(dronesForPackage(extra.paket) ?? dronesForPackage(ART_PACKAGE[extra.art]) ?? DRONES_START);
-  const from = showQuote(Number(drones), tier || 'freie-hand', extra.datum).amount;
+  const quote = showQuote(Number(drones), tier || 'freie-hand', extra.datum), from = quote.amount;
+  // Saisonaufpreis und Frühbuchungsrabatt als eigene Zeilen (im Ab-Preis schon eingerechnet), leer, wenn sie nicht gelten
+  const season = (locale: string) => (quote.surcharge ? `+${money(quote.surcharge, locale)}` : '');
+  const early = (locale: string) => (quote.discount ? `−${percent(quote.discount, locale)}` : '');
   const common = { occasion: '', date: extra.datum, dateOpen: Boolean(extra['datum-offen']), drones, dronesSuggested };
   const siteOrigin = new URL(request.url).origin;
   const teamInput = {
-    ...common, from: money(from, 'de'), tier: tierFor(de, 'de'), budget: extra.budget, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
+    ...common, from: money(from, 'de'), season: season('de'), early: early('de'), tier: tierFor(de, 'de'), budget: extra.budget, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
     occasion: extra.anlass ? occasionLabel(extra.anlass, 'de') : '', extras: extrasFor(de),
     phone: extra.telefon, company: extra.firma, place: extra.ort,
     attachments: (attachment ?? []).map((file) => file.name), receivedAt: new Date(),
@@ -181,7 +185,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   const team = teamMail(teamInput);
   // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
   const confirmation = confirmationMail({
-    ...common, from: money(from, reply.locale), tier: tierFor(t, reply.locale), budget: extra.budget, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
+    ...common, from: money(from, reply.locale), season: season(reply.locale), early: early(reply.locale), tier: tierFor(t, reply.locale), budget: extra.budget, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
     occasion: extra.anlass ? occasionLabel(extra.anlass, reply.locale) : '', extras: extrasFor(t),
     phone: extra.telefon, company: extra.firma, place: extra.ort, attachments: attachment?.length ? uploadedLogoName(form) : [],
   }, t);

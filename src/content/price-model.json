@@ -1,6 +1,6 @@
 {
   "base": {
-    "price": 7100,
+    "price": 7900,
     "drones": 100
   },
   "perDrone": 79,
@@ -48,10 +48,8 @@
   "discounts": {
     "early": {
       "percent": 10,
-      "months": 6
-    },
-    "weekday": {
-      "percent": 5
+      "months": 6,
+      "minDrones": 150
     }
   },
   "extras": {
@@ -64,5 +62,9 @@
       "price": 1490,
       "includedFrom": "gemeinsam"
     }
+  },
+  "dates": {
+    "weekday": 400,
+    "peak": 800
   }
 }

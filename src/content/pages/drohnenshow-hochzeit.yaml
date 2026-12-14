@@ -119,7 +119,7 @@ sections:
           - { label: Express unter 14 Tagen Vorlauf, value: nach Aufwand, "_key": "k_32a04e8638a5ebde994e" }
           - { label: Foto- & Videomaterial der Kameradrohne, value: "{{offer.film.priceSuffix}}", "_key": "k_903664b3354da0589651" }
         _key: k_f5339bfda589f5d657de
-    bonus: { value: { fact: earlyBookingPercent, display: discount }, text: "Frühbucherrabatt: Bucht ihr mindestens sechs Monate vor eurer Hochzeit." }
+    bonus: { value: { fact: earlyBookingPercent, display: discount }, text: "Frühbucherrabatt für Shows ab {{price.discount.earlyMinDrones}} Drohnen: Bucht ihr mindestens sechs Monate vor eurer Hochzeit." }
     cta: { label: Preis im Konfigurator berechnen, href: "/drohnenshow-preise/?anlass=hochzeit&drohnen=100#konfigurator" }
     closing:
       headline: Euer Datum steht schon?

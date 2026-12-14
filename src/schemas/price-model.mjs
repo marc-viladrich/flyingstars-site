@@ -18,16 +18,17 @@ export const priceModelSchema=z.object({
  base:z.object({price:amount.describe('Basispreis netto'),drones:count.describe('Drohnen im Basispreis')}).strict().describe('Basis-Paket'),
  perDrone:amount.describe('Je weitere Drohne netto'),
  drones:z.object({min:count.describe('Untergrenze'),max:count.describe('Obergrenze'),step:count.describe('Schrittweite'),start:count.describe('Startwert')}).strict().describe('Drohnenzahl'),
+ dates:z.object({weekday:amount.describe('April bis Oktober, Montag bis Donnerstag'),peak:amount.describe('April bis Oktober, Freitag bis Sonntag und Silvester')}).strict().describe('Saisonaufpreise netto (November bis März ohne Aufpreis)'),
  tiers:z.array(tier).length(TIER_IDS.length).describe('Design-Stufen').meta({'x-afe':{array:{key:['id'],itemLabel:['id']}}}),
  discounts:z.object({
-  early:z.object({percent:percent.describe('Rabatt in Prozent'),months:count.describe('Monate Vorlauf')}).strict().describe('Frühbucher'),
-  weekday:z.object({percent:percent.describe('Rabatt in Prozent')}).strict().describe('Montag bis Donnerstag'),
- }).strict().describe('Terminrabatte'),
+  early:z.object({percent:percent.describe('Rabatt in Prozent'),months:count.describe('Monate Vorlauf'),minDrones:count.describe('Gilt ab dieser Drohnenzahl')}).strict().describe('Frühbucher'),
+ }).strict().describe('Frühbuchungsrabatt'),
  extras:z.object({feedback:amount.describe('Weitere Feedbackschleife netto'),grundstueck:included.describe('Genehmigung fürs Grundstück'),luftfahrt:included.describe('Komplexe Luftfahrt-Genehmigung')}).strict().describe('Extras des Preismodells'),
 }).strict().superRefine((model,ctx)=>{
  const d=model.drones;
  if(d.min>d.max||d.start<d.min||d.start>d.max||d.min%d.step||d.max%d.step||d.start%d.step)ctx.addIssue({code:'custom',path:['drones'],message:'Drohnenbereich muss aufsteigend und auf Schrittgrenzen liegen, der Startwert darin.'});
  if(model.base.drones!==d.min)ctx.addIssue({code:'custom',path:['base','drones'],message:'Das Basis-Paket muss bei der kleinsten Drohnenzahl liegen.'});
  model.tiers.forEach((item,i)=>{if(item.id!==TIER_IDS[i])ctx.addIssue({code:'custom',path:['tiers',i,'id'],message:'Reihenfolge der Design-Stufen ist fest.'});if(i&&item.surcharge<model.tiers[i-1].surcharge)ctx.addIssue({code:'custom',path:['tiers',i,'surcharge'],message:'Aufpreise müssen mit der Stufe steigen.'});});
- if(model.discounts.early.percent+model.discounts.weekday.percent>100)ctx.addIssue({code:'custom',path:['discounts'],message:'Die Rabatte dürfen zusammen höchstens 100 % ergeben.'});
+ if(model.dates.weekday>model.dates.peak)ctx.addIssue({code:'custom',path:['dates'],message:'Der Aufpreis unter der Woche darf den Wochenendaufpreis nicht übersteigen.'});
+ if(model.discounts.early.minDrones<d.min)ctx.addIssue({code:'custom',path:['discounts','early','minDrones'],message:'Die Frühbucher-Grenze darf nicht unter der kleinsten Drohnenzahl liegen.'});
 }).meta({'x-afe':{derivedNote:'Ändert alle Preise auf der Website, im Formular und in den Mails.',collection:{label:'Preismodell',title:[],operations:['update']}}});

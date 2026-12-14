@@ -154,7 +154,7 @@ function s(array $q, string $key): string
 
 /**
  * Benachrichtigung ans Team (teamMail). $q: name, email, phone, company, occasion, date, dateOpen, place, drones,
- * dronesSuggested, from (Ab-Preis, formatiert), tier (Design-Mitsprache, formatiert), budget, extras[]; ältere signierte Daten noch mit art und budgetSuggested,, message, attachments[], locale, page, ref, receivedAt (DateTime),
+ * dronesSuggested, from (Ab-Preis, formatiert), season (Saisonaufpreis, leer ohne), early (Frühbuchungsrabatt, leer ohne), tier (Design-Mitsprache, formatiert), budget, extras[]; ältere signierte Daten noch mit art und budgetSuggested,, message, attachments[], locale, page, ref, receivedAt (DateTime),
  * site, source? {answer, text}
  */
 /** isLargeLead aus src/server/contact-mails.mjs: ab LARGE_LEAD_DRONES (700, inquiry.mjs → contact-data.json largeLead). */
@@ -199,7 +199,7 @@ function team_mail(array $q): array
     $dateText = $date !== '' ? format_date($date, 'de') : (truthy($q['dateOpen'] ?? null) ? 'noch offen' : '');
     $extras = is_array($q['extras'] ?? null) ? $q['extras'] : [];
     $attachments = is_array($q['attachments'] ?? null) ? $q['attachments'] : [];
-    $factList = [['Anlass', s($q, 'occasion')], ['Datum', $dateText], ['Ort', s($q, 'place')], ['Show', $show], ['Design-Mitsprache', s($q, 'tier')], ['Budget', $budget], ['Extras', implode(', ', $extras)], ['Firma', s($q, 'company')]];
+    $factList = [['Anlass', s($q, 'occasion')], ['Datum', $dateText], ['Ort', s($q, 'place')], ['Show', $show], ['Hauptsaison', s($q, 'season')], ['Frühbucher', s($q, 'early')], ['Design-Mitsprache', s($q, 'tier')], ['Budget', $budget], ['Extras', implode(', ', $extras)], ['Firma', s($q, 'company')]];
     $phone = s($q, 'phone');
     $message = s($q, 'message');
     $email = s($q, 'email');
@@ -308,7 +308,8 @@ function confirmation_mail(array $q, \Closure $t): array
     $factList = [
         [$t('mail.confirm.name'), s($q, 'name')], [$t('mail.confirm.email'), s($q, 'email')], [$t('mail.confirm.phone'), s($q, 'phone')], [$t('mail.confirm.company'), s($q, 'company')],
         [$t('mail.confirm.occasion'), s($q, 'occasion')], [$t('mail.confirm.date'), $date !== '' ? format_date($date, $L) : (truthy($q['dateOpen'] ?? null) ? $t('mail.confirm.dateOpen') : '')],
-        [$t('mail.confirm.place'), s($q, 'place')], [$t('mail.confirm.show'), $show], [$t('mail.confirm.tier'), s($q, 'tier')], [$t('mail.confirm.budget'), $budget],
+        [$t('mail.confirm.place'), s($q, 'place')], [$t('mail.confirm.show'), $show], [$t('mail.confirm.season'), s($q, 'season')], [$t('mail.confirm.early'), s($q, 'early')],
+        [$t('mail.confirm.tier'), s($q, 'tier')], [$t('mail.confirm.budget'), $budget],
         [$t('mail.confirm.extras'), implode(', ', $extras)], [$logoLabel, implode(', ', $attachments)],
     ];
     $linkRow = fn ($q1, $href, $text, $last = false) => '<tr><td style="padding:12px 0;' . ($last ? '' : 'border-bottom:1px solid ' . C['line'] . ';') . 'font:400 16px/1.5 ' . BODY . ';color:' . C['text'] . ';">' . e($q1) . '<br><a href="' . e($href) . '" style="color:' . C['accent'] . ';text-decoration:none;">' . keep_last(e($text)) . '&nbsp;→</a></td></tr>';

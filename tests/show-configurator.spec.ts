@@ -350,7 +350,7 @@ test('Preismodell 2027: Start bei 200 Drohnen mit Ab-Preis und Hinweis, ohne Sho
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${CFG}#konfigurator`);
   await showsDrones(page, DRONES_START);
-  await expect(price(page)).toHaveText('ab 15.000 €');
+  await expect(price(page)).toHaveText('ab 15.800 €');
   await expect(page.locator('#cfg-meta')).toHaveText('netto zzgl. Anfahrt');
   await expect(slider(page)).toHaveAttribute('aria-valuemin', '100');
   await expect(slider(page)).toHaveAttribute('aria-valuemax', '1200');
@@ -373,7 +373,7 @@ test('Preismodell 2027: Pfeiltasten gehen 10 Drohnen, Bild-Tasten 100, Pos1/Ende
   await showsDrones(page, 100);
   await page.keyboard.press('ArrowLeft'); // unter 100 geht es nicht
   await showsDrones(page, 100);
-  await expect(price(page)).toHaveText('ab 7.100 €');
+  await expect(price(page)).toHaveText('ab 7.900 €');
   await page.keyboard.press('End');
   await showsDrones(page, 1200);
   await page.keyboard.press('ArrowRight');

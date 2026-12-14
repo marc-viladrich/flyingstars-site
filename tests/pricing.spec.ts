@@ -94,7 +94,12 @@ test('Preisversprechen: drei Zusagen symmetrisch unter der Überschrift', async 
   for (const align of await items.evaluateAll((els) => els.map((el) => getComputedStyle(el).textAlign))) expect(align).toBe('center');
   // Nur der Frühbucherrabatt wird hervorgehoben.
   await expect(items.nth(2).locator('strong')).toHaveText(/^10\s%\sRabatt$/);
-  expect((await items.nth(2).textContent())!.replace(/\u00ad/g, '').replace(/\s+/g, ' ')).toContain('mindestens sechs Monate im Voraus');
+  expect((await items.nth(2).textContent())!.replace(/\u00ad/g, '').replace(/\s+/g, ' ')).toContain('sechs Monate');
+  // FlyingStars 14.12.2026: Frühbuchungsrabatt überall mit Bedingung (ab 150 Drohnen), Ab-Preis 7.900 €
+  expect((await items.nth(2).textContent())!.replace(/\u00ad/g, '').replace(/\s+/g, ' ')).toContain(`ab ${PRICE_MODEL.discounts.early.minDrones} Drohnen`);
+  await expect(page.locator('[data-price-formula]')).toContainText(`ab ${PRICE_MODEL.discounts.early.minDrones} Drohnen`);
+  await expect(page.locator('#konfigurator dl.fact-list dt').filter({ hasText: 'Frühbuchungsrabatt' })).toHaveText(`Frühbuchungsrabatt ab ${PRICE_MODEL.discounts.early.minDrones} Drohnen`);
+  expect(fromPrice(100)).toBe(7900);
 });
 
 // Runde 7 (Marc, 13.12.2026): Lesebreite 28ch statt text-wrap: balance; die drei Zusagen sind gleich breit und keine läuft

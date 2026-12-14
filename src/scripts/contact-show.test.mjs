@@ -36,7 +36,7 @@ test('Formular: Anlass, Ort/Datum, Drohnenzahl, Extras, Logo; Ab-Preis neben der
   assert.match(step1, /data-drones-price>\{startingPrice\(fromPrice\(DRONES_START\), locale\)\}/, 'Ab-Preis ohne JavaScript für den Platzhalter');
   assert.doesNotMatch(astro, /name="art"|show-art|art-points|show-more/);
   assert.equal(DRONES_START, 200);
-  assert.equal(startingPrice(fromPrice(DRONES_START), 'de'), 'ab 15.000 €');
+  assert.equal(startingPrice(fromPrice(DRONES_START), 'de'), 'ab 15.800 €');
   // dieselbe Funktion wie Konfigurator und Teaser: keine eigene Preisrechnung im Formular
   const script = source('./contact.ts');
   assert.match(script, /inquiryEstimate\(/);
@@ -59,7 +59,7 @@ test('Ab-Preis wächst mit der Drohnenzahl, ab 100, ohne Obergrenze (Großanfrag
 
 test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Untergrenze', () => {
   assert.deepEqual(EXTRA_AMOUNTS, { film: SHOW_EXTRAS.film.price.amount, schweiz: SHOW_EXTRAS.schweiz.price.amount, feedback: PRICE_MODEL.extras.feedback, behoerden: PRICE_MODEL.extras.grundstueck.price, kontrollzone: PRICE_MODEL.extras.luftfahrt.price });
-  const plain = { dated: false, discount: 0, tier: 'freie-hand', feedback: 0 };
+  const plain = { dated: false, season: null, surcharge: 0, early: false, discount: 0, tier: 'freie-hand', feedback: 0 };
   assert.deepEqual(inquiryEstimate(200), { ...plain, amount: fromPrice(200), list: listPrice(200), priced: [], variable: [] });
   assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { ...plain, amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, list: listPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
   assert.equal(inquiryEstimate(300, ['schweiz', 'feedback', 'behoerden', 'kontrollzone']).amount, fromPrice(300) + 1900 + PRICE_MODEL.extras.feedback + PRICE_MODEL.extras.grundstueck.price + PRICE_MODEL.extras.luftfahrt.price);
@@ -131,12 +131,12 @@ const post = async (values) => {
 
 test('Endpoint: jede Drohnenzahl ab 100 ohne Obergrenze und ohne Mindestzahl je Art; Teammail nennt Drohnenzahl und Ab-Preis', async () => {
   for (const [values, show] of [
-    [{ drohnen: '100' }, '100 Drohnen · ab 7.100 €'],
-    [{ drohnen: '' }, '200 Drohnen (Richtwert) · ab 15.000 €'],
+    [{ drohnen: '100' }, '100 Drohnen · ab 7.900 €'],
+    [{ drohnen: '' }, '200 Drohnen (Richtwert) · ab 15.800 €'],
     // alte Formulare (Seiten aus dem Cache): art und paket zählen nur ohne Drohnenzahl
-    [{ art: 'story', drohnen: '100' }, '100 Drohnen · ab 7.100 €'],
+    [{ art: 'story', drohnen: '100' }, '100 Drohnen · ab 7.900 €'],
     [{ art: 'story', drohnen: '' }, `300 Drohnen (Richtwert) · ab ${startingPrice(fromPrice(300), 'de').slice(3)}`],
-    [{ paket: 'SPARK' }, '100 Drohnen (Richtwert) · ab 7.100 €'],
+    [{ paket: 'SPARK' }, '100 Drohnen (Richtwert) · ab 7.900 €'],
   ]) {
     const { response, mails } = await post(values);
     assert.equal(response.status, 200, JSON.stringify(values));
@@ -167,27 +167,41 @@ test('Hinweise am Feld: unter 100 angehoben, kurz und in allen Sprachen', () => 
   assert.equal(createTranslator('de')('contactform.dronesQuestion'), 'Wie viele Drohnen möchtet ihr?');
 });
 
-test('Kalender zeigt nur Datum und Rabatt, ohne Preis-Tooltip oder Buchstabencodes', () => {
+test('Kalender zeigt Datum und Nachfrage nach Saison, Frühbucher als eigenes Zeichen ab 150 Drohnen, ohne Preis-Tooltip', () => {
   const calendar = source('./date-calendar.ts');
   assert.match(calendar, /dateTerms\(cell.dataset.iso, today\)/);
-  assert.doesNotMatch(calendar, /money\(|\.title\s*=|setAttribute\(['"]title|quote\(|dataset.rate|fromCharCode/);
+  assert.doesNotMatch(calendar, /money\(|\.title\s*=|setAttribute\(['"]title|quote\(|dataset.rate|dataset.discount|fromCharCode/);
   const css = source('../components/InquiryFormStyles.astro');
-  const levels = [...css.matchAll(/data-discount="(\d+)"\]\) \{ --tint: ([.\d]+); --ring: ([.\d]+)/g)];
-  assert.deepEqual(levels.map(m => Number(m[1])), [5, 10, 15]);
+  // Tönung je Nachfrage-Stufe (ruhig < gefragt < sehr gefragt), Abstufung so deutlich wie zuvor bei den Rabatten
+  const levels = [...css.matchAll(/data-season="(\w+)"\]\) \{ --tint: ([.\d]+); --ring: ([.\d]+)/g)];
+  assert.deepEqual(levels.map(m => m[1]), ['off', 'weekday', 'peak']);
   for (const [i, level] of levels.entries()) {
     if (i === 0) continue;
     assert.ok(Number(level[2]) - Number(levels[i-1][2]) >= 0.12);
     assert.ok(Number(level[3]) - Number(levels[i-1][3]) >= 0.25);
   }
-  for (const item of ['.cal-key i', 'td[data-discount] .cal-day']) {
+  for (const item of ['.cal-key i', 'td[data-season] .cal-day']) {
     const rule = css.split(item + ') {')[1].split('}')[0];
     assert.ok(rule.includes('var(--tint)') && rule.includes('var(--ring)'));
   }
-  assert.match(calendar, /cell.dataset.discount/);
-  for (const locale of ['de','en','nl']) for (const key of ['earlyHint','dateDiscount','priceBadge']) {
-    const value = createTranslator(locale)('contactform.'+key,{percent:'10 %'});
-    assert.match(value, /10 %/); assert.doesNotMatch(value, /15 %|\{/);
+  assert.doesNotMatch(css, /data-discount=/, 'keine Rabatt-Tönung mehr');
+  assert.match(css, /td\[data-early\] \.cal-day::after/, 'Frühbucher als eigener Punkt');
+  assert.match(calendar, /cell.dataset.season/);
+  assert.match(calendar, /earlyEligible\(drones\(\)\)/, 'Frühbucher-Tage nur ab der Drohnen-Grenze');
+  for (const locale of ['de','en','nl']) {
+    const t = createTranslator(locale);
+    for (const key of ['dateDiscount','priceBadge']) {
+      const value = t('contactform.'+key,{percent:'10 %'});
+      assert.match(value, /10 %/); assert.doesNotMatch(value, /15 %|\{/);
+    }
+    for (const key of ['earlyHint','earlyMin']) {
+      const value = t('contactform.'+key,{percent:'10 %',drones:'150'});
+      assert.match(value, /150/); assert.doesNotMatch(value, /\{/);
+    }
+    // Nachfrage-Sprache, keine Rabatt-Sprache und kein Preis im Kalender
+    for (const season of ['off','weekday','peak']) assert.doesNotMatch(t('contactform.demand.'+season), /%|€|\d|rabatt|discount|korting|\{/i);
   }
+  assert.doesNotMatch(source('../i18n/ui.json'), /priceBadgeWeekday|priceBadgeBoth|dateDiscountWeekday|dateDiscountBoth/, 'kein Mo–Do-Rabatt mehr');
 });
 
 test('Extra film heißt überall „Foto- & Videomaterial“', () => {

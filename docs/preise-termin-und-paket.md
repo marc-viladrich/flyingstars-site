@@ -1,17 +1,35 @@
 # Termin und Paket im Anfrageformular
 
-Stand 14. Dezember 2026 für die Preview. Die Basis von 7.100 € für 100 Drohnen ist vorläufig. Jede weitere Drohne kostet 79 €. Der Designaufpreis gehört zum rabattfähigen Showpreis. Anfahrt und Extras sind separat.
+Stand 14. Dezember 2026, 17 Uhr (FlyingStars über Moritz): 7.900 € für 100 Drohnen sind der Basispreis und zugleich der niedrigste Preis. Jede weitere Drohne kostet 79 €. Es gibt nur noch einen Rabatt, den Frühbuchungsrabatt, und der gilt erst ab 150 Drohnen. Statt Rabatten in der Nebensaison gibt es Aufpreise in der Hauptsaison. Der Designaufpreis und der Saisonaufpreis gehören zum rabattfähigen Showpreis. Anfahrt und Extras sind separat.
 
 ## Termin
 
-Der Saisonaufschlag entfällt auch an Silvester. Außerhalb des Formulars bewerben wir nur die Frühbuchung. Die Frist richtet sich nach dem Buchungstag in Berlin. Fehlt im Zielmonat der entsprechende Tag, zählt dessen letzter Tag.
+| Termin | Aufpreis |
+| --- | ---: |
+| November bis März | 0 € |
+| April bis Oktober, Montag bis Donnerstag | 400 € |
+| April bis Oktober, Freitag bis Sonntag | 800 € |
+| Silvester | 800 € |
 
-| 100 Drohnen, Freie Hand | Fr–So | Mo–Do |
+Die Aufpreise (`dates.weekday`, `dates.peak`) stammen aus Moritz' Fassung vom 14.12.2026 (Commit `9c019f3a`) und sind **vorläufig**: FlyingStars hat die Beträge noch nicht bestätigt.
+
+Frühbuchungsrabatt: 10 % bei Buchung mindestens sechs Monate im Voraus, für Shows ab 150 Drohnen (`discounts.early.minDrones`). Er gilt auf Basis, Drohnen, Design und Saisonaufpreis. Die Frist richtet sich nach dem Buchungstag in Berlin. Fehlt im Zielmonat der entsprechende Tag, zählt dessen letzter Tag.
+
+| 100 Drohnen, Freie Hand | Unter sechs Monaten | Ab sechs Monaten |
 | --- | ---: | ---: |
-| Unter sechs Monaten | 7.100 € | 6.745 € |
-| Ab sechs Monaten | 6.390 € | 6.035 € |
+| November bis März | 7.900 € | 7.900 € |
+| April bis Oktober, Mo–Do | 8.300 € | 8.300 € |
+| April bis Oktober, Fr–So und Silvester | 8.700 € | 8.700 € |
 
-Der Kalender kennzeichnet die drei Rabattstufen mit abgestuften Flächen und Rändern. Den Preis zeigt nur das Formular. Die Prozentpunkte addieren sich. Ohne Datum gilt der volle Basispreis. Die Preisquelle ist `src/content/price-model.json`. Nach einer Änderung erzeugt `node scripts/contact-php-data.mjs` die Daten für das Formular-Backend. Die Tests vergleichen Kalendergrenzen und Centbeträge zwischen JavaScript und PHP.
+| 200 Drohnen, Freie Hand | Unter sechs Monaten | Ab sechs Monaten |
+| --- | ---: | ---: |
+| November bis März | 15.800 € | 14.220 € |
+| April bis Oktober, Mo–Do | 16.200 € | 14.580 € |
+| April bis Oktober, Fr–So und Silvester | 16.600 € | 14.940 € |
+
+Ohne Datum gilt der volle Basispreis ohne Aufpreis (Ab-Preis, `fromPrice`). Außerhalb des Formulars nennen wir nur „ab 7.900 €“ und den Frühbuchungsrabatt mit seiner Bedingung (Platzhalter `{{price.discount.early}}` und `{{price.discount.earlyMinDrones}}`). Saisonaufpreise bewirbt die Site nicht; einzig die FAQ „Was kostet eine Drohnenshow?“ sagt in einem Satz, dass Termine von April bis Oktober etwas mehr kosten.
+
+Der Kalender im Formular zeigt die Nachfrage, keine Preise: Nebensaison „Ruhige Zeit“, Hauptsaison unter der Woche „Gefragt“, Hauptsaison am Wochenende und Silvester „Sehr gefragt“, abgestuft in Füllung und Rand. Frühbucher-Tage tragen einen eigenen Punkt, aber nur ab 150 Drohnen; darunter nennt die Legende „Frühbucherrabatt ab 150 Drohnen“. Den Preis für den gewählten Termin zeigt nur der Betrag im Formular, die Zeile unter dem Datum nennt Saisonaufpreis und Frühbucher. Die Mails führen beide als eigene Zeilen. Die Preisquelle ist `src/content/price-model.json`. Nach einer Änderung erzeugt `node scripts/contact-php-data.mjs` die Daten für das Formular-Backend. Die Tests vergleichen Saisongrenzen, die 150er-Grenze und Centbeträge zwischen JavaScript und PHP.
 
 ## Paketwechsel
 

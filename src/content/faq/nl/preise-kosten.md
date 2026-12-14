@@ -4,16 +4,16 @@ tags: [preise-moritz]
 order: 1
 draft: false
 translationContractVersion: 2
-translationSourceHash: e281582765e0fdb50ded30ecd94ece98beaf8ccb5e9522455ec6fb8d8adba624
+translationSourceHash: 8fffc5620591bdcde62a4e0bdf4ee4aa6d5b983c9ca52c8ad7c02ae5fdb7685c
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: e281582765e0fdb50ded30ecd94ece98beaf8ccb5e9522455ec6fb8d8adba624
+  sourceFingerprint: 8fffc5620591bdcde62a4e0bdf4ee4aa6d5b983c9ca52c8ad7c02ae5fdb7685c
   fields:
     - address: /body
-      sourceFingerprint: edf82984fc768cde74694c6840efbaf2fef6506db02624db6be2e10cca5f773f
-      targetFingerprint: c8c8c56ed91d49ddb31be0c839ba73bec96ccbae48b3babef47878644970f7fc
+      sourceFingerprint: 64782ee47f32f7c069f253858ba125d7f1b79b5d71fadbeab77578ba6021132c
+      targetFingerprint: 7b2448850cd05c4137829d7596fc047d297affbf57dcc659fb4ab498f2c3309d
       status: reviewed
     - address: /question
       sourceFingerprint: 2deb2adf453d38df30838489582fbc6e3a6c1a00647a9a8190f153a40f9764b2
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Onze droneshows in de buitenlucht met 100 drones beginnen bij {{price.base}} exclusief btw en reiskosten. Elke extra drone kost {{price.perDrone}}. De prijs hangt ook af van de datum en hoeveel je wilt meedenken over het ontwerp. In de kalender zie je de prijzen voor je keuze.
+Onze droneshows in de buitenlucht met 100 drones beginnen bij {{price.base}} exclusief btw en reiskosten. Elke extra drone kost {{price.perDrone}}. De prijs hangt ook af van hoeveel je wilt meedenken over het ontwerp. Data in het hoogseizoen van april tot en met oktober kosten iets meer. Het aanvraagformulier toont de prijs voor je datum.

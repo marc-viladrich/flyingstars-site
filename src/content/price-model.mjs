@@ -37,10 +37,17 @@ export function bookingDay(now = new Date()) {
   return new Date(year,month-1,day);
 }
 
-/** Frühbuchung und Mo–Do gelten unabhängig voneinander und ganzjährig.
- * @param {string | null | undefined} iso @param {Date} [today] */
+/** Nachfrage-Stufe eines Termins: November bis März ruhig ('off'), April bis Oktober Montag bis Donnerstag ('weekday'),
+ * April bis Oktober Freitag bis Sonntag und Silvester ('peak'). @typedef {'off'|'weekday'|'peak'} Season */
+
+/** Termin → Saisonaufpreis und Frühbuchungsfrist (FlyingStars, 14.12.2026: Aufpreise in der Hauptsaison statt Rabatte in der
+ * Nebensaison, nur ein Rabatt). `early` sagt nur, ob die Frist erfüllt ist; ob der Rabatt gilt, hängt zusätzlich an der
+ * Drohnenzahl (earlyApplies). Ohne gültiges, künftiges Datum: kein Aufpreis, keine Frist.
+ * @param {string | null | undefined} iso @param {Date} [today]
+ * @returns {{dated: boolean, season: Season | null, surcharge: number, early: boolean}} */
 export function dateTerms(iso, today = bookingDay()) {
-  const unknown = { dated: false, discount: 0 };
+  /** @type {{dated: boolean, season: Season | null, surcharge: number, early: boolean}} */
+  const unknown = { dated: false, season: null, surcharge: 0, early: false };
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return unknown;
   const show = new Date(iso+'T00:00:00Z');
   if (!Number.isFinite(show.getTime()) || show.toISOString().slice(0,10) !== iso) return unknown;
@@ -50,17 +57,25 @@ export function dateTerms(iso, today = bookingDay()) {
   const target = month + early.months;
   const last = new Date(Date.UTC(year,target+1,0)).getUTCDate();
   const cutoff = Date.UTC(year,target,Math.min(day,last));
+  const summer = show.getUTCMonth() >= 3 && show.getUTCMonth() <= 9;
   const weekday = show.getUTCDay() >= 1 && show.getUTCDay() <= 4;
-  const discount = (show.getTime() >= cutoff ? early.percent : 0)
-    + (weekday ? data.discounts.weekday.percent : 0);
-  return {dated:true, discount};
+  /** @type {Season} */
+  const season = iso.endsWith('-12-31') ? 'peak' : !summer ? 'off' : weekday ? 'weekday' : 'peak';
+  const surcharge = season === 'off' ? 0 : data.dates[season];
+  return {dated:true, season, surcharge, early:show.getTime() >= cutoff};
 }
 
-/** @param {number} drones @param {TierId} [tier] @param {string|null} [date] @param {Date} [today] */
+/** Frühbuchungsrabatt erst ab discounts.early.minDrones Drohnen (FlyingStars, 14.12.2026). @param {number} drones */
+export const earlyEligible = (drones) => floorDrones(drones) >= data.discounts.early.minDrones;
+
+/** Showpreis für einen Termin: Basis + Drohnen + Design + Saisonaufpreis, darauf der Frühbuchungsrabatt (ab minDrones).
+ * Ohne Datum gilt der volle Basispreis ohne Aufpreis (= fromPrice).
+ * @param {number} drones @param {TierId} [tier] @param {string|null} [date] @param {Date} [today] */
 export function showQuote(drones, tier = 'freie-hand', date = null, today = bookingDay()) {
   const terms = dateTerms(date,today);
-  const list = listPrice(drones,tier);
-  return {...terms, list, amount: list*(100-terms.discount)/100};
+  const list = listPrice(drones,tier) + terms.surcharge;
+  const discount = terms.early && earlyEligible(drones) ? data.discounts.early.percent : 0;
+  return {...terms, discount, list, amount: list*(100-discount)/100};
 }
 
 /** Alte Paket-Links (?paket=SPARK|HORIZON|ODYSSEY) zeigen auf eine Drohnenzahl: die Einstiegszahl der früheren Pakete, die

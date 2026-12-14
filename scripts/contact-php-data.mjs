@@ -50,7 +50,7 @@ const INTL = { de: 'de-DE', en: 'en-GB', nl: 'nl-NL' };
 const price = () => ({
   base: PRICE_MODEL.base.price, baseDrones: PRICE_MODEL.base.drones, perDrone: PRICE_MODEL.perDrone,
   tiers: Object.fromEntries(PRICE_MODEL.tiers.map((tier) => [tier.id, tier.surcharge])), feedbackMax: FEEDBACK_MAX,
-  min: DRONES_MIN, max: DRONES_MAX, start: DRONES_START, ...PRICE_MODEL.discounts, packageDrones: PACKAGE_DRONES,
+  min: DRONES_MIN, max: DRONES_MAX, start: DRONES_START, dates: PRICE_MODEL.dates, early: PRICE_MODEL.discounts.early, packageDrones: PACKAGE_DRONES,
 });
 
 export function contactData() {

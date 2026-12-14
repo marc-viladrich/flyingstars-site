@@ -111,7 +111,7 @@ const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.per
           </li>)}</ul>
         </div>
       ))}
-      {bonus && <div class="lp-bonus"><span class="lp-bonus-v grad">{factText(bonus.value,locale)}</span><p>{bonus.text}</p></div>}
+      {bonus && <div class="lp-bonus"><span class="lp-bonus-v grad">{factText(bonus.value,locale)}</span><p>{factText(bonus.text,locale)}</p></div>}
     </div>
   </div>
   {cta && <p class="lp-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}

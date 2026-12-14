@@ -207,11 +207,15 @@ function handle(Request $request, Env $env): Response
     $host = substr($siteOrigin, strpos($siteOrigin, '://') + 3);
     $now = ($env->now)();
     $receivedAt = date_from_ms($now);
-    $from = from_price((int) $drones, $tier, $extra['datum'], $receivedAt->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('Y-m-d'));
+    $quote = show_quote((int) $drones, $tier, $extra['datum'], $receivedAt->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('Y-m-d'));
+    $from = $quote['amount'];
+    // Saisonaufpreis und Frühbuchungsrabatt als eigene Zeilen (im Ab-Preis schon eingerechnet), leer, wenn sie nicht gelten
+    $season = fn (string $locale) => $quote['surcharge'] ? '+' . money($quote['surcharge'], $locale) : '';
+    $early = fn (string $locale) => $quote['discount'] ? '−' . percent_text($quote['discount'], $locale) : '';
     // Reihenfolge der Schlüssel wie im Objekt der Pages Function (die signierten Daten sind JSON-Text).
     $teamInput = [
         'occasion' => $extra['anlass'] !== '' ? occasion_label($extra['anlass'], 'de') : '', 'date' => $extra['datum'], 'dateOpen' => $extra['datum-offen'] !== '',
-        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, 'de'), 'tier' => $tierFor($de, 'de'),
+        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, 'de'), 'season' => $season('de'), 'early' => $early('de'), 'tier' => $tierFor($de, 'de'),
         'budget' => $extra['budget'], 'name' => $name, 'email' => $email, 'message' => $message, 'site' => site_name($env), 'locale' => $reply->locale,
         'page' => $pagePath !== '' ? $host . $pagePath : '', 'ref' => $extra['ref'], 'extras' => $extrasFor($de),
         'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
@@ -221,7 +225,7 @@ function handle(Request $request, Env $env): Response
     // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
     $confirmation = confirmation_mail([
         'occasion' => $extra['anlass'] !== '' ? occasion_label($extra['anlass'], $reply->locale) : '', 'date' => $extra['datum'], 'dateOpen' => $extra['datum-offen'] !== '',
-        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, $reply->locale), 'tier' => $tierFor($t, $reply->locale),
+        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'from' => money($from, $reply->locale), 'season' => $season($reply->locale), 'early' => $early($reply->locale), 'tier' => $tierFor($t, $reply->locale),
         'budget' => $extra['budget'], 'name' => $name, 'email' => $email, 'message' => $message, 'locale' => $reply->locale, 'origin' => $siteOrigin, 'contact' => $d['contact'],
         'extras' => $extrasFor($t), 'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
         'attachments' => $attachment ? uploaded_logo_name($form) : [],

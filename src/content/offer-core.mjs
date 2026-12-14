@@ -1,16 +1,18 @@
 import {priceLine,money} from '../lib/price-core.mjs';
+import {formatNumber,localeFormat} from '../i18n/routing.mjs';
 import {PRICE_MODEL,fromPrice,listPrice,tierSurcharge,DRONES_MIN,DRONES_MAX} from './price-model.mjs';
 /** Prozentwert: Deutsch mit Leerzeichen (15 %), Englisch und Niederländisch ohne (15%). */
 export const percent=(n,locale='de')=>locale==='de'?`${n} %`:`${n}%`;
 /** {{price.*}} im Seitentext (Preismodell 2027, src/content/price-model.json): nur der formatierte Betrag bzw. Prozentwert,
  * der Satz trägt die Einordnung („ab“, „zzgl.“). from = Ab-Preis für 100 Drohnen, base = Basispreis, perDrone = je weitere
- * Drohne, maxDiscount = Frühbuchungsrabatt, list.N = Listenpreis für N Drohnen, tier.gemeinsam/tier.detail = Aufpreis der Design-Stufe. */
+ * Drohne, maxDiscount = Frühbuchungsrabatt, discount.earlyMinDrones = Drohnenzahl, ab der der Frühbuchungsrabatt gilt, list.N = Listenpreis für N Drohnen, tier.gemeinsam/tier.detail = Aufpreis der Design-Stufe. */
 function priceFact(path,locale){
  if(path==='from')return money(fromPrice(PRICE_MODEL.base.drones),locale);
  if(path==='base')return money(PRICE_MODEL.base.price,locale);
  if(path==='perDrone')return money(PRICE_MODEL.perDrone,locale);
  if(path==='maxDiscount')return percent(PRICE_MODEL.discounts.early.percent,locale);
  if(path==='discount.early')return percent(PRICE_MODEL.discounts.early.percent,locale);
+ if(path==='discount.earlyMinDrones')return formatNumber(PRICE_MODEL.discounts.early.minDrones,localeFormat(locale));
  // list.N = Listenpreis für N Drohnen (Design „Freie Hand“, vor Rabatten), z. B. {{price.list.300}} in der FAQ
  const list=/^list\.(\d+)$/.exec(path)?.[1];
  if(list){const n=Number(list);if(n<DRONES_MIN||n>DRONES_MAX)throw Error(`Preisfakt außerhalb des Bereichs: ${path}`);return money(listPrice(n),locale);}

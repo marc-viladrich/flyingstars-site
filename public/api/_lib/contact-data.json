@@ -206,6 +206,11 @@
    "en": "{n} drones",
    "nl": "{n} drones"
   },
+  "mail.confirm.early": {
+   "de": "Frühbucher",
+   "en": "Early booking",
+   "nl": "Vroegboeken"
+  },
   "mail.confirm.email": {
    "de": "E-Mail",
    "en": "Email",
@@ -310,6 +315,11 @@
    "de": "Lust auf Inspiration?",
    "en": "Looking for inspiration?",
    "nl": "Zin in inspiratie?"
+  },
+  "mail.confirm.season": {
+   "de": "Hauptsaison",
+   "en": "High season",
+   "nl": "Hoogseizoen"
   },
   "mail.confirm.show": {
    "de": "Show",
@@ -509,7 +519,7 @@
   "international": "packageDetails.international"
  },
  "price": {
-  "base": 7100,
+  "base": 7900,
   "baseDrones": 100,
   "perDrone": 79,
   "tiers": {
@@ -521,12 +531,14 @@
   "min": 100,
   "max": 1500,
   "start": 200,
+  "dates": {
+   "weekday": 400,
+   "peak": 800
+  },
   "early": {
    "percent": 10,
-   "months": 6
-  },
-  "weekday": {
-   "percent": 5
+   "months": 6,
+   "minDrones": 150
   },
   "packageDrones": {
    "SPARK": 100,

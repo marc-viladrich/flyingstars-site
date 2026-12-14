@@ -12,9 +12,13 @@ test.beforeEach(({ page }) => mockTurnstile(page));
 const more = (page: Page) => page.locator('#inquiry-form [data-step1-more]');
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test.describe('Kalender: Rabattstufen', () => {
-  test('Tönung je Rabatt, Legende, kein Preis im Kalender, kein Silvester-Sonderfall', async ({ page }) => {
-    // fester „heute“: Montag, 11.01.2027 → Frühbucher ab Sonntag, 11.07.2027; Mo–Do −5 %, zusammen −15 %
+test.describe('Kalender: Nachfrage-Stufen und Frühbucher', () => {
+  // Preismodell 14.12.2026: Tönung = Nachfrage nach Saison (ruhig / gefragt / sehr gefragt), kein Preis im Kalender;
+  // Frühbucher-Tage tragen einen eigenen Punkt, aber nur ab 150 Drohnen
+  const demand = (season: string) => t(`contactform.demand.${season}`);
+  const badge = t('contactform.priceBadge', { percent: percent(10, 'de').replace(' ', '\u00a0') });
+  test('Tönung je Saison, Frühbucher-Punkt, Legende, kein Preis im Kalender', async ({ page }) => {
+    // fester „heute“: Montag, 11.01.2027 → Frühbucher ab Sonntag, 11.07.2027; ohne Drohnenzahl gilt der Richtwert 200
     const now = new Date('2027-01-11T10:00:00');
     await page.clock.setFixedTime(now);
     await page.goto('/kontakt/');
@@ -23,35 +27,37 @@ test.describe('Kalender: Rabattstufen', () => {
     await expect(dialog).toBeVisible();
     const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
     const day = (iso: string) => dialog.locator(`td[data-iso="${iso}"]`);
-    const badge = (discount: number) => t(discount === 10 ? 'contactform.priceBadge' : discount === 5 ? 'contactform.priceBadgeWeekday' : 'contactform.priceBadgeBoth', { percent: percent(discount, 'de').replace(' ', '\u00a0') });
     await expect(day('2027-01-05')).toHaveAttribute('aria-disabled','true');
-    await expect(day('2027-01-05')).not.toHaveAttribute('data-discount',/./);
-    // erwartete Stufen: Di/Do 5, Sa 0, Fr vor der Grenze 0, So ab Grenze 10, Mo ab Grenze 15, Silvester (Fr) 10 wie jeder Freitag
-    const expected: Record<string, number> = { '2027-01-12': 5, '2027-01-14': 5, '2027-01-16': 0, '2027-07-09': 0, '2027-07-11': 10, '2027-07-12': 15, '2027-12-30': 15, '2027-12-31': 10 };
+    await expect(day('2027-01-05')).not.toHaveAttribute('data-season',/./);
+    // Saisongrenzen und Frühbucherfrist: Januar ruhig, Juli Mo–Do gefragt, Fr–So sehr gefragt, Silvester sehr gefragt
+    const expected: Record<string, [string, boolean]> = { '2027-01-12': ['off', false], '2027-01-16': ['off', false], '2027-07-08': ['weekday', false], '2027-07-09': ['peak', false],
+      '2027-07-11': ['peak', true], '2027-07-12': ['weekday', true], '2027-12-30': ['off', true], '2027-12-31': ['peak', true] };
     for (const month of [1,7,12]) {
       const current = Number((await dialog.locator('[data-iso]').first().getAttribute('data-iso'))!.slice(5,7));
       for(let m=current;m<month;m++) await next.click();
       await expect(dialog).not.toContainText(/€|EUR/);
-      await expect(dialog.locator('sup')).toHaveCount(0); // keine A/B-Marken mehr
-      await expect(dialog.locator('[data-rate]')).toHaveCount(0);
-      for (const [iso, discount] of Object.entries(expected).filter(([iso]) => Number(iso.slice(5,7)) === month)) {
+      await expect(dialog.locator('[data-discount]')).toHaveCount(0);
+      for (const [iso, [season, early]] of Object.entries(expected).filter(([iso]) => Number(iso.slice(5,7)) === month)) {
         const q = showQuote(DRONES_START,'freie-hand',iso,now);
-        expect(q.discount).toBe(discount);
+        expect([q.season, q.early]).toEqual([season, early]);
         await expect(day(iso)).not.toHaveAccessibleName(/€|EUR/);
         await expect(day(iso)).not.toHaveAttribute('title');
-        if (discount) {
-          await expect(day(iso)).toHaveAttribute('data-discount', String(discount));
-          expect(await day(iso).getAttribute('aria-label')).toContain(badge(discount));
-          await expect(dialog.locator(`.cal-key[data-discount="${discount}"]`)).toHaveText(badge(discount));
-        } else await expect(day(iso)).not.toHaveAttribute('data-discount',/./);
+        await expect(day(iso)).toHaveAttribute('data-season', season);
+        expect(await day(iso).getAttribute('aria-label')).toContain(demand(season));
+        await expect(dialog.locator(`.cal-key[data-season="${season}"]`)).toHaveText(demand(season));
+        if (early) {
+          await expect(day(iso)).toHaveAttribute('data-early', '');
+          expect(await day(iso).getAttribute('aria-label')).toContain(badge);
+          await expect(dialog.locator('.cal-key[data-early]')).toHaveText(badge);
+        } else await expect(day(iso)).not.toHaveAttribute('data-early',/.*/);
       }
       expect(await noSideScroll(page)).toBe(true);
     }
-    // stärkere Rabatte, kräftigere Tönung
+    // höhere Nachfrage, kräftigere Tönung
     const bg = (iso: string) => day(iso).locator('.cal-day').evaluate(el=>getComputedStyle(el).backgroundColor);
     const alpha = (c: string) => Number(c.match(/[\d.]+(?=\))/)?.[0] ?? 0);
-    const [t10, t15] = [alpha(await bg('2027-12-31')), alpha(await bg('2027-12-30'))];
-    expect(t15 - t10).toBeGreaterThanOrEqual(0.12);
+    const [quiet, high] = [alpha(await bg('2027-12-30')), alpha(await bg('2027-12-31'))];
+    expect(high - quiet).toBeGreaterThanOrEqual(0.12);
     const tint = await bg('2027-12-30');
     await day('2027-12-30').click();
     await page.getByLabel(t('contactform.whenShouldItFly')).click();
@@ -59,6 +65,20 @@ test.describe('Kalender: Rabattstufen', () => {
     const selected = await bg('2027-12-30');
     expect(selected).not.toBe(tint);
     expect(selected).not.toMatch(/rgba/); // deckend, nicht getönt
+  });
+
+  test('unter 150 Drohnen keine Frühbucher-Punkte, die Legende nennt die Grenze', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+    await page.goto('/kontakt/?drohnen=140');
+    await expect(page.locator('#f-drohnen')).toHaveValue('140');
+    await page.getByLabel(t('contactform.whenShouldItFly')).click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
+    for (let m = 1; m < 7; m++) await next.click();
+    await expect(dialog.locator('td[data-iso="2027-07-12"]')).toHaveAttribute('data-season', 'weekday');
+    await expect(dialog.locator('[data-early]')).toHaveCount(0);
+    await expect(dialog.locator('.cal-legend')).toContainText(t('contactform.earlyMin', { drones: '150' }));
+    await expect(dialog.locator('.cal-legend')).not.toContainText(badge);
   });
 });
 

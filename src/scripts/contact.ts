@@ -9,7 +9,7 @@ import { localizedHref, localeFromPath, formatNumber, localeFormat } from '../i1
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
 import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, PRICE_MODEL, bookingDay, dateTerms, dronesForPackage } from '../content/price-model.mjs';
 import { loadShowState, updateShowState, clearShowState, type ShowState } from './show-state.mjs';
-import { discountBadge, discountHint } from './discount-label';
+import { discountBadge, dateHint } from './discount-label';
 import { startingPrice, money } from '../lib/price.mjs';
 import { counter } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
@@ -54,7 +54,7 @@ if (form) {
     date.required = !dateOpen.checked; date.disabled = dateOpen.checked; calendar?.sync();
     if (dateOpen.checked) { date.value = ''; date.removeAttribute('aria-invalid'); const e = form.querySelector<HTMLElement>('[data-err-for="datum"]'); if (e) e.textContent = ''; }
   };
-  const calendar = date ? dateCalendar(date, locale) : undefined;
+  const calendar = date ? dateCalendar(date, locale, () => Math.max(DRONES_MIN, typedDrones() ?? DRONES_START)) : undefined;
   if (date) date.min = isoDay(bookingDay());
   dateOpen?.addEventListener('change', syncDate); syncDate();
   const validate = (container: Element) => {
@@ -172,7 +172,7 @@ if (form) {
     dealEl.hidden = pct === 0;
     priceBox.classList.toggle('has-deal', pct > 0);
     priceBox.classList.toggle('is-capped', pct > 0);
-    if (pct > 0) badgeEl.textContent = discountBadge(pct, locale);
+    if (pct > 0) badgeEl.textContent = discountBadge(locale);
     if (pct !== shownDiscount && pct > 0) {
       priceBox.classList.remove('is-cheer'); void priceBox.offsetWidth; priceBox.classList.add('is-cheer');
       clearTimeout(cheer); cheer = window.setTimeout(() => priceBox.classList.remove('is-cheer'), 1200);
@@ -189,6 +189,7 @@ if (form) {
     const { amount, discount, variable, dated } = quoteFor(date && !date.disabled ? date.value : null);
     syncVariable(variable);
     syncDeal(discount);
+    syncDiscount(); // Frühbucher hängt auch an der Drohnenzahl (ab discounts.early.minDrones)
     const nextExact = dated;
     if (amount === target && nextExact === exact) return;
     const first = target === 0;
@@ -269,12 +270,13 @@ if (form) {
     syncPrice();
   }));
 
-  const discountLine = form.querySelector<HTMLElement>('[data-date-discount]');
-  const syncDiscount = () => {
+  // Zeile unter dem Datum: Saisonaufpreis und Frühbucher für Termin und Drohnenzahl (der Kalender selbst zeigt keine Preise)
+  function syncDiscount() {
+    const discountLine = form!.querySelector<HTMLElement>('[data-date-discount]');
     if (!discountLine) return;
-    const { discount } = dateTerms(date && !date.disabled ? date.value : null);
-    discountLine.textContent = discountHint(discount, locale);
-  };
+    const text = dateHint(quoteFor(date && !date.disabled ? date.value : null), locale);
+    if (discountLine.textContent !== text) discountLine.textContent = text;
+  }
   const takeDate = (state: ShowState) => {
     if (!date || dateOpen?.checked) return;
     if (state.date && !dateTerms(state.date).dated) { updateShowState({ date: null }, 'form'); return; }

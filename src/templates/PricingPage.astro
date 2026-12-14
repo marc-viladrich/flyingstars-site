@@ -18,9 +18,12 @@ import { durationValues } from '../content/show-duration.mjs';
 import { PRICE_MODEL, fromPrice } from '../content/price-model.mjs';
 import { percent } from '../content/offer-core.mjs';
 import { money } from '../lib/price.mjs';
+import { formatNumber, localeFormat } from '../i18n/routing.mjs';
 // geschütztes Leerzeichen: „10 %“ bricht nie zwischen Zahl und Prozentzeichen um (Preisversprechen in drei Spalten)
 const pct = (n: number) => percent(n, locale).replace(' ', '\u00a0');
-const { percent: early } = PRICE_MODEL.discounts.early;
+const { percent: early, minDrones } = PRICE_MODEL.discounts.early;
+// Frühbuchungsrabatt nur mit Bedingung (FlyingStars, 14.12.2026: erst ab discounts.early.minDrones Drohnen)
+const earlyDrones = formatNumber(minDrones, localeFormat(locale));
 const startFrom = startingPrice(fromPrice(PRICE_MODEL.base.drones), locale);
 const d = durationValues();
 const included = [
@@ -32,16 +35,16 @@ const included = [
   ['crew', 'users', t('preise.inc.crew'), t('preise.incItem.crew')],
   ['flight', 'timer', t('preise.incItem.flightTitle'), t('preise.incItem.flight', d)],
 ].map(([, icon, title, text]) => ({ icon, title, text }));
-// Eckdaten im Kopf: Ab-Preis für 100 Drohnen, Preis je weitere Drohne, Frühbucherrabatt (Preismodell 2027)
+// Eckdaten im Kopf: Ab-Preis für 100 Drohnen, Preis je weitere Drohne, Frühbucherrabatt mit Drohnen-Bedingung
 const facts = [
   { value: startFrom, label: t('preise.factFrom') },
   { value: `+${money(PRICE_MODEL.perDrone, locale)}`, label: t('preise.factPerDrone') },
-  { value: pct(early), label: t('preise.factDiscount') },
+  { value: pct(early), label: t('preise.factDiscount', { drones: earlyDrones }) },
 ];
 // Einleitung bleibt bei drei Zeilen (1280 px): Preis je weitere Drohne und Ab-Preis stehen in den Eckdaten daneben; sonst
 // rutscht die Bühne auf Laptops (1280 × 720) unter den Fensterrand
 const heroText = t('preise.heroText', { base: money(PRICE_MODEL.base.price, locale) });
-const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3', { percent: pct(early) })]].map(([icon, text]) => ({ icon, text }));
+const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3', { percent: pct(early), drones: earlyDrones })]].map(([icon, text]) => ({ icon, text }));
 ---
 <Base title={t('preise.metaTitle')} description={t('preise.metaDescription')}>
 

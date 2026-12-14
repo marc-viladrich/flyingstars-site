@@ -5,10 +5,10 @@
 import { revealPanel, transitionPanel } from './ui-motion';
 import { t } from '../i18n/ui.mjs';
 import { isoDay } from './date-field';
-import { bookingDay, dateTerms } from '../content/price-model.mjs';
-import { discountBadge } from './discount-label';
+import { bookingDay, dateTerms, earlyEligible, type Season } from '../content/price-model.mjs';
+import { discountBadge, earlyMinHint, demandLabel } from './discount-label';
 
-type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; returnTo: HTMLElement };
+type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; drones: () => number; returnTo: HTMLElement };
 let current: { close: (focus: boolean) => void } | undefined;
 
 /** Öffnet den Kalender oder schließt einen offenen. */
@@ -26,7 +26,8 @@ const addMonths = (d: Date, n: number) => {
 const sameDay = (a?: Date, b?: Date) => Boolean(a && b && a.getTime() === b.getTime());
 const parse = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(+value.slice(0, 4), +value.slice(5, 7) - 1, +value.slice(8, 10)) : undefined;
 let seq = 0;
-function openCalendar({ input, box, button, locale, returnTo }: Options) {
+const SEASONS: Season[] = ['off', 'weekday', 'peak'];
+function openCalendar({ input, box, button, locale, drones, returnTo }: Options) {
   const tag = locale === 'en' ? 'en-GB' : locale === 'nl' ? 'nl-NL' : 'de-DE';
   const today = dayStart(bookingDay());
   const selected = parse(input.value);
@@ -64,7 +65,11 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
     const first = new Date(focusDay.getFullYear(), focusDay.getMonth(), 1);
     const offset = (first.getDay() + 6) % 7, days = new Date(focusDay.getFullYear(), focusDay.getMonth() + 1, 0).getDate();
     tbody.replaceChildren();
-    const discounts = new Set<number>();
+    // Preismodell 14.12.2026: die Tönung zeigt die Nachfrage nach Saison (ruhig / gefragt / sehr gefragt), kein Preis am Tag.
+    // Frühbucher-Tage (Frist erfüllt) tragen ein eigenes Zeichen, aber nur ab discounts.early.minDrones Drohnen.
+    const seasons = new Set<Season>();
+    const eligible = earlyEligible(drones());
+    let earlyDays = false;
     let row = document.createElement('tr');
     for (let i = 0; i < offset; i++) row.append(document.createElement('td'));
     for (let d = 1; d <= days; d++) {
@@ -76,8 +81,9 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
       let label = fullDate.format(date);
       if (date < today) cell.setAttribute('aria-disabled', 'true');
       else {
-        const { discount } = dateTerms(cell.dataset.iso, today);
-        if (discount) { cell.dataset.discount = String(discount); discounts.add(discount); label += ' · ' + discountBadge(discount, locale); }
+        const { season, early } = dateTerms(cell.dataset.iso, today);
+        if (season) { cell.dataset.season = season; seasons.add(season); label += ' · ' + demandLabel(season); }
+        if (early) { earlyDays = true; if (eligible) { cell.dataset.early = ''; label += ' · ' + discountBadge(locale); } }
       }
       cell.setAttribute('aria-label', label);
       cell.tabIndex = sameDay(date, focusDay) ? 0 : -1;
@@ -88,13 +94,20 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
     }
     if (row.children.length) { while (row.children.length < 7) row.append(document.createElement('td')); tbody.append(row); }
     while (tbody.children.length < 6) tbody.insertRow().insertCell().colSpan = 7;
-    // Legende: nur die Rabattstufen, die in diesem Monat vorkommen, leiseste zuerst
-    legend.replaceChildren(...[...discounts].sort((a, b) => a - b).map((discount) => {
-      const key = document.createElement('span'); key.className = 'cal-key'; key.dataset.discount = String(discount);
-      key.append(document.createElement('i'), discountBadge(discount, locale));
+    // Legende: die Nachfrage-Stufen dieses Monats (ruhigste zuerst), dann Frühbucher (Zeichen bzw. Hinweis auf die Grenze)
+    const keys = SEASONS.filter((season) => seasons.has(season)).map((season) => {
+      const key = document.createElement('span'); key.className = 'cal-key'; key.dataset.season = season;
+      key.append(document.createElement('i'), demandLabel(season));
       return key;
-    }));
-    legend.hidden = discounts.size === 0;
+    });
+    if (earlyDays) {
+      const key = document.createElement('span'); key.className = 'cal-key';
+      if (eligible) { key.dataset.early = ''; key.append(document.createElement('i'), discountBadge(locale)); }
+      else { key.classList.add('cal-key-note'); key.append(earlyMinHint(locale)); }
+      keys.push(key);
+    }
+    legend.replaceChildren(...keys);
+    legend.hidden = keys.length === 0;
     prev.disabled = focusDay.getFullYear() === today.getFullYear() && focusDay.getMonth() === today.getMonth();
     if (moveFocus) tbody.querySelector<HTMLElement>('td[tabindex="0"]')?.focus();
   };

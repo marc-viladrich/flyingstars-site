@@ -13,40 +13,53 @@ test('Schema nimmt das Modell an und weist widersprüchliche Änderungen ab', ()
   assert.ok(!priceModelSchema.safeParse({...data,base:{...data.base,drones:150}}).success, 'Basis-Paket an der Untergrenze');
 });
 
-test('Günstigster Termin vor Frühbuchung, jede weitere Drohne und Design linear', () => {
+test('Ohne Termin der volle Basispreis (7.900 € = Ab-Preis), jede weitere Drohne und Design linear', () => {
   assert.deepEqual([DRONES_MIN, DRONES_START, DRONES_MAX], [100, 200, 1500]);
   assert.equal(floorDrones(10), 100);
   assert.deepEqual(TIER_IDS.map(tierSurcharge), [0,2900,9900]);
   for (const tier of TIER_IDS) for (let n = 100; n <= 3000; n++) {
-    const price = 7100 + (n - 100)*79 + tierSurcharge(tier);
+    const price = 7900 + (n - 100)*79 + tierSurcharge(tier);
     assert.equal(listPrice(n,tier),price);
     assert.equal(fromPrice(n,tier),price);
     assert.equal(showQuote(n,tier).amount,price);
   }
-  assert.equal(fromPrice(40),7100);
-  assert.equal(fromPrice(200),15000);
+  assert.equal(fromPrice(40),7900);
+  assert.equal(fromPrice(200),15800);
 });
 
-test('Ganzjährig gleicher Preis, Mo–Do 5 %, ab sechs Kalendermonaten weitere 10 %', () => {
+// FlyingStars, 14.12.2026: Aufpreise in der Hauptsaison (April–Oktober Mo–Do +400, Fr–So und Silvester +800, November–März 0),
+// ein einziger Rabatt: 10 % ab sechs Kalendermonaten Vorlauf, nur ab discounts.early.minDrones (150) Drohnen.
+test('Saisonaufpreis nach Monat und Wochentag, Frühbucher ab sechs Kalendermonaten und erst ab 150 Drohnen', () => {
   assert.equal(bookingDay(new Date('2027-01-31T23:30:00Z')).getDate(),1);
   assert.equal(bookingDay(new Date('2027-05-01T22:30:00Z')).getDate(),2);
+  assert.deepEqual(data.dates,{weekday:400,peak:800});
+  assert.equal(data.discounts.early.minDrones,150);
   const today = new Date(2026,11,13);
-  const list = 7100;
-  for(const [date,discount] of [
-    ['2027-01-03',0],['2026-12-31',5],['2027-03-31',5],
-    ['2027-04-01',5],['2027-04-02',0],['2027-06-12',0],
-    ['2027-06-13',10],['2027-06-14',15],['2027-11-01',15],['2027-12-31',10]
+  // Saisongrenzen 31.03./01.04., 31.10./01.11., Silvester; Frühbucherfrist ab 13.06.2027
+  for(const [date,season,surcharge,early] of [
+    ['2027-01-03','off',0,false],['2026-12-31','peak',800,false],['2027-03-31','off',0,false],
+    ['2027-04-01','weekday',400,false],['2027-04-02','peak',800,false],['2027-06-12','peak',800,false],
+    ['2027-06-13','peak',800,true],['2027-06-14','weekday',400,true],['2027-10-31','peak',800,true],
+    ['2027-11-01','off',0,true],['2027-12-30','off',0,true],['2027-12-31','peak',800,true]
   ]) {
-    const result = showQuote(100,'freie-hand', date,today);
-    assert.equal(result.list,list,date);
-    assert.equal(result.discount,discount,date);
-    assert.equal(result.amount,list*(100-discount)/100,date);
-    assert.equal(result.dated,true);
+    assert.deepEqual(dateTerms(date,today),{dated:true,season,surcharge,early},date);
+    for (const [drones,base] of [[100,7900],[140,11060],[149,11771],[150,11850],[200,15800]]) {
+      const result = showQuote(drones,'freie-hand',date,today), discount = early && drones >= 150 ? 10 : 0;
+      assert.equal(result.list,base+surcharge,`${date} ${drones}`);
+      assert.equal(result.discount,discount,`${date} ${drones}`);
+      assert.equal(result.amount,(base+surcharge)*(100-discount)/100,`${date} ${drones}`);
+    }
   }
-  for(const invalid of ['','2027-02-29','2026-12-12','2027-04-31','2027-1-01']) assert.equal(dateTerms(invalid,today).dated,false);
-  assert.equal(dateTerms('2028-02-29',new Date(2027,7,31)).discount,15);
-  assert.equal(dateTerms('2028-02-28',new Date(2027,7,31)).discount,5);
-  assert.equal(showQuote(101,'freie-hand','2027-11-01',today).amount,6102.15);
+  for(const invalid of ['','2027-02-29','2026-12-12','2027-04-31','2027-1-01']) assert.deepEqual(dateTerms(invalid,today),{dated:false,season:null,surcharge:0,early:false});
+  assert.equal(dateTerms('2028-02-29',new Date(2027,7,31)).early,true);
+  assert.equal(dateTerms('2028-02-28',new Date(2027,7,31)).early,false);
+  // Rabatt auf Basis + Drohnen + Design + Saison
+  assert.equal(showQuote(200,'gemeinsam','2027-07-03',today).amount,(15800+2900+800)*0.9);
+  assert.equal(showQuote(151,'freie-hand','2027-11-01',today).amount,10736.1);
+  // Tabelle in docs/preise-termin-und-paket.md
+  assert.deepEqual(['2027-02-10','2027-05-04','2027-05-08'].map(d=>showQuote(100,'freie-hand',d,today).amount),[7900,8300,8700]);
+  assert.deepEqual(['2027-02-10','2027-05-04','2027-05-08'].map(d=>showQuote(200,'freie-hand',d,today).amount),[15800,16200,16600]);
+  assert.deepEqual(['2027-11-10','2027-07-06','2027-07-03'].map(d=>showQuote(200,'freie-hand',d,today).amount),[14220,14580,14940]);
 });
 
 test('Drohnenzahl: Bereich, Schritt und alte Paket-Links', () => {
@@ -75,9 +88,12 @@ test('Regler: 100–300 Drohnen auf zwei Dritteln der Spur, 300–1.500 auf dem 
 import {PRICE_MODEL} from "../src/content/price-model.mjs";
 import {BUSINESS_FACTS} from '../src/content/business-facts.mjs';
 import {offerTextCore} from '../src/content/offer-core.mjs';
-test('Frühbucherrabatt: Geschäftsfakt und Preismodell stimmen überein, Datumsrabatte als Platzhalter',()=>{
+test('Frühbucherrabatt: Geschäftsfakt und Preismodell stimmen überein, Rabatt und Drohnen-Grenze als Platzhalter',()=>{
  assert.equal(PRICE_MODEL.discounts.early.percent,BUSINESS_FACTS.earlyBookingPercent.value);
  assert.equal(offerTextCore('{{price.discount.early}}','de',{}),'10 %');
+ assert.equal(offerTextCore('{{price.discount.earlyMinDrones}}','de',{}),'150');
+ assert.equal(offerTextCore('{{price.from}}','de',{}),'7.900 €');
+ assert.throws(()=>offerTextCore('{{price.discount.weekday}}','de',{}),/Unbekannter Preisfakt/);
  assert.throws(()=>offerTextCore('{{price.discount.winter}}','de',{}),/Unbekannter Preisfakt/);
  assert.throws(()=>offerTextCore('{{price.discount.spring}}','de',{}),/Unbekannter Preisfakt/);
 });

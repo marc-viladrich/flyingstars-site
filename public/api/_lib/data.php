@@ -72,20 +72,36 @@ function money(float $amount, string $locale): string
     return $locale === 'de' ? "$number €" : ($locale === 'en' ? "€$number" : "€ $number");
 }
 
-/* Gleiche Terminpreise und Monatsgrenze wie showQuote(). */
-function from_price(int $drones, string $tier = 'freie-hand', string $date = '', string $today = ''): float
+/** percent() aus src/content/offer-core.mjs: Deutsch mit Leerzeichen (10 %), Englisch und Niederländisch ohne (10%). */
+function percent_text(int $n, string $locale): string
+{
+    return $locale === 'de' ? "$n %" : "$n%";
+}
+
+/* Gleiche Saisonaufpreise, Monatsgrenze und Frühbucher-Grenze wie showQuote() in price-model.mjs: Basis + Drohnen + Design
+ * + Saisonaufpreis (April–Oktober Mo–Do weekday, Fr–So und Silvester peak, November–März 0), darauf der Frühbuchungsrabatt
+ * ab early.minDrones Drohnen. Ohne gültiges, künftiges Datum der volle Basispreis ohne Aufpreis. */
+function show_quote(int $drones, string $tier = 'freie-hand', string $date = '', string $today = ''): array
 {
     $p = data()['price'];
     $n = max($p['min'], $drones);
     $list = $p['base'] + ($n - $p['baseDrones']) * $p['perDrone'] + ($p['tiers'][$tier] ?? 0);
     $show = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-    if (!$show || $show->format('Y-m-d') !== $date || $date < $today) return $list;
+    if (!$show || $show->format('Y-m-d') !== $date || $date < $today) return ['surcharge' => 0, 'discount' => 0, 'amount' => $list];
+    $month = (int) $show->format('n');
+    $surcharge = $show->format('m-d') === '12-31' ? $p['dates']['peak']
+        : ($month >= 4 && $month <= 10 ? $p['dates'][(int) $show->format('N') <= 4 ? 'weekday' : 'peak'] : 0);
     $base = new \DateTimeImmutable($today);
     $target = $base->modify('first day of this month')->modify('+' . $p['early']['months'] . ' months');
     $cutoff = $target->format('Y-m-') . sprintf('%02d', min((int) $base->format('j'), (int) $target->format('t')));
-    $discount = ($date >= $cutoff ? $p['early']['percent'] : 0)
-        + ((int) $show->format('N') <= 4 ? $p['weekday']['percent'] : 0);
-    return $list * (100 - $discount) / 100;
+    $discount = $date >= $cutoff && $n >= $p['early']['minDrones'] ? $p['early']['percent'] : 0;
+    return ['surcharge' => $surcharge, 'discount' => $discount, 'amount' => ($list + $surcharge) * (100 - $discount) / 100];
+}
+
+/* Betrag aus show_quote() (Ab-Preis der Mails und Tests). */
+function from_price(int $drones, string $tier = 'freie-hand', string $date = '', string $today = ''): float
+{
+    return show_quote($drones, $tier, $date, $today)['amount'];
 }
 
 /** dronesForPackage(name) für alte Paket-Links, sonst der Startwert des Formulars (Platzhalter 200). */

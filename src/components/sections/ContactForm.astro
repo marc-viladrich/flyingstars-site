@@ -72,7 +72,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
             <label class="lbl" for="f-datum">{t('contactform.whenShouldItFly')}</label>
             <div class="date-box" data-date-box><input id="f-datum" name="datum" type="date" data-msg={t('contactform.pleaseChooseADateOrSelectNotDecidedYet')} data-msg-past={t('contactform.dateInPast')} /></div>
             <label class="hint check"><input type="checkbox" name="datum-offen" value="ja" data-date-open /> {t('contactform.notDecidedYet')}</label>
-            <span class="hint note" data-date-discount aria-live="polite">{t('contactform.earlyHint', {percent: percent(PRICE_MODEL.discounts.early.percent, forPath(Astro.url.pathname).locale)})}</span>
+            <span class="hint note" data-date-discount aria-live="polite">{t('contactform.earlyHint', {percent: percent(PRICE_MODEL.discounts.early.percent, locale).replace(' ', '\u00a0'), drones: formatNumber(PRICE_MODEL.discounts.early.minDrones, numberTag)})}</span>
             <span class="err" data-err-for="datum" role="alert"></span>
           </div>
         </div>

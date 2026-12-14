@@ -4,16 +4,16 @@ tags: [faq-kosten]
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: aded18e8418101e31a28f2e9b499254230b9aa009901e5c8d3444409f8ce8467
+translationSourceHash: d3825bb78500587697bcd377190454250126023f49f11731958da6b8c6033469
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: aded18e8418101e31a28f2e9b499254230b9aa009901e5c8d3444409f8ce8467
+  sourceFingerprint: d3825bb78500587697bcd377190454250126023f49f11731958da6b8c6033469
   fields:
     - address: /body
-      sourceFingerprint: a9ddebd09400998b7af6292cea4b816b638f3e9bfb14c531fa340ee7e726fb04
-      targetFingerprint: 6849475eeb7ebcb1b7272a1d968d244094ab14f64a9b0b1c8a28f9a7ea63b417
+      sourceFingerprint: f181627dfb5955ad85f6fd657b033f1a5de4b5c39c9ce538211e3b40e46fc135
+      targetFingerprint: 576aa09e61660314e4f533ad9c459db378b473541fa80a32359469fbfa00b8d9
       status: reviewed
     - address: /question
       sourceFingerprint: 29ecbf69b780e0979614aec03cf9dec10427aecb2d1ebd9a5b5ea3ed242aa391
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Yes! The early-booking discount is 10 % if you book at least six months before the show date.
+Yes! For shows with {{price.discount.earlyMinDrones}} drones or more, the early-booking discount is {{price.discount.early}} if you book at least six months before the show date.

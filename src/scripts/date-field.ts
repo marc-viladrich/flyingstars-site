@@ -5,7 +5,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** Lokaler Kalendertag als YYYY-MM-DD (Wert von input[type=date]). */
 export const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-export function dateCalendar(input: HTMLInputElement, locale: string): { sync: () => void } | undefined {
+/** `drones`: aktuelle Drohnenzahl des Formulars; der Kalender markiert Frühbucher-Tage erst ab discounts.early.minDrones. */
+export function dateCalendar(input: HTMLInputElement, locale: string, drones: () => number): { sync: () => void } | undefined {
   const box = input.closest<HTMLElement>('[data-date-box]');
   if (!box) return undefined;
   const button = document.createElement('button');
@@ -19,7 +20,7 @@ export function dateCalendar(input: HTMLInputElement, locale: string): { sync: (
     module = undefined; box.classList.remove('has-cal'); button.hidden = true;
     return undefined;
   }));
-  const toggle = (from: HTMLElement) => { void load().then((m) => m?.toggleCalendar({ input, box, button, locale, returnTo: from })); };
+  const toggle = (from: HTMLElement) => { void load().then((m) => m?.toggleCalendar({ input, box, button, locale, drones, returnTo: from })); };
   button.addEventListener('click', () => toggle(button));
   for (const target of [button, input]) target.addEventListener('pointerenter', () => { void load(); }, { once: true });
   input.addEventListener('click', (event) => {

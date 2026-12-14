@@ -171,6 +171,8 @@ test('Design-Mitsprache und Feedbackschleifen: gleiche Mails, Ab-Preis mit Aufpr
   for (const change of [
     { stufe: 'gemeinsam', feedbackschleifen: '3', extras: ['feedback', 'film'], drohnen: '300' },
     { stufe: 'detail', drohnen: '' }, { stufe: 'freie-hand', drohnen: '455' }, { extras: ['feedback'] }, { feedbackschleifen: '4', extras: ['feedback'], locale: 'en' },
+    // Saisonaufpreis und Frühbucher als eigene Mailzeilen: unter und an der 150er-Grenze, Nebensaison, Hauptsaison unter der Woche
+    { drohnen: '140' }, { drohnen: '150', datum: '2027-01-12' }, { drohnen: '150', datum: '2027-07-06', locale: 'en' }, { drohnen: '149', datum: '2027-12-31', locale: 'nl' },
   ]) {
     await same(t, { fields: { ...inquiry, ...change, ref: '' }, headers: { referer: `${ORIGIN}/kontakt/`, accept: 'application/json' } });
   }
@@ -193,11 +195,14 @@ test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl ab 100 (ohne Obergr
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: ns.map((n) => [n]) })), ns.map((n) => fromPrice(n)));
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: [[50], [1200], [2500], [99999]] })), [fromPrice(100), fromPrice(1200), fromPrice(2500), fromPrice(99999)]);
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'package_drones', args: [['SPARK'], ['HORIZON'], ['ODYSSEY'], ['offen'], ['']] })), [PACKAGE_DRONES.SPARK, PACKAGE_DRONES.HORIZON, PACKAGE_DRONES.ODYSSEY, DRONES_START, DRONES_START]);
-  assert.equal(fromPrice(200), 15000);
-  const days = ['2026-12-31','2027-01-02','2027-04-01','2027-06-12','2027-06-13','2027-10-25','2027-11-01','2027-12-31','2027-02-29'];
-  for (const tier of TIER_IDS) {
-    const php = JSON.parse(run({op:'map',fn:'from_price',args:days.map(day=>[101,tier,day,'2026-12-13'])}));
-    assert.deepEqual(php,days.map(day=>showQuote(101,tier,day,new Date(2026,11,13)).amount));
+  assert.equal(fromPrice(200), 15800);
+  // Saisongrenzen (31.03./01.04., 31.10./01.11., Silvester), Frühbucherfrist (12./13.06.2027) und die Grenze von 150 Drohnen
+  const days = ['2026-12-31','2027-01-02','2027-03-31','2027-04-01','2027-06-12','2027-06-13','2027-06-14','2027-10-25','2027-10-31','2027-11-01','2027-12-30','2027-12-31','2027-02-29'];
+  for (const tier of TIER_IDS) for (const drones of [101, 140, 149, 150, 200]) {
+    const php = JSON.parse(run({op:'map',fn:'show_quote',args:days.map(day=>[drones,tier,day,'2026-12-13'])}));
+    const js = days.map(day=>showQuote(drones,tier,day,new Date(2026,11,13)));
+    assert.deepEqual(php,js.map(({surcharge,discount,amount})=>({surcharge,discount,amount})),`${tier} ${drones}`);
+    assert.deepEqual(JSON.parse(run({op:'map',fn:'from_price',args:days.map(day=>[drones,tier,day,'2026-12-13'])})),js.map(q=>q.amount));
   }
 });
 

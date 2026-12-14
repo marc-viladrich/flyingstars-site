@@ -213,22 +213,28 @@
      und Fokusziel. */
   span ~ :global(:where(.inquiry) .ask .cal td) { height: 2.75rem; text-align: center; font: 400 var(--text-base)/1 var(--body); font-variant-numeric: tabular-nums; color: var(--text); cursor: pointer; }
   span ~ :global(:where(.inquiry) .ask .cal td:empty) { cursor: default; }
-  span ~ :global(:where(.inquiry) .ask .cal .cal-day) { display: grid; place-items: center; width: min(2.5rem, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-round); transition: background-color var(--dur-control); }
-  /* Tage und Legende teilen sich Füllung und Rand je Rabattstufe. */
-  span ~ :global(:where(.inquiry) .ask .cal [data-discount="5"]) { --tint: .1; --ring: .3; }
-  span ~ :global(:where(.inquiry) .ask .cal [data-discount="10"]) { --tint: .24; --ring: .6; }
-  span ~ :global(:where(.inquiry) .ask .cal [data-discount="15"]) { --tint: .42; --ring: 1; }
-  span ~ :global(:where(.inquiry) .ask .cal td[data-discount] .cal-day) { background: rgb(var(--rgb-amber) / var(--tint)); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / var(--ring)); }
+  span ~ :global(:where(.inquiry) .ask .cal .cal-day) { position: relative; display: grid; place-items: center; width: min(2.5rem, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-round); transition: background-color var(--dur-control); }
+  /* Tage und Legende teilen sich Füllung und Rand je Nachfrage-Stufe (Preismodell 14.12.2026: November–März ruhig,
+     April–Oktober Mo–Do gefragt, Fr–So und Silvester sehr gefragt); die Abstufung bleibt deutlich wie bei den Rabatten zuvor. */
+  span ~ :global(:where(.inquiry) .ask .cal [data-season="off"]) { --tint: .1; --ring: .3; }
+  span ~ :global(:where(.inquiry) .ask .cal [data-season="weekday"]) { --tint: .24; --ring: .6; }
+  span ~ :global(:where(.inquiry) .ask .cal [data-season="peak"]) { --tint: .42; --ring: 1; }
+  span ~ :global(:where(.inquiry) .ask .cal td[data-season] .cal-day) { background: rgb(var(--rgb-amber) / var(--tint)); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / var(--ring)); }
+  /* Frühbucher-Tage (ab sechs Monaten, nur ab der Drohnen-Grenze): eigener Punkt unter der Zahl, unabhängig von der Tönung */
+  span ~ :global(:where(.inquiry) .ask .cal td[data-early] .cal-day::after) { content: ""; position: absolute; left: 50%; bottom: 0.3rem; width: 0.3125rem; height: 0.3125rem; margin-left: -0.15625rem; border-radius: var(--radius-round); background: var(--cyan); }
   span ~ :global(:where(.inquiry) .ask .cal td[tabindex]:hover:not([aria-disabled="true"]):not([aria-selected="true"]) .cal-day) { background: rgb(var(--rgb-amber) / calc(var(--tint, 0) + .05)); }
   span ~ :global(:where(.inquiry) .ask .cal td.is-today .cal-day) { box-shadow: inset 0 0 0 1px var(--accent); }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-disabled="true"]) { color: rgb(var(--rgb-text) / 0.32); cursor: default; }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"] .cal-day) { background: var(--text); color: var(--ground); }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"]:not(.is-today) .cal-day) { box-shadow: none; }
-  /* Legende in einer Zeile unter dem Monat: nur die Rabattstufen dieses Monats als kleine Punkte, leise wie die Wochentage */
+  /* Legende in einer Zeile unter dem Monat: nur die Nachfrage-Stufen dieses Monats als kleine Punkte, leise wie die
+     Wochentage, dazu der Frühbucher-Punkt oder der Hinweis auf die Drohnen-Grenze */
   span ~ :global(:where(.inquiry) .ask .cal-legend) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1-5) var(--space-3-5); margin: var(--space-2-5) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); font: 400 var(--text-label)/1.2 var(--body); color: var(--faint); font-variant-numeric: tabular-nums; }
   span ~ :global(:where(.inquiry) .ask .cal-legend[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .cal-key) { display: inline-flex; align-items: center; gap: var(--space-1-5); white-space: nowrap; color: var(--muted); }
   span ~ :global(:where(.inquiry) .ask .cal-key i) { flex: none; width: 0.875rem; height: 0.875rem; border-radius: var(--radius-round); background: rgb(var(--rgb-amber) / var(--tint)); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / var(--ring)); }
+  span ~ :global(:where(.inquiry) .ask .cal-key[data-early] i) { width: 0.3125rem; height: 0.3125rem; margin-inline: 0.28125rem; background: var(--cyan); box-shadow: none; }
+  span ~ :global(:where(.inquiry) .ask .cal-key-note) { white-space: normal; text-align: center; }
   span ~ :global(:where(.inquiry) .ask .cal td:focus-visible) { outline: none; }
   span ~ :global(:where(.inquiry) .ask .cal td:focus-visible .cal-day) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
   /* Runde 5: nach dem bestätigten Versand nur noch die Bestätigung, bis die Danke-Seite lädt (kein volles Formular mehr) */
