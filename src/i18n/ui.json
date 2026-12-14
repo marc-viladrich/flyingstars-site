@@ -959,6 +959,11 @@
     "en": "Surcharge by scope",
     "nl": "Toeslag op aanvraag"
   },
+  "contactform.extraTip.indoor": {
+    "de": "Ab {amount} möglich",
+    "en": "Possible from {amount}",
+    "nl": "Mogelijk vanaf {amount}"
+  },
   "contactform.extraTip.international": {
     "de": "Reise & Genehmigung extra",
     "en": "Travel & permits extra",

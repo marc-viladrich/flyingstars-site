@@ -69,6 +69,7 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     // Zeichen, aber nur ab discounts.early.minDrones Drohnen.
     const eligible = earlyEligible(drones());
     let earlyDays = false;
+    const shown = new Set<string>(); // Stufen, die in diesem Monat wählbar vorkommen (Legende nennt nur diese)
     let row = document.createElement('tr');
     for (let i = 0; i < offset; i++) row.append(document.createElement('td'));
     for (let d = 1; d <= days; d++) {
@@ -84,7 +85,7 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
         const nye = cell.dataset.iso.endsWith('-12-31');
         if (season) cell.dataset.season = season;
         if (nye) cell.dataset.nye = '';
-        if (season && season !== 'off') label += ' · ' + seasonLabel(season, nye);
+        if (season && season !== 'off') { label += ' · ' + seasonLabel(season, nye); shown.add(nye ? 'nye' : season); }
         if (early) { earlyDays = true; if (eligible) { cell.dataset.early = ''; label += ' · ' + discountBadge(locale); } }
       }
       cell.setAttribute('aria-label', label);
@@ -98,7 +99,7 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     while (tbody.children.length < 6) tbody.insertRow().insertCell().colSpan = 7;
     // Legende: immer beide Hochsaison-Stufen (Nebensaison braucht keinen Eintrag), im Dezember dazu Silvester in der
     // kräftigen Optik; dann Frühbucher (Zeichen bzw. Hinweis auf die Grenze)
-    const stages: [string, boolean][] = [['weekday', false], ['peak', false], ...(focusDay.getMonth() === 11 ? [['peak', true] as [string, boolean]] : [])];
+    const stages = ([['weekday', false], ['peak', false], ['peak', true]] as [string, boolean][]).filter(([season, nye]) => shown.has(nye ? 'nye' : season));
     const keys = stages.map(([season, nye]) => {
       const key = document.createElement('span'); key.className = 'cal-key'; key.dataset.season = season;
       if (nye) key.dataset.nye = '';
@@ -112,7 +113,8 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
       keys.push(key);
     }
     legend.replaceChildren(...keys);
-    legend.hidden = keys.length === 0;
+    // leer: Linie und Inhalt weg, die Fläche bleibt (CSS reserviert sie), damit der Kalender beim Monatswechsel nicht springt
+    legend.classList.toggle('is-empty', keys.length === 0);
     prev.disabled = focusDay.getFullYear() === today.getFullYear() && focusDay.getMonth() === today.getMonth();
     if (moveFocus) tbody.querySelector<HTMLElement>('td[tabindex="0"]')?.focus();
   };
@@ -182,7 +184,19 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     if (focus) returnTo.focus({ preventScroll: true });
   }
   // The field is inset inside the form. Keep the left edge inside the viewport.
-  const fit = () => dialog.style.setProperty('--cal-room', Math.max(0,box.getBoundingClientRect().right - 10) + 'px');
+  // Marc, 14.12.2026: auf dem Handy mittig im Bildschirm (gleicher Rand links und rechts) statt am Feld, das links über den
+  // Formularrand hinausragte; ab 48rem wie bisher rechtsbündig am Feld, links im Fenster gehalten.
+  const narrow = matchMedia('(max-width: 47.99rem)');
+  const fit = () => {
+    const field = box.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    dialog.classList.toggle('is-centered', narrow.matches);
+    if (narrow.matches) {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const width = Math.min(Math.max(field.width, 23 * rem), vw - 2 * rem);
+      dialog.style.setProperty('--cal-w', width + 'px');
+      dialog.style.setProperty('--cal-x', ((vw - width) / 2 - field.left) + 'px');
+    } else dialog.style.setProperty('--cal-room', Math.max(0, field.right - 10) + 'px');
+  };
   fit();
   window.addEventListener('resize', fit, {passive:true});
   box.append(dialog);

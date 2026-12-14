@@ -280,7 +280,7 @@ if (form) {
     if (discountLine.dataset.hint === key) return;
     discountLine.dataset.hint = key;
     discountLine.replaceChildren(...parts.flatMap((part, i) => {
-      const node = part.accent ? Object.assign(document.createElement('span'), { className: 'note', textContent: part.text }) : part.text;
+      const node = part.accent ? Object.assign(document.createElement('span'), { className: 'deal', textContent: part.text }) : part.text;
       return i ? [' · ', node] : [node];
     }));
   }
@@ -434,7 +434,28 @@ if (form) {
     takeDate(state);
     syncDiscount(); syncPrice(); recheckStep1(form);
   });
-  // Hinweis über einem gerade zugeschalteten Extra nach Aufwand (Marc, 12.12.2026): blendet direkt über dem Chip ein und
+  // Eine Auswahl im Formular verschiebt die Seite nicht (Marc, 14.12.2026: „why is choosing a pill scrolling my screen“).
+  // Ursache: die Wahl geht über den gemeinsamen Zustand an Elemente weiter oben (auf der Preisseite die Paketkarten, deren
+  // Höhe je Paket verschieden ist); Chromium gleicht das per Scroll-Anchoring aus, Safari kennt kein Scroll-Anchoring, dort
+  // rutschte alles unter den Karten um 30–60 px. Darum hält das Formular das angetippte Element selbst an seiner Stelle:
+  // Lage beim Klick merken, danach ~½ s lang jede Verschiebung per scrollBy ausgleichen (auch Übergänge der Karten).
+  // Wo der Browser selbst ankert, ist die Verschiebung schon 0. Nur Klicks (kein Tippen in Felder, kein Scrollen).
+  // Scrollt die Person selbst (Finger, Rad, Tasten), hört das Festhalten sofort auf.
+  let userScrolled = 0;
+  for (const type of ['touchmove', 'wheel', 'keydown']) window.addEventListener(type, () => { userScrolled = performance.now(); }, { passive: true });
+  form.addEventListener('click', (event) => {
+    const target = (event.target as Element).closest('label, summary, .fb-x');
+    if (!target || !form.contains(target) || target.closest('.cal')) return;
+    const start = performance.now(), top = target.getBoundingClientRect().top, until = start + 550;
+    const hold = () => {
+      if (!target.isConnected || userScrolled > start) return;
+      const shift = target.getBoundingClientRect().top - top;
+      if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' as ScrollBehavior });
+      if (performance.now() < until) requestAnimationFrame(hold);
+    };
+    setTimeout(hold, 0); // nach den change-Hörern desselben Klicks
+  }, true);
+  // Hinweis über einem gerade zugeschalteten Extra nach Aufwand oder Indoor (Marc, 12./14.12.2026): blendet direkt über dem Chip ein und
   // nach 3,8 s wieder aus, sofort bei Abwahl, Escape oder Klick daneben; solange gewählt auch bei Hover und Fokus.
   // Lage in Prozent des Extras-Felds, links und rechts ins Feld geklemmt (keine px-Werte, kein seitliches Scrollen).
   const tip = form.querySelector<HTMLElement>('[data-extra-tip]');
@@ -448,7 +469,7 @@ if (form) {
       tipFor = undefined;
     };
     const showTip = (input: HTMLInputElement, ms = 3800) => {
-      const text = input.dataset.variable, chip = input.closest('label');
+      const text = input.dataset.tip, chip = input.closest('label');
       if (!text || !chip || !input.checked || !extrasOpen()) return;
       if (tipFor && tipFor !== input) tipFor.removeAttribute('aria-describedby');
       tipFor = input;
@@ -468,7 +489,7 @@ if (form) {
       if (ms) tipTimer = window.setTimeout(hideTip, ms);
     };
     const canHover = matchMedia('(hover: hover) and (pointer: fine)');
-    for (const input of extraInputs.filter((i) => i.dataset.variable)) {
+    for (const input of extraInputs.filter((i) => i.dataset.tip)) {
       const chip = input.closest('label')!;
       input.addEventListener('change', () => { if (input.checked) showTip(input); else if (tipFor === input) hideTip(); });
       input.addEventListener('focus', () => { if (input.checked && document.documentElement.dataset.input !== 'pointer') showTip(input); });
@@ -478,7 +499,7 @@ if (form) {
       chip.addEventListener('pointerenter', (e) => { if (canHover.matches && e.pointerType === 'mouse' && input.checked && tipFor !== input) showTip(input, 0); });
       chip.addEventListener('pointerleave', () => { if (tipFor === input && tipByHover) hideTip(); });
     }
-    extraInputs.filter((i) => !i.dataset.variable).forEach((input) => input.addEventListener('change', hideTip));
+    extraInputs.filter((i) => !i.dataset.tip).forEach((input) => input.addEventListener('change', hideTip));
     extrasAdd.addEventListener('click', hideTip); // zugeklappt steht kein Hinweis über einem verborgenen Chip
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tip.classList.contains('is-on')) hideTip(); });
     document.addEventListener('pointerdown', (e) => { if (tipFor && !tipFor.closest('label')!.contains(e.target as Node)) hideTip(); });

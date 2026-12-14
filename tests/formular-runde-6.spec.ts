@@ -40,8 +40,11 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       await expect(dialog).not.toContainText(/€|EUR/);
       await expect(dialog).not.toContainText(/Ruhige Zeit|gefragt/);
       await expect(dialog.locator('[data-discount]')).toHaveCount(0);
-      // Legende: immer beide Hochsaison-Stufen, im Dezember dazu Silvester (kräftige Optik)
-      await expect(dialog.locator('.cal-key[data-season]')).toHaveText([stage('weekday'), stage('peak'), ...(month === 12 ? [stage('peak', '-12-31')] : [])]);
+      // Legende (Marc, 14.12.2026): nur Stufen, die der Monat zeigt; Januar keine (Linie weg, Fläche bleibt), Juli beide,
+      // Dezember nur Silvester
+      const legendFor: Record<number, string[]> = { 1: [], 7: [stage('weekday'), stage('peak')], 12: [stage('peak', '-12-31')] };
+      await expect(dialog.locator('.cal-key[data-season]')).toHaveText(legendFor[month]);
+      await expect(dialog.locator('.cal-legend')).toHaveClass(month === 1 ? /is-empty/ : /^cal-legend$/);
       for (const [iso, [season, early]] of Object.entries(expected).filter(([iso]) => Number(iso.slice(5,7)) === month)) {
         const q = showQuote(DRONES_START,'freie-hand',iso,now);
         expect([q.season, q.early]).toEqual([season, early]);
@@ -64,7 +67,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     const off = await look('2027-12-30'), nye = await look('2027-12-31');
     expect(alpha(off.bg)).toBe(0);
     expect(off.ring).toMatch(/none|rgba\(245, 167, 60, 0\)/);
-    expect(alpha(nye.bg)).toBeGreaterThanOrEqual(0.45);
+    expect(alpha(nye.bg)).toBeCloseTo(0.2, 2); // mittleres Orange (monochrom), nicht mehr das kräftige
     for (let m = 12; m > 7; m--) await dialog.getByRole('button', { name: t('contactform.prevMonth') }).click();
     const high = await look('2027-07-08');
     expect(alpha(high.bg)).toBe(0);
@@ -74,6 +77,28 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     await expect(dialog).toBeVisible();
     await expect(day('2027-07-08')).toHaveAttribute('aria-selected', 'true');
     expect((await look('2027-07-08')).bg).not.toMatch(/rgba/);
+    // Frühbucher-Punkt in Orange statt Blau
+    expect(await day('2027-07-12').locator('.cal-day').evaluate(el => getComputedStyle(el, '::after').backgroundColor)).toBe('rgb(245, 167, 60)');
+  });
+
+  test('Höhe bleibt beim Monatswechsel gleich, auch mit leerer Legende; auf dem Handy mittig im Bildschirm', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+    await page.goto('/kontakt/?drohnen=200');
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
+    await page.getByLabel(t('contactform.whenShouldItFly')).click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
+    const heights = new Set<number>();
+    for (let m = 0; m < 12; m++) {
+      const box = (await dialog.boundingBox())!;
+      heights.add(Math.round(box.height));
+      // gleicher Rand links und rechts (±1 px), nichts außerhalb des Bildschirms
+      expect(Math.abs(box.x - (390 - box.x - box.width))).toBeLessThanOrEqual(1);
+      expect(box.x).toBeGreaterThanOrEqual(8);
+      await next.click();
+    }
+    expect([...heights]).toHaveLength(1);
   });
 
   test('bleibt nach der Wahl offen, Kassen-Moment über dem Tag (+800 €, dann −400 €), Nebensaison ohne Betrag', async ({ page }) => {
@@ -84,24 +109,32 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     await field.click();
     const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
     const day = (iso: string) => dialog.locator(`td[data-iso="${iso}"]`);
-    const delta = dialog.locator('.price-delta');
+    // jeder aufsteigende Betrag wird beim Einfügen mitgeschrieben (Text, Klasse, Tag, liegt er in der Kalenderfläche?):
+    // er lebt nur 0,85 s, unter Last wäre ein späteres Nachsehen ein Glücksspiel
+    await page.evaluate(() => {
+      const seen: { text: string; down: boolean; iso: string; inside: boolean }[] = ((window as unknown as { __deltas: unknown[] }).__deltas = []) as never;
+      new MutationObserver((list) => { for (const m of list) for (const n of m.addedNodes) {
+        if (!(n instanceof HTMLElement) || !n.classList.contains('price-delta')) continue;
+        const cal = n.closest('.cal')!.getBoundingClientRect(), r = n.getBoundingClientRect();
+        seen.push({ text: n.textContent!.replace(/\s/g, ' '), down: n.classList.contains('is-down'), iso: n.closest('td')?.dataset.iso ?? '',
+          inside: r.left >= cal.left && r.right <= cal.right && r.top >= cal.top });
+      } }).observe(document.body, { subtree: true, childList: true });
+    });
+    const deltas = () => page.evaluate(() => (window as unknown as { __deltas: unknown[] }).__deltas);
     await day('2027-01-20').click(); // Nebensaison: kein Aufpreis, kein Betrag
     await expect(field).toHaveValue('2027-01-20');
     await expect(dialog).toBeVisible();
-    await expect(delta).toHaveCount(0);
     for (let m = 1; m < 7; m++) await dialog.getByRole('button', { name: t('contactform.nextMonth') }).click();
     await day('2027-07-10').click(); // Samstag in der Hochsaison
     await expect(field).toHaveValue('2027-07-10');
-    await expect(day('2027-07-10').locator('.price-delta')).toHaveText(/^\+800\s€$/);
     await expect(day('2027-07-10')).toBeFocused();
     await day('2027-07-08').click(); // Donnerstag: 800 → 400
     await expect(dialog).toBeVisible();
-    await expect(day('2027-07-08').locator('.price-delta')).toHaveText(/^−400\s€$/);
-    await expect(day('2027-07-08').locator('.price-delta')).toHaveClass(/is-down/);
-    // der aufsteigende Betrag bleibt in der Kalenderfläche (nicht abgeschnitten)
-    const [cal, chip] = await Promise.all([dialog.boundingBox(), day('2027-07-08').locator('.price-delta').boundingBox()]);
-    expect(chip!.x).toBeGreaterThanOrEqual(cal!.x); expect(chip!.x + chip!.width).toBeLessThanOrEqual(cal!.x + cal!.width);
-    expect(chip!.y).toBeGreaterThanOrEqual(cal!.y);
+    // genau zwei Beträge, über dem jeweils gewählten Tag, in der Kalenderfläche (nicht abgeschnitten)
+    await expect.poll(deltas).toEqual([
+      { text: '+800 €', down: false, iso: '2027-07-10', inside: true },
+      { text: '−400 €', down: true, iso: '2027-07-08', inside: true },
+    ]);
     // Tastatur: Enter wählt und lässt offen, Escape schließt und gibt den Fokus zurück
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
@@ -158,7 +191,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     await expect(dialog).toBeVisible();
   });
 
-  test('schließt nicht beim Scrollen, nur bei einem Klick außerhalb', async ({ page, browserName }) => {
+  test('schließt nicht beim Scrollen, nur bei einem Klick außerhalb', async ({ page, browserName, isMobile }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await page.goto('/kontakt/');
     const field = page.getByLabel(t('contactform.whenShouldItFly'));
@@ -168,11 +201,13 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
     await expect(dialog).toBeVisible();
     const box = (await page.locator('#inquiry-form').boundingBox())!;
-    // Mausrad
-    await page.mouse.move(box.x + 20, box.y + 20);
-    await page.mouse.wheel(0, 240);
-    await page.waitForTimeout(300);
-    await expect(dialog).toBeVisible();
+    // Mausrad (mobiles WebKit kennt in Playwright kein Rad)
+    if (!(isMobile && browserName === 'webkit')) {
+      await page.mouse.move(box.x + 20, box.y + 20);
+      await page.mouse.wheel(0, 240);
+      await page.waitForTimeout(300);
+      await expect(dialog).toBeVisible();
+    }
     if (browserName === 'chromium') {
       // echte Touch-Scroll-Geste außerhalb des Kalenders (früher schloss schon das pointerdown zu Beginn der Geste)
       const cdp = await page.context().newCDPSession(page);
@@ -311,4 +346,36 @@ test.describe('Schritt 1: die letzten drei Angaben gleiten auf', () => {
       await expect(page.locator('#inquiry-form [data-extras-field]')).toBeVisible();
     });
   });
+});
+
+// Marc, 14.12.2026: „why is choosing a pill scrolling my screen“. Auf der Preisseite ändert eine Wahl im Formular über den
+// gemeinsamen Zustand die Paketkarten weiter oben (andere Höhe); Safari kennt kein Scroll-Anchoring. Wächter: jedes
+// Auswahl-Element bleibt nach dem Antippen an seiner Stelle (±1 px). In Chromium ist das Anchoring abgeschaltet, damit der
+// Test Safaris Verhalten prüft und nicht das des Browsers.
+test('Keine Auswahl im Formular verschiebt die Seite (Handy)', async ({ page, isMobile, browserName }) => {
+  test.skip(!isMobile, 'Fingertipp auf dem Handy');
+  await page.goto('/drohnenshow-preise/?drohnen=200#anfrage');
+  if (browserName === 'chromium') await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+  const form = page.locator('#inquiry-form');
+  await form.locator('label:has(input[name=anlass])').first().tap();
+  await form.locator('[name=ort]').fill('Köln');
+  await form.locator('label:has([data-date-open])').tap();
+  await expect(form.locator('#f-drohnen')).toBeVisible();
+  await form.locator('[data-extras-add]').tap();
+  await expect(form.locator('[data-extras-field]')).toBeVisible();
+  const targets = [
+    ...[1, 2, 0].map((i) => form.locator('.tier-chips label').nth(i)),
+    ...(await form.locator('[data-extras-field] .chips label').all()),
+    form.locator('label:has(input[name=anlass])').nth(1),
+    form.locator('label:has([data-date-open])'),
+  ];
+  for (const target of targets) {
+    await target.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(150);
+    const before = (await target.boundingBox())!.y;
+    await target.tap();
+    await page.waitForTimeout(700);
+    const after = (await target.boundingBox())!.y;
+    expect(Math.abs(after - before), `${await target.textContent()}`).toBeLessThanOrEqual(1);
+  }
 });

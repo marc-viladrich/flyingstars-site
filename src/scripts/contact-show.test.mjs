@@ -176,9 +176,9 @@ test('Kalender zeigt Hochsaison-Stufen ohne Preis, Frühbucher als eigenes Zeich
   assert.match(calendar, /document.addEventListener\('click', outside, true\)/);
   assert.doesNotMatch(calendar.split('const choose')[1].split('};')[0], /close\(/);
   const css = source('../components/InquiryFormStyles.astro');
-  // Nebensaison ohne Markierung, Hochsaison Mo–Do nur Kontur, Hochsaison Fr–So/Silvester kräftig (14.12.2026, Marc)
+  // Nebensaison ohne Markierung, Hochsaison Mo–Do nur Kontur, Hochsaison Fr–So/Silvester mittleres Orange (14.12.2026, Marc: monochrom)
   const levels = [...css.matchAll(/data-season="(\w+)"\]\) \{ --tint: ([.\d]+); --ring: ([.\d]+)/g)];
-  assert.deepEqual(levels.map(m => m.slice(1).join(' ')), ['off 0 0', 'weekday 0 .5', 'peak .5 1']);
+  assert.deepEqual(levels.map(m => m.slice(1).join(' ')), ['off 0 0', 'weekday 0 .5', 'peak .2 .5']);
   const lum = (c) => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (x, y) => { const [a, b] = [lum(x), lum(y)].sort((p, q) => q - p); return (a + 0.05) / (b + 0.05); };
   const [amber, ground, text] = [[245, 167, 60], [15, 13, 12], [246, 241, 232]];
@@ -193,6 +193,12 @@ test('Kalender zeigt Hochsaison-Stufen ohne Preis, Frühbucher als eigenes Zeich
   assert.match(css, /\.cal\.is-pointer td:focus-visible \.cal-day\) \{ outline: none; \}/);
   assert.match(css, /td\[aria-selected="true"\] \.cal-day\) \{ box-shadow: none; \}/);
   assert.ok(ratio(text, ground) >= 3, 'Fokusring');
+  // Frühbucher-Punkt in unserem Orange, sichtbar auf Grund/Kontur-Tagen und auf der mittleren Füllung; auf der hellen Auswahl dunkel
+  assert.match(css, /td\[data-early\] \.cal-day::after\) \{[^}]*background: var\(--accent\);/);
+  assert.match(css, /td\[aria-selected="true"\]\[data-early\] \.cal-day::after\) \{ background: var\(--ground\); \}/);
+  assert.doesNotMatch(css.split('.ask .cal)')[1].split('.cal-key-note')[0], /var\(--cyan\)\s*;\s*\}/, 'kein blauer Punkt mehr');
+  for (const a of [0, Number(levels[2][2])]) assert.ok(ratio(amber, mix(a)) >= 3, `Punkt auf Füllung ${a}`);
+  assert.ok(ratio(ground, text) >= 3, 'Punkt auf der Auswahl');
   for (const item of ['.cal-key i', 'td[data-season] .cal-day']) {
     const rule = css.split(item + ') {')[1].split('}')[0];
     assert.ok(rule.includes('var(--tint)') && rule.includes('var(--ring)'));

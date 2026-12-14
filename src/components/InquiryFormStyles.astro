@@ -174,8 +174,12 @@
      Akzentfarbe: das war so nicht möglich */
   span ~ :global(:where(.inquiry) .ask .note) { color: var(--accent); }
   /* Zeile unter dem Datum: leer, wenn für den Termin nichts zutrifft (Nebensaison ohne Frühbucherfrist) */
-  span ~ :global(:where(.inquiry) .ask [data-date-discount]:empty) { display: none; }
-  span ~ :global(:where(.inquiry) .ask [data-date-discount] .note) { display: inline-block; } /* Frühbucher-Teil bricht als Ganzes um */
+  /* Zeile unter dem Datum (Marc, 14.12.2026: in Orange „sieht aus wie ein Fehler“): Hinweisfarbe mit Lucide-Info-Icon davor,
+     nur der eingerechnete Rabatt dezent hervorgehoben (Textfarbe); leer, wenn für den Termin nichts zutrifft */
+  span ~ :global(:where(.inquiry) .ask .hint-info) { display: flex; align-items: flex-start; gap: var(--space-1-5); }
+  span ~ :global(:where(.inquiry) .ask .hint-info > .ico) { flex: none; width: 1.2em; height: 1.2em; }
+  span ~ :global(:where(.inquiry) .ask .hint-info:has(> [data-date-discount]:empty)) { display: none; }
+  span ~ :global(:where(.inquiry) .ask [data-date-discount] .deal) { display: inline-block; color: var(--text); font-weight: 500; } /* bricht als Ganzes um */
   span ~ :global(:where(.inquiry) .ask .opt-chip[hidden]) { display: none; }
   /* Runde 8 (Marc, 03.12.2026): Hinweis auf den Konfigurator für alle, die viel herumprobieren (unsure-hint.ts). Klein und
      ruhig über den Feldern, eine feine Fläche wie der Hover im Icon-Raster, kein Signalton; gleitet herein. */
@@ -204,6 +208,8 @@
   span ~ :global(:where(.inquiry) .ask .cal-btn[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .cal-btn:disabled) { opacity: 0.4; cursor: default; background: transparent; }
   span ~ :global(:where(.inquiry) .ask .cal) { position: absolute; z-index: 30; top: calc(100% + 0.5rem); right: 0; max-height: 85dvh; overflow: auto; width: max(100%, 23rem); max-width: min(calc(100vw - 2rem), var(--cal-room, 100vw)); padding: var(--space-4) var(--space-4) var(--space-3-5); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--ground); box-shadow: var(--shadow-popover); }
+  /* Handy (< 48rem): mittig im Bildschirm, Lage und Breite setzt date-calendar.ts (fit) */
+  span ~ :global(:where(.inquiry) .ask .cal.is-centered) { left: var(--cal-x, 0px); right: auto; width: var(--cal-w, 100%); max-width: none; }
   span ~ :global(:where(.inquiry) .ask .cal[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .cal-head) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
   span ~ :global(:where(.inquiry) .ask .cal-title) { margin: 0; font: 500 var(--text-md)/1.2 var(--display); color: var(--head); }
@@ -227,10 +233,11 @@
      Hover: 4,8:1). Nicht wählbare Tage ohne Kreis, nur blass (unten). */
   span ~ :global(:where(.inquiry) .ask .cal [data-season="off"]) { --tint: 0; --ring: 0; }
   span ~ :global(:where(.inquiry) .ask .cal [data-season="weekday"]) { --tint: 0; --ring: .5; }
-  span ~ :global(:where(.inquiry) .ask .cal [data-season="peak"]) { --tint: .5; --ring: 1; }
+  span ~ :global(:where(.inquiry) .ask .cal [data-season="peak"]) { --tint: .2; --ring: .5; }
   span ~ :global(:where(.inquiry) .ask .cal td[data-season] .cal-day) { background: rgb(var(--rgb-amber) / var(--tint)); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / var(--ring)); }
   /* Frühbucher-Tage (ab sechs Monaten, nur ab der Drohnen-Grenze): eigener Punkt unter der Zahl, unabhängig von der Tönung */
-  span ~ :global(:where(.inquiry) .ask .cal td[data-early] .cal-day::after) { content: ""; position: absolute; left: 50%; bottom: 0.3rem; width: 0.3125rem; height: 0.3125rem; margin-left: -0.15625rem; border-radius: var(--radius-round); background: var(--cyan); }
+  span ~ :global(:where(.inquiry) .ask .cal td[data-early] .cal-day::after) { content: ""; position: absolute; left: 50%; bottom: 0.3rem; width: 0.3125rem; height: 0.3125rem; margin-left: -0.15625rem; border-radius: var(--radius-round); background: var(--accent); }
+  span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"][data-early] .cal-day::after) { background: var(--ground); } /* auf der hellen Auswahl */
   span ~ :global(:where(.inquiry) .ask .cal td[tabindex]:hover:not([aria-disabled="true"]):not([aria-selected="true"]) .cal-day) { background: rgb(var(--rgb-amber) / calc(var(--tint, 0) + .05)); }
   /* Kontur bedeutet im Kalender nur „Hochsaison“ (14.12.2026): heute = fette, unterstrichene Ziffer, kein Ring */
   span ~ :global(:where(.inquiry) .ask .cal td.is-today .cal-day) { font-weight: 700; text-decoration: underline; text-decoration-thickness: 0.125rem; text-underline-offset: 0.2em; }
@@ -241,10 +248,12 @@
   /* Legende in einer Zeile unter dem Monat: nur die Nachfrage-Stufen dieses Monats als kleine Punkte, leise wie die
      Wochentage, dazu der Frühbucher-Punkt oder der Hinweis auf die Drohnen-Grenze */
   span ~ :global(:where(.inquiry) .ask .cal-legend) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1-5) var(--space-3-5); margin: var(--space-2-5) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); font: 400 var(--text-label)/1.2 var(--body); color: var(--faint); font-variant-numeric: tabular-nums; }
-  span ~ :global(:where(.inquiry) .ask .cal-legend[hidden]) { display: none; }
+  /* Legende nennt nur Stufen dieses Monats; leer ohne Linie, die Fläche (zwei Zeilen) bleibt reserviert: kein Springen */
+  span ~ :global(:where(.inquiry) .ask .cal-legend) { min-height: calc(var(--space-3) + 2.4em + var(--space-1-5) + 1px); align-content: flex-start; }
+  span ~ :global(:where(.inquiry) .ask .cal-legend.is-empty) { border-top-color: transparent; }
   span ~ :global(:where(.inquiry) .ask .cal-key) { display: inline-flex; align-items: center; gap: var(--space-1-5); white-space: nowrap; color: var(--muted); }
   span ~ :global(:where(.inquiry) .ask .cal-key i) { flex: none; width: 0.875rem; height: 0.875rem; border-radius: var(--radius-round); background: rgb(var(--rgb-amber) / var(--tint)); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / var(--ring)); }
-  span ~ :global(:where(.inquiry) .ask .cal-key[data-early] i) { width: 0.3125rem; height: 0.3125rem; margin-inline: 0.28125rem; background: var(--cyan); box-shadow: none; }
+  span ~ :global(:where(.inquiry) .ask .cal-key[data-early] i) { width: 0.3125rem; height: 0.3125rem; margin-inline: 0.28125rem; background: var(--accent); box-shadow: none; }
   span ~ :global(:where(.inquiry) .ask .cal-key-note) { white-space: normal; text-align: center; }
   span ~ :global(:where(.inquiry) .ask .cal td:focus-visible) { outline: none; }
   /* Tastaturfokus: heller Ring in Textfarbe mit Abstand (17:1 gegen den Grund), klar getrennt von der Hochsaison-Kontur;

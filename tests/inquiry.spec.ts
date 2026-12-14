@@ -318,7 +318,9 @@ test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten 
     const q = showQuote(410,'freie-hand',iso,new Date('2027-01-11T12:00:00'));
     await expect(price).toHaveText(money(q.amount,'de'));
     await expect(discount).toHaveText(hint(q));
-    await expect(discount.locator('.note')).toHaveText(earlyPart(q) ? [earlyPart(q)] : []);
+    // nur der eingerechnete Rabatt dezent hervorgehoben, nichts in Orange (Marc, 14.12.2026)
+    await expect(discount.locator('.deal')).toHaveText(q.discount ? [earlyPart(q)] : []);
+    expect(await discount.evaluate(el => getComputedStyle(el).color)).not.toBe('rgb(245, 167, 60)');
   }
   expect(hint(showQuote(410,'freie-hand','2027-07-11',new Date('2027-01-11T12:00:00')))).toBe('Hochsaison: +800 € · 10 % Frühbucherrabatt eingerechnet');
   // unter 150 Drohnen kein Frühbuchungsrabatt, auch bei sechs Monaten Vorlauf

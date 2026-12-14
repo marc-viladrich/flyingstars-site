@@ -1,6 +1,7 @@
 ---
 import { percent } from "../../content/offer-core.mjs";
-import {INQUIRY_LIMITS,VARIABLE_EXTRAS} from '../../content/inquiry.mjs';
+import {INQUIRY_LIMITS,VARIABLE_EXTRAS,INDOOR_FROM} from '../../content/inquiry.mjs';
+import Icon from '../Icon.astro';
 import InquiryFormStyles from '../InquiryFormStyles.astro';
 import {formOccasions,occasionForPath} from '../../content/occasions.mjs';
 import {CONTACT} from '../people';
@@ -32,6 +33,10 @@ const pageOccasion = occasionForPath(Astro.url.pathname, forPath(Astro.url.pathn
 // derselben Funktion wie Konfigurator und Preisseite (price-model.mjs) und zählt die Extras mit festem Betrag dazu.
 const locale = forPath(Astro.url.pathname).locale;
 const numberTag = localeFormat(locale);
+// Hinweis über einem gewählten Extra (contact.ts, extra-tip): Extras nach Aufwand und Indoor (Marc, 14.12.2026: „ab 15.000 €
+// möglich“, Betrag aus show-extras.json); Indoor nennt ihn zusätzlich im Namen für Bildschirmleser
+const tipFor = (id: string) => VARIABLE_EXTRAS.includes(id) ? t(`contactform.extraTip.${id}`)
+  : id === 'indoor' ? t('contactform.extraTip.indoor', { amount: money(INDOOR_FROM, locale).replace(' ', '\u00a0') }) : undefined;
 // Runde 3 (13.12.2026): Design-Mitsprache als dritte Angabe zur Größe der Show, dieselben drei Stufen wie in der Preistabelle
 // (Farbe, Name, Aufpreis aus price-model.json); Start Freie Hand, ohne JavaScript wird sie mitgeschickt.
 const tiers = PRICE_MODEL.tiers.map((x) => ({ id: x.id, color: x.color.join(','), name: t(`preise.tier.${x.id}.name`), extra: x.surcharge ? `+${money(x.surcharge, locale)}` : t('preise.tier.freie-hand.badge') }));
@@ -72,7 +77,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
             <label class="lbl" for="f-datum">{t('contactform.whenShouldItFly')}</label>
             <div class="date-box" data-date-box><input id="f-datum" name="datum" type="date" data-msg={t('contactform.pleaseChooseADateOrSelectNotDecidedYet')} data-msg-past={t('contactform.dateInPast')} /></div>
             <label class="hint check"><input type="checkbox" name="datum-offen" value="ja" data-date-open /> {t('contactform.notDecidedYet')}</label>
-            <span class="hint" data-date-discount aria-live="polite"><span class="note">{t('contactform.earlyHint', {percent: percent(PRICE_MODEL.discounts.early.percent, locale).replace(' ', '\u00a0'), drones: formatNumber(PRICE_MODEL.discounts.early.minDrones, numberTag)})}</span></span>
+            <span class="hint hint-info"><Icon name="info" size={14} /><span data-date-discount aria-live="polite">{t('contactform.earlyHint', {percent: percent(PRICE_MODEL.discounts.early.percent, locale).replace(' ', '\u00a0'), drones: formatNumber(PRICE_MODEL.discounts.early.minDrones, numberTag)})}</span></span>
             <span class="err" data-err-for="datum" role="alert"></span>
           </div>
         </div>
@@ -118,7 +123,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
               <div class="field extras-field" id="extras-field" data-extras-field>
                 <span class="lbl" id="extras-label">{t('contactform.extras')} <em>{t('contactform.optional')}</em></span>
                 <div aria-labelledby="extras-label" class="chips" role="group">
-                  {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} data-short={x.short} data-variable={VARIABLE_EXTRAS.includes(x.id) ? t(`contactform.extraTip.${x.id}`) : undefined} /><span>{x.short}</span></label>)}
+                  {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} data-short={x.short} data-tip={tipFor(x.id)} /><span>{x.short}{x.id === 'indoor' && <span class="sr-only">{` (${tipFor(x.id)})`}</span>}</span></label>)}
                 </div>
               </div>
             </div>
