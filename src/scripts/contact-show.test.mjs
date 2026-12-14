@@ -362,18 +362,81 @@ test('Formular: Design-Mitsprache, Rabatt am Preis, Feedback-Zähler, Extras auf
   assert.match(script, /setFeedback\(\(feedbackCount \+ 1\) % \(FEEDBACK_MAX \+ 1\)\)/);
   assert.match(script, /name = 'feedbackschleifen'/);
   assert.match(script, /contactform\.feedbackReset/);
-  // Extras klappen auf und wieder zu
-  assert.match(script, /setExtrasOpen\(!extrasOpen\(\)/);
+  // Extras klappen auf und wieder zu (Runde 6: natives details mit der FAQ-Mechanik, eigener Test unten)
+  assert.match(script, /extrasDetails\.addEventListener\('toggle'/);
   assert.match(script, /contactform\.hideExtras/);
   assert.match(script, /contactform\.showExtras/);
   assert.doesNotMatch(script, /dronesTyped/, 'keine dauerhafte Sperre nach dem Tippen');
   for (const locale of ['de', 'en', 'nl']) {
     const t = createTranslator(locale);
     assert.match(t('contactform.showExtras', { n: 2 }), /\(2\)$/);
-    assert.match(t('contactform.priceBadge.early', { percent: '10 %' }), /^−10 % · /);
-    assert.match(t('preise.examples.discountCapped', { percent: '15 %' }), /^−15 % · /);
+    assert.match(t('contactform.priceBadge.early', { percent: '10 %' }), /^−10 % \S/);
+    assert.match(t('preise.examples.discountCapped', { percent: '15 %' }), /^−15 % \S/);
     assert.ok(t('contactform.feedbackReset'));
   }
   assert.equal(createTranslator('de')('contactform.showExtras', { n: 2 }), 'Extras anzeigen (2)');
   assert.equal(createTranslator('de')('contactform.hideExtras'), 'Extras ausblenden');
+});
+
+// Runde 6 (Marc, 14.12.2026): Rabattkarte ohne „Zusammen höchstens …“, das Abzeichen unter der großen Zahl sagt nur
+// „Maximalrabatt“; im Formular eine Zeile „rabattierter Preis, durchgestrichener Listenpreis, −15 % Maximalrabatt“ ohne
+// Mittelpunkt, in allen Sprachen und in allen Abzeichen (Frühbucher, Winter, Unter der Woche, Höchstrabatt).
+test('Rabatt: Karte nur „Maximalrabatt“ ohne Höchstsatz-Satz, Formular in einer Zeile ohne Mittelpunkt', () => {
+  const card = source('../components/pricing/PriceExamples.astro'), astro = source('../components/sections/ContactForm.astro');
+  const styles = source('../components/InquiryFormStyles.astro'), ui = JSON.parse(source('../i18n/ui.json'));
+  assert.doesNotMatch(card, /preise\.discount\.max|px-disc-max/, 'kein „Zusammen höchstens …“ unter der Rabattkarte');
+  assert.equal(ui['preise.discount.max'], undefined, 'Schlüssel entfernt, nicht nur ausgeblendet');
+  assert.doesNotMatch(card, /discountCapped'/, 'die Karte nennt den Prozentsatz nicht ein zweites Mal im Abzeichen');
+  assert.equal((card.match(/preise\.examples\.discountCappedLabel/g) ?? []).length, 2, 'ohne und mit JavaScript dasselbe Abzeichen');
+  assert.match(card, /class="sr-only">−\{pct\(max\)\} </, 'Bildschirmleser hören den Prozentsatz (die große Zahl ist aria-hidden)');
+  for (const locale of ['de', 'en', 'nl']) {
+    const t = createTranslator(locale);
+    const capped = t('preise.examples.discountCapped', { percent: '15 %' }), label = t('preise.examples.discountCappedLabel');
+    assert.equal(capped, `−15 % ${label}`, `${locale}: „−15 % Maximalrabatt“`);
+    assert.doesNotMatch(label, /%|·/);
+    for (const key of ['early', 'winter', 'weekday']) assert.doesNotMatch(t(`contactform.priceBadge.${key}`, { percent: '10 %' }), /·/, `${locale} ${key}`);
+  }
+  // Reihenfolge in der Preiszeile: rabattierter Preis, Listenpreis, Abzeichen
+  const line = astro.slice(astro.indexOf('<p class="drones-price"'), astro.indexOf('</p>', astro.indexOf('<p class="drones-price"')));
+  const order = ['data-drones-price', 'data-drones-star', 'data-drones-list', 'data-drones-badge'].map((m) => line.indexOf(m));
+  assert.ok(order.every((i) => i >= 0), JSON.stringify(order));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'Preis, *, Listenpreis, Abzeichen');
+  // eine Zeile: Preis und Rabatt nebeneinander, kein eigener Absatz über dem Preis
+  assert.match(styles, /\.ask \.drones-price\) \{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*align-items: center;/);
+  assert.match(styles, /\.ask \.drones-deal\) \{[^}]*display: inline-flex;/);
+  assert.doesNotMatch(styles, /\.ask \.drones-deal\) \{[^}]*margin-bottom/);
+});
+
+// Runde 6 (Marc, 14.12.2026): „Extras anzeigen/ausblenden“ gleitet mit derselben Mechanik wie die FAQ auf UND zu
+// (details[data-disclosure] + global.css + details-disclosure.ts), keine zweite Animation daneben.
+test('Extras: dieselbe Klapp-Mechanik wie die FAQ, in beide Richtungen, reduzierte Bewegung, natives details', () => {
+  const astro = source('../components/sections/ContactForm.astro'), script = source('./contact.ts');
+  const styles = source('../components/InquiryFormStyles.astro'), faq = source('../components/sections/Faq.astro');
+  const engine = source('./details-disclosure.ts'), global = source('../styles/global.css');
+  // gleiche Struktur wie die FAQ: details[data-disclosure] > summary + [data-disclosure-panel] > [data-disclosure-content]
+  assert.match(faq, /<details data-disclosure/);
+  assert.match(astro, /<details class="show-extras" data-show-extras data-disclosure>\s*<summary class="opt-chip" data-extras-add>/);
+  assert.match(astro, /<div class="extras-panel" data-disclosure-panel>\s*<div class="extras-content" data-disclosure-content>/);
+  // der Hinweis über einem Chip steht außerhalb der Klapp-Fläche (die schneidet beim Gleiten ab)
+  const panel = astro.slice(astro.indexOf('<div class="extras-panel"'), astro.indexOf('data-extra-tip'));
+  assert.equal((panel.match(/<div/g) ?? []).length, (panel.match(/<\/div>/g) ?? []).length, 'extra-tip nach der geschlossenen Klapp-Fläche');
+  // dieselbe Engine geladen, sofort (nicht erst mit contact.ts)
+  assert.match(astro, /import '\.\.\/\.\.\/scripts\/details-disclosure';/);
+  assert.match(engine, /details\[data-disclosure\]/);
+  // Engine deckt beide Richtungen, Richtungswechsel und reduzierte Bewegung ab
+  assert.match(global, /details\[data-disclosure\] > \[data-disclosure-panel\] \{\s*interpolate-size: allow-keywords;/);
+  assert.match(global, /prefers-reduced-motion: no-preference\) \{\s*html:not\(\.motion-paused\) details\[data-disclosure\]::details-content/);
+  assert.match(engine, /prefers-reduced-motion: reduce/);
+  assert.match(engine, /previous\?\.cancel\(\)/, 'WebKit: laufendes Gleiten wird umgekehrt, nicht neu gestartet');
+  // keine eigene, zweite Klapp-Animation mehr im Formular und kein selbstgebautes aria-expanded
+  assert.doesNotMatch(styles, /extras-field\.open|has-extras-toggle|data-extras-add\]\[aria-expanded/);
+  assert.doesNotMatch(script, /has-extras-toggle|extrasField|classList\.toggle\('open'/);
+  assert.doesNotMatch(script, /extrasAdd\.setAttribute\('aria-expanded'/, 'details meldet den Zustand selbst');
+  assert.doesNotMatch(astro, /data-extras-add[^>]*hidden/, 'ohne JavaScript bedienbar');
+  // Beschriftung folgt dem Zustand, auch beim WebKit-Zuklappen (data-closing) und beim Zurücksetzen
+  assert.match(script, /extrasDetails\.open && !extrasDetails\.hasAttribute\('data-closing'\)/);
+  assert.match(script, /setExtrasOpen\(false\)/);
+  // ruhend offen nichts abschneiden, beim Gleiten schon
+  assert.match(styles, /\.show-extras\.is-settled\[open\] > \.extras-panel\) \{ overflow-y: visible; \}/);
+  assert.match(styles, /\.show-extras > summary::-webkit-details-marker\) \{ display: none; \}/);
 });

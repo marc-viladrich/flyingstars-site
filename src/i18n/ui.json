@@ -1055,19 +1055,19 @@
     "nl": "Vorige maand"
   },
   "contactform.priceBadge.early": {
-    "de": "−{percent} · Frühbucher",
-    "en": "−{percent} · Early booking",
-    "nl": "−{percent} · Vroegboeken"
+    "de": "−{percent} Frühbucher",
+    "en": "−{percent} Early booking",
+    "nl": "−{percent} Vroegboeken"
   },
   "contactform.priceBadge.weekday": {
-    "de": "−{percent} · Unter der Woche",
-    "en": "−{percent} · Midweek",
-    "nl": "−{percent} · Doordeweeks"
+    "de": "−{percent} Unter der Woche",
+    "en": "−{percent} Midweek",
+    "nl": "−{percent} Doordeweeks"
   },
   "contactform.priceBadge.winter": {
-    "de": "−{percent} · Winter",
-    "en": "−{percent} · Winter",
-    "nl": "−{percent} · Winter"
+    "de": "−{percent} Winter",
+    "en": "−{percent} Winter",
+    "nl": "−{percent} Winter"
   },
   "contactform.priceNoteOne": {
     "de": "{note} & {a}",
@@ -3429,11 +3429,6 @@
     "en": "Early booking: book at least {months} months before the show",
     "nl": "Vroegboeken: minstens {months} maanden voor de show boeken"
   },
-  "preise.discount.max": {
-    "de": "Zusammen höchstens {percent}.",
-    "en": "Together at most {percent}.",
-    "nl": "Samen maximaal {percent}."
-  },
   "preise.discount.pick": {
     "de": "Trifft etwas davon zu? Einfach antippen.",
     "en": "Does any of this apply? Just tap it.",
@@ -3480,9 +3475,14 @@
     "nl": "Actieve korting: −{percent}"
   },
   "preise.examples.discountCapped": {
-    "de": "−{percent} · Maximalrabatt",
-    "en": "−{percent} · Maximum discount",
-    "nl": "−{percent} · Maximale korting"
+    "de": "−{percent} Maximalrabatt",
+    "en": "−{percent} Maximum discount",
+    "nl": "−{percent} Maximale korting"
+  },
+  "preise.examples.discountCappedLabel": {
+    "de": "Maximalrabatt",
+    "en": "Maximum discount",
+    "nl": "Maximale korting"
   },
   "preise.examples.discountNone": {
     "de": "Listenpreis ohne Rabatt",

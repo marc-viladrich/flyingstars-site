@@ -7,7 +7,7 @@
 //      rechts „Wann soll die Show sein?“: drei unabhängige Schalter (Marc, 12.12.2026: „Ich will einfach nur was anklicken,
 //      was ich ohne weiteres Nachdenken beantworten kann“), alle aus, solange niemand sein Datum kennt. Winter und Mo–Do
 //      schließen sich aus (Mo–Do gilt April–Oktober): wer das eine antippt, verliert das andere. Darunter der aktive Rabatt
-//      (zusammen höchstens discounts.max, dann „Maximalrabatt“)
+//      (zusammen höchstens discounts.max, dann „Maximalrabatt“ als Abzeichen unter der großen Zahl)
 //   3. Anfrage mit Drohnenzahl und Design-Mitsprache
 // Anker: #preis (Section), #beispielpreise (Tabellenblock), #pakete (Design-Mitsprache), damit alte Links weiter landen.
 // Ohne JavaScript lesbar: jede Zelle trägt die Werte aller Stufen × Rabattstufen, CSS zeigt die passende (:has). Mit
@@ -51,7 +51,9 @@ const parts = (label: string) => { const i = label.lastIndexOf(' ('); return i <
 // alle Rabattstufen, die vorkommen können (0, 5, 10, 15): ohne JavaScript steht je Stufe ein fertiger Wert in der Zelle
 const levels = [...new Set(season.flatMap((p) => [p, early.percent, Math.min(max, p + early.percent)]))].sort((a, b) => a - b);
 const capped = (p: number) => p > 0 && p >= max;
-const note = (p: number) => p === 0 ? t('preise.examples.discountNone') : capped(p) ? t('preise.examples.discountCapped', { percent: pct(max) }) : t('preise.examples.discountActive', { percent: pct(p) });
+// Runde 6 (Marc, 14.12.2026): die große Zahl darüber nennt den Prozentsatz schon, das Abzeichen sagt nur „Maximalrabatt“;
+// der Satz „Zusammen höchstens …“ darunter entfällt (die große Zahl bleibt bei 15 stehen)
+const note = (p: number) => p === 0 ? t('preise.examples.discountNone') : capped(p) ? t('preise.examples.discountCappedLabel') : t('preise.examples.discountActive', { percent: pct(p) });
 // Runde 5 (Marc, 13.12.2026: „statt Liste einfach nur die Zahl, aber halt durchgestrichen, so wie man es aus Preisvergleichen
 // und Shops kennt“): mit Rabatt steht der Listenpreis ohne Wort davor, durchgestrichen (CSS .px-sub); für Bildschirmleser
 // nennt ein verstecktes „Listenpreis“ davor, was die Zahl ist (Durchstreichen liest kein Bildschirmleser vor)
@@ -107,9 +109,8 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
       </fieldset>
       <p class="px-total">
         <b class="px-total-v" data-pct-total aria-hidden="true">{levels.map((p) => <span data-pct={p}>{p ? `−${pct(p)}` : pct(0)}</span>)}</b>
-        <span class="px-total-l" aria-live="polite">{levels.map((p) => <span data-pct={p} class:list={{ 'px-max': capped(p) }}>{note(p)}</span>)}</span>
+        <span class="px-total-l" aria-live="polite">{levels.map((p) => <span data-pct={p} class:list={{ 'px-max': capped(p) }}>{capped(p) && <span class="sr-only">−{pct(max)} </span>}{note(p)}</span>)}</span>
       </p>
-      <p class="px-disc-max">{t('preise.discount.max', { percent: pct(max) })}</p>
     </aside>
   </div>
 </section>
@@ -182,7 +183,7 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
   .px-total-l { color: var(--muted); font-size: var(--text-sm); }
   .px[data-discount]:not([data-discount="0"]) .px-total-v { color: var(--amber); }
   .px.is-capped .px-total-v { text-shadow: 0 0 1.5rem rgb(var(--rgb-amber) / 0.45); }
-  /* Höchstrabatt als kleines Abzeichen: „−15 % · Maximalrabatt“ */
+  /* Höchstrabatt als kleines Abzeichen „Maximalrabatt“ unter der großen Zahl „−15 %“ */
   .px-total-l .px-max, .px.is-live.is-capped .px-total-l { padding: var(--space-1) var(--space-3); border: 1px solid rgb(var(--rgb-amber) / 0.5); border-radius: var(--radius-pill); background: rgb(var(--rgb-amber) / 0.12); color: var(--amber); font-weight: 500; }
   .px-total-l .px-max { display: inline-block; }
   .px.is-live.is-capped .px-total-l { justify-self: start; }
@@ -195,7 +196,6 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
   }
   :global(html.motion-paused) .px .px-total-l.is-cheer { animation: none; }
   .px-total-v { display: inline-block; transform-origin: left center; }
-  .px-disc-max { margin: 0; color: var(--faint); font-size: var(--text-xs); }
 
   /* ohne JavaScript: Werte der gewählten Stufe und der gewählten Rabattstufe; mit JavaScript bleibt je Zelle ein Wert (is-live) */
   .px:not(.is-live):has(input[value="freie-hand"]:checked) [data-tier]:is(.px-v, .px-tier-desc span):not([data-tier="freie-hand"]),
@@ -304,9 +304,12 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
         r.subCount(pct === 0 ? fromPrice(n, id) : listPrice(n, id));
       }
       totalCount(pct);
-      totalL.textContent = pct === 0 ? t('preise.examples.discountNone')
-        : pct >= MAX_DISCOUNT ? t('preise.examples.discountCapped', { percent: pctText(MAX_DISCOUNT, locale) })
-        : t('preise.examples.discountActive', { percent: pctText(pct, locale) });
+      // Höchstrabatt: sichtbar nur „Maximalrabatt“ (die große Zahl ist aria-hidden), Bildschirmleser hören „−15 % Maximalrabatt“
+      if (pct > 0 && pct >= MAX_DISCOUNT) {
+        const sr = document.createElement('span');
+        sr.className = 'sr-only'; sr.textContent = `−${pctText(MAX_DISCOUNT, locale)} `;
+        totalL.replaceChildren(sr, t('preise.examples.discountCappedLabel'));
+      } else totalL.textContent = pct === 0 ? t('preise.examples.discountNone') : t('preise.examples.discountActive', { percent: pctText(pct, locale) });
       enquire.href = inquiryHref({ stufe: id, drohnen: active }, locale, '/drohnenshow-preise/#anfrage');
       for (const el of root.querySelectorAll<HTMLElement>('.px-tier-desc [data-tier]')) el.hidden = el.dataset.tier !== id;
       if (bump) { totalV.classList.remove('is-bump'); void totalV.offsetWidth; totalV.classList.add('is-bump'); }

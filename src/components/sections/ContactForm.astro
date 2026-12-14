@@ -88,8 +88,9 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
             <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} step="1" placeholder={String(DRONES_START)} aria-describedby="f-drohnen-price f-drohnen-hint f-drohnen-note" data-msg={t('contactform.dronesRange', { min: formatNumber(DRONES_MIN, numberTag) })} />
             {/* Marc, 12.12.2026: kein „inkl. …“ mehr (die gewählten Extras stehen direkt darunter); Extras nach Aufwand
                  markieren den Preis mit „*“ und stehen in der Hinweiszeile darunter (Runde 3: keine eigene Fußnote mehr, die
-                 schob den Preis aus der Mitte). Mit Rabatt darüber eine Zeile mit Abzeichen und Listenpreis, contact.ts */}
-            <p class="drones-price" id="f-drohnen-price" aria-live="polite"><span class="drones-deal" data-drones-deal hidden><span class="drones-badge" data-drones-badge></span><s class="drones-list" data-drones-list aria-hidden="true"></s><span class="sr-only" data-drones-was></span></span><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-star" data-drones-star aria-hidden="true">*</span></p>
+                 schob den Preis aus der Mitte). Mit Rabatt in derselben Zeile (Runde 6, Marc 14.12.2026): rabattierter Preis,
+                 durchgestrichener Listenpreis, Abzeichen „−15 % Maximalrabatt“, contact.ts */}
+            <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-star" data-drones-star aria-hidden="true">*</span><span class="drones-deal" data-drones-deal hidden><s class="drones-list" data-drones-list aria-hidden="true"></s><span class="sr-only" data-drones-was></span><span class="drones-badge" data-drones-badge></span></span></p>
           </div>
           <span class="hint" id="f-drohnen-hint" data-price-note>{t('showconfigurator.priceNote')}</span>
           <span class="hint note" id="f-drohnen-note" aria-live="polite"></span>
@@ -102,19 +103,28 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
           </div>
         </div>
         {/* Extras direkt unter der Drohnenzahl, eingeklappt hinter einem Knopf; offen, wenn die Preisseite welche vorbelegt hat.
-             Extras mit festem Betrag (show-extras.json, price-model.json) rechnet contact.ts in den Ab-Preis ein. */}
-        <div class="show-extras" data-show-extras>
-          <button class="opt-chip" type="button" data-extras-add aria-controls="extras-field" aria-expanded="false" hidden><span aria-hidden="true">+</span> {t('contactform.addExtras')}</button>
-          {/* Feedbackschleife zählt mit (Runde 3): jeder Klick +1 bis +4, dann wieder aus; × setzt zurück. contact.ts */}
-          <div class="field extras-field" id="extras-field" data-extras-field>
-            <span class="lbl" id="extras-label">{t('contactform.extras')} <em>{t('contactform.optional')}</em></span>
-            <div aria-labelledby="extras-label" class="chips" role="group">
-              {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} data-short={x.short} data-variable={VARIABLE_EXTRAS.includes(x.id) ? t(`contactform.extraTip.${x.id}`) : undefined} /><span>{x.short}</span></label>)}
+             Extras mit festem Betrag (show-extras.json, price-model.json) rechnet contact.ts in den Ab-Preis ein.
+             Runde 6 (Marc, 14.12.2026): Auf- und Zuklappen mit derselben Mechanik wie die FAQ (details[data-disclosure],
+             global.css + details-disclosure.ts): Höhe und Deckkraft gleiten in beide Richtungen, ein schneller zweiter Klick
+             kehrt um, ohne Bewegung springt es. Natives details: ohne JavaScript bedienbar, aufgeklappt-Zustand für
+             Bildschirmleser. contact.ts setzt nur die Beschriftung (anzeigen (2) / ausblenden). */}
+        <details class="show-extras" data-show-extras data-disclosure>
+          <summary class="opt-chip" data-extras-add><span aria-hidden="true">+</span> {t('contactform.addExtras')}</summary>
+          <div class="extras-panel" data-disclosure-panel>
+            <div class="extras-content" data-disclosure-content>
+              {/* Feedbackschleife zählt mit (Runde 3): jeder Klick +1 bis +4, dann wieder aus; × setzt zurück. contact.ts */}
+              <div class="field extras-field" id="extras-field" data-extras-field>
+                <span class="lbl" id="extras-label">{t('contactform.extras')} <em>{t('contactform.optional')}</em></span>
+                <div aria-labelledby="extras-label" class="chips" role="group">
+                  {EXTRAS.map((x) => <label><input name="extras" type="checkbox" value={x.id} data-short={x.short} data-variable={VARIABLE_EXTRAS.includes(x.id) ? t(`contactform.extraTip.${x.id}`) : undefined} /><span>{x.short}</span></label>)}
+                </div>
+              </div>
             </div>
-            {/* Hinweis über einem gewählten Extra nach Aufwand (contact.ts setzt Text und Lage, innerhalb des Felds geklemmt) */}
-            <span class="extra-tip" id="extra-tip" data-extra-tip role="tooltip" hidden></span>
           </div>
-        </div>
+          {/* Hinweis über einem gewählten Extra nach Aufwand (contact.ts setzt Text und Lage, innerhalb der Extras geklemmt).
+               Außerhalb der Klapp-Fläche: die schneidet beim Gleiten ab (overflow clip), der Hinweis ragt über die erste Chipreihe. */}
+          <span class="extra-tip" id="extra-tip" data-extra-tip role="tooltip" hidden></span>
+        </details>
         {/* Runde 28: das im Konfigurator übernommene Logo als Angabe zur Show, im ersten Schritt nach den Extras; Inhalt
              zeichnet logo-inquiry-form.ts. Gesendet wird erst mit der Anfrage. */}
         <div class="field logo-att" data-logo-inquiry hidden aria-live="polite"></div>
@@ -154,6 +164,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
   import { whenNear } from '../../scripts/when-near.mjs';
   import { deferredForm } from '../../scripts/deferred-form.mjs';
   import { step1Gate } from '../../scripts/step1-gate';
+  import '../../scripts/details-disclosure'; // Extras auf- und zuklappen wie die FAQ
   const form = document.querySelector<HTMLFormElement>('#inquiry-form');
   if (form) {
     // Runde 6: die drei letzten Angaben von Schritt 1 warten auf Anlass, Ort und Datum; sofort, nicht erst mit contact.ts

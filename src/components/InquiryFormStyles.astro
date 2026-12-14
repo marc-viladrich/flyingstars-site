@@ -65,16 +65,17 @@
      Auf schmalen Handys (320–390 px) bricht der Preis unter das Feld, nichts ragt aus der Box. */
   span ~ :global(:where(.inquiry) .ask .drones-row) { display: flex; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; min-width: 0; max-width: 100%; }
   span ~ :global(:where(.inquiry) .ask .drones-row input) { flex: 0 1 8.5rem; width: 8.5rem; min-width: 6.5rem; font-variant-numeric: tabular-nums; }
-  span ~ :global(:where(.inquiry) .ask .drones-price) { flex: 1 1 auto; min-width: 0; max-width: 100%; margin: 0; font: 500 var(--text-lg)/1.2 var(--display); letter-spacing: -0.01em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  span ~ :global(:where(.inquiry) .ask .drones-price) { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2-5); row-gap: var(--space-1); min-width: 0; max-width: 100%; margin: 0; font: 500 var(--text-lg)/1.2 var(--display); letter-spacing: -0.01em; color: var(--muted); font-variant-numeric: tabular-nums; }
   span ~ :global(:where(.inquiry) .ask .drones-price b) { display: inline-block; font-weight: 500; color: var(--accent); white-space: nowrap; border-radius: var(--radius-2); }
   /* „*“ hält seinen Platz (kein Springen), blendet ein und wächst, sobald ein Extra nach Aufwand gewählt ist */
-  span ~ :global(:where(.inquiry) .ask .drones-star) { display: inline-block; margin-left: 0.08em; color: var(--amber); opacity: 0; transform: scale(0.4); transform-origin: 30% 60%; }
+  span ~ :global(:where(.inquiry) .ask .drones-star) { display: inline-block; margin-left: calc(0.08em - var(--space-2-5)); color: var(--amber); opacity: 0; transform: scale(0.4); transform-origin: 30% 60%; }
   span ~ :global(:where(.inquiry) .ask .drones-price.has-variable .drones-star) { opacity: 1; transform: none; }
   /* Runde 3 (13.12.2026): Extras nach Aufwand stehen in der Hinweiszeile unter dem Feld („… zzgl. Anfahrt & Express*“),
      keine eigene Fußnote unter dem Preis: der Preis bleibt mittig neben dem Feld */
   span ~ :global(:where(.inquiry) .ask .note-star) { color: var(--amber); }
-  /* Rabatt (Runde 3): eine Zeile über dem Preis mit Abzeichen und durchgestrichenem Listenpreis, wie die Preistabelle */
-  span ~ :global(:where(.inquiry) .ask .drones-deal) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2-5); margin-bottom: var(--space-1-5); font: 400 var(--text-label)/1.2 var(--body); letter-spacing: 0; }
+  /* Rabatt (Runde 6, Marc 14.12.2026): in derselben Zeile wie der Preis, Reihenfolge rabattierter Preis, durchgestrichener
+     Listenpreis, Abzeichen; auf schmalen Handys bricht der Rabatt als Ganzes in die nächste Zeile */
+  span ~ :global(:where(.inquiry) .ask .drones-deal) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2-5); font: 400 var(--text-label)/1.2 var(--body); letter-spacing: 0; }
   span ~ :global(:where(.inquiry) .ask .drones-deal[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .drones-badge) { display: inline-block; padding: var(--space-1) var(--space-2-5); border: 1px solid rgb(var(--rgb-amber) / 0.5); border-radius: var(--radius-pill); background: rgb(var(--rgb-amber) / 0.12); color: var(--amber); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   span ~ :global(:where(.inquiry) .ask .drones-list) { color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration-thickness: 0.0625rem; }
@@ -109,7 +110,7 @@
   :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .drones-price.is-variable-on :is(b, .drones-star)) { animation: none; }
   /* Hinweis über einem gewählten Extra nach Aufwand (Marc, 12.12.2026), Stil wie der Rechtshinweis im Konfigurator.
      Lage in Prozent des Extras-Felds (contact.ts), innerhalb des Felds geklemmt: auf 320 px ragt nichts hinaus. */
-  span ~ :global(:where(.inquiry) .ask .extras-field) { position: relative; }
+  span ~ :global(:where(.inquiry) .ask .show-extras) { position: relative; }
   span ~ :global(:where(.inquiry) .ask .extra-tip) { position: absolute; z-index: 6; left: var(--tip-x, 0%); top: var(--tip-y, 0%); width: max-content; max-width: min(20rem, 100%); padding: var(--space-2) var(--space-3); border: 1px solid rgb(var(--rgb-amber) / 0.55); border-radius: var(--radius-10); background: rgb(var(--rgb-ground) / 0.97); box-shadow: 0 0.625rem 1.875rem var(--shadow-soft); font: 400 var(--text-label)/1.45 var(--body); color: var(--text); text-wrap: pretty; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(calc(-100% - 0.5rem)) translateY(0.375rem); transform-origin: var(--tip-arrow, 50%) 100%; }
   /* Runde 4 (Marc, 13.12.2026: der Hinweis brach auf dem Handy in zwei Zeilen): kurze Texte, immer eine Zeile */
   span ~ :global(:where(.inquiry) .ask .extra-tip) { white-space: nowrap; max-width: none; padding: var(--space-1-5) var(--space-2-5); }
@@ -151,17 +152,18 @@
     span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more-inner > *) { transition: translate var(--dur-enter) var(--ease-enter) var(--dur-stagger-reveal); }
   }
   :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask.has-step1-gate :is(.step1-more, .step1-more-inner > *)) { transition: none; }
-  span ~ :global(:where(.inquiry) .ask .show-extras) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4-5); min-width: 0; }
+  /* Extras (Runde 6): details[data-disclosure] wie die FAQ; der Abstand zum Knopf sitzt im Inhalt, damit er mitgleitet */
+  span ~ :global(:where(.inquiry) .ask .show-extras) { display: block; min-width: 0; }
+  span ~ :global(:where(.inquiry) .ask .show-extras > summary) { width: fit-content; list-style: none; }
+  span ~ :global(:where(.inquiry) .ask .show-extras > summary::-webkit-details-marker) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .show-extras.is-settled[open] > .extras-panel) { overflow-y: visible; }
+  span ~ :global(:where(.inquiry) .ask .extras-content) { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: var(--space-4-5); min-width: 0; }
   span ~ :global(:where(.inquiry) .ask input::placeholder) { color: var(--faint); opacity: 1; }
   span ~ :global(:where(.inquiry) .ask .note:empty) { display: none; }
   /* Runde 7 (Marc, 03.12.2026): der Hinweis am Feld meldet eine Korrektur (z. B. 100 Drohnen bei 3D+ → 300), darum in der
      Akzentfarbe: das war so nicht möglich */
   span ~ :global(:where(.inquiry) .ask .note) { color: var(--accent); }
-  span ~ :global(:where(.inquiry) .ask [data-extras-add]) { justify-self: start; }
-  /* der Extras-Knopf bleibt aufgeklappt sichtbar und klappt wieder zu (Runde 3) */
-  span ~ :global(:where(.inquiry) .ask [data-extras-add][aria-expanded="true"]) { display: inline-flex; }
   span ~ :global(:where(.inquiry) .ask .opt-chip[hidden]) { display: none; }
-  span ~ :global(:where(.inquiry) .ask.has-extras-toggle .extras-field:not(.open)) { display: none; }
   /* Runde 8 (Marc, 03.12.2026): Hinweis auf den Konfigurator für alle, die viel herumprobieren (unsure-hint.ts). Klein und
      ruhig über den Feldern, eine feine Fläche wie der Hover im Icon-Raster, kein Signalton; gleitet herein. */
   span ~ :global(:where(.inquiry) .ask .unsure) { position: relative; display: grid; gap: var(--space-1-5); padding: var(--space-3-5) var(--space-10) var(--space-3-5) var(--space-4); border-radius: var(--radius-12); background: var(--ig-mark); box-shadow: var(--ig-mark-shadow); font-size: var(--text-sm); line-height: 1.5; color: var(--muted); overflow-anchor: none; animation: opt-in var(--dur-enter) var(--ease-enter); }
@@ -175,9 +177,6 @@
   @keyframes unsure-out { to { opacity: 0; transform: translateY(-0.25rem); } }
   :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .unsure) { animation: none; }
   @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .unsure) { animation: none; } }
-  span ~ :global(:where(.inquiry) .ask.has-extras-toggle .extras-field.open) { animation: opt-in var(--dur-enter) var(--ease-enter); }
-  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .extras-field.open) { animation: none; }
-  @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .extras-field.open) { animation: none; } }
   /* Datum (Runde 5): auf Geräten mit Maus ein eigener Kalender statt des kleinen nativen (date-calendar.ts); Tippen in
      das Feld bleibt möglich, auf Touch-Geräten bleibt der große native Picker */
   span ~ :global(:where(.inquiry) .ask .date-box) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; }

@@ -162,8 +162,9 @@ if (form) {
       clearTimeout(variablePulse); variablePulse = window.setTimeout(() => priceBox.classList.remove('is-variable-on'), 1200);
     } else if (!on) priceBox.classList.remove('is-variable-on');
   };
-  // Rabatt am Preis (Runde 3): Abzeichen „−10 % · Frühbucher“, beim Höchstrabatt „−15 % · Maximalrabatt“ in Bernstein mit
-  // weichem Leuchten (nur mit Bewegung), daneben der Listenpreis durchgestrichen. Rechnung wie in der Preistabelle.
+  // Rabatt am Preis (Runde 3, Runde 6 Marc 14.12.2026): in einer Zeile rabattierter Preis, Listenpreis durchgestrichen, Abzeichen
+  // „−10 % Frühbucher“ bzw. beim Höchstrabatt „−15 % Maximalrabatt“ (ohne Mittelpunkt) in Bernstein mit weichem Leuchten (nur
+  // mit Bewegung). Rechnung wie in der Preistabelle.
   let shownDiscount = 0, cheer = 0;
   const syncDeal = (state: ShowState, pct: number, list: number) => {
     if (!dealEl || !badgeEl || !listEl) return;
@@ -324,23 +325,33 @@ if (form) {
   // Extras (Runde 5): im ersten Schritt bei der Show, eingeklappt hinter einem Knopf. Von der Preisseite gewählte Extras
   // (?extras=…) oder gespeicherte sind vorbelegt und offen. Ohne JavaScript ist das Feld offen. Runde 3 (13.12.2026): der
   // Knopf klappt auch wieder zu („Extras ausblenden“); zugeklappt nennt er die Zahl der gewählten („Extras anzeigen (2)“).
-  const extrasField = form.querySelector<HTMLElement>('[data-extras-field]')!;
-  const extrasAdd = form.querySelector<HTMLButtonElement>('[data-extras-add]')!;
-  const extrasOpen = () => extrasField.classList.contains('open');
+  // Runde 6 (Marc, 14.12.2026): Auf- und Zuklappen übernimmt dieselbe Mechanik wie die FAQ (details[data-disclosure], global.css
+  // und details-disclosure.ts: Höhe und Deckkraft in beide Richtungen, Richtungswechsel mitten im Gleiten, reduzierte Bewegung).
+  // Hier steht nur die Beschriftung; der Fokus bleibt auf dem Knopf (Disclosure-Muster).
+  const extrasDetails = form.querySelector<HTMLDetailsElement>('details[data-show-extras]')!;
+  const extrasAdd = form.querySelector<HTMLElement>('[data-extras-add]')!;
+  // Ohne interpolate-size (WebKit) bleibt details beim Zuklappen bis zum Ende offen und trägt solange data-closing
+  const extrasOpen = () => extrasDetails.open && !extrasDetails.hasAttribute('data-closing');
   const renderExtrasButton = () => {
     const open = extrasOpen(), count = extraInputs.filter((input) => input.checked).length;
     const icon = document.createElement('span');
     icon.setAttribute('aria-hidden', 'true'); icon.textContent = open ? '−' : '+';
     extrasAdd.replaceChildren(icon, ` ${open ? t('contactform.hideExtras') : count ? t('contactform.showExtras', { n: count }) : t('contactform.addExtras')}`);
-    extrasAdd.setAttribute('aria-expanded', String(open));
   };
-  const setExtrasOpen = (open: boolean, focus = false) => {
-    extrasField.classList.toggle('open', open);
+  const setExtrasOpen = (open: boolean) => {
+    if (extrasDetails.open !== open) extrasDetails.open = open;
     renderExtrasButton();
-    if (open && focus) extraInputs[0]?.focus({ preventScroll: true });
   };
-  form.classList.add('has-extras-toggle'); extrasAdd.hidden = false;
-  extrasAdd.addEventListener('click', () => setExtrasOpen(!extrasOpen(), !extrasOpen()));
+  // Ruhend offen schneidet die Klapp-Fläche nichts ab (Fokusring der letzten Chipreihe, aufsteigender Betrag der
+  // Feedbackschleife); während des Gleitens bleibt das clip aus global.css
+  const extrasPanel = extrasDetails.querySelector<HTMLElement>(':scope > [data-disclosure-panel]')!;
+  const gliding = () => extrasPanel.getAnimations().some((a) => a instanceof CSSTransition && a.transitionProperty === 'height');
+  const settleExtras = () => extrasDetails.classList.toggle('is-settled', extrasOpen() && !gliding());
+  extrasPanel.addEventListener('transitionrun', (e) => { if (e.target === extrasPanel && e.propertyName === 'height') extrasDetails.classList.remove('is-settled'); });
+  for (const type of ['transitionend', 'transitioncancel'] as const) extrasPanel.addEventListener(type, (e) => { if (e.target === extrasPanel && e.propertyName === 'height') settleExtras(); });
+  extrasDetails.addEventListener('toggle', () => { renderExtrasButton(); requestAnimationFrame(() => requestAnimationFrame(settleExtras)); });
+  // der Klick schaltet erst nach allen Listenern um (natives details); die WebKit-Rückfallebene setzt data-closing sofort
+  extrasAdd.addEventListener('click', () => { setTimeout(renderExtrasButton, 0); });
   // Feedbackschleife als Zähler (Runde 3): jeder Klick zählt eine weitere Schleife (+1 … +4), danach wieder aus; das kleine
   // × daneben setzt direkt auf null. Je Schleife PRICE_MODEL.extras.feedback (inquiry.mjs). Gesendet als Extra „feedback“
   // (wie bisher) und als Anzahl im Feld `feedbackschleifen`; ohne JavaScript bleibt es ein einfacher Schalter (eine Schleife).
@@ -423,12 +434,13 @@ if (form) {
     };
     const showTip = (input: HTMLInputElement, ms = 3800) => {
       const text = input.dataset.variable, chip = input.closest('label');
-      if (!text || !chip || !input.checked || !extrasField.classList.contains('open') && form.classList.contains('has-extras-toggle')) return;
+      if (!text || !chip || !input.checked || !extrasOpen()) return;
       if (tipFor && tipFor !== input) tipFor.removeAttribute('aria-describedby');
       tipFor = input;
       tip.textContent = text;
       tip.style.setProperty('--tip-x', '0%');
-      const field = extrasField.getBoundingClientRect(), box = chip.getBoundingClientRect();
+      // Lage relativ zu den ganzen Extras (der Hinweis steht außerhalb der Klapp-Fläche, die beim Gleiten abschneidet)
+      const field = extrasDetails.getBoundingClientRect(), box = chip.getBoundingClientRect();
       const w = tip.offsetWidth, center = box.left + box.width / 2 - field.left;
       const x = Math.min(Math.max(0, center - w / 2), Math.max(0, field.width - w));
       tip.style.setProperty('--tip-x', `${(x / field.width) * 100}%`);
