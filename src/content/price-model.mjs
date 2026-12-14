@@ -37,11 +37,10 @@ export function bookingDay(now = new Date()) {
   return new Date(year,month-1,day);
 }
 
-/** Termine ändern nur das Basis-Paket. Weitere Drohnen und Design haben feste Aufpreise.
- * Ohne Datum gilt der günstigste Termin vor dem Frühbucherrabatt.
+/** Frühbuchung und Mo–Do gelten unabhängig voneinander und ganzjährig.
  * @param {string | null | undefined} iso @param {Date} [today] */
 export function dateTerms(iso, today = bookingDay()) {
-  const unknown = { dated: false, surcharge: 0, discount: 0 };
+  const unknown = { dated: false, discount: 0 };
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return unknown;
   const show = new Date(iso+'T00:00:00Z');
   if (!Number.isFinite(show.getTime()) || show.toISOString().slice(0,10) !== iso) return unknown;
@@ -51,17 +50,16 @@ export function dateTerms(iso, today = bookingDay()) {
   const target = month + early.months;
   const last = new Date(Date.UTC(year,target+1,0)).getUTCDate();
   const cutoff = Date.UTC(year,target,Math.min(day,last));
-  const summer = show.getUTCMonth() >= 3 && show.getUTCMonth() <= 9;
   const weekday = show.getUTCDay() >= 1 && show.getUTCDay() <= 4;
-  const surcharge = iso.endsWith('-12-31') ? data.dates.peak
-    : !summer ? 0 : weekday ? data.dates.weekday : data.dates.peak;
-  return {dated:true, surcharge, discount:show.getTime() >= cutoff ? early.percent : 0};
+  const discount = (show.getTime() >= cutoff ? early.percent : 0)
+    + (weekday ? data.discounts.weekday.percent : 0);
+  return {dated:true, discount};
 }
 
 /** @param {number} drones @param {TierId} [tier] @param {string|null} [date] @param {Date} [today] */
 export function showQuote(drones, tier = 'freie-hand', date = null, today = bookingDay()) {
   const terms = dateTerms(date,today);
-  const list = listPrice(drones,tier) + terms.surcharge;
+  const list = listPrice(drones,tier);
   return {...terms, list, amount: list*(100-terms.discount)/100};
 }
 

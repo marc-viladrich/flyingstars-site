@@ -58,7 +58,7 @@ test('Anfrage übernimmt Drohnenzahl aus einem Paketlink, zeigt den Ab-Preis, al
 
 // Marc, 12.12.2026: Extras nach Aufwand dürfen nicht kostenlos wirken. „*“ am Preis und ein kurzer Hinweis direkt über dem
 // gewählten Chip, der auf 320–390 px im Formular bleibt. Runde 3 (13.12.2026): keine Fußnote mehr unter dem Preis (der Preis
-// bleibt mittig), die Extras stehen in der Hinweiszeile: „… netto zzgl. Anfahrt & Express*“.
+// bleibt mittig), die Extras stehen in der Hinweiszeile: „… netto zzgl. Anfahrt · * Express nach Aufwand“.
 test('Extras nach Aufwand: „*“ am Preis, in der Hinweiszeile, Hinweis über dem Chip; kein seitliches Scrollen auf 320/390 px', async ({ page }) => {
   test.setTimeout(90_000); // drei Breiten, einmal das Ausblenden nach 3,8 s abwarten
   const form = page.locator('#inquiry-form');
@@ -86,7 +86,7 @@ test('Extras nach Aufwand: „*“ am Preis, in der Hinweiszeile, Hinweis über 
     await expect(form.locator('[data-drones-price]')).toHaveText(startingPrice(fromPrice(700) + 900, 'de'));
     await expect(priceBox).toHaveClass(/has-variable/);
     await expect(star).toHaveCSS('opacity', '1');
-    await expect(foot).toHaveText(`${base} & Express*`);
+    await expect(foot).toHaveText(`${base} · * Express nach Aufwand`);
     // der Preis bleibt neben dem Feld mittig (keine Zeile mehr darunter)
     const pb = (await priceBox.boundingBox())!, ib = (await form.getByLabel(drones).boundingBox())!;
     if (width >= 600) expect(Math.abs((pb.y + pb.height / 2) - (ib.y + ib.height / 2)), `${width}: Preis mittig zum Feld`).toBeLessThan(3);
@@ -107,7 +107,7 @@ test('Extras nach Aufwand: „*“ am Preis, in der Hinweiszeile, Hinweis über 
     // Außerhalb Europas dazu: Hinweis wandert, die Fußnote nennt beide
     await chip('international').click();
     await expect(tip).toHaveText(t('contactform.extraTip.international'));
-    await expect(foot).toHaveText(`${base.replace(/ zzgl\. Anfahrt$/, ' zzgl. Anfahrt,')} Express & Ausland*`);
+    await expect(foot).toHaveText(`${base} · * Express & Ausland nach Aufwand`);
     await expect.poll(async () => { const tb = (await tip.boundingBox())!, cb = (await chip('international').boundingBox())!; return tb.y + tb.height <= cb.y + 1 && tb.x < cb.x + cb.width && tb.x + tb.width > cb.x; }).toBe(true);
     await inside();
     await noOverflow(`${width}: Außerhalb-Hinweis offen`);
@@ -115,7 +115,7 @@ test('Extras nach Aufwand: „*“ am Preis, in der Hinweiszeile, Hinweis über 
     await page.keyboard.press('Escape');
     await expect(tip).not.toHaveClass(/is-on/);
     await chip('international').click(); // ab
-    await expect(foot).toHaveText(`${base} & Express*`);
+    await expect(foot).toHaveText(`${base} · * Express nach Aufwand`);
     await chip('international').click(); // wieder an
     await expect(tip).toHaveClass(/is-on/);
     if (width === 320) {
@@ -302,11 +302,13 @@ test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten 
   await expect(price).toHaveText(from(410));
   const discount = form.locator('[data-date-discount]');
   await form.locator('[data-date-open]').uncheck();
-  for (const iso of ['2027-07-10','2027-07-11','2028-01-12']) {
+  for (const iso of ['2027-07-08','2027-07-10','2027-07-11','2028-01-12']) {
     await form.getByLabel(t('contactform.whenShouldItFly')).fill(iso);
     const q = showQuote(410,'freie-hand',iso,new Date('2027-01-11T12:00:00'));
     await expect(price).toHaveText(money(q.amount,'de'));
-    await expect(discount).toHaveText(t(q.discount ? 'contactform.dateDiscount' : 'contactform.earlyHint',{percent:percent(10,'de')}));
+    const key = q.discount === 15 ? 'contactform.dateDiscountBoth' : q.discount === 5 ? 'contactform.dateDiscountWeekday'
+      : q.discount === 10 ? 'contactform.dateDiscount' : 'contactform.earlyHint';
+    await expect(discount).toHaveText(t(key,{percent:percent(q.discount || 10,'de'),early:percent(10,'de'),weekday:percent(5,'de')}));
   }
   await form.locator('[data-date-open]').check();
   await expect(discount).toHaveText(t('contactform.earlyHint',{percent:percent(10,'de')}));
@@ -328,12 +330,22 @@ test('Feedbackschleifen zählen, Extras klappen auf und zu, Design-Mitsprache im
   await form.locator('label:has([name=stufe][value=gemeinsam])').click();
   await expect(price).toHaveText(startingPrice(fromPrice(300, 'gemeinsam'), 'de'));
   // Extras auf und wieder zu
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(form.locator('[data-show-extras]')).not.toHaveAttribute('open', '');
   await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(form.locator('[data-show-extras]')).toHaveAttribute('open', '');
   await expect(toggle).toContainText(t('contactform.hideExtras'));
   const fb = form.locator('label:has([name=extras][value=feedback])'), count = form.locator('.fb-n'), reset = form.locator('.fb-x');
   await expect(reset).toBeHidden();
+  await form.locator('label:has([name=stufe][value=freie-hand])').click();
+  await fb.click(); await fb.click();
+  await form.locator('label:has([name=stufe][value=gemeinsam])').click();
+  await expect(count).toHaveText('+1');
+  await expect(price).toHaveText(startingPrice(fromPrice(300, 'gemeinsam') + 450, 'de'));
+  await form.locator('label:has([name=stufe][value=detail])').click();
+  await expect(form.locator('[name=feedbackschleifen]')).toBeDisabled();
+  await expect(price).toHaveText(startingPrice(fromPrice(300, 'detail'), 'de'));
+  await form.locator('label:has([name=stufe][value=gemeinsam])').click();
+  await expect(count).toHaveText('');
   for (const n of [1, 2, 3]) {
     await fb.click();
     await expect(count).toHaveText(`+${n}`);
@@ -357,7 +369,7 @@ test('Feedbackschleifen zählen, Extras klappen auf und zu, Design-Mitsprache im
   await form.locator('label:has([name=extras][value=film])').click();
   // zuklappen: der Knopf nennt die Zahl der gewählten Extras
   await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(form.locator('[data-show-extras]')).not.toHaveAttribute('open', '');
   await expect(toggle).toContainText(t('contactform.showExtras', { n: 2 }));
   await expect(field.locator('[name=extras][value=film]')).toBeHidden();
   // neu laden: Stufe, Extras und Anzahl bleiben gespeichert

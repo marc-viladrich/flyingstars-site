@@ -521,13 +521,12 @@
   "min": 100,
   "max": 1500,
   "start": 200,
-  "dates": {
-   "weekday": 400,
-   "peak": 800
-  },
   "early": {
    "percent": 10,
    "months": 6
+  },
+  "weekday": {
+   "percent": 5
   },
   "packageDrones": {
    "SPARK": 100,

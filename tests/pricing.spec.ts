@@ -18,14 +18,20 @@ test('Preisaufbau, drei Designpakete und nur ein Frühbuchungsrabatt', async ({p
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toContainText(t('preise.heroKicker'));
   const facts = page.locator('[data-price-formula] .fact-value');
-  await expect(facts).toHaveCount(5);
+  await expect(facts).toHaveCount(4);
+  await expect(page.locator('[data-price-formula] a[href="#zusaetze"]')).toBeVisible();
+  await expect(facts.nth(1)).toContainText('+79');
+  await expect(facts.nth(2)).toContainText('3 Pakete');
   await expect(facts.first()).toHaveText(money(PRICE_MODEL.base.price,'de'));
-  await expect(facts.last()).toContainText(/10\s*%/);
+  await expect(facts.last()).toContainText(/−10\s*%/);
   await expect(page.locator('.px-table, .px-opt')).toHaveCount(0);
   for(const [i,tier] of PRICE_MODEL.tiers.entries()) {
     const card = await selectTier(page,i);
     await expect(card).toBeVisible();
     await expect(card).toContainText(t('preise.tier.'+tier.id+'.name'));
+    await expect(card.locator('.tier-topics dd')).toHaveCount(3);
+    await expect(card.locator('.tier-topics dd').first()).toHaveCSS('font-size','16px');
+    await expect(card.locator('.tier-numbers b').last()).toHaveText(tier.feedbackLoops);
     await expect(card.locator('.tier-actions a')).toHaveAttribute('href',new RegExp('stufe='+tier.id));
   }
 });

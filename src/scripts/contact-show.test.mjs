@@ -10,7 +10,7 @@ import { ORB_SHAPES, orbView } from './orb-shapes.js';
 import { getPackageDetails } from '../content/package-details.ts';
 import { createTranslator } from '../i18n/ui.mjs';
 import { EXTRA_IDS, EXTRA_AMOUNTS, FEEDBACK_MAX, INDOOR_FROM, INQUIRY_LIMITS, LARGE_LEAD_DRONES, VARIABLE_EXTRAS, inquiryEstimate, inquiryHref, parseInquiry } from '../content/inquiry.mjs';
-import { normalizeShowState, patchFromParams, emptyShowState } from './show-state.mjs';
+import { applyShowPatch, normalizeShowState, patchFromParams, emptyShowState } from './show-state.mjs';
 import { confirmationMail } from '../server/contact-mails.mjs';
 import { PRICE_MODEL } from '../content/price-model.mjs';
 import { teamMail, isLargeLead } from '../server/contact-mails.mjs';
@@ -59,7 +59,7 @@ test('Ab-Preis wächst mit der Drohnenzahl, ab 100, ohne Obergrenze (Großanfrag
 
 test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Untergrenze', () => {
   assert.deepEqual(EXTRA_AMOUNTS, { film: SHOW_EXTRAS.film.price.amount, schweiz: SHOW_EXTRAS.schweiz.price.amount, feedback: PRICE_MODEL.extras.feedback, behoerden: PRICE_MODEL.extras.grundstueck.price, kontrollzone: PRICE_MODEL.extras.luftfahrt.price });
-  const plain = { dated: false, surcharge: 0, discount: 0, tier: 'freie-hand', feedback: 0 };
+  const plain = { dated: false, discount: 0, tier: 'freie-hand', feedback: 0 };
   assert.deepEqual(inquiryEstimate(200), { ...plain, amount: fromPrice(200), list: listPrice(200), priced: [], variable: [] });
   assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { ...plain, amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, list: listPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
   assert.equal(inquiryEstimate(300, ['schweiz', 'feedback', 'behoerden', 'kontrollzone']).amount, fromPrice(300) + 1900 + PRICE_MODEL.extras.feedback + PRICE_MODEL.extras.grundstueck.price + PRICE_MODEL.extras.luftfahrt.price);
@@ -82,10 +82,10 @@ test('Extras nach Aufwand (Marc, 12.12.2026 / Runde 3): „*“ am Preis, in der
   assert.match(script, /contactform\.priceNoteOne/);
   assert.match(script, /contactform\.priceNoteTwo/);
   const de = createTranslator('de'), note = de('showconfigurator.priceNote');
-  assert.equal(note, 'abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt');
-  assert.equal(de('contactform.priceNoteOne', { note, a: de('contactform.noteExtra.express') }) + '*', 'abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt & Express*');
-  assert.equal(de('contactform.priceNoteOne', { note, a: de('contactform.noteExtra.international') }) + '*', 'abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt & Ausland*');
-  assert.equal(de('contactform.priceNoteTwo', { note, a: de('contactform.noteExtra.express'), b: de('contactform.noteExtra.international') }) + '*', 'abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt, Express & Ausland*');
+  assert.equal(note, 'netto zzgl. Anfahrt');
+  assert.equal(de('contactform.priceNoteOne', { a: 'Express' }), 'Express nach Aufwand');
+  assert.equal(de('contactform.priceNoteTwo', { a: 'Express', b: 'Ausland' }), 'Express & Ausland nach Aufwand');
+  assert.match(script, /priceNoteEl\.append\(' · ', star, .*text\)/);
   for (const locale of ['de', 'en', 'nl']) {
     const t = createTranslator(locale);
     for (const id of VARIABLE_EXTRAS) assert.ok(t(`contactform.extraTip.${id}`).length > 10, `${locale} ${id}`);
@@ -167,12 +167,13 @@ test('Hinweise am Feld: unter 100 angehoben, kurz und in allen Sprachen', () => 
   assert.equal(createTranslator('de')('contactform.dronesQuestion'), 'Wie viele Drohnen möchtet ihr?');
 });
 
-test('Preiskalender zeigt den Betrag aus dem Formular und den einzigen Rabatt', () => {
+test('Kalender zeigt den Formularpreis und die Rabatte ohne Buchstabencodes', () => {
   const calendar = source('./date-calendar.ts'), contact = source('./contact.ts');
   assert.match(contact, /dateCalendar\(date, locale, .+quoteFor\(day\)/);
   assert.match(calendar, /money\(amount, locale\)/);
   assert.match(calendar, /quote\(cell.dataset.iso\)/);
-  assert.doesNotMatch(calendar, /discountsFor|discountWinter|discountWeekday/);
+  assert.doesNotMatch(calendar, /discountsFor|discountWinter|dataset.rate|fromCharCode/);
+  assert.match(calendar, /cell.dataset.discount/);
   for (const locale of ['de','en','nl']) for (const key of ['earlyHint','dateDiscount','priceBadge']) {
     const value = createTranslator(locale)('contactform.'+key,{percent:'10 %'});
     assert.match(value, /10 %/); assert.doesNotMatch(value, /15 %|\{/);
@@ -257,6 +258,35 @@ test('Feedbackschleifen 0…4: je PRICE_MODEL.extras.feedback, ohne Anzahl zähl
   }
   assert.equal(inquiryEstimate(200, ['feedback']).amount, fromPrice(200) + each, 'alte Links: extras=feedback = eine Schleife');
   assert.equal(inquiryEstimate(200, [], { feedbackCount: 9 }).feedback, 0, 'ungültige Anzahl zählt nicht');
+});
+
+test('Bereits enthaltene Genehmigungen bleiben kostenfrei, die zusätzlich gewählte Runde bleibt separat', () => {
+  for (const tier of ['gemeinsam','detail']) {
+    const estimate = inquiryEstimate(100,['behoerden','kontrollzone'],{tier,feedbackCount:1});
+    assert.deepEqual(estimate.priced,['feedback']);
+    assert.equal(estimate.amount,fromPrice(100,tier)+450);
+  }
+});
+
+test('Paketwechsel verrechnet nur neu enthaltene Runden und bestellt nie ungefragt weitere', () => {
+  for (const [tier, included] of [['freie-hand',2],['gemeinsam',3],['detail',4]]) {
+    for (const n of [0,1,2,3,4]) {
+      const initial = { ...emptyShowState(), feedbackCount:n };
+      const next = applyShowPatch(initial,{tier});
+      const billed = Math.max(0, n + 2 - included);
+      assert.equal(next.feedbackCount,billed);
+      assert.equal(inquiryEstimate(100,[],next).amount,fromPrice(100,tier)+450*billed);
+      const back = applyShowPatch(next,{tier:'freie-hand'});
+      assert.equal(back.feedbackCount,billed);
+      assert.equal(applyShowPatch(normalizeShowState(back),{tier}).feedbackCount,billed);
+      assert.equal(applyShowPatch(next,{feedbackCount:1}).feedbackCount,1);
+    }
+  }
+  const picked = {...emptyShowState(),feedbackCount:2};
+  const upgraded = applyShowPatch(picked,patchFromParams('stufe=gemeinsam',picked));
+  assert.equal(upgraded.feedbackCount,1);
+  assert.equal(applyShowPatch(upgraded,{tier:'detail'}).feedbackCount,0);
+  assert.equal(applyShowPatch(picked,patchFromParams('stufe=detail&extras=feedback',picked)).feedbackCount,1);
 });
 
 test('show-state: Nur gewählte Termine erhalten, alte Schalter und automatische Termine verwerfen', () => {

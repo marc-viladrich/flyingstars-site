@@ -66,7 +66,9 @@ function money(float $amount, string $locale): string
 {
     $fmt = data()['money'][$locale] ?? [];
     $group = abs($amount) >= ($fmt['groupFrom'] ?? 1000) ? ($fmt['group'] ?? '.') : '';
-    $number = number_format($amount, (int) $amount == $amount ? 0 : 1, $locale === 'en' ? '.' : ',', $group);
+    $cents = (int) round($amount * 100);
+    $digits = $cents % 10 ? 2 : ($cents % 100 ? 1 : 0);
+    $number = number_format($amount, $digits, $locale === 'en' ? '.' : ',', $group);
     return $locale === 'de' ? "$number €" : ($locale === 'en' ? "€$number" : "€ $number");
 }
 
@@ -78,13 +80,12 @@ function from_price(int $drones, string $tier = 'freie-hand', string $date = '',
     $list = $p['base'] + ($n - $p['baseDrones']) * $p['perDrone'] + ($p['tiers'][$tier] ?? 0);
     $show = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
     if (!$show || $show->format('Y-m-d') !== $date || $date < $today) return $list;
-    $month = (int) $show->format('n');
-    if ($show->format('m-d') === '12-31') $list += $p['dates']['peak'];
-    elseif ($month >= 4 && $month <= 10) $list += $p['dates'][(int) $show->format('N') <= 4 ? 'weekday' : 'peak'];
     $base = new \DateTimeImmutable($today);
     $target = $base->modify('first day of this month')->modify('+' . $p['early']['months'] . ' months');
     $cutoff = $target->format('Y-m-') . sprintf('%02d', min((int) $base->format('j'), (int) $target->format('t')));
-    return $date >= $cutoff ? $list * (100 - $p['early']['percent']) / 100 : $list;
+    $discount = ($date >= $cutoff ? $p['early']['percent'] : 0)
+        + ((int) $show->format('N') <= 4 ? $p['weekday']['percent'] : 0);
+    return $list * (100 - $discount) / 100;
 }
 
 /** dronesForPackage(name) für alte Paket-Links, sonst der Startwert des Formulars (Platzhalter 200). */

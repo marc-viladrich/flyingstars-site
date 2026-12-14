@@ -351,7 +351,7 @@ test('Preismodell 2027: Start bei 200 Drohnen mit Ab-Preis und Hinweis, ohne Sho
   await page.goto(`${CFG}#konfigurator`);
   await showsDrones(page, DRONES_START);
   await expect(price(page)).toHaveText('ab 15.000 €');
-  await expect(page.locator('#cfg-meta')).toHaveText('abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt');
+  await expect(page.locator('#cfg-meta')).toHaveText('netto zzgl. Anfahrt');
   await expect(slider(page)).toHaveAttribute('aria-valuemin', '100');
   await expect(slider(page)).toHaveAttribute('aria-valuemax', '1200');
   await expect(slider(page)).toHaveAttribute('aria-valuetext', `200 Drohnen, ${fromText(200)}`);

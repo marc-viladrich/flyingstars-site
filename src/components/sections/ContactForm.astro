@@ -102,6 +102,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
           <div aria-labelledby="tier-label" class="chips tier-chips" role="radiogroup">
             {tiers.map((x) => <label style={`--c:rgb(${x.color})`}><input name="stufe" type="radio" value={x.id} checked={x.id === 'freie-hand'} /><span>{x.name} <small>{x.extra}</small></span></label>)}
           </div>
+          <span class="hint" data-feedback-included aria-live="polite"></span>
         </div>
         {/* Extras direkt unter der Drohnenzahl, eingeklappt hinter einem Knopf; offen, wenn die Preisseite welche vorbelegt hat.
              Extras mit festem Betrag (show-extras.json, price-model.json) rechnet contact.ts in den Ab-Preis ein.

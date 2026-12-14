@@ -909,11 +909,6 @@
     "en": "By submitting, you agree that we may use your details to handle your enquiry. Read more in our",
     "nl": "We gebruiken jullie gegevens om de aanvraag te behandelen. Lees meer in onze"
   },
-  "contactform.calLegend": {
-    "de": "Preis netto",
-    "en": "Net price",
-    "nl": "Nettoprijs"
-  },
   "contactform.chooseDate": {
     "de": "Datum wählen",
     "en": "Choose a date",
@@ -1045,14 +1040,14 @@
     "nl": "−{percent} Vroegboekkorting"
   },
   "contactform.priceNoteOne": {
-    "de": "{note} & {a}",
-    "en": "{note} & {a}",
-    "nl": "{note} & {a}"
+    "de": "{a} nach Aufwand",
+    "en": "{a} quoted separately",
+    "nl": "{a} op aanvraag"
   },
   "contactform.priceNoteTwo": {
-    "de": "{note}, {a} & {b}",
-    "en": "{note}, {a} & {b}",
-    "nl": "{note}, {a} & {b}"
+    "de": "{a} & {b} nach Aufwand",
+    "en": "{a} & {b} quoted separately",
+    "nl": "{a} en {b} op aanvraag"
   },
   "contactform.privacyConsent": {
     "de": "Mit dem Absenden dieses Formulars stimme ich der [Datenschutzerklärung] von FlyingStars zu.",
@@ -3470,19 +3465,19 @@
     "nl": "Het pakket omvat {n} drones, ons ontwerp, de showlogistiek, vergunningen, een veiligheidsplan, aansprakelijkheidsverzekering en muziek."
   },
   "preise.formula.discount.label": {
-    "de": "Preis nach Datum und Vorlauf",
-    "en": "Date and booking time",
-    "nl": "Datum en boekingstermijn"
+    "de": "Frühbuchungsrabatt",
+    "en": "Early booking discount",
+    "nl": "Vroegboekkorting"
   },
   "preise.formula.discount.text": {
-    "de": "Shows in der Hochsaison sind teurer, außerhalb günstiger. Bucht ihr mindestens {months} Monate im Voraus, erhaltet ihr {percent} Rabatt.",
-    "en": "Shows cost more in peak season and less outside it. Book at least {months} months in advance for a {percent} discount.",
-    "nl": "In het hoogseizoen zijn shows duurder, daarbuiten voordeliger. Boek minstens {months} maanden van tevoren en ontvang {percent} korting."
+    "de": "Bucht ihr mindestens {months} Monate im Voraus, erhaltet ihr {percent} Rabatt.",
+    "en": "Book at least {months} months in advance for a {percent} discount.",
+    "nl": "Boek minstens {months} maanden van tevoren en ontvang {percent} korting."
   },
   "preise.formula.discount.value": {
-    "de": "{percent} Rabatt",
-    "en": "{percent} off",
-    "nl": "{percent} korting"
+    "de": "−{percent}",
+    "en": "−{percent}",
+    "nl": "−{percent}"
   },
   "preise.formula.drone.label": {
     "de": "je weitere Drohne · netto",
@@ -3495,14 +3490,14 @@
     "nl": "Breid jullie formatie uit tot wel {max} drones. Meer lichtpunten betekenen meer details, grotere figuren en 3D in plaats van 2D."
   },
   "preise.formula.tier.label": {
-    "de": "Design-Mitsprache · netto",
-    "en": "Design involvement · excl. VAT",
-    "nl": "Ontwerpinspraak · excl. btw"
+    "de": "Design-Mitsprache",
+    "en": "Design involvement",
+    "nl": "Ontwerpinspraak"
   },
   "preise.formula.tier.text": {
-    "de": "Lasst uns „Freie Hand“ bei der Entwicklung, schaut „Gemeinsam“ mit drauf oder seid „Bis ins Detail“ involviert. Ihr entscheidet!",
-    "en": "Give us a “Free Hand”, review the design “Together” or help shape “Every Detail”. You decide!",
-    "nl": "Geef ons de “Vrije hand”, kijk “Samen” met ons mee of denk “Tot in detail” mee. Jullie kiezen!"
+    "de": "Ihr entscheidet, wie eng ihr die Show mitgestaltet. Lasst uns freie Hand, plant mit uns gemeinsam oder stimmt jedes Detail ab.",
+    "en": "Choose how involved you want to be, from Free Hand to Every Detail.",
+    "nl": "Bepaal zelf hoeveel je meedenkt, van Vrije hand tot In detail."
   },
   "preise.formula.tier.value": {
     "de": "{n} Pakete",
@@ -3515,9 +3510,9 @@
     "nl": "Upgrades"
   },
   "preise.formula.upgrades.text": {
-    "de": "Express-Planung in unter 14 Tagen, Veranstaltungen im Ausland oder professionelle Aufnahmen eures Flugs. Alles ist möglich.",
-    "en": "Express planning in under 14 days, events abroad or professional footage of your flight. All are possible.",
-    "nl": "Spoedplanning in minder dan 14 dagen, evenementen in het buitenland of professionele opnames van jullie vlucht. Alles is mogelijk."
+    "de": "Ihr braucht eine Express-Planung, eine Show im Ausland oder Aufnahmen vom Flug?",
+    "en": "Need a fast turnaround, a show abroad or footage of the flight?",
+    "nl": "Snel een show nodig, een optreden in het buitenland of opnames van de vlucht?"
   },
   "preise.formula.upgrades.value": {
     "de": "Individuell",
@@ -3864,41 +3859,6 @@
     "en": "Upgrades: {list}",
     "nl": "Upgrades: {list}"
   },
-  "preise.tier.detail.1": {
-    "de": "Kreativ-Workshop",
-    "en": "Creative workshop",
-    "nl": "Creatieve workshop"
-  },
-  "preise.tier.detail.2": {
-    "de": "Freigabe jeder Szene durch mehrere Beteiligte",
-    "en": "Every scene approved by several stakeholders",
-    "nl": "Goedkeuring van elke scène door meerdere betrokkenen"
-  },
-  "preise.tier.detail.3": {
-    "de": "3D-Animationen und Storytelling",
-    "en": "3D animations and storytelling",
-    "nl": "3D-animaties en storytelling"
-  },
-  "preise.tier.detail.4": {
-    "de": "Rohanimation in Weiß zur Freigabe",
-    "en": "Raw animation in white for approval",
-    "nl": "Ruwe animatie in wit ter goedkeuring"
-  },
-  "preise.tier.detail.5": {
-    "de": "Vor-Ort-Termin auf Wunsch",
-    "en": "On-site meeting on request",
-    "nl": "Afspraak ter plaatse op verzoek"
-  },
-  "preise.tier.detail.6": {
-    "de": "Feste Ansprechperson, Timecode-Sync vor Ort möglich",
-    "en": "Dedicated contact person, on-site timecode sync possible",
-    "nl": "Vaste contactpersoon, timecodesync ter plaatse mogelijk"
-  },
-  "preise.tier.detail.7": {
-    "de": "4+ Feedbackschleifen",
-    "en": "4+ feedback rounds",
-    "nl": "4+ feedbackrondes"
-  },
   "preise.tier.detail.badge": {
     "de": "Marken & Agenturen",
     "en": "Brands & agencies",
@@ -3915,9 +3875,9 @@
     "nl": "Tot in detail"
   },
   "preise.tier.detail.plus": {
-    "de": "Alles aus Gemeinsam, plus:",
-    "en": "Everything in Together, plus:",
-    "nl": "Alles uit Samen, plus:"
+    "de": "Alle Leistungen aus „Gemeinsam“ sind dabei.",
+    "en": "Includes everything in Together.",
+    "nl": "Inclusief alles uit Samen."
   },
   "preise.tier.detail.tag": {
     "de": "Für Kampagnen und große Bühnen: jedes Motiv, jeder Schritt mit euch abgestimmt.",
@@ -3928,36 +3888,6 @@
     "de": "Mit {name} anfragen",
     "en": "Enquire with {name}",
     "nl": "Aanvragen met {name}"
-  },
-  "preise.tier.freie-hand.1": {
-    "de": "Briefing-Call, wir gestalten",
-    "en": "Briefing call, we design",
-    "nl": "Briefingcall, wij ontwerpen"
-  },
-  "preise.tier.freie-hand.2": {
-    "de": "Eigene Elemente einbringen",
-    "en": "Bring in your own elements",
-    "nl": "Eigen elementen inbrengen"
-  },
-  "preise.tier.freie-hand.3": {
-    "de": "Motivvorschau und Reihenfolge als PDF",
-    "en": "Motif preview and running order as a PDF",
-    "nl": "Motiefpreview en volgorde als pdf"
-  },
-  "preise.tier.freie-hand.4": {
-    "de": "Musik nach euren Wünschen als Untermalung, nicht taktgenau",
-    "en": "Music of your choice as a backdrop, not synced to the beat",
-    "nl": "Muziek naar jullie wens als achtergrond, niet op de maat"
-  },
-  "preise.tier.freie-hand.5": {
-    "de": "Feedback zu den Motiven & der Reihenfolge",
-    "en": "Feedback on the motifs & running order",
-    "nl": "Feedback op de motieven & de volgorde"
-  },
-  "preise.tier.freie-hand.6": {
-    "de": "Feinschliff-Feedback zur fertigen Show-Animation",
-    "en": "Fine-tuning feedback on the finished show animation",
-    "nl": "Feedback voor de laatste details van de afgeronde showanimatie"
   },
   "preise.tier.freie-hand.badge": {
     "de": "Inklusive",
@@ -3979,36 +3909,6 @@
     "en": "You give us the occasion, logo and mood. We design, you approve.",
     "nl": "Jullie geven ons de aanleiding, het logo en de sfeer. Wij ontwerpen, jullie keuren goed."
   },
-  "preise.tier.gemeinsam.1": {
-    "de": "Komplett individuelle Show",
-    "en": "Fully bespoke show",
-    "nl": "Volledig individuele show"
-  },
-  "preise.tier.gemeinsam.2": {
-    "de": "Storyboard-Abstimmung im Kreativ-Call",
-    "en": "Storyboard agreed in a creative call",
-    "nl": "Storyboard afgestemd in een creatieve call"
-  },
-  "preise.tier.gemeinsam.3": {
-    "de": "Musiksynchron zu eurer Wunschmusik",
-    "en": "Synchronised to your chosen music",
-    "nl": "Synchroon op jullie favoriete muziek"
-  },
-  "preise.tier.gemeinsam.4": {
-    "de": "Hilfe bei der Genehmigung fürs Grundstück",
-    "en": "Help with the landowner permit",
-    "nl": "Hulp bij de toestemming voor het terrein"
-  },
-  "preise.tier.gemeinsam.5": {
-    "de": "Komplexe Genehmigungen in der Luftfahrt",
-    "en": "Complex aviation permits",
-    "nl": "Complexe luchtvaartvergunningen"
-  },
-  "preise.tier.gemeinsam.6": {
-    "de": "3 Feedbackschleifen, eine davon zur Musik",
-    "en": "3 feedback rounds, one of them on the music",
-    "nl": "3 feedbackrondes, waarvan één over de muziek"
-  },
   "preise.tier.gemeinsam.badge": {
     "de": "Beliebt",
     "en": "Popular",
@@ -4025,9 +3925,9 @@
     "nl": "Samen"
   },
   "preise.tier.gemeinsam.plus": {
-    "de": "Alles aus Freie Hand, plus:",
-    "en": "Everything in Free Hand, plus:",
-    "nl": "Alles uit Vrije hand, plus:"
+    "de": "Alle Leistungen aus „Freie Hand“ sind dabei.",
+    "en": "Includes everything in Free Hand.",
+    "nl": "Inclusief alles uit Vrije hand."
   },
   "preise.tier.gemeinsam.tag": {
     "de": "Für Firmen- und Stadtevents: Wir entwickeln die Show mit euch zusammen.",
@@ -6940,9 +6840,9 @@
     "nl": "Vorig beeld"
   },
   "showconfigurator.priceNote": {
-    "de": "abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt",
-    "en": "depends on lead time and show date · excl. VAT, plus travel",
-    "nl": "afhankelijk van voorbereidingstijd en showdatum · excl. btw, plus reiskosten"
+    "de": "netto zzgl. Anfahrt",
+    "en": "excl. VAT, plus travel",
+    "nl": "excl. btw, plus reiskosten"
   },
   "showconfigurator.printLettering": {
     "de": "Druckschrift",
@@ -7373,5 +7273,100 @@
     "de": "Bucht ihr mindestens sechs Monate im Voraus, erhaltet ihr {percent} Frühbuchungsrabatt.",
     "en": "Book at least six months ahead for a {percent} early booking discount.",
     "nl": "Boek minstens zes maanden van tevoren voor {percent} vroegboekkorting."
+  },
+  "preise.tier.rounds": {
+    "de": "Feedbackschleifen inkl.",
+    "en": "Feedback rounds included",
+    "nl": "Feedbackrondes inbegrepen"
+  },
+  "preise.tier.direction": {
+    "de": "Gestaltung",
+    "en": "Design",
+    "nl": "Ontwerp"
+  },
+  "preise.tier.production": {
+    "de": "Umsetzung",
+    "en": "Production",
+    "nl": "Uitvoering"
+  },
+  "preise.tier.review": {
+    "de": "Abstimmung",
+    "en": "Review",
+    "nl": "Afstemming"
+  },
+  "preise.tier.freie-hand.direction": {
+    "de": "Ihr bringt eure Ideen und Motive ins Briefing ein. Wir entwerfen die Show.",
+    "en": "Bring your ideas and motifs to the briefing. We design the show.",
+    "nl": "Jullie delen je ideeën en motieven tijdens de briefing. Wij ontwerpen de show."
+  },
+  "preise.tier.freie-hand.production": {
+    "de": "Ihr bekommt die Motive in Reihenfolge als PDF. Eure Musik begleitet die Show ohne feste Taktsynchronisation.",
+    "en": "See the running order and motifs in a PDF. Your music accompanies the show without beat synchronisation.",
+    "nl": "Je krijgt de motieven in volgorde als pdf. Je muziek begeleidt de show zonder synchronisatie op de maat."
+  },
+  "preise.tier.freie-hand.review": {
+    "de": "Zuerst besprecht ihr Motive und Reihenfolge mit uns. Dann gebt ihr der fertigen Animation den Feinschliff.",
+    "en": "First, review the motifs and running order. Then fine-tune the finished animation.",
+    "nl": "Eerst bespreken we de motieven en volgorde. Daarna geven jullie feedback op de afgewerkte animatie."
+  },
+  "preise.tier.gemeinsam.direction": {
+    "de": "Im Kreativgespräch entwickeln wir mit euch das Storyboard für eure individuelle Show.",
+    "en": "We develop the storyboard for your bespoke show together in a creative call.",
+    "nl": "In een creatief gesprek werken we samen het storyboard voor jullie show op maat uit."
+  },
+  "preise.tier.gemeinsam.production": {
+    "de": "Wir stimmen den Flug auf eure Musik ab und helfen bei der Grundstücksfreigabe und komplexen Luftfahrtgenehmigungen.",
+    "en": "We synchronise the flight to your music and help with landowner consent and complex aviation permits.",
+    "nl": "We stemmen de vlucht af op jullie muziek en helpen met toestemming van de grondeigenaar en complexe luchtvaartvergunningen."
+  },
+  "preise.tier.gemeinsam.review": {
+    "de": "Ihr stimmt die einzelnen Motive und die Animation mit uns ab. Eine Runde ist der Musik gewidmet.",
+    "en": "Review the motifs and animation with us. One round is dedicated to music.",
+    "nl": "We stemmen de motieven en animatie met jullie af. Eén ronde is voor de muziek."
+  },
+  "preise.tier.detail.direction": {
+    "de": "Im Kreativ-Workshop planen wir Szene für Szene mit euch, von der Geschichte bis zur 3D-Animation.",
+    "en": "We plan your story and 3D animation scene by scene in a creative workshop.",
+    "nl": "In een creatieve workshop plannen we samen elke scène, van het verhaal tot de 3D-animatie."
+  },
+  "preise.tier.detail.production": {
+    "de": "Eine feste Ansprechperson begleitet euch. Auf Wunsch planen wir einen Vor-Ort-Termin und synchronisieren per Timecode.",
+    "en": "You have a dedicated contact. On request we arrange a site visit and synchronise using timecode.",
+    "nl": "Je krijgt een vast aanspreekpunt. Op verzoek plannen we een locatiebezoek en synchroniseren we met tijdcode."
+  },
+  "preise.tier.detail.review": {
+    "de": "Ihr seht eine erste Animation in Weiß. Mehrere Beteiligte können jede Szene einzeln freigeben.",
+    "en": "Review a first animation in white. Multiple stakeholders can approve each scene individually.",
+    "nl": "Jullie zien een eerste animatie in het wit. Meerdere betrokkenen kunnen elke scène afzonderlijk goedkeuren."
+  },
+  "contactform.priceBadgeWeekday": {
+    "de": "−{percent} Mo–Do",
+    "en": "−{percent} Mon–Thu",
+    "nl": "−{percent} ma–do"
+  },
+  "contactform.priceBadgeBoth": {
+    "de": "−{percent} Frühbucher & Mo–Do",
+    "en": "−{percent} Early booking & Mon–Thu",
+    "nl": "−{percent} Vroegboek & ma–do"
+  },
+  "contactform.dateDiscountWeekday": {
+    "de": "{percent} Rabatt für einen Termin von Montag bis Donnerstag sind eingerechnet.",
+    "en": "Includes {percent} off for a Monday to Thursday date.",
+    "nl": "Inclusief {percent} korting voor een datum van maandag tot en met donderdag."
+  },
+  "contactform.dateDiscountBoth": {
+    "de": "{early} Frühbucherrabatt und {weekday} für Montag bis Donnerstag sind eingerechnet.",
+    "en": "Includes {early} for early booking and {weekday} for Monday to Thursday.",
+    "nl": "Inclusief {early} vroegboekkorting en {weekday} voor maandag t/m donderdag."
+  },
+  "contactform.feedbackIncluded": {
+    "de": "{n} Feedbackschleifen inklusive",
+    "en": "{n} feedback rounds included",
+    "nl": "{n} feedbackrondes inbegrepen"
+  },
+  "contactform.includedExtra": {
+    "de": "{name} inklusive",
+    "en": "{name} included",
+    "nl": "{name} inbegrepen"
   }
 }

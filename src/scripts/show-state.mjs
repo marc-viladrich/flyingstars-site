@@ -10,7 +10,7 @@
 // Ältere Teile der Seite sprechen noch `flyingstars:drones-change` {drones, source}: jede Änderung der Drohnenzahl hier
 // sendet es weiter, und eine Drohnenzahl, die nur dieses Ereignis sendet (Konfigurator), landet im Zustand. Kappt der
 // Konfigurator eine Großshow (2.500) auf seinen Regler (1.200), bleibt die größere Zahl im Zustand.
-import { DRONES_MIN, DRONES_MAX, DRONES_START, TIER_IDS, clampDrones } from '../content/price-model.mjs';
+import { DRONES_MIN, DRONES_MAX, DRONES_START, TIER_IDS, clampDrones, tierOf } from '../content/price-model.mjs';
 import { EXTRA_IDS, FEEDBACK_MAX } from '../content/inquiry.mjs';
 
 export const SHOW_STATE_KEY = 'flyingstars.showState.v1';
@@ -19,7 +19,7 @@ export { FEEDBACK_MAX };
 /** @typedef {import('../content/price-model.mjs').TierId} TierId */
 /**
  * @typedef {{ drones: number | null, tier: TierId | null,
- *   date: string | null, extras: string[], feedbackCount: number }} ShowState
+ *   date: string | null, extras: string[], feedbackCount: number, feedbackBasis?: TierId }} ShowState
  */
 
 /** @returns {ShowState} */
@@ -49,6 +49,9 @@ export function normalizeShowState(input = {}) {
   out.extras = Array.isArray(input.extras) ? [...new Set(input.extras.filter((id) => typeof id === 'string' && id !== 'feedback' && EXTRA_IDS.includes(id)))] : [];
   const count = Math.round(Number(input.feedbackCount));
   out.feedbackCount = Number.isFinite(count) ? Math.min(FEEDBACK_MAX, Math.max(0, count)) : 0;
+  if (out.feedbackCount && TIER_IDS.includes(/** @type {TierId} */ (input.feedbackBasis))) {
+    out.feedbackBasis = /** @type {TierId} */ (input.feedbackBasis);
+  }
   return out;
 }
 
@@ -68,9 +71,28 @@ export function patchFromParams(search, current = emptyShowState()) {
   if (params.has('extras')) {
     const ids = (params.get('extras') ?? '').split(',').filter((id) => EXTRA_IDS.includes(id));
     patch.extras = ids.filter((id) => id !== 'feedback');
-    if (ids.includes('feedback')) patch.feedbackCount = Math.max(1, current.feedbackCount);
+    if (ids.includes('feedback')) patch.feedbackCount = Math.max(1, applyShowPatch(current, patch).feedbackCount);
   }
   return patch;
+}
+
+/** @param {TierId | null} tier */
+const included = tier => Number.parseInt(tierOf(tier ?? 'freie-hand').feedbackLoops, 10);
+
+/** Nur neue Inklusivrunden abziehen. Beim Zurückwechseln keine Extras bestellen
+ * und beim erneuten Vergleichen dieselbe Runde kein zweites Mal abziehen.
+ * @param {ShowState} previous @param {Partial<ShowState>} patch */
+export function applyShowPatch(previous, patch) {
+  const next = normalizeShowState({ ...previous, ...patch });
+  if (patch.feedbackCount !== undefined) delete next.feedbackBasis;
+  else if (next.tier !== previous.tier && previous.feedbackCount) {
+    const basis = previous.feedbackBasis ?? previous.tier;
+    const gain = included(next.tier) - included(basis);
+    next.feedbackCount = Math.max(0, previous.feedbackCount - Math.max(0, gain));
+    if (gain < 0 && basis) next.feedbackBasis = basis;
+    else delete next.feedbackBasis;
+  }
+  return next;
 }
 
 // ---------- Laufzeit (nur im Browser) ----------
@@ -109,7 +131,7 @@ export function loadShowState() {
   clearLegacy();
   const stored = read();
   const fromUrl = patchFromParams(location.search, stored);
-  memory = normalizeShowState({ ...stored, ...fromUrl });
+  memory = applyShowPatch(stored, fromUrl);
   save(memory);
   return copy(memory);
 }
@@ -122,8 +144,7 @@ export function loadShowState() {
  */
 export function updateShowState(patch, source = 'unknown', { emitDrones = true } = {}) {
   const prev = loadShowState();
-  const merged = { ...prev, ...patch };
-  const state = normalizeShowState(merged);
+  const state = applyShowPatch(prev, patch);
   memory = state;
   save(state);
   if (browser) {

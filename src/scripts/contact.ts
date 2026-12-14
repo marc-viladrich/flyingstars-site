@@ -1,7 +1,7 @@
 import { revealPanel } from './ui-motion';
 import { logoInquiryReady, getLogoInquiry } from './logo-inquiry.mjs';
 import { logoInquiryForm } from './logo-inquiry-form';
-import {parseInquiry,inquiryEstimate,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS} from '../content/inquiry.mjs';
+import {parseInquiry,inquiryEstimate,includedExtra,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
@@ -9,7 +9,7 @@ import { localizedHref, localeFromPath, formatNumber, localeFormat } from '../i1
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
 import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, PRICE_MODEL, bookingDay, dateTerms, dronesForPackage } from '../content/price-model.mjs';
 import { loadShowState, updateShowState, clearShowState, type ShowState } from './show-state.mjs';
-import { percent } from '../content/offer-core.mjs';
+import { discountBadge, discountHint } from './discount-label';
 import { startingPrice, money } from '../lib/price.mjs';
 import { counter } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
@@ -118,8 +118,12 @@ if (form) {
     el.addEventListener('animationend', done, { once: true });
     window.setTimeout(done, 1400);
   };
-  const surcharge = (id: string) => PRICE_MODEL.tiers.find((x) => x.id === id)?.surcharge ?? 0;
-  const pctText = (n: number) => percent(n, locale).replace(' ', ' '); // „10 %“ bricht nie um
+  const extraCost = (id: string, tier: string) => includedExtra(id, tier) ? 0 : (EXTRA_AMOUNTS as Record<string, number>)[id] ?? 0;
+  const tierCost = (tier: string, rounds: number) => {
+    const design = PRICE_MODEL.tiers.find((x) => x.id === tier)?.surcharge ?? 0;
+    return extraInputs.reduce((sum, input) => input.checked && input.value !== 'feedback'
+      ? sum + extraCost(input.value, tier) : sum, design + rounds * EXTRA_AMOUNTS.feedback);
+  };
   // Zwischenwerte des Zähllaufs auf volle 50 € wie im Konfigurator, der Endwert genau (Extras wie 490 € sind keine 50er).
   // Ohne Termin „ab …“, mit Termin der genaue Betrag.
   let target = 0, exact = false;
@@ -140,7 +144,7 @@ if (form) {
   };
   // Extras nach Aufwand (Marc, 12.12.2026: „unmissverständlich sichtbar, dass das nicht kostenlos ist“): „*“ am Preis, beim
   // Zuschalten ein kurzes Leuchten (nur mit Bewegung, CSS). Welche es sind, sagt die Hinweiszeile unter dem Feld (Runde 3:
-  // „… netto zzgl. Anfahrt & Express*“), damit der Preis neben dem Feld mittig bleibt.
+  // „… netto zzgl. Anfahrt · * Express nach Aufwand“), damit der Preis neben dem Feld mittig bleibt.
   const NOTE_EXTRA: Record<string, string> = { express: t('contactform.noteExtra.express'), international: t('contactform.noteExtra.international') };
   let variableCount = 0, variablePulse = 0;
   const syncVariable = (variable: string[]) => {
@@ -150,10 +154,11 @@ if (form) {
     if (priceNoteEl) {
       const base = t('showconfigurator.priceNote');
       const names = VARIABLE_EXTRAS.filter((id) => variable.includes(id)).map((id) => NOTE_EXTRA[id] ?? id);
-      const text = names.length === 0 ? base : names.length === 1 ? t('contactform.priceNoteOne', { note: base, a: names[0] }) : t('contactform.priceNoteTwo', { note: base, a: names[0], b: names[1] });
+      const text = names.length < 2 ? t('contactform.priceNoteOne', { a: names[0] ?? '' }) : t('contactform.priceNoteTwo', { a: names[0], b: names[1] });
       const star = document.createElement('span');
       star.className = 'note-star'; star.setAttribute('aria-hidden', 'true'); star.textContent = '*';
-      priceNoteEl.replaceChildren(text, ...(on ? [star] : []));
+      priceNoteEl.replaceChildren(base);
+      if (on) priceNoteEl.append(' · ', star, '\u00a0' + text);
     }
     if (grew) {
       priceBox.classList.remove('is-variable-on'); void priceBox.offsetWidth; priceBox.classList.add('is-variable-on');
@@ -167,9 +172,7 @@ if (form) {
     dealEl.hidden = pct === 0;
     priceBox.classList.toggle('has-deal', pct > 0);
     priceBox.classList.toggle('is-capped', pct > 0);
-    if (pct > 0) {
-      badgeEl.textContent = t('contactform.priceBadge', { percent: pctText(pct) });
-    }
+    if (pct > 0) badgeEl.textContent = discountBadge(pct, locale);
     if (pct !== shownDiscount && pct > 0) {
       priceBox.classList.remove('is-cheer'); void priceBox.offsetWidth; priceBox.classList.add('is-cheer');
       clearTimeout(cheer); cheer = window.setTimeout(() => priceBox.classList.remove('is-cheer'), 1200);
@@ -242,20 +245,35 @@ if (form) {
   dronesInput.addEventListener('change', () => { commit(); shareDrones(); });
   // Design-Mitsprache (Runde 3): wie die Chips der Paketwahl, Aufpreis im Preis
   let lastTier = 'freie-hand';
-  const applyTier = (id: string | null) => { for (const input of tierInputs) input.checked = input.value === (id ?? 'freie-hand'); lastTier = selectedTier(); };
+  const includedHint = form.querySelector<HTMLElement>('[data-feedback-included]');
+  const applyTier = (id: string | null) => {
+    for (const input of tierInputs) input.checked = input.value === (id ?? 'freie-hand');
+    lastTier = selectedTier();
+    const tier = PRICE_MODEL.tiers.find((x) => x.id === lastTier);
+    for (const input of extraInputs) {
+      if (input.value !== 'behoerden' && input.value !== 'kontrollzone') continue;
+      const label = input.nextElementSibling;
+      const name = input.dataset.short ?? '';
+      if (label) label.textContent = includedExtra(input.value, lastTier) ? t('contactform.includedExtra', { name }) : name;
+    }
+    if (tier && includedHint) includedHint.textContent = t('contactform.feedbackIncluded', { n: tier.feedbackLoops });
+  };
   applyTier(prefill.stufe ?? initial.tier);
   tierInputs.forEach((input) => input.addEventListener('change', () => {
     const next = selectedTier();
-    floatDelta(input.closest('label'), surcharge(next) - surcharge(lastTier)); lastTier = next;
-    syncPrice(); updateShowState({ tier: next as ShowState['tier'] }, 'form');
+    const state = updateShowState({ tier: next as ShowState['tier'] }, 'form');
+    const change = tierCost(next, state.feedbackCount) - tierCost(lastTier, feedbackCount);
+    floatDelta(input.closest('label'), change);
+    applyTier(state.tier);
+    takeExtras(state);
+    syncPrice();
   }));
 
   const discountLine = form.querySelector<HTMLElement>('[data-date-discount]');
   const syncDiscount = () => {
     if (!discountLine) return;
     const { discount } = dateTerms(date && !date.disabled ? date.value : null);
-    discountLine.textContent = t(discount ? 'contactform.dateDiscount' : 'contactform.earlyHint',
-      { percent: pctText(PRICE_MODEL.discounts.early.percent) });
+    discountLine.textContent = discountHint(discount, locale);
   };
   const takeDate = (state: ShowState) => {
     if (!date || dateOpen?.checked) return;
@@ -380,7 +398,7 @@ if (form) {
     if (picked.join() !== loadShowState().extras.join()) updateShowState({ extras: picked }, 'form');
   };
   extraInputs.forEach((input) => input.addEventListener('change', () => {
-    const amount = input.value === 'feedback' ? 0 : (EXTRA_AMOUNTS as Record<string, number>)[input.value] ?? 0;
+    const amount = input.value === 'feedback' ? 0 : extraCost(input.value, selectedTier());
     floatDelta(input.closest('label'), input.checked ? amount : -amount);
     syncPrice(); shareExtras(); renderExtrasButton();
   }));
@@ -509,7 +527,7 @@ if (form) {
         if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
         logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note('');
         // Auswahl ist verschickt: der gemeinsame Zustand (Paketwahl, Konfigurator, gespeicherte Angaben) beginnt leer
-        clearShowState('form'); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
+        clearShowState('form'); applyTier(null); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
         // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte
         // Conversion-Meldung noch auf dieser Seite laufen. Runde 5 (Marc, 03.12.2026: Danke-Zeichen und volles Formular
         // zugleich ist uneindeutig): bis dahin steht nur die Bestätigung mit „Gleich geht es weiter“ und einem Link.

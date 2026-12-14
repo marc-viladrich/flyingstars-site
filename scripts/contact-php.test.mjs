@@ -194,7 +194,7 @@ test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl ab 100 (ohne Obergr
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: [[50], [1200], [2500], [99999]] })), [fromPrice(100), fromPrice(1200), fromPrice(2500), fromPrice(99999)]);
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'package_drones', args: [['SPARK'], ['HORIZON'], ['ODYSSEY'], ['offen'], ['']] })), [PACKAGE_DRONES.SPARK, PACKAGE_DRONES.HORIZON, PACKAGE_DRONES.ODYSSEY, DRONES_START, DRONES_START]);
   assert.equal(fromPrice(200), 15000);
-  const days = ['2027-01-02','2027-04-01','2027-06-12','2027-06-13','2027-10-25','2027-11-01','2027-12-31','2027-02-29'];
+  const days = ['2026-12-31','2027-01-02','2027-04-01','2027-06-12','2027-06-13','2027-10-25','2027-11-01','2027-12-31','2027-02-29'];
   for (const tier of TIER_IDS) {
     const php = JSON.parse(run({op:'map',fn:'from_price',args:days.map(day=>[101,tier,day,'2026-12-13'])}));
     assert.deepEqual(php,days.map(day=>showQuote(101,tier,day,new Date(2026,11,13)).amount));
@@ -284,7 +284,7 @@ test('Formate ohne intl: Datum, Eingang, Geld', { skip }, () => {
   // Feedback-Dokument K21 (12.12.2026): Deutsch mit Punkt auch vierstellig; PHP-Mail und Seite (price-core money) schreiben gleich.
   assert.equal(call('money', 7900, 'de'), '7.900 €');
   assert.equal(call('money', 15900, 'de'), '15.900 €');
-  for (const locale of ['de', 'en', 'nl']) for (const amount of [900, 1900, 7900, 9999, 10000, 18700, 1015900]) assert.equal(call('money', amount, locale), jsMoney(amount, locale), `${locale} ${amount}`);
+  for (const locale of ['de', 'en', 'nl']) for (const amount of [900, 6102.15, 6461.1, 1900, 7900, 9999, 10000, 18700, 1015900]) assert.equal(call('money', amount, locale), jsMoney(amount, locale), `${locale} ${amount}`);
   assert.equal(call('team_subject', 'Hochzeit', '2027-01-05'), 'Neue Anfrage · Hochzeit · 5. Januar 2027');
 });
 

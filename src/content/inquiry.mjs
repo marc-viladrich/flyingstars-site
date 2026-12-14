@@ -34,12 +34,18 @@ export const INDOOR_FROM=SHOW_EXTRAS.indoor.price.amount;
 export const tierOrDefault=id=>TIER_IDS.includes(/** @type {any} */(id))?/** @type {import('./price-model.mjs').TierId} */(id):'freie-hand';
 /** Anzahl Feedbackschleifen: ganze Zahl 0…FEEDBACK_MAX, sonst 0. @param {unknown} value */
 export const feedbackCountOf=value=>{const n=Number(value);return Number.isInteger(n)&&n>=0&&n<=FEEDBACK_MAX?n:0;};
+/** Genehmigungen bleiben als Anforderung in der Anfrage, auch wenn sie nichts zusätzlich kosten.
+ * @param {string} extra @param {unknown} tier */
+export function includedExtra(extra,tier) {
+ const rule = extra==='behoerden' ? PRICE_MODEL.extras.grundstueck : extra==='kontrollzone' ? PRICE_MODEL.extras.luftfahrt : null;
+ return !!rule && TIER_IDS.indexOf(tierOrDefault(tier)) >= TIER_IDS.indexOf(tierOrDefault(rule.includedFrom));
+}
 /** Nur der Showpreis einschließlich Design ist rabattfähig. Extras bleiben separat.
  * @param {number} drones @param {string[]} [extras] @param {{tier?:string,date?:string|null,today?:Date,feedbackCount?:number}} [options] */
 export function inquiryEstimate(drones,extras=[],{tier,date,today,feedbackCount}={}){
  const id=tierOrDefault(tier), quote=showQuote(drones,id,date,today);
  const feedback=feedbackCount===undefined?(extras.includes('feedback')?1:0):feedbackCountOf(feedbackCount);
- const priced=extras.filter(id=>id!=='feedback'&&(Object.hasOwn(EXTRA_AMOUNTS,id)||id==='indoor'));
+ const priced=extras.filter(x=>x!=='feedback'&&!includedExtra(x,id)&&(Object.hasOwn(EXTRA_AMOUNTS,x)||x==='indoor'));
  if(feedback)priced.push('feedback');
  const add=priced.reduce((total,x)=>total+(x==='feedback'?feedback*EXTRA_AMOUNTS.feedback:EXTRA_AMOUNTS[x]??0),0);
  const floor=sum=>priced.includes('indoor')?Math.max(sum,INDOOR_FROM):sum;

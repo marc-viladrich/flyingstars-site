@@ -49,6 +49,9 @@
     "early": {
       "percent": 10,
       "months": 6
+    },
+    "weekday": {
+      "percent": 5
     }
   },
   "extras": {
@@ -61,9 +64,5 @@
       "price": 1490,
       "includedFrom": "gemeinsam"
     }
-  },
-  "dates": {
-    "weekday": 400,
-    "peak": 800
   }
 }

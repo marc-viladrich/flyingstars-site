@@ -27,14 +27,15 @@ test('Günstigster Termin vor Frühbuchung, jede weitere Drohne und Design linea
   assert.equal(fromPrice(200),15000);
 });
 
-test('Drei Terminpreise und nur der Frühbucherrabatt, ab sechs Kalendermonaten', () => {
+test('Ganzjährig gleicher Preis, Mo–Do 5 %, ab sechs Kalendermonaten weitere 10 %', () => {
   assert.equal(bookingDay(new Date('2027-01-31T23:30:00Z')).getDate(),1);
   assert.equal(bookingDay(new Date('2027-05-01T22:30:00Z')).getDate(),2);
   const today = new Date(2026,11,13);
-  for(const [date, list, discount] of [
-    ['2027-01-03',7100,0],['2026-12-31',7900,0],['2027-03-31',7100,0],
-    ['2027-04-01',7500,0],['2027-04-02',7900,0],['2027-06-12',7900,0],
-    ['2027-06-13',7900,10],['2027-06-14',7500,10],['2027-11-01',7100,10],['2027-12-31',7900,10]
+  const list = 7100;
+  for(const [date,discount] of [
+    ['2027-01-03',0],['2026-12-31',5],['2027-03-31',5],
+    ['2027-04-01',5],['2027-04-02',0],['2027-06-12',0],
+    ['2027-06-13',10],['2027-06-14',15],['2027-11-01',15],['2027-12-31',10]
   ]) {
     const result = showQuote(100,'freie-hand', date,today);
     assert.equal(result.list,list,date);
@@ -43,9 +44,9 @@ test('Drei Terminpreise und nur der Frühbucherrabatt, ab sechs Kalendermonaten'
     assert.equal(result.dated,true);
   }
   for(const invalid of ['','2027-02-29','2026-12-12','2027-04-31','2027-1-01']) assert.equal(dateTerms(invalid,today).dated,false);
-  assert.equal(dateTerms('2028-02-29',new Date(2027,7,31)).discount,10);
-  assert.equal(dateTerms('2028-02-28',new Date(2027,7,31)).discount,0);
-  assert.equal(showQuote(101,'freie-hand','2027-11-01',today).amount,6461.1);
+  assert.equal(dateTerms('2028-02-29',new Date(2027,7,31)).discount,15);
+  assert.equal(dateTerms('2028-02-28',new Date(2027,7,31)).discount,5);
+  assert.equal(showQuote(101,'freie-hand','2027-11-01',today).amount,6102.15);
 });
 
 test('Drohnenzahl: Bereich, Schritt und alte Paket-Links', () => {

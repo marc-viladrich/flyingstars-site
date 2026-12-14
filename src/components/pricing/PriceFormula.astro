@@ -13,23 +13,27 @@ const items = [
   { label: t('preise.formula.base.label'), value: money(base.price, locale), text: t('preise.formula.base.text', { n: base.drones }) },
   { label: t('preise.formula.drone.label'), value: `+${money(perDrone, locale)}`, text: t('preise.formula.drone.text', { max: formatNumber(DRONES_MAX, localeFormat(locale)) }) },
   { label: t('preise.formula.tier.label'), value: t('preise.formula.tier.value', { n: tiers.length }), text: t('preise.formula.tier.text') },
-  { label: t('preise.formula.upgrades.label'), value: t('preise.formula.upgrades.value'), text: t('preise.formula.upgrades.text') },
   { label: t('preise.formula.discount.label'), value: t('preise.formula.discount.value', { percent: pct }), text: t('preise.formula.discount.text', { months: early.months, percent: pct }) },
 ];
 ---
 <div class="pf" id="beispielpreise" data-price-formula>
   <FactList variant="metrics" items={items} label={t('preise.formulaKicker')} />
+  <p class="pf-upgrade">{t('preise.formula.upgrades.text')} <a class="link" href="#zusaetze">{t('preise.upgradeShow')} <span aria-hidden="true">↓</span></a></p>
 </div>
 
 <style>
   .pf :global(.cell .v) { font-size: clamp(1.875rem, 3.2vw, 3rem); line-height: 1.05; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
   .pf :global(.cell) { gap: var(--space-3-5); }
-  @media (--nav-expanded) {
-    .pf :global(.sheet) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .pf :global(.cell) { grid-column: span 2; }
-    .pf :global(.cell:nth-last-child(-n+2)) { grid-column: span 3; }
+  .pf :global(.cell p), .pf-upgrade { font-size: var(--text-base); }
+  .pf :global(.cell:last-child .v) { color: var(--accent); }
+  .pf-upgrade { margin: var(--space-5) 0 0; color: var(--muted); }
+  .pf-upgrade .link { margin-inline-start: var(--space-1); white-space: nowrap; color: var(--head); }
+  @media (--grid-expanded) {
+    .pf :global(.sheet) { grid-template-rows: auto auto 1fr; }
+    .pf :global(.cell) { grid-row: span 3; grid-template-rows: subgrid; }
   }
-  @media (--nav-collapsed) {
-    .pf :global(.cell:last-child) { grid-column: 1 / -1; }
+  @media (--grid-stacked) and (min-width: 40.0625em) {
+    .pf :global(.sheet) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pf :global(.cell:nth-child(even)) { border-left: 1px solid var(--line); padding-left: var(--space-5); }
   }
 </style>

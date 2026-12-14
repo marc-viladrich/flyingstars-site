@@ -1,4 +1,5 @@
 import { money } from '../src/lib/price-core.mjs';
+import { percent } from '../src/content/offer-core.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { createTranslator } from '../src/i18n/ui.mjs';
 import { showQuote, DRONES_START } from '../src/content/price-model.mjs';
@@ -12,9 +13,9 @@ test.beforeEach(({ page }) => mockTurnstile(page));
 const more = (page: Page) => page.locator('#inquiry-form [data-step1-more]');
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test.describe('Kalender: Terminpreise', () => {
-  test('Legende, Frühbuchungsgrenze und Silvester auf allen Geräten', async ({ page }) => {
-    // fester „heute“: Montag, 11.01.2027 → Frühbucher ab Sonntag, 11.07.2027
+test.describe('Kalender: Rabattstufen', () => {
+  test('Tönung je Rabatt, Legende, genaue Preise im Namen, kein Silvester-Sonderfall', async ({ page }) => {
+    // fester „heute“: Montag, 11.01.2027 → Frühbucher ab Sonntag, 11.07.2027; Mo–Do −5 %, zusammen −15 %
     const now = new Date('2027-01-11T10:00:00');
     await page.clock.setFixedTime(now);
     await page.goto('/kontakt/');
@@ -23,26 +24,39 @@ test.describe('Kalender: Terminpreise', () => {
     await expect(dialog).toBeVisible();
     const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
     const day = (iso: string) => dialog.locator(`td[data-iso="${iso}"]`);
+    const badge = (discount: number) => t(discount === 10 ? 'contactform.priceBadge' : discount === 5 ? 'contactform.priceBadgeWeekday' : 'contactform.priceBadgeBoth', { percent: percent(discount, 'de').replace(' ', '\u00a0') });
     await expect(day('2027-01-05')).toHaveAttribute('aria-disabled','true');
-    await expect(day('2027-01-05')).not.toHaveAttribute('data-rate',/./);
-    for (const month of [1,5,7,12]) {
+    await expect(day('2027-01-05')).not.toHaveAttribute('data-discount',/./);
+    // erwartete Stufen: Di/Do 5, Sa 0, Fr vor der Grenze 0, So ab Grenze 10, Mo ab Grenze 15, Silvester (Fr) 10 wie jeder Freitag
+    const expected: Record<string, number> = { '2027-01-12': 5, '2027-01-14': 5, '2027-01-16': 0, '2027-07-09': 0, '2027-07-11': 10, '2027-07-12': 15, '2027-12-30': 15, '2027-12-31': 10 };
+    for (const month of [1,7,12]) {
       const current = Number((await dialog.locator('[data-iso]').first().getAttribute('data-iso'))!.slice(5,7));
       for(let m=current;m<month;m++) await next.click();
-      for (const d of month === 12 ? [30,31] : month === 7 ? [9,10,11,12] : [12,14,16,19,25,26]) {
-        const iso = '2027-'+String(month).padStart(2,'0')+'-'+d;
-        const rate = await day(iso).getAttribute('data-rate');
+      await expect(dialog.locator('sup')).toHaveCount(0); // keine A/B-Marken mehr
+      await expect(dialog.locator('[data-rate]')).toHaveCount(0);
+      for (const [iso, discount] of Object.entries(expected).filter(([iso]) => Number(iso.slice(5,7)) === month)) {
         const q = showQuote(DRONES_START,'freie-hand',iso,now);
+        expect(q.discount).toBe(discount);
         await expect(day(iso)).toHaveAccessibleName(new RegExp(money(q.amount,'de')));
-        await expect(dialog.locator('.cal-key[data-rate="'+rate+'"]')).toContainText(money(q.amount,'de'));
-        expect((await day(iso).getAttribute('title'))?.includes('Frühbucher')).toBe(q.discount>0);
+        await expect(day(iso)).toHaveAttribute('title', new RegExp(money(q.amount,'de')));
+        if (discount) {
+          await expect(day(iso)).toHaveAttribute('data-discount', String(discount));
+          expect(await day(iso).getAttribute('title')).toContain(badge(discount));
+          await expect(dialog.locator(`.cal-key[data-discount="${discount}"]`)).toHaveText(badge(discount));
+        } else await expect(day(iso)).not.toHaveAttribute('data-discount',/./);
       }
       expect(await noSideScroll(page)).toBe(true);
     }
-    const tint = await day('2027-12-30').locator('.cal-day').evaluate(el=>getComputedStyle(el).backgroundColor);
+    // stärkere Rabatte, kräftigere Tönung
+    const bg = (iso: string) => day(iso).locator('.cal-day').evaluate(el=>getComputedStyle(el).backgroundColor);
+    const alpha = (c: string) => Number(c.match(/[\d.]+(?=\))/)?.[0] ?? 0);
+    const [t10, t15] = [alpha(await bg('2027-12-31')), alpha(await bg('2027-12-30'))];
+    expect(t15).toBeGreaterThan(t10);
+    const tint = await bg('2027-12-30');
     await day('2027-12-30').click();
     await page.getByLabel(t('contactform.whenShouldItFly')).click();
     await expect(day('2027-12-30')).toHaveAttribute('aria-selected', 'true');
-    const selected = await day('2027-12-30').locator('.cal-day').evaluate((el) => getComputedStyle(el).backgroundColor);
+    const selected = await bg('2027-12-30');
     expect(selected).not.toBe(tint);
     expect(selected).not.toMatch(/rgba/); // deckend, nicht getönt
   });
