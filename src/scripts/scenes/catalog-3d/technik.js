@@ -1,3 +1,4 @@
+import { GEARS, GEAR_SPEED, gearOutline, gearPhases } from '../gear-train.js';
 // 3D-Fassungen der Technik- und Fahrzeugmotive (Runde 7, docs/katalog-3d.md): kleiner Roboter, Zahnräder,
 // Drehzahlmesser, Sportwagen, Hubschrauber. Gleiche Methode wie die Figuren: Maße aus der Katalogformation, Skelett statt
 // Punktwolke, ein Teil tut, was das Ding tut (Räder, Rotor, Nadel, Zahnräder), der ganze Körper schwenkt. Fahrzeuge sind
@@ -94,23 +95,7 @@ export const roboter = body(function* (n) {
 // Drei Zahnräder, die ineinandergreifen (Zähnezahl im Verhältnis der Radien, sie drehen sich passend gegeneinander):
 // das große oben rechts wie im Katalog, darunter ein mittleres, links ein kleines. Jedes Rad ist eine Scheibe mit
 // Stärke: Zahnkontur vorn und hinten, Kanten an den Zahnköpfen, Nabe als Achse, die zum Publikum heraussteht.
-const GEARS = [
-  { c: [0.36, 0.2], pitch: 0.53, teeth: 10, w: 1, tag: 'gear0' },
-  { c: [-0.29, -0.5], pitch: 0.37, teeth: 7, w: -10 / 7, tag: 'gear1' },
-  { c: [-0.93, -0.06], pitch: 0.27, teeth: 5, w: 10 / 5, tag: 'gear2' },
-];
-const GEAR_W = 0.32; // Winkelgeschwindigkeit des großen Rads (rad/s)
-function gearOutline({ c, pitch, teeth }, phase, k = 6) {
-  const tip = pitch + 0.07, root = pitch - 0.07, pts = [];
-  for (let i = 0; i < teeth; i++) {
-    const a = phase + (i / teeth) * TAU, d = TAU / teeth;
-    // Zahn: Fuß, Flanke hinauf, Kopf, Flanke hinab (leicht trapezförmig)
-    const prof = [[0, root], [0.12, root], [0.22, tip], [0.48, tip], [0.58, root]];
-    for (const [u, r] of prof) pts.push([c[0] + Math.cos(a + u * d) * r, c[1] + Math.sin(a + u * d) * r]);
-    for (let m = 1; m < k / 2; m++) { const u = 0.58 + (0.42 * m) / (k / 2); pts.push([c[0] + Math.cos(a + u * d) * root, c[1] + Math.sin(a + u * d) * root]); }
-  }
-  return pts;
-}
+const PHASES = gearPhases();
 // Runde 9: 3D zeigt zwei flache Räder mit Nabenring, die sich drehen; 3D+ das dritte Rad, Stärke (glatte Rückseite),
 // Speichenkranz und herausstehende Achsen, dazu Glanz, der um die Zähne läuft.
 export const zahnraeder = body(function* (n, stufe) {
@@ -118,13 +103,10 @@ export const zahnraeder = body(function* (n, stufe) {
   const parts = [];
   GEARS.forEach((g, gi) => {
     if (gi === 2 && !rich) return;
-    // Phasen so, dass Zahn in Lücke greift (am Berührpunkt der Teilkreise)
-    const dir = gi === 0 ? 0 : Math.atan2(GEARS[gi - 1].c[1] - g.c[1], GEARS[gi - 1].c[0] - g.c[0]);
-    const phase = gi === 0 ? 0.15 : dir + Math.PI / g.teeth - 0.35 * (TAU / g.teeth);
-    const poly = gearOutline(g, phase);
+    const phase = PHASES[gi];
     // Stärke ohne doppelte Zahnkontur: vorn die Zähne, hinten nur ein glatter Kreis am Zahnfuß. So liest sich die Scheibe
     // im Schwenk als Körper und nicht als zweite Ebene (Kanten an jedem Zahnkopf machten die Zähne unscharf).
-    const lines = [outline(poly, thick)];
+    const lines = [gearOutline(g, phase, thick)];
     if (thick) {
       lines.push(circle([g.c[0], g.c[1], -thick], g.pitch - 0.07, 48));
     }
@@ -133,7 +115,7 @@ export const zahnraeder = body(function* (n, stufe) {
       lines.push(circle([g.c[0], g.c[1], thick], g.pitch * 0.66, 40));
       for (let k = 0; k < (gi ? 4 : 5); k++) { const a = phase + (k / (gi ? 4 : 5)) * TAU + 0.2; lines.push({ pts: [[g.c[0] + Math.cos(a) * g.pitch * 0.3, g.c[1] + Math.sin(a) * g.pitch * 0.3, thick], [g.c[0] + Math.cos(a) * g.pitch * 0.64, g.c[1] + Math.sin(a) * g.pitch * 0.64, thick]] }); }
     }
-    parts.push(curves(g.tag, lines, { w: 1 }));
+    parts.push(curves(`gear${gi}`, lines, { w: 1 }));
     // Nabe: Ring vorn, die Achse steht als zweiter Ring zum Publikum heraus
     const hub = g.pitch * 0.24;
     parts.push(curves(`hub${gi}`, [circle([g.c[0], g.c[1], thick + 0.01], hub, 22), ...(rich ? [circle([g.c[0], g.c[1], thick + 0.15], hub, 22)] : [])], { w: 1 }));
@@ -143,7 +125,7 @@ export const zahnraeder = body(function* (n, stufe) {
   const pts = colour(shape, { gear0: hue[0], gear1: hue[1], gear2: hue[2], hub0: GOLD, hub1: GOLD, hub2: ORANGE }, WARM);
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j], gi = +tag.slice(-1), g = GEARS[gi];
-    roll(o, -GEAR_W * g.w * t, g.c[0], g.c[1]);
+    roll(o, GEAR_SPEED * g.w * t, g.c[0], g.c[1]);
     if (!rich) { turn(o, t, -0.36, 0.32, 14, -0.1, 0); return; }
     o[3] = tag.startsWith('hub') ? breathe(t, 3, gi * 0.6) : glint(Math.atan2(b[1] - g.c[1], b[0] - g.c[0]), t, 4.5, 0.3, -Math.PI, Math.PI);
     turn(o, t, -0.36, 0.42, 14, -0.1, 0);

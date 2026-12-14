@@ -151,7 +151,11 @@ export async function prepareScene(version, n) {
   return async () => {
     const cap = SCENE_MAX.get(name);
     const buildN = cap ? Math.min(n, cap) : n;
-    const scene = await builder(buildN, caption, name === "maskStory" && slice ? { ...version, omitDevil: true } : version, compute);
+    // Die gewählte Showgröße steuert die Detailstufe. Nur die Anzahl
+    // leuchtender Punkte wird auf das lesbare Budget der Figur begrenzt.
+    const options = { ...version, detailDrones: n };
+    if (name === "maskStory" && slice) options.omitDevil = true;
+    const scene = await builder(buildN, caption, options, compute);
     const rawBeats = slice ? scene.beats.slice(slice[0], slice[1]) : scene.beats;
     if (slice?.[2]) rawBeats[0] = { ...rawBeats[0], caption: slice[2]() }; // Bildunterschrift in der Seitensprache (23.11.: war fest Deutsch)
     if (buildN === n) return { ...scene, beats: rawBeats };

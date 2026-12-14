@@ -1,5 +1,5 @@
 import { t as message } from '../../../i18n/ui.mjs';
-// Der Satellit (Runde 11, große Motive, Anlass Marketing, ab 700 Drohnen). Kandidat FSK-025 der Motiv-Shortlist
+// Der Satellit (Runde 11, große Motive, Anlass Marketing, ab 400 Drohnen). Kandidat FSK-025 der Motiv-Shortlist
 // (freelance/clients/flyingstars/25-motiv-shortlist-2026-11-20), Referenz „Satellite unfolding solar panels · 700“.
 // Gebaut wie die 3D-Fahrzeuge (catalog-3d/technik.js): ein mechanischer Körper aus wenigen klaren Teilen, nur Kanten und
 // Linien, keine Füllung. Lesbar an drei Zeichen: der Rumpf als Kasten (zwölf Kanten, Folie in Gold), zwei lange
@@ -10,10 +10,10 @@ import { t as message } from '../../../i18n/ui.mjs';
 // Klappen. Mehr Drohnen kaufen längere Flügel (vier statt drei Segmente), Speisehorn mit Streben, Düse und eine zweite
 // Antenne, im 3D+ dazu Breitenkreise auf der Erde.
 //
-//   satellite3d (3D, ab 700): der Satellit fliegt eingeklappt ein, klappt beide Flügel aus und schwenkt; die Flügel
+//   satellite3d (3D, ab 400): der Satellit fliegt eingeklappt ein, klappt beide Flügel aus und schwenkt; die Flügel
 //     drehen sich zur Sonne (Drehung um ihre Längsachse, das Raster verkürzt sich sichtbar), Sonnenglanz läuft über die
 //     Zellen, die Positionslampe blinkt.
-//   satelliteStory (3D+, ab 700): vier Akte über der Erdkrümmung. Er steht eingeklappt im Orbit, erst klappt der linke
+//   satelliteStory (3D+, ab 400): vier Akte über der Erdkrümmung. Er steht eingeklappt im Orbit, erst klappt der linke
 //     Flügel aus, dann der rechte, dann sendet die Antenne einen Lichtimpuls: drei Ringe lösen sich nacheinander aus der
 //     Schüssel, fliegen weiter werdend zur Erde und liegen dort als Ausleuchtungszone (Footprint), die nachglüht.
 // Steigerung von Rakete und Mondlandung (in der Motivliste direkt dahinter): die Teile heißen wie in der Mondlandung
@@ -37,7 +37,7 @@ const ring = (c, r, e1, e2, k = 48) => ({ pts: Array.from({ length: k }, (_, i) 
 // ---------------------------------------------------------------------------------------------------------------------
 // Bauplan (Körperrahmen: x zu den Flügeln, y oben, z zum Publikum; Rumpfmitte im Ursprung)
 // ---------------------------------------------------------------------------------------------------------------------
-/** Detailstufe nach Drohnen: 0 bis 799, 1 bis 899, 2 ab 900. */
+/** Detailstufe nach Drohnen: ab 800 Speisehorn, ab 900 vier Paneele und zweite Schüssel. */
 export const satLevel = (n) => (n >= 900 ? 2 : n >= 800 ? 1 : 0);
 const HX = 0.18, HY = 0.21, HZ = 0.17; // halbe Kantenlängen des Rumpfs
 const X0 = HX + 0.15; // inneres Scharnier jedes Flügels (am Ende des Auslegers)
@@ -67,8 +67,8 @@ function satParts(lv) {
   parts.push(curves('foil', face, { w: 0.8 }));
   // Ausleger und Joch: vom Rumpf zum inneren Scharnier, ein Dreieck (mechanisch, nicht bloß eine Stange)
   for (const s of [1, -1]) parts.push(curves(s > 0 ? 'yokeR' : 'yokeL', [[[s * HX, 0, 0], [s * X0, SH * 0.32, 0]], [[s * HX, 0, 0], [s * X0, -SH * 0.32, 0]]], { w: 0.9 }));
-  // Flügel: Segmentrahmen und Zellenraster (eine Senkrechte, drei bis vier Waagerechte je Segment)
-  const rows = lv >= 1 ? 4 : 3;
+  // Flügel: Segmentrahmen und Zellenraster (eine Senkrechte, drei Waagerechte je Segment)
+  const rows = 3; // Raum für Speisehorn und viertes Paneel im selben Budget
   for (const s of [1, -1]) {
     const frame = [], grid = [];
     for (let i = 0; i < K; i++) {
@@ -218,16 +218,16 @@ function starField(count, avoid) {
   return out;
 }
 
-export function storyModel(n) {
-  const lv = satLevel(n), ST = Math.round(n * 0.035);
+export function storyModel(n, detailDrones = n) {
+  const lv = satLevel(detailDrones), ST = Math.round(n * 0.035);
   const earth = assemble(earthParts(lv), Math.round(n * (lv >= 1 ? 0.24 : 0.21)));
   const sat = satModel(n - earth.pts.length - ST, lv);
   return { lv, sat, earth, ST };
 }
 
 export const builders = {
-  satellite3d: (n, caption) => {
-    const m = satModel(n), col = m.pts.map((p, j) => satColour(m.tags[j], p));
+  satellite3d: (n, caption, { detailDrones = n } = {}) => {
+    const m = satModel(n, satLevel(detailDrones)), col = m.pts.map((p, j) => satColour(m.tags[j], p));
     const at = (t) => m.pts.map((_, j) => [...pose3d(m, j, t, [0, 0, 0]), ...col[j]]);
     // Bildausschnitt: alle Lagen (eingeklappt, offen, gedreht), damit nichts aus dem Bild schwenkt
     const fitPts = [0, 4.5, 7, 9.5, 12, 13].flatMap((t) => at(t)).filter((_, i) => i % 3 === 0);
@@ -238,8 +238,8 @@ export const builders = {
     } }] };
   },
 
-  satelliteStory: (n) => {
-    const { lv, sat: m, earth, ST } = storyModel(n), B = m.pts.length;
+  satelliteStory: (n, caption, { detailDrones = n } = {}) => {
+    const { lv, sat: m, earth, ST } = storyModel(n, detailDrones), B = m.pts.length;
     const PU = m.pts.map((_, j) => PULSE(m.tags[j]));
     // Drohnenreihenfolge: Satellit ohne Impulsringe | Impulsringe | Erde | Sterne (Teile wie in der Mondlandung)
     const body = m.pts.map((_, j) => j).filter((j) => PU[j] < 0), ring = m.pts.map((_, j) => j).filter((j) => PU[j] >= 0);

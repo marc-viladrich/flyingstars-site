@@ -200,18 +200,24 @@ export const zuckerstange = body(function* (n, stufe) {
 
 // ---------------------------------------------------------------- Glocke ----------
 // Zwei Glocken unter einer Schleife wie im Katalog, jede ein Rotationskörper mit Klöppel, nach außen geneigt; die
-// Schlaufen der Schleife stehen schräg in die Tiefe. Die Glocken schwingen gegeneinander um den Knoten, die Klöppel
-// weiter als sie; beim Ausschlag blitzt der Rand.
+// Schlaufen der Schleife stehen schräg in die Tiefe. Die Glocken schwingen
+// um den Knoten, jeder Klöppel hängt innen am eigenen Bügel.
 const KNOT = [0, 0.3];
-const BELLS = [[-1, -0.3, -0.16, 0.14], [1, 0.3, -0.2, -0.14]]; // Seite, Mitte x, Mitte y, z
+const BELLS = [[-1, -0.44, -0.16, 0.14], [1, 0.44, -0.2, -0.14]];
+const hanger = 0.30, ball = 0.065, arm = 0.82, bellTilt = 0.29;
+const strikeAngle = Math.asin((0.49 - ball) / arm);
+const pivots = BELLS.map(([s,x,y,z]) => posed([0,hanger,0],s*bellTilt,[x,y,z]));
 export const glocke = body(function* (n, stufe) {
   const P = isPlus(stufe, n);
   const profile = [[0.42, -0.36], [0.38, -0.29], [0.29, -0.14], [0.24, 0.05], [0.23, 0.18], [0.17, 0.28], [0.08, 0.34], [0.02, 0.35]].map(([r, y]) => [r * 1.2, y * 1.2]);
   const parts = BELLS.flatMap(([s, x, y, z], k) => {
-    const tiltPart = (part) => posePart(part, -s * 0.22, [x, y, z]);
+    const tiltPart = (part) => posePart(part, s * bellTilt, [x, y, z]);
     return [
-      tiltPart(revolve(`bell${k}`, [0, 0], profile, { meridians: P ? 4 : 2, rings: P ? [-0.41, 0.12] : [-0.41], phase: 0.4 + 0.5 * k })),
-      ...(P ? [tiltPart(ellipsoid(`clap${k}`, [0, -0.52, 0], [0.065, 0.065, 0.065], { lat: [] })), curves(`clap${k}`, [poseLine({ pts: [[0, 0.3, 0], [0, -0.45, 0]] }, -s * 0.22, [x, y, z])], { w: 0.7 })] : []),
+      tiltPart(revolve(`bell${k}`, [0, 0], profile, { solid: false, meridians: P ? 4 : 2, rings: P ? [-0.41, 0.12] : [-0.41], phase: 0.4 + 0.5 * k })),
+      ...(P ? [
+        tiltPart(ellipsoid(`clap${k}`, [0, hanger-arm, 0], [ball,ball,ball], { lat: [] })),
+        tiltPart(curves(`clap${k}`, [[[0,hanger,0],[0,hanger-arm+ball,0]]], { w: 0.8 })),
+      ] : []),
     ];
   });
   const loop = (s) => ({ pts: Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * TAU, x = 0.26 + 0.24 * Math.cos(a), y = 0.15 * Math.sin(a); return [KNOT[0] + s * x, KNOT[1] + 0.14 + y + 0.18 * x, -0.14 * x * s]; }), closed: true });
@@ -222,9 +228,20 @@ export const glocke = body(function* (n, stufe) {
     const tag = shape.tags[j];
     if (!P) { turn(o, t, -0.25, 0.3, 14); return; }
     if (tag !== 'bow') {
-      const k = +tag.at(-1), side = BELLS[k][0], swing = side * 0.12 * Math.sin((t * TAU) / 2.8);
-      roll(o, tag.startsWith('clap') ? swing * 1.6 : swing, KNOT[0], KNOT[1]);
-      if (tag.startsWith('bell')) o[3] = 1 + 0.45 * Math.abs(Math.sin((t * TAU) / 2.8)) ** 6;
+      const k = +tag.at(-1), side = BELLS[k][0];
+      const phase = t * TAU / 2.8 - k * 0.43;
+      const swing = side * 0.105 * Math.sin(phase);
+      const lag = -side * Math.sin(phase - 0.58);
+      const hit = lag ** 18;
+      if (tag.startsWith('clap')) {
+        roll(o, strikeAngle * lag, pivots[k][0], pivots[k][1]);
+        o[3] = 1 + 0.65 * hit;
+      } else {
+        const [x,y] = pivots[k];
+        const rim = Math.min(1, Math.hypot(b[0]-x,b[1]-y)/0.73);
+        o[3] = 1 + hit * (0.42 + 0.36 * rim ** 4);
+      }
+      roll(o, swing, KNOT[0], KNOT[1]);
     }
     turn(o, t, -0.25, 0.32, 13);
   } };

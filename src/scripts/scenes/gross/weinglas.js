@@ -1,11 +1,11 @@
-// Großes Motiv: Kristall-Weinglas mit schwingender Weinwelle & Tropfenkrone (3D und 3D+, ab 900/1000 Drohnen,
+// Großes Motiv: Kristall-Weinglas mit schwingender Weinwelle & Tropfenkrone (3D und 3D+, ab 500 Drohnen,
 // optimal bis 780 beleuchtete Drohnen).
 // Monumentales 3D-Kristallglas (schlanker Tulpenkelch, langer Stiel, weiter Fuß) mit tiefrotem,
 // wirbelndem Rubin-/Roségold-Wein im Kelch sowie einer asymmetrischen 3D-Weinwelle samt funkelnder
 // Tropfenkrone, die sich schwungvoll über den geneigten Glasrand erhebt.
 //
 //   wineGlass3d: das Glas steht leicht geneigt im sanften 3D-Schwenk; der Wein wirbelt stetig im Kelch,
-//     Lichtwellen laufen durch den aufsteigenden Schwall und die schwebenden Roségold-Tropfen.
+//     Lichtwellen laufen durch den aufsteigenden Schwall und die fliegenden Roségold-Tropfen.
 //   wineGlassStory: das Glas steht zunächst aufrecht und ruhig, neigt sich dann streng monoton ohne
 //     Ausholen; der Rubinwein steigt am Kelchrand empor und bricht streng monoton als geschwungene
 //     3D-Welle mit glitzernder Tropfenkrone über den Rand aus.
@@ -126,32 +126,27 @@ function buildModel(k) {
   ];
   const perWave = share(nWaves, [1.2, 1.0, 0.95, 0.95]);
   const splash = [];
-  waveCtrls.forEach((ctrl, wi) => {
+  const crest = (wi,s) => {
+    const y = 0.36 + wi * 0.09, a = -1.7 + s * 3.4 + wi * 0.22, r = bowlR(y) * 0.8;
+    return { wi, s, goal: bez3(waveCtrls[wi],s), start: [Math.cos(a)*r,y,Math.sin(a)*r] };
+  };
+  waveCtrls.forEach((_, wi) => {
     const cnt = perWave[wi];
     for (let i = 0; i < cnt; i++) {
       const s = (i + 0.5) / cnt;
-      const goal = bez3(ctrl, s);
-      // Ruhepunkt im oberen Kelch (Story-Start): 4 getrennte Höhenringe über 230° -> gleiche Orientierung wie die Welle
-      const y0 = 0.36 + wi * 0.09;
-      const a0 = -1.7 + s * 3.4 + wi * 0.22;
-      const r0 = bowlR(y0) * 0.8;
-      const start = [Math.cos(a0) * r0, y0, Math.sin(a0) * r0];
       const col = clampRGB(s < 0.55 ? mix(CRIMSON, RUBY, s / 0.55) : mix(RUBY, ROSEGOLD, (s - 0.55) / 0.45));
-      splash.push({ start, goal, s, wi, drop: false, col });
+      splash.push({ ...crest(wi,s), drop: false, col });
     }
   });
 
-  // Tropfenkrone: funkelnde Tropfen entlang des ballistischen Bogens über der Welle
+  // Eigene Ablöseorte entlang der vier Kämme. Die Reihenfolge wechselt
+  // zwischen Vorder- und Rückseite, damit mehrere Bögen sichtbar bleiben.
   for (let i = 0; i < nDrops; i++) {
-    const u = (i + 0.5) / nDrops;
-    const bx = lerp(0.24, 1.2, u);
-    const by = 0.96 + 0.48 * Math.sin(Math.PI * (0.12 + 0.78 * u)) + 0.08 * Math.cos(i * 2.1);
-    const bz = 0.28 * Math.sin(i * 1.9 + 0.4);
-    const a0 = 1.45 + u * 2.8;
-    const y0 = lerp(0.42, 0.66, u);
-    const r0 = bowlR(y0) * 0.62;
-    const start = [Math.cos(a0) * r0, y0, Math.sin(a0) * r0];
-    splash.push({ start, goal: [bx, by, bz], s: u, wi: 4, drop: true, col: i % 3 === 0 ? DROP_GOLD : ROSEGOLD });
+    const u = (i+0.5)/nDrops, wi = i%4;
+    const point = crest(wi,0.28 + 0.48 * ((i * 0.618) % 1));
+    splash.push({ ...point, delay:u, drop:true, height:0.31+0.18*Math.sin(i*1.94)**2,
+      reach:0.36+0.24*Math.cos(i*2.7)**2, drift:0.19*Math.sin(i*1.7),
+      col:i%3===0 ? DROP_GOLD : ROSEGOLD });
   }
 
   return { glass, wine, splash, k };
@@ -171,6 +166,41 @@ function winePos(w, t, surge, o) {
   return o;
 }
 
+// Beim Lösen übernehmen die Tropfen die Lage des Kamms. Danach wirkt
+// die Schwerkraft im Bühnenrahmen, auch wenn der Kelch sich weiterdreht.
+const angleAt = (t, story) => 0.34*Math.sin((t-(story ? 8.5 : 3))*0.39);
+const released = (sp,story) => story ? 6.35+4.8*sp.delay : 0.35+9.6*sp.delay;
+function wavePoint(sp,t,story,o) {
+  if (story) {
+    const erupt = ease((t-3.4-sp.wi*0.22)/4.8);
+    for(let d=0;d<3;d++) o[d]=lerp(sp.start[d],sp.goal[d],erupt);
+    o[1]+=0.14*Math.sin(Math.PI*erupt);
+  } else {
+    o[0]=sp.goal[0];
+    o[1]=sp.goal[1]+0.028*sp.s*Math.sin(3.6*sp.s-1.8*t+sp.wi*0.7);
+    o[2]=sp.goal[2]+0.026*sp.s*Math.cos(3.2*sp.s-1.6*t+sp.wi);
+  }
+}
+function droplet(sp,t,story,o) {
+  const birth=released(sp,story), duration=2.35+sp.height;
+  // Ein- und Auslauf im dunklen Teil der Bahn, dazwischen freie Flugzeit.
+  const age=t-birth, ramp=0.28;
+  const u=age<0 ? 0.5*ramp*(Math.max(0,1+age/ramp)**2-1)/duration :
+    age>duration ? 1+0.5*ramp*(1-Math.max(0,1-(age-duration)/ramp)**2)/duration : age/duration;
+  wavePoint(sp,birth,story,o);
+  roll(o,story ? -0.26 : -0.22,0,-0.25);
+  yaw(o,angleAt(birth,story));
+  o[0]+=sp.reach*u;
+  o[1]+=4*sp.height*u*(1-u)-0.25*u*u;
+  o[2]+=sp.drift*u;
+  pitch(o,0.13);
+  return o;
+}
+function dropletLight(sp,j,t,story) {
+  const age=t-released(sp,story);
+  return smooth(age/0.21)*(1-smooth((age-1.82-sp.height)/0.48))*sparkle(j,t,0.92,1.52);
+}
+
 function wineGlass3d(n, caption) {
   const k = Math.min(n, CAP);
   const m = buildModel(k);
@@ -178,7 +208,6 @@ function wineGlass3d(n, caption) {
   const iSplash = iWine + m.wine.length;
 
   const TILT = -0.22; // elegante Neigung zur Schwall-Seite
-  const OMEGA = 0.22; // ruhige, stetige 3D-Drehung
 
   const poseLit = (j, t, o) => {
     if (j < iWine) {
@@ -188,14 +217,11 @@ function wineGlass3d(n, caption) {
       winePos(m.wine[j - iWine], t, 1, o);
     } else {
       const sp = m.splash[j - iSplash];
-      const wave = 0.028 * sp.s * Math.sin(3.6 * sp.s - 1.8 * t + sp.wi * 0.7);
-      const waveZ = 0.026 * sp.s * Math.cos(3.2 * sp.s - 1.6 * t + sp.wi);
-      o[0] = sp.goal[0];
-      o[1] = sp.goal[1] + wave;
-      o[2] = sp.goal[2] + waveZ;
+      if (sp.drop) return droplet(sp,t,false,o);
+      wavePoint(sp,t,false,o);
     }
     roll(o, TILT, 0, -0.25);
-    yaw(o, OMEGA * t);
+    yaw(o, angleAt(t,false));
     pitch(o, 0.13);
     return o;
   };
@@ -207,7 +233,7 @@ function wineGlass3d(n, caption) {
       return 0.94 + 0.28 * (0.5 + 0.5 * Math.cos(w.a - 1.5 * t));
     }
     const sp = m.splash[j - iSplash];
-    if (sp.drop) return sparkle(j, t, 0.92, 1.52);
+    if (sp.drop) return dropletLight(sp,j,t,false);
     return chase(sp.s, t, 0.42, 0.62, 0.84, 1.48);
   };
 
@@ -221,7 +247,7 @@ function wineGlass3d(n, caption) {
   const litPts = litAt(0);
   const rest = n > k ? reserve(n - k, litPts) : [];
   const pts = rest.length ? [...litPts, ...rest] : litPts;
-  const fitPts = [0, 3.5, 7, 10.5, 14].flatMap((t) => litAt(t).map((p) => p.slice(0, 3))).filter((_, i) => i % 2 === 0);
+  const fitPts = [0, 2, 3.5, 5, 7, 9, 10.5, 14].flatMap((t) => litAt(t).map((p) => p.slice(0, 3))).filter((_, i) => i % 2 === 0);
 
   const parts = [
     part('glas', pts.slice(0, iWine), { rigid: true }),
@@ -254,7 +280,6 @@ function wineGlassStory(n, caption) {
   const iWine = m.glass.length;
   const iSplash = iWine + m.wine.length;
 
-  const OMEGA = 0.2;
 
   // Streng monotone Neigung (-0.26 rad) + streng monotoner Ausbruch der 3D-Weinwelle und Tropfenkrone
   const poseLit = (j, t, o) => {
@@ -267,15 +292,11 @@ function wineGlassStory(n, caption) {
       winePos(m.wine[j - iWine], t, tiltU, o);
     } else {
       const sp = m.splash[j - iSplash];
-      const erupt = ease((t - 3.4 - sp.wi * 0.22) / 4.8);
-      // Monotone Bogenbahn vom inneren Kelchrand über die Lippe zur freien Welle (ohne Rückprall)
-      const archY = 0.14 * Math.sin(Math.PI * erupt);
-      o[0] = lerp(sp.start[0], sp.goal[0], erupt);
-      o[1] = lerp(sp.start[1], sp.goal[1], erupt) + archY;
-      o[2] = lerp(sp.start[2], sp.goal[2], erupt);
+      if (sp.drop) return droplet(sp,t,true,o);
+      wavePoint(sp,t,true,o);
     }
     roll(o, tilt, 0, -0.25);
-    yaw(o, OMEGA * t);
+    yaw(o, angleAt(t,true));
     pitch(o, 0.13);
     return o;
   };
@@ -287,8 +308,8 @@ function wineGlassStory(n, caption) {
       return 0.9 + 0.3 * (0.5 + 0.5 * Math.cos(w.a - 1.5 * t));
     }
     const sp = m.splash[j - iSplash];
+    if (sp.drop) return dropletLight(sp,j,t,true);
     const out = smooth((t - 3.6 - sp.s * 0.9) / 1.4);
-    if (sp.drop) return 0.32 + out * sparkle(j, t, 0.92, 1.56);
     return 0.36 + out * chase(sp.s, t - 3.4, 0.44, 0.62, 0.72, 1.48);
   };
 
@@ -302,7 +323,7 @@ function wineGlassStory(n, caption) {
   const litPts = litAt(0);
   const rest = n > k ? reserve(n - k, litPts) : [];
   const pts = rest.length ? [...litPts, ...rest] : litPts;
-  const fitPts = [0, 4, 8, 12, 15.5].flatMap((t) => litAt(t).map((p) => p.slice(0, 3))).filter((_, i) => i % 2 === 0);
+  const fitPts = [0, 4, 8, 9, 10, 11, 12, 15.5].flatMap((t) => litAt(t).map((p) => p.slice(0, 3))).filter((_, i) => i % 2 === 0);
 
   const parts = [
     part('glas', pts.slice(0, iWine), { rigid: true }),

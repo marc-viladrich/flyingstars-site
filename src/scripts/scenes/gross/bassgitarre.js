@@ -1,4 +1,4 @@
-// E-Bassgitarre — ikonischer 3D-Rock-Bass mit schwingenden Saiten und Klangwellen (ab 700 Drohnen, CAP = 650).
+// E-Bassgitarre — ikonischer 3D-Rock-Bass mit schwingenden Saiten und Klangwellen (ab 500 Drohnen, CAP = 650).
 // Gebaut als offenes 3D-Linienskelett (kit.js): konturierter Double-Cutaway-Korpus mit vorderer/hinterer Kante,
 // Schlagbrett, Doppel-Tonabnehmern, Steg, langem Bundhals mit 4 Stimmwirbeln, 4 straffen leuchtenden Saiten und
 // konzentrischen Cyan-/Orchidee-Klangwellenringen, die rhythmisch vom Korpus ausstrahlen.
@@ -77,7 +77,7 @@ function bodyParts() {
 
 function neckParts() {
   // Verjüngter langer Basshals (Vorderkanten Griffbrett + Rückgrat in -z)
-  const w0 = 0.072, w1 = 0.048, zF = BODY_Z * 0.72, zB = -BODY_Z * 0.45;
+  const w0 = 0.085, w1 = 0.058, zF = BODY_Z * 0.72, zB = -BODY_Z * 0.45;
   const edges = [
     [[-w0, NECK_Y0, zF], [-w1, NECK_Y1, zF]],
     [[w0, NECK_Y0, zF], [w1, NECK_Y1, zF]],
@@ -120,8 +120,8 @@ function stringSlots(count) {
   const zS = BODY_Z + 0.028;
   const out = [];
   per.forEach((c, si) => {
-    const xBot = lerp(-0.042, 0.042, si / 3);
-    const xTop = lerp(-0.030, 0.030, si / 3);
+    const xBot = lerp(-0.067, 0.067, si / 3);
+    const xTop = lerp(-0.040, 0.040, si / 3);
     const yTop = NECK_Y1 + 0.07 + si * 0.055;
     for (let i = 0; i < c; i++) {
       const u = (i + 0.5) / Math.max(1, c);
@@ -129,6 +129,25 @@ function stringSlots(count) {
     }
   });
   return out;
+}
+
+// Licht und Auslenkung folgen demselben Zupfmuster. Vier einzelne
+// Stimmtöne, dann Viertel im Groove und Achtel im Schlusslauf.
+function plucks(story) {
+  const notes = Array.from({length:4},(_,si) => story ? [0.5+0.9*si] : []);
+  for(let t=story ? 4.2 : 0.25, i=0; t<16; t+=story && t>=10.19 ? 0.3 : 0.6, i++)
+    notes[[0,1,2,3,2,0,3,1][i%8]].push(t);
+  return ({si,u},t,light=false) => {
+    let v=0;
+    for(const start of notes[si]) {
+      const age=t-start;
+      if(age<=0 || age>=1.8) continue;
+      const attack=smooth(age/0.08);
+      if(light) v+=attack*Math.exp(-(((u-1.45*age)/0.14)**2));
+      else v+=attack*Math.exp(-1.65*age)*(1-smooth((age-1.35)/0.45))*Math.sin(TAU*age*(1.9+0.32*si));
+    }
+    return light ? v : 0.007*Math.sin(Math.PI*u)*v;
+  };
 }
 
 // 5 konzentrische 3D-Klangwellenbögen links und rechts vom Korpus (Cyan → Orchidee)
@@ -172,6 +191,7 @@ function bassGuitar3d(n, caption) {
   const [nBody, nNeck, nStr, nWave] = share(k, [0.34, 0.23, 0.17, 0.26]);
   const mBody = assemble(bodyParts(), nBody);
   const mNeck = assemble(neckParts(), nNeck);
+  const pluck = plucks(false);
   const sStr = stringSlots(nStr);
   const sWave = waveSlots(nWave);
 
@@ -202,9 +222,7 @@ function bassGuitar3d(n, caption) {
       o[0] = p[0]; o[1] = p[1]; o[2] = p[2];
     } else if (j < O_WA) {
       const s = sStr[j - O_ST];
-      // Sanfte stehende Saitenschwingung (sehr kleine Amplitude, reines Sinus-Muster → null Finten)
-      const vib = 0.015 * Math.sin(s.u * Math.PI) * Math.sin((t * TAU) / (1.5 - 0.15 * s.si) + s.si * 1.2);
-      o[0] = s.x + vib; o[1] = s.y; o[2] = s.z;
+      o[0] = s.x + pluck(s,t); o[1] = s.y; o[2] = s.z;
     } else {
       const w = sWave[j - O_WA];
       const breatheR = 1 + 0.032 * Math.sin((t * TAU) / 4.2 - w.ri * 0.65);
@@ -234,7 +252,7 @@ function bassGuitar3d(n, caption) {
     }
     if (j < O_WA) {
       const s = sStr[j - O_ST];
-      return chase(s.u, t + s.si * 0.35, 1.35, 0.55, 0.65, 1.7);
+      return 0.85 + 0.95 * pluck(s,t,true);
     }
     const w = sWave[j - O_WA];
     return chase(w.r, t, 0.85, 0.56, 0.38, 1.65);
@@ -280,6 +298,7 @@ function bassGuitarStory(n, caption) {
   const [nBody, nNeck, nStr, nWave] = share(k, [0.33, 0.23, 0.17, 0.27]);
   const mBody = assemble(bodyParts(), nBody);
   const mNeck = assemble(neckParts(), nNeck);
+  const pluck = plucks(true);
   const sStr = stringSlots(nStr);
   const sWave = waveSlots(nWave);
 
@@ -301,8 +320,7 @@ function bassGuitarStory(n, caption) {
       o[0] = p[0]; o[1] = p[1]; o[2] = p[2];
     } else if (j < O_WA) {
       const s = sStr[j - O_ST];
-      const vib = 0.015 * Math.sin(s.u * Math.PI) * Math.sin((t * TAU) / 1.3 + s.si * 1.4);
-      o[0] = s.x + vib; o[1] = s.y; o[2] = s.z;
+      o[0] = s.x + pluck(s,t); o[1] = s.y; o[2] = s.z;
     } else {
       const w = sWave[j - O_WA];
       const sc = lerp(0.68, 1.06, ease((t - 4.2) / 5.4));
@@ -335,11 +353,7 @@ function bassGuitarStory(n, caption) {
     }
     if (j < O_WA) {
       const s = sStr[j - O_ST];
-      // Phase 1: jede Saite einzeln angezupft (0.5s, 1.4s, 2.3s, 3.2s)
-      const pluckT = 0.5 + s.si * 0.9;
-      const pluck = Math.exp(-((((s.u - (t - pluckT) * 1.45) / 0.14) ** 2))) * smooth((t - pluckT + 0.1) / 0.15);
-      const run = groove * chase(s.u, t + s.si * 0.28, 1.5 + 0.5 * finale, 0.52, 0.68, 1.75);
-      return 0.35 + 1.35 * pluck + run;
+      return 0.35 + 0.55 * groove + (1.25 - 0.28 * groove) * pluck(s,t,true);
     }
     // Klangwellen: erwachen beim Groove und strahlen im Finale als kraftvolle Ringe nach außen
     const w = sWave[j - O_WA];
