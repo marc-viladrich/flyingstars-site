@@ -263,13 +263,20 @@ export function pose(n, name, { view = VIEW, outline = false } = {}) {
  * oben, bremst ab, sein Muster dreht sich und kommt mit ihm zur Ruhe. n Drohnen.
  */
 export function schuss2d(n, { R = 0.13, hold = 6 } = {}) {
-  const k = Math.max(30, Math.round(n * 0.2)), m = n - k, A = POSES.schuss;
+  const k = Math.min(30, Math.max(20, Math.round(n * .16))), m = n - k, A = POSES.schuss;
   const flat = (o) => { turn(o, 0, -0.5, 0, 1, 0.25, 0); o[2] = 0; return o; };
   const sp = spieler(m, { outline: true });
   const player = sp.pts.map((p, j) => { const o = [p[0], p[1], p[2], 1]; sp.pose(j, A, o); flat(o); return [o[0], o[1], 0, p[3], p[4], p[5]]; });
   // Ball vor der Schuhspitze, ein Stück darüber; er steigt um (0,55 | 0,5) und bremst bis zum Stand
   const toe = [0.148, -0.885, J.ankleK[2], 1]; place('schuhK', A, toe); flat(toe);
-  const C = [toe[0] + R * 1.6, toe[1] + R * 1.5], b = ball(k, R), ballPts = b.pts.map((p, j) => [C[0] + p[0], C[1] + p[1], 0, ...(b.tags[j] === 'muster' ? mix(GOLD, WARM, 0.3) : GOLD)]);
+  // Flat silhouette: no back seams projected through the outer contour.
+  const b = {pts:[], tags:[]};
+  for (let i=0; i<k; i++) {
+    const inner = i<5, a = TAU*(inner ? i/5 : (i-5)/(k-5)), r = R*(inner ? .48 : 1);
+    b.pts.push([r*Math.cos(a),r*Math.sin(a)]);
+    b.tags.push(inner ? 'muster' : 'rand');
+  }
+  const C = [toe[0] + R * 1.6, toe[1] + R * 1.5], ballPts = b.pts.map((p, j) => [C[0] + p[0], C[1] + p[1], 0, ...(b.tags[j] === 'muster' ? mix(GOLD, WARM, 0.3) : GOLD)]);
   const pts = [...player, ...ballPts], rank = rankBy(player, (p) => -p[1] + 0.3 * p[0]);
   const live = (base, j, t, o) => {
     if (j < m) { o[3] = wander(rank[j], t, 7, 0.2, 0.1); return; }

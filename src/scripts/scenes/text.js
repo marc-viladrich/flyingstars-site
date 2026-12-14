@@ -7,15 +7,15 @@ import { t as message } from '../../i18n/ui.mjs';
 import { textFormationAsync, chars } from "../text-formation.js";
 import { scriptFormation, initials } from "../script-formation.js";
 import { heartOutline } from "../show-geometry.js";
-import { WARM, GOLD, PINK, TAU, paint, mix, smooth, part, act, breathe, yaw, share, reveal, wander } from "../show-motion.js";
+import { WARM, GOLD, PINK, TAU, paint, mix, smooth, part, act, share } from "../show-motion.js";
 
 const WIDTH = 1.44; // generous half width of the lettering in scene units
 const MAX_PRINT_LIT = 500;
 const MAX_FRAME_LIT = 140;
-const HOLD = 3.6; // nach dem Schreiben
-// Bei BASE_RATE = 2 ergeben 2,0 + 0,24 s/Zeichen ~1,8–3,0 s reale Schreibdauer — ruhig, organisch und flüssig
-const writeTime = (label) => 2.0 + 0.24 * Array.from(label).length;
-const REVEAL_SOFT = 0.72;
+const MAX_TEXT_HEIGHT = 1.65;
+// Derselbe feste Bildausschnitt für Finale, Schriftwechsel und alle drei Typen des Text-Durchlaufs.
+const TEXT_FRAME = [[-1.48, -1.38, 0], [-1.48, 1.38, 0], [1.48, -1.38, 0], [1.48, 1.38, 0]];
+const writeTime = (label) => Math.min(4.5, 1.6 + 0.15 * chars(label));
 /** Fortlaufender Rang 0..1 entlang der natürlichen Strich- bzw. Glyphenfolge (kein Raster-Wisch, kein Nachbar-Springen). */
 const strokeRank = (len) => Float32Array.from({ length: len }, (_, i) => (len > 1 ? i / (len - 1) : 0));
 /** Symmetrischer Rang 0..1 rund um das Herz: beide Flügel laufen gleichzeitig von der oberen Kerbe zur Spitze. */
@@ -23,10 +23,6 @@ const heartRank = (len) => Float32Array.from({ length: len }, (_, i) => {
   const u = len > 1 ? i / (len - 1) : 0;
   return 1 - Math.abs(1 - 2 * u);
 });
-/** Licht des Textes: erst weich und organisch in Schreibreihenfolge gezeichnet, danach ein ruhiger wandernder Schein. */
-const textLight = (u, tt, write, delay = 0.25) => (tt < delay + write + REVEAL_SOFT
-  ? reveal(u, tt, write, { delay, soft: REVEAL_SOFT })
-  : wander(u, tt - delay - write - REVEAL_SOFT, 6.0, 0.3));
 
 /** Fünfzehnte Fassung (Marc): Der Schriftzug FLYINGSTARS steht wie im Logo ohne Querstrich im A. Der Textplaner hat
  * dafür die Glyphe „Λ“ (U+039B, formwerk/font.js); wer „FlyingStars“ tippt, bekommt sie in der Druckschrift. */
@@ -38,15 +34,6 @@ const reserveBehind = (count, form) => Array.from({ length: count }, (_, i) => {
   return [p[0], p[1], (p[2] || 0) - 0.55 - 0.04 * (i % 3)];
 });
 const paintReserve = (pts) => pts.map(([x, y, z = 0]) => [x, y, z, 40, 40, 40]);
-
-/** Warm-gold-to-white shimmer across the letters (reine Lichtveredelung, kein Farbflackern). */
-function applyShimmer(o, baseCol, warmCol, u, tt) {
-  const wave = 0.5 + 0.5 * Math.sin(u * TAU * 1.4 - tt * 1.35);
-  const k = 0.15 + 0.45 * wave;
-  o[4] = Math.round(baseCol[0] + (warmCol[0] - baseCol[0]) * k);
-  o[5] = Math.round(baseCol[1] + (warmCol[1] - baseCol[1]) * k);
-  o[6] = Math.round(baseCol[2] + (warmCol[2] - baseCol[2]) * k);
-}
 
 /** Print lettering from FlyingStars' planner, centred, k points. High counts cap lit density sensibly and park
  * surplus drones dark in reserve instead of drawing a dense underline bar. */
@@ -60,11 +47,12 @@ async function print(value, k, halfWidth = WIDTH) {
   const w = Math.max(1e-6, Math.max(...xs) - Math.min(...xs));
   const h = Math.max(1e-6, Math.max(...ys) - Math.min(...ys));
   const mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
-  const s = r.lines && r.lines.length > 1 ? Math.min((halfWidth * 2) / w, (halfWidth * 1.48) / h) : (halfWidth * 2) / w;
+  const s = r.lines?.length > 1 ? Math.min((halfWidth * 2) / w, (halfWidth * 1.48) / h) : (halfWidth * 2) / w;
   // Flos formwerk liefert Punkte bereits in natürlicher Glyphen- und Strichreihenfolge — diese exakt beibehalten!
   const litPts = pts.map(([x, y]) => [(x - mx) * s, (y - my) * s, 0]);
   const out = k > litPts.length ? litPts.concat(reserveBehind(k - litPts.length, litPts)) : litPts;
   out.lit = litPts.length;
+  out.glyphs = r.glyphs;
   return out;
 }
 
@@ -123,7 +111,7 @@ async function buildComposition(value, style, occasion, n, { withWeddingAccent =
       litD: litF,
       isFrame: true,
       textColor: WARM,
-      warmColor: occasion === "hochzeit" ? mix(GOLD, PINK, 0.35) : GOLD,
+      palette: [GOLD, mix(WARM, PINK, 0.55)],
     };
   }
 
@@ -132,7 +120,10 @@ async function buildComposition(value, style, occasion, n, { withWeddingAccent =
   const decoBudget = wantHeart ? Math.min(34, Math.max(16, Math.round(n * 0.1))) : 0;
   const rawText = await lettering(value, style, n - decoBudget);
   const litT = rawText.lit ?? rawText.length;
-  const litText = rawText.slice(0, litT);
+  const rawLit = rawText.slice(0, litT);
+  const height = topOf(rawLit) - Math.min(...rawLit.map((p) => p[1]));
+  const scale = height > MAX_TEXT_HEIGHT ? MAX_TEXT_HEIGHT / height : 1;
+  const litText = scale < 1 ? rawLit.map(([x, y, z]) => [x * scale, y * scale, z]) : rawLit;
   const textPts = paint(litText, textColor);
   const decoPts = decoBudget > 0 ? paint(weddingHeartAccent(decoBudget, topOf(litText)), PINK) : [];
   const surplus = n - litT - decoPts.length;
@@ -145,8 +136,82 @@ async function buildComposition(value, style, occasion, n, { withWeddingAccent =
     litD: decoPts.length,
     isFrame: false,
     textColor,
-    warmColor: occasion === "hochzeit" ? mix(GOLD, WARM, 0.35) : GOLD,
+    glyphs: rawText.glyphs,
+    palette: style === "print" && occasion !== "hochzeit"
+      ? [[255, 139, 55], [255, 220, 94], [255, 112, 163]]
+      : [GOLD, mix(WARM, PINK, 0.48)],
   };
+}
+
+/** The planner identifies every outline, inner contour and dot by its original glyph. */
+function printTiming(comp) {
+  const glyphs = comp.glyphs?.slice(0, comp.litT);
+  if (!glyphs?.length || glyphs.some((g) => g === undefined)) return null;
+  const counts = new Map();
+  for (const g of glyphs) counts.set(g, (counts.get(g) ?? 0) + 1);
+  const order = new Map([...counts.keys()].sort((a, b) => a - b).map((g, i) => [g, i]));
+  const written = new Map();
+  const mean = glyphs.reduce((sum, g) => sum + (order.get(g) % 2 ? 1 : -1), 0) / glyphs.length;
+  return glyphs.map((g) => {
+    const index = order.get(g), points = counts.get(g);
+    const j = written.get(g) ?? 0;
+    written.set(g, j + 1);
+    const position = index / Math.max(1, order.size - 1);
+    return {
+      rank: 0.72 * position + 0.28 * j / Math.max(1, points - 1),
+      offset: order.size > 1 ? 0.08 * ((index % 2 ? 1 : -1) - mean) : 0,
+      position,
+    };
+  });
+}
+
+/** One uninterrupted cue: write, settle the letters, then keep the readable shape in moving colour. */
+function letteringBeat(comp, caption, write, hold, { cloud, tour } = {}) {
+  const rank = strokeRank(comp.litT), print = printTiming(comp), decoRank = heartRank(comp.litD);
+  const parts = [part("text", comp.textPts)];
+  if (comp.litD) parts.push(part(comp.isFrame ? "frame" : "accent", comp.decoPts));
+  if (comp.resPts.length) parts.push(part("reserve", comp.resPts, { offstage: true }));
+  const litEnd = comp.litT + comp.litD;
+  const colorAt = write + 0.65;
+
+  return act(parts, {
+    caption, hold, cloud, tour, fitPts: TEXT_FRAME, run: false, stillAt: hold,
+    live: (b, j, tt, o) => {
+      if (j >= litEnd) { o[3] = 0; return; }
+      if (j >= comp.litT) {
+        const u = decoRank[j - comp.litT];
+        const on = write ? smooth((tt - 0.18 - u * write * 0.8) / 0.7) : 1;
+        o[3] = on * (1.02 + 0.02 * Math.sin(TAU * (tt / 4.2 - u)));
+        return;
+      }
+
+      const timing = print?.[j];
+      const u = timing?.rank ?? rank[j];
+      const position = timing?.position ?? u;
+      const age = tt - write * u;
+      // Wie bei der Hugenpoet-Frage folgt die helle Kontur einem weichen Schreibbogen.
+      const on = write ? smooth(age / 0.68) : 1;
+      // VGH Final, DANKE 690–704 s: alternating baselines level out in white.
+      // A restrained offset keeps the glyphs legible and never rotates the lettering or shifts its framing.
+      if (timing && write) o[1] += timing.offset * (1 - smooth((tt - 0.45 - position * 0.45) / (write + 0.55)));
+
+      // VGH DANKE and PARTY ON!: warm white gives way to colour. A travelling blend replaces the blackout in the source.
+      const phase = TAU * ((tt - colorAt) / 5.2 - 0.86 * position) + b[1] * 2.2;
+      const wave = 0.5 + 0.5 * Math.sin(phase);
+      const tint = smooth((tt - colorAt + 0.2 * (1 - position)) / 1.15);
+      const paletteIndex = wave * (comp.palette.length - 1);
+      const i = Math.min(comp.palette.length - 2, Math.floor(paletteIndex));
+      const blend = smooth(paletteIndex - i);
+      // Leave the contour at full brightness after the reveal, including between colour passes.
+      o[3] = on * (1 + 0.09 * tint * wave);
+      for (let channel = 0; channel < 3; channel++) {
+        const base = comp.textColor[channel];
+        const colors = comp.palette;
+        const hue = colors[i][channel] + (colors[i + 1][channel] - colors[i][channel]) * blend;
+        o[4 + channel] = base + (hue - base) * tint * (0.66 + 0.29 * wave);
+      }
+    },
+  });
 }
 
 /** The text motif for one package. version: { value, style, occasion }. */
@@ -154,123 +219,16 @@ export async function textScene(n, caption, version, pkg) {
   const { value, style = "script", occasion = "" } = version;
   const label = style === "initials" ? (initials(value) || value) : value;
   const write = writeTime(label);
-
-  if (pkg === "SPARK") {
-    const comp = await buildComposition(value, style, occasion, n, { withWeddingAccent: false });
-    const rank = strokeRank(comp.litT);
-    const decoRank = comp.decoPts.length ? heartRank(comp.litD) : null;
-    const pts = [...comp.textPts, ...comp.decoPts, ...comp.resPts];
-    const litEnd = comp.litT + comp.litD;
-    const beat = {
-      pts,
-      ...(comp.resPts.length ? { fitPts: [...comp.textPts, ...comp.decoPts] } : {}),
-      caption,
-      hold: write + HOLD,
-      live: (b, j, tt, o) => {
-        if (j >= litEnd) { o[3] = 0; return; }
-        if (j < comp.litT) o[3] = textLight(rank[j], tt, write);
-        else o[3] = textLight(decoRank[j - comp.litT], tt, Math.max(1.2, write * 0.65), 0.25 + write * 0.38);
-      },
-    };
-    return { beats: [beat] };
+  const withWeddingAccent = pkg !== "SPARK";
+  const comp = await buildComposition(value, style, occasion, n, { withWeddingAccent });
+  const extraHold = pkg === "ODYSSEY" ? 5 : pkg === "HORIZON" ? 4.2 : 3.6;
+  const beats = [letteringBeat(comp, caption, write, write + extraHold, { cloud: pkg === "ODYSSEY" })];
+  if (pkg === "ODYSSEY") {
+    // Der Text-Durchlauf zeigt alle Schriften, dort bleibt nur der erste Akt jeder Schrift erhalten.
+    const otherStyle = style !== "initials" && initials(value) ? "initials" : "script";
+    const other = await buildComposition(value, otherStyle, occasion, n, { withWeddingAccent });
+    const title = otherStyle === "initials" ? message('text.andBecomeYourInitials') : message('text.andWriteThemselvesAnew');
+    beats.push(letteringBeat(other, title, 0, 4.6, { tour: false }));
   }
-
-  if (pkg === "HORIZON") {
-    const comp = await buildComposition(value, style, occasion, n, { withWeddingAccent: true });
-    const rank = strokeRank(comp.litT);
-    const decoRank = comp.decoPts.length ? heartRank(comp.litD) : null;
-    const parts = [part("text", comp.textPts)];
-    if (comp.decoPts.length) parts.push(part(comp.isFrame ? "frame" : "accent", comp.decoPts));
-    if (comp.resPts.length) parts.push(part("reserve", comp.resPts, { offstage: true }));
-    const litEnd = comp.litT + comp.litD;
-    return { beats: [act(parts, {
-      caption,
-      hold: write + HOLD + 1,
-      live: (b, j, tt, o) => {
-        if (j >= litEnd) { o[3] = 0; return; }
-        // Sanftes Schweben und dezentes 3D-Atmen der großen Himmelstypografie
-        o[1] += -0.03 * (0.5 - 0.5 * Math.cos((tt * TAU) / 9));
-        o[0] += 0.025 * Math.sin((tt * TAU) / 11);
-        yaw(o, 0.065 * Math.sin((tt * TAU) / 13));
-        if (j < comp.litT) {
-          o[3] = textLight(rank[j], tt, write);
-          if (tt > write + 0.6) applyShimmer(o, comp.textColor, comp.warmColor, rank[j], tt);
-        } else if (comp.isFrame) {
-          o[3] = textLight(decoRank[j - comp.litT], tt, Math.max(1.2, write * 0.65), 0.25 + write * 0.38);
-        } else {
-          // Dezentes Hochzeits-Herz erblüht symmetrisch in beiden Bögen zugleich
-          const d = 0.25 + write * 0.55, dur = 1.1;
-          o[3] = tt < d + dur + REVEAL_SOFT ? reveal(decoRank[j - comp.litT], tt, dur, { delay: d, soft: REVEAL_SOFT }) : breathe(tt, 2.8);
-        }
-      },
-    })] };
-  }
-
-  // ODYSSEY: reine, große Architektur-Typografie in drei Akten (ohne klobigen Ring)
-  const comp1 = await buildComposition(value, style, occasion, n, { withWeddingAccent: true });
-  const other = style === "initials" ? "script" : "initials";
-  const otherStyle = other === "initials" && !initials(value) ? "script" : other;
-  const comp2 = await buildComposition(value, otherStyle, occasion, n, { withWeddingAccent: true });
-
-  const rank1 = strokeRank(comp1.litT);
-  const decoRank1 = comp1.decoPts.length ? heartRank(comp1.litD) : null;
-  const rank2 = strokeRank(comp2.litT);
-  const decoRank2 = comp2.decoPts.length ? heartRank(comp2.litD) : null;
-
-  const buildParts = (comp) => {
-    const list = [part("text", comp.textPts)];
-    if (comp.decoPts.length) list.push(part(comp.isFrame ? "frame" : "accent", comp.decoPts));
-    if (comp.resPts.length) list.push(part("reserve", comp.resPts, { offstage: true }));
-    return list;
-  };
-  const litEnd1 = comp1.litT + comp1.litD;
-  const litEnd2 = comp2.litT + comp2.litD;
-
-  return { beats: [
-    act(buildParts(comp1), {
-      caption: message('showConfigurator.lightWritesYourText'),
-      hold: 1.8 + write,
-      cloud: true,
-      live: (b, j, tt, o) => {
-        if (j >= litEnd1) { o[3] = 0; return; }
-        if (j < comp1.litT) o[3] = reveal(rank1[j], tt, write, { delay: 0.2, soft: REVEAL_SOFT });
-        else o[3] = reveal(decoRank1[j - comp1.litT], tt, Math.max(1.1, write * 0.55), { delay: 0.2 + write * 0.48, soft: REVEAL_SOFT });
-      },
-    }),
-    act(buildParts(comp1), {
-      caption: message('text.theLettersSwayIn3d'),
-      hold: 5,
-      live: (b, j, tt, o) => {
-        if (j >= litEnd1) { o[3] = 0; return; }
-        const k = smooth(tt / 1.5);
-        if (j < comp1.litT) {
-          o[2] += k * 0.16 * Math.sin(b[0] * 2.2 - tt * 1.6);
-          o[1] += k * 0.032 * Math.sin(b[0] * 2.2 - tt * 1.6 + 1.2);
-          yaw(o, 0.1 * k * Math.sin(tt * 0.65));
-          o[3] = wander(rank1[j], tt, 5.2, 0.34);
-          applyShimmer(o, comp1.textColor, comp1.warmColor, rank1[j], tt);
-        } else {
-          o[2] += k * 0.08 * Math.sin(b[0] * 1.8 - tt * 1.6);
-          yaw(o, 0.1 * k * Math.sin(tt * 0.65));
-          o[3] = comp1.isFrame ? wander(decoRank1[j - comp1.litT], tt, 5.2, 0.32) : breathe(tt, 2.8);
-        }
-      },
-    }),
-    // im Text-Durchlauf (drei Schriften nacheinander) entfällt der Wechsel in die andere Schrift: der Durchlauf zeigt sie ohnehin
-    act(buildParts(comp2), {
-      caption: otherStyle === "initials" ? message('text.andBecomeYourInitials') : message('text.andWriteThemselvesAnew'),
-      hold: HOLD + 1,
-      tour: false,
-      live: (b, j, tt, o) => {
-        if (j >= litEnd2) { o[3] = 0; return; }
-        yaw(o, 0.08 * Math.sin((tt * TAU) / 12));
-        if (j < comp2.litT) {
-          o[3] = wander(rank2[j], tt, 5.2, 0.32);
-          applyShimmer(o, comp2.textColor, comp2.warmColor, rank2[j], tt);
-        } else {
-          o[3] = comp2.isFrame ? wander(decoRank2[j - comp2.litT], tt, 5.2, 0.3) : breathe(tt, 2.8);
-        }
-      },
-    }),
-  ] };
+  return { beats };
 }

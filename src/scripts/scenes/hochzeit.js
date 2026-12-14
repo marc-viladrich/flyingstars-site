@@ -4,7 +4,8 @@ import { t as message } from '../../i18n/ui.mjs';
 import { TAU, WARM, GOLD, PINK, VIOLET, CYAN, BLUE, ORANGE, RED, GREEN, DIAMOND, mix, paint, place, frac, smooth, hash, yaw, roll, pitch, sway, swing, breathe, glint, sparkle, chase, trace, burstLight, rig, share, part, act, wander, drift, lightRank } from "../show-motion.js";
 import { sampleOutline } from "../show-geometry.js";
 import { heartLines, pinions } from './heart-lines.js';
-import { linkedBands, bridalBand, jewel } from './jewellery.js';
+import { OPEN, ringCase, solitaire, slot, elevated, view } from './ring-case.js';
+import { linkedBands, bridalBand } from './jewellery.js';
 import { starField, sample3d } from "../show-shapes.js";
 
 // ---------- helpers ----------
@@ -454,40 +455,7 @@ const Q0 = [1, 0, 0, 0];
 const norm3 = (v) => { const l = Math.hypot(...v); return v.map((c) => c / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
-/** The ring in its own frame: two band edges (axis = local z, so it faces the audience) and a stone cluster on top. */
-function ringLocal(m, R = 0.14) {
-  const stone = Math.round(m / 5), [e1, e2] = share(m - stone, [1, 1]);
-  const edge = (k, z) => Array.from({ length: k }, (_, i) => { const a = (i / k) * TAU + (z > 0 ? 0 : TAU / (2 * k)); return [Math.cos(a) * R, Math.sin(a) * R, z]; });
-  const gem = jewel(R*0.34,stone).map(([x,y,z])=>[x,y+R,z]);
-  return { pts: [...edge(e1, 0.045), ...edge(e2, -0.045), ...gem], band: e1 + e2 };
-}
 const RING_GOLD = [255, 204, 118], ICE = mix(DIAMOND, CYAN, 0.25);
-
-/** A rounded rectangle in the xz plane at height y (half sizes hw, hd, corner radius r), closed 3D polyline. */
-function rrect(hw, hd, r, y, k = 5) {
-  const pts = [];
-  for (const [cx, cz, a0] of [[hw - r, hd - r, 0], [-(hw - r), hd - r, Math.PI / 2], [-(hw - r), -(hd - r), Math.PI], [hw - r, -(hd - r), 1.5 * Math.PI]])
-    for (let i = 0; i <= k; i++) { const a = a0 + (i / k) * (Math.PI / 2); pts.push([cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]); }
-  return { pts, closed: true };
-}
-/**
- * A jewellery box: small, almost a cube with strongly rounded edges, a domed lid hinged at the back, gold edges where
- * lid and box meet, and inside a cushion with a slit in which the ring stands. Box-local, y up, the slit along x.
- */
-const BOX = { hw: 0.4, hd: 0.34, r: 0.17, base: -0.38, rim: 0, hinge: [0.02, -0.34] };
-function ringBox(nBase, nGold, nLid, nCushion) {
-  const { hw, hd, r } = BOX, R = (inset, y, rr = r) => rrect(hw - inset, hd - inset, Math.max(0.04, rr - inset), y);
-  const corners = (y0, y1, i0, i1) => [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => ({ pts: [0, 0.5, 1].map((u) => { const i = i0 + (i1 - i0) * u + 0.05 * Math.sin(Math.PI * u) * -1, k = 0.3; return [sx * (hw - r * k - i), y0 + (y1 - y0) * u, sz * (hd - r * k - i)]; }) }));
-  // the base bulges a little: bottom and top rims are inset against its middle, which rounds the vertical silhouette
-  const base = sample3d([R(0.05, BOX.base), R(0, -0.19), ...corners(BOX.base, -0.02, 0.05, 0.01)], nBase);
-  const gold = sample3d([R(0.01, BOX.rim), R(0.01, 0.025)], nGold);
-  const lid = sample3d([R(0.02, 0.1), R(0.1, 0.17, 0.12), { pts: [[-(hw - 0.12), 0.17, 0], [hw - 0.12, 0.17, 0]] }], nLid); // domed: it narrows towards the top
-  const cushion = sample3d([R(0.07, -0.015), { pts: [[-(hw - 0.12), -0.01, -0.035], [hw - 0.12, -0.01, -0.035]] }, { pts: [[-(hw - 0.12), -0.01, 0.035], [hw - 0.12, -0.01, 0.035]] }], nCushion);
-  return { base, gold, lid, cushion };
-}
-/** A lid point swung open by angle a (0 closed) about the hinge line at the back. */
-const swingLid = ([x, y, z], a) => { const o = [x, y, z]; pitch(o, -a, BOX.hinge[0], BOX.hinge[1]); return o; };
-const VIEW = (p) => { const o = [p[0], p[1], p[2]]; yaw(o, 0.5); pitch(o, 0.4); return o; }; // three-quarter view from a little above
 
 /**
  * Fünfzehnte Fassung (Marc, 30.10.2026 abends): die Hand aus FlyingStars' eigener Antrags-Show. Marc hat ein Foto ihrer
@@ -546,21 +514,20 @@ function ringStory(n) {
   // budget per act (300 drones): ring 60; box 216 with cushion and gold edges + 24 calm stars far out; hand 232 with
   // cuff + 8 sparks that wait dimmed at the stone's seat; heart 232 + the same 8 sparks. Dreizehnte Fassung: the box no
   // longer stands as a cloud; box and stars rebuild into the hand through the living cloud while the ring flies on
-  const ringN = Math.round(n * 0.2), body = Math.round(n * 0.773), boxN = Math.round(n * 0.72), sparks = n - ringN - body, stars = n - ringN - boxN;
-  const [nBase, nGold, nLid, nCushion] = share(boxN, [84, 30, 66, 36]), nCuff = Math.min(HAND_CUFF.length, Math.round(body * 0.14)), nContour = body - nCuff;
-  const ring = ringLocal(ringN), band = ring.band, isStone = (j) => j >= band;
+  const ringN = Math.min(60, Math.round(n * .2)), sparks = Math.round(n * .027);
+  const body = n-ringN-sparks, boxN = Math.min(236, Math.round(n*.72)), stars = n-ringN-boxN;
+  const nCuff = Math.min(HAND_CUFF.length, Math.round(body * 0.14)), nContour = body - nCuff;
+  const ring = solitaire(ringN), band = ring.band, isStone = (j) => j >= band;
   const ringColour = (j) => (isStone(j) ? ICE : RING_GOLD);
   const place = (q, c) => ring.pts.map((p, j) => { const [x, y, z] = qRot(q, p); return [x + c[0], y + c[1], z + c[2], ...ringColour(j)]; });
   const setRing = (j, q, c, o) => { const [x, y, z] = qRot(q, ring.pts[j]); o[0] = x + c[0]; o[1] = y + c[1]; o[2] = z + c[2]; };
 
   // the box acts: the ring stands in the cushion's slit, its lower half sunk, facing the audience
-  const B = ringBox(nBase, nGold, nLid, nCushion), OPEN = 1.9, BORDEAUX = [178, 38, 84], LID = [196, 52, 104], CUSHION = mix(BORDEAUX, PINK, 0.45);
-  const lidStart = nBase + nGold, cushionStart = lidStart + nLid;
-  const boxPts = (a) => [...B.base.map((p) => [...VIEW(p), ...BORDEAUX]), ...B.gold.map((p) => [...VIEW(p), ...GOLD]), ...B.lid.map((p) => [...VIEW(swingLid(p, a)), ...LID]), ...B.cushion.map((p) => [...VIEW(p), ...CUSHION])];
-  const inSlot = VIEW([0, 0.07, 0]), raised = VIEW([0, 0.62, 0.04]);
+  const box = ringCase(boxN), boxPts = box.pose;
+  const inSlot = view(slot), raised = view(elevated);
   const farStars = (m, rx, ry, cy) => Array.from({ length: m }, (_, i) => { const a = (i / m) * TAU + (hash(i * 3.3) - 0.5) * 0.4, r = 1 + 0.12 * hash(i + 5); return [Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r, -0.3]; });
   const boxStars = paint(farStars(stars, 1.15, 0.95, 0.1), mix(PINK, WARM, 0.55));
-  const lidOpen = (t) => OPEN * smooth((t - 0.5) / 2.6);
+  const lidOpen = (t) => OPEN * smooth(t / 3.4);
   // the hand acts: the ring waits above the fingers, then flies a wide arc to the ring finger
   // fünfzehnte Fassung: die Hand aus FlyingStars' Antrags-Show (HAND_PHOTO), Linien in Hand-Weiß, das Armband in Gold
   const H = hand(nContour, nCuff), flatHand = (list, colour) => paint(list.map((p) => [p[0], p[1], 0]), colour);
@@ -585,19 +552,22 @@ function ringStory(n) {
   const heartPts = [...sampleOutline([heartCurve()], Math.round(body * 0.58)).map(([x, y]) => [x * 1.02, y * 1.02 - 0.02, 0.05]), ...sampleOutline([{ pts: heartCurve().pts.map(([x, y]) => [x * 0.84, y * 0.84 - 0.04]) }], body - Math.round(body * 0.58)).map(([x, y]) => [x, y, -0.05])];
   const heartColour = (p) => (p[2] > 0 ? PINK : mix(PINK, VIOLET, 0.6)), centre = [0, -0.02, 0.1];
   const heartSparks = Array.from({ length: sparks }, (_, i) => { const a = (i / sparks) * TAU; return [centre[0] + Math.cos(a) * 0.3, centre[1] + 0.12 + Math.sin(a) * 0.3, 0.15]; });
-  const calm = (j, t, o) => { o[3] = 0.32 + 0.12 * Math.sin(t * 0.7 + j); drift(o, j, t, 0.03); }; // far stars: dim and quiet, drifting gently (vierzehnte Fassung)
+  const calm = (j, t, o) => { o[3] = j < ringN + boxN + 23 ? 0.24 + 0.1 * Math.sin(t * 0.7 + j) : 0; drift(o, j, t, 0.03); }; // far stars: dim and quiet, drifting gently (vierzehnte Fassung)
   const ringLight = (j, t, stoneDim = 0) => (isStone(j) ? lerp(sparkle(j, t, 1.0, 1.65), 0.55, stoneDim) : 0.95 + 0.35 * Math.max(0, Math.sin(Math.atan2(ring.pts[j][1], ring.pts[j][0]) - t * 1.6)) ** 4);
   const sparkPart = (pts) => part("stars", paint(pts, mix(DIAMOND, WARM, 0.4)));
 
   return { beats: [
     act([part("ring", place(Q0, inSlot), { rigid: true }), part("body", boxPts(0)), part("stars", boxStars, { offstage: true })], { caption: message('hochzeit.aJewelleryBoxOpens'), hold: 3.4, frame: "box", live: (b, j, t, o) => {
-      if (j < ringN) o[3] = isStone(j) ? 0.3 + 1.1 * smooth((t - 2.2) / 1) : 0.3 + 0.4 * smooth((t - 2.6) / 1); // the stone shows first as the lid opens
-      else if (j < ringN + boxN) { const k = j - ringN; if (k >= lidStart && k < cushionStart) { const p = VIEW(swingLid(B.lid[k - lidStart], lidOpen(t))); o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; } }
+      if (j < ringN) {
+        const reveal = smooth((lidOpen(t)-.62)/.73);
+        o[3] = reveal * smooth((ring.pts[j][1]+.109)/.052) * ringLight(j,t);
+      } else if (j < ringN + boxN) box.move(j-ringN,lidOpen(t),o);
       else calm(j, t, o);
     } }),
     act([part("ring", place(Q0, raised), { rigid: true }), part("body", boxPts(OPEN)), part("stars", boxStars, { offstage: true })], { caption: message('hochzeit.theRingRisesFromItsCushionTheDiamondSparkles'), hold: 2.6, frame: "box", live: (b, j, t, o) => {
       if (j < ringN) { setRing(j, slerp(Q0, [Math.cos(0.3), 0, Math.sin(0.3), 0], 0.5 - 0.5 * Math.cos(t * 0.9)), raised, o); o[3] = isStone(j) ? sparkle(j, t, 1.05, 1.7) : 0.7 + 0.35 * smooth((t - 0.4) / 1.2); }
-      else if (j >= ringN + boxN) calm(j, t, o);
+      else if (j < ringN + boxN) box.move(j-ringN,OPEN,o);
+      else calm(j, t, o);
     } }),
     act([part("ring", place(Q0, hover), { rigid: true }), part("body", handPts), sparkPart(sparkPts)], { caption: message('hochzeit.aHandTheRingFindsTheRingFinger'), hold: 7.4, frame: "hand", cloud: ["body", "stars"], live: (b, j, t, o) => {
       if (j < ringN) { const { c, q } = flyAt(t); setRing(j, q, c, o); o[3] = ringLight(j, t, Math.sin(Math.PI * turnOf(t))); } // the stone dims while the ring turns
@@ -618,14 +588,23 @@ function ringStory(n) {
  * stone cluster sits on top of the left ring. Light runs round the rings in opposite directions, the stone sparkles.
  */
 function weddingRings2d(n, caption) {
-  const st = Math.max(10, Math.round(n * 0.12)), [a, b] = share(n - st, [1, 1]), C = 0.37, RO = 0.6, RI = 0.49;
+  const st = Math.min(20, Math.max(10, Math.round(n * 0.092))), [a, b] = share(n - st, [1, 1]), C = 0.37, RO = 0.6, RI = 0.49;
   const ringPts = (m, cx) => { const [o, i] = share(m, [RO, RI]); return [...sampleOutline([circle2(cx, 0, RO)], o).map(([x, y]) => [x, y, 0, 1]), ...sampleOutline([circle2(cx, 0, RI)], i).map(([x, y]) => [x, y, 0, 0])]; };
   const sa = 1.92, sx = -C + Math.cos(sa) * RO, sy = Math.sin(sa) * RO; // where the stone sits on the left ring
   const gem = { pts: [[-0.13, 0], [0.13, 0], [0.18, 0.08], [0.1, 0.16], [-0.1, 0.16], [-0.18, 0.08]].map(([x, y]) => { const r = sa - Math.PI / 2, c = Math.cos(r), s = Math.sin(r); return [sx + x * c - y * s, sy + x * s + y * c]; }), closed: true };
   const L = ringPts(a, -C), R = ringPts(b, C), stone = sampleOutline([gem], st);
+  // Hide only the rear band at each crossing. The top and bottom swap
+  // which band is in front, so the two rings actually interlock.
+  const behind = [...L,...R].map(([x,y],j) => {
+    const left = j < a;
+    const r = Math.hypot(x - (left ? C : -C),y);
+    if (left && Math.hypot(x-sx,y-sy)<.13 && y>0) return true;
+    return (left ? y<0 : y>0) && r >= RI-.022 && r <= RO+.022;
+  });
   const CHAMPAGNE = [250, 228, 190], STONE = mix(DIAMOND, VIOLET, 0.45);
   const pts = [...L.map(([x, y]) => [x, y, 0, ...CHAMPAGNE]), ...R.map(([x, y]) => [x, y, 0, ...CHAMPAGNE]), ...stone.map(([x, y]) => [x, y, 0.02, ...STONE])];
   return { beats: [{ pts, caption, live: (bp, j, t, o) => {
+    if (behind[j]) { o[3] = 0; return; }
     if (j >= a + b) { o[3] = sparkle(j, t, 0.95, 1.7); return; }
     const left = j < a, cx = left ? -C : C, ang = Math.atan2(bp[1], bp[0] - cx);
     o[3] = 0.85 + 0.55 * Math.max(0, Math.cos(ang - (left ? 1 : -1) * t * 1.1)) ** 6; // a highlight glides round each band
@@ -642,6 +621,14 @@ const circle2 = (cx, cy, r, k = 96) => ({ pts: Array.from({ length: k }, (_, i) 
  * größeres Motiv geworden (ab UNLOCK[1]).
  */
 function ringsLink(n) {
+  // Hide only the rear band at each crossing. The top and bottom swap
+  // which band is in front, so the two rings actually interlock.
+  const behind = [...L,...R].map(([x,y],j) => {
+    const left = j < a;
+    const r = Math.hypot(x - (left ? C : -C),y);
+    if (left && Math.hypot(x-sx,y-sy)<.13 && y>0) return true;
+    return (left ? y<0 : y>0) && r >= RI-.022 && r <= RO+.022;
+  });
   const CHAMPAGNE = [250, 228, 190], ROSE = mix([250, 210, 190], PINK, 0.35);
   const { left: ra, right: rb } = linkedBands(n, false);
   const angleRank = (pts, cx) => pts.map((p) => frac(Math.atan2(p[1], p[0] - cx) / TAU + 0.25));

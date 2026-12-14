@@ -299,10 +299,11 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const sweep = reel && createSweep(reel, T);
   // Nur die betroffene Seite lädt ihre eigene Lichtregie. Gemeinsame Clips im
   // Cache bleiben unverändert, auch bei gleichzeitig sichtbarer Geschichte.
-  const effect = !reel ? null
+  const effect = src.includes('/heiratsantrag-hugenpoet/')
+    ? (await import('./show-wedding-reel.mjs')).createProposalEffect
+    : !reel ? null
     : src.includes('/fruehlingsfest-essen/') ? (await import('./show-essen-reel.mjs')).createEssenEffect
-    : /\/(heiratsantrag-hugenpoet|hochzeit-recklinghausen)\//.test(src)
-      ? (await import('./show-wedding-reel.mjs')).createWeddingEffect : null;
+    : src.includes('/hochzeit-recklinghausen/') ? (await import('./show-wedding-reel.mjs')).createWeddingEffect : null;
   const effects = new WeakMap();
   const XFT = paced ? XF_PACED : XF, RATE_T = paced ? RATE_PACED : RATE;
   // Abschnitte kommen fertig mit dem Clip (clip.pace, im Decoder-Worker berechnet). Vorher rechnete sie paceSegments hier
@@ -343,6 +344,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       out[o] = tmp[0]; out[o + 1] = tmp[1];
       if (on) { out[o + 2] = tmp[3]; out[o + 3] = tmp[4]; out[o + 4] = tmp[5]; out[o + 5] = tmp[6] * opacity; } else out[o + 5] = 0;
     }
+    effects.get(c)?.(t, out);
   };
   // Szene in eigenem Rahmen (scene.ownFrame, z. B. der QR-Code der Bokkenrijders-Geschichte, nicht aus der Showdatei):
   // kein Flug zwischen den Koordinaten zweier Rahmen, sondern aus- und wieder einblenden (Runde 6, Marc: „weird entry“)
@@ -368,7 +370,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const get = async (i) => {
     const { id, gaps } = scenes[(i + N) % N];
     const c = ready.get(id) ?? await loadClip(base, id, index.maxCachedClips, gaps ?? []);
-    if (effect && !effects.has(c)) effects.set(c, effect(c));
+    if (effect && !effects.has(c)) effects.set(c, effect(c, Boolean(reel)));
     ready.delete(id); ready.set(id, c);
     if (index.maxCachedClips && ready.size > index.maxCachedClips) {
       const oldest = [...ready.keys()].find((key) => key !== id && key !== scenes[cur].id && key !== scenes[xf?.to]?.id);
@@ -488,7 +490,6 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (cut || card < 0) enter(cur);
     aim = targetOf(c);
     sample(c, tau, M);
-    effects.get(c)?.(tau, M);
     if (cut || !view) { view = { ...aim }; lit.set(M); }
     onProgress(shot.progress);
   };

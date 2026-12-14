@@ -1,3 +1,4 @@
+import { dove, elephant } from './catalog-wildlife.js';
 import { GEARS as GEARS_2D, GEAR_SPEED, gearOutline, gearPhases } from './gear-train.js';
 // Semantic masks traced against the catalogue point renders, not x<0: tilted bowls cross the centre.
 // Indices refer to immutable catalogue variants. Spark points above the rims belong to neither glass.
@@ -136,6 +137,8 @@ function bats(pts) {
 
 /** Dedicated actions share the catalogue's stable point identity and the engine's reduced-motion path. */
 export function catalogAction(key,f,pts,options) {
+  if(key==='taube') return dove(pts);
+  if(key==='elefant') return elephant(options.n);
   if(key==='fledermaeuse') return bats(pts);
   if(key==='smiley') {
     const eye=pts.flatMap((p,j)=>p[0]>.12&&p[0]<.55&&p[1]>.02&&p[1]<.36?[j]:[]).sort((a,b)=>pts[a][0]-pts[b][0]);

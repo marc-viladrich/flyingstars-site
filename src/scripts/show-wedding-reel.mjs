@@ -1,3 +1,5 @@
+import { caseEffect } from './show-ring-case.mjs';
+
 // Nur für die kurzen Rekonstruktions-Reels. Quelle und lange Wiedergabe bleiben
 // unangetastet. Alle Zeiten sind lokale Clipzeiten, auch beim Zurückspulen.
 const clamp = x => Math.max(0, Math.min(1, x));
@@ -116,4 +118,8 @@ export function createWeddingEffect(clip) {
   if (clip.id === 'a07' || clip.id === 'h03') return cupid(clip);
   if (clip.id === 'a01' || clip.id === 'a05') return lettering(clip);
   return null;
+}
+
+export function createProposalEffect(clip, short) {
+  return caseEffect(clip, short) ?? (short ? createWeddingEffect(clip) : null);
 }

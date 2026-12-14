@@ -24,7 +24,7 @@ const spacing = (P, idx) => { const d = idx.map((i) => Math.min(...idx.map((k) =
 const scene = async (key, n = 200) => (await catalogScene(key, 'SPARK', Math.max(n, catalogMinDrones(key)), key)).beats[0];
 
 // Gewollte Verformungen (keine starren Teile): Stoff, Partikel, das Lid beim Zwinkern
-const DEFORM = { fahnen: 'Stoff weht', konfetti: 'Konfetti fliegt aus', sektflasche: 'Perlen steigen', anstossen: 'Funken springen', smiley: 'Lid schließt sich' };
+const DEFORM = { galaxie: 'Sterne auf individuellen Umlaufbahnen, geprüft in organic-catalog.test.mjs', fahnen: 'Stoff weht', konfetti: 'Konfetti fliegt aus', sektflasche: 'Perlen steigen', anstossen: 'Funken springen', smiley: 'Lid schließt sich' };
 
 test('2D: jede Bewegung bewegt starre Teile, nichts morpht (alle 2D-Motive)', async () => {
   const bad = [];

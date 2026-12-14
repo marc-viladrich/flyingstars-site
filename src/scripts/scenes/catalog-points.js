@@ -1,3 +1,4 @@
+import { orbit } from './galaxy-motion.js';
 import { TAU, mix, frac, hash, yaw, roll, pitch, sway, breathe, glint, sparkle, chase, trace, wander, lightRank, part, act } from '../show-motion.js';
 import { ease } from './catalog-3d/kit.js';
 
@@ -19,14 +20,20 @@ export async function pointGeometry({ id, n, flat, motion, spark, sparkLimit }) 
     if (!analysed.has(id)) analysed.set(id, analyse(source, { flat: false }));
     return { f, source, derived: resample(source, n, { flat: false, analysis: analysed.get(id) }), hub };
   }
-  if (!prepared.has(id)) prepared.set(id, prepareLines(round ? mapLines(lines, round) : lines));
+  if (!prepared.has(id)) {
+    // Im Katalog sind die Augen der Fledermäuse die einzigen roten Punkte.
+    const featureDots = f.key === 'fledermaeuse'
+      ? source.flatMap(([x, y, , r, g, b], i) => r > 170 && g < 60 && b < 60 ? [[x, y, i]] : [])
+      : [];
+    prepared.set(id, prepareLines(round ? mapLines(lines, round) : lines, { featureDots }));
+  }
   const L = prepared.get(id), sample = spark ? sparkSample(L, n, sparkLimit ?? source.length) : stageSample(L, n);
   return { f, source, round, hub, ...attach(sample.pts, source, L.drop), anchors: sample.anchors ?? 0, dots: sample.dots, lineParts: sample.pts.map((p) => p[3]) };
 }
 /** Aktionen, die nur Lagen lesen (keine Katalogindizes): sie laufen direkt auf den abgetasteten Drohnen. */
-const BY_PLACE = new Set(['fledermaeuse', 'smiley', 'handschlag', 'zahnraeder', 'batterie']);
+const BY_PLACE = new Set(['elefant', 'taube', 'fledermaeuse', 'smiley', 'handschlag', 'zahnraeder', 'batterie']);
 /** Aktionen, die eine eigene Form bauen (starre Hände, Räder im Eingriff): die Drohnen haben keinen Katalog-Elternpunkt. */
-const OWN_FORM = new Set(['handschlag', 'zahnraeder', 'batterie']);
+const OWN_FORM = new Set(['elefant', 'handschlag', 'zahnraeder', 'batterie']);
 /** Profile, die das ganze Bild in der Bildebene drehen: das Bild muss rund sein, sonst eiert es (Wächter im Test). */
 export const WHOLE_TURN = new Set(['swirl', 'spin']);
 /** Profile, deren Motive in SPARK nur Licht bewegen, auch wenn sie räumlich sind (siehe glow, shimmer). */
@@ -187,8 +194,11 @@ function profile(motion, f, pts, { body = false, needleHub = null } = {}) {
       const of = new Map(), a = settle(1.15, 0.55); (g.wings ?? []).forEach((w, k) => w.idx.forEach((j) => of.set(j, [w, k])));
       return (b, j, t, o) => { const hit = of.get(j); if (hit) yaw(o, (hit[1] ? 1 : -1) * a(t), hit[0].hinge, 0); o[3] = lift(j, t); if (body) swayAll(o, t); };
     }
-    // Runde 10b: ruhig wie die 3D-Galaxie (0,14 rad/s), um die Mitte des rund gezogenen Bilds (roundingMap)
-    case 'swirl': { const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length; return (b, j, t, o) => { roll(o, t * 0.14, cx, cy); o[3] = lift(j, t); if (body) pitch(o, 0.5); }; }
+    case 'swirl': {
+      const centre = [0,1].map(d => pts.reduce((sum,p) => sum + p[d], 0) / pts.length);
+      const size = Math.max(...pts.map(p => Math.hypot(p[0]-centre[0],p[1]-centre[1])));
+      return (b,j,t,o) => orbit(o,t,centre[0],centre[1],size);
+    }
     // Runde 10b: eine Blume am Stiel dreht sich nicht als Bild um ihre Mitte (der Stiel kreiste mit), sie wiegt sich um den Fuß des Stiels
     case 'stem': { const low = pts.reduce((m, p) => (p[1] < m[1] ? p : m), pts[0]), a = settle(0.07, 0.8); return (b, j, t, o) => { roll(o, a(t) - 0.035 * (1 - Math.cos(t * 0.5)), low[0], low[1]); o[3] = lift(j, t); if (body) swayAll(o, t); }; }
     // als Körper nur gekippt (feste Neigung zeigt die zweite Ebene), Drehen und Schwenken zugleich ergäben ungleiche Wege

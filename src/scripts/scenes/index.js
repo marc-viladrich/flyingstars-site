@@ -60,23 +60,33 @@ const grossModules = new Map();
  * (wie catalog-body.js), die Punktgröße (beat.drones) bleibt scharf und fitPts hält den Ausschnitt stabil.
  */
 const CAP_GROUPS = [
+  [156, "clock"],
+  [208, "clock3d"],
+  [240, "wheel2d bulb2d kick2d rocket"],
+  [250, "fernsehturm2d rheinturm2d"],
+  [270, "champagne3d"],
+  [280, "clockStory champagneStory trophyStory dolphin2d rheinturm3d rheinturmPlus"],
+  [300, "hummingbird2d fernsehturm3d fernsehturmPlus"],
   [280, "snow2d snow3d clover2d clover3d cloverStory heart2d weddingRings2d rings3d notes2d logo logo3d logoStory masks"],
-  [340, "tree3d treeStory snowTree3d snowTreeStory snowTreeStarStory spiral2d spiral3d spiralStory torus3d sphere3d qrStory qrLogoStory"],
+  [340, "ringStory tree3d treeStory snowTree3d snowTreeStory snowTreeStarStory spiral2d spiral3d spiralStory torus3d sphere3d qrStory qrLogoStory"],
   [260, "qr2d qrHorizon"],
-  [360, "clock clock3d clockStory champagne3d champagneStory flutes2d bulb2d bulb3d bulbStory trophy2d trophy3d trophyStory shield shield3d shieldStory tower tower3d towerStory book2d book3d bookStory harpHorizon harpStory masks3d maskStory curtain curtainStar curtainStory compass2d compass3d wheel2d wheel3d wheelStory jahre2d adventskranz2d"],
-  [450, "dancer2d dancer3d dancerStory hummingbird2d hummingbird3d hummingbirdStory dolphin2d dolphin3d dolphinStory butterfly2d butterfly3d butterflyStory lotus3d lotusStory dragon3d dragonStory dragonRise travelStory kick2d kickHorizon diveHorizon"],
-  [480, "fireworkSpark fireworkHorizon fireworkStory kickStory diveStory heartsStory heartTunnel wingedHeart ringsLink ringStory planeStory"], // Runde 8: großer Papierflieger mit Leuchtspur, ab 480 scharf mit Reserve
+  [360, "flutes2d bulb3d bulbStory trophy2d trophy3d shield shield3d shieldStory tower tower3d towerStory book2d book3d bookStory harpHorizon harpStory masks3d maskStory curtain curtainStar curtainStory compass2d compass3d wheel3d wheelStory jahre2d adventskranz2d"],
+  [450, "dancer2d dancer3d dancerStory hummingbird3d hummingbirdStory dolphin3d dolphinStory butterfly2d butterfly3d butterflyStory lotus3d lotusStory dragon3d dragonStory dragonRise travelStory kickHorizon diveHorizon"],
+  [480, "fireworkSpark fireworkHorizon fireworkStory kickStory diveStory heartsStory heartTunnel wingedHeart ringsLink planeStory"], // Runde 8: großer Papierflieger mit Leuchtspur, ab 480 scharf mit Reserve
   [700, "dragonHead"], // Runde 7 (13.12.2026): Drachenkopf als modellierte Hülle mit Konturlinien, bis 700 kommen Teile dazu
   [580, "adventskranz3d adventskranzStory"],
   [620, "countdown3d countdownStory"],
-  [420, "skaters3d skatersStory"],
-  [680, "potteryWheel3d potteryWheelStory octopus3d octopusStory"],
-  [720, "cyclist3d cyclistStory pralinen3d pralinenStory"],
-  [760, "satellite3d satelliteStory sleigh3d sleighStory robotArm3d robotArmStory"],
-  [760, "factoryCampus3d factoryCampusStory"],
+  [420, "rocket3d rocketStory skaters3d skatersStory"],
+  [680, "marketSquare3d marketSquareStory potteryWheel3d potteryWheelStory octopus3d octopusStory"],
+  [600, "pralinen3d pralinenStory satellite3d satelliteStory"],
+  [640, "factoryCampus3d factoryCampusStory"],
+  [720, "cyclist3d cyclistStory"],
+  [760, "sleigh3d sleighStory robotArm3d robotArmStory"],
   [820, "firstDance3d firstDanceStory robotGripperStory spalier3d spalierStory"],
-  [900, "organ3d organStory marketSquare3d marketSquareStory aurora3d auroraStory"],
-  [1000, "conveyor3d conveyorStory soundField3d soundFieldStory headquarters3d headquartersStory"],
+  [850, "celestialClockwork3d celestialClockworkStory"],
+  [900, "organ3d organStory aurora3d auroraStory conveyor3d conveyorStory"],
+  [950, "headquarters3d headquartersStory"],
+  [1000, "soundField3d soundFieldStory"],
 ];
 export const SCENE_MAX = new Map(CAP_GROUPS.flatMap(([cap, names]) => names.split(" ").map((name) => [name, cap])));
 

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createField } from './show-field.js';
+import { prepareQuietLight } from './show-playback-motion.js';
 
 const points = (n) => Array.from({ length: n }, (_, i) => [
   Math.cos(i * 2.399) * Math.sqrt((i + 1) / n),
@@ -8,21 +9,22 @@ const points = (n) => Array.from({ length: n }, (_, i) => [
 ]);
 const scene = (n, extra = {}) => ({ beats: [{ pts: points(n), hold: Infinity, ...extra }] });
 
-function fixture(t) {
+function fixture(t, options) {
   const saved = new Map();
   const set = (key, value) => { saved.set(key, Object.getOwnPropertyDescriptor(globalThis, key)); Object.defineProperty(globalThis, key, { configurable: true, writable: true, value }); };
   t.after(() => { for (const [key, descriptor] of saved) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key]; } });
-  let callback, ms = 0;
+  let callback, ms = 0, onReduce;
+  const reduced = { matches: false, addEventListener(_type, fn) { onReduce = fn; } };
   const ctx = { setTransform() {}, clearRect() {}, fillRect() {}, createRadialGradient: () => ({ addColorStop() {} }),
     drawImage(_image, ...coords) { assert.ok(coords.every(Number.isFinite), 'every painted coordinate is finite'); } };
   set('window', { __showTrace: [] }); set('devicePixelRatio', 1);
-  set('matchMedia', () => ({ matches: false, addEventListener() {} }));
+  set('matchMedia', () => reduced);
   set('document', { hidden: false, documentElement: { classList: { contains: () => false } }, addEventListener() {}, createElement: () => ({ getContext: () => ctx }) });
   set('IntersectionObserver', class { observe() {} });
   set('requestAnimationFrame', (fn) => { callback = fn; return 1; });
   set('cancelAnimationFrame', () => { callback = null; });
   const canvas = { dataset: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 900, height: 600 }) };
-  const field = createField(canvas);
+  const field = createField(canvas, options);
   const advance = (frames = 1, delta = 100) => { for (let i = 0; i < frames && callback; i++) { const fn = callback; callback = null; fn(ms += delta); } };
   const complete = (n) => {
     assert.equal(canvas.dataset.lit, String(n));
@@ -31,7 +33,8 @@ function fixture(t) {
     assert.ok(coords.every((p) => p?.length === 2 && p.every(Number.isFinite)));
     assert.equal(new Set(coords.map((p) => p.join(','))).size, n, 'all distinct places are assigned');
   };
-  return { field, canvas, advance, complete };
+  const reduce = (matches) => { reduced.matches = matches; onReduce?.(); };
+  return { field, canvas, advance, complete, reduce };
 }
 
 test('capacity grows beyond 1,000 twice, renders every point and clears the tail on instant shrink', (t) => {
@@ -105,4 +108,39 @@ test('instant shows the requested beat while playing and the end of its motif on
   field.setPaused(true);
   field.show(story(), 120, 1, { instant: true, at: 0 });
   assert.equal(canvas.dataset.beat, '2', 'angehalten: das fertige Motiv');
+});
+
+test('the configurator starts the authored clock at zero and pauses the exact frame', (t) => {
+  const { field, advance, reduce } = fixture(t, { playFromStart: true });
+  const beat = { pts: points(24), hold: 3 };
+  beat.quietLight = prepareQuietLight(beat);
+  const scene = { beats: [beat], loopTo: 0 };
+  field.show(scene, 24, 1, { instant: true });
+  const start = field.drones(24);
+  advance(9);
+  const moving = field.drones(24);
+  assert.notDeepEqual(moving, start);
+  assert.ok(field.timeline().frac > 0 && field.timeline().frac < 0.4);
+  field.setPaused(true);
+  advance(10);
+  assert.deepEqual(field.drones(24), moving);
+  field.setPaused(false);
+  advance(3);
+  assert.notDeepEqual(field.drones(24), moving);
+  reduce(true);
+  const still = field.drones(24);
+  advance(10);
+  assert.deepEqual(field.drones(24), still);
+  assert.deepEqual(still, start, 'reduced motion presents the base lighting');
+});
+
+test('the field skips an automatic flight between matching authored chapter poses', (t) => {
+  const { field, canvas, advance } = fixture(t, { playFromStart: true });
+  const base = points(24);
+  const first = { pts: base, hold: 1, live: (p, j, time, out) => { out[0] += 0.05 * Math.min(1, time); } };
+  const second = { pts: base.map(([x, ...other]) => [x + 0.05, ...other]), seamless: true, hold: 1 };
+  field.show({ beats: [first, second] }, 24, 1, { instant: true });
+  advance(13);
+  assert.equal(canvas.dataset.beat, '1');
+  assert.equal(canvas.dataset.flight, '0.00');
 });

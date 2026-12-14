@@ -38,12 +38,13 @@ builders.snow3d = (n, caption) => {
     segs.forEach((q, i) => { for (let c = 0; c < counts[i]; c++) { const u = (c + 1) / counts[i]; pts.push([q.from[0] + (q.to[0] - q.from[0]) * u, q.from[1] + (q.to[1] - q.from[1]) * u, 0]); meta.push({ plane: p, tip: c === counts[i] - 1, arm: q.arm }); } });
   });
   const colour = (pt, j) => (meta[j].tip ? CYAN : mix(DIAMOND, WARM, meta[j].plane * 0.25));
-  return { beats: [{ pts: paint(pts, colour), caption, live: (b, j, t, o) => {
+  return { beats: [{ pts: paint(pts, colour), caption, frontCount: per[0], live: (b, j, t, o) => {
     const m = meta[j], open = smooth(t / 1.1);
     if (m.plane) yaw(o, (m.plane * TAU / 6) * open); // Ebenen 2 und 3 falten auf 60° und 120° auf
     yaw(o, 0.55 * Math.max(0, t - 0.5) ** 2 / (1 + Math.max(0, t - 0.5))); // danach Drehung um die Hochachse, sanft anlaufend
     pitch(o, 0.18 * open);
     o[3] = m.tip ? 0.95 + 0.7 * Math.exp(-(((frac(t / 2.2 - m.arm / 6 - m.plane / 3) - 0.5) / 0.09) ** 2)) * (0.7 + 0.3 * hash(j)) : 1;
+    if (m.plane) o[3] *= smooth((open * Math.abs(b[0]) - .025) / .16);
   } }] };
 };
 
@@ -63,7 +64,7 @@ const FLAT_HOLD = 0.9, UNFOLD_HOLD = 2.6;
 function escalation(n) {
   const unfold = builders.snow3d(n, message("winter.itUnfoldsIntoSpace")).beats[0];
   // flach: dieselben Punkte, nur das Licht funkelt an den Spitzen (die cyanfarbenen Drohnen), keine Bewegung
-  const flat = { pts: unfold.pts, caption: message("winter.aSnowflake"), hold: FLAT_HOLD, live: (b, j, t, o) => { o[3] = b[3] < 100 ? 0.95 + 0.6 * Math.exp(-(((frac(t / 1.6 - Math.atan2(b[1], b[0]) / TAU) - 0.5) / 0.1) ** 2)) : 0.92 + 0.08 * Math.sin(t * 1.4 + j); } };
+  const flat = { pts: unfold.pts, caption: message("winter.aSnowflake"), hold: FLAT_HOLD, live: (b, j, t, o) => { o[3] = j >= unfold.frontCount ? 0 : b[3] < 100 ? 0.95 + 0.6 * Math.exp(-(((frac(t / 1.6 - Math.atan2(b[1], b[0]) / TAU) - 0.5) / 0.1) ** 2)) : 0.92 + 0.08 * Math.sin(t * 1.4 + j); } };
   return [flat, { ...unfold, hold: UNFOLD_HOLD }];
 }
 // zum Baum über die lebendige Wolke (wie in 3D+): der direkte Flug von der räumlichen Flocke zur Spirale lief als Knäuel

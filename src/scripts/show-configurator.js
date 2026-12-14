@@ -75,6 +75,7 @@ if (form) {
     },
     fitProjected: true,
     fitWhenUsed: true,
+    playFromStart: true,
     onBeat: (k, beat) => {
       $("#cfg-scene").textContent = beat.caption;
       if (beat.showcase) drawShowcaseNow(k, beat.showcase);
@@ -413,8 +414,8 @@ if (form) {
     // warmweiß ohne Paketfarbe (keine Pakete mehr im Konfigurator)
     const tint = null;
     const p = pkgName(), base = `${occasion.id}|${p}|${showDrones}`, withTour = tour && text;
-    const main = memo(`main|${base}|${text}|${style}`, () => buildSequence(motifs(), p, showDrones, tint, occasion.id));
-    const tourSeq = withTour ? memo(`tour|${base}|${text}`, () => buildSequence(TOUR_STYLES.map(textMotif), p, showDrones, tint, occasion.id)) : null;
+    const main = memo(`main|${base}|${text}|${style}`, () => buildSequence(motifs(), p, showDrones, tint, occasion.id, { continuousPlayback: true }));
+    const tourSeq = withTour ? memo(`tour|${base}|${text}`, () => buildSequence(TOUR_STYLES.map(textMotif), p, showDrones, tint, occasion.id, { continuousPlayback: true })) : null;
     return memo(`show|${base}|${text}|${style}|${withTour}`, async () => {
       return composeShow({
         main: await main, tour: await tourSeq, textStyle, textSegment: showOccasion.motifs.length,

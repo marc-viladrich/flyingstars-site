@@ -152,8 +152,8 @@ const colourOf = (k) => ({ haus: HOUSE, fenster: WINDOW, uhr: CLOCK, tuer: WINDO
 
 // ---------------------------------------------------------------- 3D ----------
 const HOLD3D = 11;
-function marketSquare3d(n, caption) {
-  const lv = level(n), S = squareModel(n, lv), list = squareList(S);
+function marketSquare3d(n, caption, { detailDrones = n } = {}) {
+  const lv = level(detailDrones), S = squareModel(n, lv), list = squareList(S);
   const view = (o, t) => { yaw(o, -0.34 + 0.68 * ease(t / HOLD3D * 1.05) + 0.05 * Math.sin((t * TAU) / 11)); pitch(o, 0.32, 0, 0); return o; };
   const pose = (j, t, o) => { const p = list[j].p; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; return view(o, t); };
   const light = (j, t) => {
@@ -175,8 +175,8 @@ const ACT = [0, 3.4, 9.0, 14.2, 20.5];
 /** Drohnen im Lichtkreis: ein Fünftel, höchstens 150 (sonst steht er dichter als der Platz) */
 const ringCount = (n) => Math.min(150, Math.round(n * 0.2));
 const T_LAMPS = [3.6, 7.0], T_WIN = [5.6, 8.4], T_RISE = [9.4, 13.6], T_BURST = 14.6;
-function marketSquareStory(n) {
-  const lv = level(n), nRing = ringCount(n), S = squareModel(n - nRing, lv), list = squareList(S), nS = list.length;
+function marketSquareStory(n, caption, { detailDrones = n } = {}) {
+  const lv = level(detailDrones), nRing = ringCount(n), S = squareModel(n - nRing, lv), list = squareList(S), nS = list.length;
   // Lichtkreis: liegt im Pflaster um den Brunnen; je Drohne Winkel und Schale des späteren Sterns
   // im Stern liegt jede Drohne auf einem von RING.rays Strahlen (der nächste zu ihrem Winkel), auf ihm nach Reihenfolge außen
   const ring = Array.from({ length: nRing }, (_, i) => { const a = (i / nRing) * TAU, k = Math.round((a / TAU) * RING.rays) % RING.rays; return { a, k, shell: 0, ray: (k / RING.rays) * TAU }; });
@@ -228,8 +228,8 @@ function marketSquareStory(n) {
 }
 
 export const builders = {
-  marketSquare3d: (n, caption) => marketSquare3d(n, caption),
-  marketSquareStory: (n) => marketSquareStory(n),
+  marketSquare3d,
+  marketSquareStory,
 };
 export const _internal = { ACT, T_LAMPS, T_WIN, T_RISE, T_BURST, squareList, model: squareModel };
 /** Für die Werkzeuge: Art einer Drohne. */

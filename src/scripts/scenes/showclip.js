@@ -1,3 +1,4 @@
+import { orbit } from './galaxy-motion.js';
 // Ausschnitte aus echten FlyingStars-Shows als Konfigurator-Motive (Marc, 02.12.2026: Drache, Dinosaurier, Tigeraugen,
 // Porträts und LED-Wand aus der Frühlingsshow, Reiter, Flammen und Mond aus Bokkenrijders). Quelle: die Showspuren der
 // Kundenvorschau, exportiert mit clips-export.py (Hub-Ordner flyingstars/31-shows-bokkenrijders-fruehling-2026-12-02) nach
@@ -102,7 +103,14 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
   }
   // Position weich durch die Abtastpunkte, Farbe angehoben (show-data.js, wie die Fallstudien; Marc 02.12.: „viel zu dunkel“)
   const tmp = new Float32Array(7), sample = createTrackSampler(clip);
+  // The original galaxy alternately blanks and reassigns tracks. Anchor
+  // each star to the fully illuminated first frame for one continuous orbit.
+  const galaxy = clip.id === 'fs-galaxie';
   const live = (b, j, t, o) => {
+    if (galaxy) {
+      orbit(o, t, 0, 0, 1, -1);
+      return;
+    }
     const sourceTime = offset + t * speed;
     // Auch dunkel fliegt jede Drohne ihre Spur weiter (Position immer aus der Show): Ohne das stand sie dunkel an ihrem
     // Ruheplatz und sprang beim Aufleuchten in einem Bild an ihren Platz in der Spur (Galaxie, LED-Raster: bis 28 Einheiten/s).

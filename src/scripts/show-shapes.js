@@ -2,6 +2,7 @@
 // from them (extruded outlines, surfaces of revolution). Every builder returns exactly n points [x, y, z]; y is up.
 // Pure functions without DOM or randomness, unit-tested in scripts/show-geometry.test.mjs.
 import { sampleOutline, circle, evenSubset } from "./show-geometry.js";
+import { sampleSpacedOutline } from "./scenes/catalog-resample.js";
 
 const TAU = Math.PI * 2;
 const line = (...pts) => ({ pts, closed: false });
@@ -41,7 +42,7 @@ const crestFields = [
   line([0.2, 0.34], [0.2, 0.78]), poly([0.2, 0.78], [0.56, 0.68], [0.2, 0.58]), // right field: a flag on its pole
 ];
 const crestStar = { pts: Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * TAU, r = i % 2 ? 0.11 : 0.26; return [Math.sin(a) * r, -0.22 + Math.cos(a) * r]; }), closed: true };
-export const shield = (n) => flat(sampleOutline([shieldPath, ...crestFields, crestStar], n));
+export const shield = (n) => flat(sampleSpacedOutline([shieldPath, ...crestFields, crestStar], n));
 // A rolled rim frames a single convex face. The flag's hoist is the pole,
 // so its return edge and the extra flagpole do not trace the same line.
 export function shield3d(n) {
@@ -120,12 +121,33 @@ export function maskPaths(cx, cy, tilt, sad) {
 }
 const inside = (poly2, x, y) => { let c = false; for (let i = 0, j = poly2.length - 1; i < poly2.length; j = i++) { const [xi, yi] = poly2[i], [xj, yj] = poly2[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
 export const MASKS = { tragedy: [-0.33, -0.12, -0.28], comedy: [0.3, 0.12, 0.22] };
-/** The pair as in the classic icon: tragedy behind on the left, comedy overlapping it on the right; whatever of the
- * tragedy lies behind the comedy stays out of the picture. Returns [tragedy points, comedy points]. */
+export const MASKS_2D = { tragedy: [-0.56, -0.12, -0.24], comedy: [0.56, 0.12, 0.2] };
+
+function flatMask(n, [cx, cy, tilt], sad) {
+  const expression = (x, y, halfWidth, height) => line(...Array.from({ length: 17 }, (_, i) => {
+    const u = i / 16;
+    return [cx + x + halfWidth * (2 * u - 1), cy + y + height * Math.sin(Math.PI * u)];
+  }));
+  const paths = turn2d([
+    maskFace(cx, cy),
+    expression(-0.18, 0.13, 0.115, sad ? -0.075 : 0.075),
+    expression(0.18, 0.13, 0.115, sad ? -0.075 : 0.075),
+    expression(0, sad ? -0.36 : -0.11, 0.255, sad ? 0.16 : -0.23),
+  ], cx, cy, tilt);
+  const lengths = paths.map(pathLength);
+  const counts = lengths.map(() => 0);
+  for (let i = 0; i < n; i++) {
+    const next = counts.reduce((best, count, j) => lengths[j] / (count + 1) > lengths[best] / (counts[best] + 1) ? j : best, 0);
+    counts[next]++;
+  }
+  // Each stroke has its own sampling phase and both whole faces fit beside each other.
+  return paths.flatMap((p, i) => flat(sampleOutline([p], counts[i])));
+}
+
+/** Returns the red tragedy and the gold comedy as two complete faces. */
 export function maskPair(n) {
-  const [trag, com] = share(n, [1, 1.15]), front = maskPaths(...MASKS.comedy, false);
-  const hidden = front[0].pts, back = sampleOutline(maskPaths(...MASKS.tragedy, true), trag * 2).filter(([x, y]) => !inside(hidden, x, y));
-  return [flat(evenSubset(back.map(([x, y]) => [x, y, 0]), trag).map(([x, y]) => [x, y])), flat(sampleOutline(front, com))];
+  const [trag, com] = share(n, [1, 1]);
+  return [flatMask(trag, MASKS_2D.tragedy, true), flatMask(com, MASKS_2D.comedy, false)];
 }
 /** A mask as a 3D body: features on the front, the face rim repeated behind it to show the depth. */
 export function mask3d(n, sad = false, cx = 0, cy = 0, tilt = 0, depth = 0.24) {
@@ -305,7 +327,7 @@ export const bubbles = (n) => Array.from({ length: n }, (_, i) => { const c = i 
 const trophyProfile = [[0.32, -0.92], [0.3, -0.82], [0.1, -0.76], [0.06, -0.5], [0.12, -0.42], [0.07, -0.32], [0.18, -0.2], [0.34, 0.05], [0.42, 0.35], [0.45, 0.62]];
 const trophyHandles = [1, -1].map((s) => line([s * 0.43, 0.52], [s * 0.62, 0.55], [s * 0.7, 0.42], [s * 0.64, 0.24], [s * 0.48, 0.12], [s * 0.36, 0.06]));
 export const trophyPath = () => line(...trophyProfile.slice().reverse().map(([r, y]) => [-r, y]), ...trophyProfile.map(([r, y]) => [r, y]));
-export const trophy2d = (n) => flat(sampleOutline([trophyPath(), ...trophyHandles, line([-0.45, 0.62], [0.45, 0.62])], n));
+export const trophy2d = (n) => flat(sampleSpacedOutline([trophyPath(), ...trophyHandles, line([-0.45, 0.62], [0.45, 0.62])], n));
 /** Trophy as a wireframe (eight profile lines, rim ring) with both handles; upTo cuts it at a height (it grows). */
 export function trophy3d(n, upTo = 1) {
   const M = 8, [body, rim, handles] = share(n, [6, 1.2, 1.4]), per = share(body, Array(M).fill(1)), prof = trophyProfile.filter(([, y]) => y <= upTo - 0.38 || upTo >= 1);
@@ -321,7 +343,7 @@ export const bulbPath = () => line(...bulbProfile.slice().reverse().map(([r, y])
 const thread = line(...Array.from({ length: 9 }, (_, i) => [i % 2 ? 0.13 : -0.13, -0.8 + i * 0.04]));
 /** The filament: two posts and a zigzag coil, in the middle of the bulb. */
 export const filamentPath = () => line([-0.08, -0.42], [-0.08, 0.02], ...Array.from({ length: 7 }, (_, i) => [-0.08 + (i * 0.16) / 6, i % 2 ? 0.1 : 0.02]), [0.08, -0.42]);
-export const bulb2d = (n) => { const [g, f] = share(n, [4, 1.2]); return [...flat(sampleOutline([bulbPath(), thread], g)), ...flat(sampleOutline([filamentPath()], f))]; };
+export const bulb2d = (n) => { const [g, f] = share(n, [4, 1.2]); return [...flat(sampleSpacedOutline([bulbPath(), thread], g)), ...flat(sampleSpacedOutline([filamentPath()], f))]; };
 /** Bulb as a wireframe (six profile lines) plus the filament; returns [glass, filament]. */
 export function bulb3d(n) {
   const [g, f] = share(n, [4, 1]), M = 6, per = share(g, Array(M).fill(1)), profile = line(...bulbProfile.map(([r, y]) => [r, y]));
@@ -335,7 +357,7 @@ const head = (cx, cy) => ({ pts: Array.from({ length: 20 }, (_, i) => { const a 
 export const notePaths = () => [head(-0.32, -0.5), head(0.38, -0.3), line([-0.18, -0.46], [-0.18, 0.5]), line([0.52, -0.26], [0.52, 0.7]), line([-0.18, 0.5], [0.52, 0.7]), line([-0.18, 0.38], [0.52, 0.58])];
 /** One eighth note (♪) with its flag. */
 export const notePath1 = () => [head(-0.05, -0.45), line([0.09, -0.41], [0.09, 0.6]), line([0.09, 0.6], [0.2, 0.45], [0.32, 0.3], [0.3, 0.12])];
-export const notes2d = (n) => flat(sampleOutline(notePaths(), n));
+export const notes2d = (n) => flat(sampleSpacedOutline(notePaths(), n));
 export const notes3d = (n) => extrudePaths(notePaths(), n, 0.2);
 
 // ---------- Silvester: four-leaf clover ----------
@@ -344,7 +366,7 @@ const leaf = (rot) => { const pts = Array.from({ length: 60 }, (_, i) => { const
 export const cloverLeaves = (k = 4) => Array.from({ length: k }, (_, i) => leaf((i * TAU) / k));
 /** The stem, leaving the middle in direction a (radians) with a slight bend. */
 export const cloverStem = (a = -Math.PI / 4) => line(...Array.from({ length: 5 }, (_, i) => { const r = 0.05 + i * 0.22, b = a - 0.15 * (i / 4); return [Math.cos(b) * r, Math.sin(b) * r]; }));
-export const clover2d = (n) => flat(sampleOutline([...cloverLeaves(), cloverStem()], n));
+export const clover2d = (n) => flat(sampleSpacedOutline([...cloverLeaves(), cloverStem()], n));
 export const clover3d = (n, k = 4) => extrudePaths([...cloverLeaves(k), cloverStem(k === 4 ? -Math.PI / 4 : -Math.PI / 2)], n, 0.18);
 /** A short melody: five staff lines and five notes (head and stem); returns { staff, notes: [pts per note] }. */
 export function melody(n) {

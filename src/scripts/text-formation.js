@@ -32,7 +32,13 @@ function draw(lines, count, style) { // one formation in metres, or null when it
   let c = FK.plan.evaluate(g, count, st, false);
   if (!c.feasible && c.parity) c = FK.plan.evaluate(g, count, Object.assign({}, st, { symmetry: false }), false);
   if (!c.feasible) return null;
-  return { pts: c._layout.drones.map((d) => [d.p[0] * c.s, d.p[1] * c.s, 0]), status: c.status, low: !!c.lowDensity, d: c.d_m, unknown: lay.unknown || [] };
+  const drones = c._layout.drones;
+  const glyphById = new Map(lay.elements.map(({ id }, index) => [id, index]));
+  return {
+    pts: drones.map((d) => [d.p[0] * c.s, d.p[1] * c.s, 0]),
+    glyphs: drones.map((d) => glyphById.get(d.el)),
+    status: c.status, low: !!c.lowDensity, d: c.d_m, unknown: lay.unknown || [],
+  };
 }
 // Himmel, Runde 3 (17.11.2026, additiv): eine fertig berechnete Formation für (value, count) hinterlegen. Der Planer kostet
 // am Stück mehrere hundert Millisekunden (die „25“ der Medaille: 0,8 s in Node); die Show-Folge der Startseite legt ihre
@@ -111,7 +117,7 @@ export function textFormation(value, count) { // engine must be loaded (loadText
     const pitch = 3, cols = Math.max(1, Math.min(nSpare, Math.floor(w / pitch) + 1)), top = -hgt / 2 - Math.max(9, 0.15 * hgt);
     for (let k = 0; k < nSpare; k++) { const row = Math.floor(k / cols), inRow = Math.min(cols, nSpare - row * cols), col = k - row * cols; spare.push([(col - (inRow - 1) / 2) * pitch, top - row * pitch, 0]); }
   }
-  const out = { n: count, used: pts.length, lines, style, perChar: count / nChars, unknown: r.unknown, d: r.d, size: [w, hgt, 0], pts, spare };
+  const out = { n: count, used: pts.length, lines, style, perChar: count / nChars, unknown: r.unknown, d: r.d, size: [w, hgt, 0], pts, spare, glyphs: r.glyphs };
   if (cache.size > 60) cache.clear();
   cache.set(key, out);
   return out;

@@ -3,6 +3,7 @@ import { transitions, planClouds } from "./scenes/interludes.js";
 import { TEMPO, lightRunCandidate } from "./show-tempo.js";
 import { compute } from "./scenes/compute.js";
 import { prepareScene } from "./scenes/index.js";
+import { prepareQuietLight } from "./show-playback-motion.js";
 
 const nearWhite = (r, g, b) => Math.min(r, g, b) > 190 && Math.max(r, g, b) - Math.min(r, g, b) < 45;
 /**
@@ -32,7 +33,7 @@ export function preloadScenes(motifs, pkg, n) {
   return Promise.all(playableVersions(motifs, pkg, n).map(([m]) => prepareScene(m.tiers[pkg], n)));
 }
 
-export async function buildSequence(motifs, pkg, n, tint, occasion = "") {
+export async function buildSequence(motifs, pkg, n, tint, occasion = "", { continuousPlayback = false } = {}) {
   const playing = playableVersions(motifs, pkg, n);
   // Alle Dateien sofort anfragen. Die Builder rechnen weiterhin in Motiv-Reihenfolge.
   const ready = playing.map(([m]) => prepareScene(m.tiers[pkg], n));
@@ -73,6 +74,11 @@ export async function buildSequence(motifs, pkg, n, tint, occasion = "") {
     const runs = await compute('lightRuns', undecided.map((b) => b.pts));
     undecided.forEach((b, i) => { b.run = runs[i]; });
   }
+  if (continuousPlayback) for (const b of beats) {
+    await pause();
+    const quiet = prepareQuietLight(b);
+    if (quiet) b.quietLight = quiet;
+  }
   planClouds(beats);
   return { beats, loopTo: 0 };
 }
@@ -101,7 +107,7 @@ async function steady(beats, pause = async () => {}) {
   let prev = null;
   for (const b of beats) {
     await pause(); // je Bild ein Stück: moves() prüft jede Drohne zu sieben Zeitpunkten
-    if (!moves(b)) { prev = null; continue; }
+    if (b.clock === "authored" || !moves(b)) { prev = null; continue; }
     const own = b.live, from = b.clock === "continue" && prev && prev.segment === b.segment ? prev.clockEnd : 0;
     const clock = steadyClock(b.hold ?? 2.2, { from });
     b.live = (p, j, t, o) => own(p, j, clock(t), o);

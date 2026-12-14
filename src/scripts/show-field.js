@@ -32,6 +32,7 @@
 // - Lichtlauf und Staffelung der Wolke folgen den Linien der Form (rankOf() → lightOrder(), show-tempo.js).
 import { assign, flightTime, along, ease, LIMITS } from "./show-flight.js";
 import { TEMPO, lift, runLight, rankOf, hilbertOrder } from "./show-tempo.js";
+import { quietLightBoost, quietLightStrength } from "./show-playback-motion.js";
 import { createFieldRenderer, SPRITE_RAD } from "./show-field-renderer.js";
 import { showFrameScheduler } from "./show-frame.js";
 
@@ -89,7 +90,7 @@ const outside = (i, out) => {
 // Konfigurator: über seiner Steuerleiste); die Motive stehen in dessen Mitte statt in der Mitte der ganzen Leinwand, die
 // Leiste zählt nicht mehr mit. fitProjected: die Einpassung misst das Motiv so, wie es gezeichnet wird (mit Kippung und
 // Perspektive), statt nur die Punkte; 3D-Motive mit Tiefe rutschten sonst nach unten bzw. stießen oben an.
-export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread = 1, outside: away = outside, flightRate = null, joinLate = false, lightScale = 1, flightMax = 0, view = null, fitProjected = false, fitWhenUsed = false } = {}) {
+export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread = 1, outside: away = outside, flightRate = null, joinLate = false, lightScale = 1, flightMax = 0, view = null, fitProjected = false, fitWhenUsed = false, playFromStart = false } = {}) {
   const frames = showFrameScheduler(canvas.ownerDocument ?? document);
   const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let capacity = INITIAL_CAPACITY;
@@ -325,19 +326,20 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   const groupsOf = (b) => b.groups ?? [{ name: "*", count: b.pts.length }];
 
   /** Where drone i of the current beat rests at time t (live motion and shimmer included), display units → rest. */
-  function restAt(i, t) {
+  function restAt(i, t, quiet = 0) {
     const b = scene.beats[beat], j = order[i], p = b.pts[j];
+    const time = t - beatAt - flight - spread;
     let x = p[0], y = p[1], z = p[2] || 0, a = 1;
     rest[4] = p[3]; rest[5] = p[4]; rest[6] = p[5];
     if (b.live) {
-      live[0] = x; live[1] = y; live[2] = z; live[3] = 1; live[4] = NaN; b.live(p, j, t - beatAt - flight - spread, live); x = live[0]; y = live[1]; z = live[2]; a = live[3];
+      live[0] = x; live[1] = y; live[2] = z; live[3] = 1; live[4] = NaN; b.live(p, j, time, live); x = live[0]; y = live[1]; z = live[2]; a = live[3];
       if (live[4] === live[4]) { rest[4] = live[4]; rest[5] = live[5]; rest[6] = live[6]; }
     }
     rest[0] = (x - fitX) * fitK * size; rest[1] = (y - fitY) * fitK * size; rest[2] = z * fitK * size;
     // volle Grundhelligkeit, Effekte nur obendrauf; der Lichtlauf läuft entlang der Form (ersetzt den diagonalen Schimmer)
     a = lift(a);
-    if (b.run === true && a >= 1) a += runLight(rankOf(b)[j], t - beatAt - flight - spread, b.runLight); // b.runLight: eigener Lauf (Logo)
-    rest[3] = a;
+    if (b.run === true && a >= 1) a += runLight(rankOf(b)[j], time, b.runLight); // b.runLight: eigener Lauf (Logo)
+    rest[3] = a + quietLightBoost(b.quietLight, j, time, quiet, a);
     return rest;
   }
 
@@ -506,7 +508,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
   }
 
   /** Shows beat k formed and at rest (paused, reduced motion, first view). */
-  function settle(t, k = motifEnd(beat)) {
+  function settle(t, k = motifEnd(beat), offset = 2.5) {
     ensureCapacity(Math.max(scene.beats[k].pts.length, active, leaveEnd));
     const previousEnd = Math.max(active, leaveEnd);
     beat = k;
@@ -515,8 +517,10 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     order = Int32Array.from({ length: n }, (_, i) => i); active = n;
     let start = 0;
     for (const g of groupsOf(b)) { for (let q = 0; q < g.count; q++) { groupOf[start + q] = g.name; localOf[start + q] = q; flowOf[start + q] = g.rigid ? 0 : 1; } start += g.count; }
-    // live motion shown at a calm, fully formed moment; the picture still stands its full hold from now on
-    flight = 0; spread = 0; flightN = 0; flightC = 0; cloud = false; inCloud.fill(0); beatAt = t - 2.5; settled = 2.5;
+    // A held field can show a representative pose. That pose's time counts toward the configurator hold on resume.
+    const poseTime = still() ? b.stillAt ?? offset : offset;
+    flight = 0; spread = 0; flightN = 0; flightC = 0; cloud = false; inCloud.fill(0);
+    beatAt = t - poseTime; settled = playFromStart ? 0 : poseTime;
     for (let i = 0; i < n; i++) { const r = restAt(i, t); pos[i * 3] = r[0]; pos[i * 3 + 1] = r[1]; pos[i * 3 + 2] = r[2]; alpha[i] = r[3]; col[i * 3] = r[4]; col[i * 3 + 1] = r[5]; col[i * 3 + 2] = r[6]; }
     for (let i = n; i < previousEnd; i++) { away(i, spot); pos.set(spot, i * 3); alpha[i] = 0; }
     vel.fill(0); leaveEnd = n;
@@ -538,7 +542,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     if (!fitWhenUsed) fit(scene.beats);
     groupOf.fill(""); // a new scene: every drone is free to take any place
     const k = Math.max(0, Math.min(scene.beats.length - 1, at));
-    if (still()) settle(now(), motifEnd(k)); else if (instant) settle(now(), k); else startBeat(k, now(), false, viaCloud);
+    if (still()) settle(now(), motifEnd(k)); else if (instant) settle(now(), k, playFromStart ? 0 : undefined); else startBeat(k, now(), false, viaCloud);
     if (instant && reveal && !still()) {
       revealR = new Float32Array(active);
       let cx = 0, cy = 0, m = 0, R = 1e-6;
@@ -575,8 +579,9 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     prev.set(movingEnd === capacity ? pos : pos.subarray(0, movingEnd * 3));
     const b = scene.beats[beat], elapsed = t - beatAt;
     const W = flightC * TEMPO.cloudWindow;
+    const quiet = quietLightStrength(b.quietLight, elapsed - flight - spread, b.hold ?? 2.2);
     for (let i = 0; i < active; i++) {
-      const r = restAt(i, t), k = i * 3;
+      const r = restAt(i, t, quiet), k = i * 3;
       if (inCloud[i] && elapsed - delay[i] < W) {
         const q = Math.max(0, (elapsed - delay[i]) / W), e = ease(q), span = delay[i] + W, w = Math.min(1, elapsed / span), carry = span * (w - 2 * w * w + w * w * w);
         const A = (1 - e) * (1 - e), B = 2 * (1 - e) * e, C = e * e;

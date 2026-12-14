@@ -2,7 +2,7 @@ import { t as message } from "../../i18n/ui.mjs";
 import { TAU, GOLD, RED, paint, place, smooth, yaw, roll, sway, glint, sparkle, chase, part, act } from "../show-motion.js";
 import { star, extrude } from "../show-geometry.js";
 import { notes2d } from "../show-shapes.js";
-import { share, maskPair, maskPair3d, mask3d, MASKS, curtain } from "../show-shapes.js";
+import { share, maskPair, maskPair3d, mask3d, MASKS_2D, curtain } from "../show-shapes.js";
 import { devilBeat } from "./bokkenrijders-quelle.js";
 
 const star3d = (n, s = 0.5, dx = 0, dy = 0) => place(paint(extrude(star(n), n, 0.35), GOLD), s, dx, dy);
@@ -30,8 +30,8 @@ function masksScene(n, caption) {
   const [trag, com] = maskPair(n);
   // the two masks sway against each other, like two actors on stage
   return { beats: [{ pts: [...paint(trag, RED), ...paint(com, GOLD)], caption, live: (b, j, t, o) => {
-    const side = j < trag.length ? -1 : 1, [cx, cy] = side < 0 ? MASKS.tragedy : MASKS.comedy, ph = (t * TAU) / 7;
-    roll(o, Math.sin(ph) * 0.07 * side, cx, cy); o[0] += Math.sin(ph) * 0.025 * side; o[1] += Math.cos(ph * 0.8) * 0.02 * side;
+    const side = j < trag.length ? -1 : 1, [cx, cy] = side < 0 ? MASKS_2D.tragedy : MASKS_2D.comedy, ph = (t * TAU) / 7;
+    roll(o, Math.sin(ph) * 0.045 * side, cx, cy); o[0] += Math.sin(ph) * 0.012 * side; o[1] += Math.cos(ph * 0.8) * 0.02 * side;
   } }] };
 }
 

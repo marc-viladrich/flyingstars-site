@@ -10,6 +10,8 @@
 // erbt jede Drohne vom nächsten Katalogpunkt (attach()).
 // 3D-Motive aus dem Katalog (Kugel, Atom …, Show-Art 2D): unten analyse()/resample(), Linien in 3D nachgezeichnet.
 
+import { sampleOutline } from '../show-geometry.js';
+
 /** Kein Drohnenpaar steht enger als CLEAR · Linienabstand (an Kreuzungen und spitzen Winkeln). */
 export const CLEAR = 0.55;
 /**
@@ -56,7 +58,7 @@ export function dotDrones(n, spacing, size) {
 }
 
 /** Linien einer Variante für die Abtastung vorbereiten (einmal je Variante): Längen, Ausdehnung. */
-export function prepareLines(lines) {
+export function prepareLines(lines, { featureDots = [] } = {}) {
   const seg = (p) => { const c = [0]; for (let i = 1; i < p.length; i++) c.push(c[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return c; };
   const curves = lines.curves.map((c) => ({ a: c.a, b: c.b, p: c.p, c: seg(c.p), len: seg(c.p).at(-1), ci: c.ci, part: c.part }));
   const loops = lines.loops.map((l) => {
@@ -77,7 +79,10 @@ export function prepareLines(lines) {
     if (c.part != null) { nodePart.set(c.a, c.part); nodePart.set(c.b, c.part); }
   }
   const anchor = Boolean(lines.anchor), lone = anchor ? lines.nodes.filter((_, i) => !used.has(i)) : [];
-  return { shape: Boolean(lines.shape), max: lines.max ?? Infinity, grid: lines.grid ?? null, anchor, bridges: lines.shape || anchor ? [] : bridgesOf(curves, loops, lines.s0), nodeCi, nodePart, drop: new Set(lines.drop ?? []), s0: lines.s0, nodes: lines.nodes.filter((_, i) => used.has(i)), nodeIds: [...used].sort((a, b) => a - b), all: lines.nodes, curves, loops, dots: anchor ? lone : lines.dots, size: Math.max(x1 - x0, y1 - y0) || 1 };
+  // Einzelne Bildmerkmale zuerst setzen. Ihre Farbe bleibt auf dem Merkmal und färbt die Kontur nicht ein.
+  const dots = anchor ? lone : [...featureDots, ...lines.dots];
+  const drop = new Set([...(lines.drop ?? []), ...featureDots.map((p) => p[2])]);
+  return { shape: Boolean(lines.shape), max: lines.max ?? Infinity, grid: lines.grid ?? null, anchor, bridges: lines.shape || anchor ? [] : bridgesOf(curves, loops, lines.s0), nodeCi, nodePart, drop, s0: lines.s0, nodes: lines.nodes.filter((_, i) => used.has(i)), nodeIds: [...used].sort((a, b) => a - b), all: lines.nodes, curves, loops, dots, size: Math.max(x1 - x0, y1 - y0) || 1 };
 }
 
 const count = (L, s) => L.nodes.length + L.dots.length + L.curves.reduce((k, c) => k + Math.max(0, Math.round(c.len / s) - 1), 0) + L.loops.reduce((k, l) => k + Math.max(3, Math.round(l.len / s)), 0);
@@ -213,6 +218,21 @@ function clear(raw, s) {
     pts.push(q);
   }
   return pts;
+}
+
+/** Handgezeichnete 2D-Konturen: Kreuzungen ausdünnen, freie Plätze auf denselben Pfaden nachbesetzen. */
+export function sampleSpacedOutline(paths, n) {
+  const raw = sampleOutline(paths, n);
+  if (n < 2) return raw;
+  const length = paths.reduce((total, { pts, closed = true }) => total + pts.reduce((sum, p, i) => {
+    const q = pts[i + 1] ?? (closed ? pts[0] : p);
+    return sum + Math.hypot(q[0] - p[0], q[1] - p[1]);
+  }, 0), 0);
+  const spacing = length / n;
+  if (!spacing) return raw;
+  const kept = clear(raw, spacing);
+  if (kept.length === n) return kept;
+  return topUp(kept, sampleOutline(paths, 12 * n), n, 0.45 * spacing);
 }
 
 /**

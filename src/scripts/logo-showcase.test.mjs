@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { createTranslator } from '../i18n/ui.mjs';
 import { SHOWCASE_FILTERS, SHOWCASE_URL, DRAFTS_URL, orderShowcase, filterShowcase, inFilter, badgeKind, decodeLogo, loadShowcase, showcaseLogoMotion, PUMA_JUMP_HOLD, PUMA_JUMP_PHASES } from './logo-showcase.mjs';
 import { LIMITS } from './show-flight.js';
 import { logoFrame, LOGO_AREA } from './logo-stage.mjs';
@@ -15,7 +16,7 @@ const text = fs.readFileSync(file, 'utf8'), data = JSON.parse(text);
 
 test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenzahlen, klein genug zum sofortigen Laden', () => {
   assert.equal(data.version, 1);
-  assert.equal(data.logos.length, 36);
+  assert.equal(data.logos.length, 37);
   assert.equal(new Set(data.logos.map((l) => l.id)).size, data.logos.length, 'Ids eindeutig');
   assert.ok(!data.logos.some((l) => ['oslofjord', 'vercel', 'facc', 'afdtonne', 'keinherzfuernazis', 'nike', 'apple', 'adidas', 'ikea', 'mcdonalds', 'wwf', 'cupra', 'berlin', 'bremen', 'erfurt', 'frankfurt', 'kiel', 'magdeburg', 'nrw', 'rlp', 'sachsen', 'sachsenanhalt', 'schleswigholstein', 'thueringen'].includes(l.id)), 'fremde & unveröffentlichte Entwurfs-Logos bleiben weg');
   assert.ok(gzipSync(text).length < 40 * 1024, `gzip ${gzipSync(text).length} B`);
@@ -40,7 +41,7 @@ test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & St
   const ordered = await loadShowcase(async () => ({ ok: true, json: async () => data }));
   assert.equal(ordered[0].id, 'flyingstars');
   const realCount = ordered.filter((l) => l.category === 'real').length;
-  assert.equal(realCount, 32);
+  assert.equal(realCount, 33);
   assert.ok(ordered.slice(0, realCount).every((l) => l.category === 'real'), 'alle echten Shows stehen vorn');
   assert.ok(ordered.slice(realCount).every((l) => l.category !== 'real'), 'alle übrigen stehen danach');
   const cmp = (a, b) => a.label.localeCompare(b.label, 'de', { sensitivity: 'base' });
@@ -51,8 +52,8 @@ test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & St
   assert.deepEqual(orderShowcase(data.logos).map((l) => l.id), ordered.map((l) => l.id));
   for (const f of SHOWCASE_FILTERS) assert.ok(ordered.some((l) => inFilter(l, f)), `Filter ${f} leer`);
   assert.equal(filterShowcase(ordered, 'all').length, data.logos.length);
-  assert.equal(filterShowcase(ordered, 'real').length, 32);
-  assert.equal(filterShowcase(ordered, 'city').length, 5);
+  assert.equal(filterShowcase(ordered, 'real').length, 33);
+  assert.equal(filterShowcase(ordered, 'city').length, 6);
   const cities = filterShowcase(ordered, 'city');
   for (let i = 1; i < cities.length; i++) assert.ok(cmp(cities[i - 1], cities[i]) <= 0, `Städte & Länder A–Z: ${cities[i - 1].label} <= ${cities[i].label}`);
   for (const l of ordered) assert.ok(['real', 'city'].some((f) => inFilter(l, f)), `${l.id} in keinem Filter`);
@@ -68,6 +69,32 @@ test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & St
   }
   assert.equal(badgeKind(ordered.find((l) => l.id === 'flyingstars')), 'real');
   assert.equal(badgeKind(ordered.find((l) => l.id === 'hamburg')), 'city');
+});
+
+// Die 250 Leuchtpunkte stammen aus der FlyingStars-Abbildung „Stadtwappen Drohnenshow“,
+// Stadtteilzeitung bunt und komplex 3/2025, PDF-Seite 6 (Bildobjekt 130, 315 × 254 px).
+// https://www.eisenhuettenstadt.de/media/custom/2852_6701_1.PDF#page=6
+test('Eisenhüttenstadt: Stadtwappen aus der Jubiläumsshow mit 250 Drohnen und lokalisiertem Bühnenlabel', async () => {
+  const id = 'eisenhuettenstadt';
+  const fetcher = async (url) => ({ ok: true, json: async () => (url === SHOWCASE_URL ? data : { logos: [] }) });
+  const ordered = await loadShowcase(fetcher, id);
+  const logo = ordered.find((item) => item.id === id);
+  assert.equal(logo.label, 'Eisenhüttenstadt');
+  assert.equal(badgeKind(logo), 'real');
+  for (const filter of SHOWCASE_FILTERS) assert.ok(filterShowcase(ordered, filter).includes(logo));
+
+  const points = decodeLogo(logo);
+  assert.equal(points.length, 250);
+  assert.ok(logo.aspect > 0.8 && logo.aspect < 0.9, 'Hochformat des Schilds');
+  const groupCounts = [0, 0, 0, 0];
+  for (let i = 2; i < logo.pts.length; i += 3) groupCounts[logo.pts[i]]++;
+  assert.deepEqual(groupCounts, [47, 138, 43, 22], 'Schildrand, Stadtmotiv und beide Blautöne');
+  const coords = points.map(([x, y]) => `${x},${y}`);
+  assert.equal(new Set(coords).size, points.length);
+
+  for (const [locale, caption] of Object.entries({ de: 'mit 250 Drohnen', en: 'with 250 drones', nl: 'met 250 drones' })) {
+    assert.equal(createTranslator(locale)('logoShowcase.caption', { name: logo.label, n: logo.n }), `${logo.label} ${caption}`);
+  }
 });
 
 test('Entwürfe: separate Datei bleibt ohne ?entwurf außen vor, ?entwurf=<id> lädt nur dieses Motiv, ?entwurf=alle lädt alle 12', async () => {

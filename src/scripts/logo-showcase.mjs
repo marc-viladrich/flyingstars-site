@@ -11,8 +11,8 @@ export const DRAFTS_URL = '/media/logo-modus/showcase-entwuerfe.json';
 /** Abstand zwischen zwei Logos im automatischen Durchlauf (Sekunden, Anflug eingeschlossen). */
 export const SHOWCASE_CYCLE = 4;
 export const SHOWCASE_FILTERS = ['all', 'real', 'city'];
-/** Echte Show, die zugleich eine Stadt ist (Nieheim): erscheint unter beiden Filtern. */
-const ALSO_CITY = new Set(['nieheim']);
+/** Stadtmotive aus echten Shows erscheinen unter beiden Filtern. */
+const ALSO_CITY = new Set(['eisenhuettenstadt', 'nieheim']);
 const byAlpha = (a, b) => a.label.localeCompare(b.label, 'de', { sensitivity: 'base' });
 
 /**

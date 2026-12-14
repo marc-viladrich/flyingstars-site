@@ -3,7 +3,7 @@
 // src/data/script-allure.LICENSE.txt), softened with Catmull-Rom splines and evenly arc-length sampled in true
 // pen-writing order. Couple names (> 9 chars) stack gracefully across balanced lines for tall, majestic letters like
 // the Recklinghausen and Hugenpoet wedding references. Print lettering uses FlyingStars' own planner (text-formation.js).
-import font from "../data/script-allure.json";
+import font from "../data/script-allure.json" with { type: "json" };
 import { sampleOutline } from "./show-geometry.js";
 import { chars } from "./text-formation.js";
 

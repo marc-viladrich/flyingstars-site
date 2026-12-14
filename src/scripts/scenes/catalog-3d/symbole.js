@@ -1,3 +1,4 @@
+import { orbit } from '../galaxy-motion.js';
 // 3D-Fassungen flacher Zeichen (Formklasse Embleme und Zeichen, docs/katalog-3d.md): Aus dem Umriss wird ein Körper mit
 // Graten (Stern) oder eine räumliche Anordnung (Galaxie als geneigte Scheibe). Der Umriss bleibt in der Bildebene, damit
 // das Zeichen bei 0° so dasteht wie im Katalog.
@@ -33,7 +34,7 @@ export const stern = body(function* (n, stufe) {
 // ---------------------------------------------------------------- Galaxie ----------
 // Runde 9 (Marc: „sieht noch ziemlich janky aus“): neu gebaut. Zwei Hauptarme als logarithmische Spiralen mit festem
 // Steigungswinkel, die erst ab einem Mindestradius beginnen (vorher liefen sie in der Mitte zu einem Knäuel zusammen),
-// ein ruhiger Kern als kleiner Kugelumriss. Die Scheibe ist zum Publikum geneigt und dreht sich starr und langsam; das
+// ein ruhiger Kern als kleiner Kugelumriss. Die Scheibe ist zum Publikum geneigt und dreht sich mit nachlaufenden Außenarmen; das
 // Licht ist ruhig (innen heller, außen gedämpft), ein einzelner Schimmer läuft die Arme hinaus. Kein Flackern.
 // 3D: genau das. 3D+: dazu ein polarer Ring quer zur Scheibe, der um den Kern kreist, und das Licht strömt in Wellen
 // vom Kern hinaus.
@@ -56,16 +57,13 @@ export const galaxie = body(function* (n, stufe) {
   // Kern: ein kleiner Kugelumriss (die Bildebene schneidet die Kugel immer als Kreis), keine Querlinie
   const core = ellipsoid('core', [0, 0, 0.06], [0.1, 0.1, 0.1], { lat: [] });
   const shape = yield () => assemble([core, arms, ...inner], n);
-  const radius = shape.pts.map((p) => { const y = p[1] * Math.cos(TILT) + p[2] * Math.sin(TILT); return Math.hypot(p[0], y); });
-  const pts = colour(shape, { core: mix(GOLD, WARM, 0.55), polar: mix(CYAN, WARM, 0.4) }, (p) => { const y = p[1] * Math.cos(TILT) + p[2] * Math.sin(TILT), u = Math.min(1, Math.hypot(p[0], y) / 0.98); return u < 0.45 ? mix(GOLD, PINK, u / 0.45) : mix(PINK, mix(VIOLET, CYAN, 0.55), (u - 0.45) / 0.55); });
+  const pts = colour(shape, { core: WARM, polar: GOLD }, () => [255, 175, 96]);
   return { pts, live: (b, j, t, o) => {
-    const tag = shape.tags[j];
-    // um die Scheibenachse drehen: zurück in die Scheibe, drehen, wieder kippen
     const y = o[1] * Math.cos(TILT) + o[2] * Math.sin(TILT), z = -o[1] * Math.sin(TILT) + o[2] * Math.cos(TILT);
-    o[1] = y; o[2] = z; roll(o, t * 0.14); tip(o);
-    const r = radius[j];
-    o[3] = tag === 'core' ? 1.25 : P ? (1.05 - 0.4 * r) * chase(-r, t, 0.22, 0.45, 0.8, 1.35) : (1.1 - 0.45 * r) * glint(r, t, 7, 0.35, 0, 1.1);
-    yaw(o, 0.32 * Math.sin((t * TAU) / 14));
+    o[1] = y; o[2] = z;
+    orbit(o,t);
+    tip(o);
+    yaw(o, .15 * Math.sin(t * TAU / 16));
   } };
 
 });

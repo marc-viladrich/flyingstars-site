@@ -224,7 +224,7 @@ function skaters3d(n, caption, { detailDrones = n } = {}) {
   const footR = (x, z) => Math.hypot(x, z);
   const rings = [footR(SEP + 0.04, 0), footR(SEP + 0.7, 0)], trail = [], [t1, t2] = share(nt, [rings[0], rings[1]]);
   for (const [c, r] of [[t1, rings[0]], [t2, rings[1]]]) for (let i = 0; i < c; i++) trail.push([r, (i / c) * TAU]);
-  const spin = spinOf(0.5, HOLD3D - 0.3, 1.6);
+  const spin = spinOf(-0.5, HOLD3D + 0.5, 1.6, 1.55);
   const pose = (j, t, o) => {
     if (j < np) { const fl = spin.flare(t), tw = -0.5 * fl; pairPoint(P, j, spin.angle(t), fl, tw, 2 * t, 0, 0, o); }
     else { const [r, a] = trail[j - np]; o[0] = Math.cos(a) * r; o[1] = ICE_Y - 0.07; o[2] = Math.sin(a) * r; }
@@ -242,7 +242,7 @@ function skaters3d(n, caption, { detailDrones = n } = {}) {
   const cols = [...colours(P), ...trail.map(() => TRAIL)];
   const at = (t) => cols.map((c, j) => [...pose(j, t, [0, 0, 0]), ...c]);
   const fitPts = [0, 3, 5, 7, 9, HOLD3D].flatMap((t) => at(t).map((p) => p.slice(0, 3)));
-  return { beats: [{ pts: at(0), caption, hold: HOLD3D, fitPts, groups: [{ name: 'paar', count: np, rigid: false }, { name: 'spur', count: nt, rigid: false }], live: (b, j, t, o) => {
+  return { beats: [{ pts: at(0), caption, hold: HOLD3D, clock: "authored", fitPts, groups: [{ name: 'paar', count: np, rigid: false }, { name: 'spur', count: nt, rigid: false }], live: (b, j, t, o) => {
     pose(j, t, o);
     o[3] = j < np ? 1 : lightTrail(j - np, t);
   } }] };
@@ -261,7 +261,7 @@ function heartAt(u, side) {
 /** Weglänge der Herzkurve (Tabelle), damit die Läufer gleichmäßig fahren. */
 const HEART_LEN = (() => { const N = 400, cum = [0]; let prev = heartAt(0, 1); for (let i = 1; i <= N; i++) { const p = heartAt(i / N, 1); cum.push(cum[i - 1] + Math.hypot(p[0] - prev[0], p[1] - prev[1])); prev = p; } return { N, cum, total: cum[N] }; })();
 const uAtLen = (s) => { const { N, cum, total } = HEART_LEN, d = Math.max(0, Math.min(total, s)); let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] < d) lo = m; else hi = m; } return (lo + (d - cum[lo]) / Math.max(1e-9, cum[hi] - cum[lo])) / N; };
-const STORY = { start: 0.17, stop: 0.8, t0: 0.4, t1: 9.6, tilt0: 0.3, tilt1: 0.95 };
+const STORY = { start: 0.17, stop: 0.8, t0: -1.35, t1: 10.1, tilt0: 0.3, tilt1: 0.95 };
 const ACT = [0, 4.8, 10.2, 13.0, 20.2];
 
 function skatersStory(n, caption, { detailDrones = n } = {}) {
@@ -273,11 +273,13 @@ function skatersStory(n, caption, { detailDrones = n } = {}) {
   const sa = edge(0, 1), sb = edge(1, -1);
   for (const [c, side] of [[tl, 1], [tr, -1]]) for (let i = 0; i < c; i++) { const q = sa + (sb - sa) * ((i + 0.5) / c), u = uAtLen(q * L), [x, z] = heartAt(u, side); trail.push({ x, z, s: q, side }); }
   // Fahrt entlang der Bögen: Anteil der Kurve über die Zeit (weich an, gleichmäßig, weich bis kurz vor die Kerbe)
-  const prog = (T) => lerp(STORY.start, STORY.stop, ease((T - STORY.t0) / (STORY.t1 - STORY.t0)));
+  const travel = (T) => ease((T - STORY.t0) / (STORY.t1 - STORY.t0));
+  const initialTravel = travel(0);
+  const prog = (T) => lerp(STORY.start, STORY.stop, (travel(T) - initialTravel) / (1 - initialTravel));
   const course = (T, side) => { const s = prog(T) * L, u = uAtLen(s), [x, z] = heartAt(u, side), [x2, z2] = heartAt(uAtLen(s + 0.02), side); return { x, z, a: Math.atan2(-(z2 - z), x2 - x) }; };
   // Ende der Fahrt: beide stehen sich an der Kerbe gegenüber; Paarpirouette um die Mitte zwischen ihnen
   const endL = course(STORY.t1, 1), endR = course(STORY.t1, -1), mid = [(endL.x + endR.x) / 2, (endL.z + endR.z) / 2];
-  const joinT = [ACT[2] + 0.1, ACT[3] - 0.1], spin = spinOf(ACT[3] + 0.2, ACT[4] - 0.2, 1.4);
+  const joinT = [ACT[2] - 0.65, ACT[3]], spin = spinOf(ACT[3] - 0.35, ACT[4] + 0.5, 1.4, 1.55);
   // Haltung während der Fahrt: gleiten, die Arme heben sich erst, wenn die beiden auseinander sind
   const glide = (T) => blendPose(POSES.stand, POSES.gleiten, smooth((T - 1.4) / 2.2));
   let memo = NaN, ST = null;
@@ -317,7 +319,7 @@ function skatersStory(n, caption, { detailDrones = n } = {}) {
   const fitPts = [0, 3, 6, 9, 12, 15, 18, ACT[4]].flatMap((T) => atT(T).map((p) => p.slice(0, 3)));
   const groups = [{ name: 'paar', count: np, rigid: false }, { name: 'spur', count: nt, rigid: false }];
   const caps = ['eislaeufer.theyPartAtTheTip', 'eislaeufer.eachDrawsACurve', 'eislaeufer.theyJoinHands', 'eislaeufer.togetherTheySpinTheHeartShines'];
-  return { beats: caps.map((key, a) => ({ pts: atT(ACT[a]), groups, caption: message(key), hold: ACT[a + 1] - ACT[a], fitPts, live: (b, j, t, o) => { const T = ACT[a] + Math.min(Math.max(t, 0), ACT[a + 1] - ACT[a]); /* jedes Bild nur in seinem Abschnitt der Zeitachse */ pose(j, T, o); o[3] = light(j, T); } })), meta: { np, nt, m, f } };
+  return { beats: caps.map((key, a) => ({ pts: atT(ACT[a]), groups, caption: message(key), clock: "authored", seamless: a > 0, hold: ACT[a + 1] - ACT[a], fitPts, live: (b, j, t, o) => { const T = ACT[a] + Math.min(Math.max(t, 0), ACT[a + 1] - ACT[a]); /* jedes Bild nur in seinem Abschnitt der Zeitachse */ pose(j, T, o); o[3] = light(j, T); } })), meta: { np, nt, m, f } };
 }
 /** Winkel weich überblenden (kürzester Weg). */
 const lerpAngle = (a, b, u) => { let d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI; return a + d * u; };
