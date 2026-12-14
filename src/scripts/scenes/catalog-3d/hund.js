@@ -1,28 +1,24 @@
-// 3D-Hund (Katalogmotiv „hund“, Formklasse Tier, docs/katalog-3d.md), Runde 7 (13.12.2026, Marc: „3D-Hund: Rigging wie
-// beim Rentier, deutlich echter, nicht so oval“). Ein Golden Retriever im Profil, Kopf links wie die 2D-Formation, gebaut
-// nach dem Rentier-Paradigma (scenes/gross/rentiersprung.js):
+// 3D-Hund (Katalogmotiv „hund“, Formklasse Tier, docs/katalog-3d.md), Runde 8 (14.12.2026, Marc: „Der 3D-Hund hat nur
+// so Strichmännchen-Beine hinten (seine beiden rechten Beine). Ich glaube, es wäre deutlich nicer, wenn der Hund so eine
+// lebensechte, schön geriggte Frisbee- oder Ball-Fangbewegung machen würde, so im Sprung. So ähnlich wie der Puma von
+// der PUMA-Show so einen Sprung macht“; Ballfarbe rot wie beim 2D-Hund).
+// Golden Retriever im Profil, Kopf links wie die 2D-Formation, gebaut nach dem Rentier-Paradigma (scenes/gross/rentiersprung.js):
 //   1. Anatomie als glatte Vereinigung (smooth union) von Volumen: tiefer Brustkorb mit Vorbrust und Widerrist, hochgezogene
-//      Taille (Lende), Kruppe; kräftiger Hals mit Brustkrause; Kopf aus breitem Schädel, deutlichem Stop, kantigem Fang,
-//      Lefzen und Backen; Vorderläufe (Ellbogen, Unterarm, Vorderfußwurzel, Pfote), Hinterläufe (Keule, Knie,
-//      Unterschenkel, Sprunggelenk, Mittelfuß, Pfote); die Rute als gebogene, zur Spitze schmaler werdende Röhre.
-//   2. Drohnen auf Konturlinien über dieser Hülle statt auf Ovalen und Querreifen: Längsbahnen von der Kruppe über Rücken,
-//      Flanke und Bauch in Hals und Kopf (Rücken- und Bauchbahn laufen über Stirn, Stop und Nasenrücken bzw. Kehle und
-//      Unterkiefer bis zur Nase), die nahen Läufe mit Vorder- und Hinterkante, die abgewandten mit einer gedämpften
-//      Mittelbahn (mehr Bahnen je Lauf wirkten ab 300 Drohnen wie Gestrüpp), die Schlappohren als offene Umrisse, die aus
-//      dem Schädel fallen, Stirnbogen über dem Auge, Lefzenlinie, rotes Halsband mit Marke, Nase als Ring, Lichtpunkt im
-//      Auge. Der Ball des Katalogmotivs („Hund mit Ball“) liegt als Tennisball vor den Vorderpfoten, hüpft und dreht sich,
-//      der Hund schaut ihm nach (im Fang las er sich als rote Nase, Runde 7 Abnahme).
-//      Die Binnenbahnen wachsen mit den Drohnen (200: nur Silhouette und nahes Ohr, ab 280 eine Flankenbahn, Schulter-
-//      und Keulenkontur, Stirnbogen, abgewandtes Ohr, Breitenring des Balls; ab 400 drei Flankenbahnen und ein zweiter
-//      Ballring), damit Linien Linien bleiben und die Punkte Luft haben. Über 480 Drohnen warten die übrigen dunkel (LIT_MAX), die Drohnenzahl-Stufen bleiben wie bisher.
-//   3. Bewegung über ein hierarchisches Skelett mit Linear Blend Skinning (bis zu drei Knochen je Drohne, weiche Gewichte
-//      an Schulter, Hüfte, Hals und Rutenansatz): ein federnder Trab an Ort und Stelle mit diagonalen Beinpaaren, die
-//      Rute wedelt (seitlich, in zwei Gliedern), der Kopf neigt sich fragend zur Seite und wendet sich dem Publikum zu,
-//      die Ohren schwingen nach, der Kopf folgt dem hüpfenden Ball. Tempo in Drohnengrenzen (scripts/catalog-3d.test.mjs),
-//      rein periodisch (keine Finten).
-// Vorbilder (echte Shows): der Corgi über dem Buckingham Palace (SKYMAGIC, Platinum Jubilee 2022) und der Geburtstagshund
-// in Changsha (520 Drohnen, 2022) lesen sich, weil die Silhouette im reinen Profil steht, Schlappohr und Rute als
-// Erkennungszeichen eigene klare Linien haben, das Auge ein einzelner heller Punkt ist und die Farbe warm und ruhig bleibt.
+//      Taille (Lende), Kruppe; kräftiger Hals; Kopf aus breitem Schädel, deutlichem Stop, Fang, Unterkiefer (eigenes
+//      Gelenk zum Öffnen/Schließen beim Fang) und Nasenkuppe; alle vier Läufe als volle Volumen (Oberarm/Unterarm/
+//      Handgelenk/Pfote bzw. Keule/Unterschenkel/Sprunggelenk/Pfote); gefederte Rute in zwei Gliedern.
+//   2. Konturlinien über dieser Hülle: Längsbahnen über Rumpf, Hals und Kopf; ALLE vier Läufe mit Vorder- und Hinterkante
+//      (keine Strichbeine mehr — die abgewandten Läufe stehen ruhiger im Licht und etwas dunkler im Goldton, damit sie sich
+//      tiefenräumlich sauber von den nahen trennen); offenes Schlappohr, Stirnbogen, Lefze, Halsband mit Marke, Nasenring,
+//      ein einzelner heller Augenpunkt. Der rote Ball ([235, 40, 45] wie in public/media/katalog/show-hund.json) hat einen
+//      Umrissring und ab 280/400 Drohnen ein bzw. zwei schräge Breitenringe. Über 480 Drohnen warten die übrigen dunkel.
+//   3. Bewegung über ein hierarchisches Skelett mit Linear Blend Skinning und periodischem kubischen B-Spline (C²-glatt,
+//      ohne Finten, Beschleunigung in Drohnengrenzen): Sammeln (Hinterläufe tief gebeugt, Blick zum aufsteigenden Ball),
+//      Absprung (Hinterläufe voll gestreckt, Rumpf steil aufgerichtet), Flug im PUMA-Bogen mit lang gestrecktem Körper und
+//      weit vorgestreckten Vorderläufen, Fang (Unterkiefer öffnet sich dem anfliegenden roten Ball entgegen und schließt um
+//      ihn), Landung auf den Vorderläufen, Hinterläufe setzen nach, Loslassen des Balls in einen plausiblen Abprallbogen
+//      vor den Pfoten und ruhiges Zurückkehren in die Ausgangspose. Rute (zwei Glieder) und Schlappohren schwingen mit
+//      echtem zeitlichem Nachlauf nach.
 import { TAU, mix, smooth, hash } from '../../show-motion.js';
 import { curves, spot, assemble, turn } from './kit.js';
 import { body } from './body.js';
@@ -34,8 +30,8 @@ const FUR_LIGHT = [246, 194, 128]; // Brust, Bauch, Kehle, Läufe innen
 const FUR_DEEP = [228, 140, 66]; // Rücken, Kruppe, Kopf oben, Ohren
 const EAR_COL = [226, 132, 58];
 const PAW_COL = [236, 168, 98];
-const BALL_COL = [198, 232, 74]; // Tennisball-Gelbgrün: weder Halsband-Rot noch Fellgold
-const BALL_SEAM = [226, 246, 150];
+const BALL_COL = [235, 40, 45]; // Rot wie beim 2D-Hund (public/media/katalog/show-hund.json)
+const BALL_SEAM = [248, 118, 108]; // schräge rote Breitenringe für klare Kugelwirkung
 const EYE_COL = [255, 238, 196];
 const NOSE_COL = [214, 112, 58];
 const CRIMSON = [236, 44, 56];
@@ -52,6 +48,7 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const add3 = (a, d, s) => [a[0] + d[0] * s, a[1] + d[1] * s, a[2] + d[2] * s];
 const sstep = (u) => smooth(u);
+const ease5 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10));
 const clampRGB = (c) => c.map((v) => Math.max(0, Math.min(255, Math.round(v))));
 
 /** Catmull-Rom-Spline in 3D; eine vierte Koordinate (Radius) läuft mit. */
@@ -73,22 +70,21 @@ function spline(ctrl, per = 4) {
 // Skelett im Baurahmen: Blick nach +x, y oben, z seitlich (+z = Publikumsseite); gespiegelt wird erst am Ende
 // ---------------------------------------------------------------------------------------------------------------------
 const LZ = 0.075; // seitlicher Abstand der Läufe von der Mittelebene
-// Ball vor den Vorderpfoten (Boden = Pfotensohle −0,506), ein Stück zum Publikum; hüpft um HOP mit Periode BOUNCE
-const BALL = { c: [0.5, -0.444, 0.05], r: 0.064 };
-const HOP = 0.07, BOUNCE = 1.6;
-/** Sprunghöhe 0…1: abgerundeter Betrag des Sinus (kurzer, weicher Bodenkontakt statt Knick, Beschleunigung begrenzt). */
-const hopAt = (t) => { const s = Math.sin((Math.PI * t) / BOUNCE), e = 0.32; return (Math.sqrt(s * s + e * e) - e) / (Math.sqrt(1 + e * e) - e); };
+// Roter Ball in Bindepose (vor den Vorderpfoten, Boden = Pfotensohle −0,506); im 3D+-Sprung fliegt er im Bogen ins Maul
+const BALL = { c: [0.80, -0.432, 0.032], r: 0.068 };
+// Fangpunkt im Kopfraum (zwischen Oberfang und leicht geöffnetem Unterkiefer, damit der rote Ball klar zwischen den Kiefern sitzt)
+const MOUTH_LOCAL = [0.725, 0.286, 0.015];
 const J = {
   spine: [0.0, 0.04],
   tail: [-0.405, 0.075], tail2: [-0.56, 0.15],
-  neck: [0.26, 0.1], head: [0.41, 0.36],
-  earR: [0.415, 0.43], earL: [0.415, 0.43],
-  shR: [0.25, -0.02], elR: [0.245, -0.2], wrR: [0.255, -0.415],
-  shL: [0.215, -0.02], elL: [0.205, -0.2], wrL: [0.215, -0.415],
-  hipR: [-0.29, 0.0], stR: [-0.225, -0.19], hkR: [-0.355, -0.335],
-  hipL: [-0.315, 0.0], stL: [-0.255, -0.19], hkL: [-0.385, -0.335],
+  neck: [0.26, 0.1], head: [0.41, 0.36], jaw: [0.532, 0.302],
+  earR: [0.42, 0.442], earL: [0.42, 0.442],
+  shR: [0.25, -0.03], elR: [0.245, -0.2], wrR: [0.255, -0.415],
+  shL: [0.215, -0.03], elL: [0.205, -0.2], wrL: [0.215, -0.415],
+  hipR: [-0.285, -0.025], stR: [-0.225, -0.19], hkR: [-0.355, -0.335],
+  hipL: [-0.31, -0.025], stL: [-0.255, -0.19], hkL: [-0.385, -0.335],
 };
-const BONES = ['hind', 'chest', 'neck', 'head', 'tail1', 'tail2', 'earR', 'earL',
+const BONES = ['hind', 'chest', 'neck', 'head', 'jaw', 'tail1', 'tail2', 'earR', 'earL',
   'fUpR', 'fLoR', 'fPwR', 'fUpL', 'fLoL', 'fPwL', 'hUpR', 'hLoR', 'hPwR', 'hUpL', 'hLoL', 'hPwL'];
 const B = Object.fromEntries(BONES.map((b, i) => [b, i]));
 
@@ -124,11 +120,16 @@ const bNeck = (p) => {
   return [[B.chest, 1 - a], [B.neck, a * (1 - h)], [B.head, a * h]];
 };
 const bHead = () => [[B.head, 1]];
+/** Unterkiefer: ab dem Mundwinkel (x > 0,52) direkt ans Kiefergelenk gebunden, damit der Oberfang den Ausschlag nicht dämpft. */
+const bJaw = (p) => {
+  const a = sstep((p[0] - 0.515) / 0.055);
+  return [[B.head, 1 - a], [B.jaw, a]];
+};
 const bTail = (p) => {
   const a = sstep((J.tail[0] + 0.005 - p[0]) / 0.06), b = sstep((J.tail2[0] + 0.03 - p[0]) / 0.08);
   return [[B.hind, 1 - a], [B.tail1, a * (1 - b)], [B.tail2, a * b]];
 };
-/** Lauf: Rumpf → Oberteil → Unterteil → Pfote, weich über Schulter/Hüfte, Ellbogen/Knie und Fußwurzel/Sprunggelenk. */
+/** Lauf: Rumpf → Oberteil → Unterteil → Pfote, weich über Schulter/Hüfte, Ellbogen/Knie und Handgelenk/Sprunggelenk. */
 function bLeg(bodyBone, up, lo, pw, yTop, yBody, yJoint, yAnk) {
   return (p) => {
     const a = sstep((yTop - p[1]) / (yTop - yBody));
@@ -155,8 +156,8 @@ function anatomy() {
     ell([0.433, 0.389, 0], [0.113, 0.094, 0.087], -0.12, bHead, 'head'), // breiter Schädel
     ell([0.513, 0.331, 0], [0.069, 0.06, 0.076], 0.05, bHead, 'head'), // Backen
     cap([0.542, 0.358, 0], [0.682, 0.326, 0], 0.055, 0.047, bHead, 'head', 0.92), // Fang mit Stop am Ansatz
-    ell([0.617, 0.28, 0], [0.078, 0.037, 0.049], -0.12, bHead, 'head'), // Lefzen und Unterkiefer
-    ell([0.696, 0.33, 0], [0.028, 0.028, 0.033], 0, bHead, 'nose'), // Nasenkuppe
+    ell([0.617, 0.278, 0], [0.078, 0.037, 0.049], -0.12, bJaw, 'jaw'), // Unterkiefer und Lefzen (beweglich beim Fang)
+    ell([0.696, 0.332, 0], [0.028, 0.028, 0.033], 0, bHead, 'nose'), // Nasenkuppe
   ];
   const tail = [
     cap([-0.40, 0.075, 0], [-0.52, 0.095, 0], 0.036, 0.03, bTail, 'tail'),
@@ -172,25 +173,25 @@ function anatomy() {
     legs.push({
       side, fore: true,
       prims: [
-        ell([sh[0] + 0.01, sh[1] - 0.06, z], [0.07, 0.115, 0.048], -0.1, fb, 'leg'), // Oberarm
+        ell([sh[0] + 0.01, sh[1] - 0.05, z], [0.07, 0.115, 0.048], -0.1, fb, 'leg'), // Oberarm
         cap([el[0], el[1], z], [wr[0], wr[1], z], 0.047, 0.034, fb, 'leg', 0.9), // Unterarm
         cap([wr[0], wr[1], z], [paw[0] - 0.01, paw[1] + 0.02, z], 0.03, 0.028, fb, 'leg', 0.92), // Vordermittelfuß
         ell([paw[0] + 0.012, paw[1], z], [0.048, 0.024, 0.034], 0, fb, 'paw'), // Pfote
       ],
-      axis: [[sh[0], sh[1] + 0.06, z], [sh[0] + 0.01, sh[1] - 0.08, z], [el[0], el[1], z], [wr[0], wr[1], z], [paw[0], paw[1] + 0.01, z], [paw[0] + 0.04, paw[1] - 0.004, z]],
+      axis: [[sh[0], sh[1] + 0.07, z], [sh[0] + 0.01, sh[1] - 0.07, z], [el[0], el[1], z], [wr[0], wr[1], z], [paw[0], paw[1] + 0.01, z], [paw[0] + 0.04, paw[1] - 0.004, z]],
     });
     const hip = J[`hip${side}`], st = J[`st${side}`], hk = J[`hk${side}`];
-    const hb = bLeg(B.hind, B[`hUp${side}`], B[`hLo${side}`], B[`hPw${side}`], 0.0, -0.13, st[1], hk[1]);
+    const hb = bLeg(B.hind, B[`hUp${side}`], B[`hLo${side}`], B[`hPw${side}`], 0.02, -0.15, st[1], hk[1]);
     const hpaw = [hk[0] + 0.03, -0.482];
     legs.push({
       side, fore: false,
       prims: [
-        ell([hip[0] + 0.03, hip[1] - 0.08, z * 1.04], [0.105, 0.15, 0.055], 0.3, hb, 'leg'), // Keule
+        ell([hip[0] + 0.03, hip[1] - 0.06, z * 1.04], [0.105, 0.15, 0.055], 0.3, hb, 'leg'), // Keule
         cap([st[0], st[1], z], [hk[0], hk[1], z], 0.056, 0.033, hb, 'leg', 0.85), // Unterschenkel
         cap([hk[0], hk[1], z], [hpaw[0] - 0.012, hpaw[1] + 0.02, z], 0.028, 0.027, hb, 'leg', 0.92), // Mittelfuß
         ell([hpaw[0] + 0.01, hpaw[1], z], [0.046, 0.024, 0.033], 0, hb, 'paw'), // Pfote
       ],
-      axis: [[hip[0] - 0.01, hip[1] + 0.05, z], [hip[0] + 0.03, hip[1] - 0.09, z], [st[0], st[1], z], [hk[0], hk[1], z], [hpaw[0] - 0.01, hpaw[1] + 0.012, z], [hpaw[0] + 0.035, hpaw[1] - 0.004, z]],
+      axis: [[hip[0] - 0.01, hip[1] + 0.06, z], [hip[0] + 0.03, hip[1] - 0.07, z], [st[0], st[1], z], [hk[0], hk[1], z], [hpaw[0] - 0.01, hpaw[1] + 0.012, z], [hpaw[0] + 0.035, hpaw[1] - 0.004, z]],
     });
   }
   // Mittelachse: Rutenansatz → Kruppe → Rücken → Widerrist → Hals → Genick → Stirn → Fang → Nase (Bindepose, z = 0)
@@ -228,9 +229,9 @@ function makeField(tree) {
 // ---------------------------------------------------------------------------------------------------------------------
 function rayHit(field, o, d, rMax) {
   if (field(o) >= 0) return -1;
-  let a = 0, b = 0.005;
-  while (field(add3(o, d, b)) < 0) { a = b; b += 0.005; if (b > rMax) return -1; }
-  for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (field(add3(o, d, m)) >= 0) b = m; else a = m; }
+  let a = 0, b = 0.009;
+  while (field(add3(o, d, b)) < 0) { a = b; b += 0.009; if (b > rMax) return -1; }
+  for (let i = 0; i < 11; i++) { const m = (a + b) / 2; if (field(add3(o, d, m)) >= 0) b = m; else a = m; }
   return (a + b) / 2;
 }
 function axisOf(ctrl, per) {
@@ -243,8 +244,8 @@ function axisOf(ctrl, per) {
 function stations(axis, capBack, capFront) {
   const out = axis.map((a) => ({ o: a.p, N: a.N, T: a.T, bend: 0 }));
   const fan = (a, sgn, amax, steps) => Array.from({ length: steps }, (_, s) => ({ o: a.p, N: a.N, T: a.T, bend: (sgn * amax * (s + 1)) / steps }));
-  const back = capBack ? fan(axis[0], -1, capBack, 10).reverse() : [];
-  const front = capFront ? fan(axis[axis.length - 1], 1, capFront, 10) : [];
+  const back = capBack ? fan(axis[0], -1, capBack, 8).reverse() : [];
+  const front = capFront ? fan(axis[axis.length - 1], 1, capFront, 8) : [];
   return [...back, ...out, ...front];
 }
 const dirAt = (st, th) => {
@@ -285,8 +286,8 @@ function twinEdges(chain, clip, feather = () => 1) {
   return edges.filter((e) => e.length > 2);
 }
 
-// Stammbahnen über die Publikumsseite (θ = 0 Rücken, π Bauch). Stufe 0 (Silhouette) läuft bis zur Nase, Stufe 1 und 2
-// enden, wo der Leib in den Hals übergeht; Stufe 1 ab 280, Stufe 2 ab 400 leuchtenden Drohnen.
+// Stammbahnen über die Publikumsseite (θ = 0 Rücken, π Bauch). Stufe 0 (Silhouette) läuft bis zur Nase bzw. Kinnspitze,
+// Stufe 1 ab 280, Stufe 2 ab 400 leuchtenden Drohnen.
 const TRUNK = [[0, 0], [0.3, 2], [0.5, 1], [0.72, 2], [1, 0]].map(([s, lvl]) => ({ th: s * Math.PI, lvl }));
 const LEVEL_AT = [0, 280, 400];
 
@@ -304,7 +305,7 @@ function shape() {
   // Auge auf der Kopfhaut (Newton-Schritte auf die Oberfläche)
   const toSkin = (p0) => {
     const p = p0.slice();
-    for (let it = 0; it < 6; it++) {
+    for (let it = 0; it < 5; it++) {
       const f = trunk.field(p), h = 1e-4;
       const gr = [(trunk.field([p[0] + h, p[1], p[2]]) - f) / h, (trunk.field([p[0], p[1] + h, p[2]]) - f) / h, (trunk.field([p[0], p[1], p[2] + h]) - f) / h];
       const g2 = dot(gr, gr) || 1;
@@ -317,10 +318,8 @@ function shape() {
   const EAR = { root: [0.425, 0.452], tip: [0.395, 0.236], w: 0.064 };
   const earOutline = (s) => {
     const pts = [];
-    // offen am Ansatz: der Lappen fällt aus dem Schädel heraus (ein geschlossener Ring liest sich als Oval)
     for (let k = 4; k <= 32; k++) {
       const a = (k / 36) * TAU;
-      // Tropfenform: oben schmal am Ansatz, unten rund und breit
       const v = 0.5 - 0.5 * Math.cos(a), u = Math.sin(a) * EAR.w * (0.45 + 0.75 * Math.sin(Math.PI * Math.min(1, v * 1.1) * 0.62));
       const x = lerp(EAR.root[0], EAR.tip[0], v) + u * 0.95, y = lerp(EAR.root[1], EAR.tip[1], v) + u * 0.25;
       const hz = toSkin([x, y, s * 0.09])[2];
@@ -335,85 +334,84 @@ function shape() {
   };
   const nearEye = (p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]) < 0.036;
 
-  // Stamm
-  const tSt = stations(axisOf(A.trunkAxis, 12), 1.1, 1.25);
+  // Stamm: die Bauch-/Kieferbahn (θ = π) endet an der Kinnspitze, statt die Maulspalte zur Nase zu schließen, damit sich
+  // der Unterkiefer beim Fang sauber vom Oberfang lösen kann
+  const tSt = stations(axisOf(A.trunkAxis, 8), 1.1, 1.25);
   const width = tSt.map((st) => { const d = dirAt(st, Math.PI / 2), h = rayHit(trunk.field, st.o, d, 0.3); return h < 0 ? 0 : add3(st.o, d, h)[2]; });
   const collarAt = tSt.findIndex((st) => !st.bend && st.o[1] > 0.19);
-  const collarBand = (i) => Math.abs(i - collarAt) <= 2;
+  const collarBand = (i) => Math.abs(i - collarAt) <= 1;
   for (const { th, lvl } of TRUNK) {
-    const rim = lvl === 0;
+    const rim = lvl === 0, bottom = th > 0.8 * Math.PI;
     const segs = traceLine(tSt, trunk.field, th, 0.3, (p, st, i) => !collarBand(i) && !inLeg(p) && !inEar(p) && !nearEye(p)
+      && !(bottom && p[0] > 0.672 && p[1] > 0.285)
       && (rim || (p[0] < 0.27 && width[i] > 0.07)));
     for (const s of segs) push(s, rim ? 'trunk|rim' : 'trunk|in', { lvl });
   }
-  // Lefzenlinie (Maulspalte) unter dem Fang
+  // Obere Lefzenlinie am Fang (bewegt mit dem Kopf, darunter öffnet sich der Unterkiefer nach unten)
   {
-    const lip = traceLine(tSt, trunk.field, 0.74 * Math.PI, 0.3, (p) => p[0] > 0.565 && p[0] < 0.675);
-    for (const s of lip) push(s, 'lip');
+    const lip = traceLine(tSt, trunk.field, 0.72 * Math.PI, 0.3, (p) => p[0] > 0.56 && p[0] < 0.682 && p[1] > 0.295);
+    for (const s of lip) push(s, 'lip', { w: 1.05 });
   }
   // Halsband, schräg (im Nacken weiter hinten als an der Kehle), mit Marke an der Kehle
   let tagAt = null;
   {
     const st = tSt[collarAt], ring = [];
-    for (let k = 0; k < 64; k++) {
-      const th = (k / 64) * TAU, d = dirAt(st, th), o = add3(st.o, st.T, -0.04 * Math.cos(th)), h = rayHit(trunk.field, o, d, 0.3);
+    for (let k = 0; k < 56; k++) {
+      const th = (k / 56) * TAU, d = dirAt(st, th), o = add3(st.o, st.T, -0.04 * Math.cos(th)), h = rayHit(trunk.field, o, d, 0.3);
       if (h <= 0) continue;
       const p = add3(o, d, h + 0.008);
       ring.push(p);
-      if (k === 32) tagAt = add3(p, [0, -1, 0], 0.03);
+      if (k === 28) tagAt = add3(p, [0, -1, 0], 0.03);
     }
     push(ring, 'collar', { closed: true, w: 1.15 });
   }
-  // Nase als Ring um den Nasenspiegel, schräg zum Publikum gestellt (im Profil eine Ellipse, kein Strich)
+  // Nase als Ring um den Nasenspiegel, schräg zum Publikum gestellt
   {
-    const c = [0.71, 0.338, 0.012], nn = norm([0.75, 0.15, 0.65]), u = norm(cross([0, 1, 0], nn)), v = cross(nn, u), ring = [];
-    for (let k = 0; k < 32; k++) { const a = (k / 32) * TAU; ring.push(add3(add3(c, u, 0.026 * Math.cos(a)), v, 0.022 * Math.sin(a))); }
-    push(ring, 'nose', { closed: true, w: 1.3 });
+    const c = [0.71, 0.34, 0.012], nn = norm([0.75, 0.15, 0.65]), u = norm(cross([0, 1, 0], nn)), v = cross(nn, u), ring = [];
+    for (let k = 0; k < 28; k++) { const a = (k / 28) * TAU; ring.push(add3(add3(c, u, 0.025 * Math.cos(a)), v, 0.021 * Math.sin(a))); }
+    push(ring, 'nose', { closed: true, w: 1.2 });
   }
-  // Ball (Katalogmotiv „Hund mit Ball“) vor den Vorderpfoten: Umriss zum Publikum, ab 280 Drohnen ein schräger
-  // Breitenring (Kugel statt Scheibe), ab 400 ein zweiter quer dazu; er hüpft und dreht sich (BALL, live). Die Ringe
-  // stehen zu ≥ 0,8 zum Publikum: bei jedem Schwenk (turn −0,5…−0,1) bleiben sie Ellipsen und kippen nie zu einem
-  // Strich durch den Kreis (der läse sich als Verbotsschild)
+  // Roter Ball (wie 2D-Hund): Umriss zum Publikum, ab 280 Drohnen ein schräger Breitenring, ab 400 ein zweiter quer dazu;
+  // beide Breitenringe schneiden die Kugel sichtbar schräg und klappen beim Schwenk (−0,42…−0,10) nie zu einem Strich zusammen
   {
     const ring = (nrm, r) => { const nn = norm(nrm), u = norm(cross(Math.abs(nn[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], nn)), v = cross(nn, u);
-      return Array.from({ length: 40 }, (_, k) => { const a = (k / 40) * TAU; return add3(add3(BALL.c, u, r * Math.cos(a)), v, r * Math.sin(a)); }); };
-    push(ring([0, 0, 1], BALL.r), 'ball', { closed: true, w: 1.5 });
-    push(ring([0.15, 0.58, 0.8], BALL.r * 0.97), 'ball|seam', { closed: true, w: 1.5, lvl: 1 });
-    push(ring([0.55, -0.23, 0.8], BALL.r * 0.97), 'ball|seam', { closed: true, w: 1.3, lvl: 2 });
+      return Array.from({ length: 36 }, (_, k) => { const a = (k / 36) * TAU; return add3(add3(BALL.c, u, r * Math.cos(a)), v, r * Math.sin(a)); }); };
+    push(ring([0, 0, 1], BALL.r), 'ball', { closed: true, w: 1.55 });
+    push(ring([0.34, 0.56, 0.75], BALL.r * 0.97), 'ball|seam', { closed: true, w: 1.35, lvl: 1 });
+    push(ring([0.58, -0.34, 0.74], BALL.r * 0.97), 'ball|seam', { closed: true, w: 1.2, lvl: 2 });
   }
-  // Ohren: beide Umrisse, das abgewandte gedämpft
-  push(earOutline(1), 'ear|R', { w: 1.1 });
-  push(earOutline(-1), 'ear|L', { w: 0.7, lvl: 1 }); // bei 200 Drohnen nur das nahe Ohr (sonst Knäuel am Kopf)
-  // Stirn: ein kurzer Bogen über dem Auge (freundlicher, wacher Blick), ab 280 Drohnen
+  // Ohren: beide Umrisse, das abgewandte gedämpft (erst ab 280, sonst Knäuel am Kopf bei 200 Drohnen)
+  push(earOutline(1), 'ear|R', { w: 1.08 });
+  push(earOutline(-1), 'ear|L', { w: 0.7, lvl: 1 });
+  // Stirnbogen über dem Auge (wacher Blick), ab 280 Drohnen
   {
-    const brow = spline([[0.556, 0.414], [0.54, 0.436], [0.515, 0.44], [0.498, 0.43]], 6).map(([x, y]) => { const q = toSkin([x, y, 0.06]); return [q[0], q[1], q[2] + 0.004]; });
+    const brow = spline([[0.556, 0.414], [0.54, 0.436], [0.515, 0.44], [0.498, 0.43]], 5).map(([x, y]) => { const q = toSkin([x, y, 0.06]); return [q[0], q[1], q[2] + 0.004]; });
     push(brow, 'brow', { lvl: 1, w: 1.2 });
   }
 
-  // Läufe: Vorder- und Hinterkante (Stufe 0), Mitte (Stufe 1), nur außerhalb des Rumpfs
+  // Runde 8 (Marc: „Der 3D-Hund hat nur so Strichmännchen-Beine hinten“): ALLE vier Läufe tragen Vorder- und Hinterkante
+  // (echtes Volumen mit Schulter/Ellbogen/Handgelenk bzw. Hüfte/Knie/Sprunggelenk). Die abgewandten Läufe (side = L) sind
+  // etwas leichter gewichtet und ruhiger im Licht, damit sie tiefenräumlich sauber hinter den nahen stehen.
   A.legs.forEach((g, gi) => {
     const lf = legFields[gi];
-    const sts = stations(axisOf(g.axis, 10), 0, 1.2);
-    // der nahe Lauf mit Vorder- und Hinterkante, der abgewandte nur mit einer Mittelbahn (gedämpft): sonst verdichten
-    // sich vier Läufe zu Gestrüpp, und die Silhouette bleibt die lauteste Linie
-    for (const th of g.side === 'R' ? [0, Math.PI] : [Math.PI / 2]) {
+    const sts = stations(axisOf(g.axis, 7), 0, 1.2);
+    for (const th of [0, Math.PI]) {
       const segs = traceLine(sts, lf, th, 0.2, (p) => trunk.field(p) > -0.002);
       const tag = `${g.fore ? 'fore' : 'hind'}|${g.side}|rim`;
-      for (const s of segs) push(s, tag, { w: g.side === 'R' ? 1 : 0.75 });
+      for (const s of segs) push(s, tag, { w: g.side === 'R' ? 1.0 : 0.78 });
     }
   });
-  // Muskelkonturen (ab 280): Hinterkante des Oberarms bis zum Schulterblatt, Vorderkante der Keule bis in die Flanke;
-  // sie setzen die Kanten der Läufe über den Rumpf fort, so stehen Schulter und Keule als Volumen
+  // Muskelkonturen (ab 280): Schulterblatt und Keule als Volumen-Fortsetzung über den Rumpf
   {
     const full = makeField(A.tree).field;
-    const contour = (ctrl) => spline(ctrl, 8).map(([x, y]) => { const o = [x, y, 0.05], h = rayHit(full, o, [0, 0, 1], 0.3); return h < 0 ? null : [x, y, o[2] + h + 0.004]; }).filter(Boolean);
+    const contour = (ctrl) => spline(ctrl, 6).map(([x, y]) => { const o = [x, y, 0.05], h = rayHit(full, o, [0, 0, 1], 0.3); return h < 0 ? null : [x, y, o[2] + h + 0.004]; }).filter(Boolean);
     push(contour([[0.165, 0.07], [0.16, -0.02], [0.175, -0.1], [0.2, -0.155]]), 'muscle|R|in', { lvl: 1 });
     push(contour([[-0.13, 0.08], [-0.135, 0.01], [-0.15, -0.045]]), 'muscle|R|in', { lvl: 1 });
   }
-  // Rute als Doppelkontur, die untere Kante mit Befederung (zur Spitze hin weiter abstehend)
+  // Rute als Doppelkontur, die untere Kante mit Befederung
   {
-    const ch = spline(A.tailAxis.map((p, i) => [...p, [0.036, 0.03, 0.022, 0.012][i]]), 8);
-    for (const e of twinEdges(ch, (p) => trunk.field(p) < 0.004, (u) => 1 + 1.3 * Math.sin(Math.PI * Math.min(1, u * 1.15)))) push(e, 'tail', { w: 1.1 });
+    const ch = spline(A.tailAxis.map((p, i) => [...p, [0.036, 0.03, 0.022, 0.012][i]]), 6);
+    for (const e of twinEdges(ch, (p) => trunk.field(p) < 0.004, (u) => 1 + 1.3 * Math.sin(Math.PI * Math.min(1, u * 1.15)))) push(e, 'tail', { w: 1.08 });
   }
 
   SHAPE = { lines, eye, tagAt, prims: makeField(A.tree).prims };
@@ -440,8 +438,7 @@ function weights(prims, p) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Vorwärts-Kinematik: 3×4-Affinmatrizen (Gelenke beugen in der Bildebene, Rute wedelt um die Hochachse, Kopf neigt sich
-// um die Längsachse)
+// Vorwärts-Kinematik: 3×4-Affinmatrizen (Gelenke beugen in der Bildebene, Rute wedelt um y und schwingt in z)
 // ---------------------------------------------------------------------------------------------------------------------
 const I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 const mul3 = (A, C) => [
@@ -459,40 +456,186 @@ const comp = ([R1, t1], [R2, t2]) => [mul3(R1, R2), [
   R1[3] * t2[0] + R1[4] * t2[1] + R1[5] * t2[2] + t1[1],
   R1[6] * t2[0] + R1[7] * t2[1] + R1[8] * t2[2] + t1[2],
 ]];
+const applyMat = ([R, tr], p) => [
+  R[0] * p[0] + R[1] * p[1] + R[2] * p[2] + tr[0],
+  R[3] * p[0] + R[4] * p[1] + R[5] * p[2] + tr[1],
+  R[6] * p[0] + R[7] * p[1] + R[8] * p[2] + tr[2],
+];
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Fangsprung-Choreografie (Runde 8, PUMA-Vorbild): gleichmäßiger periodischer kubischer B-Spline über 10 Schlüsselposen
+// (C²-stetig ohne Knicke oder Überschwingen, Periode CYCLE = 7,0 s für ruhige Drohnen-Physik).
+// prepare.js rahmt bei t = [0, 2, 4, 6, 8, 10] → trifft u = [0.00, 0.29, 0.57, 0.86, 0.14, 0.43] (6 von 7 gleichmäßigen
+// Phasen!) und erfasst Stand, Sammeln, Absprung, PUMA-Streckung, Fang, Landung und Ballbogen vollständig.
+// ---------------------------------------------------------------------------------------------------------------------
+const CYCLE = 7.0;
+const frac = (x) => ((x % 1) + 1) % 1;
+
+/** Periodischer kubischer B-Spline über ein Array von Zahlenarrays (C²-stetig, konvexe Hülle → kein Überschwingen). */
+function bspline(keys, u) {
+  const M = keys.length, s = frac(u) * M, i = Math.floor(s), f = s - i;
+  const f2 = f * f, f3 = f2 * f, mf = 1 - f;
+  const w0 = (mf * mf * mf) / 6;
+  const w1 = (3 * f3 - 6 * f2 + 4) / 6;
+  const w2 = (-3 * f3 + 3 * f2 + 3 * f + 1) / 6;
+  const w3 = f3 / 6;
+  const p0 = keys[(i - 1 + M) % M], p1 = keys[i % M], p2 = keys[(i + 1) % M], p3 = keys[(i + 2) % M];
+  const out = new Array(p0.length);
+  for (let d = 0; d < p0.length; d++) out[d] = w0 * p0[d] + w1 * p1[d] + w2 * p2[d] + w3 * p3[d];
+  return out;
+}
+
+// Kanäle je Schlüsselpose (10 Posen gleichmäßig über u = 0…1):
+//   0:bx, 1:by, 2:pitch, 3:flex, 4:neck, 5:headNod, 6:jaw,
+//   7:fShR, 8:fElR, 9:fWrR,  10:fShL, 11:fElL, 12:fWrL,
+//  13:hHpR,14:hStR,15:hHkR,  16:hHpL, 17:hStL, 18:hHkL,
+//  19:tailLift, 20:tailLift2
+// Winkelkonvention (rz in Bildebene, Blick +x):
+//   Beine (+ = vor, − = zurück), Rumpf/Kopf (+ = Nase hoch), Unterkiefer (− = Maul auf), Rute (− = steil hoch wie PUMA)
+const LEAP_KEYS = [
+  // 0 (u=0.0): Ausgangspose, aufmerksam, Ball prallt vorn auf dem Boden ab
+  [-0.02, 0.00, 0.00, 0.00, 0.00, -0.14, 0.00,
+    0.06, -0.04, 0.00, -0.06, -0.05, 0.00,
+    0.04, -0.06, 0.04, -0.06, 0.00, 0.02,
+    -0.06, -0.06],
+  // 1 (u=0.1): Sammeln (Hinterläufe tief gebeugt, Rumpf senkt sich, Blick hebt sich zum aufsteigenden Ball, Rute tief)
+  [-0.085, -0.09, -0.10, -0.11, -0.06, 0.18, -0.05,
+    0.26, -0.54, 0.32, 0.12, -0.44, 0.26,
+    0.60, -0.84, 0.64, 0.44, -0.66, 0.50,
+    0.28, 0.34],
+  // 2 (u=0.2): Übergang in den Absprung (Vorderkörper steigt an, Vorderläufe ziehen kurz unter die Brust wie beim PUMA)
+  [-0.05, -0.01, 0.24, -0.02, 0.04, 0.28, -0.20,
+    0.60, -0.78, -0.30, 0.38, -0.68, -0.26,
+    0.04, -0.10, 0.00, 0.14, -0.20, 0.12,
+    0.02, 0.14],
+  // 3 (u=0.3): Kraftvoller Absprung (Hinterläufe strecken voll nach hinten-unten, sauber geschert, Rute peitscht hoch)
+  [0.03, 0.14, 0.42, 0.06, -0.10, 0.16, -0.46,
+    1.00, -0.34, -0.18, 0.76, -0.50, -0.26,
+    -0.78, 0.54, -0.68, -0.50, 0.34, -0.44,
+    -0.38, -0.22],
+  // 4 (u=0.4): Flug — gestreckter PUMA-Bogen (Vorderläufe weit nach vorn, Hinterläufe geschert lang zurück, Maul offen)
+  [0.10, 0.225, 0.24, 0.10, -0.20, 0.06, -0.52,
+    1.24, -0.05, -0.08, 0.96, -0.14, -0.14,
+    -0.86, 0.58, -0.74, -0.54, 0.38, -0.48,
+    -0.60, -0.30],
+  // 5 (u=0.5): FANG im Scheitelpunkt! (Unterkiefer schließt um den roten Ball, Körper gleitet gestreckt weiter)
+  [0.13, 0.205, 0.02, 0.04, -0.12, 0.00, -0.14,
+    1.04, -0.08, -0.08, 0.78, -0.16, -0.12,
+    -0.64, 0.44, -0.54, -0.36, 0.22, -0.30,
+    -0.52, -0.26],
+  // 6 (u=0.6): Landung auf den Vorderläufen (Vorderpfoten greifen zuerst zum Boden, Hinterläufe noch in der Luft)
+  [0.11, 0.075, -0.24, -0.04, 0.05, 0.14, -0.14,
+    0.36, -0.06, 0.16, 0.20, -0.08, 0.14,
+    -0.34, 0.06, -0.20, -0.12, -0.08, -0.02,
+    -0.32, -0.20],
+  // 7 (u=0.7): Hinterläufe setzen nach (Vorderläufe federn ab, Hinterpfoten schwingen unter den Bauch und setzen auf)
+  [0.06, -0.025, -0.08, -0.06, 0.08, 0.04, -0.14,
+    0.04, -0.26, 0.24, -0.08, -0.20, 0.20,
+    0.26, -0.38, 0.28, 0.34, -0.44, 0.34,
+    -0.20, -0.14],
+  // 8 (u=0.8): Alle vier Pfoten am Boden, Hund öffnet das Maul und lässt den roten Ball nach vorn fallen
+  [0.02, -0.015, -0.02, -0.02, 0.02, -0.14, -0.36,
+    -0.04, -0.12, 0.10, 0.06, -0.10, 0.08,
+    0.06, -0.14, 0.12, 0.14, -0.22, 0.18,
+    -0.14, -0.10],
+  // 9 (u=0.9): Kurzes Zurückkehren in die Ausgangspose, Blick folgt dem fallenden Ball zum Boden
+  [0.00, 0.00, 0.00, 0.00, 0.00, -0.20, -0.06,
+    0.02, -0.04, 0.02, -0.04, -0.05, 0.02,
+    0.00, -0.04, 0.02, -0.04, -0.02, 0.02,
+    -0.08, -0.08],
+];
+
+// Ball-Schlüsselpunkte im Baurahmen [x, y, z] für denselben 10-Posen-Zyklus (u = 0…1).
+// Zwischen u = 0,48 und 0,74 klemmt der Ball nahtlos am animierten Fangpunkt (MOUTH_LOCAL); die Punkte 5–7 liegen bereits
+// dicht am animierten Maul, damit der Übergang beim Fang und Loslassen ohne Beschleunigungsspitze gelingt.
+const BALL_KEYS = [
+  [0.82, -0.43, 0.032], // 0 (u=0.0): weicher Bodenkontakt vor den Pfoten
+  [0.86, -0.14, 0.030], // 1 (u=0.1): prallt hoch
+  [0.88, 0.20, 0.025],  // 2 (u=0.2): steigt hoch vor dem Hund
+  [0.87, 0.45, 0.020],  // 3 (u=0.3): nähert sich dem Scheitelpunkt
+  [0.84, 0.55, 0.017],  // 4 (u=0.4): Scheitelpunkt, krümmt sich ins geöffnete Maul
+  [0.82, 0.50, 0.015],  // 5 (u=0.5): Fangpunkt (hier übernimmt mouthPos zu 100 %)
+  [0.81, 0.28, 0.015],  // 6 (u=0.6): im Maul bei der Vorderlauf-Landung
+  [0.77, 0.21, 0.015],  // 7 (u=0.7): im Maul beim Nachsetzen
+  [0.75, 0.14, 0.020],  // 8 (u=0.8): löst sich nach vorn aus dem Maul
+  [0.79, -0.18, 0.028], // 9 (u=0.9): fällt im Parabelbogen zum Abprallpunkt
+];
+
+/** Gewicht 0…1, wie stark der Ball im Maul gehalten wird (C²-weicher Übergang beim Fang und Loslassen). */
+function holdWeight(u) {
+  const f = frac(u);
+  if (f <= 0.40 || f >= 0.86) return 0;
+  if (f < 0.51) return ease5((f - 0.40) / 0.11);
+  if (f <= 0.72) return 1;
+  return 1 - ease5((f - 0.72) / 0.14);
+}
 
 /**
- * Trab (Periode GAIT): diagonale Beinpaare (vorn rechts mit hinten links), je Lauf ein Vorschwung mit gebeugter
- * Fußwurzel bzw. gebeugtem Sprunggelenk, der Rumpf federt zweimal je Takt. live = false: der Hund steht, nur Rute, Kopf
- * und Ohren leben (Stufe 3D).
+ * Pose zum Zeitpunkt t.
+ * live = true (3D+, im Konfigurator ab 200 Drohnen): voller PUMA-Fangsprung mit Nachlauf an Rute und Ohren.
+ * live = false (3D-Standreferenz): ruhiger Stand auf allen vier Beinen, Rute wedelt, Kopf folgt leicht.
  */
-const GAIT = 2.5, WAG = 1.6, TILT = 10;
 function pose(t, live) {
-  const g = live ? 1 : 0;
-  const ph = (t * TAU) / GAIT;
-  const swing = (p) => 0.5 + 0.5 * Math.cos(p);
-  const fore = (p) => ({ sh: g * 0.3 * Math.sin(p), el: -g * 0.16 * swing(p - 0.5), wr: -g * 0.62 * swing(p - 0.15) });
-  const hind = (p) => ({ hip: g * 0.27 * Math.sin(p), st: -g * 0.26 * swing(p - 0.4), hk: g * 0.42 * swing(p - 0.2) });
-  const wag = (t * TAU) / WAG, tilt = (t * TAU) / TILT;
+  const u = frac(t / CYCLE);
+  const wag = (t * TAU) / (CYCLE / 3); // 3 ruhige Wedelperioden je Sprungzyklus (streng periodisch)
+  if (!live) {
+    const idle = (t * TAU) / CYCLE;
+    return {
+      bx: 0, by: 0, pitch: 0, flex: 0,
+      neck: 0.03 * Math.sin(idle),
+      head: { nod: -0.08 + 0.04 * Math.sin(idle * 2), tilt: 0.16 * Math.sin(idle + 0.6), turn: 0.14 + 0.12 * Math.sin(idle - 0.4) },
+      jaw: 0,
+      tail: { lift: 0.05 * Math.sin(idle), lift2: 0.04 * Math.sin(idle - 0.6), wag: 0.22 * Math.sin(wag), wag2: 0.22 * Math.sin(wag - 0.7) },
+      earR: 0.06 * Math.sin(idle + 0.5), earL: 0.05 * Math.sin(idle + 0.5),
+      fR: { sh: 0.04, el: -0.04, wr: 0 }, fL: { sh: -0.04, el: -0.04, wr: 0 },
+      hR: { hip: 0.03, st: -0.05, hk: 0.03 }, hL: { hip: -0.04, st: 0.0, hk: 0.02 },
+    };
+  }
+  const v = bspline(LEAP_KEYS, u);
+  // Nachlauf (Follow-through): verzögerte Abtastung derselben periodischen Kurve für Rute und Ohren
+  const prev = bspline(LEAP_KEYS, u - 0.05);
+  const lag1 = bspline(LEAP_KEYS, u - 0.065);
+  const lag2 = bspline(LEAP_KEYS, u - 0.125);
+  const vy = (v[1] - prev[1]) / (0.05 * CYCLE);
+  const vp = (v[2] - prev[2]) / (0.05 * CYCLE);
+  // Schlappohren: wehen beim Aufstieg/Absprung nach hinten, schwingen beim Sinkflug/Landen nach vorn (weich begrenzt)
+  const earDrag = 0.44 * Math.tanh((-1.3 * vy - 0.52 * vp) / 0.44);
+  const earDragL = 0.38 * Math.tanh((-1.15 * vy - 0.45 * vp) / 0.38);
+  // Rute: Gegengewicht nach PUMA-Vorbild + verzögerte Welle in Glied 2; fröhliches Wedeln beim Stehen/Landen
+  const airborne = Math.max(0, Math.min(1, v[1] / 0.19));
+  const wagAmp = 0.2 * (1 - 0.65 * airborne);
   return {
-    flex: g * 0.025 * Math.cos(2 * ph), bob: g * 0.012 * Math.cos(2 * ph - 0.6),
-    neck: 0.04 * Math.sin(tilt) + g * 0.03 * Math.cos(2 * ph - 1.1),
-    head: { nod: g * 0.04 * Math.cos(2 * ph - 1.6) - 0.05 * Math.sin(tilt) - 0.1 + 0.035 * hopAt(t), tilt: 0.24 * Math.sin(tilt + 0.6), turn: 0.2 + 0.16 * Math.sin(tilt - 0.4) },
-    tail: { lift: 0.06 * Math.sin(tilt), wag: 0.27 * Math.sin(wag), wag2: 0.26 * Math.sin(wag - 0.7) },
-    ear: g * 0.1 * Math.cos(2 * ph - 1.9) + 0.08 * Math.sin(tilt + 0.6),
-    fR: fore(ph), fL: fore(ph + Math.PI), hR: hind(ph + Math.PI), hL: hind(ph),
+    bx: v[0], by: v[1], pitch: v[2], flex: v[3],
+    neck: v[4],
+    head: { nod: v[5], tilt: 0.09 * Math.sin(u * TAU + 0.4) * (1 - 0.6 * airborne), turn: 0.12 + 0.08 * Math.sin(u * TAU - 0.5) },
+    jaw: v[6],
+    tail: {
+      lift: 0.55 * v[19] + 0.45 * lag1[19],
+      lift2: 0.45 * v[20] + 0.55 * lag2[20] - 0.16 * vy,
+      wag: wagAmp * Math.sin(wag),
+      wag2: wagAmp * 1.05 * Math.sin(wag - 0.75),
+    },
+    earR: earDrag,
+    earL: earDragL,
+    fR: { sh: v[7], el: v[8], wr: v[9] },
+    fL: { sh: v[10], el: v[11], wr: v[12] },
+    hR: { hip: v[13], st: v[14], hk: v[15] },
+    hL: { hip: v[16], st: v[17], hk: v[18] },
   };
 }
+
 function boneMats(q) {
   const M = new Array(BONES.length);
-  const lift = [I3, [0, q.bob, 0]];
-  M[B.hind] = comp(lift, about(rz(-q.flex), J.spine));
-  M[B.chest] = comp(lift, about(rz(q.flex), J.spine));
+  const root = comp([I3, [q.bx, q.by, 0]], about(rz(q.pitch), J.spine));
+  M[B.hind] = comp(root, about(rz(-q.flex), J.spine));
+  M[B.chest] = comp(root, about(rz(q.flex), J.spine));
   M[B.neck] = comp(M[B.chest], about(rz(q.neck), J.neck));
   M[B.head] = comp(M[B.neck], about(mul3(mul3(rz(q.head.nod), ry(q.head.turn)), rx(q.head.tilt)), J.head));
+  M[B.jaw] = comp(M[B.head], about(rz(q.jaw), J.jaw));
   M[B.tail1] = comp(M[B.hind], about(mul3(ry(q.tail.wag), rz(q.tail.lift)), J.tail));
-  M[B.tail2] = comp(M[B.tail1], about(ry(q.tail.wag2), J.tail2));
-  M[B.earR] = comp(M[B.head], about(rz(q.ear), J.earR));
-  M[B.earL] = comp(M[B.head], about(rz(q.ear * 0.8), J.earL));
+  M[B.tail2] = comp(M[B.tail1], about(mul3(ry(q.tail.wag2), rz(q.tail.lift2)), J.tail2));
+  M[B.earR] = comp(M[B.head], about(rz(q.earR), J.earR));
+  M[B.earL] = comp(M[B.head], about(rz(q.earL), J.earL));
   for (const s of ['R', 'L']) {
     const f = q[`f${s}`], h = q[`h${s}`];
     M[B[`fUp${s}`]] = comp(M[B.chest], about(rz(f.sh), J[`sh${s}`]));
@@ -503,6 +646,22 @@ function boneMats(q) {
     M[B[`hPw${s}`]] = comp(M[B[`hLo${s}`]], about(rz(h.hk), J[`hk${s}`]));
   }
   return M;
+}
+
+/** Lage und Drehung des roten Balls zum Zeitpunkt t (Bogenflug → fester Griff im Maul → Loslassen → Abprall). */
+function ballFrame(t, M, live) {
+  if (!live) {
+    const hop = 0.045 * (0.5 - 0.5 * Math.cos((t * TAU) / 2.2));
+    return { c: [BALL.c[0], BALL.c[1] + hop, BALL.c[2]], a: (t * TAU) / 5.5 };
+  }
+  const u = frac(t / CYCLE);
+  const arc = bspline(BALL_KEYS, u);
+  const mouth = applyMat(M[B.head], MOUTH_LOCAL);
+  const h = holdWeight(u);
+  const c = [lerp(arc[0], mouth[0], h), lerp(arc[1], mouth[1], h), lerp(arc[2], mouth[2], h)];
+  // C∞-stetige Vorwärtsdrehung: im freien Flug rollend, während des Haltens im Maul (u ≈ 0,62) nahezu still
+  const a = TAU * u - 0.92 * Math.sin(TAU * (u - 0.62));
+  return { c, a };
 }
 
 // Bau- und Anzeigerahmen: der Hund schaut im Katalogbild nach links (x gespiegelt), Maßstab MODEL_SCALE
@@ -528,7 +687,11 @@ export const hund = body(function* (n, stufe = '3D+') {
     if (kind === 'ear') sk = { bones: [B[`ear${side}`]], w: [1] };
     else if (kind === 'eye' || kind === 'nose' || kind === 'lip' || kind === 'brow') sk = { bones: [B.head], w: [1] };
     else if (kind === 'ball') sk = { bones: [], w: [] };
-    else sk = weights(prims, p);
+    else if (kind === 'trunk' && side === 'rim' && p[0] > 0.515 && p[1] < 0.308) {
+      // Kinn und Unterkiefer-Silhouette direkt an das Kiefergelenk (ohne Dämpfung durch den Oberfang)
+      const bw = bJaw(p);
+      sk = { bones: bw.map(([bi]) => bi), w: bw.map(([, w]) => w) };
+    } else sk = weights(prims, p);
     // Farbe
     const jit = (hash(j * 3.1 + 0.7) - 0.5) * 0.08;
     let col;
@@ -541,46 +704,47 @@ export const hund = body(function* (n, stufe = '3D+') {
     else if (kind === 'fore' || kind === 'hind') {
       const paw = p[1] < -0.45;
       col = paw ? PAW_COL : mix(FUR_DEEP, FUR_LIGHT, 0.35 + 0.55 * sstep((-0.05 - p[1]) / 0.3) + jit);
-      if (side === 'L') col = mix(col, FUR_DEEP, 0.3);
+      if (side === 'L') col = mix(col, FUR_DEEP, 0.32);
     } else if (kind === 'tail') col = mix(FUR_DEEP, FUR_LIGHT, 0.25 + 0.6 * sstep((-0.45 - p[0]) / 0.25));
     else {
-      // Rücken und Kopf oben tiefer golden, Brust, Kehle, Bauch und Fang hell
       const top = p[0] > 0.2 ? 0.5 - (p[1] - (0.1 + 0.6 * (p[0] - 0.2))) / 0.18 : 0.5 - (p[1] + 0.02) / 0.22;
       col = mix(FUR_DEEP, FUR_LIGHT, top + (p[0] > 0.52 ? 0.25 : 0) + jit);
     }
-    // Licht: Silhouette klar, Binnenbahnen ruhig (unter 0,6, sonst hebt lift() sie an), abgewandte Läufe noch ruhiger
+    // Licht: Silhouette klar, Binnenbahnen ruhig (unter 0,6, sonst hebt lift() sie an), abgewandte Läufe ruhiger
     let light = 1;
     if (kind === 'eye') light = 1.32;
     else if (role === 'in') light = side === 'L' ? 0.34 : 0.48;
-    else if (kind === 'fore' || kind === 'hind') light = side === 'L' ? 0.42 : 1;
+    else if (kind === 'fore' || kind === 'hind') light = side === 'L' ? 0.44 : 1;
     else if (kind === 'trunk' && side === 'in') light = 0.48;
-    else if (kind === 'ball') light = side === 'seam' ? 0.62 : 1;
+    else if (kind === 'ball') light = side === 'seam' ? 0.72 : 1;
     else if (kind === 'brow') light = 0.7;
-    else if (kind === 'lip') light = 0.5;
+    else if (kind === 'lip') light = 0.54;
     else if (kind === 'ear') light = side === 'L' ? 0.45 : 1;
-    else if (kind === 'nose') light = 0.86;
+    else if (kind === 'nose') light = 0.84;
     else if (kind === 'collar') light = 0.9;
     return { p, ...sk, col: clampRGB(col), light };
   });
   const pts = geometry.pts.map((q, j) => [q[0], q[1], q[2], ...drones[j].col]);
 
-  let memoT = NaN, M = null;
+  let memoT = NaN, M = null, bf = null;
   return { pts, live: (b, j, t, o) => {
-    if (t !== memoT) { memoT = t; M = boneMats(pose(t, live)); }
+    if (t !== memoT) { memoT = t; M = boneMats(pose(t, live)); bf = ballFrame(t, M, live); }
     const d = drones[j], x = d.p[0], y = d.p[1], z = d.p[2];
     let X = 0, Y = 0, Z = 0;
-    if (!d.bones.length) { // Ball: dreht sich um die Bildnormale (rollt nach vorn) und hüpft
-      const a = (t * TAU) / 5.5, c = Math.cos(a), s = Math.sin(a), dx = x - BALL.c[0], dy = y - BALL.c[1];
-      X = BALL.c[0] + dx * c - dy * s; Y = BALL.c[1] + dx * s + dy * c + HOP * hopAt(t); Z = z;
-    }
-    for (let i = 0; i < d.bones.length; i++) {
-      const [R, tr] = M[d.bones[i]], w = d.w[i];
-      X += w * (R[0] * x + R[1] * y + R[2] * z + tr[0]);
-      Y += w * (R[3] * x + R[4] * y + R[5] * z + tr[1]);
-      Z += w * (R[6] * x + R[7] * y + R[8] * z + tr[2]);
+    if (!d.bones.length) { // Roter Ball: fliegt im Bogen ins Maul, wird gehalten und prallt wieder ab
+      const c = Math.cos(bf.a), s = Math.sin(bf.a);
+      const dx = x - BALL.c[0], dy = y - BALL.c[1], dz = z - BALL.c[2];
+      X = bf.c[0] + dx * c - dy * s; Y = bf.c[1] + dx * s + dy * c; Z = bf.c[2] + dz;
+    } else {
+      for (let i = 0; i < d.bones.length; i++) {
+        const [R, tr] = M[d.bones[i]], w = d.w[i];
+        X += w * (R[0] * x + R[1] * y + R[2] * z + tr[0]);
+        Y += w * (R[3] * x + R[4] * y + R[5] * z + tr[1]);
+        Z += w * (R[6] * x + R[7] * y + R[8] * z + tr[2]);
+      }
     }
     o[0] = -X * MODEL_SCALE; o[1] = Y * MODEL_SCALE; o[2] = Z * MODEL_SCALE;
     o[3] = d.light;
-    turn(o, t, -0.3, 0.2, 13, 0, 0);
+    turn(o, t, -0.26, 0.16, 13, 0, 0);
   } };
 });
