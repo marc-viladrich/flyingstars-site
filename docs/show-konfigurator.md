@@ -1447,3 +1447,10 @@ darunter stand in Safari noch das alte Wappen.
   ohne Testwappen, Spotify grün, Puma weiß, Minimap = Beispieldatei; × bringt `is-await` zurück. Gegenprobe auf dem alten
   Stand: alle sechs Desktop-Tests schlagen fehl. Gesichtet bei 1300 × 900 (Chromium, WebKit) und im iPhone-Profil (WebKit).
   Nicht geprüft: Marcs Safari 18.6 mit Finder-Drop und Originaldatei, iOS-Simulator.
+
+## Runde 8 (14.12.2026) · PUMA-Sprung in Teaser und Logo-Schaufenster
+
+Marc: „Der Puma von der PUMA-Show macht so einen Sprung … lass uns diesen Sprung genauer analysieren und dann auch direkt im Konfigurator-Teaser und im Logo-Konfigurator einbauen.“
+
+- **Videoanalyse (`public/media/video/puma-v1.mp4`, 25 fps, statische Kamera f131–f168, 1,48 s im Zeitraffer):** Drei Phasen ohne Landung — (1) Stand/Sammeln (`f131–f137`, 0,24 s ≈ 16 %: geduckter Rücken, senkrechte Vorderbeine, angewinkelte Hinterbeine, tiefer waagerechter Schwanz), (2) Absprung/Abstoß (`f138–f149`, 0,44 s ≈ 30 %: diagonaler Start nach vorn-oben ~45°, angezogene Vorderpfoten, abdrückende Hinterbeine, hochpeitschender Schwanz) und (3) Streckung/Flug (`f150–f168`, 0,72 s ≈ 54 %: diagonaler Gleitflug in die gestreckte PUMA-Logo-Pose). Die Farben bleiben während des Sprungs im festen Regenbogenverlauf von Kopf (Rot) bis Schwanz (Blau).
+- **Umsetzung (`src/scripts/puma-jump.mjs`, gemeinsam genutzt in `src/scripts/show-teaser.js` und `src/scripts/show-configurator.js` über `src/scripts/logo-showcase.mjs`):** Hierarchisches 10-Knochen-2D-Rig (`effects/rig2d.js`, Linear Blend Skinning) direkt auf den unveränderten 96 Punkten aus `public/media/logo-modus/showcase-logos.json`. Vor und nach dem Sprung sowie unter `prefers-reduced-motion` steht exakt das Kundenlogo; die Umbau-Übergabe FlyingStars-Logo → PUMA im Teaser und alle übrigen Showcase-Logos bleiben unverändert. Wächter in `src/scripts/logo-showcase.test.mjs` und `scripts/teaser-range.test.mjs`.

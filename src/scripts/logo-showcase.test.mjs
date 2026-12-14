@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { SHOWCASE_FILTERS, SHOWCASE_URL, DRAFTS_URL, orderShowcase, filterShowcase, inFilter, badgeKind, decodeLogo, loadShowcase } from './logo-showcase.mjs';
+import { SHOWCASE_FILTERS, SHOWCASE_URL, DRAFTS_URL, orderShowcase, filterShowcase, inFilter, badgeKind, decodeLogo, loadShowcase, showcaseLogoMotion, PUMA_JUMP_HOLD, PUMA_JUMP_PHASES } from './logo-showcase.mjs';
+import { LIMITS } from './show-flight.js';
 import { logoFrame, LOGO_AREA } from './logo-stage.mjs';
 import { createField } from './show-field.js';
 
@@ -117,3 +118,85 @@ for (const st of [{ name: '1440', W: 844, H: 600 }, { name: '390', W: 390, H: 42
     }
   });
 }
+
+// Runde 8 (Marc, 14.12.2026: „Der Puma von der PUMA-Show macht so einen Sprung … auch direkt im Konfigurator-Teaser
+// und im Logo-Konfigurator einbauen“): Wächter für den geriggten PUMA-Sprung (puma-jump.mjs).
+test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkeit/Beschleunigung, reduced-motion steht, andere Logos statisch', (t) => {
+  const puma = data.logos.find((l) => l.id === 'puma');
+  const pts = decodeLogo(puma);
+  const motion = showcaseLogoMotion('puma', pts, { reducedMotion: () => false });
+  assert.ok(motion, 'PUMA erhält Sprung-Animation');
+  assert.equal(motion.hold, PUMA_JUMP_HOLD);
+  assert.ok(PUMA_JUMP_PHASES.length >= 3, `mindestens 3 Sprungphasen (${PUMA_JUMP_PHASES.length})`);
+  for (let i = 0; i < PUMA_JUMP_PHASES.length; i++) {
+    const ph = PUMA_JUMP_PHASES[i];
+    assert.ok(ph.to > ph.from && ph.from > 0 && ph.to < motion.hold, `Phase ${ph.id}: gültiges Zeitfenster`);
+    if (i > 0) assert.equal(ph.from, PUMA_JUMP_PHASES[i - 1].to, `Phase ${ph.id} schließt lückenlos an`);
+  }
+  // Andere Showcase-Logos bleiben unverändert statisch
+  for (const otherId of ['flyingstars', 'eon', 'bmw', 'fckoeln', 'sparkasse', 'nfl']) {
+    assert.equal(showcaseLogoMotion(otherId, pts), null, `${otherId} bleibt statisch`);
+  }
+  // Start- und Endpose (inkl. Vor- und Nachstand) entsprechen exakt den Logo-Punkten
+  for (const tCheck of [-1, 0, 0.45, 7.15, motion.hold, motion.hold + 1]) {
+    const p = motion.poseAt(tCheck);
+    assert.equal(p.length, pts.length);
+    for (let j = 0; j < pts.length; j++) {
+      assert.equal(p[j][0], pts[j][0], `t=${tCheck} Punkt ${j} x unverändert`);
+      assert.equal(p[j][1], pts[j][1], `t=${tCheck} Punkt ${j} y unverändert`);
+      assert.equal(p[j][2], pts[j][2], `t=${tCheck} Punkt ${j} z unverändert`);
+    }
+  }
+  // Alle drei Phasen bewegen die Figur deutlich (Stand → Absprung → Streckung: diagonal nach links-oben)
+  const centroid = (list) => [list.reduce((s, p) => s + p[0], 0) / list.length, list.reduce((s, p) => s + p[1], 0) / list.length];
+  const stand = motion.poseAt(PUMA_JUMP_PHASES[0].to);
+  const push = motion.poseAt(PUMA_JUMP_PHASES[1].to);
+  const end = motion.poseAt(PUMA_JUMP_PHASES[2].to);
+  const cStand = centroid(stand), cPush = centroid(push), cEnd = centroid(end);
+  assert.ok(cStand[0] > cPush[0] && cPush[0] > cEnd[0], `Sprung wandert nach vorn-links (${cStand[0].toFixed(2)} → ${cPush[0].toFixed(2)} → ${cEnd[0].toFixed(2)})`);
+  assert.ok(cStand[1] < cPush[1] && cPush[1] < cEnd[1], `Sprung steigt nach oben (${cStand[1].toFixed(2)} → ${cPush[1].toFixed(2)} → ${cEnd[1].toFixed(2)})`);
+  // Geschwindigkeit und Beschleunigung im gesamten Ablauf (60 Hz) unter den Fluggrenzen (keine Teleports)
+  const dt = 1 / 60;
+  let maxSpeed = 0, maxAccel = 0, prev2 = null, prev1 = null;
+  for (let s = 0; s <= Math.round(motion.hold / dt); s++) {
+    const cur = motion.poseAt(s * dt);
+    if (prev1) {
+      for (let j = 0; j < cur.length; j++) {
+        const vx = (cur[j][0] - prev1[j][0]) / dt, vy = (cur[j][1] - prev1[j][1]) / dt;
+        maxSpeed = Math.max(maxSpeed, Math.hypot(vx, vy));
+        if (prev2) {
+          const pvx = (prev1[j][0] - prev2[j][0]) / dt, pvy = (prev1[j][1] - prev2[j][1]) / dt;
+          maxAccel = Math.max(maxAccel, Math.hypot(vx - pvx, vy - pvy) / dt);
+        }
+      }
+    }
+    prev2 = prev1; prev1 = cur;
+  }
+  assert.ok(maxSpeed > 0.2 && maxSpeed <= LIMITS.speed, `max. Geschwindigkeit ${maxSpeed.toFixed(3)} u/s (Grenze ${LIMITS.speed})`);
+  assert.ok(maxAccel <= LIMITS.accel, `max. Beschleunigung ${maxAccel.toFixed(3)} u/s² (Grenze ${LIMITS.accel})`);
+  // prefers-reduced-motion: Logo steht zu jedem Zeitpunkt (auch bei t = 2,5 s wie in show-field.js settle())
+  const stillMotion = showcaseLogoMotion('puma', pts, { reducedMotion: () => true });
+  for (const tCheck of [0, 2.5, 2.95, 4.45, 5.65, motion.hold]) {
+    const p = stillMotion.poseAt(tCheck);
+    for (let j = 0; j < pts.length; j++) {
+      assert.equal(p[j][0], pts[j][0], `reduced-motion t=${tCheck} Punkt ${j} x`);
+      assert.equal(p[j][1], pts[j][1], `reduced-motion t=${tCheck} Punkt ${j} y`);
+    }
+  }
+  // Ganze Sprungbahn bleibt auf Desktop- und Mobilbühne innerhalb der Grenzen
+  for (const st of [{ name: '1440', W: 844, H: 600 }, { name: '390', W: 390, H: 422 }]) {
+    const saved = new Map(), set = (k, v) => { saved.set(k, Object.getOwnPropertyDescriptor(globalThis, k)); Object.defineProperty(globalThis, k, { configurable: true, writable: true, value: v }); };
+    const ctx = { setTransform() {}, clearRect() {}, fillRect() {}, createRadialGradient: () => ({ addColorStop() {} }), drawImage() {} };
+    set('window', {}); set('devicePixelRatio', 1); set('matchMedia', () => ({ matches: false, addEventListener() {} }));
+    set('document', { hidden: false, documentElement: { classList: { contains: () => false } }, addEventListener() {}, createElement: () => ({ getContext: () => ctx }) });
+    set('IntersectionObserver', class { observe() {} }); set('requestAnimationFrame', () => 1); set('cancelAnimationFrame', () => {});
+    const field = createField({ dataset: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: st.W, height: st.H }) }, { view: () => ({ top: 8, bottom: 0 }), fitProjected: true });
+    for (const tCheck of [0, 2.95, 4.45, 5.65, 7.15]) {
+      field.show({ beats: [{ pts: motion.poseAt(tCheck), hold: Infinity, ...logoFrame(motion.fitPts, st) }] }, pts.length, 1, { instant: true });
+      for (const [x, y] of field.screenOf()) {
+        assert.ok(x >= 0 && x <= st.W && y >= 0 && y <= st.H, `PUMA-Sprung ${st.name} t=${tCheck} außerhalb (${x.toFixed(1)}, ${y.toFixed(1)})`);
+      }
+    }
+    for (const [k, d] of saved) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; }
+  }
+});
