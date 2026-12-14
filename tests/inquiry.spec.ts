@@ -261,8 +261,12 @@ test('Datum: mit Maus der eigene Kalender, per Tastatur bedienbar, vergangene Ta
   await page.keyboard.press('PageDown');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
-  await expect(dialog).toBeHidden();
+  // Marc, 14.12.2026: die Wahl lässt den Kalender offen, der Fokus bleibt auf dem gewählten Tag; Escape schließt
+  await expect(dialog).toBeVisible();
   await expect(page.getByLabel(t('contactform.whenShouldItFly'))).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+  await expect(dialog.locator('td[aria-selected=true]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
   await expect(page.getByLabel(t('contactform.whenShouldItFly'))).toBeFocused();
   const chosen = await page.getByLabel(t('contactform.whenShouldItFly')).inputValue();
   await opener.click();
@@ -316,7 +320,7 @@ test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten 
     await expect(discount).toHaveText(hint(q));
     await expect(discount.locator('.note')).toHaveText(earlyPart(q) ? [earlyPart(q)] : []);
   }
-  expect(hint(showQuote(410,'freie-hand','2027-07-11',new Date('2027-01-11T12:00:00')))).toBe('Hauptsaison: +800 € · 10 % Frühbucherrabatt eingerechnet');
+  expect(hint(showQuote(410,'freie-hand','2027-07-11',new Date('2027-01-11T12:00:00')))).toBe('Hochsaison: +800 € · 10 % Frühbucherrabatt eingerechnet');
   // unter 150 Drohnen kein Frühbuchungsrabatt, auch bei sechs Monaten Vorlauf
   await field.fill('140');
   const small = showQuote(140,'freie-hand','2028-01-12',new Date('2027-01-11T12:00:00'));

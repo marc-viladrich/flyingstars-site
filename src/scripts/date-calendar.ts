@@ -1,12 +1,12 @@
 // Eigener Kalender für das Datumsfeld der Anfrage (Runde 5, 03.12.2026), nach dem Muster „Date Picker Dialog“ der ARIA
 // Authoring Practices: Dialog mit Monatskopf und Tagesraster (role=grid), Pfeiltasten je Tag/Woche, Pos1/Ende je Woche,
-// Bild auf/ab je Monat (mit Umschalt je Jahr), Eingabe/Leertaste wählt, Escape schließt; der Fokus kehrt zurück. Vergangene
+// Bild auf/ab je Monat (mit Umschalt je Jahr), Eingabe/Leertaste wählt (der Kalender bleibt offen), Escape schließt; der Fokus kehrt zurück. Vergangene
 // Tage sind sichtbar, aber nicht wählbar. Sprache und Wochentage über Intl, Woche ab Montag (DE/NL/EN-GB).
 import { revealPanel, transitionPanel } from './ui-motion';
 import { t } from '../i18n/ui.mjs';
 import { isoDay } from './date-field';
-import { bookingDay, dateTerms, earlyEligible, type Season } from '../content/price-model.mjs';
-import { discountBadge, earlyMinHint, demandLabel } from './discount-label';
+import { bookingDay, dateTerms, earlyEligible } from '../content/price-model.mjs';
+import { discountBadge, earlyMinHint, seasonLabel } from './discount-label';
 
 type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; drones: () => number; returnTo: HTMLElement };
 let current: { close: (focus: boolean) => void } | undefined;
@@ -26,11 +26,10 @@ const addMonths = (d: Date, n: number) => {
 const sameDay = (a?: Date, b?: Date) => Boolean(a && b && a.getTime() === b.getTime());
 const parse = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(+value.slice(0, 4), +value.slice(5, 7) - 1, +value.slice(8, 10)) : undefined;
 let seq = 0;
-const SEASONS: Season[] = ['off', 'weekday', 'peak'];
 function openCalendar({ input, box, button, locale, drones, returnTo }: Options) {
   const tag = locale === 'en' ? 'en-GB' : locale === 'nl' ? 'nl-NL' : 'de-DE';
   const today = dayStart(bookingDay());
-  const selected = parse(input.value);
+  let selected = parse(input.value);
   let focusDay = selected && selected >= today ? selected : today;
   const id = `cal-${++seq}`;
   const dialog = document.createElement('div');
@@ -65,8 +64,9 @@ function openCalendar({ input, box, button, locale, drones, returnTo }: Options)
     const first = new Date(focusDay.getFullYear(), focusDay.getMonth(), 1);
     const offset = (first.getDay() + 6) % 7, days = new Date(focusDay.getFullYear(), focusDay.getMonth() + 1, 0).getDate();
     tbody.replaceChildren();
-    // Preismodell 14.12.2026: die Tönung zeigt die Nachfrage nach Saison (ruhig / gefragt / sehr gefragt), kein Preis am Tag.
-    // Frühbucher-Tage (Frist erfüllt) tragen ein eigenes Zeichen, aber nur ab discounts.early.minDrones Drohnen.
+    // Marc, 14.12.2026: Nebensaison ohne Markierung, Hochsaison Mo–Do nur Kontur, Hochsaison Fr–So und Silvester kräftig;
+    // kein Preis am Tag. Nicht wählbare Tage ohne Kreis, nur blass. Frühbucher-Tage (Frist erfüllt) tragen ein eigenes
+    // Zeichen, aber nur ab discounts.early.minDrones Drohnen.
     const eligible = earlyEligible(drones());
     let earlyDays = false;
     let row = document.createElement('tr');
@@ -81,7 +81,10 @@ function openCalendar({ input, box, button, locale, drones, returnTo }: Options)
       if (date < today) cell.setAttribute('aria-disabled', 'true');
       else {
         const { season, early } = dateTerms(cell.dataset.iso, today);
-        if (season) { cell.dataset.season = season; label += ' · ' + demandLabel(season); }
+        const nye = cell.dataset.iso.endsWith('-12-31');
+        if (season) cell.dataset.season = season;
+        if (nye) cell.dataset.nye = '';
+        if (season && season !== 'off') label += ' · ' + seasonLabel(season, nye);
         if (early) { earlyDays = true; if (eligible) { cell.dataset.early = ''; label += ' · ' + discountBadge(locale); } }
       }
       cell.setAttribute('aria-label', label);
@@ -93,11 +96,13 @@ function openCalendar({ input, box, button, locale, drones, returnTo }: Options)
     }
     if (row.children.length) { while (row.children.length < 7) row.append(document.createElement('td')); tbody.append(row); }
     while (tbody.children.length < 6) tbody.insertRow().insertCell().colSpan = 7;
-    // Legende: immer alle drei Nachfrage-Stufen (ruhigste zuerst), auch wenn der Monat nur eine zeigt, damit die Abstufung
-    // lesbar bleibt (14.12.2026); dann Frühbucher (Zeichen bzw. Hinweis auf die Grenze)
-    const keys = SEASONS.map((season) => {
+    // Legende: immer beide Hochsaison-Stufen (Nebensaison braucht keinen Eintrag), im Dezember dazu Silvester in der
+    // kräftigen Optik; dann Frühbucher (Zeichen bzw. Hinweis auf die Grenze)
+    const stages: [string, boolean][] = [['weekday', false], ['peak', false], ...(focusDay.getMonth() === 11 ? [['peak', true] as [string, boolean]] : [])];
+    const keys = stages.map(([season, nye]) => {
       const key = document.createElement('span'); key.className = 'cal-key'; key.dataset.season = season;
-      key.append(document.createElement('i'), demandLabel(season));
+      if (nye) key.dataset.nye = '';
+      key.append(document.createElement('i'), seasonLabel(season as 'weekday' | 'peak', nye));
       return key;
     });
     if (earlyDays) {
@@ -119,10 +124,14 @@ function openCalendar({ input, box, button, locale, drones, returnTo }: Options)
   };
   const choose = (cell: HTMLElement) => {
     if (!cell.dataset.iso || cell.getAttribute('aria-disabled') === 'true') return;
-    input.value = cell.dataset.iso;
+    // Marc, 14.12.2026: der Kalender bleibt nach der Wahl offen (Leute probieren Termine aus, der Kassen-Moment steigt über
+    // dem gewählten Tag auf, contact.ts); erst ein Tipp außerhalb, Escape oder der Kalender-Knopf schließen
+    const day = parse(cell.dataset.iso)!;
+    if (sameDay(day, selected)) return;
+    input.value = cell.dataset.iso; selected = day;
+    moveTo(day); // neu gezeichnet, Fokus bleibt auf dem gewählten Tag
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    close(true);
   };
   prev.addEventListener('click', () => moveTo(addMonths(focusDay, -1), false));
   next.addEventListener('click', () => moveTo(addMonths(focusDay, 1), false));
@@ -148,14 +157,18 @@ function openCalendar({ input, box, button, locale, drones, returnTo }: Options)
     event.preventDefault();
     stops[(at + (event.shiftKey ? -1 : 1) + stops.length) % stops.length]?.focus();
   });
-  const outside = (event: PointerEvent) => {
+  // Schließt nur bei einem echten Tipp/Klick außerhalb (click), nicht schon beim Beginn einer Scroll-Geste: pointerdown
+  // feuerte auf dem Handy beim Antippen zum Scrollen und schloss den Kalender (Marc, 14.12.2026). Ein Klick auf das Label
+  // des Felds zählt als Klick aufs Feld (der Browser leitet ihn weiter, das Feld schaltet selbst um).
+  const outside = (event: MouseEvent) => {
     const target = event.target as Node;
     if (dialog.contains(target) || button.contains(target) || target === input) return;
+    if ([...(input.labels ?? [])].some((label) => label.contains(target))) return;
     close(false);
   };
-  document.addEventListener('pointerdown', outside, true);
+  document.addEventListener('click', outside, true);
   function close(focus: boolean) {
-    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('click', outside, true);
     window.removeEventListener('resize', fit);
     dialog.inert = true;
     const exit = transitionPanel(dialog, [{opacity:1}, {opacity:0, translate:'0 -4px'}], 130);

@@ -167,27 +167,26 @@ test('Hinweise am Feld: unter 100 angehoben, kurz und in allen Sprachen', () => 
   assert.equal(createTranslator('de')('contactform.dronesQuestion'), 'Wie viele Drohnen möchtet ihr?');
 });
 
-test('Kalender zeigt Datum und Nachfrage nach Saison, Frühbucher als eigenes Zeichen ab 150 Drohnen, ohne Preis-Tooltip', () => {
+test('Kalender zeigt Hochsaison-Stufen ohne Preis, Frühbucher als eigenes Zeichen ab 150 Drohnen, bleibt nach der Wahl offen', () => {
   const calendar = source('./date-calendar.ts');
   assert.match(calendar, /dateTerms\(cell.dataset.iso, today\)/);
   assert.doesNotMatch(calendar, /money\(|\.title\s*=|setAttribute\(['"]title|quote\(|dataset.rate|dataset.discount|fromCharCode/);
+  // Marc, 14.12.2026: schließt nur bei Klick außerhalb (kein pointerdown: das feuert beim Scrollen), nicht nach der Wahl
+  assert.doesNotMatch(calendar, /addEventListener\('pointerdown'/);
+  assert.match(calendar, /document.addEventListener\('click', outside, true\)/);
+  assert.doesNotMatch(calendar.split('const choose')[1].split('};')[0], /close\(/);
   const css = source('../components/InquiryFormStyles.astro');
-  // Tönung je Nachfrage-Stufe (ruhig < gefragt < sehr gefragt), drei deutlich getrennte Füllstärken (14.12.2026, Marc)
+  // Nebensaison ohne Markierung, Hochsaison Mo–Do nur Kontur, Hochsaison Fr–So/Silvester kräftig (14.12.2026, Marc)
   const levels = [...css.matchAll(/data-season="(\w+)"\]\) \{ --tint: ([.\d]+); --ring: ([.\d]+)/g)];
-  assert.deepEqual(levels.map(m => m[1]), ['off', 'weekday', 'peak']);
-  assert.ok(Number(levels[0][2]) <= 0.05, 'ruhige Zeit ohne nennenswerte Füllung');
-  for (const [i, level] of levels.entries()) {
-    if (i === 0) continue;
-    assert.ok(Number(level[2]) - Number(levels[i-1][2]) >= 0.2);
-    assert.ok(Number(level[3]) - Number(levels[i-1][3]) >= 0.2);
-  }
-  // Tageszahl (--text) auf der kräftigsten Stufe, auch mit Hover (+.05), mindestens 4,5:1 auf dem dunklen Grund
+  assert.deepEqual(levels.map(m => m.slice(1).join(' ')), ['off 0 0', 'weekday 0 .5', 'peak .5 1']);
   const lum = (c) => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (x, y) => { const [a, b] = [lum(x), lum(y)].sort((p, q) => q - p); return (a + 0.05) / (b + 0.05); };
   const [amber, ground, text] = [[245, 167, 60], [15, 13, 12], [246, 241, 232]];
-  for (const a of levels.map(m => Number(m[2])).flatMap(a => [a, a + 0.05])) {
-    const bg = amber.map((v, i) => Math.round(v * a + ground[i] * (1 - a)));
-    assert.ok((lum(text) + 0.05) / (lum(bg) + 0.05) >= 4.5, `Kontrast bei Füllung ${a}`);
-  }
+  const mix = (a) => amber.map((v, i) => Math.round(v * a + ground[i] * (1 - a)));
+  // Kontur sichtbar anders als „keine Markierung“ (≥ 3:1 gegen den Grund), Tageszahl auf jeder Stufe, auch mit Hover, ≥ 4,5:1
+  assert.ok(ratio(mix(Number(levels[1][3])), ground) >= 3, 'Kontur der Hochsaison');
+  for (const a of levels.map(m => Number(m[2])).flatMap(a => [a, a + 0.05])) assert.ok(ratio(text, mix(a)) >= 4.5, `Kontrast bei Füllung ${a}`);
+  assert.match(css, /td\[aria-disabled="true"\] \.cal-day\) \{ background: none; box-shadow: none; \}/, 'nicht wählbare Tage ohne Kreis');
   for (const item of ['.cal-key i', 'td[data-season] .cal-day']) {
     const rule = css.split(item + ') {')[1].split('}')[0];
     assert.ok(rule.includes('var(--tint)') && rule.includes('var(--ring)'));
@@ -206,10 +205,11 @@ test('Kalender zeigt Datum und Nachfrage nach Saison, Frühbucher als eigenes Ze
       const value = t('contactform.'+key,{percent:'10 %',drones:'150'});
       assert.match(value, /150/); assert.doesNotMatch(value, /\{/);
     }
-    // Nachfrage-Sprache, keine Rabatt-Sprache und kein Preis im Kalender
-    for (const season of ['off','weekday','peak']) assert.doesNotMatch(t('contactform.demand.'+season), /%|€|\d|rabatt|discount|korting|\{/i);
+    // Stufen-Namen ohne Rabatt-Sprache und ohne Preis; die Nachfrage-Wörter sind weg
+    for (const key of ['high','highWeekend','nye']) assert.doesNotMatch(t('contactform.season.'+key), /%|€|\d|rabatt|discount|korting|\{|contactform/i);
+    assert.match(t('contactform.seasonHint',{amount:'800 €'}), locale === 'de' ? /^Hochsaison: \+800 €$/ : /^(High season|Hoogseizoen): \+800 €$/);
   }
-  assert.doesNotMatch(source('../i18n/ui.json'), /priceBadgeWeekday|priceBadgeBoth|dateDiscountWeekday|dateDiscountBoth/, 'kein Mo–Do-Rabatt mehr');
+  assert.doesNotMatch(source('../i18n/ui.json'), /priceBadgeWeekday|priceBadgeBoth|dateDiscountWeekday|dateDiscountBoth|contactform\.demand\.|Ruhige Zeit|Sehr gefragt/, 'kein Mo–Do-Rabatt, keine Nachfrage-Wörter mehr');
 });
 
 test('Extra film heißt überall „Foto- & Videomaterial“', () => {

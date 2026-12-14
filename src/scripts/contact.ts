@@ -105,12 +105,13 @@ if (form) {
   const deltaMotion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('motion-paused');
   const floatDelta = (anchor: Element | null | undefined, amount: number) => {
     if (!amount || !anchor || !deltaMotion()) return;
+    const within = anchor.closest('.cal') ?? form; // im Kalender in dessen Fläche geklemmt (overflow: auto schneidet sonst)
     const el = document.createElement('i');
     el.className = `price-delta ${amount > 0 ? 'is-up' : 'is-down'}`;
     el.setAttribute('aria-hidden', 'true');
     el.textContent = `${amount > 0 ? '+' : '−'}${shown$(Math.abs(amount))}`;
     anchor.append(el);
-    const box = form.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const box = within.getBoundingClientRect(), r = el.getBoundingClientRect();
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const shift = r.left < box.left ? box.left - r.left : r.right > box.right ? box.right - r.right : 0;
     if (shift) el.style.setProperty('--dx', `${(shift / rem).toFixed(3)}rem`);
@@ -283,15 +284,26 @@ if (form) {
       return i ? [' · ', node] : [node];
     }));
   }
+  let shownDate: string | null = null, shownSurcharge = 0; // Termin, dessen Aufpreis zuletzt gezeigt wurde
   const takeDate = (state: ShowState) => {
     if (!date || dateOpen?.checked) return;
     if (state.date && !dateTerms(state.date).dated) { updateShowState({ date: null }, 'form'); return; }
     if (state.date) date.value = state.date;
+    shownDate = state.date ?? null; shownSurcharge = state.date ? dateTerms(state.date).surcharge : 0; // ohne Kassen-Moment
     calendar?.sync();
   };
+  // Kassen-Moment bei der Datumswahl (Marc, 14.12.2026): derselbe floatDelta wie bei Extras und Stufen, Betrag = Änderung
+  // des Saisonaufpreises (erste Wahl Fr–So +800 €, Fr–So → Mo–Do −400 €, Nebensaison → Nebensaison nichts). Steigt über
+  // dem gewählten Tag im offenen Kalender auf, sonst über dem Feld. Ein Wechsel des Frühbucherstatus zeigt der Badge-Cheer.
   const onDateEdit = () => {
     const value = date && !date.disabled && dateTerms(date.value).dated ? date.value : null;
     if (value !== loadShowState().date) updateShowState({ date: value }, 'form');
+    if (value !== shownDate) {
+      const surcharge = value ? dateTerms(value).surcharge : 0;
+      const box = date?.closest('[data-date-box]');
+      floatDelta(box?.querySelector('.cal td[aria-selected="true"] .cal-day') ?? box, surcharge - shownSurcharge);
+      shownDate = value; shownSurcharge = surcharge;
+    }
     syncDiscount(); syncPrice();
   };
   date?.addEventListener('input', onDateEdit); date?.addEventListener('change', onDateEdit);

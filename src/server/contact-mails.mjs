@@ -144,7 +144,7 @@ export function teamMail(q) {
   const language = LOCALE_NAME[q.locale] ?? q.locale;
   const pageUrl = q.page ? `https://${q.page}` : '';
   const dateText = q.date ? formatDate(q.date, 'de') : q.dateOpen ? 'noch offen' : '';
-  const factList = [['Anlass', q.occasion], ['Datum', dateText], ['Ort', q.place], ['Show', show], ['Hauptsaison', q.season], ['Frühbucher', q.early], ['Design-Mitsprache', q.tier], ['Budget', budget], ['Extras', q.extras?.join(', ')], ['Firma', q.company]];
+  const factList = [['Anlass', q.occasion], ['Datum', dateText], ['Ort', q.place], ['Show', show], ['Hochsaison', q.season], ['Frühbucher', q.early], ['Design-Mitsprache', q.tier], ['Budget', budget], ['Extras', q.extras?.join(', ')], ['Firma', q.company]];
 
   // „Anfrage beantworten“: neue Mail an die anfragende Person mit Betreff, Anrede und der Anfrage als Zitat darunter
   const first = firstName(who);

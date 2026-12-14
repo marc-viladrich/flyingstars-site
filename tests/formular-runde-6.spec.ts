@@ -12,16 +12,18 @@ test.beforeEach(({ page }) => mockTurnstile(page));
 const more = (page: Page) => page.locator('#inquiry-form [data-step1-more]');
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test.describe('Kalender: Nachfrage-Stufen und Frühbucher', () => {
-  // Preismodell 14.12.2026: Tönung = Nachfrage nach Saison (ruhig / gefragt / sehr gefragt), kein Preis im Kalender;
-  // Frühbucher-Tage tragen einen eigenen Punkt, aber nur ab 150 Drohnen
-  const demand = (season: string) => t(`contactform.demand.${season}`);
-  const badge = t('contactform.priceBadge', { percent: percent(10, 'de').replace(' ', '\u00a0') });
-  test('Tönung je Saison, Frühbucher-Punkt, Legende, kein Preis im Kalender', async ({ page }) => {
+test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
+  // Marc, 14.12.2026: Nebensaison ohne Markierung, „Hochsaison“ (Mo–Do, nur Kontur), „Hochsaison & Wochenende“ (Fr–So,
+  // kräftig), im Dezember „Silvester“; kein Preis im Kalender. Frühbucher-Tage tragen einen Punkt, aber nur ab 150 Drohnen.
+  const stage = (season: string, iso = '') => iso.endsWith('-12-31') ? t('contactform.season.nye')
+    : season === 'peak' ? t('contactform.season.highWeekend') : season === 'weekday' ? t('contactform.season.high') : '';
+  const badge = t('contactform.priceBadge', { percent: percent(10, 'de').replace(' ', ' ') });
+  test('Stufen je Saison, Frühbucher-Punkt, Legende, kein Preis im Kalender', async ({ page }) => {
     // fester „heute“: Montag, 11.01.2027 → Frühbucher ab Sonntag, 11.07.2027; ohne Drohnenzahl gilt der Richtwert 200
     const now = new Date('2027-01-11T10:00:00');
     await page.clock.setFixedTime(now);
     await page.goto('/kontakt/');
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible(); // Kalender ist eingehängt (sonst öffnet ein früher Klick das native Feld)
     await page.getByLabel(t('contactform.whenShouldItFly')).click();
     const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
     await expect(dialog).toBeVisible();
@@ -29,50 +31,148 @@ test.describe('Kalender: Nachfrage-Stufen und Frühbucher', () => {
     const day = (iso: string) => dialog.locator(`td[data-iso="${iso}"]`);
     await expect(day('2027-01-05')).toHaveAttribute('aria-disabled','true');
     await expect(day('2027-01-05')).not.toHaveAttribute('data-season',/./);
-    // Saisongrenzen und Frühbucherfrist: Januar ruhig, Juli Mo–Do gefragt, Fr–So sehr gefragt, Silvester sehr gefragt
+    // Saisongrenzen und Frühbucherfrist: Januar Nebensaison, Juli Mo–Do Hochsaison, Fr–So Hochsaison & Wochenende, Silvester
     const expected: Record<string, [string, boolean]> = { '2027-01-12': ['off', false], '2027-01-16': ['off', false], '2027-07-08': ['weekday', false], '2027-07-09': ['peak', false],
       '2027-07-11': ['peak', true], '2027-07-12': ['weekday', true], '2027-12-30': ['off', true], '2027-12-31': ['peak', true] };
     for (const month of [1,7,12]) {
       const current = Number((await dialog.locator('[data-iso]').first().getAttribute('data-iso'))!.slice(5,7));
       for(let m=current;m<month;m++) await next.click();
       await expect(dialog).not.toContainText(/€|EUR/);
+      await expect(dialog).not.toContainText(/Ruhige Zeit|gefragt/);
       await expect(dialog.locator('[data-discount]')).toHaveCount(0);
+      // Legende: immer beide Hochsaison-Stufen, im Dezember dazu Silvester (kräftige Optik)
+      await expect(dialog.locator('.cal-key[data-season]')).toHaveText([stage('weekday'), stage('peak'), ...(month === 12 ? [stage('peak', '-12-31')] : [])]);
       for (const [iso, [season, early]] of Object.entries(expected).filter(([iso]) => Number(iso.slice(5,7)) === month)) {
         const q = showQuote(DRONES_START,'freie-hand',iso,now);
         expect([q.season, q.early]).toEqual([season, early]);
         await expect(day(iso)).not.toHaveAccessibleName(/€|EUR/);
         await expect(day(iso)).not.toHaveAttribute('title');
         await expect(day(iso)).toHaveAttribute('data-season', season);
-        expect(await day(iso).getAttribute('aria-label')).toContain(demand(season));
-        await expect(dialog.locator(`.cal-key[data-season="${season}"]`)).toHaveText(demand(season));
-        await expect(dialog.locator('.cal-key[data-season]')).toHaveText(['off','weekday','peak'].map(s => demand(s))); // immer alle drei Stufen
+        const label = (await day(iso).getAttribute('aria-label'))!;
+        if (stage(season, iso)) expect(label).toContain(stage(season, iso)); else expect(label).not.toMatch(/Hochsaison|Silvester/);
         if (early) {
           await expect(day(iso)).toHaveAttribute('data-early', '');
-          expect(await day(iso).getAttribute('aria-label')).toContain(badge);
+          expect(label).toContain(badge);
           await expect(dialog.locator('.cal-key[data-early]')).toHaveText(badge);
         } else await expect(day(iso)).not.toHaveAttribute('data-early',/.*/);
       }
       expect(await noSideScroll(page)).toBe(true);
     }
-    // höhere Nachfrage, kräftigere Tönung
-    const bg = (iso: string) => day(iso).locator('.cal-day').evaluate(el=>getComputedStyle(el).backgroundColor);
-    const alpha = (c: string) => Number(c.match(/[\d.]+(?=\))/)?.[0] ?? 0);
-    const [quiet, high] = [alpha(await bg('2027-12-30')), alpha(await bg('2027-12-31'))];
-    expect(high - quiet).toBeGreaterThanOrEqual(0.12);
-    const tint = await bg('2027-12-30');
-    await day('2027-12-30').click();
-    await expect(page.locator('.cal')).toHaveCount(0); // Ausblenden abwarten, sonst stehen kurz zwei Kalender im DOM
-    await page.getByLabel(t('contactform.whenShouldItFly')).click();
-    await expect(day('2027-12-30')).toHaveAttribute('aria-selected', 'true');
-    const selected = await bg('2027-12-30');
-    expect(selected).not.toBe(tint);
-    expect(selected).not.toMatch(/rgba/); // deckend, nicht getönt
+    // Nebensaison ohne Markierung, Hochsaison Mo–Do nur Kontur, Fr–So und Silvester gefüllt
+    const look = (iso: string) => day(iso).locator('.cal-day').evaluate(el => { const cs = getComputedStyle(el); return { bg: cs.backgroundColor, ring: cs.boxShadow }; });
+    const alpha = (c: string) => Number(c.match(/rgba?\([^)]*?([\d.]+)\)$/)?.[1] ?? 0);
+    const off = await look('2027-12-30'), nye = await look('2027-12-31');
+    expect(alpha(off.bg)).toBe(0);
+    expect(off.ring).toMatch(/none|rgba\(245, 167, 60, 0\)/);
+    expect(alpha(nye.bg)).toBeGreaterThanOrEqual(0.45);
+    for (let m = 12; m > 7; m--) await dialog.getByRole('button', { name: t('contactform.prevMonth') }).click();
+    const high = await look('2027-07-08');
+    expect(alpha(high.bg)).toBe(0);
+    expect(high.ring).toMatch(/rgba\(245, 167, 60, 0\.5\)/);
+    // gewählter Tag: deckend, der Kalender bleibt offen
+    await day('2027-07-08').click();
+    await expect(dialog).toBeVisible();
+    await expect(day('2027-07-08')).toHaveAttribute('aria-selected', 'true');
+    expect((await look('2027-07-08')).bg).not.toMatch(/rgba/);
+  });
+
+  test('bleibt nach der Wahl offen, Kassen-Moment über dem Tag (+800 €, dann −400 €), Nebensaison ohne Betrag', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+    await page.goto('/kontakt/');
+    const field = page.getByLabel(t('contactform.whenShouldItFly'));
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible(); // Kalender ist eingehängt (sonst öffnet ein früher Klick das native Feld)
+    await field.click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    const day = (iso: string) => dialog.locator(`td[data-iso="${iso}"]`);
+    const delta = dialog.locator('.price-delta');
+    await day('2027-01-20').click(); // Nebensaison: kein Aufpreis, kein Betrag
+    await expect(field).toHaveValue('2027-01-20');
+    await expect(dialog).toBeVisible();
+    await expect(delta).toHaveCount(0);
+    for (let m = 1; m < 7; m++) await dialog.getByRole('button', { name: t('contactform.nextMonth') }).click();
+    await day('2027-07-10').click(); // Samstag in der Hochsaison
+    await expect(field).toHaveValue('2027-07-10');
+    await expect(day('2027-07-10').locator('.price-delta')).toHaveText(/^\+800\s€$/);
+    await expect(day('2027-07-10')).toBeFocused();
+    await day('2027-07-08').click(); // Donnerstag: 800 → 400
+    await expect(dialog).toBeVisible();
+    await expect(day('2027-07-08').locator('.price-delta')).toHaveText(/^−400\s€$/);
+    await expect(day('2027-07-08').locator('.price-delta')).toHaveClass(/is-down/);
+    // der aufsteigende Betrag bleibt in der Kalenderfläche (nicht abgeschnitten)
+    const [cal, chip] = await Promise.all([dialog.boundingBox(), day('2027-07-08').locator('.price-delta').boundingBox()]);
+    expect(chip!.x).toBeGreaterThanOrEqual(cal!.x); expect(chip!.x + chip!.width).toBeLessThanOrEqual(cal!.x + cal!.width);
+    expect(chip!.y).toBeGreaterThanOrEqual(cal!.y);
+    // Tastatur: Enter wählt und lässt offen, Escape schließt und gibt den Fokus zurück
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue('2027-07-09');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(field).toBeFocused();
+  });
+
+  test('nicht wählbare Tage: ohne Kreis, blass, Klick ändert nichts', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+    await page.goto('/kontakt/');
+    const field = page.getByLabel(t('contactform.whenShouldItFly'));
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible(); // Kalender ist eingehängt (sonst öffnet ein früher Klick das native Feld)
+    await field.click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    const past = dialog.locator('td[data-iso="2027-01-05"]'), free = dialog.locator('td[data-iso="2027-01-20"]');
+    await expect(past).toHaveAttribute('aria-disabled', 'true');
+    const [p, f] = await Promise.all([past, free].map((cell) => cell.locator('.cal-day').evaluate(el => { const cs = getComputedStyle(el); return { bg: cs.backgroundColor, ring: cs.boxShadow, color: cs.color }; })));
+    expect(p.ring).toBe('none');
+    expect(p.bg).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    const alpha = (c: string) => Number(c.match(/rgba\([^)]*,\s*([\d.]+)\)$/)?.[1] ?? 1);
+    expect(alpha(p.color)).toBeLessThan(0.5); expect(alpha(f.color)).toBe(1);
+    await past.click({ force: true });
+    await expect(field).toHaveValue('');
+    await expect(dialog).toBeVisible();
+  });
+
+  test('schließt nicht beim Scrollen, nur bei einem Klick außerhalb', async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.goto('/kontakt/');
+    const field = page.getByLabel(t('contactform.whenShouldItFly'));
+    await field.scrollIntoViewIfNeeded();
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible(); // Kalender ist eingehängt (sonst öffnet ein früher Klick das native Feld)
+    await field.click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    await expect(dialog).toBeVisible();
+    const box = (await page.locator('#inquiry-form').boundingBox())!;
+    // Mausrad
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.wheel(0, 240);
+    await page.waitForTimeout(300);
+    await expect(dialog).toBeVisible();
+    if (browserName === 'chromium') {
+      // echte Touch-Scroll-Geste außerhalb des Kalenders (früher schloss schon das pointerdown zu Beginn der Geste)
+      const cdp = await page.context().newCDPSession(page);
+      // Startpunkt sicher außerhalb des Kalenders (darunter, sonst darüber)
+      const outsideY = async () => { const d = (await dialog.boundingBox())!; return d.y + d.height + 30 < 690 ? d.y + d.height + 30 : Math.max(10, d.y - 30); };
+      const start = await page.evaluate(() => scrollY);
+      let y = await outsideY();
+      await cdp.send('Input.synthesizeScrollGesture', { x: 20, y, yDistance: -200, gestureSourceType: 'touch', speed: 800 });
+      await expect.poll(() => page.evaluate(() => scrollY)).not.toBe(start);
+      await expect(dialog).toBeVisible();
+      y = await outsideY();
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 20, y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 20, y: Math.max(5, y - 120) }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(300);
+      await expect(dialog).toBeVisible();
+    }
+    // ein Klick außerhalb schließt
+    await page.locator('#inquiry-form [name=ort]').click();
+    await expect(dialog).toBeHidden();
   });
 
   test('unter 150 Drohnen keine Frühbucher-Punkte, die Legende nennt die Grenze', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
     await page.goto('/kontakt/?drohnen=140');
     await expect(page.locator('#f-drohnen')).toHaveValue('140');
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible(); // Kalender ist eingehängt (sonst öffnet ein früher Klick das native Feld)
     await page.getByLabel(t('contactform.whenShouldItFly')).click();
     const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
     const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });

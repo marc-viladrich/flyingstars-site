@@ -7380,7 +7380,7 @@
     "nl": "{n} feedbackrondes"
   },
   "contactform.seasonHint": {
-    "de": "Hauptsaison: +{amount}",
+    "de": "Hochsaison: +{amount}",
     "en": "High season: +{amount}",
     "nl": "Hoogseizoen: +{amount}"
   },
@@ -7389,23 +7389,23 @@
     "en": "Early booking discount from {drones} drones",
     "nl": "Vroegboekkorting vanaf {drones} drones"
   },
-  "contactform.demand.off": {
-    "de": "Ruhige Zeit",
-    "en": "Quiet period",
-    "nl": "Rustige periode"
+  "contactform.season.high": {
+    "de": "Hochsaison",
+    "en": "High season",
+    "nl": "Hoogseizoen"
   },
-  "contactform.demand.weekday": {
-    "de": "Gefragt",
-    "en": "In demand",
-    "nl": "Veel gevraagd"
+  "contactform.season.highWeekend": {
+    "de": "Hochsaison & Wochenende",
+    "en": "High season & weekend",
+    "nl": "Hoogseizoen & weekend"
   },
-  "contactform.demand.peak": {
-    "de": "Sehr gefragt",
-    "en": "High demand",
-    "nl": "Zeer gevraagd"
+  "contactform.season.nye": {
+    "de": "Silvester",
+    "en": "New Year's Eve",
+    "nl": "Oudejaarsavond"
   },
   "mail.confirm.season": {
-    "de": "Hauptsaison",
+    "de": "Hochsaison",
     "en": "High season",
     "nl": "Hoogseizoen"
   },
