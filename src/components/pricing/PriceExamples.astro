@@ -74,6 +74,6 @@ const { tiers } = PRICE_MODEL;
   #pakete { margin-block-start: var(--section); }
   .tiers-grid :global(.tier-design .head) { flex-wrap: wrap; }
   .tiers-grid :global(.tier-design .btn) { width: 100%; white-space: normal; text-align: center; }
+  /* Gewählte Stufe: deckende Kante in der Paketfarbe; bei der Verlaufskarte überdeckt sie den Verlauf der border-box */
   .tiers-grid :global(.tier-design[data-selected]) { border-color: var(--dot); }
-  .tiers-grid :global(.tier-design.is-rec[data-selected])::before { background: var(--dot); }
 </style>

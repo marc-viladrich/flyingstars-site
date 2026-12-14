@@ -11,16 +11,27 @@ export const DRAFTS_URL = '/media/logo-modus/showcase-entwuerfe.json';
 /** Abstand zwischen zwei Logos im automatischen Durchlauf (Sekunden, Anflug eingeschlossen). */
 export const SHOWCASE_CYCLE = 4;
 export const SHOWCASE_FILTERS = ['all', 'real', 'city'];
-/** Stadtmotive aus echten Shows erscheinen unter beiden Filtern. */
+/** Stadtmotive aus echten Shows erscheinen zusätzlich unter „Städte & Länder“, dort aber in der Gruppe „Aus unseren Shows“. */
 const ALSO_CITY = new Set(['eisenhuettenstadt', 'nieheim']);
 const byAlpha = (a, b) => a.label.localeCompare(b.label, 'de', { sensitivity: 'base' });
 
-/** Erst die ausgewählten Logos, dann Städte und Länder einschließlich der echten Stadtshows. */
+/**
+ * Herkunft entscheidet über Gruppe, Reihenfolge und Trennlinie, nie der Filter: real = aus echten FlyingStars-Shows
+ * (category 'real'), city = Beispiel Stadt/Land, brand = jedes andere Beispiel (auch Entwürfe ohne bekannte Kategorie).
+ */
+export const SHOWCASE_GROUPS = ['real', 'city', 'brand'];
+export function showcaseGroup(logo) {
+  return logo.category === 'real' ? 'real' : logo.category === 'city' ? 'city' : 'brand';
+}
+const byGroup = (a, b) => SHOWCASE_GROUPS.indexOf(showcaseGroup(a)) - SHOWCASE_GROUPS.indexOf(showcaseGroup(b));
+const byGroupAlpha = (a, b) => byGroup(a, b) || byAlpha(a, b);
+
+/** Erst die Logos aus unseren Shows, dann die Beispiele; innerhalb jeder Gruppe alphabetisch. */
 export function orderShowcase(logos) {
-  return [...logos].sort((a, b) => Number(inFilter(a, 'city')) - Number(inFilter(b, 'city')) || byAlpha(a, b));
+  return [...logos].sort(byGroupAlpha);
 }
 
-/** Gehört das Logo zum Filter? all · real (Echte Shows) · city (Städte) · brand (Marken). */
+/** Gehört das Logo zum Filter? all · real (Unsere Shows) · city (Städte) · brand (Marken). */
 export function inFilter(logo, filter) {
   if (filter === 'real') return logo.category === 'real';
   if (filter === 'city') return logo.category === 'city' || ALSO_CITY.has(logo.id);
@@ -28,17 +39,26 @@ export function inFilter(logo, filter) {
   return true;
 }
 
-/** Gefilterte Liste in der Anzeigereihenfolge: „Alle“ in Gruppen, Einzelansichten alphabetisch. */
+/** Gefilterte Liste in der Anzeigereihenfolge, in jedem Filter nach Herkunftsgruppe, dann alphabetisch. */
 export function filterShowcase(ordered, filter) {
-  const list = ordered.filter((l) => inFilter(l, filter));
-  if (filter !== 'all') return list.sort(byAlpha);
-  return list;
+  return ordered.filter((l) => inFilter(l, filter)).sort(byGroupAlpha);
 }
 
-/** Art des Hinweises am Namen: real (Echte Show), catalog (Motiv aus dem FlyingStars-Katalog), city (Stadt), brand (Beispiel). */
+/** Abschnitte einer angezeigten Liste: [{ group, logos }]. Trennlinien gibt es nur, wenn mehr als ein Abschnitt besteht. */
+export function showcaseSections(list) {
+  const sections = [];
+  for (const logo of list) {
+    const group = showcaseGroup(logo);
+    if (sections.at(-1)?.group !== group) sections.push({ group, logos: [] });
+    sections.at(-1).logos.push(logo);
+  }
+  return sections;
+}
+
+/** Art des Hinweises am Namen: real (Aus unseren Shows), catalog (FlyingStars-Katalog), city (Beispiel Stadt), brand (Beispiel). */
 export function badgeKind(logo) {
-  if (logo.category === 'city') return 'city';
-  if (logo.category === 'brand') return 'brand';
+  const group = showcaseGroup(logo);
+  if (group !== 'real') return group;
   return /katalog/i.test(logo.badge ?? '') ? 'catalog' : 'real';
 }
 

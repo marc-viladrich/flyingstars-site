@@ -2239,10 +2239,15 @@
     "en": "Enquire about a logo show",
     "nl": "Show met logo aanvragen"
   },
+  "logoShowcase.divider.brands": {
+    "de": "Beispiele · Marken",
+    "en": "Examples · brands",
+    "nl": "Voorbeelden · merken"
+  },
   "logoShowcase.divider.examples": {
-    "de": "Städte & Länder",
-    "en": "Cities & states",
-    "nl": "Steden & deelstaten"
+    "de": "Beispiele · Städte & Länder",
+    "en": "Examples · cities & states",
+    "nl": "Voorbeelden · steden & deelstaten"
   },
   "logoShowcase.divider.real": {
     "de": "Aus unseren Shows",
@@ -3860,9 +3865,9 @@
     "nl": "Tot in detail"
   },
   "preise.tier.detail.plus": {
-    "de": "Alle Leistungen aus „Gemeinsam“ sind dabei.",
-    "en": "Includes everything in Together.",
-    "nl": "Inclusief alles uit Samen."
+    "de": "Alles aus Gemeinsam, plus:",
+    "en": "Everything in Together, plus:",
+    "nl": "Alles uit Samen, plus:"
   },
   "preise.tier.detail.tag": {
     "de": "Für Kampagnen und große Bühnen: jedes Motiv, jeder Schritt mit euch abgestimmt.",
@@ -3910,9 +3915,9 @@
     "nl": "Samen"
   },
   "preise.tier.gemeinsam.plus": {
-    "de": "Alle Leistungen aus „Freie Hand“ sind dabei.",
-    "en": "Includes everything in Free Hand.",
-    "nl": "Inclusief alles uit Vrije hand."
+    "de": "Alles aus Freie Hand, plus:",
+    "en": "Everything in Free Hand, plus:",
+    "nl": "Alles uit Vrije hand, plus:"
   },
   "preise.tier.gemeinsam.tag": {
     "de": "Für Firmen- und Stadtevents: Wir entwickeln die Show mit euch zusammen.",
@@ -7259,11 +7264,6 @@
     "en": "Book at least six months ahead for a {percent} early booking discount.",
     "nl": "Boek minstens zes maanden van tevoren voor {percent} vroegboekkorting."
   },
-  "preise.tier.rounds": {
-    "de": "Feedbackschleifen inkl.",
-    "en": "Feedback rounds included",
-    "nl": "Feedbackrondes inbegrepen"
-  },
   "contactform.priceBadgeWeekday": {
     "de": "−{percent} Mo–Do",
     "en": "−{percent} Mon–Thu",
@@ -7294,40 +7294,40 @@
     "en": "{name} included",
     "nl": "{name} inbegrepen"
   },
-  "preise.formula.extras.lead": {
-    "de": "Optionale Upgrades & Extras:",
-    "en": "Optional upgrades & extras:",
-    "nl": "Optionele upgrades & extra's:"
-  },
-  "preise.formula.extras.text": {
-    "de": "Foto- & Videomaterial, Express-Planung unter 14 Tagen, Indoor-Shows sowie Einsätze in der Schweiz oder weltweit bucht ihr separat dazu.",
-    "en": "Photo & video footage, express planning in under 14 days, indoor shows and shows in Switzerland or worldwide can be booked separately.",
-    "nl": "Foto- en videomateriaal, expressplanning binnen 14 dagen, indoorshows en shows in Zwitserland of wereldwijd boeken jullie apart bij."
-  },
-  "preise.formula.extras.cta": {
-    "de": "Alle Upgrades & Extras ansehen",
-    "en": "See all upgrades & extras",
-    "nl": "Alle upgrades & extra's bekijken"
+  "preise.formula.upgrades.text": {
+    "de": "Ihr braucht eine Express-Planung, eine Show im Ausland oder Aufnahmen vom Flug?",
+    "en": "Need a fast turnaround, a show abroad or footage of the flight?",
+    "nl": "Snel een show nodig, een optreden in het buitenland of opnames van de vlucht?"
   },
   "preise.tier.freie-hand.1": {
-    "de": "Briefing-Call, wir gestalten die Show",
-    "en": "Briefing call, we design the show",
-    "nl": "Briefingcall, wij ontwerpen de show"
+    "de": "Briefing-Call, wir gestalten",
+    "en": "Briefing call, we design",
+    "nl": "Briefingcall, wij ontwerpen"
   },
   "preise.tier.freie-hand.2": {
-    "de": "Eigene Ideen und Motive einbringen",
-    "en": "Bring your own ideas and motifs",
-    "nl": "Eigen ideeën en motieven inbrengen"
+    "de": "Eigene Elemente einbringen",
+    "en": "Bring in your own elements",
+    "nl": "Eigen elementen inbrengen"
   },
   "preise.tier.freie-hand.3": {
-    "de": "Motive und Reihenfolge als PDF",
-    "en": "Motifs and running order as a PDF",
-    "nl": "Motieven en volgorde als pdf"
+    "de": "Motivvorschau und Reihenfolge als PDF",
+    "en": "Motif preview and running order as a PDF",
+    "nl": "Motiefpreview en volgorde als pdf"
   },
   "preise.tier.freie-hand.4": {
-    "de": "Musik als Untermalung, nicht taktgenau",
-    "en": "Music as a backdrop, not synced to the beat",
-    "nl": "Muziek als achtergrond, niet op de maat"
+    "de": "Musik nach euren Wünschen als Untermalung, nicht taktgenau",
+    "en": "Music of your choice as a backdrop, not synced to the beat",
+    "nl": "Muziek naar jullie wens als achtergrond, niet op de maat"
+  },
+  "preise.tier.freie-hand.5": {
+    "de": "Feedback zu den Motiven & der Reihenfolge",
+    "en": "Feedback on the motifs & running order",
+    "nl": "Feedback op de motieven & de volgorde"
+  },
+  "preise.tier.freie-hand.6": {
+    "de": "Feinschliff-Feedback zur fertigen Show-Animation",
+    "en": "Fine-tuning feedback on the finished show animation",
+    "nl": "Feedback voor de laatste details van de afgeronde showanimatie"
   },
   "preise.tier.gemeinsam.1": {
     "de": "Komplett individuelle Show",
@@ -7335,38 +7335,63 @@
     "nl": "Volledig individuele show"
   },
   "preise.tier.gemeinsam.2": {
-    "de": "Storyboard im Kreativ-Call",
-    "en": "Storyboard developed in a creative call",
-    "nl": "Storyboard in een creatieve call"
+    "de": "Storyboard-Abstimmung im Kreativ-Call",
+    "en": "Storyboard agreed in a creative call",
+    "nl": "Storyboard afgestemd in een creatieve call"
   },
   "preise.tier.gemeinsam.3": {
-    "de": "Flug synchron zu eurer Musik",
-    "en": "Flight synchronised to your music",
-    "nl": "Vlucht synchroon op jullie muziek"
+    "de": "Musiksynchron zu eurer Wunschmusik",
+    "en": "Synchronised to your chosen music",
+    "nl": "Synchroon op jullie favoriete muziek"
   },
   "preise.tier.gemeinsam.4": {
-    "de": "Hilfe bei Grundstücks- und Luftfahrtgenehmigungen",
-    "en": "Help with landowner and aviation permits",
-    "nl": "Hulp bij terrein- en luchtvaartvergunningen"
+    "de": "Hilfe bei der Genehmigung fürs Grundstück",
+    "en": "Help with the landowner permit",
+    "nl": "Hulp bij de toestemming voor het terrein"
+  },
+  "preise.tier.gemeinsam.5": {
+    "de": "Komplexe Genehmigungen in der Luftfahrt",
+    "en": "Complex aviation permits",
+    "nl": "Complexe luchtvaartvergunningen"
   },
   "preise.tier.detail.1": {
-    "de": "Kreativ-Workshop, Szene für Szene geplant",
-    "en": "Creative workshop, planned scene by scene",
-    "nl": "Creatieve workshop, scène voor scène gepland"
+    "de": "Kreativ-Workshop",
+    "en": "Creative workshop",
+    "nl": "Creatieve workshop"
   },
   "preise.tier.detail.2": {
-    "de": "3D-Animation und Storytelling",
-    "en": "3D animation and storytelling",
-    "nl": "3D-animatie en storytelling"
+    "de": "Freigabe jeder Szene durch mehrere Beteiligte",
+    "en": "Every scene approved by several stakeholders",
+    "nl": "Goedkeuring van elke scène door meerdere betrokkenen"
   },
   "preise.tier.detail.3": {
-    "de": "Rohanimation in Weiß, Freigabe je Szene durch mehrere Beteiligte",
-    "en": "White draft animation, each scene approved by several stakeholders",
-    "nl": "Ruwe animatie in wit, elke scène goedgekeurd door meerdere betrokkenen"
+    "de": "3D-Animationen und Storytelling",
+    "en": "3D animations and storytelling",
+    "nl": "3D-animaties en storytelling"
   },
   "preise.tier.detail.4": {
-    "de": "Feste Ansprechperson, Vor-Ort-Termin und Timecode-Sync auf Wunsch",
-    "en": "Dedicated contact, site visit and timecode sync on request",
-    "nl": "Vast aanspreekpunt, locatiebezoek en tijdcodesync op verzoek"
+    "de": "Rohanimation in Weiß zur Freigabe",
+    "en": "Raw animation in white for approval",
+    "nl": "Ruwe animatie in wit ter goedkeuring"
+  },
+  "preise.tier.detail.5": {
+    "de": "Vor-Ort-Termin auf Wunsch",
+    "en": "On-site meeting on request",
+    "nl": "Afspraak ter plaatse op verzoek"
+  },
+  "preise.tier.detail.6": {
+    "de": "Feste Ansprechperson, Timecode-Sync vor Ort möglich",
+    "en": "Dedicated contact person, on-site timecode sync possible",
+    "nl": "Vaste contactpersoon, timecodesync ter plaatse mogelijk"
+  },
+  "preise.tier.gemeinsam.loops": {
+    "de": "{n} Feedbackschleifen, eine davon zur Musik",
+    "en": "{n} feedback rounds, one of them on the music",
+    "nl": "{n} feedbackrondes, waarvan één over de muziek"
+  },
+  "preise.tier.detail.loops": {
+    "de": "{n} Feedbackschleifen",
+    "en": "{n} feedback rounds",
+    "nl": "{n} feedbackrondes"
   }
 }

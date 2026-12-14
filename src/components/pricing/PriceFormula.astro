@@ -1,65 +1,33 @@
 ---
 import { forPath } from '../../i18n/server';
 import FactList from '../FactList.astro';
-import Icon from '../Icon.astro';
 import { PRICE_MODEL, DRONES_MAX } from '../../content/price-model.mjs';
 import { percent } from '../../content/offer-core.mjs';
 import { money } from '../../lib/price.mjs';
 import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
 
-// Preisformel (Marc, 14.12.2026): die vier ruhigen Zellen bleiben, je Zelle ein kleines Lucide-Icon rechts neben dem
-// Label. Darunter EINE Zeile für die optionalen Upgrades (gestrichelter Rahmen, Stern, Link auf #zusaetze), keine Liste.
 const { t, locale } = forPath(Astro.url.pathname);
 const { base, perDrone, tiers, discounts: { early } } = PRICE_MODEL;
-const pct = percent(early.percent, locale).replace(' ', ' ');
+const pct = percent(early.percent, locale).replace(' ', '\u00a0');
 const items = [
-  { icon: 'package', label: t('preise.formula.base.label'), value: money(base.price, locale), text: t('preise.formula.base.text', { n: base.drones }) },
-  { icon: 'drone', label: t('preise.formula.drone.label'), value: `+${money(perDrone, locale)}`, text: t('preise.formula.drone.text', { max: formatNumber(DRONES_MAX, localeFormat(locale)) }) },
-  { icon: 'layers', label: t('preise.formula.tier.label'), value: t('preise.formula.tier.value', { n: tiers.length }), text: t('preise.formula.tier.text') },
-  { icon: 'calendar-clock', label: t('preise.formula.discount.label'), value: t('preise.formula.discount.value', { percent: pct }), text: t('preise.formula.discount.text', { months: early.months, percent: pct }) },
+  { label: t('preise.formula.base.label'), value: money(base.price, locale), text: t('preise.formula.base.text', { n: base.drones }) },
+  { label: t('preise.formula.drone.label'), value: `+${money(perDrone, locale)}`, text: t('preise.formula.drone.text', { max: formatNumber(DRONES_MAX, localeFormat(locale)) }) },
+  { label: t('preise.formula.tier.label'), value: t('preise.formula.tier.value', { n: tiers.length }), text: t('preise.formula.tier.text') },
+  { label: t('preise.formula.discount.label'), value: t('preise.formula.discount.value', { percent: pct }), text: t('preise.formula.discount.text', { months: early.months, percent: pct }) },
 ];
 ---
 <div class="pf" id="beispielpreise" data-price-formula>
   <FactList variant="metrics" items={items} label={t('preise.formulaKicker')} />
-  <div class="pf-extras" data-price-extras data-card-link>
-    <span class="pf-extras-mark"><Icon name="star" size={14} strokeWidth={2} /></span>
-    <p class="pf-extras-text"><b>{t('preise.formula.extras.lead')}</b> {t('preise.formula.extras.text')}</p>
-    <a class="link card-main pf-extras-link" href="#zusaetze">{t('preise.formula.extras.cta')} <span aria-hidden="true"><Icon name="arrow-right" size={16} strokeWidth={2} /></span></a>
-  </div>
+  <p class="pf-upgrade">{t('preise.formula.upgrades.text')} <a class="link" href="#zusaetze">{t('preise.upgradeShow')} <span aria-hidden="true">↓</span></a></p>
 </div>
 
 <style>
   .pf :global(.cell .v) { font-size: clamp(1.875rem, 3.2vw, 3rem); line-height: 1.05; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
   .pf :global(.cell) { gap: var(--space-3-5); }
-  .pf :global(.cell p) { font-size: var(--text-base); }
+  .pf :global(.cell p), .pf-upgrade { font-size: var(--text-base); }
   .pf :global(.cell:last-child .v) { color: var(--accent); }
-  /* Icon rechts im Label (.k ist space-between); Hover wie bei den Kacheln der Site: kleiner Hub, Farbe ins Orange. Nur bei
-     echter Maus, damit ein Tipp auf dem Handy keinen hängenden Hover-Zustand hinterlässt; Pause/reduced-motion beenden
-     die Bewegung über die globalen Bewegungsregeln, die Farbe bleibt. */
-  .pf :global(.cell .k) { align-items: center; gap: var(--space-3); }
-  .pf :global(.cell .fact-ico) { flex: none; color: var(--faint); transition: color var(--dur-color) var(--ease-default), transform var(--dur-glide) var(--ease-glide); }
-  @media (hover: hover) and (pointer: fine) {
-    .pf :global(.cell:hover .fact-ico) { color: var(--accent); }
-    @media (prefers-reduced-motion: no-preference) {
-      :global(html:not(.motion-paused)) .pf :global(.cell:hover .fact-ico) { transform: translateY(-0.125rem); }
-    }
-  }
-
-  .pf-extras { margin-top: var(--space-6); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-5) var(--space-6); border: 1px dashed var(--line-strong); border-radius: var(--radius-10); background: rgb(var(--rgb-text) / 0.025); }
-  .pf-extras-mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-round); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
-  .pf-extras-text { margin: 0; max-width: 36rem; color: var(--muted); font-size: var(--text-base); line-height: 1.6; text-wrap: pretty; }
-  .pf-extras-text b { color: var(--head); font-weight: 500; }
-  .pf-extras-link { align-self: center; justify-self: end; white-space: nowrap; font-weight: 500; background-image: linear-gradient(var(--accent), var(--accent)); background-size: 100% 0.125rem; }
-  .pf-extras:hover .pf-extras-link, .pf-extras-link:focus-visible { color: var(--amber-light); background-image: linear-gradient(var(--amber-light), var(--amber-light)); }
-  .pf-extras-link span { display: inline-flex; }
-  @media (--mobile) {
-    .pf-extras { grid-template-columns: auto minmax(0, 1fr); padding: var(--space-4); }
-    .pf-extras-mark { align-self: start; }
-    .pf-extras-link { grid-column: 2; justify-self: start; max-width: 100%; white-space: normal; }
-  }
-  @media (max-width: 24em) {
-    .pf-extras-link { grid-column: 1 / -1; }
-  }
+  .pf-upgrade { margin: var(--space-5) 0 0; color: var(--muted); }
+  .pf-upgrade .link { margin-inline-start: var(--space-1); white-space: nowrap; color: var(--head); }
   @media (--grid-expanded) {
     .pf :global(.sheet) { grid-template-rows: auto auto 1fr; }
     .pf :global(.cell) { grid-row: span 3; grid-template-rows: subgrid; }

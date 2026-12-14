@@ -20,13 +20,10 @@ test('Preisaufbau, drei Designpakete und nur ein Frühbuchungsrabatt', async ({p
   const facts = page.locator('[data-price-formula] .fact-value');
   await expect(facts).toHaveCount(4);
   const formula = page.locator('[data-price-formula]');
-  const icons = formula.locator('.cell svg.lucide[aria-hidden="true"]');
-  await expect(icons).toHaveCount(4);
-  expect(new Set(await icons.evaluateAll(nodes => nodes.map(node => node.innerHTML))).size).toBe(4);
-  await expect(formula.locator('.lucide-star')).toBeVisible();
+  await expect(formula.locator('.cell svg, [data-price-extras]')).toHaveCount(0);
   const upgrades = formula.locator('a[href="#zusaetze"]');
   await expect(upgrades).toBeVisible();
-  await expect(upgrades.locator('.lucide-arrow-right')).toBeVisible();
+  await expect(upgrades).toContainText(t('preise.upgradeShow'));
   await expect(page.locator('#zusaetze')).toHaveCount(1);
   await expect(facts.nth(1)).toContainText('+79');
   await expect(facts.nth(2)).toContainText('3 Pakete');
@@ -38,13 +35,25 @@ test('Preisaufbau, drei Designpakete und nur ein Frühbuchungsrabatt', async ({p
     await expect(card).toBeVisible();
     await expect(card).toContainText(t('preise.tier.'+tier.id+'.name'));
     const benefits = card.locator('ul > li');
-    await expect(benefits).toHaveCount(4);
+    await expect(benefits).toHaveCount(tier.id === 'detail' ? 7 : 6);
+    await expect(card.locator('.head h3')).toHaveCSS('font-weight','500');
+    await expect(card.locator('.head h3')).toHaveCSS('letter-spacing', /^(normal|0px)$/);
+    await expect(card.locator('.tier-numbers')).toHaveCount(0);
     for (const benefit of await benefits.all()) {
       await expect(benefit.locator('svg.lucide-check[aria-hidden="true"]')).toHaveCount(1);
       await expect(benefit).toHaveCSS('font-size','16px');
       expect(await benefit.evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
     }
-    await expect(card.locator('.tier-numbers b').last()).toHaveText(tier.feedbackLoops);
+    if (tier.id === 'freie-hand') {
+      await expect(benefits.nth(4)).toContainText('Feedback');
+      await expect(benefits.nth(5)).toContainText('Feedback');
+    } else await expect(benefits.last()).toContainText(tier.feedbackLoops + ' Feedbackschleifen');
+    if (tier.id === 'gemeinsam') {
+      await expect(card).toHaveCSS('background-clip', 'padding-box, border-box');
+      await expect(card).toHaveCSS('border-bottom-style', 'solid');
+      await expect(card).toHaveCSS('border-bottom-width', '1px');
+    }
+    if (tier.id === 'detail') await expect(benefits.nth(4)).toHaveText('Vor-Ort-Termin auf Wunsch');
     await expect(card.locator('canvas[data-orb]')).toHaveAttribute('data-orb',tier.orb);
     await expect(card.locator('.tier-actions a')).toHaveAttribute('href',new RegExp('stufe='+tier.id));
   }

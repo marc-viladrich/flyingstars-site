@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { createTranslator } from '../i18n/ui.mjs';
-import { SHOWCASE_FILTERS, SHOWCASE_URL, DRAFTS_URL, orderShowcase, filterShowcase, inFilter, badgeKind, decodeLogo, loadShowcase, showcaseLogoMotion, PUMA_JUMP_HOLD, PUMA_JUMP_PHASES } from './logo-showcase.mjs';
+import { SHOWCASE_FILTERS, SHOWCASE_URL, DRAFTS_URL, orderShowcase, filterShowcase, showcaseSections, inFilter, badgeKind, decodeLogo, loadShowcase, showcaseLogoMotion, PUMA_JUMP_HOLD, PUMA_JUMP_PHASES } from './logo-showcase.mjs';
 import { LIMITS } from './show-flight.js';
 import { logoFrame, LOGO_AREA } from './logo-stage.mjs';
 import { createField } from './show-field.js';
@@ -37,24 +37,42 @@ test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenza
   }
 });
 
-test('Durchlauf: die zehn ausgewählten Logos, dann alle Städte und Länder, ohne eine zweite Datei zu laden', async () => {
+test('Durchlauf: erst zwölf echte Shows einschließlich beider Städte, dann vier Beispiele, ohne zusätzliche Datei', async () => {
   const calls = [];
   const ordered = await loadShowcase(async (url) => {
     calls.push(url);
     return { ok: true, json: async () => data };
   });
   assert.deepEqual(calls, [SHOWCASE_URL]);
-  const logos = ['fckoeln', 'amazon', 'bmw', 'eon', 'edeka', 'fckafd', 'nfl', 'puma', 'sparkasse', 'spotify'];
-  const cities = ['bayern', 'eisenhuettenstadt', 'franken', 'hessen', 'hamburg', 'nieheim'];
+  const logos = ['fckoeln', 'amazon', 'bmw', 'eon', 'edeka', 'eisenhuettenstadt', 'fckafd', 'nfl', 'puma', 'sparkasse', 'spotify', 'nieheim'];
+  const examples = ['bayern', 'franken', 'hessen', 'hamburg'];
+  const cities = ['eisenhuettenstadt', 'nieheim', ...examples];
   const ids = list => list.map(l => l.id);
-  assert.deepEqual(ids(ordered), [...logos, ...cities]);
+  assert.deepEqual(ids(ordered), [...logos, ...examples]);
   assert.deepEqual(ids(orderShowcase([...data.logos].reverse())), ids(ordered));
   assert.deepEqual(filterShowcase(ordered, 'all'), ordered);
   assert.deepEqual(ids(filterShowcase(ordered, 'city')), cities);
-  assert.deepEqual(new Set(ids(filterShowcase(ordered, 'real'))), new Set([...logos, 'eisenhuettenstadt', 'nieheim']));
-  for (const f of SHOWCASE_FILTERS) assert.ok(ordered.some(l => inFilter(l, f)), f);
+  assert.deepEqual(ids(filterShowcase(ordered, 'real')), logos);
+  for (const f of SHOWCASE_FILTERS) {
+    const list = filterShowcase(ordered, f);
+    const sections = showcaseSections(list);
+    assert.deepEqual(sections.map(s => s.group), f === 'real' ? ['real'] : ['real', 'city']);
+    assert.deepEqual(sections.flatMap(s => s.logos), list, f);
+    assert.deepEqual(ids(sections[0].logos), f === 'city' ? ['eisenhuettenstadt', 'nieheim'] : logos);
+    assert.deepEqual(ids(sections[1]?.logos ?? []), f === 'real' ? [] : examples);
+    assert.ok(list.every(l => inFilter(l, f)), f);
+  }
   for (const l of ordered) {
-    assert.equal(badgeKind(l), ['bayern','franken','hamburg','hessen'].includes(l.id) ? 'city' : 'real', l.id);
+    assert.equal(badgeKind(l), examples.includes(l.id) ? 'city' : 'real', l.id);
+  }
+});
+
+test('Beispiele sind in allen Sprachen in Überschrift und Logo-Hinweis erkennbar', () => {
+  for (const [locale, word] of Object.entries({ de: /Beispiel/i, en: /Example/i, nl: /Voorbeeld/i })) {
+    const t = createTranslator(locale);
+    assert.match(t('logoShowcase.divider.examples'), word);
+    assert.match(t('logoShowcase.badge.city'), word);
+    assert.doesNotMatch(t('logoShowcase.divider.real'), word);
   }
 });
 

@@ -702,35 +702,32 @@ if (form) {
   const back = $("#cfg-back"), showcase = $("#cfg-showcase"), scChips = $("#cfg-sc-chips"), scPlay = $("#cfg-sc-play");
   let chipsFor = null, scShown = null, scCount = null;
   const BADGE = (kind) => (kind === "city" ? message('logoShowcase.badge.city') : kind === "brand" ? message('logoShowcase.badge.brand') : kind === "catalog" ? message('logoShowcase.badge.catalog') : message('logoShowcase.badge.real'));
-  /** Namen zum Anspringen in der aktuellen Filterreihenfolge; in „Alle“ stehen die Städte und Länder zusammen. */
+  /** Überschrift je Herkunftsgruppe (logo-showcase.mjs: showcaseGroup); wörtliche Schlüssel für das Wörterbuch. */
+  const GROUP_HEADING = (group) => (group === "real" ? message('logoShowcase.divider.real') : group === "city" ? message('logoShowcase.divider.examples') : message('logoShowcase.divider.brands'));
+  /** Namen zum Anspringen in der aktuellen Filterreihenfolge, nach Herkunft getrennt, sobald mehr als eine Gruppe da ist. */
   function drawShowcaseChips(list, mod) {
     const key = `${scFilter}:${list.map((l) => l.id).join(",")}`;
     if (chipsFor !== key) {
       chipsFor = key;
-      const makeDivider = (text, first = false) => {
-        const sep = document.createElement("div");
-        sep.className = first ? "cfg-sc-divider cfg-sc-divider--top" : "cfg-sc-divider";
-        sep.setAttribute("role", "separator");
-        const label = document.createElement("span");
-        label.textContent = text;
-        sep.append(label);
-        return sep;
-      };
-      const nodes = [];
-      let divided = false;
-      if (scFilter === "all" && list.some((l) => l.category === "real")) {
-        nodes.push(makeDivider(message('logoShowcase.divider.real'), true));
-      }
-      for (const l of list) {
-        if (scFilter === "all" && !divided && mod.inFilter(l, "city")) {
-          divided = true;
-          nodes.push(makeDivider(message('logoShowcase.divider.examples')));
+      const sections = mod.showcaseSections(list), divided = sections.length > 1, nodes = [];
+      sections.forEach(({ group, logos }, i) => {
+        if (divided) {
+          const sep = document.createElement("div");
+          sep.className = i === 0 ? "cfg-sc-divider cfg-sc-divider--top" : "cfg-sc-divider";
+          sep.dataset.group = group;
+          sep.setAttribute("role", "separator");
+          const label = document.createElement("span");
+          label.textContent = GROUP_HEADING(group);
+          sep.append(label);
+          nodes.push(sep);
         }
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "cfg-sc-chip"; b.dataset.logo = l.id; b.textContent = l.label;
-        b.setAttribute("aria-pressed", String(l.id === scShown));
-        nodes.push(b);
-      }
+        for (const l of logos) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "cfg-sc-chip"; b.dataset.logo = l.id; b.dataset.group = group; b.textContent = l.label;
+          b.setAttribute("aria-pressed", String(l.id === scShown));
+          nodes.push(b);
+        }
+      });
       scChips.replaceChildren(...nodes);
     }
     sc_badge = mod.badgeKind;

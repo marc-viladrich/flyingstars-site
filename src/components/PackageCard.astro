@@ -17,9 +17,14 @@ const { variant = 'summary', headingId, level: C = 'h3', highlight, pointsOverri
 const packageId: ShowPackage = Astro.props.packageId ?? 'SPARK';
 const { t, locale } = forPath(Astro.url.pathname);
 const tier = tierOf(tierId), tierIndex = PRICE_MODEL.tiers.findIndex((x) => x.id === tierId);
-// Leistungen je Stufe als kurze Liste mit Haken (Marc, 14.12.2026: lesbar statt Themenblöcke); die Feedbackschleifen
-// stehen nur in den Zahlen darüber, nicht doppelt in der Liste.
-const tierItems = variant === 'tier' ? [1, 2, 3, 4].map((i) => t(`preise.tier.${tierId}.${i}`)) : [];
+// Leistungen je Stufe (Marc, 14.12.2026): Preis, darunter ALLE Leistungen als Liste mit Haken in der ursprünglichen
+// Aufteilung 6/6/7. Freie Hand nennt ihre zwei Feedbackschritte einzeln; bei Gemeinsam und Bis ins Detail steht die
+// Zahl der Schleifen als letzter Punkt und kommt aus dem Preismodell (tier.feedbackLoops).
+const TIER_ITEM_COUNT: Record<TierId, number> = { 'freie-hand': 6, gemeinsam: 5, detail: 6 };
+const tierItems = variant === 'tier' ? [
+  ...Array.from({ length: TIER_ITEM_COUNT[tierId] }, (_, i) => t(`preise.tier.${tierId}.${i + 1}`)),
+  ...(tierIndex > 0 ? [t(`preise.tier.${tierId}.loops`, { n: tier.feedbackLoops })] : []),
+] : [];
 const tierName = t(`preise.tier.${tierId}.name`);
 const { PACKAGE_FEATURES, PACKAGE_POINTS, PACKAGE_DETAILS, dronesLine, showtimeLine, addOnLine } = getPackageDetails(locale);
 const { badge = PACKAGE_DETAILS[packageId].often, label = PACKAGE_DETAILS[packageId].label, sky } = Astro.props;
@@ -31,12 +36,12 @@ const key = packageId.toLowerCase();
 <article class:list={['tier', 'tier-design', { 'is-rec': highlight }]} data-mtab={tabIndex} style={`--dot:rgb(${tier.color.join(',')})`} aria-labelledby={headingId}>
       <canvas data-orb={tier.orb} data-color={tier.color.join(',')} data-n={[100, 200, 300][tierIndex]} aria-hidden="true"></canvas>
       <div class="head"><C id={headingId}>{tierName}</C><span class="badge">{t(`preise.tier.${tierId}.badge`)}</span></div>
-      <p class="tag">{t(`preise.tier.${tierId}.tag`)} {tierIndex > 0 && t(`preise.tier.${tierId}.plus`)}</p>
-      <div class="tier-numbers">
-        <div><b>{tier.surcharge ? `+${euro(tier.surcharge, locale)}` : euro(0, locale)}</b><span>{t(tier.surcharge ? 'preise.tier.surcharge' : 'preise.tier.included')}</span></div>
-        <div><b>{tier.feedbackLoops}</b><span>{t('preise.tier.rounds')}</span></div>
+      <p class="tag">{t(`preise.tier.${tierId}.tag`)}</p>
+      <p class="tier-price"><b>{tier.surcharge ? `+${euro(tier.surcharge, locale)}` : euro(0, locale)}</b><span>{t(tier.surcharge ? 'preise.tier.surcharge' : 'preise.tier.included')}</span></p>
+      <div class="tier-benefits">
+        {tierIndex > 0 && <p class="tier-intro">{t(`preise.tier.${tierId}.plus`)}</p>}
+        <ul>{tierItems.map((item) => <li><Icon name="check" size={18} strokeWidth={2} />{item}</li>)}</ul>
       </div>
-      <ul class="tier-benefits">{tierItems.map((item) => <li><Icon name="check" size={18} strokeWidth={2} />{item}</li>)}</ul>
       <div class="tier-actions"><a class:list={['btn', { primary: highlight }]} href={inquiryHref({stufe:tierId},locale,'/drohnenshow-preise/#anfrage')}>{t('preise.tier.enquire', { name: tierName })}</a></div>
     </article>
 ) : variant === 'summary' ? (
@@ -67,14 +72,16 @@ const key = packageId.toLowerCase();
 
 <style>
   .tier-design .tag, .tier-design .btn { font-size: var(--text-base); }
-  .tier-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding-block: var(--space-4); border-block: 1px solid var(--line); }
-  .tier-numbers div { display: grid; gap: var(--space-1-5); align-content: start; }
-  .tier-numbers div + div { border-left: 1px solid var(--line); padding-left: var(--space-4); }
-  .tier-numbers b { font: 500 clamp(1.375rem, 2.2vw, 2rem)/1.1 var(--display); letter-spacing: -.025em; white-space: nowrap; }
-  .tier-numbers div + div b { color: var(--dot); }
-  .tier-numbers span { color: var(--muted); font-size: var(--text-base); overflow-wrap: anywhere; hyphens: auto; line-height: 1.35; }
+  /* Paketname ruhig: normale Schreibweise, Gewicht 500, ohne Laufweite (Marc, 14.12.2026) */
+  .tier-design .head :global(:is(h2, h3)) { font-weight: 500; letter-spacing: 0; }
+  /* Preis schlicht, ohne Trennlinien; die Feedbackschleifen stehen in der Liste darunter */
+  .tier-price { margin: 0; display: grid; gap: var(--space-1); }
+  .tier-price b { font: 500 clamp(1.625rem, 2.4vw, 2rem)/1.1 var(--display); letter-spacing: -.025em; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--head); }
+  .tier-price span { color: var(--muted); font-size: var(--text-base); line-height: 1.35; }
+  .tier-benefits { display: grid; align-content: start; gap: var(--space-3); }
+  .tier-intro { margin: 0; color: var(--muted); font-size: var(--text-base); line-height: 1.45; }
   /* Haken statt Punkt: überschreibt den Listenpunkt aus .tier li (global.css) nur in dieser Variante */
-  .tier-design .tier-benefits { align-content: start; gap: var(--space-2-5); font-size: var(--text-base); line-height: 1.45; color: var(--text); }
+  .tier-design .tier-benefits ul { align-content: start; gap: var(--space-2-5); font-size: var(--text-base); line-height: 1.45; color: var(--text); }
   .tier-design .tier-benefits li { grid-template-columns: 1.125rem minmax(0, 1fr); gap: var(--space-2-5); align-items: start; }
   .tier-design .tier-benefits li::before { content: none; }
   .tier-design .tier-benefits :global(.ico) { color: var(--dot); margin-top: 0.1em; }
@@ -85,6 +92,5 @@ const key = packageId.toLowerCase();
   }
   @media (--compact) {
     .tier-design { padding: var(--space-4); }
-    .tier-numbers { grid-template-columns: auto 1fr; }
   }
 </style>
