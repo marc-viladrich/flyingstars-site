@@ -25,9 +25,28 @@ function spline(P, k = 10, closed = true) {
 const heartCurve = (k = 120, t0 = 0, t1 = TAU) => ({ pts: Array.from({ length: k + 1 }, (_, i) => { const t = t0 + ((t1 - t0) * i) / k; return [Math.sin(t) ** 3, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16 + 0.1]; }), closed: t1 - t0 >= TAU - 1e-9 });
 
 // ---------- Herz · Tunnel ----------
+/**
+ * Hearts one behind the other, each a little smaller and higher, so the outline reads as a tunnel into the sky
+ * (FSR-042). A wave of light travels from the front heart to the back; the tunnel sways a little about the front
+ * heart, which is what shows its depth: the far hearts swing further than the near ones.
+ */
+function heartTunnel(n, caption) {
+  const RINGS = 5, scale = (i) => 0.77 ** i, counts = share(n, Array.from({ length: RINGS }, (_, i) => scale(i))), depth = [], pts = [];
+  counts.forEach((c, i) => {
+    const s = scale(i), z = 0.3 - i * 0.6, colour = mix(PINK, VIOLET, i / (RINGS - 1));
+    for (const [x, y] of sampleOutline([heartCurve()], c)) { pts.push([x * s, (y + 0.1) * s - 0.1, z, ...colour]); depth.push(i / (RINGS - 1)); }
+  });
+  return { beats: [{ pts, caption, live: (b, j, t, o) => {
+    const k = smooth(t / 2);
+    o[3] = chase(depth[j], t, 0.42, 1.25, 0.7, 1.7); // one heart after the other lights up, front to back
+    yaw(o, k * 0.1 * Math.sin((t * TAU) / 11), 0, 0.3); pitch(o, k * 0.05 * Math.sin((t * TAU) / 14), 0, 0.3); roll(o, k * 0.05 * Math.sin((t * TAU) / 9));
+  } }] };
+}
+
+// ---------- Herz · Flügel ----------
 // Winged heart. The two rims frame a light pulse receding into the open
 // centre. Each flight feather folds around its root as the wings recover.
-function heartTunnel(n, caption) {
+function wingedHeart(n, caption) {
   const [core,left,right] = share(n, [0.41,0.295,0.295]);
   const points = heartLines(core,core >= 155 ? 3 : 2);
   const pts = [
@@ -257,35 +276,123 @@ function butterfly3d(n, caption) {
 }
 
 /**
- * Vierzehnte Fassung (Marc: die ODYSSEY-Schmetterlinge sahen nicht hochwertiger aus als in HORIZON, „nur ein bisschen
- * mehr“; Vorbild Kolibri): ein großer Schmetterling in 3D wie in HORIZON, dazu eine Welt. Er fliegt zu einer Lotusblüte,
- * landet und öffnet und schließt langsam die Flügel, über die ein feiner Schein wandert; dann steigt er ein Stück und
- * hinter ihm leuchtet FlyingStars' 3D-Herz auf (die Blüte wird in der lebendigen Wolke zum Herz). Vorher waren es zwei
- * kleine Falter mit je weniger Drohnen als der eine in HORIZON und ein flaches Herz.
+ * One continuous flight. The landing gear and proboscis share the flower's
+ * coordinates. As the insect lifts, the petals curl around it in two rings.
+ * Only captions and the playback clock change at the two cuts.
  */
-async function butterflyStory(n) {
-  const B = Math.round(n * 0.6), F = n - B, local = flyingButterfly(B), S = 0.72, TURN = 0.26, TILT = -0.18;
-  const slots = lotusSlots(F), FL = [0.3, -0.8], flowerPts = slots.map((sl) => [...seat(lotusLocal(sl, 1, 0), FL[0], FL[1], 0), ...lotusColour(sl)]);
-  const heart = heartLines(F).map(([x, y, z]) => [x * 0.95 + 0.62, y * 0.95 - 0.25, z * 0.6 - 0.2]); // neben dem Falter, wo die Blüte stand
-  const START = [-1.05, 0.62, 0.1], C = [-0.35, 0.55, 0.1], LAND = [FL[0] - 0.02, FL[1] + 1.0, 0.05], UP = [-0.6, 0.32, 0.1];
-  const bez3 = (P0, P1, P2, u) => [0, 1, 2].map((i) => (1 - u) * (1 - u) * P0[i] + 2 * (1 - u) * u * P1[i] + u * u * P2[i]);
-  const pose = (j, a, at, o) => { const q = flutter(local[j], a, S, TURN, TILT, at); o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = wingShine(local[j], 0); };
-  const flyPts = (at, a) => local.map((p, j) => { const o = [0, 0, 0, 1]; pose(j, a, at, o); return [o[0], o[1], o[2], ...wingColour(p)]; });
-  const shine = (j, t) => (local[j][2] === 2 ? breathe(t, 2.2) + 0.1 : glint(Math.abs(local[j][0]) + local[j][1] * 0.25, t, 3.6, 0.55, -0.3, 1.3));
-  const petals = (j, t) => petalLight(slots[j], t);
-  return { beats: [
-    act([part("fly", flyPts(START, beat(0))), part("bloom", flowerPts)], { caption: message('hochzeit.aButterflyFliesTowardsAFlower'), hold: 3.8, live: (b, j, t, o) => {
-      if (j < B) { pose(j, beat(t, 2.1, 0.34, 0.25, 1 - smooth((t-2.45)/1.15)), bez3(START, C, LAND, smooth(t / 3.6)), o); o[3] = shine(j, t); } else o[3] = petals(j - B, t);
-    } }),
-    act([part("fly", flyPts(LAND, 0.25)), part("bloom", flowerPts)], { caption: message('hochzeit.itLandsItsWingsOpenAndClose'), hold: 4.2, live: (b, j, t, o) => {
-      // gelandet: langsam auf und zu (0,25 → 1,05 rad), so wie ein Falter auf einer Blüte ruht
-      if (j < B) { pose(j, 0.25 + 0.8 * (0.5 - 0.5 * Math.cos((t * TAU) / 4.2)), LAND, o); o[3] = shine(j, t); } else o[3] = petals(j - B, t);
-    } }),
-    act([part("fly", flyPts(UP, beat(0))), part("bloom", paint(heart, (p) => mix(PINK, VIOLET, (p[2] + 1) / 1.2)))], { caption: message('hochzeit.itRisesTheFlowerBecomesAHeart'), cloud: ["bloom"], live: (b, j, t, o) => {
-      if (j < B) { pose(j, beat(t, 2.6, 0.3, 0.22), [UP[0], UP[1] + 0.03 * Math.sin((t * TAU) / 3.4), UP[2]], o); o[3] = shine(j, t); }
-      else { o[3] = breathe(t, 2.8) * wander((b[1] + 1.1) / 2.2, t, 5, 0.25, 0.12); yaw(o, 0.12 * Math.sin((t * TAU) / 12), 0.55, -0.2); }
-    } }),
-  ] };
+function butterflyStory(n) {
+  const B = Math.round(n * 0.57), legs = 6, straw = 6, local = flyingButterfly(B - legs - straw);
+  const slots = lotusSlots(n - B), land = 4.3, lift = land + 3.2;
+  const flower = (slot, open) => {
+    const p = lotusLocal(slot, open, 0.34);
+    if (slot[0] < 0) p[1] += 0.45 * open; // raised golden seed head
+    return seat(p, 0.29, -0.83);
+  };
+  const petals = slots.map(sl => flower(sl,1));
+  const perch = flower([0,1,0.5],1);
+  const feet = [0.47,0.53].map(u => flower([0,1,u],1));
+  const nectar = petals.filter((_,i)=>slots[i][0]<0).sort((a,b)=>a[0]-b[0])[0];
+  const rest = [perch[0]-0.03,perch[1]+0.16,perch[2]+0.02];
+  const heart = heartLines(slots.length,2).map(([x,y,z])=>[1.16*x,1.14*y-0.01,0.6*z-0.29]);
+  // Pair the two silhouettes in angular order from the lower cusp. The
+  // left and right sides unfurl away from the head, clear of the wings.
+  const radial = (pts,cx,cy) => pts.map(([x,y],i)=>({i,a:Math.atan2(x-cx,y-cy)})).sort((a,b)=>a.a-b.a);
+  const targets = [], rim = radial(heart,0,0);
+  radial(petals,0.29,-0.56).forEach(({i},k)=>{ targets[i]=heart[rim[k].i]; });
+
+  const phase = (t,start,duration) => smooth((t-start)/duration);
+  const curve = (a,b,c,d,u) => {
+    const v=1-u;
+    return a.map((x,k)=>v*v*v*x+3*v*u*(v*b[k]+u*c[k])+u*u*u*d[k]);
+  };
+  // Sample the trajectory once per frame. The first bank exposes the
+  // underside, then the thorax pitches into the flower as the feet extend.
+  let previous, state;
+  function flight(t) {
+    if (previous===t) return state;
+    previous=t;
+    const u=smooth(t/land), flare=phase(t,1.45,land-1.45), age=t-lift;
+    const drink=phase(t,land,1.35)*(1-phase(t,land+1.9,1.3));
+    const rise=phase(age,0,3.55), turn=phase(age,0.18,2.95);
+    const air=1-flare+turn, deployed=phase(t,2.25,2.05)*(1-phase(age,0,0.94));
+    const at = age<=0
+      ? curve([-1.01,0.33,-0.23],[-0.59,0.91,0.05],[rest[0]-0.05,0.5,0.54],rest,u)
+      : curve(rest,[0.25,0.13,0.52],[0.02,0.06,0.31],[0,0.015,0.16],rise);
+    const wave=TAU*(t/1.82+0.04*Math.sin(1.7*t));
+    const flying=1-phase(t,2.8,1.5)+phase(age,0,1.25);
+    at[1]+=0.026*flying*Math.sin(wave-1.15)-0.02*drink;
+    const bank=-1.24+0.99*air+0.18*Math.sin(Math.PI*u);
+    const tilt=-0.38-0.23*Math.sin(Math.PI*u)+0.23*turn;
+    const heading=-1.79+0.89*(1-flare)-0.1*drink+1.79*turn;
+    const angle = lag => {
+      const ph=wave-lag*3.55;
+      const stroke=(0.38-0.14*rise)*Math.sin(ph-0.15*Math.sin(ph));
+      const settle=0.96-0.44*phase(t-lag,land,1.42)*(1-phase(t-lag,land+1.48,1.48));
+      return lerp(settle,0.51-0.2*rise+stroke,flying);
+    };
+    const project = p => {
+      const q=flutter(p,angle,0.61,bank,tilt,at);
+      roll(q,heading,at[0],at[1]);
+      return q;
+    };
+    const gear=[];
+    for (let i=0;i<2;i++) {
+      const sign=i===0 ? -1 : 1;
+      const root=project([sign*0.04,sign*0.065,2]);
+      const tucked=project([sign*0.06,sign*0.12,2,false,-0.17]);
+      const tip=tucked.map((x,k)=>lerp(x,feet[i][k],deployed));
+      const knee=[root[0]+sign*0.07,root[1]-0.08,root[2]+sign*0.07];
+      for(let j=1;j<=legs/2;j++) gear.push(curve(root,knee,knee,tip,j/(legs/2)));
+    }
+    const head=project([0,0.22,2,false,0.035]);
+    const tip=project([0,0.29,2,false,-0.08]).map((x,k)=>lerp(x,nectar[k],drink));
+    for(let j=1;j<=straw;j++) gear.push(curve(head,[head[0]+0.12,head[1]-0.02,head[2]],
+      [tip[0]+0.04,tip[1]+0.02,tip[2]+0.11],tip,j/straw));
+    state={project,gear,deployed,drink,open:0.22+0.78*phase(t,0.1,3.55)};
+    return state;
+  }
+
+  function live(_,j,t,o) {
+    const f=flight(t);
+    let p;
+    if(j<local.length) {
+      p=f.project(local[j]);
+      o[3]=wingShine(local[j],t);
+    } else if(j<B) {
+      const k=j-local.length;
+      p=f.gear[k];
+      o[3]=k<legs ? f.deployed : f.drink;
+    } else {
+      const i=j-B, dest=targets[i], z=dest[2];
+      const start=f.open===1 ? petals[i] : flower(slots[i],f.open);
+      const age=t-lift, h=(dest[1]+1)/2;
+      const v=phase(age,0.25+0.72*h,2.2+1.1*h);
+      const arc=4*v*(1-v);
+      p=[lerp(start[0],dest[0],v)+Math.sign(dest[0])*0.35*arc,
+         lerp(start[1],dest[1],v),lerp(start[2],z,v)-0.28*arc];
+      const signal=0.55*Math.exp(-((t-land-1.6)**2)/0.38);
+      const pulse=0.38*Math.exp(-((age-2.6-1.8*h)**2)/0.22);
+      o[3]=lerp(petalLight(slots[i],t)+(slots[i][0]<0 ? signal : 0),z<-0.2 ? 1.1 : 0.86,v)+pulse;
+      const colour=mix(lotusColour(slots[i]),z<-0.2 ? PINK : VIOLET,v);
+      o[4]=colour[0]; o[5]=colour[1]; o[6]=colour[2];
+    }
+    o[0]=p[0]; o[1]=p[1]; o[2]=p[2];
+  }
+  const parts=[
+    part('fly',local.map(p=>[0,0,0,...wingColour(p)])),
+    part('feet',paint(Array(legs).fill([0,0,0]),WARM)),
+    part('nectar',paint(Array(straw).fill([0,0,0]),GOLD)),
+    part('bloom',slots.map(sl=>[0,0,0,...lotusColour(sl)])),
+  ];
+  const shot = (start,hold,caption) => posedBeat(act(parts,{
+    caption:message(caption), seamless:start>0, run:false,
+    live:(p,j,t,o)=>live(p,j,start+Math.max(0,Math.min(hold,t)),o),
+  }),hold);
+  return {beats:[
+    shot(0,land,'hochzeit.aButterflyFliesTowardsAFlower'),
+    shot(land,lift-land,'hochzeit.itLandsItsWingsOpenAndClose'),
+    shot(lift,5.6,'hochzeit.itRisesTheFlowerBecomesAHeart'),
+  ]};
 }
 
 // ---------- Ring · Geschichte ----------
@@ -514,4 +621,4 @@ function ringsLink(n) {
   ] };
 }
 
-export const builders = { ringsLink, heartTunnel, lotus3d, lotusStory, butterfly2d, butterfly3d, butterflyStory, ringStory, weddingRings2d };
+export const builders = { ringsLink, heartTunnel, wingedHeart, lotus3d, lotusStory, butterfly2d, butterfly3d, butterflyStory, ringStory, weddingRings2d };

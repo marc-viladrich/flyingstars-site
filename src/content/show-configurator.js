@@ -163,6 +163,8 @@ export function unlockAt(m, drones, tier) {
 function occasionsFor(locale) { const t = createTranslator(locale);
   // Eine Fassung hat in allen Anlässen dieselbe Untergrenze. Die Obergrenze
   // der leuchtenden Punkte bestimmt unabhängig davon der jeweilige Builder.
+  const tunnel = v('heartTunnel', t('showConfigurator.aTunnelOfHeartsLightFlowingThrough'));
+  const wings = v('wingedHeart', t('showConfigurator.wingedHeart.caption'));
   const fromCount = (n, m) => ab(m, { HORIZON: n, ODYSSEY: n });
   const shared = {
     sternenkuppel: fromCount(400, motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0])),
@@ -374,10 +376,12 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     catalogMotif('eheringe', 'hochzeit', t, locale),
     catalogMotif('torte', 'hochzeit', t, locale),
     ab(motif('pralinen', t('showConfigurator.pralinen'), null, v('pralinen3d', t('showConfigurator.pralinen3dCaption')), v('pralinenStory', t('showConfigurator.pralinenStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
-    motif('herz', t('showConfigurator.heart'), v('heart2d', t('showConfigurator.aHeartLightTravelsAlongItsOutline')), v('heartTunnel', t('showConfigurator.aTunnelOfHeartsLightFlowingThrough')), v('heartsStory', t('showConfigurator.cupidSArrowStrikesA3dHeartTwoHeartsOrbit'))),
+    { ...motif('herz-szene', t(EIGENE_3DPLUS_SZENE.herz), null, null, tunnel, O0), of: 'herz' },
+    motif('herz', t('showConfigurator.heart'), v('heart2d', t('showConfigurator.aHeartLightTravelsAlongItsOutline')), tunnel, v('heartsStory', t('showConfigurator.cupidSArrowStrikesA3dHeartTwoHeartsOrbit'))),
     { ...motif('initialen', catalogName('initialen', locale), { build: 'textSPARK', caption: t('showConfigurator.aHeartWithYourInitials'), value: 'A & T', style: 'initials', occasion: 'hochzeit' }, null, null), flat: true },
     catalogMotif('amor', 'hochzeit', t, locale),
     catalogMotif('taube', 'hochzeit', t, locale),
+    motif('fluegelherz', t('showConfigurator.wingedHeart.label'), null, wings, wings, ['HORIZON', 0]),
     withCatalogSpark(motif('glaeser', t('showConfigurator.sparklingGlasses'), v('flutes2d', t('showConfigurator.twoChampagneGlassesClinkLightGlidesAcrossTheGlass')), v('flutesStory', t('showConfigurator.theGlassesStrikeThePearlsRiseAsHeart')), v('flutesStory', t('showConfigurator.theGlassesStrikeThePearlsRiseAsHeart'))), 'anstossen', 'hochzeit', t, locale),
     ab(motif('weinglas', t('showConfigurator.weinglas.label'), null, v('wineGlass3d', t('showConfigurator.weinglas.caption3d')), v('wineGlassStory', t('showConfigurator.weinglas.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     shared.phoenix,

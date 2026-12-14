@@ -120,3 +120,38 @@ test('Amor · links unten beginnt der Bogen, das Herz pulsiert nach dem Treffer,
     assert.ok(d.slice(480).every(p=>p[3]===0));
   }
 });
+
+test('Hochzeit · Tunnel und Flügelherz bleiben in beiden 3D-Stufen getrennt und erscheinen je einmal', async () => {
+  for (const [tier,n] of [['HORIZON',200],['ODYSSEY',300],['ODYSSEY',1200]]) {
+    const versions = OCCASIONS.find(o=>o.id==='hochzeit').motifs.map(m=>m.tiers[tier]).filter(v=>v?.minDrones<=n);
+    for (const build of ['heartTunnel','wingedHeart']) {
+      const matches=versions.filter(v=>v.build===build);
+      assert.equal(matches.length,1,build+' '+tier);
+      const {beats:[b]}=await (await prepareScene(matches[0],n))();
+      const k=Math.min(n,480);
+      assert.equal(b.pts.length,n);
+      assert.ok(b.pts.slice(k).every((_,j)=>sample(b,k+j,1)[3]===0));
+      const depths=new Set(b.pts.slice(0,k).map(p=>p[2]));
+      if (build==='heartTunnel') assert.equal(depths.size,5);
+      else assert.ok(depths.size>5);
+    }
+    assert.equal(versions.filter(v=>v.build==='heartsStory').length, n>=300 ? 1 : 0);
+  }
+});
+
+test('Amor · fester Bildausschnitt und ein gemeinsamer, kleiner Puls beim Treffer', async () => {
+  const {beats:[b]}=await (await prepareScene({build:'heartsStory'},400))();
+  const n=b.groups[0].count;
+  const heart=t=>b.pts.slice(0,n).map((_,j)=>sample(b,j,t));
+  const first=heart(0);
+  const width=pts=>Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0]));
+  const w=width(first);
+  for (let i=0;i<=74;i++) {
+    const frame=heart(i/10), scale=width(frame)/w;
+    assert.ok(scale>=0.99999 && scale<=1.03, 'Größe bei '+i/10);
+    for (const [j,p] of frame.entries()) {
+      assert.ok(Math.hypot(p[0]-first[j][0],p[1]-first[j][1]) < 0.026, 'Versatz bei '+i/10);
+      if (i<40 || i>59) assert.deepEqual(p.slice(0,3),first[j].slice(0,3));
+    }
+  }
+});

@@ -48,16 +48,15 @@ export function amor(n,caption) {
   const strike=4.15;
   return posedBeat(act(parts,{caption,shimmer:false,live:(p,j,t,o)=>{
     const draw=smooth(t/1.65), release=smooth((t-1.86)/2.32);
-    const settle=smooth((t-3.85)/2.55), age=t-strike;
-    const ring=Math.exp(-((age-0.31)**2)/0.14)+0.48*Math.exp(-((age-1.1)**2)/0.09);
+    const age=t-strike;
     const nock=start-0.155*draw;
-    const turn=0.225*Math.cos(0.82*t)-0.055;
     if(j<h) {
-      const z=p[2], radius=0.765+0.127*settle+0.065*ring+0.022*Math.sin(t*2.35-z*5);
+      // Keep every rim on the same axis. One quiet heartbeat marks the hit.
+      const pulse=smooth(age/0.46)*(1-smooth((age-0.46)/1.05));
+      const radius=0.8*(1+0.022*pulse);
       o[0]*=radius; o[1]*=radius; o[2]*=0.78;
-      yaw(o,turn+0.1*ring);
-      pitch(o,0.08*Math.sin(1.05*t));
-      o[3]=0.85+0.42*Math.exp(-((age-0.59+z*1.35)**2)/0.084)+0.11*Math.sin(t*2.35-z*5);
+      yaw(o,-0.09);
+      o[3]=0.91+0.27*pulse;
     } else {
       if(j<h+b+s) {
         const u=Math.abs(p[1])/0.692;
@@ -72,16 +71,16 @@ export function amor(n,caption) {
         const offset=nock+length;
         o[0]+=offset+(0.095-offset)*release;
         o[2]+=0.12+0.14*release;
-        pitch(o,0.23*Math.sin(TAU*release));
+        pitch(o,0.07*Math.sin(TAU*release));
         // The glint on the tip travels into the inner contour. The red
         // feathers remain visible on the audience side, as in the clip.
         o[3]=1.06*(1-smooth((age+0.38+p[0]*1.3)/0.54));
         if(p[0]<-0.33) o[3]=1;
       }
-      yaw(o,0.115*(1-settle)+0.2*settle,0,0);
-      roll(o,0.335-0.061*settle);
+      yaw(o,0.115);
+      roll(o,0.335);
     }
-    o[0]+=0.94-0.67*settle;
-    o[1]+=0.219-0.173*settle;
+    o[0]+=0.94;
+    o[1]+=0.219;
   }}),7.4);
 }
