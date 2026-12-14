@@ -109,18 +109,21 @@ export function advancePacedStep(segments, tau, dt, rate, rateAt, rateTau = 0.12
  * rates (30/60/90/120 Hz), damps alternating rAF jitter, and cushions single-frame stalls.
  */
 export function createFrameStep({ maxDt = 0.05, firstMaxDt = 1 / 30, alpha = 0.25 } = {}) {
-  let last = 0, smooth = 0;
+  let last = null, previous = 0, smooth = 0;
   return {
     next(now) {
-      if (!last) { last = now; return 0; }
+      if (last === null) { last = now; return 0; }
       const raw = (now - last) / 1000;
       last = now;
       if (!(raw > 0)) return 0;
       const clamped = Math.min(maxDt, raw);
-      if (!smooth) { smooth = Math.min(firstMaxDt, clamped); return smooth; }
-      smooth += (clamped - smooth) * alpha;
+      // Bei abwechselnd kurzem und langem Bildabstand würde die Kamera
+      // trotz Glättung bei jedem zweiten Bild beschleunigen.
+      const period = previous ? (previous + clamped) * .5 : clamped;
+      previous = clamped;
+      smooth = smooth ? smooth + (period - smooth) * alpha : Math.min(firstMaxDt, period);
       return smooth;
     },
-    reset() { last = 0; smooth = 0; },
+    reset() { last = null; previous = smooth = 0; },
   };
 }

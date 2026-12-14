@@ -218,7 +218,7 @@ test('createFrameStep keeps 1.0x pace on steady clocks, damps rAF jitter, and cu
     }
   }
   const steadyElapsed = (now - steadyStart) / 1000;
-  assert.ok(maxOsc < 0.001, `rAF jitter not damped enough: ±${(maxOsc * 1000).toFixed(2)} ms`);
+  assert.ok(maxOsc < 0.000025, `rAF jitter not damped enough: ±${(maxOsc * 1000).toFixed(2)} ms`);
   assert.ok(Math.abs(steadySum - steadyElapsed) < 0.003, `steady-state pace drifted: ${steadySum.toFixed(4)} vs ${steadyElapsed.toFixed(4)}`);
 
   // Single 50 ms stall at 60 Hz is cushioned (< 26 ms step) and caught up without slowdown.
