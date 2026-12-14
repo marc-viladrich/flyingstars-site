@@ -119,3 +119,30 @@ for (const route of routes) {
     expect(findings, findings.map((f) => `#${f.stop} ${f.why}`).join('\n')).toEqual([]);
   });
 }
+
+// Runde 8 (Marc, 14.12.2026: „on mobile wenn ich das Hamburger-Menü öffne, zeigt das Logo einen Fokusrahmen … ausschalten,
+// wenn man nicht proaktiv Tab benutzt“). Klasse: Fokus per Skript nach Tipp/Klick zeigt keinen Rahmen (focus-modality.ts),
+// die Tastatur zeigt ihn weiter.
+const outlined = (page: Page) => page.evaluate(() => {
+  const el = document.activeElement as HTMLElement | null;
+  if (!el || el === document.body) return null;
+  const cs = getComputedStyle(el);
+  return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 1 ? `${el.tagName.toLowerCase()}.${el.className}` : '';
+});
+test('Menü per Tipp: kein Fokusrahmen beim Öffnen und Schließen, per Tastatur weiterhin', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Hamburger-Menü nur auf schmalen Breiten');
+  await page.goto('/');
+  const open = page.locator('[data-menu-open]');
+  await open.tap();
+  await expect(page.locator('#mobile-menu')).toBeVisible();
+  expect(await outlined(page), 'nach dem Öffnen per Tipp').toBe('');
+  await page.locator('[data-menu-close]').tap();
+  await expect(page.locator('#mobile-menu')).toBeHidden();
+  expect(await outlined(page), 'nach dem Schließen per Tipp').toBe('');
+  // Tastatur: Tab nach einem Tipp zeigt den Rahmen sofort wieder
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#mobile-menu')).toBeVisible();
+  await page.keyboard.press('Tab');
+  expect(await outlined(page), 'Tab im offenen Menü (WebKit überspringt Links, daher irgendein Ziel)').toBeTruthy();
+});

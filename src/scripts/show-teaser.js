@@ -98,9 +98,10 @@ export const REELS = {
     { occasion: "launch", kind: "showcaseLogo", logoId: "bmw", drones: [150] },
     { occasion: "festival", motif: "elbphilharmonie", drones: [250] },
     { occasion: "launch", kind: "showcaseLogo", logoId: "fckoeln", drones: [300] },
+    // Runde 8 (Marc, 14.12.2026: „im Teaser erst bei 500, voll unnötig“): Deutschland und Europa schon bei 300, wie im Konfigurator
+    { occasion: "festival", motif: "deutschlandfahne", drones: [300], beats: [-1] }, // Deutschland in Schwarz-Rot-Gold (Runde 7)
+    { occasion: "festival", motif: "eufahne", drones: [300], beats: [-1], cloud: false }, // Runde 7: Europafahne, direkter Flug aus Deutschland
     { occasion: "launch", motif: "roboter", drones: [400], beats: [-2, -1] }, // Assembly/Disassembly: Roboter wird Greifarm
-    { occasion: "festival", motif: "deutschlandfahne", drones: [500], beats: [-1] }, // Deutschland in Schwarz-Rot-Gold (Runde 7)
-    { occasion: "festival", motif: "eufahne", drones: [500], beats: [-1], cloud: false }, // Runde 7: Europafahne, direkter Flug aus Deutschland
     // Echte Bokkenrijders-Referenzspuren (600 Drohnen): Totenkopf mit Zylinder → Flammen → Teufelskopf
     { occasion: "kultur", motif: "totenkopf", build: "showclip:bk-totenkopf:swing", label: "Bokkenrijders", drones: [600] },
     { occasion: "kultur", motif: "flammen", build: "showclip:bk-flammen:hold=5.5,speed=1.5", label: "Bokkenrijders", drones: [600], cloud: false },

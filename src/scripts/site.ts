@@ -7,10 +7,12 @@ import { ORB_SHAPES, orbView, ORB_STILL_T } from './orb-shapes.js';
 import { INQUIRY_ID, inquiryTarget, interceptInquiryLinks } from './inquiry-anchor';
 import { cardLinks } from './card-link';
 import { focusIntoView } from './focus-into-view';
+import { focusModality } from './focus-modality';
 // Shared FlyingStars presentation; source: customer Vercel prototype.
 (() => {
   "use strict";
   cardLinks(); // ganze Karte klickbar (card-link.ts, global.css → Clickable-Parent)
+  focusModality(); // Fokusrahmen nur bei Tastaturbedienung (focus-modality.ts, global.css)
   focusIntoView(); // Tab-Ziel in waagerechten Scroll-Spuren sichtbar halten (WebKit scrollt dort nicht selbst)
   interceptInquiryLinks(); // #anfrage auf derselben Seite: gestapelt zum Formular (inquiry-anchor.ts; contact.ts lädt erst nahe am Formular)
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -80,7 +82,7 @@ import { focusIntoView } from './focus-into-view';
   if (menu && opener) {
     opener.addEventListener("click", () => {
       if (nav) menu.style.setProperty("--menu-top", getComputedStyle(nav).paddingTop); // Kopfzeile des Menüs = aktuelle Kopfzeile der Seite
-      menu.showModal(); opener.setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; });
+      menu.showModal(); menu.focus(); /* der Dialog selbst, nicht das Logo (Runde 8) */ opener.setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; });
     menu.querySelector("[data-menu-close]").addEventListener("click", () => menu.close());
     menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => menu.close()));
     menu.addEventListener("close", () => { document.body.style.overflow = ""; opener.setAttribute("aria-expanded", "false"); menu.querySelectorAll("details[open]").forEach((d) => { d.open = false; }); opener.focus(); });
