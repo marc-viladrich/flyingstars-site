@@ -30,10 +30,10 @@ export async function pointGeometry({ id, n, flat, motion, spark, sparkLimit }) 
   const L = prepared.get(id), sample = spark ? sparkSample(L, n, sparkLimit ?? source.length) : stageSample(L, n);
   return { f, source, round, hub, ...attach(sample.pts, source, L.drop), anchors: sample.anchors ?? 0, dots: sample.dots, lineParts: sample.pts.map((p) => p[3]) };
 }
-/** Aktionen, die nur Lagen lesen (keine Katalogindizes): sie laufen direkt auf den abgetasteten Drohnen. */
-const BY_PLACE = new Set(['elefant', 'taube', 'fledermaeuse', 'smiley', 'handschlag', 'zahnraeder', 'batterie']);
+/** Aktionen auf den abgetasteten Drohnen. Beim Anstoßen kennzeichnet der Elternpunkt die Zugehörigkeit zum Glas. */
+const BY_PLACE = new Set(['anstossen', 'strandliege', 'palme', 'hubschrauber', 'elefant', 'taube', 'fledermaeuse', 'smiley', 'handschlag', 'zahnraeder', 'batterie']);
 /** Aktionen, die eine eigene Form bauen (starre Hände, Räder im Eingriff): die Drohnen haben keinen Katalog-Elternpunkt. */
-const OWN_FORM = new Set(['elefant', 'handschlag', 'zahnraeder', 'batterie']);
+const OWN_FORM = new Set(['strandliege', 'palme', 'hubschrauber', 'elefant', 'handschlag', 'zahnraeder', 'batterie']);
 /** Profile, die das ganze Bild in der Bildebene drehen: das Bild muss rund sein, sonst eiert es (Wächter im Test). */
 export const WHOLE_TURN = new Set(['swirl', 'spin']);
 /** Profile, deren Motive in SPARK nur Licht bewegen, auch wenn sie räumlich sind (siehe glow, shimmer). */
@@ -272,7 +272,7 @@ export function pointScene({ key, tier, n, caption, m, name, geometry, spark, ca
     // (Räder, Nadel, Flügel drehen exakt), Aktionen mit Katalogindizes verschieben die Drohne wie ihren Elternpunkt.
     const { pts: sampled, parent, anchors, dots, lineParts } = geometry;
     anchorCount = anchors; dotCount = dots;
-    const byPlace = BY_PLACE.has(key) ? catalogAction(key, f, sampled, { n, spark, lineParts }) : null;
+    const byPlace = BY_PLACE.has(key) ? catalogAction(key, f, sampled, { n, spark, lineParts, parent, anchors }) : null;
     const action = byPlace ?? catalogAction(key, f, source);
     let base;
     if (byPlace) { base = byPlace.pts ?? sampled; live = byPlace.live; }
@@ -300,7 +300,7 @@ export function pointScene({ key, tier, n, caption, m, name, geometry, spark, ca
     hidden = action?.hidden ?? 0;
     parts = action?.parts;
     // eigene Form (starre Hände, Räder): keine Katalog-Elternpunkte; das Artefakt-Audit misst sie nicht am Katalogbild
-    if (OWN_FORM.has(key) || round) own = true; else parents = parent;
+    if (OWN_FORM.has(key) || round) own = true; else parents = action?.parents ?? parent;
     if (OWN_FORM.has(key)) anchorCount = 0;
   }
   const rest = reserve(n - front.length, front), k = front.length;

@@ -1,10 +1,11 @@
+import { reserve } from './catalog-beat.js';
 import { t as message } from "../../i18n/ui.mjs";
 import logo from "../../data/logo-dots.json" with { type: "json" };
 import { GOLD, VIOLET, CYAN, mix, paint, yaw, sway, glint } from "../show-motion.js";
 import { sampleOutline, circle } from "../show-geometry.js";
 
 const mark = (z = 0) => logo.dots.map(([x, y, r, g, b]) => [x, y, z, r, g, b]);
-const logo2d = (n) => [...mark(), ...paint(sampleOutline([circle(0, 0, 1.45, 180)], n - logo.dots.length), GOLD)];
+
 function logo3d(n) { const layers = [...mark(0.22), ...mark(-0.22)]; return [...layers, ...paint(sampleOutline([circle(0, 0, 1.45, 180)], n - layers.length), GOLD)]; }
 /** Shell of a firework around (cx, cy) with radius R. */
 
@@ -20,8 +21,10 @@ function torusSurface(n, R = 0.75, r = 0.24, tilt = 1.05) {
 }
 
 function logo2dScene(n, caption) {
-  const dots = logo.dots.length; // a light runs around the ring of the logo
-  return { beats: [{ pts: logo2d(n), caption, live: (b, j, t, o) => { if (j >= dots) o[3] = 0.85 + 0.5 * Math.max(0, Math.cos(Math.atan2(b[1], b[0]) - t * 0.8)) ** 4; } }] };
+  const dots = mark().slice(0, n);
+  return { beats: [{ pts: [...dots, ...reserve(n - dots.length, dots)], fitPts: dots, drones: dots.length, caption,
+    live: (b, j, t, o) => { o[3] = j < dots.length ? glint(b[0] + b[1] * .4, t) : 0; },
+  }] };
 }
 
 function logo3dScene(n, caption) {

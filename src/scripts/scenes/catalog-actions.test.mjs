@@ -73,3 +73,26 @@ test('ODYSSEY light drawing never exposes parked confetti before the trigger',as
  const initial=pose(beats[1],0),drawing=pose(beats[0],1.5);
  for(let j=0;j<initial.length;j++)if(initial[j][3]===0)assert.equal(drawing[j][3],0);}
 });
+
+test('2D toast: sparks start on contact and the liquid rocks independently of each bowl', async () => {
+  const b = (await catalogScene('anstossen','SPARK',100,'')).beats[0];
+  const start = pose(b,0);
+  const sparks = start.flatMap((p,j) => p[3] === 0 ? [j] : []);
+  assert.equal(sparks.length,10);
+  for (const t of [1.9,2.18,3.2]) {
+    const frame = pose(b,t);
+    assert.ok(sparks.every(j => t===2.18 ? frame[j][3]>.7 : frame[j][3]===0));
+  }
+  for (const side of [-1,1]) {
+    const wine = b.pts.flatMap((p,j) => p[5]<100 && !sparks.includes(j) && side*p[0]>0 ? [j] : [])
+      .sort((i,j) => b.pts[i][0]-b.pts[j][0]);
+    const slope = t => {
+      const frame = pose(b,t), l = frame[wine[0]], r = frame[wine.at(-1)];
+      return (r[1]-l[1])/(r[0]-l[0]);
+    };
+    assert.ok(Math.abs(slope(0))<.06);
+    assert.ok(Math.abs(slope(1.3)-slope(0))<.04);
+    assert.ok((slope(2.15)-slope(0))*(slope(2.5)-slope(0))<0);
+    assert.ok(Math.abs(slope(3.7)-slope(0))<.012);
+  }
+});

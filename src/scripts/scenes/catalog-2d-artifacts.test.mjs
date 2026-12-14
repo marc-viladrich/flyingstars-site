@@ -73,3 +73,29 @@ test('2D contour crossings have space between lit points and preserve the fleet 
     }
   }
 });
+
+test('2D holiday and helicopter contours stay separated while moving and cap their light budget', async () => {
+  for (const [key,limit] of [['palme',120],['strandliege',150],['hubschrauber',150]]) {
+    for (const n of [limit, 300]) {
+      const [beat] = (await catalogScene(key, 'SPARK', n, '')).beats;
+      assert.equal(beat.pts.length,n);
+      for (let frame=0; frame<25; frame++) {
+        const points = pose(beat,frame/5);
+        assert.ok(points.length >= limit*.94 && points.length <= limit, key);
+        const ratio = nearestRatio(points);
+        assert.ok(ratio > .51, key+' at '+frame/5+' s: '+ratio);
+      }
+    }
+  }
+});
+
+test('the 2D sample logo lights only the dots in the FlyingStars mark', async () => {
+  const logo = JSON.parse(readFileSync(new URL('../../data/logo-dots.json', import.meta.url), 'utf8'));
+  for (const n of [100,170,300]) {
+    const [beat] = (await (await prepareScene({build:'logo', caption:''},n))()).beats;
+    assert.equal(beat.pts.length,n);
+    for (const t of [0,1.5,3.8]) {
+      assert.deepEqual(pose(beat,t).map(([x,y,,...rgb]) => [x,y,...rgb]),logo.dots);
+    }
+  }
+});

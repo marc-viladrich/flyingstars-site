@@ -1,3 +1,4 @@
+import { catalogOutline } from './catalog-outlines.js';
 import { dove, elephant } from './catalog-wildlife.js';
 import { GEARS as GEARS_2D, GEAR_SPEED, gearOutline, gearPhases } from './gear-train.js';
 // Semantic masks traced against the catalogue point renders, not x<0: tilted bowls cross the centre.
@@ -135,8 +136,83 @@ function bats(pts) {
   }};
 }
 
+// Die beiden Kelche drehen um ihren Fuß. Der Wein gleicht die Neigung aus
+// und schwingt nach dem Kontakt gedämpft gegen die jeweilige Glaswand.
+function clink(f, sampled, { parent, anchors }) {
+  const groups = glassGroups(f), parents = parent.slice(), pts = sampled.slice();
+  const ids = group => pts.flatMap((_, j) => group.has(parents[j]) ? [j] : []);
+  const sparks = ids(groups.sparks);
+  // Bei 100 Drohnen sind nur zwei Funken im Original. Zusätzliche Lichter
+  // von den dichtesten weißen Zwischenpunkten nehmen, nie von der Konturvorlage.
+  const extras = pts.flatMap((p,j) => j >= anchors && p[5] > 180 ? [j] : []);
+  const original = pts.slice(0, anchors);
+  const spacing = extras.map(j => [j, Math.min(...original.map(p => Math.hypot(p[0]-pts[j][0],p[1]-pts[j][1])))]);
+  for (const [j] of spacing.sort((a,b) => a[1]-b[1]).slice(0, Math.max(0,10-sparks.length))) {
+    parents[j] = parents[sparks[0]];
+    sparks.push(j);
+  }
+  const bowl = group => {
+    const indices = ids(group).sort((a,b) => pts[a][1]-pts[b][1]);
+    const foot = indices.slice(0,6);
+    const pivot = [0,1].map(k => foot.reduce((s,j) => s+pts[j][k],0)/foot.length);
+    const wine = indices.filter(j => pts[j][5] < 100);
+    const center = wine.reduce((s,j) => s+pts[j][0],0) / Math.max(1,wine.length);
+    // Ein flacher Meniskus ersetzt die mit dem Glas gekippte gelbe Linie.
+    const level = wine.reduce((s,j) => s+pts[j][1],0) / Math.max(1,wine.length);
+    for (const j of wine) {
+      const [x,y,z] = pts[j];
+      pts[j] = [x,level+.16*(y-level),z,255,211,70];
+    }
+    return {pivot, center, rim: indices.slice(-Math.ceil(indices.length*.32))};
+  };
+  const left = bowl(groups.left), right = bowl(groups.right);
+  let nearest = Infinity, hit;
+  for (const i of left.rim) for (const j of right.rim) {
+    const a=pts[i], b=pts[j], d=Math.hypot(a[0]-b[0], a[1]-b[1]);
+    if (d < nearest) {
+      nearest = d;
+      hit = [(a[0]+b[0])/2,(a[1]+b[1])/2];
+    }
+  }
+  const rays = new Map();
+  sparks.forEach((j,i) => {
+    const theta = (i / Math.max(1,sparks.length-1)-.5)*2.22;
+    const r = [.42,.59,.35,.52][i%4];
+    const x = r*Math.sin(theta), y = .18+r*Math.cos(theta);
+    rays.set(j, {x,y,delay:(i*3%7)*.014});
+    pts[j] = [hit[0]+x*.1, hit[1]+y*.1, 0, 255, i%3 ? 204 : 245, i%3 ? 66 : 196];
+  });
+  const contact = 1.95;
+  const angle = t => .12*(progress(t,.4,.9)-progress(t,contact-.6,.6))
+    + .022*(progress(t,contact,.25)-progress(t,contact+.25,.5));
+  return { pts, parents, duration:4.5, live(b,j,t,o) {
+    const dt = t-contact;
+    const ray = rays.get(j);
+    if (ray) {
+      // Vor dem Aufleuchten schon in Bewegung, damit kein heller Knoten entsteht.
+      const u = dt-ray.delay, spread = smooth5((u+.42)/1.18);
+      const fall = smooth5((u-.24)/.95);
+      o[0] += ray.x*.9*spread;
+      o[1] += ray.y*.9*spread - .23*fall;
+      o[3] = progress(u,0,.085)*(1-progress(u,.36+ray.delay,.56))*(1.16+.28*Math.sin(17*u+j));
+      return;
+    }
+    const sign = groups.left.has(parents[j]) ? 1 : -1;
+    const {pivot,center} = sign === 1 ? left : right;
+    const tilt = sign*angle(t);
+    if (b[5] < 100) {
+      const elapsed = Math.max(0,dt);
+      const wave = .235*Math.sin(9*elapsed)*Math.exp(-1.9*elapsed)
+        * progress(elapsed,0,.22)*(1-progress(elapsed,1.5,.7));
+      o[1] += (b[0]-center)*(-.86*tilt + sign*wave);
+    }
+    roll(o,tilt,...pivot);
+  }};
+}
+
 /** Dedicated actions share the catalogue's stable point identity and the engine's reduced-motion path. */
 export function catalogAction(key,f,pts,options) {
+  if (['strandliege','palme','hubschrauber'].includes(key)) return catalogOutline(key, options.n);
   if(key==='taube') return dove(pts);
   if(key==='elefant') return elephant(options.n);
   if(key==='fledermaeuse') return bats(pts);
@@ -195,29 +271,7 @@ export function catalogAction(key,f,pts,options) {
     const {pts:out,gear}=gearTrain(pts, options);
     return {pts:out, parts:gear, live:(b,j,t,o)=>{const g=GEARS_2D[gear[j]]; roll(o,GEAR_SPEED*g.w*t,g.c[0],g.c[1]);}};
   }
-  if(key==='anstossen') {
-    // Runde 5 (Marc, 18.11.: „kaputt, schon lange“): Vorher schob sich das rechte Glas ganz auf das linke, das linke erlosch,
-    // übrig blieb ein Glas. Jetzt stoßen beide an: Jedes Glas schwenkt um seinen Fuß nach außen, schwingt zurück, bis die
-    // Ränder sich berühren (die Ruhelage des Katalogbilds), prallt kaum merklich ab und steht wieder. Im Moment der Berührung
-    // springen die Funken über den Rändern nach außen und leuchten auf. Am Ende steht exakt das Katalogbild.
-    const {left,right,sparks}=glassGroups(f);
-    const foot=(idx)=>{const low=[...idx].sort((a,c)=>pts[a][1]-pts[c][1]).slice(0,6); return [0,1].map(k=>low.reduce((s,j)=>s+pts[j][k],0)/low.length);};
-    const pl=foot(left),pr=foot(right),hit=[(pl[0]+pr[0])/2,Math.max(...[...left,...right].map(j=>pts[j][1]))*.92];
-    const OPEN=.12,BOUNCE=.022,CLINK=1.95;
-    const angle=(t)=>OPEN*(progress(t,.4,.9)-progress(t,CLINK-.6,.6))+BOUNCE*(progress(t,CLINK,.25)-progress(t,CLINK+.25,.5));
-    const turn=(o,p,a)=>{const dx=o[0]-p[0],dy=o[1]-p[1],c=Math.cos(a),s=Math.sin(a); o[0]=p[0]+dx*c-dy*s; o[1]=p[1]+dx*s+dy*c;};
-    return { duration:4.5, live:(b,j,t,o)=>{
-      const a=angle(t);
-      if(left.has(j)) turn(o,pl,a); else if(right.has(j)) turn(o,pr,-a);
-      else if(sparks.has(j)) {
-        const out=.14*progress(t,CLINK,.7)*(1-progress(t,3.1,1.1)), dx=b[0]-hit[0], dy=b[1]-hit[1], d=Math.hypot(dx,dy)||1;
-        o[0]+=dx/d*out; o[1]+=dy/d*out;
-        // vor dem Anstoßen gedimmt, beim Klirren hell, danach wieder normal
-        const base=t<CLINK?1-.65*progress(t,.4,.6):.35+.65*progress(t,2.6,1), flash=Math.max(0,1-Math.abs(t-CLINK-.1)/.5)*1.1;
-        o[3]*=base+flash;
-      }
-    }};
-  }
+  if(key==='anstossen') return clink(f,pts,options);
   if(key==='konfetti') {
     const confetti=new Set(f.id.startsWith('bild-')
       ? [...Array.from({length:22},(_,j)=>j),24]

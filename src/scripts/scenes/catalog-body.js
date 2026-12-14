@@ -1,4 +1,4 @@
-import { trace } from '../show-motion.js';
+import { lightRank, trace } from '../show-motion.js';
 import { reserve, say } from './catalog-beat.js';
 import { LIT_MAX } from './catalog-3d/load.js';
 import { unpackPoints } from './point-buffer.js';
@@ -28,8 +28,10 @@ export function bodyScene(builder, { shape, pts: front, fit, order }, tier, n, n
   };
   const beat = { pts: [...front, ...rest], fitPts: fit, live: run, drones: k, ...(hold ? { hold } : {}), shimmer: false, catalog3d: true };
   if (tier !== 'ODYSSEY') return { beats: [{ ...beat, caption: say('body', name) }] };
+  // Die kleine 3D-Geometrie hat keine vorberechnete Zeichenfolge.
+  const drawOrder = order ?? lightRank(front);
   return { beats: [
-    { ...beat, caption: say('lightDraws', name), hold: 1.6, live: (b, j, t, o) => { if (j >= k) { o[3] = 0; return; } run(b, j, 0, o); o[3] *= trace(order[j], t, 2.2); } },
+    { ...beat, caption: say('lightDraws', name), hold: 1.6, live: (b, j, t, o) => { if (j >= k) { o[3] = 0; return; } run(b, j, 0, o); o[3] *= trace(drawOrder[j], t, 2.2); } },
     { ...beat, caption: say('comesAlive', name) },
   ] };
 }
