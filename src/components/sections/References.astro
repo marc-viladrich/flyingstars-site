@@ -10,8 +10,8 @@ import { localeFromPath } from '../../i18n/routing.mjs';
 const locale = localeFromPath(Astro.url.pathname);
 // Alle Referenzen mit Filter (Marc, 31.10.2026, Runde 8): Anlass als sichtbare Pills, Jahr und Drohnenzahl als zwei
 // Dropdowns, alles in einer Leiste. Reihenfolge: zuerst die Shows mit Video (groß, zwei Spalten), danach alle anderen
-// chronologisch (drei Spalten). Shows mit Showfolge (alle 12) laden ihren kuratierten Hero-Teaser erst bei Interaktion
-// (Hover, Tastaturfokus oder Vorschau-Knopf); kein Autoplay beim Start.
+// chronologisch (drei Spalten). Auf Touch-Geräten startet die Vorschau der Karte in der Mitte.
+// Videos und Lichtbilder teilen sich Steuerung und Pausentaste.
 // Ohne JS: die volle Liste in derselben Reihenfolge, Filterleiste und Vorschau-Knöpfe bleiben verborgen.
 import { type CollectionEntry } from 'astro:content';
 import type { Section } from '../../content.config';
@@ -40,8 +40,7 @@ const selects = [
 const showPills = filters.includes('occasion') && occasions.length > 1;
 const data = (p: Project) => ({ 'data-anlass': occasionsOf(p).join(' '), 'data-jahr': String(yearOf(p)), 'data-drohnen': bandOf(p) ?? '' });
 const teaserControl = (p: Project) => {
-  const info = cardTeaser(p);
-  if (!info) return null;
+  if (!hasVideo(p) && !cardTeaser(p)) return null;
   const view = projectView(p);
   const cardTitle = view.data.showcase?.cardTitle ?? view.data.title;
   return teaserLabels(locale, cardTitle);

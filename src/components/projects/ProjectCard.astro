@@ -8,7 +8,7 @@ const { t, localHref } = forPath(Astro.url.pathname);
 // andere Referenzen eine Karte ohne Link (es gibt keine Einzelseite).
 import type { CollectionEntry } from 'astro:content';
 import { optimizedResponsiveImage } from '../../lib/media';
-import { hrefOf, dronesOf, yearOf, kickOf, cardTeaser, hasVideo } from './refs';
+import { hrefOf, dronesOf, yearOf, kickOf, cardTeaser, hasVideo, referencePhoto } from './refs';
 import { videoPath } from '../../lib/videos';
 interface Props { project: CollectionEntry<'projects'>; i?: number; level?: 'h2' | 'h3' | 'h4'; year?: boolean; autoplay?: boolean; priority?: boolean; sizes?: string; title?: string; kicker?: string; summary?: string; reelTeaser?: boolean }
 const { i = 0, level = 'h3', year = false, autoplay = false, priority = false, sizes = '(max-width: 45em) 92vw, (max-width: 68.75em) 46vw, 31vw', title: ownTitle, kicker: ownKicker, summary: ownSummary, reelTeaser = false } = Astro.props;
@@ -19,43 +19,28 @@ const loop = clip && hasVideo(project) ? videoPath(clip, 'preview') : undefined;
 const T = level;
 const href = hrefOf(project);
 const Card = href ? 'a' : 'article';
-const image = project.data.cover ? await optimizedResponsiveImage(project.data.cover.src, [400, 680, 960]) : undefined;
+const cover = reelTeaser ? referencePhoto(project) : project.data.cover;
+const image = !teaser && cover ? await optimizedResponsiveImage(cover.src, [400, 680, 960]) : undefined;
 const drones = dronesOf(project);
 const badge = [year && yearOf(project), drones && t('projectcard.valueDrones', { v0: drones })].filter(Boolean).join(' · ');
 ---
-<MediaCard variant="reference" class={`${!href ? 'static' : ''} ${loop ? 'has-loop' : ''} ${teaser ? 'has-teaser' : ''}`.trim()}  href={localHref(href)} title={ownTitle ?? project.data.showcase?.cardTitle ?? project.data.title} level={T} summary={ownSummary ?? (!project.data.showcase && !ownTitle ? project.data.summary : undefined)} kicker={ownKicker ?? kickOf(project)} badge={badge || undefined} badgeAttributes={drones?field({collection:"projectFacts",id:"configuration"},[project.id.replace(/^(en|nl)\//,''),"drones"],{mode:"panel"}):{}} i={i % 2} hasMedia dot={Boolean(image) && !loop && !teaser} curtain={!priority} loop={loop ? (autoplay ? 'auto' : 'hover') : undefined} data-loop-manual={reelTeaser && loop ? '' : undefined} data-reel-teaser={teaser?.src}>
-  <Fragment slot="media">{!image && <span class="ref-ph" aria-hidden="true">{project.data.client}</span>}{image && <img src={image.src} srcset={image.srcset} sizes={image.srcset ? sizes : undefined} width={image.width} height={image.height} alt={project.data.cover!.alt} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />}{teaser && <span class="rf-teaser-stage" aria-hidden="true"><canvas class="rf-teaser-cv" data-teaser-canvas></canvas><span class="rf-teaser-bar">{Array.from({ length: teaser.shots }, () => <span class="rf-teaser-seg" data-teaser-seg><i></i></span>)}</span></span>}{loop && <video class="loop" data-src={loop} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</Fragment>
+<MediaCard variant="reference" class={`${!href ? 'static' : ''} ${loop ? 'has-loop' : ''} ${teaser ? 'has-teaser' : ''}`.trim()}  href={localHref(href)} title={ownTitle ?? project.data.showcase?.cardTitle ?? project.data.title} level={T} summary={ownSummary ?? (!project.data.showcase && !ownTitle ? project.data.summary : undefined)} kicker={ownKicker ?? kickOf(project)} badge={badge || undefined} badgeAttributes={drones?field({collection:"projectFacts",id:"configuration"},[project.id.replace(/^(en|nl)\//,''),"drones"],{mode:"panel"}):{}} i={i % 2} hasMedia dot={Boolean(image) && !loop && !teaser} curtain={!priority} loop={loop ? (autoplay ? 'auto' : 'hover') : undefined} data-loop-manual={reelTeaser && loop ? '' : undefined} data-reel-teaser={teaser?.src} data-ref-photo={reelTeaser && image ? project.id.replace(/^(en|nl)\//,'') : undefined}>
+  <Fragment slot="media">
+    {teaser && <img class="rf-poster" src={`/media/referenzen/${teaser.slug}.svg`} alt="" width="800" height="450" loading="lazy" decoding="async" />}
+    {!image && !teaser && <span class="ref-ph" aria-hidden="true">{project.data.client}</span>}{image && <img src={image.src} srcset={image.srcset} sizes={image.srcset ? sizes : undefined} width={image.width} height={image.height} alt={cover!.alt} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />}{teaser && <span class="rf-teaser-stage" aria-hidden="true"><canvas class="rf-teaser-cv" data-teaser-canvas></canvas><span class="rf-teaser-bar">{Array.from({ length: teaser.shots }, () => <span class="rf-teaser-seg" data-teaser-seg><i></i></span>)}</span></span>}{loop && <video class="loop" data-src={loop} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</Fragment>
 </MediaCard>
 
 <script>
   import { createVideoController } from '../../scripts/video-controller';
-  import { getMotionPolicy } from '../../scripts/motion-policy';
-  import { REF_MEDIA_EVENT, teaserAutoAllowed } from '../../scripts/reference-teaser';
-  document.querySelectorAll<HTMLElement>('[data-loop-host]').forEach((host) => {
-    const manualOnly = host.hasAttribute('data-loop-manual');
-    const ambient = !manualOnly && host.dataset.loopHost === 'auto';
-    const controller = createVideoController(host.querySelector('video')!, {
+  // In der Referenzliste übernimmt der gemeinsame Controller Film und Formation.
+  document.querySelectorAll<HTMLElement>('[data-loop-host]:not([data-loop-manual])').forEach((host) => {
+    const ambient = host.dataset.loopHost === 'auto';
+    createVideoController(host.querySelector('video')!, {
       host,
-      trigger: manualOnly ? 'manual' : ambient ? 'ambient' : 'hover',
+      trigger: ambient ? 'ambient' : 'hover',
       visibilityThreshold: matchMedia('(hover: hover) and (pointer: fine)').matches ? 0.3 : 0.6,
       onState: (on) => { if (on || !ambient) host.classList.toggle('playing', on); },
       onError: () => host.classList.remove('playing'),
-    });
-    if (!manualOnly) return;
-    // Referenzen-Seite: kein Autoplay (auch nicht auf Touch) und immer nur eine aktive Animation gleichzeitig.
-    const start = () => {
-      if (!teaserAutoAllowed(getMotionPolicy())) return;
-      document.dispatchEvent(new CustomEvent(REF_MEDIA_EVENT, { detail: { owner: host } }));
-      controller.setChoice(true);
-    };
-    const stop = () => controller.setChoice(false);
-    host.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') start(); });
-    host.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(); });
-    host.addEventListener('focusin', () => { if (host.matches(':focus-visible, :has(:focus-visible)')) start(); });
-    host.addEventListener('focusout', (e) => { if (!host.contains(e.relatedTarget as Node | null)) stop(); });
-    host.addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); });
-    document.addEventListener(REF_MEDIA_EVENT, (e) => {
-      if ((e as CustomEvent<{ owner?: HTMLElement }>).detail?.owner !== host) stop();
     });
   });
 </script>

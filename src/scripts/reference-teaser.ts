@@ -1,15 +1,16 @@
 // Steuerung der kuratierten Hero-Highlight-Teaser auf der Referenzen-Seite.
 // Verträge:
-// - Kein Autoplay und keine Netzwerkanfragen beim Laden (weder Desktop noch Touch).
+// - Auf Touch-Geräten startet die mittlere sichtbare Karte nach kurzer Verweildauer.
 // - Immer höchstens eine laufende Animation auf der gesamten Seite (inkl. Koordination mit Video-Karten).
 // - Hover (mit kurzer Absichtsverzögerung), Tastaturfokus (:focus-visible + Escape) und Touch-/Klick-Knopf.
 // - Respektiert prefers-reduced-motion, html.motion-paused, Save-Data, Tab-Sichtbarkeit und Filter.
+import { createPlayback } from './video-controller.ts';
 import { getMotionPolicy, subscribeMotionPolicy, type MotionPolicy } from './motion-policy.ts';
 
 export const HOVER_INTENT_MS = 90;
 export const REF_MEDIA_EVENT = 'flyingstars:ref-media-active';
 
-export type TeaserMode = 'hover' | 'focus' | 'manual';
+export type TeaserMode = 'hover' | 'focus' | 'manual' | 'scroll';
 
 export function teaserAutoAllowed(policy: MotionPolicy): boolean {
   return policy.pageVisible && !policy.globalPaused && !policy.reduced && !policy.saveData;
@@ -37,7 +38,9 @@ interface InitOptions {
 interface CardEntry {
   item: HTMLElement;
   card: HTMLElement;
-  canvas: HTMLCanvasElement;
+  stage: Element;
+  canvas: HTMLCanvasElement | null;
+  video: HTMLVideoElement | null;
   button: HTMLButtonElement | null;
   segments: HTMLElement[];
   src: string;
@@ -53,21 +56,24 @@ export function initReferenceTeasers(
     hoverDelayMs = HOVER_INTENT_MS,
   }: InitOptions = {},
 ): () => void {
-  const cards = [...root.querySelectorAll<HTMLElement>('[data-reel-teaser]')];
+  const cards = [...root.querySelectorAll<HTMLElement>('[data-reel-teaser]'), ...root.querySelectorAll<HTMLElement>('[data-loop-manual]')];
   if (!cards.length) return () => {};
 
   const entries: CardEntry[] = [];
   for (const card of cards) {
-    const src = card.dataset.reelTeaser;
+    const video = card.querySelector<HTMLVideoElement>('video.loop');
+    const src = video?.dataset.src ?? card.dataset.reelTeaser;
     const canvas = card.querySelector<HTMLCanvasElement>('[data-teaser-canvas]');
-    if (!src || !canvas) continue;
+    if (!src || (!canvas && !video)) continue;
     const item = (card.closest('.ref-item') as HTMLElement | null) ?? card;
     const button = item.querySelector<HTMLButtonElement>('[data-teaser-toggle]');
     const segments = [...card.querySelectorAll<HTMLElement>('[data-teaser-seg]')];
     entries.push({
       item,
       card,
+      stage: card.querySelector('.img') ?? card,
       canvas,
+      video,
       button,
       segments,
       src,
@@ -84,7 +90,7 @@ export function initReferenceTeasers(
   let stopPlayback: (() => void) | null = null;
   let pendingAbort: AbortController | null = null;
   let generation = 0;
-  let visibilityObserver: IntersectionObserver | null = null;
+  const films = new Map<CardEntry, ReturnType<typeof createPlayback>>();
   let playerPromise: Promise<PlayerModule> | null = null;
   const cleanups: Array<() => void> = [];
 
@@ -111,38 +117,20 @@ export function initReferenceTeasers(
     }
   };
 
-  const unwatchVisibility = () => {
-    visibilityObserver?.disconnect();
-    visibilityObserver = null;
-  };
-
   const stopActive = () => {
     generation++;
     pendingAbort?.abort();
     pendingAbort = null;
-    stopPlayback?.();
+    const stop = stopPlayback;
     stopPlayback = null;
-    unwatchVisibility();
     if (active) {
-      active.card.classList.remove('is-teaser-loading', 'is-teaser-playing');
+      active.card.classList.remove('is-teaser-loading', 'is-teaser-playing', 'playing');
       active.item.classList.remove('is-teaser-active');
       syncButton(active, false);
       active = null;
       activeMode = null;
     }
-  };
-
-  const watchActiveVisibility = (entry: CardEntry) => {
-    unwatchVisibility();
-    if (typeof IntersectionObserver === 'undefined') return;
-    visibilityObserver = new IntersectionObserver(
-      (list) => {
-        const hit = list.at(-1);
-        if (hit && !hit.isIntersecting && active === entry) stopActive();
-      },
-      { threshold: 0.05 },
-    );
-    visibilityObserver.observe(entry.card);
+    stop?.();
   };
 
   const startEntry = (entry: CardEntry, mode: TeaserMode) => {
@@ -158,16 +146,38 @@ export function initReferenceTeasers(
     active = entry;
     activeMode = mode;
     const req = ++generation;
-    const controller = new AbortController();
-    pendingAbort = controller;
 
     entry.card.classList.add('is-teaser-loading');
     entry.item.classList.add('is-teaser-active');
     syncButton(entry, true);
-    watchActiveVisibility(entry);
+    paused.delete(entry);
 
     document.dispatchEvent(new CustomEvent(REF_MEDIA_EVENT, { detail: { owner: entry.card } }));
 
+    if (entry.video) {
+      let film = films.get(entry);
+      if (!film) {
+        film = createPlayback(entry.video, {
+          source: () => entry.src,
+          onError: () => {
+            films.get(entry)?.dispose();
+            films.delete(entry);
+          },
+          onState: (playing) => {
+            entry.card.classList.toggle('playing', playing);
+            if (playing) entry.card.classList.remove('is-teaser-loading');
+            else if (active === entry) { paused.add(entry); stopActive(); }
+          },
+        });
+        films.set(entry,film);
+      }
+      stopPlayback = () => film.update(false);
+      film.update(true);
+      return;
+    }
+    const controller = new AbortController();
+    pendingAbort = controller;
+    const canvas = entry.canvas!;
     playerPromise ??= loadPlayer().catch((err) => {
       playerPromise = null;
       throw err;
@@ -179,7 +189,7 @@ export function initReferenceTeasers(
         if (req !== generation || active !== entry || entry.item.hidden) return;
         pendingAbort = null;
         stopPlayback = mod.startTeaserPlayback({
-          canvas: entry.canvas,
+          canvas,
           teaser,
           segments: entry.segments,
           onFirstFrame: () => {
@@ -191,9 +201,83 @@ export function initReferenceTeasers(
       })
       .catch(() => {
         if (req !== generation || active !== entry) return;
+        paused.add(entry);
         stopActive();
       });
   };
+
+  // Nur sichtbare Bilder vermessen. Bei zwei vollständig sichtbaren Karten
+  // entscheidet die Nähe zur Viewportmitte mit etwas Spielraum beim Scrollen.
+  const touch = matchMedia('(hover: none), (pointer: coarse)');
+  const visible = new Set<CardEntry>();
+  const stages = new Map(entries.map(e => [e.stage, e]));
+  const paused = new Set<CardEntry>();
+  let queued: CardEntry | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let frame = 0;
+  const cancelStart = () => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    queued = null;
+  };
+  const pick = () => {
+    if (!touch.matches || !teaserAutoAllowed(policy) || (active && activeMode !== 'scroll')) return null;
+    const center = window.innerHeight / 2;
+    let best = null, distance = Infinity;
+    for (const entry of visible) {
+      if (entry.item.hidden) continue;
+      const rect = entry.stage.getBoundingClientRect();
+      const shown = Math.min(rect.bottom,window.innerHeight) - Math.max(rect.top,0);
+      if (!rect.height || shown < rect.height*(active === entry ? .55 : .75)) continue;
+      const delta = Math.abs((rect.top+rect.bottom)/2-center) - (active === entry ? 24 : 0);
+      if (delta < distance) { best = entry; distance = delta; }
+    }
+    return best && paused.has(best) ? null : best;
+  };
+  const selectVisible = () => {
+    frame = 0;
+    const next = pick();
+    if (active && activeMode === 'scroll' && active !== next) stopActive();
+    if (next === queued) return;
+    cancelStart();
+    if (!next || next === active) return;
+    queued = next;
+    // Beim schnellen Durchwischen keine Downloads für übersprungene Karten.
+    timer = setTimeout(() => {
+      timer = null;
+      queued = null;
+      if (pick() === next) startEntry(next, 'scroll');
+    }, hoverDelayMs);
+  };
+  const schedule = () => {
+    if (!frame && (touch.matches || activeMode === 'scroll') && typeof requestAnimationFrame === 'function')
+      frame = requestAnimationFrame(selectVisible);
+  };
+  const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(hits => {
+    for (const hit of hits) {
+      const entry = stages.get(hit.target);
+      if (!entry) continue;
+      if (hit.isIntersecting) visible.add(entry);
+      else {
+        visible.delete(entry);
+        paused.delete(entry);
+        if (active === entry) stopActive();
+      }
+    }
+    schedule();
+  }, { threshold: [0, .55, .75, 1] });
+  stages.forEach((_, stage) => observer?.observe(stage));
+  touch.addEventListener('change', schedule);
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule);
+  cleanups.push(() => {
+    observer?.disconnect();
+    touch.removeEventListener('change', schedule);
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', schedule);
+    cancelStart();
+    if (frame) cancelAnimationFrame(frame);
+  });
 
   const isKeyboardFocus = (el: Element | null) => {
     if (!el) return false;
@@ -250,6 +334,7 @@ export function initReferenceTeasers(
       event.stopPropagation();
       clearHoverTimer(entry);
       if (active === entry) {
+        paused.add(entry);
         if (entry.hovered) entry.suppressedWhileHovered = true;
         stopActive();
       } else {
@@ -275,6 +360,7 @@ export function initReferenceTeasers(
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && active) {
+      paused.add(active);
       if (active.hovered) active.suppressedWhileHovered = true;
       stopActive();
     }
@@ -289,11 +375,13 @@ export function initReferenceTeasers(
 
   const onFiltered = () => {
     if (active && active.item.hidden) stopActive();
+    schedule();
   };
   document.addEventListener('flyingstars:refs-filtered', onFiltered);
 
   const unsubscribePolicy = subscribeMotionPolicy((nextPolicy) => {
     policy = nextPolicy;
+    schedule();
     if (!active) return;
     if (!teaserManualAllowed(policy)) {
       stopActive();
@@ -305,6 +393,7 @@ export function initReferenceTeasers(
   return () => {
     stopActive();
     unsubscribePolicy();
+    films.forEach(film => film.dispose());
     document.removeEventListener('keydown', onKeyDown);
     document.removeEventListener(REF_MEDIA_EVENT, onOtherMedia);
     document.removeEventListener('flyingstars:refs-filtered', onFiltered);

@@ -1,6 +1,6 @@
+import { lightSize } from './show-light-size.mjs';
 // Schlanker Canvas-2D-Player für die kuratierten Referenzen-Hover-Teaser (FST1).
-// Wird erst beim ersten echten Nutzerkontakt (Hover, Tastaturfokus, Vorschau-Knopf) dynamisch
-// nachgeladen — null Bytes Download und null Dekodierarbeit beim initialen Seitenaufbau.
+// Erst beim Start einer sichtbaren Vorschau dynamisch nachgeladen.
 import { decodeTeaserFsb, sampleTeaserFrame } from './reference-teaser-format.mjs';
 
 const MAX_CACHED_TEASERS = 6;
@@ -151,8 +151,7 @@ export function startTeaserPlayback({
     const ox = cw * 0.5;
     const oy = ch * 0.5;
     const spacingPx = spacing * scale;
-    const dot = Math.max(1.1 * dpr, Math.min(3.1 * dpr, spacingPx * 0.18));
-    const halo = Math.max(dot * 1.6, Math.min(dot * 4.6 + 2.5 * dpr, spacingPx * 0.52));
+    const {dot, halo} = lightSize(cw, dpr, spacingPx, true);
     const R = Math.max(2, Math.round(halo));
     const dotRatio = dot / R;
 

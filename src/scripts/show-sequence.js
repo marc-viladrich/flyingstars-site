@@ -1,3 +1,4 @@
+import { lightSize } from './show-light-size.mjs';
 // Showfolge einer Fallstudie (CaseStudy.astro). Marc, 02.12.2026: die Show ist das Hauptinterface, oben im Kopf mit den
 // Motiven als Karten; darunter erzählt die Geschichte mit denselben Animationen statt Fotos (wie die Blog-Szenen).
 // Daten: je Szene ein Ausschnitt aus der echten Showdatei (public/media/projekte/<slug>/showfolge/<id>.fsb, Format 3 aus
@@ -418,8 +419,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     const spacing = Math.sqrt(((p1[0] - p0[0]) * (p1[1] - p0[1])) / Math.max(1, c.lit)) * (index.fitMotifs ? frameScale : s);
     // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
     // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
-    const dot = Math.max(1.1 * DPR, Math.min(3.4 * DPR, spacing * 0.17));
-    const target = { x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, s, dot, halo: Math.max(dot * 1.6, Math.min(dot * 5 + 3 * DPR, spacing * 0.5)), gain: c.gain * (profile.brightness ?? 1) };
+    const {dot, halo} = lightSize(room.w, DPR, spacing);
+    const target = { x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, s, dot, halo, gain: c.gain * (profile.brightness ?? 1) };
     targets.set(c, target);
     return target;
   };

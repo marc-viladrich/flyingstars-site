@@ -33,3 +33,13 @@ export const sortReferences = (list: Project[]) => list.sort((a, b) =>
   Number(hasVideo(b)) - Number(hasVideo(a))
   || (hasVideo(a) ? (a.data.showcase?.order ?? 999) - (b.data.showcase?.order ?? 999) : 0)
   || projectView(b).data.date.valueOf() - projectView(a).data.date.valueOf());
+
+/** Standbilder aus den lokalisierten Projektgalerien. Nur für die Videokarten auf /referenzen/. */
+const galleryShot = new Map<string,number>([
+  [videos.bokkenrijders, 0], [videos.nfl, 1], [videos.puma, 3], [videos.ford, 2],
+]);
+export function referencePhoto(p: Project) {
+  const show = p.data.showcase;
+  const index = show?.heroVideo && galleryShot.get(show.heroVideo);
+  return (typeof index === 'number' && show?.gallery[index]) || p.data.cover;
+}

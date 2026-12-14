@@ -8,6 +8,8 @@ import { parse as parseYaml } from 'yaml';
 import { cuts } from '../content/show-reels.mjs';
 import { TEASER_SHOTS, TEASER_SLUGS, referenceTeaserOf, teaserLabels } from '../content/reference-teasers.mjs';
 import { decodeTeaserFsb, encodeTeaserFsb, sampleTeaserFrame } from './reference-teaser-format.mjs';
+import { referencePoster } from '../lib/reference-poster.mjs';
+import { lightSize } from './show-light-size.mjs';
 import { PAYLOAD_BUDGETS } from '../../tools/referenzen-teaser/generate.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -186,6 +188,7 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
       const walk = (n) => {
         for (const c of n.children) {
           if (
+            (sel === '[data-loop-manual]' && c.dataset.loopManual !== undefined) ||
             (sel === '[data-reel-teaser]' && c.dataset.reelTeaser) ||
             (sel === '[data-teaser-seg]' && c.dataset.teaserSeg !== undefined)
           ) out.push(c);
@@ -199,6 +202,7 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
       const walk = (n) => {
         for (const c of n.children) {
           if (
+            (sel === 'video.loop' && c.tagName === 'VIDEO') ||
             (sel === '[data-teaser-canvas]' && c.tagName === 'CANVAS') ||
             (sel === '[data-teaser-toggle]' && c.tagName === 'BUTTON') ||
             (sel === '[data-teaser-label]' && c.dataset.teaserLabel !== undefined)
@@ -213,7 +217,7 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
   }
 
   const saved = Object.fromEntries(
-    ['document', 'navigator', 'matchMedia', 'MutationObserver', 'IntersectionObserver', 'window'].map((k) => [
+    ['document', 'navigator', 'matchMedia', 'MutationObserver', 'IntersectionObserver', 'window', 'requestAnimationFrame', 'cancelAnimationFrame'].map((k) => [
       k,
       Object.getOwnPropertyDescriptor(globalThis, k),
     ]),
@@ -222,6 +226,7 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
   const doc = new EventTarget();
   doc.hidden = false;
   doc.documentElement = { classList: new MockClassList(), dataset: {} };
+  const touch = Object.assign(new EventTarget(),{matches:false});
   const mqReduced = new EventTarget();
   mqReduced.matches = false;
   const conn = new EventTarget();
@@ -231,9 +236,11 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
 
   Object.defineProperties(globalThis, {
     document: { configurable: true, value: doc },
-    window: { configurable: true, value: {} },
+    window: { configurable: true, value: Object.assign(new EventTarget(), {innerHeight:800}) },
+    requestAnimationFrame: { configurable:true,value:cb=>setTimeout(cb,0) },
+    cancelAnimationFrame: { configurable:true,value:clearTimeout },
     navigator: { configurable: true, value: { connection: conn } },
-    matchMedia: { configurable: true, value: () => mqReduced },
+    matchMedia: { configurable: true, value: query => query.includes("hover") ? touch : mqReduced },
     MutationObserver: {
       configurable: true,
       value: class {
@@ -273,6 +280,16 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
     };
     const a = mkCard('bokkenrijders');
     const b = mkCard('nfl');
+    const movie = mkCard('puma');
+    delete movie.card.dataset.reelTeaser;
+    movie.card.dataset.loopManual = '';
+    const video = movie.card.append(new MockElement('VIDEO'));
+    video.dataset.src = '/video.mp4';
+    video.plays = 0;
+    video.play = async () => {video.plays++;video.paused=false;};
+    video.pause = () => {video.paused=true;};
+    video.removeAttribute = () => {};
+    video.load = () => {};
 
     let playerLoads = 0;
     const fetched = [];
@@ -382,6 +399,59 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
     doc.dispatchEvent(new Event('flyingstars:refs-filtered'));
     assert.equal(b.card.classList.contains('is-teaser-playing'), false);
 
+    // Auch beim Scrollen teilen sich Video und Canvas den aktiven Platz.
+    b.item.hidden = false;
+    mqReduced.matches = false;
+    touch.matches = true;
+    mqReduced.dispatchEvent(new Event('change'));
+    const scroll = async () => {
+      window.dispatchEvent(new Event('scroll'));
+      await flush();
+      await flush();
+    };
+    const position = (entry, top) => {
+      entry.card.getBoundingClientRect = () => ({ top, bottom: top+200, height:200 });
+    };
+    position(movie,300);
+    position(a,570);
+    ioCallbacks[0]([movie,a].map(({card}) => ({target:card,isIntersecting:true})));
+    await scroll();
+    assert.equal(video.plays,1);
+    assert.ok(movie.card.classList.contains('playing'));
+    assert.equal(movie.btn.getAttribute('aria-pressed'),'true');
+    position(movie,40);
+    position(a,305);
+    await scroll();
+    assert.ok(!movie.card.classList.contains('playing'));
+    assert.ok(video.paused);
+    assert.ok(a.card.classList.contains('is-teaser-playing'));
+    a.btn.dispatchEvent(new Event('click'));
+    await scroll();
+    assert.equal(a.btn.getAttribute('aria-pressed'),'false','explicit pause survives scrolling');
+    ioCallbacks[0]([{target:a.card,isIntersecting:false}]);
+    conn.saveData = true;
+    conn.dispatchEvent(new Event('change'));
+    await scroll();
+    assert.equal(video.plays,1,'no autoplay while saving data');
+    movie.btn.dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(video.plays,2);
+    doc.hidden = true;
+    doc.dispatchEvent(new Event('visibilitychange'));
+    assert.ok(video.paused);
+    assert.equal(movie.btn.getAttribute('aria-pressed'),'false');
+    doc.hidden = false;
+    conn.saveData = false;
+    position(movie,680);
+    doc.dispatchEvent(new Event('visibilitychange'));
+    await scroll();
+    assert.equal(video.plays,2,'60% visible is not enough to start');
+    position(movie,300);
+    await scroll();
+    assert.equal(video.plays,3);
+    movie.item.hidden = true;
+    doc.dispatchEvent(new Event('flyingstars:refs-filtered'));
+    assert.ok(video.paused);
     dispose();
   } finally {
     for (const [k, d] of Object.entries(saved)) {
@@ -391,12 +461,13 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
   }
 });
 
-test('Referenzen-Markup: kein Autoplay, Vorschau-Schalter als Geschwister außerhalb von <a>', () => {
+test('Referenzen-Markup: gemeinsamer Player, Vorschau-Schalter als Geschwister außerhalb von <a>', () => {
   const refs = readFileSync(new URL('src/components/sections/References.astro', ROOT), 'utf8');
   const card = readFileSync(new URL('src/components/projects/ProjectCard.astro', ROOT), 'utf8');
   assert.doesNotMatch(refs, /autoplay=\{/, 'Referenzen-Seite darf kein Autoplay übergeben');
   const media = readFileSync(new URL('src/components/projects/refs.ts', ROOT), 'utf8');
   assert.match(media, /cardTeaser = .*hasVideo\(p\) \? null : referenceTeaserOf/);
+  assert.match(card, /rf-poster/);
   assert.match(refs, /cardTeaser\(p\)/);
   assert.match(card, /reelTeaser \? cardTeaser\(project\)/);
   assert.match(card, /clip && hasVideo\(project\) \? videoPath/);
@@ -406,4 +477,27 @@ test('Referenzen-Markup: kein Autoplay, Vorschau-Schalter als Geschwister außer
   assert.doesNotMatch(card, /<!--/);
   assert.match(card, /data-reel-teaser=\{teaser\?\.src\}/);
   assert.match(card, /data-loop-manual=\{reelTeaser && loop \? '' : undefined\}/);
+});
+
+test('Standbilder sind eigenständige, kompakte Lichtbilder aus den Showdaten', async () => {
+  for (const slug of TEASER_SLUGS) {
+    const svg = await referencePoster(slug);
+    assert.doesNotMatch(svg, /NaN|Infinity|<image|<script/);
+    assert.ok(svg.length < 12500,slug);
+    assert.ok((svg.match(/h0/g) ?? []).length > 70,slug);
+  }
+});
+
+test('Frühlingsfest: im FS-Schriftzug bleibt auf dem Handy Platz zwischen den Lichtern', () => {
+  const show = decodeTeaserFsb(readFileSync(new URL('fruehlingsfest-essen/showfolge/teaser.fsb',PROJEKTE)));
+  const logo = show.shots.at(-1);
+  for (const dpr of [1,1.5,2]) for (const width of [300,350,390]) {
+    const spacing = logo.spacing * width * 9/16 * dpr;
+    for (const card of [false,true]) {
+      const {dot,halo} = lightSize(width*dpr,dpr,spacing,card);
+      assert.ok(dot/dpr < 1.6 && halo/dpr < 5.6);
+      assert.ok(dot/dpr >= .7 && halo > dot);
+    }
+  }
+  assert.equal(lightSize(720,1,16,true).dot,16*.18);
 });
