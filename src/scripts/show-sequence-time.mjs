@@ -77,3 +77,50 @@ export function pacedRate(t, natural, holds, segments, userSpeed, caps = PACE_CA
   const base = hold ? ((hold[1] - hold[0]) / hold[2]) * userSpeed : natural;
   return Math.max(base, paceFloor(segments, t, caps) * userSpeed);
 }
+
+/**
+ * Advances paced clip time across dt without discarding the remaining frame fraction at a stand boundary.
+ * Preserves stand duration (no fast overshoot into a stand) while preventing single-frame hitches.
+ */
+export function advancePacedStep(segments, tau, dt, rate, rateAt, rateTau = 0.12) {
+  if (!(dt > 0)) return { tau, rate };
+  const target = rateAt(tau);
+  let nextRate = target < rate && standAt(segments, tau)
+    ? target
+    : rate + (target - rate) * (1 - Math.exp(-dt / rateTau));
+  const rawNext = tau + dt * nextRate;
+  const s0 = stopAtStand(segments, tau, rawNext);
+  if (s0 < rawNext && nextRate > 0) {
+    const used = (s0 - tau) / nextRate;
+    const rem = Math.max(0, dt - used);
+    const standTarget = rateAt(s0);
+    nextRate = standTarget < nextRate
+      ? standTarget
+      : nextRate + (standTarget - nextRate) * (1 - Math.exp(-rem / rateTau));
+    const stand = standAt(segments, s0);
+    const limit = stand ? stand[1] : rawNext;
+    return { tau: Math.min(limit, s0 + rem * nextRate), rate: nextRate };
+  }
+  return { tau: rawNext, rate: nextRate };
+}
+
+/**
+ * Smooths raw rAF timestamp deltas for long sequence playback: exact 1.0x pace on steady refresh
+ * rates (30/60/90/120 Hz), damps alternating rAF jitter, and cushions single-frame stalls.
+ */
+export function createFrameStep({ maxDt = 0.05, firstMaxDt = 1 / 30, alpha = 0.25 } = {}) {
+  let last = 0, smooth = 0;
+  return {
+    next(now) {
+      if (!last) { last = now; return 0; }
+      const raw = (now - last) / 1000;
+      last = now;
+      if (!(raw > 0)) return 0;
+      const clamped = Math.min(maxDt, raw);
+      if (!smooth) { smooth = Math.min(firstMaxDt, clamped); return smooth; }
+      smooth += (clamped - smooth) * alpha;
+      return smooth;
+    },
+    reset() { last = 0; smooth = 0; },
+  };
+}

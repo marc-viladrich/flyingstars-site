@@ -12,12 +12,13 @@
 // Tempo je Show und Szene (index.speed, scene.speed), Wolken- und Dunkelphasen schneller (index.gapSpeed, scene.gaps).
 // Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
+import { createCameraTravel, mixTracks, resetAfterDip, sharedFrames } from './show-sequence-transition.mjs';
 import { createSweep } from './show-reel-sweep.mjs';
 import { teaserDirection, moveCamera, highlightReel, reelScenes } from './show-sequence-direction.mjs';
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
-import { PACE_CAPS, advanceSceneTime, firstStandStart, lastStandEnd, lightAt, pacedRate, standAt, stopAtStand } from './show-sequence-time.mjs';
+import { PACE_CAPS, advancePacedStep, advanceSceneTime, createFrameStep, firstStandStart, lastStandEnd, lightAt, pacedRate } from './show-sequence-time.mjs';
 
 const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -58,11 +59,11 @@ function combinedSprite(r, g, b, dotRatio) {
 
 const VERT_SRC = `
 precision mediump float;
-attribute vec2 a_pos;
+attribute highp vec2 a_pos;
 attribute vec4 a_col;
-uniform vec2 u_res;
-uniform vec2 u_origin;
-uniform float u_scale;
+uniform highp vec2 u_res;
+uniform highp vec2 u_origin;
+uniform highp float u_scale;
 uniform float u_gain;
 uniform float u_pointSize;
 varying vec3 v_rgb;
@@ -75,8 +76,8 @@ void main() {
     v_alpha = 0.0;
     return;
   }
-  vec2 px = vec2(u_origin.x + a_pos.x * u_scale, u_origin.y - a_pos.y * u_scale);
-  vec2 ndc = vec2((px.x / u_res.x) * 2.0 - 1.0, 1.0 - (px.y / u_res.y) * 2.0);
+  highp vec2 px = vec2(u_origin.x + a_pos.x * u_scale, u_origin.y - a_pos.y * u_scale);
+  highp vec2 ndc = vec2((px.x / u_res.x) * 2.0 - 1.0, 1.0 - (px.y / u_res.y) * 2.0);
   gl_Position = vec4(ndc, 0.0, 1.0);
   gl_PointSize = u_pointSize;
   v_rgb = clamp(floor(a_col.rgb * u_gain), 0.0, 255.0) / 255.0;
@@ -187,8 +188,8 @@ function createWebGLRenderer(canvas, trackCount) {
       if (lost || !cw || !ch) return;
       gl.viewport(0, 0, cw, ch);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      const R = Math.max(2, Math.round(halo));
-      const pointSize = Math.min(maxPointSize, Math.ceil(Math.max(R, dot + 1) * 2) + 2);
+      const R = Math.max(2, halo);
+      const pointSize = Math.min(maxPointSize, Math.ceil(Math.max(R, dot + 1)) * 2 + 2);
       gl.uniform2f(locs.res, cw, ch);
       gl.uniform2f(locs.origin, ox, oy);
       gl.uniform1f(locs.scale, s);
@@ -354,7 +355,9 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     for (let o = 0; o < M.length; o += 6) { for (let d = 0; d < 5; d++) M[o + d] = src[o + d]; M[o + 5] = src[o + 5] * k; }
   };
   // Überblendung: beide leuchten → Weg und Farbe gleiten; nur eine Seite → an Ort und Stelle ein- oder ausblenden
+  const blendPaths = new Uint8Array(T);
   const mix = (w) => {
+    if (paced) return mixTracks(A, B, M, lit, blendPaths, xf, w);
     for (let o = 0; o < M.length; o += 6) {
       const a0 = A[o + 5], a1 = B[o + 5];
       if (a0 > 0.01 && a1 > 0.01) {
@@ -381,7 +384,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const clipAt = (i) => ready.get(scenes[i].id);
 
   let DPR = 1, room = { x: 0, y: 0, w: 1, h: 1 };
-  let targets = new WeakMap();
+  let targets = new WeakMap(), groups;
   const resize = () => {
     const cap = renderer.webgl ? (index.dprLimit ?? 2) : Math.min(index.dprLimit ?? 1.5, 1.5);
     const previousDpr = DPR;
@@ -390,7 +393,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     const q = roomOf(r), next = { x: q.x * DPR, y: q.y * DPR, w: Math.max(40, q.w) * DPR, h: Math.max(40, q.h) * DPR };
-    if (next.w !== room.w || next.h !== room.h || previousDpr !== DPR) targets = new WeakMap();
+    if (!groups || next.w !== room.w || next.h !== room.h || previousDpr !== DPR) {
+      targets = new WeakMap();
+      groups = paced && !reel && index.fitMotifs ? sharedFrames(scenes, joined, next.w / next.h) : new Map();
+    }
     room = next;
   };
   // Kamera: Rahmen des Motivs (box), Punktgröße aus dem Rasterabstand, Verstärkung des Ausschnitts
@@ -402,13 +408,13 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     const cached = targets.get(c);
     if (cached) return cached;
     const shot = direction?.boxes.get(c.id);
-    const [lo, hi] = shot ?? cameraById.get(c.id)?.box ?? FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
+    const [lo, hi] = shot ?? groups.get(c.id) ?? cameraById.get(c.id)?.box ?? FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
     const zoom = shot ? 1 : cameraById.get(c.id)?.zoom ?? 1;
     const [frameWidth, frameHeight] = index.cameraSize ?? [w, h];
     const frameScale = Math.min((room.w * 0.9) / frameWidth, (room.h * 0.92) / frameHeight);
     const s = zoom * (index.fitMotifs ? Math.min((room.w * 0.9) / w, (room.h * 0.92) / h) : frameScale);
     // Statia: Der engere Bildausschnitt vergrößert die Formation. Punktgröße und Halo folgen weiter dem alten Rahmen.
-    const [p0, p1] = shot ? cameraById.get(c.id)?.box ?? c.box : [lo, hi];
+    const [p0, p1] = shot || groups.has(c.id) ? cameraById.get(c.id)?.box ?? c.box : [lo, hi];
     const spacing = Math.sqrt(((p1[0] - p0[0]) * (p1[1] - p0[1])) / Math.max(1, c.lit)) * (index.fitMotifs ? frameScale : s);
     // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
     // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
@@ -418,15 +424,14 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     return target;
   };
   let view = null, aim = null;
-  const cameraChannels = ['x', 'y', 'dot', 'halo', 'gain'];
+  const travel = createCameraTravel();
+  const cameraChannels = paced ? ['dot', 'halo', 'gain'] : ['x', 'y', 'dot', 'halo', 'gain'];
   const glide = (dt) => {
-    if (!view) { view = { ...aim }; return; }
+    if (!view) { travel(null, aim, 0, DPR); view = { ...aim }; return; }
     const k = 1 - Math.exp(-dt / CAM);
     for (const key of cameraChannels) view[key] += (aim[key] - view[key]) * k;
-    if (direction) {
-      // Der Schnitt bestimmt das Ende der Fahrt. Nur Licht und Punktgröße laufen sanft nach.
-      view.x = aim.x; view.y = aim.y; view.s = aim.s;
-    } else view.s *= (aim.s / view.s) ** k;
+    if (paced) travel(view, aim, dt, DPR);
+    else view.s *= (aim.s / view.s) ** k;
   };
 
   const filterLights = (elapsed) => {
@@ -472,7 +477,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (snapshot) A.set(lit);
     const separateFrame = Boolean(scenes[to].ownFrame || scenes[cur].ownFrame);
     const flash = Boolean(scenes[to].flash);
-    xf = { to, camera: direction && view ? { ...view } : null, tauB: 0, u: 0, held: snapshot, dip: separateFrame || index.dip || flash, separateFrame, flash };
+    xf = { to, camera: paced && view ? { ...view } : null, tauB: 0, u: 0, held: snapshot, dip: separateFrame || index.dip || flash, separateFrame, flash };
     enter(to);
   };
   const nextOf = (i) => (advance ? (i + 1) % N : i + 1 > range[1] ? range[0] : i + 1);
@@ -505,24 +510,31 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       xf.u += dt / XFT;
       xf.tauB = quietStill(xf.to) ? clockForStill(xf.to, cb) : Math.min(cb.duration, advanceTime(xf.to, xf.tauB, dt, rateOf(xf.to, xf.tauB)));
       // Die Standzeit der neuen Szene beginnt erst nach der Überblendung (sonst verging sie bei kurzem Vorlauf darunter)
-      if (paced && !quietStill(xf.to)) xf.tauB = Math.min(xf.tauB, firstStandStart(paceOf(xf.to)));
+      if (paced && !quietStill(xf.to)) {
+        const limit = firstStandStart(paceOf(xf.to));
+        if (Number.isFinite(limit)) xf.tauB = Math.min(xf.tauB, limit * Math.min(xf.u, 1));
+      }
       // Bei einem Schnitt aus Schwarz muss auch bei 2× der erste
       // Lichtimpuls sichtbar bleiben, bis die neue Bühne an der Reihe ist.
       if (xf.flash && xf.u < 0.5) xf.tauB = Math.min(xf.tauB, scenes[xf.to].gaps?.[0]?.[1] ?? 0);
       sample(cb, xf.tauB, B);
       if (xf.dip) {
         mixDip(Math.min(1, xf.u), xf.flash);
-        if (xf.u >= 0.5) {
-          aim = targetOf(cb);
-          if ((xf.separateFrame || xf.flash || stillFades.has(scenes[xf.to].id)) && !xf.snapped) { xf.snapped = true; view = null; glide(0); }
+        if (xf.u >= 0.5 && !xf.switched) {
+          xf.switched = true;
+          // Den Lichtnachlauf der alten Spuren nicht an die neue Position kopieren.
+          resetAfterDip(lit, M, lastA);
+          if (!paced) {
+            aim = targetOf(cb);
+            if (xf.separateFrame || xf.flash || stillFades.has(scenes[xf.to].id)) { view = null; glide(0); }
+          }
         }
-      }
-      else {
+      } else {
         mix(smooth(xf.u)); aim = targetOf(cb);
-        if (xf.camera) {
-          aim = { ...aim };
-          moveCamera(aim, xf.camera, targetOf(cb), xf.u);
-        }
+      }
+      if (xf.camera) {
+        aim = { ...targetOf(cb), direct: true };
+        moveCamera(aim, xf.camera, targetOf(cb), xf.flash ? xf.u * 2 : xf.u);
       }
       soften(xf.to, dt);
       if (xf.u >= 1) { cur = xf.to; tau = xf.tauB; rate = rateOf(cur, tau); xf = null; }
@@ -530,10 +542,15 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     }
     if (quietStill(cur)) return;
     // In die Standzeit ohne Nachlauf: das geglättete Tempo hätte sie sonst mit dem schnelleren Anflug angeschnitten
-    // (die Drohnen stehen dort schon, ein Tempowechsel ist nicht zu sehen)
-    const target = rateOf(cur, tau);
-    rate = paced && target < rate && standAt(paceOf(cur), tau) ? target : rate + (target - rate) * (1 - Math.exp(-dt / RATE_T));
-    tau = paced ? stopAtStand(paceOf(cur), tau, advanceTime(cur, tau, dt, rate)) : advanceTime(cur, tau, dt, rate);
+    // (die Drohnen stehen dort schon, ein Tempowechsel ist nicht zu sehen). Beim Überqueren von stand[0] wird
+    // der Rest von dt in die Standzeit übernommen, statt ein Einzelbild einzufrieren.
+    if (paced) {
+      ({ tau, rate } = advancePacedStep(paceOf(cur), tau, dt, rate, (t) => rateOf(cur, t), RATE_T));
+    } else {
+      const target = rateOf(cur, tau);
+      rate += (target - rate) * (1 - Math.exp(-dt / RATE_T));
+      tau = advanceTime(cur, tau, dt, rate);
+    }
     const n = nextOf(cur);
     const linked = joined(cur, n);
     // Beim Start bekommt die erste Datei die Verbindung allein. Danach bleibt Vorlauf für den nächsten Übergang.
@@ -545,14 +562,14 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       if (tau >= c.duration) {
         const cn = clipAt(n);
         if (cn) {
-          let carry = tau - c.duration;
-          if (direction) {
-            // Der Rest ist Echtzeit. Das schnelle Ende einer Wolke darf den nächsten Aufbau nicht verschlucken.
-            const nextRate = rateOf(n, 0);
-            carry *= nextRate / rate;
-            rate = nextRate;
+          const carry = tau - c.duration;
+          if (paced) {
+            const carryDt = rate > 0 ? carry / rate : 0;
+            rate = rateOf(n, 0);
+            ({ tau, rate } = advancePacedStep(paceOf(n), 0, carryDt, rate, (t) => rateOf(n, t), RATE_T));
+          } else {
+            tau = carry;
           }
-          tau = paced ? stopAtStand(paceOf(n), -1, carry) : carry;
           cur = n; enter(n); sample(cn, tau, M); soften(n, dt); aim = targetOf(cn); progress(); return;
         }
         tau = c.duration;
@@ -562,17 +579,12 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     // Im Dunkel bzw. in der Wolke vor dem direkt anschließenden Motiv rahmt die Kamera schon dieses (Runde 5, Marc: der
     // Bokkenrijders-Schriftzug kam „von oben reingeschwebt“, weil die Kamera erst mit dem Aufleuchten nachzog; in der
     // Show stehen die Drohnen schon dunkel bereit, dann blitzt der Schriftzug auf)
-    const lead = linked && clipAt(n) && (scenes[cur].gaps ?? []).some(([a, b]) => b >= c.duration - 0.05 && tau >= a);
+    const tail = paceOf(cur).at(-1);
+    const lead = linked && clipAt(n) && (paced
+      ? tail?.kind === 'dark' && tau >= tail.a
+      : (scenes[cur].gaps ?? []).some(([a, b]) => b >= c.duration - 0.05 && tau >= a));
     sample(c, tau, M); soften(cur, dt);
-    aim = targetOf(!direction && lead ? clipAt(n) : c);
-    if (direction && linked && clipAt(n)) {
-      // Nur während der letzten Wolke umrahmen, nie während einer Pause innerhalb der Handlung.
-      const tail = paceOf(cur).at(-1);
-      if (tail?.kind === 'dark' && tau >= tail.a) {
-        aim = { ...aim };
-        moveCamera(aim, targetOf(c), targetOf(clipAt(n)), (tau - tail.a) / (tail.b - tail.a));
-      }
-    }
+    aim = targetOf(lead ? clipAt(n) : c);
     progress();
   };
 
@@ -602,20 +614,23 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     run();
   };
 
+  const frameStep = reel ? null : createFrameStep();
   const held = () => !active || reduce() || paused || (!xf && quietStill(cur)) || !visible || document.hidden || document.documentElement.classList.contains('motion-paused');
   const loop = (now) => {
-    if (held()) { running = false; return; }
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    if (held()) { running = false; frameStep?.reset(); return; }
+    const dt = frameStep ? frameStep.next(now) : (last ? Math.min(0.05, (now - last) / 1000) : 0);
+    last = now;
     step(dt); if (aim) glide(dt); filterLights(dt); draw();
     run();
   };
   function run() {
     if (!view || held()) {
       running = false;
+      frameStep?.reset();
       frames.cancel(loop);
       return;
     }
-    if (!running) { running = true; last = 0; }
+    if (!running) { running = true; last = 0; frameStep?.reset(); }
     frames.request(loop);
   }
 

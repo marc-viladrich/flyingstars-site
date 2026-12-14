@@ -8,6 +8,89 @@
 
 import { decodeFsb } from './show-data-fsb.js';
 
+// Box-constrained cubic smoothing spline (min 0.5 ||D2 x||^2 s.t. |x - r| <= bound, endpoints pinned).
+// Removes the integer quantization staircase from FSB v2 pAff channels without lagging or slowing real motion.
+function smoothAffineChannels(rawChannels, bounds, rho = 0.02, iters = 40) {
+  const n = rawChannels[0].length;
+  if (n <= 2) return rawChannels.map((c) => Float64Array.from(c));
+  const m = n - 2;
+  const a0 = new Float64Array(m), a1 = new Float64Array(m), a2 = new Float64Array(m);
+  for (let k = 1; k <= n - 2; k++) {
+    const idxs = [k - 1, k, k + 1], coef = [1, -2, 1];
+    for (let p = 0; p < 3; p++) {
+      const ip = idxs[p];
+      if (ip === 0 || ip === n - 1) continue;
+      const jp = ip - 1;
+      for (let q = 0; q < 3; q++) {
+        const iq = idxs[q];
+        if (iq === 0 || iq === n - 1) continue;
+        const jq = iq - 1, c = coef[p] * coef[q];
+        if (jq === jp) a0[jp] += c;
+        else if (jq === jp + 1) a1[jp] += c;
+        else if (jq === jp + 2) a2[jp] += c;
+      }
+    }
+  }
+  for (let j = 0; j < m; j++) a0[j] += rho;
+  const d = new Float64Array(m), l1 = new Float64Array(m), l2 = new Float64Array(m);
+  for (let j = 0; j < m; j++) {
+    let s = a0[j];
+    if (j >= 1) s -= l1[j - 1] * l1[j - 1];
+    if (j >= 2) s -= l2[j - 2] * l2[j - 2];
+    const dj = Math.sqrt(s);
+    d[j] = dj;
+    if (j + 1 < m) {
+      let s1 = a1[j];
+      if (j >= 1) s1 -= l2[j - 1] * l1[j - 1];
+      l1[j] = s1 / dj;
+    }
+    if (j + 2 < m) l2[j] = a2[j] / dj;
+  }
+  const bc = new Float64Array(m), z = new Float64Array(m), u = new Float64Array(m);
+  const y = new Float64Array(m), x = new Float64Array(m);
+  return rawChannels.map((raw, chIdx) => {
+    const bound = bounds[chIdx];
+    const out = new Float64Array(n);
+    out[0] = raw[0];
+    out[n - 1] = raw[n - 1];
+    let constant = true;
+    for (let i = 1; i < n; i++) if (raw[i] !== raw[0]) { constant = false; break; }
+    if (constant || bound <= 0) { out.set(raw); return out; }
+    bc.fill(0);
+    bc[0] += 2 * raw[0];
+    if (m > 1) bc[1] -= raw[0];
+    bc[m - 1] += 2 * raw[n - 1];
+    if (m > 1) bc[m - 2] -= raw[n - 1];
+    u.fill(0);
+    for (let j = 0; j < m; j++) z[j] = raw[j + 1];
+    for (let it = 0; it < iters; it++) {
+      for (let j = 0; j < m; j++) {
+        let s = bc[j] + rho * (z[j] - u[j]);
+        if (j >= 1) s -= l1[j - 1] * y[j - 1];
+        if (j >= 2) s -= l2[j - 2] * y[j - 2];
+        y[j] = s / d[j];
+      }
+      for (let j = m - 1; j >= 0; j--) {
+        let s = y[j];
+        if (j + 1 < m) s -= l1[j] * x[j + 1];
+        if (j + 2 < m) s -= l2[j] * x[j + 2];
+        x[j] = s / d[j];
+      }
+      for (let j = 0; j < m; j++) {
+        const xr = 1.6 * x[j] - 0.6 * z[j];
+        const v = xr + u[j];
+        const r = raw[j + 1];
+        const lo = r - bound, hi = r + bound;
+        const zn = v < lo ? lo : v > hi ? hi : v;
+        u[j] = v - zn;
+        z[j] = zn;
+      }
+    }
+    for (let j = 0; j < m; j++) out[j + 1] = z[j];
+    return out;
+  });
+}
+
 function unpackFsbV2(d) {
   const { tracks: K, FP, FC, posFps, colFps, duration, q, pq, pStep, colDiv, cF, cMode, pAff, lit, vLut, pal } = d;
   const invQ = 1 / q;
@@ -125,6 +208,8 @@ function unpackFsbV2(d) {
   }
 
   // Optional global 2D affine motion compensation: pos[f, k] += A[f] * [x0, y0, 1]
+  // Dequantize the integer-rounded affine channels within their rounding tube so the whole
+  // formation never exhibits coherent staircase jitter (especially at timelapse speeds).
   if (pAff) {
     const { pos0, aff } = d;
     const x0Arr = new Float32Array(K);
@@ -133,15 +218,20 @@ function unpackFsbV2(d) {
       x0Arr[k] = pos0[2 * k] * invQ;
       y0Arr[k] = pos0[2 * k + 1] * invQ;
     }
-    let a00 = 0, a01 = 0, a10 = 0, a11 = 0, a20 = 0, a21 = 0;
+    const rawChannels = Array.from({ length: 6 }, () => new Float64Array(FP));
+    const acc = new Float64Array(6);
     for (let f = 0; f < FP; f++) {
       const ao = 6 * f;
-      a00 += aff[ao]; a01 += aff[ao + 1];
-      a10 += aff[ao + 2]; a11 += aff[ao + 3];
-      a20 += aff[ao + 4]; a21 += aff[ao + 5];
-      const m00 = a00 * 1e-4, m01 = a01 * 1e-4;
-      const m10 = a10 * 1e-4, m11 = a11 * 1e-4;
-      const t0 = a20 * invQ, t1 = a21 * invQ;
+      for (let m = 0; m < 6; m++) {
+        acc[m] += aff[ao + m];
+        rawChannels[m][f] = acc[m];
+      }
+    }
+    const sm = smoothAffineChannels(rawChannels, [2.0, 2.0, 2.0, 2.0, 0.55, 0.55]);
+    for (let f = 0; f < FP; f++) {
+      const m00 = sm[0][f] * 1e-4, m01 = sm[1][f] * 1e-4;
+      const m10 = sm[2][f] * 1e-4, m11 = sm[3][f] * 1e-4;
+      const t0 = sm[4][f] * invQ, t1 = sm[5][f] * invQ;
       const base = f * S;
       for (let k = 0, o = base; k < K; k++, o += 3) {
         const bx = x0Arr[k];
