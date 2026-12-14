@@ -1584,11 +1584,6 @@
     "en": "…and breathes fireworks",
     "nl": "…en spuwt vuurwerk"
   },
-  "festival.andTakesALapOfHonour": {
-    "de": "…und dreht eine Ehrenrunde über der Karte",
-    "en": "…and takes a lap of honour over the map",
-    "nl": "…en maakt een ererondje boven de kaart"
-  },
   "festival.itCirclesOnce": {
     "de": "er dreht eine Runde",
     "en": "it circles once",
@@ -5000,9 +4995,9 @@
     "nl": "Een bericht komt aan en wordt een scanbare QR-code"
   },
   "showConfigurator.aPaperPlaneFollowsTheRouteAndCirclesTheCompass": {
-    "de": "Ein Papierflieger dreht eine Ehrenrunde über der Karte und landet wieder",
-    "en": "A paper plane takes a lap of honour over the map and lands again",
-    "nl": "Een papieren vliegtuig maakt een ererondje boven de kaart en landt weer"
+    "de": "Ein großer Papierflieger zieht eine liegende Acht mit Leuchtspur durch den Himmel und landet",
+    "en": "A large paper plane traces a figure-eight light trail across the sky and lands",
+    "nl": "Een groot papieren vliegtuig trekt een liggende acht van licht door de lucht en landt"
   },
   "showConfigurator.aPlayerScoresTheBallBecomesYourNumber": {
     "de": "Ein Spieler schießt ins Tor, der Ball wird zu eurer Zahl",
@@ -6810,9 +6805,9 @@
     "nl": "Middernacht: de vonken zwermen uit"
   },
   "showScenes.paperPlaneTakesALapOfHonour": {
-    "de": "Ein Papierflieger dreht eine Ehrenrunde über der Karte",
-    "en": "A paper plane takes a lap of honour over the map",
-    "nl": "Een papieren vliegtuig maakt een ererondje boven de kaart"
+    "de": "Ein großer Papierflieger zieht eine liegende Acht mit Leuchtspur durch den Himmel",
+    "en": "A large paper plane traces a figure-eight light trail across the sky",
+    "nl": "Een groot papieren vliegtuig trekt een liggende acht van licht door de lucht"
   },
   "showScenes.readyForLaunch": {
     "de": "Startklar",

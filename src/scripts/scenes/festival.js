@@ -1,7 +1,9 @@
 import { t as message } from '../../i18n/ui.mjs';
-// festival motifs (Reise, Drache) of the eleventh version (see src/content/show-configurator.js for the build names).
+// festival motifs (Reise, Papierflieger, Drache) of the eleventh version (see src/content/show-configurator.js for the build names).
 // Reise: a compass rose whose needle settles on north; in the story (round 7) a map of Europe lies tilted, pins light
-// up, route arcs join them, a modelled paper plane flies pin to pin and takes a lap of honour (see „Reise · Geschichte“). Drache: an own, friendly dragon drawn as a
+// up, route arcs join them, a modelled paper plane flies pin to pin and lands (see „Reise · Geschichte“). Papierflieger
+// (Runde 8): eigenes Bild ohne Karte und Pins — der Flieger zieht groß eine räumliche liegende Acht mit Leuchtspur durch
+// den Himmel und landet. Drache: an own, friendly dragon drawn as a
 // line (head, a body of two strands, wings, a spade tail); in the story it rises from sparks along a path, circles
 // once and breathes a firework. Everything that moves is a smooth path; fire and sparkle are light.
 import { TAU, WARM, GOLD, PINK, CYAN, ORANGE, RED, GREEN, mix, paint, frac, smooth, hash, yaw, roll, pitch, breathe, glint, sparkle, chase, trace, burstLight, lightRank, share, part, act } from "../show-motion.js";
@@ -147,8 +149,10 @@ builders.compass3d = (n, caption) => {
  *   der Bahn, die Nase in Flugrichtung, legt sich in Kurven in die Kurve und wiegt sich in den Geraden leicht um Längs-
  *   und Querachse (so zeigt er Kiel und Flügel, statt als Dreieck zu lesen). Hinter ihm zeichnet die Route als
  *   Leuchtspur nach, jeder Pin blitzt beim Überflug, das Papier unter ihm leuchtet mit.
- * Akte: Karte entsteht → Orte leuchten nacheinander auf → Route → Flug von Pin zu Pin mit Landung (travelStory, ab 300)
- * → Ehrenrunde über der Karte mit Landung vorn auf dem Blatt (planeStory, ab 400; eigenes Motiv „Papierflieger“).
+ * Akte: Karte entsteht → Orte leuchten nacheinander auf → Route → Flug von Pin zu Pin mit Landung (travelStory, ab 300).
+ * Runde 8 (14.12.2026, Marc: „Bei der Karte mit Pins ist es beim zweiten Motiv random, dass der Papierflieger wieder die
+ * Strecke abfliegt. Ist eigentlich voll redundant.“): Die Ehrenrunde über der Karte entfällt auch in der kompletten
+ * travelStory. Das Motiv „Papierflieger“ (planeStory, ab 400) steht darunter als eigenes Bild im freien Himmel.
  */
 const MAP_G = 0.92, MG_S = Math.sin(MAP_G), MG_C = Math.cos(MAP_G); // Neigung des Blattes gegen die Waagrechte
 /** Blattkoordinaten (u nach rechts, v nach hinten) und Höhe h über der Grundebene → Bühne. */
@@ -272,8 +276,7 @@ function travelModel(n) {
   const sheet = mapSheet(n - nPlane - nPins - nRoute);
   const pins = SITES.flatMap((site) => pinShape(per, site));
   const ground = (u, v, lift = 0.05) => [u, v, sheetH(u, v) + lift];
-  // Flugbahn: Parkplatz vorn links → über jeden Pin → Bogen zum nächsten → Landung rechts, nach vorn ausrollend (so
-  // startet die Ehrenrunde in derselben Richtung)
+  // Flugbahn: Parkplatz vorn links → über jeden Pin → Bogen zum nächsten → Landung rechts, ruhig nach vorn ausrollend
   const ctrl = [ground(-1.12, -1.0), ground(-1.1, -0.88)];
   SITES.forEach(([u, v], k) => {
     const tp = pinTop([u, v]), top = tp[2];
@@ -294,18 +297,10 @@ function travelModel(n) {
   const route = Array.from({ length: nRoute }, (_, i) => pinS[0] + ((i + 0.5) / nRoute) * (pinS[pinS.length - 1] - pinS[0]));
   const routePts = route.map((s) => { const p = path.at(s); return onSheet(p[0], p[1], p[2] - 0.02); });
   const plane = paperPlane(nPlane), restAt = (pth, s) => plane.pts.map((q) => placePlane(q, planeFrame(pth, s), [0, 0, 0]));
-  // Ehrenrunde im Uhrzeigersinn, mit Abstand zum Rand: steigend nach vorn, vorn nach links, links nach hinten, hinten
-  // nach rechts, rechts sinkend nach vorn und Landung neben dem Startplatz (immer weiter sinkend: ein letzter Anstieg
-  // wäre auf dem Bild ein Überschwingen)
-  const land = ctrl[ctrl.length - 2], [lu, lv] = land;
-  const loopCtrl = [ground(lu - 0.01, lv + 0.12), land, [lu - 0.04, lv - 0.2, 0.3], [lu - 0.3, -0.98, 0.4], [0.2, -1.04, 0.45], [-0.55, -1.02, 0.48], [-0.92, -0.82, 0.5], [-1.0, -0.3, 0.52],
-    [-0.88, 0.1, 0.5], [-0.45, 0.2, 0.46], [0.4, 0.2, 0.42], [0.9, 0.1, 0.36], [1.1, -0.15, 0.26], [1.14, -0.5, 0.13], ground(1.15, -0.7), ground(1.15, -0.82)];
-  const loop = pathOf(loopCtrl), LS0 = loop.knot(1), LS1 = loop.knot(loopCtrl.length - 2);
   // was im Bild bleiben muss: das Blatt, die Pins und die Bahn des Fliegers mit seiner Spannweite
   const around = (q) => { const out = []; for (let s = q.from; s <= q.to; s += 0.05) { const p = q.path.at(s); out.push(onSheet(p[0] - 0.16, p[1], p[2] + 0.1), onSheet(p[0] + 0.16, p[1], p[2] - 0.08)); } return out; };
-  // Reise und Papierflieger laufen in der Show direkt nacheinander: derselbe Ausschnitt, damit die Karte beim Wechsel stehen bleibt
-  const fitPts = [...sheet.pts, ...pins, ...around({ path, from: S0, to: S1 }), ...around({ path: loop, from: LS0, to: LS1 })];
-  const M = { n, sheet, pins, per, path, S0, S1, pinS, route, routePts, plane, parked: restAt(path, S0), landed: restAt(path, S1), loop, LS0, LS1, fitPts, nPlane, flyAt };
+  const fitPts = [...sheet.pts, ...pins, ...around({ path, from: S0, to: S1 })];
+  const M = { n, sheet, pins, per, path, S0, S1, pinS, route, routePts, plane, parked: restAt(path, S0), fitPts, nPlane, flyAt };
   travelModels.set(n, M);
   return M;
 }
@@ -322,7 +317,7 @@ builders.travelStory = (n) => {
   const planeLight = (k) => [1.15, 0.85, 0.95, 0.6, 1.45][M.plane.kind[k]];
   /** Papier unter dem Flieger: ein weicher Lichtfleck, der mit ihm über die Karte zieht. */
   const paperGlow = (j, f) => { const p = M.sheet.pts[j], u = p[0], v = p[1] * MG_S - p[2] * MG_C; return paperLight(j) * (1 + 0.45 * Math.exp(-((u - f.P[0]) ** 2 + (v - f.P[1]) ** 2) / 0.05)); };
-  const FLY = 13.5, LOOP = 11;
+  const FLY = 13.5;
   const flying = (path, where, from, to, lights) => { let at = NaN, f = null, s = 0; return (b, j, t, o) => {
     if (t !== at) { at = t; s = where(t); f = planeFrame(path, s, from, to); }
     if (j >= F0) { placePlane(M.plane.pts[j - F0], f, o); o[3] = planeLight(j - F0); return; }
@@ -357,14 +352,112 @@ builders.travelStory = (n) => {
       else if (j < R0) { const d = s - M.pinS[pinOf(j)]; o[3] = 0.85 + 0.15 * smooth(d / 0.1) + 0.9 * Math.exp(-((d / 0.12) ** 2)); }
       else { const d = s - PLANE_S * 0.45 - M.route[j - R0]; o[3] = 0.3 + 0.45 * smooth(d / 0.05) + 0.9 * smooth(d / 0.05) * Math.exp(-d / 0.4); }
     }) }), fitPts: M.fitPts },
-    // 5. Ehrenrunde: der Flieger steigt auf, zieht im Uhrzeigersinn über die Karte (jeder Ort grüßt mit einem Aufleuchten,
-    //    wenn er darüber hinwegzieht) und setzt neben dem Startplatz wieder auf
-    { ...act(parts(M.landed), { caption: message('festival.andTakesALapOfHonour'), hold: LOOP, live: flying(M.loop, (t) => M.LS0 + (M.LS1 - M.LS0) * Math.max(0, Math.min(1, t / LOOP)), M.LS0, M.LS1, (j, t, o, f) => {
-      if (j < nS) o[3] = paperGlow(j, f);
-      else if (j < R0) { const [u, v] = SITES[pinOf(j)]; o[3] = breathe(t, 3.2, pinOf(j) * 0.4) + 0.7 * Math.exp(-((f.P[0] - u) ** 2 + (f.P[1] - v) ** 2) / 0.06); } // Gruß beim Überflug
-      else o[3] = 0.65;
-    }) }), fitPts: M.fitPts },
   ] };
+};
+
+// ---------- Papierflieger · Freiflug ----------
+/*
+ * Runde 8 (14.12.2026, Marc: „Bei der Karte mit Pins ist es beim zweiten Motiv random, dass der Papierflieger wieder die
+ * Strecke abfliegt. Ist eigentlich voll redundant.“): Eigenes Bild ohne Karte und Pins. Derselbe gefaltete Papierflieger
+ * (paperPlane: Kantenlinien, V-Flügel, Kiel, heller Nasenpunkt) fliegt groß und bühnenfüllend eine räumliche liegende Acht
+ * mit cyanfarbener Leuchtspur durch den Nachthimmel und gleitet rechts unten ruhig zur Landung aus.
+ * Die Bahn ist durchgehend C²-glatt (Lissajous-Acht mit analytischem Übergang bei 3π/2 in den waagrechten Gleitflug),
+ * sodass keine Beschleunigungsspitzen und keine Finten entstehen.
+ */
+const PLANE_BIG = 0.82;
+const SKY_A = 1.24, SKY_B = 0.54, SKY_C = 0.5;
+const SKY_TH0 = -0.21 * Math.PI, SKY_SW = 1.5 * Math.PI, SKY_TH1 = SKY_SW + Math.PI / 2 + 0.58;
+/** C²-glatte 3D-Bahn der liegenden Acht mit anschließendem Gleitflug nach rechts unten. */
+function skyRaw(th) {
+  if (th <= SKY_SW) return [SKY_A * Math.sin(th), SKY_B * Math.sin(2 * th), SKY_C * Math.cos(th)];
+  const tau = th - SKY_SW;
+  return [tau <= Math.PI / 2 ? -SKY_A * Math.cos(tau) : SKY_A * (tau - Math.PI / 2), -SKY_B * 1.08 * Math.tanh((2 / 1.08) * tau), SKY_C * Math.tanh(tau)];
+}
+let cachedSkyPath = null;
+function skyPath() {
+  if (cachedSkyPath) return cachedSkyPath;
+  const N = 900, ths = [], cum = [0];
+  for (let i = 0; i <= N; i++) {
+    const th = SKY_TH0 + ((SKY_TH1 - SKY_TH0) * i) / N;
+    ths.push(th);
+    if (i > 0) cum.push(cum[i - 1] + Math.hypot(...sub(skyRaw(th), skyRaw(ths[i - 1]))));
+  }
+  const length = cum[N];
+  const thAt = (s) => {
+    if (s <= 0) { const r = (ths[1] - ths[0]) / (cum[1] || 1); return ths[0] + s * r; }
+    if (s >= length) { const r = (ths[N] - ths[N - 1]) / (cum[N] - cum[N - 1] || 1); return ths[N] + (s - length) * r; }
+    let lo = 0, hi = N;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m; }
+    const u = (s - cum[lo]) / (cum[hi] - cum[lo] || 1);
+    return ths[lo] + (ths[hi] - ths[lo]) * u;
+  };
+  const at = (s) => skyRaw(thAt(s));
+  const tan = (s, e = 0.04) => unit(sub(at(s + e), at(s - e)));
+  return (cachedSkyPath = { length, at, tan });
+}
+/** 3D-Lage (T vorn, L links, U oben) des großen Papierfliegers bei Bogenlänge s. Die Querneigung baut sich weich aus der
+ * seitlichen Bahnkrümmung auf; auf geraden Abschnitten wiegt er sich leicht um Längs- und Querachse, bei Start und Landung
+ * steht er waagrecht. */
+function skyPlaneFrame(path, s) {
+  const T0 = path.tan(s), Lh = unit([T0[2], 0, -T0[0]]), U0 = cross(T0, Lh);
+  const d = 0.24, dT = sub(path.tan(s + d), path.tan(s - d));
+  const lat = (dT[0] * Lh[0] + dT[1] * Lh[1] + dT[2] * Lh[2]) / (2 * d);
+  const endEnv = smooth(s / 0.55) * smooth((path.length - s) / 0.85);
+  const bankPhi = endEnv * Math.max(-0.72, Math.min(0.72, 0.52 * lat));
+  const swayEnv = endEnv * (1 - Math.abs(bankPhi) / 0.72);
+  // leichte 3/4-Neigung zum Publikum (0,26 · Lh_z), damit V-Flügel und Kiel auch bei Start und Landung plastisch lesen
+  const phi = 0.26 * Lh[2] + bankPhi + swayEnv * 0.14 * Math.sin((TAU * s) / 2.6);
+  const pitchTh = swayEnv * 0.06 * Math.sin((TAU * s) / 3.4 + 0.9);
+  const c = Math.cos(phi), sn = Math.sin(phi);
+  const L = [0, 1, 2].map((i) => Lh[i] * c - U0[i] * sn), U1 = [0, 1, 2].map((i) => U0[i] * c + Lh[i] * sn);
+  const cp = Math.cos(pitchTh), sp = Math.sin(pitchTh);
+  return { P: path.at(s), T: [0, 1, 2].map((i) => T0[i] * cp + U1[i] * sp), L, U: [0, 1, 2].map((i) => U1[i] * cp - T0[i] * sp) };
+}
+const placeSkyPlane = (q, f, out) => {
+  for (let i = 0; i < 3; i++) out[i] = f.P[i] + (f.T[i] * q[0] + f.L[i] * q[1] + f.U[i] * q[2]) * PLANE_BIG;
+  return out;
+};
+
+const planeModels = new Map();
+function planeModel(n) {
+  if (planeModels.has(n)) return planeModels.get(n);
+  const path = skyPath(), nPlane = Math.round(n * 0.38), nTrail = n - nPlane;
+  const plane = paperPlane(nPlane);
+  const trailEnd = path.length - 0.36 * PLANE_BIG;
+  const trailS = Array.from({ length: nTrail }, (_, i) => ((i + 0.5) / nTrail) * trailEnd);
+  const trailPts = trailS.map((s) => path.at(s));
+  const startF = skyPlaneFrame(path, 0);
+  const planePts0 = plane.pts.map((q) => placeSkyPlane(q, startF, [0, 0, 0]));
+  const corners = [[0.5, 0, 0], [-0.5, 0.43, 0.12], [-0.5, -0.43, 0.12], [-0.44, 0, -0.21]];
+  const fitPts = [...trailPts];
+  for (let k = 0; k <= 80; k++) {
+    const f = skyPlaneFrame(path, (path.length * k) / 80);
+    for (const c of corners) fitPts.push(placeSkyPlane(c, f, [0, 0, 0]));
+  }
+  const M = { n, path, plane, planePts0, trailS, trailPts, fitPts };
+  planeModels.set(n, M);
+  return M;
+}
+
+builders.planeStory = (n, caption = message('showScenes.paperPlaneTakesALapOfHonour')) => {
+  const M = planeModel(n), T0 = M.plane.pts.length, HOLD = 13;
+  const planeCol = (p, i) => (M.plane.kind[i] === 2 || M.plane.kind[i] === 3 ? PAPER : WARM);
+  const planeLight = (k) => [1.22, 0.95, 1.08, 0.68, 1.5][M.plane.kind[k]];
+  let at = NaN, f = null, s = 0;
+  // writes: ['trail'] (wie Schlittenspur / Baumstern): die Leuchtspur zeichnet sich stehend erst hinter dem Heck in den
+  // Himmel; der fliegende Papierflieger selbst bleibt vollständig unter Finten- und Physikprüfung
+  return { beats: [{
+    ...act([part("plane", paint(M.planePts0, planeCol), { rigid: true }), part("trail", paint(M.trailPts, CYAN))], {
+      caption, hold: HOLD, shimmer: false, writes: ["trail"],
+      live: (b, j, t, o) => {
+        if (t !== at) { at = t; s = M.path.length * Math.max(0, Math.min(1, t / HOLD)); f = skyPlaneFrame(M.path, s); }
+        if (j < T0) { placeSkyPlane(M.plane.pts[j], f, o); o[3] = planeLight(j); return; }
+        const d = s - PLANE_BIG * 0.44 - M.trailS[j - T0];
+        o[3] = smooth((d + 0.06) / 0.14) * (0.44 + 0.95 * Math.exp(-Math.max(0, d) / 1.35));
+      },
+    }),
+    fitPts: M.fitPts,
+  }] };
 };
 
 // ---------- Drache ----------

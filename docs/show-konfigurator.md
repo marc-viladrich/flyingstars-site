@@ -292,7 +292,7 @@ Marcs Auftrag: Motive sammeln, die inhaltlich passen, und vor allem die Art der 
 | | Tanz | Tänzerin, Rocksaum wiegt | Drehung, der Rock als Kegel mit laufendem Volant | Drehung → Rock wird Blüte → Fächer |
 | Winter & Silvester | Lichterbaum | Schneeflocke dreht sich | Spiralbaum, Licht steigt hinauf, Stern | Schnee fällt → Wolke → Licht zeichnet die Spirale → Stern → Lichterkette |
 | | Feuerwerk | ersetzt: Sterne leuchten nacheinander auf | sechs Sterne blühen und verglühen, nur Licht | Leuchtspur → 3D-Stern → Wellen → Finale → Goldregen |
-| Stadtfest (neu) | Reise | Kompass, Nadel schwingt ein | Kompass kippt in die Frontalansicht | Faltkarte entsteht → Pins → Routenbögen → Papierflieger fliegt die Pins ab → Ehrenrunde (Runde 7) |
+| Stadtfest (neu) | Reise | Kompass, Nadel schwingt ein | Kompass kippt in die Frontalansicht | Faltkarte entsteht → Pins → Routenbögen → Papierflieger fliegt die Pins ab und landet (Runde 7/8; Papierflieger als eigenes Motiv fliegt bühnenfüllend eine räumliche liegende Acht mit Leuchtspur) |
 | | Kolibri | Flügel schwirren über Licht (zwei Posen) | 3D, Flügelschlag ±26° in 2 s plus Lichtschwirren | Anflug → schwebt vor der Blüte → trinkt → steigt auf |
 | | Delfin | Delfin über einer Welle | springt im Bogen, unter Wasser gedimmt | Wellen → Sprung → Ringe → zwei Delfine → Herz |
 | | Drache | – (nicht bei SPARK) | Flügelschlag ±24°, Körperwelle | Funken → steigt auf einer Spirale auf → Runde → Feuer und Feuerwerk |
