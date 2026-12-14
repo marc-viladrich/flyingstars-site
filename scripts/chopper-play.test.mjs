@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { kidFigure, KID_DRONES } from '../src/scripts/effects/chopper-play.js';
-import { chopperOutline, CHOPPER_COUNT } from '../src/scripts/effects/chopper.js';
+import { dogRig, DOG_BLADE, CHOPPER_COUNT } from '../src/scripts/effects/chopper.js';
 
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 /** Abstand jeder Drohne zu ihrer nächsten Nachbarin (über alle Teile der Figur). */
@@ -56,26 +56,27 @@ for (const kind of ['girl', 'boy']) {
   });
 }
 
-test('Chopper als Umriss: Teile und Drohnenzahl wie angesagt, gleich dicht wie die Kinder', () => {
-  const d = chopperOutline();
-  assert.equal(d.body.length + d.ear.length + d.tail.length + 2 * 17, CHOPPER_COUNT);
-  assert.equal(d.body.filter((p) => p.tag === 'eye').length, 1);
-  // Bühnenmaß: Kind × K (0,86), Hund × dogSize (0,53), siehe chopper-moods.js
-  const kid = median(nearest([...kidFigure('girl').body])) * 0.86, dog = median(nearest(d.body)) * 0.53;
+test('Chopper als geriggter Umriss: Drohnenzahl wie angesagt, gleich dicht wie die Kinder', () => {
+  const d = dogRig();
+  assert.equal(d.pts.length + 2 * DOG_BLADE, CHOPPER_COUNT);
+  assert.equal(d.pts.filter((p) => p.tag === 'eye').length, 1);
+  // Bühnenmaß: Kind × K (0,86), Hund × DK (0,755), siehe chopper-moods.js
+  const kid = median(nearest([...kidFigure('girl').body])) * 0.86, dog = median(nearest(d.pts)) * 0.755;
   assert.ok(dog > 0.7 * kid && dog < 1.4 * kid, `Hund ${dog.toFixed(4)} gegen Kind ${kid.toFixed(4)}`);
 });
 
-test('Chopper überall ohne Füllpunkte: eine Quelle für 404, Danke-Seite, Team und Spielszene', () => {
+test('Chopper überall ohne Füllpunkte: eine geriggte Quelle für 404, Danke-Seite, Team und Spielszene', () => {
   const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-  const chopper = read('scripts/effects/chopper.js'), moods = read('scripts/effects/chopper-moods.js'), page404 = read('components/Chopper404.astro');
+  const chopper = read('scripts/effects/chopper.js'), moods = read('scripts/effects/chopper-moods.js'), play = read('scripts/effects/chopper-play.js'), page404 = read('components/Chopper404.astro');
   assert.doesNotMatch(chopper, /formation\(\{ kind: 'svg'/, 'keine abgetastete SVG-Fläche mehr');
-  assert.match(chopper, /assemble\(/);
-  assert.match(moods, /const p = await chopperParts\(\);/, 'alle Stimmungen nutzen denselben Hund');
+  assert.match(chopper, /buildFigure\(/, 'Chopper kommt aus dem 2D-Rig (rig2d.js)');
+  assert.match(moods, /const dog = await chopperParts\(\);/, 'alle Stimmungen nutzen denselben geriggten Hund');
+  assert.match(moods, /putDog\(/, 'Stimmungen setzen Chopper über das gemeinsame putDog()');
+  assert.match(play, /from '\.\/chopper\.js'/, 'Spielszene teilt dasselbe Dackel-Rig ohne zweite Zeichnung');
   assert.match(page404, /chopperParts\(\)/);
-  // Rumpfmitte: bei der gefüllten Fläche lag dort ein Punkteteppich (Bühnenrahmen, Rumpf-Ellipse um 184|178 SVG-Pixel)
-  const d = chopperOutline(), S = (420 - 6) / 400, RW = Math.round(400 * S) + 6, RH = Math.round(300 * S) + 6;
-  const [cx, cy] = [(3 + 184 * S - RW / 2) * 2 / RW, (3 + 178 * S - RH / 2) * 2 / RW], r = (20 * 2 * S) / RW;
-  assert.deepEqual(d.body.filter((p) => Math.hypot(p.x - cx, p.y - cy) < r), []);
+  // Rumpfmitte (Figurrahmen um -0,045 | 0,234): hohler Umriss, kein Punkteteppich im Bauch
+  const d = dogRig();
+  assert.deepEqual(d.pts.filter((p) => Math.hypot(p.x + 0.045, p.y - 0.234) < 0.06), []);
 });
 
 test('Kinder halten über die ganze Schleife Abstand zu Chopper (auch bei Wurf, Sprung und Fang)', async () => {

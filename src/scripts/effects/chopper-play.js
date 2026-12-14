@@ -12,7 +12,8 @@
 //     Wirbel, Rock, Ober- und Unterarme, Beine mit festem Fuß; beim Dackel Hüfte, Brust, Hals, Kopf, Ohr in zwei Gliedern,
 //     Rute in drei Gliedern, vier Läufe in zwei Gliedern.
 // Der Charme bleibt: dieselben Figuren, Farben je Körperteil, Chopper mit Propellermütze, der Junge mit der Frisbee.
-// Chopper auf 404, Danke-Seite und Team bleibt der Umriss aus chopper.js (eine Quelle dort); diese Szene hat ihr eigenes Rig.
+// Chopper selbst (Geometrie, Skelett, Posen) liegt seit Runde 8 (14.12.2026) zentral in chopper.js und wird hier
+// unverändert weitergegeben — eine einzige Quelle für Hochzeit, 404, Danke-Seite und Team.
 //
 // Koordinaten: Figurrahmen, y oben, Füße bei y = 0, Kopfscheitel bei gut 1 (Kinder); der Dackel steht ebenfalls bei y = 0
 // und schaut nach +x. Die Szene (chopper-moods.js) setzt die Figuren in ihre Bühne (y unten).
@@ -192,109 +193,5 @@ export function kidPose(rig, q) {
   });
 }
 
-// ---------- Chopper, der Dackel ----------
-const DOG_BONES = [
-  { name: 'ground', at: [0.02, 0] },
-  { name: 'root', parent: 'ground', at: [0.0, 0.22] },
-  { name: 'hips', parent: 'root', at: [-0.07, 0.24] }, { name: 'chest', parent: 'root', at: [0.04, 0.24] },
-  { name: 'neck', parent: 'chest', at: [0.18, 0.32] }, { name: 'head', parent: 'neck', at: [0.24, 0.42] },
-  { name: 'earA', parent: 'head', at: [0.205, 0.578] }, { name: 'earB', parent: 'earA', at: [0.148, 0.44] },
-  { name: 'tail1', parent: 'hips', at: [-0.315, 0.265] }, { name: 'tail2', parent: 'tail1', at: [-0.375, 0.345] }, { name: 'tail3', parent: 'tail2', at: [-0.408, 0.44] },
-  { name: 'fN', parent: 'chest', at: [0.185, 0.145] }, { name: 'fNlo', parent: 'fN', at: [0.205, 0.075] },
-  { name: 'fF', parent: 'chest', at: [0.105, 0.145] }, { name: 'fFlo', parent: 'fF', at: [0.122, 0.075] },
-  { name: 'hN', parent: 'hips', at: [-0.245, 0.155] }, { name: 'hNlo', parent: 'hN', at: [-0.265, 0.075] },
-  { name: 'hF', parent: 'hips', at: [-0.17, 0.155] }, { name: 'hFlo', parent: 'hF', at: [-0.188, 0.075] },
-];
-const dTrunk = (p) => { const a = sstep((p[0] + 0.13) / 0.26); return [['hips', 1 - a], ['chest', a]]; };
-const NECK = [[0.165, 0.285], [0.255, 0.42]];
-const dNeck = (p) => {
-  const ax = [NECK[1][0] - NECK[0][0], NECK[1][1] - NECK[0][1]], s = ((p[0] - NECK[0][0]) * ax[0] + (p[1] - NECK[0][1]) * ax[1]) / (ax[0] ** 2 + ax[1] ** 2);
-  const a = sstep((s + 0.15) / 0.45), h = sstep((s - 0.7) / 0.3);
-  return [['chest', 1 - a], ['neck', a * (1 - h)], ['head', a * h]];
-};
-const dHead = () => [['head', 1]];
-const dLeg = (up, body) => (p) => { const a = sstep((0.23 - p[1]) / 0.16), b = sstep((0.095 - p[1]) / 0.05); return [[body, 1 - a], [up, a * (1 - b)], [`${up}lo`, a * b]]; };
-const dPaw = (up) => () => [[`${up}lo`, 1]];
-const dTail = (p) => { const s = Math.hypot(p[0] + 0.315, p[1] - 0.265); const a = sstep(s / 0.055), b = sstep((s - 0.105) / 0.055), c = sstep((s - 0.205) / 0.055); return [['hips', 1 - a], ['tail1', a * (1 - b)], ['tail2', a * b * (1 - c)], ['tail3', a * b * c]]; };
-const dEar = (p) => { const s = Math.hypot(p[0] - 0.205, p[1] - 0.578); const a = sstep(s / 0.06), b = sstep((s - 0.12) / 0.08); return [['head', 1 - a], ['earA', a * (1 - b)], ['earB', a * b]]; };
-
-/** Propellerblätter: Drohnen je Blatt (seitlich gesehen), Nabe klar oben über der Mütze. */
-export const DOG_BLADE = 12;
-export const DOG_HUB = [0.278, 0.748];
-export const DOG_MOUTH = [0.562, 0.425];
-const DOG_CONTOUR = 226 - 2 * DOG_BLADE;
-let dogCache = null;
-
-/** Chopper als Dackel mit Rig: Drohnen auf den Konturen (ohne Propeller), Knochen. */
-export function dogRig() {
-  if (dogCache) return dogCache;
-  // Tiefliegender, charmanter Dackelrumpf: stolze tiefe Brust, weicher Bauch-Einzug, runde Kruppe (weder dünne Wurst noch Terrier)
-  const trunk = [
-    ell([-0.045, 0.234], [0.258, 0.102], 0.06, dTrunk, 'dog'),
-    ell([0.155, 0.222], [0.138, 0.12], -0.22, dTrunk, 'dog'),
-    ell([-0.225, 0.242], [0.118, 0.1], 0.22, dTrunk, 'dog'),
-  ];
-  const neck = [cap(NECK[0], NECK[1], 0.106, 0.094, dNeck, 'dog')];
-  // Großer, runder, liebenswerter Chopper-Kopf mit weicher Schnauze, süßer Stupsnase und nahtlos aufsitzender Mützenkuppel
-  const head = [
-    ell([0.282, 0.484], [0.164, 0.148], -0.05, dHead, 'dog'),
-    cap([0.365, 0.458], [0.515, 0.448], 0.082, 0.062, dHead, 'dog'),
-    ell([0.554, 0.488], [0.034, 0.03], 0.2, dHead, 'nose'),
-  ];
-  // Mützenkuppel sitzt OBEN auf dem Scheitel (glatt mit dem Schädel vereinigt → keine Quernaht über der Stirn!)
-  const capDome = [ell([0.278, 0.624], [0.096, 0.056], -0.04, dHead, 'hat')];
-  const leg = (up, body, x0, x1, thigh) => [
-    ...(thigh ? [ell([x0 + 0.015, 0.185], [0.082, 0.086], 0.3, dLeg(up, body), 'dog')] : []),
-    cap([x0, 0.152], [x1, 0.042], 0.048, 0.035, dLeg(up, body), 'dog'),
-    ell([x1 + 0.022, 0.028], [0.049, 0.029], 0, dPaw(up), 'paw'),
-  ];
-  // Kurze, kräftige Dackelläufe mit freundlichem Stand (vorn leicht vorgesetzt, hinten leicht angewinkelt)
-  const near = [...leg('fN', 'chest', 0.185, 0.214), ...leg('hN', 'hips', -0.245, -0.268, true)];
-  const farF = leg('fF', 'chest', 0.105, 0.128), farH = leg('hF', 'hips', -0.17, -0.19);
-  // Fröhlich aufgerichtete Rute (kompakt und fern vom wartenden Kind)
-  const tail = chain([[-0.31, 0.26], [-0.37, 0.33], [-0.405, 0.42], [-0.415, 0.505], [-0.402, 0.57]], [0.038, 0.031, 0.024, 0.017, 0.01], dTail, 'tail');
-  // Großes, unverwechselbares Schlappohr mit weicher Tropfenform und ruhiger dunkler Innenfläche (wie im Original)
-  const ear = blob([[0.242, 0.584], [0.198, 0.598], [0.142, 0.566], [0.106, 0.492], [0.098, 0.4], [0.12, 0.326], [0.168, 0.32], [0.212, 0.372], [0.238, 0.464], [0.25, 0.54]], dEar, 'ear', 6);
-  const body = makeField([[trunk, 0.04, 0], [neck, 0.03, 0.04], [head, 0.022, 0.032], [capDome, 0, 0.012], [near, 0.022, 0.028]]);
-  const layers = [
-    { name: 'ear', field: makeField([[[ear], 0]]), box: [0.07, 0.29, 0.28, 0.63], group: 'dog' },
-    { name: 'body', field: body, box: [-0.38, -0.02, 0.61, 0.71], over: ['ear'], group: 'dog' },
-    { name: 'farF', field: makeField([[farF, 0.018]]), box: [0.03, -0.02, 0.22, 0.21], over: ['body'], group: 'dog', light: 0.46 },
-    { name: 'farH', field: makeField([[farH, 0.018]]), box: [-0.26, -0.02, -0.08, 0.21], over: ['body'], group: 'dog', light: 0.46 },
-    { name: 'tail', field: makeField([[tail, 0.014]]), box: [-0.48, 0.21, -0.27, 0.62], over: ['body'], group: 'dog' },
-  ];
-  const extra = [
-    { pts: [[0.368, 0.52]], n: 1, ends: true, tag: 'eye', light: 1.38, layer: 'body', group: 'dog' },
-    // Freundliches Lächeln mit guter Luft zum Unterkiefer, auch klein klar lesbar
-    { pts: spline([[0.522, 0.432], [0.484, 0.422], [0.446, 0.432], [0.422, 0.452]], 6), tag: 'dog', light: 0.68, inside: 'body', group: 'dog', ends: true, n: 4 },
-    { pts: spline([[0.12, 0.358], [0.195, 0.312], [0.272, 0.264]], 6), tag: 'collar', light: 0.68, inside: 'body', under: ['ear'], group: 'dog', mult: 1.0 },
-    { pts: [[0.278, 0.684], [0.278, 0.742]], tag: 'stem', light: 0.94, layer: 'body', group: 'dog', ends: true, n: 3 }, // Propellerstange klar über der Mütze
-    { pts: [[0.265, 0.24]], n: 1, ends: true, tag: 'charm', light: 0.92, layer: 'body', group: 'dog' },
-    { pts: spline([[0.09, 0.295], [0.135, 0.232], [0.15, 0.168]], 6), tag: 'dog', light: 0.45, inside: 'body', under: ['ear'], group: 'dog', mult: 0.75 }, // Schulterbogen
-    { pts: spline([[-0.125, 0.308], [-0.188, 0.265], [-0.222, 0.198]], 6), tag: 'dog', light: 0.45, inside: 'body', group: 'dog', mult: 0.75 }, // Keule
-  ];
-  const pts = buildFigure({ layers, extra, groups: { dog: DOG_CONTOUR } });
-  dogCache = { pts, bones: DOG_BONES, hubBind: { b: ['head'], w: [1] } };
-  return dogCache;
-}
-
-/** Knochenlage des Dackels: root (x, y, a, squash), spine (Rücken), neck, head, ear [A, B], tail [1, 2, 3], legs { fN, fF, hN, hF: [oben, unten] }. */
-export function dogPose(q) {
-  return pose(DOG_BONES, (name) => {
-    switch (name) {
-      case 'ground': return { sy: q.squash ?? 1, sx: 1 / Math.sqrt(q.squash ?? 1) }; // Stauchen über dem Boden: die Pfoten bleiben stehen
-      case 'root': return { tx: q.x ?? 0, ty: q.y ?? 0, a: q.a ?? 0 };
-      case 'chest': return { a: (q.spine ?? 0) };
-      case 'hips': return { a: -(q.spine ?? 0) };
-      case 'neck': return { a: q.neck ?? 0 };
-      case 'head': return { a: q.head ?? 0 };
-      case 'earA': return { a: q.ear?.[0] ?? 0 };
-      case 'earB': return { a: q.ear?.[1] ?? 0 };
-      case 'tail1': case 'tail2': case 'tail3': return { a: q.tail?.[+name.at(-1) - 1] ?? 0 };
-      default: {
-        const lo = name.endsWith('lo'), key = lo ? name.slice(0, -2) : name, l = q.legs?.[key];
-        return { a: l ? l[lo ? 1 : 0] : 0 };
-      }
-    }
-  });
-}
+// ---------- Chopper, der Dackel (eine gemeinsame Quelle in chopper.js) ----------
+export { dogRig, dogPose, DOG_BLADE, DOG_HUB, DOG_MOUTH } from './chopper.js';

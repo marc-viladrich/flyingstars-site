@@ -34,8 +34,18 @@ zum Jungen. Der Junge wirft dann die Frisbee. Neu sind:
 - **Chopper**: Er duckt sich, der Propeller dreht hoch und er hebt ab. In der Luft paddeln die Läufe und die Ohren wehen nach.
   Er fängt den Ball, sinkt, landet federnd und die Ohren schwingen aus. Die Rute wedelt als Welle über drei Glieder.
 
-Chopper auf der 404-Seite, der Danke-Seite und der Team-Seite bleibt der Umriss aus `chopper.js`. Ob er überall den neuen
-Dackel bekommen soll, ist eine offene Frage an Marc.
+## Runde 8 (14.12.2026): eine Quelle für 404, Danke, Team und Hochzeit
+
+Marc: „ja“ auf die Frage, ob der neue geriggte Chopper auch auf 404, Danke-Seite und Team erscheinen soll.
+Das Dackel-Rig (`dogRig`, `dogPose`, `putDog`, `chopperColors`, 226 Drohnen) liegt jetzt zentral in
+`src/scripts/effects/chopper.js` und wird von `chopper-play.js` und `chopper-moods.js` ohne zweite Nachzeichnung genutzt:
+
+- **404** (`chopperBehaviour`): schwebt hin und her, wendet per Wolke (`retarget(3200)`), reagiert entprellt auf Button-Hover;
+  Rumpf, Hals, Kopf, 2-Glied-Ohr, 3-Glied-Rute und alle vier Läufe sind über Gelenkwinkel animiert.
+- **Danke und Team** (`happy` in `chopper-moods.js`): nahtlose 5-s-Schleife mit Ducken, 360°-Rückwärtssalto um die
+  Figurenmitte, paddelnden Läufen, nachschwingendem Ohr, federnder Landung und 3-Glied-Wedeln.
+- **Standbilder und Mail-GIF**: `public/media/chopper/happy.webp` (noscript) und `public/media/mail/chopper.gif`
+  (Eingangsbestätigung) sind aus dem neuen Chopper neu erzeugt.
 
 ## Prüfen
 
