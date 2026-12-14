@@ -1125,8 +1125,6 @@
   {"key":"festival.aRouteConnectsThePlaces","locale":"nl","origin":"machine-new","components":["src/scripts/scenes/festival.js"]},
   {"key":"festival.aPaperPlaneFollowsTheRoute","locale":"en","origin":"machine-new","components":["src/scripts/scenes/festival.js"]},
   {"key":"festival.aPaperPlaneFollowsTheRoute","locale":"nl","origin":"machine-new","components":["src/scripts/scenes/festival.js"]},
-  {"key":"festival.andTakesALapOfHonour","locale":"en","origin":"machine-new","components":["src/scripts/scenes/festival.js"]},
-  {"key":"festival.andTakesALapOfHonour","locale":"nl","origin":"machine-new","components":["src/scripts/scenes/festival.js"]},
   {"key":"festival.aDragonRises","locale":"en","origin":"machine-new","components":["src/scripts/scenes/festival.js"]},
   {"key":"festival.aDragonRises","locale":"nl","origin":"machine-new","components":["src/scripts/scenes/festival.js"]},
   {"key":"festival.itCirclesOnce","locale":"en","origin":"machine-new","components":["src/scripts/scenes/festival.js"]},

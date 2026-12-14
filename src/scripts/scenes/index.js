@@ -13,7 +13,7 @@ const groups = [
   ["qr2d qrHorizon qrStory qrLogoStory spiral2d spiral3d spiralStory", () => import("./launch.js")],
   ["book2d book3d bookStory harpHorizon harpStory dancer2d dancer3d dancerStory", () => import("./kultur.js")],
   ["fireworkSpark fireworkHorizon fireworkStory snow2d tree3d treeStory champagne3d", () => import("./winter.js")],
-  ["compass2d compass3d travelStory dragon3d dragonStory wheel2d wheel3d wheelStory", () => import("./festival.js")],
+  ["compass2d compass3d travelStory planeStory dragon3d dragonStory wheel2d wheel3d wheelStory", () => import("./festival.js")],
   ["hummingbird2d hummingbird3d hummingbirdStory dolphin2d dolphin3d dolphinStory", () => import("./natur.js")],
   ["sphere3d torus3d", () => import("./kugel.js")],
   ["equalizer2d equalizer3d equalizerStory", () => import("./equalizer.js")],
@@ -43,16 +43,15 @@ const loadSkull = once(() => import("./bokkenrijders.js"));
 const loadClips = once(() => import("./showclip.js"));
 const textTiers = new Map(["SPARK", "HORIZON", "ODYSSEY"].map((tier) => ["text" + tier, tier]));
 const aliases = {
-  medalStory: "diveStory", fireworkFinale: "fireworkStory", planeStory: "travelStory",
+  medalStory: "diveStory", fireworkFinale: "fireworkStory",
   maskStoryAll: "maskStory", clockStoryAll: "clockStory",
 };
 const slices = {
   diveStory: [0, 3], medalStory: [3, 4, () => message('showScenes.ripplesBecomeYourNumber')],
   fireworkStory: [0, 3], fireworkFinale: [3, 5],
-  travelStory: [0, 4], planeStory: [4, 5, () => message('showScenes.paperPlaneTakesALapOfHonour')],
   maskStory: [0, 3], clockStory: [0, 4],
 };
-const canBeWhole = new Set(["diveStory", "fireworkStory", "travelStory", "maskStory", "clockStory"]);
+const canBeWhole = new Set(["diveStory", "fireworkStory", "maskStory", "clockStory"]);
 const grossModules = new Map();
 
 /**
@@ -67,7 +66,7 @@ const CAP_GROUPS = [
   [260, "qr2d qrHorizon"],
   [360, "clock clock3d clockStory champagne3d champagneStory flutes2d bulb2d bulb3d bulbStory trophy2d trophy3d trophyStory shield shield3d shieldStory tower tower3d towerStory book2d book3d bookStory harpHorizon harpStory masks3d maskStory curtain curtainStar curtainStory compass2d compass3d wheel2d wheel3d wheelStory jahre2d adventskranz2d"],
   [450, "dancer2d dancer3d dancerStory hummingbird2d hummingbird3d hummingbirdStory dolphin2d dolphin3d dolphinStory butterfly2d butterfly3d butterflyStory lotus3d lotusStory dragon3d dragonStory dragonRise travelStory kick2d kickHorizon diveHorizon"],
-  [480, "fireworkSpark fireworkHorizon fireworkStory kickStory diveStory heartsStory heartTunnel ringsLink ringStory"],
+  [480, "fireworkSpark fireworkHorizon fireworkStory kickStory diveStory heartsStory heartTunnel ringsLink ringStory planeStory"], // Runde 8: großer Papierflieger mit Leuchtspur, ab 480 scharf mit Reserve
   [700, "dragonHead"], // Runde 7 (13.12.2026): Drachenkopf als modellierte Hülle mit Konturlinien, bis 700 kommen Teile dazu
   [580, "adventskranz3d adventskranzStory"],
   [620, "countdown3d countdownStory skaters3d skatersStory"],
