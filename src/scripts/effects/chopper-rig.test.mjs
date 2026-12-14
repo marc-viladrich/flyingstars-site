@@ -5,7 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { kidRig, dogRig, KID_DRONES } from './chopper-play.js';
-import { chopperMood, MOOD_COUNT } from './chopper-moods.js';
+import { chopperMood, MOOD_COUNT, PLAY_BODY } from './chopper-moods.js';
+import { playDog } from '../scenes/catalog-3d/hund.js';
 import { CHOPPER_COUNT, chopperBehaviour, dogRig as sharedDogRig } from './chopper.js';
 
 const P = 12.4, D = CHOPPER_COUNT, G = KID_DRONES.girl.body + 2 * KID_DRONES.girl.arm, B = KID_DRONES.boy.body + 2 * KID_DRONES.boy.arm;
@@ -32,15 +33,21 @@ test('Drohnenzahl wie bisher, jede Drohne an höchstens drei Knochen mit Gewicht
 
 test('nichts reißt: benachbarte Drohnen derselben Linie bleiben über die ganze Schleife beieinander', async () => {
   const s = await scene(), rest = s.at(0.1);
-  // Nachbarn entlang jeder Bahn (Reihenfolge im Rig = Reihenfolge auf der Bühne: Hund, Mädchen, Junge)
+  // Der Hund in der Hochzeit hat andere Konturen als der Dackel auf der 404.
+  // Nur echte Nachbarn derselben Kontur vergleichen, keine Sprünge von Pfote zu Schulter.
   const pairs = [];
-  for (const [off, pts] of [[0, dogRig().pts], [D, kidRig('girl').pts], [D + G, kidRig('boy').pts]]) pts.forEach((d, k) => { if (pts[k + 1]?.line === d.line) pairs.push([off + k, off + k + 1]); });
+  const {pts,tags}=playDog(PLAY_BODY);
+  for (let i=1; i<pts.length; i++) {
+    if (tags[i]===tags[i-1] && Math.hypot(...pts[i].slice(0,3).map((v,d)=>v-pts[i-1][d]))<0.18) pairs.push([i-1,i]);
+  }
+  for (const [off, pts] of [[D, kidRig('girl').pts], [D + G, kidRig('boy').pts]]) pts.forEach((d, k) => { if (pts[k + 1]?.line === d.line) pairs.push([off + k, off + k + 1]); });
   const len = (f, [i, j]) => Math.hypot(f.x[i] - f.x[j], f.y[i] - f.y[j]);
   let worst = 0, where = '';
   for (let t = 0; t < P; t += 0.1) {
-    if (t % (P / 2) > 4.55) continue; // Wende als lebendige Wolke gewollt
     const f = s.at(t);
-    for (const pr of pairs) { const r = len(f, pr) / Math.max(len(rest, pr), 0.01); if (r > worst) { worst = r; where = `${pr[0]} bei ${t.toFixed(1)} s`; } }
+    for (const pr of pairs) {
+      if (pr[0] < D && t % (P / 2) > 4.55) continue; // Beim Wenden ändert sich die Projektion des Hundes.
+      const r = len(f, pr) / Math.max(len(rest, pr), 0.01); if (r > worst) { worst = r; where = `${pr[0]} bei ${t.toFixed(1)} s`; } }
   }
   assert.ok(worst < 1.8, `größte Dehnung ${worst.toFixed(2)} × Ruheabstand (Drohne ${where})`);
 });
