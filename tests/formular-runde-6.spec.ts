@@ -45,6 +45,7 @@ test.describe('Kalender: Nachfrage-Stufen und Frühbucher', () => {
         await expect(day(iso)).toHaveAttribute('data-season', season);
         expect(await day(iso).getAttribute('aria-label')).toContain(demand(season));
         await expect(dialog.locator(`.cal-key[data-season="${season}"]`)).toHaveText(demand(season));
+        await expect(dialog.locator('.cal-key[data-season]')).toHaveText(['off','weekday','peak'].map(s => demand(s))); // immer alle drei Stufen
         if (early) {
           await expect(day(iso)).toHaveAttribute('data-early', '');
           expect(await day(iso).getAttribute('aria-label')).toContain(badge);
@@ -60,6 +61,7 @@ test.describe('Kalender: Nachfrage-Stufen und Frühbucher', () => {
     expect(high - quiet).toBeGreaterThanOrEqual(0.12);
     const tint = await bg('2027-12-30');
     await day('2027-12-30').click();
+    await expect(page.locator('.cal')).toHaveCount(0); // Ausblenden abwarten, sonst stehen kurz zwei Kalender im DOM
     await page.getByLabel(t('contactform.whenShouldItFly')).click();
     await expect(day('2027-12-30')).toHaveAttribute('aria-selected', 'true');
     const selected = await bg('2027-12-30');

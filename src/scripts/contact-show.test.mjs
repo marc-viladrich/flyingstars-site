@@ -172,13 +172,21 @@ test('Kalender zeigt Datum und Nachfrage nach Saison, Frühbucher als eigenes Ze
   assert.match(calendar, /dateTerms\(cell.dataset.iso, today\)/);
   assert.doesNotMatch(calendar, /money\(|\.title\s*=|setAttribute\(['"]title|quote\(|dataset.rate|dataset.discount|fromCharCode/);
   const css = source('../components/InquiryFormStyles.astro');
-  // Tönung je Nachfrage-Stufe (ruhig < gefragt < sehr gefragt), Abstufung so deutlich wie zuvor bei den Rabatten
+  // Tönung je Nachfrage-Stufe (ruhig < gefragt < sehr gefragt), drei deutlich getrennte Füllstärken (14.12.2026, Marc)
   const levels = [...css.matchAll(/data-season="(\w+)"\]\) \{ --tint: ([.\d]+); --ring: ([.\d]+)/g)];
   assert.deepEqual(levels.map(m => m[1]), ['off', 'weekday', 'peak']);
+  assert.ok(Number(levels[0][2]) <= 0.05, 'ruhige Zeit ohne nennenswerte Füllung');
   for (const [i, level] of levels.entries()) {
     if (i === 0) continue;
-    assert.ok(Number(level[2]) - Number(levels[i-1][2]) >= 0.12);
-    assert.ok(Number(level[3]) - Number(levels[i-1][3]) >= 0.25);
+    assert.ok(Number(level[2]) - Number(levels[i-1][2]) >= 0.2);
+    assert.ok(Number(level[3]) - Number(levels[i-1][3]) >= 0.2);
+  }
+  // Tageszahl (--text) auf der kräftigsten Stufe, auch mit Hover (+.05), mindestens 4,5:1 auf dem dunklen Grund
+  const lum = (c) => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const [amber, ground, text] = [[245, 167, 60], [15, 13, 12], [246, 241, 232]];
+  for (const a of levels.map(m => Number(m[2])).flatMap(a => [a, a + 0.05])) {
+    const bg = amber.map((v, i) => Math.round(v * a + ground[i] * (1 - a)));
+    assert.ok((lum(text) + 0.05) / (lum(bg) + 0.05) >= 4.5, `Kontrast bei Füllung ${a}`);
   }
   for (const item of ['.cal-key i', 'td[data-season] .cal-day']) {
     const rule = css.split(item + ') {')[1].split('}')[0];
@@ -402,7 +410,9 @@ test('Drei Designkarten ersetzen die Beispieltabelle, einziger Rabatt am Formula
   assert.ok(order.every((i) => i >= 0), JSON.stringify(order));
   assert.deepEqual(order, [...order].sort((a, b) => a - b), 'Preis, *, Abzeichen');
   // eine Zeile: Preis und Rabatt nebeneinander, kein eigener Absatz über dem Preis
-  assert.match(styles, /\.drones-row\) \{ container: price-row \/ inline-size;/);
+  // Container ist das Fieldset, nicht die Zeile: Chromium ließ einen Container im zugeklappten Schritt-1-Bereich bei Höhe 0 (14.12.2026)
+  assert.match(styles, /\.step:has\(\.drones-row\)\) \{ container: price-row \/ inline-size; \}/);
+  assert.doesNotMatch(styles, /\.drones-row\) \{[^}]*container:/);
   assert.match(styles, /@container price-row [^{]+\{[^}]*\.drones-price:has\(\.drones-deal:not\(\[hidden\]\)\)[^{]*\{[^}]*column-gap: var\(--space-1\)/);
   assert.match(styles, /\.ask \.drones-price\) \{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*align-items: center;/);
   assert.match(styles, /\.ask \.drones-deal\) \{[^}]*display: inline-flex;/);

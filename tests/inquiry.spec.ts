@@ -304,20 +304,25 @@ test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten 
   await form.locator('[data-date-open]').uncheck();
   // Preismodell 14.12.2026: Saisonaufpreis (Hauptsaison) und Frühbucher (ab sechs Monaten, erst ab 150 Drohnen) als Hinweis
   const earlyHint = t('contactform.earlyHint',{percent:percent(10,'de'),drones:'150'});
+  // Runde 2 (14.12.2026): ein ruhiger Satz, nur der zutreffende Teil; Aufpreis in Hinweisfarbe, nur Frühbucher in Akzentfarbe
+  const earlyPart = (q: ReturnType<typeof showQuote>) => q.discount ? t('contactform.dateDiscount',{percent:percent(10,'de')})
+    : q.early ? t('contactform.earlyMin',{drones:'150'}) : '';
   const hint = (q: ReturnType<typeof showQuote>) => [q.surcharge ? t('contactform.seasonHint',{amount:money(q.surcharge,'de')}) : '',
-    q.discount ? t('contactform.dateDiscount',{percent:percent(10,'de')}) : earlyHint].filter(Boolean).join(' ');
+    earlyPart(q)].filter(Boolean).join(' · ');
   for (const iso of ['2027-07-08','2027-07-10','2027-07-11','2027-11-12','2028-01-12']) {
     await form.getByLabel(t('contactform.whenShouldItFly')).fill(iso);
     const q = showQuote(410,'freie-hand',iso,new Date('2027-01-11T12:00:00'));
     await expect(price).toHaveText(money(q.amount,'de'));
     await expect(discount).toHaveText(hint(q));
+    await expect(discount.locator('.note')).toHaveText(earlyPart(q) ? [earlyPart(q)] : []);
   }
+  expect(hint(showQuote(410,'freie-hand','2027-07-11',new Date('2027-01-11T12:00:00')))).toBe('Hauptsaison: +800 € · 10 % Frühbucherrabatt eingerechnet');
   // unter 150 Drohnen kein Frühbuchungsrabatt, auch bei sechs Monaten Vorlauf
   await field.fill('140');
   const small = showQuote(140,'freie-hand','2028-01-12',new Date('2027-01-11T12:00:00'));
   expect(small.discount).toBe(0);
   await expect(price).toHaveText(money(small.amount,'de'));
-  await expect(discount).toHaveText(earlyHint);
+  await expect(discount).toHaveText('Frühbucherrabatt ab 150 Drohnen');
   await field.fill('410');
   await form.locator('[data-date-open]').check();
   await expect(discount).toHaveText(earlyHint);

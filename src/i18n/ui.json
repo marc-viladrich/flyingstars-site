@@ -920,9 +920,9 @@
     "nl": "Bedrijf of organisatie"
   },
   "contactform.dateDiscount": {
-    "de": "{percent} Frühbuchungsrabatt sind eingerechnet.",
-    "en": "Includes your {percent} early booking discount.",
-    "nl": "Inclusief {percent} vroegboekkorting."
+    "de": "{percent} Frühbucherrabatt eingerechnet",
+    "en": "{percent} early booking discount included",
+    "nl": "{percent} vroegboekkorting inbegrepen"
   },
   "contactform.dateInPast": {
     "de": "Dieses Datum liegt in der Vergangenheit.",
@@ -7380,9 +7380,9 @@
     "nl": "{n} feedbackrondes"
   },
   "contactform.seasonHint": {
-    "de": "{amount} Aufpreis für die Hauptsaison sind eingerechnet.",
-    "en": "Includes a {amount} high-season surcharge.",
-    "nl": "Inclusief {amount} toeslag voor het hoogseizoen."
+    "de": "Hauptsaison: +{amount}",
+    "en": "High season: +{amount}",
+    "nl": "Hoogseizoen: +{amount}"
   },
   "contactform.earlyMin": {
     "de": "Frühbucherrabatt ab {drones} Drohnen",

@@ -274,8 +274,14 @@ if (form) {
   function syncDiscount() {
     const discountLine = form!.querySelector<HTMLElement>('[data-date-discount]');
     if (!discountLine) return;
-    const text = dateHint(quoteFor(date && !date.disabled ? date.value : null), locale);
-    if (discountLine.textContent !== text) discountLine.textContent = text;
+    const parts = dateHint(quoteFor(date && !date.disabled ? date.value : null), locale);
+    const key = parts.map((part) => (part.accent ? '!' : '') + part.text).join('|');
+    if (discountLine.dataset.hint === key) return;
+    discountLine.dataset.hint = key;
+    discountLine.replaceChildren(...parts.flatMap((part, i) => {
+      const node = part.accent ? Object.assign(document.createElement('span'), { className: 'note', textContent: part.text }) : part.text;
+      return i ? [' · ', node] : [node];
+    }));
   }
   const takeDate = (state: ShowState) => {
     if (!date || dateOpen?.checked) return;

@@ -67,7 +67,6 @@ function openCalendar({ input, box, button, locale, drones, returnTo }: Options)
     tbody.replaceChildren();
     // Preismodell 14.12.2026: die Tönung zeigt die Nachfrage nach Saison (ruhig / gefragt / sehr gefragt), kein Preis am Tag.
     // Frühbucher-Tage (Frist erfüllt) tragen ein eigenes Zeichen, aber nur ab discounts.early.minDrones Drohnen.
-    const seasons = new Set<Season>();
     const eligible = earlyEligible(drones());
     let earlyDays = false;
     let row = document.createElement('tr');
@@ -82,7 +81,7 @@ function openCalendar({ input, box, button, locale, drones, returnTo }: Options)
       if (date < today) cell.setAttribute('aria-disabled', 'true');
       else {
         const { season, early } = dateTerms(cell.dataset.iso, today);
-        if (season) { cell.dataset.season = season; seasons.add(season); label += ' · ' + demandLabel(season); }
+        if (season) { cell.dataset.season = season; label += ' · ' + demandLabel(season); }
         if (early) { earlyDays = true; if (eligible) { cell.dataset.early = ''; label += ' · ' + discountBadge(locale); } }
       }
       cell.setAttribute('aria-label', label);
@@ -94,8 +93,9 @@ function openCalendar({ input, box, button, locale, drones, returnTo }: Options)
     }
     if (row.children.length) { while (row.children.length < 7) row.append(document.createElement('td')); tbody.append(row); }
     while (tbody.children.length < 6) tbody.insertRow().insertCell().colSpan = 7;
-    // Legende: die Nachfrage-Stufen dieses Monats (ruhigste zuerst), dann Frühbucher (Zeichen bzw. Hinweis auf die Grenze)
-    const keys = SEASONS.filter((season) => seasons.has(season)).map((season) => {
+    // Legende: immer alle drei Nachfrage-Stufen (ruhigste zuerst), auch wenn der Monat nur eine zeigt, damit die Abstufung
+    // lesbar bleibt (14.12.2026); dann Frühbucher (Zeichen bzw. Hinweis auf die Grenze)
+    const keys = SEASONS.map((season) => {
       const key = document.createElement('span'); key.className = 'cal-key'; key.dataset.season = season;
       key.append(document.createElement('i'), demandLabel(season));
       return key;

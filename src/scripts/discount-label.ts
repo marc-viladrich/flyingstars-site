@@ -20,10 +20,17 @@ export const earlyMinHint = (locale: string) => t('contactform.earlyMin', { dron
 export const demandLabel = (season: Season) => t(season === 'peak' ? 'contactform.demand.peak'
   : season === 'weekday' ? 'contactform.demand.weekday' : 'contactform.demand.off');
 
-/** Zeile unter dem Datumsfeld: Saisonaufpreis (falls eingerechnet), dann der eingerechnete Frühbuchungsrabatt oder die
- * Bedingung dafür (sechs Monate Vorlauf, ab minDrones Drohnen). */
-export function dateHint(terms: { surcharge: number; discount: number }, locale: string) {
-  const parts = terms.surcharge ? [t('contactform.seasonHint', { amount: money(terms.surcharge, locale).replace(' ', '\u00a0') })] : [];
-  parts.push(terms.discount ? t('contactform.dateDiscount', value(locale)) : t('contactform.earlyHint', { ...value(locale), drones: minDrones(locale) }));
-  return parts.join(' ');
+/** Ein Stück der Zeile unter dem Datumsfeld; accent = in der Akzentfarbe (nur der Frühbucher-Teil). */
+export type HintPart = { text: string; accent?: boolean };
+
+/** Zeile unter dem Datumsfeld als EIN ruhiger Satz (14.12.2026, Moritz: die Saison nicht groß als Preisthema): ohne Termin
+ * die Bedingung für den Frühbuchungsrabatt; mit Termin nur, was für ihn zutrifft: „Hauptsaison: +800 €“ in der normalen
+ * Hinweisfarbe, dazu „10 % Frühbucherrabatt eingerechnet“ oder, bei sechs Monaten Vorlauf unter minDrones Drohnen,
+ * „Frühbucherrabatt ab 150 Drohnen“ in der Akzentfarbe. Die Teile trennt contact.ts mit „ · “. */
+export function dateHint(terms: { dated: boolean; early: boolean; surcharge: number; discount: number }, locale: string): HintPart[] {
+  if (!terms.dated) return [{ text: t('contactform.earlyHint', { ...value(locale), drones: minDrones(locale) }), accent: true }];
+  const parts: HintPart[] = terms.surcharge ? [{ text: t('contactform.seasonHint', { amount: money(terms.surcharge, locale).replace(' ', '\u00a0') }) }] : [];
+  if (terms.discount) parts.push({ text: t('contactform.dateDiscount', value(locale)), accent: true });
+  else if (terms.early) parts.push({ text: earlyMinHint(locale), accent: true });
+  return parts;
 }

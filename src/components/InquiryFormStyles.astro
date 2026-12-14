@@ -63,7 +63,11 @@
      Zahl und zählt beim Neurechnen mit (count-to.js). Kein „inkl. …“ mehr (Marc, 12.12.2026: die gewählten Extras stehen
      direkt darunter); Extras nach Aufwand (Express, Außerhalb Europas) markieren den Preis mit „*“.
      Auf schmalen Handys (320–390 px) bricht der Preis unter das Feld, nichts ragt aus der Box. */
-  span ~ :global(:where(.inquiry) .ask .drones-row) { container: price-row / inline-size; display: flex; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  /* Der Container für die Preiszeile ist das Fieldset (gleiche Breite wie die Zeile), nicht .drones-row selbst: Chromium
+     legte einen Größen-Container im zugeklappten Schritt-1-Bereich (0fr, visibility: hidden) mit Höhe 0 aus und nach dem
+     Aufklappen nicht neu aus, Drohnenfeld und Betrag blieben unsichtbar (14.12.2026). */
+  span ~ :global(:where(.inquiry) .ask .step:has(.drones-row)) { container: price-row / inline-size; }
+  span ~ :global(:where(.inquiry) .ask .drones-row) { display: flex; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; min-width: 0; max-width: 100%; }
   span ~ :global(:where(.inquiry) .ask .drones-row input) { flex: 0 1 8.5rem; width: 8.5rem; min-width: 6.5rem; font-variant-numeric: tabular-nums; }
   span ~ :global(:where(.inquiry) .ask .drones-price) { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2-5); row-gap: var(--space-1); min-width: 0; max-width: 100%; margin: 0; font: 500 var(--text-lg)/1.2 var(--display); letter-spacing: -0.01em; color: var(--muted); font-variant-numeric: tabular-nums; }
   span ~ :global(:where(.inquiry) .ask .drones-price b) { display: inline-block; font-weight: 500; color: var(--accent); white-space: nowrap; border-radius: var(--radius-2); }
@@ -169,6 +173,9 @@
   /* Runde 7 (Marc, 03.12.2026): der Hinweis am Feld meldet eine Korrektur (z. B. 100 Drohnen bei 3D+ → 300), darum in der
      Akzentfarbe: das war so nicht möglich */
   span ~ :global(:where(.inquiry) .ask .note) { color: var(--accent); }
+  /* Zeile unter dem Datum: leer, wenn für den Termin nichts zutrifft (Nebensaison ohne Frühbucherfrist) */
+  span ~ :global(:where(.inquiry) .ask [data-date-discount]:empty) { display: none; }
+  span ~ :global(:where(.inquiry) .ask [data-date-discount] .note) { display: inline-block; } /* Frühbucher-Teil bricht als Ganzes um */
   span ~ :global(:where(.inquiry) .ask .opt-chip[hidden]) { display: none; }
   /* Runde 8 (Marc, 03.12.2026): Hinweis auf den Konfigurator für alle, die viel herumprobieren (unsure-hint.ts). Klein und
      ruhig über den Feldern, eine feine Fläche wie der Hover im Icon-Raster, kein Signalton; gleitet herein. */
@@ -215,10 +222,11 @@
   span ~ :global(:where(.inquiry) .ask .cal td:empty) { cursor: default; }
   span ~ :global(:where(.inquiry) .ask .cal .cal-day) { position: relative; display: grid; place-items: center; width: min(2.5rem, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-round); transition: background-color var(--dur-control); }
   /* Tage und Legende teilen sich Füllung und Rand je Nachfrage-Stufe (Preismodell 14.12.2026: November–März ruhig,
-     April–Oktober Mo–Do gefragt, Fr–So und Silvester sehr gefragt); die Abstufung bleibt deutlich wie bei den Rabatten zuvor. */
-  span ~ :global(:where(.inquiry) .ask .cal [data-season="off"]) { --tint: .1; --ring: .3; }
-  span ~ :global(:where(.inquiry) .ask .cal [data-season="weekday"]) { --tint: .24; --ring: .6; }
-  span ~ :global(:where(.inquiry) .ask .cal [data-season="peak"]) { --tint: .42; --ring: 1; }
+     April–Oktober Mo–Do gefragt, Fr–So und Silvester sehr gefragt). Drei klar getrennte Füllstärken (keine / 0,2 / 0,5) plus Rand; die Tageszahl hält
+     auf jeder Stufe mindestens 4,5:1 (sehr gefragt mit Hover: 4,9:1). */
+  span ~ :global(:where(.inquiry) .ask .cal [data-season="off"]) { --tint: 0; --ring: .3; }
+  span ~ :global(:where(.inquiry) .ask .cal [data-season="weekday"]) { --tint: .2; --ring: .5; }
+  span ~ :global(:where(.inquiry) .ask .cal [data-season="peak"]) { --tint: .5; --ring: 1; }
   span ~ :global(:where(.inquiry) .ask .cal td[data-season] .cal-day) { background: rgb(var(--rgb-amber) / var(--tint)); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / var(--ring)); }
   /* Frühbucher-Tage (ab sechs Monaten, nur ab der Drohnen-Grenze): eigener Punkt unter der Zahl, unabhängig von der Tönung */
   span ~ :global(:where(.inquiry) .ask .cal td[data-early] .cal-day::after) { content: ""; position: absolute; left: 50%; bottom: 0.3rem; width: 0.3125rem; height: 0.3125rem; margin-left: -0.15625rem; border-radius: var(--radius-round); background: var(--cyan); }
