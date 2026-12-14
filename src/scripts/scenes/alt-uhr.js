@@ -1,7 +1,7 @@
 import { t as message } from "../../i18n/ui.mjs";
 import { TAU, WARM, GOLD, PINK, ORANGE, mix, paint, place, smooth, hash, yaw, roll, sway, breathe, sparkle, part, act } from "../show-motion.js";
 import { sampleOutline, circle } from "../show-geometry.js";
-import { share, clockRim, clockDial, hand, bottle3d, cork } from "../show-shapes.js";
+import { share, clockRim, clockDial, CLOCK_SHARES, clockHands, hand, bottle3d, cork } from "../show-shapes.js";
 import { words } from "./words.js";
 
 /** Quadratic Bézier point and unit tangent. */
@@ -17,15 +17,16 @@ function clockScene(n, caption) {
 }
 
 function clock3dScene(n, caption) {
-  const [rim, mh, hh] = share(n, [7, 1.4, 0.9]), pts = [...paint(clockRim(rim, 0.3), WARM), ...paint(hand(mh, 0.72, 0.18), GOLD), ...paint(hand(hh, 0.46, 0.18), GOLD)];
+  const [rim, mh, hh] = share(n,CLOCK_SHARES);
+  const pts = [...paint(clockRim(rim, 0.3), WARM), ...paint(clockHands(mh,hh),GOLD)];
   // the minute hand sweeps once in 20 s, the hour hand a twelfth of that
   return { beats: [{ pts, caption, live: (b, j, t, o) => { if (j >= rim) roll(o, -(j < rim + mh ? t / 20 : t / 240) * TAU); sway(o, t, 0.3); } }] };
 }
 
 async function clockStoryScene(n, caption) {
-  const [rim, mh, hh, sp] = share(n, [4, 1, 0.7, 4]), C = [0, 0.3], K = 0.6, face = rim + mh + hh;
+  const [rim, mh, hh, sp] = share(n, [5.1, 0.46, 0.49, 3.75]), C = [0, 0.3], K = 0.6, face = rim + mh + hh;
   const at = (pts) => place(pts, K, C[0], C[1]);
-  const clock = part("clock", [...paint(at(clockRim(rim, 0.3)), WARM), ...paint(at(hand(mh, 0.72, 0.18)), GOLD), ...paint(at(hand(hh, 0.46, 0.18)), GOLD)]);
+  const clock = part("clock", [...paint(at(clockRim(rim, 0.3)), WARM), ...paint(at(clockHands(mh,hh)),GOLD)]);
   const hands = (j, t, o, k) => { if (j >= rim && j < face) roll(o, (1 - smooth(t / k)) * (j < rim + mh ? 5 / 60 : 5 / 720) * TAU, C[0], C[1]); };
   const sparks = (pts, colour = GOLD) => part("sparks", paint(pts, colour));
   const glowRing = sampleOutline([circle(C[0], C[1], 1.12 * K, 120)], sp).map(([x, y]) => [x, y, 0]);
@@ -68,7 +69,7 @@ function champagneBeat(face, sp) {
 }
 
 function champagneStoryScene(n) {
-  const [rim, mh, hh, sp] = share(n, [4, 1, 0.7, 4]);
+  const [rim, mh, hh, sp] = share(n, [5.1, 0.46, 0.49, 3.75]);
   const pop = champagneBeat(rim + mh + hh, sp);
   return { beats: [{ ...pop, caption: message('showScenes.aChampagneBottleTheCorkPops'), hold: 4.5 }] };
 }

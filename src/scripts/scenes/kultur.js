@@ -84,7 +84,11 @@ function bookStoryScene(n) {
   const TH = 0.2; // the closed book's thickness
   // pose of the book while it opens (u 0 → 1): the front cover and the left page swing over, the right page settles;
   // the whole book slides left so the closed book stands in the middle of the picture
-  const coverAt = (k, u) => { const [s, y] = coverLocal[k % (NC / 2)], dx = -(BW / 2) * (1 - u); return k < NC / 2 ? sheet(s, y, 0, -0.05, dx, 0) : sheet(s, y, Math.PI * u, TH + (0.05 - TH) * u, dx, 0); };
+  const coverAt = (k,u) => {
+    const [s,y] = coverLocal[k % (NC / 2)], dx = -(BW / 2) * (1-u);
+    return k<NC/2 ? sheet(s,y,0,-0.088,dx-0.085*(1-u),0)
+      : sheet(s,y,Math.PI*u,TH+(0.088-TH)*u,dx,0);
+  };
   const pageAt = (k, u) => { const [s, y] = pageLocal[k % (NP / 2)], dx = -(BW / 2) * (1 - u); return k < NP / 2 ? sheet(s, y, BETA * u, TH * 0.3 * (1 - u), dx) : sheet(s, y, (Math.PI - BETA) * u, TH * 0.65 * (1 - u), dx); };
   const inkAt = (k, u) => { const dx = -(BW / 2) * (1 - u); if (k < inkL.length) { const [s, y] = inkL[k]; return sheet(s, y, (Math.PI - BETA) * u, TH * 0.65 * (1 - u) + 0.01, dx); } const [s, y] = inkR[k - inkL.length]; return sheet(s, y, BETA * u, TH * 0.3 * (1 - u) + 0.01, dx); };
   const cover = (u) => paint(Array.from({ length: NC }, (_, k) => coverAt(k, u)), COVER), pages = (u) => paint(Array.from({ length: NP }, (_, k) => pageAt(k, u)), WARM);
@@ -96,51 +100,67 @@ function bookStoryScene(n) {
     const L = 0.95, lean = 0.62, vane = line(...curve(10, (u) => [0.28 * L + u * 0.72 * L, 0.11 * Math.sin(Math.PI * u ** 0.8) * (1 - 0.3 * u)]), ...curve(10, (u) => [L - u * 0.72 * L, -0.07 * Math.sin(Math.PI * (1 - u) ** 0.8)]));
     const shaft = line([0, 0], [L * 1.04, 0]);
     const [a, b] = share(NQ, [1.2, 3]);
-    return [...sampleOutline([shaft], a), ...sampleOutline([vane], b)].map(([x, y]) => [x * Math.cos(lean) - y * Math.sin(lean), x * Math.sin(lean) + y * Math.cos(lean), 0.15]);
+    return [...sampleOutline([shaft], a), ...sampleOutline([vane], b)].map(([x, y]) => [x * Math.cos(lean) - y * Math.sin(lean), x * Math.sin(lean) + y * Math.cos(lean), 0.045*x]);
   })();
   const quillColour = (p, i) => (i < 8 ? GOLD : mix(WARM, VIOLET, 0.55));
   const quillAt = (x, y, z = 0, a = 0) => paint(quillLocal.map(([qx, qy, qz]) => [x + qx * Math.cos(a) - qy * Math.sin(a), y + qx * Math.sin(a) + qy * Math.cos(a), z + qz]), quillColour);
-  // the pen: three rows on the right page, written left to right, back to the start of the next row lifted a little
+  // Three rows on the right page, written left to right, then lift away.
   const TW = 1.6, TR = 1.35, T0 = 0.6, rowsY = [0.3, 0.06, -0.18], S0 = 0.12, S1 = 0.84;
   const pen = (t) => {
     let u = t - T0;
     for (let r = 0; r < 3; r++) {
-      if (u < TW) { const w = smooth(u / TW); return [S0 + (S1 - S0) * w, rowsY[r] - 0.04, r + w, 0]; }
+      if (u < TW) { const w = smooth(u / TW); return [S0 + (S1 - S0) * w, rowsY[r], r + w, 0]; }
       u -= TW;
       // vierzehnte Fassung: die Feder gleitet ohne Hüpfer zurück an den Zeilenanfang (das kurze Anheben vor dem
       // Absenken auf die nächste Zeile war eine kleine Gegenbewegung)
-      if (r < 2 && u < TR) { const w = smooth(u / TR); return [S1 + (S0 - S1) * w, rowsY[r] + (rowsY[r + 1] - rowsY[r]) * w - 0.04, r + 1, 0]; }
+      if (r < 2 && u < TR) { const w = smooth(u / TR); return [S1 + (S0 - S1) * w, rowsY[r] + (rowsY[r + 1] - rowsY[r]) * w, r + 1, 0]; }
       if (r < 2) u -= TR;
     }
-    const w = smooth(u / 1.6); return [S1 + 0.1 * w, rowsY[2] - 0.04 + 0.25 * w, 3, 0.2 * w]; // done: the pen lifts away
+    const w = smooth(u / 1.6); return [S1 + 0.1 * w, rowsY[2] + 0.25 * w, 3, 0.2 * w]; // done: the pen lifts away
   };
-  const nibAt = (t) => { const [s, y, , lift] = pen(t), p = sheet(s, y, BETA); return [p[0], p[1] + lift, p[2] + lift * 0.4]; };
+  const nibAt = (t) => { const [s, y, , lift] = pen(t), p = sheet(s, y, BETA, 0.01); return [p[0], p[1] + lift, p[2] + lift * 0.4]; };
   const nib0 = nibAt(0);
   const starAt = (cx, cy, R) => { const out = sampleOutline([starPath(cx, cy, R), starPath(cx, cy, R * 0.8, 0.38)], NI + NS); return out.map(([x, y], i) => [x, y, i % 2 ? 0.05 : -0.05]); };
   const STAR = [0, 1.22, 0.5], finalStar = starAt(...STAR);
   const sky = paint(Array.from({ length: NS }, (_, k) => [-1.25 + 2.5 * ((k + hash(k + 1)) / NS), 0.74 + 0.36 * hash(k + 11), (hash(k + 5) - 0.5) * 0.5]), (p, i) => (i % 3 ? WARM : GOLD));
   const twinkle = (j, t, o) => { o[3] = sparkle(j, t, 0.6, 1.25); drift(o, j, t, 0.03); }; // vierzehnte Fassung: die Sterne treiben sanft
-  const rest = [quillAt(0.68, -0.5, 0.1, -0.15)];
+  const stand = [0.68,-0.5,0.1], rest = quillAt(...stand,0.24);
+  // Lift while the cover swings past, then place the nib on the first row.
+  const approach = (t,o) => {
+    const lift=smooth((t-0.8)/2.65), reach=smooth((t-1.6)/2);
+    roll(o,0.24*(1-lift),nib0[0],nib0[1]);
+    o[0]+=(stand[0]-nib0[0])*(1-reach);
+    o[1]+=(stand[1]-nib0[1])*(1-lift);
+    o[2]+=(stand[2]-nib0[2])*(1-lift);
+  };
+  // One readable cover while closed. The sheets emerge from under it, with
+  // a slightly later reveal on the left as it swings past the spine.
+  const pageLight = (j,u) => j<NC/2 ? 0.55+0.45*u : j<NC ? 1 :
+    0.08+0.86*smooth((u-(j<NC+NP/2 ? 0.11 : 0.34))/0.42);
   const I0 = NC + NP, Q0 = I0 + NI, S0i = Q0 + NQ;
   const ink = (pts, colour = INK) => part("ink", paint(pts, colour));
   return { beats: [
-    act([part("cover", cover(0), { rigid: true }), part("pages", pages(0), { rigid: true }), ink(frame), part("quill", rest[0], { rigid: true }), part("stars", sky)], { caption: message('kultur.aClosedBookAndAQuill'), hold: 1.4, frame: "book", live: (b, j, t, o) => { if (j >= S0i) twinkle(j, t, o); else if (j >= I0 && j < Q0) o[3] = glint(b[0] - b[1], t, 3.2, 0.45); sway(o, t, 0.2, 10); } }),
+    act([part("cover", cover(0), { rigid: true }), part("pages", pages(0), { rigid: true }), ink(frame), part("quill", rest, { rigid: true }), part("stars", sky)], { caption: message('kultur.aClosedBookAndAQuill'), hold: 1.4, frame: "book", live: (b, j, t, o) => { if (j < I0) o[3]=pageLight(j,0);
+      else if (j < Q0) o[3] = glint(b[0]-b[1], t, 3.2, 0.45);
+      else if (j >= S0i) twinkle(j,t,o); } }),
     act([part("cover", cover(1), { rigid: true }), part("pages", pages(1), { rigid: true }), ink(inkOpen), part("quill", quillAt(...nib0), { rigid: true }), part("stars", sky)], { caption: message('kultur.itOpens'), hold: 3.8, frame: "book", live: (b, j, t, o) => {
       const u = smooth((t - 0.4) / 3.2);
       const p = j < NC ? coverAt(j, u) : j < I0 ? pageAt(j - NC, u) : j < Q0 ? inkAt(j - I0, u) : null;
       if (p) { o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; }
-      if (j >= I0 && j < Q0) o[3] = j - I0 < inkL.length ? 0.3 + 0.75 * u : 0.15;
-      if (j >= S0i) twinkle(j, t, o);
+      if (j<I0) o[3]=pageLight(j,u);
+      else if (j<Q0) o[3] = j-I0<inkL.length ? 1.05*smooth((u-0.48)/0.42) : 0;
+      else if (j<S0i) approach(t,o);
+      else twinkle(j,t,o);
     } }),
     act([part("cover", cover(1), { rigid: true }), part("pages", pages(1), { rigid: true }), ink(inkOpen), part("quill", quillAt(...nib0), { rigid: true }), part("stars", sky)], { caption: message('kultur.aQuillWrites'), hold: 9, frame: "book", writes: ["quill"], live: (b, j, t, o) => {
       if (j >= Q0 && j < S0i) { const q = nibAt(t); roll(o, 0.04 * Math.sin((t * TAU) / 1.8), nib0[0], nib0[1]); o[0] += q[0] - nib0[0]; o[1] += q[1] - nib0[1]; o[2] += q[2] - nib0[2]; }
       else if (j >= I0 && j < Q0) {
         const k = j - I0 - inkL.length;
         if (k < 0) o[3] = 1.05;
-        else { const r = Math.floor(k / 8), s = inkR[k][0], [ps, , row] = pen(t), at = row - r - (s - S0) / (S1 - S0); o[3] = row >= r + 1 ? 1.05 : at < -0.02 ? 0.15 : 1.05 + 0.6 * Math.exp(-(((ps - s) / 0.05) ** 2)); }
+        else { const r = Math.floor(k / 8), s = inkR[k][0], [ps, , row] = pen(t), at = row - r - (s - S0) / (S1 - S0); o[3] = row >= r + 1 ? 1.05 : at < -0.02 ? 0 : 1.05 + 0.6 * Math.exp(-(((ps - s) / 0.05) ** 2)); }
       } else if (j >= S0i) twinkle(j, t, o);
     } }),
-    act([part("cover", cover(1), { rigid: true }), part("pages", pages(1), { rigid: true }), part("quill", quillAt(nib0[0] + 0.62, nib0[1] + 0.25, nib0[2]), { rigid: true }), part("star", paint(finalStar, GOLD))], { caption: message('kultur.theLinesRiseFromThePagesAndBecomeAStar'), frame: "star", cloud: ["star"], live: (b, j, t, o) => { if (j >= NC + NP + NQ) { yaw(o, Math.sin(t * 0.5) * 0.5, STAR[0], 0); o[3] = glint(b[0] + b[1], t, 3.6, 0.45, -0.6, 1.8); } else sway(o, t, 0.15, 12); } }),
+    act([part("cover", cover(1), { rigid: true }), part("pages", pages(1), { rigid: true }), part("quill", quillAt(...nibAt(9)), { rigid: true }), part("star", paint(finalStar, GOLD))], { caption: message('kultur.theLinesRiseFromThePagesAndBecomeAStar'), frame: "star", cloud: ["star"], live: (b, j, t, o) => { if (j >= NC + NP + NQ) { yaw(o, Math.sin(t * 0.5) * 0.5, STAR[0], 0); o[3] = glint(b[0] + b[1], t, 3.6, 0.45, -0.6, 1.8); } else sway(o, t, 0.15, 12); } }),
   ] };
 }
 
