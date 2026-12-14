@@ -20,6 +20,10 @@ export const STUFE_DER_KLASSE = {
 
 /** Formklasse und Begründung je Katalogmotiv mit 3D-Fassung (Register in index.js). */
 export const KLASSE_KATALOG = {
+  fledermaeuse: ['tier', 'Drei Fledermäuse mit einzeln gefalteten Handflügeln fliegen eine Kurve'],
+  golfer: ['figur', 'Golfer verlagert sein Gewicht, schlägt ab und blickt dem Ball nach'],
+  bagger: ['fahrzeug', 'Kettenbagger mit Ausleger, Stiel und kippbarer Schaufel'],
+  kuhufo: ['szene', 'Eine fliegende Untertasse hebt die Kuh im Lichtkegel an'],
   stern: ['zeichen', 'ein Stern mit Graten, dreht sich'],
   sonne: ['zeichen', 'Kugelkern mit Strahlenkrone, die Krone dreht sich'],
   galaxie: ['zeichen', 'zwei Spiralarme in einer geneigten Scheibe, starre Drehung'],
