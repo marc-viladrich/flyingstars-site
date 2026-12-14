@@ -73,13 +73,11 @@
   /* Runde 3 (13.12.2026): Extras nach Aufwand stehen in der Hinweiszeile unter dem Feld („… zzgl. Anfahrt & Express*“),
      keine eigene Fußnote unter dem Preis: der Preis bleibt mittig neben dem Feld */
   span ~ :global(:where(.inquiry) .ask .note-star) { color: var(--amber); }
-  /* Rabatt (Runde 6, Marc 14.12.2026): in derselben Zeile wie der Preis, Reihenfolge rabattierter Preis, durchgestrichener
-     Listenpreis, Abzeichen; nur bei Platzmangel (z. B. Textzoom) darf die Zeile umbrechen */
+  /* Preis und Rabattabzeichen teilen eine Zeile, bei Textzoom darf sie umbrechen. */
   span ~ :global(:where(.inquiry) .ask .drones-deal) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2-5); font: 400 var(--text-label)/1.2 var(--body); letter-spacing: 0; }
   span ~ :global(:where(.inquiry) .ask .drones-deal[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .drones-badge) { display: inline-block; padding: var(--space-1) var(--space-2-5); border: 1px solid rgb(var(--rgb-amber) / 0.5); border-radius: var(--radius-pill); background: rgb(var(--rgb-amber) / 0.12); color: var(--amber); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  span ~ :global(:where(.inquiry) .ask .drones-list) { color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration-thickness: 0.0625rem; }
-  /* Nach dem Umbruch unter die Eingabe bleiben Preis, Liste und Rabatt auch
+  /* Nach dem Umbruch unter die Eingabe bleiben Preis und Rabatt auch
      in schmalen Formularen zusammen. Der Stern reserviert weiterhin seinen Platz. */
   @container price-row (max-width: 22rem) {
     span ~ :global(:where(.inquiry) .ask .drones-price:has(.drones-deal:not([hidden]))) { font-size: var(--text-base); column-gap: var(--space-1); }

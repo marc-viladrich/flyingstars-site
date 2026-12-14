@@ -233,7 +233,7 @@ test('Übergabe Konfigurator → Formular: Drohnenzahl und Extras kommen an; alt
 });
 
 // ---------- Runde 3 (13.12.2026): gemeinsamer Zustand, Design-Mitsprache, Rabatte und Feedbackschleifen im Formular ----------
-test('Formularpreis = Preistabelle: Stufe mit Aufpreis, Rabatt wie discountedPrice, Listenpreis für den Strich', () => {
+test('Formularpreis = Preistabelle: Stufe mit Aufpreis, Rabatt wie discountedPrice, Listenpreis als Rechengrundlage', () => {
   for (const tier of ['freie-hand', 'gemeinsam', 'detail']) {
     for (const n of [100, 200, 455, 1000, 2500]) {
       assert.equal(inquiryEstimate(n, [], { tier }).amount, fromPrice(n, tier), `${tier} ${n} ohne Rabatt = Ab-Preis`);
@@ -353,7 +353,7 @@ test('Formular: Design-Mitsprache, Rabatt am Preis, Feedback-Zähler, Extras auf
   assert.match(step1, /checked=\{x\.id === 'freie-hand'\}/, 'ohne JavaScript Freie Hand');
   assert.match(astro, /data-drones-deal hidden/);
   assert.match(astro, /data-drones-badge/);
-  assert.match(astro, /<s class="drones-list"/);
+  assert.doesNotMatch(astro + script, /data-drones-(list|was)|contactform\.priceWas|drones-list/);
   // dieselbe Rechnung wie die Preistabelle, Rabatt aus dem gemeinsamen Zustand
   assert.match(script, /inquiryEstimate\(.*\{ tier: selectedTier\(\), discount: discountPercent\(state\), feedbackCount \}\)/);
   assert.match(script, /computeDateDiscounts\(value\)/);
@@ -370,7 +370,7 @@ test('Formular: Design-Mitsprache, Rabatt am Preis, Feedback-Zähler, Extras auf
   for (const locale of ['de', 'en', 'nl']) {
     const t = createTranslator(locale);
     assert.match(t('contactform.showExtras', { n: 2 }), /\(2\)$/);
-    assert.match(t('contactform.priceBadge.early', { percent: '10 %' }), /^−10 % \S/);
+    assert.match(t('contactform.priceBadge', { percent: '10 %' }), /^−10 % \S/);
     assert.match(t('preise.examples.discountCapped', { percent: '15 %' }), /^−15 % \S/);
     assert.ok(t('contactform.feedbackReset'));
   }
@@ -379,7 +379,7 @@ test('Formular: Design-Mitsprache, Rabatt am Preis, Feedback-Zähler, Extras auf
 });
 
 // Runde 6 (Marc, 14.12.2026): Rabattkarte ohne „Zusammen höchstens …“, das Abzeichen unter der großen Zahl sagt nur
-// „Maximalrabatt“; im Formular eine Zeile „rabattierter Preis, durchgestrichener Listenpreis, −15 % Maximalrabatt“ ohne
+// „Maximalrabatt“; im Formular eine Zeile „rabattierter Preis, −15 % Maximalrabatt“ ohne
 // Mittelpunkt, in allen Sprachen und in allen Abzeichen (Frühbucher, Winter, Unter der Woche, Höchstrabatt).
 test('Rabatt: Karte nur „Maximalrabatt“ ohne Höchstsatz-Satz, Formular in einer Zeile ohne Mittelpunkt', () => {
   const card = source('../components/pricing/PriceExamples.astro'), astro = source('../components/sections/ContactForm.astro');
@@ -394,13 +394,13 @@ test('Rabatt: Karte nur „Maximalrabatt“ ohne Höchstsatz-Satz, Formular in e
     const capped = t('preise.examples.discountCapped', { percent: '15 %' }), label = t('preise.examples.discountCappedLabel');
     assert.equal(capped, `−15 % ${label}`, `${locale}: „−15 % Maximalrabatt“`);
     assert.doesNotMatch(label, /%|·/);
-    for (const key of ['early', 'winter', 'weekday']) assert.doesNotMatch(t(`contactform.priceBadge.${key}`, { percent: '10 %' }), /·/, `${locale} ${key}`);
+    assert.equal(t('contactform.priceBadge', { percent: '10 %' }), '−10 % ' + ({ de: 'Rabatt', en: 'discount', nl: 'korting' })[locale]);
   }
-  // Reihenfolge in der Preiszeile: rabattierter Preis, Listenpreis, Abzeichen
+  // Reihenfolge in der Preiszeile: rabattierter Preis, Abzeichen
   const line = astro.slice(astro.indexOf('<p class="drones-price"'), astro.indexOf('</p>', astro.indexOf('<p class="drones-price"')));
-  const order = ['data-drones-price', 'data-drones-star', 'data-drones-list', 'data-drones-badge'].map((m) => line.indexOf(m));
+  const order = ['data-drones-price', 'data-drones-star', 'data-drones-badge'].map((m) => line.indexOf(m));
   assert.ok(order.every((i) => i >= 0), JSON.stringify(order));
-  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'Preis, *, Listenpreis, Abzeichen');
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'Preis, *, Abzeichen');
   // eine Zeile: Preis und Rabatt nebeneinander, kein eigener Absatz über dem Preis
   assert.match(styles, /\.drones-row\) \{ container: price-row \/ inline-size;/);
   assert.match(styles, /@container price-row [^{]+\{[^}]*\.drones-price:has\(\.drones-deal:not\(\[hidden\]\)\)[^{]*\{[^}]*column-gap: var\(--space-1\)/);

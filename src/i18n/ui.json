@@ -1059,20 +1059,10 @@
     "en": "Previous month",
     "nl": "Vorige maand"
   },
-  "contactform.priceBadge.early": {
-    "de": "−{percent} Frühbucher",
-    "en": "−{percent} Early booking",
-    "nl": "−{percent} Vroegboeken"
-  },
-  "contactform.priceBadge.weekday": {
-    "de": "−{percent} Unter der Woche",
-    "en": "−{percent} Midweek",
-    "nl": "−{percent} Doordeweeks"
-  },
-  "contactform.priceBadge.winter": {
-    "de": "−{percent} Winter",
-    "en": "−{percent} Winter",
-    "nl": "−{percent} Winter"
+  "contactform.priceBadge": {
+    "de": "−{percent} Rabatt",
+    "en": "−{percent} discount",
+    "nl": "−{percent} korting"
   },
   "contactform.priceNoteOne": {
     "de": "{note} & {a}",
@@ -1083,11 +1073,6 @@
     "de": "{note}, {a} & {b}",
     "en": "{note}, {a} & {b}",
     "nl": "{note}, {a} & {b}"
-  },
-  "contactform.priceWas": {
-    "de": "statt {price}",
-    "en": "instead of {price}",
-    "nl": "in plaats van {price}"
   },
   "contactform.privacyConsent": {
     "de": "Mit dem Absenden dieses Formulars stimme ich der [Datenschutzerklärung] von FlyingStars zu.",

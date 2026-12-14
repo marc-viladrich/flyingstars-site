@@ -89,8 +89,8 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
             {/* Marc, 12.12.2026: kein „inkl. …“ mehr (die gewählten Extras stehen direkt darunter); Extras nach Aufwand
                  markieren den Preis mit „*“ und stehen in der Hinweiszeile darunter (Runde 3: keine eigene Fußnote mehr, die
                  schob den Preis aus der Mitte). Mit Rabatt in derselben Zeile (Runde 6, Marc 14.12.2026): rabattierter Preis,
-                 durchgestrichener Listenpreis, Abzeichen „−15 % Maximalrabatt“, contact.ts */}
-            <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-star" data-drones-star aria-hidden="true">*</span><span class="drones-deal" data-drones-deal hidden><s class="drones-list" data-drones-list aria-hidden="true"></s><span class="sr-only" data-drones-was></span><span class="drones-badge" data-drones-badge></span></span></p>
+                 Abzeichen „−15 % Maximalrabatt“, contact.ts */}
+            <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-star" data-drones-star aria-hidden="true">*</span><span class="drones-deal" data-drones-deal hidden><span class="drones-badge" data-drones-badge></span></span></p>
           </div>
           <span class="hint" id="f-drohnen-hint" data-price-note>{t('showconfigurator.priceNote')}</span>
           <span class="hint note" id="f-drohnen-note" aria-live="polite"></span>

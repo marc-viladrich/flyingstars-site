@@ -81,7 +81,7 @@ if (form) {
   const hint = unsureHint(form, { fromConfigurator: params.has('show') });
   // Preismodell 2027 (12.12.2026): die Drohnenzahl als letztes Feld der Show, darunter Design-Mitsprache und Extras. Daneben
   // der Preis mit derselben Rechnung wie die Preistabelle (inquiryEstimate, inquiry.mjs): ohne Rabatt der Ab-Preis, mit
-  // Rabatt der rabattierte Listenpreis samt Abzeichen und durchgestrichenem Listenpreis, plus Extras mit festem Betrag.
+  // Rabatt der rabattierte Preis samt Abzeichen, plus Extras mit festem Betrag.
   // Marc, 12.12.2026: kein Budgetfeld und keine Obergrenze. Unter 100 wird beim Verlassen des Felds angehoben; über
   // DRONES_MAX bleibt die Zahl stehen, mit ruhigem Hinweis „Großshow“, und der Preis rechnet linear weiter.
   // Runde 3 (13.12.2026): Drohnenzahl, Stufe, Rabatte, Datum, Extras und Feedbackschleifen sind ein gemeinsamer Zustand mit
@@ -93,8 +93,6 @@ if (form) {
   const priceBox = priceEl.closest<HTMLElement>('.drones-price')!;
   const dealEl = form.querySelector<HTMLElement>('[data-drones-deal]');
   const badgeEl = form.querySelector<HTMLElement>('[data-drones-badge]');
-  const listEl = form.querySelector<HTMLElement>('[data-drones-list]');
-  const wasEl = form.querySelector<HTMLElement>('[data-drones-was]');
   const priceNoteEl = form.querySelector<HTMLElement>('[data-price-note]');
   const tierInputs = [...form.querySelectorAll<HTMLInputElement>('[name=stufe]')];
   const extraInputs = [...form.querySelectorAll<HTMLInputElement>('[name=extras]')];
@@ -162,23 +160,17 @@ if (form) {
       clearTimeout(variablePulse); variablePulse = window.setTimeout(() => priceBox.classList.remove('is-variable-on'), 1200);
     } else if (!on) priceBox.classList.remove('is-variable-on');
   };
-  // Rabatt am Preis (Runde 3, Runde 6 Marc 14.12.2026): in einer Zeile rabattierter Preis, Listenpreis durchgestrichen, Abzeichen
-  // „−10 % Frühbucher“ bzw. beim Höchstrabatt „−15 % Maximalrabatt“ (ohne Mittelpunkt) in Bernstein mit weichem Leuchten (nur
-  // mit Bewegung). Rechnung wie in der Preistabelle.
+  // In der Anfrage genügt der rabattierte Betrag mit dem aktuellen Nachlass.
   let shownDiscount = 0, cheer = 0;
-  const syncDeal = (state: ShowState, pct: number, list: number) => {
-    if (!dealEl || !badgeEl || !listEl) return;
+  const syncDeal = (pct: number) => {
+    if (!dealEl || !badgeEl) return;
     const capped = pct >= MAX_DISCOUNT;
     dealEl.hidden = pct === 0;
     priceBox.classList.toggle('has-deal', pct > 0);
     priceBox.classList.toggle('is-capped', pct > 0 && capped);
     if (pct > 0) {
       badgeEl.textContent = capped ? t('preise.examples.discountCapped', { percent: pctText(MAX_DISCOUNT) })
-        : state.early ? t('contactform.priceBadge.early', { percent: pctText(pct) })
-        : state.winter ? t('contactform.priceBadge.winter', { percent: pctText(pct) })
-        : t('contactform.priceBadge.weekday', { percent: pctText(pct) });
-      listEl.textContent = shown$(list);
-      if (wasEl) wasEl.textContent = t('contactform.priceWas', { price: shown$(list) });
+        : t('contactform.priceBadge', { percent: pctText(pct) });
     }
     if (pct !== shownDiscount && pct > 0) {
       priceBox.classList.remove('is-cheer'); void priceBox.offsetWidth; priceBox.classList.add('is-cheer');
@@ -193,9 +185,9 @@ if (form) {
   const syncPrice = () => {
     const state = loadShowState();
     const picked = extraInputs.filter((input) => input.checked && input.value !== 'feedback').map((input) => input.value);
-    const { amount, list, discount, variable } = inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked, { tier: selectedTier(), discount: discountPercent(state), feedbackCount });
+    const { amount, discount, variable } = inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked, { tier: selectedTier(), discount: discountPercent(state), feedbackCount });
     syncVariable(variable);
-    syncDeal(state, discount, list);
+    syncDeal(discount);
     const nextExact = discount > 0;
     if (amount === target && nextExact === exact) return;
     const first = target === 0;
