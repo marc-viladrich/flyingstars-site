@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { kidRig, dogRig, KID_DRONES } from './chopper-play.js';
 import { chopperMood, MOOD_COUNT } from './chopper-moods.js';
-import { CHOPPER_COUNT } from './chopper.js';
+import { CHOPPER_COUNT, chopperBehaviour, dogRig as sharedDogRig } from './chopper.js';
 
 const P = 12.4, D = CHOPPER_COUNT, G = KID_DRONES.girl.body + 2 * KID_DRONES.girl.arm, B = KID_DRONES.boy.body + 2 * KID_DRONES.boy.arm;
 const RANGES = { dog: [0, D], girl: [D, D + G], boy: [D + G, D + G + B] };
@@ -77,4 +77,52 @@ test('nahtlose Schleife und ruhige Binnenlinien', async () => {
   const hot = []; a.wt.forEach((v, i) => { if (v > 1) hot.push(i); });
   assert.equal(hot.length, 1 + 2 + 2, 'nur die Augen von Hund und Kindern funkeln');
   assert.ok(a.wt.filter((v) => v < 0.7).length > 40, 'Binnenlinien leuchten ruhiger');
+});
+
+test('Runde 8: eine Quelle für happy (Danke/Team) und 404, nahtloser Salto ohne Risse und ohne Abschneiden', async () => {
+  assert.equal(dogRig(), sharedDogRig(), 'chopper-play.js und chopper.js liefern dasselbe Rig');
+  const rig = sharedDogRig(), pairs = [];
+  rig.pts.forEach((d, k) => { if (rig.pts[k + 1]?.line === d.line) pairs.push([k, k + 1]); });
+  const len = (x, y, [i, j]) => Math.hypot(x[i] - x[j], y[i] - y[j]);
+
+  // happy (Danke/Team): 5-s-Schleife mit Rückwärtssalto
+  const { count, behaviour } = await chopperMood('happy');
+  assert.equal(count, CHOPPER_COUNT);
+  const tx = new Float32Array(count), ty = new Float32Array(count), sw = { w: 600, h: 450, scale: 0.68, retarget() {}, wt: new Float32Array(count) };
+  behaviour(0, tx, ty, sw);
+  const restX = Float32Array.from(tx), restY = Float32Array.from(ty);
+  assert.equal([...sw.wt].filter((v) => v > 1).length, 1, 'happy: nur das Auge leuchtet als Kern');
+  assert.ok([...sw.wt].filter((v) => v < 0.7).length >= 25, 'happy: Binnenlinien ruhiger');
+  const eyeIdx = rig.pts.findIndex((d) => d.tag === 'eye');
+  const restEyeY = restY[eyeIdx];
+  let worst = 0, maxX = 0, maxY = 0, eyeBelowCenter = false;
+  for (let k = 0; k <= 100; k++) {
+    behaviour(1 + k * 0.05, tx, ty, sw);
+    for (let i = 0; i < count; i++) { maxX = Math.max(maxX, Math.abs(tx[i])); maxY = Math.max(maxY, Math.abs(ty[i])); }
+    if (ty[eyeIdx] > restEyeY + 0.15) eyeBelowCenter = true; // im Salto kopfüber
+    for (const pr of pairs) worst = Math.max(worst, len(tx, ty, pr) / Math.max(len(restX, restY, pr), 0.01));
+  }
+  assert.ok(eyeBelowCenter, 'happy: Chopper dreht im Salto wirklich über Kopf');
+  assert.ok(worst < 1.8, `happy: Dehnung ${worst.toFixed(2)}`);
+  assert.ok(maxX < 0.9 && maxY < 0.7, `happy: bleibt in der Danke-Bühne (${maxX.toFixed(3)}, ${maxY.toFixed(3)})`);
+  const aX = new Float32Array(count), aY = new Float32Array(count), bX = new Float32Array(count), bY = new Float32Array(count);
+  behaviour(1, aX, aY, sw); behaviour(6, bX, bY, sw);
+  let seam = 0; for (let i = 0; i < count; i++) seam = Math.max(seam, Math.hypot(aX[i] - bX[i], aY[i] - bY[i]));
+  assert.ok(seam < 1e-4, `happy: Schleifen-Sprung ${seam}`);
+
+  // 404: Patrouille, Aufmerksamkeit, Wende über retarget(3200), keine Risse
+  let att = false, turns = 0;
+  const b404 = await chopperBehaviour(() => att);
+  const sw4 = { w: 740, h: 555, scale: 0.46, retarget(ms) { if (ms === 3200) turns++; }, wt: new Float32Array(count) };
+  b404(0, tx, ty, sw4);
+  const r4X = Float32Array.from(tx), r4Y = Float32Array.from(ty);
+  assert.equal([...sw4.wt].filter((v) => v > 1).length, 1, '404: nur das Auge leuchtet als Kern');
+  let worst4 = 0;
+  for (let k = 0; k < 450; k++) {
+    if (k === 250) att = true;
+    b404(1 + k * 0.03, tx, ty, sw4);
+    for (const pr of pairs) worst4 = Math.max(worst4, len(tx, ty, pr) / Math.max(len(r4X, r4Y, pr), 0.01));
+  }
+  assert.ok(worst4 < 1.8, `404: Dehnung ${worst4.toFixed(2)}`);
+  assert.ok(turns >= 1, '404: Wende startet die Wolke über retarget(3200)');
 });
