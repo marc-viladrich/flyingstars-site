@@ -69,11 +69,11 @@ function pointAt(st, d) {
 // Bühne: Ring (Radius 1) mit zwölf Strichen außen, Ziffer innen. Zwei Ebenen: vorn z = +D, hinten −D (Ring ±DR).
 export const CAP = 1.4, RING = 1, TICK = [0.045, 0.105], DEPTH = 0.15, DR = 0.1, BEZEL = 1.16;
 /** Runde 11b (Marc 21.11.2026: „kann mit viiiiiel viel weniger Drohnen auch schon super funktionieren, einfach deutlich
- * geringere Liniendichte“): lockere Linie, seit Runde 11c (nur noch 3 → 0) ab 300 Drohnen. Mehr Drohnen kaufen ein Teil (ab 480 eine Lünette außen um die
+ * geringere Liniendichte“): lockere Linie, seit Runde 11c (nur noch 3 → 0) ab 300 Drohnen. Mehr Drohnen kaufen ein Teil (ab 600 eine Lünette außen um die
  * Sekundenstriche, im 3D+-Feuerwerk mehr Meridiane und Strahlen), nicht dichtere Linien: der Abstand bleibt von 400 bis
  * 1000 etwa gleich (Wächter). */
-export const level = (n) => (n >= 600 ? 2 : n >= 480 ? 1 : 0);
-/** Zwei Strahlen pro Stundenstrich, bei großen Direktaufrufen eine volle Minutenteilung. */
+export const level = (n) => (n >= 800 ? 2 : n >= 600 ? 1 : 0);
+/** ab 800: ein Strahlenkranz aus 60 kurzen Strahlen außen um die Lünette (wie die Minutenteilung einer Festuhr). */
 export const RAYS = 60, RAY_R = [BEZEL + 0.05, BEZEL + 0.13];
 /** Tiefe der Ziffer in 3D+: schlanker, weil sie sich dort um π dreht. Vorder- und Hinterebene laufen dabei auf Kreisen;
  * bei 0,15 begannen Drohnen nahe der Achse die Drehung sichtbar in der Gegenrichtung (Finten-Wächter), bei 0,08 bleibt das
@@ -155,10 +155,9 @@ const wrap = (a) => a - TAU * Math.floor((a + Math.PI) / TAU); // auf (−π, π
 export function countdownModel(n, flips = new Set()) {
   const half = [Math.ceil(n / 2), Math.floor(n / 2)], K = LABELS.length;
   const X = LABELS.map(() => new Float64Array(n)), Y = LABELS.map(() => new Float64Array(n)), Z = LABELS.map(() => new Int8Array(n)), ROLE = LABELS.map(() => new Uint8Array(n));
-  // feste Teile je Ebene: Sekundenstriche, ab 480 die Lünette (ihre Drohnenzahl beim Abstand, den der Rest ergibt)
+  // feste Teile je Ebene: Sekundenstriche, ab 600 die Lünette (ihre Drohnenzahl beim Abstand, den der Rest ergibt)
   const ticks = tickPts().map((p) => [...p, 2]), lv = level(n);
-  const rays = n >= 800 ? RAYS : 2 * TICKS;
-  if (lv >= 2) for (let q = 0; q < rays; q++) { const a = Math.PI / 2 + ((q + 0.5) / rays) * TAU; for (const r of RAY_R) ticks.push([Math.cos(a) * r, Math.sin(a) * r, 3]); }
+  if (lv >= 2) for (let q = 0; q < RAYS; q++) { const a = Math.PI / 2 + ((q + 0.5) / RAYS) * TAU; for (const r of RAY_R) ticks.push([Math.cos(a) * r, Math.sin(a) * r, 3]); }
   if (lv >= 1) { const est = (RING_L + 4.3 + TAU * BEZEL) / (half[1] - ticks.length), b = Math.round((TAU * BEZEL) / est); for (let q = 0; q < b; q++) { const a = Math.PI / 2 + ((q + 0.5) / b) * TAU; ticks.push([Math.cos(a) * BEZEL, Math.sin(a) * BEZEL, 3]); } }
   const T = ticks.length;
   const lay = LABELS.map((l) => numberLayout(l, half[1], T));

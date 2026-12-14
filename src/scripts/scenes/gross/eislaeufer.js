@@ -1,5 +1,5 @@
 import { t as message } from '../../../i18n/ui.mjs';
-// Eisläuferpaar auf der Winterbahn (Runde 11b, große Motive, Kandidat FSK-012), Anlass Winter & Silvester, ab 400 Drohnen in
+// Eisläuferpaar auf der Winterbahn (Runde 11b, große Motive, Kandidat FSK-012), Anlass Winter & Silvester, ab 250 Drohnen in
 // 3D und 3D+. Bauweise wie der 3D-Fußballer und der Erste Tanz: jede Figur aus wenigen klaren Körpern (Kopf, Rumpf, Hüfte
 // als Ellipsoide, Glieder als Röhren), nur Linien, locker besetzt; unter den Stiefeln die Kufen als kurze Goldlinien. Bewegt
 // wird über Gelenke (Vorwärtskinematik wie beim Fußballer): Rumpf um die Taille, Arme um Schulter und Ellbogen, Beine um
@@ -8,15 +8,15 @@ import { t as message } from '../../../i18n/ui.mjs';
 // Die Spuren der Kufen sind Licht: Drohnen liegen knapp unter dem Eis entlang der Bahnen, dunkel, bis eine Kufe über sie
 // hinwegzieht; dann leuchten sie auf und glimmen nach (keine Drohne fliegt hinter der Kufe her).
 //
-//   skaters3d (3D, ab 400): Paarpirouette. Beide fassen sich an beiden Händen, lehnen sich gegeneinander zurück, sie streckt
+//   skaters3d (3D, ab 250): Paarpirouette. Beide fassen sich an beiden Händen, lehnen sich gegeneinander zurück, sie streckt
 //     das Spielbein nach hinten; die Drehung läuft an, ihr Kleid schwingt auf, die Kufen ziehen zwei Lichtkreise ins Eis.
-//   skatersStory (3D+, ab 400): Die beiden stehen an der Spitze eines Herzens, das noch niemand sieht, trennen sich und
+//   skatersStory (3D+, ab 300): Die beiden stehen an der Spitze eines Herzens, das noch niemand sieht, trennen sich und
 //     ziehen jeder eine Kurve (getrennte Spuren) → die Kurven schließen sich oben, wo sie sich wieder treffen → sie fassen sich
 //     an beiden Händen → und drehen sich gemeinsam (eigenes Bild, damit die Drehung von der fertigen Haltung ausgeht); der Blick hebt sich, und auf dem Eis leuchtet das ganze Herz aus ihren Spuren.
-// Mehr Drohnen: ab 900 Bande um die Bahn mit Pfosten, Schal am Läufer, mehr Falten im Kleid.
+// Mehr Drohnen: ab 900 Schal am Läufer, mehr Falten im Kleid.
 // Wächter: scripts/eislaeufer.test.mjs.
 import { TAU, WARM, GOLD, CYAN, BLUE, PINK, VIOLET, DIAMOND, mix, smooth, yaw, pitch, roll, sparkle, share } from '../../show-motion.js';
-import { ellipsoid, tube, curves, assemble } from '../catalog-3d/kit.js';
+import { ellipsoid, tube, curves, cluster, assemble } from '../catalog-3d/kit.js';
 
 const lerp = (a, b, u) => a + (b - a) * u;
 /** smootherstep (Anfang und Ende ohne Geschwindigkeit und Beschleunigung) */
@@ -24,7 +24,7 @@ const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 1
 
 // ---------------------------------------------------------------- Farben ----------
 const SKIN = [255, 210, 168], HAIR_M = [214, 148, 82], HAIR_F = mix(GOLD, WARM, 0.25), SUIT = mix(BLUE, WARM, 0.32), SCARF = mix(PINK, WARM, 0.2);
-const DRESS = mix(VIOLET, PINK, 0.35), DRESS_HEM = mix(DIAMOND, VIOLET, 0.3), BLADE = GOLD, ICE = mix(CYAN, DIAMOND, 0.55), TRAIL = mix(DIAMOND, CYAN, 0.25), BOARD = mix(BLUE, CYAN, 0.45);
+const DRESS = mix(VIOLET, PINK, 0.35), DRESS_HEM = mix(DIAMOND, VIOLET, 0.3), BLADE = GOLD, TRAIL = mix(DIAMOND, CYAN, 0.25);
 
 // ---------------------------------------------------------------- Figur (Figurrahmen: x Blickrichtung, y oben, z links) ----------
 export const ICE_Y = -0.95; // Unterkante der Kufen
@@ -78,30 +78,44 @@ export const POSES = {
 const ANGLES = [...new Set(Object.values(SEG).flatMap((s) => s.joints.map((j) => j[0])))];
 const blendPose = (A, B, u) => Object.fromEntries(ANGLES.map((k) => [k, lerp(A[k] ?? 0, B[k] ?? 0, u)]));
 
-/** Detailstufe: 0 von 400 bis 899, 1 ab 900 (Bande mit Pfosten, Schal, mehr Falten). */
+/** Detailstufe: ab 900 Schal und mehr Falten. */
 export const level = (n) => (n >= 900 ? 1 : 0);
 
 /** Eine Figur in der Bauhaltung als Linienteile; she: Läuferin (kleiner, mit Kleid statt Hose, Haarknoten). */
-function figureParts(she, lv) {
+function figureParts(she, lv, n) {
   const limb = (tag, a, b, r0, r1, opts = {}) => tube(tag, [a, b], (s) => r0 + (r1 - r0) * s, { depth: 0.9, hoops: 0, crest: false, caps: [false, false], ...opts });
   const gap = (a, b, d) => { const v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...v); return a.map((q, i) => q + (v[i] / l) * d); };
+  const compact = n < 130; // verfügbare Punkte des einzelnen Körpers ohne Kleid
   const k = she ? 0.82 : 1; // Glieder schlanker
   const parts = [
     ellipsoid('kopf', [0.012, 0.68, 0], she ? [0.083, 0.1, 0.08] : [0.092, 0.112, 0.088], { lat: [0.3], mer: [Math.PI / 2], roll: -0.3, w: 1.25 }),
-    tube('kopf', [[0.005, 0.53, 0], [0.01, 0.6, 0]], she ? 0.034 : 0.044, { hoops: 0, crest: false, caps: [false, false] }),
+    cluster('kopf', [[0.01, 0.55, 0]]),
     ellipsoid('rumpf', [0, 0.3, 0], she ? [0.1, 0.22, 0.15] : [0.13, 0.25, 0.2], { lat: [-0.55], mer: [Math.PI / 2] }),
     // ihre Hüfte steckt im Kleid: nur als Körper (verdeckt die Oberschenkel), ohne eigene Linie neben dem Taillenreif
     ellipsoid('hose', [0, 0.0, 0], she ? [0.1, 0.1, 0.14] : [0.115, 0.12, 0.18], { mer: [], silhouette: !she }),
   ];
   if (she) parts.push(ellipsoid('haar', [-0.075, 0.72, 0], [0.04, 0.04, 0.042], { w: 1.2 }));
   for (const [s, sz] of [['L', 1], ['R', -1]]) {
-    parts.push(limb(`oarm${s}`, gap(J[`sh${s}`], J[`el${s}`], 0.07), gap(J[`el${s}`], J[`sh${s}`], 0.03), 0.047 * k, 0.04 * k), limb(`uarm${s}`, gap(J[`el${s}`], WR[s], 0.05), WR[s], 0.038 * k, 0.03 * k));
+    // Kurze Linien gehen bei kleinen Punktzahlen im Abstandsfilter verloren.
+    // Verankerte Punkte halten die Gelenke und beide Kufen in jedem Bild sichtbar.
+    if (compact) {
+      parts.push(cluster(`oarm${s}`, [0.24, 0.33, 0.42].map(z => [0, 0.46, sz * z])));
+      parts.push(cluster(`uarm${s}`, [0.50, 0.58, 0.66].map(z => [0, 0.46, sz * z])));
+    } else {
+      parts.push(limb(`oarm${s}`, gap(J[`sh${s}`], J[`el${s}`], 0.07), gap(J[`el${s}`], J[`sh${s}`], 0.03), 0.047 * k, 0.04 * k), limb(`uarm${s}`, gap(J[`el${s}`], WR[s], 0.05), WR[s], 0.038 * k, 0.03 * k));
+    }
     parts.push(ellipsoid(`uarm${s}`, [0, 0.46, sz * 0.73], [0.035 * k, 0.03, 0.04], { w: 1.1 }));
     // ihr Oberschenkel beginnt erst unter dem Kleid (das Kleid deckt ihn, auch wenn das Spielbein nach hinten geht)
-    parts.push(limb(`osch${s}`, gap(J[`hip${s}`], J[`knee${s}`], she ? 0.33 : 0.05), gap(J[`knee${s}`], J[`hip${s}`], 0.03), 0.075 * k, 0.055 * k), limb(`usch${s}`, gap(J[`knee${s}`], J[`ank${s}`], 0.06), gap(J[`ank${s}`], J[`knee${s}`], 0.04), 0.05 * k, 0.04 * k));
+    if (she && compact) {
+      parts.push(cluster(`osch${s}`, [0.28, 0.367, 0.454].map(y => [0.01, -y, sz * 0.09])));
+    } else {
+      parts.push(limb(`osch${s}`, gap(J[`hip${s}`], J[`knee${s}`], she ? 0.22 : 0.05), gap(J[`knee${s}`], J[`hip${s}`], 0.03), 0.075 * k, 0.055 * k));
+    }
+    parts.push(limb(`usch${s}`, gap(J[`knee${s}`], J[`ank${s}`], 0.06), gap(J[`ank${s}`], J[`knee${s}`], 0.04), 0.05 * k, 0.04 * k));
     // Stiefel und Kufe (die Kufe vorn leicht aufgebogen)
-    parts.push(ellipsoid(`fuss${s}`, [0.04, -0.89, sz * 0.09], [0.085, 0.034, 0.04], { w: 1.1 }));
-    parts.push(curves(`kufe${s}`, [[[-0.08, ICE_Y + 0.012, sz * 0.09], [0.06, ICE_Y + 0.012, sz * 0.09], [0.12, ICE_Y + 0.03, sz * 0.09], [0.13, ICE_Y + 0.06, sz * 0.09]]], { w: 1.3 }));
+    if (compact) parts.push(cluster(`fuss${s}`, [[-0.01, -0.875, sz * 0.09], [0.075, -0.88, sz * 0.09]]));
+    else parts.push(ellipsoid(`fuss${s}`, [0.04, -0.89, sz * 0.09], [0.085, 0.034, 0.04], { w: 1.1 }));
+    parts.push(cluster(`kufe${s}`, [[-0.06, ICE_Y, sz*0.09], [0.04, ICE_Y, sz*0.09], [0.13, ICE_Y+0.026, sz*0.09]]));
   }
   if (!she && lv >= 1) parts.push(curves('schal', [[[0.07, 0.53, 0.06], [0, 0.55, 0.1], [-0.13, 0.52, 0.12], [-0.28, 0.45, 0.16], [-0.47, 0.48, 0.16]]], { w: 1.35 }));
   // unsichtbare Gelenkkugeln: keine Linie nahe Schulter, Ellbogen, Knie (die Glieder drehen dort)
@@ -141,9 +155,9 @@ const cache = new Map();
 export function pairModel(m, f, lv) {
   const key = `${m}|${f}|${lv}`;
   if (cache.has(key)) return cache.get(key);
-  const he = assemble(figureParts(false, lv), m);
+  const he = assemble(figureParts(false, lv, m), m);
   const [fb, fs] = share(f, [1, 0.3]);
-  const sheBody = assemble(figureParts(true, lv), fb), skirt = skirtParams(fs, lv);
+  const sheBody = assemble(figureParts(true, lv, fb), fb), skirt = skirtParams(fs, lv);
   const res = { he, she: sheBody, skirt, m, f, fb, fs, lv };
   cache.set(key, res);
   return res;
@@ -193,26 +207,24 @@ function pairPoint(P, j, psi, fl, tw, wave, cx, cz, o, poses = POSES) {
 }
 const colours = (P) => [...P.he.pts.map((p, j) => colourOf(false, P.he.tags[j], p)), ...P.she.pts.map((p, j) => colourOf(true, P.she.tags[j], p)), ...P.skirt.map(([, , k]) => (k === 1 ? DRESS_HEM : DRESS))];
 
-// Schal und zusätzliche Falten aus dem Budget der Bande. Die Eisspur
-// behält unabhängig von der Detailstufe den gleichen Anteil.
-const budget = (n,story,lv) => {
-  const rink = (story ? 0.11 : 0.14) - 0.026 * lv;
-  const trail = story ? 0.29 : 0.2;
-  return share(n,[1-trail-rink,trail,rink]);
+// Je ein Fünftel für die beiden Kufenspuren zusammen. Bei 300 Drohnen
+// bleiben damit dieselben 240 für die Figuren wie zuvor bei 400 mit Bande.
+// Je zwei gleich große Hälften halten die Herzspur spiegelsymmetrisch.
+const budget = n => {
+  const trail = 2 * Math.round(n / 10);
+  return [n - trail, trail];
 };
 
 function skaters3d(n, caption, { detailDrones = n } = {}) {
-  const lv = level(detailDrones), [np, nt, nr] = budget(n,false,lv), [m, f] = share(np, [1, 0.97]), P = pairModel(m, f, lv);
-  // Lichtkreise: wo die Kufen kreisen (sein Standbein, ihr Standbein, ihr Spielbein ganz außen); Ring der Bahn außen
+  const lv = level(detailDrones), [np, nt] = budget(n), [m, f] = share(np, [1, 0.97]), P = pairModel(m, f, lv);
+  // Lichtkreise: wo die Kufen kreisen (sein Standbein, ihr Standbein, ihr Spielbein ganz außen)
   const footR = (x, z) => Math.hypot(x, z);
   const rings = [footR(SEP + 0.04, 0), footR(SEP + 0.7, 0)], trail = [], [t1, t2] = share(nt, [rings[0], rings[1]]);
   for (const [c, r] of [[t1, rings[0]], [t2, rings[1]]]) for (let i = 0; i < c; i++) trail.push([r, (i / c) * TAU]);
-  const rink = Array.from({ length: nr }, (_, i) => { const a = (i / nr) * TAU; return [Math.cos(a) * 1.85, ICE_Y - 0.07, Math.sin(a) * 1.45]; });
   const spin = spinOf(0.5, HOLD3D - 0.3, 1.6);
   const pose = (j, t, o) => {
     if (j < np) { const fl = spin.flare(t), tw = -0.5 * fl; pairPoint(P, j, spin.angle(t), fl, tw, 2 * t, 0, 0, o); }
-    else if (j < np + nt) { const [r, a] = trail[j - np]; o[0] = Math.cos(a) * r; o[1] = ICE_Y - 0.07; o[2] = Math.sin(a) * r; }
-    else { const p = rink[j - np - nt]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; }
+    else { const [r, a] = trail[j - np]; o[0] = Math.cos(a) * r; o[1] = ICE_Y - 0.07; o[2] = Math.sin(a) * r; }
     pitch(o, VIEW3D.pitch, -0.2, 0);
     return o;
   };
@@ -224,12 +236,12 @@ function skaters3d(n, caption, { detailDrones = n } = {}) {
     const passed = psi / TAU >= 0.08 ? 1 : smooth(psi / (TAU * 0.08));
     return 0.12 + passed * (0.55 * Math.exp(-behind / 2.6) + 0.45 * smooth((psi - (TAU - behind)) / 0.4 + 1) * 0.6 + 0.7 * Math.exp(-((behind / 0.25) ** 2)));
   };
-  const cols = [...colours(P), ...trail.map(() => TRAIL), ...rink.map(() => ICE)];
+  const cols = [...colours(P), ...trail.map(() => TRAIL)];
   const at = (t) => cols.map((c, j) => [...pose(j, t, [0, 0, 0]), ...c]);
   const fitPts = [0, 3, 5, 7, 9, HOLD3D].flatMap((t) => at(t).map((p) => p.slice(0, 3)));
-  return { beats: [{ pts: at(0), caption, hold: HOLD3D, fitPts, groups: [{ name: 'paar', count: np, rigid: false }, { name: 'spur', count: nt, rigid: false }, { name: 'bahn', count: nr, rigid: false }], live: (b, j, t, o) => {
+  return { beats: [{ pts: at(0), caption, hold: HOLD3D, fitPts, groups: [{ name: 'paar', count: np, rigid: false }, { name: 'spur', count: nt, rigid: false }], live: (b, j, t, o) => {
     pose(j, t, o);
-    o[3] = j < np ? 1 : j < np + nt ? lightTrail(j - np, t) : 0.8 + 0.25 * Math.exp(-((((j * 0.618) % 1) * 6 - (t % 6)) ** 2));
+    o[3] = j < np ? 1 : lightTrail(j - np, t);
   } }] };
 }
 
@@ -250,17 +262,13 @@ const STORY = { start: 0.17, stop: 0.8, t0: 0.4, t1: 9.6, tilt0: 0.3, tilt1: 0.9
 const ACT = [0, 4.8, 10.2, 13.0, 20.2];
 
 function skatersStory(n, caption, { detailDrones = n } = {}) {
-  const lv = level(detailDrones), [np, nt, nr] = budget(n,true,lv), [m, f] = share(np, [1, 0.97]), P = pairModel(m, f, lv), L = HEART_LEN.total;
+  const lv = level(detailDrones), [np, nt] = budget(n), [m, f] = share(np, [1, 0.97]), P = pairModel(m, f, lv), L = HEART_LEN.total;
   // Spurdrohnen gleichmäßig entlang beider Bögen (von der Spitze bis zur Kerbe), knapp unter dem Eis
   const trail = []; const [tl, tr] = share(nt, [1, 1]);
   // an Spitze und Kerbe laufen beide Bögen zusammen: dort beginnt bzw. endet jede Spur, wo die Bögen 0,07 auseinander sind
   const edge = (from, dir) => { let q = from; while (Math.abs(heartAt(uAtLen(q * L), 1)[0]) < 0.035) q += dir * 0.001; return q; };
   const sa = edge(0, 1), sb = edge(1, -1);
   for (const [c, side] of [[tl, 1], [tr, -1]]) for (let i = 0; i < c; i++) { const q = sa + (sb - sa) * ((i + 0.5) / c), u = uAtLen(q * L), [x, z] = heartAt(u, side); trail.push({ x, z, s: q, side }); }
-  // Bahn: Oval um das Herz, ab 900 mit Pfosten (die Bande)
-  const rink = []; const [ro, rp] = lv >= 1 ? [nr-9,9] : [nr, 0];
-  for (let i = 0; i < ro; i++) { const a = (i / ro) * TAU; rink.push([Math.cos(a) * 2.0, ICE_Y - 0.07, Math.sin(a) * 1.85 - 0.3]); }
-  for (let i = 0; i < rp; i++) { const k = Math.floor(i / 3), q = i % 3, a = ((k + 0.5) / Math.ceil(rp / 3)) * TAU; rink.push([Math.cos(a) * 2.0, ICE_Y - 0.07 + 0.09 * (q + 1), Math.sin(a) * 1.85 - 0.3]); }
   // Fahrt entlang der Bögen: Anteil der Kurve über die Zeit (weich an, gleichmäßig, weich bis kurz vor die Kerbe)
   const prog = (T) => lerp(STORY.start, STORY.stop, ease((T - STORY.t0) / (STORY.t1 - STORY.t0)));
   const course = (T, side) => { const s = prog(T) * L, u = uAtLen(s), [x, z] = heartAt(u, side), [x2, z2] = heartAt(uAtLen(s + 0.02), side); return { x, z, a: Math.atan2(-(z2 - z), x2 - x) }; };
@@ -288,29 +296,25 @@ function skatersStory(n, caption, { detailDrones = n } = {}) {
       else if (j < P.m + P.fb) { const k = j - P.m, p = P.she.pts[k]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; place(o, S.she.A, P.she.tags[k], 0, 0, S.she.a); o[0] += S.she.x; o[2] += S.she.z; }
       else { const q = skirtAt(P.skirt[j - P.m - P.fb], S.fl, -0.5 * S.fl, 2 * T); o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; yaw(o, S.she.a); o[0] += S.she.x; o[2] += S.she.z; }
       if (S.psi) yaw(o, S.psi, mid[0], mid[1]); // die Pirouette dreht beide um die Mitte (vorher 0)
-    } else if (j < np + nt) { const q = trail[j - np]; o[0] = q.x; o[1] = ICE_Y - 0.07; o[2] = q.z; }
-    else { const p = rink[j - np - nt]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; }
+    } else { const q = trail[j - np]; o[0] = q.x; o[1] = ICE_Y - 0.07; o[2] = q.z; }
     pitch(o, S.tilt, -0.3, 0);
     return o;
   };
   // Spurlicht: dunkel, bis die Kufe vorbeizieht; dann hell und glimmend; im letzten Akt leuchtet das ganze Herz und funkelt
   const light = (j, T) => {
     if (j < np) return 1;
-    if (j < np + nt) {
-      const q = trail[j - np], p = prog(T), behind = (p - q.s) * L;
-      const drawn = q.s < STORY.start ? smooth((T - 0.3) / 0.8) : behind < 0 ? 0 : 1; // vor der Startstelle: zu Beginn sacht
-      const glow = drawn * (0.55 + 0.75 * Math.exp(-Math.max(0, behind) / 0.35));
-      const heart = smooth((T - ACT[2] - 1.5) / 1.5); // das ganze Herz leuchtet auf (auch das letzte Stück bis zur Kerbe)
-      return Math.max(0.03, Math.max(glow, heart * sparkle(j, T, 1.0, 1.45)));
-    }
-    return 0.75;
+    const q = trail[j - np], p = prog(T), behind = (p - q.s) * L;
+    const drawn = q.s < STORY.start ? smooth((T - 0.3) / 0.8) : behind < 0 ? 0 : 1; // vor der Startstelle: zu Beginn sacht
+    const glow = drawn * (0.55 + 0.75 * Math.exp(-Math.max(0, behind) / 0.35));
+    const heart = smooth((T - ACT[2] - 1.5) / 1.5); // das ganze Herz leuchtet auf (auch das letzte Stück bis zur Kerbe)
+    return Math.max(0.03, Math.max(glow, heart * sparkle(j, T, 1.0, 1.45)));
   };
-  const cols = [...colours(P), ...trail.map(() => TRAIL), ...rink.map((p) => (p[1] > ICE_Y - 0.06 ? BOARD : ICE))];
+  const cols = [...colours(P), ...trail.map(() => TRAIL)];
   const atT = (T) => cols.map((c, j) => [...pose(j, T, [0, 0, 0]), ...c]);
   const fitPts = [0, 3, 6, 9, 12, 15, 18, ACT[4]].flatMap((T) => atT(T).map((p) => p.slice(0, 3)));
-  const groups = [{ name: 'paar', count: np, rigid: false }, { name: 'spur', count: nt, rigid: false }, { name: 'bahn', count: nr, rigid: false }];
+  const groups = [{ name: 'paar', count: np, rigid: false }, { name: 'spur', count: nt, rigid: false }];
   const caps = ['eislaeufer.theyPartAtTheTip', 'eislaeufer.eachDrawsACurve', 'eislaeufer.theyJoinHands', 'eislaeufer.togetherTheySpinTheHeartShines'];
-  return { beats: caps.map((key, a) => ({ pts: atT(ACT[a]), groups, caption: message(key), hold: ACT[a + 1] - ACT[a], fitPts, live: (b, j, t, o) => { const T = ACT[a] + Math.min(Math.max(t, 0), ACT[a + 1] - ACT[a]); /* jedes Bild nur in seinem Abschnitt der Zeitachse */ pose(j, T, o); o[3] = light(j, T); } })), meta: { np, nt, nr, m, f } };
+  return { beats: caps.map((key, a) => ({ pts: atT(ACT[a]), groups, caption: message(key), hold: ACT[a + 1] - ACT[a], fitPts, live: (b, j, t, o) => { const T = ACT[a] + Math.min(Math.max(t, 0), ACT[a + 1] - ACT[a]); /* jedes Bild nur in seinem Abschnitt der Zeitachse */ pose(j, T, o); o[3] = light(j, T); } })), meta: { np, nt, m, f } };
 }
 /** Winkel weich überblenden (kürzester Weg). */
 const lerpAngle = (a, b, u) => { let d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI; return a + d * u; };
@@ -321,6 +325,6 @@ export const builders = {
 export const _internal = { ACT, heartAt, POSES, place };
 /** Für die Werkzeuge: Teilname einer Drohne. */
 export const _tagOf = (name, n, j, detailDrones = n) => {
-  const lv = level(detailDrones), np = budget(n, name === 'skatersStory',lv)[0], [m, f] = share(np, [1, 0.97]), P = pairModel(m, f, lv);
+  const lv = level(detailDrones), np = budget(n)[0], [m, f] = share(np, [1, 0.97]), P = pairModel(m, f, lv);
   return j < P.m ? 'er:' + P.he.tags[j] : j < P.m + P.fb ? 'sie:' + P.she.tags[j - P.m] : j < np ? 'kleid' : '';
 };

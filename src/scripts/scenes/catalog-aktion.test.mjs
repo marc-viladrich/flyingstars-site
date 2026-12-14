@@ -1,34 +1,45 @@
 import '../../../scripts/show-node-env.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OCCASIONS } from '../../content/show-configurator.js';
+import { packageForDrones } from '../../content/show-packages.ts';
+import { OCCASIONS, playable } from '../../content/show-configurator.js';
 import { prepareScene } from './index.js';
 import { bodyBuilder, LIT_MAX } from './catalog-3d/load.js';
 
-const ids = ['fledermaeuse', 'golfer', 'bagger', 'kuhufo'];
+const ids = ['fledermaeuse', 'golfer', 'bagger'];
 const sample = (b, j, t) => {
   const p = b.pts[j], o = [...p.slice(0, 3), 1];
   b.live(p, j, t, o);
   return o;
 };
 
-test('Die vier Aktionen behalten ihre kleine Katalogfassung und die dunkle Reserve', async () => {
+test('Die drei Aktionen behalten ihre kleine Katalogfassung und die dunkle Reserve', async () => {
   for (const id of ids) {
     const m = OCCASIONS.flatMap(o => o.motifs).find(m => m.id === id);
     assert.ok(m.tiers.SPARK.build.startsWith('catalog:' + id + ':SPARK:'));
-    assert.equal(m.tiers.HORIZON?.minDrones, 200, id);
-    for (const [tier, n] of [['HORIZON', 200], ['ODYSSEY', 1200]]) {
-      const { beats } = await (await prepareScene(m.tiers[tier], n))();
+    for(const n of [100,190,200,290,300,1200]) {
+      const tier = packageForDrones(n);
+      assert.ok(playable(m,tier,n),id+' / '+n);
+      const {beats} = await (await prepareScene(m.tiers[tier], n))();
+      assert.equal(Boolean(beats.at(-1).catalog3d),n>=200,id+' / '+n);
       const b = beats.at(-1);
-      assert.ok(b.catalog3d);
       assert.equal(b.pts.length, n);
       for (let j = 0; j < n; j++) {
-        const p = sample(b, j, b.hold / 2);
+        const p = sample(b, j, (b.hold ?? 4) / 2);
         assert.ok(p.every(Number.isFinite));
         if (j >= LIT_MAX) assert.equal(p[3], 0);
       }
     }
   }
+});
+
+test('Kuh und UFO · die alte 2D-Zeichnung bleibt erreichbar',async()=>{
+  const motif = OCCASIONS.flatMap(o=>o.motifs).find(m=>m.id==='kuhufo');
+  assert.deepEqual(Object.keys(motif.tiers),['SPARK']);
+  assert.ok(playable(motif,packageForDrones(150),150));
+  assert.equal(bodyBuilder('kuhufo'),undefined);
+  const {beats} = await (await prepareScene(motif.tiers.SPARK,150))();
+  assert.ok(beats.length && beats.every(b=>b.pts.length===150));
 });
 
 async function actor(id, n) {
@@ -81,14 +92,4 @@ test('Bagger · Fahrwerk bleibt am Boden, die Ladung folgt dem Löffel und fäll
     assert.ok(Math.max(...drops) - Math.min(...drops)>0.09);
     assert.ok(pose('soil',9.75).every(p=>p[1]<-0.58));
   }
-});
-
-test('Kuh und UFO · erst die Ankunft, dann der Lichtkegel, dann hebt die Kuh ab', async () => {
-  const pose = await actor('kuhufo',400);
-  assert.ok(center(pose('rim',0))[0] < -0.3);
-  assert.ok(Math.abs(center(pose('rim',2.55))[0])<0.04);
-  assert.ok(pose('ray',1.8).every(p=>p[3]===0));
-  assert.ok(pose('ray',3.55).every(p=>p[3]>0.4));
-  assert.deepEqual(pose('torso',0),pose('torso',3.3));
-  assert.ok(center(pose('torso',8))[1] > center(pose('torso',0))[1]+0.32);
 });

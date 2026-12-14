@@ -165,8 +165,6 @@ function occasionsFor(locale) { const t = createTranslator(locale);
   // der leuchtenden Punkte bestimmt unabhängig davon der jeweilige Builder.
   const tunnel = v('heartTunnel', t('showConfigurator.aTunnelOfHeartsLightFlowingThrough'));
   const wings = v('wingedHeart', t('showConfigurator.wingedHeart.caption'));
-  // Beide Spurzahlen zeigen dieselbe Annäherung bis zur kurzen Ruhe nach dem Griff.
-  const handshake = { SPARK: 'offset=4,speed=2.5,hold=8.4' };
   const fromCount = (n, m) => ab(m, { HORIZON: n, ODYSSEY: n });
   const shared = {
     sternenkuppel: fromCount(400, motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0])),
@@ -194,7 +192,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     ab(motif('rentiersprung', t('showConfigurator.rentiersprung.label'), null, v('reindeerLeap3d', t('showConfigurator.rentiersprung.caption3d')), v('reindeerLeapStory', t('showConfigurator.rentiersprung.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
     shared.schloss,
     ab(motif('polarlicht', t('showConfigurator.polarlicht.label'), null, v('aurora3d', t('showConfigurator.polarlicht.caption3d')), v('auroraStory', t('showConfigurator.polarlicht.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
-    ab(motif('eislaeufer', t('showConfigurator.eislaeufer.label'), null, v('skaters3d', t('showConfigurator.eislaeufer.caption3d')), v('skatersStory', t('showConfigurator.eislaeufer.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
+    ab(motif('eislaeufer', t('showConfigurator.eislaeufer.label'), null, v('skaters3d', t('showConfigurator.eislaeufer.caption3d')), v('skatersStory', t('showConfigurator.eislaeufer.captionStory')), ['HORIZON', 0]), { HORIZON: 250, ODYSSEY: 300 }),
     motif('uhr', t('showConfigurator.clock'), v('clock', t('showConfigurator.theHandsRunToTwelve')), v('clock3d', t('showConfigurator.3dWatchTheHandsAreRunning')), v('clockStory', t('showConfigurator.midnightSparksSwirlOutAndWriteTheNewYear'))),
     ab(motif('countdown', t('showConfigurator.countdown.label'), null, v('countdown3d', t('showConfigurator.countdown.caption3d')), v('countdownStory', t('showConfigurator.countdown.captionStory')), ['HORIZON', 0]), { HORIZON: 300, ODYSSEY: 300 }),
     shared.weltenuhr,
@@ -290,8 +288,8 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     shared.metropole,
     shared.weltenuhr,
     withShowClip(
-      withShowClip(catalogMotif('handschlag', 'jubilaeum', t, locale), 'ahk-handschlag-100', handshake),
-      'ahk-handschlag', handshake,
+      withShowClip(catalogMotif('handschlag', 'jubilaeum', t, locale), 'ahk-handschlag-100', { SPARK: 'speed=2.5' }),
+      'ahk-handschlag', { SPARK: 'speed=2.5' },
     ),
     catalogMotif('stern', 'jubilaeum', t, locale),
     catalogMotif('atom', 'jubilaeum', t, locale),
@@ -410,7 +408,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     motif('vorhang', t('showConfigurator.curtain'), v('curtain', t('showConfigurator.theCurtainMovesInTheAirDraft')), v('curtainStory', t('showConfigurator.curtainOnGoldRainFallsAStarRises')), v('curtainStory', t('showConfigurator.curtainOnGoldRainFallsAStarRises'))),
     showClip('ledwand', t('showConfigurator.showclip.ledWall'), t('showConfigurator.showclip.ledWallCaption'), 'fs-led-wand', 300),
     showClip('tigeraugen', t('showConfigurator.showclip.tiger'), t('showConfigurator.showclip.tigerCaption'), 'fs-tigeraugen', 300),
-    showClip('portraets', t('showConfigurator.showclip.portraits'), t('showConfigurator.showclip.portraitsCaption'), 'fs-portraet-blitz+fs-portraet-bart', 300, { horizon: 'sweep', odyssey: 'sweep' }),
+    showClip('portraets', t('showConfigurator.showclip.portraits'), t('showConfigurator.showclip.portraitsCaption'), 'fs-portraet-blitz+fs-portraet-bart', 300, { horizon: 'swing,sweep', odyssey: 'turn,sweep' }),
     ab(motif('toepferscheibe', t('showConfigurator.potteryWheel'), null, v('potteryWheel3d', t('showConfigurator.potteryWheel3dCaption')), v('potteryWheelStory', t('showConfigurator.potteryWheelStoryCaption')), ['HORIZON', 0]), { HORIZON: 300, ODYSSEY: 300 }),
     catalogMotif('taube', 'kultur', t, locale),
     withShowClip(catalogMotif('galaxie', 'kultur', t, locale), 'fs-galaxie'),

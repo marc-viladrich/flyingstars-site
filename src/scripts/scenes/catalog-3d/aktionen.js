@@ -1,6 +1,6 @@
 // Die kleinen SPARK-Zeichnungen bleiben im Katalog. Für die größeren
 // Fassungen gehören alle Lichtlinien zu beweglichen Teilen im Raum.
-import { TAU, WARM, GOLD, ORANGE, VIOLET, CYAN, BLUE, DIAMOND, PINK, mix, smooth, roll, yaw, pitch } from '../../show-motion.js';
+import { TAU, WARM, GOLD, ORANGE, VIOLET, CYAN, BLUE, DIAMOND, mix, smooth, roll, yaw, pitch } from '../../show-motion.js';
 import { assemble, colour, curves, ellipsoid, tube, spot, cluster } from './kit.js';
 import { body } from './body.js';
 
@@ -77,84 +77,6 @@ export const fledermaeuse = body(function* (n) {
     o[0] += 0.115*bank;
     o[1] += 0.05*Math.sin((t-lag)*1.31) - 0.046*scale*Math.sin(phase-0.5);
     o[2] += 0.14*Math.sin((t-lag)*0.83);
-  }};
-});
-
-// Das UFO kommt von links. Die Kegelränder sind echte räumliche Bahnen,
-// die erst von oben aufleuchten. Die Kuh hebt vorn zuerst ab.
-const approach = -0.37;
-function abduction(n) {
-  const rich = n >= 330;
-  const ship = [approach,0.62,-0.16];
-  const parts = [
-    line('rim',ring(ship[0],ship[1],ship[2],0.51,-0.073,0.36)),
-    line('hull',ring(ship[0],0.54,ship[2],0.33,-0.052,0.235)),
-    line('dome',Array.from({length:29},(_,j) => [ship[0]+0.275*Math.cos(j*Math.PI/28),
-      0.652+0.20*Math.sin(j*Math.PI/28),ship[2]])),
-    ellipsoid('torso',[0,-0.315,0],[0.434,0.20,0.186],{solid:false}),
-    ellipsoid('face',[0.405,-0.227,0.059],[0.155,0.16,0.118],{roll:-0.35,solid:false}),
-    ellipsoid('muzzle',[0.51,-0.319,0.158],[0.13,0.079,0.076],{roll:-0.32,solid:false}),
-    spot('eye',[0.438,-0.186,0.177],1),
-    line('ear',loop([[0.324,-0.16,0.11],[0.205,-0.108,0.162],[0.225,-0.173,0.177],[0.284,-0.21,0.169]])),
-    line('tail',[[-0.355,-0.213,0],[-0.467,-0.201,0],[-0.535,-0.293,0.041],[-0.563,-0.458,0.014]]),
-    spot('tuft',[-0.575,-0.51,0.014],4,0.036),
-    line('patch',loop([[-0.34,-0.284,0.111],[-0.239,-0.186,0.108],[-0.125,-0.214,0.152],
-      [-0.106,-0.32,0.181],[-0.204,-0.389,0.148],[-0.282,-0.35,0.134]])),
-  ];
-  if (rich) {
-    parts.push(line('dome',Array.from({length:19},(_,j) => [ship[0]+0.075*Math.cos(j*Math.PI/18),
-      0.652+0.20*Math.sin(j*Math.PI/18),ship[2]+0.175*Math.cos(j*Math.PI/18)])));
-    parts.push(line('patch',loop([[0.035,-0.245,0.17],[0.129,-0.219,0.157],[0.192,-0.287,0.168],
-      [0.178,-0.377,0.162],[0.086,-0.402,0.16],[0.024,-0.349,0.177]])));
-    parts.push(line('udder',[[ -0.247,-0.487,0.041],[-0.208,-0.551,0.036],[-0.112,-0.552,0.08],[-0.068,-0.509,0.082]]));
-  }
-  for (const side of [-1,1]) {
-    const x = 0.394+side*0.066;
-    parts.push(line('horn',[[x,-0.093,0.046],[x+side*0.046,-0.024,0.055],[x+side*0.045,0.036,0.013]]));
-    for (const near of [false,true]) {
-      const start = side*(near ? 0.309 : 0.188), z = near ? 0.10 : -0.10;
-      const ankle = start - side*0.023, tag = (near?'leg':'far')+(side>0?'F':'R');
-      const path = [[start,-0.447,z],[start-side*0.042,-0.567,z],[ankle,-0.731,z]];
-      if (near || rich) parts.push(tube(tag,path,s=>0.046-0.022*s,{hoops:0,crest:false,solid:false,caps:[false,true]}));
-      else parts.push(line(tag,path));
-    }
-  }
-  for (const s of (rich ? [-1,-0.68,0.68,1] : [-1,1])) {
-    parts.push(line('ray',[[ship[0]+s*0.187,0.5,ship[2]], [ship[0]+s*0.685,-0.77,-0.204 + 0.28*(1-Math.abs(s))]],0.78));
-  }
-  for (let j=0;j<7;j++) {
-    const a=0.11+j*(Math.PI-0.22)/6;
-    parts.push(spot('lamp',[ship[0]+0.437*Math.cos(a),0.593-0.066*Math.sin(a),ship[2]+0.34*Math.sin(a)],1));
-  }
-  return assemble(parts,n);
-}
-export const kuhufo = body(function* (n) {
-  const shape = yield () => abduction(n);
-  const pts = colour(shape,{rim:VIOLET,hull:BLUE,dome:CYAN,lamp:GOLD,ray:[126,255,177],
-    muzzle:PINK,eye:ORANGE,patch:[143,119,240],udder:PINK,horn:GOLD,tuft:VIOLET},WARM);
-  return { pts, hold: 8.6, fitTimes: times(8.6), live: (p,j,t,o) => {
-    const tag = shape.tags[j], arrive = ramp(t,0,2.55), lift = ramp(t,3.55,7.85);
-    if (['rim','hull','dome','lamp','ray'].includes(tag)) {
-      o[0] -= approach*arrive;
-      o[1] += 0.032*Math.sin(1.5*t)+0.085*lift;
-      if (tag === 'lamp') o[3] = 0.67+0.57*Math.cos(2.1*t + p[0]*5)**4;
-      if (tag === 'ray') {
-        const d=(0.5-p[1])/1.27;
-        o[3] = ramp(t-0.91*d,2.12,2.62)*(0.47+0.28*Math.cos(4*d-1.6*t)**2);
-      }
-      return;
-    }
-    if (['face','eye','muzzle','horn','ear'].includes(tag)) roll(o,-0.19*Math.sin(t*1.27),0.33,-0.21);
-    if (tag === 'tail' || tag === 'tuft') pitch(o,0.51*Math.sin(1.71*t),-0.21,0);
-    if (tag.startsWith('leg') || tag.startsWith('far')) {
-      const front=tag.endsWith('F'), near=tag.startsWith('leg');
-      roll(o,lift*((front?-0.14:0.19)+0.25*Math.sin(t*1.85+(near?0:Math.PI)+(front?0:1.04))),
-        (front?1:-1)*(near?0.309:0.188),-0.447);
-      if (!near) o[3]=0.58;
-    }
-    roll(o,0.21*(ramp(t,3.32,5.63)-ramp(t,5.7,8.35)),0,-0.30);
-    yaw(o,0.38*lift,0,0);
-    o[1] += 0.359*lift;
   }};
 });
 

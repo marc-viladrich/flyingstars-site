@@ -146,7 +146,7 @@ function plucks(story) {
       if(light) v+=attack*Math.exp(-(((u-1.45*age)/0.14)**2));
       else v+=attack*Math.exp(-1.65*age)*(1-smooth((age-1.35)/0.45))*Math.sin(TAU*age*(1.9+0.32*si));
     }
-    return light ? v : 0.007*Math.sin(Math.PI*u)*v;
+    return light ? v : 0.019*Math.sin(Math.PI*u)*v;
   };
 }
 

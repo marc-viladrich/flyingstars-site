@@ -241,8 +241,27 @@ export function skyline(n, stufe = '3D') {
 const SKY_ROOF = (key, a, b, h) => ({ messe: [[a, h], [(a + b) / 2, h + 0.36], [b, h]], westend: [[a, h], [a + 0.02, h + 0.12], [(a + b) / 2, h + 0.04], [b - 0.02, h + 0.12], [b, h]], commerz: [[a, h], [a + 0.06, h], [a + 0.06, h + 0.08], [b - 0.06, h + 0.08], [b - 0.06, h], [b, h]], main: [[a, h - 0.04], [a + 0.04, h], [b - 0.04, h], [b, h - 0.04]], trianon: [[a, h], [(a + b) / 2, h + 0.17], [b, h]], ezb: [[a, h], [b, h - 0.1]] })[key];
 
 // ---------- Siegessäule ----------
-export function siegessaeule(n, stufe = '3D') {
-  const plus = stufe === '3D+', { ground: g, base: [bw, bh], hall: [hw, hh], plinth: [pw, ph], col: [c0, c1], top: T, bands } = SG;
+// 200–290: ursprünglicher dreistufiger Sockel. Ab 300 reichen die
+// Punkte für die offene Säulenhalle und die modellierte Viktoria.
+function compactVictory(plus) {
+  const { ground: g, base: [bw, bh], hall: [hw, hh], plinth: [pw, ph], col: [c0, c1], top: T, bands } = SG;
+  const box = (w, y0, y1, dd) => [{ pts: [[-w, y1, dd], [w, y1, dd], [w, y1, -dd], [-w, y1, -dd]], closed: true }, ...[[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([u, v]) => line3([u * w, y0, v * dd], [u * w, y1, v * dd]))];
+  const lines = [...box(bw, g, bh, bw), ...box(hw, bh, hh, hw), ...box(pw, hh, ph, pw)];
+  if (plus) lines.push({ pts: [[-bw, g, bw], [bw, g, bw], [bw, g, -bw], [-bw, g, -bw]], closed: true });
+  const y0 = T + 0.05;
+  const vic = [line3([-0.06, y0], [0, y0 + 0.36], [0.06, y0]),
+    line3([-0.02, y0 + 0.27, 0], [-0.2, y0 + 0.46, -0.06], [-0.12, y0 + 0.18, -0.03]), line3([0.02, y0 + 0.27, 0], [0.18, y0 + 0.42, -0.06], [0.11, y0 + 0.16, -0.03])];
+  return [
+    curves('base', lines),
+    revolve('column', [0, 0, 0], [[c0, ph], [c1, T], [0.13, T + 0.05]], { meridians: plus ? 6 : 4, phase: Math.PI / 4, rings: plus ? [T + 0.05] : [] }),
+    // die drei Ringe als Reifen um die Säule
+    curves('band', bands.map((y) => { const w = c0 + (c1 - c0) * ((y - ph) / (T - ph)) + 0.05; return { pts: Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * TAU; return [Math.cos(a) * w, y, Math.sin(a) * w]; }), closed: true }; })),
+    curves('victoria', vic), spot('wreath', [0.14, y0 + 0.5, 0], plus ? 8 : 6, 0.05),
+  ];
+}
+
+function detailedVictory(n) {
+  const { ground: g, base: [bw, bh], hall: [hw, hh], plinth: [pw, ph], col: [c0, c1], top: T, bands } = SG;
   // Nur sichtbare Sockelkanten, die Halle als offener Halbkreis mit einzelnen Säulen.
   // Eine leichte Aufsicht trennt die goldenen Reifen und die Linien der Plattform.
   const arc = (r,y) => ({pts:Array.from({length:33},(_,i)=>{
@@ -255,12 +274,12 @@ export function siegessaeule(n, stufe = '3D') {
     arc(hw,bh+0.026),arc(hw,hh),arc(pw,ph),
     ...[-1,1].map(side=>line3([side*pw,hh,0],[side*pw,ph,0])),
   ];
-  const pillars = n<280 ? 5 : n<400 ? 7 : 9;
+  const pillars = n<400 ? 7 : 9;
   for(let j=0;j<pillars;j++) {
     const a=Math.PI*j/(pillars-1), x=hw*Math.cos(a), z=hw*Math.sin(a);
     lines.push(line3([x,bh+0.026,z],[x,hh,z]));
   }
-  if(n>=300) lines.push(arc(hw+0.023,hh-0.05),line3([-0.33,g+0.081,bw],[0.33,g+0.081,bw]));
+  lines.push(arc(hw+0.023,hh-0.05),line3([-0.33,g+0.081,bw],[0.33,g+0.081,bw]));
 
   // Der Faltenwurf geht vom versetzten Standbein über die Taille zur Schulter.
   // Flügel hinter der Figur, ausgestreckter Arm und Lorbeerkranz davor.
@@ -273,27 +292,32 @@ export function siegessaeule(n, stufe = '3D') {
     ...[-1,1].map(d=>figure([d*0.036,0.251,-0.047],[d*0.124,0.384,-0.091],
       [d*0.269,0.453,-0.186],[d*0.217,0.303,-0.154],[d*0.136,0.228,-0.112],[d*0.061,0.202,-0.068])),
   ];
-  if(n>=300) {
-    vic.push(figure([-0.015,0.163,0.044],[0.004,0.06,0.052],[-0.014,0.008,0.041]));
-    for(const d of [-1,1]) vic.push(figure([d*0.112,0.29,-0.086],[d*0.185,0.358,-0.121],[d*0.246,0.413,-0.162]));
-  }
+  vic.push(figure([-0.015,0.163,0.044],[0.004,0.06,0.052],[-0.014,0.008,0.041]));
+  for(const d of [-1,1]) vic.push(figure([d*0.112,0.29,-0.086],[d*0.185,0.358,-0.121],[d*0.246,0.413,-0.162]));
   const shaft = [-1,1].map(d=>line3([d*c0,ph,0],[d*c1,T,0],[d*0.13,y0,0]));
-  if(n>=260) shaft.push(line3([0,ph,c0],[0,T,c1]));
-  const parts=[
+  shaft.push(line3([0,ph,c0],[0,T,c1]));
+  return [
     curves('base',lines),
     curves('column',[...shaft,arc(0.13,y0)]),
     curves('band',bands.map(y=>arc(c0+(c1-c0)*(y-ph)/(T-ph)+0.05,y))),
     curves('victoria',vic,{w:1.26}),
-    spot('victoria',[0.001,y0+0.339,0.019],n>=300?7:4,0.042),
-    spot('wreath',[0.194,y0+0.495,0.068],n>=300?10:6,0.052),
+    spot('victoria',[0.001,y0+0.339,0.019],7,0.042),
+    spot('wreath',[0.194,y0+0.495,0.068],10,0.052),
   ];
+}
+
+export function siegessaeule(n, stufe = '3D') {
+  const plus = stufe === '3D+', detailed = n >= 300;
+  const parts = detailed ? detailedVictory(n) : compactVictory(plus);
   const shape = assemble(parts, n), tags = shape.tags;
   const pts = colour(shape, { base: WARM, column: WARM, band: GOLD, victoria: GOLD, wreath: GOLD }, WARM);
   return { pts, tags, live: (b, j, t, o) => {
     const gold = tags[j] === 'band' || tags[j] === 'victoria' || tags[j] === 'wreath';
     o[3] = gold ? glint(b[1], t, 3.6, 0.6, -0.4, 1.3) : plus ? chase(b[1], t, 0.3, 1.2, 0.85, 1.3) : 1;
-    turn(o, t, -0.07, plus ? 0.27 : 0.24, 14);
-    pitch(o,0.132);
+    if (detailed) {
+      turn(o, t, -0.07, plus ? 0.27 : 0.24, 14);
+      pitch(o, 0.132);
+    } else turn(o, t, 0, plus ? 0.35 : 0.4, 14);
   } };
 }
 

@@ -1,6 +1,6 @@
 # Zwanzig Formationen im Vergleich
 
-Stand 14. Dezember 2026. **19 Motive sind überarbeitet.** Den Lichterbaum haben wir nach der Sichtung beibehalten. Die Nummern entsprechen der Reihenfolge im lokalen Katalogvergleich.
+Stand 14. Dezember 2026. **Zehn Änderungen sind freigegeben.** Für die übrigen zehn Motive gilt wieder die bisherige Fassung. Die Nummern entsprechen der Reihenfolge im lokalen Katalogvergleich.
 
 Das [Inventar](messung.md#inventar-aller-175-motive) umfasst 175 Motiv-IDs, 498 Kombinationen aus Fassung und Schwelle und 1.566 Stichproben. Die Zahlen stammen vom Mac vor den Korrekturen. Drei Sol-Prüfungen auf hatch-vps haben die Ursachen und die Auswahl eingegrenzt. Der synchronisierte Quellstand war älter. Für die Gegenprüfung lagen die Messung und das aktualisierte Register separat vor. Eine frontale Überlagerung kann zur räumlichen Form gehören. Die Stichproben ersetzen keine Sichtung jedes Bewegungsablaufs.
 
@@ -9,31 +9,27 @@ Das [Inventar](messung.md#inventar-aller-175-motive) umfasst 175 Motiv-IDs, 498 
 | Nr. | Motiv | Änderung |
 |---:|---|---|
 | 1 | [Zahnräder](../../src/scripts/scenes/gear-train.js) | Beide Fassungen nutzen dieselben Achsen und Zahnphasen. Die kleinen Räder greifen auch während der Drehung ineinander. |
-| 2 | [Satellit](../../src/scripts/scenes/gross/satellit.js) | Ab 800 kommen Speisehorn und Streben hinzu, ab 900 das vierte Paneel und eine zweite Schüssel. Maximal 760 Punkte leuchten. |
-| 3 | [Eisläuferpaar](../../src/scripts/scenes/gross/eislaeufer.js) | Bei der Pirouette bleiben die Hände zusammen. Ab 900 gehen mehr der 620 Lichtpunkte in Schal und Kleid. |
-| 4 | [Countdown](../../src/scripts/scenes/gross/countdown.js) | Ab 480 erscheint ein Außenring und ab 600 ein Kranz aus 24 Strahlen. Die Ziffern behalten Platz. |
-| 5 | [Weinglas](../../src/scripts/scenes/gross/weinglas.js) | Tropfen lösen sich nacheinander vom Wellenkamm, beschreiben einen Bogen und verblassen beim Fallen. |
+| 3 | [Eisläuferpaar](../../src/scripts/scenes/gross/eislaeufer.js) | Ab 250 drehen die beiden eine Pirouette. Ab 300 zeichnen sie ein Herz aus 60 Punkten. Die übrigen 240 bilden die beiden Figuren. Die äußere Bande entfällt. Bei 420 ist das Motiv vollständig besetzt. Ab 900 gehen einige Punkte in Schal und Kleid. |
 | 6 | [Glocken](../../src/scripts/scenes/catalog-3d/dinge.js) | Die Klöppel schwingen nach. Der Rand leuchtet beim Anschlag auf. |
-| 7 | [Bassgitarre](../../src/scripts/scenes/gross/bassgitarre.js) | Jede Saite schwingt erst nach ihrem Anschlag und klingt wieder aus. |
-| 8 | [Masken](../../src/scripts/show-shapes.js) | Mehr Abstand zwischen den Gesichtern trennt die beiden Ausdrücke. |
+| 7 | [Bassgitarre](../../src/scripts/scenes/gross/bassgitarre.js) | Die Auslenkung nach dem Anschlag ist auf das 2,7-Fache erhöht. Die Saiten schwingen einzeln und klingen wieder aus. |
 | 9 | [Wappen](../../src/scripts/show-shapes.js) | Die Felder sitzen nur vorne. Die Zahl hat mehr Freiraum zwischen Rand und Krone. |
 | 10 | [Buch](../../src/scripts/scenes/kultur.js) | Beim Öffnen werden die Seiten sichtbar. Die Feder hebt sich aus dem Ständer und setzt auf der Zeile an. |
-| 11 | [Porträts](../../src/scripts/scenes/showclip.js) | Die Originalbilder bleiben frontal. Nach einem Lichtlauf ruht das Bild. |
-| 12 | [AHK-Handschlag](../../src/content/show-configurator.js) | In beiden Fassungen läuft Sekunde 4 bis 25 der Aufnahme in 8,4 Modellsekunden. Beide Hände sind ab dem ersten Bild sichtbar. |
 | 13 | [Fledermäuse](../../src/scripts/scenes/catalog-3d/aktionen.js) | Drei versetzte Flugbahnen mit getrennten Schulter- und Handflügeln. |
 | 14 | [Golfer](../../src/scripts/scenes/catalog-3d/aktionen.js) | Der Spieler verlagert sein Gewicht, holt aus, trifft den Ball und schwingt durch. |
 | 15 | [Bagger](../../src/scripts/scenes/catalog-3d/aktionen.js) | Die Schaufel nimmt Erde auf. Der Oberwagen schwenkt und die Ladung fällt heraus. |
-| 16 | [Kuh und UFO](../../src/scripts/scenes/catalog-3d/aktionen.js) | Das UFO hält über der Kuh. Der Lichtkegel öffnet sich, dann hebt die Kuh ab. |
-| 17 | [Kleeblatt](../../src/scripts/scenes/alt-kleeblatt.js) | Vier gewölbte Blätter lösen die doppelten Frontkonturen auf. |
-| 18 | [Uhr](../../src/scripts/scenes/alt-uhr.js) | Das vereinfachte Zifferblatt lässt die Zeiger vor dem Rand frei stehen. |
-| 19 | [Lichterbaum](../../src/scripts/scenes/schnee.js) | Unverändert. Bei 340 Punkten bleiben in den vier geprüften Phasen Spirale und Stern getrennt. |
-| 20 | [Siegessäule](../../src/scripts/scenes/catalog-3d/wahrzeichen.js) | Die Viktoria hat getrennte Flügel und einen klareren Körper. Der gegliederte Sockel trägt eine schlankere Säule. |
+| 20 | [Siegessäule](../../src/scripts/scenes/catalog-3d/wahrzeichen.js) | Ab 150 die Zeichnung, ab 200 das bisherige räumliche Modell und ab 300 die offene Säulenhalle mit ausgearbeiteter Viktoria. |
 
-Die [Detailwahl](../../src/scripts/scenes/index.js) erhält die im Konfigurator gewählte Drohnenzahl. Für die Geometrie gilt weiter die jeweilige Obergrenze. Bei den vier neuen Handlungen bleiben die kleinen Katalogzeichnungen erhalten. Die räumlichen Fassungen spielen ab 200 und nutzen höchstens 480 sichtbare Punkte.
+Fledermäuse, Golfer und Bagger sind bei 100 bis 190 Drohnen weiterhin die 2D-Zeichnungen aus dem Katalog. Ab 200 spielen die animierten 3D-Fassungen mit höchstens 480 sichtbaren Punkten.
+
+## Bisherige Fassungen
+
+Für Satellit, Countdown, Weinglas, Theatermasken, Porträts, AHK-Handschlag, Kuh und UFO, Kleeblatt und Uhr wurden die Änderungen aus dem Vergleich zurückgenommen. Die 2D-Zeichnung „Kuh und UFO“ steht jetzt bei 150 zur Verfügung. Ihre 153 Katalogpunkte hätten die Freigabe auf 200 verschoben, jenseits der letzten 2D-Stufe bei 190. Beim Lichterbaum gab es keine Änderung.
+
+Die Tests für [Stufen und Bewegungen](../../src/scripts/scenes/catalog-aktion.test.mjs), [Punktbudgets und Gelenke](../../src/scripts/scenes/detail-motion.test.mjs) und [Konturen](../../src/scripts/scenes/contour-readability.test.mjs) laufen mit `node --test --test-concurrency=1 src/scripts/scenes/{catalog-aktion,detail-motion,contour-readability}.test.mjs`. Der ältere separate Test in `scripts/eislaeufer.test.mjs` erwartet noch den Einstieg bei 400.
 
 ## Hochzeitsmotive und PUMA
 
-Herztunnel und Flügelherz haben ab 200 jeweils einen eigenen Platz im Ablauf. Bei Amor stehen alle Herzlinien bis zum Treffer fest und wachsen einmal gemeinsam um 2,2 Prozent. Der Falter landet am Lotus, trinkt und hebt ab. Aus den Blütenlinien entsteht das Herz. Das Kinderspiel nutzt das Hundemodell aus dem Katalog mit Choppers Propeller. Die Kinder gehen zum Wurf in die Knie und reagieren auf Ball und Frisbee.
+Herztunnel und Flügelherz haben ab 200 jeweils einen eigenen Platz im Ablauf. Bei Amor stehen alle Herzlinien bis zum Treffer fest und wachsen einmal gemeinsam um 2,2 Prozent. Der Falter landet am Lotus, trinkt und hebt ab. Aus den Blütenlinien entsteht das Herz. In der Hochzeitsszene fängt wieder der ursprüngliche Dackel Chopper mit seinem Propeller die Würfe der neu animierten Kinder. Die Kinder gehen zum Wurf in die Knie und reagieren auf Ball und Frisbee.
 
 Die erste Pose des Pumas ist der Stand auf dem Boden. Aus dem Abdruck geht die Katze ohne Zwischenhalt in die 96 Punkte des Logos über. Bei reduzierter Bewegung steht das Logo von Anfang an.
 

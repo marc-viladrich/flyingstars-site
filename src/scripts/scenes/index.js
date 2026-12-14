@@ -68,7 +68,8 @@ const CAP_GROUPS = [
   [480, "fireworkSpark fireworkHorizon fireworkStory kickStory diveStory heartsStory heartTunnel wingedHeart ringsLink ringStory planeStory"], // Runde 8: großer Papierflieger mit Leuchtspur, ab 480 scharf mit Reserve
   [700, "dragonHead"], // Runde 7 (13.12.2026): Drachenkopf als modellierte Hülle mit Konturlinien, bis 700 kommen Teile dazu
   [580, "adventskranz3d adventskranzStory"],
-  [620, "countdown3d countdownStory skaters3d skatersStory"],
+  [620, "countdown3d countdownStory"],
+  [420, "skaters3d skatersStory"],
   [680, "potteryWheel3d potteryWheelStory octopus3d octopusStory"],
   [720, "cyclist3d cyclistStory pralinen3d pralinenStory"],
   [760, "satellite3d satelliteStory sleigh3d sleighStory robotArm3d robotArmStory"],

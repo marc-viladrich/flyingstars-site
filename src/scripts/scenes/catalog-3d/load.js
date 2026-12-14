@@ -1,7 +1,7 @@
 import { once } from '../load-once.js';
 
 const groups = [
-  ['fledermaeuse golfer bagger kuhufo', () => import('./aktionen.js')],
+  ['fledermaeuse golfer bagger', () => import('./aktionen.js')],
   ['lebkuchen schneemann hund biene taube marienkaefer smiley sparschwein lotusblume schmetterling', () => import('./figuren.js')],
   ['roboter zahnraeder drehzahl sportwagen hubschrauber flugzeug lkw feuerwehr', () => import('./technik.js')],
   ['anstossen eheringe', () => import('./hochzeit.js')],

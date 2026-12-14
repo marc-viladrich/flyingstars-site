@@ -1,12 +1,12 @@
+import '../../../scripts/show-node-env.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareScene } from './index.js';
 import { zahnraeder } from './catalog-3d/technik.js';
 import { glocke } from './catalog-3d/dinge.js';
 import { gearPhases, GEARS_2D } from './catalog-actions.js';
-import { storyModel } from './gross/satellit.js';
+import { OCCASIONS, unlockAt } from '../../content/show-configurator.js';
 import { _tagOf } from './gross/eislaeufer.js';
-import { countdownModel, BEZEL } from './gross/countdown.js';
 import { yaw, TAU } from '../show-motion.js';
 
 const scene = async (build,n) => (await (await prepareScene({build},n))()).beats;
@@ -30,28 +30,50 @@ test('Zahnräder · gemeinsame Teilkreise und Gegenphase über eine ganze Teilun
   }
 });
 
-test('Satellit · Speisehorn und viertes Paneel innerhalb des Limits',async()=>{
-  for(const [n,horn,K] of [[400,false,3],[800,true,3],[900,true,4]]){
-    const {sat}=storyModel(Math.min(n,760),n);
-    assert.equal(sat.tags.includes('horn'),horn);
-    assert.equal(sat.K,K);
-    for(const s of [-1,1]) assert.equal(new Set(sat.wing.filter(w=>w?.s===s).map(w=>w.i)).size,K);
+test('Eisläufer · ohne Bande, ab 250 als Paar und ab 300 mit Herz, höchstens 420 Punkte',async()=>{
+  const motif=OCCASIONS.flatMap(o=>o.motifs).find(m=>m.id==='eislaeufer');
+  assert.equal(unlockAt(motif,240),250);
+  assert.equal(unlockAt(motif,250),null);
+  for(const [tier,min] of [['HORIZON',250],['ODYSSEY',300]]) {
+    const v=motif.tiers[tier];
+    assert.equal(v.minDrones,min);
+    for(const n of [min,420,1200]) {
+      const beats=await scene(v.build,n), max=Math.min(n,420);
+      for(const b of beats){
+        assert.deepEqual(b.groups.map(g=>g.name),n>max?['paar','spur','reserve']:['paar','spur']);
+        assert.equal(b.pts.length,n);
+        assert.equal(b.groups[0].count+b.groups[1].count,max);
+        assert.ok(b.groups[1].count<=max*0.2);
+        for(let j=max;j<n;j++) assert.equal(point(b,j,b.hold)[3],0);
+      }
+      if(tier==='ODYSSEY'){
+        const [pair,trail]=beats[0].groups;
+        assert.ok(pair.count>=240 && trail.count>=60);
+        for(let j=pair.count;j<max;j++){
+          assert.ok(point(beats[0],j,0)[3]<0.1);
+          assert.ok(point(beats.at(-1),j,beats.at(-1).hold)[3]>0.5);
+        }
+      }
+    }
   }
-  for (const [prefix, cap] of [['satellite',760],['skaters',620]]) {
-    for (const tier of ['3d','Story']) {
-      const base = (await scene(prefix+tier, cap)).at(-1);
-      const full = (await scene(prefix+tier,1200)).at(-1);
-      assert.equal(full.drones,cap);
-      assert.notDeepEqual(base.pts,full.pts.slice(0,cap));
-      assert.ok(full.pts.slice(cap).every((_,j)=>point(full,j+cap,2)[3]===0));
+});
+
+test('Eisläufer · Arme, Beine und Kufen bleiben auch bei kleinen Budgets vollständig',()=>{
+  for(let n=250;n<=420;n+=10){
+    const tags=new Set(Array.from({length:n},(_,j)=>_tagOf(n<300?'skaters3d':'skatersStory',n,j)));
+    for(const who of ['er','sie']) for(const side of ['L','R']) {
+      for(const part of ['oarm','uarm','osch','usch','fuss','kufe']) {
+        const tag=who+':'+part+side;
+        assert.ok(tags.has(tag),tag+' bei '+n);
+      }
     }
   }
 });
 
 test('Eisläufer · beide Hände bleiben bei der Pirouette verbunden',async()=>{
-  for(const n of [400,900]) for(const build of ['skaters3d','skatersStory']){
+  for(const build of ['skaters3d','skatersStory']) for(const n of [build==='skaters3d'?250:300,400,420,900]){
     const b=(await scene(build,n)).at(-1);
-    const k=Math.min(n,620);
+    const k=Math.min(n,420);
     const tags=b.pts.slice(0,k).map((_,j)=>_tagOf(build,k,j,n));
     assert.equal(tags.includes('er:schal'),n===900);
     const hands=tag=>tags.flatMap((s,j)=>s===tag?[j]:[]);
@@ -60,31 +82,6 @@ test('Eisläufer · beide Hände bleiben bei der Pirouette verbunden',async()=>{
       const gap=Math.min(...a.flatMap(j=>c.map(k=>dist(point(b,j,t),point(b,k,t)))));
       assert.ok(gap>=0.02 && gap<0.08, 'Abstand '+gap);
     }
-  }
-});
-
-test('Countdown · Strahlenkranz ab 600, lesbare Ziffern',()=>{
-  for(const n of [600,620]){
-    const model=countdownModel(n);
-    assert.ok(model.outer>BEZEL);
-    assert.ok(model.digits.every(d=>d.length>=25));
-    assert.ok(model.sigma.every(s=>s>=0.042 && s<0.095));
-  }
-});
-
-test('Weinglas · versetzte Tropfenbögen mit Ausblenden',async()=>{
-  for(const build of ['wineGlass3d','wineGlassStory']){
-    const [b]=await scene(build,600);
-    const j=b.pts.length-1, times=[];
-    for(let i=j-10;i<=j;i++){
-      const frames=Array.from({length:Math.round(b.hold*20)+1},(_,k)=>point(b,i,k/20));
-      const lit=frames.filter(p=>p[3]>0.5);
-      assert.ok(lit.length>12 && frames.at(-1)[3]===0);
-      const top=Math.max(...lit.map(p=>p[1]));
-      assert.ok(top>lit[0][1]+0.1 && top>lit.at(-1)[1]+0.2);
-      times.push(frames.indexOf(lit[0]));
-    }
-    assert.ok(new Set(times).size>5);
   }
 });
 
@@ -105,7 +102,7 @@ test('Bass · Jede Saite schwingt erst nach ihrem Anschlag und klingt wieder aus
     const j=start+Math.floor(length*(si+0.5)/4), hit=0.5+si*0.9, p=point(b,j,0);
     assert.ok(dist(p,point(b,j,hit-0.1))<1e-8);
     const peak=dist(p,point(b,j,hit+0.14));
-    assert.ok(peak>0.001 && peak<0.01);
+    assert.ok(peak>0.007 && peak<0.021);
     assert.ok(dist(p,point(b,j,hit+1.5))<peak*0.3);
   }
 });

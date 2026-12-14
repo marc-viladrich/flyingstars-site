@@ -127,24 +127,15 @@ export function maskPair(n) {
   const hidden = front[0].pts, back = sampleOutline(maskPaths(...MASKS.tragedy, true), trag * 2).filter(([x, y]) => !inside(hidden, x, y));
   return [flat(evenSubset(back.map(([x, y]) => [x, y, 0]), trag).map(([x, y]) => [x, y])), flat(sampleOutline(front, com))];
 }
-/** Curved theatre shell with recessed temples and a projecting nose. */
+/** A mask as a 3D body: features on the front, the face rim repeated behind it to show the depth. */
 export function mask3d(n, sad = false, cx = 0, cy = 0, tilt = 0, depth = 0.24) {
-  const [rim,...features] = maskPaths(0,0,0,sad);
-  const nose = line([-0.024,0.101],[-0.065,-0.057],[0,-0.093],[0.061,-0.054]);
-  const paths = [rim,...features,nose];
-  if (!sad) paths.push(line([-0.29,0.265],[-0.18,0.32],[-0.09,0.304]),line([0.09,0.304],[0.18,0.32],[0.29,0.265]));
-  if (n>=155) paths.push(poly(...rim.pts.map(([x,y])=>[x*0.87,y*0.87])));
-  const c=Math.cos(tilt), s=Math.sin(tilt);
-  return sampleOutline(paths,n).map(([x,y])=>{
-    const z=depth*(0.62-4.1*x*x-1.42*y*y+0.41*Math.exp(-((x/0.084)**2+((y+0.041)/0.12)**2)));
-    return [cx+x*c-y*s,cy+x*s+y*c,z];
-  });
+  const [front, back] = share(n, [3, 1]), paths = maskPaths(cx, cy, tilt, sad);
+  return [...flat(sampleOutline(paths, front), depth / 2), ...flat(sampleOutline([paths[0]], back), -depth / 2)];
 }
-/** Leave room for both expressions even at the extremes of the stage turn. */
+/** The pair in 3D: tragedy further back, comedy in front. Returns [tragedy points, comedy points]. */
 export function maskPair3d(n) {
-  const [trag, com] = share(n, [1,1]);
-  return [mask3d(trag,true,-0.635,-0.085,-0.195).map(([x,y,z])=>[x,y,z-0.084]),
-    mask3d(com,false,0.635,0.085,0.166).map(([x,y,z])=>[x,y,z+0.084])];
+  const [trag, com] = share(n, [1, 1.15]);
+  return [mask3d(trag, true, ...MASKS.tragedy).map(([x, y, z]) => [x - 0.08, y, z - 0.25]), mask3d(com, false, ...MASKS.comedy).map(([x, y, z]) => [x + 0.05, y, z + 0.15])];
 }
 
 /** Stage curtain: two drapes under a scalloped valance; open = 0 closed, 1 gathered and tied back at the sides. */
@@ -172,18 +163,9 @@ export function curtain(n, open = 0) {
 // ---------- Silvester ----------
 /** Clock rim, ticks and both hands; minutes before twelve as an angle offset. */
 export function clockFace(n, minutesToTwelve = 0, depth = 0) {
-  const a = (minutesToTwelve / 60) * TAU;
-  if (depth) {
-    const [rim,mh,hh] = share(n,CLOCK_SHARES);
-    const hands = clockHands(mh,hh,depth).map(([x,y,z],i)=>{
-      const angle = i<mh ? a : a/12;
-      return [x*Math.cos(angle)-y*Math.sin(angle),x*Math.sin(angle)+y*Math.cos(angle),z];
-    });
-    return [...clockRim(rim,depth),...hands];
-  }
-  const ticks = Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * TAU; return line([Math.sin(t) * 0.78, Math.cos(t) * 0.78], [Math.sin(t) * 0.9, Math.cos(t) * 0.9]); });
+  const a = (minutesToTwelve / 60) * TAU, ticks = Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * TAU; return line([Math.sin(t) * 0.78, Math.cos(t) * 0.78], [Math.sin(t) * 0.9, Math.cos(t) * 0.9]); });
   const paths = [circle(0, 0, 1, 120), ...ticks, line([0, 0], [-Math.sin(a) * 0.72, Math.cos(a) * 0.72]), line([0, 0], [-Math.sin(a / 12) * 0.48, Math.cos(a / 12) * 0.48])];
-  return flat(sampleOutline(paths,n));
+  return depth ? extrudePaths(paths, n, depth) : flat(sampleOutline(paths, n));
 }
 /** Clock dial without hands: rim and twelve ticks. */
 export const clockDial = (n) => { const ticks = Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * TAU; return line([Math.sin(t) * 0.78, Math.cos(t) * 0.78], [Math.sin(t) * 0.9, Math.cos(t) * 0.9]); }); return flat(sampleOutline([circle(0, 0, 1, 120), ...ticks], n)); };
@@ -213,28 +195,9 @@ export function torusRing(n, R = 1, tube = 0.12) {
 }
 /** Clock rim and ticks without hands, as a 3D body. */
 export function clockRim(n, depth) {
-  if (!depth) return clockDial(n);
-  const [outer,inner,ticks]=share(n,[6.3,5.6,2.4]);
-  const lengths=Array.from({length:12},(_,i)=>i%3===0 ? 1.65 : 1);
-  const counts=share(ticks,lengths);
-  const marks=counts.flatMap((m,i)=>{
-    const a=TAU*i/12;
-    return Array.from({length:m},(_,j)=>{
-      const r=0.828-0.108*lengths[i]*(j+0.5)/m;
-      return [Math.sin(a)*r,Math.cos(a)*r,depth/2];
-    });
-  });
-  return [...flat(sampleOutline([circle(0,0,1,160)],outer),-depth/2),
-    ...flat(sampleOutline([circle(0,0,0.897,160)],inner),depth*0.36),...marks];
+  const ticks = Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * TAU; return line([Math.sin(t) * 0.78, Math.cos(t) * 0.78], [Math.sin(t) * 0.9, Math.cos(t) * 0.9]); });
+  return depth ? extrudePaths([circle(0, 0, 1, 120), ...ticks], n, depth) : flat(sampleOutline([circle(0, 0, 1, 120), ...ticks], n));
 }
-// Two separate shafts. The long needle passes through the hollow hour hand
-// at midnight. A short counterweight extends below the common pivot.
-export const CLOCK_SHARES = [14,0.81,0.85];
-export const clockHands = (mh,hh,depth=0.3) => [
-  ...Array.from({length:mh},(_,j)=>[0,-0.119+0.735*j/Math.max(1,mh-1),depth/2+0.08]),
-  ...sampleOutline([poly([0,0.041],[-0.077,0.235],[0,0.413],[0.077,0.235])],hh)
-    .map(([x,y])=>[x,y,depth/2+0.026]),
-];
 /** A clock hand pointing at twelve, n drones from the centre outwards; turned by the live motion. */
 export const hand = (n, length, z = 0) => Array.from({ length: n }, (_, i) => [0, (length * (i + 0.5)) / n, z]);
 
@@ -382,25 +345,7 @@ export const cloverLeaves = (k = 4) => Array.from({ length: k }, (_, i) => leaf(
 /** The stem, leaving the middle in direction a (radians) with a slight bend. */
 export const cloverStem = (a = -Math.PI / 4) => line(...Array.from({ length: 5 }, (_, i) => { const r = 0.05 + i * 0.22, b = a - 0.15 * (i / 4); return [Math.cos(b) * r, Math.sin(b) * r]; }));
 export const clover2d = (n) => flat(sampleOutline([...cloverLeaves(), cloverStem()], n));
-// Cupped leaflets. A recessed midrib fans into side veins as the blade widens.
-// Leave a narrow gutter between leaflets all the way to the common node.
-export function clover3d(n, k = 4) {
-  const stem = cloverStem(k===4 ? -Math.PI/4 : -Math.PI/2);
-  const lines = [line(...stem.pts.map(([x,y],j)=>[x,y,-0.075*j]))];
-  for(let i=0;i<k;i++) {
-    const a=TAU*i/k, c=Math.cos(a), s=Math.sin(a);
-    const point=(x,r)=>[x*c-r*s,x*s+r*c,
-      r*(0.22+0.13*Math.sin(2*a+0.43))+0.12*Math.sin(r*3.9)+0.98*x*x-0.09*x];
-    const outline=leaf(0).pts.map(([x,y])=>point(x*0.81,0.067+y*1.14));
-    lines.push({pts:outline,closed:true});
-    const vein = Array.from({length:11},(_,j)=>point(0,0.163+0.046*j));
-    lines.push(line(...vein));
-    if(n>=180) for(const side of [-1,1]) {
-      lines.push(line(point(0.056*side,0.423),point(0.138*side,0.534),point(0.209*side,0.674)));
-    }
-  }
-  return sample3d(lines,n);
-}
+export const clover3d = (n, k = 4) => extrudePaths([...cloverLeaves(k), cloverStem(k === 4 ? -Math.PI / 4 : -Math.PI / 2)], n, 0.18);
 /** A short melody: five staff lines and five notes (head and stem); returns { staff, notes: [pts per note] }. */
 export function melody(n) {
   const [st, nt] = share(n, [2, 3]), per = share(nt, Array(5).fill(1)), ys = [-0.5, -0.2, 0.1, -0.1, 0.2];
