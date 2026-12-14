@@ -53,10 +53,10 @@ const plan404 = planned?.pts.flatMap(([x, y]: number[]) => [Math.round(x * 1000)
       if (!es[0].isIntersecting || started) return; started = true; o.disconnect();
       const sw = new Swarm(cv, { count: CHOPPER_COUNT, scale: 0.46, dot: 1.9 });
       let attention = false;
-      root.querySelectorAll('.chopper-ways a').forEach(a => {
-        a.addEventListener('pointerenter', () => { attention = true; });
+      root.querySelectorAll<HTMLAnchorElement>('.chopper-ways a').forEach(a => {
+        a.addEventListener('pointerenter', e => { attention = e.pointerType === 'mouse'; });
         a.addEventListener('pointerleave', () => { attention = false; });
-        a.addEventListener('focus', () => { attention = true; });
+        a.addEventListener('focus', () => { attention = document.documentElement.dataset.input !== 'pointer'; });
         a.addEventListener('blur', () => { attention = false; });
       });
       const [pts, behaviour, parts] = await Promise.all([

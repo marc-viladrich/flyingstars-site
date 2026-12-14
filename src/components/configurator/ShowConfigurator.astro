@@ -111,7 +111,7 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
            Radio-Gruppe mit der gemeinsamen .chips-Komponente. Nicht gewählte Anlässe gedämpft, beim Zeigen voll
            (Variante .chips-quiet der gemeinsamen Pills, global.css). Reihenfolge nach Saison ordnet das Skript beim Laden neu. */}
       <button type="button" class="cfg-back" id="cfg-back" hidden>← {t('logoMode.back')}</button>
-      {/* 08.12.2026: Logo-Schaufenster statt Live-Konverter. Der Himmel zeigt 48 geprüfte Logos der Reihe nach
+      {/* 08.12.2026: Logo-Schaufenster statt Live-Konverter. Der Himmel zeigt die ausgewählten Logos der Reihe nach
            (logo-showcase.mjs); links Zahl, Name und Art des Logos, Filter und Namen zum Anspringen. Ein eigenes Logo wird
            nicht umgerechnet, sondern mit der Anfrage geschickt (logo-inquiry.mjs). Filter und Namen baut das Skript aus den
            Daten, damit Liste und Himmel nie auseinanderlaufen. */}
@@ -202,6 +202,7 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
         <ul class="cfg-always-list" aria-labelledby="cfg-always-h">
           {always.map(([id, icon]) => <li><Icon name={icon} size={16} class="g" /><span>{t(`preise.inc.${id}`, durations())}</span></li>)}
         </ul>
+        <a class="link cfg-upgrade" href="#zusaetze">{t('preise.upgradeShow')} <span aria-hidden="true">→</span></a>
       </div>
     </form>
 

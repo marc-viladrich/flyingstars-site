@@ -4,4 +4,4 @@ tags: [preise-moritz]
 order: 4
 ---
 
-Die Anzahl der Flugobjekte ist ausschlaggebend für den Preis. 100 Drohnen kosten {{price.base}} (netto), jede weitere Drohne {{price.perDrone}}. 300 Drohnen liegen damit bei {{price.list.300}}, 500 Drohnen bei {{price.list.500}} und 1.000 Drohnen bei {{price.list.1000}} (jeweils netto, vor Rabatten von bis zu {{price.maxDiscount}}).
+100 Drohnen kosten ab {{price.base}}, jede weitere Drohne {{price.perDrone}}. Bei 300 Drohnen beginnt der Preis damit bei {{price.list.300}}, bei 500 bei {{price.list.500}} und bei 1.000 bei {{price.list.1000}}. Alle Preise gelten netto zuzüglich Anfahrt, vor dem Frühbuchungsrabatt.

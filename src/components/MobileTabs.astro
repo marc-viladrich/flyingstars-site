@@ -12,6 +12,7 @@ const { name, label, tabs, initial = 0 } = Astro.props;
   {tabs.map((t, i) => <label class:list={{ us: t.featured }} style={t.color ? `--c: ${t.color}` : undefined}><input type="radio" name={name} value={i} checked={i === initial} /><span>{t.label}</span></label>)}
 </div>
 <script>
+  import { revealPanel } from '../scripts/ui-motion';
   // Reiterwechsel lässt die Seite stehen (Marc, 03.11.2026: „nicht an den Anfang der Tabelle springen, sondern einfach da
   // bleiben“): Wer schnell hin und her tippt, vergleicht dieselbe Zeile. Beim Umschalten verschwinden Spalten, an denen
   // der Browser seine Scroll-Verankerung festhält; deshalb die Position vor dem Wechsel merken und danach zurücksetzen.
@@ -24,6 +25,10 @@ const { name, label, tabs, initial = 0 } = Astro.props;
       e.preventDefault();
       if (!input.checked) { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); }
       input.focus({ preventScroll: true });
+    });
+    tabs.addEventListener('change', () => {
+      const current = tabs.closest('[data-mtabs]')?.querySelectorAll<HTMLElement>('[data-mtab]');
+      current?.forEach(panel => { if (panel.getClientRects().length) revealPanel(panel); });
     });
     let y = 0;
     tabs.addEventListener('pointerdown', () => { y = scrollY; });

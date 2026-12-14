@@ -18,7 +18,7 @@ import { LOGO_FILE_LIMIT, LOGO_BODY_LIMIT } from '../src/content/logo-attachment
 import { MAIL_ASSETS, SOURCE_LABEL, EXTRA_LABEL } from '../src/server/contact-mails.mjs';
 import { SPACE_GROTESK_500 } from '../src/server/mail-font.mjs';
 import LOGO from '../src/server/mail-logo.json' with { type: 'json' };
-import { PRICE_MODEL, PACKAGE_DRONES, DRONES_MIN, DRONES_MAX, DRONES_START, MAX_DISCOUNT, FROM_ROUNDING } from '../src/content/price-model.mjs';
+import { PRICE_MODEL, PACKAGE_DRONES, DRONES_MIN, DRONES_MAX, DRONES_START } from '../src/content/price-model.mjs';
 
 export const OUTPUT = fileURLToPath(new URL('../public/api/_lib/contact-data.json', import.meta.url));
 
@@ -46,11 +46,11 @@ function names(locale) {
 }
 const INTL = { de: 'de-DE', en: 'en-GB', nl: 'nl-NL' };
 
-/** Parameter des Ab-Preises (price-model.mjs) samt Aufpreis je Design-Stufe: PHP rechnet fromPrice() ganzzahlig nach. */
+/** Parameter des Ab-Preises (price-model.mjs) samt Aufpreis je Design-Stufe: PHP rechnet showQuote() nach. */
 const price = () => ({
   base: PRICE_MODEL.base.price, baseDrones: PRICE_MODEL.base.drones, perDrone: PRICE_MODEL.perDrone,
   tiers: Object.fromEntries(PRICE_MODEL.tiers.map((tier) => [tier.id, tier.surcharge])), feedbackMax: FEEDBACK_MAX,
-  min: DRONES_MIN, max: DRONES_MAX, start: DRONES_START, maxDiscount: MAX_DISCOUNT, rounding: FROM_ROUNDING, packageDrones: PACKAGE_DRONES,
+  min: DRONES_MIN, max: DRONES_MAX, start: DRONES_START, dates: PRICE_MODEL.dates, early: PRICE_MODEL.discounts.early, packageDrones: PACKAGE_DRONES,
 });
 
 export function contactData() {

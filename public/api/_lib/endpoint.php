@@ -203,11 +203,11 @@ function handle(Request $request, Env $env): Response
     // alten Formularen die Zahl des früheren Pakets. Dazu der Ab-Preis wie im Formular (from_price, price-model.mjs).
     $dronesSuggested = $extra['drohnen'] === '';
     $drones = $extra['drohnen'] !== '' ? $extra['drohnen'] : (string) package_drones($extra['paket'] !== '' ? $extra['paket'] : (ART_PACKAGE[$extra['art']] ?? ''));
-    $from = from_price((int) $drones, $tier !== '' ? $tier : 'freie-hand');
     $siteOrigin = $request->origin();
     $host = substr($siteOrigin, strpos($siteOrigin, '://') + 3);
     $now = ($env->now)();
     $receivedAt = date_from_ms($now);
+    $from = from_price((int) $drones, $tier, $extra['datum'], $receivedAt->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('Y-m-d'));
     // Reihenfolge der Schlüssel wie im Objekt der Pages Function (die signierten Daten sind JSON-Text).
     $teamInput = [
         'occasion' => $extra['anlass'] !== '' ? occasion_label($extra['anlass'], 'de') : '', 'date' => $extra['datum'], 'dateOpen' => $extra['datum-offen'] !== '',

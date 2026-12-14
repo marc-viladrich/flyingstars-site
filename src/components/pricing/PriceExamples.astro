@@ -1,367 +1,79 @@
 ---
-// „Was kostet eure Show?“ (Marc, 12.12.2026): EINE Preis-Section statt Formel, Design-Stufen-Karten und Beispielpreisen
-// nacheinander. „Wie eng wollt ihr mitgestalten?“ samt Feedbackschleifen-Tabelle ist entfallen („nimmt zu viel Raum ein …
-// gibt einen falschen Eindruck“). Aufbau:
-//   1. Kopf „Was kostet eure Show?“, darunter die Formel als Gleichung (PriceFormula: Basis + je Drohne + Design-Mitsprache − Rabatt)
-//   2. links Design-Mitsprache (drei Chips, Start „Freie Hand“ = Preis wie im Konfigurator) und die Preistabelle,
-//      rechts „Wann soll die Show sein?“: drei unabhängige Schalter (Marc, 12.12.2026: „Ich will einfach nur was anklicken,
-//      was ich ohne weiteres Nachdenken beantworten kann“), alle aus, solange niemand sein Datum kennt. Winter und Mo–Do
-//      schließen sich aus (Mo–Do gilt April–Oktober): wer das eine antippt, verliert das andere. Darunter der aktive Rabatt
-//      (zusammen höchstens discounts.max, dann „Maximalrabatt“ als Abzeichen unter der großen Zahl)
-//   3. Anfrage mit Drohnenzahl und Design-Mitsprache
-// Anker: #preis (Section), #beispielpreise (Tabellenblock), #pakete (Design-Mitsprache), damit alte Links weiter landen.
-// Ohne JavaScript lesbar: jede Zelle trägt die Werte aller Stufen × Rabattstufen, CSS zeigt die passende (:has). Mit
-// JavaScript bleibt je Zelle ein Wert, der beim Umschalten weich zum neuen Betrag zählt (count-to.js).
-// Drohnenzahl seitenweit (Marc: „wenn man es oben im Konfigurator auswählt … die Zeile, an der man am nächsten ist,
-// gehighlighted … die Zahl einfach beibehalten“): die nächstgelegene Zeile wird „Eure Auswahl“ und zeigt die genaue Zahl
-// samt Preis (490 statt 500); ein Klick auf eine Zeile stellt den Konfigurator auf ihre Zahl.
-// Runde 3 (13.12.2026): Drohnenzahl, Design-Mitsprache und die drei Rabatt-Schalter sind ein gemeinsamer Zustand mit
-// Konfigurator und Anfrageformular (src/scripts/show-state.mjs, Ereignis flyingstars:state-change), gespeichert bis zur
-// Anfrage. „Über 6 Monate Vorlauf“ trägt ins leere Datumsfeld einen passenden Tag ein (und nimmt ihn beim Abwählen wieder
-// heraus); ein selbst gewähltes Datum im Formular schaltet die Rabatte hier passend. Die Schlagwörter der Schalter sind fett.
 import { forPath } from '../../i18n/server';
 import SectionHead from '../SectionHead.astro';
+import PackageCard from '../PackageCard.astro';
+import MobileTabs from '../MobileTabs.astro';
 import PriceFormula from './PriceFormula.astro';
-import { PRICE_MODEL, DRONES_START, listPrice, discountedPrice, fromPrice, type TierId } from '../../content/price-model.mjs';
-import { percent } from '../../content/offer-core.mjs';
-import { money, startingPrice } from '../../lib/price.mjs';
-import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
-import { inquiryHref } from '../../content/inquiry.mjs';
-import { accentParts } from '../accent';
+import { PRICE_MODEL } from '../../content/price-model.mjs';
+
 interface Props { id?: string; surface?: 'alt' | 'plain' }
 const { id = 'preis', surface = 'plain' } = Astro.props;
-const { t, locale, localHref } = forPath(Astro.url.pathname);
-const tiers = PRICE_MODEL.tiers, start = 'freie-hand';
-const num = (n: number) => formatNumber(n, localeFormat(locale));
-const pct = (n: number) => percent(n, locale).replace(' ', '\u00a0'); // „10 %“ bricht nie um
-const eur = (n: number) => money(n, locale);
-const { early, winter, weekday, max } = PRICE_MODEL.discounts;
-// Runde 4 (Marc, 13.12.2026: keine Monats- und Wochentagsspannen, „effortless at a glance“): „Über 6 Monate“, „Winter
-// (außer Silvester)“, „Unter der Woche“; die genauen Regeln stehen in der FAQ und in price-model.mjs.
-// Drei Schalter, alle aus (Werte aus price-model.json, wie business-facts und Formular). Winter und Mo–Do sind eine
-// Jahreszeit-Wahl: höchstens eins davon zählt (ohne JavaScript bei beiden der größere), Frühbucher kommt dazu.
-const toggles = [
-  { id: 'early', label: t('preise.discount.toggle.early', { months: early.months }), hint: '', percent: early.percent },
-  { id: 'winter', label: t('preise.discount.toggle.winter'), hint: t('preise.discount.toggle.winterHint'), percent: winter.percent },
-  { id: 'weekday', label: t('preise.discount.toggle.weekday'), hint: '', percent: weekday.percent },
-];
-const season = [0, weekday.percent, winter.percent];
-/** „Winter (Nov–März)“: die Klammer bricht nie am Halbgeviertstrich um (320 px) */
-const parts = (label: string) => { const i = label.lastIndexOf(' ('); return i < 0 ? [label, ''] : [label.slice(0, i), label.slice(i + 1)]; };
-// alle Rabattstufen, die vorkommen können (0, 5, 10, 15): ohne JavaScript steht je Stufe ein fertiger Wert in der Zelle
-const levels = [...new Set(season.flatMap((p) => [p, early.percent, Math.min(max, p + early.percent)]))].sort((a, b) => a - b);
-const capped = (p: number) => p > 0 && p >= max;
-// Runde 6 (Marc, 14.12.2026): die große Zahl darüber nennt den Prozentsatz schon, das Abzeichen sagt nur „Maximalrabatt“;
-// der Satz „Zusammen höchstens …“ darunter entfällt (die große Zahl bleibt bei 15 stehen)
-const note = (p: number) => p === 0 ? t('preise.examples.discountNone') : capped(p) ? t('preise.examples.discountCappedLabel') : t('preise.examples.discountActive', { percent: pct(p) });
-// Runde 5 (Marc, 13.12.2026: „statt Liste einfach nur die Zahl, aber halt durchgestrichen, so wie man es aus Preisvergleichen
-// und Shops kennt“): mit Rabatt steht der Listenpreis ohne Wort davor, durchgestrichen (CSS .px-sub); für Bildschirmleser
-// nennt ein verstecktes „Listenpreis“ davor, was die Zahl ist (Durchstreichen liest kein Bildschirmleser vor)
-const small = (n: number, tier: TierId, p: number) => p === 0 ? startingPrice(fromPrice(n, tier), locale) : eur(listPrice(n, tier));
-const enquire = (drones: number, tier: TierId) => inquiryHref({ stufe: tier, drohnen: drones }, locale, '/drohnenshow-preise/#anfrage');
-const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START : PRICE_MODEL.examples[0];
+const { t } = forPath(Astro.url.pathname);
+const { tiers } = PRICE_MODEL;
 ---
 <section class:list={['section', 'px-sec', { alt: surface === 'alt' }]} id={id} aria-labelledby={`${id}-h`}>
-  <SectionHead kicker={t('preise.formulaKicker')} headline={t('preise.examplesHeadline')} text={t('preise.examples.withDiscount')} id={`${id}-h`} />
+  <SectionHead kicker={t('preise.formulaKicker')} headline={t('preise.examplesHeadline')} text={t('preise.formulaText')} id={`${id}-h`} />
   <PriceFormula />
 
-  <div class="px" id="beispielpreise" data-px data-locale={locale} data-discount="0">
-    <div class="px-main">
-      <fieldset class="px-switch" id="pakete">
-        <legend class="px-legend mono">{t('preise.examples.tier')}</legend>
-        <div class="chips px-tiers">
-          {tiers.map((x) => <label style={`--c:rgb(${x.color.join(',')})`}><input type="radio" name={`${id}-tier`} value={x.id} checked={x.id === start} data-name={t(`preise.tier.${x.id}.name`)} /><span>{t(`preise.tier.${x.id}.name`)} <small class="mono">{x.surcharge ? `+${eur(x.surcharge)}` : t('preise.tier.freie-hand.badge')}</small></span></label>)}
-        </div>
-        <p class="px-tier-desc">{tiers.map((x) => <span data-tier={x.id}>{t(`preise.tier.${x.id}.tag`)}</span>)}</p>
-      </fieldset>
-
-      <table class="px-table">
-        <caption class="sr-only">{t('preise.examples.table')}</caption>
-        <thead class="sr-only"><tr><th scope="col">{t('configuratorteaser.drones')}</th><th scope="col">{t('preise.examples.list')} · {t('preise.examples.from')}</th></tr></thead>
-        <tbody>
-          {PRICE_MODEL.examples.map((n) => <tr data-base-drones={n} class:list={{ 'is-active': n === activeStart }} aria-current={n === activeStart ? 'true' : undefined}>
-            <th scope="row">
-              <a class="px-n" href={localHref(`/drohnenshow-preise/?drohnen=${n}#konfigurator`)} data-cfg-drones={n}><b class="px-count">{num(n)}</b> <span>{t('configuratorteaser.drones')}</span></a>
-              <span class="px-badge mono">{t('preise.examples.activeSelection')}</span>
-            </th>
-            <td>{tiers.map((x) => levels.map((p) => <span class="px-v" data-tier={x.id} data-pct={p}>
-              <b class="px-price">{eur(discountedPrice(n, x.id, p))}</b>
-              <span class="px-sub-sr sr-only">{t('preise.examples.list')}</span>
-              <small class="px-sub mono">{small(n, x.id, p)}</small>
-            </span>))}</td>
-          </tr>)}
-        </tbody>
-      </table>
-      <div class="px-foot">
-        <a class="btn primary" href={enquire(activeStart, start)} data-px-enquire>{t('preise.examples.enquireSelection')}</a>
-        <p class="px-note mono">{t('preise.examples.note')}</p>
+  <section id="pakete" aria-labelledby="pakete-h">
+    <SectionHead kicker={t('preise.tiersKicker')} headline={t('preise.tiersHeadline')} text={t('preise.tiersText')} id="pakete-h" />
+    <div data-mtabs data-price-tiers>
+      <MobileTabs name="pakete-tab" label={t('preise.tierTabs')} tabs={tiers.map((tier) => ({
+        label: t(`preise.tier.${tier.id}.name`), color: `rgb(${tier.color.join(',')})`,
+      }))} />
+      <div class="tiers-grid">
+        {tiers.map((tier, i) => <PackageCard variant="tier" tierId={tier.id} headingId={`pakete-${tier.id}`} highlight={tier.id === 'gemeinsam'} tabIndex={i} />)}
       </div>
     </div>
-
-    <aside class="px-disc" aria-labelledby={`${id}-disc-h`}>
-      <h3 class="px-disc-h" id={`${id}-disc-h`}>{t('preise.discountsHeadline')}</h3>
-      <fieldset class="px-opts">
-        <legend class="px-legend">{t('preise.discount.pick')}</legend>
-        {toggles.map((x) => <label class="px-opt" data-opt={x.id}>
-          <input type="checkbox" name={`${id}-${x.id}`} value={x.id} data-pct={x.percent} />
-          <span class="px-opt-l">{accentParts(parts(x.label)[0]).map((p) => p.g ? <strong class="px-key">{p.t}</strong> : p.t)}{parts(x.label)[1] && <> <span class="px-nw">{parts(x.label)[1]}</span></>}{x.hint && <> <small class="px-opt-h">{x.hint}</small></>}</span><span class="px-opt-v">−{pct(x.percent)}</span>
-        </label>)}
-      </fieldset>
-      <p class="px-total">
-        <b class="px-total-v" data-pct-total aria-hidden="true">{levels.map((p) => <span data-pct={p}>{p ? `−${pct(p)}` : pct(0)}</span>)}</b>
-        <span class="px-total-l" aria-live="polite">{levels.map((p) => <span data-pct={p} class:list={{ 'px-max': capped(p) }}>{capped(p) && <span class="sr-only">−{pct(max)} </span>}{note(p)}</span>)}</span>
-      </p>
-    </aside>
-  </div>
+  </section>
 </section>
 
-<style>
-  .px { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(var(--space-8), 5vw, var(--space-18)); align-items: start; margin-top: clamp(var(--space-10), 5vw, var(--space-16)); }
-  .px-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-  .px-switch, .px-opts { margin: 0; padding: 0; border: 0; min-width: 0; }
-  .px-switch { display: grid; gap: var(--space-3); }
-  .px-legend { padding: 0; margin-bottom: var(--space-3); color: var(--faint); font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase; }
-  /* gewählte Stufe in ihrer Farbe; der Aufpreis klein im Chip */
-  .px-tiers label { --chip-selected-bg: var(--c); }
-  .px-tiers input:checked + span { border-color: var(--c); }
-  .px-tiers small { font-size: var(--text-xs); letter-spacing: 0.02em; opacity: 0.8; }
-  .px-tier-desc { margin: 0; min-height: 3em; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; max-width: 56ch; text-wrap: pretty; }
-  /* min-width: 0 hebt die Mindestbreite der Vergleichstabellen (global.css, 42,5 rem) auf: zwei Spalten passen aufs Handy */
-  .px-table { width: 100%; min-width: 0; border-collapse: collapse; border-top: 1px solid var(--line-strong); }
-  .px-table tr { cursor: pointer; transition: background-color var(--dur-color) var(--ease-default); }
-  .px-table th, .px-table td { padding: clamp(var(--space-4), 1.6vw, var(--space-5)) 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
-  .px-table th { text-align: left; font-weight: 400; position: relative; }
-  .px-table td { text-align: right; padding-right: var(--space-4); }
-  .px-table th { padding-left: var(--space-4); }
-  .px-n { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--muted); text-decoration: none; }
-  .px-n b { font: 600 clamp(1.5rem, 2.2vw, 2rem)/1 var(--display); color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .px-n span { font-size: var(--text-sm); }
-  .px-n:hover b, .px-n:focus-visible b { color: var(--amber); }
-  /* „Eure Auswahl“: weicher Flächenton, Akzentkante links, kleines Etikett unter der Zahl */
-  .px-badge { display: none; margin-top: var(--space-1-5); color: var(--amber); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; }
-  .px-table tr.is-active { background: rgb(var(--rgb-amber) / 0.07); }
-  .px-table tr.is-active th { box-shadow: inset 2px 0 0 var(--amber); }
-  .px-table tr.is-active .px-badge { display: block; }
-  .px-table tr:not(.is-active):hover { background: rgb(var(--rgb-text) / 0.03); }
-  .px-v { display: inline-grid; justify-items: end; gap: var(--space-1-5); }
-  .px-price { font: 500 clamp(1.5rem, 2.2vw, 2rem)/1 var(--display); color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .px-sub { color: var(--faint); font-size: var(--text-xs); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* Runde 5: mit Rabatt der Listenpreis durchgestrichen wie im Shop, ohne „Liste“ davor; ohne Rabatt „ab …“ wie bisher.
-     Ohne JavaScript trägt jede Zelle ihre Rabattstufe (data-pct), mit JavaScript die Section (data-discount). */
-  .px:not(.is-live) .px-v:not([data-pct="0"]) .px-sub,
-  .px.is-live:not([data-discount="0"]) .px-sub { text-decoration: line-through; text-decoration-thickness: 0.08em; }
-  .px:not(.is-live) .px-v[data-pct="0"] .px-sub-sr,
-  .px.is-live[data-discount="0"] .px-sub-sr { display: none; }
-  /* Runde 5 (Marc: „bei der ausgewählten Anzahl würde ich den großen Preis orange machen“) */
-  .px-table tr.is-active .px-price { color: var(--amber); }
-  .px-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-6); }
-  .px-note { margin: 0; color: var(--faint); font-size: var(--text-xs); }
-
-  /* Rabatte: Optionen zum Anklicken, Wert rechts; der aktive Rabatt unten */
-  .px-disc { display: grid; gap: var(--space-4); padding: clamp(var(--space-6), 2.6vw, var(--space-9)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-  .px-disc-h { margin: 0; font: 500 clamp(1.25rem, 1.6vw, 1.5rem)/1.2 var(--display); color: var(--head); }
-  .px-opts { display: grid; gap: var(--space-2); }
-  /* kein Etikett in Versalien: ein ruhiger Satz lädt zum Antippen ein */
-  .px-opts .px-legend { margin-bottom: var(--space-2); color: var(--muted); font-size: var(--text-sm); letter-spacing: 0; text-transform: none; }
-  /* Schalter: Kästchen links, Bezeichnung, Rabatt rechts; angetippt in Bernstein mit Haken */
-  .px-opt { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3) var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-8); cursor: pointer; transition: border-color var(--dur-control), background-color var(--dur-control); }
-  .px-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .px-opt:hover { border-color: var(--ink-subtle); }
-  .px-opt:has(input:checked) { border-color: var(--amber); background: rgb(var(--rgb-amber) / 0.08); }
-  .px-opt:has(input:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: 0.125rem; }
-  .px-opt-l { color: var(--muted); font-size: var(--text-sm); line-height: 1.4; text-wrap: pretty; }
-  /* Runde 3: das Schlagwort jedes Schalters fett und hell, der Rest ruhiger, damit man die drei Fälle im Vorbeigehen liest */
-  .px-key { font-weight: 700; color: var(--head); }
-  .px-opt-h { color: var(--faint); font-size: var(--text-xs); white-space: nowrap; }
-  .px-nw { white-space: nowrap; }
-  .px-opt-v { font: 500 var(--text-md)/1 var(--display); color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; transition: color var(--dur-control); }
-  .px-opt:has(input:checked) .px-opt-v { color: var(--accent); }
-  .px-opt::before { content: ''; width: 1rem; height: 1rem; border: 1px solid var(--line-strong); border-radius: 0.25rem; transition: background-color var(--dur-control), border-color var(--dur-control); }
-  .px-opt:has(input:checked)::before { background: var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 0.75rem no-repeat; border-color: var(--amber); }
-  .px-total { margin: var(--space-2) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--line-strong); display: grid; gap: var(--space-1-5); }
-  .px-total-v { font: 600 clamp(2.25rem, 3.4vw, 3rem)/1 var(--display); letter-spacing: -0.03em; color: var(--head); font-variant-numeric: tabular-nums; transition: color var(--dur-color) var(--ease-default), text-shadow var(--dur-color) var(--ease-default); }
-  .px-total-l { color: var(--muted); font-size: var(--text-sm); }
-  .px[data-discount]:not([data-discount="0"]) .px-total-v { color: var(--amber); }
-  .px.is-capped .px-total-v { text-shadow: 0 0 1.5rem rgb(var(--rgb-amber) / 0.45); }
-  /* Höchstrabatt als kleines Abzeichen „Maximalrabatt“ unter der großen Zahl „−15 %“ */
-  .px-total-l .px-max, .px.is-live.is-capped .px-total-l { padding: var(--space-1) var(--space-3); border: 1px solid rgb(var(--rgb-amber) / 0.5); border-radius: var(--radius-pill); background: rgb(var(--rgb-amber) / 0.12); color: var(--amber); font-weight: 500; }
-  .px-total-l .px-max { display: inline-block; }
-  .px.is-live.is-capped .px-total-l { justify-self: start; }
-  /* kurzer Puls bei jeder Änderung, beim Erreichen des Höchstrabatts ein weiches Leuchten (nur mit Bewegung) */
-  @media (prefers-reduced-motion: no-preference) {
-    .px .px-total-v.is-bump { animation: px-bump 0.45s var(--ease-default); }
-    @keyframes px-bump { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
-    .px.is-capped .px-total-l.is-cheer { animation: px-cheer 1.1s var(--ease-default); }
-    @keyframes px-cheer { 0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgb(var(--rgb-amber) / 0.45); } 40% { transform: scale(1.04); box-shadow: 0 0 0 0.5rem rgb(var(--rgb-amber) / 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(var(--rgb-amber) / 0); } }
-  }
-  :global(html.motion-paused) .px .px-total-l.is-cheer { animation: none; }
-  .px-total-v { display: inline-block; transform-origin: left center; }
-
-  /* ohne JavaScript: Werte der gewählten Stufe und der gewählten Rabattstufe; mit JavaScript bleibt je Zelle ein Wert (is-live) */
-  .px:not(.is-live):has(input[value="freie-hand"]:checked) [data-tier]:is(.px-v, .px-tier-desc span):not([data-tier="freie-hand"]),
-  .px:not(.is-live):has(input[value="gemeinsam"]:checked) [data-tier]:is(.px-v, .px-tier-desc span):not([data-tier="gemeinsam"]),
-  .px:not(.is-live):has(input[value="detail"]:checked) [data-tier]:is(.px-v, .px-tier-desc span):not([data-tier="detail"]),
-  /* Rabatt ohne JavaScript: Jahreszeit = Winter (10) vor Mo–Do (5), Frühbucher (10) dazu, höchstens 15 */
-  .px:not(.is-live):not(:has(.px-opts input:checked)) [data-pct]:is(.px-v, .px-total span):not([data-pct="0"]),
-  .px:not(.is-live):has(input[value="weekday"]:checked):not(:has(input[value="winter"]:checked)):not(:has(input[value="early"]:checked)) [data-pct]:is(.px-v, .px-total span):not([data-pct="5"]),
-  .px:not(.is-live):has(input[value="winter"]:checked):not(:has(input[value="early"]:checked)) [data-pct]:is(.px-v, .px-total span):not([data-pct="10"]),
-  .px:not(.is-live):has(input[value="early"]:checked):not(:has(input[value="winter"]:checked)):not(:has(input[value="weekday"]:checked)) [data-pct]:is(.px-v, .px-total span):not([data-pct="10"]),
-  .px:not(.is-live):has(input[value="early"]:checked):has(:is(input[value="winter"], input[value="weekday"]):checked) [data-pct]:is(.px-v, .px-total span):not([data-pct="15"]) { display: none; }
-
-  @media (--grid-stacked) {
-    /* minmax(0, …): sonst setzt der breiteste Inhalt (Tabelle, Stufen-Schalter) die Spalte und die Seite scrollt seitlich */
-    .px { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (--compact) {
-    .px-table th { padding-left: var(--space-3); }
-    .px-table td { padding-right: var(--space-3); }
-    .px-foot .btn { width: 100%; justify-content: center; }
-  }
-</style>
-
 <script>
-  import { counter } from '../../scripts/count-to.js';
-  import { startingPrice, money } from '../../lib/price.mjs';
-  import { t } from '../../i18n/ui.mjs';
-  import { inquiryHref } from '../../content/inquiry.mjs';
-  import { formatNumber, localeFormat, localizedHref } from '../../i18n/routing.mjs';
-  import { dronesToSlider, DRONES_MAX as PREVIEW_MAX } from '../../content/preview-slider.mjs';
-  import { PRICE_MODEL, DRONES_START, MAX_DISCOUNT, floorDrones, listPrice, discountedPrice, fromPrice, type TierId } from '../../content/price-model.mjs';
-  import { loadShowState, updateShowState, suggestedEarlyDate, type ShowState } from '../../scripts/show-state.mjs';
+  import { TIER_IDS } from '../../content/price-model.mjs';
+  import { loadShowState, updateShowState, type ShowState } from '../../scripts/show-state.mjs';
+  import { scrollToInquiry } from '../../scripts/inquiry-anchor';
+  import { revealStep1More } from '../../scripts/step1-gate';
 
-  type Locale = 'de' | 'en' | 'nl';
-  const EXAMPLES: number[] = PRICE_MODEL.examples;
-  /** Nächstgelegene Beispielzeile (bei Gleichstand die kleinere). */
-  const nearest = (n: number) => EXAMPLES.reduce((best, x) => Math.abs(x - n) < Math.abs(best - n) ? x : best, EXAMPLES[0]);
-  const pctText = (n: number, locale: Locale) => locale === 'de' ? `${n}\u00a0%` : `${n}%`;
-
-  document.querySelectorAll<HTMLElement>('[data-px]').forEach((root) => {
-    const locale = (root.dataset.locale ?? 'de') as Locale;
-    const num = (n: number) => formatNumber(n, localeFormat(locale));
-    const step = (v: number) => Math.round(v / 50) * 50;
-    const tierInputs = [...root.querySelectorAll<HTMLInputElement>('.px-tiers input')];
-    const pick = (v: string) => root.querySelector<HTMLInputElement>(`.px-opts input[value="${v}"]`)!;
-    const earlyInput = pick('early'), winterInput = pick('winter'), weekdayInput = pick('weekday');
-    const enquire = root.querySelector<HTMLAnchorElement>('[data-px-enquire]')!;
-    const totalV = root.querySelector<HTMLElement>('[data-pct-total]')!;
-    const totalL = root.querySelector<HTMLElement>('.px-total-l')!;
-
-    // je Zelle ein Wert: die übrigen Stufen und Rabattstufen entfallen, der Rest zählt weich
-    const rows = [...root.querySelectorAll<HTMLTableRowElement>('.px-table tbody tr')].map((tr) => {
-      const base = Number(tr.dataset.baseDrones);
-      const spans = [...tr.querySelectorAll<HTMLElement>('.px-v')];
-      const keep = spans[0];
-      for (const s of spans.slice(1)) s.remove();
-      delete keep.dataset.tier; delete keep.dataset.pct;
-      const link = tr.querySelector<HTMLAnchorElement>('a[data-cfg-drones]')!;
-      return {
-        tr, base, link, shown: base,
-        count: counter(tr.querySelector<HTMLElement>('.px-count')!, { format: num }),
-        price: counter(keep.querySelector<HTMLElement>('.px-price')!, { format: (v: number) => money(v, locale) }),
-        sub: keep.querySelector<HTMLElement>('.px-sub')!,
-        subCount: counter(keep.querySelector<HTMLElement>('.px-sub')!, { format: (v: number) => root.dataset.discount === '0' ? startingPrice(step(v), locale) : money(v, locale) }),
-      };
-    });
-    // die Gesamtanzeige: eine Zahl statt der vorbereiteten Varianten
-    totalV.textContent = ''; totalL.textContent = '';
-    const totalCount = counter(totalV, { format: (v: number) => v ? `−${pctText(v, locale)}` : pctText(0, locale) });
-    root.classList.add('is-live');
-
-    // Ausgangslage: gemeinsamer Zustand (Adresse vor Gespeichertem, show-state.mjs), sonst die Zahl im Konfigurator.
-    // Drohnen ohne Obergrenze wie im Formular (eine Großshow mit 2.500 rechnet linear weiter), mindestens 100.
-    const initial = loadShowState();
-    const fromCfg = Number(document.querySelector<HTMLElement>('#cfg-dronecount')?.dataset.n);
-    let active = floorDrones(initial.drones ?? (fromCfg || DRONES_START));
-    /** Schalter und Stufe auf den Zustand stellen (ohne eigene Meldung). */
-    const apply = (state: ShowState) => {
-      const tierId = state.tier ?? 'freie-hand';
-      for (const input of tierInputs) input.checked = input.value === tierId;
-      earlyInput.checked = state.early; winterInput.checked = state.winter; weekdayInput.checked = state.weekday;
+  const root = document.querySelector<HTMLElement>('[data-price-tiers]');
+  if (root) {
+    const tabs = root.querySelectorAll<HTMLInputElement>('.mtabs input');
+    const cards = root.querySelectorAll<HTMLElement>('[data-mtab]');
+    const display = ({ tier }: ShowState) => {
+      tabs.forEach((tab, i) => { tab.checked = TIER_IDS[i] === (tier ?? TIER_IDS[0]); });
+      cards.forEach((card, i) => card.toggleAttribute('data-selected', TIER_IDS[i] === tier));
     };
-    apply(initial);
+    display(loadShowState());
+    window.addEventListener('flyingstars:state-change', (e) => display((e as CustomEvent<{ state: ShowState }>).detail.state));
 
-    const tier = () => (tierInputs.find((i) => i.checked)?.value ?? 'freie-hand') as TierId;
-    const pctOf = (i: HTMLInputElement) => i.checked ? Number(i.dataset.pct) : 0;
-    // Winter und Mo–Do schließen sich aus (der change-Handler sorgt dafür); sicherheitshalber zählt der größere
-    const discount = () => Math.min(MAX_DISCOUNT, Math.max(pctOf(winterInput), pctOf(weekdayInput)) + pctOf(earlyInput));
+    tabs.forEach((tab, i) => tab.addEventListener('change', () => {
+      if (tab.checked) updateShowState({ tier: TIER_IDS[i] }, 'tiers');
+    }));
 
-    function draw({ bump = false } = {}) {
-      const id = tier(), pct = discount(), near = nearest(active);
-      const wasCapped = root.classList.contains('is-capped'), isCapped = pct > 0 && pct >= MAX_DISCOUNT;
-      root.dataset.discount = String(pct);
-      root.classList.toggle('is-capped', isCapped);
-      if (isCapped && !wasCapped && bump) { totalL.classList.remove('is-cheer'); void totalL.offsetWidth; totalL.classList.add('is-cheer'); }
-      else if (!isCapped) totalL.classList.remove('is-cheer');
-      for (const r of rows) {
-        const on = r.base === near, n = on ? active : r.base;
-        r.tr.classList.toggle('is-active', on);
-        if (on) r.tr.setAttribute('aria-current', 'true'); else r.tr.removeAttribute('aria-current');
-        r.shown = n;
-        r.count(n);
-        r.link.dataset.cfgDrones = String(n);
-        r.link.href = localizedHref(`/drohnenshow-preise/?drohnen=${n}#konfigurator`, locale);
-        r.price(discountedPrice(n, id, pct));
-        r.subCount(pct === 0 ? fromPrice(n, id) : listPrice(n, id));
-      }
-      totalCount(pct);
-      // Höchstrabatt: sichtbar nur „Maximalrabatt“ (die große Zahl ist aria-hidden), Bildschirmleser hören „−15 % Maximalrabatt“
-      if (pct > 0 && pct >= MAX_DISCOUNT) {
-        const sr = document.createElement('span');
-        sr.className = 'sr-only'; sr.textContent = `−${pctText(MAX_DISCOUNT, locale)} `;
-        totalL.replaceChildren(sr, t('preise.examples.discountCappedLabel'));
-      } else totalL.textContent = pct === 0 ? t('preise.examples.discountNone') : t('preise.examples.discountActive', { percent: pctText(pct, locale) });
-      enquire.href = inquiryHref({ stufe: id, drohnen: active }, locale, '/drohnenshow-preise/#anfrage');
-      for (const el of root.querySelectorAll<HTMLElement>('.px-tier-desc [data-tier]')) el.hidden = el.dataset.tier !== id;
-      if (bump) { totalV.classList.remove('is-bump'); void totalV.offsetWidth; totalV.classList.add('is-bump'); }
-    }
-
-    const setActive = (n: number) => {
-      const next = floorDrones(n);
-      if (!Number.isFinite(next) || next === active) return;
-      active = next; draw();
-    };
-
-    draw();
-    root.querySelector('.px-tiers')?.addEventListener('change', () => { draw(); updateShowState({ tier: tier() }, 'examples'); });
-    // Winter (Nov–März) und Mo–Do (April–Oktober) passen nicht zusammen: das zuletzt angetippte gewinnt, ohne Rückfrage.
-    // „Über 6 Monate Vorlauf“ und das Datum im Formular (Marc, Runde 3): angetippt trägt es einen passenden Tag ins leere
-    // Feld ein (dateAuto), abgewählt nimmt es nur diesen eingetragenen Tag wieder heraus; ein selbst gewähltes Datum bleibt.
-    root.querySelector('.px-disc')?.addEventListener('change', (e) => {
-      const input = e.target as HTMLInputElement;
-      if (input === winterInput && winterInput.checked) weekdayInput.checked = false;
-      if (input === weekdayInput && weekdayInput.checked) winterInput.checked = false;
-      draw({ bump: true });
-      const season = { early: earlyInput.checked, winter: winterInput.checked, weekday: weekdayInput.checked };
-      const now = loadShowState();
-      const patch: Partial<ShowState> = { ...season };
-      if (season.early && (!now.date || now.dateAuto)) Object.assign(patch, { date: suggestedEarlyDate(new Date(), season), dateAuto: true });
-      else if (!season.early && now.dateAuto) Object.assign(patch, { date: null, dateAuto: false });
-      updateShowState(patch, 'examples');
+    // Ohne JS und beim Öffnen in einem neuen Tab bleibt der direkte Link mit ?stufe= erhalten.
+    const form = document.querySelector<HTMLFormElement>('#inquiry-form');
+    if (form) cards.forEach((card, i) => {
+      const link = card.querySelector<HTMLAnchorElement>('.tier-actions a');
+      link?.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        updateShowState({ tier: TIER_IDS[i] }, 'tier-inquiry');
+        revealStep1More(form);
+        const url = new URL(location.href);
+        url.searchParams.delete('stufe'); // Bei erneutem Laden gilt die aktuelle Wahl aus dem Formular.
+        url.hash = 'anfrage';
+        history.replaceState(history.state, '', url);
+        form.tabIndex = -1;
+        form.focus({ preventScroll: true });
+        scrollToInquiry(document.documentElement.classList.contains('motion-paused') ? 'instant' : undefined);
+      });
     });
-
-    // gemeinsamer Zustand (Konfigurator, Formular, Zurücksetzen nach dem Versand): Zahl, Stufe und Rabatte folgen
-    window.addEventListener('flyingstars:state-change', (e) => {
-      const { state, source } = (e as CustomEvent<{ state: ShowState; source?: string }>).detail;
-      if (source === 'examples') return;
-      const before = discount();
-      apply(state);
-      if (state.drones !== null) active = floorDrones(state.drones);
-      draw({ bump: discount() !== before });
-    });
-
-    // Klick auf eine Zeile (außerhalb des Zahl-Links): Zeile wird „Eure Auswahl“, der Konfigurator oben folgt still über
-    // seinen Regler (ohne Scrollen). Der Zahl-Link selbst springt wie bisher in den Konfigurator (show-configurator.js).
-    const cfgSlider = document.querySelector<HTMLInputElement>('#cfg-drones');
-    root.querySelector('.px-table tbody')?.addEventListener('click', (e) => {
-      const tr = (e.target as Element).closest<HTMLTableRowElement>('tr[data-base-drones]');
-      const row = rows.find((r) => r.tr === tr);
-      if (!row) return;
-      const n = row.shown;
-      setActive(n);
-      updateShowState({ drones: n }, 'examples'); // meldet auch flyingstars:drones-change für den Konfigurator
-      if ((e.target as Element).closest('a[data-cfg-drones]') || !cfgSlider || n > PREVIEW_MAX) return;
-      const pos = Math.round(dronesToSlider(n) * (Number(cfgSlider.max) || 1000));
-      if (Number(cfgSlider.value) !== pos) { cfgSlider.value = String(pos); cfgSlider.dispatchEvent(new Event('change', { bubbles: true })); }
-    });
-  });
+  }
 </script>
+
+<style>
+  #pakete { margin-block-start: var(--section); }
+  .tiers-grid :global(.tier-design .head) { flex-wrap: wrap; }
+  .tiers-grid :global(.tier-design .btn) { width: 100%; white-space: normal; text-align: center; }
+  .tiers-grid :global(.tier-design[data-selected]) { border-color: var(--dot); }
+  .tiers-grid :global(.tier-design.is-rec[data-selected])::before { background: var(--dot); }
+</style>

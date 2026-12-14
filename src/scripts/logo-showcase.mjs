@@ -1,4 +1,4 @@
-// Logo-Schaufenster des Show-Konfigurators (08.12.2026). Ersetzt im Anlass „Logo“ den Live-Konverter (logo-v10): 69 von
+// Logo-Schaufenster des Show-Konfigurators (08.12.2026). Ersetzt im Anlass „Logo“ den Live-Konverter (logo-v10): von
 // Hand geprüfte Logos als fertige Drohnenformationen aus public/media/logo-modus/showcase-logos.json, die der Himmel der
 // Reihe nach zeigt. Ein eigenes Logo wird nicht mehr umgerechnet, sondern mit der Anfrage geschickt (logo-inquiry.mjs).
 // Datenformat: { version: 1, coords, logos: [{ id, label, category: 'real'|'city'|'brand', badge?, n, aspect, palette,
@@ -15,18 +15,9 @@ export const SHOWCASE_FILTERS = ['all', 'real', 'city'];
 const ALSO_CITY = new Set(['eisenhuettenstadt', 'nieheim']);
 const byAlpha = (a, b) => a.label.localeCompare(b.label, 'de', { sensitivity: 'base' });
 
-/**
- * Reihenfolge des Durchlaufs: FlyingStars immer als Erstes, danach alle übrigen echten Shows alphabetisch,
- * gefolgt von allen weiteren Beispielen & Städten alphabetisch.
- */
+/** Erst die ausgewählten Logos, dann Städte und Länder einschließlich der echten Stadtshows. */
 export function orderShowcase(logos) {
-  return [...logos].sort((a, b) => {
-    if (a.id === 'flyingstars' && b.id !== 'flyingstars') return -1;
-    if (b.id === 'flyingstars' && a.id !== 'flyingstars') return 1;
-    const ar = a.category === 'real' ? 0 : 1, br = b.category === 'real' ? 0 : 1;
-    if (ar !== br) return ar - br;
-    return byAlpha(a, b);
-  });
+  return [...logos].sort((a, b) => Number(inFilter(a, 'city')) - Number(inFilter(b, 'city')) || byAlpha(a, b));
 }
 
 /** Gehört das Logo zum Filter? all · real (Echte Shows) · city (Städte) · brand (Marken). */
@@ -37,10 +28,10 @@ export function inFilter(logo, filter) {
   return true;
 }
 
-/** Gefilterte Liste in der Anzeigereihenfolge: „Alle“/„Echte Shows“ wie orderShowcase, Städte/Marken rein alphabetisch. */
+/** Gefilterte Liste in der Anzeigereihenfolge: „Alle“ in Gruppen, Einzelansichten alphabetisch. */
 export function filterShowcase(ordered, filter) {
   const list = ordered.filter((l) => inFilter(l, filter));
-  if (filter === 'city' || filter === 'brand') return [...list].sort(byAlpha);
+  if (filter !== 'all') return list.sort(byAlpha);
   return list;
 }
 

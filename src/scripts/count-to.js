@@ -20,7 +20,7 @@ export function counter(el, { duration = COUNT_MS, format = (n) => String(n) } =
     const from = shown, t0 = performance.now();
     const step = (now) => {
       const u = Math.min(1, (now - t0) / duration);
-      shown = Math.round(from + (n - from) * countEase(u));
+      shown = u === 1 ? n : Math.round(from + (n - from) * countEase(u));
       el.textContent = format(shown);
       if (u < 1) raf = requestAnimationFrame(step);
     };

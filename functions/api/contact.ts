@@ -8,7 +8,7 @@ import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
 import { teamMail, confirmationMail, sourceMail, teamSubject, SOURCE_LABEL, MAIL_ASSETS, EXTRA_LABEL } from '../../src/server/contact-mails.mjs';
-import { fromPrice, dronesForPackage, tierOf, DRONES_START, TIER_IDS, type TierId } from '../../src/content/price-model.mjs';
+import { showQuote, dronesForPackage, tierOf, DRONES_START, TIER_IDS, type TierId } from '../../src/content/price-model.mjs';
 import { money } from '../../src/lib/price-core.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
 import { isMailbox, SmtpRejection } from '../../src/server/smtp.mjs';
@@ -169,7 +169,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   const ART_PACKAGE: Record<string, string> = { '2d': 'SPARK', '3d': 'HORIZON', story: 'ODYSSEY' };
   const dronesSuggested = !extra.drohnen;
   const drones = extra.drohnen || String(dronesForPackage(extra.paket) ?? dronesForPackage(ART_PACKAGE[extra.art]) ?? DRONES_START);
-  const from = fromPrice(Number(drones), tier || 'freie-hand');
+  const from = showQuote(Number(drones), tier || 'freie-hand', extra.datum).amount;
   const common = { occasion: '', date: extra.datum, dateOpen: Boolean(extra['datum-offen']), drones, dronesSuggested };
   const siteOrigin = new URL(request.url).origin;
   const teamInput = {

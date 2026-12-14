@@ -63,6 +63,7 @@ if (form) {
   // wurden (Index des Motivs im Anlass = segment); die Namen werden bewusst nicht eingeblendet
   const unseen = new Set();
   const track = $("#cfg-track"), marks = $("#cfg-marks"), play = $("#cfg-play"), stage = $(".cfg-stage"), tip = $("#cfg-tip"), player = $("#cfg-player"), locks = $("#cfg-locks");
+  const keyboardFocus = (el) => document.documentElement.dataset.input !== 'pointer' && document.activeElement === el;
   let drawn = null, scrubbing = false, lastTick = 0, tipAt = null;
   // Runde 10 (Marc: Motive „zu weit nach unten“, am Handy „zu klein“): die Bühne zählt nur bis zur Steuerleiste, die Motive
   // stehen in der Mitte dieses freien Teils und werden so eingepasst, wie sie gezeichnet werden (show-field.js, view und
@@ -85,7 +86,7 @@ if (form) {
       if (tour && current && k >= current.loopTo) tour = false; // the text ran through once; the round goes on without it
       showStyle(beat.textStyle ?? style);
       // ein gezeigter Hinweis zu einem gesperrten Motiv (is-locked) bleibt stehen, bis der Zeiger bzw. Fokus geht
-      if (document.activeElement === track) showTip(k); else if (tipAt === null && !tip.classList.contains("is-locked")) showTip(k, { quiet: true });
+      if (keyboardFocus(track)) showTip(k); else if (tipAt === null && !tip.classList.contains("is-locked")) showTip(k, { quiet: true });
     },
     onTick: (tl) => { const t = performance.now(); if (scrubbing || (t - lastTick < 90 && tl && !tl.paused)) return; lastTick = t; drawTrack(tl); },
   });
@@ -179,8 +180,10 @@ if (form) {
       b.setAttribute("aria-label", message('showConfigurator.valueFromValueDronesSetDroneCountToValue', { v0: names.join(", "), v1: num(at), v2: num(at) }));
       b.innerHTML = '<i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>';
       const show = () => { setTip(short, at); const r = b.getBoundingClientRect(); placeTip((r.left + r.right) / 2); tip.classList.add("is-on", "is-locked"); tipAt = null; };
-      b.addEventListener("pointerenter", show); b.addEventListener("focus", show);
-      b.addEventListener("pointerleave", () => { if (document.activeElement !== b) hideTip(); }); b.addEventListener("blur", hideTip);
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(); });
+      b.addEventListener("focus", () => { if (keyboardFocus(b)) show(); });
+      b.addEventListener("pointercancel", hideTip);
+      b.addEventListener("pointerleave", () => { if (!keyboardFocus(b)) hideTip(); }); b.addEventListener("blur", hideTip);
       b.addEventListener("click", () => { hideTip(); first = false; setDrones(at, { up: true }); });
       return b;
     }));
@@ -190,16 +193,16 @@ if (form) {
   track.addEventListener("pointerdown", (e) => { scrubbing = true; track.setPointerCapture(e.pointerId); drawTrack(field.timeline(), trackX(e)); showTip(beatAt(trackX(e))); });
   track.addEventListener("pointermove", (e) => {
     if (scrubbing) drawTrack(field.timeline(), trackX(e));
-    if (scrubbing || e.pointerType !== "touch") { const k = beatAt(trackX(e)); if (k !== tipAt) showTip(k); }
+    if (scrubbing || e.pointerType === "mouse") { const k = beatAt(trackX(e)); if (k !== tipAt) showTip(k); }
   });
-  track.addEventListener("pointerleave", () => { if (!scrubbing && document.activeElement !== track) hideTip(); });
+  track.addEventListener("pointerleave", () => { if (!scrubbing && !keyboardFocus(track)) hideTip(); });
   const release = (e) => {
     if (!scrubbing) return; scrubbing = false; const k = beatAt(trackX(e)); field.goto(k); drawTrack(field.timeline());
-    if (e.pointerType === "touch") setTimeout(() => { if (!scrubbing && document.activeElement !== track) hideTip(); }, 1200);
+    if (e.pointerType !== "mouse") hideTip();
   };
   track.addEventListener("pointerup", release);
   track.addEventListener("pointercancel", () => { scrubbing = false; drawTrack(field.timeline()); hideTip(); });
-  track.addEventListener("focus", () => showTip(field.beat()));
+  track.addEventListener("focus", () => { if (keyboardFocus(track)) showTip(field.beat()); });
   track.addEventListener("blur", hideTip);
   track.addEventListener("keydown", (e) => {
     const keys = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
@@ -447,7 +450,7 @@ if (form) {
       field.show(built, logoMode ? Math.max(...built.beats.map((b) => b.drones ?? 0), drones) : drones, size(), { instant: first, reveal: first, at: k, cloud });
       first = false;
       drawTrack(field.timeline());
-      if (document.activeElement === track) showTip(field.beat());
+      if (keyboardFocus(track)) showTip(field.beat());
     } catch {
       if (id === job) $("#cfg-error").hidden = false;
     }
@@ -466,7 +469,7 @@ if (form) {
     const droneCountNode = $("#cfg-dronecount");
     if (droneCountNode) droneCountNode.dataset.n = String(drones);
     (countEl ??= counter(droneCountNode, { format: num }))(drones);
-    (priceEl ??= counter($("#cfg-price"), { format: (v) => eur(Math.round(v / 50) * 50) }))(price);
+    (priceEl ??= counter($("#cfg-price"), { format: eur }))(price);
     $("#cfg-bar-pkg").textContent = `${num(drones)} ${message('configuratorteaser.drones')}`;
     $("#cfg-bar-price").textContent = amount;
     // Runde 4 (Marc, 13.12.2026): das Formular übernimmt Anlass und Drohnenzahl als eigene Felder (Stufe, Extras, Datum und
@@ -699,7 +702,7 @@ if (form) {
   const back = $("#cfg-back"), showcase = $("#cfg-showcase"), scChips = $("#cfg-sc-chips"), scPlay = $("#cfg-sc-play");
   let chipsFor = null, scShown = null, scCount = null;
   const BADGE = (kind) => (kind === "city" ? message('logoShowcase.badge.city') : kind === "brand" ? message('logoShowcase.badge.brand') : kind === "catalog" ? message('logoShowcase.badge.catalog') : message('logoShowcase.badge.real'));
-  /** Namen zum Anspringen in der aktuellen Filterreihenfolge; in „Alle“ gliedern feine Überschriften echte Shows und Beispiele. */
+  /** Namen zum Anspringen in der aktuellen Filterreihenfolge; in „Alle“ stehen die Städte und Länder zusammen. */
   function drawShowcaseChips(list, mod) {
     const key = `${scFilter}:${list.map((l) => l.id).join(",")}`;
     if (chipsFor !== key) {
@@ -719,7 +722,7 @@ if (form) {
         nodes.push(makeDivider(message('logoShowcase.divider.real'), true));
       }
       for (const l of list) {
-        if (scFilter === "all" && !divided && l.category !== "real") {
+        if (scFilter === "all" && !divided && mod.inFilter(l, "city")) {
           divided = true;
           nodes.push(makeDivider(message('logoShowcase.divider.examples')));
         }
@@ -803,7 +806,7 @@ if (form) {
   // eingebettet (Preisseite): die Preisleiste auf dem Handy erscheint nur, solange der Konfigurator im Bild ist
   new IntersectionObserver(([entry]) => section.classList.toggle("is-near", entry.isIntersecting), { rootMargin: "0px 0px -20% 0px" }).observe(section);
 
-  // Gemeinsamer Seiten-Zustand (show-state.mjs): Änderungen aus Preistabelle oder Kontaktformular übernehmen, ohne
+  // Gemeinsamer Seiten-Zustand (show-state.mjs): Änderungen aus Paketwahl oder Kontaktformular übernehmen, ohne
   // größere Anfragen zurück auf das Regler-Maximum zu kappen.
   window.addEventListener("flyingstars:state-change", (e) => {
     if (e.detail?.source === "configurator") return;

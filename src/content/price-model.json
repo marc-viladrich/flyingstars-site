@@ -1,6 +1,6 @@
 {
   "base": {
-    "price": 7900,
+    "price": 7100,
     "drones": 100
   },
   "perDrone": 79,
@@ -10,7 +10,6 @@
     "step": 10,
     "start": 200
   },
-  "fromRounding": 50,
   "tiers": [
     {
       "id": "freie-hand",
@@ -50,24 +49,8 @@
     "early": {
       "percent": 10,
       "months": 6
-    },
-    "winter": {
-      "percent": 10
-    },
-    "weekday": {
-      "percent": 5
-    },
-    "max": 15
+    }
   },
-  "examples": [
-    100,
-    150,
-    200,
-    300,
-    500,
-    1000,
-    1500
-  ],
   "extras": {
     "feedback": 450,
     "grundstueck": {
@@ -78,5 +61,9 @@
       "price": 1490,
       "includedFrom": "gemeinsam"
     }
+  },
+  "dates": {
+    "weekday": 400,
+    "peak": 800
   }
 }

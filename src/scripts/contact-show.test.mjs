@@ -10,11 +10,11 @@ import { ORB_SHAPES, orbView } from './orb-shapes.js';
 import { getPackageDetails } from '../content/package-details.ts';
 import { createTranslator } from '../i18n/ui.mjs';
 import { EXTRA_IDS, EXTRA_AMOUNTS, FEEDBACK_MAX, INDOOR_FROM, INQUIRY_LIMITS, LARGE_LEAD_DRONES, VARIABLE_EXTRAS, inquiryEstimate, inquiryHref, parseInquiry } from '../content/inquiry.mjs';
-import { computeDateDiscounts, discountPercent, normalizeShowState, patchFromParams, suggestedEarlyDate, emptyShowState } from './show-state.mjs';
+import { normalizeShowState, patchFromParams, emptyShowState } from './show-state.mjs';
 import { confirmationMail } from '../server/contact-mails.mjs';
 import { PRICE_MODEL } from '../content/price-model.mjs';
 import { teamMail, isLargeLead } from '../server/contact-mails.mjs';
-import { DRONES_MIN, DRONES_MAX, DRONES_START, MAX_DISCOUNT, fromPrice, listPrice, discountedPrice, discountsFor, tierSurcharge } from '../content/price-model.mjs';
+import { DRONES_MIN, DRONES_MAX, DRONES_START, fromPrice, listPrice, showQuote, tierSurcharge } from '../content/price-model.mjs';
 import { startingPrice } from '../lib/price.mjs';
 import { contactPost } from '../../functions/api/contact.ts';
 
@@ -36,7 +36,7 @@ test('Formular: Anlass, Ort/Datum, Drohnenzahl, Extras, Logo; Ab-Preis neben der
   assert.match(step1, /data-drones-price>\{startingPrice\(fromPrice\(DRONES_START\), locale\)\}/, 'Ab-Preis ohne JavaScript für den Platzhalter');
   assert.doesNotMatch(astro, /name="art"|show-art|art-points|show-more/);
   assert.equal(DRONES_START, 200);
-  assert.equal(startingPrice(fromPrice(DRONES_START), 'de'), 'ab 13.400 €');
+  assert.equal(startingPrice(fromPrice(DRONES_START), 'de'), 'ab 15.000 €');
   // dieselbe Funktion wie Konfigurator und Teaser: keine eigene Preisrechnung im Formular
   const script = source('./contact.ts');
   assert.match(script, /inquiryEstimate\(/);
@@ -54,12 +54,12 @@ test('Ab-Preis wächst mit der Drohnenzahl, ab 100, ohne Obergrenze (Großanfrag
   assert.equal(fromPrice(50), fromPrice(DRONES_MIN));
   assert.equal(DRONES_MAX, 1500);
   assert.ok(fromPrice(2500) > fromPrice(DRONES_MAX));
-  assert.equal(fromPrice(2500), Math.floor((PRICE_MODEL.base.price + (2500 - PRICE_MODEL.base.drones) * PRICE_MODEL.perDrone) * 0.85 / 50) * 50);
+  assert.equal(fromPrice(2500), PRICE_MODEL.base.price + (2500 - PRICE_MODEL.base.drones) * PRICE_MODEL.perDrone);
 });
 
 test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Untergrenze', () => {
   assert.deepEqual(EXTRA_AMOUNTS, { film: SHOW_EXTRAS.film.price.amount, schweiz: SHOW_EXTRAS.schweiz.price.amount, feedback: PRICE_MODEL.extras.feedback, behoerden: PRICE_MODEL.extras.grundstueck.price, kontrollzone: PRICE_MODEL.extras.luftfahrt.price });
-  const plain = { discount: 0, tier: 'freie-hand', feedback: 0 };
+  const plain = { dated: false, surcharge: 0, discount: 0, tier: 'freie-hand', feedback: 0 };
   assert.deepEqual(inquiryEstimate(200), { ...plain, amount: fromPrice(200), list: listPrice(200), priced: [], variable: [] });
   assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { ...plain, amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, list: listPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
   assert.equal(inquiryEstimate(300, ['schweiz', 'feedback', 'behoerden', 'kontrollzone']).amount, fromPrice(300) + 1900 + PRICE_MODEL.extras.feedback + PRICE_MODEL.extras.grundstueck.price + PRICE_MODEL.extras.luftfahrt.price);
@@ -131,12 +131,12 @@ const post = async (values) => {
 
 test('Endpoint: jede Drohnenzahl ab 100 ohne Obergrenze und ohne Mindestzahl je Art; Teammail nennt Drohnenzahl und Ab-Preis', async () => {
   for (const [values, show] of [
-    [{ drohnen: '100' }, '100 Drohnen · ab 6.700 €'],
-    [{ drohnen: '' }, '200 Drohnen (Richtwert) · ab 13.400 €'],
+    [{ drohnen: '100' }, '100 Drohnen · ab 7.100 €'],
+    [{ drohnen: '' }, '200 Drohnen (Richtwert) · ab 15.000 €'],
     // alte Formulare (Seiten aus dem Cache): art und paket zählen nur ohne Drohnenzahl
-    [{ art: 'story', drohnen: '100' }, '100 Drohnen · ab 6.700 €'],
+    [{ art: 'story', drohnen: '100' }, '100 Drohnen · ab 7.100 €'],
     [{ art: 'story', drohnen: '' }, `300 Drohnen (Richtwert) · ab ${startingPrice(fromPrice(300), 'de').slice(3)}`],
-    [{ paket: 'SPARK' }, '100 Drohnen (Richtwert) · ab 6.700 €'],
+    [{ paket: 'SPARK' }, '100 Drohnen (Richtwert) · ab 7.100 €'],
   ]) {
     const { response, mails } = await post(values);
     assert.equal(response.status, 200, JSON.stringify(values));
@@ -167,23 +167,18 @@ test('Hinweise am Feld: unter 100 angehoben, kurz und in allen Sprachen', () => 
   assert.equal(createTranslator('de')('contactform.dronesQuestion'), 'Wie viele Drohnen möchtet ihr?');
 });
 
-test('Rabatt-Hinweis zum Datum: jeder Rabatt hat einen Namen, der Satz nennt die Summe (höchstens 15 %)', () => {
-  const today = new Date(2026, 11, 12);
-  const keys = { early: 'contactform.discountEarly', winter: 'contactform.discountWinter', weekday: 'contactform.discountWeekday' };
-  // Mittwoch, 13. Januar 2027: Winter (10 %); Donnerstag, 16. September 2027: Frühbucher + Mo–Do (15 %)
-  assert.deepEqual(discountsFor('2027-01-13', today).discounts.map((d) => d.id), ['winter']);
-  const both = discountsFor('2027-09-16', today);
-  assert.deepEqual(both.discounts.map((d) => d.id), ['early', 'weekday']);
-  assert.equal(both.total, 15);
-  for (const locale of ['de', 'en', 'nl']) {
-    const t = createTranslator(locale);
-    const line = t('contactform.dateDiscount', { percent: '15 %', list: both.discounts.map((d) => t(keys[d.id])).join(', ') });
-    assert.match(line, /15 %/, locale);
-    for (const key of Object.values(keys)) assert.ok(t(key), `${locale} ${key}`);
+test('Preiskalender zeigt den Betrag aus dem Formular und den einzigen Rabatt', () => {
+  const calendar = source('./date-calendar.ts'), contact = source('./contact.ts');
+  assert.match(contact, /dateCalendar\(date, locale, .+quoteFor\(day\)/);
+  assert.match(calendar, /money\(amount, locale\)/);
+  assert.match(calendar, /quote\(cell.dataset.iso\)/);
+  assert.doesNotMatch(calendar, /discountsFor|discountWinter|discountWeekday/);
+  for (const locale of ['de','en','nl']) for (const key of ['earlyHint','dateDiscount','priceBadge']) {
+    const value = createTranslator(locale)('contactform.'+key,{percent:'10 %'});
+    assert.match(value, /10 %/); assert.doesNotMatch(value, /15 %|\{/);
   }
 });
 
-// Marc, 03.12.2026 abends: eine Bezeichnung überall (Formular, Konfigurator, Preisseite, Mails): „Foto- & Videomaterial“
 test('Extra film heißt überall „Foto- & Videomaterial“', () => {
   const want = { de: 'Foto- & Videomaterial', en: 'Photo & video footage', nl: 'Foto- en videomateriaal' };
   for (const [locale, label] of Object.entries(want)) {
@@ -233,26 +228,21 @@ test('Übergabe Konfigurator → Formular: Drohnenzahl und Extras kommen an; alt
 });
 
 // ---------- Runde 3 (13.12.2026): gemeinsamer Zustand, Design-Mitsprache, Rabatte und Feedbackschleifen im Formular ----------
-test('Formularpreis = Preistabelle: Stufe mit Aufpreis, Rabatt wie discountedPrice, Listenpreis als Rechengrundlage', () => {
-  for (const tier of ['freie-hand', 'gemeinsam', 'detail']) {
-    for (const n of [100, 200, 455, 1000, 2500]) {
-      assert.equal(inquiryEstimate(n, [], { tier }).amount, fromPrice(n, tier), `${tier} ${n} ohne Rabatt = Ab-Preis`);
-      for (const pct of [5, 10, 15]) {
-        const est = inquiryEstimate(n, [], { tier, discount: pct });
-        assert.equal(est.amount, discountedPrice(n, tier, pct), `${tier} ${n} −${pct}`);
-        assert.equal(est.list, listPrice(n, tier));
-        assert.equal(est.discount, pct);
-      }
+test('Formularpreis berücksichtigt Termin und Stufe. Feste Extras kommen danach hinzu.', () => {
+  const today = new Date(2026,11,13);
+  for (const tier of ['freie-hand','gemeinsam','detail']) for (const n of [100,200,455,1000,2500]) {
+    for (const date of [null,'2027-04-01','2027-06-13','2027-11-01']) {
+      const expected = showQuote(n,tier,date,today);
+      const est = inquiryEstimate(n,['film'],{tier,date,today});
+      assert.equal(est.amount,expected.amount+SHOW_EXTRAS.film.price.amount);
+      assert.equal(est.list,expected.list+SHOW_EXTRAS.film.price.amount);
+      assert.equal(est.discount,expected.discount);
     }
   }
   assert.equal(tierSurcharge('gemeinsam'), 2900);
   assert.equal(tierSurcharge('detail'), 9900);
-  assert.equal(inquiryEstimate(200, [], { discount: 40 }).discount, MAX_DISCOUNT, 'höchstens Maximalrabatt');
+  assert.equal(inquiryEstimate(200, [], { discount: 40 }).discount, 0);
   assert.equal(inquiryEstimate(200, [], { tier: 'unbekannt' }).tier, 'freie-hand');
-  // Extras mit festem Betrag werden nicht rabattiert, aber im Listenpreis mitgezählt
-  const film = SHOW_EXTRAS.film.price.amount;
-  assert.equal(inquiryEstimate(300, ['film'], { tier: 'gemeinsam', discount: 10 }).amount, discountedPrice(300, 'gemeinsam', 10) + film);
-  assert.equal(inquiryEstimate(300, ['film'], { tier: 'gemeinsam', discount: 10 }).list, listPrice(300, 'gemeinsam') + film);
 });
 
 test('Feedbackschleifen 0…4: je PRICE_MODEL.extras.feedback, ohne Anzahl zählt das Extra als eine', () => {
@@ -269,42 +259,11 @@ test('Feedbackschleifen 0…4: je PRICE_MODEL.extras.feedback, ohne Anzahl zähl
   assert.equal(inquiryEstimate(200, [], { feedbackCount: 9 }).feedback, 0, 'ungültige Anzahl zählt nicht');
 });
 
-test('show-state: Datumsrabatte wie discountsFor, Vorschlag für Frühbucher, Bereinigung und Adresse', () => {
-  const now = new Date(2026, 11, 13); // Sonntag, 13.12.2026
-  assert.deepEqual(computeDateDiscounts('2027-06-12', now), { early: false, winter: false, weekday: false }, 'Samstag, unter 6 Monaten');
-  assert.deepEqual(computeDateDiscounts('2027-06-13', now), { early: true, winter: false, weekday: false }, 'genau 6 Monate (Sonntag)');
-  assert.deepEqual(computeDateDiscounts('2027-06-15', now), { early: true, winter: false, weekday: true }, 'Dienstag im Juni');
-  assert.deepEqual(computeDateDiscounts('2027-01-20', now), { early: false, winter: true, weekday: false }, 'Mittwoch im Januar = Winter');
-  assert.deepEqual(computeDateDiscounts('2027-12-31', now), { early: true, winter: false, weekday: false }, 'Silvester ohne Winter');
-  assert.deepEqual(computeDateDiscounts('2027-12-30', now), { early: true, winter: true, weekday: false });
-  assert.deepEqual(computeDateDiscounts('', now), { early: false, winter: false, weekday: false });
-  assert.deepEqual(computeDateDiscounts('2027-02-30', now), { early: false, winter: false, weekday: false }, 'ungültig');
-  for (const iso of ['2027-03-01', '2027-07-08', '2027-11-11']) {
-    const { discounts } = discountsFor(iso, now), got = computeDateDiscounts(iso, now);
-    for (const id of ['early', 'winter', 'weekday']) assert.equal(got[id], discounts.some((d) => d.id === id), `${iso} ${id}`);
-  }
-  // Vorschlag: mindestens 6 Monate + 1 Woche, passend zur Jahreszeit, nie Silvester
-  for (const day of [new Date(2026, 11, 13), new Date(2027, 4, 2), new Date(2027, 5, 24), new Date(2027, 0, 31)]) {
-    for (const season of [{}, { winter: true }, { weekday: true }]) {
-      const iso = suggestedEarlyDate(day, season), got = computeDateDiscounts(iso, day);
-      assert.ok(got.early, `${iso} ist Frühbucher`);
-      assert.notEqual(iso.slice(5), '12-31');
-      if (season.winter) assert.ok(got.winter, `${iso} im Winter`);
-      if (season.weekday) assert.ok(got.weekday, `${iso} Mo–Do April–Oktober`);
-      if (!season.winter && !season.weekday) assert.equal(new Date(`${iso}T12:00:00`).getDay(), 6, `${iso} ist ein Samstag`);
-      const min = new Date(day.getFullYear(), day.getMonth() + 6, day.getDate() + 7);
-      assert.ok(new Date(`${iso}T12:00:00`) >= min, `${iso} ≥ 6 Monate + 1 Woche`);
-    }
-  }
-  // Rabatt in Prozent wie die Preistabelle: Jahreszeit + Frühbucher, höchstens 15
-  assert.equal(discountPercent({ early: false, winter: false, weekday: false }), 0);
-  assert.equal(discountPercent({ early: true, winter: false, weekday: false }), 10);
-  assert.equal(discountPercent({ early: false, winter: false, weekday: true }), 5);
-  assert.equal(discountPercent({ early: true, winter: false, weekday: true }), 15);
-  assert.equal(discountPercent({ early: true, winter: true, weekday: false }), 15);
-  // Bereinigung: Winter schlägt Mo–Do, Drohnen ohne Obergrenze, unbekannte Werte fallen weg
+test('show-state: Nur gewählte Termine erhalten, alte Schalter und automatische Termine verwerfen', () => {
+  assert.equal(normalizeShowState({date:'2027-05-01',dateAuto:true}).date,null);
+  assert.equal(normalizeShowState({date:'2027-05-01'}).date,'2027-05-01');
   assert.deepEqual(normalizeShowState({ drones: '2500.4', tier: 'detail', early: true, winter: true, weekday: true, date: '2027-02-30', dateAuto: true, extras: ['film', 'feedback', 'x', 'film'], feedbackCount: 9 }),
-    { ...emptyShowState(), drones: 2500, tier: 'detail', early: true, winter: true, date: null, extras: ['film'], feedbackCount: 4 });
+    { ...emptyShowState(), drones: 2500, tier: 'detail', date: null, extras: ['film'], feedbackCount: 4 });
   assert.equal(normalizeShowState({ drones: 20 }).drones, 100);
   assert.equal(normalizeShowState({ drones: null }).drones, null);
   // Adresse: ?drohnen=, ?stufe=, ?extras= (feedback = mindestens eine Schleife)
@@ -354,9 +313,8 @@ test('Formular: Design-Mitsprache, Rabatt am Preis, Feedback-Zähler, Extras auf
   assert.match(astro, /data-drones-deal hidden/);
   assert.match(astro, /data-drones-badge/);
   assert.doesNotMatch(astro + script, /data-drones-(list|was)|contactform\.priceWas|drones-list/);
-  // dieselbe Rechnung wie die Preistabelle, Rabatt aus dem gemeinsamen Zustand
-  assert.match(script, /inquiryEstimate\(.*\{ tier: selectedTier\(\), discount: discountPercent\(state\), feedbackCount \}\)/);
-  assert.match(script, /computeDateDiscounts\(value\)/);
+  assert.match(script, /inquiryEstimate\(.*\{ tier: selectedTier\(\), date: day, feedbackCount \}\)/);
+  assert.match(script, /dateTerms\(date.value\)/);
   assert.match(script, /clearShowState\('form'\)/);
   // Feedbackschleife zählt 0 → 1 → … → 4 → 0, × setzt zurück
   assert.match(script, /setFeedback\(\(feedbackCount \+ 1\) % \(FEEDBACK_MAX \+ 1\)\)/);
@@ -371,31 +329,19 @@ test('Formular: Design-Mitsprache, Rabatt am Preis, Feedback-Zähler, Extras auf
     const t = createTranslator(locale);
     assert.match(t('contactform.showExtras', { n: 2 }), /\(2\)$/);
     assert.match(t('contactform.priceBadge', { percent: '10 %' }), /^−10 % \S/);
-    assert.match(t('preise.examples.discountCapped', { percent: '15 %' }), /^−15 % \S/);
     assert.ok(t('contactform.feedbackReset'));
   }
   assert.equal(createTranslator('de')('contactform.showExtras', { n: 2 }), 'Extras anzeigen (2)');
   assert.equal(createTranslator('de')('contactform.hideExtras'), 'Extras ausblenden');
 });
 
-// Runde 6 (Marc, 14.12.2026): Rabattkarte ohne „Zusammen höchstens …“, das Abzeichen unter der großen Zahl sagt nur
-// „Maximalrabatt“; im Formular eine Zeile „rabattierter Preis, −15 % Maximalrabatt“ ohne
-// Mittelpunkt, in allen Sprachen und in allen Abzeichen (Frühbucher, Winter, Unter der Woche, Höchstrabatt).
-test('Rabatt: Karte nur „Maximalrabatt“ ohne Höchstsatz-Satz, Formular in einer Zeile ohne Mittelpunkt', () => {
+test('Drei Designkarten ersetzen die Beispieltabelle, einziger Rabatt am Formularpreis', () => {
   const card = source('../components/pricing/PriceExamples.astro'), astro = source('../components/sections/ContactForm.astro');
-  const styles = source('../components/InquiryFormStyles.astro'), ui = JSON.parse(source('../i18n/ui.json'));
-  assert.doesNotMatch(card, /preise\.discount\.max|px-disc-max/, 'kein „Zusammen höchstens …“ unter der Rabattkarte');
-  assert.equal(ui['preise.discount.max'], undefined, 'Schlüssel entfernt, nicht nur ausgeblendet');
-  assert.doesNotMatch(card, /discountCapped'/, 'die Karte nennt den Prozentsatz nicht ein zweites Mal im Abzeichen');
-  assert.equal((card.match(/preise\.examples\.discountCappedLabel/g) ?? []).length, 2, 'ohne und mit JavaScript dasselbe Abzeichen');
-  assert.match(card, /class="sr-only">−\{pct\(max\)\} </, 'Bildschirmleser hören den Prozentsatz (die große Zahl ist aria-hidden)');
-  for (const locale of ['de', 'en', 'nl']) {
-    const t = createTranslator(locale);
-    const capped = t('preise.examples.discountCapped', { percent: '15 %' }), label = t('preise.examples.discountCappedLabel');
-    assert.equal(capped, `−15 % ${label}`, `${locale}: „−15 % Maximalrabatt“`);
-    assert.doesNotMatch(label, /%|·/);
-    assert.equal(t('contactform.priceBadge', { percent: '10 %' }), '−10 % ' + ({ de: 'Rabatt', en: 'discount', nl: 'korting' })[locale]);
-  }
+  const styles = source('../components/InquiryFormStyles.astro');
+  assert.match(card,/data-price-tiers/);
+  assert.match(card,/variant="tier"/);
+  assert.doesNotMatch(card,/data-px-|discountCapped/);
+  for (const locale of ['de','en','nl']) assert.doesNotMatch(createTranslator(locale)('contactform.priceBadge',{percent:'10 %'}), /·/);
   // Reihenfolge in der Preiszeile: rabattierter Preis, Abzeichen
   const line = astro.slice(astro.indexOf('<p class="drones-price"'), astro.indexOf('</p>', astro.indexOf('<p class="drones-price"')));
   const order = ['data-drones-price', 'data-drones-star', 'data-drones-badge'].map((m) => line.indexOf(m));

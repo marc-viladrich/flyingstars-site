@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { contactPost, onRequestGet } from '../functions/api/contact.ts';
 import { SmtpRejection } from '../src/server/smtp.mjs';
 import { buildMime } from '../src/server/mime.mjs';
-import { fromPrice, PACKAGE_DRONES, DRONES_START, TIER_IDS } from '../src/content/price-model.mjs';
+import { fromPrice, showQuote, PACKAGE_DRONES, DRONES_START, TIER_IDS } from '../src/content/price-model.mjs';
 import { contactData, serialize, OUTPUT } from './contact-php-data.mjs';
 import { isLargeLead } from '../src/server/contact-mails.mjs';
 import { LARGE_LEAD_DRONES } from '../src/content/inquiry.mjs';
@@ -193,7 +193,12 @@ test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl ab 100 (ohne Obergr
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: ns.map((n) => [n]) })), ns.map((n) => fromPrice(n)));
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'from_price', args: [[50], [1200], [2500], [99999]] })), [fromPrice(100), fromPrice(1200), fromPrice(2500), fromPrice(99999)]);
   assert.deepEqual(JSON.parse(run({ op: 'map', fn: 'package_drones', args: [['SPARK'], ['HORIZON'], ['ODYSSEY'], ['offen'], ['']] })), [PACKAGE_DRONES.SPARK, PACKAGE_DRONES.HORIZON, PACKAGE_DRONES.ODYSSEY, DRONES_START, DRONES_START]);
-  assert.equal(fromPrice(200), 13400); // 7.900 + 100 × 79 = 15.800, −15 % = 13.430, abgerundet auf 50
+  assert.equal(fromPrice(200), 15000);
+  const days = ['2027-01-02','2027-04-01','2027-06-12','2027-06-13','2027-10-25','2027-11-01','2027-12-31','2027-02-29'];
+  for (const tier of TIER_IDS) {
+    const php = JSON.parse(run({op:'map',fn:'from_price',args:days.map(day=>[101,tier,day,'2026-12-13'])}));
+    assert.deepEqual(php,days.map(day=>showQuote(101,tier,day,new Date(2026,11,13)).amount));
+  }
 });
 
 test('Prüfungen: gleiche Statuscodes und Meldungen in JSON und als Seite', { skip }, async (t) => {

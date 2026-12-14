@@ -62,23 +62,29 @@ function locale_from_path(string $path): string
 
 /** money() aus src/lib/price-core.mjs: Ganzzahl mit Tausendertrennzeichen der Sprache; Deutsch nach Duden erst ab fünf
  *  Stellen (7900 €, 15.000 €), groupFrom kommt aus formatNumber() in src/i18n/routing.mjs. */
-function money(int $amount, string $locale): string
+function money(float $amount, string $locale): string
 {
     $fmt = data()['money'][$locale] ?? [];
     $group = abs($amount) >= ($fmt['groupFrom'] ?? 1000) ? ($fmt['group'] ?? '.') : '';
-    $number = number_format($amount, 0, '', $group);
+    $number = number_format($amount, (int) $amount == $amount ? 0 : 1, $locale === 'en' ? '.' : ',', $group);
     return $locale === 'de' ? "$number €" : ($locale === 'en' ? "€$number" : "€ $number");
 }
 
-/** fromPrice(drones, tier) aus src/content/price-model.mjs: Listenpreis samt Aufpreis der Design-Stufe (unbekannt = Freie
- *  Hand) abzüglich des höchstmöglichen Rabatts, abgerundet auf volle `rounding` €. Ab `min` linear ohne Obergrenze
- *  (Großanfragen über `max` rechnen weiter). Ganzzahlig wie in JavaScript; Wächter: scripts/contact-php.test.mjs. */
-function from_price(int $drones, string $tier = 'freie-hand'): int
+/* Gleiche Terminpreise und Monatsgrenze wie showQuote(). */
+function from_price(int $drones, string $tier = 'freie-hand', string $date = '', string $today = ''): float
 {
     $p = data()['price'];
     $n = max($p['min'], $drones);
-    $list = $p['base'] + ($n - $p['baseDrones']) * $p['perDrone'] + ($p['tiers'][$tier] ?? $p['tiers']['freie-hand']);
-    return intdiv($list * (100 - $p['maxDiscount']), 100 * $p['rounding']) * $p['rounding'];
+    $list = $p['base'] + ($n - $p['baseDrones']) * $p['perDrone'] + ($p['tiers'][$tier] ?? 0);
+    $show = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+    if (!$show || $show->format('Y-m-d') !== $date || $date < $today) return $list;
+    $month = (int) $show->format('n');
+    if ($show->format('m-d') === '12-31') $list += $p['dates']['peak'];
+    elseif ($month >= 4 && $month <= 10) $list += $p['dates'][(int) $show->format('N') <= 4 ? 'weekday' : 'peak'];
+    $base = new \DateTimeImmutable($today);
+    $target = $base->modify('first day of this month')->modify('+' . $p['early']['months'] . ' months');
+    $cutoff = $target->format('Y-m-') . sprintf('%02d', min((int) $base->format('j'), (int) $target->format('t')));
+    return $date >= $cutoff ? $list * (100 - $p['early']['percent']) / 100 : $list;
 }
 
 /** dronesForPackage(name) für alte Paket-Links, sonst der Startwert des Formulars (Platzhalter 200). */

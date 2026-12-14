@@ -4,15 +4,13 @@ import {PRICE_MODEL,fromPrice,listPrice,tierSurcharge,DRONES_MIN,DRONES_MAX} fro
 export const percent=(n,locale='de')=>locale==='de'?`${n} %`:`${n}%`;
 /** {{price.*}} im Seitentext (Preismodell 2027, src/content/price-model.json): nur der formatierte Betrag bzw. Prozentwert,
  * der Satz trägt die Einordnung („ab“, „zzgl.“). from = Ab-Preis für 100 Drohnen, base = Basispreis, perDrone = je weitere
- * Drohne, maxDiscount = Rabatt zusammen höchstens, list.N = Listenpreis für N Drohnen, tier.gemeinsam/tier.detail = Aufpreis der Design-Stufe. */
+ * Drohne, maxDiscount = Frühbuchungsrabatt, list.N = Listenpreis für N Drohnen, tier.gemeinsam/tier.detail = Aufpreis der Design-Stufe. */
 function priceFact(path,locale){
  if(path==='from')return money(fromPrice(PRICE_MODEL.base.drones),locale);
  if(path==='base')return money(PRICE_MODEL.base.price,locale);
  if(path==='perDrone')return money(PRICE_MODEL.perDrone,locale);
- if(path==='maxDiscount')return percent(PRICE_MODEL.discounts.max,locale);
- // discount.early/winter/weekday = einzelne Datumsrabatte (Frühbucher, November–März ohne Silvester, Montag–Donnerstag)
- const discount=/^discount\.(early|winter|weekday)$/.exec(path)?.[1];
- if(discount)return percent(PRICE_MODEL.discounts[discount].percent,locale);
+ if(path==='maxDiscount')return percent(PRICE_MODEL.discounts.early.percent,locale);
+ if(path==='discount.early')return percent(PRICE_MODEL.discounts.early.percent,locale);
  // list.N = Listenpreis für N Drohnen (Design „Freie Hand“, vor Rabatten), z. B. {{price.list.300}} in der FAQ
  const list=/^list\.(\d+)$/.exec(path)?.[1];
  if(list){const n=Number(list);if(n<DRONES_MIN||n>DRONES_MAX)throw Error(`Preisfakt außerhalb des Bereichs: ${path}`);return money(listPrice(n),locale);}

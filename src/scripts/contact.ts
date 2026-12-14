@@ -1,3 +1,4 @@
+import { revealPanel } from './ui-motion';
 import { logoInquiryReady, getLogoInquiry } from './logo-inquiry.mjs';
 import { logoInquiryForm } from './logo-inquiry-form';
 import {parseInquiry,inquiryEstimate,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS} from '../content/inquiry.mjs';
@@ -6,8 +7,8 @@ import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath, formatNumber, localeFormat } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
-import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, MAX_DISCOUNT, PRICE_MODEL, discountsFor, dronesForPackage } from '../content/price-model.mjs';
-import { loadShowState, updateShowState, clearShowState, computeDateDiscounts, discountPercent, type ShowState } from './show-state.mjs';
+import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, PRICE_MODEL, bookingDay, dateTerms, dronesForPackage } from '../content/price-model.mjs';
+import { loadShowState, updateShowState, clearShowState, type ShowState } from './show-state.mjs';
 import { percent } from '../content/offer-core.mjs';
 import { startingPrice, money } from '../lib/price.mjs';
 import { counter } from './count-to.js';
@@ -35,10 +36,12 @@ if (form) {
   const turnstile = contactTurnstile(form.querySelector<HTMLElement>('[data-turnstile]')!, locale);
   let step = 0;
   const show = (index: number, focus = true) => {
+    const direction = index - step;
     step = index;
     steps.forEach((fieldset, i) => { fieldset.hidden = i !== index; });
     marks.forEach((mark, i) => mark.classList.toggle('on', i <= index));
     form.classList.toggle('is-2', index === 1);
+    if (direction) revealPanel(steps[index], direction * 10, 0);
     turnstile?.showStep(index);
     if (focus) label.textContent = t('contact.stepValueOfValue', { v0: index + 1, v1: steps.length });
     if (focus) steps[index].querySelector<HTMLInputElement>('input,select,textarea')?.focus();
@@ -51,10 +54,8 @@ if (form) {
     date.required = !dateOpen.checked; date.disabled = dateOpen.checked; calendar?.sync();
     if (dateOpen.checked) { date.value = ''; date.removeAttribute('aria-invalid'); const e = form.querySelector<HTMLElement>('[data-err-for="datum"]'); if (e) e.textContent = ''; }
   };
-  // Runde 5 (Marc, 03.12.2026: der native Kalender ist in Safari sehr klein): mit Maus ein eigener Kalender, nachgeladen beim
-  // ersten Öffnen (date-calendar.ts). Vergangene Tage sind nicht wählbar, getippt meldet das Feld es als Fehler.
-  const calendar = date ? dateCalendar(date, locale) : undefined;
-  if (date) date.min = isoDay(new Date());
+  const calendar = date ? dateCalendar(date, locale, (day) => quoteFor(day)) : undefined;
+  if (date) date.min = isoDay(bookingDay());
   dateOpen?.addEventListener('change', syncDate); syncDate();
   const validate = (container: Element) => {
     if (container.contains(dronesInput)) commit(); // eine noch nicht übernommene Drohnenzahl erst korrigieren, dann prüfen
@@ -80,12 +81,11 @@ if (form) {
   // wer schon von dort kommt (der Konfigurator schickt immer die Zusammenfassung `show` mit)
   const hint = unsureHint(form, { fromConfigurator: params.has('show') });
   // Preismodell 2027 (12.12.2026): die Drohnenzahl als letztes Feld der Show, darunter Design-Mitsprache und Extras. Daneben
-  // der Preis mit derselben Rechnung wie die Preistabelle (inquiryEstimate, inquiry.mjs): ohne Rabatt der Ab-Preis, mit
-  // Rabatt der rabattierte Preis samt Abzeichen, plus Extras mit festem Betrag.
+  // der günstigste Preis vor der Terminwahl, danach der Tagespreis, jeweils zuzüglich fester Extras.
   // Marc, 12.12.2026: kein Budgetfeld und keine Obergrenze. Unter 100 wird beim Verlassen des Felds angehoben; über
   // DRONES_MAX bleibt die Zahl stehen, mit ruhigem Hinweis „Großshow“, und der Preis rechnet linear weiter.
-  // Runde 3 (13.12.2026): Drohnenzahl, Stufe, Rabatte, Datum, Extras und Feedbackschleifen sind ein gemeinsamer Zustand mit
-  // Preistabelle und Konfigurator (show-state.mjs, gespeichert bis zum Versand). Vorrang beim Laden: Adresse (?drohnen=,
+  // Runde 3 (13.12.2026): Drohnenzahl, Stufe, Datum, Extras und Feedbackschleifen sind ein gemeinsamer Zustand mit
+  // Paketwahl und Konfigurator (show-state.mjs, gespeichert bis zum Versand). Vorrang beim Laden: Adresse (?drohnen=,
   // ?stufe=, ?extras=, alte ?paket=/?art=-Links über parseInquiry), dann Gespeichertes, dann der Konfigurator.
   const dronesInput = form.querySelector<HTMLInputElement>('[name=drohnen]')!;
   const dronesNote = form.querySelector<HTMLElement>('#f-drohnen-note')!;
@@ -121,7 +121,7 @@ if (form) {
   const surcharge = (id: string) => PRICE_MODEL.tiers.find((x) => x.id === id)?.surcharge ?? 0;
   const pctText = (n: number) => percent(n, locale).replace(' ', ' '); // „10 %“ bricht nie um
   // Zwischenwerte des Zähllaufs auf volle 50 € wie im Konfigurator, der Endwert genau (Extras wie 490 € sind keine 50er).
-  // Ohne Rabatt „ab …“ (Ab-Preis), mit Rabatt der genaue Betrag wie in der Tabelle.
+  // Ohne Termin „ab …“, mit Termin der genaue Betrag.
   let target = 0, exact = false;
   const rounded = (v: number) => v === target ? v : Math.round(v / 50) * 50;
   const setPrice = counter(priceEl, { format: (v: number) => exact ? shown$(rounded(v)) : startingPrice(rounded(v), locale) });
@@ -164,13 +164,11 @@ if (form) {
   let shownDiscount = 0, cheer = 0;
   const syncDeal = (pct: number) => {
     if (!dealEl || !badgeEl) return;
-    const capped = pct >= MAX_DISCOUNT;
     dealEl.hidden = pct === 0;
     priceBox.classList.toggle('has-deal', pct > 0);
-    priceBox.classList.toggle('is-capped', pct > 0 && capped);
+    priceBox.classList.toggle('is-capped', pct > 0);
     if (pct > 0) {
-      badgeEl.textContent = capped ? t('preise.examples.discountCapped', { percent: pctText(MAX_DISCOUNT) })
-        : t('contactform.priceBadge', { percent: pctText(pct) });
+      badgeEl.textContent = t('contactform.priceBadge', { percent: pctText(pct) });
     }
     if (pct !== shownDiscount && pct > 0) {
       priceBox.classList.remove('is-cheer'); void priceBox.offsetWidth; priceBox.classList.add('is-cheer');
@@ -180,15 +178,15 @@ if (form) {
   };
   const selectedTier = () => tierInputs.find((input) => input.checked)?.value ?? 'freie-hand';
   let feedbackCount = 0;
-  /** Preis zur Zahl im Feld, zur Stufe, zum Rabatt im gemeinsamen Zustand und zu den gewählten Extras; solange getippt
-   * wird, mindestens 100, ohne Obergrenze. */
-  const syncPrice = () => {
-    const state = loadShowState();
+  const quoteFor = (day: string | null) => {
     const picked = extraInputs.filter((input) => input.checked && input.value !== 'feedback').map((input) => input.value);
-    const { amount, discount, variable } = inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked, { tier: selectedTier(), discount: discountPercent(state), feedbackCount });
+    return inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked, { tier: selectedTier(), date: day, feedbackCount });
+  };
+  const syncPrice = () => {
+    const { amount, discount, variable, dated } = quoteFor(date && !date.disabled ? date.value : null);
     syncVariable(variable);
     syncDeal(discount);
-    const nextExact = discount > 0;
+    const nextExact = dated;
     if (amount === target && nextExact === exact) return;
     const first = target === 0;
     exact = nextExact; target = amount; setPrice(amount);
@@ -205,13 +203,13 @@ if (form) {
     setFieldError(form, 'drohnen', '');
     syncPrice();
   };
-  /** Drohnenzahl im Feld an alle melden (Preistabelle, Konfigurator), erst ab 100: „1“ und „15“ beim Tippen von 150 nicht. */
+  /** Drohnenzahl im Feld an alle melden (Paketwahl, Konfigurator), erst ab 100: „1“ und „15“ beim Tippen von 150 nicht. */
   const shareDrones = () => {
     const n = typedDrones();
     if (n === undefined) { if (!dronesInput.value) updateShowState({ drones: null }, 'form'); return; }
     if (n >= DRONES_MIN && n !== loadShowState().drones) updateShowState({ drones: n }, 'form');
   };
-  /** Drohnenzahl von außen (Adresse, Logo, Paketkarte, Konfigurator, Preistabelle); zählt nicht als eigene Eingabe. */
+  /** Drohnenzahl von außen (Adresse, Logo, Paketkarte, Konfigurator, Paketwahl); zählt nicht als eigene Eingabe. */
   const setShow = ({ drones }: { drones?: number }) => {
     if (drones) { dronesInput.value = String(drones); commit(); }
     syncPrice();
@@ -242,7 +240,7 @@ if (form) {
   });
   dronesInput.addEventListener('input', (event) => { largeNote(); syncPrice(); if (event.isTrusted) shareDrones(); });
   dronesInput.addEventListener('change', () => { commit(); shareDrones(); });
-  // Design-Mitsprache (Runde 3): wie die Chips der Preistabelle, Aufpreis im Preis
+  // Design-Mitsprache (Runde 3): wie die Chips der Paketwahl, Aufpreis im Preis
   let lastTier = 'freie-hand';
   const applyTier = (id: string | null) => { for (const input of tierInputs) input.checked = input.value === (id ?? 'freie-hand'); lastTier = selectedTier(); };
   applyTier(prefill.stufe ?? initial.tier);
@@ -252,40 +250,26 @@ if (form) {
     syncPrice(); updateShowState({ tier: next as ShowState['tier'] }, 'form');
   }));
 
-  // Rabatte zum gewählten Datum (Moritz, 12.12.2026): ein kurzer Satz unter dem Feld, sobald ein Datum steht
   const discountLine = form.querySelector<HTMLElement>('[data-date-discount]');
-  const DISCOUNT_NAME = { early: t('contactform.discountEarly'), winter: t('contactform.discountWinter'), weekday: t('contactform.discountWeekday') };
   const syncDiscount = () => {
     if (!discountLine) return;
-    const { discounts, total } = date && !date.disabled ? discountsFor(date.value) : { discounts: [], total: 0 };
-    discountLine.textContent = total ? t('contactform.dateDiscount', { percent: percent(total, locale), list: discounts.map((d) => DISCOUNT_NAME[d.id]).join(', ') }) : '';
+    const { discount } = dateTerms(date && !date.disabled ? date.value : null);
+    discountLine.textContent = t(discount ? 'contactform.dateDiscount' : 'contactform.earlyHint',
+      { percent: pctText(PRICE_MODEL.discounts.early.percent) });
   };
-  // Datum und Rabatte (Runde 3): ein selbst gewähltes Datum schaltet die Rabatte der Preistabelle passend (früher als
-  // 6 Monate: kein Frühbucher; Winter; Mo–Do). Leeren nimmt die Datumsrabatte zurück. „Über 6 Monate Vorlauf“ in der
-  // Tabelle trägt einen Tag ein (dateAuto); den nimmt das Abwählen wieder heraus (PriceExamples.astro).
-  const today = isoDay(new Date());
-  /** Datum aus dem Zustand ins Feld (ohne Ereignis, zählt nicht als eigene Wahl); ein vergangenes fällt weg. */
   const takeDate = (state: ShowState) => {
     if (!date || dateOpen?.checked) return;
-    if (state.date && state.date < today) { updateShowState({ date: null }, 'form'); return; }
-    if (state.date && date.value !== state.date) date.value = state.date;
-    else if (!state.date && date.value && date.dataset.auto === date.value) date.value = '';
-    if (state.dateAuto && state.date) date.dataset.auto = state.date; else delete date.dataset.auto;
+    if (state.date && !dateTerms(state.date).dated) { updateShowState({ date: null }, 'form'); return; }
+    if (state.date) date.value = state.date;
     calendar?.sync();
   };
   const onDateEdit = () => {
-    if (!date || date.disabled) return;
-    delete date.dataset.auto;
-    const value = date.value, state = loadShowState();
-    if (!value) {
-      if (state.date !== null) updateShowState({ date: null, dateAuto: false, early: false, winter: false, weekday: false }, 'form');
-    } else if (/^\d{4}-\d{2}-\d{2}$/.test(value) && value >= today && (value !== state.date || state.dateAuto)) {
-      updateShowState({ ...computeDateDiscounts(value), date: value, dateAuto: false }, 'form');
-    }
+    const value = date && !date.disabled && dateTerms(date.value).dated ? date.value : null;
+    if (value !== loadShowState().date) updateShowState({ date: value }, 'form');
     syncDiscount(); syncPrice();
   };
   date?.addEventListener('input', onDateEdit); date?.addEventListener('change', onDateEdit);
-  dateOpen?.addEventListener('change', () => { if (dateOpen.checked) { delete date?.dataset.auto; updateShowState({ date: null, dateAuto: false }, 'form'); } syncDiscount(); });
+  dateOpen?.addEventListener('change', onDateEdit);
   takeDate(initial);
   syncDiscount();
   recheckStep1(form, true); // ein Datum aus dem gemeinsamen Zustand zählt wie ein eingetragenes (step1-gate.ts)
@@ -401,10 +385,11 @@ if (form) {
     syncPrice(); shareExtras(); renderExtrasButton();
   }));
   syncPrice();
-  // gemeinsamer Zustand: was Preistabelle oder Konfigurator ändern, übernimmt das Formular (das eigene Echo nicht)
+  // gemeinsamer Zustand: was Paketwahl oder Konfigurator ändern, übernimmt das Formular (das eigene Echo nicht)
   window.addEventListener('flyingstars:state-change', (event) => {
     const { state, source, reset: cleared } = (event as CustomEvent<{ state: ShowState; source?: string; reset?: boolean }>).detail;
     if (source === 'form' || cleared) return;
+    if (source === 'tier-inquiry') show(0, false);
     if (state.drones !== null) takeDrones(state.drones);
     applyTier(state.tier);
     takeExtras(state);
@@ -448,12 +433,12 @@ if (form) {
     for (const input of extraInputs.filter((i) => i.dataset.variable)) {
       const chip = input.closest('label')!;
       input.addEventListener('change', () => { if (input.checked) showTip(input); else if (tipFor === input) hideTip(); });
-      input.addEventListener('focus', () => { if (input.checked) showTip(input); });
+      input.addEventListener('focus', () => { if (input.checked && document.documentElement.dataset.input !== 'pointer') showTip(input); });
       input.addEventListener('blur', () => { if (tipFor === input) hideTip(); });
       // Hover nur auf Geräten mit Maus; Wegziehen schließt nur einen Hinweis, den das Hovern geöffnet hat (ein Fingertipp
       // meldet kurz nach dem Antippen pointerleave, der frische Hinweis bleibt seine 3,8 s stehen)
       chip.addEventListener('pointerenter', (e) => { if (canHover.matches && e.pointerType === 'mouse' && input.checked && tipFor !== input) showTip(input, 0); });
-      chip.addEventListener('pointerleave', () => { if (tipFor === input && tipByHover && document.activeElement !== input) hideTip(); });
+      chip.addEventListener('pointerleave', () => { if (tipFor === input && tipByHover) hideTip(); });
     }
     extraInputs.filter((i) => !i.dataset.variable).forEach((input) => input.addEventListener('change', hideTip));
     extrasAdd.addEventListener('click', hideTip); // zugeklappt steht kein Hinweis über einem verborgenen Chip
@@ -523,8 +508,8 @@ if (form) {
         // Honeypots intentionally show success but never carry this confirmation.
         if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
         logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note('');
-        // Auswahl ist verschickt: der gemeinsame Zustand (Preistabelle, Konfigurator, gespeicherte Angaben) beginnt leer
-        clearShowState('form'); delete date?.dataset.auto; setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
+        // Auswahl ist verschickt: der gemeinsame Zustand (Paketwahl, Konfigurator, gespeicherte Angaben) beginnt leer
+        clearShowState('form'); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
         // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte
         // Conversion-Meldung noch auf dieser Seite laufen. Runde 5 (Marc, 03.12.2026: Danke-Zeichen und volles Formular
         // zugleich ist uneindeutig): bis dahin steht nur die Bestätigung mit „Gleich geht es weiter“ und einem Link.
@@ -534,7 +519,7 @@ if (form) {
           sessionStorage.setItem(INQUIRY_THREAD_KEY, JSON.stringify({ anlass: String(data.get('anlass') ?? ''), datum: data.get('datum-offen') ? '' : String(data.get('datum') ?? '') }));
           if (result.followUp) sessionStorage.setItem(INQUIRY_FOLLOWUP_KEY, JSON.stringify(result.followUp)); else sessionStorage.removeItem(INQUIRY_FOLLOWUP_KEY);
         } catch { /* privat */ }
-        form.classList.add('is-sent'); sentNext.hidden = false;
+        form.classList.add('is-sent'); sentNext.hidden = false; revealPanel(sentNext);
         sentNext.style.setProperty('--sent-delay', `${SENT_DELAY}ms`);
         setTimeout(() => location.assign(localizedHref('/danke/', localeFromPath(location.pathname))), SENT_DELAY);
       }

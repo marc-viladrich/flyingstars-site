@@ -156,6 +156,7 @@ const formation = (seed: string) => {
 </style>
 
 <script>
+  import { revealPanel, transitionPanel } from '../../scripts/ui-motion';
   import { t } from '../../i18n/ui.mjs';
   import { initReferenceTeasers } from '../../scripts/reference-teaser';
   for (const root of document.querySelectorAll<HTMLElement>('[data-refs]')) {
@@ -181,6 +182,8 @@ const formation = (seed: string) => {
     selects.forEach((s) => { const v = params.get(s.dataset.param!); if (v && [...s.options].some((o) => o.value === v)) s.value = v; });
     const apply = (fromUser: boolean) => {
       const want = read();
+      const before = new Map<HTMLElement, DOMRect>();
+      if (fromUser) for (const item of items) if (!item.hidden) before.set(item, item.getBoundingClientRect());
       let n = 0;
       // Anlass: Liste (Haupt- und weitere Anlässe), Jahr und Drohnen: ein Wert
       for (const item of items) { const ok = want.every(([k, v]) => !v || (k === 'anlass' ? item.dataset[k]!.split(' ').includes(v) : item.dataset[k] === v)); item.hidden = !ok; if (ok) n++; }
@@ -192,6 +195,19 @@ const formation = (seed: string) => {
       selects.forEach((s) => s.parentElement!.classList.toggle('on', !!s.value));
       document.dispatchEvent(new Event('flyingstars:refs-filtered'));
       if (fromUser) {
+        // Nur den sichtbaren Ausschnitt bewegen. DOM-Reihenfolge und Fokus bleiben erhalten.
+        const visible = items.filter(item => !item.hidden).map(item => ({ item, rect: item.getBoundingClientRect() }))
+          .filter(({rect}) => rect.bottom > 0 && rect.top < innerHeight);
+        let delay = 0;
+        for (const {item, rect} of visible) {
+          const prev = before.get(item);
+          if (!prev || prev.bottom < 0 || prev.top > innerHeight) {
+            revealPanel(item, 0, 7, Math.min(100, delay++ * 24));
+          } else if (prev.top !== rect.top || prev.left !== rect.left) {
+            transitionPanel(item, [{ translate: `${prev.left-rect.left}px ${prev.top-rect.top}px` }, {translate:'0 0'}], 240);
+          }
+        }
+        if (!n) revealPanel(empty);
         const q = new URLSearchParams(location.search); want.forEach(([k, v]) => (v ? q.set(k, v) : q.delete(k)));
         history.replaceState(null, '', `${location.pathname}${q.size ? `?${q}` : ''}${location.hash}`);
       }

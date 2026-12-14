@@ -693,7 +693,9 @@ export async function mountShowSequence(root) {
   rail?.addEventListener('focusin', stopRail);
   const revealCard = (card, center = false) => {
     if (!card || !rail || rail.scrollWidth <= rail.clientWidth) return;
-    if (!center && rail.matches(':hover, :focus-within')) return;
+    const modality = document.documentElement.dataset;
+    if (!center && ((modality.pointerType !== 'touch' && rail.matches(':hover')) ||
+        (modality.input !== 'pointer' && rail.matches(':focus-within')))) return;
     const deck = rail.getBoundingClientRect(), item = card.getBoundingClientRect();
     if (center || item.left < deck.left || item.right > deck.right - 32) {
       rail.scrollTo({ left: rail.scrollLeft + item.left - deck.left - (deck.width - item.width) / 2, behavior: reduce() ? 'instant' : 'smooth' });

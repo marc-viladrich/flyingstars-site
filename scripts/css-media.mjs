@@ -19,12 +19,24 @@ export function expandMedia(query, aliases = mediaAliases()) {
     return aliases.get(name);
   });
 }
+// Nur das Pseudoklasse der Zeigereingabe einschränken. Gemischte Selektoren
+// behalten ihre Tastatur-/Auswahlzweige und durch :where() ihre Spezifität.
+const touchGuard = ':where(:not([data-pointer-type="touch"] *))';
+export function guardHover(selector) {
+  if (!selector.includes(':hover')) return selector;
+  const tokens = /\\.|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|:hover(?![\w-])/g;
+  return selector.replace(tokens, (token, at) =>
+    token === ':hover' && !selector.startsWith(touchGuard, at + token.length) ? token + touchGuard : token);
+}
 export function cssMedia() {
   return {
     postcssPlugin: 'flyingstars-custom-media',
     Once(root, {result}) {
       const aliases = mediaAliases();
       result.messages.push({type: 'dependency', plugin: 'flyingstars-custom-media', file: mediaFile});
+      root.walkRules(rule => {
+        if (rule.selector.includes(':hover')) rule.selector = guardHover(rule.selector);
+      });
       root.walkAtRules('media', rule => { rule.params = expandMedia(rule.params, aliases); });
       root.walkAtRules('custom-media', rule => { rule.remove(); });
     },

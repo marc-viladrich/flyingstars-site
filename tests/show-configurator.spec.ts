@@ -2,7 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { reach, tap } from './helpers/reach';
 import { litBox } from './helpers/stage-pixels';
 import { readableCanvases, type CanvasData } from './helpers/canvas-read';
-import { DRONES_START, fromPrice, dronesToSlider, sliderToDrones } from '../src/content/price-model.mjs';
+import { DRONES_START, fromPrice } from '../src/content/price-model.mjs';
+import { dronesToSlider, sliderToDrones } from '../src/content/preview-slider.mjs';
 import { startingPrice } from '../src/lib/price.mjs';
 import { answerStep1Top } from './helpers/step1';
 
@@ -330,7 +331,7 @@ test('Runde 24: Katalogmotive spielen ab ihrer Punktzahl, der eigene Text hebt d
 
 // ---------- Preismodell 2027 (12.12.2026): nur Anlass und Drohnenzahl ----------
 // Show-Art, Paketnamen, Paket-Startpunkte und Upgrades sind raus. Der Konfigurator zeigt die Drohnenzahl groß und zählend,
-// darunter den Ab-Preis aus src/content/price-model.mjs (Listenpreis −15 %, auf volle 50 € abgerundet) und den Hinweis,
+// darunter den Ab-Preis aus src/content/price-model.mjs (günstigster Termin vor Frühbuchungsrabatt) und den Hinweis,
 // wovon der Preis abhängt. Die Fassung der Motive (SPARK/HORIZON/ODYSSEY, intern) folgt allein der Drohnenzahl. Die Preise
 // selbst prüft scripts/price-model.test.mjs ohne Browser; hier geht es um Anzeige, Bedienung und Links.
 const price = (page: Page) => page.locator('#cfg-price');
@@ -349,10 +350,10 @@ test('Preismodell 2027: Start bei 200 Drohnen mit Ab-Preis und Hinweis, ohne Sho
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${CFG}#konfigurator`);
   await showsDrones(page, DRONES_START);
-  await expect(price(page)).toHaveText('ab 13.400 €');
+  await expect(price(page)).toHaveText('ab 15.000 €');
   await expect(page.locator('#cfg-meta')).toHaveText('abhängig von Vorlauf und Datum der Show · netto zzgl. Anfahrt');
   await expect(slider(page)).toHaveAttribute('aria-valuemin', '100');
-  await expect(slider(page)).toHaveAttribute('aria-valuemax', '1500');
+  await expect(slider(page)).toHaveAttribute('aria-valuemax', '1200');
   await expect(slider(page)).toHaveAttribute('aria-valuetext', `200 Drohnen, ${fromText(200)}`);
   for (const gone of ['#cfg-arts', '#cfg-pkg', '#cfg-pkg-label', '#cfg-upgrades', '#cfg-up-toggle', '#cfg-floor-note', '.cfg-check-list']) await expect(page.locator(gone)).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -372,16 +373,16 @@ test('Preismodell 2027: Pfeiltasten gehen 10 Drohnen, Bild-Tasten 100, Pos1/Ende
   await showsDrones(page, 100);
   await page.keyboard.press('ArrowLeft'); // unter 100 geht es nicht
   await showsDrones(page, 100);
-  await expect(price(page)).toHaveText('ab 6.700 €');
+  await expect(price(page)).toHaveText('ab 7.100 €');
   await page.keyboard.press('End');
-  await showsDrones(page, 1500);
+  await showsDrones(page, 1200);
   await page.keyboard.press('ArrowRight');
-  await showsDrones(page, 1500);
+  await showsDrones(page, 1200);
   await page.keyboard.press('Home');
   await showsDrones(page, 100);
 });
 
-test('Preismodell 2027: der Regler hat einen Knick, 100–300 Drohnen liegen auf zwei Dritteln der Spur', async ({ page }) => {
+test('Preismodell 2027: der Regler hat einen Knick, 100–300 Drohnen liegen auf 60 % der Spur', async ({ page }) => {
   await page.goto(`${CFG}#konfigurator`);
   const max = Number(await slider(page).getAttribute('max'));
   expect(max).toBeGreaterThan(90);
@@ -392,7 +393,7 @@ test('Preismodell 2027: der Regler hat einen Knick, 100–300 Drohnen liegen auf
     await showsDrones(page, sliderToDrones(pos / max));
   }
   expect(sliderToDrones(Math.round(dronesToSlider(300) * max) / max)).toBe(300);
-  expect(dronesToSlider(300)).toBeCloseTo(2 / 3, 2);
+  expect(dronesToSlider(300)).toBeCloseTo(0.6, 2);
   // die Füllung der Spur folgt der Position, nicht der Drohnenzahl
   await slider(page).fill(String(Math.round(dronesToSlider(300) * max)));
   expect(parseFloat(await slider(page).evaluate((el) => (el as HTMLElement).style.getPropertyValue('--fill')))).toBeCloseTo(66.67, 0);
@@ -494,7 +495,7 @@ for (const [query, want] of [
   ['?paket=ODYSSEY&drohnen=190', { drones: 190 }],
   ['?drohnen=400', { drones: 400 }],
   ['?drohnen=40', { drones: 100 }],
-  ['?drohnen=5000', { drones: 1500 }],
+  ['?drohnen=5000', { drones: 1200 }],
 ] as const) {
   test(`Linkabgleich ${query}`, async ({ page }) => {
     const errors: string[] = [];
@@ -819,12 +820,12 @@ test('Runde 3: Pfeiltasten links/rechts und Wischen auf der Bühne schalten Moti
   await expect(page.locator('#cfg-play')).toHaveAttribute('data-paused', pausedBefore!);
 });
 
-test('Runde 3: Drei-Wege-Sync (Formular ↔ Preistabelle ↔ Konfigurator) mit Persistenz und Großshow-Schutz', async ({ page }) => {
+test('Runde 3: Synchronisierung von Formular und Konfigurator mit Persistenz und Großshow-Schutz', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${CFG}#konfigurator`);
   await showsDrones(page, 200);
 
-  // Im Kontaktformular 400 eintragen → Konfigurator und Preistabelle ziehen mit (400 übernimmt die nächste Zeile)
+  // Im Kontaktformular 400 eintragen → Konfigurator zieht mit
   const formDrones = page.locator('#anfrage input[name="drohnen"]');
   // Runde 6: die Drohnenzahl öffnet sich im Formular erst nach Anlass, Ort und Datum
   await page.locator('#f-ort').scrollIntoViewIfNeeded();
@@ -832,23 +833,23 @@ test('Runde 3: Drei-Wege-Sync (Formular ↔ Preistabelle ↔ Konfigurator) mit P
   await formDrones.fill('400');
   await formDrones.dispatchEvent('change');
   await showsDrones(page, 400);
-  await expect(page.locator('#beispielpreise tr.is-active')).toContainText('400');
+  await expect(price(page)).toHaveText(fromText(400));
 
   // Neuladen behält 400 direkt im Konfigurator (kein Zurückfallen auf 200)
   await page.reload();
   await showsDrones(page, 400);
 
-  // Großshow 2.500 im Formular → Konfigurator kappt lokal auf 1.500, überschreibt 2.500 im Formular/State NICHT
+  // Großshow 2.500 im Formular → Konfigurator kappt lokal auf 1.200, überschreibt 2.500 im Formular/State NICHT
   await page.locator('#f-ort').scrollIntoViewIfNeeded();
   await answerStep1Top(page, { date: 'open' });
   await formDrones.fill('2500');
   await formDrones.dispatchEvent('change');
-  await showsDrones(page, 1500);
+  await showsDrones(page, 1200);
   await expect(formDrones).toHaveValue('2500');
   await page.reload();
   await formDrones.scrollIntoViewIfNeeded();
   await expect(formDrones).toHaveValue('2500');
-  await showsDrones(page, 1500);
+  await showsDrones(page, 1200);
 });
 
 test('Runde 3: Echte Statia-Day-Showclips (Wal, Delfin & Quallen, Vogelflug) laden sauber ab 800 Drohnen', async ({ page }) => {

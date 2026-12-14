@@ -40,17 +40,15 @@ for (const locale of ['en', 'nl'] as const) {
     await expect(page.locator('#cfg-text')).toBeVisible();
     await page.setViewportSize({ width: 390, height: 900 });
 
-    const pricing = page.locator('#beispielpreise');
-    const tiers = pricing.locator('#pakete .px-tiers');
-    await expect(tiers.getByRole('radio')).toHaveCount(3);
-    await expect(tiers.locator('input[value="freie-hand"]')).toBeChecked();
-    for (const id of ['freie-hand', 'gemeinsam', 'detail'] as const) {
-      await tiers.locator(`label:has(input[value="${id}"])`).click();
-      await expect(tiers.locator(`input[value="${id}"]`)).toBeChecked();
-      await expect(pricing.locator(`.px-tier-desc [data-tier="${id}"]`)).toBeVisible();
+    const pricing = page.locator('[data-price-tiers]');
+    const tabs = pricing.locator('.mtabs label');
+    await expect(tabs).toHaveCount(3);
+    for (const [i,id] of ['freie-hand','gemeinsam','detail'].entries()) {
+      await tabs.nth(i).click();
+      await expect(tabs.nth(i).locator('input')).toBeChecked();
+      await expect(pricing.locator('#pakete-'+id)).toBeVisible();
+      await expect(pricing.locator('.tier-actions a:visible')).toHaveAttribute('href',new RegExp('stufe='+id));
     }
-    await expect(pricing.locator('.px-table tbody tr')).toHaveCount(7);
-    await expect(pricing.locator('[data-px-enquire]')).toBeVisible();
 
     const included = page.locator('#inklusive');
     const services = included.locator('.ig .ic:not(.inc-note)');

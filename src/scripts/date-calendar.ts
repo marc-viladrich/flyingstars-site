@@ -2,16 +2,15 @@
 // Authoring Practices: Dialog mit Monatskopf und Tagesraster (role=grid), Pfeiltasten je Tag/Woche, Pos1/Ende je Woche,
 // Bild auf/ab je Monat (mit Umschalt je Jahr), Eingabe/Leertaste wählt, Escape schließt; der Fokus kehrt zurück. Vergangene
 // Tage sind sichtbar, aber nicht wählbar. Sprache und Wochentage über Intl, Woche ab Montag (DE/NL/EN-GB).
-// Runde 6 (Marc, 13.12.2026: „subtly, tastefully eingefärbt, wenn der Frühbucher-Rabatt eintritt … auch unter der Woche“):
-// jeder wählbare Tag trägt seinen Rabatt aus derselben Regel wie Preistabelle und Formular (discountsFor, price-model.mjs)
-// als data-discount="5|10|15" und färbt sich in drei leisen Bernsteinstufen; Name und Rabatt stehen in title und aria-label,
-// eine kleine Legende unter dem Monat erklärt die Stufen.
+import { revealPanel, transitionPanel } from './ui-motion';
+import { money } from '../lib/price.mjs';
 import { t } from '../i18n/ui.mjs';
 import { isoDay } from './date-field';
-import { discountsFor } from '../content/price-model.mjs';
+import type { DayQuote } from './date-field';
+import { bookingDay } from '../content/price-model.mjs';
 import { percent } from '../content/offer-core.mjs';
 
-type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; returnTo: HTMLElement };
+type Options = { quote: DayQuote; input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; returnTo: HTMLElement };
 let current: { close: (focus: boolean) => void } | undefined;
 
 /** Öffnet den Kalender oder schließt einen offenen. */
@@ -30,10 +29,10 @@ const sameDay = (a?: Date, b?: Date) => Boolean(a && b && a.getTime() === b.getT
 const parse = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(+value.slice(0, 4), +value.slice(5, 7) - 1, +value.slice(8, 10)) : undefined;
 let seq = 0;
 
-function openCalendar({ input, box, button, locale, returnTo }: Options) {
+function openCalendar({ quote, input, box, button, locale, returnTo }: Options) {
   const tag = locale === 'en' ? 'en-GB' : locale === 'nl' ? 'nl-NL' : 'de-DE';
   const pct = (n: number) => percent(n, locale).replace(' ', '\u00a0'); // „10 %“ bricht nie um
-  const today = dayStart(new Date());
+  const today = dayStart(bookingDay());
   const selected = parse(input.value);
   let focusDay = selected && selected >= today ? selected : today;
   const id = `cal-${++seq}`;
@@ -60,24 +59,17 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
   const thead = document.createElement('thead'); thead.append(headRow);
   const tbody = document.createElement('tbody');
   table.append(thead, tbody);
-  // Legende (Runde 6): drei Farbstufen in einer Zeile; die Angabe je Tag steht schon in dessen Label
   const legend = document.createElement('p'); legend.className = 'cal-legend'; legend.setAttribute('aria-hidden', 'true');
-  const legendLabel = document.createElement('span'); legendLabel.className = 'cal-legend-l'; legendLabel.textContent = t('contactform.calLegend');
-  legend.append(legendLabel);
-  for (const tier of [5, 10, 15]) {
-    const key = document.createElement('span'); key.className = 'cal-key'; key.dataset.discount = String(tier);
-    const swatch = document.createElement('i'); key.append(swatch, `−${pct(tier)}`); legend.append(key);
-  }
   dialog.append(head, table, legend);
   const monthTitle = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric' });
   const fullDate = new Intl.DateTimeFormat(tag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const DISCOUNT_NAME = { early: t('contactform.discountEarly'), winter: t('contactform.discountWinter'), weekday: t('contactform.discountWeekday') };
-
   const render = (moveFocus: boolean) => {
     title.textContent = monthTitle.format(focusDay);
     const first = new Date(focusDay.getFullYear(), focusDay.getMonth(), 1);
     const offset = (first.getDay() + 6) % 7, days = new Date(focusDay.getFullYear(), focusDay.getMonth() + 1, 0).getDate();
     tbody.replaceChildren();
+    const prices = new Map<number, HTMLElement[]>();
+    let variable = false;
     let row = document.createElement('tr');
     for (let i = 0; i < offset; i++) row.append(document.createElement('td'));
     for (let d = 1; d <= days; d++) {
@@ -89,13 +81,14 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
       let label = fullDate.format(date);
       if (date < today) cell.setAttribute('aria-disabled', 'true');
       else {
-        const { discounts, total } = discountsFor(isoDay(date), today);
-        if (total) {
-          const note = t('contactform.calDiscount', { percent: pct(total), list: discounts.map((x) => DISCOUNT_NAME[x.id]).join(', ') });
-          cell.dataset.discount = String(total);
-          for (const x of discounts) cell.dataset[x.id] = 'true';
-          cell.title = note; label += ` · ${note}`;
-        }
+        const result = quote(cell.dataset.iso);
+        const { amount, discount } = result;
+        variable = result.variable.length > 0;
+        const cells = prices.get(amount) ?? [];
+        cells.push(cell); prices.set(amount, cells);
+        const note = money(amount, locale) + (variable ? '*' : '') +
+          (discount ? ' · ' + t('contactform.priceBadge', {percent: pct(discount)}) : '');
+        cell.title = note; label += ' · ' + note;
       }
       cell.setAttribute('aria-label', label);
       cell.tabIndex = sameDay(date, focusDay) ? 0 : -1;
@@ -105,10 +98,30 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
       if (row.children.length === 7) { tbody.append(row); row = document.createElement('tr'); }
     }
     if (row.children.length) { while (row.children.length < 7) row.append(document.createElement('td')); tbody.append(row); }
+    while (tbody.children.length < 6) tbody.insertRow().insertCell().colSpan = 7;
+    legend.replaceChildren(t('contactform.calLegend'));
+    [...prices.keys()].sort((a,b) => a-b).forEach((value,i) => {
+      const rate = String.fromCharCode(65+i);
+      const key = document.createElement('span'); key.className = 'cal-key'; key.dataset.rate = rate;
+      const swatch = document.createElement('i'); swatch.textContent = rate;
+      key.append(swatch, money(value, locale) + (variable ? '*' : '')); legend.append(key);
+      for (const cell of prices.get(value)!) {
+        cell.dataset.rate = rate;
+        if (prices.size > 1) {
+          const marker = document.createElement('sup'); marker.textContent = rate;
+          cell.firstElementChild!.append(marker);
+        }
+      }
+    });
     prev.disabled = focusDay.getFullYear() === today.getFullYear() && focusDay.getMonth() === today.getMonth();
     if (moveFocus) tbody.querySelector<HTMLElement>('td[tabindex="0"]')?.focus();
   };
-  const moveTo = (day: Date, moveFocus = true) => { focusDay = day < today ? today : day; render(moveFocus); };
+  const moveTo = (day: Date, moveFocus = true) => {
+    const previous = title.textContent;
+    const direction = day < focusDay ? -1 : 1;
+    focusDay = day < today ? today : day; render(moveFocus);
+    if (title.textContent !== previous) revealPanel(tbody, direction * 9, 0);
+  };
   const choose = (cell: HTMLElement) => {
     if (!cell.dataset.iso || cell.getAttribute('aria-disabled') === 'true') return;
     input.value = cell.dataset.iso;
@@ -148,12 +161,21 @@ function openCalendar({ input, box, button, locale, returnTo }: Options) {
   document.addEventListener('pointerdown', outside, true);
   function close(focus: boolean) {
     document.removeEventListener('pointerdown', outside, true);
-    dialog.remove(); button.setAttribute('aria-expanded', 'false'); button.removeAttribute('aria-controls');
+    window.removeEventListener('resize', fit);
+    dialog.inert = true;
+    const exit = transitionPanel(dialog, [{opacity:1}, {opacity:0, translate:'0 -4px'}], 130);
+    if (exit) void exit.finished.then(() => dialog.remove(), () => dialog.remove());
+    else dialog.remove();
+    button.setAttribute('aria-expanded', 'false'); button.removeAttribute('aria-controls');
     current = undefined;
     if (focus) returnTo.focus({ preventScroll: true });
   }
+  // The field is inset inside the form. Keep the left edge inside the viewport.
+  const fit = () => dialog.style.setProperty('--cal-room', Math.max(0,box.getBoundingClientRect().right - 10) + 'px');
+  fit();
+  window.addEventListener('resize', fit, {passive:true});
   box.append(dialog);
   button.setAttribute('aria-expanded', 'true'); button.setAttribute('aria-controls', id);
-  render(true);
+  render(true); revealPanel(dialog, 0, -6);
   return { close };
 }

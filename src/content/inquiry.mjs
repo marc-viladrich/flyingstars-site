@@ -1,6 +1,6 @@
 import {PACKAGE_NAMES} from './package-identity.mjs';
 import {FORM_OCCASION_IDS} from './occasions.mjs';
-import {dronesForPackage,fromPrice,listPrice,discountedPrice,PRICE_MODEL,TIER_IDS,MAX_DISCOUNT} from './price-model.mjs';
+import {dronesForPackage,showQuote,PRICE_MODEL,TIER_IDS} from './price-model.mjs';
 import SHOW_EXTRAS from './show-extras.json' with {type:'json'};
 import {localizedHref} from '../i18n/routing.mjs';
 export const INQUIRY_PACKAGES=[...PACKAGE_NAMES,'offen'];
@@ -34,19 +34,16 @@ export const INDOOR_FROM=SHOW_EXTRAS.indoor.price.amount;
 export const tierOrDefault=id=>TIER_IDS.includes(/** @type {any} */(id))?/** @type {import('./price-model.mjs').TierId} */(id):'freie-hand';
 /** Anzahl Feedbackschleifen: ganze Zahl 0…FEEDBACK_MAX, sonst 0. @param {unknown} value */
 export const feedbackCountOf=value=>{const n=Number(value);return Number.isInteger(n)&&n>=0&&n<=FEEDBACK_MAX?n:0;};
-/** Preis im Anfrageformular, dieselbe Rechnung wie die Preistabelle (price-model.mjs): ohne Rabatt der Ab-Preis der
- * Design-Stufe, mit Rabatt (Prozent, höchstens MAX_DISCOUNT) der rabattierte Listenpreis wie in der Tabelle. Dazu die
- * Extras mit festem Betrag (Feedbackschleifen je Anzahl), mit Indoor mindestens INDOOR_FROM. `list` = Listenpreis samt
- * Extras (für den durchgestrichenen Preis), `priced` = Extras im Betrag, `variable` = gewählte Extras nach Aufwand.
- * @param {number} drones @param {string[]} [extras] @param {{tier?:string,discount?:number,feedbackCount?:number}} [options] */
-export function inquiryEstimate(drones,extras=[],{tier,discount=0,feedbackCount}={}){
- const id=tierOrDefault(tier),pct=Math.min(MAX_DISCOUNT,Math.max(0,Math.round(Number(discount)||0)));
+/** Nur der Showpreis einschließlich Design ist rabattfähig. Extras bleiben separat.
+ * @param {number} drones @param {string[]} [extras] @param {{tier?:string,date?:string|null,today?:Date,feedbackCount?:number}} [options] */
+export function inquiryEstimate(drones,extras=[],{tier,date,today,feedbackCount}={}){
+ const id=tierOrDefault(tier), quote=showQuote(drones,id,date,today);
  const feedback=feedbackCount===undefined?(extras.includes('feedback')?1:0):feedbackCountOf(feedbackCount);
  const priced=extras.filter(id=>id!=='feedback'&&(Object.hasOwn(EXTRA_AMOUNTS,id)||id==='indoor'));
  if(feedback)priced.push('feedback');
  const add=priced.reduce((total,x)=>total+(x==='feedback'?feedback*EXTRA_AMOUNTS.feedback:EXTRA_AMOUNTS[x]??0),0);
  const floor=sum=>priced.includes('indoor')?Math.max(sum,INDOOR_FROM):sum;
- return {amount:floor((pct?discountedPrice(drones,id,pct):fromPrice(drones,id))+add),list:floor(listPrice(drones,id)+add),discount:pct,tier:id,feedback,priced,variable:extras.filter(x=>VARIABLE_EXTRAS.includes(x))};
+ return {...quote,amount:floor(quote.amount+add),list:floor(quote.list+add),tier:id,feedback,priced,variable:extras.filter(x=>VARIABLE_EXTRAS.includes(x))};
 }
 /** URL input is untrusted. Only actual form identities and bounded plain text reach the DOM. */
 export function parseInquiry(input){

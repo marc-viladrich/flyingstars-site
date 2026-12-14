@@ -509,7 +509,7 @@
   "international": "packageDetails.international"
  },
  "price": {
-  "base": 7900,
+  "base": 7100,
   "baseDrones": 100,
   "perDrone": 79,
   "tiers": {
@@ -521,8 +521,14 @@
   "min": 100,
   "max": 1500,
   "start": 200,
-  "maxDiscount": 15,
-  "rounding": 50,
+  "dates": {
+   "weekday": 400,
+   "peak": 800
+  },
+  "early": {
+   "percent": 10,
+   "months": 6
+  },
   "packageDrones": {
    "SPARK": 100,
    "HORIZON": 200,

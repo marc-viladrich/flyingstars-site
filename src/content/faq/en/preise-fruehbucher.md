@@ -4,16 +4,16 @@ tags: [preise-moritz]
 order: 6
 draft: false
 translationContractVersion: 2
-translationSourceHash: 5e70db55573227d597fef52183d5d250a34a87de733ad20aec8367ce57d5eaa8
+translationSourceHash: 97384a9d4839fe18a27bd9aa78d5672455bb106f4f9284c412d0b09522199f6b
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 5e70db55573227d597fef52183d5d250a34a87de733ad20aec8367ce57d5eaa8
+  sourceFingerprint: 97384a9d4839fe18a27bd9aa78d5672455bb106f4f9284c412d0b09522199f6b
   fields:
     - address: /body
-      sourceFingerprint: 485ddb38ef212cf8a178e49993ac89ae772f7bf1de0591226b0c77db33b6d0cd
-      targetFingerprint: 588ad27b377d4f3579b8546fce7e45b7ef1d7337c363562846c881f42290caf9
+      sourceFingerprint: 5c89e1a45caab6d9aa7c73f26615319e5b7908fd590b274194242e66c32c462c
+      targetFingerprint: ac2b99d81efbb4c7f55f599949bba79c26ae9831ec6ed6ea724dcd10a01001fb
       status: reviewed
     - address: /question
       sourceFingerprint: c03e359d6442d2a96c3ad0cc54bd39bdf48f2f8627af6538b9371e01c238e40f
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Yes. If you book at least six months before the show date, you get a 10% discount. Shows from November to March (except New Year’s Eve) get {{price.discount.winter}}, Monday to Thursday {{price.discount.weekday}}, together at most {{price.maxDiscount}}.
+Yes. Book at least six months before your show for a {{price.discount.early}} early booking discount. The calendar applies it automatically. Extras are charged at the prices shown.

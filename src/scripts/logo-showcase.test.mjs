@@ -16,10 +16,10 @@ const text = fs.readFileSync(file, 'utf8'), data = JSON.parse(text);
 
 test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenzahlen, klein genug zum sofortigen Laden', () => {
   assert.equal(data.version, 1);
-  assert.equal(data.logos.length, 37);
+  assert.equal(data.logos.length, 16);
   assert.equal(new Set(data.logos.map((l) => l.id)).size, data.logos.length, 'Ids eindeutig');
   assert.ok(!data.logos.some((l) => ['oslofjord', 'vercel', 'facc', 'afdtonne', 'keinherzfuernazis', 'nike', 'apple', 'adidas', 'ikea', 'mcdonalds', 'wwf', 'cupra', 'berlin', 'bremen', 'erfurt', 'frankfurt', 'kiel', 'magdeburg', 'nrw', 'rlp', 'sachsen', 'sachsenanhalt', 'schleswigholstein', 'thueringen'].includes(l.id)), 'fremde & unveröffentlichte Entwurfs-Logos bleiben weg');
-  assert.ok(gzipSync(text).length < 40 * 1024, `gzip ${gzipSync(text).length} B`);
+  assert.ok(gzipSync(text).length < 18 * 1024, `gzip ${gzipSync(text).length} B`);
   for (const l of data.logos) {
     assert.ok(l.label && typeof l.label === 'string', `${l.id}: Name`);
     assert.ok(['real', 'city', 'brand'].includes(l.category), `${l.id}: Kategorie ${l.category}`);
@@ -37,38 +37,32 @@ test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenza
   }
 });
 
-test('Durchlauf: FlyingStars zuerst, dann echte Shows A–Z, dann Beispiele & Städte A–Z; Filter decken alles ab', async () => {
-  const ordered = await loadShowcase(async () => ({ ok: true, json: async () => data }));
-  assert.equal(ordered[0].id, 'flyingstars');
-  const realCount = ordered.filter((l) => l.category === 'real').length;
-  assert.equal(realCount, 33);
-  assert.ok(ordered.slice(0, realCount).every((l) => l.category === 'real'), 'alle echten Shows stehen vorn');
-  assert.ok(ordered.slice(realCount).every((l) => l.category !== 'real'), 'alle übrigen stehen danach');
-  const cmp = (a, b) => a.label.localeCompare(b.label, 'de', { sensitivity: 'base' });
-  for (let i = 2; i < realCount; i++) assert.ok(cmp(ordered[i - 1], ordered[i]) <= 0, `Echte Shows A–Z: ${ordered[i - 1].label} <= ${ordered[i].label}`);
-  for (let i = realCount + 1; i < ordered.length; i++) assert.ok(cmp(ordered[i - 1], ordered[i]) <= 0, `Beispiele A–Z: ${ordered[i - 1].label} <= ${ordered[i].label}`);
-  assert.equal(ordered.length, data.logos.length);
-  assert.deepEqual(new Set(ordered.map((l) => l.id)), new Set(data.logos.map((l) => l.id)));
-  assert.deepEqual(orderShowcase(data.logos).map((l) => l.id), ordered.map((l) => l.id));
-  for (const f of SHOWCASE_FILTERS) assert.ok(ordered.some((l) => inFilter(l, f)), `Filter ${f} leer`);
-  assert.equal(filterShowcase(ordered, 'all').length, data.logos.length);
-  assert.equal(filterShowcase(ordered, 'real').length, 33);
-  assert.equal(filterShowcase(ordered, 'city').length, 6);
-  const cities = filterShowcase(ordered, 'city');
-  for (let i = 1; i < cities.length; i++) assert.ok(cmp(cities[i - 1], cities[i]) <= 0, `Städte & Länder A–Z: ${cities[i - 1].label} <= ${cities[i].label}`);
-  for (const l of ordered) assert.ok(['real', 'city'].some((f) => inFilter(l, f)), `${l.id} in keinem Filter`);
-  const nieheim = ordered.find((l) => l.id === 'nieheim');
-  assert.ok(inFilter(nieheim, 'real') && inFilter(nieheim, 'city'), 'nieheim: Echte Show und Stadt');
-  for (const freeSym of ['bayern', 'franken', 'hamburg', 'hessen']) {
-    const entry = ordered.find((l) => l.id === freeSym);
-    assert.ok(entry && entry.category === 'city' && !inFilter(entry, 'real') && inFilter(entry, 'city'), `${freeSym}: unten bei Städte & Länder`);
+test('Durchlauf: die zehn ausgewählten Logos, dann alle Städte und Länder, ohne eine zweite Datei zu laden', async () => {
+  const calls = [];
+  const ordered = await loadShowcase(async (url) => {
+    calls.push(url);
+    return { ok: true, json: async () => data };
+  });
+  assert.deepEqual(calls, [SHOWCASE_URL]);
+  const logos = ['fckoeln', 'amazon', 'bmw', 'eon', 'edeka', 'fckafd', 'nfl', 'puma', 'sparkasse', 'spotify'];
+  const cities = ['bayern', 'eisenhuettenstadt', 'franken', 'hessen', 'hamburg', 'nieheim'];
+  const ids = list => list.map(l => l.id);
+  assert.deepEqual(ids(ordered), [...logos, ...cities]);
+  assert.deepEqual(ids(orderShowcase([...data.logos].reverse())), ids(ordered));
+  assert.deepEqual(filterShowcase(ordered, 'all'), ordered);
+  assert.deepEqual(ids(filterShowcase(ordered, 'city')), cities);
+  assert.deepEqual(new Set(ids(filterShowcase(ordered, 'real'))), new Set([...logos, 'eisenhuettenstadt', 'nieheim']));
+  for (const f of SHOWCASE_FILTERS) assert.ok(ordered.some(l => inFilter(l, f)), f);
+  for (const l of ordered) {
+    assert.equal(badgeKind(l), ['bayern','franken','hamburg','hessen'].includes(l.id) ? 'city' : 'real', l.id);
   }
-  for (const realBrand of ['bosch', 'dkb', 'eon', 'puma', 'sparkasse', 'spotify', 'volkswagen', 'duisburg', 'ruhrort', 'amazon', 'fckoeln', 'joynext']) {
-    assert.equal(ordered.find((l) => l.id === realBrand)?.category, 'real', `${realBrand}: Echte Show`);
-    assert.equal(badgeKind(ordered.find((l) => l.id === realBrand)), 'real', `${realBrand}: Badge Echte Show`);
-  }
-  assert.equal(badgeKind(ordered.find((l) => l.id === 'flyingstars')), 'real');
-  assert.equal(badgeKind(ordered.find((l) => l.id === 'hamburg')), 'city');
+});
+
+test('Immer dabei: lokalisierter Textlink zum Upgrade-Abschnitt', () => {
+  const read = path => fs.readFileSync(new URL('../components/'+path, import.meta.url), 'utf8');
+  assert.match(read('configurator/ShowConfigurator.astro'), /class="cfg-always-list"[^]*?<a class="link[^"]*" href="#zusaetze">\{t\('preise.upgradeShow'\)\}/);
+  assert.match(read('pricing/Extras.astro'), /<section[^>]*id="zusaetze"/);
+  for (const lang of ['de','en','nl']) assert.notEqual(createTranslator(lang)('preise.upgradeShow'), 'preise.upgradeShow');
 });
 
 // Die 250 Leuchtpunkte stammen aus der FlyingStars-Abbildung „Stadtwappen Drohnenshow“,
@@ -97,16 +91,20 @@ test('Eisenhüttenstadt: Stadtwappen aus der Jubiläumsshow mit 250 Drohnen und 
   }
 });
 
-test('Entwürfe: separate Datei bleibt ohne ?entwurf außen vor, ?entwurf=<id> lädt nur dieses Motiv, ?entwurf=alle lädt alle 12', async () => {
+test('Direktlinks: einzelne frühere Logos und Entwürfe bleiben erreichbar, alle Vorschauen nur mit ?entwurf=alle', async () => {
   const draftFile = new URL('../../public/media/logo-modus/showcase-entwuerfe.json', import.meta.url);
   const draftData = JSON.parse(fs.readFileSync(draftFile, 'utf8'));
-  assert.equal(draftData.logos.length, 12);
+  assert.equal(draftData.logos.length, 33);
   const fakeFetch = async (url) => ({ ok: true, json: async () => (url === DRAFTS_URL ? draftData : data) });
   const onlyFfm = await loadShowcase(fakeFetch, 'frankfurt');
   assert.equal(onlyFfm.length, data.logos.length + 1);
   assert.ok(onlyFfm.some((l) => l.id === 'frankfurt') && !onlyFfm.some((l) => l.id === 'kiel'));
+  const old = await loadShowcase(fakeFetch,'flyingstars');
+  assert.ok(old.some(l=>l.id==='flyingstars'));
+  assert.equal(old.length,data.logos.length+1);
   const withAll = await loadShowcase(fakeFetch, 'alle');
-  assert.equal(withAll.length, data.logos.length + 12);
+  assert.equal(withAll.length, 49);
+  assert.equal(new Set(withAll.map(l=>l.id)).size, 49);
 });
 
 test('decodeLogo: Bildkoordinaten (y nach unten) werden Himmelskoordinaten (y nach oben), Farben aus der Palette', () => {

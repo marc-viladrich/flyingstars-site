@@ -3,9 +3,9 @@ const t=createTranslator('de');
 const occasion='Unternehmen';
 import { test, expect } from '@playwright/test';
 import { mockTurnstile } from './helpers/turnstile';
-import { fromPrice, discountsFor } from '../src/content/price-model.mjs';
+import { fromPrice, showQuote } from '../src/content/price-model.mjs';
 import { percent } from '../src/content/offer-core.mjs';
-import { startingPrice } from '../src/lib/price.mjs';
+import { startingPrice, money } from '../src/lib/price.mjs';
 import { answerStep1Top } from './helpers/step1';
 const from=(n:number)=>startingPrice(fromPrice(n),'de');
 const drones=t('contactform.dronesQuestion');
@@ -248,7 +248,7 @@ test('Optionale Angaben stehen hinter kleinen Knöpfen, vorbelegte Felder sind o
 });
 
 test('Datum: mit Maus der eigene Kalender, per Tastatur bedienbar, vergangene Tage nicht wählbar', async ({page, isMobile}) => {
-  test.skip(isMobile, 'Touch-Geräte behalten den nativen Picker');
+  test.skip(isMobile, 'Tastaturablauf am Desktop');
   await page.goto('/kontakt/');
   await page.getByLabel(t('contactform.whereWillItTakePlace')).click();
   const opener = page.getByRole('button', { name: t('contactform.openCalendar') });
@@ -276,7 +276,8 @@ test('Datum: mit Maus der eigene Kalender, per Tastatur bedienbar, vergangene Ta
 
 test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten gehen 10 Drohnen, das Datum zeigt seinen Rabatt', async ({page}) => {
   await page.goto('/kontakt/');
-  await answerStep1Top(page); // Runde 6: Drohnenzahl und Extras öffnen sich nach Anlass, Ort und Datum (Tag ohne Rabatt)
+  await page.clock.setFixedTime(new Date('2027-01-11T12:00:00'));
+  await answerStep1Top(page,{date:'open'});
   const form = page.locator('#inquiry-form');
   const field = form.getByLabel(drones), price = form.locator('[data-drones-price]');
   await expect(field).toBeVisible();
@@ -299,19 +300,17 @@ test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten 
   await field.press('PageUp');
   await expect(field).toHaveValue('410');
   await expect(price).toHaveText(from(410));
-  // Rabatt zum Datum: dieselbe Regel wie die Preisseite (discountsFor), Hinweis am Datumsfeld
   const discount = form.locator('[data-date-discount]');
-  await expect(discount).toHaveText('');
-  const names = {early:t('contactform.discountEarly'), winter:t('contactform.discountWinter'), weekday:t('contactform.discountWeekday')};
-  for (const iso of ['2028-01-12', '2028-06-14', '2028-08-12']) {
-   await form.getByLabel(t('contactform.whenShouldItFly')).fill(iso);
-   const {discounts,total} = discountsFor(iso);
-   expect(total, iso).toBeGreaterThan(0);
-   await expect(discount).toHaveText(t('contactform.dateDiscount', {percent: percent(total,'de'), list: discounts.map((d: {id: keyof typeof names}) => names[d.id]).join(', ')}));
+  await form.locator('[data-date-open]').uncheck();
+  for (const iso of ['2027-07-10','2027-07-11','2028-01-12']) {
+    await form.getByLabel(t('contactform.whenShouldItFly')).fill(iso);
+    const q = showQuote(410,'freie-hand',iso,new Date('2027-01-11T12:00:00'));
+    await expect(price).toHaveText(money(q.amount,'de'));
+    await expect(discount).toHaveText(t(q.discount ? 'contactform.dateDiscount' : 'contactform.earlyHint',{percent:percent(10,'de')}));
   }
-  // ohne festes Datum kein Rabatt-Hinweis
-  await form.getByText(t('contactform.notDecidedYet')).click();
-  await expect(discount).toHaveText('');
+  await form.locator('[data-date-open]').check();
+  await expect(discount).toHaveText(t('contactform.earlyHint',{percent:percent(10,'de')}));
+  await expect(price).toHaveText(from(410));
 });
 
 // Runde 3 (13.12.2026): Feedbackschleife als Zähler (+1 … +4, dann wieder aus), × setzt zurück, je Schleife 450 €

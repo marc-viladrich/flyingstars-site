@@ -8,6 +8,8 @@ import { INQUIRY_ID, inquiryTarget, interceptInquiryLinks } from './inquiry-anch
 import { cardLinks } from './card-link';
 import { focusIntoView } from './focus-into-view';
 import { focusModality } from './focus-modality';
+import { dismissMenu, navigationDrops } from './nav-menus';
+import './details-disclosure';
 // Shared FlyingStars presentation; source: customer Vercel prototype.
 (() => {
   "use strict";
@@ -45,7 +47,11 @@ import { focusModality } from './focus-modality';
   // auf allen Seiten und bei jeder Fenstergröße, nicht mehr nur schmal. Sie bleibt stehen, solange jemand mit ihr arbeitet:
   // Zeiger über der Kopfzeile, Fokus darin (Tastatur holt sie zurück), offenes Untermenü oder offene Sprachliste.
   // Die Klasse liegt am <html>, damit klebende Elemente (Konfigurator-Bühne, Blog-Szene) den frei werdenden Platz nutzen.
-  const busy = () => !!nav && (nav.matches(":hover") || nav.contains(document.activeElement) || !!nav.querySelector(".nav-drop.is-open"));
+  const busy = () => !!nav && (
+    (root.dataset.pointerType !== 'touch' && nav.matches(':hover')) ||
+    (root.dataset.input !== 'pointer' && nav.contains(document.activeElement)) ||
+    !!nav.querySelector('[aria-expanded="true"]')
+  );
   // Runde 13 (Marc, 21.11.2026: „funktioniert sehr unregelmäßig“; Codex-Analyse): Es zählt nur Scrollen aus eigener Eingabe
   // (Wischen, Mausrad, Scrolltasten), Sprünge zu Ankern und weiches Scrollen per Skript lassen die Kopfzeile stehen. Früher
   // galt dafür ein festes 900-ms-Fenster ab der letzten Eingabe und eine Obergrenze von 0,8 Bildschirmhöhen je Schritt.
@@ -77,50 +83,29 @@ import { focusModality } from './focus-modality';
   });
   // Tastatur: wer per Tab in die Kopfzeile springt, holt sie zurück
   nav?.addEventListener("focusin", () => root.classList.remove("nav-away"));
+  const resetDrops = navigationDrops(document);
   const menu = document.getElementById("mobile-menu");
   const opener = document.querySelector("[data-menu-open]");
   if (menu && opener) {
     opener.addEventListener("click", () => {
       if (nav) menu.style.setProperty("--menu-top", getComputedStyle(nav).paddingTop); // Kopfzeile des Menüs = aktuelle Kopfzeile der Seite
+      menu.classList.remove('is-closing');
       menu.showModal(); menu.focus(); /* der Dialog selbst, nicht das Logo (Runde 8) */ opener.setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; });
-    menu.querySelector("[data-menu-close]").addEventListener("click", () => menu.close());
+    menu.querySelector("[data-menu-close]").addEventListener("click", () => dismissMenu(menu));
+    menu.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      dismissMenu(menu);
+    });
+    // Bei Navigation sofort freigeben, damit auch Ankersprünge auf der Seite den Fokus übernehmen können.
     menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => menu.close()));
-    menu.addEventListener("close", () => { document.body.style.overflow = ""; opener.setAttribute("aria-expanded", "false"); menu.querySelectorAll("details[open]").forEach((d) => { d.open = false; }); opener.focus(); });
-  }
-  // Untermenüs der Kopfzeile (Anlässe, Über uns): Übersichtslink + Schalter (Disclosure). Die Maus öffnet beim Zeigen
-  // (global.css), Tipp und Tastatur über den Schalter. aria-expanded und inert folgen dem sichtbaren Zustand; Esc schließt
-  // und gibt den Fokus an den Schalter zurück, ein Tipp daneben oder Fokus außerhalb schließt. .is-dismissed hält eine per
-  // Zeigen offene Liste zu, bis die Maus sie verlässt (auf Touch bleibt :hover nach dem Tipp kleben).
-  const drops = [...document.querySelectorAll<HTMLElement>(".nav .nav-drop")].map((drop) => ({
-    drop, toggle: drop.querySelector<HTMLButtonElement>(".nav-drop-toggle"), list: drop.querySelector<HTMLElement>(":scope > ul"), hover: false,
-  })).filter((d) => d.toggle && d.list);
-  if (drops.length) {
-    const visible = (d) => d.drop.classList.contains("is-open") || (d.hover && !d.drop.classList.contains("is-dismissed"));
-    const sync = (d) => { const open = visible(d); d.toggle.setAttribute("aria-expanded", String(open)); d.list.inert = !open; };
-    const close = (d, dismiss = false) => { d.drop.classList.remove("is-open"); d.drop.classList.toggle("is-dismissed", dismiss); sync(d); };
-    drops.forEach((d) => {
-      d.drop.classList.add("is-ready"); sync(d);
-      d.toggle.addEventListener("click", () => {
-        if (visible(d)) { close(d, true); return; }
-        drops.forEach((other) => other !== d && close(other));
-        d.drop.classList.remove("is-dismissed"); d.drop.classList.add("is-open"); sync(d);
-      });
-      d.drop.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { d.hover = true; sync(d); } });
-      d.drop.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; d.hover = false; d.drop.classList.remove("is-dismissed"); sync(d); });
-      d.drop.addEventListener("focusout", (e) => { if (e.relatedTarget && !d.drop.contains(e.relatedTarget)) close(d); });
+    menu.addEventListener("close", () => {
+      if (menu.open) return;
+      document.body.style.overflow = "";
+      opener.setAttribute("aria-expanded", "false");
+      resetDrops();
+      menu.querySelectorAll("details[open]").forEach((d) => { d.open = false; });
+      if (document.activeElement === document.body) opener.focus({preventScroll:true});
     });
-    document.addEventListener("pointerdown", (e) => drops.forEach((d) => { if (!d.drop.contains(e.target)) close(d); }));
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      drops.forEach((d) => {
-        if (!visible(d)) return;
-        const inside = d.drop.contains(document.activeElement);
-        close(d, true);
-        if (inside) d.toggle.focus();
-      });
-    });
-    // Zurück aus dem Verlauf (bfcache): kein offen gebliebenes Untermenü
-    addEventListener("pageshow", () => drops.forEach((d) => { d.hover = false; close(d); }));
   }
   // Team auf dem Handy als wischbare Reihe (global.css, --compact): dann per Tastatur erreichbar, sonst kein leerer Tab-Halt
   const crewRow = matchMedia("(max-width: 40em)");

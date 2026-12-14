@@ -4,21 +4,21 @@ tags: [preise-moritz]
 order: 10
 draft: false
 translationContractVersion: 2
-translationSourceHash: 61fcf3d2b8cd0396a963d91f51cd8f7820baa02c63b4c303a3dce6f970fe38bc
+translationSourceHash: f6f9273d2a2f5a63063a671f98f5138e1d24383410fb9dba4b26b559da3dba5c
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 61fcf3d2b8cd0396a963d91f51cd8f7820baa02c63b4c303a3dce6f970fe38bc
+  sourceFingerprint: f6f9273d2a2f5a63063a671f98f5138e1d24383410fb9dba4b26b559da3dba5c
   fields:
     - address: /body
-      sourceFingerprint: df816ea21482bb969e1d454b19907f63d87687c65d52374fd70f68e56fe05695
-      targetFingerprint: b1477f8827c65a3d44e03be4b6a7631db3e020da7a782d3e51d9f9f2e5c6ae2e
-      status: adopted-existing
+      sourceFingerprint: ff2eba1cdda752f6f59ca9c7e93f9929043fd379f52194b6ca6f61612666a1bf
+      targetFingerprint: 6f8b767a35332a9f7a1c6e87a8ec4d22f02fe96a3079a6022cf7efa7b5cdac0f
+      status: reviewed
     - address: /question
       sourceFingerprint: 5bce71e043c3e44ff918bf36e52d19f3a1e68d15bdfb9687cc67e1a5c079e065
       targetFingerprint: bc6fbab73ad9537295fe9fbbc8b6d4a0e0cb36281f218283d7f625efbf183dbe
       status: adopted-existing
 ---
 
-Drone choreographies are usually a little more expensive than classic fireworks. While fireworks for events start at around 5,000 euros (excluding VAT), a show with 100 drones costs {{price.base}} (excluding VAT), with discounts from {{price.from}}. In return, the effect is stronger: most people are seeing the dancing light flyers for the first time – an experience you won't forget in a hurry.
+Drone shows usually cost a little more than traditional fireworks. Event fireworks start at around €5,000 excluding VAT. Shows with 100 drones start at {{price.base}} excluding VAT and travel. For many guests it’s their first time seeing the illuminated formations in the sky.

@@ -312,8 +312,9 @@
    Paketkarte heraus die Farbe dieses Pakets (--pkg) */
 .cfg-range-fill { --track: linear-gradient(90deg, var(--text) 0 var(--fill, 0%), transparent var(--fill, 0%)); }
 .cfg { --pkg: var(--accent); }
-/* Immer dabei: ruhige Liste mit Icons, zwei Spalten; kein Bedienelement */
+/* Immer dabei: ruhige Liste mit Icons und ein Textlink zu den Upgrades */
 .cfg-always { gap: var(--space-2-5); }
+.cfg-upgrade { font-size: var(--text-sm); }
 .cfg-always-h { margin: 0; font-size: var(--text-control); color: var(--text); }
 .cfg-always-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: var(--space-2) var(--space-4); font-size: var(--text-sm); line-height: 1.3; color: var(--muted); } /* zwei Spalten nur, wo „Haftpflichtversicherung“ ungetrennt passt */
 .cfg-always-list li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }

@@ -909,15 +909,10 @@
     "en": "By submitting, you agree that we may use your details to handle your enquiry. Read more in our",
     "nl": "We gebruiken jullie gegevens om de aanvraag te behandelen. Lees meer in onze"
   },
-  "contactform.calDiscount": {
-    "de": "−{percent} Rabatt ({list})",
-    "en": "−{percent} discount ({list})",
-    "nl": "−{percent} korting ({list})"
-  },
   "contactform.calLegend": {
-    "de": "Rabatt",
-    "en": "Discount",
-    "nl": "Korting"
+    "de": "Preis netto",
+    "en": "Net price",
+    "nl": "Nettoprijs"
   },
   "contactform.chooseDate": {
     "de": "Datum wählen",
@@ -930,29 +925,14 @@
     "nl": "Bedrijf of organisatie"
   },
   "contactform.dateDiscount": {
-    "de": "Für dieses Datum gibt es {percent} Rabatt ({list}).",
-    "en": "This date comes with a {percent} discount ({list}).",
-    "nl": "Voor deze datum krijgen jullie {percent} korting ({list})."
+    "de": "{percent} Frühbuchungsrabatt sind eingerechnet.",
+    "en": "Includes your {percent} early booking discount.",
+    "nl": "Inclusief {percent} vroegboekkorting."
   },
   "contactform.dateInPast": {
     "de": "Dieses Datum liegt in der Vergangenheit.",
     "en": "This date is in the past.",
     "nl": "Deze datum ligt in het verleden."
-  },
-  "contactform.discountEarly": {
-    "de": "Frühbucher",
-    "en": "early booking",
-    "nl": "vroegboeking"
-  },
-  "contactform.discountWeekday": {
-    "de": "unter der Woche",
-    "en": "midweek",
-    "nl": "doordeweeks"
-  },
-  "contactform.discountWinter": {
-    "de": "Winter",
-    "en": "winter",
-    "nl": "winter"
   },
   "contactform.dronesLargeShow": {
     "de": "Großshow mit {n} Drohnen – wir planen das individuell mit euch.",
@@ -1060,9 +1040,9 @@
     "nl": "Vorige maand"
   },
   "contactform.priceBadge": {
-    "de": "−{percent} Rabatt",
-    "en": "−{percent} discount",
-    "nl": "−{percent} korting"
+    "de": "−{percent} Frühbucher",
+    "en": "−{percent} Early booking",
+    "nl": "−{percent} Vroegboekkorting"
   },
   "contactform.priceNoteOne": {
     "de": "{note} & {a}",
@@ -2265,9 +2245,9 @@
     "nl": "Show met logo aanvragen"
   },
   "logoShowcase.divider.examples": {
-    "de": "Beispiele · Städte & Länder",
-    "en": "Examples · cities & states",
-    "nl": "Voorbeelden · steden & deelstaten"
+    "de": "Städte & Länder",
+    "en": "Cities & states",
+    "nl": "Steden & deelstaten"
   },
   "logoShowcase.divider.real": {
     "de": "Aus unseren Shows",
@@ -3289,6 +3269,11 @@
     "en": "The chocolates rise and form a heart",
     "nl": "De bonbons stijgen op en vormen een hart"
   },
+  "preise.upgradeShow": {
+    "de": "Show upgraden",
+    "en": "Upgrade your show",
+    "nl": "Upgrade jullie show"
+  },
   "preise.alwaysIncluded": {
     "de": "Immer dabei",
     "en": "Always included",
@@ -3414,130 +3399,25 @@
     "en": "Build your drone show with us, clarify the price or reserve one of the free dates in 2027 or 2028. We reply within 48 hours.",
     "nl": "Bouw met ons jullie droneshow, bespreek de prijs of reserveer een van de vrije data in 2027 of 2028. We antwoorden binnen 48 uur."
   },
-  "preise.discount.early": {
-    "de": "Frühbucher: Buchung mindestens {months} Monate vor der Show",
-    "en": "Early booking: book at least {months} months before the show",
-    "nl": "Vroegboeken: minstens {months} maanden voor de show boeken"
-  },
-  "preise.discount.pick": {
-    "de": "Trifft etwas davon zu? Einfach antippen.",
-    "en": "Does any of this apply? Just tap it.",
-    "nl": "Is iets hiervan van toepassing? Tik het gewoon aan."
-  },
-  "preise.discount.toggle.early": {
-    "de": "*Über {months} Monate* Vorlauf",
-    "en": "*{months}+ months* ahead",
-    "nl": "*Meer dan {months} maanden* vooruit"
-  },
-  "preise.discount.toggle.weekday": {
-    "de": "*Unter der Woche*",
-    "en": "*Midweek*",
-    "nl": "*Doordeweeks*"
-  },
-  "preise.discount.toggle.winter": {
-    "de": "*Winter*",
-    "en": "*Winter*",
-    "nl": "*Winter*"
-  },
-  "preise.discount.toggle.winterHint": {
-    "de": "(außer Silvester)",
-    "en": "(excl. NYE)",
-    "nl": "(excl. oudjaar)"
-  },
-  "preise.discountsHeadline": {
-    "de": "Wann soll die Show sein?",
-    "en": "When should the show be?",
-    "nl": "Wanneer moet de show zijn?"
-  },
   "preise.drones": {
     "de": "{n} Drohnen",
     "en": "{n} drones",
     "nl": "{n} drones"
-  },
-  "preise.examples.activeSelection": {
-    "de": "Eure Auswahl",
-    "en": "Your selection",
-    "nl": "Jullie keuze"
-  },
-  "preise.examples.discountActive": {
-    "de": "Aktiver Rabatt: −{percent}",
-    "en": "Active discount: −{percent}",
-    "nl": "Actieve korting: −{percent}"
-  },
-  "preise.examples.discountCapped": {
-    "de": "−{percent} Maximalrabatt",
-    "en": "−{percent} Maximum discount",
-    "nl": "−{percent} Maximale korting"
-  },
-  "preise.examples.discountCappedLabel": {
-    "de": "Maximalrabatt",
-    "en": "Maximum discount",
-    "nl": "Maximale korting"
-  },
-  "preise.examples.discountNone": {
-    "de": "Listenpreis ohne Rabatt",
-    "en": "List price without discount",
-    "nl": "Lijstprijs zonder korting"
-  },
-  "preise.examples.enquireSelection": {
-    "de": "Mit dieser Auswahl anfragen",
-    "en": "Enquire with this selection",
-    "nl": "Aanvragen met deze keuze"
-  },
-  "preise.examples.from": {
-    "de": "Ab-Preis",
-    "en": "From",
-    "nl": "Vanaf"
-  },
-  "preise.examples.list": {
-    "de": "Listenpreis",
-    "en": "List price",
-    "nl": "Catalogusprijs"
-  },
-  "preise.examples.note": {
-    "de": "Alle Preise netto zzgl. Anfahrt & Logistik.",
-    "en": "All prices excluding VAT, plus travel & logistics.",
-    "nl": "Alle prijzen excl. btw, plus reiskosten & logistiek."
-  },
-  "preise.examples.table": {
-    "de": "Beispielpreise nach Drohnenzahl",
-    "en": "Example prices by number of drones",
-    "nl": "Voorbeeldprijzen per aantal drones"
   },
   "preise.examples.tier": {
     "de": "Design-Mitsprache",
     "en": "Design involvement",
     "nl": "Ontwerpinspraak"
   },
-  "preise.examples.withDiscount": {
-    "de": "Wählt eure Design-Mitsprache und den Zeitraum – die Preise rechnen sich live neu.",
-    "en": "Choose your design involvement and timing – prices update live.",
-    "nl": "Kies jullie ontwerpinspraak en periode – de prijzen worden direct herberekend."
-  },
   "preise.examplesHeadline": {
     "de": "Was kostet *eure Show*?",
     "en": "What does *your show* cost?",
     "nl": "Wat kost *jullie show*?"
   },
-  "preise.examplesKicker": {
-    "de": "Beispielhafte Preise",
-    "en": "Example prices",
-    "nl": "Voorbeeldprijzen"
-  },
-  "preise.examplesText": {
-    "de": "Groß der Ab-Preis mit dem höchsten Rabatt von {percent}, klein der Listenpreis vor Rabatten.",
-    "en": "In large type the from-price with the maximum discount of {percent}, in small type the list price before discounts.",
-    "nl": "Groot de vanafprijs met de hoogste korting van {percent}, klein de catalogusprijs vóór kortingen."
-  },
   "preise.factDiscount": {
-    "de": "Rabatt nach Datum und Vorlauf",
-    "en": "discount for date and lead time",
-    "nl": "korting voor datum en voorbereidingstijd"
-  },
-  "preise.factDiscountValue": {
-    "de": "bis {percent}",
-    "en": "up to {percent}",
-    "nl": "tot {percent}"
+    "de": "Frühbuchungsrabatt",
+    "en": "Early booking discount",
+    "nl": "Vroegboekkorting"
   },
   "preise.factDrones": {
     "de": "Drohnen",
@@ -3585,24 +3465,24 @@
     "nl": "Basispakket · excl. btw, plus reiskosten"
   },
   "preise.formula.base.text": {
-    "de": "Immer dabei: 100 Drohnen, Genehmigung, Show-Logistik, Team vor Ort, Sicherheitskonzept, Haftpflicht und Design „Freie Hand“.",
-    "en": "Always included: 100 drones, permits, show logistics, on-site team, safety concept, liability insurance and “Free hand” design.",
-    "nl": "Altijd inbegrepen: 100 drones, vergunningen, showlogistiek, team op locatie, veiligheidsplan, aansprakelijkheidsverzekering en ontwerp ‘Vrije hand’."
+    "de": "Im Paket enthalten sind {n} Drohnen, Design von uns, Show-Logistik, Genehmigung, Sicherheitskonzept, Haftpflicht und Musik.",
+    "en": "The package includes {n} drones, our design, show logistics, permits, safety planning, liability insurance and music.",
+    "nl": "Het pakket omvat {n} drones, ons ontwerp, de showlogistiek, vergunningen, een veiligheidsplan, aansprakelijkheidsverzekering en muziek."
   },
   "preise.formula.discount.label": {
-    "de": "Rabatt nach Datum und Vorlauf",
-    "en": "Discount for date and lead time",
-    "nl": "Korting voor datum en voorbereidingstijd"
+    "de": "Preis nach Datum und Vorlauf",
+    "en": "Date and booking time",
+    "nl": "Datum en boekingstermijn"
   },
   "preise.formula.discount.text": {
-    "de": "Für Frühbucher und Shows im Winter (außer Silvester) oder unter der Woche.",
-    "en": "For early bookings and shows in winter (excl. NYE) or midweek.",
-    "nl": "Voor vroegboekers en shows in de winter (excl. oudjaar) of doordeweeks."
+    "de": "Shows in der Hochsaison sind teurer, außerhalb günstiger. Bucht ihr mindestens {months} Monate im Voraus, erhaltet ihr {percent} Rabatt.",
+    "en": "Shows cost more in peak season and less outside it. Book at least {months} months in advance for a {percent} discount.",
+    "nl": "In het hoogseizoen zijn shows duurder, daarbuiten voordeliger. Boek minstens {months} maanden van tevoren en ontvang {percent} korting."
   },
   "preise.formula.discount.value": {
-    "de": "bis −{percent}",
-    "en": "up to −{percent}",
-    "nl": "tot −{percent}"
+    "de": "{percent} Rabatt",
+    "en": "{percent} off",
+    "nl": "{percent} korting"
   },
   "preise.formula.drone.label": {
     "de": "je weitere Drohne · netto",
@@ -3610,9 +3490,9 @@
     "nl": "per extra drone · excl. btw"
   },
   "preise.formula.drone.text": {
-    "de": "Bis {max} Drohnen, ohne Staffel. Mehr Drohnen heißt mehr Details, größere Motive und mehr Wow.",
-    "en": "Up to {max} drones, no tiers. More drones mean more detail, bigger motifs and more wow.",
-    "nl": "Tot {max} drones, zonder staffel. Meer drones betekent meer details, grotere motieven en meer wow."
+    "de": "Baut eure Formation auf bis zu {max} Drohnen aus. Mehr Lichtpunkte bedeuten mehr Details, größere Motive und 3D statt 2D.",
+    "en": "Expand your formation to as many as {max} drones. More points of light mean finer detail, larger shapes and 3D instead of 2D.",
+    "nl": "Breid jullie formatie uit tot wel {max} drones. Meer lichtpunten betekenen meer details, grotere figuren en 3D in plaats van 2D."
   },
   "preise.formula.tier.label": {
     "de": "Design-Mitsprache · netto",
@@ -3620,9 +3500,29 @@
     "nl": "Ontwerpinspraak · excl. btw"
   },
   "preise.formula.tier.text": {
-    "de": "Wie eng ihr mitgestalten wollt – von „Freie Hand“ (inklusive) bis „Bis ins Detail“.",
-    "en": "How closely you want to co-design – from “Free hand” (included) to “Every detail”.",
-    "nl": "Hoe nauw jullie willen meedenken – van ‘Vrije hand’ (inbegrepen) tot ‘Tot in detail’."
+    "de": "Lasst uns „Freie Hand“ bei der Entwicklung, schaut „Gemeinsam“ mit drauf oder seid „Bis ins Detail“ involviert. Ihr entscheidet!",
+    "en": "Give us a “Free Hand”, review the design “Together” or help shape “Every Detail”. You decide!",
+    "nl": "Geef ons de “Vrije hand”, kijk “Samen” met ons mee of denk “Tot in detail” mee. Jullie kiezen!"
+  },
+  "preise.formula.tier.value": {
+    "de": "{n} Pakete",
+    "en": "{n} packages",
+    "nl": "{n} pakketten"
+  },
+  "preise.formula.upgrades.label": {
+    "de": "Upgrades",
+    "en": "Upgrades",
+    "nl": "Upgrades"
+  },
+  "preise.formula.upgrades.text": {
+    "de": "Express-Planung in unter 14 Tagen, Veranstaltungen im Ausland oder professionelle Aufnahmen eures Flugs. Alles ist möglich.",
+    "en": "Express planning in under 14 days, events abroad or professional footage of your flight. All are possible.",
+    "nl": "Spoedplanning in minder dan 14 dagen, evenementen in het buitenland of professionele opnames van jullie vlucht. Alles is mogelijk."
+  },
+  "preise.formula.upgrades.value": {
+    "de": "Individuell",
+    "en": "Tailored",
+    "nl": "Op maat"
   },
   "preise.formulaHeadline": {
     "de": "Ein Basis-Paket, ein Preis je *Drohne* und eure Design-Stufe",
@@ -3633,6 +3533,11 @@
     "de": "So setzt sich der Preis zusammen",
     "en": "How the price is made up",
     "nl": "Zo is de prijs opgebouwd"
+  },
+  "preise.formulaText": {
+    "de": "Die Basis ist eine Drohnenshow im Komplettpaket zum Festpreis. Über Upgrades in Spektakel und Mitsprache personalisiert ihr sie.",
+    "en": "Start with a complete drone show at a fixed price. Make it yours by choosing the scale of the spectacle and how much you shape the design.",
+    "nl": "De basis is een complete droneshow voor een vaste prijs. Jullie bepalen zelf de omvang van het spektakel en hoeveel jullie meedenken over het ontwerp."
   },
   "preise.heroCta": {
     "de": "Baut eure Show",
@@ -3655,9 +3560,9 @@
     "nl": "Droneformatie boven de skyline van Düsseldorf met de Rheinturm"
   },
   "preise.heroText": {
-    "de": "Jede Show startet mit dem Basis-Paket: 100 Drohnen, Genehmigung, Show-Logistik, Team vor Ort und Design für {base} netto zzgl. Anfahrt. Mehr Drohnen und eure Design-Mitsprache bauen darauf auf. Transparent, ohne Überraschungen.",
-    "en": "Every show starts with the base package: 100 drones, permits, show logistics, on-site team and design for {base} excl. VAT plus travel. More drones and your level of design involvement build on top. Transparent, with no surprises.",
-    "nl": "Elke show start met het basispakket: 100 drones, vergunningen, showlogistiek, team op locatie en ontwerp voor {base} excl. btw plus reiskosten. Meer drones en jullie ontwerpinspraak bouwen daarop voort. Transparant, zonder verrassingen."
+    "de": "Unsere Outdoor-Drohnenshows gibt es ab {base} netto zuzüglich Anfahrt für 100 Drohnen im Komplettpaket. Mehr Drohnen, mehr Personalisierung, mehr Spektakel? Können wir. Im Konfigurator baut ihr eure Aufführung zusammen.",
+    "en": "Our outdoor drone shows start at {base} for a complete package with 100 drones, excluding VAT and travel. More drones, more personal touches, more spectacle? We can do that. Build your show in the configurator.",
+    "nl": "Onze droneshows in de buitenlucht beginnen bij {base} voor een compleet pakket met 100 drones, exclusief btw en reiskosten. Meer drones, meer maatwerk, meer spektakel? Dat kan. Stel je show samen in de configurator."
   },
   "preise.horizon.p1": {
     "de": "Kreativ-Workshop mit Storyboard plus Videovorschau",
@@ -3835,9 +3740,9 @@
     "nl": "Op deze momenten zien jullie de stand van zaken en geven jullie feedback voordat we verdergaan."
   },
   "preise.metaDescription": {
-    "de": "Drohnenshows ab {{price.from}} netto ✓ Preis je Drohne und Design-Stufe transparent ✓ bis {{price.maxDiscount}} Rabatt ☎︎ {{contact.phone.international}}",
-    "en": "Drone shows from {{price.from}} net ✓ Transparent price per drone and design level ✓ up to {{price.maxDiscount}} off ☎︎ {{contact.phone.international}}",
-    "nl": "Droneshows vanaf {{price.from}} netto ✓ Transparante prijs per drone en ontwerpniveau ✓ tot {{price.maxDiscount}} korting ☎︎ {{contact.phone.international}}"
+    "de": "Bau deine Traum-Drohnenshow selbst zusammen ✓ Transparente Kosten ✓ {{price.discount.early}} Rabatt sichern ☎︎ {{contact.phone.international}}",
+    "en": "Build your dream drone show ✓ Transparent pricing ✓ Save {{price.discount.early}} by booking early ☎︎ {{contact.phone.international}}",
+    "nl": "Stel je eigen droomshow samen ✓ Transparante kosten ✓ Boek vroeg en bespaar {{price.discount.early}} ☎︎ {{contact.phone.international}}"
   },
   "preise.metaTitle": {
     "de": "Wie viel kosten Drohnenshows? (Preise 2027)",
@@ -3900,14 +3805,14 @@
     "nl": "De prijs staat vooraf vast. Geen verrassingen."
   },
   "preise.promise2": {
-    "de": "Vergleichsangebot? Wir schauen es uns gerne an.",
-    "en": "Got a competing quote? We are happy to take a look.",
-    "nl": "Een vergelijkbare offerte? We kijken er graag naar."
+    "de": "Woanders günstiger gesehen? Wir gehen mit.",
+    "en": "Found a lower price elsewhere? We’ll match it.",
+    "nl": "Elders goedkoper gezien? Wij gaan mee met die prijs."
   },
   "preise.promise3": {
-    "de": "Bis zu *{max} Rabatt* – z. B. für Früh­bucher oder Shows unter der Woche.",
-    "en": "Up to *{max} off* – e.g. for early bookings or weekday shows.",
-    "nl": "Tot *{max} korting* – bijv. voor vroegboekers of doordeweekse shows."
+    "de": "*{percent} Rabatt*, wenn ihr mindestens sechs Monate im Voraus bucht.",
+    "en": "*{percent} off* when you book at least six months in advance.",
+    "nl": "*{percent} korting* als je minstens zes maanden van tevoren boekt."
   },
   "preise.promiseCta": {
     "de": "Angebot prüfen",
@@ -4145,19 +4050,19 @@
     "nl": "Kies een ontwerpniveau"
   },
   "preise.tiersHeadline": {
-    "de": "Wie eng wollt ihr *mitgestalten*?",
-    "en": "How closely do you want to *shape* it?",
+    "de": "Wie eng möchtet ihr *mitgestalten*?",
+    "en": "How involved would you like to be in the *design*?",
     "nl": "Hoe nauw willen jullie *meedenken*?"
   },
   "preise.tiersKicker": {
-    "de": "Design-Stufen",
-    "en": "Design levels",
-    "nl": "Ontwerpniveaus"
+    "de": "Design-Mitsprache",
+    "en": "Design involvement",
+    "nl": "Ontwerpinspraak"
   },
   "preise.tiersText": {
-    "de": "Jede Show ist individuell. Die Stufe entscheidet, wie viel Abstimmung wir einplanen.",
-    "en": "Every show is bespoke. The level decides how much coordination we plan in.",
-    "nl": "Elke show is maatwerk. Het niveau bepaalt hoeveel afstemming we inplannen."
+    "de": "Gebt möglichst viel an uns ab oder seid bei jedem Schritt live dabei. Ihr legt fest, wie hoch euer Aufwand ist.",
+    "en": "Leave as much as you like to us or join us at every step. You decide how much time to invest.",
+    "nl": "Laat zoveel mogelijk aan ons over of doe bij elke stap mee. Jullie bepalen zelf hoeveel tijd jullie erin steken."
   },
   "preise.up.behoerden": {
     "de": "Erweiterter Behördensupport",
@@ -7463,5 +7368,10 @@
     "de": "Video abspielen",
     "en": "Play video",
     "nl": "Video afspelen"
+  },
+  "contactform.earlyHint": {
+    "de": "Bucht ihr mindestens sechs Monate im Voraus, erhaltet ihr {percent} Frühbuchungsrabatt.",
+    "en": "Book at least six months ahead for a {percent} early booking discount.",
+    "nl": "Boek minstens zes maanden van tevoren voor {percent} vroegboekkorting."
   }
 }

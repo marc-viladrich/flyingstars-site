@@ -5,19 +5,6 @@ import Base from '../layouts/Base.astro';
 import {startingPrice} from '../lib/price.mjs';
 import { forPath } from '../i18n/server';
 const { t, locale } = forPath(Astro.url.pathname);
-// Preismodell 2027 (12.12.2026, Flos Preisentwurf; Marcs Rückmeldung vom selben Tag): unter dem Konfigurator und dem
-// Preisversprechen steht EINE Preis-Section „Was kostet eure Show?“ (PriceExamples): die Formel als Gleichung, darunter die
-// Preistabelle mit Design-Mitsprache und „Wann soll die Show sein?“ zum Anklicken. Die Karten der Design-Stufen samt
-// Feedbackschleifen-Tabelle (DesignTiers) sind entfallen; die Anker #preis, #pakete und #beispielpreise landen alle in der
-// neuen Section. Alle Zahlen aus src/content/price-model.json.
-// Vorher: Preisseite nach Moritz' Preistext (17.11.2026, mit Marc abgestimmt): Abschnittsfolge, Überschriften und Wortlaut von
-// Moritz, durchgehend in Ihr-Form; das Layout je Abschnitt aus den Bestandskomponenten (docs/DESIGN.md, „Neue Texte in
-// bestehende Komponenten“). Der Konfigurator ist der Hauptabschnitt direkt nach dem Kopf, ohne Paketwahl. Die drei Pakete
-// sind feste Beispiele mit Festpreis: anfragen (Formular unten, Paket vorbelegt) oder anpassen (Konfigurator startet mit
-// dem Paket, nach der ersten Änderung „Eure Show“). Flächen wechseln ab dem Konfigurator: Preisversprechen hell,
-// Pakete auf Grund, Leistungen hell, Upgrades auf Grund, Anfrage hell, FAQ auf Grund. Texte unter preise.* im UI-Wörterbuch.
-// Entfallen gegenüber der Fassung vom 31.10.: Leistungsvergleich (Tabelle mit Aufpreisen je Paket, passt nicht mehr zu
-// festen Paketen) und der Abschluss „Noch unsicher, welches Paket?“ (das Formular steht jetzt auf der Seite).
 import Faq from '../components/sections/Faq.astro';
 import ContactForm from '../components/sections/ContactForm.astro';
 import SectionHead from '../components/SectionHead.astro';
@@ -33,7 +20,7 @@ import { percent } from '../content/offer-core.mjs';
 import { money } from '../lib/price.mjs';
 // geschütztes Leerzeichen: „10 %“ bricht nie zwischen Zahl und Prozentzeichen um (Preisversprechen in drei Spalten)
 const pct = (n: number) => percent(n, locale).replace(' ', '\u00a0');
-const { max } = PRICE_MODEL.discounts;
+const { percent: early } = PRICE_MODEL.discounts.early;
 const startFrom = startingPrice(fromPrice(PRICE_MODEL.base.drones), locale);
 const d = durationValues();
 const included = [
@@ -45,16 +32,16 @@ const included = [
   ['crew', 'users', t('preise.inc.crew'), t('preise.incItem.crew')],
   ['flight', 'timer', t('preise.incItem.flightTitle'), t('preise.incItem.flight', d)],
 ].map(([, icon, title, text]) => ({ icon, title, text }));
-// Eckdaten im Kopf: Ab-Preis für 100 Drohnen, Preis je weitere Drohne, Rabatt zusammen höchstens (Preismodell 2027)
+// Eckdaten im Kopf: Ab-Preis für 100 Drohnen, Preis je weitere Drohne, Frühbucherrabatt (Preismodell 2027)
 const facts = [
   { value: startFrom, label: t('preise.factFrom') },
   { value: `+${money(PRICE_MODEL.perDrone, locale)}`, label: t('preise.factPerDrone') },
-  { value: t('preise.factDiscountValue', { percent: pct(max) }), label: t('preise.factDiscount') },
+  { value: pct(early), label: t('preise.factDiscount') },
 ];
 // Einleitung bleibt bei drei Zeilen (1280 px): Preis je weitere Drohne und Ab-Preis stehen in den Eckdaten daneben; sonst
 // rutscht die Bühne auf Laptops (1280 × 720) unter den Fensterrand
 const heroText = t('preise.heroText', { base: money(PRICE_MODEL.base.price, locale) });
-const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3', { max: pct(max) })]].map(([icon, text]) => ({ icon, text }));
+const promises = [['lock', t('preise.promise1')], ['scale', t('preise.promise2')], ['calendar-check', t('preise.promise3', { percent: pct(early) })]].map(([icon, text]) => ({ icon, text }));
 ---
 <Base title={t('preise.metaTitle')} description={t('preise.metaDescription')}>
 

@@ -4,16 +4,16 @@ tags: [preise-moritz]
 order: 6
 draft: false
 translationContractVersion: 2
-translationSourceHash: 5e70db55573227d597fef52183d5d250a34a87de733ad20aec8367ce57d5eaa8
+translationSourceHash: 97384a9d4839fe18a27bd9aa78d5672455bb106f4f9284c412d0b09522199f6b
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 5e70db55573227d597fef52183d5d250a34a87de733ad20aec8367ce57d5eaa8
+  sourceFingerprint: 97384a9d4839fe18a27bd9aa78d5672455bb106f4f9284c412d0b09522199f6b
   fields:
     - address: /body
-      sourceFingerprint: 485ddb38ef212cf8a178e49993ac89ae772f7bf1de0591226b0c77db33b6d0cd
-      targetFingerprint: 3fe8a082ea70e926c02dec68dcfbe3d8d9b70908a1621f289b70d4ae83c39c5f
+      sourceFingerprint: 5c89e1a45caab6d9aa7c73f26615319e5b7908fd590b274194242e66c32c462c
+      targetFingerprint: f1d1a4020b835c854d357ebf9cac086c3dae4047edd6c45ccc6534a268ddf1cf
       status: reviewed
     - address: /question
       sourceFingerprint: c03e359d6442d2a96c3ad0cc54bd39bdf48f2f8627af6538b9371e01c238e40f
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Ja. Boeken jullie minstens zes maanden voor de showdatum, dan krijgen jullie 10% korting. Voor shows van november tot maart (behalve oudejaarsavond) geldt {{price.discount.winter}}, van maandag tot en met donderdag {{price.discount.weekday}}, samen hoogstens {{price.maxDiscount}}.
+Ja. Boek je minstens zes maanden voor de show, dan krijg je {{price.discount.early}} vroegboekkorting. De kalender verrekent die automatisch. Voor extra’s gelden de vermelde prijzen.

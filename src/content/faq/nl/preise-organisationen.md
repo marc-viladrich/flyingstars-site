@@ -4,21 +4,21 @@ tags: [preise-moritz]
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: 27b38bff869c512807a40a537c83aeaa983fca4d0985ed75a5e9c1d43625479d
+translationSourceHash: 8b066415b90747d6a66eb06942a4a2479fe44fc5490f77948eacb75844ed2414
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 27b38bff869c512807a40a537c83aeaa983fca4d0985ed75a5e9c1d43625479d
+  sourceFingerprint: 8b066415b90747d6a66eb06942a4a2479fe44fc5490f77948eacb75844ed2414
   fields:
     - address: /body
-      sourceFingerprint: 75e24c036f54958f8d336d5cc5e33a3aeafc2e8ce2583b4aeed6296413f56ca7
-      targetFingerprint: e5dbb7a064c471d0e06c9ad46d4d320466dd84e75b968f2b19359e8eab1c01b4
-      status: adopted-existing
+      sourceFingerprint: 9d861226dc2b5a1bc03f1f6c842989c1ead730e1ed7e89cc5f6f3a14400f2009
+      targetFingerprint: 9eb254c3a6799ba29d1c708e3f4e07f619b6bc631e2fabbb76f1359159ad8206
+      status: reviewed
     - address: /question
       sourceFingerprint: 7683d38ad71b6f91a911926e88111a1ef13cd5e441cfb6c3d49cf4f389ffd17d
       targetFingerprint: f6b81d0b942c55e81be8ff9ee06d6c2ff7b6dab4f10901983b85c96cbda4f2b9
       status: adopted-existing
 ---
 
-Organisaties plannen meestal met 200 drones of meer en geven de show nauwer samen met ons vorm, bijvoorbeeld met het ontwerpniveau „Samen” (+{{price.tier.gemeinsam}}). 200 drones kosten {{price.list.200}} (exclusief btw) plus reiskosten, vóór kortingen.
+Organisaties kiezen meestal voor minstens 200 drones en denken mee over het ontwerp, bijvoorbeeld met het pakket Samen (+{{price.tier.gemeinsam}}). Een show met 200 drones begint bij {{price.list.200}} exclusief btw en reiskosten, vóór de vroegboekkorting.

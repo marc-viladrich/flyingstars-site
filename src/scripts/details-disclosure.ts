@@ -81,7 +81,8 @@ if (CSS.supports('interpolate-size', 'allow-keywords')) {
       const finish = () => {
         if (running.get(details) !== animation) return;
         running.delete(details);
-        details.open = !closing;
+        // Ein zwischenzeitlich geschlossener Menüdialog hat seine Unterpunkte bereits zurückgesetzt.
+        if (closing) details.open = false;
         details.removeAttribute('data-closing');
         panel.style.overflow = '';
         endLayoutMotion(details);

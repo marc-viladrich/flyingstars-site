@@ -10,7 +10,15 @@ const IGNORED = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Fn']);
 export function focusModality(): void {
   const root = document.documentElement;
   const set = (mode: 'pointer' | 'keyboard') => { if (root.dataset.input !== mode) root.dataset.input = mode; };
-  document.addEventListener('pointerdown', () => set('pointer'), { capture: true, passive: true });
+  const pointer = (event: PointerEvent) => {
+    const type = event.pointerType === 'mouse' ? 'mouse' : 'touch';
+    if (root.dataset.pointerType !== type) root.dataset.pointerType = type;
+  };
+  document.addEventListener('pointerdown', event => { pointer(event); set('pointer'); }, { capture: true, passive: true });
+  // Auf Hybridgeräten schaltet eine tatsächliche Mausbewegung Hover wieder ein.
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse' && root.dataset.pointerType === 'touch') pointer(event);
+  }, { capture: true, passive: true });
   document.addEventListener('keydown', (event) => {
     // Tastenkürzel (Cmd+R, Strg+F) sind keine Tastaturbedienung der Seite
     if (IGNORED.has(event.key) || event.metaKey || event.ctrlKey) return;

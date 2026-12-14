@@ -4,21 +4,21 @@ tags: [preise-moritz]
 order: 4
 draft: false
 translationContractVersion: 2
-translationSourceHash: 704fcde48c9c1befd40ef1eaf429895f34cbe2ef70b343996aba0bad79941a8f
+translationSourceHash: 9f89f1b0ce5a0c82563d104f49d6c3652b4aac514af4a1e8251a71430187fb3b
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 704fcde48c9c1befd40ef1eaf429895f34cbe2ef70b343996aba0bad79941a8f
+  sourceFingerprint: 9f89f1b0ce5a0c82563d104f49d6c3652b4aac514af4a1e8251a71430187fb3b
   fields:
     - address: /body
-      sourceFingerprint: 19d33b87e2e5287f3007221a8b602161564512c957772294b3e0627616779c18
-      targetFingerprint: 77583c03d277c021aed5a1c3b15e226fdb27bf3653811b4791091013f4d7f301
-      status: adopted-existing
+      sourceFingerprint: 57ae319a8dc6ec48f0e17535453d30e50755ebc3d5b0622a94281d3b5b11c535
+      targetFingerprint: a855f2338d1f7dbd3afaf580f54e1f235318e1416e2c2643420c85ec91dfa637
+      status: reviewed
     - address: /question
       sourceFingerprint: d6328762a581b0dfef0da834af8e29861cbcd55d4481a22bd46858c0dcd000c1
       targetFingerprint: 3e9eb6012c22f9df94394a7ad097ae6d9030bd203b2d543076cf0e4ef3a79bb9
       status: adopted-existing
 ---
 
-Het aantal vliegende objecten is doorslaggevend voor de prijs. 100 drones kosten {{price.base}} (exclusief btw), elke extra drone {{price.perDrone}}. 300 drones komen daarmee op {{price.list.300}}, 500 drones op {{price.list.500}} en 1.000 drones op {{price.list.1000}} (telkens exclusief btw, vóór kortingen tot {{price.maxDiscount}}).
+De prijs voor 100 drones begint bij {{price.base}}. Elke extra drone kost {{price.perDrone}}. Voor 300 drones betaal je vanaf {{price.list.300}}, voor 500 vanaf {{price.list.500}} en voor 1.000 vanaf {{price.list.1000}}. Alle prijzen zijn exclusief btw en reiskosten en vóór de vroegboekkorting.

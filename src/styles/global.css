@@ -355,7 +355,7 @@ html.motion-paused { scroll-behavior: auto !important; }
    die Linie an (Navigation). Grundregel in :where() (Spezifität 0), sonst schlägt sie den Auslöser „Karte gehovert“. Links mitten im Fließtext behalten ihre feste Unterstreichung (sonst im Text nicht als Link
    erkennbar). */
 :where(.hover-line, .link, .nav nav > a, .nav-drop-head, .footer ul a:not(:has(.hover-line)), .footer address a, .footer .base nav a, .crumbs a, .member h3) { background-image: var(--grad); background-repeat: no-repeat; background-size: 0% 0.125rem; background-position: right 0 bottom var(--line-y, 0rem); -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size var(--dur-underline) var(--ease-glide), color var(--dur-color) var(--ease-default); }
-:is(.hover-line, .link, .nav nav > a, .footer ul a:not(:has(.hover-line)), .footer address a, .footer .base nav a, .crumbs a):is(:hover, :focus-visible), .nav nav > a[aria-current], a:is(:hover, :focus-visible) .hover-line, .member:is(:hover, :focus-within) h3, [data-card-link]:hover :is(.hover-line, .card-main.link), .nav-drop:is(:hover, :focus-within, .is-open):not(.is-dismissed) > .nav-drop-head, .nav-drop:has(a[aria-current]) > .nav-drop-head { background-size: 100% 0.125rem; background-position-x: left; }
+:is(.hover-line, .link, .nav nav > a, .footer ul a:not(:has(.hover-line)), .footer address a, .footer .base nav a, .crumbs a):is(:hover, :focus-visible), .nav nav > a[aria-current], a:is(:hover, :focus-visible) .hover-line, .member:is(:hover, :has(:focus-visible)) h3, [data-card-link]:hover :is(.hover-line, .card-main.link), .nav-drop:is(:hover, :has(:focus-visible), .is-open):not(.is-dismissed) > .nav-drop-head, .nav-drop:has(a[aria-current]) > .nav-drop-head { background-size: 100% 0.125rem; background-position-x: left; }
 
 /* Ganze Karte klickbar (Clickable-Parent, Runde 7, Marc 13.12.2026: „Karte reagiert auf Hover, aber Klick auf die Karte, auch
    auf den Titel, funktioniert nicht“). EIN Mechanismus für alle Karten mit genau einer Hauptaktion: die Karte trägt
@@ -805,7 +805,7 @@ details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
 .nav nav { align-items: center; }
 /* Leiste ab 1001 px: Abstände wachsen mit der Breite, Einträge brechen nie um (1024 px: „Über uns“ stand zweizeilig) */
 .nav nav > a, .nav-drop-head, .nav-drop-head > a { display: inline-flex; align-items: center; min-height: 2.5rem; --line-y: 0.3125rem; white-space: nowrap; }
-.nav nav > a:hover, .nav nav > a[aria-current], .nav-drop:is(:hover, :focus-within, .is-open) > .nav-drop-head, .nav-drop:has(a[aria-current]) > .nav-drop-head { color: var(--text); }
+.nav nav > a:hover, .nav nav > a[aria-current], .nav-drop:is(:hover, :has(:focus-visible), .is-open) > .nav-drop-head, .nav-drop:has(a[aria-current]) > .nav-drop-head { color: var(--text); }
 
 /* Untermenüs („Anlässe“, „Über uns“): Kopf = Übersichtslink + Schalter (Chevron) mit aria-expanded. Mit der Maus öffnet das
    Zeigen, per Tipp und Tastatur der Schalter (.is-open, site.ts); Esc setzt .is-dismissed. Schließen mit kurzer Verzögerung,
@@ -834,8 +834,8 @@ details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
 .nav-drop .caret { width: 0.5625rem; height: 0.375rem; fill: none; stroke: currentColor; stroke-width: 1.4; transition: transform var(--dur-standard) var(--glide); }
 .nav-drop > ul { position: absolute; left: -1rem; top: calc(100% + 0.375rem); min-width: 13.125rem; list-style: none; margin: 0; padding: var(--space-2); --glide-pad: 0.5rem; display: grid; background: var(--surface-popover); backdrop-filter: blur(0.875rem); -webkit-backdrop-filter: blur(0.875rem); border: 1px solid var(--line); border-radius: var(--radius-12); box-shadow: var(--shadow-popover); opacity: 0; transform: translateY(-0.375rem) scale(0.98); transform-origin: 1.5rem 0; pointer-events: none; clip-path: inset(0 0 100% 0); transition: opacity var(--dur-control) var(--ease-default) var(--dur-delay-popover), transform var(--dur-color) var(--glide) var(--dur-delay-popover), clip-path 0s var(--dur-delay-dismiss); }
 .nav-drop > ul::before { content: ""; position: absolute; inset: -0.75rem 0 auto; height: 0.75rem; }
-.nav-drop:is(:hover, .is-open):not(.is-dismissed) > ul, .nav-drop:not(.is-ready):focus-within > ul { opacity: 1; transform: none; pointer-events: auto; clip-path: inset(-1.25rem -1.25rem -3.75rem -1.25rem); transition: opacity var(--dur-control) var(--ease-default), transform var(--dur-standard) var(--glide); }
-.nav-drop:is(:hover, .is-open):not(.is-dismissed) .caret, .nav-drop:not(.is-ready):focus-within .caret { transform: rotate(180deg); }
+.nav-drop:has(.nav-drop-toggle[aria-expanded="true"]) > ul, .nav-drop:not(.is-ready):is(:hover, :focus-within) > ul { opacity: 1; transform: none; pointer-events: auto; clip-path: inset(-1.25rem -1.25rem -3.75rem -1.25rem); transition: opacity var(--dur-control) var(--ease-default), transform var(--dur-standard) var(--glide); }
+.nav-drop-toggle[aria-expanded="true"] .caret, .nav-drop:not(.is-ready):is(:hover, :focus-within) .caret { transform: rotate(180deg); }
 .nav-drop li a { display: block; padding: var(--space-2-25) var(--space-3); border-radius: var(--radius-8); white-space: nowrap; }
 
 /* Gleitende Box in Auswahllisten (Anlässe, Sprache). Zwei Wege, ein Element (li.glide-mark, aria-hidden; kein ::after,
@@ -878,10 +878,40 @@ details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
 .mobile-menu .sub-drop summary { display: flex; align-items: center; gap: var(--space-3); width: fit-content; font: 500 2.125rem/1.25 var(--display); letter-spacing: -0.02em; cursor: pointer; list-style: none; }
 .mobile-menu .sub-drop summary::-webkit-details-marker { display: none; }
 .mobile-menu .sub-drop .caret { width: 1rem; height: 0.625rem; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform var(--dur-control); }
-.mobile-menu .sub-drop[open] .caret { transform: rotate(180deg); }
-.mobile-menu nav .sub { list-style: none; margin: var(--space-1) 0 var(--space-3); padding: 0 0 0 var(--space-0-5); display: grid; gap: var(--space-0-5); }
+.mobile-menu .sub-drop[open]:not([data-closing]) .caret { transform: rotate(180deg); }
+.mobile-menu nav .sub { list-style: none; margin: 0; padding: var(--space-1) 0 var(--space-3) var(--space-0-5); display: grid; gap: var(--space-0-5); }
 .mobile-menu nav .sub a { display: block; padding: var(--space-1-5) 0; font: 400 1.1875rem/1.4 var(--body); color: var(--muted); }
 .mobile-menu nav .sub a:hover { color: var(--text); }
+
+/* Der Kopf bleibt an Ort und Stelle. Zuerst wird der Dialog sichtbar, dann folgen die Links.
+   Beim Schließen verblasst alles gemeinsam, ohne die Staffelung abzuwarten. */
+.mobile-menu::backdrop { background: transparent; }
+@keyframes menu-entry {
+  from { opacity: 0; transform: translateY(var(--menu-travel, var(--space-1))); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) .mobile-menu[open] { opacity: 1; transition: opacity var(--dur-control-soft) var(--ease-default); }
+  @starting-style {
+    html:not(.motion-paused) .mobile-menu[open] { opacity: 0; }
+  }
+  html:not(.motion-paused) .mobile-menu[open].is-closing { opacity: 0; transition-duration: var(--dur-quick); pointer-events: none; }
+  html:not(.motion-paused) .mobile-menu[open] > nav > :is(a, details) {
+    --menu-travel: var(--space-3);
+    animation: menu-entry var(--dur-glide) var(--ease-enter) calc((1 + var(--menu-order)) * var(--dur-stagger)) backwards;
+  }
+  html:not(.motion-paused) .mobile-menu[open] .sub-drop[open] .sub > li,
+  html:not(.motion-paused) :is(.nav-drop, .language-switch):has(button[aria-expanded="true"]) .glide-list > li > a {
+    --menu-travel: var(--space-1);
+    animation: menu-entry var(--dur-color) var(--ease-enter) calc(var(--menu-order, 0) * var(--dur-stagger) / 2) backwards;
+  }
+}
+/* Eine rasche Tab-Folge muss ihr Ziel auch während der Staffelung sofort zeigen. */
+.mobile-menu nav > :focus-within, .mobile-menu .sub li:focus-within, .glide-list a:focus-visible { opacity: 1 !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.mobile-menu, .nav) :is(.lang-pop, .lang-caret, .nav-drop > ul, .caret, .glide-mark) { transition: none !important; }
+}
+html.motion-paused :is(.mobile-menu, .nav) :is(.lang-pop, .lang-caret, .nav-drop > ul, .caret, .glide-mark) { transition: none !important; }
 
 /* Hero-Showreel im Hintergrund: liegt über dem Standbild, blendet erst ein, wenn es wirklich läuft */
 .hero .reel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0; transition: opacity var(--dur-reel) var(--ease-default); pointer-events: none; }

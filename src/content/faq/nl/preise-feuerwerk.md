@@ -4,21 +4,21 @@ tags: [preise-moritz]
 order: 10
 draft: false
 translationContractVersion: 2
-translationSourceHash: 61fcf3d2b8cd0396a963d91f51cd8f7820baa02c63b4c303a3dce6f970fe38bc
+translationSourceHash: f6f9273d2a2f5a63063a671f98f5138e1d24383410fb9dba4b26b559da3dba5c
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 61fcf3d2b8cd0396a963d91f51cd8f7820baa02c63b4c303a3dce6f970fe38bc
+  sourceFingerprint: f6f9273d2a2f5a63063a671f98f5138e1d24383410fb9dba4b26b559da3dba5c
   fields:
     - address: /body
-      sourceFingerprint: df816ea21482bb969e1d454b19907f63d87687c65d52374fd70f68e56fe05695
-      targetFingerprint: ade1640a780ac1c2eb3d10deb5aa64f22189244d24bb8c0b4a703e37610fb0a3
-      status: adopted-existing
+      sourceFingerprint: ff2eba1cdda752f6f59ca9c7e93f9929043fd379f52194b6ca6f61612666a1bf
+      targetFingerprint: 7f877ccd46cffea422d11022a356a92a87c1a89f255226450b8efc42ae7b2087
+      status: reviewed
     - address: /question
       sourceFingerprint: 5bce71e043c3e44ff918bf36e52d19f3a1e68d15bdfb9687cc67e1a5c079e065
       targetFingerprint: 2b753c81732f4ce6cc31eeffd1b3c69662ada0b3bd237e17372eac843c86284c
       status: adopted-existing
 ---
 
-Dronechoreografieën zijn meestal iets duurder dan klassiek vuurwerk. Terwijl vuurwerk voor evenementen begint rond 5.000 euro (exclusief btw), kost een show met 100 drones {{price.base}} (exclusief btw), met kortingen vanaf {{price.from}}. Daarvoor is het effect ook sterker: de meeste mensen zien de dansende lichtvliegers voor het eerst – een belevenis die je niet snel vergeet.
+Droneshows zijn meestal iets duurder dan traditioneel vuurwerk. Vuurwerk voor evenementen begint bij ongeveer € 5.000 exclusief btw. Shows met 100 drones beginnen bij {{price.base}} exclusief btw en reiskosten. Veel gasten zien voor het eerst zulke verlichte formaties aan de hemel.
