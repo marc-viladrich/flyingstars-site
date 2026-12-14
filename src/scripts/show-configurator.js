@@ -2,6 +2,7 @@ import { attachLogoFile, clearLogoInquiry, getLogoInquiry, logoInquiryReady } fr
 import {inquiryHref} from '../content/inquiry.mjs';
 import {startingPrice} from '../lib/price.mjs';
 import { localeFromPath } from '../i18n/routing.mjs';
+import { stageMakesWay } from './configurator-keyboard.mjs';
 const locale = localeFromPath(location.pathname);
 const { OCCASIONS } = getConfiguratorContent(locale);
 import { t as message } from '../i18n/ui.mjs';
@@ -789,12 +790,15 @@ if (form) {
   // on phones the stage sticks on top and the price bar at the bottom: a focused field is scrolled between them
   // (scroll-margin in the CSS does it in Chromium; WebKit ignores it when focusing)
   const bar = $(".cfg-bar");
+  // Runde 4b: bei offener Tastatur weicht die Bühne nach oben aus (configurator-keyboard.mjs); vor dem Nachscrollen unten
+  // registriert, damit es schon weiß, dass die Bühne nicht mehr über dem Feld steht
+  stageMakesWay(section, stage, form);
   form.addEventListener("focusin", (e) => {
     if (innerWidth > 1000) return;
     // after the browser's own focus scroll (WebKit scrolls a little later than the focus event)
     setTimeout(() => {
       // quer stehen Bühne und Bedienung nebeneinander: dann begrenzt nur die Kopfzeile nach oben (scroll-margin-top im CSS)
-      const r = e.target.getBoundingClientRect(), s = stage.getBoundingClientRect(), above = s.left < r.right && s.right > r.left;
+      const r = e.target.getBoundingClientRect(), s = stage.getBoundingClientRect(), above = !section.classList.contains("stage-away") && s.left < r.right && s.right > r.left;
       const top = above ? s.bottom + 12 : parseFloat(getComputedStyle(e.target).scrollMarginTop) || 0, bottom = (bar?.getBoundingClientRect().top ?? innerHeight) - 12;
       if (r.bottom > bottom) scrollBy({ top: r.bottom - bottom }); else if (r.top < top) scrollBy({ top: r.top - top });
     }, 120);

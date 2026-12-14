@@ -7,6 +7,10 @@
   /* Runde 11: Seit der Konfigurator unter den Paketen steht, kommt man über den Anker #konfigurator hin. html hat
      scroll-padding-top: 88px (global.css); die Section bringt den Platz für die Navigation aber schon selbst mit
      (--cfg-top). Ohne Ausgleich landet sie 88 px zu tief, und bei 1280 × 720 rutschen Spur und Anfrage aus dem Bild */
+  /* Runde 4b (Doppeltipp-Zoom, global.css): der ganze Konfigurator ist Werkzeug. Zwischen den Knöpfen der Abspielleiste, auf
+     der Preisleiste und neben den Pills trifft ein schneller zweiter Tipp sonst die Fläche dahinter, und Safari zoomt
+     (Wächter tests/double-tap-zoom.spec.ts fand Abspielleiste und Preisleiste). Wischen und Pinch-Zoom bleiben. */
+  .cfg { touch-action: manipulation; }
   .cfg-noscript { padding: 0 var(--gutter, var(--pad)) var(--section); color: var(--muted); }
   .cfg-stage { order: 2; position: sticky; top: 5.25rem; height: calc(100svh - 6.75rem); min-height: 28.75rem; border-radius: var(--radius); background: radial-gradient(ellipse at 50% 120%, var(--fill-cyan), transparent 60%), var(--media-ground); border: 1px solid var(--line); overflow: hidden; }
   .cfg-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -240,7 +244,12 @@
     /* Runde 10 (Marc 20.11.2026: „der Konfigurator-Viewport ist zu klein“): die Bühne am Handy höher, 50 statt 42 % der
        Sichthöhe (niedrige Handys 44 statt 36 %); --cfg-stage-h trägt die Höhe auch in den Abstand für angesteuerte Felder */
     .cfg { --cfg-stage-h: max(50svh, 17.5rem); }
-    .cfg-stage { order: 0; top: 4rem; z-index: 5; height: var(--cfg-stage-h); min-height: 0; margin: 0 calc(var(--cfg-gutter) * -1); border-radius: 0; border-left: 0; border-right: 0; transition: top var(--dur-standard) var(--ease-default); }
+    .cfg-stage { order: 0; top: 4rem; z-index: 5; height: var(--cfg-stage-h); min-height: 0; margin: 0 calc(var(--cfg-gutter) * -1); border-radius: 0; border-left: 0; border-right: 0; transition: top var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default); }
+    /* Runde 4b (Marc, 14.12.2026: „einfach nach oben verdrängt … wie die Header-Navi“): Solange am Handy ein Textfeld der
+       Bedienung die Bildschirmtastatur offen hat, weicht die klebende Bühne nach oben aus (stage-away, configurator-keyboard.mjs);
+       nur transform, damit darunter nichts springt. Nach dem Schließen der Tastatur oder beim Hochwischen kommt sie zurück. */
+    .cfg.stage-away .cfg-stage { transform: translateY(calc(-100% - 4.0625rem)); visibility: hidden; transition: top var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default), visibility 0s var(--dur-standard); }
+    .cfg.stage-away .cfg-panel :is(input, select, button, .cfg-upload) { scroll-margin-top: calc(var(--nav-h) + 1rem); }
     /* Runde 25: ist die Kopfzeile ausgewichen (nav-away), klebt die Bühne ganz oben; die Preisleiste weicht mit nach unten aus */
     :root.nav-away .cfg-stage { top: 0; }
     :root.nav-away .cfg.is-near .cfg-bar { transform: translateY(105%); }
@@ -286,7 +295,7 @@
   /* Handy quer (844 × 390): über der Bedienung bliebe zwischen klebender Bühne und Preisleiste kein Platz. Bedienung und
      Bühne stehen nebeneinander wie am Desktop; die Bühne klebt rechts zwischen Kopfzeile und Preisleiste, die Bedienung
      links hat die volle Höhe. --cfg-bar-h = Höhe der Preisleiste (Knopf small + Innenabstand) */
-  @media (--nav-collapsed) and (max-height: 32em) and (orientation: landscape) {
+  @media (--nav-collapsed) and (--phone-wide) and (max-height: 32em) and (orientation: landscape) {
     .cfg { --cfg-bar-h: calc(2.5rem + 2 * var(--space-3) + env(safe-area-inset-bottom, 0rem)); grid-template-columns: clamp(17.5rem, 42vw, 21.25rem) minmax(0, 1fr); }
     .cfg-stage { order: 2; top: calc(var(--nav-h) + var(--space-2)); height: calc(100svh - var(--nav-h) - var(--cfg-bar-h) - 2 * var(--space-2)); min-height: 12.5rem; margin: 0; border-radius: var(--radius); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
     :root.nav-away .cfg-stage { top: var(--space-2); }
@@ -362,7 +371,7 @@
 }
 /* Handy quer mit Seitenkopf: H1 und Eckdaten über beiden Spalten, Bedienung und Bühne oben bündig im Abstand der
    Werkzeug-Rolle (--head-gap-tool, wie die Bühne im Hochformat); die Einleitung entfällt wie im Hochformat (Runde 5) */
-@media (--nav-collapsed) and (max-height: 32em) and (orientation: landscape) {
+@media (--nav-collapsed) and (--phone-wide) and (max-height: 32em) and (orientation: landscape) {
   .cfg.has-head { grid-template-areas: "head head" "facts facts" "panel stage"; }
   .cfg.has-head > :is(.cfg-panel, .cfg-stage) { margin-top: var(--head-gap-tool); }
 }

@@ -278,6 +278,14 @@ html:has(:is(input, textarea, select):focus) { scroll-behavior: auto; }
 /* durchgestrichene Null (Space Grotesk „zero“, in der Schriftdatei enthalten) auf der ganzen Seite */
 body { margin: 0; background: var(--ground); color: var(--text); font: 400 var(--text-base)/1.6 var(--body); font-feature-settings: 'zero'; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 img, video { max-width: 100%; display: block; }
+/* Doppeltipp-Zoom (Runde 4b, Marc 14.12.2026, iPhone: „bei ALLEN interaktiven Elementen soll der Double-Tap NICHT zum Zoom
+   führen“): Safari zoomt, wenn zwei Tipps schnell auf dieselbe Stelle fallen, auch auf Knöpfen (Kalenderpfeile, ‹ › der
+   Konfigurator-Bühne). manipulation erlaubt Wischen und Pinch-Zoom und nimmt nur den Doppeltipp-Zoom weg; touch-action wird
+   nicht vererbt, wirkt aber über die Vorfahren (ein Tipp auf das SVG im Knopf zählt mit dem Knopf). Speziellere Werte
+   (none an der Szenen-Spur, pan-y an Leinwänden) stehen weiter hinten bzw. haben höhere Spezifität und bleiben. Wächter:
+   tests/double-tap-zoom.spec.ts sammelt alle interaktiven Elemente der Seiten und prüft den wirksamen Wert. Kein
+   user-scalable=no im Viewport: Pinch-Zoom bleibt. */
+:where(a[href], button, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="option"], [role="slider"], [role="checkbox"], [role="radio"], [role="switch"], [role="gridcell"], [role="menuitem"], [tabindex]:not([tabindex="-1"]), td[data-iso], .cal, [data-card-link]) { touch-action: manipulation; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var(--focus-width, 2px) solid var(--cyan); outline-offset: var(--focus-offset, 0.1875rem); border-radius: var(--radius-6); }
 /* Runde 7 (13.12.2026, Fokus-Lücke vor den Anlasskarten): Eine Maske (Ausblendung am Rand) schneidet auch den Fokusrahmen des
@@ -1004,7 +1012,8 @@ a.pack:hover, a.pack:focus-visible { border-color: color-mix(in srgb, var(--c) 7
   .mtabs label { position: relative; cursor: pointer; }
   .mtabs input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
   .mtabs span { display: block; padding: var(--space-2-5) var(--space-1); border-radius: var(--radius-8); text-align: center; font: 500 var(--text-label)/1.2 var(--body); color: var(--muted); transition: background-color var(--dur-control), color var(--dur-control); }
-  .mtabs label[style*="--c"] span { font: 600 var(--text-xs)/1.2 var(--mono); letter-spacing: 0.08em; color: color-mix(in srgb, var(--c) 55%, var(--faint)); }
+  /* Paketreiter (Preisseite, Pakete): Mono ohne Sperrung (Runde 4b, Marc 14.12.2026: „0 letter spacing for the tab headings“) */
+  .mtabs label[style*="--c"] span { font: 600 var(--text-xs)/1.2 var(--mono); letter-spacing: 0; color: color-mix(in srgb, var(--c) 55%, var(--faint)); }
   .mtabs input:checked + span { background: var(--surface-2); color: var(--text); }
   .mtabs label[style*="--c"] input:checked + span { color: var(--c); box-shadow: inset 0 -2px 0 var(--c); }
   .mtabs label.us:not([style*="--c"]) input:checked + span { box-shadow: inset 0 -2px 0 var(--logo-orchid); }

@@ -346,6 +346,21 @@ Marc nach dem Umbau auf Moritz' Texte: „Why did you strip out the whole person
 - `npm run audit:layout` ohne Befunde (Dev-Server oder `astro preview` als Ziel)
 - Zwischenspeicher der Inhalte: `npm run dev` löscht `.astro/data-store.json` bei jedem Start (seit 02.11.2026). Astro erkennt Schemaänderungen nur am Inhalt von `content.config.ts`; ein Server, der YAML mit dem alten Schema eingelesen hat, hinterlässt sonst Einträge, die der nächste Start ungeprüft weiterverwendet (01. und 02.11.2026: leere Kachel-Überschriften, weil `title` vom alten Schema verworfen worden war). Nach einer Schemaänderung bei laufendem Server: Server neu starten
 
+## Touch: kein Doppeltipp-Zoom auf Bedienelementen (Runde 4b, 14.12.2026)
+
+- Marc (iPhone): „Generell sollte bei ALLEN interaktiven Elementen der Double-Tap NICHT zum Zoom führen.“ Safari zoomte bei schnellem
+  Tippen auf Kalenderpfeile und die ‹ › der Konfigurator-Bühne; die Pills fielen nicht auf, weil dort selten zweimal auf dieselbe
+  Stelle getippt wird. Es gab vorher keine Regel.
+- Eine Regel in `global.css` (`:where(a[href], button, input, label, [role=…], [tabindex], td[data-iso], .cal, …) { touch-action:
+  manipulation }`): Wischen und Pinch-Zoom bleiben, nur der Doppeltipp-Zoom fällt weg. touch-action wird nicht vererbt, wirkt
+  aber über die Vorfahren, ein Tipp auf das SVG im Knopf zählt also mit. Speziellere Werte (`none` an der Szenen-Spur, `pan-y`
+  an Leinwänden, `pan-y pinch-zoom` an der Standortkarte) schließen den Doppeltipp-Zoom ebenfalls aus und bleiben.
+- Kein `user-scalable=no`/`maximum-scale` im Viewport (Barrierefreiheit).
+- Wächter `tests/double-tap-zoom.spec.ts` (Projekte mobile, mobile-webkit): sammelt auf Startseite, Preisseite und Kontakt mit
+  offenem Kalender jedes sichtbare interaktive Element (Tags, Rollen, tabindex, alles mit Zeiger-Cursor) und prüft am Element
+  und am per `elementFromPoint` getroffenen Ziel, dass bis zum nächsten Scroll-Container ein Wert ≠ auto steht. Neue
+  Komponenten sind damit automatisch erfasst.
+
 ## Gemeinsame Komponentenbesitzer, Konsolidierung 02.11.2026
 
 - `content/package-details.ts`: stabile Leistungs-IDs in `SERVICES`, daraus Kurzpunkte, Kartengruppen, Immer inklusive und Vergleich. Redaktionelle Fassungen sind Felder derselben Leistung. Preise, Mengen und Farben bleiben in `show-packages.ts`.

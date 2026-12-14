@@ -27,7 +27,9 @@ const items = [
   .pf :global(.cell p), .pf-upgrade { font-size: var(--text-base); }
   .pf :global(.cell:last-child .v) { color: var(--accent); }
   .pf-upgrade { margin: var(--space-5) 0 0; color: var(--muted); }
-  .pf-upgrade .link { margin-inline-start: var(--space-1); white-space: nowrap; color: var(--head); }
+  /* Runde 4b (Marc, 14.12.2026: „left aligned to the leftmost edge“): kein eigener Einzug vor dem Link. Steht er hinter dem
+     Satz, trennt ihn das Leerzeichen; bricht er in eine eigene Zeile, beginnt er bündig an der Textkante */
+  .pf-upgrade .link { white-space: nowrap; color: var(--head); }
   @media (--grid-expanded) {
     .pf :global(.sheet) { grid-template-rows: auto auto 1fr; }
     .pf :global(.cell) { grid-row: span 3; grid-template-rows: subgrid; }

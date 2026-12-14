@@ -4,6 +4,10 @@
 @custom-media --mobile (max-width: 43.75em);
 /* Handy quer (Runde 6, Marc: Überschrift und Show-Bühne überlagern sich): niedrige Fenster, zusammen mit (orientation: landscape) verwendet */
 @custom-media --phone-short (max-height: 31.25em);
+/* Handy quer ist mindestens so breit (iPhone SE quer 568 px), Handy hochkant nie (höchstens 440 px). Runde 4b (Marc, 14.12.2026):
+   Eine offene Bildschirmtastatur macht das Hochformat niedrig und „quer“; nur mit Höhe und orientation sprang der
+   Konfigurator dann ins Zwei-Spalten-Layout und quetschte die Bühne rechts zusammen. Die Breite ändert die Tastatur nie. */
+@custom-media --phone-wide (min-width: 33.75em);
 @custom-media --timeline-stacked (max-width: 56.25em);
 @custom-media --nav-collapsed (max-width: 62.5em);
 @custom-media --nav-expanded (min-width: 62.5625em);

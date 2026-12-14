@@ -1,5 +1,7 @@
 /* Bühne links, Anzeige rechts (Runde 8: Spalte größer, Bühne etwas schmaler); auf dem Handy Bühne oben,
      darunter Drohnenzahl und Preis */
+  /* Runde 4b: kein Doppeltipp-Zoom auf dem Werkzeug, auch zwischen den Knöpfen (wie .cfg, show-configurator.css) */
+  .cft { touch-action: manipulation; }
   .cft { display: grid; grid-template-columns: minmax(0, 1fr) clamp(20rem, 31vw, 28.75rem); gap: clamp(var(--space-5), 3vw, var(--space-14)); align-items: stretch; }
   .cft-stage { position: relative; min-height: clamp(25rem, 62vh, 45rem); border-radius: var(--radius); background: radial-gradient(ellipse at 50% 120%, var(--fill-cyan), transparent 60%), var(--media-ground); border: 1px solid var(--line); overflow: hidden; }
   .cft-view, .cft-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
