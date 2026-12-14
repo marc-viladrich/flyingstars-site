@@ -72,9 +72,8 @@ test('Logo, Jubiläumszahl und Bokkenrijders wechseln die sichtbare Drohnenzahl 
   await expect(count).toHaveText('200', { timeout: 20_000 }); // Torte → 50 / Drehzahl → Sportwagen
   await expect(count).toHaveText('150', { timeout: 20_000 }); // BMW (echte Show)
   await expect(count).toHaveText('250', { timeout: 15_000 }); // Elbphilharmonie
-  await expect(count).toHaveText('300', { timeout: 15_000 }); // 1. FC Köln (echte Show)
-  await expect(count).toHaveText('400', { timeout: 15_000 }); // Roboter → Greifarm
-  await expect(count).toHaveText('500', { timeout: 15_000 }); // Deutschland-Silhouette & Flagge
+  await expect(count).toHaveText('300', { timeout: 15_000 }); // 1. FC Köln (echte Show), danach Deutschland & Europa (Runde 8: bei 300 statt 500)
+  await expect(count).toHaveText('400', { timeout: 30_000 }); // Roboter → Greifarm
   await expect(count).toHaveText('600', { timeout: 20_000 }); // Bokkenrijders (echte Showclips: Totenkopf → Flammen → Teufel)
   await expect(count).toHaveText('800', { timeout: 25_000 }); // Phönix
   await expect(count).toHaveText('1.000', { timeout: 20_000 }); // Skyline & Brücke
@@ -84,7 +83,7 @@ test('Logo, Jubiläumszahl und Bokkenrijders wechseln die sichtbare Drohnenzahl 
   const level = new Map<number, Set<number>>();
   for (const [n, e] of steps) if (+n && e && e === euroLevel(+n)) { if (!level.has(+n)) level.set(+n, new Set()); level.get(+n)!.add(e); }
   const sorted = [...level.keys()].sort((a, b) => a - b);
-  expect(sorted).toEqual(expect.arrayContaining([96, 100, 115, 150, 200, 250, 300, 400, 500, 600, 800, 1000]));
+  expect(sorted).toEqual(expect.arrayContaining([96, 100, 115, 150, 200, 250, 300, 400, 600, 800, 1000]));
   for (let i = 1; i < sorted.length; i++) expect(euroLevel(sorted[i]), `${sorted[i]} Drohnen`).toBeGreaterThanOrEqual(euroLevel(sorted[i - 1]));
   for (const [lo, hi] of [[100, 200], [200, 300], [300, 600], [600, 1000]]) expect(fromPrice(hi) > fromPrice(lo) && euroLevel(hi) > euroLevel(lo), `${hi} mehr € als ${lo}`).toBe(true);
   await expect(r.locator('[data-cft=euro].is-on')).toHaveCount(euroLevel(1000));
