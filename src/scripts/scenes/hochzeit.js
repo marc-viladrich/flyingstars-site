@@ -423,13 +423,13 @@ function butterflyStory(n) {
     part('bloom',colours.map(c=>[0,0,0,...c])),
   ];
   const shot = (start,hold,caption) => posedBeat(act(parts,{
-    caption:message(caption), seamless:start>0, run:false,
+    caption, seamless:start>0, run:false,
     live:(p,j,t,o)=>live(p,j,start+Math.max(0,Math.min(hold,t)),o),
   }),hold);
   return {beats:[
-    shot(0,land,'hochzeit.aButterflyFliesTowardsAFlower'),
-    shot(land,lift-land,'hochzeit.itLandsItsWingsOpenAndClose'),
-    shot(lift,5.6,'hochzeit.itRisesTheFlowerBecomesAHeart'),
+    shot(0,land,message('hochzeit.aButterflyFliesTowardsAFlower')),
+    shot(land,lift-land,message('hochzeit.itLandsItsWingsOpenAndClose')),
+    shot(lift,5.6,message('hochzeit.itRisesTheFlowerBecomesAHeart')),
   ]};
 }
 

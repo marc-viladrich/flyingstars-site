@@ -376,7 +376,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     catalogMotif('eheringe', 'hochzeit', t, locale),
     catalogMotif('torte', 'hochzeit', t, locale),
     ab(motif('pralinen', t('showConfigurator.pralinen'), null, v('pralinen3d', t('showConfigurator.pralinen3dCaption')), v('pralinenStory', t('showConfigurator.pralinenStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
-    motif('herz-szene', t(EIGENE_3DPLUS_SZENE.herz), null, tunnel, tunnel, ['HORIZON', 0]),
+    motif('herz-szene', t(EIGENE_3DPLUS_SZENE['herz']), null, tunnel, tunnel, ['HORIZON', 0]),
     withoutTier(motif('herz', t('showConfigurator.heart'), v('heart2d', t('showConfigurator.aHeartLightTravelsAlongItsOutline')), tunnel, v('heartsStory', t('showConfigurator.cupidSArrowStrikesA3dHeartTwoHeartsOrbit'))), 'HORIZON', 'herz-szene'),
     { ...motif('initialen', catalogName('initialen', locale), { build: 'textSPARK', caption: t('showConfigurator.aHeartWithYourInitials'), value: 'A & T', style: 'initials', occasion: 'hochzeit' }, null, null), flat: true },
     catalogMotif('amor', 'hochzeit', t, locale),
