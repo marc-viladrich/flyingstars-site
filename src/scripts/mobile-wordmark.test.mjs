@@ -23,7 +23,12 @@ test('Ab 360 px bleibt der Schriftzug neben der zugänglichen Sprachwahl erhalte
   const props = {};
   compact.walkDecls(d => { props[d.parent.selector + ' ' + d.prop] = d.value; });
   assert.equal(props['.lang-btn width'],'2.75rem');
-  assert.equal(props['.lang-btn > .lang-code, .lang-caret display'],'none');
+  assert.equal(props['.lang-btn :global(.ico) display'],'none');
+  lang.walkDecls('display', d => {
+    if (d.value === 'none') assert.doesNotMatch(d.parent.selector, /lang-code|lang-caret/);
+  });
+  assert.match(component, /class="lang-code"[^>]*>\{locale.toUpperCase\(\)\}/);
+  assert.match(component, /<svg class="lang-caret"/);
   assert.match(component,/<button[^>]+class="lang-btn"[^>]+aria-label=/);
   assert.match(component,/<Icon name="languages"/);
 });

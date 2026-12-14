@@ -3,7 +3,7 @@
 // Lucide-Symbol „languages“ und dem Kürzel der aktuellen Sprache. Öffnet wie „Anlässe“ beim Zeigen und per Fokus
 // (Runde 20c, Marc: „genauso wie der andere Dropdown“), reines CSS, Liste absolut unter dem Knopf. Kein Popover und kein
 // Anchor Positioning mehr: Safari setzte die Liste damit neben den Knopf bzw. nach dem Scrollen aus dem Bild.
-// Gleitende Box wie im Anlässe-Menü (.glide-list, global.css). Vergleich ohne Kürzel: ?sprache=icon.
+// Gleitende Box wie im Anlässe-Menü (.glide-list, global.css). Auf schmalen Geräten bleiben Kürzel und Pfeil sichtbar.
 import { LOCALES, LOCALE_NAMES, localizedHref, type Locale } from '../i18n/routing.mjs';
 import { createTranslator } from '../i18n/ui.mjs';
 import Icon from './Icon.astro';
@@ -44,8 +44,6 @@ const popId = `lang-${id}`;
       } catch { /* The link still navigates to the selected language. */ }
     });
   });
-  // Vergleichsvariante nur mit Symbol (Marc: „vielleicht reicht das Icon schon“)
-  if (new URLSearchParams(location.search).get('sprache') === 'icon') document.documentElement.dataset.langSwitch = 'icon';
 </script>
 <style>
   .language-switch { position: relative; flex-shrink: 0; --glide: var(--ease-glide); }
@@ -55,14 +53,11 @@ const popId = `lang-${id}`;
   .lang-btn :global(.ico) { width: 1.125rem; height: 1.125rem; flex: none; }
   .lang-caret { display: block; width: 0.5625rem; height: 0.375rem; fill: none; stroke: currentColor; stroke-width: 1.4; transform-origin: 50% 50%; transition: transform var(--dur-standard) var(--glide); }
   .language-switch:is(:hover, :focus-within) .lang-caret { transform: rotate(180deg); }
-  :global(html[data-lang-switch="icon"]) .lang-btn { width: 2.5rem; padding: 0; justify-content: center; }
-  :global(html[data-lang-switch="icon"]) .lang-btn > .lang-code, :global(html[data-lang-switch="icon"]) .lang-caret { display: none; }
-  /* Handy: so hoch wie Pause- und Menüknopf (global.css, max-width 62.5em) */
-  @media (--nav-collapsed) { .lang-btn { height: 2.75rem; } :global(html[data-lang-switch="icon"]) .lang-btn { width: 2.75rem; } }
+  @media (--nav-collapsed) { .lang-btn { height: 2.75rem; } }
 
   @media (max-width: 24.3125em) {
-    .lang-btn { width: 2.75rem; padding: 0; justify-content: center; }
-    .lang-btn > .lang-code, .lang-caret { display: none; }
+    .lang-btn { width: 2.75rem; gap: var(--space-1); padding: 0; justify-content: center; }
+    .lang-btn :global(.ico) { display: none; }
   }
 
   /* Liste wie „Anlässe“: öffnet beim Zeigen und per Fokus (auch Tippen), schließt mit kurzer Verzögerung. visibility
