@@ -112,6 +112,33 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     await expect(field).toBeFocused();
   });
 
+  test('Kontur heißt nur Hochsaison: heute ohne Ring, Fokusring hell erst nach einer Taste', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-07-05T10:00:00')); // Montag in der Hochsaison
+    await page.goto('/kontakt/');
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
+    await page.getByLabel(t('contactform.whenShouldItFly')).click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    const ring = (iso: string) => dialog.locator(`td[data-iso="${iso}"] .cal-day`).evaluate(el => { const cs = getComputedStyle(el); return { shadow: cs.boxShadow, outline: cs.outlineStyle, color: cs.outlineColor, weight: cs.fontWeight }; });
+    const today = dialog.locator('td[aria-current=date]');
+    await expect(today).toBeFocused();
+    // mit der Maus geöffnet: heute trägt nur die Hochsaison-Kontur des Tages, keinen eigenen Ring und noch keinen Fokusring
+    const open = await ring('2027-07-05');
+    expect(open.shadow).toMatch(/rgba\(245, 167, 60, 0\.5\)/);
+    expect(open.outline).toBe('none');
+    expect(Number(open.weight)).toBeGreaterThanOrEqual(700);
+    // erste Taste: heller Fokusring (Textfarbe), zusätzlich zur Kontur
+    await page.keyboard.press('ArrowRight');
+    const focused = await ring('2027-07-06');
+    expect(focused.outline).toBe('solid');
+    expect(focused.color).toBe('rgb(246, 241, 232)');
+    expect(focused.shadow).toMatch(/rgba\(245, 167, 60, 0\.5\)/);
+    // gewählt: deckend, ohne Kontur, Fokusring bleibt sichtbar
+    await page.keyboard.press('Enter');
+    const chosen = await ring('2027-07-06');
+    expect(chosen.shadow).toBe('none');
+    expect(chosen.outline).toBe('solid');
+  });
+
   test('nicht wählbare Tage: ohne Kreis, blass, Klick ändert nichts', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
     await page.goto('/kontakt/');
@@ -126,7 +153,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     expect(p.bg).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
     const alpha = (c: string) => Number(c.match(/rgba\([^)]*,\s*([\d.]+)\)$/)?.[1] ?? 1);
     expect(alpha(p.color)).toBeLessThan(0.5); expect(alpha(f.color)).toBe(1);
-    await past.click({ force: true });
+    await past.dispatchEvent('click'); // force-Klick träfe während der Einblendung womöglich die Zeile darunter
     await expect(field).toHaveValue('');
     await expect(dialog).toBeVisible();
   });

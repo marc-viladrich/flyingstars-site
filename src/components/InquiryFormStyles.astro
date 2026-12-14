@@ -232,11 +232,12 @@
   /* Frühbucher-Tage (ab sechs Monaten, nur ab der Drohnen-Grenze): eigener Punkt unter der Zahl, unabhängig von der Tönung */
   span ~ :global(:where(.inquiry) .ask .cal td[data-early] .cal-day::after) { content: ""; position: absolute; left: 50%; bottom: 0.3rem; width: 0.3125rem; height: 0.3125rem; margin-left: -0.15625rem; border-radius: var(--radius-round); background: var(--cyan); }
   span ~ :global(:where(.inquiry) .ask .cal td[tabindex]:hover:not([aria-disabled="true"]):not([aria-selected="true"]) .cal-day) { background: rgb(var(--rgb-amber) / calc(var(--tint, 0) + .05)); }
-  span ~ :global(:where(.inquiry) .ask .cal td.is-today .cal-day) { box-shadow: inset 0 0 0 1px var(--accent); }
+  /* Kontur bedeutet im Kalender nur „Hochsaison“ (14.12.2026): heute = fette, unterstrichene Ziffer, kein Ring */
+  span ~ :global(:where(.inquiry) .ask .cal td.is-today .cal-day) { font-weight: 700; text-decoration: underline; text-decoration-thickness: 0.125rem; text-underline-offset: 0.2em; }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-disabled="true"]) { color: rgb(var(--rgb-text) / 0.32); cursor: default; }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-disabled="true"] .cal-day) { background: none; box-shadow: none; }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"] .cal-day) { background: var(--text); color: var(--ground); }
-  span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"]:not(.is-today) .cal-day) { box-shadow: none; }
+  span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"] .cal-day) { box-shadow: none; }
   /* Legende in einer Zeile unter dem Monat: nur die Nachfrage-Stufen dieses Monats als kleine Punkte, leise wie die
      Wochentage, dazu der Frühbucher-Punkt oder der Hinweis auf die Drohnen-Grenze */
   span ~ :global(:where(.inquiry) .ask .cal-legend) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1-5) var(--space-3-5); margin: var(--space-2-5) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); font: 400 var(--text-label)/1.2 var(--body); color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -246,7 +247,10 @@
   span ~ :global(:where(.inquiry) .ask .cal-key[data-early] i) { width: 0.3125rem; height: 0.3125rem; margin-inline: 0.28125rem; background: var(--cyan); box-shadow: none; }
   span ~ :global(:where(.inquiry) .ask .cal-key-note) { white-space: normal; text-align: center; }
   span ~ :global(:where(.inquiry) .ask .cal td:focus-visible) { outline: none; }
-  span ~ :global(:where(.inquiry) .ask .cal td:focus-visible .cal-day) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
+  /* Tastaturfokus: heller Ring in Textfarbe mit Abstand (17:1 gegen den Grund), klar getrennt von der Hochsaison-Kontur;
+     nach dem Öffnen mit Maus/Finger erst ab der ersten Taste (is-pointer, date-calendar.ts) */
+  span ~ :global(:where(.inquiry) .ask .cal td:focus-visible .cal-day) { outline: 2px solid var(--text); outline-offset: 2px; }
+  span ~ :global(:where(.inquiry) .ask .cal.is-pointer td:focus-visible .cal-day) { outline: none; }
   /* Runde 5: nach dem bestätigten Versand nur noch die Bestätigung, bis die Danke-Seite lädt (kein volles Formular mehr) */
   span ~ :global(:where(.inquiry) .ask.is-sent > :not(.form-status, .sent-next)) { display: none; }
   span ~ :global(:where(.inquiry) .ask.is-sent .form-status) { display: flex; gap: var(--space-3); align-items: flex-start; margin: 0; font: 500 var(--text-lg)/1.35 var(--display); color: var(--head); }

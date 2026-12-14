@@ -20,12 +20,13 @@ export function dateCalendar(input: HTMLInputElement, locale: string, drones: ()
     module = undefined; box.classList.remove('has-cal'); button.hidden = true;
     return undefined;
   }));
-  const toggle = (from: HTMLElement) => { void load().then((m) => m?.toggleCalendar({ input, box, button, locale, drones, returnTo: from })); };
-  button.addEventListener('click', () => toggle(button));
+  // pointer: mit Maus oder Finger geöffnet (click mit detail > 0); dann zeigt der Kalender erst nach einer Taste einen Fokusring
+  const toggle = (from: HTMLElement, pointer = false) => { void load().then((m) => m?.toggleCalendar({ input, box, button, locale, drones, returnTo: from, pointer })); };
+  button.addEventListener('click', (event) => toggle(button, event.detail > 0));
   for (const target of [button, input]) target.addEventListener('pointerenter', () => { void load(); }, { once: true });
   input.addEventListener('click', (event) => {
     if (input.disabled || button.hidden) return;
-    event.preventDefault(); toggle(input);
+    event.preventDefault(); toggle(input, event.detail > 0);
   });
   input.addEventListener('keydown', (event) => { if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); toggle(input); } });
   const sync = () => { button.disabled = input.disabled; };

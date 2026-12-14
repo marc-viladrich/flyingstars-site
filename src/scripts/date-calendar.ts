@@ -8,7 +8,7 @@ import { isoDay } from './date-field';
 import { bookingDay, dateTerms, earlyEligible } from '../content/price-model.mjs';
 import { discountBadge, earlyMinHint, seasonLabel } from './discount-label';
 
-type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; drones: () => number; returnTo: HTMLElement };
+type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; drones: () => number; returnTo: HTMLElement; pointer?: boolean };
 let current: { close: (focus: boolean) => void } | undefined;
 
 /** Öffnet den Kalender oder schließt einen offenen. */
@@ -26,7 +26,7 @@ const addMonths = (d: Date, n: number) => {
 const sameDay = (a?: Date, b?: Date) => Boolean(a && b && a.getTime() === b.getTime());
 const parse = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(+value.slice(0, 4), +value.slice(5, 7) - 1, +value.slice(8, 10)) : undefined;
 let seq = 0;
-function openCalendar({ input, box, button, locale, drones, returnTo }: Options) {
+function openCalendar({ input, box, button, locale, drones, returnTo, pointer = false }: Options) {
   const tag = locale === 'en' ? 'en-GB' : locale === 'nl' ? 'nl-NL' : 'de-DE';
   const today = dayStart(bookingDay());
   let selected = parse(input.value);
@@ -148,7 +148,10 @@ function openCalendar({ input, box, button, locale, drones, returnTo }: Options)
     if (moves[event.key]) { event.preventDefault(); moveTo(moves[event.key]()); }
     else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(cell); }
   });
+  // Mit Maus/Finger geöffnet: der Starttag hat den Fokus, aber noch keinen Ring; die erste Taste zeigt ihn (14.12.2026)
+  dialog.classList.toggle('is-pointer', pointer);
   dialog.addEventListener('keydown', (event) => {
+    dialog.classList.remove('is-pointer');
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); return; }
     if (event.key !== 'Tab') return;
     // Fokus bleibt im Dialog: vorheriger Monat, nächster Monat, Tagesraster

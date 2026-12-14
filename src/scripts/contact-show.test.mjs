@@ -187,6 +187,12 @@ test('Kalender zeigt Hochsaison-Stufen ohne Preis, Frühbucher als eigenes Zeich
   assert.ok(ratio(mix(Number(levels[1][3])), ground) >= 3, 'Kontur der Hochsaison');
   for (const a of levels.map(m => Number(m[2])).flatMap(a => [a, a + 0.05])) assert.ok(ratio(text, mix(a)) >= 4.5, `Kontrast bei Füllung ${a}`);
   assert.match(css, /td\[aria-disabled="true"\] \.cal-day\) \{ background: none; box-shadow: none; \}/, 'nicht wählbare Tage ohne Kreis');
+  // Kontur bedeutet nur Hochsaison: heute ohne Ring, Fokus als heller Ring mit Abstand (nicht amber), gewählt ohne Kontur
+  assert.doesNotMatch(css.split('td.is-today .cal-day) {')[1].split('}')[0], /box-shadow|outline/);
+  assert.match(css, /\.cal td:focus-visible \.cal-day\) \{ outline: 2px solid var\(--text\); outline-offset: 2px; \}/);
+  assert.match(css, /\.cal\.is-pointer td:focus-visible \.cal-day\) \{ outline: none; \}/);
+  assert.match(css, /td\[aria-selected="true"\] \.cal-day\) \{ box-shadow: none; \}/);
+  assert.ok(ratio(text, ground) >= 3, 'Fokusring');
   for (const item of ['.cal-key i', 'td[data-season] .cal-day']) {
     const rule = css.split(item + ') {')[1].split('}')[0];
     assert.ok(rule.includes('var(--tint)') && rule.includes('var(--ring)'));
