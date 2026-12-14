@@ -138,7 +138,7 @@ test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkei
     assert.equal(showcaseLogoMotion(otherId, pts), null, `${otherId} bleibt statisch`);
   }
   // Start- und Endpose (inkl. Vor- und Nachstand) entsprechen exakt den Logo-Punkten
-  for (const tCheck of [-1, 0, 0.45, 7.15, motion.hold, motion.hold + 1]) {
+  for (const tCheck of [-1, 0, 0.40, 7.40, motion.hold, motion.hold + 1]) {
     const p = motion.poseAt(tCheck);
     assert.equal(p.length, pts.length);
     for (let j = 0; j < pts.length; j++) {
@@ -147,6 +147,15 @@ test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkei
       assert.equal(p[j][2], pts[j][2], `t=${tCheck} Punkt ${j} z unverändert`);
     }
   }
+  // Standpose (f133): Vorder- und Hinterpfoten auf gemeinsamer Bodenlinie, Schwanz tief, kompakte Hüllbox
+  const standStart = motion.poseAt(PUMA_JUMP_PHASES[0].from);
+  const frontPawY = Math.min(...[49, 50, 51, 5, 4].map((i) => standStart[i][1]));
+  const hindPawY = Math.min(...[1, 24, 25, 23].map((i) => standStart[i][1]));
+  assert.ok(Math.abs(frontPawY - hindPawY) <= 0.05, `gemeinsame Bodenlinie: Vorderpfote ${frontPawY.toFixed(3)} vs. Hinterpfote ${hindPawY.toFixed(3)}`);
+  assert.ok(pts[85][1] - standStart[85][1] > 0.55, `Schwanz im Stand tief (${standStart[85][1].toFixed(2)} vs. Logo ${pts[85][1].toFixed(2)})`);
+  const fxs = motion.fitPts.map((p) => p[0]), fys = motion.fitPts.map((p) => p[1]);
+  assert.ok(Math.max(...fxs) - Math.min(...fxs) <= 2.2, `Hüllbox-Breite kompakt (${(Math.max(...fxs) - Math.min(...fxs)).toFixed(3)})`);
+  assert.ok(Math.max(...fys) - Math.min(...fys) <= 1.65, `Hüllbox-Höhe kompakt (${(Math.max(...fys) - Math.min(...fys)).toFixed(3)})`);
   // Alle drei Phasen bewegen die Figur deutlich (Stand → Absprung → Streckung: diagonal nach links-oben)
   const centroid = (list) => [list.reduce((s, p) => s + p[0], 0) / list.length, list.reduce((s, p) => s + p[1], 0) / list.length];
   const stand = motion.poseAt(PUMA_JUMP_PHASES[0].to);
@@ -176,7 +185,7 @@ test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkei
   assert.ok(maxAccel <= LIMITS.accel, `max. Beschleunigung ${maxAccel.toFixed(3)} u/s² (Grenze ${LIMITS.accel})`);
   // prefers-reduced-motion: Logo steht zu jedem Zeitpunkt (auch bei t = 2,5 s wie in show-field.js settle())
   const stillMotion = showcaseLogoMotion('puma', pts, { reducedMotion: () => true });
-  for (const tCheck of [0, 2.5, 2.95, 4.45, 5.65, motion.hold]) {
+  for (const tCheck of [0, 2.5, 3.20, 4.70, 5.95, motion.hold]) {
     const p = stillMotion.poseAt(tCheck);
     for (let j = 0; j < pts.length; j++) {
       assert.equal(p[j][0], pts[j][0], `reduced-motion t=${tCheck} Punkt ${j} x`);
@@ -191,7 +200,7 @@ test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkei
     set('document', { hidden: false, documentElement: { classList: { contains: () => false } }, addEventListener() {}, createElement: () => ({ getContext: () => ctx }) });
     set('IntersectionObserver', class { observe() {} }); set('requestAnimationFrame', () => 1); set('cancelAnimationFrame', () => {});
     const field = createField({ dataset: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: st.W, height: st.H }) }, { view: () => ({ top: 8, bottom: 0 }), fitProjected: true });
-    for (const tCheck of [0, 2.95, 4.45, 5.65, 7.15]) {
+    for (const tCheck of [0, 2.40, 3.20, 4.70, 5.95, 7.40]) {
       field.show({ beats: [{ pts: motion.poseAt(tCheck), hold: Infinity, ...logoFrame(motion.fitPts, st) }] }, pts.length, 1, { instant: true });
       for (const [x, y] of field.screenOf()) {
         assert.ok(x >= 0 && x <= st.W && y >= 0 && y <= st.H, `PUMA-Sprung ${st.name} t=${tCheck} außerhalb (${x.toFixed(1)}, ${y.toFixed(1)})`);
