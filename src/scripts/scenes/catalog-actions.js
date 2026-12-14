@@ -106,8 +106,37 @@ export function glassGroups(f) {
 }
 const progress = (t, start, duration) => smooth((t-start)/duration);
 const interpolate = (p,q,u,o) => { for(let k=0;k<3;k++) o[k]=p[k]+(q[k]-p[k])*u; };
+// Katalog Nr. 131. Drei voneinander getrennte Silhouetten. Die beiden
+// Handflügel folgen dem Arm mit Verzögerung, der Körper federt leicht nach.
+function bats(pts) {
+  const flock = [
+    { x: -0.5, y: 0.07, tilt: -0.29, phase: 0, beats: 4 },
+    { x: 0.54, y: 0.39, tilt: 0.21, phase: 2.2, beats: 5 },
+    { x: 0.53, y: -0.3, tilt: 0.28, phase: 4.3, beats: 4 },
+  ];
+  const joints = pts.map(([x,y]) => {
+    const bat = flock[x < 0.06 ? 0 : y > 0 ? 1 : 2];
+    const c = Math.cos(bat.tilt), s = Math.sin(bat.tilt);
+    const span = (x-bat.x)*c + (y-bat.y)*s, side = Math.sign(span);
+    const pivot = distance => [bat.x + side*distance*c, bat.y + side*distance*s];
+    return { bat, side, arm: Math.abs(span) > .086, hand: Math.abs(span) > .245,
+      shoulder: pivot(.086), wrist: pivot(.245) };
+  });
+  const duration = 6;
+  return { duration, live: (b,j,t,o) => {
+    const {bat,side,arm,hand,shoulder,wrist} = joints[j];
+    const u = TAU*t/duration, phase = bat.beats*u + bat.phase;
+    const gain = smooth(t/.4) * smooth((duration-t)/.4);
+    if (hand) roll(o, side*.117*gain*Math.sin(phase-.85), wrist[0], wrist[1]);
+    if (arm) roll(o, side*.111*gain*Math.sin(phase), shoulder[0], shoulder[1]);
+    roll(o, .04*gain*Math.sin(u+bat.phase), bat.x, bat.y);
+    o[1] += gain*(.022*Math.cos(u+bat.phase) - .009*Math.sin(phase-.45));
+  }};
+}
+
 /** Dedicated actions share the catalogue's stable point identity and the engine's reduced-motion path. */
 export function catalogAction(key,f,pts,options) {
+  if(key==='fledermaeuse') return bats(pts);
   if(key==='smiley') {
     const eye=pts.flatMap((p,j)=>p[0]>.12&&p[0]<.55&&p[1]>.02&&p[1]<.36?[j]:[]).sort((a,b)=>pts[a][0]-pts[b][0]);
     // Claude, Runde 28: alle Augendrohnen auf einer kurzen Linie standen dichter als jede andere Stelle des Bildes und

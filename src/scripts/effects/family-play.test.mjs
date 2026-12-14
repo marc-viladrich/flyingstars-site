@@ -65,3 +65,39 @@ test('Bei reduzierter Bewegung bleibt der erste Fang stehen', async () => {
   assert.deepEqual(x,stillX);
   assert.deepEqual(y,stillY);
 });
+
+test('Der Unterkiefer öffnet vor dem Fang, greift das Spielzeug und lässt beim Abwurf wieder los', async () => {
+  const {count,colors,behaviour}=await chopperMood('play');
+  const dog=dogRig(), x=new Float32Array(count), y=new Float32Array(count);
+  const sw={col:colors.slice(),wt:new Float32Array(count)};
+  const jaw=dog.pts.findIndex(d=>d.b.includes('jaw'));
+  const tongue=dog.pts.findIndex(d=>d.tag==='tongue');
+  assert.ok(jaw>0 && tongue>=0);
+  const at=t=>{
+    behaviour(1+t,x,y,sw);
+    return Math.hypot(x[jaw]-x[jaw-1],y[jaw]-y[jaw-1]);
+  };
+  const closed=at(0);
+  for (const half of [0,6.2]) {
+    const first=half ? count-16 : count-29, last=half ? count : count-16;
+    // Das Spielzeug passiert die Nase von vorn und taucht erst beim Zufassen ein.
+    for(let t=1.7;t<2.04;t+=.025){
+      at(half+t);
+      for(let j=first;j<last;j++) for(let i=0;i<CHOPPER_COUNT;i++){
+        assert.ok(Math.hypot(x[i]-x[j],y[i]-y[j])>.012, 'vorzeitiger Kontakt bei '+t);
+      }
+    }
+    const open=at(half+1.98);
+    assert.ok(open>closed+.06);
+    const [r,g,b]=sw.col.slice(3*tongue,3*tongue+3);
+    assert.ok(r>210 && g<145 && b>110);
+    assert.ok(sw.wt[tongue]>.8);
+    const grip=at(half+2.55);
+    assert.ok(grip>closed+.02 && grip<open-.01);
+    const center=a=>a.slice(first,last).reduce((s,v)=>s+v,0)/(last-first);
+    assert.ok(y[jaw-1]<center(y) && y[jaw]>center(y));
+    assert.ok(at(half+3.45)>grip+.01);
+    assert.ok(Math.abs(at(half+4.3)-closed)<.001);
+    assert.deepEqual(sw.col.slice(0,3*CHOPPER_COUNT),dog.colors);
+  }
+});

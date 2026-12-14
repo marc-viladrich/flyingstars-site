@@ -93,3 +93,25 @@ test('Bagger · Fahrwerk bleibt am Boden, die Ladung folgt dem Löffel und fäll
     assert.ok(pose('soil',9.75).every(p=>p[1]<-0.58));
   }
 });
+
+test('2D-Fledermäuse · pro Tier zwei schlagende Flügel, unterschiedliche Phasen und unveränderte Ruhezeichnung',async()=>{
+  const motif=OCCASIONS.flatMap(o=>o.motifs).find(m=>m.id==='fledermaeuse');
+  for(const n of [100,150,190]) {
+    const b=(await (await prepareScene(motif.tiers.SPARK,n))()).beats[0];
+    const spread=[];
+    for(const [x,y] of [[-.5,.07],[.54,.38],[.53,-.3]]){
+      const ids=b.pts.flatMap(([px,py],j)=>(x<0 ? px<.06 : px>.06 && y*py>0) && sample(b,j,0)[3]>.1 ? [j] : []);
+      const nearest=(tx)=>ids.reduce((a,j)=>Math.abs(b.pts[j][0]-tx)<Math.abs(b.pts[a][0]-tx)?j:a);
+      const left=nearest(x-1),right=nearest(x+1),mid=nearest(x);
+      for (const j of ids) assert.ok(distance(sample(b,j,0),b.pts[j])<1e-7);
+      const swing=Array.from({length:60},(_,k)=>{
+        const lift=j=>sample(b,j,k/30)[1]-b.pts[j][1];
+        return (lift(left)+lift(right))/2-lift(mid);
+      });
+      const range=Math.max(...swing)-Math.min(...swing);
+      assert.ok(range>.06 && range<.19, String(range));
+      spread.push(swing.indexOf(Math.max(...swing)));
+    }
+    assert.equal(new Set(spread).size,3);
+  }
+});

@@ -184,6 +184,15 @@ function dogDrive(v, u) {
   const y = 0.42 * lift + 0.012 * lift * Math.sin(16 * w * u);
   return { crouch, lift, land, y };
 }
+// Erst öffnet Chopper weit, fasst beim Kontakt nach und löst den Griff
+// vor dem Rollenlassen. Die Frisbee braucht weniger Platz als der Ball.
+function jawAngle(v, disc) {
+  const grip = disc ? 0.245 : 0.405;
+  const reach = disc ? 0.51 : 0.65;
+  return grip * hill(v, CATCH-0.66, DROP+0.58, 0.38)
+    + (reach-grip) * hill(v, CATCH-0.54, CATCH+0.14, 0.28)
+    + 0.21 * hill(v, DROP-0.19, DROP+0.42, 0.23);
+}
 function dogQ(v, u) {
   const d = dogDrive(v, u), b = dogDrive(v - 0.06, u - 0.06), c = dogDrive(v - 0.14, u - 0.14);
   const vy = (d.y - b.y) / 0.06, vyLate = (b.y - c.y) / 0.08;
@@ -192,12 +201,18 @@ function dogQ(v, u) {
   const paddle = Math.sin(30 * w * u);
   const settle = v > 3.0 && v < 4.2 ? Math.sin(TAU * 2.6 * (v - 3.0)) * Math.exp(-3 * (v - 3.0)) : 0;
   const flutter = fly * 0.14 * Math.sin(18 * w * u);
+  const disc = u >= H, jaw = jawAngle(v, disc);
   return {
+    jaw, rim: (disc ? 0.054 : 0.018) * hill(v, RELEASE, HOME, 0.4),
+    tongue: 0.42 * jaw + 0.52 * jawAngle(v - 0.085, disc) + 0.06 * jaw * Math.sin(12 * v),
+    // Leicht zurückfedern und dem Spielzeug zuletzt entgegenspringen.
+    // So landet es zwischen den Lippen und durchquert nicht erst die Nase.
+    x: -0.104 * ease(span(v, 1.32, 1.88)) * (1 - ease(span(v, 1.95, 2.23))),
     y: d.y, squash: 1 - 0.06 * d.crouch - 0.08 * d.land,
     a: 0.15 * hill(v, 1.2, 2.05, 0.35) - 0.1 * hill(v, 2.3, 3.05, 0.3) + 0.015 * Math.sin(2 * w * u),
     spine: 0.05 * fly - 0.03 * d.crouch,
     neck: 0.07 * hill(v, 0.5, 2.0, 0.4) - 0.05 * d.crouch,
-    head: 0.12 * hill(v, 0.5, 2.0, 0.4) - 0.14 * hill(v, 2.05, 2.45, 0.12) + 0.08 * hill(v, 2.4, 3.4, 0.2) + 0.04 * Math.sin(4 * w * u),
+    head: 0.19 * hill(v, 0.5, 2.16, 0.4) - 0.10 * hill(v, 2.05, 2.45, 0.12) + 0.08 * hill(v, 2.4, 3.4, 0.2) + 0.04 * Math.sin(4 * w * u),
     // Ohr flattert im Propellerwind und schwingt beim Steigen/Sinken natürlich mit (klappt nie unnatürlich waagerecht weg)
     ear: [
       Math.max(-0.55, Math.min(0.32, 0.22 * vy - 0.18 * fly)) + flutter + 0.24 * settle + 0.06 * Math.sin(6 * w * u),
@@ -258,6 +273,16 @@ async function playScene(dog, count, colors) {
     const half = u < H ? 0 : 1, v = u - half * H;
     const face = half === 0 ? -1 : 1; // Chopper schaut zum werfenden Kind
     const dq = dogQ(v, u);
+    const blush = ease(span(dq.jaw, 0, 0.26));
+    for (const j of dog.tongue) {
+      if (sw?.wt) sw.wt[j] += 0.31 * blush;
+      if (sw?.col) {
+        const c = j * 3;
+        sw.col[c] = colors[c] + (255 - colors[c]) * blush;
+        sw.col[c+1] = colors[c+1] + (93 - colors[c+1]) * blush;
+        sw.col[c+2] = colors[c+2] + (153 - colors[c+2]) * blush;
+      }
+    }
     // Wende zum anderen Kind am Ende jeder Hälfte als lebendige Wolke (wie die 404)
     const tk = span(v, HOME, H);
     let mouth;

@@ -24,7 +24,7 @@ export async function pointGeometry({ id, n, flat, motion, spark, sparkLimit }) 
   return { f, source, round, hub, ...attach(sample.pts, source, L.drop), anchors: sample.anchors ?? 0, dots: sample.dots, lineParts: sample.pts.map((p) => p[3]) };
 }
 /** Aktionen, die nur Lagen lesen (keine Katalogindizes): sie laufen direkt auf den abgetasteten Drohnen. */
-const BY_PLACE = new Set(['smiley', 'handschlag', 'zahnraeder', 'batterie']);
+const BY_PLACE = new Set(['fledermaeuse', 'smiley', 'handschlag', 'zahnraeder', 'batterie']);
 /** Aktionen, die eine eigene Form bauen (starre Hände, Räder im Eingriff): die Drohnen haben keinen Katalog-Elternpunkt. */
 const OWN_FORM = new Set(['handschlag', 'zahnraeder', 'batterie']);
 /** Profile, die das ganze Bild in der Bildebene drehen: das Bild muss rund sein, sonst eiert es (Wächter im Test). */

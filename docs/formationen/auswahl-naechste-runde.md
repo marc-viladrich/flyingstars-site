@@ -19,7 +19,7 @@ Das [Inventar](messung.md#inventar-aller-175-motive) umfasst 175 Motiv-IDs, 498 
 | 15 | [Bagger](../../src/scripts/scenes/catalog-3d/aktionen.js) | Die Schaufel nimmt Erde auf. Der Oberwagen schwenkt und die Ladung fällt heraus. |
 | 20 | [Siegessäule](../../src/scripts/scenes/catalog-3d/wahrzeichen.js) | Ab 150 die Zeichnung, ab 200 das bisherige räumliche Modell und ab 300 die offene Säulenhalle mit ausgearbeiteter Viktoria. |
 
-Fledermäuse, Golfer und Bagger sind bei 100 bis 190 Drohnen weiterhin die 2D-Zeichnungen aus dem Katalog. Ab 200 spielen die animierten 3D-Fassungen mit höchstens 480 sichtbaren Punkten.
+Fledermäuse, Golfer und Bagger sind bei 100 bis 190 Drohnen weiterhin die 2D-Zeichnungen aus dem Katalog. In der [2D-Fassung der Fledermäuse](../../src/scripts/scenes/catalog-actions.js) schlagen Arm- und Handflügel mit leichtem Nachlauf. Jedes Tier hat seinen eigenen Rhythmus. Ab 200 spielen die animierten 3D-Fassungen mit höchstens 480 sichtbaren Punkten.
 
 ## Bisherige Fassungen
 
@@ -29,7 +29,7 @@ Die Tests für [Stufen und Bewegungen](../../src/scripts/scenes/catalog-aktion.t
 
 ## Hochzeitsmotive und PUMA
 
-Herztunnel und Flügelherz haben ab 200 jeweils einen eigenen Platz im Ablauf. Bei Amor stehen alle Herzlinien bis zum Treffer fest und wachsen einmal gemeinsam um 2,2 Prozent. Der Falter landet am Lotus, trinkt und hebt ab. Aus den Blütenlinien entsteht das Herz. In der Hochzeitsszene fängt wieder der ursprüngliche Dackel Chopper mit seinem Propeller die Würfe der neu animierten Kinder. Die Kinder gehen zum Wurf in die Knie und reagieren auf Ball und Frisbee.
+Herztunnel und Flügelherz haben ab 200 jeweils einen eigenen Platz im Ablauf. Bei Amor stehen alle Herzlinien bis zum Treffer fest und wachsen einmal gemeinsam um 2,2 Prozent. Der Falter landet am Lotus, trinkt und hebt ab. Aus den Blütenlinien entsteht das Herz. In der Hochzeitsszene fängt wieder der ursprüngliche Dackel Chopper mit seinem Propeller die Würfe der neu animierten Kinder. Die Kinder gehen zum Wurf in die Knie und reagieren auf Ball und Frisbee. Chopper öffnet beim Sprung den Unterkiefer und die vier Punkte seines Lächelns zeichnen eine rosa Zunge. Beim Ball schließt er das Maul weniger weit als beim Griff an den Rand der Frisbee. Die [Tests zu beiden Würfen](../../src/scripts/effects/family-play.test.mjs) prüfen Anflug, Griff und Loslassen.
 
 Die erste Pose des Pumas ist der Stand auf dem Boden. Aus dem Abdruck geht die Katze ohne Zwischenhalt in die 96 Punkte des Logos über. Bei reduzierter Bewegung steht das Logo von Anfang an.
 

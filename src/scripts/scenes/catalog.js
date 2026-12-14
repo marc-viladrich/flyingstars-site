@@ -38,7 +38,7 @@ const bodyData = memoize(async (key, n, tier) => {
   return unpackBody(geometry);
 }, 40);
 const pointData = memoize((options) => compute('pointGeometry', options), 80);
-const flatActions = new Set(['smiley', 'handschlag', 'zahnraeder', 'anstossen', 'konfetti', 'batterie']);
+const flatActions = new Set(['fledermaeuse', 'smiley', 'handschlag', 'zahnraeder', 'anstossen', 'konfetti', 'batterie']);
 const noAction = () => null;
 // Runde 6 (Marc 03.12.2026: der Handschlag von früher war besser): er trägt in 2D wieder alle Drohnen wie am 20.11.; die
 // Lesbarkeitsgrenze für 2D-Motive (SPARK_AB als Bezugszahl, Runde 3) machte seine Hände dünn und den Griff unruhig

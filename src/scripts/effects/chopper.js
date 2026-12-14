@@ -26,6 +26,8 @@ const DOG_BONES = [
   { name: 'fF', parent: 'chest', at: [0.105, 0.145] }, { name: 'fFlo', parent: 'fF', at: [0.122, 0.075] },
   { name: 'hN', parent: 'hips', at: [-0.245, 0.155] }, { name: 'hNlo', parent: 'hN', at: [-0.265, 0.075] },
   { name: 'hF', parent: 'hips', at: [-0.17, 0.155] }, { name: 'hFlo', parent: 'hF', at: [-0.188, 0.075] },
+  { name: 'jaw', parent: 'head', at: [0.389, 0.404] },
+  { name: 'tongue', parent: 'head', at: [0.412, 0.439] },
 ];
 const dTrunk = (p) => { const a = sstep((p[0] + 0.13) / 0.26); return [['hips', 1 - a], ['chest', a]]; };
 const NECK = [[0.165, 0.285], [0.255, 0.42]];
@@ -92,7 +94,7 @@ export function dogRig() {
   const extra = [
     { pts: [[0.368, 0.52]], n: 1, ends: true, tag: 'eye', light: 1.38, layer: 'body', group: 'dog' },
     // Freundliches Lächeln mit guter Luft zum Unterkiefer, auch klein klar lesbar
-    { pts: spline([[0.522, 0.432], [0.484, 0.422], [0.446, 0.432], [0.422, 0.452]], 6), tag: 'dog', light: 0.68, inside: 'body', group: 'dog', ends: true, n: 4 },
+    { pts: spline([[0.522, 0.432], [0.484, 0.422], [0.446, 0.432], [0.422, 0.452]], 6), tag: 'tongue', light: 0.68, inside: 'body', group: 'dog', ends: true, n: 4 },
     { pts: spline([[0.12, 0.358], [0.195, 0.312], [0.272, 0.264]], 6), tag: 'collar', light: 0.68, inside: 'body', under: ['ear'], group: 'dog', mult: 1.0 },
     { pts: [[0.278, 0.684], [0.278, 0.742]], tag: 'stem', light: 0.94, layer: 'body', group: 'dog', ends: true, n: 3 }, // Propellerstange klar über der Mütze
     { pts: [[0.265, 0.24]], n: 1, ends: true, tag: 'charm', light: 0.92, layer: 'body', group: 'dog' },
@@ -100,7 +102,19 @@ export function dogRig() {
     { pts: spline([[-0.125, 0.308], [-0.188, 0.265], [-0.222, 0.198]], 6), tag: 'dog', light: 0.45, inside: 'body', group: 'dog', mult: 0.75 }, // Keule
   ];
   const pts = buildFigure({ layers, extra, groups: { dog: DOG_CONTOUR } });
-  for (const q of pts) q.bi = q.b.map((name) => DOG_BONE_INDEX[name] * 6);
+  // Die Schnauze hat zwei getrennte Konturen. Nur die Unterkante schwenkt
+  // um den Kiefer, an der Wange läuft ihr Gewicht weich aus. Die vier
+  // Punkte des Lächelns werden bei geöffnetem Maul zur Zunge.
+  const tongue = [];
+  for (const [j, q] of pts.entries()) {
+    if (q.tag === 'tongue') {
+      q.b = ['tongue']; q.w = [1]; tongue.push(j);
+    } else if (q.tag === 'dog' && q.x > 0.36 && q.y < 0.415) {
+      const weight = sstep((q.x - 0.36) / 0.07);
+      q.b = ['jaw', 'head']; q.w = [weight, 1-weight]; q.line = 'jaw';
+    }
+    q.bi = q.b.map((name) => DOG_BONE_INDEX[name] * 6);
+  }
   const colors = new Uint8Array(CHOPPER_COUNT * 3), light = new Float32Array(CHOPPER_COUNT);
   let ci = 0;
   for (const q of pts) {
@@ -108,7 +122,7 @@ export function dogRig() {
     colors.set(col, 3 * ci); light[ci++] = q.light;
   }
   for (let k = 0; k < 2 * DOG_BLADE; k++) { colors.set([150, 245, 250], 3 * ci); light[ci++] = 0.92; }
-  dogCache = { pts, bones: DOG_BONES, hubBind: { b: ['head'], w: [1] }, colors, light };
+  dogCache = { pts, tongue, bones: DOG_BONES, hubBind: { b: ['head'], w: [1] }, colors, light };
   return dogCache;
 }
 
@@ -135,6 +149,8 @@ export function dogPose(q) {
       case 'hips': return { a: -(q.spine ?? 0) };
       case 'neck': return { a: q.neck ?? 0 };
       case 'head': return { a: q.head ?? 0 };
+      case 'jaw': return { a: -(q.jaw ?? 0) };
+      case 'tongue': return { a: -(q.tongue ?? 0) };
       case 'earA': return { a: q.ear?.[0] ?? 0 };
       case 'earB': return { a: q.ear?.[1] ?? 0 };
       case 'tail1': case 'tail2': case 'tail3': return { a: q.tail?.[+name.at(-1) - 1] ?? 0 };
@@ -198,6 +214,8 @@ function solveDogMats(q) {
   writeBone(13, fF?.[0] ?? 0, 1, 1, 0, 0); writeBone(14, fF?.[1] ?? 0, 1, 1, 0, 0);
   writeBone(15, hN?.[0] ?? 0, 1, 1, 0, 0); writeBone(16, hN?.[1] ?? 0, 1, 1, 0, 0);
   writeBone(17, hF?.[0] ?? 0, 1, 1, 0, 0); writeBone(18, hF?.[1] ?? 0, 1, 1, 0, 0);
+  writeBone(DOG_BONE_INDEX.jaw, -(q.jaw ?? 0), 1, 1, 0, 0);
+  writeBone(DOG_BONE_INDEX.tongue, -(q.tongue ?? 0), 1, 1, 0, 0);
 }
 
 /**
@@ -233,8 +251,12 @@ export function putDog(rig, q, { x = 0, y = 0, size = 1, face = 1, ox = DOG_CENT
       i++;
     }
   }
-  const mx = h0 * DOG_MOUTH[0] + h1 * DOG_MOUTH[1] + h4;
-  const my = h2 * DOG_MOUTH[0] + h3 * DOG_MOUTH[1] + h5;
+  // Der Fangpunkt sitzt zwischen den Lippen. Die flache Scheibe greift
+  // Chopper am Rand, der Ball liegt etwas tiefer im Maul.
+  const biteX = DOG_MOUTH[0] + (q.rim ?? 0);
+  const biteY = DOG_MOUTH[1] - 0.086 * Math.sin(q.jaw ?? 0);
+  const mx = h0 * biteX + h1 * biteY + h4;
+  const my = h2 * biteX + h3 * biteY + h5;
   return { i, mouth: [x + sx * (mx - ox), y - size * (my - oy)] };
 }
 
