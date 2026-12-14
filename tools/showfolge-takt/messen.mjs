@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { decodeFsb } from '../../src/scripts/show-data-fsb.js';
 import { unpackClip } from '../../src/scripts/show-data.js';
 import * as current from '../../src/scripts/show-sequence-time.mjs';
+import { teaserDirection } from '../../src/scripts/show-sequence-direction.mjs';
 import { paceSegments } from '../../src/scripts/show-sequence-pace.mjs';
 
 const XF_PACED = 1.1, RATE_PACED = 0.12, FPS = 60;
@@ -26,7 +27,8 @@ export function loadShow(slug) {
 /** Simuliert die Uhr der Show oben über `loops` Umläufe. Liefert je Bild { cur, tau, xf } (xf: { to, tauB }). */
 export function simulate({ index, scenes, clips }, { time = current, legacy = false, userK = 1, loops = 1.3, fps = FPS } = {}) {
   const N = scenes.length, BASE = index.speed ?? 5, GAP = index.gapSpeed ?? 1;
-  const segs = clips.map((c, i) => paceSegments(c, scenes[i].gaps ?? []));
+  const direction = teaserDirection(index.teaser);
+  const segs = clips.map((c, i) => direction?.sections.get(scenes[i].id) ?? paceSegments(c, scenes[i].gaps ?? []));
   const caps = (i) => ({ ...current.PACE_CAPS, stand: scenes[i].stand ?? index.stand ?? current.PACE_CAPS.stand });
   const inGap = (i, t) => (scenes[i].gaps ?? []).some(([a, b]) => t >= a && t < b);
   const slowAt = (i, t) => (scenes[i].slow ?? []).reduce((k, [a, b, f]) => (t >= a && t < b ? k * f : k), 1);
@@ -57,7 +59,17 @@ export function simulate({ index, scenes, clips }, { time = current, legacy = fa
     tau = legacy ? tau + d * rate : current.stopAtStand(segs[cur], tau, tau + d * rate);
     const n = (cur + 1) % N;
     if (joined(cur, n)) {
-      if (tau >= c.duration) { tau = legacy ? tau - c.duration : current.stopAtStand(segs[n], -1, tau - c.duration); if (n === 0) wrapped++; cur = n; entered++; }
+      if (tau >= c.duration) {
+        let carry = tau - c.duration;
+        if (direction) {
+          const nextRate = rateOf(n, 0);
+          carry *= nextRate / rate;
+          rate = nextRate;
+        }
+        tau = legacy ? carry : current.stopAtStand(segs[n], -1, carry);
+        if (n === 0) wrapped++;
+        cur = n; entered++;
+      }
       return;
     }
     if (tau >= c.duration - XF_PACED * rate && (legacy || tau >= current.lastStandEnd(segs[cur]))) {

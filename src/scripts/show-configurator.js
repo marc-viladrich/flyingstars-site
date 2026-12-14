@@ -40,7 +40,8 @@ import { t as message } from '../i18n/ui.mjs';
 //   Regler, der unten in update() das Paket umstellt
 import { getConfiguratorContent, unlockAt, bySeason, artForMotif, occasionOfMotif } from "../content/show-configurator.js";
 import { SHOW_PACKAGES, DRONE_RANGES, ART_TIER, packageForDrones, artOfPackage } from "../content/show-packages";
-import { DRONES_MIN, DRONES_MAX, DRONES_STEP, clampDrones, dronesForPackage, fromPrice, dronesToSlider, sliderToDrones } from "../content/price-model.mjs";
+import { DRONES_MIN, DRONES_STEP, dronesForPackage, fromPrice } from "../content/price-model.mjs";
+import { DRONES_MAX, clampDrones, dronesToSlider, sliderToDrones } from "../content/preview-slider.mjs";
 import { formatNumber, localeFormat } from "../i18n/routing.mjs";
 import { logoFrame } from "./logo-stage.mjs";
 import { counter } from "./count-to.js";
@@ -321,7 +322,7 @@ if (form) {
   // dasselbe. sc: das Modul; scFilter: gewählter Filter; scList: die Logos des Filters in der Reihenfolge des Himmels
   let logoMode = false, sc = null, scFilter = "all", scList = [];
   const showcaseModule = () => (sc ??= import("./logo-showcase.mjs").catch((error) => { sc = null; throw error; }));
-  // Regler mit Knick: der Wert ist die Position 0..SLIDER_STEPS auf der Spur, die Drohnenzahl rechnet price-model.mjs
+  // Regler mit Knick: der Wert ist die Position 0..SLIDER_STEPS auf der Spur, die Drohnenzahl rechnet preview-slider.mjs
   const slider = $("#cfg-drones"), SLIDER_STEPS = Number(slider.max) || 1000;
   const sliderDrones = () => sliderToDrones(Number(slider.value) / SLIDER_STEPS);
   // vor dem Laden schon gezogen: diese Zahl gilt; sonst die Startzahl aus dem HTML
@@ -802,7 +803,7 @@ if (form) {
   new IntersectionObserver(([entry]) => section.classList.toggle("is-near", entry.isIntersecting), { rootMargin: "0px 0px -20% 0px" }).observe(section);
 
   // Gemeinsamer Seiten-Zustand (show-state.mjs): Änderungen aus Preistabelle oder Kontaktformular übernehmen, ohne
-  // Großshow-Zahlen (> 1.500) zurück auf das Regler-Maximum zu kappen.
+  // größere Anfragen zurück auf das Regler-Maximum zu kappen.
   window.addEventListener("flyingstars:state-change", (e) => {
     if (e.detail?.source === "configurator") return;
     const n = Number(e.detail?.state?.drones);
@@ -821,9 +822,9 @@ if (form) {
     if (!link || !n || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (logoMode) back.click();
-    const url = new URL(location.href); url.searchParams.delete("paket"); url.searchParams.set("drohnen", String(clampDrones(n))); url.hash = section.id; history.replaceState(history.state, "", url);
+    const url = new URL(location.href); url.searchParams.delete("paket"); url.searchParams.set("drohnen", String(n)); url.hash = section.id; history.replaceState(history.state, "", url);
     first = false;
-    setDrones(n, { up: true });
+    setDrones(n, { up: true, emit: n <= DRONES_MAX });
     section.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
 

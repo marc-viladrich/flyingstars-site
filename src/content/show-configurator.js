@@ -79,16 +79,9 @@ const showClip = (id, label, caption, clips, min, { horizon = '', odyssey = 'swi
 /** Katalogmotiv, das ab so vielen Drohnen, wie die Show Spuren hat, als Ausschnitt aus einer echten Show spielt (clipOr). */
 const withShowClip = (m, clip, opts = { HORIZON: '', ODYSSEY: 'swing' }) => ({ ...m, tiers: Object.fromEntries(Object.entries(m.tiers).map(([pkg, ver]) => [pkg, pkg in opts ? { ...ver, build: `clipOr:${clip}${opts[pkg] ? `|${opts[pkg]}` : ''}:${ver.build}` } : ver])) });
 
-/**
- * Runde 10 (Marc 20.11.2026: „mindestens 2 freigeschaltete Motive“ bei 3D 250 und 2D 150, „Einige von den 110er/120er
- * Motiven könnten wir auf die 100-Drohnen-Kategorie runterbringen, damit es am Anfang nicht so leer wirkt“): Freischaltungen
- * gibt es nur auf diesen Stufen je Art, keine einzelnen bei 110, 130 oder 170. Jede Stufe, die etwas freischaltet, schaltet
- * mindestens zwei Motive frei (Wächter: scripts/show-unlock.test.mjs, über alle Anlässe und Arten).
- */
-// Runde 11 (Marc 20.11.2026: „für ALLE Anlässe für jede 100er Steigerungsstufe mindestens 2 Motive … sonst checkt man den
-// Mehrwert von mehr Drohnen nicht“): über den alten Stufen jede volle Hundert bis 1000. 2D endet bei 300, ab 400 wird
-// 2D automatisch 3D (TWO_D_LIMIT in show-packages.ts). Große Motive liegen in scenes/gross/ und laden je Motiv nach.
-const HUNDREDS = (from) => Array.from({ length: (1500 - from) / 100 + 1 }, (_, i) => from + i * 100);
+// Alle Anlässe nutzen dieselben Stufen. Einzelne Freischaltungen sind
+// möglich, damit identische Motive beim Anlasswechsel erreichbar bleiben.
+const HUNDREDS = (from) => Array.from({ length: (DRONE_RANGES.ODYSSEY.max - from) / 100 + 1 }, (_, i) => from + i * 100);
 export const STAGES = { SPARK: [100, 150, 200, 300], HORIZON: [200, 250, ...HUNDREDS(300)], ODYSSEY: [300, ...HUNDREDS(400)] };
 /** Kleinste Stufe ab n (über der letzten: n selbst, der Wächter meldet das). */
 const stage = (pkg, n) => STAGES[pkg].find((s) => s >= n) ?? n;
@@ -97,12 +90,6 @@ function catalogAb(key, pkg, min, first) {
   if (pkg === 'SPARK') return SPARK_AB.get(key) ?? stage(pkg, Math.max(min, 100));
   return stage(pkg, first ? Math.max(min, DRONE_RANGES[pkg].min) : DRONE_RANGES[pkg].min);
 }
-/**
- * Runde 10, Nachrunde (Marc: die aufwendigeren 3D-Körper „eher nein“ erst ab 250, sie bleiben bei 200): Kein Katalogmotiv mit
- * 3D-Fassung braucht mehr als 200 Drohnen (das größte, der Wasserball, hat 186 Punkte). 3D 250 schaltet darum in jedem Anlass
- * zwei Zugaben frei: thematisch passende 3D-Motive aus anderen Anlässen, die dort neu sind (in 2D ab 150, in 3D+ ab 300).
- */
-const zugabe = (m) => ab(m, { SPARK: 150, HORIZON: 250 });
 /** Runde 10: Schwelle einzelner Fassungen in einem Anlass anheben, z. B. ab(m, { SPARK: 150 }) (nie senken). */
 function ab(m, at) {
   const tiers = { ...m.tiers };
@@ -174,7 +161,22 @@ export function unlockAt(m, drones, tier) {
 // Silvester. Agenturen und Indoor haben keinen eigenen Anlass. `season` wie an den Karten: In diesen Monaten rückt der
 // Anlass nach vorn (bySeason unten). Vorausgewählt ist der erste Anlass dieser Ordnung, ein ?anlass=… gewinnt.
 function occasionsFor(locale) { const t = createTranslator(locale);
-return  [
+  // Eine Fassung hat in allen Anlässen dieselbe Untergrenze. Die Obergrenze
+  // der leuchtenden Punkte bestimmt unabhängig davon der jeweilige Builder.
+  const fromCount = (n, m) => ab(m, { HORIZON: n, ODYSSEY: n });
+  const shared = {
+    sternenkuppel: fromCount(400, motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0])),
+    weltenuhr: fromCount(800, motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0])),
+    phoenix: fromCount(600, motif('phoenix', t('showConfigurator.phoenix.label'), null, v('phoenix3d', t('showConfigurator.phoenix.caption3d')), v('phoenixStory', t('showConfigurator.phoenix.captionStory')), ['HORIZON', 0])),
+    schloss: fromCount(600, motif('schloss', t('showConfigurator.schloss.label'), null, v('castle3d', t('showConfigurator.schloss.caption3d')), v('castleStory', t('showConfigurator.schloss.captionStory')), ['HORIZON', 0])),
+    kompassgross: fromCount(500, motif('kompassgross', t('showConfigurator.kompassgross.label'), null, v('compassRose3d', t('showConfigurator.kompassgross.caption3d')), v('compassRoseStory', t('showConfigurator.kompassgross.captionStory')), ['HORIZON', 0])),
+    zeppelin: fromCount(600, motif('zeppelin', t('showConfigurator.zeppelin.label'), null, v('zeppelin3d', t('showConfigurator.zeppelin.caption3d')), v('zeppelinStory', t('showConfigurator.zeppelin.captionStory')), ['HORIZON', 0])),
+    dampflok: fromCount(600, motif('dampflok', t('showConfigurator.dampflok.label'), null, v('steamTrain3d', t('showConfigurator.dampflok.caption3d')), v('steamTrainStory', t('showConfigurator.dampflok.captionStory')), ['HORIZON', 0])),
+    astronaut: fromCount(600, motif('astronaut', t('showConfigurator.astronaut.label'), null, v('astronaut3d', t('showConfigurator.astronaut.caption3d')), v('astronautStory', t('showConfigurator.astronaut.captionStory')), ['HORIZON', 0])),
+    erde: fromCount(600, motif('erde', t('showConfigurator.erde.label'), null, v('earthGlobe3d', t('showConfigurator.erde.caption3d')), v('earthGlobeStory', t('showConfigurator.erde.captionStory')), ['HORIZON', 0])),
+    metropole: fromCount(600, motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0])),
+  };
+  return [
   // Reihenfolge der Motive = Ablauf der Show. Die letzte Angabe ist die Sprosse der Freischalt-Leiter (ohne Angabe: SPARK-Einstieg).
   // Runde 24: Katalogmotive (catalogMotif) spielen ab ihrer gezählten Punktzahl; withCatalogSpark ersetzt nur die SPARK-Fassung.
   // Moritz' Preistext (17.11.2026): Winter & Silvester zuerst, „Launch“ heißt „Marketing“ (die ID bleibt für bestehende Links)
@@ -182,21 +184,21 @@ return  [
     // 12.12.2026 (Marc): Ohne 3D/3D+-Trennung laufen Wink-Animationen und Zerlegen/Zusammensetzen schon ab 200 Drohnen.
     motif('schnee', t('showConfigurator.lightTree'), v('snow2d', t('showConfigurator.aSnowflakeTurns')), v('snowTreeStarStory', t('showConfigurator.aSnowflakeBecomesATreeOfLightsItsStarGrowsBig')), v('snowTreeStarStory', t('showConfigurator.aSnowflakeBecomesATreeOfLightsItsStarGrowsBig'))),
     ab(motif('spiralbaum', t('showConfigurator.spiralbaum.label'), null, v('spiralTreePlus3d', t('showConfigurator.spiralbaum.caption3d')), v('spiralTreePlusStory', t('showConfigurator.spiralbaum.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
-    ab(motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
+    shared.sternenkuppel,
     ab(motif('adventskranz', t('showConfigurator.adventskranz.label'), v('adventskranz2d', t('showConfigurator.adventskranz.caption2d')), v('adventskranz3d', t('showConfigurator.adventskranz.caption3d')), v('adventskranzStory', t('showConfigurator.adventskranz.captionStory'))), { SPARK: 150, HORIZON: 200, ODYSSEY: 300 }),
     ab(motif('schlitten', t('showConfigurator.schlitten.label'), null, v('sleigh3d', t('showConfigurator.schlitten.caption3d')), v('sleighStory', t('showConfigurator.schlitten.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     ab(motif('rentiersprung', t('showConfigurator.rentiersprung.label'), null, v('reindeerLeap3d', t('showConfigurator.rentiersprung.caption3d')), v('reindeerLeapStory', t('showConfigurator.rentiersprung.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
-    ab(motif('schloss', t('showConfigurator.schloss.label'), null, v('castle3d', t('showConfigurator.schloss.caption3d')), v('castleStory', t('showConfigurator.schloss.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    shared.schloss,
     ab(motif('polarlicht', t('showConfigurator.polarlicht.label'), null, v('aurora3d', t('showConfigurator.polarlicht.caption3d')), v('auroraStory', t('showConfigurator.polarlicht.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
     ab(motif('eislaeufer', t('showConfigurator.eislaeufer.label'), null, v('skaters3d', t('showConfigurator.eislaeufer.caption3d')), v('skatersStory', t('showConfigurator.eislaeufer.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     motif('uhr', t('showConfigurator.clock'), v('clock', t('showConfigurator.theHandsRunToTwelve')), v('clock3d', t('showConfigurator.3dWatchTheHandsAreRunning')), v('clockStory', t('showConfigurator.midnightSparksSwirlOutAndWriteTheNewYear'))),
     ab(motif('countdown', t('showConfigurator.countdown.label'), null, v('countdown3d', t('showConfigurator.countdown.caption3d')), v('countdownStory', t('showConfigurator.countdown.captionStory')), ['HORIZON', 0]), { HORIZON: 300, ODYSSEY: 300 }),
-    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    shared.weltenuhr,
     catalogMotif('sektflasche', 'silvester', t, locale),
     ab(motif('weinglas', t('showConfigurator.weinglas.label'), null, v('wineGlass3d', t('showConfigurator.weinglas.caption3d')), v('wineGlassStory', t('showConfigurator.weinglas.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('marktplatz', t('showConfigurator.marktplatz.label'), null, v('marketSquare3d', t('showConfigurator.marktplatz.caption3d')), v('marketSquareStory', t('showConfigurator.marktplatz.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('riesenradgross', t('showConfigurator.riesenradgross.label'), null, v('ferrisWheel3d', t('showConfigurator.riesenradgross.caption3d')), v('ferrisWheelStory', t('showConfigurator.riesenradgross.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
-    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    shared.metropole,
     withoutTier(withoutTier(catalogMotif('stern', 'silvester', t, locale), 'ODYSSEY', 'schnee'), 'HORIZON', 'schnee'),
     catalogMotif('diskokugel', 'silvester', t, locale),
     catalogMotif('marienkaefer', 'silvester', t, locale),
@@ -208,9 +210,9 @@ return  [
     catalogMotif('lebkuchen', 'silvester', t, locale),
     catalogMotif('zuckerstange', 'silvester', t, locale),
     catalogMotif('anstossen', 'silvester', t, locale),
-    zugabe(catalogMotif('cocktail', 'silvester', t, locale)),
+    catalogMotif('cocktail', 'silvester', t, locale),
     motif('feuerwerk', t('showConfigurator.fireworks'), v('fireworkSpark', t('showConfigurator.fireworkStarsLightUpOneAfterTheOther')), v('fireworkHorizon', t('showConfigurator.fireworksOfLightStarsBloomAndBurn')), v('fireworkStory', t('showConfigurator.aTrailOfLightRisesStarsBloomInWaves'))),
-    ab(catalogMotif('konfetti', 'silvester', t, locale), { HORIZON: 250 }),
+    catalogMotif('konfetti', 'silvester', t, locale),
     motif('sekt', t('showConfigurator.champagneCork'), null, v('champagne3d', t('showConfigurator.aChampagneBottleIn3dBubblesRiseInTheLight')), v('champagneStory', t('showConfigurator.aChampagneBottleTheCorkPopsAndFliesInAn')), H1),
     motif('finale', t('showConfigurator.finale'), null, null, v('fireworkFinale', t('showConfigurator.finaleAllStarsAtOnceThenGoldenRainFalls')), O1),
     motif('klee', t('showConfigurator.clover'), v('clover2d', t('showConfigurator.aLuckyCloverTurns')), v('clover3d', t('showConfigurator.theLuckyCloverIn3d')), v('cloverStory', t('showConfigurator.threeLeavesBecomeFourHappinessForTheNewYear'))),
@@ -220,7 +222,7 @@ return  [
     withoutTier(withoutTier(ab(motif('qr', 'QR-Code', v('qr2d', t('showConfigurator.qrCodeWithScanMe')), v('qrHorizon', t('showConfigurator.aLightBeamScansTheQrCodeBuildsUp')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))), { SPARK: 150 }), 'ODYSSEY', 'logo'), 'HORIZON', 'logo'),
     motif('rakete', t('showConfigurator.rocket'), v('rocket', t('showConfigurator.rocketStagesSeparate')), v('rocketStory', t('showConfigurator.rocketBecomesSatellite')), v('rocketStory', t('showConfigurator.rocketBecomesSatellite'))),
     ab(motif('satellit', t('showConfigurator.satellite'), null, v('satellite3d', t('showConfigurator.satellite3dCaption')), v('satelliteStory', t('showConfigurator.satelliteStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
-    ab(motif('kompassgross', t('showConfigurator.kompassgross.label'), null, v('compassRose3d', t('showConfigurator.kompassgross.caption3d')), v('compassRoseStory', t('showConfigurator.kompassgross.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
+    shared.kompassgross,
     withShowClip(catalogMotif('galaxie', 'launch', t, locale), 'fs-galaxie'),
     catalogMotif('batterie', 'launch', t, locale),
     catalogMotif('atom', 'launch', t, locale),
@@ -232,22 +234,22 @@ return  [
     ((m) => ({ ...m, tiers: { ...m.tiers, HORIZON: { ...m.tiers.HORIZON, build: 'tachoCarStory', caption: t('showConfigurator.tachoCarStoryCaption') }, ODYSSEY: { ...m.tiers.ODYSSEY, build: 'tachoCarStory', caption: t('showConfigurator.tachoCarStoryCaption') } } }))(catalogMotif('drehzahl', 'launch', t, locale)),
     withoutTier(withoutTier(catalogMotif('sportwagen', 'launch', t, locale), 'ODYSSEY', 'drehzahl'), 'HORIZON', 'drehzahl'),
     ab(motif('rennstrecke', t('showConfigurator.rennstrecke.label'), null, v('sportsCarTrack3d', t('showConfigurator.rennstrecke.caption3d')), v('sportsCarTrackStory', t('showConfigurator.rennstrecke.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
-    ab(motif('zeppelin', t('showConfigurator.zeppelin.label'), null, v('zeppelin3d', t('showConfigurator.zeppelin.caption3d')), v('zeppelinStory', t('showConfigurator.zeppelin.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
-    ab(motif('dampflok', t('showConfigurator.dampflok.label'), null, v('steamTrain3d', t('showConfigurator.dampflok.caption3d')), v('steamTrainStory', t('showConfigurator.dampflok.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
-    ab(motif('astronaut', t('showConfigurator.astronaut.label'), null, v('astronaut3d', t('showConfigurator.astronaut.caption3d')), v('astronautStory', t('showConfigurator.astronaut.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('erde', t('showConfigurator.erde.label'), null, v('earthGlobe3d', t('showConfigurator.erde.caption3d')), v('earthGlobeStory', t('showConfigurator.erde.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
-    ab(motif('phoenix', t('showConfigurator.phoenix.label'), null, v('phoenix3d', t('showConfigurator.phoenix.caption3d')), v('phoenixStory', t('showConfigurator.phoenix.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
-    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1200, ODYSSEY: 1200 }),
-    ab(motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0]), { HORIZON: 1200, ODYSSEY: 1200 }),
+    shared.zeppelin,
+    shared.dampflok,
+    shared.astronaut,
+    shared.erde,
+    shared.metropole,
+    shared.phoenix,
+    shared.weltenuhr,
+    shared.sternenkuppel,
     catalogMotif('hubschrauber', 'launch', t, locale),
     ab(catalogMotif('flugzeug', 'launch', t, locale), { HORIZON: 250 }),
     catalogMotif('kugel', 'launch', t, locale),
     catalogMotif('moebius', 'launch', t, locale),
-    ab(catalogMotif('pyramide', 'launch', t, locale), { SPARK: 200 }),
+    catalogMotif('pyramide', 'launch', t, locale),
     withCatalogSpark(motif('spirale', t('showConfigurator.spiral'), v('spiral2d', t('showConfigurator.aSpiralLightRunningInwards')), v('spiral3d', t('showConfigurator.aSpiralIn3dLightRisesTheWindings')), v('spiralStory', t('showConfigurator.theSpiralBecomesTheTorusThatRotatesByItself')), S1), 'spirale', 'launch', t, locale),
-    zugabe(catalogMotif('mikrofon', 'launch', t, locale)),
-    zugabe(catalogMotif('stern', 'launch', t, locale)),
+    catalogMotif('mikrofon', 'launch', t, locale),
+    catalogMotif('stern', 'launch', t, locale),
   ] },
   { id: 'jubilaeum', label: t('showConfigurator.jubilee'), motifs: [
     motif('wappen', t('showConfigurator.arms'), v('shield', t('showConfigurator.coatOfArmsWithStarAndFlyingFlag')), v('shieldStory', t('showConfigurator.fromTheStarInTheCoatOfArmsBecomesYour')), v('shieldStory', t('showConfigurator.fromTheStarInTheCoatOfArmsBecomesYour'))),
@@ -273,16 +275,16 @@ return  [
     catalogMotif('smiley', 'jubilaeum', t, locale),
     motif('wahrzeichen', t('showConfigurator.landmarks'), v('fernsehturm2d', t('showConfigurator.exampleBerlinTvTowerWithWarningLight')), v('fernsehturm3d', t('showConfigurator.wahrzeichen.fernsehturm3d')), v('fernsehturmPlus', t('showConfigurator.wahrzeichen.fernsehturmPlus'))),
     ab(motif('werkhalle', t('showConfigurator.factoryCampus'), null, v('factoryCampus3d', t('showConfigurator.factoryCampus3dCaption')), v('factoryCampusStory', t('showConfigurator.factoryCampusStoryCaption')), ['HORIZON', 0]), { HORIZON: 700, ODYSSEY: 700 }),
-    ab(motif('dampflok', t('showConfigurator.dampflok.label'), null, v('steamTrain3d', t('showConfigurator.dampflok.caption3d')), v('steamTrainStory', t('showConfigurator.dampflok.captionStory')), ['HORIZON', 0]), { HORIZON: 700, ODYSSEY: 700 }),
-    ab(motif('astronaut', t('showConfigurator.astronaut.label'), null, v('astronaut3d', t('showConfigurator.astronaut.caption3d')), v('astronautStory', t('showConfigurator.astronaut.captionStory')), ['HORIZON', 0]), { HORIZON: 700, ODYSSEY: 700 }),
+    shared.dampflok,
+    shared.astronaut,
     ab(motif('weinglas', t('showConfigurator.weinglas.label'), null, v('wineGlass3d', t('showConfigurator.weinglas.caption3d')), v('wineGlassStory', t('showConfigurator.weinglas.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
-    ab(motif('kompassgross', t('showConfigurator.kompassgross.label'), null, v('compassRose3d', t('showConfigurator.kompassgross.caption3d')), v('compassRoseStory', t('showConfigurator.kompassgross.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
-    ab(motif('zeppelin', t('showConfigurator.zeppelin.label'), null, v('zeppelin3d', t('showConfigurator.zeppelin.caption3d')), v('zeppelinStory', t('showConfigurator.zeppelin.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('phoenix', t('showConfigurator.phoenix.label'), null, v('phoenix3d', t('showConfigurator.phoenix.caption3d')), v('phoenixStory', t('showConfigurator.phoenix.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('erde', t('showConfigurator.erde.label'), null, v('earthGlobe3d', t('showConfigurator.erde.caption3d')), v('earthGlobeStory', t('showConfigurator.erde.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    shared.kompassgross,
+    shared.zeppelin,
+    shared.phoenix,
+    shared.erde,
     showClip('vogelflug', t('showConfigurator.showclip.birds'), t('showConfigurator.showclip.birdsCaption'), 'st-vogelflug', 800),
-    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
-    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    shared.metropole,
+    shared.weltenuhr,
     withShowClip(
       withShowClip(catalogMotif('handschlag', 'jubilaeum', t, locale), 'ahk-handschlag-100', { SPARK: 'speed=2.5' }),
       'ahk-handschlag', { SPARK: 'speed=2.5' },
@@ -291,8 +293,8 @@ return  [
     catalogMotif('atom', 'jubilaeum', t, locale),
     catalogMotif('pyramide', 'jubilaeum', t, locale),
     motif('pokal', t('showConfigurator.cup'), v('trophy2d', t('showConfigurator.aCupAboveItSparklingStars')), v('trophyStory', t('showConfigurator.theCupGrowsYourNumberRisesOut')), v('trophyStory', t('showConfigurator.theCupGrowsYourNumberRisesOut'))),
-    zugabe(catalogMotif('sektflasche', 'jubilaeum', t, locale)),
-    zugabe(catalogMotif('anstossen', 'jubilaeum', t, locale)),
+    catalogMotif('sektflasche', 'jubilaeum', t, locale),
+    catalogMotif('anstossen', 'jubilaeum', t, locale),
     catalogMotif('konfetti', 'jubilaeum', t, locale),
     motif('sprung', t('showConfigurator.head'), null, v('diveHorizon', t('showConfigurator.theJumperDipsInTheWaterMovesInRings')), v('diveStory', t('showConfigurator.divingBoardTakeOffSplashRipplesSpread')), H1),
     motif('medaille', t('showConfigurator.medal'), null, null, v('medalStory', t('showConfigurator.theRipplesBecomeYourNumberOnAMedalRibbon')), O1),
@@ -313,8 +315,8 @@ return  [
     catalogMotif('ballons', 'festival', t, locale),
     ab(motif('marktplatz', t('showConfigurator.marktplatz.label'), null, v('marketSquare3d', t('showConfigurator.marktplatz.caption3d')), v('marketSquareStory', t('showConfigurator.marktplatz.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('riesenradgross', t('showConfigurator.riesenradgross.label'), null, v('ferrisWheel3d', t('showConfigurator.riesenradgross.caption3d')), v('ferrisWheelStory', t('showConfigurator.riesenradgross.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
-    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
-    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    shared.metropole,
+    shared.weltenuhr,
     motif('riesenrad', t('showConfigurator.ferrisWheel'), v('wheel2d', t('showConfigurator.aFerrisWheelTurnsItsGondolasHangStill')), v('wheelStory', t('showConfigurator.aFerrisWheelTakesShapeAndTurnsAStarBlooms')), v('wheelStory', t('showConfigurator.aFerrisWheelTakesShapeAndTurnsAStarBlooms'))),
     ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
     motif('equalizer', t('showConfigurator.showclip.equalizer'), v('equalizer2d', t('showConfigurator.showclip.equalizer2d')), v('equalizer3d', t('showConfigurator.showclip.equalizer3d')), v('equalizerStory', t('showConfigurator.showclip.equalizerStory'))),
@@ -324,13 +326,13 @@ return  [
     catalogMotif('stern', 'festival', t, locale),
     catalogMotif('foerderturm', 'festival', t, locale),
     motif('reise', t('showConfigurator.travel'), v('compass2d', t('showConfigurator.aCompassTheNeedleSeeksTheNorth')), v('compass3d', t('showConfigurator.theCompassIn3dTheNeedleSwingsIn')), v('travelStory', t('showConfigurator.theCityBecomesAMapPinsLightUpAndA'))),
-    ab(motif('kompassgross', t('showConfigurator.kompassgross.label'), null, v('compassRose3d', t('showConfigurator.kompassgross.caption3d')), v('compassRoseStory', t('showConfigurator.kompassgross.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    shared.kompassgross,
     motif('flieger', t('showConfigurator.paperPlane'), null, null, v('planeStory', t('showConfigurator.aPaperPlaneFollowsTheRouteAndCirclesTheCompass')), O1),
     ab(motif('fussball3d', t('showConfigurator.fussball3d.label'), null, v('soccerBall3d', t('showConfigurator.fussball3d.caption3d')), v('soccerBallStory', t('showConfigurator.fussball3d.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     ab(motif('radfahrer', t('showConfigurator.radfahrer.label'), null, v('cyclist3d', t('showConfigurator.radfahrer.caption3d')), v('cyclistStory', t('showConfigurator.radfahrer.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
-    ab(motif('zeppelin', t('showConfigurator.zeppelin.label'), null, v('zeppelin3d', t('showConfigurator.zeppelin.caption3d')), v('zeppelinStory', t('showConfigurator.zeppelin.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('dampflok', t('showConfigurator.dampflok.label'), null, v('steamTrain3d', t('showConfigurator.dampflok.caption3d')), v('steamTrainStory', t('showConfigurator.dampflok.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('schloss', t('showConfigurator.schloss.label'), null, v('castle3d', t('showConfigurator.schloss.caption3d')), v('castleStory', t('showConfigurator.schloss.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    shared.zeppelin,
+    shared.dampflok,
+    shared.schloss,
     showClip('vogelflug', t('showConfigurator.showclip.birds'), t('showConfigurator.showclip.birdsCaption'), 'st-vogelflug', 800),
     catalogMotif('kind', 'festival', t, locale),
     catalogMotif('anker', 'festival', t, locale),
@@ -338,8 +340,8 @@ return  [
     catalogMotif('traktor', 'festival', t, locale),
     catalogMotif('berge', 'festival', t, locale),
     catalogMotif('wasserball', 'festival', t, locale),
-    zugabe(catalogMotif('mikrofon', 'festival', t, locale)),
-    zugabe(catalogMotif('sonne', 'festival', t, locale)),
+    catalogMotif('mikrofon', 'festival', t, locale),
+    catalogMotif('sonne', 'festival', t, locale),
     ab(motif('kolibri', t('showConfigurator.kolibrium'), v('hummingbird2d', t('showConfigurator.aHummingbirdTheWingsSwirlInTheLight')), v('clipOr:fs-kolibri|hover:hummingbird3d', t('showConfigurator.aHummingbirdIn3dThatBeatsWings')), v('hummingbirdStory', t('showConfigurator.aHummingbirdFliesToFlowerDrinksAndAscends'))), { SPARK: 150 }),
     ab(catalogMotif('biene', 'festival', t, locale), { SPARK: 150 }),
     ab(catalogMotif('hund', 'festival', t, locale), { SPARK: 150 }),
@@ -367,8 +369,8 @@ return  [
     ab(motif('spalier', t('showConfigurator.spalier'), null, v('spalier3d', t('showConfigurator.spalier3dCaption')), v('spalierStory', t('showConfigurator.spalierStoryCaption')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('riesenradgross', t('showConfigurator.riesenradgross.label'), null, v('ferrisWheel3d', t('showConfigurator.riesenradgross.caption3d')), v('ferrisWheelStory', t('showConfigurator.riesenradgross.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('tanzpavillon', t('showConfigurator.tanzpavillon.label'), null, v('pavilionWaltz3d', t('showConfigurator.tanzpavillon.caption3d')), v('pavilionWaltzStory', t('showConfigurator.tanzpavillon.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
-    ab(motif('schloss', t('showConfigurator.schloss.label'), null, v('castle3d', t('showConfigurator.schloss.caption3d')), v('castleStory', t('showConfigurator.schloss.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
-    ab(motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    shared.schloss,
+    shared.sternenkuppel,
     catalogMotif('eheringe', 'hochzeit', t, locale),
     catalogMotif('torte', 'hochzeit', t, locale),
     ab(motif('pralinen', t('showConfigurator.pralinen'), null, v('pralinen3d', t('showConfigurator.pralinen3dCaption')), v('pralinenStory', t('showConfigurator.pralinenStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
@@ -378,8 +380,8 @@ return  [
     catalogMotif('taube', 'hochzeit', t, locale),
     withCatalogSpark(motif('glaeser', t('showConfigurator.sparklingGlasses'), v('flutes2d', t('showConfigurator.twoChampagneGlassesClinkLightGlidesAcrossTheGlass')), v('flutesStory', t('showConfigurator.theGlassesStrikeThePearlsRiseAsHeart')), v('flutesStory', t('showConfigurator.theGlassesStrikeThePearlsRiseAsHeart'))), 'anstossen', 'hochzeit', t, locale),
     ab(motif('weinglas', t('showConfigurator.weinglas.label'), null, v('wineGlass3d', t('showConfigurator.weinglas.caption3d')), v('wineGlassStory', t('showConfigurator.weinglas.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
-    ab(motif('phoenix', t('showConfigurator.phoenix.label'), null, v('phoenix3d', t('showConfigurator.phoenix.caption3d')), v('phoenixStory', t('showConfigurator.phoenix.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    shared.phoenix,
+    shared.weltenuhr,
     catalogMotif('schleife', 'hochzeit', t, locale),
     catalogMotif('blueten', 'hochzeit', t, locale),
     catalogMotif('blume', 'hochzeit', t, locale),
@@ -388,8 +390,8 @@ return  [
     catalogMotif('unendlich', 'hochzeit', t, locale),
     catalogMotif('moebius', 'hochzeit', t, locale),
     withCatalogSpark(motif('falter', t('showConfigurator.butterfly'), v('butterfly2d', t('showConfigurator.aButterflyTheWingsShimmering')), v('butterfly3d', t('showConfigurator.aButterflyIn3dStrikesWithItsWings')), v('butterflyStory', t('showConfigurator.a3dButterflyLandsOnAFlowerTheFlowerBecomes')), S1), 'schmetterling', 'hochzeit', t, locale),
-    zugabe(catalogMotif('glocke', 'hochzeit', t, locale)),
-    zugabe(catalogMotif('sektflasche', 'hochzeit', t, locale)),
+    catalogMotif('glocke', 'hochzeit', t, locale),
+    catalogMotif('sektflasche', 'hochzeit', t, locale),
     ab(motif('lotus', t('showConfigurator.lotusFlowers'), null, v('lotus3d', t('showConfigurator.twoLotusFlowersIn3dRotateIntoEachOther')), v('lotusStory', t('showConfigurator.twoBudsBloomRotateIntoEachOtherAndBecomeA')), H1), { HORIZON: 400, ODYSSEY: 400 }),
   ] },
   { id: 'kultur', motifs: [
@@ -417,22 +419,22 @@ return  [
     ab(catalogMotif('welle', 'kultur', t, locale), { SPARK: 200 }),
     catalogMotif('kugel', 'kultur', t, locale),
     catalogMotif('pyramide', 'kultur', t, locale),
-    zugabe(catalogMotif('stern', 'kultur', t, locale)),
-    zugabe(catalogMotif('anstossen', 'kultur', t, locale)),
+    catalogMotif('stern', 'kultur', t, locale),
+    catalogMotif('anstossen', 'kultur', t, locale),
     motif('tanz', t('showConfigurator.dance'), v('dancer2d', t('showConfigurator.aDancerHerRockSwings')), v('dancer3d', t('showConfigurator.theDancerTurnsIn3dTheRockFlies')), v('dancerStory', t('showConfigurator.theDancerTurnsTheSkirtBecomesTheFlowerTheFlower')), H1),
     showClip('reiter', t('showConfigurator.showclip.rider'), t('showConfigurator.showclip.riderCaption'), 'bk-reiter', 600),
     showClip('flammen', t('showConfigurator.showclip.flames'), t('showConfigurator.showclip.flamesCaption'), 'bk-flammen', 600),
     showClip('mondsichel', t('showConfigurator.showclip.moon'), t('showConfigurator.showclip.moonCaption'), 'bk-mond', 600),
     showClip('totenkopf', t('showConfigurator.showclip.skull'), t('showConfigurator.showclip.skullCaption'), 'bk-totenkopf', 600),
     ab(motif('teufel', 'Bokkenrijders', null, v('showclip:bk-teufel', t('showScenes.theDevilFromOurBokkenrijdersShow')), v('bokkenrijdersStory', t('showConfigurator.bokkenrijdersStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
-    ab(motif('astronaut', t('showConfigurator.astronaut.label'), null, v('astronaut3d', t('showConfigurator.astronaut.caption3d')), v('astronautStory', t('showConfigurator.astronaut.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('phoenix', t('showConfigurator.phoenix.label'), null, v('phoenix3d', t('showConfigurator.phoenix.caption3d')), v('phoenixStory', t('showConfigurator.phoenix.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('erde', t('showConfigurator.erde.label'), null, v('earthGlobe3d', t('showConfigurator.erde.caption3d')), v('earthGlobeStory', t('showConfigurator.erde.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
-    ab(motif('sternenkuppel', t('showConfigurator.sternenkuppel.label'), null, v('starDome3d', t('showConfigurator.sternenkuppel.caption3d')), v('starDomeStory', t('showConfigurator.sternenkuppel.captionStory')), ['HORIZON', 0]), { HORIZON: 800, ODYSSEY: 800 }),
+    shared.astronaut,
+    shared.phoenix,
+    shared.erde,
+    shared.sternenkuppel,
     showClip('walfontaene', t('showConfigurator.showclip.whale'), t('showConfigurator.showclip.whaleCaption'), 'st-wal', 800),
     showClip('vogelflug', t('showConfigurator.showclip.birds'), t('showConfigurator.showclip.birdsCaption'), 'st-vogelflug', 800),
-    ab(motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
-    ab(motif('weltenuhr', t('showConfigurator.weltenuhr.label'), null, v('celestialClockwork3d', t('showConfigurator.weltenuhr.caption3d')), v('celestialClockworkStory', t('showConfigurator.weltenuhr.captionStory')), ['HORIZON', 0]), { HORIZON: 1000, ODYSSEY: 1000 }),
+    shared.metropole,
+    shared.weltenuhr,
   ] },
 // 12.12.2026 (Marc: gleiche Dinge gleich benennen): Abfolgen mit genau einem Gegenstück tragen den Namen dieses Anlasses
 // aus occasions.json (wie Startseite und Formular); nur die Themen quer über die Anlässe (CONFIGURATOR_OWN_LABEL) eigene.

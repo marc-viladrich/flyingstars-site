@@ -259,10 +259,10 @@
     "en": "Glowing, it comes apart and the top hat turns into the mask’s horns",
     "nl": "Gloeiend valt hij uiteen en de hoge hoed wordt de hoorns van het masker"
   },
-  "bokkenrijders.skullTipsHat": {
-    "de": "Der Totenkopf lüftet seinen Zylinder, weint Blut und glüht auf",
-    "en": "The skull tips its top hat, weeps blood and starts to glow",
-    "nl": "Het doodshoofd tilt zijn hoge hoed op, huilt bloed en begint te gloeien"
+  "bokkenrijders.skull": {
+    "de": "Der Totenkopf mit Zylinder öffnet den Kiefer, weint Blut und glüht auf",
+    "en": "The skull in a top hat opens its jaw, weeps blood and starts to glow",
+    "nl": "Het doodshoofd met hoge hoed opent zijn kaak, huilt bloed en begint te gloeien"
   },
   "case.clipHeading": {
     "de": "Die Show im Video.",
@@ -505,9 +505,9 @@
     "nl": "Drones"
   },
   "configuratorteaser.initialsInsideAHeartAHeartIn2dAsA": {
-    "de": "Initialen, die mit mehr Drohnen schärfer werden, eine Taube, ein Herz, das zum Herztunnel und zu Amors Pfeil wird, Eheringe und ein Solitär in 3D, ein Ring, der seinen Finger findet, anstoßende Sektgläser, eine Hochzeitstorte in 2D und 3D, eine Sektflasche, deren Korken knallt, ein Unendlich-Zeichen, ein Schmetterling, der auf einer Blüte landet und ein Weg durch Rosenbögen zu zwei Ringen",
-    "en": "initials becoming sharper with more drones, a dove, a heart that becomes a heart tunnel and Cupid's arrow, wedding rings and a solitaire in 3D, a ring finding its finger, clinking champagne glasses, a wedding cake in 2D and 3D, a champagne bottle popping its cork, an infinity sign, a butterfly landing on a flower and a path through rose arches to two rings",
-    "nl": "initialen die scherper worden met meer drones, een duif, een hart dat een hartentunnel en de pijl van Amor wordt, trouwringen en een solitair in 3D, een ring die zijn vinger vindt, klinkende champagneglazen, een bruidstaart in 2D en 3D, een champagnefles waarvan de kurk knalt, een oneindigheidsteken, een vlinder die op een bloem landt en een pad door rozenbogen naar twee ringen"
+    "de": "Initialen, die mit mehr Drohnen schärfer werden, eine Taube, ein geflügeltes Herz, Amors Pfeil und zwei Schwäne, Eheringe und ein Solitär in 3D, ein Ring, der seinen Finger findet, anstoßende Sektgläser, eine Hochzeitstorte in 2D und 3D, eine Sektflasche, deren Korken knallt, ein Unendlich-Zeichen, ein Schmetterling, der auf einer Blüte landet und ein Weg durch Rosenbögen zu zwei Ringen",
+    "en": "initials becoming sharper with more drones, a dove, a winged heart, Cupid’s arrow and two swans, wedding rings and a solitaire in 3D, a ring finding its finger, clinking champagne glasses, a wedding cake in 2D and 3D, a champagne bottle popping its cork, an infinity sign, a butterfly landing on a flower and a path through rose arches to two rings",
+    "nl": "initialen die scherper worden met meer drones, een duif, een gevleugeld hart, de pijl van Amor en twee zwanen, trouwringen en een solitair in 3D, een ring die zijn vinger vindt, klinkende champagneglazen, een bruidstaart in 2D en 3D, een champagnefles waarvan de kurk knalt, een oneindigheidsteken, een vlinder die op een bloem landt en een pad door rozenbogen naar twee ringen"
   },
   "configuratorteaser.openTheShowConfigurator": {
     "de": "Zum Show-Konfigurator",
@@ -1825,9 +1825,9 @@
     "nl": "Video afspelen"
   },
   "landinghero.weddingShowLabel": {
-    "de": "Drohnenformationen zur Hochzeit: ein Herz in 2D, das zum Herztunnel in 3D wird, eine Taube, ein Ring, der auf den Ringfinger gleitet, eine Sektflasche, deren Korken knallt, eine Hochzeitstorte in 2D und 3D, eine Pralinenschachtel, deren Pralinen zu einem Herz werden, ein Paar beim ersten Tanz, Sektgläser in 2D und 3D und eine Lichtkugel mit goldenem Herz",
-    "en": "Wedding drone formations: a heart in 2D that becomes a 3D tunnel of hearts, a dove, a ring gliding onto the ring finger, a champagne bottle popping its cork, a wedding cake in 2D and 3D, a box of chocolates whose pralines become a heart, a couple's first dance, champagne glasses in 2D and 3D and a sphere of light with a golden heart",
-    "nl": "Droneformaties voor een bruiloft: een hart in 2D dat een hartentunnel in 3D wordt, een duif, een ring die om de ringvinger glijdt, een champagnefles waarvan de kurk knalt, een bruidstaart in 2D en 3D, een bonbondoos waarvan de bonbons een hart worden, een paar bij de eerste dans, champagneglazen in 2D en 3D en een lichtbol met een gouden hart"
+    "de": "Drohnenformationen zur Hochzeit: ein Herz, das seine Flügel ausbreitet, eine Taube, ein Ring, der auf den Ringfinger gleitet, eine Sektflasche, deren Korken knallt, eine Hochzeitstorte in 2D und 3D, eine Pralinenschachtel, deren Pralinen zu einem Herz werden, ein Paar beim ersten Tanz, Sektgläser in 2D und 3D und eine Lichtkugel mit goldenem Herz",
+    "en": "Wedding drone formations: a heart spreading its wings, a dove, a ring gliding onto the ring finger, a champagne bottle popping its cork, a wedding cake in 2D and 3D, a box of chocolates whose pralines become a heart, a couple's first dance, champagne glasses in 2D and 3D and a sphere of light with a golden heart",
+    "nl": "Droneformaties voor een bruiloft: een hart dat zijn vleugels spreidt, een duif, een ring die om de ringvinger glijdt, een champagnefles waarvan de kurk knalt, een bruidstaart in 2D en 3D, een bonbondoos waarvan de bonbons een hart worden, een paar bij de eerste dans, champagneglazen in 2D en 3D en een lichtbol met een gouden hart"
   },
   "landingprice.excludingVatForValueDronesPlusTravel": {
     "de": "netto für {v0} Drohnen, zzgl. Anfahrt",
@@ -5050,9 +5050,9 @@
     "nl": "Een lichtspoor stijgt op, sterren bloeien in golven"
   },
   "showConfigurator.aTunnelOfHeartsLightFlowingThrough": {
-    "de": "Ein Tunnel aus Herzen, Licht fließt hindurch",
-    "en": "A tunnel of hearts, light flowing through",
-    "nl": "Een tunnel van harten, licht stroomt door"
+    "de": "Ein leuchtendes Herz breitet seine Flügel aus",
+    "en": "A glowing heart spreads its wings",
+    "nl": "Een stralend hart spreidt zijn vleugels"
   },
   "showConfigurator.adventskranz.caption2d": {
     "de": "Ein Adventskranz, vier Kerzen brennen",
@@ -5220,9 +5220,9 @@
     "nl": "Beker"
   },
   "showConfigurator.cupidSArrowStrikesA3dHeartTwoHeartsOrbit": {
-    "de": "Amors Pfeil trifft ein Herz in 3D, zwei Herzen umkreisen sich",
-    "en": "Cupid's arrow strikes a 3D heart, two hearts orbit each other",
-    "nl": "Amors pijl raakt een 3D-hart, twee harten draaien om elkaar"
+    "de": "Amors Pfeil trifft ein Herz. Zwei Schwäne finden zueinander.",
+    "en": "Cupid’s arrow strikes a heart. Two swans come together.",
+    "nl": "Amors pijl raakt een hart. Twee zwanen vinden elkaar."
   },
   "showConfigurator.curtain": {
     "de": "Vorhang",
@@ -5625,9 +5625,9 @@
     "nl": "Lichtsterren"
   },
   "showConfigurator.motif.herzScene": {
-    "de": "Herztunnel",
-    "en": "Heart tunnel",
-    "nl": "Hartentunnel"
+    "de": "Geflügeltes Herz",
+    "en": "Winged heart",
+    "nl": "Gevleugeld hart"
   },
   "showConfigurator.motif.jump": {
     "de": "Sprung",
@@ -5820,19 +5820,19 @@
     "nl": "GT-sportwagen"
   },
   "showConfigurator.rentiersprung.caption3d": {
-    "de": "Springendes 3D-Rentier mit goldenem Geweih und rotem Halsband",
-    "en": "Leaping 3D reindeer with golden antlers and crimson collar",
-    "nl": "Springend 3D-rendier met gouden gewei en rode halsband"
+    "de": "Ein Rentier mit goldenem Geweih zieht den Weihnachtsschlitten",
+    "en": "A reindeer with golden antlers pulls Santa’s sleigh",
+    "nl": "Een rendier met een gouden gewei trekt de kerstarrenslee"
   },
   "showConfigurator.rentiersprung.captionStory": {
-    "de": "Das 3D-Rentier setzt zum kraftvollen Sprung durch den Nachthimmel an",
-    "en": "The 3D reindeer bounds gracefully across the night sky",
-    "nl": "Het 3D-rendier maakt een krachtige sprong door de nachtlucht"
+    "de": "Das Rentier zieht den Schlitten in den Nachthimmel",
+    "en": "The reindeer pulls the sleigh into the night sky",
+    "nl": "Het rendier trekt de arrenslee de nachtelijke hemel in"
   },
   "showConfigurator.rentiersprung.label": {
-    "de": "Rentiersprung",
-    "en": "Leaping reindeer",
-    "nl": "Springend rendier"
+    "de": "Rentier mit Schlitten",
+    "en": "Reindeer and sleigh",
+    "nl": "Rendier met arrenslee"
   },
   "showConfigurator.riesenradgross.caption3d": {
     "de": "Ein großes 3D-Riesenrad mit Doppelring, zwölf Gondeln und Lauflicht",
@@ -6675,9 +6675,9 @@
     "nl": "Zeppelin"
   },
   "showScenes.a3dHeartCupidTakesAim": {
-    "de": "Ein Herz in 3D, Amor zielt",
-    "en": "A 3D heart, Cupid takes aim",
-    "nl": "Een 3D-hart, Amor richt"
+    "de": "Amors Pfeil trifft das Herz",
+    "en": "Cupid’s arrow strikes the heart",
+    "nl": "Amors pijl raakt het hart"
   },
   "showScenes.a3dStarEmergesFromTheCurtain": {
     "de": "…ein 3D-Stern löst sich aus dem Vorhang",
@@ -6725,9 +6725,9 @@
     "nl": "…en wordt de Brandenburger Tor"
   },
   "showScenes.andBecomesTwoHeartsOrbitingEachOther": {
-    "de": "…und wird zu zwei Herzen, die sich umkreisen",
-    "en": "…and becomes two hearts orbiting each other",
-    "nl": "…en wordt twee harten die om elkaar draaien"
+    "de": "…zwei Schwäne formen mit ihren Hälsen ein Herz",
+    "en": "…two swans form a heart with their necks",
+    "nl": "…twee zwanen vormen met hun halzen een hart"
   },
   "showScenes.andItShines": {
     "de": "…und sie strahlt",

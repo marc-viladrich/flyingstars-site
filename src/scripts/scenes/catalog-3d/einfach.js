@@ -5,6 +5,7 @@
 // Maße aus der Katalogformation (docs/katalog-3d.md). Aufruf (n, stufe), ohne Stufe gilt 3D.
 import { GOLD, WARM, ORANGE, RED, PINK, VIOLET, CYAN, BLUE, GREEN, mix, yaw, roll, pitch, glint, breathe, chase } from '../../show-motion.js';
 import { revolve, tube, curves, assemble, colour, turn, isPlus, TAU } from './kit.js';
+import { heartLines } from '../heart-lines.js';
 import { body } from './body.js';
 
 const ringX = (x, r, tag, k = 36, w = 1) => curves(tag, [{ pts: Array.from({ length: k }, (_, i) => { const a = (i / k) * TAU; return [x, Math.sin(a) * r, Math.cos(a) * r]; }), closed: true }], { w });
@@ -39,30 +40,43 @@ export const batterie = body(function* (n, stufe) {
 });
 
 // ---------------------------------------------------------------- Doppelherz ----------
-// 3D: der Umriss des äußeren Katalogherzens und das innere Herz als Höhenlinie der Wölbung, vorn gesetzt; ruhiger
-// Schwenk. 3D+: eine zweite Höhenlinie, die Rückenlinie von der Kerbe zur Spitze und ein Herzschlag, bei dem die
-// Höhenlinien nacheinander aufleuchten.
+// Zwei Bänder wechseln an den beiden Kreuzungen zwischen Vorder- und Rückseite.
 const heartPt = (u, s, c = [0, 0]) => { const x = 16 * Math.sin(u) ** 3, y = 13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u); return [c[0] + (x / 17) * s, c[1] + (y / 17) * s]; };
 export const doppelherz = body(function* (n, stufe) {
-  const P = isPlus(stufe, n), S = 1.0, C = [0, 0.08];
-  const contour = (s, z, k = 72) => ({ pts: Array.from({ length: k }, (_, i) => { const [x, y] = heartPt((i / k) * TAU, s, [C[0], C[1] + (S - s) * 0.18]); return [x, y, z]; }), closed: true });
-  const outer = curves('outer', [contour(S, 0, 90)], { w: 1.15 });
-  const inner = curves('inner', [contour(0.6, 0.26)], { w: 1 });
-  const extra = P ? [
-    curves('inner2', [contour(0.3, 0.34, 40)], { w: 1 }),
-    curves('crest', [Array.from({ length: 20 }, (_, i) => { const u = i / 19, top = C[1] + 0.52 * S, tipY = C[1] - 0.98 * S; return [0, top + (tipY - top) * u, 0.36 * Math.sin(Math.PI * u) ** 0.7]; })], { w: 0.7 }),
-  ] : [];
-  const shape = yield () => assemble([outer, inner, ...extra], n);
-  const pts = colour(shape, { inner: mix(PINK, WARM, 0.35), inner2: mix(PINK, WARM, 0.55), crest: mix(PINK, WARM, 0.5) }, (p) => mix(RED, PINK, 0.35 + 0.3 * (p[1] + 1) / 2));
-  return { pts, live: (b, j, t, o) => {
-    const tag = shape.tags[j];
-    if (!P) { turn(o, t, 0.3, 0.36, 14); return; }
-    const pulse = Math.max(0, Math.sin((t * TAU) / 1.4)) ** 4, beat = 1 + 0.035 * pulse; // schlägt
-    o[0] *= beat; o[1] = C[1] + (o[1] - C[1]) * beat; o[2] *= beat;
-    o[3] = tag === 'outer' ? glint(b[0] + b[1], t, 5, 0.3, -1.6, 1.6) : 0.9 + 0.5 * Math.max(0, Math.sin((t * TAU) / 1.4 - (tag === 'inner2' ? 0.6 : 0.3))) ** 4;
-    turn(o, t, 0.3, 0.42, 13);
+  const plus = isPlus(stufe, n);
+  const shape = yield () => {
+    const pts = [], tags = [];
+    for (const side of [-1,1]) {
+      const count = side < 0 ? Math.floor(n/2) : Math.ceil(n/2);
+      const outline = heartLines(count, plus ? 2 : 1);
+      for (const [x,y,z] of outline) {
+        const p = [x*0.71, y*0.71, z*0.15];
+        roll(p, -side*0.24);
+        p[0] += 0.555*side;
+        p[2] += side * 0.19 * Math.tanh(5 * (p[1]-0.18));
+        pts.push(p);
+        tags.push(side < 0 ? 'rose' : 'amber');
+      }
+    }
+    return { pts, tags };
+  };
+  const pts = colour(shape, {
+    rose: p => mix([254,45,91], PINK, 0.5+p[1]),
+    amber: p => mix(GOLD, WARM, 0.65+p[1]),
+  });
+  return { pts, live: (b,j,t,o) => {
+    const side = shape.tags[j] === 'rose' ? -1 : 1;
+    const phase = TAU*t/5.6;
+    if (plus) {
+      const wave = phase*2 + side*0.48;
+      const beat = 0.055*Math.max(0,Math.cos(wave))**4;
+      o[0] += beat*(b[0]-0.555*side);
+      o[1] += beat*b[1] + side*0.07*Math.sin(phase);
+      o[2] += 0.06*side*Math.sin(phase);
+      o[3] = 0.84 + 0.6*Math.max(0, Math.sin(Math.atan2(b[1],b[0]-side*0.555) - side*phase*2))**8;
+    }
+    turn(o, t, 0, plus ? 0.27 : 0.15, 11);
   } };
-
 });
 
 // ---------------------------------------------------------------- Unendlich-Zeichen ----------

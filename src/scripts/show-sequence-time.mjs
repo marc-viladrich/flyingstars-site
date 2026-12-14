@@ -36,10 +36,12 @@ export function lightAt(pace, t) {
 
 export const PACE_CAPS = { dark: 0.8, still: 1.3, move: 2.2, stand: 1.5 };
 
+const sectionAt = (segments, t) => segments.find((s) => t >= s.a && t < s.b);
+const standing = (s, t) => s?.stand && t >= s.stand[0] && t < s.stand[1] ? s.stand : null;
+
 /** Standzeit [f, e] zur Zeit t, sonst null. */
 export function standAt(segments, t) {
-  const s = segments.find((x) => t >= x.a && t < x.b);
-  return s?.stand && t >= s.stand[0] && t < s.stand[1] ? s.stand : null;
+  return standing(sectionAt(segments, t), t);
 }
 
 /** Ende der letzten Standzeit des Ausschnitts (0 ohne): vorher beginnt keine Überblendung zur nächsten Szene. */
@@ -57,7 +59,7 @@ export const firstStandStart = (segments) => segments.find((s) => s.stand)?.stan
 
 /** Mindesttempo (Ausschnittsekunden je Sekunde) zur Zeit t, damit kein Abschnitt länger als seine Höchstdauer steht. */
 export function paceFloor(segments, t, caps = PACE_CAPS) {
-  const s = segments.find((x) => t >= x.a && t < x.b) ?? segments.at(-1);
+  const s = sectionAt(segments, t) ?? segments.at(-1);
   return s ? (s.b - s.a) / caps[s.kind] : 0;
 }
 
@@ -67,7 +69,9 @@ export function paceFloor(segments, t, caps = PACE_CAPS) {
  * paceFloor. userSpeed skaliert alles.
  */
 export function pacedRate(t, natural, holds, segments, userSpeed, caps = PACE_CAPS) {
-  const stand = standAt(segments, t);
+  const phrase = sectionAt(segments, t);
+  if (phrase?.seconds) return ((phrase.b - phrase.a) / phrase.seconds) * userSpeed;
+  const stand = standing(phrase, t);
   if (stand) return ((stand[1] - stand[0]) / (caps.stand ?? PACE_CAPS.stand)) * userSpeed;
   const hold = holds.find(([from, to]) => t >= from && t < to);
   const base = hold ? ((hold[1] - hold[0]) / hold[2]) * userSpeed : natural;

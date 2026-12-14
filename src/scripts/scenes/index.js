@@ -37,7 +37,6 @@ const modules = new Map(groups.flatMap(([names, load]) => {
   return names.split(" ").map((name) => [name, module]);
 }));
 const loadText = once(() => import("./text.js"));
-const loadHeart = once(() => import("../heart-data.js"));
 const loadDevil = once(() => import("./bokkenrijders-quelle.js"));
 const loadSkull = once(() => import("./bokkenrijders.js"));
 const loadClips = once(() => import("./showclip.js"));
@@ -73,9 +72,10 @@ const CAP_GROUPS = [
   [680, "potteryWheel3d potteryWheelStory octopus3d octopusStory"],
   [720, "cyclist3d cyclistStory pralinen3d pralinenStory"],
   [760, "satellite3d satelliteStory sleigh3d sleighStory robotArm3d robotArmStory"],
+  [760, "factoryCampus3d factoryCampusStory"],
   [820, "firstDance3d firstDanceStory robotGripperStory spalier3d spalierStory"],
   [900, "organ3d organStory marketSquare3d marketSquareStory aurora3d auroraStory"],
-  [1000, "conveyor3d conveyorStory soundField3d soundFieldStory headquarters3d headquartersStory factoryCampus3d factoryCampusStory"],
+  [1000, "conveyor3d conveyorStory soundField3d soundFieldStory headquarters3d headquartersStory"],
 ];
 export const SCENE_MAX = new Map(CAP_GROUPS.flatMap(([cap, names]) => names.split(" ").map((name) => [name, cap])));
 
@@ -130,19 +130,19 @@ export async function prepareScene(version, n) {
     return () => textScene(n, caption, version, textTiers.get(build));
   }
   if (build === "devilStory" || build === "bokkenrijdersStory") {
-    const [source, skull] = await Promise.all([
+    const [source, skull, buildHead] = await Promise.all([
       loadDevil().then(async (module) => { await module.loadFigure(); return module; }),
       build === "bokkenrijdersStory" ? loadSkull() : null,
+      build === "bokkenrijdersStory" ? prepareScene({ build: "showclip:bk-totenkopf" }, n) : null,
     ]);
     return async () => skull
-      ? skull.maskSkullStory(await source.devilBeat(n, caption), n, { linger: version.linger ?? 0 })
+      ? skull.maskSkullStory(await source.devilBeat(n, caption), (await buildHead()).beats[0], { linger: version.linger ?? 0 })
       : { beats: [await source.devilBeat(n, message('showScenes.theDevilFromOurBokkenrijdersShow'), 4)] };
   }
   const slice = version.whole && canBeWhole.has(build) ? null : slices[build];
   const name = aliases[build] ?? build;
   const [builder] = await Promise.all([
     getBuilder(name),
-    build === "heartsStory" ? loadHeart().then((module) => module.loadHeartData()) : null,
     name === "maskStory" && !slice ? loadDevil().then((module) => module.loadFigure()) : null,
   ]);
   return async () => {

@@ -26,7 +26,7 @@ import { t as message } from '../../../i18n/ui.mjs';
 //   octopus3d (3D, ab 400): schwebt im Schwimmrhythmus (7 s: Arme ziehen zusammen, Körper steigt, Arme fächern auf),
 //     Wellen laufen durch die Arme, die Spitzen rollen sich nacheinander ein und aus, er schwenkt langsam.
 //   octopusStory (3D+, ab 400): zusammengerollt → die Arme öffnen sich nacheinander → sie rollen sich nacheinander
-//     ein → Rückstoß in zwei Stößen nach oben.
+//     ein → Rückstoß in zwei Stößen nach oben. In beiden Fassungen rollt sich eine blaue Tintenfahne nach unten aus.
 // Steht im Stadtfest direkt hinter dem Delfin (Meer), auf der Startseite in der Himmel-Folge. Wächter:
 // scripts/tintenfisch.test.mjs.
 import { TAU, mix, smooth, yaw, pitch, part, act } from '../../show-motion.js';
@@ -275,7 +275,10 @@ export function octoModel(n) {
   // drei Binnenbahnen in jeder Stufe (fünf lasen sich bei 680 Drohnen als Raster statt als Linien)
   const body = S.curves.map((c) => ({ kind: 'body', ...c, mult: c.tag === 'inner' ? 0.72 : 1 }));
   const ringN = lv >= 1 ? 9 : 8;
-  const counts = allot([...lines, ...body], n - 2 * ringN - S.eyes.length);
+  // Die Tinte bekommt eine eigene Bahn, keine zusätzlichen Drohnen.
+  // An der kleinsten Stufe reichen 28 Punkte für den ganzen Strahl.
+  const inkN = Math.round(n * 0.07);
+  const counts = allot([...lines, ...body], n - 2 * ringN - S.eyes.length - inkN);
 
   const arms = [], bodyD = [];
   const all = [...lines, ...body];
@@ -300,7 +303,21 @@ export function octoModel(n) {
   for (const p of S.eyes) bodyD.push({ kind: 'body', p: p.slice(), wM: 0, tag: 'pupille', light: 1.32, col: PUPIL, g: -1 });
   // Chromatophoren: zweite Farbe je Drohne (Augen ausgenommen)
   for (const d of [...arms, ...bodyD]) d.col2 = d.g < 0 ? d.col : mix(d.col, FLUSH, d.edge === 'sucker' ? 0.25 : 0.62);
-  return { lv, drones: [...arms, ...bodyD], slots: arms, A: arms.length, Bd: bodyD.length, body: { tags: bodyD.map((d) => d.tag), pts: bodyD.map((d) => d.p) } };
+  // In der Tiefe vor den Armen: der Strahl löst sich am Trichter, wird
+  // breiter und rollt sich an der äußeren Kante ein. Gleicher Bogenabstand
+  // bis in den Wirbel, mit zusätzlicher Fahne ab der zweiten Detailstufe.
+  const ink = [];
+  const trail = (ctrl, n, branch) => resample(spline(ctrl, 10), n).forEach((p,i) => {
+    const u = (i + 0.5) / n;
+    ink.push({ kind: 'ink', p, u: branch ? 0.28 + u * 0.56 : u, branch, col: mix([68, 173, 255], [111, 58, 240], u) });
+  });
+  const split = lv ? Math.round(inkN * 0.32) : 0;
+  trail([[-0.03,0,0.28],[-0.12,-0.36,0.48],[-0.27,-0.66,0.68],
+    [-0.58,-0.93,0.84],[-0.81,-1.23,0.92],[-0.72,-1.47,1.02],
+    [-0.48,-1.51,1.08],[-0.41,-1.33,1.14],[-0.54,-1.28,1.21]], inkN - split, 0);
+  if (split) trail([[-0.146,-0.56,0.66],[-0.26,-0.8,0.78],[-0.51,-1.04,0.92],
+    [-0.55,-1.19,1.02],[-0.35,-1.23,1.11],[-0.18,-1.15,1.14]], split, 1);
+  return { lv, inkN, drones: [...arms, ...bodyD, ...ink], slots: arms, A: arms.length, Bd: bodyD.length, body: { tags: bodyD.map((d) => d.tag), pts: bodyD.map((d) => d.p) } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -314,7 +331,15 @@ function scene(model, state) {
     ready(T);
     const d = model.drones[j];
     if (d.kind === 'arm') onArm(ARMS[d.k], chains[d.k], d.s, d.cn, d.cb, o);
-    else {
+    else if (d.kind === 'ink') {
+      // Die Welle wandert nach unten. Je älter die Tinte, desto weniger
+      // folgt sie dem Körper beim nächsten Schub.
+      const u = d.u;
+      const wave = T * TAU / 3.5 - u * 7;
+      o[0] = d.p[0] + 0.083 * u * Math.sin(wave);
+      o[1] = d.p[1] + 0.048 * u * Math.cos(wave) - u * st.dy * 0.85;
+      o[2] = d.p[2];
+    } else {
       const p = d.p;
       o[0] = p[0]; o[1] = p[1]; o[2] = p[2];
       if (d.wM > 0) {
@@ -333,8 +358,16 @@ function scene(model, state) {
 
 /** Licht und Farbspiel: Helligkeit fest je Rolle (Silhouette klar, Binnenbahnen ruhiger, nur die Augen funkeln), die
  * Farbe wandert langsam als Band vom Mantel über die Arme (Chromatophoren, 8 s, ohne Helligkeitswechsel). */
-function lightOf(model, j, T, o) {
+function lightOf(model, j, T, o, story = false) {
   const d = model.drones[j];
+  if (d.kind === 'ink') {
+    // Erst leuchtet der Ansatz, dann löst sich die Fahne vom Kraken.
+    const u = d.u;
+    const age = story ? T - (T < JET.st2[0] + 1.05 ? JET.st1[0] + 1.25 : JET.st2[0] + 1.05) : (T + 0.13) % SWIM;
+    const arrival = age - 1.65 * u;
+    o[3] = (d.branch ? 0.48 : 0.87) * smooth(arrival / 0.4) * (1 - smooth((arrival - 0.88) / 1.05));
+    return o;
+  }
   o[3] = d.light;
   if (d.g >= 0) {
     const w = (0.5 + 0.5 * Math.sin((T * TAU) / 8 - 2.4 * d.g)) ** 2;
@@ -358,7 +391,7 @@ const state3d = (T) => {
       curl: 0.5 + 0.28 * Math.sin((T * TAU) / SWIM + arm.ord * 0.78) - 0.25 * swimPulse(T - 0.7 - 0.045 * arm.ord),
       bend: 1 - 0.35 * drift, head: arm.tgt * 0.34 * swimPulse(T - 0.32), wave: 0.25 - 0.13 * c, ph: (T * TAU) / 3.5 + arm.ph,
     })),
-    dx: 0.075 * Math.sin(T * TAU / 14), dy: 0.19 * drift - 0.095, squeeze: 1.03 - 0.15 * c, yaw: 0.32 * Math.sin((T * TAU) / 14),
+    dx: 0.075 * Math.sin(T * TAU / 14), dy: 0.56 * drift - 0.28, squeeze: 1.03 - 0.15 * c, yaw: 0.32 * Math.sin((T * TAU) / 14),
   };
 };
 
@@ -375,7 +408,7 @@ const CURL0 = 8.3, CURL_DUR = 2.0, CURL_STEP = 0.33;
 // Der Körper schießt hoch, wenn die Arme zusammen sind, und gleitet, während sie auffächern (lag: Verzug des Schubs nach
 // Beginn des Stoßes); stiege er schon während des Schlags, wäre der Weg der Arme im Stoß viel kürzer als beim Auffächern,
 // und der Finten-Wächter läse das als Ausholen
-const JET = { st1: [13.8, 2.4], fan1: [16.3, 1.8], st2: [18.2, 2.1], fan2: [20.4, 1.9], rise: [0.34, 0.3], lag: [2.1, 1.9], spread: 0.3 };
+const JET = { st1: [13.8, 2.4], fan1: [16.3, 1.8], st2: [18.2, 2.1], fan2: [20.4, 1.9], rise: [0.42, 0.39], lag: [2.1, 1.9], spread: 0.3 };
 const bump = (x, w) => (x <= 0 || x >= w ? 0 : Math.sin((Math.PI * x) / w) ** 2);
 const prog = ([t0, d], T) => ease((T - t0) / d);
 function stateStory(T) {
@@ -411,8 +444,16 @@ function build(n, state) {
   const at = (T) => model.drones.map((d, j) => [...sc.pose(j, T, [0, 0, 0]), ...d.col]);
   return { model, sc, at };
 }
-const groupsOf = (model, pts) => [part('arme', pts.slice(0, model.A), { rigid: true }), part('koerper', pts.slice(model.A), { rigid: true })];
-const fitOf = (b, times) => times.flatMap((T) => b.at(T)).filter((_, i) => i % 3 === 0);
+const groupsOf = (model, pts) => [
+  part('arme', pts.slice(0, model.A), { rigid: true }),
+  part('koerper', pts.slice(model.A, -model.inkN), { rigid: true }),
+  part('tinte', pts.slice(-model.inkN), { rigid: true }),
+];
+const fitOf = (b, times, ink = true) => times.flatMap((T) => {
+  const pts = b.at(T);
+  if (!ink) pts.length -= b.model.inkN;
+  return pts.filter((_, j) => j % 3 === 0);
+});
 
 export const builders = {
   octopus3d: (n, caption) => {
@@ -423,11 +464,11 @@ export const builders = {
     const b = build(n, stateStory);
     // Bildausschnitt: die ersten drei Akte eng (der Tintenfisch füllt die Bühne), für den Rückstoß zieht die Kamera
     // zurück (eigener Ausschnitt), damit er im Bild aufsteigt
-    const near = fitOf(b, [0, 3.5, 5, 6.5, 8, 9, 10, 11, 12, 13.5]);
+    const near = fitOf(b, [0, 3.5, 5, 6.5, 8, 9, 10, 11, 12, 13.5], false);
     const far = fitOf(b, [13.5, 14.5, 15.4, 16.3, 17.2, 18.1, 18.8, 19.6, 20.4, 21.4, 22.5]);
     const caps = ['tintenfisch.inTheReef', 'tintenfisch.armsOpen', 'tintenfisch.armsCurl', 'tintenfisch.jet'];
     return { beats: caps.map((key, a) => ({ ...act(groupsOf(b.model, b.at(ACT[a])), { caption: message(key), hold: ACT[a + 1] - ACT[a], shimmer: false, live: (p, j, t, o) => {
-      const T = ACT[a] + t; b.sc.pose(j, T, o); lightOf(b.model, j, T, o);
+      const T = ACT[a] + t; b.sc.pose(j, T, o); lightOf(b.model, j, T, o, true);
       // eingerollt: die Augen leuchten zuerst, die Arme kommen nach (es regt sich etwas)
       if (a === 0 && j < b.model.A) o[3] *= 0.75 + 0.25 * smooth((T - 0.8) / 1.5);
     } }), ...(a === 3 ? { frame: 'aufstieg', fitPts: far } : { fitPts: near }) })) };

@@ -12,6 +12,7 @@
 // Tempo je Show und Szene (index.speed, scene.speed), Wolken- und Dunkelphasen schneller (index.gapSpeed, scene.gaps).
 // Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
+import { teaserDirection, moveCamera } from './show-sequence-direction.mjs';
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
@@ -294,7 +295,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const XFT = paced ? XF_PACED : XF, RATE_T = paced ? RATE_PACED : RATE;
   // Abschnitte kommen fertig mit dem Clip (clip.pace, im Decoder-Worker berechnet). Vorher rechnete sie paceSegments hier
   // beim ersten Abspielen eines Ausschnitts, mitten im Frame-Callback: bis 80 ms in einem Bild (E.ON, Chromium 6× CPU).
-  const paceOf = (i) => clipAt(i)?.pace ?? [];
+  const direction = paced ? teaserDirection(index.teaser) : null;
+  const paceOf = (i) => direction?.sections.get(scenes[i].id) ?? clipAt(i)?.pace ?? [];
   const capsOf = (i) => ({ ...PACE_CAPS, stand: scenes[i].stand ?? index.stand ?? PACE_CAPS.stand });
   const advanceTime = (i, time, dt, rate) => (paced ? time + dt * rate : advanceSceneTime(time, dt, rate, scenes[i].holds ?? [], userK / (profile.holdScale ?? 1)));
   // Tempozonen (scene.slow: [Beginn, Ende, Faktor] in Ausschnittzeit), z. B. das Zerfließen des Bokkenrijders-Totenkopfs
@@ -386,13 +388,15 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const targetOf = (c) => {
     const cached = targets.get(c);
     if (cached) return cached;
-    const [lo, hi] = cameraById.get(c.id)?.box ?? FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
-    const zoom = cameraById.get(c.id)?.zoom ?? 1;
+    const shot = direction?.boxes.get(c.id);
+    const [lo, hi] = shot ?? cameraById.get(c.id)?.box ?? FIXED ?? c.box, w = Math.max(hi[0] - lo[0], 0.2), h = Math.max(hi[1] - lo[1], 0.2);
+    const zoom = shot ? 1 : cameraById.get(c.id)?.zoom ?? 1;
     const [frameWidth, frameHeight] = index.cameraSize ?? [w, h];
     const frameScale = Math.min((room.w * 0.9) / frameWidth, (room.h * 0.92) / frameHeight);
     const s = zoom * (index.fitMotifs ? Math.min((room.w * 0.9) / w, (room.h * 0.92) / h) : frameScale);
     // Statia: Der engere Bildausschnitt vergrößert die Formation. Punktgröße und Halo folgen weiter dem alten Rahmen.
-    const spacing = Math.sqrt((w * h) / Math.max(1, c.lit)) * (index.fitMotifs ? frameScale : s);
+    const [p0, p1] = shot ? cameraById.get(c.id)?.box ?? c.box : [lo, hi];
+    const spacing = Math.sqrt(((p1[0] - p0[0]) * (p1[1] - p0[1])) / Math.max(1, c.lit)) * (index.fitMotifs ? frameScale : s);
     // Punkte wie in Runde 1 (Marc, Runde 3: größere Punkte wirkten „nach Plastik … nicht mehr haptisch“). Der Halo bleibt
     // unter dem halben Rasterabstand: dichte LED-Raster (Porträts) verschwimmen sonst und verlieren den Kontrast.
     const dot = Math.max(1.1 * DPR, Math.min(3.4 * DPR, spacing * 0.17));
@@ -406,7 +410,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (!view) { view = { ...aim }; return; }
     const k = 1 - Math.exp(-dt / CAM);
     for (const key of cameraChannels) view[key] += (aim[key] - view[key]) * k;
-    view.s *= (aim.s / view.s) ** k;
+    if (direction) {
+      // Der Schnitt bestimmt das Ende der Fahrt. Nur Licht und Punktgröße laufen sanft nach.
+      view.x = aim.x; view.y = aim.y; view.s = aim.s;
+    } else view.s *= (aim.s / view.s) ** k;
   };
 
   const filterLights = (elapsed) => {
@@ -451,7 +458,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (snapshot) A.set(lit);
     const separateFrame = Boolean(scenes[to].ownFrame || scenes[cur].ownFrame);
     const flash = Boolean(scenes[to].flash);
-    xf = { to, tauB: 0, u: 0, held: snapshot, dip: separateFrame || index.dip || flash, separateFrame, flash };
+    xf = { to, camera: direction && view ? { ...view } : null, tauB: 0, u: 0, held: snapshot, dip: separateFrame || index.dip || flash, separateFrame, flash };
     enter(to);
   };
   const nextOf = (i) => (advance ? (i + 1) % N : i + 1 > range[1] ? range[0] : i + 1);
@@ -475,7 +482,13 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
           if ((xf.separateFrame || xf.flash || stillFades.has(scenes[xf.to].id)) && !xf.snapped) { xf.snapped = true; view = null; glide(0); }
         }
       }
-      else { mix(smooth(xf.u)); aim = targetOf(cb); }
+      else {
+        mix(smooth(xf.u)); aim = targetOf(cb);
+        if (xf.camera) {
+          aim = { ...aim };
+          moveCamera(aim, xf.camera, targetOf(cb), xf.u);
+        }
+      }
       soften(xf.to, dt);
       if (xf.u >= 1) { cur = xf.to; tau = xf.tauB; rate = rateOf(cur, tau); xf = null; }
       return;
@@ -496,7 +509,17 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (linked) {
       if (tau >= c.duration) {
         const cn = clipAt(n);
-        if (cn) { tau = paced ? stopAtStand(paceOf(n), -1, tau - c.duration) : tau - c.duration; cur = n; enter(n); sample(cn, tau, M); soften(n, dt); aim = targetOf(cn); progress(); return; }
+        if (cn) {
+          let carry = tau - c.duration;
+          if (direction) {
+            // Der Rest ist Echtzeit. Das schnelle Ende einer Wolke darf den nächsten Aufbau nicht verschlucken.
+            const nextRate = rateOf(n, 0);
+            carry *= nextRate / rate;
+            rate = nextRate;
+          }
+          tau = paced ? stopAtStand(paceOf(n), -1, carry) : carry;
+          cur = n; enter(n); sample(cn, tau, M); soften(n, dt); aim = targetOf(cn); progress(); return;
+        }
         tau = c.duration;
       }
     } else if (tau >= c.duration - XFT * rate && (!paced || tau >= lastStandEnd(paceOf(cur))) && clipAt(n)) { startXf(n, false); return step(0); }
@@ -505,7 +528,17 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     // Bokkenrijders-Schriftzug kam „von oben reingeschwebt“, weil die Kamera erst mit dem Aufleuchten nachzog; in der
     // Show stehen die Drohnen schon dunkel bereit, dann blitzt der Schriftzug auf)
     const lead = linked && clipAt(n) && (scenes[cur].gaps ?? []).some(([a, b]) => b >= c.duration - 0.05 && tau >= a);
-    sample(c, tau, M); soften(cur, dt); aim = targetOf(lead ? clipAt(n) : c); progress();
+    sample(c, tau, M); soften(cur, dt);
+    aim = targetOf(!direction && lead ? clipAt(n) : c);
+    if (direction && linked && clipAt(n)) {
+      // Nur während der letzten Wolke umrahmen, nie während einer Pause innerhalb der Handlung.
+      const tail = paceOf(cur).at(-1);
+      if (tail?.kind === 'dark' && tau >= tail.a) {
+        aim = { ...aim };
+        moveCamera(aim, targetOf(c), targetOf(clipAt(n)), (tau - tail.a) / (tail.b - tail.a));
+      }
+    }
+    progress();
   };
 
   const still = async (i, request = selection) => {

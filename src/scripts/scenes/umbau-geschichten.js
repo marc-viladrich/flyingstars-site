@@ -9,6 +9,7 @@ import { t as message } from '../../i18n/ui.mjs';
 //     von den Rädern aufwärts zum Sportwagen zusammen, der losfährt.
 import { share } from '../show-motion.js';
 import { chain } from './umbau.js';
+import { LIT_MAX } from './catalog-3d/load.js';
 import { catalogScene } from './catalog.js';
 
 /** Schlussbild einer Katalog-Geschichte in 3D+ (der Körper mit eigener Bewegung, ohne das Zeichnen mit Licht davor). */
@@ -34,7 +35,9 @@ export const builders = {
     // die Nadel erreicht den roten Bereich nach der halben Periode (6,5 s, catalog-3d/technik.js), dort beginnt der Umbau
     const [tacho, car] = await Promise.all([
       alive('drehzahl', n, message('umbau.needleRevs')),
-      alive('sportwagen', n, message('umbau.carDrives')),
+      n > LIT_MAX
+        ? import('./catalog-3d/coupe.js').then(({ grandTourer }) => grandTourer(n, message('umbau.carDrives')))
+        : alive('sportwagen', n, message('umbau.carDrives')),
     ]);
     return { beats: chain([tacho], [car], { frame: 'tacho', hold: 3.25, caption: message('umbau.tachoBecomesCar'), spread: 2.8, fly: 2.3 }) };
   },

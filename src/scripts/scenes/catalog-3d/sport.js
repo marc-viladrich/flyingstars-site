@@ -112,6 +112,7 @@ export { swingOf };
  * Das Skelett: Umrisse in der Bildebene, Kammlinien vorn, Reifen an Hosensaum, Stutzen und Kragen.
  */
 export function spieler(n, { outline = false, kind = 'fussball', headWeight = 1.35 } = {}) {
+  if (kind === 'springer') return swimmer(n, headWeight);
   // outline: nur die Doppelkontur (2D-Fassung, wie FlyingStars dicke Glieder zeichnen), ohne Kamm, Reifen, Meridiane
   // Stufen nach Drohnenzahl (wie bei den Katalogkörpern): bis 300 Doppelkontur mit Reifen, ab 300 Kammlinien an den
   // Beinen und die Brustbreite, ab 400 Kammlinien auch an den Armen. Sonst reißen die Linien bei 250 Drohnen auf.
@@ -137,11 +138,8 @@ export function spieler(n, { outline = false, kind = 'fussball', headWeight = 1.
     arm('oarmS', J.shS, J.elS, 0.06, 0.05, [true, true]), arm('uarmS', J.elS, J.wrS, 0.049, 0.04, [false, true]),
   ];
   const shape = assemble(parts, n);
-  // Farben: Fußballer mit Trikot, Hose, Stutzen und Schuhen; der Springer nur mit Badehose (kurz, bis über die Saumreifen)
-  const swim = kind === 'springer', shorts = swim ? mix(WARM, BLUE, 0.45) : mix(WARM, CYAN, 0.35), sock = mix(GOLD, ORANGE, 0.35), hem = swim ? -0.1 : -0.17;
-  const pts = colour(shape, swim ? {
-    hose: shorts, oschK: (p) => (p[1] > hem ? shorts : WARM), oschS: (p) => (p[1] > hem ? shorts : WARM),
-  } : {
+  const hem = -0.17, shorts = mix(WARM, CYAN, 0.35), sock = mix(GOLD, ORANGE, 0.35);
+  const pts = colour(shape, {
     hose: shorts,
     oschK: (p) => (p[1] > hem ? shorts : WARM), oschS: (p) => (p[1] > hem ? shorts : WARM),
     uschK: (p) => (p[1] < -0.53 ? sock : WARM), uschS: (p) => (p[1] < -0.53 ? sock : WARM),
@@ -212,9 +210,12 @@ export function schuss(n, { R = 0.13, D = 1.4, H = 1.1, flight = FLIGHT, swing =
     for (const [t, fp] of frames) {
       if (t < from - 1e-9 || t > to + 1e-9) continue;
       const c = flyAt(t, t0);
-      for (const q of fp) m = Math.min(m, Math.hypot(q[0] - c[0], q[1] - c[1]) - R);
+      for (const q of fp) {
+        const x = q[0] - c[0], y = q[1] - c[1];
+        m = Math.min(m, x*x + y*y);
+      }
     }
-    return m;
+    return Math.sqrt(m) - R;
   };
   let hit = KICK.start, clear = -Infinity;
   for (let t0 = KICK.end; t0 >= KICK.start; t0 -= 0.02) { clear = gap(t0); if (clear >= margin) { hit = t0; break; } }
@@ -282,28 +283,64 @@ export function schuss2d(n, { R = 0.13, hold = 6 } = {}) {
 }
 
 // ---------------------------------------------------------------- Springer (Kopfsprung) ----------
-// Runde 9b (Marc: „gleiche Klasse, gleiche Bauweise“): der Springer ist derselbe Körper wie der Fußballer, mit Badehose,
-// die Arme gestreckt über dem Kopf (Hände zusammen: die Spitze, die ins Wasser schneidet), die Beine geschlossen. Er
-// nimmt die Gelenkwinkel der bisherigen Strichfigur entgegen, damit Bahn und Takt des Sprungs in scenes/jubilaeum.js
-// bleiben, wie sie sind (Finten-Wächter): g = { torso, arms, thigh, shin, foot } in rad, torso und arms negativ = zum
-// Bauch, thigh positiv = Knie nach vorn, shin negativ = Unterschenkel zurück, foot FLAT = Fuß steht flach (0 = Spitze).
-// Lage wie bisher: Hüfte bei c, Körperachse unter dem Winkel a (0 = Hände nach rechts, π/2 = aufrecht), Bauch auf der
-// Seite −y. Der Körper ist um seine Längsachse zum Publikum gedreht (spin), so sieht man Brust und Schultern.
-const FLAT = Math.PI / 2, OVERHEAD = Math.PI - 0.06, DIVE = 1.2, HIP_Y = -0.02;
-const tipOf = (el, wr, d) => { const v = [wr[0] - el[0], wr[1] - el[1], wr[2] - el[2]], L = Math.hypot(...v); return wr.map((q, i) => q + (v[i] / L) * d); };
-const HAND = tipOf(J.elK, J.wrK, 0.06), SOLE = [0.06, -0.924, J.ankleK[2]];
-export function springer(n, { S = 1, spin = 0.95 } = {}) {
+// Durchlaufende anatomische Konturen ohne die Reifen um Trikot, Knie und Schuhe.
+// Der nahe Arm und das nahe Bein haben zwei Ränder. Die abgewandte Seite
+// erhält bei kleiner Besetzung eine einzige, dunklere Kontur.
+function swimmer(n, headWeight) {
+  const profile = (tag, pts, w = 1) => curves(tag, [pts], { w });
+  const head = [[-0.045,0.63], [-0.096,0.715], [-0.095,0.795], [-0.054,0.857],
+    [0.02,0.878], [0.084,0.85], [0.115,0.786], [0.115,0.75], [0.138,0.723],
+    [0.111,0.718], [0.092,0.654], [0.04,0.65], [0.034,0.596]];
+  const parts = [
+    profile('kopf', head.map(([x,y])=>[x,y,0]), headWeight * (n < 145 ? 1.77 : 1.03)),
+    profile('rumpf', [[-0.047,0.65,0],[-0.06,0.575,-0.09],[-0.105,0.515,-0.17],
+      [-0.115,0.405,-0.155],[-0.076,0.21,-0.11],[-0.109,0.079,-0.115]]),
+    profile('rumpf', [[0.04,0.605,0],[0.091,0.544,0.134],[0.122,0.437,0.161],
+      [0.106,0.349,0.129],[0.093,0.257,0.108],[0.107,0.079,0.11]]),
+    profile('hose', [[-0.11,0.08,-0.115],[-0.014,0.073,0.145],[0.107,0.079,0.11],
+      [0.112,-0.067,0.11],[0,-0.123,0.136],[-0.118,-0.053,-0.106],[-0.11,0.08,-0.115]]),
+  ];
+  for (const [side,sign] of [['K',1],['S',-1]]) {
+    const limb = (tag, coords) => parts.push(profile(tag+side,coords.map(([x,y,z])=>[x,y,z*sign])));
+    // Außenkonturen gehen ohne Endkappen von der Schulter bis in die Fingerspitzen.
+    for (const d of sign === 1 || n >= 174 ? [1,-1] : [-1]) {
+      limb('oarm', [[0.054*d,0.526,0.196],[0.061*d,0.411,0.225],[0.044*d,0.235,0.255]]);
+      limb('uarm', [[0.044*d,0.235,0.255],[0.048*d,0.158,0.27],[0.012+0.026*d,0.002,0.285],
+        [0.018+0.026*d,-0.042,0.288],[0.034,-0.124,0.289]]);
+    }
+    for (const d of sign === 1 || n >= 220 ? [1,-1] : [-1]) {
+      limb('osch', [[0.101*d,-0.058,0.104],[0.098*d,-0.175,0.097],[0.012+0.064*d,-0.36,0.083],[0.014+0.053*d,-0.45,0.079]]);
+      limb('usch', [[0.014+0.053*d,-0.45,0.079],[-0.008+0.063*d,-0.576,0.072],
+        [-0.016+0.056*d,-0.65,0.064],[0.03*d,-0.845,0.047]]);
+    }
+    limb('schuh', [[-0.03,-0.845,0.047],[-0.034,-0.893,0.04],[0.024,-0.903,0.034],
+      [0.151,-0.921,0.027],[0.14,-0.882,0.032],[0.03,-0.845,0.047]]);
+  }
+  const shape = assemble(parts, n);
+  const pts = colour(shape, {hose:mix(BLUE,CYAN,0.61)}, WARM);
+  shape.tags.forEach((tag,j) => {
+    if (tag.endsWith('S')) pts[j].splice(3,3,...mix(BLUE,WARM,0.47));
+  });
+  return {pts, tags:shape.tags, pose:(j,A,o)=>place(shape.tags[j],A,o)};
+}
+
+const FLAT = Math.PI / 2, OVERHEAD = Math.PI - 0.055, DIVE = 1.2, HIP_Y = -0.02;
+const HAND = [0.034,-0.124,0.289], SOLE = [0.151,-0.921,0.027];
+export function springer(n, { S = 1, spin = 0.69 } = {}) {
   // Kopf dichter besetzt: zwischen den gestreckten Armen soll er als eigener Ring lesbar bleiben
   const body = spieler(n, { kind: 'springer', outline: n < 140, headWeight: 1.6 }), k = DIVE * S, A = {};
   const angles = (g) => {
-    A.lean = g.torso; A.nod = 0; A.abdK = A.abdS = -0.36; A.armK = A.armS = OVERHEAD + g.arms; A.elbK = A.elbS = 0;
+    A.lean = g.torso; A.nod = g.nod ?? -0.12;
+    A.abdK = A.abdS = -0.444 + (g.spread ?? 0);
+    A.armK = A.armS = OVERHEAD + g.arms;
+    A.elbK = A.elbS = g.elbow ?? 0;
     A.hipK = A.hipS = g.thigh; A.kneeK = A.kneeS = g.shin; A.footK = A.footS = -1.1 * (1 - g.foot / FLAT);
     return A;
   };
   const toScene = (o, c, a) => { o[1] -= HIP_Y; yaw(o, spin); o[0] *= k; o[1] *= k; o[2] *= k; roll(o, a - Math.PI / 2); o[0] += c[0]; o[1] += c[1]; o[2] += c[2] ?? 0; return o; };
   const mark = (q, seg, g, c, a) => { const o = [q[0], q[1], q[2], 1]; place(seg, angles(g), o); return toScene(o, c, a); };
   return {
-    pts: body.pts,
+    pts: body.pts, tags: body.tags,
     /** Drohne j in Haltung g, Hüfte bei c, Körperwinkel a → [x, y, z] */
     at: (j, g, c, a) => mark(body.pts[j], body.tags[j], g, c, a).slice(0, 3),
     /** Spitze der Hände (trifft das Wasser zuerst) und Sohle (steht auf dem Brett) in derselben Lage */

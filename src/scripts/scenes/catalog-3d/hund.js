@@ -347,11 +347,17 @@ function shape() {
       && (rim || (p[0] < 0.27 && width[i] > 0.07)));
     for (const s of segs) push(s, rim ? 'trunk|rim' : 'trunk|in', { lvl });
   }
-  // Obere Lefzenlinie am Fang (bewegt mit dem Kopf, darunter öffnet sich der Unterkiefer nach unten)
-  {
-    const lip = traceLine(tSt, trunk.field, 0.72 * Math.PI, 0.3, (p) => p[0] > 0.56 && p[0] < 0.682 && p[1] > 0.295);
-    for (const s of lip) push(s, 'lip', { w: 1.05 });
-  }
+  // Die Haut ist in der Bindepose geschlossen. Die Kontaktflächen der Kiefer
+  // liegen innen und lassen sich deshalb nicht über die äußere Hülle abtasten.
+  // Zwei Bögen vom gemeinsamen Mundwinkel zeichnen Lefze und Unterkiefer.
+  push(spline([[0.485,0.325,0.067],[0.538,0.316,0.073],[0.599,0.292,0.056],
+    [0.655,0.289,0.045],[0.69,0.299,0.031],[0.70,0.319,0.024]], 6), 'lip', { w: 1.36 });
+  push(spline([[0.536,0.299,0.05],[0.582,0.286,0.05],[0.655,0.278,0.042],
+    [0.684,0.268,0.026],[0.677,0.247,0.014]], 6), 'mandible', { w: 1.18 });
+  // Ein schmaler rosiger Bogen liegt entlang des Unterkiefers.
+  push(spline([[0.548,0.302,0.014],[0.592,0.301,0.019],[0.632,0.306,0.017],
+    [0.66,0.3,0.015],[0.673,0.285,0.014]], 6), 'tongue', { w: 1.14 });
+  push([[0.62,0.295,0.037],[0.633,0.263,0.034],[0.644,0.292,0.033]], 'canine', { lvl: 1, w: 1.3 });
   // Halsband, schräg (im Nacken weiter hinten als an der Kehle), mit Marke an der Kehle
   let tagAt = null;
   {
@@ -424,7 +430,11 @@ const skinPrims = () => (PRIMS ??= anatomy().tree.flatMap(([g]) => g));
 
 /** Skin-Gewichte eines Punkts in Bindepose: weiches Minimum über die nahen Volumen (wie rentiersprung.js). */
 function weights(prims, p) {
-  const ds = prims.map((q) => { const far = Math.hypot(p[0] - q.c[0], p[1] - q.c[1], p[2] - q.c[2]) - q.R; return far > 0.1 ? far : q.sd(p); });
+  const ds = prims.map((q) => {
+    const x = p[0] - q.c[0], y = p[1] - q.c[1], z = p[2] - q.c[2];
+    const far = Math.sqrt(x*x + y*y + z*z) - q.R;
+    return far > 0.1 ? far : q.sd(p);
+  });
   const dmin = Math.min(...ds), acc = new Float64Array(BONES.length);
   prims.forEach((q, qi) => {
     const e = ds[qi] - dmin;
@@ -432,7 +442,10 @@ function weights(prims, p) {
     const sw = Math.exp(-e / 0.012);
     for (const [bi, bw] of q.bind(p)) acc[bi] += sw * bw;
   });
-  const ranked = Array.from(acc, (v, i) => [v, i]).filter(([v]) => v > 1e-4).sort((a, b) => b[0] - a[0]).slice(0, 3);
+  const ranked = [];
+  for (let i = 0; i < acc.length; i++) if (acc[i] > 1e-4) ranked.push([acc[i], i]);
+  ranked.sort((a, b) => b[0] - a[0]);
+  if (ranked.length > 3) ranked.length = 3;
   const tot = ranked.reduce((s, [v]) => s + v, 0) || 1;
   return { bones: ranked.map(([, i]) => i), w: ranked.map(([v]) => v / tot) };
 }
@@ -685,7 +698,8 @@ export const hund = body(function* (n, stufe = '3D+') {
     const p = toBuild(q), tag = geometry.tags[j], [kind, side, role] = tag.split('|');
     let sk;
     if (kind === 'ear') sk = { bones: [B[`ear${side}`]], w: [1] };
-    else if (kind === 'eye' || kind === 'nose' || kind === 'lip' || kind === 'brow') sk = { bones: [B.head], w: [1] };
+    else if (kind === 'tongue' || kind === 'mandible') sk = { bones: [B.jaw], w: [1] };
+    else if (kind === 'canine' || kind === 'eye' || kind === 'nose' || kind === 'lip' || kind === 'brow') sk = { bones: [B.head], w: [1] };
     else if (kind === 'ball') sk = { bones: [], w: [] };
     else if (kind === 'trunk' && side === 'rim' && p[0] > 0.515 && p[1] < 0.308) {
       // Kinn und Unterkiefer-Silhouette direkt an das Kiefergelenk (ohne Dämpfung durch den Oberfang)
@@ -696,6 +710,9 @@ export const hund = body(function* (n, stufe = '3D+') {
     const jit = (hash(j * 3.1 + 0.7) - 0.5) * 0.08;
     let col;
     if (kind === 'eye') col = EYE_COL;
+    else if (kind === 'tongue') col = [255, 104, 132];
+    else if (kind === 'canine') col = [255, 223, 175];
+    else if (kind === 'lip') col = [240, 158, 85];
     else if (kind === 'collar') col = CRIMSON;
     else if (kind === 'tag') col = TAG_COL;
     else if (kind === 'nose') col = NOSE_COL;
@@ -718,12 +735,13 @@ export const hund = body(function* (n, stufe = '3D+') {
     else if (kind === 'trunk' && side === 'in') light = 0.48;
     else if (kind === 'ball') light = side === 'seam' ? 0.72 : 1;
     else if (kind === 'brow') light = 0.7;
-    else if (kind === 'lip') light = 0.54;
+    else if (kind === 'lip') light = 0.9;
     else if (kind === 'ear') light = side === 'L' ? 0.45 : 1;
     else if (kind === 'nose') light = 0.84;
     else if (kind === 'collar') light = 0.9;
     const foot = kind === 'fore' || kind === 'hind' ? (kind === 'fore' ? 'f' : 'h') + side : null;
-    return { p, ...sk, col: clampRGB(col), light, foot, sole: foot ? sstep((-p[1]-0.18)/0.28) : 0 };
+    const oral = kind === 'tongue' || kind === 'canine' || kind === 'mandible';
+    return { p, ...sk, col: clampRGB(col), light, oral, foot, sole: foot ? sstep((-p[1]-0.18)/0.28) : 0 };
   });
   const pts = geometry.pts.map((q, j) => [q[0], q[1], q[2], ...drones[j].col]);
 
@@ -738,9 +756,16 @@ export const hund = body(function* (n, stufe = '3D+') {
       feet[key]=[(x-paw[0])*contact,(-0.482-paw[1])*contact];
     }
   }
-  let memoT = NaN, M = null, bf = null;
+  let memoT = NaN, M = null, bf = null, open = 0;
   return { pts, hold: CYCLE, fitTimes: Array.from({length: 29}, (_,i)=>i*CYCLE/28), live: (b, j, t, o) => {
-    if (t !== memoT) { memoT = t; M = boneMats(pose(t, live)); bf = ballFrame(t, M, live); if(live) plant(t,M); }
+    if (t !== memoT) {
+      memoT = t;
+      const q = pose(t, live);
+      M = boneMats(q); bf = ballFrame(t, M, live);
+      // Innenkonturen sind nur bei freiem, geöffnetem Fang zu sehen.
+      open = sstep((-q.jaw - 0.09) / 0.23) * (1 - holdWeight(t / CYCLE));
+      if (live) plant(t, M);
+    }
     const d = drones[j], x = d.p[0], y = d.p[1], z = d.p[2];
     let X = 0, Y = 0, Z = 0;
     if (!d.bones.length) { // Roter Ball: fliegt im Bogen ins Maul, wird gehalten und prallt wieder ab
@@ -760,7 +785,7 @@ export const hund = body(function* (n, stufe = '3D+') {
       X+=d.sole*offset[0]; Y+=d.sole*offset[1];
     }
     o[0] = -X * MODEL_SCALE; o[1] = Y * MODEL_SCALE; o[2] = Z * MODEL_SCALE;
-    o[3] = d.light;
+    o[3] = d.oral ? d.light * open : d.light;
     turn(o, t, -0.26, 0.16, 13, 0, 0);
   } };
 });

@@ -128,6 +128,8 @@ export const posePart = (part, r, c) => ({ ...part, lines: part.lines.map((l) =>
 
 /** Polylinie fein abtasten und in sichtbare Stücke teilen (ohne die Stellen in einem anderen Körper). */
 function visibleRuns(line, others) {
+  // Ohne verdeckende Körper genügt die Originalkurve für die Bogenlängen.
+  if (!others.length && line.pts.every(p => p.length >= 3)) return line.pts.length > 1 ? [line] : [];
   const src = line.closed ? [...line.pts, line.pts[0]] : line.pts, dense = [];
   for (let i = 1; i < src.length; i++) {
     const a = src[i - 1], b = src[i], L = len(sub(b, a)), k = Math.max(1, Math.ceil(L / STEP));

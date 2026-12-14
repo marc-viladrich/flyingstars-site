@@ -1,21 +1,10 @@
 import { t as message } from "../../i18n/ui.mjs";
-import { TAU, DIAMOND, WARM, GOLD, PINK, VIOLET, mix, paint, place, yaw, roll, pitch, sway, breathe, glint, sparkle, chase, smooth, part, act, wander, lightRank } from "../show-motion.js";
-import { evenSubset, sampleOutline, heartOutline } from "../show-geometry.js";
-import { flute2d, flute3d, bubbles, sample3d } from "../show-shapes.js";
-import { solitaire } from "../show-shapes.js";
-import { share, arrowPaths, inside } from "../show-shapes.js";
+import { TAU, DIAMOND, WARM, GOLD, PINK, mix, paint, place, yaw, roll, pitch, sway, breathe, glint, sparkle, chase, smooth, part, act, wander, lightRank } from "../show-motion.js";
+import { heartOutline } from "../show-geometry.js";
+import { flute2d, flute3d, bubbles, sample3d, solitaire, share } from "../show-shapes.js";
 
-/** FlyingStars' 3D heart (honeycomb half-shell for 290 drones), unit size, thinned evenly to n. Above 290 drones
- * (Drohnenregler, zwölfte Fassung) the extra drones form a smaller heart inside it, so the count is always exactly n. */
-async function heart3d(n) {
-  const [{ heartPicture }, data] = await Promise.all([import("../heart-formation.js"), import("../heart-data.js").then((module) => module.loadHeartData())]);
-  const pic = heartPicture(data, 290);
-  const pts = pic.hearts.filter((h) => h.slot === 0).flatMap((h) => h.pts), mx = Math.max(...pts.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1]))));
-  const shell = pts.map(([x, y, z]) => [x / mx, y / mx - 0.1, z / mx]);
-  if (n <= shell.length) return evenSubset(shell, n);
-  return [...shell, ...place(await heart3d(n - shell.length), 0.68, 0, -0.03)];
-}
-const heartColour = (p) => mix(PINK, VIOLET, (p[2] + 0.3) / 0.6);
+import { amor } from './amor.js';
+import { swan } from './heart-lines.js';
 const heartLine = (n) => heartOutline(n).map(([x, y]) => [x / 16, y / 16 + 0.05, 0]);
 /** The two glasses touch rims now and then: each tips a little towards the other, around its foot. */
 const clink = (o, t, side) => roll(o, side * 0.07 * Math.sin((Math.PI * t) / 3) ** 8, side * 0.47, -0.78);
@@ -34,21 +23,47 @@ function rings3dScene(n, caption) {
 function heart2dScene(n, caption) { const pts = paint(heartLine(n), PINK), rank = lightRank(pts); return { beats: [{ pts, caption, live: (b, j, t, o) => { o[3] = wander(rank[j], t, 4.4, 0.4, 0.08); roll(o, 0.03 * Math.sin((t * TAU) / 7), 0, -0.2); } }] };
 }
 
-async function heartsStoryScene(n, caption) {
-  // Vierzehnte Fassung (Marc: ODYSSEY-Herzen sahen nicht hochwertiger aus als in den kleineren Paketen; Vorbild
-  // Kolibri: SPARK 2D, HORIZON 3D, ODYSSEY 3D mit Geschichte): Die Geschichte spielt durchgehend mit FlyingStars'
-  // 3D-Herz. Amors Pfeil fliegt hinein und bleibt stecken, wie bei FlyingStars (der Pfeil steht im Herz); vorher flog
-  // er hindurch und hinaus, und seine Drohnen kamen als Funkenring zurück (eine Gegenbewegung).
-  const [h, a] = share(n, [5, 1]);
-  const arrow = (hx, hy) => part("arrow", paint(sampleOutline(arrowPaths(hx, hy, hx + 1.13, hy + 0.65), a).map(([x, y]) => [x, y, 0.32]), GOLD), { rigid: true });
-  const full = await heart3d(h), half = await heart3d(Math.ceil(h / 2)), yOf = (p) => (p[1] + 1.1) / 2.2;
-  const couple = [...place(half.slice(0, Math.floor(h / 2)), 0.62, -0.58, 0, 0), ...place(half.slice(0, Math.ceil(h / 2)), 0.62, 0.58, 0, 0)];
-  const orbitRing = Array.from({ length: a }, (_, i) => { const q = (i / a) * TAU; return [Math.cos(q) * 1.45, -0.05 + Math.sin(q) * 0.3, Math.sin(q) * 0.9]; }), orbitU = orbitRing.map((_, i) => i / a);
-  const heartLight = (b, t) => breathe(t, 2.8) * wander(yOf(b), t, 5, 0.25, 0.12);
+function heartsStoryScene(n) {
+  const [h,a]=share(n,[4,1]);
+  const split = Math.floor(h/2);
+  const birds = [-1,1].flatMap(side => {
+    const shape = swan(side < 0 ? split : h-split);
+    return shape.map(([x,y,z],i) => {
+      const plumage = side < 0 ? mix(PINK, [255,208,185], 0.34+z) : mix([150,196,255], WARM, 0.45+z);
+      const col = x < 0.16 && y > 0.5 ? GOLD : i === shape.length-1 ? WARM : plumage;
+      return [side*x,y,z,...col];
+    });
+  });
+  const water = sample3d([1,0.68,0.35].map((w,i) => ({
+    pts: Array.from({length:31},(_,j) => {
+      const t = Math.PI*j/30;
+      return [1.89*w*Math.cos(t), -0.59-i*0.114+0.055*w*Math.sin(t), w*Math.sin(t)+i*0.66];
+    }),
+  })),a);
   return { beats: [
-    act([part("heart", paint(full, heartColour)), arrow(0.95, 0.6)], { caption: message('showScenes.a3dHeartCupidTakesAim'), hold: 1.6, frame: "aim", live: (b, j, t, o) => { if (j < h) { o[3] = heartLight(b, t); sway(o, t, 0.2); } } }),
-    act([part("heart", paint(full, heartColour)), arrow(-0.4, -0.22)], { caption: message('showScenes.theArrowStrikesAndStaysInTheHeart'), hold: 1.6, frame: "aim", live: (b, j, t, o) => { if (j < h) { o[3] = heartLight(b, t); sway(o, t, 0.2); } else o[3] = 1 + 0.5 * Math.exp(-t / 0.6); } }),
-    act([part("heart", paint(couple, heartColour)), part("arrow", paint(orbitRing, GOLD))], { caption: message('showScenes.andBecomesTwoHeartsOrbitingEachOther'), frame: "aim", live: (b, j, t, o) => { if (j < h) o[3] = heartLight(b, t); else o[3] = wander(orbitU[j - h], t, 4, 0.5, 0.06); yaw(o, t * 0.3); } }),
+    amor(n,message('showScenes.a3dHeartCupidTakesAim')),
+    act([part("heart",birds), part("arrow",paint(water, p => mix(GOLD,WARM,Math.abs(p[0])*0.35)))], {
+      caption: message('showScenes.andBecomesTwoHeartsOrbitingEachOther'), hold: 7, live: (b,j,t,o) => {
+        const phase = TAU*t/7;
+        if (j < h) {
+          const side = j < split ? -1 : 1, x = Math.abs(b[0]);
+          const bow = smooth(t/2.5) - 0.55*smooth((t-4.9)/2.1);
+          // Both beaks approach only as far as the centre line. The bend
+          // falls off continuously towards the base of each neck.
+          const neck = smooth((b[1]+0.065)/0.7)*(1-smooth((x-0.58)/0.18));
+          o[0] += side * 0.15*(1-bow)*neck;
+          o[1] += 0.072*(1-bow)*neck + 0.024*Math.sin(phase*2);
+          o[2] += side*0.13*Math.sin(phase)*(1-neck);
+          pitch(o,0.11*Math.sin(phase*2)*smooth((x-0.55)/0.42),-0.25,0.24);
+          o[3] = 0.82 + 0.46 * Math.max(0,Math.cos(3*x + b[1] + phase*2))**8;
+          if (x < 0.16 && b[1] > 0.5) o[3] = 1 + 0.48*bow;
+        } else {
+          const wave = 6*Math.abs(b[0])-phase*3;
+          o[1] += 0.022*Math.sin(wave);
+          o[3] = 0.32 + 0.64*Math.max(0,Math.cos(wave))**2;
+        }
+      },
+    }),
   ] };
 }
 

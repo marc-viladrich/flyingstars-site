@@ -1,4 +1,4 @@
-// Weltenuhr — monumentale 3D-Astronomie-Uhrwerkssphäre mit verzahnten Kegelrädern (ab 1500 Drohnen, CAP = 1000).
+// Weltenuhr — monumentale 3D-Astronomie-Uhrwerkssphäre mit verzahnten Kegelrädern (ab 800 Drohnen, CAP = 1000).
 // Gebaut als offenes 3D-Linienskelett (kit.js): 12-Stunden-Ekliptik-Tierkreisring mit goldenen Stundenleuchtfeuern,
 // drei ineinandergreifende Messing-Zahnräder im exakten Übersetzungsverhältnis 1 : -1,5 : 2 (18, 12 und 9 Zähne),
 // zwei drehende Astrolabium-Zeiger (Sonnen- und Sternenzeiger) sowie äußere goldene Feuerwerks-Koronabögen.
@@ -48,7 +48,7 @@ const GEARS = [
 
 function gearParts(g, tag) {
   const { c, pitch: rp, teeth, phase, spokes } = g;
-  const tip = rp + 0.038, root = rp - 0.038, zF = c[2] + 0.045, zB = c[2] - 0.045;
+  const tip = rp + 0.038, root = rp - 0.038, zF = c[2] + 0.045;
   const toothPts = [];
   for (let i = 0; i < teeth; i++) {
     const a0 = phase + (i / teeth) * TAU, d = TAU / teeth;
@@ -58,16 +58,16 @@ function gearParts(g, tag) {
   }
   const lines = [
     { pts: toothPts, closed: true },
-    // Abgeschrägter Kegelrad-Hinterring + innerer Speichenring + Nabe
-    circle3([c[0], c[1], zB], root * 0.94, [1, 0, 0], [0, 1, 0], 36),
-    circle3([c[0], c[1], zF], rp * 0.62, [1, 0, 0], [0, 1, 0], 32),
+    // Speichenring und Nabe bleiben vor dem Zifferblatt frei
+
+    circle3([c[0], c[1], zF], rp * 0.67, [1, 0, 0], [0, 1, 0], 32),
     circle3([c[0], c[1], zF + 0.02], rp * 0.22, [1, 0, 0], [0, 1, 0], 18),
   ];
   for (let i = 0; i < spokes; i++) {
     const a = phase + (i / spokes) * TAU;
     lines.push([
       [c[0] + Math.cos(a) * rp * 0.23, c[1] + Math.sin(a) * rp * 0.23, zF],
-      [c[0] + Math.cos(a) * rp * 0.61, c[1] + Math.sin(a) * rp * 0.61, zF],
+      [c[0] + Math.cos(a) * rp * 0.67, c[1] + Math.sin(a) * rp * 0.67, zF],
     ]);
   }
   return [curves(tag, lines, { w: 1.0 }), spot(`${tag}Axle`, [c[0], c[1], zF + 0.05], 2, 0.022)];
@@ -166,7 +166,7 @@ const HOLD_3D = 14;
 
 function celestialClockwork3d(n, caption) {
   const k = Math.min(n, CAP);
-  const [nSph, nG0, nG1, nG2, nH, nM, nCor] = share(k, [0.35, 0.16, 0.11, 0.08, 0.06, 0.06, 0.18]);
+  const [nSph, nG0, nG1, nG2, nH, nM, nCor] = share(k, [0.35, 0.19, 0.13, 0.095, 0.045, 0.05, 0.14]);
   const mSph = assemble(sphereParts(), nSph);
   const mG0 = assemble(gearParts(GEARS[0], 'g0'), nG0);
   const mG1 = assemble(gearParts(GEARS[1], 'g1'), nG1);
@@ -223,6 +223,7 @@ function celestialClockwork3d(n, caption) {
   const light = (j, t) => {
     if (j < O1) {
       const tag = mSph.tags[j];
+      if (tag === 'armillary' || tag === 'ecliptic') return 0.37;
       if (tag.startsWith('hour')) {
         const h = +tag.slice(4);
         const hAng = Math.PI / 2 - (h / 12) * TAU;
@@ -232,7 +233,7 @@ function celestialClockwork3d(n, caption) {
       }
       return 0.92;
     }
-    if (j < O4) return 1.02 + 0.18 * Math.sin(t * 2.2 + j * 0.05);
+    if (j < O4) return 0.71 + 0.16 * Math.sin(t * 2.2 + j * 0.05);
     if (j < O6) return 1.3;
     const c = sCor[j - O6];
     const [alpha] = burstLight(c.f, t, 4.6, (c.ri % 3) * 0.55);
@@ -279,7 +280,7 @@ const HOLD_STORY = 17;
 
 function celestialClockworkStory(n, caption) {
   const k = Math.min(n, CAP);
-  const [nSph, nG0, nG1, nG2, nH, nM, nCor] = share(k, [0.34, 0.15, 0.11, 0.08, 0.06, 0.06, 0.20]);
+  const [nSph, nG0, nG1, nG2, nH, nM, nCor] = share(k, [0.35, 0.19, 0.13, 0.095, 0.045, 0.05, 0.14]);
   const mSph = assemble(sphereParts(), nSph);
   const mG0 = assemble(gearParts(GEARS[0], 'g0'), nG0);
   const mG1 = assemble(gearParts(GEARS[1], 'g1'), nG1);
@@ -351,6 +352,7 @@ function celestialClockworkStory(n, caption) {
     const after = smooth((t - ALIGN_T) / 0.9);
     if (j < O1) {
       const tag = mSph.tags[j];
+      if (tag === 'armillary' || tag === 'ecliptic') return 0.37;
       if (tag.startsWith('hour')) {
         const h = +tag.slice(4);
         // 12 Stundenleuchtfeuer erwachen reihum im Uhrzeigersinn
@@ -359,7 +361,7 @@ function celestialClockworkStory(n, caption) {
       }
       return 0.78 + 0.28 * smooth(t / 2.5) + 0.35 * conj;
     }
-    if (j < O4) return 0.88 + 0.25 * smooth((t - 1.0) / 2.2) + 0.4 * conj;
+    if (j < O4) return 0.55 + 0.21 * smooth((t - 1.0) / 2.2) + 0.4 * conj;
     if (j < O6) return 1.15 + 0.65 * conj;
     // Korona zündet zur Konjunktion mit strahlenden Feuerwerks-Kaskaden
     const c = sCor[j - O6];

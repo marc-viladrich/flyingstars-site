@@ -1,6 +1,6 @@
 // 3D-Fassungen der Katalog-Gegenstände (Formklasse Gegenstände, docs/katalog-3d.md): Rotationskörper aus Meridianen
 // und Reifen, Kanten und Deckflächen als eigene Linien. Bewegt wird, was das Ding tut (Lichtstrahl, Korken, Wellen).
-import { GOLD, WARM, ORANGE, RED, PINK, VIOLET, CYAN, BLUE, GREEN, mix, yaw, roll, pitch, glint, breathe, chase, sparkle, hash, smooth as ramp } from '../../show-motion.js';
+import { GOLD, WARM, ORANGE, RED, PINK, VIOLET, CYAN, BLUE, GREEN, mix, yaw, roll, pitch, glint, breathe, chase, sparkle, hash } from '../../show-motion.js';
 import { ellipsoid, revolve, tube, curves, spot, assemble, colour, ease, turn, posed, poseLine, posePart, isPlus, TAU } from './kit.js';
 import { body } from './body.js';
 // Runde 9: die einfachen Gegenstände (Stufe 3D, stufen.js) haben zwei Fassungen. 3D+ ist die bisherige, aufwendige
@@ -90,25 +90,10 @@ export const konfetti = body(function* (n) {
   const pal = [GOLD, PINK, CYAN, ORANGE, VIOLET, GREEN];
   const pts = colour(shape, { barrel: WARM, muzzle: VIOLET, wheel: mix(WARM, GOLD, 0.4), }, WARM).map((p, j) => (shape.tags[j].startsWith('confetti') ? [p[0], p[1], p[2], ...pal[+shape.tags[j].slice(8)]] : p));
   const dist = shape.pts.map((p) => Math.hypot(p[0] - MUZZLE[0], p[1] - MUZZLE[1]));
-  return { pts, hold: 4.8, live: (b, j, t, o) => {
-    const tag = shape.tags[j];
-    // Launch a wave of light down each spiral. The trails bow under gravity,
-    // then reset only while dark, so no return stroke pulls them back in.
-    if (tag.startsWith('confetti')) {
-      const k = +tag.slice(8), d = dist[j];
-      const u = ((t + 0.95 - k * 0.08) % 4.8) / 4.8;
-      const travel = ease(t + 0.95 - k * 0.08, 4.8);
-      o[0] += 0.24 * d * travel;
-      o[1] += d * (0.29 * travel - 0.58 * travel * travel);
-      o[2] += 0.1 * d * Math.sin(TAU * u + k);
-      o[3] = ramp((u - 0.19 * d) / 0.09) * (1 - ramp((u - 0.52 - d * 0.14) / 0.21)) * sparkle(j,t,0.82,1.3);
-    } else if (tag !== 'wheel') {
-      const kick = ease(t + 1.5, 4.8) ** 8;
-      roll(o, 0.055 * kick, -0.5, -0.7);
-      if (tag === 'muzzle') o[3] = 1 + 0.5 * kick;
-    }
+  return { pts, live: (b, j, t, o) => {
+    if (shape.tags[j].startsWith('confetti')) { const s = 0.12 * dist[j] * ease(t, 4); o[0] += AIM[0] * s; o[1] += AIM[1] * s - 0.05 * ease(t, 4) * dist[j]; o[3] = sparkle(j, t, 0.6, 1.4) * chase(-dist[j], t, 0.6, 0.5, 0.75, 1.3); }
+    else if (shape.tags[j] === 'muzzle') o[3] = 1.2;
     turn(o, t, -0.3, 0.32, 13);
-    pitch(o, 0.18);
   } };
 
 });
@@ -146,7 +131,7 @@ export const ballons = body(function* (n, stufe) {
     return [
       ellipsoid(`b${k}`, [x, y, z], [0.15, 0.18, 0.15], P ? { lat: [-0.2], mer: [1.0] } : { lat: [] }),
       curves(`b${k}`, [[[x - 0.03, y - 0.21, z], [x + 0.03, y - 0.21, z], knot]]),
-      curves(`s${k}`, [{ pts: Array.from({ length: 16 }, (_, i) => { const u = i / 15; return [knot[0] + (end[0] - knot[0]) * u + 0.04 * u * Math.sin(u * 7 + k), knot[1] + (end[1] - knot[1]) * u, knot[2] + (end[2] - knot[2]) * u + 0.05 * u * Math.sin(u * 5 + k * 2)]; }) }], { w: 0.75 }),
+      curves(`s${k}`, [{ pts: Array.from({ length: 16 }, (_, i) => { const u = i / 15; return [knot[0] + (end[0] - knot[0]) * u + 0.04 * Math.sin(u * 7 + k), knot[1] + (end[1] - knot[1]) * u, knot[2] + (end[2] - knot[2]) * u + 0.05 * Math.sin(u * 5 + k * 2)]; }) }], { w: 0.75 }),
     ];
   });
   const shape = yield () => assemble(parts, n);
@@ -156,13 +141,9 @@ export const ballons = body(function* (n, stufe) {
     if (!P) { turn(o, t, -0.25, 0.3, 14); return; }
     const k = of[j], [x, y] = BALLOONS[k], ph = k * 0.9, lift = 0.06 * (ease(t + ph, 3 + 0.4 * k) - ease(ph, 3 + 0.4 * k));
     const u = isString[j] ? Math.max(0, Math.min(1, (y - 0.2 - b[1]) / 0.62)) : 0;
-    const wind = t * TAU / 6.8 - x * 0.82, lag = wind - 1.6 * u;
-    roll(o, 0.15 * Math.sin(wind), x, y - 0.2);
-    o[0] += 0.1 * Math.sin(lag) - 0.08 * u * Math.sin(2 * lag);
-    o[1] += lift * (1 - 0.35 * u) + 0.04 * u * Math.sin(lag) ** 2;
-    o[2] += 0.075 * Math.cos(lag);
+    o[1] += lift * (1 - 0.7 * u); // die Schnur folgt dem Ballon, unten weniger
+    roll(o, 0.05 * (ease(t + ph, 4.2) - ease(ph, 4.2)) * (isString[j] ? 1 : 0.5), x, y - 0.2);
     turn(o, t, -0.25, 0.4, 13);
-    pitch(o, 0.16);
   } };
 
 });

@@ -381,14 +381,14 @@ html.motion-paused { scroll-behavior: auto !important; }
 .logo .lambda { display: inline-block; width: 0.7275em; height: 0.7275em; margin-right: var(--logo-track); fill: currentColor; vertical-align: baseline; }
 /* schmale Leiste (1001–1100 px): nur das Zeichen, sonst reicht der Platz für die längeren Menüeinträge (NL) nicht */
 @media (--nav-expanded) and (--grid-stacked) { .logo span { display: none; } }
-/* Runde 8 (Marc, 14.12.2026: „Schriftzug FlyingStars zumindest im Footer beim Logo, idealerweise auch in der Kopfzeile, falls
-   es da nicht zu eng wird“): Im Footer steht er immer. Auf dem Handy passt er in Kopfzeile und Menü neben Sprache, Bewegung
-   und Menüknopf ab 390 px (iPhone 12 bis 17) einzeilig mit etwas engerem Abstand zur Bildmarke; darunter (375, 360) fällt er
-   in der Kopfzeile weg. Wächter: tests/nav-wordmark.spec.ts. */
+/* Ab 360 px bleibt der Schriftzug neben den drei 44-px-Tasten sichtbar. */
 .logo span { white-space: nowrap; }
 .footer .logo span { display: inline; }
 @media (--compact) { :is(.nav, .mobile-menu .top) .logo { gap: var(--space-2); } }
-@media (max-width: 24.3125em) { :is(.nav, .mobile-menu) .logo span { display: none; } }
+@media (max-width: 24.3125em) {
+  :is(.nav, .mobile-menu .top) .logo span { --logo-track: 0.16em; }
+}
+@media (max-width: 22.4375em) { :is(.nav, .mobile-menu) .logo span { display: none; } }
 .nav nav { margin-left: auto; display: flex; gap: clamp(var(--space-3-5), 1.5vw, var(--space-7)); font-size: var(--text-sm); color: var(--ink-secondary); }
 .menu-btn { display: none; margin-left: auto; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-round); border: 1px solid var(--line-strong); background: var(--overlay-control); color: var(--text); cursor: pointer; place-items: center; }
 .menu-btn svg { width: 1.25rem; height: 1.25rem; }
@@ -749,6 +749,7 @@ details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
 .motion-btn:focus-visible { outline:0.1875rem solid var(--cyan);outline-offset:0.1875rem; }
 /* Handy: Logo links, alle Knöpfe rechts; die Sprachwahl führt die Gruppe an (Runde 20), im Menükopf genauso */
 @media (--nav-collapsed) { .nav { gap:var(--space-2-5); } .motion-btn { margin-left:auto;width:2.75rem;height:2.75rem; } .language-switch { margin-left:auto; } .language-switch ~ .motion-btn, .motion-btn ~ .menu-btn { margin-left:0; } }
+@media (--compact) { .nav, .mobile-menu .top { gap: var(--space-1-5); } }
 /* Runde 25, seit Runde 15 auf jeder Fenstergröße: Kopfzeile weicht beim Runterscrollen aus (nav-away, site.ts); klebende
    Reiter und Köpfe rücken nach */
 :root.nav-away .nav { transform: translateY(-100%); }

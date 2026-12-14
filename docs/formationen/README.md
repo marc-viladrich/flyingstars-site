@@ -1,5 +1,7 @@
 # Bewegungsstudien für 20 Formationen
 
+> Diese Seite dokumentiert die erste Auswahl von 20 Studien. Aktiv sind 16 davon. Lebkuchenmann, Konfetti, Ballons und Eisläuferpaar behalten die Fassung aus Runde 8. Der Schnelltest verwendet die aktuelle Auswahl. [Aktueller Stand und nächste Auswahl](auswahl-naechste-runde.md)
+
 14. Dezember 2026 · Ausgangspunkt `62ddcbc8` mit dem Fangsprung aus Runde 8. Diese Fassung ist ein lokaler Gestaltungsvorschlag für die Vorschau. Die Flugplanung bleibt bei FlyingStars.
 
 ## Auswahl

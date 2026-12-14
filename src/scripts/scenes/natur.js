@@ -4,7 +4,7 @@ import { t as message } from '../../i18n/ui.mjs';
 // Kolibri: SPARK whirrs with light between two wing poses, HORIZON is a skeleton body whose wings really beat (slowly,
 // within drone limits) with light whirring at the edges, ODYSSEY flies to a blossom, drinks and rises. Delfin: one
 // body drawn along a curve (the leap bends it like a real dolphin), water as wave rows that sway a little.
-import { TAU, GOLD, PINK, VIOLET, CYAN, BLUE, GREEN, DIAMOND, mix, smooth, hash, yaw, pitch, breathe, glint, sparkle, chase, share, part, act } from "../show-motion.js";
+import { TAU, WARM, ORANGE, GOLD, PINK, VIOLET, CYAN, BLUE, GREEN, DIAMOND, mix, smooth, hash, yaw, pitch, breathe, glint, sparkle, chase, share, part, act } from "../show-motion.js";
 import { sample3d } from "../show-shapes.js";
 
 // ---------- shared ----------
@@ -48,22 +48,32 @@ function hummingbird(n, wings, solid) {
   const tail = { pts: [[-0.38, -0.38, 0], [-0.82, -0.62, fan[0]], [-0.68, -0.68, fan[0] * 0.5], [-0.76, -0.86, fan[1]], [-0.6, -0.76, fan[2] * 0.5], [-0.54, -0.95, fan[2]], [-0.44, -0.5, 0]] };
   const groups = [
     { tag: "body", lines: solid ? [side(1), side(-1), top(1), ...(n>=290 ? [hoop(0.48)] : [])] : [side(1), side(-1)] },
-    { tag: "head", lines: solid ? [ring((a, b) => [HEAD[0] + a, HEAD[1] + b, 0]), ...(n>=290 ? [ring((a,b)=>[HEAD[0]+a*0.3,HEAD[1]+b,a])] : [])] : [ring((a, b) => [HEAD[0] + a, HEAD[1] + b, 0])] },
+    { tag: "head", lines: solid ? [ring((a, b) => [HEAD[0] + a, HEAD[1] + b, 0]), ...(n>=290 ? [{pts:arc3([0.34,0.406,0],[0.38,0.38,-0.19],[0.42,0.25,-0.16],[0.435,0.16,0])}] : [])] : [ring((a, b) => [HEAD[0] + a, HEAD[1] + b, 0])] },
     { tag: "beak", w: 1.5, lines: [{ pts: [[0.55, 0.27, 0], [0.8, 0.225, 0], [1.1, 0.14, 0]] }] },
     { tag: "tail", lines: [tail] },
-    ...(solid ? [-1, 1] : [0]).map((z) => ({ tag: "eye", count: 1, lines: [{ pts: [[0.47, 0.34, z * 0.11], [0.47, 0.34, z * 0.11]] }] })),
+    ...(solid ? [{tag:"cheek",count:3,lines:[{pts:[[0.372,0.314,0.12],[0.343,0.296,0.114],[0.308,0.272,0.086]]}]}] : []),
     ...wings.map((w) => ({ tag: w.tag, lines: [wing(w.theta, w.side, w.beta), ...(solid && n >= 190 ? [
       {pts:arc3([0.06,0.24,0.11*w.side],[-0.06,0.38,0.19*w.side],[-0.1,0.59,0.29*w.side],[-0.12,0.8,0.41*w.side])}
     ]:[])] })),
   ];
-  const { pts, tags } = sampleTagged(groups, n);
+  // Place both canthi explicitly. Sampling a closed loop from the first
+  // half-step cuts off both pointed ends at these small counts.
+  const half = solid ? (n >= 230 ? 5 : 4) : 3;
+  const { pts, tags } = sampleTagged(groups, n - 2*half);
+  for (let j = 0; j < 2*half; j++) {
+    const u = 1 - Math.abs(1 - j/half), arch = 4*u*(1-u);
+    pts.push([0.398 + 0.109*u, 0.335 - 0.015*u + (j < half ? 0.025 : -0.019)*arch,
+      solid ? 0.131 - 0.016*u + 0.008*arch : 0]);
+    tags.push('eye');
+  }
   // span fraction of every wing drone: the light whirrs strongest at the tips
   const span = pts.map((p, j) => (tags[j].startsWith("wing") ? Math.min(1, Math.hypot(p[0] - SH[0], p[1] - SH[1], p[2]) / WING_L) : 0));
   return { pts, tags, span };
 }
 const birdColour = (p, tag, u) => {
   if (tag === "beak") return GOLD;
-  if (tag === "eye") return DIAMOND;
+  if (tag === "eye") return p[1]>0.34 ? DIAMOND : [222,145,66];
+  if (tag === "cheek") return mix(WARM,CYAN,0.2);
   if (tag === "tail") return mix(VIOLET, BLUE, 0.35);
   if (tag.startsWith("wing")) return mix(CYAN, VIOLET, u * 1.1);
   const s = ((p[0] - AX0[0]) * AD[0] + (p[1] - AX0[1]) * AD[1]) / AXL, breast = (p[0] - AX0[0]) * AN[0] + (p[1] - AX0[1]) * AN[1] < 0;

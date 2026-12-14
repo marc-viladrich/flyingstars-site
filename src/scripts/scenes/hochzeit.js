@@ -1,10 +1,11 @@
-import { posedBeat } from './contour.js';
+import { posedBeat, arc3 } from './contour.js';
 import { t as message } from '../../i18n/ui.mjs';
 // hochzeit motifs of the eleventh version (see src/content/show-configurator.js for the build names).
 import { TAU, WARM, GOLD, PINK, VIOLET, CYAN, BLUE, ORANGE, RED, GREEN, DIAMOND, mix, paint, place, frac, smooth, hash, yaw, roll, pitch, sway, swing, breathe, glint, sparkle, chase, trace, burstLight, rig, share, part, act, wander, drift, lightRank } from "../show-motion.js";
 import { sampleOutline } from "../show-geometry.js";
-import { heartShell } from "../heart-formation.js";
-import { starField, sample3d, brilliant, torusLink, solitaire } from "../show-shapes.js";
+import { heartLines, pinions } from './heart-lines.js';
+import { linkedBands, bridalBand, jewel } from './jewellery.js';
+import { starField, sample3d } from "../show-shapes.js";
 
 // ---------- helpers ----------
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -24,21 +25,31 @@ function spline(P, k = 10, closed = true) {
 const heartCurve = (k = 120, t0 = 0, t1 = TAU) => ({ pts: Array.from({ length: k + 1 }, (_, i) => { const t = t0 + ((t1 - t0) * i) / k; return [Math.sin(t) ** 3, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16 + 0.1]; }), closed: t1 - t0 >= TAU - 1e-9 });
 
 // ---------- Herz · Tunnel ----------
-/**
- * Hearts one behind the other, each a little smaller and higher, so the outline reads as a tunnel into the sky
- * (FSR-042). A wave of light travels from the front heart to the back; the tunnel sways a little about the front
- * heart, which is what shows its depth: the far hearts swing further than the near ones.
- */
+// Winged heart. The two rims frame a light pulse receding into the open
+// centre. Each flight feather folds around its root as the wings recover.
 function heartTunnel(n, caption) {
-  const RINGS = 5, scale = (i) => 0.77 ** i, counts = share(n, Array.from({ length: RINGS }, (_, i) => scale(i))), depth = [], pts = [];
-  counts.forEach((c, i) => {
-    const s = scale(i), z = 0.3 - i * 0.6, colour = mix(PINK, VIOLET, i / (RINGS - 1));
-    for (const [x, y] of sampleOutline([heartCurve()], c)) { pts.push([x * s, (y + 0.1) * s - 0.1, z, ...colour]); depth.push(i / (RINGS - 1)); }
-  });
-  return { beats: [{ pts, caption, live: (b, j, t, o) => {
-    const k = smooth(t / 2);
-    o[3] = chase(depth[j], t, 0.42, 1.25, 0.7, 1.7); // one heart after the other lights up, front to back
-    yaw(o, k * 0.1 * Math.sin((t * TAU) / 11), 0, 0.3); pitch(o, k * 0.05 * Math.sin((t * TAU) / 14), 0, 0.3); roll(o, k * 0.05 * Math.sin((t * TAU) / 9));
+  const [core,left,right] = share(n, [0.41,0.295,0.295]);
+  const points = heartLines(core,core >= 155 ? 3 : 2);
+  const pts = [
+    ...paint(points, p => mix(PINK, VIOLET, p[2]*2.4)),
+    ...[-1,1].flatMap(side => pinions(side < 0 ? left : right).map(([x,y,z]) =>
+      [side*x,y,z,...mix([255,159,102],WARM, (x-0.8)*0.75)])),
+  ];
+  return { beats: [{ pts, caption, hold: 6.4, live: (b,j,t,o) => {
+    const phase = TAU*t/3.2;
+    if (j < core) {
+      const beat = Math.sin(phase*2-3*b[2]);
+      o[0] *= 1 + 0.035*beat;
+      o[1] *= 1 + 0.035*beat;
+      o[2] += 0.11*beat;
+      o[3] = 0.94 + 0.38*beat;
+    } else {
+      const side = Math.sign(b[0]), span = Math.max(0, Math.abs(b[0])-0.85);
+      const flap = phase-0.48*span;
+      yaw(o,side*0.32*Math.sin(flap),side*0.87,0);
+      roll(o,side*0.105*Math.sin(flap+0.68),side*0.87,0);
+      o[3] = 0.78 + 0.55*Math.max(0,Math.sin(phase*2-3.1*span))**4;
+    }
   } }] };
 }
 
@@ -166,11 +177,11 @@ function butterflyLocal(n) {
   for (const [x, y] of sampleOutline(BODY, body)) out.push([x, y, 2]);
   return out;
 }
-const wingColour = ([x, , kind, eye]) => eye ? GOLD : (kind === 2 ? GOLD : kind === 0 ? mix(PINK, VIOLET, Math.abs(x) * 1.1 - 0.1) : mix(VIOLET, PINK, 0.25));
+const wingColour = ([x, y, kind, eye]) => eye ? GOLD : (kind === 2 ? mix(ORANGE,WARM,Math.min(1,0.64+y)) : kind === 0 ? mix(PINK, VIOLET, Math.abs(x) * 1.1 - 0.1) : mix(VIOLET, PINK, 0.25));
 // Keep the torso and both pairs of wings on separate material curves.
 // A closed eyespot takes priority over secondary veins at low counts.
 function flyingButterfly(n) {
-  const [front, back, body] = share(n, [0.46, 0.39, 0.15]);
+  const [front, back, body] = share(n, [0.43, 0.36, 0.21]);
   const out = [];
   const fore = [
     spline([[0.045,0.12],[0.37,0.57],[0.8,0.83],[1.04,0.8],[0.99,0.48],
@@ -192,17 +203,31 @@ function flyingButterfly(n) {
     add(hind,count(back)-eye,1);
     add([spline([[0.38,-0.27],[0.48,-0.16],[0.6,-0.24],[0.52,-0.37]])],eye,1,true);
   }
-  for(const [x,y] of sampleOutline(BODY,body)) out.push([x,y,2]);
+  // Dorsal view. The wing roots bracket a broad thorax. A narrower,
+  // segmented abdomen curves behind it, antennae emerge from the head.
+  const sides=[-1,1];
+  const anatomy=sides.flatMap(s=>[
+    {pts:arc3([0,-0.52,-0.09],[s*0.063,-0.42,-0.055],[s*0.043,-0.17,0.022],[s*0.033,-0.075,0.035])},
+    {pts:arc3([s*0.033,-0.075,0.035],[s*0.093,-0.01,0.074],[s*0.081,0.143,0.067],[s*0.032,0.17,0.047])},
+    {pts:arc3([s*0.029,0.231,0.04],[s*0.087,0.36,0.086],[s*0.183,0.53,0.11],[s*0.245,0.535,0.146])},
+  ]);
+  anatomy.push({closed:true,pts:Array.from({length:18},(_,i)=>{
+    const a=TAU*i/18;
+    return [0.056*Math.cos(a),0.207+0.051*Math.sin(a),0.054];
+  })});
+  if(body>=65) for(const y of [-0.16,-0.26,-0.36]) anatomy.push({
+    pts:arc3([-0.037,y,0],[-0.022,y-0.017,0.036],[0.022,y-0.017,0.036],[0.037,y,0])});
+  for(const [x,y,z] of sample3d(anatomy,body)) out.push([x,y,2,false,z]);
   return out;
 }
 
 // Fold around the thorax. A travelling twist trails the root stroke, with
 // a second delay on the hindwing. At rest the membrane stays cambered.
-function flutter([x,y,kind], angle, s, turn, tilt, at) {
+function flutter([x,y,kind,,z=0], angle, s, turn, tilt, at) {
   const u = Math.abs(x), lag = 0.14*u*u + (kind===1 ? 0.085 : 0);
   const a = typeof angle === 'function' ? angle(lag) : angle;
   const bow = 0.16 * u * (1-u) + 0.045*u*y;
-  const p = kind === 2 ? [x*s,y*s,0] : [x*Math.cos(a)*s,y*s,(u*Math.sin(a)+bow)*s];
+  const p = kind === 2 ? [x*s,y*s,(z - Math.max(0,-y)*0.15*Math.sin(a))*s] : [x*Math.cos(a)*s,y*s,(u*Math.sin(a)+bow)*s];
   yaw(p,turn); pitch(p,tilt);
   return [p[0]+at[0],p[1]+at[1],p[2]+at[2]];
 }
@@ -241,7 +266,7 @@ function butterfly3d(n, caption) {
 async function butterflyStory(n) {
   const B = Math.round(n * 0.6), F = n - B, local = flyingButterfly(B), S = 0.72, TURN = 0.26, TILT = -0.18;
   const slots = lotusSlots(F), FL = [0.3, -0.8], flowerPts = slots.map((sl) => [...seat(lotusLocal(sl, 1, 0), FL[0], FL[1], 0), ...lotusColour(sl)]);
-  const heart = (await heartShell(F)).map(([x, y, z]) => [x * 0.95 + 0.62, y * 0.95 - 0.25, z * 0.6 - 0.2]); // neben dem Falter, wo die Blüte stand
+  const heart = heartLines(F).map(([x, y, z]) => [x * 0.95 + 0.62, y * 0.95 - 0.25, z * 0.6 - 0.2]); // neben dem Falter, wo die Blüte stand
   const START = [-1.05, 0.62, 0.1], C = [-0.35, 0.55, 0.1], LAND = [FL[0] - 0.02, FL[1] + 1.0, 0.05], UP = [-0.6, 0.32, 0.1];
   const bez3 = (P0, P1, P2, u) => [0, 1, 2].map((i) => (1 - u) * (1 - u) * P0[i] + 2 * (1 - u) * u * P1[i] + u * u * P2[i]);
   const pose = (j, a, at, o) => { const q = flutter(local[j], a, S, TURN, TILT, at); o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = wingShine(local[j], 0); };
@@ -286,9 +311,9 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 
 /** The ring in its own frame: two band edges (axis = local z, so it faces the audience) and a stone cluster on top. */
 function ringLocal(m, R = 0.14) {
-  const stone = Math.round(m / 3), [e1, e2] = share(m - stone, [1, 1]);
+  const stone = Math.round(m / 5), [e1, e2] = share(m - stone, [1, 1]);
   const edge = (k, z) => Array.from({ length: k }, (_, i) => { const a = (i / k) * TAU + (z > 0 ? 0 : TAU / (2 * k)); return [Math.cos(a) * R, Math.sin(a) * R, z]; });
-  const gem = brilliant(stone, 0.17).map(([x, y, z]) => [x, y + R + 0.075, z]);
+  const gem = jewel(R*0.34,stone).map(([x,y,z])=>[x,y+R,z]);
   return { pts: [...edge(e1, 0.045), ...edge(e2, -0.045), ...gem], band: e1 + e2 };
 }
 const RING_GOLD = [255, 204, 118], ICE = mix(DIAMOND, CYAN, 0.25);
@@ -410,7 +435,7 @@ function ringStory(n) {
     const arc = [0, 1, 2].map((i) => v * v * hover[i] + 2 * v * u * ctrl[i] + u * u * tipC[i]);
     return { c: arc.map((a, i) => a + (seatC[i] - tipC[i]) * w), q: slerp(Q0, qFinger, turnOf(t)) };
   };
-  const stoneAt = qRot(qFinger, [0, 0.14 + 0.075, 0]).map((v, i) => v + seatC[i]);
+  const stoneAt = qRot(qFinger, [0, 0.14 + 0.042, 0]).map((v, i) => v + seatC[i]);
   const sparkPts = Array.from({ length: sparks }, (_, i) => { const a = (i / sparks) * TAU + 0.3; return [stoneAt[0] + Math.cos(a) * 0.13, stoneAt[1] + Math.sin(a) * 0.13, stoneAt[2] + 0.05]; });
   const heartPts = [...sampleOutline([heartCurve()], Math.round(body * 0.58)).map(([x, y]) => [x * 1.02, y * 1.02 - 0.02, 0.05]), ...sampleOutline([{ pts: heartCurve().pts.map(([x, y]) => [x * 0.84, y * 0.84 - 0.04]) }], body - Math.round(body * 0.58)).map(([x, y]) => [x, y, -0.05])];
   const heartColour = (p) => (p[2] > 0 ? PINK : mix(PINK, VIOLET, 0.6)), centre = [0, -0.02, 0.1];
@@ -473,18 +498,18 @@ const circle2 = (cx, cy, r, k = 96) => ({ pts: Array.from({ length: k }, (_, i) 
  */
 function ringsLink(n) {
   const CHAMPAGNE = [250, 228, 190], ROSE = mix([250, 210, 190], PINK, 0.35);
-  const [ra, rb] = torusLink(n, 0.62, 0.36, 0.07);
+  const { left: ra, right: rb } = linkedBands(n, false);
   const angleRank = (pts, cx) => pts.map((p) => frac(Math.atan2(p[1], p[0] - cx) / TAU + 0.25));
-  const ua = angleRank(ra, -0.36), ub = rb.map((p) => frac(Math.atan2(p[2], p[0] - 0.36) / TAU + 0.25));
-  const [band, stone] = solitaire(n, 0.8), bandU = band.map((p) => frac(Math.atan2(p[1], p[0]) / TAU + 0.25)), k = band.length;
+  const ua = angleRank(ra, -0.36), ub = angleRank(rb,0.36);
+  const [band, stone] = bridalBand(n,0.72,true), bandU = band.map((p) => frac(Math.atan2(p[1], p[0]) / TAU + 0.25)), k = band.length;
   return { beats: [
     act([part("a", paint(ra, CHAMPAGNE)), part("b", paint(rb, ROSE))], { caption: message('hochzeit.twoWeddingRingsIntertwineIn3d'), hold: 4.5, live: (b, j, t, o) => {
       o[3] = j < ra.length ? wander(ua[j], t, 4.6, 0.45, 0.07) : wander(ub[j - ra.length], t + 2.3, 4.6, 0.45, 0.07);
-      yaw(o, 0.28 * t); pitch(o, 0.32);
+      yaw(o,0.35*Math.sin(1.05*t)); pitch(o,0.09*Math.sin(t));
     } }),
     act([part("band", paint(band, (p) => mix(GOLD, WARM, (p[1] + 0.8) / 3.2))), part("stone", paint(stone, DIAMOND))], { caption: message('hochzeit.andBecomeASolitaireWithADiamond'), live: (b, j, t, o) => {
       o[3] = j >= k ? sparkle(j, t, 0.95, 1.55) : wander(bandU[j], t, 4.2, 0.4, 0.08);
-      yaw(o, 0.28 * t); pitch(o, 0.35);
+      yaw(o,0.41*Math.sin(1.15*t)); pitch(o,0.12*Math.sin(t));
     } }),
   ] };
 }

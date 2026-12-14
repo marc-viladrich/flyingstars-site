@@ -114,9 +114,40 @@ export function sleighModel(n) {
   const tagsO = order.map((j) => tags[j]), body = Uint8Array.from(tagsO, (tg) => (isBody(tg) ? 1 : 0));
   const local = order.map((j) => { const p = pts[j]; return isBody(tags[j]) ? [p[0] / SCALE, p[1] / SCALE, p[2] / SCALE] : p; });
   const nb = body.reduce((a, b) => a + b, 0), ns = tagsO.filter(isTrack).length;
-  return { lv, pts: local, tags: tagsO, body, extraStars: extra.length, groups: [{ name: 'schlitten', count: nb }, { name: 'spur', count: ns }, { name: 'landschaft', count: n - nb - ns }] };
+  // Gleiche Kufen- und Wanddrohnen bleiben beim Wechsel ins Gespann
+  // beieinander. Nur die zusätzlichen Konturen und die Landschaft lösen
+  // sich auf. Die Abtastung der großen Fassung bleibt unverändert.
+  const groups = [];
+  const core = teamSleigh();
+  if (nb > core.length) {
+    for (let i = 0; i < core.length; i++) {
+      const { p, tag } = core[i];
+      let best = Infinity, at = i;
+      for (let j = i; j < nb; j++) {
+        const q = local[j];
+        const d = (p[0]-q[0])**2 + (p[1]-q[1])**2 + (p[2]-q[2])**2 + (tagsO[j] === tag ? 0 : 1);
+        if (d < best) { best = d; at = j; }
+      }
+      [local[i], local[at]] = [local[at], local[i]];
+      [tagsO[i], tagsO[at]] = [tagsO[at], tagsO[i]];
+    }
+    groups.push({ name: 'schlitten', count: core.length }, { name: 'zierleisten', count: nb - core.length });
+  } else groups.push({ name: 'schlitten', count: nb });
+  groups.push({ name: 'spur', count: ns }, { name: 'landschaft', count: n - nb - ns });
+  return { lv, pts: local, tags: tagsO, body, extraStars: extra.length, groups };
 }
 const COLOUR = { kufeV: GOLD, kufeH: GOLD, wandV: RED, wandH: RED, strebe: mix(GOLD, WARM, 0.4), bank: mix(RED, WARM, 0.35), spurV: mix(DIAMOND, WARM, 0.3), spurH: mix(DIAMOND, WARM, 0.3), kamm: mix(DIAMOND, CYAN, 0.25), mond: MOON, stern: WARM, schnee: mix(DIAMOND, WARM, 0.5), fern: mix(DIAMOND, CYAN, 0.5), wehe: mix(DIAMOND, WARM, 0.2), tanne: mix([60, 170, 110], DIAMOND, 0.3) };
+
+// Derselbe Wagen in beiden Szenen. Im Gespann reichen die tragenden
+// Konturen, weil der Schlitten nur einen Teil der Bühne einnimmt.
+let team;
+export function teamSleigh() {
+  if (!team) {
+    const { pts, tags } = assemble(sleighParts(), 166);
+    team = pts.map((p, i) => ({ p, tag: tags[i], col: COLOUR[tags[i]] }));
+  }
+  return team;
+}
 
 /** Lage des Schlittens auf dem Kamm bei x: auf dem Boden, mit dem Hang geneigt. */
 // Neigung als Sehne über die Kufenlänge, Höhe so, dass keine Stelle der Kufe in den Schnee sinkt (in einer Senke lägen

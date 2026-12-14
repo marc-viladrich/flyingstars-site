@@ -174,35 +174,19 @@ export const anstossen = body(function* (n, stufe) {
 
 });
 
-// ---------------------------------------------------------------- Verschlungene Eheringe ----------
-// Zwei Ringe wie im Katalog, ineinander verschlungen: jeder ein Torus (Röhre um einen Kreis, Innen- und Außenkante,
-// Kamm vorn, Querschnitt-Reifen), der eine leicht vor-, der andere zurückgekippt, sodass sie durcheinander hindurch
-// laufen. Auf dem linken sitzt ein Stein. Glanz läuft um die Ringe, der rechte wiegt sich ein wenig.
-// Runde 9: 3D zeigt zwei schlichte Bänder (Innen- und Außenkante) im ruhigen Schwenk; 3D+ setzt den Kamm, den Stein mit
-// funkelndem Licht und lässt Glanz um die Ringe laufen, während der rechte sich wiegt.
-const RINGS = [{ c: [-0.3, -0.02], r: 0.5, tilt: -0.38, tag: 'ringA' }, { c: [0.34, 0.0], r: 0.52, tilt: 0.62, tag: 'ringB' }];
-const ringPt = ({ c, r, tilt }, a, k = 1) => { const x = Math.cos(a) * r * k, y = Math.sin(a) * r * k; return [c[0] + x, c[1] + y * Math.cos(tilt), y * Math.sin(tilt)]; };
+// Two separate, interlocked bands. The setting is rigidly attached to the left one.
+import { linkedBands } from '../jewellery.js';
 export const eheringe = body(function* (n, stufe) {
-  const rich = isPlus(stufe, n);
-  const parts = RINGS.map((R) => {
-    const axis = Array.from({ length: 65 }, (_, i) => ringPt(R, (i / 64) * TAU + 0.001));
-    return tube(R.tag, axis, 0.065, { depth: 0.9, hoops: 0, crest: rich, caps: [false, false] });
-  });
-  // Stein oben auf dem linken Ring: Fassung als kleiner Ring, Spitze zum Publikum
-  const top = ringPt(RINGS[0], Math.PI / 2, 1.13);
-  const stone = curves('stone', [{ pts: Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * TAU; return [top[0] + Math.cos(a) * 0.075, top[1] + 0.05, top[2] + Math.sin(a) * 0.075]; }), closed: true }, [[top[0] - 0.075, top[1] + 0.05, top[2]], [top[0], top[1] + 0.15, top[2]], [top[0] + 0.075, top[1] + 0.05, top[2]]]], { w: 1.2 });
-  const shine = spot('shine', [top[0], top[1] + 0.07, top[2] + 0.02], rich ? 3 : 1, 0.02);
-  const shape = yield () => assemble(rich ? [...parts, stone, shine] : parts, n);
-  const ang = shape.pts.map((p, j) => { const R = RINGS[shape.tags[j] === 'ringB' ? 1 : 0]; return Math.atan2(p[1] - R.c[1], p[0] - R.c[0]); });
-  const pts = colour(shape, { ringA: GOLD, ringB: mix(GOLD, WARM, 0.55), stone: DIAMOND, shine: WARM }, GOLD);
-  return { pts, live: (b, j, t, o) => {
-    const tag = shape.tags[j];
-    if (!rich) { turn(o, t, -0.3, 0.34, 14); return; }
-    if (tag === 'ringB') { pitch(o, 0.12 * Math.sin((t * TAU) / 6), RINGS[1].c[1], 0); o[3] = glint(ang[j], t, 5, 0.45, -Math.PI, Math.PI); }
-    else if (tag === 'ringA') o[3] = glint(-ang[j], t, 5.6, 0.45, -Math.PI, Math.PI);
-    else o[3] = tag === 'shine' ? 0.6 + 0.8 * breathe(t, 1.8) : 1.2 * sparkle(j, t, 0.85, 1.2);
-    turn(o, t, -0.3, 0.42, 13);
-    o[1] += 0.03 * Math.sin((t * TAU) / 6.5);
-  } };
-
+  const shape=yield () => {
+    const { left, right, gem }=linkedBands(n,isPlus(stufe,n));
+    return { pts:[...left,...right,...gem], tags:[...left.map(()=>'ringA'),...right.map(()=>'ringB'),...gem.map(()=>'stone')] };
+  };
+  const pts=colour(shape,{ringA: [255,184,80],ringB: [255,216,185],stone: [194,240,255]},GOLD);
+  return {pts,hold:5.6, live:(b,j,t,o)=>{
+    const tag=shape.tags[j], left=tag!=='ringB';
+    const a=Math.atan2(b[1],b[0]+(left?0.36:-0.36));
+    turn(o,t,0,0.31,8);
+    pitch(o,0.08*Math.sin(t));
+    o[3]=tag==='stone' ? sparkle(j,t,0.88,1.32) : glint(left?-a:a,t,5,0.35,-Math.PI,Math.PI);
+  }};
 });

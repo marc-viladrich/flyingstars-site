@@ -225,7 +225,8 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
   import { t } from '../../i18n/ui.mjs';
   import { inquiryHref } from '../../content/inquiry.mjs';
   import { formatNumber, localeFormat, localizedHref } from '../../i18n/routing.mjs';
-  import { PRICE_MODEL, DRONES_START, MAX_DISCOUNT, floorDrones, listPrice, discountedPrice, fromPrice, dronesToSlider, type TierId } from '../../content/price-model.mjs';
+  import { dronesToSlider, DRONES_MAX as PREVIEW_MAX } from '../../content/preview-slider.mjs';
+  import { PRICE_MODEL, DRONES_START, MAX_DISCOUNT, floorDrones, listPrice, discountedPrice, fromPrice, type TierId } from '../../content/price-model.mjs';
   import { loadShowState, updateShowState, suggestedEarlyDate, type ShowState } from '../../scripts/show-state.mjs';
 
   type Locale = 'de' | 'en' | 'nl';
@@ -355,7 +356,7 @@ const activeStart = PRICE_MODEL.examples.includes(DRONES_START) ? DRONES_START :
       const n = row.shown;
       setActive(n);
       updateShowState({ drones: n }, 'examples'); // meldet auch flyingstars:drones-change für den Konfigurator
-      if ((e.target as Element).closest('a[data-cfg-drones]') || !cfgSlider) return;
+      if ((e.target as Element).closest('a[data-cfg-drones]') || !cfgSlider || n > PREVIEW_MAX) return;
       const pos = Math.round(dronesToSlider(n) * (Number(cfgSlider.max) || 1000));
       if (Number(cfgSlider.value) !== pos) { cfgSlider.value = String(pos); cfgSlider.dispatchEvent(new Event('change', { bubbles: true })); }
     });

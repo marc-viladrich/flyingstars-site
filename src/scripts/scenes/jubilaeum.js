@@ -2,7 +2,7 @@ import { t as message } from '../../i18n/ui.mjs';
 // jubilaeum motifs of the eleventh version (see src/content/show-configurator.js for the build names).
 // Fußball and Kopfsprung, after FlyingStars' sports pictures in Eisenhüttenstadt (round 2: a stick figure with a ball
 // that drifts up, a diver over rows of water with a light running through them), as own figures: the footballer is a
-// body with joints from catalog-3d/sport.js (Runde 9), the diver a rigid body that turns along its arc.
+// body with joints from catalog-3d/sport.js (Runde 9), the diver shares its joints and sweeps both arms into a swan dive.
 import { sampleOutline, circle } from "../show-geometry.js";
 import { textFormationAsync } from "../text-formation.js";
 import { schuss, schuss2d, springer, pose as fussPose, fussball3d, GROUND as FOOT_GROUND, VIEW } from "./catalog-3d/sport.js";
@@ -111,10 +111,8 @@ function sample3(paths, k) {
 }
 
 // ---------- Kopfsprung ----------
-// Runde 9b (Marc: „gleiche Klasse, gleiche Bauweise“): der Springer ist ein Körper aus catalog-3d/sport.js (springer),
-// kein Strichfiguren-Rig mehr. Er nimmt dieselben Gelenkwinkel wie die alte Figur: torso und arms negativ = zum Bauch,
-// thigh positiv = Knie nach vorn, shin negativ = Unterschenkel zurück, foot FLAT = Fuß steht flach auf dem Brett. Bahn,
-// Takt und Wasser bleiben, wie sie waren.
+// Der Schwanensprung öffnet die Schultern am Scheitel. Beim Abtauchen
+// schließen erst die Arme und dann die Hüfte, die Zehen bleiben gestreckt.
 const FLAT = Math.PI / 2, STRAIGHT = { torso: 0, arms: 0, thigh: 0, shin: 0, foot: 0 };
 /** Farben des Körpers (Badehose), auch wenn die Punkte eines Bildes neu gestellt sind. */
 const skin = (sp) => (p, i) => sp.pts[i].slice(3);
@@ -130,37 +128,59 @@ function waterRows(k, rows, x0, x1, wy) {
 const underwater = (y, wy) => 1 - 0.97 * smooth((wy - y) / 0.12);
 
 
+function swan(open, fold) {
+  return { ...STRAIGHT, torso: 0.18*open - 0.34*fold, thigh: 0.64*fold - 0.08*open,
+    nod: 0.24*open - 0.19*fold - 0.12, arms: 0.24*open, spread: 1.95*open, elbow: 0.1*open };
+}
+
+// Der Wasserrand öffnet sich in einer flachen Krone. Die äußeren Tropfen
+// folgen den inneren, die erste Welle läuft ab dem Eintritt der Hände.
+function splash(b, o, x, since) {
+  if (since <= 0) return;
+  const dx = b[0]-x, d = -b[2]/Math.cos(TIP), r = Math.hypot(dx,d);
+  const phase = Math.atan2(d,dx), petal = Math.cos(5*phase + 0.6);
+  const near = Math.exp(-(((r-0.155)/0.163)**2));
+  const u = Math.min(1, Math.max(0, (since-0.35*r)/(1.46+0.13*petal)));
+  const lift = 16*u*u*(1-u)*(1-u)*near, spread = 0.37*lift*(0.6+u)/(r+0.04);
+  o[0] += dx*spread;
+  o[1] += (0.32 + 0.115*petal)*lift + d*spread*Math.sin(TIP);
+  o[2] -= d*spread*Math.cos(TIP);
+  o[3] += lift*0.8 + 0.96*smooth(since/0.28)*Math.exp(-(((r-0.56*since)/0.13)**2));
+}
+
 function diveHorizon(n, caption) {
   const [dv, w] = share(n, [1.5, 1]), WY = -0.55, P = 7.7, S = 1.15, ROWS = [-0.45, -0.15, 0.15, 0.45];
   const water = waterRows(w, ROWS, -1.4, 1.4, WY);
-  // the arc of the dive (path of the hip): from the take-off on the left over a flat top into the water; the body
-  // follows the arc, the hips piked at first and stretching out before the hands meet the water
-  // Runde 9b: 3,5 s statt 3,2 s, sonst überschritten die Hände am Scheitel die Beschleunigungsgrenze (Wächter)
-  const A = [-1.25, 1.2, 0], K = [0.1, 1.95, 0], E = [0.45, WY - 1.3 * S, 0], T0 = 0.4, TD = 3.5;
-  const dir = (s) => { const d = [0, 1].map((i) => 2 * (1 - s) * (K[i] - A[i]) + 2 * s * (E[i] - K[i])); return Math.atan2(d[1], d[0]); };
-  const at = (t) => { // where the diver is in the loop: dive, glide back unseen behind the water, fade in again
+  const A = [-1.03,1.08,0], K = [0.34,2.38,0], E = [0.59,WY-1.42*S,0];
+  const T0 = 0.18, TD = 4.12, angle = u => 0.49 - 2*ease(u/0.85);
+  const at = (t) => {
     const c = t <= 0 ? 0 : t % P;
-    if (c < T0 + TD) { const s = ease((c - T0) / TD); return { c: bez(A, K, E, s), a: dir(s), pike: 0.3 * (1 - ease(s / 0.7)), lit: 1 }; }
-    const v = ease((c - T0 - TD - 0.6) / 3.2), p = A.map((q, i) => E[i] + (q - E[i]) * v);
-    p[2] = -1.4 * Math.sin(Math.PI * v);
-    return { c: p, a: dir(1) + (dir(0) - dir(1)) * v, pike: 0.3 * v, lit: smooth((c - 7.0) / 0.6) };
+    if (c < T0 + TD) {
+      const u = Math.max(0,(c-T0)/TD);
+      const open = 1-ease((u-0.09)/0.52), fold = Math.sin(Math.PI*ease(u/0.68));
+      return { c: bez(A,K,E,ease(u)), a: angle(u), g: swan(open,0.64*fold), lit: 1 };
+    }
+    const v = ease((c-T0-TD)/(P-T0-TD)), p = E.map((q,i) => q+(A[i]-q)*v);
+    p[2] = -1.4 * Math.sin(Math.PI*v);
+    return { c:p, a:angle(1)+(angle(0)-angle(1))*v, g:swan(v,0), lit:smooth((c-7.15)/0.55) };
   };
-  let now = NaN, cur = at(0), g = { ...STRAIGHT, thigh: cur.pike };
+  let now = NaN, cur = at(0), g = cur.g;
   const sp = springer(dv, { S });
   // when and where the hands meet the water
   let tE = T0 + TD, xE = 0;
-  for (let c = T0; c < T0 + TD; c += 0.01) { const q = at(c), hand = sp.hand({ ...STRAIGHT, thigh: q.pike }, q.c, q.a); if (hand[1] < WY) { tE = c; xE = hand[0]; break; } }
-  const q0 = at(0), q1 = at(T0 + TD * 0.4), start = sp.pts.map((q, j) => sp.at(j, { ...STRAIGHT, thigh: q0.pike }, A, dir(0))), top = sp.pts.map((q, j) => sp.at(j, { ...STRAIGHT, thigh: q1.pike }, q1.c, q1.a));
+  for (let c = T0; c < T0 + TD; c += 0.01) { const q = at(c), hand = sp.hand(q.g, q.c, q.a); if (hand[1] < WY) { tE = c; xE = hand[0]; break; } }
+  const q0 = at(0), q1 = at(T0 + TD * 0.4), start = sp.pts.map((q, j) => sp.at(j, q0.g, A, q0.a)), top = sp.pts.map((q, j) => sp.at(j, q1.g, q1.c, q1.a));
   // vierzehnte Fassung: ein ganzer Sprung, bis die Ringe verebbt sind (vorher endete das Bild nach 3 s mitten im Flug)
   return { beats: [{ ...act([part("diver", paint(start, skin(sp))), part("water", paint(water, (p) => mix(CYAN, BLUE, (p[1] - WY + 0.15) / 0.3)))]), fitPts: [...start, ...top, ...water], caption, hold: 6.7, live: (b, j, t, o) => {
-    if (t !== now) { now = t; cur = at(t); g = { ...STRAIGHT, thigh: cur.pike }; }
+    if (t !== now) { now = t; cur = at(t); g = cur.g; }
     if (j < dv) { const p = sp.at(j, g, cur.c, cur.a); o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; o[3] = cur.lit * underwater(p[1], WY); return; }
     // the water: a slow swell, and after the dive rings that spread over the surface and settle again
     const k = j - dv, d = -b[2] / Math.cos(TIP), c = t <= 0 ? 0 : t % P, since = c - tE, rr = Math.hypot(b[0] - xE, d);
     const env = smooth(since / 0.4) * (1 - smooth((since - 2.6) / 1.4));
     const ring = since > 0 ? Math.exp(-(((rr - 0.5 * since) / 0.11) ** 2)) + 0.6 * Math.exp(-(((rr - 0.5 * (since - 0.7)) / 0.11) ** 2)) : 0;
     o[1] += 0.018 * Math.sin(b[0] * 2.4 - t * 1.3 + d * 4 + k * 0.01) + 0.06 * env * ring;
-    o[3] = 0.85 + 0.12 * Math.sin(b[0] * 3 - t * 0.9 + d * 5) + env * (1.2 * ring + 1.1 * Math.exp(-((rr / 0.18) ** 2)) * Math.exp(-since / 0.5));
+    o[3] = 0.85 + 0.12 * Math.sin(b[0] * 3 - t * 0.9 + d * 5) + env * 0.44 * ring;
+    splash(b, o, xE, since);
   } }] };
 }
 
@@ -173,27 +193,54 @@ async function diveStory(n) {
   const plank = [line([POST - 0.25, BY], [TIPX, BY]), line([POST - 0.25, BY - 0.045], [TIPX, BY - 0.045]), line([POST, BY - 0.045], [POST, WY + 0.02]), line([POST, BY - 0.42], [POST + 0.3, BY - 0.045])];
   const board = (() => { const [a, b] = share(BD, [1, 1]); return [...sample(plank, a).map(([x, y]) => [x, y, 0.08]), ...sample(plank, b).map(([x, y]) => [x, y, -0.08])]; })();
   const water = waterRows(W, [-0.4, -0.13, 0.13, 0.4], -0.8, 1.45, WY);
-  // Runde 9b: Scheitel 0,16 höher als bei der Strichfigur; der Körper steht mit erhobenen Armen höher, sonst sänke sein
-  // Schwerpunkt am Ende des Absprungs wieder ab (Finten-Wächter, Teil diver)
-  const UP = Math.PI / 2, FEET = [TIPX - 0.12, BY + 0.02], AH = [-0.3, 1.66, 0], APEX_A = 0.25;
-  const UNDER = [0.5, WY - 1.4 * S, 0], UNDER_A = -1.45, K = [0.6, 1.81, 0];
-  // the take-off: crouch on the board (it bends), stretch, and leap to the top of the arc, the hips piked
-  const crouch = (t) => keys([[0.2, 0], [1.4, 1], [2.6, 0]], t), leap = (t) => ease((t - 2.0) / 2.2);
-  const takeoff = (t) => { const k = crouch(t), u = leap(t); return { torso: -0.55 * k, arms: -0.7 * k, thigh: 0.7 * k + 0.35 * u, shin: -1.3 * k, foot: (FLAT + 0.7 * k) * (1 - u) }; };
-  const dip = (t) => 0.1 * crouch(t) * (1 - leap(t));
-  const bend = (x) => Math.max(0, (x - POST) / (TIPX - POST)) ** 2;
-  const standing = { ...STRAIGHT, foot: FLAT }, sp = springer(DV, { S });
-  const hipOnBoard = (g, a, d) => { const k = sp.sole(g, [0, 0, 0], a); return [FEET[0] - k[0], FEET[1] - d - k[1], 0]; };
-  const leapAt = (t) => { const g = takeoff(t), u = leap(t), a = UP + (APEX_A - UP) * u, h = hipOnBoard(g, UP, dip(t)); return { c: h.map((v, i) => v + (AH[i] - v) * u), a }; };
-  // the dive: from the top down into the water, the body stretches and turns head first; the hands meet the water at tE
-  const fall = (t) => ease(t / 2.8), fallAt = (t) => ({ c: bez(AH, K, UNDER, fall(t)), a: APEX_A + (UNDER_A - APEX_A) * fall(t) });
-  const diving = (t) => ({ ...STRAIGHT, thigh: 0.35 * (1 - ease(t / 1.3)) });
-  const DIVE0 = 3.7, BLEND = 0.5; // der Fall beginnt kurz vor dem Scheitel des Absprungs (ease endet bei 4,2)
-  let tE = 2.8, xE = 0.3;
-  for (let c = 0; c < 2.8; c += 0.01) { const { c: q, a } = fallAt(c), hand = sp.hand(diving(c), q, a); if (hand[1] < WY) { tE = c; xE = hand[0]; break; } }
+  const UP = Math.PI / 2, FEET = [TIPX - 0.055, BY + 0.012], sp = springer(DV, { S });
+  const bend = x => Math.max(0, (x - POST) / (TIPX - POST)) ** 2;
+  const compression = t => keys([[0.1, 0], [1.32, 1], [2.26, 0]], t);
+  const dip = t => 0.135*compression(t) - 0.044*keys([[1.74,0],[2.28,1],[2.91,0]],t);
+  const push = t => {
+    const k = compression(t), sweep = keys([[0,0],[1.14,1],[2.46,0]], t);
+    return {torso:-0.74*k, arms:-2.36*sweep, elbow:0.31*sweep, spread:0.66*sweep,
+      nod:0.33*k-0.12, thigh:0.91*k, shin:-1.55*k, foot:(FLAT+0.91*k)*(1-ease((t-1.6)/1.04))};
+  };
+  const supported = t => {
+    const g = push(t), a = UP-0.21*ease((t-1.32)/0.88);
+    const sole = sp.sole(g,[0,0,0],a);
+    return { g, a, c:[FEET[0]-sole[0], FEET[1]-dip(t)*bend(FEET[0])-sole[1], 0] };
+  };
+  // Eine Flugbahn über den Scheitel hinweg. Der Körper dreht sich im Flug
+  // weiter und steht schon beim ersten Wasserkontakt beinahe senkrecht.
+  const release = 2.12, start = supported(release), end = 6.72;
+  const pose = t => {
+    if (t <= release) return supported(t);
+    const dt = Math.min(end,t)-release, u = dt/(end-release);
+    const open = keys([[0.16,0],[1.39,1],[3.02,0]], dt), fold = keys([[1.16,0],[2.11,1],[3.2,0]], dt);
+    const g = swan(open,fold);
+    let a = start.a - (start.a+1.536)*ease(dt/3.46);
+    const c = [start.c[0]+1.17*(1-(1-u)**1.92), start.c[1]+3.68*u-7.33*u*u, 0];
+    // Mit der Geschwindigkeit des Bretts abheben. An beiden Enden der
+    // Überblendung ist die Änderung ihres Gewichts null.
+    if (dt < 0.41) {
+      const q = supported(t), contact = 1-ease(dt/0.41);
+      for (const k in g) g[k] += (q.g[k]-g[k])*contact;
+      a += (q.a-a)*contact;
+      for (let k=0;k<3;k++) c[k] += (q.c[k]-c[k])*contact;
+    }
+    return { c, g, a };
+  };
+  let tE = 0, xE = 0;
+  for (let t = release; t < end; t += 0.008) {
+    const { c, a, g } = pose(t), hand = sp.hand(g, c, a);
+    if (hand[1] < WY) { tE = t; xE = hand[0]; break; }
+  }
   const E = surf(xE, 0, WY);
-  const onBoard = hipOnBoard(standing, UP, 0), standPts = sp.pts.map((q, j) => sp.at(j, standing, onBoard, UP));
-  const underPts = sp.pts.map((q, j) => sp.at(j, diving(9), UNDER, UNDER_A));
+  let cur = pose(0), time = 0;
+  const standPts = sp.pts.map((q,j) => sp.at(j,cur.g,cur.c,cur.a));
+  // Beim Strecken reichen die Hände höher als in der Ausgangsstellung.
+  const fitPts = [...water, ...board, ...standPts];
+  for (const t of [2.35, 2.65, 2.95, 3.5, 4.1, 4.75]) {
+    const {g,c,a} = pose(t);
+    for (let j=0;j<DV;j++) fitPts.push(sp.at(j,g,c,a));
+  }
   // three rings on the water around the entry point, and the medal they become
   const RR = [0.32, 0.62, 0.92], ringCounts = share(n, RR);
   const rings = RR.flatMap((r, q) => Array.from({ length: ringCounts[q] }, (_, i) => { const a = (i / ringCounts[q]) * TAU + q * 0.3; return [...surf(xE + Math.cos(a) * r, Math.sin(a) * r * 0.9, WY), q]; }));
@@ -209,30 +256,16 @@ async function diveStory(n) {
   const scene = (diverPts, opts = {}) => [part("diver", paint(diverPts, bodyCol), { rigid: true, ...opts }), part("board", paint(board, boardCol)), part("water", paint(water, waterCol))];
   return { beats: [
     act(scene(standPts), { caption: message('jubilaeum.aDivingBoard'), hold: 1.4, live: (b, j, t, o) => { if (j >= D1) swell(b, t, o); } }),
-    // Runde 11c (Marc: „beim Kopfsprung, da brauchen wir auch keine Pause“): Absprung und Kopfsprung sind ein Bild. Vorher
-    // endete der Absprung am Scheitel, und zwischen den Bildern stand der Springer still in der Luft. Jetzt geht der Flug
-    // vor dem Scheitel weich in den Fall über (DIVE0, Überblendung über BLEND s), ohne Halt.
-    act(scene(standPts, { offstage: true }), { caption: message('jubilaeum.headFirstDiveTheWaterSplashes'), hold: DIVE0 + 3.6, live: (b, j, t, o) => {
+    act(scene(standPts, { offstage: true }), { fitPts, caption: message('jubilaeum.headFirstDiveTheWaterSplashes'), hold: 7.3, live: (b, j, t, o) => {
       if (j < D0) {
-        const tt = Math.max(0, t);
-        let p;
-        if (tt < DIVE0) { const { c, a } = leapAt(tt); p = sp.at(j, takeoff(tt), c, a); }
-        else {
-          const f = tt - DIVE0, { c, a } = fallAt(f); p = sp.at(j, diving(f), c, a);
-          const w = smooth(f / BLEND);
-          if (w < 1) { const L = leapAt(tt), q = sp.at(j, takeoff(tt), L.c, L.a); p = p.map((v, i) => q[i] + (v - q[i]) * w); }
-        }
-        set(o, p); o[3] = underwater(p[1], WY);
-      }
-      else if (j < D1) o[1] -= dip(Math.max(0, t)) * bend(b[0]);
+        if (time !== t) { cur = pose(t); time = t; }
+        const p = sp.at(j,cur.g,cur.c,cur.a);
+        set(o, p);
+        o[3] = underwater(p[1], WY);
+      } else if (j < D1) o[1] -= dip(t) * bend(b[0]);
       else {
         swell(b, t, o);
-        // the splash: drones near the entry lift a little and flash, then a ring of light runs outward
-        const since = t - DIVE0 - tE, r = Math.hypot(b[0] - E[0], (b[2] - E[2]) / Math.cos(TIP));
-        if (since > 0) {
-          const near = Math.exp(-((r / 0.28) ** 2)), up = Math.sin(Math.PI * Math.min(1, since / 1.3)) ** 2;
-          o[1] += 0.13 * near * up; o[3] += near * 1.4 * Math.exp(-since / 0.7) + 0.8 * smooth(since / 0.3) * Math.exp(-(((r - 0.45 * since) / 0.12) ** 2));
-        }
+        splash(b, o, xE, t-tE);
       }
     } }),
     act([part("water", paint(rings.map((p) => p.slice(0, 3)), (p, i) => mix(CYAN, BLUE, rings[i][3] / 2)))], { caption: message('jubilaeum.ripplesSpread'), hold: 2.8, live: (b, j, t, o) => {

@@ -6,6 +6,7 @@
 // kommen dazu, wenn die Drohnen dafür reichen (ab etwa 330, voll ab 400).
 import { GOLD, WARM, ORANGE, RED, VIOLET, CYAN, BLUE, DIAMOND, mix, yaw, roll, pitch, glint, breathe, chase, wander } from '../../show-motion.js';
 import { ellipsoid, revolve, tube, curves, spot, assemble, colour, ease, turn, rankBy, isPlus, TAU } from './kit.js';
+import { coupeBody, axleParts, front, rear, wheelColour, panelColour, coupePose } from './coupe.js';
 import { body } from './body.js';
 
 /** Kreis um c mit Radius r in der Ebene mit den Achsen u, v (Standard: Bildebene). */
@@ -204,14 +205,22 @@ const CAR = [
 ];
 const CAR_EDGE = { noseTop: 21, noseLow: 20, shield: 24, roofF: 25, roofB: 26, deck: 27, tail: 29 };
 export const sportwagen = body(function* (n) {
-  const rich = n >= 330, edges = rich ? Object.values(CAR_EDGE) : [CAR_EDGE.noseTop, CAR_EDGE.roofF, CAR_EDGE.roofB, CAR_EDGE.tail];
+  if (n >= 320) {
+    const shape=yield () => assemble([...coupeBody(), ...axleParts(front,'front'), ...axleParts(rear,'rear')],n);
+    const pts=shape.pts.map((p,j)=>{
+      const tag=shape.tags[j];
+      return [...p,...(tag==='front'||tag==='rear' ? wheelColour(p,tag==='front'?front:rear) : panelColour(tag,p))];
+    });
+    return {pts,hold:8,live:(b,j,t,o)=>coupePose(b,shape.tags[j],t,o)};
+  }
+  const edges = [CAR_EDGE.noseTop, CAR_EDGE.roofF, CAR_EDGE.roofB, CAR_EDGE.tail];
   const body = box('car', CAR, CAR_HALF, edges, { both: true });
   const winPoly = [[-0.4, -0.065, 0.88], [-0.2, 0.025, 0.74], [0.0, 0.035, 0.74], [0.18, -0.045, 0.84]];
-  const windows = curves('window', [outline(winPoly, CAR_HALF * 1.0), ...(rich ? [outline(winPoly, -CAR_HALF)] : []), [[-0.06, 0.035, CAR_HALF * 0.74], [-0.08, -0.065, CAR_HALF * 0.86]]], { w: 0.9 });
-  const tyre = (x, z) => curves(`wheel${x < 0 ? 0 : 1}`, [circle([x, WHEEL_Y, z], WHEEL_R, 36), ...(rich ? [circle([x, WHEEL_Y, z], WHEEL_R * 0.5, 16)] : []), ...Array.from({ length: rich ? 5 : 3 }, (_, k) => { const a = (k / (rich ? 5 : 3)) * TAU + 0.3; return [[x + Math.cos(a) * WHEEL_R * (rich ? 0.5 : 0.2), WHEEL_Y + Math.sin(a) * WHEEL_R * (rich ? 0.5 : 0.2), z], [x + Math.cos(a) * WHEEL_R * 0.85, WHEEL_Y + Math.sin(a) * WHEEL_R * 0.85, z]]; })]);
-  const wheels = WHEELS_X.flatMap((x) => [tyre(x, CAR_HALF + 0.02), ...(rich || n >= 260 ? [tyre(x, -CAR_HALF - 0.02)] : [])]);
-  const lights = [1, -1].flatMap((s) => [spot('head', [-1.02, -0.17, s * 0.18], rich ? 4 : 3, 0.03, [-1, 0, 0]), spot('tail', [0.42, -0.13, s * 0.2], 3, 0.025, [1, 0, 0])]);
-  const wind = curves('wind', [[-0.02, 0.0, 0.62], [0.08, 0.1, 0.5], [-0.12, -0.18, 0.7]].slice(0, rich ? 3 : 2).map(([y, z, L]) => Array.from({ length: 10 }, (_, i) => [0.58 + (L * i) / 9, y + 0.02 * Math.sin(i), z])), { w: 0.8 });
+  const windows = curves('window', [outline(winPoly, CAR_HALF * 1.0), [[-0.06, 0.035, CAR_HALF * 0.74], [-0.08, -0.065, CAR_HALF * 0.86]]], { w: 0.9 });
+  const tyre = (x, z) => curves(`wheel${x < 0 ? 0 : 1}`, [circle([x, WHEEL_Y, z], WHEEL_R, 36), ...Array.from({ length: 3 }, (_, k) => { const a = (k / 3) * TAU + 0.3; return [[x + Math.cos(a) * WHEEL_R * 0.2, WHEEL_Y + Math.sin(a) * WHEEL_R * 0.2, z], [x + Math.cos(a) * WHEEL_R * 0.85, WHEEL_Y + Math.sin(a) * WHEEL_R * 0.85, z]]; })]);
+  const wheels = WHEELS_X.flatMap((x) => [tyre(x, CAR_HALF + 0.02), ...(n >= 260 ? [tyre(x, -CAR_HALF - 0.02)] : [])]);
+  const lights = [1, -1].flatMap((s) => [spot('head', [-1.02, -0.17, s * 0.18], 3, 0.03, [-1, 0, 0]), spot('tail', [0.42, -0.13, s * 0.2], 3, 0.025, [1, 0, 0])]);
+  const wind = curves('wind', [[-0.02, 0.0, 0.62], [0.08, 0.1, 0.5], [-0.12, -0.18, 0.7]].slice(0, 2).map(([y, z, L]) => Array.from({ length: 10 }, (_, i) => [0.58 + (L * i) / 9, y + 0.02 * Math.sin(i), z])), { w: 0.8 });
   const shape = yield () => assemble([body, windows, ...wheels, ...lights, wind], n);
   const pts = colour(shape, { window: mix(CYAN, WARM, 0.35), wheel0: WARM, wheel1: WARM, head: GOLD, tail: RED, wind: mix(WARM, BLUE, 0.4) }, (p) => mix(RED, ORANGE, 0.1 + 0.25 * Math.max(0, p[1] + 0.1)));
   return { pts, live: (b, j, t, o) => {
@@ -334,7 +343,7 @@ export const lkw = body(function* (n) {
   const win = [[0.56, 0.06, 0.95], [0.82, 0.06, 0.95], [0.82, 0.27, 0.92], [0.56, 0.3, 0.92]];
   const windows = curves('window', [outline(win, H * 0.96), ...(rich ? [outline(win, -H * 0.96)] : [])], { w: 0.9 });
   const chassis = curves('chassis', [[[-0.9, -0.3, 0], [0.32, -0.3, 0]]], { w: 0.8 });
-  const wheels = LKW.axles.flatMap((x, k) => axle(`wheel${k}`, x, LKW.wy, LKW.wr, H + 0.02, rich ? 4 : 3).slice(0, rich || n >= 260 ? 2 : 1));
+  const wheels = LKW.axles.flatMap((x, k) => axle(`wheel${k}`, x, LKW.wy, LKW.wr, H + 0.02, rich ? 4 : 3).slice(0, n >= 260 ? 2 : 1));
   const lights = [1, -1].flatMap((s) => [spot('head', [0.97, -0.14, s * 0.22], 3, 0.025, [1, 0, 0]), spot('tail', [-0.97, -0.12, s * 0.26], 3, 0.025, [-1, 0, 0])]);
   const shape = yield () => assemble([cargo, cab, windows, chassis, ...wheels, ...lights], n);
   const pts = colour(shape, { cab: mix(WARM, CYAN, 0.2), window: CYAN, chassis: mix(WARM, BLUE, 0.3), head: GOLD, tail: RED, wheel0: WARM, wheel1: WARM, wheel2: WARM }, (p) => mix(BLUE, VIOLET, 0.25 + 0.3 * (p[1] + 0.2)));
@@ -365,7 +374,7 @@ export const feuerwehr = body(function* (n) {
   const L0 = FW.hinge[0], L1 = 0.46, LY = 0.66, LZ = 0.11;
   const ladder = curves('ladder', [[[L0, LY, LZ], [L1, LY, LZ]], [[L0, LY, -LZ], [L1, LY, -LZ]], ...Array.from({ length: rich ? 6 : 4 }, (_, k) => { const x = L0 + 0.1 + ((L1 - L0 - 0.2) * k) / ((rich ? 6 : 4) - 1); return [[x, LY, LZ], [x, LY, -LZ]]; }), [[L0, 0.48, 0], [L0, LY, 0]]], { w: 0.9 });
   const stripe = curves('stripe', [[[-0.94, 0.22, H + 0.01], [0.58, 0.22, H + 0.01]]], { w: 1 });
-  const wheels = FW.axles.flatMap((x, k) => axle(`wheel${k}`, x, FW.wy, FW.wr, H + 0.02, rich ? 5 : 3).slice(0, rich || n >= 260 ? 2 : 1));
+  const wheels = FW.axles.flatMap((x, k) => axle(`wheel${k}`, x, FW.wy, FW.wr, H + 0.02, rich ? 5 : 3).slice(0, n >= 260 ? 2 : 1));
   const beacon = spot('beacon', [0.74, 0.62, 0], rich ? 4 : 3, 0.035, [0, 1, 0]);
   const head = [1, -1].map((s) => spot('head', [0.99, 0.12, s * 0.22], 3, 0.025, [1, 0, 0]));
   const shape = yield () => assemble([body, cab, windows, ladder, stripe, ...wheels, beacon, ...head], n);

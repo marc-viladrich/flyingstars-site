@@ -1,4 +1,4 @@
-// Großes Motiv: Springendes 3D-Rentier allein vor dem Nachthimmel (CAP = 700, freigeschaltet ab 600 Drohnen).
+// Großes Motiv: Springendes 3D-Rentier mit Schlitten (CAP = 700, freigeschaltet ab 600 Drohnen).
 // 13.12.2026 (Marc: „man sieht halt einfach, dass es nur zwei Ovale sind … mega billig … realistische und majestätische
 // Darstellung, auch wenn es deutlich mehr Drohnen braucht“): Der Körper ist keine Linienzeichnung aus Ovalen mehr,
 // sondern EINE geschlossene, modellierte Oberfläche wie bei den 1.000-Drohnen-Rentieren der Galerie:
@@ -21,11 +21,13 @@
 //      Bühne füllt. Weniger Drohnen (CAP 700 statt 960) mit mehr Luft zwischen den Punkten, die Binnenbahnen ruhiger als
 //      die Silhouette, kein Punkt mit weißem Kern außer den Augen, Lücken um Augen und Geweihansatz, Nase nur als Ring.
 //
+//   Fassung 4: Das Rentier zieht den Wagen der vorigen Szene. 166 Lichter halten die Kufen und Seitenwände.
 //   reindeerLeap3d:    Lebendiger Sprunglauf an Ort und Stelle mit vollem Gelenk-Zyklus und 3/4-Schwenk.
 //   reindeerLeapStory: Heldensprung: ein flacher Bogen über die Geschichte, darauf federnde Sprünge und eine langsame
 //                      Wendung vom 3/4-Blick ins Profil.
 import { TAU, mix, smooth, yaw, pitch, part, act, hash } from '../../show-motion.js';
 import { reserve } from '../catalog-beat.js';
+import { teamSleigh } from './schlitten.js';
 
 const CAP = 700;
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -530,7 +532,11 @@ function deerModel(n) {
   const S = shape();
   // Zwischenbahnen (Stufe 2) nur, wenn genug Drohnen da sind: der Abstand entlang einer Bahn muss klar kleiner bleiben
   // als der Abstand zwischen den Bahnen, sonst wird aus den Linien ein Raster
-  const curves = n >= DENSE_FROM ? S.curves : S.curves.filter((c) => (c.lvl ?? 0) < 2);
+  const curves = S.curves.filter((c) =>
+    ((c.lvl ?? 0) < 2 || n >= DENSE_FROM) &&
+    // Im Gespann tragen zwei Kanten jeden Lauf. Die dritte Linie
+    // würde bei knapp 400 Punkten die Kontur zu sehr ausdünnen.
+    (n >= 540 || c.tag !== 'leg' || c.rim));
   const k = allot(curves, n - S.eyes.length);
   const deer = [];
   const NECK_U = norm([NECK_AX[0], NECK_AX[1], 0]);
@@ -663,10 +669,8 @@ function skin(d, M, o) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Szene: nur das Rentier vor dem dunklen Himmel (Fassung 3, 13.12.2026, Marc: „Rentier käme besser, wenn es ohne
-// Hintergrund angezeigt wäre. Aktuell wirkt es zu dicht und zu klein und unbeeindruckend.“). Kein Polarlicht, kein
-// Schneekamm, keine Staubspur mehr: die Einpassung (fit() in show-field.js) rahmt allein das springende Rentier, es füllt
-// die Bühne.
+// Szene: gemeinsame Flugbahn. Der Schlitten behält die Fahrtrichtung aus
+// dem vorigen Motiv. Er folgt der Brust mit gedämpftem, verzögertem Hub.
 // ---------------------------------------------------------------------------------------------------------------------
 function placeDeer(o, pose, sc) {
   const ca = Math.cos(pose.a), sa = Math.sin(pose.a);
@@ -680,24 +684,60 @@ function placeDeer(o, pose, sc) {
 /** Gemeinsamer Bau beider Fassungen; cfg liefert Pose, Schwenk und Licht. */
 function buildScene(n, caption, cfg) {
   const k = Math.min(n, CAP);
-  const deer = deerModel(k);
-
-  let memoT = NaN, memoM = null, memoPose = null, memoU = 0;
+  const sled = teamSleigh();
+  const knots = Math.round(k / 24);
+  const deer = deerModel(k - sled.length - 2 * knots);
+  const traces = [1, -1].map(side => {
+    const collar = deer.filter(d => d.curve === 'collar' && d.p[1] > 0.14)
+      .sort((a,b) => side * (b.p[2] - a.p[2]))[0];
+    return { collar, side, from: [], to: [] };
+  });
+  const dir = cfg.story ? -1 : 1;
+  let memoT = NaN, memoM, memoPose, memoSled, memoU, tension, angle;
+  const placeSled = (p, o) => {
+    o[0] = p[0]; o[1] = p[1]; o[2] = p[2];
+    return placeDeer(o, memoSled, 0.92);
+  };
   const ready = (t) => {
     if (t === memoT) return;
     memoT = t;
-    const st = cfg.state(t);
+    const st = cfg.state(t), lag = cfg.state(t - 0.58);
     memoM = boneMats(gaitAngles(st.ph));
-    memoPose = st.pose;
+    memoPose = { ...st.pose, x: st.pose.x + 0.85, y: st.pose.y + 0.035 };
+    memoSled = {
+      x: -0.97 + lag.pose.x + 0.034 * Math.sin(lag.ph),
+      y: -0.41 + 0.57 * lag.pose.y,
+      a: 0.038 + 0.048 * Math.cos(lag.ph),
+    };
     memoU = st.u ?? 0;
+    angle = cfg.yawAt(t);
+    tension = 0.084 - 0.035 * Math.sin(st.ph);
+    for (const q of traces) {
+      placeSled([0.475, 0.694, 0.26 * q.side], q.from);
+      skin(q.collar, memoM, q.to);
+      placeDeer(q.to, memoPose, cfg.SC);
+    }
   };
 
   const poseLit = (j, t, o) => {
     ready(t);
-    skin(deer[j], memoM, o);
-    placeDeer(o, memoPose, cfg.SC);
-    yaw(o, cfg.yawAt(t));
-    pitch(o, 0.10);
+    if (j < sled.length) {
+      placeSled(sled[j].p, o);
+      o[2] *= dir; // Die Wende in der Geschichte vertauscht auch die Kufen.
+    } else if (j < sled.length + deer.length) {
+      skin(deer[j - sled.length], memoM, o);
+      placeDeer(o, memoPose, cfg.SC);
+    } else {
+      const index = j - sled.length - deer.length;
+      const { side, from, to } = traces[Math.floor(index / knots)];
+      const u = (1 + index % knots) / (knots + 1), bow = 4 * u * (1 - u);
+      o[0] = lerp(from[0], to[0], u);
+      o[1] = lerp(from[1], to[1], u) - bow * (tension + 0.034 * side);
+      o[2] = lerp(from[2], to[2], u) + 0.068 * side * bow;
+    }
+    o[0] *= dir;
+    yaw(o, angle);
+    pitch(o, 0.14);
     return o;
   };
 
@@ -706,7 +746,9 @@ function buildScene(n, caption, cfg) {
   // deshalb liegen sie darunter), die abgewandten Läufe noch ruhiger.
   const lightLit = (j, t) => {
     ready(t);
-    const d = deer[j];
+    if (j < sled.length) return sled[j].tag.endsWith(cfg.story ? 'V' : 'H') ? 0.5 : 0.95;
+    if (j >= sled.length + deer.length) return j < k - knots ? 0.81 : 0.42;
+    const d = deer[j - sled.length];
     const lift = cfg.story ? 0.04 * Math.sin(Math.PI * memoU) : 0;
     if (d.role === 1) return 0.5 + 0.07 * (0.5 + 0.5 * Math.sin(t * 1.8 - d.p[1] * 6)) + lift; // nach lift(): 0,88 … 0,99
     if (d.role === 2) return 0.84 + 0.12 * (0.5 + 0.5 * Math.sin(t * 2.1 + d.p[0] * 4)) + lift;
@@ -714,10 +756,12 @@ function buildScene(n, caption, cfg) {
     return d.light + lift;
   };
 
-  const litAt = (t) => deer.map((q, j) => {
+  const colours = [...sled, ...deer].map(q => q.col);
+  for (let i = 0; i < 2 * knots; i++) colours.push([252, 189, 88]);
+  const litAt = (t) => colours.map((col, j) => {
     const o = [0, 0, 0, 1];
     poseLit(j, t, o);
-    return [o[0], o[1], o[2], ...q.col];
+    return [o[0], o[1], o[2], ...col];
   });
 
   const litPts = litAt(0);
@@ -725,7 +769,11 @@ function buildScene(n, caption, cfg) {
   const pts = rest.length ? [...litPts, ...rest] : litPts;
   const fitPts = cfg.fitTimes.flatMap((t) => litAt(t).map((p) => p.slice(0, 3))).filter((_, i) => i % 3 === 0);
 
-  const parts = [part('hirsch', pts.slice(0, k), { rigid: true })];
+  const parts = [
+    part('schlitten', pts.slice(0, sled.length), { rigid: true }),
+    part('hirsch', pts.slice(sled.length, sled.length + deer.length), { rigid: true }),
+    part('geschirr', pts.slice(sled.length + deer.length, k), { rigid: true }),
+  ];
   if (rest.length) parts.push(part('reserve', pts.slice(k), { rigid: true }));
 
   return {
@@ -733,6 +781,7 @@ function buildScene(n, caption, cfg) {
       ...act(parts, {
         caption,
         hold: cfg.hold,
+        cloud: ['hirsch', 'geschirr'],
         drones: k,
         shimmer: false,
         fitPts,
@@ -753,7 +802,7 @@ function reindeerLeap3d(n, caption) {
     SC: 0.9,
     hold: 14,
     fitTimes: [0, 0.875, 1.75, 2.625, 3.5, 4.375, 5.25, 6.125, 7.0, 8.75, 10.5, 12.25, 14],
-    yawAt: (t) => 0.26 + 0.18 * Math.sin((t * TAU) / 14),
+    yawAt: (t) => 0.42 + 0.11 * Math.sin((t * TAU) / 14),
     state: (t) => {
       const ph = ((t - 0.7) * TAU) / GAIT_PERIOD;
       return { ph, pose: { x: 0, y: 0.092 * Math.sin(ph - 0.35), a: 0.11 + 0.11 * Math.cos(ph - 0.15) } };
@@ -769,7 +818,7 @@ function reindeerLeapStory(n, caption) {
     SC: 0.9,
     hold: 16,
     fitTimes: [0, 0.8, 1.6, 2.4, 3.2, 4, 6, 8, 10, 12, 14, 16],
-    yawAt: (t) => 0.26 - 0.36 * ease((t - 0.5) / 14.8),
+    yawAt: (t) => 0.42 - 0.19 * ease((t - 0.5) / 14.8),
     // Heldenbogen an Ort und Stelle: ein flacher Bogen über die ganze Geschichte, darauf federn die Sprünge; das Rentier
     // fliegt nicht mehr über die Bühne, sonst müsste die Einpassung den ganzen Weg rahmen und es wieder klein zeigen
     state: (t) => {

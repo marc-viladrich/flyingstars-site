@@ -17,7 +17,8 @@ const { t, localHref } = forPath(Astro.url.pathname);
 import { getConfiguratorContent, bySeason } from '../../content/show-configurator.js';
 const { OCCASIONS } = getConfiguratorContent(forPath(Astro.url.pathname).locale);
 import { DRONE_RANGES, packageForDrones } from '../../content/show-packages';
-import { DRONES_MIN, DRONES_MAX, DRONES_START, fromPrice, dronesToSlider } from '../../content/price-model.mjs';
+import { DRONES_MIN, DRONES_START, fromPrice } from '../../content/price-model.mjs';
+import { DRONES_MAX, dronesToSlider } from '../../content/preview-slider.mjs';
 import { formatNumber, localeFormat } from '../../i18n/routing.mjs';
 import { durationValues as durations } from '../../content/show-duration.mjs';
 import Icon from '../Icon.astro';
@@ -57,11 +58,10 @@ const startPkg = packageForDrones(startDrones);
 const startPrice = fromPrice(startDrones);
 const always = [['design', 'pen-tool'], ['music', 'music'], ['tech', 'cpu'], ['permit', 'stamp'], ['safety', 'shield-check'], ['insurance', 'umbrella'], ['crew', 'users'], ['flight', 'timer']] as const;
 const firstCaption = list[0].motifs[0].tiers[startPkg]?.caption ?? '';
-// Regler mit Knick (price-model.mjs, SLIDER_KNEE): 100–300 Drohnen nehmen zwei Drittel der Spur, 300–1.500 das letzte
-// Drittel. Der Regler läuft über Positionen 0–1000, die Drohnenzahl rechnet das Skript daraus; aria-valuenow nennt die Zahl
+// Der Regler läuft über Positionen 0–1000, die Drohnenzahl rechnet das Skript daraus; aria-valuenow nennt die Zahl
 const SLIDER_STEPS = 1000;
 const pos = (n: number) => Math.round(dronesToSlider(n) * SLIDER_STEPS);
-const ticks = [100, 200, 300, 1500];
+const ticks = [DRONES_MIN, 200, 300, DRONES_MAX];
 const n = (v: number) => formatNumber(v, localeFormat(locale));
 ---
 <section class:list={['cfg', { 'has-head': hasHead, 'cfg-end-tight': end === 'tight' }]} id={id} aria-labelledby="cfg-h" data-head-group={hasHead ? 'tool' : undefined}>
@@ -161,7 +161,7 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
 
       {/* Preismodell 2027 (12.12.2026): Art der Show, Paketnamen und Upgrades sind raus. Die Drohnenzahl ist das größte
            Element der Bedienung und zählt bei jeder Änderung weich zum neuen Wert (count-to.js), darunter der Ab-Preis.
-           Der Regler hat einen Knick (100–300 auf zwei Dritteln der Spur), Pfeiltasten gehen 10 Drohnen weiter. */}
+           Der Regler hat einen Knick (100–300 auf 60 % der Spur), Pfeiltasten gehen 10 Drohnen weiter. */}
       <div class="cfg-block cfg-drones">
         <label for="cfg-drones" id="cfg-drones-label">{t('configuratorteaser.drones')}</label>
         <p class="cfg-count" aria-hidden="true"><b id="cfg-dronecount" data-n={startDrones}>{n(startDrones)}</b></p>

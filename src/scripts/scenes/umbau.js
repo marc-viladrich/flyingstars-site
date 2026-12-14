@@ -58,6 +58,9 @@ const paintsAt = (beat, j, t) => { if (!beat.live) return false; const p = beat.
  */
 export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 2.2, order = (p) => p[1], leaveOrder = (p) => p[1], layers = 6, at = from.hold ?? 2.2, seamless = false, keepLit = false, refit = false, movers: pickMovers = 'first', sparkle = 0 } = {}) {
   const A = poseAt(from, at), B = poseAt(to, 0), M = Math.max(A.length, B.length);
+  // Die Schattierung eines Originalausschnitts muss am Anschluss erhalten bleiben.
+  // Nur im Flug gilt die übliche Dimmung. Sonst blitzt die Rückseite des Schädels weiß auf.
+  const sourceLight = from.original || to.original;
   const litA = A.map((o) => o[3] > 0.05), litB = B.map((o) => o[3] > 0.05);
   // Startplätze: die Drohnen des alten Bildes, fehlende parken dunkel auf den hellsten Plätzen (jeder Platz höchstens
   // einmal doppelt, gleichmäßig über das Bild)
@@ -120,6 +123,13 @@ export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 
       else if (litS[j]) o[3] = glint[j] ? (1 - smooth((u - 0.2) / 0.5)) * (1 + glint[j] * Math.sin(Math.PI * Math.min(1, u / 0.4))) : 1 - smooth(u / 0.6);
       else if (litT[j]) o[3] = smooth((u - 0.6) / 0.4);
       else o[3] = 0;
+      if (sourceLight) {
+        const a = A[j]?.[3] ?? 0, b = B[i]?.[3] ?? 0;
+        if (litS[j] && litT[j]) o[3] *= lerp(a, b, u);
+        else if (litS[j]) o[3] = lerp(b, a, o[3]);
+        else if (litT[j]) o[3] = lerp(a, b, o[3]);
+        else o[3] = lerp(a, b, u);
+      }
       // Farbe: unterwegs von der alten zur neuen (dunkel ankommende Drohnen gleich in der neuen)
       const w = i < 0 || !litT[j] ? 0 : litS[j] ? smooth((u - 0.15) / 0.7) : 1;
       if (w > 0) { const c = own[i], p = to.pts[i]; for (let d = 0; d < 3; d++) o[4 + d] = b[3 + d] + ((c ? c[d] : p[3 + d]) - b[3 + d]) * w; }

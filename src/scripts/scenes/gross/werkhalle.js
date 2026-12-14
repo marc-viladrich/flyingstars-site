@@ -263,6 +263,9 @@ function light3d(m) {
   };
 }
 
+// Smoke, floor markers and the final wave can peak together. A soft
+// shoulder on the light curve keeps the corners of the buildings visible.
+const exposure = value => 1.06*Math.tanh(0.79*value);
 const colours = (m, phase) => [
   ...m.F.tags.map((t) => OLD[t]),
   ...m.slots.map((s) => (phase === 0 ? SMOKE : phase === 1 ? STREAMC : houseColour(s))),
@@ -274,7 +277,7 @@ export const builders = {
   factoryCampus3d: (n, caption) => {
     const m = campusModel(n, false), pose = pose3d(m), light = light3d(m), col = colours(m, 2), H = 16;
     const at = (T) => Array.from({ length: n }, (_, j) => [...pose(j, T, [0, 0, 0]), ...col[j]]);
-    return { beats: [{ ...act(groupsOf(m, at(0)), { caption, hold: H, live: (p, j, t, o) => { pose(j, t, o); o[3] = light(j, t); } }), fitPts: fitOf(at, [0, 4.5, 9, 13.5]) }] };
+    return { beats: [{ ...act(groupsOf(m, at(0)), { caption, hold: H, live: (p, j, t, o) => { pose(j, t, o); o[3] = exposure(light(j, t)); } }), fitPts: fitOf(at, [0, 4.5, 9, 13.5]) }] };
   },
 
   factoryCampusStory: (n) => {
@@ -285,7 +288,7 @@ export const builders = {
     const sky = fitOf(at, [0, 2, 4, 6, 8.5]), campus = fitOf(at, [8.5, 11, 13, 15.5, 17, 19, 22]);
     const caps = ['werkhalle.hall', 'werkhalle.gate', 'werkhalle.rise', 'werkhalle.campus'];
     return { beats: caps.map((key, a) => ({ ...act(groupsOf(m, at(ACT[a], a)), { caption: message(key), hold: ACT[a + 1] - ACT[a], live: (p, j, t, o) => {
-      const T = ACT[a] + t; pose(j, T, o); o[3] = light(j, T);
+      const T = ACT[a] + t; pose(j, T, o); o[3] = exposure(light(j, T));
     } }), ...(a < 2 ? { frame: 'rauch', fitPts: sky } : { frame: 'campus', fitPts: campus }) })) };
   },
 };

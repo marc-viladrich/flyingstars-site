@@ -1,4 +1,4 @@
-// Großes Motiv: Sternenkuppel (3D und 3D+, ab 500 Drohnen, optimal bis 520 beleuchtete Drohnen).
+// Großes Motiv: Sternenkuppel (3D und 3D+, ab 400 Drohnen, optimal bis 520 beleuchtete Drohnen).
 // Eine monumentale 3D-Armillarsphäre: drei frei ineinander geschachtelte, vergoldete Kardanringe in
 // getrennten Radien (keine Kollision) umschließen einen facettierten 3D-Bethlehem-/Polystern mit
 // radialen Lichtstrahlen. Über CAP hinaus warten Reservedrohnen dunkel hinter der Form.
@@ -30,7 +30,7 @@ const VIEW_PITCH = 0.16;
 
 /** Baut genau k beleuchtete Drohnen: 3 Kardanringe, 3D-Polystern und 8 radiale Lichtstrahlen. */
 function buildModel(k) {
-  const [n1, n2, n3, nStar, nRays] = share(k, [1.22, 1.06, 0.9, 1.38, 0.64]);
+  const [n1, n2, n3, nStar, nRays] = share(k, [1.38, 1.18, 1.0, 1.1, 0.54]);
 
   // Jeder Ring startet im lokalen Rahmen als Kreis in der XY-Ebene (z = 0) mit kleinen Graduationsmarken
   const makeRing = (count, R, tickCount, col, colTick) => {
@@ -53,45 +53,30 @@ function buildModel(k) {
   const ring2 = makeRing(n2, R2, 6, RING2_COL, clampRGB(GOLD));
   const ring3 = makeRing(n3, R3, 4, RING3_COL, clampRGB(DIAMOND));
 
-  // 3D-Bethlehem-/Polystern: 6 Hauptspitzen (vertikal leicht verlängert) verbunden mit 8 Oktanten-Tälern
-  const tips = [
-    [0, 0.52, 0],   // oben (Bethlehem-Spitze)
-    [0, -0.56, 0],  // unten (leicht länger für klassische Sternproportion)
-    [0.44, 0, 0], [-0.44, 0, 0],
-    [0, 0, 0.44], [0, 0, -0.44],
-  ];
-  const v = 0.135;
-  const valleys = [];
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) valleys.push([sx * v, sy * v, sz * v]);
-  const starSegs = [];
-  // Jede Spitze verbindet sich mit ihren 4 anliegenden Oktanten-Tälern (24 scharfe Facettenkanten)
-  for (const t of tips) {
-    for (const q of valleys) {
-      const match = (t[0] !== 0 && Math.sign(t[0]) === Math.sign(q[0]))
-        || (t[1] !== 0 && Math.sign(t[1]) === Math.sign(q[1]))
-        || (t[2] !== 0 && Math.sign(t[2]) === Math.sign(q[2]));
-      if (match) starSegs.push([t, q]);
-    }
-  }
+  // Eight-pointed compass star. Keep the four long tips in silhouette
+  // throughout the bank. Shorter facets meet at a raised central jewel.
+  const profile=Array.from({length:16},(_,i)=>{
+    const a=TAU*i/16, r=i%2 ? 0.157 : i%4 ? 0.314 : i%8 ? 0.53 : 0.42;
+    return [r*Math.cos(a),r*Math.sin(a),i%2 ? -0.035 : 0.036];
+  });
+  const starSegs=[{pts:profile,closed:true},...[0,4,8,12].map(i=>[profile[i],[0,0,0.245]])];
   const starAsm = assemble([curves('star', starSegs, { w: 1 })], nStar);
   const star = starAsm.pts.map((p) => {
     const r = Math.hypot(p[0], p[1], p[2]);
     return { p, r, col: clampRGB(mix(STAR_CORE, STAR_EDGE, smooth((r - 0.18) / 0.34))) };
   });
 
-  // 8 radiale Lichtstrahlen entlang der 8 Oktant-Diagonalen zwischen Stern (r=0.34) und innerem Ring (r=0.68)
-  const rayDirs = [];
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
-    const s = 1 / Math.sqrt(3);
-    rayDirs.push([sx * s, sy * s, sz * s]);
-  }
+  const rayDirs=Array.from({length:8},(_,i)=>{
+    const a=TAU*(i+0.5)/8;
+    return [Math.cos(a),Math.sin(a),i%2 ? -0.24 : 0.24];
+  });
   const perRay = share(nRays, rayDirs.map(() => 1));
   const rays = [];
   rayDirs.forEach((d, q) => {
     const m = perRay[q];
     for (let i = 0; i < m; i++) {
       const u = m === 1 ? 0.5 : i / (m - 1);
-      const r = lerp(0.32, 0.66, u);
+      const r = lerp(0.30, 0.61, u);
       rays.push({ p: [d[0] * r, d[1] * r, d[2] * r], u, ray: q, col: clampRGB(mix(STAR_CORE, RAY_COL, u)) });
     }
   });
@@ -115,22 +100,23 @@ function starDome3d(n, caption) {
       // Äußerer Meridianring: stetige Drehung um seine Achse, geneigt in der Sphäre
       roll(o, 0.16 * t);
       pitch(o, 0.34);
-      yaw(o, 0.24 + 0.18 * t);
+      yaw(o, 0.22+0.26*Math.sin(t*0.37));
     } else if (j < i3) {
       // Ekliptik-Ring: gegenläufige Kardanbewegung in eigenem Radius
       roll(o, -0.22 * t);
-      pitch(o, 1.06);
+      pitch(o, 0.74);
       roll(o, 0.52);
-      yaw(o, -0.16 * t);
+      yaw(o, -0.24*Math.sin(t*0.45));
     } else if (j < iS) {
       // Innerer Äquatorring
       roll(o, 0.24 * t);
       pitch(o, -0.94);
       roll(o, -0.46);
-      yaw(o, 0.2 * t);
+      yaw(o, 0.23*Math.sin(t*0.40));
     } else {
       // Zentraler 3D-Polystern und Strahlen kreisen langsam zusammen
-      yaw(o, 0.22 * t);
+      yaw(o, 0.28*Math.sin(t*0.43));
+      roll(o,0.11*Math.sin(t*0.58));
     }
     pitch(o, VIEW_PITCH);
     return o;
@@ -176,7 +162,7 @@ function starDome3d(n, caption) {
         live: (b, j, t, o) => {
           if (j >= k) { const q = pts[j]; o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = 0; return; }
           poseLit(j, t, o);
-          o[3] = lightLit(j, t);
+          o[3] = lightLit(j, t) * (j<iS ? 0.78 : 1);
         },
       }),
     }],
@@ -199,20 +185,21 @@ function starDomeStory(n, caption) {
     const u1 = ease((t - 0.8) / 4.4);
     const u2 = ease((t - 1.6) / 4.6);
     const u3 = ease((t - 2.4) / 4.6);
-    const sweep = 0.42 * ease((t - 6.2) / 9.0); // ruhiger, streng monotoner Schwenk der gesamten Kuppel
+    const sweep = 0.24 * ease((t - 6.2) / 9.0); // ruhiger, streng monotoner Schwenk der gesamten Kuppel
     if (j < i2) {
       pitch(o, 0.38 * u1);
       yaw(o, 0.3 * u1 + sweep);
     } else if (j < i3) {
-      pitch(o, 1.08 * u2);
+      pitch(o, 0.74 * u2);
       roll(o, 0.54 * u2);
       yaw(o, sweep);
     } else if (j < iS) {
-      pitch(o, -0.96 * u3);
+      pitch(o, -0.87 * u3);
       roll(o, -0.46 * u3);
       yaw(o, sweep);
     } else {
-      yaw(o, 0.24 * t);
+      yaw(o, 0.28*Math.sin(t*0.43));
+      roll(o,0.11*Math.sin(t*0.58));
     }
     pitch(o, VIEW_PITCH);
     return o;
@@ -263,7 +250,7 @@ function starDomeStory(n, caption) {
         live: (b, j, t, o) => {
           if (j >= k) { const q = pts[j]; o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = 0; return; }
           poseLit(j, t, o);
-          o[3] = lightLit(j, t);
+          o[3] = lightLit(j, t) * (j<iS ? 0.78 : 1);
         },
       }),
     }],

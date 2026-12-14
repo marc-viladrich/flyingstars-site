@@ -58,19 +58,24 @@ export const PACKAGE_DRONES = { SPARK: 100, HORIZON: 200, ODYSSEY: 300 };
 /** @param {string | null | undefined} name */
 export const dronesForPackage = (name) => PACKAGE_DRONES[/** @type {keyof typeof PACKAGE_DRONES} */ (String(name ?? '').toUpperCase())];
 
-// ---------- Regler (Flo, 12.12.2026): 100–300 Drohnen nehmen zwei Drittel der Spur ein, 300–1.000 das letzte Drittel ----------
+// Kommerzielle Skala. Die Vorschau verwendet sliderScale mit den Grenzen aus preview-slider.mjs.
 export const SLIDER_KNEE = { drones: 300, share: 2 / 3 };
-/** Position 0…1 auf der Spur für eine Drohnenzahl (stückweise linear). @param {number} drones */
-export function dronesToSlider(drones) {
-  const n = Math.min(DRONES_MAX, Math.max(DRONES_MIN, drones)), { drones: k, share } = SLIDER_KNEE;
-  return n <= k ? ((n - DRONES_MIN) / (k - DRONES_MIN)) * share : share + ((n - k) / (DRONES_MAX - k)) * (1 - share);
+/** @param {number} max @param {{ drones:number, share:number }} knee */
+export function sliderScale(max, knee) {
+  /** @param {number} drones */
+  function dronesToSlider(drones) {
+    const n = Math.min(max, Math.max(DRONES_MIN, drones)), { drones: k, share } = knee;
+    return n <= k ? ((n - DRONES_MIN) / (k - DRONES_MIN)) * share : share + ((n - k) / (max - k)) * (1 - share);
+  }
+  /** Drohnenzahl für eine Position 0…1, auf Schritt gerundet. @param {number} u */
+  function sliderToDrones(u) {
+    const x = Math.min(1, Math.max(0, u)), { drones: k, share } = knee;
+    const n = x <= share ? DRONES_MIN + (x / share) * (k - DRONES_MIN) : k + ((x - share) / (1 - share)) * (max - k);
+    return Math.min(max, snapDrones(n));
+  }
+  return { dronesToSlider, sliderToDrones };
 }
-/** Drohnenzahl für eine Position 0…1, auf Schritt gerundet. @param {number} u */
-export function sliderToDrones(u) {
-  const x = Math.min(1, Math.max(0, u)), { drones: k, share } = SLIDER_KNEE;
-  const n = x <= share ? DRONES_MIN + (x / share) * (k - DRONES_MIN) : k + ((x - share) / (1 - share)) * (DRONES_MAX - k);
-  return snapDrones(n);
-}
+export const { dronesToSlider, sliderToDrones } = sliderScale(DRONES_MAX, SLIDER_KNEE);
 
 // ---------- Rabatte nach Datum (Moritz, 12.12.2026: „Für euer gewähltes Datum erhaltet ihr …“) ----------
 /** @typedef {{id:'early'|'winter'|'weekday', percent:number}} Discount */

@@ -34,18 +34,9 @@ export const lebkuchen = body(function* (n) {
   const dough = mix(GOLD, ORANGE, 0.45);
   const pts = colour(shape, { eye: WARM, mouth: WARM, icing: WARM, icingR: WARM, button: RED }, dough);
   const rank = rankBy(pts, (p) => -p[1] + 0.3 * p[0]);
-  return { pts, hold: 3.8, live: (b, j, t, o) => {
+  return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
-    const ph = t * TAU / 3.8, hello = 0.5 - 0.5 * Math.cos(ph);
-    if (tag === 'armR' || tag === 'icingR') {
-      roll(o, 0.28 * hello * Math.sin(2 * ph - 0.55), 0.55, 0.42);
-      roll(o, 0.59 * hello, ...SHOULDER_R);
-    } else if (tag === 'armL' || (tag === 'icing' && b[1] > 0)) {
-      roll(o, 0.18 * hello, -0.22, 0.36);
-    } else if (['head', 'eye', 'mouth'].includes(tag)) {
-      roll(o, 0.17 * Math.sin(ph - 0.55), 0, 0.45);
-    }
-    roll(o, -0.09 * hello * smooth((b[1] + 0.8) / 0.65), 0, -0.28);
+    if (tag === 'armR' || tag === 'icingR') roll(o, 0.32 * Math.sin((t * TAU) / 2.6) ** 2, SHOULDER_R[0], SHOULDER_R[1]); // winkt
     o[3] = tag === 'icing' || tag === 'icingR' ? glint(b[0] + b[1], t, 3.4, 0.35) : tag === 'button' ? breathe(t, 2.4, j * 0.1) : wander(rank[j], t, 6, 0.25, 0.1);
     turn(o, t, -0.32, 0.38);
   } };
@@ -110,15 +101,26 @@ const WING = [...arc3([0,0],[0.2,0.19],[0.72,0.3],[0.74,0.12]),
   ...arc3([0.74,0.12],[0.73,-0.05],[0.34,-0.15],[0,0]).slice(1,-1)];
 const SHOULDER = [0.17, 0.2];
 export const biene = body(function* (n) {
-  const q = n / 300;
-  const stripes = q > 1.2 ? [-0.72,-0.35,0,0.35,0.72] : [-0.54,0,0.54];
-  const abdomen = ellipsoid('stripe', [0, -0.18, -0.05], [0.27, 0.36, 0.3], { lat: stripes, mer: [], silhouette: false });
-  const shell = ellipsoid('body', [0, -0.18, -0.05], [0.27, 0.36, 0.3], { lat: [], mer: [Math.PI / 2] });
-  const thorax = ellipsoid('body', [0, 0.2, 0], [0.17, 0.15, 0.17], { lat: [0] });
-  const head = ellipsoid('head', [0, 0.4, 0.06], [0.14, 0.12, 0.13], { lat: [0.2] });
-  const eyes = [-1, 1].map((s) => spot('eye', head.front(s * 0.07, 0.42, 0.005), n >= 400 ? 6 : 4, 0.03));
-  const antenna = (s) => curves('antenna', [[[s * 0.05, 0.5, 0.12], [s * 0.12, 0.6, 0.2], [s * 0.2, 0.63, 0.26]]], { w: 1.2 });
-  const tip = spot('sting', [0, -0.58, -0.08], 3, 0.02, [0, 1, 0]);
+  // The abdomen tapers to the sting. Curved bands wrap around the near
+  // surface only, keeping the abdominal silhouette distinct as it banks.
+  const radius=u=>0.235*Math.sin(Math.PI*u)**0.68*(1.22-0.58*u);
+  const abdomenAt=(u,a)=>[radius(u)*Math.cos(a),0.085-0.78*u,0.83*radius(u)*Math.sin(a)-0.125*u*u];
+  const shell=curves('body',[-1,1].map(s=>Array.from({length:41},(_,j)=>abdomenAt(j/40,s===1?0:Math.PI))));
+  const abdomen=curves('stripe',(n>=360?[0.21,0.34,0.47,0.60,0.73,0.85]:[0.24,0.42,0.6,0.78])
+    .map(u=>Array.from({length:24},(_,j)=>abdomenAt(u+0.045*Math.sin(j*Math.PI/23),j*Math.PI/23))));
+  const thorax=ellipsoid('body',[0,0.195,0],[0.19,0.2,0.16],{lat:[],mer:[Math.PI/2]});
+  const head=ellipsoid('head',[0,0.429,0.063],[0.152,0.124,0.114],{lat:[],mer:[]});
+  const eyes=[-1,1].map(s=>curves('eye',[{closed:true,pts:Array.from({length:20},(_,j)=>{
+    const a=j*TAU/20;
+    return [s*(0.095+0.036*Math.cos(a)+0.014*Math.sin(a)),0.437+0.074*Math.sin(a),0.155-0.018*Math.cos(a)];
+  })}]));
+  const antenna=s=>curves('antenna',[arc3([s*0.043,0.51,0.132],[s*0.08,0.665,0.16],[s*0.177,0.623,0.21],[s*0.22,0.685,0.16])]);
+  const tip=spot('sting',[0,-0.723,-0.128],1);
+  const legs=[-1,1].flatMap(s=>[
+    [[0.10,0.27],[0.25,0.345],[0.285,0.44],[0.35,0.475]],
+    [[0.14,0.15],[0.29,0.09],[0.38,-0.06],[0.45,-0.10]],
+    [[0.1,0.073],[0.32,-0.097],[0.325,-0.30],[0.422,-0.45]],
+  ].map((line,i)=>curves('leg'+i,[line.map(([x,y],j)=>[s*x,y,0.05+0.05*j])],{w:0.87})));
   const wing = (side, rear) => {
     const map = ([u,v]) => [side * (0.17 + u * (rear ? 0.79 : 1.12)),
       0.2 + v * (rear ? 0.78 : 1) + u * (rear ? -0.45 : 0.36),
@@ -127,10 +129,10 @@ export const biene = body(function* (n) {
     if (!rear && n >= 280) lines.push(arc3([0.09,0.03],[0.3,0.06],[0.46,0.11],[0.65,0.1]).map(map));
     return curves((rear ? 'hind' : 'fore') + side, lines);
   };
-  const parts = [abdomen, shell, thorax, head, ...eyes, antenna(-1), antenna(1), tip,
+  const parts = [abdomen, shell, thorax, head, ...legs, ...eyes, antenna(-1), antenna(1), tip,
     wing(-1,false), wing(1,false), wing(-1,true), wing(1,true)];
   const shape = yield () => assemble(parts, n);
-  const pts = colour(shape, { stripe: (p) => (Math.round((p[1] + 0.18) / 0.072) % 2 ? GOLD : mix(GOLD, ORANGE, 0.6)), head: mix(GOLD, WARM, 0.4), eye: WARM, antenna: mix(GOLD, WARM, 0.5), sting: ORANGE, fore1: CYAN, 'fore-1': CYAN, hind1: VIOLET, 'hind-1': VIOLET }, GOLD);
+  const pts = colour(shape, { stripe: (p) => (Math.round((p[1] + 0.18) / 0.072) % 2 ? GOLD : mix(GOLD, ORANGE, 0.6)), head: mix(GOLD, WARM, 0.4), eye: mix(CYAN,BLUE,0.52), leg0:ORANGE, leg1:ORANGE, leg2:ORANGE, antenna: mix(GOLD, WARM, 0.5), sting: ORANGE, fore1: CYAN, 'fore-1': CYAN, hind1: VIOLET, 'hind-1': VIOLET }, GOLD);
   const span = pts.map((p) => Math.min(1, Math.hypot(Math.abs(p[0]) - SHOULDER[0], p[1] - SHOULDER[1], p[2]) / 0.8));
   return { pts, hold: 4.5, live: (b, j, t, o) => {
     const tag = shape.tags[j], ph = t * TAU / 2.25;
@@ -140,7 +142,10 @@ export const biene = body(function* (n) {
       yaw(o, side * 0.18 * Math.cos(ph - 0.6 * u), side * SHOULDER[0], -0.04);
       o[3] = 0.9 + 0.25 * u;
     } else if (tag === 'antenna') roll(o, 0.19 * Math.sin(ph - 0.6), 0, 0.5);
-    else if (tag === 'stripe') o[3] = glint(b[1], t, 3.2, 0.3, -0.6, 0.3);
+    else if (tag.startsWith('leg')) {
+      const row=Number(tag.at(-1)), s=Math.sign(b[0]);
+      roll(o,s*0.12*Math.sin(ph-0.8*row+s*0.2),s*0.12,0.26-0.092*row);
+    } else if (tag === 'stripe') o[3] = glint(b[1], t, 3.2, 0.3, -0.6, 0.3);
     o[1] += 0.05 * ease(t, 3.4); // schwebt
     turn(o, t, 0, 0.29, 12);
     pitch(o, 0.12 + 0.09 * Math.cos(ph - 0.8), 0.2);

@@ -50,7 +50,7 @@ const rot2 = (p, a, c) => { const x = p[0] - c[0], y = p[1] - c[1], co = Math.co
 // Farben ohne nearWhite()-Konflikt (show-scenes.js: min > 190 und Spanne < 45 würde in die Paketfarbe getönt)
 const C = {
   top: [255, 196, 84], side: [255, 158, 46], low: [246, 112, 34], jaw: [240, 96, 30], horn: [250, 218, 146], hornTip: [255, 236, 176],
-  tooth: [255, 234, 182], eye: [200, 235, 255], eyeRing: [90, 226, 200], whisker: [255, 182, 70], crest: [255, 112, 36], crestTip: [236, 52, 40],
+  tooth: [255, 234, 182], eye: [255, 246, 145], eyeRing: [255, 49, 16], whisker: [255, 182, 70], crest: [255, 112, 36], crestTip: [236, 52, 40],
 };
 
 /** Catmull-Rom durch Stützpunkte (beliebige Dimension). */
@@ -183,7 +183,7 @@ function traceLine(sts, field, th, keep) {
 const UPPER_AXIS = [[-0.95, 0.07], [-0.78, 0.065], [-0.5, 0.075], [-0.2, 0.1], [0.08, 0.12], [0.3, 0.06], [0.44, -0.14], [0.52, -0.46], [0.6, -0.78], [0.62, -0.92]];
 // Achse des Unterkiefers: Kinn → Kiefergelenk (in der Bindepose geöffnet)
 const JAW_AXIS = [[-0.8, -0.105], [-0.6, -0.1], [-0.3, -0.11], [-0.02, -0.12], [0.14, -0.12]].map((p) => jawOpen(p).slice(0, 2));
-const EYE = [-0.2, 0.175]; // Augenmitte im Profil (unter dem Brauenwulst)
+const EYE = [-0.2, 0.15]; // Augenmitte im Profil (unter dem Brauenwulst)
 const MOUTH = [0.0, -0.1]; // Mundwinkel (Bindepose): hier treffen sich Ober- und Unterlippe
 
 /** Detailstufe nach Drohnen: 0 bis 399, 1 bis 599, 2 ab 600. */
@@ -208,7 +208,7 @@ function lines(lv) {
   // Zähne, Hörner, dann Mähne und Barteln, zuletzt die wenigen Binnenlinien (gedämpft und dünn besetzt).
   const push = (pts, tag, o = {}) => { if (pts.length > 1) L.push({ pts, tag, light: 1, bone: 'up', m: 1, prio: 5, ...o }); };
   const RIM = { rim: true, prio: 2, m: 0.76 }, INNER = { light: 0.42, prio: 7, m: 1.35 };
-  const eyes = [-1, 1].map((s) => onSurface(A.upper, [EYE[0], EYE[1], s * 0.2], 0.012));
+  const eyes = [-1, 1].map((s) => [EYE[0], EYE[1], s * 0.227]);
   const nearEye = (p) => eyes.some((e) => Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]) < 0.17);
   const ust = withTip(axisOf(UPPER_AXIS, 10), 1.25), jst = withTip(axisOf(JAW_AXIS, 10), 1.2);
   const outsideJaw = (p) => A.jaw(p) > 0.012, outsideUpper = (p) => A.upper(p) > 0.012;
@@ -240,12 +240,19 @@ function lines(lv) {
   for (const [i, e] of eyes.entries()) {
     const k = i ? 1 : -1;
     L.push({ pts: [e], tag: 'pupille', light: 1.4, bone: 'up', m: 0.7, prio: 0, spot: true, side: k });
-    const ring = Array.from({ length: 37 }, (_, j) => { const a = (j / 36) * TAU; return onSurface(A.upper, [EYE[0] + 0.13 * Math.cos(a), EYE[1] + 0.072 * Math.sin(a) * (1 - 0.35 * Math.cos(a)) + 0.02 * Math.cos(a) - 0.006, k * 0.2], 0.008); });
-    push(ring, 'auge', { light: 1, prio: 1, m: 0.7, side: k, closed: true });
-    const brow = spline([[-0.44, 0.19], [-0.32, 0.27], [-0.16, 0.31], [-0.01, 0.31], [0.12, 0.36], [0.2, 0.43]], 10).map(([x, y], j, a) => onSurface(A.upper, [x, y, k * (0.2 - 0.05 * (j / (a.length - 1)))], 0.014));
-    push(brow, 'braue', { prio: 1, m: 0.72, side: k, light: 1.1 });
+    // Eine flache, zum Schläfenhorn steil ansteigende Augenhöhle. Die
+    // Kante steht vor der Schädelfläche, damit der Blick beim Drehen bleibt.
+    const facet = (x, y, z) => [x, y, k * z];
+    const ring = spline([facet(-0.355,0.108,0.183),facet(-0.23,0.191,0.208),
+      facet(-0.045,0.232,0.238),facet(-0.145,0.126,0.225),
+      facet(-0.244,0.106,0.204),facet(-0.355,0.108,0.183)], 10);
+    push(ring, 'auge', { light: 1, prio: 1, m: 0.74, side: k, closed: true });
+    const brow = spline([facet(-0.431,0.168,0.157),facet(-0.325,0.219,0.207),
+      facet(-0.17,0.282,0.246),facet(0.06,0.347,0.257),facet(0.255,0.459,0.285),
+      facet(0.174,0.296,0.27),facet(0.02,0.225,0.263)], 10);
+    push(brow, 'braue', { prio: 1, m: 0.83, side: k, light: 1 });
     const nos = Array.from({ length: 18 }, (_, j) => { const u = j / 17, a = 0.4 + u * 1.1 * TAU, r = 0.022 + 0.045 * u; return onSurface(A.upper, [-0.9 + Math.cos(a) * r, 0.12 + Math.sin(a) * r * 0.8, k * 0.12], 0.006); });
-    push(nos, 'nuester', { light: 0.85, prio: 1, m: 0.85, side: k });
+    push(nos, 'nuester', { light: 0.85, prio: 1, m: 0.74, side: k });
   }
 
   // --- Fangzähne: groß, oben vorn der lange Eckzahn, unten einer; mehr Drohnen bringen weitere ---
@@ -254,11 +261,11 @@ function lines(lv) {
   for (const k of [-1, 1]) {
     for (const [x, h] of upTeeth) {
       const st = ust.find((q) => !q.bend && q.o[0] > x), d = dirAt(st, k * 2.75), b = add3(st.o, d, rayHit(A.upper, st.o, d)), w = 0.026 + 0.06 * h;
-      push([[b[0] - w, b[1], b[2]], [b[0] + 0.008, b[1] - h, b[2] * 0.92], [b[0] + w, b[1], b[2]]], 'zahn', { light: 1, prio: 1, m: 0.8 });
+      push([[b[0] - w, b[1], b[2]], [b[0] + 0.008, b[1] - h, b[2] * 0.92], [b[0] + w, b[1], b[2]]], 'zahn', { light: 1, prio: 1, m: 0.72 });
     }
     for (const [x, h] of loTeeth) {
       const st = jst.find((q) => !q.bend && q.o[0] > x), d = dirAt(st, k * 0.45), b = add3(st.o, d, rayHit(A.jaw, st.o, d)), up = st.N, w = 0.024 + 0.06 * h;
-      push([[b[0] - w * st.T[0], b[1] - w * st.T[1], b[2]], [b[0] + up[0] * h, b[1] + up[1] * h, b[2] * 0.92], [b[0] + w * st.T[0], b[1] + w * st.T[1], b[2]]], 'kieferzahn', { bone: 'jaw', light: 1, prio: 1, m: 0.8 });
+      push([[b[0] - w * st.T[0], b[1] - w * st.T[1], b[2]], [b[0] + up[0] * h, b[1] + up[1] * h, b[2] * 0.92], [b[0] + w * st.T[0], b[1] + w * st.T[1], b[2]]], 'kieferzahn', { bone: 'jaw', light: 1, prio: 1, m: 0.72 });
     }
   }
 
@@ -273,9 +280,26 @@ function lines(lv) {
     push([...ed[0], ...ed[1].reverse()], 'horn', { light: 1, prio: 3, m: 0.95, rim: true, ...o });
   };
   for (const s of [-1, 1]) {
-    horn([[0.0, 0.3, s * 0.12, 0.075], [0.2, 0.46, s * 0.2, 0.064], [0.44, 0.6, s * 0.3, 0.05], [0.68, 0.7, s * 0.39, 0.034], [0.86, 0.8, s * 0.45, 0.018], [0.96, 0.95, s * 0.49, 0.002]], { side: s });
+    horn([[0.0, 0.3, s * 0.12, 0.075], [0.19, 0.52, s * 0.19, 0.089], [0.46, 0.646, s * 0.3, 0.068], [0.71, 0.68, s * 0.39, 0.056], [0.94, 0.77, s * 0.45, 0.028], [1.12, 0.974, s * 0.53, 0.002]], { side: s });
     if (lv >= 1) horn([[0.3, 0.24, s * 0.19, 0.045], [0.5, 0.31, s * 0.26, 0.034], [0.7, 0.33, s * 0.32, 0.02], [0.84, 0.41, s * 0.36, 0.002]], { side: s, light: 0.7, rim: false });
     if (lv >= 2) horn([[0.5, 0.6, s * 0.31, 0.024], [0.58, 0.74, s * 0.34, 0.014], [0.56, 0.86, s * 0.35, 0.002]], { side: s, light: 0.85, rim: false });
+  }
+
+  // Nasenhorn über der Schnauze, darunter der Keil zum Auge. Am Hals
+  // laufen die Bauchschilde in zurückgesetzten Bögen um die Wölbung.
+  horn([[-0.825,0.127,0,0.066],[-0.79,0.245,0,0.055],[-0.816,0.386,0,0.002]]);
+  if (lv) {
+    for (const k of [-1, 1]) {
+      push(spline([[-0.25,0.034,k*0.162],[-0.045,0.049,k*0.248],[0.207,0.167,k*0.28],
+        [0.41,0.193,k*0.347],[0.212,0.038,k*0.292],[0.143,-0.096,k*0.245]], 8),
+        'panzer', { side: k, light: 0.88, prio: 4, m: 1.01 });
+    }
+    const rows = lv === 2 ? 4 : 3;
+    for (let i=0; i<rows; i++) {
+      const t = i/(rows-1), x = 0.254 + 0.118*t, y = -0.22 - 0.468*t;
+      push(spline([[x,y,0.041],[x+0.086,y+0.005,0.169],[x+0.213,y+0.074,0.215],
+        [x+0.313,y+0.118,0.164]], 8), 'schild', { side: 1, light: 0.68, prio: 5, m: 1.1 });
+    }
   }
 
   // --- wenige, gedämpfte Binnenlinien (erst ab 400): die Wangenkante vom Auge zum Kieferwinkel, ab 600 die Seite des
@@ -304,7 +328,7 @@ function lines(lv) {
     const R0 = [-0.92, 0.0];
     const ctrl = [[-0.92, 0.0, 0.1], [-1.01, -0.15, 0.14], [-1.0, -0.38, 0.18], [-0.87, -0.6, 0.22], [-0.66, -0.76, 0.26], [-0.42, -0.85, 0.29], [-0.2, -0.88, 0.31]]
       .map(([x, y, z], i) => [R0[0] + (x - R0[0]) * (i ? BL : 1), R0[1] + (y - R0[1]) * (i ? BL : 1), k * z]);
-    push(spline(ctrl, 10), 'barteln', { light: 0.62, prio: 4, m: 0.9, wave: wi, sway: true, bone: 'bartel', noFade: true });
+    push(spline(ctrl, 10), 'barteln', { light: 0.62, prio: 4, m: lv ? 0.9 : 0.78, wave: wi, sway: true, bone: 'bartel', noFade: true });
   });
   if (lv >= 1) { const z = (x, y) => jawOpen([x, y, 0]); const T = [z(-0.05, -0.06), z(-0.3, -0.05), z(-0.52, -0.02), z(-0.66, 0.03)]; push(spline(T.map((p) => [p[0], p[1], 0]), 8), 'zunge', { bone: 'jaw', light: 0.75, prio: 5, m: 1.1 }); for (const k of [-1, 1]) push([[T[3][0], T[3][1], 0], [T[3][0] - 0.08, T[3][1] + 0.05, k * 0.035]], 'zunge', { bone: 'jaw', light: 0.75, prio: 5, m: 1.1 }); }
   if (lv >= 2) [-1, 1].forEach((k, wi) => { const c = jawOpen([-0.74, -0.17, 0]); push(spline([[c[0], c[1], k * 0.03], [c[0] - 0.02, c[1] - 0.1, k * 0.05], [c[0] + 0.04, c[1] - 0.2, k * 0.06], [c[0] + 0.0, c[1] - 0.28, k * 0.06]], 8), 'bart', { bone: 'jaw', light: 0.75, prio: 6, m: 1.1, wave: 10 + wi, sway: true }); });
@@ -335,7 +359,7 @@ function lines(lv) {
     // beiden Kanten gegeneinander und stoßen an der Spitze zusammen)
     // Die Zunge wogt als Ganzes quer zu ihrer Achse (eine Richtung für alle ihre Punkte: Vorder- und Rückkante und die
     // eingerollte Spitze bleiben beieinander); benachbarte Zungen wogen fast im Gleichtakt, wie eine Flamme
-    push([...edge(1), ...edge(-1).reverse()], 'maehne', { light: 0.95, prio: 8, m: lv >= 2 ? 0.9 : 0.95, wave: 20 + 0.12 * i, sway: true, fire: true, root, mane: { u0, s }, waveN: [-sa, ca] });
+    push([...edge(1), ...edge(-1).reverse()], 'maehne', { light: 0.95, prio: 8, m: lv >= 2 ? 0.75 : 0.78, wave: 20 + 0.12 * i, sway: true, fire: true, root, mane: { u0, s }, waveN: [-sa, ca] });
   }
   lineCache.set(lv, L);
   return L;
@@ -478,7 +502,9 @@ function colourOf(model, j) {
   switch (tag) {
     case 'pupille': return C.eye;
     case 'auge': return C.eyeRing;
-    case 'braue': return C.hornTip;
+    case 'braue': return [255, 121, 34];
+    case 'panzer': return [255, 155, 46];
+    case 'schild': return [255, 95, 30];
     case 'zahn': case 'kieferzahn': return C.tooth;
     case 'horn': return mix(C.horn, C.hornTip, smooth((p[0] - 0.4) / 0.8));
     case 'stachel': return mix(C.side, C.crest, 0.5);
@@ -527,7 +553,7 @@ function fireModel(F, lv, ya, bn) {
 const fireColour = (u) => (u < 0.25 ? mix(WARM, GOLD, u / 0.25) : u < 0.6 ? mix(GOLD, ORANGE, (u - 0.25) / 0.35) : mix(ORANGE, RED, (u - 0.6) / 0.4));
 
 // Haltungen wie bisher: Dreiviertelansicht, Drehung zum Publikum, zum Feuer zurück ins Halbprofil
-const YAW0 = 0.5, YAW1 = 0.92, YAW2 = 0.55, YAW3 = 0.38, JAW0 = 0.4, JAW1 = 0.74, LIFT = 0.16, TURN = 3.4, INHALE = 2.4;
+const YAW0 = 0.43, YAW1 = 0.83, YAW2 = 0.5, YAW3 = 0.38, JAW0 = 0.4, JAW1 = 0.74, LIFT = 0.16, TURN = 3.4, INHALE = 2.4;
 
 export function dragonHead(n) {
   const model = headModel(n), { B, F, lv } = model;

@@ -17,14 +17,13 @@ const counts = { 'ahk-handschlag': 120, 'ahk-handschlag-100': 100 };
 const showCounts = { fs: 300, bk: 600, fe: 198, wh: 80, st: 702 };
 /** Referenz-Ausschnitte, die direkt aus einer Fallstudien-Showfolge geladen werden (ohne doppelte Binärdatei). */
 const clipUrls = {
-  'bk-totenkopf': '/media/projekte/bokkenrijders/showfolge/b01.fsb',
   'st-wal': '/media/projekte/statia-oranjestad/showfolge/s05.fsb',
   'st-delfin-qualle': '/media/projekte/statia-oranjestad/showfolge/s04.fsb',
   'st-vogelflug': '/media/projekte/statia-oranjestad/showfolge/s08.fsb',
 };
-/** Standard-Ausschnittsfenster für Referenzen, die aus längeren Showfolgen stammen (b01: Totenkopf; Statia Day: echtes Rigging). */
+/** Standard-Ausschnittsfenster für Referenzen, die aus längeren Showfolgen stammen. */
 const clipDefaults = {
-  'bk-totenkopf': { offset: 38.5, speed: 0.85, hold: 6.2, brightness: 1.15 },
+  'bk-totenkopf': { speed: 2.2, brightness: 1.15 },
   'st-wal': { offset: 17, speed: 2.2, hold: 13.5, brightness: 1.15 },
   'st-delfin-qualle': { offset: 18, speed: 2.2, hold: 14, brightness: 1.15 },
   'st-vogelflug': { offset: 8, speed: 2.2, hold: 14, brightness: 1.15 },
@@ -131,7 +130,9 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
       o[1] += 0.03 * Math.sin((t * Math.PI * 2) / 3.4);
       yaw(o, 0.14 * Math.sin((t * Math.PI * 2) / 12), 0, 0);
     }
-    if (swing) sway(o, t, swing);
+    // Publikumsperspektiven wie Statia Day enthalten bereits den Blickwinkel. Ein Schwenk
+    // dreht dort nur die Bildebene um den Weltursprung und zieht das Motiv zur Seite.
+    if (swing && !clip.is2d) sway(o, t, swing);
   };
   return { pts, fitPts, live, original: true, hold: activeHold, ...(n > K ? { offstageDrones: n - K } : {}), ...(caption ? { caption } : {}), ...extra };
 }
