@@ -1,5 +1,6 @@
 ---
-import {projectView, readableDate} from '../../content/project-facts.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';import {projectView, readableDate} from '../../content/project-facts.mjs';
 import { reelCards } from '../../content/show-reels.mjs';
 import SequenceControls from './SequenceControls.astro';
 import SliderNav from '../SliderNav.astro';
