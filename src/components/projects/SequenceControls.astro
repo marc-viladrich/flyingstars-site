@@ -3,17 +3,20 @@ import SliderNav from '../SliderNav.astro';
 import { forPath } from '../../i18n/server';
 interface Props {
   source?: string;
+  proposalThumb?: string;
   seqBase: string;
   label: string;
   cards: { id: string; title: string; thumb: string }[];
 }
-const { source, seqBase, cards, label } = Astro.props;
+const { source, seqBase, cards, label, proposalThumb } = Astro.props;
 const { t } = forPath(Astro.url.pathname);
+const thumbSrc = (item: Props['cards'][number]) => item.thumb === 'a02' && proposalThumb
+  ? proposalThumb : `${seqBase}${item.thumb}.webp`;
 const count = (n: number) => String(n).padStart(2, '0');
 ---
 <p class="sr-only">{t(source === 'reconstruction' ? 'casestudy.seqDescriptionFilm' : 'casestudy.seqDescriptionShow', { n: cards.length, list: cards.map((item) => item.title).join(', ') })}</p>
 <div class="c-seq-bar">
-  <ol class="c-seq-rail" data-seq-rail aria-label={label}>{cards.map((item, i) => <li><button class="c-seq-card" type="button" data-seq-card={item.id}><img src={`${seqBase}${item.thumb}.webp`} width="240" height="240" alt="" loading="lazy" decoding="async" fetchpriority="low" /><span class="mono">{count(i + 1)}</span><b>{item.title}</b></button></li>)}</ol>
+  <ol class="c-seq-rail" data-seq-rail aria-label={label}>{cards.map((item, i) => <li><button class="c-seq-card" type="button" data-seq-card={item.id}><img src={thumbSrc(item)} width="240" height="240" alt="" loading="lazy" decoding="async" fetchpriority="low" /><span class="mono">{count(i + 1)}</span><b>{item.title}</b></button></li>)}</ol>
   <SliderNav class="c-seq-nav" />
   <div class="c-seq-speeds" role="group" aria-label={t('showconfigurator.speed')} data-seq-speeds>{[['0.5', '0,5×'], ['1', '1×'], ['2', '2×']].map(([k, label]) => <button type="button" data-seq-speed={k} aria-pressed={k === '1' ? 'true' : 'false'}>{label}</button>)}</div>
   <button class="c-seq-pause" type="button" data-seq-pause aria-pressed="false" aria-label={t('casestudy.pauseAnimation')} title={t('casestudy.pauseAnimation')} data-pause={t('casestudy.pauseAnimation')} data-play={t('case.resumeAnimation')}><span aria-hidden="true"></span></button>

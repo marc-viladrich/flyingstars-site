@@ -202,7 +202,13 @@ export const builders = {
     const light = (j, T) => {
       const p = m.pts[j], tag = m.tags[j];
       // Ringe im Stapel leuchten gedämpft (der Stapel soll nicht als gefüllter Block wirken), gesetzte voll
-      if (m.ring[j]) { const k = m.ring[j]; return 0.38 + 0.62 * smooth((T - tl.land[k] + 0.3) / 0.5); }
+      if (m.ring[j]) {
+        const k = m.ring[j];
+        const landed = smooth((T - tl.land[k] + .3) / .5);
+        // Carry the reflection across the finished storeys while the crane turns.
+        const shine = .19 * (.5 + .5 * Math.cos(2.5*T - 2.8*p[0] - .65*k));
+        return .38 + (.62 + shine)*landed;
+      }
       if (tag === 'saeule' || tag === 'flachbau') { const built = Y0 + FH * tl.land.filter((t, k) => k && T >= t).length; return 0.1 + 0.9 * smooth((built - p[1] + 0.06) / 0.12); }
       if (tag === 'fenster') { const k = floorOf(p) + 1, s = T - tl.land[Math.min(m.N, k)] - tl.beat; return 0.06 + (s > 0 ? smooth(s / 0.4) * (1.25 + 0.6 * Math.exp(-s / 0.6)) : 0) + (T > tl.ACT[3] ? 0.25 * Math.exp(-(((((T - tl.ACT[3]) * 0.5) % 1.6 - k / m.N) / 0.1) ** 2)) : 0); }
       if (tag === 'antenne' || tag === 'antennenlicht') return T > tl.land[m.N] ? (tag === 'antennenlicht' ? 0.6 + 0.9 * (Math.sin(T * 3) > 0.6 ? 1 : 0.2) : 1) : 0.1;

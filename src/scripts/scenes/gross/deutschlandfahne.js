@@ -315,7 +315,7 @@ function euBeat(n, caption, { story }) {
       return lerp(0.08, FIELD_A + 0.1 * shade, on);
     }
     const s = m.stars[j - nField];
-    const on = story ? smooth((t - 0.3 - s.s * 0.3) / 0.8) : 1;
+    const on = story ? smooth((t + .19 - s.s * .3) / .86) : 1;
     const f = (s.core ? 1.05 : 0.95) + 0.12 * shade;
     o[4] = Math.min(255, EU_STAR[0] * f); o[5] = Math.min(255, EU_STAR[1] * f); o[6] = Math.min(255, EU_STAR[2] * f);
     return lerp(0.12, 1, on);

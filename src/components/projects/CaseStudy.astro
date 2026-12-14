@@ -1,6 +1,7 @@
 ---
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';import {projectView, readableDate} from '../../content/project-facts.mjs';
+import { join } from 'node:path';
+import {projectView, readableDate} from '../../content/project-facts.mjs';
 import { reelCards } from '../../content/show-reels.mjs';
 import SequenceControls from './SequenceControls.astro';
 import SliderNav from '../SliderNav.astro';
@@ -24,7 +25,8 @@ interface Props {
   project: CollectionEntry<'projects'>;
   sequenceIndex?: {
     source?: string;
-    scenes: { id: string; storyOnly?: boolean; part?: boolean }[];
+    tracks: number;
+    scenes: { id: string; duration: number; storyOnly?: boolean; part?: boolean }[];
     teaser?: { reel?: [string, ...number[]][] };
   };
 }
@@ -59,6 +61,9 @@ const sequence = sequenceAll ? { ...sequenceAll, scenes: sequenceAll.scenes.filt
 const seqBase = data.sequence?.src.replace(/\.json$/, '/');
 const seqGroup = sequence ? data.setlist.at(-1) : undefined;
 if (sequence && seqGroup?.items.length !== sequence.scenes.length) throw new Error(`${project.id}: Showfolge hat ${sequence.scenes.length} Bilder, die letzte Setlist-Gruppe ${seqGroup?.items.length ?? 0} Namen`);
+const caseScene = seqBase?.endsWith('/heiratsantrag-hugenpoet/showfolge/') && sequenceAll?.scenes.find(s => s.id === 'a02');
+const proposalThumb = caseScene && sequenceAll
+  ? (await import('../../scripts/show-ring-case.mjs')).caseThumbnail({ ...caseScene, K: sequenceAll.tracks }) : undefined;
 const fullCards = sequence?.scenes.map((scene, i) => ({ id: scene.id, thumb: scene.id, title: seqGroup!.items[i].value })) ?? [];
 const reel = sequenceAll?.teaser?.reel;
 const heroCards = reel ? reelCards(sequenceAll, fullCards.map(c => c.title)) : fullCards;
@@ -105,7 +110,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
       {data.kicker && <span class="c-kick mono">{data.kicker}</span>}
       <h1 id="case-h" class="c-h1"><span class="sr-only">{data.name}: </span><span class="c-name" style={`--chars:${data.titleChars}`} aria-hidden="true">{data.titleLines.map((line) => <span>{line.value}</span>)}</span><span class="c-tag">{data.tagline}</span></h1>
     </div>
-    {seqBase && seqGroup && <SequenceControls source={sequenceAll?.source} seqBase={seqBase} label={seqGroup.title} cards={heroCards} />}
+    {seqBase && seqGroup && <SequenceControls proposalThumb={proposalThumb} source={sequenceAll?.source} seqBase={seqBase} label={seqGroup.title} cards={heroCards} />}
     <FactList items={credits} variant="credits" />
   </section>
   {data.sequence && sequenceAll && <script type="application/json" data-seq-index={data.sequence.src} set:html={JSON.stringify(sequenceAll)}></script>}
@@ -149,7 +154,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
   {reel && data.sequence && seqBase && seqGroup && <section class="c-film c-sequence-full" data-seq={data.sequence.src} id="show" aria-labelledby="seq-h">
     <SectionHead variant="contents" headline={t('case.fullSequence')} id="seq-h" />
     <div class="c-sequence-stage" aria-hidden="true"><canvas data-seq-stage></canvas></div>
-    <SequenceControls source={sequenceAll?.source} seqBase={seqBase} label={seqGroup.title} cards={fullCards} />
+    <SequenceControls proposalThumb={proposalThumb} source={sequenceAll?.source} seqBase={seqBase} label={seqGroup.title} cards={fullCards} />
   </section>}
 
   {data.formation && !sequence && <section class="c-play" aria-labelledby="play-h">

@@ -282,7 +282,12 @@ const beltColour = (b) => (b.edge ? mix(WARM, DIAMOND, 0.4) : mix(DIAMOND, BLUE,
  * glänzt das Produkt. */
 function lightOf(m, plan, j, T, fx) {
   const s = plan.s(T);
-  if (j < m.B) { const b = m.belt[j], u = ((b.u - s) % 0.5 + 0.5) % 0.5; return 0.7 + 0.65 * Math.exp(-(((u - 0.25) / 0.07) ** 2)); }
+  if (j < m.B) {
+    // Ein Reflex läuft weiter über die Schiene, wenn das Band zur Montage anhält.
+    const b = m.belt[j], u = ((b.u - s) % 0.5 + 0.5) % 0.5;
+    const sheen = .5 + .5*Math.cos(TAU*(b.u - T*.31));
+    return .76 + .58 * Math.exp(-(((u - .25) / .07) ** 2)) + .29 * sheen;
+  }
   const k = j - m.B, tag = m.tags[k];
   if (tag === 'rolleL' || tag === 'rolleR' || tag === 'stuetzrolle') {
     const p = m.pts[k], cx = tag === 'rolleL' ? -ROLL.x : tag === 'rolleR' ? ROLL.x : p[0] < 0 ? -0.35 : 0.35, cy = tag === 'stuetzrolle' ? TOP - 0.07 : ROLL.y;
