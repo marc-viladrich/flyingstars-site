@@ -3,7 +3,8 @@
 // in denen wir vergleichen“). Ein Mechanismus für alle: Der Container trägt data-mtabs, darin stehen diese Reiter als
 // direktes Kind und beliebig tief die Tafeln mit data-mtab="<index>". Bis 700 px Breite ist nur die Tafel des gewählten
 // Reiters sichtbar; darüber sind die Reiter unsichtbar und alles bleibt, wie es ist. Reine Radiogruppe, funktioniert ohne
-// JS. Regeln in global.css („Reiter auf dem Handy“), bis zu vier Reiter.
+// JS. Regeln in global.css („Reiter auf dem Handy“), bis zu vier Reiter. Mit data-mtabs-stack am Container liegen die
+// Tafeln übereinander und der Bereich behält bei jedem Reiter dieselbe Höhe (Paketstufen auf der Preisseite).
 interface Tab { label: string; color?: string; featured?: boolean }
 interface Props { name: string; label: string; tabs: Tab[]; initial?: number }
 const { name, label, tabs, initial = 0 } = Astro.props;
@@ -28,7 +29,7 @@ const { name, label, tabs, initial = 0 } = Astro.props;
     });
     tabs.addEventListener('change', () => {
       const current = tabs.closest('[data-mtabs]')?.querySelectorAll<HTMLElement>('[data-mtab]');
-      current?.forEach(panel => { if (panel.getClientRects().length) revealPanel(panel); });
+      current?.forEach(panel => { if (panel.getClientRects().length && getComputedStyle(panel).visibility !== 'hidden') revealPanel(panel); });
     });
     let y = 0;
     tabs.addEventListener('pointerdown', () => { y = scrollY; });

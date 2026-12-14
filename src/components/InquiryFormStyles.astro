@@ -179,6 +179,10 @@
   span ~ :global(:where(.inquiry) .ask .hint-info) { display: flex; align-items: flex-start; gap: var(--space-1-5); }
   span ~ :global(:where(.inquiry) .ask .hint-info > .ico) { flex: none; width: 1.2em; height: 1.2em; }
   span ~ :global(:where(.inquiry) .ask .hint-info:has(> [data-date-discount]:empty)) { display: none; }
+  /* Preis-Hinweiszeile auf dem Handy mit zwei Zeilen Platz: Extras nach Aufwand verlängern sie („… · * Express & Ausland
+     nach Aufwand“), bis 700 px bricht das in allen Sprachen auf eine zweite Zeile um. Ohne Reserve rutschte alles darunter,
+     auch der gerade angetippte Chip, um eine Zeile (Marc, Runde 4: Auswahl verschiebt die Seite). Gemessen: höchstens 2 Zeilen. */
+  @media (--mobile) { span ~ :global(:where(.inquiry) .ask [data-price-note]) { display: block; min-height: 2lh; } }
   span ~ :global(:where(.inquiry) .ask [data-date-discount] .deal) { display: inline-block; color: var(--text); font-weight: 500; } /* bricht als Ganzes um */
   span ~ :global(:where(.inquiry) .ask .opt-chip[hidden]) { display: none; }
   /* Runde 8 (Marc, 03.12.2026): Hinweis auf den Konfigurator für alle, die viel herumprobieren (unsure-hint.ts). Klein und

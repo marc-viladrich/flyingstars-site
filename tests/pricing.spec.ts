@@ -76,6 +76,23 @@ for (const width of [320,390]) test('Mobile Preiswahl ohne Überlauf bei '+width
   }
 });
 
+// Der Reiterbereich ist bei jeder Stufe gleich hoch (alle Karten in einer Rasterzelle). Die Stufe wechselt auch über das
+// Formular weiter unten; eine wechselnde Höhe verschob dort die Seite, in Safari ohne Scroll-Anchoring sichtbar (Runde 4).
+for (const loc of ['', '/en', '/nl']) test('Paketreiter gleich hoch bei jeder Stufe '+(loc || '/de'), async ({page}) => {
+  for (const width of [320,360,390,430,600,700]) {
+    await page.setViewportSize({width,height:800});
+    await page.goto(loc+pricing);
+    const heights = new Set<number>();
+    for (const i of [0,1,2,0]) {
+      await tiers(page).locator('.mtabs label').nth(i).click();
+      await expect(tiers(page).locator('[data-mtab]:visible')).toHaveCount(1);
+      await expect(tiers(page).locator(`[data-mtab="${i}"]`)).toBeVisible();
+      heights.add(Math.round((await tiers(page).boundingBox())!.height));
+    }
+    expect([...heights], `${width} px`).toHaveLength(1);
+  }
+});
+
 test('Preisversprechen: drei Zusagen symmetrisch unter der Überschrift', async ({ page, isMobile }) => {
   await page.goto(pricing);
   const box = page.locator('.promise-sec .promise');
@@ -214,7 +231,9 @@ test('Alte Auswahl aus localStorage wird verworfen, ein neuer Tab beginnt ohne E
   // im selben Tab bleibt eine neue Auswahl über Neuladen erhalten, ein neuer Tab beginnt leer
   await answerStep1Top(page, { date: 'open' });
   await page.locator('#inquiry-form [data-extras-add]').click();
-  await page.locator('#inquiry-form [name=extras][value=film]').check({ force: true });
+  // Über das Label, das auf das Ende der Aufklapp-Bewegung wartet (force traf in WebKit mitten in der Bewegung daneben)
+  await page.locator('#inquiry-form label:has([name=extras][value=film])').click();
+  await expect(page.locator('#inquiry-form [name=extras][value=film]')).toBeChecked();
   await page.reload();
   await expect(page.locator('#inquiry-form [name=extras][value=film]')).toBeChecked();
   const fresh = await context.newPage();

@@ -17,7 +17,7 @@ const { tiers } = PRICE_MODEL;
 
   <section id="pakete" aria-labelledby="pakete-h">
     <SectionHead kicker={t('preise.tiersKicker')} headline={t('preise.tiersHeadline')} text={t('preise.tiersText')} id="pakete-h" />
-    <div data-mtabs data-price-tiers>
+    <div data-mtabs data-mtabs-stack data-price-tiers>
       <MobileTabs name="pakete-tab" label={t('preise.tierTabs')} tabs={tiers.map((tier) => ({
         label: t(`preise.tier.${tier.id}.name`), color: `rgb(${tier.color.join(',')})`,
       }))} />

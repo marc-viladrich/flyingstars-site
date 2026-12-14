@@ -435,26 +435,9 @@ if (form) {
     syncDiscount(); syncPrice(); recheckStep1(form);
   });
   // Eine Auswahl im Formular verschiebt die Seite nicht (Marc, 14.12.2026: „why is choosing a pill scrolling my screen“).
-  // Ursache: die Wahl geht über den gemeinsamen Zustand an Elemente weiter oben (auf der Preisseite die Paketkarten, deren
-  // Höhe je Paket verschieden ist); Chromium gleicht das per Scroll-Anchoring aus, Safari kennt kein Scroll-Anchoring, dort
-  // rutschte alles unter den Karten um 30–60 px. Darum hält das Formular das angetippte Element selbst an seiner Stelle:
-  // Lage beim Klick merken, danach ~½ s lang jede Verschiebung per scrollBy ausgleichen (auch Übergänge der Karten).
-  // Wo der Browser selbst ankert, ist die Verschiebung schon 0. Nur Klicks (kein Tippen in Felder, kein Scrollen).
-  // Scrollt die Person selbst (Finger, Rad, Tasten), hört das Festhalten sofort auf.
-  let userScrolled = 0;
-  for (const type of ['touchmove', 'wheel', 'keydown']) window.addEventListener(type, () => { userScrolled = performance.now(); }, { passive: true });
-  form.addEventListener('click', (event) => {
-    const target = (event.target as Element).closest('label, summary, .fb-x');
-    if (!target || !form.contains(target) || target.closest('.cal')) return;
-    const start = performance.now(), top = target.getBoundingClientRect().top, until = start + 550;
-    const hold = () => {
-      if (!target.isConnected || userScrolled > start) return;
-      const shift = target.getBoundingClientRect().top - top;
-      if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' as ScrollBehavior });
-      if (performance.now() < until) requestAnimationFrame(hold);
-    };
-    setTimeout(hold, 0); // nach den change-Hörern desselben Klicks
-  }, true);
+  // Die Ursache lag oberhalb: die Stufe geht über den gemeinsamen Zustand an die Paketreiter der Preisseite, deren Karten
+  // je Stufe verschieden hoch waren; Safari kennt kein Scroll-Anchoring. Behoben an der Wurzel (data-mtabs-stack in
+  // PriceExamples.astro: alle Karten in einer Rasterzelle). Wächter: tests/formular-runde-6.spec.ts „Keine Auswahl …“.
   // Hinweis über einem gerade zugeschalteten Extra nach Aufwand oder Indoor (Marc, 12./14.12.2026): blendet direkt über dem Chip ein und
   // nach 3,8 s wieder aus, sofort bei Abwahl, Escape oder Klick daneben; solange gewählt auch bei Hover und Fokus.
   // Lage in Prozent des Extras-Felds, links und rechts ins Feld geklemmt (keine px-Werte, kein seitliches Scrollen).

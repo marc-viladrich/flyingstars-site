@@ -1018,7 +1018,13 @@ a.pack:hover, a.pack:focus-visible { border-color: color-mix(in srgb, var(--c) 7
   .mtabs label[style*="--c"] input:checked + span { color: var(--c); box-shadow: inset 0 -2px 0 var(--c); }
   .mtabs label.us:not([style*="--c"]) input:checked + span { box-shadow: inset 0 -2px 0 var(--logo-orchid); }
   .mtabs input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 0.125rem; }
-  [data-mtabs]:has(> .mtabs label:nth-child(1) input:checked) [data-mtab]:not([data-mtab="0"]), [data-mtabs]:has(> .mtabs label:nth-child(2) input:checked) [data-mtab]:not([data-mtab="1"]), [data-mtabs]:has(> .mtabs label:nth-child(3) input:checked) [data-mtab]:not([data-mtab="2"]), [data-mtabs]:has(> .mtabs label:nth-child(4) input:checked) [data-mtab]:not([data-mtab="3"]) { display: none; }
+  [data-mtabs]:not([data-mtabs-stack]):has(> .mtabs label:nth-child(1) input:checked) [data-mtab]:not([data-mtab="0"]), [data-mtabs]:not([data-mtabs-stack]):has(> .mtabs label:nth-child(2) input:checked) [data-mtab]:not([data-mtab="1"]), [data-mtabs]:not([data-mtabs-stack]):has(> .mtabs label:nth-child(3) input:checked) [data-mtab]:not([data-mtab="2"]), [data-mtabs]:not([data-mtabs-stack]):has(> .mtabs label:nth-child(4) input:checked) [data-mtab]:not([data-mtab="3"]) { display: none; }
+  /* Gestapelte Tafeln (data-mtabs-stack, Paketstufen auf der Preisseite): alle liegen in derselben Rasterzelle, der Bereich
+     ist so hoch wie die höchste Tafel, die übrigen sind unsichtbar (keine Klicks, kein Vorlesen, kein Fokus). Die Stufe
+     wechselt auch über das Formular weiter unten; eine wechselnde Kartenhöhe schob dort die Seite um 28–63 px, in Safari
+     ohne Scroll-Anchoring sichtbar als Sprung (Marc, Runde 4, 14.12.2026). Kürzere Karten zeigen Luft über dem Knopf. */
+  [data-mtabs-stack] .tiers-grid > [data-mtab] { grid-area: 1 / 1; }
+  [data-mtabs-stack]:has(> .mtabs label:nth-child(1) input:checked) [data-mtab]:not([data-mtab="0"]), [data-mtabs-stack]:has(> .mtabs label:nth-child(2) input:checked) [data-mtab]:not([data-mtab="1"]), [data-mtabs-stack]:has(> .mtabs label:nth-child(3) input:checked) [data-mtab]:not([data-mtab="2"]), [data-mtabs-stack]:has(> .mtabs label:nth-child(4) input:checked) [data-mtab]:not([data-mtab="3"]) { visibility: hidden; }
   /* Paketkarten: eine Karte, volle Breite */
   .tiers-grid { grid-template-columns: 1fr; }
 }
