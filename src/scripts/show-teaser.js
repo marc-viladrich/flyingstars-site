@@ -184,14 +184,24 @@ const loadLogo = once(() => import("./scenes/fs-logo.js"));
 const loadShowcaseLogos = once(async () => {
   const mod = await import("./logo-showcase.mjs");
   const all = await mod.loadShowcase();
-  return { byId: new Map(all.map((l) => [l.id, l])), decodeLogo: mod.decodeLogo };
+  return { byId: new Map(all.map((l) => [l.id, l])), decodeLogo: mod.decodeLogo, showcaseLogoMotion: mod.showcaseLogoMotion };
 });
 async function showcaseLogoBeat(logoId) {
-  const { byId, decodeLogo } = await loadShowcaseLogos();
+  const { byId, decodeLogo, showcaseLogoMotion } = await loadShowcaseLogos();
   const logo = byId.get(logoId);
   if (!logo) throw new Error(`Showreel: Logo ${logoId} nicht im Schaufenster`);
   const pts = decodeLogo(logo);
-  return { pts, hold: 2.6, run: true, frame: `sc-${logo.id}`, caption: message('logoShowcase.caption', { name: logo.label, n: logo.n }) };
+  // Runde 8 (Marc, 14.12.2026: „Der Puma von der PUMA-Show macht so einen Sprung … auch direkt im Konfigurator-Teaser“):
+  // PUMA springt über dieselbe Rig-Animation wie im Logo-Modus; alle übrigen Showcase-Logos bleiben statisch.
+  const motion = showcaseLogoMotion(logo.id, pts);
+  return {
+    pts,
+    hold: motion ? motion.hold : 2.6,
+    ...(motion ? { fitPts: motion.fitPts, live: motion.live } : {}),
+    run: true,
+    frame: `sc-${logo.id}`,
+    caption: message('logoShowcase.caption', { name: logo.label, n: logo.n }),
+  };
 }
 async function logoBeat(n) {
   const { logoPoints, logoPoints3d } = await loadLogo();

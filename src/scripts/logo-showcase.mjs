@@ -4,6 +4,7 @@
 // Datenformat: { version: 1, coords, logos: [{ id, label, category: 'real'|'city'|'brand', badge?, n, aspect, palette,
 // pts: [x·1000, y·1000, Farbindex, …] }] }, x nach rechts, y nach unten, zentriert, lange Seite = 2.
 // Reine Funktionen ohne DOM, damit Node sie prüfen kann (logo-showcase.test.mjs).
+export { pumaJump, showcaseLogoMotion, PUMA_JUMP_HOLD, PUMA_JUMP_PHASES } from './puma-jump.mjs';
 
 export const SHOWCASE_URL = '/media/logo-modus/showcase-logos.json';
 export const DRAFTS_URL = '/media/logo-modus/showcase-entwuerfe.json';

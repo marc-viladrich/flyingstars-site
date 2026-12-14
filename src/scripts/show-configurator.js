@@ -377,22 +377,29 @@ if (form) {
   function showcaseBeat(logo, k, total) {
     const lit = sc_decode(logo), r = stage.getBoundingClientRect(), pr = player.getBoundingClientRect();
     const coverTop = pr.height ? Math.max(0, pr.top - r.top) : null;
+    // Runde 8 (Marc, 14.12.2026): PUMA vollführt denselben geriggten Sprung wie im Teaser (puma-jump.mjs);
+    // Reserve-Drohnen bleiben dunkel, alle anderen Showcase-Logos unverändert statisch.
+    const motion = sc_motion ? sc_motion(logo.id, lit) : null;
     const reserve = Array.from({ length: Math.max(0, total - lit.length) }, (_, i) => { const q = lit[(i * 7) % lit.length]; return [q[0], q[1], -0.45 - 0.04 * (i % 3), 0, 0, 0]; });
     const n = lit.length;
     return {
-      pts: [...lit, ...reserve], caption: message('logoShowcase.caption', { name: logo.label, n: logo.n }), motif: logo.id, hold: SHOWCASE_HOLD,
+      pts: [...lit, ...reserve], caption: message('logoShowcase.caption', { name: logo.label, n: logo.n }), motif: logo.id,
+      hold: motion ? motion.hold : SHOWCASE_HOLD,
       segment: k, logo: true, showcase: logo, run: true, runLight: TEMPO.logoRun, drones: Math.max(n, 100),
-      live: (_, j, __, o) => { if (j >= n) o[3] = 0; },
-      ...logoFrame(lit, { W: r.width, H: r.height, coverTop }),
+      live: motion
+        ? (p, j, t, o) => { if (j >= n) { o[3] = 0; return; } motion.live(p, j, t, o); }
+        : (_, j, __, o) => { if (j >= n) o[3] = 0; },
+      ...logoFrame(motion ? motion.fitPts : lit, { W: r.width, H: r.height, coverTop }),
     };
   }
   const draftParam = (new URLSearchParams(location.search).get("entwurf") ?? "").trim().toLowerCase();
-  let sc_decode = null;
+  let sc_decode = null, sc_motion = null;
   let draftPendingJump = draftParam && draftParam !== "alle" && draftParam !== "all" && draftParam !== "1" ? draftParam : "";
   /** Logo-Modus: die Logos des gewählten Filters als eine Runde, die sich wiederholt. */
   async function showcaseShow() {
     const mod = await showcaseModule(), all = await mod.loadShowcase(undefined, draftParam);
     sc_decode = mod.decodeLogo;
+    sc_motion = mod.showcaseLogoMotion;
     scList = mod.filterShowcase(all, scFilter);
     drawShowcaseChips(scList, mod);
     if (!scList.length) return null;
