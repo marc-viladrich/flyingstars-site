@@ -17,7 +17,9 @@ const { variant = 'summary', headingId, level: C = 'h3', highlight, pointsOverri
 const packageId: ShowPackage = Astro.props.packageId ?? 'SPARK';
 const { t, locale } = forPath(Astro.url.pathname);
 const tier = tierOf(tierId), tierIndex = PRICE_MODEL.tiers.findIndex((x) => x.id === tierId);
-const topics = [['direction','pen-tool'],['production','music'],['review','messages-square']];
+// Leistungen je Stufe als kurze Liste mit Haken (Marc, 14.12.2026: lesbar statt Themenblöcke); die Feedbackschleifen
+// stehen nur in den Zahlen darüber, nicht doppelt in der Liste.
+const tierItems = variant === 'tier' ? [1, 2, 3, 4].map((i) => t(`preise.tier.${tierId}.${i}`)) : [];
 const tierName = t(`preise.tier.${tierId}.name`);
 const { PACKAGE_FEATURES, PACKAGE_POINTS, PACKAGE_DETAILS, dronesLine, showtimeLine, addOnLine } = getPackageDetails(locale);
 const { badge = PACKAGE_DETAILS[packageId].often, label = PACKAGE_DETAILS[packageId].label, sky } = Astro.props;
@@ -34,12 +36,7 @@ const key = packageId.toLowerCase();
         <div><b>{tier.surcharge ? `+${euro(tier.surcharge, locale)}` : euro(0, locale)}</b><span>{t(tier.surcharge ? 'preise.tier.surcharge' : 'preise.tier.included')}</span></div>
         <div><b>{tier.feedbackLoops}</b><span>{t('preise.tier.rounds')}</span></div>
       </div>
-      <dl class="tier-topics">
-        {topics.map(([topic, icon]) => <div>
-          <dt><Icon name={icon} size={19} />{t(`preise.tier.${topic}`)}</dt>
-          <dd>{t(`preise.tier.${tierId}.${topic}`)}</dd>
-        </div>)}
-      </dl>
+      <ul class="tier-benefits">{tierItems.map((item) => <li><Icon name="check" size={18} strokeWidth={2} />{item}</li>)}</ul>
       <div class="tier-actions"><a class:list={['btn', { primary: highlight }]} href={inquiryHref({stufe:tierId},locale,'/drohnenshow-preise/#anfrage')}>{t('preise.tier.enquire', { name: tierName })}</a></div>
     </article>
 ) : variant === 'summary' ? (
@@ -69,20 +66,21 @@ const key = packageId.toLowerCase();
 )}
 
 <style>
-  .tier-design .tag, .tier-design .tier-topics, .tier-design .btn { font-size: var(--text-base); }
+  .tier-design .tag, .tier-design .btn { font-size: var(--text-base); }
   .tier-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding-block: var(--space-4); border-block: 1px solid var(--line); }
   .tier-numbers div { display: grid; gap: var(--space-1-5); align-content: start; }
   .tier-numbers div + div { border-left: 1px solid var(--line); padding-left: var(--space-4); }
   .tier-numbers b { font: 500 clamp(1.375rem, 2.2vw, 2rem)/1.1 var(--display); letter-spacing: -.025em; white-space: nowrap; }
-  .tier-numbers div + div b, .tier-topics :global(.ico) { color: var(--dot); }
+  .tier-numbers div + div b { color: var(--dot); }
   .tier-numbers span { color: var(--muted); font-size: var(--text-base); overflow-wrap: anywhere; hyphens: auto; line-height: 1.35; }
-  .tier-topics { margin: 0; display: grid; gap: var(--space-5); }
-  .tier-topics dt { display: flex; align-items: center; gap: var(--space-2); color: var(--head); font-weight: 500; }
-  .tier-topics dd { margin: var(--space-1-5) 0 0; color: var(--muted); line-height: 1.5; }
+  /* Haken statt Punkt: überschreibt den Listenpunkt aus .tier li (global.css) nur in dieser Variante */
+  .tier-design .tier-benefits { align-content: start; gap: var(--space-2-5); font-size: var(--text-base); line-height: 1.45; color: var(--text); }
+  .tier-design .tier-benefits li { grid-template-columns: 1.125rem minmax(0, 1fr); gap: var(--space-2-5); align-items: start; }
+  .tier-design .tier-benefits li::before { content: none; }
+  .tier-design .tier-benefits :global(.ico) { color: var(--dot); margin-top: 0.1em; }
   @media (--grid-expanded) {
     @supports (grid-template-rows: subgrid) {
-      .tier-design { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 8; grid-template-rows: subgrid; }
-      .tier-design .tier-topics { grid-row: span 3; grid-template-rows: subgrid; gap: var(--space-4); }
+      .tier-design { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 6; grid-template-rows: subgrid; }
     }
   }
   @media (--compact) {

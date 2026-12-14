@@ -3504,21 +3504,6 @@
     "en": "{n} packages",
     "nl": "{n} pakketten"
   },
-  "preise.formula.upgrades.label": {
-    "de": "Upgrades",
-    "en": "Upgrades",
-    "nl": "Upgrades"
-  },
-  "preise.formula.upgrades.text": {
-    "de": "Ihr braucht eine Express-Planung, eine Show im Ausland oder Aufnahmen vom Flug?",
-    "en": "Need a fast turnaround, a show abroad or footage of the flight?",
-    "nl": "Snel een show nodig, een optreden in het buitenland of opnames van de vlucht?"
-  },
-  "preise.formula.upgrades.value": {
-    "de": "Individuell",
-    "en": "Tailored",
-    "nl": "Op maat"
-  },
   "preise.formulaHeadline": {
     "de": "Ein Basis-Paket, ein Preis je *Drohne* und eure Design-Stufe",
     "en": "A base package, a price per *drone* and your design level",
@@ -7279,66 +7264,6 @@
     "en": "Feedback rounds included",
     "nl": "Feedbackrondes inbegrepen"
   },
-  "preise.tier.direction": {
-    "de": "Gestaltung",
-    "en": "Design",
-    "nl": "Ontwerp"
-  },
-  "preise.tier.production": {
-    "de": "Umsetzung",
-    "en": "Production",
-    "nl": "Uitvoering"
-  },
-  "preise.tier.review": {
-    "de": "Abstimmung",
-    "en": "Review",
-    "nl": "Afstemming"
-  },
-  "preise.tier.freie-hand.direction": {
-    "de": "Ihr bringt eure Ideen und Motive ins Briefing ein. Wir entwerfen die Show.",
-    "en": "Bring your ideas and motifs to the briefing. We design the show.",
-    "nl": "Jullie delen je ideeën en motieven tijdens de briefing. Wij ontwerpen de show."
-  },
-  "preise.tier.freie-hand.production": {
-    "de": "Ihr bekommt die Motive in Reihenfolge als PDF. Eure Musik begleitet die Show ohne feste Taktsynchronisation.",
-    "en": "See the running order and motifs in a PDF. Your music accompanies the show without beat synchronisation.",
-    "nl": "Je krijgt de motieven in volgorde als pdf. Je muziek begeleidt de show zonder synchronisatie op de maat."
-  },
-  "preise.tier.freie-hand.review": {
-    "de": "Zuerst besprecht ihr Motive und Reihenfolge mit uns. Dann gebt ihr der fertigen Animation den Feinschliff.",
-    "en": "First, review the motifs and running order. Then fine-tune the finished animation.",
-    "nl": "Eerst bespreken we de motieven en volgorde. Daarna geven jullie feedback op de afgewerkte animatie."
-  },
-  "preise.tier.gemeinsam.direction": {
-    "de": "Im Kreativgespräch entwickeln wir mit euch das Storyboard für eure individuelle Show.",
-    "en": "We develop the storyboard for your bespoke show together in a creative call.",
-    "nl": "In een creatief gesprek werken we samen het storyboard voor jullie show op maat uit."
-  },
-  "preise.tier.gemeinsam.production": {
-    "de": "Wir stimmen den Flug auf eure Musik ab und helfen bei der Grundstücksfreigabe und komplexen Luftfahrtgenehmigungen.",
-    "en": "We synchronise the flight to your music and help with landowner consent and complex aviation permits.",
-    "nl": "We stemmen de vlucht af op jullie muziek en helpen met toestemming van de grondeigenaar en complexe luchtvaartvergunningen."
-  },
-  "preise.tier.gemeinsam.review": {
-    "de": "Ihr stimmt die einzelnen Motive und die Animation mit uns ab. Eine Runde ist der Musik gewidmet.",
-    "en": "Review the motifs and animation with us. One round is dedicated to music.",
-    "nl": "We stemmen de motieven en animatie met jullie af. Eén ronde is voor de muziek."
-  },
-  "preise.tier.detail.direction": {
-    "de": "Im Kreativ-Workshop planen wir Szene für Szene mit euch, von der Geschichte bis zur 3D-Animation.",
-    "en": "We plan your story and 3D animation scene by scene in a creative workshop.",
-    "nl": "In een creatieve workshop plannen we samen elke scène, van het verhaal tot de 3D-animatie."
-  },
-  "preise.tier.detail.production": {
-    "de": "Eine feste Ansprechperson begleitet euch. Auf Wunsch planen wir einen Vor-Ort-Termin und synchronisieren per Timecode.",
-    "en": "You have a dedicated contact. On request we arrange a site visit and synchronise using timecode.",
-    "nl": "Je krijgt een vast aanspreekpunt. Op verzoek plannen we een locatiebezoek en synchroniseren we met tijdcode."
-  },
-  "preise.tier.detail.review": {
-    "de": "Ihr seht eine erste Animation in Weiß. Mehrere Beteiligte können jede Szene einzeln freigeben.",
-    "en": "Review a first animation in white. Multiple stakeholders can approve each scene individually.",
-    "nl": "Jullie zien een eerste animatie in het wit. Meerdere betrokkenen kunnen elke scène afzonderlijk goedkeuren."
-  },
   "contactform.priceBadgeWeekday": {
     "de": "−{percent} Mo–Do",
     "en": "−{percent} Mon–Thu",
@@ -7368,5 +7293,80 @@
     "de": "{name} inklusive",
     "en": "{name} included",
     "nl": "{name} inbegrepen"
+  },
+  "preise.formula.extras.lead": {
+    "de": "Optionale Upgrades & Extras:",
+    "en": "Optional upgrades & extras:",
+    "nl": "Optionele upgrades & extra's:"
+  },
+  "preise.formula.extras.text": {
+    "de": "Foto- & Videomaterial, Express-Planung unter 14 Tagen, Indoor-Shows sowie Einsätze in der Schweiz oder weltweit bucht ihr separat dazu.",
+    "en": "Photo & video footage, express planning in under 14 days, indoor shows and shows in Switzerland or worldwide can be booked separately.",
+    "nl": "Foto- en videomateriaal, expressplanning binnen 14 dagen, indoorshows en shows in Zwitserland of wereldwijd boeken jullie apart bij."
+  },
+  "preise.formula.extras.cta": {
+    "de": "Alle Upgrades & Extras ansehen",
+    "en": "See all upgrades & extras",
+    "nl": "Alle upgrades & extra's bekijken"
+  },
+  "preise.tier.freie-hand.1": {
+    "de": "Briefing-Call, wir gestalten die Show",
+    "en": "Briefing call, we design the show",
+    "nl": "Briefingcall, wij ontwerpen de show"
+  },
+  "preise.tier.freie-hand.2": {
+    "de": "Eigene Ideen und Motive einbringen",
+    "en": "Bring your own ideas and motifs",
+    "nl": "Eigen ideeën en motieven inbrengen"
+  },
+  "preise.tier.freie-hand.3": {
+    "de": "Motive und Reihenfolge als PDF",
+    "en": "Motifs and running order as a PDF",
+    "nl": "Motieven en volgorde als pdf"
+  },
+  "preise.tier.freie-hand.4": {
+    "de": "Musik als Untermalung, nicht taktgenau",
+    "en": "Music as a backdrop, not synced to the beat",
+    "nl": "Muziek als achtergrond, niet op de maat"
+  },
+  "preise.tier.gemeinsam.1": {
+    "de": "Komplett individuelle Show",
+    "en": "Fully bespoke show",
+    "nl": "Volledig individuele show"
+  },
+  "preise.tier.gemeinsam.2": {
+    "de": "Storyboard im Kreativ-Call",
+    "en": "Storyboard developed in a creative call",
+    "nl": "Storyboard in een creatieve call"
+  },
+  "preise.tier.gemeinsam.3": {
+    "de": "Flug synchron zu eurer Musik",
+    "en": "Flight synchronised to your music",
+    "nl": "Vlucht synchroon op jullie muziek"
+  },
+  "preise.tier.gemeinsam.4": {
+    "de": "Hilfe bei Grundstücks- und Luftfahrtgenehmigungen",
+    "en": "Help with landowner and aviation permits",
+    "nl": "Hulp bij terrein- en luchtvaartvergunningen"
+  },
+  "preise.tier.detail.1": {
+    "de": "Kreativ-Workshop, Szene für Szene geplant",
+    "en": "Creative workshop, planned scene by scene",
+    "nl": "Creatieve workshop, scène voor scène gepland"
+  },
+  "preise.tier.detail.2": {
+    "de": "3D-Animation und Storytelling",
+    "en": "3D animation and storytelling",
+    "nl": "3D-animatie en storytelling"
+  },
+  "preise.tier.detail.3": {
+    "de": "Rohanimation in Weiß, Freigabe je Szene durch mehrere Beteiligte",
+    "en": "White draft animation, each scene approved by several stakeholders",
+    "nl": "Ruwe animatie in wit, elke scène goedgekeurd door meerdere betrokkenen"
+  },
+  "preise.tier.detail.4": {
+    "de": "Feste Ansprechperson, Vor-Ort-Termin und Timecode-Sync auf Wunsch",
+    "en": "Dedicated contact, site visit and timecode sync on request",
+    "nl": "Vast aanspreekpunt, locatiebezoek en tijdcodesync op verzoek"
   }
 }

@@ -19,7 +19,15 @@ test('Preisaufbau, drei Designpakete und nur ein Frühbuchungsrabatt', async ({p
   await expect(page.locator('h1')).toContainText(t('preise.heroKicker'));
   const facts = page.locator('[data-price-formula] .fact-value');
   await expect(facts).toHaveCount(4);
-  await expect(page.locator('[data-price-formula] a[href="#zusaetze"]')).toBeVisible();
+  const formula = page.locator('[data-price-formula]');
+  const icons = formula.locator('.cell svg.lucide[aria-hidden="true"]');
+  await expect(icons).toHaveCount(4);
+  expect(new Set(await icons.evaluateAll(nodes => nodes.map(node => node.innerHTML))).size).toBe(4);
+  await expect(formula.locator('.lucide-star')).toBeVisible();
+  const upgrades = formula.locator('a[href="#zusaetze"]');
+  await expect(upgrades).toBeVisible();
+  await expect(upgrades.locator('.lucide-arrow-right')).toBeVisible();
+  await expect(page.locator('#zusaetze')).toHaveCount(1);
   await expect(facts.nth(1)).toContainText('+79');
   await expect(facts.nth(2)).toContainText('3 Pakete');
   await expect(facts.first()).toHaveText(money(PRICE_MODEL.base.price,'de'));
@@ -29,9 +37,15 @@ test('Preisaufbau, drei Designpakete und nur ein Frühbuchungsrabatt', async ({p
     const card = await selectTier(page,i);
     await expect(card).toBeVisible();
     await expect(card).toContainText(t('preise.tier.'+tier.id+'.name'));
-    await expect(card.locator('.tier-topics dd')).toHaveCount(3);
-    await expect(card.locator('.tier-topics dd').first()).toHaveCSS('font-size','16px');
+    const benefits = card.locator('ul > li');
+    await expect(benefits).toHaveCount(4);
+    for (const benefit of await benefits.all()) {
+      await expect(benefit.locator('svg.lucide-check[aria-hidden="true"]')).toHaveCount(1);
+      await expect(benefit).toHaveCSS('font-size','16px');
+      expect(await benefit.evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
+    }
     await expect(card.locator('.tier-numbers b').last()).toHaveText(tier.feedbackLoops);
+    await expect(card.locator('canvas[data-orb]')).toHaveAttribute('data-orb',tier.orb);
     await expect(card.locator('.tier-actions a')).toHaveAttribute('href',new RegExp('stufe='+tier.id));
   }
 });
