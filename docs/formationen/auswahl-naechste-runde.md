@@ -25,7 +25,7 @@ Fledermäuse, Golfer und Bagger sind bei 100 bis 190 Drohnen weiterhin die 2D-Ze
 
 Für Satellit, Countdown, Weinglas, Theatermasken, Porträts, AHK-Handschlag, Kuh und UFO, Kleeblatt und Uhr wurden die Änderungen aus dem Vergleich zurückgenommen. Die 2D-Zeichnung „Kuh und UFO“ steht jetzt bei 150 zur Verfügung. Ihre 153 Katalogpunkte hätten die Freigabe auf 200 verschoben, jenseits der letzten 2D-Stufe bei 190. Beim Lichterbaum gab es keine Änderung.
 
-Die Tests für [Stufen und Bewegungen](../../src/scripts/scenes/catalog-aktion.test.mjs), [Punktbudgets und Gelenke](../../src/scripts/scenes/detail-motion.test.mjs) und [Konturen](../../src/scripts/scenes/contour-readability.test.mjs) laufen mit `node --test --test-concurrency=1 src/scripts/scenes/{catalog-aktion,detail-motion,contour-readability}.test.mjs`. Der ältere separate Test in `scripts/eislaeufer.test.mjs` erwartet noch den Einstieg bei 400.
+Die Tests für [Stufen und Bewegungen](../../src/scripts/scenes/catalog-aktion.test.mjs), [Punktbudgets und Gelenke](../../src/scripts/scenes/detail-motion.test.mjs) und [Konturen](../../src/scripts/scenes/contour-readability.test.mjs) laufen mit `node --test --test-concurrency=1 src/scripts/scenes/{catalog-aktion,detail-motion,contour-readability}.test.mjs`. Der [Eisläufer-Test](../../scripts/eislaeufer.test.mjs) prüft beide Einstiegsstufen, Abstände und Bewegungen. Das nach hinten gestreckte Spielbein hebt den hinteren Saum mit an. Dadurch geraten die Punkte am rechten Oberschenkel und am Kleid beim Gleiten nicht mehr zu dicht zusammen.
 
 ## Hochzeitsmotive und PUMA
 

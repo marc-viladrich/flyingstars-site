@@ -145,9 +145,12 @@ function skirtParams(m, lv) {
   return out;
 }
 /** Kleidpunkt im Figurrahmen: Taille bei y = −0,02, Saum bei −0,26; fl 0 … 1 hebt und weitet den Saum (Drehung), tw Nachlauf. */
-const skirtAt = ([th0, v], fl, tw, wave) => {
+const skirtAt = ([th0, v], fl, tw, wave, hipR) => {
   const th = th0 + tw * v, R = 0.105 + (0.13 + 0.2 * fl) * v ** 0.8, y = -0.02 - (0.33 - 0.2 * fl) * v + 0.015 * Math.sin(5 * th0 - wave) * v;
-  return [R * Math.cos(th), y, R * Math.sin(th)];
+  // Das nach hinten gestreckte Spielbein trägt den hinteren Saum mit.
+  // An der Taille und bei aufgefächertem Rock verschwindet dieser Zug.
+  const lift = -Math.sin(hipR) * v * (1 - fl) * smooth(-Math.cos(th));
+  return [R * Math.cos(th) - 0.12 * lift, y + 0.09 * lift, R * Math.sin(th)];
 };
 
 const cache = new Map();
@@ -201,7 +204,7 @@ function spinOf(t0, t1, turns, ramp = 2.2) {
 function pairPoint(P, j, psi, fl, tw, wave, cx, cz, o, poses = POSES) {
   if (j < P.m) { const p = P.he.pts[j]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; place(o, poses.paarM, P.he.tags[j], -SEP, 0, 0, 0, wave/2); }
   else if (j < P.m + P.fb) { const k = j - P.m, p = P.she.pts[k]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; place(o, poses.paarF, P.she.tags[k], SEP, 0, Math.PI); }
-  else { const q = skirtAt(P.skirt[j - P.m - P.fb], fl, tw, wave); o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; yaw(o, Math.PI); o[0] += SEP; }
+  else { const q = skirtAt(P.skirt[j - P.m - P.fb], fl, tw, wave, poses.paarF.hipR); o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; yaw(o, Math.PI); o[0] += SEP; }
   yaw(o, psi); o[0] += cx; o[2] += cz;
   return o;
 }
@@ -294,7 +297,7 @@ function skatersStory(n, caption, { detailDrones = n } = {}) {
     if (j < np) {
       if (j < P.m) { const p = P.he.pts[j]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; place(o, S.he.A, P.he.tags[j], 0, 0, S.he.a, 0, T); o[0] += S.he.x; o[2] += S.he.z; }
       else if (j < P.m + P.fb) { const k = j - P.m, p = P.she.pts[k]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; place(o, S.she.A, P.she.tags[k], 0, 0, S.she.a); o[0] += S.she.x; o[2] += S.she.z; }
-      else { const q = skirtAt(P.skirt[j - P.m - P.fb], S.fl, -0.5 * S.fl, 2 * T); o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; yaw(o, S.she.a); o[0] += S.she.x; o[2] += S.she.z; }
+      else { const q = skirtAt(P.skirt[j - P.m - P.fb], S.fl, -0.5 * S.fl, 2 * T, S.she.A.hipR); o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; yaw(o, S.she.a); o[0] += S.she.x; o[2] += S.she.z; }
       if (S.psi) yaw(o, S.psi, mid[0], mid[1]); // die Pirouette dreht beide um die Mitte (vorher 0)
     } else { const q = trail[j - np]; o[0] = q.x; o[1] = ICE_Y - 0.07; o[2] = q.z; }
     pitch(o, S.tilt, -0.3, 0);
