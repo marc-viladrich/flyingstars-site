@@ -113,9 +113,9 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
     o[4] = (tmp[3] / m) * 255; o[5] = (tmp[4] / m) * 255; o[6] = (tmp[5] / m) * 255;
     let L = (m / 255) * tmp[6];
     if (sweep) {
-      // schräger Lichtlauf alle 3,2 s, dazwischen ruht das Bild etwas gedämpft
-      const ph = ((t % 3.2) / 3.2) * 3.4 - 1.7, d = (o[0] * 0.8 + o[1] * 0.6) - ph;
-      L = Math.min(1, L * (0.82 + 0.45 * Math.exp(-((d / 0.22) ** 2))));
+      // Ein Lichtstreifen im ersten Teil. Danach bleibt das LED-Bild unverändert.
+      const ph = ((t - 0.5) / 2.8) * 3.4 - 1.7, d = (o[0] * 0.8 + o[1] * 0.6) - ph;
+      if (t >= 0.5 && t <= 3.3) L = Math.min(1, L * (1 + 0.18 * Math.exp(-((d / 0.22) ** 2))));
     }
     o[3] = unlift(Math.min(1, L * brightness));
     placeAt(o, sourceTime, t);
