@@ -2,6 +2,19 @@
 
 Stand 14. Dezember 2026. Nur die beiden Teaser über den Fallstudien Bokkenrijders und ExtraSchicht Duisburg haben eine Schnittliste. Die scrollgesteuerten Geschichten und die weiteren Fallstudien behalten ihre bisherige Kamera und Uhr.
 
+## Zwölf Highlight-Reels zur Freigabe
+
+Die [Auswahl](../../tools/showfolge-takt/reels/auswahl.mjs) umfasst alle zwölf Fallstudien mit einer eigenen Showfolge. In der lokalen Abnahme wechselt „Langer Schnitt“ zur bisherigen beschleunigten Showfolge. Das ist die für den Artikel vorgesehene Fassung mit allen Motivkarten. Die Website behält bis zur Freigabe die bisherigen Hero-Einstellungen. Auch der Parameter für die beiden älteren Piloten bleibt unverändert.
+
+Der neue Schnitt verwendet bei jedem Wechsel [eine diagonale Lichtwelle](../../tools/showfolge-takt/reels/licht.mjs). Jede Drohne dimmt über 95 Millisekunden. Der Start versetzt sich über das Bild um bis zu 90 Millisekunden. Beide Wellen schließen am Schnitt ohne zusätzliche Pause aneinander an. In Duisburg fällt der flackernde Innenhafen nur im kurzen Schnitt weg. Das Field Goal kommt aus dem zweiten Teil der letzten NFL-Szene. Die Karte behält den Titel der ursprünglichen Szene.
+
+Die [Vorschau](../../tools/showfolge-takt/reels/bauen.mjs) nutzt die bestehenden FSB-v2-Spuren aus dem [Packer](../../scripts/showdaten-pack-v2.py). Sie prüft beim Erzeugen die Brotli-Dateien gegen die FSB-Dateien. Die neuen Schnittlisten benötigen keine weitere verlustbehaftete Kodierung. Für die Offline-Datei werden die geprüften Daten mit gzip verpackt, da lokal die HTTP-Dekompression entfällt. Beim Einbau in die Website bleiben Worker, bedarfsweises Nachladen und Brotli-Auslieferung erhalten.
+
+```sh
+taskpolicy -b node tools/showfolge-takt/reels/bauen.mjs ../FlyingStars-Reels.html
+FLYINGSTARS_UNIT_CONCURRENCY=1 taskpolicy -b node --test --test-concurrency=1 tools/showfolge-takt/reels/reels.test.mjs
+```
+
 ## Einstellungen prüfen
 
 In der jeweiligen `showfolge.json` gruppiert `teaser.frames` zusammengehörende Szenen in einem gemeinsamen Rahmen. Wo die Show ohne Schnitt weiterläuft, wechselt die Kamera während der letzten Wolke. Wo das Original eine Lücke hat, endet die Kamerafahrt mit der Überblendung. Das verhindert, dass die Kamera dem bereits lesbaren Motiv weiter nachfährt.
@@ -10,7 +23,7 @@ Ein Eintrag unter `teaser.cuts` beschreibt einen zusammenhängenden Abschnitt al
 
 Beim Herz der Bokkenrijders zählte der Automat vier Farbphasen als vier Motive. Der neue Schnitt zeigt den Puls in einer Bewegung. Der Wasserball in Duisburg hielt beim Aufbau und zweimal im Farbwechsel. Er wird jetzt einmal fertig gezeigt. Die Lichtuhr des Innenhafens bleibt aktiv. Bei 60 Bildern pro Sekunde ergeben sich zwischen zwei ersten Standbildern etwa 38,8 Sekunden für Bokkenrijders und 45,4 Sekunden für Duisburg. Der erste Durchgang hat zusätzlich den kurzen Vorlauf.
 
-## Variante zum Vergleichen
+## Bisherige Variante der beiden Piloten
 
 Mit `?schnitt=reel` spielt der Hero von Bokkenrijders 13,0 Sekunden und der von ExtraSchicht 15,1 Sekunden. Die Szenenkarten, Pause und Geschwindigkeitswahl bleiben nutzbar. Ohne den Parameter bleibt der längere Schnitt aktiv. Die Reihenfolge folgt den Karten. `teaser.reel` enthält pro Einstellung die Clip-ID, Anfang und Ende im Clip, Dauer im Reel und optional einen Tempobogen. Positive Werte geben dem Schlussbild mehr Zeit. Direkte Bildschnitte überspringen die Wolken. Der Ausschnitt bleibt während jeder Einstellung fest.
 
