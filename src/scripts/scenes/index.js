@@ -85,13 +85,16 @@ export const SCENE_MAX = new Map(CAP_GROUPS.flatMap(([cap, names]) => names.spli
  * - run wird vor dem Auffüllen bestimmt, damit dunkle Reserve-Drohnen den Lichtlauf von Linien nicht abschalten
  * - beat.drones = k hält die Lichtpunktgröße auf der leuchtenden Zahl (kein Verkleinern bei 1.500 Drohnen)
  */
-function padReserve(beat, n) {
+function padReserve(beat, n, previous) {
   const k = beat.pts?.length ?? 0;
   if (!k || k >= n) return beat;
   if (beat.original || (beat.offstageDrones ?? 0) > 0) return { ...beat, offstageDrones: n - k };
   const run = beat.run !== undefined ? beat.run : (lightRunCandidate(beat) ?? isLineFormation(beat.pts));
   const fitPts = beat.fitPts ?? beat.pts.map((p) => p.slice(0, 3));
-  const rest = reserve(n - k, beat.pts);
+  // Auch dunkle Drohnen zählen beim Positionsvergleich der Engine. Sie bleiben
+  // über nahtlose Schnitte stehen, damit keine zusätzliche Flugpause entsteht.
+  const reuse = beat.seamless && previous?.drones === k && previous.pts.length === n && previous.frame === beat.frame;
+  const rest = reuse ? previous.pts.slice(k) : reserve(n - k, beat.pts);
   const origLive = beat.live;
   const live = origLive
     ? (b, j, t, o) => { if (j >= k) { o[3] = 0; return; } origLive(b, j, t, o); }
@@ -151,7 +154,9 @@ export async function prepareScene(version, n) {
     const scene = await builder(buildN, caption, name === "maskStory" && slice ? { ...version, omitDevil: true } : version, compute);
     const rawBeats = slice ? scene.beats.slice(slice[0], slice[1]) : scene.beats;
     if (slice?.[2]) rawBeats[0] = { ...rawBeats[0], caption: slice[2]() }; // Bildunterschrift in der Seitensprache (23.11.: war fest Deutsch)
-    const beats = buildN < n ? rawBeats.map((b) => padReserve(b, n)) : rawBeats;
+    if (buildN === n) return { ...scene, beats: rawBeats };
+    const beats = [];
+    for (const b of rawBeats) beats.push(padReserve(b, n, beats.at(-1)));
     return { ...scene, beats };
   };
 }

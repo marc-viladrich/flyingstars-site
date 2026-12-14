@@ -275,6 +275,49 @@ function butterfly3d(n, caption) {
   } }, 5.6)] };
 }
 
+// The side view needs open space for the feeding butterfly. Trace just
+// the visible petals of the cup. Each opens around its own basal hinge.
+function feedingLotus(n) {
+  const [outside,inside,lip,core]=share(n,[0.34,0.32,0.23,0.11]);
+  const pts=[], colours=[], bud=[];
+  const base=0.29;
+  let perch, feet;
+  for (const side of [-1,1]) {
+    const petal = (count,colour,angle,landing,...p) => {
+      const curve=[...arc3(...p.slice(0,4)),...arc3(...p.slice(3)).slice(1)];
+      if (side<0 && landing) {
+        const mid=(curve.length-1)/2;
+        const onPetal = i => [base-curve[i][0],curve[i][1],curve[i][2]];
+        perch=onPetal(mid);
+        feet=[onPetal(mid-1),onPetal(mid+2)];
+      }
+      for (const [x,y,z] of sample3d([{pts:curve}],side<0 ? Math.floor(count/2) : Math.ceil(count/2))) {
+        const q=[base+side*x,y,z];
+        pts.push(q); colours.push(colour);
+        const closed=q.slice();
+        roll(closed,side*angle,base+side*0.1,-0.83);
+        bud.push(closed);
+      }
+    };
+    petal(outside,VIOLET,0.85,false,
+      [0.07,-0.87,0.06],[0.61,-0.94,0.1],[0.71,-0.6,0.06],[1,-0.48,-0.05],
+      [0.82,-0.42,-0.13],[0.56,-0.4,-0.15],[0.39,-0.53,-0.1]);
+    petal(inside,PINK,0.48,true,
+      [0.23,-0.71,0.06],[0.49,-0.59,0.08],[0.47,-0.4,0.16],[0.48,-0.17,0.22],
+      [0.32,-0.31,0.17],[0.22,-0.33,0.06],[0.16,-0.5,-0.07]);
+    petal(lip,mix(PINK,VIOLET,0.36),0.17,false,
+      [0,-0.83,0.25],[0.13,-0.83,0.36],[0.25,-0.73,0.42],[0.26,-0.53,0.48],
+      [0.16,-0.57,0.46],[0.09,-0.51,0.44],[0,-0.47,0.42]);
+  }
+  for(let i=0;i<core;i++) {
+    const a=TAU*i/core;
+    const p=[base-0.155*Math.cos(a),-0.36+0.052*Math.sin(a),0.16-0.1*Math.sin(a)];
+    pts.push(p); colours.push(GOLD);
+    bud.push([base+(p[0]-base)*0.55,p[1]-0.29,p[2]]);
+  }
+  return {pts,bud,colours,perch,feet,nectar:pts[n-core]};
+}
+
 /**
  * One continuous flight. The landing gear and proboscis share the flower's
  * coordinates. As the insect lifts, the petals curl around it in two rings.
@@ -282,18 +325,13 @@ function butterfly3d(n, caption) {
  */
 function butterflyStory(n) {
   const B = Math.round(n * 0.57), legs = 6, straw = 6, local = flyingButterfly(B - legs - straw);
-  const slots = lotusSlots(n - B), land = 4.3, lift = land + 3.2;
-  const flower = (slot, open) => {
-    const p = lotusLocal(slot, open, 0.34);
-    if (slot[0] < 0) p[1] += 0.45 * open; // raised golden seed head
-    return seat(p, 0.29, -0.83);
-  };
-  const petals = slots.map(sl => flower(sl,1));
-  const perch = flower([0,1,0.5],1);
-  const feet = [0.47,0.53].map(u => flower([0,1,u],1));
-  const nectar = petals.filter((_,i)=>slots[i][0]<0).sort((a,b)=>a[0]-b[0])[0];
-  const rest = [perch[0]-0.03,perch[1]+0.16,perch[2]+0.02];
-  const heart = heartLines(slots.length,2).map(([x,y,z])=>[1.16*x,1.14*y-0.01,0.6*z-0.29]);
+  const land = 4.3, lift = land + 3.2;
+  const {pts:petals,bud,colours,perch,feet,nectar} = feedingLotus(n - B);
+  const rest = [perch[0]-0.01,perch[1]+0.16,perch[2]+0.02];
+  const heart = heartLines(petals.length,2).map(([x,y,z])=>{
+    const s=z>0 ? 1.53 : 1.16;
+    return [s*x,s*y-0.01,0.6*z-0.29];
+  });
   // Pair the two silhouettes in angular order from the lower cusp. The
   // left and right sides unfurl away from the head, clear of the wings.
   const radial = (pts,cx,cy) => pts.map(([x,y],i)=>({i,a:Math.atan2(x-cx,y-cy)})).sort((a,b)=>a.a-b.a);
@@ -321,14 +359,14 @@ function butterflyStory(n) {
     const wave=TAU*(t/1.82+0.04*Math.sin(1.7*t));
     const flying=1-phase(t,2.8,1.5)+phase(age,0,1.25);
     at[1]+=0.026*flying*Math.sin(wave-1.15)-0.02*drink;
-    const bank=-1.24+0.99*air+0.18*Math.sin(Math.PI*u);
+    const bank=-1.49+1.24*air+0.18*Math.sin(Math.PI*u);
     const tilt=-0.38-0.23*Math.sin(Math.PI*u)+0.23*turn;
     const heading=-1.79+0.89*(1-flare)-0.1*drink+1.79*turn;
     const angle = lag => {
       const ph=wave-lag*3.55;
       const stroke=(0.38-0.14*rise)*Math.sin(ph-0.15*Math.sin(ph));
-      const settle=0.96-0.44*phase(t-lag,land,1.42)*(1-phase(t-lag,land+1.48,1.48));
-      return lerp(settle,0.51-0.2*rise+stroke,flying);
+      const settle=1.24-0.42*phase(t-lag,land,1.42)*(1-phase(t-lag,land+1.48,1.48));
+      return lerp(settle,0.59-0.28*rise+stroke,flying);
     };
     const project = p => {
       const q=flutter(p,angle,0.61,bank,tilt,at);
@@ -364,7 +402,7 @@ function butterflyStory(n) {
       o[3]=k<legs ? f.deployed : f.drink;
     } else {
       const i=j-B, dest=targets[i], z=dest[2];
-      const start=f.open===1 ? petals[i] : flower(slots[i],f.open);
+      const start=f.open===1 ? petals[i] : petals[i].map((x,k)=>lerp(bud[i][k],x,f.open));
       const age=t-lift, h=(dest[1]+1)/2;
       const v=phase(age,0.25+0.72*h,2.2+1.1*h);
       const arc=4*v*(1-v);
@@ -372,8 +410,8 @@ function butterflyStory(n) {
          lerp(start[1],dest[1],v),lerp(start[2],z,v)-0.28*arc];
       const signal=0.55*Math.exp(-((t-land-1.6)**2)/0.38);
       const pulse=0.38*Math.exp(-((age-2.6-1.8*h)**2)/0.22);
-      o[3]=lerp(petalLight(slots[i],t)+(slots[i][0]<0 ? signal : 0),z<-0.2 ? 1.1 : 0.86,v)+pulse;
-      const colour=mix(lotusColour(slots[i]),z<-0.2 ? PINK : VIOLET,v);
+      o[3]=lerp(1+(colours[i]===GOLD ? signal : 0.21*Math.sin(t+start[0]*2)),z<-0.2 ? 1.1 : 0.86,v)+pulse;
+      const colour=mix(colours[i],z<-0.2 ? PINK : VIOLET,v);
       o[4]=colour[0]; o[5]=colour[1]; o[6]=colour[2];
     }
     o[0]=p[0]; o[1]=p[1]; o[2]=p[2];
@@ -382,7 +420,7 @@ function butterflyStory(n) {
     part('fly',local.map(p=>[0,0,0,...wingColour(p)])),
     part('feet',paint(Array(legs).fill([0,0,0]),WARM)),
     part('nectar',paint(Array(straw).fill([0,0,0]),GOLD)),
-    part('bloom',slots.map(sl=>[0,0,0,...lotusColour(sl)])),
+    part('bloom',colours.map(c=>[0,0,0,...c])),
   ];
   const shot = (start,hold,caption) => posedBeat(act(parts,{
     caption:message(caption), seamless:start>0, run:false,
