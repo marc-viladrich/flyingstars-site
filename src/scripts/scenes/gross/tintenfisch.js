@@ -28,7 +28,7 @@ import { t as message } from '../../../i18n/ui.mjs';
 //   octopusStory (3D+, ab 400): zusammengerollt → die Arme öffnen sich nacheinander → sie rollen sich nacheinander
 //     ein → Rückstoß in zwei Stößen nach oben. In beiden Fassungen rollt sich eine blaue Tintenfahne nach unten aus.
 // Steht im Stadtfest direkt hinter dem Delfin (Meer), auf der Startseite in der Himmel-Folge. Wächter:
-// scripts/tintenfisch.test.mjs.
+// scripts/tintenfisch.test.mjs und src/scripts/scenes/octopus-rig.test.mjs.
 import { TAU, mix, smooth, yaw, pitch, part, act } from '../../show-motion.js';
 
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -125,7 +125,11 @@ const ARMS = [
   const base = [0.115 * Math.cos(a), -0.075 + 0.055 * Math.sin(a), 0.07 * Math.sign(arm.dz)];
   // Rückstoß: die Arme legen sich nach unten zusammen (Abgangsrichtung → fast senkrecht)
   const tgt = (-90 - arm.a) * 0.76 * DEG;
-  return { ...arm, d0, n0, b0: cross(d0, n0), base, tgt, near: arm.dz > 0 };
+  // Die langen äußeren Arme haben mehr Nachlauf. Beim Auffächern löst
+  // sich die Vorderseite jedes Paars zuerst.
+  const trail = 0.39 + 0.81 * (arm.L - 1);
+  const delay = 0.09 * Math.abs(3.5 - arm.ord) + (arm.dz < 0 ? 0.16 : 0) + 0.05 * arm.sg;
+  return { ...arm, d0, n0, b0: cross(d0, n0), base, tgt, near: arm.dz > 0, trail, delay };
 });
 const NJ = 30; // Gelenke je Arm
 const CURL_P = 2.3, CURL_TURN = 1.8 * Math.PI;
@@ -134,9 +138,13 @@ const ORAL_END = 0.78; // bis hier zwei Kanten, danach läuft die Röhre in eine
 const edgeFade = (u) => 1 - smooth((u - ORAL_END + 0.02) / 0.16);
 const SUCKER_END = 0.5;
 
-/** Gelenkkette eines Arms zum Zustand st (curl, bend, head, wave, ph): Lage und Rahmen (T, N, B) jedes Knochens. */
+/** Gelenkkette eines Arms zum Zustand st: Lage und Rahmen (T, N, B) jedes Knochens. */
 function armChain(arm, st, out) {
   const { L } = arm, ds = L / NJ, C = (CURL_TURN * (CURL_P + 1)) / L;
+  // Ansatz und Spitze folgen derselben Bewegung zu unterschiedlichen Zeiten.
+  // Nur die Differenz der Tangenten geht ins nächste Gelenk ein, damit sich
+  // die Welle entlang der Kette fortsetzt, ohne den ganzen Arm zu drehen.
+  let previousTurn = 0, previousDepth = 0;
   // Abgangsrichtung um die Normale der Armebene gedreht (head)
   const ch = Math.cos(st.head), sh = Math.sin(st.head);
   let T = [arm.d0[0] * ch + arm.n0[0] * sh, arm.d0[1] * ch + arm.n0[1] * sh, arm.d0[2] * ch + arm.n0[2] * sh];
@@ -145,10 +153,14 @@ function armChain(arm, st, out) {
   let P = arm.base.slice();
   for (let i = 0; i <= NJ; i++) {
     const u = Math.min(1, (i + 0.5) / NJ);
-    // Gelenkwinkel: Grundbiegung + Einrollen (wächst zur Spitze) + Welle vom Ansatz zur Spitze
-    const kap = arm.k0 * st.bend * (1 - u) ** 1.2 + st.curl * C * u ** CURL_P + st.wave * (0.5 + 1.7 * u) * Math.sin(st.ph - TAU * 0.85 * u);
-    const tau = st.wave * 1.2 * u * Math.cos(st.ph - TAU * 0.7 * u + 0.6);
-    const th = kap * ds, be = tau * ds;
+    const phase = st.ph - 7.6 * u;
+    const turn = st.drag * smooth(u) + st.wave * u * (
+      Math.sin(phase) + 0.36 * Math.sin(st.swell - 4.2 * u));
+    const depth = st.wave * u * 0.59 * Math.cos(phase + 0.5 * arm.ph);
+    const kap = arm.k0 * st.bend * (1 - u) ** 1.2 + st.curl * C * u ** CURL_P;
+    const th = kap * ds + turn - previousTurn, be = depth - previousDepth;
+    previousTurn = turn;
+    previousDepth = depth;
     const c1 = Math.cos(th), s1 = Math.sin(th);
     const T1 = [T[0] * c1 + N[0] * s1, T[1] * c1 + N[1] * s1, T[2] * c1 + N[2] * s1];
     N = [N[0] * c1 - T[0] * s1, N[1] * c1 - T[1] * s1, N[2] * c1 - T[2] * s1];
@@ -182,7 +194,7 @@ function onArm(arm, ch, s, cn, cb, o) {
 }
 
 /** Ruhepose zum Binden und Zuschneiden. */
-const REST = { curl: 0.5, bend: 1, head: 0, wave: 0, ph: 0 };
+const REST = { curl: 0.5, bend: 1, head: 0, wave: 0, ph: 0, swell: 0, drag: 0 };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Konturbahnen über Mantel und Kopf (einmal gebaut)
@@ -382,15 +394,28 @@ function lightOf(model, j, T, o, story = false) {
 const SWIM = 7;
 /** Zusammenziehen 0 → 1 in 30 % des Zyklus, Auffächern 1 → 0 im Rest (rein periodisch). */
 const swimPulse = (T) => { const q = (((T + 1.2) / SWIM) % 1 + 1) % 1; return q < 0.3 ? smooth(q / 0.3) : 1 - smooth((q - 0.3) / 0.7); };
+// Große, langsame Biegung und kleinere wandernde Gegenwelle. Die
+// Längen der Kettenglieder ändern sich dabei nie. Alle Frequenzen der
+// Armbewegung schließen nach 14 s nahtlos an den Anfang an.
+function ripple(arm, T, head, delayed, curl, bend, wave) {
+  const phase = arm.ph + (arm.sg < 0 ? 1.13 : 0);
+  const ph = T * TAU / 3.5 + phase;
+  const swell = T * TAU / 7 + 1.4 * phase;
+  return {
+    curl: curl + wave * (0.25 * Math.sin(swell) + 0.075 * Math.cos(ph - 1.6)),
+    head: head + wave * 0.17 * Math.sin(swell + 0.3),
+    drag: delayed - head, wave, ph, swell, bend,
+  };
+}
 const state3d = (T) => {
-  // The mantle drives the jet. The arm bases gather after the squeeze,
-  // then the tips curl into the water as the mantle refills.
   const c = swimPulse(T), drift = swimPulse(T - 0.87);
   return {
-    arms: ARMS.map((arm) => ({
-      curl: 0.5 + 0.28 * Math.sin((T * TAU) / SWIM + arm.ord * 0.78) - 0.25 * swimPulse(T - 0.7 - 0.045 * arm.ord),
-      bend: 1 - 0.35 * drift, head: arm.tgt * 0.34 * swimPulse(T - 0.32), wave: 0.25 - 0.13 * c, ph: (T * TAU) / 3.5 + arm.ph,
-    })),
+    arms: ARMS.map(arm => {
+      const t = T - arm.delay;
+      const head = time => arm.tgt * 0.42 * swimPulse(time);
+      const curl = 0.52 + 0.22 * Math.sin((t * TAU) / SWIM + arm.ord * 0.78) - 0.29 * swimPulse(t - arm.trail);
+      return ripple(arm, T, head(t), head(t - arm.trail), curl, 1 - 0.35 * drift, 0.56 - 0.23 * c);
+    }),
     dx: 0.075 * Math.sin(T * TAU / 14), dy: 0.56 * drift - 0.28, squeeze: 1.03 - 0.15 * c, yaw: 0.32 * Math.sin((T * TAU) / 14),
   };
 };
@@ -400,37 +425,44 @@ const state3d = (T) => {
 // ---------------------------------------------------------------------------------------------------------------------
 const ACT = [0, 2.5, 8, 13.5, 22.5];
 const HIDE = { curl: 1.35, bend: 0.25, dy: -0.34, squeeze: 0.94 };
-const OPEN0 = 2.6, OPEN_DUR = 2.0, OPEN_STEP = 0.42;
-const CURL0 = 8.3, CURL_DUR = 2.0, CURL_STEP = 0.33;
+const OPEN0 = 2.6, OPEN_DUR = 2.28, OPEN_STEP = 0.42;
+const CURL0 = 8.3, CURL_DUR = 2.25, CURL_STEP = 0.33;
 // Rückstoß wie beim echten Kraken: Stoß (der Mantel presst das Wasser aus, die Arme ziehen sich nach unten zusammen und
 // strecken sich, der Körper schießt hoch), dann fächern die Arme auf und der Mantel füllt sich; zweimal. Erst Stoß, dann
 // Auffächern: umgekehrt wäre das Auffächern ein Ausholen vor dem Stoß (Finten-Wächter)
 // Der Körper schießt hoch, wenn die Arme zusammen sind, und gleitet, während sie auffächern (lag: Verzug des Schubs nach
 // Beginn des Stoßes); stiege er schon während des Schlags, wäre der Weg der Arme im Stoß viel kürzer als beim Auffächern,
 // und der Finten-Wächter läse das als Ausholen
-const JET = { st1: [13.8, 2.4], fan1: [16.3, 1.8], st2: [18.2, 2.1], fan2: [20.4, 1.9], rise: [0.42, 0.39], lag: [2.1, 1.9], spread: 0.3 };
+const JET = { st1: [13.8, 2.4], fan1: [16.3, 1.8], st2: [18.2, 2.1], fan2: [20.4, 1.9], rise: [0.42, 0.39], lag: [2.1, 2.12], spread: 0.3 };
 const bump = (x, w) => (x <= 0 || x >= w ? 0 : Math.sin((Math.PI * x) / w) ** 2);
 const prog = ([t0, d], T) => ease((T - t0) / d);
+// Der Ansatz nimmt den Wasserstoß kurz vor dem Mantelschub auf. Der
+// mittlere Abschnitt folgt, die Spitze löst sich zuletzt.
+function stroke(time, initial, narrow, wide, finish = wide) {
+  let x = lerp(initial, narrow, prog(JET.st1, time + 0.29));
+  x = lerp(x, wide, prog(JET.fan1, time + 0.43));
+  x = lerp(x, narrow, prog(JET.st2, time + 0.5));
+  return lerp(x, finish, prog(JET.fan2, time + 0.43));
+}
 function stateStory(T) {
-  const f1 = prog(JET.fan1, T), s1 = prog(JET.st1, T), f2 = prog(JET.fan2, T), s2 = prog(JET.st2, T);
-  const arms = ARMS.map((arm, k) => {
-    const t0 = OPEN0 + arm.ord * OPEN_STEP, t1 = CURL0 + arm.ord * CURL_STEP, o = ease((T - t0) / OPEN_DUR), c = ease((T - t1) / CURL_DUR);
-    // Finten-Wächter: die Welle eines Arms ruht, solange er selbst auf- oder einrollt und während der Stöße
-    const quiet = (a, b) => 1 - smooth((T - a + 0.9) / 0.7) * (1 - smooth((T - b - 0.2) / 0.7));
-    const jetQuiet = 1 - smooth((T - JET.st1[0] + 0.9) / 0.7);
-    let curl = lerp(HIDE.curl, 0.5, o);
-    if (arm.ord === 1) curl -= 0.7 * bump(T - 0.2, 2.3); // eingerollt: ein Arm lugt heraus und rollt sich wieder ein
-    curl = lerp(curl, 1.08, c);
-    let bend = lerp(HIDE.bend, 1, o), head = lerp(arm.tgt * 0.22, 0, o);
-    // Rückstoß: Stoß (zusammen nach unten, gestreckt), auffächern (nach außen, Spitzen leicht eingerollt), noch einmal
-    const sp = JET.spread;
-    curl = lerp(curl, 0.05, s1); head = lerp(head, arm.tgt, s1); bend = lerp(bend, 0.15, s1);
-    curl = lerp(curl, 0.28, f1); head = lerp(head, lerp(arm.tgt, sp, 0.78), f1); bend = lerp(bend, 0.7, f1);
-    curl = lerp(curl, 0.05, s2); head = lerp(head, arm.tgt, s2); bend = lerp(bend, 0.15, s2);
-    curl = lerp(curl, 0.32, f2); head = lerp(head, lerp(arm.tgt, sp, 0.8), f2); bend = lerp(bend, 0.7, f2);
-    // eingerollt bleibt die Welle aus (sonst lief ihr letzter Halbschwung direkt vor dem Auffächern als Ausholen)
-    const wave = (0.05 + 0.15 * o) * quiet(t0, t0 + OPEN_DUR) * (1 - smooth((T - t1 + 0.9) / 0.7)) * jetQuiet;
-    return { curl, bend, head, wave, ph: (T * TAU) / 3.8 + arm.ph };
+  const f1 = prog(JET.fan1, T), f2 = prog(JET.fan2, T);
+  const wake = 0.025 + 0.29 * (1 - smooth((T - 1.3) / 1.3)) + 0.15 * bump(T - 11.15, 2.85);
+  const arms = ARMS.map(arm => {
+    const t0 = OPEN0 + arm.ord * OPEN_STEP, t1 = CURL0 + arm.ord * CURL_STEP;
+    const open = time => ease((time - t0) / OPEN_DUR);
+    const o = open(T), c = ease((T - t1) / CURL_DUR);
+    const t = T - arm.delay;
+    const head = time => stroke(time, arm.tgt * 0.22 * (1 - open(time + arm.delay)), arm.tgt, lerp(arm.tgt, JET.spread, 0.85));
+    let coil = lerp(HIDE.curl, 0.42 + 0.10 * Math.cos(arm.ph + arm.sg), o);
+    if (arm.ord === 1) coil -= 0.59 * bump(T - 0.2, 2.3);
+    const curl = stroke(t - 0.6 * arm.trail, lerp(coil, 1.08, c), 0.02, 0.41, 0.42);
+    const bend = stroke(t - 0.24, lerp(HIDE.bend, 1, o), 0.15, 0.7);
+    // Auch beim Einrollen läuft die Welle weiter. Jeder Arm verstärkt sie
+    // rund um seine eigene Öffnung, beim Zusammenziehen bleibt sie kleiner.
+    const unfurl = 0.14 * bump(T - t0 + 0.35, OPEN_DUR + 0.7);
+    const recoil = 0.055 * bump(T - t1 + 0.35, CURL_DUR + 0.7);
+    const wave = stroke(t, wake + unfurl + recoil, 0.21, 0.54);
+    return ripple(arm, T, head(t), head(t - arm.trail), curl, bend, wave);
   });
   const rise = ease((T - OPEN0) / 3.2);
   let sq = lerp(HIDE.squeeze, 1, rise);
