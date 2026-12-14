@@ -3,7 +3,7 @@
 // Schnittliste je Szene: [Ende in der Showspur, Wiedergabedauer, Art]. Die Standzeit
 // des fertig aufgebauten Bilds kommt weiterhin aus dem Player, auch bei Tempowahl.
 export function teaserDirection(plan) {
-  if (!plan) return null;
+  if (!plan?.frames) return null;
   const boxes = new Map(),
     sections = new Map();
   for (const [ids, box] of plan.frames) for (const id of ids) boxes.set(id, box);
@@ -29,7 +29,16 @@ export function moveCamera(view, from, to, phase) {
   view.s = from.s * (to.s / from.s) ** k;
 }
 
-// Alternativer Hero-Schnitt. Eine Einstellung = [Clip, In, Out, Sekunden, Tempobogen].
+// Im kurzen Schnitt ist auch ein einzelner Ausschnitt aus dem zweiten Teil
+// eine eigene Karte (z. B. das Field Goal). Die lange Fassung gruppiert weiter.
+export function reelScenes(index) {
+  const ids = new Set(index.teaser.reel.map(([id]) => id));
+  return index.scenes.filter(s => !s.storyOnly && ids.has(s.id)).map(s => ({
+    ...s, part: false, box: index.teaser.reelBoxes?.[s.id] ?? s.box,
+  }));
+}
+
+// Hero-Schnitt. Eine Einstellung = [Clip, In, Out, Sekunden, Tempobogen].
 // Ein Clip kann mehrere Einstellungen haben, die Karten bleiben in Showreihenfolge.
 // Innerhalb einer Einstellung bleibt die Kamera fest. Der Tempobogen verteilt
 // Zeit zwischen Aufbau und fertigem Bild, ohne innen zum Stillstand zu kommen.

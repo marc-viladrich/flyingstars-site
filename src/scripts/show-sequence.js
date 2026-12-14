@@ -12,7 +12,8 @@
 // Tempo je Show und Szene (index.speed, scene.speed), Wolken- und Dunkelphasen schneller (index.gapSpeed, scene.gaps).
 // Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
-import { teaserDirection, moveCamera, highlightReel } from './show-sequence-direction.mjs';
+import { createSweep } from './show-reel-sweep.mjs';
+import { teaserDirection, moveCamera, highlightReel, reelScenes } from './show-sequence-direction.mjs';
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
@@ -270,9 +271,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
   // Szenen nur für die Geschichte (storyOnly, z. B. der QR-Code des Teasers) stehen nicht in der Show oben
   const paced = advance && !story && !excerpt;
-  const reelIds = paced && highlights && index.teaser?.reel
-    ? new Set(index.teaser.reel.map(([id]) => id)) : null;
-  const scenes = reelIds ? index.scenes.filter(s => reelIds.has(s.id))
+  const short = paced && highlights && index.teaser?.reel;
+  const scenes = short ? reelScenes(index)
     : excerpt ? index.scenes.filter((s) => s.id === excerpt) : story ? index.scenes : index.scenes.filter((s) => !s.storyOnly);
   if (!scenes.length) throw new Error(`Showfolge ohne passende Szene: ${src}`);
   const T = index.tracks, N = scenes.length;
@@ -295,7 +295,15 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   // je Ausschnitt Abschnitte dunkel/steht/bewegt (show-sequence-time.mjs), dort mindestens so schnell, dass jeder seine
   // Höchstdauer einhält. Seit 09.12.2026 steht jedes fertig geformte Motiv 1,5 s (Standzeit, scene.stand bzw. index.stand
   // in Sekunden), Anflug und Auflösen laufen im alten Tempo. Die Geschichte darunter bleibt beim alten Tempo.
-  const reel = reelIds ? highlightReel(index.teaser, scenes) : null;
+  const reel = short ? highlightReel(index.teaser, scenes) : null;
+  const sweep = reel && createSweep(reel, T);
+  // Nur die betroffene Seite lädt ihre eigene Lichtregie. Gemeinsame Clips im
+  // Cache bleiben unverändert, auch bei gleichzeitig sichtbarer Geschichte.
+  const effect = !reel ? null
+    : src.includes('/fruehlingsfest-essen/') ? (await import('./show-essen-reel.mjs')).createEssenEffect
+    : /\/(heiratsantrag-hugenpoet|hochzeit-recklinghausen)\//.test(src)
+      ? (await import('./show-wedding-reel.mjs')).createWeddingEffect : null;
+  const effects = new WeakMap();
   const XFT = paced ? XF_PACED : XF, RATE_T = paced ? RATE_PACED : RATE;
   // Abschnitte kommen fertig mit dem Clip (clip.pace, im Decoder-Worker berechnet). Vorher rechnete sie paceSegments hier
   // beim ersten Abspielen eines Ausschnitts, mitten im Frame-Callback: bis 80 ms in einem Bild (E.ON, Chromium 6× CPU).
@@ -360,6 +368,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const get = async (i) => {
     const { id, gaps } = scenes[(i + N) % N];
     const c = ready.get(id) ?? await loadClip(base, id, index.maxCachedClips, gaps ?? []);
+    if (effect && !effects.has(c)) effects.set(c, effect(c));
     ready.delete(id); ready.set(id, c);
     if (index.maxCachedClips && ready.size > index.maxCachedClips) {
       const oldest = [...ready.keys()].find((key) => key !== id && key !== scenes[cur].id && key !== scenes[xf?.to]?.id);
@@ -436,7 +445,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     const cw = canvas.width, ch = canvas.height;
     if (!view) { renderer.clear(cw, ch); return; }
     const { s, dot, halo, gain } = view, ox = room.x + room.w / 2 - view.x * s, oy = room.y + room.h / 2 + view.y * s;
-    renderer.draw(lit, cw, ch, ox, oy, s, dot, halo, gain);
+    const output = sweep ? sweep(lit, reelTime, view, room) : lit;
+    renderer.draw(output, cw, ch, ox, oy, s, dot, halo, gain);
   };
   renderer.setOnRestore(draw);
 
@@ -478,6 +488,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (cut || card < 0) enter(cur);
     aim = targetOf(c);
     sample(c, tau, M);
+    effects.get(c)?.(tau, M);
     if (cut || !view) { view = { ...aim }; lit.set(M); }
     onProgress(shot.progress);
   };
@@ -578,7 +589,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       await get(i);
       if (request !== selection) return;
       const shot = reel.first(i);
-      stepReel(shot.start + (reduce() || paused ? shot.seconds * 0.6 : 0));
+      stepReel(shot.start + (held() ? shot.seconds * 0.6 : 0));
       lit.set(M); glide(0); draw(); run();
       return;
     }
@@ -619,7 +630,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   resize();
   if (reel) {
     await get(0);
-    stepReel(reduce() ? reel.shots[0].seconds * 0.6 : 0);
+    stepReel((reduce() || document.documentElement.classList.contains('motion-paused')) ? reel.shots[0].seconds * 0.6 : 0.2);
     draw();
   } else if (reduce()) { enter(0); await still(0); }
   else {
@@ -677,7 +688,9 @@ export async function mountShowSequence(root) {
     revealCard(cards[i]);
   };
   // Platz für die Formation: unter der Kopfzeile, über den Karten, im Querformat rechts vom Titel
+  const full = root.classList.contains('c-sequence-full');
   const room = (r) => {
+    if (full) return { x: 0, y: 0, w: r.width, h: r.height };
     const top = Math.max(0, (root.querySelector('.c-top')?.getBoundingClientRect().bottom ?? r.top) - r.top) + 12;
     const bottom = rail ? Math.min(r.height, rail.getBoundingClientRect().top - r.top) - 16 : r.height;
     const wide = getComputedStyle(canvas.parentElement).position === 'absolute', left = wide ? r.width * 0.3 : 0;
@@ -687,7 +700,7 @@ export async function mountShowSequence(root) {
   const player = await createPlayer({
     canvas,
     src: root.dataset.seq,
-    highlights: new URLSearchParams(location.search).get('schnitt') === 'reel',
+    highlights: root.hasAttribute('data-highlights'),
     room,
     onScene: (i) => { lastProgress = ''; mark(i); },
     onProgress: (u) => {

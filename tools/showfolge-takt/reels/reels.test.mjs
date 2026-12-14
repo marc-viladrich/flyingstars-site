@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { brotliDecompressSync } from 'node:zlib';
-import { cuts, selection, reelCards } from './auswahl.mjs';
-import { createSweep } from './licht.mjs';
+import { cuts, selection, reelCards, withHeroCut } from '../../../src/content/show-reels.mjs';
+import { createSweep } from '../../../src/scripts/show-reel-sweep.mjs';
 import { highlightReel } from '../../../src/scripts/show-sequence-direction.mjs';
 
 const root = new URL('../../../public/media/projekte/', import.meta.url);
@@ -15,10 +15,10 @@ test('Jede vorhandene Showfolge hat einen prüfbaren Schnitt', () => {
 });
 
 for (const slug in cuts) test(slug + ' · echte Spuren, lesbare Einstellungen und Lichtwechsel bis zur Schleife', () => {
-  const index = JSON.parse(readFileSync(new URL(slug+'/showfolge.json', root)));
+  const index = withHeroCut(slug+'/showfolge.json', JSON.parse(readFileSync(new URL(slug+'/showfolge.json', root))));
   const plan = selection(slug, index);
   const titles = index.scenes.filter(s=>!s.part && !s.storyOnly).map(s=>s.id);
-  const scenes = reelCards(index, titles, plan.reel);
+  const scenes = reelCards(index, titles);
   if (slug === 'extraschicht-duisburg') {
     assert.equal(scenes[0].id, 'u02');
     assert.ok(!scenes.some(s => s.id === 'u01'));
@@ -56,4 +56,42 @@ for (const slug in cuts) test(slug + ' · echte Spuren, lesbare Einstellungen un
     }
   }
   assert.deepEqual(lit,original);
+});
+
+test('Die Karten aller Sprachfassungen zeigen auf den richtigen Clip und das Bild der Gruppe', () => {
+  const sources = new URL('../../../src/content/projects/',import.meta.url);
+  for (const locale of ['./','en/','nl/']) {
+    const dir = new URL(locale,sources);
+    const found = new Set();
+    for (const file of readdirSync(dir).filter(name=>name.endsWith('.md'))) {
+      const article = JSON.parse(readFileSync(new URL(file,dir),'utf8').split('---')[1]);
+      const src = article.showcase?.sequence?.src;
+      if (!src) continue;
+      const slug = src.split('/').at(-2);
+      found.add(slug);
+      const raw = JSON.parse(readFileSync(new URL(slug+'/showfolge.json',root)));
+      const index = withHeroCut(src,raw), titles = article.showcase.setlist.at(-1).items.map(s=>s.value);
+      assert.deepEqual(index.scenes,raw.scenes);
+      assert.equal(index.scenes.filter(s=>!s.storyOnly&&!s.part).length,titles.length);
+      const cards = reelCards(index,titles);
+      assert.deepEqual(cards.map(s=>s.id),[...new Set(index.teaser.reel.map(([id])=>id))]);
+      for (const card of cards) {
+        assert.ok(card.title?.trim(),file+' '+card.id);
+        assert.ok(readFileSync(new URL(slug+'/showfolge/'+card.thumb+'.webp',root)).length>0);
+      }
+    }
+    assert.deepEqual(found,new Set(Object.keys(cuts)));
+  }
+});
+
+test('Berlin · der Anflug bleibt sichtbar, der Stillstand an der Deutschlandkontur dauert unter 0,2 s', () => {
+  const raw = JSON.parse(readFileSync(new URL('nfl/showfolge.json', root)));
+  const index = withHeroCut('nfl/showfolge.json',raw);
+  const cards = reelCards(index,[]);
+  const reel = highlightReel(index.teaser,cards);
+  const flight = reel.shots.find(s=>cards[s.i].id==='n03');
+  assert.ok(flight.from < 10 && flight.to >= 22);
+  let hold = 0;
+  for (let t=flight.start;t<flight.end;t+=1/60) if (reel.at(t).tau >= 21.5) hold += 1/60;
+  assert.ok(hold < .2, 'Standzeit '+hold);
 });

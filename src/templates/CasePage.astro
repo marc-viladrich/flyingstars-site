@@ -4,6 +4,7 @@ import {projectView} from '../content/project-facts.mjs';
 import Base from '../layouts/Base.astro';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { withHeroCut } from '../content/show-reels.mjs';
 import CaseStudy from '../components/projects/CaseStudy.astro';
 
 interface Props { project: CollectionEntry<'projects'>; }
@@ -12,9 +13,10 @@ const project = projectView(Astro.props.project);
 // wenn das Skript läuft (show-sequence.js nutzt denselben Preload). Die große Szene lädt mit niedriger Priorität,
 // damit CSS und Schriften zuerst Bandbreite bekommen.
 const seqSrc = project.data.showcase?.sequence?.src;
-const seqFirst = seqSrc ? (JSON.parse(readFileSync(join(process.cwd(), 'public', seqSrc), 'utf8')).scenes as { id: string; storyOnly?: boolean }[]).find((s) => !s.storyOnly)?.id : undefined;
+const sequenceIndex = seqSrc ? withHeroCut(seqSrc, JSON.parse(readFileSync(join(process.cwd(), 'public', seqSrc), 'utf8'))) : undefined;
+const seqFirst = sequenceIndex?.teaser?.reel?.[0]?.[0] ?? sequenceIndex?.scenes.find((s: { storyOnly?: boolean }) => !s.storyOnly)?.id;
 ---
 <Base title={project.data.showcase!.meta.title} description={project.data.showcase!.meta.description} image={project.data.cover?.src} navSection="/referenzen/" hasShowSequence={Boolean(seqSrc)}>
   {seqSrc && seqFirst && <link slot="head" rel="preload" as="fetch" crossorigin="anonymous" href={`${seqSrc.replace(/\.json$/, '/')}${seqFirst}.fsb`} />}
-  <CaseStudy project={Astro.props.project} />
+  <CaseStudy project={Astro.props.project} sequenceIndex={sequenceIndex} />
 </Base>

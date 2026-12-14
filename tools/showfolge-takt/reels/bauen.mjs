@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { brotliDecompressSync, gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
-import { cuts, selection, reelCards } from './auswahl.mjs';
+import { cuts, selection, reelCards, withHeroCut } from '../../../src/content/show-reels.mjs';
 import { highlightReel } from '../../../src/scripts/show-sequence-direction.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -21,9 +21,9 @@ assert.deepEqual(new Set(Object.keys(cuts)), new Set(projects.keys()));
 const assets = {}, shows = [];
 for (const slug in cuts) {
   const { src, titles } = projects.get(slug);
-  const index = JSON.parse(read('public' + src));
+  const index = withHeroCut(src, JSON.parse(read('public' + src)));
   const { label, reel } = selection(slug, index);
-  const scenes = reelCards(index, titles, reel);
+  const scenes = reelCards(index, titles);
   assert.ok(scenes.every(s => s.title));
   const { duration } = highlightReel({ reel }, scenes);
   let bytes = 0;
@@ -56,7 +56,7 @@ adapt('new IntersectionObserver(([e])', 'const observer = new IntersectionObserv
 adapt('}, { threshold: 0.1 }).observe(canvas);', '}, { threshold: 0.1 }); observer.observe(canvas);');
 adapt("if ('ResizeObserver' in window) new ResizeObserver", 'const resizeWatch = new ResizeObserver');
 adapt('  }).observe(canvas);','  }); resizeWatch.observe(canvas);');
-adapt('renderer.draw(lit, cw, ch,', 'renderer.draw(canvas.output(lit, reelTime, view, room), cw, ch,');
+adapt('renderer.draw(output, cw, ch,', 'canvas.report(reelTime); renderer.draw(output, cw, ch,');
 adapt('    scenes, cardOf, go, groupEnd,', `
     scenes, cardOf, go, groupEnd,
     async prepare() {

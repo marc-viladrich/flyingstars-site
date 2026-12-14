@@ -1,4 +1,6 @@
-// Nur für die Freigabe. Sekunden in der Originalspur, Länge im Reel, optional Tempobogen.
+import { reelScenes } from '../scripts/show-sequence-direction.mjs';
+
+// Hero-Schnitte aller Referenzshows. Sekunden in der Originalspur, Länge im Reel, optional Tempobogen.
 // Die beiden ersten Fassungen werden weiter aus den bestehenden Pilot-Schnitten abgeleitet.
 export const cuts = {
   bokkenrijders: ['Bokkenrijders', null],
@@ -10,7 +12,7 @@ export const cuts = {
     ['f17',.2,11.6,1.52], ['f18',.6,8.6,1.52],
   ]],
   nfl: ['NFL Berlin Game', [
-    ['n01',18.8,34.4,1.44,.32], ['n02',3.9,24.3,1.68,.46], ['n03',9,34.6,1.8,.24],
+    ['n01',18.8,34.4,1.44,.32], ['n02',3.9,24.3,1.68,.46], ['n03',9.4,23.5,1.43,-.1],
     ['n04',6.3,22,1.36], ['n05',2.8,10,1.18,-.16], ['n07',3.5,19.5,1.37],
     ['n08',14.2,29.3,1.97,-.14], ['n09-2',0,6.7,1.94,-.12],
   ]],
@@ -30,18 +32,18 @@ export const cuts = {
     ['r07',15,30,1.39,.4], ['r08',4.3,28,1.84],
   ]],
   'fruehlingsfest-essen': ['Frühlingsfest Essen', [
-    ['f01',11,33,2.14,-.12], ['f02',2,17.8,1.47], ['f04',4.4,11.5,1.3],
-    ['f05',.6,17,1.29], ['f08',2,14.4,1.57], ['f09',18.8,44,1.66],
-    ['f09',59,69.8,1.17], ['f11',7,17,1.68,.51],
+    ['f01',11,31.56,2,-.12], ['f02',3.94,17.8,1.29], ['f04',4.78,11.5,1.23],
+    ['f05',3.78,17,1.04], ['f08',0,21.33,2.7], ['f09',18.8,40.36,1.42],
+    ['f09',60,69.8,1.06], ['f11',7,16.17,1.54,.51],
   ]],
   'hochzeit-recklinghausen': ['Hochzeit Recklinghausen', [
-    ['h01',0,6,1.49], ['h02',1.1,7,1.52,.52], ['h03',4.5,18.5,1.64],
+    ['h01',0,6,1.49], ['h02',1.1,7,1.52,.52], ['h03',0,20,1.85],
     ['h04',1,15,1.27,.41], ['h05',2,14,1.14], ['h07',0,2,1.27],
     ['h08',0,4,1.21], ['h10',0,4,1.42], ['h12',.5,11,1.83,-.16], ['h13',1.8,4.7,1.35],
   ]],
   'heiratsantrag-hugenpoet': ['Heiratsantrag Schloss Hugenpoet', [
-    ['a01',.8,6,1.52,.39], ['a02',0,5,1.68], ['a04',0,9,2.17,.23],
-    ['a05',1.2,7,2.46,.56], ['a06',0,6,1.76], ['a07',2,19,2.03],
+    ['a01',0,6,1.52], ['a02',0,5,1.68], ['a04',0,9,2.17,.23],
+    ['a05',0,7,2.55], ['a06',0,6,1.76], ['a07',0,20,2.03],
   ]],
   boellerciao: ['#Böllerciao · Lüneburg', [
     ['d01',14,30,1.44,.43], ['d02',1,17,1.26], ['d04',5.2,13.9,1.82,.38],
@@ -63,11 +65,24 @@ export function selection(slug, index) {
 
 // Fortsetzungen wie das Field Goal können im Reel allein stehen. Der Titel gehört
 // immer zum ursprünglichen Motiv, unabhängig davon, welche Teile wir verwenden.
-export function reelCards(index, titles, reel) {
-  let card = -1;
-  const order = new Set(reel.map(([id]) => id));
-  return index.scenes.filter(s => !s.storyOnly).flatMap(scene => {
-    if (!scene.part) card++;
-    return order.has(scene.id) ? [{ ...scene, part: false, title: titles[card] }] : [];
-  });
+export function reelCards(index, titles) {
+  let card = -1, thumb;
+  const labels = new Map();
+  for (const scene of index.scenes) {
+    if (scene.storyOnly) continue;
+    if (!scene.part) { card++; thumb = scene.id; }
+    labels.set(scene.id, { thumb, title: titles[card] });
+  }
+  return reelScenes(index).map(scene => ({ ...scene, ...labels.get(scene.id) }));
+}
+
+// Nur die Schnittliste dieser Seite geht ins HTML. Die Szenenliste bleibt für
+// die Geschichte und den langen Schnitt vollständig, einschließlich Fortsetzungen.
+export function withHeroCut(src, index) {
+  const slug = src.split('/').at(-2);
+  if (!Object.hasOwn(cuts, slug)) return index;
+  const { reel } = selection(slug, index);
+  // Platz für das Auseinanderfliegen der Iris, nur im Highlight.
+  const reelBoxes = slug === 'fruehlingsfest-essen' ? { f08: [[-.57,-.55],[.52,.40]] } : undefined;
+  return { ...index, teaser: { ...index.teaser, reel, reelBoxes } };
 }

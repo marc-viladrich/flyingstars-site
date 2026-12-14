@@ -264,6 +264,11 @@
     "en": "The skull in a top hat opens its jaw, weeps blood and starts to glow",
     "nl": "Het doodshoofd met hoge hoed opent zijn kaak, huilt bloed en begint te gloeien"
   },
+  "case.fullSequence": {
+    "de": "Alle Motive im Zeitraffer",
+    "en": "All formations in fast-forward",
+    "nl": "Alle formaties in versneld tempo"
+  },
   "case.clipHeading": {
     "de": "Die Show im Video.",
     "en": "The show on video.",

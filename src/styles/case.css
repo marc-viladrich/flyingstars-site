@@ -178,6 +178,11 @@
 .c-story.has-scenes .c-media::after { height: 18%; }
 /* Showfilm (YouTubeEmbed.astro) oder Originalaufnahme direkt nach dem Kopf; den Abstand nach unten hält .c-figures */
 .c-film { padding: var(--section) var(--gutter) 0; display: grid; gap: clamp(var(--space-6), 3vw, var(--space-10)); }
+/* Nach der Geschichte stehen alle Motive in ihrem ursprünglichen Ablauf.
+   Die Karten und die Bedienung verwenden dieselben Regeln wie im Kopf. */
+.c-sequence-full { grid-template-columns: minmax(0, 1fr); scroll-margin-top: var(--nav-h, 4rem); }
+.c-sequence-stage { height: clamp(18rem, 50vw, min(65svh, 42rem)); overflow: hidden; border-radius: var(--radius-16); background: var(--night); }
+.c-sequence-stage canvas { display: block; width: 100%; height: 100%; }
 .c-clip { display: grid; gap: var(--space-3); width: 100%; max-width: 62rem; }
 .c-clip video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-16); background: var(--night); object-fit: cover; }
 
@@ -247,12 +252,12 @@
   .c-hero.has-seq > .hero-media { aspect-ratio: 1; max-height: 70svh; }
   .c-hero.has-seq > .c-seq-bar { grid-row: 3; padding-top: var(--space-3-5); padding-bottom: 0; }
   /* die Kartenleiste behält die volle Breite, Pfeile und Pause stehen darunter rechts */
-  .c-hero.has-seq .c-seq-bar { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: var(--space-3); }
-  .c-hero.has-seq .c-seq-rail { grid-column: 1 / -1; }
-  .c-hero.has-seq .c-seq-nav { grid-column: 2; }
-  .c-hero.has-seq .c-seq-speeds { grid-column: 2; }
-  .c-hero.has-seq .c-seq-pause { grid-column: 3; }
-  .c-hero.has-seq .c-seq-bar .c-seq-nav { grid-column: 1; justify-self: start; }
+  :is(.c-hero.has-seq, .c-sequence-full) .c-seq-bar { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: var(--space-3); }
+  :is(.c-hero.has-seq, .c-sequence-full) .c-seq-rail { grid-column: 1 / -1; }
+  :is(.c-hero.has-seq, .c-sequence-full) .c-seq-nav { grid-column: 2; }
+  :is(.c-hero.has-seq, .c-sequence-full) .c-seq-speeds { grid-column: 2; }
+  :is(.c-hero.has-seq, .c-sequence-full) .c-seq-pause { grid-column: 3; }
+  :is(.c-hero.has-seq, .c-sequence-full) .c-seq-bar .c-seq-nav { grid-column: 1; justify-self: start; }
   .c-hero.has-seq > .c-title { grid-row: 4; }
   .c-hero.has-seq > .c-credits { grid-row: 5; }
 }

@@ -1,6 +1,5 @@
 import { createPlayer } from '../../../src/scripts/show-sequence.js';
 import { highlightReel } from '../../../src/scripts/show-sequence-direction.mjs';
-import { createSweep } from './licht.mjs';
 
 const { assets, shows } = JSON.parse(document.getElementById('data').textContent);
 window.fetch = async path => {
@@ -28,16 +27,14 @@ async function pick(highlights) {
     player?.dispose();
     const s = shows[+show.value], canvas = document.createElement('canvas');
     $('stage').replaceChildren(canvas);
-    const plan = {frames: [], cuts: {}, ...s.index.teaser, reel:s.reel};
+    const plan = s.index.teaser;
     const titles = short ? s.scenes.map(x=>x.title) : s.titles;
-    canvas.index = short ? {...s.index, scenes:s.scenes, teaser:plan, maxCachedClips:0} : s.index;
+    canvas.index = short ? {...s.index, maxCachedClips:0} : s.index;
     const reel = highlightReel(plan,s.scenes);
-    const sweep = createSweep(reel,s.index.tracks);
-    canvas.output = (lit,t,view,room) => {
-      if (!highlights) return lit;
+    canvas.report = t => {
+      if (!highlights) return;
       seek.value = t;
       $('time').textContent = seconds(t) + ' / ' + seconds(s.duration) + ' s';
-      return sweep(lit,t,view,room);
     };
     $('fast').setAttribute('aria-pressed',String(short));
     $('full').setAttribute('aria-pressed',String(!short));
