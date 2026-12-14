@@ -402,6 +402,8 @@ test('Rabatt: Karte nur „Maximalrabatt“ ohne Höchstsatz-Satz, Formular in e
   assert.ok(order.every((i) => i >= 0), JSON.stringify(order));
   assert.deepEqual(order, [...order].sort((a, b) => a - b), 'Preis, *, Listenpreis, Abzeichen');
   // eine Zeile: Preis und Rabatt nebeneinander, kein eigener Absatz über dem Preis
+  assert.match(styles, /\.drones-row\) \{ container: price-row \/ inline-size;/);
+  assert.match(styles, /@container price-row [^{]+\{[^}]*\.drones-price:has\(\.drones-deal:not\(\[hidden\]\)\)[^{]*\{[^}]*column-gap: var\(--space-1\)/);
   assert.match(styles, /\.ask \.drones-price\) \{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*align-items: center;/);
   assert.match(styles, /\.ask \.drones-deal\) \{[^}]*display: inline-flex;/);
   assert.doesNotMatch(styles, /\.ask \.drones-deal\) \{[^}]*margin-bottom/);
