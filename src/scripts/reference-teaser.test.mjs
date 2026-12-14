@@ -1,0 +1,405 @@
+// Deterministische Wächtertests für die kuratierten Referenzen-Hover-Teaser (FST1).
+// Aufruf: taskpolicy -b /opt/homebrew/bin/node --test src/scripts/reference-teaser.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { brotliDecompressSync } from 'node:zlib';
+import { parse as parseYaml } from 'yaml';
+import { cuts } from '../content/show-reels.mjs';
+import { TEASER_SHOTS, TEASER_SLUGS, referenceTeaserOf, teaserLabels } from '../content/reference-teasers.mjs';
+import { decodeTeaserFsb, encodeTeaserFsb, sampleTeaserFrame } from './reference-teaser-format.mjs';
+import { PAYLOAD_BUDGETS } from '../../tools/referenzen-teaser/generate.mjs';
+
+const ROOT = new URL('../../', import.meta.url);
+const PROJEKTE = new URL('public/media/projekte/', ROOT);
+
+test('FST1-Codec übersteht Roundtrip (direkt und affin), Sampler und Beschädigungsschutz', () => {
+  const bytes = encodeTeaserFsb({
+    q: 384,
+    palette: [[255, 160, 40], [50, 237, 242]],
+    shots: [
+      {
+        durationMs: 1200,
+        spacingQ: 420,
+        F: 5,
+        K: 2,
+        hasAffine: false,
+        pKnots: [[0, 4], [0]],
+        rx: [new Int16Array([-100, -50, 0, 50, 100]), new Int16Array([40, 40, 40, 40, 40])],
+        ry: [new Int16Array([20, 30, 40, 50, 60]), new Int16Array([-30, -30, -30, -30, -30])],
+        cKnots: [[0, 4], [0]],
+        cids: [new Uint8Array([0, 0, 0, 0, 0]), new Uint8Array([1, 1, 1, 1, 1])],
+        lumas: [new Uint8Array([5, 8, 10, 13, 15]), new Uint8Array([15, 15, 15, 15, 15])],
+      },
+      {
+        durationMs: 1000,
+        spacingQ: 360,
+        F: 3,
+        K: 1,
+        hasAffine: true,
+        baseX: new Int16Array([100]),
+        baseY: new Int16Array([-40]),
+        aff: new Int32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, -5, 0, 0, 0, 0, 20, -10]),
+        pKnots: [[0]],
+        rx: [new Int16Array([0, 0, 0])],
+        ry: [new Int16Array([0, 0, 0])],
+        cKnots: [[0]],
+        cids: [new Uint8Array([1, 1, 1])],
+        lumas: [new Uint8Array([15, 15, 15])],
+      },
+    ],
+  });
+
+  const dec = decodeTeaserFsb(bytes);
+  assert.equal(dec.shots.length, 2);
+  assert.equal(dec.maxTracks, 2);
+  assert.ok(Math.abs(dec.duration - 2.2) < 1e-6);
+  // Affin-Shot: Position verschiebt sich im letzten Bild um +20 / -10 Einheiten
+  assert.ok(Math.abs(dec.shots[1].pos[4] - 120 / 384) < 1e-4);
+  assert.ok(Math.abs(dec.shots[1].pos[5] - -50 / 384) < 1e-4);
+
+  const out = new Float32Array(dec.maxTracks * 6);
+  const mid0 = sampleTeaserFrame(dec, 0.6, out, true);
+  assert.equal(mid0.shotIndex, 0);
+  assert.equal(mid0.count, 2);
+  assert.ok(Math.abs(out[0]) < 0.02);
+  assert.ok(out[5] > 0.5 && out[11] > 0.9);
+
+  const mid1 = sampleTeaserFrame(dec, 1.7, out, true);
+  assert.equal(mid1.shotIndex, 1);
+  assert.ok(Math.abs(out[0] - 110 / 384) < 0.01);
+
+  assert.throws(() => decodeTeaserFsb(bytes.subarray(0, -1)), /FST1/);
+  assert.throws(() => decodeTeaserFsb(new Uint8Array([...bytes, 0])), /FST1/);
+  const badMagic = new Uint8Array(bytes);
+  badMagic[0] = 0;
+  assert.throws(() => decodeTeaserFsb(badMagic), /FST1/);
+});
+
+test('alle 12 Hero-Highlight-Shows besitzen gültige, budgettreue teaser.fsb + .fsb.br Dateien', () => {
+  assert.deepEqual(new Set(TEASER_SLUGS), new Set(Object.keys(cuts)));
+  assert.equal(TEASER_SLUGS.length, 12);
+
+  let totalBr = 0;
+  for (const slug of TEASER_SLUGS) {
+    const fsbUrl = new URL(`${slug}/showfolge/teaser.fsb`, PROJEKTE);
+    const brUrl = new URL(`${slug}/showfolge/teaser.fsb.br`, PROJEKTE);
+    assert.ok(existsSync(fsbUrl), `${slug}: teaser.fsb fehlt`);
+    assert.ok(existsSync(brUrl), `${slug}: teaser.fsb.br fehlt`);
+
+    const raw = readFileSync(fsbUrl);
+    const br = readFileSync(brUrl);
+    assert.ok(brotliDecompressSync(br).equals(raw), `${slug}: .fsb.br stimmt nicht mit .fsb überein`);
+    assert.ok(br.length <= PAYLOAD_BUDGETS.maxShowBrBytes, `${slug}: ${br.length} B über Einzelbudget`);
+    totalBr += br.length;
+
+    const dec = decodeTeaserFsb(raw);
+    assert.equal(dec.shots.length, TEASER_SHOTS[slug].length, `${slug}: Einstellungszahl`);
+    const out = new Float32Array(dec.maxTracks * 6);
+    for (const shot of dec.shots) {
+      let peakLit = 0;
+      for (const frac of [0.25, 0.5, 0.75]) {
+        const res = sampleTeaserFrame(dec, shot.start + shot.seconds * frac, out, true);
+        let lit = 0;
+        for (let k = 0, o = 0; k < res.count; k++, o += 6) {
+          assert.ok(Number.isFinite(out[o]) && Number.isFinite(out[o + 1]));
+          if (out[o + 5] > 0.05) lit++;
+        }
+        if (lit > peakLit) peakLit = lit;
+      }
+      assert.ok(peakLit > 0, `${slug}: leere Einstellung`);
+    }
+  }
+  assert.ok(totalBr <= PAYLOAD_BUDGETS.maxTotalBrBytes, `Gesamtbudget überschritten: ${totalBr}`);
+  assert.ok(totalBr / TEASER_SLUGS.length <= PAYLOAD_BUDGETS.maxAvgBrBytes, 'Durchschnittsbudget überschritten');
+});
+
+test('Referenz-Zuordnung deckt alle 12 Projekte mit Showfolge ab und liefert DE/EN/NL-Labels', () => {
+  const projDir = new URL('src/content/projects/', ROOT);
+  const found = [];
+  for (const name of readdirSync(projDir).filter((f) => f.endsWith('.md')).sort()) {
+    const fm = parseYaml(readFileSync(new URL(name, projDir), 'utf8').split('---')[1]);
+    const info = referenceTeaserOf(fm.showcase?.sequence?.src);
+    if (fm.showcase?.sequence?.src) {
+      assert.ok(info, `${name}: Showfolge ohne Teaser-Zuordnung`);
+      assert.ok(existsSync(new URL(`public${info.src}`, ROOT)), `${name}: ${info.src} fehlt`);
+      found.push(info.slug);
+    } else {
+      assert.equal(info, null, `${name}: Projekt ohne Showfolge darf keinen Teaser haben`);
+    }
+  }
+  assert.deepEqual(new Set(found), new Set(TEASER_SLUGS));
+  assert.equal(referenceTeaserOf(null), null);
+  assert.equal(referenceTeaserOf('/media/projekte/unbekannt/showfolge.json'), null);
+
+  for (const locale of ['de', 'en', 'nl']) {
+    const lbl = teaserLabels(locale, 'Bokkenrijders');
+    assert.ok(lbl.idle.length > 0 && lbl.playing.length > 0);
+    assert.ok(lbl.playAria.includes('Bokkenrijders'));
+    assert.ok(lbl.pauseAria.includes('Bokkenrijders'));
+  }
+});
+
+test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tastatur, Touch und Bewegungspolitik', async () => {
+  const { initReferenceTeasers, REF_MEDIA_EVENT } = await import('./reference-teaser.ts');
+
+  class MockClassList {
+    set = new Set();
+    add(...c) { c.forEach((x) => this.set.add(x)); }
+    remove(...c) { c.forEach((x) => this.set.delete(x)); }
+    toggle(c, on) { if (on) this.set.add(c); else this.set.delete(c); }
+    contains(c) { return this.set.has(c); }
+  }
+  class MockElement extends EventTarget {
+    classList = new MockClassList();
+    dataset = {};
+    attrs = new Map();
+    children = [];
+    parent = null;
+    hidden = false;
+    focusVisible = false;
+    textContent = '';
+    title = '';
+    style = { setProperty() {}, removeProperty() {} };
+    constructor(tag) { super(); this.tagName = tag; }
+    append(child) { child.parent = this; this.children.push(child); return child; }
+    setAttribute(k, v) { this.attrs.set(k, String(v)); }
+    getAttribute(k) { return this.attrs.get(k) ?? null; }
+    matches(sel) {
+      if (sel === ':focus-visible') return this.focusVisible;
+      return false;
+    }
+    contains(node) {
+      if (!node) return false;
+      if (node === this) return true;
+      return this.children.some((c) => c.contains(node));
+    }
+    closest(sel) {
+      if (sel === '.ref-item') {
+        let u = this;
+        while (u) { if (u.classList.contains('ref-item')) return u; u = u.parent; }
+      }
+      return null;
+    }
+    querySelectorAll(sel) {
+      const out = [];
+      const walk = (n) => {
+        for (const c of n.children) {
+          if (
+            (sel === '[data-reel-teaser]' && c.dataset.reelTeaser) ||
+            (sel === '[data-teaser-seg]' && c.dataset.teaserSeg !== undefined)
+          ) out.push(c);
+          walk(c);
+        }
+      };
+      walk(this);
+      return out;
+    }
+    querySelector(sel) {
+      const walk = (n) => {
+        for (const c of n.children) {
+          if (
+            (sel === '[data-teaser-canvas]' && c.tagName === 'CANVAS') ||
+            (sel === '[data-teaser-toggle]' && c.tagName === 'BUTTON') ||
+            (sel === '[data-teaser-label]' && c.dataset.teaserLabel !== undefined)
+          ) return c;
+          const hit = walk(c);
+          if (hit) return hit;
+        }
+        return null;
+      };
+      return walk(this);
+    }
+  }
+
+  const saved = Object.fromEntries(
+    ['document', 'navigator', 'matchMedia', 'MutationObserver', 'IntersectionObserver', 'window'].map((k) => [
+      k,
+      Object.getOwnPropertyDescriptor(globalThis, k),
+    ]),
+  );
+
+  const doc = new EventTarget();
+  doc.hidden = false;
+  doc.documentElement = { classList: new MockClassList(), dataset: {} };
+  const mqReduced = new EventTarget();
+  mqReduced.matches = false;
+  const conn = new EventTarget();
+  conn.saveData = false;
+  const mutCallbacks = [];
+  const ioCallbacks = [];
+
+  Object.defineProperties(globalThis, {
+    document: { configurable: true, value: doc },
+    window: { configurable: true, value: {} },
+    navigator: { configurable: true, value: { connection: conn } },
+    matchMedia: { configurable: true, value: () => mqReduced },
+    MutationObserver: {
+      configurable: true,
+      value: class {
+        constructor(cb) { mutCallbacks.push(cb); }
+        observe() {}
+        disconnect() {}
+      },
+    },
+    IntersectionObserver: {
+      configurable: true,
+      value: class {
+        constructor(cb) { this.cb = cb; ioCallbacks.push(cb); }
+        observe() {}
+        disconnect() {}
+      },
+    },
+  });
+
+  try {
+    const root = new MockElement('SECTION');
+    const mkCard = (slug) => {
+      const item = root.append(new MockElement('DIV'));
+      item.classList.add('ref-item');
+      const card = item.append(new MockElement('A'));
+      card.dataset.reelTeaser = `/media/projekte/${slug}/showfolge/teaser.fsb`;
+      card.append(new MockElement('CANVAS'));
+      const btn = item.append(new MockElement('BUTTON'));
+      btn.setAttribute('aria-pressed', 'false');
+      btn.dataset.idleLabel = 'Vorschau';
+      btn.dataset.playingLabel = 'Pause';
+      btn.dataset.playAria = `Play ${slug}`;
+      btn.dataset.pauseAria = `Pause ${slug}`;
+      const lbl = btn.append(new MockElement('SPAN'));
+      lbl.dataset.teaserLabel = '';
+      lbl.textContent = 'Vorschau';
+      return { item, card, btn, lbl };
+    };
+    const a = mkCard('bokkenrijders');
+    const b = mkCard('nfl');
+
+    let playerLoads = 0;
+    const fetched = [];
+    const activeStops = new Map();
+    const dispose = initReferenceTeasers(root, {
+      hoverDelayMs: 0,
+      loadPlayer: async () => {
+        playerLoads++;
+        return {
+          loadTeaser: async (src) => { fetched.push(src); return { src }; },
+          startTeaserPlayback: ({ canvas, onFirstFrame }) => {
+            activeStops.set(canvas, false);
+            onFirstFrame();
+            return () => { activeStops.set(canvas, true); };
+          },
+        };
+      },
+    });
+
+    const flush = () => new Promise((r) => setTimeout(r, 0));
+
+    // 1. Null Netzwerk und null Autoplay direkt nach Initialisierung
+    await flush();
+    assert.equal(playerLoads, 0);
+    assert.deepEqual(fetched, []);
+
+    // 2. Touch-pointerenter startet nichts automatisch
+    const touchEnter = new Event('pointerenter');
+    touchEnter.pointerType = 'touch';
+    a.item.dispatchEvent(touchEnter);
+    await flush();
+    assert.equal(fetched.length, 0);
+
+    // 3. Maus-Hover auf Karte A startet genau A
+    const mouseEnter = () => Object.assign(new Event('pointerenter'), { pointerType: 'mouse' });
+    const mouseLeave = () => Object.assign(new Event('pointerleave'), { pointerType: 'mouse' });
+    a.item.dispatchEvent(mouseEnter());
+    await flush();
+    assert.deepEqual(fetched, ['/media/projekte/bokkenrijders/showfolge/teaser.fsb']);
+    assert.equal(a.card.classList.contains('is-teaser-playing'), true);
+    assert.equal(a.btn.getAttribute('aria-pressed'), 'true');
+    assert.equal(a.lbl.textContent, 'Pause');
+
+    // 4. Hover auf Karte B stoppt Karte A sofort (immer nur eine Animation gleichzeitig)
+    b.item.dispatchEvent(mouseEnter());
+    await flush();
+    assert.equal(a.card.classList.contains('is-teaser-playing'), false);
+    assert.equal(a.btn.getAttribute('aria-pressed'), 'false');
+    assert.equal(b.card.classList.contains('is-teaser-playing'), true);
+    assert.equal(b.btn.getAttribute('aria-pressed'), 'true');
+
+    // 5. Maus verlässt B -> stoppt B
+    b.item.dispatchEvent(mouseLeave());
+    assert.equal(b.card.classList.contains('is-teaser-playing'), false);
+
+    // 6. Tastaturfokus (:focus-visible) startet A; Fokuswechsel innerhalb .ref-item behält A; Escape stoppt
+    a.card.focusVisible = true;
+    const focusIn = new Event('focusin');
+    Object.defineProperty(focusIn, 'target', { value: a.card });
+    a.item.dispatchEvent(focusIn);
+    await flush();
+    assert.equal(a.card.classList.contains('is-teaser-playing'), true);
+
+    const focusOutInside = new Event('focusout');
+    focusOutInside.relatedTarget = a.btn;
+    a.item.dispatchEvent(focusOutInside);
+    assert.equal(a.card.classList.contains('is-teaser-playing'), true);
+
+    const esc = new Event('keydown');
+    esc.key = 'Escape';
+    doc.dispatchEvent(esc);
+    assert.equal(a.card.classList.contains('is-teaser-playing'), false);
+
+    // 7. prefers-reduced-motion blockiert Hover/Fokus, erlaubt aber den ausdrücklichen Vorschau-Knopf
+    mqReduced.matches = true;
+    mqReduced.dispatchEvent(new Event('change'));
+    a.item.dispatchEvent(mouseEnter());
+    await flush();
+    assert.equal(a.card.classList.contains('is-teaser-playing'), false);
+
+    a.btn.dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(a.card.classList.contains('is-teaser-playing'), true);
+
+    // 8. Globale Pause (html.motion-paused) stoppt auch manuelle Wiedergabe und blockiert Neustart
+    doc.documentElement.classList.add('motion-paused');
+    doc.dispatchEvent(new Event('flyingstars:motion-change'));
+    assert.equal(a.card.classList.contains('is-teaser-playing'), false);
+    b.btn.dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(b.card.classList.contains('is-teaser-playing'), false);
+
+    // Pause aufheben, manuell starten, dann durch fremdes Medium (Video-Karte) oder Filter stoppen
+    doc.documentElement.classList.remove('motion-paused');
+    doc.dispatchEvent(new Event('flyingstars:motion-change'));
+    b.btn.dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(b.card.classList.contains('is-teaser-playing'), true);
+
+    doc.dispatchEvent(new CustomEvent(REF_MEDIA_EVENT, { detail: { owner: new MockElement('A') } }));
+    assert.equal(b.card.classList.contains('is-teaser-playing'), false);
+
+    b.btn.dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(b.card.classList.contains('is-teaser-playing'), true);
+    b.item.hidden = true;
+    doc.dispatchEvent(new Event('flyingstars:refs-filtered'));
+    assert.equal(b.card.classList.contains('is-teaser-playing'), false);
+
+    dispose();
+  } finally {
+    for (const [k, d] of Object.entries(saved)) {
+      if (d) Object.defineProperty(globalThis, k, d);
+      else delete globalThis[k];
+    }
+  }
+});
+
+test('Referenzen-Markup: kein Autoplay, Vorschau-Schalter als Geschwister außerhalb von <a>', () => {
+  const refs = readFileSync(new URL('src/components/sections/References.astro', ROOT), 'utf8');
+  const card = readFileSync(new URL('src/components/projects/ProjectCard.astro', ROOT), 'utf8');
+  assert.doesNotMatch(refs, /autoplay=\{/, 'Referenzen-Seite darf kein Autoplay übergeben');
+  assert.match(refs, /reelTeaser/);
+  assert.match(refs, /data-teaser-toggle/);
+  assert.match(refs, /<noscript>.*\[data-teaser-toggle\]/);
+  assert.doesNotMatch(refs, /<!--/);
+  assert.doesNotMatch(card, /<!--/);
+  assert.match(card, /data-reel-teaser=\{teaser\?\.src\}/);
+  assert.match(card, /data-loop-manual=\{reelTeaser && loop \? '' : undefined\}/);
+});

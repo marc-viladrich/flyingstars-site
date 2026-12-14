@@ -1,18 +1,21 @@
 ---
 import {factText} from '../../content/show-extras.mjs';
 import {occasionLabel} from '../../content/occasions.mjs';
+import {projectView} from '../../content/project-facts.mjs';
+import {referenceTeaserOf, teaserLabels} from '../../content/reference-teasers.mjs';
 import { localizedCollection } from '../../i18n/content';
 import { forPath } from '../../i18n/server';
 const { t } = forPath(Astro.url.pathname);
 import { localeFromPath } from '../../i18n/routing.mjs';
 const locale = localeFromPath(Astro.url.pathname);
 // Alle Referenzen mit Filter (Marc, 31.10.2026, Runde 8): Anlass als sichtbare Pills, Jahr und Drohnenzahl als zwei
-// Dropdowns, alles in einer Leiste. Reihenfolge: zuerst die Shows mit Video (groß, zwei Spalten, die erste spielt wie auf
-// der Startseite), danach alle anderen chronologisch (drei Spalten). Referenzen ohne Foto bekommen eine Formationskarte
-// statt eines leeren Rahmens: Lichtpunkte im Logoverlauf, wie die Shows selbst.
-// Ohne JS: die volle Liste in derselben Reihenfolge, die Filterleiste bleibt verborgen.
+// Dropdowns, alles in einer Leiste. Reihenfolge: zuerst die Shows mit Video (groß, zwei Spalten), danach alle anderen
+// chronologisch (drei Spalten). Shows mit Showfolge (alle 12) laden ihren kuratierten Hero-Teaser erst bei Interaktion
+// (Hover, Tastaturfokus oder Vorschau-Knopf); kein Autoplay beim Start.
+// Ohne JS: die volle Liste in derselben Reihenfolge, Filterleiste und Vorschau-Knöpfe bleiben verborgen.
 import { type CollectionEntry } from 'astro:content';
 import type { Section } from '../../content.config';
+import Icon from '../Icon.astro';
 import SectionHead from '../SectionHead.astro';
 import ProjectCard from '../projects/ProjectCard.astro';
 import MediaCard from '../MediaCard.astro';
@@ -36,6 +39,13 @@ const selects = [
 ].filter(Boolean) as { param: string; label: string; all: string; values: { v: string; l: string; n: number }[] }[];
 const showPills = filters.includes('occasion') && occasions.length > 1;
 const data = (p: Project) => ({ 'data-anlass': occasionsOf(p).join(' '), 'data-jahr': String(yearOf(p)), 'data-drohnen': bandOf(p) ?? '' });
+const teaserControl = (p: Project) => {
+  const info = referenceTeaserOf(p.data.showcase?.sequence?.src);
+  if (!info) return null;
+  const view = projectView(p);
+  const cardTitle = view.data.showcase?.cardTitle ?? view.data.title;
+  return teaserLabels(locale, cardTitle);
+};
 
 // Formationskarte für Referenzen ohne Foto: ein Stern aus Lichtpunkten über einem ruhigen Himmel, deterministisch je
 // Referenz. Etwa jeder zehnte Punkt funkelt (docs/DESIGN.md, lebendige Wolke), bei reduzierter Bewegung steht alles still.
@@ -56,7 +66,7 @@ const formation = (seed: string) => {
 <section class="section refs" id={id} aria-labelledby={`${id}-h`} data-refs>
   <SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H} />
 
-  <noscript><style>[data-ref-filter],[data-ref-status]{display:none!important}</style></noscript>
+  <noscript><style>[data-ref-filter],[data-ref-status],[data-teaser-toggle]{display:none!important}</style></noscript>
   <form class="rf-bar" aria-label={t('references.filterOurWork')} data-ref-filter>
     {showPills && <fieldset class="rf-occ" data-param="anlass">
       <legend class="sr-only">{t('showconfigurator.occasion')}</legend>
@@ -78,24 +88,34 @@ const formation = (seed: string) => {
   <p class="rf-status" role="status" data-ref-status><b class="grad" data-n>{projects.length}</b> <span data-ref-label>Shows</span> <button class="rf-reset" type="button" data-ref-reset hidden>{t('references.resetFilters')}</button></p>
 
   <div class="rf-lists">
-    {featured.length > 0 && <div class="rf-grid rf-feature" data-ref-list>
-      {featured.map((p, i) => <div class="ref-item" {...data(p)}><ProjectCard project={p} i={i} level={C} year autoplay={i === 0} priority={i === 0} sizes="(max-width: 45em) 92vw, 46vw" /></div>)}
-    </div>}
-    {rest.length > 0 && <div class="rf-grid rf-rest" data-ref-list>
-      {rest.map((p, i) => <div class="ref-item" {...data(p)}>
-        {p.data.cover ? <ProjectCard project={p} i={i} level={C} year /> : (() => {
-          const f = formation(p.id), drones = dronesOf(p), g = `rf-g-${p.id}`;
-          const badge = [yearOf(p), drones && t('projectcard.valueDrones', { v0: drones })].filter(Boolean).join(' · ');
-          return <MediaCard class="static rf-ghost" title={p.data.title} level={C} kicker={kickOf(p)} summary={factText(p.data.summary,locale)} badge={badge} i={i % 2} dot={false}>
-              <svg slot="media" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label={t('references.placeholder')}>
-                <defs><linearGradient id={g} gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="116" y2="0"><stop offset="0" stop-color="#ff9e29" /><stop offset=".5" stop-color="#db64e8" /><stop offset="1" stop-color="#33edf2" /></linearGradient></defs>
-                {f.sky.map((d) => <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r=".45" fill="#f6f1e8" opacity={d.o.toFixed(2)} />)}
-                <g fill={`url(#${g})`}>{f.dots.map((d, k) => <circle class:list={{ tw: d.tw }} style={d.tw ? `--d:${(k % 7) * 0.6}s` : undefined} cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r="1.05" />)}</g>
-              </svg>
-          </MediaCard>;
-        })()}
-      </div>)}
-    </div>}
+    {[featured, rest].map((list, group) => list.length > 0 && (
+      <div class:list={['rf-grid', group === 0 ? 'rf-feature' : 'rf-rest']} data-ref-list>
+        {list.map((p, i) => {
+          const ctrl = teaserControl(p);
+          return <div class="ref-item" {...data(p)}>
+            {p.data.cover || ctrl || group === 0 ? <ProjectCard project={p} i={i} level={C} year reelTeaser
+              priority={group === 0 && i === 0} sizes={group === 0 ? '(max-width: 45em) 92vw, 46vw' : undefined} /> : (() => {
+                const f = formation(p.id), drones = dronesOf(p), g = `rf-g-${p.id}`;
+                const badge = [yearOf(p), drones && t('projectcard.valueDrones', { v0: drones })].filter(Boolean).join(' · ');
+                return <MediaCard class="static rf-ghost" title={p.data.title} level={C} kicker={kickOf(p)} summary={factText(p.data.summary,locale)} badge={badge} i={i % 2} dot={false}>
+                    <svg slot="media" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label={t('references.placeholder')}>
+                      <defs><linearGradient id={g} gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="116" y2="0"><stop offset="0" stop-color="#ff9e29" /><stop offset=".5" stop-color="#db64e8" /><stop offset="1" stop-color="#33edf2" /></linearGradient></defs>
+                      {f.sky.map((d) => <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r=".45" fill="#f6f1e8" opacity={d.o.toFixed(2)} />)}
+                      <g fill={`url(#${g})`}>{f.dots.map((d, k) => <circle class:list={{ tw: d.tw }} style={d.tw ? `--d:${(k % 7) * 0.6}s` : undefined} cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r="1.05" />)}</g>
+                    </svg>
+                </MediaCard>;
+              })()}
+            {ctrl && <button class="rf-teaser-btn mono" type="button" data-teaser-toggle aria-pressed="false" aria-label={ctrl.playAria}
+              title={ctrl.playAria} data-play-aria={ctrl.playAria} data-pause-aria={ctrl.pauseAria}
+              data-idle-label={ctrl.idle} data-playing-label={ctrl.playing}>
+              <Icon name="play" size={11} strokeWidth={2.2} class="rf-ico-play" />
+              <Icon name="pause" size={11} strokeWidth={2.2} class="rf-ico-pause" />
+              <span data-teaser-label>{ctrl.idle}</span>
+            </button>}
+          </div>;
+        })}
+      </div>
+    ))}
   </div>
   <p class="rf-empty" data-ref-empty hidden>{t('references.noShowsMatchYourSelection')} <button class="link" type="button" data-ref-clear>{t('references.showAll')}</button></p>
 </section>
@@ -118,6 +138,7 @@ const formation = (seed: string) => {
 
   /* Karten: Videos groß in zwei Spalten, die übrigen in drei */
   .rf-lists { display: grid; gap: clamp(var(--space-9), 4vw, var(--space-14)); }
+  .ref-item { position: relative; }
   .rf-grid { display: grid; gap: clamp(var(--space-7), 3vw, var(--space-11)) clamp(var(--space-4), 2vw, var(--space-7)); }
   .rf-feature { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rf-rest { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -137,7 +158,9 @@ const formation = (seed: string) => {
 
 <script>
   import { t } from '../../i18n/ui.mjs';
+  import { initReferenceTeasers } from '../../scripts/reference-teaser';
   for (const root of document.querySelectorAll<HTMLElement>('[data-refs]')) {
+    initReferenceTeasers(root);
     const form = root.querySelector<HTMLFormElement>('[data-ref-filter]')!;
     const status = root.querySelector<HTMLElement>('[data-ref-status]')!;
     const reset = root.querySelector<HTMLButtonElement>('[data-ref-reset]')!;
@@ -168,6 +191,7 @@ const formation = (seed: string) => {
       status.querySelector('[data-ref-label]')!.textContent = active ? t('references.ofTotal', { count: total }) : n === 1 ? 'Show' : 'Shows';
       reset.hidden = !active; empty.hidden = n > 0;
       selects.forEach((s) => s.parentElement!.classList.toggle('on', !!s.value));
+      document.dispatchEvent(new Event('flyingstars:refs-filtered'));
       if (fromUser) {
         const q = new URLSearchParams(location.search); want.forEach(([k, v]) => (v ? q.set(k, v) : q.delete(k)));
         history.replaceState(null, '', `${location.pathname}${q.size ? `?${q}` : ''}${location.hash}`);
