@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { kidRig, kidPose } from './chopper-play.js';
 import { chopperMood } from './chopper-moods.js';
-import { CHOPPER_COUNT } from './chopper.js';
+import { CHOPPER_COUNT, dogRig } from './chopper.js';
 import { apply } from './rig2d.js';
 
 test('Beide Kinder gehen mit festem Fuß in die Knie und werfen aus dem Handgelenk', () => {
@@ -18,13 +18,15 @@ test('Beide Kinder gehen mit festem Fuß in die Knie und werfen aus dem Handgele
   }
 });
 
-test('Chopper wendet sich durch die Tiefe, Ball und Frisbee treffen abwechselnd sein Maul', async () => {
-  const {count,behaviour}=await chopperMood('play');
+test('Der Dackel aus der 404 fängt Ball und Frisbee abwechselnd mit dem Maul', async () => {
+  const {count,colors,behaviour}=await chopperMood('play');
+  const dog=dogRig();
+  assert.deepEqual(colors.slice(0,3*CHOPPER_COUNT),dog.colors,'Fell, Halsband und Propeller');
   const x=new Float32Array(count), y=new Float32Array(count), wt=new Float32Array(count);
   const at=t=>behaviour(1+t,x,y,{wt});
-  const span=()=>Math.max(...x.slice(0,CHOPPER_COUNT))-Math.min(...x.slice(0,CHOPPER_COUNT));
   at(0);
-  const profile=span();
+  assert.deepEqual(wt.slice(0,CHOPPER_COUNT),dog.light,'Lichtgewicht der Konturen');
+  const eye=dog.pts.findIndex(d=>d.tag==='eye');
   for (const start of [0,6.2]) {
     at(start+2.15);
     const ball=count-29, disc=count-16, first=start ? disc : ball, last=start ? count : disc;
@@ -32,19 +34,34 @@ test('Chopper wendet sich durch die Tiefe, Ball und Frisbee treffen abwechselnd 
     const mx=mean(x),my=mean(y);
     assert.ok((start?mx:-mx)>0.3);
     assert.ok(Math.min(...x.slice(0,CHOPPER_COUNT).map((v,i)=>Math.hypot(v-mx,y[i]-my)))<0.043);
-    at(start+5.4);
-    assert.ok(span()<0.34*profile,'Wende im Raum');
+    assert.ok((start?1:-1)*x[eye]>0,'Blick zum werfenden Kind');
   }
 });
 
-test('Beim Rollenwechsel bleibt die Hand am Spielzeug, auch über die Schleifennaht', async () => {
+test('Kein Sprung bei Abwurf, Fang und Rollenwechsel bis über die Schleifennaht', async () => {
   const {count,behaviour}=await chopperMood('play');
   const x=new Float32Array(count), y=new Float32Array(count);
   behaviour(1,x,y);
-  for (const t of [6.2,12.4]) {
+  for (const half of [0,6.2]) for (const local of [0.85,2.15,3.4,4.6,5.2,6.2]) {
+    const t=half+local;
     behaviour(1+t-0.00001,x,y);
     const beforeX=x.slice(), beforeY=y.slice();
     behaviour(1+t+0.00001,x,y);
     for(let i=0;i<count;i++) assert.ok(Math.hypot(x[i]-beforeX[i],y[i]-beforeY[i])<0.0001);
   }
+});
+
+test('Bei reduzierter Bewegung bleibt der erste Fang stehen', async () => {
+  const {count,behaviour}=await chopperMood('play');
+  const x=new Float32Array(count), y=new Float32Array(count);
+  behaviour(0,x,y);
+  const stillX=x.slice(), stillY=y.slice();
+  behaviour(1,x,y);
+  behaviour(3.25,x,y);
+  assert.deepEqual(x,stillX);
+  assert.deepEqual(y,stillY);
+  behaviour(9.35,x,y);
+  behaviour(0,x,y);
+  assert.deepEqual(x,stillX);
+  assert.deepEqual(y,stillY);
 });

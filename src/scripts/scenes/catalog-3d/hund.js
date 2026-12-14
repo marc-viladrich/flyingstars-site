@@ -684,17 +684,16 @@ const toBuild = (p) => [-p[0] / MODEL_SCALE, p[1] / MODEL_SCALE, p[2] / MODEL_SC
 /** Leuchtende Bahnen je Drohnenzahl: Stufe 1 ab 280, Stufe 2 ab 400. */
 const linesFor = (n) => shape().lines.filter((l) => n >= LEVEL_AT[l.lvl]);
 
-function dogGeometry(n, withBall) {
-  const S = shape();
-  const lines = linesFor(n).filter(l => withBall || !l.tag.startsWith('ball'));
-  const parts = lines.map((l) => curves(l.tag, [{ pts: l.pts.map(toShow), closed: !!l.closed }], { w: l.w }));
-  parts.push(spot('eye', toShow(S.eye), 1, 0.02), spot('tag', toShow(S.tagAt), n >= 400 ? 3 : 1, 0.014));
-  return assemble(parts, n);
-}
-
-function bindDog(geometry, live, withBall) {
+export const hund = body(function* (n, stufe = '3D+') {
+  const geometry = yield () => {
+    const S = shape();
+    const parts = linesFor(n).map((l) => curves(l.tag, [{ pts: l.pts.map(toShow), closed: !!l.closed }], { w: l.w }));
+    parts.push(spot('eye', toShow(S.eye), 1, 0.02), spot('tag', toShow(S.tagAt), n >= 400 ? 3 : 1, 0.014));
+    return assemble(parts, n);
+  };
   // Ab hier im Hauptthread: aus Punkten und Teilnamen werden Skin-Gewichte, Farben und Licht (kein Strahlenwurf)
   const prims = skinPrims();
+  const live = stufe === '3D+';
   const drones = geometry.pts.map((q, j) => {
     const p = toBuild(q), tag = geometry.tags[j], [kind, side, role] = tag.split('|');
     let sk;
@@ -758,18 +757,15 @@ function bindDog(geometry, live, withBall) {
     }
   }
   let memoT = NaN, M = null, bf = null, open = 0;
-  function update(t) {
+  return { pts, hold: CYCLE, fitTimes: Array.from({length: 29}, (_,i)=>i*CYCLE/28), live: (b, j, t, o) => {
     if (t !== memoT) {
       memoT = t;
       const q = pose(t, live);
-      M = boneMats(q);
-      if (withBall) bf = ballFrame(t, M, live);
+      M = boneMats(q); bf = ballFrame(t, M, live);
       // Innenkonturen sind nur bei freiem, geöffnetem Fang zu sehen.
       open = sstep((-q.jaw - 0.09) / 0.23) * (1 - holdWeight(t / CYCLE));
       if (live) plant(t, M);
     }
-  }
-  function sample(j, o) {
     const d = drones[j], x = d.p[0], y = d.p[1], z = d.p[2];
     let X = 0, Y = 0, Z = 0;
     if (!d.bones.length) { // Roter Ball: fliegt im Bogen ins Maul, wird gehalten und prallt wieder ab
@@ -788,31 +784,8 @@ function bindDog(geometry, live, withBall) {
       const offset=feet[d.foot];
       X+=d.sole*offset[0]; Y+=d.sole*offset[1];
     }
-    o[0] = X; o[1] = Y; o[2] = Z;
+    o[0] = -X * MODEL_SCALE; o[1] = Y * MODEL_SCALE; o[2] = Z * MODEL_SCALE;
     o[3] = d.oral ? d.light * open : d.light;
-  }
-  return { pts, update, sample, onHead: p => applyMat(M[B.head], p) };
-}
-
-// Die Spielszene hat eigene Wurfobjekte und projiziert den Hund direkt in den 2D-Schwarm.
-// Fang und Mütze bewegen sich im selben Kopfraum wie der Unterkiefer.
-export function playDog(n) {
-  const shape = dogGeometry(n, false);
-  const dog = bindDog(shape, true, false);
-  return {
-    ...dog, tags: shape.tags,
-    frame: phase => dog.update(phase * CYCLE),
-    mouth: () => dog.onHead(MOUTH_LOCAL),
-  };
-}
-
-export const hund = body(function* (n, stufe = '3D+') {
-  const geometry = yield () => dogGeometry(n, true);
-  const dog = bindDog(geometry, stufe === '3D+', true);
-  return { pts: dog.pts, hold: CYCLE, fitTimes: Array.from({length: 29}, (_,i)=>i*CYCLE/28), live: (b, j, t, o) => {
-    dog.update(t);
-    dog.sample(j, o);
-    o[0] *= -MODEL_SCALE; o[1] *= MODEL_SCALE; o[2] *= MODEL_SCALE;
     turn(o, t, -0.26, 0.16, 13, 0, 0);
   } };
 });

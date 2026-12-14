@@ -1,7 +1,7 @@
-// Danke/Team behalten ihren Dackel mit Salto. Bei der Hochzeit spielt der geriggte
-// Kataloghund mit Choppers Propellermütze abwechselnd mit beiden Kindern.
-// Bei reduzierter Bewegung steht das Bild beim ersten Fang.
-import { gradientAt } from './swarm.js';
+// Chopper aus der 404 zeigt bei Danke/Team einen Salto und fängt bei der
+// Hochzeit abwechselnd Ball und Frisbee. Bei reduzierter Bewegung steht das
+// Spiel beim ersten Fang.
+import { gradientAt, hash } from './swarm.js';
 import { chopperParts, CHOPPER_COUNT, DOG_CENTER, putDog } from './chopper.js';
 import { kidRig, kidPose, KID_DRONES } from './chopper-play.js';
 import { skin } from './rig2d.js';
@@ -28,7 +28,7 @@ export const PLAY_SCALE = 0.75;
 export const PLAY_BOX = { w: 2.44, h: 1.12 };
 /** Maßstab des Schwarms (Anteil der kürzeren Bühnenseite je Einheit), damit PLAY_BOX in eine Bühne w × h passt. */
 export const playScale = (w, h) => Math.min(w / PLAY_BOX.w, h / PLAY_BOX.h) / Math.min(w, h);
-// Beide Hunde nutzen 226 Punkte einschließlich Propeller.
+// Gleiche Figur einschließlich Propeller in beiden Stimmungen.
 const DOG = CHOPPER_COUNT, PLAY_DOG = CHOPPER_COUNT;
 export const MOOD_COUNT = { happy: DOG, play: PLAY_DOG + kidCount('girl') + kidCount('boy') + BALL + DISC };
 
@@ -85,11 +85,11 @@ function happyPose(t) {
  * @param {'happy'|'play'} mood
  */
 export async function chopperMood(mood) {
+  const dog = await chopperParts();
   const count = MOOD_COUNT[mood];
   const colors = new Uint8Array(count * 3);
+  colors.set(dog.colors, 0);
   if (mood === 'happy') {
-    const dog = await chopperParts();
-    colors.set(dog.colors, 0);
     let t0 = null;
     const behaviour = (T, tx, ty, sw) => {
       if (t0 === null && T) t0 = T;
@@ -100,8 +100,7 @@ export async function chopperMood(mood) {
     return { count, colors, behaviour };
   }
 
-  const { playDog } = await import('../scenes/catalog-3d/hund.js');
-  return playScene(playDog(PLAY_BODY), count, colors);
+  return playScene(dog, count, colors);
 }
 
 /** Kurz abgeben, damit der Bau der Figuren (je einige 10 ms) keine lange Aufgabe am Stück wird. */
@@ -110,8 +109,8 @@ const idle = () => new Promise((r) => setTimeout(r, 0));
 // ---------- play: 12,4 s, erst wirft das Mädchen (Ball), dann der Junge (Frisbee) ----------
 const P = 12.4, H = P / 2, w = TAU / P;
 // Abstand Kind ↔ Chopper (Runde 10b, Marc: „Die Kinder brauchen nur etwas mehr Abstand zu Chopper“): Chopper steht mittig,
-// die Kinder bei ±0,83. Wächter: scripts/chopper-play.test.mjs (Mindestabstand über die ganze Schleife).
-const K = 0.86, DK = 0.49, floor = 0.492, girlX = -0.84, boyX = 0.84, dogX = 0;
+// die Kinder bei ±0,84. Wächter: scripts/chopper-play.test.mjs (Mindestabstand über die ganze Schleife).
+const K = 0.86, DK = 0.755, floor = 0.492, girlX = -0.84, boyX = 0.84, dogX = 0, DOG_MID = 0.112;
 const RELEASE = 0.85, CATCH = 2.15, DROP = 3.4, HOME = 4.6, PICK = 5.2;
 /** Nachlauf: Haare, Rock und Wirbel folgen der Bewegung um LAG Sekunden verzögert. */
 const LAG = 0.16;
@@ -177,89 +176,41 @@ function kidQ(role, side, ph, u) {
   return q;
 }
 
-// 3D-Kataloghund ohne dessen Ball. Die Mütze sitzt im Kopfkoordinatensystem.
-// Die Sprungphase trifft den Fang bei 0,5 und den Abwurf bei knapp 0,8.
-// In der Pause dreht sich der Körper um die Hochachse zum nächsten Kind.
-const DOME = 9, AXLE = 3, ROTOR = 14;
-export const PLAY_BODY = PLAY_DOG - DOME - AXLE - ROTOR;
-// Durch die Gelenkbeugung stauchen sich auf der einen Seite des Knies die
-// Abstände und öffnen sich auf der anderen. Die acht Laufkonturen jeweils
-// zwischen Schulter/Hüfte und Zehen in gleicher Bogenlänge abtasten.
-function limbSpacing(dog) {
-  const edges=[];
-  for (let i=0; i<PLAY_BODY; i++) {
-    const tag=dog.tags[i];
-    if (!tag.startsWith('fore|') && !tag.startsWith('hind|')) continue;
-    const a=dog.pts[i], b=dog.pts[i-1];
-    if (tag!==dog.tags[i-1] || Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>0.18) edges.push([i,i]);
-    edges.at(-1)[1]=i;
-  }
-  const arc=new Float32Array(PLAY_BODY), x=new Float32Array(PLAY_BODY), y=new Float32Array(PLAY_BODY);
-  return (tx,ty)=>{
-    for (const [a,b] of edges) {
-      if (b-a<2) continue;
-      for(let j=a; j<=b; j++){
-        x[j]=tx[j]; y[j]=ty[j];
-        arc[j]=j===a ? 0 : arc[j-1]+Math.hypot(x[j]-x[j-1],y[j]-y[j-1]);
-      }
-      let j=a+1;
-      for(let i=a+1; i<b; i++){
-        const d=arc[b]*(i-a)/(b-a);
-        while(j<b && arc[j]<d) j++;
-        const u=(d-arc[j-1])/(arc[j]-arc[j-1] || 1);
-        tx[i]=x[j-1]+u*(x[j]-x[j-1]);
-        ty[i]=y[j-1]+u*(y[j]-y[j-1]);
-      }
-    }
-  };
+/** Dackel: Pose in Hälfte v (Zeit u für Dauerbewegungen). */
+function dogDrive(v, u) {
+  const crouch = hill(v, 0.95, 1.45, 0.22);
+  const up = ease(span(v, 1.3, 2.12)), down = ease(span(v, 2.35, 3.05)), lift = up * (1 - down);
+  const land = hill(v, 3.0, 3.4, 0.14);
+  const y = 0.42 * lift + 0.012 * lift * Math.sin(16 * w * u);
+  return { crouch, lift, land, y };
 }
-
-function gameDog(dog, colors) {
-  const local = [0,0,0,1], spaceLimbs = limbSpacing(dog);
-  // Bei der Wende führt der Kopf, die Hinterhand zieht nach.
-  const lead = dog.pts.map(p=>Math.max(-1,Math.min(1,-p[0]/0.68)));
-  const cap = Array.from({length: DOME}, (_,k) => {
-    const a = Math.PI * k / (DOME-1);
-    return [0.423 + 0.116 * Math.cos(a), 0.477 + 0.084 * Math.sin(a), 0.025];
-  });
-  for (let k=1; k<=AXLE; k++) cap.push([0.423,0.561+k*0.033,0.025]);
-  dog.pts.forEach((p,j) => colors.set(p.slice(3), j*3));
-  for (let j=PLAY_BODY; j<PLAY_DOG; j++) colors.set(j < PLAY_BODY+DOME ? [221,104,235] : [75,227,247], j*3);
-
-  return (v, face, tx, ty, wt) => {
-    dog.frame(Math.min(1, v / (2*CATCH)));
-    const turn = ease(span(v,HOME,H));
-    const yaw = 0.44 + (Math.PI-0.88)*turn;
-
-    const lift = hill(v,1.04,3.04,0.91);
-    const height = floor - DK*0.506 - 0.24*lift;
-    // Bei der kurzen Frontansicht verdecken sich die Konturen. Licht zurücknehmen.
-    const facing = Math.sin(Math.PI * turn);
-    const xAt = (p,bias) => {
-      const a = yaw + 0.21*facing*bias;
-      return dogX + DK*(face*Math.cos(a)*p[0] + Math.sin(a)*p[2]);
-    };
-    const project = (i,p,light) => {
-      tx[i] = xAt(p, lead[i] ?? 1);
-      const step = p[1]<-0.18 ? 0.046*facing*ease(clamp01((-p[1]-0.18)/0.28)) *
-        Math.max(0, Math.sin(TAU*turn + (p[0]>0?0:Math.PI) + (p[2]>0?Math.PI:0))) : 0;
-      ty[i] = height - DK*p[1] - step;
-      if (wt) wt[i] = light * (1-0.48*facing*facing);
-    };
-    for(let i=0;i<PLAY_BODY;i++) {
-      dog.sample(i,local);
-      project(i,local,local[3]);
-    }
-    spaceLimbs(tx,ty);
-    cap.forEach((p,k)=>project(PLAY_BODY+k,dog.onHead(p),0.94));
-    const spin = TAU*(v/H + 3*ease(span(v,0.55,3.5)));
-    for(let k=0;k<ROTOR;k++) {
-      const r = (k-(ROTOR-1)/2)*0.034;
-      const p = dog.onHead([0.423+r*Math.cos(spin),0.66+0.14*r*Math.sin(spin),0.025+r*Math.sin(spin)]);
-      project(PLAY_BODY+cap.length+k,p,0.9-0.42*Math.abs(Math.sin(spin)));
-    }
-    const p = dog.mouth();
-    return [xAt(p,1), height-DK*p[1]];
+function dogQ(v, u) {
+  const d = dogDrive(v, u), b = dogDrive(v - 0.06, u - 0.06), c = dogDrive(v - 0.14, u - 0.14);
+  const vy = (d.y - b.y) / 0.06, vyLate = (b.y - c.y) / 0.08;
+  const excite = hill(v, 2.1, 4.4, 0.4), fly = d.lift;
+  const wag = 24 * w * u, amp = 0.2 + 0.15 * excite + 0.07 * fly;
+  const paddle = Math.sin(30 * w * u);
+  const settle = v > 3.0 && v < 4.2 ? Math.sin(TAU * 2.6 * (v - 3.0)) * Math.exp(-3 * (v - 3.0)) : 0;
+  const flutter = fly * 0.14 * Math.sin(18 * w * u);
+  return {
+    y: d.y, squash: 1 - 0.06 * d.crouch - 0.08 * d.land,
+    a: 0.15 * hill(v, 1.2, 2.05, 0.35) - 0.1 * hill(v, 2.3, 3.05, 0.3) + 0.015 * Math.sin(2 * w * u),
+    spine: 0.05 * fly - 0.03 * d.crouch,
+    neck: 0.07 * hill(v, 0.5, 2.0, 0.4) - 0.05 * d.crouch,
+    head: 0.12 * hill(v, 0.5, 2.0, 0.4) - 0.14 * hill(v, 2.05, 2.45, 0.12) + 0.08 * hill(v, 2.4, 3.4, 0.2) + 0.04 * Math.sin(4 * w * u),
+    // Ohr flattert im Propellerwind und schwingt beim Steigen/Sinken natürlich mit (klappt nie unnatürlich waagerecht weg)
+    ear: [
+      Math.max(-0.55, Math.min(0.32, 0.22 * vy - 0.18 * fly)) + flutter + 0.24 * settle + 0.06 * Math.sin(6 * w * u),
+      Math.max(-0.45, Math.min(0.3, 0.25 * vyLate - 0.12 * fly)) + 1.2 * flutter + 0.22 * settle,
+    ],
+    // Rute fröhlich aufrecht wedelnd (negativ = aufwärts/vorwärts, bleibt weit weg vom wartenden Kind)
+    tail: [-0.14 + amp * Math.sin(wag), 0.7 * amp * Math.sin(wag - 0.9), 0.6 * amp * Math.sin(wag - 1.8)],
+    legs: {
+      fN: [fly * (0.28 + 0.18 * paddle) - 0.12 * d.crouch, -fly * (0.48 + 0.22 * paddle) + 0.22 * d.crouch], fF: [fly * (0.24 - 0.18 * paddle) - 0.12 * d.crouch, -fly * (0.48 - 0.22 * paddle) + 0.22 * d.crouch],
+      hN: [-fly * (0.34 + 0.18 * paddle) + 0.12 * d.crouch, fly * (0.4 + 0.2 * paddle) - 0.18 * d.crouch], hF: [-fly * (0.3 - 0.18 * paddle) + 0.12 * d.crouch, fly * (0.4 - 0.2 * paddle) - 0.18 * d.crouch],
+    },
+    // Propeller: Grunddrehung (14 halbe Umdrehungen je Schleife) + 10 halbe beim Abheben; Phase so, dass er bei Ruhe, Fang und Standbild breit steht
+    blade: 2.55 + (14 * Math.PI / P) * u + 10 * Math.PI * ease(span(v, 0.9, 3.4)) + (u >= H ? 10 * Math.PI : 0),
   };
 }
 
@@ -269,12 +220,18 @@ async function playScene(dog, count, colors) {
   const boy = kidRig('boy');
   // Farben und Licht je Drohne in der Reihenfolge des Verhaltens: Hund mit Propeller, Mädchen, Junge, Ball, Frisbee
   const light = new Float32Array(count);
-  const placeDog = gameDog(dog, colors);
+  light.set(dog.light, 0);
   let ci = PLAY_DOG;
   for (const f of [girl, boy]) for (const q of f.pts) { colors.set(q.tag === 'hair' ? f.hairColor : KID_COLOR[q.tag](q), 3 * ci); light[ci++] = q.light; }
   for (let b = 0; b < BALL + DISC; b++) { colors.set(b < BALL ? [240, 46, 64] : [96, 220, 255], 3 * ci); light[ci++] = 1; }
 
+  const sA = new Float32Array(PLAY_DOG), sB = new Float32Array(PLAY_DOG), sC = new Float32Array(PLAY_DOG), sD = new Float32Array(PLAY_DOG);
+  const delay = Float32Array.from({ length: PLAY_DOG }, (_, d) => hash(d, 5) * 0.35);
+  const offX = Float32Array.from({ length: PLAY_DOG }, (_, d) => hash(d, 11) - 0.5), offY = Float32Array.from({ length: PLAY_DOG }, (_, d) => hash(d, 13) - 1); // Wolke nur nach oben, nie unter den Boden
   const o = [0, 0];
+
+  /** Hund in tx/ty über das gemeinsame putDog() aus chopper.js; gibt die Lage des Mauls zurück. */
+  const placeDog = (q, face, tx, ty) => putDog(dog, q, { x: dogX, y: floor, size: DK, face, ox: DOG_MID, oy: 0 }, tx, ty, 0).mouth;
   /** Kind in tx/ty ab Index i; liefert nächsten Index und die Lage der Hand zum Hund. */
   const putKid = (f, q, ox, tx, ty, i, handSide) => {
     const M = kidPose(f, q);
@@ -290,7 +247,7 @@ async function playScene(dog, count, colors) {
     const p=skin(kidPose(f,q),f.hand[i?'L':'R']);
     return [(i?boyX:girlX)+K*p[0],floor-K*p[1]];
   });
-  const targets = [-1,1].map(face=>placeDog(CATCH,face,new Float32Array(PLAY_DOG),new Float32Array(PLAY_DOG)));
+  const targets = [-1,1].map((face,half)=>placeDog(dogQ(CATCH, half*H + CATCH), face, sA, sB));
 
   let t0 = null;
   const behaviour = (T, tx, ty, sw) => {
@@ -300,7 +257,20 @@ async function playScene(dog, count, colors) {
     if (sw?.wt) sw.wt.set(light);
     const half = u < H ? 0 : 1, v = u - half * H;
     const face = half === 0 ? -1 : 1; // Chopper schaut zum werfenden Kind
-    const mouth = placeDog(v, face, tx, ty, sw?.wt);
+    const dq = dogQ(v, u);
+    // Wende zum anderen Kind am Ende jeder Hälfte als lebendige Wolke (wie die 404)
+    const tk = span(v, HOME, H);
+    let mouth;
+    if (tk <= 0) mouth = placeDog(dq, face, tx, ty);
+    else {
+      placeDog(dq, face, sA, sB);
+      mouth = placeDog(dq, -face, sC, sD);
+      for (let d = 0; d < PLAY_DOG; d++) {
+        const e = ease(clamp01((tk - delay[d]) / 0.65)), a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, c = e * e;
+        const mx = (sA[d] + sC[d]) / 2 + offX[d] * 0.5, my = (sB[d] + sD[d]) / 2 + offY[d] * 0.35;
+        tx[d] = a * sA[d] + b * mx + c * sC[d]; ty[d] = a * sB[d] + b * my + c * sD[d];
+      }
+    }
     // Werfendes Kind dieser Hälfte, das andere winkt beim Fang
     const g = putKid(girl, kidQ(half === 0 ? 'throw' : 'wait', 1, 0.4, u), girlX, tx, ty, PLAY_DOG, 'R');
     const by = putKid(boy, kidQ(half === 1 ? 'throw' : 'wait', -1, 2.3, u), boyX, tx, ty, g.i, 'L');
