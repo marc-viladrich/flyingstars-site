@@ -20,7 +20,7 @@ const tier = tierOf(tierId), tierIndex = PRICE_MODEL.tiers.findIndex((x) => x.id
 // Leistungen je Stufe (Marc, 14.12.2026): Preis, darunter ALLE Leistungen als Liste mit Haken in der ursprünglichen
 // Aufteilung 6/6/7. Freie Hand nennt ihre zwei Feedbackschritte einzeln; bei Gemeinsam und Bis ins Detail steht die
 // Zahl der Schleifen als letzter Punkt und kommt aus dem Preismodell (tier.feedbackLoops).
-const TIER_ITEM_COUNT: Record<TierId, number> = { 'freie-hand': 6, gemeinsam: 5, detail: 6 };
+const TIER_ITEM_COUNT: Record<TierId, number> = { 'freie-hand': 6, gemeinsam: 5, detail: 7 };
 const tierItems = variant === 'tier' ? [
   ...Array.from({ length: TIER_ITEM_COUNT[tierId] }, (_, i) => t(`preise.tier.${tierId}.${i + 1}`)),
   ...(tierIndex > 0 ? [t(`preise.tier.${tierId}.loops`, { n: tier.feedbackLoops })] : []),
@@ -81,7 +81,7 @@ const key = packageId.toLowerCase();
   .tier-benefits { display: grid; align-content: start; gap: var(--space-3); }
   .tier-intro { margin: 0; color: var(--muted); font-size: var(--text-base); line-height: 1.45; }
   /* Haken statt Punkt: überschreibt den Listenpunkt aus .tier li (global.css) nur in dieser Variante */
-  .tier-design .tier-benefits ul { align-content: start; gap: var(--space-2-5); font-size: var(--text-base); line-height: 1.45; color: var(--text); }
+  .tier-design .tier-benefits ul { align-content: start; gap: var(--space-3-5); font-size: var(--text-base); line-height: 1.45; color: var(--text); }
   .tier-design .tier-benefits li { grid-template-columns: 1.125rem minmax(0, 1fr); gap: var(--space-2-5); align-items: start; }
   .tier-design .tier-benefits li::before { content: none; }
   .tier-design .tier-benefits :global(.ico) { color: var(--dot); margin-top: 0.1em; }

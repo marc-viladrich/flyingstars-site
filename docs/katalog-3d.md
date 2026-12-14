@@ -78,7 +78,7 @@ Aufbau je Motiv und Drohnenzahl 2–6 ms (Median, Node, Rechner unter Last), ein
 | Gegenstand | Cocktailglas | Kelch, Stiel, Fuß, Drink-Oberfläche, Strohhalm, Schirmchen | Schirmchen dreht sich, Licht über den Drink |
 | Gegenstand | Bierkrug | bauchiger Krug, Henkel als Röhre, Schaumkrone | Licht steigt als Bläschen |
 | Zeichen | Stern | geschliffener Stern mit Graten vorn und hinten | dreht sich ganz, Licht läuft die Grate |
-| Zeichen | Galaxie | zwei Spiralarme in einer gekippten Scheibe, Kern | Scheibe dreht sich |
+| Zeichen | Galaxie | goldener Kern, zwei Spiralarme von Rosa bis Blauviolett | Der Rand folgt dem Kern verzögert. Ab 300 Drohnen läuft der Farbwechsel der Originalshow auf denselben durchgängigen Bahnen. |
 | Zeichen | Sonne | Kugelkern, Strahlenkrone abwechselnd vor und hinter der Bildebene | Krone dreht sich, Licht läuft hinaus |
 
 Damit haben 32 der 77 Auftritte flacher Katalogmotive in den Anlass-Folgen eine 3D-Fassung (die mehrfach gezeigten Stern, Galaxie, Taube, Konfetti, Diskokugel, Ballons alle).

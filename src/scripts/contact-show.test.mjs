@@ -167,12 +167,22 @@ test('Hinweise am Feld: unter 100 angehoben, kurz und in allen Sprachen', () => 
   assert.equal(createTranslator('de')('contactform.dronesQuestion'), 'Wie viele Drohnen möchtet ihr?');
 });
 
-test('Kalender zeigt den Formularpreis und die Rabatte ohne Buchstabencodes', () => {
-  const calendar = source('./date-calendar.ts'), contact = source('./contact.ts');
-  assert.match(contact, /dateCalendar\(date, locale, .+quoteFor\(day\)/);
-  assert.match(calendar, /money\(amount, locale\)/);
-  assert.match(calendar, /quote\(cell.dataset.iso\)/);
-  assert.doesNotMatch(calendar, /discountsFor|discountWinter|dataset.rate|fromCharCode/);
+test('Kalender zeigt nur Datum und Rabatt, ohne Preis-Tooltip oder Buchstabencodes', () => {
+  const calendar = source('./date-calendar.ts');
+  assert.match(calendar, /dateTerms\(cell.dataset.iso, today\)/);
+  assert.doesNotMatch(calendar, /money\(|\.title\s*=|setAttribute\(['"]title|quote\(|dataset.rate|fromCharCode/);
+  const css = source('../components/InquiryFormStyles.astro');
+  const levels = [...css.matchAll(/data-discount="(\d+)"\]\) \{ --tint: ([.\d]+); --ring: ([.\d]+)/g)];
+  assert.deepEqual(levels.map(m => Number(m[1])), [5, 10, 15]);
+  for (const [i, level] of levels.entries()) {
+    if (i === 0) continue;
+    assert.ok(Number(level[2]) - Number(levels[i-1][2]) >= 0.12);
+    assert.ok(Number(level[3]) - Number(levels[i-1][3]) >= 0.25);
+  }
+  for (const item of ['.cal-key i', 'td[data-discount] .cal-day']) {
+    const rule = css.split(item + ') {')[1].split('}')[0];
+    assert.ok(rule.includes('var(--tint)') && rule.includes('var(--ring)'));
+  }
   assert.match(calendar, /cell.dataset.discount/);
   for (const locale of ['de','en','nl']) for (const key of ['earlyHint','dateDiscount','priceBadge']) {
     const value = createTranslator(locale)('contactform.'+key,{percent:'10 %'});

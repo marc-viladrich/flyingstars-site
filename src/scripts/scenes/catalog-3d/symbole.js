@@ -57,7 +57,12 @@ export const galaxie = body(function* (n, stufe) {
   // Kern: ein kleiner Kugelumriss (die Bildebene schneidet die Kugel immer als Kreis), keine Querlinie
   const core = ellipsoid('core', [0, 0, 0.06], [0.1, 0.1, 0.1], { lat: [] });
   const shape = yield () => assemble([core, arms, ...inner], n);
-  const pts = colour(shape, { core: WARM, polar: GOLD }, () => [255, 175, 96]);
+  const edge = mix(VIOLET, CYAN, 0.55);
+  const pts = colour(shape, { core: mix(GOLD, WARM, 0.55), polar: mix(CYAN, WARM, 0.4) }, (p) => {
+    const y = p[1] * Math.cos(TILT) + p[2] * Math.sin(TILT);
+    const u = Math.min(1, Math.hypot(p[0], y) / 0.98);
+    return u < 0.45 ? mix(GOLD, PINK, u / 0.45) : mix(PINK, edge, (u - 0.45) / 0.55);
+  });
   return { pts, live: (b, j, t, o) => {
     const y = o[1] * Math.cos(TILT) + o[2] * Math.sin(TILT), z = -o[1] * Math.sin(TILT) + o[2] * Math.cos(TILT);
     o[1] = y; o[2] = z;

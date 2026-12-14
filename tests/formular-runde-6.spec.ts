@@ -1,4 +1,3 @@
-import { money } from '../src/lib/price-core.mjs';
 import { percent } from '../src/content/offer-core.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { createTranslator } from '../src/i18n/ui.mjs';
@@ -14,7 +13,7 @@ const more = (page: Page) => page.locator('#inquiry-form [data-step1-more]');
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 test.describe('Kalender: Rabattstufen', () => {
-  test('Tönung je Rabatt, Legende, genaue Preise im Namen, kein Silvester-Sonderfall', async ({ page }) => {
+  test('Tönung je Rabatt, Legende, kein Preis im Kalender, kein Silvester-Sonderfall', async ({ page }) => {
     // fester „heute“: Montag, 11.01.2027 → Frühbucher ab Sonntag, 11.07.2027; Mo–Do −5 %, zusammen −15 %
     const now = new Date('2027-01-11T10:00:00');
     await page.clock.setFixedTime(now);
@@ -32,16 +31,17 @@ test.describe('Kalender: Rabattstufen', () => {
     for (const month of [1,7,12]) {
       const current = Number((await dialog.locator('[data-iso]').first().getAttribute('data-iso'))!.slice(5,7));
       for(let m=current;m<month;m++) await next.click();
+      await expect(dialog).not.toContainText(/€|EUR/);
       await expect(dialog.locator('sup')).toHaveCount(0); // keine A/B-Marken mehr
       await expect(dialog.locator('[data-rate]')).toHaveCount(0);
       for (const [iso, discount] of Object.entries(expected).filter(([iso]) => Number(iso.slice(5,7)) === month)) {
         const q = showQuote(DRONES_START,'freie-hand',iso,now);
         expect(q.discount).toBe(discount);
-        await expect(day(iso)).toHaveAccessibleName(new RegExp(money(q.amount,'de')));
-        await expect(day(iso)).toHaveAttribute('title', new RegExp(money(q.amount,'de')));
+        await expect(day(iso)).not.toHaveAccessibleName(/€|EUR/);
+        await expect(day(iso)).not.toHaveAttribute('title');
         if (discount) {
           await expect(day(iso)).toHaveAttribute('data-discount', String(discount));
-          expect(await day(iso).getAttribute('title')).toContain(badge(discount));
+          expect(await day(iso).getAttribute('aria-label')).toContain(badge(discount));
           await expect(dialog.locator(`.cal-key[data-discount="${discount}"]`)).toHaveText(badge(discount));
         } else await expect(day(iso)).not.toHaveAttribute('data-discount',/./);
       }
@@ -51,7 +51,7 @@ test.describe('Kalender: Rabattstufen', () => {
     const bg = (iso: string) => day(iso).locator('.cal-day').evaluate(el=>getComputedStyle(el).backgroundColor);
     const alpha = (c: string) => Number(c.match(/[\d.]+(?=\))/)?.[0] ?? 0);
     const [t10, t15] = [alpha(await bg('2027-12-31')), alpha(await bg('2027-12-30'))];
-    expect(t15).toBeGreaterThan(t10);
+    expect(t15 - t10).toBeGreaterThanOrEqual(0.12);
     const tint = await bg('2027-12-30');
     await day('2027-12-30').click();
     await page.getByLabel(t('contactform.whenShouldItFly')).click();

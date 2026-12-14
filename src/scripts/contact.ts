@@ -54,7 +54,7 @@ if (form) {
     date.required = !dateOpen.checked; date.disabled = dateOpen.checked; calendar?.sync();
     if (dateOpen.checked) { date.value = ''; date.removeAttribute('aria-invalid'); const e = form.querySelector<HTMLElement>('[data-err-for="datum"]'); if (e) e.textContent = ''; }
   };
-  const calendar = date ? dateCalendar(date, locale, (day) => quoteFor(day)) : undefined;
+  const calendar = date ? dateCalendar(date, locale) : undefined;
   if (date) date.min = isoDay(bookingDay());
   dateOpen?.addEventListener('change', syncDate); syncDate();
   const validate = (container: Element) => {

@@ -35,7 +35,8 @@ test('Preisaufbau, drei Designpakete und nur ein Frühbuchungsrabatt', async ({p
     await expect(card).toBeVisible();
     await expect(card).toContainText(t('preise.tier.'+tier.id+'.name'));
     const benefits = card.locator('ul > li');
-    await expect(benefits).toHaveCount(tier.id === 'detail' ? 7 : 6);
+    await expect(benefits).toHaveCount(tier.id === 'detail' ? 8 : 6);
+    await expect(card.locator('.tier-benefits ul')).toHaveCSS('row-gap','14px');
     await expect(card.locator('.head h3')).toHaveCSS('font-weight','500');
     await expect(card.locator('.head h3')).toHaveCSS('letter-spacing', /^(normal|0px)$/);
     await expect(card.locator('.tier-numbers')).toHaveCount(0);
@@ -53,7 +54,11 @@ test('Preisaufbau, drei Designpakete und nur ein Frühbuchungsrabatt', async ({p
       await expect(card).toHaveCSS('border-bottom-style', 'solid');
       await expect(card).toHaveCSS('border-bottom-width', '1px');
     }
-    if (tier.id === 'detail') await expect(benefits.nth(4)).toHaveText('Vor-Ort-Termin auf Wunsch');
+    if (tier.id === 'detail') {
+      await expect(benefits.nth(4)).toHaveText('Vor-Ort-Termin auf Wunsch');
+      await expect(benefits.nth(5)).toHaveText('Feste Ansprechperson');
+      await expect(benefits.nth(6)).toHaveText('Timecode-Sync vor Ort möglich');
+    }
     await expect(card.locator('canvas[data-orb]')).toHaveAttribute('data-orb',tier.orb);
     await expect(card.locator('.tier-actions a')).toHaveAttribute('href',new RegExp('stufe='+tier.id));
   }

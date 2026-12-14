@@ -7380,9 +7380,14 @@
     "nl": "Afspraak ter plaatse op verzoek"
   },
   "preise.tier.detail.6": {
-    "de": "Feste Ansprechperson, Timecode-Sync vor Ort möglich",
-    "en": "Dedicated contact person, on-site timecode sync possible",
-    "nl": "Vaste contactpersoon, timecodesync ter plaatse mogelijk"
+    "de": "Feste Ansprechperson",
+    "en": "Dedicated contact person",
+    "nl": "Vaste contactpersoon"
+  },
+  "preise.tier.detail.7": {
+    "de": "Timecode-Sync vor Ort möglich",
+    "en": "On-site timecode sync possible",
+    "nl": "Timecodesync ter plaatse mogelijk"
   },
   "preise.tier.gemeinsam.loops": {
     "de": "{n} Feedbackschleifen, eine davon zur Musik",

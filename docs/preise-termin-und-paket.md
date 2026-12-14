@@ -11,7 +11,7 @@ Der Saisonaufschlag entfällt auch an Silvester. Außerhalb des Formulars bewerb
 | Unter sechs Monaten | 7.100 € | 6.745 € |
 | Ab sechs Monaten | 6.390 € | 6.035 € |
 
-Die Prozentpunkte addieren sich. Ohne Datum gilt der volle Basispreis. Die Preisquelle ist `src/content/price-model.json`. Nach einer Änderung erzeugt `node scripts/contact-php-data.mjs` die Daten für das Formular-Backend. Die Tests vergleichen Kalendergrenzen und Centbeträge zwischen JavaScript und PHP.
+Der Kalender kennzeichnet die drei Rabattstufen mit abgestuften Flächen und Rändern. Den Preis zeigt nur das Formular. Die Prozentpunkte addieren sich. Ohne Datum gilt der volle Basispreis. Die Preisquelle ist `src/content/price-model.json`. Nach einer Änderung erzeugt `node scripts/contact-php-data.mjs` die Daten für das Formular-Backend. Die Tests vergleichen Kalendergrenzen und Centbeträge zwischen JavaScript und PHP.
 
 ## Paketwechsel
 
@@ -21,7 +21,7 @@ Beispiel mit zwei zusätzlichen Runden für Freie Hand. Bei Gemeinsam bleibt ein
 
 ## Darstellung auf der Preisseite
 
-Die vier Preisbestandteile stehen ohne Icons nebeneinander. Der kurze Upgrade-Hinweis verlinkt auf `#zusaetze`. Die drei Pakete zeigen ihre Leistungen in sechs, sechs und sieben Zeilen mit Häkchen. Freie Hand nennt beide Feedbackschritte einzeln. Gemeinsam und Bis ins Detail beziehen die Anzahl für ihren letzten Listenpunkt aus `feedbackLoops`. Der Vor-Ort-Termin ist eine eigene Leistung. Der Verlauf der empfohlenen Karte liegt auf der gesamten Rahmenfläche, damit die Unterkante auch bei gebrochenen Kartenhöhen durchgehend bleibt.
+Die vier Preisbestandteile stehen ohne Icons nebeneinander. Der kurze Upgrade-Hinweis verlinkt auf `#zusaetze`. Die drei Pakete zeigen ihre Leistungen in sechs, sechs und acht Zeilen mit Häkchen. Freie Hand nennt beide Feedbackschritte einzeln. Gemeinsam und Bis ins Detail beziehen die Anzahl für ihren letzten Listenpunkt aus `feedbackLoops`. Vor-Ort-Termin, feste Ansprechperson und Timecode-Sync vor Ort stehen jeweils separat. Der Verlauf der empfohlenen Karte liegt auf der gesamten Rahmenfläche, damit die Unterkante auch bei gebrochenen Kartenhöhen durchgehend bleibt.
 
 Im Logo-Konfigurator unterscheiden sich Herkunft und Motivtyp. Eisenhüttenstadt und Stadt Nieheim stammen aus Shows und sind auch im Städtefilter auffindbar. Die übrigen veröffentlichten Wappen gehören unter „Beispiele · Städte & Länder“. Die Anzeigegruppe bestimmt die Überschrift und Reihenfolge, der Filter nur die Auswahl.
 

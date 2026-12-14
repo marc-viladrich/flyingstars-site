@@ -1,4 +1,4 @@
-import { orbit } from './galaxy-motion.js';
+import { orbit, galaxyColours } from './galaxy-motion.js';
 // Ausschnitte aus echten FlyingStars-Shows als Konfigurator-Motive (Marc, 02.12.2026: Drache, Dinosaurier, Tigeraugen,
 // Porträts und LED-Wand aus der Frühlingsshow, Reiter, Flammen und Mond aus Bokkenrijders). Quelle: die Showspuren der
 // Kundenvorschau, exportiert mit clips-export.py (Hub-Ordner flyingstars/31-shows-bokkenrijders-fruehling-2026-12-02) nach
@@ -105,10 +105,11 @@ export function clipBeat(clip, n, { caption, swing = 0, hover = false, sweep = f
   const tmp = new Float32Array(7), sample = createTrackSampler(clip);
   // The original galaxy alternately blanks and reassigns tracks. Anchor
   // each star to the fully illuminated first frame for one continuous orbit.
-  const galaxy = clip.id === 'fs-galaxie';
+  const galaxy = clip.id === 'fs-galaxie' ? galaxyColours(clip) : null;
   const live = (b, j, t, o) => {
     if (galaxy) {
       orbit(o, t, 0, 0, 1, -1);
+      galaxy(offset + t * speed, j, o);
       return;
     }
     const sourceTime = offset + t * speed;

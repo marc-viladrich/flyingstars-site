@@ -1,12 +1,11 @@
-// Native Eingabe als Rückfall. Der nachgeladene Preiskalender funktioniert auch auf Touchgeräten.
-export type DayQuote = (day: string) => { amount: number; discount: number; variable: string[] };
+// Native Eingabe als Rückfall. Der nachgeladene Kalender funktioniert auch auf Touchgeräten.
 import { t } from '../i18n/ui.mjs';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 /** Lokaler Kalendertag als YYYY-MM-DD (Wert von input[type=date]). */
 export const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-export function dateCalendar(input: HTMLInputElement, locale: string, quote: DayQuote): { sync: () => void } | undefined {
+export function dateCalendar(input: HTMLInputElement, locale: string): { sync: () => void } | undefined {
   const box = input.closest<HTMLElement>('[data-date-box]');
   if (!box) return undefined;
   const button = document.createElement('button');
@@ -20,7 +19,7 @@ export function dateCalendar(input: HTMLInputElement, locale: string, quote: Day
     module = undefined; box.classList.remove('has-cal'); button.hidden = true;
     return undefined;
   }));
-  const toggle = (from: HTMLElement) => { void load().then((m) => m?.toggleCalendar({ input, box, button, locale, quote, returnTo: from })); };
+  const toggle = (from: HTMLElement) => { void load().then((m) => m?.toggleCalendar({ input, box, button, locale, returnTo: from })); };
   button.addEventListener('click', () => toggle(button));
   for (const target of [button, input]) target.addEventListener('pointerenter', () => { void load(); }, { once: true });
   input.addEventListener('click', (event) => {

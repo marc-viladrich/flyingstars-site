@@ -3,14 +3,12 @@
 // Bild auf/ab je Monat (mit Umschalt je Jahr), Eingabe/Leertaste wählt, Escape schließt; der Fokus kehrt zurück. Vergangene
 // Tage sind sichtbar, aber nicht wählbar. Sprache und Wochentage über Intl, Woche ab Montag (DE/NL/EN-GB).
 import { revealPanel, transitionPanel } from './ui-motion';
-import { money } from '../lib/price.mjs';
 import { t } from '../i18n/ui.mjs';
 import { isoDay } from './date-field';
-import type { DayQuote } from './date-field';
-import { bookingDay } from '../content/price-model.mjs';
+import { bookingDay, dateTerms } from '../content/price-model.mjs';
 import { discountBadge } from './discount-label';
 
-type Options = { quote: DayQuote; input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; returnTo: HTMLElement };
+type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; returnTo: HTMLElement };
 let current: { close: (focus: boolean) => void } | undefined;
 
 /** Öffnet den Kalender oder schließt einen offenen. */
@@ -28,7 +26,7 @@ const addMonths = (d: Date, n: number) => {
 const sameDay = (a?: Date, b?: Date) => Boolean(a && b && a.getTime() === b.getTime());
 const parse = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(+value.slice(0, 4), +value.slice(5, 7) - 1, +value.slice(8, 10)) : undefined;
 let seq = 0;
-function openCalendar({ quote, input, box, button, locale, returnTo }: Options) {
+function openCalendar({ input, box, button, locale, returnTo }: Options) {
   const tag = locale === 'en' ? 'en-GB' : locale === 'nl' ? 'nl-NL' : 'de-DE';
   const today = dayStart(bookingDay());
   const selected = parse(input.value);
@@ -78,12 +76,8 @@ function openCalendar({ quote, input, box, button, locale, returnTo }: Options) 
       let label = fullDate.format(date);
       if (date < today) cell.setAttribute('aria-disabled', 'true');
       else {
-        const { amount, discount, variable } = quote(cell.dataset.iso);
-        // genauer Preis bleibt in Titel und Namen, sichtbar ist nur die Rabattstufe als Tönung
-        if (discount) { cell.dataset.discount = String(discount); discounts.add(discount); }
-        const note = money(amount, locale) + (variable.length ? '*' : '') +
-          (discount ? ' · ' + discountBadge(discount, locale) : '');
-        cell.title = note; label += ' · ' + note;
+        const { discount } = dateTerms(cell.dataset.iso, today);
+        if (discount) { cell.dataset.discount = String(discount); discounts.add(discount); label += ' · ' + discountBadge(discount, locale); }
       }
       cell.setAttribute('aria-label', label);
       cell.tabIndex = sameDay(date, focusDay) ? 0 : -1;

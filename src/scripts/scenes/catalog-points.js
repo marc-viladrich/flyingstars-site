@@ -1,4 +1,4 @@
-import { orbit } from './galaxy-motion.js';
+import { warmOrbit } from './galaxy-motion.js';
 import { TAU, mix, frac, hash, yaw, roll, pitch, sway, breathe, glint, sparkle, chase, trace, wander, lightRank, part, act } from '../show-motion.js';
 import { ease } from './catalog-3d/kit.js';
 
@@ -197,7 +197,7 @@ function profile(motion, f, pts, { body = false, needleHub = null } = {}) {
     case 'swirl': {
       const centre = [0,1].map(d => pts.reduce((sum,p) => sum + p[d], 0) / pts.length);
       const size = Math.max(...pts.map(p => Math.hypot(p[0]-centre[0],p[1]-centre[1])));
-      return (b,j,t,o) => orbit(o,t,centre[0],centre[1],size);
+      return (b,j,t,o) => warmOrbit(o,t,centre[0],centre[1],size);
     }
     // Runde 10b: eine Blume am Stiel dreht sich nicht als Bild um ihre Mitte (der Stiel kreiste mit), sie wiegt sich um den Fuß des Stiels
     case 'stem': { const low = pts.reduce((m, p) => (p[1] < m[1] ? p : m), pts[0]), a = settle(0.07, 0.8); return (b, j, t, o) => { roll(o, a(t) - 0.035 * (1 - Math.cos(t * 0.5)), low[0], low[1]); o[3] = lift(j, t); if (body) swayAll(o, t); }; }
