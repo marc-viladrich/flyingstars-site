@@ -465,9 +465,6 @@ const applyMat = ([R, tr], p) => [
 // ---------------------------------------------------------------------------------------------------------------------
 // Fangsprung-Choreografie (Runde 8, PUMA-Vorbild): gleichmäßiger periodischer kubischer B-Spline über 10 Schlüsselposen
 // (C²-stetig ohne Knicke oder Überschwingen, Periode CYCLE = 7,0 s für ruhige Drohnen-Physik).
-// prepare.js rahmt bei t = [0, 2, 4, 6, 8, 10] → trifft u = [0.00, 0.29, 0.57, 0.86, 0.14, 0.43] (6 von 7 gleichmäßigen
-// Phasen!) und erfasst Stand, Sammeln, Absprung, PUMA-Streckung, Fang, Landung und Ballbogen vollständig.
-// ---------------------------------------------------------------------------------------------------------------------
 const CYCLE = 7.0;
 const frac = (x) => ((x % 1) + 1) % 1;
 
@@ -656,6 +653,9 @@ function ballFrame(t, M, live) {
   }
   const u = frac(t / CYCLE);
   const arc = bspline(BALL_KEYS, u);
+  // A cubic spline rounds off the bounce. Recover the lost ground contact
+  // without a velocity discontinuity at the loop seam.
+  arc[1] -= 0.101 * (0.5 + 0.5 * Math.cos(TAU * u)) ** 16;
   const mouth = applyMat(M[B.head], MOUTH_LOCAL);
   const h = holdWeight(u);
   const c = [lerp(arc[0], mouth[0], h), lerp(arc[1], mouth[1], h), lerp(arc[2], mouth[2], h)];
@@ -722,13 +722,25 @@ export const hund = body(function* (n, stufe = '3D+') {
     else if (kind === 'ear') light = side === 'L' ? 0.45 : 1;
     else if (kind === 'nose') light = 0.84;
     else if (kind === 'collar') light = 0.9;
-    return { p, ...sk, col: clampRGB(col), light };
+    const foot = kind === 'fore' || kind === 'hind' ? (kind === 'fore' ? 'f' : 'h') + side : null;
+    return { p, ...sk, col: clampRGB(col), light, foot, sole: foot ? sstep((-p[1]-0.18)/0.28) : 0 };
   });
   const pts = geometry.pts.map((q, j) => [q[0], q[1], q[2], ...drones[j].col]);
 
+  const feet = {};
+  function plant(t,M){
+    const u = frac(t / CYCLE);
+    for (const side of ['R','L']) for(const front of [true,false]){
+      const key=(front?'f':'h')+side, x=J[(front?'wr':'hk')+side][0]+0.04;
+      const paw=applyMat(M[B[key[0]+'Pw'+side]],[x,-0.482,0]);
+      const leave=front?0.025:0.085, land=front?0.535:0.625;
+      const contact=1-ease5((u-leave)/0.21)+ease5((u-land)/0.235);
+      feet[key]=[(x-paw[0])*contact,(-0.482-paw[1])*contact];
+    }
+  }
   let memoT = NaN, M = null, bf = null;
-  return { pts, live: (b, j, t, o) => {
-    if (t !== memoT) { memoT = t; M = boneMats(pose(t, live)); bf = ballFrame(t, M, live); }
+  return { pts, hold: CYCLE, fitTimes: Array.from({length: 29}, (_,i)=>i*CYCLE/28), live: (b, j, t, o) => {
+    if (t !== memoT) { memoT = t; M = boneMats(pose(t, live)); bf = ballFrame(t, M, live); if(live) plant(t,M); }
     const d = drones[j], x = d.p[0], y = d.p[1], z = d.p[2];
     let X = 0, Y = 0, Z = 0;
     if (!d.bones.length) { // Roter Ball: fliegt im Bogen ins Maul, wird gehalten und prallt wieder ab
@@ -742,6 +754,10 @@ export const hund = body(function* (n, stufe = '3D+') {
         Y += w * (R[3] * x + R[4] * y + R[5] * z + tr[1]);
         Z += w * (R[6] * x + R[7] * y + R[8] * z + tr[2]);
       }
+    }
+    if(live && d.sole){
+      const offset=feet[d.foot];
+      X+=d.sole*offset[0]; Y+=d.sole*offset[1];
     }
     o[0] = -X * MODEL_SCALE; o[1] = Y * MODEL_SCALE; o[2] = Z * MODEL_SCALE;
     o[3] = d.light;

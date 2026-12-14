@@ -538,7 +538,30 @@ export function dragonHead(n) {
   const bn = (lift, jaw) => { const k = `${lift.toFixed(5)}|${jaw.toFixed(5)}`; let b = memo.get(k); if (!b) { if (memo.size > 64) memo.clear(); b = bones(lift, jaw); memo.set(k, b); } return b; };
   const fire = fireModel(F, lv, YAW3, bones(LIFT, JAW1)), fireCol = fire.spec.map((s) => fireColour(s.u));
   const at = (t, ya, jaw, lift, amp) => { const b = bn(lift, jaw); return model.pts.map((_, j) => [...headPose(model, j, t, ya, b, amp, [0, 0, 0]), ...col[j]]); };
-  const fireAt = (t) => fire.spec.map((s, k) => [...fire.at(s, t, [0, 0, 0]), ...fireCol[k]]);
+  // Pull the head back as the jet starts. Compute the moving lip midpoint
+  // once per frame. The first knots inherit it, the free end travels on.
+  let lastTime, exhale, lipOffset;
+  const lips = b => {
+    const upper = apply(b.S, -0.86, -0.02);
+    const lower = apply(b.J, ...jawOpen([-0.8, -0.06]).slice(0, 2));
+    return placeHead([(upper[0]+lower[0])/2+0.06,(upper[1]+lower[1])/2,0], YAW3);
+  };
+  const rest = lips(bn(LIFT,JAW1));
+  function jetPose(t) {
+    if(t === lastTime) return;
+    lastTime=t;
+    const recoil=smooth((t-FIRE.jet)/1.1)*(1-smooth((t-2)/2.3));
+    exhale=bn(LIFT+breath(t)+0.048*recoil,JAW1-0.085*smooth((t-3.5)/2.4));
+    lipOffset=lips(exhale).map((v,i)=>v-rest[i]);
+  }
+  function flame(s,t,o){
+    jetPose(t);
+    fire.at(s,t,o);
+    const grip=1-smooth(s.u/0.55);
+    for(let i=0;i<3;i++) o[i]+=grip*lipOffset[i];
+    return o;
+  }
+  const fireAt = (t) => fire.spec.map((s, k) => [...flame(s,t,[0,0,0]), ...fireCol[k]]);
   const parts = (pts, flame = null) => [part('kopf', pts.slice(0, B), { rigid: true }), part('feuer', flame ?? pts.slice(B))];
   const breath = (t) => 0.025 * smooth(t / 1.5) * Math.sin((t * TAU) / 4.2); // Atem: der Kopf hebt und senkt sich leicht
   const light = (j, ya, g = 0) => { const q = model.info[j]; return q.tag === 'pupille' ? Math.min(1.45, 1.15 + g) * nearK(q, ya) : Math.min(1, base[j] * (1 + 0.3 * g)) * nearK(q, ya); };
@@ -557,13 +580,13 @@ export function dragonHead(n) {
       o[3] = j >= B ? ember(j, t, 0.9) : light(j, ya, 0.2 * smooth(t / TURN));
     } }), fitPts: headView },
     { ...act(parts(at(8, YAW1, JAW0, breath(8), 1)), { caption: message('drache.opensItsMaw'), hold: INHALE + 0.7, live: (b, j, t, o) => {
-      const u = smooth(t / INHALE), ya = lerp(YAW1, YAW2, u); headPose(model, j, t + 8, ya, bn(lerp(breath(t + 8), LIFT, u), lerp(JAW0, JAW1, u)), 1 + 0.6 * u, o);
+      const u = smooth(t / INHALE), ya = lerp(YAW1, YAW2, u); headPose(model, j, t + 8, ya, bn(lerp(breath(t + 8), LIFT, u), lerp(JAW0, JAW1, smooth((t - 0.38) / (INHALE - 0.38)))), 1 + 0.6 * u, o);
       o[3] = j >= B ? ember(j, t, 0.9 + 0.3 * u) : light(j, ya, 0.25 + 0.3 * u);
     } }), fitPts: headView },
     // eigener Bildausschnitt: die Kamera zieht zurück, der Kopf rückt nach rechts, die Flamme füllt den halben Himmel
     { ...act(parts(at(0, YAW3, JAW1, LIFT, 1), fireAt(0)), { caption: message('drache.andBreathesFire'), hold: FIRE.hold, frame: 'feuer', live: (b, j, t, o) => {
-      if (j < B) { headPose(model, j, t, YAW3, bn(LIFT + breath(t), JAW1), 1 + 0.5 * smooth(t / 1.5), o); o[3] = light(j, YAW3, 0.55); return; }
-      const s = fire.spec[j - B]; fire.at(s, t, o); o[3] = fire.light(s, t);
+      if (j < B) { jetPose(t); headPose(model, j, t, YAW3, exhale, 1 + 0.5 * smooth(t / 1.5), o); o[3] = light(j, YAW3, 0.55); return; }
+      const s = fire.spec[j - B]; flame(s, t, o); o[3] = fire.light(s, t);
     } }), fitPts: fireView },
   ] };
 }

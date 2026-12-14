@@ -594,24 +594,28 @@ function deerModel(n) {
  * Rechts/Links leicht phasenversetzt für einen natürlichen Galopp.
  */
 function gaitAngles(ph) {
+  // The head stabilises the gaze while the chest extends. Gather the
+  // forefeet on recovery and unroll the hooves after the carpus.
+  const gather = (0.5 - 0.5 * Math.cos(ph - 0.48)) ** 2;
+  const reach = ph - 0.12 * Math.sin(ph);
   const fore = (p) => ({
     sh: 0.56 + 0.56 * Math.cos(p) + 0.42 * Math.sin(p),
     kn: -1.05 - 0.76 * Math.cos(p) + 0.68 * Math.sin(p),
-    hf: -0.15 + 0.28 * Math.sin(p - 0.35),
+    hf: -0.12 + 0.36 * Math.sin(p - 0.66) - 0.14 * gather,
   });
   const hind = (p) => ({
     hip: -0.225 - 0.65 * Math.cos(p) - 0.60 * Math.sin(p),
     hk: -0.52 + 0.40 * Math.cos(p - 0.45),
-    hf: -0.12 + 0.20 * Math.cos(p - 0.8),
+    hf: -0.12 + 0.28 * Math.cos(p - 1.02),
   });
   return {
     chestFlex: 0.052 * Math.cos(ph - 0.25),
     hindFlex: -0.048 * Math.cos(ph - 0.25),
     neck: 0.095 * Math.sin(ph - 0.2),
-    head: -0.065 * Math.sin(ph - 0.55),
-    tail: 0.18 * Math.sin(ph - 0.75),
-    fR: fore(ph),
-    fL: fore(ph - 0.48),
+    head: -0.088 * Math.sin(ph - 0.55) - 0.058 * Math.cos(ph - 0.15),
+    tail: 0.26 * Math.sin(ph - 1.1),
+    fR: fore(reach),
+    fL: fore(reach - 0.48),
     hR: hind(ph),
     hL: hind(ph + 0.45),
   };
@@ -752,7 +756,7 @@ function reindeerLeap3d(n, caption) {
     yawAt: (t) => 0.26 + 0.18 * Math.sin((t * TAU) / 14),
     state: (t) => {
       const ph = ((t - 0.7) * TAU) / GAIT_PERIOD;
-      return { ph, pose: { x: 0, y: 0.045 * Math.sin(ph - 0.35), a: 0.11 + 0.11 * Math.cos(ph - 0.15) } };
+      return { ph, pose: { x: 0, y: 0.092 * Math.sin(ph - 0.35), a: 0.11 + 0.11 * Math.cos(ph - 0.15) } };
     },
   });
 }
@@ -771,7 +775,7 @@ function reindeerLeapStory(n, caption) {
     state: (t) => {
       const u = leapU(t);
       const ph = ((t - 0.8) * TAU) / GAIT_PERIOD;
-      return { ph, u, pose: { x: lerp(-0.08, 0.08, u), y: 0.06 * Math.sin(Math.PI * u) + 0.04 * Math.sin(ph - 0.35), a: 0.12 * (1 - 2 * u) + 0.09 * Math.cos(ph - 0.15) } };
+      return { ph, u, pose: { x: lerp(-0.08, 0.08, u), y: 0.06 * Math.sin(Math.PI * u) + 0.076 * Math.sin(ph - 0.35), a: 0.12 * (1 - 2 * u) + 0.09 * Math.cos(ph - 0.15) } };
     },
   });
 }

@@ -1,3 +1,4 @@
+import { arc3, stroke, posedBeat } from './contour.js';
 import { t as message } from '../../i18n/ui.mjs';
 // festival motifs (Kolibri, Delfin) of the eleventh version (see src/content/show-configurator.js for the build names).
 // Kolibri: SPARK whirrs with light between two wing poses, HORIZON is a skeleton body whose wings really beat (slowly,
@@ -8,7 +9,6 @@ import { sample3d } from "../show-shapes.js";
 
 // ---------- shared ----------
 const lerp = (a, b, u) => a + (b - a) * u;
-const wrap = (a) => a - TAU * Math.floor((a + Math.PI) / TAU);
 const bez = (P0, P1, P2, u) => P0.map((v, i) => (1 - u) * (1 - u) * v + 2 * (1 - u) * u * P1[i] + u * u * P2[i]);
 const length3 = (lines) => lines.reduce((s, { pts, closed = false }) => { let L = 0; for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; L += Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0)); } return s + L; }, 0);
 const at = (xs, ys, x) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return lerp(ys[i - 1], ys[i], (x - xs[i - 1]) / (xs[i] - xs[i - 1])); return ys[ys.length - 1]; };
@@ -31,11 +31,13 @@ const BODY_R = [[0, 0.2, 0.45, 0.7, 0.9, 1], [0.035, 0.12, 0.175, 0.155, 0.12, 0
 const AXL = Math.hypot(AX1[0] - AX0[0], AX1[1] - AX0[1]), AD = [(AX1[0] - AX0[0]) / AXL, (AX1[1] - AX0[1]) / AXL], AN = [-AD[1], AD[0]];
 const axisAt = (s) => [AX0[0] + (AX1[0] - AX0[0]) * s, AX0[1] + (AX1[1] - AX0[1]) * s];
 const WING = [[0, 0.06], [0.25, 0.12], [0.55, 0.12], [0.82, 0.07], [1, 0], [0.86, -0.06], [0.6, -0.13], [0.32, -0.17], [0.1, -0.14], [0, -0.06]];
+const flightEdge = [...arc3([0,0.055],[0.4,0.21],[0.93,0.13],[1,0]),
+  ...arc3([1,0],[0.8,-0.1],[0.24,-0.28],[0,-0.045]).slice(1)];
 const WING_L = 0.95;
 /** A wing at angle theta in the picture plane, then turned out of it by beta about the shoulder (the beat axis). */
 const wing = (theta, side = 0, beta = 0) => {
   const sd = [Math.cos(theta), Math.sin(theta)], cd = [Math.sin(theta), -Math.cos(theta)], z0 = side * 0.05;
-  return { pts: WING.map(([s, c]) => { const x = SH[0] + WING_L * (s * sd[0] + c * cd[0]), y = WING_L * (s * sd[1] + c * cd[1]); return [x, SH[1] + y * Math.cos(side * beta), z0 + y * Math.sin(side * beta)]; }), closed: true };
+  return { pts: (side ? flightEdge : WING).map(([s, c]) => { const x = SH[0] + WING_L * (s * sd[0] + c * cd[0]), y = WING_L * (s * sd[1] + c * cd[1]); return [x, SH[1] + y * Math.cos(side * beta), z0 + y * Math.sin(side * beta)]; }), closed: true };
 };
 function hummingbird(n, wings, solid) {
   const S = 22, side = (k) => ({ pts: Array.from({ length: S + 1 }, (_, i) => { const s = i / S, c = axisAt(s), r = at(...BODY_R, s); return [c[0] + k * r * AN[0], c[1] + k * r * AN[1], 0]; }) });
@@ -45,12 +47,14 @@ function hummingbird(n, wings, solid) {
   const fan = solid ? [-0.14, 0, 0.14] : [0, 0, 0];
   const tail = { pts: [[-0.38, -0.38, 0], [-0.82, -0.62, fan[0]], [-0.68, -0.68, fan[0] * 0.5], [-0.76, -0.86, fan[1]], [-0.6, -0.76, fan[2] * 0.5], [-0.54, -0.95, fan[2]], [-0.44, -0.5, 0]] };
   const groups = [
-    { tag: "body", lines: solid ? [side(1), side(-1), top(1), top(-1), hoop(0.35), hoop(0.68)] : [side(1), side(-1)] },
-    { tag: "head", lines: solid ? [ring((a, b) => [HEAD[0] + a, HEAD[1] + b, 0]), ring((a, b) => [HEAD[0] + a * 0.3, HEAD[1] + b, a])] : [ring((a, b) => [HEAD[0] + a, HEAD[1] + b, 0])] },
+    { tag: "body", lines: solid ? [side(1), side(-1), top(1), ...(n>=290 ? [hoop(0.48)] : [])] : [side(1), side(-1)] },
+    { tag: "head", lines: solid ? [ring((a, b) => [HEAD[0] + a, HEAD[1] + b, 0]), ...(n>=290 ? [ring((a,b)=>[HEAD[0]+a*0.3,HEAD[1]+b,a])] : [])] : [ring((a, b) => [HEAD[0] + a, HEAD[1] + b, 0])] },
     { tag: "beak", w: 1.5, lines: [{ pts: [[0.55, 0.27, 0], [0.8, 0.225, 0], [1.1, 0.14, 0]] }] },
     { tag: "tail", lines: [tail] },
     ...(solid ? [-1, 1] : [0]).map((z) => ({ tag: "eye", count: 1, lines: [{ pts: [[0.47, 0.34, z * 0.11], [0.47, 0.34, z * 0.11]] }] })),
-    ...wings.map((w) => ({ tag: w.tag, lines: [wing(w.theta, w.side, w.beta)] })),
+    ...wings.map((w) => ({ tag: w.tag, lines: [wing(w.theta, w.side, w.beta), ...(solid && n >= 190 ? [
+      {pts:arc3([0.06,0.24,0.11*w.side],[-0.06,0.38,0.19*w.side],[-0.1,0.59,0.29*w.side],[-0.12,0.8,0.41*w.side])}
+    ]:[])] })),
   ];
   const { pts, tags } = sampleTagged(groups, n);
   // span fraction of every wing drone: the light whirrs strongest at the tips
@@ -67,9 +71,22 @@ const birdColour = (p, tag, u) => {
   return mix(GREEN, CYAN, tag === "head" ? 0.15 : 0.55 - s * 0.4);
 };
 const paintBird = ({ pts, tags, span }) => pts.map((p, j) => [p[0], p[1], p[2], ...birdColour(p, tags[j], span[j])]);
-// The wing beat: a slow sine (period 2 s, ±26°) is what drones can fly; the light makes it look fast.
-const FLAP = 2, BEAT = 0.45, BETA0 = 0.5;
-const flapAngle = (t) => BEAT * Math.sin((t * TAU) / FLAP);
+// A figure-eight sweep with the wrist turning over before the tip. Keep
+// the bill fixed in local space so the feeding contact survives the bank.
+const BETA0 = 0.57;
+function hover(bird,j,t,o) {
+  const side = wingSide(bird.tags[j]), ph = t*TAU/2.5;
+  if (side) {
+    const u = bird.span[j];
+    pitch(o,side*0.34*stroke(ph,u,0.8),SH[1],side*0.05);
+    yaw(o,side*0.28*Math.cos(ph-0.5*u),SH[0],side*0.05);
+    o[0] -= 0.12*u*u;
+    o[2] += side * 0.052*u*Math.sin(2*ph-0.6*u);
+  } else if (bird.tags[j]==='tail') {
+    yaw(o,0.28*Math.cos(ph-0.9),-0.38,0);
+    o[1] += 0.065*smooth((-o[1]-0.38)/0.54)*Math.sin(ph-0.85);
+  }
+}
 const whirr = (u, t, side) => 0.8 + 0.65 * u * (0.5 + 0.5 * Math.sin(TAU * 2.4 * t - 5 * u + side * 1.4));
 const wingSide = (tag) => (tag === "wingR" ? 1 : tag === "wingL" ? -1 : 0);
 
@@ -85,11 +102,16 @@ function dolphin(n, solid) {
   const fin = { pts: [[0.12, 0.2], [0.0, 0.3], [-0.14, 0.42], [-0.24, 0.48], [-0.22, 0.4], [-0.2, 0.28], [-0.3, 0.16]].map(([x, y]) => [x, y, 0]) };
   const lines = [{ pts: dxs.map((x) => [x, at(DX, DTOP, x), 0]) }, { pts: dxs.map((x) => [x, at(DX, DBOT, x), 0]) }, fin];
   if (solid) {
-    for (const k of [-1, 1]) lines.push({ pts: dxs.map((x) => [x, mid(x), k * at(DX, DW, x)]) });
-    for (const x of [-0.45, 0.15, 0.58]) { const h = (at(DX, DTOP, x) - at(DX, DBOT, x)) / 2, w = at(DX, DW, x); lines.push({ pts: Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * TAU; return [x, mid(x) + Math.cos(a) * h, Math.sin(a) * w]; }), closed: true }); }
-    // flukes lie flat (as on a real dolphin), slightly raised at the tips so they read from the side too
-    for (const k of [-1, 1]) lines.push({ pts: [[-0.9, 0, 0], [-1.02, 0.03, k * 0.12], [-1.16, 0.09, k * 0.3], [-1.1, 0.04, k * 0.1], [-1.04, 0, 0]] });
-    for (const k of [-1, 1]) lines.push({ pts: [[0.45, -0.12, k * 0.09], [0.3, -0.28, k * 0.26], [0.24, -0.3, k * 0.28], [0.32, -0.16, k * 0.1]] });
+    // Longitudinal cheek and belly, with one return line on the far side.
+    // Avoid transverse cage rings through the eye, dorsal fin and flukes.
+    for(const k of [-1,1]) lines.push({pts: dxs.slice(3,-3).map(x=>
+      [x,mid(x)+k*0.45*at(DX,DW,x),k*0.91*at(DX,DW,x)])});
+    for(const k of [-1,1]){
+      const tip=[-1.11,0.065+k*0.115,k*0.34];
+      lines.push({pts:[...arc3([-0.84,0,0],[-0.94,0.04,0.13*k],[-0.98,tip[1],0.26*k],tip),
+        ...arc3(tip,[-1.1,0.03,0.18*k],[-1.02,0,0.12*k],[-1.07,0,0]).slice(1)]});
+      lines.push({pts: [[0.45,-0.09,k*0.09],[0.34,-0.24,k*0.23],[0.17,-0.32,k*0.29],[0.27,-0.15,k*0.13]]});
+    }
   } else {
     lines.push({ pts: [[-0.9, 0.025], [-1.02, 0.12], [-1.16, 0.22], [-1.1, 0.08], [-1.04, 0], [-1.1, -0.08], [-1.16, -0.2], [-1.02, -0.1], [-0.9, -0.025]].map(([x, y]) => [x, y, 0]) });
     lines.push({ pts: [[0.45, -0.13, 0], [0.3, -0.3, 0], [0.24, -0.33, 0], [0.32, -0.17, 0]] });
@@ -101,6 +123,17 @@ function dolphin(n, solid) {
 const dolphinColour = (p) => (Math.abs(p[0] - 0.68) < 0.01 && Math.abs(p[1] - 0.035) < 0.01 ? DIAMOND : mix(CYAN, BLUE, (0.95 - p[0]) / 2.2));
 /** The dolphin bent along a circle (centre c, radius R): body angle phi from the top, dir +1 swims right, −1 left. */
 const onCircle = (p, c, R, phi, dir, out) => { const a = phi + p[0] / R, r = R + p[1]; out[0] = c[0] + dir * r * Math.sin(a); out[1] = c[1] + r * Math.cos(a); out[2] = (c[2] ?? 0) + p[2]; return out; };
+// A comparatively stiff chest takes the trajectory. The peduncle flexes,
+// then the flukes feather as the head crosses the waterline.
+function leap(p,c,R,phi,dir,out) {
+  const u=smooth((-p[0]+0.04)/1.12), phase=phi*3-1.7*u;
+  const bend=0.21*u*Math.sin(phase), a=phi+p[0]/R;
+  const r=R+p[1]+bend;
+  out[0]=c[0]+dir*r*Math.sin(a);
+  out[1]=c[1]+r*Math.cos(a);
+  out[2]=(c[2]??0)+p[2]+0.09*u*Math.cos(phase);
+  return out;
+}
 /** A polyline as an arc-length curve: position and unit tangent at length s. */
 function curve(points) {
   const cum = [0];
@@ -135,23 +168,24 @@ export const builders = {
   },
   hummingbird3d: (n, caption) => {
     const bird = hummingbird(n, [-1, 1].map((side) => ({ tag: side > 0 ? "wingR" : "wingL", theta: (104 * Math.PI) / 180, side, beta: BETA0 })), true);
-    return { beats: [{ pts: paintBird(bird), caption, live: (b, j, t, o) => {
+    return { beats: [posedBeat({ pts: paintBird(bird), caption, live: (b, j, t, o) => {
       const side = wingSide(bird.tags[j]);
-      if (side) { pitch(o, side * flapAngle(t), SH[1], side * 0.05); o[3] = whirr(bird.span[j], t, side); }
+      hover(bird,j,t,o);
+      if (side) o[3] = whirr(bird.span[j], t, side);
       o[1] += 0.035 * Math.sin((t * TAU) / 3.4); // hovering: a gentle up and down
       yaw(o, -0.5 + 0.18 * Math.sin((t * TAU) / 12), 0.2, 0);
-    } }] };
+    } }, 5)] };
   },
   hummingbirdStory: (n) => {
     // Anflug → Schweben vor der Blüte → Trinken, die Blüte leuchtet → Aufsteigen mit Lichtspur, die Knospen blühen.
-    // The bird is one rigid part in every act; the trail drones are the light trail of both flights and the pollen
+    // The bill stays aligned with the flower. Trail drones draw both flights and the pollen
     // around the blossom in between; the trail drones stand still and light up as the bird passes (a light trail).
     const [B, FL, BD, TR] = share(n, [140, 70, 56, 34]), [BD1, BD2] = share(BD, [1, 1]);
     const bird = hummingbird(B, [-1, 1].map((side) => ({ tag: side > 0 ? "wingR" : "wingL", theta: (104 * Math.PI) / 180, side, beta: BETA0 })), true);
     const birdCol = paintBird(bird), SB = 0.8, YAW = -0.4, BZ = -0.25;
     const pose = (j, t, O, out) => {
-      const p = bird.pts[j], side = wingSide(bird.tags[j]); out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
-      if (side) pitch(out, side * flapAngle(t), SH[1], side * 0.05);
+      const p = bird.pts[j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
+      hover(bird,j,t,out);
       yaw(out, YAW);
       out[0] = O[0] + out[0] * SB; out[1] = O[1] + out[1] * SB; out[2] = BZ + out[2] * SB;
       return out;
@@ -230,28 +264,29 @@ export const builders = {
     } }] };
   },
   dolphin3d: (n, caption) => {
-    // One dolphin swims a vertical circle: above the surface it leaps (lit), below it returns under water (dimmed).
-    // Its body is bent along the circle, so it arches like a real leap; spray at the surface is light only.
-    const [D, W, S] = share(n, [130, 56, 14]), WY = -0.45, C = [0, -1.25], R = 1.6, OM = 1.2;
+    // A single breach. Let the next formation take over on re-entry
+    // instead of spending half the hold on the invisible underwater return.
+    const [D, W, S] = share(n, [130, 56, 14]), WY = -0.45, C = [0, -1.25], R = 1.6, duration = 4.8;
     const local = dolphin(D, true), phiW = Math.acos((WY - C[1]) / R), xs = R * Math.sin(phiW);
-    const body = local.map((p) => [...onCircle(p, C, R, 0, 1, [0, 0, 0]), ...dolphinColour(p)]);
+    const body = local.map((p) => [...leap(p, C, R, 0, 1, [0, 0, 0]), ...dolphinColour(p)]);
     const water = [...sea([0.5], Math.ceil(W / 2), WY), ...sea([-0.5], Math.floor(W / 2), WY)].map((p) => [...p, ...mix(BLUE, CYAN, 0.2)]);
     const spray = Array.from({ length: S }, (_, i) => { const side = i < S / 2 ? -1 : 1, k = i % (S / 2), a = 0.45 + (2.25 * k) / (S / 2 - 1); return [side * xs + 0.17 * Math.cos(a), WY + 0.07 + 0.2 * Math.sin(a) * (0.75 + 0.25 * hash(i)), (k % 2 ? 1 : -1) * 0.08, ...DIAMOND]; });
-    // a soft start, then the circle: slower over the top (the hang of a real leap), faster under water
-    const phase = (t) => { const u = OM * (t <= 0 ? 0 : t < 2 ? (t * t) / 4 : t - 1); return u - 0.35 * Math.sin(u); };
+    const phase = t => lerp(-1.3,1.3,smooth(t/duration));
     const splash = (d) => (d < 0 ? 0.12 : 0.15 + 1.45 * Math.exp(-d / 0.5));
-    const fitPts = [...body, ...water, ...spray];
-    return { beats: [{ ...act([part("dolphin", body), part("water", water), part("spray", spray)]), fitPts, caption, live: (b, j, t, o) => {
+    return { beats: [posedBeat({ ...act([part("dolphin", body), part("water", water), part("spray", spray)]), caption, live: (b, j, t, o) => {
       const ph = phase(t);
-      if (j < D) { onCircle(local[j], C, R, ph, 1, o); o[3] = underwater(o[1], WY + 0.02) * glint(local[j][0], t, 3, 0.25, -1.2, 1.2); }
+      if (j < D) { leap(local[j], C, R, ph, 1, o); o[3] = underwater(o[1], WY + 0.02) * glint(local[j][0], t, 3, 0.25, -1.2, 1.2); }
       else if (j < D + W) { waveLive(b, t, o); o[3] = 0.85 + 0.25 * Math.sin(2.4 * b[0] - 1.3 * t); }
       else {
         // spray where the snout breaks the surface (out on the left, back in on the right)
-        const snout = ph + 1 / R, d = j - D - W < S / 2 ? wrap(snout + phiW) : wrap(snout - phiW);
+        const d = j - D - W < S / 2 ? ph + phiW : ph + 1 / R - phiW;
+        const age = 0.5 - 0.5 * Math.cos(d);
+        o[1] += 0.17 * Math.sin(d) * (1-age) ** 3;
+        o[0] += 0.095 * Math.sin(d) * (1-age);
         o[3] = splash(d) * sparkle(j, t, 0.85, 1.2);
       }
       yaw(o, 0.16 + 0.1 * Math.sin((t * TAU) / 12));
-    } }] };
+    } }, duration)] };
   },
   dolphinStory: (n) => {
     // Wellen → ein Delfin springt → taucht ein, Ringe ziehen über das Wasser → zwei Delfine springen aufeinander zu →
@@ -264,7 +299,7 @@ export const builders = {
     const rows = (zs, k) => { const [a, b] = half(k); return [...sea([zs[0]], a, WY), ...sea([zs[1]], b, WY)]; };
     const water = part("water", asWater(rows([-0.63, 0.63], WN)));
     const dol = (local, f) => local.map((p) => [...f(p), ...dolphinColour(p)]);
-    const leapA = (phi) => dol(la, (p) => onCircle(p, C, R, phi, 1, [0, 0, 0]));
+    const leapA = (phi) => dol(la, (p) => leap(p, C, R, phi, 1, [0, 0, 0]));
     // act 4: A swims left, B right, towards each other (a little apart in depth); they meet in the heart
     const CA = [0.1, C[1], 0.12], CB = [-0.1, C[1], -0.12];
     // act 5: the heart. Each dolphin lies along one half of a heart curve, tail at the point, snout at the dip.
@@ -284,12 +319,12 @@ export const builders = {
       act([water, part("a", leapA(0)), part("b", asWater(rows([-1.05, 1.05], DB)))], { caption: message('natur.aDolphinLeaps'), hold: T2 + 0.3, minFlight: 2.6, live: (b, j, t, o) => {
         // vierzehnte Fassung: das Bild endet im höchsten Punkt des Sprungs (dort steht er kurz still); vorher endete es
         // im Fallen, die Bewegung bremste mitten im Abstieg und lief im nächsten Bild weiter
-        if (j >= WN && j < WN + DA) { onCircle(la[j - WN], C, R, lerp(-2.2, 0, smooth(t / T2)), 1, o); lit(o); }
+        if (j >= WN && j < WN + DA) { leap(la[j - WN], C, R, lerp(-2.2, 0, smooth(t / T2)), 1, o); lit(o); }
         else { waveLive(b, t, o); o[3] = 0.85 + 0.25 * Math.sin(2.4 * b[0] - 1.3 * t); }
         turn(o);
       } }),
       act([water, part("a", leapA(2.5), { offstage: true }), part("b", rings.map(([x, y, z]) => [x, y, z, ...mix(CYAN, DIAMOND, 0.3)]))], { caption: message('natur.divesInRipplesCrossTheWater'), hold: T3 + 0.8, live: (b, j, t, o) => {
-        if (j >= WN && j < WN + DA) { onCircle(la[j - WN], C, R, lerp(0, 2.5, smooth(t / T3)), 1, o); lit(o); }
+        if (j >= WN && j < WN + DA) { leap(la[j - WN], C, R, lerp(0, 2.5, smooth(t / T3)), 1, o); lit(o); }
         else if (j >= WN + DA) {
           // the rings widen slowly, a ripple of light runs outward
           const r0 = rings[j - WN - DA][3], k = lerp(0.6, 1, smooth(t / 3.2));
@@ -297,10 +332,10 @@ export const builders = {
         } else { waveLive(b, t, o); o[3] = 0.85 + 0.25 * Math.sin(2.4 * b[0] - 1.3 * t); }
         turn(o);
       } }),
-      act([water, part("a", dol(la, (p) => onCircle(p, CA, R, -0.55, -1, [0, 0, 0]))), part("b", dol(lb, (p) => onCircle(p, CB, R, -0.55, 1, [0, 0, 0])))], { caption: message('natur.twoDolphinsLeapTowardsEachOther'), hold: T4 + 0.4, live: (b, j, t, o) => {
+      act([water, part("a", dol(la, (p) => leap(p, CA, R, -0.55, -1, [0, 0, 0]))), part("b", dol(lb, (p) => leap(p, CB, R, -0.55, 1, [0, 0, 0])))], { caption: message('natur.twoDolphinsLeapTowardsEachOther'), hold: T4 + 0.4, live: (b, j, t, o) => {
         const phi = lerp(-2.25, -0.55, smooth(t / T4));
-        if (j >= WN && j < WN + DA) { onCircle(la[j - WN], CA, R, phi, -1, o); lit(o); }
-        else if (j >= WN + DA) { onCircle(lb[j - WN - DA], CB, R, phi, 1, o); lit(o); }
+        if (j >= WN && j < WN + DA) { leap(la[j - WN], CA, R, phi, -1, o); lit(o); }
+        else if (j >= WN + DA) { leap(lb[j - WN - DA], CB, R, phi, 1, o); lit(o); }
         else { waveLive(b, t, o); o[3] = 0.85 + 0.25 * Math.sin(2.4 * b[0] - 1.3 * t); }
         turn(o);
       } }),

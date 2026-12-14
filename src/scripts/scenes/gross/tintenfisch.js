@@ -350,13 +350,15 @@ const SWIM = 7;
 /** Zusammenziehen 0 → 1 in 30 % des Zyklus, Auffächern 1 → 0 im Rest (rein periodisch). */
 const swimPulse = (T) => { const q = (((T + 1.2) / SWIM) % 1 + 1) % 1; return q < 0.3 ? smooth(q / 0.3) : 1 - smooth((q - 0.3) / 0.7); };
 const state3d = (T) => {
-  const c = swimPulse(T);
+  // The mantle drives the jet. The arm bases gather after the squeeze,
+  // then the tips curl into the water as the mantle refills.
+  const c = swimPulse(T), drift = swimPulse(T - 0.87);
   return {
     arms: ARMS.map((arm) => ({
-      curl: 0.5 + 0.28 * Math.sin((T * TAU) / SWIM + arm.ord * 0.78) - 0.22 * c,
-      bend: 1 - 0.35 * c, head: arm.tgt * 0.3 * c, wave: 0.2, ph: (T * TAU) / 3.5 + arm.ph,
+      curl: 0.5 + 0.28 * Math.sin((T * TAU) / SWIM + arm.ord * 0.78) - 0.25 * swimPulse(T - 0.7 - 0.045 * arm.ord),
+      bend: 1 - 0.35 * drift, head: arm.tgt * 0.34 * swimPulse(T - 0.32), wave: 0.25 - 0.13 * c, ph: (T * TAU) / 3.5 + arm.ph,
     })),
-    dx: 0, dy: 0.07 * c - 0.035, squeeze: 1.03 - 0.15 * c, yaw: 0.32 * Math.sin((T * TAU) / 14),
+    dx: 0.075 * Math.sin(T * TAU / 14), dy: 0.19 * drift - 0.095, squeeze: 1.03 - 0.15 * c, yaw: 0.32 * Math.sin((T * TAU) / 14),
   };
 };
 
@@ -399,7 +401,7 @@ function stateStory(T) {
   });
   const rise = ease((T - OPEN0) / 3.2);
   let sq = lerp(HIDE.squeeze, 1, rise);
-  sq = lerp(sq, 0.84, s1); sq = lerp(sq, 1.06, f1); sq = lerp(sq, 0.84, s2); sq = lerp(sq, 1.04, f2);
+  sq = lerp(sq, 0.84, prog(JET.st1, T + 0.32)); sq = lerp(sq, 1.06, f1); sq = lerp(sq, 0.84, prog(JET.st2, T + 0.32)); sq = lerp(sq, 1.04, f2);
   const lift = JET.rise[0] * ease((T - JET.st1[0] - JET.lag[0]) / 2.0) + JET.rise[1] * ease((T - JET.st2[0] - JET.lag[1]) / 2.0);
   return { arms, dx: 0, dy: lerp(HIDE.dy, 0, rise) + lift, squeeze: sq, yaw: 0.2 * Math.sin((T * TAU) / 17) * rise };
 }

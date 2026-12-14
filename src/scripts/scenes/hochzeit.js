@@ -1,3 +1,4 @@
+import { posedBeat } from './contour.js';
 import { t as message } from '../../i18n/ui.mjs';
 // hochzeit motifs of the eleventh version (see src/content/show-configurator.js for the build names).
 import { TAU, WARM, GOLD, PINK, VIOLET, CYAN, BLUE, ORANGE, RED, GREEN, DIAMOND, mix, paint, place, frac, smooth, hash, yaw, roll, pitch, sway, swing, breathe, glint, sparkle, chase, trace, burstLight, rig, share, part, act, wander, drift, lightRank } from "../show-motion.js";
@@ -165,15 +166,50 @@ function butterflyLocal(n) {
   for (const [x, y] of sampleOutline(BODY, body)) out.push([x, y, 2]);
   return out;
 }
-const wingColour = ([x, , kind]) => (kind === 2 ? GOLD : kind === 0 ? mix(PINK, VIOLET, Math.abs(x) * 1.1 - 0.1) : mix(VIOLET, PINK, 0.25));
-/** A butterfly pose: wings turned by α about the body axis (both towards the audience), then the whole body turned. */
-function flutter([x, y, kind], a, s, turn, tilt, at) {
-  const p = kind === 2 ? [x * s, y * s, 0] : [x * Math.cos(a) * s, y * s, Math.abs(x) * Math.sin(a) * s];
-  yaw(p, turn); pitch(p, tilt);
-  return [p[0] + at[0], p[1] + at[1], p[2] + at[2]];
+const wingColour = ([x, , kind, eye]) => eye ? GOLD : (kind === 2 ? GOLD : kind === 0 ? mix(PINK, VIOLET, Math.abs(x) * 1.1 - 0.1) : mix(VIOLET, PINK, 0.25));
+// Keep the torso and both pairs of wings on separate material curves.
+// A closed eyespot takes priority over secondary veins at low counts.
+function flyingButterfly(n) {
+  const [front, back, body] = share(n, [0.46, 0.39, 0.15]);
+  const out = [];
+  const fore = [
+    spline([[0.045,0.12],[0.37,0.57],[0.8,0.83],[1.04,0.8],[0.99,0.48],
+      [0.86,0.23],[0.69,0.11],[0.46,0.07],[0.07,0.01]]),
+    spline([[0.12,0.13],[0.45,0.32],[0.73,0.5],[0.96,0.7]],8,false),
+    spline([[0.45,0.32],[0.68,0.28],[0.84,0.25]],8,false),
+  ];
+  if(n>=260) fore.push(spline([[0.23,0.29],[0.47,0.49],[0.78,0.72]],8,false));
+  const hind = [spline([[0.07,-0.05],[0.38,0],[0.74,-0.08],[0.76,-0.31],
+    [0.64,-0.44],[0.55,-0.55],[0.43,-0.57],[0.32,-0.78],[0.29,-0.55],[0.15,-0.42]])];
+  if(n>=260) hind.push(spline([[0.14,-0.12],[0.24,-0.24],[0.33,-0.48]],8,false));
+  for (const side of [-1,1]) {
+    const count = k => side === 1 ? Math.ceil(k/2) : Math.floor(k/2);
+    const add = (paths,k,kind,accent=false) => {
+      for(const [x,y] of sampleOutline(paths,k)) out.push([side*x,y,kind,accent]);
+    };
+    const eye = Math.round(n*0.038);
+    add(fore,count(front),0);
+    add(hind,count(back)-eye,1);
+    add([spline([[0.38,-0.27],[0.48,-0.16],[0.6,-0.24],[0.52,-0.37]])],eye,1,true);
+  }
+  for(const [x,y] of sampleOutline(BODY,body)) out.push([x,y,2]);
+  return out;
 }
-/** Wing angle: a resting dihedral plus a slow, small beat that eases in after arrival. */
-const beat = (t, period = 2.6, amp = 0.3, rest = 0.22, phase = 0) => rest + amp * smooth(t / 1.5) * Math.sin(((t + phase) * TAU) / period);
+
+// Fold around the thorax. A travelling twist trails the root stroke, with
+// a second delay on the hindwing. At rest the membrane stays cambered.
+function flutter([x,y,kind], angle, s, turn, tilt, at) {
+  const u = Math.abs(x), lag = 0.14*u*u + (kind===1 ? 0.085 : 0);
+  const a = typeof angle === 'function' ? angle(lag) : angle;
+  const bow = 0.16 * u * (1-u) + 0.045*u*y;
+  const p = kind === 2 ? [x*s,y*s,0] : [x*Math.cos(a)*s,y*s,(u*Math.sin(a)+bow)*s];
+  yaw(p,turn); pitch(p,tilt);
+  return [p[0]+at[0],p[1]+at[1],p[2]+at[2]];
+}
+const beat = (t,period=3.25,amp=0.43,rest=0.29,settle=1) => lag => {
+  const ph=(t-lag)*TAU/period;
+  return rest + amp*smooth(t/1.5)*settle*Math.sin(ph-0.18*Math.sin(ph));
+};
 const wingShine = (b, t) => (b[2] === 2 ? breathe(t, 2.2) + 0.1 : glint(Math.abs(b[0]), t, 3.4, 0.55, -0.3, 1.3));
 
 function butterfly2d(n, caption) {
@@ -186,13 +222,13 @@ function butterfly2d(n, caption) {
 }
 
 function butterfly3d(n, caption) {
-  const local = butterflyLocal(n), TURN = 0.62, TILT3 = -0.18;
+  const local = flyingButterfly(n), TURN = 0.21, TILT3 = -0.18;
   const pts = local.map((p) => [...flutter(p, beat(0), 1, TURN, TILT3, [0, 0, 0]), ...wingColour(p)]);
-  return { beats: [{ pts, caption, live: (b, j, t, o) => {
+  return { beats: [posedBeat({ pts, caption, live: (b, j, t, o) => {
     const k = smooth(t / 2), bob = 0.035 * k * Math.sin((t * TAU) / 2.6 + 1.2); // the body rises a little as the wings beat down
     const p = flutter(local[j], beat(t), 1, TURN + k * 0.12 * Math.sin((t * TAU) / 12), TILT3, [0, bob, 0]);
     o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; o[3] = wingShine(local[j], t);
-  } }] };
+  } }, 5.6)] };
 }
 
 /**
@@ -203,7 +239,7 @@ function butterfly3d(n, caption) {
  * kleine Falter mit je weniger Drohnen als der eine in HORIZON und ein flaches Herz.
  */
 async function butterflyStory(n) {
-  const B = Math.round(n * 0.6), F = n - B, local = butterflyLocal(B), S = 0.72, TURN = 0.55, TILT = -0.18;
+  const B = Math.round(n * 0.6), F = n - B, local = flyingButterfly(B), S = 0.72, TURN = 0.26, TILT = -0.18;
   const slots = lotusSlots(F), FL = [0.3, -0.8], flowerPts = slots.map((sl) => [...seat(lotusLocal(sl, 1, 0), FL[0], FL[1], 0), ...lotusColour(sl)]);
   const heart = (await heartShell(F)).map(([x, y, z]) => [x * 0.95 + 0.62, y * 0.95 - 0.25, z * 0.6 - 0.2]); // neben dem Falter, wo die Blüte stand
   const START = [-1.05, 0.62, 0.1], C = [-0.35, 0.55, 0.1], LAND = [FL[0] - 0.02, FL[1] + 1.0, 0.05], UP = [-0.6, 0.32, 0.1];
@@ -214,7 +250,7 @@ async function butterflyStory(n) {
   const petals = (j, t) => petalLight(slots[j], t);
   return { beats: [
     act([part("fly", flyPts(START, beat(0))), part("bloom", flowerPts)], { caption: message('hochzeit.aButterflyFliesTowardsAFlower'), hold: 3.8, live: (b, j, t, o) => {
-      if (j < B) { pose(j, beat(t, 1.4, 0.32, 0.25), bez3(START, C, LAND, smooth(t / 3.6)), o); o[3] = shine(j, t); } else o[3] = petals(j - B, t);
+      if (j < B) { pose(j, beat(t, 2.1, 0.34, 0.25, 1 - smooth((t-2.45)/1.15)), bez3(START, C, LAND, smooth(t / 3.6)), o); o[3] = shine(j, t); } else o[3] = petals(j - B, t);
     } }),
     act([part("fly", flyPts(LAND, 0.25)), part("bloom", flowerPts)], { caption: message('hochzeit.itLandsItsWingsOpenAndClose'), hold: 4.2, live: (b, j, t, o) => {
       // gelandet: langsam auf und zu (0,25 → 1,05 rad), so wie ein Falter auf einer Blüte ruht

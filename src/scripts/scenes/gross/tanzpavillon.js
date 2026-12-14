@@ -48,7 +48,7 @@ const circleXZ = (r, y, k = 48) => polyXZ(k, r, y, 0);
 
 /** Baut genau k beleuchtete Drohnen: Pergola (6 Säulen + Achteck), Girlanden, Kronleuchter, Walzerpaar. */
 function buildModel(k) {
-  const [nPav, nDrape, nChand, nCouple] = share(k, [1.55, 0.65, 0.52, 0.98]);
+  const [nPav, nDrape, nChand, nCouple] = share(k, [1.52, 0.53, 0.36, 1.29]);
 
   // 1. Sechssäulige achteckige Pergola mit offener Rippenkuppel und achteckiger Tanzterrasse
   // Die 6 Säulen stehen bei 30°, 90°, 150°, 210°, 270°, 330° -> vorn (0°) und hinten (180°) bleiben frei!
@@ -217,6 +217,25 @@ function buildModel(k) {
   return { pavilion, drapes, chandelier, couple, k };
 }
 
+// Both partners share a centre of mass and the same closed hold.
+// Transfer weight on one, rise over two and three, then change leading foot.
+function waltz(cp,t,flare,o) {
+  const ph=t*TAU/6.4, [x,y,z]=cp.p;
+  const hem=cp.isSkirt?smooth((-0.22-y)/0.67):0;
+  const weight=smooth((y+0.9)/0.62);
+  const rise=0.058*Math.sin(ph)**2;
+  o[0]=x+0.086*weight*Math.sin(ph)+hem*(0.1*flare*(x-0.16)-0.055*Math.cos(ph));
+  o[1]=y+weight*rise;
+  o[2]=z+0.045*weight*Math.cos(ph)+hem*0.1*flare*(z+0.03);
+  if(cp.tg==='groomLimbs' && y < -0.24){
+    const side=z>0?1:-1, u=1-weight;
+    o[2]+=0.12*side*u*Math.sin(ph);
+    o[1]+=0.062*u*Math.max(0,side*Math.cos(ph))**2;
+  }
+  if(cp.isSkirt) yaw(o,-0.38*hem*Math.sin(ph-0.7),0.16,-0.03);
+  yaw(o,0.19*weight*Math.cos(ph-0.3));
+}
+
 function pavilionWaltz3d(n, caption) {
   const k = Math.min(n, CAP);
   const m = buildModel(k);
@@ -243,8 +262,7 @@ function pavilionWaltz3d(n, caption) {
       yaw(o, OMEGA_PAV * t + 0.08 * t);
     } else {
       const cp = m.couple[j - iCouple];
-      const rise = 0.024 * Math.sin((t * TAU) / 3.4); // klassisches Walzer-Heben und Senken
-      o[0] = cp.p[0]; o[1] = cp.p[1] + rise; o[2] = cp.p[2];
+      waltz(cp,t,1,o);
       yaw(o, OMEGA_COUPLE * t);
     }
     pitch(o, VIEW_PITCH);
@@ -252,7 +270,7 @@ function pavilionWaltz3d(n, caption) {
   };
 
   const lightLit = (j, t) => {
-    if (j < iDrape) return m.pavilion[j].tg === 'roof' ? 0.96 : 0.88;
+    if (j < iDrape) return m.pavilion[j].tg === 'roof' ? 0.65 : 0.56;
     if (j < iChand) {
       const d = m.drapes[j - iDrape];
       return chase(d.ringU, t, 0.22, 0.5, 0.82, 1.48);
@@ -333,11 +351,7 @@ function pavilionWaltzStory(n, caption) {
       yaw(o, OMEGA_PAV * t + 0.08 * t);
     } else {
       const cp = m.couple[j - iCouple];
-      const flare = cp.isSkirt ? 1 + 0.08 * Math.max(0, (-0.22 - cp.p[1]) / 0.67) * ease((t - 8.2) / 3.5) : 1;
-      const rise = 0.022 * Math.sin((t * TAU) / 3.5);
-      o[0] = cp.isSkirt ? 0.16 + (cp.p[0] - 0.16) * flare : cp.p[0];
-      o[1] = cp.p[1] + rise;
-      o[2] = cp.isSkirt ? -0.03 + (cp.p[2] + 0.03) * flare : cp.p[2];
+      waltz(cp,t,ease((t-8.2)/3.5),o);
       yaw(o, OMEGA_COUPLE * t);
     }
     pitch(o, VIEW_PITCH);

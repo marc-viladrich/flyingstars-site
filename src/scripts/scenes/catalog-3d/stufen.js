@@ -53,7 +53,7 @@ export const KLASSE_KATALOG = {
   marienkaefer: ['tier', 'Tier mit sechs Beinen im Laufrhythmus'],
   schmetterling: ['tier', 'Tier mit vier Flügeln, Adern und Fühlern'],
   sparschwein: ['tier', 'Tier mit Beinen, Rüssel, Schwanz und schwebender Münze'],
-  lotusblume: ['pflanze', 'zwölf Blütenblätter in zwei Kränzen, Blatt auf dem Wasser (Marc 20.11.: 3D+ bestätigt)'],
+  lotusblume: ['pflanze', 'acht bis zwölf Blütenblätter in zwei Kränzen, Blatt auf dem Wasser (Marc 20.11.: 3D+ bestätigt)'],
   sportwagen: ['fahrzeug', 'Karosserie mit Fenstern, vier Rädern, Lichtern'],
   hubschrauber: ['fahrzeug', 'Rumpf, Ausleger, Kufen, Haupt- und Heckrotor'],
   flugzeug: ['fahrzeug', 'Rumpf, Tragflächen, Leitwerk, Triebwerke, Fensterreihe'],

@@ -20,7 +20,8 @@
 //                 Glutwelle vom Brustkern über Schwingen und Schweif, königlicher Schwenk ±17°.
 //   phoenixStory: nur der Schwingenflug (13.12.2026, Marc: „den ersten Teil skippen“) — ein durchgehender Beat über
 //                 einen vollen Schwenkzyklus (YAW_PERIOD = 3 × FLAP_PERIOD), leicht angehoben, ohne Naht.
-import { TAU, mix, smooth, yaw, pitch, part, act, hash } from '../../show-motion.js';
+import { TAU, mix, smooth, yaw, roll, pitch, part, act, hash } from '../../show-motion.js';
+import { stroke } from '../contour.js';
 import { reserve } from '../catalog-beat.js';
 
 const CAP = 800;
@@ -411,7 +412,7 @@ function flapWing(p, s, phase, amp, o) {
   const S0 = s * SHOULDER[0];
   const dx = p[0] - S0, dy = p[1] - SHOULDER[1], dz = p[2] - SHOULDER[2];
   const u = clamp01(Math.hypot(dx, dy) / 1.9);
-  const waveAng = amp * Math.sin(phase - u * 0.85);
+  const waveAng = amp * stroke(phase, u, 0.86);
   const tipFlex = amp * 0.42 * u * u * Math.sin(phase - u * 1.55);
   const a = s * (waveAng * (0.32 + 0.68 * u) + tipFlex);
   const c = Math.cos(a), sn = Math.sin(a);
@@ -474,8 +475,12 @@ function makeFlight(M, liftBase) {
   const { base, info, O_WL, O_WR, O_TA } = M;
   const tmp = [0, 0, 0];
   return (j, t, o) => {
+    // Three beats per bank. Glide through the turn and deepen the next
+    // stroke to come out of it. Both clocks close at the same instant.
+    const bank = t * TAU / YAW_PERIOD;
     const ph = PH0 + (t * TAU) / FLAP_PERIOD;
-    const lift = liftBase - 0.055 * Math.sin(ph - 0.32);
+    const glide = (0.5 + 0.5 * Math.cos(bank - 2.2)) ** 4;
+    const lift = liftBase - 0.066 * (1 - 0.58 * glide) * Math.sin(ph - 0.54);
     const p = base[j], q = info[j];
     if (j < O_WL) {
       const cu = q.cu;
@@ -491,13 +496,17 @@ function makeFlight(M, liftBase) {
       }
     } else if (j < O_TA) {
       const s = j < O_WR ? -1 : 1;
-      featherFlex(p, q, s, ph, FLAP_AMP, tmp);
-      flapWing(tmp, s, ph, FLAP_AMP, o);
+      const effort = FLAP_AMP * (1 - 0.63 * glide + 0.08 * s * Math.sin(bank));
+      featherFlex(p, q, s, ph, effort, tmp);
+      flapWing(tmp, s, ph, effort, o);
+      const span = smooth(q.rad / 1.9);
+      o[2] += span * (0.23 * glide - 0.12 * Math.cos(ph - span));
       o[1] += lift;
     } else {
       tailFlow(p, q, ph, lift, o);
     }
-    yaw(o, YAW_AMP * Math.sin((t * TAU) / YAW_PERIOD));
+    roll(o, 0.095 * Math.sin(bank - 0.45), 0, lift);
+    yaw(o, YAW_AMP * Math.sin(bank));
     pitch(o, 0.07);
     return o;
   };

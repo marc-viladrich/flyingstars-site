@@ -179,6 +179,17 @@ function spinOf(t0, t1, turns, ramp = 2.2) {
  * Paar in Pirouette um den Punkt (cx, cz) mit Drehwinkel psi: er bei −x, sie bei +x, sich ansehend. Liefert für Drohne j des
  * Paars (erst er, dann ihr Körper, dann ihr Kleid) die Lage im Eisrahmen. fl: Schwung des Kleides.
  */
+function skatingPose(base, strength, phase, freeLeg) {
+  const bend = strength * (0.075 + 0.055 * Math.cos(phase));
+  const sweep = strength * Math.sin(phase - 0.55);
+  // Counter-rotate the ankle so the supporting blade keeps its angle.
+  return { ...base, hipL:base.hipL+bend, kneeL:base.kneeL-2*bend,
+    ankL:base.ankL+bend, nod:base.nod-0.1*sweep,
+    hipR:base.hipR+(freeLeg ? -0.23*strength+0.09*sweep : bend),
+    kneeR:base.kneeR-(freeLeg ? 0.14*bend : 2*bend),
+    ankR:base.ankR+(freeLeg ? 0.14*sweep : bend) };
+}
+
 function pairPoint(P, j, psi, fl, tw, wave, cx, cz, o, poses = POSES) {
   if (j < P.m) { const p = P.he.pts[j]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; place(o, poses.paarM, P.he.tags[j], -SEP, 0, 0); }
   else if (j < P.m + P.fb) { const k = j - P.m, p = P.she.pts[k]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; place(o, poses.paarF, P.she.tags[k], SEP, 0, Math.PI); }
@@ -196,8 +207,17 @@ function skaters3d(n, caption) {
   for (const [c, r] of [[t1, rings[0]], [t2, rings[1]]]) for (let i = 0; i < c; i++) trail.push([r, (i / c) * TAU]);
   const rink = Array.from({ length: nr }, (_, i) => { const a = (i / nr) * TAU; return [Math.cos(a) * 1.85, ICE_Y - 0.07, Math.sin(a) * 1.45]; });
   const spin = spinOf(0.5, HOLD3D - 0.3, 1.6);
+  let lastTime, poses;
   const pose = (j, t, o) => {
-    if (j < np) { const fl = spin.flare(t), tw = -0.5 * fl; pairPoint(P, j, spin.angle(t), fl, tw, 2 * t, 0, 0, o); }
+    if (j < np) {
+      const fl = spin.flare(t);
+      if (t !== lastTime) {
+        lastTime=t;
+        poses={paarM:skatingPose(POSES.paarM,fl,t*1.35,false),
+          paarF:skatingPose(POSES.paarF,fl,t*1.35-0.25,true)};
+      }
+      pairPoint(P,j,spin.angle(t),fl,-0.5*fl,2*t,0,0,o,poses);
+    }
     else if (j < np + nt) { const [r, a] = trail[j - np]; o[0] = Math.cos(a) * r; o[1] = ICE_Y - 0.07; o[2] = Math.sin(a) * r; }
     else { const p = rink[j - np - nt]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; }
     pitch(o, VIEW3D.pitch, -0.2, 0);
@@ -207,7 +227,7 @@ function skaters3d(n, caption) {
   const lightTrail = (k, t) => {
     const [r, a] = trail[k], psi = spin.angle(t);
     const phase = r > 1 ? 0 : Math.PI; // ihr Spielbein außen bei +x, die Standbeine innen
-    const behind = ((-(a - (psi + phase)) % TAU) + TAU) % TAU; // wie weit die Kufe schon vorbei ist (rad)
+    const behind = (((a - (-psi + phase)) % TAU) + TAU) % TAU; // wie weit die Kufe schon vorbei ist (rad)
     const passed = psi / TAU >= 0.08 ? 1 : smooth(psi / (TAU * 0.08));
     return 0.12 + passed * (0.55 * Math.exp(-behind / 2.6) + 0.45 * smooth((psi - (TAU - behind)) / 0.4 + 1) * 0.6 + 0.7 * Math.exp(-((behind / 0.25) ** 2)));
   };
@@ -216,7 +236,7 @@ function skaters3d(n, caption) {
   const fitPts = [0, 3, 5, 7, 9, HOLD3D].flatMap((t) => at(t).map((p) => p.slice(0, 3)));
   return { beats: [{ pts: at(0), caption, hold: HOLD3D, fitPts, groups: [{ name: 'paar', count: np, rigid: false }, { name: 'spur', count: nt, rigid: false }, { name: 'bahn', count: nr, rigid: false }], live: (b, j, t, o) => {
     pose(j, t, o);
-    o[3] = j < np ? 1 : j < np + nt ? lightTrail(j - np, t) : 0.8 + 0.25 * Math.exp(-((((j * 0.618) % 1) * 6 - (t % 6)) ** 2));
+    o[3] = j < np ? 1 : j < np + nt ? lightTrail(j - np, t) : 0.54 + 0.21 * Math.exp(-((((j * 0.618) % 1) * 6 - (t % 6)) ** 2));
   } }] };
 }
 
@@ -255,7 +275,10 @@ function skatersStory(n) {
   const endL = course(STORY.t1, 1), endR = course(STORY.t1, -1), mid = [(endL.x + endR.x) / 2, (endL.z + endR.z) / 2];
   const joinT = [ACT[2] + 0.1, ACT[3] - 0.1], spin = spinOf(ACT[3] + 0.2, ACT[4] - 0.2, 1.4);
   // Haltung während der Fahrt: gleiten, die Arme heben sich erst, wenn die beiden auseinander sind
-  const glide = (T) => blendPose(POSES.stand, POSES.gleiten, smooth((T - 1.4) / 2.2));
+  const glide = (T) => {
+    const reach=smooth((T-1.4)/2.2);
+    return skatingPose(blendPose(POSES.stand,POSES.gleiten,reach),reach,T*1.4,true);
+  };
   let memo = NaN, ST = null;
   const state = (T) => {
     if (T === memo) return ST;

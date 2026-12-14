@@ -1,3 +1,4 @@
+import { posedBeat } from './contour.js';
 import { t as message } from '../../i18n/ui.mjs';
 // kultur motifs of the eleventh version (see src/content/show-configurator.js for the build names).
 import { TAU, WARM, GOLD, PINK, VIOLET, CYAN, BLUE, ORANGE, RED, GREEN, DIAMOND, mix, paint, place, frac, smooth, hash, yaw, roll, pitch, sway, swing, breathe, glint, sparkle, chase, trace, burstLight, rig, share, part, act, drift } from "../show-motion.js";
@@ -273,13 +274,45 @@ function dancer2dShape(n) {
   ], n);
 }
 
-// 3D: the body is a line drawing in its own plane that turns about the vertical axis; the skirt is a cone of curves
-// (waist ring, swirling folds, hem) whose hem rises and flares with the speed of the turn.
-const BODY = () => [
-  { pts: ring2(0, 0.8, 0.085, 12).pts.map(([x, y]) => [x, y, 0]), closed: true }, { pts: ring2(0, 0.8, 0.085, 12).pts.map(([x, y]) => [0, y, x]), closed: true },
-  smoothPath([[-0.08, 0.04, 0], [-0.1, 0.3, 0], [-0.07, 0.5, 0], [-0.13, 0.56, 0]]), smoothPath([[0.08, 0.04, 0], [0.1, 0.32, 0], [0.07, 0.5, 0], [0.13, 0.56, 0]]),
-  smoothPath([[0.13, 0.56, 0], [0.3, 0.76, 0], [0.24, 0.98, 0], [0.06, 1.05, 0]]), smoothPath([[-0.13, 0.56, 0], [-0.4, 0.5, 0], [-0.64, 0.6, 0.05]]),
-];
+// A neck and a swept back line keep the silhouette connected when the
+// shoulders turn edge-on. Arm, elbow and wrist keep their own material arcs.
+function dancerRig(n) {
+  const parts = [
+    ['head', [ring2(0,0.8,0.085,20).pts.map(([x,y])=>[x,y,0]),
+      ring2(-0.06,0.88,0.04,12).pts.map(([x,y])=>[x,y,-0.06])], 0.19],
+    ['chest', [
+      [[0,0.715,0],[0,0.62,0],[0.12,0.55,0],[0.07,0.4,0.055],[0.11,0.22,0.03],[0.085,0.02,0]],
+      [[0,0.62,0],[-0.13,0.55,0],[-0.08,0.38,0.06],[-0.1,0.2,0.03],[-0.085,0.02,0]],
+      [[0,0.6,-0.02],[0,0.42,-0.1],[0.025,0.24,-0.065],[0,0.04,-0.08]]
+    ], 0.42],
+    ['reach', [[[0.12,0.55,0],[0.32,0.78,0.04],[0.27,0.96,0.07],[0.14,1.04,0.085],[0.035,1.05,0.06]]],0.2],
+    ['open', [[[-0.13,0.55,0],[-0.36,0.48,0.09],[-0.55,0.56,0.13],[-0.7,0.64,0.1]]],0.19],
+  ];
+  const counts=share(n,parts.map(p=>p[2])), pts=[], tags=[];
+  parts.forEach(([tag,lines],i)=>{
+    const paths=lines.map(points=>tag==='head'?{pts:points,closed:true}:smoothPath(points));
+    for(const point of sample3d(paths,counts[i])) { pts.push(point); tags.push(tag); }
+  });
+  const pose=(o,j,t,turn)=>{
+    const tag=tags[j], ph=t*TAU/5.6;
+    if(tag==='open'){
+      const u=smooth((-o[0]-0.13)/0.55);
+      roll(o,0.41*Math.sin(ph-0.7*u),-0.13,0.55);
+      yaw(o,0.42*Math.cos(ph-0.65*u),-0.13,0);
+    } else if(tag==='reach'){
+      const u=smooth((o[1]-0.55)/0.48);
+      roll(o,0.26*Math.sin(ph-0.6*u),0.12,0.55);
+      pitch(o,0.37*Math.cos(ph-0.55*u),0.55);
+    } else if(tag==='head'){
+      yaw(o,-0.62*Math.sin(turn),0,0);
+      roll(o,0.13*Math.sin(ph-0.35),0,0.71);
+    }
+    const w=smooth(o[1]/0.56);
+    yaw(o,0.24*w*Math.sin(ph+0.45));
+    roll(o,0.13*w*Math.sin(ph),0,0.02);
+  };
+  return {pts,pose};
+}
 /** Skirt drones as parameters [θ, v] (v 0 at the waist, 1 at the hem): a waist ring, folds and the hem. */
 function skirtParams(n, folds) {
   const [nw, nh, nf] = share(n, [0.12, 1, 1.05]), per = share(nf, Array(folds).fill(1)), out = [];
@@ -299,12 +332,13 @@ const bodyColour = (p) => (Math.hypot(p[0], p[1] - 0.8, p[2]) < 0.12 ? GOLD : WA
 const spun = (u) => (u <= 0 ? 0 : u >= 1 ? u - 0.5 : u ** 3 - u ** 4 / 2);
 
 function dancer3dScene(n, caption) {
-  const body = BODY(), nb = Math.round(n * 0.34), bodyPts = sample3d(body, nb), sk = skirtParams(n - nb, 7), W = 0.55;
+  const nb = Math.round(n * 0.34), body = dancerRig(nb), bodyPts = body.pts, sk = skirtParams(n - nb, 7), W = 0.55;
   const pts = [...paint(bodyPts, bodyColour), ...paint(sk.map((q) => skirtAt(q, 0.25, 0)), (p, i) => (sk[i][1] === 1 ? GOLD : SKIRT))];
-  return { beats: [{ pts, caption, live: (b, j, t, o) => {
-    if (j >= nb) { const p = skirtAt(sk[j - nb], 0.25, t * 1.6); o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; if (sk[j - nb][1] === 1) o[3] = 0.95 + 0.35 * (0.5 + 0.5 * Math.sin(6 * sk[j - nb][0] - t * 1.6)); }
+  return { beats: [posedBeat({ pts, caption, live: (b, j, t, o) => {
+    if (j >= nb) { const p = skirtAt(sk[j - nb], 0.25 + 0.16 * Math.sin(t * 1.12 - 0.4), t * 1.6); o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; if (sk[j - nb][1] === 1) o[3] = 0.95 + 0.35 * (0.5 + 0.5 * Math.sin(6 * sk[j - nb][0] - t * 1.6)); }
+    else body.pose(o,j,t,W*t);
     yaw(o, W * t); pitch(o, TILT);
-  } }] };
+  } }, 5.6)] };
 }
 
 /** One petal as a closed 3D path: from r0 to r1 along angle phi, width w, its tip cupped towards the audience. */
@@ -320,7 +354,7 @@ function dancerStoryScene(n) {
   // Eine Tänzerin → sie dreht sich, schneller, der Rock hebt sich → der Rock wird zur Blüte → …die Blüte faltet sich
   // zum Fächer. The body drones become the heart of the flower and then the ribs of the fan; the skirt drones become
   // the petals and then the fan's leaf.
-  const NB = 96, NK = n - NB, bodyPts = sample3d(BODY(), NB), sk = skirtParams(NK, 8), D = 3.6, W1 = 1.05;
+  const NB = 96, NK = n - NB, rig = dancerRig(NB), bodyPts = rig.pts, sk = skirtParams(NK, 8), D = 3.6, W1 = 1.05;
   const skirtColour = (p, i) => (sk[i][1] === 1 ? GOLD : SKIRT);
   const body = part("body", paint(bodyPts, bodyColour)), skirt = (lift) => part("skirt", paint(sk.map((q) => skirtAt(q, lift, 0)), skirtColour));
   const B = [0, 0.05], outer = Array.from({ length: 8 }, (_, k) => petal((k / 8) * TAU + TAU / 16, 0.16, 0.92, 0.21, 0, 0.3));
@@ -338,10 +372,12 @@ function dancerStoryScene(n) {
   return { beats: [
     act([body, skirt(0.15)], { caption: message('kultur.aDancer'), hold: 1.6, live: (b, j, t, o) => {
       if (j >= NB) { const p = skirtAt(sk[j - NB], 0.15, t * 1.4); o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; }
+      else rig.pose(o,j,t,0);
       yaw(o, 0.35 * Math.sin((t * TAU) / 9)); pitch(o, TILT);
     } }),
     act([body, skirt(1)], { caption: message('kultur.sheSpinsFasterHerSkirtLifts'), hold: 4.6, live: (b, j, t, o) => {
       if (j >= NB) { const p = skirtAt(sk[j - NB], lift(t), t * 1.8); o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; o[3] = sk[j - NB][1] === 1 ? 1 + 0.3 * smooth((t - 1) / 3) : 1; }
+      else rig.pose(o,j,t+1.6,spin(t));
       yaw(o, spin(t)); pitch(o, TILT);
     } }),
     act([part("body", flowerInner), part("skirt", flowerOuter)], { caption: message('kultur.theSkirtBecomesAFlower'), hold: 2.6, live: (b, j, t, o) => {

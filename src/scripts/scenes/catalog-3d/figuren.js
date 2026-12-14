@@ -1,7 +1,5 @@
-// 3D-Fassungen der Katalogfiguren (Formklasse Figuren und Tiere, docs/katalog-3d.md): Körper aus Ellipsoiden und
-// Röhren, nach den Maßen der Katalogformation gesetzt, damit die Figur bei 0° wie ihr 2D-Bild steht. Je Figur bewegt
-// sich EIN Teil (Arm, Schwanz, Hut, Flügel), dazu schwenkt der ganze Körper langsam und zeigt seine Tiefe.
-import { GOLD, WARM, ORANGE, RED, PINK, CYAN, VIOLET, GREEN, BLUE, DIAMOND, mix, yaw, roll, pitch, glint, breathe, wander, chase } from '../../show-motion.js';
+import { arc3, stroke } from '../contour.js';
+import { GOLD, WARM, ORANGE, RED, PINK, CYAN, VIOLET, GREEN, BLUE, DIAMOND, mix, yaw, roll, pitch, glint, breathe, wander, smooth } from '../../show-motion.js';
 import { ellipsoid, tube, curves, spot, assemble, colour, ease, turn, rankBy, turnAbout, isPlus, TAU } from './kit.js';
 import { body } from './body.js';
 
@@ -36,9 +34,18 @@ export const lebkuchen = body(function* (n) {
   const dough = mix(GOLD, ORANGE, 0.45);
   const pts = colour(shape, { eye: WARM, mouth: WARM, icing: WARM, icingR: WARM, button: RED }, dough);
   const rank = rankBy(pts, (p) => -p[1] + 0.3 * p[0]);
-  return { pts, live: (b, j, t, o) => {
+  return { pts, hold: 3.8, live: (b, j, t, o) => {
     const tag = shape.tags[j];
-    if (tag === 'armR' || tag === 'icingR') roll(o, 0.32 * Math.sin((t * TAU) / 2.6) ** 2, SHOULDER_R[0], SHOULDER_R[1]); // winkt
+    const ph = t * TAU / 3.8, hello = 0.5 - 0.5 * Math.cos(ph);
+    if (tag === 'armR' || tag === 'icingR') {
+      roll(o, 0.28 * hello * Math.sin(2 * ph - 0.55), 0.55, 0.42);
+      roll(o, 0.59 * hello, ...SHOULDER_R);
+    } else if (tag === 'armL' || (tag === 'icing' && b[1] > 0)) {
+      roll(o, 0.18 * hello, -0.22, 0.36);
+    } else if (['head', 'eye', 'mouth'].includes(tag)) {
+      roll(o, 0.17 * Math.sin(ph - 0.55), 0, 0.45);
+    }
+    roll(o, -0.09 * hello * smooth((b[1] + 0.8) / 0.65), 0, -0.28);
     o[3] = tag === 'icing' || tag === 'icingR' ? glint(b[0] + b[1], t, 3.4, 0.35) : tag === 'button' ? breathe(t, 2.4, j * 0.1) : wander(rank[j], t, 6, 0.25, 0.1);
     turn(o, t, -0.32, 0.38);
   } };
@@ -71,11 +78,21 @@ export const schneemann = body(function* (n) {
   const shape = yield () => assemble([bottom, middle, head, hat, nose, ...eyes, ...mouth, ...buttons, armL, armR], n);
   const pts = colour(shape, { hat: mix(WARM, CYAN, 0.25), nose: ORANGE, eye: mix(WARM, GOLD, 0.3), button: GOLD, arm: mix(GOLD, ORANGE, 0.55) }, (p) => mix(WARM, CYAN, 0.12 + 0.18 * (0.6 - p[1]) / 1.6));
   const rank = rankBy(pts, (p) => -p[1] + 0.3 * p[0]);
-  return { pts, live: (b, j, t, o) => {
+  return { pts, hold: 6, live: (b, j, t, o) => {
     const tag = shape.tags[j];
-    if (tag === 'hat') { const u = ease(t, 6) ** 2; o[1] += 0.1 * u; roll(o, -0.18 * u, HAT.c[0] - 0.2, HAT.c[1]); } // lüftet den Hut
+    const bow = ease(t, 6) ** 2, tip = ease(t - 0.28, 6) ** 3;
+    if (tag === 'hat') {
+      roll(o, -0.34 * tip, HAT.c[0] - 0.2, HAT.c[1]);
+      o[1] += 0.18 * tip;
+    }
+    if (tag === 'arm') roll(o, Math.sign(b[0]) * 0.33 * bow, Math.sign(b[0]) * 0.25, 0);
+    if (tag !== 'snow' && tag !== 'button' && tag !== 'arm') {
+      pitch(o, 0.24 * bow, 0.14);
+      roll(o, -0.16 * bow, 0, 0.14);
+    }
     o[3] = tag === 'nose' ? 1.15 : tag === 'snow' || tag === 'head' ? wander(rank[j], t, 6.5, 0.25, 0.1) : 1;
-    turn(o, t, 0.36, 0.42, 13);
+    turn(o, t, 0.29, 0.28, 13);
+    pitch(o, 0.18);
   } };
 
 });
@@ -89,61 +106,106 @@ export { hund } from './hund.js';
 // Von vorn wie im Katalog: der Hinterleib als Ellipsoid, dessen Querschnitt-Reifen die Streifen sind, Brust und Kopf
 // als Kugeln, Fühler nach vorn, je Seite ein Vorder- und ein Hinterflügel, schräg nach hinten gestellt. Die Flügel
 // schlagen langsam auf und ab (in Drohnengrenzen), das Licht schwirrt an den Rändern.
-const WING = [[0, 0], [0.18, 0.1], [0.42, 0.14], [0.62, 0.1], [0.7, 0.02], [0.6, -0.07], [0.36, -0.1], [0.14, -0.07]];
+const WING = [...arc3([0,0],[0.2,0.19],[0.72,0.3],[0.74,0.12]),
+  ...arc3([0.74,0.12],[0.73,-0.05],[0.34,-0.15],[0,0]).slice(1,-1)];
 const SHOULDER = [0.17, 0.2];
 export const biene = body(function* (n) {
   const q = n / 300;
-  const stripes = q > 1.2 ? [-0.75, -0.5, -0.25, 0, 0.25, 0.5] : [-0.6, -0.3, 0, 0.3, 0.6];
-  const abdomen = ellipsoid('stripe', [0, -0.18, -0.05], [0.27, 0.36, 0.3], { lat: stripes, mer: [] });
+  const stripes = q > 1.2 ? [-0.72,-0.35,0,0.35,0.72] : [-0.54,0,0.54];
+  const abdomen = ellipsoid('stripe', [0, -0.18, -0.05], [0.27, 0.36, 0.3], { lat: stripes, mer: [], silhouette: false });
   const shell = ellipsoid('body', [0, -0.18, -0.05], [0.27, 0.36, 0.3], { lat: [], mer: [Math.PI / 2] });
   const thorax = ellipsoid('body', [0, 0.2, 0], [0.17, 0.15, 0.17], { lat: [0] });
   const head = ellipsoid('head', [0, 0.4, 0.06], [0.14, 0.12, 0.13], { lat: [0.2] });
   const eyes = [-1, 1].map((s) => spot('eye', head.front(s * 0.07, 0.42, 0.005), n >= 400 ? 6 : 4, 0.03));
   const antenna = (s) => curves('antenna', [[[s * 0.05, 0.5, 0.12], [s * 0.12, 0.6, 0.2], [s * 0.2, 0.63, 0.26]]], { w: 1.2 });
   const tip = spot('sting', [0, -0.58, -0.08], 3, 0.02, [0, 1, 0]);
-  const wing = (side, k, scale, back, up) => curves(`wing${side > 0 ? 'R' : 'L'}`, [{ pts: WING.map(([u, v]) => { const x = u * scale, y = v * scale; return [side * (SHOULDER[0] + x * Math.cos(back)), SHOULDER[1] + up + y, -0.04 - x * Math.sin(back) - k * 0.06]; }), closed: true }], { w: 0.9 });
-  const parts = [abdomen, shell, thorax, head, ...eyes, antenna(-1), antenna(1), tip, wing(-1, 0, 1.18, 0.5, 0.03), wing(1, 0, 1.18, 0.5, 0.03), wing(-1, 1, 0.78, 0.85, -0.08), wing(1, 1, 0.78, 0.85, -0.08)];
+  const wing = (side, rear) => {
+    const map = ([u,v]) => [side * (0.17 + u * (rear ? 0.79 : 1.12)),
+      0.2 + v * (rear ? 0.78 : 1) + u * (rear ? -0.45 : 0.36),
+      -0.04 - u * (rear ? 0.56 : 0.33) + 0.07 * Math.sin(4*u)];
+    const lines = [{ pts: WING.map(map), closed: true }];
+    if (!rear && n >= 280) lines.push(arc3([0.09,0.03],[0.3,0.06],[0.46,0.11],[0.65,0.1]).map(map));
+    return curves((rear ? 'hind' : 'fore') + side, lines);
+  };
+  const parts = [abdomen, shell, thorax, head, ...eyes, antenna(-1), antenna(1), tip,
+    wing(-1,false), wing(1,false), wing(-1,true), wing(1,true)];
   const shape = yield () => assemble(parts, n);
-  const pts = colour(shape, { stripe: (p) => (Math.round((p[1] + 0.18) / 0.072) % 2 ? GOLD : mix(GOLD, ORANGE, 0.6)), head: mix(GOLD, WARM, 0.4), eye: WARM, antenna: mix(GOLD, WARM, 0.5), sting: ORANGE, wingL: mix(VIOLET, CYAN, 0.35), wingR: mix(VIOLET, CYAN, 0.35) }, GOLD);
+  const pts = colour(shape, { stripe: (p) => (Math.round((p[1] + 0.18) / 0.072) % 2 ? GOLD : mix(GOLD, ORANGE, 0.6)), head: mix(GOLD, WARM, 0.4), eye: WARM, antenna: mix(GOLD, WARM, 0.5), sting: ORANGE, fore1: CYAN, 'fore-1': CYAN, hind1: VIOLET, 'hind-1': VIOLET }, GOLD);
   const span = pts.map((p) => Math.min(1, Math.hypot(Math.abs(p[0]) - SHOULDER[0], p[1] - SHOULDER[1], p[2]) / 0.8));
-  return { pts, live: (b, j, t, o) => {
-    const tag = shape.tags[j], side = tag === 'wingR' ? 1 : tag === 'wingL' ? -1 : 0;
-    if (side) { roll(o, side * 0.24 * Math.sin((t * TAU) / 1.8), side * SHOULDER[0], SHOULDER[1]); o[3] = 0.75 + 0.6 * span[j] * (0.5 + 0.5 * Math.sin(TAU * 2.2 * t - 6 * span[j])); }
+  return { pts, hold: 4.5, live: (b, j, t, o) => {
+    const tag = shape.tags[j], ph = t * TAU / 2.25;
+    if (tag.startsWith('fore') || tag.startsWith('hind')) {
+      const side = Math.sign(b[0]), rear = tag.startsWith('hind'), u = span[j];
+      roll(o, side * 0.27 * stroke(ph - (rear ? 0.34 : 0), u), side * SHOULDER[0], SHOULDER[1]);
+      yaw(o, side * 0.18 * Math.cos(ph - 0.6 * u), side * SHOULDER[0], -0.04);
+      o[3] = 0.9 + 0.25 * u;
+    } else if (tag === 'antenna') roll(o, 0.19 * Math.sin(ph - 0.6), 0, 0.5);
     else if (tag === 'stripe') o[3] = glint(b[1], t, 3.2, 0.3, -0.6, 0.3);
     o[1] += 0.05 * ease(t, 3.4); // schwebt
-    turn(o, t, 0.3, 0.38, 12);
-    pitch(o, 0.18);
+    turn(o, t, 0, 0.29, 12);
+    pitch(o, 0.12 + 0.09 * Math.cos(ph - 0.8), 0.2);
   } };
 
 });
 
 // ---------------------------------------------------------------- Taube ----------
-// Im Aufflug nach rechts oben wie im Katalog: Körper und Kopf als Ellipsoide, Schwanzfächer, zwei Flügel, die nach oben
-// und je zu einer Seite in die Tiefe stehen und langsam um die Körperachse schlagen, im Schnabel ein Ölzweig.
-const DOVE = { a: [-0.42, -0.52, 0], b: [0.52, -0.02, 0] };
-const DOVE_D = (() => { const d = [DOVE.b[0] - DOVE.a[0], DOVE.b[1] - DOVE.a[1], 0], l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l, 0]; })();
-const DOVE_S = [0.02, -0.18, 0]; // Schulter
-const WING_SHAPE = [[0, 0], [-0.05, 0.25], [-0.02, 0.5], [0.06, 0.75], [0.16, 0.95], [0.22, 1.0], [0.3, 0.93], [0.25, 0.85], [0.36, 0.8], [0.31, 0.7], [0.42, 0.66], [0.35, 0.55], [0.44, 0.47], [0.35, 0.36], [0.36, 0.2], [0.28, 0.05]];
-/** Flügel: Spannweite entlang dir (in der Bildebene), Hinterkante links davon, die Spitze um zTip in der Tiefe. */
-const doveWing = (dir, zTip, L = 0.98) => { const l = Math.hypot(dir[0], dir[1]), d = [dir[0] / l, dir[1] / l], back = [-d[1], d[0]]; return { pts: WING_SHAPE.map(([x, y]) => [DOVE_S[0] + (d[0] * y + back[0] * x) * L, DOVE_S[1] + (d[1] * y + back[1] * x) * L, zTip * y]), closed: true }; };
+// Die beiden Schwingen sind in der Tiefe versetzt. Je eine gebogene Vorderkante
+// und einzelne Schwungfedern lassen zwischen den Spitzen dunklen Himmel.
 export const taube = body(function* (n) {
-  const body = ellipsoid('dove', [0.04, -0.27], [0.5, 0.18, 0.17], { roll: Math.atan2(DOVE_D[1], DOVE_D[0]), lat: [], mer: [Math.PI / 2] });
-  const head = ellipsoid('dove', [0.6, 0.07], [0.15, 0.14, 0.13], { lat: [0.35] });
-  const beak = curves('beak', [[[0.73, 0.09, 0.03], [0.87, 0.04, 0]], [[0.73, 0.03, -0.03], [0.87, 0.04, 0]]], { w: 1.4 });
-  const branch = curves('branch', [[[0.85, 0.03, 0], [0.98, -0.12, 0.02], [1.04, -0.28, 0.04]], ...[[0.94, -0.06, 1], [1.0, -0.17, -1], [1.03, -0.25, 1]].map(([x, y, s]) => ({ pts: Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * TAU; return [x + s * 0.05 + Math.cos(a) * 0.05, y + Math.sin(a) * 0.022, 0.03 * s]; }), closed: true }))], { w: 1.1 });
-  const tail = curves('tail', [{ pts: [DOVE.a, ...Array.from({ length: 9 }, (_, i) => { const a = 3.6 + (i / 8) * 0.85; return [DOVE.a[0] + Math.cos(a) * 0.52, DOVE.a[1] + Math.sin(a) * 0.52 + 0.025 * (i % 2), -0.16 + (0.33 * i) / 8]; })], closed: true }]);
-  const near = curves('wingN', [doveWing([0.38, 0.92], 0.24)], { w: 0.95 }), far = curves('wingF', [doveWing([-0.3, 0.95], -0.3, 0.92)], { w: 0.95 });
-  const eye = spot('eye', [0.66, 0.11, 0.1], 3, 0.018);
-  const shape = yield () => assemble([body, head, beak, tail, near, far, eye, branch], n);
-  const pts = colour(shape, { beak: ORANGE, branch: mix(GOLD, mix(CYAN, GREEN, 0.6), 0.6), eye: DIAMOND, wingN: (p) => mix(WARM, CYAN, 0.25 + 0.4 * Math.max(0, p[1])), wingF: (p) => mix(WARM, CYAN, 0.45 + 0.4 * Math.max(0, p[1])), tail: mix(WARM, CYAN, 0.2) }, WARM);
-  const span = shape.pts.map((p) => Math.min(1, Math.hypot(p[0] - DOVE_S[0], p[1] - DOVE_S[1]) / 1.1));
-  return { pts, live: (b, j, t, o) => {
-    const tag = shape.tags[j], side = tag === 'wingN' ? 1 : tag === 'wingF' ? -1 : 0;
-    if (side) { turnAbout(o, DOVE_S, DOVE_D, side * 0.32 * (1 - Math.cos((t * TAU) / 2.4))); o[3] = 0.85 + 0.35 * span[j]; }
-    o[1] += 0.05 * ease(t, 2.4); // jeder Flügelschlag hebt die Taube ein wenig
-    turn(o, t, -0.3, 0.36, 13);
-  } };
-
+  const shoulder = [0,-0.08,0], axis = [Math.cos(0.35), Math.sin(0.35), 0];
+  const wing = (side) => {
+    const map = ([x,y]) => [x + side * y * 0.39, y - 0.08,
+      side * (0.06 + 0.5 * y + 0.11 * Math.sin(3 * y))];
+    const lines = [arc3([0,0],[0.29,0.42],[0.05,0.85],[-0.06,1.08]).map(map)];
+    const count = n >= 350 ? 7 : 5;
+    const tips = [[-0.06,1.08]];
+    for (let i=1; i<=count; i++) {
+      const u=i/count, y=1.09-0.8*u**1.5, x=-0.06-0.45*Math.sin(1.86*u);
+      tips.push([x,y]);
+      lines.push(arc3([0.09-0.22*u,0.54-0.46*u],[0.01-0.21*u,y*0.68],
+        [x+0.07,y-0.13], [x,y]).map(map));
+    }
+    const edge = [];
+    for (let i=1;i<tips.length;i++) {
+      const [x,y]=tips[i-1], [xx,yy]=tips[i];
+      edge.push(...arc3([x,y],[x+0.035,y-0.09],[xx+0.03,yy-0.035],[xx,yy],8).slice(0,-1));
+    }
+    lines.push(edge.map(map));
+    return curves(side > 0 ? 'near' : 'far', lines);
+  };
+  const outline = curves('breast', [
+    arc3([-0.53,-0.4],[-0.07,-0.52],[0.44,-0.39],[0.56,0]),
+    arc3([-0.53,-0.4],[-0.24,-0.09],[0.26,-0.09],[0.37,0.13]),
+    arc3([0.37,0.13],[0.44,0.31],[0.67,0.23],[0.68,0.09]),
+    arc3([0.68,0.06],[0.66,-0.01],[0.61,0],[0.56,0]),
+    arc3([-0.43,-0.35,0.05],[-0.04,-0.27,0.22],[0.34,-0.3,0.19],[0.48,-0.07,0.09]),
+  ].map(line=>line.map(([x,y,z=0])=>[x,y,z])));
+  const tail = curves('tail',Array.from({length:5},(_,i)=>{
+    const u=i/4;
+    return arc3([-0.44+0.12*u,-0.32-0.09*u,0],[-0.66,-0.44,0],
+      [-0.82+0.21*u,-0.37-0.39*u,0.12*u],[-0.99+0.36*u,-0.4-0.41*u,0.24*u-0.12]);
+  }));
+  const beak = curves('beak',[[[0.66,0.115,0],[0.83,0.045,0],[0.65,0.05,0]]]);
+  const branch = curves('branch',[arc3([0.7,0.14,0],[0.84,0.01,0],[0.93,-0.13,0],[0.98,-0.32,0]),
+    [[0.86,-0.065,0],[1.02,-0.07,0.04]],[[0.91,-0.15,0],[0.79,-0.25,0.04]],
+    [[0.95,-0.21,0],[1.08,-0.17,-0.03]]]);
+  const shape = yield () => assemble([outline, wing(1), wing(-1), tail, beak, branch,
+    spot('eye',[0.57,0.135,0.094],1)], n);
+  const pts=colour(shape,{beak:GOLD,branch:GREEN,eye:BLUE,
+    near:p=>mix(WARM,CYAN,0.6*p[1]),far:mix(CYAN,BLUE,0.28),tail:DIAMOND},WARM);
+  return {pts, hold: 3.6, live:(b,j,t,o)=>{
+    const tag=shape.tags[j], ph=t*TAU/3.6;
+    if(tag==='near'||tag==='far'){
+      const side=tag==='near'?1:-1, u=Math.min(1,(b[1]+0.08)/1.07);
+      turnAbout(o,shoulder,axis,side*(0.25+0.4*stroke(ph,u,0.9)));
+      o[2]+=side*0.12*u*u*Math.cos(ph-0.7);
+      o[3]=tag==='near'?1:0.76;
+    } else if(tag==='tail') roll(o,0.22*Math.sin(ph-1.1),-0.44,-0.36);
+    else if(tag==='branch') roll(o,0.25*Math.sin(ph-0.65),0.77,0.065);
+    o[1]+=0.072*Math.sin(ph-0.9);
+    roll(o,0.055*Math.cos(ph),0.45,0);
+    turn(o,t,0.12,0.19,13);
+  }};
 });
 
 // ---------------------------------------------------------------- Marienkäfer ----------
@@ -163,10 +225,22 @@ export const marienkaefer = body(function* (n) {
   const pts = colour(shape, { head: mix(VIOLET, WARM, 0.5), dot: WARM, feeler: mix(VIOLET, WARM, 0.4) }, RED).map((p, j) => (shape.tags[j].startsWith('leg') ? [p[0], p[1], p[2], ...mix(VIOLET, WARM, 0.4)] : p));
   return { pts, live: (b, j, t, o) => {
     const tag = shape.tags[j];
-    if (tag.startsWith('leg')) { const k = +tag.slice(3), [s, y] = LEGS[k], phase = (k + (s > 0 ? 1 : 0)) % 2 ? 1 : -1; roll(o, phase * 0.14 * Math.sin((t * TAU) / 1.6), s * 0.5, y); }
-    else if (tag === 'feeler') roll(o, 0.08 * Math.sin((t * TAU) / 2.2) * (b[0] > 0 ? 1 : -1), 0, 0.72);
+    const ph = t * TAU / 2.4;
+    if (tag.startsWith('leg')) {
+      // Left front, right middle and left rear form one tripod. Lift the
+      // foot only on the return stroke, leaving the planted tripod down.
+      const k = +tag.slice(3), [side,y] = LEGS[k], a = ph + (k % 2) * Math.PI;
+      const swing = Math.max(0, Math.sin(a)), reach = Math.cos(a);
+      const distal = smooth((Math.abs(b[0]) - 0.72) / 0.23);
+      roll(o, side * 0.2 * reach, side * 0.5, y);
+      o[2] += 0.11 * swing * swing * distal;
+      o[0] -= side * distal * 0.044 * swing * swing;
+    } else if (tag === 'feeler') {
+      roll(o, 0.24 * Math.sin(ph + 0.7 * Math.sign(b[0])), 0, 0.72);
+    }
     else if (tag === 'dot') o[3] = breathe(t, 2.6, j * 0.07);
-    turn(o, t, 0.3, 0.35, 13);
+    roll(o, 0.038 * Math.sin(ph), 0, -0.08);
+    turn(o, t, 0.02, 0.24, 13);
     pitch(o, 0.12);
   } };
 
@@ -213,10 +287,21 @@ export const sparschwein = body(function* (n) {
   const coin = curves('coin', [{ pts: Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * TAU; return [COIN[0] + Math.cos(a) * 0.15, COIN[1] + Math.sin(a) * 0.15, 0]; }), closed: true }, { pts: Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * TAU; return [COIN[0] + Math.cos(a) * 0.07, COIN[1] + Math.sin(a) * 0.07, 0.005]; }), closed: true }], { w: 1.2 });
   const shape = yield () => assemble([body, girth, snout, disc, ...nostrils, ...ears, ...eyes, ...legs, tail, slot, coin], n);
   const pts = colour(shape, { coin: GOLD, slot: mix(PINK, WARM, 0.6), eye: WARM, nostril: WARM }, (p) => mix(PINK, WARM, 0.3));
-  return { pts, live: (b, j, t, o) => {
+  return { pts, hold: 5.4, live: (b, j, t, o) => {
     const tag = shape.tags[j];
-    if (tag === 'coin') { yaw(o, t * 1.4, COIN[0], 0); o[1] += 0.06 * ease(t, 2.4); o[3] = glint(o[0] - COIN[0], t, 1.5, 0.6, -0.15, 0.15); }
-    else if (tag === 'tail') roll(o, 0.25 * Math.sin((t * TAU) / 1.4), 0.78, 0.02);
+    const ph = t * TAU / 5.4, drop = ease(t, 5.4) ** 3;
+    if (tag === 'coin') {
+      yaw(o, 1.15 * Math.sin(ph) * (1 - drop), COIN[0], 0);
+      o[1] += 0.06 * Math.sin(ph) ** 2 - 0.52 * drop;
+      // The coin passes behind the front of the bank. Return in darkness.
+      const visible = smooth((o[1] - 0.38) / 0.09);
+      o[3] = ph % TAU < Math.PI ? visible : smooth((0.2 - drop) / 0.2);
+    } else {
+      const ring = ease(t - 0.18, 5.4) ** 6;
+      if (tag === 'tail') roll(o, 0.48 * Math.sin(4 * ph), 0.78, 0.02);
+      if (tag === 'ear') roll(o, -0.3 * ring, -0.42, 0.32);
+      o[1] -= 0.047 * ring * smooth((b[1] + 0.72) / 0.4);
+    }
     turn(o, t, 0.4, 0.35, 13);
   } };
 
@@ -233,19 +318,37 @@ export const lotusblume = body(function* (n) {
     const outline = [...edge.map(([w, h]) => [-w, h]), ...edge.slice(0, -1).reverse()];
     return outline.map(([w, h]) => { const r = r0 + h * Math.sin(tilt), y = y0 + h * Math.cos(tilt); return [Math.cos(phi) * r - Math.sin(phi) * w, y, Math.sin(phi) * r + Math.cos(phi) * w]; });
   };
-  const ring = (k, tilt, L, W, y0, off, r0) => Array.from({ length: k }, (_, i) => ({ pts: petal((i / k) * TAU + off, tilt, L, W, y0, r0) }));
-  const inner = curves('inner', ring(5, 0.38, 0.72, 0.17, -0.4, 0.3, 0.1), { w: 1 }), outer = curves('outer', ring(7, 0.95, 0.8, 0.22, -0.44, 0, 0.2), { w: 1 });
+  const ring = (tag, k, tilt, L, W, y0, off, r0) => Array.from({ length: k }, (_, i) => {
+    const phi = (i / k) * TAU + off;
+    return curves(tag + i, [petal(phi, tilt, L, W, y0, r0)]);
+  });
+  const innerCount = n < 350 ? 3 : 5, outerCount = n < 350 ? 5 : 7;
+  const inner = ring('inner', innerCount, 0.41, 0.78, 0.18, -0.4, 0.3, 0.1);
+  const outer = ring('outer', outerCount, 0.95, 0.8, 0.22, -0.44, 0, 0.2);
   const seed = ellipsoid('seed', [0, -0.32, 0], [0.13, 0.07, 0.13], { lat: [] });
   const pad = curves('pad', [{ pts: Array.from({ length: 64 }, (_, i) => { const a = 0.25 + (i / 63) * (TAU - 0.5); return [Math.cos(a) * 0.8, -0.5, Math.sin(a) * 0.8]; }) }], { w: 0.7 });
-  const shape = yield () => assemble([seed, inner, outer, pad], n);
-  const pts = colour(shape, { seed: GOLD, pad: mix(GREEN, CYAN, 0.4), inner: (p) => mix(WARM, PINK, 0.2 + 0.5 * (p[1] + 0.4)) }, (p) => mix(WARM, PINK, 0.1 + 0.6 * (p[1] + 0.44)));
-  return { pts, live: (b, j, t, o) => {
-    const tag = shape.tags[j];
-    if (tag !== 'pad') { yaw(o, t * 0.25); o[3] = chase(b[1], t, 0.3, 0.6, 0.85, 1.3); }
-    pitch(o, 0.2);
-    yaw(o, 0.25 * Math.sin((t * TAU) / 14));
+  const shape = yield () => assemble([seed, ...inner, ...outer, pad], n);
+  const pts = colour(shape, { seed: GOLD, pad: mix(GREEN, CYAN, 0.4) },
+    p => mix(WARM, PINK, 0.12 + 0.95 * (p[1] + 0.44)));
+  const hinges = shape.tags.map(tag => {
+    if (tag === 'pad' || tag === 'seed') return null;
+    const inside = tag.startsWith('inner'), i = +tag.slice(5);
+    const phi = inside ? TAU*i/innerCount+0.3 : TAU*i/outerCount, r = inside ? 0.1 : 0.2;
+    return { inside, phi, base: [r*Math.cos(phi),inside?-0.4:-0.44,r*Math.sin(phi)],
+      axis: [Math.sin(phi),0,-Math.cos(phi)] };
+  });
+  return { pts, hold: 5.2, live: (b,j,t,o) => {
+    const hinge = hinges[j];
+    if (hinge) {
+      const {inside,phi,base,axis} = hinge;
+      const u = smooth((b[1]-base[1])/(inside?0.67:0.46));
+      const open = ease(t + 2.1 - (inside?1.1:0) - 0.38*u - 0.16*Math.sin(phi), 10);
+      turnAbout(o, base, axis, (inside ? 0.42 : 0.55)*(open - 0.45) + 0.1*u*u);
+      o[3] = (0.38 + 0.62*smooth((Math.sin(phi-0.13*t)+0.85)/1.15)) * (0.74 + 0.46*u);
+    }
+    yaw(o, 0.13*t);
+    pitch(o, 0.43 + 0.06*Math.sin(t));
   } };
-
 });
 
 // ---------------------------------------------------------------- Schmetterling ----------
