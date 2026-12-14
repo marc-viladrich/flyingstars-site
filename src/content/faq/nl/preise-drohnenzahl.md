@@ -4,16 +4,16 @@ tags: [preise-moritz]
 order: 4
 draft: false
 translationContractVersion: 2
-translationSourceHash: 9f89f1b0ce5a0c82563d104f49d6c3652b4aac514af4a1e8251a71430187fb3b
+translationSourceHash: ca23c7d26e05db53f4510b2c634fd3815e126757812032bbd73a34d011d7f78f
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 9f89f1b0ce5a0c82563d104f49d6c3652b4aac514af4a1e8251a71430187fb3b
+  sourceFingerprint: ca23c7d26e05db53f4510b2c634fd3815e126757812032bbd73a34d011d7f78f
   fields:
     - address: /body
-      sourceFingerprint: 57ae319a8dc6ec48f0e17535453d30e50755ebc3d5b0622a94281d3b5b11c535
-      targetFingerprint: a855f2338d1f7dbd3afaf580f54e1f235318e1416e2c2643420c85ec91dfa637
+      sourceFingerprint: 43e7d9edecd1b24b8ffe614ae61f1975e461103d9d175dea8d5ba1a5d30cb1ea
+      targetFingerprint: 729391011b0673b62e1d4d31a5b4100789b5f3e538c3fb0bb7ab6f7bd891caa2
       status: reviewed
     - address: /question
       sourceFingerprint: d6328762a581b0dfef0da834af8e29861cbcd55d4481a22bd46858c0dcd000c1
