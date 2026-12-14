@@ -121,7 +121,7 @@ for (const st of [{ name: '1440', W: 844, H: 600 }, { name: '390', W: 390, H: 42
 
 // Runde 8 (Marc, 14.12.2026: „Der Puma von der PUMA-Show macht so einen Sprung … auch direkt im Konfigurator-Teaser
 // und im Logo-Konfigurator einbauen“): Wächter für den geriggten PUMA-Sprung (puma-jump.mjs).
-test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkeit/Beschleunigung, reduced-motion steht, andere Logos statisch', (t) => {
+test('PUMA-Sprung: ≥ 3 Phasen, Abdruck aus dem Stand, exakte Endpose, begrenzte Geschwindigkeit/Beschleunigung, reduced-motion steht, andere Logos statisch', (t) => {
   const puma = data.logos.find((l) => l.id === 'puma');
   const pts = decodeLogo(puma);
   const motion = showcaseLogoMotion('puma', pts, { reducedMotion: () => false });
@@ -137,8 +137,18 @@ test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkei
   for (const otherId of ['flyingstars', 'eon', 'bmw', 'fckoeln', 'sparkasse', 'nfl']) {
     assert.equal(showcaseLogoMotion(otherId, pts), null, `${otherId} bleibt statisch`);
   }
-  // Start- und Endpose (inkl. Vor- und Nachstand) entsprechen exakt den Logo-Punkten
-  for (const tCheck of [-1, 0, 0.40, 7.40, motion.hold, motion.hold + 1]) {
+  // Der Umbau endet direkt im Stand, der Sprung erst im Markenbild.
+  const entry = motion.poseAt(0);
+  assert.deepEqual(motion.poseAt(-1),entry);
+  assert.deepEqual(motion.poseAt(PUMA_JUMP_PHASES[0].from),entry);
+  assert.ok(entry[8][0] > pts[8][0]+0.3 && entry[8][1] < pts[8][1]-0.45);
+  // Kein Zwischenstopp beim Übergang vom Abdruck zur Streckung.
+  for (let t=0.25; t<PUMA_JUMP_PHASES.at(-1).to-0.45; t+=0.05) {
+    const a=motion.poseAt(t), b=motion.poseAt(t+0.1);
+    const travel=a.reduce((s,[x,y],j)=>s+Math.hypot(x-b[j][0],y-b[j][1]),0)/a.length;
+    assert.ok(travel>0.004,'Sprung stockt bei '+t);
+  }
+  for (const tCheck of [PUMA_JUMP_PHASES.at(-1).to, motion.hold, motion.hold + 1]) {
     const p = motion.poseAt(tCheck);
     assert.equal(p.length, pts.length);
     for (let j = 0; j < pts.length; j++) {
@@ -200,7 +210,7 @@ test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkei
     set('document', { hidden: false, documentElement: { classList: { contains: () => false } }, addEventListener() {}, createElement: () => ({ getContext: () => ctx }) });
     set('IntersectionObserver', class { observe() {} }); set('requestAnimationFrame', () => 1); set('cancelAnimationFrame', () => {});
     const field = createField({ dataset: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: st.W, height: st.H }) }, { view: () => ({ top: 8, bottom: 0 }), fitProjected: true });
-    for (const tCheck of [0, 2.40, 3.20, 4.70, 5.95, 7.40]) {
+    for (const tCheck of [0, 1, 2, 2.5, 3, 3.5, 4, motion.hold]) {
       field.show({ beats: [{ pts: motion.poseAt(tCheck), hold: Infinity, ...logoFrame(motion.fitPts, st) }] }, pts.length, 1, { instant: true });
       for (const [x, y] of field.screenOf()) {
         assert.ok(x >= 0 && x <= st.W && y >= 0 && y <= st.H, `PUMA-Sprung ${st.name} t=${tCheck} außerhalb (${x.toFixed(1)}, ${y.toFixed(1)})`);
