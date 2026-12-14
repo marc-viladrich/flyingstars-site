@@ -8,17 +8,14 @@ const { t, localHref } = forPath(Astro.url.pathname);
 // andere Referenzen eine Karte ohne Link (es gibt keine Einzelseite).
 import type { CollectionEntry } from 'astro:content';
 import { optimizedResponsiveImage } from '../../lib/media';
-import { hrefOf, dronesOf, yearOf, kickOf } from './refs';
-import { videos, videoPath } from '../../lib/videos';
-import { referenceTeaserOf } from '../../content/reference-teasers.mjs';
-// Referenzen mit kuratiertem Show-Teaser zeigen auf der Referenzen-Seite den komprimierten Hero-Schnitt (FST1)
-// statt des MP4-Videos oder des Lichtpunkt-Hovers; übrige Videokarten spielen beim Zeigen, ohne Autoplay auf Referenzen.
+import { hrefOf, dronesOf, yearOf, kickOf, cardTeaser, hasVideo } from './refs';
+import { videoPath } from '../../lib/videos';
 interface Props { project: CollectionEntry<'projects'>; i?: number; level?: 'h2' | 'h3' | 'h4'; year?: boolean; autoplay?: boolean; priority?: boolean; sizes?: string; title?: string; kicker?: string; summary?: string; reelTeaser?: boolean }
 const { i = 0, level = 'h3', year = false, autoplay = false, priority = false, sizes = '(max-width: 45em) 92vw, (max-width: 68.75em) 46vw, 31vw', title: ownTitle, kicker: ownKicker, summary: ownSummary, reelTeaser = false } = Astro.props;
 const project=projectView(Astro.props.project);
-const teaser = reelTeaser ? referenceTeaserOf(project.data.showcase?.sequence?.src) : null;
+const teaser = reelTeaser ? cardTeaser(project) : null;
 const clip = project.data.showcase?.heroVideo;
-const loop = !teaser && clip && Object.values(videos).some((src) => src === clip) ? videoPath(clip, 'preview') : undefined;
+const loop = clip && hasVideo(project) ? videoPath(clip, 'preview') : undefined;
 const T = level;
 const href = hrefOf(project);
 const Card = href ? 'a' : 'article';

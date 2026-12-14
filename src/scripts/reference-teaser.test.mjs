@@ -395,7 +395,11 @@ test('Referenzen-Markup: kein Autoplay, Vorschau-Schalter als Geschwister außer
   const refs = readFileSync(new URL('src/components/sections/References.astro', ROOT), 'utf8');
   const card = readFileSync(new URL('src/components/projects/ProjectCard.astro', ROOT), 'utf8');
   assert.doesNotMatch(refs, /autoplay=\{/, 'Referenzen-Seite darf kein Autoplay übergeben');
-  assert.match(refs, /reelTeaser/);
+  const media = readFileSync(new URL('src/components/projects/refs.ts', ROOT), 'utf8');
+  assert.match(media, /cardTeaser = .*hasVideo\(p\) \? null : referenceTeaserOf/);
+  assert.match(refs, /cardTeaser\(p\)/);
+  assert.match(card, /reelTeaser \? cardTeaser\(project\)/);
+  assert.match(card, /clip && hasVideo\(project\) \? videoPath/);
   assert.match(refs, /data-teaser-toggle/);
   assert.match(refs, /<noscript>.*\[data-teaser-toggle\]/);
   assert.doesNotMatch(refs, /<!--/);

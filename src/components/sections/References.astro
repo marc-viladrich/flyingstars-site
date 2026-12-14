@@ -2,7 +2,7 @@
 import {factText} from '../../content/show-extras.mjs';
 import {occasionLabel} from '../../content/occasions.mjs';
 import {projectView} from '../../content/project-facts.mjs';
-import {referenceTeaserOf, teaserLabels} from '../../content/reference-teasers.mjs';
+import {teaserLabels} from '../../content/reference-teasers.mjs';
 import { localizedCollection } from '../../i18n/content';
 import { forPath } from '../../i18n/server';
 const { t } = forPath(Astro.url.pathname);
@@ -19,7 +19,7 @@ import Icon from '../Icon.astro';
 import SectionHead from '../SectionHead.astro';
 import ProjectCard from '../projects/ProjectCard.astro';
 import MediaCard from '../MediaCard.astro';
-import { OCCASION_IDS, occasionsOf, DRONE_BANDS, yearOf, bandOf, dronesOf, kickOf, hasVideo, sortReferences } from '../projects/refs';
+import { OCCASION_IDS, occasionsOf, DRONE_BANDS, yearOf, bandOf, dronesOf, kickOf, hasVideo, cardTeaser, sortReferences } from '../projects/refs';
 type Props = Extract<Section, { type: 'references' }> & { index: number };
 type Project = CollectionEntry<'projects'>;
 const { headline, text, filters, id = 'referenzen', index, kicker } = Astro.props;
@@ -40,7 +40,7 @@ const selects = [
 const showPills = filters.includes('occasion') && occasions.length > 1;
 const data = (p: Project) => ({ 'data-anlass': occasionsOf(p).join(' '), 'data-jahr': String(yearOf(p)), 'data-drohnen': bandOf(p) ?? '' });
 const teaserControl = (p: Project) => {
-  const info = referenceTeaserOf(p.data.showcase?.sequence?.src);
+  const info = cardTeaser(p);
   if (!info) return null;
   const view = projectView(p);
   const cardTitle = view.data.showcase?.cardTitle ?? view.data.title;

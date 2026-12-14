@@ -1,3 +1,4 @@
+import {referenceTeaserOf} from '../../content/reference-teasers.mjs';
 import {projectView} from '../../content/project-facts.mjs';
 // Gemeinsame Logik für Referenzkarten (ProjectGrid, References): Adresse, Kennzahlen, Filterwerte.
 import type { CollectionEntry } from 'astro:content';
@@ -25,6 +26,8 @@ export const sortProjects = (list: Project[]) => list.sort((a, b) => (a.data.sho
 
 /** Referenz mit registriertem Showvideo (dieselbe Prüfung wie in ProjectCard). */
 export const hasVideo = (p: Project) => { const clip = p.data.showcase?.heroVideo; return !!clip && Object.values(videos).some((src) => src === clip); };
+/** Derselbe Vorrang für die Karte und ihren separaten Vorschau-Schalter. */
+export const cardTeaser = (p: Project) => hasVideo(p) ? null : referenceTeaserOf(p.data.showcase?.sequence?.src);
 /** Referenzen-Seite (Marc, 31.10.2026): zuerst die Shows mit Video in Fallstudien-Reihenfolge, danach alle anderen chronologisch, neueste zuerst. */
 export const sortReferences = (list: Project[]) => list.sort((a, b) =>
   Number(hasVideo(b)) - Number(hasVideo(a))
