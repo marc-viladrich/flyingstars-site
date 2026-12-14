@@ -16,20 +16,23 @@
 //   Gemeinsame Funktion für Teaser (show-teaser.js) und Logo-Modus (show-configurator.js).
 import { pose, skin, clamp01, sstep } from './effects/rig2d.js';
 
-/** Gesamte Haltezeit des PUMA-Beats in Show-Uhr-Sekunden (Teaser 3,4× ≈ 2,6 s, Logo-Modus 2× ≈ 4,4 s). */
-export const PUMA_JUMP_HOLD = 8.8;
+/** Gesamte Haltezeit des PUMA-Beats in Show-Uhr-Sekunden (Teaser 3,4× ≈ 3,2 s, Logo-Modus 2× ≈ 5,4 s). */
+export const PUMA_JUMP_HOLD = 10.8;
 
 // Zeitfenster in Show-Uhr-Sekunden:
-// 0,00–0,40 s: Vorstand (exaktes Logo, nahtlose Übergabe nach Umbau/Anflug)
-// 0,40–2,40 s: sanftes Zurücksammeln in die aufrechte Standpose auf gemeinsamer Bodenlinie
-// 2,40–7,40 s: eigentlicher 3-Phasen-Sprung (5,00 s Show-Uhr ≈ 1,47 s im Teaser bei 3,4×, wie 1,48 s im Showreel)
-// 7,40–8,80 s: Nachstand (exaktes Logo)
-const T_PRE = 0.40;
-const T_STAND = 2.40;
-const T_LAUNCH = 3.20; // +0,80 s = 16 % von 5,00 s (Stand / Sammeln)
-const T_STRETCH = 4.70; // +1,50 s = 30 % von 5,00 s (Absprung / Abstoß)
-const T_MID = 5.95; // Streckung 1 → 2
-const T_PEAK = 7.40; // +2,70 s = 54 % von 5,00 s (Streckung / Flug in die exakte Logo-Pose)
+// 0,00–2,70 s: Vorstand (exaktes Logo, nahtlose Übergabe nach Umbau/Anflug). Lead-Abnahme Runde 8: Ein angehaltenes Bild
+//              zeigt seine Eigenbewegung bei 2,5 s (show-field.js, settle: „ruhiger, fertig geformter Moment“), etwa nach
+//              einem Klick auf „PUMA“ im Logo-Schaufenster. Darum steht bis dahin das Kundenlogo, nicht eine Zwischenpose,
+//              und Weiterspielen läuft ohne Sprung in den Sprung hinein.
+// 2,70–4,40 s: sanftes Zurücksammeln in die aufrechte Standpose auf gemeinsamer Bodenlinie
+// 4,40–9,40 s: eigentlicher 3-Phasen-Sprung (5,00 s Show-Uhr ≈ 1,47 s im Teaser bei 3,4×, wie 1,48 s im Showreel)
+// 9,40–10,80 s: Nachstand (exaktes Logo)
+const T_PRE = 2.70;
+const T_STAND = 4.40;
+const T_LAUNCH = 5.20; // +0,80 s = 16 % von 5,00 s (Stand / Sammeln)
+const T_STRETCH = 6.70; // +1,50 s = 30 % von 5,00 s (Absprung / Abstoß)
+const T_MID = 7.95; // Streckung 1 → 2
+const T_PEAK = 9.40; // +2,70 s = 54 % von 5,00 s (Streckung / Flug in die exakte Logo-Pose)
 
 /** Die drei gemessenen Sprungphasen aus puma-v1.mp4 (f131–f168) mit ihren Show-Uhr-Grenzen. */
 export const PUMA_JUMP_PHASES = [

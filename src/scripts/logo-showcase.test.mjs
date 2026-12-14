@@ -137,8 +137,9 @@ test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkei
   for (const otherId of ['flyingstars', 'eon', 'bmw', 'fckoeln', 'sparkasse', 'nfl']) {
     assert.equal(showcaseLogoMotion(otherId, pts), null, `${otherId} bleibt statisch`);
   }
-  // Start- und Endpose (inkl. Vor- und Nachstand) entsprechen exakt den Logo-Punkten
-  for (const tCheck of [-1, 0, 0.40, 7.40, motion.hold, motion.hold + 1]) {
+  // Start- und Endpose (inkl. Vor- und Nachstand) entsprechen exakt den Logo-Punkten; auch bei t = 2,5 s, dem Moment, den
+  // show-field.js für ein angehaltenes Bild zeigt (settle), etwa nach Klick auf „PUMA“ im Logo-Schaufenster (Lead-Abnahme Runde 8)
+  for (const tCheck of [-1, 0, 2.5, 2.70, 9.40, motion.hold, motion.hold + 1]) {
     const p = motion.poseAt(tCheck);
     assert.equal(p.length, pts.length);
     for (let j = 0; j < pts.length; j++) {
@@ -185,7 +186,7 @@ test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkei
   assert.ok(maxAccel <= LIMITS.accel, `max. Beschleunigung ${maxAccel.toFixed(3)} u/s² (Grenze ${LIMITS.accel})`);
   // prefers-reduced-motion: Logo steht zu jedem Zeitpunkt (auch bei t = 2,5 s wie in show-field.js settle())
   const stillMotion = showcaseLogoMotion('puma', pts, { reducedMotion: () => true });
-  for (const tCheck of [0, 2.5, 3.20, 4.70, 5.95, motion.hold]) {
+  for (const tCheck of [0, 2.5, 5.20, 6.70, 7.95, motion.hold]) {
     const p = stillMotion.poseAt(tCheck);
     for (let j = 0; j < pts.length; j++) {
       assert.equal(p[j][0], pts[j][0], `reduced-motion t=${tCheck} Punkt ${j} x`);
@@ -200,7 +201,7 @@ test('PUMA-Sprung: ≥ 3 Phasen, exakte Start-/Endpose, begrenzte Geschwindigkei
     set('document', { hidden: false, documentElement: { classList: { contains: () => false } }, addEventListener() {}, createElement: () => ({ getContext: () => ctx }) });
     set('IntersectionObserver', class { observe() {} }); set('requestAnimationFrame', () => 1); set('cancelAnimationFrame', () => {});
     const field = createField({ dataset: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: st.W, height: st.H }) }, { view: () => ({ top: 8, bottom: 0 }), fitProjected: true });
-    for (const tCheck of [0, 2.40, 3.20, 4.70, 5.95, 7.40]) {
+    for (const tCheck of [0, 4.40, 5.20, 6.70, 7.95, 9.40]) {
       field.show({ beats: [{ pts: motion.poseAt(tCheck), hold: Infinity, ...logoFrame(motion.fitPts, st) }] }, pts.length, 1, { instant: true });
       for (const [x, y] of field.screenOf()) {
         assert.ok(x >= 0 && x <= st.W && y >= 0 && y <= st.H, `PUMA-Sprung ${st.name} t=${tCheck} außerhalb (${x.toFixed(1)}, ${y.toFixed(1)})`);
