@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { teaserDirection, moveCamera } from './show-sequence-direction.mjs';
+import { teaserDirection, moveCamera, highlightReel } from './show-sequence-direction.mjs';
 import { loadShow, simulate } from '../../tools/showfolge-takt/messen.mjs';
 
 test('ohne Vorschauschnitt keine eigene Kamera oder Uhr', () => {
@@ -49,5 +49,45 @@ for (const slug of ['bokkenrijders', 'extraschicht-duisburg']) {
         assert.ok(duration > 6 && duration < 8, duration);
       }
     }
+  });
+}
+
+test('Bokkenrijders · Wind ohne Zeitsprung, Schriftzug mit dem Aufleuchten der Originalspuren', () => {
+  const { scenes, clips, index } = loadShow('bokkenrijders');
+  const i = scenes.findIndex(s=>s.id==='b09');
+  assert.equal(scenes[i].to, scenes[i+1].from);
+  const a=clips[i].pos.slice(-1800), b=clips[i+1].pos;
+  assert.ok(a.every((v,k)=>Math.abs(v-b[k])<0.002));
+  const title = clips.find(c=>c.id==='b19');
+  const lights = t => {
+    const start = Math.round(t*title.colFps)*title.K;
+    return title.col.slice(start,start+title.K).filter(rgb=>Math.max(rgb>>16&255,rgb>>8&255,rgb&255)>50).length;
+  };
+  assert.equal(lights(0.5),0);
+  for(const [t,count] of [[0.625,21],[0.75,202],[0.875,401],[1,551]]) {
+    assert.ok(Math.abs(lights(t)-count)<=4, 'BR 114 bei '+t);
+  }
+  assert.equal(teaserDirection(index.teaser).sections.get('b19')[2].stand[0],1);
+});
+
+for (const slug of ['bokkenrijders','extraschicht-duisburg']) {
+  test(slug+' · kurzer Schnitt zeigt alle Karten, ohne dunkle Pausen und ohne Zwischenstopp', () => {
+    const {index,scenes,clips}=loadShow(slug);
+    const reel=highlightReel(index.teaser,scenes);
+    assert.deepEqual([...new Set(reel.shots.map(s=>s.i))],scenes.flatMap((s,i)=>s.part?[]:[i]));
+    assert.ok(reel.duration>=11 && reel.duration<=16);
+    assert.deepEqual(reel.at(reel.duration),reel.at(0));
+    let dark=0, prev;
+    for(let t=0;t<reel.duration;t+=1/60){
+      const {i,tau,progress}=reel.at(t);
+      const c=clips[i], start=Math.round(tau*c.colFps)*c.K;
+      const lit=c.col.slice(start,start+c.K).filter(rgb=>Math.max(rgb>>16&255,rgb>>8&255,rgb&255)>50).length;
+      dark=lit<c.K*0.1?dark+1:0;
+      assert.ok(dark<10,'Dunkelpause '+c.id+' '+t);
+      assert.ok(progress>=0 && progress<=1);
+      if(prev?.i===i) assert.ok(tau>prev.tau && progress>prev.progress);
+      prev={i,tau,progress};
+    }
+    assert.ok(reel.shots.every(s=>s.seconds>=0.95));
   });
 }

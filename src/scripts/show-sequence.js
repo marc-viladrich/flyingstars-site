@@ -12,7 +12,7 @@
 // Tempo je Show und Szene (index.speed, scene.speed), Wolken- und Dunkelphasen schneller (index.gapSpeed, scene.gaps).
 // Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
-import { teaserDirection, moveCamera } from './show-sequence-direction.mjs';
+import { teaserDirection, moveCamera, highlightReel } from './show-sequence-direction.mjs';
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
@@ -264,12 +264,16 @@ function loadClip(base, id, limit, gaps = []) {
  * advance (true: die ganze Show im Kreis; false: der gewählte Bereich wiederholt sich, Geschichte), story (mit storyOnly),
  * onScene(Karte), onProgress(u der Karte).
  */
-async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, excerpt, onScene = () => {}, onProgress = () => {} }) {
+async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, excerpt, highlights = false, onScene = () => {}, onProgress = () => {} }) {
   const frames = showFrameScheduler(canvas.ownerDocument);
   warmClipDecoder();
   const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
   // Szenen nur für die Geschichte (storyOnly, z. B. der QR-Code des Teasers) stehen nicht in der Show oben
-  const scenes = excerpt ? index.scenes.filter((s) => s.id === excerpt) : story ? index.scenes : index.scenes.filter((s) => !s.storyOnly);
+  const paced = advance && !story && !excerpt;
+  const reelIds = paced && highlights && index.teaser?.reel
+    ? new Set(index.teaser.reel.map(([id]) => id)) : null;
+  const scenes = reelIds ? index.scenes.filter(s => reelIds.has(s.id))
+    : excerpt ? index.scenes.filter((s) => s.id === excerpt) : story ? index.scenes : index.scenes.filter((s) => !s.storyOnly);
   if (!scenes.length) throw new Error(`Showfolge ohne passende Szene: ${src}`);
   const T = index.tracks, N = scenes.length;
   const renderer = createWebGLRenderer(canvas, T) ?? createCanvas2DRenderer(canvas);
@@ -291,7 +295,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   // je Ausschnitt Abschnitte dunkel/steht/bewegt (show-sequence-time.mjs), dort mindestens so schnell, dass jeder seine
   // Höchstdauer einhält. Seit 09.12.2026 steht jedes fertig geformte Motiv 1,5 s (Standzeit, scene.stand bzw. index.stand
   // in Sekunden), Anflug und Auflösen laufen im alten Tempo. Die Geschichte darunter bleibt beim alten Tempo.
-  const paced = advance && !story && !excerpt;
+  const reel = reelIds ? highlightReel(index.teaser, scenes) : null;
   const XFT = paced ? XF_PACED : XF, RATE_T = paced ? RATE_PACED : RATE;
   // Abschnitte kommen fertig mit dem Clip (clip.pace, im Decoder-Worker berechnet). Vorher rechnete sie paceSegments hier
   // beim ersten Abspielen eines Ausschnitts, mitten im Frame-Callback: bis 80 ms in einem Bild (E.ON, Chromium 6× CPU).
@@ -306,8 +310,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
 
   // Welt je Drohne: x, y, r, g, b, a (Farbe ohne Verstärkung; die Kamera hebt an)
   const A = new Float32Array(T * 6), B = new Float32Array(T * 6), M = new Float32Array(T * 6), lit = new Float32Array(T * 6), tmp = new Float32Array(7);
-  // Weiches Einschalten je Szene (scene.attack, s): eine Drohne wird höchstens so schnell hell. Marc, Runde 4: der
-  // Bokkenrijders-Schriftzug „flasht von der Mitte aus rein“ – in der Show gehen alle Lichter in einem Bild an.
+  // Optionale Begrenzung der Aufhellgeschwindigkeit pro Drohne (scene.attack).
   const lastA = new Float32Array(T);
   const soften = (i, dt) => {
     const k = scenes[i]?.attack;
@@ -335,8 +338,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
   // Szene in eigenem Rahmen (scene.ownFrame, z. B. der QR-Code der Bokkenrijders-Geschichte, nicht aus der Showdatei):
   // kein Flug zwischen den Koordinaten zweier Rahmen, sondern aus- und wieder einblenden (Runde 6, Marc: „weird entry“)
-  // scene.flash: in der zweiten Hälfte gehen alle Lichter in einem Bild an (Marc, 07.12.2026, Bokkenrijders-Schriftzug:
-  // „aus dem Nichts … auf einmal in einem Schlag aufleuchten, so wie im Video“), statt einzublenden
+  // scene.flash lässt nach dem Schnitt die originale Lichtfolge ungedämpft durch.
   const mixDip = (w, flash = false) => {
     const first = w < 0.5, k = first ? 1 - smooth(w / 0.5) : flash ? 1 : smooth((w - 0.5) / 0.5), src = first ? A : B;
     for (let o = 0; o < M.length; o += 6) { for (let d = 0; d < 5; d++) M[o + d] = src[o + d]; M[o + 5] = src[o + 5] * k; }
@@ -446,7 +448,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const enter = (i) => {
     if (cardOf[i] !== card) { card = cardOf[i]; onScene(card); }
     if (i !== 0) firstPrefetchPending = false;
-    if (!firstPrefetchPending) prefetch(i + 1 < N ? i + 1 : range[0]);
+    if (reel || !firstPrefetchPending) prefetch(i + 1 < N ? i + 1 : range[0]);
   };
   const progress = () => {
     const g0 = groupStart(cur), g1 = groupEnd(cur);
@@ -463,7 +465,25 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
   const nextOf = (i) => (advance ? (i + 1) % N : i + 1 > range[1] ? range[0] : i + 1);
 
+  // Der kurze Schnitt nutzt dieselben Spuren, Karten und Bedienelemente.
+  // Beim Nachladen am letzten vollständigen Bild warten, keine Einstellung
+  // überspringen und keinen Zoom oder Helligkeitsnachlauf über den Schnitt ziehen.
+  let reelTime = 0;
+  const stepReel = (time) => {
+    const shot = reel.at(time);
+    const c = clipAt(shot.i);
+    if (!c) return;
+    const cut = shot.i !== cur;
+    cur = shot.i; tau = shot.tau; reelTime = time % reel.duration;
+    if (cut || card < 0) enter(cur);
+    aim = targetOf(c);
+    sample(c, tau, M);
+    if (cut || !view) { view = { ...aim }; lit.set(M); }
+    onProgress(shot.progress);
+  };
+
   const step = (dt) => {
+    if (reel) return stepReel(reelTime + dt * userK);
     const c = clipAt(cur);
     if (!c) return;
     if (xf) {
@@ -474,6 +494,9 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       xf.tauB = quietStill(xf.to) ? clockForStill(xf.to, cb) : Math.min(cb.duration, advanceTime(xf.to, xf.tauB, dt, rateOf(xf.to, xf.tauB)));
       // Die Standzeit der neuen Szene beginnt erst nach der Überblendung (sonst verging sie bei kurzem Vorlauf darunter)
       if (paced && !quietStill(xf.to)) xf.tauB = Math.min(xf.tauB, firstStandStart(paceOf(xf.to)));
+      // Bei einem Schnitt aus Schwarz muss auch bei 2× der erste
+      // Lichtimpuls sichtbar bleiben, bis die neue Bühne an der Reihe ist.
+      if (xf.flash && xf.u < 0.5) xf.tauB = Math.min(xf.tauB, scenes[xf.to].gaps?.[0]?.[1] ?? 0);
       sample(cb, xf.tauB, B);
       if (xf.dip) {
         mixDip(Math.min(1, xf.u), xf.flash);
@@ -550,6 +573,15 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const go = async (i, opts = {}) => {
     if (i < 0 || i >= N) return;
     selection++;
+    if (reel) {
+      const request = selection;
+      await get(i);
+      if (request !== selection) return;
+      const shot = reel.first(i);
+      stepReel(shot.start + (reduce() || paused ? shot.seconds * 0.6 : 0));
+      lit.set(M); glide(0); draw(); run();
+      return;
+    }
     if (opts.range) range = opts.range;
     if (reduce() || paused) { enter(i); await still(i); return; }
     if (i === (xf ? xf.to : cur) && !opts.restart) return;
@@ -585,7 +617,11 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   }).observe(canvas);
 
   resize();
-  if (reduce()) { enter(0); await still(0); }
+  if (reel) {
+    await get(0);
+    stepReel(reduce() ? reel.shots[0].seconds * 0.6 : 0);
+    draw();
+  } else if (reduce()) { enter(0); await still(0); }
   else {
     // Runde 6 (Marc: 2–3 s dunkel, bis das erste Motiv erscheint): die Show beginnt kurz vor ihrem ersten Motiv statt am
     // Anfang des dunklen Vorlaufs (scene.gaps[0] = Aufbau aus dem Dunkel bzw. der Wolke)
@@ -651,6 +687,7 @@ export async function mountShowSequence(root) {
   const player = await createPlayer({
     canvas,
     src: root.dataset.seq,
+    highlights: new URLSearchParams(location.search).get('schnitt') === 'reel',
     room,
     onScene: (i) => { lastProgress = ''; mark(i); },
     onProgress: (u) => {

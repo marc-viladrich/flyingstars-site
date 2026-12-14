@@ -28,3 +28,33 @@ export function moveCamera(view, from, to, phase) {
   view.y = from.y + k * (to.y - from.y);
   view.s = from.s * (to.s / from.s) ** k;
 }
+
+// Alternativer Hero-Schnitt. Eine Einstellung = [Clip, In, Out, Sekunden, Tempobogen].
+// Ein Clip kann mehrere Einstellungen haben, die Karten bleiben in Showreihenfolge.
+// Innerhalb einer Einstellung bleibt die Kamera fest. Der Tempobogen verteilt
+// Zeit zwischen Aufbau und fertigem Bild, ohne innen zum Stillstand zu kommen.
+export function highlightReel(plan, scenes) {
+  if (!plan?.reel) return null;
+  let duration = 0;
+  const shots = plan.reel.map(([id, from, to, seconds, bend = 0]) => {
+    const i = scenes.findIndex(s => s.id === id);
+    if (i < 0 || !(0 <= from && from < to && to <= scenes[i].duration && seconds > 0 && Math.abs(bend) < 1)) {
+      throw new Error('Ungültiger Reel-Ausschnitt ' + id);
+    }
+    const start = duration;
+    duration += seconds;
+    return { i, from, to, start, end: duration, seconds, bend };
+  });
+  const first = i => shots.find(s => s.i === i);
+  function at(time) {
+    const t = time % duration;
+    const shot = shots.find(s => t < s.end);
+    const { i, start, seconds, from, to, bend } = shot;
+    const u = (t-start)/seconds;
+    const tau = from + (to-from)*u*(1+bend*(1-u));
+    const a = first(i).start;
+    const end = shots.findLast(s => s.i === i).end;
+    return { i, tau, progress: (t-a)/(end-a) };
+  }
+  return { shots, duration, first, at };
+}

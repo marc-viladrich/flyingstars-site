@@ -8,7 +8,19 @@ In der jeweiligen `showfolge.json` gruppiert `teaser.frames` zusammengehörende 
 
 Ein Eintrag unter `teaser.cuts` beschreibt einen zusammenhängenden Abschnitt als `[Endzeit in der Quelldatei, Dauer bei einfacher Wiedergabe, Art]`. Die Art ist standardmäßig Bewegung. `dark` kennzeichnet die Wolke. Eine Dauer von `stand` übernimmt die reguläre Standzeit von 1,5 Sekunden oder den Wert der Szene. Ohne Eintrag gilt die automatische Erkennung. Die echte Wiedergabe glättet Tempowechsel. Dadurch können einzelne Abschnitte etwas länger dauern.
 
-Beim Herz der Bokkenrijders zählte der Automat vier Farbphasen als vier Motive. Der neue Schnitt zeigt den Puls in einer Bewegung. Der Wasserball in Duisburg hielt beim Aufbau und zweimal im Farbwechsel. Er wird jetzt einmal fertig gezeigt. Die Lichtuhr des Innenhafens bleibt aktiv. Bei 60 Bildern pro Sekunde ergeben sich zwischen zwei ersten Standbildern etwa 40,2 Sekunden für Bokkenrijders und 45,4 Sekunden für Duisburg. Der erste Durchgang hat zusätzlich den kurzen Vorlauf.
+Beim Herz der Bokkenrijders zählte der Automat vier Farbphasen als vier Motive. Der neue Schnitt zeigt den Puls in einer Bewegung. Der Wasserball in Duisburg hielt beim Aufbau und zweimal im Farbwechsel. Er wird jetzt einmal fertig gezeigt. Die Lichtuhr des Innenhafens bleibt aktiv. Bei 60 Bildern pro Sekunde ergeben sich zwischen zwei ersten Standbildern etwa 38,8 Sekunden für Bokkenrijders und 45,4 Sekunden für Duisburg. Der erste Durchgang hat zusätzlich den kurzen Vorlauf.
+
+## Variante zum Vergleichen
+
+Mit `?schnitt=reel` spielt der Hero von Bokkenrijders 13,0 Sekunden und der von ExtraSchicht 15,1 Sekunden. Die Szenenkarten, Pause und Geschwindigkeitswahl bleiben nutzbar. Ohne den Parameter bleibt der längere Schnitt aktiv. Die Reihenfolge folgt den Karten. `teaser.reel` enthält pro Einstellung die Clip-ID, Anfang und Ende im Clip, Dauer im Reel und optional einen Tempobogen. Positive Werte geben dem Schlussbild mehr Zeit. Direkte Bildschnitte überspringen die Wolken. Der Ausschnitt bleibt während jeder Einstellung fest.
+
+In der langen Fassung läuft der Wind von Showsekunde 368 bis 416 durch. Früher fehlten 393 bis 401 und am Anschluss stand das Bild. Die Spuren stammen aus dem älteren Kundenarchiv. In [BR 114](https://show.flyingstars.art/archiv-05d7a7949c/ansehen.html?id=bokkenrijders-br-114-09228c85) ist dieser Abschnitt dunkel. Für die Schlussmarke sind die 24 Lichtbilder pro Sekunde aus BR 114 maßgeblich. Bei 755,625 s leuchten bereits 21 Punkte über der Messschwelle, bei 755,750 s sind es 202 und bei 756 s alle 551. Die neue Datei enthält auch die dunkle Zeit vor dem ersten Licht. Die gemeinsame Publikumsperspektive bleibt erhalten.
+
+Zum Wiederholen erhält das Exportwerkzeug zuerst den lokalen Archivordner und dann das Verzeichnis mit `ansicht.json` und `show.bin` aus BR 114.
+
+```sh
+taskpolicy -b env OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python3 tools/showfolge-takt/bokkenrijders-hero.py "$ARCHIV" "$BR114"
+```
 
 ## Originale im Konfigurator
 
