@@ -54,13 +54,13 @@ sections:
       Stand van zaken: 15 december 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 880e808f6e5aea2904efcd3026c41de47d43f4b1ed28bb8520025b42a8bdd19a
+translationSourceHash: 493cffd5463ba272c40c41792a326822ff313d07ef470e68fb264cda74093807
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 880e808f6e5aea2904efcd3026c41de47d43f4b1ed28bb8520025b42a8bdd19a
+  sourceFingerprint: 493cffd5463ba272c40c41792a326822ff313d07ef470e68fb264cda74093807
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -74,8 +74,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 4d9730c8beb8f56cd0b4cca0b7acf87e0505f99ed4af43f747d0f22ff426b0b9
-      targetFingerprint: 101c1c7ca5a67fd3114f306b60e464676b0996c4a5a5f82f25db27ab2680fb47
+      sourceFingerprint: a60345c31a459e2732f151bf28fd8895bce5e8929fe8487e772312ef6c942675
+      targetFingerprint: d5f3d6388f53d0655c47acffe277367ff4069902a5a144e77d46fc5a8343e1dc
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4
