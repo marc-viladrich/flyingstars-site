@@ -43,7 +43,7 @@ import { getConfiguratorContent, unlockAt, bySeason, artForMotif, occasionOfMoti
 import { SHOW_PACKAGES, DRONE_RANGES, ART_TIER, packageForDrones, artOfPackage } from "../content/show-packages";
 import { DRONES_MIN, DRONES_STEP, dronesForPackage, fromPrice } from "../content/price-model.mjs";
 import { DRONES_MAX, clampDrones, dronesToSlider, sliderToDrones } from "../content/preview-slider.mjs";
-import { formatNumber, localeFormat } from "../i18n/routing.mjs";
+import { formatNumber, localeFormat, localizedHref } from "../i18n/routing.mjs";
 import { logoFrame } from "./logo-stage.mjs";
 import { counter } from "./count-to.js";
 // Preismodell 2027 (12.12.2026, docs/show-konfigurator.md): einstellbar sind nur Anlass und Drohnenzahl. Art der Show,
@@ -80,7 +80,7 @@ if (form) {
     playFromStart: true,
     onBeat: (k, beat) => {
       $("#cfg-scene").textContent = beat.caption;
-      setRealLogo(beat.realLogo ?? null);
+      setRealLogo(beat.realLogo ?? null, beat.logoRef ?? null);
       if (beat.showcase) drawShowcaseNow(k, beat.showcase);
       const was = segment;
       segment = beat.segment ?? 0;
@@ -96,15 +96,26 @@ if (form) {
   /** 15.12.2026 (Fable-Entwurf): Lichtstimmung und Hinweis für ein echtes Show-Logo (scenes/show-logos.js); name = null nimmt
    * beides weg. Hängt am Bild (onBeat), folgt also Tempo, Pause und Springen ohne eigenen Ablauf-Timer. */
   let realTimer = 0;
-  function setRealLogo(name) {
-    const note = $("#cfg-real-note"), b = note?.firstElementChild;
+  const realHref = (ref) => (ref ? localizedHref(`/referenzen/${ref}/`, localeFromPath(location.pathname)) : null);
+  function setRealLogo(name, ref = null) {
+    const note = $("#cfg-real-note"), link = note?.firstElementChild, b = link?.firstElementChild;
     if (!note) return;
     clearTimeout(realTimer);
-    if (!name) { delete stage.dataset.realLogo; note.classList.remove("is-on"); return; }
+    if (!name) { delete stage.dataset.realLogo; note.classList.remove("is-on"); link.tabIndex = -1; return; }
+    // der Hinweis steht knapp über der Steuerleiste
+    const s = stage.getBoundingClientRect(), p = player.getBoundingClientRect();
+    if (p.height) stage.style.setProperty("--cfg-note-bottom", `${Math.max(0, s.bottom - p.top) + 4}px`);
+    const fill = () => {
+      b.textContent = name;
+      const href = realHref(ref);
+      if (href) { link.href = href; link.setAttribute("aria-label", link.dataset.label.replace("{name}", name)); link.removeAttribute("tabindex"); }
+      else { link.removeAttribute("href"); link.removeAttribute("aria-label"); link.tabIndex = -1; }
+      note.classList.add("is-on");
+    };
     const was = stage.dataset.realLogo;
-    stage.dataset.realLogo = name; // zwischen zwei Logos bleibt das Licht stehen
-    if (was && was !== name && note.classList.contains("is-on")) { note.classList.remove("is-on"); realTimer = setTimeout(() => { b.textContent = name; note.classList.add("is-on"); }, 300); }
-    else { b.textContent = name; note.classList.add("is-on"); }
+    stage.dataset.realLogo = name; // zwischen zwei Logos bleibt die Vignette stehen
+    if (was && was !== name && note.classList.contains("is-on")) { note.classList.remove("is-on"); realTimer = setTimeout(fill, 300); }
+    else fill();
   }
 
   // ---------- Vorführ-Steuerung ----------

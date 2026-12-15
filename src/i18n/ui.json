@@ -7500,13 +7500,18 @@
     "nl": "Vroegboeken"
   },
   "showconfigurator.realLogoNote": {
-    "de": "aus einer echten Show",
-    "en": "from a real show",
-    "nl": "uit een echte show"
+    "de": "aus unserer Show",
+    "en": "from our show",
+    "nl": "uit onze show"
   },
   "showConfigurator.realLogoCaption": {
-    "de": "{name}: Logo aus einer echten Show",
-    "en": "{name}: logo from a real show",
-    "nl": "{name}: logo uit een echte show"
+    "de": "{name}: Logo aus unserer Show",
+    "en": "{name}: logo from our show",
+    "nl": "{name}: logo uit onze show"
+  },
+  "showconfigurator.realLogoLink": {
+    "de": "{name}: zur Referenz",
+    "en": "{name}: see the case study",
+    "nl": "{name}: naar de referentie"
   }
 }

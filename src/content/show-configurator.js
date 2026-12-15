@@ -144,18 +144,22 @@ function withCatalogSpark(m, key, occasion, t, locale) {
  * hier stehen nur Name und Punktzahl, damit die Motivliste die Datei nicht mitlädt. Wächter: show-logos.test.mjs prüft
  * beides gegen die Datei. Jedes Logo spielt ab seiner Punktzahl (auf die Stufe gebündelt wie Katalogmotive) in jeder Art.
  */
+// Runde 10b: dritter Wert = Slug der Referenz (/referenzen/<slug>/), der Hinweis auf der Bühne verlinkt dorthin; ohne
+// Referenz kein Link. FCK AFD (Kein Bock auf Nazis) und der Bokkenrijders-Schriftzug (Frame 757 s, 551 Punkte) laufen
+// unter Konzerte & Festivals.
 export const SHOW_LOGOS = {
-  amazon: ['Amazon', 100], puma: ['PUMA', 96], sparkasse: ['Sparkasse', 102], eon: ['E.ON', 115], spotify: ['Spotify', 139],
-  edeka: ['EDEKA', 250], nfl: ['NFL Berlin Game', 294], fckoeln: ['1. FC Köln', 300],
-  nieheim: ['Stadt Nieheim', 144], eisenhuettenstadt: ['Eisenhüttenstadt', 250],
+  amazon: ['Amazon', 100], puma: ['PUMA', 96, 'puma-bundesliga'], sparkasse: ['Sparkasse', 102], eon: ['E.ON', 115, 'eon-hamburg'],
+  spotify: ['Spotify', 139, 'spotify-luciano-apache'], edeka: ['EDEKA', 250], nfl: ['NFL Berlin Game', 294, 'nfl-berlin-game'],
+  fckoeln: ['1. FC Köln', 300], nieheim: ['Stadt Nieheim', 144], eisenhuettenstadt: ['Eisenhüttenstadt', 250, 'eisenhuettenstadt-75'],
+  fckafd: ['FCK AFD', 210, 'kein-bock-auf-nazis'], bokkenrijders: ['Bokkenrijders', 551, 'musikalischer-teaser-bokkenrijders'],
 };
 function showLogo(id, t) {
-  const [label, n] = SHOW_LOGOS[id], min = Math.ceil(n / DRONE_STEP) * DRONE_STEP;
+  const [label, n, ref] = SHOW_LOGOS[id], min = Math.ceil(n / DRONE_STEP) * DRONE_STEP;
   const first = PACKAGE_ORDER.findIndex((p) => min <= DRONE_RANGES[p].max);
   /** @type {Partial<Record<'SPARK' | 'HORIZON' | 'ODYSSEY', Version>>} */
   const tiers = {};
   PACKAGE_ORDER.forEach((pkg, i) => {
-    if (i >= first) tiers[pkg] = { build: `showlogo:${id}`, caption: t('showConfigurator.realLogoCaption', { name: label }), minDrones: stage(pkg, i === first ? Math.max(min, DRONE_RANGES[pkg].min) : DRONE_RANGES[pkg].min) };
+    if (i >= first) tiers[pkg] = { build: `showlogo:${id}`, ref, caption: t('showConfigurator.realLogoCaption', { name: label }), minDrones: stage(pkg, i === first ? Math.max(min, DRONE_RANGES[pkg].min) : DRONE_RANGES[pkg].min) };
   });
   return { id: `logo-${id}`, label, tiers, minDrones: tiers[PACKAGE_ORDER[first]].minDrones, realLogo: id };
 }
@@ -440,9 +444,11 @@ function occasionsFor(locale) { const t = createTranslator(locale);
   ] },
   { id: 'kultur', motifs: [
     motif('noten', t('packageDetails.music'), v('notes2d', t('showConfigurator.twoNotesWeighInTime')), v('harpStory', t('showConfigurator.theStringsSoundNTheNotesFlyNOfThem')), v('harpStory', t('showConfigurator.theStringsSoundNTheNotesFlyNOfThem'))),
+    showLogo('fckafd', t),
     ab(motif('orgel', t('showConfigurator.organ'), null, v('organ3d', t('showConfigurator.organ3dCaption')), v('organStory', t('showConfigurator.organStoryCaption')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('bassgitarre', t('showConfigurator.bassgitarre.label'), null, v('bassGuitar3d', t('showConfigurator.bassgitarre.caption3d')), v('bassGuitarStory', t('showConfigurator.bassgitarre.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    showLogo('bokkenrijders', t),
     motif('equalizer', t('showConfigurator.showclip.equalizer'), v('equalizer2d', t('showConfigurator.showclip.equalizer2d')), v('equalizer3d', t('showConfigurator.showclip.equalizer3d')), v('equalizerStory', t('showConfigurator.showclip.equalizerStory'))),
     motif('buch', t('showConfigurator.book'), v('book2d', t('showConfigurator.anOpenBookLightFlipsThePages')), v('bookStory', t('showConfigurator.theBookOpensAPenWritesTheLinesRise')), v('bookStory', t('showConfigurator.theBookOpensAPenWritesTheLinesRise'))),
     motif('vorhang', t('showConfigurator.curtain'), v('curtain', t('showConfigurator.theCurtainMovesInTheAirDraft')), v('curtainStory', t('showConfigurator.curtainOnGoldRainFallsAStarRises')), v('curtainStory', t('showConfigurator.curtainOnGoldRainFallsAStarRises'))),

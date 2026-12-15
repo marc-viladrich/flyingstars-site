@@ -176,19 +176,30 @@
      (steht im Markup vor ihm), der deckende Grund blendet den Cyan-Schein der Bühne aus; Drohnen bleiben unberührt. Der
      Hinweis ist ein ruhiges Geschwister des Freischalt-Hinweises (gleicher Platz und Hof, ohne Verlauf und Funken), der
      Freischalt-Hinweis hat Vorrang. Zustand: data-real-logo an .cfg-stage, .is-on am Hinweis (setRealLogo im Skript). */
+  /* Runde 10b (Marc: „nicht nur am Boden, sondern auf allen Seiten smoothly … mit etwas mehr grain … subtiler“): warme
+     Vignette an allen Rändern, darüber feines Korn nur im Randbereich (Maske). Alles UNTER dem Canvas. */
   .cfg-real { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-    background: radial-gradient(ellipse 90% 58% at 50% 114%, rgb(var(--rgb-logo-amber) / 0.26), rgb(var(--rgb-logo-amber) / 0.09) 48%, rgb(var(--rgb-logo-amber) / 0) 80%), var(--media-ground);
+    background: radial-gradient(ellipse 80% 78% at 50% 48%, rgb(var(--rgb-logo-amber) / 0) 52%, rgb(var(--rgb-logo-amber) / 0.035) 76%, rgb(var(--rgb-logo-amber) / 0.09) 100%), var(--media-ground);
     transition: opacity var(--dur-slow) var(--ease-scene); }
+  .cfg-real::after { content: ""; position: absolute; inset: 0; opacity: 0.38; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.86 0 0 0 0 0.7 0 0 0 1.1 -0.38'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 11.25rem;
+    -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 48%, transparent 45%, #000 100%); mask-image: radial-gradient(ellipse 80% 78% at 50% 48%, transparent 45%, #000 100%); }
   .cfg-stage[data-real-logo] .cfg-real { opacity: 1; transition-duration: var(--dur-ambient); }
-  .cfg-real-note { position: absolute; top: 1rem; left: 0; right: 0; width: fit-content; margin: 0 auto; max-width: calc(100% - 10rem); padding: var(--space-2-5) var(--space-7);
+  /* Hinweis unten über der Steuerleiste (Marc: mehr Luft, deckt das Logo nicht; show-logos.js lässt dort Platz). Mit
+     Referenz ein ruhiger Link mit Pfeil zur Fallstudie, ohne Referenz nur Text. */
+  .cfg-real-note { position: absolute; bottom: var(--cfg-note-bottom, 5rem); left: 0; right: 0; width: fit-content; margin: 0 auto; max-width: calc(100% - 2rem); padding: var(--space-2-5) var(--space-7);
     background: radial-gradient(closest-side, rgb(var(--rgb-media-ground) / 0.78), rgb(var(--rgb-media-ground) / 0.5) 60%, rgb(var(--rgb-media-ground) / 0));
     color: var(--muted); font: 400 var(--text-label)/1.35 var(--display); letter-spacing: 0.01em; text-align: center; white-space: nowrap;
-    opacity: 0; transform: translateY(-0.25rem); filter: blur(0.375rem); pointer-events: none;
-    transition: opacity var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default), filter var(--dur-standard) var(--ease-default); }
-  .cfg-real-note b { font-weight: 600; color: var(--text); }
-  .cfg-real-note b:not(:empty)::after { content: "·"; margin: 0 0.5em; font-weight: 400; color: var(--muted); }
-  .cfg-real-note.is-on { opacity: 1; transform: none; filter: none; transition-duration: var(--dur-reveal); transition-delay: var(--dur-reveal); }
-  .cfg-toast.is-on ~ .cfg-real-note { opacity: 0; transition-duration: var(--dur-standard); transition-delay: 0s; }
+    opacity: 0; transform: translateY(0.25rem); filter: blur(0.375rem); pointer-events: none; visibility: hidden;
+    transition: opacity var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default), filter var(--dur-standard) var(--ease-default), visibility 0s var(--dur-standard); }
+  .cfg-real-link { display: inline-flex; align-items: baseline; gap: 0; color: inherit; text-decoration: none; }
+  .cfg-real-link b { font-weight: 600; color: var(--text); }
+  .cfg-real-link b:not(:empty)::after { content: "·"; margin: 0 0.5em; font-weight: 400; color: var(--muted); }
+  .cfg-real-link i { font-style: normal; margin-left: 0.4em; transition: transform var(--dur-control); }
+  .cfg-real-link:not([href]) i { display: none; }
+  .cfg-real-link[href]:hover { color: var(--text); }
+  .cfg-real-link[href]:hover i { transform: translateX(0.1875rem); }
+  .cfg-real-note.is-on { opacity: 1; transform: none; filter: none; visibility: visible; pointer-events: auto; transition-duration: var(--dur-reveal); transition-delay: var(--dur-reveal); }
+  .cfg-real-note:not(.is-on) .cfg-real-link { pointer-events: none; }
   @media (prefers-reduced-motion: reduce) {
     .cfg-real, .cfg-real-note { transition: none; transform: none; filter: none; }
     .cfg-real-note.is-on { transition-delay: 0s; }
@@ -282,8 +293,7 @@
     .cfg-panel { gap: var(--space-6-5); }
     .cfg-caption { font-size: var(--text-label); }
     .cfg-toast { top: 3rem; max-width: calc(100% - 1.75rem); }
-    .cfg-real-note { top: 3rem; max-width: calc(100% - 1.75rem); }
-    .cfg-real { background: radial-gradient(ellipse 120% 52% at 50% 116%, rgb(var(--rgb-logo-amber) / 0.24), rgb(var(--rgb-logo-amber) / 0.08) 48%, rgb(var(--rgb-logo-amber) / 0) 80%), var(--media-ground); }
+    .cfg-real-note { max-width: calc(100% - 1rem); padding-inline: var(--space-4); }
     .cfg-player { left: 0.625rem; right: 0.625rem; bottom: 0.625rem; gap: var(--space-0-5); }
     .cfg-player button { height: 2.125rem; min-width: 2rem; padding: 0 var(--space-1-5); }
     .cfg-rate button { padding: 0 var(--space-1-25); }

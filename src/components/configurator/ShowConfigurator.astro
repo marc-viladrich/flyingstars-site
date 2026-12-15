@@ -86,7 +86,7 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
       <div class="cfg-caption"></div>
       <span class="sr-only" id="cfg-scene">{firstCaption}</span>
       <p class="cfg-toast" id="cfg-toast" role="status"></p>
-      <p class="cfg-real-note" id="cfg-real-note" aria-hidden="true"><b></b><span>{t('showconfigurator.realLogoNote')}</span></p>
+      <p class="cfg-real-note" id="cfg-real-note"><a class="cfg-real-link" data-label={t('showconfigurator.realLogoLink', { name: '{name}' })}><b></b><span>{t('showconfigurator.realLogoNote')}</span><i aria-hidden="true">→</i></a></p>
       <p class="cfg-error" id="cfg-error" role="status" hidden>{t('showconfigurator.thePreviewIsCurrentlyUnavailableYouCanStillChooseA')}</p>
       <div class="cfg-player" id="cfg-player" role="group" aria-label={t('showconfigurator.previewPlayback')}>
         <button type="button" class="cfg-play" id="cfg-play" aria-label={t('showconfigurator.pauseThePreview2')} data-paused="false">

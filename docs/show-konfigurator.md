@@ -11,9 +11,11 @@ Moritz/Flo: kein eigener Anlass „Logo“ mehr. Die zehn echten Show-Logos (`SH
 Firmenlogos früh in „Unternehmen“ (`launch`), Stadt Nieheim und Eisenhüttenstadt in „Gemeinden“ (`festival`). Jedes ab
 seiner Punktzahl (auf die Stufe gebündelt wie Katalogmotive) und danach in jeder größeren Show; Bauname `showlogo:<id>`
 (`scenes/show-logos.js`), weiße Logopunkte werden nicht in die Farbe der Art umgefärbt. Steht ein echtes Logo auf der
-Bühne, wird das Bodenlicht warm und oben steht „<Name> · aus einer echten Show“ (Fable-Entwurf; `.cfg-real`,
-`.cfg-real-note`, `setRealLogo` an `onBeat`; der Freischalt-Hinweis hat Vorrang). Nicht übernommen: FCK AFD und die
-Beispiel-Logos Bayern/Franken/Hamburg/Hessen. Alte Links `?anlass=logo`, `?mode=logo`, `#logo-showcase` öffnen „Unternehmen“;
+Bühne, erscheint eine warme Vignette an allen Rändern mit feinem Korn (unter dem Canvas) und unten über der
+Steuerleiste „<Name> · aus unserer Show →“, mit Link zur Referenz, falls es eine gibt (dritter Wert in `SHOW_LOGOS`);
+`show-logos.js` lässt beim Einpassen Platz unter dem Logo (`NOTE_ROOM`). FCK AFD (Kein Bock auf Nazis) und der
+Bokkenrijders-Schriftzug (aus den Showdaten, 757 s, 551 Punkte, ab 600 Drohnen) laufen unter Konzerte & Festivals.
+Nicht übernommen: die Beispiel-Logos Bayern/Franken/Hamburg/Hessen. Alte Links `?anlass=logo`, `?mode=logo`, `#logo-showcase` öffnen „Unternehmen“;
 `?entwurf=` zeigt Logo-Entwürfe weiter intern im alten Schaufenster. Wächter: `src/scripts/show-logos.test.mjs`.
 
 ## Wo er steht

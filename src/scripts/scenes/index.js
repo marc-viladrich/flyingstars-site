@@ -137,7 +137,7 @@ export async function prepareScene(version, n) {
   }
   if (build.startsWith("showlogo:")) {
     const { prepareShowLogo } = await loadShowLogos();
-    const render = await prepareShowLogo(build.slice(9), n);
+    const render = await prepareShowLogo(build.slice(9), n, version.ref ?? null);
     return () => render(caption);
   }
   // Ausschnitte aus echten Shows (scenes/showclip.js): „showclip:<id>[+<id>…]“, oder „clipOr:<id>[+<id>…]:<Bauname>“ =
