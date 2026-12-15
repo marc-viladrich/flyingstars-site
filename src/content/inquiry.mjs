@@ -1,6 +1,6 @@
 import {PACKAGE_NAMES} from './package-identity.mjs';
 import {FORM_OCCASION_IDS} from './occasions.mjs';
-import {dronesForPackage,showQuote,PRICE_MODEL,TIER_IDS} from './price-model.mjs';
+import {dronesForPackage,showQuote,PRICE_MODEL,TIER_IDS,DRONES_START} from './price-model.mjs';
 import SHOW_EXTRAS from './show-extras.json' with {type:'json'};
 import {localizedHref} from '../i18n/routing.mjs';
 export const INQUIRY_PACKAGES=[...PACKAGE_NAMES,'offen'];
@@ -30,6 +30,55 @@ export const VARIABLE_EXTRAS=['express','international'];
 export const FEEDBACK_MAX=4;
 /** Indoor ist eine eigene Showform „ab ca.“ (show-extras.json): ihr Betrag ist die Untergrenze der Schätzung. */
 export const INDOOR_FROM=SHOW_EXTRAS.indoor.price.amount;
+/** Indoor ist eine eigene Showform mit eigener Drohnenzahl (Runde 5, Marc 15.12.2026: „Indoor begrenzt die Drohnenzahl“; die
+ * Indoor-Seite sagt 20–50, show-extras.json `indoor.drones`). Formular, Pages Function und PHP prüfen mit denselben Grenzen.
+ * Einen Preis je Drohne für Indoor kennen die Daten nicht: die Schätzung bleibt „ab“ INDOOR_FROM (offen bei FlyingStars). */
+export const INDOOR_DRONES={min:SHOW_EXTRAS.indoor.drones.min,max:SHOW_EXTRAS.indoor.drones.max};
+/** Erlaubte Drohnenzahl je Auswahl: mit Indoor dessen Spanne, sonst ab dronesMin ohne fachliche Obergrenze.
+ * @param {readonly string[]} [extras] @returns {{min:number,max:number,indoor:boolean}} */
+export const dronesRange=(extras=[])=>extras.includes('indoor')?{...INDOOR_DRONES,indoor:true}:{min:INQUIRY_LIMITS.dronesMin,max:INQUIRY_LIMITS.dronesMax,indoor:false};
+/** Serverprüfung (Pages Function, PHP-Spiegel): ganze Zahl in der Spanne der Auswahl. Leer ist erlaubt (Richtwert).
+ * @param {string} value @param {readonly string[]} [extras] */
+export const dronesValid=(value,extras=[])=>{if(value==='')return true;const r=dronesRange(extras),n=Number(value);return /^\d+$/.test(value)&&n>=r.min&&n<=r.max;};
+/** Richtwert, wenn das Feld leer bleibt: Indoor mit seiner kleinsten Zahl, sonst die Zahl eines alten Paket-Links oder der
+ * Startwert. @param {readonly string[]} extras @param {number|undefined} legacy */
+export const suggestedDrones=(extras,legacy)=>extras.includes('indoor')?INDOOR_DRONES.min:legacy??DRONES_START;
+/** Getippte Zahl in die Spanne der Auswahl holen (beim Verlassen des Felds, Pfeiltasten). Ohne Indoor nur nach unten
+ * (Großanfragen bleiben stehen, Marc 12.12.2026), mit Indoor in beide Richtungen. `note`: welcher Hinweis dazugehört.
+ * @param {number} n @param {readonly string[]} [extras] @returns {{drones:number,note:'min'|'indoor'|null}} */
+export function fitDrones(n,extras=[]){
+ const r=dronesRange(extras),k=Math.round(n),drones=Math.max(r.min,r.indoor?Math.min(r.max,k):k);
+ return {drones,note:drones===k?null:r.indoor?'indoor':'min'};
+}
+/** Indoor an- oder abwählen (reine Regel, contact.ts): an → kleinste Indoor-Zahl, die bisherige Eingabe (auch leer) wird
+ * gemerkt; ab → die gemerkte Eingabe kommt zurück. Ohne gemerkten Wert (Indoor kam vorbelegt) bleibt `fallback`, sofern
+ * er außerhalb der Indoor-Spanne liegt, sonst das leere Feld (Platzhalter).
+ * @param {boolean} on @param {string} current Feldinhalt @param {string|undefined} saved gemerkter Feldinhalt
+ * @param {string} [fallback] Zahl aus dem gemeinsamen Zustand @returns {{value:string,saved:string|undefined}} */
+export function indoorSwitch(on,current,saved,fallback=''){
+ if(on){
+  const n=Number(current),keep=current!==''&&Number.isInteger(n)&&n>=INDOOR_DRONES.min&&n<=INDOOR_DRONES.max;
+  return {value:keep?current:String(INDOOR_DRONES.min),saved:keep?saved:current};
+ }
+ if(saved!==undefined)return {value:saved,saved:undefined};
+ const n=Number(fallback);
+ return {value:fallback!==''&&Number.isInteger(n)&&n>=INQUIRY_LIMITS.dronesMin?fallback:'',saved:undefined};
+}
+/** Was das gewählte Paket (Design-Stufe) schon enthält (Runde 5, Marc 15.12.2026: enthaltene Extras sind im Formular
+ * angehakt, gesperrt und in der Paketfarbe statt „… inklusive“): die Extras aus price-model.json `includedFrom` und die Zahl
+ * der Feedbackschleifen (`feedbackLoops`, z. B. „4+“). Die Liste entsteht aus EXTRA_IDS, nicht von Hand.
+ * @param {unknown} tier @returns {{extras:string[],feedbackLoops:string,color:number[]}} */
+export function tierIncludes(tier){
+ const id=tierOrDefault(tier),data=PRICE_MODEL.tiers.find(x=>x.id===id)??PRICE_MODEL.tiers[0];
+ return {extras:EXTRA_IDS.filter(x=>includedExtra(x,id)),feedbackLoops:data.feedbackLoops,color:data.color};
+}
+/** Darstellung eines Extras im Formular: im Paket enthalten (Paketfarbe, gesperrt), selbst gewählt (weiß) oder aus.
+ * @param {string} extra @param {unknown} tier @param {ReadonlySet<string>|readonly string[]} own selbst gewählte Extras
+ * @returns {'included'|'own'|'off'} */
+export function extraState(extra,tier,own){
+ if(extra!=='feedback'&&includedExtra(extra,tier))return 'included';
+ return (own instanceof Set?own.has(extra):own.includes(extra))?'own':'off';
+}
 /** Design-Stufe aus Formular oder Adresse (`stufe`), sonst Freie Hand. @param {unknown} id @returns {import('./price-model.mjs').TierId} */
 export const tierOrDefault=id=>TIER_IDS.includes(/** @type {any} */(id))?/** @type {import('./price-model.mjs').TierId} */(id):'freie-hand';
 /** Anzahl Feedbackschleifen: ganze Zahl 0…FEEDBACK_MAX, sonst 0. @param {unknown} value */
