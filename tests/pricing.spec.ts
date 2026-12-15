@@ -115,7 +115,7 @@ test('Preisversprechen: drei Zusagen symmetrisch unter der Überschrift', async 
   // FlyingStars 14.12.2026: Frühbuchungsrabatt überall mit Bedingung (ab 150 Drohnen), Ab-Preis 7.900 €
   expect((await items.nth(2).textContent())!.replace(/\u00ad/g, '').replace(/\s+/g, ' ')).toContain(`ab ${PRICE_MODEL.discounts.early.minDrones} Drohnen`);
   await expect(page.locator('[data-price-formula]')).toContainText(`ab ${PRICE_MODEL.discounts.early.minDrones} Drohnen`);
-  await expect(page.locator('#konfigurator dl.fact-list dt').filter({ hasText: 'Frühbuchungsrabatt' })).toHaveText(`Frühbuchungsrabatt ab ${PRICE_MODEL.discounts.early.minDrones} Drohnen`);
+  await expect(page.locator('#konfigurator dl.fact-list dt').filter({ hasText: 'Frühbucher' })).toHaveText(`Frühbucher ab ${PRICE_MODEL.discounts.early.minDrones} Drohnen, Indoor immer`); // Runde 6: Indoor immer, kurz genug für drei Spalten bei 390
   expect(fromPrice(100)).toBe(7900);
 });
 

@@ -41,6 +41,9 @@ test('Anlass Indoor wählt das Extra Indoor (gesperrt, 20 Drohnen, Indoor-Preis)
   await expect(form(page).locator('[data-drones-badge]')).toBeVisible();
   // gesperrt: Klick schaltet nichts um, zeigt aber, warum (aria-disabled: Playwright klickt nur mit force)
   // force wartet nicht auf Stillstand: vorher ohne weiches Scrollen (global.css scroll-behavior) in die Mitte holen
+  // und erst klicken, wenn nichts mehr gleitet (Aufdecken von Design-Mitsprache/Extras, Runde 6): force klickt sonst auf die
+  // alte Lage und trifft den Abschnitt daneben
+  await expect.poll(() => form(page).evaluate((f) => f.getAnimations({ subtree: true }).length)).toBe(0);
   await indoor.locator('xpath=..').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await indoor.locator('xpath=..').click({ force: true });
   await expect(indoor).toBeChecked();
