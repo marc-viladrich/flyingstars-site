@@ -11,6 +11,7 @@ export const tasks = {
   wreathStoryPlan: (n) => import('./gross/adventskranz.js').then((m) => m.wreathStoryPlan(n)),
   wreathFlat: (n) => import('./gross/adventskranz.js').then((m) => m.wreathFlat(n)),
   treeStarPlan: (n, end) => import('./schnee.js').then((m) => m.treeStarPlan(n, end)),
+  phoenixModel: (n) => import('./gross/phoenix.js').then((m) => m.buildPhoenix(n)),
   danceModel: (n) => import('./gross/erster-tanz.js').then((m) => m.model(n)),
   spalierModel: (n) => import('./gross/spalier.js').then((m) => m.model(n)),
   pralinenModel: (n) => import('./gross/pralinen.js').then((m) => m.model(n)),

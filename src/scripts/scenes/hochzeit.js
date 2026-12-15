@@ -621,14 +621,6 @@ const circle2 = (cx, cy, r, k = 96) => ({ pts: Array.from({ length: k }, (_, i) 
  * größeres Motiv geworden (ab UNLOCK[1]).
  */
 function ringsLink(n) {
-  // Hide only the rear band at each crossing. The top and bottom swap
-  // which band is in front, so the two rings actually interlock.
-  const behind = [...L,...R].map(([x,y],j) => {
-    const left = j < a;
-    const r = Math.hypot(x - (left ? C : -C),y);
-    if (left && Math.hypot(x-sx,y-sy)<.13 && y>0) return true;
-    return (left ? y<0 : y>0) && r >= RI-.022 && r <= RO+.022;
-  });
   const CHAMPAGNE = [250, 228, 190], ROSE = mix([250, 210, 190], PINK, 0.35);
   const { left: ra, right: rb } = linkedBands(n, false);
   const angleRank = (pts, cx) => pts.map((p) => frac(Math.atan2(p[1], p[0] - cx) / TAU + 0.25));

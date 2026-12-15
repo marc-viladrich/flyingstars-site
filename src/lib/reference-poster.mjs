@@ -2,11 +2,11 @@ import { readFile } from 'node:fs/promises';
 import { decodeTeaserFsb, sampleTeaserFrame } from '../scripts/reference-teaser-format.mjs';
 import { TEASER_SLUGS } from '../content/reference-teasers.mjs';
 
-// Einstellung und Zeitpunkt im Kurzschnitt, Lichtfarbe der Umgebung.
+// Einstellung und Zeitpunkt im Kurzschnitt, Lichtfarbe der Umgebung, optionaler Bildmittelpunkt.
 // Der Build zeichnet die echten LED-Positionen. Kein Video- oder FST-Download fürs Standbild.
 const frames = {
   'extraschicht-duisburg': [2, .5, '#126793'],
-  'fruehlingsshow-triple-z': [2, .5, '#206e5d'],
+  'fruehlingsshow-triple-z': [2, .5, '#206e5d', 382, 216],
   'statia-oranjestad': [1, .5, '#105098'],
   'eon-hamburg': [1, .5, '#722842'],
   'ruhrorter-hafenfest': [2, .5, '#963a25'],
@@ -21,7 +21,7 @@ export async function referencePoster(slug) {
   if (!TEASER_SLUGS.includes(slug)) throw new Error('Unbekannte Show');
   const bytes = await readFile('public/media/projekte/'+slug+'/showfolge/teaser.fsb');
   const teaser = decodeTeaserFsb(bytes);
-  const [index, time, sky] = frames[slug] ?? [0, .5, '#174476'];
+  const [index, time, sky, ox = 400, oy = 193] = frames[slug] ?? [0, .5, '#174476'];
   const shot = teaser.shots[index];
   const out = new Float32Array(teaser.maxTracks * 6);
   const {count} = sampleTeaserFrame(teaser,shot.start+shot.seconds*time,out,false);
@@ -39,7 +39,7 @@ export async function referencePoster(slug) {
   for (const {x,y,rgb} of points) {
     const peak = Math.max(...rgb);
     const color = rgb.map(c=>Math.round((.14+.86*Math.pow(c/peak,.68))*15).toString(16)).join('');
-    const path = 'M'+Math.round(400+(x-cx)*scale)+' '+Math.round(193-(y-cy)*scale)+'h0';
+    const path = 'M'+Math.round(ox+(x-cx)*scale)+' '+Math.round(oy-(y-cy)*scale)+'h0';
     paths.set(color,(paths.get(color)??'')+path);
   }
   const d = [...paths].map(([color,path])=>'<path stroke="#'+color+'" d="'+path+'"/>').join('');

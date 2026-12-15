@@ -76,13 +76,24 @@ export function reelCards(index, titles) {
   return reelScenes(index).map(scene => ({ ...scene, ...labels.get(scene.id) }));
 }
 
+// Feste Kamera über die gesamte Einstellung, auch im daraus erzeugten Kartenteaser.
+// Die lange Show behält ihre eigene Kamera.
+const highlightFrames = {
+  'fruehlingsfest-essen': {
+    f01: [[-.82,-.92],[.47,1.08]], // Kuh am Boden und später Luft über dem UFO
+    f08: [[-.57,-.55],[.52,.40]], // auseinanderfliegende Iris
+  },
+  'fruehlingsshow-triple-z': {
+    f09: [[-.85,-.66],[.85,.36]], // Kolibri mit ausgebreiteten Flügeln
+  },
+};
+
 // Nur die Schnittliste dieser Seite geht ins HTML. Die Szenenliste bleibt für
 // die Geschichte und den langen Schnitt vollständig, einschließlich Fortsetzungen.
 export function withHeroCut(src, index) {
   const slug = src.split('/').at(-2);
   if (!Object.hasOwn(cuts, slug)) return index;
   const { reel } = selection(slug, index);
-  // Platz für das Auseinanderfliegen der Iris, nur im Highlight.
-  const reelBoxes = slug === 'fruehlingsfest-essen' ? { f08: [[-.57,-.55],[.52,.40]] } : undefined;
+  const reelBoxes = highlightFrames[slug];
   return { ...index, teaser: { ...index.teaser, reel, reelBoxes } };
 }

@@ -2,6 +2,7 @@ import { t as message } from "../../i18n/ui.mjs";
 import { prepareCatalogScene } from "./catalog.js";
 import { reserve } from "./catalog-beat.js";
 import { lightRunCandidate, isLineFormation } from "../show-tempo.js";
+import { SANTA_COUNT } from "./formation-budgets.js";
 import { GROSS } from "./gross/index.js";
 import { compute } from './compute.js';
 import { once } from "./load-once.js";
@@ -20,7 +21,7 @@ const groups = [
   ["snow3d snowTree3d snowTreeStory snowTreeStarStory", () => import("./schnee.js")],
   ["fernsehturm2d fernsehturm3d fernsehturmPlus rheinturm2d rheinturm3d rheinturmPlus tor2d tor3d torPlus dom2d dom3d domPlus elphi2d elphi3d elphiPlus schwebebahn2d schwebebahn3d schwebebahnPlus schluessel2d schluessel3d schluesselPlus skyline2d skyline3d skylinePlus siegessaeule2d siegessaeule3d siegessaeulePlus jahre2d jahre3d jahrePlus", () => import("./wahrzeichen.js")],
   ["dragonRise dragonHead", () => import("./catalog-3d/drache.js")],
-  ["cakeNumberStory tachoCarStory", () => import("./umbau-geschichten.js")],
+  ["cakeNumberStory tachoCarStory grandTourer", () => import("./umbau-geschichten.js")],
   ["rings3d heart2d heartsStory flutes2d flutes3d flutesStory", () => import("./alt-ehe.js")],
   ["trophy2d trophy3d trophyStory", () => import("./alt-pokal.js")],
   ["bulb2d bulb3d bulbStory", () => import("./alt-gluehbirne.js")],
@@ -87,6 +88,7 @@ const CAP_GROUPS = [
   [900, "organ3d organStory aurora3d auroraStory conveyor3d conveyorStory"],
   [950, "headquarters3d headquartersStory"],
   [1000, "soundField3d soundFieldStory"],
+  [SANTA_COUNT, "santaWave"],
 ];
 export const SCENE_MAX = new Map(CAP_GROUPS.flatMap(([cap, names]) => names.split(" ").map((name) => [name, cap])));
 
@@ -104,7 +106,10 @@ function padReserve(beat, n, previous) {
   const fitPts = beat.fitPts ?? beat.pts.map((p) => p.slice(0, 3));
   // Auch dunkle Drohnen zählen beim Positionsvergleich der Engine. Sie bleiben
   // über nahtlose Schnitte stehen, damit keine zusätzliche Flugpause entsteht.
-  const reuse = beat.seamless && previous?.drones === k && previous.pts.length === n && previous.frame === beat.frame;
+  // Auch getrennt benannte Ausschnitte können dieselben Einpassungspunkte
+  // teilen (z. B. der Aufstieg des Kraken).
+  const sameView = previous?.frame === beat.frame || (beat.fitPts && previous?.fitPts === beat.fitPts);
+  const reuse = beat.seamless && previous?.drones === k && previous.pts.length === n && sameView;
   const rest = reuse ? previous.pts.slice(k) : reserve(n - k, beat.pts);
   const origLive = beat.live;
   const live = origLive

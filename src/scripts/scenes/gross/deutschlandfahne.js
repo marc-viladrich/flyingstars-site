@@ -1,21 +1,13 @@
 // Großes Motiv: Deutschland in Schwarz-Rot-Gold & Europafahne (3D und 3D+).
 //
-// Runde 7 (Marc, 13.12.2026: „sieht richtig scheiße aus … Flagge plus viel zu enge, dichte Silhouette“): keine Kontur,
-// keine Bundesländer, keine separate Fahne mehr. Die Form entsteht nur durch die Füllung:
-//
-//   germanyFlag3d / germanyFlagStory: ein lockeres Sechseckraster füllt die Fläche Deutschlands (Lichtpunkte mit viel
-//     dunklem Himmel dazwischen). Drei waagerechte Bänder wie die Flagge: oben Schwarz (sehr schwach leuchtende Drohnen,
-//     die nachts als Schwarz lesen), Mitte Rot, unten Gold. Der Rasterabstand ist so gewählt, dass die Umrissform auf der
-//     Bühne noch erkennbar bleibt (Schleswig-Holstein, Ostseeküste, Oder-Neiße, Bayern, Saarland/Rhein): DE_LIT Drohnen,
-//     unabhängig davon, wie viele die Show hat (der Rest bleibt dunkel). Bewegung wie eine Fahne: eine Welle läuft in der
-//     Tiefe von West nach Ost über die Fläche, ihre Kämme fangen etwas mehr Licht (langsame Farbwelle, Periode WAVE_T,
-//     weit unter 3 Wechseln je Sekunde). Story: die Punkte stehen erst warmweiß, Schwarz, Rot und Gold fließen von Nord
-//     nach Süd ein, dann setzt das Wehen ein.
+//   germanyFlag3d / germanyFlagStory: Warmweiß zeichnet die Küste und die Landgrenze.
+//   Danach läuft Schwarz-Rot-Gold von Nordwest nach Südost durch Rand und Fläche.
+//   Rand und Innenraster teilen sich ein festes Lichtbudget, auch im Teaser.
 //   euFlag3d / euFlagStory: Europafahne im Verhältnis 3:2 ohne Mast und ohne Gitter: ein schwach blau leuchtendes Feld aus
 //     demselben lockeren Raster, darauf der Kreis aus zwölf kleinen goldenen Punkt-Sternen (Mitte, fünf Spitzen, fünf
 //     Kerben). Gleiche Fahnenwelle. Story: die zwölf Sterne leuchten reihum auf, dann das blaue Feld vom Liek aus.
 //
-// Bei reduzierter Bewegung zeichnet die Engine nicht weiter (Standbild = Pose bei t = 0, Wellen bereits ausgebildet).
+import { resample } from '../../effects/rig2d.js';
 import { TAU, yaw, pitch, part, act, smooth } from '../../show-motion.js';
 import { reserve } from '../catalog-beat.js';
 
@@ -100,39 +92,13 @@ function fillTo(test, box, target, fill = 0.6) {
   return best;
 }
 
-/** Nächster Punkt auf dem Polygonrand. */
-function nearestOnPoly(poly, x, y) {
-  let best = [x, y], bd = Infinity;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [ax, ay] = poly[j], [bx, by] = poly[i], dx = bx - ax, dy = by - ay;
-    const u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-    const px = ax + u * dx, py = ay + u * dy, d = Math.hypot(x - px, y - py);
-    if (d < bd) { bd = d; best = [px, py]; }
-  }
-  return { p: best, d: bd };
-}
-/** Die Form entsteht aus der Füllung, nicht aus einer Linie: Rasterpunkte nahe am Rand rücken nur ein Stück an die
- * Grenze heran (auf etwa ein Drittel Rasterabstand), damit die Silhouette ruhig statt ausgefranst liest. Punkte, die
- * allein vorstehen (höchstens ein Nachbar), fallen weg. */
-function relaxEdge(pts, poly) {
-  const d = pts.d;
-  const near = (p) => pts.filter((q) => q !== p && Math.hypot(p[0] - q[0], p[1] - q[1]) < d * 1.2).length;
-  const kept = pts.filter((p) => near(p) >= 2);
-  return kept.map(([x, y]) => {
-    const { p, d: e } = nearestOnPoly(poly, x, y);
-    if (e > 0.8 * d || e < 1e-9) return [x, y, y];
-    const goal = 0.3 * d, k = ((e - goal) / e) * 0.6;
-    return [x + (p[0] - x) * k, y + (p[1] - y) * k, y]; // dritte Stelle: Rasterreihe (für die Bänder)
-  });
-}
-
 // =====================================================================================================================
 // Farben (kein nearWhite: die Pakettönung überschreibt sie nicht). Schwach heißt hier immer: kleine Helligkeit (Alpha),
 // nicht dunkle Farbe. Der Renderer hellt den Kern jeder Farbe um +70 je Kanal auf (show-field-renderer.js, lighten);
 // eine dunkle RGB-Farbe würde darum grau oder braun statt schwach. Alpha bis 0,2 bleibt laut lift() unangetastet.
 // =====================================================================================================================
 const DE_BLACK = [150, 158, 186]; // „Schwarz“: kühles Licht bei Alpha BLACK_A, liest nachts als dunkles Band
-const BLACK_A = 0.14; // + bis 0,06 auf dem Wellenkamm (bleibt ≤ 0,2)
+const BLACK_A = 0.235; // Schieferblau im dunklen Band, mit einem helleren Saum an der Küste.
 const DE_RED = [228, 4, 26]; // satt: der Renderer legt +70 auf den Kern, sonst wird es rosa
 const DE_GOLD = [255, 168, 0]; // ergibt im Kern Flaggengold statt Zitronengelb
 const DE_WARM = [255, 228, 178]; // Story: warmweißer Auftakt
@@ -160,13 +126,23 @@ const deCache = new Map();
 function germanyModel(target) {
   if (deCache.has(target)) return deCache.get(target);
   const box = bbox(DE_POLY);
-  const raw = relaxEdge(fillTo((x, y) => inside(DE_FLAT, x, y), box, target), DE_POLY);
+  // Erst kleine Buchten glätten, dann nach Bogenlänge im Uhrzeigersinn ab Sylt
+  // abtasten. Die Reihenfolge für den Lichtlauf bleibt auch nach dem Sortieren erhalten.
+  const count = Math.round(target * 0.38);
+  const border = resample(resample(DE_POLY, 2 * count, true), count, true);
+  const grid = fillTo((x, y) => inside(DE_FLAT, x, y), box, target * 0.82);
+  // Die grenznächsten Rasterpunkte machen der Kontur Platz.
+  const interior = grid.map(([x, y]) => ({
+    x, y, gap: Math.min(...border.map(([a, b]) => (x-a)**2 + (y-b)**2)),
+  })).sort((a, b) => b.gap - a.gap).slice(0, target - count);
   const [x0, x1, y0, y1] = box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const third = (y1 - y0) / 3;
-  const pts = raw.map(([x, y, row]) => {
-    const v = (y1 - y) / (y1 - y0); // 0 Nord … 1 Süd
-    const band = row > y1 - third ? 0 : row > y0 + third ? 1 : 2;
-    return { x: x - cx, y: y - cy, u: (x - x0) / (x1 - x0), v, band };
+  const pts = [...border, ...interior.map(p => [p.x, p.y])].map(([x, y], i) => {
+    const u = (x-x0)/(x1-x0), v = (y1-y)/(y1-y0);
+    const band = v < 1/3 ? 0 : v < 2/3 ? 1 : 2;
+    const trace = i < count ? i/(count-1) : null;
+    // Leicht gebogene Front durch die versetzten Reihen, ohne zeilenweises Schalten.
+    const sweep = 0.68*v + 0.32*u + 0.047*Math.sin(6*u + 3*v);
+    return { x: x - cx, y: y - cy, u, v, band, trace, sweep };
   });
   // Reihenfolge: Bänder von oben nach unten (Teile für die Zuordnung), innerhalb von West nach Ost
   pts.sort((a, b) => a.band - b.band || b.y - a.y || a.x - b.x);
@@ -184,6 +160,7 @@ function bandColor(band, shade, out) {
 }
 
 const DE_AMP = 0.085;
+const DRAW_LEAD = 0.94; // Die ersten Küstenpunkte leuchten schon im letzten Teil des Anflugs.
 
 function germanyBeat(n, caption, { story }) {
   const k = Math.min(n, DE_LIT);
@@ -193,7 +170,7 @@ function germanyBeat(n, caption, { story }) {
 
   const pose = (j, t, o) => {
     const p = m.pts[j];
-    const grow = story ? ease((t - 5.2) / 3.2) : 1;
+    const grow = ease((t - 2.6) / 3.2);
     const shade = wave(o, p.x, p.y, p.u, t, DE_AMP * grow);
     // Story: ruhiger Schwenk in eine Richtung; 3D: sanftes Pendeln
     yaw(o, story ? 0.2 - 0.36 * ease((t - 0.5) / 15) : 0.16 * Math.sin((t * TAU) / 16));
@@ -202,14 +179,17 @@ function germanyBeat(n, caption, { story }) {
   };
   const paint = (j, t, shade, o) => {
     const p = m.pts[j];
-    let a = bandColor(p.band, story ? lerp(0.5, shade, ease((t - 5.2) / 3.2)) : shade, o);
-    if (story) {
-      // Schwarz, Rot und Gold fließen von Nord nach Süd in die warmweißen Punkte (Schwarz: das Licht geht zurück)
-      const s = smooth((t - 1.6 - p.v * 2.8) / 1.1);
-      o[4] = lerp(DE_WARM[0] * 0.9, o[4], s); o[5] = lerp(DE_WARM[1] * 0.9, o[5], s); o[6] = lerp(DE_WARM[2] * 0.9, o[6], s);
-      a = lerp(1, a, s);
-    }
-    return a;
+    const light = bandColor(p.band, shade, o);
+    const fill = smooth((t - 2.55 - 2.15 * p.sweep) / 0.72);
+    if (p.trace === null) return light * fill;
+    // Bis zur Ankunft von null auf Zeichentempo beschleunigen, dann
+    // ohne erneuten Anlauf im selben Tempo die Grenze nachziehen.
+    const u = Math.max(0, 1 + t / DRAW_LEAD);
+    const traceTime = t < 0 ? 0.5 * DRAW_LEAD * u * u : t + 0.5 * DRAW_LEAD;
+    const draw = smooth((traceTime - 2.32 * p.trace) / 0.64);
+    for (let k = 0; k < 3; k++) o[4+k] = lerp(DE_WARM[k], o[4+k], fill);
+    // Ein schmaler Lichtsaum hält auch die Küste im dunklen Band lesbar.
+    return draw * lerp(1, p.band === 0 ? light + 0.24 : light, fill);
   };
   const litAt = (t) => m.pts.map((p, j) => {
     const o = [0, 0, 0, 1, 0, 0, 0];
@@ -235,12 +215,15 @@ function germanyBeat(n, caption, { story }) {
       ...act(parts, {
         caption,
         hold,
+        stillAt: 6,
+        drawLead: DRAW_LEAD,
+        arrivalRank: m.pts.map(p => p.trace ?? p.sweep),
         drones: lit,
         shimmer: false,
         fitPts,
         live: (b, j, t, o) => {
           if (j >= lit) { const q = pts[j]; o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = 0; return; }
-          const shade = pose(j, t, o);
+          const shade = pose(j, Math.max(0, t), o);
           o[3] = paint(j, t, shade, o);
         },
       }),

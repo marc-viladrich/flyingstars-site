@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { builders, octoModel } from './gross/tintenfisch.js';
+import { GROSS } from './gross/index.js';
 
+const { builders, octoModel } = await GROSS.octopusStory();
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const spread = a => Math.max(...a) - Math.min(...a);
 
@@ -60,5 +61,33 @@ test('Die Arme schließen den Schwimmzyklus ohne Positions- oder Geschwindigkeit
   for (const [j, p] of start.entries()) {
     assert.ok(distance(p, end[j]) < 1e-8);
     assert.ok(distance(velocity(p, after[j]), velocity(before[j], end[j])) < 0.03);
+  }
+});
+
+test('Der Krake bleibt groß im Bild, der Tintenstrahl darf den unteren Rand verlassen', () => {
+  for (const n of [400, 680]) for (const build of [builders.octopus3d, builders.octopusStory]) {
+    const { beats } = build(n);
+    const { fitPts, fitCount } = beats[0];
+    const y = fitPts.map(p => p[1]), low = Math.min(...y), high = Math.max(...y);
+    const room = high - low;
+    let tail = Infinity;
+    for (const beat of beats) {
+      assert.equal(beat.fitPts, fitPts);
+      assert.equal(beat.fitCount, n - beat.groups.find(g => g.name === 'tinte').count);
+      for (let t = 0; t <= beat.hold; t += 0.125) {
+        let bottom = Infinity, top = -Infinity;
+        for (const [j, p] of beat.pts.entries()) {
+          const o = [p[0], p[1], p[2], 1];
+          beat.live(p, j, t, o);
+          if (j < fitCount) {
+            bottom = Math.min(bottom, o[1]);
+            top = Math.max(top, o[1]);
+          } else if (o[3] > 0.25) tail = Math.min(tail, o[1]);
+        }
+        if (beat === beats[0] && t === 0) assert.ok((top - bottom) / room > 0.68, build.name + ' zu klein');
+        assert.ok(bottom >= low - 0.035 * room && top <= high + 0.035 * room, build.name + ' angeschnitten');
+      }
+    }
+    assert.ok(tail < low - 0.06 * room, build.name + ' reserviert Platz für die Tinte');
   }
 });

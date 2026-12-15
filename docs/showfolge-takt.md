@@ -279,3 +279,20 @@ unter dem 95-%-Wert); das vorgeschlagene Zusatzfenster u01 `[5.375,5.625,0.25]` 
 alle Shows bytegleich, die Positionen je Player-Bild sind gleich (Differenz 0). Wächter: `show-sequence-flash.test.mjs`
 ohne Ausnahmeliste, `show-sequence-time.test.mjs` (Lichtuhr ändert den Takt nicht), `scripts/show-data.test.mjs`.
 Exportpläne im Hub: `38-showarchiv…/duisburg/szenen.json` (u01), `31-…/showfolge-export.py` (`light_pace`).
+
+## Bildausschnitte der Kurzfassungen am 15.12.2026
+
+Die Kamerarahmen der vollständigen Show lassen in zwei Ausschnitten zu wenig Platz am oberen Bildrand.
+Für den Kolibri bei Triple Z (`f09`) und die Kuh mit UFO beim Frühlingsfest Essen (`f01`) setzt
+`highlightFrames` in `src/content/show-reels.mjs` einen festen Rahmen über die gesamte Einstellung.
+Dabei muss die Kuh schon vor dem Abheben vollständig sichtbar sein. Die lange Show bleibt unverändert.
+Nach einer Kameraänderung die betroffenen `teaser.fsb` und `teaser.fsb.br` über
+`buildShowTeaser(slug)` in `tools/referenzen-teaser/generate.mjs` neu erzeugen.
+
+Das SVG-Standbild rahmt den gewählten Moment separat über `src/lib/reference-poster.mjs`.
+Im Konfigurator verschiebt `buildSequence` nur den Rahmen (`fitPts`) des einzelnen Kolibris.
+Die Geschichte mit der Blüte hat einen eigenen Bildaufbau.
+
+```sh
+FLYINGSTARS_UNIT_CONCURRENCY=1 taskpolicy -b /opt/homebrew/bin/node --test --test-concurrency=1 src/scripts/reference-teaser-framing.test.mjs src/scripts/scenes/show-references.test.mjs
+```

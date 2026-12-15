@@ -9,7 +9,6 @@
 import { TAU, GOLD, WARM, ORANGE, RED, CYAN, BLUE, DIAMOND, VIOLET, mix, smooth, yaw, pitch, part, act, share } from '../../show-motion.js';
 import { curves, spot, assemble } from '../catalog-3d/kit.js';
 import { reserve } from '../catalog-beat.js';
-
 const CAP = 580;
 const lerp = (a, b, u) => a + (b - a) * u;
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10));

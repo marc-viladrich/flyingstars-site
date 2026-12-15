@@ -6,9 +6,9 @@
 //    etwa jede zehnte funkelt, das Licht geht erst am Ziel an (lebendige Wolke, kein Einrasten, keine Finten).
 // 3. Die Seite antwortet mit dem Himmel: Anlass zeigen, Paket zeigen, im Formular den Ort eintippen ändert das Bild.
 // 4. Nur echte Formationen: Motive aus FlyingStars' Katalog (public/media/katalog/), Schrift aus dem Einstrich-Textplaner
-//    (text-formation.js). Einzige Ausnahme ist die Feuerwerksblüte bei #warum-drohnen, parametrisch erzeugt.
-// 6. Bei #warum-drohnen übergibt der Schwarm an eine eigene Show-Folge (folge.js, Engine des Konfigurators): Er fliegt als
-//    Blüte ein, die Folge spielt SPARK → HORIZON → ODYSSEY in Runden, beim Weiterscrollen übernimmt er die Drohnen wieder.
+//    (text-formation.js). Einzige Ausnahme ist die Zündung bei #warum-drohnen, parametrisch erzeugt.
+// 6. Bei #warum-drohnen übergibt der Schwarm an eine eigene Show-Folge (folge.js, Engine des Konfigurators): Goldspuren
+//    leiten in das Feuerwerk über, beim Weiterscrollen übernimmt er die Drohnen wieder.
 // 5. Nur mit Luft: ein Bild steht nur dort, wo es mit Abstand nichts berührt (free()); sonst bleibt die Stelle leer.
 //
 // Reduzierte Bewegung oder Pause (html.motion-paused): jede Bühne zeigt ihr Bild, nichts fliegt.
@@ -47,7 +47,7 @@ interface SlotDef { sel: string; place: Place; spec: Spec | ((host: HTMLElement)
 /** Die Show-Folge (folge.js), erst nahe an ihrer Section geladen. */
 interface Folge { ready: Promise<void>; canEnter(): boolean; place(box: Box, viewportWidth: number): unknown; enter(box: Box, viewportWidth: number): { pts: number[][]; radius: number } | null; peek(): number[][]; play(): void; leave(): number[][]; hide(): void }
 export type FolgeLoader = (canvas: HTMLCanvasElement, burst: number[][], variant?: 'himmel' | FormFolge) => Promise<Folge>;
-/** Show-Folge einer Bühne: f sobald gebaut, burst das Bild, als das der Schwarm anfliegt (Blüte, Torus). */
+/** Show-Folge einer Bühne: f sobald gebaut, burst das Bild, als das der Schwarm anfliegt (Goldspuren, Torus). */
 interface FolgeSlot { f: Folge | null; burst: Scene | null; still?: Scene }
 /** fol: die Folge von #warum-drohnen; fols: die Folgen des Formulars je Art (3D+ form, „Weiß ich noch nicht“ led). */
 interface Slot { def: SlotDef; host: HTMLElement; bounds?: Box; box: Box; gap?: boolean; scene: Scene | null; want: string; spec: Spec; first: Spec; seqAt: number; own: HTMLElement | null; turned: boolean; heldAt: number; fol?: FolgeSlot; fols?: Partial<Record<FormFolge, FolgeSlot>> }
@@ -175,25 +175,15 @@ function lit(r: number, g: number, b: number): number[] {
   const k = m < 205 ? 205 / m : 1; return [Math.min(255, r * k), Math.min(255, g * k), Math.min(255, b * k)].map(Math.round);
 }
 
-/** Feuerwerksblüte (Päonie): Strahlen aus der Mitte, zu den Spitzen dichter und leicht hängend, wie ein Stern kurz vor dem Fallen.
- *  Warmes Gold innen, helle Spitzen. Alle 300 Drohnen sind Teil des Bildes. */
+/** Sieben aufsteigende Goldspuren. Dieselben 300 Drohnen fliegen nur einmal an,
+ *  auch wenn das erste Motiv erst während des Anflugs oder danach bereitsteht. */
 function burst(): number[][] {
-  const rays = 22, per = Math.floor(N / rays), raw: number[][] = [];
-  for (let r = 0; r < rays; r++) {
-    const a = (r / rays) * Math.PI * 2 + (hash(r, 41) - 0.5) * 0.12, reach = 0.86 + hash(r, 43) * 0.14;
-    for (let j = 0; j < per; j++) {
-      const t = (j + 1) / per, d = reach * (0.16 + 0.84 * t ** 0.72);
-      raw.push([Math.cos(a) * d, Math.sin(a) * d - 0.14 * d * d, 0, t]);
-    }
-  }
-  // Die übrigen Drohnen bilden einen kleinen, ruhigen Kranz in der Mitte
-  const rest = N - raw.length;
-  for (let i = 0; i < rest; i++) { const a = (i / rest) * Math.PI * 2; raw.push([Math.cos(a) * 0.07, Math.sin(a) * 0.07, 0, 0]); }
-  return raw;
+  return Array.from({ length: N }, (_, i) => {
+    const ray = (i % 7 - 3) / 3, u = Math.floor(i / 7) / Math.floor((N - 1) / 7);
+    const x = ray * (0.18 + 0.94 * u) + (hash(i, 41) - 0.5) * 0.035;
+    return [x, 1.65 * u - 0.49 * ray * ray * u * u, 0, u];
+  });
 }
-
-/** Die Blüte als Punkte mit Farbe für die Show-Folge (dieselbe Reihenfolge wie die Szene: Drohne i ↔ Punkt i). */
-const burstPts = (): number[][] => burst().map(([x, y, z, t]) => [x, y, z, 255, Math.round(178 + 62 * t), Math.round(96 + 130 * t)]);
 
 let fixed: Promise<Record<string, number[][]>> | null = null;
 const fixedTexts = () => (fixed ??= fetch(`/media/himmel/texte-${lang()}.json`).then((r) => (r.ok ? r.json() : {}) as Promise<Record<string, number[][]>>).catch(() => ({} as Record<string, number[][]>)));
@@ -417,6 +407,7 @@ class Himmel {
   dir = 1; sy = 0;
   // Show-Folge der aktiven Bühne (#warum-drohnen, Formular bei 3D+; je Bühne in slot.fol): folPts Ziele des Anflugs
   // (Seitenkoordinaten), handed = die Folge spielt
+  launchEnd = 0;
   folPts: number[][] | null = null; folRad = 0; handed = false; loader?: FolgeLoader;
   /** Die Folge, die gerade spielt (beim Wechsel der Art im Formular gehört sie nicht mehr zum neuen Bild der Bühne). */
   handedFol: Folge | null = null;
@@ -524,7 +515,7 @@ class Himmel {
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      this.startFolge(fs, slot, createFolge, burstPts(), 'himmel');
+      this.startFolge(fs, slot, createFolge, [], 'himmel');
     }, { rootMargin: '120% 0px' });
     io.observe(slot.host);
   }
@@ -713,8 +704,8 @@ class Himmel {
   /** Ziele der Formation in Seitenkoordinaten (mit Blickwinkel und Drehung). */
   aim(slot: Slot, sc: Scene) {
     const { box } = slot, vh = this.viewH, stop = still();
-    // Anflug auf die Show-Folge: genau dorthin, wo deren Blüte steht (Übergabe ohne Sprung)
-    if (this.folPts && usesFolge(slot) && !stop) { for (let i = 0; i < N; i++) { const p = this.folPts[i]; this.tx[i] = p[0]; this.ty[i] = p[1]; this.tz[i] = 0; } return; }
+    // Im Formular zielt der Anflug auf das erste Bild der Folge.
+    if (this.folPts && !slot.def.folge && usesFolge(slot) && !stop) { for (let i = 0; i < N; i++) { const p = this.folPts[i]; this.tx[i] = p[0]; this.ty[i] = p[1]; this.tz[i] = 0; } return; }
     const rad = this.viewW < 700 ? 0.86 : 0.92;
     const S = Math.min((box.w * rad) / 2 / Math.max(sc.ax, 0.2), (box.h * rad) / 2 / Math.max(sc.ay, 0.2));
     const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
@@ -747,8 +738,7 @@ class Himmel {
   go(slot: Slot, base = 0) {
     // Spielt die Folge dieser Bühne noch (im Formular eine andere Art gewählt), gibt sie die Drohnen erst zurück
     if (this.handed) this.takeBack();
-    // Show-Folge: Der Schwarm kommt als Blüte (Formular: als Torus); die Folge stellt dieses Bild bereit und nennt, wo jede
-    // Drohne hin soll
+    // Show-Folge: Der Schwarm steigt als Goldspuren auf. Im Formular zielt er direkt auf das erste Bild.
     this.folPts = null;
     const fv = formFolgeOf(slot.spec);
     if (fv && slot.def.place === 'form' && !slot.fols?.[fv]) this.formFolge(slot, fv); // z. B. 3D+ bei Pause gewählt, jetzt läuft die Bewegung
@@ -791,6 +781,7 @@ class Himmel {
     const visible = slot.box.y < this.viewY + vh && slot.box.y + slot.box.h > this.viewY;
     this.t0 = now; this.dur = base || (visible || slot.def.place === 'form' ? 1000 : clamp(1200 + far * 0.65, 1400, 2500));
     this.arrived = 0;
+    this.launchEnd = this.t0 + this.dur;
     this.kick();
   }
 
@@ -830,12 +821,22 @@ class Himmel {
     if (sc.turn && seen) this.spin += dt * 0.32;
     this.aim(slot, sc);
     if (!flying && !this.arrived) this.arrived = now;
-    // Angekommen: Übergabe an die Show-Folge, die dieselbe Blüte an derselben Stelle zeigt
+    // Laden und Anflug laufen parallel. Beim Kaltstart die Funken am Ende
+    // nur ausblenden, ohne erneut einen Flug zum selben Ziel auszulösen.
     const fol = usesFolge(slot) ? folOf(slot)?.f : null;
-    if (!flying && this.folPts && fol) { fol.play(); this.handed = true; this.handedFol = fol; this.clear(); return; }
-    // Die nächste Runde war beim Anflug noch nicht gebaut (Formular: die Folge lädt noch): Die Blüte bzw. der Torus steht, bis
-    // sie fertig ist, dann kurzer Flug in deren Bild
-    if (!flying && !this.folPts && fol?.canEnter() && folOf(slot)?.burst && now - this.arrived > 300) this.go(slot, 900);
+    const launch = !!slot.def.folge;
+    if (launch && !this.folPts && fol?.canEnter()) {
+      const entry = fol.enter(slot.box, this.pageWidth);
+      if (entry) {
+        this.folPts = entry.pts;
+        this.folRad = entry.radius / this.dpr;
+        this.launchEnd = Math.max(this.launchEnd, now + 180);
+      }
+    }
+    const fade = launch && this.folPts ? smoothstep((this.launchEnd - now) / 180) : 1;
+    if (!flying && (!launch || fade === 0) && this.folPts && fol) { fol.play(); this.handed = true; this.handedFol = fol; this.clear(); return; }
+    // Nur im Formular fliegt der Schwarm auf das nachgeladene Startbild zu.
+    if (!launch && !flying && !this.folPts && fol?.canEnter() && folOf(slot)?.burst && now - this.arrived > 300) this.go(slot, 900);
     const inView = slot.box.y > this.viewY + vh * 0.04 && slot.box.y + slot.box.h < this.viewY + vh * 0.96;
     // Geschichte in Akten (ODYSSEY, Formular: Datum → Countdown): nach einer Standzeit folgt das nächste Bild.
     // Einmal-Folge (Auftakt des Formulars): die Standzeit zählt nur, solange das Bild ganz im Blick steht; am Ende steht sie.
@@ -853,7 +854,7 @@ class Himmel {
     // Verdrängung nur am stehenden Bild; im Flug ruht sie (der Abflug startet dort, wo jede Drohne gerade ist)
     const P = flying ? null : this.ptr;
     const px = P ? P.x + this.viewX : 0, py = P ? P.y + this.viewY : 0;
-    let busy = flying, stir = 0;
+    let busy = flying || !!launch, stir = 0;
     // Wirkradius nach Bühnengröße (Formular-Schriftzug rund 44 px, große Bilder bis 84 px). Runde 6 (Marc: „a bit too strong“):
     // Der Stoß ist schnell wie in der Scrollstory, sättigt aber weich, je näher eine Drohne ihrem Höchstausschlag kommt (gut ein
     // Viertel des Radius, am Schriftzug rund 13 px); zurück federt sie kritisch gedämpft, ohne Nachschwingen
@@ -894,7 +895,19 @@ class Himmel {
       }
       // Bewegungsschleife: die Drohnen der Fontäne leuchten nur, solange sie in der Show leuchten
       if (sc.anim && i < sc.n) bright *= sc.anim.lit[i];
-      this.b[i] = bright;
+      if (launch && sc.id === 'burst') {
+        // Licht und Spitze wandern gemeinsam nach oben. Der nächste Impuls
+        // verschwindet unterhalb der Bühne, während der vorige ausglüht.
+        const h = Math.floor(i / 7) / Math.floor((N - 1) / 7);
+        const age = (now - this.t0) / 1000;
+        const phase = ((age + 0.16 - Math.abs(i % 7 - 3) * 0.04) % 1.03) / 1.03;
+        const head = phase * 1.7 - 0.28;
+        const d = head - h;
+        const glow = smoothstep((d + 0.085) / 0.085) * Math.exp(-Math.max(0, d) * 6);
+        const join = smoothstep((u - 0.05) / 0.65);
+        bright = bright * (1 - join) + join * (0.08 + 1.35 * glow);
+      }
+      this.b[i] = bright * fade;
     }
     this.draw(sc, flying ? u : 1);
     // Außer Sicht ruht der Schwarm, aber nie mitten im Flug: Das Formular wird schon gut eine Bildschirmhöhe vorher
@@ -1104,7 +1117,7 @@ function plan(): SlotDef[] {
   // Startseite: Die Show läuft vom Kopf bis zur Anfrage. Ohne Bild: #darum, #sicherheit, #nachhaltigkeit, #ablauf, #faq.
   if (p === '/') return [
     { sel: '#anlaesse', place: 'head', deskOnly: true, spec: { motif: 'anstossen' }, react: anlaesse },
-    // Show-Folge: Blüte, dann SPARK → HORIZON → ODYSSEY in Runden (folge.js); stehend (Pause, reduzierte Bewegung) der Stern
+    // Show-Folge: Goldspuren, Feuerwerk, Logo und die weiteren Highlights (folge.js); stehend (Pause, reduzierte Bewegung) der Stern
     { sel: '#warum-drohnen', place: 'head', folge: true, spec: { burst: true }, then: { motif: 'stern', budget: N } },
     // Referenzen: der Wal mit Fontäne aus der Karibik-Show in Statia (Marc, 07.12.: statt der Teufelsmaske der Bokkenrijders;
     // davor 18.11. die Maske statt der Galaxie, Spirale „zu lame“)

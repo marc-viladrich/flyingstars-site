@@ -1,3 +1,4 @@
+import { WAVE_COUNT, SANTA_COUNT } from '../scripts/scenes/formation-budgets.js';
 import {formOccasionFor,occasionLabel,CONFIGURATOR_OWN_LABEL} from './occasions.mjs';
 import { createTranslator } from '../i18n/ui.mjs';
 /**
@@ -176,6 +177,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     dampflok: fromCount(600, motif('dampflok', t('showConfigurator.dampflok.label'), null, v('steamTrain3d', t('showConfigurator.dampflok.caption3d')), v('steamTrainStory', t('showConfigurator.dampflok.captionStory')), ['HORIZON', 0])),
     astronaut: fromCount(600, motif('astronaut', t('showConfigurator.astronaut.label'), null, v('astronaut3d', t('showConfigurator.astronaut.caption3d')), v('astronautStory', t('showConfigurator.astronaut.captionStory')), ['HORIZON', 0])),
     erde: fromCount(600, motif('erde', t('showConfigurator.erde.label'), null, v('earthGlobe3d', t('showConfigurator.erde.caption3d')), v('earthGlobeStory', t('showConfigurator.erde.captionStory')), ['HORIZON', 0])),
+    lichtwelle: ab(motif('lichtwelle', t('showConfigurator.lichtwelle.label'), null, null, v('lightWave', t('showConfigurator.lichtwelle.caption')), O0), { ODYSSEY: WAVE_COUNT }),
     metropole: fromCount(600, motif('metropole', t('showConfigurator.metropole.label'), null, v('harborMetropolis3d', t('showConfigurator.metropole.caption3d')), v('harborMetropolisStory', t('showConfigurator.metropole.captionStory')), ['HORIZON', 0])),
   };
   return [
@@ -190,6 +192,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     ab(motif('adventskranz', t('showConfigurator.adventskranz.label'), v('adventskranz2d', t('showConfigurator.adventskranz.caption2d')), v('adventskranz3d', t('showConfigurator.adventskranz.caption3d')), v('adventskranzStory', t('showConfigurator.adventskranz.captionStory'))), { SPARK: 150, HORIZON: 200, ODYSSEY: 300 }),
     ab(motif('schlitten', t('showConfigurator.schlitten.label'), null, v('sleigh3d', t('showConfigurator.schlitten.caption3d')), v('sleighStory', t('showConfigurator.schlitten.captionStory')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     ab(motif('rentiersprung', t('showConfigurator.rentiersprung.label'), null, v('reindeerLeap3d', t('showConfigurator.rentiersprung.caption3d')), v('reindeerLeapStory', t('showConfigurator.rentiersprung.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
+    ab(motif('weihnachtsmann', t('showConfigurator.weihnachtsmann.label'), null, null, v('santaWave', t('showConfigurator.santa.wave')), O0), { ODYSSEY: SANTA_COUNT }),
     shared.schloss,
     ab(motif('polarlicht', t('showConfigurator.polarlicht.label'), null, v('aurora3d', t('showConfigurator.polarlicht.caption3d')), v('auroraStory', t('showConfigurator.polarlicht.captionStory')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
     ab(motif('eislaeufer', t('showConfigurator.eislaeufer.label'), null, v('skaters3d', t('showConfigurator.eislaeufer.caption3d')), v('skatersStory', t('showConfigurator.eislaeufer.captionStory')), ['HORIZON', 0]), { HORIZON: 250, ODYSSEY: 300 }),
@@ -201,6 +204,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     ab(motif('marktplatz', t('showConfigurator.marktplatz.label'), null, v('marketSquare3d', t('showConfigurator.marktplatz.caption3d')), v('marketSquareStory', t('showConfigurator.marktplatz.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('riesenradgross', t('showConfigurator.riesenradgross.label'), null, v('ferrisWheel3d', t('showConfigurator.riesenradgross.caption3d')), v('ferrisWheelStory', t('showConfigurator.riesenradgross.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     shared.metropole,
+    shared.lichtwelle,
     withoutTier(withoutTier(catalogMotif('stern', 'silvester', t, locale), 'ODYSSEY', 'schnee'), 'HORIZON', 'schnee'),
     catalogMotif('diskokugel', 'silvester', t, locale),
     catalogMotif('marienkaefer', 'silvester', t, locale),
@@ -241,6 +245,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     shared.astronaut,
     shared.erde,
     shared.metropole,
+    shared.lichtwelle,
     shared.phoenix,
     shared.weltenuhr,
     shared.sternenkuppel,
@@ -286,6 +291,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     shared.erde,
     showClip('vogelflug', t('showConfigurator.showclip.birds'), t('showConfigurator.showclip.birdsCaption'), 'st-vogelflug', 800),
     shared.metropole,
+    shared.lichtwelle,
     shared.weltenuhr,
     withShowClip(
       withShowClip(catalogMotif('handschlag', 'jubilaeum', t, locale), 'ahk-handschlag-100', { SPARK: 'speed=2.5' }),
@@ -318,6 +324,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     ab(motif('marktplatz', t('showConfigurator.marktplatz.label'), null, v('marketSquare3d', t('showConfigurator.marktplatz.caption3d')), v('marketSquareStory', t('showConfigurator.marktplatz.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     ab(motif('riesenradgross', t('showConfigurator.riesenradgross.label'), null, v('ferrisWheel3d', t('showConfigurator.riesenradgross.caption3d')), v('ferrisWheelStory', t('showConfigurator.riesenradgross.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     shared.metropole,
+    shared.lichtwelle,
     shared.weltenuhr,
     motif('riesenrad', t('showConfigurator.ferrisWheel'), v('wheel2d', t('showConfigurator.aFerrisWheelTurnsItsGondolasHangStill')), v('wheelStory', t('showConfigurator.aFerrisWheelTakesShapeAndTurnsAStarBlooms')), v('wheelStory', t('showConfigurator.aFerrisWheelTakesShapeAndTurnsAStarBlooms'))),
     ab(motif('schallfeld', t('showConfigurator.soundField'), null, v('soundField3d', t('showConfigurator.soundField3dCaption')), v('soundFieldStory', t('showConfigurator.soundFieldStoryCaption')), ['HORIZON', 0]), { HORIZON: 600, ODYSSEY: 600 }),
@@ -438,6 +445,7 @@ function occasionsFor(locale) { const t = createTranslator(locale);
     showClip('walfontaene', t('showConfigurator.showclip.whale'), t('showConfigurator.showclip.whaleCaption'), 'st-wal', 800),
     showClip('vogelflug', t('showConfigurator.showclip.birds'), t('showConfigurator.showclip.birdsCaption'), 'st-vogelflug', 800),
     shared.metropole,
+    shared.lichtwelle,
     shared.weltenuhr,
   ] },
 // 12.12.2026 (Marc: gleiche Dinge gleich benennen): Abfolgen mit genau einem Gegenstück tragen den Namen dieses Anlasses

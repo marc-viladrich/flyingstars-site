@@ -6,9 +6,10 @@ import { zahnraeder } from './catalog-3d/technik.js';
 import { glocke } from './catalog-3d/dinge.js';
 import { gearPhases, GEARS_2D } from './catalog-actions.js';
 import { OCCASIONS, unlockAt } from '../../content/show-configurator.js';
-import { _tagOf } from './gross/eislaeufer.js';
+import { GROSS } from './gross/index.js';
 import { yaw, TAU } from '../show-motion.js';
 
+const { _tagOf } = await GROSS.skaters3d();
 const scene = async (build,n) => (await (await prepareScene({build},n))()).beats;
 const point = (b,j,t) => {const p=b.pts[j], o=[...p.slice(0,3),1]; b.live(p,j,t,o); return o;};
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);

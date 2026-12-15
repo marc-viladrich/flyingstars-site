@@ -283,6 +283,8 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
     const movie = mkCard('puma');
     delete movie.card.dataset.reelTeaser;
     movie.card.dataset.loopManual = '';
+    // Die Videokarte spielt hier die Rolle von Bokkenrijders: die einzige Karte mit data-ref-autoplay.
+    movie.card.dataset.refAutoplay = '';
     const video = movie.card.append(new MockElement('VIDEO'));
     video.dataset.src = '/video.mp4';
     video.plays = 0;
@@ -399,10 +401,9 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
     doc.dispatchEvent(new Event('flyingstars:refs-filtered'));
     assert.equal(b.card.classList.contains('is-teaser-playing'), false);
 
-    // Auch beim Scrollen teilen sich Video und Canvas den aktiven Platz.
+    // Nur die markierte Karte (Bokkenrijders) startet von selbst, auf Touch wie auf Desktop.
     b.item.hidden = false;
     mqReduced.matches = false;
-    touch.matches = true;
     mqReduced.dispatchEvent(new Event('change'));
     const scroll = async () => {
       window.dispatchEvent(new Event('scroll'));
@@ -412,43 +413,94 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
     const position = (entry, top) => {
       entry.card.getBoundingClientRect = () => ({ top, bottom: top+200, height:200 });
     };
+    touch.matches = true;
     position(movie,300);
-    position(a,570);
-    ioCallbacks[0]([movie,a].map(({card}) => ({target:card,isIntersecting:true})));
+    position(a,330);
+    position(b,100);
+    ioCallbacks[0]([movie,a,b].map(({card}) => ({target:card,isIntersecting:true})));
     await scroll();
-    assert.equal(video.plays,1);
+    assert.equal(video.plays,1,'Bokkenrijders startet von selbst');
     assert.ok(movie.card.classList.contains('playing'));
     assert.equal(movie.btn.getAttribute('aria-pressed'),'true');
-    position(movie,40);
-    position(a,305);
-    await scroll();
-    assert.ok(!movie.card.classList.contains('playing'));
-    assert.ok(video.paused);
-    assert.ok(a.card.classList.contains('is-teaser-playing'));
+    assert.ok(!a.card.classList.contains('is-teaser-playing'),'andere Karten starten auf Touch nicht beim Scrollen');
+    assert.ok(!b.card.classList.contains('is-teaser-playing'));
+
+    // Touch: der Knopf startet eine andere Karte, Scrollen übergeht die Absicht nicht
     a.btn.dispatchEvent(new Event('click'));
     await scroll();
-    assert.equal(a.btn.getAttribute('aria-pressed'),'false','explicit pause survives scrolling');
-    ioCallbacks[0]([{target:a.card,isIntersecting:false}]);
+    assert.ok(a.card.classList.contains('is-teaser-playing'));
+    assert.ok(video.paused,'immer nur eine Animation');
+    assert.equal(video.plays,1);
+    // Pause per Knopf gibt den Platz an Bokkenrijders zurück
+    a.btn.dispatchEvent(new Event('click'));
+    await scroll();
+    assert.ok(!a.card.classList.contains('is-teaser-playing'));
+    assert.equal(video.plays,2);
+
+    // Desktop: Hover auf eine andere Karte übernimmt, Verlassen gibt zurück
+    touch.matches = false;
+    b.item.dispatchEvent(mouseEnter());
+    await flush();
+    assert.ok(b.card.classList.contains('is-teaser-playing'));
+    assert.ok(video.paused);
+    b.item.dispatchEvent(mouseLeave());
+    await scroll();
+    assert.equal(video.plays,3,'Autoplay auch auf Desktop');
+    assert.ok(movie.card.classList.contains('playing'));
+
+    // Außerhalb des Bildes angehalten, erst ab halber Sichtbarkeit wieder gestartet
+    ioCallbacks[0]([{target:movie.card,isIntersecting:false}]);
+    assert.ok(video.paused);
+    ioCallbacks[0]([{target:movie.card,isIntersecting:true}]);
+    position(movie,720);
+    await scroll();
+    assert.equal(video.plays,3,'unter der Hälfte sichtbar startet nicht');
+    position(movie,300);
+    await scroll();
+    assert.equal(video.plays,4);
+
+    // Save-Data, reduzierte Bewegung und verborgener Tab halten an und verhindern den Start
     conn.saveData = true;
     conn.dispatchEvent(new Event('change'));
     await scroll();
-    assert.equal(video.plays,1,'no autoplay while saving data');
-    movie.btn.dispatchEvent(new Event('click'));
-    await flush();
-    assert.equal(video.plays,2);
+    assert.ok(video.paused);
+    assert.equal(video.plays,4,'kein Autoplay bei Save-Data');
+    conn.saveData = false;
+    conn.dispatchEvent(new Event('change'));
+    await scroll();
+    assert.equal(video.plays,5);
+    mqReduced.matches = true;
+    mqReduced.dispatchEvent(new Event('change'));
+    await scroll();
+    assert.ok(video.paused);
+    assert.equal(video.plays,5,'kein Autoplay bei reduzierter Bewegung');
+    mqReduced.matches = false;
+    mqReduced.dispatchEvent(new Event('change'));
+    await scroll();
+    assert.equal(video.plays,6);
     doc.hidden = true;
     doc.dispatchEvent(new Event('visibilitychange'));
     assert.ok(video.paused);
     assert.equal(movie.btn.getAttribute('aria-pressed'),'false');
     doc.hidden = false;
-    conn.saveData = false;
-    position(movie,680);
     doc.dispatchEvent(new Event('visibilitychange'));
     await scroll();
-    assert.equal(video.plays,2,'60% visible is not enough to start');
-    position(movie,300);
+    assert.equal(video.plays,7);
+
+    // Ausdrückliche Pause bleibt, auch nach Verlassen und Wiederkehr ins Bild; nur der Knopf startet neu
+    movie.btn.dispatchEvent(new Event('click'));
+    assert.equal(movie.btn.getAttribute('aria-pressed'),'false');
+    ioCallbacks[0]([{target:movie.card,isIntersecting:false}]);
+    ioCallbacks[0]([{target:movie.card,isIntersecting:true}]);
     await scroll();
-    assert.equal(video.plays,3);
+    assert.equal(video.plays,7,'ausdrückliche Pause bleibt');
+    movie.item.dispatchEvent(mouseEnter());
+    movie.item.dispatchEvent(mouseLeave());
+    await scroll();
+    assert.equal(video.plays,7,'Hover hebt die Pause nicht auf');
+    movie.btn.dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(video.plays,8);
     movie.item.hidden = true;
     doc.dispatchEvent(new Event('flyingstars:refs-filtered'));
     assert.ok(video.paused);
@@ -477,6 +529,31 @@ test('Referenzen-Markup: gemeinsamer Player, Vorschau-Schalter als Geschwister a
   assert.doesNotMatch(card, /<!--/);
   assert.match(card, /data-reel-teaser=\{teaser\?\.src\}/);
   assert.match(card, /data-loop-manual=\{reelTeaser && loop \? '' : undefined\}/);
+});
+
+test('Referenzkarten: nur Bokkenrijders startet von selbst, keine Segmentbalken, ein Standbild je Referenz', () => {
+  const card = readFileSync(new URL('src/components/projects/ProjectCard.astro', ROOT), 'utf8');
+  const refs = readFileSync(new URL('src/components/projects/refs.ts', ROOT), 'utf8');
+  const player = readFileSync(new URL('src/scripts/reference-teaser.ts', ROOT), 'utf8');
+  const route = readFileSync(new URL('src/pages/media/referenzen/[slug].svg.ts', ROOT), 'utf8');
+  // Autoplay: genau eine Regel, an das Bokkenrijders-Video gebunden, nur auf der Referenzen-Seite (reelTeaser)
+  assert.match(refs, /autoplaysOnReferences = .*heroVideo === videos\.bokkenrijders/);
+  assert.match(card, /data-ref-autoplay=\{reelTeaser && autoplaysOnReferences\(project\)/);
+  assert.match(player, /dataset\.refAutoplay !== undefined/);
+  assert.doesNotMatch(player, /hover: none|pointer: coarse/, 'kein Touch-Autoplay nach Bildmitte mehr');
+  // Segmentierte Fortschrittsbalken sind aus allen Formations-Vorschauen entfernt (Artikel-Player bleibt)
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? walk(new URL(d.name + '/', dir)) : [new URL(d.name, dir)]);
+  for (const file of walk(new URL('src/', ROOT))) {
+    if (!/\.(astro|css|ts|js|mjs)$/.test(file.pathname) || /\.test\.mjs$/.test(file.pathname)) continue;
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /rf-teaser-bar|rf-teaser-seg|data-teaser-seg/, file.pathname);
+  }
+  // Ein Standbild je Referenz für alle Seiten: kein Galeriebild-Sonderweg nur für /referenzen/
+  assert.doesNotMatch(refs, /galleryShot|referencePhoto/);
+  assert.match(card, /const still = cardStill\(project, teaser, homeStill\)/);
+  assert.doesNotMatch(card, /reelTeaser \? .*cover/);
+  assert.match(refs, /POSTER_STILLS = new Set\(\['boellerciao'\]\)/);
+  assert.ok(TEASER_SLUGS.includes('boellerciao'));
+  assert.match(route, /posterStillOf\(p\)/, 'Lichtbilder für Standbild-Ausnahmen werden auch ohne Vorschau gebaut');
 });
 
 test('Standbilder sind eigenständige, kompakte Lichtbilder aus den Showdaten', async () => {

@@ -6,11 +6,11 @@ import {teaserLabels} from '../../content/reference-teasers.mjs';
 import { localizedCollection } from '../../i18n/content';
 import { forPath } from '../../i18n/server';
 const { t } = forPath(Astro.url.pathname);
-import { localeFromPath } from '../../i18n/routing.mjs';
+import { localeFromPath, sourceId } from '../../i18n/routing.mjs';
 const locale = localeFromPath(Astro.url.pathname);
 // Alle Referenzen mit Filter (Marc, 31.10.2026, Runde 8): Anlass als sichtbare Pills, Jahr und Drohnenzahl als zwei
 // Dropdowns, alles in einer Leiste. Reihenfolge: zuerst die Shows mit Video (groß, zwei Spalten), danach alle anderen
-// chronologisch (drei Spalten). Auf Touch-Geräten startet die Vorschau der Karte in der Mitte.
+// chronologisch (drei Spalten). Nur Bokkenrijders startet von selbst.
 // Videos und Lichtbilder teilen sich Steuerung und Pausentaste.
 // Ohne JS: die volle Liste in derselben Reihenfolge, Filterleiste und Vorschau-Knöpfe bleiben verborgen.
 import { type CollectionEntry } from 'astro:content';
@@ -19,13 +19,16 @@ import Icon from '../Icon.astro';
 import SectionHead from '../SectionHead.astro';
 import ProjectCard from '../projects/ProjectCard.astro';
 import MediaCard from '../MediaCard.astro';
-import { OCCASION_IDS, occasionsOf, DRONE_BANDS, yearOf, bandOf, dronesOf, kickOf, hasVideo, cardTeaser, sortReferences } from '../projects/refs';
+import { OCCASION_IDS, occasionsOf, DRONE_BANDS, yearOf, bandOf, dronesOf, kickOf, hasVideo, cardTeaser, sortReferences, homeReferenceIds } from '../projects/refs';
 type Props = Extract<Section, { type: 'references' }> & { index: number };
 type Project = CollectionEntry<'projects'>;
 const { headline, text, filters, id = 'referenzen', index, kicker } = Astro.props;
 const H = index === 0 ? 'h1' : 'h2';
 const C = index === 0 ? 'h2' : 'h3';
 const projects = sortReferences(await localizedCollection('projects', locale, p => !p.data.draft));
+// Karten, die auch auf der Startseite stehen, zeigen hier dasselbe Standbild (Marc, 15.12.2026).
+const home = (await localizedCollection('pages', locale, (p) => sourceId(p.id) === 'index'))[0];
+const onHome = homeReferenceIds(home?.data.sections ?? []);
 const featured = projects.filter(hasVideo);
 const rest = projects.filter((p) => !hasVideo(p));
 const count = (fn: (p: Project) => unknown, v: unknown) => projects.filter((p) => fn(p) === v).length;
@@ -92,7 +95,7 @@ const formation = (seed: string) => {
         {list.map((p, i) => {
           const ctrl = teaserControl(p);
           return <div class="ref-item" {...data(p)}>
-            {p.data.cover || ctrl || group === 0 ? <ProjectCard project={p} i={i} level={C} year reelTeaser
+            {p.data.cover || ctrl || group === 0 ? <ProjectCard project={p} i={i} level={C} year reelTeaser homeStill={onHome.has(sourceId(p.id))}
               priority={group === 0 && i === 0} sizes={group === 0 ? '(max-width: 45em) 92vw, 46vw' : undefined} /> : (() => {
                 const f = formation(p.id), drones = dronesOf(p), g = `rf-g-${p.id}`;
                 const badge = [yearOf(p), drones && t('projectcard.valueDrones', { v0: drones })].filter(Boolean).join(' · ');

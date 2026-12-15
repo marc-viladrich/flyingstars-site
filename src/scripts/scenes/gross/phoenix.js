@@ -366,7 +366,7 @@ function colorOf(c) {
 }
 
 const built = new Map();
-function buildPhoenix(k) {
+export function buildPhoenix(k) {
   if (built.has(k)) return built.get(k);
   const C = [];
   headCands(C);
@@ -544,27 +544,31 @@ const groupsOf = (M, litPts, rest) => [
 // ---------------------------------------------------------------------------------------------------------------------
 // Schwingenflug als ein durchgehender Beat (phoenix3d und phoenixStory)
 // ---------------------------------------------------------------------------------------------------------------------
-function flightScene(n, caption, liftBase) {
-  const k = Math.min(n, CAP);
-  const M = buildPhoenix(k);
+function flightScene(n, caption, liftBase, M) {
+  const k = M.base.length;
   const pose = makeFlight(M, liftBase);
   const light = makeLight(M);
   const at = (t) => Array.from({ length: k }, (_, j) => [...pose(j, t, [0, 0, 0]), ...M.cols[j]]);
   const litPts = at(0);
   const rest = n > k ? reserve(n - k, litPts) : [];
-  // Einpassung (Runde 7, 13.12.2026, Marc: „Phönix größer … näher an die Ränder, füllt mehr vom Canvas, majestätischer“):
-  // der ganze Flug dicht abgetastet (bisher 11 Zeitpunkte; der rechte Flügel reichte zwischen ihnen bis zu 0,39 weiter
-  // als die Einpassung annahm und konnte auf schmalen Bühnen über den Rand ragen). Weil fitPts damit die ganze
-  // Eigenbewegung enthalten, ist die Reserve der Engine für Eigenbewegung (Faktor 0,9) doppelt; FILL gibt sie dem Motiv
-  // zurück, gemessen an den Grenzen der Bühne: am Handy (390 px, die Breite begrenzt) bleiben 11 px bis zum Rand, am
-  // Desktop (die Höhe begrenzt) etwa 4 % der Bühnenhöhe. Gleiche Drohnen, gleiche Bewegung, nur der Maßstab.
-  const flight = Array.from({ length: Math.round(HOLD_3D / 0.2) + 1 }, (_, i) => Math.min(HOLD_3D, i * 0.2))
-    .flatMap((t) => at(t).map((p) => p.slice(0, 3)))
-    .filter((_, i) => i % 3 === 0);
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const p of flight) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const fitPts = flight.map((p) => [cx + (p[0] - cx) / FILL, cy + (p[1] - cy) / FILL, p[2] / FILL]);
+  // Das Startseiten-Reel vermisst nur seinen kurzen Ausschnitt selbst.
+  // Die vollständige Flugkurve erst beim Einpassen im Konfigurator abtasten.
+  let bounds;
+  function flightBounds() {
+    // Einpassung (Runde 7, 13.12.2026, Marc: „Phönix größer … näher an die Ränder, füllt mehr vom Canvas, majestätischer“):
+    // der ganze Flug dicht abgetastet (bisher 11 Zeitpunkte; der rechte Flügel reichte zwischen ihnen bis zu 0,39 weiter
+    // als die Einpassung annahm und konnte auf schmalen Bühnen über den Rand ragen). Weil fitPts damit die ganze
+    // Eigenbewegung enthalten, ist die Reserve der Engine für Eigenbewegung (Faktor 0,9) doppelt; FILL gibt sie dem Motiv
+    // zurück, gemessen an den Grenzen der Bühne: am Handy (390 px, die Breite begrenzt) bleiben 11 px bis zum Rand, am
+    // Desktop (die Höhe begrenzt) etwa 4 % der Bühnenhöhe. Gleiche Drohnen, gleiche Bewegung, nur der Maßstab.
+    const flight = Array.from({ length: Math.round(HOLD_3D / 0.2) + 1 }, (_, i) => Math.min(HOLD_3D, i * 0.2))
+      .flatMap((t) => at(t).map((p) => p.slice(0, 3)))
+      .filter((_, i) => i % 3 === 0);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of flight) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    return flight.map((p) => [cx + (p[0] - cx) / FILL, cy + (p[1] - cy) / FILL, p[2] / FILL]);
+  }
 
   return {
     beats: [{
@@ -581,21 +585,25 @@ function flightScene(n, caption, liftBase) {
           o[3] = light(j, t);
         },
       }),
-      fitPts,
+      get fitPts() { return bounds ??= flightBounds(); },
       drones: k,
       shimmer: false,
     }],
   };
 }
 
-/** 3D: majestätischer Schwingenflug. */
-function phoenix3d(n, caption) {
-  return flightScene(n, caption || 'Phönix im majestätischen Feuerflug', 0);
+// Die Auswahl aus den Federkonturen kostet beim ersten Aufruf mehrere
+// Frames. Im Reel übernimmt der Geometrie-Worker sie während des Feuerwerks.
+function flight(liftBase) {
+  return (n, caption, _version, compute) => {
+    const k = Math.min(n, CAP);
+    const render = model => flightScene(n, caption || 'Phönix im majestätischen Feuerflug', liftBase, model);
+    if (!compute || built.has(k)) return render(buildPhoenix(k));
+    return compute('phoenixModel', k).then(model => {
+      built.set(k, model);
+      return render(model);
+    });
+  };
 }
 
-/** 3D+: direkt im Schwingenflug, leicht angehoben (früher mit Aufstieg und Entfalten davor). */
-function phoenixStory(n, caption) {
-  return flightScene(n, caption || 'Phönix im majestätischen Feuerflug', 0.04);
-}
-
-export const builders = { phoenix3d, phoenixStory };
+export const builders = { phoenix3d: flight(0), phoenixStory: flight(0.04) };

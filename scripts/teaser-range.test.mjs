@@ -1,6 +1,5 @@
-// 12.12.2026 (Marc): Ohne 2D/3D/3D+-Unterscheidung zeigen die Teaser wieder eine breite Mischung – sowohl typische
-// Einstiegsgrößen (96–300 Drohnen inkl. echter Kundenlogos und 200er-Umbau-Goodies) als auch große Showstopper bis 1.000
-// Drohnen (inkl. echter Bokkenrijders-Clips Totenkopf/Flammen/Teufel). Aufruf: node --test scripts/teaser-range.test.mjs
+// Vorschau auf allen Größen vom kleinen Kundenlogo bis zur Lichtwelle.
+// Aufruf: node --test scripts/teaser-range.test.mjs
 import './show-node-env.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,22 +17,31 @@ for (const [reel, minLowRatio] of [['start', 0.5], ['marke', 0.65], ['hochzeit',
   });
 }
 
-test('Teaser start: enthält FlyingStars 100→200→300, echte Kundenlogos, echte Bokkenrijders-Clips und 1.000er-Skyline', async () => {
+test('Teaser start: FlyingStars 100→200→300, Kundenlogos und Originalshow mit echten Punktbudgets', async () => {
   const items = REELS.start.items;
   assert.deepEqual(items[0].drones, [100, 200, 300]);
   assert.ok(items.some((it) => it.kind === 'showcaseLogo' && it.logoId === 'puma'));
   assert.ok(items.some((it) => it.kind === 'showcaseLogo' && it.logoId === 'fckoeln'));
-  assert.ok(items.some((it) => it.build?.includes('bk-totenkopf')));
-  assert.ok(items.some((it) => it.build?.includes('bk-flammen')));
-  assert.ok(items.some((it) => it.build?.includes('bk-teufel')));
-  assert.ok(items.some((it) => it.drones.includes(1000)));
-  // baut vollständig durch (inkl. 3D-Logo mit 2 Schichten, Showcase-Logos, Bokkenrijders-Clips und 1.000-Drohnen-Metropole)
+  assert.ok(items.some(it => it.highlight === 'bokkenrijders'));
   const built = await buildReel('start');
   assert.ok(built.beats.length >= 16);
   const logo300 = built.beats.find((b) => b.reel?.kind === 'logo' && b.reel?.n === 300);
   assert.equal(logo300?.pts.length, 300);
-  assert.ok(logo300?.live, '300er FlyingStars-Logo schwenkt in 3D');
-  assert.ok(logo300.pts.some((p) => p[2] > 0.05) && logo300.pts.some((p) => p[2] < -0.05), '300er Logo hat zwei Tiefenebenen');
+  assert.ok(logo300?.live && logo300.original, 'FlyingStars-Logo aus der Originalshow');
+  const { poseAt } = await import('../src/scripts/scenes/umbau.js');
+  const { prepareScene } = await import('../src/scripts/scenes/index.js');
+  const { DRONES_STEP } = await import('../src/content/price-model.mjs');
+  const { LIT_MAX } = await import('../src/scripts/scenes/catalog-3d/load.js');
+  const gt = built.beats.find(b => b.reel.motif === 'sportwagen');
+  assert.ok(gt.reel.n > LIT_MAX && gt.reel.n - DRONES_STEP <= LIT_MAX);
+  const configurator = await (await prepareScene({ build: 'tachoCarStory' }, gt.reel.n))();
+  const car = configurator.beats.at(-1);
+  assert.deepEqual(poseAt(gt, 2), poseAt(car, 2));
+  for (const n of [1000, 1200, 800]) {
+    const b = built.beats.find(b => b.reel.n === n);
+    assert.equal(b?.pts.length, n);
+    assert.equal(poseAt(b, b.hold / 2).filter(p => p[3] > 0.05).length, n);
+  }
 });
 
 test('Teaser: das Standbild bei reduzierter Bewegung liegt im Ablauf, die Startseite steht auf den Bokkenrijders', () => {
@@ -99,7 +107,10 @@ test('Teaser start: FlyingStars-Logo → PUMA als geordneter Umbau statt lebendi
   assert.ok(rho > 0.8, `links bleibt links (Spearman ${rho.toFixed(2)})`);
   // die überzähligen Drohnen verlöschen an ihrem Platz, über den Durchgang gestaffelt (nicht alle zugleich)
   const fades = stop.map((o, j) => j).filter((j) => stop[j][3] <= 0.05 && start[j][3] > 0.05);
-  assert.equal(fades.length, logo.pts.length - puma.pts.length);
+  // Bereits dunkle LEDs der Originalshow gehören nicht zu den ausblendenden Punkten.
+  const sourceLit = end.filter(o => o[3] > 0.05).length;
+  assert.ok(sourceLit > puma.pts.length);
+  assert.equal(fades.length, sourceLit - puma.pts.length);
   const half = poseAt(morph, morph.hold * 0.45), dark = fades.filter((j) => half[j][3] < 0.05).length;
   assert.ok(dark > fades.length * 0.1 && dark < fades.length * 0.9, `Mitte des Umbaus: ${dark} von ${fades.length} schon aus`);
 });

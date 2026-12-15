@@ -78,7 +78,59 @@ Die Himmelszeile (Eingabefeld nach `#kundinnen`, Besucher tippen ein Wort, der S
   Variante 1,3, weil das Gesicht im Original dunkelviolett ist.
 - Wächter: `scripts/himmel-folge-drohnen.test.mjs` (Gesicht und Laufschrift an ihren Zeiten, frontale Ebene und 300 Spuren).
 
-## Show-Folge bei `#warum-drohnen` (Runde 3, 17.11.2026; Runden 4 und 5, 18.11.2026)
+## Highlight-Reel bei `#warum-drohnen` (15.12.2026)
+
+Die 300 Lichter des Seitenschwarms steigen in sieben Goldspuren auf. Sobald die Daten bereitstehen,
+erlöschen die Spuren und das Feuerwerk mit Goldregen beginnt. Auch bei langsamer Verbindung fliegt der Schwarm
+nur einmal an. Auf das Feuerwerk folgen das FlyingStars-Logo und der Phönix. Dessen Geometrie berechnet der
+gemeinsame Worker vorab.
+`src/scripts/himmel/home-reel.js` enthält die Schnittfolge mit 30 Motiven für insgesamt 69,05 Sekunden.
+Das Rentier durchläuft genau eine Sprungperiode von 3,2 Sekunden auf der Szenenuhr.
+Die LED-Wand erhält nach dem Countdown 2,74 Sekunden für das lila Gesicht und seinen Blickwechsel.
+Jeder Ausschnitt bestimmt Akt, Anfang und Ende auf der ursprünglichen Szenenuhr und die Dauer auf der Startseite.
+Bei Umbauten wie Maske → Schädel und Torte → 50 folgen mehrere Akte innerhalb desselben Ausschnitts aufeinander.
+Die Kamera bleibt für den ganzen Ausschnitt gleich. Für den Bildrahmen zählen nur leuchtende Punkte.
+Beim Oktopus bleiben Kopf und Arme im Bild. Die Tinte darf den unteren Rand überqueren.
+
+Reel und Konfigurator-Teaser gleichen die Helligkeit je Lichtpunkt über `previewLight` in `show-field.js` an.
+Originalspuren behalten beim Schnitt ihre Kennzeichnung, damit die Vorschau ihre gedimmten Farben stärker
+aufhellen kann. Ausgeschaltete LEDs und voll leuchtendes Weiß bleiben unverändert.
+Der untere Teaser spielt bei 4,4-fachem Tempo. FlyingStars und der Umbau der Bokkenrijders-Maske
+verwenden dieselben Ausschnitte wie das Highlight-Reel. Nur die Lichtblende entfällt, damit zwischen den
+Formationen die Drohnen fliegen können. Die Logos bilden einen Block. Das FlyingStars-Zeichen mit 100 Drohnen steht
+0,9 Sekunden, der Schriftzug mit 200 eine Sekunde. Das räumliche Logo mit 300 Drohnen geht direkt
+in den Umbau zum Puma über. Dabei läuft die Originalspur weiter. Jeder Punkt nimmt Bewegung, Farbe und
+Belichtung mit, bis er sich löst oder ausblendet. Der Puma springt aus der Endpose des Umbaus und hält seine Markenpose
+eine halbe Sekunde. Das BMW-Logo steht 0,9 Sekunden.
+
+Bei Deutschland beginnen 87 warmweiße Punkte schon im letzten Teil des Anflugs, die Grenze im Uhrzeigersinn zu zeichnen. Erst nach dem Schließen
+der Kontur füllt sich die Fläche von Nordwest nach Südost mit Schwarz-Rot-Gold. Das Lichtbudget von
+230 Punkten umfasst Rand und Fläche. Der Teaser spielt die ersten 6,9 Sekunden in rund 1,57 Sekunden.
+Bei reduzierter Bewegung steht das vollständige Motiv in Farbe.
+
+Auf den Sportwagen mit 200 Drohnen folgt der GT auf der ersten Reglerstufe über dem Limit des kleinen Wagens
+(480, also 490 am Regler). Der Greifarm führt den Griff und das Einsetzen vollständig aus.
+Nach der Maske kommen zwei Flügelschläge des Phönix mit 800 Drohnen, der winkende
+Weihnachtsmann mit 1.000 und zum Schluss die Lichtwelle mit 1.200 Drohnen. Im Konfigurator sind der Weihnachtsmann
+(ab 1.000, bei Silvester) und die Lichtwelle (ab 1.200, überall mit Hafenstadt) einzeln wählbar.
+Die Lichtwelle hebt alle zwölf Bahnen nacheinander an. Der weißgoldene Scheitel zieht einmal von links nach rechts.
+Im Teaser läuft die Welle bei gleicher Schnittlänge mit halbem Tempo bis zur Mitte.
+Beim Neustart bewegt sie sich während der Überblendung weiter. 100 gleichmäßig verteilte Punkte
+bilden das erste FlyingStars-Logo, die übrigen erlöschen von links nach rechts.
+Im Konfigurator sitzt ab 1.000 Drohnen der Weihnachtsmann auf dem Schlitten. Das Gespann behält seine
+700 Lichtpunkte, der Fahrer bekommt 300 weitere. Er dreht Kopf und Schultern leicht versetzt, die Hand bleibt am Geschirr. Das obere Highlight-Reel zeigt den Sprung ohne Fahrer. Die Hafenstadt bleibt bei höchstens 580 leuchtenden Punkten.
+
+Die Prüfungen in `src/scripts/show-teaser-motion.test.mjs` und `scripts/teaser-range.test.mjs` vergleichen
+die Posen, die Anzahl leuchtender Punkte und die Übergänge. Die Startfolge und den Geometrie-Worker
+prüft `src/scripts/himmel/home-reel.test.mjs`.
+
+Zwischen den Motiven läuft das Licht diagonal aus und wieder ein. Die Geometrie wechselt im Dunkeln.
+`folge.js` bereitet zunächst ein Motiv vor, während der Wiedergabe bis zu zwei. Fehlt das nächste Motiv kurz vor
+dem Ausblenden, verschiebt sich der Schnitt. Das Reel hat Platz für bis zu 800 Drohnen. Beim Verlassen übernimmt
+der Seitenschwarm wieder 300. Im Formular bleibt die Grenze bei 400. Indoor und Nachhaltigkeit behalten ihre
+Flugübergänge. `scripts/himmel-folge-drohnen.test.mjs` prüft die getrennten Grenzen und die einzelnen Ausschnitte.
+
+### Frühere Show-Folge bei `#warum-drohnen` (Runde 3, 17.11.2026; Runden 4 und 5, 18.11.2026)
 
 Marc, 15.11.: „quasi never-ending loop … Spark-Horizon-Odyssey-Transformationen und -Eskalationen“. 17.11.: „Die Motive müssen
 viel schneller a) sich bewegen und b) rotieren … Das Feuerwerk-Finale kann gerne am Anfang kommen. Aber dann relativ schnell

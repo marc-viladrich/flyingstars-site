@@ -1,6 +1,8 @@
 // Steuerung der kuratierten Hero-Highlight-Teaser auf der Referenzen-Seite.
 // Verträge:
-// - Auf Touch-Geräten startet die mittlere sichtbare Karte nach kurzer Verweildauer.
+// - Nur Karten mit data-ref-autoplay (Bokkenrijders, Marc 15.12.2026) starten von selbst, sobald sie zur Hälfte im
+//   Bild sind, auf Desktop wie auf Touch. Alle anderen spielen nur auf Absicht: Maus-Hover, Tastaturfokus oder Knopf.
+// - Eine ausdrücklich angehaltene Autoplay-Karte bleibt angehalten, bis jemand sie wieder startet.
 // - Immer höchstens eine laufende Animation auf der gesamten Seite (inkl. Koordination mit Video-Karten).
 // - Hover (mit kurzer Absichtsverzögerung), Tastaturfokus (:focus-visible + Escape) und Touch-/Klick-Knopf.
 // - Respektiert prefers-reduced-motion, html.motion-paused, Save-Data, Tab-Sichtbarkeit und Filter.
@@ -10,7 +12,10 @@ import { getMotionPolicy, subscribeMotionPolicy, type MotionPolicy } from './mot
 export const HOVER_INTENT_MS = 90;
 export const REF_MEDIA_EVENT = 'flyingstars:ref-media-active';
 
-export type TeaserMode = 'hover' | 'focus' | 'manual' | 'scroll';
+export type TeaserMode = 'hover' | 'focus' | 'manual' | 'auto';
+/** Anteil der Bühne, der sichtbar sein muss, damit eine Autoplay-Karte startet bzw. weiterläuft. */
+export const AUTOPLAY_START_RATIO = 0.5;
+export const AUTOPLAY_KEEP_RATIO = 0.25;
 
 export function teaserAutoAllowed(policy: MotionPolicy): boolean {
   return policy.pageVisible && !policy.globalPaused && !policy.reduced && !policy.saveData;
@@ -42,7 +47,7 @@ interface CardEntry {
   canvas: HTMLCanvasElement | null;
   video: HTMLVideoElement | null;
   button: HTMLButtonElement | null;
-  segments: HTMLElement[];
+  ambient: boolean;
   src: string;
   hovered: boolean;
   suppressedWhileHovered: boolean;
@@ -67,7 +72,6 @@ export function initReferenceTeasers(
     if (!src || (!canvas && !video)) continue;
     const item = (card.closest('.ref-item') as HTMLElement | null) ?? card;
     const button = item.querySelector<HTMLButtonElement>('[data-teaser-toggle]');
-    const segments = [...card.querySelectorAll<HTMLElement>('[data-teaser-seg]')];
     entries.push({
       item,
       card,
@@ -75,7 +79,7 @@ export function initReferenceTeasers(
       canvas,
       video,
       button,
-      segments,
+      ambient: card.dataset.refAutoplay !== undefined,
       src,
       hovered: false,
       suppressedWhileHovered: false,
@@ -150,7 +154,8 @@ export function initReferenceTeasers(
     entry.card.classList.add('is-teaser-loading');
     entry.item.classList.add('is-teaser-active');
     syncButton(entry, true);
-    paused.delete(entry);
+    // Nur der Knopf hebt eine ausdrückliche Pause auf; Hover/Fokus spielen, ohne das Autoplay wieder freizugeben.
+    if (mode === 'manual') paused.delete(entry);
 
     document.dispatchEvent(new CustomEvent(REF_MEDIA_EVENT, { detail: { owner: entry.card } }));
 
@@ -191,7 +196,7 @@ export function initReferenceTeasers(
         stopPlayback = mod.startTeaserPlayback({
           canvas,
           teaser,
-          segments: entry.segments,
+          segments: [],
           onFirstFrame: () => {
             if (req !== generation || active !== entry) return;
             entry.card.classList.remove('is-teaser-loading');
@@ -206,52 +211,36 @@ export function initReferenceTeasers(
       });
   };
 
-  // Nur sichtbare Bilder vermessen. Bei zwei vollständig sichtbaren Karten
-  // entscheidet die Nähe zur Viewportmitte mit etwas Spielraum beim Scrollen.
-  const touch = matchMedia('(hover: none), (pointer: coarse)');
+  // Autoplay nur für markierte Karten (data-ref-autoplay). Die Sichtbarkeit misst der IntersectionObserver,
+  // Scrollen und Größenänderung prüfen nach. Kein Autoplay, solange eine andere Karte auf Absicht läuft.
   const visible = new Set<CardEntry>();
   const stages = new Map(entries.map(e => [e.stage, e]));
   const paused = new Set<CardEntry>();
-  let queued: CardEntry | null = null;
-  let timer: ReturnType<typeof setTimeout> | null = null;
+  const ambient = entries.filter(e => e.ambient);
   let frame = 0;
-  const cancelStart = () => {
-    if (timer !== null) clearTimeout(timer);
-    timer = null;
-    queued = null;
+  const shownRatio = (entry: CardEntry) => {
+    const rect = entry.stage.getBoundingClientRect();
+    if (!rect.height) return 0;
+    return (Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0)) / rect.height;
   };
   const pick = () => {
-    if (!touch.matches || !teaserAutoAllowed(policy) || (active && activeMode !== 'scroll')) return null;
-    const center = window.innerHeight / 2;
-    let best = null, distance = Infinity;
-    for (const entry of visible) {
-      if (entry.item.hidden) continue;
-      const rect = entry.stage.getBoundingClientRect();
-      const shown = Math.min(rect.bottom,window.innerHeight) - Math.max(rect.top,0);
-      if (!rect.height || shown < rect.height*(active === entry ? .55 : .75)) continue;
-      const delta = Math.abs((rect.top+rect.bottom)/2-center) - (active === entry ? 24 : 0);
-      if (delta < distance) { best = entry; distance = delta; }
+    if (!teaserAutoAllowed(policy) || (active && activeMode !== 'auto')) return null;
+    for (const entry of ambient) {
+      if (entry.item.hidden || paused.has(entry) || !visible.has(entry)) continue;
+      if (shownRatio(entry) >= (active === entry ? AUTOPLAY_KEEP_RATIO : AUTOPLAY_START_RATIO)) return entry;
     }
-    return best && paused.has(best) ? null : best;
+    return null;
   };
   const selectVisible = () => {
     frame = 0;
     const next = pick();
-    if (active && activeMode === 'scroll' && active !== next) stopActive();
-    if (next === queued) return;
-    cancelStart();
-    if (!next || next === active) return;
-    queued = next;
-    // Beim schnellen Durchwischen keine Downloads für übersprungene Karten.
-    timer = setTimeout(() => {
-      timer = null;
-      queued = null;
-      if (pick() === next) startEntry(next, 'scroll');
-    }, hoverDelayMs);
+    if (active && activeMode === 'auto' && active !== next) stopActive();
+    if (next && next !== active) startEntry(next, 'auto');
   };
   const schedule = () => {
-    if (!frame && (touch.matches || activeMode === 'scroll') && typeof requestAnimationFrame === 'function')
-      frame = requestAnimationFrame(selectVisible);
+    if (!ambient.length || frame) return;
+    if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(selectVisible);
+    else selectVisible();
   };
   const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(hits => {
     for (const hit of hits) {
@@ -260,22 +249,20 @@ export function initReferenceTeasers(
       if (hit.isIntersecting) visible.add(entry);
       else {
         visible.delete(entry);
-        paused.delete(entry);
         if (active === entry) stopActive();
       }
     }
     schedule();
-  }, { threshold: [0, .55, .75, 1] });
+  }, { threshold: [0, AUTOPLAY_KEEP_RATIO, AUTOPLAY_START_RATIO, .75, 1] });
   stages.forEach((_, stage) => observer?.observe(stage));
-  touch.addEventListener('change', schedule);
-  window.addEventListener('scroll', schedule, {passive:true});
-  window.addEventListener('resize', schedule);
+  if (ambient.length) {
+    window.addEventListener('scroll', schedule, {passive:true});
+    window.addEventListener('resize', schedule);
+  }
   cleanups.push(() => {
     observer?.disconnect();
-    touch.removeEventListener('change', schedule);
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', schedule);
-    cancelStart();
     if (frame) cancelAnimationFrame(frame);
   });
 
@@ -312,7 +299,7 @@ export function initReferenceTeasers(
       entry.hovered = false;
       entry.suppressedWhileHovered = false;
       clearHoverTimer(entry);
-      if (active === entry && activeMode === 'hover') stopActive();
+      if (active === entry && activeMode === 'hover') { stopActive(); schedule(); }
     };
 
     const onFocusIn = (event: FocusEvent) => {
@@ -326,7 +313,7 @@ export function initReferenceTeasers(
     const onFocusOut = (event: FocusEvent) => {
       const next = event.relatedTarget as Node | null;
       if (next && entry.item.contains(next)) return;
-      if (active === entry && activeMode === 'focus') stopActive();
+      if (active === entry && activeMode === 'focus') { stopActive(); schedule(); }
     };
 
     const onToggleClick = (event: MouseEvent) => {
@@ -337,6 +324,7 @@ export function initReferenceTeasers(
         paused.add(entry);
         if (entry.hovered) entry.suppressedWhileHovered = true;
         stopActive();
+        schedule();
       } else {
         entry.suppressedWhileHovered = false;
         startEntry(entry, 'manual');
@@ -363,6 +351,7 @@ export function initReferenceTeasers(
       paused.add(active);
       if (active.hovered) active.suppressedWhileHovered = true;
       stopActive();
+      schedule();
     }
   };
   document.addEventListener('keydown', onKeyDown);

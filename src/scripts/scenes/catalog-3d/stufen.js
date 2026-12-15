@@ -153,7 +153,7 @@ export const STUFE_EIGEN = {
   spiralbaum: ['3D', 'mehrschichtiger Spiral-Weihnachtsbaum mit Lichtbändern und 3D-Stern, ab 400'],
   sternenkuppel: ['3D', 'dreifache goldene Armillarsphäre um einen 3D-Stern, ab 400'],
   kompassgross: ['3D', 'kardanisch aufgehängter 3D-Kompass mit achtzackiger Windrose, ab 500'],
-  deutschlandfahne: ['3D', 'Deutschland als lockere Lichtpunktfläche in Schwarz-Rot-Gold, weht wie eine Fahne, ab 400'],
+  deutschlandfahne: ['3D', 'Deutschlands Umriss und anschließender Lichtlauf in Schwarz-Rot-Gold, ab 300'],
   eufahne: ['3D', 'Europafahne: zwölf goldene Punkt-Sterne im Kreis auf schwach blauem Feld, ab 500'],
   weinglas: ['3D', '3D-Weinglas mit schwappender Welle und Tropfenkrone, ab 500'],
   rentiersprung: ['3D', 'Rentier mit Geschirr und Weihnachtsschlitten, ab 600'],

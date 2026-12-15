@@ -144,3 +144,32 @@ test('the field skips an automatic flight between matching authored chapter pose
   assert.equal(canvas.dataset.beat, '1');
   assert.equal(canvas.dataset.flight, '0.00');
 });
+
+test('Vorschau hebt dunkle Farben und Halbtöne an, Schwarz und Weiß bleiben erhalten', t => {
+  const { field } = fixture(t, { balanceLights: true });
+  const blue = [30, 60, 255];
+  const levels = [0, 0.025, 0.3, 0.4, 0.6, 1, 1];
+  const pts = points(levels.length).map((p, i) => [...p.slice(0, 3), ...(i === 6 ? [255, 255, 255] : blue)]);
+  field.show({ beats: [{ pts, live(_p, j, _t, out) { out[3] = levels[j]; } }] }, pts.length, 1, { instant: true });
+  const light = field.drones(pts.length).map(p => p[2]);
+  assert.equal(light[0], 0);
+  assert.ok(Math.abs(light[1] - levels[1]) < 1e-6);
+  assert.ok(light[2] > 0.45 && light[2] < light[3] && light[3] < light[4]);
+  assert.ok(light[5] > 1.15 && light[5] < 1.5);
+  assert.equal(light[6], 1);
+});
+
+test('Originalspuren bekommen in den Vorschauen mehr Licht, dunkle LED-Pixel bleiben aus', t => {
+  const { field } = fixture(t, { balanceLights: true });
+  const pts = points(3).map((p, i) => [...p.slice(0, 3), ...(i === 2 ? [255, 255, 255] : [100, 0, 255])]);
+  const sample = original => {
+    const live = (_p, j, _t, out) => { out[3] = [0, 0.38, 1][j]; };
+    field.show({ beats: [{ pts, original, live }] }, pts.length, 1, { instant: true });
+    return field.drones(pts.length).map(p => p[2]);
+  };
+  const generated = sample(false);
+  const clip = sample(true);
+  assert.equal(clip[0], 0);
+  assert.ok(clip[1] > 1.2 && clip[1] > generated[1]);
+  assert.equal(clip[2], 1);
+});

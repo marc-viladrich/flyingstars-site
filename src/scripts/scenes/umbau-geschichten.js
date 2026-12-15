@@ -18,7 +18,12 @@ const alive = async (key, n, caption) => ({ ...(await catalogScene(key, 'ODYSSEY
 /** Jubiläumszahl, wenn die Fassung keine nennt. */
 export const CAKE_NUMBER = '50';
 
+// Der Teaser kommt schon aus dem kleinen Sportwagen. Für den nächsten
+// Detailgrad braucht er nur den GT, ohne einen zweiten Tacho-Umbau.
+const gt = n => import('./catalog-3d/coupe.js').then(({ grandTourer }) => grandTourer(n, message('umbau.carDrives')));
+
 export const builders = {
+  async grandTourer(n) { return { beats: [await gt(n)] }; },
   async cakeNumberStory(n, caption, version) {
     const value = version?.value ?? CAKE_NUMBER;
     const [cake, { builders: wahrzeichen }] = await Promise.all([
@@ -36,7 +41,7 @@ export const builders = {
     const [tacho, car] = await Promise.all([
       alive('drehzahl', n, message('umbau.needleRevs')),
       n > LIT_MAX
-        ? import('./catalog-3d/coupe.js').then(({ grandTourer }) => grandTourer(n, message('umbau.carDrives')))
+        ? gt(n)
         : alive('sportwagen', n, message('umbau.carDrives')),
     ]);
     return { beats: chain([tacho], [car], { frame: 'tacho', hold: 3.25, caption: message('umbau.tachoBecomesCar'), spread: 2.8, fly: 2.3 }) };

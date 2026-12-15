@@ -1,95 +1,22 @@
-// Show-Folge bei #warum-drohnen (docs/himmel.md → „Feuerwerk? War gestern“). Marc, 15.11.2026: „deutlich nicere Animationen
-// und viiiiel mehr Auswahl … quasi never-ending loop“. Runde 3 (Marc, 17.11.2026): „Die Motive müssen viel schneller a) sich
-// bewegen und b) rotieren … Das Feuerwerk-Finale kann gerne am Anfang kommen. Aber dann relativ schnell eskalieren in diese
-// großen, beeindruckenden Sachen.“ Runde 4 (Marc, 18.11.2026): keine ganze Umdrehung mehr („nimmt dem ganzen voll die
-// Dynamik weg, dauert zu lange“), höchstens ein kurzes Anschwenken; das Riesenrad dreht sich um seine Achse wie im
-// Konfigurator; Wechsel „können auch etwas schneller sein“; Jubiläum = Wappen „125“ statt Medaille „25“. Dazu eine kleine
-// Indoor-Reihe für die Indoor-Seite (variant: "indoor"), dieselbe Technik mit 50 Drohnen.
-//
-// Der Himmel-Schwarm fliegt als Feuerwerksblüte ein (der Knall von gestern) und übergibt seine 300 Drohnen an diese Bühne.
-// Sie spielt mit der Engine des Konfigurators (show-field.js, show-scenes.js, scenes/): dieselben Motive und Geschichten,
-// Übergänge (lebendige Wolke, Flug mit Objektpermanenz) und Paketfarben. Neu sind hier nur Auswahl, Tempo und Schwenk.
-//
-// Dramaturgie: beim ersten Besuch Blüte → unser Feuerwerk (Finale aus dem Konfigurator, kurz) → die Maske der Bokkenrijders
-// → das Logo flach, dann als Körper. Danach Stück für Stück aus PIECES, endlos:
-//   raum   ein räumliches Bild, das in seiner Standzeit ein Stück anschwenkt (±20°, eine Richtung, langsam an und aus)
-//   esc    erst flach (SPARK, ~100 Drohnen, kurz), dann verwandeln sich dieselben Drohnen in den Körper (HORIZON), der
-//          anschwenkt; die hinzukommenden steigen dunkel von unten auf und leuchten erst an ihrem Platz
-//   story  eine Geschichte in Akten aus dem Konfigurator (ODYSSEY, 300), gerafft
-// Gemischt wird mit Regeln: jedes Stück einmal, bevor eines wiederkommt; nie zweimal dieselbe Art hintereinander, und keine
-// ähnliche Form (rund, hoch, Tier …) wie in den beiden Stücken davor. Keine Beschriftung, keine Zahlen außer im Motiv selbst.
-//
-// Leistung (Messung 17.11.: zwei Long Tasks, zusammen 568 ms bei 4× Drosselung, weil ganze Runden am Stück gebaut wurden):
-// Zum Einstieg wird nur das erste Bild gebaut; jedes weitere Bild entsteht in einem eigenen Task (requestIdleCallback,
-// Safari: setTimeout), und vorgebaut wird nur ein Stück Vorrat, solange die Bühne nicht spielt zwei, wenn sie spielt.
+// #warum-drohnen: animierte Ausschnitte aus dem Konfigurator und den Shows.
+// Der Seitenschwarm startet das Feuerwerk mit 300 aufsteigenden Funken.
+// Indoor, Nachhaltigkeit und das Formular behalten ihre eigenen Flugübergänge.
+import { HOME_REEL, buildShot } from "./home-reel.js";
 import { LED_CLIP, LED_DURATION } from "./led-display.js";
 import { createField } from "../show-field.js";
 import { steadyClock, yaw } from "../show-motion.js";
 import { rankOf } from "../show-tempo.js";
-import { share } from "../show-shapes.js";
+
 
 /** Tempo der Show-Uhr bei der Blüte (wie bisher). */
 const RATE = 1.25;
 /** Tempo der Show-Uhr in jedem Übergang (Wolke, Flug). Runde 4: 4,2 statt 2,4, und kein Wechsel länger als 0,6 s (ein
  *  weiter Weg läuft entsprechend schneller): Wechsel in etwa 0,5–0,6 s statt 0,6–1,2 s. */
 const FLIGHT = 4.2, FLIGHT_MAX = 0.6;
-/** Räumliche Bilder: Eigenbewegung 1,6-mal so schnell wie im Konfigurator, Standzeit 1,5 s (Show-Uhr 2,4 s, dazu
- *  Anlauf und Bremsen), darin ein Schwenk von −20° nach +20° um die Hochachse, in einer Richtung (keine Finte). */
-const SWING_RATE = 1.6, SWING_HOLD = 1.5, SWING = 0.35;
-/** Das flache Bild vor der Verwandlung steht nur kurz. */
-const LEAD_HOLD = 1.0;
 /** Geschichten: je Akt etwa 1,3 s Standzeit, mindestens 2-fach. */
 const STORY_RATE = 2, STORY_BEAT = 1.3;
-/** Riesenrad (Marc: „kann sich gerne drehen wie im Konfigurator“): dieselbe Drehung um die Nabe (wheel3d, festival.js),
- *  2,6-mal so schnell, steht dafür 3,4 s; kein Schwenk. */
-const WHEEL = { rate: 2.6, hold: 3.4, swing: 0 };
 export const N = 300;
-
-/** Schritt: build = Bauname aus show-scenes.js/scenes/, pkg = Paket (Farbe), n = Drohnen, swing = Schwenk (rad) in der
- *  Standzeit, lead = flaches Bild vor der Verwandlung, from = erster Akt einer Geschichte, story = Standzeit gesamt (s),
- *  rate/hold = eigenes Tempo und eigene Standzeit (s) des letzten Bildes, to = Akt, vor dem eine Geschichte endet,
- *  whole = die ganze Geschichte statt der im Konfigurator geteilten (Feuerwerk mit Goldregen). */
-const S = (build, n = 100) => ({ build, pkg: "SPARK", n, lead: true });
-const H = (build, n = 200, extra = {}) => ({ build, pkg: "HORIZON", n, swing: SWING, ...extra });
 const O = (build, extra = {}) => ({ build, pkg: "ODYSSEY", n: N, ...extra });
-/** Das Repertoire (Marcs Wunschliste vom 17.11.2026). kind: Art des Stücks; tags: Formfamilie gegen Ähnliches. */
-const PIECES = {
-  maske: { kind: "raum", tags: ["gesicht"], steps: [O("devilStory", { swing: SWING })] }, // Teufel aus der Bokkenrijders-Show, echte 3D-Formation
-  logo: { kind: "esc", tags: ["zeichen"], steps: [S("logo"), H("logo3d")] }, // FlyingStars-Zeichen: flach, dann zwei Ebenen in der Tiefe
-  qr: { kind: "story", tags: ["zeichen", "eckig"], steps: [O("qrStory", { story: 3.0 })] }, // Nachricht kommt an → QR-Code „Scan me“; Runde 5: gestrafft (Marc: „ein bisschen langsam“)
-  wappen: { kind: "esc", tags: ["zeichen", "eckig"], steps: [S("shield"), H("shield3d", N)] }, // Jubiläum: Wappen mit Stern → Wappen mit „125“ und wehender Fahne
-  // Berliner Fernsehturm mit Warnlicht; Runde 5 (Marc: „diese Funkwellen vom Turm“): dann sendet er, die Wellenbögen aus
-  // towerStory (Akt 1 und 2, ohne das Brandenburger Tor) laufen nacheinander nach außen
-  turm: { kind: "esc", tags: ["hoch"], steps: [S("tower"), H("towerStory", N, { to: 2, swing: 0, rate: 1.6, hold: 2.8 })] },
-  kolibri: { kind: "story", tags: ["tier"], steps: [O("hummingbirdStory")] }, // Runde 5: fliegt zur Blüte, trinkt, steigt auf, die Knospen blühen
-  riesenrad: { kind: "esc", tags: ["rund"], steps: [S("wheel2d", 150), H("wheel3d", N, WHEEL)] }, // dreht sich um die Nabe, Gondeln hängen
-  delfine: { kind: "story", tags: ["tier", "wasser"], steps: [O("dolphinStory", { from: 1 })] }, // Sprung, Ringe, zwei Delfine, Herz
-  buch: { kind: "story", tags: ["eckig"], steps: [O("bookStory")] }, // ODYSSEY: das Buch öffnet sich, eine Feder schreibt
-  musik: { kind: "story", tags: ["musik"], steps: [O("harpStory")] }, // Harfe, Saiten klingen, die Noten fliegen
-  taenzerin: { kind: "story", tags: ["gesicht", "musik"], steps: [O("dancerStory")] }, // Tänzerin dreht sich, der Rock wird zur Blüte
-  kugel: { kind: "raum", tags: ["rund"], steps: [{ build: "sphere3d", pkg: "HORIZON", n: N, swing: 0 }] }, // Kugel aus Breiten- und Längenkreisen, dreht sich selbst
-  // Schneeflocke → Runde 6: dieselbe Flocke wird räumlich (scenes/schnee.js, drei Ebenen falten sich auf) → Lichterbaum.
-  // Runde 11 (Marc 21.11.2026: „Schneeflocke in 2D zu 3D zu Weihnachtsbaum zu 3D-Stern forming out of it auf jeden Fall auf
-  // die Startseite … ein best of der beeindruckendsten Motive und Storylines“): die ganze Geschichte aus dem Konfigurator
-  // bis zum großen 3D-Stern; story 12 s statt der üblichen Raffung, damit das Sternwachsen Zeit hat (Rate 2 wie der 2×-Knopf)
-  baum: { kind: "story", tags: ["hoch"], steps: [O("snowTreeStarStory", { story: 12 })] },
-  // Runde 11 (Marc: „die Krake sollte da definitiv auch mit rein“): die 3D+-Geschichte ab 400 Drohnen (scenes/gross/
-  // tintenfisch.js, erst beim Bauen nachgeladen); die 100 zusätzlichen Drohnen steigen dunkel von unten auf (joinLate)
-  krake: { kind: "story", tags: ["tier", "wasser"], steps: [O("octopusStory", { n: 400, story: 10 })] },
-  // Runde 11 (Marc 21.11.2026: „auf der Startseite nicht übertreiben und maximal 400 Drohnen“): aus den neuen Motiven alles,
-  // was mit höchstens 400 Drohnen geht. Countdown 3 → 0 mit Feuerwerk (gross/countdown.js, 3D+ ab 300) und der aztekische
-  // Drachenkopf (catalog-3d/drache.js, 3D+ ab 300). Wächter: scripts/himmel-folge-drohnen.test.mjs
-  countdown: { kind: "story", tags: ["zeichen", "feuer"], steps: [O("countdownStory", { n: 400, story: 10 })] },
-  drache: { kind: "story", tags: ["tier", "gesicht"], steps: [O("dragonHead", { story: 8 })] },
-  // Feuerwerk aus Drohnen: Leuchtspur, Sterne blühen, Finale; Runde 5 (Marc: „da fehlt dieser Feuerregen“): die ganze
-  // Geschichte bis zum Goldregen (whole), der Regen steht 3 s und läuft langsamer, damit man ihn fallen sieht
-  feuerwerk: { kind: "story", tags: ["feuer"], steps: [O("fireworkStory", { whole: true, rate: 1.5, hold: 3.0 })] },
-};
-/** Erster Besuch: unser Feuerwerk (Finale), dann sofort groß. Danach die Wunschliste in dieser Reihenfolge, später gemischt.
- *  Runde 6 (Marc): der QR-Code direkt nach dem Logo (typischer Einsatz: Logo, dann „Scan me“). */
-const OPENING = { kind: "story", tags: ["feuer"], steps: [O("fireworkFinale", { story: 2.0, rate: 1.5, hold: 2.6 })] }; // Finale, dann Goldregen
-const FIRST = ["maske", "logo", "qr", "kugel", "delfine", "turm", "baum", "wappen", "krake", "countdown", "musik", "drache", "kolibri", "buch", "taenzerin", "riesenrad", "feuerwerk"];
-
 /** Indoor-Reihe (scenes/indoor.js): bis 50 Drohnen, einfache Motive, in fester Runde. */
 const NI = 50;
 // Runde 6 (Marc: „die Wechsel bzw. die Anzahl und Art der Formen sollten schneller rotieren“): zehn Motive, flach und
@@ -131,21 +58,17 @@ const LED_PIECES = {
  *  Startseite (eigene Bühne in #nachhaltigkeit) und das Himmelsfenster des Anfrageformulars (Übergabe wie die Startseite;
  *  bleed: das Canvas deckt genau das Fenster, Innenabstand des Fensters um das Bild, nichts ragt über seinen Rand). */
 const VARIANTS = {
-  form: { n: N, pieces: FORM_PIECES, first: ["roboter", "baum", "torus"], opening: null, mixed: false, fill: 0.92, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 } },
-  led: { n: N, pieces: LED_PIECES, first: ["display"], opening: null, mixed: false, fill: 0.92, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 }, handover: "first" },
-  himmel: { n: N, pieces: PIECES, first: FIRST, opening: OPENING, mixed: true, fill: 0.9, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.55 } },
-  indoor: { n: NI, pieces: INDOOR, first: Object.keys(INDOOR), opening: null, mixed: false, fill: 0.9, light: 1.6, cloud: { cloudTime: 0.4, cloudSpread: 0.45 } },
-  eco: { n: NE, pieces: ECO, first: Object.keys(ECO), opening: null, mixed: false, fill: 0.9, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.5 } },
+  form: { n: N, pieces: FORM_PIECES, first: ["roboter", "baum", "torus"], fill: 0.92, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 } },
+  led: { n: N, pieces: LED_PIECES, first: ["display"], fill: 0.92, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 }, handover: "first" },
+  himmel: { n: N, pieces: HOME_REEL, first: Object.keys(HOME_REEL), reel: true, fill: 0.95, light: 1 },
+  indoor: { n: NI, pieces: INDOOR, first: Object.keys(INDOOR), fill: 0.9, light: 1.6, cloud: { cloudTime: 0.4, cloudSpread: 0.45 } },
+  eco: { n: NE, pieces: ECO, first: Object.keys(ECO), fill: 0.9, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.5 } },
 };
 /** Varianten mit eigener Bühne (ohne Schwarm, Canvas per CSS in der Bühne): data-folge an der Bühne. */
 const STAGED = new Set(["indoor", "eco"]);
 
-/** Die „125“ des Wappens (show-scenes.js, shield3d bei 300 Drohnen: share(300, [3, 1])[1] Punkte), vorberechnet mit
- *  textFormation() in Node (Meter, 2 Nachkommastellen). Sonst lädt der Textplaner und rechnet am Stück. Ändert sich die
- *  Zahl oder ihre Punktzahl, greift wieder der Planer (nur langsamer). */
-const CREST = { value: "125", count: share(N, [3, 1])[1], pts: [[-22.61,6.57],[-21.23,7.83],[-19.84,9.1],[-18.46,10.37],[-18.46,8.48],[-18.46,6.6],[-18.46,4.71],[-18.46,2.83],[-18.46,0.95],[-18.46,-0.94],[-18.46,-2.82],[-18.46,-4.71],[-18.46,-6.59],[-18.46,-8.47],[-18.46,-10.36],[-22.61,-10.36],[-20.53,-10.36],[-16.39,-10.36],[-14.32,-10.36],[-8.79,6.22],[-7.69,7.89],[-6.33,9.36],[-4.47,10.1],[-2.49,10.36],[-0.49,10.23],[1.42,9.63],[2.91,8.31],[3.84,6.53],[3.93,4.53],[3.26,2.65],[2.12,1],[0.65,-0.35],[-0.82,-1.7],[-2.22,-3.14],[-3.61,-4.58],[-4.99,-6.02],[-6.37,-7.47],[-7.75,-8.91],[-9.14,-10.36],[-7.16,-10.36],[-5.19,-10.36],[-3.21,-10.36],[-1.24,-10.36],[0.73,-10.36],[2.71,-10.36],[4.68,-10.36],[21.84,10.37],[19.94,10.37],[18.04,10.37],[16.14,10.37],[14.24,10.37],[12.34,10.37],[10.44,10.37],[10.18,8.21],[9.92,6.05],[9.67,3.89],[9.41,1.73],[11.29,2.4],[13.2,2.99],[15.19,3.22],[17.19,3.15],[19.12,2.59],[20.74,1.42],[21.93,-0.19],[22.5,-2.11],[22.61,-4.1],[22.22,-6.07],[21.37,-7.88],[19.98,-9.32],[18.13,-10.07],[16.15,-10.37],[14.15,-10.25],[12.22,-9.69],[10.57,-8.57],[9.06,-7.25]] };
 /** Ein eigener Task, wenn der Browser Luft hat (Safari kennt requestIdleCallback nicht: setTimeout). */
-const idle = () => new Promise((res) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => res(), { timeout: 1200 }) : setTimeout(res, 40)));
+const idle = (timeout = 1200) => new Promise((res) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => res(), { timeout }) : setTimeout(res, 40)));
 
 /** Legt ein Bild auf eine neue Uhr: Eigenbewegung (b.steady.raw aus show-scenes.js) läuft hold Sekunden Show-Uhr lang,
  *  sanft an und aus (steadyClock, keine Finten); swing schwenkt das Bild dabei einmal von −swing nach +swing um die
@@ -177,9 +100,9 @@ function steadyBeat(b) {
  * variant "indoor": eigene Bühne ohne Schwarm; das Canvas liegt per CSS in seiner Bühne (siehe mountFolge()).
  * @param {HTMLCanvasElement} canvas
  * order: eigene Reihenfolge der Stücke ohne Auftakt (Prüfwerkzeuge, Kontaktbögen).
- * @param {{ locale?: string, burst?: number[][], rnd?: () => number, variant?: "himmel" | "indoor" | "eco" | "form" | "led", order?: string[], buildShow?: (step: {build: string, pkg: string, n: number, whole?: boolean}) => Promise<object[]> }} [opts]
+ * @param {{ locale?: string, burst?: number[][], variant?: "himmel" | "indoor" | "eco" | "form" | "led", order?: string[], buildShow?: (step: {build: string, pkg: string, n: number, whole?: boolean}) => Promise<object[]> }} [opts]
  */
-export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "himmel", order = null, buildShow } = {}) {
+export function createFolge(canvas, { burst = [], variant = "himmel", order = null, buildShow } = {}) {
   const V = VARIANTS[variant] ?? VARIANTS.himmel, NV = V.n, PIECE = V.pieces;
   // Hinzukommende Drohnen warten unter dem Bild (Anzeigeeinheiten, das Bild reicht bis etwa ±0,75 · size), über die Breite
   // verteilt, als lockerer Schwarm; dank joinLate fliegen sie dunkel und leuchten erst an ihrem Platz auf
@@ -189,11 +112,32 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
 
   /** Fertige Stücke ({ beats, loopTo }), die als Nächstes spielen. */
   const ready = [];
-  let scene = null, seg = 0, swapping = false, playing = false, building = null, opened = !V.opening || Boolean(order);
-  const field = createField(canvas, { ...V.cloud, outside: below, flightRate: FLIGHT, flightMax: FLIGHT_MAX, joinLate: true, lightScale: V.light, onBeat: (k, b) => field?.setRate(b.rate ?? RATE), onTick: (tl) => {
-    if (!playing || swapping || !tl || !ready.length || tl.beats !== scene?.beats) return;
-    if (tl.beat === tl.beats.length - 1 && tl.frac >= 0.97) { swapping = true; scene = ready.shift(); showScene(scene, { cloud: true }); swapping = false; prepare(); }
-  } });
+  let scene = null, seg = 0, swapping = false, playing = false, building = null;
+  const field = createField(canvas, {
+    ...V.cloud, balanceLights: V.reel, playFromStart: V.reel, fitProjected: V.reel, outside: below,
+    flightRate: FLIGHT, flightMax: FLIGHT_MAX, joinLate: true, lightScale: V.light,
+    onBeat: (k, b) => field?.setRate(b.rate ?? RATE),
+    onTick: advance,
+  });
+  function advance(tl) {
+    if (!playing || swapping || !tl || tl.beats !== scene?.beats) return;
+    if (!ready.length) {
+      // Bei langsamem Netz den Schnitt verschieben, bevor das Bild erlischt.
+      const current = tl.beats[tl.beat];
+      if (V.reel && (1 - tl.frac) * current.hold < 0.4) {
+        current.defer(tl.frac * current.hold);
+        if (!building) prepare();
+      }
+      return;
+    }
+    if (tl.beat === tl.beats.length - 1 && tl.frac >= (V.reel ? 1 : 0.97)) {
+      swapping = true;
+      scene = ready.shift();
+      showScene(scene, V.reel ? { instant: true } : { cloud: true });
+      swapping = false;
+      prepare();
+    }
+  }
   // Startseite: Pause und reduzierte Bewegung steuert der Himmel-Schwarm (er zeigt dann ein stehendes Bild). Indoor: das
   // Feld selbst (Pause-Taste, reduzierte Bewegung → das Motiv steht).
   field.setMotionIndependent(variant === "himmel");
@@ -221,38 +165,22 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
     return beats.map((b, i) => {
       let rate = storyRate;
       const last = i === beats.length - 1;
-      if (last && step.rate) { rate = step.rate; restage(b, step.swing ?? 0, (step.hold ?? SWING_HOLD) * rate); }
-      else if (last && step.swing !== undefined) { rate = SWING_RATE; restage(b, step.swing, SWING_HOLD * SWING_RATE); }
-      else if (step.lead) rate = Math.max(STORY_RATE, (b.hold ?? 2.2) / LEAD_HOLD);
+      if (last && step.rate) { rate = step.rate; restage(b, step.swing ?? 0, step.hold * rate); }
       return { ...b, segment: s, drones: n, rate, cloud: i === 0 ? cloud : Array.isArray(b.cloud) ? b.cloud : false };
     });
   }
 
-  // Auswahl: first der Reihe nach, danach gemischt ohne Zurücklegen mit Regeln (siehe oben); Indoor in fester Runde
-  const queue = [...(order ?? V.first)], history = [];
-  let bag = [];
-  function nextPiece() {
-    if (!V.mixed) { const id = queue.shift(); queue.push(id); return id; }
-    if (queue.length) return queue.shift();
-    if (!bag.length) {
-      bag = Object.keys(PIECE);
-      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+  const queue = [...(order ?? V.first)];
+  async function buildPiece(id) {
+    const piece = PIECE[id];
+    if (V.reel) {
+      // Der Auftakt wird schon beim Annähern geladen. Ein langes Idle-Limit
+      // würde ihn während des Scrollens um bis zu 1,2 Sekunden verzögern.
+      if (id !== "feuerwerk") await idle(160);
+      const cut = await buildShot(piece);
+      return { id, beats: [cut] };
     }
-    const last = PIECE[history.at(-1)], near = new Set(history.slice(-2).flatMap((id) => PIECE[id].tags));
-    const fits = (id, strict) => id !== history.at(-1) && PIECE[id].kind !== last?.kind && (!strict || !PIECE[id].tags.some((t) => near.has(t)));
-    let k = bag.findIndex((id) => fits(id, true));
-    if (k < 0) k = bag.findIndex((id) => fits(id, false));
-    if (k < 0) k = 0;
-    return bag.splice(k, 1)[0];
-  }
-  /** Ein Stück bauen, jedes Bild in einem eigenen Task; das Licht-Ranking der Bilder ebenfalls vorab (sonst beim Start des
-   *  Bildes im Zeichen-Frame). Misslingt ein Bild (Netz), entfällt das Stück. */
-  async function buildPiece(piece, id) {
     const beats = [];
-    if (piece.steps.some((st) => st.build === "shield3d")) {
-      const { primeTextFormation } = await import("../text-formation.js");
-      primeTextFormation(CREST.value, CREST.count, CREST.pts);
-    }
     for (const [i, step] of piece.steps.entries()) {
       await idle();
       beats.push(...await beatsOf(step, i === 0)); // im ersten Schritt Wolke, danach Verwandlung (Flug, dieselben Drohnen)
@@ -266,15 +194,12 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
     building = (async () => {
       let built = false;
       for (let tries = 0; tries < 4 && !built; tries++) {
-        let id = null;
+        const id = queue.shift();
+        queue.push(id);
         try {
-          const piece = opened ? PIECE[(id = nextPiece())] : V.opening;
-          const piece2 = await buildPiece(piece, id ?? "auftakt");
-          if (id) history.push(id);
-          opened = true;
-          ready.push(piece2);
+          ready.push(await buildPiece(id));
           built = true;
-        } catch (e) { console.warn("Show-Folge:", id ?? "Auftakt", e); opened = true; }
+        } catch (e) { console.warn("Show-Folge:", id, e); }
       }
       building = null;
       // nach vier Fehlschlägen (Netz weg, Fehler im Motiv) nicht sofort weiter versuchen, sonst läuft das endlos
@@ -318,7 +243,15 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
       for (const b of list) b.zoom = want / base;
     }
   }
-  const showScene = (s, opts) => { zoomAll(s.beats); canvas.dataset.piece = s.id ?? ""; field.show(s, NV, size, opts); }; // data-piece: für Prüfwerkzeuge
+  const showScene = (s, opts) => {
+    if (V.reel) field.relayout();
+    if (V.reel) {
+      const margin = (1 - V.fill * box.h / frame.h) / 2;
+      s.beats[0].area = { top: margin, bottom: 1 - margin, width: V.fill * box.w / frame.w, maxZoom: 2 };
+    } else zoomAll(s.beats);
+    canvas.dataset.piece = s.id ?? "";
+    field.show(s, NV, size, opts);
+  };
 
   /** Canvas in Seitenkoordinaten: das Bild füllt box, das Canvas reicht darüber hinaus (aufsteigende Drohnen unter dem Bild),
    *  aber nie über den Fensterrand. Die Feldmitte liegt in der Canvas-Mitte, darum ringsum symmetrische Ränder.
@@ -352,15 +285,24 @@ export function createFolge(canvas, { burst = [], rnd = Math.random, variant = "
   }
 
   return {
-    /** Das erste Stück ist gebaut (beim ersten Besuch nur das Feuerwerk). */
+    /** Das erste Stück ist gebaut. */
     ready: prepare().then(() => { if (!ready.length) throw new Error("Show-Folge: kein Bild"); }),
     place,
     /** Ist das nächste Stück gebaut? (Wer schnell zurückkommt, wartet sonst auf es.) */
     canEnter: () => ready.length > 0,
-    /** Für den Anflug: die Blüte steht (unsichtbar) bereit; Lage der 300 Drohnen in Seitenkoordinaten und Lichtgröße. */
+    /** Für den Anflug die 300 Übergabepunkte und ihre Lichtgröße bereitstellen. */
     enter(b, vw) {
       place(b, vw);
       if (!ready.length) return null;
+      if (V.reel) {
+        // Der Schwarm erlischt während des Aufstiegs. Das erste Bild liegt
+        // bereits auf seiner eigenen Uhr bei null, auch wenn der Tab pausiert.
+        scene = ready.shift();
+        field.setPaused(true);
+        showScene(scene, { instant: true });
+        prepare();
+        return { pts: this.peek(), radius: field.radius() };
+      }
       const first = ready.shift();
       // Übergabe im ersten Bild des Ausschnitts: Platz und Licht kommen aus derselben Abtastung. Das eigene Segment
       // hält die Startzeit bei 0, auch wenn das Feld den Anflug schon vorab für die Übergabe auswertet.
