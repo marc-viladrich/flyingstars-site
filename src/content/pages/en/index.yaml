@@ -5,7 +5,7 @@ image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa9
 sections:
   - type: showreelHero
     headline: "We design\nyour piece of sky."
-    words: [ {"_key":"k_82666e15854364d54a3f","value":"anew"}, {"_key":"k_15bf5aebc23a1a9fea87","value":"uniquely"}, {"_key":"k_e17a63a6eba973950fc3","value":"differently"}, {"_key":"k_13a7892bb90ecceca0d2","value":"spectacularly"} ]
+    words: [ {"_key":"k_82666e15854364d54a3f","value":"Anew"}, {"_key":"k_15bf5aebc23a1a9fea87","value":"Uniquely"}, {"_key":"k_e17a63a6eba973950fc3","value":"Differently"}, {"_key":"k_13a7892bb90ecceca0d2","value":"Spectacularly"} ]
     text: With the experience of more than 150 drone shows in Germany and around the world, we paint your story across the night sky for everyone to see.
     eyebrow: Book a drone show
     cta:
@@ -520,12 +520,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: 33f04d3d5c1c3a8aea10798dd6dae109ca2fa62175fbee9dbe7db7b8e9004358
+translationSourceHash: 5556878e38d17c1ec8a3aecb82453efe72f7cc14b4b207bfd6d84380ce3c944c
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 33f04d3d5c1c3a8aea10798dd6dae109ca2fa62175fbee9dbe7db7b8e9004358
+  sourceFingerprint: 5556878e38d17c1ec8a3aecb82453efe72f7cc14b4b207bfd6d84380ce3c944c
   fields:
     - address: /description
       sourceFingerprint: c91ca56828664851078a4833a3564d7258698e617fcb3c310f04f0fd5b9049b3
@@ -1528,20 +1528,20 @@ translationEvidence:
       targetFingerprint: 62030ed2ec8409ae88a1d80ef73a5d43745213dbfe5fa0ce217b025b4d79bb85
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/words/@k_13a7892bb90ecceca0d2/value
-      sourceFingerprint: 8c4ed227f246fb7ae3d68e2a3c8aab42e6e9bb96f7a976a4dd6742f42e16e967
-      targetFingerprint: 7e705d53ca33cf3aa360c53b11c40d75315e6b79f6f7bb001954ea7b53d9ff0e
+      sourceFingerprint: 788a317c15c9f551f284d5e0b2088cdf9bec4138fb1f42326db366425c3777e3
+      targetFingerprint: 349eae215295168bde96aef493f5f4ab03b84b947e223c9930d2a7e6613c7b75
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/words/@k_15bf5aebc23a1a9fea87/value
-      sourceFingerprint: f2dd401880d3813e8e871a18f83f30e6e6d45195bb314c1b13fa0e73a2893d9e
-      targetFingerprint: e69389b7138e41290c3c3de6608c37a3380ba84df81b9b3995b1e9b008817d43
+      sourceFingerprint: bad23033f1baf37808789f2c37eb8d706f3bd44f395301356ba7f438f7136b2f
+      targetFingerprint: 344acd066019c3f216b2fa944df99457153368479edf88d9dde6a5e86a07f5f2
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/words/@k_82666e15854364d54a3f/value
-      sourceFingerprint: c1657ff95a2340f6d69838821fed32bae55043f3280ef63f68708e9a1c8b2829
-      targetFingerprint: 7616863a1a56f8d0461da95f132ca80755805c40654422db7e998430a028de6a
+      sourceFingerprint: a9ce6b9e68f0a9e403d431f01e5f65b80359c25dc39f65880e9240ef91392081
+      targetFingerprint: 32c274a42775bdf25ce055b8006d37c2c74e53fb8dd36239a4d3a2790c17a3fe
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/words/@k_e17a63a6eba973950fc3/value
-      sourceFingerprint: 89148da05c4ae7ce7c449609427efa689943ee1f087286457c8512d11ba60954
-      targetFingerprint: fb90c3894fefc8243795689e25c05c4d020a05a1e2ef6ec8d5cf3448475e16be
+      sourceFingerprint: 77097bcd4137e7326a4605b8cbba7431a3a447b5e4ef3402d6fc4273e36faeca
+      targetFingerprint: 26aaa3ce5e21db2f6484d0c41d1a6e3228097ec660d7ff8331faf3357a3398e1
       status: reviewed
     - address: /title
       sourceFingerprint: 768c70aa9b033b73f24bcc614f03c021a64e8ae70f5aa943f2310403c9fcbedf
