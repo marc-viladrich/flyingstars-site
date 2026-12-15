@@ -69,7 +69,7 @@ test('Auf den kleinen Sportwagen folgt direkt der detaillierte GT ohne zweiten D
   }
 });
 
-test('Die Flaggen zeigen jeweils nur einen kurzen Ausschnitt der Welle', async () => {
+test('Der Teaser zeigt beide Flaggen jeweils für höchstens 1,6 Sekunden', async () => {
   const { REEL_RATE } = await import('./show-teaser.js');
   const { beats } = await buildReel(REELS.start.items.filter(r => r.motif?.endsWith('fahne')));
   assert.equal(beats.length, 2);
@@ -77,6 +77,35 @@ test('Die Flaggen zeigen jeweils nur einen kurzen Ausschnitt der Welle', async (
     assert.ok(beat.hold / REEL_RATE >= 1 && beat.hold / REEL_RATE < 1.6);
     assert.notDeepEqual(poseAt(beat, 0), poseAt(beat, beat.hold));
   }
+});
+
+test('Deutschland zeichnet erst die Grenze, dann die Landesfarben in beiden Fassungen und im Teaser', async () => {
+  const { REEL_RATE } = await import('./show-teaser.js');
+  const { prepareScene } = await import('./scenes/index.js');
+  const { beats: [teaser] } = await buildReel(REELS.start.items.filter(r => r.motif === 'deutschlandfahne'));
+  const visible = (b, t) => poseAt(b, t).filter(p => p[3] > 0.05);
+  for (const build of ['germanyFlag3d', 'germanyFlagStory', null]) {
+    const b = build ? (await (await prepareScene({ build }, 1200))()).beats[0] : teaser;
+    const edge = visible(b, 2.5);
+    assert.ok(edge.length >= 70 && edge.length < 105, 'nur der Umriss leuchtet');
+    assert.ok(edge.every(p => p[5] > 200 && p[6] > 150));
+    const partial = visible(b, 1);
+    assert.ok(partial.length > 30 && partial.length < 55);
+    assert.ok(partial.some(p => p[3] > 0.1 && p[3] < 0.9), 'weiche Vorderkante');
+    const mid = visible(b, 3.8);
+    assert.ok(mid.length > edge.length && mid.length < 230);
+    const full = visible(b, b.stillAt);
+    assert.equal(full.length, 230);
+    assert.ok(full.some(p => p[6] > p[4]) && full.some(p => p[5] < 10) && full.some(p => p[5] > 100 && p[6] < 5));
+    assert.ok(b.stillAt <= b.hold);
+    if (build) assert.ok(b.hold / (teaser.hold / REEL_RATE) > 5);
+  }
+});
+
+test('BMW bleibt knapp 0,9 Sekunden sichtbar', async () => {
+  const { REEL_RATE } = await import('./show-teaser.js');
+  const { beats: [bmw] } = await buildReel(REELS.start.items.filter(r => r.logoId === 'bmw'));
+  assert.ok(bmw.hold / REEL_RATE >= 0.8 && bmw.hold / REEL_RATE < 1);
 });
 
 test('FlyingStars-Stufen haben Luft zum Rand und Zeit zum Vergleichen', async () => {
@@ -94,9 +123,7 @@ test('FlyingStars-Stufen haben Luft zum Rand und Zeit zum Vergleichen', async ()
       assert.ok(b.hold / REEL_RATE >= 0.89 && b.hold / REEL_RATE <= 1.05);
     }
     const last = beats.at(-1);
-    const extra = last.hold / REEL_RATE - original.hold;
-    assert.ok(extra >= 0.35 && extra <= 0.5);
-    assert.deepEqual(poseAt(last, original.hold * REEL_RATE), poseAt(last, last.hold));
+    assert.equal(last.hold, original.hold * REEL_RATE);
   }
 });
 
@@ -141,9 +168,15 @@ test('Weihnachtsmann winkt aus dem Handgelenk und behält beide Stiefel am Boden
   const { beats: [santa] } = await (await prepareScene({ build: 'santaWave' }, 1000))();
   const start = poseAt(santa, 0);
   assert.equal(start.length, 1000);
+  // Der Abstand zur Wange blendet die gemeinsame Bewegung des Kopfes aus.
+  const cheek = start.findIndex(([x,y,z]) => x < -0.045 && x > -0.12 && y > 0.62 && y < 0.7 && z > 0.19);
+  const tips = start.flatMap(([x,y,z], j) => Math.abs(x) < 0.075 && y > 0.205 && y < 0.31 && z > 0.31 ? [j] : []);
+  assert.ok(cheek >= 0 && tips.length > 3);
+  const length = (frame, j) => Math.hypot(...frame[j].slice(0, 3).map((v, k) => v - frame[cheek][k]));
   let moving = 0;
   for (let frame = 1; frame <= 32; frame++) {
     const current = poseAt(santa, frame * 0.25);
+    for (const j of tips) assert.ok(Math.abs(length(current, j) - length(start, j)) < 0.004);
     assert.ok(current.every(p => p.every(Number.isFinite) && p[3] > 0.7));
     let offset = 0;
     for (const [j, p] of start.entries()) {
@@ -191,12 +224,15 @@ test('Lichtwelle trägt den Impuls durch das Bild, während das Gewebe ruhig sch
   const start = poseAt(wave, 0);
   const span = Math.max(...start.map(p => p[0])) - Math.min(...start.map(p => p[0]));
   let previous = start;
+  const travel = new Float64Array(start.length);
   const centers = [];
   for (let frame = 1; frame <= 48; frame++) {
     const current = poseAt(wave, wave.hold * frame / 48);
     for (const [j, p] of current.entries()) {
       const q = previous[j];
-      assert.ok(Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]) < 0.007*span);
+      const step = Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]);
+      assert.ok(step < 0.003*span);
+      travel[j] += step;
     }
     if ([12, 24, 36].includes(frame)) {
       const warm = current.filter(p => p[4] > 225 && p[5] > 185);
@@ -204,6 +240,12 @@ test('Lichtwelle trägt den Impuls durch das Bild, während das Gewebe ruhig sch
       centers.push(warm.reduce((x, p) => x + p[0], 0) / warm.length);
     }
     previous = current;
+  }
+  // Eine ruhige Drehung folgt nahezu der direkten Strecke, ohne Hin und Her.
+  assert.ok(Math.max(...travel) > 0.06*span);
+  for (const [j, p] of previous.entries()) {
+    const direct = Math.hypot(...p.slice(0,3).map((v,k) => v-start[j][k]));
+    assert.ok(travel[j] <= direct*1.03 + 1e-6);
   }
   assert.ok(centers[0] < -0.3*span && Math.abs(centers[1]) < 0.05*span && centers[2] > 0.3*span);
 });

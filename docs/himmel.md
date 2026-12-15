@@ -98,9 +98,14 @@ aufhellen kann. Ausgeschaltete LEDs und voll leuchtendes Weiß bleiben unveränd
 Der untere Teaser spielt bei 4,4-fachem Tempo. FlyingStars und der Umbau der Bokkenrijders-Maske
 verwenden dieselben Ausschnitte wie das Highlight-Reel. Nur die Lichtblende entfällt, damit zwischen den
 Formationen die Drohnen fliegen können. Die Logos bilden einen Block. Das FlyingStars-Zeichen mit 100 Drohnen steht
-0,9 Sekunden, der Schriftzug mit 200 eine Sekunde. Das räumliche Logo mit 300 Drohnen hält seine
-Endpose weitere 0,4 Sekunden. Der Puma springt aus der
-Endpose des Umbaus und hält seine Markenpose eine halbe Sekunde.
+0,9 Sekunden, der Schriftzug mit 200 eine Sekunde. Das räumliche Logo mit 300 Drohnen geht direkt
+in den Umbau zum Puma über. Der Puma springt aus der Endpose des Umbaus und hält seine Markenpose
+eine halbe Sekunde. Das BMW-Logo steht 0,9 Sekunden.
+
+Bei Deutschland zeichnen 87 warmweiße Punkte die Grenze im Uhrzeigersinn. Erst nach dem Schließen
+der Kontur füllt sich die Fläche von Nordwest nach Südost mit Schwarz-Rot-Gold. Das Lichtbudget von
+230 Punkten umfasst Rand und Fläche. Der Teaser spielt die ersten 6,9 Sekunden in rund 1,57 Sekunden.
+Bei reduzierter Bewegung steht das vollständige Motiv in Farbe.
 
 Auf den Sportwagen mit 200 Drohnen folgt der GT auf der ersten Reglerstufe über dem Limit des kleinen Wagens
 (480, also 490 am Regler). Der Greifarm führt den Griff und das Einsetzen vollständig aus.

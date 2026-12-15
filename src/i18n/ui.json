@@ -5055,14 +5055,14 @@
     "nl": "Dans"
   },
   "showConfigurator.deutschlandfahne.caption3d": {
-    "de": "Lichtpunkte füllen Deutschland in Schwarz, Rot und Gold und wehen wie eine Fahne",
-    "en": "Points of light fill Germany in black, red and gold and wave like a flag",
-    "nl": "Lichtpunten vullen Duitsland in zwart, rood en goud en wapperen als een vlag"
+    "de": "Licht zeichnet Deutschlands Umriss. Dann füllt sich die Fläche mit Schwarz, Rot und Gold.",
+    "en": "Light traces the outline of Germany. Black, red and gold then fill the map.",
+    "nl": "Licht tekent de omtrek van Duitsland. Daarna vult de kaart zich met zwart, rood en goud."
   },
   "showConfigurator.deutschlandfahne.captionStory": {
-    "de": "Deutschland leuchtet warmweiß auf, Schwarz, Rot und Gold fließen von Nord nach Süd ein, dann weht es wie eine Fahne",
-    "en": "Germany lights up warm white, black, red and gold flow in from north to south, then it waves like a flag",
-    "nl": "Duitsland licht warmwit op, zwart, rood en goud stromen van noord naar zuid in, daarna wappert het als een vlag"
+    "de": "Warmweißes Licht zeichnet Deutschlands Umriss. Dann zieht Schwarz-Rot-Gold von Nordwest nach Südost.",
+    "en": "Warm white light traces the outline of Germany. Black, red and gold sweep from northwest to southeast.",
+    "nl": "Warmwit licht tekent de omtrek van Duitsland. Zwart, rood en goud trekken van noordwest naar zuidoost."
   },
   "showConfigurator.deutschlandfahne.label": {
     "de": "Deutschland in Schwarz-Rot-Gold",

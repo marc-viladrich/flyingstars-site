@@ -72,7 +72,7 @@ export const REELS = {
     { occasion: "jubilaeum", motif: "jubeltorte", value: "50", drones: [100, 200], beats: { HORIZON: [0, 1, -1] } },
     ...CARS,
     { occasion: "festival", motif: "elbphilharmonie", drones: [250] },
-    { occasion: "festival", motif: "deutschlandfahne", drones: [300], beats: [-1], from: 3.6, duration: 5.8 },
+    { occasion: "festival", motif: "deutschlandfahne", drones: [300], beats: [-1], duration: 6.9 },
     { occasion: "festival", motif: "eufahne", drones: [300], beats: [-1], from: 3.8, duration: 6, cloud: false },
     ROBOT,
     { occasion: "kultur", motif: "teufel", highlight: "bokkenrijders", drones: [600], arts: ["story"] },
@@ -169,7 +169,7 @@ async function showcaseLogoBeat(logoId) {
     // Der Umbau endet in der Startpose. Auch die Platzzuordnung des Feldes
     // muss diese sehen, sonst fliegt jede Drohne nochmals zum fertigen Logo.
     pts: motion ? motion.poseAt(0) : pts,
-    hold: motion ? motion.phases.at(-1).to + 0.5 * REEL_RATE : 2.6,
+    hold: motion ? motion.phases.at(-1).to + 0.5 * REEL_RATE : logoId === "bmw" ? 0.9 * REEL_RATE : 2.6,
     ...(motion ? { fitPts: motion.fitPts, live(_p, j, t, out) {
       const p = pts[j];
       out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
@@ -196,13 +196,7 @@ async function highlightBeat(id) {
 }
 
 async function logoBeat(n) {
-  if (n === 300) {
-    // Der Originalschnitt läuft unverändert. Erst die fertige Endpose
-    // bleibt vor dem direkten Umbau zum nächsten Logo kurz stehen.
-    const logo = await highlightBeat("logo");
-    logo.hold += 0.4 * REEL_RATE;
-    return logo;
-  }
+  if (n === 300) return highlightBeat("logo");
   const { logoPoints } = await loadLogo();
   if (n <= LOGO_FULL) return { pts: logoPoints(n), hold: 0.9 * REEL_RATE, run: true, frame: "mark", caption: message('showTeaser.theFlyingstarsLogoMadeOfValueDrones', { v0: n }) };
   const markN = Math.min(88, Math.floor(n * 0.44));
