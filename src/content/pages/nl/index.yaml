@@ -4,7 +4,7 @@ noindex: false
 image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg
 sections:
   - type: showreelHero
-    headline: "Wij ontwerpen\njouw stukje hemel"
+    headline: "Wij ontwerpen\njouw stukje hemel."
     words: [ {"_key":"k_82666e15854364d54a3f","value":"opnieuw"}, {"_key":"k_15bf5aebc23a1a9fea87","value":"uniek"}, {"_key":"k_e17a63a6eba973950fc3","value":"anders"}, {"_key":"k_13a7892bb90ecceca0d2","value":"spectaculair"} ]
     text: Met de ervaring van meer dan 150 droneshows in Duitsland en wereldwijd schilderen we jullie verhaal voor iedereen zichtbaar aan de nachthemel.
     eyebrow: Droneshow boeken
@@ -520,12 +520,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: 26e90fc5fd41e8953829d0bc957d564201360e9867f204ffbabbc3e12f0945f7
+translationSourceHash: 33f04d3d5c1c3a8aea10798dd6dae109ca2fa62175fbee9dbe7db7b8e9004358
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 26e90fc5fd41e8953829d0bc957d564201360e9867f204ffbabbc3e12f0945f7
+  sourceFingerprint: 33f04d3d5c1c3a8aea10798dd6dae109ca2fa62175fbee9dbe7db7b8e9004358
   fields:
     - address: /description
       sourceFingerprint: c91ca56828664851078a4833a3564d7258698e617fcb3c310f04f0fd5b9049b3
@@ -1496,8 +1496,8 @@ translationEvidence:
       targetFingerprint: ac233a5f25c17d43fce062d4c16c52b150ba9ec6d199088b70de5d5f0c44d91b
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/headline
-      sourceFingerprint: f5c83d66a90da7cd8063940cf6637e0487285502eb6c53a99068d8e0fea0e409
-      targetFingerprint: 109117cd33e331a30d50569752925e226bf3093236e1d744ff6434f21e6efdf0
+      sourceFingerprint: 3fa19708af7b49e2b546fbe8c81e7bff73e06ad81bcaf7bd67b56dd0ef02778d
+      targetFingerprint: b152f1444f0c55e62a8dfca088b36bbdcb3ca88dea7ae0776fc439d73acc242e
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/poster/alt
       sourceFingerprint: 502ed4b27152e6d1dfeefa1ae17923dff74d15a3b2cad904e38b5c469a729c7a
