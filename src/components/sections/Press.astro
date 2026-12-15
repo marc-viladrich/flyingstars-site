@@ -1,7 +1,8 @@
 ---
 // Presse (Runde 4, Moritz 18.11.2026). Kopf mit Einleitung und der Logoreihe als Sprungmarken, darunter die Beiträge als
 // Zeitleiste: links das Jahr (nur beim Wechsel) mit Leuchtpunkt auf der Linie, daneben großes Medienlogo, Datum, Thema,
-// Text und Link. Ein Beitrag kann hervorgehoben sein (größer, Punkt im Logoverlauf). Kein Kachelraster.
+// Text und Link. Ein Beitrag kann hervorgehoben sein (Punkt im Logoverlauf). Kein Kachelraster. Beiträge mit Link sind als
+// ganze Zeile klickbar (.clickable-parent, global.css).
 // Links nur, wenn belegt (Liveseite oder Recherche); ohne Link entfällt der Knopf. Logos weiß wie im Laufband, Logos mit
 // ausgesparter Schrift (ZDF, ntv) grau, damit die Schrift lesbar bleibt.
 import { readFileSync, existsSync } from 'node:fs';
@@ -43,14 +44,14 @@ const list = items.map((it, i) => ({ ...it, year: it.date.slice(0, 4), newYear: 
   </div>
 
   <ol class="press-list">
-    {list.map((it) => <li class:list={['press-item', { featured: it.featured, 'new-year': it.newYear }]} id={it.id}>
+    {list.map((it) => <li class:list={['press-item', { featured: it.featured, 'new-year': it.newYear, 'clickable-parent': it.href && it.linkLabel, 'focus-parent': it.href && it.linkLabel }]} id={it.id}>
       <div class="press-when">{it.newYear && <span class="press-year">{it.year}</span>}<span class="press-dot" aria-hidden="true"></span></div>
       <div class="press-logo">{it.show ? <LocalImage mono={it.knock ? 'knock' : true} src={it.logo!} alt="" style={`height:${height(it.logo, it.featured ? 54 : 40) / 16}rem`} loading="lazy" decoding="async" /> : <span class="press-wordmark" aria-hidden="true">{it.name}</span>}</div>
       <div class="press-body">
         <Item class="press-h"><span class="kicker mono">{it.name}</span> <span class="head-line"><Accent text={it.title} /></span></Item>
         <p class="press-date mono"><time datetime={it.date}>{fmt(it.date)}</time></p>
         <p class="press-text">{it.text}</p>
-        {it.href && it.linkLabel && <a class="link" href={it.href} rel="noopener" target="_blank">{it.linkLabel} <span aria-hidden="true">↗</span></a>}
+        {it.href && it.linkLabel && <a class="link card-main" href={it.href} rel="noopener" target="_blank">{it.linkLabel} <span aria-hidden="true">↗</span></a>}
       </div>
     </li>)}
   </ol>
@@ -86,9 +87,7 @@ const list = items.map((it, i) => ({ ...it, year: it.date.slice(0, 4), newYear: 
   .press-date { margin: 0; color: var(--muted); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; }
   .press-text { margin: 0; color: var(--muted); font-size: var(--text-lead); }
   .press-body .link { margin-top: var(--space-2); }
-  /* hervorgehoben: größerer Titel, Punkt im Logoverlauf */
-  .press-item.featured .press-h { font-size: clamp(2rem, 3.6vw, 3.25rem); }
-  .press-item.featured .press-text { color: var(--text); }
+  /* hervorgehoben: nur der Punkt im Logoverlauf; Titel und Text wie alle anderen (Marc 15.12.2026: größerer ntv-Titel „voll unnötig“) */
   .press-item.featured .press-dot { width: 0.75rem; height: 0.75rem; top: 0.45rem; left: calc(6.5rem - 0.375rem); background: var(--grad); box-shadow: 0 0 1.25rem rgb(var(--rgb-logo-amber, var(--rgb-amber)) / 0.8); }
   @media (--grid-stacked) {
     .press-head { grid-template-columns: 1fr; align-items: start; }

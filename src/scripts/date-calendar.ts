@@ -82,6 +82,7 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     return [label, pill] as const;
   };
   const [feeLabel, feeAmount] = pillRow('up'), [earlyLabel, earlyAmount] = pillRow('down');
+  earlyAmount.classList.add('is-early'); // Frühbucher in der Orange-Palette (Marc, 15.12.2026), nicht im Rabatt-Teal
   fee.append(feeLabel, ' ', feeAmount, ' ', earlyLabel, ' ', earlyAmount);
   const feeSay = Object.assign(document.createElement('span'), { className: 'sr-only' }); feeSay.setAttribute('aria-live', 'polite');
   const setFee = counter(feeAmount, { format: (n: number) => seasonFee(n, locale).pill, fromZero: true });
