@@ -40,9 +40,17 @@ import { showFrameScheduler } from "./show-frame.js";
 // Sprite-Kern hellt jeden Kanal um 70 auf. Fehlende Helligkeit nur im
 // mittleren Bereich und am Kern ergänzen, ohne schwarze Reserven, Lichtläufe
 // oder die Punktgröße zu verändern. Keine Belichtungsregelung pro Bild.
-export function previewLight(a, r, g, b) {
+export function previewLight(a, r, g, b, original = false) {
   if (a <= 0.06) return a;
   const core = (0.213 * Math.min(255, r + 70) + 0.715 * Math.min(255, g + 70) + 0.072 * Math.min(255, b + 70)) / 255;
+  if (original) {
+    // Die LED-Spuren tragen die Dimmung der realen Show bereits in sich.
+    // Farbiges Licht bekommt einen hellen Kern. Das Loch im Auge und
+    // abgeschaltete Pixel bleiben dunkel, Farbton und Punktgröße bleiben erhalten.
+    const u = Math.min(1, (a - 0.06) / 0.94);
+    const exposed = 1 - (1 - u) ** 4;
+    return 0.06 + exposed * (0.94 + 1.08 * Math.max(0, 0.94 - core)) + Math.max(0, a - 1);
+  }
   const mid = Math.max(0, 1 - a);
   const fill = Math.max(0, 0.86 - core);
   return a + (Math.min(1, a) - 0.06) * (0.94 * mid + 0.78 * fill);
@@ -350,7 +358,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     rest[0] = (x - fitX) * fitK * size; rest[1] = (y - fitY) * fitK * size; rest[2] = z * fitK * size;
     // volle Grundhelligkeit, Effekte nur obendrauf; der Lichtlauf läuft entlang der Form (ersetzt den diagonalen Schimmer)
     a = lift(a);
-    if (balanceLights) a = previewLight(a, rest[4], rest[5], rest[6]);
+    if (balanceLights) a = previewLight(a, rest[4], rest[5], rest[6], b.original);
     if (b.run === true && a >= 1) a += runLight(rankOf(b)[j], time, b.runLight); // b.runLight: eigener Lauf (Logo)
     rest[3] = a + quietLightBoost(b.quietLight, j, time, quiet, a);
     return rest;

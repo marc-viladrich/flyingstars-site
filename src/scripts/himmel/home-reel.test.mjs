@@ -45,3 +45,14 @@ test('Bei später Lieferung läuft die Bewegung über den geplanten Schnitt hina
   assert.ok(y(2.15) > y(2) && y(2.15) < 2);
   assert.equal(shot.hold, 2.5);
 });
+
+test('Kürzere Runde, mehr Zeit für das lila Gesicht und die Belichtung der Originalspuren', async () => {
+  const duration = Object.values(HOME_REEL).flatMap(s => s.ranges).reduce((sum, r) => sum + r[3], 0);
+  assert.ok(duration > 65 && duration < 71);
+  const led = HOME_REEL.display;
+  const face = led.ranges.at(-1);
+  assert.ok(face[1] >= 4 && face[2] <= 8.6 && face[3] >= 2.6);
+  assert.equal((await buildShot(led)).original, true);
+  assert.equal((await buildShot(HOME_REEL.bokkenrijders)).original, true);
+  assert.equal((await buildShot(HOME_REEL.gt)).original, false);
+});

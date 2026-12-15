@@ -158,3 +158,18 @@ test('Vorschau hebt dunkle Farben und Halbtöne an, Schwarz und Weiß bleiben er
   assert.ok(light[5] > 1.15 && light[5] < 1.5);
   assert.equal(light[6], 1);
 });
+
+test('Originalspuren bekommen in den Vorschauen mehr Licht, dunkle LED-Pixel bleiben aus', t => {
+  const { field } = fixture(t, { balanceLights: true });
+  const pts = points(3).map((p, i) => [...p.slice(0, 3), ...(i === 2 ? [255, 255, 255] : [100, 0, 255])]);
+  const sample = original => {
+    const live = (_p, j, _t, out) => { out[3] = [0, 0.38, 1][j]; };
+    field.show({ beats: [{ pts, original, live }] }, pts.length, 1, { instant: true });
+    return field.drones(pts.length).map(p => p[2]);
+  };
+  const generated = sample(false);
+  const clip = sample(true);
+  assert.equal(clip[0], 0);
+  assert.ok(clip[1] > 1.2 && clip[1] > generated[1]);
+  assert.equal(clip[2], 1);
+});

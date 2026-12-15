@@ -45,3 +45,32 @@ test('Teaser · die Eheringe laden in beiden Größen und lassen die Show weiter
   assert.deepEqual([...new Set(beats.map(b => b.reel.n))], [100, 200]);
   for (const b of beats) assert.ok(b.pts.length > 0);
 });
+
+test('Auf den kleinen Sportwagen folgt direkt der detaillierte GT ohne zweiten Drehzahlmesser', async () => {
+  for (const id of ['start', 'marke']) {
+    const cars = REELS[id].items.filter(r => ['drehzahl', 'sportwagen'].includes(r.motif));
+    const { beats } = await buildReel(cars);
+    const [tacho, morph, coupe, gt] = beats.slice(-4);
+    // Ein Frame kann über das Ende hinauslaufen. Die Nadel muss exakt
+    // auf dem Startpunkt des Umbaus landen, sonst startet ein zweiter Anflug.
+    assert.deepEqual(poseAt(tacho, tacho.hold + 0.1).map(p => p.slice(0, 3)), morph.pts.map(p => p.slice(0, 3)));
+    assert.equal(coupe.reel.n, 200);
+    assert.ok(!coupe.umbau && coupe.live);
+    assert.equal(gt.reel.pkg, 'ODYSSEY');
+    assert.ok(gt.reel.n >= 660 && gt.pts.length === gt.reel.n);
+    assert.ok(gt.live && !gt.cloud && !gt.umbau);
+    assert.equal(beats.filter(b => b.umbau).length, 1);
+    const flat = await buildReel(cars, { art: '2d' });
+    assert.ok(flat.beats.every(b => b.reel.n <= 300 && b.reel.motif !== 'sportwagen'));
+  }
+});
+
+test('Die Flaggen zeigen jeweils nur einen kurzen Ausschnitt der Welle', async () => {
+  const { REEL_RATE } = await import('./show-teaser.js');
+  const { beats } = await buildReel(REELS.start.items.filter(r => r.motif?.endsWith('fahne')));
+  assert.equal(beats.length, 2);
+  for (const beat of beats) {
+    assert.ok(beat.hold / REEL_RATE >= 1 && beat.hold / REEL_RATE < 1.6);
+    assert.notDeepEqual(poseAt(beat, 0), poseAt(beat, beat.hold));
+  }
+});

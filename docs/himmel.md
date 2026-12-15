@@ -84,15 +84,19 @@ Die 300 Lichter des Seitenschwarms steigen in sieben Goldspuren auf. Sobald die 
 erlöschen die Spuren und das Feuerwerk mit Goldregen beginnt. Auch bei langsamer Verbindung fliegt der Schwarm
 nur einmal an. Auf das Feuerwerk folgen das FlyingStars-Logo und der Phönix. Dessen Geometrie berechnet der
 gemeinsame Worker vorab.
-`src/scripts/himmel/home-reel.js` enthält die Schnittfolge mit 30 Motiven für insgesamt 74,72 Sekunden.
+`src/scripts/himmel/home-reel.js` enthält die Schnittfolge mit 30 Motiven für insgesamt 69,51 Sekunden.
+Die LED-Wand erhält nach dem Countdown 2,74 Sekunden für das lila Gesicht und seinen Blickwechsel.
 Jeder Ausschnitt bestimmt Akt, Anfang und Ende auf der ursprünglichen Szenenuhr und die Dauer auf der Startseite.
 Bei Umbauten wie Maske → Schädel und Torte → 50 folgen mehrere Akte innerhalb desselben Ausschnitts aufeinander.
 Die Kamera bleibt für den ganzen Ausschnitt gleich. Für den Bildrahmen zählen nur leuchtende Punkte.
 Beim Oktopus bleiben Kopf und Arme im Bild. Die Tinte darf den unteren Rand überqueren.
 
 Reel und Konfigurator-Teaser gleichen die Helligkeit je Lichtpunkt über `previewLight` in `show-field.js` an.
-Die Korrektur lässt ausgeschaltete LEDs und weiße Konturen unverändert. Im unteren Teaser beginnt der Sprung
-des Pumas direkt in der Endpose des Umbaus. `src/scripts/show-teaser-motion.test.mjs` prüft diesen Anschluss,
+Originalspuren behalten beim Schnitt ihre Kennzeichnung, damit die Vorschau ihre gedimmten Farben stärker
+aufhellen kann. Ausgeschaltete LEDs und voll leuchtendes Weiß bleiben unverändert.
+Der untere Teaser spielt bei 4,4-fachem Tempo. Deutschland und Europa zeigen jeweils einen kurzen Ausschnitt
+der Welle. Auf den Sportwagen mit 200 Drohnen folgt direkt der GT mit 700 Drohnen. Der Sprung
+des Pumas beginnt direkt in der Endpose des Umbaus. `src/scripts/show-teaser-motion.test.mjs` prüft diesen Anschluss,
 den Vorlauf und die Ringmotive. Die Startfolge und den Geometrie-Worker prüft `src/scripts/himmel/home-reel.test.mjs`.
 
 Zwischen den Motiven läuft das Licht diagonal aus und wieder ein. Die Geometrie wechselt im Dunkeln.
