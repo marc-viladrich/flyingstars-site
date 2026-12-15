@@ -41,7 +41,6 @@ async function fillInquiry(page: Page) {
   await page.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
   await page.locator('#f-ort').fill('Osnabrück');
   await page.locator('[data-date-open]').check();
-  await page.locator('label').filter({ has: page.locator('input[name=art][value=offen]') }).click(); // Pflicht seit Runde 5
   // WebKit under serial load occasionally drops the first "Weiter" click (all fields valid, step 1 stays, no error).
   // Retry the step change instead of timing out on an invisible step-2 field.
   await expect(async () => {
