@@ -365,6 +365,12 @@
   @keyframes sent-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .sent-bar) { display: none; }
   @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .sent-bar) { display: none; } }
+  /* Logo im zweiten Schritt (15.12.2026): Ablagefläche in Feldhöhe, gestrichelt wie die Knöpfe „Optional ergänzen“ */
+  span ~ :global(:where(.inquiry) .ask .logo-pick[hidden]), span ~ :global(:where(.inquiry) .ask .logo-att[hidden]) { display: none; }
+  span ~ :global(:where(.inquiry) .ask .logo-drop) { display: flex; align-items: center; gap: var(--space-2-5); min-height: 3rem; padding: var(--space-2) var(--space-3-5); border: 1px dashed var(--line-strong); border-radius: var(--radius-12); color: var(--muted); font-size: var(--text-base); cursor: pointer; transition: color var(--dur-control), border-color var(--dur-control); }
+  span ~ :global(:where(.inquiry) .ask .logo-drop svg) { flex: none; width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  span ~ :global(:where(.inquiry) .ask .logo-drop:hover), span ~ :global(:where(.inquiry) .ask .logo-drop.is-drag) { color: var(--text); border-color: var(--ink-subtle); }
+  span ~ :global(:where(.inquiry) .ask .logo-drop:has(:focus-visible)) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
   span ~ :global(:where(.inquiry) .ask .logo-att-list) { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2-5); }
   span ~ :global(:where(.inquiry) .ask .logo-att-list li) { display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; padding: var(--space-1-5) var(--space-1-5) var(--space-1-5) var(--space-1-5); border: 1px solid var(--line-strong); border-radius: var(--radius-12); background: var(--surface); min-width: 0; }
   span ~ :global(:where(.inquiry) .ask .logo-att-thumb) { flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: var(--radius-9); overflow: hidden; }

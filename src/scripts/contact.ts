@@ -402,16 +402,13 @@ if (form) {
   takeDate(initial);
   syncDiscount();
   recheckStep1(form, true); // ein Datum aus dem gemeinsamen Zustand zählt wie ein eingetragenes (step1-gate.ts)
-  // Runde 6: ein angehängtes Logo gehört zu den letzten Angaben von Schritt 1 (step1-gate.ts), die stehen dann offen
-  const revealForLogo = () => { const selected = getLogoInquiry(); if (selected?.original || selected?.preview) revealStep1More(form); };
-  window.addEventListener('flyingstars:logo-inquiry', revealForLogo); void logoInquiryReady.then(revealForLogo);
   window.addEventListener('flyingstars:logo-inquiry', () => {
     // Das im Konfigurator angehängte Logo bringt seine Drohnenzahl mit (nur bei einem neuen Anhang)
     const shown = logoInquiry.takeShow();
-    if (shown) { setShow({ drones: shown.drones }); shareDrones(); hint.skip(); }
+    if (shown && Number.isFinite(shown.drones)) { setShow({ drones: shown.drones }); shareDrones(); hint.skip(); }
   });
   // ein Anhang aus dieser Sitzung (andere Seite, neu geladen): Angaben aus der Adresse gehen vor
-  void logoInquiryReady.then(() => { const shown = logoInquiry.takeShow(); if (shown && !prefill.drohnen) { setShow({ drones: shown.drones }); shareDrones(); hint.skip(); } });
+  void logoInquiryReady.then(() => { const shown = logoInquiry.takeShow(); if (shown && Number.isFinite(shown.drones) && !prefill.drohnen) { setShow({ drones: shown.drones }); shareDrones(); hint.skip(); } });
   // Runde 4 (Marc, 13.12.2026): „Wollt ihr uns noch etwas mitteilen?“ bleibt leer für eigene Worte. Früher stand hier eine
   // Zusammenfassung aus dem Konfigurator (`show`, mit Drohnenzahl und Motiven) oder der Himmelstext (`text`); änderte man
   // danach die Zahl in Schritt 1, war der Entwurf veraltet. Alles Strukturierte reist in den eigenen Feldern (anlass, drohnen,
@@ -810,6 +807,9 @@ if (form) {
       if (field?.value) openOpt(box.dataset.opt!, false);
       field?.addEventListener('change', () => { if (field.value) openOpt(box.dataset.opt!, false); });
     });
+    // ein Logo aus dieser Sitzung (Schritt 2, logo-inquiry-form.ts) steht offen wie ein ausgefülltes Feld
+    const openForLogo = () => { const selected = getLogoInquiry(); if (selected?.original || selected?.preview) openOpt('logo', false); };
+    window.addEventListener('flyingstars:logo-inquiry', openForLogo); void logoInquiryReady.then(openForLogo);
   }
   // Runde 4 (Marc, 13.12.2026, Bildschirmaufnahme iPhone): Ein Tipp in ein Feld öffnete die Tastatur, und die Seite schob
   // das Feld über den oberen Rand hinaus; erst die erste Eingabe holte es zurück. Safari blendet das Feld beim Fokus ein und

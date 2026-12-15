@@ -1,7 +1,24 @@
-import { getLogoInquiry, removeLogoInquiry, clearLogoInquiry, logoInquiryReady, logoInquiryVersion } from './logo-inquiry.mjs';
+import { attachLogoFile, getLogoInquiry, removeLogoInquiry, clearLogoInquiry, logoInquiryReady, logoInquiryVersion } from './logo-inquiry.mjs';
 import { t } from '../i18n/ui.mjs';
 export function logoInquiryForm(form: HTMLFormElement) {
   const box = form.querySelector<HTMLElement>('[data-logo-inquiry]')!;
+  // Marc, 15.12.2026: Logo im zweiten Schritt wählen (Klick, Tastatur oder Ablegen); gespeichert und gesendet wird es wie bisher
+  // über attachLogoFile. Mit Anhang tritt die Auswahl zurück und der Anhang steht an ihrer Stelle.
+  const pick = form.querySelector<HTMLElement>('[data-logo-pick]');
+  const file = pick?.querySelector<HTMLInputElement>('input[type=file]') ?? null;
+  const drop = pick?.querySelector<HTMLElement>('[data-logo-drop]') ?? null;
+  const err = pick?.querySelector<HTMLElement>('[data-logo-err]') ?? null;
+  const take = (chosen: File | undefined) => {
+    if (!chosen) return;
+    if (err) err.textContent = '';
+    attachLogoFile(chosen).then(() => box.querySelector<HTMLButtonElement>('.logo-att-x')?.focus())
+      .catch(() => { if (err) err.textContent = t('logoInquiry.invalid'); });
+  };
+  file?.addEventListener('change', () => { take(file.files?.[0]); file.value = ''; });
+  const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+  drop?.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); drop.classList.add('is-drag'); });
+  drop?.addEventListener('dragleave', () => drop.classList.remove('is-drag'));
+  drop?.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); drop.classList.remove('is-drag'); take(e.dataTransfer?.files?.[0]); });
   let urls: string[] = [], taken = 0;
   const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
   const buttonText = () => {
@@ -12,6 +29,7 @@ export function logoInquiryForm(form: HTMLFormElement) {
     urls.forEach(url => URL.revokeObjectURL(url)); urls = []; box.replaceChildren();
     const selected = getLogoInquiry();
     box.hidden = !selected || !(selected.original || selected.preview);
+    if (pick) pick.hidden = !box.hidden;
     if (box.hidden || !selected) { button.textContent = buttonText(); return; }
     // Runde 28, Designpass (Claude): Feld „Euer Logo“ mit zwei Kacheln (Original auf hellem Grund, weil Logos meist dunkel
     // auf transparent sind; Punktbild auf Bühnengrund), ein kurzer Hinweis darunter
@@ -32,7 +50,7 @@ export function logoInquiryForm(form: HTMLFormElement) {
       }
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'logo-att-x'; remove.textContent = '×'; remove.title = t('logoInquiry.remove');
       remove.setAttribute('aria-label', `${t('logoInquiry.remove')}: ${name}`);
-      remove.addEventListener('click', () => { removeLogoInquiry(key); box.querySelector<HTMLButtonElement>('button')?.focus(); }); row.append(remove); list.append(row);
+      remove.addEventListener('click', () => { removeLogoInquiry(key); (box.hidden ? file : box.querySelector<HTMLButtonElement>('button'))?.focus(); }); row.append(remove); list.append(row);
     }
     const hint = document.createElement('span'); hint.className = 'hint'; hint.textContent = t('logoInquiry.purpose');
     box.append(label, list, hint);
