@@ -399,6 +399,11 @@
     "en": "The story",
     "nl": "Het verhaal"
   },
+  "casestudy.viewCaseStudy": {
+    "de": "Fallstudie ansehen",
+    "en": "View case study",
+    "nl": "Bekijk de case"
+  },
   "casestudy.whatAppearedInTheSky": {
     "de": "Was am Himmel zu sehen war.",
     "en": "What appeared in the sky.",
