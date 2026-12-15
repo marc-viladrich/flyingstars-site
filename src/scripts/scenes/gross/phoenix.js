@@ -552,19 +552,24 @@ function flightScene(n, caption, liftBase) {
   const at = (t) => Array.from({ length: k }, (_, j) => [...pose(j, t, [0, 0, 0]), ...M.cols[j]]);
   const litPts = at(0);
   const rest = n > k ? reserve(n - k, litPts) : [];
-  // Einpassung (Runde 7, 13.12.2026, Marc: „Phönix größer … näher an die Ränder, füllt mehr vom Canvas, majestätischer“):
-  // der ganze Flug dicht abgetastet (bisher 11 Zeitpunkte; der rechte Flügel reichte zwischen ihnen bis zu 0,39 weiter
-  // als die Einpassung annahm und konnte auf schmalen Bühnen über den Rand ragen). Weil fitPts damit die ganze
-  // Eigenbewegung enthalten, ist die Reserve der Engine für Eigenbewegung (Faktor 0,9) doppelt; FILL gibt sie dem Motiv
-  // zurück, gemessen an den Grenzen der Bühne: am Handy (390 px, die Breite begrenzt) bleiben 11 px bis zum Rand, am
-  // Desktop (die Höhe begrenzt) etwa 4 % der Bühnenhöhe. Gleiche Drohnen, gleiche Bewegung, nur der Maßstab.
-  const flight = Array.from({ length: Math.round(HOLD_3D / 0.2) + 1 }, (_, i) => Math.min(HOLD_3D, i * 0.2))
-    .flatMap((t) => at(t).map((p) => p.slice(0, 3)))
-    .filter((_, i) => i % 3 === 0);
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const p of flight) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const fitPts = flight.map((p) => [cx + (p[0] - cx) / FILL, cy + (p[1] - cy) / FILL, p[2] / FILL]);
+  // Das Startseiten-Reel vermisst nur seinen kurzen Ausschnitt selbst.
+  // Die vollständige Flugkurve erst beim Einpassen im Konfigurator abtasten.
+  let bounds;
+  function flightBounds() {
+    // Einpassung (Runde 7, 13.12.2026, Marc: „Phönix größer … näher an die Ränder, füllt mehr vom Canvas, majestätischer“):
+    // der ganze Flug dicht abgetastet (bisher 11 Zeitpunkte; der rechte Flügel reichte zwischen ihnen bis zu 0,39 weiter
+    // als die Einpassung annahm und konnte auf schmalen Bühnen über den Rand ragen). Weil fitPts damit die ganze
+    // Eigenbewegung enthalten, ist die Reserve der Engine für Eigenbewegung (Faktor 0,9) doppelt; FILL gibt sie dem Motiv
+    // zurück, gemessen an den Grenzen der Bühne: am Handy (390 px, die Breite begrenzt) bleiben 11 px bis zum Rand, am
+    // Desktop (die Höhe begrenzt) etwa 4 % der Bühnenhöhe. Gleiche Drohnen, gleiche Bewegung, nur der Maßstab.
+    const flight = Array.from({ length: Math.round(HOLD_3D / 0.2) + 1 }, (_, i) => Math.min(HOLD_3D, i * 0.2))
+      .flatMap((t) => at(t).map((p) => p.slice(0, 3)))
+      .filter((_, i) => i % 3 === 0);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of flight) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    return flight.map((p) => [cx + (p[0] - cx) / FILL, cy + (p[1] - cy) / FILL, p[2] / FILL]);
+  }
 
   return {
     beats: [{
@@ -581,7 +586,7 @@ function flightScene(n, caption, liftBase) {
           o[3] = light(j, t);
         },
       }),
-      fitPts,
+      get fitPts() { return bounds ??= flightBounds(); },
       drones: k,
       shimmer: false,
     }],

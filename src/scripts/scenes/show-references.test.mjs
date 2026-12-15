@@ -87,3 +87,27 @@ test('Bokkenrijders · Originalspuren in der Einzelansicht und bei beiden Umbaut
     }
   }
 });
+
+test('Kolibri · alle Einzelbilder sitzen etwas links und tiefer, die Geschichte behält ihre Kamera', async () => {
+  const { OCCASIONS } = await import('../../content/show-configurator.js');
+  const { buildSequence } = await import('../show-scenes.js');
+  const bird = OCCASIONS.flatMap(o => o.motifs).find(m => m.id === 'kolibri');
+  for (const [tier, n] of [['SPARK', 150], ['HORIZON', 200], ['HORIZON', 300], ['ODYSSEY', 400]]) {
+    const source = await (await prepareScene(bird.tiers[tier], n))();
+    const { beats } = await buildSequence([bird], tier, n);
+    for (const [i, b] of beats.entries()) {
+      const original = source.beats[i];
+      if (tier === 'ODYSSEY') {
+        assert.deepEqual(b.fitPts, original.fitPts);
+        continue;
+      }
+      const frame = original.fitPts ?? original.pts;
+      assert.equal(b.fitPts?.length, frame.length);
+      for (const [j, [x, y, z]] of b.fitPts.entries()) {
+        const [u, v, w] = frame[j];
+        assert.ok(x - u > .04 && x - u < .08 && y - v > .03 && y - v < .07);
+        assert.equal(z, w);
+      }
+    }
+  }
+});

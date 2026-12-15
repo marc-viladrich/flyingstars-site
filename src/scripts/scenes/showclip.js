@@ -14,10 +14,11 @@ import { decodeClip } from '../show-clip-decoder.js';
 const cache = new Map();
 /** Spuren je Show (Präfix der Ausschnitt-ID): so viele Drohnen braucht ein Ausschnitt, bevor er geladen ist. */
 // fe: Frühlingsfest Essen (Nachbau, nur die 198 leuchtenden Spuren, scripts/showclip-compact.mjs)
-const counts = { 'ahk-handschlag': 120, 'ahk-handschlag-100': 100 };
+const counts = { 'fe-auge': 220, 'ahk-handschlag': 120, 'ahk-handschlag-100': 100 };
 const showCounts = { fs: 300, bk: 600, fe: 198, wh: 80, st: 702 };
 /** Referenz-Ausschnitte, die direkt aus einer Fallstudien-Showfolge geladen werden (ohne doppelte Binärdatei). */
 const clipUrls = {
+  'fe-auge': '/media/projekte/fruehlingsfest-essen/showfolge/f08.fsb',
   'st-wal': '/media/projekte/statia-oranjestad/showfolge/s05.fsb',
   'st-delfin-qualle': '/media/projekte/statia-oranjestad/showfolge/s04.fsb',
   'st-vogelflug': '/media/projekte/statia-oranjestad/showfolge/s08.fsb',

@@ -104,7 +104,10 @@ function padReserve(beat, n, previous) {
   const fitPts = beat.fitPts ?? beat.pts.map((p) => p.slice(0, 3));
   // Auch dunkle Drohnen zählen beim Positionsvergleich der Engine. Sie bleiben
   // über nahtlose Schnitte stehen, damit keine zusätzliche Flugpause entsteht.
-  const reuse = beat.seamless && previous?.drones === k && previous.pts.length === n && previous.frame === beat.frame;
+  // Auch getrennt benannte Ausschnitte können dieselben Einpassungspunkte
+  // teilen (z. B. der Aufstieg des Kraken).
+  const sameView = previous?.frame === beat.frame || (beat.fitPts && previous?.fitPts === beat.fitPts);
+  const reuse = beat.seamless && previous?.drones === k && previous.pts.length === n && sameView;
   const rest = reuse ? previous.pts.slice(k) : reserve(n - k, beat.pts);
   const origLive = beat.live;
   const live = origLive

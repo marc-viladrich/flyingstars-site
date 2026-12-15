@@ -1,5 +1,5 @@
 import { t as message } from '../../../i18n/ui.mjs';
-// Der Satellit (Runde 11, große Motive, Anlass Marketing, ab 700 Drohnen). Kandidat FSK-025 der Motiv-Shortlist
+// Der Satellit (Runde 11, große Motive, Anlass Marketing, ab 400 Drohnen). Kandidat FSK-025 der Motiv-Shortlist
 // (freelance/clients/flyingstars/25-motiv-shortlist-2026-11-20), Referenz „Satellite unfolding solar panels · 700“.
 // Gebaut wie die 3D-Fahrzeuge (catalog-3d/technik.js): ein mechanischer Körper aus wenigen klaren Teilen, nur Kanten und
 // Linien, keine Füllung. Lesbar an drei Zeichen: der Rumpf als Kasten (zwölf Kanten, Folie in Gold), zwei lange
@@ -10,20 +10,19 @@ import { t as message } from '../../../i18n/ui.mjs';
 // Klappen. Mehr Drohnen kaufen längere Flügel (vier statt drei Segmente), Speisehorn mit Streben, Düse und eine zweite
 // Antenne, im 3D+ dazu Breitenkreise auf der Erde.
 //
-//   satellite3d (3D, ab 700): der Satellit fliegt eingeklappt ein, klappt beide Flügel aus und schwenkt; die Flügel
+//   satellite3d (3D, ab 400): der Satellit fliegt eingeklappt ein, klappt beide Flügel aus und schwenkt; die Flügel
 //     drehen sich zur Sonne (Drehung um ihre Längsachse, das Raster verkürzt sich sichtbar), Sonnenglanz läuft über die
 //     Zellen, die Positionslampe blinkt.
-//   satelliteStory (3D+, ab 700): vier Akte über der Erdkrümmung. Er steht eingeklappt im Orbit, erst klappt der linke
+//   satelliteStory (3D+, ab 400): vier Akte über der Erdkrümmung. Er steht eingeklappt im Orbit, erst klappt der linke
 //     Flügel aus, dann der rechte, dann sendet die Antenne einen Lichtimpuls: drei Ringe lösen sich nacheinander aus der
 //     Schüssel, fliegen weiter werdend zur Erde und liegen dort als Ausleuchtungszone (Footprint), die nachglüht.
 // Steigerung von Rakete und Mondlandung (in der Motivliste direkt dahinter): die Teile heißen wie in der Mondlandung
 // (rocket, trail, world, stars), so bleiben die Drohnen beim Motivwechsel in ihrem Teil: die gelandete Rakete wird der
 // Satellit, die Mondoberfläche die Erdkrümmung, der Sternenhimmel bleibt, Flagge und Staub werden die Signalringe.
-// Wächter: scripts/satellit.test.mjs.
+// Wächter: scripts/satellit.test.mjs und src/scripts/scenes/continuous-stories.test.mjs.
 import { TAU, GOLD, WARM, CYAN, BLUE, DIAMOND, RED, VIOLET, mix, smooth, yaw, roll, pitch, part, act, hash, sparkle } from '../../show-motion.js';
-import { curves, spot, assemble } from '../catalog-3d/kit.js';
+import { curves, spot, cluster, assemble } from '../catalog-3d/kit.js';
 
-const lerp = (a, b, u) => a + (b - a) * u;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
@@ -43,7 +42,6 @@ const HX = 0.18, HY = 0.21, HZ = 0.17; // halbe Kantenlängen des Rumpfs
 const X0 = HX + 0.15; // inneres Scharnier jedes Flügels (am Ende des Auslegers)
 const SW = 0.34, SH = 0.62; // Segment: Breite entlang des Flügels, Höhe
 const segments = (lv) => (lv >= 2 ? 4 : 3);
-const HINGE_GAP = 0.03; // Spalt zwischen zwei Paneelen am Klappscharnier
 const CLOSED = 1.36; // Scharnierwinkel eingeklappt (rad): Zickzack mit genug Abstand zwischen den Segmenten
 // Parabolantenne unter dem Rumpf, zur Erde und etwas zum Publikum geneigt
 const DISH = { v: [0, -HY - 0.1, 0.02], axis: norm([0, -1, 0.42]), R: 0.25, depth: 0.075 };
@@ -52,9 +50,26 @@ const PULSE_R = [0.8, 0.57, 0.34]; // Ringe in der Schüssel, die als Lichtimpul
 /** Punkt der Schüssel bei Radius r (Anteil von R) und Winkel a. */
 const dishAt = (r, a) => { const rr = r * DISH.R, h = DISH.depth * r * r; return add(DISH.v, add(mul(DISH.axis, h), add(mul(DISH_E1, Math.cos(a) * rr), mul(DISH_E2, Math.sin(a) * rr)))); };
 
+// Pro Flügel etwa 27 % des Satelliten. Ganze Spalten und Zeilen belegen,
+// damit das Ausdünnen sich kreuzender Linien keine Lücken in Zellen reißt.
+// Die beiden angrenzenden Segmente teilen sich die Spalte am Scharnier.
+function solarPanels(n, K) {
+  const budget = n * (K === 4 ? 0.295 : 0.27);
+  const step = Math.sqrt((K * SW * SH) / budget);
+  const divisions = Math.max(2, Math.round(SW / step));
+  const cols = divisions * K + 1, rows = Math.round(budget / cols);
+  const frame = [], grid = [];
+  for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) {
+    const border = x % divisions === 0 || y === 0 || y === rows - 1;
+    (border ? frame : grid).push([X0 + SW * x / divisions, SH * (y / (rows - 1) - 0.5), 0]);
+  }
+  const mirror = ([x, y, z]) => [-x, y, z];
+  return [cluster('frameR', frame), cluster('gridR', grid), cluster('frameL', frame.map(mirror)), cluster('gridL', grid.map(mirror))];
+}
+
 /** Teile des Satelliten in Ruhelage (Flügel ausgeklappt, flach, zum Publikum). */
-function satParts(lv) {
-  const K = segments(lv), parts = [];
+function satParts(lv, n) {
+  const parts = solarPanels(n, segments(lv));
   // Rumpf: zwölf Kanten
   const c = (sx, sy, sz) => [sx * HX, sy * HY, sz * HZ];
   const edges = [];
@@ -67,22 +82,6 @@ function satParts(lv) {
   parts.push(curves('foil', face, { w: 0.8 }));
   // Ausleger und Joch: vom Rumpf zum inneren Scharnier, ein Dreieck (mechanisch, nicht bloß eine Stange)
   for (const s of [1, -1]) parts.push(curves(s > 0 ? 'yokeR' : 'yokeL', [[[s * HX, 0, 0], [s * X0, SH * 0.32, 0]], [[s * HX, 0, 0], [s * X0, -SH * 0.32, 0]]], { w: 0.9 }));
-  // Flügel: Segmentrahmen und Zellenraster (eine Senkrechte, drei bis vier Waagerechte je Segment)
-  const rows = lv >= 1 ? 4 : 3;
-  for (const s of [1, -1]) {
-    const frame = [], grid = [];
-    for (let i = 0; i < K; i++) {
-      const x0 = s * (X0 + i * SW), x1 = s * (X0 + (i + 1) * SW), y = SH / 2;
-      // Waagerechte enden kurz vor einem Klappscharnier (Spalt zwischen den Paneelen): eingeklappt laufen die Segmente
-      // dort spitz zusammen, und zwei Drohnen kämen sich zu nahe
-      const g0 = x0 + s * (i > 0 ? HINGE_GAP : 0), g1 = x1 - s * (i < K - 1 ? HINGE_GAP : 0);
-      frame.push([[x0, -y, 0], [x0, y, 0]], [[g0, y, 0], [g1, y, 0]], [[g0, -y, 0], [g1, -y, 0]]);
-      if (i === K - 1) frame.push([[x1, -y, 0], [x1, y, 0]]);
-      grid.push([[(x0 + x1) / 2, -y, 0], [(x0 + x1) / 2, y, 0]]);
-      for (let r = 1; r <= rows; r++) { const yy = -y + (r * SH) / (rows + 1); grid.push([[g0, yy, 0], [g1, yy, 0]]); }
-    }
-    parts.push(curves(s > 0 ? 'frameR' : 'frameL', frame, { w: 1.15 }), curves(s > 0 ? 'gridR' : 'gridL', grid, { w: 0.62 }));
-  }
   // Antenne: Mast, Schüsselrand, Rippen, Impulsringe; ab Stufe 1 Speisehorn mit drei Streben
   parts.push(curves('mast', [[[0, -HY, 0], DISH.v]]));
   parts.push(curves('dish', [{ pts: Array.from({ length: 56 }, (_, i) => dishAt(1, (i / 56) * TAU)), closed: true }, ...[0, 1, 2, 3].map((k) => Array.from({ length: 9 }, (_, i) => dishAt(0.12 + (0.88 * i) / 8, (k / 4) * TAU + Math.PI / 4)))], { w: 1.1 }));
@@ -122,7 +121,7 @@ const PULSE = (tag) => (tag.startsWith('puls') ? +tag.slice(4) : -1);
 
 /** Der Satellit als Drohnenmodell: Punkte in Ruhelage, Teilnamen, Flügelstellen, Winkel der Impulsringe. */
 export function satModel(n, lv = satLevel(n)) {
-  const K = segments(lv), { pts, tags } = assemble(satParts(lv), n);
+  const K = segments(lv), { pts, tags } = assemble(satParts(lv, n), n);
   const wing = pts.map((p, j) => (WING_TAGS.has(tags[j]) ? wingSlot(p, K) : null));
   // Winkel jeder Ringdrohne in der Schüssel (für die Zuordnung zum Footprint ohne Kreuzungen)
   const ang = pts.map((p, j) => { if (PULSE(tags[j]) < 0) return 0; const q = sub(p, DISH.v); return Math.atan2(dot(q, DISH_E2), dot(q, DISH_E1)); });
@@ -132,9 +131,10 @@ export function satModel(n, lv = satLevel(n)) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Bewegung
 // ---------------------------------------------------------------------------------------------------------------------
-/** Scharnierwinkel eines Flügels, der zur Zeit t0 über dur Sekunden aufklappt; das äußere Segment folgt mit lag s je
- * Segment (Nachlauf). Vorher eingeklappt (CLOSED), danach flach. */
-const unfold = (t, t0, dur, lag = 0.35) => (i) => CLOSED * (1 - ease((t - t0 - lag * i) / dur));
+/** Winkel und Licht folgen demselben Öffnungsgrad. Jedes weitere Segment
+ * folgt dem vorherigen mit 0,35 Sekunden Nachlauf. */
+const opening = (t, t0, dur, i) => ease((t - t0 - 0.35 * i) / dur);
+const unfold = (t, t0, dur) => (i) => CLOSED * (1 - opening(t, t0, dur, i));
 
 /** Körperhaltung: Schwenk (yaw), Diagonale in der Bildebene (roll), leichte Aufsicht; Mitte bei (cx, cy). */
 function placeBody(o, ya, ro, cx, cy, sc = 1) { yaw(o, ya); roll(o, ro); pitch(o, 0.1); o[0] = o[0] * sc + cx; o[1] = o[1] * sc + cy; o[2] *= sc; return o; }
@@ -159,20 +159,35 @@ const satColour = (tag, p) => {
   if (tag.startsWith('puls')) return mix(CYAN, DIAMOND, 0.3);
   return DIAMOND; // Schüssel
 };
-/** Licht der Flügel: Sonnenglanz läuft über die Zellen, stärker, je mehr der Flügel zur Sonne steht. */
-const panelLight = (tag, p, t, k = 1) => (tag.startsWith('grid') || tag.startsWith('frame') ? 1 + 0.42 * k * Math.exp(-((((Math.abs(p[0]) - X0) / (SW * 4) - ((t / 5.5) % 1.4 - 0.2)) / 0.09) ** 2)) : 1);
+/** Gefaltet überlagern sich Zellen in der Projektion. Das Licht steigt mit
+ * dem tatsächlichen Öffnungswinkel des Segments, danach läuft der Glanz darüber. */
+function panelLight(m, j, t, openAt, duration, shine) {
+  const w = m.wing[j];
+  if (!w) return 1;
+  const open = opening(t, openAt, duration, w.i);
+  const folded = m.tags[j].startsWith('frame') ? 0.45 : 0.14;
+  const x = (w.i + w.a / SW) / m.K;
+  const gloss = Math.exp(-(((x - ((shine / 5.5) % 1.4 - 0.2)) / 0.09) ** 2));
+  return folded + open * (1 - folded + 0.42 * gloss);
+}
 /** Positionslampe: kurzer Doppelblitz alle 2,4 s. */
 const blink = (t) => { const u = ((t % 2.4) + 2.4) % 2.4; return 0.7 + 0.9 * (Math.exp(-(((u - 0.1) / 0.06) ** 2)) + Math.exp(-(((u - 0.4) / 0.06) ** 2))); };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 3D: der Satellit klappt aus und schwenkt
 // ---------------------------------------------------------------------------------------------------------------------
-const H3 = { open: 0.8, dur: 3.2, hold: 13, yaw0: 0.42, roll: 0.3 };
+// Der Rumpf driftet auf einem flachen Bogen weiter, während die Scharniere
+// zwischen den Bewegungen ihre Richtung wechseln oder zur Ruhe kommen.
+const orbitX = t => 0.095 * Math.sin(TAU * t / 11);
+const orbitY = t => 0.074 * Math.cos(TAU * t / 11);
+const BANK = 0.09;
+const bank = t => BANK * Math.sin(TAU * t / 14);
+const H3 = { open: 0.2, dur: 3.8, hold: 13, yaw0: 0.42, roll: 0.3 };
 function pose3d(m, j, t, out) {
   const th = unfold(t, H3.open, H3.dur), on = smooth((t - H3.open - H3.dur) / 2), be = 0.5 * on * Math.sin(((t - 4) * TAU) / 10);
   bodyPoint(m, j, th, th, be, be, out);
   // er schwenkt aus der Dreiviertelansicht hin und her und schwebt
-  return placeBody(out, H3.yaw0 + 0.38 * smooth(t / 3) * Math.sin((t * TAU) / 14), H3.roll, 0, 0.025 * Math.sin((t * TAU) / 6));
+  return placeBody(out, H3.yaw0 + 0.38 * smooth(t / 3) * Math.sin((t * TAU) / 14), H3.roll + bank(t), orbitX(t), orbitY(t));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -180,7 +195,7 @@ function pose3d(m, j, t, out) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Akte auf einer gemeinsamen Zeitachse; jedes Bild beginnt dort, wo das vorige endet (starre Teile, keine Wolke).
 const ACT = [0, 2.5, 7.5, 12.5, 21];
-const STORY = { roll: 0.3, yaw0: 0.5, cx: 0.04, cy: 0.5, sc: 1.32, openL: 2.7, openR: 7.7, dur: 3.4, emit: [13.3, 14.1, 14.9], fly: 2.8 };
+const STORY = { roll: 0.3, yaw0: 0.5, cx: 0.04, cy: 0.5, sc: 1.32, openL: 1.65, openR: 6.55, dur: 4.6, emit: [13.3, 14.1, 14.9], fly: 2.8 };
 // Erde: Kugel weit unten und etwas hinten; S = Punkt unter dem Satelliten (dort landet der Impuls)
 const EARTH = { c: [0, -4.35, -1.3], r: 3.5 };
 const SUB = { g: 0.24, ps: Math.PI / 2 + 0.08 }; // Lage von S auf der Kugel: Polabstand, Länge (π/2 = vorn)
@@ -208,10 +223,16 @@ function footAt(k, a, f1, f2) {
 /** Sterne: feste Punkte im Himmel, nicht auf dem Satelliten oder der Erde. */
 function starField(count, avoid) {
   const out = [];
+  // Freie Bahn für beide Flügel über den gesamten Schwenk. Ein heller Stern
+  // hinter einer Solarzelle sähe beim Vorbeiziehen wie eine defekte Zelle aus.
+  const clearance = STORY.sc * SH / 2 + 0.25;
   // Mindestabstand schrittweise kleiner, bis alle Sterne Platz haben (bei 1000 Drohnen ist der Himmel voller)
   for (let gap = 0.22, i = 0; out.length < count && gap > 0.05; gap *= 0.85) for (let tries = 0; out.length < count && tries < count * 30; tries++, i++) {
     const p = [-1.8 + 3.6 * hash(i * 3 + 1), -0.6 + 1.85 * hash(i * 3 + 2), -0.5 - 0.3 * hash(i * 3 + 3)];
-    if (avoid.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.15)) continue;
+    const x = p[0] - STORY.cx, y = p[1] - STORY.cy;
+    if (Math.abs(y - x * Math.tan(STORY.roll)) < clearance + Math.abs(x) * BANK) continue;
+    if (Math.abs(x) < STORY.sc * SH && y < 0) continue; // Profilansicht und Signalringe
+    if (avoid.some((q) => (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 < 0.15 ** 2)) continue;
     if (out.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < gap)) continue;
     out.push(p);
   }
@@ -234,7 +255,7 @@ export const builders = {
     return { beats: [{ pts: at(0), caption, hold: H3.hold, fitPts, live: (b, j, t, o) => {
       pose3d(m, j, t, o);
       const tag = m.tags[j];
-      o[3] = tag === 'lamp' ? blink(t) : panelLight(tag, m.pts[j], t, smooth((t - 3) / 2));
+      o[3] = tag === 'lamp' ? blink(t) : panelLight(m, j, t, H3.open, H3.dur, t);
     } }] };
   },
 
@@ -250,14 +271,13 @@ export const builders = {
     if (stars.length < ST) throw new Error(`Satellit ${n}: nur ${stars.length} von ${ST} Sternen`);
     // Haltung über die ganze Geschichte: er schwenkt langsam, zum Impuls hin dreht er die Schüssel zur Erde
     // Akt 1: er dreht sich aus dem Profil in die Dreiviertelansicht (kommt ins Bild), Akt 4: Schüssel zur Erde
-    const yawAt = (T) => STORY.yaw0 + 0.75 * (1 - ease(T / ACT[1])) + 0.16 * Math.sin((T * TAU) / 18) - 0.22 * smooth((T - 11.3) / 2.2);
-    const bob = (T) => 0.02 * Math.sin((T * TAU) / 7);
+    const yawAt = (T) => STORY.yaw0 + 0.75 * (1 - ease(T / 3.2)) + 0.16 * Math.sin((T * TAU) / 18) - 0.22 * smooth((T - 11.3) / 2.2);
     const thL = (T) => unfold(T, STORY.openL, STORY.dur), thR = (T) => unfold(T, STORY.openR, STORY.dur);
-    const beta = (T) => 0.35 * smooth((T - STORY.openR - STORY.dur) / 2.5); // beide Flügel neigen sich danach zur Sonne
+    const beta = (T) => 0.35 * ease((T - 9.5) / 5); // beide Flügel neigen sich danach zur Sonne
     // Footprint-Achsen: die Schüsselachsen der Haltung beim ersten Impuls, auf die Tangentialebene in S gelegt
-    const Te = STORY.emit[0], world = (v) => { const o = [...v]; yaw(o, yawAt(Te)); roll(o, STORY.roll); pitch(o, 0.1); return o; };
+    const Te = STORY.emit[0], world = (v) => { const o = [...v]; yaw(o, yawAt(Te)); roll(o, STORY.roll + bank(Te)); pitch(o, 0.1); return o; };
     const f1 = norm(sub(world(DISH_E1), mul(NS, dot(world(DISH_E1), NS)))), f2 = norm(cross(NS, f1));
-    const satPoint = (j, T, o) => { const th = thR(T), tl = thL(T), be = beta(T); bodyPoint(m, j, th, tl, be, be, o); return placeBody(o, yawAt(T), STORY.roll, STORY.cx, STORY.cy + bob(T), STORY.sc); };
+    const satPoint = (j, T, o) => { const th = thR(T), tl = thL(T), be = beta(T); bodyPoint(m, j, th, tl, be, be, o); return placeBody(o, yawAt(T), STORY.roll + bank(T), STORY.cx + orbitX(T), STORY.cy + orbitY(T), STORY.sc); };
     const pose = (k, T, o) => {
       if (k < B) {
         const j = order[k], pk = PU[j];
@@ -289,16 +309,15 @@ export const builders = {
       if (tag === 'dish' || tag === 'horn') return 1 + 0.7 * STORY.emit.reduce((a, e) => a + Math.exp(-(((T - e + 0.25) / 0.22) ** 2)), 0); // die Schüssel blitzt bei jedem Impuls
       // Sonnenglanz auf den Zellen, sobald ein Flügel offen ist
       const w = m.wing[j]; if (!w) return 1;
-      const open = smooth((T - (w.s < 0 ? STORY.openL : STORY.openR) - STORY.dur * 0.7) / 1.5);
-      return panelLight(tag, m.pts[j], T - 6, open);
+      return panelLight(m, j, T, w.s < 0 ? STORY.openL : STORY.openR, STORY.dur, T - 6);
     };
     const col = [...satCol, ...earthCol, ...stars.map(() => WARM)];
     const at = (T) => Array.from({ length: n }, (_, k) => [...pose(k, T, [0, 0, 0]), ...col[k]]);
     const parts = (pts) => [part('rocket', pts.slice(0, R0), { rigid: true }), part('trail', pts.slice(R0, B), { rigid: true }), part('world', pts.slice(E0, S0), { rigid: true }), part('stars', pts.slice(S0), { rigid: true })];
-    const fitPts = [0, 6, 11, 14, 17, ACT[4]].flatMap((T) => at(T).slice(0, S0)).filter((_, i) => i % 3 === 0);
+    const fitPts = [0, 3, 6, 8, 11, 12.5, 14, 17, 19, ACT[4]].flatMap((T) => at(T).slice(0, S0)).filter((_, i) => i % 3 === 0);
     const caps = ['satellit.inOrbit', 'satellit.firstPanel', 'satellit.secondPanel', 'satellit.pulse'];
-    return { beats: caps.map((key, a) => ({ ...act(parts(at(ACT[a])), { caption: message(key), hold: ACT[a + 1] - ACT[a], live: (b, k, t, o) => {
-      const T = ACT[a] + t; pose(k, T, o); o[3] = light(k, T);
+    return { beats: caps.map((key, a) => ({ ...act(parts(at(ACT[a])), { caption: message(key), clock: 'authored', seamless: a > 0, hold: ACT[a + 1] - ACT[a], live: (b, k, t, o) => {
+      const T = Math.min(ACT[a + 1], ACT[a] + Math.max(0, t)); pose(k, T, o); o[3] = light(k, T);
     } }), fitPts })) };
   },
 };

@@ -446,7 +446,7 @@ function stroke(time, initial, narrow, wide, finish = wide) {
 }
 function stateStory(T) {
   const f1 = prog(JET.fan1, T), f2 = prog(JET.fan2, T);
-  const wake = 0.025 + 0.29 * (1 - smooth((T - 1.3) / 1.3)) + 0.15 * bump(T - 11.15, 2.85);
+  const wake = 0.13 + 0.185 * (1 - smooth((T - 1.3) / 1.3)) + 0.045 * bump(T - 11.15, 2.85);
   const arms = ARMS.map(arm => {
     const t0 = OPEN0 + arm.ord * OPEN_STEP, t1 = CURL0 + arm.ord * CURL_STEP;
     const open = time => ease((time - t0) / OPEN_DUR);
@@ -468,7 +468,9 @@ function stateStory(T) {
   let sq = lerp(HIDE.squeeze, 1, rise);
   sq = lerp(sq, 0.84, prog(JET.st1, T + 0.32)); sq = lerp(sq, 1.06, f1); sq = lerp(sq, 0.84, prog(JET.st2, T + 0.32)); sq = lerp(sq, 1.04, f2);
   const lift = JET.rise[0] * ease((T - JET.st1[0] - JET.lag[0]) / 2.0) + JET.rise[1] * ease((T - JET.st2[0] - JET.lag[1]) / 2.0);
-  return { arms, dx: 0, dy: lerp(HIDE.dy, 0, rise) + lift, squeeze: sq, yaw: 0.2 * Math.sin((T * TAU) / 17) * rise };
+  // Die leichte Strömung trägt Kopf und Armkranz auch zwischen den Schüben.
+  const drift = T * TAU / 9;
+  return { arms, dx: 0.065 * Math.sin(drift), dy: lerp(HIDE.dy, 0, rise) + lift + 0.055 * Math.cos(drift), squeeze: sq, yaw: 0.2 * Math.sin((T * TAU) / 17) * rise };
 }
 
 function build(n, state) {
@@ -494,15 +496,17 @@ export const builders = {
   },
   octopusStory: (n) => {
     const b = build(n, stateStory);
-    // Bildausschnitt: die ersten drei Akte eng (der Tintenfisch füllt die Bühne), für den Rückstoß zieht die Kamera
-    // zurück (eigener Ausschnitt), damit er im Bild aufsteigt
-    const near = fitOf(b, [0, 3.5, 5, 6.5, 8, 9, 10, 11, 12, 13.5], false);
-    const far = fitOf(b, [13.5, 14.5, 15.4, 16.3, 17.2, 18.1, 18.8, 19.6, 20.4, 21.4, 22.5]);
+    // Auch beim Aufstieg denselben Ausschnitt behalten. Die Tinte erscheint
+    // erst beim Rückstoß und zählt davor nicht zur sichtbaren Höhe.
+    const fitPts = [
+      ...fitOf(b, [0, 3.5, 5, 6.5, 8, 9, 10, 11, 12, 13.5], false),
+      ...fitOf(b, [14.5, 15.4, 16.3, 17.2, 18.1, 18.8, 19.6, 20.4, 21.4, 22.5]),
+    ];
     const caps = ['tintenfisch.inTheReef', 'tintenfisch.armsOpen', 'tintenfisch.armsCurl', 'tintenfisch.jet'];
-    return { beats: caps.map((key, a) => ({ ...act(groupsOf(b.model, b.at(ACT[a])), { caption: message(key), hold: ACT[a + 1] - ACT[a], shimmer: false, live: (p, j, t, o) => {
-      const T = ACT[a] + t; b.sc.pose(j, T, o); lightOf(b.model, j, T, o, true);
+    return { beats: caps.map((key, a) => ({ ...act(groupsOf(b.model, b.at(ACT[a])), { caption: message(key), clock: 'authored', seamless: a > 0, hold: ACT[a + 1] - ACT[a], shimmer: false, live: (p, j, t, o) => {
+      const T = Math.min(ACT[a + 1], ACT[a] + Math.max(0, t)); b.sc.pose(j, T, o); lightOf(b.model, j, T, o, true);
       // eingerollt: die Augen leuchten zuerst, die Arme kommen nach (es regt sich etwas)
       if (a === 0 && j < b.model.A) o[3] *= 0.75 + 0.25 * smooth((T - 0.8) / 1.5);
-    } }), ...(a === 3 ? { frame: 'aufstieg', fitPts: far } : { fitPts: near }) })) };
+    } }), fitPts, ...(a === 3 ? { frame: 'aufstieg' } : {}) })) };
   },
 };

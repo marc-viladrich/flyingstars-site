@@ -1,0 +1,127 @@
+// Shots use the original scene clock, without the configurator's arrival,
+// braking or dwell. Each range is [act, in, out, seconds on screen].
+// Only join acts that already share a pose. Give transformations time to read.
+const shot = (build, n, ...ranges) => ({ build, n, ranges });
+export const HOME_REEL = {
+  phoenix: shot('phoenixStory', 800, [0, 0.6, 6.2, 2.65]),
+  gt: shot('grandTourer', 700, [0, 0.6, 5.3, 2.05]),
+  fledermaeuse: shot('catalog:fledermaeuse:ODYSSEY:kultur', 360, [1, 0.65, 4.1, 1.85]),
+  bokkenrijders: shot('bokkenrijdersStory', 600, [0, 2.35, 4, 0.88], [1, 0, 5.1, 1.42], [2, 0, 3.1, 1.16]),
+  astronaut: shot('astronautStory', 600, [0, 2.6, 8.6, 2.35]),
+  satellit: shot('satellite3d', 560, [0, 0.6, 6.5, 2.08]),
+  galaxie: shot('showclip:fs-galaxie', 300, [0, 0.4, 7.3, 2.05]),
+  logo: shot('showclip:fs-logo:swing', 300, [0, 0.7, 7, 2.6]),
+  sprung: shot('diveStory', 440, [1, 1.12, 7.3, 2.34]),
+  delfin: shot('showclip:st-delfin-qualle', 702, [0, 2, 9.2, 2.38]),
+  krake: shot('octopusStory', 540, [3, 0.25, 8.4, 2.5]),
+  wal: shot('showclip:st-wal', 702, [0, 1.8, 6, 2.08]),
+  elphi: shot('elphiPlus', 420, [1, 6.3, 10.1, 1.92]),
+  schall: shot('soundFieldStory', 640, [2, 0.5, 5.8, 2.14]),
+  display: shot('showclip:fs-led-321', 300, [0, 0.53, 3.44, 2.1], [0, 3.44, 7.7, 1.72]),
+  auge: shot('showclip:fe-auge', 220, [0, 5.25, 14.25, 2.52]),
+  biene: shot('catalog:biene:ODYSSEY:festival', 360, [1, 0.22, 3.35, 1.94]),
+  hund: shot('catalog:hund:ODYSSEY:festival', 440, [1, 0.55, 6.5, 2.54]),
+  torte: shot('cakeNumberStory', 440, [0, 1.85, 3.4, 0.9], [1, 0, 5.1, 1.38], [2, 0, 1.65, 1.03]),
+  konfetti: shot('catalog:konfetti:ODYSSEY:silvester', 350, [1, 0, 3.1, 1.62]),
+  weinglas: shot('wineGlassStory', 600, [0, 2.8, 9.7, 2.46]),
+  dampflok: shot('steamTrainStory', 600, [0, 2, 8.4, 2.27]),
+  schloss: shot('castleStory', 660, [2, 0, 5.9, 2.35]),
+  augen: shot('showclip:fs-eulenaugen', 300, [0, 0, 3.9, 1.8]),
+  drache: shot('dragonHead', 480, [3, 0.12, 5.95, 2.47]),
+  taube: shot('catalog:taube:ODYSSEY:hochzeit', 380, [1, 0.15, 3.5, 2.02]),
+  rentier: shot('reindeerLeapStory', 700, [0, 2.6, 9.8, 2.64]),
+  kuppel: shot('starDomeStory', 600, [0, 3.1, 11.6, 2.35]),
+  countdown: shot('countdownStory', 600, [0, 0, 7.8, 2.85], [1, 0, 5.7, 1.84]),
+};
+
+const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+
+// A diagonal wave passes through the actual points. Only switch geometry
+// in the dark. Keep moving throughout both edges of the cut.
+export function sweep(t, remaining, position) {
+  return smooth((t - 0.15 * position) / 0.14) * smooth((remaining - 0.14 * (1 - position)) / 0.13);
+}
+
+export function cutShot({ ranges }, beats) {
+  let duration = 0;
+  const parts = ranges.map(([index, from, to, seconds]) => {
+    const beat = beats[index];
+    if (!beat?.live) throw new Error('Reel: kein bewegtes Bild für Akt ' + index);
+    const start = duration;
+    duration += seconds;
+    return { beat, start, end: duration, from, rate: (to - from) / seconds };
+  });
+  const pts = parts.reduce((longest, { beat }) => beat.pts.length > longest.length ? beat.pts : longest, []);
+  let lastTime, current, local;
+  function pose(j, t, out) {
+    if (t !== lastTime) {
+      lastTime = t;
+      current = parts.find(part => t < part.end) ?? parts.at(-1);
+      local = current.from + (t - current.start) * current.rate;
+    }
+    const p = current.beat.pts[j];
+    if (!p) { out[3] = 0; return; }
+    out[0] = p[0]; out[1] = p[1]; out[2] = p[2] || 0; out[3] = 1;
+    out[4] = p[3]; out[5] = p[4]; out[6] = p[5];
+    current.beat.live(p, j, local, out);
+  }
+
+  // Fit the action in this cut, not the unplayed approach, exit or dark
+  // reserves. One fixed camera across a whole transformation.
+  const fitPts = [], out = [];
+  let low = Infinity, high = -Infinity;
+  for (let frame = 0; frame <= 12; frame++) {
+    for (let j = 0; j < pts.length; j++) {
+      pose(j, duration * frame / 12, out);
+      if (out[3] < 0.05) continue;
+      fitPts.push([out[0], out[1], out[2]]);
+      const d = out[0] - 0.38 * out[1];
+      low = Math.min(low, d); high = Math.max(high, d);
+    }
+  }
+  if (!(high > low)) throw new Error('Reel: leeres Zeitfenster');
+  const cut = {
+    pts, fitPts, hold: duration, rate: 1, stillAt: duration * 0.38, drones: parts[0].beat.drones ?? pts.length,
+    live(_p, j, t, o) {
+      pose(j, Math.min(t, duration), o);
+      const u = Math.max(0, Math.min(1, (o[0] - 0.38 * o[1] - low) / (high - low)));
+      o[3] *= sweep(t, cut.hold - t, u);
+    },
+  };
+  return cut;
+}
+
+// Same gaze and blink as the Essen hero. The aperture and eyelid are
+// calculated once per frame on the original 220-point LED grid.
+async function eyeBeat() {
+  const [{ loadClip, clipBeat }, { createEssenEffect }] = await Promise.all([
+    import('../scenes/showclip.js'), import('../show-essen-reel.mjs'),
+  ]);
+  const clip = await loadClip('fe-auge');
+  const beat = clipBeat(clip, clip.K);
+  const effect = createEssenEffect(clip);
+  const frame = new Float32Array(clip.K * 6);
+  let lastTime;
+  return { ...beat, live(p, j, t, o) {
+    if (t !== lastTime) {
+      lastTime = t;
+      effect(t, frame);
+    }
+    const i = j * 6;
+    o[3] = frame[i + 5];
+    o[4] = frame[i + 2]; o[5] = frame[i + 3]; o[6] = frame[i + 4];
+  } };
+}
+
+export async function buildShot(shot) {
+  // Only the moving car is in frame. Skip the tachometer and the expensive
+  // drone assignment for its unused transformation.
+  if (shot.build === 'grandTourer') {
+    const { grandTourer } = await import('../scenes/catalog-3d/coupe.js');
+    return cutShot(shot, [grandTourer(shot.n, '')]);
+  }
+  if (shot.build === 'showclip:fe-auge') return cutShot(shot, [await eyeBeat()]);
+  const { prepareScene } = await import('../scenes/index.js');
+  const build = await prepareScene({ build: shot.build, caption: '' }, shot.n);
+  return cutShot(shot, (await build()).beats);
+}

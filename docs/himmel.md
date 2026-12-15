@@ -78,7 +78,21 @@ Die Himmelszeile (Eingabefeld nach `#kundinnen`, Besucher tippen ein Wort, der S
   Variante 1,3, weil das Gesicht im Original dunkelviolett ist.
 - Wächter: `scripts/himmel-folge-drohnen.test.mjs` (Gesicht und Laufschrift an ihren Zeiten, frontale Ebene und 300 Spuren).
 
-## Show-Folge bei `#warum-drohnen` (Runde 3, 17.11.2026; Runden 4 und 5, 18.11.2026)
+## Highlight-Reel bei `#warum-drohnen` (15.12.2026)
+
+Die Feuerwerksblüte übergibt die 300 Lichter des Seitenschwarms nach 0,42 Sekunden an den Phönix.
+`src/scripts/himmel/home-reel.js` enthält die Schnittfolge mit 29 Motiven für insgesamt 71,25 Sekunden.
+Jeder Ausschnitt bestimmt Akt, Anfang und Ende auf der ursprünglichen Szenenuhr und die Dauer auf der Startseite.
+Bei Umbauten wie Maske → Schädel und Torte → 50 folgen mehrere Akte innerhalb desselben Ausschnitts aufeinander.
+Die Kamera bleibt für den ganzen Ausschnitt gleich. Für den Bildrahmen zählen nur leuchtende Punkte.
+
+Zwischen den Motiven läuft das Licht diagonal aus und wieder ein. Die Geometrie wechselt im Dunkeln.
+`folge.js` bereitet zunächst ein Motiv vor, während der Wiedergabe bis zu zwei. Fehlt das nächste Motiv kurz vor
+dem Ausblenden, verschiebt sich der Schnitt. Das Reel hat Platz für bis zu 800 Drohnen. Beim Verlassen übernimmt
+der Seitenschwarm wieder 300. Im Formular bleibt die Grenze bei 400. Indoor und Nachhaltigkeit behalten ihre
+Flugübergänge. `scripts/himmel-folge-drohnen.test.mjs` prüft die getrennten Grenzen und die einzelnen Ausschnitte.
+
+### Frühere Show-Folge bei `#warum-drohnen` (Runde 3, 17.11.2026; Runden 4 und 5, 18.11.2026)
 
 Marc, 15.11.: „quasi never-ending loop … Spark-Horizon-Odyssey-Transformationen und -Eskalationen“. 17.11.: „Die Motive müssen
 viel schneller a) sich bewegen und b) rotieren … Das Feuerwerk-Finale kann gerne am Anfang kommen. Aber dann relativ schnell

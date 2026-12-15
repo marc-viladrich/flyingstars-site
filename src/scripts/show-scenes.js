@@ -55,6 +55,11 @@ export async function buildSequence(motifs, pkg, n, tint, occasion = "", { conti
     const scene = await (await bySegment.get(segment))();
     scene.beats.forEach((b, i, all) => {
       b.segment = segment; b.motif = m.label;
+      // Den einzelnen Kolibri in allen Größen etwas links und tiefer zeigen.
+      // Nur den Kamerarahmen bewegen, damit Standbild und Flug dieselbe Spur behalten.
+      if (m.id === "kolibri" && all.length === 1) {
+        b.fitPts = (b.fitPts ?? b.pts).map(([x, y, z]) => [x + 0.06, y + 0.05, z]);
+      }
       if (i === all.length - 1) b.hold ??= TEMPO.hold;
       b.pts = tinted(b.pts);
       beats.push(b);

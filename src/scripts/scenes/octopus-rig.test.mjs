@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { builders, octoModel } from './gross/tintenfisch.js';
+import { GROSS } from './gross/index.js';
 
+const { builders, octoModel } = await GROSS.octopusStory();
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const spread = a => Math.max(...a) - Math.min(...a);
 

@@ -2,7 +2,7 @@ import {referenceTeaserOf} from '../../content/reference-teasers.mjs';
 import {projectView} from '../../content/project-facts.mjs';
 // Gemeinsame Logik für Referenzkarten (ProjectGrid, References): Adresse, Kennzahlen, Filterwerte.
 import type { CollectionEntry } from 'astro:content';
-import { videos } from '../../lib/videos';
+import { videos } from '../../lib/videos.ts';
 type Project = CollectionEntry<'projects'>;
 
 import {OCCASION_IDS,projectOccasions} from '../../content/occasions.mjs';
@@ -34,12 +34,31 @@ export const sortReferences = (list: Project[]) => list.sort((a, b) =>
   || (hasVideo(a) ? (a.data.showcase?.order ?? 999) - (b.data.showcase?.order ?? 999) : 0)
   || projectView(b).data.date.valueOf() - projectView(a).data.date.valueOf());
 
-/** Standbilder aus den lokalisierten Projektgalerien. Nur für die Videokarten auf /referenzen/. */
-const galleryShot = new Map<string,number>([
-  [videos.bokkenrijders, 0], [videos.nfl, 1], [videos.puma, 3], [videos.ford, 2],
-]);
-export function referencePhoto(p: Project) {
-  const show = p.data.showcase;
-  const index = show?.heroVideo && galleryShot.get(show.heroVideo);
-  return (typeof index === 'number' && show?.gallery[index]) || p.data.cover;
+/** Einzige Karte, die auf /referenzen/ von selbst startet (Marc, 15.12.2026). Alle anderen spielen nur auf Absicht. */
+export const autoplaysOnReferences = (p: Project) => p.data.showcase?.heroVideo === videos.bokkenrijders;
+
+/** Referenzen, deren Lichtbild aus den Showdaten auch außerhalb der Referenzen-Seite das Standbild ist
+ *  (Böllerciao: der rote durchgestrichene Böller, Marc 15.12.2026). */
+const POSTER_STILLS = new Set(['boellerciao']);
+
+export type CardStill = { kind: 'poster'; src: string } | { kind: 'image'; image: NonNullable<Project['data']['cover']> } | null;
+/** Lichtbild, das unabhängig von der Seite als Standbild dient (POSTER_STILLS). */
+export const posterStillOf = (p: Project) => {
+  const slug = referenceTeaserOf(p.data.showcase?.sequence?.src)?.slug;
+  return slug && POSTER_STILLS.has(slug) ? slug : undefined;
+};
+/** Referenzen, die die Startseite zeigt (ihre landingRefs-Sections). Diese Karten tragen auf /referenzen/ dasselbe
+ *  Standbild wie auf der Startseite (Marc, 15.12.2026). */
+export const homeReferenceIds = (sections: readonly { type: string; projects?: readonly string[] }[]) =>
+  new Set(sections.flatMap((s) => s.type === 'landingRefs' ? s.projects ?? [] : []));
+/**
+ * Standbild jeder Referenzkarte aus einer Quelle, für Startseite, Landingpages und /referenzen/ (Marc, 15.12.2026:
+ * „dieselben Standbilder wie auf der Startseite“). Videokarten zeigen ihr Cover; Karten mit Lichtvorschau auf
+ * /referenzen/ ihr Lichtbild, außer sie stehen auch auf der Startseite (homeStill): dann das Startseiten-Foto.
+ * Böllerciao zeigt überall sein Lichtbild. Die Lichtvorschau beim Zeigen bleibt davon unberührt.
+ */
+export function cardStill(p: Project, teaser: ReturnType<typeof cardTeaser> = null, homeStill = false): CardStill {
+  const poster = posterStillOf(p) ?? (homeStill ? undefined : teaser?.slug);
+  if (poster) return { kind: 'poster', src: `/media/referenzen/${poster}.svg` };
+  return p.data.cover ? { kind: 'image', image: p.data.cover } : null;
 }

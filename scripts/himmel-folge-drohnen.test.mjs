@@ -1,6 +1,7 @@
-// Runde 11 (Marc 21.11.2026: „auf der Startseite nicht übertreiben und maximal 400 Drohnen, um performance nicht zu sehr zu
-// belasten“): kein Stück der Show-Folge in „Feuerwerk? War gestern“ nutzt mehr als 400 Drohnen, und jedes Stück aus FIRST
-// steht im Repertoire. Liest den Quelltext (folge.js braucht einen Browser). Aufruf: node --test scripts/himmel-folge-drohnen.test.mjs
+// Die Startseite schneidet die großen Szenen einzeln. Der Seitenschwarm
+// übergibt weiterhin 300 Lichter, das Formular behält seine eigene Obergrenze.
+import './show-node-env.mjs';
+import { HOME_REEL, buildShot } from '../src/scripts/himmel/home-reel.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,18 +9,37 @@ import { readFileSync } from 'node:fs';
 const src = readFileSync('src/scripts/himmel/folge.js', 'utf8');
 const MAX = 400;
 
-test('Startseite: höchstens 400 Drohnen je Stück', () => {
-  const n = Number(src.match(/export const N = (\d+);/)[1]);
-  assert.ok(n <= MAX, `N = ${n}`);
-  const pieces = src.slice(src.indexOf('const PIECES = {'), src.indexOf('const OPENING'));
-  for (const m of pieces.matchAll(/\bn: (\d+)/g)) assert.ok(Number(m[1]) <= MAX, `Stück mit ${m[1]} Drohnen`);
-  for (const m of pieces.matchAll(/\b[SH]\("[^"]+", (\d+)/g)) assert.ok(Number(m[1]) <= MAX, `Schritt mit ${m[1]} Drohnen`);
+test('Startseite: 300 bei der Übergabe, bis 800 im Highlight-Reel', () => {
+  assert.match(src, /export const N = 300;/);
+  for (const id of ['phoenix', 'astronaut', 'gt', 'fledermaeuse', 'bokkenrijders', 'logo']) assert.ok(HOME_REEL[id], id);
+  assert.equal(HOME_REEL.phoenix.n, 800);
+  for (const [id, shot] of Object.entries(HOME_REEL)) {
+    assert.ok(shot.n > 0 && shot.n <= 800, id);
+    for (const [act, from, to, seconds] of shot.ranges) {
+      assert.ok(act >= 0 && from >= 0 && to > from && seconds > 0, id);
+    }
+  }
 });
 
-test('jedes Stück der ersten Runde steht im Repertoire', () => {
-  const first = JSON.parse(src.match(/const FIRST = (\[[^\]]+\]);/)[1]);
-  const pieces = src.slice(src.indexOf('const PIECES = {'), src.indexOf('const OPENING'));
-  for (const id of first) assert.match(pieces, new RegExp(`\\n\\s*${id}: \\{`), `${id} fehlt in PIECES`);
+test('Jeder Ausschnitt spielt im Budget, ist lesbar und wechselt im Dunkeln', async () => {
+  for (const [id, shot] of Object.entries(HOME_REEL)) {
+    const b = await buildShot(shot);
+    assert.ok(b.pts.length <= shot.n, id);
+    assert.ok(b.hold >= 1.5 && b.hold <= 5, id);
+    const out = [];
+    let brightest = 0;
+    for (let k = 0; k <= 16; k++) {
+      let lit = 0;
+      for (let j = 0; j < b.pts.length; j++) {
+        b.live(b.pts[j], j, k * b.hold / 16, out);
+        assert.ok(out.every(Number.isFinite), id);
+        if (out[3] > 0.05) lit++;
+      }
+      if (!k || k === 16) assert.equal(lit, 0, id);
+      brightest = Math.max(brightest, lit);
+    }
+    assert.ok(brightest > 0.5 * shot.n, id);
+  }
 });
 
 // Formular Runde 7 (Marc 03.12.2026): die 3D+-Folge im Himmelsfenster des Anfrageformulars hält dieselbe Grenze, jedes Stück
