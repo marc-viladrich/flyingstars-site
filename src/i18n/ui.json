@@ -1004,6 +1004,11 @@
     "en": "Next",
     "nl": "Verder"
   },
+  "contactform.nextNeedsDrones": {
+    "de": "Bitte zuerst die Drohnenzahl festlegen",
+    "en": "Please choose the number of drones first",
+    "nl": "Kies eerst het aantal drones"
+  },
   "contactform.nextMonth": {
     "de": "Nächster Monat",
     "en": "Next month",
@@ -1048,6 +1053,11 @@
     "de": "−{percent} Frühbucher-Rabatt",
     "en": "−{percent} Early booking discount",
     "nl": "−{percent} Vroegboekkorting"
+  },
+  "contactform.priceNoteIndividual": {
+    "de": "Wir kalkulieren jedes Paket individuell",
+    "en": "We price every package individually",
+    "nl": "We berekenen elk pakket individueel"
   },
   "contactform.priceNoteOne": {
     "de": "{a} nach Aufwand",
@@ -2399,6 +2409,11 @@
     "en": "{n} drones",
     "nl": "{n} drones"
   },
+  "mail.confirm.dronesOpen": {
+    "de": "Drohnenzahl offen",
+    "en": "Number of drones open",
+    "nl": "Aantal drones nog open"
+  },
   "mail.confirm.email": {
     "de": "E-Mail",
     "en": "Email",
@@ -2443,6 +2458,11 @@
     "de": "Impressum",
     "en": "Legal notice",
     "nl": "Colofon"
+  },
+  "mail.confirm.individual": {
+    "de": "individuelle Kalkulation",
+    "en": "individual quote",
+    "nl": "individuele berekening"
   },
   "mail.confirm.kicker": {
     "de": "Eure Anfrage",

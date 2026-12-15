@@ -53,6 +53,7 @@ test('Fokus: jedes Feld der Anfrage steht nach dem Antippen sofort sichtbar zwis
   // Runde 6: die Drohnenzahl öffnet sich erst nach Anlass, Ort und Datum
   await expect(f.locator('[data-step1-more]')).toHaveClass(/is-settled/);
   await check('#f-drohnen');
+  await f.locator('#f-drohnen').fill('200'); // Runde 7: „Weiter“ erst mit festgelegter Drohnenzahl
   await f.locator('[data-next]').click();
   for (const key of ['tel', 'firma', 'msg']) await f.locator(`[data-opt-add=${key}]`).click();
   for (const sel of ['#f-name', '#f-mail', '#f-tel', '#f-firma', '#f-msg']) await check(sel);
@@ -89,6 +90,7 @@ test('Fokus auf dem Handy: ein Feld unter der Kopfzeile oder über dem Rand holt
   // Runde 6: die Drohnenzahl öffnet sich erst nach Anlass, Ort und Datum
   await expect(f.locator('[data-step1-more]')).toHaveClass(/is-settled/);
   await visibleWithLabel('#f-drohnen');
+  await f.locator('#f-drohnen').fill('200'); // Runde 7: „Weiter“ erst mit festgelegter Drohnenzahl
   await f.locator('[data-next]').click();
   for (const key of ['tel', 'firma', 'msg']) await f.locator(`[data-opt-add=${key}]`).click();
   for (const sel of ['#f-name', '#f-mail', '#f-tel', '#f-firma', '#f-msg']) await visibleWithLabel(sel);

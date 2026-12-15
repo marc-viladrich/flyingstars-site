@@ -515,8 +515,9 @@ test.describe('Schritt 1: die letzten drei Angaben gleiten auf', () => {
     await form.locator('#f-ort').blur();
     await page.waitForTimeout(700);
     await expect(more(page)).not.toHaveClass(/is-open/);
-    // Weiter mit leerem Datum: die Prüfung meldet das Datum, nicht ein verstecktes Feld
-    await form.locator('[data-next]').click();
+    // Weiter mit leerem Datum: die Prüfung meldet das Datum, nicht ein verstecktes Feld (Runde 7: der Knopf ist vor der
+    // Drohnenzahl aria-disabled, ein Tipp prüft trotzdem zuerst die sichtbaren Angaben; Playwright braucht dafür force)
+    await form.locator('[data-next]').click({ force: true });
     await expect(form.locator('[data-err-for="datum"]')).not.toBeEmpty();
     await expect(form.locator('#f-datum')).toBeFocused();
     // Datum → öffnet
@@ -641,6 +642,7 @@ test.describe('Schritt 1: die letzten drei Angaben gleiten auf', () => {
 // Test Safaris Verhalten prüft und nicht das des Browsers.
 test('Keine Auswahl im Formular verschiebt die Seite (Handy)', async ({ page, isMobile, browserName }) => {
   test.skip(!isMobile, 'Fingertipp auf dem Handy');
+  test.setTimeout(60_000); // 17 Tipps à knapp eine Sekunde (Runde 7: zwei mehr für „Noch nicht festgelegt“)
   await page.goto('/drohnenshow-preise/?drohnen=200#anfrage');
   if (browserName === 'chromium') await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
   const form = page.locator('#inquiry-form');
@@ -655,6 +657,8 @@ test('Keine Auswahl im Formular verschiebt die Seite (Handy)', async ({ page, is
     ...(await form.locator('[data-extras-field] .chips label').all()),
     form.locator('label:has(input[name=anlass])').nth(1),
     form.locator('label:has([data-date-open])'),
+    form.locator('label:has([data-drones-open])'), // Runde 7: „Noch nicht festgelegt“ an der Drohnenzahl, an und wieder ab
+    form.locator('label:has([data-drones-open])'),
   ];
   for (const target of targets) {
     await target.scrollIntoViewIfNeeded();
@@ -691,8 +695,11 @@ test.describe('Runde 6b: Schritt für Schritt', () => {
       await expect(form.locator('[data-drones-price]')).toBeVisible();
       await expect(form.locator('.tier-chips')).toBeHidden();
       await expect(form.locator('[data-extras-add]')).toBeHidden();
-      await expect(form.locator('[data-next]')).toBeVisible(); // Weiter bleibt sichtbar, Drohnenzahl ist keine Pflicht
-      await drones.scrollIntoViewIfNeeded();
+      await expect(form.locator('[data-next]')).toBeVisible(); // Weiter bleibt sichtbar, aber gesperrt bis zur Drohnenzahl (Runde 7)
+      await expect(form.locator('[data-next]')).toHaveAttribute('aria-disabled', 'true');
+      // ganz sichtbar (Runde 7: Labels in M schieben das Feld bei 390 × 844 an die Unterkante; WebKit scrollt beim Tippen
+      // in ein angeschnittenes Feld zum Cursor, das ist Browserverhalten und keine Verschiebung durch das Formular)
+      await drones.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await page.waitForTimeout(200);
       await form.screenshot({ path: `${SHOTS}/schritt1-vor-zahl-${size.width}-${test.info().project.name}.png` });
       const before = { y: (await drones.boundingBox())!.y, scroll: await page.evaluate(() => scrollY), price: (await form.locator('.drones-price').boundingBox())!.y };
@@ -701,14 +708,18 @@ test.describe('Runde 6b: Schritt für Schritt', () => {
       await expect(rest(page)).toHaveClass(/is-open/);
       await expect(rest(page)).toHaveClass(/is-settled/);
       await expect(rest(page)).not.toHaveAttribute('inert', /.*/);
+      await expect(form.locator('[data-next]')).not.toHaveAttribute('aria-disabled', /.*/);
       const after = { y: (await drones.boundingBox())!.y, scroll: await page.evaluate(() => scrollY), price: (await form.locator('.drones-price').boundingBox())!.y };
       expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
       expect(Math.abs(after.price - before.price)).toBeLessThanOrEqual(1);
       expect(after.scroll).toBe(before.scroll);
-      // Fokus bleibt im Feld; Bildschirmleser hören vom neuen Abschnitt; nächster Tab-Halt ist die Design-Mitsprache
+      // Fokus bleibt im Feld; Bildschirmleser hören vom neuen Abschnitt; nächste Tab-Halte: „Noch nicht festgelegt“ (Runde 7),
+      // dann die Design-Mitsprache
       await expect(drones).toBeFocused();
       await expect(form.locator('[data-step-label]')).toHaveText(t('contactform.restRevealed'));
       if (browserName === 'chromium') {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.name)).toBe('drohnen-offen');
         await page.keyboard.press('Tab');
         expect(await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.name)).toBe('stufe');
       } else {
@@ -752,7 +763,8 @@ test.describe('Runde 6b: Schritt für Schritt', () => {
     expect(await page.evaluate(() => (window as unknown as { __restRuns: number }).__restRuns)).toBe(0);
   });
 
-  test('Stepper bei leerem Feld: Spinbutton zählt vom Platzhalter (200 → 201/199), Pfeiltaste in Zehnern (→ 210), Indoor 20 → 21', async ({ page, isMobile }) => {
+  // Runde 7 (Marc, 15.12.2026): Pfeiltasten UND Pfeilknöpfe zählen einheitlich in Zehnerschritten (vorher Spinbutton 200 → 201)
+  test('Stepper: Spinbutton und Pfeiltaste in Zehnern vom Platzhalter (200 → 210/190), gehalten weiter, Indoor 20 → 30', async ({ page, isMobile }) => {
     test.skip(isMobile, 'Spinbuttons gibt es nur mit Maus');
     await page.goto('/kontakt/');
     const form = page.locator('#inquiry-form'), drones = form.locator('#f-drohnen');
@@ -768,15 +780,22 @@ test.describe('Runde 6b: Schritt für Schritt', () => {
     };
     await expect(drones).toHaveValue('');
     await spin(1);
-    await expect(drones).toHaveValue(String(DRONES_START + 1));
+    await expect(drones).toHaveValue(String(DRONES_START + 10));
     await expect(rest(page)).toHaveClass(/is-open/); // gestept = festgelegt
+    await spin(1);
+    await expect(drones).toHaveValue(String(DRONES_START + 20));
+    await drones.fill('205');
+    await spin(-1);
+    await expect(drones).toHaveValue(String(DRONES_START));
     await drones.fill('');
     await spin(-1);
-    await expect(drones).toHaveValue(String(DRONES_START - 1));
+    await expect(drones).toHaveValue(String(DRONES_START - 10));
     await drones.fill('');
     await drones.press('ArrowUp');
     await expect(drones).toHaveValue(String(DRONES_START + 10));
-    // Indoor: Platzhalter 20 → hoch 21
+    await drones.press('ArrowDown');
+    await expect(drones).toHaveValue(String(DRONES_START));
+    // Indoor: Platzhalter 20 → hoch 30
     await openStep1Rest(page);
     await form.locator('[data-extras-add]').click();
     await form.locator('label:has([name=extras][value=indoor])').click();
@@ -784,7 +803,9 @@ test.describe('Runde 6b: Schritt für Schritt', () => {
     await drones.fill('');
     await expect(drones).toHaveAttribute('placeholder', '20');
     await spin(1);
-    await expect(drones).toHaveValue('21');
+    await expect(drones).toHaveValue('30');
+    await drones.press('ArrowUp');
+    await expect(drones).toHaveValue('40');
   });
 
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {

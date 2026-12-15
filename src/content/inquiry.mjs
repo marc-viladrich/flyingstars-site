@@ -1,6 +1,6 @@
 import {PACKAGE_NAMES} from './package-identity.mjs';
 import {FORM_OCCASION_IDS} from './occasions.mjs';
-import {dronesForPackage,showQuote,PRICE_MODEL,TIER_IDS,DRONES_START} from './price-model.mjs';
+import {dronesForPackage,showQuote,PRICE_MODEL,TIER_IDS,DRONES_START,INDOOR_FROM} from './price-model.mjs';
 import SHOW_EXTRAS from './show-extras.json' with {type:'json'};
 import {localizedHref} from '../i18n/routing.mjs';
 export const INQUIRY_PACKAGES=[...PACKAGE_NAMES,'offen'];
@@ -28,12 +28,12 @@ export const EXTRA_AMOUNTS={film:SHOW_EXTRAS.film.price.amount,schweiz:SHOW_EXTR
 export const VARIABLE_EXTRAS=['express','international'];
 /** Zusätzliche Feedbackschleifen im Formular: 0 bis FEEDBACK_MAX, je PRICE_MODEL.extras.feedback (Runde 3, 13.12.2026). */
 export const FEEDBACK_MAX=4;
-/** Indoor-Einstieg (Betrag für die kleinste Indoor-Zahl ohne Paket-Aufpreis): Hinweis am Chip „Ab 15.000 €“. Die Rechnung
- * selbst steht in price-model.mjs (INDOOR_BASE, listPrice mit {indoor}). */
-export const INDOOR_FROM=SHOW_EXTRAS.indoor.price.amount;
+/** Indoor-Einstieg „ab 15.000 €“ (Hinweis am Chip, Preis im Formular, Mails), aus show-extras.json über price-model.mjs.
+ * Runde 7 (Marc, 15.12.2026): bei Indoor zeigt das Formular nur diesen Betrag, jede Indoor-Show wird einzeln kalkuliert. */
+export {INDOOR_FROM};
 /** Indoor ist eine eigene Showform mit eigener Drohnenzahl (Runde 5, Marc 15.12.2026: „Indoor begrenzt die Drohnenzahl“; die
  * Indoor-Seite sagt 20–50, show-extras.json `indoor.drones`). Formular, Pages Function und PHP prüfen mit denselben Grenzen.
- * Preis (Runde 6, Marc 15.12.2026): Indoor-Basis statt Outdoor-Basis, jede weitere Drohne wie outdoor (price-model.mjs). */
+ * Preis (Runde 7, Marc 15.12.2026): unabhängig von der Drohnenzahl „ab INDOOR_FROM“, individuell kalkuliert (price-model.mjs). */
 export const INDOOR_DRONES={min:SHOW_EXTRAS.indoor.drones.min,max:SHOW_EXTRAS.indoor.drones.max};
 /** Erlaubte Drohnenzahl je Auswahl: mit Indoor dessen Spanne, sonst ab dronesMin ohne fachliche Obergrenze.
  * @param {readonly string[]} [extras] @returns {{min:number,max:number,indoor:boolean}} */
@@ -90,16 +90,25 @@ export function includedExtra(extra,tier) {
  const rule = extra==='behoerden' ? PRICE_MODEL.extras.grundstueck : extra==='kontrollzone' ? PRICE_MODEL.extras.luftfahrt : null;
  return !!rule && TIER_IDS.indexOf(tierOrDefault(tier)) >= TIER_IDS.indexOf(tierOrDefault(rule.includedFrom));
 }
-/** Nur der Showpreis einschließlich Design ist rabattfähig. Extras bleiben separat. Indoor ist keine Zusatzposition, sondern
- * eine andere Basis (Runde 6, Marc 15.12.2026: Indoor-Basis + je weitere Drohne + Paket-Aufpreis, Frühbucher immer).
- * @param {number} drones @param {string[]} [extras] @param {{tier?:string,date?:string|null,today?:Date,feedbackCount?:number}} [options] */
-export function inquiryEstimate(drones,extras=[],{tier,date,today,feedbackCount}={}){
- const id=tierOrDefault(tier), quote=showQuote(drones,id,date,today,{indoor:extras.includes('indoor')});
+/** Nur der Showpreis einschließlich Design ist rabattfähig. Extras bleiben separat.
+ * Indoor (Runde 7, Marc 15.12.2026): schlicht „ab INDOOR_FROM“, unabhängig von Drohnenzahl, Paket, Saison und Extras; jede
+ * Indoor-Show wird einzeln kalkuliert (`individual`). Der Frühbucher-Rabatt gilt für den Termin (`discount`, Abzeichen),
+ * der Betrag bleibt der Einstieg.
+ * Drohnenzahl offen (Runde 7, „Noch nicht festgelegt“): gerechnet wird mit der kleinsten Zahl der Auswahl (outdoor
+ * DRONES_MIN, Indoor dessen Untergrenze), der Betrag ist dann immer ein Ab-Preis.
+ * `exact`: der Betrag gilt genau so (Termin bekannt, Zahl festgelegt, nicht Indoor), sonst „ab …“.
+ * @param {number} drones @param {string[]} [extras]
+ * @param {{tier?:string,date?:string|null,today?:Date,feedbackCount?:number,open?:boolean}} [options] */
+export function inquiryEstimate(drones,extras=[],{tier,date,today,feedbackCount,open=false}={}){
+ const id=tierOrDefault(tier), indoor=extras.includes('indoor');
+ const quote=showQuote(open?dronesRange(extras).min:drones,id,date,today,{indoor});
  const feedback=feedbackCount===undefined?(extras.includes('feedback')?1:0):feedbackCountOf(feedbackCount);
+ const variable=extras.filter(x=>VARIABLE_EXTRAS.includes(x));
+ if(quote.individual)return {...quote,tier:id,feedback,priced:[],variable,open,exact:false};
  const priced=extras.filter(x=>x!=='feedback'&&!includedExtra(x,id)&&Object.hasOwn(EXTRA_AMOUNTS,x));
  if(feedback)priced.push('feedback');
  const add=priced.reduce((total,x)=>total+(x==='feedback'?feedback*EXTRA_AMOUNTS.feedback:EXTRA_AMOUNTS[x]??0),0);
- return {...quote,amount:quote.amount+add,list:quote.list+add,tier:id,feedback,priced,variable:extras.filter(x=>VARIABLE_EXTRAS.includes(x))};
+ return {...quote,amount:quote.amount+add,list:quote.list+add,tier:id,feedback,priced,variable,open,exact:quote.dated&&!open};
 }
 /** Anlass → Extra (Runde 6, Marc 15.12.2026): der Anlass „Indoor“ wählt das Extra Indoor. Nur in diese Richtung; ein Extra
  * ändert nie den Anlass. Schlüssel = Anlass-ID (occasions.json), Wert = Extra-ID (EXTRA_IDS). */

@@ -44,6 +44,7 @@ test('Schaufenster: Logo mitschicken → Vorschau mit ×, „Show mit Logo anfra
  await expect(form.locator('[data-logo-item=preview]')).toHaveCount(0);
  await expect(form.locator('[name=message]')).toHaveValue(/Eigenes Logo: mit der Anfrage geschickt/);
  await form.locator('[name=drohnen]').fill('');
+ await form.locator('label.check:has([data-drones-open])').click(); // Runde 7: „Weiter“ erst mit Drohnenzahl oder „Noch nicht festgelegt“
  expect(posts).toHaveLength(0);
  await form.locator('label:has([name=anlass][value=unternehmen])').click();
  await form.locator('[name=ort]').fill('Osnabrück');await form.locator('[data-date-open]').check();

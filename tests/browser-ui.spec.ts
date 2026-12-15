@@ -67,7 +67,10 @@ for (const locale of ['de', 'en'] as const) {
 
     await page.goto(`${prefix}/kontakt/#anfrage`);
     const next = page.locator('#inquiry-form [data-next]');
-    await next.click();
+    // Runde 7: vor der Drohnenzahl ist „Weiter“ aria-disabled (für Playwright nicht „enabled“), ein Tipp prüft trotzdem die
+    // sichtbaren Angaben zuerst
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await next.click({ force: true });
     await expect(page.locator('[data-err-for="anlass"]')).toHaveText(t('contact.pleaseChooseAnOccasion'));
 
     await page.goto(locale === 'de' ? '/404.html' : '/en/404/');

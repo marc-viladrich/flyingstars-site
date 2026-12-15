@@ -124,7 +124,8 @@ const MAILTO_QUOTE = 900; // Zeichen der Nachricht im vorbefüllten Antworttext;
 
 /**
  * Benachrichtigung ans Team. `inquiry`: Angaben aus dem Formular mit deutschen Bezeichnungen.
- * { name, email, phone, company, occasion, date (ISO), dateOpen, place, drones, dronesSuggested, from (Ab-Preis, formatiert),
+ * { name, email, phone, company, occasion, date (ISO), dateOpen, place, drones, dronesSuggested, dronesOpen (Drohnenzahl
+ *   „Noch nicht festgelegt“, Runde 7), from (Ab-Preis, formatiert), individual (Indoor: individuelle Kalkulation, Runde 7),
  *   season (Saisonaufpreis „+800 €“, leer ohne), early (Frühbuchungsrabatt „−10 %“, leer ohne),
  *   tier (Design-Mitsprache, formatiert, fehlt bei alten Formularen), budget (nur noch aus alten Formularen), extras: [], message,
  *   attachments: [], locale, page, ref, receivedAt (Date), site }
@@ -138,7 +139,7 @@ export function teamMail(q) {
   const received = receivedAt(q.receivedAt);
   // Preismodell 2027 (12.12.2026): Drohnenzahl und Ab-Preis statt Art der Show; ältere signierte Daten (Ergänzungsmail)
   // tragen noch art und einen Richtwert-Betrag, die bleiben lesbar
-  const show = [q.art, q.drones && `${q.drones} Drohnen${q.dronesSuggested ? ' (Richtwert)' : ''}`, q.from && `ab ${q.from}`].filter(Boolean).join(' · ');
+  const show = [q.art, q.dronesOpen ? 'Drohnenzahl offen' : q.drones && `${q.drones} Drohnen${q.dronesSuggested ? ' (Richtwert)' : ''}`, q.from && `ab ${q.from}${q.individual ? ' (individuelle Kalkulation)' : ''}`].filter(Boolean).join(' · ');
   const budget = q.budget && (q.budgetSuggested ? `${q.budget} (Richtwert)` : q.budget);
   const sourceText = q.source && [q.source.answer, q.source.text].filter(Boolean).join(': ');
   const language = LOCALE_NAME[q.locale] ?? q.locale;
@@ -236,7 +237,7 @@ export function sourceMail(q) {
 
 /**
  * Eingangsbestätigung. `t` = Übersetzer der Anfragesprache. `q`: { locale, name, email, phone, company, occasion, date,
- * dateOpen, place, drones, dronesSuggested, from (Ab-Preis, formatiert), tier (Design-Mitsprache, formatiert), budget, extras: [],
+ * dateOpen, place, drones, dronesSuggested, dronesOpen, from (Ab-Preis, formatiert), individual, tier (Design-Mitsprache, formatiert), budget, extras: [],
  * message, attachments: [], origin, contact }
  */
 export function confirmationMail(q, t) {
@@ -247,7 +248,8 @@ export function confirmationMail(q, t) {
   const name = firstName(q.name);
   const greeting = name ? t('mail.confirm.greeting', { name }) : t('mail.confirm.greetingNoName');
   const intro = `${greeting} ${t('mail.confirm.text')}`;
-  const show = [q.drones && t('mail.confirm.drones', { n: q.drones }) + (q.dronesSuggested ? ` (${t('mail.confirm.guideValue')})` : ''), q.from && t('mail.confirm.fromPrice', { price: q.from })].filter(Boolean).join(' · ');
+  const show = [q.dronesOpen ? t('mail.confirm.dronesOpen') : q.drones && t('mail.confirm.drones', { n: q.drones }) + (q.dronesSuggested ? ` (${t('mail.confirm.guideValue')})` : ''),
+    q.from && t('mail.confirm.fromPrice', { price: q.from }) + (q.individual ? ` (${t('mail.confirm.individual')})` : '')].filter(Boolean).join(' · ');
   const budget = q.budget;
   const factList = [
     [t('mail.confirm.name'), q.name], [t('mail.confirm.email'), q.email], [t('mail.confirm.phone'), q.phone], [t('mail.confirm.company'), q.company],

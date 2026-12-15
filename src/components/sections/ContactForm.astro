@@ -96,15 +96,19 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
              Lead, den die Pipeline aus der Zahl liest, nicht aus einem Satz in der Nachricht. */}
         <div class="field show-size">
           <label class="lbl" for="f-drohnen">{t('contactform.dronesQuestion')}</label>
+          {/* Runde 7 (Marc, 15.12.2026): zwei Spalten. Links das Feld, darunter „Noch nicht festgelegt“ (dieselbe Komponente wie
+               beim Datum); rechts der Preis, darunter seine Fußzeile („netto zzgl. Anfahrt“, „* Express nach Aufwand“, bei
+               Indoor „* Wir kalkulieren jedes Paket individuell“). Auf sehr schmalen Formularen untereinander in dieser
+               Reihenfolge. Angekreuzt ist das Feld ruhig gestellt, die Anfrage meldet „Drohnenzahl offen“ (drohnen-offen=ja). */}
           <div class="drones-row">
             <input id="f-drohnen" name="drohnen" type="number" inputmode="numeric" min={DRONES_MIN} step="1" placeholder={String(DRONES_START)} aria-describedby="f-drohnen-price f-drohnen-hint f-drohnen-note" data-msg={t('contactform.dronesRange', { min: formatNumber(DRONES_MIN, numberTag) })} />
+            <label class="hint check drones-open"><input type="checkbox" name="drohnen-offen" value="ja" data-drones-open /> {t('contactform.notDecidedYet')}</label>
             {/* Marc, 12.12.2026: kein „inkl. …“ mehr (die gewählten Extras stehen direkt darunter); Extras nach Aufwand
-                 markieren den Preis mit „*“ und stehen in der Hinweiszeile darunter (Runde 3: keine eigene Fußnote mehr, die
-                 schob den Preis aus der Mitte). Mit Rabatt in derselben Zeile (Runde 6, Marc 14.12.2026): rabattierter Preis,
-                 Abzeichen „−15 % Maximalrabatt“, contact.ts */}
+                 markieren den Preis mit „*“. Mit Rabatt in derselben Zeile (Runde 6, Marc 14.12.2026): rabattierter Preis,
+                 Abzeichen „−10 % Frühbucher-Rabatt“, contact.ts */}
             <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-star" data-drones-star aria-hidden="true">*</span><span class="drones-deal" data-drones-deal hidden><span class="drones-badge" data-drones-badge></span></span></p>
+            <span class="hint drones-price-note" id="f-drohnen-hint" data-price-note>{t('showconfigurator.priceNote')}</span>
           </div>
-          <span class="hint" id="f-drohnen-hint" data-price-note>{t('showconfigurator.priceNote')}</span>
           <span class="hint hint-info note" id="f-drohnen-note" aria-live="polite"><Icon name="info" size={14} /><span data-note-text></span></span>
           <span class="err" data-err-for="drohnen" role="alert"></span>
         </div>
@@ -153,7 +157,11 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
         <div class="field logo-att" data-logo-inquiry hidden aria-live="polite"></div>
         </div></div>
         </div></div>
+        {/* Runde 7 (Marc, 15.12.2026: „Der Button sollte erst enabled werden, wenn der User proaktiv eine Drohnenanzahl
+             bestätigt hat“): contact.ts setzt aria-disabled statt disabled, der Knopf bleibt fokussierbar und erklärt sich.
+             Ein Tipp (oder Tab-Fokus) zeigt darunter ruhig, was fehlt; Bildschirmleser hören es über aria-describedby. */}
         <button class="btn primary" data-next type="button" hidden>{t('contactform.next')}</button>
+        <p class="hint hint-info next-hint" id="next-hint" data-next-hint hidden><Icon name="info" size={14} /><span>{t('contactform.nextNeedsDrones')}</span></p>
       </fieldset>
       <fieldset class="step" data-step>
         <legend class="sr-only">{t('contactform.step2Of2AboutYou')}</legend>

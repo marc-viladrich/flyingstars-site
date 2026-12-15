@@ -1,7 +1,7 @@
 import { revealPanel } from './ui-motion';
 import { logoInquiryReady, getLogoInquiry } from './logo-inquiry.mjs';
 import { logoInquiryForm } from './logo-inquiry-form';
-import {parseInquiry,inquiryEstimate,includedExtra,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS,INDOOR_DRONES,fitDrones,indoorSwitch,tierIncludes,extraState,occasionExtras} from '../content/inquiry.mjs';
+import {parseInquiry,inquiryEstimate,includedExtra,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS,INDOOR_DRONES,fitDrones,indoorSwitch,tierIncludes,extraState,occasionExtras,dronesRange} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
@@ -15,9 +15,9 @@ import { counter, recalcPulse } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
 import { unsureHint } from './unsure-hint';
-import { revealStep1More, recheckStep1 } from './step1-gate';
+import { revealStep1More, recheckStep1, dronesChosen } from './step1-gate';
 import { scrollToInquiry } from './inquiry-anchor';
-import { stepDrones, spinDirection } from './drones-step.mjs';
+import { stepDrones, spinStep, spinDirection } from './drones-step.mjs';
 let selectPackage: ((name: string) => void) | undefined;
 export function pickPackage(name: string) { selectPackage?.(name); }
 const form = document.querySelector<HTMLFormElement>('#inquiry-form');
@@ -74,7 +74,7 @@ if (form) {
   form.noValidate = true;
   form.querySelectorAll<HTMLElement>('.ask-steps').forEach((element) => { element.hidden = false; });
   form.querySelector<HTMLElement>('[data-next]')?.removeAttribute('hidden');
-  form.querySelector('[data-next]')?.addEventListener('click', () => { if (validate(steps[step])) { show(1); hint.settle(); } });
+  form.querySelector('[data-next]')?.addEventListener('click', () => next());
   form.querySelector('[data-back]')?.addEventListener('click', () => show(0));
   clearErrorsOnInput(form);
   const params = new URLSearchParams(location.search);
@@ -105,8 +105,9 @@ if (form) {
   // wie auf dem Chip, ohne Rabatt. Nur mit Bewegung; für Bildschirmleser stumm (der Preis daneben ist die Live-Region).
   // Waagrecht in die Formular-Box geklemmt (kein seitliches Scrollen auf 320 px), entfernt nach animationend.
   const deltaMotion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('motion-paused');
+  // Indoor (Runde 7): der Preis bleibt „ab 15.000 €*“, Paket, Extras und Termin ändern ihn nicht, also auch kein Kassen-Moment
   const floatDelta = (anchor: Element | null | undefined, amount: number) => {
-    if (!amount || !anchor || !deltaMotion()) return;
+    if (!amount || !anchor || !deltaMotion() || indoorOn()) return;
     const within = anchor.closest('.cal') ?? form; // im Kalender in dessen Fläche geklemmt (overflow: auto schneidet sonst)
     const el = document.createElement('i');
     el.className = `price-delta ${amount > 0 ? 'is-up' : 'is-down'}`;
@@ -147,9 +148,19 @@ if (form) {
   const indoorOn = () => own.has('indoor');
   /** Richtwert bei leerem Feld: Indoor mit seiner kleinsten Zahl, sonst der Startwert (Platzhalter). */
   const startDrones = () => indoorOn() ? INDOOR_DRONES.min : DRONES_START;
-  /** Drohnenzahl für Preis und Frühbucher: die Eingabe oder der Richtwert; outdoor mindestens DRONES_MIN, Indoor rechnet ab
-   * seiner eigenen Basis (Runde 6, price-model.mjs listPrice mit {indoor}). */
-  const showDrones = () => { const n = typedDrones() ?? startDrones(); return indoorOn() ? n : Math.max(DRONES_MIN, n); };
+  // „Noch nicht festgelegt“ unter dem Drohnenfeld (Runde 7, Marc 15.12.2026), dieselbe Komponente wie beim Datum: angekreuzt
+  // ist das Feld ruhig gestellt (disabled, also nicht gesendet), die Anfrage meldet „Drohnenzahl offen“ (drohnen-offen=ja),
+  // der Preis ist der Einstieg für die kleinste Zahl der Auswahl („ab …“). Die Zahl davor merkt sich das Formular
+  // (beforeOpen) und gibt sie beim Abwählen zurück; der gemeinsame Zustand (Konfigurator, Paketwahl) bleibt unberührt.
+  const dronesOpen = form.querySelector<HTMLInputElement>('[data-drones-open]');
+  const openOn = () => Boolean(dronesOpen?.checked);
+  let beforeOpen = '';
+  /** Drohnenzahl für Preis und Frühbucher: die Eingabe oder der Richtwert; outdoor mindestens DRONES_MIN. Offen: die kleinste
+   * Zahl der Auswahl (inquiryEstimate rechnet mit derselben). */
+  const showDrones = () => {
+    if (openOn()) return dronesRange(ownList()).min;
+    const n = typedDrones() ?? startDrones(); return indoorOn() ? n : Math.max(DRONES_MIN, n);
+  };
   // Runde 6 (Marc, 15.12.2026): ein Hinweis, kein Fehler: ruhige Hinweisfarbe mit Info-Icon wie die Zeile unter dem Datum
   const noteText = dronesNote.querySelector<HTMLElement>('[data-note-text]') ?? dronesNote;
   const note = (text: string) => { noteText.textContent = text; };
@@ -161,22 +172,27 @@ if (form) {
   // Moment am Saison-Aufpreis im Kalender (Runde 6, date-calendar.ts): recalcPulse aus count-to.js.
   const flash = () => recalcPulse(priceBox);
   // Extras nach Aufwand (Marc, 12.12.2026: „unmissverständlich sichtbar, dass das nicht kostenlos ist“): „*“ am Preis, beim
-  // Zuschalten ein kurzes Leuchten (nur mit Bewegung, CSS). Welche es sind, sagt die Hinweiszeile unter dem Feld (Runde 3:
-  // „… netto zzgl. Anfahrt · * Express nach Aufwand“), damit der Preis neben dem Feld mittig bleibt.
+  // Zuschalten ein kurzes Leuchten (nur mit Bewegung, CSS). Welche es sind, sagt die Fußzeile unter dem Preis (Runde 7, Marc
+  // 15.12.2026: „netto zzgl. Anfahrt“, darunter „* Express nach Aufwand“). Indoor (Runde 7): „ab 15.000 €*“ mit „* Wir
+  // kalkulieren jedes Paket individuell“; das schließt Extras nach Aufwand ein, darum dann nur dieser eine Satz.
   const NOTE_EXTRA: Record<string, string> = { express: t('contactform.noteExtra.express'), international: t('contactform.noteExtra.international') };
   let variableCount = 0, variablePulse = 0;
-  const syncVariable = (variable: string[]) => {
-    const on = variable.length > 0, grew = variable.length > variableCount;
-    variableCount = variable.length;
+  const syncVariable = (variable: string[], individual = false) => {
+    const marks = variable.length + (individual ? 1 : 0), on = marks > 0, grew = marks > variableCount;
+    variableCount = marks;
     priceBox.classList.toggle('has-variable', on);
     if (priceNoteEl) {
       const base = t('showconfigurator.priceNote');
       const names = VARIABLE_EXTRAS.filter((id) => variable.includes(id)).map((id) => NOTE_EXTRA[id] ?? id);
-      const text = names.length < 2 ? t('contactform.priceNoteOne', { a: names[0] ?? '' }) : t('contactform.priceNoteTwo', { a: names[0], b: names[1] });
+      const text = individual ? t('contactform.priceNoteIndividual')
+        : names.length < 2 ? t('contactform.priceNoteOne', { a: names[0] ?? '' }) : t('contactform.priceNoteTwo', { a: names[0], b: names[1] });
       const star = document.createElement('span');
       star.className = 'note-star'; star.setAttribute('aria-hidden', 'true'); star.textContent = '*';
+      const more = document.createElement('span');
+      more.className = 'note-more'; more.append(star, '\u00a0' + text);
+      // vorgelesen als „netto zzgl. Anfahrt. Express nach Aufwand“ (der Stern ist stumm)
       priceNoteEl.replaceChildren(base);
-      if (on) priceNoteEl.append(' · ', star, '\u00a0' + text);
+      if (on) priceNoteEl.append(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: '. ' }), more);
     }
     if (grew) {
       priceBox.classList.remove('is-variable-on'); void priceBox.offsetWidth; priceBox.classList.add('is-variable-on');
@@ -203,14 +219,15 @@ if (form) {
   let feedbackCount = 0;
   const quoteFor = (day: string | null) => {
     const picked = ownList();
-    return inquiryEstimate(showDrones(), picked, { tier: selectedTier(), date: day, feedbackCount });
+    return inquiryEstimate(showDrones(), picked, { tier: selectedTier(), date: day, feedbackCount, open: openOn() });
   };
   const syncPrice = () => {
-    const { amount, discount, variable, dated } = quoteFor(date && !date.disabled ? date.value : null);
-    syncVariable(variable);
+    // exact: Termin bekannt, Zahl festgelegt, nicht Indoor; sonst „ab …“ (Indoor immer „ab 15.000 €*“, Runde 7)
+    const { amount, discount, variable, exact: nextExact, individual } = quoteFor(date && !date.disabled ? date.value : null);
+    syncVariable(variable, individual);
     syncDeal(discount);
     syncDiscount(); // Frühbucher hängt auch an der Drohnenzahl (ab discounts.early.minDrones)
-    const nextExact = dated;
+    syncNext();
     if (amount === target && nextExact === exact) return;
     const first = target === 0;
     exact = nextExact; target = amount; setPrice(amount);
@@ -234,9 +251,10 @@ if (form) {
     if (n === undefined) { if (!dronesInput.value) updateShowState({ drones: null }, 'form'); return; }
     if (n >= DRONES_MIN && n !== loadShowState().drones) updateShowState({ drones: n }, 'form');
   };
-  /** Drohnenzahl von außen (Adresse, Logo, Paketkarte, Konfigurator, Paketwahl); zählt nicht als eigene Eingabe. */
+  /** Drohnenzahl von außen (Adresse, Logo, Paketkarte, Konfigurator, Paketwahl); zählt nicht als eigene Eingabe. Eine
+   * ausdrücklich mitgebrachte Zahl hebt „Noch nicht festgelegt“ auf (Runde 7). */
   const setShow = ({ drones }: { drones?: number }) => {
-    if (drones) { dronesInput.value = String(drones); commit(); }
+    if (drones) { if (openOn()) setOpen(false, false); dronesInput.value = String(drones); commit(); }
     syncPrice();
   };
   /** Zahl aus dem gemeinsamen Zustand übernehmen, außer während jemand im Feld tippt. Der Startwert 200 bei leerem Feld
@@ -245,34 +263,83 @@ if (form) {
     const n = Math.round(Number(value));
     if (!Number.isFinite(n) || n < DRONES_MIN || n === typedDrones() || document.activeElement === dronesInput) return;
     if (indoorOn()) { beforeIndoor = String(n); return; } // gilt wieder, sobald Indoor abgewählt ist
+    if (openOn()) { beforeOpen = String(n); return; } // „Noch nicht festgelegt“ bleibt; die Zahl gilt beim Abwählen
     // Startwert bleibt Platzhalter; dass er gewählt ist, zählt trotzdem als festgelegte Zahl (step1-gate.ts, Runde 6b)
-    if (!dronesInput.value && n === DRONES_START) { dronesInput.toggleAttribute('data-drones-chosen', true); return; }
+    if (!dronesInput.value && n === DRONES_START) { dronesInput.toggleAttribute('data-drones-chosen', true); syncNext(); return; }
     setShow({ drones: n });
   };
+  /** „Noch nicht festgelegt“ an oder ab: Feld ruhig stellen und leeren (die Zahl merken) oder die gemerkte Zahl zurückgeben
+   * und in die Spanne holen. `user`: Wahl im Formular (dann auch der Kassen-Moment des Preises). */
+  function setOpen(on: boolean, user = true) {
+    if (!dronesOpen) return;
+    dronesOpen.checked = on;
+    if (on && !dronesInput.disabled) { beforeOpen = dronesInput.value; dronesInput.value = ''; }
+    else if (!on && dronesInput.disabled) { dronesInput.value = beforeOpen; beforeOpen = ''; }
+    dronesInput.disabled = on;
+    // offen: kein Vorschlag im ruhigen Feld, sonst stünde dort 200 neben dem Einstiegspreis für die kleinste Zahl
+    dronesInput.placeholder = on ? '' : String(startDrones());
+    setFieldError(form!, 'drohnen', '');
+    if (on) note(''); else if (dronesInput.value) commit(); else largeNote();
+    if (user) syncPrice();
+  }
+  dronesOpen?.addEventListener('change', () => { setOpen(dronesOpen.checked); hint.note('drohnen', true); });
+  // „Weiter“ erst mit festgelegter Drohnenzahl (Runde 7, Marc 15.12.2026: „Das geht nicht. Der Button sollte erst enabled
+  // werden, wenn der User proaktiv eine Drohnenanzahl bestätigt hat“). Festgelegt heißt dasselbe wie für das Aufdecken von
+  // Design-Mitsprache und Extras (dronesChosen in step1-gate.ts): getippt, gestept, mit Enter bestätigt, von außen übernommen
+  // oder „Noch nicht festgelegt“ angekreuzt. Gespeicherter Zustand oder Konfigurator mit Zahl: sofort frei.
+  // Barrierearm: aria-disabled statt disabled. Der Knopf bleibt im Tab-Ablauf und sagt, warum er nicht weitergeht; ein
+  // stummes disabled fiele für Tastatur und Bildschirmleser einfach weg. Ein Tipp prüft zuerst die sichtbaren Angaben
+  // (Anlass, Ort, Datum melden ihre Fehler wie bisher); stehen die, erscheint unter dem Knopf ruhig „Bitte zuerst die
+  // Drohnenzahl festlegen“ (Hinweisfarbe, kein Fehler). Tastatur-Fokus zeigt denselben Satz. Ohne JavaScript gibt es weder
+  // Weiter noch Sperre, das Formular ist ganz offen und absendbar.
+  const nextBtn = form.querySelector<HTMLButtonElement>('[data-next]');
+  const nextHint = form.querySelector<HTMLElement>('[data-next-hint]');
+  const dronesReady = () => dronesChosen(dronesInput.value, dronesInput.hasAttribute('data-drones-chosen'), openOn());
+  function syncNext() {
+    if (!nextBtn) return;
+    if (dronesReady()) {
+      nextBtn.removeAttribute('aria-disabled'); nextBtn.removeAttribute('aria-describedby');
+      if (nextHint) nextHint.hidden = true;
+    } else {
+      nextBtn.setAttribute('aria-disabled', 'true');
+      if (nextHint) nextBtn.setAttribute('aria-describedby', nextHint.id);
+    }
+  }
+  const explainNext = () => { if (nextHint && !dronesReady()) nextHint.hidden = false; };
+  function next() {
+    if (!validate(steps[0])) return; // Anlass, Ort, Datum (und eine getippte Zahl) wie bisher
+    if (!dronesReady()) { recheckStep1(form!); explainNext(); return; }
+    show(1); hint.settle();
+  }
+  nextBtn?.addEventListener('focus', () => { if (document.documentElement.dataset.input !== 'pointer') explainNext(); });
+  form.addEventListener('input', syncNext);
+  form.addEventListener('change', syncNext);
   const initial = loadShowState();
   if (prefill.drohnen) { setShow({ drones: prefill.drohnen }); if (prefill.drohnen !== initial.drones) updateShowState({ drones: prefill.drohnen }, 'form'); }
   else if (initial.drones !== null) takeDrones(initial.drones);
   else if (form.dataset.cfgDrones) takeDrones(form.dataset.cfgDrones); // Konfigurator vor dem Laden dieses Moduls
   // Spinbutton und Mausrad (Runde 6, Marc 15.12.2026: „200 im Feld, Pfeil hoch landet bei 100“): ein leeres Feld zählt der
-  // Browser von 0 aus und klemmt auf min. Hier gilt der Platzhalter als Ausgangswert (drones-step.mjs): 200 → 201/199,
-  // Indoor 20 → 21. Die Richtung merkt sich der Klick (obere/untere Hälfte) bzw. das Rad; der erste Schritt aus dem leeren
-  // Feld wird korrigiert, bevor Preis und Zustand ihn sehen (dieser Hörer steht vor den übrigen), weitere Schritte zählt der
-  // Browser vom korrigierten Wert weiter. Getipptes (InputEvent mit inputType) bleibt unberührt.
-  let spin: { dir: 1 | -1; at: number } | undefined;
-  dronesInput.addEventListener('pointerdown', (e) => { spin = dronesInput.value === '' ? { dir: spinDirection(e.offsetY, dronesInput.clientHeight), at: performance.now() } : undefined; });
-  dronesInput.addEventListener('wheel', (e) => { spin = dronesInput.value === '' && e.deltaY ? { dir: e.deltaY < 0 ? 1 : -1, at: performance.now() } : undefined; }, { passive: true });
+  // Browser von 0 aus und klemmt auf min. Runde 7 (Marc, 15.12.2026): Pfeilknöpfe zählen wie die Pfeiltasten in
+  // Zehnerschritten (drones-step.mjs spinStep): 200 → 210/190, Indoor 20 → 30. Das Feld behält step="1" (getippte Zahlen
+  // wie 205 bleiben gültig, auch ohne JavaScript); den Einerschritt des Browsers ersetzt dieser Hörer, bevor Preis und Zustand
+  // ihn sehen (er steht vor den übrigen). Grundlage ist der Feldinhalt vor dem Klick (`before`), gedrückt gehalten zählt
+  // jede Wiederholung weiter. Die Richtung kommt aus der Klickhälfte bzw. dem Rad. Getipptes (InputEvent mit inputType)
+  // bleibt unberührt und beendet den Stepper.
+  let spin: { dir: 1 | -1; at: number; before: string } | undefined;
+  dronesInput.addEventListener('pointerdown', (e) => { spin = { dir: spinDirection(e.offsetY, dronesInput.clientHeight), at: performance.now(), before: dronesInput.value }; });
+  dronesInput.addEventListener('wheel', (e) => { spin = e.deltaY ? { dir: e.deltaY < 0 ? 1 : -1, at: performance.now(), before: dronesInput.value } : undefined; }, { passive: true });
   dronesInput.addEventListener('input', (e) => {
-    const from = spin; spin = undefined;
     const typed = e instanceof InputEvent && Boolean(e.inputType);
-    if (!from || typed || !e.isTrusted || performance.now() - from.at > 1500) return;
-    dronesInput.value = String(fitDrones(stepDrones('', startDrones(), from.dir), ownList()).drones);
+    if (typed || !spin || !e.isTrusted || performance.now() - spin.at > 1500) { if (typed) spin = undefined; return; }
+    dronesInput.value = String(fitDrones(spinStep(spin.before, startDrones(), spin.dir, DRONES_STEP), ownList()).drones);
+    spin.before = dronesInput.value; spin.at = performance.now();
   });
   // Pfeiltasten und Bild-Tasten: in Zehnerschritten wie der Regler des Konfigurators (Bild ±100), bei leerem Feld vom
-  // Platzhalter aus (200 → 210). Eintippen bleibt frei.
+  // Platzhalter aus (200 → 210). Eintippen bleibt frei. Eine Taste beendet einen laufenden Spinbutton-Schritt.
   dronesInput.addEventListener('keydown', (e) => {
     const step = { ArrowUp: DRONES_STEP, ArrowDown: -DRONES_STEP, PageUp: 10 * DRONES_STEP, PageDown: -10 * DRONES_STEP }[e.key];
     if (!step) return;
-    e.preventDefault();
+    e.preventDefault(); spin = undefined;
     dronesInput.value = String(fitDrones(stepDrones(dronesInput.value, startDrones(), step, DRONES_STEP), ownList()).drones); // nach oben offen, auch über 1.500; Indoor 20–50
     largeNote(); syncPrice(); shareDrones();
     dronesInput.dispatchEvent(new Event('input', { bubbles: true })); // Himmel und Hinweis sehen die Änderung
@@ -504,16 +571,17 @@ if (form) {
   const syncIndoor = (was: boolean) => {
     const on = indoorOn();
     if (on === was) return;
-    const next = indoorSwitch(on, dronesInput.value, beforeIndoor, String(loadShowState().drones ?? ''));
-    beforeIndoor = next.saved;
-    dronesInput.value = next.value;
+    // „Noch nicht festgelegt“ (Runde 7): das Feld bleibt leer, der Wechsel gilt für die gemerkte Zahl
+    const switched = indoorSwitch(on, openOn() ? beforeOpen : dronesInput.value, beforeIndoor, String(loadShowState().drones ?? ''));
+    beforeIndoor = switched.saved;
+    if (openOn()) beforeOpen = switched.value; else dronesInput.value = switched.value;
     dronesInput.min = String(on ? INDOOR_DRONES.min : DRONES_MIN);
     if (on) dronesInput.max = String(INDOOR_DRONES.max); else dronesInput.removeAttribute('max');
-    dronesInput.placeholder = String(startDrones());
+    dronesInput.placeholder = openOn() ? '' : String(startDrones());
     dronesInput.dataset.msg = on ? indoorNote() : dronesMsg;
     setFieldError(form, 'drohnen', '');
     largeNote();
-    if (!on && next.value) shareDrones(); // die alte Zahl gilt wieder auch für Paketwahl und Konfigurator
+    if (!on && switched.value && !openOn()) shareDrones(); // die alte Zahl gilt wieder auch für Paketwahl und Konfigurator
   };
   /** Selbst gewählte Extras setzen (Zustand, Zurücksetzen) und alles nachziehen, ohne eigene Meldung. */
   const setOwn = (ids: Iterable<string>) => {
@@ -659,10 +727,7 @@ if (form) {
     event.preventDefault();
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     if (button.disabled) return;
-    if (step === 0) {
-      if (validate(steps[0])) { show(1); hint.settle(); }
-      return;
-    }
+    if (step === 0) { next(); return; } // Enter in Schritt 1 wie „Weiter“, auch mit dessen Sperre (Runde 7)
     const invalid = steps.findIndex((fieldset) => !validate(fieldset));
     if (invalid >= 0) { show(invalid, false); validate(steps[invalid]); return; }
     form.querySelectorAll<HTMLButtonElement>('[data-logo-inquiry] button').forEach(b => b.disabled = true);
@@ -701,6 +766,7 @@ if (form) {
         // Honeypots intentionally show success but never carry this confirmation.
         if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
         logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note('');
+        dronesInput.disabled = false; beforeOpen = ''; dronesInput.removeAttribute('data-drones-chosen');
         // Auswahl ist verschickt: der gemeinsame Zustand (Paketwahl, Konfigurator, gespeicherte Angaben) beginnt leer
         clearShowState('form'); beforeIndoor = undefined; autoExtras = []; lockedExtras = []; setOwn([]); applyTier(null); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
         // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte

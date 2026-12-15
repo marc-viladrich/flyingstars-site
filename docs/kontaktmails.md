@@ -39,3 +39,9 @@ Das Kontaktformular verschickt HTML-Mails im Stil der Seite (Freigabe Marc, 03.1
 
 
 **03.12.2026 abends:** Turnstile lädt und prüft erst beim Absenden (`getToken`), nicht mehr beim Öffnen von Schritt 2. Grund: Die Prüfung blockierte in WebKit/Safari den Hauptthread bis zu 1,45 s, der Himmel über dem Formular ruckelte genau beim Schrittwechsel (gemessen ohne Turnstile: längster Frame 39 ms). Datenschutztext DE/EN/NL angepasst.
+
+**Runde 7 (15.12.2026):** Mit „Noch nicht festgelegt“ (`drohnen-offen=ja`) steht in der Zeile „Show“ „Drohnenzahl offen · ab …“
+(Einstieg für die kleinste Zahl der Auswahl, ohne „Richtwert“), in der Bestätigung `mail.confirm.dronesOpen` (DE/EN/NL).
+Indoor: „ab 15.000 € (individuelle Kalkulation)“ (`mail.confirm.individual`), unabhängig von Drohnenzahl, Paket und Saison.
+In den signierten Folgedaten stehen `dronesOpen` (nach `dronesSuggested`) und `individual` (nach `from`); die Reihenfolge ist in
+TypeScript und PHP gleich.

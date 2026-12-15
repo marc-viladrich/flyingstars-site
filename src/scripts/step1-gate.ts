@@ -14,7 +14,8 @@
 // Zuerst steht nur „Wie viele Drohnen möchtet ihr?“ mit Preis; Design-Mitsprache, Extras und Logo-Anhang warten in
 // [data-step1-rest] und gleiten auf, sobald eine Drohnenzahl festgelegt ist: getippt (nach kurzer Pause oder beim
 // Verlassen), per Pfeiltaste oder Spinbutton gestept, mit Enter bestätigt (leeres Feld übernimmt dann den Platzhalter) oder
-// von außen gekommen (Adresse, gespeicherter Zustand, Konfigurator, Paketkarte, Logo). Der Platzhalter allein zählt nicht.
+// von außen gekommen (Adresse, gespeicherter Zustand, Konfigurator, Paketkarte, Logo), oder „Noch nicht festgelegt“
+// angekreuzt (Runde 7). Der Platzhalter allein zählt nicht.
 // Steht die Zahl schon, wenn der erste Bereich aufgeht, öffnet der zweite im selben Zug ohne eigene Bewegung (kein
 // zweites Aufgleiten, kein Flackern). Beide Bereiche liegen unter dem Tipp-Punkt, oberhalb verschiebt sich nichts.
 // Bildschirmleser: der Fokus bleibt im Feld, der nächste Tab-Halt ist die Design-Mitsprache; eine höfliche Ansage
@@ -47,8 +48,11 @@ export function step1Stages({ opening, answered, drones }: { opening: boolean; a
 }
 
 /** Drohnenzahl festgelegt: das Feld hat einen Wert, oder der gemeinsame Zustand trägt genau den Startwert, der im Feld als
- * Platzhalter stehen bleibt (contact.ts markiert das mit data-drones-chosen). Der Platzhalter allein zählt nicht. */
-export const dronesChosen = (value: string, marked: boolean) => value.trim() !== '' || marked;
+ * Platzhalter stehen bleibt (contact.ts markiert das mit data-drones-chosen), oder „Noch nicht festgelegt“ ist angekreuzt
+ * (Runde 7: eine bewusste Wahl). Der Platzhalter allein zählt nicht. Dieselbe Regel öffnet Design-Mitsprache und Extras und
+ * gibt „Weiter“ frei (contact.ts, Runde 7, Marc 15.12.2026: „erst enabled, wenn der User proaktiv eine Drohnenanzahl bestätigt
+ * hat“). */
+export const dronesChosen = (value: string, marked: boolean, open = false) => open || value.trim() !== '' || marked;
 
 /** Ein Bereich, der aufgleitet (is-open) und danach ruht (is-settled); sofort, wenn instant oder ohne Bewegung. */
 function stage(el: HTMLElement, motion: () => boolean) {
@@ -81,13 +85,14 @@ export function step1Gate(form: HTMLFormElement) {
   const date = form.querySelector<HTMLInputElement>('[name=datum]');
   const dateOpen = form.querySelector<HTMLInputElement>('[data-date-open]');
   const drones = form.querySelector<HTMLInputElement>('[name=drohnen]');
+  const dronesOpen = form.querySelector<HTMLInputElement>('[data-drones-open]');
   const say = form.querySelector<HTMLElement>('[data-step-label]');
   const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('motion-paused');
   /** Ort zählt beim Tippen ab zwei Zeichen, nach dem Verlassen des Felds ab einem. */
   const answered = (typingOrt = false) => Boolean(form.querySelector('input[name=anlass]:checked'))
     && (ort?.value.trim().length ?? 0) >= (typingOrt ? 2 : 1)
     && Boolean(dateOpen?.checked || date?.value);
-  const chosen = () => drones ? dronesChosen(drones.value, drones.hasAttribute('data-drones-chosen')) : true;
+  const chosen = () => drones ? dronesChosen(drones.value, drones.hasAttribute('data-drones-chosen'), Boolean(dronesOpen?.checked)) : true;
 
   const first = stage(more, motion);
   const rest = restEl ? stage(restEl, motion) : undefined;
@@ -136,7 +141,7 @@ export function step1Gate(form: HTMLFormElement) {
   form.addEventListener('change', (event) => {
     if (rest?.isOpen()) return;
     const name = (event.target as HTMLInputElement).name;
-    if (name === 'anlass' || name === 'ort' || name === 'datum' || name === 'datum-offen' || name === 'drohnen') check();
+    if (name === 'anlass' || name === 'ort' || name === 'datum' || name === 'datum-offen' || name === 'drohnen' || name === 'drohnen-offen') check();
   });
   ort?.addEventListener('blur', () => { if (!first.isOpen()) check(); });
   // Enter im Drohnenfeld bestätigt die Zahl, solange der Rest noch zu ist; ein leeres Feld übernimmt den Platzhalter. Das

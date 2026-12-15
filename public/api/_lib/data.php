@@ -80,26 +80,26 @@ function percent_text(int $n, string $locale): string
 
 /* Gleiche Saisonaufpreise, Monatsgrenze und Frühbucher-Grenze wie showQuote() in price-model.mjs: Basis + Drohnen + Design
  * + Saisonaufpreis (April–Oktober Mo–Do weekday, Fr–So und Silvester peak, November–März 0), darauf der Frühbuchungsrabatt
- * ab early.minDrones Drohnen. Ohne gültiges, künftiges Datum der volle Basispreis ohne Aufpreis. Indoor (Runde 6): die
- * Indoor-Basis für indoor.drones Drohnen statt der Outdoor-Basis, jede weitere perDrone, Frühbucher mit early.indoorAlways
- * unabhängig von der Drohnenzahl. */
+ * ab early.minDrones Drohnen. Ohne gültiges, künftiges Datum der volle Basispreis ohne Aufpreis. Indoor (Runde 7): der
+ * Einstieg indoor.price, unabhängig von Drohnenzahl, Paket und Saison, individuell kalkuliert; der Frühbucher-Rabatt gilt
+ * mit early.indoorAlways für den Termin (discount), abgezogen wird er erst in der Kalkulation. */
 function show_quote(int $drones, string $tier = 'freie-hand', string $date = '', string $today = '', bool $indoor = false): array
 {
     $p = data()['price'];
-    $n = $indoor ? max($p['indoor']['drones'], $drones) : max($p['min'], $drones);
-    $list = ($indoor ? $p['indoor']['price'] + ($n - $p['indoor']['drones']) * $p['perDrone'] : $p['base'] + ($n - $p['baseDrones']) * $p['perDrone'])
-        + ($p['tiers'][$tier] ?? 0);
+    $n = max($p['min'], $drones);
+    $list = $indoor ? $p['indoor']['price'] : $p['base'] + ($n - $p['baseDrones']) * $p['perDrone'] + ($p['tiers'][$tier] ?? 0);
     $show = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-    if (!$show || $show->format('Y-m-d') !== $date || $date < $today) return ['surcharge' => 0, 'discount' => 0, 'amount' => $list];
+    if (!$show || $show->format('Y-m-d') !== $date || $date < $today) return ['surcharge' => 0, 'discount' => 0, 'amount' => $list, 'individual' => $indoor];
     $month = (int) $show->format('n');
-    $surcharge = $show->format('m-d') === '12-31' ? $p['dates']['peak']
-        : ($month >= 4 && $month <= 10 ? $p['dates'][(int) $show->format('N') <= 4 ? 'weekday' : 'peak'] : 0);
+    $surcharge = $indoor ? 0 : ($show->format('m-d') === '12-31' ? $p['dates']['peak']
+        : ($month >= 4 && $month <= 10 ? $p['dates'][(int) $show->format('N') <= 4 ? 'weekday' : 'peak'] : 0));
     $base = new \DateTimeImmutable($today);
     $target = $base->modify('first day of this month')->modify('+' . $p['early']['months'] . ' months');
     $cutoff = $target->format('Y-m-') . sprintf('%02d', min((int) $base->format('j'), (int) $target->format('t')));
     $eligible = ($indoor && $p['early']['indoorAlways']) || $n >= $p['early']['minDrones'];
     $discount = $date >= $cutoff && $eligible ? $p['early']['percent'] : 0;
-    return ['surcharge' => $surcharge, 'discount' => $discount, 'amount' => ($list + $surcharge) * (100 - $discount) / 100];
+    $amount = $indoor ? $list : ($list + $surcharge) * (100 - $discount) / 100;
+    return ['surcharge' => $surcharge, 'discount' => $discount, 'amount' => $amount, 'individual' => $indoor];
 }
 
 /* Betrag aus show_quote() (Ab-Preis der Mails und Tests). */
