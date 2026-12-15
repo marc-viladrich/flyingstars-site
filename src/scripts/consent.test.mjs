@@ -71,6 +71,8 @@ test('A GTM container replaces the direct tags completely and offers both purpos
 test('GTM bootstrap: consent default, update, redaction and page context precede the gtm.js event', () => {
   const page = gtmPage('nl', { origin: 'https://flyingstars.art', pathname: '/nl/kontakt/', search: '?mail=x', hash: '#y' });
   assert.deepEqual(page, { fs_lang: 'nl', fs_page_location: 'https://flyingstars.art/nl/kontakt/' });
+  const campaign = gtmPage('de', { origin: 'https://flyingstars.art', pathname: '/kontakt/', search: '?text=Anna+%26+Ben&utm_source=google&utm_campaign=hochzeit&gclid=Cj0abc&logo=1', hash: '' });
+  assert.equal(campaign.fs_page_location, 'https://flyingstars.art/kontakt/?utm_source=google&utm_campaign=hochzeit&gclid=Cj0abc');
   for (const [choices, redaction] of [[{ analytics: true, marketing: false }, true], [{ analytics: false, marketing: true }, false], [{ analytics: true, marketing: true }, false]]) {
     const queue = gtmBootstrap(choices, page, 5);
     assert.deepEqual(queue, [

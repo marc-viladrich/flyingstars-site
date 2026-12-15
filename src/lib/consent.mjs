@@ -33,9 +33,17 @@ export function offeredPurposes(config) {
   return { analytics: Boolean(config.gtm || config.ga), marketing: Boolean(config.gtm || config.ads) };
 }
 
-/** Page context shared by the first dataLayer push and the lead event. Origin and path only, no query or fragment. */
+/** Query parameters GA4 needs for campaign and Google Ads attribution; everything else (form text from the configurator) stays out. */
+export const CAMPAIGN_PARAMS = /^(utm_[a-z_]+|gclid|gbraid|wbraid|dclid)$/;
+
+/** Page context shared by the first dataLayer push and the lead event. Origin, path and campaign parameters only, no fragment. */
 export function gtmPage(lang, location) {
-  return { fs_lang: lang, fs_page_location: location.origin + location.pathname };
+  const kept = new URLSearchParams();
+  for (const [key, value] of new URLSearchParams(location.search ?? '')) {
+    if (CAMPAIGN_PARAMS.test(key)) kept.append(key, value);
+  }
+  const query = kept.toString();
+  return { fs_lang: lang, fs_page_location: location.origin + location.pathname + (query ? `?${query}` : '') };
 }
 
 /**
