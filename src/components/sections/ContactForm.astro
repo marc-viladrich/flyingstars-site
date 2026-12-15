@@ -39,7 +39,9 @@ const tipFor = (id: string) => VARIABLE_EXTRAS.includes(id) ? t(`contactform.ext
   : id === 'indoor' ? t('contactform.extraTip.indoor', { amount: money(INDOOR_FROM, locale).replace(' ', '\u00a0'), max: formatNumber(INDOOR_DRONES.max, numberTag) }) : undefined;
 // Runde 3 (13.12.2026): Design-Mitsprache als dritte Angabe zur Größe der Show, dieselben drei Stufen wie in der Preistabelle
 // (Farbe, Name, Aufpreis aus price-model.json); Start Freie Hand, ohne JavaScript wird sie mitgeschickt.
-const tiers = PRICE_MODEL.tiers.map((x) => ({ id: x.id, color: x.color.join(','), name: t(`preise.tier.${x.id}.name`), extra: x.surcharge ? `+${money(x.surcharge, locale)}` : t('preise.tier.freie-hand.badge') }));
+// Runde 6b (Marc, 15.12.2026): unter den Stufen die Erklärung der gewählten, derselbe Satz wie auf der Paketkarte der
+// Preisseite (preise.tier.<id>.tag, PackageCard.astro), keine Kopie im Formular-Wörterbuch.
+const tiers = PRICE_MODEL.tiers.map((x) => ({ id: x.id, color: x.color.join(','), name: t(`preise.tier.${x.id}.name`), extra: x.surcharge ? `+${money(x.surcharge, locale)}` : t('preise.tier.freie-hand.badge'), tag: t(`preise.tier.${x.id}.tag`) }));
 // Datenschutz in einem Satz (Runde 4): Text vor, in und nach den eckigen Klammern
 const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ?? ['', t('contactform.privacyConsent'), '', '']).slice(1) as [string, string, string];
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
@@ -106,10 +108,19 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
           <span class="hint note" id="f-drohnen-note" aria-live="polite"></span>
           <span class="err" data-err-for="drohnen" role="alert"></span>
         </div>
+        {/* Runde 6b (Marc, 15.12.2026: „Formular Schritt für Schritt“): Design-Mitsprache, Extras und Logo-Anhang gleiten erst
+             auf, wenn eine Drohnenzahl festgelegt ist (step1-gate.ts, dasselbe Muster wie der Bereich darum). Ohne JavaScript
+             offen wie bisher. data-reveal-msg = höfliche Ansage für Bildschirmleser, wenn der Bereich durch eine Eingabe aufgeht. */}
+        <div class="step1-more" data-step1-rest data-reveal-msg={t('contactform.restRevealed')}><div class="step1-more-inner">
         <div class="field tier-field">
           <span class="lbl" id="tier-label">{t('preise.examples.tier')}</span>
           <div aria-labelledby="tier-label" class="chips tier-chips" role="radiogroup">
-            {tiers.map((x) => <label style={`--c:rgb(${x.color})`}><input name="stufe" type="radio" value={x.id} checked={x.id === 'freie-hand'} /><span>{x.name} <small>{x.extra}</small></span></label>)}
+            {tiers.map((x) => <label style={`--c:rgb(${x.color})`}><input name="stufe" type="radio" value={x.id} checked={x.id === 'freie-hand'} aria-describedby={`tier-tag-${x.id}`} /><span>{x.name} <small>{x.extra}</small></span></label>)}
+          </div>
+          {/* Erklärung der gewählten Stufe (Runde 6b): alle drei liegen übereinander in einer Rasterzelle, sichtbar ist die der
+               gewählten (CSS :has, also auch ohne JavaScript). Die längste bestimmt die Höhe, ein Wechsel verschiebt nichts. */}
+          <div class="tier-tags">
+            {tiers.map((x) => <p class="hint tier-tag" id={`tier-tag-${x.id}`}>{x.tag}</p>)}
           </div>
         </div>
         {/* Extras direkt unter der Drohnenzahl, eingeklappt hinter einem Knopf; offen, wenn die Preisseite welche vorbelegt hat.
@@ -140,6 +151,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
         {/* Runde 28: das im Konfigurator übernommene Logo als Angabe zur Show, im ersten Schritt nach den Extras; Inhalt
              zeichnet logo-inquiry-form.ts. Gesendet wird erst mit der Anfrage. */}
         <div class="field logo-att" data-logo-inquiry hidden aria-live="polite"></div>
+        </div></div>
         </div></div>
         <button class="btn primary" data-next type="button" hidden>{t('contactform.next')}</button>
       </fieldset>

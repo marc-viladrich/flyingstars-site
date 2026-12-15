@@ -3,7 +3,7 @@ import { PRICE_MODEL, fromPrice, showQuote } from '../src/content/price-model.mj
 import { money } from '../src/lib/price-core.mjs';
 import { startingPrice } from '../src/lib/price.mjs';
 import { createTranslator } from '../src/i18n/ui.mjs';
-import { answerStep1Top } from './helpers/step1';
+import { answerStep1Top, openStep1Rest } from './helpers/step1';
 const t = createTranslator('de');
 const pricing = '/drohnenshow-preise/';
 test.use({reducedMotion:'reduce'});
@@ -232,6 +232,7 @@ test('Alte Auswahl aus localStorage wird verworfen, ein neuer Tab beginnt ohne E
   expect(await page.evaluate(() => localStorage.getItem('flyingstars.showState.v1'))).toBeNull();
   // im selben Tab bleibt eine neue Auswahl über Neuladen erhalten, ein neuer Tab beginnt leer
   await answerStep1Top(page, { date: 'open' });
+  await openStep1Rest(page); // Runde 6b: Extras erst mit festgelegter Drohnenzahl
   await page.locator('#inquiry-form [data-extras-add]').click();
   // Über das Label, das auf das Ende der Aufklapp-Bewegung wartet (force traf in WebKit mitten in der Bewegung daneben)
   await page.locator('#inquiry-form label:has([name=extras][value=film])').click();

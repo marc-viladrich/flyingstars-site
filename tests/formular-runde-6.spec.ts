@@ -3,13 +3,15 @@ import { test, expect, type Page } from '@playwright/test';
 import { createTranslator } from '../src/i18n/ui.mjs';
 import { showQuote, DRONES_START } from '../src/content/price-model.mjs';
 import { SHOW_STATE_KEY, emptyShowState } from '../src/scripts/show-state.mjs';
-import { answerStep1Top, plainDate } from './helpers/step1';
+import { answerStep1Top, openStep1Rest, plainDate } from './helpers/step1';
 import { mockTurnstile } from './helpers/turnstile';
 
 const t = createTranslator('de');
 test.beforeEach(({ page }) => mockTurnstile(page));
 
 const more = (page: Page) => page.locator('#inquiry-form [data-step1-more]');
+const rest = (page: Page) => page.locator('#inquiry-form [data-step1-rest]');
+const SHOTS = '/tmp/fs-preis-shots/r6-ablauf';
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
@@ -144,9 +146,8 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     expect(await dialog.evaluate((el) => el.getAnimations().length)).toBe(0);
   });
 
-  // Runde 5: Saison-Aufpreis des gewählten Termins im Kalender, in den freien Zellen der letzten Wochenzeile; ist sie voll
-  // (Februar und Oktober 2027 enden am Sonntag), rechtsbündig direkt unter dem Raster. Ein anderer Tag im selben Monat ändert
-  // die Höhe nicht.
+  // Runde 5: Saison-Aufpreis des gewählten Termins im Kalender, immer in eigener Zeile direkt unter dem Raster (Runde 6:
+  // linksbündig). Ein anderer Tag im selben Monat ändert die Höhe nicht.
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     test(`Saison-Aufpreis in eigener Zeile unter dem Raster (${size.width} px)`, async ({ page }) => {
       await page.setViewportSize(size);
@@ -166,7 +167,10 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       await expect.poll(() => dialog.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
       const [febTable, febFee] = await dialog.evaluate((el) => ['table', '.cal-fee'].map((sel) => el.querySelector(sel)!.getBoundingClientRect().toJSON()));
       expect(febFee.top).toBeGreaterThanOrEqual(febTable.bottom - 1);
-      expect(febFee.right).toBeGreaterThan(febTable.right - 16);
+      // Runde 6 (Marc, 15.12.2026): linksbündig, Luft oben --space-4, unten --space-2
+      const febLabel = await dialog.locator('.cal-fee-label').boundingBox();
+      expect(Math.abs(febLabel!.x - febTable.left)).toBeLessThanOrEqual(4);
+      expect(await fee.evaluate((el) => { const c = getComputedStyle(el), rem = parseFloat(getComputedStyle(document.documentElement).fontSize); return [parseFloat(c.paddingTop) / rem, parseFloat(c.paddingBottom) / rem, c.justifyContent]; })).toEqual([1, 0.5, 'start']);
       const feb = await settledHeight();
       await dialog.locator('td[data-iso="2027-02-26"]').click();
       expect(await settledHeight()).toBe(feb);
@@ -183,7 +187,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
         const out = [pick(el), pick(twin)]; twin.remove(); return out;
       });
       expect(look[0]).toBe(look[1]);
-      // immer unter dem Raster, rechtsbündig (Marc 15.12.2026: in der letzten Wochenzeile zu eng)
+      // immer unter dem Raster (Marc 15.12.2026: in der letzten Wochenzeile zu eng)
       await expect.poll(() => dialog.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => !((a.effect as KeyframeEffect | null)?.target as Element | null)?.classList.contains('price-delta')).length)).toBe(0);
       const [junTable, junFee] = await dialog.evaluate((el) => ['table', '.cal-fee'].map((sel) => el.querySelector(sel)!.getBoundingClientRect().toJSON()));
       expect(junFee.top).toBeGreaterThanOrEqual(junTable.bottom - 1);
@@ -444,9 +448,16 @@ test.describe('Schritt 1: die letzten drei Angaben gleiten auf', () => {
     await expect(more(page)).toHaveClass(/is-open/);
     await expect(more(page)).not.toHaveAttribute('inert', /.*/);
     await expect(more(page)).toHaveClass(/is-settled/);
-    expect(await more(page).locator('.step1-more-inner').evaluate((el) => getComputedStyle(el).overflow)).toBe('visible');
+    expect(await more(page).locator(':scope > .step1-more-inner').evaluate((el) => getComputedStyle(el).overflow)).toBe('visible');
     await expect(form.locator('#f-drohnen')).toBeVisible();
     await expect(form.locator('#f-drohnen')).toHaveAttribute('placeholder', String(DRONES_START));
+    // Runde 6b (Marc, 15.12.2026): erst nur die Drohnenzahl; Design-Mitsprache und Extras warten auf eine festgelegte Zahl
+    await expect(rest(page)).not.toHaveClass(/is-open/);
+    await expect(rest(page)).toHaveAttribute('inert', '');
+    await expect(form.locator('.tier-chips')).toBeHidden();
+    await expect(form.locator('[data-extras-add]')).toBeHidden();
+    await form.locator('#f-drohnen').fill('300');
+    await expect(rest(page)).toHaveClass(/is-settled/);
     await expect(form.locator('.tier-chips')).toBeVisible();
     await expect(form.locator('[data-extras-add]')).toBeVisible();
     // Ort leeren, um eine andere Stadt zu tippen: bleibt offen
@@ -500,6 +511,9 @@ test.describe('Schritt 1: die letzten drei Angaben gleiten auf', () => {
       await expect(more(page)).toHaveClass(/is-settled/);
       await expect(more(page)).not.toHaveAttribute('inert', /.*/);
       await expect(page.locator('#f-drohnen')).toBeVisible();
+      // die Auswahl bringt ihre Show mit: auch Design-Mitsprache und Extras stehen sofort offen
+      await expect(rest(page)).toHaveClass(/is-settled/);
+      await expect(page.locator('#inquiry-form .tier-chips')).toBeVisible();
     });
   }
 
@@ -519,6 +533,9 @@ test.describe('Schritt 1: die letzten drei Angaben gleiten auf', () => {
       await expect(form).not.toHaveClass(/has-step1-gate/);
       await expect(page.locator('#f-drohnen')).toBeVisible();
       await expect(form.locator('.tier-chips')).toBeVisible();
+      // Erklärung der Stufe ohne Skript: die der vorgewählten Freien Hand (CSS :has)
+      await expect(form.locator('#tier-tag-freie-hand')).toBeVisible();
+      await expect(form.locator('#tier-tag-gemeinsam')).toBeHidden();
       // dieselbe Mechanik wie die FAQ: natives details mit data-disclosure, zugeklappt, Knopf sichtbar
       const extras = form.locator('details[data-show-extras][data-disclosure]');
       await expect(extras).toHaveCount(1);
@@ -572,4 +589,229 @@ test('Keine Auswahl im Formular verschiebt die Seite (Handy)', async ({ page, is
     const after = (await target.boundingBox())!.y;
     expect(Math.abs(after - before), `${await target.textContent()}`).toBeLessThanOrEqual(1);
   }
+});
+
+// Runde 6b (Marc, 15.12.2026): Formular Schritt für Schritt, Stepper bei leerem Feld, Erklärung der Design-Stufe,
+// Saison-Aufpreis mit Neurechnen-Moment, Info-Icon an der ersten Zeile. Screenshots: /tmp/fs-preis-shots/r6-ablauf/.
+test.describe('Runde 6b: Schritt für Schritt', () => {
+  /** Anlass, Ort und „Noch nicht festgelegt“ per Tipp/Klick, bis die Drohnenzahl offen steht. */
+  const answerTop = async (page: Page, isMobile: boolean) => {
+    const form = page.locator('#inquiry-form');
+    const tap = (l: ReturnType<Page['locator']>) => (isMobile ? l.tap() : l.click());
+    await tap(form.locator('label:has(input[name=anlass])').first());
+    await form.locator('[name=ort]').fill('Köln');
+    await tap(form.locator('label:has([data-date-open])'));
+    await expect(more(page)).toHaveClass(/is-settled/);
+  };
+
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`erst nur die Drohnenzahl, dann Design-Mitsprache und Extras; oberhalb bewegt sich nichts (${size.width} px)`, async ({ page, browserName, isMobile }) => {
+      await page.setViewportSize(size);
+      await page.goto('/kontakt/');
+      if (browserName === 'chromium') await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' }); // wie Safari
+      const form = page.locator('#inquiry-form'), drones = form.locator('#f-drohnen');
+      await answerTop(page, isMobile);
+      await expect(drones).toBeVisible();
+      await expect(form.locator('[data-drones-price]')).toBeVisible();
+      await expect(form.locator('.tier-chips')).toBeHidden();
+      await expect(form.locator('[data-extras-add]')).toBeHidden();
+      await expect(form.locator('[data-next]')).toBeVisible(); // Weiter bleibt sichtbar, Drohnenzahl ist keine Pflicht
+      await drones.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      await form.screenshot({ path: `${SHOTS}/schritt1-vor-zahl-${size.width}-${test.info().project.name}.png` });
+      const before = { y: (await drones.boundingBox())!.y, scroll: await page.evaluate(() => scrollY), price: (await form.locator('.drones-price').boundingBox())!.y };
+      await drones.focus();
+      await page.keyboard.type('250');
+      await expect(rest(page)).toHaveClass(/is-open/);
+      await expect(rest(page)).toHaveClass(/is-settled/);
+      await expect(rest(page)).not.toHaveAttribute('inert', /.*/);
+      const after = { y: (await drones.boundingBox())!.y, scroll: await page.evaluate(() => scrollY), price: (await form.locator('.drones-price').boundingBox())!.y };
+      expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(after.price - before.price)).toBeLessThanOrEqual(1);
+      expect(after.scroll).toBe(before.scroll);
+      // Fokus bleibt im Feld; Bildschirmleser hören vom neuen Abschnitt; nächster Tab-Halt ist die Design-Mitsprache
+      await expect(drones).toBeFocused();
+      await expect(form.locator('[data-step-label]')).toHaveText(t('contactform.restRevealed'));
+      if (browserName === 'chromium') {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.name)).toBe('stufe');
+      } else {
+        // WebKit (wie Safari ohne „Tastaturnavigation“) springt per Tab nicht auf Radio-Knöpfe; geprüft wird, dass die Stufe
+        // erreichbar ist (nicht mehr inert) und direkt nach dem Feld folgt
+        await form.locator('[name=stufe]:checked').focus();
+        await expect(form.locator('[name=stufe]:checked')).toBeFocused();
+      }
+      await expect(form.locator('.tier-chips')).toBeVisible();
+      await expect(form.locator('[data-extras-add]')).toBeVisible();
+      await form.screenshot({ path: `${SHOTS}/schritt1-nach-zahl-${size.width}-${test.info().project.name}.png` });
+      expect(await noSideScroll(page)).toBe(true);
+    });
+  }
+
+  test('Enter bestätigt den Platzhalter als Zahl und bleibt in Schritt 1', async ({ page, isMobile }) => {
+    await page.goto('/kontakt/');
+    await answerTop(page, isMobile);
+    const drones = page.locator('#f-drohnen');
+    await drones.focus();
+    await page.keyboard.press('Enter');
+    await expect(drones).toHaveValue(String(DRONES_START));
+    await expect(rest(page)).toHaveClass(/is-settled/);
+    await expect(page.locator('#f-name')).toBeHidden(); // nicht in Schritt 2 gesprungen
+  });
+
+  test('Drohnenzahl aus dem gespeicherten Zustand: der Rest öffnet im selben Zug, ohne eigene Bewegung', async ({ page, isMobile }) => {
+    await page.addInitScript(([key, state]) => { if (!sessionStorage.getItem(key)) sessionStorage.setItem(key, JSON.stringify(state)); }, [SHOW_STATE_KEY, { ...emptyShowState(), drones: DRONES_START, tier: 'gemeinsam' }] as const);
+    await page.goto('/kontakt/');
+    await expect(page.locator('#inquiry-form [data-next]')).toBeVisible(); // contact.ts geladen
+    // der Startwert bleibt Platzhalter, zählt aber als gewählt
+    await expect(page.locator('#f-drohnen')).toHaveValue('');
+    await page.evaluate(() => {
+      const w = window as unknown as { __restRuns: number };
+      w.__restRuns = 0;
+      document.querySelector('[data-step1-rest]')!.addEventListener('transitionrun', (e) => { if ((e as TransitionEvent).propertyName === 'grid-template-rows' && e.target === e.currentTarget) w.__restRuns++; });
+    });
+    await answerTop(page, isMobile);
+    await expect(rest(page)).toHaveClass(/is-settled/);
+    await expect(page.locator('[name=stufe][value=gemeinsam]')).toBeChecked();
+    expect(await page.evaluate(() => (window as unknown as { __restRuns: number }).__restRuns)).toBe(0);
+  });
+
+  test('Stepper bei leerem Feld: Spinbutton zählt vom Platzhalter (200 → 201/199), Pfeiltaste in Zehnern (→ 210), Indoor 20 → 21', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Spinbuttons gibt es nur mit Maus');
+    await page.goto('/kontakt/');
+    const form = page.locator('#inquiry-form'), drones = form.locator('#f-drohnen');
+    await expect(form.locator('[data-next]')).toBeVisible(); // contact.ts geladen
+    await answerTop(page, false);
+    await expect(drones).toBeVisible();
+    /** Klick auf die obere oder untere Hälfte des Spinbuttons (rechts im Inhaltsbereich des Felds) */
+    const spin = async (dir: 1 | -1) => {
+      await drones.hover(); // scrollt ins Bild, erst danach messen
+      const box = (await drones.boundingBox())!;
+      const pad = await drones.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight) + parseFloat(getComputedStyle(el).borderRightWidth));
+      await page.mouse.click(box.x + box.width - pad - 5, box.y + box.height * (dir > 0 ? 0.3 : 0.7));
+    };
+    await expect(drones).toHaveValue('');
+    await spin(1);
+    await expect(drones).toHaveValue(String(DRONES_START + 1));
+    await expect(rest(page)).toHaveClass(/is-open/); // gestept = festgelegt
+    await drones.fill('');
+    await spin(-1);
+    await expect(drones).toHaveValue(String(DRONES_START - 1));
+    await drones.fill('');
+    await drones.press('ArrowUp');
+    await expect(drones).toHaveValue(String(DRONES_START + 10));
+    // Indoor: Platzhalter 20 → hoch 21
+    await openStep1Rest(page);
+    await form.locator('[data-extras-add]').click();
+    await form.locator('label:has([name=extras][value=indoor])').click();
+    await expect(drones).toHaveValue('20');
+    await drones.fill('');
+    await expect(drones).toHaveAttribute('placeholder', '20');
+    await spin(1);
+    await expect(drones).toHaveValue('21');
+  });
+
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`Design-Mitsprache: Erklärung wie die Paketkarte, ein Wechsel verschiebt nichts, keine Hinweisfarbe Orange (${size.width} px)`, async ({ page, browserName, isMobile }) => {
+      await page.setViewportSize(size);
+      await page.goto('/kontakt/?drohnen=300#anfrage');
+      if (browserName === 'chromium') await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+      const form = page.locator('#inquiry-form');
+      await expect(rest(page)).toHaveClass(/is-settled/);
+      const tags = form.locator('.tier-tags'), toggle = form.locator('[data-extras-add]');
+      await form.locator('.tier-field').scrollIntoViewIfNeeded();
+      const height = (await tags.boundingBox())!.height, toggleY = (await toggle.boundingBox())!.y;
+      for (const id of ['freie-hand', 'gemeinsam', 'detail', 'freie-hand']) {
+        const label = form.locator(`label:has([name=stufe][value=${id}])`);
+        await (isMobile ? label.tap() : label.click());
+        await expect(form.locator(`#tier-tag-${id}`)).toBeVisible();
+        await expect(form.locator(`#tier-tag-${id}`)).toHaveText(t(`preise.tier.${id}.tag`));
+        await expect(form.locator('.tier-tag:visible')).toHaveCount(1);
+        await page.waitForTimeout(350);
+        expect(Math.abs((await tags.boundingBox())!.height - height)).toBeLessThanOrEqual(0.5);
+        expect(Math.abs((await toggle.boundingBox())!.y - toggleY)).toBeLessThanOrEqual(1);
+        const color = await form.locator(`#tier-tag-${id}`).evaluate((el) => getComputedStyle(el).color);
+        expect(color).toBe(await form.locator('#f-ort-hint').evaluate((el) => getComputedStyle(el).color)); // dieselbe Hinweisfarbe
+        await form.locator('.tier-field').screenshot({ path: `${SHOTS}/stufe-${id}-${size.width}-${test.info().project.name}.png` });
+      }
+      // Bildschirmleser: die Stufe ist mit ihrer Erklärung beschrieben
+      await expect(form.locator('[name=stufe][value=gemeinsam]')).toHaveAccessibleDescription(t('preise.tier.gemeinsam.tag'));
+    });
+  }
+
+  test('Saison-Aufpreis zählt und leuchtet beim Ändern (erste Wahl, anderer Aufpreis), linksbündig', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+    await page.goto('/kontakt/');
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
+    await page.getByRole('button', { name: t('contactform.openCalendar') }).click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    for (let m = 0; m < 5; m++) await dialog.getByRole('button', { name: t('contactform.nextMonth') }).click();
+    await page.evaluate(() => {
+      const w = window as unknown as { __pulses: number; __texts: string[] };
+      w.__pulses = 0; w.__texts = [];
+      // gezählt wird die sichtbare Wirkung: jede gestartete price-recalc-Animation an der Kalender-Pill
+      document.addEventListener('animationstart', (e) => { if (e.animationName === 'price-recalc' && (e.target as Element).matches('.cal-fee .price-delta')) w.__pulses++; }, true);
+      new MutationObserver(() => { const pill = document.querySelector('.cal-fee .price-delta'); if (pill) w.__texts.push(pill.textContent!); })
+        .observe(document.body, { subtree: true, childList: true, characterData: true });
+    });
+    const pill = dialog.locator('.cal-fee .price-delta.is-static');
+    await dialog.locator('td[data-iso="2027-06-10"]').click(); // erste Wahl, Donnerstag: +0 → +400
+    await expect(pill).toHaveText('+400 €');
+    await dialog.locator('td[data-iso="2027-06-12"]').click(); // Samstag: +400 → +800
+    await expect(pill).toHaveText('+800 €');
+    await dialog.locator('td[data-iso="2027-06-13"]').click(); // Sonntag: gleicher Aufpreis, kein Neurechnen
+    await expect(pill).toHaveText('+800 €');
+    await page.waitForTimeout(800);
+    const { pulses, texts } = await page.evaluate(() => { const w = window as unknown as { __pulses: number; __texts: string[] }; return { pulses: w.__pulses, texts: w.__texts }; });
+    expect(pulses).toBe(2);
+    // gezählt, nicht gesprungen: Zwischenwerte zwischen 400 und 800
+    expect(texts.some((x) => { const n = Number(x.replace(/\D/g, '')); return n > 400 && n < 800; })).toBe(true);
+    await expect(dialog.locator('.cal-fee .sr-only, .cal-grid > .sr-only')).toHaveText(`${t('contactform.seasonFeeLabel')} +800 €`);
+    await dialog.screenshot({ path: `${SHOTS}/kalender-aufpreis-links-${test.info().project.name}.png` });
+  });
+
+  test('reduzierte Bewegung: der Saison-Aufpreis springt ohne Leuchten', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+    await page.goto('/kontakt/');
+    await page.getByRole('button', { name: t('contactform.openCalendar') }).click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    for (let m = 0; m < 5; m++) await dialog.getByRole('button', { name: t('contactform.nextMonth') }).click();
+    await dialog.locator('td[data-iso="2027-06-12"]').click();
+    const pill = dialog.locator('.cal-fee .price-delta.is-static');
+    await expect(pill).toHaveText('+800 €');
+    expect(await pill.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  });
+
+  test('Info-Icon: mittig zur ersten Textzeile, ein- und zweizeilig (390 px)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+    await page.goto('/kontakt/');
+    const form = page.locator('#inquiry-form'), line = form.locator('.hint-info:has([data-date-discount])');
+    await expect(form.locator('[data-next]')).toBeVisible(); // contact.ts geladen
+    await form.locator('#f-datum').fill('2027-07-12'); // Frühbucher-Frist erfüllt, 200 Drohnen (Richtwert): Rabatt gilt
+    await expect(line).toBeVisible();
+    /** Abstand Icon-Mitte zu Mitte der ersten Textzeile und Zahl der Textzeilen */
+    const measure = () => line.evaluate((el) => {
+      const icon = el.querySelector('svg')!.getBoundingClientRect();
+      // nur Textknoten vermessen (ein inline-block wie .deal liefert sonst zusätzlich seinen Rahmen als eigene „Zeile“)
+      const walker = document.createTreeWalker(el.querySelector('[data-date-discount]')!, NodeFilter.SHOW_TEXT);
+      const rects: DOMRect[] = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) { const r = document.createRange(); r.selectNodeContents(n); rects.push(...[...r.getClientRects()].filter((x) => x.width > 0 && x.height > 0)); }
+      rects.sort((a, b) => a.top - b.top);
+      const first = rects[0], lines = new Set(rects.map((r) => Math.round(r.top + r.height / 2))).size;
+      return { off: Math.abs((icon.top + icon.height / 2) - (first.top + first.height / 2)), lines };
+    });
+    const one = await measure();
+    expect(one.lines).toBe(1);
+    expect(one.off).toBeLessThanOrEqual(1);
+    await line.screenshot({ path: `${SHOTS}/info-icon-einzeilig-${test.info().project.name}.png` });
+    // zweizeilig: derselbe Hinweis mit langem Text (die Regel gilt für jede Hinweiszeile mit Info-Icon)
+    await form.locator('[data-date-discount]').evaluate((el) => { el.textContent = `${el.textContent} · ${el.textContent} · ${el.textContent}`; });
+    const two = await measure();
+    expect(two.lines).toBeGreaterThanOrEqual(2);
+    expect(two.off).toBeLessThanOrEqual(1);
+    await line.screenshot({ path: `${SHOTS}/info-icon-zweizeilig-${test.info().project.name}.png` });
+  });
 });

@@ -168,20 +168,36 @@
      Lücke des Rasters darüber ist per negativem Rand geschlossen. Auf: Zeile 1fr; die Felder rücken eine Spur nach unten
      ein. overflow: hidden nur während der Bewegung, danach (is-settled) sichtbar: aufsteigende Beträge und der Hinweis über
      den Extras ragen über den Bereich hinaus. */
+  /* Runde 6b (Marc, 15.12.2026: „Formular Schritt für Schritt“): im Bereich steckt ein zweiter mit derselben Klasse
+     ([data-step1-rest]: Design-Mitsprache, Extras, Logo), der erst nach der Drohnenzahl aufgleitet. Darum binden alle
+     Zustandsregeln über Kind-Kombinatoren an den eigenen Bereich: ein offener äußerer öffnet den inneren nicht mit. */
   span ~ :global(:where(.inquiry) .ask .step1-more) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; min-width: 0; }
   span ~ :global(:where(.inquiry) .ask .step1-more-inner) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4-5); min-width: 0; min-height: 0; }
   span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more) { grid-template-rows: 0fr; margin-top: calc(-1 * var(--space-4-5)); opacity: 0; visibility: hidden; }
-  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more-inner) { overflow: hidden; }
-  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more-inner > *) { translate: 0 -0.625rem; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more > .step1-more-inner) { overflow: hidden; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more > .step1-more-inner > *) { translate: 0 -0.625rem; }
   span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-open) { grid-template-rows: 1fr; margin-top: 0; opacity: 1; visibility: visible; }
-  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-open .step1-more-inner > *) { translate: none; }
-  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-settled .step1-more-inner) { overflow: visible; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-open > .step1-more-inner > *) { translate: none; }
+  span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-settled > .step1-more-inner) { overflow: visible; }
   @media (prefers-reduced-motion: no-preference) {
     span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more) { transition: grid-template-rows var(--dur-disclose) var(--ease-enter), margin-top var(--dur-disclose) var(--ease-enter), opacity var(--dur-control-long) var(--ease-default) var(--dur-stagger-reveal), visibility 0s var(--ease-linear) var(--dur-disclose); }
     span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more.is-open) { transition: grid-template-rows var(--dur-disclose) var(--ease-enter), margin-top var(--dur-disclose) var(--ease-enter), opacity var(--dur-control-long) var(--ease-default) var(--dur-stagger-reveal), visibility 0s; }
-    span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more-inner > *) { transition: translate var(--dur-enter) var(--ease-enter) var(--dur-stagger-reveal); }
+    span ~ :global(:where(.inquiry) .ask.has-step1-gate .step1-more > .step1-more-inner > *) { transition: translate var(--dur-enter) var(--ease-enter) var(--dur-stagger-reveal); }
   }
-  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask.has-step1-gate :is(.step1-more, .step1-more-inner > *)) { transition: none; }
+  /* Erklärung der gewählten Design-Stufe (Runde 6b): derselbe Satz wie auf der Paketkarte, in Hinweisfarbe. Die drei liegen
+     in einer Rasterzelle übereinander, die längste bestimmt die Höhe: ein Wechsel ändert nichts darunter (keine Auswahl
+     verschiebt die Seite). Sichtbar per :has an der gewählten Stufe, also auch ohne JavaScript; Reihenfolge der Sätze =
+     Reihenfolge der Stufen (beide aus PRICE_MODEL.tiers), daher je Platz eine Regel. Wechsel: weich einblenden, ohne
+     Bewegung sofort. Bildschirmleser hören den Satz über aria-describedby an der Stufe. */
+  span ~ :global(:where(.inquiry) .ask .tier-tags) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  span ~ :global(:where(.inquiry) .ask .tier-tag) { --tier-tag-in: tier-tag-in; grid-area: 1 / 1; margin: 0; text-wrap: pretty; visibility: hidden; }
+  span ~ :global(:where(.inquiry) .ask .tier-field:has(.tier-chips > label:nth-child(1) input:checked) .tier-tag:nth-child(1)),
+  span ~ :global(:where(.inquiry) .ask .tier-field:has(.tier-chips > label:nth-child(2) input:checked) .tier-tag:nth-child(2)),
+  span ~ :global(:where(.inquiry) .ask .tier-field:has(.tier-chips > label:nth-child(3) input:checked) .tier-tag:nth-child(3)) { visibility: visible; animation: var(--tier-tag-in) var(--dur-control-long) var(--ease-default); }
+  @keyframes tier-tag-in { from { opacity: 0; } }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .tier-tag) { --tier-tag-in: none; }
+  @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .tier-tag) { --tier-tag-in: none; } }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask.has-step1-gate :is(.step1-more, .step1-more > .step1-more-inner > *)) { transition: none; }
   /* Extras (Runde 6): details[data-disclosure] wie die FAQ; der Abstand zum Knopf sitzt im Inhalt, damit er mitgleitet */
   span ~ :global(:where(.inquiry) .ask .show-extras) { display: block; min-width: 0; }
   span ~ :global(:where(.inquiry) .ask .show-extras > summary) { width: fit-content; list-style: none; }

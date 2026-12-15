@@ -233,7 +233,8 @@ if (form) {
     const n = Math.round(Number(value));
     if (!Number.isFinite(n) || n < DRONES_MIN || n === typedDrones() || document.activeElement === dronesInput) return;
     if (indoorOn()) { beforeIndoor = String(n); return; } // gilt wieder, sobald Indoor abgewählt ist
-    if (!dronesInput.value && n === DRONES_START) return;
+    // Startwert bleibt Platzhalter; dass er gewählt ist, zählt trotzdem als festgelegte Zahl (step1-gate.ts, Runde 6b)
+    if (!dronesInput.value && n === DRONES_START) { dronesInput.toggleAttribute('data-drones-chosen', true); return; }
     setShow({ drones: n });
   };
   const initial = loadShowState();
