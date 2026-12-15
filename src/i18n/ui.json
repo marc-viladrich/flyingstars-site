@@ -1050,8 +1050,8 @@
     "nl": "Vorige maand"
   },
   "contactform.priceBadge": {
-    "de": "−{percent} Frühbucher",
-    "en": "−{percent} Early booking",
+    "de": "−{percent} Frühbucher-Rabatt",
+    "en": "−{percent} Early booking discount",
     "nl": "−{percent} Vroegboekkorting"
   },
   "contactform.priceNoteOne": {
@@ -3430,9 +3430,9 @@
     "nl": "Wat kost *jullie show*?"
   },
   "preise.factDiscount": {
-    "de": "Frühbuchungsrabatt ab {drones} Drohnen",
-    "en": "Early booking discount from {drones} drones",
-    "nl": "Vroegboekkorting vanaf {drones} drones"
+    "de": "Frühbuchungsrabatt ab {drones} Drohnen und bei Indoor-Shows",
+    "en": "Early booking discount from {drones} drones and for indoor shows",
+    "nl": "Vroegboekkorting vanaf {drones} drones en bij indoorshows"
   },
   "preise.factDrones": {
     "de": "Drohnen",
@@ -3490,9 +3490,9 @@
     "nl": "Vroegboekkorting"
   },
   "preise.formula.discount.text": {
-    "de": "Bucht ihr mindestens {months} Monate im Voraus, erhaltet ihr für Shows ab {drones} Drohnen {percent} Rabatt.",
-    "en": "Book at least {months} months in advance for a {percent} discount on shows with {drones} drones or more.",
-    "nl": "Boek minstens {months} maanden van tevoren en ontvang {percent} korting op shows vanaf {drones} drones."
+    "de": "Bucht ihr mindestens {months} Monate im Voraus, erhaltet ihr für Shows ab {drones} Drohnen {percent} Rabatt, für Indoor-Shows unabhängig von der Größe.",
+    "en": "Book at least {months} months in advance for a {percent} discount on shows with {drones} drones or more, and on indoor shows of any size.",
+    "nl": "Boek minstens {months} maanden van tevoren en ontvang {percent} korting op shows vanaf {drones} drones, en op indoorshows ongeacht de grootte."
   },
   "preise.formula.discount.value": {
     "de": "−{percent}",
@@ -3740,9 +3740,9 @@
     "nl": "Op deze momenten zien jullie de stand van zaken en geven jullie feedback voordat we verdergaan."
   },
   "preise.metaDescription": {
-    "de": "Bau deine Traum-Drohnenshow selbst zusammen ✓ Transparente Kosten ✓ {{price.discount.early}} Frühbucherrabatt ab {{price.discount.earlyMinDrones}} Drohnen ☎︎ {{contact.phone.international}}",
-    "en": "Build your dream drone show ✓ Transparent pricing ✓ {{price.discount.early}} early booking discount from {{price.discount.earlyMinDrones}} drones ☎︎ {{contact.phone.international}}",
-    "nl": "Stel je eigen droomshow samen ✓ Transparante kosten ✓ {{price.discount.early}} vroegboekkorting vanaf {{price.discount.earlyMinDrones}} drones ☎︎ {{contact.phone.international}}"
+    "de": "Bau deine Traum-Drohnenshow selbst zusammen ✓ Transparente Kosten ✓ {{price.discount.early}} Frühbucherrabatt ab {{price.discount.earlyMinDrones}} Drohnen, Indoor immer ☎︎ {{contact.phone.international}}",
+    "en": "Build your dream drone show ✓ Transparent pricing ✓ {{price.discount.early}} early booking discount from {{price.discount.earlyMinDrones}} drones, indoor always ☎︎ {{contact.phone.international}}",
+    "nl": "Stel je eigen droomshow samen ✓ Transparante kosten ✓ {{price.discount.early}} vroegboekkorting vanaf {{price.discount.earlyMinDrones}} drones, indoor altijd ☎︎ {{contact.phone.international}}"
   },
   "preise.metaTitle": {
     "de": "Wie viel kosten Drohnenshows? (Preise 2027)",
@@ -3810,9 +3810,9 @@
     "nl": "Elders goedkoper gezien? Wij gaan mee met die prijs."
   },
   "preise.promise3": {
-    "de": "*{percent} Rabatt* ab {drones} Drohnen bei sechs Monaten Vorlauf.",
-    "en": "*{percent} off* from {drones} drones when booked six months ahead.",
-    "nl": "*{percent} korting* vanaf {drones} drones, zes maanden vooraf geboekt."
+    "de": "*{percent} Rabatt* ab {drones} Drohnen (Indoor immer) bei sechs Monaten Vorlauf.",
+    "en": "*{percent} off* from {drones} drones (indoor: any size) when booked six months ahead.",
+    "nl": "*{percent} korting* vanaf {drones} drones (indoor altijd), zes maanden vooraf geboekt."
   },
   "preise.promiseCta": {
     "de": "Angebot prüfen",
@@ -7275,14 +7275,19 @@
     "nl": "Video afspelen"
   },
   "contactform.earlyHint": {
-    "de": "Bucht ihr mindestens sechs Monate im Voraus, erhaltet ihr ab {drones} Drohnen {percent} Frühbuchungsrabatt.",
-    "en": "Book at least six months ahead for a {percent} early booking discount on shows with {drones} drones or more.",
-    "nl": "Boek minstens zes maanden van tevoren voor {percent} vroegboekkorting op shows vanaf {drones} drones."
+    "de": "Bucht ihr mindestens sechs Monate im Voraus, erhaltet ihr ab {drones} Drohnen {percent} Frühbuchungsrabatt, bei Indoor-Shows unabhängig von der Größe.",
+    "en": "Book at least six months ahead for a {percent} early booking discount on shows with {drones} drones or more, and on indoor shows of any size.",
+    "nl": "Boek minstens zes maanden van tevoren voor {percent} vroegboekkorting op shows vanaf {drones} drones, bij indoorshows ongeacht de grootte."
   },
   "contactform.includedIn": {
     "de": "im Paket {tier} enthalten",
     "en": "included in {tier}",
     "nl": "inbegrepen in {tier}"
+  },
+  "contactform.lockedByOccasion": {
+    "de": "gehört zum Anlass {occasion}",
+    "en": "set by the occasion {occasion}",
+    "nl": "hoort bij de gelegenheid {occasion}"
   },
   "contactform.extrasMore": {
     "de": "Weitere Extras",

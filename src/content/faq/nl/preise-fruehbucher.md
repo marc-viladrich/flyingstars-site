@@ -4,16 +4,16 @@ tags: [preise-moritz]
 order: 6
 draft: false
 translationContractVersion: 2
-translationSourceHash: 63606caf2fac0e88a93d1a05e0903388968b090553e5e4e1eb652aaecace191f
+translationSourceHash: af7022521b33574d1b91117d086b8c199c663eca99e4b68f67386140039be52e
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 63606caf2fac0e88a93d1a05e0903388968b090553e5e4e1eb652aaecace191f
+  sourceFingerprint: af7022521b33574d1b91117d086b8c199c663eca99e4b68f67386140039be52e
   fields:
     - address: /body
-      sourceFingerprint: d2865bf48ac4637352e31b691a11227cf29e27ba05912c759456e9ac90e88c38
-      targetFingerprint: 139255a0e7b0692f59bafa1998aaa93575e5ca1014dea6166d44018159d5ae8f
+      sourceFingerprint: f5dadad0124d1c9cd816da2ce5c144540a16f98f8c49483ec6e951e2e6b30f52
+      targetFingerprint: 63ff4596b4ad51681ecc36277e1bcbec258e796e0bbc47af8e17ad6bfa49d3bb
       status: reviewed
     - address: /question
       sourceFingerprint: c03e359d6442d2a96c3ad0cc54bd39bdf48f2f8627af6538b9371e01c238e40f
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Ja, voor shows vanaf {{price.discount.earlyMinDrones}} drones. Boek je minstens zes maanden voor de show, dan krijg je {{price.discount.early}} vroegboekkorting. Het aanvraagformulier verrekent die automatisch. Voor extra’s gelden de vermelde prijzen.
+Ja, voor shows vanaf {{price.discount.earlyMinDrones}} drones en voor indoorshows van elke grootte. Boek je minstens zes maanden voor de show, dan krijg je {{price.discount.early}} vroegboekkorting. Het aanvraagformulier verrekent die automatisch. Voor extra’s gelden de vermelde prijzen.

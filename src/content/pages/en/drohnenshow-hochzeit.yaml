@@ -202,7 +202,7 @@ sections:
       value:
         fact: earlyBookingPercent
         display: discount
-      text: "Early booking discount for shows with {{price.discount.earlyMinDrones}} drones or more: book at least six months before your wedding."
+      text: "Early booking discount for shows with {{price.discount.earlyMinDrones}} drones or more and indoor shows: book at least six months before your wedding."
     closing:
       headline: Already set a date?
       text: Ronja, Florian and Erwin reply to your enquiry within 48 hours.
@@ -303,13 +303,13 @@ sections:
     tags:
       - hochzeit-moritz
     _key: k_9db54091e8c639b6fa66
-translationSourceHash: b284d531e7bed2728997dcaa4f8ed44c17d93e042b9e5065ac5af33273014802
+translationSourceHash: ff624189481706e126789992849dd81c9d41ed2c3bf413daac0b90c08a1d2700
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: b284d531e7bed2728997dcaa4f8ed44c17d93e042b9e5065ac5af33273014802
+  sourceFingerprint: ff624189481706e126789992849dd81c9d41ed2c3bf413daac0b90c08a1d2700
   fields:
     - address: /description
       sourceFingerprint: 815c57062129ae664f4c55d2e9d18826f48bd520b7f1b38ebcb52d6468c53626
@@ -348,8 +348,8 @@ translationEvidence:
       targetFingerprint: 3ad85f5b42a39e4ae33428db37553b548134f4cad821ff582bc182917975d6d7
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/bonus/text
-      sourceFingerprint: 2bec22870741236a485a419e1f712c7b3a116bef853e144cec47a5d199c77cc8
-      targetFingerprint: 0148d8fba5db534c4044edbbef55305e771ae2261620eac4d5a398cd51acedd6
+      sourceFingerprint: a5827c8639f47e6c3dc6ad9b2b2b07cf79049c8bb5b98448447cc4ab34e4d5c4
+      targetFingerprint: 6c897dbc3ed5e8d2aae563c6a0a1000f36df673a5b0daaf0b49dcbf23725798b
       status: reviewed
     - address: /sections/@k_3f8f37b2eb211e01710f/closing/button/label
       sourceFingerprint: 783aeaa24347010798099e71111d000a16375277f5d1c280a9d0ff1ce1af9f76
