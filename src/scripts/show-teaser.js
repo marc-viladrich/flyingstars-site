@@ -76,9 +76,9 @@ export const REELS = {
     { occasion: "festival", motif: "eufahne", drones: [300], beats: [-1], from: 3.8, duration: 6, cloud: false },
     ROBOT,
     { occasion: "kultur", motif: "teufel", highlight: "bokkenrijders", drones: [600], arts: ["story"] },
+    { occasion: "kultur", motif: "phoenix", drones: [800], beats: [-1], duration: 8.8 },
     { occasion: "silvester", motif: "weihnachtsmann", drones: [SANTA_COUNT], arts: ["story"] },
     { occasion: "festival", motif: "lichtwelle", drones: [WAVE_COUNT], arts: ["story"] },
-    { occasion: "kultur", motif: "phoenix", drones: [800], beats: [-1], duration: 8.8 },
   ] },
   marke: { still: 3, label: message('configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb'), items: [
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
@@ -196,9 +196,15 @@ async function highlightBeat(id) {
 }
 
 async function logoBeat(n) {
-  if (n === 300) return highlightBeat("logo");
+  if (n === 300) {
+    // Der Originalschnitt läuft unverändert. Erst die fertige Endpose
+    // bleibt vor dem direkten Umbau zum nächsten Logo kurz stehen.
+    const logo = await highlightBeat("logo");
+    logo.hold += 0.4 * REEL_RATE;
+    return logo;
+  }
   const { logoPoints } = await loadLogo();
-  if (n <= LOGO_FULL) return { pts: logoPoints(n), hold: 2.2, run: true, frame: "mark", caption: message('showTeaser.theFlyingstarsLogoMadeOfValueDrones', { v0: n }) };
+  if (n <= LOGO_FULL) return { pts: logoPoints(n), hold: 0.9 * REEL_RATE, run: true, frame: "mark", caption: message('showTeaser.theFlyingstarsLogoMadeOfValueDrones', { v0: n }) };
   const markN = Math.min(88, Math.floor(n * 0.44));
   const textN = Math.max(44, n - markN);
   const mark = logoPoints(markN).map(([x, y, z, ...c]) => [x * 0.62, y * 0.62 + 0.34, z * 0.62, ...c]);
@@ -207,7 +213,7 @@ async function logoBeat(n) {
   const ys = text.map((p) => p[1]), top = Math.max(...ys), xs = text.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
   const word = text.map(([x, y]) => [x, y - top - 0.34, 0, ...gradAt((x - x0) / (x1 - x0 || 1))]);
   const pts = [...mark, ...word];
-  return { pts, hold: 2.6, run: true, frame: "brand", caption: message('showTeaser.theFlyingstarsLogoWithLetteringMadeOfValueDrones', { v0: n }) };
+  return { pts, hold: REEL_RATE, run: true, frame: "brand", caption: message('showTeaser.theFlyingstarsLogoWithLetteringMadeOfValueDrones', { v0: n }) };
 }
 
 /** Art der Show je Fassung (Pills „Art der Show“ wie im Konfigurator: 2D = SPARK, 3D = HORIZON, 3D+ = ODYSSEY). */
@@ -303,7 +309,10 @@ function reelParts(reel, { art = null, zoom = ZOOM } = {}) {
         // dichter werden (wie das Logo), darum ohne Schreib-Licht, mit Lichtlauf und eigenem Ausschnitt je Paket
         if (r.kind === "text") pick = pick.map((b) => ({ ...b, live: undefined, run: true, hold: 2.2 }));
       }
-      const framed = pick.map((b, i) => ({ ...b, segment, zoom, cloud: viaCloud && step === 0 && i === 0, drones: n, reel: { ...r, pkg, n } }));
+      // Bewegte Bilder haben in show-field schon 10 % Randreserve. Auch
+      // die statische Bild- und Wortmarke braucht diesen Platz auf dem Handy.
+      const frameZoom = r.kind === "logo" && !pick[0].live ? zoom * 0.9 : zoom;
+      const framed = pick.map((b, i) => ({ ...b, segment, zoom: frameZoom, cloud: viaCloud && step === 0 && i === 0, drones: n, reel: { ...r, pkg, n } }));
       if (reel !== "hochzeitHero") framed.forEach((b, i) => teaserTiming(b, framed[i - 1], i === 0 ? r.from : 0, i === framed.length - 1 ? r.until : Infinity));
       if (!(viaUmbau && step === 0 && prev)) return framed;
       // Runde 7: das Bild davor setzt sich zu diesem zusammen, ohne Wolke; das Bild danach beginnt nahtlos

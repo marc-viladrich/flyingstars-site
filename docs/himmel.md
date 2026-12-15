@@ -97,13 +97,15 @@ Originalspuren behalten beim Schnitt ihre Kennzeichnung, damit die Vorschau ihre
 aufhellen kann. Ausgeschaltete LEDs und voll leuchtendes Weiß bleiben unverändert.
 Der untere Teaser spielt bei 4,4-fachem Tempo. FlyingStars und der Umbau der Bokkenrijders-Maske
 verwenden dieselben Ausschnitte wie das Highlight-Reel. Nur die Lichtblende entfällt, damit zwischen den
-Formationen die Drohnen fliegen können. Die Logos bilden einen Block. Der Puma springt aus der
+Formationen die Drohnen fliegen können. Die Logos bilden einen Block. Das FlyingStars-Zeichen mit 100 Drohnen steht
+0,9 Sekunden, der Schriftzug mit 200 eine Sekunde. Das räumliche Logo mit 300 Drohnen hält seine
+Endpose weitere 0,4 Sekunden. Der Puma springt aus der
 Endpose des Umbaus und hält seine Markenpose eine halbe Sekunde.
 
 Auf den Sportwagen mit 200 Drohnen folgt der GT auf der ersten Reglerstufe über dem Limit des kleinen Wagens
 (480, also 490 am Regler). Der Greifarm führt den Griff und das Einsetzen vollständig aus.
-Nach der Maske kommen der winkende Weihnachtsmann mit 1.000 Drohnen, die Lichtwelle mit 1.200 und
-der Phönix mit 800 Drohnen und zwei Flügelschlägen. Im Konfigurator sind der Weihnachtsmann
+Nach der Maske kommen zwei Flügelschläge des Phönix mit 800 Drohnen, der winkende
+Weihnachtsmann mit 1.000 und zum Schluss die Lichtwelle mit 1.200 Drohnen. Im Konfigurator sind der Weihnachtsmann
 (ab 1.000, bei Silvester) und die Lichtwelle (ab 1.200, überall mit Hafenstadt) einzeln wählbar.
 Rentier und Hafenstadt spielen weiterhin mit höchstens 700 bzw. 580 leuchtenden Punkten.
 

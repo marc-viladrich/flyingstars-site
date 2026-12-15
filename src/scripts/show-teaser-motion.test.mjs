@@ -79,6 +79,27 @@ test('Die Flaggen zeigen jeweils nur einen kurzen Ausschnitt der Welle', async (
   }
 });
 
+test('FlyingStars-Stufen haben Luft zum Rand und Zeit zum Vergleichen', async () => {
+  const { REEL_RATE } = await import('./show-teaser.js');
+  const { HOME_REEL, buildShot } = await import('./himmel/home-reel.js');
+  const original = await buildShot(HOME_REEL.logo, { fade: false });
+  for (const { items } of Object.values(REELS)) {
+    const logos = items.filter(r => r.kind === 'logo');
+    if (!logos.length) continue;
+    const { beats } = await buildReel(logos);
+    assert.deepEqual(beats.map(b => b.reel.n), [100, 200, 300]);
+    for (const b of beats.slice(0, 2)) {
+      // Auf schmalen Bühnen beträgt die Projektionsbreite 2 × 1,15 × 40 %.
+      assert.ok(b.zoom * 2.3 * 0.4 <= 0.87);
+      assert.ok(b.hold / REEL_RATE >= 0.89 && b.hold / REEL_RATE <= 1.05);
+    }
+    const last = beats.at(-1);
+    const extra = last.hold / REEL_RATE - original.hold;
+    assert.ok(extra >= 0.35 && extra <= 0.5);
+    assert.deepEqual(poseAt(last, original.hold * REEL_RATE), poseAt(last, last.hold));
+  }
+});
+
 test('Logo-Block, Originalaufnahmen und Abschluss der Startseite', async () => {
   const { REEL_RATE } = await import('./show-teaser.js');
   const { HOME_REEL, buildShot } = await import('./himmel/home-reel.js');
@@ -94,19 +115,19 @@ test('Logo-Block, Originalaufnahmen und Abschluss der Startseite', async () => {
     assert.equal(b.original, true);
     for (const u of [0.2, 0.53, 0.84]) {
       const expected = poseAt(original, original.hold * u);
-      const actual = poseAt(b, b.hold * u);
+      const actual = poseAt(b, original.hold * REEL_RATE * u);
       assert.equal(actual.length, expected.length);
       assert.ok(actual.every((p, j) => p.every((v,k) => Math.abs(v - expected[j][k]) < 1e-6)), id);
     }
   }
   const arms = beats.filter(b => b.reel.motif === 'roboter');
   assert.ok(arms.reduce((s,b) => s+b.hold,0) / REEL_RATE < 4);
-  const last = beats.at(-1);
-  assert.equal(last.reel.motif, 'phoenix');
-  assert.equal(last.reel.n, 800);
-  assert.ok(last.hold <= 8.8);
-  const wave = beats.at(-2);
-  assert.equal(wave.reel.n, 1200);
+  const finale = beats.slice(-3);
+  assert.deepEqual(finale.map(b => [b.reel.motif, b.reel.n]), [
+    ['phoenix', 800], ['weihnachtsmann', 1000], ['lichtwelle', 1200],
+  ]);
+  assert.ok(finale[0].hold <= 8.8);
+  const wave = finale[2];
   assert.equal(wave.pts.length, 1200);
   for (const t of [0, wave.hold / 2, wave.hold]) {
     const points = poseAt(wave, t);
