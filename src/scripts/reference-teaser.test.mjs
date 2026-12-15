@@ -236,7 +236,7 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
 
   Object.defineProperties(globalThis, {
     document: { configurable: true, value: doc },
-    window: { configurable: true, value: Object.assign(new EventTarget(), {innerHeight:800}) },
+    window: { configurable: true, value: Object.assign(new EventTarget(), {innerHeight:800, innerWidth:400}) },
     requestAnimationFrame: { configurable:true,value:cb=>setTimeout(cb,0) },
     cancelAnimationFrame: { configurable:true,value:clearTimeout },
     navigator: { configurable: true, value: { connection: conn } },
@@ -411,7 +411,7 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
       await flush();
     };
     const position = (entry, top) => {
-      entry.card.getBoundingClientRect = () => ({ top, bottom: top+200, height:200 });
+      entry.card.getBoundingClientRect = () => ({ top, bottom: top+200, height:200, left:0, right:300, width:300 });
     };
     touch.matches = true;
     position(movie,300);
@@ -425,6 +425,7 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
     assert.ok(!a.card.classList.contains('is-teaser-playing'),'andere Karten starten auf Touch nicht beim Scrollen');
     assert.ok(!b.card.classList.contains('is-teaser-playing'));
 
+    // Touch: alle drei sind voll sichtbar, die Bühnenmitte am nächsten zur Viewportmitte (Bokkenrijders) gewinnt
     // Touch: der Knopf startet eine andere Karte, Scrollen übergeht die Absicht nicht
     a.btn.dispatchEvent(new Event('click'));
     await scroll();
@@ -504,6 +505,60 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
     movie.item.hidden = true;
     doc.dispatchEvent(new Event('flyingstars:refs-filtered'));
     assert.ok(video.paused);
+
+    // Touch (Marc 15.12.2026): die Karte mit der größten sichtbaren Fläche spielt, beim Weiterscrollen wechselt sie
+    movie.item.hidden = false;
+    touch.matches = true;
+    touch.dispatchEvent(new Event('change'));
+    // a wurde oben per Knopf/Escape angehalten; auf Touch gilt das nur bis zum Verlassen des Viewports
+    ioCallbacks[0]([movie,a,b].map(({card}) => ({target:card,isIntersecting:false})));
+    ioCallbacks[0]([movie,a,b].map(({card}) => ({target:card,isIntersecting:true})));
+    position(movie,300); position(a,720); position(b,100);
+    await scroll();
+    assert.equal(video.plays,9,'voll sichtbare Karte nahe der Mitte startet von selbst');
+    const playing = () => [movie,a,b].filter(({card}) => card.classList.contains('is-teaser-playing') || card.classList.contains('playing'));
+    assert.equal(playing().length,1);
+    // a ist erst zu 0,4 sichtbar: startet nicht, obwohl es eine Vorschau hat
+    position(movie,-120); position(a,720); position(b,-400);
+    ioCallbacks[0]([{target:b.card,isIntersecting:false}]);
+    await scroll();
+    assert.ok(!a.card.classList.contains('is-teaser-playing'),'unter 0,9 Sichtanteil startet keine neue Karte');
+    assert.ok(!video.paused,'die laufende bleibt, solange sie über 0,25 sichtbar ist');
+    // Weitergescrollt: a ist voll sichtbar und größer als der Rest von Bokkenrijders -> Wechsel
+    position(movie,-150); position(a,300);
+    await scroll();
+    assert.ok(a.card.classList.contains('is-teaser-playing'),'neue Karte übernimmt');
+    assert.ok(video.paused,'alte Karte stoppt');
+    assert.equal(playing().length,1);
+    // Puffer: Bokkenrijders kommt zurück, ist aber nur knapp größer als a -> kein Flattern
+    position(movie,300); position(a,605);
+    await scroll();
+    assert.ok(a.card.classList.contains('is-teaser-playing'),'knapp mehr Fläche reicht nicht');
+    assert.ok(video.paused);
+    // Laufende verlässt den Viewport, keine andere ausreichend sichtbar -> Stopp
+    position(movie,-180);
+    ioCallbacks[0]([{target:a.card,isIntersecting:false}]);
+    await scroll();
+    assert.equal(playing().length,0,'nichts spielt ohne ausreichend sichtbare Karte');
+    // Manuell angehalten: kein automatischer Neustart, bis die Karte den Viewport verlassen hat
+    position(movie,300);
+    await scroll();
+    assert.equal(video.plays,10);
+    movie.btn.dispatchEvent(new Event('click'));
+    await scroll();
+    assert.ok(video.paused);
+    assert.equal(video.plays,10,'manuelle Pause gilt auf Touch bis zum Verlassen');
+    ioCallbacks[0]([{target:movie.card,isIntersecting:false}]);
+    ioCallbacks[0]([{target:movie.card,isIntersecting:true}]);
+    await scroll();
+    assert.equal(video.plays,11,'nach Verlassen und Wiederkehr startet sie wieder');
+    // Reduzierte Bewegung: kein Touch-Autoplay
+    mqReduced.matches = true;
+    mqReduced.dispatchEvent(new Event('change'));
+    await scroll();
+    assert.ok(video.paused);
+    assert.equal(playing().length,0);
+    mqReduced.matches = false;
     dispose();
   } finally {
     for (const [k, d] of Object.entries(saved)) {
@@ -511,6 +566,21 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
       else delete globalThis[k];
     }
   }
+});
+
+test('chooseAutoplay: größte sichtbare Fläche gewinnt, Puffer gegen Flattern, Knopf-Start bleibt', async () => {
+  const { chooseAutoplay, TOUCH_START_RATIO: start, AUTOPLAY_KEEP_RATIO: keep, TOUCH_SWITCH_MARGIN: margin } = await import('./reference-teaser.ts');
+  const c = (key, ratio, area, centerDistance = 0) => ({ key, ratio, area, centerDistance });
+  const opts = { start, keep, margin };
+  assert.equal(chooseAutoplay([c('a', .85, 85), c('b', .5, 50)], null, opts), null, 'keine Karte zu 0,9 sichtbar');
+  assert.equal(chooseAutoplay([c('a', 1, 100, 80), c('b', 1, 100, 10)], null, opts), 'b', 'Gleichstand: näher an der Mitte');
+  assert.equal(chooseAutoplay([c('a', .6, 60), c('b', 1, 100)], 'a', opts), 'b', 'mehr Fläche löst ab');
+  assert.equal(chooseAutoplay([c('a', .98, 98), c('b', 1, 100)], 'a', opts), 'a', 'knapp mehr reicht nicht');
+  assert.equal(chooseAutoplay([c('a', 1, 100), c('b', 1, 100)], 'a', opts), 'a', 'gleiche Fläche: kein Wechsel');
+  assert.equal(chooseAutoplay([c('a', .2, 20), c('b', .8, 80)], 'a', opts), null, 'laufende unter 0,25, keine neue bereit');
+  assert.equal(chooseAutoplay([c('a', .3, 30), c('b', 1, 100)], 'a', { ...opts, sticky: true }), 'a', 'Knopf-Start bleibt');
+  assert.equal(chooseAutoplay([c('a', .2, 20), c('b', 1, 100)], 'a', { ...opts, sticky: true }), 'b');
+  assert.equal(chooseAutoplay([c('b', 1, 100)], 'gone', opts), 'b', 'laufende nicht mehr Kandidatin');
 });
 
 test('Referenzen-Markup: gemeinsamer Player, Vorschau-Schalter als Geschwister außerhalb von <a>', () => {
@@ -540,7 +610,7 @@ test('Referenzkarten: nur Bokkenrijders startet von selbst, keine Segmentbalken,
   assert.match(refs, /autoplaysOnReferences = .*heroVideo === videos\.bokkenrijders/);
   assert.match(card, /data-ref-autoplay=\{reelTeaser && autoplaysOnReferences\(project\)/);
   assert.match(player, /dataset\.refAutoplay !== undefined/);
-  assert.doesNotMatch(player, /hover: none|pointer: coarse/, 'kein Touch-Autoplay nach Bildmitte mehr');
+  assert.match(player, /TOUCH_QUERY = '\(hover: none\), \(pointer: coarse\)'/, 'Touch: größte sichtbare Karte spielt (Marc 15.12.2026)');
   // Segmentierte Fortschrittsbalken sind aus allen Formations-Vorschauen entfernt (Artikel-Player bleibt)
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? walk(new URL(d.name + '/', dir)) : [new URL(d.name, dir)]);
   for (const file of walk(new URL('src/', ROOT))) {

@@ -1,9 +1,15 @@
-// Steuerung der kuratierten Hero-Highlight-Teaser auf der Referenzen-Seite.
+// Steuerung der kuratierten Hero-Highlight-Teaser auf der Referenzen-Seite, der Startseite und den Landingpages.
 // Verträge:
-// - Nur Karten mit data-ref-autoplay (Bokkenrijders, Marc 15.12.2026) starten von selbst, sobald sie zur Hälfte im
-//   Bild sind, auf Desktop wie auf Touch. Alle anderen spielen nur auf Absicht: Maus-Hover, Tastaturfokus oder Knopf.
-// - Eine ausdrücklich angehaltene Autoplay-Karte bleibt angehalten, bis jemand sie wieder startet.
-// - Immer höchstens eine laufende Animation auf der gesamten Seite (inkl. Koordination mit Video-Karten).
+// - Desktop (Maus): Nur Karten mit data-ref-autoplay (Bokkenrijders, Marc 15.12.2026) starten von selbst, sobald sie
+//   zur Hälfte im Bild sind. Alle anderen spielen nur auf Absicht: Maus-Hover, Tastaturfokus oder Knopf.
+// - Touch ohne Hover (TOUCH_QUERY, Marc 15.12.2026): Von allen Vorschau-Karten der Seite spielt automatisch die mit der
+//   größten sichtbaren Fläche, sobald sie zu TOUCH_START_RATIO im Bild ist. Die laufende Karte wechselt erst, wenn eine
+//   andere mehr sichtbare Fläche hat (plus TOUCH_SWITCH_MARGIN gegen Flattern), und stoppt unter AUTOPLAY_KEEP_RATIO.
+//   Eine per Knopf gestartete Karte bleibt, solange sie AUTOPLAY_KEEP_RATIO sichtbar ist; eine per Knopf angehaltene
+//   startet erst wieder automatisch, nachdem sie den Viewport verlassen hat.
+// - Eine ausdrücklich angehaltene Autoplay-Karte bleibt auf Desktop angehalten, bis jemand sie wieder startet.
+// - Immer höchstens eine laufende Animation auf der gesamten Seite (inkl. Koordination mit Video-Karten und über
+//   mehrere Sections hinweg).
 // - Hover (mit kurzer Absichtsverzögerung), Tastaturfokus (:focus-visible + Escape) und Touch-/Klick-Knopf.
 // - Respektiert prefers-reduced-motion, html.motion-paused, Save-Data, Tab-Sichtbarkeit und Filter.
 import { createPlayback } from './video-controller.ts';
@@ -16,6 +22,69 @@ export type TeaserMode = 'hover' | 'focus' | 'manual' | 'auto';
 /** Anteil der Bühne, der sichtbar sein muss, damit eine Autoplay-Karte startet bzw. weiterläuft. */
 export const AUTOPLAY_START_RATIO = 0.5;
 export const AUTOPLAY_KEEP_RATIO = 0.25;
+/** Geräte ohne Hover: dieselbe Abfrage wie die Touch-Regeln im CSS (Gallery, Team). */
+export const TOUCH_QUERY = '(hover: none), (pointer: coarse)';
+export const TOUCH_START_RATIO = 0.9;
+/** Neue Karte braucht so viel mehr sichtbare Fläche als die laufende (relativ), damit gewechselt wird. */
+export const TOUCH_SWITCH_MARGIN = 0.03;
+
+export interface AutoplayCandidate<K> {
+  key: K;
+  /** Sichtbarer Anteil der Bühne (0–1), bei Bühnen größer als der Viewport relativ zum Viewport. */
+  ratio: number;
+  /** Sichtbare Fläche in px². */
+  area: number;
+  /** Abstand der Bühnenmitte zur Viewportmitte in px, entscheidet bei gleicher Fläche. */
+  centerDistance: number;
+}
+
+/**
+ * Welche Karte automatisch spielt. Neue Karten brauchen `start`, die laufende hält sich ab `keep` und wird nur von einer
+ * Karte mit mehr sichtbarer Fläche (× 1 + margin) abgelöst; `sticky` (per Knopf gestartet) wird gar nicht abgelöst.
+ */
+export function chooseAutoplay<K>(
+  candidates: AutoplayCandidate<K>[],
+  current: K | null,
+  { start, keep, margin = 0, sticky = false }: { start: number; keep: number; margin?: number; sticky?: boolean },
+): K | null {
+  const cur = current === null ? undefined : candidates.find((c) => c.key === current);
+  const holds = cur !== undefined && cur.ratio >= keep;
+  if (holds && sticky) return current;
+  let best: AutoplayCandidate<K> | undefined;
+  for (const c of candidates) {
+    if (c.ratio < start) continue;
+    if (!best || c.area > best.area || (c.area === best.area && c.centerDistance < best.centerDistance)) best = c;
+  }
+  if (!holds) return best?.key ?? null;
+  if (best && best.key !== current && best.area > cur.area * (1 + margin)) return best.key;
+  return current;
+}
+
+/** Alle Instanzen einer Seite (z. B. mehrere Referenz-Sections) wählen auf Touch gemeinsam genau eine Karte. */
+interface TouchArbiter {
+  allowed(): boolean;
+  blocked(): boolean;
+  candidates(): AutoplayCandidate<unknown>[];
+  current(): { key: unknown; sticky: boolean } | null;
+  apply(next: unknown): void;
+}
+const arbiters = new Set<TouchArbiter>();
+function arbitrateTouch() {
+  const all = [...arbiters];
+  if (all.some((a) => a.blocked())) return;
+  if (!all.every((a) => a.allowed())) {
+    for (const a of all) a.apply(null);
+    return;
+  }
+  const cur = all.map((a) => a.current()).find(Boolean) ?? null;
+  const next = chooseAutoplay(all.flatMap((a) => a.candidates()), cur?.key ?? null, {
+    start: TOUCH_START_RATIO,
+    keep: AUTOPLAY_KEEP_RATIO,
+    margin: TOUCH_SWITCH_MARGIN,
+    sticky: cur?.sticky,
+  });
+  for (const a of all) a.apply(next);
+}
 
 export function teaserAutoAllowed(policy: MotionPolicy): boolean {
   return policy.pageVisible && !policy.globalPaused && !policy.reduced && !policy.saveData;
@@ -211,34 +280,57 @@ export function initReferenceTeasers(
       });
   };
 
-  // Autoplay nur für markierte Karten (data-ref-autoplay). Die Sichtbarkeit misst der IntersectionObserver,
-  // Scrollen und Größenänderung prüfen nach. Kein Autoplay, solange eine andere Karte auf Absicht läuft.
+  // Autoplay: Desktop nur markierte Karten (data-ref-autoplay), Touch alle Karten über arbitrateTouch. Die Sichtbarkeit
+  // misst der IntersectionObserver, Scrollen und Größenänderung prüfen nach.
   const visible = new Set<CardEntry>();
   const stages = new Map(entries.map(e => [e.stage, e]));
   const paused = new Set<CardEntry>();
   const ambient = entries.filter(e => e.ambient);
+  const touchQuery = typeof matchMedia === 'function' ? matchMedia(TOUCH_QUERY) : null;
+  const isTouch = () => Boolean(touchQuery?.matches);
   let frame = 0;
-  const shownRatio = (entry: CardEntry) => {
+  const measure = (entry: CardEntry): AutoplayCandidate<CardEntry> => {
     const rect = entry.stage.getBoundingClientRect();
-    if (!rect.height) return 0;
-    return (Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0)) / rect.height;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const w = Math.max(0, Math.min(rect.right, vw) - Math.max(rect.left, 0));
+    const h = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
+    const ratio = rect.width && rect.height ? (w / Math.min(rect.width, vw)) * (h / Math.min(rect.height, vh)) : 0;
+    const centerDistance = Math.hypot((rect.left + rect.right - vw) / 2, (rect.top + rect.bottom - vh) / 2);
+    return { key: entry, ratio, area: w * h, centerDistance };
   };
-  const pick = () => {
-    if (!teaserAutoAllowed(policy) || (active && activeMode !== 'auto')) return null;
-    for (const entry of ambient) {
-      if (entry.item.hidden || paused.has(entry) || !visible.has(entry)) continue;
-      if (shownRatio(entry) >= (active === entry ? AUTOPLAY_KEEP_RATIO : AUTOPLAY_START_RATIO)) return entry;
-    }
-    return null;
+  const eligible = (pool: CardEntry[]) => pool.filter(e => !e.item.hidden && !paused.has(e) && visible.has(e)).map(measure);
+  const autoOwned = () => Boolean(active) && (activeMode === 'auto' || (isTouch() && activeMode === 'manual'));
+  const arbiter: TouchArbiter = {
+    allowed: () => teaserAutoAllowed(policy),
+    blocked: () => Boolean(active) && (activeMode === 'hover' || activeMode === 'focus'),
+    candidates: () => eligible(entries),
+    current: () => (autoOwned() ? { key: active, sticky: activeMode === 'manual' } : null),
+    apply: (next) => {
+      const own = entries.find(e => e === next) ?? null;
+      if (own) {
+        if (own !== active) startEntry(own, 'auto');
+      } else if (active && (activeMode === 'auto' || (activeMode === 'manual' && teaserAutoAllowed(policy)))) {
+        // Eine per Knopf gestartete Karte endet nur, wenn sie kaum noch sichtbar ist (nicht bei reduzierter Bewegung).
+        stopActive();
+      }
+    },
+  };
+  arbiters.add(arbiter);
+  const selectDesktop = () => {
+    if (active && activeMode !== 'auto') return;
+    const next = teaserAutoAllowed(policy)
+      ? chooseAutoplay(eligible(ambient), active, { start: AUTOPLAY_START_RATIO, keep: AUTOPLAY_KEEP_RATIO })
+      : null;
+    if (active && active !== next) stopActive();
+    if (next && next !== active) startEntry(next, 'auto');
   };
   const selectVisible = () => {
     frame = 0;
-    const next = pick();
-    if (active && activeMode === 'auto' && active !== next) stopActive();
-    if (next && next !== active) startEntry(next, 'auto');
+    if (isTouch()) arbitrateTouch();
+    else selectDesktop();
   };
   const schedule = () => {
-    if (!ambient.length || frame) return;
+    if (frame) return;
     if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(selectVisible);
     else selectVisible();
   };
@@ -249,20 +341,23 @@ export function initReferenceTeasers(
       if (hit.isIntersecting) visible.add(entry);
       else {
         visible.delete(entry);
+        // Touch: eine per Knopf angehaltene Karte darf nach dem Verlassen des Viewports wieder automatisch starten.
+        if (isTouch()) paused.delete(entry);
         if (active === entry) stopActive();
       }
     }
     schedule();
-  }, { threshold: [0, AUTOPLAY_KEEP_RATIO, AUTOPLAY_START_RATIO, .75, 1] });
+  }, { threshold: [0, AUTOPLAY_KEEP_RATIO, AUTOPLAY_START_RATIO, .75, TOUCH_START_RATIO, 1] });
   stages.forEach((_, stage) => observer?.observe(stage));
-  if (ambient.length) {
-    window.addEventListener('scroll', schedule, {passive:true});
-    window.addEventListener('resize', schedule);
-  }
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule);
+  touchQuery?.addEventListener?.('change', schedule);
   cleanups.push(() => {
+    arbiters.delete(arbiter);
     observer?.disconnect();
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', schedule);
+    touchQuery?.removeEventListener?.('change', schedule);
     if (frame) cancelAnimationFrame(frame);
   });
 
