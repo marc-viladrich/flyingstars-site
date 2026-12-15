@@ -24,6 +24,29 @@ test('Teaser · der Puma springt direkt aus dem Umbau und endet am Scheitel', as
   assert.ok(end.some((p, j) => Math.abs(p[1] - target[j][1]) > 0.3));
 });
 
+test('Die fliegenden Logo-Punkte behalten bis zum Abflug ihre laufende LED-Spur und Belichtung', async () => {
+  const { REEL_RATE } = await import('./show-teaser.js');
+  const { beats: [,, logo, morph] } = await buildReel(REELS.start.items.slice(0, 2));
+  const end = poseAt(logo, logo.hold);
+  const t = REEL_RATE * 0.12;
+  const start = poseAt(morph, 0), current = poseAt(morph, t);
+  const { buildShot, HOME_REEL } = await import('./himmel/home-reel.js');
+  const { ranges: [[index, from, to, seconds]] } = HOME_REEL.logo;
+  const extended = await buildShot({ ...HOME_REEL.logo, ranges: [[index, from, to + (to-from)/seconds, seconds+1]] }, { fade: false });
+  const expected = poseAt(extended, seconds + t/REEL_RATE);
+  let moving = 0;
+  for (const [j, p] of start.entries()) {
+    assert.ok(p.every((v,k) => Math.abs(v-end[j][k]) < 1e-6));
+    assert.equal(morph.originalMix(j, 0), 1);
+    if (morph.umbau.slotOf[j] >= 0) assert.ok(Math.abs(morph.originalMix(j, morph.hold)) < 1e-10);
+    if (morph.umbau.leave[j] <= t || p[3] < 0.05) continue;
+    assert.equal(morph.originalMix(j, t), 1);
+    if (Math.hypot(...p.slice(0,3).map((v,k) => v-current[j][k])) > 0.0001) moving++;
+    assert.ok(current[j].every((v,k) => Math.abs(v-expected[j][k]) < 1e-5), 'Position, Helligkeit und Farbe aus der laufenden Spur');
+  }
+  assert.ok(moving > 170);
+});
+
 test('Teaser · der Stream lädt zwei Abschnitte im Voraus, auch bei mehrteiligen Logos', { timeout: 3000 }, async () => {
   const { openReel } = await import('./show-teaser.js');
   const batches = [], ready = Promise.withResolvers();
@@ -171,11 +194,14 @@ test('Weihnachtsmann winkt aus dem Handgelenk und behält beide Stiefel am Boden
   // Der Abstand zur Wange blendet die gemeinsame Bewegung des Kopfes aus.
   const cheek = start.findIndex(([x,y,z]) => x < -0.045 && x > -0.12 && y > 0.62 && y < 0.7 && z > 0.19);
   const tips = start.flatMap(([x,y,z], j) => Math.abs(x) < 0.075 && y > 0.205 && y < 0.31 && z > 0.31 ? [j] : []);
+  const pom = start.flatMap(([x,y,z], j) => x < -0.24 && y > 0.52 && y < 0.7 && z < 0.02 ? [j] : []);
   assert.ok(cheek >= 0 && tips.length > 3);
+  assert.equal(pom.length, 11);
   const length = (frame, j) => Math.hypot(...frame[j].slice(0, 3).map((v, k) => v - frame[cheek][k]));
   let moving = 0;
   for (let frame = 1; frame <= 32; frame++) {
     const current = poseAt(santa, frame * 0.25);
+    for (const j of pom) assert.ok(Math.abs(length(current, j) - length(start, j)) < 0.012);
     for (const j of tips) assert.ok(Math.abs(length(current, j) - length(start, j)) < 0.004);
     assert.ok(current.every(p => p.every(Number.isFinite) && p[3] > 0.7));
     let offset = 0;
@@ -207,7 +233,7 @@ test('Eigene Motive in allen Sprachen, keine doppelte Szene bei Rentier und Skyl
       const base = occasion.motifs.find(m => m.id === previous);
       const { beats } = await buildSequence([base, m], 'ODYSSEY', 1200, null, occasion.id);
       assert.deepEqual(beats.map(b => b.segment), [0, 1]);
-      assert.equal(beats[0].drones, id === 'weihnachtsmann' ? 700 : 580);
+      assert.equal(beats[0].drones, id === 'weihnachtsmann' ? 800 : 580);
       const solo = await buildSequence([m], 'ODYSSEY', n, null, occasion.id);
       assert.equal(solo.beats.length, 1);
       for (const b of [beats[1], solo.beats[0]]) {
@@ -224,15 +250,21 @@ test('Lichtwelle trägt den Impuls durch das Bild, während das Gewebe ruhig sch
   const start = poseAt(wave, 0);
   const span = Math.max(...start.map(p => p[0])) - Math.min(...start.map(p => p[0]));
   let previous = start;
-  const travel = new Float64Array(start.length);
+  const end = poseAt(wave, wave.hold);
+  const height = new Float64Array(start.length), peak = new Uint8Array(start.length);
+  const rising = new Uint8Array(start.length), passes = new Uint8Array(start.length);
   const centers = [];
   for (let frame = 1; frame <= 48; frame++) {
     const current = poseAt(wave, wave.hold * frame / 48);
     for (const [j, p] of current.entries()) {
       const q = previous[j];
       const step = Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]);
-      assert.ok(step < 0.003*span);
-      travel[j] += step;
+      assert.ok(step < 0.019*span);
+      // Den langsamen Grundschwenk aus der Höhe herausrechnen.
+      const dy = p[1] - (start[j][1] + (end[j][1] - start[j][1])*frame/48);
+      if (dy > height[j]) { height[j] = dy; peak[j] = frame; }
+      if (dy > 0.09 && !rising[j]) passes[j]++;
+      rising[j] = dy > 0.09 ? 1 : 0;
     }
     if ([12, 24, 36].includes(frame)) {
       const warm = current.filter(p => p[4] > 225 && p[5] > 185);
@@ -241,11 +273,13 @@ test('Lichtwelle trägt den Impuls durch das Bild, während das Gewebe ruhig sch
     }
     previous = current;
   }
-  // Eine ruhige Drehung folgt nahezu der direkten Strecke, ohne Hin und Her.
-  assert.ok(Math.max(...travel) > 0.06*span);
-  for (const [j, p] of previous.entries()) {
-    const direct = Math.hypot(...p.slice(0,3).map((v,k) => v-start[j][k]));
-    assert.ok(travel[j] <= direct*1.03 + 1e-6);
+  // Jede einzelne Drohne hebt sich genau einmal. Die Enden des Bandes
+  // erreichen den Scheitel nacheinander, auch auf den äußeren Bahnen.
+  assert.ok(passes.every(n => n === 1));
+  assert.ok(height.every(y => y > 0.1 && y < 0.24));
+  for (const [j, p] of start.entries()) {
+    if (p[0] < -1.2) assert.ok(peak[j] < 16);
+    if (p[0] > 1.2) assert.ok(peak[j] > 32);
   }
   assert.ok(centers[0] < -0.3*span && Math.abs(centers[1]) < 0.05*span && centers[2] > 0.3*span);
 });

@@ -192,7 +192,9 @@ async function highlightBeat(id) {
     live(p, j, 0, o);
     return [...o.slice(0, 3), ...o.slice(4, 7)];
   });
-  return { pts, live, hold, fitPts: cut.fitPts, frame: id, original: cut.original, shimmer: false, stillAt: hold * 0.17 };
+  const follow = id === "logo" && cut.continueAt
+    ? (j, t, out) => cut.continueAt(j, t / REEL_RATE, out) : undefined;
+  return { pts, live, follow, hold, fitPts: cut.fitPts, frame: id, original: cut.original, shimmer: false, stillAt: hold * 0.17 };
 }
 
 async function logoBeat(n) {
@@ -382,7 +384,7 @@ async function handover(before, next) {
   // 200 und 300 Drohnen), damit er auf dem Bildschirm genau dort beginnt, wo es steht
   const prev = before.at(-1), same = (b) => (b.segment ?? 0) === (prev.segment ?? 0) && (b.frame ?? "") === (prev.frame ?? "");
   const fitPts = before.filter(same).flatMap((b) => b.fitPts ?? b.pts.map((p) => p.slice(0, 3)));
-  const morph = reassemble(prev, next, { caption: next.caption, order: (p) => p[0], leaveOrder: (p) => p[0], layers: 8, movers: "even", sparkle: 0.4, spread: 2.6, fly: 2.5, keepLit: true, refit: true, seamless: true });
+  const morph = reassemble(prev, next, { follow: prev.follow, caption: next.caption, order: (p) => p[0], leaveOrder: (p) => p[0], layers: 8, movers: "even", sparkle: 0.4, spread: 2.6, fly: 2.5, keepLit: true, refit: true, seamless: true });
   teaserTiming(morph);
   return Object.assign(morph, { segment: next.segment, frame: `uebergabe-${next.segment}`, zoom: prev.zoom, fitPts, cloud: false, drones: next.drones, reel: next.reel });
 }

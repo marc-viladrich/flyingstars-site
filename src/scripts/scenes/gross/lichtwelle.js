@@ -4,7 +4,7 @@ import { WAVE_COUNT } from '../formation-budgets.js';
 const { sin, cos, exp, PI } = Math;
 const bell = x => exp(-x*x);
 const threads = 12;
-const pearl = [255, 249, 229], honey = [255, 172, 91];
+const violet = [178, 127, 255], pearl = [255, 249, 229], honey = [255, 172, 91];
 const life = 12;
 
 // A single inclined ribbon. The cross sections turn around the spine,
@@ -46,8 +46,8 @@ function lightWave(n, caption) {
     }
   }
 
-  // A slow, one-way turn rather than a displacement following the light.
-  // Cache the rotation per frame and keep the spine completely still.
+  // One broad swell passes through all twelve strands. Depth leads the
+  // lift, so the crest rolls over and settles into a shallow trailing trough.
   let last, c, s;
   return { beats: [posedBeat({
     pts, drones: pts.length, caption, shimmer: false,
@@ -60,14 +60,16 @@ function lightWave(n, caption) {
       }
       const { cy, cz, edge, delay } = phases[j];
       const y = p[1]-cy, z = p[2]-cz;
-      o[1] = cy + y*c - z*s;
-      o[2] = cz + y*s + z*c;
-      // Preserve the darker back of the fold at the narrow crossing.
-      const d = t/life * 1.36 - 0.18 - delay;
-      const crest = bell(d/0.049), glow = bell((d-0.063)/0.123);
+      const d = t/life * 1.54 - 0.27 - delay;
+      const swell = bell(d/0.145), wake = bell((d-0.19)/0.123);
+      o[1] = cy + y*c - z*s + 0.175*swell - 0.047*wake;
+      o[2] = cz + y*s + z*c + 0.094*bell((d+0.07)/0.156);
+      // The white-gold seam follows the crest, violet trails behind.
+      const crest = bell(d/0.056), glow = bell((d-0.046)/0.104);
       o[3] = 0.45 + 0.105*edge + 0.24*(o[2]-cz) + 0.32*crest;
       for (let k = 0; k < 3; k++) {
-        const c = p[3+k] + (honey[k]-p[3+k])*glow*0.91;
+        const base = p[3+k] + (violet[k]-p[3+k])*wake*0.63;
+        const c = base + (honey[k]-base)*glow*0.91;
         o[4+k] = c + (pearl[k]-c)*crest;
       }
     },

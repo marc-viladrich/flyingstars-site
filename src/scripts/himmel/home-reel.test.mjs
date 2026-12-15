@@ -57,7 +57,9 @@ test('Kürzere Runde, mehr Zeit für das lila Gesicht und die Belichtung der Ori
   assert.equal((await buildShot(HOME_REEL.gt)).original, false);
 });
 
-test('Das Rentier zeigt genau einen Sprung', () => {
+test('Das Rentier zeigt mit dem Weihnachtsmann genau einen Sprung', async () => {
+  const shot = await buildShot(HOME_REEL.rentier);
+  assert.equal(shot.drones, 800);
   const [, from, to] = HOME_REEL.rentier.ranges[0];
   assert.ok(Math.abs(to - from - 3.2) < 1e-6);
 });

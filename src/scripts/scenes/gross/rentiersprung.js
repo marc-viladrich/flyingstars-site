@@ -1,4 +1,4 @@
-// Großes Motiv: Springendes 3D-Rentier mit Schlitten (CAP = 700, freigeschaltet ab 600 Drohnen).
+// Großes Motiv: Springendes 3D-Rentier mit Schlitten (ab 600 Drohnen, mit Weihnachtsmann ab 800).
 // 13.12.2026 (Marc: „man sieht halt einfach, dass es nur zwei Ovale sind … mega billig … realistische und majestätische
 // Darstellung, auch wenn es deutlich mehr Drohnen braucht“): Der Körper ist keine Linienzeichnung aus Ovalen mehr,
 // sondern EINE geschlossene, modellierte Oberfläche wie bei den 1.000-Drohnen-Rentieren der Galerie:
@@ -29,7 +29,7 @@ import { TAU, mix, smooth, yaw, pitch, part, act, hash } from '../../show-motion
 import { reserve } from '../catalog-beat.js';
 import { teamSleigh } from './schlitten.js';
 
-const CAP = 700;
+const TEAM_CAP = 700, DRIVER_COUNT = 100;
 const lerp = (a, b, u) => a + (b - a) * u;
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10));
 const clampRGB = (c) => c.map((v) => Math.max(0, Math.min(255, Math.round(v))));
@@ -681,19 +681,54 @@ function placeDeer(o, pose, sc) {
   return o;
 }
 
+/** Profil auf der Sitzbank. Die Bordwand verdeckt Beine und Mantelsaum.
+ * Lokale Koordinaten wie beim Schlitten, die Zügel enden am vorderen Beschlag. */
+function driver() {
+  const fur = [217, 240, 255], coat = [255, 35, 40], face = [255, 167, 107];
+  const dots = [];
+  function line(col, count, control, closed = false) {
+    for (const p of resample(spline(control), count, closed)) {
+      // Schultern federn mit dem Schlitten, Sitz und Griff bleiben verankert.
+      const weight = smooth((p[1] - 0.53) / 0.52) * smooth((0.39 - p[0]) / 0.27);
+      dots.push({ p, col, weight });
+    }
+  }
+  // Mütze mit zurückfallender Spitze, Bommel und gebogenem Pelzbesatz.
+  line(coat, 15, [[-0.54,1.22,0],[-0.41,1.42,0],[-0.24,1.51,0],[-0.08,1.47,0],[0.014,1.32,0]]);
+  line(coat, 5, [[-0.47,1.24,0],[-0.36,1.32,0.07],[-0.28,1.36,0.11]]);
+  line(fur, 6, [[-0.54,1.17,0],[-0.59,1.12,0],[-0.54,1.065,0],[-0.49,1.12,0]], true);
+  line(fur, 8, [[-0.31,1.2,0],[-0.22,1.25,0.12],[-0.075,1.28,0.14],[0.045,1.27,0.04]]);
+  // Stirn, Nasenspitze, Auge und die geschwungene Bartkontur.
+  line(face, 5, [[0.033,1.21,0.055],[0.04,1.14,0.05],[0.13,1.095,0.01],[0.055,1.07,0.04]]);
+  dots.push({ p: [-0.066,1.157,0.148], col: [116,203,255], weight: 1 });
+  line(fur, 11, [[-0.287,1.15,0],[-0.24,1.04,0.08],[-0.12,0.995,0.12],[0.02,0.91,0.11],[0.158,0.87,0.045]]);
+  line(fur, 6, [[-0.085,1.073,0.15],[0.025,1.025,0.1],[0.126,1.01,0.05],[0.16,0.925,0.025]]);
+  // Mantel, angewinkelter Ärmel, Manschette und Fäustling.
+  line(coat, 12, [[-0.27,1.01,0],[-0.38,0.91,0.035],[-0.41,0.71,0.075],[-0.36,0.55,0.08]]);
+  line(coat, 10, [[-0.28,0.88,0.17],[-0.2,0.93,0.21],[-0.065,0.84,0.24],[0.04,0.73,0.24],[0.18,0.77,0.23]]);
+  line(coat, 10, [[-0.29,0.82,0.19],[-0.17,0.66,0.23],[-0.033,0.585,0.23],[0.17,0.63,0.22]]);
+  line(fur, 4, [[0.216,0.64,0.23],[0.24,0.717,0.245],[0.225,0.785,0.22]]);
+  line(CRIMSON, 5, [[0.28,0.745,0.22],[0.32,0.78,0.23],[0.375,0.75,0.24],[0.36,0.696,0.22],[0.3,0.68,0.22]]);
+  line(ANTLER_COL, 2, [[0.407,0.708,0.24],[0.443,0.69,0.25]]);
+  return dots;
+}
+
 /** Gemeinsamer Bau beider Fassungen; cfg liefert Pose, Schwenk und Licht. */
 function buildScene(n, caption, cfg) {
-  const k = Math.min(n, CAP);
+  const team = Math.min(n, TEAM_CAP);
+  const rider = n >= TEAM_CAP + DRIVER_COUNT ? driver() : [];
+  const k = team + rider.length;
   const sled = teamSleigh();
-  const knots = Math.round(k / 24);
-  const deer = deerModel(k - sled.length - 2 * knots);
+  const knots = Math.round(team / 24);
+  const deer = deerModel(team - sled.length - 2 * knots);
+  const seat = sled.length + deer.length, harness = seat + rider.length;
   const traces = [1, -1].map(side => {
     const collar = deer.filter(d => d.curve === 'collar' && d.p[1] > 0.14)
       .sort((a,b) => side * (b.p[2] - a.p[2]))[0];
     return { collar, side, from: [], to: [] };
   });
   const dir = cfg.story ? -1 : 1;
-  let memoT = NaN, memoM, memoPose, memoSled, memoU, tension, angle;
+  let memoT = NaN, memoM, memoPose, memoSled, memoU, tension, angle, lean;
   const placeSled = (p, o) => {
     o[0] = p[0]; o[1] = p[1]; o[2] = p[2];
     return placeDeer(o, memoSled, 0.92);
@@ -709,6 +744,7 @@ function buildScene(n, caption, cfg) {
       y: -0.41 + 0.57 * lag.pose.y,
       a: 0.038 + 0.048 * Math.cos(lag.ph),
     };
+    lean = 0.046 * Math.sin(lag.ph - 0.48);
     memoU = st.u ?? 0;
     angle = cfg.yawAt(t);
     tension = 0.084 - 0.035 * Math.sin(st.ph);
@@ -724,11 +760,18 @@ function buildScene(n, caption, cfg) {
     if (j < sled.length) {
       placeSled(sled[j].p, o);
       o[2] *= dir; // Die Wende in der Geschichte vertauscht auch die Kufen.
-    } else if (j < sled.length + deer.length) {
+    } else if (j < seat) {
       skin(deer[j - sled.length], memoM, o);
       placeDeer(o, memoPose, cfg.SC);
+    } else if (j < harness) {
+      const { p, weight } = rider[j - seat];
+      const a = lean * weight;
+      o[0] = p[0] - a * (p[1] - 0.53);
+      o[1] = p[1] + a * (p[0] + 0.16);
+      o[2] = p[2] * dir;
+      placeDeer(o, memoSled, 0.92);
     } else {
-      const index = j - sled.length - deer.length;
+      const index = j - harness;
       const { side, from, to } = traces[Math.floor(index / knots)];
       const u = (1 + index % knots) / (knots + 1), bow = 4 * u * (1 - u);
       o[0] = lerp(from[0], to[0], u);
@@ -747,7 +790,8 @@ function buildScene(n, caption, cfg) {
   const lightLit = (j, t) => {
     ready(t);
     if (j < sled.length) return sled[j].tag.endsWith(cfg.story ? 'V' : 'H') ? 0.5 : 0.95;
-    if (j >= sled.length + deer.length) return j < k - knots ? 0.81 : 0.42;
+    if (j >= seat && j < harness) return 0.88;
+    if (j >= harness) return j < k - knots ? 0.81 : 0.42;
     const d = deer[j - sled.length];
     const lift = cfg.story ? 0.04 * Math.sin(Math.PI * memoU) : 0;
     if (d.role === 1) return 0.5 + 0.07 * (0.5 + 0.5 * Math.sin(t * 1.8 - d.p[1] * 6)) + lift; // nach lift(): 0,88 … 0,99
@@ -756,7 +800,7 @@ function buildScene(n, caption, cfg) {
     return d.light + lift;
   };
 
-  const colours = [...sled, ...deer].map(q => q.col);
+  const colours = [...sled, ...deer, ...rider].map(q => q.col);
   for (let i = 0; i < 2 * knots; i++) colours.push([252, 189, 88]);
   const litAt = (t) => colours.map((col, j) => {
     const o = [0, 0, 0, 1];
@@ -772,7 +816,8 @@ function buildScene(n, caption, cfg) {
   const parts = [
     part('schlitten', pts.slice(0, sled.length), { rigid: true }),
     part('hirsch', pts.slice(sled.length, sled.length + deer.length), { rigid: true }),
-    part('geschirr', pts.slice(sled.length + deer.length, k), { rigid: true }),
+    ...(rider.length ? [part('kutscher', pts.slice(seat, harness), { rigid: true })] : []),
+    part('geschirr', pts.slice(harness, k), { rigid: true }),
   ];
   if (rest.length) parts.push(part('reserve', pts.slice(k), { rigid: true }));
 
@@ -781,7 +826,7 @@ function buildScene(n, caption, cfg) {
       ...act(parts, {
         caption,
         hold: cfg.hold,
-        cloud: ['hirsch', 'geschirr'],
+        cloud: rider.length ? ['hirsch', 'kutscher', 'geschirr'] : ['hirsch', 'geschirr'],
         drones: k,
         shimmer: false,
         fitPts,

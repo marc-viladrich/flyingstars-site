@@ -52,11 +52,13 @@ const paintsAt = (beat, j, t) => { if (!beat.live) return false; const p = beat.
  * movers: "even" (Runde 7, Logo → Logo im Teaser): hat das neue Bild weniger Plätze, bauen es Drohnen, die gleichmäßig
  * über das alte Bild verteilt sind (jede k-te in leaveOrder), nicht die ersten; die übrigen verlöschen nicht alle zu
  * Beginn, sondern in derselben Staffelung (leaveOrder) wie die fliegenden: ein geordneter Durchgang über das ganze Bild.
+ * follow(j, t, out) führt bei einem nahtlosen Schnitt die alte LED-Spur ab dem Schnittzeitpunkt
+ * in ihrer bisherigen Geschwindigkeit fort. out enthält x, y, z, Licht und RGB wie bei live().
  * sparkle (Runde 7, 0 = aus): ein leichtes Funkeln, einmal je Drohne. Fliegende leuchten unterwegs etwas auf (statt
  * leicht zu dimmen), verlöschende glimmen kurz auf, bevor sie ausgehen. Kein Blinken: je Drohne ein einziger weicher
  * Anstieg, zeitlich über den Durchgang verteilt.
  */
-export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 2.2, order = (p) => p[1], leaveOrder = (p) => p[1], layers = 6, at = from.hold ?? 2.2, seamless = false, keepLit = false, refit = false, movers: pickMovers = 'first', sparkle = 0 } = {}) {
+export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 2.2, order = (p) => p[1], leaveOrder = (p) => p[1], layers = 6, at = from.hold ?? 2.2, seamless = false, keepLit = false, refit = false, movers: pickMovers = 'first', sparkle = 0, follow } = {}) {
   const A = poseAt(from, at), B = poseAt(to, 0), M = Math.max(A.length, B.length);
   // Die Schattierung eines Originalausschnitts muss am Anschluss erhalten bleiben.
   // Nur im Flug gilt die übliche Dimmung. Sonst blitzt die Rückseite des Schädels weiß auf.
@@ -108,31 +110,45 @@ export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 
   // refit: Faktor und Versatz vom Ausschnitt eines Bildes in den eigenen, je Aufruf aus den aktuellen Einpassungen
   const into = [1, 0, 0], frameInto = (f) => { const s = beat.fit; if (!refit || !s || !f) { into[0] = 1; into[1] = 0; into[2] = 0; return into; } const r = f.k / s.k; into[0] = r; into[1] = s.x - f.x * r; into[2] = s.y - f.y * r; return into; };
   const toIndex = new Uint8Array(M); for (let j = 0; j < M; j++) toIndex[j] = slotOf[j] >= 0 ? 1 : 0;
+  // Beim fliegenden Wechsel laufen Position und Licht der alten Spur weiter.
+  // Nur die tatsächlich abfliegenden Punkte wechseln auch die Belichtung.
+  const source = [];
+  const progress = (j, t) => ease((t - leave[j]) / fly);
   const beat = {
+    ...(follow ? { originalMix: (j, t) => slotOf[j] < 0 ? 1 : 1 - progress(j, t) } : {}),
     groups: [{ name: 'umbau', count: M, rigid: false }], writes: ['umbau'],
     pts, caption, hold: spread + fly + 0.4, fitPts, ...(frame ? { frame } : {}), ...(off > 0 ? { offstageDrones: off } : {}), ...(seamless ? { seamless } : {}),
     umbau: { from: A.length, to: B.length, slotOf, leave, fly }, // für den Wächter
     live: (b, j, t, o) => {
-      const u = ease((t - leave[j]) / fly), q = target[j], i = slotOf[j];
+      const u = progress(j, t), i = slotOf[j];
+      if (follow) follow(j, Math.max(0, t), source);
+      const start = follow ? source : b, q = follow && i < 0 ? start : target[j];
       if (refit) {
-        const [ra, ax, ay] = frameInto(from.fit), sx = b[0] * ra + ax, sy = b[1] * ra + ay, sz = b[2] * ra;
+        const [ra, ax, ay] = frameInto(from.fit), sx = start[0] * ra + ax, sy = start[1] * ra + ay, sz = start[2] * ra;
         const [rb, bx, by] = toIndex[j] ? frameInto(to.fit) : frameInto(from.fit);
         o[0] = lerp(sx, q[0] * rb + bx, u); o[1] = lerp(sy, q[1] * rb + by, u); o[2] = lerp(sz, q[2] * rb, u);
-      } else for (let c = 0; c < 3; c++) o[c] = lerp(b[c], q[c], u);
-      if (litS[j] && litT[j]) o[3] = glint[j] ? 1 + glint[j] * Math.sin(Math.PI * u) ** 2 : 1 - 0.3 * Math.sin(Math.PI * u);
-      else if (litS[j]) o[3] = glint[j] ? (1 - smooth((u - 0.2) / 0.5)) * (1 + glint[j] * Math.sin(Math.PI * Math.min(1, u / 0.4))) : 1 - smooth(u / 0.6);
+      } else for (let c = 0; c < 3; c++) o[c] = lerp(start[c], q[c], u);
+      const lit = litS[j] || (follow && i < 0);
+      if (lit && litT[j]) o[3] = glint[j] ? 1 + glint[j] * Math.sin(Math.PI * u) ** 2 : 1 - 0.3 * Math.sin(Math.PI * u);
+      else if (lit) o[3] = glint[j] ? (1 - smooth((u - 0.2) / 0.5)) * (1 + glint[j] * Math.sin(Math.PI * Math.min(1, u / 0.4))) : 1 - smooth(u / 0.6);
       else if (litT[j]) o[3] = smooth((u - 0.6) / 0.4);
       else o[3] = 0;
       if (sourceLight) {
-        const a = A[j]?.[3] ?? 0, b = B[i]?.[3] ?? 0;
-        if (litS[j] && litT[j]) o[3] *= lerp(a, b, u);
-        else if (litS[j]) o[3] = lerp(b, a, o[3]);
+        const a = follow ? source[3] : A[j]?.[3] ?? 0, b = B[i]?.[3] ?? 0;
+        if (lit && litT[j]) o[3] *= lerp(a, b, u);
+        else if (lit) o[3] = lerp(b, a, o[3]);
         else if (litT[j]) o[3] = lerp(a, b, o[3]);
         else o[3] = lerp(a, b, u);
       }
       // Farbe: unterwegs von der alten zur neuen (dunkel ankommende Drohnen gleich in der neuen)
       const w = i < 0 || !litT[j] ? 0 : litS[j] ? smooth((u - 0.15) / 0.7) : 1;
-      if (w > 0) { const c = own[i], p = to.pts[i]; for (let d = 0; d < 3; d++) o[4 + d] = b[3 + d] + ((c ? c[d] : p[3 + d]) - b[3 + d]) * w; }
+      if (w > 0 || follow) {
+        const c = own[i], p = to.pts[i];
+        for (let d = 0; d < 3; d++) {
+          const rgb = follow ? source[4 + d] : b[3 + d];
+          o[4 + d] = w > 0 ? lerp(rgb, c ? c[d] : p[3 + d], w) : rgb;
+        }
+      }
     },
   };
   return beat;

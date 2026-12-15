@@ -99,7 +99,8 @@ Der untere Teaser spielt bei 4,4-fachem Tempo. FlyingStars und der Umbau der Bok
 verwenden dieselben Ausschnitte wie das Highlight-Reel. Nur die Lichtblende entfällt, damit zwischen den
 Formationen die Drohnen fliegen können. Die Logos bilden einen Block. Das FlyingStars-Zeichen mit 100 Drohnen steht
 0,9 Sekunden, der Schriftzug mit 200 eine Sekunde. Das räumliche Logo mit 300 Drohnen geht direkt
-in den Umbau zum Puma über. Der Puma springt aus der Endpose des Umbaus und hält seine Markenpose
+in den Umbau zum Puma über. Dabei läuft die Originalspur weiter. Jeder Punkt nimmt Bewegung, Farbe und
+Belichtung mit, bis er sich löst oder ausblendet. Der Puma springt aus der Endpose des Umbaus und hält seine Markenpose
 eine halbe Sekunde. Das BMW-Logo steht 0,9 Sekunden.
 
 Bei Deutschland zeichnen 87 warmweiße Punkte die Grenze im Uhrzeigersinn. Erst nach dem Schließen
@@ -112,7 +113,9 @@ Auf den Sportwagen mit 200 Drohnen folgt der GT auf der ersten Reglerstufe über
 Nach der Maske kommen zwei Flügelschläge des Phönix mit 800 Drohnen, der winkende
 Weihnachtsmann mit 1.000 und zum Schluss die Lichtwelle mit 1.200 Drohnen. Im Konfigurator sind der Weihnachtsmann
 (ab 1.000, bei Silvester) und die Lichtwelle (ab 1.200, überall mit Hafenstadt) einzeln wählbar.
-Rentier und Hafenstadt spielen weiterhin mit höchstens 700 bzw. 580 leuchtenden Punkten.
+Die Lichtwelle hebt alle zwölf Bahnen nacheinander an. Der weißgoldene Scheitel zieht einmal von links nach rechts.
+Ab 800 Drohnen sitzt der Weihnachtsmann auf dem Schlitten. Das Gespann behält seine 700 Lichtpunkte,
+der Fahrer bekommt 100 weitere. Die Hafenstadt bleibt bei höchstens 580 leuchtenden Punkten.
 
 Die Prüfungen in `src/scripts/show-teaser-motion.test.mjs` und `scripts/teaser-range.test.mjs` vergleichen
 die Posen, die Anzahl leuchtender Punkte und die Übergänge. Die Startfolge und den Geometrie-Worker

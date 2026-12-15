@@ -204,7 +204,7 @@ function santaWave(n, caption) {
         x -= 12*sstep((p[1]-86)/66);
         pivot(-40,78,-0.6*shoulder);
       } else if (bone === 'head' || bone === 'beard' || bone === 'pom') {
-        if (bone === 'pom') pivot(-36,31,0.2*sin(2.24*t-0.8));
+        if (bone === 'pom') pivot(-36,31,0.04*sin(1.12*t-0.8));
         if (bone === 'beard') {
           const tip = sstep((y-60)/41);
           // Only the tips give slightly as the head shifts its weight.

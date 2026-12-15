@@ -77,9 +77,23 @@ test('The same sleigh lights continue in the same direction while the landscape 
     const rear = core.findIndex(q => q.p[0] < -0.65), front = core.findIndex(q => q.p[0] > 0.65);
     assert.ok((end[front][0] - end[rear][0]) * (start[front][0] - start[rear][0]) > 0);
     const n = team.drones, reins = team.groups.find(g => g.name === 'geschirr').count;
-    assert.equal(n, 700);
+    assert.equal(n, 800);
+    assert.equal(team.groups.find(g => g.name === 'kutscher').count, 100);
+    const { beats: [small] } = await buildSequence([motifs[i]], tier, 790);
+    assert.equal(small.drones, 700);
+    assert.ok(!small.groups.some(g => g.name === 'kutscher'));
+    const { beats: [entry] } = await buildSequence([motifs[i]], tier, 800);
+    assert.equal(entry.drones, 800);
+    const hand = n - reins - 1;
     for (let k = 0; k <= 8; k++) {
       const pose = frame(team, k * team.hold / 8);
+      const plain = frame(small, k * small.hold / 8);
+      // The passenger uses only the new hundred slots. Neither the deer nor
+      // the runners change, and the mitten stays at the front harness.
+      assert.deepEqual(pose.slice(0, n - reins - 100), plain.slice(0, n - reins - 100));
+      assert.ok(pose.slice(n - reins - 100, n - reins).every(p => p[3] > 0.6));
+      const nearRein = tier === 'ODYSSEY' ? n - reins / 2 : n - reins;
+      assert.ok(distance(pose[hand], pose[nearRein]) < 0.16);
       assert.ok(pose.slice(n).every(p => p[3] === 0));
       for (const first of [n - reins, n - reins / 2]) {
         const last = first + reins / 2 - 1;

@@ -32,7 +32,7 @@ export const HOME_REEL = {
   augen: shot('showclip:fs-eulenaugen', 300, [0, 0, 3.9, 1.64]),
   drache: shot('dragonHead', 480, [3, 0.12, 5.95, 2.25]),
   taube: shot('catalog:taube:ODYSSEY:hochzeit', 380, [1, 0.15, 3.5, 1.84]),
-  rentier: shot('reindeerLeapStory', 700, [0, 3.38, 6.58, 1.94]),
+  rentier: shot('reindeerLeapStory', 800, [0, 3.38, 6.58, 1.94]),
   kuppel: shot('starDomeStory', 600, [0, 3.1, 11.6, 2.14]),
   countdown: shot('countdownStory', 600, [0, 0, 7.8, 2.59], [1, 0, 5.7, 1.67]),
 };
@@ -89,6 +89,10 @@ export function cutShot({ ranges }, beats, { fade = true } = {}) {
   const cut = {
     original: parts.some(({ beat }) => beat.original),
     pts, fitPts, hold: duration, rate: 1, stillAt: 0, drones: parts[0].beat.drones ?? pts.length,
+    // Continue a single take on its source clock during a live handover.
+    ...(!fade && parts.length === 1 ? {
+      continueAt(j, elapsed, out) { pose(j, duration + elapsed, out); },
+    } : {}),
     defer(t) {
       slowFrom = Math.min(slowFrom, t);
       cut.hold += 0.5;

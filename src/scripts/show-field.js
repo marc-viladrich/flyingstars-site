@@ -358,7 +358,10 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     rest[0] = (x - fitX) * fitK * size; rest[1] = (y - fitY) * fitK * size; rest[2] = z * fitK * size;
     // volle Grundhelligkeit, Effekte nur obendrauf; der Lichtlauf läuft entlang der Form (ersetzt den diagonalen Schimmer)
     a = lift(a);
-    if (balanceLights) a = previewLight(a, rest[4], rest[5], rest[6], b.original);
+    if (balanceLights) {
+      const base = previewLight(a, rest[4], rest[5], rest[6], b.original);
+      a = b.originalMix ? base + (previewLight(a, rest[4], rest[5], rest[6], true) - base) * b.originalMix(j, time) : base;
+    }
     if (b.run === true && a >= 1) a += runLight(rankOf(b)[j], time, b.runLight); // b.runLight: eigener Lauf (Logo)
     rest[3] = a + quietLightBoost(b.quietLight, j, time, quiet, a);
     return rest;
