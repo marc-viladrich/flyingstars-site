@@ -2,7 +2,6 @@
 import {factText} from '../../content/show-extras.mjs';
 import {occasionLabel} from '../../content/occasions.mjs';
 import {projectView} from '../../content/project-facts.mjs';
-import {teaserLabels} from '../../content/reference-teasers.mjs';
 import { localizedCollection } from '../../i18n/content';
 import { forPath } from '../../i18n/server';
 const { t } = forPath(Astro.url.pathname);
@@ -15,11 +14,11 @@ const locale = localeFromPath(Astro.url.pathname);
 // Ohne JS: die volle Liste in derselben Reihenfolge, Filterleiste und Vorschau-Knöpfe bleiben verborgen.
 import { type CollectionEntry } from 'astro:content';
 import type { Section } from '../../content.config';
-import Icon from '../Icon.astro';
+import TeaserToggle from '../projects/TeaserToggle.astro';
 import SectionHead from '../SectionHead.astro';
 import ProjectCard from '../projects/ProjectCard.astro';
 import MediaCard from '../MediaCard.astro';
-import { OCCASION_IDS, occasionsOf, DRONE_BANDS, yearOf, bandOf, dronesOf, kickOf, hasVideo, cardTeaser, sortReferences, homeReferenceIds } from '../projects/refs';
+import { OCCASION_IDS, occasionsOf, DRONE_BANDS, yearOf, bandOf, dronesOf, kickOf, hasVideo, sortReferences, homeReferenceIds, teaserControl } from '../projects/refs';
 type Props = Extract<Section, { type: 'references' }> & { index: number };
 type Project = CollectionEntry<'projects'>;
 const { headline, text, filters, id = 'referenzen', index, kicker } = Astro.props;
@@ -42,12 +41,6 @@ const selects = [
 ].filter(Boolean) as { param: string; label: string; all: string; values: { v: string; l: string; n: number }[] }[];
 const showPills = filters.includes('occasion') && occasions.length > 1;
 const data = (p: Project) => ({ 'data-anlass': occasionsOf(p).join(' '), 'data-jahr': String(yearOf(p)), 'data-drohnen': bandOf(p) ?? '' });
-const teaserControl = (p: Project) => {
-  if (!hasVideo(p) && !cardTeaser(p)) return null;
-  const view = projectView(p);
-  const cardTitle = view.data.showcase?.cardTitle ?? view.data.title;
-  return teaserLabels(locale, cardTitle);
-};
 
 // Formationskarte für Referenzen ohne Foto: ein Stern aus Lichtpunkten über einem ruhigen Himmel, deterministisch je
 // Referenz. Etwa jeder zehnte Punkt funkelt (docs/DESIGN.md, lebendige Wolke), bei reduzierter Bewegung steht alles still.
@@ -93,7 +86,7 @@ const formation = (seed: string) => {
     {[featured, rest].map((list, group) => list.length > 0 && (
       <div class:list={['rf-grid', group === 0 ? 'rf-feature' : 'rf-rest']} data-ref-list>
         {list.map((p, i) => {
-          const ctrl = teaserControl(p);
+          const ctrl = teaserControl(p, locale, projectView(p).data.showcase?.cardTitle ?? projectView(p).data.title);
           return <div class="ref-item" {...data(p)}>
             {p.data.cover || ctrl || group === 0 ? <ProjectCard project={p} i={i} level={C} year reelTeaser homeStill={onHome.has(sourceId(p.id))}
               priority={group === 0 && i === 0} sizes={group === 0 ? '(max-width: 45em) 92vw, 46vw' : undefined} /> : (() => {
@@ -107,13 +100,7 @@ const formation = (seed: string) => {
                     </svg>
                 </MediaCard>;
               })()}
-            {ctrl && <button class="rf-teaser-btn mono" type="button" data-teaser-toggle aria-pressed="false" aria-label={ctrl.playAria}
-              title={ctrl.playAria} data-play-aria={ctrl.playAria} data-pause-aria={ctrl.pauseAria}
-              data-idle-label={ctrl.idle} data-playing-label={ctrl.playing}>
-              <Icon name="play" size={11} strokeWidth={2.2} class="rf-ico-play" />
-              <Icon name="pause" size={11} strokeWidth={2.2} class="rf-ico-pause" />
-              <span data-teaser-label>{ctrl.idle}</span>
-            </button>}
+            {ctrl && <TeaserToggle labels={ctrl} />}
           </div>;
         })}
       </div>

@@ -4,11 +4,16 @@ import { forPath } from '../../i18n/server';
 const { localHref } = forPath(Astro.url.pathname);
 import { localeFromPath, sourceId } from '../../i18n/routing.mjs';
 const locale = localeFromPath(Astro.url.pathname);
-// Ausgewählte Referenzen nach ID statt „die ersten vier“: auf der Werbe-Seite nur Markenshows. Karten wie auf der
-// Startseite (ProjectCard): Showvideo, wo vorhanden; die erste Karte spielt im Bild, die anderen beim Zeigen.
+// Ausgewählte Referenzen nach ID statt „die ersten vier“: auf der Werbe-Seite nur Markenshows. Karten und Wiedergabe
+// wie auf /referenzen/ (Marc, 15.12.2026: Highlight-Reels auch auf der Startseite): Showvideo, wo registriert, sonst
+// die kuratierte Lichtvorschau aus der Showfolge (teaser.fsb). Beides lädt erst bei Hover, Tastaturfokus oder Knopf;
+// von selbst startet nur Bokkenrijders, sobald die Karte zur Hälfte im Bild ist. Höchstens eine Wiedergabe zugleich.
+// Standbilder wie bisher (homeStill). Ohne JS oder bei reduzierter Bewegung bleibt das Standbild.
 import type { Section } from '../../content.config';
 import SectionHead from '../SectionHead.astro';
 import ProjectCard from '../projects/ProjectCard.astro';
+import TeaserToggle from '../projects/TeaserToggle.astro';
+import { teaserControl } from '../projects/refs';
 type Props = Extract<Section, { type: 'landingRefs' }> & { index: number };
 const { kicker, headline, text, cta, projects: ids, cards = [], id = 'referenzen', index } = Astro.props;
 const H = index === 0 ? 'h1' : 'h2';
@@ -16,15 +21,30 @@ const all = await localizedCollection('projects', locale, p => !p.data.draft);
 const list = ids.map((pid) => {
   const p = all.find((q) => sourceId(q.id) === pid);
   if (!p) throw new Error(`landingRefs: Referenz „${pid}“ gibt es nicht (src/content/projects/).`);
-  return p;
+  const card = cards.find((c) => c.ref === pid);
+  return { p, card, ctrl: teaserControl(p, locale, card?.title ?? p.data.showcase?.cardTitle ?? p.data.title) };
 });
 ---
-<section class="section" id={id} aria-labelledby={`${id}-h`}>
+<section class="section" id={id} aria-labelledby={`${id}-h`} data-landing-refs>
+  <noscript><style>[data-teaser-toggle]{display:none!important}</style></noscript>
   <SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H} />
-  <div class="projects">{list.map((project, i) => <ProjectCard project={project} i={i} level={index === 0 ? 'h2' : 'h3'} year={!cards.length} autoplay={i === 0} title={cards.find((c) => c.ref === ids[i])?.title} kicker={cards.find((c) => c.ref === ids[i])?.kicker} summary={cards.find((c) => c.ref === ids[i])?.text} />)}</div>
+  <div class="projects">{list.map(({ p, card, ctrl }, i) => <div class="ref-item">
+    <ProjectCard project={p} i={i} level={index === 0 ? 'h2' : 'h3'} year={!cards.length} reelTeaser homeStill title={card?.title} kicker={card?.kicker} summary={card?.text} />
+    {ctrl && <TeaserToggle labels={ctrl} />}
+  </div>)}</div>
   {cta && <div class="lr-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></div>}
 </section>
 
 <style>
+  .ref-item { position: relative; }
   .lr-more { margin-top: clamp(var(--space-7), 4vw, var(--space-11)); }
 </style>
+
+<script>
+  // Dieselbe Steuerung wie auf /referenzen/; geladen erst, wenn die Section auf 600 px herankommt oder jemand sie
+  // berührt, damit der erste Aufruf der Startseite nichts zusätzlich lädt.
+  import { whenNear } from '../../scripts/when-near.mjs';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-landing-refs]')) {
+    whenNear(root, () => import('../../scripts/reference-teaser').then(({ initReferenceTeasers }) => { initReferenceTeasers(root); }));
+  }
+</script>
