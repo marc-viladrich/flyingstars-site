@@ -152,7 +152,8 @@ test.describe('configured public IDs', () => {
     // Wer einen Schalter umlegt, speichert genau diese Auswahl; der Knopf sagt es
     await consent(page).getByRole('button', { name: 'Auswahl speichern' }).click();
     await expect.poll(() => requests.get(page)!.length).toBe(1);
-    expect(requests.get(page)![0]).toBe(tagUrl);
+    // Direct path: gtag/js loads with the ID of the granted target; GTM path: always the container.
+    expect(requests.get(page)![0]).toBe(viaGtm ? tagUrl : `https://www.googletagmanager.com/gtag/js?id=${purpose === 'analytics' ? ga : ads}`);
     if (viaGtm) {
       const analytics = purpose === 'analytics';
       expect(await commands(page)).toEqual([
