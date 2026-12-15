@@ -33,14 +33,14 @@ Der Kalender im Formular zeigt die Saison, keine Preise (Marc, 14.12.2026): Nebe
 
 Weitere Regeln aus Runde 4 (Marc, 14.12.2026):
 
-- **Indoor** zeigt beim Auswählen den Hinweis „Ab 15.000 € möglich“ (EN „Possible from …“, NL „Mogelijk vanaf …“), im selben Muster wie die Hinweise der variablen Extras (Tippen öffnet und schließt, Escape schließt, per Tastatur erreichbar, `aria-describedby`). Der Betrag kommt aus `show-extras.json` (`indoor.price.amount`), der Text aus `ui.json` (`contactform.extraTip.indoor`); Screenreader hören ihn zusätzlich immer im Label.
+- **Indoor** zeigt beim Auswählen den Hinweis „Ab 15.000 €, maximal 50 Drohnen“ (seit Runde 5, siehe unten; EN „From …, up to … drones“, NL „Vanaf …, maximaal … drones“), im selben Muster wie die Hinweise der variablen Extras (Tippen öffnet und schließt, Escape schließt, per Tastatur erreichbar, `aria-describedby`). Der Betrag kommt aus `show-extras.json` (`indoor.price.amount`, Höchstzahl `indoor.drones.max`), der Text aus `ui.json` (`contactform.extraTip.indoor`); Screenreader hören ihn zusätzlich immer im Label.
 - **Keine Auswahl verschiebt die Seite.** Auf der Preisseite ändert eine Paketstufe im Formular über den gemeinsamen Zustand die Paketreiter oberhalb. Deren Karten waren je Stufe verschieden hoch (28–63 px); Chromium gleicht das per Scroll-Anchoring aus, Safari nicht. Behoben an der Wurzel: `data-mtabs-stack` am Reiterbereich (PriceExamples.astro) legt alle Karten per `grid-area: 1 / 1` in dieselbe Zelle, die inaktiven sind `visibility: hidden` (keine Klicks, kein Vorlesen, kein Fokus). Der Bereich ist damit so hoch wie die höchste Karte, in DE/EN/NL von 320 bis 700 px gemessen; kürzere Karten zeigen Luft über dem Knopf (bis ~150 px bei Freie Hand). Zweite Ursache im Formular selbst: Die Preis-Hinweiszeile wird mit zwei Extras nach Aufwand zweizeilig; sie hält auf dem Handy deshalb immer zwei Zeilen Platz (`min-height: 2lh`). Eine Positionshaltung per Skript gibt es nicht mehr. Wächter: „Keine Auswahl im Formular verschiebt die Seite (Handy)“ in `tests/formular-runde-6.spec.ts` (Chromium-Handy ohne Anchoring, WebKit-iPhone) und „Paketreiter gleich hoch bei jeder Stufe“ in `tests/pricing.spec.ts`.
 
 ## Paketwechsel
 
 Der Zähler und das Feld `feedbackschleifen` enthalten ausschließlich bestellte Zusatzrunden. Das Paket deckt zunächst 2, 3 bzw. mindestens 4 Runden ab. Ein Wechsel zu mehr Inklusivrunden reduziert die Zusatzbestellung. Ein Wechsel zurück löst keine Bestellung aus. Die Auswahl merkt sich, welche Paketstufe schon angerechnet wurde, bis der Zähler bewusst verändert wird.
 
-Beispiel mit zwei zusätzlichen Runden für Freie Hand. Bei Gemeinsam bleibt eine übrig. Nach einem Wechsel zu Bis ins Detail sind beide abgedeckt und das Formular sendet keine Zusatzrunde. Ab Gemeinsam bleiben Grundstücksfreigabe und komplexe Luftfahrtgenehmigung als angefragte Leistungen erhalten und kosten gemäß `includedFrom` nichts extra.
+Beispiel mit zwei zusätzlichen Runden für Freie Hand. Bei Gemeinsam bleibt eine übrig. Nach einem Wechsel zu Bis ins Detail sind beide abgedeckt und das Formular sendet keine Zusatzrunde. Ab Gemeinsam bleiben Grundstücksfreigabe und komplexe Luftfahrtgenehmigung als angefragte Leistungen erhalten und kosten gemäß `includedFrom` nichts extra. Wie das Formular enthaltene Extras zeigt, steht unten unter „Runde 5“.
 
 ## Darstellung auf der Preisseite
 
@@ -49,3 +49,75 @@ Die vier Preisbestandteile stehen ohne Icons nebeneinander. Der kurze Upgrade-Hi
 Im Logo-Konfigurator unterscheiden sich Herkunft und Motivtyp. Eisenhüttenstadt und Stadt Nieheim stammen aus Shows und sind auch im Städtefilter auffindbar. Die übrigen veröffentlichten Wappen gehören unter „Beispiele · Städte & Länder“. Die Anzeigegruppe bestimmt die Überschrift und Reihenfolge, der Filter nur die Auswahl.
 
 Die Gruppierung und Preise lassen sich mit `node --test --test-concurrency=1 src/scripts/logo-showcase.test.mjs src/scripts/contact-show.test.mjs scripts/price-model.test.mjs` prüfen. Die zugehörigen Darstellungsprüfungen stehen in `tests/pricing.spec.ts` und `tests/show-configurator.spec.ts`.
+
+## Runde 5 (Marc, 15.12.2026): Indoor-Grenzen und enthaltene Extras
+
+### Indoor begrenzt die Drohnenzahl
+
+- **Entscheidung:** Wer im Formular das Extra Indoor wählt, bekommt 20 Drohnen eingetragen (kleinste Indoor-Zahl), und Feld,
+  Pfeiltasten und Übernahme beim Verlassen halten die Zahl zwischen 20 und 50 (`show-extras.json` `indoor.drones`, wie die
+  Indoor-Seite). Wird Indoor abgewählt, kommt die Zahl von vorher zurück (auch ein leeres Feld), danach gelten wieder die
+  normalen Grenzen (ab 100, nach oben offen). Kam Indoor vorbelegt (Adresse, gespeicherter Zustand), gilt beim Abwählen die
+  Zahl aus dem gemeinsamen Zustand. Eine getippte Zahl außerhalb holt das Feld in die Spanne, mit dem Hinweis „Eine
+  Indoor-Show fliegt mit 20 bis 50 Drohnen.“ Paketwahl oder Konfigurator ändern die Zahl nicht, solange Indoor gewählt ist;
+  ihre Zahl gilt nach dem Abwählen.
+- **Warum:** Indoor ist eine eigene Showform mit kleiner Flotte. Die Regel steht einmal in `src/content/inquiry.mjs`
+  (`INDOOR_DRONES`, `dronesRange`, `fitDrones`, `indoorSwitch`, `dronesValid`, `suggestedDrones`); `contact.ts` verdrahtet sie.
+- **Server:** Pages Function und PHP prüfen dieselbe Spanne (`dronesValid`, PHP liest `price.indoor` aus `contact-data.json`).
+  Außerhalb antworten beide mit „Drohnenanzahl ungültig.“ Ohne Zahl gilt 20 als Richtwert, und der Ab-Preis der Mails beginnt
+  bei Indoor beim Indoor-Einstieg (vorher „ab 7.900 €“ für eine Indoor-Show).
+- **Preis: offen.** Das Preismodell kennt für Indoor keinen Preis je Drohne und keine Staffel, nur den Einstieg „ab ca.
+  15.000 € netto für 20 Drohnen“ (`indoor.price`, `qualifier: from-approx`). Deshalb bleibt die Schätzung für 20 bis 50
+  Drohnen „ab 15.000 €“. Marcs Wunsch „wenn man mehr Drohnen hinzufügt, soll sich der Preis entsprechend ändern“ braucht eine
+  Zahl von FlyingStars (z. B. Aufpreis je weitere Drohne oder je 10 Drohnen); sie gehört dann als Feld in
+  `show-extras.json` `indoor` und in `inquiryEstimate`. Der Test „Indoor-Preis“ in `src/scripts/formular-r5.test.mjs` schlägt
+  an, sobald dort eine Staffel auftaucht.
+
+### Im Paket enthaltene Extras statt „inklusive“
+
+- **Entscheidung:** Was die gewählte Design-Stufe enthält, ist bei den Extras angehakt, gesperrt und in der Farbe des Pakets
+  gefüllt, wie der gewählte Paket-Chip darüber. Heute sind das ab Gemeinsam „Genehmigung Grundstück“ und
+  „Luftfahrt-Genehmigung“ (`price-model.json` `extras.*.includedFrom`) und in jeder Stufe die Feedbackschleifen
+  (`feedbackLoops`). Selbst gewählte Extras bleiben weiß. Wechselt die Stufe, wechselt die Farbe; enthält die neue Stufe das
+  Extra nicht, ist es wieder aus, außer es war selbst gewählt, dann steht es weiß gewählt da und kostet wieder.
+- **Feedbackschleifen:** Der Chip nennt die Schleifen der Stufe („2 Feedbackschleifen“, „3 …“, „4+ …“) in der Paketfarbe.
+  Jeder Klick zählt wie bisher eine Zusatzrunde dazu (bis 4, dann wieder aus, × setzt zurück); die Zusatzrunden stehen als
+  weißes „+1“ … „+4“ im Chip. Die Zeile „3 Feedbackschleifen inklusive“ unter den Stufen entfällt.
+- **Barrierefreiheit:** Gesperrte Chips tragen `aria-disabled="true"` und für Bildschirmleser „(im Paket Gemeinsam
+  enthalten)“; ein Klick, Tipp oder die Leertaste schalten nichts um. Der Feedback-Chip heißt für Bildschirmleser „3
+  Feedbackschleifen im Paket Gemeinsam, zusätzlich 1“, ohne Zusatzrunde „3 Feedbackschleifen (im Paket Gemeinsam enthalten)“.
+- **Eigene Gruppe (Nachtrag Marc):** Die enthaltenen Chips stehen oben in einer eigenen Gruppe unter der gedämpften
+  Trennzeile „Im Paket Gemeinsam enthalten“, darunter „Weitere Extras“ (EN „Included in …“ / „More extras“, NL „Inbegrepen
+  in …“ / „Meer extra's“). Die Trennzeile ist das Muster aus dem Logo-Schaufenster des Konfigurators (kurze Linie,
+  Versalien in `--faint`, lange Linie); die Grundregel steht jetzt einmal in `global.css` als
+  `:is(.cfg-sc-divider, .chips-divider)`, Abstände setzt jede Komponente selbst. Weil jede Stufe Feedbackschleifen enthält,
+  gibt es die Gruppe immer, auch bei Freie Hand (dann nur mit den Feedbackschleifen); leer ist sie nie. Die Trennzeilen sind
+  `aria-hidden`, jeder Chip nennt „im Paket … enthalten“ selbst.
+- **Umordnen statt Flugbahn:** Nur der Paketwechsel ordnet um, und die Pakete stehen über den Extras: Höhenänderungen
+  passieren unter dem Tipp-Punkt, die Seite bleibt stehen (gemessen: Scroll und Lage des Paket-Chips Δ 0 in Chromium und
+  WebKit, 390 und 1440). Chips, die die Gruppe wechseln, blenden kurz auf (`is-regrouped`, 0,45 s Deckkraft), ohne sich
+  über den Bildschirm zu bewegen. Eine FLIP-Animation über umbrechende Chipreihen mit wechselnder Gruppenhöhe hätte das
+  Auge unter den Tipp-Punkt gezogen und die Reihen sichtbar springen lassen. Bei reduzierter Bewegung und globaler Pause
+  gibt es kein Aufblenden.
+- **Kosten und Versand:** Preis, gemeinsamer Zustand und Anfrage gehen nur von der eigenen Auswahl aus. Enthaltenes kostet
+  nichts (`includedExtra`), und die Anfrage schickt nur, was jemand selbst gewählt hat; ein Paketinhalt ist keine Anforderung.
+  Die Zahl am Knopf „Extras anzeigen (n)“ zählt ebenfalls nur die eigene Auswahl. Wird das Paket gewechselt, bleiben
+  zugeklappte Extras zu, damit sich darunter nichts verschiebt.
+- **Regel im Code:** `tierIncludes` und `extraState` in `src/content/inquiry.mjs` (aus `EXTRA_IDS` und dem Preismodell
+  abgeleitet, keine Handliste), Darstellung in `contact.ts` (`renderExtras`, `renderFeedback`), Farbe als `--tier-c` am
+  Extras-Feld, Stil in `InquiryFormStyles.astro` (`.is-included`).
+
+### Prüfen
+
+- Unit: `node --test --test-concurrency=1 src/scripts/formular-r5.test.mjs src/scripts/contact-show.test.mjs scripts/price-model.test.mjs scripts/contact-php.test.mjs`
+  (Indoor-Spanne, Rückweg, Paket × Extra aus den Daten, Kosten, Texte DE/EN/NL, Pages Function und PHP gleich).
+- Browser: `tests/formular-runde-6.spec.ts` („Keine Auswahl im Formular verschiebt die Seite“, „ohne JavaScript“),
+  `tests/inquiry.spec.ts`, `tests/double-tap-zoom.spec.ts`; Sichtprüfung Paketwechsel Freie Hand → Gemeinsam → Bis ins Detail
+  und Indoor an/aus bei 390 × 844 und 1440 × 900 in Chromium und WebKit.
+
+### Extras ohne JavaScript
+
+Die Extras sind ein natives `<details data-disclosure>` mit derselben Mechanik wie die FAQ (`details-disclosure.ts`). Ohne
+JavaScript stehen sie zugeklappt im HTML, der Knopf klappt sie nativ auf, und das Formular schickt die Auswahl mit. Der Test
+„ohne JavaScript“ in `tests/formular-runde-6.spec.ts` prüft deshalb nicht mehr „sofort sichtbar“, sondern: Felder vorhanden,
+per Aufklappen erreichbar, Formular absendbar (`extras=film` im POST).

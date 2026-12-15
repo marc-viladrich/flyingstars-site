@@ -1,6 +1,6 @@
 ---
 import { percent } from "../../content/offer-core.mjs";
-import {INQUIRY_LIMITS,VARIABLE_EXTRAS,INDOOR_FROM} from '../../content/inquiry.mjs';
+import {INQUIRY_LIMITS,VARIABLE_EXTRAS,INDOOR_FROM,INDOOR_DRONES} from '../../content/inquiry.mjs';
 import Icon from '../Icon.astro';
 import InquiryFormStyles from '../InquiryFormStyles.astro';
 import {formOccasions,occasionForPath} from '../../content/occasions.mjs';
@@ -33,10 +33,10 @@ const pageOccasion = occasionForPath(Astro.url.pathname, forPath(Astro.url.pathn
 // derselben Funktion wie Konfigurator und Preisseite (price-model.mjs) und zählt die Extras mit festem Betrag dazu.
 const locale = forPath(Astro.url.pathname).locale;
 const numberTag = localeFormat(locale);
-// Hinweis über einem gewählten Extra (contact.ts, extra-tip): Extras nach Aufwand und Indoor (Marc, 14.12.2026: „ab 15.000 €
-// möglich“, Betrag aus show-extras.json); Indoor nennt ihn zusätzlich im Namen für Bildschirmleser
+// Hinweis über einem gewählten Extra (contact.ts, extra-tip): Extras nach Aufwand und Indoor (Marc, 15.12.2026: „Ab 15.000 €,
+// maximal 50 Drohnen“, Betrag und Grenze aus show-extras.json); Indoor nennt ihn zusätzlich im Namen für Bildschirmleser
 const tipFor = (id: string) => VARIABLE_EXTRAS.includes(id) ? t(`contactform.extraTip.${id}`)
-  : id === 'indoor' ? t('contactform.extraTip.indoor', { amount: money(INDOOR_FROM, locale).replace(' ', '\u00a0') }) : undefined;
+  : id === 'indoor' ? t('contactform.extraTip.indoor', { amount: money(INDOOR_FROM, locale).replace(' ', '\u00a0'), max: formatNumber(INDOOR_DRONES.max, numberTag) }) : undefined;
 // Runde 3 (13.12.2026): Design-Mitsprache als dritte Angabe zur Größe der Show, dieselben drei Stufen wie in der Preistabelle
 // (Farbe, Name, Aufpreis aus price-model.json); Start Freie Hand, ohne JavaScript wird sie mitgeschickt.
 const tiers = PRICE_MODEL.tiers.map((x) => ({ id: x.id, color: x.color.join(','), name: t(`preise.tier.${x.id}.name`), extra: x.surcharge ? `+${money(x.surcharge, locale)}` : t('preise.tier.freie-hand.badge') }));
@@ -107,7 +107,6 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
           <div aria-labelledby="tier-label" class="chips tier-chips" role="radiogroup">
             {tiers.map((x) => <label style={`--c:rgb(${x.color})`}><input name="stufe" type="radio" value={x.id} checked={x.id === 'freie-hand'} /><span>{x.name} <small>{x.extra}</small></span></label>)}
           </div>
-          <span class="hint" data-feedback-included aria-live="polite"></span>
         </div>
         {/* Extras direkt unter der Drohnenzahl, eingeklappt hinter einem Knopf; offen, wenn die Preisseite welche vorbelegt hat.
              Extras mit festem Betrag (show-extras.json, price-model.json) rechnet contact.ts in den Ab-Preis ein.
@@ -119,7 +118,9 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
           <summary class="opt-chip" data-extras-add><span aria-hidden="true">+</span> {t('contactform.addExtras')}</summary>
           <div class="extras-panel" data-disclosure-panel>
             <div class="extras-content" data-disclosure-content>
-              {/* Feedbackschleife zählt mit (Runde 3): jeder Klick +1 bis +4, dann wieder aus; × setzt zurück. contact.ts */}
+              {/* Feedbackschleife zählt mit (Runde 3): jeder Klick +1 bis +4, dann wieder aus; × setzt zurück. Runde 5 (Marc,
+                   15.12.2026): was das gewählte Paket enthält (Genehmigungen ab Gemeinsam, die Feedbackschleifen der Stufe), ist
+                   angehakt, gesperrt und in der Paketfarbe statt „… inklusive“; das zeichnet contact.ts. */}
               <div class="field extras-field" id="extras-field" data-extras-field>
                 <span class="lbl" id="extras-label">{t('contactform.extras')} <em>{t('contactform.optional')}</em></span>
                 <div aria-labelledby="extras-label" class="chips" role="group">

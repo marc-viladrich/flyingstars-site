@@ -336,14 +336,41 @@ test.describe('Schritt 1: die letzten drei Angaben gleiten auf', () => {
     });
   }
 
+  // Runde 5 (Marc, 15.12.2026: „würde ich genauso handeln wie bei den FAQs“): Die Extras sind ein natives <details> mit derselben
+  // Mechanik wie die FAQ (data-disclosure, details-disclosure.ts). Ohne JavaScript stehen sie zugeklappt im HTML, der Knopf
+  // klappt sie nativ auf, und das Formular schickt sie mit. Geprüft wird genau das, nicht „sofort sichtbar“.
   test.describe('ohne JavaScript', () => {
     test.use({ javaScriptEnabled: false });
-    test('alle Felder sichtbar', async ({ page }) => {
+    test('alle Felder vorhanden, Extras per nativem Aufklappen erreichbar, Formular absendbar', async ({ page }) => {
+      let posted = '';
+      await page.route('**/api/contact', async (route) => {
+        posted = route.request().postData() ?? '';
+        await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>ok</title><p>ok</p>' });
+      });
       await page.goto('/kontakt/');
-      await expect(page.locator('#inquiry-form')).not.toHaveClass(/has-step1-gate/);
+      const form = page.locator('#inquiry-form');
+      await expect(form).not.toHaveClass(/has-step1-gate/);
       await expect(page.locator('#f-drohnen')).toBeVisible();
-      await expect(page.locator('#inquiry-form .tier-chips')).toBeVisible();
-      await expect(page.locator('#inquiry-form [data-extras-field]')).toBeVisible();
+      await expect(form.locator('.tier-chips')).toBeVisible();
+      // dieselbe Mechanik wie die FAQ: natives details mit data-disclosure, zugeklappt, Knopf sichtbar
+      const extras = form.locator('details[data-show-extras][data-disclosure]');
+      await expect(extras).toHaveCount(1);
+      await expect(extras.locator(':scope > [data-disclosure-panel] > [data-disclosure-content] [data-extras-field]')).toHaveCount(1);
+      await expect(extras).not.toHaveAttribute('open', /.*/);
+      expect(await form.locator('[data-extras-field] [name=extras]').count()).toBeGreaterThan(0);
+      await form.locator('[data-extras-add]').click();
+      await expect(extras).toHaveAttribute('open', '');
+      await expect(form.locator('[data-extras-field]')).toBeVisible();
+      await form.locator('label:has([name=extras][value=film])').click();
+      await expect(form.locator('[name=extras][value=film]')).toBeChecked();
+      // ohne Skript sind beide Schritte offen; Pflichtfelder ausfüllen und nativ absenden
+      await form.locator('label:has(input[name=anlass])').first().click();
+      await form.locator('[name=ort]').fill('Köln');
+      await form.locator('[name=name]').fill('Marc');
+      await form.locator('[name=email]').fill('marc@example.test');
+      await form.locator('button[type=submit]').click();
+      await expect.poll(() => posted).toContain('extras=film');
+      expect(posted).toContain('ort=K%C3%B6ln');
     });
   });
 });
