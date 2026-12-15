@@ -1,5 +1,5 @@
 import { LOGO_BODY_LIMIT, logoAttachments } from '../../src/content/logo-attachments.mjs';
-import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS,FEEDBACK_MAX,INDOOR_FROM,dronesValid,suggestedDrones} from '../../src/content/inquiry.mjs';
+import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS,FEEDBACK_MAX,dronesValid,suggestedDrones} from '../../src/content/inquiry.mjs';
 import {FORM_OCCASION_IDS,occasionLabel} from '../../src/content/occasions.mjs';
 import { createTranslator } from '../../src/i18n/ui.mjs';
 import { LOCALES, localizedHref, localeFromPath } from '../../src/i18n/routing.mjs';
@@ -170,9 +170,10 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   // alten Formularen die Zahl des früheren Pakets. Dazu der Ab-Preis wie im Formular (price-model.mjs).
   const ART_PACKAGE: Record<string, string> = { '2d': 'SPARK', '3d': 'HORIZON', story: 'ODYSSEY' };
   const dronesSuggested = !extra.drohnen;
-  // Indoor ohne Zahl: die kleinste Indoor-Zahl als Richtwert; der Ab-Preis hebt wie im Formular auf den Indoor-Einstieg
+  // Indoor ohne Zahl: die kleinste Indoor-Zahl als Richtwert; der Ab-Preis rechnet wie im Formular mit der Indoor-Basis
+  // (Runde 6: Indoor-Basis + je weitere Drohne + Paket-Aufpreis, Frühbucher unabhängig von der Drohnenzahl)
   const drones = extra.drohnen || String(suggestedDrones(extras, dronesForPackage(extra.paket) ?? dronesForPackage(ART_PACKAGE[extra.art])));
-  const quote = showQuote(Number(drones), tier || 'freie-hand', extra.datum), from = extras.includes('indoor') ? Math.max(quote.amount, INDOOR_FROM) : quote.amount;
+  const quote = showQuote(Number(drones), tier || 'freie-hand', extra.datum, undefined, { indoor: extras.includes('indoor') }), from = quote.amount;
   // Saisonaufpreis und Frühbuchungsrabatt als eigene Zeilen (im Ab-Preis schon eingerechnet), leer, wenn sie nicht gelten
   const season = (locale: string) => (quote.surcharge ? `+${money(quote.surcharge, locale)}` : '');
   const early = (locale: string) => (quote.discount ? `−${percent(quote.discount, locale)}` : '');

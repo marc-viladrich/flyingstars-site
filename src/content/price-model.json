@@ -49,7 +49,8 @@
     "early": {
       "percent": 10,
       "months": 6,
-      "minDrones": 150
+      "minDrones": 150,
+      "indoorAlways": true
     }
   },
   "extras": {

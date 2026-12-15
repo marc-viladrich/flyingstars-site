@@ -57,14 +57,15 @@ test('Ab-Preis wächst mit der Drohnenzahl, ab 100, ohne Obergrenze (Großanfrag
   assert.equal(fromPrice(2500), PRICE_MODEL.base.price + (2500 - PRICE_MODEL.base.drones) * PRICE_MODEL.perDrone);
 });
 
-test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Untergrenze', () => {
+test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Basis', () => {
   assert.deepEqual(EXTRA_AMOUNTS, { film: SHOW_EXTRAS.film.price.amount, schweiz: SHOW_EXTRAS.schweiz.price.amount, feedback: PRICE_MODEL.extras.feedback, behoerden: PRICE_MODEL.extras.grundstueck.price, kontrollzone: PRICE_MODEL.extras.luftfahrt.price });
   const plain = { dated: false, season: null, surcharge: 0, early: false, discount: 0, tier: 'freie-hand', feedback: 0 };
   assert.deepEqual(inquiryEstimate(200), { ...plain, amount: fromPrice(200), list: listPrice(200), priced: [], variable: [] });
   assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { ...plain, amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, list: listPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
   assert.equal(inquiryEstimate(300, ['schweiz', 'feedback', 'behoerden', 'kontrollzone']).amount, fromPrice(300) + 1900 + PRICE_MODEL.extras.feedback + PRICE_MODEL.extras.grundstueck.price + PRICE_MODEL.extras.luftfahrt.price);
-  assert.deepEqual(inquiryEstimate(100, ['indoor']), { ...plain, amount: INDOOR_FROM, list: INDOOR_FROM, priced: ['indoor'], variable: [] });
-  assert.equal(inquiryEstimate(2500, ['indoor']).amount, fromPrice(2500));
+  // Runde 6: Indoor ist die Basis (keine Zusatzposition), für die kleinste Indoor-Zahl der Einstieg, jede weitere wie outdoor
+  assert.deepEqual(inquiryEstimate(SHOW_EXTRAS.indoor.drones.min, ['indoor']), { ...plain, amount: INDOOR_FROM, list: INDOOR_FROM, priced: [], variable: [] });
+  assert.equal(inquiryEstimate(SHOW_EXTRAS.indoor.drones.max, ['indoor']).amount, INDOOR_FROM + (SHOW_EXTRAS.indoor.drones.max - SHOW_EXTRAS.indoor.drones.min) * PRICE_MODEL.perDrone);
 });
 
 test('Extras nach Aufwand (Marc, 12.12.2026 / Runde 3): „*“ am Preis, in der Hinweiszeile genannt, keine Fußnote, Hinweis über dem Chip', () => {

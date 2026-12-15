@@ -538,7 +538,8 @@
   "early": {
    "percent": 10,
    "months": 6,
-   "minDrones": 150
+   "minDrones": 150,
+   "indoorAlways": true
   },
   "packageDrones": {
    "SPARK": 100,
@@ -548,7 +549,8 @@
   "indoor": {
    "min": 20,
    "max": 50,
-   "from": 15000
+   "price": 15000,
+   "drones": 20
   }
  },
  "largeLead": 700,

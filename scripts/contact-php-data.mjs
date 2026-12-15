@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import messages from '../src/i18n/ui.json' with { type: 'json' };
 import { LOCALES, formatNumber } from '../src/i18n/routing.mjs';
-import { INQUIRY_PACKAGES, INQUIRY_ARTS, INQUIRY_LIMITS, LARGE_LEAD_DRONES, FEEDBACK_MAX, INDOOR_DRONES, INDOOR_FROM } from '../src/content/inquiry.mjs';
+import { INQUIRY_PACKAGES, INQUIRY_ARTS, INQUIRY_LIMITS, LARGE_LEAD_DRONES, FEEDBACK_MAX, INDOOR_DRONES } from '../src/content/inquiry.mjs';
 import { FORM_OCCASION_IDS, occasionLabel } from '../src/content/occasions.mjs';
 import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../src/content/inquiry-source.mjs';
 import { contact } from '../src/content/contact.mjs';
@@ -18,7 +18,7 @@ import { LOGO_FILE_LIMIT, LOGO_BODY_LIMIT } from '../src/content/logo-attachment
 import { MAIL_ASSETS, SOURCE_LABEL, EXTRA_LABEL } from '../src/server/contact-mails.mjs';
 import { SPACE_GROTESK_500 } from '../src/server/mail-font.mjs';
 import LOGO from '../src/server/mail-logo.json' with { type: 'json' };
-import { PRICE_MODEL, PACKAGE_DRONES, DRONES_MIN, DRONES_MAX, DRONES_START } from '../src/content/price-model.mjs';
+import { PRICE_MODEL, PACKAGE_DRONES, DRONES_MIN, DRONES_MAX, DRONES_START, INDOOR_BASE } from '../src/content/price-model.mjs';
 
 export const OUTPUT = fileURLToPath(new URL('../public/api/_lib/contact-data.json', import.meta.url));
 
@@ -51,8 +51,9 @@ const price = () => ({
   base: PRICE_MODEL.base.price, baseDrones: PRICE_MODEL.base.drones, perDrone: PRICE_MODEL.perDrone,
   tiers: Object.fromEntries(PRICE_MODEL.tiers.map((tier) => [tier.id, tier.surcharge])), feedbackMax: FEEDBACK_MAX,
   min: DRONES_MIN, max: DRONES_MAX, start: DRONES_START, dates: PRICE_MODEL.dates, early: PRICE_MODEL.discounts.early, packageDrones: PACKAGE_DRONES,
-  // Indoor (Runde 5): eigene Drohnenspanne und Einstieg, wie dronesValid/suggestedDrones/INDOOR_FROM in inquiry.mjs
-  indoor: { min: INDOOR_DRONES.min, max: INDOOR_DRONES.max, from: INDOOR_FROM },
+  // Indoor: eigene Drohnenspanne (Runde 5, dronesValid/suggestedDrones in inquiry.mjs) und eigene Basis (Runde 6,
+  // INDOOR_BASE in price-model.mjs: Betrag für `drones` Drohnen, jede weitere perDrone; early.indoorAlways)
+  indoor: { min: INDOOR_DRONES.min, max: INDOOR_DRONES.max, price: INDOOR_BASE.price, drones: INDOOR_BASE.drones },
 });
 
 export function contactData() {

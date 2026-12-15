@@ -1,5 +1,6 @@
 // Preismodell 2027 für Konfigurator, Angebotsformular, Preisangaben und Mails.
 import data from './price-model.json' with {type:'json'};
+import SHOW_EXTRAS from './show-extras.json' with {type:'json'};
 
 /** @typedef {'freie-hand'|'gemeinsam'|'detail'} TierId */
 /** Das JSON mit der Stufen-ID als Vereinigungstyp (geprüft vom Schema src/schemas/price-model.mjs).
@@ -23,8 +24,20 @@ export const clampDrones = (n) => Math.min(DRONES_MAX, floorDrones(n));
 /** Einstellbare Drohnenzahl (Regler): im Bereich und auf Schritt. @param {number} n */
 export const snapDrones = (n) => Math.min(DRONES_MAX, Math.max(DRONES_MIN, Math.round(clampDrones(n) / DRONES_STEP) * DRONES_STEP));
 
-/** Listenpreis netto zzgl. Anfahrt, vor Rabatten (gilt linear ohne Obergrenze ab DRONES_MIN). @param {number} drones @param {TierId} [tier] */
-export function listPrice(drones, tier = 'freie-hand') {
+/** Indoor-Basis (Marc, 15.12.2026): ersetzt bei Indoor die Outdoor-Basis, Betrag für die kleinste Indoor-Zahl. Eine Quelle:
+ * show-extras.json `indoor.price.amount` und `indoor.drones.min`, aus denen auch FAQ, Indoor-Seite, Preisseite und Editor
+ * lesen; eine zweite Kopie hier könnte auseinanderlaufen (Inhalte gehen ohne CI online). */
+export const INDOOR_BASE = { price: SHOW_EXTRAS.indoor.price.amount, drones: SHOW_EXTRAS.indoor.drones.min };
+/** @typedef {{indoor?: boolean}} ShowForm Indoor-Show (Extra „indoor“): andere Basis, Frühbucher ohne Drohnen-Grenze */
+
+/** Listenpreis netto zzgl. Anfahrt, vor Rabatten (gilt linear ohne Obergrenze ab DRONES_MIN). Indoor: Indoor-Basis für
+ * INDOOR_BASE.drones, jede weitere Drohne kostet perDrone wie outdoor, der Design-Aufpreis kommt dazu.
+ * @param {number} drones @param {TierId} [tier] @param {ShowForm} [form] */
+export function listPrice(drones, tier = 'freie-hand', { indoor = false } = {}) {
+  if (indoor) {
+    const n = Math.max(INDOOR_BASE.drones, Math.round(Number(drones) || INDOOR_BASE.drones));
+    return INDOOR_BASE.price + (n - INDOOR_BASE.drones) * data.perDrone + tierSurcharge(tier);
+  }
   const n = floorDrones(drones);
   return data.base.price + (n - data.base.drones) * data.perDrone + tierSurcharge(tier);
 }
@@ -65,16 +78,24 @@ export function dateTerms(iso, today = bookingDay()) {
   return {dated:true, season, surcharge, early:show.getTime() >= cutoff};
 }
 
-/** Frühbuchungsrabatt erst ab discounts.early.minDrones Drohnen (FlyingStars, 14.12.2026). @param {number} drones */
-export const earlyEligible = (drones) => floorDrones(drones) >= data.discounts.early.minDrones;
+/** Frühbuchungsrabatt erst ab discounts.early.minDrones Drohnen (FlyingStars, 14.12.2026); bei Indoor-Shows unabhängig von
+ * der Drohnenzahl, solange discounts.early.indoorAlways gilt (Marc, 15.12.2026: Anreiz für mehr Indoor-Shows).
+ * @param {number} drones @param {ShowForm} [form] */
+export const earlyEligible = (drones, { indoor = false } = {}) =>
+  (indoor && data.discounts.early.indoorAlways) || floorDrones(drones) >= data.discounts.early.minDrones;
+/** Drohnenzahl, an der Kalender und Legende die Frühbucher-Grenze messen (date-calendar.ts kennt nur eine Zahl): bei Indoor
+ * mit indoorAlways mindestens minDrones, sonst die Zahl selbst. Nur dafür, nie als Preis- oder Anzeigezahl.
+ * @param {number} drones @param {ShowForm} [form] */
+export const earlyBasis = (drones, { indoor = false } = {}) =>
+  indoor && data.discounts.early.indoorAlways ? Math.max(drones, data.discounts.early.minDrones) : drones;
 
-/** Showpreis für einen Termin: Basis + Drohnen + Design + Saisonaufpreis, darauf der Frühbuchungsrabatt (ab minDrones).
- * Ohne Datum gilt der volle Basispreis ohne Aufpreis (= fromPrice).
- * @param {number} drones @param {TierId} [tier] @param {string|null} [date] @param {Date} [today] */
-export function showQuote(drones, tier = 'freie-hand', date = null, today = bookingDay()) {
+/** Showpreis für einen Termin: Basis + Drohnen + Design + Saisonaufpreis, darauf der Frühbuchungsrabatt (ab minDrones, bei
+ * Indoor immer). Ohne Datum gilt der volle Basispreis ohne Aufpreis (= fromPrice).
+ * @param {number} drones @param {TierId} [tier] @param {string|null} [date] @param {Date} [today] @param {ShowForm} [form] */
+export function showQuote(drones, tier = 'freie-hand', date = null, today = bookingDay(), form = {}) {
   const terms = dateTerms(date,today);
-  const list = listPrice(drones,tier) + terms.surcharge;
-  const discount = terms.early && earlyEligible(drones) ? data.discounts.early.percent : 0;
+  const list = listPrice(drones,tier,form) + terms.surcharge;
+  const discount = terms.early && earlyEligible(drones,form) ? data.discounts.early.percent : 0;
   return {...terms, discount, list, amount: list*(100-discount)/100};
 }
 

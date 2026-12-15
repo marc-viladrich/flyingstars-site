@@ -781,7 +781,7 @@
         "icon": "building-2",
         "title": "Indoor-Drohnenshows",
         "text": "20 bis 50 Drohnen, 5 bis 8 Minuten, ab 3 m Deckenhöhe. Jede Indoor-Show kalkulieren wir einzeln.",
-        "price": "ab ca. 15.000 € netto für 20 Drohnen",
+        "price": "ab 15.000 € netto für 20 Drohnen",
         "link": {
           "label": "Mehr zu Indoor-Shows",
           "href": "/drohnenshow-indoor/"
@@ -1571,7 +1571,7 @@
         "icon": "building-2",
         "title": "Indoor drone shows",
         "text": "20 to 50 drones, 5 to 8 minutes, ceiling height from 3 m. We price each indoor show individually.",
-        "price": "from approx. €15,000 excluding VAT for 20 drones",
+        "price": "from €15,000 excluding VAT for 20 drones",
         "link": {
           "label": "More about indoor shows",
           "href": "/drohnenshow-indoor/"
@@ -2361,7 +2361,7 @@
         "icon": "building-2",
         "title": "Indoor-droneshows",
         "text": "20 tot 50 drones, 5 tot 8 minuten, vanaf 3 m plafondhoogte. Elke indoor-show berekenen we apart.",
-        "price": "vanaf ca. € 15.000 exclusief btw voor 20 drones",
+        "price": "vanaf € 15.000 exclusief btw voor 20 drones",
         "link": {
           "label": "Meer over indoor-shows",
           "href": "/drohnenshow-indoor/"

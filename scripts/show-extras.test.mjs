@@ -29,7 +29,9 @@ test('Film, Schweiz und Indoor besitzen wirksame numerische Preise; Formatierung
  // Bezeichnung seit 5184019e (03.12.2026): „Foto- & Videomaterial der Show“
  assert.ok(details.PACKAGE_FEATURES.HORIZON.groups.some(g=>g.items.includes('Foto- & Videomaterial der Show')));
  assert.ok(!details.PACKAGE_FEATURES.ODYSSEY.groups.some(g=>g.items.includes('Foto- & Videomaterial der Show')));
- assert.deepEqual(priceParts(SHOW_EXTRAS.indoor.price,'en'),{prefix:'from approx.',amount:'€15,000'});
+ // Runde 6: Indoor ist eine feste Basis für 20 Drohnen (wie 7.900 € für 100), daher „ab“ statt „ab ca.“
+ assert.deepEqual(priceParts(SHOW_EXTRAS.indoor.price,'en'),{prefix:'from',amount:'€15,000'});
+ assert.deepEqual(priceParts({...SHOW_EXTRAS.indoor.price,qualifier:'from-approx'},'en'),{prefix:'from approx.',amount:'€15,000'});
  assert.equal(offerText('{{offer.film.priceSuffix}}','en'),'900 €');
  const source=readFileSync(new URL('../src/components/landing/LandingPrice.astro',import.meta.url),'utf8');
  assert.doesNotMatch(source,/shown\.match|(?:ab\|bis\|from)/);

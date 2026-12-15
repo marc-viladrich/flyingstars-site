@@ -21,7 +21,7 @@ export const priceModelSchema=z.object({
  dates:z.object({weekday:amount.describe('April bis Oktober, Montag bis Donnerstag'),peak:amount.describe('April bis Oktober, Freitag bis Sonntag und Silvester')}).strict().describe('Saisonaufpreise netto (November bis März ohne Aufpreis)'),
  tiers:z.array(tier).length(TIER_IDS.length).describe('Design-Stufen').meta({'x-afe':{array:{key:['id'],itemLabel:['id']}}}),
  discounts:z.object({
-  early:z.object({percent:percent.describe('Rabatt in Prozent'),months:count.describe('Monate Vorlauf'),minDrones:count.describe('Gilt ab dieser Drohnenzahl')}).strict().describe('Frühbucher'),
+  early:z.object({percent:percent.describe('Rabatt in Prozent'),months:count.describe('Monate Vorlauf'),minDrones:count.describe('Gilt ab dieser Drohnenzahl'),indoorAlways:fieldPolicy(z.boolean(), 'shared').describe('Bei Indoor-Shows unabhängig von der Drohnenzahl')}).strict().describe('Frühbucher'),
  }).strict().describe('Frühbuchungsrabatt'),
  extras:z.object({feedback:amount.describe('Weitere Feedbackschleife netto'),grundstueck:included.describe('Genehmigung fürs Grundstück'),luftfahrt:included.describe('Komplexe Luftfahrt-Genehmigung')}).strict().describe('Extras des Preismodells'),
 }).strict().superRefine((model,ctx)=>{

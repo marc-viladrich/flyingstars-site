@@ -4,6 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SmtpRejection } from '../server/smtp.mjs';
 import { contactPost, onRequestGet } from '../../functions/api/contact.ts';
+import { fromPrice } from '../content/price-model.mjs';
+import { money } from '../lib/price-core.mjs';
+const shown = (n) => money(n, 'de').replace(/\./g, '\\.');
 
 const env = { SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'test-user', SMTP_PASS: 'test-pass', CONTACT_FROM: 'form@example.test', CONTACT_TO: 'inbox@example.test', SITE_NAME: 'FlyingStars' };
 const fields = { name: 'Testperson', email: 'test@example.test', anlass: 'unternehmen', ort: 'Essen', 'datum-offen': 'ja', message: 'Nur eine Testnachricht.' };
@@ -242,9 +245,9 @@ test('Herkunftsantwort mit signierten Anfragedaten: vollständige Team-Mail im V
   const { followUp } = await first.json();
   assert.ok(followUp && followUp.data && followUp.at && followUp.sig, 'Antwort enthält signierte Daten');
   // Preismodell 2027: leere Drohnenzahl = Platzhalter 200 als Richtwert, dazu der Ab-Preis; ein leeres Budget bleibt leer
-  assert.match(calls[0].text, /^Show: 200 Drohnen \(Richtwert\) · ab 13\.400 €$/m, 'leere Drohnenzahl als Vorschlag mit Ab-Preis');
+  assert.match(calls[0].text, new RegExp(`^Show: 200 Drohnen \\(Richtwert\\) · ab ${shown(fromPrice(200))}$`, 'm'), 'leere Drohnenzahl als Vorschlag mit Ab-Preis (Preismodell)');
   assert.doesNotMatch(calls[0].text, /^Budget:/m, 'kein erfundenes Budget');
-  assert.match(calls[1].text, /200 Drohnen \(Richtwert\) · ab 13\.400 € netto zzgl\. Anfahrt/, 'Drohnenzahl und Ab-Preis auch in der Bestätigung');
+  assert.match(calls[1].text, new RegExp(`200 Drohnen \\(Richtwert\\) · ab ${shown(fromPrice(200))} netto zzgl\\. Anfahrt`), 'Drohnenzahl und Ab-Preis auch in der Bestätigung');
   const answer = (values) => new Request('https://site.example.test/api/contact', { method: 'POST', body: new URLSearchParams({ kind: 'quelle', locale: 'de', quelle: 'andere', 'quelle-text': 'Messe Essen', ref: 'a1b2c3d4e5f6', ...values }), headers: { accept: 'application/json' } });
   const fields = { anfrage: followUp.data, 'anfrage-zeit': followUp.at, 'anfrage-sig': followUp.sig };
   await post(answer(fields), signed, send);

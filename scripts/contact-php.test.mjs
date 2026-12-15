@@ -227,7 +227,28 @@ test('Indoor: Drohnenspanne, Richtwert und Ab-Preis in Pages Function und PHP gl
   assert.equal((await same(t, { fields: { ...inquiry, drohnen: '200', extras: ['film'], ref: '' }, headers: DE_FORM })).status, 200, 'ohne Indoor gilt die normale Spanne');
   const ts = await same(t, { fields: { ...inquiry, drohnen: '', extras: ['indoor'], ref: '' }, headers: DE_FORM });
   assert.match(ts.mails[0].mail.text, /20 Drohnen \(Richtwert\)/);
-  assert.match(ts.mails[0].mail.text, /ab 15\.000 €/);
+  // Runde 6: Indoor-Basis mit Saison und Frühbucher des Anfragetermins (wie das Formular)
+  const quote = showQuote(20, 'freie-hand', inquiry.datum, new Date(2026, 11, 8), { indoor: true });
+  assert.ok(quote.discount, 'Frühbucher auch unter 150 Drohnen');
+  assert.ok(ts.mails[0].mail.text.includes(`ab ${jsMoney(quote.amount, 'de')}`), jsMoney(quote.amount, 'de'));
+});
+
+// Runde 6 (Marc, 15.12.2026): Indoor rechnet mit der Indoor-Basis (20 Drohnen) + je weitere Drohne + Paket-Aufpreis, und der
+// Frühbucher gilt bei Indoor unabhängig von der Drohnenzahl (discounts.early.indoorAlways)
+test('Indoor-Preis und Frühbucher: PHP show_quote rechnet wie showQuote mit {indoor}, Mails nennen denselben Ab-Preis', { skip }, async (t) => {
+  const days = ['', '2027-01-12', '2027-05-08', '2027-06-13', '2027-07-03', '2027-12-31'];
+  for (const tier of TIER_IDS) for (const drones of [20, 30, 49, 50]) {
+    const php = JSON.parse(run({ op: 'map', fn: 'show_quote', args: days.map((day) => [drones, tier, day, '2026-12-13', true]) }));
+    const js = days.map((day) => showQuote(drones, tier, day || null, new Date(2026, 11, 13), { indoor: true }));
+    assert.deepEqual(php, js.map(({ surcharge, discount, amount }) => ({ surcharge, discount, amount })), `${tier} ${drones}`);
+    assert.ok(js.some((q) => q.discount), 'Frühbucher-Termin dabei');
+  }
+  for (const change of [{ drohnen: '30', stufe: 'gemeinsam' }, { drohnen: '20', datum: '2027-07-03' }, { drohnen: '45', datum: '2027-05-08', stufe: 'detail', locale: 'en' }]) {
+    const ts = await same(t, { fields: { ...inquiry, ...change, extras: ['indoor'], ref: '' }, headers: DE_FORM });
+    assert.equal(ts.status, 200);
+  }
+  const ts = await same(t, { fields: { ...inquiry, drohnen: '30', stufe: 'gemeinsam', extras: ['indoor'], ref: '' }, headers: DE_FORM });
+  assert.ok(ts.mails[0].mail.text.includes(`ab ${jsMoney(showQuote(30, 'gemeinsam', inquiry.datum, new Date(2026, 11, 8), { indoor: true }).amount, 'de')}`));
 });
 
 test('Anfragerahmen: Herkunft, Inhaltstyp, Größe, doppelte Felder, fremde Dateien, GET', { skip }, async (t) => {

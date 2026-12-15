@@ -24,7 +24,7 @@
     "price": {
       "amount": 15000,
       "currency": "EUR",
-      "qualifier": "from-approx",
+      "qualifier": "from",
       "net": true,
       "travel": "unspecified"
     },

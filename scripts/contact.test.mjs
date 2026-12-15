@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SmtpRejection } from '../src/server/smtp.mjs';
 import { contactPost, onRequestPost } from '../functions/api/contact.ts';
+import { fromPrice } from '../src/content/price-model.mjs';
+import { money } from '../src/lib/price-core.mjs';
+const shown = (n) => money(n, 'de').replace(/\./g, '\\.');
 function request(fields) {
   const data = new FormData();
   for (const [key,value] of Object.entries(fields)) data.set(key,value);
@@ -23,7 +26,7 @@ test('Every show detail reaches the transactional mail without changing the visi
  for (const value of [details.name, details.email, details.ort, details.drohnen, details.budget, details.telefon, 'Unser Produktlaunch']) assert.ok(mail.text.includes(value),`${value} fehlt in der Mail`);
  assert.match(mail.text, /^Anlass: Unternehmen$/m);
  assert.match(mail.text, /^Datum: Dienstag, 1\. Dezember 2026$/m);
- assert.match(mail.text, /^Show: 250 Drohnen · ab 16\.750 €$/m); // Preismodell 2027: Drohnenzahl und Ab-Preis
+ assert.match(mail.text, new RegExp(`^Show: 250 Drohnen · ab ${shown(fromPrice(250))}$`, 'm')); // Ab-Preis aus dem Preismodell, nicht hart kodiert
  assert.match(mail.text, /^Budget: 19\.900 €$/m);
 });
 test('Unsupported occasions and injected extra headers are rejected at the endpoint',async()=>{

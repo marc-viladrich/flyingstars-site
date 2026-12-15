@@ -205,14 +205,14 @@ function handle(Request $request, Env $env): Response
     // Ein leeres Drohnenfeld zeigt das Formular mit dem Platzhalter 200; die Mails nennen denselben Wert als Richtwert, bei
     // alten Formularen die Zahl des früheren Pakets. Dazu der Ab-Preis wie im Formular (from_price, price-model.mjs).
     $dronesSuggested = $extra['drohnen'] === '';
-    // Indoor ohne Zahl: die kleinste Indoor-Zahl als Richtwert (suggestedDrones); der Ab-Preis hebt auf den Indoor-Einstieg
+    // Indoor ohne Zahl: die kleinste Indoor-Zahl als Richtwert (suggestedDrones); der Ab-Preis rechnet mit der Indoor-Basis
     $drones = $extra['drohnen'] !== '' ? $extra['drohnen'] : (string) ($indoor ? $d['price']['indoor']['min'] : package_drones($extra['paket'] !== '' ? $extra['paket'] : (ART_PACKAGE[$extra['art']] ?? '')));
     $siteOrigin = $request->origin();
     $host = substr($siteOrigin, strpos($siteOrigin, '://') + 3);
     $now = ($env->now)();
     $receivedAt = date_from_ms($now);
-    $quote = show_quote((int) $drones, $tier, $extra['datum'], $receivedAt->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('Y-m-d'));
-    $from = $indoor ? max($quote['amount'], $d['price']['indoor']['from']) : $quote['amount'];
+    $quote = show_quote((int) $drones, $tier, $extra['datum'], $receivedAt->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('Y-m-d'), $indoor);
+    $from = $quote['amount'];
     // Saisonaufpreis und Frühbuchungsrabatt als eigene Zeilen (im Ab-Preis schon eingerechnet), leer, wenn sie nicht gelten
     $season = fn (string $locale) => $quote['surcharge'] ? '+' . money($quote['surcharge'], $locale) : '';
     $early = fn (string $locale) => $quote['discount'] ? '−' . percent_text($quote['discount'], $locale) : '';

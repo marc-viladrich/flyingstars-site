@@ -53,10 +53,12 @@ test('Indoor an und ab: Startwert = Minimum, Rückweg stellt den vorigen Wert wi
   assert.equal(indoorSwitch(false, '50', on.saved).value, '650');
 });
 
-test('Indoor-Preis: kein Preis je Drohne in den Daten, die Schätzung bleibt „ab“ Indoor-Einstieg für 20–50 Drohnen', () => {
-  assert.equal(SHOW_EXTRAS.indoor.price.qualifier, 'from-approx');
-  assert.equal(Object.keys(SHOW_EXTRAS.indoor).some((k) => /perDrone|step|add/.test(k)), false, 'Erscheint hier eine Indoor-Staffel, muss das Formular sie verwenden');
-  for (let n = INDOOR_DRONES.min; n <= INDOOR_DRONES.max; n += 10) assert.equal(inquiryEstimate(n, ['indoor']).amount, INDOOR_FROM, `${n}`);
+// Runde 6 (Marc, 15.12.2026): die Indoor-Basis gilt für die kleinste Indoor-Zahl, jede weitere Drohne kostet perDrone wie
+// outdoor (vorher stand die Schätzung für 20–50 Drohnen auf dem Einstieg). Paket × Drohnen × Frühbucher: formular-r6-preis.test.mjs
+test('Indoor-Preis: Einstieg für die kleinste Indoor-Zahl, jede weitere Drohne wie outdoor (perDrone aus dem Preismodell)', () => {
+  assert.equal(SHOW_EXTRAS.indoor.price.qualifier, 'from');
+  assert.equal(Object.keys(SHOW_EXTRAS.indoor).some((k) => /perDrone|step|add/.test(k)), false, 'Indoor nutzt perDrone des Preismodells, keine eigene Staffel');
+  for (let n = INDOOR_DRONES.min; n <= INDOOR_DRONES.max; n += 10) assert.equal(inquiryEstimate(n, ['indoor']).amount, INDOOR_FROM + (n - INDOOR_DRONES.min) * PRICE_MODEL.perDrone, `${n}`);
 });
 
 test('Enthaltene Extras je Paket × Extra (aus price-model.json), Darstellung und Kosten', () => {

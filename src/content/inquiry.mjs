@@ -28,11 +28,12 @@ export const EXTRA_AMOUNTS={film:SHOW_EXTRAS.film.price.amount,schweiz:SHOW_EXTR
 export const VARIABLE_EXTRAS=['express','international'];
 /** Zusätzliche Feedbackschleifen im Formular: 0 bis FEEDBACK_MAX, je PRICE_MODEL.extras.feedback (Runde 3, 13.12.2026). */
 export const FEEDBACK_MAX=4;
-/** Indoor ist eine eigene Showform „ab ca.“ (show-extras.json): ihr Betrag ist die Untergrenze der Schätzung. */
+/** Indoor-Einstieg (Betrag für die kleinste Indoor-Zahl ohne Paket-Aufpreis): Hinweis am Chip „Ab 15.000 €“. Die Rechnung
+ * selbst steht in price-model.mjs (INDOOR_BASE, listPrice mit {indoor}). */
 export const INDOOR_FROM=SHOW_EXTRAS.indoor.price.amount;
 /** Indoor ist eine eigene Showform mit eigener Drohnenzahl (Runde 5, Marc 15.12.2026: „Indoor begrenzt die Drohnenzahl“; die
  * Indoor-Seite sagt 20–50, show-extras.json `indoor.drones`). Formular, Pages Function und PHP prüfen mit denselben Grenzen.
- * Einen Preis je Drohne für Indoor kennen die Daten nicht: die Schätzung bleibt „ab“ INDOOR_FROM (offen bei FlyingStars). */
+ * Preis (Runde 6, Marc 15.12.2026): Indoor-Basis statt Outdoor-Basis, jede weitere Drohne wie outdoor (price-model.mjs). */
 export const INDOOR_DRONES={min:SHOW_EXTRAS.indoor.drones.min,max:SHOW_EXTRAS.indoor.drones.max};
 /** Erlaubte Drohnenzahl je Auswahl: mit Indoor dessen Spanne, sonst ab dronesMin ohne fachliche Obergrenze.
  * @param {readonly string[]} [extras] @returns {{min:number,max:number,indoor:boolean}} */
@@ -89,16 +90,31 @@ export function includedExtra(extra,tier) {
  const rule = extra==='behoerden' ? PRICE_MODEL.extras.grundstueck : extra==='kontrollzone' ? PRICE_MODEL.extras.luftfahrt : null;
  return !!rule && TIER_IDS.indexOf(tierOrDefault(tier)) >= TIER_IDS.indexOf(tierOrDefault(rule.includedFrom));
 }
-/** Nur der Showpreis einschließlich Design ist rabattfähig. Extras bleiben separat.
+/** Nur der Showpreis einschließlich Design ist rabattfähig. Extras bleiben separat. Indoor ist keine Zusatzposition, sondern
+ * eine andere Basis (Runde 6, Marc 15.12.2026: Indoor-Basis + je weitere Drohne + Paket-Aufpreis, Frühbucher immer).
  * @param {number} drones @param {string[]} [extras] @param {{tier?:string,date?:string|null,today?:Date,feedbackCount?:number}} [options] */
 export function inquiryEstimate(drones,extras=[],{tier,date,today,feedbackCount}={}){
- const id=tierOrDefault(tier), quote=showQuote(drones,id,date,today);
+ const id=tierOrDefault(tier), quote=showQuote(drones,id,date,today,{indoor:extras.includes('indoor')});
  const feedback=feedbackCount===undefined?(extras.includes('feedback')?1:0):feedbackCountOf(feedbackCount);
- const priced=extras.filter(x=>x!=='feedback'&&!includedExtra(x,id)&&(Object.hasOwn(EXTRA_AMOUNTS,x)||x==='indoor'));
+ const priced=extras.filter(x=>x!=='feedback'&&!includedExtra(x,id)&&Object.hasOwn(EXTRA_AMOUNTS,x));
  if(feedback)priced.push('feedback');
  const add=priced.reduce((total,x)=>total+(x==='feedback'?feedback*EXTRA_AMOUNTS.feedback:EXTRA_AMOUNTS[x]??0),0);
- const floor=sum=>priced.includes('indoor')?Math.max(sum,INDOOR_FROM):sum;
- return {...quote,amount:floor(quote.amount+add),list:floor(quote.list+add),tier:id,feedback,priced,variable:extras.filter(x=>VARIABLE_EXTRAS.includes(x))};
+ return {...quote,amount:quote.amount+add,list:quote.list+add,tier:id,feedback,priced,variable:extras.filter(x=>VARIABLE_EXTRAS.includes(x))};
+}
+/** Anlass → Extra (Runde 6, Marc 15.12.2026): der Anlass „Indoor“ wählt das Extra Indoor. Nur in diese Richtung; ein Extra
+ * ändert nie den Anlass. Schlüssel = Anlass-ID (occasions.json), Wert = Extra-ID (EXTRA_IDS). */
+export const OCCASION_EXTRAS=/** @type {Record<string,string>} */({indoor:'indoor'});
+/** Extras nach einem Anlass (reine Regel, contact.ts): Der Anlass setzt sein Extra (gemerkt in `auto`) und sperrt es, solange
+ * er gewählt ist. Wechselt der Anlass weg, geht nur ein vom Anlass gesetztes Extra wieder; ein selbst gewähltes bleibt.
+ * Ohne Anlass (noch keiner gewählt, andere Seite) ändert sich nichts. `auto` bleibt eine Teilmenge der Extras.
+ * @param {string|null|undefined} occasion @param {readonly string[]} own selbst und automatisch gewählte Extras
+ * @param {readonly string[]} auto davon vom Anlass gesetzt @returns {{extras:string[],auto:string[],locked:string[]}} */
+export function occasionExtras(occasion,own,auto){
+ const tied=occasion?OCCASION_EXTRAS[occasion]:undefined;
+ let extras=[...own],next=auto.filter(x=>own.includes(x));
+ if(occasion)for(const x of Object.values(OCCASION_EXTRAS))if(x!==tied&&next.includes(x)){extras=extras.filter(y=>y!==x);next=next.filter(y=>y!==x);}
+ if(tied&&!extras.includes(tied)){extras.push(tied);next.push(tied);}
+ return {extras,auto:next,locked:tied?[tied]:[]};
 }
 /** URL input is untrusted. Only actual form identities and bounded plain text reach the DOM. */
 export function parseInquiry(input){
