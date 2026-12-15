@@ -112,6 +112,17 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://example.invalid' }}
           MEDIA_HOST: ${{ vars.MEDIA_HOST || 'media.example.invalid' }}
           PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
+      - name: Consent über Google Tag Manager mit abgefangenem Test-Container
+        run: |
+          npm run build
+          npx playwright test tests/consent.spec.ts tests/network-allowlist.spec.ts --workers=1
+        env:
+          CI: 'true'
+          CONSENT_TEST_ENABLED: '1'
+          PUBLIC_GTM_ID: GTM-TEST123
+          SITE_URL: ${{ vars.SITE_URL || 'https://example.invalid' }}
+          MEDIA_HOST: ${{ vars.MEDIA_HOST || 'media.example.invalid' }}
+          PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

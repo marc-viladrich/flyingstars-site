@@ -2,9 +2,64 @@
 
 Stand 02.11.2026, Branch `codex/consent-library`, Basis `46cf22d`. Diese Dokumentation beschreibt die Library-Integration. Die [ursprüngliche Recherche und Abnahme des nativen Prototyps](analytics-consent-native-research.md) bleibt als historische Quelle erhalten. Deren Entscheidung für einen Eigenbau und Aussagen über unkonfigurierte IDs bzw. einen unverbundenen Adapter sind überholt.
 
+## Google Tag Manager
+
+Stand 15.12.2026, Branch `hetzner/gtm`. Ist die Build-Variable `PUBLIC_GTM_ID` (Format `GTM-[A-Z0-9]+`) gesetzt, lädt die Seite nach Zustimmung einen GTM-Container. GA4 und Google Ads werden dann **nur im Container** gepflegt; die direkte gtag-Konfiguration aus den Abschnitten weiter unten entfällt vollständig, auch wenn `PUBLIC_GA_ID`/`PUBLIC_GOOGLE_ADS_*` zusätzlich gesetzt sind (keine Doppelzählung). Ohne `PUBLIC_GTM_ID` gilt unverändert der direkte Weg (Rückfall), ohne jede ID gibt es weder Banner noch Consent-Code noch Google-Anfragen. Welcher Container eingebunden wird, ist offen (wahrscheinlich der neue, leere `GTM-TV9QHSHF` der Agentur vom 25.11., nicht der Container der alten Seite `GTM-WSBZ28WM`); der Code ist ID-agnostisch, die ID steht nur in der Build-Umgebung.
+
+### Wie die Seite GTM lädt
+
+Consent Mode v2 **Basic**, wie beim direkten Weg: Vor einer Entscheidung und nach Ablehnung existiert nicht einmal ein `dataLayer`, und es gibt keine Google-Anfrage (auch kein `gtm.js`). Beide Kategorien „Besucherstatistik“ (analytics) und „Werbeerfolg messen“ (marketing) werden angeboten; am Schalter steht „Google Analytics, Google Tag Manager“ bzw. „Google Ads, Google Tag Manager“. Nach Zustimmung zu mindestens einer Kategorie schreibt die Seite in dieser Reihenfolge (`gtmBootstrap` in `src/lib/consent.mjs`):
+
+1. `gtag('consent', 'default', …)` mit allen vier Signalen `denied`
+2. `gtag('consent', 'update', …)` gemäß Auswahl (Tabelle unten, `ad_personalization` immer `denied`)
+3. `gtag('set', 'ads_data_redaction', true)`, nur wenn Marketing abgelehnt ist
+4. `{ fs_site: 'astro-2026', fs_lang, fs_page_location }`
+5. `{ 'gtm.start': <ms>, event: 'gtm.js' }`, danach `https://www.googletagmanager.com/gtm.js?id=<PUBLIC_GTM_ID>` (kein noscript-iframe)
+
+Widerruf oder Einschränkung laden die Seite ohne Tags neu (wie unten beschrieben). Eine Erweiterung in einem bereits getaggten Dokument lädt ebenfalls neu; das neue Dokument lädt GTM mit den neuen Signalen. `CONSENT_VERSION` ist 3, und die Container-ID ist Teil der Revision: Wechsel auf GTM oder auf einen anderen Container fragt neu.
+
+### dataLayer-Vertrag
+
+| Variable | Wert | Wann |
+| --- | --- | --- |
+| `fs_site` | `astro-2026` | erster Push vor `gtm.js` |
+| `fs_lang` | `de`, `en` oder `nl` | erster Push und Lead-Ereignis |
+| `fs_page_location` | Origin + Pfad, ohne Query und Fragment | erster Push und Lead-Ereignis |
+| `fs_lead_id` | UUID v4 der bestätigten Anfrage | nur Lead-Ereignis |
+
+Ereignis `fs_lead_confirmed`: `dataLayer.push({ event: 'fs_lead_confirmed', fs_lead_id, fs_lang, fs_page_location })`. Bedingungen wie beim direkten Weg: Das Formular-Backend hat den Versand bestätigt und eine gültige UUID geliefert (`public/api/_lib/endpoint.php` erzeugt sie nur für Anfragen nach erfolgreichem SMTP-Versand, Honeypot und Fehler liefern keine), es besteht eine aktuelle gültige Zustimmung zu mindestens einer Kategorie, je UUID höchstens einmal pro Dokument, kein Nachmelden nach späterer Zustimmung. Das Ereignis ist neutral: Welche Tags feuern, entscheiden die Consent-Einstellungen im Container. Es enthält keine Formularwerte, keine E-Mail-Adresse und keinen Hash.
+
+### Container-Anleitung (neuer, leerer Container)
+
+Für die Ads-Betreuerin. Alle IDs sind Tag-Kennungen, keine Konto-IDs.
+
+**Variablen** (Variablen → Benutzerdefiniert → Datenschichtvariable, Version 2): `DLV fs_page_location` (Name `fs_page_location`), `DLV fs_lead_id` (`fs_lead_id`), `DLV fs_lang` (`fs_lang`), `DLV fs_site` (`fs_site`).
+
+**Trigger:** `CE fs_lead_confirmed` (Benutzerdefiniertes Ereignis, Ereignisname `fs_lead_confirmed`, alle benutzerdefinierten Ereignisse). Für den Google-Tag den eingebauten Trigger „Initialization – All Pages“.
+
+**Tags:**
+
+1. **Google-Tag GA4** `G-58DM798QN8`, Trigger „Initialization – All Pages“. Konfigurationsparameter `page_location` = `{{DLV fs_page_location}}`. Google Signals und Anzeigenpersonalisierung nicht aktivieren.
+2. **GA4-Ereignis `generate_lead`**, Mess-ID `G-58DM798QN8`, Trigger `CE fs_lead_confirmed`. Ereignisparameter `transaction_id` = `{{DLV fs_lead_id}}` und `lead_id` = `{{DLV fs_lead_id}}`, `page_location` = `{{DLV fs_page_location}}`.
+3. **Google Ads Conversion-Tracking** „Anfrage gesendet“, Conversion-ID `AW-10895586292`, Conversion-Label `sbEZCK3tv-kaEPTntcso`, Trigger `CE fs_lead_confirmed`, Transaktions-ID = `{{DLV fs_lead_id}}`. Kein Conversion-Wert aus der Seite.
+4. **Conversion-Linker**, Trigger „Initialization – All Pages“.
+5. **Consent-Prüfung je Tag** (Tag → Erweiterte Einstellungen → Einwilligungseinstellungen): GA4-Tags „Zusätzliche Einwilligung erforderlich“ `analytics_storage`; Ads-Conversion und Conversion-Linker `ad_storage`. Damit feuert bei nur einer erteilten Kategorie nur der passende Tag, obwohl GTM und `fs_lead_confirmed` in beiden Fällen kommen. Die integrierte Consent-Prüfung der Google-Tags bleibt zusätzlich aktiv.
+6. **Erweiterte Conversions:** In Google Ads sind erweiterte Conversions „Managed through Google Tag“ mit automatischer E-Mail-Erkennung aktiv. Die Seite sendet bewusst keine `user_data`. Im Google-Tag und im Ads-Tag soll die Erfassung von Nutzerdaten (automatische Erkennung, „Vom Nutzer bereitgestellte Daten“) ausgeschaltet bleiben, sonst würde der Tag E-Mail-Adressen aus dem Formular selbst lesen und gehasht übertragen. Das wäre eine neue Verarbeitung, die weder Banner noch Datenschutzerklärung abdecken.
+7. **Test:** Vorschau mit Tag Assistant auf der Live- oder Preview-URL des GTM-Builds. Prüfen: vor Entscheidung und nach Ablehnung kein Container; nur Analyse → GA4 feuert, Ads blockiert; nur Marketing → umgekehrt; Testanfrage senden → genau ein `fs_lead_confirmed` mit UUID, `generate_lead` bzw. Ads-Conversion mit derselben Transaktions-ID; keine Formularwerte in den Anfragen. Erst danach den Container veröffentlichen.
+
+**Falls doch der Container der alten Seite (`GTM-WSBZ28WM`) genutzt wird:** Dort feuert eine Conversion auf den Danke-Seiten (`/danke`, `/thank-you`). Diesen Trigger um die Bedingung „`{{DLV fs_site}}` ist nicht gleich `astro-2026`“ ergänzen. So kann der Container schon vor dem Launch veröffentlicht werden, zählt auf der alten Seite weiter wie bisher und auf der neuen nur über `fs_lead_confirmed` (die neue Danke-Seite allein ist kein Lead).
+
+**Erwartung nach dem Launch:** Mit Basic Consent Mode zählt Ads nur Conversions von Besucher*innen, die Marketing zugestimmt haben. Die alte Seite zählte ohne Einwilligung; die Zahl der Conversions sinkt deshalb, ohne dass weniger Anfragen eingehen.
+
+### Build-Variable
+
+`PUBLIC_GTM_ID` ist wie die anderen IDs öffentlich und kein Secret. Hetzner-Produktion: in `~/.config/flyingstars/deploy-config.sh` als `export PUBLIC_GTM_ID=GTM-…` eintragen (die Vorlage in `deploy/hetzner/kit/remote-setup.sh` enthält die Zeile; eine bestehende Datei wird nur mit `--rewrite-config` neu geschrieben). Der Adapter-Hook `buildEnvironment` (`editor/flyingstars-adapter.mjs`) reicht sie an öffentliche Builds weiter, Entwurfs-Builds nicht. Hetzner-Previews bauen bewusst ohne jede Tracking-ID (`preview_env` in `deploy/hetzner/kit/tick.sh`). Der Cloudflare-Produktionsworkflow übergibt `vars.PUBLIC_GTM_ID`. Eine Content-Security-Policy setzt die Hetzner-Auslieferung nicht (`public/.htaccess`, `deploy/hetzner/kit/*.htaccess` geprüft), es sind keine Domain-Freigaben nötig.
+
+Tests: `src/scripts/consent.test.mjs` (Reihenfolge des Bootstraps, Lead-Ereignis, Validierung) und `tests/consent.spec.ts` mit `PUBLIC_GTM_ID=GTM-TEST123` im Build und im Testprozess; alle Google-Anfragen werden abgefangen.
+
 ## Entscheidung und Größe
 
-`vanilla-cookieconsent` **3.2.1**, MIT, exakt aus npm gebündelt, ohne CDN und ohne Laufzeitabhängigkeiten. Die Library übernimmt Dialoge, getrennte Kategorien, Sprache, Speicherung, Revision und den Großteil der Fokussteuerung. Es gibt weder GTM noch einen extern gehosteten CMP-Dienst. Referenzen: [Konfiguration](https://cookieconsent.orestbida.com/reference/configuration-reference.html), [API](https://cookieconsent.orestbida.com/reference/api-reference.html), [Consent-Mode-Beispiel](https://cookieconsent.orestbida.com/advanced/google-consent-mode.html).
+`vanilla-cookieconsent` **3.2.1**, MIT, exakt aus npm gebündelt, ohne CDN und ohne Laufzeitabhängigkeiten. Die Library übernimmt Dialoge, getrennte Kategorien, Sprache, Speicherung, Revision und den Großteil der Fokussteuerung. Es gibt keinen extern gehosteten CMP-Dienst; GTM ist seit 15.12.2026 optional (Abschnitt oben). Referenzen: [Konfiguration](https://cookieconsent.orestbida.com/reference/configuration-reference.html), [API](https://cookieconsent.orestbida.com/reference/api-reference.html), [Consent-Mode-Beispiel](https://cookieconsent.orestbida.com/advanced/google-consent-mode.html).
 
 Der Aufpreis ist für die gewünschte gepflegte Oberfläche vertretbar, aber erheblich gegenüber dem kleinen Eigenbau. Die Library ist nicht automatisch robuster als jede native Lösung. Der reale Browserlauf fand ein verzögertes Autofokus-Rennen beim schnellen Schließen; die Integration korrigiert verlorenen Fokus nach dem Library-Timer, ohne eine bereits ausgeführte nächste Nutzeraktion zu übersteuern. Nach Laden oder Rückkehr zum Tab wird nur verlorener Fokus außerhalb des offenen Dialogs wiederhergestellt. Seit 02.11.2026 ist der erste Hinweis kein Dialog mehr, sondern eine kleine Karte unten rechts (`role=region`, `disablePageInteraction: false`, kein Abdunkeln, Seite bleibt bedienbar; Marc: „viel zu in your face“). Er nimmt beim Erscheinen einmal den Fokus, wenn sonst nichts fokussiert ist, und Tab verlässt ihn (die Library würde Tab sonst auch im nicht modalen Hinweis im Kreis führen). Nur der Einstellungsdialog isoliert den Hintergrund per `inert`; bestehende Inert-Zustände werden danach wiederhergestellt. macOS-WebKit wird gemäß dessen Tastaturmodus mit Option+Tab geprüft. Für die auf kurzen Bildschirmen scrollende Bannerbeschreibung wird ein explizites Tastaturziel ergänzt. Diese Safari-Anforderung fiel erst im vollständigen mobilen axe-Lauf auf. Eine zentrale revisionsfeste Consent-Nachweissammlung oder TCF-Zertifizierung kommt durch das Paket nicht hinzu.
 
