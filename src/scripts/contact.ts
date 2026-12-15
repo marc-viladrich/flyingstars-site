@@ -11,12 +11,13 @@ import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, PRICE_MODEL, booking
 import { loadShowState, updateShowState, clearShowState, type ShowState } from './show-state.mjs';
 import { discountBadge, dateHint } from './discount-label';
 import { startingPrice, money } from '../lib/price.mjs';
-import { counter } from './count-to.js';
+import { counter, recalcPulse } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
 import { unsureHint } from './unsure-hint';
 import { revealStep1More, recheckStep1 } from './step1-gate';
 import { scrollToInquiry } from './inquiry-anchor';
+import { stepDrones, spinDirection } from './drones-step.mjs';
 let selectPackage: ((name: string) => void) | undefined;
 export function pickPackage(name: string) { selectPackage?.(name); }
 const form = document.querySelector<HTMLFormElement>('#inquiry-form');
@@ -156,14 +157,9 @@ if (form) {
   /** Hinweis bei einer Großshow (über DRONES_MAX), sonst leer; eine Korrektur unter 100 überschreibt ihn in commit(). */
   const largeNote = () => { const n = typedDrones(); note(n !== undefined && n > DRONES_MAX && !indoorOn() ? t('contactform.dronesLargeShow', { n: shownNumber(n) }) : ''); };
   const indoorNote = () => t('contactform.dronesIndoor', { min: shownNumber(INDOOR_DRONES.min), max: shownNumber(INDOOR_DRONES.max) });
-  // Kurzes Aufleuchten beim Neurechnen, damit man sieht: das ändert den Preis (ohne Bewegung: nur der neue Wert)
-  let pulse = 0;
-  const flash = () => {
-    priceBox.classList.remove('is-recalc');
-    void priceBox.offsetWidth; // Animation neu starten
-    priceBox.classList.add('is-recalc');
-    clearTimeout(pulse); pulse = window.setTimeout(() => priceBox.classList.remove('is-recalc'), 700);
-  };
+  // Kurzes Aufleuchten beim Neurechnen, damit man sieht: das ändert den Preis (ohne Bewegung: nur der neue Wert). Derselbe
+  // Moment am Saison-Aufpreis im Kalender (Runde 6, date-calendar.ts): recalcPulse aus count-to.js.
+  const flash = () => recalcPulse(priceBox);
   // Extras nach Aufwand (Marc, 12.12.2026: „unmissverständlich sichtbar, dass das nicht kostenlos ist“): „*“ am Preis, beim
   // Zuschalten ein kurzes Leuchten (nur mit Bewegung, CSS). Welche es sind, sagt die Hinweiszeile unter dem Feld (Runde 3:
   // „… netto zzgl. Anfahrt · * Express nach Aufwand“), damit der Preis neben dem Feld mittig bleibt.
@@ -249,21 +245,35 @@ if (form) {
     const n = Math.round(Number(value));
     if (!Number.isFinite(n) || n < DRONES_MIN || n === typedDrones() || document.activeElement === dronesInput) return;
     if (indoorOn()) { beforeIndoor = String(n); return; } // gilt wieder, sobald Indoor abgewählt ist
-    if (!dronesInput.value && n === DRONES_START) return;
+    // Startwert bleibt Platzhalter; dass er gewählt ist, zählt trotzdem als festgelegte Zahl (step1-gate.ts, Runde 6b)
+    if (!dronesInput.value && n === DRONES_START) { dronesInput.toggleAttribute('data-drones-chosen', true); return; }
     setShow({ drones: n });
   };
   const initial = loadShowState();
   if (prefill.drohnen) { setShow({ drones: prefill.drohnen }); if (prefill.drohnen !== initial.drones) updateShowState({ drones: prefill.drohnen }, 'form'); }
   else if (initial.drones !== null) takeDrones(initial.drones);
   else if (form.dataset.cfgDrones) takeDrones(form.dataset.cfgDrones); // Konfigurator vor dem Laden dieses Moduls
-  // Pfeiltasten und Bild-Tasten: in Zehnerschritten wie der Regler des Konfigurators (Bild ±100). Eintippen bleibt frei.
+  // Spinbutton und Mausrad (Runde 6, Marc 15.12.2026: „200 im Feld, Pfeil hoch landet bei 100“): ein leeres Feld zählt der
+  // Browser von 0 aus und klemmt auf min. Hier gilt der Platzhalter als Ausgangswert (drones-step.mjs): 200 → 201/199,
+  // Indoor 20 → 21. Die Richtung merkt sich der Klick (obere/untere Hälfte) bzw. das Rad; der erste Schritt aus dem leeren
+  // Feld wird korrigiert, bevor Preis und Zustand ihn sehen (dieser Hörer steht vor den übrigen), weitere Schritte zählt der
+  // Browser vom korrigierten Wert weiter. Getipptes (InputEvent mit inputType) bleibt unberührt.
+  let spin: { dir: 1 | -1; at: number } | undefined;
+  dronesInput.addEventListener('pointerdown', (e) => { spin = dronesInput.value === '' ? { dir: spinDirection(e.offsetY, dronesInput.clientHeight), at: performance.now() } : undefined; });
+  dronesInput.addEventListener('wheel', (e) => { spin = dronesInput.value === '' && e.deltaY ? { dir: e.deltaY < 0 ? 1 : -1, at: performance.now() } : undefined; }, { passive: true });
+  dronesInput.addEventListener('input', (e) => {
+    const from = spin; spin = undefined;
+    const typed = e instanceof InputEvent && Boolean(e.inputType);
+    if (!from || typed || !e.isTrusted || performance.now() - from.at > 1500) return;
+    dronesInput.value = String(fitDrones(stepDrones('', startDrones(), from.dir), ownList()).drones);
+  });
+  // Pfeiltasten und Bild-Tasten: in Zehnerschritten wie der Regler des Konfigurators (Bild ±100), bei leerem Feld vom
+  // Platzhalter aus (200 → 210). Eintippen bleibt frei.
   dronesInput.addEventListener('keydown', (e) => {
     const step = { ArrowUp: DRONES_STEP, ArrowDown: -DRONES_STEP, PageUp: 10 * DRONES_STEP, PageDown: -10 * DRONES_STEP }[e.key];
     if (!step) return;
     e.preventDefault();
-    const n = typedDrones() ?? startDrones();
-    const snapped = step > 0 ? Math.floor(n / DRONES_STEP) * DRONES_STEP + step : Math.ceil(n / DRONES_STEP) * DRONES_STEP + step;
-    dronesInput.value = String(fitDrones(snapped, ownList()).drones); // nach oben offen, auch über 1.500; Indoor 20–50
+    dronesInput.value = String(fitDrones(stepDrones(dronesInput.value, startDrones(), step, DRONES_STEP), ownList()).drones); // nach oben offen, auch über 1.500; Indoor 20–50
     largeNote(); syncPrice(); shareDrones();
     dronesInput.dispatchEvent(new Event('input', { bubbles: true })); // Himmel und Hinweis sehen die Änderung
     hint.note('drohnen', true);

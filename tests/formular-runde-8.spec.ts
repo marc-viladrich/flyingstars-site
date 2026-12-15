@@ -4,7 +4,7 @@
 // jetzt Klicks auf die Extras (Pills zählen je Klick, unsure-count.mjs); den Himmel steuert die Drohnenzahl.
 import { test, expect, type Page } from '@playwright/test';
 import { createTranslator } from '../src/i18n/ui.mjs';
-import { answerStep1Top } from './helpers/step1';
+import { answerStep1Top, openStep1Rest } from './helpers/step1';
 const t = createTranslator('de');
 const form = '#inquiry-form';
 
@@ -14,6 +14,7 @@ async function open(page: Page, url = '/kontakt/') {
   await page.locator(`${form}.has-extras-toggle`).waitFor({ state: 'attached' }); // Formular-Skript geladen
   // Runde 6: Drohnenzahl und Extras öffnen sich erst nach Anlass, Ort und Datum (ohne vorbelegende Adresse)
   if (!(await page.locator(`${form} [data-step1-more].is-open`).count())) await answerStep1Top(page, { date: 'open' });
+  await openStep1Rest(page); // Runde 6b: Extras erst mit festgelegter Drohnenzahl (Enter zählt nicht als Änderung)
 }
 /** Der Himmel hört erst nach seinem Start auf das Formular (erstes Bild im Fenster). */
 const skyReady = (page: Page) => page.locator('.hm-own-form[data-himmel]').waitFor({ state: 'attached', timeout: 15_000 });

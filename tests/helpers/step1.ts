@@ -30,3 +30,21 @@ export async function answerStep1Top(page: Page, { ort = 'Köln', date = 'plain'
   }
   await expect(form.locator('[data-step1-more]')).toHaveClass(/is-settled/);
 }
+
+/** Runde 6b (Marc, 15.12.2026: „Formular Schritt für Schritt“): Design-Mitsprache und Extras öffnen sich erst, wenn eine
+ * Drohnenzahl festgelegt ist ([data-step1-rest], step1-gate.ts). Bestätigt die Zahl mit Enter (ein leeres Feld übernimmt den
+ * Platzhalter 200, der Preis bleibt gleich) und wartet, bis der Bereich ganz offen steht. Enter erzeugt keine echte
+ * Eingabe: der Zähler des Konfigurator-Hinweises (unsure-hint) zählt das nicht als Änderung. */
+export async function openStep1Rest(page: Page) {
+  const form = page.locator('#inquiry-form');
+  const rest = form.locator('[data-step1-rest]');
+  if (!(await rest.evaluate((el) => el.classList.contains('is-open')))) {
+    // anklicken statt focus(): in WebKit landete ein per Skript gesetzter Fokus nach dem Ankreuzen von „Noch nicht
+    // festgelegt“ nicht zuverlässig im Feld (Mitte des Felds, nicht der Spinbutton am rechten Rand)
+    const drones = form.locator('[name=drohnen]');
+    await drones.click();
+    await expect(drones).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(rest).toHaveClass(/is-settled/);
+}

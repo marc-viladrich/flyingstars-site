@@ -1069,6 +1069,11 @@
     "en": "By submitting this form, I agree to FlyingStars' [Privacy Policy].",
     "nl": "Door dit formulier te verzenden ga ik akkoord met het [privacybeleid] van FlyingStars."
   },
+  "contactform.restRevealed": {
+    "de": "Darunter: Design-Mitsprache und Extras.",
+    "en": "Below: design involvement and extras.",
+    "nl": "Hieronder: ontwerpinspraak en extra's."
+  },
   "contactform.sendEnquiry": {
     "de": "Anfrage senden",
     "en": "Send enquiry",

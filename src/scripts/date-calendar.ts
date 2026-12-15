@@ -11,6 +11,7 @@ import { isoDay } from './date-field';
 import { bookingDay, dateTerms, earlyEligible } from '../content/price-model.mjs';
 import { earlyLegend, seasonFee, seasonLabel, stageLabel } from './discount-label';
 import { monthGrid, monthLegend } from './calendar-model';
+import { counter, recalcPulse } from './count-to.js';
 
 type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; drones: () => number; returnTo: HTMLElement; pointer?: boolean };
 let current: { close: (focus: boolean) => void } | undefined;
@@ -64,11 +65,22 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
   const thead = document.createElement('thead'); thead.append(headRow);
   const tbody = document.createElement('tbody');
   table.append(thead, tbody);
-  // Saison-Aufpreis des gewählten Termins (Runde 5): immer eine eigene Zeile rechtsbündig unter dem Raster (Marc 15.12.2026:
-  // in den freien Zellen der letzten Wochenzeile war es zu eng). Live-Region, damit die Wahl auch vorgelesen wird.
-  const fee = document.createElement('p'); fee.className = 'cal-fee'; fee.hidden = true; fee.setAttribute('aria-live', 'polite');
+  // Saison-Aufpreis des gewählten Termins (Runde 5): immer eine eigene Zeile unter dem Raster (Marc 15.12.2026: in den freien
+  // Zellen der letzten Wochenzeile war es zu eng). Live-Region, damit die Wahl auch vorgelesen wird.
+  // Runde 6 (Marc, 15.12.2026): linksbündig, und ändert sich der Betrag durch eine Wahl (erste Wahl, anderer Tag mit anderem
+  // Aufpreis), zeigt die Pill denselben „Neurechnen“-Moment wie der Preis am Feld: sie zählt mit (counter) und leuchtet kurz
+  // auf (recalcPulse, beides count-to.js). Ohne Bewegung steht nur der neue Wert. Die Pill bleibt dasselbe Element, damit sie
+  // vom alten Wert aus zählen kann; vorgelesen wird nur der Endwert (eigene Live-Region, die Zwischenwerte sind stumm).
+  const fee = document.createElement('p'); fee.className = 'cal-fee'; fee.hidden = true;
+  const feeLabel = Object.assign(document.createElement('span'), { className: 'cal-fee-label' });
+  const feeAmount = Object.assign(document.createElement('b'), { className: 'price-delta is-static is-up' });
+  feeAmount.setAttribute('aria-hidden', 'true');
+  fee.append(feeLabel, ' ', feeAmount);
+  const feeSay = Object.assign(document.createElement('span'), { className: 'sr-only' }); feeSay.setAttribute('aria-live', 'polite');
+  const setFee = counter(feeAmount, { format: (n: number) => seasonFee(n, locale).pill, fromZero: true });
+  let feeShown: number | undefined, feePicked = false; // zuletzt gezeigter Aufpreis; die nächste Zeichnung folgt einer Wahl
   const grid = document.createElement('div'); grid.className = 'cal-grid';
-  grid.append(table, fee);
+  grid.append(table, fee, feeSay);
   const legend = document.createElement('div'); legend.className = 'cal-legend'; legend.setAttribute('aria-hidden', 'true');
   dialog.append(head, grid, legend);
   const monthTitle = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric' });
@@ -114,13 +126,20 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     // Saison-Aufpreis nur, wenn der gewählte Termin in diesem Monat liegt (in einem anderen Monat läse er sich als dessen Preis)
     const chosen = selected && selected.getFullYear() === year && selected.getMonth() === month ? dateTerms(isoDay(selected), today) : undefined;
     fee.hidden = !chosen?.dated;
+    const picked = feePicked; feePicked = false;
     if (chosen?.dated) {
       // Betrag als dieselbe Pill wie der aufsteigende Kassen-Betrag (contact.ts floatDelta, Klasse .price-delta), hier ruhend
-      // (is-static). Sie aktualisiert sich im selben Moment, in dem über dem Tag die Änderung aufsteigt; kein eigener Effekt.
+      // (is-static). Sie wechselt im selben Moment, in dem über dem Tag die Änderung aufsteigt; nach einer Wahl zählt sie
+      // vom alten Betrag (erste Wahl: von +0 €) und leuchtet auf. Monatswechsel zurück zum Termin: der Wert steht, ohne Effekt.
       const { label, pill } = seasonFee(chosen.surcharge, locale);
-      const amount = Object.assign(document.createElement('b'), { className: 'price-delta is-static is-up', textContent: pill });
-      if (fee.textContent !== `${label} ${pill}`) fee.replaceChildren(Object.assign(document.createElement('span'), { className: 'cal-fee-label', textContent: label }), ' ', amount);
-    }
+      feeLabel.textContent = label;
+      if (chosen.surcharge !== feeShown) {
+        if (picked) { if (feeShown === undefined) setFee(0, true); setFee(chosen.surcharge); recalcPulse(feeAmount); }
+        else setFee(chosen.surcharge, true);
+        feeShown = chosen.surcharge;
+      }
+      if (feeSay.textContent !== `${label} ${pill}`) feeSay.textContent = `${label} ${pill}`;
+    } else feeSay.textContent = '';
     // Legende (Runde 5): Zeile 1 die Saison des Monats (Nebensaison ODER die vorkommenden Hochsaison-Stufen, im Dezember
     // Nebensaison und Silvester), Zeile 2 Frühbucher, nur wenn der Monat Frühbucher-Tage hat
     const { stages, early } = monthLegend(year, month, today, count);
@@ -170,7 +189,7 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     // dem gewählten Tag auf, contact.ts); erst ein Tipp außerhalb, Escape oder der Kalender-Knopf schließen
     const day = parse(cell.dataset.iso)!;
     if (sameDay(day, selected)) return;
-    input.value = cell.dataset.iso; selected = day;
+    input.value = cell.dataset.iso; selected = day; feePicked = true;
     moveTo(day); // neu gezeichnet, Fokus bleibt auf dem gewählten Tag
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
