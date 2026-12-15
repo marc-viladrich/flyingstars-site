@@ -207,13 +207,26 @@ test('Kalender zeigt Hochsaison-Stufen ohne Tagespreis, Frühbucher als eigenes 
     assert.ok(rule.includes('var(--tint)') && rule.includes('var(--ring)'));
   }
   assert.doesNotMatch(css, /data-discount=/, 'keine Rabatt-Tönung mehr');
+  // Runde 7 (Marc, 15.12.2026): Nebensaison als gestrichelter Kreis in Tag und Legende, einfarbig (Textfarbe, kein Orange),
+  // Striche wie die Hochsaison-Kontur ≥ 3:1 gegen den Grund; gewählte Tage ohne Kranz, nicht wählbare haben kein data-season
+  const dash = Number(css.match(/data-season="off"\]\) \{ --tint: 0; --ring: 0; --dash: ([.\d]+); \}/)[1]);
+  const textMix = (a) => text.map((v, i) => Math.round(v * a + ground[i] * (1 - a)));
+  assert.ok(ratio(textMix(dash), ground) >= 3, 'Nebensaison-Kranz');
+  for (const item of ['td[data-season="off"] .cal-day::before', '.cal-key[data-season="off"] i']) {
+    const rule = css.split(item + ') {')[1].split('}')[0];
+    assert.match(rule, /repeating-conic-gradient\(rgb\(var\(--rgb-text\) \/ var\(--dash\)\)/, item);
+    assert.match(rule, /mask: radial-gradient\(farthest-side, transparent calc\(100% - 1px\), #000 calc\(100% - 1px\)\)/, item);
+    assert.doesNotMatch(rule, /amber|accent/, item);
+  }
+  assert.match(css, /td\[aria-selected="true"\] \.cal-day::before\) \{ content: none; \}/);
+  assert.match(calendar, /stageMark\(stage\)/, 'jede Legendenstufe mit Zeichen');
   assert.match(css, /td\[data-early\] \.cal-day::after/, 'Frühbucher als eigener Punkt');
   assert.match(calendar, /cell.dataset.season/);
   // Runde 5: Frühbucher-Punkte auch unter der Drohnen-Grenze, die Legende nennt die Grenze (earlyLegend mit eligible)
   assert.match(calendar, /if \(early\) \{ cell\.dataset\.early = ''; label \+= ' · ' \+ earlyLegend\(locale, eligible\); \}/);
   for (const locale of ['de','en','nl']) {
     const t = createTranslator(locale);
-    for (const key of ['dateDiscount','priceBadge']) {
+    for (const key of ['priceBadge']) { // dateDiscount ist seit Runde 7 weg (doppelt zum Chip am Preis)
       const value = t('contactform.'+key,{percent:'10 %'});
       assert.match(value, /10 %/); assert.doesNotMatch(value, /15 %|\{/);
     }

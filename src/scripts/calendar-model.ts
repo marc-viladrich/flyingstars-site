@@ -1,7 +1,7 @@
 // Reine Logik des Terminkalenders (Runde 5, Marc 15.12.2026), ohne DOM, damit Zeilenzahl, Platz des Saison-Aufpreises,
-// Legende und die Zeile unter dem Datumsfeld als Unit-Test prüfbar sind (calendar-model.test.mjs). Darstellung:
+// Legende, Kalender-Fuß (Runde 7) und die Zeile unter dem Datumsfeld als Unit-Test prüfbar sind (calendar-model.test.mjs). Darstellung:
 // date-calendar.ts, Texte: discount-label.ts, Werte: price-model.json.
-import { dateTerms, earlyEligible } from '../content/price-model.mjs';
+import { PRICE_MODEL, dateTerms, earlyEligible } from '../content/price-model.mjs';
 
 /** Saison-Stufe eines Tages in Kalender und Legende: Nebensaison, Hochsaison (Mo–Do), Hochsaison & Wochenende, Silvester. */
 export type Stage = 'off' | 'weekday' | 'peak' | 'nye';
@@ -39,7 +39,23 @@ export function monthLegend(year: number, month: number, today: Date, drones: nu
   return { stages: STAGE_ORDER.filter((stage) => seen.has(stage)), early: kind };
 }
 
+/** Zeichen einer Stufe in Legende und Raster (Runde 7, Marc 15.12.2026): jede Stufe hat eines. Nebensaison den gestrichelten
+ * Kreis („fehlt/kein Aufschlag“), Hochsaison die Kontur, Hochsaison & Wochenende die Füllung, Silvester wie Hochsaison &
+ * Wochenende mit eigenem Namen. `season` ist der Wert für data-season, `nye` setzt data-nye. */
+export const stageMark = (stage: Stage): { season: 'off' | 'weekday' | 'peak'; nye: boolean } =>
+  ({ season: stage === 'nye' ? 'peak' : stage, nye: stage === 'nye' });
+
+/** Fuß des Kalenders für den gewählten Termin (Runde 7, Marc 15.12.2026): Zeile 1 der Saison-Aufpreis (immer, Nebensaison
+ * „+0 €“), Zeile 2 der Frühbucher-Rabatt in Prozent, nur wenn er für den Termin gilt (Frist erfüllt und Drohnen ≥ minDrones
+ * oder Indoor), sonst 0 (keine Zeile). `drones` ist die Zahl, die contact.ts dem Kalender gibt (earlyBasis: bei Indoor
+ * mindestens minDrones). Ohne gültigen, künftigen Termin: null (kein Fuß). */
+export function calendarFoot(terms: { dated: boolean; surcharge: number; early: boolean }, drones: number): { surcharge: number; discount: number } | null {
+  if (!terms.dated) return null;
+  return { surcharge: terms.surcharge, discount: terms.early && earlyEligible(drones) ? PRICE_MODEL.discounts.early.percent : 0 };
+}
+
 /** Zeile unter dem Datumsfeld (Runde 5): kein Dauersatz mehr. Nur wenn der gewählte Termin die Frühbucher-Frist erfüllt:
- * 'applied' (Rabatt gilt, ab minDrones) oder 'upsell' (Frist erfüllt, zu wenige Drohnen); sonst nichts. */
+ * 'applied' (Rabatt gilt, ab minDrones) oder 'upsell' (Frist erfüllt, zu wenige Drohnen); sonst nichts. Seit Runde 7 zeigt
+ * die Zeile nur noch 'upsell'; 'applied' steht als Chip am Preis und im Kalender-Fuß (dateHint in discount-label.ts). */
 export const dateHintKind = (terms: { dated: boolean; early: boolean; discount?: number }): 'applied' | 'upsell' | null =>
   !terms.dated || !terms.early ? null : terms.discount ? 'applied' : 'upsell';

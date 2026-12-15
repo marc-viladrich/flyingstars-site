@@ -309,8 +309,8 @@ test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten 
   // Runde 5 (Marc, 15.12.2026): kein Dauersatz unter dem Feld; nur wenn der Termin die Frühbucher-Frist erfüllt: angewandt
   // (dezent hervorgehoben) oder der Satz zur 150er-Grenze. Saisonaufpreis steht im Kalender, nicht mehr hier.
   const pct = percent(10,'de').replace(' ', '\u00a0');
-  const hint = (q: ReturnType<typeof showQuote>) => q.discount ? t('contactform.dateDiscount',{percent:pct})
-    : q.early ? t('contactform.earlyMin',{percent:pct,drones:'150'}) : '';
+  // Runde 7 (Marc, 15.12.2026): der angewandte Rabatt steht nur noch als Chip am Preis (und im Kalender), hier nur der Upsell
+  const hint = (q: ReturnType<typeof showQuote>) => !q.discount && q.early ? t('contactform.earlyMin',{percent:pct,drones:'150'}) : '';
   await expect(discount).toHaveText('');
   await expect(form.locator('.hint-info:has([data-date-discount])')).toBeHidden();
   for (const iso of ['2027-07-08','2027-07-10','2027-07-11','2027-11-12','2028-01-12']) {
@@ -318,11 +318,11 @@ test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten 
     const q = showQuote(410,'freie-hand',iso,new Date('2027-01-11T12:00:00'));
     await expect(price).toHaveText(money(q.amount,'de'));
     await expect(discount).toHaveText(hint(q));
-    // nur der angewandte Rabatt dezent hervorgehoben, nichts in Orange (Marc, 14.12.2026)
-    await expect(discount.locator('.deal')).toHaveText(q.discount ? [hint(q)] : []);
+    // nichts in Orange (Marc, 14.12.2026); Runde 7: keine hervorgehobene Rabatt-Zeile mehr
+    await expect(discount.locator('.deal')).toHaveCount(0);
     expect(await discount.evaluate(el => getComputedStyle(el).color)).not.toBe('rgb(245, 167, 60)');
   }
-  expect(hint(showQuote(410,'freie-hand','2027-07-11',new Date('2027-01-11T12:00:00')))).toBe('−10\u00a0% Frühbucher-Rabatt für diesen Termin');
+  expect(hint(showQuote(410,'freie-hand','2027-07-11',new Date('2027-01-11T12:00:00')))).toBe(''); // Runde 7: Rabatt nur als Chip am Preis
   expect(hint(showQuote(410,'freie-hand','2027-07-10',new Date('2027-01-11T12:00:00')))).toBe('');
   // unter 150 Drohnen kein Frühbuchungsrabatt, auch bei sechs Monaten Vorlauf: ein Satz zur Grenze
   await field.fill('140');

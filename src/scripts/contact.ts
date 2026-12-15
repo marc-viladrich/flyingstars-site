@@ -299,20 +299,14 @@ if (form) {
     syncPrice();
   }));
 
-  // Zeile unter dem Datum (Runde 5, Marc 15.12.2026): nur noch Frühbucher für Termin und Drohnenzahl, und nur positiv („−10 %
-  // Frühbucher-Rabatt für diesen Termin“ oder der Satz zur 150er-Grenze), sonst leer. Den Saison-Aufpreis zeigt der Kalender
-  // für den gewählten Termin, die Bedingung die Kalenderlegende (discount-label.ts dateHint, calendar-model.ts).
+  // Zeile unter dem Datum (Runde 5, Marc 15.12.2026): nur Frühbucher für Termin und Drohnenzahl, sonst leer. Runde 7: nur
+  // noch der Satz zur 150er-Grenze; der angewandte Rabatt steht als Chip am Preis und im Kalender-Fuß, den Saison-Aufpreis
+  // zeigt der Kalender, die Bedingung die Kalenderlegende (discount-label.ts dateHint, calendar-model.ts).
   function syncDiscount() {
     const discountLine = form!.querySelector<HTMLElement>('[data-date-discount]');
     if (!discountLine) return;
-    const parts = dateHint(quoteFor(date && !date.disabled ? date.value : null), locale);
-    const key = parts.map((part) => (part.accent ? '!' : '') + part.text).join('|');
-    if (discountLine.dataset.hint === key) return;
-    discountLine.dataset.hint = key;
-    discountLine.replaceChildren(...parts.flatMap((part, i) => {
-      const node = part.accent ? Object.assign(document.createElement('span'), { className: 'deal', textContent: part.text }) : part.text;
-      return i ? [' · ', node] : [node];
-    }));
+    const text = dateHint(quoteFor(date && !date.disabled ? date.value : null), locale).map((part) => part.text).join(' · ');
+    if (discountLine.textContent !== text) discountLine.textContent = text;
   }
   let shownDate: string | null = null, shownSurcharge = 0; // Termin, dessen Aufpreis zuletzt gezeigt wurde
   const takeDate = (state: ShowState) => {

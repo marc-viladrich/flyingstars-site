@@ -35,16 +35,19 @@ export const seasonLabel = (season: Season | null, nye = false) => nye ? stageLa
 export const seasonFee = (surcharge: number, locale: string): { label: string; pill: string } =>
   ({ label: t('contactform.seasonFeeLabel'), pill: '+' + money(surcharge, locale).replace(' ', '\u00a0') });
 
-/** Ein Stück der Zeile unter dem Datumsfeld; accent = dezent hervorgehoben (nur der angewandte Rabatt, Textfarbe). */
-export type HintPart = { text: string; accent?: boolean };
+/** Frühbucher-Rabatt des gewählten Termins im Kalender-Fuß (Runde 7, Marc 15.12.2026): Label „Frühbucher-Rabatt“ und der
+ * Wert „−10 %“ als dieselbe Pill wie der aufsteigende Rabatt-Betrag (.price-delta is-down), in der Zeile unter dem
+ * Saison-Aufpreis. Nur wenn der Rabatt für den Termin gilt (calendarFoot in calendar-model.ts). */
+export const earlyFee = (discount: number, locale: string): { label: string; pill: string } =>
+  ({ label: t('contactform.earlyFeeLabel'), pill: '−' + percent(discount, locale).replace(' ', '\u00a0') });
 
-/** Zeile unter dem Datumsfeld (Runde 5, Marc 15.12.2026): kein Dauersatz mehr, die Frühbucher-Bedingung steht in der
- * Kalenderlegende. Nur positiv und situativ: der gewählte Termin erfüllt die Frist und der Rabatt gilt („−10 %
- * Frühbucher-Rabatt für diesen Termin“, dezent hervorgehoben), oder er erfüllt die Frist bei zu wenigen Drohnen (ein Satz zur
- * Grenze). Sonst leer; der Saisonaufpreis steht im Kalender. Hinweisfarbe mit Info-Icon, nie Orange (Runde 4). */
+/** Ein Stück der Zeile unter dem Datumsfeld. */
+export type HintPart = { text: string };
+
+/** Zeile unter dem Datumsfeld (Runde 5, Marc 15.12.2026): kein Dauersatz, die Frühbucher-Bedingung steht in der
+ * Kalenderlegende. Runde 7 (Marc, 15.12.2026): der angewandte Rabatt („−10 % Frühbucher-Rabatt für diesen Termin“) war doppelt
+ * zum Chip am Preis und steht jetzt nur dort und im Kalender-Fuß; die Zeile zeigt nur noch den Satz zur Grenze, wenn der
+ * Termin die Frist bei zu wenigen Drohnen erfüllt. Sonst leer. Hinweisfarbe mit Info-Icon, nie Orange (Runde 4). */
 export function dateHint(terms: { dated: boolean; early: boolean; discount?: number }, locale: string): HintPart[] {
-  const kind = dateHintKind(terms);
-  if (kind === 'applied') return [{ text: t('contactform.dateDiscount', value(locale)), accent: true }];
-  if (kind === 'upsell') return [{ text: t('contactform.earlyMin', { ...value(locale), drones: minDrones(locale) }) }];
-  return [];
+  return dateHintKind(terms) === 'upsell' ? [{ text: t('contactform.earlyMin', { ...value(locale), drones: minDrones(locale) }) }] : [];
 }

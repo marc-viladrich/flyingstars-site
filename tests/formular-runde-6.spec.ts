@@ -49,7 +49,10 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       const off = t('contactform.season.off');
       const legendFor: Record<number, string[]> = { 1: [off], 7: [stage('weekday'), stage('peak')], 12: [off, stage('peak', '-12-31')] };
       await expect(seasonRow(page).locator('.cal-key')).toHaveText(legendFor[month]);
-      await expect(seasonRow(page).locator('.cal-key:not([data-season]) i')).toHaveCount(0);
+      // Runde 7 (Marc, 15.12.2026): jede Stufe mit Zeichen, Nebensaison mit gestricheltem Kreis
+      await expect(seasonRow(page).locator('.cal-key:not([data-season])')).toHaveCount(0);
+      await expect(seasonRow(page).locator('.cal-key i')).toHaveCount(legendFor[month].length);
+      if (month !== 7) await expect(seasonRow(page).locator('.cal-key[data-season="off"] i')).toHaveCSS('background-image', /repeating-conic-gradient/);
       await expect(dialog.locator('.cal-legend-row')).toHaveCount(month === 1 ? 1 : 2);
       for (const [iso, [season, early]] of Object.entries(expected).filter(([iso]) => Number(iso.slice(5,7)) === month)) {
         const q = showQuote(DRONES_START,'freie-hand',iso,now);
@@ -73,6 +76,13 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     const off = await look('2027-12-30'), nye = await look('2027-12-31');
     expect(alpha(off.bg)).toBe(0);
     expect(off.ring).toMatch(/none|rgba\(245, 167, 60, 0\)/);
+    // Runde 7: Nebensaison-Tage tragen den gestrichelten Kreis (::before), einfarbig, gleiche Größe wie der Tag
+    const dashed = (iso: string) => day(iso).locator('.cal-day').evaluate((el) => {
+      const cs = getComputedStyle(el, '::before'), box = el.getBoundingClientRect();
+      return { image: cs.backgroundImage, size: Math.round(parseFloat(cs.width)) === Math.round(box.width) };
+    });
+    expect(await dashed('2027-12-30')).toEqual({ image: expect.stringMatching(/repeating-conic-gradient\(rgba\(246, 241, 232, 0\.4\)/), size: true });
+    expect((await dashed('2027-12-31')).image).toBe('none'); // Silvester: gefüllt, ohne Kranz
     expect(alpha(nye.bg)).toBeCloseTo(0.2, 2); // mittleres Orange (monochrom), nicht mehr das kräftige
     for (let m = 12; m > 7; m--) await dialog.getByRole('button', { name: t('contactform.prevMonth') }).click();
     const high = await look('2027-07-08');
@@ -168,7 +178,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       const [febTable, febFee] = await dialog.evaluate((el) => ['table', '.cal-fee'].map((sel) => el.querySelector(sel)!.getBoundingClientRect().toJSON()));
       expect(febFee.top).toBeGreaterThanOrEqual(febTable.bottom - 1);
       // Runde 6 (Marc, 15.12.2026): linksbündig, Luft oben --space-4, unten --space-2
-      const febLabel = await dialog.locator('.cal-fee-label').boundingBox();
+      const febLabel = await dialog.locator('.cal-fee-label').first().boundingBox();
       expect(Math.abs(febLabel!.x - febTable.left)).toBeLessThanOrEqual(4);
       expect(await fee.evaluate((el) => { const c = getComputedStyle(el), rem = parseFloat(getComputedStyle(document.documentElement).fontSize); return [parseFloat(c.paddingTop) / rem, parseFloat(c.paddingBottom) / rem, c.justifyContent]; })).toEqual([1, 0.5, 'start']);
       const feb = await settledHeight();
@@ -197,7 +207,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       expect(await settledHeight()).toBe(jun);
       for (let m = 6; m < 10; m++) await next.click();
       await dialog.locator('td[data-iso="2027-10-05"]').click(); // Oktober 2027: letzte Zeile voll
-      await expect(fee).toHaveText(`${t('contactform.seasonFeeLabel')} +400\u00a0€`);
+      await expect(fee.locator('.price-delta.is-up')).toHaveText('+400\u00a0€'); // Frist erfüllt: darunter der Rabatt (Runde 7)
       expect(await noSideScroll(page)).toBe(true);
     });
   }
@@ -414,7 +424,73 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     await expect(line).toHaveText(t('contactform.earlyMin', { percent: pct, drones: '150' }));
     expect(await line.evaluate((el) => getComputedStyle(el).color)).not.toBe('rgb(245, 167, 60)');
     await expect(page.locator('.hint-info:has([data-date-discount]) svg')).toBeVisible();
+    // Runde 7: im Kalender-Fuß nur der Saison-Aufpreis, kein Rabatt-Chip unter 150 Drohnen
+    await expect(dialog.locator('.cal-fee .price-delta.is-down')).toBeHidden();
   });
+
+  // Runde 7 (Marc, 15.12.2026): unter „Saison-Aufpreis [+800 €]“ der für den Termin geltende Frühbucher-Rabatt als dieselbe
+  // Pill wie der aufsteigende Rabatt-Betrag (.price-delta is-down), Pills untereinander, gleicher Neurechnen-Moment; die
+  // Zeile unter dem Feld wiederholt den angewandten Rabatt nicht mehr.
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`Kalender-Fuß: Frühbucher-Rabatt unter dem Saison-Aufpreis, nur wenn er gilt (${size.width} px)`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+      await page.goto('/kontakt/');
+      await page.evaluate(() => {
+        const w = window as unknown as { __pulses: string[] }; w.__pulses = [];
+        document.addEventListener('animationstart', (e) => { const el = e.target as Element; if (e.animationName === 'price-recalc' && el.matches('.cal-fee .price-delta')) w.__pulses.push(el.className); }, true);
+      });
+      await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
+      await page.getByRole('button', { name: t('contactform.openCalendar') }).click();
+      const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+      const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
+      const up = dialog.locator('.cal-fee .price-delta.is-static.is-up'), down = dialog.locator('.cal-fee .price-delta.is-static.is-down');
+      const settledHeight = async () => { await expect.poll(() => dialog.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0); return Math.round((await dialog.boundingBox())!.height); };
+      for (let m = 0; m < 5; m++) await next.click();
+      await dialog.locator('td[data-iso="2027-06-12"]').click(); // Juni Sa, vor der Frist: nur Aufpreis
+      await expect(up).toHaveText('+800\u00a0€');
+      await expect(down).toBeHidden();
+      await expect(dialog.locator('.cal-fee-label:visible')).toHaveCount(1);
+      await next.click();
+      await dialog.locator('td[data-iso="2027-07-08"]').click(); // Juli Do vor dem 11.07.: nur Aufpreis (Höhe ohne Rabatt-Zeile)
+      await expect(down).toBeHidden();
+      const before = await settledHeight();
+      await dialog.locator('td[data-iso="2027-07-17"]').click(); // Juli Sa, Frist erfüllt, 200 Drohnen: beide Zeilen
+      await expect(up).toHaveText('+800\u00a0€');
+      await expect(down).toHaveText(`−${percent(10, 'de').replace(' ', '\u00a0')}`);
+      await expect(dialog.locator('.cal-fee-label:visible')).toHaveText([t('contactform.seasonFeeLabel'), t('contactform.earlyFeeLabel')]);
+      await expect(dialog.locator('.cal-grid > .sr-only')).toHaveText(`${t('contactform.seasonFeeLabel')} +800\u00a0€, ${t('contactform.earlyFeeLabel')} −10\u00a0%`);
+      const july = await settledHeight();
+      expect(july).toBeGreaterThan(before); // wächst um die Zeile (unterhalb, gleitend: resize)
+      // gleicher Look wie der aufsteigende Rabatt-Betrag (gleiche Klasse, gleiche berechnete Form/Farbe/Schrift)
+      const look = await down.evaluate((el) => {
+        const twin = document.createElement('i'); twin.className = 'price-delta is-down'; el.closest('.ask')!.append(twin);
+        const pick = (x: Element) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.boxShadow, c.font, c.borderRadius, c.paddingLeft].join('|'); };
+        const out = [pick(el), pick(twin)]; twin.remove(); return out;
+      });
+      expect(look[0]).toBe(look[1]);
+      // Pills untereinander auf einer Kante, Labels linksbündig an der Tabelle
+      const [table, a, b, la, lb] = await dialog.evaluate((el) => ['table', '.cal-fee .is-up', '.cal-fee .is-down', '.cal-fee-label', '.cal-fee-label ~ .cal-fee-label']
+        .map((sel) => el.querySelector(sel)!.getBoundingClientRect().toJSON()));
+      expect(Math.abs(a.left - b.left)).toBeLessThanOrEqual(1);
+      expect(b.top).toBeGreaterThan(a.bottom - 1);
+      expect(Math.abs(la.left - table.left)).toBeLessThanOrEqual(4);
+      expect(Math.abs(lb.left - la.left)).toBeLessThanOrEqual(1);
+      // erstes Erscheinen = Neurechnen-Moment an der Rabatt-Pill (dieselbe Funktion wie am Aufpreis)
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __pulses: string[] }).__pulses.some((c) => c.includes('is-down')))).toBe(true);
+      // keine doppelte Anzeige: unter dem Feld steht beim angewandten Rabatt nichts mehr
+      await expect(page.locator('[data-date-discount]')).toHaveText('');
+      await expect(page.locator('.hint-info:has([data-date-discount])')).toBeHidden();
+      // anderer Tag mit Rabatt: Höhe bleibt; Tag vor der Frist: Zeile weg, Höhe zurück
+      await dialog.locator('td[data-iso="2027-07-15"]').click(); // Do, +400, Rabatt bleibt
+      await expect(up).toHaveText('+400\u00a0€');
+      expect(await settledHeight()).toBe(july);
+      await dialog.locator('td[data-iso="2027-07-08"]').click(); // vor dem 11.07.: kein Rabatt
+      await expect(down).toBeHidden();
+      expect(await settledHeight()).toBe(before);
+      expect(await noSideScroll(page)).toBe(true);
+    });
+  }
 });
 
 test.describe('Schritt 1: die letzten drei Angaben gleiten auf', () => {
@@ -755,7 +831,7 @@ test.describe('Runde 6b: Schritt für Schritt', () => {
       new MutationObserver(() => { const pill = document.querySelector('.cal-fee .price-delta'); if (pill) w.__texts.push(pill.textContent!); })
         .observe(document.body, { subtree: true, childList: true, characterData: true });
     });
-    const pill = dialog.locator('.cal-fee .price-delta.is-static');
+    const pill = dialog.locator('.cal-fee .price-delta.is-static.is-up');
     await dialog.locator('td[data-iso="2027-06-10"]').click(); // erste Wahl, Donnerstag: +0 → +400
     await expect(pill).toHaveText('+400 €');
     await dialog.locator('td[data-iso="2027-06-12"]').click(); // Samstag: +400 → +800
@@ -779,7 +855,7 @@ test.describe('Runde 6b: Schritt für Schritt', () => {
     const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
     for (let m = 0; m < 5; m++) await dialog.getByRole('button', { name: t('contactform.nextMonth') }).click();
     await dialog.locator('td[data-iso="2027-06-12"]').click();
-    const pill = dialog.locator('.cal-fee .price-delta.is-static');
+    const pill = dialog.locator('.cal-fee .price-delta.is-static.is-up');
     await expect(pill).toHaveText('+800 €');
     expect(await pill.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
@@ -787,10 +863,10 @@ test.describe('Runde 6b: Schritt für Schritt', () => {
   test('Info-Icon: mittig zur ersten Textzeile, ein- und zweizeilig (390 px)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
-    await page.goto('/kontakt/');
+    await page.goto('/kontakt/?drohnen=140'); // Runde 7: die Zeile zeigt nur noch den Satz zur 150er-Grenze
     const form = page.locator('#inquiry-form'), line = form.locator('.hint-info:has([data-date-discount])');
     await expect(form.locator('[data-next]')).toBeVisible(); // contact.ts geladen
-    await form.locator('#f-datum').fill('2027-07-12'); // Frühbucher-Frist erfüllt, 200 Drohnen (Richtwert): Rabatt gilt
+    await form.locator('#f-datum').fill('2027-07-12'); // Frühbucher-Frist erfüllt, 140 Drohnen
     await expect(line).toBeVisible();
     /** Abstand Icon-Mitte zu Mitte der ersten Textzeile und Zahl der Textzeilen */
     const measure = () => line.evaluate((el) => {
@@ -803,12 +879,14 @@ test.describe('Runde 6b: Schritt für Schritt', () => {
       const first = rects[0], lines = new Set(rects.map((r) => Math.round(r.top + r.height / 2))).size;
       return { off: Math.abs((icon.top + icon.height / 2) - (first.top + first.height / 2)), lines };
     });
+    // Runde 7: der Grenz-Satz bricht bei 390 px auf zwei Zeilen; für den einzeiligen Fall ein kurzer Text in derselben Zeile
+    await form.locator('[data-date-discount]').evaluate((el) => { el.textContent = 'Frühbucher-Rabatt'; });
     const one = await measure();
     expect(one.lines).toBe(1);
     expect(one.off).toBeLessThanOrEqual(1);
     await line.screenshot({ path: `${SHOTS}/info-icon-einzeilig-${test.info().project.name}.png` });
     // zweizeilig: derselbe Hinweis mit langem Text (die Regel gilt für jede Hinweiszeile mit Info-Icon)
-    await form.locator('[data-date-discount]').evaluate((el) => { el.textContent = `${el.textContent} · ${el.textContent} · ${el.textContent}`; });
+    await form.locator('[data-date-discount]').evaluate((el) => { el.textContent = 'Ab 150 Drohnen gilt für diesen Termin 10 % Frühbucher-Rabatt. · Ab 150 Drohnen gilt für diesen Termin 10 % Frühbucher-Rabatt.'; });
     const two = await measure();
     expect(two.lines).toBeGreaterThanOrEqual(2);
     expect(two.off).toBeLessThanOrEqual(1);

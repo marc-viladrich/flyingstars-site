@@ -919,11 +919,6 @@
     "en": "Company or organisation",
     "nl": "Bedrijf of organisatie"
   },
-  "contactform.dateDiscount": {
-    "de": "−{percent} Frühbucher-Rabatt für diesen Termin",
-    "en": "−{percent} early booking discount for this date",
-    "nl": "−{percent} vroegboekkorting voor deze datum"
-  },
   "contactform.dateInPast": {
     "de": "Dieses Datum liegt in der Vergangenheit.",
     "en": "This date is in the past.",
@@ -7408,6 +7403,11 @@
     "de": "Saison-Aufpreis",
     "en": "Seasonal surcharge",
     "nl": "Seizoenstoeslag"
+  },
+  "contactform.earlyFeeLabel": {
+    "de": "Frühbucher-Rabatt",
+    "en": "Early booking discount",
+    "nl": "Vroegboekkorting"
   },
   "contactform.earlyMin": {
     "de": "Ab {drones} Drohnen gilt für diesen Termin {percent} Frühbucher-Rabatt.",
