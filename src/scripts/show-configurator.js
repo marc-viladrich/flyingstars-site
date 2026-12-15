@@ -80,6 +80,7 @@ if (form) {
     playFromStart: true,
     onBeat: (k, beat) => {
       $("#cfg-scene").textContent = beat.caption;
+      setRealLogo(beat.realLogo ?? null);
       if (beat.showcase) drawShowcaseNow(k, beat.showcase);
       const was = segment;
       segment = beat.segment ?? 0;
@@ -92,6 +93,19 @@ if (form) {
     onTick: (tl) => { const t = performance.now(); if (scrubbing || (t - lastTick < 90 && tl && !tl.paused)) return; lastTick = t; drawTrack(tl); },
   });
   if ("ResizeObserver" in window) new ResizeObserver(() => field.relayout()).observe(player);
+  /** 15.12.2026 (Fable-Entwurf): Lichtstimmung und Hinweis für ein echtes Show-Logo (scenes/show-logos.js); name = null nimmt
+   * beides weg. Hängt am Bild (onBeat), folgt also Tempo, Pause und Springen ohne eigenen Ablauf-Timer. */
+  let realTimer = 0;
+  function setRealLogo(name) {
+    const note = $("#cfg-real-note"), b = note?.firstElementChild;
+    if (!note) return;
+    clearTimeout(realTimer);
+    if (!name) { delete stage.dataset.realLogo; note.classList.remove("is-on"); return; }
+    const was = stage.dataset.realLogo;
+    stage.dataset.realLogo = name; // zwischen zwei Logos bleibt das Licht stehen
+    if (was && was !== name && note.classList.contains("is-on")) { note.classList.remove("is-on"); realTimer = setTimeout(() => { b.textContent = name; note.classList.add("is-on"); }, 300); }
+    else { b.textContent = name; note.classList.add("is-on"); }
+  }
 
   // ---------- Vorführ-Steuerung ----------
   const count = () => current?.beats.length ?? 1;
@@ -314,7 +328,7 @@ if (form) {
   // ersten wählen. Runde 23: Dieses Modul lädt erst nach (whenNear). Was jemand vorher schon angeklickt hat (Anlass, Paket,
   // Regler), weicht vom Ausgangswert des HTML ab (checked ≠ defaultChecked) und hat Vorrang vor dem Startzustand.
   const occGroup = $("#cfg-occasion"), ordered = bySeason(OCCASIONS);
-  occGroup.replaceChildren(...ordered.map((o) => occGroup.querySelector(`label[data-occasion="${o.id}"]`)).filter(Boolean), occGroup.querySelector('label[data-occasion="logo"]'));
+  occGroup.replaceChildren(...ordered.map((o) => occGroup.querySelector(`label[data-occasion="${o.id}"]`)).filter(Boolean));
   const occRadio = (id) => occGroup.querySelector(`input[value="${id}"]`);
   const occValue = () => occGroup.querySelector("input:checked")?.value;
   const chosenEarly = (inputs) => [...inputs].find((i) => i.checked && !i.defaultChecked);
@@ -564,7 +578,7 @@ if (form) {
     logoMode = false; drawLogoMode();
     if (was) { field.setPaused(false); setPlay(false); } // zurück zur Show: sie läuft, auch wenn das Schaufenster angehalten war
     if (!next || (next === occasion && !was)) return;
-    occasion = next; tour = false; fresh = []; unlockTo = null; unseen.clear();
+    occasion = next; tour = false; setRealLogo(null); fresh = []; unlockTo = null; unseen.clear();
     update(false, undefined, { cloud: true });
   });
   const warm = (group, load) => {
@@ -587,7 +601,9 @@ if (form) {
   });
   // deep links (?anlass=hochzeit&paket=ODYSSEY&drohnen=400&motiv=lotus): open the configurator on a motif, e.g. to send it on
   // Runde 9 (c): ein Motiv-Link ohne ?anlass öffnet den Anlass, der das Motiv führt
-  const params = new URLSearchParams(location.search), linked = OCCASIONS.find((o) => o.id === params.get("anlass")) ?? (params.get("motiv") && !occasion.motifs.some((m) => m.id === params.get("motiv")) ? occasionOfMotif(OCCASIONS, params.get("motiv")) : null);
+  // 15.12.2026: der Logo-Modus ist entfallen, die echten Logos spielen unter „Unternehmen“; alte Logo-Links landen dort
+  const oldLogoLink = new URLSearchParams(location.search).get("anlass") === "logo" || new URLSearchParams(location.search).get("mode") === "logo" || location.hash === "#logo-showcase";
+  const params = new URLSearchParams(location.search), linked = (oldLogoLink ? OCCASIONS.find((o) => o.id === "launch") : null) ?? OCCASIONS.find((o) => o.id === params.get("anlass")) ?? (params.get("motiv") && !occasion.motifs.some((m) => m.id === params.get("motiv")) ? occasionOfMotif(OCCASIONS, params.get("motiv")) : null);
   if (linked) { occasion = linked; occRadio(linked.id).checked = true; }
   // ältere Links: ?paket=SPARK|HORIZON|ODYSSEY → Drohnenzahl des Pakets (100/200/300), ?art=2d|3d|story → Einstieg der Art;
   // ?drohnen=N gewinnt. Ohne Adress-Parameter greift der gemeinsame Seiten-Zustand (show-state.mjs).
@@ -775,7 +791,7 @@ if (form) {
   });
   /** Anlass „Logo“: Schaufenster an, die Show-Bedienung tritt zurück; der Durchlauf beginnt beim ersten Logo des Filters. */
   function enterLogoMode() {
-    logoMode = true; occRadio("logo").checked = true;
+    logoMode = true; if (occRadio("logo")) occRadio("logo").checked = true;
     fresh = []; unlockTo = null; field.setPaused(false); setPlay(false);
     drawLogoMode();
     update(false, 0, { cloud: true });
@@ -853,9 +869,10 @@ if (form) {
 
   setPlay(false);
   // Direktlink ins Logo-Schaufenster: /drohnenshow-preise/?anlass=logo#konfigurator (auch ?mode=logo, ?entwurf=<id|alle> oder #logo-showcase)
-  const wantsLogo = earlyLogo || !!draftParam || params.get("anlass") === "logo" || params.get("mode") === "logo" || location.hash === "#logo-showcase";
+  // 15.12.2026: nur noch intern für Logo-Entwürfe (?entwurf=<id|alle>); der Anlass „Logo“ ist aus der Auswahl entfernt
+  const wantsLogo = !!draftParam;
   if (wantsLogo) {
-    logoMode = true; occRadio("logo").checked = true;
+    logoMode = true; if (occRadio("logo")) occRadio("logo").checked = true;
     if (draftParam === "alle" || draftParam === "all" || draftParam === "1") {
       scFilter = "city";
       const cityRadio = form.querySelector('#cfg-sc-filters input[value="city"]');
@@ -875,5 +892,5 @@ if (form) {
   } else {
     update(false, wantsLogo ? 0 : linkedMotif >= 0 ? linkedMotif : undefined);
   }
-  if (location.hash === "#logo-showcase") section.scrollIntoView({ block: "start" });
+  if (oldLogoLink) section.scrollIntoView({ block: "start" });
 }

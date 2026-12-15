@@ -137,6 +137,29 @@ function withCatalogSpark(m, key, occasion, t, locale) {
   return { ...m, tiers: { ...m.tiers, SPARK: { ...cv(key, 'SPARK', occasion, t, locale), minDrones: min } }, minDrones: min, catalog: key };
 }
 
+/**
+ * 15.12.2026 (Moritz/Flo: kein eigener Logo-Modus mehr; Marc: „die Logos einfach im Reiter Unternehmen unterbringen
+ * entsprechend ihrer Drohnenanzahl … die paar Gemeinde-Logos bei Gemeinden“): echte Logos aus FlyingStars-Shows als Motive.
+ * Punkte, Farben und Bewegung (PUMA-Sprung) kommen aus public/media/logo-modus/showcase-logos.json (scenes/show-logos.js);
+ * hier stehen nur Name und Punktzahl, damit die Motivliste die Datei nicht mitlädt. Wächter: show-logos.test.mjs prüft
+ * beides gegen die Datei. Jedes Logo spielt ab seiner Punktzahl (auf die Stufe gebündelt wie Katalogmotive) in jeder Art.
+ */
+export const SHOW_LOGOS = {
+  amazon: ['Amazon', 100], puma: ['PUMA', 96], sparkasse: ['Sparkasse', 102], eon: ['E.ON', 115], spotify: ['Spotify', 139],
+  edeka: ['EDEKA', 250], nfl: ['NFL Berlin Game', 294], fckoeln: ['1. FC Köln', 300],
+  nieheim: ['Stadt Nieheim', 144], eisenhuettenstadt: ['Eisenhüttenstadt', 250],
+};
+function showLogo(id, t) {
+  const [label, n] = SHOW_LOGOS[id], min = Math.ceil(n / DRONE_STEP) * DRONE_STEP;
+  const first = PACKAGE_ORDER.findIndex((p) => min <= DRONE_RANGES[p].max);
+  /** @type {Partial<Record<'SPARK' | 'HORIZON' | 'ODYSSEY', Version>>} */
+  const tiers = {};
+  PACKAGE_ORDER.forEach((pkg, i) => {
+    if (i >= first) tiers[pkg] = { build: `showlogo:${id}`, caption: t('showConfigurator.realLogoCaption', { name: label }), minDrones: stage(pkg, i === first ? Math.max(min, DRONE_RANGES[pkg].min) : DRONE_RANGES[pkg].min) };
+  });
+  return { id: `logo-${id}`, label, tiers, minDrones: tiers[PACKAGE_ORDER[first]].minDrones, realLogo: id };
+}
+
 /** Sprossen der Leiter in Reihenfolge (alle Pakete), z. B. [100, 150, 200, 250, 300, 450]. */
 export const UNLOCK = Object.values(LADDER).flat().sort((a, b) => a - b);
 /** Spielt dieses Motiv im Paket bei dieser Drohnenzahl? (Mindestzahl an der Fassung des Pakets) */
@@ -225,20 +248,28 @@ function occasionsFor(locale) { const t = createTranslator(locale);
   ] },
   { id: 'launch', motifs: [
     motif('logo', 'Logo', v('clipOr:fs-logo:clipOr:fe-logo:logo', t('showConfigurator.exampleLogoWithLightSkating')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))),
+    showLogo('amazon', t),
     withoutTier(withoutTier(ab(motif('qr', 'QR-Code', v('qr2d', t('showConfigurator.qrCodeWithScanMe')), v('qrHorizon', t('showConfigurator.aLightBeamScansTheQrCodeBuildsUp')), v('qrLogoStory', t('showConfigurator.qrLogoStoryCaption'))), { SPARK: 150 }), 'ODYSSEY', 'logo'), 'HORIZON', 'logo'),
     motif('rakete', t('showConfigurator.rocket'), v('rocket', t('showConfigurator.rocketStagesSeparate')), v('rocketStory', t('showConfigurator.rocketBecomesSatellite')), v('rocketStory', t('showConfigurator.rocketBecomesSatellite'))),
+    showLogo('puma', t),
     ab(motif('satellit', t('showConfigurator.satellite'), null, v('satellite3d', t('showConfigurator.satellite3dCaption')), v('satelliteStory', t('showConfigurator.satelliteStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     shared.kompassgross,
+    showLogo('sparkasse', t),
     withShowClip(catalogMotif('galaxie', 'launch', t, locale), 'fs-galaxie'),
     catalogMotif('batterie', 'launch', t, locale),
+    showLogo('eon', t),
     catalogMotif('atom', 'launch', t, locale),
     ((m) => ({ ...m, tiers: { ...m.tiers, ODYSSEY: { ...m.tiers.ODYSSEY, build: 'robotGripperStory' } } }))(catalogMotif('roboter', 'launch', t, locale)),
+    showLogo('spotify', t),
     withoutTier(ab(motif('robotergreifer', t('showConfigurator.robotArm'), null, v('robotArm3d', t('showConfigurator.robotArm3dCaption')), v('robotArmStory', t('showConfigurator.robotArmStoryCaption')), ['HORIZON', 0]), { HORIZON: 400 }), 'ODYSSEY', 'roboter'),
     catalogMotif('zahnraeder', 'launch', t, locale),
+    showLogo('edeka', t),
     ab(motif('foerderband', t('showConfigurator.conveyor'), null, v('conveyor3d', t('showConfigurator.conveyor3dCaption')), v('conveyorStory', t('showConfigurator.conveyorStoryCaption')), ['HORIZON', 0]), { HORIZON: 400, ODYSSEY: 400 }),
     motif('idee', t('showConfigurator.lightBulb'), v('bulb2d', t('showConfigurator.aLightBulbTheIdea')), v('bulbStory', t('showConfigurator.aLightBulbFormsAroundAFilamentAndShines')), v('bulbStory', t('showConfigurator.aLightBulbFormsAroundAFilamentAndShines'))),
+    showLogo('nfl', t),
     ((m) => ({ ...m, tiers: { ...m.tiers, HORIZON: { ...m.tiers.HORIZON, build: 'tachoCarStory', caption: t('showConfigurator.tachoCarStoryCaption') }, ODYSSEY: { ...m.tiers.ODYSSEY, build: 'tachoCarStory', caption: t('showConfigurator.tachoCarStoryCaption') } } }))(catalogMotif('drehzahl', 'launch', t, locale)),
     withoutTier(withoutTier(catalogMotif('sportwagen', 'launch', t, locale), 'ODYSSEY', 'drehzahl'), 'HORIZON', 'drehzahl'),
+    showLogo('fckoeln', t),
     ab(motif('rennstrecke', t('showConfigurator.rennstrecke.label'), null, v('sportsCarTrack3d', t('showConfigurator.rennstrecke.caption3d')), v('sportsCarTrackStory', t('showConfigurator.rennstrecke.captionStory')), ['HORIZON', 0]), { HORIZON: 500, ODYSSEY: 500 }),
     shared.zeppelin,
     shared.dampflok,
@@ -309,8 +340,10 @@ function occasionsFor(locale) { const t = createTranslator(locale);
   ] },
   { id: 'festival', motifs: [
     motif('fernsehturm', t('showConfigurator.wahrzeichen.fernsehturm'), v('fernsehturm2d', t('showConfigurator.wahrzeichen.fernsehturm2d')), v('fernsehturm3d', t('showConfigurator.wahrzeichen.fernsehturm3d')), v('fernsehturmPlus', t('showConfigurator.wahrzeichen.fernsehturmPlus'))),
+    showLogo('nieheim', t),
     motif('brandenburgertor', t('showConfigurator.wahrzeichen.tor'), v('tor2d', t('showConfigurator.wahrzeichen.tor2d')), v('tor3d', t('showConfigurator.wahrzeichen.tor3d')), v('torPlus', t('showConfigurator.wahrzeichen.torPlus'))),
     motif('koelnerdom', t('showConfigurator.wahrzeichen.dom'), v('dom2d', t('showConfigurator.wahrzeichen.dom2d')), v('dom3d', t('showConfigurator.wahrzeichen.dom3d')), v('domPlus', t('showConfigurator.wahrzeichen.domPlus'))),
+    showLogo('eisenhuettenstadt', t),
     motif('elbphilharmonie', t('showConfigurator.wahrzeichen.elphi'), v('elphi2d', t('showConfigurator.wahrzeichen.elphi2d')), v('elphi3d', t('showConfigurator.wahrzeichen.elphi3d')), v('elphiPlus', t('showConfigurator.wahrzeichen.elphiPlus'))),
     motif('rheinturm', t('showConfigurator.wahrzeichen.rheinturm'), v('rheinturm2d', t('showConfigurator.wahrzeichen.rheinturm2d')), v('rheinturm3d', t('showConfigurator.wahrzeichen.rheinturm3d')), v('rheinturmPlus', t('showConfigurator.wahrzeichen.rheinturmPlus'))),
     motif('schwebebahn', t('showConfigurator.wahrzeichen.schwebebahn'), v('schwebebahn2d', t('showConfigurator.wahrzeichen.schwebebahn2d')), v('schwebebahnPlus', t('showConfigurator.wahrzeichen.schwebebahnPlus')), v('schwebebahnPlus', t('showConfigurator.wahrzeichen.schwebebahnPlus'))),

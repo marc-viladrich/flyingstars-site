@@ -41,6 +41,7 @@ const loadText = once(() => import("./text.js"));
 const loadDevil = once(() => import("./bokkenrijders-quelle.js"));
 const loadSkull = once(() => import("./bokkenrijders.js"));
 const loadClips = once(() => import("./showclip.js"));
+const loadShowLogos = once(() => import("./show-logos.js"));
 const textTiers = new Map(["SPARK", "HORIZON", "ODYSSEY"].map((tier) => ["text" + tier, tier]));
 const aliases = {
   medalStory: "diveStory", fireworkFinale: "fireworkStory",
@@ -132,6 +133,11 @@ export async function prepareScene(version, n) {
   if (build.startsWith("catalog:")) {
     const [, key, tier] = build.split(":");
     const render = await prepareCatalogScene(key, tier, n);
+    return () => render(caption);
+  }
+  if (build.startsWith("showlogo:")) {
+    const { prepareShowLogo } = await loadShowLogos();
+    const render = await prepareShowLogo(build.slice(9), n);
     return () => render(caption);
   }
   // Ausschnitte aus echten Shows (scenes/showclip.js): „showclip:<id>[+<id>…]“, oder „clipOr:<id>[+<id>…]:<Bauname>“ =

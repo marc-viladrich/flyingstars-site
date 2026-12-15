@@ -13,7 +13,8 @@ const catalogMotif = (m) => 'flat' in m;
 const has3d = (m) => catalogMotif(m) ? Boolean(KLASSE_KATALOG[m.catalog] || STUFE_FORMATION[m.catalog]) : Boolean(STUFE_EIGEN[m.id]);
 
 test('3D zeigt ab 200 Drohnen alle eingestuften Motive (auch Figuren/Tiere/Szenen) und kein Katalogmotiv ohne 3D-Fassung', () => {
-  for (const o of OCCASIONS) for (const m of o.motifs) if (m.tiers.HORIZON) {
+  // echte Show-Logos (show-logos.test.mjs) spielen ab ihrer Punktzahl in jeder Art, ohne 3D-Fassung
+  for (const o of OCCASIONS) for (const m of o.motifs) if (m.tiers.HORIZON && !m.realLogo) {
     assert.ok(has3d(m), `${o.id} ${m.id}: in 3D ohne 3D-Fassung`);
     assert.ok(['3D', '3D+'].includes(stufeOf(m)), `${o.id} ${m.id}: Stufe ${stufeOf(m)} in 3D`);
   }
@@ -30,7 +31,7 @@ test('3D+ zeigt alle eingestuften Motive und kein Katalogmotiv ohne 3D-Fassung',
 });
 
 test('jedes eigene Motiv mit 3D-Fassung hat eine Stufe (neue Motive fallen sonst durch)', () => {
-  for (const o of OCCASIONS) for (const m of o.motifs) if (!catalogMotif(m) && (m.tiers.HORIZON || (m.tiers.ODYSSEY && m.tiers.SPARK))) assert.ok(STUFE_EIGEN[m.id], `${o.id} ${m.id}: keine Stufe in STUFE_EIGEN`);
+  for (const o of OCCASIONS) for (const m of o.motifs) if (!catalogMotif(m) && !m.realLogo && (m.tiers.HORIZON || (m.tiers.ODYSSEY && m.tiers.SPARK))) assert.ok(STUFE_EIGEN[m.id], `${o.id} ${m.id}: keine Stufe in STUFE_EIGEN`);
 });
 
 test('am Einstieg jeder Art spielen je Anlass mindestens drei Motive, mehr Drohnen nehmen keins weg', () => {

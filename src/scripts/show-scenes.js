@@ -61,7 +61,7 @@ export async function buildSequence(motifs, pkg, n, tint, occasion = "", { conti
         b.fitPts = (b.fitPts ?? b.pts).map(([x, y, z]) => [x + 0.06, y + 0.05, z]);
       }
       if (i === all.length - 1) b.hold ??= TEMPO.hold;
-      b.pts = tinted(b.pts);
+      if (!b.realLogo) b.pts = tinted(b.pts); // echte Logos behalten ihre Farben (scenes/show-logos.js)
       beats.push(b);
     });
   }

@@ -67,7 +67,7 @@
   /* Bühne als Pause-Knopf (vierzehnte Fassung): liegt über der Leinwand, unter Steuerung und Meldungen */
   .cfg-hit { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
   .cfg-hit:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: -0.1875rem; }
-  .cfg-caption, .cfg-toast, .cfg-flash, .cfg-drop { z-index: 2; }
+  .cfg-caption, .cfg-toast, .cfg-real-note, .cfg-flash, .cfg-drop { z-index: 2; }
   .cfg-caption { pointer-events: none; }
   .cfg-player, .cfg-error { z-index: 3; }
   /* kurzes Zeichen in der Mitte, was der Klick bewirkt hat (wie bei YouTube), danach weg */
@@ -172,6 +172,27 @@
     .cfg-toast.is-on::after { animation: none; transform: none; }
     .cfg-toast.is-on::before { animation: none; }
   }
+  /* 15.12.2026 (Fable-Entwurf, Logo-Modus entfallen): Echtes Show-Logo auf der Bühne. Warmes Bodenlicht UNTER dem Canvas
+     (steht im Markup vor ihm), der deckende Grund blendet den Cyan-Schein der Bühne aus; Drohnen bleiben unberührt. Der
+     Hinweis ist ein ruhiges Geschwister des Freischalt-Hinweises (gleicher Platz und Hof, ohne Verlauf und Funken), der
+     Freischalt-Hinweis hat Vorrang. Zustand: data-real-logo an .cfg-stage, .is-on am Hinweis (setRealLogo im Skript). */
+  .cfg-real { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse 90% 58% at 50% 114%, rgb(var(--rgb-logo-amber) / 0.26), rgb(var(--rgb-logo-amber) / 0.09) 48%, rgb(var(--rgb-logo-amber) / 0) 80%), var(--media-ground);
+    transition: opacity var(--dur-slow) var(--ease-scene); }
+  .cfg-stage[data-real-logo] .cfg-real { opacity: 1; transition-duration: var(--dur-ambient); }
+  .cfg-real-note { position: absolute; top: 1rem; left: 0; right: 0; width: fit-content; margin: 0 auto; max-width: calc(100% - 10rem); padding: var(--space-2-5) var(--space-7);
+    background: radial-gradient(closest-side, rgb(var(--rgb-media-ground) / 0.78), rgb(var(--rgb-media-ground) / 0.5) 60%, rgb(var(--rgb-media-ground) / 0));
+    color: var(--muted); font: 400 var(--text-label)/1.35 var(--display); letter-spacing: 0.01em; text-align: center; white-space: nowrap;
+    opacity: 0; transform: translateY(-0.25rem); filter: blur(0.375rem); pointer-events: none;
+    transition: opacity var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default), filter var(--dur-standard) var(--ease-default); }
+  .cfg-real-note b { font-weight: 600; color: var(--text); }
+  .cfg-real-note b:not(:empty)::after { content: "·"; margin: 0 0.5em; font-weight: 400; color: var(--muted); }
+  .cfg-real-note.is-on { opacity: 1; transform: none; filter: none; transition-duration: var(--dur-reveal); transition-delay: var(--dur-reveal); }
+  .cfg-toast.is-on ~ .cfg-real-note { opacity: 0; transition-duration: var(--dur-standard); transition-delay: 0s; }
+  @media (prefers-reduced-motion: reduce) {
+    .cfg-real, .cfg-real-note { transition: none; transform: none; filter: none; }
+    .cfg-real-note.is-on { transition-delay: 0s; }
+  }
   /* package buttons like the pricing calculator: one segment per package, the chosen one in its package colour */
   .cfg-pkgs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-12); }
   .cfg-pkgs label { position: relative; z-index: 1; cursor: pointer; }
@@ -261,6 +282,8 @@
     .cfg-panel { gap: var(--space-6-5); }
     .cfg-caption { font-size: var(--text-label); }
     .cfg-toast { top: 3rem; max-width: calc(100% - 1.75rem); }
+    .cfg-real-note { top: 3rem; max-width: calc(100% - 1.75rem); }
+    .cfg-real { background: radial-gradient(ellipse 120% 52% at 50% 116%, rgb(var(--rgb-logo-amber) / 0.24), rgb(var(--rgb-logo-amber) / 0.08) 48%, rgb(var(--rgb-logo-amber) / 0) 80%), var(--media-ground); }
     .cfg-player { left: 0.625rem; right: 0.625rem; bottom: 0.625rem; gap: var(--space-0-5); }
     .cfg-player button { height: 2.125rem; min-width: 2rem; padding: 0 var(--space-1-5); }
     .cfg-rate button { padding: 0 var(--space-1-25); }

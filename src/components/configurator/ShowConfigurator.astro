@@ -76,6 +76,8 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
     {hasHead && Astro.slots.has('facts') && <div class="cfg-facts" data-head-part><slot name="facts" /></div>}
     {hasHead && Astro.slots.has('intro') && <div class="cfg-intro" data-head-part><slot name="intro" /></div>}
     <div class="cfg-stage" role="group" aria-label={t('showconfigurator.showPreview')} aria-describedby="cfg-scene" data-bleed>
+      {/* 15.12.2026 (Fable-Entwurf): echtes Show-Logo auf der Bühne = warmes Bodenlicht UNTER dem Canvas + Hinweis */}
+      <span class="cfg-real" aria-hidden="true"></span>
       <canvas id="cfg-field" aria-hidden="true"></canvas>
       {/* vierzehnte Fassung: ein Klick irgendwo auf die Bühne hält die Vorführung an oder lässt sie weiterlaufen (wie bei
            YouTube); als echter Knopf erreichbar, Leertaste und Eingabe schalten um */}
@@ -84,6 +86,7 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
       <div class="cfg-caption"></div>
       <span class="sr-only" id="cfg-scene">{firstCaption}</span>
       <p class="cfg-toast" id="cfg-toast" role="status"></p>
+      <p class="cfg-real-note" id="cfg-real-note" aria-hidden="true"><b></b><span>{t('showconfigurator.realLogoNote')}</span></p>
       <p class="cfg-error" id="cfg-error" role="status" hidden>{t('showconfigurator.thePreviewIsCurrentlyUnavailableYouCanStillChooseA')}</p>
       <div class="cfg-player" id="cfg-player" role="group" aria-label={t('showconfigurator.previewPlayback')}>
         <button type="button" class="cfg-play" id="cfg-play" aria-label={t('showconfigurator.pauseThePreview2')} data-paused="false">
@@ -153,9 +156,7 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
         <legend>{t('showconfigurator.occasion')}</legend>
         <div class="chips chips-quiet cfg-occasions" id="cfg-occasion">
           {list.map((o, i) => <label data-occasion={o.id}><input type="radio" name="occasion" value={o.id} checked={i === 0} /><span>{o.label}</span></label>)}
-          {/* Runde 27 (Marc 12.11.: der Logo-Modus als Schalter war nicht verständlich genug): „Euer Logo“ als Anlass mit
-               Verlaufsrahmen; Kundenlogos als Formation, bis ein eigenes Logo da ist */}
-          <label data-occasion="logo" class="cfg-occ-logo"><input type="radio" name="occasion" value="logo" /><span>{t('logoMode.occasion')}</span></label>
+          {/* 15.12.2026 (Moritz/Flo): kein Anlass „Logo“ mehr; die echten Logos spielen als Motive unter Unternehmen/Gemeinden */}
         </div>
       </fieldset>
 

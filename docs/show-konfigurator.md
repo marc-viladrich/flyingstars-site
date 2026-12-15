@@ -4,6 +4,18 @@ Gültiger Stand: 20.11.2026 (Runde 9). Dieser Abschnitt beschreibt den aktuellen
 protokolliert alle Fassungen seit Oktober in zeitlicher Reihenfolge; dort beschriebene Modelle (Paketwahl, Ergebnis-Spalte,
 Leistungsvergleich) gelten nur, wenn dieser Abschnitt sie nennt.
 
+## Echte Logos statt Logo-Modus (15.12.2026)
+
+Moritz/Flo: kein eigener Anlass „Logo“ mehr. Die zehn echten Show-Logos (`SHOW_LOGOS` in
+`src/content/show-configurator.js`, Punkte aus `public/media/logo-modus/showcase-logos.json`) spielen als Motive: acht
+Firmenlogos früh in „Unternehmen“ (`launch`), Stadt Nieheim und Eisenhüttenstadt in „Gemeinden“ (`festival`). Jedes ab
+seiner Punktzahl (auf die Stufe gebündelt wie Katalogmotive) und danach in jeder größeren Show; Bauname `showlogo:<id>`
+(`scenes/show-logos.js`), weiße Logopunkte werden nicht in die Farbe der Art umgefärbt. Steht ein echtes Logo auf der
+Bühne, wird das Bodenlicht warm und oben steht „<Name> · aus einer echten Show“ (Fable-Entwurf; `.cfg-real`,
+`.cfg-real-note`, `setRealLogo` an `onBeat`; der Freischalt-Hinweis hat Vorrang). Nicht übernommen: FCK AFD und die
+Beispiel-Logos Bayern/Franken/Hamburg/Hessen. Alte Links `?anlass=logo`, `?mode=logo`, `#logo-showcase` öffnen „Unternehmen“;
+`?entwurf=` zeigt Logo-Entwürfe weiter intern im alten Schaufenster. Wächter: `src/scripts/show-logos.test.mjs`.
+
 ## Wo er steht
 
 - Komponente `src/components/configurator/ShowConfigurator.astro`, einziger Einsatz auf der Preisseite

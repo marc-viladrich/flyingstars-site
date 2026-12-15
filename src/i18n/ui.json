@@ -7498,5 +7498,15 @@
     "de": "Frühbucher",
     "en": "Early booking",
     "nl": "Vroegboeken"
+  },
+  "showconfigurator.realLogoNote": {
+    "de": "aus einer echten Show",
+    "en": "from a real show",
+    "nl": "uit een echte show"
+  },
+  "showConfigurator.realLogoCaption": {
+    "de": "{name}: Logo aus einer echten Show",
+    "en": "{name}: logo from a real show",
+    "nl": "{name}: logo uit een echte show"
   }
 }
