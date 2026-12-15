@@ -1,5 +1,5 @@
 import { LOGO_BODY_LIMIT, logoAttachments } from '../../src/content/logo-attachments.mjs';
-import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS,FEEDBACK_MAX} from '../../src/content/inquiry.mjs';
+import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS,FEEDBACK_MAX,INDOOR_FROM,dronesValid,suggestedDrones} from '../../src/content/inquiry.mjs';
 import {FORM_OCCASION_IDS,occasionLabel} from '../../src/content/occasions.mjs';
 import { createTranslator } from '../../src/i18n/ui.mjs';
 import { LOCALES, localizedHref, localeFromPath } from '../../src/i18n/routing.mjs';
@@ -8,7 +8,7 @@ import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
 import { teamMail, confirmationMail, sourceMail, teamSubject, SOURCE_LABEL, MAIL_ASSETS, EXTRA_LABEL } from '../../src/server/contact-mails.mjs';
-import { showQuote, dronesForPackage, tierOf, DRONES_START, TIER_IDS, type TierId } from '../../src/content/price-model.mjs';
+import { showQuote, dronesForPackage, tierOf, TIER_IDS, type TierId } from '../../src/content/price-model.mjs';
 import { money } from '../../src/lib/price-core.mjs';
 import { percent } from '../../src/content/offer-core.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
@@ -134,7 +134,8 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   if (extra.ref && !INQUIRY_REF.test(extra.ref)) return fail(400, 'contactAPI.additional');
   if (extra['datum-offen'] && extra['datum-offen'] !== 'ja') return fail(400, 'contactAPI.openDate');
   if (extra.datum && (!/^\d{4}-\d{2}-\d{2}$/.test(extra.datum) || !Number.isFinite(Date.parse(extra.datum)) || new Date(extra.datum).toISOString().slice(0, 10) !== extra.datum)) return fail(400, 'contactAPI.date');
-  if (extra.drohnen && (!/^\d+$/.test(extra.drohnen) || Number(extra.drohnen) < INQUIRY_LIMITS.dronesMin || Number(extra.drohnen) > INQUIRY_LIMITS.dronesMax)) return fail(400, 'contactAPI.drones');
+  // Runde 5 (Marc, 15.12.2026): mit Indoor gilt dessen Spanne (show-extras.json indoor.drones), sonst ab dronesMin
+  if (!dronesValid(extra.drohnen, extras)) return fail(400, 'contactAPI.drones');
   if (name.length > MAX.name || email.length > MAX.email || message.length > MAX.message) return fail(400, 'contactAPI.length');
   if (!isMailbox(email)) return fail(400, 'contactAPI.email');
   if (CONTROL.test(name) || CONTROL.test(email) || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(message)) return fail(400, 'contactAPI.characters');
@@ -169,8 +170,9 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   // alten Formularen die Zahl des früheren Pakets. Dazu der Ab-Preis wie im Formular (price-model.mjs).
   const ART_PACKAGE: Record<string, string> = { '2d': 'SPARK', '3d': 'HORIZON', story: 'ODYSSEY' };
   const dronesSuggested = !extra.drohnen;
-  const drones = extra.drohnen || String(dronesForPackage(extra.paket) ?? dronesForPackage(ART_PACKAGE[extra.art]) ?? DRONES_START);
-  const quote = showQuote(Number(drones), tier || 'freie-hand', extra.datum), from = quote.amount;
+  // Indoor ohne Zahl: die kleinste Indoor-Zahl als Richtwert; der Ab-Preis hebt wie im Formular auf den Indoor-Einstieg
+  const drones = extra.drohnen || String(suggestedDrones(extras, dronesForPackage(extra.paket) ?? dronesForPackage(ART_PACKAGE[extra.art])));
+  const quote = showQuote(Number(drones), tier || 'freie-hand', extra.datum), from = extras.includes('indoor') ? Math.max(quote.amount, INDOOR_FROM) : quote.amount;
   // Saisonaufpreis und Frühbuchungsrabatt als eigene Zeilen (im Ab-Preis schon eingerechnet), leer, wenn sie nicht gelten
   const season = (locale: string) => (quote.surcharge ? `+${money(quote.surcharge, locale)}` : '');
   const early = (locale: string) => (quote.discount ? `−${percent(quote.discount, locale)}` : '');

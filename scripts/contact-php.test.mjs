@@ -143,7 +143,7 @@ test('Anfrage DE mit allen Feldern, Richtwerten, Turnstile, Signatur und Blindko
 });
 
 test('Anfrage EN multipart mit Logo (SVG als ZIP, PNG-Vorschau) und kommagetrennten Extras', { skip }, async (t) => {
-  const fields = { ...inquiry, locale: 'en', extras: 'film,indoor,behoerden', drohnen: '237', budget: 'ca. 25.000 €', ref: 'ab0123456789', 'cf-turnstile-response': 'token' };
+  const fields = { ...inquiry, locale: 'en', extras: 'film,indoor,behoerden', drohnen: '45', budget: 'ca. 25.000 €', ref: 'ab0123456789', 'cf-turnstile-response': 'token' };
   const files = [['logo-original', 'Unser Logo.svg', 'image/svg+xml', SVG], ['logo-preview', 'preview.png', 'image/png', PNG]];
   const ts = await same(t, { fields, files, headers: { referer: `${ORIGIN}/en/kontakt/`, accept: 'application/json' }, config: FULL });
   assert.deepEqual(ts.mails[0].mail.attachments.map((a) => a.name), ['logo-original.svg.zip', 'logo-preview.png']);
@@ -161,7 +161,7 @@ test('NL ohne JavaScript, offenes Datum, Paket aus alten Links, keine Extras: 30
 // Preismodell 2027 (12.12.2026): Drohnenzahl (leer = Richtwert 200) und Ab-Preis statt Art der Show; alte Formulare schicken
 // art oder paket, die zählen als Drohnenzahl des früheren Pakets
 test('Drohnenzahl und Ab-Preis: Richtwert, krumme Zahl, Grenzen, Großanfrage, alte Formulare mit Art oder Paket', { skip }, async (t) => {
-  for (const change of [{ drohnen: '' }, { drohnen: '455', extras: ['schweiz', 'film', 'indoor'] }, { drohnen: '100' }, { drohnen: '690' }, { drohnen: '699' }, { drohnen: '700' }, { drohnen: '1000' }, { drohnen: '1500' }, { drohnen: '1501' }, { drohnen: '2500', budget: 'ca. 200.000 €' }, { art: 'story', drohnen: '' }, { art: 'offen', drohnen: '' }, { paket: 'SPARK', drohnen: '' }, { paket: 'ODYSSEY', drohnen: '150' }]) {
+  for (const change of [{ drohnen: '' }, { drohnen: '455', extras: ['schweiz', 'film'] }, { drohnen: '40', extras: ['schweiz', 'film', 'indoor'] }, { drohnen: '', extras: ['indoor'] }, { drohnen: '50', extras: ['indoor'], stufe: 'detail' }, { drohnen: '100' }, { drohnen: '690' }, { drohnen: '699' }, { drohnen: '700' }, { drohnen: '1000' }, { drohnen: '1500' }, { drohnen: '1501' }, { drohnen: '2500', budget: 'ca. 200.000 €' }, { art: 'story', drohnen: '' }, { art: 'offen', drohnen: '' }, { paket: 'SPARK', drohnen: '' }, { paket: 'ODYSSEY', drohnen: '150' }]) {
     await same(t, { fields: { ...inquiry, ...change, locale: 'nl', ref: '' }, headers: { referer: `${ORIGIN}/nl/kontakt/`, accept: 'application/json' } });
   }
 });
@@ -209,12 +209,25 @@ test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl ab 100 (ohne Obergr
 test('Prüfungen: gleiche Statuscodes und Meldungen in JSON und als Seite', { skip }, async (t) => {
   const cases = [
     { name: 'x', email: 'ungültig' }, { extras: 'film,Film' }, { anlass: 'unbekannt' }, { datum: '2027-02-30' }, { datum: '2027-2-3' },
-    { drohnen: '99' }, { drohnen: '100001' }, { drohnen: '2.5' }, { art: 'story', drohnen: '250' }, { art: '4d' }, { name: 'Bad\u0007Name' }, { message: 'x'.repeat(5001) }, { 'form-duration': '1500' },
+    { drohnen: '99' }, { drohnen: '100001' }, { drohnen: '19', extras: 'indoor' }, { drohnen: '60', extras: 'film,indoor' }, { drohnen: '455', extras: ['indoor'] }, { drohnen: '2.5' }, { art: 'story', drohnen: '250' }, { art: '4d' }, { name: 'Bad\u0007Name' }, { message: 'x'.repeat(5001) }, { 'form-duration': '1500' },
     { telefon: '123\r\nBcc: x@example.test' }, { 'datum-offen': 'vielleicht' }, { ref: 'XYZ' }, { paket: 'MEGA' }, { name: '', email: '' }, { website: 'bot' },
   ];
   for (const change of cases) for (const accept of ['application/json', 'text/html']) {
     await same(t, { fields: { ...inquiry, locale: 'nl', ...change }, headers: { referer: `${ORIGIN}/nl/kontakt/`, accept } });
   }
+});
+
+// Runde 5 (Marc, 15.12.2026): Indoor fliegt mit 20–50 Drohnen (show-extras.json indoor.drones); beide Endpoints prüfen das,
+// leer gilt die kleinste Indoor-Zahl als Richtwert, und der Ab-Preis der Mails beginnt beim Indoor-Einstieg
+test('Indoor: Drohnenspanne, Richtwert und Ab-Preis in Pages Function und PHP gleich', { skip }, async (t) => {
+  for (const [drohnen, status] of [['20', 200], ['50', 200], ['19', 400], ['51', 400], ['200', 400]]) {
+    const ts = await same(t, { fields: { ...inquiry, drohnen, extras: ['indoor'], ref: '' }, headers: DE_FORM });
+    assert.equal(ts.status, status, drohnen);
+  }
+  assert.equal((await same(t, { fields: { ...inquiry, drohnen: '200', extras: ['film'], ref: '' }, headers: DE_FORM })).status, 200, 'ohne Indoor gilt die normale Spanne');
+  const ts = await same(t, { fields: { ...inquiry, drohnen: '', extras: ['indoor'], ref: '' }, headers: DE_FORM });
+  assert.match(ts.mails[0].mail.text, /20 Drohnen \(Richtwert\)/);
+  assert.match(ts.mails[0].mail.text, /ab 15\.000 €/);
 });
 
 test('Anfragerahmen: Herkunft, Inhaltstyp, Größe, doppelte Felder, fremde Dateien, GET', { skip }, async (t) => {

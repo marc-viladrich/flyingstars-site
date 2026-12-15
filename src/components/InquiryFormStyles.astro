@@ -111,6 +111,24 @@
   span ~ :global(:where(.inquiry) .ask .fb-x[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .fb-x:hover) { color: var(--text); background: rgb(var(--rgb-amber) / 0.2); }
   span ~ :global(:where(.inquiry) .ask .fb-x:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: 0.0625rem; }
+  /* Im Paket enthaltene Extras (Runde 5, Marc 15.12.2026: statt „… inklusive“): angehakt, gesperrt, in der Farbe des
+     gewählten Pakets (--tier-c, contact.ts aus price-model.json) wie der gewählte Paket-Chip darüber; selbst gewählte bleiben
+     weiß. Der Feedback-Chip nennt die Schleifen des Pakets, eigene Zusatzrunden stehen als weißes „+1“ darin. */
+  span ~ :global(:where(.inquiry) .ask .chips label.is-included) { cursor: default; }
+  span ~ :global(:where(.inquiry) .ask .chips label.is-included > input + span) { color: var(--ground); background: var(--tier-c); border-color: var(--tier-c); }
+  span ~ :global(:where(.inquiry) .ask .fb-chip label.is-included .fb-n) { margin-left: var(--space-0-5); padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--text); color: var(--ground); line-height: 1.5; }
+  span ~ :global(:where(.inquiry) .ask .fb-chip:has(label.is-included) .fb-x) { color: var(--ground); }
+  span ~ :global(:where(.inquiry) .ask .fb-chip:has(label.is-included) .fb-x:hover) { color: var(--ground); background: rgb(var(--rgb-ground) / 0.16); }
+  span ~ :global(:where(.inquiry) .ask .fb-chip:has(label.is-included) .fb-x:focus-visible) { outline-color: var(--ground); }
+  /* Nachtrag Runde 5: Gruppen „im Paket enthalten“ / „Weitere Extras“ (Trennzeile aus global.css). Wechselt ein Chip beim
+     Paketwechsel die Gruppe, blendet er kurz auf, ohne Flugbahn; ohne Bewegung gar nicht. */
+  span ~ :global(:where(.inquiry) .ask .chips-divider) { margin: var(--space-3) 0 var(--space-0-5); }
+  span ~ :global(:where(.inquiry) .ask .chips-divider--top) { margin-top: var(--space-0-5); }
+  @media (prefers-reduced-motion: no-preference) {
+    span ~ :global(:where(.inquiry) .ask .chips > .is-regrouped) { animation: chip-regroup var(--dur-enter) var(--ease-default); }
+  }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .chips > .is-regrouped) { animation: none; }
+  @keyframes chip-regroup { from { opacity: 0.25; } to { opacity: 1; } }
   @media (prefers-reduced-motion: no-preference) {
     span ~ :global(:where(.inquiry) .ask .drones-star) { transition: opacity var(--dur-control-soft) var(--ease-default), transform var(--dur-control-long) var(--ease-image); }
     span ~ :global(:where(.inquiry) .ask .drones-price.is-variable-on b),

@@ -1,7 +1,7 @@
 import { revealPanel } from './ui-motion';
 import { logoInquiryReady, getLogoInquiry } from './logo-inquiry.mjs';
 import { logoInquiryForm } from './logo-inquiry-form';
-import {parseInquiry,inquiryEstimate,includedExtra,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS} from '../content/inquiry.mjs';
+import {parseInquiry,inquiryEstimate,includedExtra,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS,INDOOR_DRONES,fitDrones,indoorSwitch,tierIncludes,extraState} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
@@ -120,10 +120,14 @@ if (form) {
     window.setTimeout(done, 1400);
   };
   const extraCost = (id: string, tier: string) => includedExtra(id, tier) ? 0 : (EXTRA_AMOUNTS as Record<string, number>)[id] ?? 0;
+  // Runde 5 (Marc, 15.12.2026): Was das Paket enthält, ist im Formular angehakt (Paketfarbe, gesperrt); was jemand selbst
+  // gewählt hat, steht in `own`. Preis, gemeinsamer Zustand und Versand gehen allein von `own` aus.
+  const own = new Set<string>();
+  let beforeIndoor: string | undefined; // Feldinhalt vor der Wahl von Indoor (indoorSwitch)
+  const ownList = () => extraInputs.filter((input) => input.value !== 'feedback' && own.has(input.value)).map((input) => input.value);
   const tierCost = (tier: string, rounds: number) => {
     const design = PRICE_MODEL.tiers.find((x) => x.id === tier)?.surcharge ?? 0;
-    return extraInputs.reduce((sum, input) => input.checked && input.value !== 'feedback'
-      ? sum + extraCost(input.value, tier) : sum, design + rounds * EXTRA_AMOUNTS.feedback);
+    return ownList().reduce((sum, id) => sum + extraCost(id, tier), design + rounds * EXTRA_AMOUNTS.feedback);
   };
   // Zwischenwerte des Zähllaufs auf volle 50 € wie im Konfigurator, der Endwert genau (Extras wie 490 € sind keine 50er).
   // Ohne Termin „ab …“, mit Termin der genaue Betrag.
@@ -131,10 +135,15 @@ if (form) {
   const rounded = (v: number) => v === target ? v : Math.round(v / 50) * 50;
   const setPrice = counter(priceEl, { format: (v: number) => exact ? shown$(rounded(v)) : startingPrice(rounded(v), locale) });
   const typedDrones = () => { const n = Number(dronesInput.value); return dronesInput.value && Number.isFinite(n) && n > 0 ? Math.round(n) : undefined; };
+  /** Indoor gewählt? Dann gilt dessen Drohnenspanne (show-extras.json indoor.drones, Runde 5). */
+  const indoorOn = () => own.has('indoor');
+  /** Richtwert bei leerem Feld: Indoor mit seiner kleinsten Zahl, sonst der Startwert (Platzhalter). */
+  const startDrones = () => indoorOn() ? INDOOR_DRONES.min : DRONES_START;
   const note = (text: string) => { dronesNote.textContent = text; };
   const shownNumber = (n: number) => formatNumber(n, localeFormat(locale)); // 1.000 statt 1000
   /** Hinweis bei einer Großshow (über DRONES_MAX), sonst leer; eine Korrektur unter 100 überschreibt ihn in commit(). */
-  const largeNote = () => { const n = typedDrones(); note(n !== undefined && n > DRONES_MAX ? t('contactform.dronesLargeShow', { n: shownNumber(n) }) : ''); };
+  const largeNote = () => { const n = typedDrones(); note(n !== undefined && n > DRONES_MAX && !indoorOn() ? t('contactform.dronesLargeShow', { n: shownNumber(n) }) : ''); };
+  const indoorNote = () => t('contactform.dronesIndoor', { min: shownNumber(INDOOR_DRONES.min), max: shownNumber(INDOOR_DRONES.max) });
   // Kurzes Aufleuchten beim Neurechnen, damit man sieht: das ändert den Preis (ohne Bewegung: nur der neue Wert)
   let pulse = 0;
   const flash = () => {
@@ -181,10 +190,12 @@ if (form) {
     shownDiscount = pct;
   };
   const selectedTier = () => tierInputs.find((input) => input.checked)?.value ?? 'freie-hand';
+  // Paketname aus dem gerenderten Label: lokalisiert, ohne dynamischen UI-Schlüssel
+  const tierName = (tier: string | null) => form.querySelector<HTMLInputElement>(`[name=stufe][value="${tier}"]`)?.nextElementSibling?.firstChild?.textContent?.trim() ?? '';
   let feedbackCount = 0;
   const quoteFor = (day: string | null) => {
-    const picked = extraInputs.filter((input) => input.checked && input.value !== 'feedback').map((input) => input.value);
-    return inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? DRONES_START), picked, { tier: selectedTier(), date: day, feedbackCount });
+    const picked = ownList();
+    return inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? startDrones()), picked, { tier: selectedTier(), date: day, feedbackCount });
   };
   const syncPrice = () => {
     const { amount, discount, variable, dated } = quoteFor(date && !date.disabled ? date.value : null);
@@ -197,13 +208,14 @@ if (form) {
     exact = nextExact; target = amount; setPrice(amount);
     if (!first) flash();
   };
-  /** Getippte Drohnenzahl übernehmen: unter 100 anheben, nach oben offen. */
+  /** Getippte Drohnenzahl übernehmen: unter 100 anheben, nach oben offen; mit Indoor in dessen Spanne (fitDrones). */
   const commit = () => {
     const n = typedDrones();
     if (n === undefined) { note(''); syncPrice(); return; }
-    const next = Math.max(DRONES_MIN, n);
+    const { drones: next, note: why } = fitDrones(n, ownList());
     if (String(next) !== dronesInput.value) dronesInput.value = String(next);
-    if (next > n) note(t('contactform.dronesMin', { n: shownNumber(next) }));
+    if (why === 'indoor') note(indoorNote());
+    else if (why === 'min') note(t('contactform.dronesMin', { n: shownNumber(next) }));
     else largeNote();
     setFieldError(form, 'drohnen', '');
     syncPrice();
@@ -224,6 +236,7 @@ if (form) {
   const takeDrones = (value: unknown) => {
     const n = Math.round(Number(value));
     if (!Number.isFinite(n) || n < DRONES_MIN || n === typedDrones() || document.activeElement === dronesInput) return;
+    if (indoorOn()) { beforeIndoor = String(n); return; } // gilt wieder, sobald Indoor abgewählt ist
     if (!dronesInput.value && n === DRONES_START) return;
     setShow({ drones: n });
   };
@@ -236,9 +249,9 @@ if (form) {
     const step = { ArrowUp: DRONES_STEP, ArrowDown: -DRONES_STEP, PageUp: 10 * DRONES_STEP, PageDown: -10 * DRONES_STEP }[e.key];
     if (!step) return;
     e.preventDefault();
-    const n = typedDrones() ?? DRONES_START;
+    const n = typedDrones() ?? startDrones();
     const snapped = step > 0 ? Math.floor(n / DRONES_STEP) * DRONES_STEP + step : Math.ceil(n / DRONES_STEP) * DRONES_STEP + step;
-    dronesInput.value = String(Math.max(DRONES_MIN, snapped)); // nach oben offen, auch über 1.500
+    dronesInput.value = String(fitDrones(snapped, ownList()).drones); // nach oben offen, auch über 1.500; Indoor 20–50
     largeNote(); syncPrice(); shareDrones();
     dronesInput.dispatchEvent(new Event('input', { bubbles: true })); // Himmel und Hinweis sehen die Änderung
     hint.note('drohnen', true);
@@ -247,18 +260,11 @@ if (form) {
   dronesInput.addEventListener('change', () => { commit(); shareDrones(); });
   // Design-Mitsprache (Runde 3): wie die Chips der Paketwahl, Aufpreis im Preis
   let lastTier = 'freie-hand';
-  const includedHint = form.querySelector<HTMLElement>('[data-feedback-included]');
+  let renderExtras = () => {}; // unten bei den Extras: enthaltene in Paketfarbe, gesperrt
   const applyTier = (id: string | null) => {
     for (const input of tierInputs) input.checked = input.value === (id ?? 'freie-hand');
     lastTier = selectedTier();
-    const tier = PRICE_MODEL.tiers.find((x) => x.id === lastTier);
-    for (const input of extraInputs) {
-      if (input.value !== 'behoerden' && input.value !== 'kontrollzone') continue;
-      const label = input.nextElementSibling;
-      const name = input.dataset.short ?? '';
-      if (label) label.textContent = includedExtra(input.value, lastTier) ? t('contactform.includedExtra', { name }) : name;
-    }
-    if (tier && includedHint) includedHint.textContent = t('contactform.feedbackIncluded', { n: tier.feedbackLoops });
+    renderExtras();
   };
   applyTier(prefill.stufe ?? initial.tier);
   tierInputs.forEach((input) => input.addEventListener('change', () => {
@@ -349,7 +355,7 @@ if (form) {
   // Ohne interpolate-size (WebKit) bleibt details beim Zuklappen bis zum Ende offen und trägt solange data-closing
   const extrasOpen = () => extrasDetails.open && !extrasDetails.hasAttribute('data-closing');
   const renderExtrasButton = () => {
-    const open = extrasOpen(), count = extraInputs.filter((input) => input.checked).length;
+    const open = extrasOpen(), count = own.size + (feedbackCount ? 1 : 0); // nur selbst gewählte, nicht die des Pakets
     const icon = document.createElement('span');
     icon.setAttribute('aria-hidden', 'true'); icon.textContent = open ? '−' : '+';
     extrasAdd.replaceChildren(icon, ` ${open ? t('contactform.hideExtras') : count ? t('contactform.showExtras', { n: count }) : t('contactform.addExtras')}`);
@@ -371,16 +377,20 @@ if (form) {
   // Feedbackschleife als Zähler (Runde 3): jeder Klick zählt eine weitere Schleife (+1 … +4), danach wieder aus; das kleine
   // × daneben setzt direkt auf null. Je Schleife PRICE_MODEL.extras.feedback (inquiry.mjs). Gesendet als Extra „feedback“
   // (wie bisher) und als Anzahl im Feld `feedbackschleifen`; ohne JavaScript bleibt es ein einfacher Schalter (eine Schleife).
+  // Runde 5 (Marc, 15.12.2026: „inklusive“ ist schlecht): Der Chip nennt die Schleifen des Pakets („3 Feedbackschleifen“) und
+  // steht in der Paketfarbe; jede weitere zählt als weißes „+1“ … „+4“ dahinter (renderFeedback).
   let setFeedback = (_n: number, _share = true) => {};
+  let renderFeedback = () => {};
   if (feedbackInput) {
     const label = feedbackInput.closest('label')!, chip = label.querySelector('span')!;
-    const short = feedbackInput.dataset.short ?? '';
     const wrap = document.createElement('div');
     wrap.className = 'fb-chip';
     label.before(wrap); wrap.append(label);
+    // Textknoten statt <span>: jedes span in .chips bekommt sonst die Pill-Gestalt (global.css „.chips span“)
+    const nameEl = document.createTextNode('');
     const countEl = document.createElement('b');
     countEl.className = 'fb-n'; countEl.setAttribute('aria-hidden', 'true');
-    chip.append(countEl);
+    chip.replaceChildren(nameEl, countEl);
     const reset = document.createElement('button');
     reset.type = 'button'; reset.className = 'fb-x'; reset.hidden = true; reset.textContent = '×';
     reset.setAttribute('aria-label', t('contactform.feedbackReset'));
@@ -395,32 +405,122 @@ if (form) {
       countEl.textContent = feedbackCount ? `+${feedbackCount}` : '';
       wrap.classList.toggle('has-count', feedbackCount > 0);
       reset.hidden = feedbackCount === 0;
-      if (feedbackCount) feedbackInput.setAttribute('aria-label', t('contactform.feedbackCount', { label: short, n: feedbackCount }));
-      else feedbackInput.removeAttribute('aria-label');
+      renderFeedback();
       if (feedbackCount) { wrap.classList.remove('is-bump'); void wrap.offsetWidth; wrap.classList.add('is-bump'); }
       if (share && feedbackCount !== loadShowState().feedbackCount) updateShowState({ feedbackCount }, 'form');
       syncPrice(); renderExtrasButton();
+    };
+    renderFeedback = () => {
+      const tier = selectedTier(), loops = tierIncludes(tier).feedbackLoops, included = Number.parseInt(loops, 10) > 0;
+      nameEl.textContent = included ? t('contactform.feedbackChip', { n: loops }) : feedbackInput.dataset.short ?? '';
+      label.classList.toggle('is-included', included);
+      // ohne Zusatzrunden kein „zusätzlich 0“: dann nur Anzahl und Paket
+      if (included) feedbackInput.setAttribute('aria-label', feedbackCount
+        ? t('contactform.feedbackAria', { n: loops, tier: tierName(tier), extra: feedbackCount })
+        : `${t('contactform.feedbackChip', { n: loops })} (${t('contactform.includedIn', { tier: tierName(tier) })})`);
+      else feedbackInput.removeAttribute('aria-label');
     };
     // vor den übrigen change-Hörern: der Klick hat den Haken schon umgeschaltet, hier zählt er weiter
     const loop = EXTRA_AMOUNTS.feedback;
     feedbackInput.addEventListener('change', () => { const prev = feedbackCount; setFeedback((feedbackCount + 1) % (FEEDBACK_MAX + 1)); floatDelta(label, (feedbackCount - prev) * loop); });
     reset.addEventListener('click', () => { const prev = feedbackCount; setFeedback(0); floatDelta(label, -prev * loop); feedbackInput.focus({ preventScroll: true }); });
   }
+  // Runde 5 (Marc, 15.12.2026): Extras, die das gewählte Paket enthält (price-model.json includedFrom), sind angehakt, gesperrt
+  // und in der Farbe des Pakets (--tier-c); Bildschirmleser hören „im Paket … enthalten“. Wechselt das Paket, wechselt die
+  // Farbe mit; enthält das neue Paket das Extra nicht, ist es wieder aus, außer es war selbst gewählt (dann weiß gewählt).
+  // Nachtrag (Marc): die enthaltenen bilden eine eigene Gruppe mit gedämpfter Zwischenzeile, darunter „Weitere Extras“;
+  // dasselbe Muster wie die Gruppen im Logo-Schaufenster (Trennzeile, global.css :is(.cfg-sc-divider, .chips-divider)). Nur der Paketwechsel ordnet um, und
+  // die Pakete stehen über den Extras: was sich in der Höhe ändert, liegt unter dem Tipp-Punkt (Form-Scroll-Wächter).
+  // Umordnen ohne Flugbahn: Chips, die die Gruppe wechseln, blenden kurz auf (is-regrouped, ohne Bewegung: gar nicht).
+  const extrasChips = form.querySelector<HTMLElement>('[data-extras-field]');
+  const extrasList = extrasChips?.querySelector<HTMLElement>('.chips') ?? null;
+  const extrasOrder = extrasList ? [...extrasList.children] as HTMLElement[] : [];
+  const divider = (text = '') => Object.assign(document.createElement('div'), { className: 'chips-divider', textContent: text });
+  const headIncluded = divider(), headMore = divider(t('contactform.extrasMore'));
+  for (const head of [headIncluded, headMore]) head.setAttribute('aria-hidden', 'true'); // jeder Chip sagt es selbst
+  headIncluded.classList.add('chips-divider--top');
+  const groupExtras = (tier: string) => {
+    if (!extrasList) return;
+    const isIncluded = (el: HTMLElement) => (el.matches('label') ? el : el.querySelector('label'))?.classList.contains('is-included') ?? false;
+    const inc = extrasOrder.filter(isIncluded), more = extrasOrder.filter((el) => !isIncluded(el));
+    headIncluded.textContent = t('contactform.includedIn', { tier: tierName(tier) });
+    const next = inc.length ? [headIncluded, ...inc, ...(more.length ? [headMore, ...more] : [])] : more;
+    if (next.length === extrasList.children.length && next.every((el, i) => extrasList.children[i] === el)) return;
+    const animate = extrasList.dataset.grouped === '1'; // beim ersten Aufbau nichts aufblenden
+    for (const el of extrasOrder) {
+      const group = inc.includes(el) ? 'in' : 'more';
+      el.classList.toggle('is-regrouped', animate && el.dataset.group !== group);
+      el.dataset.group = group;
+    }
+    extrasList.replaceChildren(...next);
+    extrasList.dataset.grouped = '1';
+  };
+  for (const el of extrasOrder) el.addEventListener('animationend', () => el.classList.remove('is-regrouped'));
+  renderExtras = () => {
+    const tier = selectedTier(), { color } = tierIncludes(tier);
+    extrasChips?.style.setProperty('--tier-c', `rgb(${color.join(',')})`);
+    for (const input of extraInputs) {
+      if (input === feedbackInput) continue;
+      const state = extraState(input.value, tier, own), label = input.closest('label')!;
+      input.checked = state !== 'off';
+      label.classList.toggle('is-included', state === 'included');
+      label.querySelector('[data-included-sr]')?.remove();
+      if (state === 'included') {
+        input.setAttribute('aria-disabled', 'true');
+        const sr = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: ` (${t('contactform.includedIn', { tier: tierName(tier) })})` });
+        sr.dataset.includedSr = '';
+        label.querySelector(':scope > span')?.append(sr);
+      } else input.removeAttribute('aria-disabled');
+    }
+    renderFeedback();
+    groupExtras(tier);
+  };
+  // gesperrt heißt: der Klick (Maus, Finger, Leertaste) schaltet nichts um
+  for (const input of extraInputs) input.addEventListener('click', (e) => { if (input.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
+  /** Indoor an oder ab (Runde 5, Marc 15.12.2026: „Indoor begrenzt die Drohnenzahl“): an → kleinste Indoor-Zahl und Grenzen
+   * 20–50 am Feld; ab → die Zahl von vorher kommt zurück, es gelten wieder die normalen Grenzen (indoorSwitch). */
+  const dronesMsg = dronesInput.dataset.msg ?? '';
+  const syncIndoor = (was: boolean) => {
+    const on = indoorOn();
+    if (on === was) return;
+    const next = indoorSwitch(on, dronesInput.value, beforeIndoor, String(loadShowState().drones ?? ''));
+    beforeIndoor = next.saved;
+    dronesInput.value = next.value;
+    dronesInput.min = String(on ? INDOOR_DRONES.min : DRONES_MIN);
+    if (on) dronesInput.max = String(INDOOR_DRONES.max); else dronesInput.removeAttribute('max');
+    dronesInput.placeholder = String(startDrones());
+    dronesInput.dataset.msg = on ? indoorNote() : dronesMsg;
+    setFieldError(form, 'drohnen', '');
+    largeNote();
+    if (!on && next.value) shareDrones(); // die alte Zahl gilt wieder auch für Paketwahl und Konfigurator
+  };
+  /** Selbst gewählte Extras setzen (Zustand, Zurücksetzen) und alles nachziehen, ohne eigene Meldung. */
+  const setOwn = (ids: Iterable<string>) => {
+    const was = indoorOn();
+    own.clear();
+    for (const id of ids) if (id !== 'feedback' && extraInputs.some((input) => input.value === id)) own.add(id);
+    renderExtras(); syncIndoor(was);
+  };
   /** Extras und Feedbackschleifen aus dem Zustand (ohne eigene Meldung). */
   const takeExtras = (state: ShowState) => {
-    for (const input of extraInputs) if (input.value !== 'feedback') input.checked = state.extras.includes(input.value);
+    setOwn(state.extras);
     if (state.feedbackCount !== feedbackCount) setFeedback(state.feedbackCount, false);
   };
   const extras = [...new Set([...initial.extras, ...prefill.extras])];
   takeExtras({ ...initial, extras: extras.filter((id) => id !== 'feedback'), feedbackCount: Math.max(initial.feedbackCount, prefill.extras.includes('feedback') ? 1 : 0) });
-  if (extraInputs.some((input) => input.checked)) setExtrasOpen(true);
+  if (own.size || feedbackCount) setExtrasOpen(true);
   else renderExtrasButton();
   const shareExtras = () => {
-    const picked = extraInputs.filter((input) => input.checked && input.value !== 'feedback').map((input) => input.value);
+    const picked = ownList();
     if (picked.join() !== loadShowState().extras.join()) updateShowState({ extras: picked }, 'form');
   };
   extraInputs.forEach((input) => input.addEventListener('change', () => {
     const amount = input.value === 'feedback' ? 0 : extraCost(input.value, selectedTier());
+    if (input.value !== 'feedback') {
+      const was = indoorOn();
+      if (input.checked) own.add(input.value); else own.delete(input.value);
+      syncIndoor(was);
+    }
     floatDelta(input.closest('label'), input.checked ? amount : -amount);
     syncPrice(); shareExtras(); renderExtrasButton();
   }));
@@ -535,6 +635,9 @@ if (form) {
       button.textContent = t('contact.sending'); status.textContent = '';
       started.value = String(Math.floor(performance.now() - opened));
       const data = new FormData(form); logoInquiry.append(data);
+      // enthaltene Extras sind angehakt, aber nicht bestellt: gesendet wird die eigene Auswahl (wie ohne Paketwechsel)
+      data.delete('extras');
+      for (const id of [...ownList(), ...(feedbackCount ? ['feedback'] : [])]) data.append('extras', id);
       if (token) {
         data.set('cf-turnstile-response', token);
         // A request can redeem the token even if the response never reaches the browser.
@@ -553,7 +656,7 @@ if (form) {
         if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
         logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note('');
         // Auswahl ist verschickt: der gemeinsame Zustand (Paketwahl, Konfigurator, gespeicherte Angaben) beginnt leer
-        clearShowState('form'); applyTier(null); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
+        clearShowState('form'); beforeIndoor = undefined; setOwn([]); applyTier(null); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
         // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte
         // Conversion-Meldung noch auf dieser Seite laufen. Runde 5 (Marc, 03.12.2026: Danke-Zeichen und volles Formular
         // zugleich ist uneindeutig): bis dahin steht nur die Bestätigung mit „Gleich geht es weiter“ und einem Link.

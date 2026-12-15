@@ -1474,3 +1474,30 @@ verdrängt“ werden wie die Kopfzeile und wiederkommen, wenn die Tastatur zugeh
   (Projekte mobile, mobile-webkit: Tastatur simuliert durch 400 px Fensterhöhe nach dem Fokus; Bühne gleich breit, aus dem Bild,
   Bedienung volle Breite, nach Blur und nach Tastatur-zu wieder da).
 
+
+## Runde 5 (15.12.2026) · Preisleiste am Handy im Fluss
+
+Marc: Die feste Leiste „200 Drohnen ab 15.800 € · Anfragen“ war auf dem Handy das Erste, was man sah, und störte. Lieber den
+Haupt-Knopf herausnehmen und die Leiste an seine Stelle in den Fluss setzen; erst wer daran vorbeigescrollt ist, bekommt sie
+unten fest.
+
+- **Entscheidung:** Auf schmalen Breiten (`--nav-collapsed`) ist `.cfg-sum-row` die Leiste im Fluss, an der Stelle des Knopfs
+  „Mit dieser Show anfragen“: randlos wie die feste Leiste, Zahl und Preis (aria-hidden, die Werte nennt der Regler) und
+  derselbe Knopf `#cfg-cta` mit der kurzen Beschriftung „Anfragen“ (die lange ist dort ausgeblendet, damit der sichtbare Name
+  dem zugänglichen entspricht). Die feste `.cfg-bar` (aria-hidden, Kopie) gleitet erst herein, wenn diese Zeile ganz unter der
+  klebenden Bühne bzw. über dem oberen Rand verschwunden ist (`is-past`, `show-configurator.js`), und wieder hinaus, sobald
+  die Zeile auftaucht oder der Konfigurator ganz aus dem Bild ist (`is-near`, wie bisher). Eine erste Fassung nahm sie schon
+  weg, sobald die Unterkante der Section über der Leiste lag; unter der Zeile folgt aber nur noch „Immer dabei“, die Leiste
+  stand dann bloß rund 60 px Scrollweg lang da. Die Zeile im Fluss behält immer ihren Platz, deshalb springt nichts. Querformat: die Zeile steht als Kasten in
+  der Bedienspalte. Am Desktop ist `.cfg-sum-row` `display: contents`, nur der Knopf mit langer Beschriftung bleibt, wie
+  bisher; die feste Leiste gibt es dort nicht.
+- **Geändert gegenüber Runde 25:** Die feste Leiste weicht nicht mehr mit der Kopfzeile aus (`nav-away`); beim Herunterscrollen
+  wäre sie sonst gerade dann weg, wenn sie gebraucht wird.
+- **Tastatur:** Solange die Bühne der Tastatur ausweicht (`stage-away`), zählt als obere Kante nur die Kopfzeile; das Feld
+  „Euer Text“ steht direkt über der Zeile, die feste Leiste bleibt also draußen.
+- **Startseiten-Teaser:** hat keine Preisleiste (nur „Konfigurator öffnen“), unverändert.
+- **Prüfen:** Preisseite bei 390 × 844 von oben scrollen (Chromium-Handy und WebKit-iPhone): oben keine feste Leiste, nach dem
+  Vorbeiscrollen an der Zeile unten fest, beim Zurückscrollen wieder weg, kein Sprung der Seite. Bestehende Wächter:
+  `tests/show-configurator.spec.ts` (`#cfg-cta`/`#cfg-bar-cta` tragen die Anfrage), `tests/runde4-formular.spec.ts`
+  (Akzentfarbe der Zahl), `tests/landscape-configurator.spec.ts`, `tests/helpers/reach.ts` (Streifen zwischen Bühne und
+  Leiste).

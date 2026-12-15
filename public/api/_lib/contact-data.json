@@ -544,6 +544,11 @@
    "SPARK": 100,
    "HORIZON": 200,
    "ODYSSEY": 300
+  },
+  "indoor": {
+   "min": 20,
+   "max": 50,
+   "from": 15000
   }
  },
  "largeLead": 700,

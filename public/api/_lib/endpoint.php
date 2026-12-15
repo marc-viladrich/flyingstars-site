@@ -169,7 +169,10 @@ function handle(Request $request, Env $env): Response
     if ($extra['ref'] !== '' && !preg_match('/' . $d['sources']['ref'] . '/D', $extra['ref'])) return $fail(400, 'contactAPI.additional');
     if ($extra['datum-offen'] !== '' && $extra['datum-offen'] !== 'ja') return $fail(400, 'contactAPI.openDate');
     if ($extra['datum'] !== '' && (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $extra['datum'], $dm) || !valid_day((int) $dm[1], (int) $dm[2], (int) $dm[3]))) return $fail(400, 'contactAPI.date');
-    if ($extra['drohnen'] !== '' && (!preg_match('/^\d+$/D', $extra['drohnen']) || (float) $extra['drohnen'] < $limits['dronesMin'] || (float) $extra['drohnen'] > $limits['dronesMax'])) return $fail(400, 'contactAPI.drones');
+    // Runde 5 (Marc, 15.12.2026): mit Indoor gilt dessen Spanne (dronesValid in inquiry.mjs), sonst ab dronesMin
+    $indoor = in_array('indoor', $extras, true);
+    [$dronesMin, $dronesMax] = $indoor ? [$d['price']['indoor']['min'], $d['price']['indoor']['max']] : [$limits['dronesMin'], $limits['dronesMax']];
+    if ($extra['drohnen'] !== '' && (!preg_match('/^\d+$/D', $extra['drohnen']) || (float) $extra['drohnen'] < $dronesMin || (float) $extra['drohnen'] > $dronesMax)) return $fail(400, 'contactAPI.drones');
     if (js_len($name) > $limits['name'] || js_len($email) > $limits['email'] || js_len($message) > $limits['message']) return $fail(400, 'contactAPI.length');
     if (!is_mailbox($email)) return $fail(400, 'contactAPI.email');
     if (preg_match(CONTROL, $name) || preg_match(CONTROL, $email) || preg_match('/[\x{0}-\x{8}\x{b}\x{c}\x{e}-\x{1f}\x{7f}]/u', $message)) return $fail(400, 'contactAPI.characters');
@@ -202,13 +205,14 @@ function handle(Request $request, Env $env): Response
     // Ein leeres Drohnenfeld zeigt das Formular mit dem Platzhalter 200; die Mails nennen denselben Wert als Richtwert, bei
     // alten Formularen die Zahl des früheren Pakets. Dazu der Ab-Preis wie im Formular (from_price, price-model.mjs).
     $dronesSuggested = $extra['drohnen'] === '';
-    $drones = $extra['drohnen'] !== '' ? $extra['drohnen'] : (string) package_drones($extra['paket'] !== '' ? $extra['paket'] : (ART_PACKAGE[$extra['art']] ?? ''));
+    // Indoor ohne Zahl: die kleinste Indoor-Zahl als Richtwert (suggestedDrones); der Ab-Preis hebt auf den Indoor-Einstieg
+    $drones = $extra['drohnen'] !== '' ? $extra['drohnen'] : (string) ($indoor ? $d['price']['indoor']['min'] : package_drones($extra['paket'] !== '' ? $extra['paket'] : (ART_PACKAGE[$extra['art']] ?? '')));
     $siteOrigin = $request->origin();
     $host = substr($siteOrigin, strpos($siteOrigin, '://') + 3);
     $now = ($env->now)();
     $receivedAt = date_from_ms($now);
     $quote = show_quote((int) $drones, $tier, $extra['datum'], $receivedAt->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('Y-m-d'));
-    $from = $quote['amount'];
+    $from = $indoor ? max($quote['amount'], $d['price']['indoor']['from']) : $quote['amount'];
     // Saisonaufpreis und Frühbuchungsrabatt als eigene Zeilen (im Ab-Preis schon eingerechnet), leer, wenn sie nicht gelten
     $season = fn (string $locale) => $quote['surcharge'] ? '+' . money($quote['surcharge'], $locale) : '';
     $early = fn (string $locale) => $quote['discount'] ? '−' . percent_text($quote['discount'], $locale) : '';

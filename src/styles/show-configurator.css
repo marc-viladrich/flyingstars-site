@@ -222,6 +222,9 @@
   .cfg-bar b { color: var(--text); }
   .cfg-meta { margin: 0; font-size: var(--text-label); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
   .cfg-cta { justify-self: start; }
+  /* Runde 5: Zeile aus Zahl, Preis und Knopf; am Desktop ohne eigene Box, nur der Knopf mit langer Beschriftung */
+  .cfg-sum-row { display: contents; }
+  .cfg-sum-price, .cfg-cta-short { display: none; }
   .cfg-note { margin: 0; font-size: var(--text-label); color: var(--faint); line-height: 1.5; text-wrap: pretty; }
   .cfg-bar { display: none; }
   /* niedrige Desktop-Fenster (1280 × 720): Text und Logo stehen seit der vierzehnten Fassung bei den Auswahlen; damit
@@ -250,9 +253,9 @@
        nur transform, damit darunter nichts springt. Nach dem Schließen der Tastatur oder beim Hochwischen kommt sie zurück. */
     .cfg.stage-away .cfg-stage { transform: translateY(calc(-100% - 4.0625rem)); visibility: hidden; transition: top var(--dur-standard) var(--ease-default), transform var(--dur-standard) var(--ease-default), visibility 0s var(--dur-standard); }
     .cfg.stage-away .cfg-panel :is(input, select, button, .cfg-upload) { scroll-margin-top: calc(var(--nav-h) + 1rem); }
-    /* Runde 25: ist die Kopfzeile ausgewichen (nav-away), klebt die Bühne ganz oben; die Preisleiste weicht mit nach unten aus */
+    /* Runde 25: ist die Kopfzeile ausgewichen (nav-away), klebt die Bühne ganz oben. Die feste Preisleiste weicht seit Runde 5
+       nicht mehr mit aus: sie erscheint erst nach der Leiste im Fluss und soll dann unten bleiben (Marc, 15.12.2026). */
     :root.nav-away .cfg-stage { top: 0; }
-    :root.nav-away .cfg.is-near .cfg-bar { transform: translateY(105%); }
     /* on phones the picture is the headline: the question stays for screen readers, the slider moves into view */
     .cfg-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .cfg-panel { gap: var(--space-6-5); }
@@ -261,10 +264,20 @@
     .cfg-player { left: 0.625rem; right: 0.625rem; bottom: 0.625rem; gap: var(--space-0-5); }
     .cfg-player button { height: 2.125rem; min-width: 2rem; padding: 0 var(--space-1-5); }
     .cfg-rate button { padding: 0 var(--space-1-25); }
-    /* price and inquiry stay in reach while the visitor slides */
-    /* eingebettet: die Leiste erscheint nur, solange der Konfigurator im Bild ist (is-near, show-configurator.js) */
+    /* Runde 5 (Marc, 15.12.2026: die Leiste war am Handy das Erste, was man sah, und störte): Sie steht im Fluss an der Stelle
+       des Knopfs, randlos wie die feste Leiste, mit Zahl, Preis und kurzem Knopf (.cfg-sum-row). Wer daran vorbeigescrollt ist,
+       bekommt dieselbe Leiste unten fest (is-past, show-configurator.js); taucht die Zeile wieder auf oder liegt unten schon
+       der nächste Abschnitt, gleitet sie hinaus. Die Zeile behält ihren Platz, nichts springt. */
+    .cfg-sum-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-inline: calc(var(--cfg-gutter) * -1); padding: var(--space-3) var(--cfg-gutter); border-block: 1px solid var(--line); background: rgb(var(--rgb-ground) / 0.94); font-size: var(--text-control); }
+    .cfg-sum-price { display: inline; min-width: 0; }
+    .cfg-sum-price b { letter-spacing: 0.06em; margin-right: var(--space-1-5); color: var(--text); }
+    .cfg-sum-row .cfg-cta { flex: none; height: 2.5rem; padding: 0 var(--space-4); font-size: var(--text-sm); }
+    .cfg-cta-long { display: none; }
+    .cfg-cta-short { display: inline; }
+    /* eingebettet: die feste Leiste erscheint erst nach der Leiste im Fluss (is-past) und nur, solange der Konfigurator unten
+       noch Fläche hat */
     .cfg-bar { position: fixed; z-index: 15; inset: auto 0 0 0; display: flex; transform: translateY(105%); visibility: hidden; transition: transform var(--dur-standard) var(--ease-default), visibility 0s var(--dur-standard); align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--pad) calc(var(--space-3) + env(safe-area-inset-bottom, 0rem)); background: rgb(var(--rgb-ground) / 0.94); border-top: 1px solid var(--line); backdrop-filter: blur(0.625rem); -webkit-backdrop-filter: blur(0.625rem); font-size: var(--text-control); }
-    .cfg.is-near .cfg-bar { transform: none; visibility: visible; transition: transform var(--dur-standard) var(--ease-default); }
+    .cfg.is-near.is-past .cfg-bar { transform: none; visibility: visible; transition: transform var(--dur-standard) var(--ease-default); }
     .cfg-bar b { letter-spacing: 0.06em; margin-right: var(--space-1-5); }
     /* angesteuerte Felder (Fokus, Tastatur) bleiben zwischen der klebenden Bühne und der Preisleiste sichtbar */
     .cfg-panel :is(input, select, button, .cfg-upload) { scroll-margin: calc(4rem + var(--cfg-stage-h) + 1rem) 0 6rem; }
@@ -288,9 +301,9 @@
     .cfg-player .cfg-locks, .cfg-player .cfg-tip { display: none; }
     /* Runde 4 (Marc, 13.12.2026: „200 Drohnen“ in der Preisleiste wirkt blass): die Drohnenzahl in der Akzentfarbe der Seite,
        kräftig, ohne Sperrung; Zahl und Preis brechen nie in sich um */
-    .cfg-bar b { color: var(--accent); font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+    .cfg-bar b, .cfg-sum-price b { color: var(--accent); font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
     .cfg-bar > span { min-width: 0; }
-    .cfg-bar #cfg-bar-price { white-space: nowrap; }
+    :is(.cfg-bar, .cfg-sum-price) [data-bar-price] { white-space: nowrap; }
   }
   /* Handy quer (844 × 390): über der Bedienung bliebe zwischen klebender Bühne und Preisleiste kein Platz. Bedienung und
      Bühne stehen nebeneinander wie am Desktop; die Bühne klebt rechts zwischen Kopfzeile und Preisleiste, die Bedienung
@@ -300,6 +313,8 @@
     .cfg-stage { order: 2; top: calc(var(--nav-h) + var(--space-2)); height: calc(100svh - var(--nav-h) - var(--cfg-bar-h) - 2 * var(--space-2)); min-height: 12.5rem; margin: 0; border-radius: var(--radius); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
     :root.nav-away .cfg-stage { top: var(--space-2); }
     .cfg-panel :is(input, select, button, .cfg-upload) { scroll-margin: calc(var(--nav-h) + var(--space-3)) 0 calc(var(--cfg-bar-h) + var(--space-3)); }
+    /* die Leiste im Fluss steht hier in der schmalen Bedienspalte: nicht randlos, sondern als Kasten */
+    .cfg-sum-row { margin-inline: 0; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
   }
 
 /* Anlass „Logo“ = Logo-Schaufenster (08.12.2026). Die Show-Bedienung tritt zurück (Anlass, Drohnenregler, eigener Text,
@@ -402,15 +417,14 @@
 .cfg-sc-pos { margin-left: var(--space-2); font-size: var(--text-xs); color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .cfg-sc-filters { --chip-height: 2rem; --chip-padding: 0 var(--space-3); --chip-font-size: var(--text-sm); --chips-gap: var(--space-1-5); }
 .cfg-sc-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--space-1-5); margin-top: calc(-1 * var(--space-2)); padding: var(--space-0-5) 0; }
-.cfg-sc-divider { flex: 1 0 100%; display: flex; align-items: center; gap: var(--space-2-5); margin: var(--space-2) 0 var(--space-1); color: var(--faint); font: 500 0.72rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; }
+/* Trennzeile selbst (Linie · Text · Linie) steht in global.css, das Anfrageformular nutzt sie für „im Paket enthalten“ */
+.cfg-sc-divider { margin: var(--space-2) 0 var(--space-1); }
 .cfg-sc-divider--top { margin-top: var(--space-1); }
 /* Runde 8 (Marc, 14.12.2026, Screenshot iPhone: „ein bisschen mehr vertikalen Abstand bei den Trennlinien, on mobile
    zumindest“): Die Trennzeile setzt sich als Zwischenüberschrift von den Pill-Reihen ab, statt im Pill-Raster zu stehen. */
 .cfg-sc-divider { margin: var(--space-4) 0 var(--space-2); }
 .cfg-sc-divider--top { margin-top: var(--space-2); }
 @media (--mobile) { .cfg-sc-divider { margin: var(--space-6) 0 var(--space-3); } .cfg-sc-divider--top { margin-top: var(--space-3); } }
-.cfg-sc-divider::before, .cfg-sc-divider::after { content: ""; flex: 1 1 auto; height: 0.0625rem; background: var(--line); }
-.cfg-sc-divider::before { flex: 0 0 0.75rem; }
 .cfg-sc-chip { flex: none; min-height: 1.875rem; padding: 0 var(--space-2-5); border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-label)/1 var(--body); cursor: pointer; transition: color var(--dur-control), border-color var(--dur-control), background-color var(--dur-control); }
 .cfg-sc-chip[hidden] { display: none; }
 .cfg-sc-chip:hover { color: var(--text); border-color: var(--line-strong); }

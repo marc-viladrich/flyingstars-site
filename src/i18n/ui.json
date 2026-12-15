@@ -944,6 +944,11 @@
     "en": "A show starts at {n} drones.",
     "nl": "Een show begint bij {n} drones."
   },
+  "contactform.dronesIndoor": {
+    "de": "Eine Indoor-Show fliegt mit {min} bis {max} Drohnen.",
+    "en": "An indoor show flies with {min} to {max} drones.",
+    "nl": "Een indoorshow vliegt met {min} tot {max} drones."
+  },
   "contactform.dronesQuestion": {
     "de": "Wie viele Drohnen möchtet ihr?",
     "en": "How many drones would you like?",
@@ -960,9 +965,9 @@
     "nl": "Toeslag op aanvraag"
   },
   "contactform.extraTip.indoor": {
-    "de": "Ab {amount} möglich",
-    "en": "Possible from {amount}",
-    "nl": "Mogelijk vanaf {amount}"
+    "de": "Ab {amount}, maximal {max} Drohnen",
+    "en": "From {amount}, up to {max} drones",
+    "nl": "Vanaf {amount}, maximaal {max} drones"
   },
   "contactform.extraTip.international": {
     "de": "Reise & Genehmigung extra",
@@ -974,10 +979,15 @@
     "en": "Extras",
     "nl": "Extra's"
   },
-  "contactform.feedbackCount": {
-    "de": "{label}: {n}×",
-    "en": "{label}: {n}×",
-    "nl": "{label}: {n}×"
+  "contactform.feedbackChip": {
+    "de": "{n} Feedbackschleifen",
+    "en": "{n} feedback rounds",
+    "nl": "{n} feedbackrondes"
+  },
+  "contactform.feedbackAria": {
+    "de": "{n} Feedbackschleifen im Paket {tier}, zusätzlich {extra}",
+    "en": "{n} feedback rounds in {tier}, {extra} extra",
+    "nl": "{n} feedbackrondes in {tier}, {extra} extra"
   },
   "contactform.feedbackReset": {
     "de": "Feedbackschleifen zurücksetzen",
@@ -7269,15 +7279,15 @@
     "en": "Book at least six months ahead for a {percent} early booking discount on shows with {drones} drones or more.",
     "nl": "Boek minstens zes maanden van tevoren voor {percent} vroegboekkorting op shows vanaf {drones} drones."
   },
-  "contactform.feedbackIncluded": {
-    "de": "{n} Feedbackschleifen inklusive",
-    "en": "{n} feedback rounds included",
-    "nl": "{n} feedbackrondes inbegrepen"
+  "contactform.includedIn": {
+    "de": "im Paket {tier} enthalten",
+    "en": "included in {tier}",
+    "nl": "inbegrepen in {tier}"
   },
-  "contactform.includedExtra": {
-    "de": "{name} inklusive",
-    "en": "{name} included",
-    "nl": "{name} inbegrepen"
+  "contactform.extrasMore": {
+    "de": "Weitere Extras",
+    "en": "More extras",
+    "nl": "Meer extra's"
   },
   "preise.formula.upgrades.text": {
     "de": "Ihr braucht eine Express-Planung, eine Show im Ausland oder Aufnahmen vom Flug?",

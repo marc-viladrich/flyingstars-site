@@ -192,7 +192,14 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
 
 
       <div class="cfg-sum">
-        <a class="btn primary cfg-cta" id="cfg-cta" href={localHref("/drohnenshow-preise/#anfrage")}>{t('showconfigurator.enquireAboutThisShow')}</a>
+        {/* Runde 5 (Marc, 15.12.2026: die feste Preisleiste war am Handy das Erste, was man sah): auf schmalen Breiten steht die
+             Leiste hier im Fluss, an der Stelle des Knopfs, als derselbe Knopf mit Zahl und Preis davor (.cfg-sum-row). Erst
+             wer daran vorbeigescrollt ist, bekommt die feste Leiste unten (.cfg-bar, show-configurator.js). Am Desktop bleibt
+             der Knopf allein (die Zeile ist dort display: contents, Zahl und Preis stehen am Regler). */}
+        <div class="cfg-sum-row">
+          <span class="cfg-sum-price" aria-hidden="true"><b data-bar-pkg>{n(startDrones)} {t('configuratorteaser.drones')}</b> <span data-bar-price>{money(startPrice)}</span></span>
+          <a class="btn primary cfg-cta" id="cfg-cta" href={localHref("/drohnenshow-preise/#anfrage")}><span class="cfg-cta-long">{t('showconfigurator.enquireAboutThisShow')}</span><span class="cfg-cta-short">{t('showconfigurator.sendAnEnquiry')}</span></a>
+        </div>
         <p class="cfg-note" id="cfg-note">{t('showconfigurator.allMotifsShownHereAreExamplesWeCreateOriginalDesigns')}</p>
       </div>
 
@@ -206,7 +213,7 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
       </div>
     </form>
 
-    <div class="cfg-bar" aria-hidden="true"><span><b id="cfg-bar-pkg">{n(startDrones)} {t('configuratorteaser.drones')}</b> <span id="cfg-bar-price">{money(startPrice)}</span></span><a class="btn small primary" href={localHref("/drohnenshow-preise/#anfrage")} id="cfg-bar-cta" tabindex="-1">{t('showconfigurator.sendAnEnquiry')}</a></div>
+    <div class="cfg-bar" aria-hidden="true"><span><b id="cfg-bar-pkg" data-bar-pkg>{n(startDrones)} {t('configuratorteaser.drones')}</b> <span id="cfg-bar-price" data-bar-price>{money(startPrice)}</span></span><a class="btn small primary" href={localHref("/drohnenshow-preise/#anfrage")} id="cfg-bar-cta" tabindex="-1">{t('showconfigurator.sendAnEnquiry')}</a></div>
   </section>
 
 <noscript><p class="cfg-noscript">{t('showconfigurator.theShowConfiguratorRequiresJavascriptFindOurPackagesAndPrices')} <a href={localHref("/drohnenshow-preise/#preis")}>{t('showconfigurator.packages')}</a>.</p></noscript>
