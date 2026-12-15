@@ -432,11 +432,18 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
     assert.ok(a.card.classList.contains('is-teaser-playing'));
     assert.ok(video.paused,'immer nur eine Animation');
     assert.equal(video.plays,1);
-    // Pause per Knopf gibt den Platz an Bokkenrijders zurück
+    // Touch: eine Pause per Knopf hält alles an, bis spürbar weitergescrollt wird (Marc 15.12.2026)
     a.btn.dispatchEvent(new Event('click'));
     await scroll();
     assert.ok(!a.card.classList.contains('is-teaser-playing'));
-    assert.equal(video.plays,2);
+    assert.equal(video.plays,1,'nach der Pause startet nichts von selbst');
+    window.scrollY = 150;
+    await scroll();
+    assert.equal(video.plays,1,'kurzes Scrollen hebt die Pause nicht auf');
+    window.scrollY = 400;
+    await scroll();
+    assert.equal(video.plays,2,'nach einer halben Viewporthöhe greift Autoplay wieder');
+    assert.ok(!a.card.classList.contains('is-teaser-playing'),'die angehaltene Karte bleibt aus, solange sie voll sichtbar ist');
 
     // Desktop: Hover auf eine andere Karte übernimmt, Verlassen gibt zurück
     touch.matches = false;
@@ -524,16 +531,21 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
     await scroll();
     assert.ok(!a.card.classList.contains('is-teaser-playing'),'unter 0,9 Sichtanteil startet keine neue Karte');
     assert.ok(!video.paused,'die laufende bleibt, solange sie über 0,25 sichtbar ist');
-    // Weitergescrollt: a ist voll sichtbar und größer als der Rest von Bokkenrijders -> Wechsel
-    position(movie,-150); position(a,300);
+    // Marcs Fall: Bokkenrijders noch zu 0,6 sichtbar, a gerade zu 0,95 -> a übernimmt sofort
+    window.scrollY = 600;
+    position(movie,-80); position(a,610);
     await scroll();
-    assert.ok(a.card.classList.contains('is-teaser-playing'),'neue Karte übernimmt');
+    assert.ok(a.card.classList.contains('is-teaser-playing'),'neue Karte übernimmt, sobald sie fast ganz sichtbar ist');
     assert.ok(video.paused,'alte Karte stoppt');
     assert.equal(playing().length,1);
-    // Puffer: Bokkenrijders kommt zurück, ist aber nur knapp größer als a -> kein Flattern
+    position(movie,-150); position(a,300);
+    window.scrollY = 900;
+    await scroll();
+    assert.ok(a.card.classList.contains('is-teaser-playing'));
+    // Kein Zurückspringen, solange a über der Schwelle bleibt, auch wenn Bokkenrijders wieder voll sichtbar wird
     position(movie,300); position(a,605);
     await scroll();
-    assert.ok(a.card.classList.contains('is-teaser-playing'),'knapp mehr Fläche reicht nicht');
+    assert.ok(a.card.classList.contains('is-teaser-playing'),'kein Zurückspringen beim Runterscrollen');
     assert.ok(video.paused);
     // Laufende verlässt den Viewport, keine andere ausreichend sichtbar -> Stopp
     position(movie,-180);
@@ -568,10 +580,30 @@ test('Controller: kein Autoplay/Netzwerk beim Start, genau eine Animation, Tasta
   }
 });
 
-test('chooseAutoplay: größte sichtbare Fläche gewinnt, Puffer gegen Flattern, Knopf-Start bleibt', async () => {
-  const { chooseAutoplay, TOUCH_START_RATIO: start, AUTOPLAY_KEEP_RATIO: keep, TOUCH_SWITCH_MARGIN: margin } = await import('./reference-teaser.ts');
+test('chooseAutoplay Touch: neu fast ganz sichtbare Karte übernimmt, Scrollrichtung entscheidet, kein Zurückspringen', async () => {
+  const { chooseAutoplay, TOUCH_START_RATIO: start, TOUCH_RELEASE_RATIO: release, AUTOPLAY_KEEP_RATIO: keep } = await import('./reference-teaser.ts');
+  const c = (key, ratio, top) => ({ key, ratio, area: ratio * 100, centerDistance: 0, top });
+  const down = (wasReady = []) => ({ start, keep, release, direction: 1, wasReady: new Set(wasReady) });
+  const up = (wasReady = []) => ({ ...down(wasReady), direction: -1 });
+  // Marc 15.12.2026: alte noch zu 60 % sichtbar, neue gerade zu 95 % sichtbar -> neue spielt
+  assert.equal(chooseAutoplay([c('alt', .6, -80), c('neu', .95, 610)], 'alt', down(['alt'])), 'neu');
+  assert.equal(chooseAutoplay([c('alt', 1, 0), c('neu', .92, 450)], 'alt', down(['alt'])), 'neu', 'auch wenn von der alten mehr zu sehen ist');
+  assert.equal(chooseAutoplay([c('alt', .6, -80), c('neu', .85, 640)], 'alt', down()), 'alt', 'unter 0,9 übernimmt keine');
+  assert.equal(chooseAutoplay([c('a', 1, 0), c('b', 1, 250), c('c', .95, 500)], null, down()), 'c', 'runter: die untere gewinnt');
+  assert.equal(chooseAutoplay([c('a', .95, 0), c('b', 1, 250), c('c', 1, 500)], null, up()), 'a', 'hoch: die obere gewinnt');
+  assert.equal(chooseAutoplay([c('alt', 1, 0), c('neu', 1, 300)], 'neu', down(['neu'])), 'neu', 'alte wieder voll sichtbar, aber nicht neu: kein Zurückspringen');
+  assert.equal(chooseAutoplay([c('alt', .95, 0), c('neu', .95, 300)], 'neu', down(['neu'])), 'neu', 'hinter der Scrollrichtung: kein Zurückspringen');
+  assert.equal(chooseAutoplay([c('alt', .95, 0), c('neu', .95, 300)], 'neu', up(['neu'])), 'alt', 'hochgescrollt: die obere kommt zurück');
+  assert.equal(chooseAutoplay([c('alt', 1, 0), c('neu', .7, 500)], 'neu', up(['alt', 'neu'])), 'alt', 'laufende unter 0,8: voll sichtbare übernimmt');
+  assert.equal(chooseAutoplay([c('alt', 1, 0), c('neu', .85, 500)], 'neu', up(['alt'])), 'neu', 'Hysterese zwischen 0,8 und 0,9');
+  assert.equal(chooseAutoplay([c('alt', .2, -160), c('neu', .5, 500)], 'alt', down()), null, 'laufende unter 0,25 stoppt');
+  assert.equal(chooseAutoplay([c('alt', .3, -140), c('neu', 1, 300)], 'alt', { ...down(), sticky: true }), 'alt', 'Knopf-Start bleibt');
+});
+
+test('chooseAutoplay Desktop: größte sichtbare Fläche gewinnt, Puffer gegen Flattern, Knopf-Start bleibt', async () => {
+  const { chooseAutoplay, TOUCH_START_RATIO: start, AUTOPLAY_KEEP_RATIO: keep } = await import('./reference-teaser.ts');
   const c = (key, ratio, area, centerDistance = 0) => ({ key, ratio, area, centerDistance });
-  const opts = { start, keep, margin };
+  const opts = { start, keep, margin: .03 };
   assert.equal(chooseAutoplay([c('a', .85, 85), c('b', .5, 50)], null, opts), null, 'keine Karte zu 0,9 sichtbar');
   assert.equal(chooseAutoplay([c('a', 1, 100, 80), c('b', 1, 100, 10)], null, opts), 'b', 'Gleichstand: näher an der Mitte');
   assert.equal(chooseAutoplay([c('a', .6, 60), c('b', 1, 100)], 'a', opts), 'b', 'mehr Fläche löst ab');
