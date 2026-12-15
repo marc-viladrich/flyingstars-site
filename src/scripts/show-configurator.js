@@ -471,8 +471,9 @@ if (form) {
     if (droneCountNode) droneCountNode.dataset.n = String(drones);
     (countEl ??= counter(droneCountNode, { format: num }))(drones);
     (priceEl ??= counter($("#cfg-price"), { format: eur }))(price);
-    $("#cfg-bar-pkg").textContent = `${num(drones)} ${message('configuratorteaser.drones')}`;
-    $("#cfg-bar-price").textContent = amount;
+    // feste Leiste und dieselbe Leiste im Fluss an der Stelle des Knopfs (Runde 5): beide Kopien
+    for (const el of section.querySelectorAll("[data-bar-pkg]")) el.textContent = `${num(drones)} ${message('configuratorteaser.drones')}`;
+    for (const el of section.querySelectorAll("[data-bar-price]")) el.textContent = amount;
     // Runde 4 (Marc, 13.12.2026): das Formular übernimmt Anlass und Drohnenzahl als eigene Felder (Stufe, Extras, Datum und
     // Feedbackschleifen über den gemeinsamen Zustand, das Logo als Anhang); das Nachrichtenfeld bleibt leer für eigene
     // Worte. Früher kam hier eine Zusammenfassung (`show`) mit, die nach einer Änderung der Zahl im Formular veraltet war.
@@ -804,8 +805,25 @@ if (form) {
     }, 120);
   });
 
-  // eingebettet (Preisseite): die Preisleiste auf dem Handy erscheint nur, solange der Konfigurator im Bild ist
-  new IntersectionObserver(([entry]) => section.classList.toggle("is-near", entry.isIntersecting), { rootMargin: "0px 0px -20% 0px" }).observe(section);
+  // Preisleiste am Handy (Runde 5, Marc 15.12.2026: „erst sticky, wenn der Haupt-Button aus dem Blick ist“): Sie steht im
+  // Fluss an der Stelle des Knopfs (.cfg-sum-row). Ist diese Zeile ganz unter der klebenden Bühne bzw. über dem oberen Rand
+  // verschwunden, kommt die feste Leiste unten herein (is-past); sobald die Zeile wieder auftaucht oder der Konfigurator
+  // ganz aus dem Bild ist (is-near, wie bisher), geht sie. Die Zeile behält ihren Platz, es springt nichts. Am Desktop ist
+  // die Zeile display: contents (keine Box): dann nie.
+  const row = $(".cfg-sum-row"), nav = document.querySelector("header.nav");
+  let near = false, frame = 0;
+  const passed = () => {
+    const r = row?.getBoundingClientRect();
+    if (!r || !r.height) return false;
+    const s = stage.getBoundingClientRect(), stacked = !section.classList.contains("stage-away") && s.left < r.right && s.right > r.left;
+    const line = Math.max(0, nav?.getBoundingClientRect().bottom ?? 0, stacked ? s.bottom : 0);
+    return r.bottom <= line;
+  };
+  const syncBar = () => { frame = 0; section.classList.toggle("is-past", near && passed()); };
+  const queueBar = () => { if (!frame) frame = requestAnimationFrame(syncBar); };
+  new IntersectionObserver(([entry]) => { near = entry.isIntersecting; section.classList.toggle("is-near", near); queueBar(); }).observe(section);
+  addEventListener("scroll", () => { if (near) queueBar(); }, { passive: true });
+  addEventListener("resize", queueBar);
 
   // Gemeinsamer Seiten-Zustand (show-state.mjs): Änderungen aus Paketwahl oder Kontaktformular übernehmen, ohne
   // größere Anfragen zurück auf das Regler-Maximum zu kappen.
