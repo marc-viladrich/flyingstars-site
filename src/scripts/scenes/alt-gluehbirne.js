@@ -87,7 +87,11 @@ function tungstenModel(n) {
 function tungstenStory(n) {
   const parts = tungstenModel(n);
   const cuts = [0, 1.8, 4.4, 7.4];
-  const captions = ['showScenes.aFilamentGlows', 'showScenes.aLightBulbFormsAroundIt', 'showScenes.andItShines'];
+  const captions = [
+    message('showScenes.aFilamentGlows'),
+    message('showScenes.aLightBulbFormsAroundIt'),
+    message('showScenes.andItShines'),
+  ];
   const pts = parts.flatMap(p => p.pts);
   const groups = parts.map(({ name, pts }) => ({ name, count: pts.length, rigid: true }));
   const kind = parts.flatMap(p => p.pts.map(() => p.name));
@@ -125,8 +129,8 @@ function tungstenStory(n) {
   // fliegen mit, damit der Wechsel der Bildunterschrift keinen Anflug auslöst.
   const at = t => pts.map((p, j) => pose(j, t, p.slice()));
   const fitPts = cuts.flatMap(at);
-  return { beats: captions.map((key, i) => ({
-    pts: at(cuts[i]), groups, fitPts, caption: message(key), clock: 'authored', run: false,
+  return { beats: captions.map((caption, i) => ({
+    pts: at(cuts[i]), groups, fitPts, caption, clock: 'authored', run: false,
     hold: cuts[i+1] - cuts[i], seamless: i > 0,
     live(base, j, time, out) {
       const t = Math.min(cuts[i+1], cuts[i] + Math.max(0, time));
