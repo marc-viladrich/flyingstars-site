@@ -48,13 +48,8 @@ for (const locale of ['de', 'en'] as const) {
     await page.locator('#cfg-text').fill('Anna & Ben');
     await page.locator('#cfg-text').press('Enter');
     await expect(page.locator('#cfg-text-budget')).toHaveText(/^[89] (?:von|of) /);
-    await page.locator('#cfg-occasion label[data-occasion="logo"]').click();
-    // 08.12.2026: Logo-Schaufenster statt Konverter, in der Sprache der Seite
-    await expect(page.locator('#cfg-showcase')).toBeVisible();
-    await expect(page.locator('#cfg-sc-cta')).toHaveText(t('logoShowcase.cta'));
-    await expect(page.locator('#cfg-sc-filters label').nth(2)).toHaveText(t('logoShowcase.filter.city'));
-    await expect(page.locator('#cfg')).toHaveAttribute('data-showcase', 'flyingstars', { timeout: 15_000 });
-    await expect(page.locator('#cfg-sc-badge')).toHaveText(t('logoShowcase.badge.real'));
+    // 15.12.2026: kein Anlass „Logo“ mehr (echte Logos laufen als Motive, show-logos.test.mjs)
+    await expect(page.locator('#cfg-occasion label[data-occasion="logo"]')).toHaveCount(0);
 
     await page.goto(`${prefix}/drohnenshow-hochzeit/`);
     await expect(page.locator('[data-lh-show] canvas')).toHaveAttribute('role', 'img', { timeout: 15_000 });

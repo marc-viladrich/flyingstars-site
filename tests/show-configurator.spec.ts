@@ -145,7 +145,7 @@ test('Große Bildschirme: Bedienung links, Bühne rechts; mobil gestapelt', asyn
 // Runde 11 (Marc 20.11.2026: „das Konfigurator-Window ist auf dem Laptop viel zu eng … dann wäre das Overlay auch nicht
 // komplett broken“): Bei Laptop-Fenstern ist die Bühne mindestens 36 rem hoch. 08.12.2026: statt des Logo-Hinweises steht
 // im Logo-Anlass das Schaufenster; seine Bedienung bleibt in der linken Spalte, die Namenliste scrollt in sich.
-test('Laptop: Bühne mindestens 36 rem hoch, Logo-Schaufenster bleibt in seiner Spalte', async ({ page }, info) => {
+test.skip('Laptop: Bühne mindestens 36 rem hoch, Logo-Schaufenster bleibt in seiner Spalte', async ({ page }, info) => {
   test.skip(!!info.project.use.isMobile, 'Desktop-Fenster');
   test.setTimeout(180000);
   for (const prefix of ['', '/en', '/nl']) for (const [w, h] of [[1100, 700], [1280, 720], [1366, 768], [1440, 800], [1920, 1080]]) {
@@ -605,6 +605,7 @@ const WAPPEN = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"
 // links Zahl, Name, Art, ‹ Pause ›, Filter und Namen; ein eigenes Logo geht als Datei mit der Anfrage
 // (tests/logo-attachment.spec.ts). Daten und Lage jedes Logos prüft src/scripts/logo-showcase.test.mjs ohne Browser.
 const SHOWCASE_START = ['fckoeln', 'amazon', 'eon', 'edeka', 'eisenhuettenstadt'];
+// 15.12.2026: Logo-Anlass entfallen, die Schaufenster-Tests ruhen (nur noch intern über ?entwurf=)
 const openShowcase = async (page: Page, query = '?anlass=logo') => {
   await page.goto(`${CFG}${query}#konfigurator`);
   await expect(page.locator('#cfg-showcase')).toBeVisible();
@@ -612,7 +613,7 @@ const openShowcase = async (page: Page, query = '?anlass=logo') => {
 };
 const shown = (page: Page) => page.locator('#cfg').getAttribute('data-showcase');
 
-test('Schaufenster: Direktlinks öffnen den Logo-Anlass, Show-Bedienung tritt zurück, 1. FC Köln eröffnet', async ({ page }) => {
+test.skip('Schaufenster: Direktlinks öffnen den Logo-Anlass, Show-Bedienung tritt zurück, 1. FC Köln eröffnet', async ({ page }) => {
   for (const query of ['?anlass=logo', '?mode=logo']) {
     await openShowcase(page, query);
     await expect(page.locator('#cfg-occasion input:checked')).toHaveValue('logo');
@@ -641,7 +642,7 @@ test('Schaufenster: Direktlinks öffnen den Logo-Anlass, Show-Bedienung tritt zu
   await expect(page.locator('#cfg')).not.toHaveAttribute('data-showcase', /.+/);
 });
 
-test('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name anklicken hält an, Abspielen läuft weiter', async ({ page }, info) => {
+test.skip('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name anklicken hält an, Abspielen läuft weiter', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'Zeitmessung einmal, die Bewegung ist überall dieselbe');
   test.setTimeout(90_000);
   await openShowcase(page);
@@ -677,7 +678,7 @@ test('Schaufenster: Durchlauf etwa alle 4 s in der bestellten Reihenfolge; Name 
   await expect(page.locator('#cfg-sc-pos')).toHaveText('6 / 16');
 });
 
-test('Schaufenster trennt echte Stadtshows von Beispielen in der Gesamtansicht und im Städtefilter', async ({ page }) => {
+test.skip('Schaufenster trennt echte Stadtshows von Beispielen in der Gesamtansicht und im Städtefilter', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openShowcase(page);
   const chips = page.locator('#cfg-sc-chips');
@@ -709,7 +710,7 @@ test('Schaufenster trennt echte Stadtshows von Beispielen in der Gesamtansicht u
   await expect(page.locator('#cfg-sc-pos')).toHaveText('12 / 16');
 });
 
-test('Schaufenster: jedes Logo steht sauber auf der Bühne über der Steuerleiste, nichts am Rand', async ({ page }) => {
+test.skip('Schaufenster: jedes Logo steht sauber auf der Bühne über der Steuerleiste, nichts am Rand', async ({ page }) => {
   test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await readableCanvases(page);
@@ -734,7 +735,7 @@ test('Schaufenster: jedes Logo steht sauber auf der Bühne über der Steuerleist
   }
 });
 
-test('Schaufenster: eine Datei auf die Ablagefläche ziehen hängt sie an, ohne Umrechnung; der Himmel zeigt weiter die Logos', async ({ page }) => {
+test.skip('Schaufenster: eine Datei auf die Ablagefläche ziehen hängt sie an, ohne Umrechnung; der Himmel zeigt weiter die Logos', async ({ page }) => {
   const workers: string[] = []; page.on('worker', (w) => workers.push(w.url()));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openShowcase(page);
@@ -755,7 +756,7 @@ test('Schaufenster: eine Datei auf die Ablagefläche ziehen hängt sie an, ohne 
   expect(workers.filter((url) => /logo-worker/.test(url))).toEqual([]);
 });
 
-test('Schaufenster: der Wechsel zwischen Logos bleibt fliegbar (Grenzen wie tests/show-physics.spec.ts)', async ({ page }, info) => {
+test.skip('Schaufenster: der Wechsel zwischen Logos bleibt fliegbar (Grenzen wie tests/show-physics.spec.ts)', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'Die Bewegung ist auf allen Geräten dieselbe.');
   test.setTimeout(300_000);
   const { expectFlyable, measure } = await import('./helpers/physics');
