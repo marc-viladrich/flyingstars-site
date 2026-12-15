@@ -56,3 +56,8 @@ test('Kürzere Runde, mehr Zeit für das lila Gesicht und die Belichtung der Ori
   assert.equal((await buildShot(HOME_REEL.bokkenrijders)).original, true);
   assert.equal((await buildShot(HOME_REEL.gt)).original, false);
 });
+
+test('Das Rentier zeigt genau einen Sprung', () => {
+  const [, from, to] = HOME_REEL.rentier.ranges[0];
+  assert.ok(Math.abs(to - from - 3.2) < 1e-6);
+});

@@ -16,7 +16,10 @@ test('Teaser · der Puma springt direkt aus dem Umbau und endet am Scheitel', as
   // Live-Pose an dieser Stelle würde einen zweiten Anflug erzwingen.
   assert.deepEqual(jump.pts.map(p => p.slice(0, 3)), target.map(p => p.slice(0, 3)));
   assert.equal(morph.hold, Math.max(...morph.umbau.leave) + morph.umbau.fly);
-  assert.equal(jump.hold, PUMA_JUMP_PHASES.at(-1).to);
+  const { REEL_RATE } = await import('./show-teaser.js');
+  const peak = PUMA_JUMP_PHASES.at(-1).to;
+  assert.equal(jump.hold, peak + 0.5 * REEL_RATE);
+  assert.deepEqual(poseAt(jump, peak), poseAt(jump, jump.hold));
   const end = poseAt(jump, jump.hold);
   assert.ok(end.some((p, j) => Math.abs(p[1] - target[j][1]) > 0.3));
 });
@@ -57,7 +60,8 @@ test('Auf den kleinen Sportwagen folgt direkt der detaillierte GT ohne zweiten D
     assert.equal(coupe.reel.n, 200);
     assert.ok(!coupe.umbau && coupe.live);
     assert.equal(gt.reel.pkg, 'ODYSSEY');
-    assert.ok(gt.reel.n >= 660 && gt.pts.length === gt.reel.n);
+    assert.equal(gt.reel.n, 490);
+    assert.equal(gt.pts.length, gt.reel.n);
     assert.ok(gt.live && !gt.cloud && !gt.umbau);
     assert.equal(beats.filter(b => b.umbau).length, 1);
     const flat = await buildReel(cars, { art: '2d' });
@@ -72,5 +76,76 @@ test('Die Flaggen zeigen jeweils nur einen kurzen Ausschnitt der Welle', async (
   for (const beat of beats) {
     assert.ok(beat.hold / REEL_RATE >= 1 && beat.hold / REEL_RATE < 1.6);
     assert.notDeepEqual(poseAt(beat, 0), poseAt(beat, beat.hold));
+  }
+});
+
+test('Logo-Block, Originalaufnahmen und Abschluss der Startseite', async () => {
+  const { REEL_RATE } = await import('./show-teaser.js');
+  const { HOME_REEL, buildShot } = await import('./himmel/home-reel.js');
+  for (const id of ['start', 'marke']) {
+    const items = REELS[id].items;
+    const logo = r => r.kind === 'logo' || r.kind === 'showcaseLogo';
+    assert.ok(!items.slice(items.findIndex(r => !logo(r))).some(logo));
+  }
+  const { beats } = await buildReel('start');
+  for (const [id, match] of [['logo', r => r.kind === 'logo' && r.n === 300], ['bokkenrijders', r => r.motif === 'teufel']]) {
+    const original = await buildShot(HOME_REEL[id]);
+    const b = beats.find(b => match(b.reel));
+    assert.equal(b.original, true);
+    for (const u of [0.2, 0.53, 0.84]) {
+      const expected = poseAt(original, original.hold * u);
+      const actual = poseAt(b, b.hold * u);
+      assert.equal(actual.length, expected.length);
+      assert.ok(actual.every((p, j) => p.every((v,k) => Math.abs(v - expected[j][k]) < 1e-6)), id);
+    }
+  }
+  const arms = beats.filter(b => b.reel.motif === 'roboter');
+  assert.ok(arms.reduce((s,b) => s+b.hold,0) / REEL_RATE < 4);
+  const last = beats.at(-1);
+  assert.equal(last.reel.motif, 'phoenix');
+  assert.equal(last.reel.n, 800);
+  assert.ok(last.hold <= 8.8);
+  const wave = beats.at(-2);
+  assert.equal(wave.reel.n, 1200);
+  assert.equal(wave.pts.length, 1200);
+  for (const t of [0, wave.hold / 2, wave.hold]) {
+    const points = poseAt(wave, t);
+    assert.ok(points.every(p => p.every(Number.isFinite) && p[3] > 0.3));
+    assert.equal(new Set(points.map(p => p.slice(0,3).join(','))).size, 1200);
+  }
+});
+
+test('Weihnachtsmann winkt aus dem Handgelenk und behält beide Stiefel am Boden', async () => {
+  const { prepareScene } = await import('./scenes/index.js');
+  const { beats: [santa] } = await (await prepareScene({ build: 'santaWave' }, 1000))();
+  const start = poseAt(santa, 0);
+  assert.equal(start.length, 1000);
+  let moving = 0;
+  for (let frame = 1; frame <= 32; frame++) {
+    const current = poseAt(santa, frame * 0.25);
+    assert.ok(current.every(p => p.every(Number.isFinite) && p[3] > 0.7));
+    let offset = 0;
+    for (const [j, p] of start.entries()) {
+      if (p[1] < -0.91) assert.deepEqual(current[j].slice(0, 3), p.slice(0, 3));
+      if (p[0] > 0.54 && p[1] > 0.6) offset = Math.max(offset, Math.abs(p[0] - current[j][0]));
+    }
+    if (offset > 0.07) moving++;
+  }
+  assert.ok(moving >= 16);
+  const { beats: [large] } = await (await prepareScene({ build: 'santaWave' }, 1200))();
+  assert.equal(poseAt(large, 2).filter(p => p[3] > 0.05).length, 1000);
+});
+
+test('Die großen Zusatztakes erreichen im Konfigurator genau das Budget aus dem Teaser', async () => {
+  const { prepareScene } = await import('./scenes/index.js');
+  for (const [build, n] of [['reindeerLeapStory', 1000], ['harborMetropolisStory', 1200]]) {
+    const below = await (await prepareScene({ build }, n - 10))();
+    const at = await (await prepareScene({ build }, n))();
+    assert.equal(below.beats.length, 1);
+    assert.equal(at.beats.length, 2);
+    assert.equal(at.beats[0].drones, below.beats[0].drones);
+    const extra = at.beats[1];
+    assert.equal(extra.drones, n);
+    assert.equal(poseAt(extra, 1).filter(p => p[3] > 0.05).length, n);
   }
 });

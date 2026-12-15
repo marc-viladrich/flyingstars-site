@@ -2,6 +2,7 @@ import { t as message } from "../../i18n/ui.mjs";
 import { prepareCatalogScene } from "./catalog.js";
 import { reserve } from "./catalog-beat.js";
 import { lightRunCandidate, isLineFormation } from "../show-tempo.js";
+import { SANTA_COUNT } from "./formation-budgets.js";
 import { GROSS } from "./gross/index.js";
 import { compute } from './compute.js';
 import { once } from "./load-once.js";
@@ -87,6 +88,7 @@ const CAP_GROUPS = [
   [900, "organ3d organStory aurora3d auroraStory conveyor3d conveyorStory"],
   [950, "headquarters3d headquartersStory"],
   [1000, "soundField3d soundFieldStory"],
+  [SANTA_COUNT, "santaWave"],
 ];
 export const SCENE_MAX = new Map(CAP_GROUPS.flatMap(([cap, names]) => names.split(" ").map((name) => [name, cap])));
 
@@ -155,6 +157,15 @@ export async function prepareScene(version, n) {
     return async () => skull
       ? skull.maskSkullStory(await source.devilBeat(n, caption), (await buildHead()).beats[0], { linger: version.linger ?? 0 })
       : { beats: [await source.devilBeat(n, message('showScenes.theDevilFromOurBokkenrijdersShow'), 4)] };
+  }
+  // Erst bei voller Punktzahl folgt dem Gespann der winkende Weihnachtsmann.
+  // Sein eigenes Budget bleibt auch bei größeren Shows auf 1.000 begrenzt.
+  if (build === "reindeerLeapStory" && n >= SANTA_COUNT) {
+    const [team, santa] = await Promise.all([
+      getBuilder(build),
+      prepareScene({ build: "santaWave", caption: message('showConfigurator.santa.wave') }, n),
+    ]);
+    return async () => ({ beats: [...team(n, caption).beats, ...(await santa()).beats] });
   }
   const slice = version.whole && canBeWhole.has(build) ? null : slices[build];
   const name = aliases[build] ?? build;

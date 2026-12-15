@@ -495,9 +495,9 @@
     "nl": "{count} nieuwe beelden beschikbaar"
   },
   "configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb": {
-    "de": "ein Logo, das mit mehr Drohnen schärfer wird, ein Drehzahlmesser, aus dem ein Sportwagen wird, eine Glühbirne in 2D und 3D, ein Logo, aus dem ein Handy mit QR-Code wird, und ein Satellit, der einen Lichtimpuls zur Erde sendet",
-    "en": "a logo becoming sharper with more drones, a rev counter that turns into a sports car, a light bulb in 2D and 3D, a logo turning into a phone with a QR code and a satellite sending a pulse of light to Earth",
-    "nl": "een logo dat scherper wordt met meer drones, een toerenteller die een sportwagen wordt, een gloeilamp in 2D en 3D, een logo dat een telefoon met QR-code wordt en een satelliet die een lichtpuls naar de aarde stuurt"
+    "de": "FlyingStars und Kundenlogos, ein Drehzahlmesser, der zum Sportwagen wird, ein GT, eine Glühbirne, ein QR-Code, ein Greifarm und eine Rennstrecke",
+    "en": "FlyingStars and client logos, a rev counter turning into a sports car, a GT, a light bulb, a QR code, a robotic arm and a racetrack",
+    "nl": "FlyingStars en klantlogo’s, een toerenteller die een sportwagen wordt, een GT, een gloeilamp, een QR-code, een robotarm en een racecircuit"
   },
   "configuratorteaser.createYourOwnShow": {
     "de": "Eigene Show zusammenstellen",
@@ -530,9 +530,9 @@
     "nl": "Voorbeeld van een droneshow: {v0}"
   },
   "configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart": {
-    "de": "das FlyingStars-Logo, das mit mehr Drohnen schärfer wird, ein Herz in 2D, eine Torte in 2D und 3D, die sich zu einer 50 mit Konfetti zusammensetzt, der Bremer Schlüssel in 2D und 3D, das Logo, aus dem ein Handy mit QR-Code wird, die Elbphilharmonie, ein Drehzahlmesser, aus dem ein Sportwagen wird, der Berliner Fernsehturm, ein kleiner Roboter, der zum Greifarm wird und ein Produkt aufs Förderband setzt, und die Maske aus Bokkenrijders, die zum Totenkopf mit Zylinder wird",
-    "en": "the FlyingStars logo becoming sharper with more drones, a heart in 2D, a cake in 2D and 3D that reassembles into a 50 with confetti, the Bremen key in 2D and 3D, the logo turning into a phone with a QR code, the Elbphilharmonie, a rev counter that turns into a sports car, the Berlin TV tower, a little robot turning into a gripper arm that puts a product on a conveyor belt, and the Bokkenrijders mask turning into a skull in a top hat",
-    "nl": "het FlyingStars-logo dat scherper wordt met meer drones, een hart in 2D, een taart in 2D en 3D die zich tot een 50 met confetti vormt, de Bremer sleutel in 2D en 3D, het logo dat een telefoon met QR-code wordt, de Elbphilharmonie, een toerenteller die een sportwagen wordt, de Berlijnse tv-toren, een kleine robot die een grijparm wordt en een product op de lopende band zet, en het Bokkenrijders-masker dat een doodshoofd met hoge hoed wordt"
+    "de": "FlyingStars und Kundenlogos, Herz, Jubiläumstorte, Sportwagen und GT, Elbphilharmonie, Flaggen, Greifarm, die Verwandlung der Bokkenrijders-Maske in einen Totenkopf, der winkende Weihnachtsmann, eine pulsierende Skyline und der Phönix",
+    "en": "FlyingStars and client logos, a heart, anniversary cake, sports car and GT, the Elbphilharmonie, flags, a robotic arm, the Bokkenrijders mask turning into a skull, a waving Santa, a pulsing skyline and the phoenix",
+    "nl": "FlyingStars en klantlogo’s, een hart, jubileumtaart, sportwagen en GT, de Elbphilharmonie, vlaggen, een robotarm, het Bokkenrijders-masker dat in een schedel verandert, een zwaaiende kerstman, een pulserende skyline en de feniks"
   },
   "configuratorteaser.thePreviewIsCurrentlyUnavailable": {
     "de": "Die Vorschau ist gerade nicht verfügbar.",
@@ -5388,6 +5388,16 @@
     "de": "Skyline & Brücke",
     "en": "Waterfront skyline",
     "nl": "Skyline & brug"
+  },
+  "showConfigurator.santa.wave": {
+    "de": "Der Weihnachtsmann winkt mit einem Geschenk in der anderen Hand",
+    "en": "Santa waves with a gift in his other hand",
+    "nl": "De kerstman zwaait met een cadeautje in zijn andere hand"
+  },
+  "showConfigurator.metropole.wave": {
+    "de": "Eine Lichtwelle läuft über die Dächer der Stadt",
+    "en": "A wave of light sweeps across the rooftops",
+    "nl": "Een lichtgolf trekt over de daken van de stad"
   },
   "showConfigurator.midnightSparksSwirlOutAndWriteTheNewYear": {
     "de": "Mitternacht: Funken schwärmen aus und schreiben das neue Jahr",

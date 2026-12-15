@@ -4,6 +4,7 @@
 // Vite macht aus jedem import() ein eigenes kleines Paket. Nie ein Modul aus diesem Ordner statisch importieren
 // (Wächter: scripts/gross-lazy.test.mjs). Jedes Modul exportiert `builders` mit genau den hier genannten Baunamen.
 export const GROSS = {
+  santaWave: () => import('./weihnachtsmann.js'),
   cyclist3d: () => import('./radfahrer.js'),
   cyclistStory: () => import('./radfahrer.js'),
   skaters3d: () => import('./eislaeufer.js'),

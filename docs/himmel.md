@@ -84,7 +84,8 @@ Die 300 Lichter des Seitenschwarms steigen in sieben Goldspuren auf. Sobald die 
 erlöschen die Spuren und das Feuerwerk mit Goldregen beginnt. Auch bei langsamer Verbindung fliegt der Schwarm
 nur einmal an. Auf das Feuerwerk folgen das FlyingStars-Logo und der Phönix. Dessen Geometrie berechnet der
 gemeinsame Worker vorab.
-`src/scripts/himmel/home-reel.js` enthält die Schnittfolge mit 30 Motiven für insgesamt 69,51 Sekunden.
+`src/scripts/himmel/home-reel.js` enthält die Schnittfolge mit 30 Motiven für insgesamt 69,05 Sekunden.
+Das Rentier durchläuft genau eine Sprungperiode von 3,2 Sekunden auf der Szenenuhr.
 Die LED-Wand erhält nach dem Countdown 2,74 Sekunden für das lila Gesicht und seinen Blickwechsel.
 Jeder Ausschnitt bestimmt Akt, Anfang und Ende auf der ursprünglichen Szenenuhr und die Dauer auf der Startseite.
 Bei Umbauten wie Maske → Schädel und Torte → 50 folgen mehrere Akte innerhalb desselben Ausschnitts aufeinander.
@@ -94,10 +95,21 @@ Beim Oktopus bleiben Kopf und Arme im Bild. Die Tinte darf den unteren Rand übe
 Reel und Konfigurator-Teaser gleichen die Helligkeit je Lichtpunkt über `previewLight` in `show-field.js` an.
 Originalspuren behalten beim Schnitt ihre Kennzeichnung, damit die Vorschau ihre gedimmten Farben stärker
 aufhellen kann. Ausgeschaltete LEDs und voll leuchtendes Weiß bleiben unverändert.
-Der untere Teaser spielt bei 4,4-fachem Tempo. Deutschland und Europa zeigen jeweils einen kurzen Ausschnitt
-der Welle. Auf den Sportwagen mit 200 Drohnen folgt direkt der GT mit 700 Drohnen. Der Sprung
-des Pumas beginnt direkt in der Endpose des Umbaus. `src/scripts/show-teaser-motion.test.mjs` prüft diesen Anschluss,
-den Vorlauf und die Ringmotive. Die Startfolge und den Geometrie-Worker prüft `src/scripts/himmel/home-reel.test.mjs`.
+Der untere Teaser spielt bei 4,4-fachem Tempo. FlyingStars und der Umbau der Bokkenrijders-Maske
+verwenden dieselben Ausschnitte wie das Highlight-Reel. Nur die Lichtblende entfällt, damit zwischen den
+Formationen die Drohnen fliegen können. Die Logos bilden einen Block. Der Puma springt aus der
+Endpose des Umbaus und hält seine Markenpose eine halbe Sekunde.
+
+Auf den Sportwagen mit 200 Drohnen folgt der GT auf der ersten Reglerstufe über dem Limit des kleinen Wagens
+(480, also 490 am Regler). Der Greifarm führt den Griff und das Einsetzen vollständig aus.
+Nach der Maske kommen der winkende Weihnachtsmann mit 1.000 Drohnen, die Lichtwelle mit 1.200 und
+der Phönix mit 800 Drohnen und zwei Flügelschlägen. In der langen Fassung folgt der Weihnachtsmann
+dem Rentier und die Welle der Hafenstadt, jeweils erst ab dem vollen Punktbudget. Die Grenze der
+ursprünglichen Skyline bleibt bei 580 leuchtenden Punkten.
+
+Die Prüfungen in `src/scripts/show-teaser-motion.test.mjs` und `scripts/teaser-range.test.mjs` vergleichen
+die Posen, die Anzahl leuchtender Punkte und die Übergänge. Die Startfolge und den Geometrie-Worker
+prüft `src/scripts/himmel/home-reel.test.mjs`.
 
 Zwischen den Motiven läuft das Licht diagonal aus und wieder ein. Die Geometrie wechselt im Dunkeln.
 `folge.js` bereitet zunächst ein Motiv vor, während der Wiedergabe bis zu zwei. Fehlt das nächste Motiv kurz vor
