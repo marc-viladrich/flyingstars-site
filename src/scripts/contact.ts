@@ -11,7 +11,7 @@ import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, PRICE_MODEL, booking
 import { loadShowState, updateShowState, clearShowState, type ShowState } from './show-state.mjs';
 import { discountBadge, dateHint } from './discount-label';
 import { startingPrice, money } from '../lib/price.mjs';
-import { counter } from './count-to.js';
+import { counter, recalcPulse } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
 import { dateCalendar, isoDay } from './date-field';
 import { unsureHint } from './unsure-hint';
@@ -144,14 +144,9 @@ if (form) {
   /** Hinweis bei einer Großshow (über DRONES_MAX), sonst leer; eine Korrektur unter 100 überschreibt ihn in commit(). */
   const largeNote = () => { const n = typedDrones(); note(n !== undefined && n > DRONES_MAX && !indoorOn() ? t('contactform.dronesLargeShow', { n: shownNumber(n) }) : ''); };
   const indoorNote = () => t('contactform.dronesIndoor', { min: shownNumber(INDOOR_DRONES.min), max: shownNumber(INDOOR_DRONES.max) });
-  // Kurzes Aufleuchten beim Neurechnen, damit man sieht: das ändert den Preis (ohne Bewegung: nur der neue Wert)
-  let pulse = 0;
-  const flash = () => {
-    priceBox.classList.remove('is-recalc');
-    void priceBox.offsetWidth; // Animation neu starten
-    priceBox.classList.add('is-recalc');
-    clearTimeout(pulse); pulse = window.setTimeout(() => priceBox.classList.remove('is-recalc'), 700);
-  };
+  // Kurzes Aufleuchten beim Neurechnen, damit man sieht: das ändert den Preis (ohne Bewegung: nur der neue Wert). Derselbe
+  // Moment am Saison-Aufpreis im Kalender (Runde 6, date-calendar.ts): recalcPulse aus count-to.js.
+  const flash = () => recalcPulse(priceBox);
   // Extras nach Aufwand (Marc, 12.12.2026: „unmissverständlich sichtbar, dass das nicht kostenlos ist“): „*“ am Preis, beim
   // Zuschalten ein kurzes Leuchten (nur mit Bewegung, CSS). Welche es sind, sagt die Hinweiszeile unter dem Feld (Runde 3:
   // „… netto zzgl. Anfahrt · * Express nach Aufwand“), damit der Preis neben dem Feld mittig bleibt.
