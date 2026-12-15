@@ -2,11 +2,14 @@
 // Verträge:
 // - Desktop (Maus): Nur Karten mit data-ref-autoplay (Bokkenrijders, Marc 15.12.2026) starten von selbst, sobald sie
 //   zur Hälfte im Bild sind. Alle anderen spielen nur auf Absicht: Maus-Hover, Tastaturfokus oder Knopf.
-// - Touch ohne Hover (TOUCH_QUERY, Marc 15.12.2026): Von allen Vorschau-Karten der Seite spielt automatisch die mit der
-//   größten sichtbaren Fläche, sobald sie zu TOUCH_START_RATIO im Bild ist. Die laufende Karte wechselt erst, wenn eine
-//   andere mehr sichtbare Fläche hat (plus TOUCH_SWITCH_MARGIN gegen Flattern), und stoppt unter AUTOPLAY_KEEP_RATIO.
-//   Eine per Knopf gestartete Karte bleibt, solange sie AUTOPLAY_KEEP_RATIO sichtbar ist; eine per Knopf angehaltene
-//   startet erst wieder automatisch, nachdem sie den Viewport verlassen hat.
+// - Touch ohne Hover (TOUCH_QUERY, Marc 15.12.2026, Runde 2): Von allen Vorschau-Karten der Seite (alle Sections) spielt
+//   genau eine. Eine Karte übernimmt, sobald sie fast ganz im Bild ist (TOUCH_START_RATIO; Bühnen höher als der Viewport:
+//   TOUCH_TALL_FILL der Viewporthöhe gefüllt), auch wenn von der laufenden noch ähnlich viel zu sehen ist. Erreichen
+//   mehrere die Schwelle, gewinnt die in Scrollrichtung vorderste. Zurück springt es erst, wenn eine Karte die Schwelle
+//   erneut überschreitet; die laufende stoppt unter AUTOPLAY_KEEP_RATIO.
+//   Eine per Knopf gestartete Karte bleibt, solange sie AUTOPLAY_KEEP_RATIO sichtbar ist. Eine Pause per Knopf hält alles
+//   an, bis TOUCH_RESUME_SCROLL Viewporthöhen weitergescrollt ist oder die Karte den Viewport verlässt; die angehaltene
+//   Karte selbst startet erst wieder, nachdem sie die Schwelle einmal unterschritten hat.
 // - Eine ausdrücklich angehaltene Autoplay-Karte bleibt auf Desktop angehalten, bis jemand sie wieder startet.
 // - Immer höchstens eine laufende Animation auf der gesamten Seite (inkl. Koordination mit Video-Karten und über
 //   mehrere Sections hinweg).
@@ -25,8 +28,12 @@ export const AUTOPLAY_KEEP_RATIO = 0.25;
 /** Geräte ohne Hover: dieselbe Abfrage wie die Touch-Regeln im CSS (Gallery, Team). */
 export const TOUCH_QUERY = '(hover: none), (pointer: coarse)';
 export const TOUCH_START_RATIO = 0.9;
-/** Neue Karte braucht so viel mehr sichtbare Fläche als die laufende (relativ), damit gewechselt wird. */
-export const TOUCH_SWITCH_MARGIN = 0.03;
+/** Touch: Die laufende Karte gibt über dieser Sichtbarkeit nur an eine neu voll sichtbare Karte in Scrollrichtung ab. */
+export const TOUCH_RELEASE_RATIO = 0.8;
+/** Bühnen höher als der Viewport gelten auf Touch als voll sichtbar, wenn sie so viel der Viewporthöhe füllen. */
+export const TOUCH_TALL_FILL = 0.8;
+/** Nach einer Pause per Knopf startet auf Touch nichts, bis so viele Viewporthöhen weitergescrollt wurde. */
+export const TOUCH_RESUME_SCROLL = 0.5;
 
 export interface AutoplayCandidate<K> {
   key: K;
@@ -36,20 +43,65 @@ export interface AutoplayCandidate<K> {
   area: number;
   /** Abstand der Bühnenmitte zur Viewportmitte in px, entscheidet bei gleicher Fläche. */
   centerDistance: number;
+  /** Oberkante der Bühne relativ zum Viewport in px, entscheidet nach Scrollrichtung. */
+  top?: number;
+}
+
+export interface AutoplayOptions<K> {
+  start: number;
+  keep: number;
+  margin?: number;
+  /** Per Knopf gestartet: wird nicht abgelöst, solange `keep` sichtbar. */
+  sticky?: boolean;
+  /**
+   * Touch-Übergabe: Scrollrichtung (1 runter, -1 hoch, 0 unbekannt). Ist sie gesetzt, gilt statt der Flächenregel:
+   * Eine Karte, die `start` gerade neu erreicht hat (nicht in `wasReady`) und in Scrollrichtung vor der laufenden liegt,
+   * übernimmt sofort. Ist die laufende unter `release` gefallen, übernimmt jede Karte ab `start`. Bei mehreren gewinnt
+   * die in Scrollrichtung vorderste.
+   */
+  direction?: number;
+  /** Touch: Hysterese gegen Zurückspringen (zwischen `keep` und `start`). */
+  release?: number;
+  /** Karten, die bei der letzten Auswahl schon `start` erreicht hatten. */
+  wasReady?: ReadonlySet<K>;
+}
+
+/** Bei mehreren Kandidaten: in Scrollrichtung vorderste, sonst größte Fläche, dann nächste zur Viewportmitte. */
+function leading<K>(pool: AutoplayCandidate<K>[], direction: number): AutoplayCandidate<K> | undefined {
+  let best: AutoplayCandidate<K> | undefined;
+  for (const c of pool) {
+    if (!best) { best = c; continue; }
+    const dTop = (c.top ?? 0) - (best.top ?? 0);
+    if (direction && Math.abs(dTop) >= 1) {
+      if (Math.sign(dTop) === Math.sign(direction)) best = c;
+      continue;
+    }
+    if (c.area > best.area || (c.area === best.area && c.centerDistance < best.centerDistance)) best = c;
+  }
+  return best;
 }
 
 /**
- * Welche Karte automatisch spielt. Neue Karten brauchen `start`, die laufende hält sich ab `keep` und wird nur von einer
- * Karte mit mehr sichtbarer Fläche (× 1 + margin) abgelöst; `sticky` (per Knopf gestartet) wird gar nicht abgelöst.
+ * Welche Karte automatisch spielt. Neue Karten brauchen `start`, die laufende hält sich ab `keep`; `sticky` (per Knopf
+ * gestartet) wird nicht abgelöst. Desktop (ohne `direction`): Ablösung nur durch mehr sichtbare Fläche (× 1 + margin).
+ * Touch (mit `direction`): Ablösung durch jede Karte, die `start` gerade neu erreicht hat.
  */
 export function chooseAutoplay<K>(
   candidates: AutoplayCandidate<K>[],
   current: K | null,
-  { start, keep, margin = 0, sticky = false }: { start: number; keep: number; margin?: number; sticky?: boolean },
+  { start, keep, margin = 0, sticky = false, direction, wasReady, release = start }: AutoplayOptions<K>,
 ): K | null {
   const cur = current === null ? undefined : candidates.find((c) => c.key === current);
   const holds = cur !== undefined && cur.ratio >= keep;
   if (holds && sticky) return current;
+  if (direction !== undefined) {
+    const ready = candidates.filter((c) => c.ratio >= start && c.key !== current);
+    // Laufende noch fast ganz im Bild: nur eine neu hinzugekommene Karte in Scrollrichtung löst ab (kein Zurückspringen).
+    const firm = holds && cur.ratio >= release;
+    const ahead = (c: AutoplayCandidate<K>) => !direction || Math.sign((c.top ?? 0) - (cur?.top ?? 0)) !== -Math.sign(direction);
+    const pool = firm ? ready.filter((c) => !wasReady?.has(c.key) && ahead(c)) : ready;
+    return leading(pool, direction)?.key ?? (holds ? current : null);
+  }
   let best: AutoplayCandidate<K> | undefined;
   for (const c of candidates) {
     if (c.ratio < start) continue;
@@ -69,20 +121,50 @@ interface TouchArbiter {
   apply(next: unknown): void;
 }
 const arbiters = new Set<TouchArbiter>();
+const scrollTop = () => (typeof window === 'undefined' ? 0 : window.scrollY ?? 0);
+/** Seitenweiter Touch-Zustand: Scrollrichtung, zuletzt voll sichtbare Karten, Pause per Knopf. */
+const touch = {
+  lastY: 0,
+  direction: 0,
+  ready: new Set<unknown>(),
+  /** Pause per Knopf: kein Autoplay, bis ab `y` weit genug gescrollt wurde oder `key` den Viewport verlässt. */
+  hold: null as { y: number; key: unknown } | null,
+};
+export function holdTouchAutoplay(key: unknown) {
+  touch.hold = { y: scrollTop(), key };
+}
+export function releaseTouchHold(key?: unknown) {
+  if (!touch.hold || (key !== undefined && touch.hold.key !== key)) return;
+  touch.hold = null;
+}
 function arbitrateTouch() {
   const all = [...arbiters];
+  const y = scrollTop();
+  if (y !== touch.lastY) {
+    touch.direction = Math.sign(y - touch.lastY);
+    touch.lastY = y;
+  }
+  if (touch.hold && Math.abs(y - touch.hold.y) >= window.innerHeight * TOUCH_RESUME_SCROLL) touch.hold = null;
   if (all.some((a) => a.blocked())) return;
   if (!all.every((a) => a.allowed())) {
     for (const a of all) a.apply(null);
     return;
   }
   const cur = all.map((a) => a.current()).find(Boolean) ?? null;
-  const next = chooseAutoplay(all.flatMap((a) => a.candidates()), cur?.key ?? null, {
-    start: TOUCH_START_RATIO,
-    keep: AUTOPLAY_KEEP_RATIO,
-    margin: TOUCH_SWITCH_MARGIN,
-    sticky: cur?.sticky,
-  });
+  const candidates = all.flatMap((a) => a.candidates());
+  const ready = new Set(candidates.filter((c) => c.ratio >= TOUCH_START_RATIO).map((c) => c.key));
+  // Während der Pause startet nichts; eine per Knopf gestartete Karte (cur) läuft weiter.
+  const next = touch.hold && !cur
+    ? null
+    : chooseAutoplay(candidates, cur?.key ?? null, {
+        start: TOUCH_START_RATIO,
+        keep: AUTOPLAY_KEEP_RATIO,
+        release: TOUCH_RELEASE_RATIO,
+        sticky: cur?.sticky,
+        direction: touch.direction,
+        wasReady: touch.ready,
+      });
+  touch.ready = ready;
   for (const a of all) a.apply(next);
 }
 
@@ -289,21 +371,40 @@ export function initReferenceTeasers(
   const touchQuery = typeof matchMedia === 'function' ? matchMedia(TOUCH_QUERY) : null;
   const isTouch = () => Boolean(touchQuery?.matches);
   let frame = 0;
-  const measure = (entry: CardEntry): AutoplayCandidate<CardEntry> => {
+  // fullHeight: Höhe, ab der eine Bühne vertikal als voll sichtbar gilt (Desktop: Viewporthöhe).
+  const measure = (entry: CardEntry, fullHeight = 1): AutoplayCandidate<CardEntry> => {
     const rect = entry.stage.getBoundingClientRect();
     const vw = window.innerWidth, vh = window.innerHeight;
     const w = Math.max(0, Math.min(rect.right, vw) - Math.max(rect.left, 0));
     const h = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
-    const ratio = rect.width && rect.height ? (w / Math.min(rect.width, vw)) * (h / Math.min(rect.height, vh)) : 0;
+    const ratio = rect.width && rect.height
+      ? (w / Math.min(rect.width, vw)) * Math.min(1, h / Math.min(rect.height, vh * fullHeight))
+      : 0;
     const centerDistance = Math.hypot((rect.left + rect.right - vw) / 2, (rect.top + rect.bottom - vh) / 2);
-    return { key: entry, ratio, area: w * h, centerDistance };
+    return { key: entry, ratio, area: w * h, centerDistance, top: rect.top };
   };
-  const eligible = (pool: CardEntry[]) => pool.filter(e => !e.item.hidden && !paused.has(e) && visible.has(e)).map(measure);
+  const eligible = (pool: CardEntry[]) => pool.filter(e => !e.item.hidden && !paused.has(e) && visible.has(e)).map(e => measure(e));
+  // Touch: Bühnen höher als TOUCH_TALL_FILL × Viewport zählen voll, sobald sie den Viewport so weit füllen.
+  const touchFill = TOUCH_TALL_FILL / TOUCH_START_RATIO;
+  const touchCandidates = () => {
+    const out: AutoplayCandidate<CardEntry>[] = [];
+    for (const e of entries) {
+      if (e.item.hidden || !visible.has(e)) continue;
+      const m = measure(e, touchFill);
+      // Eine per Knopf angehaltene Karte darf erst wieder, nachdem sie die Schwelle einmal unterschritten hat.
+      if (paused.has(e)) {
+        if (m.ratio >= TOUCH_START_RATIO) continue;
+        paused.delete(e);
+      }
+      out.push(m);
+    }
+    return out;
+  };
   const autoOwned = () => Boolean(active) && (activeMode === 'auto' || (isTouch() && activeMode === 'manual'));
   const arbiter: TouchArbiter = {
     allowed: () => teaserAutoAllowed(policy),
     blocked: () => Boolean(active) && (activeMode === 'hover' || activeMode === 'focus'),
-    candidates: () => eligible(entries),
+    candidates: touchCandidates,
     current: () => (autoOwned() ? { key: active, sticky: activeMode === 'manual' } : null),
     apply: (next) => {
       const own = entries.find(e => e === next) ?? null;
@@ -341,8 +442,9 @@ export function initReferenceTeasers(
       if (hit.isIntersecting) visible.add(entry);
       else {
         visible.delete(entry);
-        // Touch: eine per Knopf angehaltene Karte darf nach dem Verlassen des Viewports wieder automatisch starten.
-        if (isTouch()) paused.delete(entry);
+        // Touch: eine per Knopf angehaltene Karte darf nach dem Verlassen des Viewports wieder automatisch starten,
+        // und die Pause für alle anderen endet.
+        if (isTouch()) { paused.delete(entry); releaseTouchHold(entry); }
         if (active === entry) stopActive();
       }
     }
@@ -354,6 +456,7 @@ export function initReferenceTeasers(
   touchQuery?.addEventListener?.('change', schedule);
   cleanups.push(() => {
     arbiters.delete(arbiter);
+    releaseTouchHold();
     observer?.disconnect();
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', schedule);
@@ -418,10 +521,13 @@ export function initReferenceTeasers(
       if (active === entry) {
         paused.add(entry);
         if (entry.hovered) entry.suppressedWhileHovered = true;
+        // Touch: die Pause hält alles an, bis weitergescrollt wird.
+        if (isTouch()) holdTouchAutoplay(entry);
         stopActive();
         schedule();
       } else {
         entry.suppressedWhileHovered = false;
+        releaseTouchHold();
         startEntry(entry, 'manual');
       }
     };
