@@ -139,8 +139,9 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     if (row.children.length) { while (row.children.length < 7) row.append(document.createElement('td')); tbody.append(row); }
     // Runde 5: so viele Zeilen wie der Monat Wochen hat (Februar 2027: vier), keine Leerzeilen bis sechs mehr; die
     // Höhenänderung gleitet (resize)
-    // Saison-Aufpreis nur, wenn der gewählte Termin in diesem Monat liegt (in einem anderen Monat läse er sich als dessen Preis)
-    const foot = selected && selected.getFullYear() === year && selected.getMonth() === month ? calendarFoot(dateTerms(isoDay(selected), today), count) : null;
+    // Saison-Aufpreis und Frühbucher-Rabatt des gewählten Termins bleiben beim Monatswechsel stehen (Marc, 15.12.2026: sonst
+    // verwirrend, wenn man in einem anderen Monat weiterblättert); bis Runde 7 nur im Monat des Termins
+    const foot = selected ? calendarFoot(dateTerms(isoDay(selected), today), count) : null;
     fee.hidden = !foot;
     const picked = feePicked; feePicked = false;
     if (foot) {

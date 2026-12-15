@@ -81,7 +81,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       const cs = getComputedStyle(el, '::before'), box = el.getBoundingClientRect();
       return { image: cs.backgroundImage, size: Math.round(parseFloat(cs.width)) === Math.round(box.width) };
     });
-    expect(await dashed('2027-12-30')).toEqual({ image: expect.stringMatching(/repeating-conic-gradient\(rgba\(246, 241, 232, 0\.4\)/), size: true });
+    expect(await dashed('2027-12-30')).toEqual({ image: expect.stringMatching(/repeating-conic-gradient\(rgba\(246, 241, 232, 0\.26\)/), size: true });
     expect((await dashed('2027-12-31')).image).toBe('none'); // Silvester: gefüllt, ohne Kranz
     expect(alpha(nye.bg)).toBeCloseTo(0.2, 2); // mittleres Orange (monochrom), nicht mehr das kräftige
     for (let m = 12; m > 7; m--) await dialog.getByRole('button', { name: t('contactform.prevMonth') }).click();
@@ -185,7 +185,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       await dialog.locator('td[data-iso="2027-02-26"]').click();
       expect(await settledHeight()).toBe(feb);
       for (let m = 2; m < 6; m++) await next.click();
-      await expect(fee).toBeHidden(); // Juni: der gewählte Termin liegt im Februar
+      await expect(fee).toBeVisible(); // Juni: Aufpreis des Februar-Termins bleibt stehen (Marc 15.12.2026: Monatswechsel versteckt nichts mehr)
       await dialog.locator('td[data-iso="2027-06-10"]').click(); // Donnerstag
       await expect(fee).toHaveText(`${t('contactform.seasonFeeLabel')} +400\u00a0€`);
       // Betrag = dieselbe Pill wie der aufsteigende Kassen-Betrag (gleiche Klasse, gleiche berechnete Form/Farbe/Schrift)
@@ -193,7 +193,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       await expect(pill).toHaveText('+400\u00a0€');
       const look = await pill.evaluate((el) => {
         const twin = document.createElement('i'); twin.className = 'price-delta is-up'; el.closest('.ask')!.append(twin);
-        const pick = (x: Element) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.boxShadow, c.font, c.borderRadius, c.paddingLeft].join('|'); };
+        const pick = (x: Element) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.font, c.borderRadius, c.paddingLeft].join('|'); }; // ohne Leuchten
         const out = [pick(el), pick(twin)]; twin.remove(); return out;
       });
       expect(look[0]).toBe(look[1]);
@@ -462,10 +462,10 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       await expect(dialog.locator('.cal-grid > .sr-only')).toHaveText(`${t('contactform.seasonFeeLabel')} +800\u00a0€, ${t('contactform.earlyFeeLabel')} −10\u00a0%`);
       const july = await settledHeight();
       expect(july).toBeGreaterThan(before); // wächst um die Zeile (unterhalb, gleitend: resize)
-      // gleicher Look wie der aufsteigende Rabatt-Betrag (gleiche Klasse, gleiche berechnete Form/Farbe/Schrift)
+      // gleiche Form/Schrift wie der aufsteigende Betrag, Farbe des Aufpreises (Frühbucher in Orange, Marc 15.12.2026)
       const look = await down.evaluate((el) => {
-        const twin = document.createElement('i'); twin.className = 'price-delta is-down'; el.closest('.ask')!.append(twin);
-        const pick = (x: Element) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.boxShadow, c.font, c.borderRadius, c.paddingLeft].join('|'); };
+        const twin = document.createElement('i'); twin.className = 'price-delta is-up'; el.closest('.ask')!.append(twin);
+        const pick = (x: Element) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.font, c.borderRadius, c.paddingLeft].join('|'); }; // ohne Leuchten
         const out = [pick(el), pick(twin)]; twin.remove(); return out;
       });
       expect(look[0]).toBe(look[1]);

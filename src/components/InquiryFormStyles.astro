@@ -318,17 +318,17 @@
      Markierung, Hochsaison Mo–Do nur Kontur, Hochsaison Fr–So und Silvester kräftig gefüllt. Die Kontur hält 3,2:1 gegen
      den Grund (sichtbar anders als „keine Markierung“), die Tageszahl auf jeder Stufe mindestens 4,5:1 (kräftig mit
      Hover: 4,8:1). Nicht wählbare Tage ohne Kreis, nur blass (unten). */
-  span ~ :global(:where(.inquiry) .ask .cal [data-season="off"]) { --tint: 0; --ring: 0; --dash: .4; }
+  span ~ :global(:where(.inquiry) .ask .cal [data-season="off"]) { --tint: 0; --ring: 0; --dash: .26; }
   span ~ :global(:where(.inquiry) .ask .cal [data-season="weekday"]) { --tint: 0; --ring: .5; }
   span ~ :global(:where(.inquiry) .ask .cal [data-season="peak"]) { --tint: .2; --ring: .5; }
   span ~ :global(:where(.inquiry) .ask .cal td[data-season] .cal-day) { background: rgb(var(--rgb-amber) / var(--tint)); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / var(--ring)); }
   /* Nebensaison (Runde 7, Marc 15.12.2026: gestrichelt = „fehlt/kein Aufschlag“): gestrichelter Kreis in Tag und Legende,
      gleiche Linienstärke (1px, innen) wie die Hochsaison-Kontur, einfarbig in Textfarbe (kein Aufpreis, also kein Orange).
-     Deckkraft --dash so, dass die Striche wie die Kontur ≥ 3:1 gegen den Grund halten. Gezeichnet als Strichkranz
+     Lockerer und leiser als die Hochsaison-Kontur (Marc, 15.12.2026: „haut zu doll rein“): 12 Striche je Tag, 6 in der Legende, Deckkraft --dash .26. Gezeichnet als Strichkranz
      (repeating-conic-gradient) mit 1px-Ringmaske: gleich viele Striche in Chromium und WebKit, anders als border-style
      dashed. Nicht wählbare und gewählte Tage ohne Kranz (data-season fehlt bzw. Auswahl unten). */
-  span ~ :global(:where(.inquiry) .ask .cal td[data-season="off"] .cal-day::before) { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; --dash-step: 15deg; background: repeating-conic-gradient(rgb(var(--rgb-text) / var(--dash)) 0 calc(var(--dash-step) * .55), transparent 0 var(--dash-step)); mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px)); }
-  span ~ :global(:where(.inquiry) .ask .cal .cal-key[data-season="off"] i) { --dash-step: 45deg; background: repeating-conic-gradient(rgb(var(--rgb-text) / var(--dash)) 0 calc(var(--dash-step) * .55), transparent 0 var(--dash-step)); mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px)); box-shadow: none; }
+  span ~ :global(:where(.inquiry) .ask .cal td[data-season="off"] .cal-day::before) { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; --dash-step: 30deg; background: repeating-conic-gradient(rgb(var(--rgb-text) / var(--dash)) 0 calc(var(--dash-step) * .55), transparent 0 var(--dash-step)); mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px)); }
+  span ~ :global(:where(.inquiry) .ask .cal .cal-key[data-season="off"] i) { --dash-step: 60deg; background: repeating-conic-gradient(rgb(var(--rgb-text) / var(--dash)) 0 calc(var(--dash-step) * .55), transparent 0 var(--dash-step)); mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px)); box-shadow: none; }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"] .cal-day::before) { content: none; }
   /* Frühbucher-Tage (ab sechs Monaten, nur ab der Drohnen-Grenze): eigener Punkt unter der Zahl, unabhängig von der Tönung */
   span ~ :global(:where(.inquiry) .ask .cal td[data-early] .cal-day::after) { content: ""; position: absolute; left: 50%; bottom: 0.3rem; width: 0.3125rem; height: 0.3125rem; margin-left: -0.15625rem; border-radius: var(--radius-round); background: var(--accent); }
