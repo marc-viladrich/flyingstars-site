@@ -1,15 +1,22 @@
 // Motive der Partnerschaften auf /nachhaltigkeit/ (#referenzen), nach dem Titel des Eintrags (Moritz' Texte bleiben im
-// YAML). photo = Showfoto aus dem Galerie-Manifest, formation = Kampagnenname als Drohnenformation (formations.json).
-// Originalausschnitte verwenden dieselben Szenendateien wie die Fallstudien.
-/** @typedef {{formation?: string, photo?: {slug: string, pos: string}, excerpt?: {src: string, scene: string}, caseRoute?: string}} PartnerVisual */
+// YAML). photo = Showfoto aus dem Galerie-Manifest, formation = Kampagnenname als Drohnenformation (formations.json),
+// reel = Showfolge der Fallstudie: der Himmel (EngagementSky) spielt dieselbe Abfolge wie der Kopf der Fallstudie
+// (show-sequence.js, Marc 15.12.2026: „die gleiche Highlight-Reel-Abfolge wie auf ihren Fallstudien-Seiten“).
+// caseRoute = Fallstudie, zu der der ganze Eintrag führt.
+/** @typedef {{formation?: string, photo?: {slug: string, pos: string}, reel?: string, caseRoute?: string}} PartnerVisual */
 /** @type {Record<string, PartnerVisual | undefined>} */
 const PARTNER_VISUALS = {
   'KEIN BOCK AUF NAZIS': {
     formation: 'KEIN BOCK AUF NAZIS',
-    excerpt: { src: '/media/projekte/kein-bock-auf-nazis/showfolge.json', scene: 'k06' },
+    reel: '/media/projekte/kein-bock-auf-nazis/showfolge.json',
     caseRoute: '/referenzen/kein-bock-auf-nazis/',
   },
-  '#BÖLLERCIAO': { photo: { slug: 'boellerciao-1', pos: '50% 40%' }, formation: '#BÖLLERCIAO', excerpt: { src: '/media/projekte/boellerciao/showfolge.json', scene: 'd04' } },
+  '#BÖLLERCIAO': {
+    photo: { slug: 'boellerciao-1', pos: '50% 40%' },
+    formation: '#BÖLLERCIAO',
+    reel: '/media/projekte/boellerciao/showfolge.json',
+    caseRoute: '/referenzen/boellerciao/',
+  },
 };
 
 /** @param {string} title @returns {PartnerVisual} */

@@ -1,9 +1,12 @@
 ---
-// Partnerschaften als ein Himmel (Nachhaltigkeit #referenzen, Variante B, Runde 6): ein breiter Nachthimmel, in dem die
-// Kampagnennamen als Drohnenformationen stehen, das Showfoto als Einschub an der Kante; darunter je Partnerschaft
-// Jahreszahl, Moritz' Text und Kennzahl wie Bildunterschriften, unter der Formation, zu der sie gehören.
+// Partnerschaften als ein Himmel (Nachhaltigkeit #referenzen, Variante B, Runde 6): ein breiter Nachthimmel, darunter je
+// Partnerschaft Jahreszahl, Moritz' Text und Kennzahl wie Bildunterschriften, unter dem Motiv, zu dem sie gehören.
+// Runde 8 (Marc 15.12.2026): statt je einer Einzelszene spielt jede Partnerschaft die Showfolge ihrer Fallstudie (dieselbe
+// Wiedergabe wie der Kopf der Fallstudie, show-sequence.js: Szenen, Übergänge über die Wolke, Rahmen und Tempo aus den
+// Showdaten; bei reduzierter Bewegung steht das erste Motiv). Kein Bock links und größer, #BÖLLERCIAO rechts versetzt; das
+// Showfoto entfällt, es ragte über den Bühnenrand und ist durch die Show selbst ersetzt. Jeder Eintrag ist als Ganzes ein
+// Link zur Fallstudie (.clickable-parent, global.css), sein Motiv am Himmel ebenso (für Zeiger, nicht im Tab-Fokus).
 import DotField from '../DotField.astro';
-import ShowPhoto from '../gallery/ShowPhoto.astro';
 import Formation from './Formation.astro';
 import { partnerVisual, splitSince } from './partners.mjs';
 import { forPath } from '../../i18n/server';
@@ -12,28 +15,31 @@ interface Entry { kicker: string; title: string; text?: string }
 interface Props { entries: Entry[]; facts: { value: unknown; label: string }[]; level: 'h2' | 'h3' }
 const { entries, facts, level: T } = Astro.props;
 const visuals = entries.map((e) => partnerVisual(e.title));
-const photo = visuals.find((v) => v.photo)?.photo;
 ---
 <div class="eng-sky-wrap">
   <div class="eng-sky df-host">
     <DotField inset="-8% -2% 40% 58%" insetM="-5% 0% 55% 40%" focus="50% 50%" />
     <div class="eng-sky-field">
-      {visuals.map((v, i) => (v.excerpt || v.formation) && <div class:list={['eng-sky-f', `eng-sky-f${i + 1}`]}>
-        {v.excerpt
-          ? <canvas class="eng-sky-clip" data-show-excerpt={v.excerpt.src} data-scene={v.excerpt.scene} aria-hidden="true"></canvas>
-          : v.formation && <Formation name={v.formation} />}
-      </div>)}
+      {visuals.map((v, i) => {
+        const motif = v.reel
+          ? <canvas class="eng-sky-reel" data-show-excerpt={v.reel} aria-hidden="true"></canvas>
+          : v.formation && <Formation name={v.formation} />;
+        if (!motif) return null;
+        const cls = ['eng-sky-f', `eng-sky-f${i + 1}`];
+        return v.caseRoute
+          ? <a class:list={cls} href={localHref(v.caseRoute)} tabindex="-1" aria-hidden="true">{motif}</a>
+          : <div class:list={cls}>{motif}</div>;
+      })}
     </div>
-    {photo && <div class="eng-sky-inset"><ShowPhoto slug={photo.slug} ar="4 / 3" pos={photo.pos} sizes="(min-width: 68.8125em) 24vw, 60vw" caption={false} /></div>}
   </div>
   <ol class="eng-sky-notes">
     {entries.map((e, i) => {
       const since = splitSince(facts[i]?.value);
       const href = visuals[i]?.caseRoute;
-      return <li>
+      return <li class:list={{ 'clickable-parent': href, 'focus-parent': href }}>
         {since && <p class="eng-sky-since mono">{since.prefix} <span>{since.year}</span></p>}
         <span class="kicker mono">{e.kicker}</span>
-        <T>{href ? <a href={localHref(href)} class="link">{e.title}</a> : e.title}</T>
+        <T>{href ? <a href={localHref(href)} class="card-main">{e.title} <span class="eng-sky-arrow" aria-hidden="true">→</span></a> : e.title}</T>
         {e.text && <p>{e.text}</p>}
       </li>;
     })}
@@ -52,28 +58,31 @@ const photo = visuals.find((v) => v.photo)?.photo;
   .eng-sky { border-radius: var(--radius); }
   .eng-sky-field { position: relative; aspect-ratio: 21 / 9; border-radius: var(--radius); overflow: hidden;
     background: radial-gradient(60% 70% at 30% 35%, rgb(var(--rgb-logo-orchid) / 0.1), transparent 70%), radial-gradient(50% 60% at 78% 72%, rgb(var(--rgb-logo-amber) / 0.08), transparent 70%), var(--media-ground); }
-  .eng-sky-f { position: absolute; }
-  .eng-sky-f1 { left: 7%; top: 13%; width: 48%; }
-  .eng-sky-clip { display: block; width: 100%; aspect-ratio: 4 / 1; }
-  .eng-sky-f2 { right: 7%; bottom: 17%; width: 38%; }
-  .eng-sky-inset { position: absolute; right: clamp(var(--space-5), 4vw, var(--space-12)); top: calc(-1 * clamp(var(--space-8), 5vw, var(--space-14))); width: clamp(10rem, 22%, 19rem); }
-  .eng-sky-inset :global(.show-photo-media) { box-shadow: 0 1.5rem 3rem -1.5rem var(--shadow-strong); }
+  /* zwei Bühnen mit Luft: Kein Bock groß links oben, #BÖLLERCIAO rechts darunter versetzt; Kanten auf 7 % wie die Einträge */
+  .eng-sky-f { position: absolute; display: block; }
+  .eng-sky-f1 { left: 7%; top: 7%; width: 50%; height: 78%; }
+  .eng-sky-f2 { right: 7%; bottom: 7%; width: 34%; height: 62%; }
+  .eng-sky-reel { display: block; width: 100%; height: 100%; }
   .eng-sky-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(var(--space-6), 3vw, var(--space-10)); }
   .eng-sky-notes li { display: grid; gap: var(--space-3); align-content: start; }
   .eng-sky-notes .kicker { margin: 0; }
   .eng-sky-notes :is(h2, h3) { font-size: var(--text-2xl); line-height: 1.1; margin: 0; }
+  .eng-sky-notes .card-main { color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.18em; text-decoration-thickness: 1px; transition: text-decoration-color var(--dur-control); }
+  .eng-sky-notes li:hover .card-main { text-decoration-color: currentColor; }
+  .eng-sky-arrow { display: inline-block; color: var(--accent); transition: transform var(--dur-control); }
+  .eng-sky-notes li:hover .eng-sky-arrow { transform: translateX(0.1875rem); }
   .eng-sky-notes p { margin: 0; color: var(--muted); max-width: 40ch; }
   .eng-sky-since { color: var(--accent); }
   .eng-sky-since span { font: 500 var(--text-2xl)/1 var(--display); letter-spacing: -0.02em; color: var(--head); margin-left: var(--space-1-5); }
   @media (--grid-expanded) {
     .eng-sky-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 7%; }
     .eng-sky-notes li:nth-child(2) { justify-self: end; }
+    /* ein Abschnitts-Link darunter (cta in LandingSpotlight) beginnt an derselben Kante wie die Einträge, nicht am Bühnenrand */
+    :global(.eng-sky-wrap ~ .sp-more) { padding-inline: 7%; }
   }
   @media (--grid-stacked) {
     .eng-sky-field { aspect-ratio: 4 / 5; }
-    .eng-sky-f1 { left: 8%; top: 10%; width: 84%; }
-    .eng-sky-f2 { left: 8%; right: auto; top: 50%; bottom: auto; width: 84%; }
-    /* das Foto ragt nur über den leeren unteren Rand des Himmels */
-    .eng-sky-inset { position: relative; right: auto; top: auto; width: 64%; margin: calc(-1 * clamp(var(--space-12), 22vw, var(--space-20))) var(--space-5) 0 auto; }
+    .eng-sky-f1 { left: 6%; top: 4%; width: 88%; height: 50%; }
+    .eng-sky-f2 { left: 12%; right: auto; top: 58%; bottom: auto; width: 76%; height: 38%; }
   }
 </style>
