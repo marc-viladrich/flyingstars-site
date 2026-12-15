@@ -25,9 +25,17 @@ const source = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 test('Formular: Anlass, Ort/Datum, Drohnenzahl, Extras, Logo; Ab-Preis neben der Zahl, kein Budget, keine Art der Show', () => {
   const astro = source('../components/sections/ContactForm.astro');
   const step1 = astro.slice(astro.indexOf('<fieldset class="step" data-step>'), astro.indexOf('</fieldset>'));
-  const order = ['name="anlass"', 'name="ort"', 'name="datum"', 'name="drohnen"', 'data-show-extras', 'data-logo-inquiry', 'data-next'].map((m) => step1.indexOf(m));
+  const order = ['name="anlass"', 'name="ort"', 'name="datum"', 'name="drohnen"', 'data-show-extras', 'data-next'].map((m) => step1.indexOf(m));
   assert.ok(order.every((i) => i >= 0), JSON.stringify(order));
   assert.deepEqual(order, [...order].sort((a, b) => a - b), 'Reihenfolge im ersten Schritt');
+  // Marc, 15.12.2026: das Logo kommt im zweiten Schritt mit, als letzte optionale Angabe nach dem Freitext
+  assert.equal(step1.indexOf('data-logo-inquiry'), -1, 'kein Logo im ersten Schritt');
+  const step2 = astro.slice(astro.indexOf('</fieldset>'));
+  const order2 = ['name="message"', 'data-opt="logo"', 'id="f-logo"', 'data-logo-inquiry', 'type="submit"'].map((m) => step2.indexOf(m));
+  assert.ok(order2.every((i) => i >= 0), JSON.stringify(order2));
+  assert.deepEqual(order2, [...order2].sort((a, b) => a - b), 'Logo nach dem Freitext im zweiten Schritt');
+  assert.match(step2, /accept="image\/svg\+xml,image\/png,image\/jpeg,image\/webp"/);
+  assert.equal((astro.match(/data-logo-inquiry/g) ?? []).length, 1, 'ein Ort für den Anhang');
   assert.doesNotMatch(astro, /name="budget"|f-budget/, 'kein Budgetfeld');
   const drones = step1.slice(step1.indexOf('<input id="f-drohnen"'), step1.indexOf('/>', step1.indexOf('<input id="f-drohnen"')));
   assert.match(drones, /min=\{DRONES_MIN\}/);

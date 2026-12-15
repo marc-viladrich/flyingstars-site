@@ -88,7 +88,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
           </div>
         </div>
         {/* Runde 6 (Marc, 13.12.2026: „die 3 letzten Felder erst anzeigen und smoothly animieren, nachdem die ersten drei
-             ausgefüllt wurden“): Drohnenzahl, Design-Mitsprache, Extras und ein Logo-Anhang gleiten auf, sobald Anlass, Ort und
+             ausgefüllt wurden“): Drohnenzahl, Design-Mitsprache und Extras gleiten auf, sobald Anlass, Ort und
              Datum stehen (step1-gate.ts). Ohne JavaScript ist alles sichtbar; die Klasse has-step1-gate setzt erst das Skript. */}
         <div class="step1-more" data-step1-more><div class="step1-more-inner">
         {/* Marc, 12.12.2026: die Drohnenzahl ist das letzte Feld der Show, darunter direkt die Extras, beide bestimmen den
@@ -112,7 +112,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
           <span class="hint hint-info note" id="f-drohnen-note" aria-live="polite"><Icon name="info" size={14} /><span data-note-text></span></span>
           <span class="err" data-err-for="drohnen" role="alert"></span>
         </div>
-        {/* Runde 6b (Marc, 15.12.2026: „Formular Schritt für Schritt“): Design-Mitsprache, Extras und Logo-Anhang gleiten erst
+        {/* Runde 6b (Marc, 15.12.2026: „Formular Schritt für Schritt“): Design-Mitsprache und Extras gleiten erst
              auf, wenn eine Drohnenzahl festgelegt ist (step1-gate.ts, dasselbe Muster wie der Bereich darum). Ohne JavaScript
              offen wie bisher. data-reveal-msg = höfliche Ansage für Bildschirmleser, wenn der Bereich durch eine Eingabe aufgeht. */}
         <div class="step1-more" data-step1-rest data-reveal-msg={t('contactform.restRevealed')}><div class="step1-more-inner">
@@ -152,9 +152,6 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
                Außerhalb der Klapp-Fläche: die schneidet beim Gleiten ab (overflow clip), der Hinweis ragt über die erste Chipreihe. */}
           <span class="extra-tip" id="extra-tip" data-extra-tip role="tooltip" hidden></span>
         </details>
-        {/* Runde 28: das im Konfigurator übernommene Logo als Angabe zur Show, im ersten Schritt nach den Extras; Inhalt
-             zeichnet logo-inquiry-form.ts. Gesendet wird erst mit der Anfrage. */}
-        <div class="field logo-att" data-logo-inquiry hidden aria-live="polite"></div>
         </div></div>
         </div></div>
         {/* Runde 7 (Marc, 15.12.2026: „Der Button sollte erst enabled werden, wenn der User proaktiv eine Drohnenanzahl
@@ -172,12 +169,28 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
         {/* Optionale Angaben treten zurück (Marc, 02.11.2026: „aus dem Weg räumen, skippable“): eine Zeile kleiner
              Knöpfe, jeder blendet sein Feld weich ein. Vorbelegte Felder sind offen; ohne JavaScript ist alles sichtbar. */}
         <div class="opt-add" data-opt-bar hidden><span class="opt-add-l">{t('contactform.addOptional')}</span>
-          {[['tel', t('contactform.addPhone')], ['firma', t('contactform.addCompany')], ['msg', t('contactform.addMessage')]].map(([key, label]) => <button class="opt-chip" type="button" data-opt-add={key} aria-controls={`opt-${key}`} aria-expanded="false"><span aria-hidden="true">+</span> {label}</button>)}
+          {[['tel', t('contactform.addPhone')], ['firma', t('contactform.addCompany')], ['msg', t('contactform.addMessage')], ['logo', t('contactform.addLogo')]].map(([key, label]) => <button class="opt-chip" type="button" data-opt-add={key} aria-controls={`opt-${key}`} aria-expanded="false"><span aria-hidden="true">+</span> {label}</button>)}
         </div>
         <div class="opt" id="opt-tel" data-opt="tel"><div><div class="field"><label class="lbl" for="f-tel">{t('contactform.yourPhoneNumber')} <em>{t('contactform.optional')}</em></label><input autocomplete="tel" id="f-tel" maxlength={INQUIRY_LIMITS.extra} name="telefon" type="tel" aria-describedby="f-tel-hint" /><span class="hint" id="f-tel-hint">{t('contactform.forACallBackIfYouDLike')}</span></div></div></div>
         <div class="opt" id="opt-firma" data-opt="firma"><div><div class="field"><label class="lbl" for="f-firma">{t('contactform.companyOrOrganisation')} <em>{t('contactform.optional')}</em></label><input autocomplete="organization" id="f-firma" maxlength={INQUIRY_LIMITS.extra} name="firma" type="text" /></div></div></div>
         {/* Freitext erst am Ende (Marc, 31.10.2026: im ersten Schritt ist das zu viel auf einmal) */}
         <div class="opt" id="opt-msg" data-opt="msg"><div><div class="field"><label class="lbl" for="f-msg">{t('contactform.anythingElseYouDLikeToTellUs')} <em>{t('contactform.optional')}</em></label><textarea id="f-msg" maxlength={INQUIRY_LIMITS.message} name="message" rows="3"></textarea></div></div></div>
+        {/* Marc, 15.12.2026: das eigene Logo kommt im zweiten Schritt mit, als letzte optionale Angabe nach dem Freitext (der
+             Logo-Anlass im Konfigurator ist weg). Datei wählen per Klick oder Ablegen; logo-inquiry-form.ts speichert sie wie
+             bisher über attachLogoFile und zeichnet danach den Anhang (Vorschau, Dateiname, ×) an derselben Stelle. */}
+        <div class="opt" id="opt-logo" data-opt="logo"><div>
+          <div class="field logo-pick" data-logo-pick>
+            <span class="lbl" id="f-logo-label">{t('contactform.addLogo')} <em>{t('contactform.optional')}</em></span>
+            <label class="logo-drop" data-logo-drop>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <span>{t('logoShowcase.upload')}</span>
+              <input class="sr-only" id="f-logo" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" aria-labelledby="f-logo-label" aria-describedby="f-logo-hint f-logo-err" />
+            </label>
+            <span class="hint" id="f-logo-hint">{t('logoShowcase.types')}</span>
+            <span class="err" id="f-logo-err" data-logo-err role="alert"></span>
+          </div>
+          <div class="field logo-att" data-logo-inquiry hidden aria-live="polite"></div>
+        </div></div>
         <div class="turnstile-slot" data-turnstile={turnstileSiteKey}></div>
         <div class="actions"><button class="btn primary" type="submit">{t('contactform.sendEnquiry')}</button><button class="btn" data-back type="button">{t('contactform.back')}</button></div>
         {/* Runde 4 (Marc, 13.12.2026): ein Satz statt vier, der Link steht in [eckigen Klammern] im Text (ui.json) */}

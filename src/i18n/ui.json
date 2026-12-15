@@ -884,6 +884,11 @@
     "en": "Message",
     "nl": "Bericht"
   },
+  "contactform.addLogo": {
+    "de": "Logo",
+    "en": "Logo",
+    "nl": "Logo"
+  },
   "contactform.addOptional": {
     "de": "Optional ergänzen",
     "en": "Add if you like",
