@@ -34,8 +34,9 @@ const tracking = trackingConfig({
   ga: import.meta.env.PUBLIC_GA_ID ?? '',
   ads: import.meta.env.PUBLIC_GOOGLE_ADS_ID ?? '',
   label: import.meta.env.PUBLIC_GOOGLE_ADS_LABEL ?? '',
+  gtm: import.meta.env.PUBLIC_GTM_ID ?? '',
 });
-const Consent = (tracking.ga || tracking.ads) ? (await import('../components/Consent.astro')).default : undefined;
+const Consent = (tracking.ga || tracking.ads || tracking.gtm) ? (await import('../components/Consent.astro')).default : undefined;
 // social: fertiges Vorschaubild (z. B. Cornerstone-Titelbild im Lichtraster) statt image, das hier optimiert wird; ogType: article
 // für Blogartikel; Slot „head“ für seitenspezifische Angaben (Structured Data)
 interface Props { title: string; description: string; noindex?: boolean; canonicalPath?: string; image?: string; social?: { src: string; width: number; height: number }; ogType?: 'website' | 'article'; navSection?: string; fullBleed?: boolean; hasShowSequence?: boolean; alternateLocales?: readonly Locale[]; }

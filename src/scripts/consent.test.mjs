@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CONSENT_LIFETIME, DENIED, trackingConfig, consentRevision, readConsent, restoreAction, consentSignals } from '../lib/consent.mjs';
+import { CONSENT_LIFETIME, DENIED, trackingConfig, consentRevision, readConsent, restoreAction, consentSignals, offeredPurposes, gtmBootstrap, gtmLead, gtmPage } from '../lib/consent.mjs';
 
 test('Tracking configuration rejects malformed IDs and account IDs', () => {
-  assert.deepEqual(trackingConfig(), { ga: '', ads: '', label: '' });
-  for (const config of [{ ga: '194466424' }, { ads: '281-224-6991' }, { ga: 'https://evil.test' }, { ads: 'G-123' }, { label: 'orphan' }, { ads: 'AW-123', label: '<script>' }]) assert.throws(() => trackingConfig(config));
+  assert.deepEqual(trackingConfig(), { ga: '', ads: '', label: '', gtm: '' });
+  for (const config of [{ ga: '194466424' }, { ads: '281-224-6991' }, { ga: 'https://evil.test' }, { ads: 'G-123' }, { label: 'orphan' }, { ads: 'AW-123', label: '<script>' }, { gtm: 'gtm-abc' }, { gtm: 'GTM-1&x=1' }, { gtm: 'G-123' }, { gtm: 'GTM-ABC', ga: '1' }]) assert.throws(() => trackingConfig(config));
 });
 
 test('Library records expire and revisions bind consent to purposes and public targets', () => {
@@ -53,4 +53,36 @@ test('Restore decision uses the fail-closed reader: an expired or foreign record
   assert.equal(restoreAction(applied, readConsent(JSON.stringify(record), config, now + CONSENT_LIFETIME), true), 'reload');
   assert.equal(restoreAction(applied, readConsent('{', config, now), true), 'reload');
   assert.equal(restoreAction(applied, readConsent(JSON.stringify(record), config, now + 1000), true), 'keep');
+});
+
+test('A GTM container replaces the direct tags completely and offers both purposes', () => {
+  const config = trackingConfig({ ga: 'G-TEST123', ads: 'AW-123', label: 'L', gtm: 'GTM-TEST123' });
+  assert.deepEqual(config, { ga: '', ads: '', label: '', gtm: 'GTM-TEST123' });
+  assert.deepEqual(offeredPurposes(config), { analytics: true, marketing: true });
+  assert.deepEqual(offeredPurposes(trackingConfig({ ga: 'G-TEST123' })), { analytics: true, marketing: false });
+  // The container ID binds the record: switching to or between containers asks again.
+  const now = Date.now();
+  const record = { consentId: '12345678-1234-4123-8123-123456789abc', revision: consentRevision(config), categories: ['necessary', 'marketing'], consentTimestamp: new Date(now).toISOString(), lastConsentTimestamp: new Date(now).toISOString(), expirationTime: now + CONSENT_LIFETIME };
+  assert.deepEqual(readConsent(JSON.stringify(record), config, now), { analytics: false, marketing: true, expiresAt: record.expirationTime });
+  assert.equal(readConsent(JSON.stringify(record), { ...config, gtm: 'GTM-OTHER' }, now), null);
+  assert.equal(readConsent(JSON.stringify(record), trackingConfig({ ads: 'AW-123' }), now), null);
+});
+
+test('GTM bootstrap: consent default, update, redaction and page context precede the gtm.js event', () => {
+  const page = gtmPage('nl', { origin: 'https://flyingstars.art', pathname: '/nl/kontakt/', search: '?mail=x', hash: '#y' });
+  assert.deepEqual(page, { fs_lang: 'nl', fs_page_location: 'https://flyingstars.art/nl/kontakt/' });
+  const campaign = gtmPage('de', { origin: 'https://flyingstars.art', pathname: '/kontakt/', search: '?text=Anna+%26+Ben&utm_source=google&utm_campaign=hochzeit&gclid=Cj0abc&logo=1', hash: '' });
+  assert.equal(campaign.fs_page_location, 'https://flyingstars.art/kontakt/?utm_source=google&utm_campaign=hochzeit&gclid=Cj0abc');
+  for (const [choices, redaction] of [[{ analytics: true, marketing: false }, true], [{ analytics: false, marketing: true }, false], [{ analytics: true, marketing: true }, false]]) {
+    const queue = gtmBootstrap(choices, page, 5);
+    assert.deepEqual(queue, [
+      ['consent', 'default', DENIED],
+      ['consent', 'update', consentSignals(choices)],
+      ...(redaction ? [['set', 'ads_data_redaction', true]] : []),
+      { fs_site: 'astro-2026', fs_lang: 'nl', fs_page_location: 'https://flyingstars.art/nl/kontakt/' },
+      { 'gtm.start': 5, event: 'gtm.js' },
+    ]);
+    assert.equal(queue[1][2].ad_personalization, 'denied');
+  }
+  assert.deepEqual(gtmLead('12345678-1234-4123-8123-123456789abc', page), { event: 'fs_lead_confirmed', fs_lead_id: '12345678-1234-4123-8123-123456789abc', fs_lang: 'nl', fs_page_location: 'https://flyingstars.art/nl/kontakt/' });
 });

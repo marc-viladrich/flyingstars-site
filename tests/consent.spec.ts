@@ -6,14 +6,24 @@ const enabled = process.env.CONSENT_TEST_ENABLED === '1';
 const ga = process.env.PUBLIC_GA_ID || 'G-CONSENTTEST';
 const ads = process.env.PUBLIC_GOOGLE_ADS_ID || 'AW-123456789';
 const label = process.env.PUBLIC_GOOGLE_ADS_LABEL || 'TEST_LABEL';
+// Set for a GTM build (CI: GTM-TEST123). The container then replaces the direct GA4/Ads tags.
+const gtm = process.env.PUBLIC_GTM_ID || '';
+const viaGtm = Boolean(gtm);
+const denied = { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
 const key = 'flyingstars:consent';
 const id = '12345678-1234-4123-8123-123456789abc';
 const requests = new WeakMap<Page, string[]>();
 // Turnstile is a required, consent-independent part of the contact form (loaded only on submit). It is served by a
 // mock and logged separately, so `requests` keeps meaning "tracking/external requests" and its assertions stay strict.
 const turnstileLoads = new WeakMap<Page, string[]>();
-const commands = (page: Page) => page.evaluate(() => ((window as any).dataLayer ?? []).map((value: any) => Array.from(value)));
-const events = async (page: Page) => (await commands(page)).filter((value: any) => value[0] === 'event');
+// gtag commands (`arguments`) become arrays; plain dataLayer pushes (GTM path) stay objects.
+const commands = (page: Page) => page.evaluate(() => ((window as any).dataLayer ?? []).map((value: any) =>
+  Object.prototype.toString.call(value) === '[object Arguments]' ? Array.from(value) : value));
+// Lead measurements in either path: gtag events (direct) or the neutral GTM event.
+const events = async (page: Page) => (await commands(page)).filter((value: any) => Array.isArray(value) ? value[0] === 'event' : value?.event === 'fs_lead_confirmed');
+const eventName = (value: any) => Array.isArray(value) ? value[1] : value.event;
+const leadEvents = viaGtm ? ['fs_lead_confirmed'] : ['conversion', 'generate_lead'];
+const tagUrl = viaGtm ? `https://www.googletagmanager.com/gtm.js?id=${gtm}` : `https://www.googletagmanager.com/gtag/js?id=${ga}`;
 const emitLead = (page: Page, requestId = id) => page.evaluate((requestId) => window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId } })), requestId);
 const consent = (page: Page) => page.locator('.cm');
 // Seit 03.11.2026 gibt es nur noch die Karte: das Cookie-Symbol im Footer öffnet sie wieder, mit dem gespeicherten Stand.
@@ -31,7 +41,6 @@ async function fillInquiry(page: Page) {
   await page.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
   await page.locator('#f-ort').fill('Osnabrück');
   await page.locator('[data-date-open]').check();
-  await page.locator('label').filter({ has: page.locator('input[name=art][value=offen]') }).click(); // Pflicht seit Runde 5
   // WebKit under serial load occasionally drops the first "Weiter" click (all fields valid, step 1 stays, no error).
   // Retry the step change instead of timing out on an invisible step-2 field.
   await expect(async () => {
@@ -78,7 +87,9 @@ test.describe('configured public IDs', () => {
   test('all v2 defaults deny before choice; rejection persists across languages without Google requests', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(consent(page)).toBeVisible();
-    expect((await commands(page))[0]).toEqual(['consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }]);
+    // GTM path: not even a local dataLayer before a grant. Direct path: a local queue starting with all four denied.
+    if (viaGtm) expect(await commands(page)).toEqual([]);
+    else expect((await commands(page))[0]).toEqual(['consent', 'default', denied]);
     expect(requests.get(page)).toEqual([]);
     await emitLead(page);
     await consent(page).getByRole('button', { name: 'Ablehnen', exact: true }).click();
@@ -98,7 +109,24 @@ test.describe('configured public IDs', () => {
     await emitLead(page);
     await accept(page);
     await expect.poll(() => requests.get(page)!.length).toBe(1);
-    expect(requests.get(page)![0]).toBe(`https://www.googletagmanager.com/gtag/js?id=${ga}`);
+    expect(requests.get(page)![0]).toBe(tagUrl);
+    const location = new URL(page.url()).origin + '/';
+    if (viaGtm) {
+      // Consent and page context first, then gtm.js; no direct gtag configuration at all (no double counting).
+      expect(await commands(page)).toEqual([
+        ['consent', 'default', denied],
+        ['consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' }],
+        { fs_site: 'astro-2026', fs_lang: 'de', fs_page_location: location },
+        { 'gtm.start': expect.any(Number), event: 'gtm.js' },
+      ]);
+      await emitLead(page, 'email@example.test');
+      await emitLead(page); await emitLead(page);
+      expect(await events(page)).toEqual([{ event: 'fs_lead_confirmed', fs_lead_id: id, fs_lang: 'de', fs_page_location: location }]);
+      await page.reload({ waitUntil: 'networkidle' });
+      await expect(consent(page)).toBeHidden();
+      expect(requests.get(page)).toEqual([tagUrl, tagUrl]);
+      return;
+    }
     let queue = await commands(page);
     expect(queue.filter((value: any) => value[0] === 'config').map((value: any) => value[1])).toEqual([ga, ads]);
     expect(await events(page)).toEqual([]); // no replay
@@ -124,12 +152,27 @@ test.describe('configured public IDs', () => {
     // Wer einen Schalter umlegt, speichert genau diese Auswahl; der Knopf sagt es
     await consent(page).getByRole('button', { name: 'Auswahl speichern' }).click();
     await expect.poll(() => requests.get(page)!.length).toBe(1);
+    // Direct path: gtag/js loads with the ID of the granted target; GTM path: always the container.
+    expect(requests.get(page)![0]).toBe(viaGtm ? tagUrl : `https://www.googletagmanager.com/gtag/js?id=${purpose === 'analytics' ? ga : ads}`);
+    if (viaGtm) {
+      const analytics = purpose === 'analytics';
+      expect(await commands(page)).toEqual([
+        ['consent', 'default', denied],
+        ['consent', 'update', { ...denied, analytics_storage: analytics ? 'granted' : 'denied', ad_storage: analytics ? 'denied' : 'granted', ad_user_data: analytics ? 'denied' : 'granted' }],
+        ...(analytics ? [['set', 'ads_data_redaction', true]] : []),
+        { fs_site: 'astro-2026', fs_lang: 'de', fs_page_location: new URL(page.url()).origin + '/' },
+        { 'gtm.start': expect.any(Number), event: 'gtm.js' },
+      ]);
+      await emitLead(page); await emitLead(page);
+      expect((await events(page)).map(eventName)).toEqual(['fs_lead_confirmed']);
+      return;
+    }
     const configs = (await commands(page)).filter((value: any) => value[0] === 'config');
     expect(configs).toHaveLength(1);
     expect(configs[0][1]).toBe(purpose === 'analytics' ? ga : ads);
     expect(configs[0][2]).toMatchObject({ page_location: new URL(page.url()).origin + '/', page_referrer: '', page_title: '' });
     await emitLead(page);
-    expect((await events(page)).map((value: any) => value[1])).toEqual([purpose === 'marketing' ? 'conversion' : 'generate_lead']);
+    expect((await events(page)).map(eventName)).toEqual([purpose === 'marketing' ? 'conversion' : 'generate_lead']);
   });
 
   test('footer withdrawal clears accessible Google cookies and unloads tags without another Google request', async ({ page }) => {
@@ -264,7 +307,7 @@ test.describe('configured public IDs', () => {
     expect(submits).toBe(1);
     expect(turnstileLoads.get(page)).toHaveLength(1);
     expect(requests.get(page)!.every((url) => url.startsWith('https://www.googletagmanager.com/'))).toBe(true);
-    expect((await events(page)).map((value: any) => value[1])).toEqual(state === 'confirmed' ? ['conversion', 'generate_lead'] : []);
+    expect((await events(page)).map(eventName)).toEqual(state === 'confirmed' ? leadEvents : []);
     await page.goto('/danke/'); expect(await events(page)).toEqual([]);
   });
 

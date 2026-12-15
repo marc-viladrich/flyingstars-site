@@ -86,6 +86,8 @@ export FLYINGSTARS_PREVIEWS_ROOT="$webroot/_previews"
 export PUBLIC_GA_ID="${PUBLIC_GA_ID:-}"
 export PUBLIC_GOOGLE_ADS_ID="${PUBLIC_GOOGLE_ADS_ID:-}"
 export PUBLIC_GOOGLE_ADS_LABEL="${PUBLIC_GOOGLE_ADS_LABEL:-}"
+# Gesetzt: Google Tag Manager statt der drei direkten IDs (GA4/Ads im Container, docs/analytics-consent.md).
+export PUBLIC_GTM_ID="${PUBLIC_GTM_ID:-}"
 # Editor-Neustart nach einem Code-Deploy (docs/editor-hetzner.md); kehrt sofort zurück. Ohne editor.env ein Fehler,
 # der nur protokolliert wird.
 export DEPLOY_RESTART_CMD="sh \$HOME/flyingstars/bin/editor-ensure.sh --restart"

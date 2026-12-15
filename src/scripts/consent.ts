@@ -1,5 +1,5 @@
 import * as CookieConsent from 'vanilla-cookieconsent';
-import { CONSENT_KEY, CONSENT_LIFETIME, DENIED, consentRevision, readConsent, restoreAction, consentSignals, trackingConfig } from '../lib/consent.mjs';
+import { CONSENT_KEY, CONSENT_LIFETIME, DENIED, LEAD_ID, consentRevision, readConsent, restoreAction, consentSignals, trackingConfig, offeredPurposes, gtmBootstrap, gtmLead, gtmPage } from '../lib/consent.mjs';
 
 type Choices = { analytics: boolean; marketing: boolean };
 declare global {
@@ -13,6 +13,10 @@ if (element) void initConsent(element);
 
 async function initConsent(element: HTMLElement) {
   const config = trackingConfig(JSON.parse(element.dataset.config!));
+  const offered = offeredPurposes(config);
+  // GTM path: the container holds the GA4/Ads tags. The dataLayer exists only after a grant (Basic consent mode).
+  const viaGtm = Boolean(config.gtm);
+  const pageContext = () => gtmPage(document.documentElement.lang, location);
   const copy: Record<string, string> = JSON.parse(element.dataset.copy!);
   const reopen = document.querySelector<HTMLButtonElement>('[data-consent-open]')!;
   let choices: Choices = { analytics: false, marketing: false };
@@ -38,12 +42,14 @@ async function initConsent(element: HTMLElement) {
     }
   }
 
-  // A local queue only: no Google request until a purpose was explicitly granted.
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { window.dataLayer.push(arguments); };
-  window.gtag('consent', 'default', { ...DENIED });
-  window.gtag('set', 'ads_data_redaction', true);
-  window.gtag('set', 'url_passthrough', false);
+  // Direct path: a local queue only, no Google request until a purpose was explicitly granted.
+  if (!viaGtm) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', { ...DENIED });
+    window.gtag('set', 'ads_data_redaction', true);
+    window.gtag('set', 'url_passthrough', false);
+  }
 
   function focusVisibleModal() {
     // The settings dialog keeps focus. The corner notice only takes it when it appears and nothing else has focus,
@@ -107,6 +113,29 @@ async function initConsent(element: HTMLElement) {
       reloadWithoutTags(); return;
     }
     choices = next;
+    if (viaGtm) {
+      if (!loaded && (next.analytics || next.marketing)) loadGtm(next);
+    } else applyDirect(next);
+    if (!next.analytics && !next.marketing) removeGoogleCookies();
+    scheduleExpiry(record.expiresAt);
+  }
+
+  function loadGtm(next: Choices) {
+    loaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    // Consent default/update and the page context precede gtm.js, so every container trigger sees them.
+    for (const entry of gtmBootstrap(next, pageContext())) {
+      if (Array.isArray(entry)) window.gtag(...entry); else window.dataLayer.push(entry);
+    }
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(config.gtm)}`;
+    script.dataset.consentTag = '';
+    document.head.append(script);
+  }
+
+  function applyDirect(next: Choices) {
     window.gtag('consent', 'update', consentSignals(next));
     const ga = config.ga && next.analytics;
     const ads = config.ads && next.marketing;
@@ -122,8 +151,6 @@ async function initConsent(element: HTMLElement) {
       script.dataset.consentTag = '';
       document.head.append(script);
     }
-    if (!next.analytics && !next.marketing) removeGoogleCookies();
-    scheduleExpiry(record.expiresAt);
   }
 
   const previous = stored();
@@ -138,8 +165,8 @@ async function initConsent(element: HTMLElement) {
   // Spans statt divs, weil die Bibliothek die Beschreibung in ein <p> setzt. Anbieter steht am Schalter, Details
   // (Rechtsgrundlage, Speicherdauer, Drittland) in der Datenschutzerklärung.
   const purposes = [
-    config.ga && { category: 'analytics', title: copy.analytics, provider: 'Google Analytics' },
-    config.ads && { category: 'marketing', title: copy.ads, provider: 'Google Ads' },
+    offered.analytics && { category: 'analytics', title: copy.analytics, provider: viaGtm ? 'Google Analytics, Google Tag Manager' : 'Google Analytics' },
+    offered.marketing && { category: 'marketing', title: copy.ads, provider: viaGtm ? 'Google Ads, Google Tag Manager' : 'Google Ads' },
   ].filter(Boolean) as { category: keyof Choices; title: string; provider: string }[];
   const toggles = `<span class="consent-toggles" role="group" aria-label="${escape(copy.choices)}">${purposes.map((purpose) =>
     `<label class="consent-toggle"><input type="checkbox" role="switch" data-purpose="${purpose.category}"><span class="consent-switch" aria-hidden="true"></span><span class="consent-toggle-text"><b>${escape(purpose.title)}</b> ${escape(purpose.provider)}</span></label>`).join('')}</span>`;
@@ -183,8 +210,8 @@ async function initConsent(element: HTMLElement) {
     },
     categories: {
       necessary: { enabled: true, readOnly: true },
-      ...(config.ga ? { analytics: {} } : {}),
-      ...(config.ads ? { marketing: {} } : {}),
+      ...(offered.analytics ? { analytics: {} } : {}),
+      ...(offered.marketing ? { marketing: {} } : {}),
     },
     language: { default: document.documentElement.lang, translations: {
       [document.documentElement.lang]: {
@@ -301,7 +328,7 @@ async function initConsent(element: HTMLElement) {
       // Nothing was loaded, so the queue stays local.
       current = record;
       choices = { analytics: record?.analytics ?? false, marketing: record?.marketing ?? false };
-      window.gtag('consent', 'update', consentSignals(choices));
+      if (!viaGtm) window.gtag('consent', 'update', consentSignals(choices)); // GTM: no dataLayer before a grant
       if (!record) { try { localStorage.removeItem(CONSENT_KEY); } catch { /* next read fails closed */ } }
       if (record && document.documentElement.classList.contains('show--consent') && !reopened) CookieConsent.hide();
       // Expired or cleared: ask again, as a fresh page load would.
@@ -331,7 +358,17 @@ async function initConsent(element: HTMLElement) {
   window.addEventListener('flyingstars:lead-confirmed', (event) => {
     const id: unknown = (event as CustomEvent).detail?.requestId;
     if (!current || current.expiresAt <= Date.now() || !loaded
-      || typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id) || sent.has(id)) return;
+      || typeof id !== 'string' || !LEAD_ID.test(id) || sent.has(id)) return;
+    if (viaGtm) {
+      // One neutral event; the container's consent settings decide which tags fire. No form values, no hash.
+      // acceptedCategory() also closes the window before the library's deferred revocation callback.
+      const granted = (choices.analytics && CookieConsent.acceptedCategory('analytics'))
+        || (choices.marketing && CookieConsent.acceptedCategory('marketing'));
+      if (!granted) return;
+      sent.add(id);
+      window.dataLayer.push(gtmLead(id, pageContext()));
+      return;
+    }
     sent.add(id);
     const page = { page_location: location.origin + location.pathname, page_referrer: '', page_title: '' };
     if (choices.marketing && CookieConsent.acceptedCategory('marketing') && config.ads && config.label) window.gtag('event', 'conversion', {
