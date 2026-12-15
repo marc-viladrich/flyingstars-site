@@ -16,7 +16,7 @@ const text = fs.readFileSync(file, 'utf8'), data = JSON.parse(text);
 
 test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenzahlen, klein genug zum sofortigen Laden', () => {
   assert.equal(data.version, 1);
-  assert.equal(data.logos.length, 16);
+  assert.equal(data.logos.length, 15); // BMW raus (FlyingStars, 15.12.2026)
   assert.equal(new Set(data.logos.map((l) => l.id)).size, data.logos.length, 'Ids eindeutig');
   assert.ok(!data.logos.some((l) => ['oslofjord', 'vercel', 'facc', 'afdtonne', 'keinherzfuernazis', 'nike', 'apple', 'adidas', 'ikea', 'mcdonalds', 'wwf', 'cupra', 'berlin', 'bremen', 'erfurt', 'frankfurt', 'kiel', 'magdeburg', 'nrw', 'rlp', 'sachsen', 'sachsenanhalt', 'schleswigholstein', 'thueringen'].includes(l.id)), 'fremde & unveröffentlichte Entwurfs-Logos bleiben weg');
   assert.ok(gzipSync(text).length < 18 * 1024, `gzip ${gzipSync(text).length} B`);
@@ -37,14 +37,14 @@ test('Schaufenster: kuratierte Logos mit gültigen Punkten, Farben und Drohnenza
   }
 });
 
-test('Durchlauf: erst zwölf echte Shows einschließlich beider Städte, dann vier Beispiele, ohne zusätzliche Datei', async () => {
+test('Durchlauf: erst elf echte Shows einschließlich beider Städte, dann vier Beispiele, ohne zusätzliche Datei', async () => {
   const calls = [];
   const ordered = await loadShowcase(async (url) => {
     calls.push(url);
     return { ok: true, json: async () => data };
   });
   assert.deepEqual(calls, [SHOWCASE_URL]);
-  const logos = ['fckoeln', 'amazon', 'bmw', 'eon', 'edeka', 'eisenhuettenstadt', 'fckafd', 'nfl', 'puma', 'sparkasse', 'spotify', 'nieheim'];
+  const logos = ['fckoeln', 'amazon', 'eon', 'edeka', 'eisenhuettenstadt', 'fckafd', 'nfl', 'puma', 'sparkasse', 'spotify', 'nieheim'];
   const examples = ['bayern', 'franken', 'hessen', 'hamburg'];
   const cities = ['eisenhuettenstadt', 'nieheim', ...examples];
   const ids = list => list.map(l => l.id);
@@ -121,8 +121,8 @@ test('Direktlinks: einzelne frühere Logos und Entwürfe bleiben erreichbar, all
   assert.ok(old.some(l=>l.id==='flyingstars'));
   assert.equal(old.length,data.logos.length+1);
   const withAll = await loadShowcase(fakeFetch, 'alle');
-  assert.equal(withAll.length, 49);
-  assert.equal(new Set(withAll.map(l=>l.id)).size, 49);
+  assert.equal(withAll.length, 48);
+  assert.equal(new Set(withAll.map(l=>l.id)).size, 48);
 });
 
 test('decodeLogo: Bildkoordinaten (y nach unten) werden Himmelskoordinaten (y nach oben), Farben aus der Palette', () => {

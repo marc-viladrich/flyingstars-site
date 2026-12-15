@@ -129,12 +129,6 @@ test('Deutschland zeichnet erst die Grenze, dann die Landesfarben in beiden Fass
   }
 });
 
-test('BMW bleibt knapp 0,9 Sekunden sichtbar', async () => {
-  const { REEL_RATE } = await import('./show-teaser.js');
-  const { beats: [bmw] } = await buildReel(REELS.start.items.filter(r => r.logoId === 'bmw'));
-  assert.ok(bmw.hold / REEL_RATE >= 0.8 && bmw.hold / REEL_RATE < 1);
-});
-
 test('FlyingStars-Stufen haben Luft zum Rand und Zeit zum Vergleichen', async () => {
   const { REEL_RATE } = await import('./show-teaser.js');
   const { HOME_REEL, buildShot } = await import('./himmel/home-reel.js');

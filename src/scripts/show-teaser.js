@@ -67,7 +67,6 @@ export const REELS = {
     { occasion: "launch", kind: "showcaseLogo", logoId: "puma", drones: [96], via: "umbau" },
     { occasion: "launch", kind: "showcaseLogo", logoId: "fckoeln", drones: [300] },
     { occasion: "launch", kind: "showcaseLogo", logoId: "eon", drones: [115] },
-    { occasion: "launch", kind: "showcaseLogo", logoId: "bmw", drones: [150] },
     { occasion: "hochzeit", motif: "herz", drones: [100], arts: ["2d"] },
     { occasion: "jubilaeum", motif: "jubeltorte", value: "50", drones: [100, 200], beats: { HORIZON: [0, 1, -1] } },
     ...CARS,
@@ -169,7 +168,7 @@ async function showcaseLogoBeat(logoId) {
     // Der Umbau endet in der Startpose. Auch die Platzzuordnung des Feldes
     // muss diese sehen, sonst fliegt jede Drohne nochmals zum fertigen Logo.
     pts: motion ? motion.poseAt(0) : pts,
-    hold: motion ? motion.phases.at(-1).to + 0.5 * REEL_RATE : logoId === "bmw" ? 0.9 * REEL_RATE : 2.6,
+    hold: motion ? motion.phases.at(-1).to + 0.5 * REEL_RATE : 2.6,
     ...(motion ? { fitPts: motion.fitPts, live(_p, j, t, out) {
       const p = pts[j];
       out[0] = p[0]; out[1] = p[1]; out[2] = p[2];

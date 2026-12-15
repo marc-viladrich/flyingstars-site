@@ -601,10 +601,10 @@ test('Runde 10b: „Herz mit Initialen“ in der Hochzeit kommt aus dem Text-Weg
 const WAPPEN = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500"><path d="M35 25H465L437 315Q420 438 250 478Q80 438 63 315Z" fill="#ad1b23" stroke="#ffe66c" stroke-width="16"/><path d="M220 58H280V180H412V240H280V420H220V240H88V180H220Z" fill="#ffe66c"/></svg>`;
 
 // ---------- Logo-Schaufenster (08.12.2026) ----------
-// Der Live-Konverter ist raus. Im Anlass „Logo“ zeigt der Himmel 16 geprüfte Logos der Reihe nach (logo-showcase.mjs);
+// Der Live-Konverter ist raus. Im Anlass „Logo“ zeigt der Himmel 15 geprüfte Logos (BMW raus, 15.12.2026) der Reihe nach (logo-showcase.mjs);
 // links Zahl, Name, Art, ‹ Pause ›, Filter und Namen; ein eigenes Logo geht als Datei mit der Anfrage
 // (tests/logo-attachment.spec.ts). Daten und Lage jedes Logos prüft src/scripts/logo-showcase.test.mjs ohne Browser.
-const SHOWCASE_START = ['fckoeln', 'amazon', 'bmw', 'eon', 'edeka'];
+const SHOWCASE_START = ['fckoeln', 'amazon', 'eon', 'edeka', 'eisenhuettenstadt'];
 const openShowcase = async (page: Page, query = '?anlass=logo') => {
   await page.goto(`${CFG}${query}#konfigurator`);
   await expect(page.locator('#cfg-showcase')).toBeVisible();
