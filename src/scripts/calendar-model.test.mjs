@@ -2,7 +2,7 @@
 // Zeile unter dem Datumsfeld. Reine Logik ohne DOM; die Darstellung prüft tests/formular-runde-6.spec.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { monthGrid, feeSlot, monthLegend, dateHintKind, FEE_CELLS } from './calendar-model.ts';
+import { monthGrid, monthLegend, dateHintKind } from './calendar-model.ts';
 import { dateHint, earlyLegend, seasonFee, stageLabel } from './discount-label.ts';
 import { PRICE_MODEL, dateTerms, showQuote } from '../content/price-model.mjs';
 import { createTranslator } from '../i18n/ui.mjs';
@@ -15,19 +15,6 @@ test('Zeilen je Monat: Februar 2027 hat vier, Mai 2027 sechs, Oktober 2027 fünf
   assert.equal(monthGrid(2027, 4).rows, 6); // 1. Mai 2027 ist ein Samstag
   assert.deepEqual(monthGrid(2027, 9), { offset: 4, days: 31, rows: 5, trailing: 0 });
   assert.equal(monthGrid(2027, 5).trailing, 4); // Juni 2027 endet an einem Mittwoch
-});
-
-test('Saison-Aufpreis: in freien Zellen der letzten Zeile, sonst eine eigene Zeile darunter', () => {
-  assert.equal(FEE_CELLS, 4);
-  assert.equal(feeSlot(2027, 8), 'below'); // September 2027: nur drei freie Zellen
-  assert.equal(feeSlot(2027, 5), 'row'); // Juni: vier freie Zellen
-  assert.equal(feeSlot(2027, 1), 'below'); // Februar: letzte Zeile voll
-  assert.equal(feeSlot(2027, 9), 'below'); // Oktober: letzte Zeile voll
-  // jede Monatslänge und jeder Wochentag des Ersten: genau eine der beiden Lagen, nie zu wenig Platz in der Zeile
-  for (let year = 2026; year < 2034; year++) for (let month = 0; month < 12; month++) {
-    const { trailing } = monthGrid(year, month);
-    assert.equal(feeSlot(year, month), trailing >= FEE_CELLS ? 'row' : 'below');
-  }
 });
 
 test('Legende: Nebensaison-Monat nur „Nebensaison“, Hochsaison beide Stufen, Dezember Nebensaison und Silvester', () => {
@@ -55,9 +42,9 @@ test('Legendentexte aus dem Preismodell, „Frühbucher-Rabatt“ ausgeschrieben
   assert.equal(stageLabel('weekday'), 'Hochsaison');
   assert.equal(stageLabel('peak'), 'Hochsaison & Wochenende');
   assert.equal(stageLabel('nye'), 'Silvester');
-  assert.deepEqual(seasonFee(PRICE_MODEL.dates.weekday, 'de'), { label: 'Saison-Aufpreis', pill: `+${PRICE_MODEL.dates.weekday}\u00a0€`, quiet: false });
-  assert.deepEqual(seasonFee(0, 'de'), { label: '', pill: 'Kein Saison-Aufpreis', quiet: true });
-  for (const tr of [en, nl]) assert.doesNotMatch(tr('contactform.seasonFeeLabel') + tr('contactform.noSeasonFee') + tr('contactform.dateDiscount', { percent: '10%' }) + tr('contactform.earlyMin', { percent: '10%', drones: '150' }), /\{|contactform/);
+  assert.deepEqual(seasonFee(PRICE_MODEL.dates.weekday, 'de'), { label: 'Saison-Aufpreis', pill: `+${PRICE_MODEL.dates.weekday}\u00a0€` });
+  assert.deepEqual(seasonFee(0, 'de'), { label: 'Saison-Aufpreis', pill: '+0\u00a0€' }); // Nebensaison: dieselbe Pill
+  for (const tr of [en, nl]) assert.doesNotMatch(tr('contactform.seasonFeeLabel') + tr('contactform.dateDiscount', { percent: '10%' }) + tr('contactform.earlyMin', { percent: '10%', drones: '150' }), /\{|contactform/);
 });
 
 test('Zeile unter dem Datum: nur angewandt oder Upsell, sonst nichts', () => {

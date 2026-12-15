@@ -7399,11 +7399,6 @@
     "en": "Seasonal surcharge",
     "nl": "Seizoenstoeslag"
   },
-  "contactform.noSeasonFee": {
-    "de": "Kein Saison-Aufpreis",
-    "en": "No seasonal surcharge",
-    "nl": "Geen seizoenstoeslag"
-  },
   "contactform.earlyMin": {
     "de": "Ab {drones} Drohnen gilt für diesen Termin {percent} Frühbucher-Rabatt.",
     "en": "From {drones} drones, this date qualifies for a {percent} early booking discount.",

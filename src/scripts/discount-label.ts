@@ -29,11 +29,11 @@ export const seasonLabel = (season: Season | null, nye = false) => nye ? stageLa
   : season === 'peak' ? stageLabel('peak') : season === 'weekday' ? stageLabel('weekday') : '';
 
 /** Saison-Aufpreis des gewählten Termins im Kalender (Runde 5): leises Label „Saison-Aufpreis“ und der Betrag „+400 €“ als
- * dieselbe Pill wie der aufsteigende Kassen-Betrag (.price-delta); in der Nebensaison nur eine ruhige Pill „Kein
- * Saison-Aufpreis“ (quiet). Vorgelesen als ein Satz („Saison-Aufpreis +400 €“). */
-export const seasonFee = (surcharge: number, locale: string): { label: string; pill: string; quiet: boolean } => surcharge
-  ? { label: t('contactform.seasonFeeLabel'), pill: '+' + money(surcharge, locale).replace(' ', '\u00a0'), quiet: false }
-  : { label: '', pill: t('contactform.noSeasonFee'), quiet: true };
+ * dieselbe Pill wie der aufsteigende Kassen-Betrag (.price-delta); in der Nebensaison dieselbe Pill mit „+0 €“.
+ * Vorgelesen als ein Satz („Saison-Aufpreis +400 €“). */
+// Nebensaison zeigt „+0 €“ in derselben Pill (Marc 15.12.2026: gleicher Stil statt eines eigenen Satzes)
+export const seasonFee = (surcharge: number, locale: string): { label: string; pill: string } =>
+  ({ label: t('contactform.seasonFeeLabel'), pill: '+' + money(surcharge, locale).replace(' ', '\u00a0') });
 
 /** Ein Stück der Zeile unter dem Datumsfeld; accent = dezent hervorgehoben (nur der angewandte Rabatt, Textfarbe). */
 export type HintPart = { text: string; accent?: boolean };

@@ -10,7 +10,7 @@ import { t } from '../i18n/ui.mjs';
 import { isoDay } from './date-field';
 import { bookingDay, dateTerms, earlyEligible } from '../content/price-model.mjs';
 import { earlyLegend, seasonFee, seasonLabel, stageLabel } from './discount-label';
-import { feeSlot, monthGrid, monthLegend } from './calendar-model';
+import { monthGrid, monthLegend } from './calendar-model';
 
 type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; drones: () => number; returnTo: HTMLElement; pointer?: boolean };
 let current: { close: (focus: boolean) => void } | undefined;
@@ -64,8 +64,8 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
   const thead = document.createElement('thead'); thead.append(headRow);
   const tbody = document.createElement('tbody');
   table.append(thead, tbody);
-  // Saison-Aufpreis des gewählten Termins (Runde 5): in den freien Zellen der letzten Wochenzeile oder, wenn sie voll ist,
-  // rechtsbündig direkt unter dem Raster (calendar-model.ts feeSlot). Live-Region, damit die Wahl auch vorgelesen wird.
+  // Saison-Aufpreis des gewählten Termins (Runde 5): immer eine eigene Zeile rechtsbündig unter dem Raster (Marc 15.12.2026:
+  // in den freien Zellen der letzten Wochenzeile war es zu eng). Live-Region, damit die Wahl auch vorgelesen wird.
   const fee = document.createElement('p'); fee.className = 'cal-fee'; fee.hidden = true; fee.setAttribute('aria-live', 'polite');
   const grid = document.createElement('div'); grid.className = 'cal-grid';
   grid.append(table, fee);
@@ -76,7 +76,7 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
   const render = (moveFocus: boolean) => {
     title.textContent = monthTitle.format(focusDay);
     const year = focusDay.getFullYear(), month = focusDay.getMonth();
-    const { offset, days, trailing } = monthGrid(year, month);
+    const { offset, days } = monthGrid(year, month);
     tbody.replaceChildren();
     // Marc, 14.12.2026: Nebensaison ohne Markierung, Hochsaison Mo–Do nur Kontur, Hochsaison Fr–So und Silvester kräftig;
     // kein Preis am Tag. Nicht wählbare Tage ohne Kreis, nur blass. Frühbucher-Tage (Frist erfüllt) tragen einen eigenen
@@ -115,14 +115,11 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     const chosen = selected && selected.getFullYear() === year && selected.getMonth() === month ? dateTerms(isoDay(selected), today) : undefined;
     fee.hidden = !chosen?.dated;
     if (chosen?.dated) {
-      fee.dataset.slot = feeSlot(year, month);
-      fee.style.setProperty('--fee-cells', String(trailing));
       // Betrag als dieselbe Pill wie der aufsteigende Kassen-Betrag (contact.ts floatDelta, Klasse .price-delta), hier ruhend
       // (is-static). Sie aktualisiert sich im selben Moment, in dem über dem Tag die Änderung aufsteigt; kein eigener Effekt.
-      const { label, pill, quiet } = seasonFee(chosen.surcharge, locale);
-      const amount = Object.assign(document.createElement('b'), { className: `price-delta is-static ${quiet ? 'is-quiet' : 'is-up'}`, textContent: pill });
-      const parts: (Node | string)[] = label ? [Object.assign(document.createElement('span'), { className: 'cal-fee-label', textContent: label }), ' ', amount] : [amount];
-      if (fee.textContent !== (label ? `${label} ${pill}` : pill)) fee.replaceChildren(...parts);
+      const { label, pill } = seasonFee(chosen.surcharge, locale);
+      const amount = Object.assign(document.createElement('b'), { className: 'price-delta is-static is-up', textContent: pill });
+      if (fee.textContent !== `${label} ${pill}`) fee.replaceChildren(Object.assign(document.createElement('span'), { className: 'cal-fee-label', textContent: label }), ' ', amount);
     }
     // Legende (Runde 5): Zeile 1 die Saison des Monats (Nebensaison ODER die vorkommenden Hochsaison-Stufen, im Dezember
     // Nebensaison und Silvester), Zeile 2 Frühbucher, nur wenn der Monat Frühbucher-Tage hat
