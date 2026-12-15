@@ -1,0 +1,7 @@
+---
+// Hover-Zonen einer klickbaren Karte (Clickable-Parent, Runde 7; Regeln in global.css). Gehört INS Hauptziel (.card-main
+// oder die ganz verlinkte Karte): 3 × 3 unsichtbare Felder spannen sich über die Karte, ein Klick darauf ist ein echter
+// Linkklick. Welches Feld der Zeiger berührt, setzt per :has() die Lage des Lichtscheins (--cp-x/--cp-y), reines CSS.
+// <i> statt <span>, weil Textlinks ihre <span> beim Zeigen verschieben (.link:hover span).
+---
+<i class="cp-zones" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i>

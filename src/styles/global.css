@@ -285,7 +285,7 @@ img, video { max-width: 100%; display: block; }
    (none an der Szenen-Spur, pan-y an Leinwänden) stehen weiter hinten bzw. haben höhere Spezifität und bleiben. Wächter:
    tests/double-tap-zoom.spec.ts sammelt alle interaktiven Elemente der Seiten und prüft den wirksamen Wert. Kein
    user-scalable=no im Viewport: Pinch-Zoom bleibt. */
-:where(a[href], button, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="option"], [role="slider"], [role="checkbox"], [role="radio"], [role="switch"], [role="gridcell"], [role="menuitem"], [tabindex]:not([tabindex="-1"]), td[data-iso], .cal, [data-card-link]) { touch-action: manipulation; }
+:where(a[href], button, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="option"], [role="slider"], [role="checkbox"], [role="radio"], [role="switch"], [role="gridcell"], [role="menuitem"], [tabindex]:not([tabindex="-1"]), td[data-iso], .cal, .clickable-parent) { touch-action: manipulation; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var(--focus-width, 2px) solid var(--cyan); outline-offset: var(--focus-offset, 0.1875rem); border-radius: var(--radius-6); }
 /* Runde 7 (13.12.2026, Fokus-Lücke vor den Anlasskarten): Eine Maske (Ausblendung am Rand) schneidet auch den Fokusrahmen des
@@ -363,21 +363,52 @@ html.motion-paused { scroll-behavior: auto !important; }
    die Linie an (Navigation). Grundregel in :where() (Spezifität 0), sonst schlägt sie den Auslöser „Karte gehovert“. Links mitten im Fließtext behalten ihre feste Unterstreichung (sonst im Text nicht als Link
    erkennbar). */
 :where(.hover-line, .link, .nav nav > a, .nav-drop-head, .footer ul a:not(:has(.hover-line)), .footer address a, .footer .base nav a, .crumbs a, .member h3) { background-image: var(--grad); background-repeat: no-repeat; background-size: 0% 0.125rem; background-position: right 0 bottom var(--line-y, 0rem); -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size var(--dur-underline) var(--ease-glide), color var(--dur-color) var(--ease-default); }
-:is(.hover-line, .link, .nav nav > a, .footer ul a:not(:has(.hover-line)), .footer address a, .footer .base nav a, .crumbs a):is(:hover, :focus-visible), .nav nav > a[aria-current], a:is(:hover, :focus-visible) .hover-line, .member:is(:hover, :has(:focus-visible)) h3, [data-card-link]:hover :is(.hover-line, .card-main.link), .nav-drop:is(:hover, :has(:focus-visible), .is-open):not(.is-dismissed) > .nav-drop-head, .nav-drop:has(a[aria-current]) > .nav-drop-head { background-size: 100% 0.125rem; background-position-x: left; }
+:is(.hover-line, .link, .nav nav > a, .footer ul a:not(:has(.hover-line)), .footer address a, .footer .base nav a, .crumbs a):is(:hover, :focus-visible), .nav nav > a[aria-current], a:is(:hover, :focus-visible) .hover-line, .member:is(:hover, :has(:focus-visible)) h3, .clickable-parent:is(:hover, :has(.card-main:focus-visible)) :is(.hover-line, .card-main.link), .nav-drop:is(:hover, :has(:focus-visible), .is-open):not(.is-dismissed) > .nav-drop-head, .nav-drop:has(a[aria-current]) > .nav-drop-head { background-size: 100% 0.125rem; background-position-x: left; }
 
 /* Ganze Karte klickbar (Clickable-Parent, Runde 7, Marc 13.12.2026: „Karte reagiert auf Hover, aber Klick auf die Karte, auch
-   auf den Titel, funktioniert nicht“). EIN Mechanismus für alle Karten mit genau einer Hauptaktion: die Karte trägt
-   data-card-link, ihr Hauptlink .card-main. Dessen ::after spannt sich über die Karte, ein Klick irgendwo darauf ist ein echter
-   Linkklick (Mittelklick, Kontextmenü, Linkvorschau, ohne JavaScript). Weitere Links und Knöpfe der Karte liegen darüber und
-   bleiben bedienbar; Textblöcke ebenso, damit man Text markieren kann. Ein Klick auf Text ohne Markierung führt über
-   card-link.ts zum Hauptlink. Hover und Fokus bleiben, wie sie waren (Rahmen der Karte, Fokusrahmen am Hauptlink); der Titel
-   unterstreicht sich beim Zeigen wie bei den ganz verlinkten Karten. Heute: Anlasskarten (Occasions.astro) und die
-   Anfrage-Kachel der Schritte (Steps.astro). */
-[data-card-link] { position: relative; isolation: isolate; cursor: pointer; }
+   auf den Titel, funktioniert nicht“; „jede Karte mit genau einem Hauptziel … komplett klickbar“). EIN Muster für alle Karten
+   mit genau einer Hauptaktion, drei Klassen:
+   .clickable-parent  die Karte. Ihr Hauptlink trägt .card-main; dessen ::after spannt sich über die Karte, ein Klick irgendwo
+                      darauf ist ein echter Linkklick (Mittelklick, Kontextmenü, Linkvorschau, ohne JavaScript). Weitere Links
+                      und Knöpfe liegen darüber und bleiben bedienbar; Textblöcke ebenso, damit man Text markieren kann. Ein
+                      Klick auf Text ohne Markierung führt über card-link.ts zum Hauptlink. Ganz verlinkte Karten (<a>) tragen
+                      die Klasse nur für den gemeinsamen Lichtschein.
+   .focus-parent      die Karte zeigt den Fokusrahmen, wenn ihr Hauptlink per Tastatur fokussiert ist; der Rahmen am Link
+                      entfällt. Innen gesetzt (negativer Abstand), damit Slider-Spuren und overflow: clip ihn nicht anschneiden.
+   .cp-zones          (CardZones.astro, im Hauptlink) Lichtschein, der dem Zeiger folgt, reines CSS: 3 × 3 unsichtbare Felder;
+                      :has(> Feld:hover) setzt --cp-x/--cp-y, @property lässt den Schein hingleiten. Über Text (liegt höher)
+                      hält eine Übergangsdauer von --dur-hold den Schein, wo er war. Nur mit Maus/Trackpad; bei reduzierter
+                      Bewegung oder Pause-Knopf steht er ruhig in der Mitte.
+   Rahmen-Hover und Titel-Unterstreichung bleiben Sache der Karte. Verwender: Anlasskarten (Occasions.astro), Anfrage-Kachel
+   der Schritte (Steps.astro), Paketstufen der Preisseite (PackageCard tier), Abschluss-Kasten (CtaBox.astro); nur Lichtschein:
+   Paketkarten (PackageCard summary, OfferCard mit Link). */
+@property --cp-x { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --cp-y { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+.clickable-parent { position: relative; isolation: isolate; cursor: pointer; }
 /* static und ohne transform: sonst wird der Link selbst zum Bezugsrahmen des Overlays (.btn.primary:hover hebt sich an) */
-[data-card-link] .card-main, [data-card-link] .card-main:hover { position: static; transform: none; }
-[data-card-link] .card-main::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-[data-card-link] :is(a, button, input, select, textarea, summary, label):not(.card-main), [data-card-link] :is(p, ul, ol, dl, blockquote) { position: relative; z-index: 2; }
+.clickable-parent .card-main, .clickable-parent .card-main:hover { position: static; transform: none; }
+.clickable-parent .card-main::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.clickable-parent :is(a, button, input, select, textarea, summary, label):not(.card-main), .clickable-parent :is(p, ul, ol, dl, blockquote) { position: relative; z-index: 2; }
+.focus-parent .card-main:focus-visible { outline: none; }
+.focus-parent:has(.card-main:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: -0.1875rem; }
+html[data-input="pointer"] .focus-parent:has(.card-main:focus-visible) { outline: none; }
+.cp-zones { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .cp-zones { position: absolute; inset: 0; z-index: 1; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); border-radius: var(--cp-r, var(--radius)); pointer-events: auto;
+    background: radial-gradient(70% 70% at var(--cp-x) var(--cp-y), color-mix(in srgb, var(--cp-light, var(--amber)) 11%, transparent), transparent 100%);
+    mix-blend-mode: screen; opacity: 0; transition: opacity var(--dur-standard) var(--ease-default); }
+  /* Die Felder liegen im Hauptlink unter dessen Overlay: das Overlay lässt den Zeiger durch, geklickt wird trotzdem der Link */
+  .card-main:has(> .cp-zones)::after { pointer-events: none; }
+  .clickable-parent:hover .cp-zones { opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) .cp-zones { transition: opacity var(--dur-standard) var(--ease-default), --cp-x var(--dur-hold) linear, --cp-y var(--dur-hold) linear; }
+  html:not(.motion-paused) .cp-zones:has(> :hover) { transition: opacity var(--dur-standard) var(--ease-default), --cp-x var(--dur-reveal) var(--ease-glide), --cp-y var(--dur-reveal) var(--ease-glide); }
+  html:not(.motion-paused) .cp-zones:has(> :nth-child(3n + 1):hover) { --cp-x: 16.67%; }
+  html:not(.motion-paused) .cp-zones:has(> :nth-child(3n):hover) { --cp-x: 83.33%; }
+  html:not(.motion-paused) .cp-zones:has(> :nth-child(-n + 3):hover) { --cp-y: 16.67%; }
+  html:not(.motion-paused) .cp-zones:has(> :nth-child(n + 7):hover) { --cp-y: 83.33%; }
+}
 
 /* header */
 .nav { position: fixed; z-index: 20; inset: 0 0 auto 0; display: flex; align-items: center; gap: clamp(var(--space-4), 2vw, var(--space-7-5)); padding: calc(var(--space-4-5) + env(safe-area-inset-top, 0rem)) var(--gutter) var(--space-4-5); transition: background var(--dur-standard), border-color var(--dur-standard), padding var(--dur-standard), transform var(--dur-standard) var(--ease-default); border-bottom: 1px solid transparent; }
@@ -992,7 +1023,7 @@ html.motion-paused .rec::before { animation: none; }
 .eco-pillars > .icon-feature > p { max-width: 36ch; }
 
 /* Paketkarten der Startseite sind Links: Klick wählt das Paket im Formular */
-a.pack { color: inherit; cursor: pointer; transition: border-color var(--dur-color), transform var(--dur-color) var(--ease-default), background var(--dur-color), box-shadow var(--dur-color); position: relative; }
+a.pack { --cp-light: var(--c, var(--amber)); color: inherit; cursor: pointer; transition: border-color var(--dur-color), transform var(--dur-color) var(--ease-default), background var(--dur-color), box-shadow var(--dur-color); position: relative; }
 a.pack:hover, a.pack:focus-visible { border-color: color-mix(in srgb, var(--c) 70%, transparent); transform: translateY(-0.25rem); box-shadow: 0 1.125rem 2.5rem -1.5rem color-mix(in srgb, var(--c) 60%, transparent); }
 .promise-copy { justify-items: center; gap: 0; }
 .footer .eco img { height: 1.5rem; width: auto; opacity: 0.75; }

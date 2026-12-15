@@ -1,11 +1,11 @@
-// Ganze Karte klickbar (Runde 7): Textblöcke einer Karte mit data-card-link liegen über dem Link-Overlay, damit man Text
+// Ganze Karte klickbar (Runde 7): Textblöcke einer Karte mit .clickable-parent liegen über dem Link-Overlay, damit man Text
 // markieren kann (global.css → Clickable-Parent). Ein Klick darauf ohne Markierung wirkt wie ein Klick auf den Hauptlink
 // (.card-main); mit Strg/Cmd/Umschalt oder der mittleren Maustaste öffnet er ihn in einem neuen Tab wie ein Link.
 const OWN = 'a, button, input, select, textarea, summary, label';
 
 function follow(event: MouseEvent): void {
   const at = event.target as Element | null;
-  const card = at?.closest?.('[data-card-link]');
+  const card = at?.closest?.('.clickable-parent');
   if (!card || at!.closest(OWN)) return; // eigene Ziele, auch das Overlay (gehört zum Hauptlink)
   if (String(getSelection() ?? '').trim()) return; // markierter Text: kein Sprung
   const main = card.querySelector<HTMLAnchorElement>('a.card-main[href]');

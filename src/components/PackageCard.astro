@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import CardZones from './CardZones.astro';
 import {inquiryHref} from '../content/inquiry.mjs';
 import {startingPrice,money as euro} from '../lib/price.mjs';
 import {field} from 'astro-frontend-editor/markers';
@@ -33,7 +34,7 @@ const money = (v: number) => startingPrice(v,forPath(Astro.url.pathname).locale)
 const key = packageId.toLowerCase();
 ---
 {variant === 'tier' ? (
-<article class:list={['tier', 'tier-design', { 'is-rec': highlight }]} data-mtab={tabIndex} style={`--dot:rgb(${tier.color.join(',')})`} aria-labelledby={headingId}>
+<article class:list={['tier', 'tier-design', 'clickable-parent', 'focus-parent', { 'is-rec': highlight }]} data-mtab={tabIndex} style={`--dot:rgb(${tier.color.join(',')})`} aria-labelledby={headingId}>
       <canvas data-orb={tier.orb} data-color={tier.color.join(',')} data-n={[100, 200, 300][tierIndex]} aria-hidden="true"></canvas>
       <div class="head"><C id={headingId}>{tierName}</C><span class="badge">{t(`preise.tier.${tierId}.badge`)}</span></div>
       <p class="tag">{t(`preise.tier.${tierId}.tag`)}</p>
@@ -42,16 +43,17 @@ const key = packageId.toLowerCase();
         {tierIndex > 0 && <p class="tier-intro">{t(`preise.tier.${tierId}.plus`)}</p>}
         <ul>{tierItems.map((item) => <li><Icon name="check" size={18} strokeWidth={2} />{item}</li>)}</ul>
       </div>
-      <div class="tier-actions"><a class:list={['btn', { primary: highlight }]} href={inquiryHref({stufe:tierId},locale,'/drohnenshow-preise/#anfrage')}>{t('preise.tier.enquire', { name: tierName })}</a></div>
+      <div class="tier-actions"><a class:list={['btn', 'card-main', { primary: highlight }]} href={inquiryHref({stufe:tierId},locale,'/drohnenshow-preise/#anfrage')}>{t('preise.tier.enquire', { name: tierName })}<CardZones /></a></div>
     </article>
 ) : variant === 'summary' ? (
-<a class:list={['pack', { featured: highlight }]} aria-labelledby={headingId} href={inquiryHref({paket:p.name},locale)} data-pick-paket={p.name} style={`--c:rgb(${p.color.join(',')})`}>
+<a class:list={['pack', 'clickable-parent', { featured: highlight }]} aria-labelledby={headingId} href={inquiryHref({paket:p.name},locale)} data-pick-paket={p.name} style={`--c:rgb(${p.color.join(',')})`}>
       <canvas data-orb={p.shape} data-color={p.color.join(',')} data-n={p.base} aria-hidden="true"></canvas>
       <div class="pack-head"><div class="name"><C id={headingId}>{p.name}</C>{badge && <span class="chip">{badge}</span>}</div><p class="price">{money(p.price)}</p>{label && <p class="meta mono">{label}</p>}{sky && <p class="pack-sky">{sky}</p>}</div>
       {/* Drohnenzahl als eigene Gruppe in der Paketfarbe, darunter die Kernpunkte (Marc, 01.11.2026). Gleiche Vorschau auf
            Startseite und Anlass-Seiten: Punkte aus package-details.ts, sofern die Seite keine eigenen setzt. */}
       <p class="pack-drones">{dronesLine(p.name)}<span class="pack-time" {...field({collection:'showDuration',id:'configuration'},['outdoor','min'],{mode:'panel'})}>{showtimeLine(p.name)}</span></p>
       <ul class="pack-points">{(pointsOverride ?? PACKAGE_POINTS[p.name]).map((pt) => <li>{pt}</li>)}</ul>
+      <CardZones />
     </a>
 ) : (
 <article class:list={['tier', { 'is-rec': highlight }]} data-mtab={tabIndex} style={`--dot:rgb(${p.color.join(',')})`} aria-labelledby={headingId}>

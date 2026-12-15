@@ -1,13 +1,14 @@
 ---
 // Der eine Abschluss-Kasten der Seite (Marc, 02.11.2026: „solche empty-looking CTAs darf es niemals geben. Immer ein
 // Heading und ein Text dazu“). Gesichter der drei Geschäftsführer:innen, Überschrift, genau eine Inhaltsform, genau ein
-// Knopf, zentriert im Kasten mit Verlaufsrand (.promise in global.css). Inhalt: Text (ein Absatz) oder Liste (Zeilen mit
+// Knopf, zentriert im Kasten mit Verlaufsrand (.promise in global.css). Der ganze Kasten führt zum Knopfziel (Clickable-Parent). Inhalt: Text (ein Absatz) oder Liste (Zeilen mit
 // Icon, z. B. die drei Zusagen des Preisversprechens). Genutzt von Cta, LandingCta, LandingPrice, LandingBento, FAQ,
 // Fallstudie und Preisseite; das Schema (closingBox in content.config.ts) verlangt Überschrift und Text.
 import { forPath } from '../i18n/server';
 import Accent from './Accent.astro';
 import Faces from './Faces.astro';
 import Icon from './Icon.astro';
+import CardZones from './CardZones.astro';
 import { accentParts } from './accent';
 type Item = { icon: string; text: string };
 type Content = { text: string; items?: never } | { items: readonly Item[]; text?: never };
@@ -17,7 +18,7 @@ if ((text === undefined) === (items === undefined) || (items && !items.length)) 
 const { localHref } = forPath(Astro.url.pathname);
 const H = level;
 ---
-<div class:list={['promise', { 'is-list': Boolean(items) }, cls]}>
+<div class:list={['promise', 'clickable-parent', 'focus-parent', { 'is-list': Boolean(items) }, cls]}>
   {faces && <Faces />}
   <div class="promise-copy">
     <H id={id}><Accent text={headline} /></H>
@@ -25,7 +26,7 @@ const H = level;
   </div>
   {/* *Begriff* in einer Zusage wird fett (Runde 3: „15 % Rabatt“), als Text gesetzt, nie als HTML */}
   {items && <ul class="promise-list" role="list">{items.map((item) => <li><Icon name={item.icon} size={22} class="g" /><span>{accentParts(item.text).map((p) => p.g ? <strong>{p.t}</strong> : p.t)}</span></li>)}</ul>}
-  <div class="actions"><a class="btn primary" href={localHref(button.href)}>{button.label}</a></div>
+  <div class="actions"><a class="btn primary card-main" href={localHref(button.href)}>{button.label}<CardZones /></a></div>
 </div>
 <style>
   /* Liste (Marc, 12.12.2026: „sieht so off-balance aus … voll den Linksdrall“): Gesichter, Überschrift und Knopf stehen

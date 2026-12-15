@@ -46,6 +46,9 @@ function inspect(): { key: string; finding: string | null; body: boolean } {
   if (op < 0.2) return { key, finding: `${name(el)}: fokussierbar, aber fast durchsichtig (opacity ${op.toFixed(2)})`, body: false };
   // Rahmen: Outline am Element selbst oder (z. B. Bild-Kacheln) an einem Kind
   let rr = ring(host), ringEl: Element = host;
+  // Klickbare Karten (.focus-parent, global.css → Clickable-Parent): der Rahmen sitzt an der Karte, nicht am Hauptlink
+  const parent = !rr.outline && !rr.shadow ? host.closest('.focus-parent') : null;
+  if (parent && ring(parent).outline) { ringEl = parent; rr = ring(parent); }
   if (!rr.outline && !rr.shadow) {
     const child = Array.from(host.querySelectorAll('*')).find((c) => ring(c).outline);
     if (!child) return { key, finding: `${name(el)}: kein Fokusrahmen (weder outline noch box-shadow)`, body: false };
