@@ -3,8 +3,8 @@
 // Verschiebung der Seite. Regeln: src/content/inquiry.mjs (occasionExtras), price-model.mjs; Unit: formular-r6-preis.test.mjs.
 import { test, expect, type Page } from '@playwright/test';
 import { createTranslator } from '../src/i18n/ui.mjs';
-import { inquiryEstimate, INDOOR_DRONES } from '../src/content/inquiry.mjs';
-import { money } from '../src/lib/price.mjs';
+import { inquiryEstimate, INDOOR_DRONES, INDOOR_FROM } from '../src/content/inquiry.mjs';
+import { startingPrice } from '../src/lib/price.mjs';
 import { answerStep1Top } from './helpers/step1';
 import { mockTurnstile } from './helpers/turnstile';
 
@@ -34,10 +34,12 @@ test('Anlass Indoor wählt das Extra Indoor (gesperrt, 20 Drohnen, Indoor-Preis)
   await expect(indoor).toHaveAttribute('aria-disabled', 'true');
   await expect(indoor.locator('xpath=..')).toContainText(t('contactform.lockedByOccasion', { occasion: 'Indoor' }));
   await expect(form(page).locator('[name=drohnen]')).toHaveValue(String(INDOOR_DRONES.min));
-  // Indoor-Basis, Frühbucher auch unter 150 Drohnen
+  // Runde 7: „ab 15.000 €*“ (individuell kalkuliert), Frühbucher-Abzeichen auch unter 150 Drohnen
   const q = inquiryEstimate(INDOOR_DRONES.min, ['indoor'], { date: EARLY_DAY, today: NOW });
   expect(q.discount).toBeGreaterThan(0);
-  await expect(price(page)).toHaveText(money(q.amount, 'de'));
+  await expect(price(page)).toHaveText(startingPrice(INDOOR_FROM, 'de'));
+  await expect(form(page).locator('.drones-price')).toHaveClass(/has-variable/);
+  await expect(form(page).locator('[data-price-note]')).toContainText(t('contactform.priceNoteIndividual'));
   await expect(form(page).locator('[data-drones-badge]')).toBeVisible();
   // gesperrt: Klick schaltet nichts um, zeigt aber, warum (aria-disabled: Playwright klickt nur mit force)
   // force wartet nicht auf Stillstand: vorher ohne weiches Scrollen (global.css scroll-behavior) in die Mitte holen

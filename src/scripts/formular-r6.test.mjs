@@ -19,27 +19,23 @@ test('Stepper: leeres Feld zählt vom Platzhalter aus, nicht von min', () => {
   assert.equal(stepBase('  ', start), start);
   assert.equal(stepBase('abc', start), start);
   assert.equal(stepBase('300', start), 300);
-  // Spinbutton und Mausrad: Schritt 1 (Marc: 200 → 201)
-  assert.equal(stepDrones('', start, 1), start + 1);
-  assert.equal(stepDrones('', start, -1), start - 1);
-  assert.equal(stepDrones('300', start, 1), 301);
-  // Pfeil- und Bild-Tasten: wie bisher auf dem Zehnerraster, jetzt ebenfalls vom Platzhalter aus
+  // Pfeil-, Bild-Tasten und (seit Runde 7) Pfeilknöpfe auf dem Zehnerraster, vom Platzhalter aus
   assert.equal(stepDrones('', start, step, step), start + step);
   assert.equal(stepDrones('', start, -step, step), start - step);
   assert.equal(stepDrones('205', start, step, step), 210);
   assert.equal(stepDrones('205', start, -step, step), 200);
   assert.equal(stepDrones('', start, 10 * step, step), start + 10 * step);
   // nie mehr der Sprung auf min, den der Browser bei leerem Feld macht
-  assert.notEqual(stepDrones('', start, 1), min);
+  assert.notEqual(stepDrones('', start, step, step), min);
 });
 
 test('Stepper mit Indoor: Platzhalter ist die kleinste Indoor-Zahl, Grenzen hält fitDrones', () => {
   const placeholder = INDOOR_DRONES.min;
-  assert.equal(fitDrones(stepDrones('', placeholder, 1), ['indoor']).drones, INDOOR_DRONES.min + 1);
-  assert.equal(fitDrones(stepDrones('', placeholder, -1), ['indoor']).drones, INDOOR_DRONES.min);
-  assert.equal(fitDrones(stepDrones(String(INDOOR_DRONES.max), placeholder, 1), ['indoor']).drones, INDOOR_DRONES.max);
+  assert.equal(fitDrones(stepDrones('', placeholder, step, step), ['indoor']).drones, INDOOR_DRONES.min + step);
+  assert.equal(fitDrones(stepDrones('', placeholder, -step, step), ['indoor']).drones, INDOOR_DRONES.min);
+  assert.equal(fitDrones(stepDrones(String(INDOOR_DRONES.max), placeholder, step, step), ['indoor']).drones, INDOOR_DRONES.max);
   // ohne Indoor gilt weiter: unter 100 wird angehoben
-  assert.equal(fitDrones(stepDrones('', min, -1), []).drones, min);
+  assert.equal(fitDrones(stepDrones('', min, -step, step), []).drones, min);
 });
 
 test('Spinbutton: obere Hälfte hoch, untere runter', () => {

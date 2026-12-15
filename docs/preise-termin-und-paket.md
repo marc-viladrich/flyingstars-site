@@ -146,6 +146,8 @@ per Aufklappen erreichbar, Formular absendbar (`extras=film` im POST).
 
 ### Indoor-Preis
 
+- **Überholt durch Runde 7 (unten):** Indoor zeigt nur noch „ab 15.000 €*“, ohne Rechnung je Drohne; `INDOOR_BASE` gibt es
+  nicht mehr.
 - **Entscheidung:** Bei Indoor ersetzt die Indoor-Basis (15.000 €) die Outdoor-Basis (7.900 €). Sie gilt für die kleinste
   Indoor-Zahl (20 Drohnen); jede weitere Drohne kostet `perDrone` (79 €) wie outdoor, der Paket-Aufpreis kommt obendrauf,
   Saison-Aufpreise wie sonst. Beispiel: 30 Drohnen Gemeinsam = 15.000 + 10 × 79 + 2.900 = 18.690 €. Indoor ist damit keine
@@ -214,3 +216,70 @@ nicht; unverändert (offen für Marc).
   Texte DE/EN/NL, PHP `show_quote` mit `$indoor` gleich `showQuote`).
 - Browser: `tests/formular-r6-preis.spec.ts` (Anlass Indoor koppelt und löst, Neuladen, Seite verschiebt sich nicht,
   Abzeichen bei 390 px einzeilig), dazu `tests/formular-runde-6.spec.ts -g "Keine Auswahl"` und `tests/double-tap-zoom.spec.ts`.
+
+## Runde 7 (Marc, 15.12.2026): Drohnenfeld, Weiter, Labels, Indoor-Festpreis
+
+### Weiter erst mit festgelegter Drohnenzahl
+
+- **Regel:** Weiter gibt erst frei, wenn die Drohnenzahl festgelegt ist. Das ist dieselbe Regel wie für das Aufdecken von
+  Design-Mitsprache und Extras (`dronesChosen(value, marked, open)` in `src/scripts/step1-gate.ts`): getippt, gestept, mit Enter
+  bestätigt, von außen übernommen (gespeicherter Zustand, Konfigurator, Paketwahl, Indoor-Seite) oder „Noch nicht festgelegt“
+  angekreuzt. Mit gespeicherter Zahl ist der Knopf beim Laden sofort frei.
+- **Barrierearm:** `aria-disabled="true"` statt `disabled`. Der Knopf bleibt im Tab-Ablauf, ist halb deckend und hat keinen
+  Hover-Effekt. Ein Tipp prüft zuerst Anlass, Ort und Datum (deren Fehler wie bisher). Stimmen die, erscheint darunter ruhig
+  „Bitte zuerst die Drohnenzahl festlegen“ (`contactform.nextNeedsDrones`, Hinweisfarbe mit Info-Icon, kein Fehler, nie Orange),
+  verbunden über `aria-describedby`. Tastaturfokus zeigt denselben Satz. Ein stummes `disabled` fiele für Tastatur und
+  Bildschirmleser einfach weg. Ohne JavaScript gibt es weder Weiter noch Sperre, das Formular bleibt ganz absendbar.
+
+### „Noch nicht festgelegt“ und Hinweis unter dem Preis
+
+- „netto zzgl. Anfahrt · * Express nach Aufwand“ steht jetzt unter dem Preis (rechte Spalte). Unter dem Feld steht die Checkbox
+  „Noch nicht festgelegt“ in der Komponente des Datums (`label.hint.check`, `name="drohnen-offen"`, `value="ja"`).
+- Angekreuzt: Das Feld ist deaktiviert, leer und ohne Platzhalter. Die getippte Zahl wird gemerkt und kommt beim Abwählen
+  zurück. Der Preis zeigt den Einstieg für die kleinste Zahl der Auswahl (`inquiryEstimate(…, {open: true})` rechnet mit
+  `dronesRange(extras).min`, also 100, bei Indoor 20), mit Paket, Extras und Saison, immer als „ab“. Eine Zahl tippen
+  oder steppen oder eine Zahl von außen hebt das Kreuz auf. Das Kreuz zählt als bewusste Wahl für Weiter und für das Aufdecken
+  des restlichen Schritts 1.
+- Server und Mails: Die Pages Function und PHP nehmen `drohnen-offen=ja` an (andere Werte: Fehler 400) und ignorieren dann
+  eine mitgeschickte Zahl. Team-Mail „Drohnenzahl offen · ab …“, Bestätigung `mail.confirm.dronesOpen` (DE/EN/NL); der
+  „(Richtwert)“-Zusatz entfällt.
+- **Layout:** Feld | Preis oben, Checkbox | Hinweis darunter (Grid `.drones-row`). Der Hinweis reserviert zwei Zeilen
+  (`min-height: 2lh`), damit die Fußnote (Express oder Indoor) nichts verschiebt. Unter 24rem Containerbreite
+  (`@container price-row`, bis etwa 430 px Fenster) stapelt alles: Feld, Checkbox, Preis, Hinweis. Nebeneinander passte das
+  Frühbucher-Abzeichen bei 390 px nicht in die Spalte, und die Fußnote brach auf vier Zeilen.
+
+### Labels in Größe M
+
+`.lbl` (alle Feldüberschriften beider Schritte, auch Danke-Seite) nutzt `--text-md` (1,125rem) statt `--text-sm`. Das ist die
+nächste Stufe der Skala. Die Optionsbeschriftungen (Chips, Checkboxen) bleiben kleiner, damit die Frage über ihren Antworten
+steht.
+
+### Stepper in Zehnern
+
+Pfeiltasten (schon seit Runde 3) und jetzt auch Spinbutton und Mausrad gehen in Zehnerschritten: 200 → 210/190, Indoor 20 → 30.
+Das Feld behält `step="1"`, damit getippte Zahlen wie 205 ohne JavaScript gültig bleiben. Den Browserschritt ersetzt
+`spinStep(before, placeholder, dir, 10)` aus `src/scripts/drones-step.mjs` (auf dem Zehnerraster: 205 → 210/200).
+
+### Indoor-Festpreis
+
+- **Entscheidung:** Indoor zeigt im Formular nur „ab 15.000 €*“ (`INDOOR_FROM` = `show-extras.json` `indoor.price.amount`),
+  unabhängig von Drohnenzahl, Paket, Extras und Saison. Stern-Fußnote „* Wir kalkulieren jedes Paket individuell“
+  (`contactform.priceNoteIndividual`). Sie ersetzt bei Indoor den Express-Hinweis, weil die individuelle Kalkulation Express
+  einschließt. Kein Kassen-Moment, der Betrag ändert sich ja nicht.
+- `showQuote` gibt bei Indoor `{list: amount: INDOOR_FROM, surcharge: 0, individual: true}` zurück; `listPrice` rechnet nur
+  noch outdoor. `INDOOR_BASE` und die Rechnung Basis + 79 € je Drohne sind entfernt.
+- **Frühbucher-Abzeichen bleibt** (`indoorAlways`): Es kündigt den Rabatt auf die individuelle Kalkulation an. Der Betrag
+  bleibt der Einstieg, „ab“ macht ihn nicht falsch.
+- Mails und Server: „ab 15.000 € (individuelle Kalkulation)“ (`mail.confirm.individual`, DE/EN/NL); Pages Function und PHP
+  (`show_quote`) gleich, `contact-data.json` führt `price.indoor.price`.
+- Preisseite, FAQ und Indoor-Seite nennen keinen Preis je Indoor-Drohne (geprüft per grep). Die FAQ sagt „beginnen bei
+  {{offer.indoor.priceAmount}}“. Die Grenzen 20–50 bleiben.
+
+### Prüfen
+
+- Unit: `node --test --test-concurrency=1 src/scripts/formular-r7.test.mjs src/scripts/formular-r6.test.mjs
+  src/scripts/formular-r6-preis.test.mjs src/scripts/formular-r5.test.mjs src/scripts/contact-show.test.mjs
+  scripts/contact-php.test.mjs scripts/price-model.test.mjs`
+- Browser: `tests/formular-r7-drohnen.spec.ts` (Weiter gesperrt und Hinweis, Enter, Tastaturfokus, gespeicherter Zustand,
+  offen absenden mit Rückweg, Indoor-Fußnote, Layout 320/390/768/1440, Labels, keine Verschiebung), dazu
+  `tests/formular-runde-6.spec.ts` und `tests/formular-r6-preis.spec.ts`.

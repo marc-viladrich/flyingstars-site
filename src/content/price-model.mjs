@@ -24,20 +24,17 @@ export const clampDrones = (n) => Math.min(DRONES_MAX, floorDrones(n));
 /** Einstellbare Drohnenzahl (Regler): im Bereich und auf Schritt. @param {number} n */
 export const snapDrones = (n) => Math.min(DRONES_MAX, Math.max(DRONES_MIN, Math.round(clampDrones(n) / DRONES_STEP) * DRONES_STEP));
 
-/** Indoor-Basis (Marc, 15.12.2026): ersetzt bei Indoor die Outdoor-Basis, Betrag für die kleinste Indoor-Zahl. Eine Quelle:
- * show-extras.json `indoor.price.amount` und `indoor.drones.min`, aus denen auch FAQ, Indoor-Seite, Preisseite und Editor
- * lesen; eine zweite Kopie hier könnte auseinanderlaufen (Inhalte gehen ohne CI online). */
-export const INDOOR_BASE = { price: SHOW_EXTRAS.indoor.price.amount, drones: SHOW_EXTRAS.indoor.drones.min };
-/** @typedef {{indoor?: boolean}} ShowForm Indoor-Show (Extra „indoor“): andere Basis, Frühbucher ohne Drohnen-Grenze */
+/** Indoor-Einstieg (Runde 7, Marc 15.12.2026: „ab 15.000 €*, wir kalkulieren jedes Paket individuell“): Indoor hat keine
+ * Formel, sondern einen Einstiegsbetrag, unabhängig von Drohnenzahl, Paket und Saison. Eine Quelle: show-extras.json
+ * `indoor.price.amount`, aus der auch FAQ, Indoor-Seite, Preisseite und Editor lesen. Die Formel aus Runde 6 (Indoor-Basis +
+ * 79 € je weitere Drohne) ist damit entfallen. */
+export const INDOOR_FROM = SHOW_EXTRAS.indoor.price.amount;
+/** @typedef {{indoor?: boolean}} ShowForm Indoor-Show (Extra „indoor“): Einstiegsbetrag statt Formel, Frühbucher ohne Drohnen-Grenze */
 
-/** Listenpreis netto zzgl. Anfahrt, vor Rabatten (gilt linear ohne Obergrenze ab DRONES_MIN). Indoor: Indoor-Basis für
- * INDOOR_BASE.drones, jede weitere Drohne kostet perDrone wie outdoor, der Design-Aufpreis kommt dazu.
- * @param {number} drones @param {TierId} [tier] @param {ShowForm} [form] */
-export function listPrice(drones, tier = 'freie-hand', { indoor = false } = {}) {
-  if (indoor) {
-    const n = Math.max(INDOOR_BASE.drones, Math.round(Number(drones) || INDOOR_BASE.drones));
-    return INDOOR_BASE.price + (n - INDOOR_BASE.drones) * data.perDrone + tierSurcharge(tier);
-  }
+/** Listenpreis einer Outdoor-Show netto zzgl. Anfahrt, vor Rabatten (gilt linear ohne Obergrenze ab DRONES_MIN). Indoor hat
+ * keinen Listenpreis, nur den Einstieg INDOOR_FROM (showQuote mit {indoor}).
+ * @param {number} drones @param {TierId} [tier] */
+export function listPrice(drones, tier = 'freie-hand') {
   const n = floorDrones(drones);
   return data.base.price + (n - data.base.drones) * data.perDrone + tierSurcharge(tier);
 }
@@ -91,12 +88,15 @@ export const earlyBasis = (drones, { indoor = false } = {}) =>
 
 /** Showpreis für einen Termin: Basis + Drohnen + Design + Saisonaufpreis, darauf der Frühbuchungsrabatt (ab minDrones, bei
  * Indoor immer). Ohne Datum gilt der volle Basispreis ohne Aufpreis (= fromPrice).
+ * Indoor (Runde 7): Betrag ist der Einstieg INDOOR_FROM ohne Saisonaufpreis, `individual` (jede Indoor-Show wird einzeln
+ * kalkuliert); `discount` sagt nur, dass der Frühbucher-Rabatt für diesen Termin gilt, abgezogen wird er in der Kalkulation.
  * @param {number} drones @param {TierId} [tier] @param {string|null} [date] @param {Date} [today] @param {ShowForm} [form] */
 export function showQuote(drones, tier = 'freie-hand', date = null, today = bookingDay(), form = {}) {
   const terms = dateTerms(date,today);
-  const list = listPrice(drones,tier,form) + terms.surcharge;
   const discount = terms.early && earlyEligible(drones,form) ? data.discounts.early.percent : 0;
-  return {...terms, discount, list, amount: list*(100-discount)/100};
+  if (form.indoor) return {...terms, surcharge: 0, discount, list: INDOOR_FROM, amount: INDOOR_FROM, individual: true};
+  const list = listPrice(drones,tier) + terms.surcharge;
+  return {...terms, discount, list, amount: list*(100-discount)/100, individual: false};
 }
 
 /** Alte Paket-Links (?paket=SPARK|HORIZON|ODYSSEY) zeigen auf eine Drohnenzahl: die Einstiegszahl der früheren Pakete, die

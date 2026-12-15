@@ -21,7 +21,9 @@
   span ~ :global(:where(.inquiry) .ask.is-2 .ask-steps i::after) { right: 0; }
   span ~ :global(:where(.inquiry) .ask .step) { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4-5); min-width: 0; max-width: 100%; }
   span ~ :global(:where(.inquiry) .ask .field) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1-75); min-width: 0; align-content: start; }
-  span ~ :global(:where(.inquiry) .ask .lbl) { font-size: var(--text-sm); color: var(--text); }
+  /* Frage-Labels in Größe M (Runde 7, Marc 15.12.2026: „font size m statt sm“): --text-md (1,125 rem) ist im Designsystem
+     die Stufe „md“ zwischen --text-base und --text-lg; eine Regel für alle Labels beider Schritte und der Danke-Seite */
+  span ~ :global(:where(.inquiry) .ask .lbl) { font-size: var(--text-md); color: var(--text); }
   span ~ :global(:where(.inquiry) .ask .lbl em) { font-style: normal; color: var(--faint); margin-left: var(--space-1); }
   span ~ :global(:where(.inquiry) .ask input[type=text]), span ~ :global(:where(.inquiry) .ask input[type=email]), span ~ :global(:where(.inquiry) .ask input[type=tel]), span ~ :global(:where(.inquiry) .ask input[type=date]), span ~ :global(:where(.inquiry) .ask input[type=number]), span ~ :global(:where(.inquiry) .ask select), span ~ :global(:where(.inquiry) .ask textarea) { box-sizing: border-box; display: block; width: 100%; max-width: 100%; min-width: 0; height: var(--field-height, 3rem); min-height: 3rem; padding: var(--space-2-75) var(--space-3-5); background-color: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-12); color: var(--text); font: inherit; font-size: var(--text-base); color-scheme: dark; }
   span ~ :global(:where(.inquiry) .ask input:disabled) { opacity: 0.5; }
@@ -42,6 +44,14 @@
   span ~ :global(:where(.inquiry) .ask .err:empty) { display: none; }
   span ~ :global(:where(.inquiry) .ask .row2) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3-5); min-width: 0; }
   span ~ :global(:where(.inquiry) .ask .step > .btn), span ~ :global(:where(.inquiry) .ask .actions) { justify-self: start; } /* Knöpfe linksbündig, Hauptknopf zuerst (Marc, 02.11.2026) */
+  /* „Weiter“ vor der Drohnenzahl (Runde 7): sichtbar abgeblendet, aber fokussierbar (aria-disabled), ein Tipp erklärt darunter
+     ruhig, was fehlt (Hinweisfarbe mit Info-Icon, nie Orange). Der Hinweis wächst unter dem Knopf, darüber bewegt sich nichts. */
+  span ~ :global(:where(.inquiry) .ask [data-next][aria-disabled="true"]) { opacity: 0.5; cursor: default; }
+  span ~ :global(:where(.inquiry) .ask [data-next][aria-disabled="true"]:hover) { background: var(--text); transform: none; }
+  span ~ :global(:where(.inquiry) .ask .next-hint) { margin-top: calc(var(--space-2) - var(--space-4-5)); animation: opt-in var(--dur-enter) var(--ease-enter); }
+  span ~ :global(:where(.inquiry) .ask .next-hint[hidden]) { display: none; }
+  :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .next-hint) { animation: none; }
+  @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .next-hint) { animation: none; } }
   /* Optionale Angaben im zweiten Schritt: Zeile kleiner Knöpfe; ein Feld gleitet beim Öffnen weich herein */
   span ~ :global(:where(.inquiry) .ask .opt-add) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
   span ~ :global(:where(.inquiry) .ask .opt-add[hidden]) { display: none; }
@@ -67,15 +77,22 @@
      legte einen Größen-Container im zugeklappten Schritt-1-Bereich (0fr, visibility: hidden) mit Höhe 0 aus und nach dem
      Aufklappen nicht neu aus, Drohnenfeld und Betrag blieben unsichtbar (14.12.2026). */
   span ~ :global(:where(.inquiry) .ask .step:has(.drones-row)) { container: price-row / inline-size; }
-  span ~ :global(:where(.inquiry) .ask .drones-row) { display: flex; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; min-width: 0; max-width: 100%; }
-  span ~ :global(:where(.inquiry) .ask .drones-row input) { flex: 0 1 8.5rem; width: 8.5rem; min-width: 6.5rem; font-variant-numeric: tabular-nums; }
-  span ~ :global(:where(.inquiry) .ask .drones-price) { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2-5); row-gap: var(--space-1); min-width: 0; max-width: 100%; margin: 0; font: 500 var(--text-lg)/1.2 var(--display); letter-spacing: -0.01em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* Runde 7 (Marc, 15.12.2026): Raster aus zwei Spalten. Links Feld und darunter „Noch nicht festgelegt“ (wie beim Datum),
+     rechts Preis (mittig zum Feld) und darunter seine Fußzeile. Die linke Spalte ist so breit wie Feld oder Kästchen. */
+  span ~ :global(:where(.inquiry) .ask .drones-row) { display: grid; grid-template-columns: max-content minmax(0, 1fr); grid-template-areas: "input price" "open note"; gap: var(--space-1-75) var(--space-4); align-items: start; min-width: 0; max-width: 100%; }
+  span ~ :global(:where(.inquiry) .ask .drones-row > input) { grid-area: input; width: 8.5rem; min-width: 6.5rem; font-variant-numeric: tabular-nums; }
+  span ~ :global(:where(.inquiry) .ask .drones-open) { grid-area: open; }
+  /* Fußzeile des Preises: „netto zzgl. Anfahrt“, darunter als eigene Zeile die Erklärung zum „*“. Sie hält zwei Zeilen frei
+     (die längste Erklärung bricht bei Desktop-Breite nicht um): ein Extra nach Aufwand oder Indoor weiter unten verschiebt
+     sonst beim Antippen den eigenen Chip (Marc, Runde 4). Schmale Spalten: siehe Container-Abfrage unten. */
+  span ~ :global(:where(.inquiry) .ask .drones-price-note) { grid-area: note; min-height: 2lh; text-wrap: pretty; }
+  span ~ :global(:where(.inquiry) .ask .drones-price-note .note-more) { display: block; }
+  span ~ :global(:where(.inquiry) .ask .drones-price) { grid-area: price; align-self: center; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2-5); row-gap: var(--space-1); min-width: 0; max-width: 100%; margin: 0; font: 500 var(--text-lg)/1.2 var(--display); letter-spacing: -0.01em; color: var(--muted); font-variant-numeric: tabular-nums; }
   span ~ :global(:where(.inquiry) .ask .drones-price b) { display: inline-block; font-weight: 500; color: var(--accent); white-space: nowrap; border-radius: var(--radius-2); }
   /* „*“ hält seinen Platz (kein Springen), blendet ein und wächst, sobald ein Extra nach Aufwand gewählt ist */
   span ~ :global(:where(.inquiry) .ask .drones-star) { display: inline-block; margin-left: calc(0.08em - var(--space-2-5)); color: var(--amber); opacity: 0; transform: scale(0.4); transform-origin: 30% 60%; }
   span ~ :global(:where(.inquiry) .ask .drones-price.has-variable .drones-star) { opacity: 1; transform: none; }
-  /* Runde 3 (13.12.2026): Extras nach Aufwand stehen in der Hinweiszeile unter dem Feld („… zzgl. Anfahrt · * Express nach Aufwand“),
-     keine eigene Fußnote unter dem Preis: der Preis bleibt mittig neben dem Feld */
+  /* Runde 3 (13.12.2026) stand die Erklärung zum „*“ unter dem Feld; Runde 7 (Marc): unter dem Preis, als eigene Zeile */
   span ~ :global(:where(.inquiry) .ask .note-star) { color: var(--amber); }
   /* Preis und Rabattabzeichen teilen eine Zeile, bei Textzoom darf sie umbrechen. */
   span ~ :global(:where(.inquiry) .ask .drones-deal) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2-5); font: 400 var(--text-label)/1.2 var(--body); letter-spacing: 0; }
@@ -221,7 +238,13 @@
   /* Preis-Hinweiszeile auf dem Handy mit zwei Zeilen Platz: Extras nach Aufwand verlängern sie („… · * Express & Ausland
      nach Aufwand“), bis 700 px bricht das in allen Sprachen auf eine zweite Zeile um. Ohne Reserve rutschte alles darunter,
      auch der gerade angetippte Chip, um eine Zeile (Marc, Runde 4: Auswahl verschiebt die Seite). Gemessen: höchstens 2 Zeilen. */
-  @media (--mobile) { span ~ :global(:where(.inquiry) .ask [data-price-note]) { display: block; min-height: 2lh; } }
+  /* Handy (Formular schmaler als 24 rem, gemessen 234–344 px bei 320–430 px): neben dem Feld bliebe für Preis und Abzeichen
+     „−10 % Frühbucher-Rabatt“ zu wenig Platz (es ragte aus der Box) und die Fußzeile bräche auf vier Zeilen um. Darum
+     untereinander: Feld, „Noch nicht festgelegt“, Preis, Fußzeile direkt unter dem Preis. */
+  @container price-row (max-width: 24rem) {
+    span ~ :global(:where(.inquiry) .ask .drones-row) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "input" "open" "price" "note"; }
+    span ~ :global(:where(.inquiry) .ask .drones-price) { margin-top: var(--space-2); }
+  }
   span ~ :global(:where(.inquiry) .ask [data-date-discount] .deal) { display: inline-block; color: var(--text); font-weight: 500; } /* bricht als Ganzes um */
   span ~ :global(:where(.inquiry) .ask .opt-chip[hidden]) { display: none; }
   /* Runde 8 (Marc, 03.12.2026): Hinweis auf den Konfigurator für alle, die viel herumprobieren (unsure-hint.ts). Klein und

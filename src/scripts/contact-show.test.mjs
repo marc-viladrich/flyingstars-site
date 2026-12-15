@@ -57,28 +57,29 @@ test('Ab-Preis wächst mit der Drohnenzahl, ab 100, ohne Obergrenze (Großanfrag
   assert.equal(fromPrice(2500), PRICE_MODEL.base.price + (2500 - PRICE_MODEL.base.drones) * PRICE_MODEL.perDrone);
 });
 
-test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Basis', () => {
+test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Einstieg', () => {
   assert.deepEqual(EXTRA_AMOUNTS, { film: SHOW_EXTRAS.film.price.amount, schweiz: SHOW_EXTRAS.schweiz.price.amount, feedback: PRICE_MODEL.extras.feedback, behoerden: PRICE_MODEL.extras.grundstueck.price, kontrollzone: PRICE_MODEL.extras.luftfahrt.price });
-  const plain = { dated: false, season: null, surcharge: 0, early: false, discount: 0, tier: 'freie-hand', feedback: 0 };
+  const plain = { dated: false, season: null, surcharge: 0, early: false, discount: 0, tier: 'freie-hand', feedback: 0, individual: false, open: false, exact: false };
   assert.deepEqual(inquiryEstimate(200), { ...plain, amount: fromPrice(200), list: listPrice(200), priced: [], variable: [] });
   assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { ...plain, amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, list: listPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
   assert.equal(inquiryEstimate(300, ['schweiz', 'feedback', 'behoerden', 'kontrollzone']).amount, fromPrice(300) + 1900 + PRICE_MODEL.extras.feedback + PRICE_MODEL.extras.grundstueck.price + PRICE_MODEL.extras.luftfahrt.price);
-  // Runde 6: Indoor ist die Basis (keine Zusatzposition), für die kleinste Indoor-Zahl der Einstieg, jede weitere wie outdoor
-  assert.deepEqual(inquiryEstimate(SHOW_EXTRAS.indoor.drones.min, ['indoor']), { ...plain, amount: INDOOR_FROM, list: INDOOR_FROM, priced: [], variable: [] });
-  assert.equal(inquiryEstimate(SHOW_EXTRAS.indoor.drones.max, ['indoor']).amount, INDOOR_FROM + (SHOW_EXTRAS.indoor.drones.max - SHOW_EXTRAS.indoor.drones.min) * PRICE_MODEL.perDrone);
+  // Runde 7 (Marc, 15.12.2026): Indoor ist keine Zusatzposition und keine Formel, sondern „ab 15.000 €“ für jede Indoor-Zahl,
+  // individuell kalkuliert
+  assert.deepEqual(inquiryEstimate(SHOW_EXTRAS.indoor.drones.min, ['indoor']), { ...plain, amount: INDOOR_FROM, list: INDOOR_FROM, priced: [], variable: [], individual: true });
+  assert.equal(inquiryEstimate(SHOW_EXTRAS.indoor.drones.max, ['indoor', 'film']).amount, INDOOR_FROM);
 });
 
-test('Extras nach Aufwand (Marc, 12.12.2026 / Runde 3): „*“ am Preis, in der Hinweiszeile genannt, keine Fußnote, Hinweis über dem Chip', () => {
+test('Extras nach Aufwand (Marc, 12.12.2026 / Runde 3, Runde 7): „*“ am Preis, in der Fußzeile unter dem Preis genannt, Hinweis über dem Chip', () => {
   // Express und Außerhalb Europas haben keinen festen Betrag; alle anderen gehen in den Ab-Preis ein
   assert.deepEqual(VARIABLE_EXTRAS, ['express', 'international']);
   for (const id of EXTRA_IDS) assert.equal(VARIABLE_EXTRAS.includes(id), !Object.hasOwn(EXTRA_AMOUNTS, id) && id !== 'indoor', id);
   const astro = source('../components/sections/ContactForm.astro'), script = source('./contact.ts');
   assert.doesNotMatch(astro + script, /extrasNote|data-drones-extras/, 'keine Liste der Extras mit festem Betrag unter dem Preis');
   assert.match(astro, /data-drones-star aria-hidden="true">\*</);
-  // Runde 3 (Marc, 13.12.2026): die Fußnote unter dem Preis schob ihn aus der Mitte; die Extras nach Aufwand stehen jetzt
-  // in der Hinweiszeile unter dem Feld
+  // Runde 3 (Marc, 13.12.2026) stand die Erklärung in der Hinweiszeile unter dem Feld; Runde 7 (Marc, 15.12.2026): als
+  // Fußzeile unter dem Preis, in der rechten Spalte neben dem Feld (der Preis bleibt mittig zum Feld)
   assert.doesNotMatch(astro + script, /data-drones-foot|drones-foot|contactform\.variableExtras/);
-  assert.match(astro, /id="f-drohnen-hint" data-price-note>\{t\('showconfigurator\.priceNote'\)\}/);
+  assert.match(astro, /class="hint drones-price-note" id="f-drohnen-hint" data-price-note>\{t\('showconfigurator\.priceNote'\)\}/);
   assert.match(astro, /data-extra-tip role="tooltip" hidden/);
   assert.match(script, /contactform\.priceNoteOne/);
   assert.match(script, /contactform\.priceNoteTwo/);
@@ -86,7 +87,8 @@ test('Extras nach Aufwand (Marc, 12.12.2026 / Runde 3): „*“ am Preis, in der
   assert.equal(note, 'netto zzgl. Anfahrt');
   assert.equal(de('contactform.priceNoteOne', { a: 'Express' }), 'Express nach Aufwand');
   assert.equal(de('contactform.priceNoteTwo', { a: 'Express', b: 'Ausland' }), 'Express & Ausland nach Aufwand');
-  assert.match(script, /priceNoteEl\.append\(' · ', star, .*text\)/);
+  assert.match(script, /more\.append\(star, .*text\)/);
+  assert.match(script, /contactform\.priceNoteIndividual/);
   for (const locale of ['de', 'en', 'nl']) {
     const t = createTranslator(locale);
     for (const id of VARIABLE_EXTRAS) assert.ok(t(`contactform.extraTip.${id}`).length > 10, `${locale} ${id}`);
@@ -392,7 +394,7 @@ test('Formular: Design-Mitsprache, Rabatt am Preis, Feedback-Zähler, Extras auf
   assert.match(astro, /data-drones-deal hidden/);
   assert.match(astro, /data-drones-badge/);
   assert.doesNotMatch(astro + script, /data-drones-(list|was)|contactform\.priceWas|drones-list/);
-  assert.match(script, /inquiryEstimate\(.*\{ tier: selectedTier\(\), date: day, feedbackCount \}\)/);
+  assert.match(script, /inquiryEstimate\(.*\{ tier: selectedTier\(\), date: day, feedbackCount, open: openOn\(\) \}\)/);
   assert.match(script, /dateTerms\(date.value\)/);
   assert.match(script, /clearShowState\('form'\)/);
   // Feedbackschleife zählt 0 → 1 → … → 4 → 0, × setzt zurück

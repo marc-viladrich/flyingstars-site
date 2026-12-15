@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { contactPost, onRequestGet } from '../functions/api/contact.ts';
 import { SmtpRejection } from '../src/server/smtp.mjs';
 import { buildMime } from '../src/server/mime.mjs';
-import { fromPrice, showQuote, PACKAGE_DRONES, DRONES_START, TIER_IDS } from '../src/content/price-model.mjs';
+import { fromPrice, showQuote, PACKAGE_DRONES, DRONES_START, TIER_IDS, INDOOR_FROM } from '../src/content/price-model.mjs';
 import { contactData, serialize, OUTPUT } from './contact-php-data.mjs';
 import { isLargeLead } from '../src/server/contact-mails.mjs';
 import { LARGE_LEAD_DRONES } from '../src/content/inquiry.mjs';
@@ -201,7 +201,7 @@ test('Ab-Preis: PHP from_price rechnet für jede Drohnenzahl ab 100 (ohne Obergr
   for (const tier of TIER_IDS) for (const drones of [101, 140, 149, 150, 200]) {
     const php = JSON.parse(run({op:'map',fn:'show_quote',args:days.map(day=>[drones,tier,day,'2026-12-13'])}));
     const js = days.map(day=>showQuote(drones,tier,day,new Date(2026,11,13)));
-    assert.deepEqual(php,js.map(({surcharge,discount,amount})=>({surcharge,discount,amount})),`${tier} ${drones}`);
+    assert.deepEqual(php,js.map(({surcharge,discount,amount,individual})=>({surcharge,discount,amount,individual})),`${tier} ${drones}`);
     assert.deepEqual(JSON.parse(run({op:'map',fn:'from_price',args:days.map(day=>[drones,tier,day,'2026-12-13'])})),js.map(q=>q.amount));
   }
 });
@@ -233,14 +233,14 @@ test('Indoor: Drohnenspanne, Richtwert und Ab-Preis in Pages Function und PHP gl
   assert.ok(ts.mails[0].mail.text.includes(`ab ${jsMoney(quote.amount, 'de')}`), jsMoney(quote.amount, 'de'));
 });
 
-// Runde 6 (Marc, 15.12.2026): Indoor rechnet mit der Indoor-Basis (20 Drohnen) + je weitere Drohne + Paket-Aufpreis, und der
-// Frühbucher gilt bei Indoor unabhängig von der Drohnenzahl (discounts.early.indoorAlways)
-test('Indoor-Preis und Frühbucher: PHP show_quote rechnet wie showQuote mit {indoor}, Mails nennen denselben Ab-Preis', { skip }, async (t) => {
+// Runde 7 (Marc, 15.12.2026): Indoor ist der Einstieg „ab 15.000 € (individuelle Kalkulation)“, unabhängig von Drohnenzahl,
+// Paket und Saison; der Frühbucher gilt bei Indoor unabhängig von der Drohnenzahl (discounts.early.indoorAlways)
+test('Indoor-Preis und Frühbucher: PHP show_quote rechnet wie showQuote mit {indoor}, Mails nennen „ab 15.000 € (individuelle Kalkulation)“', { skip }, async (t) => {
   const days = ['', '2027-01-12', '2027-05-08', '2027-06-13', '2027-07-03', '2027-12-31'];
   for (const tier of TIER_IDS) for (const drones of [20, 30, 49, 50]) {
     const php = JSON.parse(run({ op: 'map', fn: 'show_quote', args: days.map((day) => [drones, tier, day, '2026-12-13', true]) }));
     const js = days.map((day) => showQuote(drones, tier, day || null, new Date(2026, 11, 13), { indoor: true }));
-    assert.deepEqual(php, js.map(({ surcharge, discount, amount }) => ({ surcharge, discount, amount })), `${tier} ${drones}`);
+    assert.deepEqual(php, js.map(({ surcharge, discount, amount, individual }) => ({ surcharge, discount, amount, individual })), `${tier} ${drones}`);
     assert.ok(js.some((q) => q.discount), 'Frühbucher-Termin dabei');
   }
   for (const change of [{ drohnen: '30', stufe: 'gemeinsam' }, { drohnen: '20', datum: '2027-07-03' }, { drohnen: '45', datum: '2027-05-08', stufe: 'detail', locale: 'en' }]) {
@@ -248,7 +248,24 @@ test('Indoor-Preis und Frühbucher: PHP show_quote rechnet wie showQuote mit {in
     assert.equal(ts.status, 200);
   }
   const ts = await same(t, { fields: { ...inquiry, drohnen: '30', stufe: 'gemeinsam', extras: ['indoor'], ref: '' }, headers: DE_FORM });
-  assert.ok(ts.mails[0].mail.text.includes(`ab ${jsMoney(showQuote(30, 'gemeinsam', inquiry.datum, new Date(2026, 11, 8), { indoor: true }).amount, 'de')}`));
+  assert.ok(ts.mails[0].mail.text.includes(`ab ${jsMoney(INDOOR_FROM, 'de')} (individuelle Kalkulation)`), ts.mails[0].mail.text.slice(0, 400));
+  assert.ok(ts.mails[1].mail.text.includes('(individuelle Kalkulation)'), 'Bestätigung');
+  assert.ok(!/Hochsaison/.test(ts.mails[0].mail.text.split('Frühbucher')[0].split('Show')[1] ?? ''), 'kein Saison-Aufpreis bei Indoor');
+});
+
+// Runde 7 (Marc, 15.12.2026): „Noch nicht festgelegt“ unter dem Drohnenfeld; die Anfrage meldet „Drohnenzahl offen“, auch wenn
+// ohne JavaScript noch eine Zahl im Feld steht, der Ab-Preis gilt für die kleinste Zahl der Auswahl
+test('Drohnenzahl offen: Pages Function und PHP gleich, Mails „Drohnenzahl offen“, ungültiger Wert abgelehnt', { skip }, async (t) => {
+  for (const fields of [{ drohnen: '', 'drohnen-offen': 'ja' }, { drohnen: '300', 'drohnen-offen': 'ja' }, { drohnen: '', 'drohnen-offen': 'ja', extras: ['indoor'] }, { drohnen: '', 'drohnen-offen': 'ja', locale: 'en' }]) {
+    const ts = await same(t, { fields: { ...inquiry, ref: '', ...fields }, headers: DE_FORM });
+    assert.equal(ts.status, 200, JSON.stringify(fields));
+    assert.match(ts.mails[0].mail.text, /Drohnenzahl offen/);
+    assert.doesNotMatch(ts.mails[0].mail.text, /\d+ Drohnen/);
+  }
+  const ts = await same(t, { fields: { ...inquiry, ref: '', drohnen: '', 'drohnen-offen': 'ja' }, headers: DE_FORM });
+  assert.ok(ts.mails[0].mail.text.includes(`ab ${jsMoney(showQuote(100, 'freie-hand', inquiry.datum, new Date(2026, 11, 8)).amount, 'de')}`));
+  assert.match(ts.mails[1].mail.text, /Drohnenzahl offen/);
+  assert.equal((await same(t, { fields: { ...inquiry, ref: '', 'drohnen-offen': 'vielleicht' }, headers: DE_FORM })).status, 400);
 });
 
 test('Anfragerahmen: Herkunft, Inhaltstyp, Größe, doppelte Felder, fremde Dateien, GET', { skip }, async (t) => {
