@@ -11,24 +11,35 @@
 // Tastaturfokus auf dessen Link macht ihn zur aktiven Show; die zuletzt aktive bleibt es, wenn der Zeiger die Section
 // verlässt. Kein Bock kleiner, #BÖLLERCIAO bis an die rechte Kante der Einträge, dazwischen eine feine Trennlinie. Der
 // Link je Eintrag ist ein Textlink unter dem Text (a.link, wie überall), nicht mehr ein Pfeil am Titel.
+// Runde 9 (Marc 15.12.2026): statt der ganzen Showfolge spielt der kurze Highlight-Reel der Referenzkarten (teaser.fsb,
+// dieselbe Wiedergabe reference-teaser-player.mjs, in Schleife); die ruhende Show zeigt das Standbild der Referenzkarte.
+// Schmale Breiten (--grid-stacked): keine gemeinsame Bühne, sondern je Partnerschaft Vorschau → Text → Link
+// untereinander. Die Vorschauen sind Referenzkarten-Bühnen ([data-reel-teaser] + TeaserToggle) und laufen über
+// initReferenceTeasers wie auf /referenzen/: auf Touch spielt die größte sichtbare, Tippen auf die Vorschau = Knopf.
+// Immer ist nur eine der beiden Darstellungen aktiv; die ausgeblendete lädt nichts.
 import DotField from '../DotField.astro';
 import Formation from './Formation.astro';
+import TeaserToggle from '../projects/TeaserToggle.astro';
 import { partnerVisual, splitSince } from './partners.mjs';
+import { teaserLabels } from '../../content/reference-teasers.mjs';
+import { localeFromPath } from '../../i18n/routing.mjs';
 import { forPath } from '../../i18n/server';
 const { localHref, t } = forPath(Astro.url.pathname);
+const locale = localeFromPath(Astro.url.pathname);
 interface Entry { kicker: string; title: string; text?: string }
 interface Props { entries: Entry[]; facts: { value: unknown; label: string }[]; level: 'h2' | 'h3' }
 const { entries, facts, level: T } = Astro.props;
 const visuals = entries.map((e) => partnerVisual(e.title));
 ---
 <div class="eng-sky-wrap" data-eng-sky>
+  <noscript><style>[data-eng-sky] [data-teaser-toggle]{display:none!important}</style></noscript>
   <div class="eng-sky df-host">
     <DotField inset="-8% -2% 40% 58%" insetM="-5% 0% 55% 40%" focus="50% 50%" />
     <div class="eng-sky-field">
       <span class="eng-sky-rule" aria-hidden="true"></span>
       {visuals.map((v, i) => {
-        const motif = v.reel
-          ? <canvas class="eng-sky-reel" data-show-excerpt={v.reel} aria-hidden="true"></canvas>
+        const motif = v.teaser
+          ? <><img class="eng-sky-still" src={v.still} alt="" width="800" height="450" loading="lazy" decoding="async" /><canvas class="eng-sky-reel" data-eng-reel={v.teaser.src} aria-hidden="true"></canvas></>
           : v.formation && <Formation name={v.formation} />;
         if (!motif) return null;
         const cls = ['eng-sky-f', `eng-sky-f${i + 1}`, { 'is-active': i === 0 }];
@@ -41,8 +52,18 @@ const visuals = entries.map((e) => partnerVisual(e.title));
   <ol class="eng-sky-notes">
     {entries.map((e, i) => {
       const since = splitSince(facts[i]?.value);
-      const href = visuals[i]?.caseRoute;
+      const v = visuals[i];
+      const href = v?.caseRoute;
       return <li class:list={{ 'clickable-parent': href, 'focus-parent': href }} data-eng-i={i}>
+        {v?.teaser && <div class="ref-item eng-m">
+          <div class="eng-m-card" data-reel-teaser={v.teaser.src}>
+            <div class="img eng-m-stage">
+              <img src={v.still} alt="" width="800" height="450" loading="lazy" decoding="async" />
+              <span class="eng-m-reel" aria-hidden="true"><canvas data-teaser-canvas></canvas></span>
+            </div>
+          </div>
+          <TeaserToggle labels={teaserLabels(locale, e.title)} />
+        </div>}
         {since && <p class="eng-sky-since mono">{since.prefix} <span>{since.year}</span></p>}
         <span class="kicker mono">{e.kicker}</span>
         <T>{e.title}</T>
@@ -55,32 +76,79 @@ const visuals = entries.map((e) => partnerVisual(e.title));
 
 <script>
   import { whenNear } from '../../scripts/when-near.mjs';
-  type Player = { setPaused(p: boolean): void; go(i: number): Promise<void> };
-  // Eine Show spielt, die andere steht (erstes Motiv) und ist gedimmt; Zeiger oder Fokus wechselt die aktive Show.
+  // Bruchstelle wie --grid-expanded / --grid-stacked (styles/media.css)
+  const wide = matchMedia('(min-width: 68.8125em)');
+  type Player = typeof import('../../scripts/reference-teaser-player.mjs');
+  type Teasers = typeof import('../../scripts/reference-teaser');
+  type Policy = typeof import('../../scripts/motion-policy');
+
   document.querySelectorAll<HTMLElement>('[data-eng-sky]').forEach((root) => {
+    // Breit: gemeinsame Bühne. Eine Show spielt ihren Highlight-Reel in Schleife, die andere steht (Standbild, gedimmt);
+    // Zeiger oder Fokus wechselt die aktive Show, die zuletzt aktive bleibt es.
+    const field = root.querySelector<HTMLElement>('.eng-sky-field')!;
     const stages = [...root.querySelectorAll<HTMLElement>('.eng-sky-f[data-eng-i]')];
-    const players = new Map<number, Player>();
-    let active = 0;
+    let active = 0, inView = false, gen = 0;
+    let stop: (() => void) | null = null;
+    let mods: { player: Player; teasers: Teasers; policy: Policy } | null = null;
+    const halt = () => { gen++; stop?.(); stop = null; stages.forEach((s) => s.classList.remove('is-playing')); };
+    const play = () => {
+      halt();
+      if (!mods || !wide.matches || !inView || !mods.teasers.teaserAutoAllowed(mods.policy.getMotionPolicy())) return;
+      const stage = stages.find((s) => Number(s.dataset.engI) === active);
+      const canvas = stage?.querySelector<HTMLCanvasElement>('canvas[data-eng-reel]');
+      if (!stage || !canvas) return;
+      const req = gen, { player, teasers } = mods;
+      player.loadTeaser(canvas.dataset.engReel!).then((teaser) => {
+        if (req !== gen) return;
+        document.dispatchEvent(new CustomEvent(teasers.REF_MEDIA_EVENT, { detail: { owner: root } }));
+        stop = player.startTeaserPlayback({ canvas, teaser, onFirstFrame: () => stage.classList.add('is-playing') });
+      }).catch(() => {});
+    };
     const activate = (i: number) => {
-      if (i === active || !stages.some((s) => Number(s.dataset.engI) === i)) return;
-      const prev = active; active = i;
+      if (!stages.some((s) => Number(s.dataset.engI) === i)) return;
+      const changed = i !== active; active = i;
       stages.forEach((s) => s.classList.toggle('is-active', Number(s.dataset.engI) === i));
-      players.get(prev)?.setPaused(true);
-      players.get(i)?.setPaused(false);
+      if (changed || !stop) play();
     };
     root.querySelectorAll<HTMLElement>('[data-eng-i]').forEach((el) => {
       const i = Number(el.dataset.engI);
-      el.addEventListener('pointerenter', () => activate(i));
-      el.addEventListener('focusin', () => activate(i));
+      el.addEventListener('pointerenter', () => { if (wide.matches) activate(i); });
+      el.addEventListener('focusin', () => { if (wide.matches) activate(i); });
     });
-    stages.forEach((stage) => {
-      const canvas = stage.querySelector<HTMLCanvasElement>('[data-show-excerpt]');
-      if (!canvas) return;
-      const i = Number(stage.dataset.engI);
-      whenNear(canvas, () => import('../../scripts/show-sequence.js').then(({ mountShowExcerpt }) => mountShowExcerpt(canvas)).then((p: Player) => {
-        // die ruhende Show bekommt ihr erstes Motiv als Standbild, nicht den dunklen Anfang der Wolke
-        players.set(i, p); if (i !== active) { p.setPaused(true); p.go(0); }
-      }));
+    whenNear(field, () => Promise.all([
+      import('../../scripts/reference-teaser-player.mjs'), import('../../scripts/reference-teaser'), import('../../scripts/motion-policy'),
+    ]).then(([player, teasers, policy]) => {
+      mods = { player, teasers, policy };
+      new IntersectionObserver(([hit]) => { inView = hit.isIntersecting; play(); }, { threshold: 0.25 }).observe(field);
+      policy.subscribeMotionPolicy(() => play());
+      document.addEventListener(teasers.REF_MEDIA_EVENT, (ev) => {
+        if ((ev as CustomEvent<{ owner?: unknown }>).detail?.owner !== root) halt();
+      });
+    }));
+
+    // Schmal: je Partnerschaft eine Vorschau wie auf /referenzen/, gesteuert vom gemeinsamen Mechanismus der
+    // Referenzkarten (eine Wiedergabe auf der ganzen Seite). Nur aktiv, solange die schmale Darstellung sichtbar ist.
+    const notes = root.querySelector<HTMLElement>('.eng-sky-notes')!;
+    let dispose: (() => void) | null = null;
+    let init: Teasers['initReferenceTeasers'] | null = null;
+    let requested = false;
+    const syncNarrow = () => {
+      if (wide.matches) { dispose?.(); dispose = null; play(); return; }
+      halt();
+      if (init) { dispose ??= init(notes); return; }
+      if (!requested) {
+        requested = true;
+        whenNear(notes, () => import('../../scripts/reference-teaser').then((m) => { init = m.initReferenceTeasers; syncNarrow(); }));
+      }
+    };
+    wide.addEventListener('change', syncNarrow);
+    if (!wide.matches) syncNarrow();
+    // Tippen auf die Vorschau wirkt wie ihr Knopf; der Link „Fallstudie ansehen“ navigiert.
+    notes.querySelectorAll<HTMLElement>('.eng-m').forEach((item) => {
+      item.querySelector('.eng-m-card')?.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        item.querySelector<HTMLButtonElement>('[data-teaser-toggle]')?.click();
+      });
     });
   });
 </script>
@@ -94,11 +162,28 @@ const visuals = entries.map((e) => partnerVisual(e.title));
   /* zwei Bühnen mit Luft: Kein Bock links oben, #BÖLLERCIAO rechts darunter versetzt bis an die Kante der Einträge */
   .eng-sky-f { position: absolute; display: block; opacity: 0.35; transition: opacity var(--dur-fade) var(--ease-glide); }
   .eng-sky-f.is-active { opacity: 1; }
-  .eng-sky-f1 { left: var(--f1-l); top: 9%; width: var(--f1-w); height: 66%; }
-  .eng-sky-f2 { right: var(--f2-r); bottom: 7%; width: var(--f2-w); height: 62%; }
+  /* 16:9 wie Reel und Standbild der Referenzkarte, damit beide deckungsgleich sitzen */
+  .eng-sky-f1 { left: var(--f1-l); top: 11%; width: var(--f1-w); aspect-ratio: 16 / 9; }
+  .eng-sky-f2 { right: var(--f2-r); bottom: 9%; width: var(--f2-w); aspect-ratio: 16 / 9; }
   .eng-sky-rule { position: absolute; top: 12%; bottom: 12%; width: 1px; background: var(--line);
     left: calc((var(--f1-l) + var(--f1-w) + 100% - var(--f2-r) - var(--f2-w)) / 2); }
-  .eng-sky-reel { display: block; width: 100%; height: 100%; }
+  /* Standbild der Referenzkarte darunter, der Reel blendet darüber ein, sobald er sein erstes Bild gezeichnet hat */
+  .eng-sky-still, .eng-sky-reel { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+  /* die Standbild-Fläche läuft weich in den Himmel aus statt als Kasten darauf zu stehen */
+  .eng-sky-still { -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 50%, #000 62%, transparent 100%); }
+  .eng-sky-still, .eng-sky-reel { transition: opacity var(--dur-standard) var(--ease-glide); }
+  .eng-sky-reel, .eng-sky-f.is-playing .eng-sky-still { opacity: 0; }
+  .eng-sky-f.is-playing .eng-sky-reel { opacity: 1; }
+  /* schmale Darstellung: Vorschau je Partnerschaft über dem Text, wie eine Referenzkarte */
+  .eng-m { display: none; position: relative; z-index: 2; margin-bottom: var(--space-3); }
+  .eng-m-card { cursor: pointer; }
+  /* Knopf oben rechts auf der Vorschau wie auf /referenzen/ (.clickable-parent setzt Bedienelemente sonst relativ) */
+  .eng-sky-notes .eng-m :global(.rf-teaser-btn) { position: absolute; }
+  .eng-m-stage { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-14); overflow: hidden; background: var(--media-ground); box-shadow: inset 0 0 0 1px var(--line-soft); }
+  .eng-m-stage img, .eng-m-reel, .eng-m-reel canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+  .eng-m-reel { background: var(--media-ground); opacity: 0; pointer-events: none; transition: opacity var(--dur-standard) var(--ease-glide); }
+  .eng-m-card.is-teaser-playing .eng-m-reel { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .eng-sky-still, .eng-sky-reel, .eng-m-reel { transition: none; } }
   .eng-sky-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(var(--space-6), 3vw, var(--space-10)); }
   .eng-sky-notes li { display: grid; gap: var(--space-3); align-content: start; }
   .eng-sky-notes .kicker { margin: 0; }
@@ -115,9 +200,9 @@ const visuals = entries.map((e) => partnerVisual(e.title));
     :global(.eng-sky-wrap ~ .sp-more) { padding-inline: 7%; }
   }
   @media (--grid-stacked) {
-    .eng-sky-field { aspect-ratio: 4 / 5; }
-    .eng-sky-f1 { left: 8%; top: 4%; width: 84%; height: 44%; }
-    .eng-sky-f2 { left: 12%; right: auto; top: 56%; bottom: auto; width: 76%; height: 40%; }
-    .eng-sky-rule { top: 52%; bottom: auto; left: 12%; right: 12%; width: auto; height: 1px; }
+    /* keine gemeinsame Bühne: je Partnerschaft Vorschau → Text → Link (Marc 15.12.2026) */
+    .eng-sky { display: none; }
+    .eng-m { display: block; }
+    .eng-sky-notes { gap: clamp(var(--space-10), 8vw, var(--space-16)); }
   }
 </style>
