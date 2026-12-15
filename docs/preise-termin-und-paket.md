@@ -13,7 +13,7 @@ Stand 14. Dezember 2026, 17 Uhr (FlyingStars über Moritz): 7.900 € für 100 D
 
 Die Aufpreise (`dates.weekday`, `dates.peak`) stammen aus Moritz' Fassung vom 14.12.2026 (Commit `9c019f3a`) und sind **vorläufig**: FlyingStars hat die Beträge noch nicht bestätigt.
 
-Frühbuchungsrabatt: 10 % bei Buchung mindestens sechs Monate im Voraus, für Shows ab 150 Drohnen (`discounts.early.minDrones`). Er gilt auf Basis, Drohnen, Design und Saisonaufpreis. Die Frist richtet sich nach dem Buchungstag in Berlin. Fehlt im Zielmonat der entsprechende Tag, zählt dessen letzter Tag.
+Frühbuchungsrabatt: 10 % bei Buchung mindestens sechs Monate im Voraus, für Shows ab 150 Drohnen (`discounts.early.minDrones`), bei Indoor-Shows unabhängig von der Drohnenzahl (`discounts.early.indoorAlways`, Runde 6 unten). Er gilt auf Basis, Drohnen, Design und Saisonaufpreis. Die Frist richtet sich nach dem Buchungstag in Berlin. Fehlt im Zielmonat der entsprechende Tag, zählt dessen letzter Tag.
 
 | 100 Drohnen, Freie Hand | Unter sechs Monaten | Ab sechs Monaten |
 | --- | ---: | ---: |
@@ -29,13 +29,13 @@ Frühbuchungsrabatt: 10 % bei Buchung mindestens sechs Monate im Voraus, für Sh
 
 Ohne Datum gilt der volle Basispreis ohne Aufpreis (Ab-Preis, `fromPrice`). Außerhalb des Formulars nennen wir nur „ab 7.900 €“ und den Frühbuchungsrabatt mit seiner Bedingung (Platzhalter `{{price.discount.early}}` und `{{price.discount.earlyMinDrones}}`). Saisonaufpreise bewirbt die Site nicht; einzig die FAQ „Was kostet eine Drohnenshow?“ sagt in einem Satz, dass Termine von April bis Oktober etwas mehr kosten.
 
-Der Kalender im Formular zeigt die Saison, keine Tagespreise (Marc, 14.12.2026): Nebensaison ohne Markierung, „Hochsaison“ (April–Oktober Mo–Do) nur als Kontur, „Hochsaison & Wochenende“ (Fr–So) und „Silvester“ in der mittleren Orangestufe gefüllt (Fläche 0,2, Ring 0,5; der Kalender ist einfarbig, Runde 4). Nicht wählbare Tage (heute: vergangene und zu kurzfristige; Buchungsdaten gibt es noch nicht) stehen ohne Kreis und blass. Eine Kontur bedeutet im Kalender nur „Hochsaison“: heute ist eine fette, unterstrichene Ziffer, der Tastaturfokus ein heller Ring mit Abstand, der nach dem Öffnen mit Maus oder Finger erst ab der ersten Taste erscheint. Der Kalender bleibt nach der Datumswahl offen, damit man Termine ausprobieren kann; er schließt nur bei einem Klick oder Tipp außerhalb, mit Escape oder über den Kalender-Knopf, nicht beim Scrollen (deshalb `click` statt `pointerdown`). Beim Wechsel des Termins steigt die Änderung des Saisonaufpreises über dem gewählten Tag auf (Kassen-Moment, derselbe `floatDelta` wie bei Extras und Stufen: erste Wahl am Wochenende +800 €, Wochenende → Mo–Do −400 €, in der Nebensaison nichts); einen Wechsel des Frühbucherstatus zeigt das Rabattabzeichen am Betrag. Orange Hinweiszeilen lesen sich wie ein Fehler (Marc, Runde 4); Orange bleibt den Korrekturhinweisen (`.note`, z. B. Drohnenminimum) vorbehalten. Die Mails führen Saison und Frühbucher als eigene Zeilen. Die Preisquelle ist `src/content/price-model.json`. Nach einer Änderung erzeugt `node scripts/contact-php-data.mjs` die Daten für das Formular-Backend. Die Tests vergleichen Saisongrenzen, die 150er-Grenze und Centbeträge zwischen JavaScript und PHP.
+Der Kalender im Formular zeigt die Saison, keine Tagespreise (Marc, 14.12.2026): Nebensaison ohne Markierung, „Hochsaison“ (April–Oktober Mo–Do) nur als Kontur, „Hochsaison & Wochenende“ (Fr–So) und „Silvester“ in der mittleren Orangestufe gefüllt (Fläche 0,2, Ring 0,5; der Kalender ist einfarbig, Runde 4). Nicht wählbare Tage (heute: vergangene und zu kurzfristige; Buchungsdaten gibt es noch nicht) stehen ohne Kreis und blass. Eine Kontur bedeutet im Kalender nur „Hochsaison“: heute ist eine fette, unterstrichene Ziffer, der Tastaturfokus ein heller Ring mit Abstand, der nach dem Öffnen mit Maus oder Finger erst ab der ersten Taste erscheint. Der Kalender bleibt nach der Datumswahl offen, damit man Termine ausprobieren kann; er schließt nur bei einem Klick oder Tipp außerhalb, mit Escape oder über den Kalender-Knopf, nicht beim Scrollen (deshalb `click` statt `pointerdown`). Beim Wechsel des Termins steigt die Änderung des Saisonaufpreises über dem gewählten Tag auf (Kassen-Moment, derselbe `floatDelta` wie bei Extras und Stufen: erste Wahl am Wochenende +800 €, Wochenende → Mo–Do −400 €, in der Nebensaison nichts); einen Wechsel des Frühbucherstatus zeigt das Rabattabzeichen am Betrag. Orange Hinweiszeilen lesen sich wie ein Fehler (Marc, Runde 4); seit Runde 6 gilt das auch für den Hinweis am Drohnenfeld (`.note`), Orange bleibt echten Validierungsfehlern vorbehalten (siehe unten). Die Mails führen Saison und Frühbucher als eigene Zeilen. Die Preisquelle ist `src/content/price-model.json`. Nach einer Änderung erzeugt `node scripts/contact-php-data.mjs` die Daten für das Formular-Backend. Die Tests vergleichen Saisongrenzen, die 150er-Grenze und Centbeträge zwischen JavaScript und PHP.
 
 Runde 5 (Marc, 15.12.2026, Screenshots iPhone und Desktop):
 
 - **Saison-Aufpreis im Kalender.** Marc hielt „Hochsaison“ und „Hochsaison & Wochenende“ für gleich teuer. Für den gewählten Termin steht jetzt der Aufpreis im Kalender: „Saison-Aufpreis“ und der Betrag als dieselbe Pill wie der aufsteigende Kassen-Betrag, in der Nebensaison „+0 €“. Er steht immer in einer eigenen Zeile rechtsbündig unter dem Raster (erste Fassung in den freien Zellen der letzten Wochenzeile; Marc 15.12.2026: zu eng). Der Betrag erscheint nur im Monat des Termins, in einem anderen Monat läse er sich als dessen Preis. Beträge aus `dates.weekday`/`dates.peak`.
 - **Legende immer da, zweizeilig.** Zeile 1 die Saison des Monats: „Nebensaison“ (ohne Zeichen, kein Aufpreis) oder die vorkommenden Hochsaison-Stufen, im Dezember Nebensaison und Silvester. Zeile 2 der Frühbucher-Punkt, nur in Monaten mit Frühbucher-Tagen: „−10 % Frühbucher-Rabatt“, unter `discounts.early.minDrones` Drohnen „−10 % Frühbucher-Rabatt ab 150 Drohnen“. **Entscheidung:** Die Punkte stehen jetzt auch unter 150 Drohnen (vorher erst ab 150, mit einer Textzeile ohne Punkt in der Legende). Warum: Die Legende erklärt nur, was zu sehen ist; so sieht man vor der Wahl, welche Termine den Rabatt bringen können, und die Grenze steht direkt am Punkt (Marc: „hättest du mir früher sagen können“). Die Drohnenzahl kommt im Formular ohnehin erst nach dem Datum, ohne Eingabe gilt der Richtwert 200.
-- **Zeile unter dem Datumsfeld nur positiv und situativ.** Der Dauersatz „Bucht ihr mindestens sechs Monate im Voraus …“ ist weg (er stand sofort da und störte). Erfüllt der gewählte Termin die Frist: ab 150 Drohnen „−10 % Frühbucher-Rabatt für diesen Termin“ (Textfarbe), darunter „Ab 150 Drohnen gilt für diesen Termin 10 % Frühbucher-Rabatt.“ (grau). Sonst nichts, auch nicht der Saisonaufpreis (der steht im Kalender und im Betrag). Lucide-Icon `info`, nie Orange. Ohne JavaScript gibt es keinen Kalender; dort steht die Bedingung weiter als Satz (`noscript`). Texte in `ui.json` (`contactform.dateDiscount`, `earlyMin`, `earlyLegend`, `earlyLegendMin`, `seasonFeeLabel`, `season.off`), Prozent und Grenze aus dem Preismodell. Das kurze Abzeichen am Betrag bleibt „−10 % Frühbucher“ (`priceBadge`).
+- **Zeile unter dem Datumsfeld nur positiv und situativ.** Der Dauersatz „Bucht ihr mindestens sechs Monate im Voraus …“ ist weg (er stand sofort da und störte). Erfüllt der gewählte Termin die Frist: ab 150 Drohnen „−10 % Frühbucher-Rabatt für diesen Termin“ (Textfarbe), darunter „Ab 150 Drohnen gilt für diesen Termin 10 % Frühbucher-Rabatt.“ (grau). Sonst nichts, auch nicht der Saisonaufpreis (der steht im Kalender und im Betrag). Lucide-Icon `info`, nie Orange. Ohne JavaScript gibt es keinen Kalender; dort steht die Bedingung weiter als Satz (`noscript`). Texte in `ui.json` (`contactform.dateDiscount`, `earlyMin`, `earlyLegend`, `earlyLegendMin`, `seasonFeeLabel`, `season.off`), Prozent und Grenze aus dem Preismodell. Das kurze Abzeichen am Betrag hieß „−10 % Frühbucher“ (`priceBadge`); seit Runde 6 „−10 % Frühbucher-Rabatt“.
 - **Höhe, Wischen, iOS, Lage:** siehe `docs/DESIGN.md`, Abschnitt Datum. Kurz: die Höhe folgt den Wochen und gleitet, waagrecht wischen wechselt den Monat, ein zweiter Tipp öffnet auf iOS nicht mehr den System-Datumsdialog, der Kalender sitzt auf dem Desktop mittig zum Feld.
 - Prüfen: `node --test --test-concurrency=1 src/scripts/calendar-model.test.mjs src/scripts/contact-show.test.mjs`; Playwright `tests/formular-runde-6.spec.ts -g Kalender`, `tests/double-tap-zoom.spec.ts -g Kalender`, `tests/inquiry.spec.ts -g Reihenfolge`.
 
@@ -74,7 +74,7 @@ Die Gruppierung und Preise lassen sich mit `node --test --test-concurrency=1 src
 - **Server:** Pages Function und PHP prüfen dieselbe Spanne (`dronesValid`, PHP liest `price.indoor` aus `contact-data.json`).
   Außerhalb antworten beide mit „Drohnenanzahl ungültig.“ Ohne Zahl gilt 20 als Richtwert, und der Ab-Preis der Mails beginnt
   bei Indoor beim Indoor-Einstieg (vorher „ab 7.900 €“ für eine Indoor-Show).
-- **Preis: offen.** Das Preismodell kennt für Indoor keinen Preis je Drohne und keine Staffel, nur den Einstieg „ab ca.
+- **Preis: seit Runde 6 entschieden (siehe unten).** Bis dahin galt: Das Preismodell kennt für Indoor keinen Preis je Drohne und keine Staffel, nur den Einstieg „ab ca.
   15.000 € netto für 20 Drohnen“ (`indoor.price`, `qualifier: from-approx`). Deshalb bleibt die Schätzung für 20 bis 50
   Drohnen „ab 15.000 €“. Marcs Wunsch „wenn man mehr Drohnen hinzufügt, soll sich der Preis entsprechend ändern“ braucht eine
   Zahl von FlyingStars (z. B. Aufpreis je weitere Drohne oder je 10 Drohnen); sie gehört dann als Feld in
@@ -129,3 +129,76 @@ Die Extras sind ein natives `<details data-disclosure>` mit derselben Mechanik w
 JavaScript stehen sie zugeklappt im HTML, der Knopf klappt sie nativ auf, und das Formular schickt die Auswahl mit. Der Test
 „ohne JavaScript“ in `tests/formular-runde-6.spec.ts` prüft deshalb nicht mehr „sofort sichtbar“, sondern: Felder vorhanden,
 per Aufklappen erreichbar, Formular absendbar (`extras=film` im POST).
+
+## Runde 6 (Marc, 15.12.2026): Indoor-Preis, Frühbucher bei Indoor, Anlass → Extra, Hinweisfarben
+
+### Indoor-Preis
+
+- **Entscheidung:** Bei Indoor ersetzt die Indoor-Basis (15.000 €) die Outdoor-Basis (7.900 €). Sie gilt für die kleinste
+  Indoor-Zahl (20 Drohnen); jede weitere Drohne kostet `perDrone` (79 €) wie outdoor, der Paket-Aufpreis kommt obendrauf,
+  Saison-Aufpreise wie sonst. Beispiel: 30 Drohnen Gemeinsam = 15.000 + 10 × 79 + 2.900 = 18.690 €. Indoor ist damit keine
+  Zusatzposition mehr (vorher: Untergrenze „mindestens 15.000 €“ über einer Outdoor-Rechnung für 100 Drohnen).
+- **Eine Quelle:** Betrag und Bezugsgröße stehen schon in `show-extras.json` (`indoor.price.amount`, `indoor.drones.min`);
+  dort lesen auch FAQ, Indoor-Seite, Preisseite und Editor. `price-model.mjs` leitet daraus `INDOOR_BASE` ab, statt eine
+  zweite Kopie in `price-model.json` zu führen: Inhalte gehen ohne CI online (Rule 23), zwei Kopien hätten unbemerkt
+  auseinanderlaufen können. Die neue Regel selbst (Frühbucher) steht als Datum im Preismodell.
+- **Rechnung:** `listPrice(n, tier, {indoor})` und `showQuote(n, tier, date, today, {indoor})` in `price-model.mjs`;
+  `inquiryEstimate` übergibt `indoor` aus den Extras. Pages Function (`functions/api/contact.ts`) und PHP (`show_quote(…,
+  $indoor)` in `public/api/_lib/data.php`, Daten `price.indoor.{price,drones}` in `contact-data.json`) rechnen gleich; der
+  Ab-Preis der Mails ist derselbe Betrag.
+- **Qualifier:** `indoor.price.qualifier` ist jetzt `from` („ab 15.000 € netto für 20 Drohnen“) statt `from-approx` („ab
+  ca.“): die Basis ist ein fester Betrag wie 7.900 € für 100. Der Hinweis am Chip „Ab 15.000 €, maximal 50 Drohnen“ bleibt
+  richtig (15.000 € ist der kleinste Indoor-Preis).
+
+### Frühbucher bei Indoor immer
+
+- **Entscheidung:** 10 % Frühbucher-Rabatt (≥ 6 Monate Vorlauf) gilt bei Indoor unabhängig von der Drohnenzahl (Anreiz für
+  mehr Indoor-Shows); outdoor weiter ab 150. Datum: `discounts.early.indoorAlways: true` (Schema `src/schemas/price-model.mjs`).
+- **Überall gleich:** `earlyEligible(n, {indoor})`; Formular-Schätzung, Zeile unter dem Datum (bei Indoor nie der
+  Upsell-Satz, `dateHintKind` sieht den angewandten Rabatt), Kalender-Legende und Tages-Label (ohne „ab 150 Drohnen“: contact.ts
+  liefert dem Kalender `earlyBasis(n, {indoor})`, date-calendar.ts bleibt unverändert), Pages Function, PHP und Mails.
+- **Texte:** Wo die 150er-Grenze steht, steht jetzt die Indoor-Ausnahme: FAQ `fruehbucher`, `preise-fruehbucher`,
+  `vorlauf`, Hochzeitsseite (Bonus), Preisseite (`preise.factDiscount`, `preise.formula.discount.text`, `preise.promise3`,
+  `preise.metaDescription`), `contactform.earlyHint` (ohne JavaScript), jeweils DE/EN/NL; Übersetzungsnachweise neu
+  gestempelt (`tools/stamp-fingerprints-yaml.mjs --reviewed`). Ein Test sucht jede Zeile mit `earlyMinDrones` in diesen
+  Dateien und verlangt die Indoor-Ausnahme.
+
+### Anlass → Extra (nur in eine Richtung)
+
+- **Entscheidung:** Anlass „Indoor“ wählt das Extra Indoor mit allen Folgen (20–50 Drohnen, Startwert 20, Indoor-Preis).
+  Ein Extra ändert nie den Anlass. Wechselt der Anlass weg von Indoor, geht das Extra nur, wenn der Anlass es gesetzt hat;
+  selbst gewählt bleibt es.
+- **Gesperrt, solange der Anlass Indoor gilt:** Der Chip bleibt weiß gewählt (er kostet, er ist kein Paket-Inhalt), trägt
+  `aria-disabled="true"` und für Bildschirmleser „(gehört zum Anlass Indoor)“; ein Tipp darauf zeigt den Hinweis „Gehört zum Anlass
+  Indoor“ (einzeilig wie alle Extra-Hinweise). Warum: ein Indoor-Anlass mit Outdoor-Preis und 100+ Drohnen wäre eine
+  widersprüchliche Anfrage; wer Outdoor will, wählt einen anderen Anlass, dann ist das Extra wieder frei.
+- **Laden und Seitenwechsel:** Welche Extras der Anlass gesetzt hat, merkt der gemeinsame Zustand (`autoExtras` in
+  `show-state.mjs`, Teilmenge von `extras`, fehlt wenn leer). Auf der Indoor-Seite (Anlass vorgewählt) wird das Extra beim
+  Laden gesetzt; nach Neuladen weiß das Formular weiter, dass es vom Anlass kommt. Ohne gewählten Anlass (z. B. /kontakt/)
+  ändert sich nichts. `?extras=indoor` aus der Preisseite ist eine ausdrückliche Wahl und zählt nicht als automatisch.
+  Entfernt der Konfigurator Indoor, während der Anlass Indoor gilt, setzt das Formular es wieder.
+- **Regel im Code:** `OCCASION_EXTRAS` und `occasionExtras` in `src/content/inquiry.mjs`, verdrahtet in `contact.ts`
+  (`applyOccasion`).
+
+### Abzeichen am Preis
+
+`priceBadge` „−10 % Frühbucher-Rabatt“ (EN „−10% Early booking discount“, NL unverändert „Vroegboekkorting“). Bei 390 px
+bricht das Abzeichen nicht um (`white-space: nowrap`), Sichtprüfung siehe Bericht der Runde.
+
+### Hinweisfarben
+
+Der Hinweis am Drohnenfeld (`#f-drohnen-note`: Mindestzahl angehoben, Großshow, Indoor-Spanne) stand in Orange
+(`--accent`) und ist jetzt ruhig wie die Zeile unter dem Datum (`.hint.hint-info` mit Lucide-Icon `info`). Orange bleibt
+für Validierungsfehler (`.err`, `[aria-invalid]`, `--bad`). Bewusst orange bleiben, weil sie keine Hinweise sind: der Preis
+(`.drones-price b`), das Rabattabzeichen, der aufsteigende Kassen-Betrag, der Stern „*“ für Extras nach Aufwand, der
+Feedback-Zähler, die Saison-Tönung im Kalender. Der Rahmen des Extra-Hinweises (`.extra-tip`) ist orange getönt, der Text
+nicht; unverändert (offen für Marc).
+
+### Prüfen
+
+- Unit: `node --test --test-concurrency=1 src/scripts/formular-r6-preis.test.mjs src/scripts/formular-r5.test.mjs
+  src/scripts/calendar-model.test.mjs src/scripts/contact-show.test.mjs scripts/price-model.test.mjs scripts/contact-php.test.mjs`
+  (Indoor × 20/30/50 × alle Pakete, Saison und Frühbucher, Kalender-Legende, Anlass → Extra mit Rückweg, gemeinsamer Zustand,
+  Texte DE/EN/NL, PHP `show_quote` mit `$indoor` gleich `showQuote`).
+- Browser: `tests/formular-r6-preis.spec.ts` (Anlass Indoor koppelt und löst, Neuladen, Seite verschiebt sich nicht,
+  Abzeichen bei 390 px einzeilig), dazu `tests/formular-runde-6.spec.ts -g "Keine Auswahl"` und `tests/double-tap-zoom.spec.ts`.

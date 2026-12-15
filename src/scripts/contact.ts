@@ -1,13 +1,13 @@
 import { revealPanel } from './ui-motion';
 import { logoInquiryReady, getLogoInquiry } from './logo-inquiry.mjs';
 import { logoInquiryForm } from './logo-inquiry-form';
-import {parseInquiry,inquiryEstimate,includedExtra,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS,INDOOR_DRONES,fitDrones,indoorSwitch,tierIncludes,extraState} from '../content/inquiry.mjs';
+import {parseInquiry,inquiryEstimate,includedExtra,FEEDBACK_MAX,VARIABLE_EXTRAS,EXTRA_AMOUNTS,INDOOR_DRONES,fitDrones,indoorSwitch,tierIncludes,extraState,occasionExtras} from '../content/inquiry.mjs';
 import {contact as CONTACT} from '../content/contact.mjs';
 import { t } from '../i18n/ui.mjs';
 import { INQUIRY_REF_KEY, INQUIRY_THREAD_KEY, INQUIRY_FOLLOWUP_KEY } from '../content/inquiry-source.mjs';
 import { localizedHref, localeFromPath, formatNumber, localeFormat } from '../i18n/routing.mjs';
 import { sendForm, SendError, setFieldError, clearErrorsOnInput } from './form-contract';
-import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, PRICE_MODEL, bookingDay, dateTerms, dronesForPackage } from '../content/price-model.mjs';
+import { DRONES_MIN, DRONES_MAX, DRONES_START, DRONES_STEP, PRICE_MODEL, bookingDay, dateTerms, dronesForPackage, earlyBasis } from '../content/price-model.mjs';
 import { loadShowState, updateShowState, clearShowState, type ShowState } from './show-state.mjs';
 import { discountBadge, dateHint } from './discount-label';
 import { startingPrice, money } from '../lib/price.mjs';
@@ -54,7 +54,8 @@ if (form) {
     date.required = !dateOpen.checked; date.disabled = dateOpen.checked; calendar?.sync();
     if (dateOpen.checked) { date.value = ''; date.removeAttribute('aria-invalid'); const e = form.querySelector<HTMLElement>('[data-err-for="datum"]'); if (e) e.textContent = ''; }
   };
-  const calendar = date ? dateCalendar(date, locale, () => Math.max(DRONES_MIN, typedDrones() ?? DRONES_START)) : undefined;
+  // Frühbucher-Grenze im Kalender: bei Indoor gilt der Rabatt unabhängig von der Drohnenzahl (earlyBasis, Runde 6)
+  const calendar = date ? dateCalendar(date, locale, () => earlyBasis(showDrones(), { indoor: indoorOn() })) : undefined;
   if (date) date.min = isoDay(bookingDay());
   dateOpen?.addEventListener('change', syncDate); syncDate();
   const validate = (container: Element) => {
@@ -123,6 +124,12 @@ if (form) {
   // Runde 5 (Marc, 15.12.2026): Was das Paket enthält, ist im Formular angehakt (Paketfarbe, gesperrt); was jemand selbst
   // gewählt hat, steht in `own`. Preis, gemeinsamer Zustand und Versand gehen allein von `own` aus.
   const own = new Set<string>();
+  // Runde 6 (Marc, 15.12.2026): Extras, die der Anlass gesetzt hat (Anlass Indoor → Extra Indoor), und solche, die der Anlass
+  // gerade sperrt (occasionExtras in inquiry.mjs); beide sind Teil von `own` und kosten wie selbst gewählte
+  let autoExtras: string[] = [], lockedExtras: string[] = [];
+  const occasionInputs = [...form.querySelectorAll<HTMLInputElement>('[name=anlass]')];
+  const occasionNow = () => occasionInputs.find((input) => input.checked)?.value ?? null;
+  const occasionName = () => occasionInputs.find((input) => input.checked)?.nextElementSibling?.textContent?.trim() ?? '';
   let beforeIndoor: string | undefined; // Feldinhalt vor der Wahl von Indoor (indoorSwitch)
   const ownList = () => extraInputs.filter((input) => input.value !== 'feedback' && own.has(input.value)).map((input) => input.value);
   const tierCost = (tier: string, rounds: number) => {
@@ -139,7 +146,12 @@ if (form) {
   const indoorOn = () => own.has('indoor');
   /** Richtwert bei leerem Feld: Indoor mit seiner kleinsten Zahl, sonst der Startwert (Platzhalter). */
   const startDrones = () => indoorOn() ? INDOOR_DRONES.min : DRONES_START;
-  const note = (text: string) => { dronesNote.textContent = text; };
+  /** Drohnenzahl für Preis und Frühbucher: die Eingabe oder der Richtwert; outdoor mindestens DRONES_MIN, Indoor rechnet ab
+   * seiner eigenen Basis (Runde 6, price-model.mjs listPrice mit {indoor}). */
+  const showDrones = () => { const n = typedDrones() ?? startDrones(); return indoorOn() ? n : Math.max(DRONES_MIN, n); };
+  // Runde 6 (Marc, 15.12.2026): ein Hinweis, kein Fehler: ruhige Hinweisfarbe mit Info-Icon wie die Zeile unter dem Datum
+  const noteText = dronesNote.querySelector<HTMLElement>('[data-note-text]') ?? dronesNote;
+  const note = (text: string) => { noteText.textContent = text; };
   const shownNumber = (n: number) => formatNumber(n, localeFormat(locale)); // 1.000 statt 1000
   /** Hinweis bei einer Großshow (über DRONES_MAX), sonst leer; eine Korrektur unter 100 überschreibt ihn in commit(). */
   const largeNote = () => { const n = typedDrones(); note(n !== undefined && n > DRONES_MAX && !indoorOn() ? t('contactform.dronesLargeShow', { n: shownNumber(n) }) : ''); };
@@ -195,7 +207,7 @@ if (form) {
   let feedbackCount = 0;
   const quoteFor = (day: string | null) => {
     const picked = ownList();
-    return inquiryEstimate(Math.max(DRONES_MIN, typedDrones() ?? startDrones()), picked, { tier: selectedTier(), date: day, feedbackCount });
+    return inquiryEstimate(showDrones(), picked, { tier: selectedTier(), date: day, feedbackCount });
   };
   const syncPrice = () => {
     const { amount, discount, variable, dated } = quoteFor(date && !date.disabled ? date.value : null);
@@ -465,9 +477,14 @@ if (form) {
       input.checked = state !== 'off';
       label.classList.toggle('is-included', state === 'included');
       label.querySelector('[data-included-sr]')?.remove();
-      if (state === 'included') {
+      // Runde 6: vom Anlass gesperrt (Anlass Indoor → Extra Indoor): gewählt wie ein eigenes (weiß, kostet), aber nicht
+      // abwählbar, solange der Anlass gilt; Bildschirmleser hören „(gehört zum Anlass Indoor)“
+      const locked = state === 'own' && lockedExtras.includes(input.value);
+      label.classList.toggle('is-locked', locked);
+      if (state === 'included' || locked) {
         input.setAttribute('aria-disabled', 'true');
-        const sr = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: ` (${t('contactform.includedIn', { tier: tierName(tier) })})` });
+        const why = locked ? t('contactform.lockedByOccasion', { occasion: occasionName() }) : t('contactform.includedIn', { tier: tierName(tier) });
+        const sr = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: ` (${why})` });
         sr.dataset.includedSr = '';
         label.querySelector(':scope > span')?.append(sr);
       } else input.removeAttribute('aria-disabled');
@@ -503,22 +520,32 @@ if (form) {
   };
   /** Extras und Feedbackschleifen aus dem Zustand (ohne eigene Meldung). */
   const takeExtras = (state: ShowState) => {
+    autoExtras = state.autoExtras ?? [];
     setOwn(state.extras);
     if (state.feedbackCount !== feedbackCount) setFeedback(state.feedbackCount, false);
   };
   const extras = [...new Set([...initial.extras, ...prefill.extras])];
   takeExtras({ ...initial, extras: extras.filter((id) => id !== 'feedback'), feedbackCount: Math.max(initial.feedbackCount, prefill.extras.includes('feedback') ? 1 : 0) });
+  autoExtras = autoExtras.filter((id) => !prefill.extras.includes(id)); // ?extras= ist ausdrückliche Wahl (Preisseite)
   if (own.size || feedbackCount) setExtrasOpen(true);
   else renderExtrasButton();
   const shareExtras = () => {
-    const picked = ownList();
-    if (picked.join() !== loadShowState().extras.join()) updateShowState({ extras: picked }, 'form');
+    const picked = ownList(), state = loadShowState();
+    if (picked.join() !== state.extras.join() || autoExtras.join() !== (state.autoExtras ?? []).join()) updateShowState({ extras: picked, autoExtras }, 'form');
   };
+  /** Anlass → Extra (Runde 6): Extras nach dem gewählten Anlass setzen oder lösen, sperren, teilen (occasionExtras). */
+  function applyOccasion() {
+    const next = occasionExtras(occasionNow(), ownList(), autoExtras);
+    autoExtras = next.auto; lockedExtras = next.locked;
+    if (next.extras.length === own.size && next.extras.every((id) => own.has(id))) renderExtras(); else setOwn(next.extras);
+    shareExtras(); renderExtrasButton();
+  }
   extraInputs.forEach((input) => input.addEventListener('change', () => {
     const amount = input.value === 'feedback' ? 0 : extraCost(input.value, selectedTier());
     if (input.value !== 'feedback') {
       const was = indoorOn();
       if (input.checked) own.add(input.value); else own.delete(input.value);
+      autoExtras = autoExtras.filter((id) => id !== input.value); // selbst angefasst: nicht mehr vom Anlass gesetzt
       syncIndoor(was);
     }
     floatDelta(input.closest('label'), input.checked ? amount : -amount);
@@ -533,6 +560,7 @@ if (form) {
     if (state.drones !== null) takeDrones(state.drones);
     applyTier(state.tier);
     takeExtras(state);
+    applyOccasion(); // ein Extra des Anlasses bleibt, solange der Anlass gilt (Runde 6)
     takeDate(state);
     syncDiscount(); syncPrice(); recheckStep1(form);
   });
@@ -554,7 +582,10 @@ if (form) {
       tipFor = undefined;
     };
     const showTip = (input: HTMLInputElement, ms = 3800) => {
-      const text = input.dataset.tip, chip = input.closest('label');
+      // vom Anlass gesperrt (Runde 6): der Hinweis sagt zuerst, warum sich der Chip nicht abwählen lässt
+      const why = lockedExtras.includes(input.value) ? t('contactform.lockedByOccasion', { occasion: occasionName() }) : '';
+      // nur der Grund: der Hinweis bleibt einzeilig (Runde 4), Preis und Grenze stehen beim ersten Tipp ohne Sperre
+      const text = why ? `${why[0].toUpperCase()}${why.slice(1)}` : input.dataset.tip, chip = input.closest('label');
       if (!text || !chip || !input.checked || !extrasOpen()) return;
       if (tipFor && tipFor !== input) tipFor.removeAttribute('aria-describedby');
       tipFor = input;
@@ -577,6 +608,9 @@ if (form) {
     for (const input of extraInputs.filter((i) => i.dataset.tip)) {
       const chip = input.closest('label')!;
       input.addEventListener('change', () => { if (input.checked) showTip(input); else if (tipFor === input) hideTip(); });
+      // gesperrt: kein change; der Haken springt erst nach dem Klick zurück, darum danach (am Chip, nicht am Feld: WebKit
+      // meldet den weitergereichten Klick auf ein gesperrtes Feld nicht verlässlich)
+      chip.addEventListener('click', () => { if (lockedExtras.includes(input.value)) setTimeout(() => showTip(input), 0); });
       input.addEventListener('focus', () => { if (input.checked && document.documentElement.dataset.input !== 'pointer') showTip(input); });
       input.addEventListener('blur', () => { if (tipFor === input) hideTip(); });
       // Hover nur auf Geräten mit Maus; Wegziehen schließt nur einen Hinweis, den das Hovern geöffnet hat (ein Fingertipp
@@ -597,6 +631,14 @@ if (form) {
   // Vorauswahl der Anlass-Seite; ändern kann man ihn danach frei.
   const occasionInput = occasion ? [...form.querySelectorAll<HTMLInputElement>('[name=anlass]')].find((input) => input.value === occasion) : undefined;
   if (occasionInput) occasionInput.checked = true;
+  // Anlass → Extra (Runde 6, Marc 15.12.2026): der Anlass „Indoor“ wählt das Extra Indoor mit allen Folgen (20–50 Drohnen,
+  // Startwert 20, Indoor-Preis), umgekehrt nicht. Solange der Anlass gilt, ist das Extra gesperrt (wie ein Paket-Extra, aber
+  // weiß und mit Preis): ein Indoor-Anlass mit Outdoor-Preis und 100+ Drohnen wäre eine widersprüchliche Anfrage. Wechselt
+  // der Anlass, geht das Extra nur, wenn der Anlass es gesetzt hat (autoExtras, im gemeinsamen Zustand gemerkt, damit Neuladen
+  // und Seitenwechsel es wissen). Regel: occasionExtras in inquiry.mjs.
+  applyOccasion();
+  syncPrice();
+  occasionInputs.forEach((input) => input.addEventListener('change', () => { applyOccasion(); syncPrice(); }));
   hint.seed(); // Vorbelegung ist der Ausgangswert, zählt nicht als Änderung
   // Freitext gehört nicht dauerhaft in die URL. Der erste HTTP-Aufruf ist zu diesem
   // Zeitpunkt bereits beim Hoster angekommen; das ersetzt keine Log-Minimierung.
@@ -656,7 +698,7 @@ if (form) {
         if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
         logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note('');
         // Auswahl ist verschickt: der gemeinsame Zustand (Paketwahl, Konfigurator, gespeicherte Angaben) beginnt leer
-        clearShowState('form'); beforeIndoor = undefined; setOwn([]); applyTier(null); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
+        clearShowState('form'); beforeIndoor = undefined; autoExtras = []; lockedExtras = []; setOwn([]); applyTier(null); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
         // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte
         // Conversion-Meldung noch auf dieser Seite laufen. Runde 5 (Marc, 03.12.2026: Danke-Zeichen und volles Formular
         // zugleich ist uneindeutig): bis dahin steht nur die Bestätigung mit „Gleich geht es weiter“ und einem Link.

@@ -114,7 +114,7 @@
   /* Im Paket enthaltene Extras (Runde 5, Marc 15.12.2026: statt „… inklusive“): angehakt, gesperrt, in der Farbe des
      gewählten Pakets (--tier-c, contact.ts aus price-model.json) wie der gewählte Paket-Chip darüber; selbst gewählte bleiben
      weiß. Der Feedback-Chip nennt die Schleifen des Pakets, eigene Zusatzrunden stehen als weißes „+1“ darin. */
-  span ~ :global(:where(.inquiry) .ask .chips label.is-included) { cursor: default; }
+  span ~ :global(:where(.inquiry) .ask .chips label:is(.is-included, .is-locked)) { cursor: default; } /* .is-locked: vom Anlass gesetzt (Runde 6) */
   span ~ :global(:where(.inquiry) .ask .chips label.is-included > input + span) { color: var(--ground); background: var(--tier-c); border-color: var(--tier-c); }
   span ~ :global(:where(.inquiry) .ask .fb-chip label.is-included .fb-n) { margin-left: var(--space-0-5); padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--text); color: var(--ground); line-height: 1.5; }
   span ~ :global(:where(.inquiry) .ask .fb-chip:has(label.is-included) .fb-x) { color: var(--ground); }
@@ -187,10 +187,10 @@
   span ~ :global(:where(.inquiry) .ask .show-extras.is-settled[open] > .extras-panel) { overflow-y: visible; }
   span ~ :global(:where(.inquiry) .ask .extras-content) { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: var(--space-4-5); min-width: 0; }
   span ~ :global(:where(.inquiry) .ask input::placeholder) { color: var(--faint); opacity: 1; }
-  span ~ :global(:where(.inquiry) .ask .note:empty) { display: none; }
-  /* Runde 7 (Marc, 03.12.2026): der Hinweis am Feld meldet eine Korrektur (z. B. 100 Drohnen bei 3D+ → 300), darum in der
-     Akzentfarbe: das war so nicht möglich */
-  span ~ :global(:where(.inquiry) .ask .note) { color: var(--accent); }
+  /* Hinweis am Drohnenfeld (Mindestzahl angehoben, Großshow, Indoor-Spanne). Runde 6 (Marc, 15.12.2026): Hinweise ruhig wie
+     die Zeile unter dem Datum (Hinweisfarbe, Lucide-Info-Icon, .hint-info); Orange nur für echte Fehler (.err,
+     aria-invalid). Bis Runde 7 (03.12.2026) stand die Korrektur in der Akzentfarbe. Leer: ausgeblendet */
+  span ~ :global(:where(.inquiry) .ask .note:is(:empty, :has(> [data-note-text]:empty))) { display: none; }
   /* Zeile unter dem Datum: leer, wenn für den Termin nichts zutrifft (Nebensaison ohne Frühbucherfrist) */
   /* Zeile unter dem Datum (Marc, 14.12.2026: in Orange „sieht aus wie ein Fehler“): Hinweisfarbe mit Lucide-Info-Icon davor,
      nur der eingerechnete Rabatt dezent hervorgehoben (Textfarbe); leer, wenn für den Termin nichts zutrifft */

@@ -103,7 +103,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
             <p class="drones-price" id="f-drohnen-price" aria-live="polite"><b data-drones-price>{startingPrice(fromPrice(DRONES_START), locale)}</b><span class="drones-star" data-drones-star aria-hidden="true">*</span><span class="drones-deal" data-drones-deal hidden><span class="drones-badge" data-drones-badge></span></span></p>
           </div>
           <span class="hint" id="f-drohnen-hint" data-price-note>{t('showconfigurator.priceNote')}</span>
-          <span class="hint note" id="f-drohnen-note" aria-live="polite"></span>
+          <span class="hint hint-info note" id="f-drohnen-note" aria-live="polite"><Icon name="info" size={14} /><span data-note-text></span></span>
           <span class="err" data-err-for="drohnen" role="alert"></span>
         </div>
         <div class="field tier-field">

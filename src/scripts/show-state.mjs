@@ -19,7 +19,9 @@ export { FEEDBACK_MAX };
 /** @typedef {import('../content/price-model.mjs').TierId} TierId */
 /**
  * @typedef {{ drones: number | null, tier: TierId | null,
- *   date: string | null, extras: string[], feedbackCount: number, feedbackBasis?: TierId }} ShowState
+ *   date: string | null, extras: string[], feedbackCount: number, feedbackBasis?: TierId, autoExtras?: string[] }} ShowState
+ * `autoExtras`: Extras, die der Anlass im Formular gesetzt hat (Runde 6: Anlass Indoor → Extra Indoor), Teilmenge von
+ * `extras`; nur sie gehen wieder, wenn der Anlass wechselt (occasionExtras in inquiry.mjs). Fehlt, wenn leer.
  */
 
 /** @returns {ShowState} */
@@ -47,6 +49,8 @@ export function normalizeShowState(input = {}) {
   // Automatische Vorschläge aus der früheren Rabatttabelle sind keine Terminwahl.
   out.date = 'dateAuto' in input && input.dateAuto === true ? null : isoDate(input.date);
   out.extras = Array.isArray(input.extras) ? [...new Set(input.extras.filter((id) => typeof id === 'string' && id !== 'feedback' && EXTRA_IDS.includes(id)))] : [];
+  const auto = Array.isArray(input.autoExtras) ? out.extras.filter((id) => /** @type {unknown[]} */ (input.autoExtras).includes(id)) : [];
+  if (auto.length) out.autoExtras = auto;
   const count = Math.round(Number(input.feedbackCount));
   out.feedbackCount = Number.isFinite(count) ? Math.min(FEEDBACK_MAX, Math.max(0, count)) : 0;
   if (out.feedbackCount && TIER_IDS.includes(/** @type {TierId} */ (input.feedbackBasis))) {
