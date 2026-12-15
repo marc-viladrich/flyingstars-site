@@ -530,9 +530,9 @@
     "nl": "Voorbeeld van een droneshow: {v0}"
   },
   "configuratorteaser.theFlyingstarsLogoBecomingSharperWithMoreDronesAHeart": {
-    "de": "FlyingStars und Kundenlogos, Herz, Jubiläumstorte, Sportwagen und GT, Elbphilharmonie, Flaggen, Greifarm, die Verwandlung der Bokkenrijders-Maske in einen Totenkopf, der winkende Weihnachtsmann, eine pulsierende Skyline und der Phönix",
-    "en": "FlyingStars and client logos, a heart, anniversary cake, sports car and GT, the Elbphilharmonie, flags, a robotic arm, the Bokkenrijders mask turning into a skull, a waving Santa, a pulsing skyline and the phoenix",
-    "nl": "FlyingStars en klantlogo’s, een hart, jubileumtaart, sportwagen en GT, de Elbphilharmonie, vlaggen, een robotarm, het Bokkenrijders-masker dat in een schedel verandert, een zwaaiende kerstman, een pulserende skyline en de feniks"
+    "de": "FlyingStars und Kundenlogos, Herz, Jubiläumstorte, Sportwagen und GT, Elbphilharmonie, Flaggen, Greifarm, die Verwandlung der Bokkenrijders-Maske in einen Totenkopf, der winkende Weihnachtsmann, eine schwebende Lichtwelle und der Phönix",
+    "en": "FlyingStars and client logos, a heart, anniversary cake, sports car and GT, the Elbphilharmonie, flags, a robotic arm, the Bokkenrijders mask turning into a skull, a waving Santa, a floating wave of light and the phoenix",
+    "nl": "FlyingStars en klantlogo’s, een hart, jubileumtaart, sportwagen en GT, de Elbphilharmonie, vlaggen, een robotarm, het Bokkenrijders-masker dat in een schedel verandert, een zwaaiende kerstman, een zwevende lichtgolf en de feniks"
   },
   "configuratorteaser.thePreviewIsCurrentlyUnavailable": {
     "de": "Die Vorschau ist gerade nicht verfügbar.",
@@ -5389,15 +5389,25 @@
     "en": "Waterfront skyline",
     "nl": "Skyline & brug"
   },
+  "showConfigurator.weihnachtsmann.label": {
+    "de": "Weihnachtsmann",
+    "en": "Santa Claus",
+    "nl": "Kerstman"
+  },
+  "showConfigurator.lichtwelle.label": {
+    "de": "Lichtwelle",
+    "en": "Light wave",
+    "nl": "Lichtgolf"
+  },
   "showConfigurator.santa.wave": {
     "de": "Der Weihnachtsmann winkt mit einem Geschenk in der anderen Hand",
     "en": "Santa waves with a gift in his other hand",
     "nl": "De kerstman zwaait met een cadeautje in zijn andere hand"
   },
-  "showConfigurator.metropole.wave": {
-    "de": "Eine Lichtwelle läuft über die Dächer der Stadt",
-    "en": "A wave of light sweeps across the rooftops",
-    "nl": "Een lichtgolf trekt over de daken van de stad"
+  "showConfigurator.lichtwelle.caption": {
+    "de": "Ein goldener Lichtsaum wandert durch schwebende Wellen",
+    "en": "A golden crest travels through floating waves",
+    "nl": "Een gouden lichtlijn glijdt door zwevende golven"
   },
   "showConfigurator.midnightSparksSwirlOutAndWriteTheNewYear": {
     "de": "Mitternacht: Funken schwärmen aus und schreiben das neue Jahr",

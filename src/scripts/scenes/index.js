@@ -158,15 +158,6 @@ export async function prepareScene(version, n) {
       ? skull.maskSkullStory(await source.devilBeat(n, caption), (await buildHead()).beats[0], { linger: version.linger ?? 0 })
       : { beats: [await source.devilBeat(n, message('showScenes.theDevilFromOurBokkenrijdersShow'), 4)] };
   }
-  // Erst bei voller Punktzahl folgt dem Gespann der winkende Weihnachtsmann.
-  // Sein eigenes Budget bleibt auch bei größeren Shows auf 1.000 begrenzt.
-  if (build === "reindeerLeapStory" && n >= SANTA_COUNT) {
-    const [team, santa] = await Promise.all([
-      getBuilder(build),
-      prepareScene({ build: "santaWave", caption: message('showConfigurator.santa.wave') }, n),
-    ]);
-    return async () => ({ beats: [...team(n, caption).beats, ...(await santa()).beats] });
-  }
   const slice = version.whole && canBeWhole.has(build) ? null : slices[build];
   const name = aliases[build] ?? build;
   const [builder] = await Promise.all([

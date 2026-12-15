@@ -16,7 +16,7 @@ import { prepareFieldRenderer } from "./show-field-renderer.js";
 import { rankOf, TEMPO } from "./show-tempo.js";
 import { LIT_MAX } from "./scenes/catalog-3d/load.js";
 import { DRONES_STEP } from "../content/price-model.mjs";
-import { CITY_COUNT, SANTA_COUNT } from "./scenes/formation-budgets.js";
+import { WAVE_COUNT, SANTA_COUNT } from "./scenes/formation-budgets.js";
 import { buildSequence } from "./show-scenes.js";
 import { once } from "./scenes/load-once.js";
 
@@ -76,8 +76,8 @@ export const REELS = {
     { occasion: "festival", motif: "eufahne", drones: [300], beats: [-1], from: 3.8, duration: 6, cloud: false },
     ROBOT,
     { occasion: "kultur", motif: "teufel", highlight: "bokkenrijders", drones: [600], arts: ["story"] },
-    { occasion: "silvester", motif: "weihnachtsmann", build: "santaWave", drones: [SANTA_COUNT], arts: ["story"] },
-    { occasion: "festival", motif: "metropole", drones: [CITY_COUNT], beats: [-1], arts: ["story"] },
+    { occasion: "silvester", motif: "weihnachtsmann", drones: [SANTA_COUNT], arts: ["story"] },
+    { occasion: "festival", motif: "lichtwelle", drones: [WAVE_COUNT], arts: ["story"] },
     { occasion: "kultur", motif: "phoenix", drones: [800], beats: [-1], duration: 8.8 },
   ] },
   marke: { still: 3, label: message('configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb'), items: [

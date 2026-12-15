@@ -103,9 +103,9 @@ Endpose des Umbaus und hält seine Markenpose eine halbe Sekunde.
 Auf den Sportwagen mit 200 Drohnen folgt der GT auf der ersten Reglerstufe über dem Limit des kleinen Wagens
 (480, also 490 am Regler). Der Greifarm führt den Griff und das Einsetzen vollständig aus.
 Nach der Maske kommen der winkende Weihnachtsmann mit 1.000 Drohnen, die Lichtwelle mit 1.200 und
-der Phönix mit 800 Drohnen und zwei Flügelschlägen. In der langen Fassung folgt der Weihnachtsmann
-dem Rentier und die Welle der Hafenstadt, jeweils erst ab dem vollen Punktbudget. Die Grenze der
-ursprünglichen Skyline bleibt bei 580 leuchtenden Punkten.
+der Phönix mit 800 Drohnen und zwei Flügelschlägen. Im Konfigurator sind der Weihnachtsmann
+(ab 1.000, bei Silvester) und die Lichtwelle (ab 1.200, überall mit Hafenstadt) einzeln wählbar.
+Rentier und Hafenstadt spielen weiterhin mit höchstens 700 bzw. 580 leuchtenden Punkten.
 
 Die Prüfungen in `src/scripts/show-teaser-motion.test.mjs` und `scripts/teaser-range.test.mjs` vergleichen
 die Posen, die Anzahl leuchtender Punkte und die Übergänge. Die Startfolge und den Geometrie-Worker

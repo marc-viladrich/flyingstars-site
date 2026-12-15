@@ -9,10 +9,6 @@
 import { TAU, GOLD, WARM, ORANGE, RED, CYAN, BLUE, DIAMOND, VIOLET, mix, smooth, yaw, pitch, part, act, share } from '../../show-motion.js';
 import { curves, spot, assemble } from '../catalog-3d/kit.js';
 import { reserve } from '../catalog-beat.js';
-import { t as message } from '../../../i18n/ui.mjs';
-import { posedBeat } from '../contour.js';
-import { CITY_COUNT, FACADE_POINTS, FLOORS } from '../formation-budgets.js';
-
 const CAP = 580;
 const lerp = (a, b, u) => a + (b - a) * u;
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10));
@@ -326,64 +322,6 @@ function harborMetropolis3d(n, caption) {
 // ---------------------------------------------------------------------------------------------------------------------
 // 3D+ Story: Abenddämmerung → Skyline & Brücke erwachen → Expresszug quert → Himmelsstrahlen-Finale
 // ---------------------------------------------------------------------------------------------------------------------
-// Ein Lichtimpuls läuft die Stadt entlang und die Fassaden hinauf. Jeder
-// Punkt bleibt an seiner Etage. Der Fuß reagiert zuerst, die Dachkante
-// federt nach. Die unterschiedlichen Höhen zeichnen die Silhouette.
-function pulseCity() {
-  const life = 12, pts = [], rows = [];
-  const dusk = [59, 93, 231], ice = [64, 226, 255], rose = [240, 98, 211];
-  for (const [tower, count] of FLOORS.entries()) {
-    const center = (tower - (FLOORS.length - 1) / 2) * 0.238;
-    for (let floor = 0; floor < count; floor++) {
-      const row = { floor, center };
-      rows.push(row);
-      const h = floor / (count - 1);
-      const tint = mix(mix(dusk, ice, h), rose, 0.5 + 0.45 * Math.sin(center * 3.3 - h * 2));
-      for (let side = 0; side < FACADE_POINTS; side++) {
-        const d = side - 3;
-        const shade = d > 0 ? 0.64 : 1;
-        const c = floor === count - 1 ? ice : tint;
-        pts.push([center + (d + 0.5) * 0.033, floor * 0.043 - 0.63 - Math.abs(d) * 0.009,
-          0.08 * Math.cos(center * 5) - Math.abs(d) * 0.036, ...c.map(v => Math.round(v * shade))]);
-      }
-    }
-  }
-  // Einmal je Etage und Frame berechnen. Eine breite mechanische Welle
-  // läuft dem schmalen, warmweißen Leuchtkamm etwas hinterher.
-  let last;
-  function update(t) {
-    last = t;
-    const front = -1.65 + 3.95 * t / life;
-    for (const row of rows) {
-      const { floor, center } = row;
-      const delay = front - center - floor * 0.021;
-      const phase = 5.2 * delay;
-      const crest = Math.exp(-((delay / 0.19) ** 2));
-      const swell = Math.exp(-(((delay - 0.14) / 0.46) ** 2));
-      const flex = floor / 30;
-      row.dx = flex * (0.022 * Math.sin(phase - 0.6) + 0.028 * swell);
-      row.dy = 0.084 * Math.sin(phase) + 0.22 * swell + 0.03 * Math.cos(3 * center);
-      row.dz = 0.105 * Math.cos(phase) + 0.16 * swell * flex;
-      row.crest = crest;
-      row.trail = 0.88 * Math.exp(-(((delay - 0.29) / 0.37) ** 2));
-    }
-  }
-  const flare = [255, 247, 215], amber = [255, 144, 48];
-  return posedBeat({
-    pts, drones: CITY_COUNT, caption: message('showConfigurator.metropole.wave'), shimmer: false,
-    live(p, j, t, o) {
-      if (last !== t) update(t);
-      const row = rows[Math.floor(j / FACADE_POINTS)];
-      o[0] += row.dx; o[1] += row.dy; o[2] += row.dz;
-      o[3] = 0.84 + 0.34 * row.crest;
-      for (let k = 0; k < 3; k++) {
-        const c = lerp(p[3 + k], amber[k], row.trail);
-        o[4 + k] = lerp(c, flare[k], row.crest);
-      }
-    },
-  }, life);
-}
-
 const HOLD_STORY = 17;
 
 function harborMetropolisStory(n, caption) {
@@ -474,7 +412,7 @@ function harborMetropolisStory(n, caption) {
       fitPts,
       drones: k,
       shimmer: false,
-    }, ...(n === CITY_COUNT ? [pulseCity()] : [])],
+    }],
   };
 }
 

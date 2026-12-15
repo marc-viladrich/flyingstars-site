@@ -97,6 +97,29 @@ test('Gesperrte Motive nennen ihre Schwelle als Preisstufe: dort spielen sie, ei
   }
 });
 
+// Die beiden großen Formationen haben jeweils eine eigene Stufe.
+// Die Lichtwelle bleibt überall verfügbar, wo zuvor die Skyline stand.
+const singleUnlocks = [
+  ['silvester', 'weihnachtsmann', 1000, 'rentiersprung'],
+  ...['silvester', 'launch', 'jubilaeum', 'festival', 'kultur'].map(id => [id, 'lichtwelle', 1200, 'metropole']),
+];
+
+test('Weihnachtsmann und Lichtwelle sind ab 1.000 bzw. 1.200 einzeln anwählbar', () => {
+  for (const [occasion, id, n, previous] of singleUnlocks) {
+    const { motifs } = OCCASIONS.find(o => o.id === occasion);
+    const matches = motifs.filter(m => m.id === id);
+    assert.equal(matches.length, 1, occasion + '/' + id);
+    const [m] = matches;
+    assert.equal(motifs[motifs.indexOf(m) - 1].id, previous);
+    const pkg = 'ODYSSEY';
+    assert.equal(unlockAt(m, n - DRONE_STEP), n);
+    assert.equal(unlockAt(m, n), null);
+    assert.ok(!canPlay(m, pkg, n - DRONE_STEP) && canPlay(m, pkg, n));
+    const fresh = freshMotifs(motifs, { pkg, drones: n - DRONE_STEP }, { pkg, drones: n });
+    assert.deepEqual(fresh.map(m => m.id), [id]);
+  }
+});
+
 // Runde 10 (Marc 20.11.2026: „Im Idealfall sollte es mindestens 2 freigeschaltete Motive geben … auch bei 150 Drohnen
 // mindestens 2 zusätzliche Motive … bei den 2D-Shows“, „überrascht, wie viele neue Motive auf einmal möglich werden, wenn
 // man nur auf 110 oder 120 hochschraubt“): Freischaltungen nur auf den Stufen der Art (2D 100/150/200, 3D 200/250,
@@ -117,7 +140,8 @@ test('Freischaltungen nur auf den Stufen der Art, je Stufe mindestens zwei Motiv
       const fresh = freshMotifs(o.motifs, { pkg: tier, drones: stops[i - 1] }, { pkg: tier, drones: stops[i] });
       if (!fresh.length) continue;
       if (!STAGES[tier].includes(stops[i])) wrong.push(`${o.id} ${art} ${stops[i]}: keine Stufe (${fresh.map((m) => m.id).join(', ')})`);
-      else if (fresh.length < 2) wrong.push(`${o.id} ${art} ${stops[i]}: nur ${fresh[0].id}`);
+      else if (fresh.length < 2 && !(art === 'story' && singleUnlocks.some(([occasion, id, n]) =>
+        occasion === o.id && id === fresh[0].id && n === stops[i]))) wrong.push(`${o.id} ${art} ${stops[i]}: nur ${fresh[0].id}`);
     }
   }
   assert.deepEqual(wrong, AUFBAU);

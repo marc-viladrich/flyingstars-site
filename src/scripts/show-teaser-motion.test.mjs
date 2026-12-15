@@ -136,16 +136,53 @@ test('Weihnachtsmann winkt aus dem Handgelenk und behält beide Stiefel am Boden
   assert.equal(poseAt(large, 2).filter(p => p[3] > 0.05).length, 1000);
 });
 
-test('Die großen Zusatztakes erreichen im Konfigurator genau das Budget aus dem Teaser', async () => {
-  const { prepareScene } = await import('./scenes/index.js');
-  for (const [build, n] of [['reindeerLeapStory', 1000], ['harborMetropolisStory', 1200]]) {
-    const below = await (await prepareScene({ build }, n - 10))();
-    const at = await (await prepareScene({ build }, n))();
-    assert.equal(below.beats.length, 1);
-    assert.equal(at.beats.length, 2);
-    assert.equal(at.beats[0].drones, below.beats[0].drones);
-    const extra = at.beats[1];
-    assert.equal(extra.drones, n);
-    assert.equal(poseAt(extra, 1).filter(p => p[3] > 0.05).length, n);
+test('Eigene Motive in allen Sprachen, keine doppelte Szene bei Rentier und Skyline', async () => {
+  const { getConfiguratorContent, occasionOfMotif } = await import('../content/show-configurator.js');
+  const { buildSequence } = await import('./show-scenes.js');
+  for (const [id, previous, n] of [['weihnachtsmann', 'rentiersprung', 1000], ['lichtwelle', 'metropole', 1200]]) {
+    const item = REELS.start.items.find(r => r.motif === id);
+    assert.deepEqual(item?.drones, [n]);
+    for (const locale of ['de', 'en', 'nl']) {
+      const { OCCASIONS } = getConfiguratorContent(locale);
+      const occasion = OCCASIONS.find(o => o.id === item.occasion);
+      assert.ok(occasionOfMotif(OCCASIONS, id));
+      const m = occasion.motifs.find(m => m.id === id);
+      assert.ok(m.label && !m.label.includes('showConfigurator.'));
+      assert.ok(m.tiers.ODYSSEY.caption && !m.tiers.ODYSSEY.caption.includes('showConfigurator.'));
+      if (locale !== 'de') continue;
+      const base = occasion.motifs.find(m => m.id === previous);
+      const { beats } = await buildSequence([base, m], 'ODYSSEY', 1200, null, occasion.id);
+      assert.deepEqual(beats.map(b => b.segment), [0, 1]);
+      assert.equal(beats[0].drones, id === 'weihnachtsmann' ? 700 : 580);
+      const solo = await buildSequence([m], 'ODYSSEY', n, null, occasion.id);
+      assert.equal(solo.beats.length, 1);
+      for (const b of [beats[1], solo.beats[0]]) {
+        assert.equal(b.drones, n);
+        assert.equal(poseAt(b, 1).filter(p => p[3] > 0.05).length, n);
+      }
+    }
   }
+});
+
+test('Lichtwelle trägt den Impuls durch das Bild, während das Gewebe ruhig schwingt', async () => {
+  const { prepareScene } = await import('./scenes/index.js');
+  const { beats: [wave] } = await (await prepareScene({ build: 'lightWave' }, 1200))();
+  const start = poseAt(wave, 0);
+  const span = Math.max(...start.map(p => p[0])) - Math.min(...start.map(p => p[0]));
+  let previous = start;
+  const centers = [];
+  for (let frame = 1; frame <= 48; frame++) {
+    const current = poseAt(wave, wave.hold * frame / 48);
+    for (const [j, p] of current.entries()) {
+      const q = previous[j];
+      assert.ok(Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]) < 0.007*span);
+    }
+    if ([12, 24, 36].includes(frame)) {
+      const warm = current.filter(p => p[4] > 225 && p[5] > 185);
+      assert.ok(warm.length > 50 && warm.length < 240);
+      centers.push(warm.reduce((x, p) => x + p[0], 0) / warm.length);
+    }
+    previous = current;
+  }
+  assert.ok(centers[0] < -0.3*span && Math.abs(centers[1]) < 0.05*span && centers[2] > 0.3*span);
 });

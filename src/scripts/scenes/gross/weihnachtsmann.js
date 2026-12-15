@@ -1,138 +1,159 @@
-// Local coordinates are in costume units, y down. Allocate whole strands once,
-// then pose them with the same material coordinates throughout the wave.
+// Three-quarter portrait, y down in tailoring coordinates. Curves are allocated
+// by length once. Each strand keeps its identity while the joints move.
 import { allot, resample, spline, sstep } from '../../effects/rig2d.js';
 import { posedBeat } from '../contour.js';
 
-const red = [255, 31, 48], scarlet = [255, 84, 51], wine = [186, 23, 64];
-const snow = [255, 245, 223], ice = [131, 203, 255], gold = [255, 176, 46];
-const skin = [255, 147, 91], blue = [76, 115, 216], jade = [24, 231, 170];
+const velvet = [229, 20, 34], vermilion = [255, 58, 31], ruby = [160, 12, 38];
+const fur = [255, 247, 225], silver = [177, 201, 221], shadow = [93, 122, 161];
+const gold = [255, 184, 67], brass = [190, 110, 40], skin = [255, 165, 109];
+const cheek = [235, 98, 73], leather = [156, 145, 147], pine = [29, 194, 147];
 
 function costume(n) {
   const paths = [];
   let bone = 'head';
-  function line(color, xy, closed = false, fixed) {
+  function line(color, xy, count, straight = false) {
     const control = [];
-    for (let i = 0; i < xy.length; i += 2) control.push([xy[i], xy[i + 1]]);
-    const points = spline(control, 6, closed);
-    // Place the gift outside the hem and the thumb clear of the pom
-    // before distributing the LEDs by arc length.
-    for (const p of points) {
-      if (bone === 'carry') p[0] -= 27*sstep((p[1]-69)/49);
-      if (bone === 'gift') p[0] -= 27;
-      if (bone === 'wave' || bone === 'mitten') p[0] += 10*sstep((p[0]-36)/24);
-    }
+    for (let i = 0; i < xy.length; i += 2) control.push([xy[i],xy[i+1]]);
+    const points = straight ? control : spline(control, 6);
     let L = 0;
-    for (let i = closed ? 0 : 1; i < points.length; i++) {
-      const [x,y] = points[i-1] ?? points.at(-1);
-      L += Math.hypot(x - points[i][0], y - points[i][1]);
+    for (let i = 1; i < points.length; i++) {
+      L += Math.hypot(points[i][0]-points[i-1][0], points[i][1]-points[i-1][1]);
     }
-    paths.push({ color, points, L, closed, n: fixed, bone });
-  }
-  function oval(c, x, y, w, h, count) {
-    const xy = [];
-    for (let j = 0; j < 12; j++) {
-      const a = j * Math.PI / 6;
-      xy.push(x + w * Math.cos(a), y + h * Math.sin(a));
-    }
-    line(c, xy, true, count);
+    paths.push({ color, points, L, n: count, bone });
   }
 
-  // Folded cap, double fur band and a weighted pom on the low side.
-  line(red, [-26,30, -23,18, -14,9, -1,5, 14,7, 27,13, 37,25, 39,34, 30,32, 19,25]);
-  line(scarlet, [-16,26, -11,17, -2,12, 8,12]);
-  line(wine, [4,23, 13,18, 19,19, 26,25]);
-  line(snow, [-28,32, -19,27, -2,25, 16,27, 27,33, 25,41, 13,37, -2,35, -17,37, -28,42], true);
+  // Slouch cap. The fold doubles back behind the temple on the far side.
+  line(velvet, [-44,48, -42,35, -39,22, -31,13, -17,7, -3,5, 12,9, 19,18, 21,26]);
+  line(ruby, [-38,47, -32,37, -29,25, -19,16, -5,12]);
+  line(vermilion, [-24,30, -15,19, -7,15, 3,17, 10,17]);
+  line(fur, [-25,42, -25,32, -14,26, 0,23, 16,24, 23,28, 22,35], 21);
+  line(silver, [-25,42, -12,36, 2,33, 15,33, 22,35], 14);
   bone = 'pom';
-  oval(snow, 39,40, 6.5,6.5);
+  line(fur, [-43,48, -49,52, -47,58, -43,61, -36,60, -34,54, -37,49, -43,48], 11);
   bone = 'head';
-  // Smile, cheeks, half-moon spectacles and expressive brows.
-  for (const s of [-1,1]) {
-    line(skin, [s*24,42, s*26,47, s*24,54, s*21,57]);
-    line(snow, [s*5,42, s*11,40, s*17,42], false, 5);
-    line(ice, [s*10,46, s*12,46], false, 2);
-    line(gold, [s*5,49, s*8,53, s*15,53, s*19,48, s*23,47], false, 7);
-    line(skin, [s*16,56, s*20,55], false, 2);
-    line(snow, [s*2,57, s*8,57, s*14,60, s*20,60, s*16,64, s*10,65, s*3,62]);
-  }
-  oval(skin, 0,52.5, 4.2,3.3, 8);
-  line(red, [-8,67, -4,70, 2,71, 8,67], false, 7);
+  // Brows, narrowed lids, cheek planes and the lit bridge of the nose.
+  line(fur, [-11,43, -6,39, 0,39, 4,41], 5);
+  line(fur, [11,40, 15,38, 21,39], 4);
+  line(skin, [-11,48, -7,45, -1,45, 2,47], 5);
+  line(skin, [12,45, 16,43, 20,45], 3);
+  line(silver, [-4,48, -1,48], 1);
+  line(silver, [14,46, 17,46], 1);
+  line(skin, [7,42, 8,47, 12,52, 9,55, 3,54, 2,52], 7);
+  line(cheek, [-13,51, -9,54, -3,52], 4);
+  line(cheek, [22,44, 21,51, 17,52], 3);
+  line(skin, [-19,45, -23,43, -22,52, -17,55], 5);
+  line(silver, [-28,43, -31,56, -28,62, -33,68, -28,74]);
+  line(shadow, [-25,54, -23,63, -26,69]);
+  // The moustache parts over the upper lip. Locks fall at different depths.
   bone = 'beard';
-  line(snow, [-27,46, -32,56, -30,65, -33,71, -26,80, -23,88, -15,91, -7,98, 0,97,
-    5,102, 14,94, 21,92, 24,85, 31,79, 30,72, 34,66, 31,54, 27,47]);
-  line(ice, [-25,58, -22,69, -16,74, -12,82, -4,86]);
-  line(snow, [-24,75, -20,82, -13,86, -7,92, 0,93]);
-  line(snow, [-8,75, -2,78, 4,77, 12,72]);
-  line(ice, [2,82, 9,85, 17,78, 22,74, 25,66]);
-  line(snow, [5,94, 11,88, 17,87, 22,81]);
+  line(fur, [7,58, 0,57, -8,61, -15,64, -18,61], 9);
+  line(fur, [9,58, 14,56, 20,60, 25,59], 6);
+  line(cheek, [-2,64, 5,66, 12,63], 5);
+  line(fur, [-17,55, -22,65, -19,78, -13,84, -10,94, -4,101, 2,111]);
+  line(silver, [-14,69, -11,78, -3,85, -3,94, 1,98]);
+  line(fur, [-6,69, -2,76, 8,81, 11,88, 8,98, 10,103]);
+  line(silver, [1,70, 9,71, 16,67], 6);
+  line(fur, [22,51, 26,61, 25,74, 20,82, 19,89, 11,99, 4,109]);
+  line(silver, [21,65, 16,75, 12,78]);
+  line(shadow, [-21,76, -24,84, -18,94, -10,99]);
 
   bone = 'coat';
-  // Rounded panels meet under a broad belt. The white trim follows the belly.
-  for (const s of [-1,1]) {
-    line(red, [s*37,91, s*39,105, s*45,124, s*49,145, s*48,155]);
-    line(scarlet, [s*33,97, s*36,110, s*37,118]);
-    line(wine, [s*35,137, s*39,146, s*38,156]);
-    line(snow, [s*34,75, s*39,82, s*32,93, s*19,101, s*11,111]);
-    line(red, [s*29,98, s*22,108, s*21,119]);
-    line(red, [s*22,139, s*23,151, s*27,158]);
+  // Turned collar, oblique lapels and fur edging over the convex front.
+  line(fur, [-30,65, -41,73, -40,83, -29,92, -22,100, -11,107, 3,118]);
+  line(silver, [-31,73, -34,81, -26,87, -19,94, -10,99]);
+  line(fur, [26,61, 34,66, 38,77, 32,90, 24,102, 18,119]);
+  line(silver, [27,77, 29,83, 24,92, 16,99]);
+  line(velvet, [-46,92, -43,107, -46,118, -44,129, -49,144, -56,165, -58,185, -63,200]);
+  line(velvet, [40,82, 44,97, 49,112, 47,129, 53,149, 54,168, 60,186, 60,196]);
+  line(vermilion, [-38,95, -30,105, -13,114]);
+  line(ruby, [-39,108, -30,114, -21,117]);
+  line(vermilion, [42,98, 36,108, 27,116]);
+  line(ruby, [-42,136, -28,141, -15,140]);
+  line(velvet, [-35,144, -38,161, -48,181, -51,201]);
+  line(vermilion, [-17,143, -25,161, -28,176, -38,199]);
+  line(ruby, [-11,153, -11,171, -16,192, -23,203]);
+  line(velvet, [-4,151, -3,168, -7,188, -7,205]);
+  line(vermilion, [31,143, 38,164, 40,183, 47,199]);
+  line(ruby, [41,139, 48,165, 46,172]);
+  line(fur, [7,141, 9,158, 9,182, 5,207]);
+  line(silver, [20,141, 22,157, 21,184, 16,206]);
+  line(gold, [26,140, 28,163, 26,190, 21,205]);
+  line(gold, [13,148, 15,178, 11,199], 5);
+  line(fur, [-63,200, -44,204, -15,208, 12,209, 39,205, 60,196]);
+  line(silver, [-63,200, -64,212, -45,216, -10,221, 12,220, 39,216, 63,208, 60,196]);
+  // Worn leather belt and rectangular buckle in perspective.
+  for (const y of [122,135]) {
+    line(leather, [-45,y-6, -29,y-2, -8,y, 3,y]);
+    line(shadow, [25,y, 38,y-2, 48,y-6]);
   }
-  line(snow, [-5,104, -5,114, -5,120]);
-  line(snow, [5,105, 5,113, 5,120]);
-  for (const y of [109,117,145,154]) oval(gold,0,y,1.8,1.8,4);
-  line(snow, [-6,140, -6,159]); line(snow, [6,140, 6,159]);
-  for (const y of [125,134]) {
-    const w = y === 125 ? 43 : 46;
-    line(blue, [-w,y-5, -31,y-2, -13,y]);
-    line(blue, [13,y, 31,y-2, w,y-5]);
-  }
-  line(gold, [-10,123, 10,123, 10,136, -10,136], true);
-  line(gold, [1,129, 10,129]);
-  line(snow, [-48,154, -31,159, 0,162, 31,159, 48,154, 49,164, 32,169, 0,172, -32,169, -49,164], true);
+  line(gold, [3,121, 24,120, 25,135, 4,136, 3,121], 19, true);
+  line(brass, [11,129, 24,128], 4);
+  line(brass, [-34,124, -13,128], 4);
 
-  // The sleeve bends at the elbow. The mitten rolls independently at the wrist.
   bone = 'wave';
-  line(red, [33,69, 45,67, 55,69, 59,58, 60,49]);
-  line(red, [39,93, 56,98, 72,93, 81,79, 84,52]);
-  line(scarlet, [45,88, 57,90, 70,83, 75,65]);
-  line(wine, [45,75, 55,79, 65,75]);
-  line(snow, [57,48, 65,46, 83,48, 89,53, 86,63, 71,60, 57,58], true);
-  bone = 'mitten';
-  line(red, [62,45, 54,36, 54,30, 59,29, 65,34, 65,19, 71,13, 80,14, 86,21, 86,33, 82,46]);
-  line(scarlet, [69,31, 70,23, 75,19, 80,22]);
-  line(gold, [71,39, 78,35], false, 3);
+  line(velvet, [32,64, 46,66, 63,73, 71,60, 74,48]);
+  line(vermilion, [41,86, 56,99, 68,102, 79,98, 91,80, 104,55]);
+  line(ruby, [44,73, 62,81, 67,85, 74,78]);
+  line(velvet, [51,86, 66,94, 76,90, 83,81]);
+  line(vermilion, [75,69, 84,62, 93,64]);
+  line(fur, [72,47, 80,52, 94,57, 104,56, 108,43]);
+  line(silver, [72,47, 76,34, 86,40, 99,44, 108,43]);
+  bone = 'glove';
+  // Open glove, separated fingers and the thumb opposed to the palm.
+  line(fur, [82,36, 79,28, 73,20, 74,17, 81,20, 85,25], 8);
+  line(fur, [85,25, 81,10, 83,6, 86,9, 90,19], 9);
+  line(silver, [91,19, 91,4, 94,2, 96,5, 96,18], 10);
+  line(fur, [99,18, 101,7, 105,7, 103,21], 8);
+  line(silver, [105,22, 110,15, 112,18, 104,32, 99,41], 9);
+  line(shadow, [87,25, 92,29, 93,36], 4);
+  line(silver, [91,23, 97,25, 102,24], 3);
 
   bone = 'carry';
-  line(red, [-32,69, -43,69, -57,81, -66,100, -65,116]);
-  line(red, [-39,88, -47,98, -44,108, -43,116]);
-  line(scarlet, [-43,78, -55,91, -57,103]);
-  line(snow, [-68,112, -46,108, -41,115, -42,120, -66,124, -70,120],true);
-  line(red, [-65,126, -62,133, -54,136, -48,130, -44,124, -49,123, -55,129]);
+  line(velvet, [-39,72, -53,77, -63,92, -68,108, -74,116, -81,141]);
+  line(vermilion, [-47,103, -49,116, -54,129, -53,143]);
+  line(ruby, [-47,84, -57,98, -56,110, -64,128]);
+  line(velvet, [-72,122, -65,118, -56,118]);
+  line(fur, [-82,137, -69,143, -54,142, -53,156, -67,158, -84,153, -82,137]);
+  line(silver, [-77,156, -78,163, -73,170, -64,170, -59,160]);
+  line(fur, [-70,159, -67,165, -63,163], 4);
   bone = 'gift';
-  line(jade, [-78,149, -39,145, -37,171, -76,175],true);
-  line(jade, [-78,155, -40,151]);
-  line(gold, [-63,148, -60,173]); line(gold, [-56,147, -53,172]);
-  line(gold, [-60,146, -71,143, -72,137, -65,137, -59,145, -52,138, -47,141, -55,145]);
+  line(gold, [-71,177, -82,173, -90,165, -82,163, -71,177, -62,170, -58,174, -68,178], 16);
+  line(pine, [-105,180, -80,175, -60,182, -61,211, -87,217, -106,209, -105,180], 32, true);
+  line(pine, [-105,180, -86,187, -60,182], 11, true);
+  line(pine, [-86,187, -87,217], 7);
+  line(gold, [-96,213, -95,184, -72,179], 12, true);
+  line(gold, [-96,178, -74,185, -75,215], 12, true);
 
-  // Cuffed trousers, planted boots and turned-up toes.
   bone = 'legs';
-  for (const s of [-1,1]) {
-    const mirror = a => a.map((v,i) => i%2 ? v : s*v);
-    line(red, mirror([5,174, 7,181, 9,189]));
-    line(red, mirror([36,171, 37,179, 36,187]));
-    line(wine, mirror([17,175, 18,182, 23,186]));
-    line(snow, mirror([7,189, 24,190, 38,187, 39,195, 25,198, 9,197]), true);
-    line(ice, mirror([12,199, 11,210, 8,218, 11,225, 47,225, 51,219, 47,213, 37,209, 34,198]));
-    line(blue, mirror([17,202, 17,212, 24,217, 44,217]));
-    line(gold, mirror([13,228, 29,229, 47,228]));
-  }
+  // A forward right boot bears the weight. The other turns out and recedes.
+  line(velvet, [-45,217, -43,225, -44,230, -33,234, -13,233, -8,221]);
+  line(ruby, [-36,219, -26,225, -15,226]);
+  line(velvet, [10,221, 12,229, 9,236, 28,239, 42,235, 42,216]);
+  line(ruby, [19,223, 28,230, 36,225]);
+  line(leather, [-43,233, -45,245, -44,254, -54,260, -65,265, -64,271, -40,271, -18,269, -18,258, -21,250, -16,235]);
+  line(shadow, [-38,238, -37,253, -45,262, -57,265]);
+  line(brass, [-43,249, -24,253], 5);
+  line(leather, [11,238, 15,252, 12,263, 14,277, 32,278, 54,278, 56,271, 48,265, 39,259, 38,240]);
+  line(shadow, [31,243, 30,254, 36,266, 49,271]);
+  line(brass, [17,256, 36,253], 5);
+  line(silver, [17,272, 32,273, 52,272]);
+
   const { counts } = allot(paths,n);
   const pts = [], bones = [];
-  paths.forEach(({ points, color, closed, bone }, i) => {
-    for (const [x,y] of resample(points, counts[i], closed)) {
-      const head = ['head','beard','pom'].includes(bone);
-      const z = head ? 14 + 17 * Math.sqrt(Math.max(0, 1 - (x/34)**2)) :
-        bone === 'coat' ? 34 * Math.sqrt(Math.max(0, 1 - (x/51)**2)) :
-        bone === 'legs' ? 7 + 0.6 * (y-190) : bone === 'gift' ? 23 : 8;
-      pts.push([x,y,z,...color]);
+  paths.forEach(({ points, color, bone }, i) => {
+    for (const [x,y] of resample(points, counts[i], false)) {
+      const dome = radius => Math.sqrt(Math.max(0, 1-(x/radius)**2));
+      let z;
+      if (bone === 'coat') z = 42*dome(50 + 0.12*(y-120)) + 6*Math.sin(y*0.047+x*0.2);
+      else if (bone === 'head') z = 12 + 23*dome(25) - 0.22*x + (y < 34 ? -10 : 0);
+      else if (bone === 'beard') z = 24 + 19*dome(27) + 0.17*(y-65);
+      else if (bone === 'pom') z = -6;
+      else if (bone === 'gift') z = 28 - 0.67*Math.abs(x+86);
+      else if (bone === 'legs') z = (x > 0 ? 13 : -6) + Math.max(0,y-256)*0.82;
+      else if (bone === 'carry') z = -6 + 0.23*(y-75);
+      else z = 6 + 0.31*(89-y);
+      const light = 0.93 + 0.07*Math.sin(x*0.085+y*0.036);
+      pts.push([x,y,z, ...color.map(v => Math.round(v*light))]);
       bones.push(bone);
     }
   });
@@ -142,18 +163,19 @@ function costume(n) {
 function santaWave(n, caption) {
   const { pts, bones } = costume(n);
   const sin = Math.sin;
-  let last, lean, nod, hand, forearm, shoulder, breath, swing, turn;
+  let last, lean, nod, hand, forearm, shoulder, breath, swing, turn, curl;
   function pose(t) {
     last = t;
     const wave = 2.45*t + 0.26*sin(1.3*t);
-    lean = 0.035*sin(1.12*t - 0.4);
-    nod = 0.075*sin(1.12*t - 1.15) - 0.028*sin(2.24*t);
-    shoulder = 0.063*sin(1.12*t + 0.68);
+    lean = 0.021*sin(1.12*t - 0.4);
+    nod = 0.048*sin(1.12*t - 1.15) - 0.028*sin(2.24*t);
+    shoulder = 0.036*sin(1.12*t + 0.68);
     forearm = 0.165*sin(wave);
     hand = 0.245*sin(wave - 0.68);
-    swing = 0.081*sin(1.12*t - 1.7);
+    curl = 0.5 + 0.5*sin(wave - 1.17);
+    swing = 0.048*sin(1.12*t - 1.7);
     breath = sin(1.7*t);
-    turn = 0.13*sin(0.65*t - 0.6);
+    turn = 0.092*sin(0.65*t - 0.6);
   }
   return { beats: [posedBeat({
     pts, caption, drones: n, shimmer: false,
@@ -165,16 +187,24 @@ function santaWave(n, caption) {
         const c = Math.cos(a), s = sin(a), dx = x - cx, dy = y - cy;
         x = cx + c*dx - s*dy; y = cy + s*dx + c*dy;
       }
-      if (bone === 'mitten' || bone === 'wave') {
-        if (bone === 'mitten') pivot(82,49,hand);
-        pivot(76,83,forearm*sstep((x-42)/22));
-        pivot(35,81,shoulder*sstep((x-32)/16));
+      if (bone === 'glove' || bone === 'wave') {
+        if (bone === 'glove') {
+          // A slight flex at the knuckles trails the change of direction.
+          const flex = curl*sstep((25-y)/21);
+          z += 7*flex;
+          y += 2.4*flex;
+          pivot(91,40,hand);
+        }
+        pivot(69,86,forearm*sstep((x-42)/22));
+        pivot(37,77,shoulder*sstep((x-32)/16));
         z += 13*sstep((77-y)/54) + 4*sin(2.45*t)*sstep((x-40)/24);
       } else if (bone === 'carry' || bone === 'gift') {
-        if (bone === 'gift') pivot(-85,134,swing);
-        pivot(-36,80,-0.6*shoulder);
+        if (bone === 'gift') pivot(-69,170,swing);
+        // Open the elbow enough for the package to clear the coat on its backswing.
+        x -= 12*sstep((p[1]-86)/66);
+        pivot(-40,78,-0.6*shoulder);
       } else if (bone === 'head' || bone === 'beard' || bone === 'pom') {
-        if (bone === 'pom') pivot(33,28,0.2*sin(2.24*t-0.8));
+        if (bone === 'pom') pivot(-36,31,0.2*sin(2.24*t-0.8));
         if (bone === 'beard') {
           const tip = sstep((y-60)/41);
           x += 2.4*sin(2.24*t-1.6*tip)*tip;
@@ -186,13 +216,13 @@ function santaWave(n, caption) {
         x *= 1 + 0.018*breath;
         z += 1.2*breath;
       }
-      const weight = sstep((208-y)/45);
-      pivot(0,175,lean*weight);
+      const weight = sstep((235-y)/45);
+      pivot(0,212,lean*weight);
       x -= 1.8*sin(1.12*t)*weight;
       const a = turn*weight, c = Math.cos(a), s = sin(a);
-      o[0] = (x*c + z*s) / 110;
-      o[1] = (116-y) / 110;
-      o[2] = (z*c - x*s) / 110;
+      o[0] = (x*c + z*s) / 137;
+      o[1] = (139-y) / 137;
+      o[2] = (z*c - x*s) / 137;
       o[3] = 0.92 + 0.09*sin(2*t - p[1]*0.045);
     },
   }, 10)] };
