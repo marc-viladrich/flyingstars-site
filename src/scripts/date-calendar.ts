@@ -117,11 +117,12 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     if (chosen?.dated) {
       fee.dataset.slot = feeSlot(year, month);
       fee.style.setProperty('--fee-cells', String(trailing));
-      const text = seasonFee(chosen.surcharge, locale), at = chosen.surcharge ? text.lastIndexOf('+') : -1;
-      const line = document.createElement('span');
-      if (at > 0) line.append(text.slice(0, at), Object.assign(document.createElement('b'), { textContent: text.slice(at) }));
-      else line.append(text);
-      if (fee.textContent !== line.textContent || !fee.firstChild) fee.replaceChildren(line);
+      // Betrag als dieselbe Pill wie der aufsteigende Kassen-Betrag (contact.ts floatDelta, Klasse .price-delta), hier ruhend
+      // (is-static). Sie aktualisiert sich im selben Moment, in dem über dem Tag die Änderung aufsteigt; kein eigener Effekt.
+      const { label, pill, quiet } = seasonFee(chosen.surcharge, locale);
+      const amount = Object.assign(document.createElement('b'), { className: `price-delta is-static ${quiet ? 'is-quiet' : 'is-up'}`, textContent: pill });
+      const parts: (Node | string)[] = label ? [Object.assign(document.createElement('span'), { className: 'cal-fee-label', textContent: label }), ' ', amount] : [amount];
+      if (fee.textContent !== (label ? `${label} ${pill}` : pill)) fee.replaceChildren(...parts);
     }
     // Legende (Runde 5): Zeile 1 die Saison des Monats (Nebensaison ODER die vorkommenden Hochsaison-Stufen, im Dezember
     // Nebensaison und Silvester), Zeile 2 Frühbucher, nur wenn der Monat Frühbucher-Tage hat

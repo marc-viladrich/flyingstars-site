@@ -7384,10 +7384,10 @@
     "en": "{n} feedback rounds",
     "nl": "{n} feedbackrondes"
   },
-  "contactform.seasonFee": {
-    "de": "Saison-Aufpreis +{amount}",
-    "en": "Seasonal surcharge +{amount}",
-    "nl": "Seizoenstoeslag +{amount}"
+  "contactform.seasonFeeLabel": {
+    "de": "Saison-Aufpreis",
+    "en": "Seasonal surcharge",
+    "nl": "Seizoenstoeslag"
   },
   "contactform.noSeasonFee": {
     "de": "Kein Saison-Aufpreis",

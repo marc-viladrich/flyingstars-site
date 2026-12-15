@@ -223,7 +223,7 @@ test('Kalender zeigt Hochsaison-Stufen ohne Tagespreis, Frühbucher als eigenes 
     // Stufen-Namen ohne Rabatt-Sprache und ohne Preis; die Nachfrage-Wörter sind weg
     for (const key of ['high','highWeekend','nye']) assert.doesNotMatch(t('contactform.season.'+key), /%|€|\d|rabatt|discount|korting|\{|contactform/i);
     // Runde 5: der Saison-Aufpreis steht im Kalender beim gewählten Termin, nicht mehr in der Zeile unter dem Feld
-    assert.match(t('contactform.seasonFee',{amount:'800 €'}), locale === 'de' ? /^Saison-Aufpreis \+800 €$/ : /^(Seasonal surcharge|Seizoenstoeslag) \+800 €$/);
+    assert.match(t('contactform.seasonFeeLabel'), locale === 'de' ? /^Saison-Aufpreis$/ : /^(Seasonal surcharge|Seizoenstoeslag)$/);
   }
   assert.doesNotMatch(source('../i18n/ui.json'), /contactform\.seasonHint|priceBadgeWeekday|priceBadgeBoth|dateDiscountWeekday|dateDiscountBoth|contactform\.demand\.|Ruhige Zeit|Sehr gefragt/, 'kein Mo–Do-Rabatt, keine Nachfrage-Wörter mehr');
 });

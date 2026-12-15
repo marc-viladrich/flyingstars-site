@@ -230,10 +230,17 @@
   span ~ :global(:where(.inquiry) .ask .cal-grid) { position: relative; touch-action: pan-y pinch-zoom; }
   /* Saison-Aufpreis des gewählten Termins (Runde 5): in den freien Zellen der letzten Wochenzeile, rechtsbündig auf Höhe der
      Tageszeile; ist die Zeile voll, eine eigene Zeile direkt unter dem Raster (Lage je Monat fest, calendar-model.ts) */
-  span ~ :global(:where(.inquiry) .ask .cal-fee) { margin: 0; padding-inline-end: var(--space-1-5); font: 400 var(--text-label)/1.3 var(--body); color: var(--muted); text-align: right; text-wrap: balance; }
-  span ~ :global(:where(.inquiry) .ask .cal-fee b) { font-weight: 500; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  span ~ :global(:where(.inquiry) .ask .cal-fee[data-slot="row"]) { position: absolute; right: 0.125rem; bottom: 0.125rem; display: flex; align-items: center; justify-content: flex-end; width: calc((100% - 0.125rem) * var(--fee-cells, 3) / 7); height: 2.75rem; }
-  span ~ :global(:where(.inquiry) .ask .cal-fee[data-slot="below"]) { padding-top: var(--space-1); }
+  span ~ :global(:where(.inquiry) .ask .cal-fee) { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin: 0; padding-inline-end: var(--space-1); font: 400 var(--text-label)/1.3 var(--body); color: var(--muted); }
+  span ~ :global(:where(.inquiry) .ask .cal-fee-label) { text-align: right; text-wrap: balance; }
+  /* Betrag = dieselbe Pill wie der aufsteigende Kassen-Betrag (.price-delta is-up, Form, Farbe, Schrift und Größe von oben),
+     hier ruhend: im Fluss, ohne Aufsteigen, auch bei reduzierter Bewegung sichtbar. Nebensaison ruhig (is-quiet): gleiche Form
+     und Schrift, Hinweisfarbe mit feiner Linie, ohne Orange und ohne Leuchten */
+  span ~ :global(:where(.inquiry) .ask .cal-fee .price-delta.is-static) { position: relative; z-index: auto; left: auto; bottom: auto; translate: none; display: inline-block; flex: none; opacity: 1; animation: none; }
+  span ~ :global(:where(.inquiry) .ask .cal-fee .price-delta.is-quiet) { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); text-shadow: none; }
+  /* in den freien Zellen: auf Höhe der Tageszeile, mittig zu deren Zahlen (gleiche Zeilenhöhe wie td) */
+  span ~ :global(:where(.inquiry) .ask .cal-fee[data-slot="row"]) { position: absolute; right: 0.125rem; bottom: 0.125rem; width: calc((100% - 1rem) * var(--fee-cells, 4) / 7 + (var(--fee-cells, 4) - 1) * 0.125rem); height: 2.75rem; } /* genau die freien Zellen: 7 Zellen + 8 × 0,125rem Abstand (border-spacing) */
+  /* eigene Zeile unter dem Raster (letzte Wochenzeile voll): Luft nach oben zur Zahlenreihe und nach unten zur Linie */
+  span ~ :global(:where(.inquiry) .ask .cal-fee[data-slot="below"]) { padding-block: var(--space-3) var(--space-1-5); }
   span ~ :global(:where(.inquiry) .ask .cal-fee[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .cal th), span ~ :global(:where(.inquiry) .ask .cal td) { padding: 0; border: 0; vertical-align: middle; }
   span ~ :global(:where(.inquiry) .ask .cal th) { padding: 0 0 var(--space-1-5); font: 400 var(--text-label)/1 var(--body); letter-spacing: 0; text-transform: none; color: var(--faint); text-align: center; }

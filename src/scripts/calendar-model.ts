@@ -7,9 +7,10 @@ import { dateTerms, earlyEligible } from '../content/price-model.mjs';
 export type Stage = 'off' | 'weekday' | 'peak' | 'nye';
 const STAGE_ORDER: Stage[] = ['off', 'weekday', 'peak', 'nye'];
 
-/** So viele freie Zellen braucht der Saison-Aufpreis in der letzten Wochenzeile („Saison-Aufpreis +800 €“ in höchstens zwei
- * Zeilen, rechtsbündig; in allen drei Sprachen bei 23rem Kalenderbreite gemessen). */
-export const FEE_CELLS = 3;
+/** So viele freie Zellen braucht der Saison-Aufpreis in der letzten Wochenzeile: Label und Betrags-Pill (bzw. die ruhige Pill
+ * „Kein Saison-Aufpreis“) nebeneinander, mittig zur Zahlenreihe. Gemessen 15.12.2026 bei 390 px: mit drei Zellen (138 px) ragt
+ * „Kein Saison-Aufpreis“ 26 px in die Tage hinein, mit vier (184 px) passt es in DE/EN/NL. */
+export const FEE_CELLS = 4;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoOf = (year: number, month: number, day: number) => `${year}-${pad(month + 1)}-${pad(day)}`;

@@ -106,9 +106,10 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       const settled = async () => { await expect.poll(sizing).toBe(false); return geometry(); };
       await expect.poll(() => dialog.evaluate((el) => el.getAnimations().length)).toBe(0); // Einblenden fertig
       const jan = await settled();
-      await next.click();
-      // die Höhe gleitet (Animation läuft), der Kopf steht
-      expect(await sizing()).toBe(true);
+      // Klick und Prüfung im selben Takt: die Höhe gleitet (Animation läuft), der Kopf steht. Unter Last brauchte ein
+      // Playwright-Klick schon länger als die 240 ms Gleiten.
+      expect(await dialog.evaluate((el) => { el.querySelectorAll<HTMLElement>('.cal-nav')[1].click();
+        return el.getAnimations().some((a) => (a.effect as KeyframeEffect).getKeyframes().some((k) => 'height' in k)); })).toBe(true);
       const mid = await geometry();
       const feb = await settled();
       expect([jan.rows, feb.rows]).toEqual([5, 4]);
@@ -157,13 +158,14 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
       const fee = dialog.locator('.cal-fee');
       const settledHeight = async () => { await expect.poll(() => dialog.evaluate((el) => el.getAnimations().length)).toBe(0); return Math.round((await dialog.boundingBox())!.height); };
-      const box = (sel: string) => dialog.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
       await expect(fee).toBeHidden(); // ohne Termin kein Betrag
       await next.click(); // Februar 2027: vier volle Wochen
       await dialog.locator('td[data-iso="2027-02-10"]').click();
       await expect(fee).toHaveText(t('contactform.noSeasonFee'));
+      await expect(fee.locator('.price-delta.is-static.is-quiet')).toHaveText(t('contactform.noSeasonFee')); // ruhig, ohne Orange
       await expect(fee).toHaveAttribute('data-slot', 'below');
-      const febTable = await box('table'), febFee = await box('.cal-fee');
+      await expect.poll(() => dialog.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+      const [febTable, febFee] = await dialog.evaluate((el) => ['table', '.cal-fee'].map((sel) => el.querySelector(sel)!.getBoundingClientRect().toJSON()));
       expect(febFee.top).toBeGreaterThanOrEqual(febTable.bottom - 1);
       expect(febFee.right).toBeGreaterThan(febTable.right - 16);
       const feb = await settledHeight();
@@ -172,19 +174,35 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       for (let m = 2; m < 6; m++) await next.click();
       await expect(fee).toBeHidden(); // Juni: der gewählte Termin liegt im Februar
       await dialog.locator('td[data-iso="2027-06-10"]').click(); // Donnerstag
-      await expect(fee).toHaveText(t('contactform.seasonFee', { amount: '400 €' }));
+      await expect(fee).toHaveText(`${t('contactform.seasonFeeLabel')} +400\u00a0€`);
       await expect(fee).toHaveAttribute('data-slot', 'row');
-      const last = await box('td[data-iso="2027-06-30"]'), inRow = await box('.cal-fee');
-      expect(inRow.left).toBeGreaterThanOrEqual(last.right - 1); // rechts neben dem letzten Tag, in dessen Zeile
-      expect(inRow.top).toBeGreaterThanOrEqual(last.top - 1); expect(inRow.bottom).toBeLessThanOrEqual(last.bottom + 1);
+      // Betrag = dieselbe Pill wie der aufsteigende Kassen-Betrag (gleiche Klasse, gleiche berechnete Form/Farbe/Schrift)
+      const pill = fee.locator('.price-delta.is-static.is-up');
+      await expect(pill).toHaveText('+400\u00a0€');
+      const look = await pill.evaluate((el) => {
+        const twin = document.createElement('i'); twin.className = 'price-delta is-up'; el.closest('.ask')!.append(twin);
+        const pick = (x: Element) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.boxShadow, c.font, c.borderRadius, c.paddingLeft].join('|'); };
+        const out = [pick(el), pick(twin)]; twin.remove(); return out;
+      });
+      expect(look[0]).toBe(look[1]);
+      // in einem Zug gemessen, nachdem nichts mehr gleitet (die Seite und die Höhe bewegen sich sonst zwischen zwei Messungen)
+      await expect.poll(() => dialog.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => !((a.effect as KeyframeEffect | null)?.target as Element | null)?.classList.contains('price-delta')).length)).toBe(0);
+      const g = await dialog.evaluate((el) => {
+        const r = (sel: string) => el.querySelector(sel)!.getBoundingClientRect().toJSON();
+        return { pill: r('.cal-fee .price-delta'), day: r('td[data-iso="2027-06-30"] .cal-day'), last: r('td[data-iso="2027-06-30"]'), first: r('.cal-fee > :first-child') };
+      });
+      // mittig zur Zahlenreihe (±1 px), rechts neben dem letzten Tag in dessen Zeile
+      expect(Math.abs((g.pill.top + g.pill.bottom) / 2 - (g.day.top + g.day.bottom) / 2)).toBeLessThanOrEqual(1);
+      expect(g.first.left).toBeGreaterThanOrEqual(g.last.right - 1);
+      expect(g.first.top).toBeGreaterThanOrEqual(g.last.top - 1); expect(g.pill.bottom).toBeLessThanOrEqual(g.last.bottom + 1);
       const jun = await settledHeight();
       await dialog.locator('td[data-iso="2027-06-12"]').click(); // Samstag
-      await expect(fee).toHaveText(t('contactform.seasonFee', { amount: '800 €' }));
+      await expect(fee).toHaveText(`${t('contactform.seasonFeeLabel')} +800\u00a0€`);
       expect(await settledHeight()).toBe(jun);
       for (let m = 6; m < 10; m++) await next.click();
       await dialog.locator('td[data-iso="2027-10-05"]').click(); // Oktober 2027: letzte Zeile voll
       await expect(fee).toHaveAttribute('data-slot', 'below');
-      await expect(fee).toHaveText(t('contactform.seasonFee', { amount: '400 €' }));
+      await expect(fee).toHaveText(`${t('contactform.seasonFeeLabel')} +400\u00a0€`);
       expect(await noSideScroll(page)).toBe(true);
     });
   }
@@ -260,7 +278,7 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     await page.evaluate(() => {
       const seen: { text: string; down: boolean; iso: string; inside: boolean }[] = ((window as unknown as { __deltas: unknown[] }).__deltas = []) as never;
       new MutationObserver((list) => { for (const m of list) for (const n of m.addedNodes) {
-        if (!(n instanceof HTMLElement) || !n.classList.contains('price-delta')) continue;
+        if (!(n instanceof HTMLElement) || !n.classList.contains('price-delta') || n.classList.contains('is-static')) continue; // die ruhende Pill im Kalender zählt nicht
         const cal = n.closest('.cal')!.getBoundingClientRect(), r = n.getBoundingClientRect();
         seen.push({ text: n.textContent!.replace(/\s/g, ' '), down: n.classList.contains('is-down'), iso: n.closest('td')?.dataset.iso ?? '',
           inside: r.left >= cal.left && r.right <= cal.right && r.top >= cal.top });

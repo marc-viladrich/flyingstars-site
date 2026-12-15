@@ -18,7 +18,8 @@ test('Zeilen je Monat: Februar 2027 hat vier, Mai 2027 sechs, Oktober 2027 fünf
 });
 
 test('Saison-Aufpreis: in freien Zellen der letzten Zeile, sonst eine eigene Zeile darunter', () => {
-  assert.equal(FEE_CELLS, 3);
+  assert.equal(FEE_CELLS, 4);
+  assert.equal(feeSlot(2027, 8), 'below'); // September 2027: nur drei freie Zellen
   assert.equal(feeSlot(2027, 5), 'row'); // Juni: vier freie Zellen
   assert.equal(feeSlot(2027, 1), 'below'); // Februar: letzte Zeile voll
   assert.equal(feeSlot(2027, 9), 'below'); // Oktober: letzte Zeile voll
@@ -54,9 +55,9 @@ test('Legendentexte aus dem Preismodell, „Frühbucher-Rabatt“ ausgeschrieben
   assert.equal(stageLabel('weekday'), 'Hochsaison');
   assert.equal(stageLabel('peak'), 'Hochsaison & Wochenende');
   assert.equal(stageLabel('nye'), 'Silvester');
-  assert.equal(seasonFee(PRICE_MODEL.dates.weekday, 'de'), `Saison-Aufpreis +${PRICE_MODEL.dates.weekday} €`);
-  assert.equal(seasonFee(0, 'de'), 'Kein Saison-Aufpreis');
-  for (const tr of [en, nl]) assert.doesNotMatch(tr('contactform.seasonFee', { amount: '€800' }) + tr('contactform.noSeasonFee') + tr('contactform.dateDiscount', { percent: '10%' }) + tr('contactform.earlyMin', { percent: '10%', drones: '150' }), /\{|contactform/);
+  assert.deepEqual(seasonFee(PRICE_MODEL.dates.weekday, 'de'), { label: 'Saison-Aufpreis', pill: `+${PRICE_MODEL.dates.weekday}\u00a0€`, quiet: false });
+  assert.deepEqual(seasonFee(0, 'de'), { label: '', pill: 'Kein Saison-Aufpreis', quiet: true });
+  for (const tr of [en, nl]) assert.doesNotMatch(tr('contactform.seasonFeeLabel') + tr('contactform.noSeasonFee') + tr('contactform.dateDiscount', { percent: '10%' }) + tr('contactform.earlyMin', { percent: '10%', drones: '150' }), /\{|contactform/);
 });
 
 test('Zeile unter dem Datum: nur angewandt oder Upsell, sonst nichts', () => {
