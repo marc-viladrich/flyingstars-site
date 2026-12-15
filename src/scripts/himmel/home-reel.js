@@ -3,6 +3,8 @@
 // Only join acts that already share a pose. Give transformations time to read.
 const shot = (build, n, ...ranges) => ({ build, n, ranges });
 export const HOME_REEL = {
+  feuerwerk: shot('fireworkFinale', 480, [0, 0.04, 2.45, 1.95], [1, 0, 1.95, 1.52]),
+  logo: shot('showclip:fs-logo:swing', 300, [0, 0.7, 7, 2.6]),
   phoenix: shot('phoenixStory', 800, [0, 0.6, 6.2, 2.65]),
   gt: shot('grandTourer', 700, [0, 0.6, 5.3, 2.05]),
   fledermaeuse: shot('catalog:fledermaeuse:ODYSSEY:kultur', 360, [1, 0.65, 4.1, 1.85]),
@@ -10,7 +12,6 @@ export const HOME_REEL = {
   astronaut: shot('astronautStory', 600, [0, 2.6, 8.6, 2.35]),
   satellit: shot('satellite3d', 560, [0, 0.6, 6.5, 2.08]),
   galaxie: shot('showclip:fs-galaxie', 300, [0, 0.4, 7.3, 2.05]),
-  logo: shot('showclip:fs-logo:swing', 300, [0, 0.7, 7, 2.6]),
   sprung: shot('diveStory', 440, [1, 1.12, 7.3, 2.34]),
   delfin: shot('showclip:st-delfin-qualle', 702, [0, 2, 9.2, 2.38]),
   krake: shot('octopusStory', 540, [3, 0.25, 8.4, 2.5]),
@@ -73,17 +74,26 @@ export function cutShot({ ranges }, beats) {
   for (let frame = 0; frame <= 12; frame++) {
     for (let j = 0; j < pts.length; j++) {
       pose(j, duration * frame / 12, out);
-      if (out[3] < 0.05) continue;
+      if (out[3] < 0.05 || j >= current.beat.fitCount) continue;
       fitPts.push([out[0], out[1], out[2]]);
       const d = out[0] - 0.38 * out[1];
       low = Math.min(low, d); high = Math.max(high, d);
     }
   }
   if (!(high > low)) throw new Error('Reel: leeres Zeitfenster');
+  // If a download misses the cut, keep moving inside the selected window.
+  // Match the source clock and its speed exactly at the start of the stretch.
+  let slowFrom = duration;
   const cut = {
-    pts, fitPts, hold: duration, rate: 1, stillAt: duration * 0.38, drones: parts[0].beat.drones ?? pts.length,
+    pts, fitPts, hold: duration, rate: 1, stillAt: 0, drones: parts[0].beat.drones ?? pts.length,
+    defer(t) {
+      slowFrom = Math.min(slowFrom, t);
+      cut.hold += 0.5;
+    },
     live(_p, j, t, o) {
-      pose(j, Math.min(t, duration), o);
+      const dt = t - slowFrom;
+      const source = dt <= 0 ? t : slowFrom + dt * (duration - slowFrom) / (duration - slowFrom + dt);
+      pose(j, source, o);
       const u = Math.max(0, Math.min(1, (o[0] - 0.38 * o[1] - low) / (high - low)));
       o[3] *= sweep(t, cut.hold - t, u);
     },

@@ -36,6 +36,18 @@ import { quietLightBoost, quietLightStrength } from "./show-playback-motion.js";
 import { createFieldRenderer, SPRITE_RAD } from "./show-field-renderer.js";
 import { showFrameScheduler } from "./show-frame.js";
 
+// Vorschauen mischen gezeichnete Konturen mit LED-Farben aus den Showdaten. Der
+// Sprite-Kern hellt jeden Kanal um 70 auf. Fehlende Helligkeit nur im
+// mittleren Bereich und am Kern ergänzen, ohne schwarze Reserven, Lichtläufe
+// oder die Punktgröße zu verändern. Keine Belichtungsregelung pro Bild.
+export function previewLight(a, r, g, b) {
+  if (a <= 0.06) return a;
+  const core = (0.213 * Math.min(255, r + 70) + 0.715 * Math.min(255, g + 70) + 0.072 * Math.min(255, b + 70)) / 255;
+  const mid = Math.max(0, 1 - a);
+  const fill = Math.max(0, 0.86 - core);
+  return a + (Math.min(1, a) - 0.06) * (0.94 * mid + 0.78 * fill);
+}
+
 const INITIAL_CAPACITY = 1500;
 // Runde 6 (18.11.2026, Marc: „very bad performance problems for the configurator“): die optimale Zuordnung kostet kubisch;
 // mit 1000 Drohnen hielt ein Bildwechsel den Hauptthread bei 4× Drossel 2,2 s an (Blöcke von 150: noch 210 ms, von 64: 83 ms; exakt bis 200 kostete der Einflug von 200 Drohnen im Teaser noch 30 ms). Bis OPTIMAL_MAX Drohnen bleibt sie optimal.
@@ -90,7 +102,7 @@ const outside = (i, out) => {
 // Konfigurator: über seiner Steuerleiste); die Motive stehen in dessen Mitte statt in der Mitte der ganzen Leinwand, die
 // Leiste zählt nicht mehr mit. fitProjected: die Einpassung misst das Motiv so, wie es gezeichnet wird (mit Kippung und
 // Perspektive), statt nur die Punkte; 3D-Motive mit Tiefe rutschten sonst nach unten bzw. stießen oben an.
-export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread = 1, outside: away = outside, flightRate = null, joinLate = false, lightScale = 1, flightMax = 0, view = null, fitProjected = false, fitWhenUsed = false, playFromStart = false } = {}) {
+export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread = 1, outside: away = outside, flightRate = null, joinLate = false, lightScale = 1, flightMax = 0, view = null, fitProjected = false, fitWhenUsed = false, balanceLights = false, playFromStart = false } = {}) {
   const frames = showFrameScheduler(canvas.ownerDocument ?? document);
   const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let capacity = INITIAL_CAPACITY;
@@ -338,6 +350,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     rest[0] = (x - fitX) * fitK * size; rest[1] = (y - fitY) * fitK * size; rest[2] = z * fitK * size;
     // volle Grundhelligkeit, Effekte nur obendrauf; der Lichtlauf läuft entlang der Form (ersetzt den diagonalen Schimmer)
     a = lift(a);
+    if (balanceLights) a = previewLight(a, rest[4], rest[5], rest[6]);
     if (b.run === true && a >= 1) a += runLight(rankOf(b)[j], time, b.runLight); // b.runLight: eigener Lauf (Logo)
     rest[3] = a + quietLightBoost(b.quietLight, j, time, quiet, a);
     return rest;

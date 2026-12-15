@@ -1,7 +1,7 @@
 // #warum-drohnen: animierte Ausschnitte aus dem Konfigurator und den Shows.
-// Die Blüte verbindet die 300 Lichter des Seitenschwarms mit dem ersten Schnitt.
+// Der Seitenschwarm startet das Feuerwerk mit 300 aufsteigenden Funken.
 // Indoor, Nachhaltigkeit und das Formular behalten ihre eigenen Flugübergänge.
-import { HOME_REEL, buildShot, sweep } from "./home-reel.js";
+import { HOME_REEL, buildShot } from "./home-reel.js";
 import { LED_CLIP, LED_DURATION } from "./led-display.js";
 import { createField } from "../show-field.js";
 import { steadyClock, yaw } from "../show-motion.js";
@@ -60,7 +60,7 @@ const LED_PIECES = {
 const VARIANTS = {
   form: { n: N, pieces: FORM_PIECES, first: ["roboter", "baum", "torus"], fill: 0.92, light: 1, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 } },
   led: { n: N, pieces: LED_PIECES, first: ["display"], fill: 0.92, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.45 }, bleed: { x: 20, top: 18, bottom: 17 }, handover: "first" },
-  himmel: { n: N, pieces: HOME_REEL, first: Object.keys(HOME_REEL), reel: true, fill: 0.9, light: 1 },
+  himmel: { n: N, pieces: HOME_REEL, first: Object.keys(HOME_REEL), reel: true, fill: 0.95, light: 1 },
   indoor: { n: NI, pieces: INDOOR, first: Object.keys(INDOOR), fill: 0.9, light: 1.6, cloud: { cloudTime: 0.4, cloudSpread: 0.45 } },
   eco: { n: NE, pieces: ECO, first: Object.keys(ECO), fill: 0.9, light: 1.3, cloud: { cloudTime: 0.45, cloudSpread: 0.5 } },
 };
@@ -68,7 +68,7 @@ const VARIANTS = {
 const STAGED = new Set(["indoor", "eco"]);
 
 /** Ein eigener Task, wenn der Browser Luft hat (Safari kennt requestIdleCallback nicht: setTimeout). */
-const idle = () => new Promise((res) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => res(), { timeout: 1200 }) : setTimeout(res, 40)));
+const idle = (timeout = 1200) => new Promise((res) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => res(), { timeout }) : setTimeout(res, 40)));
 
 /** Legt ein Bild auf eine neue Uhr: Eigenbewegung (b.steady.raw aus show-scenes.js) läuft hold Sekunden Show-Uhr lang,
  *  sanft an und aus (steadyClock, keine Finten); swing schwenkt das Bild dabei einmal von −swing nach +swing um die
@@ -114,7 +114,7 @@ export function createFolge(canvas, { burst = [], variant = "himmel", order = nu
   const ready = [];
   let scene = null, seg = 0, swapping = false, playing = false, building = null;
   const field = createField(canvas, {
-    ...V.cloud, playFromStart: V.reel, fitProjected: V.reel, outside: below,
+    ...V.cloud, balanceLights: V.reel, playFromStart: V.reel, fitProjected: V.reel, outside: below,
     flightRate: FLIGHT, flightMax: FLIGHT_MAX, joinLate: true, lightScale: V.light,
     onBeat: (k, b) => field?.setRate(b.rate ?? RATE),
     onTick: advance,
@@ -125,7 +125,7 @@ export function createFolge(canvas, { burst = [], variant = "himmel", order = nu
       // Bei langsamem Netz den Schnitt verschieben, bevor das Bild erlischt.
       const current = tl.beats[tl.beat];
       if (V.reel && (1 - tl.frac) * current.hold < 0.4) {
-        current.hold += 0.5;
+        current.defer(tl.frac * current.hold);
         if (!building) prepare();
       }
       return;
@@ -174,7 +174,9 @@ export function createFolge(canvas, { burst = [], variant = "himmel", order = nu
   async function buildPiece(id) {
     const piece = PIECE[id];
     if (V.reel) {
-      await idle();
+      // Der Auftakt wird schon beim Annähern geladen. Ein langes Idle-Limit
+      // würde ihn während des Scrollens um bis zu 1,2 Sekunden verzögern.
+      if (id !== "feuerwerk") await idle(160);
       const cut = await buildShot(piece);
       return { id, beats: [cut] };
     }
@@ -243,7 +245,7 @@ export function createFolge(canvas, { burst = [], variant = "himmel", order = nu
   }
   const showScene = (s, opts) => {
     if (V.reel) field.relayout();
-    if (V.reel && s.id !== "auftakt") {
+    if (V.reel) {
       const margin = (1 - V.fill * box.h / frame.h) / 2;
       s.beats[0].area = { top: margin, bottom: 1 - margin, width: V.fill * box.w / frame.w, maxZoom: 2 };
     } else zoomAll(s.beats);
@@ -288,16 +290,17 @@ export function createFolge(canvas, { burst = [], variant = "himmel", order = nu
     place,
     /** Ist das nächste Stück gebaut? (Wer schnell zurückkommt, wartet sonst auf es.) */
     canEnter: () => ready.length > 0,
-    /** Für den Anflug: die Blüte steht (unsichtbar) bereit; Lage der 300 Drohnen in Seitenkoordinaten und Lichtgröße. */
+    /** Für den Anflug die 300 Übergabepunkte und ihre Lichtgröße bereitstellen. */
     enter(b, vw) {
       place(b, vw);
       if (!ready.length) return null;
       if (V.reel) {
-        const bloom = { ...burstBeat(), hold: 0.42, rate: 1, stillAt: 0,
-          live: (p, j, t, o) => { o[3] = sweep(1, 0.42 - t, j / NV); } };
-        scene = { beats: [bloom], id: "auftakt" };
+        // Der Schwarm erlischt während des Aufstiegs. Das erste Bild liegt
+        // bereits auf seiner eigenen Uhr bei null, auch wenn der Tab pausiert.
+        scene = ready.shift();
         field.setPaused(true);
         showScene(scene, { instant: true });
+        prepare();
         return { pts: this.peek(), radius: field.radius() };
       }
       const first = ready.shift();

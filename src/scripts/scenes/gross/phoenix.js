@@ -366,7 +366,7 @@ function colorOf(c) {
 }
 
 const built = new Map();
-function buildPhoenix(k) {
+export function buildPhoenix(k) {
   if (built.has(k)) return built.get(k);
   const C = [];
   headCands(C);
@@ -544,9 +544,8 @@ const groupsOf = (M, litPts, rest) => [
 // ---------------------------------------------------------------------------------------------------------------------
 // Schwingenflug als ein durchgehender Beat (phoenix3d und phoenixStory)
 // ---------------------------------------------------------------------------------------------------------------------
-function flightScene(n, caption, liftBase) {
-  const k = Math.min(n, CAP);
-  const M = buildPhoenix(k);
+function flightScene(n, caption, liftBase, M) {
+  const k = M.base.length;
   const pose = makeFlight(M, liftBase);
   const light = makeLight(M);
   const at = (t) => Array.from({ length: k }, (_, j) => [...pose(j, t, [0, 0, 0]), ...M.cols[j]]);
@@ -593,14 +592,18 @@ function flightScene(n, caption, liftBase) {
   };
 }
 
-/** 3D: majestätischer Schwingenflug. */
-function phoenix3d(n, caption) {
-  return flightScene(n, caption || 'Phönix im majestätischen Feuerflug', 0);
+// Die Auswahl aus den Federkonturen kostet beim ersten Aufruf mehrere
+// Frames. Im Reel übernimmt der Geometrie-Worker sie während des Feuerwerks.
+function flight(liftBase) {
+  return (n, caption, _version, compute) => {
+    const k = Math.min(n, CAP);
+    const render = model => flightScene(n, caption || 'Phönix im majestätischen Feuerflug', liftBase, model);
+    if (!compute || built.has(k)) return render(buildPhoenix(k));
+    return compute('phoenixModel', k).then(model => {
+      built.set(k, model);
+      return render(model);
+    });
+  };
 }
 
-/** 3D+: direkt im Schwingenflug, leicht angehoben (früher mit Aufstieg und Entfalten davor). */
-function phoenixStory(n, caption) {
-  return flightScene(n, caption || 'Phönix im majestätischen Feuerflug', 0.04);
-}
-
-export const builders = { phoenix3d, phoenixStory };
+export const builders = { phoenix3d: flight(0), phoenixStory: flight(0.04) };

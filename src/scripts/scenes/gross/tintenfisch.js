@@ -363,6 +363,11 @@ function scene(model, state) {
     // die ganze Figur: Lage und Schwenk
     o[0] += st.dx; o[1] += st.dy;
     yaw(o, st.yaw, st.dx, 0); pitch(o, 0.06);
+    // Die Nahaufnahme folgt dem ganzen Tier einschließlich der Tinte. Alle
+    // drei Achsen teilen denselben Maßstab, damit die Armform erhalten bleibt.
+    if (st.close) {
+      o[0] *= st.close; o[1] = o[1] * st.close + st.follow; o[2] *= st.close;
+    }
     return o;
   };
   return { pose, state: (T) => { ready(T); return st; } };
@@ -433,7 +438,7 @@ const CURL0 = 8.3, CURL_DUR = 2.25, CURL_STEP = 0.33;
 // Der Körper schießt hoch, wenn die Arme zusammen sind, und gleitet, während sie auffächern (lag: Verzug des Schubs nach
 // Beginn des Stoßes); stiege er schon während des Schlags, wäre der Weg der Arme im Stoß viel kürzer als beim Auffächern,
 // und der Finten-Wächter läse das als Ausholen
-const JET = { st1: [13.8, 2.4], fan1: [16.3, 1.8], st2: [18.2, 2.1], fan2: [20.4, 1.9], rise: [0.42, 0.39], lag: [2.1, 2.12], spread: 0.3 };
+const JET = { st1: [13.8, 2.4], fan1: [16.3, 1.8], st2: [18.2, 2.1], fan2: [20.4, 2.08], rise: [0.42, 0.39], lag: [2.1, 2.12], spread: 0.3 };
 const bump = (x, w) => (x <= 0 || x >= w ? 0 : Math.sin((Math.PI * x) / w) ** 2);
 const prog = ([t0, d], T) => ease((T - t0) / d);
 // Der Ansatz nimmt den Wasserstoß kurz vor dem Mantelschub auf. Der
@@ -470,7 +475,13 @@ function stateStory(T) {
   const lift = JET.rise[0] * ease((T - JET.st1[0] - JET.lag[0]) / 2.0) + JET.rise[1] * ease((T - JET.st2[0] - JET.lag[1]) / 2.0);
   // Die leichte Strömung trägt Kopf und Armkranz auch zwischen den Schüben.
   const drift = T * TAU / 9;
-  return { arms, dx: 0.065 * Math.sin(drift), dy: lerp(HIDE.dy, 0, rise) + lift + 0.055 * Math.cos(drift), squeeze: sq, yaw: 0.2 * Math.sin((T * TAU) / 17) * rise };
+  // Zuerst braucht nur der eingerollte Krake Platz. Den ersten Anstieg
+  // beim Öffnen abfangen, dann vor dem ersten Wasserstoß sanft zurückgehen.
+  // Die gleiche Szenenuhr läuft ohne Kameraschnitt über alle vier Akte.
+  const near = 1 - ease((T - (JET.st1[0] - 1.65)) / 3.75);
+  const close = 1 + near * 0.5;
+  const follow = near * lerp(0.56, 0.02, rise);
+  return { arms, close, follow, dx: 0.065 * Math.sin(drift), dy: lerp(HIDE.dy, 0, rise) + lift + 0.055 * Math.cos(drift), squeeze: sq, yaw: 0.2 * Math.sin((T * TAU) / 17) * rise };
 }
 
 function build(n, state) {
@@ -483,30 +494,31 @@ const groupsOf = (model, pts) => [
   part('koerper', pts.slice(model.A, -model.inkN), { rigid: true }),
   part('tinte', pts.slice(-model.inkN), { rigid: true }),
 ];
-const fitOf = (b, times, ink = true) => times.flatMap((T) => {
-  const pts = b.at(T);
-  if (!ink) pts.length -= b.model.inkN;
-  return pts.filter((_, j) => j % 3 === 0);
-});
+// Nur die Silhouette von Kopf und Armen bestimmt die Kamera. Die Tinte
+// strömt frei über den unteren Bildrand, auch im Startseiten-Reel.
+function framing(b, times) {
+  const fitCount = b.model.A + b.model.Bd;
+  const fitPts = [];
+  for (const t of times) for (let j = 0; j < fitCount; j += 3) {
+    fitPts.push(b.sc.pose(j, t, [0, 0, 0]));
+  }
+  return { fitCount, fitPts, zoom: 1.08 };
+}
 
 export const builders = {
   octopus3d: (n, caption) => {
     const b = build(n, state3d), hold = 14;
-    return { beats: [{ ...act(groupsOf(b.model, b.at(0)), { caption, hold, shimmer: false, live: (p, j, t, o) => { b.sc.pose(j, t, o); lightOf(b.model, j, t, o); } }), fitPts: fitOf(b, [0, 1, 2, 3, 4, 5, 6, 7, 8.5, 10, 11.5, 13, 14]) }] };
+    return { beats: [{ ...act(groupsOf(b.model, b.at(0)), { caption, hold, shimmer: false, live: (p, j, t, o) => { b.sc.pose(j, t, o); lightOf(b.model, j, t, o); } }), ...framing(b, [0, 1, 2, 3, 4, 5, 6, 7, 8.5, 10, 11.5, 13, 14]) }] };
   },
   octopusStory: (n) => {
     const b = build(n, stateStory);
-    // Auch beim Aufstieg denselben Ausschnitt behalten. Die Tinte erscheint
-    // erst beim Rückstoß und zählt davor nicht zur sichtbaren Höhe.
-    const fitPts = [
-      ...fitOf(b, [0, 3.5, 5, 6.5, 8, 9, 10, 11, 12, 13.5], false),
-      ...fitOf(b, [14.5, 15.4, 16.3, 17.2, 18.1, 18.8, 19.6, 20.4, 21.4, 22.5]),
-    ];
+    const camera = framing(b, [0, 2, 3.5, 5, 6.5, 8, 9, 10, 11, 12, 13.5,
+      14.5, 15.4, 16.3, 17.2, 18.1, 18.8, 19.6, 20.4, 21.4, 22.5]);
     const caps = ['tintenfisch.inTheReef', 'tintenfisch.armsOpen', 'tintenfisch.armsCurl', 'tintenfisch.jet'];
     return { beats: caps.map((key, a) => ({ ...act(groupsOf(b.model, b.at(ACT[a])), { caption: message(key), clock: 'authored', seamless: a > 0, hold: ACT[a + 1] - ACT[a], shimmer: false, live: (p, j, t, o) => {
       const T = Math.min(ACT[a + 1], ACT[a] + Math.max(0, t)); b.sc.pose(j, T, o); lightOf(b.model, j, T, o, true);
       // eingerollt: die Augen leuchten zuerst, die Arme kommen nach (es regt sich etwas)
       if (a === 0 && j < b.model.A) o[3] *= 0.75 + 0.25 * smooth((T - 0.8) / 1.5);
-    } }), fitPts, ...(a === 3 ? { frame: 'aufstieg' } : {}) })) };
+    } }), ...camera, ...(a === 3 ? { frame: 'aufstieg' } : {}) })) };
   },
 };

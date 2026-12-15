@@ -1,13 +1,12 @@
 import { t as message } from '../../i18n/ui.mjs';
 // Winter & Silvester (eleventh version): firework made of light, the snowflake and the tree of lights.
 // Firework after FlyingStars' own (round 2, Frühlingsnacht 2:10–2:25, S3fuZRsYIvc): stars of straight drone chains,
-// one colour per star, full within a blink, standing for seconds, several overlapping with staggered starts; the
-// drones barely move, the burst is light. Tree after the spiral tree (FSR-018): a conical helix, light climbing it.
+// one colour per star. Light overtakes the outward drift, gravity bends the cooling tips down.
+// Tree after the spiral tree (FSR-018): a conical helix, light climbing it.
 import { TAU, WARM, GOLD, PINK, VIOLET, CYAN, ORANGE, GREEN, DIAMOND, mix, paint, frac, smooth, hash, yaw, roll, pitch, sparkle, chase, trace, share, part, act } from "../show-motion.js";
 import { bottle3d, cork } from "../show-shapes.js";
 
 export const builders = {};
-const EMBER = [178, 52, 34]; // a cooling spark: what the tips of a star turn into as it glows out
 
 // ---------- firework ----------
 /**
@@ -26,55 +25,77 @@ const starPos = (d) => d.c.map((v, a) => v + d.dir[a] * d.r * d.R);
 /** Directions spread over a sphere (golden angle): the rays of a star that bursts in every direction. */
 const sphereDirs = (m) => Array.from({ length: m }, (_, i) => { const y = 1 - ((i + 0.5) / m) * 2, s = Math.sqrt(1 - y * y), a = i * 2.39996 + 0.4; return [Math.cos(a) * s, y, Math.sin(a) * s]; });
 
-/**
- * The light of one star, s seconds after its ignition (Frühlingsnacht 2:12 at 30 fps): a faint glimmer just before,
- * then full light within a blink; a short front may run out along the rays. A white-gold flash settles into the
- * star's colour, the rays waver a little while it stands, then it glows out from the core, the tips last, crackling.
- */
-function starGlow(d, s, { front = 0.1, stand = 2.4, out = 1.0, flash = 0.6, off = 0.05 } = {}) {
-  if (s < -0.4) return off;
-  const at = s - front * d.r;
-  if (at < 0) return off + 0.16 * smooth((s + 0.4) / 0.4);
-  const lit = (1 + flash * Math.exp(-at / 0.35)) * (1 + 0.07 * Math.sin(at * 5 + d.ray * 2.3));
-  if (at < stand) return lit;
-  const e = Math.exp(-(at - stand) / (out * (0.4 + 0.8 * d.r)));
-  return off + (lit - off) * e * (1 + 0.35 * (1 - e) * Math.sin(at * (8 + 7 * hash(d.ray * 7.3 + d.r * 13))));
+// A short wave of light overtakes the expanding rays. Drag slows the outward
+// motion while the longer rays fall farther. The reset happens in the dark.
+function bloom(d, age, o, { life = 3.2, rain = false, sphere = false } = {}) {
+  const t = Math.max(0, age);
+  const reach = 1 - Math.exp(-1.4 * t);
+  const r = d.R * d.r * (0.56 + 0.51 * reach);
+  const fall = rain ? smooth((t - 1.65) / 3.7) : 0;
+  o[0] = d.c[0] + r * d.dir[0];
+  o[1] = d.c[1] + r * d.dir[1] * (1 - 0.7 * fall)
+    - r * (0.035 * t * t + 0.9 * fall * d.r);
+  o[2] = d.c[2] + r * d.dir[2];
+  if (sphere) yaw(o, 0.38 * t, d.c[0], d.c[2]);
+
+  const wave = age - 0.22 * d.r;
+  const on = smooth((wave + 0.12) / 0.17);
+  const off = rain ? 0 : smooth((t - life + 1.35 - d.r * 0.4) / 0.95);
+  const flash = Math.exp(-Math.max(0, wave) * 3);
+  const glint = sparkle(d.ray * 13 + d.r, t, 0.83, 1.19);
+  o[3] = on * (1 - off) * (glint + 0.6 * flash + (rain ? fall * chase(d.r, t, 0.4, 0.65, 0, 0.5) : 0));
+  const gold = rain ? smooth((t - 2) / 1.25) : 0;
+  for (let k = 0; k < 3; k++) {
+    const cool = d.col[k] + (WARM[k] - d.col[k]) * flash * 0.5;
+    const ember = GOLD[k] + (ORANGE[k] - GOLD[k]) * d.r * 0.65;
+    o[4 + k] = cool + (ember - cool) * gold;
+  }
 }
-/** Seconds since the star last ignited, for a star repeating every P seconds; the glimmer before counts as negative. */
-const cycle = (t, P, delay) => P * frac((t - delay + 0.4) / P) - 0.4;
-/** The tips sink a little while the star glows out (gravity), and rise back in the dark before the next burst. */
-const droop = (d, s, stand, P) => (s < 0 ? 0 : -0.1 * d.r * d.r * d.R * smooth((s - stand) / 1.8) * (1 - smooth((s - (P - 1.4)) / 0.9)));
-/** A star's colour with the cooling built in: a gold-white core, the star colour, tips going ember red. */
-const cooling = (d) => mix(mix(d.col, GOLD, 0.35 * (1 - d.r)), EMBER, 0.5 * smooth((d.r - 0.55) / 0.45));
+
+function repeatingStars(drones, caption, period) {
+  const life = period - 0.95;
+  function pose(d, t, o) {
+    const age = period * frac((t - d.delay + 0.1) / period) - 0.1;
+    bloom(d, age, o, { life });
+    // Bring every ray home before its next wave, including the unlit drones.
+    if (age > life) {
+      const u = smooth((age - life) / (period - 0.1 - life));
+      for (let k = 0; k < 3; k++) o[k] += (d.c[k] + d.R * d.r * 0.56 * d.dir[k] - o[k]) * u;
+    }
+  }
+  const pts = drones.map(d => {
+    const o = [];
+    pose(d, 0, o);
+    return [...o.slice(0, 3), ...d.col];
+  });
+  const fitPts = drones.map(starPos);
+  const tip = [];
+  for (const d of drones) if (d.r === 1) {
+    bloom(d, life - 0.25, tip, { life });
+    fitPts.push(tip.slice(0, 3));
+  }
+  return { beats: [{ pts, caption, fitPts, hold: period, stillAt: 1.85,
+    clock: 'authored', run: false, shimmer: false,
+    live: (b, j, t, o) => pose(drones[j], Math.max(0, t), o),
+  }] };
+}
 
 builders.fireworkSpark = (n, caption) => {
-  // three places in turn, one colour each; always two of them glowing, the third resting
-  const P = 4.2, specs = [[[-0.62, 0.2, 0], 0.62, GOLD, 0, 0.2], [[0.6, 0.38, 0], 0.55, CYAN, 1.4, 0], [[0.02, -0.5, 0], 0.5, PINK, 2.8, 0.35]];
+  const specs = [[[-0.62, 0.2, 0], 0.62, GOLD, 0, 0.2], [[0.6, 0.38, 0], 0.55, CYAN, 1.4, 0], [[0.02, -0.5, 0], 0.5, PINK, 2.8, 0.35]];
   const counts = share(n, specs.map((q) => q[1])), drones = specs.flatMap(([c, R, col, delay, turn], q) => fireStar(counts[q], { c, R, rays: 8, turn, col, delay }));
-  return { beats: [{ pts: paint(drones.map(starPos), (p, j) => drones[j].col), caption, shimmer: false, live: (b, j, t, o) => {
-    const d = drones[j]; o[3] = starGlow(d, cycle(t, P, d.delay), { front: 0.06, stand: 2.2, out: 0.8, flash: 0.35, off: 0.06 });
-  } }] };
+  return repeatingStars(drones, caption, 4.2);
 };
 
 builders.fireworkHorizon = (n, caption) => {
-  // stars of different size and colour bloom one after the other and overlap; a quick front runs out along the rays,
-  // the flash cools into the star's colour, the tips sink a little and glow out in ember red
   const P = 5.2, specs = [
     [[-0.5, 0.22, 0], 0.66, GOLD, 9, 0], [[0.12, -0.5, 0.1], 0.46, PINK, 8, 0.6], [[0.66, 0.42, -0.1], 0.52, CYAN, 8, 1.3],
     [[1.05, -0.42, 0], 0.32, ORANGE, 7, 2.1], [[-1.0, -0.5, 0], 0.32, VIOLET, 7, 2.7], [[0.02, 0.95, -0.2], 0.3, GOLD, 7, 3.4],
   ];
   const counts = share(n, specs.map((q) => q[1])), drones = specs.flatMap(([c, R, col, rays, delay], q) => fireStar(counts[q], { c, R, rays, turn: q * 0.4, col, delay }));
-  return { beats: [{ pts: paint(drones.map(starPos), (p, j) => cooling(drones[j])), caption, shimmer: false, live: (b, j, t, o) => {
-    const d = drones[j], s = cycle(t, P, d.delay);
-    o[3] = starGlow(d, s, { front: 0.28, stand: 2.0, out: 1.1, flash: 0.75 });
-    o[1] += droop(d, s, 2.0 + 0.28 * d.r, P);
-  } }] };
+  return repeatingStars(drones, caption, P);
 };
 
-builders.fireworkStory = (n, caption) => {
-  // Leuchtspur → a star bursting in every direction → stars in waves, the front ones larger → all at once → Goldregen.
-  // Parts: the trail (rising column, later a small star of its own), the big star, the wave stars. The stars stand
-  // where they burst from the first act on; acts change their light, only the Goldregen moves the drones.
+builders.fireworkStory = (n, caption, { build, whole = false } = {}) => {
   const TR = 36, BG = 112, WV = n - TR - BG;
   const BIG = { c: [0, 0.3, 0], R: 0.78 };
   const column = Array.from({ length: TR }, (_, i) => ({ u: (i + 0.5) / TR, p: [0.012 * Math.sin(i * 1.7), -1.2 + (1.42 * (i + 0.5)) / TR, 0] }));
@@ -87,42 +108,80 @@ builders.fireworkStory = (n, caption) => {
   ];
   const wc = share(WV, WAVES.map((q) => q[1]));
   const waves = WAVES.flatMap(([c, R, col, delay], q) => fireStar(wc[q], { c, R, rays: 8, turn: q * 0.5, col, delay }));
-  const stars = (list) => paint(list.map(starPos), (p, j) => list[j].col);
-  const parts = (trail) => [part("trail", trail), part("big", stars(big)), part("waves", stars(waves))];
-  const columnPts = paint(column.map((q) => q.p), (p, j) => mix(ORANGE, GOLD, column[j].u));
-  // the big star turns a little to one side and back (it is a star in every direction), resting at the act's ends
-  const turn = (o, t, hold, a = 0.7) => yaw(o, a * 0.5 * (1 - Math.cos((TAU * Math.min(Math.max(t, 0), hold)) / hold)), BIG.c[0], BIG.c[2]);
-  const OFF = 0.025;
-  // Goldregen: every ray bends down under its own weight, the light runs down along it
-  const willow = (d) => { const r = 0.2 + 0.9 * d.r; return [d.c[0] + d.R * d.dir[0] * r, d.c[1] + d.R * (d.dir[1] * r * 0.45 + 0.1 * r - 1.25 * r * r), d.c[2] + d.R * d.dir[2] * r]; };
-  const rainColour = (list) => paint(list.map(willow), (p, j) => mix(GOLD, ORANGE, list[j].r * 0.8));
-  return { beats: [
-    act(parts(columnPts), { caption: message('winter.aTrailOfLightRises'), hold: 2.4, live: (b, j, t, o) => {
-      if (j < TR) { const h = 1.05 * smooth(t / 1.9), du = h - column[j].u; o[3] = du < 0 ? OFF + 0.6 * Math.exp(-((du / 0.03) ** 2)) : 0.25 + 1.3 * Math.exp(-du / 0.05) + 0.35 * Math.exp(-du / 0.3) * sparkle(j, t, 0.6, 1.4); }
-      else if (j < TR + BG) o[3] = OFF + 0.14 * smooth((t - 1.6) / 0.6) * (1 - big[j - TR].r);
-      else o[3] = OFF;
-    } }),
-    act(parts(columnPts), { caption: message('winter.andBloomsAsAStarInEveryDirection'), hold: 3.6, live: (b, j, t, o) => {
-      if (j < TR) o[3] = OFF + 0.6 * Math.exp(-t / 0.8) * column[j].u * sparkle(j, t, 0.6, 1.4);
-      else if (j < TR + BG) { o[3] = starGlow(big[j - TR], t - 0.1, { front: 0.4, stand: 99, flash: 0.9 }); turn(o, t, 3.6); }
-      else o[3] = OFF;
-    } }),
-    act(parts(stars(tStar)), { caption: message('winter.starsBloomInWavesLargeInFrontSmallBehind'), hold: 4.6, live: (b, j, t, o) => {
-      if (j < TR) o[3] = starGlow(tStar[j], t - tStar[j].delay, { front: 0.15, stand: 1.8, flash: 0.6, off: OFF });
-      else if (j < TR + BG) { const d = big[j - TR], e = Math.exp(-Math.max(0, t) / (0.5 + 1.2 * d.r)); o[3] = OFF + (1 - OFF) * e * (1 + 0.35 * (1 - e) * Math.sin(t * 9 + d.ray)); }
-      else { const d = waves[j - TR - BG]; o[3] = starGlow(d, t - d.delay, { front: 0.15, stand: 1.9, flash: 0.6, off: OFF }); }
-    } }),
-    act(parts(stars(tStar)), { caption: message('winter.finaleAllStarsAtOnce'), hold: 3, live: (b, j, t, o) => {
-      const d = j < TR ? tStar[j] : j < TR + BG ? big[j - TR] : waves[j - TR - BG];
-      o[3] = starGlow(d, t - 0.15 - 0.05 * hash(d.ray + (d.c[0] * 9)), { front: 0.25, stand: 99, flash: 1.0 });
-      if (j >= TR && j < TR + BG) turn(o, t, 3, -0.5);
-    } }),
-    act([part("trail", rainColour(tStar)), part("big", rainColour(big)), part("waves", rainColour(waves))], { caption: message('winter.andGoldenRainFalls'), live: (b, j, t, o) => {
-      const d = j < TR ? tStar[j] : j < TR + BG ? big[j - TR] : waves[j - TR - BG];
-      o[1] -= 0.16 * d.r * d.R * smooth(Math.max(0, t) / 6);
-      o[3] = chase(d.r, t, 0.32, 0.5, 0.4, 1.45) * sparkle(j, t, 0.85, 1.15);
-    } }),
-  ].map((b) => ({ ...b, shimmer: false })) };
+  const stars = [...tStar, ...big, ...waves];
+  const cuts = [0, 1.15, 2.8, 6.7, 9.15, 11.6];
+  const captions = [
+    message('winter.aTrailOfLightRises'),
+    message('winter.andBloomsAsAStarInEveryDirection'),
+    message('winter.starsBloomInWavesLargeInFrontSmallBehind'),
+    message('winter.finaleAllStarsAtOnce'),
+    message('winter.andGoldenRainFalls'),
+  ];
+  // Single timeline for every chapter. The configurator also plays the final
+  // two chapters on their own, without the previous wave in the background.
+  function sky(j, t, o) {
+    const d = stars[j];
+    if (j < TR && t < cuts[1] + 1.3) {
+      const { p, u } = column[j];
+      const tail = 0.13 + 0.87 * t / cuts[1] - u;
+      const travel = smooth((t - cuts[1] - 0.5) / 0.8);
+      for (let k = 0; k < 3; k++) {
+        o[k] = p[k] + (d.c[k] + d.R * d.r * 0.56 * d.dir[k] - p[k]) * travel;
+        o[4 + k] = ORANGE[k] + (GOLD[k] - ORANGE[k]) * u;
+      }
+      o[3] = smooth((tail + 0.045) / 0.055) * (1.65 * Math.exp(-Math.max(0, tail) * 5)
+        + 0.24 * sparkle(j, t)) * (1 - smooth((t - cuts[1]) / 0.5));
+      return;
+    }
+    const sphere = j >= TR && j < TR + BG;
+    const age = sphere ? t - cuts[1] + 0.08 : t - cuts[2] - d.delay;
+    bloom(d, age, o, { life: sphere ? 3.2 : 2.55, sphere });
+  }
+  function finale(j, t, o) {
+    const d = stars[j], sphere = j >= TR && j < TR + BG;
+    const delay = sphere ? -0.07 : 0.04 + 0.23 * hash(d.c[0] * 9);
+    bloom(d, t - delay, o, { rain: true, sphere });
+  }
+  const prev = [];
+  function pose(j, t, final, o) {
+    if (!final) return sky(j, t, o);
+    const age = t - cuts[3];
+    finale(j, age, o);
+    if (whole && age < 0.9) {
+      sky(j, t, prev);
+      const u = smooth(age / 0.9);
+      for (let k = 0; k < 7; k++) o[k] = prev[k] + (o[k] - prev[k]) * u;
+    }
+  }
+  const fitPts = [...column.map(q => q.p), ...stars.map(starPos)];
+  // Only the finale needs space for the descending trails.
+  if (whole || build === 'fireworkFinale') {
+    const tip = [];
+    for (let j = 0; j < n; j++) if (stars[j].r === 1) {
+      finale(j, cuts[5] - cuts[3], tip);
+      fitPts.push(tip.slice(0, 3));
+    }
+  }
+  return { beats: captions.map((label, i) => {
+    const begin = cuts[i], end = cuts[i + 1], final = i >= 3;
+    const pts = stars.map((d, j) => {
+      const o = [];
+      pose(j, begin, final, o);
+      return [...o.slice(0, 3), ...o.slice(4)];
+    });
+    return act([part('trail', pts.slice(0, TR)), part('big', pts.slice(TR, TR + BG)), part('waves', pts.slice(TR + BG))], {
+      caption: label, fitPts, hold: end - begin, stillAt: (end - begin) * 0.61,
+      clock: 'authored', seamless: i > 0 && (i !== 3 || whole), shimmer: false, run: false,
+      live: (b, j, t, o) => {
+        pose(j, Math.min(end, begin + Math.max(0, t)), final, o);
+        // Keep sparks on incoming flights. A dark target would otherwise
+        // extinguish the outgoing formation well before the first ignition.
+        if (t < 0 && (i === 0 || i === 3)) {
+          o[3] = Math.max(o[3], smooth(-t / 0.55) * sparkle(j, t, 0.22, 0.68));
+        }
+      },
+    });
+  }) };
 };
 
 // ---------- snowflake and tree of lights ----------

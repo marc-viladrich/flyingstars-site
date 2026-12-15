@@ -13,7 +13,7 @@ import { t as message } from '../i18n/ui.mjs';
 //   die Lichter etwas kleiner (beat.drones, show-field.js).
 // - 600 Drohnen zeigt die 3D-Maske aus Bokkenrijders statt des Feuerwerks.
 // - schneller (REEL_RATE 3), die Wolke kürzer und ruhiger (cloudTime, cloudSpread an createField)
-// - jedes Motiv vollständig auf der Bühne (zoom < 1 an jedem Bild, Rand für Eigenbewegung und Tiefe)
+// - jedes Motiv vollständig auf der Bühne (projizierter Rand für Eigenbewegung und Tiefe)
 // Runde 9 (Marc):
 // - drei Abläufe (REELS): „start“ (Startseite), „marke“ (Werbung, corporate Motive) und „hochzeit“; die Komponente
 //   wählt mit der Prop `reel`, das Skript liest data-reel
@@ -35,7 +35,7 @@ import { counter } from "./count-to.js";
 import { SHOW_PACKAGES, DRONES_MAX, ART_TIER, TWO_D_LIMIT, artMin, packageForDrones } from "../content/show-packages.ts";
 import { createField } from "./show-field.js";
 import { prepareFieldRenderer } from "./show-field-renderer.js";
-import { rankOf } from "./show-tempo.js";
+import { rankOf, TEMPO } from "./show-tempo.js";
 import { TAU, yaw } from "./show-motion.js";
 import { buildSequence } from "./show-scenes.js";
 import { once } from "./scenes/load-once.js";
@@ -55,8 +55,12 @@ const idle = () => new Promise((res) => (typeof requestIdleCallback === "functio
 export const REEL_RATE = 3.4; // Runde 10: jeder Ablauf unter 25 s
 /** Die lebendige Wolke im Showreel: 55 % der Mindestdauer, Bahnen halb so weit ausgestellt. */
 export const REEL_CLOUD = { cloudTime: 0.55, cloudSpread: 0.5 };
-/** Rand auf der Bühne: das Motiv füllt höchstens 82 % (Eigenbewegung, 3D-Tiefe, schmale Bühnen). */
-const ZOOM = 0.82;
+/** Die projizierte Einpassung hält bereits Rand für Bewegung und Perspektive frei. */
+const ZOOM = 1.04;
+export const TEASER_FIELD = {
+  ...REEL_CLOUD, balanceLights: true, fitProjected: true,
+  flightRate: REEL_RATE, flightMax: 0.72,
+};
 
 const WEDDING_DOVE = { occasion: "hochzeit", motif: "taube", build: "showclip:wh-taube:brightness=1.18", label: message('showTeaser.weddingDove'), drones: [100], arts: ["2d"] };
 
@@ -99,7 +103,7 @@ export const REELS = {
     { occasion: "festival", motif: "elbphilharmonie", drones: [250] },
     { occasion: "launch", kind: "showcaseLogo", logoId: "fckoeln", drones: [300] },
     // Runde 8 (Marc, 14.12.2026: „im Teaser erst bei 500, voll unnötig“): Deutschland und Europa schon bei 300, wie im Konfigurator
-    { occasion: "festival", motif: "deutschlandfahne", drones: [300], beats: [-1] }, // Deutschland in Schwarz-Rot-Gold (Runde 7)
+    { occasion: "festival", motif: "deutschlandfahne", drones: [300], beats: [-1], from: 1.6 }, // Deutschland in Schwarz-Rot-Gold (Runde 7)
     { occasion: "festival", motif: "eufahne", drones: [300], beats: [-1], cloud: false }, // Runde 7: Europafahne, direkter Flug aus Deutschland
     { occasion: "launch", motif: "roboter", drones: [400], beats: [-2, -1] }, // Assembly/Disassembly: Roboter wird Greifarm
     // Echte Bokkenrijders-Referenzspuren (600 Drohnen): Totenkopf mit Zylinder → Flammen → Teufelskopf
@@ -195,9 +199,15 @@ async function showcaseLogoBeat(logoId) {
   // PUMA springt über dieselbe Rig-Animation wie im Logo-Modus; alle übrigen Showcase-Logos bleiben statisch.
   const motion = showcaseLogoMotion(logo.id, pts);
   return {
-    pts,
-    hold: motion ? motion.hold : 2.6,
-    ...(motion ? { fitPts: motion.fitPts, live: motion.live } : {}),
+    // Der Umbau endet in der Startpose. Auch die Platzzuordnung des Feldes
+    // muss diese sehen, sonst fliegt jede Drohne nochmals zum fertigen Logo.
+    pts: motion ? motion.poseAt(0) : pts,
+    hold: motion ? motion.phases.at(-1).to : 2.6,
+    ...(motion ? { fitPts: motion.fitPts, live(_p, j, t, out) {
+      const p = pts[j];
+      out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
+      motion.live(p, j, t, out);
+    } } : {}),
     run: true,
     frame: `sc-${logo.id}`,
     caption: message('logoShowcase.caption', { name: logo.label, n: logo.n }),
@@ -249,6 +259,26 @@ function lockItem(r, tier, motif, own) {
   return { ...r, drones, beats, tier: r.kind === "logo" ? undefined : tier, artTier: tier };
 }
 
+// Im kurzen Teaser endet ein Umbau direkt mit der letzten Landung. Für
+// lückenlose Anschlüsse nutzt das Feld die tatsächliche Lage der Drohnen.
+// Nur wenn die Positionen stimmen, kann es den zweiten Anflug überspringen.
+function teaserTiming(beat, previous, trim = 0) {
+  if (beat.umbau || previous?.umbau || (previous && beat.frame === previous.frame)) beat.seamless = true;
+  if (beat.steady) {
+    // Die Konfigurator-Uhr legt auf jede eigene Bewegung eine zusätzliche
+    // Anfahr- und Bremsrampe. Im Teaser geht sie direkt in den Flug über.
+    const { raw, from, end } = beat.steady;
+    beat.hold = end - from - trim;
+    beat.live = (p, j, t, o) => raw(p, j, Math.min(end, from + trim + Math.max(0, t)), o);
+  }
+  if (beat.umbau) beat.hold = Math.max(...beat.umbau.leave) + beat.umbau.fly;
+  if (beat.run && !beat.live && !beat.runLight) {
+    // Den Glanz über die ganze Standzeit der statischen Wort- und Bildmarken führen.
+    beat.runLight = { ...TEMPO.logoRun, delay: -beat.hold * 0.24, duration: beat.hold * 1.5, period: beat.hold * 1.5 };
+  }
+  return beat;
+}
+
 /** Baut die Szene eines Ablaufs: je Eintrag und Drohnenzahl die gewählten Bilder, in der Paketfarbe, als eigenes Motiv.
  * Jede Stufe bekommt ihren eigenen Bildausschnitt (frame), damit ein 2D-Bild nicht nach dem Rahmen einer Geschichte
  * skaliert wird; das Logo behält seinen Maßstab über 100–300 Drohnen. art: der Ablauf in nur dieser Art (lockItem);
@@ -294,6 +324,7 @@ function reelParts(reel, { art = null, zoom = ZOOM } = {}) {
         if (r.kind === "text") pick = pick.map((b) => ({ ...b, live: undefined, run: true, hold: 2.2 }));
       }
       const framed = pick.map((b, i) => ({ ...b, segment, zoom, cloud: viaCloud && step === 0 && i === 0, drones: n, reel: { ...r, pkg, n } }));
+      if (reel !== "hochzeitHero") framed.forEach((b, i) => teaserTiming(b, framed[i - 1], i === 0 ? r.from : 0));
       if (!(viaUmbau && step === 0 && prev)) return framed;
       // Runde 7: das Bild davor setzt sich zu diesem zusammen, ohne Wolke; das Bild danach beginnt nahtlos
       framed[0] = { ...framed[0], cloud: false, seamless: true };
@@ -323,24 +354,25 @@ async function reelJoin(last, first) {
   if (last !== first && last?.reel?.loop && last.handoff) return loopBeat(last, first);
 }
 
-/** Startbild und ein Bild Vorlauf. Bei verspätetem Nachschub steht das letzte Bild weiter. */
+/** Zwei Abschnitte Vorlauf, damit kurze Logos beim Nachladen nicht warten müssen. */
 export async function openReel(field, reel, options) {
   const parts = reelParts(reel, options), scene = { beats: await parts[0]() };
-  let next = 1, leadAt = 0, pending = false;
+  const starts = [0];
+  let next = 1, pending = false;
   if (next === parts.length) scene.loopTo = 0;
   const advance = (beat) => {
-    if (pending || beat < leadAt || next === parts.length) return;
+    if (pending || beat < (starts[next - 2] ?? 0) || next === parts.length) return;
     pending = true;
-    idle().then(async () => {
+    parts[next](scene.beats).then(async (beats) => {
       if (!field.isShowing(scene)) { pending = false; return; }
-      const beats = await parts[next](scene.beats);
       const complete = next + 1 === parts.length;
       const join = complete && await reelJoin(beats.at(-1), scene.beats[0]);
       if (join) beats.push(join);
-      leadAt = scene.beats.length;
+      starts.push(scene.beats.length);
       next += 1;
       pending = false;
       field.extend(scene, beats, { complete, joined: Boolean(join) });
+      advance(field.beat());
     }).catch(() => {
       // Die Bühne bleibt stehen. Auch nach einem abgebrochenen Netzwechsel kann die Runde weiterlaufen.
       setTimeout(() => {
@@ -368,6 +400,7 @@ async function handover(before, next) {
   const prev = before.at(-1), same = (b) => (b.segment ?? 0) === (prev.segment ?? 0) && (b.frame ?? "") === (prev.frame ?? "");
   const fitPts = before.filter(same).flatMap((b) => b.fitPts ?? b.pts.map((p) => p.slice(0, 3)));
   const morph = reassemble(prev, next, { caption: next.caption, order: (p) => p[0], leaveOrder: (p) => p[0], layers: 8, movers: "even", sparkle: 0.4, spread: 2.6, fly: 2.5, keepLit: true, refit: true, seamless: true });
+  teaserTiming(morph);
   return Object.assign(morph, { segment: next.segment, frame: `uebergabe-${next.segment}`, zoom: prev.zoom, fitPts, cloud: false, drones: next.drones, reel: next.reel });
 }
 
@@ -418,7 +451,7 @@ export function initTeaser(root) {
   // bleibt unten nur der Platz der Paketzeile (.cft-note, rund 3,5 rem). Am Handy war das Motiv sonst so klein wie zuvor
   // im Konfigurator (Marc: „teilweise auch zu klein“)
   const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const field = createField(q("field"), { onBeat: (k, beat) => { sync(beat); if (streaming && field.isShowing(streaming.scene)) streaming.advance(k); }, ...REEL_CLOUD, fitProjected: true, view: () => ({ top: rem(), bottom: rem() * 3.5 }) });
+  const field = createField(q("field"), { onBeat: (k, beat) => { sync(beat); if (streaming && field.isShowing(streaming.scene)) streaming.advance(k); }, ...TEASER_FIELD, view: () => ({ top: rem(), bottom: rem() * 3.5 }) });
   field.setRate(REEL_RATE);
   // WebGL-Kontext und Shader im Leerlauf anlegen, lange bevor die Bühne nah ist: im ersten show() kosteten sie sonst
   // zusammen mit dem ersten Bild einen langen Frame genau beim Hereinscrollen (Messung 09.12.2026)

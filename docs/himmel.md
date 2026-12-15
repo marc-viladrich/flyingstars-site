@@ -80,11 +80,20 @@ Die Himmelszeile (Eingabefeld nach `#kundinnen`, Besucher tippen ein Wort, der S
 
 ## Highlight-Reel bei `#warum-drohnen` (15.12.2026)
 
-Die Feuerwerksblüte übergibt die 300 Lichter des Seitenschwarms nach 0,42 Sekunden an den Phönix.
-`src/scripts/himmel/home-reel.js` enthält die Schnittfolge mit 29 Motiven für insgesamt 71,25 Sekunden.
+Die 300 Lichter des Seitenschwarms steigen in sieben Goldspuren auf. Sobald die Daten bereitstehen,
+erlöschen die Spuren und das Feuerwerk mit Goldregen beginnt. Auch bei langsamer Verbindung fliegt der Schwarm
+nur einmal an. Auf das Feuerwerk folgen das FlyingStars-Logo und der Phönix. Dessen Geometrie berechnet der
+gemeinsame Worker vorab.
+`src/scripts/himmel/home-reel.js` enthält die Schnittfolge mit 30 Motiven für insgesamt 74,72 Sekunden.
 Jeder Ausschnitt bestimmt Akt, Anfang und Ende auf der ursprünglichen Szenenuhr und die Dauer auf der Startseite.
 Bei Umbauten wie Maske → Schädel und Torte → 50 folgen mehrere Akte innerhalb desselben Ausschnitts aufeinander.
 Die Kamera bleibt für den ganzen Ausschnitt gleich. Für den Bildrahmen zählen nur leuchtende Punkte.
+Beim Oktopus bleiben Kopf und Arme im Bild. Die Tinte darf den unteren Rand überqueren.
+
+Reel und Konfigurator-Teaser gleichen die Helligkeit je Lichtpunkt über `previewLight` in `show-field.js` an.
+Die Korrektur lässt ausgeschaltete LEDs und weiße Konturen unverändert. Im unteren Teaser beginnt der Sprung
+des Pumas direkt in der Endpose des Umbaus. `src/scripts/show-teaser-motion.test.mjs` prüft diesen Anschluss,
+den Vorlauf und die Ringmotive. Die Startfolge und den Geometrie-Worker prüft `src/scripts/himmel/home-reel.test.mjs`.
 
 Zwischen den Motiven läuft das Licht diagonal aus und wieder ein. Die Geometrie wechselt im Dunkeln.
 `folge.js` bereitet zunächst ein Motiv vor, während der Wiedergabe bis zu zwei. Fehlt das nächste Motiv kurz vor
