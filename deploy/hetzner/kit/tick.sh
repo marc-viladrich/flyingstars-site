@@ -102,10 +102,10 @@ production() { # <sha von main>
 }
 
 # --- Previews ---------------------------------------------------------------------------------------------------
-preview_env() { # minimale Umgebung für npm/astro (keine AFE_*-Variablen des Editors)
+preview_env() { # minimale Umgebung für npm/astro (keine AFE_*-Variablen des Editors; Previews ohne Tracking-IDs, damit Testaufrufe nicht in GA4/Ads landen)
   env -i PATH="$PATH" HOME="$HOME" LANG="${LANG:-C.UTF-8}" TMPDIR="${TMPDIR:-/tmp}" \
     SITE_URL="$preview_origin" MEDIA_HOST="${MEDIA_HOST:-}" PUBLIC_FORM_ENDPOINT="${PUBLIC_FORM_ENDPOINT:-}" \
-    PUBLIC_GA_ID="${PUBLIC_GA_ID:-}" PUBLIC_GOOGLE_ADS_ID="${PUBLIC_GOOGLE_ADS_ID:-}" PUBLIC_GOOGLE_ADS_LABEL="${PUBLIC_GOOGLE_ADS_LABEL:-}" \
+    PUBLIC_GA_ID= PUBLIC_GOOGLE_ADS_ID= PUBLIC_GOOGLE_ADS_LABEL= PUBLIC_GTM_ID= \
     ASTRO_TELEMETRY_DISABLED=1 FLYINGSTARS_IMAGE_CACHE_DIR="$base/previews/astro-cache" "$@"
 }
 build_preview() { # <branch> <sha> <slug>; Ergebnis in $work/dist, gebauter Commit in $built (Branch kann weiter sein)
