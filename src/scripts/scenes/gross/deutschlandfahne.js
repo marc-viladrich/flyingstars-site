@@ -160,6 +160,7 @@ function bandColor(band, shade, out) {
 }
 
 const DE_AMP = 0.085;
+const DRAW_LEAD = 0.94; // Die ersten Küstenpunkte leuchten schon im letzten Teil des Anflugs.
 
 function germanyBeat(n, caption, { story }) {
   const k = Math.min(n, DE_LIT);
@@ -181,7 +182,11 @@ function germanyBeat(n, caption, { story }) {
     const light = bandColor(p.band, shade, o);
     const fill = smooth((t - 2.55 - 2.15 * p.sweep) / 0.72);
     if (p.trace === null) return light * fill;
-    const draw = smooth((t + 0.16 - 2.21 * p.trace) / 0.45);
+    // Bis zur Ankunft von null auf Zeichentempo beschleunigen, dann
+    // ohne erneuten Anlauf im selben Tempo die Grenze nachziehen.
+    const u = Math.max(0, 1 + t / DRAW_LEAD);
+    const traceTime = t < 0 ? 0.5 * DRAW_LEAD * u * u : t + 0.5 * DRAW_LEAD;
+    const draw = smooth((traceTime - 2.32 * p.trace) / 0.64);
     for (let k = 0; k < 3; k++) o[4+k] = lerp(DE_WARM[k], o[4+k], fill);
     // Ein schmaler Lichtsaum hält auch die Küste im dunklen Band lesbar.
     return draw * lerp(1, p.band === 0 ? light + 0.24 : light, fill);
@@ -211,12 +216,14 @@ function germanyBeat(n, caption, { story }) {
         caption,
         hold,
         stillAt: 6,
+        drawLead: DRAW_LEAD,
+        arrivalRank: m.pts.map(p => p.trace ?? p.sweep),
         drones: lit,
         shimmer: false,
         fitPts,
         live: (b, j, t, o) => {
           if (j >= lit) { const q = pts[j]; o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = 0; return; }
-          const shade = pose(j, t, o);
+          const shade = pose(j, Math.max(0, t), o);
           o[3] = paint(j, t, shade, o);
         },
       }),

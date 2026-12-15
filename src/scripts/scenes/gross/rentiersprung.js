@@ -697,36 +697,38 @@ function driver(dir) {
     const seat = dir === -1 ? 7*smooth((38-x)/30) : 0;
     return [(x - turn*z)/100, (height + seat)/100, z/100];
   }
+  let head = true;
   function seam(col, controls, mult = 1, closed = false) {
     const pts = spline(controls.map(local), 6);
     let L = closed ? len(sub(pts.at(-1), pts[0])) : 0;
     for (let i = 1; i < pts.length; i++) L += len(sub(pts[i], pts[i-1]));
-    curves.push({ col, pts, L, mult, closed });
+    curves.push({ col, pts, L, mult, closed, head });
   }
 
   // Samtmütze mit einer nach hinten fallenden Falte und runder Fellkrempe.
-  seam(red, [[-63,125,0],[-60,144,-2],[-50,157,-3],[-34,163,-3],[-18,162,-1],[-5,155,2],[2,143,3]]);
+  seam(red, [[-63,125,-6],[-60,144,-9],[-50,157,-12],[-34,163,-13],[-18,162,-10],[-5,155,-6],[2,143,-4]]);
   seam(ruby, [[-57,125,2],[-52,139,4],[-44,144,6],[-36,145,8],[-31,141,10]]);
-  seam(shade, [[-54,148,3],[-39,155,7],[-24,155,10],[-8,150,12]]);
-  seam(ruby, [[-33,150,9],[-23,149,12],[-15,145,13]]);
+  seam(shade, [[-54,148,0],[-39,155,10],[-24,155,16],[-8,150,9]]);
+  seam(ruby, [[-35,149,13],[-23,149,19],[-14,145,15]]);
   seam(wool, [[-63,121,2],[-69,117,4],[-69,110,5],[-63,105,6],[-55,108,5],[-53,115,3],[-58,120,2]], 1, true);
   seam(ice, [[-65,114,10],[-61,111,11],[-57,112,10]], 0.82);
-  seam(wool, [[-39,131,1],[-34,138,9],[-22,142,14],[-8,143,12],[4,140,6],[6,134,2]]);
-  seam(silver, [[-38,126,3],[-29,131,12],[-17,134,17],[-5,135,13],[3,133,6]]);
+  seam(wool, [[-39,131,-4],[-34,138,10],[-22,142,20],[-8,143,18],[4,140,7],[6,134,-5]]);
+  seam(silver, [[-38,126,0],[-29,131,15],[-17,134,22],[-5,135,17],[3,133,4]]);
   // Die Stirn geht in den Nasenrücken über. Freiraum zwischen Braue und Wange.
-  seam(skin, [[3,129,6],[4,123,7],[11,117,8],[10,113,9],[4,112,10]], 1.14);
+  seam(skin, [[3,129,3],[4,123,7],[11,117,16],[10,113,15],[4,112,11]], 1.14);
   seam(wool, [[-15,126,16],[-10,129,17],[-4,129,15],[-1,127,12]]);
   seam(rose, [[-17,116,17],[-12,114,18],[-7,115,17]]);
   seam(skin, [[-26,123,15],[-30,122,16],[-30,116,15],[-26,113,16]]);
   seam(silver, [[-38,121,4],[-41,114,6],[-39,107,9],[-43,102,8],[-34,101,12],[-29,106,14]]);
   // Überlappende Locken mit kühleren Schatten hinter dem warmweißen Schnurrbart.
   seam(wool, [[-17,107,19],[-9,108,20],[-2,111,17],[5,106,14],[12,105,9]]);
-  seam(wool, [[-23,111,17],[-22,104,20],[-15,98,22],[-10,91,23],[0,88,21],[9,82,17],[17,86,11]]);
-  seam(silver, [[13,101,8],[18,96,10],[16,90,12]]);
+  seam(wool, [[-23,111,17],[-22,104,22],[-15,98,25],[-10,91,26],[0,88,24],[9,82,14],[17,86,5]]);
+  seam(silver, [[13,101,0],[18,96,-4],[16,90,-1]]);
   seam(silver, [[-10,103,23],[-4,98,24],[4,97,21],[9,91,16]]);
   seam(ice, [[-3,104,21],[4,102,18],[9,100,14]], 0.82);
+  head = false;
   // Mantelrücken, Pelzkragen und weiche Zugfalten über der Hüfte.
-  seam(red, [[-41,97,7],[-48,91,9],[-51,82,10],[-49,69,11],[-40,58,11],[-30,54,10]]);
+  seam(red, [[-41,97,-2],[-48,91,-6],[-51,82,-10],[-49,69,-6],[-40,58,0],[-30,54,10]]);
   seam(shade, [[-39,90,14],[-43,81,15],[-42,71,16],[-38,65,17]]);
   seam(wool, [[-36,96,13],[-29,99,18],[-22,96,21],[-17,91,23]]);
   seam(ruby, [[-29,56,19],[-20,53,20],[-6,51,23],[6,51,22],[16,52,21],[25,55,18]]);
@@ -735,22 +737,24 @@ function driver(dir) {
   seam(silver, [[36,87,-12],[39,90,-15],[40,94,-16]]);
   seam(gold, [[44,91,-13],[49,87,-14],[46,83,-16]]);
   // Ellbogen vor der Brust, Ärmel mit zwei Nähten und aufgesetzter Manschette.
-  seam(red, [[-32,90,21],[-25,91,25],[-19,86,28],[-10,77,30],[-2,73,30],[10,76,28],[19,80,25],[24,79,23]]);
-  seam(ruby, [[-36,87,20],[-35,78,25],[-28,71,28],[-15,65,29],[-4,62,29],[9,63,27],[24,67,24]]);
-  seam(shade, [[-29,84,29],[-24,78,32],[-15,72,33],[-6,67,34],[6,68,31],[17,72,29]]);
-  seam(wool, [[28,79,22],[26,74,26],[28,68,26],[33,64,23]]);
-  seam(silver, [[33,80,22],[32,74,26],[35,69,25]]);
+  seam(red, [[-32,90,15],[-25,91,19],[-19,86,23],[-10,77,26],[-2,73,25],[10,76,23],[19,80,25],[24,79,23]]);
+  seam(ruby, [[-36,87,17],[-35,78,23],[-28,71,26],[-15,65,24],[-4,62,23],[9,63,21],[24,67,24]]);
+  seam(shade, [[-29,84,30],[-24,78,35],[-15,72,37],[-6,67,36],[6,68,34],[17,72,31]]);
+  seam(wool, [[28,79,18],[26,74,28],[28,68,29],[33,64,19]]);
+  seam(silver, [[33,80,20],[32,74,30],[35,69,27]]);
   seam(red, [[37,79,19],[42,82,18],[48,80,18],[49,74,19],[45,69,21],[39,68,23]], 1.12);
   seam(gold, [[42,75,24],[46,73,25],[54,69,26]], 1.1);
 
   const counts = allot(curves, DRIVER_COUNT - 1);
-  const dots = [{ p: local([-7, 121, 17]), col: [134, 218, 255], weight: 1, light: 1 }];
-  curves.forEach(({ pts, col, closed }, i) => {
+  const dots = [{ p: local([-7, 121, 17]), col: [134, 218, 255], head: true, weight: 1, light: 1 }];
+  curves.forEach(({ pts, col, closed, head }, i) => {
     for (const p of resample(pts, counts[i], closed)) {
       // Die Schultern folgen dem Sprung verzögert. Hüfte und Griff bleiben fest.
       const weight = smooth((p[1] - 0.53) / 0.52) * smooth((0.31 - p[0]) / 0.28);
-      const light = col === shade || col === ice ? 0.37 : p[2] < -0.07 ? 0.42 : 0.86;
-      dots.push({ p, col, weight, light });
+      // lift() sättigt ab 0,6. Die Schatten unter der Krempe und am
+      // hinteren Arm bleiben darunter, auch wenn der Kopf sich dreht.
+      const light = col === shade || col === ice ? 0.34 : col === silver ? 0.45 : col === wool ? 0.59 : 0.52;
+      dots.push({ p, col, weight, head, light });
     }
   });
   return dots;
@@ -771,7 +775,7 @@ function buildScene(n, caption, cfg) {
       .sort((a,b) => side * (b.p[2] - a.p[2]))[0];
     return { collar, side, from: [], to: [] };
   });
-  let memoT = NaN, memoM, memoPose, memoSled, memoU, tension, angle, lean;
+  let memoT = NaN, memoM, memoPose, memoSled, memoU, tension, angle, lean, turn;
   const placeSled = (p, o) => {
     o[0] = p[0]; o[1] = p[1]; o[2] = p[2];
     return placeDeer(o, memoSled, 0.92);
@@ -787,6 +791,9 @@ function buildScene(n, caption, cfg) {
       y: -0.41 + 0.57 * lag.pose.y,
       a: 0.038 + 0.048 * Math.cos(lag.ph),
     };
+    // Ein Blick vom Rentier zur Seite. Die Schulter dreht sich leicht
+    // mit, die Hand bleibt am Beschlag und der Sitz auf der Bank.
+    turn = -0.07 + 0.18 * Math.sin(TAU * t / cfg.hold - 0.75);
     lean = 0.046 * Math.sin(lag.ph - 0.48);
     memoU = st.u ?? 0;
     angle = cfg.yawAt(t);
@@ -807,11 +814,13 @@ function buildScene(n, caption, cfg) {
       skin(deer[j - sled.length], memoM, o);
       placeDeer(o, memoPose, cfg.SC);
     } else if (j < harness) {
-      const { p, weight } = rider[j - seat];
+      const { p, weight, head } = rider[j - seat];
       const a = lean * weight;
       o[0] = p[0] - a * (p[1] - 0.53);
       o[1] = p[1] + a * (p[0] + 0.16);
-      o[2] = p[2] * dir;
+      o[2] = p[2];
+      yaw(o, turn * (head ? 1 : 0.38 * weight), -0.19, 0.05);
+      o[2] *= dir;
       placeDeer(o, memoSled, 0.92);
     } else {
       const index = j - harness;
@@ -833,7 +842,11 @@ function buildScene(n, caption, cfg) {
   const lightLit = (j, t) => {
     ready(t);
     if (j < sled.length) return sled[j].tag.endsWith(cfg.story ? 'V' : 'H') ? 0.5 : 0.95;
-    if (j >= seat && j < harness) return rider[j - seat].light;
+    if (j >= seat && j < harness) {
+      const { light, p, head } = rider[j - seat];
+      const depth = p[2] - (head ? turn * (p[0] + 0.19) : 0);
+      return Math.max(0.31, light + 0.55 * (depth - 0.11));
+    }
     if (j >= harness) return j < k - knots ? 0.81 : 0.42;
     const d = deer[j - sled.length];
     const lift = cfg.story ? 0.04 * Math.sin(Math.PI * memoU) : 0;

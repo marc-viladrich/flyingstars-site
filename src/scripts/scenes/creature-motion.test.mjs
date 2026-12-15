@@ -95,6 +95,11 @@ test('The same sleigh lights continue in the same direction while the landscape 
       const rider = pose.slice(n - reins - 300, n - reins);
       assert.ok(rider.every(p => p[3] > 0.3 && p.every(Number.isFinite)));
       assert.ok(rider.some(p => p[3] < 0.5), 'shadowed folds');
+      assert.ok(new Set(rider.map(p => Math.round(p[3] * 100))).size > 15, 'continuous depth shading');
+      if (k === 2) {
+        const head = start.slice(n - reins - 300, n - reins - 200);
+        assert.ok(head.some((p, j) => Math.abs(p[3] - rider[j][3]) > 0.02), 'light follows the head turn');
+      }
       assert.ok(Math.max(...rider.map(p => p[2])) - Math.min(...rider.map(p => p[2])) > 0.33);
       const nearRein = tier === 'ODYSSEY' ? n - reins / 2 : n - reins;
       assert.ok(distance(pose[hand], pose[nearRein]) < 0.16);

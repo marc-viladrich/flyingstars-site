@@ -103,7 +103,7 @@ in den Umbau zum Puma über. Dabei läuft die Originalspur weiter. Jeder Punkt n
 Belichtung mit, bis er sich löst oder ausblendet. Der Puma springt aus der Endpose des Umbaus und hält seine Markenpose
 eine halbe Sekunde. Das BMW-Logo steht 0,9 Sekunden.
 
-Bei Deutschland zeichnen 87 warmweiße Punkte die Grenze im Uhrzeigersinn. Erst nach dem Schließen
+Bei Deutschland beginnen 87 warmweiße Punkte schon im letzten Teil des Anflugs, die Grenze im Uhrzeigersinn zu zeichnen. Erst nach dem Schließen
 der Kontur füllt sich die Fläche von Nordwest nach Südost mit Schwarz-Rot-Gold. Das Lichtbudget von
 230 Punkten umfasst Rand und Fläche. Der Teaser spielt die ersten 6,9 Sekunden in rund 1,57 Sekunden.
 Bei reduzierter Bewegung steht das vollständige Motiv in Farbe.
@@ -115,8 +115,10 @@ Weihnachtsmann mit 1.000 und zum Schluss die Lichtwelle mit 1.200 Drohnen. Im Ko
 (ab 1.000, bei Silvester) und die Lichtwelle (ab 1.200, überall mit Hafenstadt) einzeln wählbar.
 Die Lichtwelle hebt alle zwölf Bahnen nacheinander an. Der weißgoldene Scheitel zieht einmal von links nach rechts.
 Im Teaser läuft die Welle bei gleicher Schnittlänge mit halbem Tempo bis zur Mitte.
+Beim Neustart bewegt sie sich während der Überblendung weiter. 100 gleichmäßig verteilte Punkte
+bilden das erste FlyingStars-Logo, die übrigen erlöschen von links nach rechts.
 Im Konfigurator sitzt ab 1.000 Drohnen der Weihnachtsmann auf dem Schlitten. Das Gespann behält seine
-700 Lichtpunkte, der Fahrer bekommt 300 weitere. Das obere Highlight-Reel zeigt den Sprung ohne Fahrer. Die Hafenstadt bleibt bei höchstens 580 leuchtenden Punkten.
+700 Lichtpunkte, der Fahrer bekommt 300 weitere. Er dreht Kopf und Schultern leicht versetzt, die Hand bleibt am Geschirr. Das obere Highlight-Reel zeigt den Sprung ohne Fahrer. Die Hafenstadt bleibt bei höchstens 580 leuchtenden Punkten.
 
 Die Prüfungen in `src/scripts/show-teaser-motion.test.mjs` und `scripts/teaser-range.test.mjs` vergleichen
 die Posen, die Anzahl leuchtender Punkte und die Übergänge. Die Startfolge und den Geometrie-Worker

@@ -371,8 +371,15 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
    * loose: true = the whole picture is reached through the living cloud; a Set of part names = only these parts are
    * (their drones are matched in Hilbert order, the parts that stay keep their drones as before). */
   function assignPlaces(b, n, target, loose = false) {
-    order = new Int32Array(n).fill(-1);
+    // Bei direkter Übergabe entspricht jeder Platz der Endpose seines
+    // Vorgängers. 1.200 bereits passende Drohnen nicht erneut sortieren.
+    const aligned = b.seamless && b.umbau && !loose && order?.length === n &&
+      order.every((j, i) => Math.abs(pos[3*i] - target[3*j]) < 1e-4 &&
+        Math.abs(pos[3*i+1] - target[3*j+1]) < 1e-4 &&
+        Math.abs(pos[3*i+2] - target[3*j+2]) < 1e-4);
+    if (!aligned) order = new Int32Array(n).fill(-1);
     const taken = new Uint8Array(n);
+    if (aligned) taken.fill(1);
     const partial = loose instanceof Set ? loose : null;
     let start = 0;
     if (loose === true) {
@@ -382,7 +389,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
       const drones = hilbertOrder(n, (i) => pos[i * 3], (i) => pos[i * 3 + 1]), slots = hilbertOrder(n, (j) => target[j * 3], (j) => target[j * 3 + 1]);
       drones.forEach((i, r) => { order[i] = slots[r]; taken[slots[r]] = 1; });
     }
-    if (loose !== true) for (const g of groupsOf(b)) {
+    if (!aligned && loose !== true) for (const g of groupsOf(b)) {
       if (partial?.has(g.name)) { start += g.count; continue; } // rebuilt through the cloud: its drones are free
       const drones = [];
       for (let i = 0; i < n; i++) if (groupOf[i] === g.name && order[i] < 0) drones.push(i);
@@ -492,7 +499,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
       // lebendige Wolke: jede Drohne fliegt über einen eigenen, zufälligen Mittelpunkt; ihr Flugfenster ist so lang,
       // dass die Bézier-Bahn die Geschwindigkeits- und Beschleunigungsgrenzen einhält (Spitze 1,875·D/W bzw. 5,77·D/W²
       // mit D = doppelter längerer Schenkel), mindestens aber 60 % der Wolkendauer
-      const rank = rankOf(b), m = [0, 0, 0];
+      const rank = b.arrivalRank ?? rankOf(b), m = [0, 0, 0];
       let need = 0;
       for (let i = 0; i < n; i++) {
         if (!inCloud[i]) continue;
@@ -511,7 +518,7 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
         m[0] = (from[q] + target[j]) / 2 + ox;
         m[1] = (from[q + 1] + target[j + 1]) / 2 + oy;
         m[2] = (from[q + 2] + target[j + 2]) / 2 + oz;
-        mid.set(m, q); rankNow[i] = rank[order[i]];
+        mid.set(m, q); rankNow[i] = rank[order[i]] ?? 1;
         const D = 2 * Math.max(Math.hypot(m[0] - from[q], m[1] - from[q + 1], m[2] - from[q + 2]), Math.hypot(target[j] - m[0], target[j + 1] - m[1], target[j + 2] - m[2]));
         need = Math.max(need, (1.875 * D) / LIMITS.speed, Math.sqrt((5.7735 * D) / LIMITS.accel));
       }
@@ -615,7 +622,13 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
         // wartend: das alte Bild verlischt; im Flug gedimmt, einzelne Drohnen blitzen auf; kurz vor der Ankunft an.
         // Das Verlöschen läuft auch nach dem Start einer Drohne weiter (kein Helligkeitssprung, wenn sie losfliegt).
         const fading = fromAlpha[i] > 0.05 ? fromAlpha[i] * Math.max(0, 1 - (elapsed / flightC) * 3) : 0;
-        if (joinLate && fromAlpha[i] < 0.02) alpha[i] = q < 0.7 ? 0 : r[3] * smooth((q - 0.7) / 0.3); // kommt dunkel dazu
+        if (b.drawLead) {
+          // Die ersten Linien übernehmen das Licht direkt von der vorherigen
+          // Formation. Keine aufblitzende Wolke vor der feinen Kontur.
+          const dim = fromAlpha[i] * (1 - smooth(elapsed / flightC));
+          const reveal = smooth((q - 0.72) / 0.28);
+          alpha[i] = dim * (1 - reveal) + r[3] * reveal;
+        } else if (joinLate && fromAlpha[i] < 0.02) alpha[i] = q < 0.7 ? 0 : r[3] * smooth((q - 0.7) / 0.3); // kommt dunkel dazu
         else if (q <= 0) alpha[i] = fromAlpha[i] > 0.05 ? Math.max(TEMPO.cloudDim, fading) : fromAlpha[i];
         else if (q < 0.88) alpha[i] = Math.max(fading, hash(i * 0.731 + Math.floor(t / TEMPO.cloudBlink + hash(i) * 7) * 1.917) < TEMPO.cloudTwinkle ? TEMPO.cloudSpark : TEMPO.cloudDim);
         else alpha[i] = TEMPO.cloudDim + (r[3] - TEMPO.cloudDim) * ((q - 0.88) / 0.12);

@@ -114,8 +114,10 @@ async function steady(beats, pause = async () => {}) {
     await pause(); // je Bild ein Stück: moves() prüft jede Drohne zu sieben Zeitpunkten
     if (b.clock === "authored" || !moves(b)) { prev = null; continue; }
     const own = b.live, from = b.clock === "continue" && prev && prev.segment === b.segment ? prev.clockEnd : 0;
-    const clock = steadyClock(b.hold ?? 2.2, { from });
-    b.live = (p, j, t, o) => own(p, j, clock(t), o);
+    // Bereits im Anflug gezeichnete Konturen laufen ohne zweite Anfahrrampe weiter.
+    const lead = b.drawLead ?? 0;
+    const clock = steadyClock(b.hold ?? 2.2, { from, ramp: lead ? 0 : undefined });
+    b.live = (p, j, t, o) => own(p, j, lead && t < 0 ? Math.max(-lead, t) : clock(t), o);
     b.hold = clock.hold;
     b.clockEnd = clock.end;
     b.steady = { raw: own, from, end: clock.end }; // für den Finten-Wächter (scripts/show-finte.test.mjs)

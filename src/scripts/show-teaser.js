@@ -78,7 +78,7 @@ export const REELS = {
     { occasion: "kultur", motif: "teufel", highlight: "bokkenrijders", drones: [600], arts: ["story"] },
     { occasion: "kultur", motif: "phoenix", drones: [800], beats: [-1], duration: 8.8 },
     { occasion: "silvester", motif: "weihnachtsmann", drones: [SANTA_COUNT], arts: ["story"] },
-    { occasion: "festival", motif: "lichtwelle", pace: 0.5, drones: [WAVE_COUNT], arts: ["story"] },
+    { occasion: "festival", motif: "lichtwelle", closeToMark: true, pace: 0.5, drones: [WAVE_COUNT], arts: ["story"] },
   ] },
   marke: { still: 3, label: message('configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb'), items: [
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
@@ -248,7 +248,13 @@ function teaserTiming(beat, previous, trim = 0, until = Infinity) {
     beat.hold = Math.min(end - from - trim, beat.reel.duration ?? Infinity, until);
     // Gleiche Schnittlänge, aber bei ruhigen Motiven nur einen Teil der Bewegung zeigen.
     const pace = beat.reel.pace ?? 1;
-    beat.live = (p, j, t, o) => raw(p, j, from + trim + pace * Math.min(beat.hold, Math.max(0, t)), o);
+    const start = from + trim;
+    const lead = beat.drawLead ?? 0;
+    beat.live = (p, j, t, o) => raw(p, j, start + pace * Math.min(beat.hold, Math.max(-lead, t)), o);
+    if (beat.reel.closeToMark) {
+      // Der Scheitel wandert während der Auflösung mit derselben Geschwindigkeit weiter.
+      beat.follow = (j, t, o) => raw(beat.pts[j], j, Math.min(end, start + pace * (beat.hold + t)), o);
+    }
   }
   // Vor dem GT soll das erste Auto auch bei höherem Tempo kurz lesbar sein.
   if (previous?.umbau && beat.reel.motif === "drehzahl") beat.hold = Math.max(beat.hold, REEL_RATE);
@@ -338,6 +344,7 @@ export async function buildReel(reel = REEL, options = {}) {
 }
 
 async function reelJoin(last, first) {
+  if (last?.reel?.closeToMark && first?.frame === "mark") return handover([last], first);
   if (last !== first && last?.reel?.loop && last.handoff) return loopBeat(last, first);
 }
 
@@ -386,9 +393,15 @@ async function handover(before, next) {
   // 200 und 300 Drohnen), damit er auf dem Bildschirm genau dort beginnt, wo es steht
   const prev = before.at(-1), same = (b) => (b.segment ?? 0) === (prev.segment ?? 0) && (b.frame ?? "") === (prev.frame ?? "");
   const fitPts = before.filter(same).flatMap((b) => b.fitPts ?? b.pts.map((p) => p.slice(0, 3)));
-  const morph = reassemble(prev, next, { follow: prev.follow, caption: next.caption, order: (p) => p[0], leaveOrder: (p) => p[0], layers: 8, movers: "even", sparkle: 0.4, spread: 2.6, fly: 2.5, keepLit: true, refit: true, seamless: true });
+  const wave = prev.reel.closeToMark;
+  const order = wave ? (p) => p[0] - 0.22 * p[1] : (p) => p[0];
+  const morph = reassemble(prev, next, {
+    follow: prev.follow, caption: next.caption, order, leaveOrder: order, layers: 8, movers: "even",
+    sparkle: wave ? 0 : 0.4, spread: wave ? 3.6 : 2.6, fly: wave ? 3.2 : 2.5,
+    keepLit: true, refit: true, seamless: true,
+  });
   teaserTiming(morph);
-  return Object.assign(morph, { segment: next.segment, frame: `uebergabe-${next.segment}`, zoom: prev.zoom, fitPts, cloud: false, drones: next.drones, reel: next.reel });
+  return Object.assign(morph, { segment: next.segment, frame: `uebergabe-${next.segment}`, zoom: prev.zoom, fitPts, cloud: false, drones: wave ? prev.drones : next.drones, reel: next.reel });
 }
 
 /** Der Umbau vom letzten Bild zurück zum ersten (LOOP_LINGER): die leuchtenden Drohnen bauen das erste Bild, die übrigen

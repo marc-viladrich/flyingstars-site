@@ -109,6 +109,10 @@ test('Deutschland zeichnet erst die Grenze, dann die Landesfarben in beiden Fass
   const visible = (b, t) => poseAt(b, t).filter(p => p[3] > 0.05);
   for (const build of ['germanyFlag3d', 'germanyFlagStory', null]) {
     const b = build ? (await (await prepareScene({ build }, 1200))()).beats[0] : teaser;
+    const light = t => poseAt(b, t).reduce((sum, p) => sum + p[3], 0);
+    const before = light(-0.15), at = light(0), after = light(0.15);
+    assert.ok(before > 0 && before < at && at < after, 'Die Küste leuchtet über die Ankunft hinweg weiter auf');
+    assert.ok(after - at < 2 * (at - before), 'keine zweite Anlauframpe');
     const edge = visible(b, 2.5);
     assert.ok(edge.length >= 70 && edge.length < 105, 'nur der Umriss leuchtet');
     assert.ok(edge.every(p => p[5] > 200 && p[6] > 150));
@@ -158,7 +162,8 @@ test('Logo-Block, Originalaufnahmen und Abschluss der Startseite', async () => {
     const logo = r => r.kind === 'logo' || r.kind === 'showcaseLogo';
     assert.ok(!items.slice(items.findIndex(r => !logo(r))).some(logo));
   }
-  const { beats } = await buildReel('start');
+  const { beats, loopJoined } = await buildReel('start');
+  assert.ok(loopJoined);
   for (const [id, match] of [['logo', r => r.kind === 'logo' && r.n === 300], ['bokkenrijders', r => r.motif === 'teufel']]) {
     const original = await buildShot(HOME_REEL[id]);
     const b = beats.find(b => match(b.reel));
@@ -172,12 +177,34 @@ test('Logo-Block, Originalaufnahmen und Abschluss der Startseite', async () => {
   }
   const arms = beats.filter(b => b.reel.motif === 'roboter');
   assert.ok(arms.reduce((s,b) => s+b.hold,0) / REEL_RATE < 4);
-  const finale = beats.slice(-3);
+  const finale = beats.slice(-4, -1);
   assert.deepEqual(finale.map(b => [b.reel.motif, b.reel.n]), [
     ['phoenix', 800], ['weihnachtsmann', 1000], ['lichtwelle', 1200],
   ]);
   assert.ok(finale[0].hold <= 8.8);
-  const wave = finale[2];
+  const wave = finale[2], close = beats.at(-1);
+  assert.ok(close.seamless && !close.cloud && close.umbau);
+  assert.equal(close.umbau.from, 1200);
+  assert.equal(close.umbau.to, 100);
+  assert.equal(close.drones, wave.drones, 'kein Aufblähen der Welle');
+  const end = poseAt(wave, wave.hold);
+  const mark = poseAt(beats[0], 0);
+  const near = (a, b) => a.every((v, k) => Math.abs(v - b[k]) < 1e-5);
+  assert.ok(poseAt(close, 0).every((p, j) => near(p, end[j])));
+  const flowing = poseAt(close, 0.5);
+  assert.ok(flowing.filter((p, j) => close.umbau.leave[j] > 0.5 && !near(p.slice(0, 3), end[j])).length > 500);
+  let count = end.length;
+  const frames = Math.round(close.hold * 60 / REEL_RATE);
+  for (let f = 1; f <= frames; f++) {
+    const next = poseAt(close, close.hold * f / frames).filter(p => p[3] > 0.05).length;
+    assert.ok(Math.abs(count - next) <= 35, 'gestaffelt ausblenden');
+    count = next;
+  }
+  assert.equal(count, 100);
+  poseAt(close, close.hold).forEach((p, j) => {
+    const i = close.umbau.slotOf[j];
+    if (i >= 0) assert.ok(near(p, mark[i]), 'Logo ohne zweiten Anflug');
+  });
   assert.equal(wave.pts.length, 1200);
   for (const t of [0, wave.hold / 2, wave.hold]) {
     const points = poseAt(wave, t);

@@ -62,7 +62,7 @@ export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 
   const A = poseAt(from, at), B = poseAt(to, 0), M = Math.max(A.length, B.length);
   // Die Schattierung eines Originalausschnitts muss am Anschluss erhalten bleiben.
   // Nur im Flug gilt die übliche Dimmung. Sonst blitzt die Rückseite des Schädels weiß auf.
-  const sourceLight = from.original || to.original;
+  const sourceLight = follow || from.original || to.original;
   const litA = A.map((o) => o[3] > 0.05), litB = B.map((o) => o[3] > 0.05);
   // Startplätze: die Drohnen des alten Bildes, fehlende parken dunkel auf den hellsten Plätzen (jeder Platz höchstens
   // einmal doppelt, gleichmäßig über das Bild)
@@ -115,7 +115,7 @@ export function reassemble(from, to, { caption = '', frame, spread = 2.6, fly = 
   const source = [];
   const progress = (j, t) => ease((t - leave[j]) / fly);
   const beat = {
-    ...(follow ? { originalMix: (j, t) => slotOf[j] < 0 ? 1 : 1 - progress(j, t) } : {}),
+    ...(follow && from.original ? { originalMix: (j, t) => slotOf[j] < 0 ? 1 : 1 - progress(j, t) } : {}),
     groups: [{ name: 'umbau', count: M, rigid: false }], writes: ['umbau'],
     pts, caption, hold: spread + fly + 0.4, fitPts, ...(frame ? { frame } : {}), ...(off > 0 ? { offstageDrones: off } : {}), ...(seamless ? { seamless } : {}),
     umbau: { from: A.length, to: B.length, slotOf, leave, fly }, // für den Wächter
