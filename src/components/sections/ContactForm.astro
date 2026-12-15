@@ -77,7 +77,11 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
             <label class="lbl" for="f-datum">{t('contactform.whenShouldItFly')}</label>
             <div class="date-box" data-date-box><input id="f-datum" name="datum" type="date" data-msg={t('contactform.pleaseChooseADateOrSelectNotDecidedYet')} data-msg-past={t('contactform.dateInPast')} /></div>
             <label class="hint check"><input type="checkbox" name="datum-offen" value="ja" data-date-open /> {t('contactform.notDecidedYet')}</label>
-            <span class="hint hint-info"><Icon name="info" size={14} /><span data-date-discount aria-live="polite">{t('contactform.earlyHint', {percent: percent(PRICE_MODEL.discounts.early.percent, locale).replace(' ', '\u00a0'), drones: formatNumber(PRICE_MODEL.discounts.early.minDrones, numberTag)})}</span></span>
+            {/* Runde 5 (Marc, 15.12.2026): kein Dauersatz mehr unter dem Feld, die Frühbucher-Bedingung steht in der
+                 Kalenderlegende; die Zeile füllt contact.ts nur, wenn der gewählte Termin die Frist erfüllt (leer = versteckt).
+                 Ohne JavaScript gibt es keinen Kalender, dort bleibt die Bedingung als Satz stehen. */}
+            <span class="hint hint-info"><Icon name="info" size={14} /><span data-date-discount aria-live="polite"></span></span>
+            <noscript><span class="hint">{t('contactform.earlyHint', {percent: percent(PRICE_MODEL.discounts.early.percent, locale).replace(' ', '\u00a0'), drones: formatNumber(PRICE_MODEL.discounts.early.minDrones, numberTag)})}</span></noscript>
             <span class="err" data-err-for="datum" role="alert"></span>
           </div>
         </div>

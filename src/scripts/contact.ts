@@ -271,7 +271,9 @@ if (form) {
     syncPrice();
   }));
 
-  // Zeile unter dem Datum: Saisonaufpreis und Frühbucher für Termin und Drohnenzahl (der Kalender selbst zeigt keine Preise)
+  // Zeile unter dem Datum (Runde 5, Marc 15.12.2026): nur noch Frühbucher für Termin und Drohnenzahl, und nur positiv („−10 %
+  // Frühbucher-Rabatt für diesen Termin“ oder der Satz zur 150er-Grenze), sonst leer. Den Saison-Aufpreis zeigt der Kalender
+  // für den gewählten Termin, die Bedingung die Kalenderlegende (discount-label.ts dateHint, calendar-model.ts).
   function syncDiscount() {
     const discountLine = form!.querySelector<HTMLElement>('[data-date-discount]');
     if (!discountLine) return;

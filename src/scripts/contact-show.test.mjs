@@ -167,12 +167,14 @@ test('Hinweise am Feld: unter 100 angehoben, kurz und in allen Sprachen', () => 
   assert.equal(createTranslator('de')('contactform.dronesQuestion'), 'Wie viele Drohnen möchtet ihr?');
 });
 
-test('Kalender zeigt Hochsaison-Stufen ohne Preis, Frühbucher als eigenes Zeichen ab 150 Drohnen, bleibt nach der Wahl offen', () => {
+test('Kalender zeigt Hochsaison-Stufen ohne Tagespreis, Frühbucher als eigenes Zeichen, bleibt nach der Wahl offen', () => {
   const calendar = source('./date-calendar.ts');
   assert.match(calendar, /dateTerms\(cell.dataset.iso, today\)/);
   assert.doesNotMatch(calendar, /money\(|\.title\s*=|setAttribute\(['"]title|quote\(|dataset.rate|dataset.discount|fromCharCode/);
-  // Marc, 14.12.2026: schließt nur bei Klick außerhalb (kein pointerdown: das feuert beim Scrollen), nicht nach der Wahl
-  assert.doesNotMatch(calendar, /addEventListener\('pointerdown'/);
+  // Marc, 14.12.2026: schließt nur bei Klick außerhalb (kein pointerdown am Dokument: das feuert beim Scrollen), nicht nach
+  // der Wahl. pointerdown gibt es nur am Raster fürs Wischen (Runde 5).
+  assert.doesNotMatch(calendar, /document\.addEventListener\('pointerdown'/);
+  assert.match(calendar, /grid\.addEventListener\('pointerdown'/);
   assert.match(calendar, /document.addEventListener\('click', outside, true\)/);
   assert.doesNotMatch(calendar.split('const choose')[1].split('};')[0], /close\(/);
   const css = source('../components/InquiryFormStyles.astro');
@@ -196,7 +198,7 @@ test('Kalender zeigt Hochsaison-Stufen ohne Preis, Frühbucher als eigenes Zeich
   // Frühbucher-Punkt in unserem Orange, sichtbar auf Grund/Kontur-Tagen und auf der mittleren Füllung; auf der hellen Auswahl dunkel
   assert.match(css, /td\[data-early\] \.cal-day::after\) \{[^}]*background: var\(--accent\);/);
   assert.match(css, /td\[aria-selected="true"\]\[data-early\] \.cal-day::after\) \{ background: var\(--ground\); \}/);
-  assert.doesNotMatch(css.split('.ask .cal)')[1].split('.cal-key-note')[0], /var\(--cyan\)\s*;\s*\}/, 'kein blauer Punkt mehr');
+  assert.doesNotMatch(css.split('.ask .cal)')[1].split('.cal td:focus-visible)')[0], /var\(--cyan\)\s*;\s*\}/, 'kein blauer Punkt mehr');
   for (const a of [0, Number(levels[2][2])]) assert.ok(ratio(amber, mix(a)) >= 3, `Punkt auf Füllung ${a}`);
   assert.ok(ratio(ground, text) >= 3, 'Punkt auf der Auswahl');
   for (const item of ['.cal-key i', 'td[data-season] .cal-day']) {
@@ -206,7 +208,8 @@ test('Kalender zeigt Hochsaison-Stufen ohne Preis, Frühbucher als eigenes Zeich
   assert.doesNotMatch(css, /data-discount=/, 'keine Rabatt-Tönung mehr');
   assert.match(css, /td\[data-early\] \.cal-day::after/, 'Frühbucher als eigener Punkt');
   assert.match(calendar, /cell.dataset.season/);
-  assert.match(calendar, /earlyEligible\(drones\(\)\)/, 'Frühbucher-Tage nur ab der Drohnen-Grenze');
+  // Runde 5: Frühbucher-Punkte auch unter der Drohnen-Grenze, die Legende nennt die Grenze (earlyLegend mit eligible)
+  assert.match(calendar, /if \(early\) \{ cell\.dataset\.early = ''; label \+= ' · ' \+ earlyLegend\(locale, eligible\); \}/);
   for (const locale of ['de','en','nl']) {
     const t = createTranslator(locale);
     for (const key of ['dateDiscount','priceBadge']) {
@@ -219,9 +222,10 @@ test('Kalender zeigt Hochsaison-Stufen ohne Preis, Frühbucher als eigenes Zeich
     }
     // Stufen-Namen ohne Rabatt-Sprache und ohne Preis; die Nachfrage-Wörter sind weg
     for (const key of ['high','highWeekend','nye']) assert.doesNotMatch(t('contactform.season.'+key), /%|€|\d|rabatt|discount|korting|\{|contactform/i);
-    assert.match(t('contactform.seasonHint',{amount:'800 €'}), locale === 'de' ? /^Hochsaison: \+800 €$/ : /^(High season|Hoogseizoen): \+800 €$/);
+    // Runde 5: der Saison-Aufpreis steht im Kalender beim gewählten Termin, nicht mehr in der Zeile unter dem Feld
+    assert.match(t('contactform.seasonFee',{amount:'800 €'}), locale === 'de' ? /^Saison-Aufpreis \+800 €$/ : /^(Seasonal surcharge|Seizoenstoeslag) \+800 €$/);
   }
-  assert.doesNotMatch(source('../i18n/ui.json'), /priceBadgeWeekday|priceBadgeBoth|dateDiscountWeekday|dateDiscountBoth|contactform\.demand\.|Ruhige Zeit|Sehr gefragt/, 'kein Mo–Do-Rabatt, keine Nachfrage-Wörter mehr');
+  assert.doesNotMatch(source('../i18n/ui.json'), /contactform\.seasonHint|priceBadgeWeekday|priceBadgeBoth|dateDiscountWeekday|dateDiscountBoth|contactform\.demand\.|Ruhige Zeit|Sehr gefragt/, 'kein Mo–Do-Rabatt, keine Nachfrage-Wörter mehr');
 });
 
 test('Extra film heißt überall „Foto- & Videomaterial“', () => {

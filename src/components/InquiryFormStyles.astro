@@ -211,9 +211,11 @@
   span ~ :global(:where(.inquiry) .ask .cal-btn:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 0.0625rem; }
   span ~ :global(:where(.inquiry) .ask .cal-btn[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .cal-btn:disabled) { opacity: 0.4; cursor: default; background: transparent; }
-  span ~ :global(:where(.inquiry) .ask .cal) { position: absolute; z-index: 30; top: calc(100% + 0.5rem); right: 0; max-height: 85dvh; overflow: auto; width: max(100%, 23rem); max-width: min(calc(100vw - 2rem), var(--cal-room, 100vw)); padding: var(--space-4) var(--space-4) var(--space-3-5); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--ground); box-shadow: var(--shadow-popover); }
-  /* Handy (< 48rem): mittig im Bildschirm, Lage und Breite setzt date-calendar.ts (fit) */
-  span ~ :global(:where(.inquiry) .ask .cal.is-centered) { left: var(--cal-x, 0px); right: auto; width: var(--cal-w, 100%); max-width: none; }
+  span ~ :global(:where(.inquiry) .ask .cal) { position: absolute; z-index: 30; top: calc(100% + 0.5rem); left: var(--cal-x, 0px); max-height: 85dvh; overflow: auto; width: var(--cal-w, max(100%, 23rem)); max-width: calc(100vw - 2rem); padding: var(--space-4) var(--space-4) var(--space-3-5); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--ground); box-shadow: var(--shadow-popover); }
+  /* Lage und Breite setzt date-calendar.ts (fit): Handy mittig im Bildschirm, Desktop mittig zum Feld (Runde 5), beide in
+     Fenster und Formularfläche geklemmt. Die Höhe folgt der Zeilenzahl des Monats und gleitet (resize); solange sie gleitet,
+     kein Rollbalken */
+  span ~ :global(:where(.inquiry) .ask .cal.is-sizing) { overflow: hidden; }
   span ~ :global(:where(.inquiry) .ask .cal[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .cal-head) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
   span ~ :global(:where(.inquiry) .ask .cal-title) { margin: 0; font: 500 var(--text-md)/1.2 var(--display); color: var(--head); }
@@ -223,6 +225,16 @@
   span ~ :global(:where(.inquiry) .ask .cal-nav:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 0.125rem; }
   /* eigene Tabellenregeln: die globalen (Vergleichstabellen, global.css) setzen Mindestbreite, Polsterung und Linien */
   span ~ :global(:where(.inquiry) .ask .cal table) { width: 100%; min-width: 0; border-collapse: separate; border-spacing: 0.125rem; table-layout: fixed; }
+  /* Wischen wechselt den Monat (Runde 5): der Browser übernimmt im Raster nur senkrechtes Scrollen und Pinch-Zoom, waagrecht
+     wertet date-calendar.ts aus; einen Doppeltipp-Zoom gibt es damit auch hier nicht */
+  span ~ :global(:where(.inquiry) .ask .cal-grid) { position: relative; touch-action: pan-y pinch-zoom; }
+  /* Saison-Aufpreis des gewählten Termins (Runde 5): in den freien Zellen der letzten Wochenzeile, rechtsbündig auf Höhe der
+     Tageszeile; ist die Zeile voll, eine eigene Zeile direkt unter dem Raster (Lage je Monat fest, calendar-model.ts) */
+  span ~ :global(:where(.inquiry) .ask .cal-fee) { margin: 0; padding-inline-end: var(--space-1-5); font: 400 var(--text-label)/1.3 var(--body); color: var(--muted); text-align: right; text-wrap: balance; }
+  span ~ :global(:where(.inquiry) .ask .cal-fee b) { font-weight: 500; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  span ~ :global(:where(.inquiry) .ask .cal-fee[data-slot="row"]) { position: absolute; right: 0.125rem; bottom: 0.125rem; display: flex; align-items: center; justify-content: flex-end; width: calc((100% - 0.125rem) * var(--fee-cells, 3) / 7); height: 2.75rem; }
+  span ~ :global(:where(.inquiry) .ask .cal-fee[data-slot="below"]) { padding-top: var(--space-1); }
+  span ~ :global(:where(.inquiry) .ask .cal-fee[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .cal th), span ~ :global(:where(.inquiry) .ask .cal td) { padding: 0; border: 0; vertical-align: middle; }
   span ~ :global(:where(.inquiry) .ask .cal th) { padding: 0 0 var(--space-1-5); font: 400 var(--text-label)/1 var(--body); letter-spacing: 0; text-transform: none; color: var(--faint); text-align: center; }
   /* Runde 6 (Marc, 03.12.2026: „die Tageskreise sind Ellipsen“): die Zelle ist so breit, wie die Tabelle sie macht, also
@@ -249,17 +261,15 @@
   span ~ :global(:where(.inquiry) .ask .cal td[aria-disabled="true"] .cal-day) { background: none; box-shadow: none; }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"] .cal-day) { background: var(--text); color: var(--ground); }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"] .cal-day) { box-shadow: none; }
-  /* Legende in einer Zeile unter dem Monat: nur die Nachfrage-Stufen dieses Monats als kleine Punkte, leise wie die
-     Wochentage, dazu der Frühbucher-Punkt oder der Hinweis auf die Drohnen-Grenze */
-  span ~ :global(:where(.inquiry) .ask .cal-legend) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1-5) var(--space-3-5); margin: var(--space-2-5) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); font: 400 var(--text-label)/1.2 var(--body); color: var(--faint); font-variant-numeric: tabular-nums; }
-  /* Legende nennt nur Stufen dieses Monats; leer ohne Linie, die Fläche (zwei Zeilen) bleibt reserviert: kein Springen */
-  span ~ :global(:where(.inquiry) .ask .cal-legend) { min-height: calc(var(--space-3) + 2.4em + var(--space-1-5) + 1px); align-content: flex-start; }
-  span ~ :global(:where(.inquiry) .ask .cal-legend.is-empty) { border-top-color: transparent; }
+  /* Legende unter dem Monat (Runde 5), leise wie die Wochentage: Zeile 1 die Saison (Nebensaison als Wort ohne Zeichen, sie
+     ist im Raster unmarkiert, oder die vorkommenden Hochsaison-Stufen), Zeile 2 der Frühbucher-Punkt, nur in Monaten mit
+     Frühbucher-Tagen. Nie leer, die Höhe gleitet mit dem Kalender. Abstand der Zeilen var(--space-2) (Marc: ~0,5rem) */
+  span ~ :global(:where(.inquiry) .ask .cal-legend) { display: grid; justify-items: center; gap: var(--space-2); margin: var(--space-2-5) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); font: 400 var(--text-label)/1.2 var(--body); color: var(--faint); } /* ohne tabular-nums: die Schrift setzt den Bindestrich sonst in Ziffernbreite („Frühbucher - Rabatt“) */
+  span ~ :global(:where(.inquiry) .ask .cal-legend-row) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-3-5); }
   span ~ :global(:where(.inquiry) .ask .cal-key) { display: inline-flex; align-items: center; gap: var(--space-1-5); white-space: nowrap; color: var(--muted); }
   span ~ :global(:where(.inquiry) .ask .cal-key i) { flex: none; width: 0.875rem; height: 0.875rem; border-radius: var(--radius-round); background: rgb(var(--rgb-amber) / var(--tint)); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / var(--ring)); }
   span ~ :global(:where(.inquiry) .ask .cal-key[data-early] i) { width: 0.3125rem; height: 0.3125rem; margin-inline: 0.28125rem; background: var(--accent); box-shadow: none; }
-  span ~ :global(:where(.inquiry) .ask .cal-key-note) { white-space: normal; text-align: center; }
-  span ~ :global(:where(.inquiry) .ask .cal td:focus-visible) { outline: none; }
+    span ~ :global(:where(.inquiry) .ask .cal td:focus-visible) { outline: none; }
   /* Tastaturfokus: heller Ring in Textfarbe mit Abstand (17:1 gegen den Grund), klar getrennt von der Hochsaison-Kontur;
      nach dem Öffnen mit Maus/Finger erst ab der ersten Taste (is-pointer, date-calendar.ts) */
   span ~ :global(:where(.inquiry) .ask .cal td:focus-visible .cal-day) { outline: 2px solid var(--text); outline-offset: 2px; }

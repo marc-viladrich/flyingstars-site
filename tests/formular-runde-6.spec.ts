@@ -17,7 +17,9 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
   // kräftig), im Dezember „Silvester“; kein Preis im Kalender. Frühbucher-Tage tragen einen Punkt, aber nur ab 150 Drohnen.
   const stage = (season: string, iso = '') => iso.endsWith('-12-31') ? t('contactform.season.nye')
     : season === 'peak' ? t('contactform.season.highWeekend') : season === 'weekday' ? t('contactform.season.high') : '';
-  const badge = t('contactform.priceBadge', { percent: percent(10, 'de').replace(' ', ' ') });
+  // Runde 5 (Marc, 15.12.2026): in Legende und Tages-Label ausgeschrieben „−10 % Frühbucher-Rabatt“
+  const badge = t('contactform.earlyLegend', { percent: percent(10, 'de').replace(' ', '\u00a0') });
+  const seasonRow = (page: Page) => page.locator('.cal .cal-legend-row').first();
   test('Stufen je Saison, Frühbucher-Punkt, Legende, kein Preis im Kalender', async ({ page }) => {
     // fester „heute“: Montag, 11.01.2027 → Frühbucher ab Sonntag, 11.07.2027; ohne Drohnenzahl gilt der Richtwert 200
     const now = new Date('2027-01-11T10:00:00');
@@ -40,11 +42,13 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
       await expect(dialog).not.toContainText(/€|EUR/);
       await expect(dialog).not.toContainText(/Ruhige Zeit|gefragt/);
       await expect(dialog.locator('[data-discount]')).toHaveCount(0);
-      // Legende (Marc, 14.12.2026): nur Stufen, die der Monat zeigt; Januar keine (Linie weg, Fläche bleibt), Juli beide,
-      // Dezember nur Silvester
-      const legendFor: Record<number, string[]> = { 1: [], 7: [stage('weekday'), stage('peak')], 12: [stage('peak', '-12-31')] };
-      await expect(dialog.locator('.cal-key[data-season]')).toHaveText(legendFor[month]);
-      await expect(dialog.locator('.cal-legend')).toHaveClass(month === 1 ? /is-empty/ : /^cal-legend$/);
+      // Legende (Runde 5): Zeile 1 die Saison des Monats, Januar „Nebensaison“ (ohne Zeichen), Juli beide Hochsaison-Stufen,
+      // Dezember Nebensaison und Silvester; Zeile 2 Frühbucher nur in Monaten mit Frühbucher-Tagen
+      const off = t('contactform.season.off');
+      const legendFor: Record<number, string[]> = { 1: [off], 7: [stage('weekday'), stage('peak')], 12: [off, stage('peak', '-12-31')] };
+      await expect(seasonRow(page).locator('.cal-key')).toHaveText(legendFor[month]);
+      await expect(seasonRow(page).locator('.cal-key:not([data-season]) i')).toHaveCount(0);
+      await expect(dialog.locator('.cal-legend-row')).toHaveCount(month === 1 ? 1 : 2);
       for (const [iso, [season, early]] of Object.entries(expected).filter(([iso]) => Number(iso.slice(5,7)) === month)) {
         const q = showQuote(DRONES_START,'freie-hand',iso,now);
         expect([q.season, q.early]).toEqual([season, early]);
@@ -81,24 +85,166 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     expect(await day('2027-07-12').locator('.cal-day').evaluate(el => getComputedStyle(el, '::after').backgroundColor)).toBe('rgb(245, 167, 60)');
   });
 
-  test('Höhe bleibt beim Monatswechsel gleich, auch mit leerer Legende; auf dem Handy mittig im Bildschirm', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
-    await page.goto('/kontakt/?drohnen=200');
-    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
-    await page.getByLabel(t('contactform.whenShouldItFly')).click();
-    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
-    const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
-    const heights = new Set<number>();
-    for (let m = 0; m < 12; m++) {
-      const box = (await dialog.boundingBox())!;
-      heights.add(Math.round(box.height));
-      // gleicher Rand links und rechts (±1 px), nichts außerhalb des Bildschirms
-      expect(Math.abs(box.x - (390 - box.x - box.width))).toBeLessThanOrEqual(1);
-      expect(box.x).toBeGreaterThanOrEqual(8);
+  // Runde 5 (Marc, 15.12.2026): die Höhe folgt der Zeilenzahl (Februar 2027 vier Wochen, Mai 2027 sechs) und gleitet beim
+  // Wechsel; der Kopf bleibt oben stehen. Handy mittig im Bildschirm, Desktop mittig zum Feld, beides im Fenster.
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`Höhe folgt den Wochen, gleitet, Kopf bleibt stehen, mittig (${size.width} px)`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+      await page.goto('/kontakt/?drohnen=200');
+      await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
+      await page.getByRole('button', { name: t('contactform.openCalendar') }).click();
+      const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+      const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
+      const geometry = () => page.evaluate(() => {
+        const cal = document.querySelector('.cal')!.getBoundingClientRect(), head = document.querySelector('.cal-head')!.getBoundingClientRect();
+        const field = document.querySelector('[data-date-box]')!.getBoundingClientRect(), form = document.querySelector('#inquiry-form')!.getBoundingClientRect();
+        return { top: cal.top, left: cal.left, right: cal.right, height: Math.round(cal.height), head: head.top, rows: document.querySelectorAll('.cal tbody tr').length,
+          fieldMid: field.left + field.width / 2, formLeft: form.left, formRight: form.right, vw: document.documentElement.clientWidth };
+      });
+      const sizing = () => dialog.evaluate((el) => el.getAnimations().some((a) => (a.effect as KeyframeEffect).getKeyframes().some((k) => 'height' in k)));
+      const settled = async () => { await expect.poll(sizing).toBe(false); return geometry(); };
+      await expect.poll(() => dialog.evaluate((el) => el.getAnimations().length)).toBe(0); // Einblenden fertig
+      const jan = await settled();
       await next.click();
-    }
-    expect([...heights]).toHaveLength(1);
+      // die Höhe gleitet (Animation läuft), der Kopf steht
+      expect(await sizing()).toBe(true);
+      const mid = await geometry();
+      const feb = await settled();
+      expect([jan.rows, feb.rows]).toEqual([5, 4]);
+      expect(feb.height).toBeLessThan(jan.height - 30);
+      expect(mid.head).toBeCloseTo(jan.head, 0);
+      for (let m = 0; m < 3; m++) await next.click();
+      const may = await settled();
+      expect(may.rows).toBe(6);
+      expect(may.height).toBeGreaterThan(jan.height + 30);
+      for (const g of [jan, feb, may]) {
+        expect(g.head).toBeCloseTo(jan.head, 0);
+        expect(g.left).toBeGreaterThanOrEqual(15);
+        expect(g.right).toBeLessThanOrEqual(g.vw - 15);
+        if (size.width < 768) expect(Math.abs(g.left - (g.vw - g.right))).toBeLessThanOrEqual(1); // gleicher Rand links/rechts
+        else {
+          expect(Math.abs((g.left + g.right) / 2 - g.fieldMid)).toBeLessThanOrEqual(1); // mittig zum Feld
+          expect(g.left).toBeGreaterThanOrEqual(g.formLeft - 1); expect(g.right).toBeLessThanOrEqual(g.formRight + 1);
+        }
+      }
+      expect(await noSideScroll(page)).toBe(true);
+    });
+  }
+
+  test('reduzierte Bewegung: die Höhe springt ohne Gleiten', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+    await page.goto('/kontakt/');
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
+    await page.getByRole('button', { name: t('contactform.openCalendar') }).click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    await dialog.getByRole('button', { name: t('contactform.nextMonth') }).click();
+    expect(await dialog.evaluate((el) => el.getAnimations().length)).toBe(0);
+  });
+
+  // Runde 5: Saison-Aufpreis des gewählten Termins im Kalender, in den freien Zellen der letzten Wochenzeile; ist sie voll
+  // (Februar und Oktober 2027 enden am Sonntag), rechtsbündig direkt unter dem Raster. Ein anderer Tag im selben Monat ändert
+  // die Höhe nicht.
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`Saison-Aufpreis in der letzten Zeile oder darunter (${size.width} px)`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+      await page.goto('/kontakt/');
+      await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
+      await page.getByRole('button', { name: t('contactform.openCalendar') }).click();
+      const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+      const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
+      const fee = dialog.locator('.cal-fee');
+      const settledHeight = async () => { await expect.poll(() => dialog.evaluate((el) => el.getAnimations().length)).toBe(0); return Math.round((await dialog.boundingBox())!.height); };
+      const box = (sel: string) => dialog.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
+      await expect(fee).toBeHidden(); // ohne Termin kein Betrag
+      await next.click(); // Februar 2027: vier volle Wochen
+      await dialog.locator('td[data-iso="2027-02-10"]').click();
+      await expect(fee).toHaveText(t('contactform.noSeasonFee'));
+      await expect(fee).toHaveAttribute('data-slot', 'below');
+      const febTable = await box('table'), febFee = await box('.cal-fee');
+      expect(febFee.top).toBeGreaterThanOrEqual(febTable.bottom - 1);
+      expect(febFee.right).toBeGreaterThan(febTable.right - 16);
+      const feb = await settledHeight();
+      await dialog.locator('td[data-iso="2027-02-26"]').click();
+      expect(await settledHeight()).toBe(feb);
+      for (let m = 2; m < 6; m++) await next.click();
+      await expect(fee).toBeHidden(); // Juni: der gewählte Termin liegt im Februar
+      await dialog.locator('td[data-iso="2027-06-10"]').click(); // Donnerstag
+      await expect(fee).toHaveText(t('contactform.seasonFee', { amount: '400 €' }));
+      await expect(fee).toHaveAttribute('data-slot', 'row');
+      const last = await box('td[data-iso="2027-06-30"]'), inRow = await box('.cal-fee');
+      expect(inRow.left).toBeGreaterThanOrEqual(last.right - 1); // rechts neben dem letzten Tag, in dessen Zeile
+      expect(inRow.top).toBeGreaterThanOrEqual(last.top - 1); expect(inRow.bottom).toBeLessThanOrEqual(last.bottom + 1);
+      const jun = await settledHeight();
+      await dialog.locator('td[data-iso="2027-06-12"]').click(); // Samstag
+      await expect(fee).toHaveText(t('contactform.seasonFee', { amount: '800 €' }));
+      expect(await settledHeight()).toBe(jun);
+      for (let m = 6; m < 10; m++) await next.click();
+      await dialog.locator('td[data-iso="2027-10-05"]').click(); // Oktober 2027: letzte Zeile voll
+      await expect(fee).toHaveAttribute('data-slot', 'below');
+      await expect(fee).toHaveText(t('contactform.seasonFee', { amount: '400 €' }));
+      expect(await noSideScroll(page)).toBe(true);
+    });
+  }
+
+  test('Wischen wechselt den Monat, kein Tag wird dabei gewählt', async ({ page, browserName, isMobile }) => {
+    test.skip(browserName !== 'chromium' || !isMobile, 'Touch über CDP nur im Chromium-Handy');
+    await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
+    await page.goto('/kontakt/');
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
+    await page.getByRole('button', { name: t('contactform.openCalendar') }).click();
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    const title = dialog.locator('.cal-title');
+    await expect(title).toHaveText('Januar 2027');
+    // nur senkrechtes Scrollen und Pinch-Zoom bleiben beim Browser (wirksamer Wert am Tag: Schnittmenge mit manipulation)
+    await expect(dialog.locator('.cal-grid')).toHaveCSS('touch-action', 'pan-y pinch-zoom');
+    const cdp = await page.context().newCDPSession(page);
+    const drag = async (dx: number, dy: number) => {
+      const g = (await dialog.locator('.cal-grid').boundingBox())!;
+      const x = g.x + g.width / 2, y = g.y + g.height / 2;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / 6, y: y + dy * i / 6 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    await drag(-120, 6); // nach links: nächster Monat
+    await expect(title).toHaveText('Februar 2027');
+    await drag(-120, 0);
+    await expect(title).toHaveText('März 2027');
+    await drag(120, 0); // nach rechts: zurück
+    await expect(title).toHaveText('Februar 2027');
+    await drag(-25, 0); // zu kurz: bleibt
+    await page.waitForTimeout(300);
+    await expect(title).toHaveText('Februar 2027');
+    await expect(page.locator('#f-datum')).toHaveValue(''); // die Gesten haben keinen Tag gewählt
+    await drag(120, 0); await drag(120, 0); // vor den laufenden Monat geht es nicht
+    await expect(title).toHaveText('Januar 2027');
+    await expect(dialog).toBeVisible();
+  });
+
+  test('Tippen aufs Feld: Kalender auf und zu, das Feld bekommt keinen Fokus (kein Datumsdialog des Systems)', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Tippen nur auf Touch-Geräten');
+    await page.goto('/kontakt/');
+    await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible();
+    const field = page.locator('#f-datum');
+    const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
+    const focused = () => page.evaluate(() => document.activeElement?.id ?? '');
+    await field.tap();
+    await expect(dialog).toBeVisible();
+    expect(await focused()).not.toBe('f-datum');
+    await page.waitForTimeout(250);
+    await field.tap(); // zweiter Tipp: schließt, ohne das Feld zu fokussieren
+    await expect(dialog).toBeHidden();
+    expect(await focused()).not.toBe('f-datum');
+    await field.tap();
+    await expect(dialog).toBeVisible();
+    // das Label des Felds verhält sich wie das Feld
+    await page.locator('label[for="f-datum"]').tap();
+    await expect(dialog).toBeHidden();
+    expect(await focused()).not.toBe('f-datum');
+    // Wert, Prüfung und Versandformat bleiben die des Datumsfelds
+    await expect(field).toHaveAttribute('type', 'date');
   });
 
   test('bleibt nach der Wahl offen, Kassen-Moment über dem Tag (+800 €, dann −400 €), Nebensaison ohne Betrag', async ({ page }) => {
@@ -230,19 +376,31 @@ test.describe('Kalender: Hochsaison-Stufen und Frühbucher', () => {
     await expect(dialog).toBeHidden();
   });
 
-  test('unter 150 Drohnen keine Frühbucher-Punkte, die Legende nennt die Grenze', async ({ page }) => {
+  // Runde 5: die Punkte bleiben auch unter 150 Drohnen sichtbar (man sieht vor der Wahl, welche Termine den Rabatt bringen
+  // können), die Legende nennt dann die Grenze; ab 150 nur „−10 % Frühbucher-Rabatt“
+  test('unter 150 Drohnen Frühbucher-Punkte mit Grenze in der Legende', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-01-11T10:00:00'));
     await page.goto('/kontakt/?drohnen=140');
     await expect(page.locator('#f-drohnen')).toHaveValue('140');
     await expect(page.getByRole('button', { name: t('contactform.openCalendar') })).toBeVisible(); // Kalender ist eingehängt (sonst öffnet ein früher Klick das native Feld)
-    await page.getByLabel(t('contactform.whenShouldItFly')).click();
+    await page.getByRole('button', { name: t('contactform.openCalendar') }).click();
     const dialog = page.getByRole('dialog', { name: t('contactform.chooseDate') });
     const next = dialog.getByRole('button', { name: t('contactform.nextMonth') });
-    for (let m = 1; m < 7; m++) await next.click();
-    await expect(dialog.locator('td[data-iso="2027-07-12"]')).toHaveAttribute('data-season', 'weekday');
-    await expect(dialog.locator('[data-early]')).toHaveCount(0);
-    await expect(dialog.locator('.cal-legend')).toContainText(t('contactform.earlyMin', { drones: '150' }));
-    await expect(dialog.locator('.cal-legend')).not.toContainText(badge);
+    for (let m = 1; m < 6; m++) await next.click();
+    await expect(dialog.locator('[data-early]')).toHaveCount(0); // Juni 2027: noch keine Frühbucher-Tage
+    await expect(dialog.locator('.cal-legend-row')).toHaveCount(1);
+    await next.click();
+    await expect(dialog.locator('td[data-iso="2027-07-12"]')).toHaveAttribute('data-early', '');
+    const pct = percent(10, 'de').replace(' ', ' ');
+    const limit = t('contactform.earlyLegendMin', { percent: pct, drones: '150' });
+    await expect(dialog.locator('.cal-key[data-early]')).toHaveText(limit);
+    expect(await dialog.locator('td[data-iso="2027-07-12"]').getAttribute('aria-label')).toContain(limit);
+    // Termin mit Frist bei 140 Drohnen: unter dem Feld der Satz zur Grenze, grau mit Info-Icon, nicht orange
+    await dialog.locator('td[data-iso="2027-07-12"]').click();
+    const line = page.locator('[data-date-discount]');
+    await expect(line).toHaveText(t('contactform.earlyMin', { percent: pct, drones: '150' }));
+    expect(await line.evaluate((el) => getComputedStyle(el).color)).not.toBe('rgb(245, 167, 60)');
+    await expect(page.locator('.hint-info:has([data-date-discount]) svg')).toBeVisible();
   });
 });
 

@@ -1,4 +1,5 @@
-// Native Eingabe als Rückfall. Der nachgeladene Kalender funktioniert auch auf Touchgeräten.
+// Native Eingabe als Rückfall (ohne JS). Mit JS öffnet jeder Tipp, Klick und Alt+Pfeil-runter den eigenen Kalender, auch auf
+// Touchgeräten; der Datumsdialog des Systems bleibt zu.
 import { t } from '../i18n/ui.mjs';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -28,6 +29,26 @@ export function dateCalendar(input: HTMLInputElement, locale: string, drones: ()
     if (input.disabled || button.hidden) return;
     event.preventDefault(); toggle(input, event.detail > 0);
   });
+  // Runde 5 (Marc, 15.12.2026, iPhone): der erste Tipp öffnete unseren Kalender, ein zweiter den Datumsdialog von iOS. Ursache:
+  // das Feld bleibt input[type=date] (Wert, Prüfung, Tastatureingabe und der Weg ohne JS bleiben nativ); iOS öffnet seinen
+  // Dialog, sobald ein Tipp das Feld fokussiert, ein preventDefault auf click verhindert das nicht. Beim zweiten Tipp schloss
+  // der Kalender und gab den Fokus ans Feld zurück. Jetzt fängt touchend den Tipp ab (kein Fokus, kein Klick, also kein
+  // Nativ-Dialog) und schaltet den Kalender selbst; ohne Fokus-Rückgabe bei Finger und Maus (toggleCalendar). Eine Wischgeste,
+  // die auf dem Feld beginnt, scrollt weiter (nur ein Tipp ohne Bewegung zählt). Dasselbe gilt fürs Label des Felds.
+  let touch: { x: number; y: number } | undefined;
+  const tapTargets: HTMLElement[] = [input, ...(input.labels ?? [])];
+  for (const target of tapTargets) {
+    target.addEventListener('touchstart', (event) => {
+      const point = event.touches[0];
+      touch = event.touches.length === 1 && point ? { x: point.clientX, y: point.clientY } : undefined;
+    }, { passive: true });
+    target.addEventListener('touchend', (event) => {
+      const point = event.changedTouches[0], start = touch; touch = undefined;
+      if (!start || !point || input.disabled || button.hidden || Math.hypot(point.clientX - start.x, point.clientY - start.y) > 10) return;
+      event.preventDefault();
+      toggle(input, true);
+    }, { passive: false });
+  }
   input.addEventListener('keydown', (event) => { if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); toggle(input); } });
   const sync = () => { button.disabled = input.disabled; };
   sync();

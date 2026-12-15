@@ -186,7 +186,9 @@ test.describe('ohne JavaScript', () => {
       const card = await selectTier(page,i);
       await expect(card.locator('.tier-actions a')).toHaveAttribute('href','/drohnenshow-preise/?stufe='+tier.id+'#anfrage');
     }
-    await expect(page.locator('[data-date-discount]')).toContainText(/10\s*%/);
+    // Runde 5: ohne JS kein Kalender, die Frühbucher-Bedingung steht als Satz unter dem Datumsfeld (noscript)
+    // (Playwright schaltet nur die Skriptausführung ab, der Parser liest noscript dann als Text: geprüft wird der Inhalt)
+    expect(await page.locator('.field:has(#f-datum) noscript').evaluate((el) => el.textContent)).toMatch(/10\s*%/);
   });
 });
 

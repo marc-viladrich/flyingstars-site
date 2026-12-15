@@ -306,32 +306,33 @@ test('Reihenfolge: Anlass → Ort/Datum → Drohnenzahl → Extras; Pfeiltasten 
   await expect(price).toHaveText(from(410));
   const discount = form.locator('[data-date-discount]');
   await form.locator('[data-date-open]').uncheck();
-  // Preismodell 14.12.2026: Saisonaufpreis (Hauptsaison) und Frühbucher (ab sechs Monaten, erst ab 150 Drohnen) als Hinweis
-  const earlyHint = t('contactform.earlyHint',{percent:percent(10,'de'),drones:'150'});
-  // Runde 2 (14.12.2026): ein ruhiger Satz, nur der zutreffende Teil; Aufpreis in Hinweisfarbe, nur Frühbucher in Akzentfarbe
-  const earlyPart = (q: ReturnType<typeof showQuote>) => q.discount ? t('contactform.dateDiscount',{percent:percent(10,'de')})
-    : q.early ? t('contactform.earlyMin',{drones:'150'}) : '';
-  const hint = (q: ReturnType<typeof showQuote>) => [q.surcharge ? t('contactform.seasonHint',{amount:money(q.surcharge,'de')}) : '',
-    earlyPart(q)].filter(Boolean).join(' · ');
+  // Runde 5 (Marc, 15.12.2026): kein Dauersatz unter dem Feld; nur wenn der Termin die Frühbucher-Frist erfüllt: angewandt
+  // (dezent hervorgehoben) oder der Satz zur 150er-Grenze. Saisonaufpreis steht im Kalender, nicht mehr hier.
+  const pct = percent(10,'de').replace(' ', '\u00a0');
+  const hint = (q: ReturnType<typeof showQuote>) => q.discount ? t('contactform.dateDiscount',{percent:pct})
+    : q.early ? t('contactform.earlyMin',{percent:pct,drones:'150'}) : '';
+  await expect(discount).toHaveText('');
+  await expect(form.locator('.hint-info:has([data-date-discount])')).toBeHidden();
   for (const iso of ['2027-07-08','2027-07-10','2027-07-11','2027-11-12','2028-01-12']) {
     await form.getByLabel(t('contactform.whenShouldItFly')).fill(iso);
     const q = showQuote(410,'freie-hand',iso,new Date('2027-01-11T12:00:00'));
     await expect(price).toHaveText(money(q.amount,'de'));
     await expect(discount).toHaveText(hint(q));
-    // nur der eingerechnete Rabatt dezent hervorgehoben, nichts in Orange (Marc, 14.12.2026)
-    await expect(discount.locator('.deal')).toHaveText(q.discount ? [earlyPart(q)] : []);
+    // nur der angewandte Rabatt dezent hervorgehoben, nichts in Orange (Marc, 14.12.2026)
+    await expect(discount.locator('.deal')).toHaveText(q.discount ? [hint(q)] : []);
     expect(await discount.evaluate(el => getComputedStyle(el).color)).not.toBe('rgb(245, 167, 60)');
   }
-  expect(hint(showQuote(410,'freie-hand','2027-07-11',new Date('2027-01-11T12:00:00')))).toBe('Hochsaison: +800 € · 10 % Frühbucherrabatt eingerechnet');
-  // unter 150 Drohnen kein Frühbuchungsrabatt, auch bei sechs Monaten Vorlauf
+  expect(hint(showQuote(410,'freie-hand','2027-07-11',new Date('2027-01-11T12:00:00')))).toBe('−10\u00a0% Frühbucher-Rabatt für diesen Termin');
+  expect(hint(showQuote(410,'freie-hand','2027-07-10',new Date('2027-01-11T12:00:00')))).toBe('');
+  // unter 150 Drohnen kein Frühbuchungsrabatt, auch bei sechs Monaten Vorlauf: ein Satz zur Grenze
   await field.fill('140');
   const small = showQuote(140,'freie-hand','2028-01-12',new Date('2027-01-11T12:00:00'));
   expect(small.discount).toBe(0);
   await expect(price).toHaveText(money(small.amount,'de'));
-  await expect(discount).toHaveText('Frühbucherrabatt ab 150 Drohnen');
+  await expect(discount).toHaveText('Ab 150 Drohnen gilt für diesen Termin 10\u00a0% Frühbucher-Rabatt.');
   await field.fill('410');
   await form.locator('[data-date-open]').check();
-  await expect(discount).toHaveText(earlyHint);
+  await expect(discount).toHaveText('');
   await expect(price).toHaveText(from(410));
 });
 

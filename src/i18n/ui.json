@@ -920,9 +920,9 @@
     "nl": "Bedrijf of organisatie"
   },
   "contactform.dateDiscount": {
-    "de": "{percent} Frühbucherrabatt eingerechnet",
-    "en": "{percent} early booking discount included",
-    "nl": "{percent} vroegboekkorting inbegrepen"
+    "de": "−{percent} Frühbucher-Rabatt für diesen Termin",
+    "en": "−{percent} early booking discount for this date",
+    "nl": "−{percent} vroegboekkorting voor deze datum"
   },
   "contactform.dateInPast": {
     "de": "Dieses Datum liegt in der Vergangenheit.",
@@ -7384,15 +7384,35 @@
     "en": "{n} feedback rounds",
     "nl": "{n} feedbackrondes"
   },
-  "contactform.seasonHint": {
-    "de": "Hochsaison: +{amount}",
-    "en": "High season: +{amount}",
-    "nl": "Hoogseizoen: +{amount}"
+  "contactform.seasonFee": {
+    "de": "Saison-Aufpreis +{amount}",
+    "en": "Seasonal surcharge +{amount}",
+    "nl": "Seizoenstoeslag +{amount}"
+  },
+  "contactform.noSeasonFee": {
+    "de": "Kein Saison-Aufpreis",
+    "en": "No seasonal surcharge",
+    "nl": "Geen seizoenstoeslag"
   },
   "contactform.earlyMin": {
-    "de": "Frühbucherrabatt ab {drones} Drohnen",
-    "en": "Early booking discount from {drones} drones",
-    "nl": "Vroegboekkorting vanaf {drones} drones"
+    "de": "Ab {drones} Drohnen gilt für diesen Termin {percent} Frühbucher-Rabatt.",
+    "en": "From {drones} drones, this date qualifies for a {percent} early booking discount.",
+    "nl": "Vanaf {drones} drones geldt voor deze datum {percent} vroegboekkorting."
+  },
+  "contactform.earlyLegend": {
+    "de": "−{percent} Frühbucher-Rabatt",
+    "en": "−{percent} early booking discount",
+    "nl": "−{percent} vroegboekkorting"
+  },
+  "contactform.earlyLegendMin": {
+    "de": "−{percent} Frühbucher-Rabatt ab {drones} Drohnen",
+    "en": "−{percent} early booking discount from {drones} drones",
+    "nl": "−{percent} vroegboekkorting vanaf {drones} drones"
+  },
+  "contactform.season.off": {
+    "de": "Nebensaison",
+    "en": "Off season",
+    "nl": "Laagseizoen"
   },
   "contactform.season.high": {
     "de": "Hochsaison",

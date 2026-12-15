@@ -2,18 +2,24 @@
 // Authoring Practices: Dialog mit Monatskopf und Tagesraster (role=grid), Pfeiltasten je Tag/Woche, Pos1/Ende je Woche,
 // Bild auf/ab je Monat (mit Umschalt je Jahr), Eingabe/Leertaste wählt (der Kalender bleibt offen), Escape schließt; der Fokus kehrt zurück. Vergangene
 // Tage sind sichtbar, aber nicht wählbar. Sprache und Wochentage über Intl, Woche ab Montag (DE/NL/EN-GB).
+// Runde 5 (Marc, 15.12.2026): Höhe folgt der Zeilenzahl des Monats (sanft animiert, der Kopf bleibt stehen), Wischen
+// wechselt den Monat, der Saison-Aufpreis des gewählten Termins steht im Raster, die Legende trägt Saison und Frühbucher.
 import { revealPanel, transitionPanel } from './ui-motion';
+import { getMotionPolicy } from './motion-policy';
 import { t } from '../i18n/ui.mjs';
 import { isoDay } from './date-field';
 import { bookingDay, dateTerms, earlyEligible } from '../content/price-model.mjs';
-import { discountBadge, earlyMinHint, seasonLabel } from './discount-label';
+import { earlyLegend, seasonFee, seasonLabel, stageLabel } from './discount-label';
+import { feeSlot, monthGrid, monthLegend } from './calendar-model';
 
 type Options = { input: HTMLInputElement; box: HTMLElement; button: HTMLButtonElement; locale: string; drones: () => number; returnTo: HTMLElement; pointer?: boolean };
 let current: { close: (focus: boolean) => void } | undefined;
 
 /** Öffnet den Kalender oder schließt einen offenen. */
 export function toggleCalendar(options: Options) {
-  if (current) { current.close(true); return; }
+  // mit Finger oder Maus geschlossen: kein Fokus zurück aufs Datumsfeld (iOS öffnete sonst beim zweiten Tipp den eigenen
+  // Datumsdialog, Runde 5); per Tastatur kehrt der Fokus zurück
+  if (current) { current.close(!options.pointer); return; }
   current = openCalendar(options);
 }
 
@@ -24,6 +30,9 @@ const addMonths = (d: Date, n: number) => {
   return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last));
 };
 const sameDay = (a?: Date, b?: Date) => Boolean(a && b && a.getTime() === b.getTime());
+const motion = () => { const policy = getMotionPolicy(); return !policy.reduced && !policy.globalPaused; };
+/** Wischweg in px, ab dem eine waagrechte Geste den Monat wechselt. */
+const SWIPE = 40;
 const parse = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(+value.slice(0, 4), +value.slice(5, 7) - 1, +value.slice(8, 10)) : undefined;
 let seq = 0;
 function openCalendar({ input, box, button, locale, drones, returnTo, pointer = false }: Options) {
@@ -55,21 +64,25 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
   const thead = document.createElement('thead'); thead.append(headRow);
   const tbody = document.createElement('tbody');
   table.append(thead, tbody);
-  const legend = document.createElement('p'); legend.className = 'cal-legend'; legend.setAttribute('aria-hidden', 'true');
-  dialog.append(head, table, legend);
+  // Saison-Aufpreis des gewählten Termins (Runde 5): in den freien Zellen der letzten Wochenzeile oder, wenn sie voll ist,
+  // rechtsbündig direkt unter dem Raster (calendar-model.ts feeSlot). Live-Region, damit die Wahl auch vorgelesen wird.
+  const fee = document.createElement('p'); fee.className = 'cal-fee'; fee.hidden = true; fee.setAttribute('aria-live', 'polite');
+  const grid = document.createElement('div'); grid.className = 'cal-grid';
+  grid.append(table, fee);
+  const legend = document.createElement('div'); legend.className = 'cal-legend'; legend.setAttribute('aria-hidden', 'true');
+  dialog.append(head, grid, legend);
   const monthTitle = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric' });
   const fullDate = new Intl.DateTimeFormat(tag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const render = (moveFocus: boolean) => {
     title.textContent = monthTitle.format(focusDay);
-    const first = new Date(focusDay.getFullYear(), focusDay.getMonth(), 1);
-    const offset = (first.getDay() + 6) % 7, days = new Date(focusDay.getFullYear(), focusDay.getMonth() + 1, 0).getDate();
+    const year = focusDay.getFullYear(), month = focusDay.getMonth();
+    const { offset, days, trailing } = monthGrid(year, month);
     tbody.replaceChildren();
     // Marc, 14.12.2026: Nebensaison ohne Markierung, Hochsaison Mo–Do nur Kontur, Hochsaison Fr–So und Silvester kräftig;
-    // kein Preis am Tag. Nicht wählbare Tage ohne Kreis, nur blass. Frühbucher-Tage (Frist erfüllt) tragen ein eigenes
-    // Zeichen, aber nur ab discounts.early.minDrones Drohnen.
-    const eligible = earlyEligible(drones());
-    let earlyDays = false;
-    const shown = new Set<string>(); // Stufen, die in diesem Monat wählbar vorkommen (Legende nennt nur diese)
+    // kein Preis am Tag. Nicht wählbare Tage ohne Kreis, nur blass. Frühbucher-Tage (Frist erfüllt) tragen einen eigenen
+    // Punkt, Runde 5 auch unter discounts.early.minDrones Drohnen: die Legende nennt dann die Grenze („ab 150 Drohnen“), so
+    // sieht man vor der Wahl, welche Termine den Rabatt bringen können (Marc: „hättest du mir früher sagen können“).
+    const count = drones(), eligible = earlyEligible(count);
     let row = document.createElement('tr');
     for (let i = 0; i < offset; i++) row.append(document.createElement('td'));
     for (let d = 1; d <= days; d++) {
@@ -85,8 +98,8 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
         const nye = cell.dataset.iso.endsWith('-12-31');
         if (season) cell.dataset.season = season;
         if (nye) cell.dataset.nye = '';
-        if (season && season !== 'off') { label += ' · ' + seasonLabel(season, nye); shown.add(nye ? 'nye' : season); }
-        if (early) { earlyDays = true; if (eligible) { cell.dataset.early = ''; label += ' · ' + discountBadge(locale); } }
+        if (season && season !== 'off') label += ' · ' + seasonLabel(season, nye);
+        if (early) { cell.dataset.early = ''; label += ' · ' + earlyLegend(locale, eligible); }
       }
       cell.setAttribute('aria-label', label);
       cell.tabIndex = sameDay(date, focusDay) ? 0 : -1;
@@ -96,33 +109,62 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
       if (row.children.length === 7) { tbody.append(row); row = document.createElement('tr'); }
     }
     if (row.children.length) { while (row.children.length < 7) row.append(document.createElement('td')); tbody.append(row); }
-    while (tbody.children.length < 6) tbody.insertRow().insertCell().colSpan = 7;
-    // Legende: immer beide Hochsaison-Stufen (Nebensaison braucht keinen Eintrag), im Dezember dazu Silvester in der
-    // kräftigen Optik; dann Frühbucher (Zeichen bzw. Hinweis auf die Grenze)
-    const stages = ([['weekday', false], ['peak', false], ['peak', true]] as [string, boolean][]).filter(([season, nye]) => shown.has(nye ? 'nye' : season));
-    const keys = stages.map(([season, nye]) => {
-      const key = document.createElement('span'); key.className = 'cal-key'; key.dataset.season = season;
-      if (nye) key.dataset.nye = '';
-      key.append(document.createElement('i'), seasonLabel(season as 'weekday' | 'peak', nye));
-      return key;
-    });
-    if (earlyDays) {
-      const key = document.createElement('span'); key.className = 'cal-key';
-      if (eligible) { key.dataset.early = ''; key.append(document.createElement('i'), discountBadge(locale)); }
-      else { key.classList.add('cal-key-note'); key.append(earlyMinHint(locale)); }
-      keys.push(key);
+    // Runde 5: so viele Zeilen wie der Monat Wochen hat (Februar 2027: vier), keine Leerzeilen bis sechs mehr; die
+    // Höhenänderung gleitet (resize)
+    // Saison-Aufpreis nur, wenn der gewählte Termin in diesem Monat liegt (in einem anderen Monat läse er sich als dessen Preis)
+    const chosen = selected && selected.getFullYear() === year && selected.getMonth() === month ? dateTerms(isoDay(selected), today) : undefined;
+    fee.hidden = !chosen?.dated;
+    if (chosen?.dated) {
+      fee.dataset.slot = feeSlot(year, month);
+      fee.style.setProperty('--fee-cells', String(trailing));
+      const text = seasonFee(chosen.surcharge, locale), at = chosen.surcharge ? text.lastIndexOf('+') : -1;
+      const line = document.createElement('span');
+      if (at > 0) line.append(text.slice(0, at), Object.assign(document.createElement('b'), { textContent: text.slice(at) }));
+      else line.append(text);
+      if (fee.textContent !== line.textContent || !fee.firstChild) fee.replaceChildren(line);
     }
-    legend.replaceChildren(...keys);
-    // leer: Linie und Inhalt weg, die Fläche bleibt (CSS reserviert sie), damit der Kalender beim Monatswechsel nicht springt
-    legend.classList.toggle('is-empty', keys.length === 0);
+    // Legende (Runde 5): Zeile 1 die Saison des Monats (Nebensaison ODER die vorkommenden Hochsaison-Stufen, im Dezember
+    // Nebensaison und Silvester), Zeile 2 Frühbucher, nur wenn der Monat Frühbucher-Tage hat
+    const { stages, early } = monthLegend(year, month, today, count);
+    const key = (text: string, mark?: (el: HTMLElement) => void) => {
+      const el = document.createElement('span'); el.className = 'cal-key';
+      if (mark) { mark(el); el.append(document.createElement('i')); }
+      el.append(text); return el;
+    };
+    const seasonRow = document.createElement('span'); seasonRow.className = 'cal-legend-row';
+    seasonRow.append(...stages.map((stage) => key(stageLabel(stage), stage === 'off' ? undefined : (el) => {
+      el.dataset.season = stage === 'nye' ? 'peak' : stage; if (stage === 'nye') el.dataset.nye = '';
+    })));
+    const rows = [seasonRow];
+    if (early) {
+      const earlyRow = document.createElement('span'); earlyRow.className = 'cal-legend-row';
+      earlyRow.append(key(earlyLegend(locale, early === 'applies'), (el) => { el.dataset.early = ''; }));
+      rows.push(earlyRow);
+    }
+    legend.replaceChildren(...rows);
     prev.disabled = focusDay.getFullYear() === today.getFullYear() && focusDay.getMonth() === today.getMonth();
     if (moveFocus) tbody.querySelector<HTMLElement>('td[tabindex="0"]')?.focus();
   };
-  const moveTo = (day: Date, moveFocus = true) => {
+  // Runde 5 (Marc, 15.12.2026): die Höhe folgt der Zeilenzahl des Monats und gleitet beim Wechsel; der Kopf bleibt oben
+  // stehen, nur die Unterkante wandert (der Kalender liegt als Popover über dem Formular, darunter verschiebt sich nichts).
+  // Ohne Bewegung (reduced motion, Bewegung pausiert) springt sie.
+  let sizing: Animation | undefined;
+  const resize = (change: () => void) => {
+    const from = dialog.getBoundingClientRect().height;
+    sizing?.cancel();
+    change();
+    const to = dialog.getBoundingClientRect().height;
+    if (Math.abs(to - from) < 1 || !dialog.isConnected || !dialog.animate || !motion()) return;
+    dialog.classList.add('is-sizing'); // ohne Rollbalken, solange der Inhalt größer ist als die gleitende Höhe
+    const run = sizing = dialog.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 240, easing: 'cubic-bezier(.2,.7,.25,1)' });
+    const done = () => { if (sizing === run) { dialog.classList.remove('is-sizing'); sizing = undefined; } };
+    run.addEventListener('finish', done); run.addEventListener('cancel', done);
+  };
+  const moveTo = (day: Date, moveFocus = true, distance = 9) => {
     const previous = title.textContent;
     const direction = day < focusDay ? -1 : 1;
-    focusDay = day < today ? today : day; render(moveFocus);
-    if (title.textContent !== previous) revealPanel(tbody, direction * 9, 0);
+    resize(() => { focusDay = day < today ? today : day; render(moveFocus); });
+    if (title.textContent !== previous) revealPanel(tbody, direction * distance, 0);
   };
   const choose = (cell: HTMLElement) => {
     if (!cell.dataset.iso || cell.getAttribute('aria-disabled') === 'true') return;
@@ -137,7 +179,41 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
   };
   prev.addEventListener('click', () => moveTo(addMonths(focusDay, -1), false));
   next.addEventListener('click', () => moveTo(addMonths(focusDay, 1), false));
-  tbody.addEventListener('click', (event) => { const cell = (event.target as HTMLElement).closest('td'); if (cell) choose(cell); });
+  // Wischen (Runde 5): auf dem Handy waagrecht wischen = Monat vor (nach links) oder zurück (nach rechts). Das Raster lässt
+  // dem Browser nur senkrechtes Scrollen und Pinch-Zoom (touch-action: pan-y pinch-zoom, CSS), senkrechte Gesten scrollen also
+  // weiter. Während der Geste folgt das Raster ein Stück dem Finger, danach gleitet der neue Monat aus der Wischrichtung herein.
+  let swipe: { id: number; x: number; y: number; dx: number; horizontal?: boolean } | undefined;
+  let swallowClick = false;
+  grid.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' || !event.isPrimary) return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0 };
+  });
+  grid.addEventListener('pointermove', (event) => {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
+    if (swipe.horizontal === undefined && Math.hypot(dx, dy) > 10) swipe.horizontal = Math.abs(dx) > Math.abs(dy);
+    if (!swipe.horizontal) return;
+    swipe.dx = dx;
+    if (motion()) tbody.style.translate = `${(Math.max(-1, Math.min(1, dx / 160)) * 18).toFixed(1)}px 0`;
+  });
+  const endSwipe = (event: PointerEvent) => {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    const { dx, horizontal } = swipe; swipe = undefined;
+    if (!horizontal) return;
+    swallowClick = true; window.setTimeout(() => { swallowClick = false; }, 400); // der Tipp am Ende der Geste wählt keinen Tag
+    const pulled = tbody.style.translate; tbody.style.translate = '';
+    const step = dx < 0 ? 1 : -1;
+    if (event.type === 'pointercancel' || Math.abs(dx) < SWIPE || (step < 0 && prev.disabled)) {
+      if (pulled) transitionPanel(tbody, [{ translate: pulled }, { translate: '0 0' }], 160); // zurückfedern
+      return;
+    }
+    moveTo(addMonths(focusDay, step), false, 28);
+  };
+  grid.addEventListener('pointerup', endSwipe); grid.addEventListener('pointercancel', endSwipe);
+  tbody.addEventListener('click', (event) => {
+    if (swallowClick) { swallowClick = false; return; }
+    const cell = (event.target as HTMLElement).closest('td'); if (cell) choose(cell);
+  });
   table.addEventListener('keydown', (event) => {
     const cell = (event.target as HTMLElement).closest('td');
     if (!cell?.dataset.iso) return;
@@ -183,19 +259,20 @@ function openCalendar({ input, box, button, locale, drones, returnTo, pointer = 
     current = undefined;
     if (focus) returnTo.focus({ preventScroll: true });
   }
-  // The field is inset inside the form. Keep the left edge inside the viewport.
-  // Marc, 14.12.2026: auf dem Handy mittig im Bildschirm (gleicher Rand links und rechts) statt am Feld, das links über den
-  // Formularrand hinausragte; ab 48rem wie bisher rechtsbündig am Feld, links im Fenster gehalten.
+  // Lage: Marc, 14.12.2026: auf dem Handy (unter 48rem) mittig im Bildschirm, gleicher Rand links und rechts. Runde 5 (Marc,
+  // 15.12.2026): auf dem Desktop ebenfalls mittig, und zwar zum Feld statt rechtsbündig; geklemmt in die Formularfläche und
+  // das Fenster (1rem Rand), damit er nie aus der Inhaltsbreite läuft. Breite: wie das Feld, mindestens 23rem.
   const narrow = matchMedia('(max-width: 47.99rem)');
   const fit = () => {
     const field = box.getBoundingClientRect(), vw = document.documentElement.clientWidth;
-    dialog.classList.toggle('is-centered', narrow.matches);
-    if (narrow.matches) {
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const width = Math.min(Math.max(field.width, 23 * rem), vw - 2 * rem);
-      dialog.style.setProperty('--cal-w', width + 'px');
-      dialog.style.setProperty('--cal-x', ((vw - width) / 2 - field.left) + 'px');
-    } else dialog.style.setProperty('--cal-room', Math.max(0, field.right - 10) + 'px');
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const area = narrow.matches ? { left: 0, right: vw } : (input.form ?? box).getBoundingClientRect();
+    const left = Math.max(rem, area.left), right = Math.min(vw - rem, area.right);
+    const width = Math.min(Math.max(field.width, 23 * rem), Math.max(right - left, field.width));
+    const ideal = narrow.matches ? (vw - width) / 2 : field.left + (field.width - width) / 2;
+    const x = Math.max(left, Math.min(ideal, right - width));
+    dialog.style.setProperty('--cal-w', width + 'px');
+    dialog.style.setProperty('--cal-x', (x - field.left) + 'px');
   };
   fit();
   window.addEventListener('resize', fit, {passive:true});
