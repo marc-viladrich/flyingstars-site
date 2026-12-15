@@ -590,10 +590,13 @@ test('Referenzen-Markup: gemeinsamer Player, Vorschau-Schalter als Geschwister a
   const media = readFileSync(new URL('src/components/projects/refs.ts', ROOT), 'utf8');
   assert.match(media, /cardTeaser = .*hasVideo\(p\) \? null : referenceTeaserOf/);
   assert.match(card, /rf-poster/);
-  assert.match(refs, /cardTeaser\(p\)/);
+  assert.match(refs, /teaserControl\(p,/); // Knopf-Entscheidung gemeinsam in refs.ts (auch Startseite, LandingRefs)
+  assert.match(media, /teaserControl[\s\S]*cardTeaser\(p\)/);
+  const toggle = readFileSync(new URL('src/components/projects/TeaserToggle.astro', ROOT), 'utf8');
   assert.match(card, /reelTeaser \? cardTeaser\(project\)/);
   assert.match(card, /clip && hasVideo\(project\) \? videoPath/);
-  assert.match(refs, /data-teaser-toggle/);
+  assert.match(toggle, /data-teaser-toggle/);
+  assert.match(refs, /<TeaserToggle /);
   assert.match(refs, /<noscript>.*\[data-teaser-toggle\]/);
   assert.doesNotMatch(refs, /<!--/);
   assert.doesNotMatch(card, /<!--/);
