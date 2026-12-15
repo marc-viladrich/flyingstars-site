@@ -1,0 +1,16 @@
+---
+// Vorschau-Knopf einer Referenzkarte (Film oder Lichtvorschau aus der Showfolge), gesteuert von
+// src/scripts/reference-teaser.ts. Gemeinsam für /referenzen/ und die Referenz-Sections der Startseite;
+// steht im .ref-item neben der Karte. Ohne JS blenden die Sections ihn per <noscript> aus.
+import Icon from '../Icon.astro';
+import type { teaserControl } from './refs';
+interface Props { labels: NonNullable<ReturnType<typeof teaserControl>> }
+const { labels } = Astro.props;
+---
+<button class="rf-teaser-btn mono" type="button" data-teaser-toggle aria-pressed="false" aria-label={labels.playAria}
+  title={labels.playAria} data-play-aria={labels.playAria} data-pause-aria={labels.pauseAria}
+  data-idle-label={labels.idle} data-playing-label={labels.playing}>
+  <Icon name="play" size={11} strokeWidth={2.2} class="rf-ico-play" />
+  <Icon name="pause" size={11} strokeWidth={2.2} class="rf-ico-pause" />
+  <span data-teaser-label>{labels.idle}</span>
+</button>
