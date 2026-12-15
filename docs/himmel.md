@@ -114,8 +114,9 @@ Nach der Maske kommen zwei Flügelschläge des Phönix mit 800 Drohnen, der wink
 Weihnachtsmann mit 1.000 und zum Schluss die Lichtwelle mit 1.200 Drohnen. Im Konfigurator sind der Weihnachtsmann
 (ab 1.000, bei Silvester) und die Lichtwelle (ab 1.200, überall mit Hafenstadt) einzeln wählbar.
 Die Lichtwelle hebt alle zwölf Bahnen nacheinander an. Der weißgoldene Scheitel zieht einmal von links nach rechts.
-Ab 800 Drohnen sitzt der Weihnachtsmann auf dem Schlitten. Das Gespann behält seine 700 Lichtpunkte,
-der Fahrer bekommt 100 weitere. Die Hafenstadt bleibt bei höchstens 580 leuchtenden Punkten.
+Im Teaser läuft die Welle bei gleicher Schnittlänge mit halbem Tempo bis zur Mitte.
+Im Konfigurator sitzt ab 1.000 Drohnen der Weihnachtsmann auf dem Schlitten. Das Gespann behält seine
+700 Lichtpunkte, der Fahrer bekommt 300 weitere. Das obere Highlight-Reel zeigt den Sprung ohne Fahrer. Die Hafenstadt bleibt bei höchstens 580 leuchtenden Punkten.
 
 Die Prüfungen in `src/scripts/show-teaser-motion.test.mjs` und `scripts/teaser-range.test.mjs` vergleichen
 die Posen, die Anzahl leuchtender Punkte und die Übergänge. Die Startfolge und den Geometrie-Worker

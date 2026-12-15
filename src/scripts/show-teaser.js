@@ -78,7 +78,7 @@ export const REELS = {
     { occasion: "kultur", motif: "teufel", highlight: "bokkenrijders", drones: [600], arts: ["story"] },
     { occasion: "kultur", motif: "phoenix", drones: [800], beats: [-1], duration: 8.8 },
     { occasion: "silvester", motif: "weihnachtsmann", drones: [SANTA_COUNT], arts: ["story"] },
-    { occasion: "festival", motif: "lichtwelle", drones: [WAVE_COUNT], arts: ["story"] },
+    { occasion: "festival", motif: "lichtwelle", pace: 0.5, drones: [WAVE_COUNT], arts: ["story"] },
   ] },
   marke: { still: 3, label: message('configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb'), items: [
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
@@ -246,7 +246,9 @@ function teaserTiming(beat, previous, trim = 0, until = Infinity) {
     // Anfahr- und Bremsrampe. Im Teaser geht sie direkt in den Flug über.
     const { raw, from, end } = beat.steady;
     beat.hold = Math.min(end - from - trim, beat.reel.duration ?? Infinity, until);
-    beat.live = (p, j, t, o) => raw(p, j, from + trim + Math.min(beat.hold, Math.max(0, t)), o);
+    // Gleiche Schnittlänge, aber bei ruhigen Motiven nur einen Teil der Bewegung zeigen.
+    const pace = beat.reel.pace ?? 1;
+    beat.live = (p, j, t, o) => raw(p, j, from + trim + pace * Math.min(beat.hold, Math.max(0, t)), o);
   }
   // Vor dem GT soll das erste Auto auch bei höherem Tempo kurz lesbar sein.
   if (previous?.umbau && beat.reel.motif === "drehzahl") beat.hold = Math.max(beat.hold, REEL_RATE);

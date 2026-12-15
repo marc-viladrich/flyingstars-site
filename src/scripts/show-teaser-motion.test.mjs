@@ -233,7 +233,7 @@ test('Eigene Motive in allen Sprachen, keine doppelte Szene bei Rentier und Skyl
       const base = occasion.motifs.find(m => m.id === previous);
       const { beats } = await buildSequence([base, m], 'ODYSSEY', 1200, null, occasion.id);
       assert.deepEqual(beats.map(b => b.segment), [0, 1]);
-      assert.equal(beats[0].drones, id === 'weihnachtsmann' ? 800 : 580);
+      assert.equal(beats[0].drones, id === 'weihnachtsmann' ? 1000 : 580);
       const solo = await buildSequence([m], 'ODYSSEY', n, null, occasion.id);
       assert.equal(solo.beats.length, 1);
       for (const b of [beats[1], solo.beats[0]]) {
@@ -241,6 +241,19 @@ test('Eigene Motive in allen Sprachen, keine doppelte Szene bei Rentier und Skyl
         assert.equal(poseAt(b, 1).filter(p => p[3] > 0.05).length, n);
       }
     }
+  }
+});
+
+test('Teaser zeigt in derselben Zeit nur die erste Hälfte der Lichtwelle', async () => {
+  const { REEL_RATE } = await import('./show-teaser.js');
+  const { prepareScene } = await import('./scenes/index.js');
+  const { beats: [full] } = await (await prepareScene({ build: 'lightWave' }, 1200))();
+  const { beats: [cut] } = await buildReel(REELS.start.items.filter(r => r.motif === 'lichtwelle'));
+  assert.equal(full.hold, 12);
+  assert.equal(cut.hold, full.hold);
+  assert.ok(cut.hold / REEL_RATE > 2.6);
+  for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
+    assert.deepEqual(poseAt(cut, cut.hold * fraction), poseAt(full, full.hold * fraction / 2));
   }
 });
 
