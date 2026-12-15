@@ -45,7 +45,6 @@ sections:
       - { name: NDR, logo: /brand/logos/presse-ndr.svg, cleared: true, note: "Hallo Niedersachsen", "_key": "k_8c2d4f6a1e3b5d7f9a02" }
       - { name: Tagesspiegel, logo: /brand/logos/presse-tagesspiegel.svg, cleared: true, note: "#BÖLLERCIAO", href: "https://www.tagesspiegel.de/berlin/drohnen-statt-boller-deutsche-umwelthilfe-zeigt-alternative-zum-berliner-silvester-feuerwerk-10846906.html", "_key": "k_3a7e9c1b5d2f4a6c8e13" }
       - { name: Hochzeitsportal24, logo: /brand/logos/presse-hochzeitsportal24.png, cleared: true, note: "Featured on Hochzeitsportal24", "_key": "k_bbafa3e80787a8a9454a" }
-    todo: Für Hochzeitsportal24 fehlen Freigabe und Link auf den Beitrag.
     _key: k_fa0160e7a8afe4f1a3f7
 
   # Choreografie mit dem Konfigurator-Teaser (Herzen, Ringe, Initialen) wie „Motive“ im Prototyp
@@ -135,7 +134,6 @@ sections:
     headline: Passt eure Location?
     text: Schickt uns die Adresse und die geplante Position eurer Gäste. Vor dem Angebot prüfen wir, ob und wie die Show dort möglich ist.
     variant: outdoor
-    todo: FlyingStars muss die Startflächen je Drohnenzahl und die standortabhängigen Abstände bestätigen; 15 × 15 und 25 × 25 Meter widersprechen sich in den Quellen. Die Zeichnung bleibt ein Beispiel. Schriftliche Nutzungsfreigaben für LBA-, EASA- und naturstrom-Logos fehlen.
     quality:
       - { title: Betriebsgenehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
       - { title: EU-weit nach EASA-Regeln, text: "Shows in der ganzen EU, auch in Österreich und den Niederlanden", icon: permit, logo: /brand/logos/quali-easa-weiss.png, cleared: true, "_key": "k_5a63e48e8e1aaad88bfe" }
@@ -172,7 +170,6 @@ sections:
       - personId: patrick
       - personId: alejandro
     cta: { label: Über uns, href: /ueber-uns/ }
-    todo: FlyingStars muss ein Teamfoto liefern.
     _key: k_3ed49f154258b655d578
 
   - type: contactForm

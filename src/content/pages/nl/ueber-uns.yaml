@@ -4,7 +4,6 @@ noindex: false
 image: /media/wordpress/b434bb6c604ab3d7eabf6d4819ee32c0b19e737e4f04ee8d0c1e8bb234a51cb6.jpg
 sections:
   - type: landingHero
-    todo: "FlyingStars muss ein freigegebenes Teamfoto liefern (Moritz' Platzhalter #Teamfoto); bis dahin läuft hier das Showreel."
     kicker: Over FlyingStars
     headline: We *betoveren* gasten met jullie verhaal
     text: Mensen vermaken, emoties oproepen en bijblijven. We willen laten zien dat dat ook zonder knallen, afval en rook kan. Daarom vliegen we sinds 2021 meer dan 150 magische droneshows voor tienduizenden bezoekers.
@@ -64,7 +63,6 @@ sections:
   - type: team
     id: team
     kicker: Ons team
-    todo: FlyingStars muss Fotos von Patrick, Alejandro und Chopper liefern sowie hochauflösende Porträts der drei Geschäftsführer:innen; Nachnamen von Patrick und Alejandro fehlen in Moritz' Text.
     headline: Alles uit één hand
     text: Wie FlyingStars boekt, krijgt FlyingStars – geen externe dienstverleners. We doen alle taken intern met een goed ingespeeld team. Daarnaast helpen zo'n tien uitzendkrachten ons bij de opbouw, de afbouw en de beveiliging van onze optredens.
     members:
@@ -103,7 +101,6 @@ sections:
   - type: timeline
     id: meilensteine
     kicker: Onze mijlpalen
-    todo: "Moritz' Zahlen weichen vom Bestand ab: VW Golf 350 oder 400 Drohnen (Fragebogen 350), Showzahlen je Jahr (Bestand: 178 Shows bis 21.10.2026). Titel je Jahr sind ein Entwurf."
     headline: Van een privéverjaardag tot aan de andere kant van de *wereld*
     items:
       - when: "2021"
@@ -138,7 +135,6 @@ sections:
   - type: location
     id: standort
     kicker: Locatie
-    todo: FlyingStars muss ein Foto des Triple Z bzw. des Büros liefern, falls es statt der Karte stehen soll.
     headline: Thuis in *NRW*
     text: "Komen jullie een keer langs voor een kop koffie? Dan nodigen we jullie graag uit in ons kantoor. Daar zitten we in Triple Z, het oprichterscentrum op Zeche Zollverein, omringd door innovatieve start-upgeest en de industriële traditie van Noordrijn-Westfalen."
     places:
@@ -159,7 +155,6 @@ sections:
     note: Basis 51.51° N · 7.10° E
     _key: k_29290f927e580af77d9b
   - type: contactForm
-    todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     kicker: Contact
     headline: Zullen we kennismaken?
     text: We kijken ernaar uit om jullie showidee samen tot leven te brengen. We praten graag vrijblijvend met jullie over jullie visie.

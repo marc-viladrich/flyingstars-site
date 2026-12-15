@@ -4,7 +4,6 @@ noindex: false
 image: /media/wordpress/7522153bb44c91be46b6a680b05d7611759838e1ecfe1c2c32a5b8f6e0da28a1.jpg
 sections:
   - type: landingHero
-    todo: FlyingStars muss die Zuordnung von Siemens-Film und Hallen-Standbildern zur Hannover Messe bestätigen.
     kicker: Indoor drone show
     headline: Bring the *sky* inside
     text: Pitch-black darkness, a crackling atmosphere – then our swarm of light takes off and sweeps the whole hall along. Benefit from the experience of 150+ drone shows, now indoors too.
@@ -282,7 +281,6 @@ sections:
   - type: landingSite
     id: sicherheit
     kicker: Safety
-    todo: FlyingStars muss Indoor-Flugfläche, Publikumsabstände, Strombedarf, Sicherheitsfunktionen und die für Indoor geltende Haftpflichtdeckung bestätigen; die Rastermaße allein bestimmen den Raumbedarf nicht.
     headline: For a worry-free performance
     text: |-
       We meet the strict safety requirements that apply to indoor drone shows. That is why we need a clear area of about 10 x 10 metres and a ceiling height of at least three metres. One advantage indoors: wind and weather pose no risk (of cancellation).
@@ -415,7 +413,6 @@ sections:
   - type: landingSpotlight
     id: referenzen
     kicker: References
-    todo: "Für Siemens Hannover Messe und Triple Z fehlen Fallstudien und eindeutig zugeordnete Showbilder. Triple Z: Moritz nennt Juni 2026, der Fragebogen September 2026."
     headline: Some of our *favourite* performances
     image:
       src: /media/wordpress/b0f2a720fbab953725665065ec21fc510a923344a6fcc132974110004575903a.jpg
@@ -441,7 +438,6 @@ sections:
   - type: team
     id: ueber
     kicker: About FlyingStars
-    todo: FlyingStars muss ein Teamfoto liefern; eine Presseseite für „In der Presse“ fehlt.
     note: "As seen on: ZDF, WDR, NTV, WAZ"
     cta:
       label: About us

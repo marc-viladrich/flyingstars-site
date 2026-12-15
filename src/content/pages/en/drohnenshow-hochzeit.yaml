@@ -23,7 +23,6 @@ sections:
     _key: k_683af193db254741d0d4
   - type: logoBar
     id: presse
-    todo: Für Hochzeitsportal24 fehlen Freigabe und Link auf den Beitrag.
     headline: As seen on
     pressLabel: As seen on
     label: Flown for
@@ -216,7 +215,6 @@ sections:
   - type: landingSite
     id: location
     kicker: Location
-    todo: "FlyingStars muss die Startflächen je Drohnenzahl und die standortabhängigen Abstände bestätigen; 15 × 15 und 25 × 25 Meter widersprechen sich in den Quellen. Die Zeichnung bleibt ein Beispiel. Schriftliche Nutzungsfreigaben für LBA-, EASA- und naturstrom-Logos fehlen."
     headline: Is your venue suitable?
     text: Send us the address and the planned position of your guests. Before quoting, we check whether and how a show is possible there.
     variant: outdoor
@@ -274,7 +272,6 @@ sections:
   - type: team
     id: ueber
     kicker: About FlyingStars
-    todo: FlyingStars muss ein Teamfoto liefern.
     cta:
       label: About us
       href: /ueber-uns/

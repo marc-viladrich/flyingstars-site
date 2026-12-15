@@ -25,7 +25,6 @@ sections:
       - { value: "2021", label: gegründet, "_key": "k_07f319e4f08e855ed3c2" }
       - { value: "150+", label: Drohnenshows, "_key": "k_61cf80d1d9046e824f10" }
       - { value: "700", label: Drohnen in der größten Show, "_key": "k_1ad8788ba42c8951f048" }
-    todo: "FlyingStars muss ein freigegebenes Teamfoto liefern (Moritz' Platzhalter #Teamfoto); bis dahin läuft hier das Showreel."
     _key: k_b7135e5f4ccf1ef0e1c1
 
   # Große Überschrift der Nachhaltigkeit, darunter die Einleitung neben einer Galerie von Festen (Galerie „willkommen“, Runde 4); die Scrollstory mit Knall, Müll, Rauch steht auf
@@ -86,7 +85,6 @@ sections:
       - { personId: patrick, role: Technik, bio: Patrick stellt unsere Flotte zusammen und stellt den reibungslosen technischen Ablauf sicher., "_key": "k_c27f497bc32276117ae9" }
       - { personId: alejandro, role: Design, bio: Alejandro verwandelt eure Geschichte in eine einzigartige Choreografie in 2D und 3D., "_key": "k_9216ad57906a5ee4167a" }
       - { personId: chopper, role: Happiness, bio: Chopper sorgt für den Wau-Effekt eurer Show und für die gute Laune im Büro., "_key": "k_33354ce5e5195eb00295" }
-    todo: FlyingStars muss Fotos von Patrick, Alejandro und Chopper liefern sowie hochauflösende Porträts der drei Geschäftsführer:innen; Nachnamen von Patrick und Alejandro fehlen in Moritz' Text.
     _key: k_c25a7d02d05d2423027c
 
   # Jahreszahlen und Texte von Moritz; die kurzen Titel je Jahr fasst sein Text zusammen (Entwurf, von Moritz zu prüfen).
@@ -103,7 +101,6 @@ sections:
       - { when: "2025", title: Die erste Indoor-Show, text: "Im März fliegen wir unsere erste Indoor-Show für Siemens auf der Hannover-Messe. Mit Kein Bock auf Nazis dürfen wir seit dem 14. Februar 2025 regelmäßig ein Zeichen setzen.", "_key": "k_41fdee284e0f1ec28380" }
       - { when: "2026", title: Rekordjahr, text: "Rekordjahr: Für ein niederländisches Musical fliegen wir mit 600 Drohnen gleich 20 Nächte hintereinander! Im November folgt unsere bisher größte Show mit 700 Drohnen in der Karibik, zugleich unser weitester Auftrag.", "_key": "k_72e4446870d686464b34" }
     cta: { label: Weitere Referenzen, href: /referenzen/ }
-    todo: "Moritz' Zahlen weichen vom Bestand ab: VW Golf 350 oder 400 Drohnen (Fragebogen 350), Showzahlen je Jahr (Bestand: 178 Shows bis 21.10.2026). Titel je Jahr sind ein Entwurf."
     _key: k_65625cffa99167129c8b
 
   # Kein Gebäudefoto im Bestand (Moritz' Platzhalter #FotoDesGebäudes): Punktkarte NRW mit Büro und Hauptsitz.
@@ -118,14 +115,12 @@ sections:
       - { label: Büro, role: Besuch auf einen Kaffee, address: visit, icon: coffee, lat: 51.492, lon: 7.041, "_key": "k_e306a90123055df8f90a" }
       - { label: Hauptsitz, role: Post, address: post, icon: mailbox, lat: 51.508, lon: 7.104, "_key": "k_4f2fced46fdc7f3b8b94" }
     note: Basis 51.51° N · 7.10° E
-    todo: FlyingStars muss ein Foto des Triple Z bzw. des Büros liefern, falls es statt der Karte stehen soll.
     _key: k_29290f927e580af77d9b
 
   - type: contactForm
     kicker: Kontakt
     headline: Lernen wir uns kennen?
     text: Wir freuen uns darauf, eure Showidee gemeinsam zum Leben zu erwecken. Gerne sprechen wir in einem unverbindlichen Gespräch über eure Vision.
-    todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     _key: k_1a36714a535d7dea8441
 
   - type: faq

@@ -71,7 +71,6 @@ sections:
             - { label: Hoch, text: Verbote bei Trockenheit, tone: n, "_key": "k_c52023407bff00b9f377" }
             - { label: Kein offenes Feuer, text: "", tone: y, "_key": "k_325b4770afefdddbc88f" }
           _key: k_37b5b5e74c7bd7792e72
-    todo: Moritz und FlyingStars müssen die Umweltformulierungen vor Veröffentlichung prüfen, die Belege für Ökostrom und das TÜV-NORD-Schallschutzgutachten bereithalten und die Nutzung des naturstrom-Logos schriftlich freigeben lassen.
     _key: k_b58e8e802d7c6c5c47eb
 
   # Referenzen als Bühne mit Showfoto: #Böllerciao (Deutsche Umwelthilfe, Berlin). Für Kein Bock auf Nazis gibt es im
@@ -90,7 +89,6 @@ sections:
     facts:
       - { value: seit 2025, label: Kein Bock auf Nazis, "_key": "k_e87e2228c45bc9d2a903" }
       - { value: seit 2023, label: "#BÖLLERCIAO", "_key": "k_9d577b6e57e572327c0c" }
-    todo: FlyingStars muss ein Showfoto oder einen kurzen Loop von Kein Bock auf Nazis liefern (z. B. Open Flair 08.08.2025 oder Erfurt 02.07.2026) und die Namensnennung beider Partner freigeben.
     look: sky
     _key: k_7b3ad6aa4b4e3680cb02
 
@@ -98,7 +96,6 @@ sections:
     kicker: Kontakt
     headline: Stellt uns eure Fragen zur *Nachhaltigkeit*
     text: Wir sind häufig Ansprechpartner, wenn es um soziale und ökologische Aspekte von Drohnenshows im Vergleich zum Feuerwerk geht.
-    todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     _key: k_b8cb61fd4f874a1403ea
 
   - type: faq

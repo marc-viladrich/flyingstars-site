@@ -30,7 +30,6 @@ sections:
     _key: k_ff90806e01cb10448a60
   - type: logoBar
     id: kundinnen
-    todo: FlyingStars muss konkrete Show-Belege für Red Bull, Lamborghini, Bentley und ABUS liefern sowie schriftliche Nutzungsfreigaben für die Presselogos und konkrete Beiträge von ZDF/WDR.
     headline: Klanten van FlyingStars
     label: Gevlogen voor
     pressLabel: Bekend van
@@ -339,7 +338,6 @@ sections:
   - type: landingRefs
     id: projekte
     kicker: Referenties
-    todo: Für E.ON (Hamburg, 2026) fehlen Showbild, genaues Datum und eine Fallstudie.
     headline: Nachten die we *nooit vergeten*
     text: Sinds 2021 vliegen we jaarlijks meer dan 30 shows, in totaal meer dan 150.
     cta:
@@ -400,7 +398,6 @@ sections:
   - type: landingSite
     id: sicherheit
     kicker: Veiligheid
-    todo: FlyingStars muss die Website-Angabe Windstärke 5 mit den Windgrenzen der AGB abstimmen, die Startflächen je Drohnenzahl bestätigen und schriftliche Nutzungsfreigaben für LBA-, EASA- und naturstrom-Logos liefern.
     headline: Zodat alles soepel *vliegt*
     text: Zodat jullie zorgeloos van de voorstelling kunnen genieten, werken we volgens de hoogste veiligheidsnormen. We regelen alle vergunningen, beveiligen het vlieggebied van 100 x 100 meter en zorgen graag voor stewards.
     variant: outdoor
@@ -438,7 +435,6 @@ sections:
   - type: sustainability
     id: nachhaltigkeit
     kicker: Duurzaamheid
-    todo: Moritz und FlyingStars müssen die Umweltformulierungen vor Veröffentlichung prüfen und die Belege für Ökostrom und das TÜV-Nord-Schallschutzgutachten bereithalten.
     headline: Geen knal. Geen afval. Geen rook.
     text: "Ook honden en kinderen zijn van harte welkom bij onze drone-evenementen: ze zijn afvalvrij, lokaal emissievrij en zoemen zachter dan vuurwerk. Met shows voor de Deutsche Umwelthilfe en Kein Bock auf Nazis zetten we bovendien regelmatig ecologische en sociale signalen aan de hemel."
     show: eco
@@ -472,7 +468,6 @@ sections:
   - type: landingTeaser
     id: preise
     kicker: Prijzen
-    todo: FlyingStars muss die Motive, Drohnenzahlen und Freischaltstufen anhand von docs/show-motive-inventar.md fachlich bestätigen. Die Vorschau ist kein Flugplan. Preismodell 2027 (Drohnenzahl + Design-Stufe) seit 12.12.2026 umgesetzt.
     headline: Stel *jullie show* samen
     text: "Wij maken alles mogelijk: van kleine evenementen met een krap budget tot grote spektakels met meer drones, meer muziek en meer wow. Altijd transparant, altijd tegen een vaste prijs zonder verrassingen."
     href: /drohnenshow-preise/#konfigurator
@@ -485,7 +480,6 @@ sections:
   - type: team
     id: ueber
     kicker: Over FlyingStars
-    todo: FlyingStars muss ein Teamfoto bzw. hochauflösende Porträts liefern; eine Presseseite für „In der Presse“ fehlt.
     note: "Bekend van: ZDF, WDR, NTV, WAZ"
     cta:
       label: Over ons
@@ -502,7 +496,6 @@ sections:
       - personId: erwin-wilms
     _key: k_43486c946660a912fde1
   - type: contactForm
-    todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     kicker: Droneshow rechtstreeks bij de aanbieder boeken
     headline: Laten we jullie optreden plannen
     text: Vertel ons over jullie ideeën, stel ons jullie vragen of reserveer een van de vrije data in 2027 en 2028. We antwoorden binnen 48 uur.

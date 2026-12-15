@@ -23,7 +23,6 @@ sections:
       - { value: "ab {{offer.indoor.drones.min}}", label: Drohnen, "_key": "k_9c43046412c4f98a6eaa" }
       - { value: "{{duration.indoor.min}}–{{duration.indoor.max}} Min", label: Showdauer, "_key": "k_f28af46100a885028278" }
       - { value: "ab {{offer.indoor.ceilingMin}} m", label: Deckenhöhe, "_key": "k_44b29fef37672879c7e3" }
-    todo: FlyingStars muss die Zuordnung von Siemens-Film und Hallen-Standbildern zur Hannover Messe bestätigen.
     _key: k_9ad4a65122a9edecb81a
 
   - type: logoBar
@@ -179,7 +178,6 @@ sections:
     quality:
       - { title: Betriebsgenehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
       - { title: EU-weit nach EASA-Regeln, text: "Shows in der ganzen EU, auch in Österreich und den Niederlanden", icon: permit, logo: /brand/logos/quali-easa-weiss.png, cleared: true, "_key": "k_5a63e48e8e1aaad88bfe" }
-    todo: "FlyingStars muss Indoor-Flugfläche, Publikumsabstände, Strombedarf, Sicherheitsfunktionen und die für Indoor geltende Haftpflichtdeckung bestätigen; die Rastermaße allein bestimmen den Raumbedarf nicht."
     _key: k_1060f8471da9620b9d94
 
   # Preis als zweigeteilte Preiskarte (Stripe-Muster), Moritz' Kopf und Text.
@@ -237,7 +235,6 @@ sections:
       - { kicker: Messestand mal anders, title: Siemens, text: Auf der Hannover Messe 2025 konnten wir die digitalen Innovationen von Siemens visualisieren., "_key": "k_7c6c021cc1a855fcde60" }
       - { kicker: Ein Blick in die Zukunft, title: Triple Z, text: "Im Juni 2026 durften wir im Gründungszentrum Zeche Zollverein die Start-up-Szene NRWs begeistern.", "_key": "k_81843471e629d870eaa4" }
     cta: { label: Weitere Referenzen, href: /referenzen/ }
-    todo: "Für Siemens Hannover Messe und Triple Z fehlen Fallstudien und eindeutig zugeordnete Showbilder. Triple Z: Moritz nennt Juni 2026, der Fragebogen September 2026."
     gallery: indoor
     _key: k_47a98888ed554656bbf5
 
@@ -255,7 +252,6 @@ sections:
     note: "Ihr kennt uns aus: ZDF, WDR, NTV, WAZ"
     cta: { label: Über uns, href: /ueber-uns/ }
     secondary: { label: In der Presse, href: "#kundinnen" }
-    todo: FlyingStars muss ein Teamfoto liefern; eine Presseseite für „In der Presse“ fehlt.
     _key: k_3f360cd3359685940aa9
 
   - type: contactForm

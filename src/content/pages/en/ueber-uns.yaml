@@ -4,7 +4,6 @@ noindex: false
 image: /media/wordpress/b434bb6c604ab3d7eabf6d4819ee32c0b19e737e4f04ee8d0c1e8bb234a51cb6.jpg
 sections:
   - type: landingHero
-    todo: "FlyingStars muss ein freigegebenes Teamfoto liefern (Moritz' Platzhalter #Teamfoto); bis dahin läuft hier das Showreel."
     kicker: About FlyingStars
     headline: We *enchant* guests with your story
     text: Entertaining people, stirring emotions and staying in their memories. We want to show that this also works without bangs, litter and smoke. That is why, since 2021, we have flown more than 150 magical drone shows for tens of thousands of spectators.
@@ -64,7 +63,6 @@ sections:
   - type: team
     id: team
     kicker: Our team
-    todo: FlyingStars muss Fotos von Patrick, Alejandro und Chopper liefern sowie hochauflösende Porträts der drei Geschäftsführer:innen; Nachnamen von Patrick und Alejandro fehlen in Moritz' Text.
     headline: Everything from a single source
     text: When you book FlyingStars, you get FlyingStars – no external service providers. We cover every task in-house with a well-practised team. On top of that, around ten temporary staff help us set up, dismantle and secure our performances.
     members:
@@ -103,7 +101,6 @@ sections:
   - type: timeline
     id: meilensteine
     kicker: Our milestones
-    todo: "Moritz' Zahlen weichen vom Bestand ab: VW Golf 350 oder 400 Drohnen (Fragebogen 350), Showzahlen je Jahr (Bestand: 178 Shows bis 21.10.2026). Titel je Jahr sind ein Entwurf."
     headline: From a private birthday to the other side of the *world*
     items:
       - when: "2021"
@@ -138,7 +135,6 @@ sections:
   - type: location
     id: standort
     kicker: Location
-    todo: FlyingStars muss ein Foto des Triple Z bzw. des Büros liefern, falls es statt der Karte stehen soll.
     headline: At home in *NRW*
     text: "Fancy dropping by for a coffee? Then we would love to welcome you to our office. Here we are based at Triple Z, the start-up centre at Zeche Zollverein, surrounded by innovative start-up spirit and North Rhine-Westphalia's industrial tradition."
     places:
@@ -159,7 +155,6 @@ sections:
     note: Base 51.51° N · 7.10° E
     _key: k_29290f927e580af77d9b
   - type: contactForm
-    todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     kicker: Contact
     headline: Shall we get to know each other?
     text: We look forward to bringing your show idea to life together. We are happy to talk about your vision in a no-obligation conversation.

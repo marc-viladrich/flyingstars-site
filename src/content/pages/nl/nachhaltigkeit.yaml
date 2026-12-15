@@ -16,7 +16,6 @@ sections:
   - type: sustainability
     id: alternative
     kicker: droneshows
-    todo: Moritz und FlyingStars müssen die Umweltformulierungen vor Veröffentlichung prüfen, die Belege für Ökostrom und das TÜV-NORD-Schallschutzgutachten bereithalten und die Nutzung des naturstrom-Logos schriftlich freigeben lassen.
     headline: Het *alternatief* voor vuurwerk
     text: Onze droneshows mogen vaak vliegen waar vuurwerk vanwege geluidsoverlast, fijnstof of brandgevaar verboden of ongewenst is.
     facts:
@@ -148,7 +147,6 @@ sections:
   - type: landingSpotlight
     id: referenzen
     kicker: Referenties
-    todo: FlyingStars muss ein Showfoto oder einen kurzen Loop von Kein Bock auf Nazis liefern (z. B. Open Flair 08.08.2025 oder Erfurt 02.07.2026) und die Namensnennung beider Partner freigeben.
     headline: We vliegen met *engagement*
     text: Als partner van ngo's mogen we regelmatig tekens voor democratie en milieubescherming aan de hemel zetten.
     image:
@@ -178,7 +176,6 @@ sections:
     look: sky
     _key: k_7b3ad6aa4b4e3680cb02
   - type: contactForm
-    todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     kicker: Contact
     headline: Stel ons jullie vragen over *duurzaamheid*
     text: We zijn vaak het aanspreekpunt als het gaat om de sociale en ecologische aspecten van droneshows in vergelijking met vuurwerk.

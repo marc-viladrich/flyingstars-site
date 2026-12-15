@@ -10,7 +10,6 @@ sections:
       - occasion
       - year
       - drones
-    todo: Für die verbleibenden Kurzreferenzen fehlen Projektgeschichten und teilweise weitere Bilder. FlyingStars muss priorisierte Briefings und Nutzungsfreigaben liefern; freigegebene Kundenzitate liegen laut Fragebogen nicht vor.
     _key: k_6aab7fa758be0d59fffb
   - type: metrics
     id: pro-jahr
@@ -41,7 +40,6 @@ sections:
         value: { fact: showsTotal, "display": "number" }
         text: Voor merken, steden, festivals en stellen, in Duitsland en Europa.
         _key: k_2eb3255fbe18749fd330
-    todo: FlyingStars muss die Jahreszahlen einschließlich 2026 aktualisieren oder den Stand 21.10.2026 ausdrücklich beibehalten; 178 ist keine laufende Live-Zählung.
     _key: k_f41a9c016c41af101b3b
   - type: logoBar
     id: marken

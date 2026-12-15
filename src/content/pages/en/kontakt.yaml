@@ -5,14 +5,12 @@ sections:
     kicker: Contact
     headline: We look forward to *meeting you*
     text: Plan your show with us, ask your questions (maybe our FAQ helps?) or reserve a date for 2027 and 2028. We'll reply within 48 hours at the latest.
-    todo: FlyingStars und die Datenschutzberatung müssen Versanddienst, Empfängerpostfach, Auftragsverarbeitung, Drittlandtransfers und Löschfristen festlegen und die Datenschutzhinweise freigeben.
     _key: k_f0a092b80d21327d2779
   - type: contactDetails
     kicker: Call or write
     headline: Rather talk directly?
     text: "Behind every channel is the same team: Ronja, Florian and Erwin."
     visitNote: Please let us know in advance.
-    todo: Teamfoto fehlt, bis dahin stehen hier die Porträts der Geschäftsführer:innen. FlyingStars muss den Terminbuchungs-Link und die Kontaktwege vor dem Relaunch bestätigen; Moritz muss die Kontakttexte und EN/NL prüfen.
     _key: k_b12e1279f01fbae7cfb2
 noindex: false
 translationContractVersion: 2
