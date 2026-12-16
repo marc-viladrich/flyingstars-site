@@ -1,46 +1,111 @@
-<canvas hidden aria-hidden="true" data-peek-stage></canvas>
+---
+// Frontmatter ist Pflicht: der Editor-Build setzt hier seine Marker-Importe ein (scripts/astro-frontmatter.test.mjs)
+---
+<div hidden aria-hidden="true" class="peek">
+  <div class="peek-glass"></div>
+  <canvas data-peek-stage></canvas>
+</div>
 
 <script>
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-peek-stage]')!;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const paused = () => reduced.matches || document.documentElement.classList.contains('motion-paused');
-  let play: (() => Promise<unknown>) | undefined;
-  let ready = 0;
-  async function peek() {
-    if (performance.now() < ready || paused()) return;
-    ready = Infinity;
-    try {
-      const { createPeek } = await import('../scripts/effects/chopper-peek.js');
+  import { AUTOPLAY_KEEP_RATIO, TOUCH_QUERY, TOUCH_START_RATIO } from '../scripts/reference-teaser';
+  import { getMotionPolicy, subscribeMotionPolicy } from '../scripts/motion-policy';
+
+  type Session = { request: 'play' | 'leave' | null; stopped: boolean };
+  const touch = matchMedia(TOUCH_QUERY);
+  const paused = () => {
+    const policy = getMotionPolicy();
+    return policy.reduced || policy.globalPaused || !policy.pageVisible;
+  };
+
+  for (const stage of document.querySelectorAll<HTMLElement>('.peek')) {
+    const section = stage.closest('section')!;
+    const entry = section.querySelector<HTMLElement>('[data-chopper-peek]')!;
+    const canvas = stage.querySelector('canvas')!;
+    const glass = stage.querySelector<HTMLElement>('.peek-glass')!;
+    let run: ((session: Session) => Promise<unknown>) | undefined;
+    let active: Session | undefined;
+
+    async function peek(play = false) {
       if (paused()) return;
-      canvas.hidden = false;
-      play ??= createPeek(canvas);
-      await play();
-    } catch (error) {
-      console.warn('Chopper could not start', error);
-    } finally {
-      canvas.hidden = true;
-      ready = performance.now() + 900;
+      if (active) {
+        if (play) active.request ??= 'play';
+        return;
+      }
+      active = { request: play ? 'play' : null, stopped: false };
+      try {
+        const { createPeek } = await import('../scripts/effects/chopper-peek.js');
+        if (active.stopped || paused() || active.request === 'leave') return;
+        stage.hidden = false;
+        run ??= createPeek(canvas, glass);
+        await run(active);
+      } catch (error) {
+        console.warn('Chopper could not start', error);
+      } finally {
+        stage.hidden = true;
+        active = undefined;
+      }
     }
-  }
-  for (const entry of document.querySelectorAll<HTMLElement>('[data-chopper-peek]')) {
-    if (entry.tabIndex < 0 && !entry.querySelector('a[href], button, [tabindex="0"]')) entry.tabIndex = 0;
-    entry.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') void peek(); });
-    entry.addEventListener('focusin', e => {
-      if (e.target instanceof Element && e.target.matches(':focus-visible')) void peek();
+
+    function leave() {
+      if (active) active.request ??= 'leave';
+    }
+    subscribeMotionPolicy(() => {
+      if (active && paused()) active.stopped = true;
     });
-    entry.addEventListener('click', () => void peek());
+
+    entry.tabIndex = 0;
+    entry.setAttribute('aria-keyshortcuts', 'Enter Space');
+    entry.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') void peek();
+    });
+    entry.addEventListener('focus', () => {
+      if (entry.matches(':focus-visible')) void peek();
+    });
+    entry.addEventListener('keydown', event => {
+      if (event.key === 'Escape') leave();
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (!event.repeat) void peek(true);
+    });
+    entry.addEventListener('click', () => { if (touch.matches) void peek(true); });
+
+    // Die Kontur kann unter einen ruhenden Zeiger wandern. Erst eine
+    // echte Mausbewegung auf dem Hund gilt als zweite Geste.
+    glass.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse') void peek(true);
+    });
+    glass.addEventListener('click', () => void peek(true));
+
+    const observer = new IntersectionObserver(hits => {
+      for (const hit of hits) {
+        if (hit.target === section) {
+          if (!hit.isIntersecting) leave();
+        } else if (touch.matches) {
+          if (hit.intersectionRatio >= TOUCH_START_RATIO) void peek();
+          else if (hit.intersectionRatio < AUTOPLAY_KEEP_RATIO) leave();
+        }
+      }
+    }, { threshold: [0, AUTOPLAY_KEEP_RATIO, TOUCH_START_RATIO] });
+    observer.observe(entry);
+    observer.observe(section);
   }
 </script>
 
 <style>
-  canvas {
+  .peek {
     position: fixed;
     right: 0;
     bottom: 3vh;
     width: min(20rem, 60vw, 48vh);
     aspect-ratio: 1;
-    height: auto;
     pointer-events: none;
     z-index: 10;
   }
+  canvas, .peek-glass { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .peek-glass {
+    clip-path: polygon(0 0, 0 0, 0 0);
+    -webkit-backdrop-filter: blur(12px) brightness(0.7);
+    backdrop-filter: blur(12px) brightness(0.7);
+  }
+  .peek-glass:is([data-phase="enter"], [data-phase="idle"]) { pointer-events: auto; cursor: pointer; }
 </style>
