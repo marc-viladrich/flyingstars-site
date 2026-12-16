@@ -1,4 +1,4 @@
-import { test, expect, devices, type Page } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // Fallstudien nach Audit 3 (V5–V7, V9): Kennzahlen bleiben in ihrer Zelle, der Endwert steht immer im Text,
 // einspaltig ist keine Überschrift gedimmt, im Hochformat steht das Motiv im eigenen Rahmen.
@@ -250,68 +250,8 @@ test('E3: Eckdaten zeigen Daten ausgeschrieben und lokalisiert, nie ISO oder Zif
   await page.goto('/nl/referenzen/hochzeit-recklinghausen/'); expect(await date('nl')).toBe('29 juni 2024');
 });
 
-/** Leuchtende Drohnenkerne (Deckkraft > 40 %) im Bereich der Beschriftung der Formation. */
-const dotsUnderCopy = (page: Page) => page.locator('.c-play').evaluate((host) => {
-  const cv = host.querySelector('canvas') as HTMLCanvasElement, copy = host.querySelector('.c-play-copy')!;
-  const c = cv.getBoundingClientRect(), t = copy.getBoundingClientRect(), k = cv.width / c.width;
-  const x0 = Math.max(0, Math.floor((t.left - c.left) * k)), y0 = Math.max(0, Math.floor((t.top - c.top) * k));
-  const x1 = Math.min(cv.width, Math.ceil((t.right - c.left) * k)), y1 = Math.min(cv.height, Math.ceil((t.bottom - c.top) * k));
-  if (x1 <= x0 || y1 <= y0) return 0;
-  const d = cv.getContext('2d')!.getImageData(x0, y0, x1 - x0, y1 - y0).data;
-  let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 100) n++;
-  return n;
-});
-
-// Seit 02.12.2026 zeigen NFL und Bokkenrijders eine Showfolge statt der Formationsbühne (CaseStudy.astro: formation && !sequence);
-// die Formation steht noch bei Ford und PUMA.
-const FORMATION_ROUTES = ['/referenzen/exploring-reinvented-der-neue-ford-explorer/', '/referenzen/puma-bundesliga/'];
-
-test('E7: keine Drohne leuchtet unter Überschrift und Absatz der Formation (Handy bis Desktop)', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1180, 820], [1440, 900], [1920, 1080]]) {
-    await page.setViewportSize({ width, height });
-    for (const route of FORMATION_ROUTES) {
-      await page.goto(route);
-      await page.locator('.c-play').scrollIntoViewIfNeeded();
-      await expect(page.locator('[data-tally]')).toContainText(/\d/);
-      await expect.poll(() => page.locator('canvas[data-formation]').evaluate((node) => {
-        const cv = node as HTMLCanvasElement, d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
-        for (let i = 3; i < d.length; i += 4) if (d[i] > 100) return true; return false;
-      })).toBe(true);
-      expect(await dotsUnderCopy(page), `${route} ${width}×${height}`).toBe(0);
-    }
-  }
-});
-
-test('E8: die Formation fordert nur Frames an, solange sie sichtbar ist und nicht pausiert', async ({ page }) => {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __caseFrames: number };
-    w.__caseFrames = 0;
-    const raf = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (cb) => { if (/CaseStudy\.astro_astro_type_script_index_0|formation-play/.test(new Error().stack ?? '')) w.__caseFrames++; return raf(cb); }; // die Formation zeichnet aus dem nachgeladenen formation-play.js
-  });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(FORMATION_ROUTES[0]);
-  const frames = async (ms: number) => { await page.evaluate(() => { (window as unknown as { __caseFrames: number }).__caseFrames = 0; }); await page.waitForTimeout(ms); return page.evaluate(() => (window as unknown as { __caseFrames: number }).__caseFrames); };
-  expect(await frames(1000), 'Seitenanfang, Formation weit unten').toBe(0);
-  await page.locator('.c-play').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-tally]')).toContainText('369');
-  expect(await frames(1000), 'sichtbar und aktiv').toBeGreaterThan(10);
-  await page.getByRole('button', { name: 'Bewegung pausieren', exact: true }).click();
-  await page.waitForTimeout(100);
-  expect(await frames(1000), 'globale Pause').toBe(0);
-  await page.getByRole('button', { name: 'Bewegung fortsetzen', exact: true }).click();
-  expect(await frames(1000), 'fortgesetzt').toBeGreaterThan(10);
-  await page.getByRole('button', { name: 'Animation pausieren', exact: true }).click();
-  await page.waitForTimeout(100);
-  expect(await frames(1000), 'eigene Pause').toBe(0);
-  await page.getByRole('button', { name: 'Animation fortsetzen', exact: true }).click();
-  expect(await frames(1000), 'eigene Pause aufgehoben').toBeGreaterThan(10);
-  // Auf dem Rückweg kommen die Kennzahlen erstmals ins Bild und zählen höchstens 2,6 s hoch (eigene, endliche Frames)
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.waitForTimeout(3000);
-  expect(await frames(1000), 'aus dem Bild gescrollt').toBe(0);
-});
+// E7/E8 (Formation: keine Drohne unter dem Text, Frames nur bei Sichtbarkeit) entfallen seit 16.12.2026: Ford und PUMA zeigen
+// keine Formationsbühne mehr (Marc), NFL und Bokkenrijders seit 02.12.2026 eine Showfolge; keine Fallstudie rendert .c-play.
 
 test('C2: Fallstudien-Stile laden nur die Fallstudien-Routen', async ({ page }) => {
   const sheets = async (path: string) => {
@@ -321,37 +261,4 @@ test('C2: Fallstudien-Stile laden nur die Fallstudien-Routen', async ({ page }) 
   };
   for (const path of ['/', '/drohnenshow-preise/', '/referenzen/']) for (const css of await sheets(path)) expect(css, path).not.toMatch(/\.c-(hero|step|figures|play)\b/);
   expect((await sheets('/referenzen/nfl-berlin-game/')).some((css) => /\.c-hero\b/.test(css) && /\.c-figures\b/.test(css))).toBe(true);
-});
-
-// Nachauftrag 4b: Die Mitmach-Aufforderung der Formation passt zum Eingabegerät. Maus: „Fahrt mit der Maus hindurch.“,
-// Touch: Finger statt Maus (case.js reagiert auf Tippen und seitliches Ziehen). Genau eine Fassung ist sichtbar.
-// NFL und Bokkenrijders zeigen seit 02.12.2026 eine Showfolge ohne Formationstext (siehe FORMATION_ROUTES).
-const formationCases = [
-  { route: '/referenzen/puma-bundesliga/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
-  { route: '/referenzen/exploring-reinvented-der-neue-ford-explorer/', mouse: { de: 'Fahrt mit der Maus hindurch.', en: 'Move your mouse through them.', nl: 'Beweeg de muis erdoorheen.' }, touch: { de: 'Fahrt mit dem Finger hindurch.', en: 'Run a finger through them.', nl: 'Beweeg een vinger erdoorheen.' } },
-] as const;
-const visibleCopy = (page: Page) => page.locator('.c-play-copy p').evaluate((p) => (p as HTMLElement).innerText.replace(/\s+/g, ' ').trim());
-
-test('4b: mit Maus steht die Maus-Aufforderung, nie die Finger-Fassung', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const c of formationCases) for (const locale of ['de', 'en', 'nl'] as const) {
-    await page.goto(`${locale === 'de' ? '' : `/${locale}`}${c.route}`);
-    const text = await visibleCopy(page);
-    expect(text, `${locale}${c.route}`).toContain(c.mouse[locale]);
-    expect(text.split(c.mouse[locale])).toHaveLength(2);
-    expect(text).not.toContain(c.touch[locale]);
-  }
-});
-
-test('4b: auf dem Touch-Gerät steht kein „Maus“, sondern die Finger-Aufforderung', async ({ browser }) => {
-  const { defaultBrowserType: _engine, ...phone } = devices['iPhone 13'];
-  const ctx = await browser.newContext(phone);
-  const page = await ctx.newPage();
-  for (const c of formationCases) for (const locale of ['de', 'en', 'nl'] as const) {
-    await page.goto(`${locale === 'de' ? '' : `/${locale}`}${c.route}`);
-    const text = await visibleCopy(page);
-    expect(text, `${locale}${c.route}`).toContain(c.touch[locale]);
-    expect(text).not.toMatch(/\b(Maus|mouse|muis)\b/i);
-  }
-  await ctx.close();
 });

@@ -197,26 +197,8 @@ test('Drohnenzahl unter 100 wird angehoben, über 1.500 ohne Obergrenze als Gro�
   expect(submitted).not.toContain('name="budget"');
 });
 
-// Die Preisseite hat seit dem 30.10.2026 keinen eigenen Schwarm mehr (Rechner durch den Show-Konfigurator ersetzt).
-// Bokkenrijders hat seit dem 02.12.2026 eine Showfolge statt der Formationsbühne (CaseStudy.astro: formation && !sequence);
-// geprüft wird deshalb eine Fallstudie, die noch die Formationsbühne zeigt.
-for (const route of ['/referenzen/exploring-reinvented-der-neue-ford-explorer/']) {
-  test(`Gemeinsame Pausenfunktion hält die Formation an: ${route}`, async ({page}) => {
-    await page.goto(route);
-    const canvas = page.locator('canvas[data-formation]');
-    await canvas.scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-tally]')).toContainText(/\d Drohnen/);
-    const frame = () => canvas.evaluate(node => (node as HTMLCanvasElement).toDataURL());
-    await expect.poll(frame).not.toBe(await frame());
-    await page.getByRole('button',{name:'Bewegung pausieren',exact:true}).click();
-    const stopped = await frame();
-    await page.waitForTimeout(250);
-    expect(await frame()).toBe(stopped);
-    await page.getByRole('button',{name:'Bewegung fortsetzen',exact:true}).click();
-    await expect.poll(frame).not.toBe(stopped);
-  });
-}
-
+// Die gemeinsame Pausenfunktion für die Formationsbühne entfällt seit 16.12.2026: keine Fallstudie zeigt noch eine Formation
+// (Ford und PUMA entfernt, NFL und Bokkenrijders mit Showfolge).
 
 test('Porträtlogos behalten ihr Seitenverhältnis nach der Bildoptimierung', async ({page}) => {
   await page.goto('/');
