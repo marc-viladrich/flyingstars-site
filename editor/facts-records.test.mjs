@@ -28,7 +28,7 @@ test('Ein natives AFE-Speichern von Person und Projektfakten erreicht die echten
   const evidence=path.join(process.env.AFE_STATE_DIR??dir,'facts-proof');await mkdir(evidence,{recursive:true});for(const [name,html]of Object.entries({home,about,contact,blog,puma}))await writeFile(path.join(evidence,`${locale.replace('/','')||'de'}-${name}.html`),html);
   for(const html of [home,about,contact,blog])assert.ok(html.includes('Beweisname'),locale+': Person erreicht alle Verbraucher');
   const cards=[...home.matchAll(/<li\b[^>]*class="[^"]*\bmember\b[^"]*"[^>]*>([\s\S]*?)<\/li>/g)].map(match=>match[1]),visible=html=>html.replace(/<[^>]*>/g,''),imageOf=html=>/<img\b[^>]*src="([^"]+)"/.exec(html)?.[1];
-  const team=cards.find(html=>visible(html).includes('Beweisname')),ronja=cards.find(html=>visible(html).includes('Ronja Donsbach'));
+  const team=cards.find(html=>visible(html).includes('Beweisname')),ronja=cards.find(html=>visible(html).includes('Ronja')); // Startseite zeigt seit feat/team-collage (16.12.2026) nur Vornamen
   assert.ok(team&&ronja);assert.ok(imageOf(team));assert.equal(imageOf(team),imageOf(ronja),'Team-Porträt wird wie das gleiche Ronja-Quellbild optimiert');
   const byline=blog.split('class="byline"')[1]?.split('</div>')[0],faces=home.split('class="faces"')[1]?.split('</ul>')[0];
   assert.ok(byline&&faces);assert.ok(imageOf(byline));assert.equal(imageOf(byline),imageOf(faces),'Blogfoto folgt dem neuen Quellbild mit derselben 160px-Projektion wie Faces');

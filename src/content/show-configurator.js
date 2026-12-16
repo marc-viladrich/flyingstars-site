@@ -148,7 +148,7 @@ function withCatalogSpark(m, key, occasion, t, locale) {
 // Referenz kein Link. FCK AFD (Kein Bock auf Nazis) und der Bokkenrijders-Schriftzug (Frame 757 s, 551 Punkte) laufen
 // unter Konzerte & Festivals.
 export const SHOW_LOGOS = {
-  amazon: ['Amazon', 100], puma: ['PUMA', 96, 'puma-bundesliga'], sparkasse: ['Sparkasse', 102], eon: ['E.ON', 115, 'eon-hamburg'],
+  amazon: ['Amazon', 100], puma: ['PUMA', 96, 'puma-bundesliga'], sparkasse: ['Sparkasse', 102], eon: ['E.ON', 200, 'eon-hamburg'],
   spotify: ['Spotify', 139, 'spotify-luciano-apache'], edeka: ['EDEKA', 250], nfl: ['NFL Berlin Game', 294, 'nfl-berlin-game'],
   fckoeln: ['1. FC Köln', 300], nieheim: ['Stadt Nieheim', 144], eisenhuettenstadt: ['Eisenhüttenstadt', 250, 'eisenhuettenstadt-75'],
   fckafd: ['FCK AFD', 210, 'kein-bock-auf-nazis'], bokkenrijders: ['Bokkenrijders', 551, 'musikalischer-teaser-bokkenrijders'],

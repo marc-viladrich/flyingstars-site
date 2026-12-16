@@ -1,9 +1,6 @@
 import { t as message } from "../../i18n/ui.mjs";
-import { TAU, WARM, GOLD, paint, yaw, roll, pitch, breathe, glint, mix, smooth, reveal, part, act } from "../show-motion.js";
-import { bulb2d, bulb3d, bulbGlass, filament, share, sample3d } from "../show-shapes.js";
-
-/** Evenly covered sphere surface (golden-angle spiral), like a mirror ball or a planet. */
-const fib = (n, R, cx = 0, cy = 0, cz = 0) => { const GA = Math.PI * (3 - Math.sqrt(5)); return Array.from({ length: n }, (_, i) => { const y = 1 - ((i + 0.5) / n) * 2, r = Math.sqrt(1 - y * y), a = GA * i; return [cx + Math.cos(a) * r * R, cy + y * R, cz + Math.sin(a) * r * R]; }); };
+import { TAU, WARM, GOLD, paint, yaw, roll, pitch, breathe, glint, mix, smooth, reveal, part } from "../show-motion.js";
+import { bulb2d, bulb3d, share, sample3d } from "../show-shapes.js";
 
 function bulb2dScene(n, caption) {
   const [g] = share(n, [4, 1.2]); // the filament glows, light runs over the glass
@@ -15,26 +12,9 @@ function bulb3dScene(n, caption) {
   return { beats: [{ pts: [...paint(glass, WARM), ...paint(fil, GOLD)], caption, live: (b, j, t, o) => { yaw(o, t * 0.3); if (j >= glass.length) o[3] = breathe(t, 1.8) + 0.2; } }] };
 }
 
-function bulbStoryScene(n, caption) {
-  if (n >= 300) return tungstenStory(n);
-  // Dreizehnte Fassung: kein Funkenball mehr; der Glühfaden glimmt allein, die Drohnen des Glases warten dunkel um
-  // ihn und bilden das Glas in der lebendigen Wolke (nur das Glas, der Faden bleibt stehen).
-  const [g, f, r] = share(n, [3.4, 0.8, 1.6]), glassAll = bulbGlass(g + r), glass = bulbGlass(g);
-  const wire = paint(filament(f), GOLD), waiting = paint(fib(g + r, 0.45, 0, -0.15), GOLD);
-  const RAYS = 12, rays = Array.from({ length: r }, (_, i) => { const k = i % RAYS, u = Math.floor(i / RAYS) / Math.max(1, Math.ceil(r / RAYS) - 1), a = (k / RAYS) * TAU + 0.13; return [Math.cos(a) * (0.62 + 0.38 * u), 0.15 + Math.sin(a) * (0.62 + 0.38 * u), 0]; });
-  return { beats: [
-    act([part("filament", wire), part("glass", waiting)], { caption: message('showScenes.aFilamentGlows'), hold: 1.4, live: (b, j, t, o) => { if (j >= f) o[3] = 0; else o[3] = breathe(t, 1.6) + 0.2; } }),
-    act([part("filament", wire), part("glass", paint(glassAll, WARM))], { caption: message('showScenes.aLightBulbFormsAroundIt'), hold: 1, cloud: ["glass"], live: (b, j, t, o) => { if (j < f) o[3] = breathe(t, 1.6) + 0.2; yaw(o, t * 0.25); } }),
-    act([part("filament", wire), part("glass", paint(glass, WARM)), part("rays", paint(rays, GOLD))], { caption: message('showScenes.andItShines'), live: (b, j, t, o) => {
-      if (j < f) o[3] = 1.35;
-      else if (j >= f + g) { const k = 1 + 0.1 * Math.sin(t * 1.3 - Math.hypot(b[0], b[1] - 0.15) * 4); o[0] = b[0] * k; o[1] = 0.15 + (b[1] - 0.15) * k; o[3] = 1.1; } // the rays reach out and back
-    } }),
-  ] };
-}
+export const builders = { bulb2d: bulb2dScene, bulb3d: bulb3dScene, bulbStory: tungstenStory };
 
-export const builders = { bulb2d: bulb2dScene, bulb3d: bulb3dScene, bulbStory: bulbStoryScene };
-
-// Ab 300 Drohnen. Ein einziges Glasprofil von der Fassung bis zum Scheitel.
+// Ab 200 Drohnen. Ein einziges Glasprofil von der Fassung bis zum Scheitel.
 // Reflexe folgen demselben Rotationskörper, ohne die Pole mehrfach zu besetzen.
 const curve = (steps, at) => Array.from({ length: steps + 1 }, (_, i) => at(i / steps));
 function cubic(a, b, c, d) {
@@ -48,7 +28,14 @@ const arc = (side, angle, start = 0, end = profile.length) =>
   profile.slice(start, end).map(([r, y]) => [side * r * Math.cos(angle), y, r * Math.sin(angle)]);
 
 function tungstenModel(n) {
-  const [coil, stem, glass, reflection, socket, rays] = share(n, [36, 40, 100, 34, 54, 36]);
+  // Bei kleiner Flotte zuerst die kurzen Reflexe weglassen. Jeder der neun
+  // Strahlen behält mindestens drei Punkte, die längeren erhalten zuerst vier.
+  const compact = n < 300;
+  // Die drei Windungen erhalten jeweils gleich viele Punkte.
+  const [wireCount, rayCount] = n < 230 ? [27, 27] : n < 270 ? [30, 32] : [33, 36];
+  const [coil, stem, glass, reflection, socket, rays] = compact
+    ? [wireCount, ...share(n - wireCount - rayCount, [40, 100, n < 250 ? 18 : 26, 54]), rayCount]
+    : share(n, [36, 40, 100, 34, 54, 36]);
   // Die glühende Wendel spannt sich zwischen zwei gebogenen Zuleitungen.
   const wire = curve(144, u => {
     const a = 3 * TAU * u;
@@ -57,7 +44,9 @@ function tungstenModel(n) {
   const leads = [-1, 1].map(s => ({ pts: [[s*0.055, -0.50, 0],
     ...cubic([s*0.055, -0.22, 0], [s*0.055, -0.08, 0], [s*0.27, 0.05, 0], [s*0.27, 0.21, 0])] }));
   const outline = [...arc(-1, 0), ...arc(1, 0).reverse().slice(1)];
-  const glints = [arc(-1, 0.72, 35, 67), arc(1, 0.92, 12, 34), arc(1, -0.87, 47, 59)];
+  const glints = [arc(-1, 0.72, 35, 67)];
+  if (n >= 250) glints.push(arc(1, 0.92, 12, 34));
+  if (!compact) glints.push(arc(1, -0.87, 47, 59));
   // Nur die sichtbare Hälfte jedes Gewindegangs zeichnen. Der schräge
   // Anschnitt und der gewölbte Kragen bewahren die Tiefe ohne Kreuzlinien.
   const groove = (r, y, rise) => ({ pts: curve(48, u => {
@@ -67,7 +56,8 @@ function tungstenModel(n) {
   const metal = [groove(0.245, -0.51, 0), ...[0, 1, 2].map(i => groove(0.222 - i*0.01, -0.612 - i*0.105, 0.055)),
     { pts: [[-0.18, -0.89, 0], [-0.09, -0.95, 0.07], [0.09, -0.95, 0.07], [0.18, -0.89, 0]] },
     { pts: [[-0.075, -1.01, 0], [0.075, -1.01, 0]] }];
-  const beams = share(rays, Array(9).fill(1)).flatMap((count, i) => {
+  const beamCounts = rays === 32 ? [4, 3, 4, 3, 4, 3, 4, 3, 4] : share(rays, Array(9).fill(1));
+  const beams = beamCounts.flatMap((count, i) => {
     const a = (i - 4) * Math.PI / 6;
     return curve(count - 1, u => {
       const r = 0.77 + u * (i % 2 ? 0.15 : 0.235);

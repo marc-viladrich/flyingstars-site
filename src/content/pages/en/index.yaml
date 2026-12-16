@@ -4,7 +4,7 @@ noindex: false
 image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg
 sections:
   - type: showreelHero
-    headline: "We design\nyour piece of sky."
+    headline: "We design your\npiece of sky."
     words: [ {"_key":"k_82666e15854364d54a3f","value":"Anew"}, {"_key":"k_15bf5aebc23a1a9fea87","value":"Uniquely"}, {"_key":"k_e17a63a6eba973950fc3","value":"Differently"}, {"_key":"k_13a7892bb90ecceca0d2","value":"Spectacularly"} ]
     text: With the experience of more than 150 drone shows in Germany and around the world, we paint your story across the night sky for everyone to see.
     eyebrow: Book a drone show
@@ -1496,7 +1496,7 @@ translationEvidence:
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/headline
       sourceFingerprint: 7e6b204d53267466a760b14b01f9fe3a12bd4fc7a3e77b6ffe8c78716a3fed16
-      targetFingerprint: e1a41670e17dbb58f79d406bae70f63c2f22a5e728027fa1f2cccfb61b930042
+      targetFingerprint: 03655525f7e3fe4502a73cf52088310726963e61a5d6b0cfd58b1d0028ed03dd
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/poster/alt
       sourceFingerprint: 1ce40eac39f35d28659136c04b49e0a416caf56854644648fb8e6cfb061d1b75
