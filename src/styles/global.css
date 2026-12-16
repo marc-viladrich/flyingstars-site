@@ -271,7 +271,10 @@
   :root { --grad-soft: linear-gradient(135deg in oklab, var(--logo-amber) 6%, var(--logo-orchid) 50%, var(--cyan) 94%); }
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+/* Deckender Grund schon am Wurzelelement (Marc, 16.12.2026: gelegentlicher weißer Blitz beim Seitenwechsel in Chrome). Im
+   Schnappschuss der alten Seite füllte Chrome noch nicht gezeichnete Ebenen (Navigation, einzelne Kartenbilder) weiß; ohne
+   eigene Farbe am Wurzelelement fällt der Browser dort auf Weiß zurück. Sichtbar ändert sich nichts, body hat dieselbe Farbe. */
+html { background: var(--ground); scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
 /* Runde 4 (Marc, 13.12.2026, Bildschirmaufnahme iPhone): Ein Tipp ins Formular öffnete die Tastatur und schob das Feld über
    den oberen Rand hinaus, erst die erste Eingabe holte es zurück. Safari blendet das fokussierte Feld zweimal ein (beim
    Fokus und noch einmal, wenn die Tastatur steht); mit scroll-behavior: smooth läuft die erste Bewegung noch, wenn die zweite
