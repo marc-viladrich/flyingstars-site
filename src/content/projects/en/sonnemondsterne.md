@@ -244,12 +244,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "8176bbd589bc11e709c3052686e0938637f83074798fc875bbd77b693c96fef7",
+  "translationSourceHash": "d569a5c380f11613a67eaf384743296bf23525461ffba25b4af4c11a93c10fc6",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "8176bbd589bc11e709c3052686e0938637f83074798fc875bbd77b693c96fef7",
+    "sourceFingerprint": "d569a5c380f11613a67eaf384743296bf23525461ffba25b4af4c11a93c10fc6",
     "fields": [
       {
         "address": "/body",
@@ -259,7 +259,7 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "da0cea067cc27638fdb626917df15f60e98504dffbd449a5c1df96999df526b0",
+        "sourceFingerprint": "28f89b0c0490bb3c45811e7db6884cf6db1ff7967d6525ae8156f32e5a666c81",
         "targetFingerprint": "0bf7861e009b48a71e17e2c964cceb9602e58f2537b18465af4290c473e1ecca",
         "status": "reviewed"
       },
@@ -319,49 +319,49 @@
       },
       {
         "address": "/showcase/gallery/@k_0480f579859a0b262323/alt",
-        "sourceFingerprint": "9e79ded285e5cafac355985cccb8ff5d3868b93dd7a6e8c095eda76c8bdd1c7b",
+        "sourceFingerprint": "33775dd184acb9138855b2e6d37f5c021b40d7ed7384e3f78827c1f2ecf59ed7",
         "targetFingerprint": "0bf7861e009b48a71e17e2c964cceb9602e58f2537b18465af4290c473e1ecca",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_0480f579859a0b262323/caption",
-        "sourceFingerprint": "33a509952634fb7ffb98259d078c839004dfbe9e331aa08e913486f24b794ab7",
+        "sourceFingerprint": "e3baa48a323af52ab688dcc17dae8d5cea04dc20d24c4a60dd102d2860bbb709",
         "targetFingerprint": "0bf7861e009b48a71e17e2c964cceb9602e58f2537b18465af4290c473e1ecca",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_410728ad0b384baf9ceb/alt",
-        "sourceFingerprint": "a6920a9fd8fd6f07f61e6802e44bca0a603f051980ff7ebfee6ac6842bf27bad",
+        "sourceFingerprint": "f22b29bd070d9332a87a88ca9cd0fbfdabdc56262210b6e77b114c7159d98b46",
         "targetFingerprint": "612af1fca7e55b578d1edd96f6ef3e05a90148f181db8f21497e31c2c1d97152",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_410728ad0b384baf9ceb/caption",
-        "sourceFingerprint": "710673f913669c31672a80f97cd79f6c31fa5a899eed118fc4391609ad01a248",
+        "sourceFingerprint": "db1cf2e0307aab4f9e67fc00e66cb5d4e58832bd4c07b41c943760868ff3b96d",
         "targetFingerprint": "612af1fca7e55b578d1edd96f6ef3e05a90148f181db8f21497e31c2c1d97152",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_4b24546d017006d27aa4/alt",
-        "sourceFingerprint": "b85cf2e131ee134f8f70d19c49936e540401af864c0291d1bc452d7546769d9a",
+        "sourceFingerprint": "7f05e94930a121b191800f28377e0e1d2805728c2104db998d365dd1e8be5f3a",
         "targetFingerprint": "8ac67578a68bc99f60dcb83ff6bbad46e660b9511b7d485179494ce0edd4ab0d",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_4b24546d017006d27aa4/caption",
-        "sourceFingerprint": "0d7ccb99d39462175078da0eae5612b13d7b6345663f52f824961303d6d7c1fb",
+        "sourceFingerprint": "dabaa40d65057f6a2980c5c341ee1ff440a44d9daaac703938eacd1fce5939fa",
         "targetFingerprint": "8ac67578a68bc99f60dcb83ff6bbad46e660b9511b7d485179494ce0edd4ab0d",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_e5d5ca3d88da0585d139/alt",
-        "sourceFingerprint": "e489b68d5d22b2ac39660924a54f0c2842cc58d009ff0d473ee7313387788016",
+        "sourceFingerprint": "d239e3924a65d9d1c7def163ffc382c32078fa59982fbc848c81a401fbd279ba",
         "targetFingerprint": "13a4cc00c3e0ffd9ecc254a7070efb6e92b4c74ff976051f3109400f33ea2d1f",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_e5d5ca3d88da0585d139/caption",
-        "sourceFingerprint": "8c1647ee8f1f8b9f3f97b7f092d72d6a7a5a37142c2da9bdc078a9302806063e",
+        "sourceFingerprint": "da79a05f546be06832535f8c1898957da7e4d7a8c964804982d79d748cd47df8",
         "targetFingerprint": "13a4cc00c3e0ffd9ecc254a7070efb6e92b4c74ff976051f3109400f33ea2d1f",
         "status": "reviewed"
       },
@@ -475,13 +475,13 @@
       },
       {
         "address": "/showcase/story/@k_314644095850abd885be/image/alt",
-        "sourceFingerprint": "a341fabc68269e1f3b74a9a642a806a784fa80c98b453586ff2b088a997ed13a",
+        "sourceFingerprint": "f8ee05db8714ee312f4e62620dd0aacb12237846be706bd5f1ddc35d573c0356",
         "targetFingerprint": "13a4cc00c3e0ffd9ecc254a7070efb6e92b4c74ff976051f3109400f33ea2d1f",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_314644095850abd885be/image/caption",
-        "sourceFingerprint": "7d40a5e6daabf4b535d4dafed44c90108c30423f9c1176d2d537d0192adcafd7",
+        "sourceFingerprint": "160badc754a5607334f22a9fc145ef48f8f2322defe6e0b9d82779b7a716c3f1",
         "targetFingerprint": "13a4cc00c3e0ffd9ecc254a7070efb6e92b4c74ff976051f3109400f33ea2d1f",
         "status": "reviewed"
       },
@@ -505,13 +505,13 @@
       },
       {
         "address": "/showcase/story/@k_44567c86f0cc7cfc28eb/image/alt",
-        "sourceFingerprint": "2984ffe962b338980b7f8f29428e14d1c1d41274433f4a452b0805b6f1d4af0a",
+        "sourceFingerprint": "8677055a211c42d48c6fb505723b1df469f19ec99edab19e495b442e041b05ad",
         "targetFingerprint": "612af1fca7e55b578d1edd96f6ef3e05a90148f181db8f21497e31c2c1d97152",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_44567c86f0cc7cfc28eb/image/caption",
-        "sourceFingerprint": "cfb2fd8450aefe519265101f2d47e08d8941c68429f856142c8714a3fe42da41",
+        "sourceFingerprint": "323d9952f37987da9ce516c8202f054ab8098961ceceeaf21457dc2d605d9a7e",
         "targetFingerprint": "612af1fca7e55b578d1edd96f6ef3e05a90148f181db8f21497e31c2c1d97152",
         "status": "reviewed"
       },
@@ -535,13 +535,13 @@
       },
       {
         "address": "/showcase/story/@k_8d4a87755cb0929b752a/image/alt",
-        "sourceFingerprint": "170cc386ba86a32bc6097aadd4890c8c73d1f310019376c6be651f0e54af68fd",
+        "sourceFingerprint": "7ed7c10e7cf65ec87cfaf3be9d26868c237c12ceee6ecb240736f2774dee8e56",
         "targetFingerprint": "8ac67578a68bc99f60dcb83ff6bbad46e660b9511b7d485179494ce0edd4ab0d",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_8d4a87755cb0929b752a/image/caption",
-        "sourceFingerprint": "c8e1b9402a52c3392a3ad749c0459f65ec2c021a567ced8d213e91a678948501",
+        "sourceFingerprint": "d06e92d289671a661e12e6aca5eb79522c447425f3e5207ebfaf0da65912c1df",
         "targetFingerprint": "8ac67578a68bc99f60dcb83ff6bbad46e660b9511b7d485179494ce0edd4ab0d",
         "status": "reviewed"
       },
@@ -589,13 +589,13 @@
       },
       {
         "address": "/showcase/story/@k_f29505e85f8e1443a7e0/image/alt",
-        "sourceFingerprint": "ef0003790821c0160943cdd2ba7258fa61aa19acae0a65d3f91bfa028fb2fbfa",
+        "sourceFingerprint": "413c407703e06fcae59742c2b78ee29b8cdd5fa2eb2c3b5b9de2fd3627b05e8a",
         "targetFingerprint": "0bf7861e009b48a71e17e2c964cceb9602e58f2537b18465af4290c473e1ecca",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_f29505e85f8e1443a7e0/image/caption",
-        "sourceFingerprint": "98a9970f5fbf06ac22f6044e8566cd9f2e525fb550947d1074f22350bb52cc08",
+        "sourceFingerprint": "786bde261fc57c3336826c1c35e3f3088c575ca60de0ba5ed44c97ccc3081773",
         "targetFingerprint": "0bf7861e009b48a71e17e2c964cceb9602e58f2537b18465af4290c473e1ecca",
         "status": "reviewed"
       },
