@@ -3,12 +3,18 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import {cssMedia} from './scripts/css-media.mjs';
 import {browserUiKeyGuard} from './scripts/browser-ui-keys.mjs';
-import {routeBrowserUi} from './scripts/browser-ui-graph.mjs';
+import {routeBrowserUi,editorBrowserUi} from './scripts/browser-ui-graph.mjs';
 import {routeCss} from './scripts/route-css.mjs';
 import {contactPhpData} from './scripts/contact-php-build.mjs';
 const markerIntegration='astro-frontend-editor/astro/markers';
-const editorIntegrations=process.env.AFE_MODE==='editor'?[(await import(markerIntegration)).default()]:[];
+// Editor-Vorschaubuild (AFE_MODE=editor, nur für den Editor, nie öffentlich): Feldmarker an, und alles weg, was nur die
+// ausgelieferte Site braucht. CSS-Zuschnitt je Route, Routen-Wörterbücher, PHP-Formulardaten, Sitemap und Bildumrechnung
+// (auch die OG-Bilder unter /og/) kosten im Editor Minuten, ohne dass ein Mensch dort etwas davon sieht. Ohne AFE_MODE
+// bleibt der öffentliche Build exakt wie bisher.
+const isEditor=process.env.AFE_MODE==='editor';
+const editorIntegrations=isEditor?[(await import(markerIntegration)).default(),editorBrowserUi()]:[];
 import {sitemapOptions} from './src/i18n/sitemap.mjs';
+const publicIntegrations=isEditor?[]:[routeCss(), routeBrowserUi(), contactPhpData(), sitemap(sitemapOptions())];
 import {DEFAULT_BUILD_ORIGIN,mediaHosts} from './src/site-policy.mjs';
 import { LOCALES } from './src/i18n/routing.mjs';
 
@@ -23,9 +29,9 @@ export default defineConfig({
   trailingSlash: 'always',
   cacheDir: process.env.FLYINGSTARS_IMAGE_CACHE_DIR ?? './.astro/cache',
   i18n: { defaultLocale: 'de', locales: [...LOCALES], routing: { prefixDefaultLocale: false } },
-  integrations: [...editorIntegrations, routeCss(), routeBrowserUi(), contactPhpData(), sitemap(sitemapOptions())],
+  integrations: [...editorIntegrations, ...publicIntegrations],
   image: {
-    ...(process.env.FLYINGSTARS_OFFLINE_MEDIA === '1' ? { service: { entrypoint: 'astro/assets/services/noop' } } : {}),
+    ...((isEditor || process.env.FLYINGSTARS_OFFLINE_MEDIA === '1') ? { service: { entrypoint: 'astro/assets/services/noop' } } : {}),
     // Nur der zentrale Medienspeicher darf als Remote-Bildquelle dienen.
     remotePatterns: mediaHosts(mediaHost).map((hostname) => ({ protocol: 'https', hostname })),
   },

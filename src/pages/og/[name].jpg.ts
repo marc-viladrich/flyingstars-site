@@ -7,6 +7,8 @@ import { OG_HEIGHT, OG_QUALITY, OG_WIDTH, ogFit, ogImageName, ogSourceFile } fro
 // og:image nutzt. Seitenbilder (pages.image), Titelbilder der Fallstudien und Blogartikel (Cornerstone: Titelbild 16:9);
 // Base.astro verweist darauf.
 export async function getStaticPaths() {
+  // Editor-Vorschaubuild (AFE_MODE=editor): noindex, kein Teilen, also keine Sharp-Umrechnung der OG-Bilder.
+  if (process.env.AFE_MODE === 'editor') return [];
   const pages = await getCollection('pages');
   const projects = await getCollection('projects', (entry) => !entry.data.draft && entry.data.showcase);
   const posts = await getCollection('posts', (entry) => !entry.data.draft);
