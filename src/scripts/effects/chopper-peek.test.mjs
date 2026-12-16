@@ -72,16 +72,21 @@ test('Timeout und Abbruch kehren den Einflug ohne Wende um, auch mitten im Einfl
   assert.equal(early(0.81).phase, 'land');
 });
 
-test('Scrollweg begrenzt den Auftritt auch bei Sprüngen und während der Nummer', () => {
-  const stage = { top: 585, left: 156, height: 234 };
-  const room = (top, right = 370) => peekRoom(stage, { top: -600, bottom: top - 72 }, { top, right, bottom: top + 132 }, 844);
-  assert.equal(room(960), 1);
-  assert.equal(room(912.25), 0.5);
-  assert.equal(room(844), 0);
-  assert.equal(room(712, 150), 0);
+test('Nur Text unter der Bühne begrenzt den Auftritt, auch bei Sprüngen und während der Nummer', () => {
+  const stage = { top: 585, bottom: 819, left: 156, right: 390, height: 234 };
+  const team = { top: -600 };
+  const room = (top, left = 20, right = 370) => peekRoom(stage, team, [{ top, bottom: top + 40, left, right }]);
+  assert.equal(room(926.25), 1);
+  assert.equal(room(887.25), 0.5);
+  assert.equal(room(848.25), 0);
+  assert.equal(room(700), 0);                 // Zeile reicht in die Bühne
+  assert.equal(room(700, 20, 150), 1);        // Desktop: Überschrift links neben Chopper
+  assert.equal(room(300), 1);                 // Zeile liegt schon ganz über der Bühne
+  assert.equal(peekRoom(stage, team, [{ top: 100, bottom: 140, left: 20, right: 370 }], 748.25), 0); // Section-Versatz
+  assert.equal(peekRoom(stage, { top: 600 }, []), 0); // Section noch unterhalb: nicht über dem Team davor
   const advance = createSequence();
   assert.equal(advance(1, null, room(960)).phase, 'idle');
-  assert.equal(advance(1.02, null, room(912.25)).enter, 0.5);
+  assert.equal(advance(1.02, null, room(887.25)).enter, 0.5);
   assert.equal(advance(1.03, 'play', room(960)).phase, 'retreat');
   for (const t of [0.4, 1, 2, 4, 4.7]) {
     const play = createSequence();

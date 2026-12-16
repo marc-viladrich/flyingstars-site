@@ -191,8 +191,12 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
      oder das zuletzt angetippte (Klasse .is-active, Skript unten). Alle Bilder schweben ständig in eigener Phase, nur die
      Amplitude (--tp-float, registriert) blendet ein und aus; so springt beim Verlassen kein Bild auf seinen Platz zurück. */
   @property --tp-float { syntax: "<number>"; inherits: false; initial-value: 0; }
-  @keyframes tp-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(var(--tp-float) * -0.375rem); } }
-  .tp-photo { filter: brightness(0.5); animation: tp-float 7.5s var(--ease-ambient) infinite;
+  /* Die Animation bewegt nur --tp-bob; translate entsteht außerhalb der Animation aus Bewegung × Amplitude. Liest der
+     Keyframe selbst var(--tp-float), rechnen Chromium und WebKit ihn beim Übergang nicht nach und das Bild springt beim
+     Verlassen um bis zu 6 px zurück (gemessen 16.12.2026). */
+  @property --tp-bob { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  @keyframes tp-float { 0%, 100% { --tp-bob: 0px; } 50% { --tp-bob: -0.375rem; } }
+  .tp-photo { filter: brightness(0.5); animation: tp-float 7.5s var(--ease-ambient) infinite; translate: 0 calc(var(--tp-bob) * var(--tp-float));
     transition: filter var(--dur-control) var(--ease-default), --tp-float var(--dur-standard) var(--ease-default); }
   .tp-photo:nth-child(2) { animation-duration: 8.6s; animation-delay: -3.1s; }
   .tp-photo:nth-child(3) { animation-duration: 6.8s; animation-delay: -5.4s; }

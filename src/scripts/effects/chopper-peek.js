@@ -37,13 +37,33 @@ export function createSequence() {
   };
 }
 
-// Die Bühne bleibt vor der nächsten Textfläche. In der letzten Drittelhöhe
-// steuert auch der Scrollweg den Rückzug, selbst bei einem Sprung über
-// mehrere Bildschirmhöhen. Links neben der Bühne darf Text sichtbar sein.
-export function peekRoom(stage, team, next, viewportHeight) {
-  const edge = !next ? team.bottom : next.right <= stage.left ? next.bottom : next.top;
+// Die Bühne bleibt vor dem Text der nächsten Section. Zählen nur echte
+// Textzeilen, die horizontal unter der Bühne liegen: Am Desktop steht die
+// Überschrift links und Chopper darf rechts daneben bleiben; am Handy
+// reicht die Zeile unter ihn und er geht, bevor sie die Bühne erreicht.
+// Zeilen in Section-Koordinaten, offset = aktuelle Oberkante der Section.
+export function peekRoom(stage, team, lines = [], offset = 0) {
+  let gap = Infinity;
+  for (const r of lines) {
+    if (r.right <= stage.left || r.left >= stage.right || r.bottom + offset <= stage.top) continue;
+    gap = Math.min(gap, r.top + offset - stage.bottom);
+  }
   // Etwas Vorlauf für asynchrones Scrollen in WebKit.
-  return clamp01(Math.min(stage.top - team.top, edge - viewportHeight - stage.height / 8) / (stage.height / 3));
+  return clamp01(Math.min(stage.top - team.top, gap - stage.height / 8) / (stage.height / 3));
+}
+
+// Zeilenboxen aller sichtbaren Texte einer Section, relativ zu ihrer Oberkante.
+export function textLines(root) {
+  const out = [], base = root.getBoundingClientRect().top, range = document.createRange();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walker.nextNode());) {
+    if (!node.data.trim()) continue;
+    range.selectNodeContents(node);
+    for (const r of range.getClientRects()) {
+      if (r.width && r.height) out.push({ top: r.top - base, bottom: r.bottom - base, left: r.left, right: r.right });
+    }
+  }
+  return out;
 }
 
 export function createPeekMotion(rig) {
@@ -104,15 +124,20 @@ export function silhouette(rig) {
 }
 
 export function createPeek(canvas, glass, section) {
-  const next = section.nextElementSibling?.firstElementChild;
+  // Die nächste echte Section; Skripte oder Trenner direkt hinter dem Team zählen nicht
+  // (16.12.2026: ein <script> hinter der Team-Section ließ Chopper am Desktop nie erscheinen).
+  let next = section.nextElementSibling;
+  while (next && next.tagName !== 'SECTION') next = next.nextElementSibling;
   const rig = dogRig();
   const frame = createPeekMotion(rig);
   const outline = silhouette(rig);
   const percent = n => (50 + n * SCALE * 100).toFixed(2) + '%';
   const sw = new Swarm(canvas, { count: CHOPPER_COUNT, scale: SCALE, dot: 2.25, precise: true });
+  let lines = [];
   const room = () => peekRoom(canvas.getBoundingClientRect(), section.getBoundingClientRect(),
-    next?.getBoundingClientRect(), window.innerHeight);
+    lines, next ? next.getBoundingClientRect().top : 0);
   return (session) => new Promise((resolve) => {
+    lines = next ? textLines(next) : [];
     const advance = createSequence();
     function finish() {
       window.removeEventListener('scroll', checkEdge);
