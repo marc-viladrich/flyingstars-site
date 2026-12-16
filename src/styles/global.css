@@ -362,19 +362,14 @@ html.motion-paused { scroll-behavior: auto !important; }
   html *, html *::before, html *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   html { scroll-behavior: auto !important; }
 }
-/* Seitenwechsel als kurzer Überblendfade (Marc, 16.12.2026, nice to have). Progressive Enhancement über
-   seitenübergreifende View Transitions (Chrome 126+, Safari 18.2+); ältere Browser wechseln wie bisher ohne Fade.
-   Bei reduzierter Bewegung oder gedrücktem Pause-Knopf kein Fade. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-}
-/* Weißes Aufblitzen (Marc, 16.12.2026, Chrome Dev): Chrome hält vom alten Bild teils nur die eigenen Ebenen fest
-   (offenes Menü, Videokarte), der Rest des Schnappschusses ist weiß. Deshalb wird das alte Bild gar nicht gezeigt:
-   die neue Seite blendet in 140 ms aus dem dunklen Grund ein. Kein Schnappschuss der alten Seite, also nichts Weißes. */
-::view-transition { background: var(--ground); }
-::view-transition-old(root) { display: none; }
-::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: ease-out; mix-blend-mode: normal; }
-html.motion-paused::view-transition-group(*), html.motion-paused::view-transition-old(*), html.motion-paused::view-transition-new(*) { animation: none !important; }
+/* Seitenwechsel: die neue Seite blendet in 140 ms aus dem dunklen Grund ein (Marc, 16.12.2026). Bewusst OHNE View
+   Transitions: deren Schnappschüsse zeigten in Chrome weiße Flächen (alt wie neu), das schließt nur ein Weg ohne
+   Schnappschuss aus. Das Weiß kann so nicht entstehen: <html> trägt den Grund schon als Inline-Stil (vor dem CSS),
+   Chrome hält die alte Seite bis zum ersten Bild der neuen, und der Fade läuft nur auf body über diesem Grund.
+   Nur bei Wechseln innerhalb der Seite (Referrer gleicher Herkunft, Klasse page-fade aus dem Inline-Skript in
+   Base.astro), nicht beim ersten Aufruf von außen; bei reduzierter Bewegung oder Pause-Knopf kein Fade. */
+@keyframes page-fade { from { opacity: 0; } }
+html.page-fade body { animation: page-fade 140ms ease-out backwards; }
 
 /* Unterstrich-Effekt für eigenständige Textlinks: EINE Regel für die ganze Seite (Runde 20c, Marc 04.11.2026: einheitlich
    und zentral gepflegt). Linie im Logoverlauf, zeichnet sich in 0,4 s von links ein und zieht sich nach rechts zurück,
