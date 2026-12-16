@@ -103,7 +103,7 @@
         "title": "Het Olympiastadion als podium",
         "text": "We vlogen boven het Olympiastadion, waar de Berlin Game plaatsvond. Het stadion zelf verschijnt ook in de show, als droneformatie.",
         "image": {
-          "src": "/assets/3459eace85db190323967221c305ec8f8eda4302bd78135e07d499b94fe9bea2.webp",
+          "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",
           "alt": "Het Olympisch Stadion",
           "caption": "Het Olympisch Stadion"
         },
@@ -167,7 +167,7 @@
         "_key": "k_2ec936e436f29ce28df7"
       },
       {
-        "src": "/assets/3459eace85db190323967221c305ec8f8eda4302bd78135e07d499b94fe9bea2.webp",
+        "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",
         "alt": "Het Olympiastadion, NFL Berlin Game",
         "caption": "Het Olympisch Stadion",
         "_key": "k_6bf2223609796ee75f0c"
