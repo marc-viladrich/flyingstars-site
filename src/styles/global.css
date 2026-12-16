@@ -96,6 +96,8 @@
   --dur-weight-delay: 0s; /* … sobald es sichtbar wird (Runde 16: 0,9 und 0,5 s zu lang; 23.11. Marc: ganz ohne Verzögerung) */
   --dur-follow: 0.16s; /* Licht folgt dem Zeiger mit kurzer Trägheit (NRW-Karte, Runde 15) */
   --dur-reel: 1.2s;
+  --dur-word-settle: 1.15s; /* Startseiten-Hero: das neue Wort setzt mit langem Auslauf auf (Runde 11) */
+  --dur-word-handoff: 0.34s; /* … sobald das alte Wort fast weg ist */
   --dur-ambient: 1.4s;
   --dur-record: 1.6s;
   --dur-branch: 1.8s;
@@ -123,6 +125,7 @@
   --ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
   --ease-panel: cubic-bezier(0.2, 0.9, 0.3, 1);
   --ease-lift: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1); /* starker Auslauf: Ankommen mit Gewicht (Hero-Wort, Runde 11) */
   --ease-default: ease;
   --ease-ambient: ease-in-out;
   --ease-fall: cubic-bezier(0.55, 0, 0.8, 0.35);
@@ -380,6 +383,11 @@ html.motion-paused { scroll-behavior: auto !important; }
 /* static und ohne transform: sonst wird der Link selbst zum Bezugsrahmen des Overlays (.btn.primary:hover hebt sich an) */
 .clickable-parent .card-main, .clickable-parent .card-main:hover { position: static; transform: none; }
 .clickable-parent .card-main::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+/* Runde 11 (Marc, 16.12.2026: „die Hover-Effekte auf den Paketkarten funktionieren gar nicht, weder in Safari noch in Chrome“):
+   Text und Listen liegen über dem Overlay (z-index 2), über ihnen war weder der Hauptknopf noch die Karte „gehovert“. Darum
+   zeigt jede ganz klickbare Karte beim Hover IRGENDWO auf ihr den Hover-Zustand ihres Hauptknopfs (wie .btn:hover). */
+.clickable-parent:hover .card-main.btn { border-color: var(--ink-half); background: rgb(var(--rgb-text) / 0.04); }
+.clickable-parent:hover .card-main.btn.primary { border-color: var(--white); background: var(--white); }
 .clickable-parent :is(a, button, input, select, textarea, summary, label):not(.card-main), .clickable-parent :is(p, ul, ol, dl, blockquote) { position: relative; z-index: 2; }
 .focus-parent .card-main:focus-visible { outline: none; }
 .focus-parent:has(.card-main:focus-visible) { outline: 0.1875rem solid var(--cyan); outline-offset: -0.1875rem; }
@@ -438,8 +446,13 @@ html[data-input="pointer"] .focus-parent:has(.card-main:focus-visible) { outline
 .hero h1:has(> .hl) { text-wrap: wrap; font-size: min(var(--text-4xl), 10vw); }
 .hero h1 .hl { white-space: pre-line; }
 .word { display: grid; width: fit-content; white-space: nowrap; }
-.word > .w { grid-area: 1 / 1; justify-self: start; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transition: opacity var(--dur-slow) var(--ease-default); }
-.word > .w.on { opacity: 1; transition-delay: var(--dur-slow); } /* erst aus, dann ein: zwei Wörter überlagern sich nie (Runde 7) */
+/* Runde 11 (Marc, 16.12.2026: „die Fade-in-Animation ist noch zu langweilig … dynamischeres Pacing und Gewicht, trotzdem
+   subtil“): das alte Wort hebt sich kurz und beschleunigt weg, das neue steigt mit Schwung von unten und setzt weich auf
+   (langer Auslauf). Nur opacity und transform (GPU, kein Ruckeln in Safari); das Neue startet erst, wenn das Alte fast
+   weg ist, zwei Wörter stehen nie lesbar übereinander. .off räumt site.ts nach dem Abgang wieder ab. */
+.word > .w { grid-area: 1 / 1; justify-self: start; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transform: translateY(0.3em); transition: opacity var(--dur-fade) var(--ease-fall), transform var(--dur-fade) var(--ease-fall); }
+.word > .w.off { transform: translateY(-0.16em); }
+.word > .w.on { opacity: 1; transform: none; transition: opacity var(--dur-reveal-move) var(--ease-out) var(--dur-word-handoff), transform var(--dur-word-settle) var(--ease-settle) var(--dur-word-handoff); }
 .hero .lead { color: var(--ink-prominent); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 /* Eckdaten unten rechts in der Ecke eingerastet: die letzte Zeile mittig auf Höhe des Schenkelendes */
@@ -558,6 +571,11 @@ details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
 /* Verlaufsrahmen als echter Rahmen: transparente Kante, darunter zwei Hintergrundebenen (Fläche bis padding-box, Verlauf bis
    border-box). Die frühere maskierte ::before-Ebene verlor bei gebrochenen Kartenhöhen die Unterkante (Marc, 14.12.2026). */
 .tier.is-rec { border-color: transparent; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, var(--grad) border-box; }
+/* Paketstufen der Preisseite (ganze Karte klickbar): heben sich beim Hover wie die Anlasskarten (Runde 11); die empfohlene
+   behält ihren Verlaufsrahmen, die anderen bekommen den kräftigeren Rand */
+.tier.clickable-parent { transition: transform var(--dur-standard) var(--ease-lift), border-color var(--dur-standard) var(--ease-default); }
+.tier.clickable-parent:hover { transform: translateY(-0.125rem); }
+.tier.clickable-parent:not(.is-rec):hover { border-color: var(--line-strong); }
 .tier canvas { width: 100%; height: 9.375rem; }
 .tier .head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2-5); }
 .tier .head h3 { font-weight: 700; letter-spacing: 0.04em; font-size: 1.375rem; }

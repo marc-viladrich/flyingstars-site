@@ -221,8 +221,10 @@ test('Kalender zeigt Hochsaison-Stufen ohne Tagespreis, Frühbucher als eigenes 
   // Striche wie die Hochsaison-Kontur ≥ 3:1 gegen den Grund; gewählte Tage ohne Kranz, nicht wählbare haben kein data-season
   const dash = Number(css.match(/data-season="off"\]\) \{ --tint: 0; --ring: 0; --dash: ([.\d]+); \}/)[1]);
   const textMix = (a) => text.map((v, i) => Math.round(v * a + ground[i] * (1 - a)));
-  // 15.12.2026 (Marc: Nebensaison-Striche „weniger Dichte, weniger Helligkeit, das haut zu doll rein“): bewusst dezent, die Legende benennt die Saison zusätzlich
-  assert.ok(ratio(textMix(dash), ground) >= 1.8, 'Nebensaison-Kranz');
+  // 15.12.2026 (Marc: Nebensaison-Striche „weniger Dichte, weniger Helligkeit, das haut zu doll rein“) und 16.12.2026 („kann
+  // nochmal weniger sein“): bewusst dezent, die Legende benennt die Saison zusätzlich. Untergrenze: sichtbar, nicht verschwunden.
+  assert.ok(ratio(textMix(dash), ground) >= 1.4, 'Nebensaison-Kranz');
+  assert.ok(dash <= 0.2, 'Nebensaison-Kranz bleibt leise');
   for (const item of ['td[data-season="off"] .cal-day::before', '.cal-key[data-season="off"] i']) {
     const rule = css.split(item + ') {')[1].split('}')[0];
     assert.match(rule, /repeating-conic-gradient\(rgb\(var\(--rgb-text\) \/ var\(--dash\)\)/, item);

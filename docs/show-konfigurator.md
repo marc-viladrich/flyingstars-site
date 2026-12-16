@@ -1515,3 +1515,10 @@ unten fest.
   `tests/show-configurator.spec.ts` (`#cfg-cta`/`#cfg-bar-cta` tragen die Anfrage), `tests/runde4-formular.spec.ts`
   (Akzentfarbe der Zahl), `tests/landscape-configurator.spec.ts`, `tests/helpers/reach.ts` (Streifen zwischen Bühne und
   Leiste).
+
+## Runde 11 (16.12.2026): Logos mittig, QR erst ab 340, Glühbirne und E.ON neu
+
+- **Echte Logos mittig:** Die Reserve für den Hinweis (`NOTE_ROOM`, `scenes/show-logos.js`) liegt je zur Hälfte über und unter dem Logo. Die Logos sind gleich groß wie vorher, sitzen aber vertikal mittig über der Steuerleiste. Wächter: `show-logos.test.mjs` („sitzt vertikal mittig“).
+- **„Scan me“ erst ab 340 Drohnen** (`QR_SCAN_FROM`, `scenes/launch.js`): Darunter reichten weder der echte Code (198 Module) noch die Schrift für ein sauberes Bild, das Motiv „Logo“ zeigt dann nur das FlyingStars-Logo. Wächter: `show-motive15.test.mjs`, `umbau.test.mjs`.
+- **Glühbirne 200–299** (Astra): dieselbe Wolfram-Birne wie ab 300, mit weniger Punkten je Linie und weniger Reflexen. Ab 300 ist sie pixelgleich zu vorher. Wächter: `scenes/bulb.test.mjs`.
+- **E.ON mit 200 Punkten** (Astra): Die Striche wurden aus den 115 Showpunkten rekonstruiert, geglättet und gleichabständig neu abgetastet. Das Motiv erscheint damit ab 200 Drohnen, der Startseiten-Teaser liest die Zahl aus `SHOW_LOGOS`.

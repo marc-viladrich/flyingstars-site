@@ -31,7 +31,8 @@ test('Umbau: gerade Bahnen, Anfang = Ende des alten Bildes, Ende = Anfang des ne
 
 const stories = [
   ['jubilaeum', 'jubeltorte', [300, 400, 1000]],
-  ['launch', 'logo', [300, 600]], // Logo → Handy mit QR-Code: seit 96cb94b2 (02.12.2026) die 3D+-Fassung des Logos
+  ['launch', 'logo', [340, 600]], // Runde 11: Handy + QR erst ab 340 (darunter nur das Logo)
+  // Logo → Handy mit QR-Code: seit 96cb94b2 (02.12.2026) die 3D+-Fassung des Logos
   ['launch', 'drehzahl', [300, 500]],
   ['launch', 'rakete', [300, 400, 600, 1000]], // 02.12.2026: die Oberstufe wird zum Satelliten (scenes/rakete.js)
   ['kultur', 'teufel', [400, 600, 1000]],

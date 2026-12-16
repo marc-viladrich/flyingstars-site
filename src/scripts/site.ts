@@ -137,10 +137,13 @@ import './details-disclosure';
     let i = 0;
     setInterval(() => {
       if (paused || document.hidden) return;
-      spans[i].classList.remove("on");
+      const out = spans[i];
+      out.classList.replace("on", "off");
+      setTimeout(() => out.classList.remove("off"), 1200); // unsichtbar zurück nach unten, bereit für den nächsten Auftritt
       i = (i + 1) % spans.length;
+      spans[i].classList.remove("off");
       spans[i].classList.add("on");
-    }, 4000); // 0,9 s aus + 0,9 s ein, gut 2 s steht das Wort
+    }, 4000); // 0,5 s Abgang, ab 0,34 s steigt das neue Wort (1,15 s Auslauf), gut 2,5 s steht es
   }
 
   // Laufband: die zweite Spur rendert LogoBar.astro (aria-hidden), Pause über .motion-paused in global.css

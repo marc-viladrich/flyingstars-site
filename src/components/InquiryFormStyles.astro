@@ -318,13 +318,13 @@
      Markierung, Hochsaison Mo–Do nur Kontur, Hochsaison Fr–So und Silvester kräftig gefüllt. Die Kontur hält 3,2:1 gegen
      den Grund (sichtbar anders als „keine Markierung“), die Tageszahl auf jeder Stufe mindestens 4,5:1 (kräftig mit
      Hover: 4,8:1). Nicht wählbare Tage ohne Kreis, nur blass (unten). */
-  span ~ :global(:where(.inquiry) .ask .cal [data-season="off"]) { --tint: 0; --ring: 0; --dash: .26; }
+  span ~ :global(:where(.inquiry) .ask .cal [data-season="off"]) { --tint: 0; --ring: 0; --dash: .17; }
   span ~ :global(:where(.inquiry) .ask .cal [data-season="weekday"]) { --tint: 0; --ring: .5; }
   span ~ :global(:where(.inquiry) .ask .cal [data-season="peak"]) { --tint: .2; --ring: .5; }
   span ~ :global(:where(.inquiry) .ask .cal td[data-season] .cal-day) { background: rgb(var(--rgb-amber) / var(--tint)); box-shadow: inset 0 0 0 1px rgb(var(--rgb-amber) / var(--ring)); }
   /* Nebensaison (Runde 7, Marc 15.12.2026: gestrichelt = „fehlt/kein Aufschlag“): gestrichelter Kreis in Tag und Legende,
      gleiche Linienstärke (1px, innen) wie die Hochsaison-Kontur, einfarbig in Textfarbe (kein Aufpreis, also kein Orange).
-     Lockerer und leiser als die Hochsaison-Kontur (Marc, 15.12.2026: „haut zu doll rein“): 12 Striche je Tag, 6 in der Legende, Deckkraft --dash .26. Gezeichnet als Strichkranz
+     Lockerer und leiser als die Hochsaison-Kontur (Marc, 15.12.2026: „haut zu doll rein“): 12 Striche je Tag, 6 in der Legende, Deckkraft --dash .17 (Runde 11, Marc 16.12.2026: „kann nochmal weniger sein“). Gezeichnet als Strichkranz
      (repeating-conic-gradient) mit 1px-Ringmaske: gleich viele Striche in Chromium und WebKit, anders als border-style
      dashed. Nicht wählbare und gewählte Tage ohne Kranz (data-season fehlt bzw. Auswahl unten). */
   span ~ :global(:where(.inquiry) .ask .cal td[data-season="off"] .cal-day::before) { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; --dash-step: 30deg; background: repeating-conic-gradient(rgb(var(--rgb-text) / var(--dash)) 0 calc(var(--dash-step) * .55), transparent 0 var(--dash-step)); mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px)); }
@@ -335,7 +335,9 @@
   span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"][data-early] .cal-day::after) { background: var(--ground); } /* auf der hellen Auswahl */
   span ~ :global(:where(.inquiry) .ask .cal td[tabindex]:hover:not([aria-disabled="true"]):not([aria-selected="true"]) .cal-day) { background: rgb(var(--rgb-amber) / calc(var(--tint, 0) + .05)); }
   /* Kontur bedeutet im Kalender nur „Hochsaison“ (14.12.2026): heute = fette, unterstrichene Ziffer, kein Ring */
-  span ~ :global(:where(.inquiry) .ask .cal td.is-today .cal-day) { font-weight: 700; text-decoration: underline; text-decoration-thickness: 0.125rem; text-underline-offset: 0.2em; }
+  /* Runde 11 (Marc, 16.12.2026: „das Underline muss nicht so intensiv sein, kann einiges an Opacity verlieren“): Strich in
+     gedämpfter Textfarbe, die fette Ziffer trägt „heute“ weiter */
+  span ~ :global(:where(.inquiry) .ask .cal td.is-today .cal-day) { font-weight: 700; text-decoration: underline; text-decoration-thickness: 0.125rem; text-underline-offset: 0.2em; text-decoration-color: rgb(var(--rgb-text) / 0.36); }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-disabled="true"]) { color: rgb(var(--rgb-text) / 0.32); cursor: default; }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-disabled="true"] .cal-day) { background: none; box-shadow: none; }
   span ~ :global(:where(.inquiry) .ask .cal td[aria-selected="true"] .cal-day) { background: var(--text); color: var(--ground); }

@@ -53,6 +53,18 @@ test('Szene: echte Punkte und Farben, dunkle Reserve, Kennzeichen realLogo', asy
   const o = [0, 0, 0, 1]; b.live(b.pts[399], 399, 0, o); assert.equal(o[3], 0, 'Reserve bleibt dunkel');
 });
 
+test('Runde 11: jedes Logo sitzt vertikal mittig im Einpassrahmen (Reserve für den Hinweis oben und unten gleich)', async () => {
+  const { prepareShowLogo } = await import('./scenes/show-logos.js');
+  for (const id of Object.keys(SHOW_LOGOS)) {
+    const { beats: [b] } = (await prepareShowLogo(id, 1200))(id);
+    const k = byId.get(id).n, ys = (ps) => ps.map((p) => p[1]), mid = (v) => (Math.min(...v) + Math.max(...v)) / 2;
+    const logoYs = b.fitPts.slice(0, -2).map((p) => p[1]);
+    assert.ok(Math.abs(mid(ys(b.fitPts)) - mid(logoYs)) < 1e-9, `${id} nicht mittig`);
+    assert.ok(Math.min(...ys(b.fitPts)) < Math.min(...logoYs), `${id} ohne Platz unten`);
+    assert.ok(k > 0);
+  }
+});
+
 test('Referenz-Links zeigen auf bestehende Fallstudien', () => {
   for (const [id, [, , ref]] of Object.entries(SHOW_LOGOS)) if (ref) assert.ok(fs.existsSync(new URL(`../content/projects/${ref}.md`, import.meta.url)), `${id}: Referenz ${ref} fehlt`);
   const puma = OCCASIONS.find((o) => o.id === 'launch').motifs.find((m) => m.realLogo === 'puma');

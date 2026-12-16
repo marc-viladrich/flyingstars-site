@@ -96,6 +96,8 @@ function roundRect(cx, cy, w, h, r, tail = -1) {
  * 24 per letter the text planner draws single-stroke letters with visible dots; from 30 per letter it switches to outline,
  * and in between the single stroke closes into a line. Further drones of the lettering stay dark on its points. */
 export const SCAN_ME_LIT = 144;
+/** Ab hier passen der ganze echte Code und „Scan me“ mit ≥ 116 Lichtern (qrLogoStory ist bei 340 gedeckelt). */
+export const QR_SCAN_FROM = 340;
 
 /** Use the configurator's print lettering, keeping the scan scene's original text box. */
 async function scanMe(n) {
@@ -235,14 +237,18 @@ export const builders = {
     // zusammen“): das Logo steht, dann löst es sich Stück für Stück und setzt sich ohne Wolke zum Handy zusammen, erst das
     // Gehäuse von unten nach oben, dann der Code Zeile für Zeile von oben (scenes/umbau.js); eine Scanlinie läuft über den
     // Code, dann wird er groß mit Scanrahmen und „Scan me“ (das Schlussbild der QR-Geschichte).
-    const story = (await builders.qrStory(n)).beats, qrN = qrStoryBudget(n), P = n - qrN, scan = story[2];
-    const small = qrFor(qrN, 0.05, 0, 0.05), top = Math.max(...small.map((p) => p[1])), bottom = Math.min(...small.map((p) => p[1]));
-    // Runde 4 (Marc 02.12.2026: „anfangen mit dem FlyingStars-Logo, was wir aus dem Frühlingsfest schon kennen … erst nur
-    // das FS, dann der Schriftzug“): das Logo aus der Show (ab 300 Triple Z, ab 198 Frühlingsfest Essen), sonst das gezeichnete
     const clips = await import("./showclip.js"), id = n >= clips.clipTracks("fs-logo") ? "fs-logo" : n >= clips.clipTracks("fe-logo") ? "fe-logo" : null;
     const logo = id
       ? clips.clipBeat(await clips.loadClip(id), n, { caption: message('launch.qrLogo.logo'), hold: id === "fs-logo" ? 7 : 6.5, swing: 0.22 })
       : { pts: logoPoints(n).map(([x, y, z, ...c]) => [x * 1.05, y * 1.05, z, ...c]), caption: message('launch.qrLogo.logo'), hold: 2.6, run: true, live: (b, j, t, o) => { yaw(o, 0.22 * Math.sin((TAU * t) / 10)); } };
+    // Runde 11 (Marc 16.12.2026: „scan me sieht kacke aus … Lass scan me erst zeigen, wenn wir genug Drohnen für ne
+    // cleane Darstellung haben“): Handy, QR-Code und „Scan me“ erst, wenn der echte Code (198 Module) und eine saubere
+    // Schrift zugleich passen; darunter steht nur das Logo.
+    if (n < QR_SCAN_FROM) return { beats: [logo] };
+    const story = (await builders.qrStory(n)).beats, qrN = qrStoryBudget(n), P = n - qrN, scan = story[2];
+    const small = qrFor(qrN, 0.05, 0, 0.05), top = Math.max(...small.map((p) => p[1])), bottom = Math.min(...small.map((p) => p[1]));
+    // Runde 4 (Marc 02.12.2026: „anfangen mit dem FlyingStars-Logo, was wir aus dem Frühlingsfest schon kennen … erst nur
+    // das FS, dann der Schriftzug“): das Logo aus der Show (ab 300 Triple Z, ab 198 Frühlingsfest Essen), sonst das gezeichnete
     const phoneBeat = act([part("phone", paint(phone(P), WARM)), part("code", paint(small, WARM))], { caption: message('launch.qrLogo.phone'), hold: 3.2, live: (b, j, t, o) => {
       if (j < P) return;
       const beam = top + 0.08 - (top - bottom + 0.16) * smooth(Math.max(0, t - 0.3) / 2.2);
