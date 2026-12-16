@@ -20,10 +20,10 @@
   },
   "summary": "{{project.bokkenrijders-musical-2026.drones}} Drohnen spielen im Musical mit. Musical · Maastricht.",
   "cover": {
-    "src": "/assets/4aff944803a61f512d38caaec1e13e9fee12642278ed388a1dcbec8b162e5762.webp",
+    "src": "/assets/790e2177ea46d8aee589cd6bca0243d7871ea6f60c4c04814c6ef25f9af73428.webp",
     "alt": "Bokkenrijders – Drohnenshow von FlyingStars",
     "width": 2400,
-    "height": 1345
+    "height": 1350
   },
   "featured": true,
   "draft": false,
