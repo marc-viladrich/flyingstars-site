@@ -1,5 +1,6 @@
 ---
 import Chopper from '../Chopper.astro';
+import ChopperPeek from '../ChopperPeek.astro';
 import {teamMember} from '../../content/people.mjs';
 import {field} from 'astro-frontend-editor/markers';
 import { forPath } from '../../i18n/server';
@@ -44,6 +45,7 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
       {member.bio && <p {...(member.ownBio ? {} : field({collection:"people",id:member.personId},["bio",locale]))} class="tp-bio">{member.bio}</p>}
     </div>
   </li>)}</ul>
+  {crew.some((member) => member.personId === 'chopper') && <ChopperPeek />}
 </section> : collage ? <section class="team-sec team-collage" id={id} aria-labelledby={headingId}>
   <div class="tc-copy">
     <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} next="text" />
