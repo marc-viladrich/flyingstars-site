@@ -25,9 +25,9 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
-    "width": 1440,
-    "height": 845,
+    "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
+    "width": 2400,
+    "height": 1408,
     "alt": "Blaue Drohnenformation über dem Duisburger Innenhafen"
   },
   "showcase": {
@@ -131,7 +131,7 @@
         "title": "Industriekultur am Innenhafen",
         "text": "Die „Extraschicht – Nacht der Industriekultur“ ist eines der größten und bekanntesten Kulturereignisse des Ruhrgebiets. Sie verbindet historische Industriekulissen mit modernen Kunst- und Lichtinszenierungen. 2025 durften auch wir wieder Teil dieser außergewöhnlichen Nacht sein und diesmal den Duisburger Innenhafen mit einer Drohnenshow zum Leuchten bringen! Mit {{project.extraschicht-duisburg.drones}} Drohnen entstand eine rund 15-minütige Show, die die Verbindung von Wasser, Industrie, Kultur und regionaler Identität eindrucksvoll widerspiegelte. Die Motive reichten von abstrakten Wasser-Symbolen bis hin zu bekannten Duisburger Wahrzeichen – begleitet von atmosphärischer Musik.",
         "image": {
-          "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
+          "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
           "alt": "Blaue Drohnenformation über dem Duisburger Innenhafen",
           "caption": "Blaue Drohnenformation über dem Duisburger Innenhafen"
         },
@@ -141,7 +141,7 @@
         "title": "Die Anfrage",
         "text": "Duisburg Kontor trat im Frühjahr 2025 mit der Anfrage an uns heran, im Rahmen der Extraschicht mal was ganz anderes in Duisburg zu zeigen: eine Drohnenshow über dem Innenhafen Duisburg! Ziel war es, ein kulturelles Highlight zu schaffen, das die Stadt, ihre industriellen Merkmale und ihre Menschen feiert.\n\nUrsprünglich wurden Angebote für Shows mit 100, 150 und 200 Drohnen sowie die Option eines professionellen Drohnenvideos eingeholt. Nach weiteren Gesprächen entschied sich Duisburg Kontor für eine erweiterte Show mit {{project.extraschicht-duisburg.drones}} Drohnen und einer Dauer von ca. 15 Minuten, um die volle Wirkung über dem Wasser zu entfalten.",
         "image": {
-          "src": "/assets/9ac5b43c8793b8c00f85fbcc1bfbb9e056e3e9db8d9e670d37615b8124d6c25d.webp",
+          "src": "/assets/34c93188fc7a49a789671785c4f67d4324efdf86a549620d19f167aaf8602bb5.webp",
           "alt": "Speicherturm aus Drohnen im Innenhafen",
           "caption": "Speicherturm aus Drohnen im Innenhafen"
         },
@@ -156,9 +156,9 @@
         "title": "Die Durchführung",
         "text": "Die Show war für eine Aufführung im Duisburger Innenhafen geplant – einer spektakulären Kulisse mit viel Publikum und toller, offener Sicht auf das Wasser und somit perfekter Sicht auf die Show. Wir konnten einen nahen Start- und Landeplatz in Hafennähe einrichten und alle Sicherheitsbereiche wurden wie vorab besprochen von uns und einem externen Sicherheitsunternehmen abgesperrt.\n\nUnsere Drohnenflotte war synchron zu Musik und Lichtdesign programmiert, sodass die Motive fließend ineinander übergingen. Die Lichtreflexionen auf dem Wasser konnten das Gesamtbild zusätzlich verstärken.",
         "image": {
-          "src": "/assets/f37b23f1d7ceeda3c88532b444382e0430bb6a29d01a9dcfcf66571af198483d.webp",
-          "alt": "Lichtpunkte über dem Hafen aus der Luft",
-          "caption": "Lichtpunkte über dem Hafen aus der Luft"
+          "src": "/assets/05a5e573e51a606fe419fbf8fb147c34fb0dd4dc16dc61d952d68dd001e7636d.webp",
+          "alt": "Schiff aus Drohnen über dem Innenhafen, davor das Publikum",
+          "caption": "Schiff aus Drohnen über dem Innenhafen, davor das Publikum"
         },
         "_key": "k_abe970716d8c16cd39a2"
       },
@@ -166,7 +166,7 @@
         "title": "Das Fazit",
         "text": "Die geplante Show für die Extraschicht 2025 steht exemplarisch für die Verbindung von Tradition und Innovation im Ruhrgebiet. Mit der Kombination aus industrieller Geschichte, musikalischer Dramaturgie und modernster Drohnentechnik wurde Duisburg in einem neuen Licht gezeigt – emotional, eindrucksvoll und nachhaltig!\n\nWir haben uns gefreut, mit dieser Produktion nicht nur ein spektakuläres Highlight zur Extraschicht beizutragen, sondern auch die Innovationskraft und Kreativität der Stadt Duisburg sichtbar zu machen.\n\nGefilmt wurde die Show wieder auf spektakuläre Weise von unseren lieben Kollegen von CINEQUADS.",
         "image": {
-          "src": "/assets/84060a23d8e111988b6fb06e50edf6fd4b77159ab2c97cb146672a8507eedddf.webp",
+          "src": "/assets/50cd952cf736b318ea6895a1de0ec7b6c8cbc25fa5fd9699172a0c0b00a66d70.webp",
           "alt": "Schriftzug „Duisburg ist echt“ über dem Wasser",
           "caption": "Schriftzug „Duisburg ist echt“ über dem Wasser"
         },
@@ -175,25 +175,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
+        "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
         "alt": "Blaue Drohnenformation über dem Duisburger Innenhafen",
         "caption": "Blaue Drohnenformation über dem Duisburger Innenhafen",
         "_key": "k_8de7c7ff6f29808354d7"
       },
       {
-        "src": "/assets/f37b23f1d7ceeda3c88532b444382e0430bb6a29d01a9dcfcf66571af198483d.webp",
-        "alt": "Lichtpunkte über dem Hafen aus der Luft",
-        "caption": "Lichtpunkte über dem Hafen aus der Luft",
+        "src": "/assets/05a5e573e51a606fe419fbf8fb147c34fb0dd4dc16dc61d952d68dd001e7636d.webp",
+        "alt": "Schiff aus Drohnen über dem Innenhafen, davor das Publikum",
+        "caption": "Schiff aus Drohnen über dem Innenhafen, davor das Publikum",
         "_key": "k_0a339b671c20cf7e04be"
       },
       {
-        "src": "/assets/9ac5b43c8793b8c00f85fbcc1bfbb9e056e3e9db8d9e670d37615b8124d6c25d.webp",
+        "src": "/assets/34c93188fc7a49a789671785c4f67d4324efdf86a549620d19f167aaf8602bb5.webp",
         "alt": "Speicherturm aus Drohnen im Innenhafen",
         "caption": "Speicherturm aus Drohnen im Innenhafen",
         "_key": "k_d41813e1056874ddb502"
       },
       {
-        "src": "/assets/84060a23d8e111988b6fb06e50edf6fd4b77159ab2c97cb146672a8507eedddf.webp",
+        "src": "/assets/50cd952cf736b318ea6895a1de0ec7b6c8cbc25fa5fd9699172a0c0b00a66d70.webp",
         "alt": "Schriftzug „Duisburg ist echt“ über dem Wasser",
         "caption": "Schriftzug „Duisburg ist echt“ über dem Wasser",
         "_key": "k_7f920fe85d175ea6e722"
