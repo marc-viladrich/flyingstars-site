@@ -1,5 +1,5 @@
 {
- "description": "Zusätzliche 301-Ziele für alte WordPress-URLs, die im GA4-Inventar (legacy-url-inventory.json) ohne Ziel stehen oder erst der Launch-Check gefunden hat. Ziel als deutscher Quellpfad (mit /en/ bzw. /nl/ für die Sprache); scripts/lib/public-delivery.mjs setzt die öffentliche URL der neuen Struktur ein. Nicht aufgenommen: AGB (keine Seite), Tag-/Kategorie-/Autorenarchive, Testseiten, Spam, Dateien, ?p=-IDs.",
+ "description": "Zusätzliche 301-Ziele für alte WordPress-URLs, die im GA4-Inventar (legacy-url-inventory.json) ohne Ziel stehen oder erst der Launch-Check gefunden hat. Ziel als deutscher Quellpfad (mit /en/ bzw. /nl/ für die Sprache); scripts/lib/public-delivery.mjs setzt die öffentliche URL der neuen Struktur ein. Nicht aufgenommen: Tag-/Kategorie-/Autorenarchive, Testseiten, Spam. Dateien: nur die Wix-Preislisten (→ Preisseite); alte Uploads mit gleicher neuer Datei stehen in docs/wordpress-media-migration.json, WordPress-IDs in docs/legacy-wp-ids.json.",
  "asOf": "2026-12-16",
  "entries": [
   {
@@ -445,6 +445,24 @@
    "target": "/en/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/",
    "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
    "reason": "Zweiter EN-Slug desselben Artikels"
+  },
+  {
+   "path": "/AGB/",
+   "target": "/agb/",
+   "source": "GA4-Inventar (docs/legacy-url-inventory.json), Launch-Check 16.12.2026",
+   "reason": "Großschreibung der AGB-URL; WordPress leitete auf /agb/ weiter"
+  },
+  {
+   "path": "/_files/ugd/5ce41c_12cc73d704e8405b8c796ccdebb3b090.pdf",
+   "target": "/drohnenshow-preise/",
+   "source": "Launch-Check 16.12.2026 (Wayback, PDF gelesen)",
+   "reason": "Preisliste der Wix-Vorgängerseite; aktuelle Preise stehen auf der Preisseite"
+  },
+  {
+   "path": "/_files/ugd/5ce41c_33f5fa1d5e1747b4b8f824d1f6723e49.pdf",
+   "target": "/drohnenshow-preise/",
+   "source": "Launch-Check 16.12.2026 (Wayback, PDF gelesen)",
+   "reason": "Preisliste der Wix-Vorgängerseite; aktuelle Preise stehen auf der Preisseite"
   }
  ]
 }

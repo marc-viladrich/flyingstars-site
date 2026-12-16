@@ -93,7 +93,7 @@ for (const project of addedCases) {
   test(`${project.name}: belegte Geschichte ohne erfundene Medien`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`/referenzen/${project.route}/`);
+    await page.goto(localizedHref(`/referenzen/${project.route}/`, 'de'));
     await expect(page.getByRole('heading', { level: 1 })).toContainText(project.name);
     await expect(page.locator('.c-step')).toHaveCount(3);
     await expect(page.locator('.c-hero video, .c-play')).toHaveCount(0);
@@ -114,7 +114,7 @@ test('Alle Hochzeits- und Werbekarten verlinken sprachgleiche Fallstudien', asyn
       const linked = page.locator('#referenzen a.proj[href]');
       for (const card of await linked.all()) {
         const href = await card.getAttribute('href');
-        expect(href).toMatch(locale === 'de' ? /^\/referenzen\// : new RegExp(`^/${locale}/referenzen/`));
+        expect(href?.startsWith(localizedHref('/referenzen/', locale)), String(href)).toBe(true);
       }
     }
   }

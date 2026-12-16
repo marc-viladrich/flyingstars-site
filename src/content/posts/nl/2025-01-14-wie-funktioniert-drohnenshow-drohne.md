@@ -14,31 +14,31 @@ cover:
   width: 1600
   height: 1067
 draft: false
-translationSourceHash: f5b1aeea95da30c50d8c7e39bddeae867b36c6e4eda5a4f61ea198cfe64cfe6f
+translationSourceHash: 2ad30102b753825e5bdb8e737505c96cec7683629f7f49ed85bbe7258245d7ff
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: f5b1aeea95da30c50d8c7e39bddeae867b36c6e4eda5a4f61ea198cfe64cfe6f
+  sourceFingerprint: 2ad30102b753825e5bdb8e737505c96cec7683629f7f49ed85bbe7258245d7ff
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
   fields:
     - address: /body
-      sourceFingerprint: 31e4baaf544149a2174750e9eac534b3265478cabca4d296e9d99c356c87dbcb
-      targetFingerprint: b238a87ebc077a2373cf1347140e0ac2315db0212e6004f6dc260b021f9d6b9f
+      sourceFingerprint: b8675c5343b9dc33aa01d4d36f3d6aa5cb54e2e026b33d3e629bb2697651ec22
+      targetFingerprint: 4df90f2a988e2babef7e0e6d840b8c516916e5b417ec037eeab143cbcfdcd20a
       status: adopted-existing
     - address: /cover/alt
-      sourceFingerprint: fdad0e41028426439fae2c60f8dd86512891c27f83285e8ce73a6a290e34931b
+      sourceFingerprint: ab8e9c9dcaf36857bb9ad188d35f9cfa93943d7d45a8a93612bfad0985b9ca4c
       targetFingerprint: 5be128a705996b560555e9a94038f1f22efe748d05af0d8272b64734d9f04713
       status: adopted-existing
     - address: /description
-      sourceFingerprint: ec1f10aeebaf0a8b2aa49b9b3222a8f016038ec0ec0de6e229d8262ddcbdde4d
+      sourceFingerprint: f96b41e2ff139e4c20a23f2ac6839808341be9bb567af2bdf8471d339aee0c1f
       targetFingerprint: f2e74057a6abed21723f213e8cb466a14e8f02ecc99af9cbabb741f8fe607fa5
       status: adopted-existing
     - address: /title
-      sourceFingerprint: 4165c1ef92233adf11fd78cf9c4cb3c6815a943848a4873c748fe7276e362b7b
+      sourceFingerprint: e12e4365c2c88138397c01f2001beebe7e13fd5efec3e2dc344d4079eb9a9dcd
       targetFingerprint: dabb1e893ac5ea841a5d6daa2a61c6488d3dfeea2060c9a4d23a5ed79d6ebc41
       status: adopted-existing
 ---
@@ -46,7 +46,7 @@ Hoe werkt een droneshow? Stel jullie honderden drones voor die synchroon door de
 
 ## Wat is een drone en hoe werkt die?
 
-Een drone is een onbemand luchtvaartuig dat op afstand of zelfstandig via software wordt bestuurd. Meerdere propellers zorgen voor lift en beweging in verschillende richtingen. Sensoren zoals GPS, versnellingsmeters en gyroscopen helpen de drone zijn positie en snelheid te bepalen. In ons artikel over [de werking van een drone](/nl/blog/2025-03-31-drohnen-aufbau-funktionsweise/) staat meer over de techniek en besturing. Lichtshowdrones hebben ook leds die de kleuren en lichteffecten aan de hemel maken.
+Een drone is een onbemand luchtvaartuig dat op afstand of zelfstandig via software wordt bestuurd. Meerdere propellers zorgen voor lift en beweging in verschillende richtingen. Sensoren zoals GPS, versnellingsmeters en gyroscopen helpen de drone zijn positie en snelheid te bepalen. In ons artikel over [de werking van een drone](https://flyingstars.art/blog/drohnen-aufbau-funktionsweise/) staat meer over de techniek en besturing. Lichtshowdrones hebben ook leds die de kleuren en lichteffecten aan de hemel maken.
 
 ![Een droneshow in de schemering](/media/wordpress/49d8cfc8d81233c28e4916dfcdf4b3e61ade8c4032c4f513896855606e65ca34.jpg)
 

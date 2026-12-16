@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {LOCALES,routeTable} from '../src/i18n/routing.mjs';
 import {PAGE_PATHS,POST_SLUGS,PROJECT_SLUGS,SECTION_SLUGS} from '../src/i18n/url-slugs.mjs';
-import {deliveryRedirects} from './lib/public-delivery.mjs';
+import {deliveryRedirects,wordpressIdRedirects} from './lib/public-delivery.mjs';
 import {readEditorialRecords} from './seo-fallback-report.mjs';
 import {publicRouteEntries} from '../src/i18n/public-routes.mjs';
 
@@ -25,6 +25,7 @@ const WHY={
  '/ueber-uns/':'Keine alte EN/NL-Seite (/en/why-us/ war „Warum wir“ und führt wie /warum-wir/ zur Startseite).',
  '/impressum/':'Alte Slugs /en/legal-notice/ und /nl/juridische-kennisgeving/ (NL-Seitentitel heute „Colofon“; alter Slug hat Vorrang).',
  '/datenschutz/':'EN alter Slug /en/privacy-policy/ (250 Aufrufe; /en/data-protection-policy/ 2). NL ohne alte Seite: Seitentitel „Privacy“.',
+ '/agb/':'Alte WordPress-Pfade in allen Sprachen (Footer, FAQ, Google Ads). Text der WordPress-Seiten wörtlich übernommen (Stand 11. Juni 2025); die alte NL-Seite hatte nur einen niederländischen Titel, der Text war englisch.',
  '/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/':'DE: Ausnahme laut Moritz (ohne „-drohne“). EN: alter Slug mit den meisten Aufrufen (195; /en/how-does-a-drone-show-work/ 2).',
  '/blog/2025-07-14-niederlande-feuerwerk-verbot/':'EN: /en/netherlands-fireworks-ban/ (legacyPath des Artikels). Die WordPress-Variante „…-2026-new“ (230 Aufrufe) war ein Duplikat, im Repo als Entwurf zusammengelegt; sie leitet weiter.',
  '/blog/2025-05-12-drohnenfuehrerschein-ab-wann-ist-er-pflicht/':'EN: alter WordPress-Slug reserviert; es gibt noch keine EN-Fassung, /en/drone-license-when-do-you-need-one/ bleibt bis dahin 404.',
@@ -55,6 +56,9 @@ const cell=(key,locale)=>{const p=table.get(key)[locale];return live.has(p)?`\`$
 const oldOf=key=>LOCALES.flatMap(l=>(wordpressFor.get(table.get(key)[l])??[]).sort((a,b)=>(views.get(b)??0)-(views.get(a)??0)).slice(0,2).map(p=>`\`${p}\``)).join(', ')||'–';
 const rows=(keys,why)=>keys.map(key=>`| ${LOCALES.map(l=>cell(key,l)).join(' | ')} | ${oldOf(key)} | ${md(WHY[key]??why?.(key)??'')} |`).join('\n');
 const head='| DE | EN | NL | Alte WordPress-URLs (meiste Aufrufe) | Begründung / Abweichung |\n| --- | --- | --- | --- | --- |';
+const idTitles=new Map(JSON.parse(await readFile(path.join(root,'docs/legacy-wp-ids.json'),'utf8')).entries.map(e=>[e.query,e.title]));
+const ids=wordpressIdRedirects(root);
+const idTable=['| Alter Link | Neues Ziel | WordPress-Titel |','| --- | --- | --- |',...ids.map(({query,to})=>`| \`/?${query}\` | \`${to}\` | ${md(idTitles.get(query)??'')} |`)].join('\n');
 const byOrigin=Object.entries(Object.groupBy(redirects,r=>r.origin)).map(([o,l])=>`${o}: ${l.length}`).join(', ');
 
 const text=`# URL-Struktur zum Launch (Dezember 2026)
@@ -69,7 +73,8 @@ Weiterleitungen: \`node scripts/generate-public-delivery.mjs\` → \`public/.hta
 - **Intern** bleibt der bisherige deutsche Pfad die Kennung (\`/drohnenshow-indoor/\`, \`/blog/2025-02-28-drohne-kosten/\`, \`/referenzen/westfalen-100/\`). Inhalte, Navigation und Komponenten schreiben ihn; \`localizedHref\` gibt die öffentliche URL der Sprache aus. Content-IDs, \`showcase.route\` und Medienpfade (\`/media/projekte/<route>/\`) sind unverändert.
 - **WordPress-Duplikat-Suffixe** (\`-2\`, \`-nl\`, Emoji) übernehmen wir nicht in neue Slugs; die alten URLs leiten weiter.
 - **404**: \`/404.html\`, \`/en/404/\`, \`/nl/404/\` bleiben (Statuscode statt Wort, noindex, nur als Fehlerseite ausgeliefert).
-- **AGB**: Die neue Seite hat keine AGB-Seite. Footer und FAQ verlinken \`https://flyingstars.art/agb/\`; nach dem Umzug ist das ein 404 (offener Punkt).
+- **AGB**: unter den alten WordPress-Pfaden \`/agb/\`, \`/en/general-terms-and-conditions-gtc/\`, \`/nl/algemene-voorwaarden/\` (Text der WordPress-Seiten). Footer und FAQ verlinken intern \`/agb/\`; \`/AGB/\`, \`/en/agb/\`, \`/nl/agb/\` leiten weiter.
+- **Sitemap**: Seiten mit \`noindex\` (Danke-Seiten, derzeit auch Impressum und Datenschutz) stehen nicht in der Sitemap (\`src/i18n/sitemap.mjs\` liest \`noindex\` aus \`src/content/pages/\`).
 
 ## Seiten
 
@@ -93,9 +98,14 @@ ${redirects.length} Quellen, jede mit einem einzigen 301 auf eine Route des Buil
 - \`wordpress\`: alte WordPress-URLs aus \`docs/legacy-url-inventory.json\` und \`docs/legacy-url-additions.json\` (Tippfehler, Duplikate, alte \`/projekte/<titel>/\`-Pfade),
 - \`bisherige-url\`: jede bisherige URL der neuen Seite (\`/blog/<datum>-…\`, \`/referenzen/<kurz>/\`, \`/drohnenshow-*\`, \`/en/…\` und \`/nl/…\` mit deutschen Slugs),
 - \`abschnitt\`: \`/projekte/\`, \`/leistungen/\`, \`/warum-wir/\`, \`/show-konfigurator/\`, \`/drohnenshow/\` je Sprache,
-- \`zusammengelegt\`: der doppelte EN-Artikel zum Feuerwerksverbot.
+- \`zusammengelegt\`: der doppelte EN-Artikel zum Feuerwerksverbot,
+- \`datei\`: alte WordPress-Uploads (\`/wp-content/uploads/…\`), deren Datei byte-gleich auf der neuen Seite liegt (\`docs/wordpress-media-migration.json\`, sha256) → diese Datei. Dateiquellen greifen nur exakt (ohne Schrägstrich). Die zwei Preislisten-PDFs der Wix-Vorgängerseite (\`/_files/ugd/…pdf\`) führen unter \`wordpress\` zur Preisseite.
 
-Ohne Ziel bleiben (404): AGB-Varianten, Tag-/Kategorie-/Autorenarchive, Test- und Spamseiten, \`/en/drone-license-when-do-you-need-one/\` (keine EN-Fassung), Dateien und \`?p=\`-IDs.
+**WordPress-ID-Links** (\`docs/legacy-wp-ids.json\`, ${ids.length} IDs): \`/?p=<ID>\` und \`/?page_id=<ID>\` mit inhaltlich gleichem Ziel (WP-GUID und Titel aus der WordPress-Datenbank, Ziel gleich dem 301 des alten WordPress-Pfads). Eigene Regel je ID in der Release-\`.htaccess\` vor der Sprachwahl auf \`/\`: \`RewriteCond %{QUERY_STRING} ^p=1378(?:&(.*))?$\` → Ziel ohne den ID-Parameter, weitere Parameter bleiben (\`/?p=1378&utm_source=x\` → \`…/?utm_source=x\`). Unbekannte IDs und alle anderen Aufrufe von \`/\` (\`/?gclid=…\`, \`/?utm_source=…\`) bleiben unberührt. Die Cloudflare-\`_redirects\` kennt keine Query-Regeln; dort fehlen die ID-Links.
+
+${idTable}
+
+Ohne Ziel bleiben (404): Tag-/Kategorie-/Autorenarchive, Test- und Spamseiten, \`/en/drone-license-when-do-you-need-one/\` (keine EN-Fassung), alte Uploads ohne byte-gleiche neue Datei (Logos, Favicons, WhatsApp-QR, verkleinerte Varianten), alte WordPress-Skripte und -Stylesheets, unbekannte WordPress-IDs sowie die Testseiten \`?page_id=7612\` und \`?page_id=7640\`.
 
 Der Hetzner-Front-Controller (\`deploy/hetzner/kit/front.htaccess\`) und der Preview-Router hängen den Schrägstrich nur noch an Ordner mit \`index.html\`. Sonst bekäme \`/drohnenshow\` (Ordner ohne Seite) erst einen Schrägstrich und dann die Weiterleitung: zwei Sprünge. **Auf dem Host einmal \`setup-host.sh\` ausführen**, damit die neue \`front.htaccess\` aktiv wird.
 `;

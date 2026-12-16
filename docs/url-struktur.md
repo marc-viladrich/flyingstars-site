@@ -10,7 +10,8 @@ Weiterleitungen: `node scripts/generate-public-delivery.mjs` → `public/.htacce
 - **Intern** bleibt der bisherige deutsche Pfad die Kennung (`/drohnenshow-indoor/`, `/blog/2025-02-28-drohne-kosten/`, `/referenzen/westfalen-100/`). Inhalte, Navigation und Komponenten schreiben ihn; `localizedHref` gibt die öffentliche URL der Sprache aus. Content-IDs, `showcase.route` und Medienpfade (`/media/projekte/<route>/`) sind unverändert.
 - **WordPress-Duplikat-Suffixe** (`-2`, `-nl`, Emoji) übernehmen wir nicht in neue Slugs; die alten URLs leiten weiter.
 - **404**: `/404.html`, `/en/404/`, `/nl/404/` bleiben (Statuscode statt Wort, noindex, nur als Fehlerseite ausgeliefert).
-- **AGB**: Die neue Seite hat keine AGB-Seite. Footer und FAQ verlinken `https://flyingstars.art/agb/`; nach dem Umzug ist das ein 404 (offener Punkt).
+- **AGB**: unter den alten WordPress-Pfaden `/agb/`, `/en/general-terms-and-conditions-gtc/`, `/nl/algemene-voorwaarden/` (Text der WordPress-Seiten). Footer und FAQ verlinken intern `/agb/`; `/AGB/`, `/en/agb/`, `/nl/agb/` leiten weiter.
+- **Sitemap**: Seiten mit `noindex` (Danke-Seiten, derzeit auch Impressum und Datenschutz) stehen nicht in der Sitemap (`src/i18n/sitemap.mjs` liest `noindex` aus `src/content/pages/`).
 
 ## Seiten
 
@@ -31,6 +32,7 @@ Weiterleitungen: `node scripts/generate-public-delivery.mjs` → `public/.htacce
 | `/nachhaltigkeit/` | `/en/sustainability/` | `/nl/duurzaamheid/` | – |  |
 | `/impressum/` | `/en/legal-notice/` | `/nl/juridische-kennisgeving/` | `/en/impressum/` | Alte Slugs /en/legal-notice/ und /nl/juridische-kennisgeving/ (NL-Seitentitel heute „Colofon“; alter Slug hat Vorrang). |
 | `/datenschutz/` | `/en/privacy-policy/` | `/nl/privacy/` | `/en/datenschutz/`, `/en/data-protection-policy/` | EN alter Slug /en/privacy-policy/ (250 Aufrufe; /en/data-protection-policy/ 2). NL ohne alte Seite: Seitentitel „Privacy“. |
+| `/agb/` | `/en/general-terms-and-conditions-gtc/` | `/nl/algemene-voorwaarden/` | `/AGB/` | Alte WordPress-Pfade in allen Sprachen (Footer, FAQ, Google Ads). Text der WordPress-Seiten wörtlich übernommen (Stand 11. Juni 2025); die alte NL-Seite hatte nur einen niederländischen Titel, der Text war englisch. |
 
 ## Blog
 
@@ -87,13 +89,119 @@ Weiterleitungen: `node scripts/generate-public-delivery.mjs` → `public/.htacce
 
 ## Weiterleitungen
 
-304 Quellen, jede mit einem einzigen 301 auf eine Route des Builds (wordpress: 170, bisherige-url: 117, abschnitt: 16, zusammengelegt: 1). Jede Regel greift mit und ohne Schrägstrich am Ende und behält die Query (gclid, utm_*). Herkunft:
+381 Quellen, jede mit einem einzigen 301 auf eine Route des Builds (wordpress: 173, bisherige-url: 119, abschnitt: 16, zusammengelegt: 1, datei: 72). Jede Regel greift mit und ohne Schrägstrich am Ende und behält die Query (gclid, utm_*). Herkunft:
 
 - `wordpress`: alte WordPress-URLs aus `docs/legacy-url-inventory.json` und `docs/legacy-url-additions.json` (Tippfehler, Duplikate, alte `/projekte/<titel>/`-Pfade),
 - `bisherige-url`: jede bisherige URL der neuen Seite (`/blog/<datum>-…`, `/referenzen/<kurz>/`, `/drohnenshow-*`, `/en/…` und `/nl/…` mit deutschen Slugs),
 - `abschnitt`: `/projekte/`, `/leistungen/`, `/warum-wir/`, `/show-konfigurator/`, `/drohnenshow/` je Sprache,
-- `zusammengelegt`: der doppelte EN-Artikel zum Feuerwerksverbot.
+- `zusammengelegt`: der doppelte EN-Artikel zum Feuerwerksverbot,
+- `datei`: alte WordPress-Uploads (`/wp-content/uploads/…`), deren Datei byte-gleich auf der neuen Seite liegt (`docs/wordpress-media-migration.json`, sha256) → diese Datei. Dateiquellen greifen nur exakt (ohne Schrägstrich). Die zwei Preislisten-PDFs der Wix-Vorgängerseite (`/_files/ugd/…pdf`) führen unter `wordpress` zur Preisseite.
 
-Ohne Ziel bleiben (404): AGB-Varianten, Tag-/Kategorie-/Autorenarchive, Test- und Spamseiten, `/en/drone-license-when-do-you-need-one/` (keine EN-Fassung), Dateien und `?p=`-IDs.
+**WordPress-ID-Links** (`docs/legacy-wp-ids.json`, 100 IDs): `/?p=<ID>` und `/?page_id=<ID>` mit inhaltlich gleichem Ziel (WP-GUID und Titel aus der WordPress-Datenbank, Ziel gleich dem 301 des alten WordPress-Pfads). Eigene Regel je ID in der Release-`.htaccess` vor der Sprachwahl auf `/`: `RewriteCond %{QUERY_STRING} ^p=1378(?:&(.*))?$` → Ziel ohne den ID-Parameter, weitere Parameter bleiben (`/?p=1378&utm_source=x` → `…/?utm_source=x`). Unbekannte IDs und alle anderen Aufrufe von `/` (`/?gclid=…`, `/?utm_source=…`) bleiben unberührt. Die Cloudflare-`_redirects` kennt keine Query-Regeln; dort fehlen die ID-Links.
+
+| Alter Link | Neues Ziel | WordPress-Titel |
+| --- | --- | --- |
+| `/?p=1378` | `/referenzen/nfl-announcement-muenchen/` | NFL-Announcement des Hometeams in München |
+| `/?p=1498` | `/referenzen/loreal-prada-paradoxe/` | Influencer Event von L’Oréal für das Parfüm Prada Paradoxe mitten in Düsseldorf |
+| `/?p=1531` | `/referenzen/deutsche-umwelthilfe-kampagne/` | Deutsche Umwelthilfe für die Kampagne #Böllerciao in Berlin |
+| `/?p=1541` | `/referenzen/movie-parks-germany-christmas/` | Abschluss Highlight des Movie Parks Germany zum Hollywood Christmas |
+| `/?p=1551` | `/referenzen/elektrofestival-sonnemondsterne/` | Erste Drohnen-Show auf dem Elektrofestival Sonnemondsterne |
+| `/?p=1557` | `/referenzen/puma-bundesliga/` | 100 Drohnen für PUMA zum Anstoß eines Bundesliga Derbys |
+| `/?p=1584` | `/referenzen/100-jahriges-westfalen-ag/` | 100-jähriges Westfalen AG |
+| `/?p=3011` | `/en/our-work/nfl-announcement-munich/` | NFL announcement of the home team in Munich |
+| `/?p=3016` | `/en/our-work/100th-anniversary-of-westfalen-ag/` | 100th anniversary of Westfalen AG |
+| `/?p=3021` | `/en/our-work/sonnemondsterne-electro-festival/` | First drone show at the Sonnemondsterne electro festival |
+| `/?p=3032` | `/en/our-work/movie-park-germany-christmas/` | Final highlight of Movie Park Germany at Hollywood Christmas |
+| `/?p=3038` | `/en/our-work/puma-bundesliga/` | 100 drones for PUMA at the start of a Bundesliga derby |
+| `/?p=3045` | `/en/our-work/german-environmental-campaign/` | German Environmental Aid for the #Böllerciao Campaign in Berlin |
+| `/?p=3383` | `/referenzen/exploring-reinvented-der-neue-ford-explorer/` | Exploring Reinvented: der neue Ford Explorer |
+| `/?p=3400` | `/referenzen/50-jahre-golf-an-der-scalaria-am-wolfgangsee/` | 50 Jahre Golf an der Scalaria am Wolfgangsee |
+| `/?p=3411` | `/referenzen/besondere-hochzeitsueberraschung-fuer-brautpaar-und-gaestinnen/` | Eine ganz besondere Hochzeitsüberraschung für Brautpaar und Gäst*innen! |
+| `/?p=3418` | `/referenzen/aussergewoehnlicher-einsatz-bei-der-airpower24/` | Außergewöhnlicher Einsatz bei der AIRPOWER24 |
+| `/?p=3430` | `/referenzen/powerpoint-im-jahr-2024-drohnenshow-zur-ansprache-des-ceos-von-siemens-mobility/` | PowerPoint im Jahr 2024: Drohnenshow zur Ansprache des CEOs von Siemens Mobility |
+| `/?p=3442` | `/en/our-work/loreal-perfume-prada-paradoxe/` | Influencer event by L'Oréal for the perfume Prada Paradoxe in the middle of Düsseldorf |
+| `/?p=3447` | `/en/our-work/exploring-reinvented-the-new-ford-explorer/` | Exploring Reinvented: the new Ford Explorer |
+| `/?p=3460` | `/en/our-work/special-wedding-surprise-for-the-bride-groom-and-all-their-guests/` | A very special wedding surprise for the bride & groom and all their guests! |
+| `/?p=3466` | `/en/our-work/50-years-of-golf-at-the-scalaria-on-lake-wolfgang-austria/` | 50 years of golf at the Scalaria on Lake Wolfgang, Austria |
+| `/?p=3474` | `/en/our-work/powerpoint-in-the-year-2024-drone-show-for-the-speech-by-the-ceo-of-siemens-mobility/` | PowerPoint in the year 2024: Drone show for the speech by the CEO of Siemens Mobility |
+| `/?p=3487` | `/en/our-work/exceptional-deployment-at-airpower24/` | Exceptional deployment at AIRPOWER24 |
+| `/?p=3599` | `/blog/wie-funktioniert-drohnenshow/` | Wie funktioniert eine Drohnenshow? |
+| `/?p=3637` | `/en/blog/how-do-they-do-the-drone-light-show/` | How does a drone show work? |
+| `/?p=4124` | `/blog/drohne-kosten/` | Was kostet eine Drohne? |
+| `/?p=4126` | `/en/blog/drone-cost/` | How much do drones cost? |
+| `/?p=4320` | `/blog/drohnen-fliegen-nachts-dunkel/` | Drohnen im Dunkeln fliegen – Was du wissen musst |
+| `/?p=4328` | `/blog/drohnen-feuerwerk-als-alternative/` | Drohnen als Alternative zum Feuerwerk: Ein umweltschonendes Lichtspektakel |
+| `/?p=4337` | `/blog/drohnen-aufbau-funktionsweise/` | Drohnen Aufbau: Wie funktioniert eine Drohne? |
+| `/?p=4342` | `/en/blog/flying-drones-in-the-dark/` | Flying Drones in the Dark – What You Need to Know |
+| `/?p=4347` | `/en/blog/drones-as-an-alternative-to-fireworks/` | Drones As An Alternative To Fireworks: An Eco-Friendly Light Spectacle |
+| `/?p=4352` | `/en/blog/how-does-a-drone-work/` | Drone Anatomy: How Does a Drone Work? |
+| `/?p=4865` | `/blog/drohne-fliegen-in-deutschland/` | Wo darf man Drohnen fliegen? |
+| `/?p=4957` | `/blog/wie-programmiert-man-eine-drohnenshow/` | Wie programmiert man eine Drohnenshow? |
+| `/?p=4971` | `/en/blog/how-do-you-program-a-drone-show/` | How do you program a drone show? |
+| `/?p=4980` | `/blog/drohnenfuehrerschein-ab-wann-ist-er-pflicht/` | Drohnenführerschein – Ab wann ist er Pflicht? |
+| `/?p=5084` | `/en/our-work/spotify-luciano-x-apache-207/` | Spotify – Luciano x Apache 207 |
+| `/?p=5140` | `/referenzen/spotify-luciano-x-apache-207/` | Spotify – Luciano x Apache 207 |
+| `/?p=5145` | `/referenzen/fruehlingsfest-special/` | Frühlingsfest Special |
+| `/?p=5153` | `/en/our-work/spring-festival-special/` | Spring Festival Special |
+| `/?p=5159` | `/en/our-work/marriage-proposal-she-said-yes/` | Marriage proposal: She said “YES” 🤍 |
+| `/?p=5164` | `/referenzen/heiratsantrag-sie-hat-ja-gesagt/` | Heiratsantrag: Sie hat “JA” gesagt 🤍 |
+| `/?p=5195` | `/blog/niederlande-feuerwerk-verbot/` | Niederlande Feuerwerk Verbot: Auswirkungen auf Silvester 2026 |
+| `/?p=5207` | `/en/blog/netherlands-fireworks-ban/` | Netherlands Fireworks Ban: Impact on New Year’s Celebrations 2026 |
+| `/?p=5500` | `/en/blog/netherlands-fireworks-ban/` | Netherlands Fireworks Ban: Impact on New Year’s Celebrations 2026 |
+| `/?p=5754` | `/en/blog/how-much-does-drone-insurance-cost/` | How much does drone insurance cost |
+| `/?p=6103` | `/blog/alternative-zu-feuerwerk/` | Alternative zum Silvester-Feuerwerk: 6 nachhaltige Optionen |
+| `/?p=6177` | `/blog/was-kostet-drohnen-versicherung/` | Was kostet die Drohnen-Versicherung: Ein Überblick |
+| `/?p=6405` | `/blog/drohnenshow-china-weltrekorde-technik/` | Drohnenshow China: Weltrekorde, Technik & magische Lichtshows |
+| `/?p=6440` | `/en/blog/drone-show-china/` | Drone Show China: World Records & Magical Light Shows |
+| `/?p=6444` | `/referenzen/extraschicht-duisburg/` | Extraschicht Duisburg |
+| `/?p=6460` | `/en/our-work/extra-shift-duisburg/` | Extra Shift Duisburg |
+| `/?p=6466` | `/referenzen/musikalischer-teaser-bokkenrijders/` | Musical Teaser: Bokkenrijders |
+| `/?p=6477` | `/en/our-work/musical-teaser-bokkenrijders/` | Musical Teaser: Bokkenrijders |
+| `/?p=6486` | `/referenzen/75-jahre-eisenhuttenstadt-jubilaumsshows-beim-stadtfest/` | 75 Jahre Eisenhüttenstadt – Jubiläumsshows beim Stadtfest |
+| `/?p=6493` | `/en/our-work/75-years-of-eisenhuettenstadt-anniversary-shows-at-the-city-festival/` | 75 years of Eisenhüttenstadt – anniversary shows at the city festival |
+| `/?p=6607` | `/blog/drohnen-kennzeichen/` | Drohnenkennzeichen: Regeln, Kennzeichnungspflicht & eID |
+| `/?p=6893` | `/blog/drohne-spanien/` | Drohne in Spanien – Drohnenregeln verstehen und sicher anwenden |
+| `/?p=6917` | `/blog/drohnenshow-berlin/` | Drohnenshow Berlin: Spektakuläre Lichtshows über der Hauptstadt |
+| `/?p=7244` | `/blog/drohnenshow-oberhausen/` | Drohnenshow Oberhausen: Spektakuläre Lichtmomente im Ruhrgebiet |
+| `/?p=7264` | `/blog/drohnenshow-leipzig/` | Drohnenshow in Leipzig: Spektakuläre Lichtshows über der Stadt |
+| `/?p=7397` | `/blog/drohnenshow-stuttgart/` | Drohnenshow Stuttgart: Moderne Lichtinszenierung beim Stuttgarter Lichterfest |
+| `/?page_id=952` | `/drohnenshow-preise/` | Preise |
+| `/?page_id=1177` | `/kontakt/` | Kontakt |
+| `/?page_id=1328` | `/referenzen/` | Projekte |
+| `/?page_id=2029` | `/impressum/` | Impressum |
+| `/?page_id=2034` | `/datenschutz/` | Datenschutz |
+| `/?page_id=2043` | `/agb/` | AGB |
+| `/?page_id=2819` | `/en/` | Home |
+| `/?page_id=2845` | `/en/prices/` | Prices |
+| `/?page_id=2952` | `/en/general-terms-and-conditions-gtc/` | General Terms and Conditions (GTC) |
+| `/?page_id=2960` | `/en/privacy-policy/` | Privacy Policy |
+| `/?page_id=2966` | `/en/legal-notice/` | Legal Notice |
+| `/?page_id=2979` | `/en/contact/` | Contact |
+| `/?page_id=3054` | `/en/our-work/` | Projects |
+| `/?page_id=3541` | `/en/blog/` | Blog |
+| `/?page_id=3585` | `/blog/` | Blog |
+| `/?page_id=3790` | `/drohnenshow/hochzeit/` | Landingpage Hochzeit |
+| `/?page_id=4619` | `/drohnenshow/indoor/` | Indoor-Drohnenshows |
+| `/?page_id=4730` | `/en/drone-show/indoor/` | Indoor Drone Shows |
+| `/?page_id=5096` | `/en/thank-you/` | Thank you |
+| `/?page_id=5104` | `/danke/` | Danke |
+| `/?page_id=5383` | `/drohnenshow/werbung-marketing/` | Drohnenshow Werbung |
+| `/?page_id=5517` | `/` | Warum wir? |
+| `/?page_id=5892` | `/en/` | Why us? |
+| `/?page_id=6323` | `/en/drone-show/advertising-marketing/` | Drone show advertising |
+| `/?page_id=7032` | `/kontakt/` | Drohnenshow buchen |
+| `/?page_id=7889` | `/nl/contact/` | Contact |
+| `/?page_id=7903` | `/nl/` | Home |
+| `/?page_id=7926` | `/nl/droneshow/reclame-marketing/` | Reclame via droneshows |
+| `/?page_id=7928` | `/nl/prijzen/` | Prijzen |
+| `/?page_id=7951` | `/nl/blog/` | Blog |
+| `/?page_id=7959` | `/nl/droneshow/indoor/` | Droneshows binnenshuis |
+| `/?page_id=7964` | `/nl/onze-shows/` | Projecten |
+| `/?page_id=7979` | `/nl/juridische-kennisgeving/` | Juridische kennisgeving |
+| `/?page_id=7981` | `/nl/algemene-voorwaarden/` | Algemene voorwaarden |
+| `/?page_id=7983` | `/nl/bedankt/` | Bedankt |
+| `/?page_id=8004` | `/nl/` | Waarom wij? |
+
+Ohne Ziel bleiben (404): Tag-/Kategorie-/Autorenarchive, Test- und Spamseiten, `/en/drone-license-when-do-you-need-one/` (keine EN-Fassung), alte Uploads ohne byte-gleiche neue Datei (Logos, Favicons, WhatsApp-QR, verkleinerte Varianten), alte WordPress-Skripte und -Stylesheets, unbekannte WordPress-IDs sowie die Testseiten `?page_id=7612` und `?page_id=7640`.
 
 Der Hetzner-Front-Controller (`deploy/hetzner/kit/front.htaccess`) und der Preview-Router hängen den Schrägstrich nur noch an Ordner mit `index.html`. Sonst bekäme `/drohnenshow` (Ordner ohne Seite) erst einen Schrägstrich und dann die Weiterleitung: zwei Sprünge. **Auf dem Host einmal `setup-host.sh` ausführen**, damit die neue `front.htaccess` aktiv wird.

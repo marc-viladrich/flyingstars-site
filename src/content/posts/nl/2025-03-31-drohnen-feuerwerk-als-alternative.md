@@ -14,37 +14,37 @@ cover:
   width: 1200
   height: 915
 draft: false
-translationSourceHash: 26722dd39df872e10ff9ee7773ad7817d284f4788c074369d8b0d98a76348a7e
+translationSourceHash: ce6e2a8d3e8239868fd45780a7e6f96f9c290b25a6c3a0e49144b6151e05c50f
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 26722dd39df872e10ff9ee7773ad7817d284f4788c074369d8b0d98a76348a7e
+  sourceFingerprint: ce6e2a8d3e8239868fd45780a7e6f96f9c290b25a6c3a0e49144b6151e05c50f
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
   fields:
     - address: /body
-      sourceFingerprint: 00c080fae98eb60bf026139b8876a31663eac57f22bdd28cafd687927ee96385
-      targetFingerprint: 4b4464e884f7c5b993158021779db0a001fe68de9a95b259d3bc8d466e32a9ff
+      sourceFingerprint: 9513db5e6a0d93a365a12a5bd91347a2560a6949d5bfa22e5041f849cf60242c
+      targetFingerprint: 1213dcb3917c3b574d7fa553d6b709504559a85175339d343f9388650a45d02b
       status: adopted-existing
     - address: /cover/alt
-      sourceFingerprint: eace5f860ce147bef414ba50bbe2bcb2cfdaa9280ff088571f455e022e4005a4
+      sourceFingerprint: e42de74f365d9f57c80a99b96ec217c39bd633fedf4a45ceaf8144a962b42949
       targetFingerprint: 20b159d709a956a5e9f5f2e68cecf7258fa8119fe183a1dc1079079f25f6ea51
       status: adopted-existing
     - address: /description
-      sourceFingerprint: 637548a8db21cf82a4395234d4f80384a0c781893b3618ec9d8ff87336882a32
+      sourceFingerprint: 5074e06ddf089b921209d786216763db6d8a1d2a5f559f33919971524f0e9dc9
       targetFingerprint: 1e1479e05929606ce3c3e9c479136233b7a9f2c01bade580033e4b54aad118d6
       status: adopted-existing
     - address: /title
-      sourceFingerprint: 4f0547a70d5470655f2da618a9d472a197041eebc3bc1fa4c36a69ffcabbf02d
+      sourceFingerprint: 128f469286ce1fd115f2824f365b27a1b01a3fa6e8e378d965ec9819290ddcd2
       targetFingerprint: 7c2850440361eab4a885906aa60c991ffbdf2d41a8f0fad0c06987aee7c46d43
       status: adopted-existing
 ---
 Vuurwerk hoort al eeuwen bij feesten, van oud en nieuw en bruiloften tot grote evenementen. Maar de gekleurde explosies brengen ook lawaai, fijnstof en chemische resten mee die milieu en gezondheid belasten. Vooral dieren hebben veel stress van de harde knallen. Dronevuurwerk biedt een stiller alternatief zonder vuurwerkafval, met visuele effecten aan de hemel.
 
-Deze lichtshows met drones maken beelden aan de [nachthemel](/nl/blog/2025-03-31-drohnen-fliegen-nachts-dunkel/), zonder de uitstoot en knallen van pyrotechniek. De planning en uitvoering kunnen ook een kostenefficiënte en veilige optie voor organisatoren zijn.
+Deze lichtshows met drones maken beelden aan de [nachthemel](https://flyingstars.art/blog/drohnen-fliegen-nachts-dunkel/), zonder de uitstoot en knallen van pyrotechniek. De planning en uitvoering kunnen ook een kostenefficiënte en veilige optie voor organisatoren zijn.
 
 ![Een droneshow bij nacht als alternatief voor vuurwerk](/media/wordpress/5d61cf182cf245d752210ea383165b5472af32ef790ba864cd1350b97635f6b1.jpg)
 

@@ -36,6 +36,8 @@ export const PAGE_PATHS = {
   '/nachhaltigkeit/': { de: '/nachhaltigkeit/', en: '/en/sustainability/', nl: '/nl/duurzaamheid/' },
   '/impressum/': { de: '/impressum/', en: '/en/legal-notice/', nl: '/nl/juridische-kennisgeving/' },
   '/datenschutz/': { de: '/datenschutz/', en: '/en/privacy-policy/', nl: '/nl/privacy/' },
+  // Alte WordPress-Pfade der AGB (Footer- und Ads-Ziel, 333 + 136 Aufrufe); Text der WordPress-Seite übernommen.
+  '/agb/': { de: '/agb/', en: '/en/general-terms-and-conditions-gtc/', nl: '/nl/algemene-voorwaarden/' },
 };
 
 /** Blogartikel: Content-ID ohne Sprachordner → Slug je Sprache (unter /blog/). Auch für Sprachen ohne Fassung
