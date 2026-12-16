@@ -96,7 +96,7 @@
         "title": "Series production starts on 4 June 2024",
         "text": "Series production of the new electric Ford Explorer was starting in Cologne. The campaign's slogan was Exploring Reinvented. We filmed the evening before.",
         "image": {
-          "src": "/media/wordpress/5ae3dcdaf67512c56011c33d20fb972212830c6a104ea1a7f672bb95daff1f86.jpg",
+          "src": "/assets/44957bd7de348a7a54c920c3e9a5fde4da35186e78ddd92ea2cf7ce02f704b77.webp",
           "alt": "The Explorer rolls out of the factory",
           "caption": "The Explorer rolls out of the factory"
         },
@@ -107,7 +107,7 @@
         "title": "Take-off as the car rolls out",
         "text": "The drones took off at the exact moment the Explorer rolled out of the factory. A starry sky followed, then the Explorer as a drone picture, the lettering exploring reinvented and the Ford logo.",
         "image": {
-          "src": "/media/wordpress/0f6b3cd560436df36b696f0842009be47a017d51690fb9a966484a335aab1343.jpg",
+          "src": "/assets/b0029c10d03720588a1ca741ee244ac4ba77be27817a70c327937281263b8f1e.webp",
           "alt": "Car and drone field",
           "caption": "Car and drone field"
         },
@@ -118,7 +118,7 @@
         "title": "Two complete flights",
         "text": "We flew the show twice for the best camera angles. Cinequads filmed it, coordinating the camera drones' flight paths with us, right through the formation.",
         "image": {
-          "src": "/media/wordpress/5f70b8893d5cbb52b84b92819c476fb039e60296ba708ee11e4b8971fe9543a1.jpg",
+          "src": "/assets/cd31cc2cd0701139548d83582f2d35eabbe7abad47dd04a2c1b58aa4fbf296ec.webp",
           "alt": "Flight above the rising drones",
           "caption": "Flight above the rising drones"
         },
@@ -129,7 +129,7 @@
         "title": "Praise from the factory",
         "text": "The film was shared on social media and YouTube. Factory management and employees praised it.",
         "image": {
-          "src": "/media/wordpress/8aead0501d7a18cb5ecef64a5dbf39b307c0c92bfee98d632b252845de7f22fb.jpg",
+          "src": "/assets/c3913f14c19bfb643bde866232f233c32163e776b45de5b6295cf5c5fdee992b.webp",
           "alt": "The Ford logo",
           "caption": "The Ford logo"
         },
@@ -138,37 +138,37 @@
     ],
     "gallery": [
       {
-        "src": "/media/wordpress/5ae3dcdaf67512c56011c33d20fb972212830c6a104ea1a7f672bb95daff1f86.jpg",
+        "src": "/assets/44957bd7de348a7a54c920c3e9a5fde4da35186e78ddd92ea2cf7ce02f704b77.webp",
         "alt": "The Explorer rolls out of the factory, Ford Explorer",
         "caption": "The Explorer rolls out of the factory",
         "_key": "k_9d58c26410a9987466d6"
       },
       {
-        "src": "/media/wordpress/0f6b3cd560436df36b696f0842009be47a017d51690fb9a966484a335aab1343.jpg",
+        "src": "/assets/b0029c10d03720588a1ca741ee244ac4ba77be27817a70c327937281263b8f1e.webp",
         "alt": "Car and drone field, Ford Explorer",
         "caption": "Car and drone field",
         "_key": "k_d0728594b7646ab77f7d"
       },
       {
-        "src": "/media/wordpress/5f70b8893d5cbb52b84b92819c476fb039e60296ba708ee11e4b8971fe9543a1.jpg",
+        "src": "/assets/cd31cc2cd0701139548d83582f2d35eabbe7abad47dd04a2c1b58aa4fbf296ec.webp",
         "alt": "Flight above the rising drones, Ford Explorer",
         "caption": "Flight above the rising drones",
         "_key": "k_0e61aabef8b1e992e619"
       },
       {
-        "src": "/media/wordpress/a58165192994c2eb6a3ced8f12ffb9dc9bad9ef9b3fd7495eca2a8eecafa66c0.jpg",
+        "src": "/assets/666e9e3dc193acf3845c9cca8ef717576b8ab56651fdfc3c08cc10618193bef4.webp",
         "alt": "The Explorer made of drones, Ford Explorer",
         "caption": "The Explorer made of drones",
         "_key": "k_4d8ccadc824b29710b93"
       },
       {
-        "src": "/media/wordpress/4ac9fa7856f8b05d7bb30b60aca5a56594cb298b38ffd9222cdff0c16ea91575.jpg",
+        "src": "/assets/876c6e22754790a8b108edde092948fd392c8f183f0ffb8e799cc68d61169869.webp",
         "alt": "exploring reinvented – Ford Explorer",
         "caption": "exploring reinvented",
         "_key": "k_cf8997caab0bc50b6562"
       },
       {
-        "src": "/media/wordpress/8aead0501d7a18cb5ecef64a5dbf39b307c0c92bfee98d632b252845de7f22fb.jpg",
+        "src": "/assets/c3913f14c19bfb643bde866232f233c32163e776b45de5b6295cf5c5fdee992b.webp",
         "alt": "The Ford logo, Ford Explorer",
         "caption": "The Ford logo",
         "_key": "k_4ca33aeee37e229c9e03"
@@ -224,10 +224,10 @@
   },
   "summary": "{{project.exploring-reinvented-der-neue-ford-explorer.drones}} drones for the new Ford Explorer. Automotive · Launch.",
   "cover": {
-    "src": "/media/wordpress/43f7b8eb562fb87d455f35c8c08f5e3147295c11aeb4d5222dafbd42b19fae83.jpg",
+    "src": "/assets/6456172c2ab6abc208af642f2e648926acfa862974c39136c7c015a407d189d2.webp",
     "alt": "Ford Explorer drone show by FlyingStars",
-    "width": 1600,
-    "height": 900
+    "width": 2400,
+    "height": 1350
   },
   "featured": true,
   "draft": false,
