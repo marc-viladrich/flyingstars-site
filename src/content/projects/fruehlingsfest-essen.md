@@ -22,9 +22,9 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
-    "width": 1440,
-    "height": 767,
+    "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
+    "width": 1920,
+    "height": 860,
     "alt": "Eine tierförmige Lichtformation beim Frühlingsfest"
   },
   "showcase": {
@@ -114,7 +114,7 @@
         "title": "Der Garten wird zur Bühne",
         "text": "Bei frühsommerlichen Temperaturen haben wir Familie und Freund*innen zu einem besonderen Abend unter freiem Himmel versammelt. Der Garten unseres Büros wurde zur Bühne, der Himmel zur Leinwand.\n\nAm Nachmittag wurde gegrillt, gelacht und sich ausgetauscht. Kinder tollten durch den Garten, Gespräche mischten sich mit dem Klang von Gläsern und Musik. Die warme Luft trug den Duft von gemähtem Gras und Holzkohle, während die Sonne langsam unterging.",
         "image": {
-          "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
+          "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
           "alt": "Eine tierförmige Lichtformation beim Frühlingsfest",
           "caption": "Eine tierförmige Lichtformation beim Frühlingsfest"
         },
@@ -125,7 +125,7 @@
         "title": "In unseren Farben",
         "text": "Pünktlich zur Dämmerung begann der Himmel zu flimmern: {{project.fruehlingsfest-essen.drones}} Drohnen erhoben sich synchron in unseren Corporate-Design-Farben und formierten sich zu einer bewegten Lichtchoreografie. Farben, Formen und Geschichten entfalteten sich imposant in Sichtachse der Gäst*innen. Eine Show, die großes Staunen, Gänsehaut und leuchtende Augen auslöste. Für diese private Frühlingsshow durften unsere Projektdesigner*innen ihrer Kreativität freien Lauf lassen – ohne Grenzen, ohne Vorgaben, mit viel Gefühl für den Moment! Dieses Event war nicht nur ein kleines Geschenk für die Anwesenden, sondern auch ein Ausdruck davon, was möglich wird, wenn Technik, Kunst und Emotion aufeinandertreffen. Ein Abend, der in Erinnerung bleibt. Als besondere Gäste hatten wir Drohnenkollegen von CINEQUADS, die die Show für uns filmten.",
         "image": {
-          "src": "/assets/554371c68b1d574c64c38c15fa86238e856d5dc27e3dfaed54d0ddbcdc3a819d.webp",
+          "src": "/assets/9fdfadad8e34babc0c3b33f60a49ab5506a9ab6a1f2d62555f107331d82ab78b.webp",
           "alt": "Leuchtende Kreise über dem Garten",
           "caption": "Leuchtende Kreise über dem Garten"
         },
@@ -135,27 +135,27 @@
     ],
     "gallery": [
       {
-        "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
+        "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
         "alt": "Eine tierförmige Lichtformation beim Frühlingsfest",
         "caption": "Eine tierförmige Lichtformation beim Frühlingsfest",
         "_key": "k_4975938471321cc348c3"
       },
       {
-        "src": "/assets/554371c68b1d574c64c38c15fa86238e856d5dc27e3dfaed54d0ddbcdc3a819d.webp",
+        "src": "/assets/9fdfadad8e34babc0c3b33f60a49ab5506a9ab6a1f2d62555f107331d82ab78b.webp",
         "alt": "Leuchtende Kreise über dem Garten",
         "caption": "Leuchtende Kreise über dem Garten",
         "_key": "k_db8e8a22aee71d53e9aa"
       },
       {
-        "src": "/assets/ff8c112c6e961c563d52cb99f13ebf85ade4f282b7732c675b9b153696556b69.webp",
-        "alt": "Rote dreieckige Formation aus Drohnen",
-        "caption": "Rote dreieckige Formation aus Drohnen",
+        "src": "/assets/df741a51dabcda349636e825fe7647536005c5e4c0aa7c6e1dddb3f2e560fe65.webp",
+        "alt": "Dreieckige Formation aus Drohnen",
+        "caption": "Dreieckige Formation aus Drohnen",
         "_key": "k_b4d73882585bc038ccc9"
       },
       {
-        "src": "/assets/eb7859d70a4f585e54bd23fbf72fd28ecc94346317adaffa214079c17eee0535.webp",
-        "alt": "FlyingStars-Logo aus Lichtpunkten",
-        "caption": "FlyingStars-Logo aus Lichtpunkten",
+        "src": "/assets/d3a6daf84ddfe3b4d2ee073d7988e59af83ed213d15749f583b647c8f74f4102.webp",
+        "alt": "Leuchtende Drohnen vor dem Start auf der Wiese",
+        "caption": "Leuchtende Drohnen vor dem Start auf der Wiese",
         "_key": "k_902ed8c87cbe4eeadb52"
       }
     ],
