@@ -3,11 +3,12 @@ import {inlineCodec} from './inline.mjs';
 import {imageControl,chooseImage,library,mediaUsage,mediaUsers,collectionOf} from './media-browser.mjs';
 import {reviewLocales,uniqueSection,keyedListChange} from './locale-review.mjs';
 import {routeTools} from '../extensions/flyingstars/web/routing.mjs';
-const kinds={'package/':['Show-Pakete (alt)','package','Show-Pakete (alt)'],'person/':['Person','user','Team'],'media/':['Bild','image','Mediathek'],'page/':['Seite','file-text','Seiten'],'post/':['Blogartikel','newspaper','Blog'],'project/':['Projekt','folder-open','Projekte'],'site/':['Website-Daten','settings','Website-Daten'],'faq/':['Frage','circle-help','FAQ']};
+import {motifPicker} from '../extensions/flyingstars/web/motif-picker.mjs';
+const kinds={'package/':['Show-Pakete (alt)','package','Show-Pakete (alt)'],'person/':['Person','user','Team'],'media/':['Bild','image','Mediathek'],'page/':['Seite','file-text','Seiten'],'post/':['Blogartikel','newspaper','Blog'],'project/':['Projekt','folder-open','Projekte'],'site/':['Website-Daten','settings','Website-Daten'],'motif/':['Drohnenmotiv','layout-grid','Drohnenmotive'],'playlist/':['Konfigurator-Anlass','list-ordered','Konfigurator-Anlässe'],'faq/':['Frage','circle-help','FAQ']};
 const name=record=>`${record.title} · ${/^\w+\/(en|nl)\//.exec(record.id)?.[1]?.toUpperCase()||'DE'}`;
 const group=id=>id.split('/')[0];
 export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
- attributePolicy,isRuntime:node=>!!node.querySelector?.('canvas,video,form,[data-rotate]')||!!node.matches?.('canvas,video,form,[data-rotate]'),routeTools:()=>routeTools,recordKinds:()=>kinds,navigatorOrder:()=>['page','post','project','faq','person','media','site','package'],
+ attributePolicy,isRuntime:node=>!!node.querySelector?.('canvas,video,form,[data-rotate]')||!!node.matches?.('canvas,video,form,[data-rotate]'),routeTools:()=>routeTools,recordKinds:()=>kinds,navigatorOrder:()=>['page','post','project','faq','person','media','motif','playlist','site','package'],
  languages:()=>({source:'de',locales:{}}),localeNames:()=>({de:'Deutsch',en:'English',nl:'Nederlands'}),
  pageChoices:records=>records.filter(r=>r.route).map(r=>({value:r.route,label:name(r),group:r.type==='post'?'Blog':r.type==='project'?'Projekte':'Seiten'})),
  pageGroups:()=>['Seiten','Projekte','Blog'],currentPage:(records,slug)=>records.find(r=>r.id==='page/'+slug)||records.find(r=>r.route===slug),navigatorName:name,
@@ -17,4 +18,4 @@ export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
  resolveReference:(records,value,reference)=>records.find(r=>r.address?.collection===reference?.collection&&r.address.id===value),referencePrefix:reference=>reference?.collection==='projects'?'project/':reference?.collection==='people'?'person/':null,referencedRecords:(records,reference)=>records.filter(r=>r.address?.collection===reference?.collection),mediaAssetSearch:asset=>[asset.data.title,asset.data.defaultAlt,asset.data.src],mediaSearchText:r=>r.data?.defaultAlt,
  beforeSave:reviewLocales,uniqueSection,siteChange:keyedListChange,optionalFieldAllowed:()=>true,canDelete:()=>false,isPage:item=>item.type==='page',
  omitRecordField:(_item,_data,path)=>['translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath'].includes(path[0])||path.at(-1)==='_key',inlineCodec:()=>'flyingstars/design-plain',
-},widgets:{'flyingstars/image':{render:imageControl}},codecs:{'flyingstars/design-plain':inlineCodec}}];
+},widgets:{'flyingstars/image':{render:imageControl},'flyingstars/motif-picker':motifPicker},codecs:{'flyingstars/design-plain':inlineCodec}}];

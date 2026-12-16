@@ -23,6 +23,9 @@ const SINGLETONS = [
   ['site/contact', 'contact', 'src/content/contact.json', 'contactSchema'],
   ['site/navigation', 'siteNavigation', 'src/content/navigation.json', 'navigationSchema'],
   ['package/configuration', 'showPackages', 'src/content/show-packages.json', 'showPackagesSchema'],
+  // Fünfter Wert: eigener Datensatztyp (Gruppe „Drohnenmotive“ bzw. „Konfigurator-Anlässe“ im Editor); die ID bleibt site/….
+  ['site/motifs', 'motifsRegistry', 'src/content/motifs-registry.json', 'motifsRegistrySchema', 'motif'],
+  ['site/configurator-playlists', 'configuratorPlaylists', 'src/content/configurator-playlists.json', 'configuratorPlaylistsSchema', 'playlist'],
 ];
 
 /** Record id prefix per content collection directory (src/schemas/content-schema.mjs). */
@@ -63,12 +66,13 @@ export async function createContentSources(root) {
     ...await load('src/schemas/show-duration.mjs'), ...await load('src/schemas/preview-policy.mjs'), ...await load('src/schemas/show-extras.mjs'),
     ...await load('src/schemas/price-model.mjs'), ...await load('src/schemas/business-facts.mjs'), ...await load('src/schemas/project-facts.mjs'),
     ...await load('src/schemas/shared-blocks.mjs'), ...await load('src/schemas/occasions.mjs'),
+    ...await load('src/schemas/motifs-registry.mjs'), ...await load('src/schemas/configurator-playlists.mjs'),
   };
   const ui = JSON.parse(readFileSync(path.join(root, 'src/i18n/ui.json'), 'utf8'));
   const uiSchema = z.object(Object.fromEntries(Object.keys(ui).map((key) => [key, z.object({de: fieldPolicy(z.string().min(1), 'translatable'), en: fieldPolicy(z.string().min(1), 'translatable'), nl: fieldPolicy(z.string().min(1), 'translatable')}).strict()]))).strict().meta({'x-afe': {derivedNote: 'Ändert diesen gemeinsamen Übersetzungswert an allen Stellen, die denselben Wörterbuchschlüssel verwenden.'}});
-  const singletons = new Map(SINGLETONS.map(([id, collection, file, schemaName]) => {
+  const singletons = new Map(SINGLETONS.map(([id, collection, file, schemaName, prefix = id.split('/')[0]]) => {
     if (!schemas[schemaName]) throw Error(`Schema fehlt: ${schemaName}`);
-    return [id, {id, prefix: id.split('/')[0], address: {collection, id: 'configuration'}, file, locator: {kind: 'document'}, format: 'json', schema: schemas[schemaName]}];
+    return [id, {id, prefix, address: {collection, id: 'configuration'}, file, locator: {kind: 'document'}, format: 'json', schema: schemas[schemaName]}];
   }));
   singletons.set('site/ui', {id: 'site/ui', prefix: 'site', address: {collection: 'siteUi', id: 'ui'}, file: 'src/i18n/ui.json', locator: {kind: 'document'}, format: 'json', schema: uiSchema});
   const byFile = new Map([...singletons.values()].map((source) => [source.file, source.id]));
