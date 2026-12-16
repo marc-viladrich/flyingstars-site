@@ -8,7 +8,7 @@ import { t as message } from '../i18n/ui.mjs';
 // Konfigurators. REELS legt Reihenfolge, Showgröße und Ausschnitte fest.
 // Eurostufen und Zähler folgen der jeweiligen Showgröße. Bei reduzierter
 // Bewegung zeigt das Feld nur die für den Ablauf gewählte Ruhepose.
-import { getConfiguratorContent } from "../content/show-configurator.js";
+import { getConfiguratorContent, SHOW_LOGOS } from "../content/show-configurator.js";
 import { counter } from "./count-to.js";
 import { SHOW_PACKAGES, DRONES_MAX, ART_TIER, TWO_D_LIMIT, artMin, packageForDrones } from "../content/show-packages.ts";
 import { createField } from "./show-field.js";
@@ -66,7 +66,7 @@ export const REELS = {
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
     { occasion: "launch", kind: "showcaseLogo", logoId: "puma", drones: [96], via: "umbau" },
     { occasion: "launch", kind: "showcaseLogo", logoId: "fckoeln", drones: [300] },
-    { occasion: "launch", kind: "showcaseLogo", logoId: "eon", drones: [115] },
+    { occasion: "launch", kind: "showcaseLogo", logoId: "eon", drones: [SHOW_LOGOS.eon[1]] },
     { occasion: "hochzeit", motif: "herz", drones: [100], arts: ["2d"] },
     { occasion: "jubilaeum", motif: "jubeltorte", value: "50", drones: [100, 200], beats: { HORIZON: [0, 1, -1] } },
     ...CARS,
@@ -82,7 +82,7 @@ export const REELS = {
   marke: { still: 3, label: message('configuratorteaser.aLogoBecomingSharperWithMoreDronesALightBulb'), items: [
     { occasion: "launch", kind: "logo", drones: [100, 200, 300], note: LOGO_NOTE },
     { occasion: "launch", kind: "showcaseLogo", logoId: "sparkasse", drones: [102] },
-    { occasion: "launch", kind: "showcaseLogo", logoId: "eon", drones: [115] },
+    { occasion: "launch", kind: "showcaseLogo", logoId: "eon", drones: [SHOW_LOGOS.eon[1]] },
     { occasion: "launch", kind: "showcaseLogo", logoId: "nfl", drones: [294] },
     ...CARS,
     { occasion: "launch", motif: "idee", drones: [100, 200], beats: { HORIZON: [-1] } },
