@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Swarm } from './swarm.js';
 import { CHOPPER_COUNT, dogRig } from './chopper.js';
-import { createPeekMotion, createSequence, PEEK_EDGE, silhouette } from './chopper-peek.js';
+import { createPeekMotion, createSequence, PEEK_EDGE, peekRoom, silhouette } from './chopper-peek.js';
 
 const rig = dogRig(), frame = createPeekMotion(rig);
 const x = new Float32Array(CHOPPER_COUNT), y = new Float32Array(CHOPPER_COUNT);
@@ -10,49 +11,82 @@ const nose = rig.pts.findIndex(p => p.tag === 'nose');
 const paw = rig.pts.findIndex(p => p.tag === 'paw' && p.b.includes('fNlo'));
 const rear = rig.pts.findIndex(p => p.tag === 'paw' && p.b.includes('hNlo'));
 
-test('Team: erst warten, dann genau ein Schritt und Salto, Wende und eigener Absprung', () => {
+test('Schweben, Landung, ein Salto und genau ein Seitenwechsel am Scheitel des Hopsers', () => {
   const advance = createSequence();
-  let turned = false, jumped = false, upsideDown = false, stepped = false;
-  let previous, ground, idleNose;
-  for (let i = 0; i <= 800; i++) {
+  let previous, airborne = false, landed = false, upsideDown = false, jumped = false;
+  let min = Infinity, max = -Infinity, switches = 0, width, end;
+  const phases = new Set();
+  for (let i = 0; i <= 850; i++) {
     const t = i / 100;
     const pose = advance(t, t >= 4 ? 'play' : null);
-    if (pose.phase === 'done') {
-      assert.ok(t > 7.5 && t <= 8);
-      break;
-    }
+    phases.add(pose.phase);
+    if (pose.phase === 'done') { end = t; break; }
     frame(t, pose, x, y);
-    if (i === 100) { ground = y[rear]; idleNose = x[nose]; }
-    if (i >= 100 && i < 400) {
-      assert.equal(pose.phase, 'idle');
+    if (pose.phase === 'idle') {
       assert.ok(x[nose] < x[eye] && x[paw] < PEEK_EDGE && x[rear] > PEEK_EDGE);
-      assert.ok(Math.abs(x[nose] - idleNose) < 0.06);
+      min = Math.min(min, y[rear]);
+      max = Math.max(max, y[rear]);
+      width = x[rear] - x[paw];
     }
-    if (pose.phase === 'step' && x[nose] < idleNose - 0.25) stepped = true;
+    if (pose.phase === 'land' && y[rear] > max + 0.08 && x[rear] - x[paw] < width - 0.07) landed = true;
     if (pose.phase === 'flip' && y[eye] > y[paw]) upsideDown = true;
-    if (pose.phase === 'turn' && x[nose] - x[eye] > 0.1 && x[eye] < PEEK_EDGE) turned = true;
-    if (turned && x[rear] < PEEK_EDGE && y[rear] < ground - 0.1) jumped = true;
-    assert.ok(Math.min(...x) >= PEEK_EDGE - 1.16, 'bleibt näher am Rand als in Fassung 1');
-    if (previous) assert.ok(x.every((v, j) => Math.abs(v - previous[j]) < 0.08), 'keine Sprünge bei erneutem Auslösen');
+    if (pose.phase === 'turn') {
+      if (y[rear] < 0.42) airborne = true;
+      if (x[nose] > x[eye] && previous[nose] < previous[eye]) {
+        switches++;
+        assert.ok(airborne && y[rear] < 0.41 && x[nose] < PEEK_EDGE);
+        // Gespiegelt als Ganzes, ohne die Kontur zusammenzufalten.
+        assert.ok(x.every((v, j) => Math.abs(v + previous[j] - x[eye] - previous[eye]) < 0.02));
+        previous = null;
+      }
+    }
+    if (pose.phase === 'jump' && y[rear] < 0.36 && x[rear] < PEEK_EDGE) jumped = true;
+    assert.ok(Math.min(...x) >= PEEK_EDGE - 1.16);
+    if (previous) assert.ok(x.every((v, j) => Math.abs(v - previous[j]) < 0.08), 'keine weiteren Sprünge');
     previous = x.slice();
   }
-  assert.ok(stepped && upsideDown && turned && jumped);
+  assert.deepEqual([...phases], ['enter', 'idle', 'land', 'flip', 'turn', 'jump', 'done']);
+  assert.ok(max - min > 0.05 && max - min < 0.08);
+  assert.ok(landed && upsideDown && jumped && switches === 1);
+  assert.ok(end >= 8.37 && end < 8.39);
   assert.ok(Math.min(...x) > PEEK_EDGE, 'auch die Rute ist vor dem Ausblenden draußen');
 });
 
-test('Team: Timeout und Wegscrollen führen direkt zur Wende, frühes Tippen wartet den Eintritt ab', () => {
-  for (const request of [null, 'leave', 'play']) {
-    const advance = createSequence(), phases = new Set();
-    for (let i = 0; i < 1100; i++) {
-      const t = i / 100;
-      const pose = advance(t, i === 20 ? request : null);
-      phases.add(pose.phase);
-      if (pose.phase === 'done') break;
+test('Timeout und Abbruch kehren den Einflug ohne Wende um, auch mitten im Einflug', () => {
+  for (const stop of [0.35, 2, 8.3]) {
+    const advance = createSequence();
+    const before = advance(stop, stop < 8.3 ? 'leave' : null);
+    assert.equal(before.phase, 'retreat');
+    for (let i = 0; i < Math.min(stop, 0.8) * 100; i++) {
+      const t = stop + i / 100;
+      const pose = advance(t, 'play');
+      assert.ok(Math.abs(pose.enter - createSequence()(Math.min(0.8, stop) - i / 100).enter) < 1e-6);
       frame(t, pose, x, y);
-      if (request !== 'play') assert.ok(y[eye] < y[paw]);
+      assert.ok(x[nose] < x[eye] && y[eye] < y[paw]);
     }
-    assert.deepEqual([...phases], ['enter', ...(request === null ? ['idle'] : request === 'play' ? ['step', 'flip'] : []), 'turn', 'jump', 'done']);
+    assert.equal(advance(stop + 0.81).phase, 'done');
     assert.ok(Math.min(...x) > PEEK_EDGE);
+  }
+  const early = createSequence();
+  assert.equal(early(0.2, 'play').phase, 'enter');
+  assert.equal(early(0.81).phase, 'land');
+});
+
+test('Scrollweg begrenzt den Auftritt auch bei Sprüngen und während der Nummer', () => {
+  const stage = { top: 585, left: 156, height: 234 };
+  const room = (top, right = 370) => peekRoom(stage, { top: -600, bottom: top - 72 }, { top, right, bottom: top + 132 }, 844);
+  assert.equal(room(960), 1);
+  assert.equal(room(912.25), 0.5);
+  assert.equal(room(844), 0);
+  assert.equal(room(712, 150), 0);
+  const advance = createSequence();
+  assert.equal(advance(1, null, room(960)).phase, 'idle');
+  assert.equal(advance(1.02, null, room(912.25)).enter, 0.5);
+  assert.equal(advance(1.03, 'play', room(960)).phase, 'retreat');
+  for (const t of [0.4, 1, 2, 4, 4.7]) {
+    const play = createSequence();
+    play(0.1, 'play');
+    assert.equal(play(t, 'play', room(700)).phase, 'done');
   }
 });
 
@@ -63,4 +97,33 @@ test('Die Blur-Kontur umfasst Ohr, Kappe, Kiefer, Pfoten und Rute, ohne Rotor un
     if (['eye', 'collar', 'stem', 'strap'].includes(p.tag)) assert.ok(!outline.includes(i));
   });
   assert.ok(Math.max(...outline) < rig.pts.length);
+});
+
+test('Safari: Lichtpunkte wandern in Viertelpixeln auch bei ganzzahligem drawImage', () => {
+  const prior = globalThis.document;
+  const centers = [];
+  // Wie im Simulator auf ganze Rasterpixel runden. Der Rest muss im
+  // vorberechneten Farbverlauf stecken, auch bei erneutem Cache-Treffer.
+  const g = {
+    setTransform() {}, clearRect() {},
+    drawImage(sprite, x) { centers.push(Math.round(x) + sprite.center); },
+  };
+  globalThis.document = {
+    createElement() {
+      const sprite = { getContext: () => ({
+        createRadialGradient(cx) { sprite.center = cx; return { addColorStop() {} }; },
+        fillRect() {},
+      }) };
+      return sprite;
+    },
+  };
+  try {
+    const sw = { n: 1, w: 200, h: 200, scale: 1, d: 3, g, cv: {}, precise: true,
+      dot: 2.25, b: [1], col: [255, 222, 163], y: [0] };
+    for (let i = 0; i <= 8; i++) Swarm.prototype.draw.call({ ...sw, x: [i / 2400] });
+    assert.deepEqual(centers, Array.from({ length: 9 }, (_, i) => 300 + i / 4));
+  } finally {
+    if (prior === undefined) delete globalThis.document;
+    else globalThis.document = prior;
+  }
 });

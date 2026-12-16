@@ -54,12 +54,10 @@ Die langen Läufe und der Einzug hinter der Brust sind angenähert, weil Chopper
 Der Greifpunkt folgt weiterhin dem Kopf und dem geöffneten Kiefer. Das Rig behält seine 226 Drohnen.
 
 Für das Team einmal `<ChopperPeek />` einbinden und den Eintrag mit `data-chopper-peek` markieren.
-Maus, Tastaturfokus oder Tipp laden die Formation beim ersten Auslösen. Am rechten Rand schaut Chopper
-mit angehobener Pfote etwa zur Hälfte herein. Der Rückwärtssalto aus `happyPose` dreht sich direkt
-an der Bildschirmkante. Aus der Landung wendet er sich im Sprung und verschwindet nach 2,45 Sekunden
-wieder rechts. Die Wende und die verkürzte Zeitachse gehören nur zum Team-Auftritt in `chopper-peek.js`.
-Währenddessen und weitere 900 ms bleibt der Auslöser gesperrt. Bewegungspause oder reduzierte Bewegung
-verhindern den Start und brechen einen laufenden Auftritt ab.
+Am rechten Rand schwebt Chopper bis zur zweiten Geste. Dann landet er, schlägt den Rückwärtssalto
+aus `happyPose`, wechselt beim Hopser die Blickrichtung und springt rechts hinaus. Ohne zweite Geste
+zieht er sich rückwärts zurück. Bewegungspause oder reduzierte Bewegung verhindern den Start und
+brechen einen laufenden Auftritt ab. [Zeitablauf, Scrollgrenzen und Safari-Test](chopper-transition.md#zweistufiger-auftritt-im-team).
 
 ## Prüfen
 

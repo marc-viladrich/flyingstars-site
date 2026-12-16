@@ -51,17 +51,36 @@ Desktop-Aufnahme war durch macOS-Datenschutz nicht lesbar.
 ## Zweistufiger Auftritt im Team
 
 In der Fotocollage auf „Über uns“ startet der Eintrag mit Maus oder Tastaturfokus
-nur den Eintritt (0,66 s). Auf Touch gelten die Sichtbarkeitsschwellen der
-Referenzvideos (90 % zum Start, unter 25 % zum Rückzug). Die zweite Geste
-ist eine Mausbewegung auf der Figur, ein Tipp auf Figur oder Eintrag oder
-Enter bzw. Leertaste am Eintrag. Der Hund wartet bis zu 7,5 s. Währenddessen
-läuft die Salto-Uhr nicht. Ohne zweite Geste oder beim Wegscrollen entfallen
-Schritt und Salto. Die einmal gewählte Folge läuft ohne Neustart durch.
+den Einflug (0,8 s). Auf Touch gelten die Sichtbarkeitsschwellen der Referenzvideos
+(90 % zum Start, unter 25 % zum Rückzug). Chopper schwebt bis zu 7,5 s am Rand.
+Der Propeller dreht weiter, während die Salto-Uhr ruht. Ohne zweite Geste oder bei
+Escape fliegt Chopper auf dem Einflugweg zurück, auch mitten im Einflug.
 
-Die Außenbahnen des Rigs liefern sowohl die Trefferfläche als auch den
-CSS-Clip für den Hintergrundfilter. Die Lichtpunkte liegen separat davor.
-Zum Prüfen in WebKit auf macOS die fertig zusammengesetzten Frames über
-Playwright `page.screencast` ansehen. Bei `page.screenshot()` fehlte der
-Hintergrundfilter sogar im isolierten Versuch ohne Clip. Zusätzlich
-`node --test src/scripts/effects/chopper-peek.test.mjs` für die Phasen,
-den wiederholten Auslöser, die Kontur und beide Abgänge ausführen.
+Die zweite Geste ist eine Mausbewegung auf der Figur, ein Tipp auf Figur oder
+Eintrag oder Enter bzw. Leertaste am Eintrag. Chopper gleitet ein Stück nach vorn
+und setzt auf (0,85 s). Auf den Salto mit Abfedern (2,1 s) folgt ein Hopser
+(0,62 s). Am Scheitel wechselt die komplette Seitenansicht. Der letzte Sprung
+nach rechts dauert 0,8 s. Wiederholte Gesten starten die Nummer nicht neu.
+
+Beim Scrollen begrenzt der Abstand zum ersten Inhaltsblock des Folgeabschnitts
+den verbleibenden Einflugweg. Wenn der Block ganz links neben die Bühne passt,
+zählt seine Unterkante, sonst seine Oberkante. Der Rückzug beginnt ein Drittel
+der Bühnenhöhe vor der Grenze. Ein Achtel Bühnenhöhe bleibt als Reserve für
+asynchrones Scrollen. Auch bei einem Scrollsprung während des Saltos beendet
+der Scroll-Listener die Szene an der Grenze. Auf „Über uns“ bei 390 × 844 und
+1440 × 900 prüfen, dass kein Textrechteck der Meilensteine das Canvas schneidet
+und die Bühne bei vollständig sichtbarer Überschrift ausgeblendet ist.
+
+Die Außenbahnen des Rigs liefern die Trefferfläche und den CSS-Clip für den
+Hintergrundfilter. Die Lichtpunkte liegen auf einem eigenen Canvas davor.
+Im iPhone-16-Simulator (iOS 18.5) sprang der Schwerpunkt eines einzelnen
+1:1-Sprites auch ohne Filter in ganzen Rasterpixeln. Bei 1,5-facher Auflösung
+entsprach das zwei Displaypixeln. Nur die kleine Team-Bühne verwendet deshalb
+den präzisen Modus von `Swarm` mit bis zu dreifacher Auflösung und um Viertelpixel
+versetzten Farbverläufen. Der Renderer setzt die Sprites selbst auf ganze Pixel.
+
+Zum Prüfen in WebKit die zusammengesetzten Frames über Playwright
+`page.screencast` ansehen. Bei `page.screenshot()` fehlte der Hintergrundfilter
+sogar im isolierten Versuch ohne Clip. Zusätzlich
+`node --test --test-concurrency=1 src/scripts/effects/chopper-peek.test.mjs`
+für Phasen, wiederholte Auslösung, Scrollgrenzen, Kontur und Lichtpunkte ausführen.
