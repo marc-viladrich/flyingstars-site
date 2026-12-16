@@ -196,5 +196,6 @@ test('stable keys: pure reorder preserves every translated address and review',(
  assert.deepEqual(reviewRequired(out,listEvidence),[]);assert.deepEqual(out.fields.map(f=>f.address),listBaseline.fields.map(f=>f.address));
 });
 test('portable SHA-256 agrees with Node for Unicode, empty and multiblock input',async()=>{
- const {sha256}=await import('../src/i18n/sha256.mjs');for(const text of ['', 'abc', 'ä🎉'.repeat(1000)])assert.equal(sha256(text),createHash('sha256').update(text).digest('hex'));
+ // sha256 is native in Node; sha256Js is what the editor browser runs. Both must agree byte for byte.
+ const {sha256,sha256Js}=await import('../src/i18n/sha256.mjs');for(const text of ['', 'abc', 'ä🎉'.repeat(1000), 'x\ud800y'])for(const fn of [sha256,sha256Js])assert.equal(fn(text),createHash('sha256').update(text).digest('hex'));
 });
