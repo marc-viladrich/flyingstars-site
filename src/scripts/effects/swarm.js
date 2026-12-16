@@ -18,13 +18,13 @@ export const motionPaused = () => document.documentElement.classList.contains('m
 
 // Vorgerenderte Lichtpunkte je Farbe und Größe: ein drawImage pro Drohne statt zweier Kreise mit Farbstring
 const sprites = new Map();
-function sprite(r, g, b, rad, hot) {
-  const key = `${r >> 3},${g >> 3},${b >> 3},${rad},${hot ? 1 : 0}`;
+function sprite(r, g, b, rad, hot, dx = 0, dy = 0) {
+  const key = `${r >> 3},${g >> 3},${b >> 3},${rad},${hot ? 1 : 0}` + (dx || dy ? `,${dx},${dy}` : '');
   let s = sprites.get(key); if (s) return s;
   const R = Math.ceil(rad * (hot ? 5 : 3.4)), c = document.createElement('canvas');
   c.width = c.height = R * 2; const x = c.getContext('2d');
   const lift = v => Math.min(255, v + 70);
-  const gr = x.createRadialGradient(R, R, 0, R, R, R);
+  const gr = x.createRadialGradient(R + dx, R + dy, 0, R + dx, R + dy, R);
   if (hot) { // Lichtlauf: weißer Kern, weiter Schein in der Drohnenfarbe
     gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(rad / R, `rgba(${lift(r)},${lift(g)},${lift(b)},0.55)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
   } else {
@@ -38,10 +38,10 @@ function sprite(r, g, b, rad, hot) {
 }
 
 export class Swarm {
-  constructor(canvas, { count = 200, scale = 0.42, dot = 2.1 } = {}) {
+  constructor(canvas, { count = 200, scale = 0.42, dot = 2.1, precise = false } = {}) {
     this.cv = canvas; this.g = canvas.getContext('2d');
     this.frame = this.frame.bind(this);
-    this.n = count; this.scale = scale; this.dot = dot;
+    this.n = count; this.scale = scale; this.dot = dot; this.precise = precise;
     const f = () => new Float32Array(count);
     this.x = f(); this.y = f(); this.b = f();               // aktuelle Position + Helligkeit
     this.fx = f(); this.fy = f();                          // Start des Übergangs
@@ -57,8 +57,10 @@ export class Swarm {
     this.kick();
   }
   resize() {
-    const r = this.cv.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); // wie im Konfigurator: 1,5 reicht für Lichtpunkte
-    this.cv.width = Math.max(1, Math.round(r.width * d)); this.cv.height = Math.max(1, Math.round(r.height * d));
+    const r = this.cv.getBoundingClientRect(), d = Math.min(this.precise ? 3 : 1.5, devicePixelRatio || 1);
+    const width = Math.max(1, Math.round(r.width * d)), height = Math.max(1, Math.round(r.height * d));
+    if (this.cv.width !== width) this.cv.width = width;
+    if (this.cv.height !== height) this.cv.height = height;
     this.w = r.width; this.h = r.height; this.d = d; this.kick();
   }
   kick() { if (!this.raf) this.raf = requestAnimationFrame(this.frame); }
@@ -160,10 +162,15 @@ export class Swarm {
       const br = this.b[i]; if (br < 0.02) continue;
       const px = cx + this.x[i] * S, py = cy + this.y[i] * S;
       const r = this.col[i * 3], gg = this.col[i * 3 + 1], b = this.col[i * 3 + 2];
-      const sp = sprite(r, gg, b, rad, false);
+      // Mobile Safari rundet drawImage bei 1:1-Sprites auf ganze Rasterpixel.
+      // Für kleine bewegte Konturen den Rest im Lichtpunkt selbst zeichnen.
+      const ix = this.precise ? Math.round(px) : px, iy = this.precise ? Math.round(py) : py;
+      const dx = this.precise ? Math.round((px - ix) * 4) / 4 : 0;
+      const dy = this.precise ? Math.round((py - iy) * 4) / 4 : 0;
+      const sp = sprite(r, gg, b, rad, false, dx, dy);
       g.globalAlpha = Math.min(1, br);
-      g.drawImage(sp.c, px - sp.R, py - sp.R);
-      if (br > 1.02) { const hot = sprite(r, gg, b, rad, true); g.globalAlpha = Math.min(1, br - 1); g.drawImage(hot.c, px - hot.R, py - hot.R); }
+      g.drawImage(sp.c, ix - sp.R, iy - sp.R);
+      if (br > 1.02) { const hot = sprite(r, gg, b, rad, true, dx, dy); g.globalAlpha = Math.min(1, br - 1); g.drawImage(hot.c, ix - hot.R, iy - hot.R); }
     }
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
