@@ -23,7 +23,7 @@ for(const id of process.argv.slice(2).filter(a=>!a.startsWith('--'))){
     const changed=[...now.values()].filter(f=>old.has(f.address)&&old.get(f.address).targetFingerprint!==f.targetFingerprint);
     if(changed.length&&!reviewed)throw Error(id+' '+locale+': Zieltext geändert: '+changed.map(f=>f.address).join(' '));
     // Seiten (page/<id> → pages/<locale>/<id>.yaml) und FAQ-Einträge (faq/<id> → faq/<locale>/<id>.md, YAML-Frontmatter)
-    const [kind,name]=id.split('/'),file=kind==='faq'?path.join(root,'src/content/faq',locale,name+'.md'):path.join(root,'src/content/pages',locale,name+'.yaml');
+    const [kind,name]=id.split('/'),file=kind==='faq'?path.join(root,'src/content/faq',locale,name+'.md'):kind==='post'?path.join(root,'src/content/posts',locale,name+'.md'):path.join(root,'src/content/pages',locale,name+'.yaml');
     let lines=readFileSync(file,'utf8').split('\n');let addr=null,n=0;
     if(gone.size){const keep=[];let skip=null;for(const l of lines){const a=/^(\s*)- address: (.+)$/.exec(l);if(a){skip=gone.has(a[2])?a[1].length:null;if(skip!==null)continue;}else if(skip!==null&&l.startsWith(' '.repeat(skip+2))&&l.trim())continue;else skip=null;keep.push(l);}lines=keep;console.log(target.id,'Nachweise entfernt:',gone.size);}
     for(const a of added){const f=now.get(a),block=['    - address: '+a,'      sourceFingerprint: '+f.sourceFingerprint,'      targetFingerprint: '+f.targetFingerprint,'      status: reviewed'];

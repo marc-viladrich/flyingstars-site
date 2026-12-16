@@ -265,9 +265,11 @@ sections:
     headline: Leuchtende Drohnen für *leuchtende Augen*
     text: "Wir möchten Menschen faszinieren, mitreißen, bewegen. Deshalb zeigen wir seit 2021, dass unvergessliche Momente voller Magie stecken – und gleichzeitig leise, sauber und rücksichtsvoll sein können."
     layout: collage
+    # Runde 8 (Marc, 16.12.2026: „1. Zickzack“): vier Porträts, Alejandro dazu
     members:
       - personId: ronja-donsbach
       - personId: florian-becker
+      - personId: alejandro
       - personId: erwin-wilms
     note: "Ihr kennt uns aus: ZDF, WDR, NTV, WAZ"
     cta: { label: Über uns, href: /ueber-uns/ }

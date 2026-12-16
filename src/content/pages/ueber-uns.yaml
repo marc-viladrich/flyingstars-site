@@ -71,6 +71,16 @@ sections:
     kicker: Unser Team
     headline: Alles aus einer Hand
     text: Wenn ihr FlyingStars bucht, bekommt ihr FlyingStars – keine externen Dienstleister:innen. Wir decken alle Aufgaben intern in einem eingespielten Team ab. Zusätzlich unterstützen uns rund zehn Aushilfskräfte beim Auf- und Abbau und der Absicherung unserer Auftritte.
+    # Runde 8 (Marc, 16.12.2026): Fotocollage aus der Arbeit des Teams statt großer Porträtkarten, die Personen klein
+    # darunter. Reihenfolge von hinten nach vorn, das Funkgerät-Bild vorn und am größten (Lage in Team.astro).
+    layout: photos
+    photos:
+      - { src: /media/wordpress/aed3336ef5b1b0b06b3b048f0322a0116cfaf264cbd46f5eea6ae540027b1da6.jpg, alt: "Flo arbeitet an einer leuchtenden Drohne", width: 1204, height: 1600, "_key": "k_6a4700540c174af1641c" }
+      - { src: /media/wordpress/edf1a092a96b14b6079fae8486b4d74f9054a339491d147565c8433471f084dd.jpg, alt: "Erwin richtet im Abendlicht die Antenne am Mast aus", width: 1600, height: 900, "_key": "k_a39e98eeb0d5fdd053cc" }
+      - { src: /media/wordpress/b74b3eed6310781d8256cc61ea794708657d6ba015f2619fcf2c3446730f92bf.jpg, alt: "Leuchtende Drohnen werden am Abend auf dem Startplatz ausgelegt", width: 1920, height: 1080, "_key": "k_fae7beada6da3eabe532" }
+      - { src: /media/wordpress/067f4d403827d0782412de11f9a0e1d757e532146ea77e22624efda631d13c8d.jpg, alt: "Startfeld mit Drohnen im Sonnenuntergang auf Sint Eustatius", width: 1600, height: 1067, "_key": "k_5f071abcfd8977da7bbf" }
+      - { src: /media/wordpress/afa17c88cfd1585c7ec1594c058c3df4029757328a9a75ef9dc152526b3237d9.jpg, alt: "Zwei aus dem Team prüfen nachts die Show am Laptop", width: 2400, height: 1600, "_key": "k_bc9fd8e91af0a1a6c405" }
+      - { src: /media/wordpress/5c1d3dab9831dc0e285716134079c62075432c43ec43a476abd06b69469ef9af.jpg, alt: "Alejandro mit Funkgerät am Laptop während einer Show", width: 1600, height: 1067, "_key": "k_5a5046d90dd955946fc5" }
     members:
       - personId: florian-becker
       - personId: ronja-donsbach

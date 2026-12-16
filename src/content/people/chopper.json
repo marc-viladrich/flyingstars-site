@@ -2,6 +2,11 @@
   "name": "Chopper",
   "order": 6,
   "founder": false,
+  "image": {
+    "src": "/media/wordpress/3016a2597de6774500288d705132971606d1e1649f01b6654ec09fe0097979b1.jpg",
+    "width": 600,
+    "height": 600
+  },
   "role": {
     "de": "Bürohund",
     "en": "Office dog",
@@ -11,5 +16,10 @@
     "de": "Neu im Team.",
     "en": "New to the team.",
     "nl": "Nieuw in het team."
+  },
+  "imageAlt": {
+    "de": "Chopper, ein hellblonder Hund, liegt im Gras",
+    "en": "Chopper, a light blond dog, lying in the grass",
+    "nl": "Chopper, een lichtblonde hond, ligt in het gras"
   }
 }

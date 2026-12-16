@@ -8,31 +8,31 @@ tags:
   - Ablauf
 draft: true
 sourceIssue: 1
-translationSourceHash: 795e37bb75be3de9bc12e66310fd2f3d90f6926b8568548bd110cba34cd5b0dd
+translationSourceHash: 28f7695170542f19461899fad937eba4e16f7dbb1076ed62effa339af1653b7b
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 795e37bb75be3de9bc12e66310fd2f3d90f6926b8568548bd110cba34cd5b0dd
+  sourceFingerprint: 28f7695170542f19461899fad937eba4e16f7dbb1076ed62effa339af1653b7b
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
   fields:
     - address: /body
-      sourceFingerprint: 11db4fddd2c0bc47fd59350eca926e86b79e0a94f8dc3852cf077eb0a4594fc4
+      sourceFingerprint: 97b9998addf2f363db6caa0d4932ced0b0f48f30e1b28597b83da63c7d74beee
       targetFingerprint: 3c8f697d3fab536613299216e94a33b3ea985ab5c8730e99a83926f317842e88
       status: adopted-existing
     - address: /cover
-      sourceFingerprint: acbd052ef2436f41bca0e9dbe612d6465c37a941f57e204e54615a4499580001
+      sourceFingerprint: f60e8bfc019e1127908461c30ba3b5fe00f2f550a7db18783318e494c6e01382
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /description
-      sourceFingerprint: fea5145e3919ead6fc5baf46133e770c4acaea26620ee3203d16c54235d21e8b
+      sourceFingerprint: 63e097b5c8ddc162d3266355033a87c8089877504b6056667205f9007a46cf26
       targetFingerprint: 96173a0f2bc948558dd9c990f399dd002f06ed7c44fe2503dfb81d1362e2a378
       status: adopted-existing
     - address: /title
-      sourceFingerprint: 7dc629680e75069dac90160fcc027955e50aafd736cd2d4aff4d6ddacfdda73b
+      sourceFingerprint: 1af4586fe044106c1c3eea5e65c990ea3e23bc9c38f50676db6eb93e33328216
       targetFingerprint: aaa971e8bcf75376da19698dc6ceb07685a4f6d034ab2ae9d6c5aecdb03d68c5
       status: adopted-existing
 ---

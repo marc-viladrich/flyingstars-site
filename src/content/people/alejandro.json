@@ -2,6 +2,11 @@
   "name": "Alejandro",
   "order": 5,
   "founder": false,
+  "image": {
+    "src": "/media/wordpress/21a516522c165c34d5968453bc7f9828188a054e8cf37a31c2cb520fa8f5344b.jpg",
+    "width": 800,
+    "height": 1000
+  },
   "role": {
     "de": "Head of Design",
     "en": "Head of Design",
@@ -11,5 +16,10 @@
     "de": "Entwirft unsere Shows und ihre Choreografien.",
     "en": "Designs our shows and their choreographies.",
     "nl": "Ontwerpt onze shows en de choreografieën."
+  },
+  "imageAlt": {
+    "de": "Alejandro mit einer lila leuchtenden Drohne in der Hand",
+    "en": "Alejandro holding a drone glowing purple",
+    "nl": "Alejandro met een paars oplichtende drone in zijn hand"
   }
 }
