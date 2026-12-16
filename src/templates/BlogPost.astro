@@ -50,7 +50,7 @@ const jsonLd = JSON.stringify({
   image: cs ? cs.cover.social.map((s) => abs(s.src)) : cover ? [abs(cover.src)] : undefined,
 }).replace(/</g, '\\u003c');
 ---
-<Base title={post.data.title} description={post.data.description} image={cs ? undefined : post.data.cover?.src} social={cs?.cover.social[0]} ogType="article" navSection="/blog/" alternateLocales={alternateLocales}>
+<Base title={post.data.title} description={post.data.description} image={cs ? cs.cover.social[0].src : post.data.cover?.src} imageAlt={coverAlt ?? post.data.cover?.alt} ogType="article" navSection="/blog/" alternateLocales={alternateLocales}>
   <Fragment slot="head">
     <meta name="robots" content="max-image-preview:large" />
     <script type="application/ld+json" set:html={jsonLd} />

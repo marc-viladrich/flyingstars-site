@@ -1,0 +1,48 @@
+// Vorschaubilder für Social Sharing (og:image): jede Seite bekommt ein 1200 × 630-JPEG unter /og/<name>.jpg.
+// Quelle ist das Seitenbild (Anlass-Seite: Kopfbild, Fallstudie und Blogartikel: Titelbild), sonst das Bild der Startseite.
+// JPEG statt WebP, weil LinkedIn für URL-Vorschauen nur JPG, PNG und GIF nennt und WhatsApp WebP nicht verlässlich zeigt.
+// Erzeugt werden die Dateien beim Build von src/pages/og/[name].jpg.ts; Zuordnung und Zuschnitt stehen hier.
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+
+export const OG_WIDTH = 1200;
+export const OG_HEIGHT = 630;
+export const OG_QUALITY = 80;
+
+const SHA_FILE = /\/([a-f0-9]{64})\.(?:jpe?g|png|webp)$/;
+
+/** Stabiler Dateiname je Quellbild: dasselbe Bild auf DE/EN/NL ergibt dieselbe OG-Datei. */
+export function ogImageName(src) {
+  const sha = src.match(SHA_FILE)?.[1];
+  return sha ? sha.slice(0, 20) : createHash('sha1').update(src).digest('hex').slice(0, 20);
+}
+
+/** Öffentlicher Pfad des OG-Bildes zu einem Quellbild. */
+export const ogImagePath = (src) => `/og/${ogImageName(src)}.jpg`;
+
+/** Datei im Repo, aus der das OG-Bild entsteht (nur mitgelieferte Bilder, keine Remote-Hosts). */
+export function ogSourceFile(src, root = process.cwd()) {
+  if (src.startsWith('/media/wordpress/')) return path.join(root, 'src/assets/wordpress', path.basename(src));
+  if (src.startsWith('/assets/') || src.startsWith('/media/')) return path.join(root, 'public', src);
+  throw new Error(`OG-Bild: Quelle ${src} liegt nicht im Repo (erlaubt: /assets/, /media/)`);
+}
+
+// Einzelne Motive, bei denen der mittige Zuschnitt die Formation anschneidet: 'contain' passt das ganze Bild auf einen
+// abgedunkelten, unscharfen Grund aus demselben Foto ein; position verschiebt den Ausschnitt (sharp-Gravity).
+export const OG_OVERRIDES = {
+  // Stadtartikel (3:2) mit Schriftzug „Drohnenshow <Stadt>“ am oberen Rand: oben anlegen, unten kürzen
+  '42dc93f429cac3c76427': { mode: 'cover', position: 'north' }, // Berlin
+  'c5cc897388eff5af7352': { mode: 'cover', position: 'north' }, // Oberhausen
+  '57e2124ec5d26c4ddc6e': { mode: 'cover', position: 'north' }, // Leipzig
+};
+
+/**
+ * Zuschnitt für ein Quellbild: Bilder zwischen 3:2 und 2,4:1 werden auf 1200 × 630 beschnitten (höchstens ~21 % gehen
+ * verloren), höhere oder sehr breite Bilder werden vollständig auf dunklen Grund eingepasst, damit keine Formation fehlt.
+ */
+export function ogFit(src, width, height) {
+  const override = OG_OVERRIDES[ogImageName(src)];
+  if (override) return { position: 'centre', ...override };
+  const ratio = width / height;
+  return { mode: ratio >= 1.45 && ratio <= 2.4 ? 'cover' : 'contain', position: 'centre' };
+}
