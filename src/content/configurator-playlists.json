@@ -1,0 +1,1084 @@
+{
+  "playlists": [
+    {
+      "id": "silvester",
+      "formOccasion": "gemeinden",
+      "season": [
+        11,
+        12
+      ],
+      "items": [
+        {
+          "motifId": "schnee",
+          "enabled": true
+        },
+        {
+          "motifId": "spiralbaum",
+          "enabled": true
+        },
+        {
+          "motifId": "sternenkuppel",
+          "enabled": true
+        },
+        {
+          "motifId": "adventskranz",
+          "enabled": true
+        },
+        {
+          "motifId": "schlitten",
+          "enabled": true
+        },
+        {
+          "motifId": "rentiersprung",
+          "enabled": true
+        },
+        {
+          "motifId": "weihnachtsmann",
+          "enabled": true
+        },
+        {
+          "motifId": "schloss",
+          "enabled": true
+        },
+        {
+          "motifId": "polarlicht",
+          "enabled": true
+        },
+        {
+          "motifId": "eislaeufer",
+          "enabled": true
+        },
+        {
+          "motifId": "uhr",
+          "enabled": true
+        },
+        {
+          "motifId": "countdown",
+          "enabled": true
+        },
+        {
+          "motifId": "weltenuhr",
+          "enabled": true
+        },
+        {
+          "motifId": "sektflasche",
+          "enabled": true
+        },
+        {
+          "motifId": "weinglas",
+          "enabled": true
+        },
+        {
+          "motifId": "marktplatz",
+          "enabled": true
+        },
+        {
+          "motifId": "riesenradgross",
+          "enabled": true
+        },
+        {
+          "motifId": "metropole",
+          "enabled": true
+        },
+        {
+          "motifId": "lichtwelle",
+          "enabled": true
+        },
+        {
+          "motifId": "stern",
+          "enabled": true
+        },
+        {
+          "motifId": "diskokugel",
+          "enabled": true
+        },
+        {
+          "motifId": "marienkaefer",
+          "enabled": true
+        },
+        {
+          "motifId": "galaxie",
+          "enabled": true
+        },
+        {
+          "motifId": "kugel",
+          "enabled": true
+        },
+        {
+          "motifId": "atom",
+          "enabled": true
+        },
+        {
+          "motifId": "glocke",
+          "enabled": true
+        },
+        {
+          "motifId": "schneemann",
+          "enabled": true
+        },
+        {
+          "motifId": "lebkuchen",
+          "enabled": true
+        },
+        {
+          "motifId": "zuckerstange",
+          "enabled": true
+        },
+        {
+          "motifId": "anstossen",
+          "enabled": true
+        },
+        {
+          "motifId": "cocktail",
+          "enabled": true
+        },
+        {
+          "motifId": "feuerwerk",
+          "enabled": true
+        },
+        {
+          "motifId": "konfetti",
+          "enabled": true
+        },
+        {
+          "motifId": "sekt",
+          "enabled": true
+        },
+        {
+          "motifId": "finale",
+          "enabled": true
+        },
+        {
+          "motifId": "klee",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "launch",
+      "formOccasion": "unternehmen",
+      "items": [
+        {
+          "motifId": "logo",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-amazon",
+          "enabled": true
+        },
+        {
+          "motifId": "qr",
+          "enabled": true
+        },
+        {
+          "motifId": "rakete",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-puma",
+          "enabled": true
+        },
+        {
+          "motifId": "satellit",
+          "enabled": true
+        },
+        {
+          "motifId": "kompassgross",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-sparkasse",
+          "enabled": true
+        },
+        {
+          "motifId": "galaxie",
+          "enabled": true
+        },
+        {
+          "motifId": "batterie",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-eon",
+          "enabled": true
+        },
+        {
+          "motifId": "atom",
+          "enabled": true
+        },
+        {
+          "motifId": "roboter",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-spotify",
+          "enabled": true
+        },
+        {
+          "motifId": "robotergreifer",
+          "enabled": true
+        },
+        {
+          "motifId": "zahnraeder",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-edeka",
+          "enabled": true
+        },
+        {
+          "motifId": "foerderband",
+          "enabled": true
+        },
+        {
+          "motifId": "idee",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-nfl",
+          "enabled": true
+        },
+        {
+          "motifId": "drehzahl",
+          "enabled": true
+        },
+        {
+          "motifId": "sportwagen",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-fckoeln",
+          "enabled": true
+        },
+        {
+          "motifId": "rennstrecke",
+          "enabled": true
+        },
+        {
+          "motifId": "zeppelin",
+          "enabled": true
+        },
+        {
+          "motifId": "dampflok",
+          "enabled": true
+        },
+        {
+          "motifId": "astronaut",
+          "enabled": true
+        },
+        {
+          "motifId": "erde",
+          "enabled": true
+        },
+        {
+          "motifId": "metropole",
+          "enabled": true
+        },
+        {
+          "motifId": "lichtwelle",
+          "enabled": true
+        },
+        {
+          "motifId": "phoenix",
+          "enabled": true
+        },
+        {
+          "motifId": "weltenuhr",
+          "enabled": true
+        },
+        {
+          "motifId": "sternenkuppel",
+          "enabled": true
+        },
+        {
+          "motifId": "hubschrauber",
+          "enabled": true
+        },
+        {
+          "motifId": "flugzeug",
+          "enabled": true
+        },
+        {
+          "motifId": "kugel",
+          "enabled": true
+        },
+        {
+          "motifId": "moebius",
+          "enabled": true
+        },
+        {
+          "motifId": "pyramide",
+          "enabled": true
+        },
+        {
+          "motifId": "spirale",
+          "enabled": true
+        },
+        {
+          "motifId": "mikrofon",
+          "enabled": true
+        },
+        {
+          "motifId": "stern",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "jubilaeum",
+      "formOccasion": "unternehmen",
+      "items": [
+        {
+          "motifId": "wappen",
+          "enabled": true
+        },
+        {
+          "motifId": "ballons",
+          "enabled": true
+        },
+        {
+          "motifId": "fahnen",
+          "enabled": true
+        },
+        {
+          "motifId": "fussball",
+          "enabled": true
+        },
+        {
+          "motifId": "fussball3d",
+          "enabled": true
+        },
+        {
+          "motifId": "radfahrer",
+          "enabled": true
+        },
+        {
+          "motifId": "jubilaeum30",
+          "enabled": true
+        },
+        {
+          "motifId": "geburtstag",
+          "enabled": true
+        },
+        {
+          "motifId": "jubeltorte",
+          "enabled": true
+        },
+        {
+          "motifId": "golfer",
+          "enabled": true
+        },
+        {
+          "motifId": "golfplatz",
+          "enabled": true
+        },
+        {
+          "motifId": "golfcaddy",
+          "enabled": true
+        },
+        {
+          "motifId": "planierraupe",
+          "enabled": true
+        },
+        {
+          "motifId": "bagger",
+          "enabled": true
+        },
+        {
+          "motifId": "lkw",
+          "enabled": true
+        },
+        {
+          "motifId": "firmensitz",
+          "enabled": true
+        },
+        {
+          "motifId": "feuerwehr",
+          "enabled": true
+        },
+        {
+          "motifId": "schluessel",
+          "enabled": true
+        },
+        {
+          "motifId": "sparschwein",
+          "enabled": true
+        },
+        {
+          "motifId": "basketball",
+          "enabled": true
+        },
+        {
+          "motifId": "smiley",
+          "enabled": true
+        },
+        {
+          "motifId": "wahrzeichen",
+          "enabled": true
+        },
+        {
+          "motifId": "werkhalle",
+          "enabled": true
+        },
+        {
+          "motifId": "dampflok",
+          "enabled": true
+        },
+        {
+          "motifId": "astronaut",
+          "enabled": true
+        },
+        {
+          "motifId": "weinglas",
+          "enabled": true
+        },
+        {
+          "motifId": "kompassgross",
+          "enabled": true
+        },
+        {
+          "motifId": "zeppelin",
+          "enabled": true
+        },
+        {
+          "motifId": "phoenix",
+          "enabled": true
+        },
+        {
+          "motifId": "erde",
+          "enabled": true
+        },
+        {
+          "motifId": "vogelflug",
+          "enabled": true
+        },
+        {
+          "motifId": "metropole",
+          "enabled": true
+        },
+        {
+          "motifId": "lichtwelle",
+          "enabled": true
+        },
+        {
+          "motifId": "weltenuhr",
+          "enabled": true
+        },
+        {
+          "motifId": "handschlag",
+          "enabled": true
+        },
+        {
+          "motifId": "stern",
+          "enabled": true
+        },
+        {
+          "motifId": "atom",
+          "enabled": true
+        },
+        {
+          "motifId": "pyramide",
+          "enabled": true
+        },
+        {
+          "motifId": "pokal",
+          "enabled": true
+        },
+        {
+          "motifId": "sektflasche",
+          "enabled": true
+        },
+        {
+          "motifId": "anstossen",
+          "enabled": true
+        },
+        {
+          "motifId": "konfetti",
+          "enabled": true
+        },
+        {
+          "motifId": "sprung",
+          "enabled": true
+        },
+        {
+          "motifId": "medaille",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "festival",
+      "formOccasion": "gemeinden",
+      "items": [
+        {
+          "motifId": "fernsehturm",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-nieheim",
+          "enabled": true
+        },
+        {
+          "motifId": "brandenburgertor",
+          "enabled": true
+        },
+        {
+          "motifId": "koelnerdom",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-eisenhuettenstadt",
+          "enabled": true
+        },
+        {
+          "motifId": "elbphilharmonie",
+          "enabled": true
+        },
+        {
+          "motifId": "rheinturm",
+          "enabled": true
+        },
+        {
+          "motifId": "schwebebahn",
+          "enabled": true
+        },
+        {
+          "motifId": "jahreszahl",
+          "enabled": true
+        },
+        {
+          "motifId": "bremerschluessel",
+          "enabled": true
+        },
+        {
+          "motifId": "frankfurtskyline",
+          "enabled": true
+        },
+        {
+          "motifId": "siegessaeule",
+          "enabled": true
+        },
+        {
+          "motifId": "deutschlandfahne",
+          "enabled": true
+        },
+        {
+          "motifId": "eufahne",
+          "enabled": true
+        },
+        {
+          "motifId": "ballons",
+          "enabled": true
+        },
+        {
+          "motifId": "marktplatz",
+          "enabled": true
+        },
+        {
+          "motifId": "riesenradgross",
+          "enabled": true
+        },
+        {
+          "motifId": "metropole",
+          "enabled": true
+        },
+        {
+          "motifId": "lichtwelle",
+          "enabled": true
+        },
+        {
+          "motifId": "weltenuhr",
+          "enabled": true
+        },
+        {
+          "motifId": "riesenrad",
+          "enabled": true
+        },
+        {
+          "motifId": "schallfeld",
+          "enabled": true
+        },
+        {
+          "motifId": "equalizer",
+          "enabled": true
+        },
+        {
+          "motifId": "autoscooter",
+          "enabled": true
+        },
+        {
+          "motifId": "bierkrug",
+          "enabled": true
+        },
+        {
+          "motifId": "cocktail",
+          "enabled": true
+        },
+        {
+          "motifId": "stern",
+          "enabled": true
+        },
+        {
+          "motifId": "foerderturm",
+          "enabled": true
+        },
+        {
+          "motifId": "reise",
+          "enabled": true
+        },
+        {
+          "motifId": "kompassgross",
+          "enabled": true
+        },
+        {
+          "motifId": "flieger",
+          "enabled": true
+        },
+        {
+          "motifId": "fussball3d",
+          "enabled": true
+        },
+        {
+          "motifId": "radfahrer",
+          "enabled": true
+        },
+        {
+          "motifId": "zeppelin",
+          "enabled": true
+        },
+        {
+          "motifId": "dampflok",
+          "enabled": true
+        },
+        {
+          "motifId": "schloss",
+          "enabled": true
+        },
+        {
+          "motifId": "vogelflug",
+          "enabled": true
+        },
+        {
+          "motifId": "kind",
+          "enabled": true
+        },
+        {
+          "motifId": "anker",
+          "enabled": true
+        },
+        {
+          "motifId": "leuchtturm",
+          "enabled": true
+        },
+        {
+          "motifId": "traktor",
+          "enabled": true
+        },
+        {
+          "motifId": "berge",
+          "enabled": true
+        },
+        {
+          "motifId": "wasserball",
+          "enabled": true
+        },
+        {
+          "motifId": "mikrofon",
+          "enabled": true
+        },
+        {
+          "motifId": "sonne",
+          "enabled": true
+        },
+        {
+          "motifId": "kolibri",
+          "enabled": true
+        },
+        {
+          "motifId": "biene",
+          "enabled": true
+        },
+        {
+          "motifId": "hund",
+          "enabled": true
+        },
+        {
+          "motifId": "drache",
+          "enabled": true
+        },
+        {
+          "motifId": "dinosaurier",
+          "enabled": true
+        },
+        {
+          "motifId": "eulenaugen",
+          "enabled": true
+        },
+        {
+          "motifId": "quallen",
+          "enabled": true
+        },
+        {
+          "motifId": "delfin",
+          "enabled": true
+        },
+        {
+          "motifId": "tintenfisch",
+          "enabled": true
+        },
+        {
+          "motifId": "walfontaene",
+          "enabled": true
+        },
+        {
+          "motifId": "delfinqualle",
+          "enabled": true
+        },
+        {
+          "motifId": "elefant",
+          "enabled": true
+        },
+        {
+          "motifId": "hasen",
+          "enabled": true
+        },
+        {
+          "motifId": "robbe",
+          "enabled": true
+        },
+        {
+          "motifId": "strandliege",
+          "enabled": true
+        },
+        {
+          "motifId": "palme",
+          "enabled": true
+        },
+        {
+          "motifId": "kuhufo",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "hochzeit",
+      "formOccasion": "privat",
+      "items": [
+        {
+          "motifId": "ring",
+          "enabled": true
+        },
+        {
+          "motifId": "antrag",
+          "enabled": true
+        },
+        {
+          "motifId": "erstertanz",
+          "enabled": true
+        },
+        {
+          "motifId": "doppelherz",
+          "enabled": true
+        },
+        {
+          "motifId": "tor",
+          "enabled": true
+        },
+        {
+          "motifId": "spalier",
+          "enabled": true
+        },
+        {
+          "motifId": "riesenradgross",
+          "enabled": true
+        },
+        {
+          "motifId": "tanzpavillon",
+          "enabled": true
+        },
+        {
+          "motifId": "schloss",
+          "enabled": true
+        },
+        {
+          "motifId": "sternenkuppel",
+          "enabled": true
+        },
+        {
+          "motifId": "eheringe",
+          "enabled": true
+        },
+        {
+          "motifId": "torte",
+          "enabled": true
+        },
+        {
+          "motifId": "pralinen",
+          "enabled": true
+        },
+        {
+          "motifId": "herz-szene",
+          "enabled": true
+        },
+        {
+          "motifId": "herz",
+          "enabled": true
+        },
+        {
+          "motifId": "initialen",
+          "enabled": true
+        },
+        {
+          "motifId": "amor",
+          "enabled": true
+        },
+        {
+          "motifId": "taube",
+          "enabled": true
+        },
+        {
+          "motifId": "fluegelherz",
+          "enabled": true
+        },
+        {
+          "motifId": "glaeser",
+          "enabled": true
+        },
+        {
+          "motifId": "weinglas",
+          "enabled": true
+        },
+        {
+          "motifId": "phoenix",
+          "enabled": true
+        },
+        {
+          "motifId": "weltenuhr",
+          "enabled": true
+        },
+        {
+          "motifId": "schleife",
+          "enabled": true
+        },
+        {
+          "motifId": "blueten",
+          "enabled": true
+        },
+        {
+          "motifId": "blume",
+          "enabled": true
+        },
+        {
+          "motifId": "blume2",
+          "enabled": true
+        },
+        {
+          "motifId": "lotusblume",
+          "enabled": true
+        },
+        {
+          "motifId": "unendlich",
+          "enabled": true
+        },
+        {
+          "motifId": "moebius",
+          "enabled": true
+        },
+        {
+          "motifId": "falter",
+          "enabled": true
+        },
+        {
+          "motifId": "glocke",
+          "enabled": true
+        },
+        {
+          "motifId": "sektflasche",
+          "enabled": true
+        },
+        {
+          "motifId": "lotus",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "kultur",
+      "formOccasion": "konzerte-festivals",
+      "items": [
+        {
+          "motifId": "noten",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-fckafd",
+          "enabled": true
+        },
+        {
+          "motifId": "orgel",
+          "enabled": true
+        },
+        {
+          "motifId": "bassgitarre",
+          "enabled": true
+        },
+        {
+          "motifId": "schallfeld",
+          "enabled": true
+        },
+        {
+          "motifId": "logo-bokkenrijders",
+          "enabled": true
+        },
+        {
+          "motifId": "equalizer",
+          "enabled": true
+        },
+        {
+          "motifId": "buch",
+          "enabled": true
+        },
+        {
+          "motifId": "vorhang",
+          "enabled": true
+        },
+        {
+          "motifId": "ledwand",
+          "enabled": true
+        },
+        {
+          "motifId": "tigeraugen",
+          "enabled": true
+        },
+        {
+          "motifId": "portraets",
+          "enabled": true
+        },
+        {
+          "motifId": "toepferscheibe",
+          "enabled": true
+        },
+        {
+          "motifId": "taube",
+          "enabled": true
+        },
+        {
+          "motifId": "galaxie",
+          "enabled": true
+        },
+        {
+          "motifId": "mikrofon",
+          "enabled": true
+        },
+        {
+          "motifId": "diskokugel",
+          "enabled": true
+        },
+        {
+          "motifId": "heldin",
+          "enabled": true
+        },
+        {
+          "motifId": "sonne",
+          "enabled": true
+        },
+        {
+          "motifId": "peace",
+          "enabled": true
+        },
+        {
+          "motifId": "fledermaeuse",
+          "enabled": true
+        },
+        {
+          "motifId": "hexenkessel",
+          "enabled": true
+        },
+        {
+          "motifId": "maske",
+          "enabled": true
+        },
+        {
+          "motifId": "welle",
+          "enabled": true
+        },
+        {
+          "motifId": "kugel",
+          "enabled": true
+        },
+        {
+          "motifId": "pyramide",
+          "enabled": true
+        },
+        {
+          "motifId": "stern",
+          "enabled": true
+        },
+        {
+          "motifId": "anstossen",
+          "enabled": true
+        },
+        {
+          "motifId": "tanz",
+          "enabled": true
+        },
+        {
+          "motifId": "reiter",
+          "enabled": true
+        },
+        {
+          "motifId": "flammen",
+          "enabled": true
+        },
+        {
+          "motifId": "mondsichel",
+          "enabled": true
+        },
+        {
+          "motifId": "totenkopf",
+          "enabled": true
+        },
+        {
+          "motifId": "teufel",
+          "enabled": true
+        },
+        {
+          "motifId": "astronaut",
+          "enabled": true
+        },
+        {
+          "motifId": "phoenix",
+          "enabled": true
+        },
+        {
+          "motifId": "erde",
+          "enabled": true
+        },
+        {
+          "motifId": "sternenkuppel",
+          "enabled": true
+        },
+        {
+          "motifId": "walfontaene",
+          "enabled": true
+        },
+        {
+          "motifId": "vogelflug",
+          "enabled": true
+        },
+        {
+          "motifId": "metropole",
+          "enabled": true
+        },
+        {
+          "motifId": "lichtwelle",
+          "enabled": true
+        },
+        {
+          "motifId": "weltenuhr",
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}
