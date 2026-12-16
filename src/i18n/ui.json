@@ -595,9 +595,9 @@
     "nl": "De browser kan jullie keuzes niet bewaren. Ze gelden alleen tot de volgende paginaweergave. Jullie kunnen dit venster sluiten."
   },
   "consent.summary": {
-    "de": "Mit eurer Zustimmung sehen wir, welche Seiten euch interessieren und über welche Anzeige ihr gekommen seid, und können euch später Anzeigen von FlyingStars zeigen. Ohne läuft alles genauso, auch eure Anfrage.",
-    "en": "With your consent we can see which pages interest you and which ad brought you here, and can show you FlyingStars ads later on. Without it, everything works the same, including your enquiry.",
-    "nl": "Met jullie toestemming zien we welke pagina's jullie interesseren en via welke advertentie jullie hier kwamen, en kunnen we jullie later advertenties van FlyingStars tonen. Zonder werkt alles precies hetzelfde, ook jullie aanvraag."
+    "de": "Mit eurer Zustimmung sehen wir, was euch interessiert und über welche Anzeige ihr gekommen seid, und zeigen euch später Anzeigen. Ohne läuft alles genauso, auch eure Anfrage.",
+    "en": "With your consent we see what interests you and which ad brought you here, and show you our ads later. Without it, everything works the same, including your enquiry.",
+    "nl": "Met jullie toestemming zien we wat jullie interesseert en via welke advertentie jullie kwamen, en tonen we later onze advertenties. Zonder werkt alles hetzelfde, ook jullie aanvraag."
   },
   "consent.title": {
     "de": "Dürfen wir mitzählen?",

@@ -166,7 +166,7 @@ test.describe('configured public IDs', () => {
       const analytics = purpose === 'analytics';
       expect(await commands(page)).toEqual([
         ['consent', 'default', denied],
-        ['consent', 'update', { ...denied, analytics_storage: analytics ? 'granted' : 'denied', ad_storage: analytics ? 'denied' : 'granted', ad_user_data: analytics ? 'denied' : 'granted' }],
+        ['consent', 'update', { ...denied, analytics_storage: analytics ? 'granted' : 'denied', ad_storage: analytics ? 'denied' : 'granted', ad_user_data: analytics ? 'denied' : 'granted', ad_personalization: analytics ? 'denied' : 'granted' }],
         ...(analytics ? [['set', 'ads_data_redaction', true]] : []),
         { fs_site: 'astro-2026', fs_lang: 'de', fs_page_location: new URL(page.url()).origin + '/' },
         { 'gtm.start': expect.any(Number), event: 'gtm.js' },
