@@ -96,9 +96,9 @@
         "title": "Aeroplanes by day, drones by night",
         "text": "AIRPOWER is the event of the year for every aircraft enthusiast. This time, we were able to share the skies with the latest and fastest aeroplanes and helicopters on two evenings. Before our performances, the numerous visitors were amazed by the impressive air shows before we were able to show off our skills in the air.\n\nVenue: Red Bull Ring, Spielberg and Hinterstoisser airbase, Zeltweg (Austria).",
         "image": {
-          "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
-          "alt": "Bird formation of light points above the Red Bull Ring",
-          "caption": "Bird formation of light points above the Red Bull Ring"
+          "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
+          "alt": "Light formation beside an aeroplane at the Red Bull Ring",
+          "caption": "Light formation beside an aeroplane at the Red Bull Ring"
         },
         "_key": "k_707e8c0fdc4f8d8696d2"
       },
@@ -145,9 +145,9 @@
     ],
     "gallery": [
       {
-        "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
-        "alt": "Bird formation of light points above the Red Bull Ring",
-        "caption": "Bird formation of light points above the Red Bull Ring",
+        "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
+        "alt": "Light formation beside an aeroplane at the Red Bull Ring",
+        "caption": "Light formation beside an aeroplane at the Red Bull Ring",
         "_key": "k_7535571a1fdd8239d277"
       },
       {
@@ -216,10 +216,10 @@
   },
   "summary": "Our drones shared the sky with aeroplanes and helicopters at the Red Bull Ring and Hinterstoisser airbase during AIRPOWER24.",
   "cover": {
-    "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
-    "alt": "Bird formation of light points above the Red Bull Ring",
-    "width": 2400,
-    "height": 1601
+    "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
+    "alt": "Light formation beside an aeroplane at the Red Bull Ring",
+    "width": 1440,
+    "height": 738
   },
   "featured": false,
   "draft": false,

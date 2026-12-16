@@ -22,10 +22,10 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
-    "width": 2400,
-    "height": 1601,
-    "alt": "Vogelformation aus Lichtpunkten über dem Red Bull Ring"
+    "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
+    "width": 1440,
+    "height": 738,
+    "alt": "Lichtformation neben einem Flugzeug am Red Bull Ring"
   },
   "showcase": {
     "route": "airpower24",
@@ -118,9 +118,9 @@
         "title": "Flugzeuge am Tag, Drohnen am Abend",
         "text": "Die AIRPOWER ist für jede*n Flugzeugliebhaber*in die Veranstaltung des Jahres. Dieses Mal durften wir uns den Himmel mit den neuesten und schnellsten Flugzeugen und Hubschraubern teilen und das gleich an zwei Abenden. Vor unseren Auftritten staunten die zahlreichen Besucher*innen über beeindruckende Flugshows, bevor wir unsere Fähigkeiten in der Luft zur Schau stellen konnten.\n\nSpielort: Red Bull Ring, Spielberg und Fliegerhorst Hinterstoisser, Zeltweg (Österreich).",
         "image": {
-          "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
-          "alt": "Vogelformation aus Lichtpunkten über dem Red Bull Ring",
-          "caption": "Vogelformation aus Lichtpunkten über dem Red Bull Ring"
+          "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
+          "alt": "Lichtformation neben einem Flugzeug am Red Bull Ring",
+          "caption": "Lichtformation neben einem Flugzeug am Red Bull Ring"
         },
         "_key": "k_707e8c0fdc4f8d8696d2"
       },
@@ -167,9 +167,9 @@
     ],
     "gallery": [
       {
-        "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
-        "alt": "Vogelformation aus Lichtpunkten über dem Red Bull Ring",
-        "caption": "Vogelformation aus Lichtpunkten über dem Red Bull Ring",
+        "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
+        "alt": "Lichtformation neben einem Flugzeug am Red Bull Ring",
+        "caption": "Lichtformation neben einem Flugzeug am Red Bull Ring",
         "_key": "k_7535571a1fdd8239d277"
       },
       {

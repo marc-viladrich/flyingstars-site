@@ -96,9 +96,9 @@
         "title": "Vliegtuigen overdag, drones in de avond",
         "text": "Voor liefhebbers van vliegtuigen is AIRPOWER hét evenement van het jaar. Dit keer deelden we op twee avonden het luchtruim met de nieuwste en snelste vliegtuigen en helikopters. Voor onze optredens keken de vele bezoekers naar de vliegshows, daarna konden wij laten zien wat we in de lucht kunnen.\n\nSpeellocatie: Red Bull Ring, Spielberg en vliegbasis Hinterstoisser, Zeltweg (Oostenrijk).",
         "image": {
-          "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
-          "alt": "Vogelformatie van lichtpunten boven de Red Bull Ring",
-          "caption": "Vogelformatie van lichtpunten boven de Red Bull Ring"
+          "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
+          "alt": "Lichtformatie naast een vliegtuig bij de Red Bull Ring",
+          "caption": "Lichtformatie naast een vliegtuig bij de Red Bull Ring"
         },
         "_key": "k_707e8c0fdc4f8d8696d2"
       },
@@ -145,9 +145,9 @@
     ],
     "gallery": [
       {
-        "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
-        "alt": "Vogelformatie van lichtpunten boven de Red Bull Ring",
-        "caption": "Vogelformatie van lichtpunten boven de Red Bull Ring",
+        "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
+        "alt": "Lichtformatie naast een vliegtuig bij de Red Bull Ring",
+        "caption": "Lichtformatie naast een vliegtuig bij de Red Bull Ring",
         "_key": "k_7535571a1fdd8239d277"
       },
       {
@@ -216,10 +216,10 @@
   },
   "summary": "Tijdens AIRPOWER24 deelden onze drones het luchtruim met vliegtuigen en helikopters bij de Red Bull Ring en vliegbasis Hinterstoisser.",
   "cover": {
-    "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
-    "alt": "Vogelformatie van lichtpunten boven de Red Bull Ring",
-    "width": 2400,
-    "height": 1601
+    "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
+    "alt": "Lichtformatie naast een vliegtuig bij de Red Bull Ring",
+    "width": 1440,
+    "height": 738
   },
   "featured": false,
   "draft": false,
