@@ -29,7 +29,7 @@ const svgSize = (path: string) => {
   return { w, h };
 };
 const pngSize = (path: string) => { const b = readFileSync(file(path)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
-type Mark = { name: string; src: string; width: number; height: number; pad: string; detail: boolean; href?: string };
+type Mark = { name: string; src: string; srcset?: string; width: number; height: number; pad: string; detail: boolean; href?: string };
 const marks = (await Promise.all(logos.map(async (logo): Promise<Mark | null> => {
   try {
     if (logo.file && has(logo.file)) {
@@ -43,7 +43,7 @@ const marks = (await Promise.all(logos.map(async (logo): Promise<Mark | null> =>
     }
     if (logo.image) {
       const img = await optimizedLogo(logo.image.src, 92), ratio = img.width / img.height, height = optical(ratio);
-      return { name: logo.name, src: img.src, width: Math.round(height * ratio), height, pad: '0rem', detail: logo.detail, href: logo.href };
+      return { name: logo.name, src: img.src, srcset: img.attributes?.srcset, width: Math.round(height * ratio), height, pad: '0rem', detail: logo.detail, href: logo.href };
     }
   } catch {}
   return null;
@@ -63,10 +63,10 @@ const STILL_MAX = 8;
   {label && <p class="band-label mono">{label}</p>}
   {/* Wenige Kund:innen-Logos (Hochzeit, Runde 6) stehen als ruhige Reihe wie die Presse darunter; ein Laufband bräuchte
        genug Logos, um die Breite ohne Lücke zu füllen */}
-  {marks.length > 0 && marks.length <= STILL_MAX && <ul class="band-row">{marks.map((m) => <li><img class:list={{ detail: m.detail }} src={m.src} width={m.width} height={m.height} style={`height:${m.height / 16}rem;padding:${m.pad}`} alt={m.name} loading="lazy" decoding="async" /></li>)}</ul>}
+  {marks.length > 0 && marks.length <= STILL_MAX && <ul class="band-row">{marks.map((m) => <li><img class:list={{ detail: m.detail }} src={m.src} srcset={m.srcset} width={m.width} height={m.height} style={`height:${m.height / 16}rem;padding:${m.pad}`} alt={m.name} loading="lazy" decoding="async" /></li>)}</ul>}
   {marks.length > STILL_MAX && <div class="logo-marquee" data-loop>
     {[0, 1].map((copy) => <ul class="track" aria-hidden={copy === 1 ? 'true' : undefined}>{marks.map((m) => {
-      const img = <img class:list={{ detail: m.detail }} src={m.src} width={m.width} height={m.height} style={`height:${m.height / 16}rem;padding:${m.pad}`} alt={copy ? '' : m.name} loading="lazy" decoding="async" />;
+      const img = <img class:list={{ detail: m.detail }} src={m.src} srcset={m.srcset} width={m.width} height={m.height} style={`height:${m.height / 16}rem;padding:${m.pad}`} alt={copy ? '' : m.name} loading="lazy" decoding="async" />;
       return <li>{m.href && !copy ? <a href={localHref(m.href)}>{img}</a> : img}</li>;
     })}</ul>)}
   </div>}

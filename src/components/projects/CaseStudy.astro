@@ -18,6 +18,7 @@ import CtaBox from '../CtaBox.astro';
 import YouTubeEmbed from '../YouTubeEmbed.astro';
 import { inquiryPath } from '../../content/occasions.mjs';
 import { optimizedHeroImage, optimizedImage } from '../../lib/media';
+import { resolveCaseImages } from '../../lib/case-images.mjs';
 import { videoPath } from '../../lib/videos';
 import { hasVideo } from './refs';
 
@@ -39,12 +40,16 @@ const available = (await localizedCollection('projects', locale, p => !p.data.dr
 const next = available.find((p) => p.data.showcase!.route === data.nextRoute)
   ?? available.find((p) => p.id !== project.id);
 const nextData = next?.data.showcase;
-const uniqueImages = [...new Set([...data.story.flatMap((s) => (s.image ? [s.image.src] : [])), ...data.gallery.map((p) => p.src)])];
-const images = new Map(await Promise.all(uniqueImages.map(async (src) => [src, await optimizedImage(src)] as const)));
-const nextImage = next?.data.cover ? await optimizedImage(next.data.cover.src) : undefined;
+const { still, images, nextImage } = await resolveCaseImages(
+  {
+    coverSrc: project.data.cover?.src,
+    bodySrcs: [...data.story.flatMap((s) => (s.image ? [s.image.src] : [])), ...data.gallery.map((p) => p.src)],
+    nextSrc: next?.data.cover?.src,
+  },
+  { resolveHero: optimizedHeroImage, resolveBody: optimizedImage },
+);
 const filmLinks = Array.isArray(data.videoLink) ? data.videoLink : data.videoLink ? [data.videoLink] : [];
 const reelSources = caseHeroSources(data.heroVideo);
-const still = project.data.cover ? await optimizedHeroImage(project.data.cover.src) : undefined;
 const count = (n: number) => String(n).padStart(2, '0');
 // Formation: die Aufforderung zum Mitmachen hängt am Eingabegerät und am Renderer (case.js: flache Formation weicht dem
 // Zeiger aus, ein 3D-Kopf aus der Showdatei schaut ihm nach), nicht am redaktionellen Text. Sie kommt daher aus den

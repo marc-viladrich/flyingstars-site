@@ -6,6 +6,7 @@ import FormationFinale from './FormationFinale.astro';
 import { checkPlan, splitSections, withoutStaticLogo, type CornerstoneArticle, type CornerstoneBlock } from './cornerstone/types';
 import type { Story } from './story-scene';
 import { optimizedImage } from '../../lib/media';
+import { youtubePosterRendition } from '../../lib/asset-renditions.mjs';
 import { bundledImageName } from '../../lib/bundled-media.mjs';
 import { brandedShowSection, renderPostLinks, youtubeId } from './post-links.mjs';
 import { youtubeEmbedHtml } from '../youtube-embed.mjs';
@@ -33,10 +34,11 @@ const rendered = original.replace(/<img\b[^>]*>/g, tag => byTag.get(tag) ?? tag)
 const { t } = forPath(Astro.url.pathname);
 const videoIds = [...original.matchAll(/href="([^"]+)"/g)].map(([, href]) => youtubeId(href)).filter((id): id is string => Boolean(id));
 const posters = new Map(await Promise.all([...new Set(videoIds)].map(async (id) => {
-  const file = `public/media/blog/youtube/${id}.webp`;
+  const src = `/media/blog/youtube/${id}.webp`;
+  const file = `public${src}`;
   if (!existsSync(file)) return [id, undefined] as const;
   const { width, height } = await sharp(file).metadata();
-  return [id, { src: `/media/blog/youtube/${id}.webp`, width: width!, height: height! }] as const;
+  return [id, youtubePosterRendition(src, width!, height!)] as const;
 })));
 const html = renderPostLinks(preserveImages ? rendered : withoutStaticLogo(rendered), {
   poster: (id) => posters.get(id),

@@ -5,12 +5,15 @@ import { Image } from 'astro:assets';
 import { resolveImage } from '../lib/bundled-image';
 import { isAsset } from '../lib/asset-renditions.mjs';
 import { assetPicture } from '../lib/media';
-interface Props { src: string; alt: string; width: number; height: number; sizes?: string; loading?: 'lazy' | 'eager'; fetchpriority?: 'high' | 'low' | 'auto'; class?: string }
-const { src, alt, width, height, sizes = '(min-width: 48rem) 50vw, 100vw', loading = 'lazy', fetchpriority, class: cls } = Astro.props;
+interface Props { src: string; alt: string; width: number; height: number; sizes?: string; maxWidth?: number; loading?: 'lazy' | 'eager'; fetchpriority?: 'high' | 'low' | 'auto'; class?: string }
+const { src, alt, width, height, sizes = '(min-width: 48rem) 50vw, 100vw', maxWidth = 1600, loading = 'lazy', fetchpriority, class: cls } = Astro.props;
 const image = resolveImage(src);
+const capW = Math.min(width, maxWidth);
+const capH = capW < width ? Math.round((height * capW) / width) : height;
+const ladder = [320, 480, 720, 960, 1200, 1600].filter((w) => w <= capW);
 // /assets/-Bilder (Editor-Uploads, Drive) reicht <Image> unverändert durch; sie bekommen die Stufen aus asset-renditions.mjs.
-const asset = isAsset(src) ? await assetPicture(src, Math.max(...[400, 640, 960, 1200, 1600].filter(w => w <= width), 400)) : undefined;
-const options = { alt, width, height, sizes, loading, fetchpriority, class: cls, format: 'webp' as const, quality: 68, widths: [400, 640, 960, 1200, 1600].filter(w => w <= width) };
+const asset = isAsset(src) ? await assetPicture(src, Math.max(...ladder, 320)) : undefined;
+const options = { alt, width: capW, height: capH, sizes, loading, fetchpriority, class: cls, format: 'webp' as const, quality: 68, widths: ladder.length ? ladder : [capW] };
 ---
 {asset ? <img src={asset.src} srcset={asset.srcset} sizes={asset.srcset ? sizes : undefined} width={width} height={height} alt={alt} loading={loading} fetchpriority={fetchpriority} class={cls} decoding="async" />
   : typeof image === 'string' ? <Image src={image} {...options} /> : <Image src={image} {...options} />}
