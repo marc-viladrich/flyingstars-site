@@ -11,31 +11,38 @@ export function youtubeId(href) {
   return id && /^[a-z0-9_-]{11}$/i.test(id) ? id : undefined;
 }
 
-const linkOrHeading = /<h[2-6]\b[^>]*>|<p>\s*<a\b([^>]*\bhref="([^"]+)"[^>]*)>((?:(?!<\/?a\b|<\/?p\b)[\s\S])+)<\/a>\s*<\/p>/g;
+const linkOrHeading = /<h([2-6])\b([^>]*)>([\s\S]*?)<\/h\1>|<p>\s*<a\b([^>]*\bhref="([^"]+)"[^>]*)>((?:(?!<\/?a\b|<\/?p\b)[\s\S])+)<\/a>\s*<\/p>/g;
 const contact = /^\/(?:en\/|nl\/)?kontakt\/?(?:[?#].*)?$/;
+const entities = /** @type {Record<string, string>} */ ({ amp: '&', quot: '"', lt: '<', gt: '>', apos: "'", nbsp: ' ' });
+/** Klartext eines HTML-Schnipsels (für Titel und Bedienname des Players, die beim Einsetzen neu maskiert werden). */
+const text = (/** @type {string} */ html) => html.replace(/<[^>]+>/g, '')
+  .replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (entity, hex, dec, name) =>
+    hex ? String.fromCodePoint(parseInt(hex, 16)) : dec ? String.fromCodePoint(Number(dec)) : entities[name.toLowerCase()] ?? entity)
+  .replace(/\s+/g, ' ').trim();
 
-/** @param {string} html @param {(id: string) => boolean} hasThumbnail */
-export function renderPostLinks(html, hasThumbnail) {
+/**
+ * Eigenständige Links eines Artikels (allein im Absatz): YouTube-Filme werden zum Zwei-Klick-Player der Referenzseiten,
+ * die Anfrage bleibt der Hauptknopf, alle anderen (z. B. „Preise ansehen“) sind Textlinks mit Pfeil wie überall auf der
+ * Site (.link, Marc 16.12.2026: Knopfstil gibt es sonst nirgends). Links im Fließtext und Bildlinks bleiben unverändert.
+ * @param {string} html
+ * @param {{ poster: (id: string) => { src: string, width: number, height: number } | undefined,
+ *   embed: (video: { id: string, title: string, poster: { src: string, width: number, height: number } }) => string }} video
+ */
+export function renderPostLinks(html, video) {
   /** @type {string | undefined} */
-  let headingId;
-  let index = 0;
-  return html.replace(linkOrHeading, (tag, attributes, href, label) => {
+  let heading;
+  return html.replace(linkOrHeading, (tag, _level, _headingAttributes, headingHtml, attributes, href, label) => {
     if (!href) {
-      headingId = /\sid="([^"]+)"/.exec(tag)?.[1];
+      heading = text(headingHtml);
       return tag;
     }
     // Retain linked illustrations and pre-styled HTML links.
     if (/<img\b/i.test(label) || /\bclass=/.test(attributes)) return tag;
     const id = youtubeId(href);
-    if (!id || !hasThumbnail(id)) {
-      return `<p><a${attributes} class="btn${contact.test(href) ? ' primary' : ''}">${label}</a></p>`;
-    }
-    const labelId = `post-video-${++index}`;
-    const labelledBy = headingId ? ` aria-labelledby="${labelId} ${headingId}"` : '';
-    return `<p><a${attributes} class="post-media-link"${labelledBy}>
-      <img src="/media/blog/youtube/${id}.webp" width="480" height="270" alt="" loading="lazy" decoding="async">
-      <span class="btn" id="${labelId}"><span class="post-media-play" aria-hidden="true"></span>${label}</span>
-    </a></p>`;
+    const poster = id ? video.poster(id) : undefined;
+    if (id && poster) return video.embed({ id, title: heading || text(label), poster });
+    if (contact.test(href)) return `<p><a${attributes} class="btn primary">${label}</a></p>`;
+    return `<p><a${attributes} class="link">${label} <span aria-hidden="true">→</span></a></p>`;
   });
 }
 

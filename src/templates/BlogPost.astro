@@ -77,7 +77,7 @@ const jsonLd = JSON.stringify({
       <div>
         <p class="post-author-name"><b {...field(authorRecord, ['name'])}>{AUTHOR.name}</b> <span {...field(authorRecord, ['role', locale])}>{authorRole}</span></p>
         <p {...(AUTHOR.authorBio && field(authorRecord, ['authorBio', locale]))}>{authorBio}</p>
-        <a class="btn small" href={teamHref}>{t('blogpost.theTeam')} <span aria-hidden="true">→</span></a>
+        <a class="link" href={teamHref}>{t('blogpost.theTeam')} <span aria-hidden="true">→</span></a>
       </div>
     </aside>
   </article>
@@ -118,8 +118,8 @@ const jsonLd = JSON.stringify({
      Subheadings sind viel zu groß“, gemessen am iPhone: 82 px vor jedem Zwischentitel, bis 167 px zwischen Szenenschritten). */
   .post :global(.post-body :is(h2, h3):first-child) { margin-top: 0; }
   .post :global(.post-body strong) { color: var(--head); font-weight: 600; }
-  .post :global(.post-body a:where(:not(.btn, .post-media-link))) { color: var(--accent); border-bottom: 1px solid var(--accent-line); transition: border-color var(--dur-control), color var(--dur-control); }
-  .post :global(.post-body a:where(:not(.btn, .post-media-link)):hover) { color: var(--amber-light); border-color: var(--accent); }
+  .post :global(.post-body a:where(:not(.btn, .link, .yt-poster))) { color: var(--accent); border-bottom: 1px solid var(--accent-line); transition: border-color var(--dur-control), color var(--dur-control); }
+  .post :global(.post-body a:where(:not(.btn, .link, .yt-poster)):hover) { color: var(--amber-light); border-color: var(--accent); }
   .post :global(.post-body :is(ul, ol)) { padding-left: 1.3em; margin-bottom: 0; }
   .post :global(.post-body li) { padding-left: 0.3em; }
   .post :global(.post-body li + li) { margin-top: 0.5em; }
@@ -133,7 +133,8 @@ const jsonLd = JSON.stringify({
   .post-author .face { width: 4rem; height: 4rem; }
   .post-author-name { display: flex; flex-wrap: wrap; column-gap: var(--space-2); margin-bottom: var(--space-2); }
   .post-author b { color: var(--head); font-weight: 500; }
-  .post-author .btn { margin-top: var(--space-2-5); }
+  /* Textlink mit Pfeil wie überall auf der Site (.link, global.css), kein eigener Knopf (Marc, 16.12.2026) */
+  .post-author .link { margin-top: var(--space-2-5); }
   .post-more { padding-top: 0; }
 
   @media (max-width: 45em) {
