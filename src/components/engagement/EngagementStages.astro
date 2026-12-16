@@ -6,13 +6,13 @@ import DotField from '../DotField.astro';
 import ShowPhoto from '../gallery/ShowPhoto.astro';
 import Formation from './Formation.astro';
 import { partnerVisual, splitSince } from './partners.mjs';
-interface Entry { kicker: string; title: string; text?: string }
+interface Entry { id?: string; kicker: string; title: string; text?: string }
 interface Props { entries: Entry[]; facts: { value: unknown; label: string }[]; level: 'h2' | 'h3' }
 const { entries, facts, level: T } = Astro.props;
 ---
 <ol class="eng-stages">
   {entries.map((e, i) => {
-    const v = partnerVisual(e.title);
+    const v = partnerVisual(e);
     const since = splitSince(facts[i]?.value);
     return <li class="eng-stage">
       {since && <p class="eng-year" aria-hidden="true"><span class="mono">{since.prefix}</span><span class="eng-num">{since.year}</span></p>}
