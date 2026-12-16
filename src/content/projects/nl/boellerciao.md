@@ -137,19 +137,19 @@
         "_key": "k_574bddc97bbecaf7c355"
       },
       {
-        "src": "/assets/aae1f1645adc4690bfdfce952495b83dd969641dab26374dc3ecc8dfb5ceef84.webp",
+        "src": "/assets/f8e8a19eca8c2d59a18e1f9a575d211c4c5f7e7458327213d653442e128d9aac.webp",
         "alt": "Een lichtspiraal gezien vanuit het publiek",
         "caption": "Een lichtspiraal gezien vanuit het publiek",
         "_key": "k_bbf343b40edb860c9e66"
       },
       {
-        "src": "/assets/7108338964f40038b5ee9395f33676f631e44112b49f930f007138e97f6bd30f.webp",
+        "src": "/assets/b808b4c498adb2e2530ebce617589ec904935d217d8c7e8e12c6b83f34d5fdc1.webp",
         "alt": "Diermotieven van lichtpunten",
         "caption": "Diermotieven van lichtpunten",
         "_key": "k_cc5885cae5029c35a18e"
       },
       {
-        "src": "/assets/fb58d41750699311f9ae9f60807b28d6ea5a6935ae7f026bfb1382dde7cec030.webp",
+        "src": "/assets/19b1b429bec15c691197709be06ffb601f485934a72a5a799537f985032edac7.webp",
         "alt": "Dieren in een cirkel van lichtpunten",
         "caption": "Dieren in een cirkel van lichtpunten",
         "_key": "k_84b8e03b65308fa67d7b"
