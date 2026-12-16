@@ -8,13 +8,15 @@ import { lightSize } from './show-light-size.mjs';
 // - Folgt eine Szene in der Show direkt (from = to der vorigen), läuft die Wiedergabe ohne Naht weiter. Alle Ausschnitte
 //   einer Show liegen in einem gemeinsamen Rahmen (frame: "show"); die Kamera gleitet zum Rahmen des neuen Motivs, statt zu
 //   springen, ebenso Helligkeit und Tempo (vorher rastete z. B. der Bokkenrijders-Schriftzug ein).
-// - Sonst und bei Karten oder Schritten: Überblendung. Beide Ausschnitte laufen weiter, jede Drohne geht von ihrem Platz
+// - Im Erzählteil: Lichtwelle am fertigen Motiv, neuer Rahmen im dunklen Schnitt.
+// - Sonst und bei Karten: Überblendung. Beide Ausschnitte laufen weiter, jede Drohne geht von ihrem Platz
 //   in der alten Wolke zu ihrem Platz in der neuen; wer nur auf einer Seite leuchtet, blendet an Ort und Stelle ein oder aus.
 // Tempo je Show und Szene (index.speed, scene.speed), Wolken- und Dunkelphasen schneller (index.gapSpeed, scene.gaps).
 // Bewegung nur, solange die Bühne sichtbar ist, die Seite nicht pausiert (Kopfzeile, eigener Knopf) und keine reduzierte
 // Bewegung gewünscht ist; dann steht je Szene ihr Standbild, Karten und Schritte wechseln es ohne Überblendung.
 import { createCameraTravel, mixTracks, resetAfterDip, sharedFrames } from './show-sequence-transition.mjs';
 import { createSweep } from './show-reel-sweep.mjs';
+import { createStorySweep, STORY_WAVE, storyWindows } from './show-story.mjs';
 import { teaserDirection, moveCamera, highlightReel, reelScenes } from './show-sequence-direction.mjs';
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
@@ -283,7 +285,6 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const BASE = (index.speed ?? 5) * (profile.speed ?? 1);
   const GAP = (index.gapSpeed ?? 1) * (profile.gapSpeed ?? 1);
   const clockForStill = (i, c) => scenes[i].still ?? c.duration / 2;
-  const quietStill = (i) => story && scenes[i].storyStill;
   const softById = new Set(scenes.filter((s) => s.softLight || index.softLight || profile.lightTime).map((s) => s.id));
   // Karten: ein zweiter Teil (part) gehört zur Szene davor
   const cardOf = [];
@@ -296,9 +297,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   // Highlight-Takt nur in der Show oben (Marc, 07.12.2026: „kein Motiv länger als anderthalb Sekunden“, Übergänge kurz):
   // je Ausschnitt Abschnitte dunkel/steht/bewegt (show-sequence-time.mjs), dort mindestens so schnell, dass jeder seine
   // Höchstdauer einhält. Seit 09.12.2026 steht jedes fertig geformte Motiv 1,5 s (Standzeit, scene.stand bzw. index.stand
-  // in Sekunden), Anflug und Auflösen laufen im alten Tempo. Die Geschichte darunter bleibt beim alten Tempo.
+  // in Sekunden), Anflug und Auflösen laufen im alten Tempo. Die Geschichte nutzt die Standzeiten als Einstieg.
   const reel = short ? highlightReel(index.teaser, scenes) : null;
   const sweep = reel && createSweep(reel, T);
+  const storySweep = story && createStorySweep(T);
   // Nur die betroffene Seite lädt ihre eigene Lichtregie. Gemeinsame Clips im
   // Cache bleiben unverändert, auch bei gleichzeitig sichtbarer Geschichte.
   const effect = src.includes('/heiratsantrag-hugenpoet/')
@@ -370,6 +372,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     }
   };
 
+  let storyShot = null, storyCut = null;
   const ready = new Map();
   const get = async (i) => {
     const { id, gaps } = scenes[(i + N) % N];
@@ -377,7 +380,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (effect && !effects.has(c)) effects.set(c, effect(c, Boolean(reel)));
     ready.delete(id); ready.set(id, c);
     if (index.maxCachedClips && ready.size > index.maxCachedClips) {
-      const oldest = [...ready.keys()].find((key) => key !== id && key !== scenes[cur].id && key !== scenes[xf?.to]?.id);
+      const oldest = [...ready.keys()].find((key) => key !== id && key !== scenes[cur].id && key !== scenes[storyCut?.i ?? xf?.to]?.id);
       if (oldest) ready.delete(oldest);
     }
     return c;
@@ -437,7 +440,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
 
   const filterLights = (elapsed) => {
     const seconds = profile.lightTime ?? scenes[xf?.to ?? cur].lightTime ?? index.lightTime;
-    if (!seconds || (!xf && quietStill(cur))) { lit.set(M); return; }
+    if (!seconds) { lit.set(M); return; }
     const k = 1 - Math.exp(-elapsed / seconds);
     for (let o = 0; o < M.length; o += 6) {
       lit[o] = M[o]; lit[o + 1] = M[o + 1];
@@ -449,11 +452,15 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     }
   };
 
+  const outputLights = () => {
+    if (sweep) return sweep(lit, reelTime, view, room);
+    return storyCut ? storySweep(lit, storyCut.time, view, room) : lit;
+  };
   const draw = () => {
     const cw = canvas.width, ch = canvas.height;
     if (!view) { renderer.clear(cw, ch); return; }
     const { s, dot, halo, gain } = view, ox = room.x + room.w / 2 - view.x * s, oy = room.y + room.h / 2 + view.y * s;
-    const output = sweep ? sweep(lit, reelTime, view, room) : lit;
+    const output = outputLights();
     renderer.draw(output, cw, ch, ox, oy, s, dot, halo, gain);
   };
   renderer.setOnRestore(draw);
@@ -483,6 +490,52 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
   const nextOf = (i) => (advance ? (i + 1) % N : i + 1 > range[1] ? range[0] : i + 1);
 
+  // Erst nach dem Laden ausblenden. Bei schnellem Weiterscrollen vom
+  // tatsächlich sichtbaren Lichtbild ausgehen, ohne Aufblitzen oder Zoom.
+  const motionOff = () => reduce() || paused || document.documentElement.classList.contains('motion-paused');
+  const beginStory = (i, clip, windows = storyWindows(scenes[i], clip), part = 0) => {
+    if (storyCut) lit.set(outputLights());
+    const time = view ? -STORY_WAVE : 0;
+    storyCut = { i, clip, windows, part, time, at: performance.now() - time * 1000 };
+  };
+  const updateStoryCut = () => {
+    const cut = storyCut;
+    // Wanduhr: auch bei niedriger Bildrate bleibt der Wechsel kurz.
+    cut.time = motionOff() ? STORY_WAVE : (performance.now() - cut.at) / 1000;
+    if (cut.time >= 0 && storyShot !== cut) {
+      storyShot = cut;
+      cur = cut.i;
+      tau = cut.windows[cut.part].from;
+      rate = rateOf(cur, tau);
+      sample(cut.clip, tau, M);
+      // Die Welle übernimmt den ersten Lichtanstieg, danach gilt wieder scene.attack.
+      soften(cur, scenes[cur].attack ?? 0);
+      lit.set(M);
+      aim = targetOf(cut.clip);
+      view = { ...aim };
+      if (nextOf(cur) !== cur) prefetch(nextOf(cur));
+    }
+    if (cut.time >= STORY_WAVE) storyCut = null;
+  };
+  const stepStory = (dt) => {
+    if (storyCut) return updateStoryCut();
+    const { clip, windows, part } = storyShot;
+    const { from, to } = windows[part];
+    rate += (rateOf(cur, tau) - rate) * (1 - Math.exp(-dt / RATE_T));
+    // Auch kurze Einstellungen bleiben mindestens drei Sekunden im Bild.
+    const end = Math.max(from, to - .05);
+    tau = Math.min(end, tau + (end - from) * dt / 3, advanceTime(cur, tau, dt, rate));
+    sample(clip, tau, M);
+    soften(cur, dt);
+    filterLights(dt);
+    if (tau < end) return;
+    if (part + 1 < windows.length) beginStory(cur, clip, windows, part + 1);
+    else {
+      const n = nextOf(cur);
+      if (clipAt(n)) beginStory(n, clipAt(n));
+    }
+  };
+
   // Der kurze Schnitt nutzt dieselben Spuren, Karten und Bedienelemente.
   // Beim Nachladen am letzten vollständigen Bild warten, keine Einstellung
   // überspringen und keinen Zoom oder Helligkeitsnachlauf über den Schnitt ziehen.
@@ -506,12 +559,12 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     if (!c) return;
     if (xf) {
       const cb = clipAt(xf.to);
-      if (!xf.held) { if (!quietStill(cur)) tau = Math.min(c.duration, advanceTime(cur, tau, dt, rate)); sample(c, tau, A); }
+      if (!xf.held) { tau = Math.min(c.duration, advanceTime(cur, tau, dt, rate)); sample(c, tau, A); }
       if (!cb) { M.set(A); return; }
       xf.u += dt / XFT;
-      xf.tauB = quietStill(xf.to) ? clockForStill(xf.to, cb) : Math.min(cb.duration, advanceTime(xf.to, xf.tauB, dt, rateOf(xf.to, xf.tauB)));
+      xf.tauB = Math.min(cb.duration, advanceTime(xf.to, xf.tauB, dt, rateOf(xf.to, xf.tauB)));
       // Die Standzeit der neuen Szene beginnt erst nach der Überblendung (sonst verging sie bei kurzem Vorlauf darunter)
-      if (paced && !quietStill(xf.to)) {
+      if (paced) {
         const limit = firstStandStart(paceOf(xf.to));
         if (Number.isFinite(limit)) xf.tauB = Math.min(xf.tauB, limit * Math.min(xf.u, 1));
       }
@@ -541,7 +594,6 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       if (xf.u >= 1) { cur = xf.to; tau = xf.tauB; rate = rateOf(cur, tau); xf = null; }
       return;
     }
-    if (quietStill(cur)) return;
     // In die Standzeit ohne Nachlauf: das geglättete Tempo hätte sie sonst mit dem schnelleren Anflug angeschnitten
     // (die Drohnen stehen dort schon, ein Tempowechsel ist nicht zu sehen). Beim Überqueren von stand[0] wird
     // der Rest von dt in die Standzeit übernommen, statt ein Einzelbild einzufrieren.
@@ -607,7 +659,18 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       lit.set(M); glide(0); draw(); run();
       return;
     }
-    if (opts.range) range = opts.range;
+    if (story) {
+      const request = selection;
+      const clip = await get(i).catch(() => null);
+      if (!clip || request !== selection) return;
+      range = opts.range;
+      // Die Reihenfolge der Textabschnitte weicht oft von der Show ab.
+      if (opts.next !== undefined) prefetch(opts.next);
+      beginStory(i, clip);
+      updateStoryCut();
+      draw(); run();
+      return;
+    }
     if (reduce() || paused) { enter(i); await still(i); return; }
     if (i === (xf ? xf.to : cur) && !opts.restart) return;
     startXf(i, Boolean(xf));
@@ -616,15 +679,19 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   };
 
   const frameStep = reel ? null : createFrameStep();
-  const held = () => !active || reduce() || paused || (!xf && quietStill(cur)) || !visible || document.hidden || document.documentElement.classList.contains('motion-paused');
+  const held = () => !active || motionOff() || !visible || document.hidden ||
+    (story && !storyCut && (!storyShot || scenes[cur].storyStill || scenes[cur].stillFade));
   const loop = (now) => {
-    if (held()) { running = false; frameStep?.reset(); return; }
+    if (held()) { run(); return; }
     const dt = frameStep ? frameStep.next(now) : (last ? Math.min(0.05, (now - last) / 1000) : 0);
     last = now;
-    step(dt); if (aim) glide(dt); filterLights(dt); draw();
+    if (story) stepStory(dt);
+    else { step(dt); if (aim) glide(dt); filterLights(dt); }
+    draw();
     run();
   };
   function run() {
+    if (storyCut && motionOff()) { updateStoryCut(); draw(); }
     if (!view || held()) {
       running = false;
       frameStep?.reset();
@@ -638,9 +705,10 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: 0.1 }).observe(canvas);
   document.addEventListener('visibilitychange', run);
   document.addEventListener('flyingstars:motion-change', run);
+  if (story) reduceQuery?.addEventListener('change', run);
   if ('ResizeObserver' in window) new ResizeObserver(() => {
     resize();
-    const c = clipAt(xf ? xf.to : cur);
+    const c = story ? storyShot?.clip : clipAt(xf ? xf.to : cur);
     if (c) { aim = targetOf(c); view = null; glide(0); draw(); }
   }).observe(canvas);
 
@@ -649,8 +717,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     await get(0);
     stepReel((reduce() || document.documentElement.classList.contains('motion-paused')) ? reel.shots[0].seconds * 0.6 : 0.2);
     draw();
-  } else if (reduce()) { enter(0); await still(0); }
-  else {
+  } else if (!story && reduce()) { enter(0); await still(0); }
+  else if (!story) {
     // Runde 6 (Marc: 2–3 s dunkel, bis das erste Motiv erscheint): die Show beginnt kurz vor ihrem ersten Motiv statt am
     // Anfang des dunklen Vorlaufs (scene.gaps[0] = Aufbau aus dem Dunkel bzw. der Wolke)
     const first = await get(0), lead = (scenes[0].gaps ?? []).find(([a]) => a === 0);
@@ -746,8 +814,8 @@ export async function mountShowSequence(root) {
 
 /**
  * Geschichte unter dem Kopf (c-story mit data-story-scene): die klebende Bühne zeigt die Szene des Schritts in der Mitte des
- * Bildschirms und wiederholt sie, über ihre Wolke hinweg; beim Wechsel blendet die Formation ins nächste Bild über (wie die
- * Blog-Szenen). Ein Schritt darf mehrere Szenen nennen („f02 f03“: LED-Wand mit Countdown, dann das Gesicht).
+ * Bildschirms. Der Sweep verbindet die hellen Abschnitte der Originalspuren ohne Kamerafahrt.
+ * Ein Schritt darf mehrere Szenen nennen („f02 f03“: LED-Wand mit Countdown, dann das Gesicht).
  */
 export async function mountStoryShow(root) {
   const canvas = root.querySelector('[data-story-stage]');
@@ -760,7 +828,12 @@ export async function mountStoryShow(root) {
   });
   root.classList.add('seq-ready');
   let shown = -1;
-  const show = (k) => { const r = ranges[k]; if (!r || k === shown) return; shown = k; player.go(r[0], { range: r, restart: true }); };
+  const show = (k) => {
+    const range = ranges[k];
+    if (!range || k === shown) return;
+    shown = k;
+    player.go(range[0], { range, next: ranges[k + 1]?.[0] });
+  };
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(steps.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
   steps.forEach((s) => io.observe(s));
   show(0);

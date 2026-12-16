@@ -1,8 +1,9 @@
 # Showfolge: Takt und Standzeit
 
 Die Showfolge oben in einer Fallstudie (`src/scripts/show-sequence.js`, paced) spielt echte Showausschnitte gerafft. Das
-Zeitmodell steht in `src/scripts/show-sequence-time.mjs`; die Geschichte darunter (story) und einzelne Ausschnitte
-(excerpt) laufen im alten Tempo mit `holds` und sind davon nicht betroffen.
+Zeitmodell steht in `src/scripts/show-sequence-time.mjs`. Einzelne Ausschnitte (excerpt) laufen im alten Tempo mit
+`holds`. Die [Geschichte darunter](case-formationswechsel.md) nutzt seit dem 16.12.2026 die erkannten Standzeiten
+für den Einstieg und überspringt Wolken mit der Lichtwelle des Highlight-Reels.
 
 ## Regel (Marc, 09.12.2026)
 
@@ -38,7 +39,7 @@ Zeitmodell steht in `src/scripts/show-sequence-time.mjs`; die Geschichte darunte
 Holds, die bisher die Standzeit in der Show oben verkürzt haben und jetzt von den 1,5 s ersetzt werden: Böllerciao d01
 `[28,42,1.4]`, d09 `[2,19,1.5]`; Frühlingsfest Essen f01 `[24,35,0.65]`; Ruhrorter Hafenfest r03 `[48,50,0.28]` (Ende der
 Beschleunigungsrampe), r04 `[22,36,1.45]`. Böllerciao d13 `[6,14,1.35]` wirkt weiter (keine Standzeit). In der Geschichte
-gelten alle Holds wie bisher.
+gelten die Holds innerhalb der hellen Passagen. Kurze Einstellungen bleiben dort mindestens drei Sekunden sichtbar.
 
 ## Messen
 
