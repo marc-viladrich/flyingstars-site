@@ -359,6 +359,14 @@ html.motion-paused { scroll-behavior: auto !important; }
   html *, html *::before, html *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   html { scroll-behavior: auto !important; }
 }
+/* Seitenwechsel als kurzer Überblendfade (Marc, 16.12.2026, nice to have). Progressive Enhancement über
+   seitenübergreifende View Transitions (Chrome 126+, Safari 18.2+); ältere Browser wechseln wie bisher ohne Fade.
+   Bei reduzierter Bewegung oder gedrücktem Pause-Knopf kein Fade. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: ease-out; }
+html.motion-paused::view-transition-group(*), html.motion-paused::view-transition-old(*), html.motion-paused::view-transition-new(*) { animation: none !important; }
 
 /* Unterstrich-Effekt für eigenständige Textlinks: EINE Regel für die ganze Seite (Runde 20c, Marc 04.11.2026: einheitlich
    und zentral gepflegt). Linie im Logoverlauf, zeichnet sich in 0,4 s von links ein und zieht sich nach rechts zurück,
