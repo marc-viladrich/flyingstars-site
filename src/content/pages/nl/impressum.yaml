@@ -22,20 +22,20 @@ sections:
       E-mail: [team@flyingstars.art](mailto:team@flyingstars.art)
 
       **Handelsregister**<br>
-      Handelsregisternummer: HRB 16602<br>
+      Handelsregister­nummer: HRB 16602<br>
       Bevoegde rechtbank: Amtsgericht Gelsenkirchen
 
-      **Btw-identificatienummer**<br>
+      **Btw-identificatie­nummer**<br>
       DE346644500
     _key: k_ea941ce80067e7369de9
     mediaSide: right
-translationSourceHash: 24cb8e0f3c792eff42c2c0bb89f0ef22de5f94307d38f8eb01be3919f99fe604
+translationSourceHash: 1553876f049c0a3b5d4c6ecb521665da55b8e80c00a1210d7fe84bf8f28fbbbd
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 24cb8e0f3c792eff42c2c0bb89f0ef22de5f94307d38f8eb01be3919f99fe604
+  sourceFingerprint: 1553876f049c0a3b5d4c6ecb521665da55b8e80c00a1210d7fe84bf8f28fbbbd
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -49,8 +49,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_ea941ce80067e7369de9/body
-      sourceFingerprint: 5894992030088ec174f297475713c85c5d149068c3da98fd3dc05dde6b49317e
-      targetFingerprint: a645cc09a2493d2a2bf8e26391a25e9514ef2ea1321adbcbf35d9d898a293eb8
+      sourceFingerprint: 8b7a6857b88917b497cc781101297aaa895f0c5bcbec95001fe0f42498b705a5
+      targetFingerprint: 9cdfae04cef48f5d71ffe048108ebdcb5768e5dcdd76a462f77cebcd6f969412
       status: adopted-existing
     - address: /sections/@k_ea941ce80067e7369de9/cta
       sourceFingerprint: eed6d507b8a1e26be79efb4a60165592c87d948b0517fa5742c592c4c573bd27

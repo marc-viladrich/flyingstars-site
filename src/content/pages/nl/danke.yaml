@@ -20,12 +20,12 @@ sections:
     doneText: Bedankt, dat helpt ons enorm!
     _key: k_7f812f5f0bc5bd9032db
 translationContractVersion: 2
-translationSourceHash: 68fa1dd70676d8f86fc807a3ea92d87672ab06878e4b76376505633430886cd9
+translationSourceHash: c30c5f0492b2e0723d975235a54476f6ad1656ce90adc38839fe22eacf1feacb
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 68fa1dd70676d8f86fc807a3ea92d87672ab06878e4b76376505633430886cd9
+  sourceFingerprint: c30c5f0492b2e0723d975235a54476f6ad1656ce90adc38839fe22eacf1feacb
   fields:
     - address: /description
       sourceFingerprint: 6bfa13cb779240ee991ca29d5276177274d0f5c2ba6603d4a6936a18f93fc510
@@ -44,7 +44,7 @@ translationEvidence:
       targetFingerprint: 82d12ae8d7203c7eb318343d3e169cfb94ffeb193427dc5ed118d528ef14c0a0
       status: adopted-existing
     - address: /sections/@k_7f812f5f0bc5bd9032db/headline
-      sourceFingerprint: 56b4e4e37d2ece46f46e6d70b909aeb91bc0ec77f24f89c2ed67b296f79c63be
+      sourceFingerprint: 5a829b3cf3ed0fa22068bf4ed49466f3c36d536943278911e091b48a4b4de467
       targetFingerprint: 487e1be0b24eb63851c942988c585ebe7c81dfac5d06ff29516717f26ac37b86
       status: adopted-existing
     - address: /sections/@k_7f812f5f0bc5bd9032db/kicker

@@ -5,7 +5,7 @@ image: /media/wordpress/e5335e03c0f24b635a352d38986c5c1699fe65d337d73502a9a20db4
 sections:
   - type: landingHero
     kicker: Droneshow voor de bruiloft boeken
-    headline: Schilder jullie *liefdesverhaal* aan de hemel
+    headline: Schilder jullie *liefdes­verhaal* aan de hemel
     text: Mogen we jullie ten dans vragen? Op jullie bruiloft brengt onze droneshow jullie sprookje tot leven. Voor ontroerende momenten en een hoogtepunt in de trouwvideo.
     cta:
       label: Show aanvragen
@@ -116,14 +116,14 @@ sections:
     id: choreografie
     kicker: Choreografie op maat
     headline: Zo uniek als jullie *lovestory*
-    text: Een zwerm stralende lichtshowdrones tekent jullie initialen, liefdesverklaringen en insiders aan de nachthemel. Afgestemd op de muziek en op maat van jullie wensen.
+    text: Een zwerm stralende lichtshowdrones tekent jullie initialen, liefdes­verklaringen en insiders aan de nachthemel. Afgestemd op de muziek en op maat van jullie wensen.
     href: /drohnenshow-preise/?anlass=hochzeit&drohnen=100#konfigurator
     cta: Bekijk beelden in de configurator
     loop: hochzeit
     _key: k_52056666f5076b5e0423
   - type: sustainability
     id: familienfreundlich
-    kicker: Gezinsvriendelijk
+    kicker: Gezins­vriendelijk
     headline: Kinderen en *honden* welkom
     text: Anders dan bij vuurwerk is er bij een droneballet geen harde knal, geen storende rook en geen afval met brandgevaar. Alleen een zacht gezoem – en de verwondering van de gasten.
     _key: k_59a09168d2946ce16e34
@@ -138,7 +138,7 @@ sections:
       icon: heart-handshake
     items:
       - icon: globe
-        title: Internationaal
+        title: Inter­nationaal
         text: "Waar jullie ook feesten, wij zijn erbij: in Duitsland, Oostenrijk, Zwitserland of wereldwijd."
         _key: k_f070569c03c9b4b11034
       - icon: shield-check
@@ -155,7 +155,7 @@ sections:
       - hochzeit-recklinghausen
     cards:
       - ref: heiratsantrag-hugenpoet
-        title: Huwelijksaanzoek in Essen
+        title: Huwelijks­aanzoek in Essen
         kicker: Ze zei ja!
         text: Met 220 drones mochten we onze klant Armin helpen zijn Berina voor zich te winnen. Begeleid door een violiste hulden we de hemel boven Schloss Hugenpoet in teder wit.
         _key: k_1cd45074068daabdd5a2
@@ -182,7 +182,7 @@ sections:
             _key: k_2783c106e5d6abc32f17
           - label: Ons team ter plaatse
             _key: k_0cb78b0d15ef58649c64
-          - label: Aansprakelijkheidsdekking tot € 1,3 miljoen
+          - label: Aansprakelijkheids­dekking tot € 1,3 miljoen
             _key: k_7905bc184ed46dace247
         _key: k_6de6ec032d67c38d5810
       - title: Mogelijke extra's
@@ -193,7 +193,7 @@ sections:
           - label: Express bij minder dan 14 dagen voorbereiding
             value: naar werkzaamheden
             _key: k_32a04e8638a5ebde994e
-          - label: Foto- en videomateriaal van de cameradrone
+          - label: Foto- en video­materiaal van de cameradrone
             value: "{{offer.film.priceSuffix}}"
             _key: k_903664b3354da0589651
         _key: k_f5339bfda589f5d657de
@@ -221,7 +221,7 @@ sections:
     safetyRef: safety-concept
     _key: k_6e4f6206d974feea8611
     quality:
-      - title: Exploitatievergunning van het Duitse Luftfahrt-Bundesamt
+      - title: Exploitatie­vergunning van het Duitse Luftfahrt-Bundesamt
         text: sinds juli 2023
         icon: permit
         logo: /brand/logos/quali-lba-weiss.png
@@ -266,7 +266,7 @@ sections:
     headline: Wordt het een *verrassing*?
     text: Of het nu een aanzoek of een cadeau van de familie is, we stemmen alleen met jullie af. De startzone richten we uit het zicht in en de timing regelen we met de locatie.
     button:
-      label: Vraag een verrassingsshow aan
+      label: Vraag een verrassings­show aan
       href: "#anfrage"
     _key: k_ae4a2fbaa25b27dc1ad0
   - type: team
@@ -300,13 +300,13 @@ sections:
     tags:
       - hochzeit-moritz
     _key: k_9db54091e8c639b6fa66
-translationSourceHash: add9f8270f0ca4b1a91eb72adbfdae57268d00ac0583e12a0a6da8d239191bae
+translationSourceHash: ec49b8786b082172d27e728340b183c19d6bd26a0e1b8726eaf06dfc507d11e1
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: add9f8270f0ca4b1a91eb72adbfdae57268d00ac0583e12a0a6da8d239191bae
+  sourceFingerprint: ec49b8786b082172d27e728340b183c19d6bd26a0e1b8726eaf06dfc507d11e1
   fields:
     - address: /description
       sourceFingerprint: 2735fa9e8f9f7cfc6ce41a749fe19489cde79ad6caea29de7140610e2590d0a0
@@ -406,7 +406,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/groups/@k_6de6ec032d67c38d5810/items/@k_7905bc184ed46dace247/label
       sourceFingerprint: 5d218dbb28495c821f32f4ec8ff7a1a45da69d912d5d9c0845f5d651f8e7b302
-      targetFingerprint: 29357b2856011263d62c07247bcd8e759b42bb8a511b091340344921911031a8
+      targetFingerprint: 576d9b270c91d19ab78e1fa3fee418ec3ffe9f65273897e03638133e739c8323
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/groups/@k_6de6ec032d67c38d5810/items/@k_7905bc184ed46dace247/value
       sourceFingerprint: b55ffa97b1314ac8fd6e486244fbfe057d97bb5055ec81b349047c797eeb4d3b
@@ -442,7 +442,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/groups/@k_f5339bfda589f5d657de/items/@k_903664b3354da0589651/label
       sourceFingerprint: 0fb2c39dc93e9dbcfc4c2f89815cc5cb1f1e2fb3133836a9b4d6505c16886429
-      targetFingerprint: 5df47309feb49038676885d7adfabe44805e951db4c5d4a2b0501501a5885793
+      targetFingerprint: 49a67d94d255e8bbe2a931eb177efacd880826fb85cb977b7554cf75174e6f01
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/groups/@k_f5339bfda589f5d657de/items/@k_903664b3354da0589651/value
       sourceFingerprint: cfe2b9a0af019cb782a5312bb8f6043f938cdb7d978be16560297916fec8ecd6
@@ -461,7 +461,7 @@ translationEvidence:
       targetFingerprint: 439a37e5606654956b52ffe7634f8025c02b744991b892db1b34fae1bff26c41
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/text
-      sourceFingerprint: e8fc3b2bb72472399670c4328d4a448c4835cc6d7deb6f21e1f24e94b497ee7c
+      sourceFingerprint: 55545c9560288f74d73b274670c86d1a4000ca9dbd93b759ba6c610c3be9a37c
       targetFingerprint: aeaa242023dadbac5992a33ff40976e6d5eea6f36f3d998b32d1a9e3e827e013
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/unit
@@ -494,7 +494,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_52056666f5076b5e0423/text
       sourceFingerprint: b5707678b7e85f242bd88e336c24a5fbb48d76c4e056ed41568520d42b48de68
-      targetFingerprint: 759229c809d8b88b4aabaf770894c007c7ab335598b2baab7d480f2650845f03
+      targetFingerprint: 8e7c1e845913e816e7337734cfea7bad689cef8e0683e054edbb12912f730054
       status: adopted-existing
     - address: /sections/@k_59a09168d2946ce16e34/campaign
       sourceFingerprint: cf63102267a5165441f483d3b4058ac2b27996e6f5a879a9057c43d7623c3188
@@ -521,8 +521,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_59a09168d2946ce16e34/kicker
-      sourceFingerprint: d79af45c5db60aec5bcd0449d52774e10f02e2746d1fc38c266b5fc35c7164b6
-      targetFingerprint: 0f51eaf84504e118109ca3ddc901f0cd193db661a6f45368bd1abfa0cf4ea1e3
+      sourceFingerprint: e41fcb4f21c2da1f6c19662c9b1d899e295cb65487a639d7d0e02667ec5dd0a3
+      targetFingerprint: 3941e8c0ccba1c7c5288d0665c664c58ba44e89e36ddbb9184febaeafe439c8d
       status: adopted-existing
     - address: /sections/@k_59a09168d2946ce16e34/lines
       sourceFingerprint: 27af41fb882e9ede3bb9a8c9a7f4011d2ab89311709218bf8aa3faf946e25303
@@ -566,7 +566,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_6500b76af74b7dd741ca/cards/@k_1cd45074068daabdd5a2/title
       sourceFingerprint: 09a870951c5d732b7ff9d92293c96f908499c8124c1670dec83a80c08993af06
-      targetFingerprint: 50d86b8a52966de0b41d47e4eaf181648ddb67aa7f1bed6a55edec461655629d
+      targetFingerprint: 15b9e2434884301259b14974167faf2eb3d83d256b9aade215903a7b4d92f0db
       status: adopted-existing
     - address: /sections/@k_6500b76af74b7dd741ca/cta
       sourceFingerprint: b55712213c036673be7b5c9087547283f71f3cf07e4b8da0586dc880c8b7d600
@@ -589,8 +589,8 @@ translationEvidence:
       targetFingerprint: a554dfca60e7247003ed355ac5ef39f823765694dd620cbfd3069b7f34ef16e8
       status: adopted-existing
     - address: /sections/@k_683af193db254741d0d4/headline
-      sourceFingerprint: eb4d6b0421609ba6e25a4a8a431370f31b10482cd5cf44c9f8e7307da81b7cdf
-      targetFingerprint: 4074e355f8a3039a113d8dcae6ba63e2659460c48da82cd923eb0c4bc4bacc47
+      sourceFingerprint: 59983fc6e2dd78530c0860b510168543a37a35b6ad0bd4e24a5f04c6889d6d74
+      targetFingerprint: f71c08bc3d6e814a1f07bc2f1ed760d1b0245d79dbc9b807d62d8a4c7284808c
       status: adopted-existing
     - address: /sections/@k_683af193db254741d0d4/kicker
       sourceFingerprint: 3be192a46565175f995e311d67522310da8b997460a710d5f4020a38614d8139
@@ -665,8 +665,8 @@ translationEvidence:
       targetFingerprint: 7438473bb91cadc4d2a9c3e8eb373c8fb74f61ea813fb8d8394010e42ad61728
       status: adopted-existing
     - address: /sections/@k_6e4f6206d974feea8611/quality/@k_d056058898547d0bb1a9/title
-      sourceFingerprint: d4eead30bdb1d39cc4aa1611959a3a06f5f01979e742c810a1e4e93a69e66fd7
-      targetFingerprint: 96431f5fda3f765119f47d7e7136307b2c84320bad90210e33cc70b714b7e6ed
+      sourceFingerprint: 3bcf45c7946f4e4869d03c6311c43ab891c15ae19864c20472be395e5e6057df
+      targetFingerprint: 7dcdac0d42e04b5f8dcea09e0b6091256303a077f2dd869f5c3f6ccfff01daa4
       status: adopted-existing
     - address: /sections/@k_6e4f6206d974feea8611/responsibilities
       sourceFingerprint: 1ae911f77cba8354ef31d89af1fa4201fa99674a3909a2fef9ef6e5c896cd7fc
@@ -697,7 +697,7 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_9d2cf9c04b90b456039c/items/@k_85e68777aa937b3e85b1/text
-      sourceFingerprint: bab1b7f2fad31f305f8780dabfe54b5ba1a71447a2930737d49f5c004ad549a5
+      sourceFingerprint: 09d7e430d3760f40b806f682c345184ecfd9532c03770a10d385b8ddd0f1475e
       targetFingerprint: 91012bb3f0eac6c77acd532957a0020155390e68b1ab434d4112aba8f469747b
       status: adopted-existing
     - address: /sections/@k_9d2cf9c04b90b456039c/items/@k_85e68777aa937b3e85b1/title
@@ -714,7 +714,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_9d2cf9c04b90b456039c/items/@k_f070569c03c9b4b11034/title
       sourceFingerprint: c8982471c2c9611e3fd6346931cef76e44774c3b23e3d0cf2f250ec84d184510
-      targetFingerprint: 8dd460c27fa1818bb087ecef98813c1c884e60335e08e53f06401a81ec4167ef
+      targetFingerprint: f0e4ed71839956bbceab2e1063eb4280a46c889a48d1cd815435877f6e0a1b59
       status: adopted-existing
     - address: /sections/@k_9d2cf9c04b90b456039c/kicker
       sourceFingerprint: 01b201329bb5e87dd94cfd841802701f63bebb30d612b2869289baead2915496
@@ -766,7 +766,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_ae4a2fbaa25b27dc1ad0/button/label
       sourceFingerprint: 5daece38a93e0a1d37c59f772eeedcc92e887558c31b2103113bea9d030dfc91
-      targetFingerprint: 72fec4aa5ee604a59142e9ce05e6a87c1df96b6512811160cc744692e8af0428
+      targetFingerprint: f060d02caf9a392d1ffe264f5cbed05addbe87beaf2d9f7836b3160355fe3ae1
       status: adopted-existing
     - address: /sections/@k_ae4a2fbaa25b27dc1ad0/headline
       sourceFingerprint: bfdf5f163ce69c84061aaaeca93e8dccb0fbac1ec245a88844acf7c17b05e4bd

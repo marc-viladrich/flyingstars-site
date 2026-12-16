@@ -140,7 +140,7 @@
     "nl": "Uit elkaar halen"
   },
   "blog.sustainability": {
-    "de": "Nachhaltigkeit",
+    "de": "Nach­haltigkeit",
     "en": "Sustainability",
     "nl": "Duurzaamheid"
   },
@@ -177,7 +177,7 @@
   "blogindex.technologyProgrammingAndBackgroundStoriesWrittenByOurTeamMember": {
     "de": "Technik, Programmierung und Hintergründe, aufgeschrieben von {v0} aus unserem Team.",
     "en": "Technology, programming and background stories, written by our team member {v0}.",
-    "nl": "Techniek, programmering en achtergrondverhalen, geschreven door {v0} uit ons team."
+    "nl": "Techniek, programmering en achtergrond­verhalen, geschreven door {v0} uit ons team."
   },
   "blogindex.tellUsWhatYouDLikeToKnowWeLl": {
     "de": "Schreibt uns, was ihr wissen wollt. Wir antworten innerhalb von 48 Stunden.",
@@ -517,7 +517,7 @@
   "configuratorteaser.initialsInsideAHeartAHeartIn2dAsA": {
     "de": "Initialen, die mit mehr Drohnen schärfer werden, eine Taube, ein Herztunnel, Amors Pfeil und zwei Schwäne, Eheringe und ein Solitär in 3D, ein Ring, der seinen Finger findet, anstoßende Sektgläser, eine Hochzeitstorte in 2D und 3D, eine Sektflasche, deren Korken knallt, ein Unendlich-Zeichen, ein Schmetterling, der auf einer Blüte landet und ein Weg durch Rosenbögen zu zwei Ringen",
     "en": "initials becoming sharper with more drones, a dove, a tunnel of hearts, Cupid’s arrow and two swans, wedding rings and a solitaire in 3D, a ring finding its finger, clinking champagne glasses, a wedding cake in 2D and 3D, a champagne bottle popping its cork, an infinity sign, a butterfly landing on a flower and a path through rose arches to two rings",
-    "nl": "initialen die scherper worden met meer drones, een duif, een hartentunnel, de pijl van Amor en twee zwanen, trouwringen en een solitair in 3D, een ring die zijn vinger vindt, klinkende champagneglazen, een bruidstaart in 2D en 3D, een champagnefles waarvan de kurk knalt, een oneindigheidsteken, een vlinder die op een bloem landt en een pad door rozenbogen naar twee ringen"
+    "nl": "initialen die scherper worden met meer drones, een duif, een hartentunnel, de pijl van Amor en twee zwanen, trouwringen en een solitair in 3D, een ring die zijn vinger vindt, klinkende champagneglazen, een bruidstaart in 2D en 3D, een champagnefles waarvan de kurk knalt, een oneindigheids­teken, een vlinder die op een bloem landt en een pad door rozenbogen naar twee ringen"
   },
   "configuratorteaser.openTheShowConfigurator": {
     "de": "Zum Show-Konfigurator",
@@ -552,12 +552,12 @@
   "consent.ads": {
     "de": "Werbeerfolg messen",
     "en": "Measure advertising results",
-    "nl": "Advertentieresultaten meten"
+    "nl": "Advertentie­resultaten meten"
   },
   "consent.analytics": {
     "de": "Besucherstatistik",
     "en": "Visitor statistics",
-    "nl": "Bezoekersstatistieken"
+    "nl": "Bezoekers­statistieken"
   },
   "consent.choices": {
     "de": "Optionale Dienste",
@@ -565,7 +565,7 @@
     "nl": "Optionele diensten"
   },
   "consent.privacy": {
-    "de": "Details in der Datenschutzerklärung",
+    "de": "Details in der Datenschutz­erklärung",
     "en": "Details in our privacy policy",
     "nl": "Details in onze privacyverklaring"
   },
@@ -577,7 +577,7 @@
   "consent.reopen": {
     "de": "Datenschutz-Einstellungen",
     "en": "Privacy settings",
-    "nl": "Privacyinstellingen"
+    "nl": "Privacy­instellingen"
   },
   "consent.revision": {
     "de": "Unsere Zwecke oder Dienste haben sich geändert. Bitte trefft eure Auswahl erneut.",
@@ -617,7 +617,7 @@
   "contact.formDeliveryHasNotBeenSetUpYetNothingWas": {
     "de": "Der Formularversand ist noch nicht eingerichtet. Es wurde nichts gesendet. Die Formularanwendung hat eure Anfrage nicht gespeichert. Bitte schreibt uns direkt an {email}.",
     "en": "Form delivery has not been set up yet. Nothing was sent. The form application has not stored your enquiry. Please email us directly at {email}.",
-    "nl": "Het verzenden van het formulier is nog niet ingesteld. Er is niets verzonden. De formulierapplicatie heeft jullie aanvraag niet opgeslagen. Mail ons rechtstreeks op {email}."
+    "nl": "Het verzenden van het formulier is nog niet ingesteld. Er is niets verzonden. De formulier­applicatie heeft jullie aanvraag niet opgeslagen. Mail ons rechtstreeks op {email}."
   },
   "contact.pleaseChooseAnOccasion": {
     "de": "Bitte wählt einen Anlass.",
@@ -1825,7 +1825,7 @@
     "nl": "Video afspelen"
   },
   "landinghero.weddingShowLabel": {
-    "de": "Drohnenformationen zur Hochzeit: ein Herz in 2D, das zum Herztunnel in 3D wird, eine Taube, ein Ring, der auf den Ringfinger gleitet, eine Sektflasche, deren Korken knallt, eine Hochzeitstorte in 2D und 3D, eine Pralinenschachtel, deren Pralinen zu einem Herz werden, ein Paar beim ersten Tanz, Sektgläser in 2D und 3D und eine Lichtkugel mit goldenem Herz",
+    "de": "Drohnen­formationen zur Hochzeit: ein Herz in 2D, das zum Herztunnel in 3D wird, eine Taube, ein Ring, der auf den Ringfinger gleitet, eine Sektflasche, deren Korken knallt, eine Hochzeitstorte in 2D und 3D, eine Pralinenschachtel, deren Pralinen zu einem Herz werden, ein Paar beim ersten Tanz, Sektgläser in 2D und 3D und eine Lichtkugel mit goldenem Herz",
     "en": "Wedding drone formations: a heart in 2D that becomes a 3D tunnel of hearts, a dove, a ring gliding onto the ring finger, a champagne bottle popping its cork, a wedding cake in 2D and 3D, a box of chocolates whose pralines become a heart, a couple's first dance, champagne glasses in 2D and 3D and a sphere of light with a golden heart",
     "nl": "Droneformaties voor een bruiloft: een hart in 2D dat een hartentunnel in 3D wordt, een duif, een ring die om de ringvinger glijdt, een champagnefles waarvan de kurk knalt, een bruidstaart in 2D en 3D, een bonbondoos waarvan de bonbons een hart worden, een paar bij de eerste dans, champagneglazen in 2D en 3D en een lichtbol met een gouden hart"
   },
@@ -1877,7 +1877,7 @@
   "landingsite.indoorTitle": {
     "de": "Raum mit Startraster, Flugvolumen und Decke als gestaffelte Ebenen",
     "en": "Room with take-off grid, flight volume and ceiling as stacked layers",
-    "nl": "Ruimte met startopstelling, vliegvolume en plafond als gestapelde lagen"
+    "nl": "Ruimte met start­opstelling, vliegvolume en plafond als gestapelde lagen"
   },
   "landingsite.min3M": {
     "de": "mind. 3 m",
@@ -1905,9 +1905,9 @@
     "nl": "Zo plannen we het vlieggebied"
   },
   "landingsite.outdoorTitle": {
-    "de": "Flug- und Sicherheitsbereiche als gestaffelte Ebenen",
+    "de": "Flug- und Sicherheits­bereiche als gestaffelte Ebenen",
     "en": "Flight and safety areas as stacked layers",
-    "nl": "Vlieg- en veiligheidszones als gestapelde lagen"
+    "nl": "Vlieg- en veiligheids­zones als gestapelde lagen"
   },
   "landingsite.part": {
     "de": "unterstützt",
@@ -1915,7 +1915,7 @@
     "nl": "ondersteunt"
   },
   "landingsite.planViewASafetyAreaOfAround100100Metres": {
-    "de": "Schema von oben: Sicherheitsbereich von ca. 100 × 100 Metern, darin die Drohnenlinie und die Start- und Landefläche, das Publikum außerhalb mit Blick auf die Show. Nicht maßstäblich.",
+    "de": "Schema von oben: Sicherheits­bereich von ca. 100 × 100 Metern, darin die Drohnenlinie und die Start- und Landefläche, das Publikum außerhalb mit Blick auf die Show. Nicht maßstäblich.",
     "en": "Plan view: a safety area of around 100 × 100 metres with the drone line and take-off and landing area inside. The audience stands outside, facing the show. Not to scale.",
     "nl": "Bovenaanzicht: een veiligheidszone van circa 100 × 100 meter met daarbinnen de dronelijn en de start- en landingszone. Het publiek staat erbuiten met zicht op de show. Niet op schaal."
   },
@@ -2040,7 +2040,7 @@
     "nl": "Stippenvoorbeeld"
   },
   "logoInquiry.purpose": {
-    "de": "Wir senden das Logo erst mit eurer Anfrage und nutzen es nur für Motivprüfung, Entwurf und Angebot, nicht für Veröffentlichungen. Bitte sendet nur Logos, die ihr dafür verwenden dürft.",
+    "de": "Wir senden das Logo erst mit eurer Anfrage und nutzen es nur für Motivprüfung, Entwurf und Angebot, nicht für Veröffent­lichungen. Bitte sendet nur Logos, die ihr dafür verwenden dürft.",
     "en": "We only send the logo with your enquiry and use it solely to review the motif, prepare a draft and quote, not for publication. Please send only logos you may use for this.",
     "nl": "We versturen het logo pas met jullie aanvraag en gebruiken het alleen om het motief te beoordelen, een ontwerp te maken en een offerte op te stellen, niet voor publicatie. Stuur alleen logo’s die jullie hiervoor mogen gebruiken."
   },
@@ -2122,7 +2122,7 @@
   "logoMode.flex": {
     "de": "Budget-Flexibilität",
     "en": "Budget flexibility",
-    "nl": "Budgetflexibiliteit"
+    "nl": "Budget­flexibiliteit"
   },
   "logoMode.flexFlexible": {
     "de": "Flexibel",
@@ -2747,7 +2747,7 @@
   "packageDetails.asHorizonOnSiteTimecodeSynchronisationAvailable": {
     "de": "Wie HORIZON, Timecode-Synchronisation vor Ort möglich",
     "en": "As HORIZON, on-site timecode synchronisation available",
-    "nl": "Als HORIZON, timecodesynchronisatie ter plaatse mogelijk"
+    "nl": "Als HORIZON, timecode­synchronisatie ter plaatse mogelijk"
   },
   "packageDetails.asHorizonPlusComplex3dAnimations": {
     "de": "Wie HORIZON, dazu komplexe 3D-Animationen",
@@ -2762,7 +2762,7 @@
   "packageDetails.aviationPermitsSafetyZonesAndLiabilityCoverUpTo1": {
     "de": "Luftrechtliche Genehmigung, Sicherheitszonen und Haftpflicht bis 1,3 Mio. € sind immer enthalten.",
     "en": "Aviation permits, safety zones and liability cover up to €1.3 million are always included.",
-    "nl": "Luchtvaartvergunning, veiligheidszones en aansprakelijkheidsdekking tot € 1,3 miljoen zijn altijd inbegrepen."
+    "nl": "Luchtvaart­vergunning, veiligheidszones en aansprakelijkheids­dekking tot € 1,3 miljoen zijn altijd inbegrepen."
   },
   "packageDetails.campaignsFestivalsLargeEvents": {
     "de": "Kampagne, Festival, Großveranstaltung",
@@ -2890,7 +2890,7 @@
     "nl": "Jullie verzamelde feedback in één document, één ronde meer dan in jullie ontwerpniveau."
   },
   "packageDetails.extra.feedback.title": {
-    "de": "Weitere Feedbackschleife",
+    "de": "Weitere Feedback­schleife",
     "en": "Additional feedback round",
     "nl": "Extra feedbackronde"
   },
@@ -2907,7 +2907,7 @@
   "packageDetails.extra.kontrollzone.short": {
     "de": "Luftfahrt-Genehmigung",
     "en": "Aviation permit",
-    "nl": "Luchtvaartvergunning"
+    "nl": "Luchtvaart­vergunning"
   },
   "packageDetails.filmCareListItem": {
     "de": "Rohmaterial-Video",
@@ -2965,7 +2965,7 @@
     "nl": "GEMA-muziek mogelijk bij aanmelding van het evenement"
   },
   "packageDetails.helpObtainingLandownerConsent": {
-    "de": "Hilfe bei der Zustimmung der Grundstückseigentümer:innen",
+    "de": "Hilfe bei der Zustimmung der Grundstücks­eigentümer:innen",
     "en": "Help obtaining landowner consent",
     "nl": "Hulp bij toestemming van grondeigenaren"
   },
@@ -2987,7 +2987,7 @@
   "packageDetails.liabilityCoverUpTo13Million": {
     "de": "Haftpflicht bis 1,3 Mio. €",
     "en": "Liability cover up to €1.3 million",
-    "nl": "Aansprakelijkheidsdekking tot € 1,3 miljoen"
+    "nl": "Aansprakelijkheids­dekking tot € 1,3 miljoen"
   },
   "packageDetails.moreAboutIndoorShows": {
     "de": "Mehr zu Indoor-Shows",
@@ -3050,14 +3050,14 @@
     "nl": "Team ter plaatse"
   },
   "packageDetails.onSiteCrewSafetyPlanAndLiabilityInsurance": {
-    "de": "Team vor Ort, Sicherheitskonzept und Haftpflicht",
+    "de": "Team vor Ort, Sicherheits­konzept und Haftpflicht",
     "en": "On-site crew, safety plan and liability insurance",
-    "nl": "Team ter plaatse, veiligheidsplan en aansprakelijkheidsverzekering"
+    "nl": "Team ter plaatse, veiligheidsplan en aansprakelijkheids­verzekering"
   },
   "packageDetails.onSiteTimecodeSynchronisationAvailable": {
     "de": "Timecode-Synchronisation vor Ort möglich",
     "en": "On-site timecode synchronisation available",
-    "nl": "Timecodesynchronisatie ter plaatse mogelijk"
+    "nl": "Timecode­synchronisatie ter plaatse mogelijk"
   },
   "packageDetails.ourPilotsAndTechniciansSetUpInAround3Hours": {
     "de": "Pilot:innen und Techniker:innen bauen in ca. 3 Stunden auf und fliegen eure Show.",
@@ -3070,7 +3070,7 @@
     "nl": "Vergunning"
   },
   "packageDetails.permitAndSafetyPlan": {
-    "de": "Genehmigung und Sicherheitskonzept",
+    "de": "Genehmigung und Sicherheits­konzept",
     "en": "Permit and safety plan",
     "nl": "Vergunning en veiligheidsplan"
   },
@@ -3095,9 +3095,9 @@
     "nl": "Alle prijzen zijn exclusief btw en reiskosten"
   },
   "packageDetails.productLaunchesCorporateEventsCityFestivals": {
-    "de": "Produktpräsentation, Firmenevent, Stadtfest",
+    "de": "Produkt­präsentation, Firmenevent, Stadtfest",
     "en": "Product launches, corporate events, city festivals",
-    "nl": "Productpresentaties, bedrijfsevenementen, stadsfeesten"
+    "nl": "Product­presentaties, bedrijfs­evenementen, stadsfeesten"
   },
   "packageDetails.rawFootage": {
     "de": "Foto- & Videomaterial",
@@ -3110,7 +3110,7 @@
     "nl": "Ongemonteerd foto- en videomateriaal"
   },
   "packageDetails.safetyPlan": {
-    "de": "Sicherheitskonzept",
+    "de": "Sicherheits­konzept",
     "en": "Safety plan",
     "nl": "Veiligheidsplan"
   },
@@ -3145,14 +3145,14 @@
     "nl": "Eenvoudige 3D-elementen"
   },
   "packageDetails.standardPermitProcedure": {
-    "de": "Standard-Genehmigungsverfahren",
+    "de": "Standard-Genehmigungs­verfahren",
     "en": "Standard permit procedure",
-    "nl": "Standaard vergunningsprocedure"
+    "nl": "Standaard vergunnings­procedure"
   },
   "packageDetails.standardProcedure": {
     "de": "Standardverfahren",
     "en": "Standard procedure",
-    "nl": "Standaardprocedure"
+    "nl": "Standaard­procedure"
   },
   "packageDetails.storytelling3d": {
     "de": "3D-Storytelling",
@@ -3217,7 +3217,7 @@
   "packageDetails.weHandleAllCommunicationWithPublicOfficesAndAuthorities": {
     "de": "Wir übernehmen die gesamte Kommunikation mit Ämtern und Behörden.",
     "en": "We handle all communication with public offices and authorities.",
-    "nl": "We verzorgen alle communicatie met overheidsinstanties."
+    "nl": "We verzorgen alle communicatie met overheids­instanties."
   },
   "packageDetails.weProgrammeTheShowForYourSiteMusicAndMotifs": {
     "de": "Wir programmieren die Show für euren Showbereich, eure Musik und eure Motive.",
@@ -3237,7 +3237,7 @@
   "packageDetails.youProvideTheOnSiteSoundSystemAsTheEvent": {
     "de": "Die Beschallung vor Ort stellt ihr als Veranstalter:innen.",
     "en": "You provide the on-site sound system as the event organiser.",
-    "nl": "Jullie verzorgen als organisator de geluidsinstallatie ter plaatse."
+    "nl": "Jullie verzorgen als organisator de geluids­installatie ter plaatse."
   },
   "packageDetails.youReviewAndApproveYourCustomElementsBeforeTheShow": {
     "de": "Eure eigenen Elemente seht ihr vor der Show und gebt sie frei, ab HORIZON als Videovorschau.",
@@ -3260,9 +3260,9 @@
     "nl": "Jullie logo nauwkeurig aan de hemel"
   },
   "packageDetails.yourOwnProductionForProductLaunchesLargeCorporateEventsAnd": {
-    "de": "Die eigene Inszenierung für Produktpräsentationen, große Firmenevents und Stadtfeste.",
+    "de": "Die eigene Inszenierung für Produkt­präsentationen, große Firmenevents und Stadtfeste.",
     "en": "Your own production for product launches, large corporate events and city festivals.",
-    "nl": "Een eigen productie voor productpresentaties, grote bedrijfsevenementen en stadsfeesten."
+    "nl": "Een eigen productie voor product­presentaties, grote bedrijfs­evenementen en stadsfeesten."
   },
   "packages.enquiry": {
     "de": "anfragen",
@@ -3510,12 +3510,12 @@
     "nl": "Basispakket · excl. btw, plus reiskosten"
   },
   "preise.formula.base.text": {
-    "de": "Im Paket enthalten sind {n} Drohnen, Design von uns, Show-Logistik, Genehmigung, Sicherheitskonzept, Haftpflicht und Musik.",
+    "de": "Im Paket enthalten sind {n} Drohnen, Design von uns, Show-Logistik, Genehmigung, Sicherheits­konzept, Haftpflicht und Musik.",
     "en": "The package includes {n} drones, our design, show logistics, permits, safety planning, liability insurance and music.",
-    "nl": "Het pakket omvat {n} drones, ons ontwerp, de showlogistiek, vergunningen, een veiligheidsplan, aansprakelijkheidsverzekering en muziek."
+    "nl": "Het pakket omvat {n} drones, ons ontwerp, de showlogistiek, vergunningen, een veiligheidsplan, aansprakelijkheids­verzekering en muziek."
   },
   "preise.formula.discount.label": {
-    "de": "Frühbuchungsrabatt",
+    "de": "Frühbuchungs­rabatt",
     "en": "Early booking discount",
     "nl": "Vroegboekkorting"
   },
@@ -3617,7 +3617,7 @@
   "preise.horizon.tag": {
     "de": "Die individuelle Inszenierung für Launches, große Firmenevents und Stadtmarketing.",
     "en": "The custom production for launches, large corporate events and city marketing.",
-    "nl": "De individuele enscenering voor lanceringen, grote bedrijfsevenementen en citymarketing."
+    "nl": "De individuele enscenering voor lanceringen, grote bedrijfs­evenementen en citymarketing."
   },
   "preise.inc.crew": {
     "de": "Team vor Ort",
@@ -3635,9 +3635,9 @@
     "nl": "Min. {min} min. showtijd"
   },
   "preise.inc.insurance": {
-    "de": "Haftpflichtversicherung",
+    "de": "Haftpflicht­versicherung",
     "en": "Liability insurance",
-    "nl": "Aansprakelijkheidsverzekering"
+    "nl": "Aansprakelijkheids­verzekering"
   },
   "preise.inc.music": {
     "de": "Musik",
@@ -3650,7 +3650,7 @@
     "nl": "EU-brede vergunning"
   },
   "preise.inc.safety": {
-    "de": "Sicherheitskonzept",
+    "de": "Sicherheits­konzept",
     "en": "Safety plan",
     "nl": "Veiligheidsplan"
   },
@@ -3660,14 +3660,14 @@
     "nl": "Techniek"
   },
   "preise.incHeadline": {
-    "de": "Diese Dienstleistungen sind *immer dabei*",
+    "de": "Diese Dienst­leistungen sind *immer dabei*",
     "en": "These services are *always included*",
     "nl": "Deze diensten zijn *altijd inbegrepen*"
   },
   "preise.incItem.crew": {
     "de": "Pilot:innen, Techniker:innen und Sicherheitskräfte.",
     "en": "Pilots, technicians and security staff.",
-    "nl": "Piloten, technici en beveiligingspersoneel."
+    "nl": "Piloten, technici en beveiligings­personeel."
   },
   "preise.incItem.design": {
     "de": "Maßgeschneiderte Kombination aus Motiven und Musik.",
@@ -3710,7 +3710,7 @@
     "nl": "Inbegrepen in de prijs"
   },
   "preise.incNote": {
-    "de": "Zustimmung des Grundstückseigentümers (Hilfe buchbar, ab „Gemeinsam“ inklusive), Freigaben und Ton vor Ort.",
+    "de": "Zustimmung des Grundstücks­eigentümers (Hilfe buchbar, ab „Gemeinsam“ inklusive), Freigaben und Ton vor Ort.",
     "en": "Landowner consent (help can be booked, included from “Together”), approvals and on-site sound.",
     "nl": "Toestemming van de grondeigenaar (hulp boekbaar, vanaf ‘Samen’ inbegrepen), goedkeuringen en geluid ter plaatse."
   },
@@ -3755,9 +3755,9 @@
     "nl": "Feedbackrondes totaal"
   },
   "preise.loopsHeadline": {
-    "de": "Eure Feedbackschleifen",
+    "de": "Eure Feedback­schleifen",
     "en": "Your feedback rounds",
-    "nl": "Jullie feedbackrondes"
+    "nl": "Jullie feedback­rondes"
   },
   "preise.loopsNote": {
     "de": "Eine Feedbackschleife ist euer gesammeltes Feedback in einem Dokument. Jede weitere Schleife kostet {price} netto.",
@@ -3790,7 +3790,7 @@
     "nl": "Op verzoek vooraf een afspraak ter plaatse"
   },
   "preise.odyssey.p3": {
-    "de": "Professionelle Videodokumentation",
+    "de": "Professionelle Video­dokumentation",
     "en": "Professional video documentation",
     "nl": "Professionele videodocumentatie"
   },
@@ -3822,7 +3822,7 @@
   "preise.pkgKicker": {
     "de": "Beispielhafte Preise",
     "en": "Example prices",
-    "nl": "Voorbeeldprijzen"
+    "nl": "Voorbeeld­prijzen"
   },
   "preise.pkgText": {
     "de": "Unsere Pakete bieten euch einen praktischen Startpunkt. Ihr könnt sie beliebig erweitern.",
@@ -3865,9 +3865,9 @@
     "nl": "GEMA-vrije muziek of bij aanmelding gelicentieerde muziek"
   },
   "preise.spark.p3": {
-    "de": "Standard-Genehmigungsverfahren für simple Locations",
+    "de": "Standard-Genehmigungs­verfahren für simple Locations",
     "en": "Standard permit procedure for simple locations",
-    "nl": "Standaard vergunningsprocedure voor eenvoudige locaties"
+    "nl": "Standaard vergunnings­procedure voor eenvoudige locaties"
   },
   "preise.spark.story": {
     "de": "Individuelle 2D-Storyline aus Initialen, Logos oder Stadtwappen, kombiniert mit beliebten Formationen wie Herzen, Ringe und Sektgläser.",
@@ -3992,7 +3992,7 @@
   "preise.tiersKicker": {
     "de": "Design-Mitsprache",
     "en": "Design involvement",
-    "nl": "Ontwerpinspraak"
+    "nl": "Ontwerp­inspraak"
   },
   "preise.tiersText": {
     "de": "Gebt möglichst viel an uns ab oder seid bei jedem Schritt live dabei. Ihr legt fest, wie hoch euer Aufwand ist.",
@@ -4135,9 +4135,9 @@
     "nl": "Planning in minder dan 14 dagen"
   },
   "preise.x.express.text": {
-    "de": "Durch schnellere Genehmigungsverfahren können wir den Prozess beschleunigen.",
+    "de": "Durch schnellere Genehmigungs­verfahren können wir den Prozess beschleunigen.",
     "en": "Faster permit procedures let us speed up the process.",
-    "nl": "Door snellere vergunningsprocedures kunnen we het proces versnellen."
+    "nl": "Door snellere vergunnings­procedures kunnen we het proces versnellen."
   },
   "preise.x.express.title": {
     "de": "Express",
@@ -4155,7 +4155,7 @@
     "nl": "Verzamelde feedback, een extra ronde."
   },
   "preise.x.feedback.title": {
-    "de": "Weitere Feedbackschleife",
+    "de": "Weitere Feedback­schleife",
     "en": "Additional feedback round",
     "nl": "Extra feedbackronde"
   },
@@ -4177,7 +4177,7 @@
   "preise.x.film.title": {
     "de": "Foto- & Videomaterial",
     "en": "Photo & video footage",
-    "nl": "Foto- en videomateriaal"
+    "nl": "Foto- en video­materiaal"
   },
   "preise.x.from": {
     "de": "ab {price} netto",
@@ -4232,7 +4232,7 @@
   "preise.x.kontrollzone.title": {
     "de": "Komplexe Luftfahrt-Genehmigung",
     "en": "Complex aviation permit",
-    "nl": "Complexe luchtvaartvergunning"
+    "nl": "Complexe luchtvaart­vergunning"
   },
   "preise.x.request": {
     "de": "Preis auf Anfrage",
@@ -4412,7 +4412,7 @@
   "pricingpage.serviceComparisonTableScrollHorizontally": {
     "de": "Alle Leistungen im Vergleich (Tabelle, horizontal scrollbar)",
     "en": "Service comparison table, scroll horizontally",
-    "nl": "Vergelijkingstabel van diensten, horizontaal te scrollen"
+    "nl": "Vergelijkings­tabel van diensten, horizontaal te scrollen"
   },
   "pricingpage.servicesInTheSparkHorizonAndOdysseyPackages": {
     "de": "Leistungen der Pakete SPARK, HORIZON und ODYSSEY",
@@ -5192,7 +5192,7 @@
   "showConfigurator.exampleBerlinTvTowerWithWarningLight": {
     "de": "Beispiel: Berliner Fernsehturm mit Warnlicht",
     "en": "Example: Berlin TV Tower with a warning light",
-    "nl": "Voorbeeld: Berlijnse televisietoren met waarschuwingslicht"
+    "nl": "Voorbeeld: Berlijnse televisietoren met waarschuwings­licht"
   },
   "showConfigurator.exampleLogoIn3dWithLightGlimmer": {
     "de": "Beispiel-Logo in 3D mit Lichtschimmer",
@@ -5592,17 +5592,17 @@
   "showConfigurator.potteryWheel": {
     "de": "Töpferscheibe",
     "en": "Potter's wheel",
-    "nl": "Pottenbakkersschijf"
+    "nl": "Pottenbakkers­schijf"
   },
   "showConfigurator.potteryWheel3dCaption": {
     "de": "Eine Vase in 3D dreht auf der Töpferscheibe, zwei Hände formen ihre Wand",
     "en": "A vase in 3D turns on the potter's wheel, two hands shape its wall",
-    "nl": "Een vaas in 3D draait op de pottenbakkersschijf, twee handen vormen de wand"
+    "nl": "Een vaas in 3D draait op de pottenbakkers­schijf, twee handen vormen de wand"
   },
   "showConfigurator.potteryWheelStoryCaption": {
     "de": "Auf der Töpferscheibe wächst aus einem Klumpen Ton eine Vase und bekommt ihre Glasur",
     "en": "On the potter's wheel a lump of clay grows into a vase and gets its glaze",
-    "nl": "Op de pottenbakkersschijf groeit een klomp klei uit tot een vaas en krijgt zijn glazuur"
+    "nl": "Op de pottenbakkers­schijf groeit een klomp klei uit tot een vaas en krijgt zijn glazuur"
   },
   "showConfigurator.pralinen": {
     "de": "Pralinenschachtel",
@@ -5670,7 +5670,7 @@
     "nl": "GT-sportwagen"
   },
   "showConfigurator.rentiersprung.caption3d": {
-    "de": "Ein Rentier mit goldenem Geweih zieht den Weihnachtsschlitten",
+    "de": "Ein Rentier mit goldenem Geweih zieht den Weihnachts­schlitten",
     "en": "A reindeer with golden antlers pulls Santa’s sleigh",
     "nl": "Een rendier met een gouden gewei trekt de kerstarrenslee"
   },
@@ -6475,7 +6475,7 @@
     "nl": "Wijnglas"
   },
   "showConfigurator.weltenuhr.caption3d": {
-    "de": "Astronomische 3D-Weltenuhr mit ineinandergreifenden Messing-Zahnrädern",
+    "de": "Astronomische 3D-Weltenuhr mit ineinander­greifenden Messing-Zahnrädern",
     "en": "Astronomical 3D clockwork with interlocking brass gears",
     "nl": "Astronomische 3D-wereldklok met in elkaar grijpende messing tandwielen"
   },
@@ -7317,7 +7317,7 @@
   "youtube.note": {
     "de": "Mit dem Klick lädt YouTube das Video im erweiterten Datenschutzmodus. Dabei werden Daten an Google übertragen.",
     "en": "Clicking loads the video from YouTube in privacy-enhanced mode. Data is transferred to Google in the process.",
-    "nl": "Met de klik laadt YouTube de video in de privacyvriendelijke modus. Daarbij worden gegevens naar Google verzonden."
+    "nl": "Met de klik laadt YouTube de video in de privacy­vriendelijke modus. Daarbij worden gegevens naar Google verzonden."
   },
   "youtube.play": {
     "de": "Video abspielen",
@@ -7325,7 +7325,7 @@
     "nl": "Video afspelen"
   },
   "contactform.earlyHint": {
-    "de": "Bucht ihr mindestens sechs Monate im Voraus, erhaltet ihr ab {drones} Drohnen {percent} Frühbuchungsrabatt, bei Indoor-Shows unabhängig von der Größe.",
+    "de": "Bucht ihr mindestens sechs Monate im Voraus, erhaltet ihr ab {drones} Drohnen {percent} Frühbuchungs­rabatt, bei Indoor-Shows unabhängig von der Größe.",
     "en": "Book at least six months ahead for a {percent} early booking discount on shows with {drones} drones or more, and on indoor shows of any size.",
     "nl": "Boek minstens zes maanden van tevoren voor {percent} vroegboekkorting op shows vanaf {drones} drones, bij indoorshows ongeacht de grootte."
   },
@@ -7402,7 +7402,7 @@
   "preise.tier.gemeinsam.5": {
     "de": "Komplexe Genehmigungen in der Luftfahrt",
     "en": "Complex aviation permits",
-    "nl": "Complexe luchtvaartvergunningen"
+    "nl": "Complexe luchtvaart­vergunningen"
   },
   "preise.tier.detail.1": {
     "de": "Kreativ-Workshop",

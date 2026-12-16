@@ -31,11 +31,11 @@ sections:
   # /nachhaltigkeit/, hier führt der Link dorthin.
   - type: sustainability
     id: nachhaltigkeit
-    kicker: Nachhaltigkeit
+    kicker: Nach­haltigkeit
     headline: Feste feiern, bei denen alle *willkommen* sind
     text: "Hunde, Kinder, die Natur: Große Teile unserer Gesellschaft bleiben einem Feuerwerk lieber fern. Wir feiern lieber Feste, die uns alle begeistern. Mit Drohnenshows bieten wir deshalb eine Alternative zu Knall, Müll und Rauch des Feuerwerks. Und setzen regelmäßig Zeichen für Demokratie und Umweltschutz in den Himmel."
     gallery: willkommen
-    cta: { label: Zur Nachhaltigkeit, href: /nachhaltigkeit/ }
+    cta: { label: Zur Nach­haltigkeit, href: /nachhaltigkeit/ }
     _key: k_0fa41045b869c8273b40
 
   # Drei Werte über die volle Breite. „Nachhaltigkeit“ ist seit Runde 14 kein Wert mehr (Moritz, 21.11.2026: als Wert
@@ -122,7 +122,7 @@ sections:
     headline: Zu Hause in *NRW*
     # Marc, 18.11.2026: Anschriften als eigene Blöcke unter dem Text (aus den Kontaktdaten), Moritz' Einladung und der
     # Satz zum Triple Z bleiben wörtlich; der Post-Satz steckt jetzt im Block „Hauptsitz“
-    text: Besucht ihr uns mal auf einen Kaffee? Dann laden wir euch gerne in unser Büro ein. Hier sitzen wir im Triple Z, dem Gründungszentrum Zeche Zollverein, umgeben von innovativem Start-up-Spirit und nordrhein-westfälischer Industrietradition.
+    text: Besucht ihr uns mal auf einen Kaffee? Dann laden wir euch gerne in unser Büro ein. Hier sitzen wir im Triple Z, dem Gründungszentrum Zeche Zollverein, umgeben von innovativem Start-up-Spirit und nordrhein-westfälischer Industrie­tradition.
     places:
       - { label: Büro, role: Besuch auf einen Kaffee, address: visit, icon: coffee, lat: 51.492, lon: 7.041, "_key": "k_e306a90123055df8f90a" }
       - { label: Hauptsitz, role: Post, address: post, icon: mailbox, lat: 51.508, lon: 7.104, "_key": "k_4f2fced46fdc7f3b8b94" }

@@ -6,7 +6,7 @@ description: "Show planen, Angebot anfordern, Fragen stellen ✓ Erreichbar per 
 sections:
   - type: contactForm
     kicker: Kontakt
-    headline: Wir freuen uns darauf, euch *kennenzulernen*
+    headline: Wir freuen uns darauf, euch *kennen­zulernen*
     text: Plant eure Show mit uns, stellt eure Fragen (vielleicht hilft euch unser FAQ?) oder reserviert einen Termin für 2027 und 2028. Wir antworten euch spätestens in 48 Stunden.
     _key: k_f0a092b80d21327d2779
 

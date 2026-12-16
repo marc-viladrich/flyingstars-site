@@ -43,9 +43,9 @@ Das „Gehirn“ der Drohne. Hier laufen alle Sensordaten zusammen und von hier 
 
 ### Propeller \& Motoren
 
-Die Motoren treiben die Propeller an – meist mit hoher Präzision und in Sekundenbruchteilen regelbar. Gute Drohnen setzen auf bürstenlose Elektromotoren für mehr Effizienz und Langlebigkeit. Die Auswahl der Motoren beeinflusst die Drehzahl und somit die Leistung der Drohne. Ebenso ist die Auswahl der Propeller entscheidend, da die Anzahl und Anordnung der Propeller die Flugleistung, das Gewicht und die Stabilität der Drohne beeinflussen.
+Die Motoren treiben die Propeller an – meist mit hoher Präzision und in Sekunden­bruchteilen regelbar. Gute Drohnen setzen auf bürstenlose Elektromotoren für mehr Effizienz und Langlebigkeit. Die Auswahl der Motoren beeinflusst die Drehzahl und somit die Leistung der Drohne. Ebenso ist die Auswahl der Propeller entscheidend, da die Anzahl und Anordnung der Propeller die Flugleistung, das Gewicht und die Stabilität der Drohne beeinflussen.
 
-### Akku \& Stromversorgung
+### Akku \& Strom­versorgung
 
 Ohne Energie kein Flug. Die meisten Drohnen nutzen leistungsstarke Lithium-Polymer-Akkus. Sie liefern viel Energie bei geringem Gewicht – allerdings mit begrenzter Flugzeit (oft 15–30 Minuten).
 
@@ -53,12 +53,12 @@ Ohne Energie kein Flug. Die meisten Drohnen nutzen leistungsstarke Lithium-Polym
 
 Damit die Drohne stabil bleibt und ihre Lage erkennt, kommen verschiedene Sensoren zum Einsatz. Diese Sensoren sind Teil der technischen Grundlagen, die für das Verständnis der Funktionsweise von Drohnen essenziell sind:
 
-- **Gyroskop \& Beschleunigungssensor** (erkennen Drehung und Bewegung)
+- **Gyroskop \& Beschleunigungs­sensor** (erkennen Drehung und Bewegung)
 - **Barometer** (ermittelt Flughöhe)
-- **GPS** (zur Positionsbestimmung)
+- **GPS** (zur Positions­bestimmung)
 - **Kompass** (zur Ausrichtung)
 
-Je nach Modell kommen auch Ultraschallsensoren oder optische Flusssensoren hinzu, z. B. für das Halten der Position in Innenräumen.
+Je nach Modell kommen auch Ultraschall­sensoren oder optische Flusssensoren hinzu, z. B. für das Halten der Position in Innenräumen.
 
 ### Kamera \& Gimbal
 
@@ -82,7 +82,7 @@ Der Pilot muss dabei nicht jede Bewegung einzeln steuern – die Technik überni
 
 Durch **GPS-Module** kann eine Drohne ihre Position präzise erkennen und halten – selbst bei Wind oder in großer Höhe. Dadurch wird das Fliegen einfacher und sicherer.
 
-Sobald das GPS aktiviert ist, kann die Drohne auf Knopfdruck schwebend in der Luft stehen bleiben, automatisch zum Startpunkt zurückfliegen oder einer Route folgen. Einige Modelle speichern sogar automatisch ihre Startposition beim Abheben – wichtig für Notfälle oder Verbindungsabbrüche.
+Sobald das GPS aktiviert ist, kann die Drohne auf Knopfdruck schwebend in der Luft stehen bleiben, automatisch zum Startpunkt zurückfliegen oder einer Route folgen. Einige Modelle speichern sogar automatisch ihre Startposition beim Abheben – wichtig für Notfälle oder Verbindungs­abbrüche.
 
 In Kombination mit Höhenmesser, Kompass und anderen Sensoren ergibt sich ein beeindruckendes Maß an Autonomie – und das auf kleinstem Raum.
 
@@ -90,7 +90,7 @@ In Kombination mit Höhenmesser, Kompass und anderen Sensoren ergibt sich ein be
 
 Die Antwort ist ein Zusammenspiel aus Auftrieb, Sensorik, Rechentechnik und Steuerung. All das sorgt dafür, dass moderne Drohnen stabil, sicher und intuitiv fliegen – egal ob für Luftaufnahmen, Inspektionen, [Drohnenshows](/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/) oder einfach nur zum Spaß.
 
-## Als FlyingStars haben wir uns auf professionelle Drohnenshows spezialisiert
+## Als FlyingStars haben wir uns auf professio­nelle Drohnenshows spezialisiert
 
 Als Experten für **hochwertige Drohnen-Lichtshows** bringen wir innovative Technologie und kreative Konzepte zusammen, um spektakuläre visuelle Erlebnisse zu schaffen. Ob für Sport-Events, große Stadtfeste, Company Evens oder auch private Feiern.
 

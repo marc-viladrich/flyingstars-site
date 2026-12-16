@@ -9,7 +9,7 @@ cover: {"src": "/assets/be264b2bff2420beab51f34aef42c9d37d3c2d684e4270aa35705a89
 draft: false
 ---
 
-Drohnen im Dunkeln zu fliegen, übt auf viele eine besondere Faszination aus. Wenn die Welt zur Ruhe kommt und die Lichter der Stadt oder die natürliche Dunkelheit der Landschaft übernehmen, entsteht eine einzigartige Atmosphäre. Für Fotograf:innen, Technikbegeisterte und Kreative bieten sich hier ganz neue Perspektiven – aber auch Herausforderungen. Denn der Flug bei Dunkelheit ist nicht nur reizvoll, sondern verlangt auch besondere Sorgfalt, Planung und rechtliches Know-how.
+Drohnen im Dunkeln zu fliegen, übt auf viele eine besondere Faszination aus. Wenn die Welt zur Ruhe kommt und die Lichter der Stadt oder die natürliche Dunkelheit der Landschaft übernehmen, entsteht eine einzigartige Atmosphäre. Für Fotograf:innen, Technik­begeisterte und Kreative bieten sich hier ganz neue Perspektiven – aber auch Herausforderungen. Denn der Flug bei Dunkelheit ist nicht nur reizvoll, sondern verlangt auch besondere Sorgfalt, Planung und rechtliches Know-how.
 
 ## Rechtliche Grundlagen
 
@@ -17,13 +17,13 @@ Gute Nachricht zuerst: In der OPEN-Kategorie benötigt ihr keine zusätzliche Ge
 
 Die wichtigste Voraussetzung: Die Drohne muss mit einem grünen Blinklicht ausgestattet sein. Dieses soll gewährleisten, dass sie am Himmel gut zu erkennen ist und sich klar von bemannten Luftfahrzeugen unterscheidet. Bei vielen Modellen ist diese Beleuchtung bereits ab Werk vorhanden – häufig über Status-LEDs an den Propellerarmen.
 
-Für Drohnen der Klassen C1, C2 und C3 ist das Blinklicht sogar Pflicht und der Hersteller muss die Nachtflugtauglichkeit garantieren.
+Für Drohnen der Klassen C1, C2 und C3 ist das Blinklicht sogar Pflicht und der Hersteller muss die Nachtflug­tauglichkeit garantieren.
 
 ### Was gilt für gewerbliche Flüge bei Nacht?
 
 Die rechtlichen Rahmenbedingungen für Drohnen – egal ob bei Tag oder Nacht – richten sich seit 2021 nach der EU-Drohnenverordnung (EU 2019/947). Diese wurde von der Europäischen Agentur für Flugsicherheit (EASA) erarbeitet und gilt in allen EU-Mitgliedstaaten.
 
-Statt zwischen „privat“ und „gewerblich“ zu unterscheiden, teilt die Verordnung Drohnenflüge in drei Betriebskategorien ein:
+Statt zwischen „privat“ und „gewerblich“ zu unterscheiden, teilt die Verordnung Drohnenflüge in drei Betriebs­kategorien ein:
 
 #### 1\. OPEN-Kategorie (geringes Risiko)
 
@@ -37,24 +37,24 @@ Auch gewerbliche Flüge bei Nacht sind in der OPEN-Kategorie grundsätzlich erla
 
 #### 2\. SPEZIELLE Kategorie (mittleres Risiko)
 
-Wenn ihr mit Drohnen außerhalb der OPEN-Regeln fliegen wollt – z. B. außer Sichtweite (BVLOS), über Menschenansammlungen oder mit besonders großen Drohnen – braucht ihr:
+Wenn ihr mit Drohnen außerhalb der OPEN-Regeln fliegen wollt – z. B. außer Sichtweite (BVLOS), über Menschen­ansammlungen oder mit besonders großen Drohnen – braucht ihr:
 
-- eine betriebsspezifische Genehmigung (z. B. SORA – Specific Operations Risk Assessment),
+- eine betriebs­spezifische Genehmigung (z. B. SORA – Specific Operations Risk Assessment),
 - ggf. eine Flugerlaubnis für Nachtflüge, je nach Szenario,
 - eine Registrierung eures Unternehmens als Betreiber,
 - und einen EU-Fernpiloten-Zeugnis (z. B. A2 oder höher).
 
-#### 3\. ZULASSUNGSPFLICHTIGE Kategorie (hohes Risiko)
+#### 3\. ZULASSUNGS­PFLICHTIGE Kategorie (hohes Risiko)
 
-Diese betrifft in der Regel komplexe gewerbliche Einsätze mit sehr hohen Sicherheitsanforderungen (z. B. Drohnenlieferungen, Personen-Transport etc.). Hier gelten sehr strenge Vorgaben – auch für Nachtflüge.
+Diese betrifft in der Regel komplexe gewerbliche Einsätze mit sehr hohen Sicherheits­anforderungen (z. B. Drohnen­lieferungen, Personen-Transport etc.). Hier gelten sehr strenge Vorgaben – auch für Nachtflüge.
 
 Zusammenfassung – Sind gewerbliche Flüge bei Nacht erlaubt?
 
 - Ja, erlaubt – auch bei Nacht, solange ihr in der OPEN-Kategorie bleibt und die Drohne korrekt ausgerüstet ist (Blinklicht).
-- Für komplexe Einsätze: Genehmigungspflicht, Risikoanalyse (SORA) und ggf. spezielle Betriebserlaubnis erforderlich.
+- Für komplexe Einsätze: Genehmigungs­pflicht, Risikoanalyse (SORA) und ggf. spezielle Betriebserlaubnis erforderlich.
 - Der Begriff „gewerblich“ allein führt nicht automatisch zu strengeren Regeln, aber der konkrete Flugauftrag kann dies tun.
 
-## Risiken und Herausforderungen
+## Risiken und Heraus­forderungen
 
 Auch wenn der Reiz groß ist: Nachtflüge bergen Risiken. Die eingeschränkte Sicht macht es schwerer, Hindernisse wie Bäume, Stromleitungen oder Tiere zu erkennen. Technische Probleme fallen unter Umständen zu spät auf – oder wirken sich gravierender aus, wenn man die Drohne nicht mehr optisch verfolgen kann.
 
@@ -62,22 +62,22 @@ Wer unvorbereitet oder übermütig fliegt, gefährdet nicht nur seine Drohne, so
 
 ## Tipps für den sicheren Flug bei Nacht
 
-Sobald die Sonne untergeht, ändern sich die Rahmenbedingungen für Drohnenflüge teils deutlich. Die Sicht ist eingeschränkt, Hindernisse lassen sich schwieriger erkennen und auch das eigene Orientierungsempfinden kann leiden. Umso wichtiger ist eine gründliche Vorbereitung:
+Sobald die Sonne untergeht, ändern sich die Rahmenbedingungen für Drohnenflüge teils deutlich. Die Sicht ist eingeschränkt, Hindernisse lassen sich schwieriger erkennen und auch das eigene Orientierungs­empfinden kann leiden. Umso wichtiger ist eine gründliche Vorbereitung:
 
 - **Fluggebiet am Tag erkunden:** Wer das Gelände bereits im Hellen kennt, reduziert das Risiko späterer Überraschungen.
 - **Zusätzliche Tools nutzen:** Karten-Apps und GPS-Unterstützung helfen beim Navigieren.
 - **Mit Spotter fliegen:** Eine zweite Person, die das Umfeld im Blick behält, erhöht die Sicherheit deutlich – gerade bei komplexeren Flügen oder in unbekanntem Gelände.
 - **Wetter im Blick behalten:** Nebel, Regen oder plötzlich auftretender Wind sind nachts besonders gefährlich, da man sie spät erkennt.
 
-## Anwendungsbereiche
+## Anwendungs­bereiche
 
 **Drohnen im Dunkeln in der Praxis**
 
-Auch abseits der Hobby-Fotografie gibt es viele sinnvolle Einsatzgebiete für Drohnenflüge bei Nacht. Sicherheitsfirmen nutzen sie zur Geländeüberwachung, Rettungsdienste für nächtliche Suchaktionen mit Wärmebildkameras. In der Industrie sind Inspektionen in schwer zugänglichen Bereichen oft nachts effizienter, etwa wenn Betriebsanlagen ruhen.
+Auch abseits der Hobby-Fotografie gibt es viele sinnvolle Einsatzgebiete für Drohnenflüge bei Nacht. Sicherheitsfirmen nutzen sie zur Gelände­überwachung, Rettungsdienste für nächtliche Suchaktionen mit Wärmebildkameras. In der Industrie sind Inspektionen in schwer zugänglichen Bereichen oft nachts effizienter, etwa wenn Betriebsanlagen ruhen.
 
 **Kreative Möglichkeiten**
 
-Für Foto- und Videograf:innen sind Nachtflüge eine Spielwiese der besonderen Art. Langzeitbelichtungen, Lichtspuren, sternenklare Hintergründe – die Ergebnisse können spektakulär sein. Voraussetzung ist die passende Ausrüstung und Erfahrung im Umgang mit Kamera und Drohne unter schwierigen Lichtbedingungen.
+Für Foto- und Videograf:innen sind Nachtflüge eine Spielwiese der besonderen Art. Langzeit­belichtungen, Lichtspuren, sternenklare Hintergründe – die Ergebnisse können spektakulär sein. Voraussetzung ist die passende Ausrüstung und Erfahrung im Umgang mit Kamera und Drohne unter schwierigen Lichtbedingungen.
 
 **Die Magie der Drohnenshows bei Nacht**
 

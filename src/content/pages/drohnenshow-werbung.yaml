@@ -124,7 +124,7 @@ sections:
   - type: landingRefs
     id: referenzen
     kicker: Referenzen
-    headline: Von *Hunderttausenden* gesehen
+    headline: Von *Hundert­tausenden* gesehen
     projects:
       - exploring-reinvented-der-neue-ford-explorer
       - spotify-luciano-apache
@@ -134,7 +134,7 @@ sections:
       - puma-bundesliga
     cards:
       - { ref: spotify-luciano-apache, title: Spotify, kicker: Visueller Album-Release, text: "Wenn Luciano und Apache 207 kollaborieren, entsteht Großes. Ihre neue EP durften wir zur Veröffentlichung mit 350 Drohnen über dem Prenzlauer Berg visuell inszenieren.", "_key": "k_78b56031fa52bc4e444c" }
-      - { ref: loreal-prada-rheinturm, title: "L’Oréal x Prada", kicker: Unübersehbarer Produktlaunch, text: "Ein Parfüm, das heller leuchtet als der Rheinturm: Mit 350 Drohnen mitten in Düsseldorf veranstalteten wir eine Aufführung, die hundertfach geteilt wurde.", "_key": "k_da7261ca4e5d1bd54a6d" }
+      - { ref: loreal-prada-rheinturm, title: "L’Oréal x Prada", kicker: Unüber­sehbarer Produktlaunch, text: "Ein Parfüm, das heller leuchtet als der Rheinturm: Mit 350 Drohnen mitten in Düsseldorf veranstalteten wir eine Aufführung, die hundertfach geteilt wurde.", "_key": "k_da7261ca4e5d1bd54a6d" }
       - { ref: exploring-reinvented-der-neue-ford-explorer, title: Ford, kicker: Fahrzeug-Launch, text: "Zum Start des neuen Ford Explorer schrieben 350 Drohnen den Schriftzug über das Electric Vehicle Center in Köln.", "_key": "k_d03a5549db87ffe48729" }
       - { ref: nfl-berlin-game, title: NFL, kicker: Sport-Event, text: "Zum NFL Berlin Game 2025 flogen 300 Drohnen das Hufeisen der Indianapolis Colts über dem Olympiastadion.", "_key": "k_de73f7479d245b809aec" }
       - { ref: puma-bundesliga, title: PUMA, kicker: Kurzfristige Aktion, text: "Die Anfrage kam 14 Tage vor dem Derby: 100 Drohnen zeigten das PUMA-Logo pünktlich zum Anstoß im Borussia-Park.", "_key": "k_87ccd298edb04bc4e9f7" }
@@ -149,7 +149,7 @@ sections:
     headline: In drei Schritten zur *Show*
     steps:
       - { title: "#1 Anfrage", text: "Ihr erzählt uns von Datum, Ort und Anlass. Wir melden uns innerhalb von 48 Stunden zurück, um ein Erstgespräch zu vereinbaren. Eine Begehung ist dank Satellitendaten fast nie nötig.", duration: 48 h, "_key": "k_e01bd8edb2e65fef3485" }
-      - { title: "#2 Planung", text: "Wir entwickeln die Choreo samt Motiven und Musik. Ihr seid so viel involviert, wie ihr möchtet. Mit Zustimmung der Grundstückseigentümer:innen holen wir alle Genehmigungen ein.", duration: 1–8 Wochen, "_key": "k_b22b05daa48eb35fd92c" }
+      - { title: "#2 Planung", text: "Wir entwickeln die Choreo samt Motiven und Musik. Ihr seid so viel involviert, wie ihr möchtet. Mit Zustimmung der Grundstücks­eigentümer:innen holen wir alle Genehmigungen ein.", duration: 1–8 Wochen, "_key": "k_b22b05daa48eb35fd92c" }
       - { title: "#3 Showtag", text: "Wir kümmern uns um alles: Aufbau dreieinhalb Stunden vor der Aufführung, Sicherheit, Abbau. Die Drohnen-Werbung selbst läuft für {{duration.outdoor.min}} bis {{duration.outdoor.max}} Minuten.", duration: "3,5 h Aufbau · {{duration.outdoor.min}}–{{duration.outdoor.max}} Min Show", "_key": "k_9ebfd8a7c65e0d2211e6" }
     _key: k_a7152263e0461f67ead9
 
@@ -162,7 +162,7 @@ sections:
     text: Schickt uns die Adresse und die geplante Position eures Publikums. Vor dem Angebot prüfen wir, ob und wie die Show dort möglich ist.
     variant: outdoor
     quality:
-      - { title: Betriebsgenehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
+      - { title: Betriebs­genehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
       - { title: EU-weit nach EASA-Regeln, text: "Shows in der ganzen EU, auch in Österreich und den Niederlanden", icon: permit, logo: /brand/logos/quali-easa-weiss.png, cleared: true, "_key": "k_5a63e48e8e1aaad88bfe" }
       - { title: 100 % Ökostrom von naturstrom, text: für die ganze Flotte, icon: leaf, logo: /brand/logos/quali-naturstrom.svg, cleared: true, "_key": "k_0a1a774c6de0621af71d" }
     safetyRef: safety-concept

@@ -13,7 +13,7 @@ translationEvidence:
   fields:
     - address: /body
       sourceFingerprint: dd0c4a9a12f603c8f70d6b1f5e653f33f9d1e097adb90375c74c88f13662b824
-      targetFingerprint: 6049ce219d46cd019969c67b4bcfcf834551d7d1fee85cb30254d09b482566f8
+      targetFingerprint: 5f9e111b53efb3db883e231fcbdabe61860bea0b72a3f9af6207cb6e999df0cf
       status: adopted-existing
     - address: /question
       sourceFingerprint: 3e07c0f39f1e443b7cfa07ada1dfb203d681b771433fce43011d6bcde088d885
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-We plannen onze choreografie rond jullie favoriete playlist. De muziekmontage zit in de prijs (rechtenvrij of jullie eigen muziek); vanaf het ontwerpniveau „Samen” plannen we de show precies op de maat. De geluidsinstallatie ter plaatse regelt meestal de organisator. Voor een synchrone vlucht stemmen we dan af met de dj ter plaatse.
+We plannen onze choreografie rond jullie favoriete playlist. De muziekmontage zit in de prijs (rechtenvrij of jullie eigen muziek); vanaf het ontwerpniveau „Samen” plannen we de show precies op de maat. De geluids­installatie ter plaatse regelt meestal de organisator. Voor een synchrone vlucht stemmen we dan af met de dj ter plaatse.

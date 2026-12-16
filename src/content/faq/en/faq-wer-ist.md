@@ -4,15 +4,15 @@ tags: [faq-flyingstars]
 order: 1
 draft: false
 translationContractVersion: 2
-translationSourceHash: 1673b4e77a876b9c80c8563b348d5cf8a58526491efeeacaa166ba406a3a2086
+translationSourceHash: 912f39876f239f9ad82130756265a0bf9aa679e825e9f90e48335f074c3ad2a8
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 1673b4e77a876b9c80c8563b348d5cf8a58526491efeeacaa166ba406a3a2086
+  sourceFingerprint: 912f39876f239f9ad82130756265a0bf9aa679e825e9f90e48335f074c3ad2a8
   fields:
     - address: /body
-      sourceFingerprint: b5e9cc7973eb66965f1577bde0fb3113d35bac04d355c6862ab575d5c31922c1
+      sourceFingerprint: 2404c223b032ed9d84505b6c06f6f3c79ae786d8f8f6c08bc8b19338105be04a
       targetFingerprint: dbe4cdd2a07d0d88cf42ffcbe07f1790c4ac10bd4c3b59cd0bb7e5a4f2e22ccf
       status: adopted-existing
     - address: /question

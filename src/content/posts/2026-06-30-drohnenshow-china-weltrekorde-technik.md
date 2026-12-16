@@ -25,7 +25,7 @@ Die Show kombinierte traditionelle Feuerwerks-Symbolik mit moderner Lichttechnik
 
 Nur wenige Monate zuvor sorgte Chongqing für Schlagzeilen: Über 11.000 Drohnen bildeten dort monumentale Bilder am Himmel – vom Pandabären bis zum Nationalwappen. Auch diese Show schaffte es ins Guinness-Buch und markierte den Beginn einer neuen Ära für Event-Technologie.
 
-## Die spektakulärsten Drohnenshows aus China
+## Die spektaku­lärsten Drohnenshows aus China
 
 Diese Shows haben weltweit für Staunen gesorgt – hier könnt ihr sie direkt auf YouTube erleben:
 
@@ -41,7 +41,7 @@ Ein Guinness-Rekord mit beeindruckender Dynamik. Tiere, Bäume und leuchtende Sc
 
 [Video ansehen](https://www.youtube.com/watch?v=zcGVI8zB5tg)
 
-### Shanghai Neujahrsshow 2024 – futuristischer Jahreswechsel:
+### Shanghai Neujahrsshow 2024 – futu­ristischer Jahreswechsel:
 
 Über dem Bund in Shanghai formten Tausende Drohnen Raketen, Sternbilder und sogar tanzende Figuren. **Ein Highlight urbaner Lichtkunst.**
 
@@ -59,7 +59,7 @@ Riesige Pandas, Schriftzeichen und florale Animationen – emotional, kreativ un
 2. Hochpräzises GPS / RTK-Tracking für millimetergenaue Formationen
 3. Spezielle Show-Software zur Simulation von Flugrouten
 4. 5G-Netze für verzögerungsfreie Signalübertragung
-5. Sicherheits-Algorithmen zur Kollisionsvermeidung
+5. Sicherheits-Algorithmen zur Kollisions­vermeidung
 
 Damit Tausende Drohnen in perfekter Harmonie fliegen, braucht es ausgeklügelte Systeme. **Jede Drohne ist Teil eines digitalen Schwarms**, der über zentrale Server synchronisiert und [programmiert](/blog/2025-06-12-wie-programmiert-man-eine-drohnenshow/) wird. Bevor eine Show startet, werden Bewegungen simuliert, getestet und optimiert. Nur so entsteht die Illusion fließender 3D-Bilder am Himmel.
 
@@ -67,8 +67,8 @@ Besonders beeindruckend: Die Steuerung erfolgt meist automatisiert – die Pilot
 
 ## Innovation und Sicherheit im Mittelpunkt
 
-- Ständige Positionsüberwachung über mehrere Satellitensysteme
-- Redundante Kommunikationskanäle gegen Ausfälle
+- Ständige Positions­überwachung über mehrere Satellitensysteme
+- Redundante Kommunikations­kanäle gegen Ausfälle
 - Notfall-Programme bei Signalverlust oder Windabweichung
 - Akkumanagement-Systeme zur Berechnung der Flugdauer
 - Umweltfreundliche Materialien für Rotoren und LEDs
@@ -81,9 +81,9 @@ Hersteller wie Shenzhen DAMODA oder EFY Technology entwickeln spezialisierte Mod
 
 Die internationale Event-Branche beobachtet die Entwicklung mit großem Interesse. **Chinas Drohnenshows setzen Standards, an denen sich andere Länder messen.** Weltweit entstehen Kooperationen, um ähnliche Formate umzusetzen – von Las Vegas bis Dubai.
 
-Auch in Europa wächst die Nachfrage nach umweltfreundlichen Alternativen zum Feuerwerk. Die chinesische Technik gilt als Blaupause für kommende Event-Generationen. Marken, Städte und Veranstalter nutzen die Inspiration aus Fernost, um eigene Lichtshows zu gestalten.
+Auch in Europa wächst die Nachfrage nach umwelt­freundlichen Alternativen zum Feuerwerk. Die chinesische Technik gilt als Blaupause für kommende Event-Generationen. Marken, Städte und Veranstalter nutzen die Inspiration aus Fernost, um eigene Lichtshows zu gestalten.
 
-## Zukunftsperspektiven und Trends
+## Zukunfts­perspektiven und Trends
 
 Die Zukunft der **Drohnenshow in China** liegt in noch größerer Flexibilität: KI-basierte Choreografien, interaktive Shows mit Musik-Synchronisation und holografische Effekte stehen bereits in den Startlöchern.
 
@@ -99,7 +99,7 @@ Je nach Event bis zu 16.000 Drohnen und das auch legal ohne [Drohnenführerschei
 
 ### Sind Drohnenshows sicherer als Feuerwerke?
 
-Ja. Keine Explosivstoffe, geringeres Risiko, kontrollierte Abläufe und keine Feinstaubbelastung.
+Ja. Keine Explosivstoffe, geringeres Risiko, kontrollierte Abläufe und keine Feinstaub­belastung.
 
 ### Wie viel kostet eine Drohnenshow in China?
 

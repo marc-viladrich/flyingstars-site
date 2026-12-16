@@ -13,7 +13,7 @@ translationEvidence:
   fields:
     - address: /body
       sourceFingerprint: d40b1afb689a76f09a147dc954dcc78b032d82557c5de24afc8d28f4428500a9
-      targetFingerprint: 3b8f746a01c9fe6ab8f3fb8578009ed49c9a02ee248ce0c8cf42381ce2cca9fb
+      targetFingerprint: be48ce47beed58c0db6db66bfe148c9f481c3aaa1a6bfd56ac3ec2e4d283d7e7
       status: adopted-existing
     - address: /question
       sourceFingerprint: e3b3aea80890a55b99f0117cef7acc205c15982f9381cdc605d555bdb918c176
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Iedereen kan van een droneshow genieten – ook wie normaal bang is voor vuurwerk omdat het te luid is, brandgevaar oplevert of ter plaatse uitstoot veroorzaakt. Droneshows zijn daarentegen lokaal rookvrij: geen fijnstof ter plaatse. Ze zijn herbruikbaar en produceren geen afval. We laden onze drones op met 100 % groene stroom. Bovendien zoemen ze alleen zachtjes in plaats van te knallen. TÜV NORD bevestigt onze geluidsbescherming. [Meer over de milieu-impact lezen jullie hier](/nl/nachhaltigkeit/).
+Iedereen kan van een droneshow genieten – ook wie normaal bang is voor vuurwerk omdat het te luid is, brandgevaar oplevert of ter plaatse uitstoot veroorzaakt. Droneshows zijn daarentegen lokaal rookvrij: geen fijnstof ter plaatse. Ze zijn herbruikbaar en produceren geen afval. We laden onze drones op met 100 % groene stroom. Bovendien zoemen ze alleen zachtjes in plaats van te knallen. TÜV NORD bevestigt onze geluids­bescherming. [Meer over de milieu-impact lezen jullie hier](/nl/nachhaltigkeit/).

@@ -81,7 +81,7 @@ sections:
 
   - type: occasions
     id: anlaesse
-    kicker: Veranstaltungen
+    kicker: Veranstal­tungen
     headline: Für jeden Anlass das passende *Spektakel*
     cards:
       - occasion: unternehmen
@@ -102,7 +102,7 @@ sections:
         title: Ein Fest, bei dem alle mitfeiern
         text: "Ob beim Volksfest, zu Weihnachten oder zu Silvester und Neujahr: Eure Wahrzeichen am Himmel verbinden die ganze Gemeinde."
         image: { src: "/media/wordpress/b434bb6c604ab3d7eabf6d4819ee32c0b19e737e4f04ee8d0c1e8bb234a51cb6.jpg", alt: Weltkugel aus Drohnen über dem Rhein bei der Extraschicht in Duisburg, width: 2544, height: 1493 }
-        facts: [ {"_key":"k_8ffd61ed67fcb00c916c","value":"Familienfreundlich ohne Knall und ohne Müll"}, {"_key":"k_3dc515322cc15f410b0b","value":"Stabiles Sicherheitskonzept für Großveranstaltungen"}, {"_key":"k_4b32252c8291bfb523a4","value":"10 % Rabatt bei Buchung ab sechs Monaten vor der Show"} ]
+        facts: [ {"_key":"k_8ffd61ed67fcb00c916c","value":"Familien­freundlich ohne Knall und ohne Müll"}, {"_key":"k_3dc515322cc15f410b0b","value":"Stabiles Sicherheits­konzept für Groß­veranstaltungen"}, {"_key":"k_4b32252c8291bfb523a4","value":"10 % Rabatt bei Buchung ab sechs Monaten vor der Show"} ]
         cta: { label: Für Gemeinden }
         _key: k_1304e6d833f230e8e89e
       - occasion: konzerte-festivals
@@ -117,13 +117,13 @@ sections:
         text: Überrascht eure Liebsten mit einem Highlight, das bisher kaum eine Hochzeit, ein Heiratsantrag oder ein Geburtstag bietet.
         image: { src: "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg", alt: Zwei Blüten aus Drohnen am Abendhimmel über einer Hochzeitsfeier, width: 1518, height: 854 }
         facts: [ {"_key":"k_95e416914f8f765c759a","value":"Eure Initialen, Geburtsdaten oder Liebesschwüre"}, {"_key":"k_1bbac5ff279bd896dfc8","value":"Kaum Aufwand für euch – wir organisieren alles"}, {"_key":"k_e0268d8514ab1904ccb2","value":"Kleine Pakete passend zu eurem Budget"} ]
-        cta: { label: Für Privatpersonen }
+        cta: { label: Für Privat­personen }
         _key: k_e784a3482a7296d6e2a3
       - occasion: indoor
         title: Holt den Himmel rein
         text: Wir hüllen eure Halle für ein paar Minuten in pure Magie. Für Messen, überdachte Konzerte oder ganz besondere Jubiläen.
         image: { src: "/media/wordpress/b0f2a720fbab953725665065ec21fc510a923344a6fcc132974110004575903a.jpg", alt: Leuchtende Drohnen in Formation vor der Bühne eines voll besetzten Saals, width: 1200, height: 764 }
-        facts: [ {"_key":"k_25df9662ccdb280b6523","value":"Die Alternative zur Lichtshow"}, {"_key":"k_ac44ab461441e0d3a01e","value":"Wir erfüllen strenge Sicherheitsauflagen"}, {"_key":"k_4b852be218db38f099c0","value":"Schon ab {{offer.indoor.ceilingMin}} Metern Deckenhöhe"} ]
+        facts: [ {"_key":"k_25df9662ccdb280b6523","value":"Die Alternative zur Lichtshow"}, {"_key":"k_ac44ab461441e0d3a01e","value":"Wir erfüllen strenge Sicherheits­auflagen"}, {"_key":"k_4b852be218db38f099c0","value":"Schon ab {{offer.indoor.ceilingMin}} Metern Deckenhöhe"} ]
         cta: { label: Indoor-Drohnenshows }
         _key: k_b52ddd7e74db16f54f73
     _key: k_a953dd6748c619e1514d
@@ -183,7 +183,7 @@ sections:
       title: Komplett
       text: "Vom Design über die Genehmigung bis zur Flotte und Sicherheit: Bei uns bekommt ihr alles aus einer Hand von einem eingespielten Team."
     items:
-      - { icon: timer, title: Schnell, text: Wir ermöglichen Shows auch in ein bis zwei Wochen. Als autorisierter Betreiber dürfen wir viele Genehmigungsprozesse überspringen., "_key": "k_e8d0aa1d372af5e42c97" }
+      - { icon: timer, title: Schnell, text: Wir ermöglichen Shows auch in ein bis zwei Wochen. Als autorisierter Betreiber dürfen wir viele Genehmigungs­prozesse überspringen., "_key": "k_e8d0aa1d372af5e42c97" }
       - { icon: globe, title: International, text: "Wir fliegen in Deutschland, Österreich und der Schweiz – und dank umfassender Genehmigungen auch schnell in der EU und weltweit.", "_key": "k_c8740dc80d6854f37ae5" }
     _key: k_92d0a7f1633ea84ff104
 
@@ -193,7 +193,7 @@ sections:
     id: sicherheit
     kicker: Sicherheit
     headline: Damit alles rund *fliegt*
-    text: Damit ihr die Aufführung sorglos genießen könnt, arbeiten wir nach höchsten Sicherheitsstandards. Wir kümmern uns um alle Genehmigungen, sichern den Flugbereich von 100 x 100 Metern und stellen gerne Ordner:innen.
+    text: Damit ihr die Aufführung sorglos genießen könnt, arbeiten wir nach höchsten Sicherheits­standards. Wir kümmern uns um alle Genehmigungen, sichern den Flugbereich von 100 x 100 Metern und stellen gerne Ordner:innen.
     points:
       - { value: Zertifiziert nach Luftfahrt-Bundesamt (LBA) und EU Aviation Safety (EASA), "_key": "k_2f9d9d4b4d3dd87a1323" }
       - { value: "Haftpflicht bis 1,3 Mio. € in jedem Paket schützt euch bei Schäden", "_key": "k_bfb109faeedc4b18ba44" }
@@ -201,7 +201,7 @@ sections:
     variant: outdoor
     safetyRef: safety-concept
     quality:
-      - { title: Betriebsgenehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
+      - { title: Betriebs­genehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
       - { title: EU-weit nach EASA-Regeln, text: "Shows in der ganzen EU, auch in Österreich und den Niederlanden", icon: permit, logo: /brand/logos/quali-easa-weiss.png, cleared: true, "_key": "k_5a63e48e8e1aaad88bfe" }
       - { title: 100 % Ökostrom von naturstrom, text: für die ganze Flotte, icon: leaf, logo: /brand/logos/quali-naturstrom.svg, cleared: true, "_key": "k_0a1a774c6de0621af71d" }
     _key: k_80f57143a3d7d816104c
@@ -212,10 +212,10 @@ sections:
   # die vier Punkte aus sustainability-pillars.json. Kopf wie bisher: jeder Satz eine Zeile, Kontur und Verlauf.
   - type: sustainability
     id: nachhaltigkeit
-    kicker: Nachhaltigkeit
+    kicker: Nach­haltigkeit
     headline: Kein Knall. Kein Müll. Kein Rauch.
     text: "Bei unseren Drohnen-Veranstaltungen sind auch Hunde und Kinder herzlich willkommen: Sie sind abfallfrei, lokal emissionsfrei und surren leiser als Feuerwerke. Mit Shows für die Deutsche Umwelthilfe und Kein Bock auf Nazis setzen wir zudem regelmäßig ökologische und soziale Zeichen in den Himmel."
-    cta: { label: Über die Nachhaltigkeit, href: /nachhaltigkeit/ }
+    cta: { label: Über die Nach­haltigkeit, href: /nachhaltigkeit/ }
     show: eco
     pillarsRef: sustainability-pillars
     _key: k_001c02ae39915e989410
@@ -229,7 +229,7 @@ sections:
     headline: Von der Idee bis zum *Applaus*
     marks:
       - { value: 48 h, label: "#1 Anfrage", text: "Sagt uns Datum, Ort und Anlass. In spätestens 48 Stunden geben wir euch eine Einschätzung. Nach dem Erstgespräch erhaltet ihr das Angebot, eine Begehung ist selten notwendig.", "_key": "k_07593dae179ab85954fb" }
-      - { value: 1–8 Wochen, label: "#2 Planung", text: "Gemeinsam entwickeln wir Storyline, Motive und Musik. Ihr seid so viel eingebunden, wie ihr möchtet. Mit Zustimmung der Grundstückseigentümer:innen holen wir alle Genehmigungen ein.", "_key": "k_8712fd69e4210fc7f3f1" }
+      - { value: 1–8 Wochen, label: "#2 Planung", text: "Gemeinsam entwickeln wir Storyline, Motive und Musik. Ihr seid so viel eingebunden, wie ihr möchtet. Mit Zustimmung der Grundstücks­eigentümer:innen holen wir alle Genehmigungen ein.", "_key": "k_8712fd69e4210fc7f3f1" }
       - { value: "3,5 h", label: "#3 Showtag", text: "Wir organisieren Sicherheit, Aufbau und Abbau ab rund dreieinhalb Stunden vor der Show. Das Spektakel dauert {{duration.outdoor.min}} bis {{duration.outdoor.max}} Minuten. Ihr genießt mit euren Gästen.", "_key": "k_002bb2a1e4204dd1d7d4" }
       - { value: "{{duration.outdoor.min}}–{{duration.outdoor.max}} Min", label: "Show, dann Applaus", "_key": "k_3c30dd0af9bfae6075dc" }
     # Zahlenreihe darunter wie auf main („Ablauf in Zahlen“), nur mit Moritz' Zahlen (Referenzen, „Warum Drohnen“); größte Show

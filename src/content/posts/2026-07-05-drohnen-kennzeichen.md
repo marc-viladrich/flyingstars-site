@@ -9,15 +9,15 @@ cover: {"src": "/media/wordpress/735588a53527eacb1ae92cdfe2015f81ccf0243113fc53b
 draft: false
 ---
 
-Wer eine Drohne nutzt, kommt am Thema Drohnenkennzeichen nicht vorbei. Die Kennzeichnung ist nicht nur eine gesetzliche Vorgabe, sondern auch ein wichtiger Beitrag zu Sicherheit und Rückverfolgbarkeit im Flugalltag.
+Wer eine Drohne nutzt, kommt am Thema Drohnen­kenn­zeichen nicht vorbei. Die Kennzeichnung ist nicht nur eine gesetzliche Vorgabe, sondern auch ein wichtiger Beitrag zu Sicherheit und Rück­verfolgbarkeit im Flugalltag.
 
 Durch die europäischen Drohnenregeln hat sich der Fokus von der rein physischen Beschriftung hin zur digitalen **Betreiber-ID (eID)** verschoben – dennoch bleibt die richtige Kennzeichnung der Drohne ein praktischer Kernpunkt für alle Pilotinnen und Piloten.
 
 ![Grafik von Drohne landet mit drohnen kennzeichen](/media/wordpress/661c53fd1141b379738a0a87aeefea8343b93fe92475a1510e381f5ab7c9d3d5.jpg)
 
-## Was bedeutet „Drohnen­kennzeichen“?
+## Was bedeutet „Drohnen­kenn­zeichen“?
 
-Unter einem Drohnenkennzeichen versteht man die sichtbare Identifikation eines Drohnenbetreibers auf dem Fluggerät. Diese Kennzeichnung erfolgt heute zweistufig:
+Unter einem Drohnen­kenn­zeichen versteht man die sichtbare Identifikation eines Drohnenbetreibers auf dem Fluggerät. Diese Kennzeichnung erfolgt heute zweistufig:
 
 1. **Klassische Drohnen Plakette**\
    Eine feuerfeste, gut lesbare Plakette, die dauerhaft auf dem Gerät befestigt wird. Sie enthält in der Regel den Namen und die Betreiber-ID.
@@ -26,18 +26,18 @@ Unter einem Drohnenkennzeichen versteht man die sichtbare Identifikation eines D
 
 Beide Elemente ergänzen sich. Für Kundinnen und Kunden von FlyingStars schafft dieses System Klarheit, Sicherheit und sorgt dafür, dass Drohnen regelkonform betrieben werden können – unabhängig von Gewicht und Einsatzzweck.
 
-## Kennzeichnungs­pflicht für Drohnen Kennzeichen in der Praxis
+## Kenn­zeichnungs­pflicht für Drohnen Kennzeichen in der Praxis
 
-Die **Drohnen Kennzeichnungspflicht** betrifft nahezu alle modernen Kameradrohnen sowie viele kleinere Hobby-Modelle.
+Die **Drohnen Kenn­zeichnungs­pflicht** betrifft nahezu alle modernen Kameradrohnen sowie viele kleinere Hobby-Modelle.
 
 - **Für die Pflicht gilt:** Für alle Betreiber, deren Drohnen über eine Kamera oder einen Sensor zur Datenaufnahme verfügen – unabhängig vom Gewicht.
 
-- **Welche Drohnen gekennzeichnet werden müssen:** Grundsätzlich alle Drohnen, die registrierungspflichtig sind. Dazu zählen:
+- **Welche Drohnen gekennzeichnet werden müssen:** Grundsätzlich alle Drohnen, die registrierungs­pflichtig sind. Dazu zählen:
   - Drohnen mit Kamera oder anderen Sensoren
   - Modelle über 250 g Abfluggewicht
   - Drohnen der offenen EU-Kategorie A1, A2 und A3
 
-## Gewichtsklassen \& EU-Drohnen­kategorien
+## Gewichts­klassen \& EU-Drohnen­kategorien
 
 Die EU-Drohnenverordnung unterscheidet zwischen verschiedenen Kategorien und C-Klassen. Entscheidend ist, dass die Betreiber-ID sichtbar angebracht wird – unabhängig davon, ob es sich um ein Leichtgewicht oder eine größere Kameradrohne handelt.
 
@@ -59,21 +59,21 @@ Registrierung erfolgt online über die jeweilige nationale Luftfahrtbehörde. Na
 ### Was muss sichtbar auf der Drohne stehen?
 
 - Betreiber-ID/eID
-- optional Name oder Kontaktinformationen (sinnvoll in Notfällen)
+- optional Name oder Kontakt­informationen (sinnvoll in Notfällen)
 
-## Typische Fehler von Einsteigern bei Drohnen­kennzeichen:
+## Typische Fehler von Einsteigern bei Drohnen­kenn­zeichen:
 
 - Plakette an schwer zugänglicher Stelle
 - Kennzeichen zu klein oder schlecht lesbar
 - nur in der App hinterlegt, aber nicht am Gerät
 - falsche oder veraltete eID
 
-## Arten von Drohnen­kennzeichen
+## Arten von Drohnen­kenn­zeichen
 
 Für die Kennzeichnung stehen verschiedene Varianten zur Auswahl. Wichtig ist, dass sie den gesetzlichen Anforderungen entsprechen: feuerfest, abriebfest und gut lesbar.
 
 **Selbstklebende Plaketten**\
-Dünne Metall- oder Kunststoffplaketten, die sich auf glatten Oberflächen leicht anbringen lassen.
+Dünne Metall- oder Kunststoff­plaketten, die sich auf glatten Oberflächen leicht anbringen lassen.
 
 **Robuste Label**\
 Etwas dickere, widerstandsfähige Kennzeichnungen für Drohnen, die häufig im Outdoor-Bereich genutzt werden.
@@ -87,22 +87,22 @@ Unabhängig von der Wahl gilt: Das Drohnenlabel muss stabil, dauerhaft sichtbar 
 
 - Plakette gut sichtbar und fest auf dem Drohnengehäuse platzieren
 - niemals auf Sensoren, Kameras oder Kühlöffnungen kleben
-- witterungsbeständige Materialien bevorzugen
-- bei häufig genutztem Zubehör (z. B. Akkuhalter) optional Zusatzkennzeichnung anbringen
+- witterungs­beständige Materialien bevorzugen
+- bei häufig genutztem Zubehör (z. B. Akkuhalter) optional Zusatz­kennzeichnung anbringen
 
 ## FAQ
 
-### Brauche ich ein Drohnenkennzeichen für Drohnen unter 250 g Abfluggewicht?
+### Brauche ich ein Drohnen­kenn­zeichen für Drohnen unter 250 g Abfluggewicht?
 
-Ja – sobald eine Drohne **eine Kamera oder andere Sensoren** besitzt, muss sie ein **Drohnenkennzeichen** mit der Betreiber-ID (eID) tragen. Das gilt auch für Modelle **unter 250 g**, selbst für sehr kompakte Mini-Drohnen. Nur komplett spielzeugähnliche Drohnen ohne Kamera sind ausgenommen.
+Ja – sobald eine Drohne **eine Kamera oder andere Sensoren** besitzt, muss sie ein **Drohnen­kenn­zeichen** mit der Betreiber-ID (eID) tragen. Das gilt auch für Modelle **unter 250 g**, selbst für sehr kompakte Mini-Drohnen. Nur komplett spielzeugähnliche Drohnen ohne Kamera sind ausgenommen.
 
 ### Ist eine e-ID für eine Drohne unter 250 g notwendig?
 
-Ja. Sobald die Drohne **Daten aufzeichnen kann**, bist du als Betreiber **registrierungspflichtig** und erhältst eine **eID**. Diese eID muss anschließend als Drohnen Kennzeichen sichtbar am Gerät angebracht werden.
+Ja. Sobald die Drohne **Daten aufzeichnen kann**, bist du als Betreiber **registrierungs­pflichtig** und erhältst eine **eID**. Diese eID muss anschließend als Drohnen Kennzeichen sichtbar am Gerät angebracht werden.
 
 ### Was passiert mit Drohnen ohne CE-Kennzeichnung?
 
-Drohnen ohne CE-Klasse (C0–C6) dürfen weiterhin betrieben werden, gelten jedoch als **Bestandsdrohnen**. Für sie gelten **Übergangsregeln** und teils stärkere Einschränkungen. Sie sind trotzdem **registrierungspflichtig**, wenn eine Kamera vorhanden ist, und benötigen ein **Drohnenkennzeichen** mit eID.
+Drohnen ohne CE-Klasse (C0–C6) dürfen weiterhin betrieben werden, gelten jedoch als **Bestandsdrohnen**. Für sie gelten **Übergangsregeln** und teils stärkere Einschränkungen. Sie sind trotzdem **registrierungs­pflichtig**, wenn eine Kamera vorhanden ist, und benötigen ein **Drohnen­kenn­zeichen** mit eID.
 
 ### Wo muss ich meine Drohne registrieren lassen?
 
@@ -111,13 +111,13 @@ In Deutschland läuft dies über das **Luftfahrt-Bundesamt (LBA)**. Nach der Reg
 
 ### Wo bekomme ich die e-ID für meine Drohne?
 
-Die **eID** wird euch im Rahmen der Betreiber-Registrierung im LBA-Portal oder dem jeweiligen EU-Mitgliedstaat zugeteilt. Sie gehört **euch als Betreiber** – nicht einer einzelnen Drohne. Danach bringt ihr die eID als **Drohnenkennzeichen** am Fluggerät an.
+Die **eID** wird euch im Rahmen der Betreiber-Registrierung im LBA-Portal oder dem jeweiligen EU-Mitgliedstaat zugeteilt. Sie gehört **euch als Betreiber** – nicht einer einzelnen Drohne. Danach bringt ihr die eID als **Drohnen­kenn­zeichen** am Fluggerät an.
 
-### Was bringt ein kleiner Drohnenführerschein?
+### Was bringt ein kleiner Drohnen­führer­schein?
 
 Der „kleine [Drohnenführerschein](/blog/2025-05-12-drohnenfuehrerschein-ab-wann-ist-er-pflicht/)“ (A1/A3) bestätigt, dass ihr die **Grundregeln des EU-Drohnenbetriebs** kennt. Er ist notwendig, um viele Drohnen **rechtssicher** zu fliegen – besonders Modelle über 250 g oder Drohnen ohne CE-Klasse. Er verbessert außerdem die **Sicherheit** und hilft euch, typische Anfängerfehler zu vermeiden.
 
-### Wie lange dauert ein kleiner Drohnenführerschein?
+### Wie lange dauert ein kleiner Drohnen­führer­schein?
 
 Die Online-Schulung und Prüfung dauern meist **1–2 Stunden**. Der Lernaufwand ist gering, und die Prüfung kann jederzeit online abgelegt werden. Nach Bestehen erhaltet ihr das **A1/A3-Zertifikat**, das europaweit gültig ist.
 

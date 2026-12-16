@@ -4,19 +4,19 @@ tags: [preise-moritz]
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: da8d7dadb68cc1bfb2eaaec9b61f99e6bd342e4db16e8e0e6d88386f182d1cb8
+translationSourceHash: ab1b26d68356db0c96b215a5ae9aa590b0f6d254f5371585f27c871fe01345a5
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: da8d7dadb68cc1bfb2eaaec9b61f99e6bd342e4db16e8e0e6d88386f182d1cb8
+  sourceFingerprint: ab1b26d68356db0c96b215a5ae9aa590b0f6d254f5371585f27c871fe01345a5
   fields:
     - address: /body
-      sourceFingerprint: 3d5582da5e16e1b33256e69f6bccc4287cb42dfeb8302ff77f9118ea4ba15be5
+      sourceFingerprint: 9ef22b9c6d89338c985075bc6f35840f4fd0d34215fc98253d4e6346b657f1f9
       targetFingerprint: cd14713f9a8d8073f8d8739118daa234ad3d5638f4469bf59a7b3ff00056578f
       status: reviewed
     - address: /question
-      sourceFingerprint: 7683d38ad71b6f91a911926e88111a1ef13cd5e441cfb6c3d49cf4f389ffd17d
+      sourceFingerprint: b6d8a84faa3a3301fe60109c64b0ac225f76940bdd43fdb03b20f0a367558e2d
       targetFingerprint: f6b81d0b942c55e81be8ff9ee06d6c2ff7b6dab4f10901983b85c96cbda4f2b9
       status: adopted-existing
 ---
