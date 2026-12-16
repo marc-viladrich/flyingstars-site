@@ -110,3 +110,11 @@ test('the superseded English fireworks article points directly to its canonical 
     assert.ok(apacheRedirects.includes(`RewriteRule ^${source.slice(1)}/?$ ${canonical} [R=301,L]`));
   }
 });
+
+test('the article back link is a text link with its own label, not a button repeating the topic', () => {
+  const template = readFileSync(new URL('../templates/BlogPost.astro', import.meta.url), 'utf8');
+  const back = template.match(/<a class="([^"]*)post-back"[^>]*>[\s\S]*?<\/a>/);
+  assert.ok(back, 'Rücklink fehlt');
+  assert.equal(back[1].trim(), 'link');
+  assert.match(back[0], /t\('blog\.backToBlog'\)/);
+});

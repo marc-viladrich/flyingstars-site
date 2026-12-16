@@ -14,7 +14,7 @@ import Cta from '../components/sections/Cta.astro';
 import PostGrid from '../components/blog/PostGrid.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { optimizedImage, optimizedResponsiveImage } from '../lib/media';
-import { authorOf, dateOf, readingMinutes, topicOf, sortPosts } from '../components/blog/post-meta';
+import { authorOf, dateOf, readingMinutes, sortPosts } from '../components/blog/post-meta';
 import { addSoftHyphens } from '../lib/soft-hyphens.mjs';
 import PostBody from '../components/blog/PostBody.astro';
 import PostToc from '../components/blog/PostToc.astro';
@@ -57,7 +57,7 @@ const jsonLd = JSON.stringify({
   </Fragment>
   <article class="section post" aria-labelledby="post-h" data-blog-layout={layout} data-legacy-blog={post.data.legacyPath}>
     <header class="post-head">
-      <a class="btn small post-back" href={localHref("/blog/")}><span aria-hidden="true">←</span> Blog · {topicOf(post)}</a>
+      <a class="link post-back" href={localHref("/blog/")}><span aria-hidden="true">←</span> {t('blog.backToBlog')}</a>
       <h1 id="post-h">{addSoftHyphens(post.data.title, locale)}</h1>
       <div class="byline">
         <img class="face" src={face.src} width={face.width} height={face.height} alt="" loading="eager" decoding="async" />
@@ -93,8 +93,8 @@ const jsonLd = JSON.stringify({
   .post > * { width: 100%; }
   .post-head { max-width: var(--measure); display: grid; gap: var(--space-5-5); margin-bottom: clamp(var(--space-8), 4vw, var(--space-13)); }
   .post-head h1 { font-size: clamp(2.125rem, 4vw, 3.5rem); line-height: 1.04; }
-  .post-back { width: fit-content; margin-bottom: 0; transition: color var(--dur-control); }
-  .post-back:hover { color: var(--amber-light); }
+  /* Rücklink als Textlink wie alle Links der Site (Marc, 16.12.2026: kein Knopf, nicht „Blog · Blog“) */
+  .post-back { margin-bottom: 0; }
   .byline { display: grid; grid-template-columns: auto 1fr; gap: var(--space-0-5) var(--space-3-5); align-items: center; color: var(--muted); font-size: var(--text-control); }
   .byline .face { grid-row: span 2; }
   .byline b { color: var(--head); font-weight: 500; margin-right: var(--space-2); }

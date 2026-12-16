@@ -7324,6 +7324,11 @@
     "en": "Play video",
     "nl": "Video afspelen"
   },
+  "blog.backToBlog": {
+    "de": "Zurück zum Blog",
+    "en": "Back to the blog",
+    "nl": "Terug naar de blog"
+  },
   "youtube.open": {
     "de": "Auf YouTube ansehen (neuer Tab)",
     "en": "Watch on YouTube (new tab)",
