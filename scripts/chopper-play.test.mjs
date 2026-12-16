@@ -72,11 +72,11 @@ test('Chopper überall ohne Füllpunkte: eine geriggte Quelle für 404, Danke-Se
   assert.match(chopper, /buildFigure\(/, 'Chopper kommt aus dem 2D-Rig (rig2d.js)');
   assert.match(moods, /const dog = await chopperParts\(\);/, 'alle Stimmungen nutzen denselben geriggten Hund');
   assert.match(moods, /putDog\(/, 'Stimmungen setzen Chopper über das gemeinsame putDog()');
-  assert.match(play, /from '\.\/chopper\.js'/, 'Spielszene teilt dasselbe Dackel-Rig ohne zweite Zeichnung');
+  assert.match(play, /from '\.\/chopper\.js'/, 'Spielszene teilt dasselbe Chopper-Rig ohne zweite Zeichnung');
   assert.match(page404, /chopperParts\(\)/);
-  // Rumpfmitte (Figurrahmen um -0,045 | 0,234): hohler Umriss, kein Punkteteppich im Bauch
+  // Rumpfmitte (Figurrahmen um -0,045 | 0,373): hohler Umriss, kein Punkteteppich im Bauch
   const d = dogRig();
-  assert.deepEqual(d.pts.filter((p) => Math.hypot(p.x + 0.045, p.y - 0.234) < 0.06), []);
+  assert.deepEqual(d.pts.filter((p) => Math.hypot(p.x + 0.045, p.y - 0.373) < 0.06), []);
 });
 
 test('Kinder halten über die ganze Schleife Abstand zu Chopper (auch bei Wurf, Sprung und Fang)', async () => {

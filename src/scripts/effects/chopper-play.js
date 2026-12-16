@@ -225,5 +225,5 @@ export function kidPose(rig, q) {
   });
 }
 
-// ---------- Chopper, der Dackel (eine gemeinsame Quelle in chopper.js) ----------
+// ---------- Chopper (eine gemeinsame Quelle in chopper.js) ----------
 export { dogRig, dogPose, DOG_BLADE, DOG_HUB, DOG_MOUTH } from './chopper.js';

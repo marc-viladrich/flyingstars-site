@@ -41,7 +41,7 @@ const hill = (u, a, b, r) => ease(span(u, a, a + r)) * (1 - ease(span(u, b - r, 
 
 // ---------- happy: eine Schleife von 5 s mit einem Rückwärtssalto (über Gelenkwinkel) ----------
 const HAPPY = 5, HAPPY_SIZE = 1.12;
-function happyPose(t) {
+export function happyPose(t) {
   const hw = TAU / HAPPY, u = ((t % HAPPY) + HAPPY) % HAPPY;
   const s = span(u, 1.2, 2.5);
   const flip = TAU * ease(s);                               // Rückwärtssalto (Figurrahmen y oben: +TAU = Nase hoch und über den Rücken)
@@ -110,7 +110,7 @@ const idle = () => new Promise((r) => setTimeout(r, 0));
 const P = 12.4, H = P / 2, w = TAU / P;
 // Abstand Kind ↔ Chopper (Runde 10b, Marc: „Die Kinder brauchen nur etwas mehr Abstand zu Chopper“): Chopper steht mittig,
 // die Kinder bei ±0,84. Wächter: scripts/chopper-play.test.mjs (Mindestabstand über die ganze Schleife).
-const K = 0.86, DK = 0.755, floor = 0.492, girlX = -0.84, boyX = 0.84, dogX = 0, DOG_MID = 0.112;
+const K = 0.86, DK = 0.755, floor = 0.492, girlX = -0.84, boyX = 0.84, dogX = 0, DOG_MID = 0.032;
 const RELEASE = 0.85, CATCH = 2.15, DROP = 3.4, HOME = 4.6, PICK = 5.2;
 /** Nachlauf: Haare, Rock und Wirbel folgen der Bewegung um LAG Sekunden verzögert. */
 const LAG = 0.16;
@@ -176,7 +176,7 @@ function kidQ(role, side, ph, u) {
   return q;
 }
 
-/** Dackel: Pose in Hälfte v (Zeit u für Dauerbewegungen). */
+/** Chopper: Pose in Hälfte v (Zeit u für Dauerbewegungen). */
 function dogDrive(v, u) {
   const crouch = hill(v, 0.95, 1.45, 0.22);
   const up = ease(span(v, 1.3, 2.12)), down = ease(span(v, 2.35, 3.05)), lift = up * (1 - down);
@@ -188,7 +188,7 @@ function dogDrive(v, u) {
 // vor dem Rollenlassen. Die Frisbee braucht weniger Platz als der Ball.
 function jawAngle(v, disc) {
   const grip = disc ? 0.245 : 0.405;
-  const reach = disc ? 0.51 : 0.65;
+  const reach = disc ? 0.63 : 0.65; // Kürzerer Kiefer braucht auch für den Scheibenrand einen weiten Fang.
   return grip * hill(v, CATCH-0.66, DROP+0.58, 0.38)
     + (reach-grip) * hill(v, CATCH-0.54, CATCH+0.14, 0.28)
     + 0.21 * hill(v, DROP-0.19, DROP+0.42, 0.23);
