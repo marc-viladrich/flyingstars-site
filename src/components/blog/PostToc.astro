@@ -1,9 +1,10 @@
 ---
 // Inhaltsverzeichnis der übernommenen WordPress-Artikel (Blog-Bestandsmigration). Quelle sind allein die `headings`, die Astro
-// aus dem Markdown rendert: Reihenfolge, Text und Slug (= Anker-ID der Überschrift) bleiben unverändert. Natives <details>, damit
+// aus dem Markdown rendert. Astro liefert bereits die Anker-IDs ohne weiche Trennzeichen. Natives <details>, damit
 // es ohne JavaScript, per Tastatur und mit Screenreader funktioniert; Die Animation nutzt denselben Mechanismus wie das FAQ-Akkordeon.
 import type { MarkdownHeading } from 'astro';
 import Icon from '../Icon.astro';
+import { stripSoftHyphens } from '../../lib/soft-hyphens.mjs';
 
 interface Props { headings: MarkdownHeading[]; locale: string }
 const { headings, locale } = Astro.props;
@@ -34,9 +35,9 @@ const count = `${groups.length} ${groups.length === 1 ? copy.one : copy.many}`;
     <nav class="toc-panel" aria-label={copy.label} data-disclosure-content>
       <ol class="toc-list">
         {groups.map(({ head, subs }) => <li class="toc-item">
-          <a class="toc-link" href={`#${head.slug}`}><span class="hover-line">{head.text}</span></a>
+          <a class="toc-link" href={`#${head.slug}`}><span class="hover-line">{stripSoftHyphens(head.text)}</span></a>
           {subs.length > 0 && <ul class="toc-subs">
-            {subs.map((s) => <li><a class="toc-sub" href={`#${s.slug}`}><span class="hover-line">{s.text}</span></a></li>)}
+            {subs.map((s) => <li><a class="toc-sub" href={`#${s.slug}`}><span class="hover-line">{stripSoftHyphens(s.text)}</span></a></li>)}
           </ul>}
         </li>)}
       </ol>

@@ -90,7 +90,7 @@ sections:
         height: 1708
     items:
       - { icon: music, title: Konzerte, subtitle: Fordert zum Tanz auf, text: "Maßgeschneiderte Choreografie, synchron zur Musik.", "_key": "k_2ea3934f368683201be3" }
-      - { icon: heart, title: Privat, subtitle: Verzaubert eure Gäste, text: "Initialen, Jahreszahlen und mehr von Brautpaaren oder Geburtstagskindern.", "_key": "k_fe65755e9b1413b0df53" }
+      - { icon: heart, title: Privat, subtitle: Verzaubert eure Gäste, text: "Initialen, Jahreszahlen und mehr von Brautpaaren oder Geburtstags­kindern.", "_key": "k_fe65755e9b1413b0df53" }
     _key: k_dc6df0ca92933bbd74d6
 
   # „Faszinierend wie Feuerwerk, sicher wie Laser“: Moritz hat den Vergleich Drohne/Feuerwerk/Laser ausgeschlossen (Marc,
@@ -121,10 +121,10 @@ sections:
     text: Wir kümmern uns um die komplette Planung, Durchführung und den Abbau. Ihr genießt die Aufführung.
     steps:
       - { icon: sparkles, title: "Ab 20 Drohnen, aufwärts unbegrenzt.", "_key": "k_741d87d671268b7a4706" }
-      - { icon: music, title: Synchronisiert mit Musik., "_key": "k_b17b57f09d1ab8a23432" }
-      - { icon: camera, title: Auf Wunsch mit Foto- und Videoaufnahmen., "_key": "k_5f9ac98cf48e7581ae35" }
+      - { icon: music, title: Synchro­nisiert mit Musik., "_key": "k_b17b57f09d1ab8a23432" }
+      - { icon: camera, title: Auf Wunsch mit Foto- und Video­aufnahmen., "_key": "k_5f9ac98cf48e7581ae35" }
       - { icon: file-badge, title: Wir übernehmen alle Genehmigungen., "_key": "k_60fa91a53171da4aa79d" }
-      - { icon: shield-check, title: Strenge Sicherheitsstandards., "_key": "k_cd14d7c2170aa043b6b2" }
+      - { icon: shield-check, title: Strenge Sicherheits­standards., "_key": "k_cd14d7c2170aa043b6b2" }
       - { icon: timer, title: Vorbereitung in unter zwei Wochen möglich., "_key": "k_3701d0446d37b2dab436" }
       - { icon: globe, title: "In Deutschland, Europa und weltweit.", "_key": "k_132d95147c2d0a913a48" }
     cta: { label: Show anfragen, href: "#anfrage" }
@@ -137,9 +137,9 @@ sections:
     kicker: Sicherheit
     headline: Für eine sorglose Darbietung
     text: |-
-      Wir erfüllen die strengen Sicherheitsauflagen, die für Indoor-Drohnenshows gelten. Deshalb benötigen wir eine Freifläche von etwa 10 x 10 Metern und eine Deckenhöhe von mindestens drei Metern. Ein Vorteil im Inneren: Wind und Wetter stellen kein (Absage-)Risiko dar.
+      Wir erfüllen die strengen Sicherheits­auflagen, die für Indoor-Drohnenshows gelten. Deshalb benötigen wir eine Freifläche von etwa 10 x 10 Metern und eine Deckenhöhe von mindestens drei Metern. Ein Vorteil im Inneren: Wind und Wetter stellen kein (Absage-)Risiko dar.
 
-      Zusätzlich setzen wir auf redundante Sicherheitsmechanismen. Die Rotoren sind physikalisch geschützt, alle Komponenten CE-zertifiziert. Die Drohnen fliegen langsam und wiegen unter 200 Gramm.
+      Zusätzlich setzen wir auf redundante Sicherheits­mechanismen. Die Rotoren sind physikalisch geschützt, alle Komponenten CE-zertifiziert. Die Drohnen fliegen langsam und wiegen unter 200 Gramm.
 
       Wir sind zertifiziert nach Luftfahrt-Bundesamt und EU Aviation Safety. Der TÜV NORD bescheinigt unserer Flotte zudem die Einhaltung des Schallschutzes. Im Fall der Fälle sichert euch unsere Haftpflicht bis 1,3 Mio. Euro ab.
     variant: indoor
@@ -166,17 +166,17 @@ sections:
         text: "Als Richtwert brauchen 20 Drohnen ca. 5 × 5 m, 50 Drohnen ca. 7 × 7 m. Der Boden muss eben sein, alle Drohnen starten auf derselben Höhe."
         zone: floor
         _key: k_b708426fb85bea29d91e
-      - title: Positionierung im Raum
+      - title: Positio­nierung im Raum
         text: "Antennen stehen an den Ecken des Fluggebiets. Das UWB-System bestimmt die Positionen im Raum; Drohnen und Technik bringen wir mit."
         zone: kit
         _key: k_4a99c3eed498d8e2ac37
-      - title: Publikumsbereich
+      - title: Publikums­bereich
         text: "Wir stimmen die Position eurer Gäste und die freie Flugfläche mit euch ab. Der Abstand zum Publikum wird im Showkonzept für euren Raum festgelegt."
         zone: guests
         _key: k_e8a36322c9c72cbbe82f
     download: { label: Technik-Datenblatt · PDF, href: /media/downloads/FlyingStars-Technik-Datenblatt.pdf }
     quality:
-      - { title: Betriebsgenehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
+      - { title: Betriebs­genehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
       - { title: EU-weit nach EASA-Regeln, text: "Shows in der ganzen EU, auch in Österreich und den Niederlanden", icon: permit, logo: /brand/logos/quali-easa-weiss.png, cleared: true, "_key": "k_5a63e48e8e1aaad88bfe" }
     _key: k_1060f8471da9620b9d94
 
@@ -198,7 +198,7 @@ sections:
       - title: Immer enthalten
         items:
           - { label: "Planung, Durchführung und Abbau", "_key": "k_7c61339644132c2235fd" }
-          - { label: Synchronisiert mit Musik, "_key": "k_72156b71ce147e5e23a4" }
+          - { label: Synchro­nisiert mit Musik, "_key": "k_72156b71ce147e5e23a4" }
           - { label: Alle Genehmigungen, "_key": "k_4fc632b703cd0eea7ece" }
           - { label: "Haftpflicht bis 1,3 Mio. Euro", "_key": "k_a7f86357b579e4ea43a9" }
         _key: k_bf63937c697c823dc996
@@ -217,7 +217,7 @@ sections:
     surface: plain
     marks:
       - { value: 48 h, label: "#1 Anfrage", text: "Teilt ihr uns das Datum, den Ort und den Anlass mit, melden wir uns innerhalb von 48 Stunden mit Ideen zurück. Ein Erstgespräch ist der nächste Schritt, ein Vor-Ort-Termin selten nötig.", "_key": "k_bcd783da285c16316e38" }
-      - { value: < 2 Wochen, label: "#2 Planung", text: "Wir bauen Storyline und Motive. Gerne könnt ihr Wünsche einbringen. Wir kümmern uns zudem um alle Genehmigungen, ihr liefert nur die Zustimmung der Grundstückseigentümer:innen, und auch dabei helfen wir euch gerne.", "_key": "k_1a7a9d6124366c37cbbf" }
+      - { value: < 2 Wochen, label: "#2 Planung", text: "Wir bauen Storyline und Motive. Gerne könnt ihr Wünsche einbringen. Wir kümmern uns zudem um alle Genehmigungen, ihr liefert nur die Zustimmung der Grundstücks­eigentümer:innen, und auch dabei helfen wir euch gerne.", "_key": "k_1a7a9d6124366c37cbbf" }
       - { value: "3,5 h", label: "#3 Showtag", text: "Während ihr eure Gäste betreut, bauen wir auf (dreieinhalb Stunden), führen die Show durch ({{duration.indoor.min}} bis {{duration.indoor.max}} Minuten) und bauen geräuschlos wieder ab.", "_key": "k_2a47818390caa6ae1614" }
       - { value: "{{duration.indoor.min}}–{{duration.indoor.max}} Min", label: Show, "_key": "k_46482fb214bdc46258be" }
     _key: k_cca8a7702a948ca38dce

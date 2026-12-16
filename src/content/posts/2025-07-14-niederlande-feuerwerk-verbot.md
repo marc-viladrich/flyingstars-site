@@ -15,7 +15,7 @@ Das niederländische Feuerwerk-Verbot ist Teil eines wachsenden Trends in Europa
 
 ## Gründe für das Verbot
 
-Zahlreiche Akteure – darunter Notärzte, Feuerwehrverbände, Städte, Umwelt- und Tierschutzorganisationen – forderten das Verbot seit Jahren. Verschiedene Gruppen, insbesondere Kommunen, Tier- und Umweltschützer, die Gewerkschaft der Polizei, plädieren schon seit Jahren dafür, das Feuerwerk zu verbieten und setzen sich kontinuierlich für strengere Regelungen ein.
+Zahlreiche Akteure – darunter Notärzte, Feuerwehrverbände, Städte, Umwelt- und Tierschutz­organisationen – forderten das Verbot seit Jahren. Verschiedene Gruppen, insbesondere Kommunen, Tier- und Umweltschützer, die Gewerkschaft der Polizei, plädieren schon seit Jahren dafür, das Feuerwerk zu verbieten und setzen sich kontinuierlich für strengere Regelungen ein.
 
 Die wichtigsten Gründe:
 
@@ -38,7 +38,7 @@ Auch in Deutschland wird über ein Verbot diskutiert. Eine YouGov-Umfrage von 20
 
 In mehreren europäischen Ländern gibt es bereits Böllerverbote und das Abbrennen von Feuerwerkskörpern ist stark reglementiert oder sogar verboten. Während in Deutschland weiterhin über größere Möglichkeiten für Böllerverbote diskutiert wird, sind die gesetzlichen Regelungen in anderen Ländern oft strenger.
 
-Städte wie Berlin, Hamburg oder Köln haben aber bereits teilweise Verbotszonen eingerichtet. Umweltorganisationen und Mediziner plädieren für ein konsequentes Umdenken.
+Städte wie Berlin, Hamburg oder Köln haben aber bereits teilweise Verbotszonen eingerichtet. Umwelt­organisationen und Mediziner plädieren für ein konsequentes Umdenken.
 
 Die Argumente ähneln denen aus den Niederlanden:
 
@@ -58,11 +58,11 @@ Eine besonders innovative und nachhaltige Alternative zum klassischen Feuerwerk 
 - **Leise:** Ideal für Familien, Tiere und Innenstädte
 - **Individuell gestaltbar:** Logos, Schriftzüge, Animationen – alles ist möglich
 - **Sicher:** Keine Explosionsgefahr oder Verletzungen
-- **Nachhaltig:** Wiederverwendbare Technik, ressourcenschonend und zukunftsfähig
+- **Nachhaltig:** Wiederverwendbare Technik, ressourcen­schonend und zukunftsfähig
 
-## Keine Silvesterfeiern in den Niederlanden ab 2026?
+## Keine Silvester­feiern in den Niederlanden ab 2026?
 
-Zwar sind private Feuerwerke ab 2026 verboten, doch Städte können weiterhin offizielle Shows veranstalten – unter anderem mit neuen Technologien wie Drohnenformationen.
+Zwar sind private Feuerwerke ab 2026 verboten, doch Städte können weiterhin offizielle Shows veranstalten – unter anderem mit neuen Technologien wie Drohnen­formationen.
 
 Schon jetzt setzen erste Gemeinden auf lichtbasierte Events statt Knallerei. Flyingstars steht hier als Partner bereit – mit Know-how, Erfahrung und guten Referenzen.
 
@@ -78,7 +78,7 @@ Wir als Flyingstars gehören zu den führenden Anbietern in Europa, wenn es um c
 - **Leise:** Ideal für Familien, Tiere und Innenstädte
 - **Individuell gestaltbar:** Logos, Schriftzüge, Animationen – alles ist möglich
 - **Sicher:** Keine Explosionsgefahr oder Verletzungen
-- **Nachhaltig:** Wiederverwendbare Technik, ressourcenschonend und zukunftsfähig
+- **Nachhaltig:** Wiederverwendbare Technik, ressourcen­schonend und zukunftsfähig
 
 Ob 200, 500 oder sogar über 1.000 Drohnen – Flyingstars nutzt modernste Flugdrohnen mit LED-Technik, GPS-Steuerung und musikalischer Untermalung.
 

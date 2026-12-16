@@ -5,15 +5,15 @@ tags:
 order: 1
 draft: false
 translationContractVersion: 2
-translationSourceHash: e69cc9cc2e564c2c3aa31bac853ccd9ca9c7753366c1c85821bd4478334921de
+translationSourceHash: 7e2e5e929f297a63c8700fba9045fdf0f9368fdf389bc49d90a673e741cdf87a
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: e69cc9cc2e564c2c3aa31bac853ccd9ca9c7753366c1c85821bd4478334921de
+  sourceFingerprint: 7e2e5e929f297a63c8700fba9045fdf0f9368fdf389bc49d90a673e741cdf87a
   fields:
     - address: /body
-      sourceFingerprint: aa1cdd3dc91d44083b1ecce880c84aee3910513d23ccf36bc705b344cc3966fa
+      sourceFingerprint: c2ad877c5e8d544cf6850da37d871c0753c7f990ae82c555a3607d223510558d
       targetFingerprint: d458ab09e085780e0b5d06d0f43126f7927445200f818a51834132c729cb79fa
       status: adopted-existing
     - address: /question

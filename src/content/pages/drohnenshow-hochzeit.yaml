@@ -6,7 +6,7 @@ image: /media/wordpress/e5335e03c0f24b635a352d38986c5c1699fe65d337d73502a9a20db4
 sections:
   - type: landingHero
     kicker: Drohnenshow zur Hochzeit buchen
-    headline: Malt eure *Liebesgeschichte* in den Himmel
+    headline: Malt eure *Liebes­geschichte* in den Himmel
     text: Dürfen wir euch zum Tanz auffordern? Auf eurer Hochzeit erweckt unsere Drohnenshow euer Märchen zum Leben. Für Tränenmomente und einen Höhepunkt im Hochzeitsvideo.
     cta: { label: Show anfragen, href: "#anfrage" }
     secondary: { label: "☎︎ {{contact.phone.international}}", href: "{{contact.phone.href}}" }
@@ -63,7 +63,7 @@ sections:
   # 17.11.2026: kein Stockbild, solange es kein echtes FlyingStars-Showfoto mit Kindern und Hunden gibt)
   - type: sustainability
     id: familienfreundlich
-    kicker: Familienfreundlich
+    kicker: Familien­freundlich
     headline: Kinder und *Hunde* willkommen
     text: Im Gegensatz zum Feuerwerk gibt es beim Drohnenballett keinen lauten Knall, störenden Rauch oder Abfall mit Brandgefahr. Nur ein leises Surren – und das Staunen der Gäste.
     scene: chopper-play
@@ -80,7 +80,7 @@ sections:
       text: "Design, Musik, Show, Genehmigungen: Wir nehmen euch alles aus einer Hand ab."
     items:
       - { icon: globe, title: International, text: "Egal, wo ihr feiert – wir sind dabei: In Deutschland, Österreich, der Schweiz oder weltweit.", "_key": "k_f070569c03c9b4b11034" }
-      - { icon: shield-check, title: Sicher, text: Wir sind LBA- und EASA-zertifiziert und stellen einen Sicherheitsbereich von 100 x 100 Metern., "_key": "k_85e68777aa937b3e85b1" }
+      - { icon: shield-check, title: Sicher, text: Wir sind LBA- und EASA-zertifiziert und stellen einen Sicherheits­bereich von 100 x 100 Metern., "_key": "k_85e68777aa937b3e85b1" }
     _key: k_9d2cf9c04b90b456039c
 
   - type: landingRefs
@@ -101,7 +101,7 @@ sections:
     id: preise
     kicker: Kosten
     headline: Stellt *eure Show* zusammen
-    text: Unsere Drohnenshows starten bei {{price.from}} (netto) zuzüglich Anfahrt. Mit mehr Drohnen, Individualisierung und Zusätzen wie Fotos oder Videos der Aufführung könnt ihr eure Show anpassen.
+    text: Unsere Drohnenshows starten bei {{price.from}} (netto) zuzüglich Anfahrt. Mit mehr Drohnen, Individuali­sierung und Zusätzen wie Fotos oder Videos der Aufführung könnt ihr eure Show anpassen.
     drones: 100
     groups:
       - title: Enthalten
@@ -135,7 +135,7 @@ sections:
     text: Schickt uns die Adresse und die geplante Position eurer Gäste. Vor dem Angebot prüfen wir, ob und wie die Show dort möglich ist.
     variant: outdoor
     quality:
-      - { title: Betriebsgenehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
+      - { title: Betriebs­genehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
       - { title: EU-weit nach EASA-Regeln, text: "Shows in der ganzen EU, auch in Österreich und den Niederlanden", icon: permit, logo: /brand/logos/quali-easa-weiss.png, cleared: true, "_key": "k_5a63e48e8e1aaad88bfe" }
       - { title: 100 % Ökostrom von naturstrom, text: für die ganze Flotte, icon: leaf, logo: /brand/logos/quali-naturstrom.svg, cleared: true, "_key": "k_0a1a774c6de0621af71d" }
     safetyRef: safety-concept

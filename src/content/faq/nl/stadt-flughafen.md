@@ -13,7 +13,7 @@ translationEvidence:
   fields:
     - address: /body
       sourceFingerprint: 128eb9df024f62d28051a3c48dbfa49004d2bb1b8cef4c2b23e4a6301a170a79
-      targetFingerprint: 30f4c64302fa8d9c7dc8d985c5c4e5203db93a6919971ed8b261480b13d54748
+      targetFingerprint: cb9cc353ece16d443dbeb9668d2ac9338da9992845b8a1fe42de8551b108a3ea
       status: adopted-existing
     - address: /question
       sourceFingerprint: 6f93f5ad3e1192c96025c399326f115267447eeef8f9b445407c805ed5c27db3
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Ja! Maar ze vragen meer planning. Shows in controlezones zoals luchthavens of in dichtbevolkte gebieden hebben speciale vergunningen nodig van de luchtverkeersleiding en de lokale autoriteiten. Dankzij onze ervaring kunnen we ook zulke complexe projecten veilig en succesvol uitvoeren.
+Ja! Maar ze vragen meer planning. Shows in controlezones zoals luchthavens of in dichtbevolkte gebieden hebben speciale vergunningen nodig van de luchtverkeers­leiding en de lokale autoriteiten. Dankzij onze ervaring kunnen we ook zulke complexe projecten veilig en succesvol uitvoeren.

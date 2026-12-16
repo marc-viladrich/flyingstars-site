@@ -1,23 +1,23 @@
 ---
-question: "Is er een vroegboekkorting?"
+question: "Is er een vroegboek­korting?"
 tags: [preise-moritz]
 order: 6
 draft: false
 translationContractVersion: 2
-translationSourceHash: af7022521b33574d1b91117d086b8c199c663eca99e4b68f67386140039be52e
+translationSourceHash: c0a7520c59e96a73461ff86bd78c87a81b5563d899404fc43402e744374d5bc4
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: af7022521b33574d1b91117d086b8c199c663eca99e4b68f67386140039be52e
+  sourceFingerprint: c0a7520c59e96a73461ff86bd78c87a81b5563d899404fc43402e744374d5bc4
   fields:
     - address: /body
-      sourceFingerprint: f5dadad0124d1c9cd816da2ce5c144540a16f98f8c49483ec6e951e2e6b30f52
+      sourceFingerprint: 5f60355fec5c6ebd1c9f09226eb11b1b9f2131edba9fb5e4407ddf1170c9a660
       targetFingerprint: 63ff4596b4ad51681ecc36277e1bcbec258e796e0bbc47af8e17ad6bfa49d3bb
       status: reviewed
     - address: /question
-      sourceFingerprint: c03e359d6442d2a96c3ad0cc54bd39bdf48f2f8627af6538b9371e01c238e40f
-      targetFingerprint: 12f32ed4707b4924ae25209879a95f799a8f72ba965ad95210b33b7e7763980d
+      sourceFingerprint: df8e78656869cf0e43b6754ad0ca64afa4ce54555287916af6f2c19410b49a99
+      targetFingerprint: 0e38242520c2a16e99895c006f200a9e628b70ee4a3b1fa13f82898deff254ad
       status: adopted-existing
 ---
 

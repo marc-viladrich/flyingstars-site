@@ -5,19 +5,19 @@ tags:
 order: 1
 draft: false
 translationContractVersion: 2
-translationSourceHash: 28f60ac8eb1dfee0ad66e6f6390b98e1c20d240c10f9fe5112ffd3acd70dd2e7
+translationSourceHash: 9d5473181d1e1fcf94282a9b1a0ca708c2f4f67110321c1b52863e826c6d48d8
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 28f60ac8eb1dfee0ad66e6f6390b98e1c20d240c10f9fe5112ffd3acd70dd2e7
+  sourceFingerprint: 9d5473181d1e1fcf94282a9b1a0ca708c2f4f67110321c1b52863e826c6d48d8
   fields:
     - address: /body
-      sourceFingerprint: 74ad858d956d6e060baae76401da1590439bfda9e9c140c88d73b14f1ca63cea
+      sourceFingerprint: 12fcf81af702c513989c076875b06a5d31898b21c201fecf458d5f1674055ba6
       targetFingerprint: fa20b640a2052c01d625966d8f7f37991fb49cf0522b4c0904a95451efa1b3aa
       status: adopted-existing
     - address: /question
-      sourceFingerprint: e8bc9bc5ef32e8e74b0d6dbc2319df9524983d0e6c7ff7a39e1badd2c0190421
+      sourceFingerprint: 533c4cd71a09156111a0ad0d877d3056665139683bd9e66031d09d8797b6b8d3
       targetFingerprint: c8d900c96844bf65658220a7c152fe3d2a794cbc1915bf829b4b49b2da31d7e2
       status: adopted-existing
 ---

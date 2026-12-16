@@ -1,5 +1,5 @@
 ---
-question: Hoeveel kost dronemarketing?
+question: Hoeveel kost drone­marketing?
 tags:
   - werbung-moritz
 order: 3
@@ -18,7 +18,7 @@ translationEvidence:
       status: adopted-existing
     - address: /question
       sourceFingerprint: 6a64157b2a00f39e68b12c2be8554096499cccfe00aee113cd3c61eba43f1493
-      targetFingerprint: 99d099f7f073d32dc0e54a7be54b46610918e55a8b321dca6fea9e2ea6c09213
+      targetFingerprint: 898ccee34b7ee8a36e83373f971f1085426e0422b9a3f4e1bd741be0fc6618d5
       status: adopted-existing
 ---
 

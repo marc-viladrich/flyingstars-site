@@ -14,12 +14,12 @@ sections:
     _key: k_b12e1279f01fbae7cfb2
 noindex: false
 translationContractVersion: 2
-translationSourceHash: 8fbe9fb064aecae2a09eae72a6d795eb601527a9613f4c5281c67fa837fed2f9
+translationSourceHash: 7d511a24ec9fbf31d40494ab71deb97415a52519e04031693e45e4eeb717e0e2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 8fbe9fb064aecae2a09eae72a6d795eb601527a9613f4c5281c67fa837fed2f9
+  sourceFingerprint: 7d511a24ec9fbf31d40494ab71deb97415a52519e04031693e45e4eeb717e0e2
   fields:
     - address: /description
       sourceFingerprint: 41df039b3257cd410500ba5b201578cae8754d65b5c85cffa479146cd770eafc
@@ -50,7 +50,7 @@ translationEvidence:
       targetFingerprint: e6871dfd5163b0b2ae3ec944015ac7730be92f2a57052f068c7700aa26401b34
       status: adopted-existing
     - address: /sections/@k_f0a092b80d21327d2779/headline
-      sourceFingerprint: 426c50c10329ddf64b40396cddae9382531c023616c73f599a1e98db495c41c9
+      sourceFingerprint: 00eac9c1409748e38187856674758d298146d4108ed0e7f0549ef4ee05c5c424
       targetFingerprint: 0989c0bb22fedee2704391282955681f7bb379cc28e16289528c6d3e4faf8beb
       status: adopted-existing
     - address: /sections/@k_f0a092b80d21327d2779/kicker

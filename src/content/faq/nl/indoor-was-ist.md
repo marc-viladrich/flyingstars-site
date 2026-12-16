@@ -14,7 +14,7 @@ translationEvidence:
   fields:
     - address: /body
       sourceFingerprint: 69ab29cae9fc5d09a6c9a3bb12185445959a9f7f8d3babcf8a6faa7602a2358d
-      targetFingerprint: a3ffd9c8e4909bfd130cae3ef41b71e893e8b5b6c66db887bc7cfedde05dbfd6
+      targetFingerprint: cd654d1ac7cfdff4a32df763d717f251ae1ccc556667e7b83049a50616b78a77
       status: adopted-existing
     - address: /question
       sourceFingerprint: 2c5f94cbe0ed0899097cd2de878b3cc99026efbfd42e1cd58bb42aa200b2c127
@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Een indoor-droneshow is een verlichte vliegvoorstelling met drones. Elke drone vormt daarbij één gekleurde pixel. De voorgeprogrammeerde drones vliegen een choreografie naar jullie wensen, synchroon met muziek.
+Een indoor-droneshow is een verlichte vliegvoorstelling met drones. Elke drone vormt daarbij één gekleurde pixel. De voor­geprogrammeerde drones vliegen een choreografie naar jullie wensen, synchroon met muziek.

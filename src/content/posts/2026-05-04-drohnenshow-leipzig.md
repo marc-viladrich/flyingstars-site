@@ -13,28 +13,28 @@ In den letzten Jahren hat sich Leipzig zu einem Ort entwickelt, an dem Drohnen b
 
 ![drohnen fliegen im himmel](/media/wordpress/0f417c1fd084750b6133f33af9c61ca49e725364e7651e64346d4456d18ce02f.jpg)
 
-## Weihnachtsshow 2023 am Paunsdorf Center
+## Weihnachts­show 2023 am Paunsdorf Center
 
-Im November 2023 wurde am Paunsdorf Center die Weihnachtssaison mit einer großen Drohneninszenierung eröffnet. Mehr als 200 Drohnen stiegen gleichzeitig auf und bildeten verschiedene Figuren und Animationen am Himmel. Typisch für solche Shows ist die präzise Programmierung, bei der jede Drohne eine exakt berechnete Flugbahn hat. Die Veranstaltung fand direkt über dem Einkaufszentrum statt und markierte den Start der Weihnachtszeit.
+Im November 2023 wurde am Paunsdorf Center die Weihnachtssaison mit einer großen Drohnen­inszenierung eröffnet. Mehr als 200 Drohnen stiegen gleichzeitig auf und bildeten verschiedene Figuren und Animationen am Himmel. Typisch für solche Shows ist die präzise Programmierung, bei der jede Drohne eine exakt berechnete Flugbahn hat. Die Veranstaltung fand direkt über dem Einkaufszentrum statt und markierte den Start der Weihnachtszeit.
 
 [Video ansehen](https://youtu.be/gS22Hjtd4RA?si=oeYhxpQUik1qaL9_)
 
-## Weihnachtssingen 2024 in der Red Bull Arena
+## Weihnachts­singen 2024 in der Red Bull Arena
 
-Am 8\. Dezember 2024 wurde beim Weihnachtssingen in der Red Bull Arena ebenfalls eine Drohneninszenierung eingesetzt. Die Drohnen dienten hier als visuelle Ergänzung zum Event und erzeugten Lichteffekte über dem Stadion. Im Mittelpunkt stand die Kombination aus Musik, Publikum und Technik. Die Drohnenshow war Teil des Rahmenprogramms und unterstützte die Gesamtatmosphäre.
+Am 8\. Dezember 2024 wurde beim Weihnachtssingen in der Red Bull Arena ebenfalls eine Drohnen­inszenierung eingesetzt. Die Drohnen dienten hier als visuelle Ergänzung zum Event und erzeugten Lichteffekte über dem Stadion. Im Mittelpunkt stand die Kombination aus Musik, Publikum und Technik. Die Drohnenshow war Teil des Rahmenprogramms und unterstützte die Gesamtatmosphäre.
 
 [Video ansehen](https://youtu.be/d8DzW5xIMkc?si=eKhud6buT6uznD0E)
 
 ## Drohnen während der EM 2024 in Leipzig
 
-Während der UEFA Euro 2024 wurden in Leipzig mehrfach Drohnen gesichtet. Dabei handelte es sich nicht um klassische Shows, sondern um technische Einsätze. Die Drohnen wurden vor allem zur Überwachung und Koordination großer Menschenmengen genutzt. Solche Anwendungen sind bei internationalen Großveranstaltungen inzwischen üblich.
+Während der UEFA Euro 2024 wurden in Leipzig mehrfach Drohnen gesichtet. Dabei handelte es sich nicht um klassische Shows, sondern um technische Einsätze. Die Drohnen wurden vor allem zur Überwachung und Koordination großer Menschenmengen genutzt. Solche Anwendungen sind bei internationalen Groß­veranstaltungen inzwischen üblich.
 
 [Video ansehen](https://youtu.be/Pi6LmCtSj54?si=eKvacHah5XfAD8Vp)
 
 ## Weitere Einsatzorte für Drohnen in Leipzig
 
 Neben den bekannten Beispielen gibt es mehrere Orte in Leipzig, die sich grundsätzlich für Drohneneinsätze eignen.\
-Dazu zählen vor allem große, offene Flächen sowie Veranstaltungsorte mit guter Sicht.\
+Dazu zählen vor allem große, offene Flächen sowie Veranstaltungs­orte mit guter Sicht.\
 Typische Locations sind zentrale Plätze, Stadien und Einkaufszentren.\
 Die genaue Wahl hängt immer vom Anlass und den technischen Anforderungen ab.
 
@@ -54,6 +54,6 @@ Drohnen werden für Shows im Voraus exakt programmiert und aufeinander abgestimm
 ## Individuelle Drohnenshows für Events
 
 Für Events wie in Leipzig zeigt sich, wie vielseitig Drohnenshows eingesetzt werden können.\
-Von saisonalen Highlights bis hin zu Großveranstaltungen sind individuelle Konzepte gefragt.\
+Von saisonalen Highlights bis hin zu Groß­veranstaltungen sind individuelle Konzepte gefragt.\
 **Flying Stars** setzt genau solche Shows um – abgestimmt auf Anlass, Location und Publikum.\
 So entstehen visuelle Erlebnisse, die perfekt in moderne Events integriert werden können.

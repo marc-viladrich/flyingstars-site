@@ -182,13 +182,13 @@ sections:
     tags:
       - ueber-uns-moritz
     _key: k_89bce7cd130ab4ebbd41
-translationSourceHash: 13ad0ab62ff0e8628f73a7a8dee8981ef313176b99422e93239aaba79c14ff32
+translationSourceHash: 2c50040ee0f2a67de506ae087eaeee2da0f9820b33f7e14c6a01a8021e0bd500
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 13ad0ab62ff0e8628f73a7a8dee8981ef313176b99422e93239aaba79c14ff32
+  sourceFingerprint: 2c50040ee0f2a67de506ae087eaeee2da0f9820b33f7e14c6a01a8021e0bd500
   fields:
     - address: /description
       sourceFingerprint: efe8f9bd39b7ff59c69d7a5198c0b9e864c311c43380bfb705f132a78667ec8b
@@ -207,7 +207,7 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_0fa41045b869c8273b40/cta/label
-      sourceFingerprint: 0d964ce9f659a76ba619d0a462731578e5fe4e14a1bebcf07766e3fd3657fd50
+      sourceFingerprint: 3e471134b38973c71a74e84dead427d6764494c0d7aa864b48d755b642f759bd
       targetFingerprint: 9d703ee18abd8b9af82022a75caca987c9b1da222dd77bff652b6c5ed0fb5a6c
       status: adopted-existing
     - address: /sections/@k_0fa41045b869c8273b40/facts
@@ -223,7 +223,7 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_0fa41045b869c8273b40/kicker
-      sourceFingerprint: 0945b5f4c9b6f104b42ecf963aea08783a410547f0f48e41132707015b118ad8
+      sourceFingerprint: b5f6b450631ce8904e982c5b9f206f51d13f4a05b9fe00baac31016eacf53db1
       targetFingerprint: e065a3d523addddf54f6b25501d90b3b24a713ab3d424496e90bedb9b1095984
       status: adopted-existing
     - address: /sections/@k_0fa41045b869c8273b40/lines
@@ -291,7 +291,7 @@ translationEvidence:
       targetFingerprint: cf1cf41fc8ca059642c03aac3ef1bc920029b68a48bddf7b54c6f4bec73999e0
       status: adopted-existing
     - address: /sections/@k_29290f927e580af77d9b/text
-      sourceFingerprint: 5326d1b113c7ba969b25d633b24964e4a658b4a48faeebb5fe150461f3b2c3ee
+      sourceFingerprint: 2f544ca97e043320f03738b17f499b27e89d03600d03a4c78e2f24d22b72b88e
       targetFingerprint: b5b4297e04d778bd8db66148b9564839eeec4c6d69150e940b9b2cfaea3b2be8
       status: adopted-existing
     - address: /sections/@k_5f577f27ee53584bc075/cta

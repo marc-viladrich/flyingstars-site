@@ -1,5 +1,5 @@
 ---
-question: Welche Voraussetzungen gibt es?
+question: Welche Voraus­setzungen gibt es?
 tags: [indoor-moritz]
 order: 3
 ---

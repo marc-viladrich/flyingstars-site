@@ -15,7 +15,7 @@ In diesem Beitrag erklären wir euch, wie eine Drohnenshow programmiert wird –
 
 ![](/media/wordpress/0bb0965834ac5f92c9e687dda34482ca07df2ea842dc1a084b152efece898e92.jpg)
 
-## Was ist Drohnen Programmierung?
+## Was ist Drohnen Program­mierung?
 
 Drohnen Programmierung ist die technische Grundlage für jede Drohnenshow. Dabei geht es nicht nur um das Steuern einzelner Drohnen, sondern um die **präzise Planung, Synchronisierung und Ausführung** eines komplexen Gesamtablaufs – meist mit Dutzenden bis Hunderten Drohnen.
 
@@ -29,25 +29,25 @@ Diese [Showdrohnen](/blog/2025-03-31-drohnen-feuerwerk-als-alternative/) sind **
 
 ### 2\. Planungs- und Choreografie-Software
 
-Hier kommt die eigentliche Drohnen Programmierung ins Spiel. Mit Software wie **[DroneShowSoftware](https://www.droneshowsoftware.com/), Blender** mit passenden Plugins oder Herstellerlösungen wie der von **Verity** oder Intel wird jede Flugbewegung entworfen.
+Hier kommt die eigentliche Drohnen Programmierung ins Spiel. Mit Software wie **[DroneShowSoftware](https://www.droneshowsoftware.com/), Blender** mit passenden Plugins oder Hersteller­lösungen wie der von **Verity** oder Intel wird jede Flugbewegung entworfen.
 
 Jede Drohne bekommt ihre eigene Flugroute, ihr Timing und ihre Lichtsequenzen. Die Herausforderung: **keine Kollisionen, sanfte Übergänge, beeindruckende Formen** – und das alles synchron mit Musik und Licht.
 
 ### 3\. Simulation \& Tests
 
-Bevor es nach draußen geht, wird alles im Computer simuliert. Während der Simulation werden Daten aus der Hardware der Drohnen ausgewertet, um die Zuverlässigkeit der Show zu gewährleisten. Wind, Fluggeschwindigkeit, Startpunkte – alles wird überprüft. Erst wenn alles „grün“ ist, darf getestet werden.
+Bevor es nach draußen geht, wird alles im Computer simuliert. Während der Simulation werden Daten aus der Hardware der Drohnen ausgewertet, um die Zuverlässigkeit der Show zu gewährleisten. Wind, Flug­geschwindigkeit, Startpunkte – alles wird überprüft. Erst wenn alles „grün“ ist, darf getestet werden.
 
-### 4\. Kommunikations- und Sicherheitssysteme
+### 4\. Kommuni­kations- und Sicherheits­systeme
 
 Eine **zentrale Bodenstation** kommuniziert mit dem gesamten Drohnenschwarm, wobei eine stabile Verbindung zu jedem einzelnen Gerät essenziell ist. Sie kontrolliert die Ausführung der Show und greift bei Bedarf ein – z. B. bei GPS-Ausfall oder drohendem Zusammenstoß.
 
-## Möglicher Ablauf einer Drohnenshow-Programmierung
+## Möglicher Ablauf einer Drohnenshow-Program­mierung
 
 ### 1\. Die Idee und das 3D-Design
 
 Am Anfang steht das Konzept: Ein Firmenlogo am Himmel? Ein tanzender Mensch? Eine animierte Geschichte in mehreren Szenen? Diese Motive werden meist in **3D-Programmen** entworfen.
 
-### 2\. Flugbahnen und Lichtgestaltung
+### 2\. Flugbahnen und Licht­gestaltung
 
 Die 3D-Modelle werden in Einzelpunkte umgerechnet – jeder davon wird von einer Drohne repräsentiert. Für jede Bewegung braucht es eine **Flugbahn**, für jedes Lichtsignal eine **zeitliche Zuordnung**. Hier beginnt die eigentliche Drohnen Programmierung.
 

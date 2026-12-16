@@ -7,7 +7,7 @@ image: /media/wordpress/b434bb6c604ab3d7eabf6d4819ee32c0b19e737e4f04ee8d0c1e8bb2
 sections:
   # „Kein Müll.“ im Logoverlauf wie auf der Startseite (DESIGN); Weltkugel aus Drohnen bei der Extraschicht als Bild.
   - type: hero
-    kicker: Nachhaltigkeit
+    kicker: Nach­haltigkeit
     headline: Kein Knall. *Kein Müll.* Kein Rauch.
     text: Unsere Drohnenshows zeigen, dass großes Spektakel auch leise, lokal emissionsfrei und aufgeräumt geht. Und heißt so alle Gäste herzlich willkommen – auch Hunde, Kinder und die Natur vor Ort.
     image:
@@ -83,7 +83,7 @@ sections:
     image: { src: "/media/wordpress/6f3a50ece7898dadf23ca168f542a760617c3dc687806252d8f08bc763ce8cf3.png", alt: "Bunte Feuerwerksblüte aus Drohnen über Berlin bei der Kampagne #Böllerciao der Deutschen Umwelthilfe, Zuschauer:innen filmen mit dem Handy", width: 1920, height: 987 }
     tags: [ { value: "#BÖLLERCIAO · Berlin", "_key": "k_189b36fdbb3bf810d7d6" } ]
     entries:
-      - { kicker: Kein Bock e.V., title: Kein Bock auf Nazis, text: Unsere Drohnenshows mobilisieren für mehr gesellschaftlichen Zusammenhalt., "_key": "k_e6753824ae3f10493a00" }
+      - { kicker: Kein Bock e.V., title: Kein Bock auf Nazis, text: Unsere Drohnenshows mobilisieren für mehr gesellschaft­lichen Zusammenhalt., "_key": "k_e6753824ae3f10493a00" }
       - { kicker: Deutsche Umwelthilfe, title: "#BÖLLERCIAO", text: "Seit 2023 dürfen wir zeigen, dass es kein Feuerwerk braucht, um die Öffentlichkeit mitzureißen.", "_key": "k_f7fcb999361464ffdc9c" }
     # Jahreszahlen aus Moritz' Meilensteinen (Über uns): Kein Bock auf Nazis seit Februar 2025 (FlyingStars, Feedback 10.12.2026), #Böllerciao seit 2023.
     facts:
@@ -94,7 +94,7 @@ sections:
 
   - type: contactForm
     kicker: Kontakt
-    headline: Stellt uns eure Fragen zur *Nachhaltigkeit*
+    headline: Stellt uns eure Fragen zur *Nach­haltigkeit*
     text: Wir sind häufig Ansprechpartner, wenn es um soziale und ökologische Aspekte von Drohnenshows im Vergleich zum Feuerwerk geht.
     _key: k_b8cb61fd4f874a1403ea
 

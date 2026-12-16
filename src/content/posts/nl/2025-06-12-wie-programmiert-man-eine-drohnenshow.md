@@ -48,9 +48,9 @@ In dit artikel leggen we uit hoe een droneshow wordt geprogrammeerd, van het eer
 
 ![Een man houdt een drone naast een laptop, terwijl een vrouw met een tablet ernaast staat.](/media/wordpress/0bb0965834ac5f92c9e687dda34482ca07df2ea842dc1a084b152efece898e92.jpg)
 
-## Wat is droneprogrammering?
+## Wat is drone­programmering?
 
-Droneprogrammering is de technische basis van elke droneshow. Het omvat de **nauwkeurige planning, synchronisatie en uitvoering** van een complete voorstelling, meestal met tientallen tot honderden drones, naast de besturing van afzonderlijke toestellen.
+Drone­programmering is de technische basis van elke droneshow. Het omvat de **nauwkeurige planning, synchronisatie en uitvoering** van een complete voorstelling, meestal met tientallen tot honderden drones, naast de besturing van afzonderlijke toestellen.
 
 Een showdrone volgt een **vooraf bepaalde, GPS-gebaseerde vliegroute** en wordt niet met een afstandsbediening gevlogen. Die routes worden vooraf op de computer geprogrammeerd en gesimuleerd en daarna naar elke drone gestuurd.
 
@@ -60,7 +60,7 @@ Een showdrone volgt een **vooraf bepaalde, GPS-gebaseerde vliegroute** en wordt 
 
 [Showdrones](/nl/blog/2025-03-31-drohnen-feuerwerk-als-alternative/) zijn **kleiner en lichter** dan gewone cameradrones. Ze hebben felle leds en zijn ontworpen om synchroon te vliegen. Meestal hebben ze **GPS, een hoogtemeter en een gyroscoop**, soms ook RTK, of Real Time Kinematics, voor zeer nauwkeurige positionering.
 
-### 2. Plannings- en choreografiesoftware
+### 2. Plannings- en choreografie­software
 
 Met software zoals **[DroneShowSoftware](https://www.droneshowsoftware.com/)**, **Blender** met geschikte plug-ins of oplossingen van fabrikanten zoals **Verity** of Intel wordt elke vliegbeweging ontworpen.
 
@@ -70,11 +70,11 @@ Elke drone krijgt een eigen route, timing en lichtsequentie. De uitdaging is bot
 
 Voordat er buiten wordt gevlogen, wordt alles op de computer gesimuleerd. Gegevens van de dronehardware worden beoordeeld om de betrouwbaarheid van de show te controleren. Wind, vliegsnelheid en startposities worden gecontroleerd voordat er getest mag worden.
 
-### 4. Communicatie- en veiligheidssystemen
+### 4. Communicatie- en veiligheids­systemen
 
 Een **centraal grondstation** communiceert met de hele dronevloot. Een stabiele verbinding met elk toestel is nodig. Het station bewaakt de uitvoering en grijpt zo nodig in, bijvoorbeeld bij GPS-uitval of een dreigende botsing.
 
-## Een mogelijk programmeerproces
+## Een mogelijk programmeer­proces
 
 ### 1. Het idee en het 3D-ontwerp
 
@@ -94,11 +94,11 @@ Na geslaagde simulaties wordt de definitieve code **op de drones geladen**. Tijd
 
 ### 5. De live-show
 
-Vóór het evenement volgen de laatste veiligheidscontroles van **GPS-signaalsterkte, weer en vliegverbodzones**. Tijdens de show bewaakt het grondstation het verloop, terwijl elke drone zelfstandig zijn route volgt.
+Vóór het evenement volgen de laatste veiligheids­controles van **GPS-signaalsterkte, weer en vliegverbodzones**. Tijdens de show bewaakt het grondstation het verloop, terwijl elke drone zelfstandig zijn route volgt.
 
 ## Droneshows van FlyingStars
 
-We zijn gespecialiseerd in **drone-lichtshows** en combineren techniek met creatieve concepten voor sportevenementen, grote stadsfeesten, bedrijfsevenementen en privéfeesten.
+We zijn gespecialiseerd in **drone-lichtshows** en combineren techniek met creatieve concepten voor sportevenementen, grote stadsfeesten, bedrijfs­evenementen en privéfeesten.
 
 Bekijk onze [prijzen](/nl/drohnenshow-preise/) en vraag een show aan.
 

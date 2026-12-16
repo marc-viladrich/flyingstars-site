@@ -13,15 +13,15 @@ Wie funktioniert eigentlich eine Drohnenshow? Stellt euch vor, Hunderte von Droh
 
 ## Was ist eine Drohne und wie funktioniert sie?
 
-Eine Drohne ist ein unbemanntes Fluggerät, das per Fernsteuerung oder autonom durch Software gesteuert wird. Drohnen besitzen mehrere Propeller, die für Auftrieb und Bewegungen in verschiedene Richtungen sorgen. Sensoren wie GPS, Beschleunigungsmesser und Gyroskope ermöglichen es der Drohne, ihre Position und Geschwindigkeit präzise zu bestimmen. [Wie funktioniert eine Drohne](/blog/2025-03-31-drohnen-aufbau-funktionsweise/) – dieser Frage gehen viele nach, wenn sie mehr über die Technik und Steuerung dieser Fluggeräte erfahren möchten. Lichtshow-Drohnen verfügen über LED-Leuchten, die für visuelle Licht- und Farbeffekte eingesetzt werden.
+Eine Drohne ist ein unbemanntes Fluggerät, das per Fernsteuerung oder autonom durch Software gesteuert wird. Drohnen besitzen mehrere Propeller, die für Auftrieb und Bewegungen in verschiedene Richtungen sorgen. Sensoren wie GPS, Beschleunigungs­messer und Gyroskope ermöglichen es der Drohne, ihre Position und Geschwindigkeit präzise zu bestimmen. [Wie funktioniert eine Drohne](/blog/2025-03-31-drohnen-aufbau-funktionsweise/) – dieser Frage gehen viele nach, wenn sie mehr über die Technik und Steuerung dieser Fluggeräte erfahren möchten. Lichtshow-Drohnen verfügen über LED-Leuchten, die für visuelle Licht- und Farbeffekte eingesetzt werden.
 
 ![Wie funktioniert Drohnenshow in der Dämmerung](/media/wordpress/49d8cfc8d81233c28e4916dfcdf4b3e61ade8c4032c4f513896855606e65ca34.jpg)
 
-## Technik und Programmierung hinter Drohnenshows
+## Technik und Program­mierung hinter Drohnenshows
 
 Die Technologie hinter Drohnenshows ist hochkomplex. Die Bewegungen der Drohnen werden durch spezialisierte Software programmiert. Diese Software berechnet die Choreografie der Fluggeräte im Voraus, sodass sie synchron und sicher fliegen können. Die Synchronisation ist entscheidend, um beeindruckende Animationen und Lichteffekte zu erzeugen.
 
-### Wichtige Elemente der Programmierung:
+### Wichtige Elemente der Program­mierung:
 
 1. **Software und Sensoren:** Drohnen sind mit leistungsstarker Software ausgestattet, die Flugrouten, Geschwindigkeit und Position kontrolliert.
 
@@ -33,7 +33,7 @@ Die Technologie hinter Drohnenshows ist hochkomplex. Die Bewegungen der Drohnen 
 
 Eine Drohnenshow beginnt am Boden, wo die Drohnen vorbereitet und mit den erforderlichen Informationen für ihre bevorstehende Performance programmiert werden. Nach dem Start bewegen sich die Drohnen nach einer präzisen Choreografie, um verschiedene Bilder und Animationen zu erzeugen.
 
-### **Schlüsselschritte im Ablauf:**
+### **Schlüssel­schritte im Ablauf:**
 
 - **Vorbereitung:** Die benötigte Anzahl an Drohnen wird gemäß einem zuvor erstellten Animationsraster positioniert.
 
@@ -45,19 +45,19 @@ Eine Drohnenshow beginnt am Boden, wo die Drohnen vorbereitet und mit den erford
 
 ## **Kreative Möglichkeiten und Anwendungen**
 
-Drohnenshows sind nicht nur technische Meisterwerke, sondern auch künstlerische Darbietungen. Unternehmen und Veranstalter nutzen sie für Stadtfeste, Firmenveranstaltungen und sogar private Feiern. Kunden schätzen die Flexibilität und die kreative Freiheit, die Drohnenshows bieten.
+Drohnenshows sind nicht nur technische Meisterwerke, sondern auch künstlerische Darbietungen. Unternehmen und Veranstalter nutzen sie für Stadtfeste, Firmen­veranstaltungen und sogar private Feiern. Kunden schätzen die Flexibilität und die kreative Freiheit, die Drohnenshows bieten.
 
-### **Typische Einsatzmöglichkeiten:**
+### **Typische Einsatz­möglichkeiten:**
 
 - **Veranstaltungen:** Drohnenshows sind Highlights bei großen Veranstaltungen und Festivals.
 
-- **Unternehmen:** Firmen nutzen sie für PR-Kampagnen und Produkteinführungen.
+- **Unternehmen:** Firmen nutzen sie für PR-Kampagnen und Produkt­einführungen.
 
 - **Kunst und Kultur:** Drohnenshows werden als bewegliche Kunstwerke eingesetzt.
 
-## **Grenzen und Herausforderungen**
+## **Grenzen und Heraus­forderungen**
 
-Die Anzahl der Drohnen, die in einer Show eingesetzt werden können, hängt von ausreichend verfügbarem Platz ab, der für die Dauer der Show gesichert werden muss, sowie von den notwendigen Zustimmungen der Grundstückseigentümer:innen. Zusätzlich sind die Genehmigungen der betroffenen Behörden und die technische Infrastruktur entscheidend. Außerdem müssen alle gesetzlichen Vorschriften für den Flugbetrieb eingehalten werden.
+Die Anzahl der Drohnen, die in einer Show eingesetzt werden können, hängt von ausreichend verfügbarem Platz ab, der für die Dauer der Show gesichert werden muss, sowie von den notwendigen Zustimmungen der Grundstücks­eigentümer:innen. Zusätzlich sind die Genehmigungen der betroffenen Behörden und die technische Infrastruktur entscheidend. Außerdem müssen alle gesetzlichen Vorschriften für den Flugbetrieb eingehalten werden.
 
 ## **Tipps für erfolgreiche Drohnenshows**
 

@@ -300,13 +300,13 @@ sections:
     tags:
       - hochzeit-moritz
     _key: k_9db54091e8c639b6fa66
-translationSourceHash: add9f8270f0ca4b1a91eb72adbfdae57268d00ac0583e12a0a6da8d239191bae
+translationSourceHash: ec49b8786b082172d27e728340b183c19d6bd26a0e1b8726eaf06dfc507d11e1
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: add9f8270f0ca4b1a91eb72adbfdae57268d00ac0583e12a0a6da8d239191bae
+  sourceFingerprint: ec49b8786b082172d27e728340b183c19d6bd26a0e1b8726eaf06dfc507d11e1
   fields:
     - address: /description
       sourceFingerprint: 2735fa9e8f9f7cfc6ce41a749fe19489cde79ad6caea29de7140610e2590d0a0
@@ -461,7 +461,7 @@ translationEvidence:
       targetFingerprint: 7c117e765dffce672e80d683edbbad41a94124326d83cd3c59b341e8acb52688
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/text
-      sourceFingerprint: e8fc3b2bb72472399670c4328d4a448c4835cc6d7deb6f21e1f24e94b497ee7c
+      sourceFingerprint: 55545c9560288f74d73b274670c86d1a4000ca9dbd93b759ba6c610c3be9a37c
       targetFingerprint: c2069c6a26c621d2e18226ad11e2c1509ed4e4362c2a511c49cba324227b8578
       status: adopted-existing
     - address: /sections/@k_3f8f37b2eb211e01710f/unit
@@ -521,7 +521,7 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_59a09168d2946ce16e34/kicker
-      sourceFingerprint: d79af45c5db60aec5bcd0449d52774e10f02e2746d1fc38c266b5fc35c7164b6
+      sourceFingerprint: e41fcb4f21c2da1f6c19662c9b1d899e295cb65487a639d7d0e02667ec5dd0a3
       targetFingerprint: e541a17e8c6f2da27b25f43be7dbf3549c3d821bfca5a2e101da7304164111c3
       status: adopted-existing
     - address: /sections/@k_59a09168d2946ce16e34/lines
@@ -589,7 +589,7 @@ translationEvidence:
       targetFingerprint: 11fdab302bfa6a3cd1b3e032a288a0070124083614c423dec605c86c113c94e7
       status: adopted-existing
     - address: /sections/@k_683af193db254741d0d4/headline
-      sourceFingerprint: eb4d6b0421609ba6e25a4a8a431370f31b10482cd5cf44c9f8e7307da81b7cdf
+      sourceFingerprint: 59983fc6e2dd78530c0860b510168543a37a35b6ad0bd4e24a5f04c6889d6d74
       targetFingerprint: d937e41c06ce5bfcae3377c1f1549e3d9a3109bb3725c43239b97e33203906e3
       status: adopted-existing
     - address: /sections/@k_683af193db254741d0d4/kicker
@@ -665,7 +665,7 @@ translationEvidence:
       targetFingerprint: b82855692e7c3bf7027aefe3822a4d9924ee1c5240bbe0ed4d1bc5542a66ac16
       status: adopted-existing
     - address: /sections/@k_6e4f6206d974feea8611/quality/@k_d056058898547d0bb1a9/title
-      sourceFingerprint: d4eead30bdb1d39cc4aa1611959a3a06f5f01979e742c810a1e4e93a69e66fd7
+      sourceFingerprint: 3bcf45c7946f4e4869d03c6311c43ab891c15ae19864c20472be395e5e6057df
       targetFingerprint: 9aa0185e7422789d4794024f67364353e75d5246a6d799e2244db84fe0b62578
       status: adopted-existing
     - address: /sections/@k_6e4f6206d974feea8611/responsibilities
@@ -697,7 +697,7 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_9d2cf9c04b90b456039c/items/@k_85e68777aa937b3e85b1/text
-      sourceFingerprint: bab1b7f2fad31f305f8780dabfe54b5ba1a71447a2930737d49f5c004ad549a5
+      sourceFingerprint: 09d7e430d3760f40b806f682c345184ecfd9532c03770a10d385b8ddd0f1475e
       targetFingerprint: 9358356ec5d7fbd4f044c7ed75116c3f79261c7f4263f870e3d488b6d69387fc
       status: adopted-existing
     - address: /sections/@k_9d2cf9c04b90b456039c/items/@k_85e68777aa937b3e85b1/title

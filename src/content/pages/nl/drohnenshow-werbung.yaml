@@ -195,7 +195,7 @@ sections:
         text: De drones dansen op jullie playlist, jullie soundlogo of een eigen compositie.
         icon: music
         _key: k_6fde2934223b459a104b
-      - title: Promotiemateriaal
+      - title: Promotie­materiaal
         text: Op verzoek maken we foto's en filmopnamen.
         icon: camera
         _key: k_b70646235e480f243d27
@@ -204,14 +204,14 @@ sections:
         icon: file-badge
         _key: k_a6468dcb0adc9a4e3750
       - title: Veiligheid
-        text: LBA- en EASA-gecertificeerd, aansprakelijkheidsverzekering tot € 1,3 mln.
+        text: LBA- en EASA-gecertificeerd, aansprakelijkheids­verzekering tot € 1,3 mln.
         icon: shield-check
         _key: k_9730a94aee3b6c9a4cd7
       - title: Snelheid
         text: Planning in minder dan twee weken mogelijk.
         icon: timer
         _key: k_d8f5a13e0b38775b6e79
-      - title: Internationaal
+      - title: Inter­nationaal
         text: In Duitsland, Europa en wereldwijd
         icon: globe
         _key: k_763f57501b2e5cc8475e
@@ -248,7 +248,7 @@ sections:
   - type: landingRefs
     id: referenzen
     kicker: Referenties
-    headline: Door *honderdduizenden* gezien
+    headline: Door *honderd­duizenden* gezien
     cta:
       label: Meer referenties
       href: /referenzen/
@@ -267,7 +267,7 @@ sections:
         _key: k_78b56031fa52bc4e444c
       - ref: loreal-prada-rheinturm
         title: L’Oréal x Prada
-        kicker: Een productlancering die niemand kon missen
+        kicker: Een product­lancering die niemand kon missen
         text: "Een parfum dat feller straalt dan de Rheinturm: met 350 drones midden in Düsseldorf verzorgden we een voorstelling die honderden keren werd gedeeld."
         _key: k_da7261ca4e5d1bd54a6d
       - ref: exploring-reinvented-der-neue-ford-explorer
@@ -277,7 +277,7 @@ sections:
         _key: k_d03a5549db87ffe48729
       - ref: nfl-berlin-game
         title: NFL
-        kicker: Sportevenement
+        kicker: Sport­evenement
         text: Voor de NFL Berlin Game 2025 vlogen 300 drones het hoefijzer van de Indianapolis Colts boven het Olympiastadion.
         _key: k_de73f7479d245b809aec
       - ref: puma-bundesliga
@@ -321,7 +321,7 @@ sections:
     safetyRef: safety-concept
     _key: k_c4fd3256a7a568abb827
     quality:
-      - title: Exploitatievergunning van het Duitse Luftfahrt-Bundesamt
+      - title: Exploitatie­vergunning van het Duitse Luftfahrt-Bundesamt
         text: sinds juli 2023
         icon: permit
         logo: /brand/logos/quali-lba-weiss.png
@@ -390,12 +390,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: 446627d712a1b156644c9104b300f6736c5dd3300f709e77dc094e2ab9dca33c
+translationSourceHash: f9beefa8a86ddd5afe67286aa7f0ef1f18ddcb86b0accd10dc54983cad75ce89
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 446627d712a1b156644c9104b300f6736c5dd3300f709e77dc094e2ab9dca33c
+  sourceFingerprint: f9beefa8a86ddd5afe67286aa7f0ef1f18ddcb86b0accd10dc54983cad75ce89
   fields:
     - address: /description
       sourceFingerprint: 00d86d3caaa3789109c850c9808bd5087633e9cc9c074f4ba47fa343c9941e5c
@@ -494,8 +494,8 @@ translationEvidence:
       targetFingerprint: 936ff7bdb0ccf3729dffd0db4ab0dc0208b245a672ba0602116545094a73299e
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_da7261ca4e5d1bd54a6d/kicker
-      sourceFingerprint: 2d3ddbd96510661f5fd934a233a62c98ad5f6293e3e752b04db9bea6264c670c
-      targetFingerprint: d64c3598173eaf70d2873ecec78b8feffa1274e840f9446212b5cd2f1a107778
+      sourceFingerprint: dbfb91e49fd67135a05c6f0b58c77fd38a78ab8c73f45ed0d6c5be3d45d7a448
+      targetFingerprint: 169c8a9345798c5c0e6fb165464220793d3970567ce4496a53ac366828377ed9
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_da7261ca4e5d1bd54a6d/text
       sourceFingerprint: 5a1cd022665dbf4ba166fb0114751f0c1953e91153a7acb7c16c3b94351b14c6
@@ -507,7 +507,7 @@ translationEvidence:
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_de73f7479d245b809aec/kicker
       sourceFingerprint: cc3324c9d0868579770e0e1430deb298cde55101559d31c180e57770b2de72ab
-      targetFingerprint: a00f62ea7d84361eb51a7901a9b354ca43f4a207cd70d6c793aff86d822a1edb
+      targetFingerprint: 2e69f72dfc3ae89609fde52f6372b2fbfe3a14b164ad3a8eb6347c87a4aedbe3
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_de73f7479d245b809aec/text
       sourceFingerprint: 353f08d0758b7cd81aa886e90024d9538850338d9f27287c57ef8991962b8e85
@@ -522,8 +522,8 @@ translationEvidence:
       targetFingerprint: 68e9cc7932b58647341c2af96890a262e48726675e925c008d10513daf5d625f
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/headline
-      sourceFingerprint: cc83ad2b7fbe24be77b6c7161b3a490e6e5525194387bb2f96f4c763ea0bfc69
-      targetFingerprint: 83022fa3ea9af4d4b39c8201877794cc8da100e44ce75f8fdda92754c71208e8
+      sourceFingerprint: 8e11898490a291324f51456817fa2824aaa8d5619b5711eba82ca42216ff8c5b
+      targetFingerprint: 981c8ef3ed05fd2ce288f68e5d9b09c3701ce35e131dabf8f991f211a7571086
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/kicker
       sourceFingerprint: c23c781155d0d54bacc552bca34593b59b0006bb183a4a5576073d0ffdf75762
@@ -839,7 +839,7 @@ translationEvidence:
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_763f57501b2e5cc8475e/title
       sourceFingerprint: 899b06a60e2611c85cde9f1f0ec637b4393f4dc3f69b2afdc7d6848f260a303d
-      targetFingerprint: 8dd460c27fa1818bb087ecef98813c1c884e60335e08e53f06401a81ec4167ef
+      targetFingerprint: f0e4ed71839956bbceab2e1063eb4280a46c889a48d1cd815435877f6e0a1b59
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_9730a94aee3b6c9a4cd7/duration
       sourceFingerprint: 7fa019ba75d6728b63464b2ca4415d980a14cc6ff4406836e98d694861c20741
@@ -851,7 +851,7 @@ translationEvidence:
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_9730a94aee3b6c9a4cd7/text
       sourceFingerprint: 24347ff8d9fd660eae30592be9d10142a7bbf1240c019bdb8b414e6e96f74c3c
-      targetFingerprint: 76c519615131b080cf7a0359ae4335703cf75ed723454f6e502054b4fc660dc2
+      targetFingerprint: 5a3d01432d7a66d43b3628672e0ca563a5479980ea89431aa2d326d796c84182
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_9730a94aee3b6c9a4cd7/title
       sourceFingerprint: 138381734ae3781af575e57f8b371e45cc392b8bba33aac10d400f24f8a3ca69
@@ -903,7 +903,7 @@ translationEvidence:
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_b70646235e480f243d27/title
       sourceFingerprint: 464f7963f29fd9f2bd8b7927c2e2890515c9774a1d60999dc8406358c28a6543
-      targetFingerprint: 6b16696aaad507d6e9514e65161daa0783961e696291a37b2ae708bd6436c75f
+      targetFingerprint: b2574b01de7f4c2d9b8808b8788475b1c89551d1c15f0ad5ff489128319428e2
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_d8f5a13e0b38775b6e79/duration
       sourceFingerprint: e7c2b9331bbe3e3ca407dccf4b57b522c9a77bc263988494fe8eb498659d1801
@@ -994,7 +994,7 @@ translationEvidence:
       targetFingerprint: 24b5b7057d6f1b21fb47995d97cc2ded3729b76b7dc702210a19808a2468f9c5
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/text
-      sourceFingerprint: 2161b250de4172a0a683e4289642b6f7788d2a226d012a5cfce71c88be4fc2fd
+      sourceFingerprint: 1a5eabe42cc0957df4b926ecaff9dc4240a0f8cb21733f79fd2a3b37b6d38374
       targetFingerprint: 4fe56891288b739737fa44f04709df9e0f1f790810a6cd330eaf05b7a1a5a964
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/title
@@ -1102,8 +1102,8 @@ translationEvidence:
       targetFingerprint: 7438473bb91cadc4d2a9c3e8eb373c8fb74f61ea813fb8d8394010e42ad61728
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/quality/@k_d056058898547d0bb1a9/title
-      sourceFingerprint: a8cfadf7c14a19665a233384897269698d924ee047864aa7085e11b42fcb3217
-      targetFingerprint: 96431f5fda3f765119f47d7e7136307b2c84320bad90210e33cc70b714b7e6ed
+      sourceFingerprint: f08d47af3550fbc1871a09505a27e1088228c91cb323adb904760ed96e1871fd
+      targetFingerprint: 7dcdac0d42e04b5f8dcea09e0b6091256303a077f2dd869f5c3f6ccfff01daa4
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/responsibilities
       sourceFingerprint: 88b13b45e44a1e18ee02b076fd692410e279c11eb4a27e7a537ef35960cfb9e3

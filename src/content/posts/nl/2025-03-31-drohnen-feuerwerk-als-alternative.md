@@ -54,7 +54,7 @@ In plaats van vuurwerk dat ontploft en uitbrandt, gebruiken droneshows gecoördi
 
 Elke drone heeft felle lampen in verschillende kleuren en wordt nauwkeurig [geprogrammeerd](/nl/blog/2025-06-12-wie-programmiert-man-eine-drohnenshow/) als onderdeel van de choreografie. Samen maken ze beelden, teksten en bewegende animaties die met klassiek vuurwerk moeilijk te realiseren zijn.
 
-## Milieuaspecten van droneshows
+## Milieu­aspecten van droneshows
 
 Een voordeel van droneshows is hun benadering van **duurzaamheid**. Gewoon vuurwerk stoot door de verbranding van chemicaliën fijnstof en CO₂ uit. Een droneshow vermijdt die verbranding op locatie. Ook de geluidsoverlast is veel lager, wat helpt voor wilde dieren, huisdieren en mensen die gevoelig zijn voor harde geluiden.
 
@@ -68,12 +68,12 @@ Drones bieden creatieve mogelijkheden. Met 3D-techniek kunnen lichtgevende tekst
 
 - **Grote evenementen:** Stadsfeesten, concerten en sportevenementen
 - **Privéfeesten:** Bruiloften, verjaardagen en jubilea
-- **Bedrijfsevenementen:** Productpresentaties, bedrijfsjubilea en feesten
+- **Bedrijfs­evenementen:** Product­presentaties, bedrijfsjubilea en feesten
 - **Publieke vieringen:** Oud en nieuw en nationale feestdagen
 
 ## Veiligheid en risico's
 
-Droneshows kunnen zeer veilig zijn als ervaren, gekwalificeerde aanbieders ze uitvoeren. Toch moeten bij de planning en uitvoering veiligheidsaspecten en risico's worden meegenomen.
+Droneshows kunnen zeer veilig zijn als ervaren, gekwalificeerde aanbieders ze uitvoeren. Toch moeten bij de planning en uitvoering veiligheids­aspecten en risico's worden meegenomen.
 
 Mogelijke risico's zijn:
 
@@ -82,16 +82,16 @@ Mogelijke risico's zijn:
 
 Deze risico's zijn zeer klein als ervaren, gekwalificeerde aanbieders de show verzorgen.
 
-De belangrijkste veiligheidsmaatregelen zijn:
+De belangrijkste veiligheids­maatregelen zijn:
 
 - **Regelmatig onderhoud:** Drones moeten regelmatig worden onderhouden en gecontroleerd om technische problemen op te sporen en ze in goede staat te houden.
 - **Veilige afstand:** Drones moeten op veilige afstand van mensen en voorwerpen vliegen om botsingen te vermijden.
-- **Veiligheidsfuncties:** Functies zoals automatisch noodlanden helpen drones veilig te landen bij een probleem.
+- **Veiligheids­functies:** Functies zoals automatisch noodlanden helpen drones veilig te landen bij een probleem.
 - **Vergunningen en regels:** Voor drones gelden strenge regels. Aanbieders hebben de benodigde vergunningen en toestemmingen nodig voor het gebied waarin ze vliegen.
 
 ## FlyingStars voor evenementen die bijblijven
 
-We zijn gespecialiseerd in **drone-lichtshows** en combineren techniek met creatieve concepten voor bedrijfsevenementen, sportevenementen, grote stadsfeesten en privéfeesten.
+We zijn gespecialiseerd in **drone-lichtshows** en combineren techniek met creatieve concepten voor bedrijfs­evenementen, sportevenementen, grote stadsfeesten en privéfeesten.
 
 Bekijk onze prijzen en vraag een show aan.
 

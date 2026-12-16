@@ -390,12 +390,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: 446627d712a1b156644c9104b300f6736c5dd3300f709e77dc094e2ab9dca33c
+translationSourceHash: f9beefa8a86ddd5afe67286aa7f0ef1f18ddcb86b0accd10dc54983cad75ce89
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 446627d712a1b156644c9104b300f6736c5dd3300f709e77dc094e2ab9dca33c
+  sourceFingerprint: f9beefa8a86ddd5afe67286aa7f0ef1f18ddcb86b0accd10dc54983cad75ce89
   fields:
     - address: /description
       sourceFingerprint: 00d86d3caaa3789109c850c9808bd5087633e9cc9c074f4ba47fa343c9941e5c
@@ -494,7 +494,7 @@ translationEvidence:
       targetFingerprint: 936ff7bdb0ccf3729dffd0db4ab0dc0208b245a672ba0602116545094a73299e
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_da7261ca4e5d1bd54a6d/kicker
-      sourceFingerprint: 2d3ddbd96510661f5fd934a233a62c98ad5f6293e3e752b04db9bea6264c670c
+      sourceFingerprint: dbfb91e49fd67135a05c6f0b58c77fd38a78ab8c73f45ed0d6c5be3d45d7a448
       targetFingerprint: 19020353221ac5a9d053bd37420fdaf1afd685e78d40baee539eaac6a0fbd242
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_da7261ca4e5d1bd54a6d/text
@@ -522,7 +522,7 @@ translationEvidence:
       targetFingerprint: d6660cdea68b76873fd14ff24893bd2faa7ca2134d771dc618614e30789d62ce
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/headline
-      sourceFingerprint: cc83ad2b7fbe24be77b6c7161b3a490e6e5525194387bb2f96f4c763ea0bfc69
+      sourceFingerprint: 8e11898490a291324f51456817fa2824aaa8d5619b5711eba82ca42216ff8c5b
       targetFingerprint: 82b07c303eb0381929d2b3fd28b09e1a27fa97d4cb3d9317b8d1888a340b929a
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/kicker
@@ -994,7 +994,7 @@ translationEvidence:
       targetFingerprint: e4b3e33c4e7d96a7da1c03b8a63a09a6f402a47340418257374cd0335f6419f6
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/text
-      sourceFingerprint: 2161b250de4172a0a683e4289642b6f7788d2a226d012a5cfce71c88be4fc2fd
+      sourceFingerprint: 1a5eabe42cc0957df4b926ecaff9dc4240a0f8cb21733f79fd2a3b37b6d38374
       targetFingerprint: 6a2dd490c2be2a537f2919f28d814dd46f7fc4c311492d4c21b3306888be7b59
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/title
@@ -1102,7 +1102,7 @@ translationEvidence:
       targetFingerprint: b82855692e7c3bf7027aefe3822a4d9924ee1c5240bbe0ed4d1bc5542a66ac16
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/quality/@k_d056058898547d0bb1a9/title
-      sourceFingerprint: a8cfadf7c14a19665a233384897269698d924ee047864aa7085e11b42fcb3217
+      sourceFingerprint: f08d47af3550fbc1871a09505a27e1088228c91cb323adb904760ed96e1871fd
       targetFingerprint: 9aa0185e7422789d4794024f67364353e75d5246a6d799e2244db84fe0b62578
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/responsibilities

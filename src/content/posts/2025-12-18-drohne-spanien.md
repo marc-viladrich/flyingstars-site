@@ -17,15 +17,15 @@ Wer eine **Drohne in Spanien** betreibt, unterliegt europaweit harmonisierten Vo
 
 ## Drohnen fliegen in Spanien – rechtlicher Überblick
 
-Grundsätzlich ist das **Fliegen von Drohnen in Spanien** erlaubt, sofern es innerhalb der europäischen Luftfahrtregeln erfolgt. Diese **Drohnenregeln Spanien** gelten unabhängig davon, ob der Flug privat, im Urlaub oder als Hobby durchgeführt wird. Entscheidend ist stets, dass **Sicherheitsvorgaben**, **Luftraumregeln** und der Schutz unbeteiligter Personen eingehalten werden.
+Grundsätzlich ist das **Fliegen von Drohnen in Spanien** erlaubt, sofern es innerhalb der europäischen Luftfahrtregeln erfolgt. Diese **Drohnenregeln Spanien** gelten unabhängig davon, ob der Flug privat, im Urlaub oder als Hobby durchgeführt wird. Entscheidend ist stets, dass **Sicherheits­vorgaben**, **Luftraumregeln** und der Schutz unbeteiligter Personen eingehalten werden.
 
 Der **Drohnenpilot** trägt jederzeit die Verantwortung für den Flug. Dazu gehört nicht nur die technische Kontrolle der **Drohne**, sondern auch die rechtliche Einschätzung des Fluggebiets und möglicher Einschränkungen.
 
-## Zuständige Behörden und Registrierungspflicht in Spanien
+## Zuständige Behörden und Registrierungs­pflicht in Spanien
 
-Für die Umsetzung der **Drohnenregeln in Spanien** sind nationale Luftfahrtbehörden sowie Sicherheitsorgane zuständig. Diese kontrollieren sowohl die **Registrierungspflicht** als auch die Einhaltung der geltenden Vorschriften. In beliebten Regionen erfolgen Kontrollen häufig direkt vor Ort.
+Für die Umsetzung der **Drohnenregeln in Spanien** sind nationale Luftfahrtbehörden sowie Sicherheitsorgane zuständig. Diese kontrollieren sowohl die **Registrierungs­pflicht** als auch die Einhaltung der geltenden Vorschriften. In beliebten Regionen erfolgen Kontrollen häufig direkt vor Ort.
 
-Eine **Registrierung für Drohnenflug Spanien** ist erforderlich, sobald die Drohne nicht als Spielzeug gilt oder über eine Kamera verfügt. Die Registrierung erfolgt auf **Pilotenebene** und ist unabhängig vom Aufenthaltsort innerhalb Spaniens. Die zugeteilte **Registrierungsnummer** muss sichtbar an der Drohne angebracht sein.
+Eine **Registrierung für Drohnenflug Spanien** ist erforderlich, sobald die Drohne nicht als Spielzeug gilt oder über eine Kamera verfügt. Die Registrierung erfolgt auf **Pilotenebene** und ist unabhängig vom Aufenthaltsort innerhalb Spaniens. Die zugeteilte **Registrierungs­nummer** muss sichtbar an der Drohne angebracht sein.
 
 ## Drohnen-Kategorien und rechtliche Einordnung
 
@@ -41,19 +41,19 @@ Auch der **Datenschutz beim Drohnenflug** spielt eine zentrale Rolle. Bild- oder
 
 ## Verbotszonen und geschützte Bereiche in Spanien
 
-Spanien verfügt über zahlreiche **Drohnen-Verbotszonen**, in denen Flüge untersagt oder genehmigungspflichtig sind. Dazu zählen insbesondere **Flughafenumfelder**, militärische Einrichtungen und großflächige **Naturschutzgebiete**. Diese Bereiche sind nicht immer eindeutig erkennbar.
+Spanien verfügt über zahlreiche **Drohnen-Verbotszonen**, in denen Flüge untersagt oder genehmigungs­pflichtig sind. Dazu zählen insbesondere **Flughafenumfelder**, militärische Einrichtungen und großflächige **Naturschutz­gebiete**. Diese Bereiche sind nicht immer eindeutig erkennbar.
 
 Der Schutz von **Natur**, **Tierwelt** und **öffentlicher Sicherheit** hat im spanischen Drohnenrecht einen hohen Stellenwert. Verstöße werden daher konsequent verfolgt.
 
-## Mallorca als Praxisbeispiel für Drohne Spanien
+## Mallorca als Praxis­beispiel für Drohne Spanien
 
 Mallorca eignet sich besonders gut, um die **Drohnenregeln in Spanien** praxisnah zu verdeutlichen. Die Insel kombiniert stark frequentierte Tourismuszonen, geschützte Landschaften und dicht bebaute Gebiete auf engem Raum. Dadurch ergeben sich zahlreiche Einschränkungen für den **Drohnenflug Mallorca**.
 
 Viele Orte wirken auf den ersten Blick unproblematisch, liegen jedoch in rechtlich sensiblen Bereichen.
 
-## Drohne fliegen auf Mallorca – Besonderheiten für Urlauber
+## Drohne fliegen auf Mallorca – Besonder­heiten für Urlauber
 
-Beim **Drohne fliegen Mallorca Urlaub** unterschätzen viele Reisende die rechtlichen Besonderheiten der Insel. Abgelegene Buchten oder Aussichtspunkte befinden sich häufig in **Naturschutzgebieten** oder in der Nähe kontrollierter Lufträume. Auch die Nähe zum **Flughafen Palma** führt zu zusätzlichen Einschränkungen.
+Beim **Drohne fliegen Mallorca Urlaub** unterschätzen viele Reisende die rechtlichen Besonderheiten der Insel. Abgelegene Buchten oder Aussichtspunkte befinden sich häufig in **Naturschutz­gebieten** oder in der Nähe kontrollierter Lufträume. Auch die Nähe zum **Flughafen Palma** führt zu zusätzlichen Einschränkungen.
 
 Ein legaler **Drohnenflug auf Mallorca** erfordert daher besonders sorgfältige Vorbereitung.
 
@@ -99,7 +99,7 @@ Ja, für den **Drohnenflug in Spanien** ist eine Registrierung erforderlich, sob
 
 In der Regel ist **Drohne Mallorca Strand** nicht erlaubt, da Strände häufig geschützt sind.
 
-### Welche Strafen drohen bei Drohnenverstößen in Spanien?
+### Welche Strafen drohen bei Drohnen­verstößen in Spanien?
 
 Je nach Verstoß drohen hohe **Bußgelder** und weitere rechtliche Maßnahmen.
 

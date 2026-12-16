@@ -1,5 +1,5 @@
 ---
-question: "Wat kosten dronelichtshows in vergelijking met vuurwerk?"
+question: "Wat kosten drone­lichtshows in vergelijking met vuurwerk?"
 tags: [preise-moritz]
 order: 10
 draft: false
@@ -17,7 +17,7 @@ translationEvidence:
       status: reviewed
     - address: /question
       sourceFingerprint: 5bce71e043c3e44ff918bf36e52d19f3a1e68d15bdfb9687cc67e1a5c079e065
-      targetFingerprint: 2b753c81732f4ce6cc31eeffd1b3c69662ada0b3bd237e17372eac843c86284c
+      targetFingerprint: 1bab48376e0c597e8686f82eb4ddbcc5304fc6b65d432299adc5452c9ce9149b
       status: adopted-existing
 ---
 

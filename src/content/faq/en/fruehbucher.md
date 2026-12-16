@@ -4,19 +4,19 @@ tags: [faq-kosten]
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: db2056fb09197aadaa97b70ebd64e7be7850c3feadc2bf5a79f6c8698456827c
+translationSourceHash: 91674cad7b785db64c001c878dd7d55c302ba23a8d9190b517b8a9ab126d28a6
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: db2056fb09197aadaa97b70ebd64e7be7850c3feadc2bf5a79f6c8698456827c
+  sourceFingerprint: 91674cad7b785db64c001c878dd7d55c302ba23a8d9190b517b8a9ab126d28a6
   fields:
     - address: /body
-      sourceFingerprint: 4ddab06a43f5958404e115e1041927fc437ee20f735d5a5b64136aa663e6fdd7
+      sourceFingerprint: 92d0a2462429550eb4ed613a94b2c564c2c87376d9a34c14457f570a7b44074d
       targetFingerprint: e213b27aa38d58a891211af91b9103d45fef79e2699345e959cadbd5e1816d7c
       status: reviewed
     - address: /question
-      sourceFingerprint: 29ecbf69b780e0979614aec03cf9dec10427aecb2d1ebd9a5b5ea3ed242aa391
+      sourceFingerprint: 0c958dbb0c6156099f1f4ce5b58fb58f20a94792031149aa4730864790324a8e
       targetFingerprint: a1b9f4883a6220ad882f0796e415ccae4abf9999d0ceb3c74352a0477bc9da20
       status: adopted-existing
 ---

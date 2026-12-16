@@ -191,13 +191,13 @@ sections:
     tags:
       - nachhaltigkeit-moritz
     _key: k_f58d716d01838151fc17
-translationSourceHash: 3b7cd3f671e0baf2cc94c5cb73f2f8ed0d73d4941603211c43e58f98808cf141
+translationSourceHash: c0f854a645e782d5b78038af5e79b52c45a1727f07dec65c88405b190a2ecba3
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 3b7cd3f671e0baf2cc94c5cb73f2f8ed0d73d4941603211c43e58f98808cf141
+  sourceFingerprint: c0f854a645e782d5b78038af5e79b52c45a1727f07dec65c88405b190a2ecba3
   fields:
     - address: /description
       sourceFingerprint: cf4c0afdd114a9e000ee105745e2d9b110c7f1765fd33ded04e809dc372678bc
@@ -216,7 +216,7 @@ translationEvidence:
       targetFingerprint: 123f41ba8064385cdf67cf86bd39c6e7f8c0dc0e95a6fedd766fbe81733145c5
       status: adopted-existing
     - address: /sections/@k_7b3ad6aa4b4e3680cb02/entries/@k_e6753824ae3f10493a00/text
-      sourceFingerprint: b63108a0c0527da177aa2fefaaac6f708f0633b0c010cf5c69bc8a4ee06bed1c
+      sourceFingerprint: 208f25f2da2897a2e30645aaae7150853f7b4587dd17ebc0444e5ae25cf2299f
       targetFingerprint: 985e34ce1b3dd167c4be6a93779c287cf3cf363a8a2b8632394661cedb650a86
       status: adopted-existing
     - address: /sections/@k_7b3ad6aa4b4e3680cb02/entries/@k_e6753824ae3f10493a00/title
@@ -580,7 +580,7 @@ translationEvidence:
       targetFingerprint: fea86f02cf4a27b0afa83456a8578f9982aa5b65edb1ec0cc08c5ac0d4fead24
       status: adopted-existing
     - address: /sections/@k_b8cb61fd4f874a1403ea/headline
-      sourceFingerprint: 0ec019676c7eadc92e676f4bf1ccb4623421176589fc114d93e402a5ae522909
+      sourceFingerprint: ea7db0089a845e11bd31b5e9db326b4511b6e8318de4390a3df573eecd1ab05d
       targetFingerprint: f852319487b3faeb48b80248e8becbd69b1afb74f774bc4492e88126f444bcc1
       status: adopted-existing
     - address: /sections/@k_b8cb61fd4f874a1403ea/kicker
@@ -604,7 +604,7 @@ translationEvidence:
       targetFingerprint: ccbb06e526cab8474b712e92e2f2e676a0b840c06bbf39eb4e79ea9a808d6dc0
       status: adopted-existing
     - address: /sections/@k_ef572ac0e4ba13d454af/kicker
-      sourceFingerprint: 96e3e30ca8405d7925313cd1fc81c78e1277e6f87adb2d31666077707b384211
+      sourceFingerprint: 5bec45caad2b3d71b9cb470443dc84836ea0690f4e2ddb34479510c4d3d52bf9
       targetFingerprint: e065a3d523addddf54f6b25501d90b3b24a713ab3d424496e90bedb9b1095984
       status: adopted-existing
     - address: /sections/@k_ef572ac0e4ba13d454af/secondary

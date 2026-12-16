@@ -15,6 +15,7 @@ import CtaBox from '../CtaBox.astro';
 import Icon from '../Icon.astro';
 import { optimizedImage } from '../../lib/media';
 import { factText } from '../../content/show-extras.mjs';
+import { stripSoftHyphens } from '../../lib/soft-hyphens.mjs';
 type Props = Extract<Section, { type: 'faq' }> & { index: number };
 const { headline = t('faq.frequentlyAskedQuestions'), text, cta, tags, limit, openFirst, groups, closing, id = `s${Astro.props.index}`, index, kicker } = Astro.props;
 const headingId = `${id}-h`;
@@ -32,7 +33,7 @@ const photo = closing?.image ? await optimizedImage(closing.image.src, 640) : un
 // FAQ-Seite (mit Gruppen): Fragen als Überschriften (Moritz: H2 Gruppe, H3 Frage) und strukturierte Daten (FAQPage)
 const Q = groups?.length ? (index === 0 ? 'h3' : 'h4') : undefined;
 const plainText = (md: string) => factText(md, locale, { markdown: true }).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim();
-const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: blocks.flatMap((b) => b.items.map(({ entry }) => ({ '@type': 'Question', name: entry.data.question, acceptedAnswer: { '@type': 'Answer', text: plainText(entry.body ?? '') } }))) }).replace(/</g, '\\u003c') : undefined;
+const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: blocks.flatMap((b) => b.items.map(({ entry }) => ({ '@type': 'Question', name: stripSoftHyphens(entry.data.question), acceptedAnswer: { '@type': 'Answer', text: stripSoftHyphens(plainText(entry.body ?? '')) } }))) }).replace(/</g, '\\u003c') : undefined;
 ---
 <section class:list={['section', { 'faq-grouped': groups?.length }]} id={id} aria-labelledby={headingId}>
   {/* Mit Gruppen (FAQ-Seite): Kopf oben, je Gruppe links die Kategorie, die beim Scrollen mitläuft (sticky), rechts die

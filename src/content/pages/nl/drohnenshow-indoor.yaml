@@ -255,7 +255,7 @@ sections:
       - title: Vanaf 20 drones, naar boven onbeperkt.
         icon: sparkles
         _key: k_741d87d671268b7a4706
-      - title: Gesynchroniseerd met muziek.
+      - title: Gesynchro­niseerd met muziek.
         icon: music
         _key: k_b17b57f09d1ab8a23432
       - title: Op verzoek met foto- en video-opnamen.
@@ -264,7 +264,7 @@ sections:
       - title: Wij regelen alle vergunningen.
         icon: file-badge
         _key: k_60fa91a53171da4aa79d
-      - title: Strenge veiligheidsnormen.
+      - title: Strenge veiligheids­normen.
         icon: shield-check
         _key: k_cd14d7c2170aa043b6b2
       - title: Voorbereiding in minder dan twee weken mogelijk.
@@ -285,12 +285,12 @@ sections:
     text: |-
       We voldoen aan de strenge veiligheidseisen die voor indoor-droneshows gelden. Daarom hebben we een vrije ruimte van ongeveer 10 x 10 meter en een plafondhoogte van minstens drie meter nodig. Een voordeel binnen: wind en weer vormen geen (annulerings)risico.
 
-      Daarnaast zetten we in op redundante veiligheidsmechanismen. De rotoren zijn fysiek afgeschermd, alle onderdelen zijn CE-gecertificeerd. De drones vliegen langzaam en wegen minder dan 200 gram.
+      Daarnaast zetten we in op redundante veiligheids­mechanismen. De rotoren zijn fysiek afgeschermd, alle onderdelen zijn CE-gecertificeerd. De drones vliegen langzaam en wegen minder dan 200 gram.
 
-      We zijn gecertificeerd door het Duitse Luftfahrt-Bundesamt en EU Aviation Safety. TÜV NORD bevestigt bovendien dat onze vloot aan de geluidsnormen voldoet. Mocht het toch misgaan, dan dekt onze aansprakelijkheidsverzekering jullie tot € 1,3 mln.
+      We zijn gecertificeerd door het Duitse Luftfahrt-Bundesamt en EU Aviation Safety. TÜV NORD bevestigt bovendien dat onze vloot aan de geluidsnormen voldoet. Mocht het toch misgaan, dan dekt onze aansprakelijkheids­verzekering jullie tot € 1,3 mln.
     variant: indoor
     diagram:
-      description: Doorsnede van een ruimte met minimaal {{offer.indoor.ceilingMin}} m plafondhoogte en het publiek naast het vrije vlieggebied. Daaronder een bovenaanzicht van een voorbeeldopstelling voor 20 drones, met antennes op de hoeken van het vlieggebied.
+      description: Doorsnede van een ruimte met minimaal {{offer.indoor.ceilingMin}} m plafondhoogte en het publiek naast het vrije vlieggebied. Daaronder een bovenaanzicht van een voorbeeld­opstelling voor 20 drones, met antennes op de hoeken van het vlieggebied.
       caption: Schema, niet op schaal. Voorbeeldopstelling voor {{offer.indoor.drones.min}} drones op ca. 5 × 5 m. Voor 50 drones vermeldt het gegevensblad ca. 7 × 7 m. We plannen het volledige vlieggebied en de publiekszone voor jullie ruimte.
       horizontalLabel: ca. 5 m
       verticalLabel: min. {{offer.indoor.ceilingMin}} m
@@ -324,7 +324,7 @@ sections:
       label: Technisch gegevensblad · PDF
       href: /media/downloads/FlyingStars-Technik-Datenblatt.pdf
     quality:
-      - title: Exploitatievergunning van het Duitse Luftfahrt-Bundesamt
+      - title: Exploitatie­vergunning van het Duitse Luftfahrt-Bundesamt
         text: sinds juli 2023
         icon: permit
         logo: /brand/logos/quali-lba-weiss.png
@@ -351,11 +351,11 @@ sections:
         items:
           - label: Planning, uitvoering en afbouw
             _key: k_7c61339644132c2235fd
-          - label: Gesynchroniseerd met muziek
+          - label: Gesynchro­niseerd met muziek
             _key: k_72156b71ce147e5e23a4
           - label: Alle vergunningen
             _key: k_4fc632b703cd0eea7ece
-          - label: Aansprakelijkheid tot 1,3 mln. euro
+          - label: Aansprakelijk­heid tot 1,3 mln. euro
             _key: k_a7f86357b579e4ea43a9
         _key: k_bf63937c697c823dc996
     closing:
@@ -413,7 +413,7 @@ sections:
   - type: landingSpotlight
     id: referenzen
     kicker: Referenties
-    headline: Enkele van onze *favoriete* voorstellingen
+    headline: Enkele van onze *favoriete* voor­stellingen
     image:
       src: /media/wordpress/b0f2a720fbab953725665065ec21fc510a923344a6fcc132974110004575903a.jpg
       alt: Lichtgevende drones in formatie voor het podium van een volle zaal
@@ -446,7 +446,7 @@ sections:
       label: In de pers
       href: "#kundinnen"
     headline: Grote *spektakels* – zonder compromissen
-    text: Wij geloven dat elk event een goede show verdient – of het nu binnen of buiten is. Daarom brengen we sinds 2025 de ervaring uit meer dan 150 openluchtvoorstellingen voor wereldmerken als VW, Spotify en de NFL ook naar hallen over de hele wereld.
+    text: Wij geloven dat elk event een goede show verdient – of het nu binnen of buiten is. Daarom brengen we sinds 2025 de ervaring uit meer dan 150 openlucht­voorstellingen voor wereldmerken als VW, Spotify en de NFL ook naar hallen over de hele wereld.
     members:
       - personId: ronja-donsbach
       - personId: florian-becker
@@ -470,13 +470,13 @@ sections:
     tags:
       - indoor-moritz
     _key: k_b9b4c25755db13474604
-translationSourceHash: b1614610bff54c6586d5fb84a94b89f96e3f6a5dce2cdc423abe7332eb611c06
+translationSourceHash: 05a01e7be74a8e799b99436190313e63ad50ef42605d9ad1f44916bfa2e6369d
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: b1614610bff54c6586d5fb84a94b89f96e3f6a5dce2cdc423abe7332eb611c06
+  sourceFingerprint: 05a01e7be74a8e799b99436190313e63ad50ef42605d9ad1f44916bfa2e6369d
   fields:
     - address: /description
       sourceFingerprint: 1268a183761299d2fd2275e04b6efe3f73bc16c5e912068333507dae8d2addcc
@@ -500,7 +500,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_1060f8471da9620b9d94/diagram/description
       sourceFingerprint: 533b32abd5d11c4cb7e56cc8860475f347cb4867e9fa348f23451c369c622afa
-      targetFingerprint: 8d03f69c403bd0f9847df2d7ca60475bbcb3e6053415d294aa4fd9ba6655f3b0
+      targetFingerprint: 4fca108509483f363a191d8b0ea9670b5097b32cd42e8996e7b1876a0d8ad901
       status: adopted-existing
     - address: /sections/@k_1060f8471da9620b9d94/diagram/detailLabel
       sourceFingerprint: e9634102fc6818ccf454f195140a55a24a3cb7d95895564fa718f550ac1ea3b7
@@ -543,7 +543,7 @@ translationEvidence:
       targetFingerprint: d2a4de77d986c9ace8ff6b352ed0a0ecc9f4ef88621c12976f612534e0a5e9b6
       status: adopted-existing
     - address: /sections/@k_1060f8471da9620b9d94/items/@k_4a99c3eed498d8e2ac37/title
-      sourceFingerprint: 4125e38067bc15701f3d3313cd54698bbb3f63b97100285b756140d4955ad853
+      sourceFingerprint: 8418845cbc67cc78253ef30213d6c94ee411dd9c0e6677e75b5f86a8a59f3132
       targetFingerprint: 3d69628e4ff5861056d949ba20c0ed760299dc7d0091f14f6d33f87e42ff4bde
       status: adopted-existing
     - address: /sections/@k_1060f8471da9620b9d94/items/@k_4a99c3eed498d8e2ac37/value
@@ -579,7 +579,7 @@ translationEvidence:
       targetFingerprint: 24c416524cb2fa9642197b7c2e772794d901e73c7664c0a4035c8d4909820d8b
       status: adopted-existing
     - address: /sections/@k_1060f8471da9620b9d94/items/@k_e8a36322c9c72cbbe82f/title
-      sourceFingerprint: 16d2e516e780d315b8b5df5aba4c684ccf92551b1fd49515efea49184d00ca9a
+      sourceFingerprint: 578b6aad7d04c4ba4b991151c9bfe145b1fc366778fd37a6f8a47e8b1cb4ae6c
       targetFingerprint: 295c2eefad2cf2692969f00b310c91305370f3f6126bcfbd6bc88b16075ca0f5
       status: adopted-existing
     - address: /sections/@k_1060f8471da9620b9d94/items/@k_e8a36322c9c72cbbe82f/value
@@ -607,8 +607,8 @@ translationEvidence:
       targetFingerprint: 7438473bb91cadc4d2a9c3e8eb373c8fb74f61ea813fb8d8394010e42ad61728
       status: adopted-existing
     - address: /sections/@k_1060f8471da9620b9d94/quality/@k_d056058898547d0bb1a9/title
-      sourceFingerprint: 447c3da44407cb2717f8cffb5a5c4e5edf4e113d3888c4302a67ff780e0abde9
-      targetFingerprint: 96431f5fda3f765119f47d7e7136307b2c84320bad90210e33cc70b714b7e6ed
+      sourceFingerprint: 825caf4b81a36ec50de14a44470d105e5fdb400cf789f705fa66fff0921ccc8f
+      targetFingerprint: 7dcdac0d42e04b5f8dcea09e0b6091256303a077f2dd869f5c3f6ccfff01daa4
       status: adopted-existing
     - address: /sections/@k_1060f8471da9620b9d94/responsibilities
       sourceFingerprint: 8d6db6a68eb4f064c50e68a9f7c9c0ecd624e82274fac2d3077409fcf2e2afe1
@@ -619,8 +619,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_1060f8471da9620b9d94/text
-      sourceFingerprint: cbdcd13485f19ef75180b2254175bc0505c6f7b3d3d9d8144cabe5df27951dc2
-      targetFingerprint: f6bb0d567633e62de47be539b75d4fb33898ac4ba2d8e26304ddc6a1dc02c7c8
+      sourceFingerprint: 7b2e52f5e8d42f29eca1dffd7dd5acc6ef5ae83f1339a8da57b70d83d03d3586
+      targetFingerprint: 1bfa1effa58ba60a5709a1268352cee3e8ea0939fbe14b2d62cfbd95ee29879e
       status: adopted-existing
     - address: /sections/@k_261100f50aa3e8f06fcd/cta/label
       sourceFingerprint: b0ad3bf3568bdc22fda9107ead90e73469df865f9a54bb125165c84f38f3970a
@@ -679,7 +679,7 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_261100f50aa3e8f06fcd/steps/@k_5f9ac98cf48e7581ae35/title
-      sourceFingerprint: 1b0af8253277d6fd942b6e65d3aeb00fe841a91eb931e8149715f0202638a86d
+      sourceFingerprint: c5c44ce4f102fad2679b885ace5949ee2aea095b2ddd297f6f080be0271808cd
       targetFingerprint: 8de1398e9529071e06133049236b14b81a84efc3a4a77f1bfb463dddfcb28749
       status: adopted-existing
     - address: /sections/@k_261100f50aa3e8f06fcd/steps/@k_60fa91a53171da4aa79d/duration
@@ -727,8 +727,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_261100f50aa3e8f06fcd/steps/@k_b17b57f09d1ab8a23432/title
-      sourceFingerprint: d1bf17a42990f11247fa78dbbfb1a68d5fdae9c83d07d3506703df131fbbc389
-      targetFingerprint: afefb83b5760e0e6d4b038f0638ac2c61e8b288c4b9fc18952dde1504eb7457c
+      sourceFingerprint: 580d5af450c9f49737dd0f2eb866f92d8a1a8dcb521c2b2237ab111bf8ff8728
+      targetFingerprint: a2f06c2825d5649a6c72c859f1ce036a2a659d172f1cf37281f3957fb5c451ea
       status: adopted-existing
     - address: /sections/@k_261100f50aa3e8f06fcd/steps/@k_cd14d7c2170aa043b6b2/duration
       sourceFingerprint: 5ed5673a138619c3b8a611b4ab773a722a6dbb4ca4b787eb3c6ac3b1372a877f
@@ -743,8 +743,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_261100f50aa3e8f06fcd/steps/@k_cd14d7c2170aa043b6b2/title
-      sourceFingerprint: ba3a1bc8616827272da1f2d51f66041ac501e6cb331b87fd71886478fefd7eb0
-      targetFingerprint: 685f58804f30d88ef62debb1f6ba86b22029fcd125465c4c980cdc662eff349d
+      sourceFingerprint: c49e5ac6262cc120c8ea41f192e93e6a254d5309a83f20c423d2e6f38a6a90b7
+      targetFingerprint: fcf79d98b524584284d4dceff88b9f41d6ade95789a554bec16f88879952d882
       status: adopted-existing
     - address: /sections/@k_261100f50aa3e8f06fcd/text
       sourceFingerprint: fa492ed9329227f769934b2bf89bde20ee75f1615d0dab1c751021113c9e1684
@@ -823,8 +823,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_2957e41a82a467bac50c/groups/@k_bf63937c697c823dc996/items/@k_72156b71ce147e5e23a4/label
-      sourceFingerprint: e3b13bd40e8fc4aba4a691aed5136714963cac5c8bdc670bda013b79c5bf2fcb
-      targetFingerprint: ccf7c9be9c2a6c19f6ff102e01a1d97bab34b0b3e6bbe5e74c5fae0adf84ac65
+      sourceFingerprint: 9078c7a57b2b08488ccf58e50e3b2fd719205fc2e1d319a4a539879cf9bff196
+      targetFingerprint: e6f53e4d73d77530594acdc04e6007f321146174723ba6ee0de796a3d934180e
       status: adopted-existing
     - address: /sections/@k_2957e41a82a467bac50c/groups/@k_bf63937c697c823dc996/items/@k_72156b71ce147e5e23a4/value
       sourceFingerprint: 096ef28b17ad2363ed01c7de4bc4ab5c385d909c72dc1c119ca54d7c28217f07
@@ -840,7 +840,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_2957e41a82a467bac50c/groups/@k_bf63937c697c823dc996/items/@k_a7f86357b579e4ea43a9/label
       sourceFingerprint: 18dfdcda5f9ecc7a747d9e95d292a7e353c24cbb77199c11764608959e8e42c4
-      targetFingerprint: 895815ac02ac835a14c33f7aa41cbcc8c5950154071b07a2cd3530a95bbe0386
+      targetFingerprint: 8d4d5f8fcdcdf991b22f28cbfa44a99404f9bea7b610698cbc31a9c5709efe1e
       status: adopted-existing
     - address: /sections/@k_2957e41a82a467bac50c/groups/@k_bf63937c697c823dc996/items/@k_a7f86357b579e4ea43a9/value
       sourceFingerprint: 8be90d53b366ad1f3da3856927f7277d8dc473b21cf4a970a8d20b0c3af8193d
@@ -896,7 +896,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_3f360cd3359685940aa9/text
       sourceFingerprint: ed6949bb436339d20980c8087290abe98220fd0be255a325058303131d69e4db
-      targetFingerprint: 6f051afdfb059f12d591a79b8952500639907e82d31a2ac8a1794f9cd3d7e17f
+      targetFingerprint: 3790452ca08fafa91be2f236233b1e451b6d8f99ee87c5ec23f000a43bfabb1f
       status: adopted-existing
     - address: /sections/@k_47a98888ed554656bbf5/cta/label
       sourceFingerprint: a281963b602b29f61f16cc397a23189b656830cd12510bb850ae3da68fad9bc1
@@ -928,7 +928,7 @@ translationEvidence:
       status: adopted-existing
     - address: /sections/@k_47a98888ed554656bbf5/headline
       sourceFingerprint: 0abb4643fe5c059ab6e664a79be5e67f73edbcd09f4a1b5fb9dc874019eb50fc
-      targetFingerprint: b540d6f2cff2a5e8d9eac423d4853ad1b7bdc1ab4f688f4befb302baeba053af
+      targetFingerprint: 0ca14eb36d4612b3d4da513552bc673f6225d2852e922c6e579e84465010f9a1
       status: adopted-existing
     - address: /sections/@k_47a98888ed554656bbf5/image/alt
       sourceFingerprint: da702e091cce18b2b59c31524fb46453072178dd40e7be76902bacdf3fb80766
@@ -1327,7 +1327,7 @@ translationEvidence:
       targetFingerprint: f196f9fa1a44e8ef3b48bc3c97f46f39d1a4eceb857bd133caaf6e966664aff8
       status: adopted-existing
     - address: /sections/@k_cca8a7702a948ca38dce/marks/@k_1a7a9d6124366c37cbbf/text
-      sourceFingerprint: f363a2f8e3e14530b85df99de3faef8ffc68185d979b82a399828a64a0293762
+      sourceFingerprint: 4ff3ffe3c80b6a932cf7e3948351630167ef7b933ba30df11033887987c01a0c
       targetFingerprint: 721943514e3256f28e12deda083de735510180b3fdee9a7ff5332fefcdc1f5e6
       status: adopted-existing
     - address: /sections/@k_cca8a7702a948ca38dce/marks/@k_1a7a9d6124366c37cbbf/value
@@ -1411,7 +1411,7 @@ translationEvidence:
       targetFingerprint: 5a8d17862bf3c6489cd77675eccd17fe36a3288fcf963224a855e513d4e3d8b0
       status: adopted-existing
     - address: /sections/@k_dc6df0ca92933bbd74d6/items/@k_fe65755e9b1413b0df53/text
-      sourceFingerprint: e879b0cac0f671c690dda4230a2712190b1f0224e10580706d0ed6b4b742d0eb
+      sourceFingerprint: fca57e8f6453565b2973346cb06e09aed00f1fe0b635c39643f04579b9e152a0
       targetFingerprint: fcfdfd7fdce6c0e3ffc36a343e3acd529b4c3d285d820cb3e8398c4964b9f418
       status: adopted-existing
     - address: /sections/@k_dc6df0ca92933bbd74d6/items/@k_fe65755e9b1413b0df53/title
