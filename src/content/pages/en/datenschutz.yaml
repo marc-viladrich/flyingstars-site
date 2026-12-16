@@ -55,13 +55,13 @@ sections:
       Last updated: 15 December 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 9979ce657266fed0261e7a20526b1d4db3b03f4e46f6f541732298b1c69dd16b
+translationSourceHash: c029c6dec4df2e7b18861d74572e7e42dbd6d2136f26c5c987e266d99035a0ef
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 9979ce657266fed0261e7a20526b1d4db3b03f4e46f6f541732298b1c69dd16b
+  sourceFingerprint: c029c6dec4df2e7b18861d74572e7e42dbd6d2136f26c5c987e266d99035a0ef
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -75,7 +75,7 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 2e201757817c55b1416341dbddf279e587873e4486b4c7250ff6e0b87c56ea66
+      sourceFingerprint: 12eb64b46c6bdd675b3fb6b24f19bf00c5d9e3841abbc8db41c047e9c77db423
       targetFingerprint: 126c9bb625765f7bb38572ce89d8bfc38eda6a493b381f58c248c678b40ef582
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
