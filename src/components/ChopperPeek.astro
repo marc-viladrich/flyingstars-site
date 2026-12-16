@@ -80,7 +80,7 @@
       for (const hit of hits) {
         if (hit.target === section) {
           if (!hit.isIntersecting) leave();
-        } else if (touch.matches) {
+        } else {
           if (hit.intersectionRatio >= TOUCH_START_RATIO) void peek();
           else if (hit.intersectionRatio < AUTOPLAY_KEEP_RATIO) leave();
         }
