@@ -31,7 +31,7 @@ test('Auftakt einmal: EURE SHOW → EUER TAG → heute → EURE SHOW, danach Ruh
 
 test('Englisch und Niederländisch: Tag und Datum in der Sprache', async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto('/nl/kontakt/');
+  await page.goto('/nl/contact/');
   await ready(page);
   await expect(page.locator(WINDOW)).toHaveAttribute('data-himmel', 't:JULLIE SHOW:200', { timeout: 15_000 });
   const seen = await record(page, 12_000);

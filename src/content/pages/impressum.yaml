@@ -4,7 +4,6 @@
 # werden hier bewusst nicht ergänzt, bis FlyingStars sie liefert.
 title: Impressum
 description: "Impressum der FlyingStars GmbH: Anschrift in Gelsenkirchen, Besuchsadresse in Essen, Vertretung, Handelsregister und Umsatzsteuer-ID."
-noindex: true
 sections:
   - type: textMedia
     headline: Impressum

@@ -18,19 +18,23 @@ export function publicRouteEntries({pages,projects,posts}){
  const seen=new Set();for(const route of routes){if(seen.has(route.path))throw Error('Doppelte öffentliche Route: '+route.path);seen.add(route.path);}
  return routes;
 }
-/** Top-level legacy section aliases (no dev-only per-project aliases). */
-const legacyAstroAliases={
- '/projekte':'/referenzen/',
- '/leistungen':'/drohnenshow-preise/',
- '/warum-wir':'/ueber-uns/',
- '/show-konfigurator':'/drohnenshow-preise/#konfigurator',
+/** Bisherige öffentliche URL einer Route vor der URL-Umstellung (Dezember 2026): deutscher Quellpfad mit Sprachpräfix. */
+export const previousPublicPath=(key,locale)=>locale==='de'?key:`/${locale}${key}`;
+/** Abschnittsaliase der Vorgängerseite und früherer Stufen; Ziele als Quellschlüssel, jede Sprache eigens. Nur als
+ * 301 in der Auslieferung (scripts/lib/public-delivery.mjs): Astro-Weiterleitungsseiten legten dafür Ordner an, und
+ * der Hetzner-Front-Controller hängte an deren slashlose Form erst einen Schrägstrich an (zwei Sprünge). */
+export const LEGACY_SECTION_ALIASES={
+ '/projekte/':'/referenzen/',
+ '/leistungen/':'/drohnenshow-preise/',
+ // Moritz (URL-Tabelle Dezember 2026): /warum-wir/ hat keine eigene Seite mehr und führt zur Startseite.
+ '/warum-wir/':'/',
+ '/show-konfigurator/':'/drohnenshow-preise/#konfigurator',
+ // Die Landingpage-Gruppe /drohnenshow/… hat keine eigene Übersichtsseite.
+ '/drohnenshow/':'/',
 };
-const consolidatedPostAliases={
- '/en/blog/2025-08-05-netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new':'/en/blog/2025-07-14-niederlande-feuerwerk-verbot/',
- '/en/netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new':'/en/blog/2025-07-14-niederlande-feuerwerk-verbot/',
+/** Zusammengelegte Artikel: frühere Pfade → Quellschlüssel des verbleibenden Artikels. */
+export const CONSOLIDATED_POST_ALIASES={
+ '/en/blog/2025-08-05-netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new/':'/blog/2025-07-14-niederlande-feuerwerk-verbot/',
+ '/en/netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new/':'/blog/2025-07-14-niederlande-feuerwerk-verbot/',
 };
-export const astroRedirects=()=>({
- ...Object.fromEntries(LOCALES.flatMap(locale=>Object.entries(legacyAstroAliases).map(([from,to])=>[localizedHref(from,locale),localizedHref(to,locale)]))),
- ...consolidatedPostAliases,
-});
 export const projectAliases=()=>[];

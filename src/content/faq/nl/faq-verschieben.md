@@ -4,16 +4,16 @@ tags: [faq-planung]
 order: 6
 draft: false
 translationContractVersion: 2
-translationSourceHash: 53cc42bb668dd010725d7937df4c56c49b018bee384b3904aafb740dbcc51e08
+translationSourceHash: 3ca3b5ae27c0fd223c77eefc0f2e10313a1da94696ab059514d029c6499471e3
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 53cc42bb668dd010725d7937df4c56c49b018bee384b3904aafb740dbcc51e08
+  sourceFingerprint: 3ca3b5ae27c0fd223c77eefc0f2e10313a1da94696ab059514d029c6499471e3
   fields:
     - address: /body
-      sourceFingerprint: 3df7de62cc10f4b8c3dfc1bfb5e6135f08d12d21d51a611d6ae5e97353505b7f
-      targetFingerprint: 15b9ae1f820c9875baa063873eab133ee0b72586e7ea48eb11ed6c9697d01510
+      sourceFingerprint: 4aa40966f8ed8a74d765f4c50ea8400d3050a2014a71d792a1cfbe4b48ffc72f
+      targetFingerprint: f190cec45d204aaf7307f0ebc357b57015911b2698340ac7b1d93b3481918418
       status: adopted-existing
     - address: /question
       sourceFingerprint: d0b78b099204feae2505b27c62127d1c5ae2cd3f868e6a6ff4eca497a726919f
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Ja. Daarbij gelden onze [algemene voorwaarden](https://flyingstars.art/agb/). Kosteloos verplaatsen kan zolang de reis nog niet begonnen is. Willen jullie ons werk helemaal annuleren, dan houden we afhankelijk van het moment minstens de 40 % aanbetaling in.
+Ja. Daarbij gelden onze [algemene voorwaarden](/agb/). Kosteloos verplaatsen kan zolang de reis nog niet begonnen is. Willen jullie ons werk helemaal annuleren, dan houden we afhankelijk van het moment minstens de 40 % aanbetaling in.

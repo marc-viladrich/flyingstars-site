@@ -3,6 +3,7 @@ import {inquiryHref,parseInquiry,INQUIRY_LIMITS,EXTRA_IDS,INQUIRY_PACKAGES,INQUI
 import {DRONES_MAX} from '../src/content/price-model.mjs';
 import {getPackageDetails} from '../src/content/package-details.ts';
 import {contactPost,onRequestPost,onRequestGet} from '../functions/api/contact.ts';
+import {localizedHref} from '../src/i18n/routing.mjs';
 test('Anfrage-Codec erhält Sonderzeichen, Extras, Locale und Fragment durch einen echten URL-Roundtrip',()=>{
  const input={paket:'HORIZON',drohnen:250,anlass:'agenturen',extras:['express','film'],text:'Müller & Söhne + 50% <3 #? é',show:'Eigene Show\nKöln & Düsseldorf: "Ja!"'};
  for(const locale of ['de','en','nl']){
@@ -29,12 +30,12 @@ test('No-JS Formulardaten erreichen den unveränderten API-Sicherheitsrand und e
   const form=new URLSearchParams({name:'Müller & Söhne',email:'test@example.test',ort:'Köln',locale,paket:selection.paket,drohnen:String(selection.drohnen),anlass:selection.anlass,message:selection.text+'\n'+selection.show});for(const id of selection.extras)form.append('extras',id);
   // Ohne Versandkonfiguration: lesbare Seite in der Formularsprache mit Weg zurück zum Formular, keine Danke-Weiterleitung
   const response=await onRequestPost({request:new Request('https://example.test/api/contact',{method:'POST',headers:{accept:'text/html'},body:form}),env:{}});assert.equal(response.status,503);assert.equal(response.headers.get('location'),null);assert.equal(response.headers.get('cache-control'),'no-store');
-  const html=await response.text();assert.ok(html.startsWith(`<!doctype html><html lang="${locale}">`));assert.ok(html.includes(`href="${locale==='de'?'':'/'+locale}/kontakt/#anfrage"`));
+  const html=await response.text();assert.ok(html.startsWith(`<!doctype html><html lang="${locale}">`));assert.ok(html.includes(`href="${localizedHref('/kontakt/',locale)}#anfrage"`));
   // Bestätigter Versand: 303 auf die Danke-Seite derselben Sprache (sie zeigt Dank und Herkunftsfrage immer)
   const post=contactPost(async()=>{});
   const config={SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER: 'test-user', SMTP_PASS: 'test-pass', CONTACT_TO:'to@example.test',CONTACT_FROM:'from@example.test'};
   const sent=await post({request:new Request('https://example.test/api/contact',{method:'POST',headers:{accept:'text/html'},body:new URLSearchParams(form)}),env:config});
-  assert.equal(sent.status,303);assert.equal(sent.headers.get('location'),`https://example.test${locale==='de'?'':'/'+locale}/danke/`);assert.equal(sent.headers.get('cache-control'),'no-store');
+  assert.equal(sent.status,303);assert.equal(sent.headers.get('location'),`https://example.test${localizedHref('/danke/',locale)}`);assert.equal(sent.headers.get('cache-control'),'no-store');
   assert.equal((await onRequestGet()).status,405);
  }
 });

@@ -2,7 +2,7 @@
 authorId: "florian-becker"
 legacyPath: "/drohnenshow-berlin"
 title: "Drohnenshow Berlin: Spektakuläre Lichtshows über der Hauptstadt"
-description: "Drohne Spanien: Alle wichtigen Regeln zu Registrierung, Flugzonen, Bußgeldern und Mallorca-Besonderheiten übersichtlich erklärt."
+description: "Drohnenshows in Berlin: Weltrekord im Olympiapark, #Böllerciao am Kulturforum, Lange Nacht der Wissenschaften und DroneArt Show in den Gärten der Welt."
 date: "2026-01-19"
 updated: "2026-09-18"
 cover: {"src": "/media/wordpress/42dc93f429cac3c76427a9ba8122025c587ecf2f8c8956ae75e2a4dd6efc5124.png", "alt": "Drohnenshow Berlin", "width": 768, "height": 512}

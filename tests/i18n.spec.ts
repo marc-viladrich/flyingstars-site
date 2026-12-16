@@ -1,3 +1,4 @@
+import { localizedHref } from '../src/i18n/routing.mjs';
 import {contact as CONTACT} from '../src/content/contact.mjs';
 import { test, expect } from '@playwright/test';
 import { mockTurnstile } from './helpers/turnstile';
@@ -30,7 +31,7 @@ for (const locale of ['en', 'nl'] as const) {
   test(`${locale}: language metadata, localized mobile pricing and about content`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(`/${locale}/drohnenshow-preise/`);
+    await page.goto(localizedHref('/drohnenshow-preise/', locale));
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     for (const language of ['de', 'en', 'nl', 'x-default']) {
       await expect(page.locator(`head link[rel=alternate][hreflang="${language}"]`)).toHaveCount(1);
@@ -63,7 +64,7 @@ for (const locale of ['en', 'nl'] as const) {
     await expect(note.locator('p')).toHaveText(t('preise.incNote'));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
-    await page.goto(`/${locale}/ueber-uns/`);
+    await page.goto(localizedHref('/ueber-uns/', locale));
     const about = aboutHeadings[locale];
     await expect(page.locator('#haltung').getByRole('heading', { name: about.values, exact: true })).toBeVisible();
     await expect(page.locator('#team').getByRole('heading', { name: about.team, exact: true })).toBeVisible();
@@ -79,7 +80,7 @@ for (const locale of ['en', 'nl'] as const) {
     await expect(site.locator('.st-who')).toHaveCount(0);
     await expect(site.locator('svg[role="img"]')).toHaveAccessibleName(t('landingsite.outdoorTitle'));
     for (const route of ['drohnenshow-hochzeit', 'drohnenshow-indoor']) {
-      await page.goto(`/${locale}/${route}/`);
+      await page.goto(localizedHref(`/${route}/`, locale));
       const map = page.locator('.ls-site').first();
       await expect(map.locator('.st-tips > li')).toHaveCount(5);
       await expect(map.locator('svg[role="img"]')).toHaveAccessibleName(t(route === 'drohnenshow-indoor' ? 'landingsite.indoorTitle' : 'landingsite.outdoorTitle'));
@@ -105,7 +106,7 @@ for (const locale of ['en', 'nl'] as const) {
       submitted = route.request().postData() || '';
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, state: 'not-configured' }) });
     });
-    await page.goto(`/${locale}/kontakt/?drohnen=250&extras=express&text=Hello&show=Custom#anfrage`);
+    await page.goto(localizedHref('/kontakt/?drohnen=250&extras=express&text=Hello&show=Custom#anfrage', locale));
     await expect(page.locator('#f-drohnen')).toHaveValue('250');
     await expect(page.locator('input[name=art]')).toHaveCount(0);
     await expect(page).not.toHaveURL(/[?&](text|show)=/);
@@ -114,7 +115,7 @@ for (const locale of ['en', 'nl'] as const) {
     await page.locator('[data-date-open]').check();
     await page.locator('[data-next]').click();
     await expect(page.locator('#inquiry-form .privacy-line')).toHaveText(t('contactform.privacyConsent').replace(/[[\]]/g, ''));
-    await expect(page.locator('#inquiry-form a[href$="/datenschutz/"]')).toHaveAttribute('href', `/${locale}/datenschutz/`);
+    await expect(page.locator(`#inquiry-form a[href$="${localizedHref('/datenschutz/', locale)}"]`)).toHaveAttribute('href', localizedHref('/datenschutz/', locale));
     await page.locator('#f-name').fill('Integration Test');
     await page.locator('#f-mail').fill('test@example.test');
     await page.locator('button[type=submit]').click();
@@ -128,17 +129,17 @@ for (const locale of ['en', 'nl'] as const) {
 
 test('Language switch keeps page, query and hash and is keyboard accessible', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/en/kontakt/?paket=offen#anfrage');
+  await page.goto('/en/contact/?paket=offen#anfrage');
   // Sprachwahl öffnet per Fokus wie „Anlässe“ (Runde 20c): Knopf fokussieren, dann den Link wählen
   const button = page.locator('.nav .lang-btn');
   const link = page.locator('.nav .language-switch a[hreflang=nl]');
-  await expect(link).toHaveAttribute('href', /\/nl\/kontakt\/\?paket=offen#anfrage$/);
+  await expect(link).toHaveAttribute('href', /\/nl\/contact\/\?paket=offen#anfrage$/);
   await expect(link).toBeHidden();
   await button.focus();
   await page.keyboard.press('Enter');
   await expect(link).toBeVisible();
   await link.focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/nl\/kontakt\/\?paket=offen#anfrage$/);
+  await expect(page).toHaveURL(/\/nl\/contact\/\?paket=offen#anfrage$/);
   await expect(page.locator('input[name=locale]')).toHaveValue('nl');
 });

@@ -1,10 +1,11 @@
+import { localizedHref } from '../src/i18n/routing.mjs';
 import { expect, test, type Page } from '@playwright/test';
 import { createTranslator } from '../src/i18n/ui.mjs';
 import { fromPrice } from '../src/content/price-model.mjs';
 import { startingPrice } from '../src/lib/price.mjs';
 
 const consent = (page: Page) => page.locator('.cm');
-const article = '/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/';
+const article = '/blog/wie-funktioniert-drohnenshow/';
 
 for (const locale of ['de', 'en'] as const) {
   test(`${locale}: Browser-Übersetzungen für Shows, Consent, Artikel, Kontakt und 404`, async ({ page }) => {
@@ -36,7 +37,7 @@ for (const locale of ['de', 'en'] as const) {
     await page.locator('#warum-drohnen').scrollIntoViewIfNeeded();
     await expect(page.locator('canvas.hm-folge')).toHaveAttribute('data-points', /[1-9]\d*/);
 
-    await page.goto(`${prefix}/drohnenshow-preise/#konfigurator`);
+    await page.goto(localizedHref('/drohnenshow-preise/#konfigurator', locale));
     await expect(page.locator('#cfg-field')).toHaveAttribute('data-points', /[1-9]\d*/);
     await page.locator('#cfg-occasion label[data-occasion="hochzeit"]').click();
     await expect(page.locator('#cfg-occasion input:checked')).toHaveValue('hochzeit');
@@ -51,16 +52,16 @@ for (const locale of ['de', 'en'] as const) {
     // 15.12.2026: kein Anlass „Logo“ mehr (echte Logos laufen als Motive, show-logos.test.mjs)
     await expect(page.locator('#cfg-occasion label[data-occasion="logo"]')).toHaveCount(0);
 
-    await page.goto(`${prefix}/drohnenshow-hochzeit/`);
+    await page.goto(localizedHref('/drohnenshow-hochzeit/', locale));
     await expect(page.locator('[data-lh-show] canvas')).toHaveAttribute('role', 'img', { timeout: 15_000 });
     await expect(page.locator('[data-lh-art]')).toHaveText(/2D|3D/);
 
-    await page.goto(prefix + article);
+    await page.goto(localizedHref(article, locale));
     const contents = page.locator('.post-toc');
     await contents.locator('summary').click();
     await expect(contents.getByRole('link').first()).toBeVisible();
 
-    await page.goto(`${prefix}/kontakt/#anfrage`);
+    await page.goto(localizedHref('/kontakt/#anfrage', locale));
     const next = page.locator('#inquiry-form [data-next]');
     // Runde 7: vor der Drohnenzahl ist „Weiter“ aria-disabled (für Playwright nicht „enabled“), ein Tipp prüft trotzdem die
     // sichtbaren Angaben zuerst

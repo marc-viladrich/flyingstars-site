@@ -2,7 +2,7 @@
 authorId: "florian-becker"
 legacyPath: "/drohnen-feuerwerk-als-alternative"
 title: "Drohnen als Alternative zum Feuerwerk: Ein umweltschonendes Lichtspektakel"
-description: "Was kostet eine Drohne? Erfahre alles über die Anschaffungskosten und laufende Kosten für Versicherung, Wartung für Einsteiger und Profis."
+description: "Drohnenshows als Alternative zum Feuerwerk: wie sie funktionieren, was sie für Umwelt und Lärm bedeuten, wo sie eingesetzt werden und wie sicher sie sind."
 date: "2025-03-31"
 updated: "2026-09-22"
 cover: {"src": "/media/wordpress/f6c83353613bc39de64d9e5f38f318b5d7740f10540b9851bab444beb12c6dc5.jpg", "alt": "Drohnenshow bie Nacht als Feuerwerk Alternative", "width": 1200, "height": 915}

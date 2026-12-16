@@ -1,3 +1,4 @@
+import { localizedHref } from '../src/i18n/routing.mjs';
 // Runde 4 (Marc, 13.12.2026): Fokus im Formular auf dem iPhone, Hinweise in einer Zeile, „Kassen-Moment“ an den Chips,
 // leere Nachricht, Datenschutz in einem Satz, Handy-Feinschliff an Garantie-Kasten, Preisleiste und „Immer dabei“.
 import { test, expect, type Page } from '@playwright/test';
@@ -99,7 +100,7 @@ test('Fokus auf dem Handy: ein Feld unter der Kopfzeile oder über dem Rand holt
 for (const width of [320, 390]) for (const prefix of ['', '/en', '/nl']) test(`Hinweis über Express und Außerhalb Europas: genau eine Zeile bei ${width} px${prefix}`, async ({ page }) => {
   const tr = createTranslator(prefix ? prefix.slice(1) as 'en' | 'nl' : 'de');
   await page.setViewportSize({ width, height: 860 });
-  await page.goto(`${prefix}/kontakt/?drohnen=300#anfrage`);
+  await page.goto(localizedHref(`${prefix}/kontakt/?drohnen=300#anfrage`, prefix ? prefix.slice(1) as 'en' | 'nl' : 'de'));
   const f = page.locator(form), tip = f.locator('[data-extra-tip]');
   await f.locator('[data-extras-add]').click();
   for (const id of ['express', 'international']) {
@@ -212,7 +213,7 @@ test('Handy: Drohnenzahl der Preisleiste in der Akzentfarbe; „Immer dabei“ s
     const list = page.locator('.cfg-always-list');
     for (const width of [320, 375, 390]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto(`${prefix}/drohnenshow-preise/?w=${width}#konfigurator`);
+      await page.goto(localizedHref(`${prefix}/drohnenshow-preise/?w=${width}#konfigurator`, prefix ? prefix.slice(1) as 'en' | 'nl' : 'de'));
       await expect(list).toHaveCSS('display', 'grid');
       const m = await list.evaluate((ul) => {
         const box = ul.getBoundingClientRect(), items = [...ul.children].map((li) => li.getBoundingClientRect());

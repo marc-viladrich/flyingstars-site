@@ -63,7 +63,7 @@ RewriteCond @DIR@/_standard/index.html -f
 RewriteRule ^ - [E=FSB:_standard,E=FSB_OK:1]
 
 RewriteCond %{ENV:FSB_OK} =1
-RewriteCond @DIR@/%{ENV:FSB}/$1 -d
+RewriteCond @DIR@/%{ENV:FSB}/$1/index.html -f
 RewriteRule ^(.*[^/])$ @BASE@$1/ [R=301,L]
 # Auch interne Folgeanfragen (ErrorDocument /404.html, .fsb -> .fsb.br) gehen in den Branch, nur nie doppelt.
 RewriteCond %{ENV:FSB_OK} =1

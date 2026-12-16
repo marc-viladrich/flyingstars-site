@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // statt des Showreels (landingHero `show: hochzeitHero`, src/scripts/hero-show.js). Wächter: kein Video, die Bühne im
 // selben Rahmen, das Foto als Standbild bis zum ersten Bild, bei reduzierter Bewegung und ohne JavaScript; die Engine
 // lädt erst nach dem LCP; keine Eckdaten mehr im Seitenkopf; die Video-Seitenköpfe (Werbung, Indoor) bleiben Video.
-const PATH = '/drohnenshow-hochzeit/';
+const PATH = '/drohnenshow/hochzeit/';
 const video = /\.(mp4|webm)(\?|$)/;
 const engine = /\/(show-field|show-scenes|hero-show)\.[\w-]+\.js$/;
 
@@ -79,7 +79,7 @@ test.describe('ohne JavaScript', () => {
 });
 
 test('Werbung und Indoor behalten ihr Video im Seitenkopf', async ({ page }) => {
-  for (const path of ['/drohnenshow-werbung/', '/drohnenshow-indoor/']) {
+  for (const path of ['/drohnenshow/werbung-marketing/', '/drohnenshow/indoor/']) {
     await page.goto(path);
     await expect(page.locator('.lh [data-lh-reel] video')).toHaveCount(1);
     await expect(page.locator('.lh [data-lh-show]')).toHaveCount(0);

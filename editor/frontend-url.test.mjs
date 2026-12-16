@@ -10,7 +10,7 @@ test("live when the saved draft is what the public site serves, in the active la
   const publication = { draftHead: head("a"), activePublishedHead: head("a"), url: origin };
   assert.deepEqual(frontendTarget({ route: "/", locale: "de", publication }), { kind: "live", url: origin + "/", live: origin + "/" });
   assert.equal(frontendTarget({ route: "/", locale: "en", publication }).url, origin + "/en/");
-  assert.equal(frontendTarget({ route: "/drohnenshow-preise/", locale: "nl", publication }).url, origin + "/nl/drohnenshow-preise/");
+  assert.equal(frontendTarget({ route: "/drohnenshow-preise/", locale: "nl", publication }).url, origin + "/nl/prijzen/");
   assert.equal(frontendTarget({ route: "/kontakt/", locale: "de", publication }).url, origin + "/kontakt/");
 });
 

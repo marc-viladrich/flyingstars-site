@@ -78,12 +78,13 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
     <link rel="preload" href="/fonts/space-grotesk-0.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-400-700-v1.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | {site.name}</title>
+    {/* Markenzusatz nur, wenn der Titel FlyingStars nicht schon nennt (Moritz' Titel für Über uns, Nachhaltigkeit, Presse) */}
+    <title>{title.includes(site.name) ? title : `${title} | ${site.name}`}</title>
     <meta name="description" content={factText(description,locale)} />
     <link rel="canonical" href={canonical} />
     {/* Search-Console-Bestätigung von FlyingStars, von der alten WordPress-Seite übernommen. Nicht entfernen, sonst verlieren alle Nutzer den Zugang zur Property. */}
     <meta name="google-site-verification" content="ViEL5UmgbNoJ1MtWHGkn3riPfzBPa4dY1fu8KXjbJNI" />
-    {!noindex && <>{alternateLocales.map((language) => <link rel="alternate" hreflang={language} href={new URL(localizedHref(sourcePath(canonical.pathname), language), Astro.site)} />)}{alternateLocales.includes('de') && <link rel="alternate" hreflang="x-default" href={new URL(sourcePath(canonical.pathname), Astro.site)} />}</>}
+    {!noindex && <>{alternateLocales.map((language) => <link rel="alternate" hreflang={language} href={new URL(localizedHref(sourcePath(canonical.pathname), language), Astro.site)} />)}{alternateLocales.includes('de') && <link rel="alternate" hreflang="x-default" href={new URL(localizedHref(sourcePath(canonical.pathname), 'de'), Astro.site)} />}</>}
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={`${title} | FlyingStars`} />
     <meta property="og:description" content={factText(description,locale)} />
@@ -104,6 +105,8 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
     {/* Reveal-Startzustand vor dem ersten Bild: nur mit Bewegung (keine reduzierte Bewegung, keine gespeicherte Pause) */}
     <script is:inline>(function(){var s=null;try{s=sessionStorage.getItem('flyingstars:motion')}catch(e){}var still=s?s==='paused':matchMedia('(prefers-reduced-motion: reduce)').matches;if(still)document.documentElement.classList.add('motion-paused');if(!still&&'IntersectionObserver' in window)document.documentElement.classList.add('reveal')})();</script>
     {current === '/' && process.env.AFE_MODE !== 'editor' && <script is:inline set:html={mobileHeroStart}></script>}
+    {/* Fathom wie auf der alten Seite (Site ZYLTRKAR), cookielos und ohne Einwilligung, als Vergleichswert für die ersten Monate (Marc, 16.12.2026). Nur in öffentlichen Builds mit Tracking-ID, nie in Previews oder im Editor. */}
+    {Consent && <script is:inline src="https://cdn.usefathom.com/script.js" data-site="ZYLTRKAR" defer></script>}
   </head>
   <body>
     <a class="skip" href="#main">{t('base.skipToContent')}</a>

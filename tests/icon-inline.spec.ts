@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // Marc, 21.11.2026 (Preisseite „Im Preis enthalten“ am iPhone): „on mobile sollten solche Icons in line mit dem Text sein,
 // sonst isses awkward.“ Gilt für jede Icon-Zelle (IconFeature mit Icon): auf dem Handy steht das Icon links neben der
 // Überschrift, ihre senkrechten Mitten liegen auf einer Zeile (bei zweizeiligen Überschriften innerhalb der Überschrift).
-const PAGES = ['/', '/drohnenshow-preise/', '/drohnenshow-werbung/', '/drohnenshow-hochzeit/', '/drohnenshow-indoor/', '/kontakt/', '/ueber-uns/'];
+const PAGES = ['/', '/drohnenshow-preise/', '/drohnenshow/werbung-marketing/', '/drohnenshow/hochzeit/', '/drohnenshow/indoor/', '/kontakt/', '/ueber-uns/'];
 
 for (const path of PAGES) {
   test(`Handy: Icons stehen neben der Überschrift (${path})`, async ({ page, isMobile }) => {

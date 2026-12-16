@@ -12,6 +12,8 @@ import { brandedShowSection, renderPostLinks, youtubeId } from './post-links.mjs
 import { youtubeEmbedHtml } from '../youtube-embed.mjs';
 import { forPath } from '../../i18n/server';
 import '../../styles/youtube-embed.css';
+import { localizeHtmlLinks } from '../../i18n/localized-links.mjs';
+import { localeFromPath } from '../../i18n/routing.mjs';
 
 interface Props { postId: string; article?: CornerstoneArticle; preserveImages?: boolean }
 const { postId, article, preserveImages } = Astro.props;
@@ -40,7 +42,7 @@ const posters = new Map(await Promise.all([...new Set(videoIds)].map(async (id) 
   const { width, height } = await sharp(file).metadata();
   return [id, youtubePosterRendition(src, width!, height!)] as const;
 })));
-const html = renderPostLinks(preserveImages ? rendered : withoutStaticLogo(rendered), {
+const html = renderPostLinks(localizeHtmlLinks(preserveImages ? rendered : withoutStaticLogo(rendered), localeFromPath(Astro.url.pathname)), {
   poster: (id) => posters.get(id),
   embed: (video) => youtubeEmbedHtml({ ...video, playLabel: t('youtube.play'), note: t('youtube.note'), openLabel: t('youtube.open'), openNote: t('youtube.openNote') }),
 });

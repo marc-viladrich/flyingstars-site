@@ -1,3 +1,4 @@
+import { sourcePath } from '../../i18n/routing.mjs';
 /** @param {string} href */
 export function youtubeId(href) {
   const url = URL.parse(href.replace(/&amp;/g, '&'));
@@ -12,7 +13,7 @@ export function youtubeId(href) {
 }
 
 const linkOrHeading = /<h([2-6])\b([^>]*)>([\s\S]*?)<\/h\1>|<p>\s*<a\b([^>]*\bhref="([^"]+)"[^>]*)>((?:(?!<\/?a\b|<\/?p\b)[\s\S])+)<\/a>\s*<\/p>/g;
-const contact = /^\/(?:en\/|nl\/)?kontakt\/?(?:[?#].*)?$/;
+const contact = { test: (/** @type {string} */ href) => /^\/kontakt\/?(?:[?#]|$)/.test(sourcePath(href.replace(/&amp;/g, '&'))) };
 const entities = /** @type {Record<string, string>} */ ({ amp: '&', quot: '"', lt: '<', gt: '>', apos: "'", nbsp: ' ' });
 /** Klartext eines HTML-Schnipsels (für Titel und Bedienname des Players, die beim Einsetzen neu maskiert werden). */
 const text = (/** @type {string} */ html) => html.replace(/<[^>]+>/g, '')

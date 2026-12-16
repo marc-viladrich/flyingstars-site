@@ -67,7 +67,7 @@ test('Anlass Indoor wählt das Extra Indoor (gesperrt, 20 Drohnen, Indoor-Preis)
 });
 
 test('Indoor-Seite: Anlass vorgewählt setzt das Extra; nach Neuladen weiß das Formular, dass es vom Anlass kam', async ({ page }) => {
-  await page.goto('/drohnenshow-indoor/#anfrage');
+  await page.goto('/drohnenshow/indoor/#anfrage');
   await expect(form(page).locator('input[name=anlass][value=indoor]')).toBeChecked();
   await expect(extra(page, 'indoor')).toBeChecked();
   await page.reload();

@@ -103,8 +103,8 @@ test.describe('Touch (iPad quer)', () => {
       // geöffnet: Tipp auf einen Eintrag navigiert
       await tapWord(page, '/#anlaesse');
       await expectState(page, '/#anlaesse', true);
-      await drop(page, '/#anlaesse').locator('a[href="/drohnenshow-hochzeit/"]').tap();
-      await page.waitForURL('**/drohnenshow-hochzeit/');
+      await drop(page, '/#anlaesse').locator('a[href="/drohnenshow/hochzeit/"]').tap();
+      await page.waitForURL('**/drohnenshow/hochzeit/');
     });
   }
 
@@ -133,10 +133,10 @@ test.describe('Touch (iPad quer)', () => {
     await expectState(page, '/#anlaesse', true);
     // Ersatzweg aktiv: die Box verschiebt sich per transform (mit Anchor Positioning wäre transform „none“)
     const mark = occasions.locator('.glide-mark');
-    await occasions.locator('a[href="/drohnenshow-hochzeit/"]').hover();
+    await occasions.locator('a[href="/drohnenshow/hochzeit/"]').hover();
     await expect.poll(() => mark.evaluate((m) => getComputedStyle(m).opacity)).toBe('1');
     await expect.poll(async () => {
-      const [m, a] = await Promise.all([mark.boundingBox(), occasions.locator('a[href="/drohnenshow-hochzeit/"]').boundingBox()]);
+      const [m, a] = await Promise.all([mark.boundingBox(), occasions.locator('a[href="/drohnenshow/hochzeit/"]').boundingBox()]);
       return Math.round(Math.abs(m!.y - a!.y));
     }).toBeLessThanOrEqual(1);
     expect(await mark.evaluate((m) => getComputedStyle(m).transform)).not.toBe('none');
@@ -152,7 +152,7 @@ test.describe('Maus und Tastatur', () => {
     const occasions = drop(page, '/#anlaesse'), mark = occasions.locator('.glide-mark');
     await head(page, '/#anlaesse').hover();
     await expectState(page, '/#anlaesse', true);
-    for (const href of ['/drohnenshow-werbung/', '/drohnenshow-hochzeit/', '/drohnenshow-indoor/']) {
+    for (const href of ['/drohnenshow/werbung-marketing/', '/drohnenshow/hochzeit/', '/drohnenshow/indoor/']) {
       const item = occasions.locator(`a[href="${href}"]`);
       await item.hover();
       await expect.poll(async () => {
@@ -171,7 +171,7 @@ test.describe('Maus und Tastatur', () => {
     await head(page, '/#anlaesse').hover();
     await expectState(page, '/#anlaesse', true);
     await expect(drop(page, '/#anlaesse').locator('.nav-drop-all')).toBeHidden();
-    await expect(drop(page, '/#anlaesse').locator('> ul > li:visible').first().locator('a')).toHaveAttribute('href', '/drohnenshow-werbung/');
+    await expect(drop(page, '/#anlaesse').locator('> ul > li:visible').first().locator('a')).toHaveAttribute('href', '/drohnenshow/werbung-marketing/');
     await page.mouse.move(700, 600);
     await head(page, '/ueber-uns/').hover();
     await expectState(page, '/ueber-uns/', true);
@@ -211,7 +211,7 @@ test.describe('Maus und Tastatur', () => {
     await expectState(page, '/#anlaesse', true);
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
-    await page.waitForURL('**/drohnenshow-werbung/');
+    await page.waitForURL('**/drohnenshow/werbung-marketing/');
   });
 
   test('Tastatur: Fokus verlässt das Untermenü, es schließt', async ({ page, isMobile, browserName }) => {

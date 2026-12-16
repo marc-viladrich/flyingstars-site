@@ -550,9 +550,9 @@
     "nl": "Accepteren"
   },
   "consent.ads": {
-    "de": "Werbeerfolg messen",
-    "en": "Measure advertising results",
-    "nl": "Advertentie­resultaten meten"
+    "de": "Werbung",
+    "en": "Advertising",
+    "nl": "Advertenties"
   },
   "consent.analytics": {
     "de": "Besucherstatistik",
@@ -595,9 +595,9 @@
     "nl": "De browser kan jullie keuzes niet bewaren. Ze gelden alleen tot de volgende paginaweergave. Jullie kunnen dit venster sluiten."
   },
   "consent.summary": {
-    "de": "Mit eurer Zustimmung sehen wir, welche Seiten euch interessieren und über welche Anzeige ihr gekommen seid. Ohne läuft alles genauso, auch eure Anfrage.",
-    "en": "With your consent we can see which pages interest you and which ad brought you here. Without it, everything works the same, including your enquiry.",
-    "nl": "Met jullie toestemming zien we welke pagina's jullie interesseren en via welke advertentie jullie hier kwamen. Zonder werkt alles precies hetzelfde, ook jullie aanvraag."
+    "de": "Mit eurer Zustimmung sehen wir, was euch interessiert und über welche Anzeige ihr gekommen seid, und zeigen euch später Anzeigen. Ohne läuft alles genauso, auch eure Anfrage.",
+    "en": "With your consent we see what interests you and which ad brought you here, and show you our ads later. Without it, everything works the same, including your enquiry.",
+    "nl": "Met jullie toestemming zien we wat jullie interesseert en via welke advertentie jullie kwamen, en tonen we later onze advertenties. Zonder werkt alles hetzelfde, ook jullie aanvraag."
   },
   "consent.title": {
     "de": "Dürfen wir mitzählen?",
@@ -3770,9 +3770,9 @@
     "nl": "Op deze momenten zien jullie de stand van zaken en geven jullie feedback voordat we verdergaan."
   },
   "preise.metaDescription": {
-    "de": "Bau deine Traum-Drohnenshow selbst zusammen ✓ Transparente Kosten ✓ {{price.discount.early}} Frühbucherrabatt ab {{price.discount.earlyMinDrones}} Drohnen, Indoor immer ☎︎ {{contact.phone.international}}",
+    "de": "Baut eure Traum-Drohnenshow selbst zusammen ✓ Transparente Kosten ✓ {{price.discount.early}} Frühbucherrabatt ab {{price.discount.earlyMinDrones}} Drohnen, Indoor immer ☎︎ {{contact.phone.international}}",
     "en": "Build your dream drone show ✓ Transparent pricing ✓ {{price.discount.early}} early booking discount from {{price.discount.earlyMinDrones}} drones, indoor always ☎︎ {{contact.phone.international}}",
-    "nl": "Stel je eigen droomshow samen ✓ Transparante kosten ✓ {{price.discount.early}} vroegboekkorting vanaf {{price.discount.earlyMinDrones}} drones, indoor altijd ☎︎ {{contact.phone.international}}"
+    "nl": "Stel jullie eigen droomshow samen ✓ Transparante kosten ✓ {{price.discount.early}} vroegboekkorting vanaf {{price.discount.earlyMinDrones}} drones, indoor altijd ☎︎ {{contact.phone.international}}"
   },
   "preise.metaTitle": {
     "de": "Wie viel kosten Drohnenshows? (Preise 2027)",

@@ -1,3 +1,4 @@
+import { localizedHref } from '../src/i18n/routing.mjs';
 import { test, expect } from '@playwright/test';
 
 const CS = '2025-06-12-wie-programmiert-man-eine-drohnenshow';
@@ -11,7 +12,7 @@ const locale = 'nl';
 const prefix = '/nl';
 for (const post of POSTS) {
   test(`Redaktioneller Artikel ${locale}: ${post.id}`, async ({ page }) => {
-    await page.goto(`${prefix}/blog/${post.id}/`);
+    await page.goto(localizedHref(`/blog/${post.id}/`, locale));
     const article = page.locator('article.post');
     await expect(article).toHaveAttribute('data-blog-layout', 'basic');
     await expect(article.locator('.story, .ss, [data-ss], .cs-compare, table')).toHaveCount(0);
@@ -29,8 +30,8 @@ for (const post of POSTS) {
     expect(ld.image).toHaveLength(3);
     await expect(article.locator('.post-author-name span')).toHaveText(ld.author.jobTitle);
     await expect(article.locator('.post-author-name + p')).toHaveText(ld.author.description);
-    expect(new URL(ld.author.url).pathname + new URL(ld.author.url).hash).toBe(`${prefix}/ueber-uns/#team`);
-    await expect(article.locator('.post-author .link')).toHaveAttribute('href', `${prefix}/ueber-uns/#team`);
+    expect(new URL(ld.author.url).pathname + new URL(ld.author.url).hash).toBe(localizedHref('/ueber-uns/#team', locale));
+    await expect(article.locator('.post-author .link')).toHaveAttribute('href', localizedHref('/ueber-uns/#team', locale));
     const cover = page.locator('.post-cover img');
     await expect(cover).toHaveAttribute('width', '1600');
     expect((await cover.getAttribute('alt'))?.length).toBeGreaterThan(10);
@@ -39,7 +40,7 @@ for (const post of POSTS) {
 }
 
 test('WordPress-Original verwendet das Basisformat mit Originalbildern und Inhaltsverzeichnis', async ({ page }) => {
-  await page.goto(`/blog/${CS}/`);
+  await page.goto(localizedHref(`/blog/${CS}/`, 'de'));
   const article = page.locator('article.post');
   await expect(article).toHaveAttribute('data-legacy-blog', '/wie-programmiert-man-eine-drohnenshow');
   await expect(article).toHaveAttribute('data-blog-layout', 'basic');
@@ -56,7 +57,7 @@ test('WordPress-Original verwendet das Basisformat mit Originalbildern und Inhal
 
 test.describe('Interaktionen im aktivierten Cornerstone-Format', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(`/blog/${CS}/`);
+    await page.goto(localizedHref(`/blog/${CS}/`, 'de'));
     test.skip(await page.locator('article.post').getAttribute('data-blog-layout') === 'basic', 'Szenen nach dem Launch wieder aktivierbar');
   });
 

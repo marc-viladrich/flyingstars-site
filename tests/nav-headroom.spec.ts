@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
 // Marc, 21.11.2026 am iPhone: „funktioniert sehr unregelmäßig“. Ursachen laut Codex-Analyse: Trägheit nach dem Loslassen fiel
 // aus einem festen 900-ms-Fenster, große Schritte (> 0,8 Bildschirmhöhen) wurden verworfen. Mausrad statt Wischen, weil
 // Playwright im mobilen WebKit kein Rad kennt; die Logik ist dieselbe (touchmove und wheel beginnen eine Geste).
-const PAGES = ['/', '/drohnenshow-preise/', '/drohnenshow-hochzeit/', '/ueber-uns/', '/drohnenshow-indoor/'];
+const PAGES = ['/', '/drohnenshow-preise/', '/drohnenshow/hochzeit/', '/ueber-uns/', '/drohnenshow/indoor/'];
 const away = (page: Page) => page.evaluate(() => document.documentElement.classList.contains('nav-away'));
 const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -33,7 +33,7 @@ for (const path of PAGES) {
 
 test('Trägheit nach der Eingabe zählt, ein Sprung ohne Eingabe nicht', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Mausrad nur ohne Mobil-Emulation');
-  await page.goto('/drohnenshow-hochzeit/');
+  await page.goto('/drohnenshow/hochzeit/');
   await page.mouse.move(195, 400);
   await page.mouse.wheel(0, 200); await settle(page);
   await expect.poll(() => away(page)).toBe(true);
@@ -57,7 +57,7 @@ test.describe('Breit', () => {
   test.skip(({ isMobile }) => isMobile, 'Mausrad nur ohne Mobil-Emulation');
   const scrollDown = async (page: Page) => { await page.mouse.move(720, 600); for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 200); await settle(page); } };
 
-  for (const path of ['/', '/blog/2025-06-12-wie-programmiert-man-eine-drohnenshow/', '/en/drohnenshow-preise/']) {
+  for (const path of ['/', '/blog/wie-programmiert-man-eine-drohnenshow/', '/en/prices/']) {
     test(`weicht aus und kommt zurück (${path})`, async ({ page }) => {
       const res = await page.goto(path);
       test.skip(!res?.ok(), 'Seite fehlt in diesem Build');
@@ -71,7 +71,7 @@ test.describe('Breit', () => {
   }
 
   test('Tastaturfokus in der Kopfzeile holt sie zurück', async ({ page }) => {
-    await page.goto('/drohnenshow-hochzeit/');
+    await page.goto('/drohnenshow/hochzeit/');
     await scrollDown(page);
     await expect.poll(() => away(page)).toBe(true);
     await page.locator('header.nav a').first().focus();
@@ -79,7 +79,7 @@ test.describe('Breit', () => {
   });
 
   test('Offenes Untermenü und offene Sprachliste halten die Kopfzeile', async ({ page }) => {
-    await page.goto('/drohnenshow-hochzeit/');
+    await page.goto('/drohnenshow/hochzeit/');
     await page.mouse.move(720, 600);
     await page.mouse.wheel(0, 300); await settle(page);
     await page.mouse.wheel(0, -300); await settle(page);

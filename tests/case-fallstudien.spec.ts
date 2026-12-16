@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 // einspaltig ist keine Überschrift gedimmt, im Hochformat steht das Motiv im eigenen Rahmen.
 // Nur Desktop-Chromium und Desktop-WebKit; die Breiten setzt der Test selbst.
 const routes = ['/referenzen/musikalischer-teaser-bokkenrijders/', '/referenzen/nfl-berlin-game/', '/referenzen/exploring-reinvented-der-neue-ford-explorer/', '/referenzen/puma-bundesliga/',
-  '/referenzen/heiratsantrag-hugenpoet/', '/referenzen/hochzeit-recklinghausen/', '/referenzen/loreal-prada-rheinturm/'];
+  '/referenzen/heiratsantrag-sie-hat-ja-gesagt/', '/referenzen/besondere-hochzeitsueberraschung-fuer-brautpaar-und-gaestinnen/', '/referenzen/loreal-prada-paradoxe/'];
 test.beforeEach(({}, info) => { test.skip(!['desktop', 'webkit'].includes(info.project.name), 'Breiten setzt der Test selbst'); });
 
 /** Text des Werts ohne dekorative (aria-hidden) Teile. */
@@ -159,21 +159,21 @@ for (const [width, height] of [[1024, 768], [1440, 900], [1920, 1080], [768, 102
     await page.setViewportSize({ width, height });
     const span = (b: Awaited<ReturnType<typeof band>>, right: number) => (right - b.content.left) / (b.content.right - b.content.left);
     // Satz beginnt mit Zahl und Label: der Rest wird zum Label, „220 Drohnen“ steht nur einmal
-    await page.goto('/referenzen/heiratsantrag-hugenpoet/');
+    await page.goto('/referenzen/heiratsantrag-sie-hat-ja-gesagt/');
     let b = await band(page);
     expect(norm(b.nums[0].label)).toBe((await description(page)).replace(/^220 /, ''));
     expect(b.text.match(/220/g)).toHaveLength(1);
     expect(b.nums[0].dd!.right).toBeLessThan(b.nums[0].dt!.left);
     expect(span(b, b.nums[0].dt!.right)).toBeGreaterThan(0.6);
     // Satz ohne Zahl: steht als Lead neben „350 / Drohnen“
-    await page.goto('/referenzen/loreal-prada-rheinturm/');
+    await page.goto('/referenzen/loreal-prada-paradoxe/');
     b = await band(page);
     expect(norm(b.leadText!)).toBe(await description(page));
     expect(b.nums[0].label).toBe('Drohnen');
     expect(b.nums[0].dd!.right).toBeLessThan(b.lead!.left);
     expect(span(b, b.lead!.right)).toBeGreaterThan(0.6);
     // zwei Zahlen: Label neben der Zahl
-    await page.goto('/referenzen/hochzeit-recklinghausen/');
+    await page.goto('/referenzen/besondere-hochzeitsueberraschung-fuer-brautpaar-und-gaestinnen/');
     b = await band(page);
     for (const n of b.nums) expect(n.dd!.right).toBeLessThan(n.dt!.left);
   });
@@ -182,7 +182,7 @@ for (const [width, height] of [[1024, 768], [1440, 900], [1920, 1080], [768, 102
 test('Rule 34: auf dem Handy stehen Zahl und Satz untereinander', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ['/referenzen/heiratsantrag-hugenpoet/', '/referenzen/loreal-prada-rheinturm/', '/referenzen/hochzeit-recklinghausen/']) {
+  for (const route of ['/referenzen/heiratsantrag-sie-hat-ja-gesagt/', '/referenzen/loreal-prada-paradoxe/', '/referenzen/besondere-hochzeitsueberraschung-fuer-brautpaar-und-gaestinnen/']) {
     await page.goto(route);
     const b = await band(page);
     const below = b.lead ?? b.nums[0].dt!;
@@ -245,9 +245,9 @@ test('E3: Eckdaten zeigen Daten ausgeschrieben und lokalisiert, nie ISO oder Zif
     expect(text, `${locale}${route}`).not.toMatch(/\b\d{4}-\d{2}(-\d{2})?\b|\b\d{1,2}\.\d{1,2}\.\d{4}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/);
   }
   const date = async (path: string) => norm(await page.locator('.c-hero .c-credits div').nth(2).locator('dd').innerText()).toLowerCase();
-  await page.goto('/referenzen/hochzeit-recklinghausen/'); expect(await date('de')).toBe('29. juni 2024');
-  await page.goto('/en/referenzen/hochzeit-recklinghausen/'); expect(await date('en')).toBe('29 june 2024');
-  await page.goto('/nl/referenzen/hochzeit-recklinghausen/'); expect(await date('nl')).toBe('29 juni 2024');
+  await page.goto('/referenzen/besondere-hochzeitsueberraschung-fuer-brautpaar-und-gaestinnen/'); expect(await date('de')).toBe('29. juni 2024');
+  await page.goto('/en/our-work/special-wedding-surprise-for-the-bride-groom-and-all-their-guests/'); expect(await date('en')).toBe('29 june 2024');
+  await page.goto('/nl/onze-shows/bruiloftsverrassing-recklinghausen/'); expect(await date('nl')).toBe('29 juni 2024');
 });
 
 // E7/E8 (Formation: keine Drohne unter dem Text, Frames nur bei Sichtbarkeit) entfallen seit 16.12.2026: Ford und PUMA zeigen

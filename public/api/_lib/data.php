@@ -47,11 +47,17 @@ function large_lead_drones(): int
     return $n;
 }
 
-/** localizedHref für Seitenpfade (/danke/, /kontakt/ …) und Sprachpfade; Assets und API bleiben, wie sie sind. */
+/** localizedHref für Seitenpfade (/danke/, /kontakt/ …) und Sprachpfade; Assets und API bleiben, wie sie sind.
+ *  Erwartet deutsche Quellpfade (/danke/, /kontakt/, /referenzen/ …) wie src/i18n/routing.mjs. */
 function localized_path(string $path, string $locale): string
 {
     $source = preg_replace('#^/(en|nl)(?=/|[?\#]|$)#', '', $path) ?: '/';
     if (preg_match('#^/(?:api|_astro|brand|fonts|media)(?:/|[?\#]|$)|\.[a-z0-9]+(?:[?\#]|$)#i', $source)) return $path;
+    // Übersetzte Seitenpfade aus src/i18n/url-slugs.mjs (contact-data.json → paths): /danke/ → /en/thank-you/ usw.
+    $paths = data()['paths'] ?? null;
+    if (!is_array($paths)) throw new \RuntimeException('contact-data.json ohne paths: node scripts/contact-php-data.mjs');
+    [$base, $suffix] = array_pad(preg_split('/(?=[?#])/', $source, 2), 2, '');
+    if (isset($paths[$base][$locale])) return $paths[$base][$locale] . $suffix;
     return $locale === 'de' ? $source : '/' . $locale . $source;
 }
 

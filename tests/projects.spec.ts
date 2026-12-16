@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { redirects } from './routes';
+import { readFileSync } from 'node:fs';
 import { LOCALES, localizedHref } from '../src/i18n/routing.mjs';
 
 const cases = [
@@ -43,30 +44,31 @@ test('Referenzen verlinken alle vier Fälle und blenden redaktionelle Entwürfe 
   await expect(page).toHaveURL(new RegExp(cases[0].route));
 });
 
-// „Projekte“ heißt seit dem 30.10.2026 „Referenzen“. Alte Adressen leiten auf die neuen /referenzen/-URLs weiter.
+// Alte Abschnitte und zusammengelegte Artikel leiten als echte 301 in einem Sprung weiter (public/.htaccess,
+// public/_redirects, docs/url-struktur.md); der Build enthält dafür keine meta-refresh-Seiten mehr.
 const moved: Record<string, string> = {
   '/projekte/': '/referenzen/',
   '/leistungen/': '/drohnenshow-preise/',
-  '/warum-wir/': '/ueber-uns/',
+  // Moritz (URL-Tabelle Dezember 2026): /warum-wir/ führt zur Startseite
+  '/warum-wir/': '/',
   // Konfigurator steht seit der sechzehnten Fassung (31.10.2026) direkt auf der Preisseite
   '/show-konfigurator/': '/drohnenshow-preise/#konfigurator',
 };
 const consolidatedPosts: Record<string, string> = {
-  '/en/blog/2025-08-05-netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new/': '/en/blog/2025-07-14-niederlande-feuerwerk-verbot/',
-  '/en/netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new/': '/en/blog/2025-07-14-niederlande-feuerwerk-verbot/',
+  '/en/blog/2025-08-05-netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new/': '/en/blog/netherlands-fireworks-ban/',
+  '/en/netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new/': '/en/blog/netherlands-fireworks-ban/',
 };
 
-test('Alte Adressen leiten auf die neue Seite weiter', async ({ page }) => {
+test('Alte Adressen leiten mit einem 301 auf die neue Seite weiter', async () => {
   const localizedMoves = {
-    ...Object.fromEntries(LOCALES.flatMap(locale => Object.entries(moved).map(([from, to]) => [localizedHref(from, locale), localizedHref(to, locale)]))),
+    ...Object.fromEntries(LOCALES.map(locale => [locale, locale === 'de' ? '' : `/${locale}`] as const).flatMap(([locale, prefix]) => Object.entries(moved).map(([from, to]) => [prefix + from, localizedHref(to, locale)]))),
     ...consolidatedPosts,
   };
-  expect(redirects).toEqual(Object.keys(localizedMoves).sort());
+  expect(redirects).toEqual([]);
+  const rules = new Map(readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8').trimEnd().split('\n').map(line => line.split(' ')).map(([from, to]) => [from, to]));
   for (const [from, to] of Object.entries(localizedMoves)) {
-    await page.goto(from);
-    await expect(page).toHaveURL(new RegExp(`${to.replaceAll('/', '\\/')}$`));
-    // canonical ohne Sprungmarke
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${to.split('#')[0]}$`));
+    expect(rules.get(from), from).toBe(to);
+    expect(rules.get(from.slice(0, -1)), from).toBe(to);
   }
 });
 
@@ -87,7 +89,7 @@ for (const project of addedCases) {
   test(`${project.name}: belegte Geschichte ohne erfundene Medien`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`/referenzen/${project.route}/`);
+    await page.goto(localizedHref(`/referenzen/${project.route}/`, 'de'));
     await expect(page.getByRole('heading', { level: 1 })).toContainText(project.name);
     await expect(page.locator('.c-step')).toHaveCount(3);
     await expect(page.locator('.c-hero video, .c-play')).toHaveCount(0);
@@ -108,7 +110,7 @@ test('Alle Hochzeits- und Werbekarten verlinken sprachgleiche Fallstudien', asyn
       const linked = page.locator('#referenzen a.proj[href]');
       for (const card of await linked.all()) {
         const href = await card.getAttribute('href');
-        expect(href).toMatch(locale === 'de' ? /^\/referenzen\// : new RegExp(`^/${locale}/referenzen/`));
+        expect(href?.startsWith(localizedHref('/referenzen/', locale)), String(href)).toBe(true);
       }
     }
   }

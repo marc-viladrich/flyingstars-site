@@ -1,0 +1,577 @@
+{
+ "description": "Alte WordPress-ID-Links (/?p=<ID>, /?page_id=<ID>) mit inhaltlich gleichem Ziel. Ziel als deutscher Quellpfad (mit /en/ bzw. /nl/ für die Sprache); scripts/lib/public-delivery.mjs setzt die öffentliche URL ein und schreibt je ID eine Apache-Regel auf / (RewriteCond auf QUERY_STRING, ID-Parameter entfällt, übrige Parameter bleiben). Unbekannte IDs bleiben unberührt. Nicht aufgenommen: page_id=7612 (Testseite „KI Test“), page_id=7640 (Testseite „Projekte (Test)“).",
+ "asOf": "2026-12-16",
+ "source": "freelance/clients/flyingstars/46-launch-check-2026-12-16/wp-local-urls-coverage.csv (WP-Local-Datenbank: WP-GUID, Titel; Vorschlag je ID mit dem 301 des alten WordPress-Pfads abgeglichen) und legacy-urls-coverage.csv (öffentlicher Link-Header/Shortlink)",
+ "decisions": {
+  "page_id=2819": "EN-Startseite (Marc)",
+  "page_id=7903": "NL-Startseite",
+  "page_id=5517 / 5892 / 8004": "„Warum wir?“ führt wie /warum-wir/, /en/why-us/, /nl/waarom-wij/ zur Startseite der Sprache",
+  "page_id=2043 / 2952 / 7981": "AGB DE/EN/NL"
+ },
+ "entries": [
+  {
+   "query": "p=1378",
+   "target": "/referenzen/nfl-muenchen/",
+   "title": "NFL-Announcement des Hometeams in München",
+   "wordpressPath": "/nfl-announcement-muenchen"
+  },
+  {
+   "query": "p=1498",
+   "target": "/referenzen/loreal-prada-rheinturm/",
+   "title": "Influencer Event von L’Oréal für das Parfüm Prada Paradoxe mitten in Düsseldorf",
+   "wordpressPath": "/loreal-prada-paradoxe"
+  },
+  {
+   "query": "p=1531",
+   "target": "/referenzen/boellerciao/",
+   "title": "Deutsche Umwelthilfe für die Kampagne #Böllerciao in Berlin",
+   "wordpressPath": "/deutsche-umwelthilfe-kampagne"
+  },
+  {
+   "query": "p=1541",
+   "target": "/referenzen/movie-park-germany/",
+   "title": "Abschluss Highlight des Movie Parks Germany zum Hollywood Christmas",
+   "wordpressPath": "/movie-parks-germany-christmas"
+  },
+  {
+   "query": "p=1551",
+   "target": "/referenzen/sonnemondsterne/",
+   "title": "Erste Drohnen-Show auf dem Elektrofestival Sonnemondsterne",
+   "wordpressPath": "/elektrofestival-sonnemondsterne"
+  },
+  {
+   "query": "p=1557",
+   "target": "/referenzen/puma-bundesliga/",
+   "title": "100 Drohnen für PUMA zum Anstoß eines Bundesliga Derbys",
+   "wordpressPath": "/puma-bundesliga"
+  },
+  {
+   "query": "p=1584",
+   "target": "/referenzen/westfalen-100/",
+   "title": "100-jähriges Westfalen AG",
+   "wordpressPath": "/100-jahriges-westfalen-ag"
+  },
+  {
+   "query": "p=3011",
+   "target": "/en/referenzen/nfl-muenchen/",
+   "title": "NFL announcement of the home team in Munich",
+   "wordpressPath": "/en/nfl-announcement-munich"
+  },
+  {
+   "query": "p=3016",
+   "target": "/en/referenzen/westfalen-100/",
+   "title": "100th anniversary of Westfalen AG",
+   "wordpressPath": "/en/100th-anniversary-of-westfalen-ag"
+  },
+  {
+   "query": "p=3021",
+   "target": "/en/referenzen/sonnemondsterne/",
+   "title": "First drone show at the Sonnemondsterne electro festival",
+   "wordpressPath": "/en/sonnemondsterne-electro-festival"
+  },
+  {
+   "query": "p=3032",
+   "target": "/en/referenzen/movie-park-germany/",
+   "title": "Final highlight of Movie Park Germany at Hollywood Christmas",
+   "wordpressPath": "/en/movie-park-germany-christmas"
+  },
+  {
+   "query": "p=3038",
+   "target": "/en/referenzen/puma-bundesliga/",
+   "title": "100 drones for PUMA at the start of a Bundesliga derby",
+   "wordpressPath": "/en/puma-bundesliga-2"
+  },
+  {
+   "query": "p=3045",
+   "target": "/en/referenzen/boellerciao/",
+   "title": "German Environmental Aid for the #Böllerciao Campaign in Berlin",
+   "wordpressPath": "/en/german-environmental-campaign"
+  },
+  {
+   "query": "p=3383",
+   "target": "/referenzen/exploring-reinvented-der-neue-ford-explorer/",
+   "title": "Exploring Reinvented: der neue Ford Explorer",
+   "wordpressPath": "/exploring-reinvented-der-neue-ford-explorer"
+  },
+  {
+   "query": "p=3400",
+   "target": "/referenzen/vw-50-golf/",
+   "title": "50 Jahre Golf an der Scalaria am Wolfgangsee",
+   "wordpressPath": "/50-jahre-golf-an-der-scalaria-am-wolfgangsee"
+  },
+  {
+   "query": "p=3411",
+   "target": "/referenzen/hochzeit-recklinghausen/",
+   "title": "Eine ganz besondere Hochzeitsüberraschung für Brautpaar und Gäst*innen!",
+   "wordpressPath": "/besondere-hochzeitsueberraschung-fuer-brautpaar-und-gaestinnen"
+  },
+  {
+   "query": "p=3418",
+   "target": "/referenzen/airpower24/",
+   "title": "Außergewöhnlicher Einsatz bei der AIRPOWER24",
+   "wordpressPath": "/aussergewoehnlicher-einsatz-bei-der-airpower24"
+  },
+  {
+   "query": "p=3430",
+   "target": "/referenzen/siemens-mobility/",
+   "title": "PowerPoint im Jahr 2024: Drohnenshow zur Ansprache des CEOs von Siemens Mobility",
+   "wordpressPath": "/powerpoint-im-jahr-2024-drohnenshow-zur-ansprache-des-ceos-von-siemens-mobility"
+  },
+  {
+   "query": "p=3442",
+   "target": "/en/referenzen/loreal-prada-rheinturm/",
+   "title": "Influencer event by L'Oréal for the perfume Prada Paradoxe in the middle of Düsseldorf",
+   "wordpressPath": "/en/loreal-perfume-prada-paradoxe"
+  },
+  {
+   "query": "p=3447",
+   "target": "/en/referenzen/exploring-reinvented-der-neue-ford-explorer/",
+   "title": "Exploring Reinvented: the new Ford Explorer",
+   "wordpressPath": "/en/exploring-reinvented-the-new-ford-explorer"
+  },
+  {
+   "query": "p=3460",
+   "target": "/en/referenzen/hochzeit-recklinghausen/",
+   "title": "A very special wedding surprise for the bride & groom and all their guests!",
+   "wordpressPath": "/en/special-wedding-surprise-for-the-bride-groom-and-all-their-guests"
+  },
+  {
+   "query": "p=3466",
+   "target": "/en/referenzen/vw-50-golf/",
+   "title": "50 years of golf at the Scalaria on Lake Wolfgang, Austria",
+   "wordpressPath": "/en/50-years-of-golf-at-the-scalaria-on-lake-wolfgang-austria"
+  },
+  {
+   "query": "p=3474",
+   "target": "/en/referenzen/siemens-mobility/",
+   "title": "PowerPoint in the year 2024: Drone show for the speech by the CEO of Siemens Mobility",
+   "wordpressPath": "/en/powerpoint-in-the-year-2024-drone-show-for-the-speech-by-the-ceo-of-siemens-mobility"
+  },
+  {
+   "query": "p=3487",
+   "target": "/en/referenzen/airpower24/",
+   "title": "Exceptional deployment at AIRPOWER24",
+   "wordpressPath": "/en/exceptional-deployment-at-airpower24"
+  },
+  {
+   "query": "p=3599",
+   "target": "/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/",
+   "title": "Wie funktioniert eine Drohnenshow?",
+   "wordpressPath": "/wie-funktioniert-drohnenshow-drohne"
+  },
+  {
+   "query": "p=3637",
+   "target": "/en/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/",
+   "title": "How does a drone show work?",
+   "wordpressPath": "/en/how-do-they-do-the-drone-light-show"
+  },
+  {
+   "query": "p=4124",
+   "target": "/blog/2025-02-28-drohne-kosten/",
+   "title": "Was kostet eine Drohne?",
+   "wordpressPath": "/drohne-kosten"
+  },
+  {
+   "query": "p=4126",
+   "target": "/en/blog/2025-02-28-drohne-kosten/",
+   "title": "How much do drones cost?",
+   "wordpressPath": "/en/drone-cost"
+  },
+  {
+   "query": "p=4320",
+   "target": "/blog/2025-03-31-drohnen-fliegen-nachts-dunkel/",
+   "title": "Drohnen im Dunkeln fliegen – Was du wissen musst",
+   "wordpressPath": "/drohnen-fliegen-nachts-dunkel"
+  },
+  {
+   "query": "p=4328",
+   "target": "/blog/2025-03-31-drohnen-feuerwerk-als-alternative/",
+   "title": "Drohnen als Alternative zum Feuerwerk: Ein umweltschonendes Lichtspektakel",
+   "wordpressPath": "/drohnen-feuerwerk-als-alternative"
+  },
+  {
+   "query": "p=4337",
+   "target": "/blog/2025-03-31-drohnen-aufbau-funktionsweise/",
+   "title": "Drohnen Aufbau: Wie funktioniert eine Drohne?",
+   "wordpressPath": "/drohnen-aufbau-funktionsweise"
+  },
+  {
+   "query": "p=4342",
+   "target": "/en/blog/2025-03-31-drohnen-fliegen-nachts-dunkel/",
+   "title": "Flying Drones in the Dark – What You Need to Know",
+   "wordpressPath": "/en/flying-drones-in-the-dark"
+  },
+  {
+   "query": "p=4347",
+   "target": "/en/blog/2025-03-31-drohnen-feuerwerk-als-alternative/",
+   "title": "Drones As An Alternative To Fireworks: An Eco-Friendly Light Spectacle",
+   "wordpressPath": "/en/drones-as-an-alternative-to-fireworks"
+  },
+  {
+   "query": "p=4352",
+   "target": "/en/blog/2025-03-31-drohnen-aufbau-funktionsweise/",
+   "title": "Drone Anatomy: How Does a Drone Work?",
+   "wordpressPath": "/en/how-does-a-drone-work"
+  },
+  {
+   "query": "p=4865",
+   "target": "/blog/2025-05-08-drohne-fliegen-in-deutschland/",
+   "title": "Wo darf man Drohnen fliegen?",
+   "wordpressPath": "/drohne-fliegen-in-deutschland"
+  },
+  {
+   "query": "p=4957",
+   "target": "/blog/2025-06-12-wie-programmiert-man-eine-drohnenshow/",
+   "title": "Wie programmiert man eine Drohnenshow?",
+   "wordpressPath": "/wie-programmiert-man-eine-drohnenshow"
+  },
+  {
+   "query": "p=4971",
+   "target": "/en/blog/2025-06-12-wie-programmiert-man-eine-drohnenshow/",
+   "title": "How do you program a drone show?",
+   "wordpressPath": "/en/how-do-you-program-a-drone-show"
+  },
+  {
+   "query": "p=4980",
+   "target": "/blog/2025-05-12-drohnenfuehrerschein-ab-wann-ist-er-pflicht/",
+   "title": "Drohnenführerschein – Ab wann ist er Pflicht?",
+   "wordpressPath": "/drohnenfuehrerschein-ab-wann-ist-er-pflicht"
+  },
+  {
+   "query": "p=5084",
+   "target": "/en/referenzen/spotify-luciano-apache/",
+   "title": "Spotify – Luciano x Apache 207",
+   "wordpressPath": "/en/spotify-luciano-x-apache-207-2"
+  },
+  {
+   "query": "p=5140",
+   "target": "/referenzen/spotify-luciano-apache/",
+   "title": "Spotify – Luciano x Apache 207",
+   "wordpressPath": "/spotify-luciano-x-apache-207"
+  },
+  {
+   "query": "p=5145",
+   "target": "/referenzen/fruehlingsfest-essen/",
+   "title": "Frühlingsfest Special",
+   "wordpressPath": "/fruehlingsfest-special"
+  },
+  {
+   "query": "p=5153",
+   "target": "/en/referenzen/fruehlingsfest-essen/",
+   "title": "Spring Festival Special",
+   "wordpressPath": "/en/spring-festival-special"
+  },
+  {
+   "query": "p=5159",
+   "target": "/en/referenzen/heiratsantrag-hugenpoet/",
+   "title": "Marriage proposal: She said “YES” 🤍",
+   "wordpressPath": "/en/marriage-proposal-she-said-yes"
+  },
+  {
+   "query": "p=5164",
+   "target": "/referenzen/heiratsantrag-hugenpoet/",
+   "title": "Heiratsantrag: Sie hat “JA” gesagt 🤍",
+   "wordpressPath": "/heiratsantrag-sie-hat-ja-gesagt"
+  },
+  {
+   "query": "p=5195",
+   "target": "/blog/2025-07-14-niederlande-feuerwerk-verbot/",
+   "title": "Niederlande Feuerwerk Verbot: Auswirkungen auf Silvester 2026",
+   "wordpressPath": "/niederlande-feuerwerk-verbot"
+  },
+  {
+   "query": "p=5207",
+   "target": "/en/blog/2025-07-14-niederlande-feuerwerk-verbot/",
+   "title": "Netherlands Fireworks Ban: Impact on New Year’s Celebrations 2026",
+   "wordpressPath": "/en/netherlands-fireworks-ban"
+  },
+  {
+   "query": "p=5500",
+   "target": "/en/blog/2025-07-14-niederlande-feuerwerk-verbot/",
+   "title": "Netherlands Fireworks Ban: Impact on New Year’s Celebrations 2026",
+   "wordpressPath": "/en/netherlands-fireworks-ban-impact-on-new-years-celebrations-2026-new"
+  },
+  {
+   "query": "p=5754",
+   "target": "/en/blog/2025-11-01-was-kostet-drohnen-versicherung/",
+   "title": "How much does drone insurance cost",
+   "wordpressPath": "/en/how-much-does-drone-insurance-cost"
+  },
+  {
+   "query": "p=6103",
+   "target": "/blog/2025-09-23-alternative-zu-feuerwerk/",
+   "title": "Alternative zum Silvester-Feuerwerk: 6 nachhaltige Optionen",
+   "wordpressPath": "/alternative-zu-feuerwerk"
+  },
+  {
+   "query": "p=6177",
+   "target": "/blog/2025-11-01-was-kostet-drohnen-versicherung/",
+   "title": "Was kostet die Drohnen-Versicherung: Ein Überblick",
+   "wordpressPath": "/was-kostet-drohnen-versicherung"
+  },
+  {
+   "query": "p=6405",
+   "target": "/blog/2026-06-30-drohnenshow-china-weltrekorde-technik/",
+   "title": "Drohnenshow China: Weltrekorde, Technik & magische Lichtshows",
+   "wordpressPath": "/drohnenshow-china-weltrekorde-technik"
+  },
+  {
+   "query": "p=6440",
+   "target": "/en/blog/2026-06-30-drohnenshow-china-weltrekorde-technik/",
+   "title": "Drone Show China: World Records & Magical Light Shows",
+   "wordpressPath": "/en/drone-show-china"
+  },
+  {
+   "query": "p=6444",
+   "target": "/referenzen/extraschicht-duisburg/",
+   "title": "Extraschicht Duisburg",
+   "wordpressPath": "/extraschicht-duisburg"
+  },
+  {
+   "query": "p=6460",
+   "target": "/en/referenzen/extraschicht-duisburg/",
+   "title": "Extra Shift Duisburg",
+   "wordpressPath": "/en/extra-shift-duisburg"
+  },
+  {
+   "query": "p=6466",
+   "target": "/referenzen/musikalischer-teaser-bokkenrijders/",
+   "title": "Musical Teaser: Bokkenrijders",
+   "wordpressPath": "/musikalischer-teaser-bokkenrijders"
+  },
+  {
+   "query": "p=6477",
+   "target": "/en/referenzen/musikalischer-teaser-bokkenrijders/",
+   "title": "Musical Teaser: Bokkenrijders",
+   "wordpressPath": "/en/musical-teaser-bokkenrijders"
+  },
+  {
+   "query": "p=6486",
+   "target": "/referenzen/eisenhuettenstadt-75/",
+   "title": "75 Jahre Eisenhüttenstadt – Jubiläumsshows beim Stadtfest",
+   "wordpressPath": "/75-jahre-eisenhuttenstadt-jubilaumsshows-beim-stadtfest"
+  },
+  {
+   "query": "p=6493",
+   "target": "/en/referenzen/eisenhuettenstadt-75/",
+   "title": "75 years of Eisenhüttenstadt – anniversary shows at the city festival",
+   "wordpressPath": "/en/75-years-of-eisenhuettenstadt-anniversary-shows-at-the-city-festival"
+  },
+  {
+   "query": "p=6607",
+   "target": "/blog/2026-07-05-drohnen-kennzeichen/",
+   "title": "Drohnenkennzeichen: Regeln, Kennzeichnungspflicht & eID",
+   "wordpressPath": "/drohnen-kennzeichen"
+  },
+  {
+   "query": "p=6893",
+   "target": "/blog/2025-12-18-drohne-spanien/",
+   "title": "Drohne in Spanien – Drohnenregeln verstehen und sicher anwenden",
+   "wordpressPath": "/drohne-spanien"
+  },
+  {
+   "query": "p=6917",
+   "target": "/blog/2026-01-19-drohnenshow-berlin/",
+   "title": "Drohnenshow Berlin: Spektakuläre Lichtshows über der Hauptstadt",
+   "wordpressPath": "/drohnenshow-berlin"
+  },
+  {
+   "query": "p=7244",
+   "target": "/blog/2026-05-04-drohnenshow-oberhausen/",
+   "title": "Drohnenshow Oberhausen: Spektakuläre Lichtmomente im Ruhrgebiet",
+   "wordpressPath": "/drohnenshow-oberhausen"
+  },
+  {
+   "query": "p=7264",
+   "target": "/blog/2026-05-04-drohnenshow-leipzig/",
+   "title": "Drohnenshow in Leipzig: Spektakuläre Lichtshows über der Stadt",
+   "wordpressPath": "/drohnenshow-leipzig"
+  },
+  {
+   "query": "p=7397",
+   "target": "/blog/2026-10-07-drohnenshow-stuttgart/",
+   "title": "Drohnenshow Stuttgart: Moderne Lichtinszenierung beim Stuttgarter Lichterfest",
+   "wordpressPath": "/drohnenshow-stuttgart"
+  },
+  {
+   "query": "page_id=952",
+   "target": "/drohnenshow-preise/",
+   "title": "Preise"
+  },
+  {
+   "query": "page_id=1177",
+   "target": "/kontakt/",
+   "title": "Kontakt"
+  },
+  {
+   "query": "page_id=1328",
+   "target": "/referenzen/",
+   "title": "Projekte"
+  },
+  {
+   "query": "page_id=2029",
+   "target": "/impressum/",
+   "title": "Impressum"
+  },
+  {
+   "query": "page_id=2034",
+   "target": "/datenschutz/",
+   "title": "Datenschutz"
+  },
+  {
+   "query": "page_id=2043",
+   "target": "/agb/",
+   "title": "AGB"
+  },
+  {
+   "query": "page_id=2819",
+   "target": "/en/",
+   "title": "Home"
+  },
+  {
+   "query": "page_id=2845",
+   "target": "/en/drohnenshow-preise/",
+   "title": "Prices"
+  },
+  {
+   "query": "page_id=2952",
+   "target": "/en/agb/",
+   "title": "General Terms and Conditions (GTC)"
+  },
+  {
+   "query": "page_id=2960",
+   "target": "/en/datenschutz/",
+   "title": "Privacy Policy"
+  },
+  {
+   "query": "page_id=2966",
+   "target": "/en/impressum/",
+   "title": "Legal Notice"
+  },
+  {
+   "query": "page_id=2979",
+   "target": "/en/kontakt/",
+   "title": "Contact"
+  },
+  {
+   "query": "page_id=3054",
+   "target": "/en/referenzen/",
+   "title": "Projects"
+  },
+  {
+   "query": "page_id=3541",
+   "target": "/en/blog/",
+   "title": "Blog"
+  },
+  {
+   "query": "page_id=3585",
+   "target": "/blog/",
+   "title": "Blog"
+  },
+  {
+   "query": "page_id=3790",
+   "target": "/drohnenshow-hochzeit/",
+   "title": "Landingpage Hochzeit"
+  },
+  {
+   "query": "page_id=4619",
+   "target": "/drohnenshow-indoor/",
+   "title": "Indoor-Drohnenshows"
+  },
+  {
+   "query": "page_id=4730",
+   "target": "/en/drohnenshow-indoor/",
+   "title": "Indoor Drone Shows"
+  },
+  {
+   "query": "page_id=5096",
+   "target": "/en/danke/",
+   "title": "Thank you"
+  },
+  {
+   "query": "page_id=5104",
+   "target": "/danke/",
+   "title": "Danke"
+  },
+  {
+   "query": "page_id=5383",
+   "target": "/drohnenshow-werbung/",
+   "title": "Drohnenshow Werbung"
+  },
+  {
+   "query": "page_id=5517",
+   "target": "/",
+   "title": "Warum wir?"
+  },
+  {
+   "query": "page_id=5892",
+   "target": "/en/",
+   "title": "Why us?"
+  },
+  {
+   "query": "page_id=6323",
+   "target": "/en/drohnenshow-werbung/",
+   "title": "Drone show advertising"
+  },
+  {
+   "query": "page_id=7032",
+   "target": "/kontakt/",
+   "title": "Drohnenshow buchen"
+  },
+  {
+   "query": "page_id=7889",
+   "target": "/nl/kontakt/",
+   "title": "Contact"
+  },
+  {
+   "query": "page_id=7903",
+   "target": "/nl/",
+   "title": "Home"
+  },
+  {
+   "query": "page_id=7926",
+   "target": "/nl/drohnenshow-werbung/",
+   "title": "Reclame via droneshows"
+  },
+  {
+   "query": "page_id=7928",
+   "target": "/nl/drohnenshow-preise/",
+   "title": "Prijzen"
+  },
+  {
+   "query": "page_id=7951",
+   "target": "/nl/blog/",
+   "title": "Blog"
+  },
+  {
+   "query": "page_id=7959",
+   "target": "/nl/drohnenshow-indoor/",
+   "title": "Droneshows binnenshuis"
+  },
+  {
+   "query": "page_id=7964",
+   "target": "/nl/referenzen/",
+   "title": "Projecten"
+  },
+  {
+   "query": "page_id=7979",
+   "target": "/nl/impressum/",
+   "title": "Juridische kennisgeving"
+  },
+  {
+   "query": "page_id=7981",
+   "target": "/nl/agb/",
+   "title": "Algemene voorwaarden"
+  },
+  {
+   "query": "page_id=7983",
+   "target": "/nl/danke/",
+   "title": "Bedankt"
+  },
+  {
+   "query": "page_id=8004",
+   "target": "/nl/",
+   "title": "Waarom wij?"
+  }
+ ]
+}

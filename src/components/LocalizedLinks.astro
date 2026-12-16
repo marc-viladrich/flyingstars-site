@@ -1,0 +1,7 @@
+---
+// Gerendertes Markdown (<Content />) mit internen Links in der öffentlichen URL der Seitensprache (src/i18n/url-slugs.mjs).
+import { localizeHtmlLinks } from '../i18n/localized-links.mjs';
+import { localeFromPath } from '../i18n/routing.mjs';
+const html = await Astro.slots.render('default');
+---
+<Fragment set:html={localizeHtmlLinks(html, localeFromPath(Astro.url.pathname))} />

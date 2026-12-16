@@ -155,7 +155,7 @@ test('Anfrage EN multipart mit Logo (SVG als ZIP, PNG-Vorschau) und kommagetrenn
 test('NL ohne JavaScript, offenes Datum, Paket aus alten Links, keine Extras: 303 auf die Danke-Seite', { skip }, async (t) => {
   const ts = await same(t, { fields: { name: 'Jan de Vries', email: 'jan@example.test', anlass: 'gemeinden', 'datum-offen': 'ja', paket: 'HORIZON', message: '', locale: 'nl' }, headers: { referer: `${ORIGIN}/nl/kontakt/?text=privat`, accept: 'text/html' } });
   assert.equal(ts.status, 303);
-  assert.equal(ts.headers.location, `${ORIGIN}/nl/danke/`);
+  assert.equal(ts.headers.location, `${ORIGIN}/nl/bedankt/`);
 });
 
 // Preismodell 2027 (12.12.2026): Drohnenzahl (leer = Richtwert 200) und Ab-Preis statt Art der Show; alte Formulare schicken
