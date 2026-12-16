@@ -135,9 +135,9 @@
         "_key": "k_b4d73882585bc038ccc9"
       },
       {
-        "src": "/assets/d3a6daf84ddfe3b4d2ee073d7988e59af83ed213d15749f583b647c8f74f4102.webp",
-        "alt": "Oplichtende drones op het veld vóór de start",
-        "caption": "Oplichtende drones op het veld vóór de start",
+        "src": "/assets/35fdb7464b255587111b60427a5141231e2648c6874501e3cb32ce72bd44ae59.webp",
+        "alt": "FlyingStars-logo van lichtpunten",
+        "caption": "FlyingStars-logo van lichtpunten",
         "_key": "k_902ed8c87cbe4eeadb52"
       }
     ],
@@ -212,12 +212,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "9139c72234a2d4814d63b403e533f2eb92ed447e84180a99ef6bc195fc706f4f",
+  "translationSourceHash": "6b0261d33401828ff15b1e29a79904bf9fc5cb1883f91b52f79a9a2707346537",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "9139c72234a2d4814d63b403e533f2eb92ed447e84180a99ef6bc195fc706f4f",
+    "sourceFingerprint": "6b0261d33401828ff15b1e29a79904bf9fc5cb1883f91b52f79a9a2707346537",
     "fields": [
       {
         "address": "/body",
@@ -299,14 +299,14 @@
       },
       {
         "address": "/showcase/gallery/@k_902ed8c87cbe4eeadb52/alt",
-        "sourceFingerprint": "4099dff59f9803c092b583480af9a6ff439377019496b3e536e6a2b093566f4f",
-        "targetFingerprint": "771544fc424a5aaaad81c83970a6a1b8e7b03ff470248b9802939c32d19e7aea",
+        "sourceFingerprint": "90d7ec2e13e88c90397f00b2d5299adb34fa84f05268fe55e8306e3d7c8bda0a",
+        "targetFingerprint": "f441acdaa3ad1951dac4e58d7f8d1e2fc6122d657760bf2ec0d9852123539d02",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_902ed8c87cbe4eeadb52/caption",
-        "sourceFingerprint": "03eba805ba82474ede75cd14fe1f17331bb4e80bdd7a2d75c76d525073df9483",
-        "targetFingerprint": "771544fc424a5aaaad81c83970a6a1b8e7b03ff470248b9802939c32d19e7aea",
+        "sourceFingerprint": "f5acf139b5d95d85fc56241a979cbf7800b66db7b7c9df70ede97fbd5cb69593",
+        "targetFingerprint": "f441acdaa3ad1951dac4e58d7f8d1e2fc6122d657760bf2ec0d9852123539d02",
         "status": "reviewed"
       },
       {

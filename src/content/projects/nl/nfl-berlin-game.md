@@ -288,20 +288,20 @@
   },
   "summary": "Het hoefijzer van de Colts boven het Olympiastadion. Sport · Berlijn.",
   "cover": {
-    "src": "/assets/83275094dca21ef0ffa1ea89caff919e64d5015501f4e8d849edff9126d45858.webp",
+    "src": "/assets/2ff2df904d15230aaedb9062670c56f97d91daf8689b89b24c1f88a70f43c55e.webp",
     "alt": "NFL Berlin Game droneshow van FlyingStars",
     "width": 2400,
-    "height": 1600
+    "height": 1350
   },
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "3c4363ff7c412967ee30426485bfa9406d8645610e32a1e7eb1f68a0aa3fcfc8",
+  "translationSourceHash": "867e51a7cc045dc3b03f84b0ec8b026cf82b136ac8c5fe058e7c27fd23087f5a",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "3c4363ff7c412967ee30426485bfa9406d8645610e32a1e7eb1f68a0aa3fcfc8",
+    "sourceFingerprint": "867e51a7cc045dc3b03f84b0ec8b026cf82b136ac8c5fe058e7c27fd23087f5a",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -315,7 +315,7 @@
       },
       {
         "address": "/cover/alt",
-        "sourceFingerprint": "00d2b07cb11306b37accd8f3caa5b56a4e83f49007d99e2c7a154d20519cd641",
+        "sourceFingerprint": "21e7fd02d366bd8d2fd66d59bf1f6f0f849ff953617d0474656c31a260a92389",
         "targetFingerprint": "9e83324ad4c743770ecbfe63fee78b8b8aac1b785cb1bf0b57c125e7250ea127",
         "status": "reviewed"
       },

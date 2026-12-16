@@ -33,19 +33,32 @@ test('standalone price actions are text links with an arrow while contextual lin
 
 test('YouTube links become the shared two-click player of the reference pages, titled by their heading', () => {
   const { youtubeEmbedHtml } = embed;
-  const poster = { src: '/media/blog/youtube/gS22Hjtd4RA.webp', width: 1280, height: 720 };
-  const html = '<h3 id="arena">Weihnachtssingen &#x26; Arena</h3><p>Text.</p><p><a href="https://youtu.be/gS22Hjtd4RA?si=x">Video ansehen</a></p>';
+  const poster = { src: '/media/blog/youtube/2b5Y9QjZ4UQ.webp', width: 1280, height: 720 };
+  const html = '<h3 id="arena">Weihnachtssingen &#x26; Arena</h3><p>Text.</p><p><a href="https://youtu.be/2b5Y9QjZ4UQ?si=x">Video ansehen</a></p>';
   const rendered = renderPostLinks(html, {
-    poster: (id) => (id === 'gS22Hjtd4RA' ? poster : undefined),
-    embed: (video) => youtubeEmbedHtml({ ...video, playLabel: 'Video abspielen', note: 'Hinweis' }),
+    poster: (id) => (id === '2b5Y9QjZ4UQ' ? poster : undefined),
+    embed: (video) => youtubeEmbedHtml({ ...video, playLabel: 'Video abspielen', note: 'Hinweis', openLabel: 'Auf YouTube ansehen', openNote: 'Neuer Tab' }),
   });
   assert.ok(rendered.startsWith('<h3 id="arena">Weihnachtssingen &#x26; Arena</h3><p>Text.</p>'));
-  assert.match(rendered, /<div class="yt" data-yt="gS22Hjtd4RA" data-yt-title="Weihnachtssingen &amp; Arena">/);
+  assert.match(rendered, /<div class="yt" data-yt="2b5Y9QjZ4UQ" data-yt-title="Weihnachtssingen &amp; Arena">/);
   assert.match(rendered, /aria-label="Video abspielen: Weihnachtssingen &amp; Arena"/);
-  assert.match(rendered, /<img src="\/media\/blog\/youtube\/gS22Hjtd4RA\.webp" width="1280" height="720"/);
+  assert.match(rendered, /<img src="\/media\/blog\/youtube\/2b5Y9QjZ4UQ\.webp" width="1280" height="720"/);
   assert.doesNotMatch(rendered, /<p><div/);
   // ohne lokales Vorschaubild bleibt der Film ein Textlink
   assert.match(renderPostLinks(html, noVideo), /class="link">Video ansehen <span/);
+});
+
+test('films whose owners block embedding open YouTube in a new tab instead of the inline player', () => {
+  const { youtubeEmbedHtml, NO_EMBED } = embed;
+  const labels = { playLabel: 'Video abspielen', note: 'Hinweis', openLabel: 'Auf YouTube ansehen', openNote: 'Neuer Tab' };
+  const poster = { src: '/media/blog/youtube/gS22Hjtd4RA.webp', width: 1280, height: 720 };
+  const html = youtubeEmbedHtml({ id: 'gS22Hjtd4RA', title: 'Arena', poster, ...labels });
+  assert.ok(NO_EMBED.has('gS22Hjtd4RA'));
+  assert.match(html, /^<div class="yt is-external">/);
+  assert.match(html, /<a class="yt-poster" href="https:\/\/www\.youtube\.com\/watch\?v=gS22Hjtd4RA" target="_blank" rel="noopener" aria-label="Auf YouTube ansehen: Arena">/);
+  assert.doesNotMatch(html, /data-yt/);
+  assert.match(html, /<p class="yt-note">Neuer Tab<\/p>/);
+  assert.doesNotMatch(youtubeEmbedHtml({ id: '2b5Y9QjZ4UQ', title: 'X', poster, ...labels }), /target=/);
 });
 
 test('every YouTube film linked from a post has a local high-resolution poster', async () => {

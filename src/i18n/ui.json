@@ -7324,6 +7324,16 @@
     "en": "Play video",
     "nl": "Video afspelen"
   },
+  "youtube.open": {
+    "de": "Auf YouTube ansehen (neuer Tab)",
+    "en": "Watch on YouTube (new tab)",
+    "nl": "Bekijken op YouTube (nieuw tabblad)"
+  },
+  "youtube.openNote": {
+    "de": "Diesen Film lässt YouTube nur auf YouTube selbst abspielen. Der Klick öffnet ihn dort in einem neuen Tab.",
+    "en": "YouTube only plays this film on YouTube itself. Clicking opens it there in a new tab.",
+    "nl": "YouTube speelt deze film alleen op YouTube zelf af. De klik opent hem daar in een nieuw tabblad."
+  },
   "contactform.earlyHint": {
     "de": "Bucht ihr mindestens sechs Monate im Voraus, erhaltet ihr ab {drones} Drohnen {percent} Frühbuchungs­rabatt, bei Indoor-Shows unabhängig von der Größe.",
     "en": "Book at least six months ahead for a {percent} early booking discount on shows with {drones} drones or more, and on indoor shows of any size.",

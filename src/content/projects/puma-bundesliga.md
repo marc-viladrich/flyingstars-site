@@ -20,7 +20,7 @@
   },
   "summary": "{{project.puma-bundesliga.drones}} Drohnen für PUMA zum Anstoß des Derbys. Sport · Bundesliga.",
   "cover": {
-    "src": "/assets/104dfb8afa8500170850ee53ac545496dd037c9635c703145c4aa159cc96be2c.webp",
+    "src": "/assets/711579319f211fdfa3c0e1b671837b8274a84dff0fe69195d819ecebb79df5ad.webp",
     "alt": "PUMA – Drohnenshow von FlyingStars",
     "width": 2400,
     "height": 1350

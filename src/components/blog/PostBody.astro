@@ -40,7 +40,7 @@ const posters = new Map(await Promise.all([...new Set(videoIds)].map(async (id) 
 })));
 const html = renderPostLinks(preserveImages ? rendered : withoutStaticLogo(rendered), {
   poster: (id) => posters.get(id),
-  embed: (video) => youtubeEmbedHtml({ ...video, playLabel: t('youtube.play'), note: t('youtube.note') }),
+  embed: (video) => youtubeEmbedHtml({ ...video, playLabel: t('youtube.play'), note: t('youtube.note'), openLabel: t('youtube.open'), openNote: t('youtube.openNote') }),
 });
 const show = preserveImages ? brandedShowSection(html) : undefined;
 const sections = article ? splitSections(html, article.layout !== 'basic' && article.dropBodyImages) : [];

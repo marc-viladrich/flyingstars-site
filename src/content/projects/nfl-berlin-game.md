@@ -20,10 +20,10 @@
   },
   "summary": "Das Hufeisen der Colts über dem Olympiastadion. Sport · Berlin.",
   "cover": {
-    "src": "/assets/83275094dca21ef0ffa1ea89caff919e64d5015501f4e8d849edff9126d45858.webp",
+    "src": "/assets/2ff2df904d15230aaedb9062670c56f97d91daf8689b89b24c1f88a70f43c55e.webp",
     "alt": "NFL Berlin Game – Drohnenshow von FlyingStars",
     "width": 2400,
-    "height": 1600
+    "height": 1350
   },
   "featured": true,
   "draft": false,

@@ -135,9 +135,9 @@
         "_key": "k_b4d73882585bc038ccc9"
       },
       {
-        "src": "/assets/d3a6daf84ddfe3b4d2ee073d7988e59af83ed213d15749f583b647c8f74f4102.webp",
-        "alt": "Lit-up drones on the field before take-off",
-        "caption": "Lit-up drones on the field before take-off",
+        "src": "/assets/35fdb7464b255587111b60427a5141231e2648c6874501e3cb32ce72bd44ae59.webp",
+        "alt": "FlyingStars logo made of lights",
+        "caption": "FlyingStars logo made of lights",
         "_key": "k_902ed8c87cbe4eeadb52"
       }
     ],
@@ -212,12 +212,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "9139c72234a2d4814d63b403e533f2eb92ed447e84180a99ef6bc195fc706f4f",
+  "translationSourceHash": "6b0261d33401828ff15b1e29a79904bf9fc5cb1883f91b52f79a9a2707346537",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "9139c72234a2d4814d63b403e533f2eb92ed447e84180a99ef6bc195fc706f4f",
+    "sourceFingerprint": "6b0261d33401828ff15b1e29a79904bf9fc5cb1883f91b52f79a9a2707346537",
     "fields": [
       {
         "address": "/body",
@@ -299,14 +299,14 @@
       },
       {
         "address": "/showcase/gallery/@k_902ed8c87cbe4eeadb52/alt",
-        "sourceFingerprint": "4099dff59f9803c092b583480af9a6ff439377019496b3e536e6a2b093566f4f",
-        "targetFingerprint": "3af4557327b350e42c4e0d5e608117050fa31a17047e08bb9d7afed8d6d50b10",
+        "sourceFingerprint": "90d7ec2e13e88c90397f00b2d5299adb34fa84f05268fe55e8306e3d7c8bda0a",
+        "targetFingerprint": "f4101cc47702566534678cae85a803c1da5bd7dbd7f062d1ecfe3a0ae215df95",
         "status": "reviewed"
       },
       {
         "address": "/showcase/gallery/@k_902ed8c87cbe4eeadb52/caption",
-        "sourceFingerprint": "03eba805ba82474ede75cd14fe1f17331bb4e80bdd7a2d75c76d525073df9483",
-        "targetFingerprint": "3af4557327b350e42c4e0d5e608117050fa31a17047e08bb9d7afed8d6d50b10",
+        "sourceFingerprint": "f5acf139b5d95d85fc56241a979cbf7800b66db7b7c9df70ede97fbd5cb69593",
+        "targetFingerprint": "f4101cc47702566534678cae85a803c1da5bd7dbd7f062d1ecfe3a0ae215df95",
         "status": "reviewed"
       },
       {

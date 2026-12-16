@@ -153,9 +153,9 @@
         "_key": "k_b4d73882585bc038ccc9"
       },
       {
-        "src": "/assets/d3a6daf84ddfe3b4d2ee073d7988e59af83ed213d15749f583b647c8f74f4102.webp",
-        "alt": "Leuchtende Drohnen vor dem Start auf der Wiese",
-        "caption": "Leuchtende Drohnen vor dem Start auf der Wiese",
+        "src": "/assets/35fdb7464b255587111b60427a5141231e2648c6874501e3cb32ce72bd44ae59.webp",
+        "alt": "FlyingStars-Logo aus Lichtpunkten",
+        "caption": "FlyingStars-Logo aus Lichtpunkten",
         "_key": "k_902ed8c87cbe4eeadb52"
       }
     ],

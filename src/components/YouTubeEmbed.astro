@@ -11,7 +11,7 @@ const { t } = forPath(Astro.url.pathname);
 interface Props { id: string; title: string; poster?: { src: string; width: number; height: number; attributes?: Record<string, string> } }
 const { id, title, poster } = Astro.props;
 ---
-<Fragment set:html={youtubeEmbedHtml({ id, title, poster, playLabel: t('youtube.play'), note: t('youtube.note') })} />
+<Fragment set:html={youtubeEmbedHtml({ id, title, poster, playLabel: t('youtube.play'), note: t('youtube.note'), openLabel: t('youtube.open'), openNote: t('youtube.openNote') })} />
 
 <script>
   import '../scripts/youtube-embed';
