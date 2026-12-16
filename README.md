@@ -110,4 +110,4 @@ npx astro check && npx astro build && npx playwright test
 
 ## Lokale Laufzeit
 
-Site und Editor benötigen Node >=24.15.0. `.nvmrc` und CI verwenden Node 26 LTS. Node 24.15+ bleibt aus Kompatibilitätsgründen unterstützt. `npm run test:unit` und `npm run ci` verwenden denselben vollständigen Unit-Testvertrag inklusive `editor/core`. Historische Prüfprotokolle mit Node 22 dokumentieren den damaligen Stand.
+Site und Editor benötigen Node >=24.15.0. `.nvmrc` und CI verwenden Node 26 LTS. Node 24.15+ bleibt aus Kompatibilitätsgründen unterstützt. `npm run test:unit` (schnell, ohne Astro-Builds), `npm run test:editor` (Record-Proofs mit Astro-Build) und `npm run test:pipeline` (Offline-Pipeline) teilen einen Testvertrag (`scripts/unit-contract.mjs`); `npm run ci` führt alle drei aus. Historische Prüfprotokolle mit Node 22 dokumentieren den damaligen Stand.
