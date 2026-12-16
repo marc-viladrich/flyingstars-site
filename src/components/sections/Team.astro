@@ -186,6 +186,27 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   .tp-photo:nth-child(6) { --x: 81; --y: 17; --w: 39; --h: 25; }
   .tp-photo:nth-child(7) { --x: 69.41; --y: 36.38; --w: 42; --h: 26; }
   .tp-photo:nth-child(8) { --x: 26; --y: 32; --w: 51; --h: 34; }
+  /* Runde 13 (Marc, 16.12.2026): alle acht gleich hell war zu viel. Die Bilder sind gedimmt, eines ist aktiv: voll hell und
+     leicht schwebend wie die Porträts auf der Startseite. Aktiv ist per Default das Funkgerät, sonst das Bild unter dem Zeiger
+     oder das zuletzt angetippte (Klasse .is-active, Skript unten). Alle Bilder schweben ständig in eigener Phase, nur die
+     Amplitude (--tp-float, registriert) blendet ein und aus; so springt beim Verlassen kein Bild auf seinen Platz zurück. */
+  @property --tp-float { syntax: "<number>"; inherits: false; initial-value: 0; }
+  @keyframes tp-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(var(--tp-float) * -0.375rem); } }
+  .tp-photo { filter: brightness(0.5); animation: tp-float 7.5s var(--ease-ambient) infinite;
+    transition: filter var(--dur-control) var(--ease-default), --tp-float var(--dur-standard) var(--ease-default); }
+  .tp-photo:nth-child(2) { animation-duration: 8.6s; animation-delay: -3.1s; }
+  .tp-photo:nth-child(3) { animation-duration: 6.8s; animation-delay: -5.4s; }
+  .tp-photo:nth-child(4) { animation-duration: 8.1s; animation-delay: -1.4s; }
+  .tp-photo:nth-child(5) { animation-duration: 7.9s; animation-delay: -2.2s; }
+  .tp-photo:nth-child(6) { animation-duration: 7.1s; animation-delay: -4.6s; }
+  .tp-photo:nth-child(7) { animation-duration: 8.3s; animation-delay: -6.1s; }
+  .tp-photos:not(:has(.is-active)) .tp-photo:nth-child(8), .tp-photo.is-active { filter: none; --tp-float: 1; }
+  @media (hover: hover) {
+    .tp-photos:has(.tp-photo:hover) .tp-photo:not(:hover) { filter: brightness(0.5); --tp-float: 0; }
+    .tp-photo:hover { filter: none; --tp-float: 1; }
+  }
+  :global(html.motion-paused) .tp-photo { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .tp-photo { animation: none; } }
   .tp-people { list-style: none; margin: 0; padding: 0; grid-column: 1 / -1; display: grid; gap: var(--space-7) 4vw; }
   .tp-person { display: grid; grid-template-columns: 2.625rem minmax(0, 1fr); gap: var(--space-3-5); align-items: start; }
   .tp-avatar { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-12); background: var(--outline-ground); color: var(--text); font: 500 var(--text-base)/1 var(--display); }
@@ -220,3 +241,15 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     .tp-photo:nth-child(8) { --x: 3; --y: 36; --w: 59; --h: 39; }
   }
 </style>
+
+<script>
+  // Antippen macht ein Collagenbild aktiv (Touch hat kein Hover); auf Geräten mit Zeiger übernimmt :hover.
+  for (const photos of document.querySelectorAll<HTMLElement>('.tp-photos')) {
+    photos.addEventListener('click', (event) => {
+      const photo = (event.target as HTMLElement).closest('.tp-photo');
+      if (!photo || matchMedia('(hover: hover)').matches) return;
+      for (const other of photos.querySelectorAll('.tp-photo.is-active')) other.classList.remove('is-active');
+      photo.classList.add('is-active');
+    });
+  }
+</script>
