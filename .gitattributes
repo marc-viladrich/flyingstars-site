@@ -1,0 +1,2 @@
+# Historisches Rohmaterial (archive/video-lab ~325 MB) beim git archive (Editor-Runtime-Builds) aussparen.
+archive/ export-ignore

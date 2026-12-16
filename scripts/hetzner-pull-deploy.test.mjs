@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import {createHmac} from 'node:crypto';
-import {mkdtemp,mkdir,writeFile,readFile,readlink,rm,access,copyFile} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,readlink,readdir,rm,access,copyFile,stat,utimes} from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -187,5 +187,60 @@ test('tick.sh: Produktion aus sauberer Arbeitskopie von main, Editor-Abgleich da
     tick({FLYINGSTARS_HOST_UPDATE:`echo "$DEPLOY_EXPECTED_MAIN" >> '${hostUpdates}'`});
     assert.deepEqual(await live(),{sha:three,html:'vom Editor\n'},'vom Editor aktivierter Stand bleibt');
     assert.equal((await lines(hostUpdates)).length,2,'kein Editor-Abgleich nach einer Inhaltsfreigabe');
+  } finally {await rm(dir,{recursive:true,force:true});}
+});
+
+test('activate-release.mjs: Hardlinks für gleiche Dateien, rollierende 7-Tage-Aufbewahrung und Schutz von current/previous/active.json',async()=>{
+  const dir=await mkdtemp(path.join(os.tmpdir(),'fs-activate-')), siteDir=path.join(dir,'_site');
+  const dist=path.join(dir,'dist'), target=path.join(siteDir,'current');
+  const activate=(sha,extraEnv={})=>{
+    const r=spawnSync(process.execPath,[path.join(kit,'activate-release.mjs'),dist,target,sha],{encoding:'utf8',env:{...process.env,...extraEnv}});
+    assert.equal(r.status,0,r.stderr);
+    return r.stdout.trim();
+  };
+  const h1='1'.repeat(40), h2='2'.repeat(40), h3='3'.repeat(40), hOld='4'.repeat(40), hActive='5'.repeat(40), hRecent='6'.repeat(40);
+  try {
+    await mkdir(path.join(dist,'assets'),{recursive:true});
+    await writeFile(path.join(dist,'index.html'),'v1\n');
+    await writeFile(path.join(dist,'.htaccess'),'# rules\n');
+    await writeFile(path.join(dist,'assets','shared.bin'),'gleich-bleibender-inhalt-'.repeat(4000));
+
+    const out1=activate(h1);
+    assert.match(out1,/0 Hardlinks, 3 Kopien/);
+    const rel1=await readlink(target);
+    const ino1Shared=(await stat(path.join(rel1,'assets','shared.bin'))).ino;
+    const ino1Index=(await stat(path.join(rel1,'index.html'))).ino;
+
+    // Zweiter Release: shared.bin und .htaccess bleiben identisch (Hardlink), index.html ändert sich (neue Kopie).
+    await writeFile(path.join(dist,'index.html'),'v2-geändert\n');
+    const out2=activate(h2);
+    assert.match(out2,/2 Hardlinks, 1 Kopien/);
+    const rel2=await readlink(target);
+    assert.equal((await stat(path.join(rel2,'assets','shared.bin'))).ino,ino1Shared,'identische Datei wird per Hardlink geteilt');
+    assert.notEqual((await stat(path.join(rel2,'index.html'))).ino,ino1Index,'geänderte Datei bekommt eine eigene Kopie');
+    assert.equal(await readFile(path.join(rel1,'index.html'),'utf8'),'v1\n','voriger Stand bleibt unverändert');
+
+    // Rollierende 7-Tage-Regel: alter Stand (>7 Tage) fliegt, frischer (<7 Tage) bleibt, active.json + previous bleiben selbst wenn alt.
+    const oldDate=new Date(Date.now()-10*86_400_000);
+    const recentDate=new Date(Date.now()-2*86_400_000);
+    const staleDir=path.join(siteDir,`current.release-${hOld}-stale`);
+    const activeDir=path.join(siteDir,`current.release-${hActive}-kept`);
+    const recentDir=path.join(siteDir,`current.release-${hRecent}-recent`);
+    for(const d of [staleDir,activeDir,recentDir])await mkdir(d,{recursive:true});
+    await utimes(staleDir,oldDate,oldDate);
+    await utimes(activeDir,oldDate,oldDate);
+    await utimes(recentDir,recentDate,recentDate);
+    await utimes(rel2,oldDate,oldDate); // wird gleich current.previous — muss trotz Alter bleiben
+    await writeFile(path.join(siteDir,'active.json'),JSON.stringify({head:hActive}));
+
+    await writeFile(path.join(dist,'index.html'),'v3\n');
+    activate(h3,{FLYINGSTARS_RELEASE_RETENTION_DAYS:'7',FLYINGSTARS_RELEASE_MAX_KEEP:'30'});
+
+    const remaining=await readdir(siteDir);
+    assert.ok(!remaining.includes(path.basename(staleDir)),'Release älter als 7 Tage ohne Schutz wird gelöscht');
+    assert.ok(remaining.includes(path.basename(recentDir)),'Release jünger als 7 Tage bleibt erhalten');
+    assert.ok(remaining.includes(path.basename(activeDir)),'Release aus active.json bleibt trotz Alter geschützt');
+    assert.ok(remaining.includes(path.basename(rel2)),'current.previous bleibt trotz Alter geschützt');
+    assert.equal(await readlink(path.join(siteDir,'current.previous')),rel2);
   } finally {await rm(dir,{recursive:true,force:true});}
 });
