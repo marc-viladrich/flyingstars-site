@@ -3,6 +3,7 @@
 // Ortsabhängige Verzögerung und weiche Rampe in Sekunden bei 1×.
 const DELAY = 0.090;
 const FADE = 0.095;
+export const SWEEP_SECONDS = DELAY + FADE;
 const clamp = x => Math.min(1, Math.max(0, x));
 function ease(x) {
   const u = clamp(x);
@@ -11,11 +12,19 @@ function ease(x) {
 
 // Der Lichtfilter des Players bleibt intakt, auch beim Anhalten und Neuzeichnen.
 export function createSweep(reel, tracks) {
-  const buffer = new Float32Array(tracks * 6);
+  const filter = createLightSweep(tracks);
   return (lit, time, view, room) => {
     const shot = reel.shots.find(s => time < s.end) ?? reel.shots[0];
-    const elapsed = time - shot.start, left = shot.end - time;
-    if (Math.min(elapsed, left) >= DELAY + FADE) return lit;
+    return filter(lit, time - shot.start, shot.end - time, view, room);
+  };
+}
+
+// Das Reel kennt den Anfang und das Ende jeder Einstellung. Beim Scrollen
+// steht nur die Zeit bis zum Schnitt oder seit dem Schnitt fest.
+export function createLightSweep(tracks) {
+  const buffer = new Float32Array(tracks * 6);
+  return (lit, elapsed, left, view, room) => {
+    if (Math.min(elapsed, left) >= SWEEP_SECONDS) return lit;
     buffer.set(lit);
     for (let o = 0; o < lit.length; o += 6) {
       if (!lit[o + 5]) continue;
