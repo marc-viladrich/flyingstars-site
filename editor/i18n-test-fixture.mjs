@@ -63,6 +63,8 @@ export async function optimizedHeroImage(src:string){
  return {src:img.src,width:img.width,height:img.height};
 }
 export async function optimizedLogo(src:string,height:number){return optimizedImage(src,height*3,height);}
+// Picture.astro (seit den Bildstufen auf main): Originaldatei ohne Stufen, srcset leer.
+export async function assetPicture(src:string,_maxWidth:number){return {src,srcset:undefined as string|undefined};}
 optimizedImage.afeBindings=([source]:unknown[])=>({src:source});
 optimizedResponsiveImage.afeBindings=optimizedImage.afeBindings;
 optimizedHeroImage.afeBindings=optimizedImage.afeBindings;

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
+import {builtPage} from './test/built-page.mjs';
 import {factFixture} from './test/fact-fixture.mjs';
 import {money} from '../src/lib/price.mjs';
 import {percent} from '../src/content/offer-core.mjs';
@@ -21,8 +22,7 @@ test('Preismodell-Änderung projiziert Basispreis, Ab-Preis, Form und Farbe der 
  assert.equal(from,8000);
  const early=model.discounts.early;assert.equal(typeof early.percent,'number');
  for(const locale of ['de','en','nl']){
-  const prefix=locale==='de'?'':locale+'/';
-  const pricing=await readFile(path.join(artifact.site,prefix,'drohnenshow-preise/index.html'),'utf8');
+  const pricing=await readFile(builtPage(artifact.site,'/drohnenshow-preise/',locale),'utf8');
   const section=(id)=>pricing.split(`id="${id}"`)[1]?.split('</section>')[0]??'';
   assert.match(section('pakete'),/data-orb="torus" data-color="10,20,30" data-n="100"/,`${locale}: Figur der Stufe Freie Hand`);
   assert.ok(section('preis').includes(money(8000,locale)),`${locale}: Basispreis in der Preisformel`);
