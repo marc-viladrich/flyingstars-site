@@ -179,7 +179,7 @@ host_update() { # <sha>; Build in den Schatten-Webroot, nie nach _site/current
   fi
   mkdir -p "$editor_webroot"
   if (cd "$site" && DEPLOY_EXPECTED_MAIN=$1 AFE_PUBLISHED_BRANCH=$production_branch AFE_PUBLIC_WEBROOT="$editor_webroot/current" \
-      timeout 1500 node editor/deploy/host-update.mjs) >> "$log" 2>&1; then rc=0; else rc=$?; fi
+      timeout 1500 node editor/deploy/host-update.mjs 8>&- 9>&-) >> "$log" 2>&1; then rc=0; else rc=$?; fi
   # Nur der jeweils letzte Schatten-Stand wird gebraucht (153 MB je Release).
   keep=$(readlink "$editor_webroot/current" 2>/dev/null || true)
   for old in "$editor_webroot"/current.release-* "$editor_webroot"/current.previous*; do

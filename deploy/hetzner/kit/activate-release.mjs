@@ -36,6 +36,17 @@ try {
     try { await fs.symlink(oldRelease, link); await fs.rename(link, previous); } finally { await fs.rm(link, {force: true}); }
   }
   await fs.rename(next, target);
+  // Alte Produktionsreleases aufräumen (aktiv, previous und höchstens ein weiteres behalten, damit 153-MB-Ordner nicht wachsen).
+  try {
+    const dir = path.dirname(target), prefix = `${path.basename(target)}.release-`;
+    const keep = new Set([path.basename(release), ...(oldRelease ? [path.basename(oldRelease)] : [])]);
+    const others = (await fs.readdir(dir, {withFileTypes: true}))
+      .filter(entry => entry.isDirectory() && entry.name.startsWith(prefix) && !keep.has(entry.name))
+      .map(entry => path.join(dir, entry.name));
+    const dated = await Promise.all(others.map(async p => ({p, mtime: (await fs.stat(p).catch(() => ({mtimeMs: 0}))).mtimeMs})));
+    dated.sort((a, b) => b.mtime - a.mtime);
+    for (const stale of dated.slice(1)) await fs.rm(stale.p, {recursive: true, force: true}).catch(() => {});
+  } catch {}
   console.log(`aktiv: ${path.basename(release)}${oldRelease ? ` (vorher ${path.basename(oldRelease)})` : ''}`);
 } catch (error) {
   if (moved) await fs.rename(moved, target).catch(() => {});
