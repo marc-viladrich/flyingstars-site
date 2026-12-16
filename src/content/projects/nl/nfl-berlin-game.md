@@ -92,7 +92,7 @@
         "title": "Een team komt naar Duitsland",
         "text": "De show vertelt de reis van de Colts: van het hoefijzer logo naar de contouren van Indiana en een vliegtuig naar Duitsland, plus de vlaggen van de VS en Duitsland.",
         "image": {
-          "src": "/media/wordpress/cc83e971c91341ee73592b710fa4fc63ad6c066408a95027c0b0f916303ea67c.jpg",
+          "src": "/assets/0337d573420d7f216c6c325e22b8cb73b4293286dfa9cbc19060398a2e8c73fc.webp",
           "alt": "Het hoefijzer van de Colts",
           "caption": "Het hoefijzer van de Colts"
         },
@@ -103,7 +103,7 @@
         "title": "Het Olympiastadion als podium",
         "text": "We vlogen boven het Olympiastadion, waar de Berlin Game plaatsvond. Het stadion zelf verschijnt ook in de show, als droneformatie.",
         "image": {
-          "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",
+          "src": "/assets/3459eace85db190323967221c305ec8f8eda4302bd78135e07d499b94fe9bea2.webp",
           "alt": "Het Olympisch Stadion",
           "caption": "Het Olympisch Stadion"
         },
@@ -114,7 +114,7 @@
         "title": "Twee vergunningen in plaats van één",
         "text": "Drones bij een NFL-wedstrijd hebben naast de luchtvaartvergunning ook toestemming van het NFL Security Department nodig. Wij regelden beide.",
         "image": {
-          "src": "/media/wordpress/f394c4c1d8de7302ea971cd6541d0b07f6f83cec8c3b0962495adc34fdf8167f.jpg",
+          "src": "/assets/c569e5ac10a5fe98fe29978e3a294fa4d5f6970ec07ffbbd03e623aa8d73bad3.webp",
           "alt": "Schild over het stadion",
           "caption": "Schild over het stadion"
         },
@@ -125,7 +125,7 @@
         "title": "Niet ons eerste NFL project",
         "text": "Al in januari 2024 hebben we de Carolina Panthers aangekondigd als gastheer van het Munich Game met 250 drones over het Olympisch Meer van München.",
         "image": {
-          "src": "/media/wordpress/46d4e583b0546760a605e81644fd516bdb633aaf1659c352ad7a6c4cbc68397a.jpg",
+          "src": "/assets/e8a2e1f0c805b7a98ec11e504fee56c762aa41fb5d04c13a6ecf35e4448d61fe.webp",
           "alt": "Het NFL-schild",
           "caption": "Het NFL-schild"
         },
@@ -143,37 +143,37 @@
     },
     "gallery": [
       {
-        "src": "/media/wordpress/cc83e971c91341ee73592b710fa4fc63ad6c066408a95027c0b0f916303ea67c.jpg",
+        "src": "/assets/0337d573420d7f216c6c325e22b8cb73b4293286dfa9cbc19060398a2e8c73fc.webp",
         "alt": "Het hoefijzer van de Colts, NFL Berlin Game",
         "caption": "Het hoefijzer van de Colts",
         "_key": "k_50c52314d7ad61a8e48a"
       },
       {
-        "src": "/media/wordpress/d4e979cc7bb865cd00cc370165851d86ae421b212dcf58ae1e13f180929dca53.jpg",
+        "src": "/assets/681af3418b51447c39299203d07fc1bab354dbfc1713029087c573e236535fb4.webp",
         "alt": "Berlin Game 2025, NFL Berlin Game",
         "caption": "Berlin Game 2025",
         "_key": "k_47d2b0fe5017db58e26f"
       },
       {
-        "src": "/media/wordpress/46d4e583b0546760a605e81644fd516bdb633aaf1659c352ad7a6c4cbc68397a.jpg",
+        "src": "/assets/e8a2e1f0c805b7a98ec11e504fee56c762aa41fb5d04c13a6ecf35e4448d61fe.webp",
         "alt": "Het NFL-shield, NFL Berlin Game",
         "caption": "Het NFL-schild",
         "_key": "k_4d7b34f1ad2192c30dee"
       },
       {
-        "src": "/media/wordpress/f394c4c1d8de7302ea971cd6541d0b07f6f83cec8c3b0962495adc34fdf8167f.jpg",
+        "src": "/assets/c569e5ac10a5fe98fe29978e3a294fa4d5f6970ec07ffbbd03e623aa8d73bad3.webp",
         "alt": "Shield boven het stadion, NFL Berlin Game",
         "caption": "Schild over het stadion",
         "_key": "k_2ec936e436f29ce28df7"
       },
       {
-        "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",
+        "src": "/assets/3459eace85db190323967221c305ec8f8eda4302bd78135e07d499b94fe9bea2.webp",
         "alt": "Het Olympiastadion, NFL Berlin Game",
         "caption": "Het Olympisch Stadion",
         "_key": "k_6bf2223609796ee75f0c"
       },
       {
-        "src": "/media/wordpress/55de99871c0940ad771733aa16fba5eacb98e985432870582bc7324442146744.jpg",
+        "src": "/assets/bd2ae39f0a45d21d8c23e309368cb035edca3bf6054b5045ad5ca24ce094cdfb.webp",
         "alt": "De catch, NFL Berlin Game",
         "caption": "De catch",
         "_key": "k_00bc659c97c3f8596b55"
@@ -288,10 +288,10 @@
   },
   "summary": "Het hoefijzer van de Colts boven het Olympiastadion. Sport · Berlijn.",
   "cover": {
-    "src": "/media/wordpress/7918762312b4b049c7499b005366737a08b465e40cd750af30e414952fdcccd8.jpg",
+    "src": "/assets/83275094dca21ef0ffa1ea89caff919e64d5015501f4e8d849edff9126d45858.webp",
     "alt": "NFL Berlin Game droneshow van FlyingStars",
-    "width": 1600,
-    "height": 900
+    "width": 2400,
+    "height": 1600
   },
   "featured": true,
   "draft": false,
