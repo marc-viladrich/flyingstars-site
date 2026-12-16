@@ -83,13 +83,14 @@ optimizedResponsiveImage.afeBindings = ([source]: unknown[]) => ({ src: source }
 /** Case heroes can crop a viewport-high image. Keep the full local cover or a larger Astro rendition. */
 export async function optimizedHeroImage(src: string) {
   const size = await sourceSize(src);
-  // Kopfbild der Fallstudie (Desktop 64 % ≈ 922 CSS-px bei 1440 px, Film-Vorschau max. 62rem = 992 CSS-px, Mobil 350 CSS-px @3× = 1050 px):
-  // eine Datei bis 1440 px, bewusst ohne srcset, damit Kopfbild, Video-Poster und ggf. Story-/Galerie-Wiederholung exakt dieselbe Datei laden.
+  // Kopfbild der Fallstudie (Desktop 64 % ≈ 922 CSS-px bei 1440 px = ~1850 Gerätepixel auf Retina): eine Datei bis 1920 px,
+  // damit es auf Retina scharf bleibt (Marc lobte die scharfen Ford-Bilder). Bewusst ohne srcset, damit Kopfbild, Video-Poster
+  // und ggf. Story-/Galerie-Wiederholung exakt dieselbe Datei laden.
   if (isAsset(src)) {
-    const step = stepFor(size.width, 1440);
+    const step = stepFor(size.width, 1920);
     return step ? { src: renditionSrc(src, step), width: step, height: Math.round(step * size.height / size.width) } : { src, ...size };
   }
-  const width = Math.min(1440, size.width);
+  const width = Math.min(1920, size.width);
   const height = Math.round(width * size.height / size.width);
   const image = await getImage({ src: resolveImage(src), width, height, fit: 'cover', format: 'webp', quality: 78 });
   return { src: image.src, width, height };
