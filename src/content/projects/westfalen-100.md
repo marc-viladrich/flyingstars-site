@@ -22,9 +22,9 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/b0e59dcc6b4aa16f62a13d4f05415e0323f469e39516f557b1d4ae7d56f6fc7a.webp",
-    "width": 1440,
-    "height": 818,
+    "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",
+    "width": 1920,
+    "height": 1014,
     "alt": "Jubiläumspferd mit dem Schriftzug „100 years“"
   },
   "showcase": {
@@ -118,7 +118,7 @@
         "title": "Eine Überraschung für die Mitarbeitenden",
         "text": "Als krönenden Abschluss für die Jubiläumsfeier der Westfalen AG durften wir die komplett individuelle Drohnen-Show als Überraschung für die Gäste fliegen.\n\nSpielort: Albersloher Weg 32, 48155 Münster.",
         "image": {
-          "src": "/assets/b0e59dcc6b4aa16f62a13d4f05415e0323f469e39516f557b1d4ae7d56f6fc7a.webp",
+          "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",
           "alt": "Jubiläumspferd mit dem Schriftzug „100 years“",
           "caption": "Jubiläumspferd mit dem Schriftzug „100 years“"
         },
@@ -128,7 +128,7 @@
         "title": "Sommerfest in Münster",
         "text": "Ein 100-jähriges Jubiläum ist etwas ganz besonderes und daher entschied sich die Westfalen AG für eine Sommerparty mit vielen Möglichkeiten für die Mitarbeitenden: es gab Foodtrucks, Mitmach-Aktionen, Live-Acts und zum Abschluss nach dem Auftritt eines bekannten deutschen Künstlers unsere Drohnen-Show.",
         "image": {
-          "src": "/assets/dd541d7db9fbc59678959535b74e994a4c4b6496770902b7581b00ec546d5b72.webp",
+          "src": "/assets/e2e10df0b116c6ac04778c589d1e8c8f7347aa9f2ce9f38fc6a40f282b6e5732.webp",
           "alt": "Münsters Giebelhäuser als Drohnenmotiv",
           "caption": "Münsters Giebelhäuser als Drohnenmotiv"
         },
@@ -138,7 +138,7 @@
         "title": "Ein Storyboard für Westfalen",
         "text": "Das komplett individuell gewählte Show-Design entstand im intensiven Austausch mit unseren Ansprechpartner*innen von Westfalen AG. Die jeweiligen Storyline- und Element-Entwürfe wurden nach jedem neuen Schritt validiert. Nach und nach entstand so die finale Storyline in kompletter Anlehnung an die Unternehmens-Corporate Identity. Wichtig war es dabei auch, dass alle Mitarbeitenden das Ganze verstehen würden, sodass bspw. Wörter wie \"Kundenliebe\" auch ins Englische übersetzt gezeigt werden sollten.",
         "image": {
-          "src": "/assets/0144cc5f4f3ca93d33a4d13c9cc0b6ce5aa0afddc618c840adcd17b1599e92ff.webp",
+          "src": "/assets/2d2d978ec44ff2448c8165edb77606abdc7bca6b9d5a723c4a9e86da1fda5d03.webp",
           "alt": "Springendes Westfalen-Pferd",
           "caption": "Springendes Westfalen-Pferd"
         },
@@ -147,25 +147,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/b0e59dcc6b4aa16f62a13d4f05415e0323f469e39516f557b1d4ae7d56f6fc7a.webp",
+        "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",
         "alt": "Jubiläumspferd mit dem Schriftzug „100 years“",
         "caption": "Jubiläumspferd mit dem Schriftzug „100 years“",
         "_key": "k_808c0bff8b403d0673f9"
       },
       {
-        "src": "/assets/dd541d7db9fbc59678959535b74e994a4c4b6496770902b7581b00ec546d5b72.webp",
+        "src": "/assets/e2e10df0b116c6ac04778c589d1e8c8f7347aa9f2ce9f38fc6a40f282b6e5732.webp",
         "alt": "Münsters Giebelhäuser als Drohnenmotiv",
         "caption": "Münsters Giebelhäuser als Drohnenmotiv",
         "_key": "k_2f31e1191e5886ec6593"
       },
       {
-        "src": "/assets/cebe9f805ab0de92bdf69dfb006608deee2c46827a946783bd16b07dee9398b8.webp",
+        "src": "/assets/2dc5637cd789f2d4e510b86aec9923e56e46cc1bdadc80238ba33c2483cef94d.webp",
         "alt": "Leuchtendes Medical-Herz",
         "caption": "Leuchtendes Medical-Herz",
         "_key": "k_ed64a596f6814ac70203"
       },
       {
-        "src": "/assets/0144cc5f4f3ca93d33a4d13c9cc0b6ce5aa0afddc618c840adcd17b1599e92ff.webp",
+        "src": "/assets/2d2d978ec44ff2448c8165edb77606abdc7bca6b9d5a723c4a9e86da1fda5d03.webp",
         "alt": "Springendes Westfalen-Pferd",
         "caption": "Springendes Westfalen-Pferd",
         "_key": "k_a0758e7cd084f44d7a38"

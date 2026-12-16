@@ -91,7 +91,7 @@
         "title": "A stage beside Berlin apartment blocks",
         "text": "At short notice, the Berlin agency Dojo Advertising commissioned us with a spectacular lighting production for Spotify: to mark the collaboration between Luciano and Apache 207 - two of Germany's most successful rappers at the moment - the Berlin night sky was to become the stage for their cooperation. Synchronously flying drones created gigantic visual worlds and animated logo elements along the façade of large apartment blocks in Prenzlauer Berg. In just a few minutes, a visual statement was created that captured the dynamism, style and energy of the two artists and at the same time stylishly staged Spotify's brand.",
         "image": {
-          "src": "/assets/db50591f2f1f87532847147660b8fd9e64454f8e86dab765eb5b18f585c99b87.webp",
+          "src": "/assets/115854edc167ebec8e1fd265667f6166a677d8f77341306a22a6cfaf1a746cce.webp",
           "alt": "Purple rectangle of light alongside an apartment block",
           "caption": "Purple rectangle of light alongside an apartment block"
         },
@@ -101,7 +101,7 @@
         "title": "The pulsing finale",
         "text": "With choreographed precision, our drones flew silhouettes and scenes that resembled a combination of music video and live performance - an experience that made the atmosphere of the urban rap collaboration real. Particularly impressive: the finale, which culminated in a large, rhythmically pulsating closing sequence. The Berlin sky itself became a means of projecting collective enthusiasm - in the spirit of Spotify: music, art and innovative technology merged into an unforgettable work of art.",
         "image": {
-          "src": "/assets/7287079acf9167d37e5bb6f011722c9ee927564d782561e7d462e86f994f8c2d.webp",
+          "src": "/assets/64971fa1079b46160655c0d416243e999672213568652fbd7c893cc803d865e1.webp",
           "alt": "“Gesegnet” lettering above Prenzlauer Berg",
           "caption": "“Gesegnet” lettering above Prenzlauer Berg"
         },
@@ -116,19 +116,19 @@
         "_key": "k_9bbaaa3265a1f6b95c89"
       },
       {
-        "src": "/assets/db50591f2f1f87532847147660b8fd9e64454f8e86dab765eb5b18f585c99b87.webp",
+        "src": "/assets/115854edc167ebec8e1fd265667f6166a677d8f77341306a22a6cfaf1a746cce.webp",
         "alt": "Purple rectangle of light alongside an apartment block",
         "caption": "Purple rectangle of light alongside an apartment block",
         "_key": "k_8ef5d994482951a7a70e"
       },
       {
-        "src": "/assets/aef567bacc7035acfe4d8949c923bf122f606096f5d3ed9e2c542941d62a3f32.webp",
+        "src": "/assets/a11ab09c2a4f4c6e5c950bad86ab8ebc94b5b5799dc52447fe0ebc197323e1b5.webp",
         "alt": "Silhouette made of drones above Berlin",
         "caption": "Silhouette made of drones above Berlin",
         "_key": "k_c47b105763853c20f4b2"
       },
       {
-        "src": "/assets/7287079acf9167d37e5bb6f011722c9ee927564d782561e7d462e86f994f8c2d.webp",
+        "src": "/assets/64971fa1079b46160655c0d416243e999672213568652fbd7c893cc803d865e1.webp",
         "alt": "“Gesegnet” lettering above Prenzlauer Berg",
         "caption": "“Gesegnet” lettering above Prenzlauer Berg",
         "_key": "k_7a3be1956f2df0797ed5"

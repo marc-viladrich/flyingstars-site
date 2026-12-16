@@ -116,7 +116,7 @@
         "title": "Eine Bühne vor Berliner Wohnblocks",
         "text": "Kurzfristig beauftragte uns die Berliner Agentur Dojo Advertising mit einer spektakulären Lichtinszenierung für Spotify: Anlässlich der Zusammenarbeit zwischen Luciano und Apache 207 – zwei der aktuell erfolgreichsten Rapper Deutschlands – sollte der nächtliche Berliner Himmel zur Bühne ihrer Kooperation werden. Synchron fliegende Drohnen erschufen gigantische Bildwelten und animierte Logo-Elemente entlang der Fassade großer Wohnblocks im Prenzlauer Berg. Innerhalb weniger Minuten entstand ein visuelles Statement, das die Dynamik, den Stil und die Energie der beiden Künstler einfing und gleichzeitig Spotifys Marke stilvoll inszenierte.",
         "image": {
-          "src": "/assets/db50591f2f1f87532847147660b8fd9e64454f8e86dab765eb5b18f585c99b87.webp",
+          "src": "/assets/115854edc167ebec8e1fd265667f6166a677d8f77341306a22a6cfaf1a746cce.webp",
           "alt": "Violette Lichtfläche entlang eines Wohnblocks",
           "caption": "Violette Lichtfläche entlang eines Wohnblocks"
         },
@@ -126,7 +126,7 @@
         "title": "Das pulsierende Finale",
         "text": "Mit choreografierter Präzision flogen unsere Drohnen Silhouetten und Szenen, die einer Kombination aus Musikvideo und Live-Performance glichen – ein Erlebnis, das die Atmosphäre der urbanen Rap-Zusammenarbeit real werden ließ. Besonders eindrucksvoll: das Finale, das in einer großen, rhythmisch pulsierenden Abschlusssequenz gipfelte. So wurde der Berliner Himmel selbst zum Projektionsmittel kollektiver Begeisterung – ganz im Sinne von Spotify: Musik, Kunst und innovative Technik verschmolzen hier zu einem unvergesslichen Gesamtkunstwerk.",
         "image": {
-          "src": "/assets/7287079acf9167d37e5bb6f011722c9ee927564d782561e7d462e86f994f8c2d.webp",
+          "src": "/assets/64971fa1079b46160655c0d416243e999672213568652fbd7c893cc803d865e1.webp",
           "alt": "Schriftzug „Gesegnet“ über Prenzlauer Berg",
           "caption": "Schriftzug „Gesegnet“ über Prenzlauer Berg"
         },
@@ -141,19 +141,19 @@
         "_key": "k_9bbaaa3265a1f6b95c89"
       },
       {
-        "src": "/assets/db50591f2f1f87532847147660b8fd9e64454f8e86dab765eb5b18f585c99b87.webp",
+        "src": "/assets/115854edc167ebec8e1fd265667f6166a677d8f77341306a22a6cfaf1a746cce.webp",
         "alt": "Violette Lichtfläche entlang eines Wohnblocks",
         "caption": "Violette Lichtfläche entlang eines Wohnblocks",
         "_key": "k_8ef5d994482951a7a70e"
       },
       {
-        "src": "/assets/aef567bacc7035acfe4d8949c923bf122f606096f5d3ed9e2c542941d62a3f32.webp",
+        "src": "/assets/a11ab09c2a4f4c6e5c950bad86ab8ebc94b5b5799dc52447fe0ebc197323e1b5.webp",
         "alt": "Silhouette aus Drohnen über Berlin",
         "caption": "Silhouette aus Drohnen über Berlin",
         "_key": "k_c47b105763853c20f4b2"
       },
       {
-        "src": "/assets/7287079acf9167d37e5bb6f011722c9ee927564d782561e7d462e86f994f8c2d.webp",
+        "src": "/assets/64971fa1079b46160655c0d416243e999672213568652fbd7c893cc803d865e1.webp",
         "alt": "Schriftzug „Gesegnet“ über Prenzlauer Berg",
         "caption": "Schriftzug „Gesegnet“ über Prenzlauer Berg",
         "_key": "k_7a3be1956f2df0797ed5"
