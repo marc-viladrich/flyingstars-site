@@ -30,6 +30,133 @@ export const videoMobile: Partial<Record<VideoKey, string>> = {
   siemensIndoor: '/media/video/siemensIndoor-mobile-480-v1.mp4',
 };
 
+export interface VideoAv1Variant {
+  src: string;
+  contentType: string;
+  width: number;
+  height: number;
+  bitrate: number;
+  fps: number;
+}
+
+/** AV1-Partner zu den festen H.264-Loops (SVT-AV1 preset 4, tune=0, 8-Bit yuv420p, Faststart, ohne Ton).
+ *  Der Browser wählt sie nur nach positiver MediaCapabilities-Prüfung (chooseVideo); H.264 bleibt Rückfallpfad. */
+export const videoAv1: Readonly<Record<string, VideoAv1Variant>> = {
+  '/media/video/ford-v1.mp4': {
+    src: '/media/video/ford-av1-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.05M.08"',
+    width: 1280,
+    height: 720,
+    bitrate: 984999,
+    fps: 25,
+  },
+  '/media/video/puma-v1.mp4': {
+    src: '/media/video/puma-av1-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.05M.08"',
+    width: 1280,
+    height: 720,
+    bitrate: 905222,
+    fps: 25,
+  },
+  '/media/video/nfl-v1.mp4': {
+    src: '/media/video/nfl-av1-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.05M.08"',
+    width: 1280,
+    height: 720,
+    bitrate: 466999,
+    fps: 25,
+  },
+  '/media/video/bokkenrijders-v1.mp4': {
+    src: '/media/video/bokkenrijders-av1-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.05M.08"',
+    width: 1280,
+    height: 720,
+    bitrate: 578692,
+    fps: 25,
+  },
+  '/media/video/ford-preview-v1.mp4': {
+    src: '/media/video/ford-av1-preview-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.04M.08"',
+    width: 960,
+    height: 540,
+    bitrate: 641882,
+    fps: 25,
+  },
+  '/media/video/puma-preview-v1.mp4': {
+    src: '/media/video/puma-av1-preview-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.04M.08"',
+    width: 960,
+    height: 540,
+    bitrate: 456013,
+    fps: 25,
+  },
+  '/media/video/nfl-preview-v1.mp4': {
+    src: '/media/video/nfl-av1-preview-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.04M.08"',
+    width: 960,
+    height: 540,
+    bitrate: 334702,
+    fps: 25,
+  },
+  '/media/video/bokkenrijders-preview-v1.mp4': {
+    src: '/media/video/bokkenrijders-av1-preview-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.04M.08"',
+    width: 960,
+    height: 540,
+    bitrate: 395113,
+    fps: 25,
+  },
+  '/media/video/showreel-preview-v1.mp4': {
+    src: '/media/video/showreel-av1-preview-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.04M.08"',
+    width: 960,
+    height: 540,
+    bitrate: 508640,
+    fps: 25,
+  },
+  '/media/video/siemensIndoor-preview-v1.mp4': {
+    src: '/media/video/siemensIndoor-av1-preview-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.04M.08"',
+    width: 960,
+    height: 600,
+    bitrate: 116313,
+    fps: 25,
+  },
+  '/media/video/ford-mobile-480-v1.mp4': {
+    src: '/media/video/ford-av1-mobile-480-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.04M.08"',
+    width: 854,
+    height: 480,
+    bitrate: 430614,
+    fps: 25,
+  },
+  '/media/video/showreel-mobile-480-v1.mp4': {
+    src: '/media/video/showreel-av1-mobile-480-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.04M.08"',
+    width: 854,
+    height: 480,
+    bitrate: 353312,
+    fps: 25,
+  },
+  '/media/video/siemensIndoor-mobile-480-v1.mp4': {
+    src: '/media/video/siemensIndoor-av1-mobile-480-v1.mp4',
+    contentType: 'video/mp4; codecs="av01.0.04M.08"',
+    width: 854,
+    height: 480,
+    bitrate: 62004,
+    fps: 25,
+  },
+};
+
+export function av1Variant(h264Path?: string): VideoAv1Variant | undefined {
+  return h264Path && Object.hasOwn(videoAv1, h264Path) ? videoAv1[h264Path] : undefined;
+}
+
+export function av1Attr(h264Path?: string): string | undefined {
+  const variant = av1Variant(h264Path);
+  return variant ? JSON.stringify(variant) : undefined;
+}
+
 export function videoPath(src: string, variant: 'full' | 'preview' | 'mobile' = 'full') {
   const key = (Object.keys(videos) as VideoKey[]).find((key) => videos[key] === src);
   if (!key) throw new Error('Videoquelle ist nicht registriert.');

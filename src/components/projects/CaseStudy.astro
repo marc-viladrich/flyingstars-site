@@ -19,7 +19,7 @@ import YouTubeEmbed from '../YouTubeEmbed.astro';
 import { inquiryPath } from '../../content/occasions.mjs';
 import { optimizedHeroImage, optimizedImage } from '../../lib/media';
 import { resolveCaseImages } from '../../lib/case-images.mjs';
-import { videoPath } from '../../lib/videos';
+import { av1Variant, videoPath } from '../../lib/videos';
 import { hasVideo } from './refs';
 
 interface Props {
@@ -85,6 +85,7 @@ const plainLinks = filmLinks.filter((link) => link !== film?.link);
 // Bedienelementen, ohne Autoplay und ohne Vorladen. Gilt für jede Fallstudie mit Video, auch wenn der Kopf dieselbe
 // Aufnahme stumm als Loop zeigt (Ford, PUMA; Marc, 16.12.2026: „wenn es ein Video gibt, immer anzeigen“).
 const clip = !film && hasVideo(Astro.props.project) ? videoPath(data.heroVideo!) : undefined;
+const clipAv1 = clip ? av1Variant(clip) : undefined;
 // Vorschaubild des Videos = das Kopfbild (dieselbe Datei, lädt nur einmal; Marc, 16.12.2026, Ford).
 const clipPoster = clip ? still : undefined;
 // Eckdaten: Datum immer ausgeschrieben und lokalisiert, nie ISO oder Ziffern (Audit 4, E3); factRef hält die Editor-Zuordnung
@@ -122,7 +123,7 @@ if (single && runIn) single.label = lead.slice(single.value.length + 1);
   {data.sequence && sequenceAll && <script type="application/json" data-seq-index={data.sequence.src} set:html={JSON.stringify(sequenceAll)}></script>}
 
   {film && <section class="c-film" aria-labelledby="film-h"><SectionHead variant="contents" headline={t('case.filmHeading')} id="film-h" /><YouTubeEmbed id={film.id!} title={`${data.name}: ${film.link.label}`} poster={still} /></section>}
-  {clip && <section class="c-film" aria-labelledby="film-h"><SectionHead variant="contents" headline={t('case.clipHeading')} id="film-h" /><div class="c-clip"><video src={clip} poster={clipPoster?.src} width={clipPoster?.width} height={clipPoster?.height} controls preload="none" playsinline aria-label={`${data.name}: ${t('case.clipHeading')}`}></video></div></section>}
+  {clip && <section class="c-film" aria-labelledby="film-h"><SectionHead variant="contents" headline={t('case.clipHeading')} id="film-h" /><div class="c-clip"><video src={clipAv1 ? undefined : clip} poster={clipPoster?.src} width={clipPoster?.width} height={clipPoster?.height} controls preload="none" playsinline aria-label={`${data.name}: ${t('case.clipHeading')}`}>{clipAv1 && <><source src={clipAv1.src} type={clipAv1.contentType} /><source src={clip} type="video/mp4" /></>}</video></div></section>}
 
   <section class="c-figures" data-figures={figures.length} data-run-in={runIn ? '' : undefined} aria-label={t('casestudy.inNumbers')} style={`--num-chars:${numChars}`}>
     <FactList variant="numbers" items={figures} />

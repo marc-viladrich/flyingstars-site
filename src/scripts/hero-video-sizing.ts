@@ -29,11 +29,17 @@ export function heroUpgrade(sources: HeroSources, current: Rendition, mobile: bo
   if (demand > current.width * UPGRADE_UPSCALE_LIMIT && largest.fallback.width >= current.width * UPGRADE_UPSCALE_LIMIT) return largest;
 }
 
-export type CaseHeroSource = Pick<Rendition, 'src' | 'width' | 'height'>;
+export type PreferredRendition = Pick<Rendition, 'src' | 'contentType' | 'width' | 'height' | 'bitrate' | 'fps'>;
+export type CaseHeroSource = Pick<Rendition, 'src' | 'width' | 'height'> & { preferred?: PreferredRendition };
+
+/** Sources are ordered from smallest to largest. Undefined leaves the cover visible. */
+export function selectCaseHeroEntry(sources: CaseHeroSource[], width: number, height: number, fit: string, dpr: number): CaseHeroSource | undefined {
+  if (width <= 0 || height <= 0) return undefined;
+  const minScale = 0.75 * Math.min(dpr, 2);
+  return sources.find(source => source.width >= minScale * fittedVideoWidth(width, height, source.width / source.height, fit));
+}
 
 /** Sources are ordered from smallest to largest. An empty URL leaves the cover visible. */
 export function selectCaseHeroSource(sources: CaseHeroSource[], width: number, height: number, fit: string, dpr: number): string {
-  if (width <= 0 || height <= 0) return '';
-  const minScale = 0.75 * Math.min(dpr, 2);
-  return sources.find(source => source.width >= minScale * fittedVideoWidth(width, height, source.width / source.height, fit))?.src ?? '';
+  return selectCaseHeroEntry(sources, width, height, fit, dpr)?.src ?? '';
 }

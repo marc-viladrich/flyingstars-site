@@ -54,6 +54,71 @@ https://flyingstars-site.pages.dev/*
   Content-Length: 1412013
   Cache-Control: public, max-age=31536000, immutable, no-transform
 
+/media/video/showreel-av1-preview-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 762960
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/bokkenrijders-av1-preview-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 414869
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/nfl-av1-preview-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 286170
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/ford-av1-preview-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 828028
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/puma-av1-preview-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 442333
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/siemensIndoor-av1-preview-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 144810
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/showreel-av1-mobile-480-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 529968
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/ford-av1-mobile-480-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 555492
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/siemensIndoor-av1-mobile-480-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 77195
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/bokkenrijders-av1-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 610520
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/nfl-av1-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 401619
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/ford-av1-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 1275574
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+/media/video/puma-av1-v1.mp4
+  Content-Type: video/mp4
+  Content-Length: 882591
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
 /fonts/inter-latin-400-700-v1.woff2
   Content-Type: font/woff2
   Content-Length: 36220
