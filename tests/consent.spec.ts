@@ -16,6 +16,7 @@ const requests = new WeakMap<Page, string[]>();
 // Turnstile is a required, consent-independent part of the contact form (loaded only on submit). It is served by a
 // mock and logged separately, so `requests` keeps meaning "tracking/external requests" and its assertions stay strict.
 const turnstileLoads = new WeakMap<Page, string[]>();
+const fathomLoads = new WeakMap<Page, string[]>();
 // gtag commands (`arguments`) become arrays; plain dataLayer pushes (GTM path) stay objects.
 const commands = (page: Page) => page.evaluate(() => ((window as any).dataLayer ?? []).map((value: any) =>
   Object.prototype.toString.call(value) === '[object Arguments]' ? Array.from(value) : value));
@@ -56,12 +57,18 @@ test.beforeEach(async ({ page }) => {
   const turnstile: string[] = [];
   requests.set(page, intercepted);
   turnstileLoads.set(page, turnstile);
+  fathomLoads.set(page, []);
   await page.context().route('**/*', (route) => {
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue();
     if (isTurnstile(url)) {
       turnstile.push(url.href);
       return fulfillTurnstile(route);
+    }
+    // Fathom (cookielos, ohne Einwilligung, Marc 16.12.2026) zählt nicht zu den einwilligungspflichtigen Anfragen.
+    if (url.hostname === 'cdn.usefathom.com') {
+      fathomLoads.get(page)!.push(url.href);
+      return route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* fathom stub */' });
     }
     intercepted.push(url.href);
     // Every external request is intercepted, including all secondary Google requests.
@@ -91,6 +98,7 @@ test.describe('configured public IDs', () => {
     if (viaGtm) expect(await commands(page)).toEqual([]);
     else expect((await commands(page))[0]).toEqual(['consent', 'default', denied]);
     expect(requests.get(page)).toEqual([]);
+    expect(fathomLoads.get(page)).toEqual(['https://cdn.usefathom.com/script.js']);
     await emitLead(page);
     await consent(page).getByRole('button', { name: 'Ablehnen', exact: true }).click();
     await expect(consent(page)).toBeHidden();
@@ -115,7 +123,7 @@ test.describe('configured public IDs', () => {
       // Consent and page context first, then gtm.js; no direct gtag configuration at all (no double counting).
       expect(await commands(page)).toEqual([
         ['consent', 'default', denied],
-        ['consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' }],
+        ['consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' }],
         { fs_site: 'astro-2026', fs_lang: 'de', fs_page_location: location },
         { 'gtm.start': expect.any(Number), event: 'gtm.js' },
       ]);
@@ -130,7 +138,7 @@ test.describe('configured public IDs', () => {
     let queue = await commands(page);
     expect(queue.filter((value: any) => value[0] === 'config').map((value: any) => value[1])).toEqual([ga, ads]);
     expect(await events(page)).toEqual([]); // no replay
-    expect(queue.find((value: any) => value[0] === 'consent' && value[1] === 'update')?.[2]).toEqual({ analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' });
+    expect(queue.find((value: any) => value[0] === 'consent' && value[1] === 'update')?.[2]).toEqual({ analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
     expect(queue.filter((value: any) => value[0] === 'config').every((value: any) => value[2].allow_enhanced_conversions === false)).toBe(true);
     await emitLead(page, 'email@example.test');
     await emitLead(page); await emitLead(page);

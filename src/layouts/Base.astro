@@ -96,6 +96,8 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
     {/* Reveal-Startzustand vor dem ersten Bild: nur mit Bewegung (keine reduzierte Bewegung, keine gespeicherte Pause) */}
     <script is:inline>(function(){var s=null;try{s=sessionStorage.getItem('flyingstars:motion')}catch(e){}var still=s?s==='paused':matchMedia('(prefers-reduced-motion: reduce)').matches;if(still)document.documentElement.classList.add('motion-paused');if(!still&&'IntersectionObserver' in window)document.documentElement.classList.add('reveal')})();</script>
     {current === '/' && process.env.AFE_MODE !== 'editor' && <script is:inline set:html={mobileHeroStart}></script>}
+    {/* Fathom wie auf der alten Seite (Site ZYLTRKAR), cookielos und ohne Einwilligung, als Vergleichswert für die ersten Monate (Marc, 16.12.2026). Nur in öffentlichen Builds mit Tracking-ID, nie in Previews oder im Editor. */}
+    {Consent && <script is:inline src="https://cdn.usefathom.com/script.js" data-site="ZYLTRKAR" defer></script>}
   </head>
   <body>
     <a class="skip" href="#main">{t('base.skipToContent')}</a>

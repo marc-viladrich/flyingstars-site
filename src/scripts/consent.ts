@@ -142,7 +142,7 @@ async function initConsent(element: HTMLElement) {
     if (!loaded && (ga || ads)) {
       loaded = true;
       window.gtag('js', new Date());
-      const page = { page_location: location.origin + location.pathname, page_referrer: '', page_title: '', allow_google_signals: false, allow_ad_personalization_signals: false, allow_enhanced_conversions: false };
+      const page = { page_location: location.origin + location.pathname, page_referrer: '', page_title: '', allow_google_signals: false, allow_ad_personalization_signals: Boolean(ads), allow_enhanced_conversions: false };
       if (ga) window.gtag('config', config.ga, page);
       if (ads) window.gtag('config', config.ads, { ...page, send_page_view: false });
       const script = document.createElement('script');
