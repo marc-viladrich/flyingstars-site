@@ -390,786 +390,786 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: 7df26c91a3c784ec12bf7fb977fd30941a8760369dfd925d7e37aedc938db715
+translationSourceHash: 8c3b26d180992bbbdbbb1cf38d6cb5f63699b577c62ef9fd8ed739146b5b4532
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 7df26c91a3c784ec12bf7fb977fd30941a8760369dfd925d7e37aedc938db715
+  sourceFingerprint: 8c3b26d180992bbbdbbb1cf38d6cb5f63699b577c62ef9fd8ed739146b5b4532
   fields:
     - address: /description
-      sourceFingerprint: 502821deed41beb096d7944ab05b285812096b7fd79a5875437c8154f9f8067f
+      sourceFingerprint: 4be20b82d70cdcbd00b57ee4c1be53721ef7aeded94eaf8e0950fe5dc3e101a4
       targetFingerprint: dcef13b1a148deccaa601563de7814fb723070c4199b00d9d79abbad0b8e66fb
       status: reviewed
     - address: /navLabel
-      sourceFingerprint: da4867c64855e21f4a76f1604add2d14f2d4cb9dfcf62ace989b9bb8839870db
+      sourceFingerprint: 593c3bf2d41131e3a4da240a61af5b8a4fdd0a11494db6c4b988d2b98c677f02
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_0a54e0d092548e4f7d56/headline
-      sourceFingerprint: efb9ec3575a88247ad2e9ecbe59c8f2940055867fb5995aa2f09eb21dcfc8862
+      sourceFingerprint: c72b7d29e89cecc8dd33ea1052d2fa0a2e7c9ba05be76f79c130f3ae9841ad97
       targetFingerprint: 8afe2621ec2ad89107bd3b7fc3507e8bdf686f36241bbc1426c42c7c275a2a58
       status: reviewed
     - address: /sections/@k_0a54e0d092548e4f7d56/kicker
-      sourceFingerprint: 7b504d39a59afc03b87b9b6c87ab6ba0b5424aa6735b8ffb772f0b16bb7eecd3
+      sourceFingerprint: 022796e9f17a319d14f0c34740b6940d7c882d9432bb2e0cc8721aac6c0de3de
       targetFingerprint: db3c9a2c7ee29a6f83ef586d54b873d786cb65e941994628aead36b1b62578ea
       status: reviewed
     - address: /sections/@k_0a54e0d092548e4f7d56/text
-      sourceFingerprint: 13ab5290551e9e6410d0b6d5ac7144b117dfa5e69b9e3b756b58beda47b0f6a7
+      sourceFingerprint: a7e59f61c3af56f7b3b14623a329187ee73123e191463e82aa11a23b64f9e1d7
       targetFingerprint: f61f907639df2801d65e04292a2285681e954ac7819a704ce495702edcf9e2b4
       status: reviewed
     - address: /sections/@k_1f4f4d01bf5354a2a7ba/cta
-      sourceFingerprint: 3f6266d2a386cd3c4b6d736469b921720b313909b9551c07be0061c4b7cb87f4
+      sourceFingerprint: 93eba2acadf5e6d01652c131396138e8e0da696f97f0d2b06002a44b862e94d8
       targetFingerprint: a5a5f33d867b991c918d45df06e3e02fd052e2dbda25845ff33d06b856d5de02
       status: reviewed
     - address: /sections/@k_1f4f4d01bf5354a2a7ba/headline
-      sourceFingerprint: da5f958d3c6bbf4f9e92545e8e23f4e20b8b2b3be8deaeffcc674c0b21d7bfd9
+      sourceFingerprint: 1dc5b90a3237ba66299c32d16f50f45ae5063e963b2ec22b591317b7cc917333
       targetFingerprint: 40fef31b92c0cf5a08832509e99aba0a3460a3fc7ad39db68b44080e87f645ba
       status: reviewed
     - address: /sections/@k_1f4f4d01bf5354a2a7ba/kicker
-      sourceFingerprint: 3339282b02bc4c1c65b82b7f87bd257749ce154b85647cc1727726107eb301d1
+      sourceFingerprint: 0f6cd9bce01b383117ae4537be1d33d2cb51981f97683e06bb6061f4fc6de0b2
       targetFingerprint: 213c99d17f7b5c4d8db32c159ee7138eac56beedd7d5af69aae98a59b6cd9101
       status: reviewed
     - address: /sections/@k_1f4f4d01bf5354a2a7ba/more/label
-      sourceFingerprint: 26b72461ac759973fa2aea912a2a46844cdb7cda2aefcf3b79db4431630d6de0
+      sourceFingerprint: 2a4e1643658d6b010d09db835fac1397706ee910300270b1973c4567db5190fd
       targetFingerprint: 1ea3004ed64dd90eaae69158515136388d65f3f8c028e3279faaa6e1ff5cecde
       status: reviewed
     - address: /sections/@k_1f4f4d01bf5354a2a7ba/note
-      sourceFingerprint: 9e7cf6d0da5ff39c190f1452ac896b3ffae7b6a94d83356769a2d5e36d01ed8a
+      sourceFingerprint: 1a12a9642ba0e9d415ad9676c5fa89f78f52437f0e73b8f2cbec417540410535
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_1f4f4d01bf5354a2a7ba/packages
-      sourceFingerprint: 133805c6e374d3220a317418af58c740f77342854c92cf05a472967f18f6f1d2
+      sourceFingerprint: 2a8e008b98672a2e7af29725bc51f384a6bb704d282c40c8bf2d14253ad42f1f
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_1f4f4d01bf5354a2a7ba/text
-      sourceFingerprint: 95d20b321f90bc7333f409cc97d074e2f4ee93194b5f99aa91ee3e619ee6ccf1
+      sourceFingerprint: 637acfe1e02fe04893cb52c635d137bd18fa6a0591584aaa39a42043765ff370
       targetFingerprint: 26b3e62a8febb52b7077a96f5b007fb782b006b2a6738258dc5db7861591a7a7
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_78b56031fa52bc4e444c/kicker
-      sourceFingerprint: c7a4a8b872105f70e727f0e7b5e00a19158fb3a481fbd65d66e61a28a4af67fe
+      sourceFingerprint: 90486ca11c3d903d9e6e4b697e695d3f027b4eaf752d247b1a8078708c1f4fd3
       targetFingerprint: c8727b1ec600e7c93df94283dc5efd59347cde66d2e1f49b534d2a29988dbc4f
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_78b56031fa52bc4e444c/text
-      sourceFingerprint: ff181b4cb07c815e961271b125bef3e2efdeab65267668ed3ff5aa48f691b414
+      sourceFingerprint: d057642a23e69c73bd51f226625014a757278985c5f62bf01e55bee0509f067a
       targetFingerprint: 2f06963319f7a98e4772aae117f6ae1fdb7bcdfd232bb794071562e36f2267fc
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_78b56031fa52bc4e444c/title
-      sourceFingerprint: 5d3875876eb9dcd8e6c49bf27bad847a1ad00a686c222b880f882adde0174aea
+      sourceFingerprint: bfcfb228c5ab1d06093abe255603f50bf4fed2e762017aea9fe5e05315dab8ac
       targetFingerprint: 9066a73ced45cbd56a8bec57de15ffcce701be804ff016e62578ab30b25fc394
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_87ccd298edb04bc4e9f7/kicker
-      sourceFingerprint: 5718b6047b542fac62e23651760bca7786818926731dad53888ae6e7838b3e11
+      sourceFingerprint: 41dd7ba31d8130baef490ad36396c5d540d079acae3073cc227e08cb515ba041
       targetFingerprint: 4d978a5e82ee85f83dffba8c11b999c30ccfb5a8a3a0ed6fee63aabc0e957932
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_87ccd298edb04bc4e9f7/text
-      sourceFingerprint: faf45416c1d4ee1997f61bd46c3387402402beac03cd91097b708fd28c59ebbf
+      sourceFingerprint: 992d3d633a7762a4730b0a06f7bda626864555b87ffc5884174f6def4390f83a
       targetFingerprint: 0985b58725344b34d512eeeba51185ff6044648e47978a41b9d7fd1a397e30d3
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_87ccd298edb04bc4e9f7/title
-      sourceFingerprint: 6e3886040d64fa7be64b9ab641ceacc0bba0f1b04aced1daa0e69c91b765b107
+      sourceFingerprint: 814c0082f569ac78faf85611bde5e9135d9c8943126caacdde3e0bfe09ed6c07
       targetFingerprint: c4cab2190987ab30acdb791cdf25f456af092358f9b3f5b8ce5d6ef372db4a7f
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_c4bbae2e1586193f7306/kicker
-      sourceFingerprint: 73cec883a342f91e0ed5b12259059783aabd61a85b3e7c31edc9931496f2bfc7
+      sourceFingerprint: 82459c4ed019a047478f228ea68aaddad6eaab5ad87416516cb202efaa96ee80
       targetFingerprint: a55484fe0679e1f857bb7325cb178a96d2fb19e1dec62bd5536b64765bf4b1b9
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_c4bbae2e1586193f7306/text
-      sourceFingerprint: c30dd9ab2e4c14bb23882380d8728f7ed06fb62d7ac9ea4f6d7696ce20933a90
+      sourceFingerprint: b30aa0d3b6ea3e15883b1f3ad8ba235d126d272f4b854f0396a9e53b2e97b348
       targetFingerprint: 02106895c58c5f78a8723adae71d205dd0146c5c564a488c1c5e71d258a336d2
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_c4bbae2e1586193f7306/title
-      sourceFingerprint: 13b26a5bb85d38e4f09b2a4ec5cef963cfee42fcf183f35b3bea8821b0b3d278
+      sourceFingerprint: 8eb49b13dd5371612a8c3ccbc784bf5dcd50eb41729b3781d3e56dbd6f658219
       targetFingerprint: 46502a016d25a3fd3c4adcad35fa0b21dc72380dba8c082203c3fb55789b5697
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_d03a5549db87ffe48729/kicker
-      sourceFingerprint: c16e8049a6bb8934b5d1383ec06efc74776411382778cb6cd4d7996d6cf22ddf
+      sourceFingerprint: 8437df61965ed358b52f752073db881cc6dc4d552451d5abc01d45c2c1862906
       targetFingerprint: b80498fe6498cecfc8ff08b92f3410a72ba8abd9436b14fd7c533ba82d1e52d7
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_d03a5549db87ffe48729/text
-      sourceFingerprint: afb67704a698e36cc5e9a06897958af2dcf6061509f79d1f6c3e2910d4d2a879
+      sourceFingerprint: cc84ab5e7aa0be3c4de36f77a42f4a203d0d56edd078bb197abc7312b97519a2
       targetFingerprint: 7364dd980b4d0ad22c29604078528c7cef182deec362ba6ac5ec4c40419864fa
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_d03a5549db87ffe48729/title
-      sourceFingerprint: 8c4924c74bd59eeeb18606c1d2b7f40ba71d93765d5beba329e915de03594c57
+      sourceFingerprint: 4aea0872cd8b90d9b7cff32fda7a8334bedd090135e6e50f8df89c6e40b31e5b
       targetFingerprint: 936ff7bdb0ccf3729dffd0db4ab0dc0208b245a672ba0602116545094a73299e
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_da7261ca4e5d1bd54a6d/kicker
-      sourceFingerprint: 040eed72a4e136e1cd808205256b68cebb5ebba8c03f9b02463d7692db6509a4
+      sourceFingerprint: 269a8daff873e7aff600d9c5c1ba2396d20b69eb150b310ee1215076b91bc9af
       targetFingerprint: 19020353221ac5a9d053bd37420fdaf1afd685e78d40baee539eaac6a0fbd242
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_da7261ca4e5d1bd54a6d/text
-      sourceFingerprint: c796a6f185a08bf63441154428be0b1b31c6afb76d56a5bfcb3296c81f8d18e5
+      sourceFingerprint: 42e88a2604d97981b585e5016c4ec6d0729062766bc3a7f2bf3a3c36c6f09aae
       targetFingerprint: e0cd780756d078c9b1e52a8b17d8d361e12fe8abf97048abf165c4209818323a
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_da7261ca4e5d1bd54a6d/title
-      sourceFingerprint: c59b6caf8b225bde0579ba86838a7fe04cd2e02efe9bfa096537271fe3feccb3
+      sourceFingerprint: 4787e09a76ed6f9729c1306afe13cc56783dfca357a511f893d6f438074dcdb7
       targetFingerprint: 765b8f1d15506427615deed75afb997dafb8e7834cb7bff5a9838b4a8bd36530
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_de73f7479d245b809aec/kicker
-      sourceFingerprint: cf9bb63985b47c28e8a1c733c650708c56473df9d6ced59e8dd44d2fe27e7210
+      sourceFingerprint: 4e953becc5d1f49fff03fd6d2de4bb9f4d0cce83385e1785b82ff93f9b23c828
       targetFingerprint: a3f665cd2df6faeca5415067adc819434e2ee806048d2b0b7f90bfc1e1fa42e7
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_de73f7479d245b809aec/text
-      sourceFingerprint: 2e95fa1b91ed2096d34f48fe64f479f30f55ef3cdbf1246b44b47f285db66618
+      sourceFingerprint: 7429ad1da20e2226e5c17ad6c45bcc0a928869f64ceb1f2556b7964d4d251d1f
       targetFingerprint: 90b91ac0a91b314f194dd8cd9a17af43ee5a039636b5151c0aacded8f47eed7a
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cards/@k_de73f7479d245b809aec/title
-      sourceFingerprint: 74787e335d0983877edb8f080c99b46f2fc53d7c3f2f05761ac7ce79fefdd76c
+      sourceFingerprint: 820c8fba5ea11a9d7e9d82da4e59aafda4a92c0a15967e2b82ea89d75f366f9e
       targetFingerprint: df0b1a109174f5bd4a8f61c6aff6e9ab01f329d727aaca02088bff9da0cda315
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/cta/label
-      sourceFingerprint: 2d6627e48194e00b224413c69a52904bf9a0437c80ba5f269e25b624aea9a9ac
+      sourceFingerprint: dd3225fb8659b2bf27fa9c3f1571f6cfeeb95126fee8dc47c4dfc9d1ca791105
       targetFingerprint: d6660cdea68b76873fd14ff24893bd2faa7ca2134d771dc618614e30789d62ce
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/headline
-      sourceFingerprint: 8f79bba62547bc0355da5942639a124cbc822345eb95078e4b17265f78c9be2e
+      sourceFingerprint: cefbf4ee93936d266278f4b244ea7a5d2d23e66ee7f9b582bcd4ad2a376b05b0
       targetFingerprint: 82b07c303eb0381929d2b3fd28b09e1a27fa97d4cb3d9317b8d1888a340b929a
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/kicker
-      sourceFingerprint: df032431dba092a92b069f304348fb425def5ac73708e57f9e0cd67495207200
+      sourceFingerprint: e63b1320384e59911911aecbcc489850c77ed922be931dbbbd966c588ba66931
       targetFingerprint: b512999b1f5be20fc5b4ec36b30da48295515279e0f105e99812738d8c90bfae
       status: reviewed
     - address: /sections/@k_1f617bd698f4f907e713/text
-      sourceFingerprint: 56e192ea6fd818ded8281a87df8a35ee8046f25be0e1e7d290f677e1314bdb2e
+      sourceFingerprint: 1ee0df0d18d4b36bb4d62fc447ea45e75715b2b7a6fc8c4cdce72c15834f95dd
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/closing/button/label
-      sourceFingerprint: 517a418759c6a7f6ee01fa7ce816b69fecd15d962dd3da12ca67e6cd4a4e2378
+      sourceFingerprint: 177ca84fbf801c951fc83d1502724df55085772453f9a3eb009a9b8a810f320d
       targetFingerprint: 8e58d7e5ef4eccb631617c7cc607f126dbb4e77f49e1f0b28894c19550c2a943
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/closing/headline
-      sourceFingerprint: b07d3675ed467c9ac5e9f55d949b0696432a93aadf2094a259df597e88e0c954
+      sourceFingerprint: 4d4ae1e594c19b4a955a093a065ed4300a43112c4f6c6738305b49910a7b165b
       targetFingerprint: a913c5515d5edfe2dd4815cbcb410a366e430fa5b25a1d504819ca9699a277ea
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/closing/text
-      sourceFingerprint: ce6068daa1bac0300ee20c1a53ae576b9fe4eaba2ecba5c9decffa92934464c1
+      sourceFingerprint: 63bd0ed8222628cec182cf41fbc5e05b20b84733f2c7673da7389277629ffec3
       targetFingerprint: 8a8898bb61cc663bc5eb15a06a590a67a3d4030680f32dd052b3c9e52f9e3235
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/cta
-      sourceFingerprint: 9195a8899640eb7ade99032754519ab1c8cf1e1615d7d6bf8557fb316b967da3
+      sourceFingerprint: 1a1af9e8d902671bb4a37ef766d9c0ade9e91aa0cc3d60df4130a366677b4927
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/headline
-      sourceFingerprint: 478185bfbb01c184318ae8d85f8241a2b8e2604e66a3179d1ad1fabeb6170784
+      sourceFingerprint: e3163fc55fdd8cd781197e972afa021d0a06c581b77d86699eb7dfa0c52c38f9
       targetFingerprint: a5b0803ee6d524327a9fc95c01fb4a40616c62d16c8ee1f40ed92011915bc731
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/items/@k_cee3e178d47544d71e22/subtitle
-      sourceFingerprint: cc2a37a1324aeb9bf3ea9467cf0c3ca6d22fd8245a3d31534a46af477ca35703
+      sourceFingerprint: ede792356f2832a7bfdada26d9598bc08afa76b7a7f96ef1bea3e44682246190
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/items/@k_cee3e178d47544d71e22/text
-      sourceFingerprint: 82ca811fda366f0641457c22cda08ce5f38a4441c55f0c44fee4ba6c7c22b4b1
+      sourceFingerprint: 652d99b8d44f9578ba4d38e38c508e92e5c990344f46807d3345f12de906086e
       targetFingerprint: 412c6b76b5860ac4b80ecb060329ddc8534fc51d5dd1aacee644bdc833809b91
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/items/@k_cee3e178d47544d71e22/title
-      sourceFingerprint: 69b873e5be7cf5668417131b967c72c8d0353a0d72036ed9e9213199104865ac
+      sourceFingerprint: b9c60b26b5eff6e52f82655522c0c53ada1caf55ffd0ef58fe40c8c54fa9e936
       targetFingerprint: 230f4aba021ff0e81bdb0e81e865e79a22382ef536899eeef3e9ba39e1a27a30
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/items/@k_fbb4c3639f44f4ea8804/subtitle
-      sourceFingerprint: 23f2df4fb345c4e6ade19cc9db8ca0ed85aeabe7644cca5fd657a284ee812a26
+      sourceFingerprint: e9b82662e172e66d9beeb61dd94fb569477ebd3f634aa91e62951ef91b5f1926
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/items/@k_fbb4c3639f44f4ea8804/text
-      sourceFingerprint: c9ef841df8a3d35aa59d9d76aaf6a89191a51ccefb5611840fff0ec4ce9b7d86
+      sourceFingerprint: cac77acdf684837a8bf83b7ae59a2850daecc77a7614df5443e2a5f266e9e3c6
       targetFingerprint: 6d5caa6894955ac63a2641c8fe19e23de3bf9683493c485400873e48dbc49908
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/items/@k_fbb4c3639f44f4ea8804/title
-      sourceFingerprint: 6c397b5e9791a8154b39f80937e37d9540e31181bf40850dff7e45837c355bb8
+      sourceFingerprint: ee118444de6fb9e17ca21189d8b3c25d986fe1289e54bfb2ddedd9aa6344d2f4
       targetFingerprint: e8c30d2a233a5353f236d3c4ead8b380ac96833f646880aaa31232ffbf0b250e
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/kicker
-      sourceFingerprint: 131cf1517f2544e0e84814275a17b70483e3d20dff9735984525602ac7c0cf72
+      sourceFingerprint: c110b73c409a93f825f8338079cdecf5991c0a835c344cecdad012a89ea2d78e
       targetFingerprint: f7eb33b35263b3d6dfa5a92835928730ab3a861f7adf3ab82ef7d3ac93aa6739
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/lead/image
-      sourceFingerprint: 7b48cfd150132b544189d7001da2e75dc507c0b0b8c5579b18f6f5c96834bcc4
+      sourceFingerprint: add228a9c1a49a27516e17e4a3dbe16cbf062d0425df5fd0bd2613ced44a3238
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/lead/label
-      sourceFingerprint: 0fd2f970214d60b38752c12d4a8612d04abdeac3524e143d907cfcf5be613d6e
+      sourceFingerprint: 42bcbd825b74f948f2b9d7800318e1d225d8c0f3be5c8a92c828aebe60d57561
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/lead/text
-      sourceFingerprint: 93c20af9485c71e86c33b05a3c66f2039e3eddfd698ba1279ea371d53ac18872
+      sourceFingerprint: 07530f275a278322ecc46eb3432c0622587513a8d74682e2cf9a3039eaaf22de
       targetFingerprint: 837b1e21e5b783f36931358a3fe230db9aefd79b72750dc55c8a0574c78c923d
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/lead/title
-      sourceFingerprint: fdb20dea6c59ebc92318f9fb4b34d0994b811112e4498b757853aa832306ea65
+      sourceFingerprint: 8c63096ad5a832b9fbedb005e731f0ecdd1fea11065a15c950cc8e214c5265d2
       targetFingerprint: b82d95f4ee669b58c78c8511d34e81d71591791c0466ca0766b6afcec8793a2f
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/text
-      sourceFingerprint: a1060baebda67a2d2d499b38fa3362cb690fa09c1c5e2ffe33df234ee03f31db
+      sourceFingerprint: ff313d1b5a55acce2a40128f2021740e138377fd06af12459491368372cc5ad4
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/headline
-      sourceFingerprint: 9668e0d6ea7dc56e9b093c317c1611b5f1c920813a49653a3d4cfd1e7678be85
+      sourceFingerprint: d36b91ee8cfe9b4b140b3196079aabd7634737e934106ed3165d49f11eb2324e
       targetFingerprint: 0b3b01572483ea588d2ca2e19593f59e2e6cbe12ed94afa25cef4c70740642d8
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/kicker
-      sourceFingerprint: 76e344e4fcf4209e5cbf80af0890edc24ec1e962d59445fdc058cce464e0c05a
+      sourceFingerprint: 6f126912e12701035c2b4ba377dd4d8e011b88c1652a63feaa389e976c8f5058
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/label
-      sourceFingerprint: 01bbd41893f6807b179351f73e0d4b52dc0597f3092fb3c41b2a76d3357a734b
+      sourceFingerprint: a36d512af91b33248a76a1eb0d4dbd6f7fc5c0b2ed7fc3bed3996a97617f1e6b
       targetFingerprint: 5d6a5bd7d83730018a53771ff7d93caac6f6a89f4aba6e7822478c3a037fd384
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_01951987a0b92a53cfed/image
-      sourceFingerprint: 3a5ac1a386a34e99ada2644bfd3db8702c63bbadd19557fe4097221389beff4f
+      sourceFingerprint: cad87766b500da1553d149db3a161d3f5cf2fdabab444231e0526ec13b9967aa
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_01951987a0b92a53cfed/name
-      sourceFingerprint: 07f94e354a480d9e64198a56de4509436532223c31e63e078680950b2b94ff6a
+      sourceFingerprint: c70544eafeb2c0532e68d7126ca214d0346a23f7f1628bf78231c745480abf43
       targetFingerprint: 16a0f1fec5bbab90b3ce7ea9e1f6d02c7c81517c1457a47edadf013ec04e519b
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_026697622e1aeb8e03b3/image/alt
-      sourceFingerprint: 1b005d13cc02d80772f3a141e0c05ec1631555ae5464fd2f78ccdd5c01fa0368
+      sourceFingerprint: 7c0db7c0263b5c42cbcf634771e2bc688708a070c7706bc0131406368544f387
       targetFingerprint: c4cab2190987ab30acdb791cdf25f456af092358f9b3f5b8ce5d6ef372db4a7f
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_026697622e1aeb8e03b3/name
-      sourceFingerprint: 9634b148b8c0cd2fcd08b975840b485401a8e98eee3897608407a15921ee738d
+      sourceFingerprint: 3d249ed35c48e4c1077a5bb72d341c0c79975e0838f7471f775f2f8672112e1a
       targetFingerprint: c4cab2190987ab30acdb791cdf25f456af092358f9b3f5b8ce5d6ef372db4a7f
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_0665349252f0a527ef12/image
-      sourceFingerprint: faca8e2aa2d02866952778f37eadfb5d208ea120c9b2aed01bf70ba4a17fb14e
+      sourceFingerprint: 976971d1ebc9c58411dbe1112469e9cd8a0114d18ebbe723580f6fdd26bfd2dd
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_0665349252f0a527ef12/name
-      sourceFingerprint: a73b9d5578eb70c200696ddef11326b5a0654077e3e448669bebc52c9b51db74
+      sourceFingerprint: 987592057b3bcabc6267b407aab3b34f16a81a304a124d8606705abb60c7dbd0
       targetFingerprint: 4cca751c63bccbf03c7f24371a75927dab5b1dfb05f894f67b3dc7de0652a7db
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_0ceba3c63aa32b3ab627/image
-      sourceFingerprint: f7d256c4cb49b3545ccc69502d720277df00cb83ba05b2d04814dd9e7de761f8
+      sourceFingerprint: 689b9362a31c88bdbb18f6e69485be04a8d5ab1d5d4f44dec797b3e01e4f16a6
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_0ceba3c63aa32b3ab627/name
-      sourceFingerprint: 2ee8e156890ebdcf0a11e9d54f665741991a74b83b6b0f18365a2336cb3d5c2a
+      sourceFingerprint: cdd6c09974b35af53f93b906bb97b25a7f9a604b29145d7fb14fffdd5ec6a8f7
       targetFingerprint: ad99ad6ea4acdff1b6795db64b7e6f0b1c127b9c96297187c1953ad4e089d2d6
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_3bbf957c64a2499e69ff/image
-      sourceFingerprint: cb099abfaf83cb70edd3f193e83a363bf5510ab8ea6e22655341bbfb0c06b48a
+      sourceFingerprint: 37b82a0b24b73cd39191927bec178718b07a523bdabe93517d5df80de50b72a9
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_3bbf957c64a2499e69ff/name
-      sourceFingerprint: 123afd8d96c8a3cda680da942e02d70dc4693cf8693db2dd2dda9fb827b7c87c
+      sourceFingerprint: dc511c44fe936667d81f24d41779ccacc1172c4c5bd254ab051cfc51daf49010
       targetFingerprint: 46502a016d25a3fd3c4adcad35fa0b21dc72380dba8c082203c3fb55789b5697
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_401386dfa999f2801f1a/image
-      sourceFingerprint: 8f4542e6f65428d896c6b748c8db426560ded3002b4ad4c731e5cec2df9f723d
+      sourceFingerprint: 7169aef28292154bc88774c8801a5dc5e2d3b2b9a6d5dcc77f68b0463ba06d03
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_401386dfa999f2801f1a/name
-      sourceFingerprint: a60eac5179dd9a9d684006ce6dae7c91b4a412c01980dd24d9162c678d4704b9
+      sourceFingerprint: 61a911d51d4bebbe365acd7e0762c35134247ed06b547d59af956b14c8309b87
       targetFingerprint: efe15f6f5cdfdc6247078d944e127930c920292e3a36d160122736b7af1f3522
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_4fb13f7e880dcef286c7/image
-      sourceFingerprint: 200498932d03e35f32bea193dc0197b30e5e2f0ebc3ef556b140e9da16897a00
+      sourceFingerprint: 3fb310c3cd993b9b246206b2776e0d385093484c9fefe927e3c00bc1850c9c07
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_4fb13f7e880dcef286c7/name
-      sourceFingerprint: 95414521b3335d55454a2ef91b919251585b1a249cc3e08f0824da6aabc20fe1
+      sourceFingerprint: 812d0e0e2b22acc871b8f26a2f02875e0ecd2dfc875911b2313fce99c26454e2
       targetFingerprint: 9066a73ced45cbd56a8bec57de15ffcce701be804ff016e62578ab30b25fc394
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_6575c0d35122892e9ce1/image/alt
-      sourceFingerprint: d9e29a579a06e853d94f66449ec01e72f5e8f2c4b63c64d83482df854242b372
+      sourceFingerprint: 2277be845c14e3d8d28244f4a14670c8cbf00b89cee378dad120c72806e1a311
       targetFingerprint: df0b1a109174f5bd4a8f61c6aff6e9ab01f329d727aaca02088bff9da0cda315
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_6575c0d35122892e9ce1/name
-      sourceFingerprint: 3b538af834fa9393b0c0feef1e87213550da6cb04cc53669d8d500b2349fd62c
+      sourceFingerprint: 99a702fcf2bccf93ed3cdcdc25f0708afbadcc428a915b06a88d061a845d359e
       targetFingerprint: df0b1a109174f5bd4a8f61c6aff6e9ab01f329d727aaca02088bff9da0cda315
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_7cb68e08b7052d41473c/image
-      sourceFingerprint: 11ee78db3063c16b5328a415dddedc119409e19845220d11d00e1ca24975fbfc
+      sourceFingerprint: de7e4ad791436b1fcc991fc9397679ec34b11faad4322e305de7406cea3152ae
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_7cb68e08b7052d41473c/name
-      sourceFingerprint: 798e05005228ec7bb1a6b697d4cf273c85451e09c0647263178d998f22ab4743
+      sourceFingerprint: f686b532f771c5adfd30f035066f5c45fbe9673552a24b06afa9e6e1548cbdba
       targetFingerprint: 936ff7bdb0ccf3729dffd0db4ab0dc0208b245a672ba0602116545094a73299e
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_7ee4a9ed1ae5975513e0/image
-      sourceFingerprint: 1b84b26eca94842f2c49ffc74caa352a7c27c71d45497db8d700eefd2a0374e2
+      sourceFingerprint: 8316d487a38e6e5ea24c59a5928eb132ce2b517056ade474d10e62941f5bed0f
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_7ee4a9ed1ae5975513e0/name
-      sourceFingerprint: d09ba998adc73e107adb581f0a4ac66ef82b620b012ec4e150c67231f9d24348
+      sourceFingerprint: 0b3c910a0ca41bc633790c390e47b1e7c9081b7261cfb8edb6328bbb06bae74e
       targetFingerprint: 5512591d6019b30f17e893b78815faf874b93ac96bbb66dc2a4b71a99dfb4119
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_9d3e0dc226969af06770/image
-      sourceFingerprint: 9bd1087c969b6aeb453e8593c53f35ca6be7b35d7f50fdd597e3dde8a94f25ef
+      sourceFingerprint: 7769a45e77ddc771f58bfd3ac9498057cee9a0dc22c379506fa95ed794eca4f9
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_9d3e0dc226969af06770/name
-      sourceFingerprint: f982c1563b16e5fa75e7a9059abe7d49ba4d8f1b07d5752b1d2903292890b951
+      sourceFingerprint: eb7d54bc6980ce71ce5513c5431b52cf29aaf2b2ae5a828f4b7a9c3ea0c8b935
       targetFingerprint: cf76df4f3be939d409cdc3735c8dcebaf53f173ba8abe5c6a48e3719aafc4fa2
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_be44e8c8ec446c70c8cc/image
-      sourceFingerprint: db0c59bbb24882c513c705e45a5da3e569d3cdf4e64849302afedf728fdb3a9f
+      sourceFingerprint: f0f433dd791f34960850f20f550c3e4900c3fefb12417d73df7e71b969cd1c5c
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_be44e8c8ec446c70c8cc/name
-      sourceFingerprint: 820cd1eb74015d1b4a8b5b7631a233f6191bad7182631b462eb7a515c9b0dc96
+      sourceFingerprint: acd63de68c7ea9b5a414f4fa1eda03e4d92ab9b56db27f1a5cb51c4015ea3df7
       targetFingerprint: dbd6ded82fc7f0bcd58093d7f1ed4b2b56699b6074f743f6ee0b189e5b5b9688
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_ce391cd91b69d54344cb/image
-      sourceFingerprint: d3249cf40d1a1226809b0140aebb32e19d4125bbe6f454c19b0b0582dde5144b
+      sourceFingerprint: 93e1a66dbf79e5112423870740b9674956d0f49ddaee0fbc63d47eb4e4fa6592
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_ce391cd91b69d54344cb/name
-      sourceFingerprint: 8cd1808b2a66045846bb805327d83f69298c1b92167178597e619b2ca2e50dbb
+      sourceFingerprint: 89c5a184a95d54e9fb93991e452f6e92f1d82a77dd868bd138a6fe3951df729a
       targetFingerprint: d58d0adf7503c75667cf76bcb064fd77f0ea2349ac93fb2d9d2bfa46f5efc139
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_fec36d49653d51da53bc/image
-      sourceFingerprint: 702feef965c4b2518ae091b019d73e61891ba0ee9a8efc516a1428eb06f6f241
+      sourceFingerprint: cf4910649576de3db36e093a72347517447b8bbc8e52a0e77db2fce370ab1397
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/logos/@k_fec36d49653d51da53bc/name
-      sourceFingerprint: 9fbcc7aa2d8a5fd3d7f7186a36c14a84411f23fb26319721298ef0ad7848a606
+      sourceFingerprint: fac85b9df8d4583796ba8df3f94aa8a3f19d5d69ce294540279accc4a9782c4d
       targetFingerprint: d7f946cc8e6c981b5784e20dd6620ee18d35d0cf7334eb95bc240c4c5b0bf256
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/press
-      sourceFingerprint: 98ba95a6410cdc27e4cfc0f7e78d1b2aaba76d36d3588d1ad21ed637714e738a
+      sourceFingerprint: 3fe8a68c634b6cfdcf5f88a8010fc887b201f282662a91cdd75423354dd8856b
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressHeadline
-      sourceFingerprint: 13f03ffd25ab4d1e983f002abab263ba8a415143de041c4ca2eca38b59aa6d9e
+      sourceFingerprint: a03da5ea25d3ec7e720e69a8e259af1e44b42f0046e1e45eb6e632497c6a9753
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_3a7e9c1b5d2f4a6c8e13/name
-      sourceFingerprint: f4eccd4fbf7acf01db9d805579f9108d8a7b5068bf6c406de2bfd9c520f05474
+      sourceFingerprint: 39d9e0907440d2711d9fcc570f4fd06a2d96e629f6d13ed30131592edc508ca5
       targetFingerprint: f661b3370f0aba650701d8fd2ca0d9abfb0fa9e8acdbed451de52198575f426d
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_3a7e9c1b5d2f4a6c8e13/note
-      sourceFingerprint: ff4ea938b7b4e243cd97bbf097c0da89d24e37a18dbc56762854e52922144395
+      sourceFingerprint: f438a7ad6ab900cd05b00c053848aaa3f56feed71dd752658a3dc53933ee68bc
       targetFingerprint: 320a7430e9faea7941e60573c69a850006349f48c55b147daa32ccaf98e759f9
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_4791d0a73285012bba9c/name
-      sourceFingerprint: 51849e0d9200c182303aa870fb9dd82a8eb020561a4386a1e4ad46740ceff3e2
+      sourceFingerprint: 7c33bf7d9822e0a599e18fb8b7042a382f324277a7d43c4d4f430fb1634e1aa9
       targetFingerprint: cfb7f0f3cdec33993ec1c2c7febcd56cdca6ecbc8819095aff8b78e22d5764bb
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_4791d0a73285012bba9c/note
-      sourceFingerprint: 6ea887fa1b9da44570e2e0e882e33c29199dc147c12051ef36d6760de51500e5
+      sourceFingerprint: 5e2d87f558ad107d681f4415340834e1dd610f5985f6250eb01a91087700e474
       targetFingerprint: 104fc8905cf538f84c7e63c81c2e3125c2e79f40f4bd3aa552eda6da0ff6551a
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_5e1f0a7c3b9d24e8a611/name
-      sourceFingerprint: b5c0defd23ea2eb7bed874ad0a646455557a0550408af80828351a8c64e756a0
+      sourceFingerprint: 2554d1ec9d4dd1918f3fe2d1eb1382f48a80babf02403ddf831321ad6bc3164d
       targetFingerprint: 4dcb92ad9e5a1c8918e88238f397f4dc936c7bc4dac178c55af41497f5c494aa
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_5e1f0a7c3b9d24e8a611/note
-      sourceFingerprint: 858acfc5cc0ee85c0faa09b119af2044ace4b2cdd31b26c929a24be5e0201f3b
+      sourceFingerprint: f9ba8106a998215e2ed9705b3ee8bf65b390abefb64f99b9e48eeae8d33913e0
       targetFingerprint: d1e3d802ac2684ed30810209ded4270c826339a72c21a7ae540e0bdf7d8b6d66
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_8c2d4f6a1e3b5d7f9a02/name
-      sourceFingerprint: ead715c6aed580541741f0e2a103950b082557757f954c0eca2054ec8ea7a559
+      sourceFingerprint: 2ca24cfea59a4a724763ca421e56ed9ae26065c6242829ab7504a765433b2d0e
       targetFingerprint: 219ee04c6f29864b6f78e47a5f3080bc6b04147104cae1cdae5addc959bf22c8
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_8c2d4f6a1e3b5d7f9a02/note
-      sourceFingerprint: 280cfd26d074da3f2b37f36407d30900a43b975979feb811c370560592531212
+      sourceFingerprint: e6152242b946089fe2c031f4bd22142fdc0d3cab0f779b124df370d83f7edee6
       targetFingerprint: f15bc76bde350f34747d99450d22fa56d3812e7a4dd5b5badd2938e45f54b308
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_af6d26f3bd912a26bb0f/name
-      sourceFingerprint: 56af82bada123ba7c26c44d8d6c8faf495cfd227b5b5116dd7e83cc7768796cc
+      sourceFingerprint: dba759a692ad54aa51ff6dd15e67f1f27601e7b3db1c641c162d38108c2ebacd
       targetFingerprint: 97096d2b6bc647acec67a273ad4ccd8357dd9ea682aa381a582cbf5597ab22fe
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_af6d26f3bd912a26bb0f/note
-      sourceFingerprint: 4015f03f79c857c2003633a512f4b0a6836da653c3c944b69bbd8be2abd0cb18
+      sourceFingerprint: 7df9ff30e594feb02adcf05fb24c4dfa92417624a69e3c5768c7d9d1d06d43ec
       targetFingerprint: 8755ba37345da76f5f42915df2f85f34f1790c90b44704e1b0c216847ebf5f52
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_b210d92e4cbf25bd0560/name
-      sourceFingerprint: ad92ba736ac844d1a7b8c8c497c96dfc601f70c39493f2d62668fc0b4e4bae38
+      sourceFingerprint: f5e767f5d183732af9612b96bf17507d747137fbadca90f779d916156ff7f3a6
       targetFingerprint: 6b80d773504dcae6f7fad3aed85f8c5ffa9818360c20ce22e2edab2b7da9ef68
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_b210d92e4cbf25bd0560/note
-      sourceFingerprint: 67ecab12d75b672510ab0a066e0438812f41def820f33e4312b2e864f3b0e33b
+      sourceFingerprint: f33159d05799e98b374f8ed0b533c02be385bc12cbbd355897f27fa1aefa7988
       targetFingerprint: 0d0c650e78b9badbc0b41700665f99eb18e0f6f7261453c7b76cfa1134b46ad1
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_e6e05aa8a4af009df49f/name
-      sourceFingerprint: cfe5bb01374622d239c7296833337611ae883c38c450478a40a0fffac983012c
+      sourceFingerprint: dad3bb0aff2b477c5da9287d67927cd70b8c6f52a99413714d7b8775571636b5
       targetFingerprint: 2fe0762af6ce0bde9cdf5e11ff70d5fe9555df6bcaa29c9b91a7428ac5fe34bb
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressItems/@k_e6e05aa8a4af009df49f/note
-      sourceFingerprint: 48e0b39934b9599d982b5f95112b6b64f93723d2ba78920fa4b3cce6f65107a3
+      sourceFingerprint: 116579b36f61cf9fd5b3edc11eddd0e10175f301427a33f0e35013b5048b18be
       targetFingerprint: 0607a4943e86eede80e1f1917a4084dc835173678aca96f3a0335c5abb9cee6c
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/pressLabel
-      sourceFingerprint: 0646ce044fe16c7207f5428cf3c8db1b0a6f7306c1d17e4fe98821522bd17f6e
+      sourceFingerprint: fbe0bf0942391f9b1e794afc93a02c2b26f8eb3a5b762646b6409d22b4c6aec7
       targetFingerprint: b5c203e0abb2d9a4a1422211e9d6e40a23958ab6b0d1ad801b74c241e76f0a78
       status: reviewed
     - address: /sections/@k_4f396c969776c1714c2c/qualityHeadline
-      sourceFingerprint: ec8abb7fb1c44d549c1e09945a99b0aa7194423c833cfc29e748afcae97f899d
+      sourceFingerprint: de193e40f3fdb9f920c8731116deef0cfd06f4aa3122b8d4a932872e5885eb90
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/cta/label
-      sourceFingerprint: 72a78bd99dd5cb70b274b844077b8afcfb220c35632b1ce3a8c51aa52ecc7229
+      sourceFingerprint: 13731842e91a0e6133fcff4c18c3fad7d304b7a57ab5f7dd3bed6740fa1ce052
       targetFingerprint: 11fdab302bfa6a3cd1b3e032a288a0070124083614c423dec605c86c113c94e7
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/headline
-      sourceFingerprint: b116cc238466c2974fd133800ead23e5dcef3e51465e6845d6bb0b6146d8cfa8
+      sourceFingerprint: a9016a5c1a8dfb0ff5f9027f68d18caea5ba9cc187bff8f0e2e4ace5a10992ca
       targetFingerprint: 8cd0adc2a0dcdd39cfa38e21fd24ae65cbe38f0e98b6c02d89ab3cc17c54963e
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/kicker
-      sourceFingerprint: aacb621aa2112ea5790a9ea36c9757d84b222431f11edc40ca16957bc1546b1f
+      sourceFingerprint: 4b3a0402f77a5b14b780a0cff645ca61e79bd1755f99cbf7875bd17557e3e87e
       targetFingerprint: c567602b361e16664d7f6f2902a540b9165203cbe1fd630144a44ddece6d3109
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_6fde2934223b459a104b/duration
-      sourceFingerprint: d7bd2ee9a1888dd5309ab305d2f2dcccd74f76146bcd0022332402b94e755d8d
+      sourceFingerprint: d68a79d1145dda1314d8a946e94c4ae9dabf9cae5914d7f8f4ece9e5c9fb7ac7
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_6fde2934223b459a104b/subtitle
-      sourceFingerprint: 624f4a6b5c0a46b1be4542de959f51409ea9cc2a0fa60476c57a0ecd5fbe9fed
+      sourceFingerprint: 4d70615cffe9dc530d6b2e1a545825c944679a03d6b7c2e1185c82150298a179
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_6fde2934223b459a104b/text
-      sourceFingerprint: 90e66fc668209820c7ab3e34e467ac0b7bfb2675477300c06e655153c1ef50e3
+      sourceFingerprint: 2b10a6fd9ee7a86058d122d3fab967313e5d1cf52c52ce976b5818441c43e5c5
       targetFingerprint: 722fc9a961f41452781c6717d2492277b5a16593bf501e74d8cdfbbdab413d01
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_6fde2934223b459a104b/title
-      sourceFingerprint: 6735b64b7a6b9be0a44991835af7ae33c6f13077ff3d2eb4e976dca850e04fe9
+      sourceFingerprint: 3fabaac926a1df6e566aa7ed3cf7d27fb38c9c06709bd2b13f39bacd65a82474
       targetFingerprint: 6cb8507f4157dc02f911abf2a10407bcc654a5d3e92ed6afe524eb3442a29444
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_763f57501b2e5cc8475e/duration
-      sourceFingerprint: dad926d388f5d385bcdac836ffb4f1730c9419989311b6531bee967e89f5e672
+      sourceFingerprint: 26c424180b0aed2bb5d47d1ecf3f46a17aa264a7d96e25a895df9601e949ca97
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_763f57501b2e5cc8475e/subtitle
-      sourceFingerprint: eb7767aa7f745f51853e202ac7539785423fa460f3f4485c5823d2bbd0418e7f
+      sourceFingerprint: cca7bebd9c179d0a845426880aef4c4e42d58febf38b303108c7a83b2bdc5cd0
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_763f57501b2e5cc8475e/text
-      sourceFingerprint: 9ccdcd77da8ec6a0b2e7d56d4f07f3d217de2c785de080f5fad8b64faabff1f6
+      sourceFingerprint: 994cde73ef02cd53d01c32da1a62f647b81e8b5ad7d50927e848a44ab5b3bf33
       targetFingerprint: 436115a06e96460c293cac46c9579faee5b42523372dab35a965def3c205d1d4
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_763f57501b2e5cc8475e/title
-      sourceFingerprint: 147e0538ffff60f8a1ad61abfc844cd674b852a7861c1c1607c3544acf5050f4
+      sourceFingerprint: bd871d3075632d8b18f47a112af4c38d5931d96aed1a0b42a02b3578de06c6ac
       targetFingerprint: a81b15b6a92c33486b12505409374d6f4fe6b49861bf8938b2975a762759ab27
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_9730a94aee3b6c9a4cd7/duration
-      sourceFingerprint: 11a04d53f46d346015e138fdd823c2af07fdeb880f7fce51ad7366d85b0ae027
+      sourceFingerprint: 74ef42b62368d51657b9c5028d99a51cd2946163cf51363245fcd8c7959b6333
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_9730a94aee3b6c9a4cd7/subtitle
-      sourceFingerprint: c3735798d76f4ca0e710f5520fb356e182327ef5425c5c030ab090a93b13ec69
+      sourceFingerprint: 82c6aec7e6514ac053c6941bc1b2c8bd0064a217acf7ada4154b5c1894e73e78
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_9730a94aee3b6c9a4cd7/text
-      sourceFingerprint: d1267ad584ae253959d2a70664d9162724ac0cc64f4f13260a7518f6fb068da9
+      sourceFingerprint: 4e44575bf154edde3b7cc14b7bb13c62970eb2ab2b0a5725a4dc8e175326f162
       targetFingerprint: fccb761c5f9a305c4d580927dc7290c0d209ad8f8529b89ee361cb69bdb101d9
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_9730a94aee3b6c9a4cd7/title
-      sourceFingerprint: b7973697384907c270193fc8892b15277ef043e8d5d58de843fc7206d11815ac
+      sourceFingerprint: 7f91e1d11f3fa68ceea8bc037a57cdd03c89bf78de31448055331aefb1fe099f
       targetFingerprint: 13396823ea1c401db5b0ac1f818de63416a7874d21b060c366d3799db5d0679b
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_a6468dcb0adc9a4e3750/duration
-      sourceFingerprint: af34ef56415c8ac1b423d1c4aa54aa4aa9822ef0e41e21023466286ac6417196
+      sourceFingerprint: b52a0995d3583e3b900937f927533b005ebc9fd429a05b9838e1a6566fb45dc8
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_a6468dcb0adc9a4e3750/subtitle
-      sourceFingerprint: 4e13620268cacd8581a88134823e6719ba5c013eac57265866fd2e9630430f50
+      sourceFingerprint: 26424290ddb4cc16c69bee55b4af3e677f12e0955c0584b359456a8747086594
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_a6468dcb0adc9a4e3750/text
-      sourceFingerprint: 9881e5d68a488ca56a8b56e11b176c1616ad26e5d732992c3b65418e5f75aa68
+      sourceFingerprint: 8d2834a5efd1fc907fa744b5dbb2dffe9b3de174453da2b5551a3f0976ffe795
       targetFingerprint: 6b86e0ecb5a618cc64de76cf4420ce44751571ce6c213b14eb5ec9c8a4770fff
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_a6468dcb0adc9a4e3750/title
-      sourceFingerprint: 5da8fe4cf407f0075b98536ade7026a507f2e9459ef566b4c3746556b45b2a49
+      sourceFingerprint: bbcc03d7126df50318371e824e38ebb52426ddca39eaa7b8f97d34b3720f05e4
       targetFingerprint: afe913fbfb513b139692d99b0ba86b292c9488ca6b9a5ebf230b4cdbdbbd94dc
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_af05b8945c8be9debc06/duration
-      sourceFingerprint: 55122dc45f45ef1cf84d22ffff87330bca7a8d9132ca22ea199e4df7491c690e
+      sourceFingerprint: 4b1b2609a37c7be71bc40bda247b55d8528feb4d49b9df4c9af62765c7f54759
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_af05b8945c8be9debc06/subtitle
-      sourceFingerprint: 972f31a391f1ff27b5e56118a2a7d4b593d0c61703ef688d3d18248d9ce100dd
+      sourceFingerprint: 4639200591e57791a2e31c70afc1ebbd24a1fec84fb9fc2974091743cd3e6114
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_af05b8945c8be9debc06/text
-      sourceFingerprint: c0544cbcaa242d590b2540366a20b39566f4a5e05d9a22d1c17e97752c361947
+      sourceFingerprint: 1c9e31f52a706a12db0ec41e67165b03be61a66539684a5c9baf7b3da8a7548d
       targetFingerprint: 87bfeb2d23ce32f4d510655b86f63fc9b75deb6e3f3aca3597afccef33c73c2d
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_af05b8945c8be9debc06/title
-      sourceFingerprint: 56343baeefcc90e72dcbaf362b238e00ca2f867aa16f9166fb88dd2a0738392b
+      sourceFingerprint: 327857328db05abf26d8a7f610b29682dc89b4db3316dff98c1edf03b953bffb
       targetFingerprint: 15f0122248a93ef5cbf13d8327b28c0536a1d3b1a68a160ef68a8f5a650ce786
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_b70646235e480f243d27/duration
-      sourceFingerprint: 434d7314b456f5e6eaaee7a19d9e5a37267a0d667ad04acef80adff275893964
+      sourceFingerprint: 2850e71c116a50f481fee3232d60c50fe23ab5167b29e23797333a98ef3659df
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_b70646235e480f243d27/subtitle
-      sourceFingerprint: 4aa7a7ae0da2907d92a149f796969cd58dabcee5c921b9cd9e65f05b86138a76
+      sourceFingerprint: 83484cfd280b4674f7aa6278ce8c38c27194612c887abf76068b305a02cd6e04
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_b70646235e480f243d27/text
-      sourceFingerprint: 83f446f7b8ee99071254fab8999b00130ce0759ab9da9acbf75a04a4a69ace39
+      sourceFingerprint: 5a4850280b1bf114cf49a1570d08152d5f1e198f4c9f03c8c58004dcbc19d758
       targetFingerprint: 58f1f338ec58b25ad9eda87d86e89088c292321f5c44a1af4bf96209c8b1c102
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_b70646235e480f243d27/title
-      sourceFingerprint: cbe8ded3807cbf410eb8f405fabcd8e5c3b92fdaa1b8338a5b6a32bc75515fce
+      sourceFingerprint: 503477be9fb18c2a114791a23d7441f498489883e39f7d41debf413fca5c45c6
       targetFingerprint: 8cfe417ebc69f4d8561efcdb8a8696163714347f721105d6bbb5b0a6707316b2
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_d8f5a13e0b38775b6e79/duration
-      sourceFingerprint: c65f770b4b2f1e31f941a287b0b5780dcd19981a4561ba4985bda6d20a25a177
+      sourceFingerprint: 3e7be9b4f10e72c7514b27a40c2d6d11d63ec997afb44a2250324aa0491b0733
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_d8f5a13e0b38775b6e79/subtitle
-      sourceFingerprint: 1eba0392a571413fff73b189a1db96f502ca41cde1d0a754b85ea41021ea9d85
+      sourceFingerprint: d49c8d1c169c49a4a4e453d56cf33f84c5357f043626a9ae1e9df56c0d15608c
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_d8f5a13e0b38775b6e79/text
-      sourceFingerprint: bfd01e79039a256f0308a1486dab25c7e22f920daf01578fd0da938402aad721
+      sourceFingerprint: 792b6eb48bbf39ce2858f52d542d0d8be3eace282e298a954e68d8b2feb14da3
       targetFingerprint: 7ab99ac401189ae7b2c614e65a2fdaf64ab7bf90d45606c39a5e4d1e3a1dba42
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/steps/@k_d8f5a13e0b38775b6e79/title
-      sourceFingerprint: bf10c3b34c65c80dcbb4b813eada712a4cacc226e23fa5072956d78dd0187e3b
+      sourceFingerprint: fee2ca7e945e73306e2b0a8a1d3d672f18501afdb2f770fc92700a1141a0e8cb
       targetFingerprint: 949c983a7600c8689c95f9156a1c4b823b5ce357764df83b7fcf7ef5de9760e0
       status: reviewed
     - address: /sections/@k_5fce2f823d9e547c9f3a/text
-      sourceFingerprint: 5be014facd66954ff19b0311fb91df4c74fbf9672bf939a76b3ee405ce8e5165
+      sourceFingerprint: a7a6bb3f96f3b1eeadeb3faba2b7495ac6f20e24f316db03fa0339b4c56982c1
       targetFingerprint: 5d49270ded9e29b56f25cf64f69ebe98c46fd3ef06b9e6f3cd934cda3e071a1d
       status: reviewed
     - address: /sections/@k_7abf894f6f4dfb7d5b8c/body
-      sourceFingerprint: 2c2c05a9aba0aad9a354bbd6d23a7710a066a093a19fc3f66e270552a62ca930
+      sourceFingerprint: afd7c30b6244ef6df1df0d4f6523bc5f686dd32fcbff8877305cfcf448deedbe
       targetFingerprint: 198b27f495f47cdf3ebe8bfaf6ad172d59027ca0d0507207f311977e0b3fe291
       status: reviewed
     - address: /sections/@k_7abf894f6f4dfb7d5b8c/cta/label
-      sourceFingerprint: de83e9290df3bb7dc1c2fc5401e007ccad0f7e3e58756316186537da6fe773eb
+      sourceFingerprint: 19f4354de4bcc15fc7091b4e2db08d7f5821294e7fcea15d9b34d38dbd501c0f
       targetFingerprint: 11fdab302bfa6a3cd1b3e032a288a0070124083614c423dec605c86c113c94e7
       status: reviewed
     - address: /sections/@k_7abf894f6f4dfb7d5b8c/headline
-      sourceFingerprint: 8675eff56bdb1658f52dceedf0a9fb6d707c676edd9fe51f31eb6adefd964ed4
+      sourceFingerprint: 2eca27d453721fca892d1efd1fb7b7654b99b6caadc2107d872b32c94501bf70
       targetFingerprint: e6db434e648e7dda53c1768db2a7ac6cf72044d70bad8e46b2d32133a0c7fb83
       status: reviewed
     - address: /sections/@k_7abf894f6f4dfb7d5b8c/image
-      sourceFingerprint: 2cfc7050abc318c8ae47d4f8edb75af2e64aa3b00e057491ed8867200c514607
+      sourceFingerprint: 468d608842f5909723e613256180f59f743f3119b20002a8ea3fbe7df763dff6
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_7abf894f6f4dfb7d5b8c/kicker
-      sourceFingerprint: 1df3dbf769288582cde752056ad9794553cf03c8575c8505d29e1ddf6351ff61
+      sourceFingerprint: c82ef5d5823194380196d26cdaa922eb5dcb7441f5d5189af7276439da6f54cf
       targetFingerprint: 294efe37c24390186581a4d16fe34407c2d4639ff350987c5350464db0675ef7
       status: reviewed
     - address: /sections/@k_92cbd2df611f3954dfc2/closing
-      sourceFingerprint: 6fc32cb40f274e2ff81d16905dd770833a838a0cbd77a57aabb78ea4f651006d
+      sourceFingerprint: 4af2ad9a52db57219bbafe54fee0969698e2441dbde861f344ca991070168251
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_92cbd2df611f3954dfc2/cta/label
-      sourceFingerprint: 2dc6fa9cddda6b7481d36820ad98c1673978665ff2f41d10b1b64c87b3c4d54c
+      sourceFingerprint: 7f6a9de2b982b2c7c5f3b2a90f0c0c8b4f0f63ca545e498b4ddc0d2dd92b36ee
       targetFingerprint: 4f45211ad5a9a48c14e1e59cefe3ec179cf5032c39d1ccbfe74b3a0ed363c619
       status: reviewed
     - address: /sections/@k_92cbd2df611f3954dfc2/groups
-      sourceFingerprint: 0595b363b9aa3cf4a49cca42ac1ebb6b51ea29edc808612589c61fdfcbc77d46
+      sourceFingerprint: e8bf436a2062520e66ab31e67adbde47e7fe1af6f121bb0b8ea378dcfb41c52f
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_92cbd2df611f3954dfc2/headline
-      sourceFingerprint: 71690d210ba55a5f338cc1e5038dcd497087056c98e532af5eb79881c4829556
+      sourceFingerprint: 99fba75c30917ec6e67dcac2a54f478cfc34da8be446abbc589e0d3bfeacd5da
       targetFingerprint: bcdef4d6ae5abe652b1f4e1330bc7acb1a3cc0a76ce77ea267522d56756d9c5c
       status: reviewed
     - address: /sections/@k_92cbd2df611f3954dfc2/kicker
-      sourceFingerprint: e19baa87bb3be4eac5940572f41cc5ba32c92fc8f318c8a542097e405d143e0b
+      sourceFingerprint: ec4f6eaca960917ba6deb64a0b24796511e243e77bc07766260e6d2d846f5149
       targetFingerprint: 71797a538155e7ab9482306dd31e0b1d464574abcdf9f5531f0ef3eb98325d34
       status: reviewed
     - address: /sections/@k_92cbd2df611f3954dfc2/text
-      sourceFingerprint: 3f48ef96aeac17b31e09f953c0df10d7991f3babef4b531f1f5bf0e4674d566c
+      sourceFingerprint: 571f1e119e6a5068a23c6a3eef31dc3e4fbf3224ac1c79dddf33aa5f73b50abc
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/headline
-      sourceFingerprint: e0258c61f4a439304af9c591db75a19d9dc0b73cd75f735f83bf542dc7458625
+      sourceFingerprint: b85469b40fa1057b18e84b11e18d61ca1a95bfe76f861f30d101019627944e33
       targetFingerprint: 2b67f0ba048805da1457e53bc875a5e6a601813918f2e9ae467b67146857d8c3
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/kicker
-      sourceFingerprint: c5cdb5782fd0f41d98096f8f110e3121643f32caf2b28f77eb478120eedde961
+      sourceFingerprint: 27aef9ea4359f6204d8aebf45bda0f4b865537629a992c3843a303fa2e85b1bf
       targetFingerprint: abaaec95bbf68a3b3f4555c2be62c9fc91a372c97d2f585ee11091317fdfe443
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_9ebfd8a7c65e0d2211e6/duration
-      sourceFingerprint: 8f18c14f6c407afd9c291c2443309723333820bbd9394e28b05cdaf359edc26b
+      sourceFingerprint: 67bd4f9ed552bf9db88bed312c2e4d31003f3b6e49fa69d5f4b8bd9d3a6c6017
       targetFingerprint: b757c2d57983664a4f8ee6c2797b877cf21aef909587b307bb3922d26a4f07b2
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_9ebfd8a7c65e0d2211e6/text
-      sourceFingerprint: d2501cd442827f8ef4669e641d32692c8f40daf450b28b55f4f7b335be768261
+      sourceFingerprint: 505769fea6f315b3aec2ad7a3a7e047925b63224bdf7d49fd3093b92bd5496b4
       targetFingerprint: 76cd347f6b423fe14171a6a3a1ef210b9710cf6a8316299e64b3cf22e9eaac9d
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_9ebfd8a7c65e0d2211e6/title
-      sourceFingerprint: 20785578876ca176b4ae4772fa59e3284fc0d6a7071fe5cc0a69fd3039ca29f6
+      sourceFingerprint: 0796d207f359690b72141e911db1328829eec0a2939b925fd0df30bc5f23e62f
       targetFingerprint: 228177dff4a1ddf556d2dd7893b9946b55bc76f625577d812bdbf099b52203e6
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/duration
-      sourceFingerprint: 4ded8e8ae5d9ba02a504f5a9b08f6a68800e08a93337eb3f92f6ecea9766d4a2
+      sourceFingerprint: 69fc75c8ac494a5ffabffffb78556a6ca96bdc8f5698152ec1ef3b861c29ca11
       targetFingerprint: e4b3e33c4e7d96a7da1c03b8a63a09a6f402a47340418257374cd0335f6419f6
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/text
-      sourceFingerprint: 4575702bc8f27ab56e6521540cb34f8111da61eaf863b792842af56ad0699971
+      sourceFingerprint: 48ebd717d780a1a83428d8cf2813b5857eb4bfaf549c05933bcaf8cee0b5956d
       targetFingerprint: 6a2dd490c2be2a537f2919f28d814dd46f7fc4c311492d4c21b3306888be7b59
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_b22b05daa48eb35fd92c/title
-      sourceFingerprint: 440e1fd52873f162ccdda41d2087bfdf0ade13fe1044b1dbc84ce876a2a38817
+      sourceFingerprint: def9edadcdf1d7d0533e30268a314e7bb244b1d2905dc4427cb12f1793f2d744
       targetFingerprint: f196f9fa1a44e8ef3b48bc3c97f46f39d1a4eceb857bd133caaf6e966664aff8
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_e01bd8edb2e65fef3485/duration
-      sourceFingerprint: 5f6d59f37649e51dc5dffe59f6b38b870552bdaf993336a929d0610be19772ed
+      sourceFingerprint: 2990a3f25b254041d09e9047ee970ae76b3169f3276880a54f1ecaf0f2d9c5b7
       targetFingerprint: 14e3db7fa763e8046eb9d1fe3f4cad8800986308a4e48196b26782eb5c75c896
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_e01bd8edb2e65fef3485/text
-      sourceFingerprint: d131fd3c40783055f70b92bf1b5d5cb26a1b869a6c0fe1612e40227d9c905d06
+      sourceFingerprint: d342c6c44e12db0ec6bb039f63f47d05f6c98b004400c93a700fedf52944fc82
       targetFingerprint: 51d723b22b84d0ae248105b2f53e5ba218c7f5651ddf24055697b3d85d3760b7
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/steps/@k_e01bd8edb2e65fef3485/title
-      sourceFingerprint: 6b232f4ae38e51f3dc3be40036af66bfe7f0189447ce76490a8a5e75ad37dae8
+      sourceFingerprint: 2e5bb4486158c1430ff9772c00aca7166a7b6129d5245b8200b222664e30f82b
       targetFingerprint: a8dec62ec806c413270aaf7c0f349c39eddda2d15d44feddb67e69c2b9b4c6ad
       status: reviewed
     - address: /sections/@k_a7152263e0461f67ead9/text
-      sourceFingerprint: 6553611f5a17f6b3b21c6c51416f89699bcf661117ad0006c33483ca9e9a4465
+      sourceFingerprint: e0992435a730bca38244c39d7f3fd06b48bba4123b019ad5894ed07a5a911d3e
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_b75368d6c59a6a7e8123/cta/label
-      sourceFingerprint: 7e0aed6224acc1e86a04b1c69adb61ececf5f93b9b1a21a807163f4d01548d57
+      sourceFingerprint: c0f12250ee259604f19a2f87322a3de4859e0a3bfd0f9a21d1b3475e3db433c6
       targetFingerprint: 5041a196313b6e29107d9c7cccba3a3d0aeda70ee25e8a94f24730537497b532
       status: reviewed
     - address: /sections/@k_b75368d6c59a6a7e8123/headline
-      sourceFingerprint: 3cce59dc4d768096753a2a61ef1caa55d9bdb07638b84c12e296fc91a80a2ba3
+      sourceFingerprint: aa266991c732f331a7932afb36b16d9afdaa367fcdb631824bed3266463ad5e8
       targetFingerprint: f1f84f408756e6eaf349464f87ad3fae69919f8d20188026913f28dbd66bb8be
       status: reviewed
     - address: /sections/@k_b75368d6c59a6a7e8123/kicker
-      sourceFingerprint: 63d91a12e8b2f1605016f3f49f5885b4653dc357bb0d0aab37f69dcc5719a3ef
+      sourceFingerprint: fbbbc89b911339c2e79a1f1996af0e705d3398f6a229e01b59ba51062a612c2a
       targetFingerprint: d2a283f7ff751aead18d9e59d269ad8ad8d8bf981d215b9f8448eec6933906aa
       status: reviewed
     - address: /sections/@k_b75368d6c59a6a7e8123/memberTexts
-      sourceFingerprint: c8c1caba70360b20bdb8340535e9cbf86470470fc0186aecc0f95de23246fb4a
+      sourceFingerprint: 48a8404d5622bc5120c5d4903e8a2349b7ce8095fe68879c719fe27c83be89b1
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_b75368d6c59a6a7e8123/note
-      sourceFingerprint: 191fc39796fb6330aaca943fc3c061a51901368c7726e77aaf3a33957a0e7b9b
+      sourceFingerprint: efab3d4daa1d76891055775d1dab44bd147497862f429002dcbb540c569b7186
       targetFingerprint: 46be7f0fde3aa83b557c7a8cec78446f3ebf655dee00ba1fded281bd62cb3acb
       status: reviewed
     - address: /sections/@k_b75368d6c59a6a7e8123/photos
-      sourceFingerprint: cb9e081656bcce4a070a065d0e45b32098613afef8d04fb0652115ba3d144a00
+      sourceFingerprint: ed43b11fcad6257a8ad7c18eba8fece78450fb7375a7f7e4cfd7f1ea79cff972
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_b75368d6c59a6a7e8123/secondary/label
-      sourceFingerprint: e55266ca90a4afa7d3f7ee443999cec65de4064a46526b12f35460f0d949ae4a
+      sourceFingerprint: ef01fe5d36967b5009d90e3cb74c7552b571a944753bb881a9c5f848f87ed9e3
       targetFingerprint: 711f50913cc43b1bafde6d0e1ba57cca6724e11924ebaf31542499b314207832
       status: reviewed
     - address: /sections/@k_b75368d6c59a6a7e8123/text
-      sourceFingerprint: e0071682ae7746be31c42b4d85fd3dc71e442211cbd9cb78f1d79373580bff92
+      sourceFingerprint: ece2f4de048460b6bb024fbfe716743acf5b8799db104f9600997b29f628c550
       targetFingerprint: 22a1eeb3e6f2a256beefef2ce38d715e23ad32c3e6ab54def3f0df3dc1c5d194
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/additionalResponsibilities
-      sourceFingerprint: a0bcd8a9863ad8a61deeff189e8c764a7c16af05310e854f2c13b4249ac22b72
+      sourceFingerprint: d5c6c8a91cbc61c2886a480ecaa91ae389ccdf52d851e3e3d040e00ad1ed515a
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/cta
-      sourceFingerprint: 0e82a192a9bfbd438177b166522f7948e799509cf362d7802aa626d178b529ee
+      sourceFingerprint: 008aff92fe8fadd23dd7b495960aa88e0a77fa519edf7ca5d8b3ac235b6d3122
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/diagram
-      sourceFingerprint: a87e99b2e32f5d66781f35828d4c96dfbec9c9f2a971de5e7ecbd205ac2e9f2b
+      sourceFingerprint: 1b8401b2b2799e716e4da05258122a732d025825dd929d81683ccb36e718c861
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/download
-      sourceFingerprint: c9502b412c083df1e67127167fceca9b583b8f4678ad7444d4f8894c5376985f
+      sourceFingerprint: 1af55980a108c2d2a5af60e307a148d515c9c230b31fe64d0b31e1daaf0f6a85
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/headline
-      sourceFingerprint: 31f82210ef7219a9074854d5eca14115939f36d01a3ea34ab3dad49fb689aa54
+      sourceFingerprint: a1a73d942932cacb7d348c1765e8e276980beac53680959b2a5ebe91dea022b2
       targetFingerprint: 4acfbe74a6a7052af6d7fbe7a80c2ab246af879a4affc86ca9d294373723e40a
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/items
-      sourceFingerprint: deb99892a494112c1a2e3c8c2f26aa67878611a6f3670b2e37597b0f7f16e8cb
+      sourceFingerprint: 7294533de0467eef5a3325e343222424a45ea08bc0fad33b64e1e8eea22e9295
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/kicker
-      sourceFingerprint: 65866998d7d1f7fb85e01ad7446b1a5d3e6e093d82f090ec3739c4c80d8e9d1d
+      sourceFingerprint: 0ceec2f54690880b8199c35dd1a65c9bcc4a07ac7020c480ea2c7d6f0d213c80
       targetFingerprint: 9692e8eff9f67ca51125c9aee06c5dcb62df6c212aa2047fa5c03b1ca835869b
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/points
-      sourceFingerprint: f7c6389db4a7b0ac6346f9a694d83326d73398d884ca9d9403404577660648b3
+      sourceFingerprint: 2c359c8b8dcf629293101696d27a9f534f5933451c5709fcd6d9714ce186b839
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/quality/@k_0a1a774c6de0621af71d/text
-      sourceFingerprint: f8c21c15a9f5c0b8a61ba60db6a318a7f8a4a6a1bf7161113fe2995b5dbe15c7
+      sourceFingerprint: 99c74ff773799118ac58d2af8e749242c00c04f8c7c40a3790dbe989f5624c8c
       targetFingerprint: b0908edf515dcc3064cfedd249884fc8bad501e55bc21251ce5af5fed700a40a
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/quality/@k_0a1a774c6de0621af71d/title
-      sourceFingerprint: 8001882aca794eadf9cc557787c38df87490196de50e8d3a4137cb230f2d9e81
+      sourceFingerprint: 31a6a536ade6205a31b56ede1f4516d0a6bd875aa4c4e9a14ea2e5c013776349
       targetFingerprint: 5927bc79be87ad892172c4c5651213afe8cbcfa6540ab132e3eda8064ba882bd
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/quality/@k_5a63e48e8e1aaad88bfe/text
-      sourceFingerprint: 8c5c9562f76e4a565f6247fe509485e89e83b8258ca1a5e272ef7c988bbd5a2f
+      sourceFingerprint: 2e93d3f587f843ab10e4d74ba40db751945e536117a3da6bc497cb1f131c66c6
       targetFingerprint: 121d357a565c8f3eab8930b65d429527d557c4bd0ba96dee68471a438b3cb753
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/quality/@k_5a63e48e8e1aaad88bfe/title
-      sourceFingerprint: c78efc3d94980848dd1b4c0ea88c64ccde5b025c556cd7851ac4baf25c99d537
+      sourceFingerprint: 6d471e3ba40fc7e1218110df614d3956536b0ccdab26073b0cce594b691bff22
       targetFingerprint: 4cbc19e2dccb19668efcb565085969948b28fe38a43013efc4983674dbb92a1b
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/quality/@k_d056058898547d0bb1a9/text
-      sourceFingerprint: 6b74806b85caa7be65348a05ffe62306ed9419401d709d2a01560ca3d82b8a2c
+      sourceFingerprint: daf43757f51e975586a412e0104ad77c05e7945e949f621e1e999de1b7837dfb
       targetFingerprint: b82855692e7c3bf7027aefe3822a4d9924ee1c5240bbe0ed4d1bc5542a66ac16
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/quality/@k_d056058898547d0bb1a9/title
-      sourceFingerprint: 07c9b0134805e6c8ebd0fc5963bbaf1ae2bce927825210bff7b679e6d7d8cba1
+      sourceFingerprint: c5178f21f563a83c4082d8e25fd3984fa1b96e7d78ccb12e0c6b05f1ec1397aa
       targetFingerprint: 9aa0185e7422789d4794024f67364353e75d5246a6d799e2244db84fe0b62578
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/responsibilities
-      sourceFingerprint: 675b207687e081c66473a7773f046a16678db901787e35d1c2f20268ed25c500
+      sourceFingerprint: b0fb896fc1c4dc74efbc0243d92287933d820c3f9ccf7b3cd2fd0cb06f83cd82
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/safeguards
-      sourceFingerprint: 5901a0dd92ae29c840aa4c5332ef86d427e06f077118d7e90ad4cf8b87915e8c
+      sourceFingerprint: 2d2f777718d8d8eebc035e03f7f9f10e72ca099294096481fbdfd5a5a2d96556
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_c4fd3256a7a568abb827/text
-      sourceFingerprint: 9cc7e594183becd3bb30ba1596fc21cbe28ebd4aadca036439174a03e03ed0e9
+      sourceFingerprint: 8396a74b6c2b732f6d90f457b9fc69ec362785c206a5bdc43b434b7b562419e4
       targetFingerprint: 9483390a952bdcd90b8add03cfaec21e1b9036e3d3be379ae8f8256ec7f4e989
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/cta/label
-      sourceFingerprint: 507b49daebaf855c705fc6c6492c681822a2da29dc96d5f330a5155a68290e66
+      sourceFingerprint: ee378c81cb0c044d6a11487a732c33ed275741d26cb17b63d50ab04618206d23
       targetFingerprint: 11fdab302bfa6a3cd1b3e032a288a0070124083614c423dec605c86c113c94e7
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_2e6a8c0b4d1f3a5c7e32/label
-      sourceFingerprint: 1cffb8f5d13b18a6b7f6354e906a7a0448d37e5d36a4759b5c344a80a73bf536
+      sourceFingerprint: c459f44f9adead2fa5992cfb7c1098e389a713bae946275fbc6e7a9ac0baa257
       targetFingerprint: 50a43317844cb34565b87671d2787bd41194a08a784b47ec44fa7214e26b4cb0
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_2e6a8c0b4d1f3a5c7e32/value
-      sourceFingerprint: f61590972b3fbbcac7e68b91d331f3d0344ed35e2b4474bd6647af403fcc9872
+      sourceFingerprint: 913a019e03c7180e7b40ee5a7c25e99d428a65499fad8cea52141548bce5057e
       targetFingerprint: 85b26353b3c02619931411bdef0910c6138f78652319cccc4bc92c7889883652
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_4c1e8a2f7b9d3e5a6c10/label
-      sourceFingerprint: 967cbc24b4a514b0c7996e7bdca27a0d966d9c2356a25a5fbe6a60134bcbe797
+      sourceFingerprint: 308ee8d75ca3c00d240b6c1d00c4345fa75cfe8b3d4378acb4dd91da9413b2a8
       targetFingerprint: 7932f54b0e2a1082106ae9758437aabfd77036604b0d6207e41daff43b4f94d0
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_4c1e8a2f7b9d3e5a6c10/value
-      sourceFingerprint: b5b0881083cc0fa6acdea26f98234a0bf4149a92d1dce98480a0a6fb87aaf6ee
+      sourceFingerprint: c99820d2edc3e0f33f92017e05f391341156dc994facfa67b2f803e00e598d88
       targetFingerprint: da5dd1cb34858ba6c07e127b6cd48e8ded2c6e331b8beddd2a6f63a80e4944af
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_9b3d5f7a1c2e4b6d8f21/label
-      sourceFingerprint: cb1ce780b43121afae9e9c67a0a87c4e3719a0d70d98f9370b9c8e3fe3879d73
+      sourceFingerprint: df5011fe2bacb0adf9f57caf51c107ae5c60afb8e61104ca6897bcb4a989ba9b
       targetFingerprint: c5e55f72d7830569fe2cfac1d2ce5deb72f00ee2da1b983877b3266852366680
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_9b3d5f7a1c2e4b6d8f21/value
-      sourceFingerprint: a4c8d6762162c2aea924709f67a63d30e762df526a96d55ab76b8eb6079d4ff5
+      sourceFingerprint: e6a82ec0f0abeb05df3ffcc2c63b00b00b21b6cdf394fa4d821b5ad1ead3e419
       targetFingerprint: 4b5f19ead9edd0d261ce0abc451870c6a361a1db72c18803d37c5ead4f9fd2e0
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/headline
-      sourceFingerprint: b8d4ae909a7c5d4be17135f88f769941c7232d4afe8a2fe3618777d0d145a032
+      sourceFingerprint: 35c9e32e2b6176c6ad1c693219311b62af1b0ba34248ca6193d6c959eefdf231
       targetFingerprint: bd3f531954355496419f788ffe48b46404aee52b6c6a0254f9b99230d2d8c667
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/kicker
-      sourceFingerprint: 6dfeaebb794dd378b83340386059cdb17a8c373e6795ec8b13664c90b06da9a9
+      sourceFingerprint: 1655e8558b560fd1d7d4f07b5e08e574d23fe84f8789503fa88bc46c8cb62f41
       targetFingerprint: 6d15c0af79dee16537e2fa08a205a9ef340f28afe372948996ae825cd612f035
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/poster/alt
-      sourceFingerprint: 3e655434b9df88bb48420b992ab8a3021685bf5d9f030bfbf227b9bef14e961f
+      sourceFingerprint: 3fd7742a5b421e0b3599ecdcc6a9856b068910ef846abf706a9001f994676244
       targetFingerprint: 848904ff2143612c1a930a4297c5e9d9bf25d0037cb3deb8d8bf5eb8fe8ddd71
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/secondary/label
-      sourceFingerprint: ed10474c97842d2eb3cf3b3936d7e1010dbfae6f73f9738a1b74d00b4eda1c9a
+      sourceFingerprint: 3289f8c205fd4b7922c06966aab5923c6e0e4d9d1e45666d0f25015d03816e0f
       targetFingerprint: d565d5bf27bfc6003a71f0677e9449fbefea929baa8c3ade457cd15c9fdedc66
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/text
-      sourceFingerprint: 34a5edc86c86b7e55d014aec5df89eb2e28aa36b7afb0a3ac20d39c2a6ec99a7
+      sourceFingerprint: fae7ff19fbb80773806e430138321f23ed11356e7efd0c05993cafce53ea257d
       targetFingerprint: 48f098ad5ec0a7d043e8e3162560e9d561b0ec009331ee8118d71005492b7532
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/videoLabel
-      sourceFingerprint: b13a3c750846df53f8abd60fe4342c5c3f2d59386d1af001c711b90107201639
+      sourceFingerprint: 24926cca8d3f89f0167390081f6247ca0aba631c16c1108ddf1850b144bfd84a
       targetFingerprint: bfe51e56394deaf44a1e0f4b9f9b16c56c1afbdd36d13f0eb38b9b3ffd2bdcb1
       status: reviewed
     - address: /title
-      sourceFingerprint: 82eb7d6292193fb2ff9a64f5b69df89ea4326105ef7b80dd42d73739a7e895ab
+      sourceFingerprint: 60c0882ac81bd9f2db655cf1064d888d062f8ec5edcbbc58b37eaeb6a8e4bc84
       targetFingerprint: e887e29951734c565519159c7c9f158100450c24c82208d8b569d8d0a8c12fe9
       status: reviewed

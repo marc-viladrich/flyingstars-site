@@ -36,7 +36,7 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   <div class="tp-copy"><SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} next="text" /></div>
   <div class="tp-stage df-host">
     <DotField inset="10% max(-7%, -2.5rem) -10% -6%" insetM="14% -1rem -8% -1rem" focus="50% 62%" />
-    <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes="(min-width: 48em) 28rem, 60vw" width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
+    <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes="(min-width: 68.8125em) 26rem, 60vw" width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
   </div>
   <ul class="tp-people" aria-labelledby={headingId}>{crew.map((member) => <li class="tp-person" data-chopper-peek={member.personId === 'chopper' ? '' : undefined}>
     <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
@@ -56,7 +56,7 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     <DotField inset="14% max(-7%, -2.5rem) -10% -9%" insetM="18% -1rem -8% -1rem" focus="50% 62%" />
     <div class="tc-group"><ul class="tc-crew" aria-labelledby={headingId}>{crew.map((member,i) => <li class="member" style={`--i:${i}`} data-dot-host>
       <div {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="portrait" data-dot-img={member.media ? '' : undefined} data-step="6">{member.image && member.media ? <img src={member.media.src} width={member.media.width} height={member.media.height} alt={member.image.alt} loading="lazy" decoding="async" /> : <span class="ini" aria-hidden="true">{initials(member.name)}</span>}</div>
-      <span {...field({collection:"people",id:member.personId},["name"])} class="tc-name">{member.name}</span>
+      <span {...field({collection:"people",id:member.personId},["name"],{mode:"panel"})} class="tc-name">{member.name.trim().split(/\s+/)[0]}</span>
     </li>)}</ul></div>
   </div>
 </section> : <section class="team-sec" id={id} aria-labelledby={headingId}>
@@ -172,14 +172,20 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
      Lage je Bild in Prozent der Bühne (left/top/width/height), Höhe über --tp-h (Anteil der Breite). Handy: vier Bilder. */
   .team-photos { display: grid; gap: clamp(var(--space-8), 4.6vw, var(--space-19)) clamp(var(--space-10), 5vw, var(--space-20)); align-items: center; }
   .tp-copy :global(.section-head) { margin-bottom: 0; }
-  .tp-photos { --tp-h: 66; position: relative; max-width: 41rem; margin-inline: auto; aspect-ratio: 100 / var(--tp-h); }
-  .tp-photo { position: absolute; object-fit: cover; border-radius: var(--radius-16); }
-  .tp-photo:nth-child(1) { left: 65%; top: 0%; width: 32%; height: 30.303%; object-position: 50% 40%; }
-  .tp-photo:nth-child(2) { left: 32%; top: 9.091%; width: 36%; height: 34.848%; object-position: 60% 45%; }
-  .tp-photo:nth-child(3) { left: 1%; top: 21.212%; width: 34%; height: 33.333%; object-position: 40% 50%; }
-  .tp-photo:nth-child(4) { left: 61%; top: 25.758%; width: 39%; height: 37.879%; }
-  .tp-photo:nth-child(5) { left: 46%; top: 56.061%; width: 42%; height: 39.394%; }
-  .tp-photo:nth-child(6) { left: 6%; top: 48.485%; width: 51%; height: 51.515%; }
+  /* Runde 9 (Marc, 16.12.2026, aus dem Collagen-Editor): acht Bilder in einem Rahmen von 140 × 66 Einheiten über die volle
+     Bühnenspalte bis an den Content-Rand. Lage je Bild als --x/--y/--w/--h in Einheiten; der Rahmen (--fx/--fw/--fh)
+     bestimmt, welcher Ausschnitt der Komposition die Bühne füllt. */
+  .tp-photos { --fx: 0; --fw: 140; --fh: 66; position: relative; aspect-ratio: var(--fw) / var(--fh); }
+  .tp-photo { position: absolute; left: calc((var(--x) - var(--fx)) / var(--fw) * 100%); top: calc(var(--y) / var(--fh) * 100%);
+    width: calc(var(--w) / var(--fw) * 100%); height: calc(var(--h) / var(--fh) * 100%); object-fit: cover; border-radius: var(--radius-16); }
+  .tp-photo:nth-child(1) { --x: 0; --y: 29; --w: 27; --h: 19; }
+  .tp-photo:nth-child(2) { --x: 115; --y: 21; --w: 25; --h: 18; object-position: 40% 50%; }
+  .tp-photo:nth-child(3) { --x: 85; --y: 0; --w: 32; --h: 20; object-position: 0% 70%; }
+  .tp-photo:nth-child(4) { --x: 52; --y: 6; --w: 36; --h: 23; object-position: 60% 45%; }
+  .tp-photo:nth-child(5) { --x: 21; --y: 14; --w: 34; --h: 22; }
+  .tp-photo:nth-child(6) { --x: 81; --y: 17; --w: 39; --h: 25; }
+  .tp-photo:nth-child(7) { --x: 73.67; --y: 37.06; --w: 42; --h: 26; }
+  .tp-photo:nth-child(8) { --x: 26; --y: 32; --w: 51; --h: 34; }
   .tp-people { list-style: none; margin: 0; padding: 0; grid-column: 1 / -1; display: grid; gap: var(--space-7) 4vw; }
   .tp-person { display: grid; grid-template-columns: 2.625rem minmax(0, 1fr); gap: var(--space-3-5); align-items: start; }
   .tp-avatar { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-12); background: var(--outline-ground); color: var(--text); font: 500 var(--text-base)/1 var(--display); }
@@ -195,11 +201,12 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   }
   @media (--grid-expanded) { .tp-people { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (--team-stacked) {
-    .tp-photos { --tp-h: 75; max-width: 34rem; }
-    .tp-photo:nth-child(3), .tp-photo:nth-child(4) { display: none; }
-    .tp-photo:nth-child(1) { left: 0%; top: 14.667%; width: 48%; height: 40%; z-index: 1; }
-    .tp-photo:nth-child(2) { left: 45%; top: 0%; width: 55%; height: 44%; }
-    .tp-photo:nth-child(5) { left: 54%; top: 40%; width: 46%; height: 40%; }
-    .tp-photo:nth-child(6) { left: 3%; top: 48%; width: 59%; height: 52%; }
+    /* Handy: vier Bilder (Flo, Mast, Laptop, Funkgerät) in einem eigenen Rahmen von 100 × 75 */
+    .tp-photos { --fw: 100; --fh: 75; max-width: 34rem; margin-inline: auto; }
+    .tp-photo:nth-child(2), .tp-photo:nth-child(3), .tp-photo:nth-child(5), .tp-photo:nth-child(6) { display: none; }
+    .tp-photo:nth-child(1) { --x: 0; --y: 11; --w: 48; --h: 30; z-index: 1; object-position: 50% 40%; }
+    .tp-photo:nth-child(4) { --x: 45; --y: 0; --w: 55; --h: 33; }
+    .tp-photo:nth-child(7) { --x: 54; --y: 30; --w: 46; --h: 30; }
+    .tp-photo:nth-child(8) { --x: 3; --y: 36; --w: 59; --h: 39; }
   }
 </style>
