@@ -100,7 +100,7 @@
         "title": "The city tells its story",
         "text": "For the 75th anniversary of Eisenhüttenstadt, Germany’s youngest city, we at FlyingStars were given the opportunity to transform the sky above the city into a glowing stage on two evenings.\n\nUsing {{project.eisenhuettenstadt-75.drones}} drones, we told a visual story about the origins, industry, sports, and community spirit of Eisenhüttenstadt—a tribute to the people and their city that thrilled thousands of visitors on both evenings. The show was accompanied by music and a narrator’s voice that guided the audience through the individual chapters of Eisenhüttenstadt’s history and the respective motifs in an exciting way.",
         "image": {
-          "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
+          "src": "/assets/812e4b5652bd8ff8ab13bee310b0d5bdd14601133dfdd7b9042bba346c61dd5c.webp",
           "alt": "Light formation above the illuminated city festival",
           "caption": "Light formation above the illuminated city festival"
         },
@@ -110,7 +110,7 @@
         "title": "The request",
         "text": "For the 75th anniversary, the city of Eisenhüttenstadt commissioned us to create a drone show that would visualize the history and character of the city in the sky and serve as an atmospheric finale to two festive evenings. The goal was to tell the story of Eisenhüttenstadt’s identity—from its founding to its industrial development to its vibrant present—in impressive light images.",
         "image": {
-          "src": "/assets/c39ccef2ef8472ea0cd432911ccecc6120f15994521161705c3fa97fb7c6d843.webp",
+          "src": "/assets/879c5af4c5ba81f599604183df99cfd62dfb4bc9cbc57c50cf4221d83347d4c9.webp",
           "alt": "Visitors film a circular light motif",
           "caption": "Visitors film a circular light motif"
         },
@@ -120,7 +120,7 @@
         "title": "The preparation",
         "text": "We developed a show concept together with the city. When selecting the motifs, it was important to us to show the complexity of the city: its industrial roots (axe, coil, EKO logo), its cultural and sporting facets (dance weeks, sports motifs, slab), and the community that makes Eisenhüttenstadt what it is (fire department, Snowy, city coat of arms).\n\nIn excellent and constructive coordination with our contact person at the city, we coordinated flight planning, safety zones, and permits—careful preparation that ensured everything ran smoothly on both evenings.",
         "image": {
-          "src": "/assets/245e76858c4bbb69a37a6e9064897a5f241baa8e7fd250972f3a9afc5bf2ba8c.webp",
+          "src": "/assets/b04c49d0a05e70f4ba275cede83a093c009c702786e2389e527b451f0933ec76.webp",
           "alt": "A sports figure above the city",
           "caption": "A sports figure above the city"
         },
@@ -130,7 +130,7 @@
         "title": "The show",
         "text": "On the evenings of {{project.eisenhuettenstadt-75.date.long}} and {{project.eisenhuettenstadt-75.endDate.long}}, we joined thousands of visitors in watching the night sky above Eisenhüttenstadt transform into a living picture book.\n\nThe show took us through the history of the city—from its symbolic origins to its industrial rise to art, sports, and culture.\n\nThe audience’s reactions were overwhelming: applause, amazement, and many emotional moments until the final message stretched across the sky—on the first evening: “Bis Morgen” (See you tomorrow) and on the second evening: “Tschüss! :)” (Bye!).",
         "image": {
-          "src": "/assets/47f9511c34b11702f2c174dc79b2692af4b1ffe71f66c7339358b98434df78b7.webp",
+          "src": "/assets/835099006a38c68f678716c7194eaeb0777402c32e5ad9b304bea3266f5aa4c7.webp",
           "alt": "Visitors film the drone formation of a fire engine",
           "caption": "Visitors film the drone formation of a fire engine"
         },
@@ -144,25 +144,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
+        "src": "/assets/812e4b5652bd8ff8ab13bee310b0d5bdd14601133dfdd7b9042bba346c61dd5c.webp",
         "alt": "Light formation above the illuminated city festival",
         "caption": "Light formation above the illuminated city festival",
         "_key": "k_e5f3a32c1bc1a553703b"
       },
       {
-        "src": "/assets/245e76858c4bbb69a37a6e9064897a5f241baa8e7fd250972f3a9afc5bf2ba8c.webp",
+        "src": "/assets/b04c49d0a05e70f4ba275cede83a093c009c702786e2389e527b451f0933ec76.webp",
         "alt": "A sports figure above the city",
         "caption": "A sports figure above the city",
         "_key": "k_8776431ffb4db0300ab7"
       },
       {
-        "src": "/assets/c39ccef2ef8472ea0cd432911ccecc6120f15994521161705c3fa97fb7c6d843.webp",
+        "src": "/assets/879c5af4c5ba81f599604183df99cfd62dfb4bc9cbc57c50cf4221d83347d4c9.webp",
         "alt": "Visitors film a circular light motif",
         "caption": "Visitors film a circular light motif",
         "_key": "k_ef7e4986ec9c4b6e2508"
       },
       {
-        "src": "/assets/47f9511c34b11702f2c174dc79b2692af4b1ffe71f66c7339358b98434df78b7.webp",
+        "src": "/assets/835099006a38c68f678716c7194eaeb0777402c32e5ad9b304bea3266f5aa4c7.webp",
         "alt": "Visitors film the drone formation of a fire engine",
         "caption": "Visitors film the drone formation of a fire engine",
         "_key": "k_f1995173a6686ba64ae1"
@@ -255,10 +255,10 @@
   },
   "summary": "For the 75th anniversary, we told Eisenhüttenstadt's story over two evenings with drones, music and narration.",
   "cover": {
-    "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
+    "src": "/assets/16e1a87030ec02dad9852400aa824f58988e808c9e8c63309f93cb62593f61dd.webp",
     "alt": "Light formation above the illuminated city festival",
-    "width": 1440,
-    "height": 810
+    "width": 2400,
+    "height": 1402
   },
   "featured": false,
   "draft": false,
