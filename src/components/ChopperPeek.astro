@@ -1,0 +1,46 @@
+<canvas hidden aria-hidden="true" data-peek-stage></canvas>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-peek-stage]')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const paused = () => reduced.matches || document.documentElement.classList.contains('motion-paused');
+  let play: (() => Promise<unknown>) | undefined;
+  let ready = 0;
+  async function peek() {
+    if (performance.now() < ready || paused()) return;
+    ready = Infinity;
+    try {
+      const { createPeek } = await import('../scripts/effects/chopper-peek.js');
+      if (paused()) return;
+      canvas.hidden = false;
+      play ??= createPeek(canvas);
+      await play();
+    } catch (error) {
+      console.warn('Chopper could not start', error);
+    } finally {
+      canvas.hidden = true;
+      ready = performance.now() + 900;
+    }
+  }
+  for (const entry of document.querySelectorAll<HTMLElement>('[data-chopper-peek]')) {
+    if (entry.tabIndex < 0 && !entry.querySelector('a[href], button, [tabindex="0"]')) entry.tabIndex = 0;
+    entry.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') void peek(); });
+    entry.addEventListener('focusin', e => {
+      if (e.target instanceof Element && e.target.matches(':focus-visible')) void peek();
+    });
+    entry.addEventListener('click', () => void peek());
+  }
+</script>
+
+<style>
+  canvas {
+    position: fixed;
+    right: 0;
+    bottom: 3vh;
+    width: min(20rem, 60vw, 48vh);
+    aspect-ratio: 1;
+    height: auto;
+    pointer-events: none;
+    z-index: 10;
+  }
+</style>
