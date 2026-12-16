@@ -29,17 +29,30 @@ const n = members.length;
 const cols = n <= 5 ? n : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4;
 // Seitenspezifische Rolle/Bio (memberTexts) gehen vor; dann zeigt der Editor-Marker auf die Seite statt auf die Person.
 const own = (personId: string) => memberTexts.find((entry) => entry.personId === personId);
-const crew = await Promise.all(members.map(async item => {const member=teamMember(item,undefined,locale);const page=own(item.personId);return {...member, role: page?.role ?? member.role, bio: page?.bio ?? member.bio, ownRole: Boolean(page?.role), ownBio: Boolean(page?.bio), media: member.image ? await optimizedImage(member.image.src, withPhotos ? 160 : collage ? 480 : 640) : undefined};}));
-const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimizedResponsiveImage(photo.src, [480, 720, 960]))) : [];
+// Bildbreiten der Fotocollage (--w aus .tp-photos im CSS unten): Desktop im Rahmen 140, Handy im Rahmen 100.
+const PHOTO_SLOTS = [[27, 48], [25, 0], [32, 0], [36, 55], [34, 0], [39, 0], [42, 46], [51, 59]] as const;
+const photoSizes = (i: number) => {
+  const [dw, mw] = PHOTO_SLOTS[i] ?? [36, 50];
+  return `(min-width: 90em) ${Math.round((dw / 140) * 51)}vw, (min-width: 68.8125em) ${Math.round(dw * 0.51)}vw, (min-width: 43.8125em) ${Math.round((dw / 140) * 92)}vw, ${Math.round((mw || dw) * 0.92)}vw`;
+};
+const crew = await Promise.all(members.map(async item => {
+  const member = teamMember(item, undefined, locale);
+  const page = own(item.personId);
+  const media = !member.image ? undefined
+    : withPhotos ? await optimizedResponsiveImage(member.image.src, [64, 128], 128)
+    : await optimizedImage(member.image.src, collage ? 480 : 640);
+  return { ...member, role: page?.role ?? member.role, bio: page?.bio ?? member.bio, ownRole: Boolean(page?.role), ownBio: Boolean(page?.bio), media };
+}));
+const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimizedResponsiveImage(photo.src, [200, 320, 480, 640], 640))) : [];
 ---
 {withPhotos ? <section class="team-sec team-photos" id={id} aria-labelledby={headingId}>
   <div class="tp-copy"><SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} next="text" /></div>
   <div class="tp-stage df-host">
     <DotField inset="10% max(-7%, -2.5rem) -10% -6%" insetM="14% -1rem -8% -1rem" focus="50% 62%" />
-    <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes="(min-width: 68.8125em) 26rem, (min-width: 43.8125em) 40vw, 60vw" width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
+    <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes={photoSizes(i)} width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
   </div>
   <ul class="tp-people" aria-labelledby={headingId}>{crew.map((member) => <li class="tp-person" data-chopper-peek={member.personId === 'chopper' ? '' : undefined}>
-    <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
+    <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={'srcset' in member.media && member.media.srcset ? '2.625rem' : undefined} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
     <div class="tp-body">
       <div class="tp-top"><Name {...field({collection:"people",id:member.personId},["name"])} class="tp-name">{member.name}</Name><span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="tp-role">{member.role}</span></div>
       {member.bio && <p {...(member.ownBio ? {} : field({collection:"people",id:member.personId},["bio",locale]))} class="tp-bio">{member.bio}</p>}

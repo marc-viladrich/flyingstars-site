@@ -41,9 +41,9 @@ export async function optimizedImage(src: string, width = 960, height?: number, 
   const targetWidth = Math.min(width, 960, size.width);
   const targetHeight = height ?? Math.round(targetWidth * size.height / size.width);
   if (isAsset(src)) {
-    // Wie bei den übrigen Bildern die Zielbreite als src; dazu Stufen bis zur doppelten Breite, damit Retina scharf bleibt.
-    // sizes: höchstens so breit wie die Zielbreite, auf schmalen Bildschirmen die volle Breite.
-    const srcset = assetSrcset(src, size.width, targetWidth * 2);
+    // Zielbreite als src und Obergrenze des srcset (wie bei den übrigen optimierten Bildern bis 960 px),
+    // damit Mobilgeräte (3× DPR) für Karten- und Galeriebilder keine 1440-px- oder Originaldateien ziehen.
+    const srcset = assetSrcset(src, size.width, targetWidth);
     const attributes: Record<string, string> = srcset ? { srcset, sizes: `(max-width: ${targetWidth}px) 100vw, ${targetWidth}px` } : {};
     return { src: assetAt(src, size.width, targetWidth), width: targetWidth, height: targetHeight, attributes };
   }
@@ -83,23 +83,27 @@ optimizedResponsiveImage.afeBindings = ([source]: unknown[]) => ({ src: source }
 /** Case heroes can crop a viewport-high image. Keep the full local cover or a larger Astro rendition. */
 export async function optimizedHeroImage(src: string) {
   const size = await sourceSize(src);
-  // Kopfbild über die volle Breite: eine Datei bis 1920 px. Bewusst ohne srcset, damit dieselbe Datei auch das Vorschaubild
-  // des Videos darunter ist und nur einmal lädt (Marc, 16.12.2026, Ford: „warum verwenden wir nicht exakt das gleiche Bild?“).
+  // Kopfbild der Fallstudie (Desktop 64 % ≈ 922 CSS-px bei 1440 px, Film-Vorschau max. 62rem = 992 CSS-px, Mobil 350 CSS-px @3× = 1050 px):
+  // eine Datei bis 1440 px, bewusst ohne srcset, damit Kopfbild, Video-Poster und ggf. Story-/Galerie-Wiederholung exakt dieselbe Datei laden.
   if (isAsset(src)) {
-    const step = stepFor(size.width, 1920);
+    const step = stepFor(size.width, 1440);
     return step ? { src: renditionSrc(src, step), width: step, height: Math.round(step * size.height / size.width) } : { src, ...size };
   }
-  const width = Math.min(1600, size.width);
+  const width = Math.min(1440, size.width);
   const height = Math.round(width * size.height / size.width);
   const image = await getImage({ src: resolveImage(src), width, height, fit: 'cover', format: 'webp', quality: 78 });
   return { src: image.src, width, height };
 }
 optimizedHeroImage.afeBindings = ([source]: unknown[]) => ({src:source});
 
-/** Keep the full logo and size it by its rendered height, including portrait marks. */
+/** Keep the full logo and size it by its rendered height, including portrait marks. Emits 1x/2x srcset so 1x desktop stays crisp without loading 2x pixels. */
 export async function optimizedLogo(src: string, height: number) {
   const size = await sourceSize(src);
-  return optimizedImage(src, Math.round(size.width / size.height * height));
+  const width2x = Math.round(size.width / size.height * height);
+  const width1x = Math.max(1, Math.round(width2x / 2));
+  const [img1x, img2x] = await Promise.all([optimizedImage(src, width1x), optimizedImage(src, width2x)]);
+  if (img1x.src === img2x.src) return img2x;
+  return { ...img2x, src: img1x.src, attributes: { srcset: `${img1x.src} 1x, ${img2x.src} 2x` } };
 }
 
 // Render provenance belongs to this transform, alongside its actual output shape.

@@ -8,7 +8,7 @@ import {CONTACT_OWNER} from '../../content/contact.mjs';
 import { forPath } from '../../i18n/server';
 import type { Section } from '../../content.config';
 import { optimizedImage } from '../../lib/media';
-import { CONTACT, FOUNDERS } from '../people';
+import { CONTACT, FOUNDERS, FOUNDER_PORTRAIT_WIDTH } from '../people';
 import SectionHead from '../SectionHead.astro';
 import IconFeature from '../IconFeature.astro';
 import Icon from '../Icon.astro';
@@ -25,7 +25,7 @@ const ways = [
   { path: ['mobile'], icon: 'whatsapp', title: 'WhatsApp', label: t('contactDetails.whatsappAction'), href: CONTACT.whatsapp.href, external: true },
   { path: ['email'], icon: 'mail', title: t('contactDetails.email'), label: CONTACT.email, href: `mailto:${CONTACT.email}` },
 ];
-const crew = image ? [] : await Promise.all(FOUNDERS.map(async (p) => ({ ...p, img: await optimizedImage(p.image.src, 480) })));
+const crew = image ? [] : await Promise.all(FOUNDERS.map(async (p) => ({ ...p, img: await optimizedImage(p.image.src, FOUNDER_PORTRAIT_WIDTH) })));
 ---
 <section class="section contact-details" id={anchor} aria-labelledby={id}>
   <div class="cd-main">

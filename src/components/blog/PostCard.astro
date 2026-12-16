@@ -19,6 +19,6 @@ const cs = editorBuild() ? undefined : cornerstoneOf(post);
 const image = post.data.cover;
 ---
 <MediaCard variant="editorial" class="post-card" href={localHref(`/blog/${sourceId(post.id)}/`)} title={addSoftHyphens(post.data.title, localeOfId(post.id))} level={T} summary={post.data.description} hasMedia={Boolean(cs || image)} curtain={!priority} i={i % 3} badge={`${readingMinutes(post)} ${t('postcard.minRead')}`}>
-  <Fragment slot="media">{cs ? <img src={cs.cover.webp} width={cs.cover.width} height={cs.cover.height} alt={t(`${cs.i18n}.${cs.cover.alt}`)} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" /> : image && <Picture {...image} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} sizes="(max-width: 45em) 92vw, (max-width: 68.75em) 45vw, 30vw" />}</Fragment>
+  <Fragment slot="media">{cs ? <img src={cs.cover.webp} width={cs.cover.width} height={cs.cover.height} alt={t(`${cs.i18n}.${cs.cover.alt}`)} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" /> : image && <Picture {...image} maxWidth={960} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} sizes="(max-width: 45em) 92vw, (max-width: 68.75em) 45vw, min(30vw, 27rem)" />}</Fragment>
   <span class="kick mono" slot="meta">{topicOf(post)} · <time datetime={post.data.date.toISOString()}>{dateOf(post)}</time></span>
 </MediaCard>

@@ -7,6 +7,7 @@ import { GALLERY_TEXT, DRONES } from './layouts.mjs';
 import { forPath } from '../../i18n/server';
 import { formatNumber } from '../../i18n/routing.mjs';
 import { contentRoute } from '../../i18n/public-routes.mjs';
+import { GALLERY_SMALL_WIDTH, gallerySmallSrc } from '../../lib/asset-renditions.mjs';
 type Entry = (typeof manifest.entries)[number];
 const bySlug = new Map(manifest.entries.map((e) => [e.slug, e as Entry]));
 export const ratio = (ar: string) => { const [a, b = '1'] = ar.split('/').map((x) => parseFloat(x)); return a / Number(b); };
@@ -17,10 +18,15 @@ export async function manifestPhoto(slug: string, path: string) {
   if (!e) throw new Error(`Showfoto ${slug} fehlt im Manifest`);
   if (e.kind !== 'image') throw new Error(`Showfoto ${slug} ist kein Standbild`);
   const text = GALLERY_TEXT[slug];
-  // hochskalierte 1600er bringen keine Details, nur Bytes: dann bleibt es bei 800
-  const srcset = (format: string) => e.files.filter((f) => f.format === format && !(f.upscaled && f.width > 800)).map((f) => `/media/galerie/${f.file} ${f.width}w`).join(', ');
   const base = e.files.find((f) => f.format === 'webp' && /-800\./.test(f.file))!;
   const big = e.files.filter((f) => f.format === 'webp').sort((a, b) => b.width - a.width)[0];
+  // hochskalierte 1600er bringen keine Details, nur Bytes: dann bleibt es bei 800.
+  // Für schmale Leiter-Kacheln (~250 CSS-px Desktop, ~121 CSS-px @3× Mobil) eine 400-px-Stufe voranstellen (/assets/r/).
+  const srcset = (format: 'avif' | 'webp') => {
+    const entries = e.files.filter((f) => f.format === format && !(f.upscaled && f.width > 800)).map((f) => `/media/galerie/${f.file} ${f.width}w`);
+    if (big && big.width > GALLERY_SMALL_WIDTH) entries.unshift(`${gallerySmallSrc(e.set, e.slug, format)} ${GALLERY_SMALL_WIDTH}w`);
+    return entries.join(', ');
+  };
   // Referenzseite nur, wenn das Projekt eine öffentliche Fallseite hat (showcase)
   let href: string | undefined;
   if (e.reference) {
