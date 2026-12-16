@@ -106,7 +106,7 @@
         "title": "Industrial heritage at the inner harbour",
         "text": "The “Extraschicht – Night of Industrial Culture” is one of the largest and best-known cultural events in the Ruhr region. It combines historical industrial backdrops with modern art and light shows. In 2025, we were once again able to be part of this extraordinary night, this time lighting up Duisburg's inner harbor with a drone show! With {{project.extraschicht-duisburg.drones}} drones, we created a 15-minute show that impressively reflected the connection between water, industry, culture, and regional identity. The motifs ranged from abstract water symbols to well-known Duisburg landmarks – accompanied by atmospheric music.",
         "image": {
-          "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
+          "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
           "alt": "Blue drone formation above Duisburg inner harbour",
           "caption": "Blue drone formation above Duisburg inner harbour"
         },
@@ -116,7 +116,7 @@
         "title": "The request",
         "text": "In spring 2025, Duisburg Kontor approached us with a request to do something completely different in Duisburg as part of the Extraschicht event: a drone show above Duisburg’s inner harbor! The aim was to create a cultural highlight that celebrates the city, its industrial features, and its people.\n\nInitially, quotes were obtained for shows with 100, 150, and 200 drones, as well as the option of a professional drone video. After further discussions, Duisburg Kontor decided on an extended show with {{project.extraschicht-duisburg.drones}} drones and a duration of approximately 15 minutes to achieve the full effect over the water.",
         "image": {
-          "src": "/assets/9ac5b43c8793b8c00f85fbcc1bfbb9e056e3e9db8d9e670d37615b8124d6c25d.webp",
+          "src": "/assets/34c93188fc7a49a789671785c4f67d4324efdf86a549620d19f167aaf8602bb5.webp",
           "alt": "Silo tower made of drones in the inner harbour",
           "caption": "Silo tower made of drones in the inner harbour"
         },
@@ -131,9 +131,9 @@
         "title": "The show",
         "text": "The show was planned for a performance in Duisburg’s inner harbor—a spectacular backdrop with a large audience and a great, open view of the water, providing the perfect view of the show. We were able to set up a nearby takeoff and landing site close to the harbor, and all safety areas were cordoned off by us and an external security company as previously discussed.\n\nOur drone fleet was programmed to synchronize with the music and lighting design, so that the motifs flowed smoothly into one another. The light reflections on the water further enhanced the overall picture.",
         "image": {
-          "src": "/assets/f37b23f1d7ceeda3c88532b444382e0430bb6a29d01a9dcfcf66571af198483d.webp",
-          "alt": "Points of light above the harbour from the air",
-          "caption": "Points of light above the harbour from the air"
+          "src": "/assets/05a5e573e51a606fe419fbf8fb147c34fb0dd4dc16dc61d952d68dd001e7636d.webp",
+          "alt": "Drone ship above the inner harbour with the audience in front",
+          "caption": "Drone ship above the inner harbour with the audience in front"
         },
         "_key": "k_abe970716d8c16cd39a2"
       },
@@ -141,7 +141,7 @@
         "title": "The outcome",
         "text": "The planned show for Extraschicht 2025 exemplifies the connection between tradition and innovation in the Ruhr region. With its combination of industrial history, musical dramaturgy, and state-of-the-art drone technology, Duisburg was shown in a new light—emotional, impressive, and sustainable!\n\nWe were delighted to not only contribute a spectacular highlight to Extraschicht with this production, but also to showcase the innovative power and creativity of the city of Duisburg.\n\nThe show was once again filmed in spectacular fashion by our dear colleagues at CINEQUADS.",
         "image": {
-          "src": "/assets/84060a23d8e111988b6fb06e50edf6fd4b77159ab2c97cb146672a8507eedddf.webp",
+          "src": "/assets/50cd952cf736b318ea6895a1de0ec7b6c8cbc25fa5fd9699172a0c0b00a66d70.webp",
           "alt": "“Duisburg ist echt” lettering above the water",
           "caption": "“Duisburg ist echt” lettering above the water"
         },
@@ -154,25 +154,25 @@
     },
     "gallery": [
       {
-        "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
+        "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
         "alt": "Blue drone formation above Duisburg inner harbour",
         "caption": "Blue drone formation above Duisburg inner harbour",
         "_key": "k_8de7c7ff6f29808354d7"
       },
       {
-        "src": "/assets/f37b23f1d7ceeda3c88532b444382e0430bb6a29d01a9dcfcf66571af198483d.webp",
-        "alt": "Points of light above the harbour from the air",
-        "caption": "Points of light above the harbour from the air",
+        "src": "/assets/05a5e573e51a606fe419fbf8fb147c34fb0dd4dc16dc61d952d68dd001e7636d.webp",
+        "alt": "Drone ship above the inner harbour with the audience in front",
+        "caption": "Drone ship above the inner harbour with the audience in front",
         "_key": "k_0a339b671c20cf7e04be"
       },
       {
-        "src": "/assets/9ac5b43c8793b8c00f85fbcc1bfbb9e056e3e9db8d9e670d37615b8124d6c25d.webp",
+        "src": "/assets/34c93188fc7a49a789671785c4f67d4324efdf86a549620d19f167aaf8602bb5.webp",
         "alt": "Silo tower made of drones in the inner harbour",
         "caption": "Silo tower made of drones in the inner harbour",
         "_key": "k_d41813e1056874ddb502"
       },
       {
-        "src": "/assets/84060a23d8e111988b6fb06e50edf6fd4b77159ab2c97cb146672a8507eedddf.webp",
+        "src": "/assets/50cd952cf736b318ea6895a1de0ec7b6c8cbc25fa5fd9699172a0c0b00a66d70.webp",
         "alt": "“Duisburg ist echt” lettering above the water",
         "caption": "“Duisburg ist echt” lettering above the water",
         "_key": "k_7f920fe85d175ea6e722"
@@ -298,10 +298,10 @@
   },
   "summary": "For Extraschicht 2025, we flew a 15-minute show with music and ten Duisburg motifs above the inner harbour.",
   "cover": {
-    "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
+    "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
     "alt": "Blue drone formation above Duisburg inner harbour",
-    "width": 1440,
-    "height": 845
+    "width": 2400,
+    "height": 1408
   },
   "featured": false,
   "draft": false,

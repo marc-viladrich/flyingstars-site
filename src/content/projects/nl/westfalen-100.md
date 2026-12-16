@@ -96,7 +96,7 @@
         "title": "Een verrassing voor de medewerkers",
         "text": "Voor de jubileumviering van Westfalen AG vlogen we als verrassing voor de gasten een volledig op maat ontworpen droneshow.\n\nSpeellocatie: Albersloher Weg 32, 48155 Münster.",
         "image": {
-          "src": "/assets/b0e59dcc6b4aa16f62a13d4f05415e0323f469e39516f557b1d4ae7d56f6fc7a.webp",
+          "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",
           "alt": "Jubileumpaard met de tekst ‘100 years’",
           "caption": "Jubileumpaard met de tekst ‘100 years’"
         },
@@ -106,7 +106,7 @@
         "title": "Zomerfeest in Münster",
         "text": "Westfalen AG vierde het honderdjarig bestaan met een zomerfeest voor de medewerkers. Er waren foodtrucks, activiteiten om aan mee te doen en liveoptredens. Na het optreden van een bekende Duitse artiest sloten wij de avond af met onze droneshow.",
         "image": {
-          "src": "/assets/dd541d7db9fbc59678959535b74e994a4c4b6496770902b7581b00ec546d5b72.webp",
+          "src": "/assets/e2e10df0b116c6ac04778c589d1e8c8f7347aa9f2ce9f38fc6a40f282b6e5732.webp",
           "alt": "Münsters gevelhuizen als droneformatie",
           "caption": "Münsters gevelhuizen als droneformatie"
         },
@@ -116,7 +116,7 @@
         "title": "Een storyboard voor Westfalen",
         "text": "We ontwierpen het verhaal in nauw overleg met onze contactpersonen bij Westfalen AG. Na iedere stap werden de ontwerpen en motieven beoordeeld. Zo ontstond een show die aansloot bij de huisstijl en identiteit van het bedrijf. Alle medewerkers moesten de beelden kunnen begrijpen. Daarom toonden we woorden als ‘Kundenliebe’ ook in het Engels.",
         "image": {
-          "src": "/assets/0144cc5f4f3ca93d33a4d13c9cc0b6ce5aa0afddc618c840adcd17b1599e92ff.webp",
+          "src": "/assets/2d2d978ec44ff2448c8165edb77606abdc7bca6b9d5a723c4a9e86da1fda5d03.webp",
           "alt": "Springend Westfalen-paard",
           "caption": "Springend Westfalen-paard"
         },
@@ -125,25 +125,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/b0e59dcc6b4aa16f62a13d4f05415e0323f469e39516f557b1d4ae7d56f6fc7a.webp",
+        "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",
         "alt": "Jubileumpaard met de tekst ‘100 years’",
         "caption": "Jubileumpaard met de tekst ‘100 years’",
         "_key": "k_808c0bff8b403d0673f9"
       },
       {
-        "src": "/assets/dd541d7db9fbc59678959535b74e994a4c4b6496770902b7581b00ec546d5b72.webp",
+        "src": "/assets/e2e10df0b116c6ac04778c589d1e8c8f7347aa9f2ce9f38fc6a40f282b6e5732.webp",
         "alt": "Münsters gevelhuizen als droneformatie",
         "caption": "Münsters gevelhuizen als droneformatie",
         "_key": "k_2f31e1191e5886ec6593"
       },
       {
-        "src": "/assets/cebe9f805ab0de92bdf69dfb006608deee2c46827a946783bd16b07dee9398b8.webp",
+        "src": "/assets/2dc5637cd789f2d4e510b86aec9923e56e46cc1bdadc80238ba33c2483cef94d.webp",
         "alt": "Oplichtend Medical-hart",
         "caption": "Oplichtend Medical-hart",
         "_key": "k_ed64a596f6814ac70203"
       },
       {
-        "src": "/assets/0144cc5f4f3ca93d33a4d13c9cc0b6ce5aa0afddc618c840adcd17b1599e92ff.webp",
+        "src": "/assets/2d2d978ec44ff2448c8165edb77606abdc7bca6b9d5a723c4a9e86da1fda5d03.webp",
         "alt": "Springend Westfalen-paard",
         "caption": "Springend Westfalen-paard",
         "_key": "k_a0758e7cd084f44d7a38"
@@ -240,10 +240,10 @@
   },
   "summary": "Voor het honderdjarig bestaan van Westfalen AG vlogen we het Westfalen-paard, Münsters gevelhuizen en de waarden van het bedrijf.",
   "cover": {
-    "src": "/assets/b0e59dcc6b4aa16f62a13d4f05415e0323f469e39516f557b1d4ae7d56f6fc7a.webp",
+    "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",
     "alt": "Jubileumpaard met de tekst ‘100 years’",
-    "width": 1440,
-    "height": 818
+    "width": 1920,
+    "height": 1014
   },
   "featured": false,
   "draft": false,

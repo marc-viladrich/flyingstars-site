@@ -128,7 +128,7 @@
         "title": "Die Anfrage",
         "text": "Die Organisator*innen der AIRPOWER fragten uns ca. einen Monat vor Beginn der beiden Veranstaltungen an. Nach einer kurzen Abstimmung und nachdem uns die jeweiligen Ansprechpartner*innen mitgeteilt wurden, konnten wir auch schon an der Umsetzung der beiden Termine arbeiten. Die besonderen Herausforderungen für diese Show waren zum einen die knappe Vorlaufzeit und das sehr spezielle Fluggebiet auf einem Militärflughafen.",
         "image": {
-          "src": "/assets/5b05d238435136600d8925d3fb6b63d2ed4c559d8b81eaac2fe88612c2238330.webp",
+          "src": "/assets/1fa421283608f49672cd4e81f37db97ec89bb13d6751cc7627f7339471c62466.webp",
           "alt": "Schriftzug AIRPOWER24 über dem Publikum",
           "caption": "Schriftzug AIRPOWER24 über dem Publikum"
         },
@@ -138,7 +138,7 @@
         "title": "Die Vorbereitung",
         "text": "Um zwei Shows innerhalb von kürzester Zeit und an zwei unterschiedlichen Orten zu fliegen, benötigt man neben einer guten technischen Vorbereitung auch eine gute Planung. Zusammen mit unseren Ansprechpartner*innen haben wir uns Gedanken über die Inhalte und den Ablauf der beiden Shows gemacht. Da die Show eine Kooperation der Airpower Flugshow, dem österreichischen Bundesheer und zwei weiteren Firmen war, hatten wir, insbesondere aufgrund der kurzen Zeit, bei der Koordination des Designs alle Hände voll zu tun. Die Wünsche aller Beteiligten in kürzester Zeit in die Show einfließen zu lassen, hat uns ein paar Nachtschichten eingebracht. Da am Ende aber alle Parteien sehr zufrieden waren, hat sich der Aufwand gelohnt. Eine weitere Hürde war die schwierige Genehmigungslage. Auf einem Militärgelände dürfen natürlich normalerweise keine fremden Drohnen fliegen. Durch unermüdliche Kommunikation mit und unter den verschiedenen Behörden bis hin zum Bundesministerium für Landesverteidigung konnten wir die Show aber wie geplant umsetzen.",
         "image": {
-          "src": "/assets/50a500a2534739d3f8dbebdeb8619c3732a4d31127e290850b04e4b422bdec33.webp",
+          "src": "/assets/df1e141c2f78a994b7fa9995e7cfd00405e1e474f31cbd0b6bc610af2f70f7e9.webp",
           "alt": "Silhouette eines Flugzeugs",
           "caption": "Silhouette eines Flugzeugs"
         },
@@ -153,7 +153,7 @@
         "title": "Fliegerhorst Hinterstoisser",
         "text": "Am zweiten Termin haben wir wieder gemerkt, dass diese beiden Locations bisher zu den beeindruckendsten Orten zählen, an denen wir auftreten durften. Etwa eine Stunde vor Showbeginn konnten wir auf die Landebahn des Fliegerhorsts Hinterstoisser eskortiert werden. Unter höchster Sicherheitsstufe platzierten wir unsere Flotte zwischen Eurofightern und Flugzeughangars. Weil der komplette Veranstaltungstag präzise durchgeplant war, standen wir vor der Herausforderung, unseren Aufbau in kürzerer Zeit als sonst durchzuführen. Dennoch haben wir es zusammen geschafft und die modernen Kampfjets unter uns gelassen, sodass das Militär und ihre Angehörigen eine tolle Überraschung erleben durften.",
         "image": {
-          "src": "/assets/805c09805c8084b74f03dcad89824cdae038b61535db3276c99ad5bc0f80a302.webp",
+          "src": "/assets/7b7e078e4a1cea45eee96fdc0d14eacc8f341b6f152df64e905747470e85753e.webp",
           "alt": "Silhouette eines Hubschraubers",
           "caption": "Silhouette eines Hubschraubers"
         },
@@ -173,19 +173,19 @@
         "_key": "k_7535571a1fdd8239d277"
       },
       {
-        "src": "/assets/5b05d238435136600d8925d3fb6b63d2ed4c559d8b81eaac2fe88612c2238330.webp",
+        "src": "/assets/1fa421283608f49672cd4e81f37db97ec89bb13d6751cc7627f7339471c62466.webp",
         "alt": "Schriftzug AIRPOWER24 über dem Publikum",
         "caption": "Schriftzug AIRPOWER24 über dem Publikum",
         "_key": "k_21726601890f7da22727"
       },
       {
-        "src": "/assets/50a500a2534739d3f8dbebdeb8619c3732a4d31127e290850b04e4b422bdec33.webp",
+        "src": "/assets/df1e141c2f78a994b7fa9995e7cfd00405e1e474f31cbd0b6bc610af2f70f7e9.webp",
         "alt": "Silhouette eines Flugzeugs",
         "caption": "Silhouette eines Flugzeugs",
         "_key": "k_7c724d97091e3feed264"
       },
       {
-        "src": "/assets/805c09805c8084b74f03dcad89824cdae038b61535db3276c99ad5bc0f80a302.webp",
+        "src": "/assets/7b7e078e4a1cea45eee96fdc0d14eacc8f341b6f152df64e905747470e85753e.webp",
         "alt": "Silhouette eines Hubschraubers",
         "caption": "Silhouette eines Hubschraubers",
         "_key": "k_2d87d6b9b3aab8915d5d"

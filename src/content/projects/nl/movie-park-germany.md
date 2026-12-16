@@ -91,7 +91,7 @@
         "title": "De eerste Hollywood Christmas",
         "text": "Movie Park in Bottrop, een van de grootste attractieparken van Duitsland, vroeg ons om een vast onderdeel van ‘Hollywood Christmas’ te verzorgen. We voelden ons vereerd. Voor het park was de eerste winteropenstelling een belangrijke gebeurtenis. Wij verzorgden de afsluiting.\n\nSpeellocatie: Movie Park, Warner-Allee, Bottrop.",
         "image": {
-          "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
+          "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
           "alt": "Filmklapper boven het in kerststijl verlichte Movie Park",
           "caption": "Filmklapper boven het in kerststijl verlichte Movie Park"
         },
@@ -101,7 +101,7 @@
         "title": "De aanvraag",
         "text": "Movie Park zocht een finale voor het kerstevenement. Vuurwerk viel af omdat omwonenden eerder over geluidsoverlast hadden geklaagd.\n\nHet park wilde een vaste installatie met aan het einde van elke openingsdag dezelfde show. Bij herhalingen zijn de kosten lager, omdat het ontwerp en de vergunning al geregeld zijn.",
         "image": {
-          "src": "/assets/7554b498117f4a6dd1b4a05d3c7ca0d37c1044bb1eaf814ec53d12733edcb542.webp",
+          "src": "/assets/bfd9c0c70982cedf1bd7c417dad51be87714b67cd92946b70d1439b359e3c091.webp",
           "alt": "Het woord ‘Merry’ boven het publiek",
           "caption": "Het woord ‘Merry’ boven het publiek"
         },
@@ -111,7 +111,7 @@
         "title": "De voorbereiding",
         "text": "De ontwerpen draaiden om Amerikaanse kerstmotieven. De beelden moesten uitbundig en kleurrijk worden. Voor de droneshow werd een soundtrack gecomponeerd waarop wij de hele choreografie afstemden.",
         "image": {
-          "src": "/assets/5b016b019acb60ff98fb2a5618c7383290be9344d5434d27c8deb0d0a0d9007d.webp",
+          "src": "/assets/dbbe437bd3732feaf7fae27f0e9eb17f7703fdff558c4d3624f740642a4db671.webp",
           "alt": "Een groene kerstaugurk van drones",
           "caption": "Een groene kerstaugurk van drones"
         },
@@ -121,7 +121,7 @@
         "title": "De uitvoering",
         "text": "Voor iedere show in november en december overlegden we met het park over het weer. Zodra er een besluit was, kwamen we ongeveer drie uur voor aanvang naar het park om alles op te bouwen.",
         "image": {
-          "src": "/assets/7910875ea9fe568fb45a6e24a8ce8b01c5237b58a7f7efa1dc7ca497d4cd273c.webp",
+          "src": "/assets/c71b43ab932d4281873cab9cc437b12ce2e4ae7c96b23688b846d4ea0e9f20a7.webp",
           "alt": "Een sneeuwpop boven het park",
           "caption": "Een sneeuwpop boven het park"
         },
@@ -135,25 +135,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
+        "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
         "alt": "Filmklapper boven het in kerststijl verlichte Movie Park",
         "caption": "Filmklapper boven het in kerststijl verlichte Movie Park",
         "_key": "k_af431eeb35ff739040fe"
       },
       {
-        "src": "/assets/7554b498117f4a6dd1b4a05d3c7ca0d37c1044bb1eaf814ec53d12733edcb542.webp",
+        "src": "/assets/bfd9c0c70982cedf1bd7c417dad51be87714b67cd92946b70d1439b359e3c091.webp",
         "alt": "Het woord ‘Merry’ boven het publiek",
         "caption": "Het woord ‘Merry’ boven het publiek",
         "_key": "k_60126cf59aea2107f1ef"
       },
       {
-        "src": "/assets/5b016b019acb60ff98fb2a5618c7383290be9344d5434d27c8deb0d0a0d9007d.webp",
+        "src": "/assets/dbbe437bd3732feaf7fae27f0e9eb17f7703fdff558c4d3624f740642a4db671.webp",
         "alt": "Een groene kerstaugurk van drones",
         "caption": "Een groene kerstaugurk van drones",
         "_key": "k_596575f4d42e07b2ed2c"
       },
       {
-        "src": "/assets/7910875ea9fe568fb45a6e24a8ce8b01c5237b58a7f7efa1dc7ca497d4cd273c.webp",
+        "src": "/assets/c71b43ab932d4281873cab9cc437b12ce2e4ae7c96b23688b846d4ea0e9f20a7.webp",
         "alt": "Een sneeuwpop boven het park",
         "caption": "Een sneeuwpop boven het park",
         "_key": "k_cee4ec3eb5144160c013"
@@ -210,10 +210,10 @@
   },
   "summary": "Voor Hollywood Christmas in Movie Park Bottrop vlogen we Amerikaanse kerstmotieven op een speciaal gecomponeerde soundtrack.",
   "cover": {
-    "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
+    "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
     "alt": "Filmklapper boven het in kerststijl verlichte Movie Park",
-    "width": 1440,
-    "height": 721
+    "width": 1920,
+    "height": 1080
   },
   "featured": false,
   "draft": false,

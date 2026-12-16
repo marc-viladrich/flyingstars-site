@@ -91,7 +91,7 @@
         "title": "The first Hollywood Christmas",
         "text": "The Movie Park in Bottrop, one of Germany's largest amusement parks, approached us to be a permanent part of their Christmas event, \"Hollywood Christmas.\" We felt very honoured, as this was the first winter opening at the Movie Park and thus particularly important for the company. We were the highlight, concluding the event.\n\nVenue: Movie Park, Warner-Allee, Bottrop.",
         "image": {
-          "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
+          "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
           "alt": "Clapperboard above the Christmas lights at Movie Park",
           "caption": "Clapperboard above the Christmas lights at Movie Park"
         },
@@ -101,7 +101,7 @@
         "title": "The request",
         "text": "Movie Park Bottrop approached us because they wanted a highlight to conclude their Christmas event. Fireworks were not an option, as local residents had previously complained about the noise levels. In this case, a drone show was the perfect match.\n\nAdditionally, a permanent installation was planned, which was to run at the end of each opening day. Again, a drone show is well-suited for this, as repeating the same show is significantly cheaper than designing and obtaining approval for a new show for the first time.",
         "image": {
-          "src": "/assets/7554b498117f4a6dd1b4a05d3c7ca0d37c1044bb1eaf814ec53d12733edcb542.webp",
+          "src": "/assets/bfd9c0c70982cedf1bd7c417dad51be87714b67cd92946b70d1439b359e3c091.webp",
           "alt": "The word “Merry” above the audience",
           "caption": "The word “Merry” above the audience"
         },
@@ -111,7 +111,7 @@
         "title": "The preparation",
         "text": "In terms of design, the focus was on festive elements from the USA. The aim was to make it extravagant and colourful. Additionally, the entire show was synchronised to music, as a special soundtrack was composed for this drone show.",
         "image": {
-          "src": "/assets/5b016b019acb60ff98fb2a5618c7383290be9344d5434d27c8deb0d0a0d9007d.webp",
+          "src": "/assets/dbbe437bd3732feaf7fae27f0e9eb17f7703fdff558c4d3624f740642a4db671.webp",
           "alt": "A green Christmas pickle made of drones",
           "caption": "A green Christmas pickle made of drones"
         },
@@ -121,7 +121,7 @@
         "title": "The show",
         "text": "Before each show date, we consulted with the client regarding the weather in November/December. Once a decision was made, we arrived at the park about three hours before the show started and set everything up.",
         "image": {
-          "src": "/assets/7910875ea9fe568fb45a6e24a8ce8b01c5237b58a7f7efa1dc7ca497d4cd273c.webp",
+          "src": "/assets/c71b43ab932d4281873cab9cc437b12ce2e4ae7c96b23688b846d4ea0e9f20a7.webp",
           "alt": "A snowman above the park",
           "caption": "A snowman above the park"
         },
@@ -135,25 +135,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
+        "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
         "alt": "Clapperboard above the Christmas lights at Movie Park",
         "caption": "Clapperboard above the Christmas lights at Movie Park",
         "_key": "k_af431eeb35ff739040fe"
       },
       {
-        "src": "/assets/7554b498117f4a6dd1b4a05d3c7ca0d37c1044bb1eaf814ec53d12733edcb542.webp",
+        "src": "/assets/bfd9c0c70982cedf1bd7c417dad51be87714b67cd92946b70d1439b359e3c091.webp",
         "alt": "The word “Merry” above the audience",
         "caption": "The word “Merry” above the audience",
         "_key": "k_60126cf59aea2107f1ef"
       },
       {
-        "src": "/assets/5b016b019acb60ff98fb2a5618c7383290be9344d5434d27c8deb0d0a0d9007d.webp",
+        "src": "/assets/dbbe437bd3732feaf7fae27f0e9eb17f7703fdff558c4d3624f740642a4db671.webp",
         "alt": "A green Christmas pickle made of drones",
         "caption": "A green Christmas pickle made of drones",
         "_key": "k_596575f4d42e07b2ed2c"
       },
       {
-        "src": "/assets/7910875ea9fe568fb45a6e24a8ce8b01c5237b58a7f7efa1dc7ca497d4cd273c.webp",
+        "src": "/assets/c71b43ab932d4281873cab9cc437b12ce2e4ae7c96b23688b846d4ea0e9f20a7.webp",
         "alt": "A snowman above the park",
         "caption": "A snowman above the park",
         "_key": "k_cee4ec3eb5144160c013"
@@ -210,10 +210,10 @@
   },
   "summary": "For Hollywood Christmas at Movie Park Bottrop, we flew American Christmas motifs to a specially composed soundtrack.",
   "cover": {
-    "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
+    "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
     "alt": "Clapperboard above the Christmas lights at Movie Park",
-    "width": 1440,
-    "height": 721
+    "width": 1920,
+    "height": 1080
   },
   "featured": false,
   "draft": false,

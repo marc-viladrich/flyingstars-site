@@ -91,7 +91,7 @@
         "title": "Een podium langs Berlijnse woonblokken",
         "text": "Het Berlijnse bureau Dojo Advertising vroeg ons op korte termijn om een lichtshow voor Spotify rond de samenwerking tussen Luciano en Apache 207, destijds twee van de succesvolste rappers van Duitsland. Onze drones vlogen synchroon en vormden grote beelden en bewegende logo's langs de gevels van woonblokken in Prenzlauer Berg. In een paar minuten brachten we de stijl en energie van beide artiesten en het merk Spotify in beeld.",
         "image": {
-          "src": "/assets/db50591f2f1f87532847147660b8fd9e64454f8e86dab765eb5b18f585c99b87.webp",
+          "src": "/assets/115854edc167ebec8e1fd265667f6166a677d8f77341306a22a6cfaf1a746cce.webp",
           "alt": "Violet lichtvlak langs een woonblok",
           "caption": "Violet lichtvlak langs een woonblok"
         },
@@ -101,7 +101,7 @@
         "title": "De pulserende finale",
         "text": "We vlogen silhouetten en scènes die het midden hielden tussen een videoclip en een liveoptreden. De lichtshow eindigde met een grote, ritmisch pulserende slotsequentie. Muziek, beeld en techniek kwamen zo samen boven Berlijn.",
         "image": {
-          "src": "/assets/7287079acf9167d37e5bb6f011722c9ee927564d782561e7d462e86f994f8c2d.webp",
+          "src": "/assets/64971fa1079b46160655c0d416243e999672213568652fbd7c893cc803d865e1.webp",
           "alt": "Tekst ‘Gesegnet’ boven Prenzlauer Berg",
           "caption": "Tekst ‘Gesegnet’ boven Prenzlauer Berg"
         },
@@ -116,19 +116,19 @@
         "_key": "k_9bbaaa3265a1f6b95c89"
       },
       {
-        "src": "/assets/db50591f2f1f87532847147660b8fd9e64454f8e86dab765eb5b18f585c99b87.webp",
+        "src": "/assets/115854edc167ebec8e1fd265667f6166a677d8f77341306a22a6cfaf1a746cce.webp",
         "alt": "Violet lichtvlak langs een woonblok",
         "caption": "Violet lichtvlak langs een woonblok",
         "_key": "k_8ef5d994482951a7a70e"
       },
       {
-        "src": "/assets/aef567bacc7035acfe4d8949c923bf122f606096f5d3ed9e2c542941d62a3f32.webp",
+        "src": "/assets/a11ab09c2a4f4c6e5c950bad86ab8ebc94b5b5799dc52447fe0ebc197323e1b5.webp",
         "alt": "Silhouet van drones boven Berlijn",
         "caption": "Silhouet van drones boven Berlijn",
         "_key": "k_c47b105763853c20f4b2"
       },
       {
-        "src": "/assets/7287079acf9167d37e5bb6f011722c9ee927564d782561e7d462e86f994f8c2d.webp",
+        "src": "/assets/64971fa1079b46160655c0d416243e999672213568652fbd7c893cc803d865e1.webp",
         "alt": "Tekst ‘Gesegnet’ boven Prenzlauer Berg",
         "caption": "Tekst ‘Gesegnet’ boven Prenzlauer Berg",
         "_key": "k_7a3be1956f2df0797ed5"

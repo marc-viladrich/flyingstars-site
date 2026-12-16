@@ -92,7 +92,7 @@
         "title": "The garden becomes a stage",
         "text": "In early summer temperatures, our family and friends gathered for a special evening in the open air. The garden at our office became a stage, the sky a canvas. In the afternoon, we barbecued, laughed and exchanged ideas. Children romped around the garden, conversations mingled with the sound of glasses and music. The warm air carried the scent of mown grass and charcoal as the sun slowly set.",
         "image": {
-          "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
+          "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
           "alt": "An animal-shaped light formation at the spring festival",
           "caption": "An animal-shaped light formation at the spring festival"
         },
@@ -103,7 +103,7 @@
         "title": "In our colours",
         "text": "Just in time for dusk, the sky began to flicker: {{project.fruehlingsfest-essen.drones}} drones rose synchronously in our corporate design colors and formed a moving choreography of light. Colors, shapes and stories unfolded impressively in the guests' line of sight. A show that caused great amazement, goosebumps and shining eyes. For this private spring show, our project designers were invited to give free rein to their creativity - without limits, without specifications, with a great feeling for the moment! This event was not only a small gift for those present, but also an expression of what is possible when technology, art and emotion come together. An evening to remember. As special guests, we had drone colleagues from CINEQUADS filming the show for us.",
         "image": {
-          "src": "/assets/554371c68b1d574c64c38c15fa86238e856d5dc27e3dfaed54d0ddbcdc3a819d.webp",
+          "src": "/assets/9fdfadad8e34babc0c3b33f60a49ab5506a9ab6a1f2d62555f107331d82ab78b.webp",
           "alt": "Glowing circles above the garden",
           "caption": "Glowing circles above the garden"
         },
@@ -117,27 +117,27 @@
     },
     "gallery": [
       {
-        "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
+        "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
         "alt": "An animal-shaped light formation at the spring festival",
         "caption": "An animal-shaped light formation at the spring festival",
         "_key": "k_4975938471321cc348c3"
       },
       {
-        "src": "/assets/554371c68b1d574c64c38c15fa86238e856d5dc27e3dfaed54d0ddbcdc3a819d.webp",
+        "src": "/assets/9fdfadad8e34babc0c3b33f60a49ab5506a9ab6a1f2d62555f107331d82ab78b.webp",
         "alt": "Glowing circles above the garden",
         "caption": "Glowing circles above the garden",
         "_key": "k_db8e8a22aee71d53e9aa"
       },
       {
-        "src": "/assets/ff8c112c6e961c563d52cb99f13ebf85ade4f282b7732c675b9b153696556b69.webp",
-        "alt": "Red triangular drone formation",
-        "caption": "Red triangular drone formation",
+        "src": "/assets/df741a51dabcda349636e825fe7647536005c5e4c0aa7c6e1dddb3f2e560fe65.webp",
+        "alt": "Triangular drone formation",
+        "caption": "Triangular drone formation",
         "_key": "k_b4d73882585bc038ccc9"
       },
       {
-        "src": "/assets/eb7859d70a4f585e54bd23fbf72fd28ecc94346317adaffa214079c17eee0535.webp",
-        "alt": "FlyingStars logo made of lights",
-        "caption": "FlyingStars logo made of lights",
+        "src": "/assets/d3a6daf84ddfe3b4d2ee073d7988e59af83ed213d15749f583b647c8f74f4102.webp",
+        "alt": "Lit-up drones on the field before take-off",
+        "caption": "Lit-up drones on the field before take-off",
         "_key": "k_902ed8c87cbe4eeadb52"
       }
     ],
@@ -204,10 +204,10 @@
   },
   "summary": "At our spring festival in Essen, our drones rose in FlyingStars colours above the garden at our office.",
   "cover": {
-    "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
+    "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
     "alt": "An animal-shaped light formation at the spring festival",
-    "width": 1440,
-    "height": 767
+    "width": 1920,
+    "height": 860
   },
   "featured": false,
   "draft": false,

@@ -22,9 +22,9 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
-    "width": 1440,
-    "height": 721,
+    "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
+    "width": 1920,
+    "height": 1080,
     "alt": "Filmklappe über dem weihnachtlich beleuchteten Movie Park"
   },
   "showcase": {
@@ -113,7 +113,7 @@
         "title": "Das erste Hollywood Christmas",
         "text": "Der Movie Park in Bottrop hat uns als einer der größten Freizeitparks Deutschlands angefragt, ein fester Teil seines Weihnachtsevents \"Hollywood Christmas\" zu sein. Wir haben uns sehr geehrt gefühlt, da dies die erste Eröffnung im Winter im Movie Park war und dementsprechend wichtig für das Unternehmen.\n\nWir waren das Highlight als Abschluss des Events.\n\nSpielort: Movie Park, Warner-Allee, Bottrop.",
         "image": {
-          "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
+          "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
           "alt": "Filmklappe über dem weihnachtlich beleuchteten Movie Park",
           "caption": "Filmklappe über dem weihnachtlich beleuchteten Movie Park"
         },
@@ -123,7 +123,7 @@
         "title": "Die Anfrage",
         "text": "Der Movie Park Bottrop ist auf uns zugekommen, weil sie ein Highlight zum Abschluss ihres Weihnachtsevents wollten. Feuerwerk kam nicht infrage, da sich die Anwohner in Vergangenheit schon öfter bezüglich der Lautstärke beschwert haben. Hier war eine Drohnen-Show das perfekte Match.\n\nAußerdem war eine feste Installation geplant, welche jeden Öffnungstag zum Abschluss laufen sollte. Auch hier bietet sich eine Drohnen-Show gut an, da Wiederholungen der gleichen Show deutlich günstiger sind, als eine neue Show zum ersten Mal zu designen und genehmigen.",
         "image": {
-          "src": "/assets/7554b498117f4a6dd1b4a05d3c7ca0d37c1044bb1eaf814ec53d12733edcb542.webp",
+          "src": "/assets/bfd9c0c70982cedf1bd7c417dad51be87714b67cd92946b70d1439b359e3c091.webp",
           "alt": "Das Wort „Merry“ über dem Publikum",
           "caption": "Das Wort „Merry“ über dem Publikum"
         },
@@ -133,7 +133,7 @@
         "title": "Die Vorbereitung",
         "text": "Im Bereich des Designs lag der Fokus auf weihnachtlichen Elementen aus den USA. Es sollte pompös und bunt werden. Zusätzlich war die ganze Show noch musiksynchron von uns designt, da extra ein Soundtrack für diese Drohnen-Show komponiert wurde.",
         "image": {
-          "src": "/assets/5b016b019acb60ff98fb2a5618c7383290be9344d5434d27c8deb0d0a0d9007d.webp",
+          "src": "/assets/dbbe437bd3732feaf7fae27f0e9eb17f7703fdff558c4d3624f740642a4db671.webp",
           "alt": "Eine grüne Weihnachtsgurke aus Drohnen",
           "caption": "Eine grüne Weihnachtsgurke aus Drohnen"
         },
@@ -143,7 +143,7 @@
         "title": "Die Durchführung",
         "text": "Vor jedem Showtermin haben wir Rücksprache mit dem Kunden bzgl. des Wetters im November/Dezember gehalten. Nachdem eine Entscheidung getroffen wurde sind wir ca. 3 Stunden vor Showbeginn am Park eingetroffen und haben alles aufgebaut.",
         "image": {
-          "src": "/assets/7910875ea9fe568fb45a6e24a8ce8b01c5237b58a7f7efa1dc7ca497d4cd273c.webp",
+          "src": "/assets/c71b43ab932d4281873cab9cc437b12ce2e4ae7c96b23688b846d4ea0e9f20a7.webp",
           "alt": "Ein Schneemann über dem Park",
           "caption": "Ein Schneemann über dem Park"
         },
@@ -157,25 +157,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/c109bbd525c51f6c57c5462168c5562e9f202323c905c6acb87e6ec83ebb9413.webp",
+        "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
         "alt": "Filmklappe über dem weihnachtlich beleuchteten Movie Park",
         "caption": "Filmklappe über dem weihnachtlich beleuchteten Movie Park",
         "_key": "k_af431eeb35ff739040fe"
       },
       {
-        "src": "/assets/7554b498117f4a6dd1b4a05d3c7ca0d37c1044bb1eaf814ec53d12733edcb542.webp",
+        "src": "/assets/bfd9c0c70982cedf1bd7c417dad51be87714b67cd92946b70d1439b359e3c091.webp",
         "alt": "Das Wort „Merry“ über dem Publikum",
         "caption": "Das Wort „Merry“ über dem Publikum",
         "_key": "k_60126cf59aea2107f1ef"
       },
       {
-        "src": "/assets/5b016b019acb60ff98fb2a5618c7383290be9344d5434d27c8deb0d0a0d9007d.webp",
+        "src": "/assets/dbbe437bd3732feaf7fae27f0e9eb17f7703fdff558c4d3624f740642a4db671.webp",
         "alt": "Eine grüne Weihnachtsgurke aus Drohnen",
         "caption": "Eine grüne Weihnachtsgurke aus Drohnen",
         "_key": "k_596575f4d42e07b2ed2c"
       },
       {
-        "src": "/assets/7910875ea9fe568fb45a6e24a8ce8b01c5237b58a7f7efa1dc7ca497d4cd273c.webp",
+        "src": "/assets/c71b43ab932d4281873cab9cc437b12ce2e4ae7c96b23688b846d4ea0e9f20a7.webp",
         "alt": "Ein Schneemann über dem Park",
         "caption": "Ein Schneemann über dem Park",
         "_key": "k_cee4ec3eb5144160c013"

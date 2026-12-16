@@ -92,7 +92,7 @@
         "title": "De tuin wordt een podium",
         "text": "Bij bijna zomerse temperaturen brachten we familie en vrienden samen voor een avond in de buitenlucht. De tuin bij ons kantoor in Essen werd het podium, de hemel het doek.\n\n's Middags staken we de barbecue aan. Kinderen renden door de tuin. Gesprekken mengden zich met muziek en klinkende glazen. Terwijl de zon onderging, rook de warme lucht naar gemaaid gras en houtskool.",
         "image": {
-          "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
+          "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
           "alt": "Een lichtformatie in de vorm van een dier op het lentefeest",
           "caption": "Een lichtformatie in de vorm van een dier op het lentefeest"
         },
@@ -103,7 +103,7 @@
         "title": "In onze kleuren",
         "text": "Precies in de schemering stegen {{project.fruehlingsfest-essen.drones}} drones tegelijk op in onze huisstijlkleuren. Voor de ogen van onze gasten vormden ze een lichtchoreografie van kleuren, vormen en verhalen. We zagen verwondering, kippenvel en stralende ogen. Onze ontwerpers kregen voor deze privéshow de vrije hand, zonder voorschriften voor de choreografie. De show was een cadeau voor de gasten en liet zien wat er kan ontstaan als techniek, kunst en emotie samenkomen. Onze dronecollega's van CINEQUADS waren erbij om de show te filmen.",
         "image": {
-          "src": "/assets/554371c68b1d574c64c38c15fa86238e856d5dc27e3dfaed54d0ddbcdc3a819d.webp",
+          "src": "/assets/9fdfadad8e34babc0c3b33f60a49ab5506a9ab6a1f2d62555f107331d82ab78b.webp",
           "alt": "Lichtgevende cirkels boven de tuin",
           "caption": "Lichtgevende cirkels boven de tuin"
         },
@@ -117,27 +117,27 @@
     },
     "gallery": [
       {
-        "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
+        "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
         "alt": "Een lichtformatie in de vorm van een dier op het lentefeest",
         "caption": "Een lichtformatie in de vorm van een dier op het lentefeest",
         "_key": "k_4975938471321cc348c3"
       },
       {
-        "src": "/assets/554371c68b1d574c64c38c15fa86238e856d5dc27e3dfaed54d0ddbcdc3a819d.webp",
+        "src": "/assets/9fdfadad8e34babc0c3b33f60a49ab5506a9ab6a1f2d62555f107331d82ab78b.webp",
         "alt": "Lichtgevende cirkels boven de tuin",
         "caption": "Lichtgevende cirkels boven de tuin",
         "_key": "k_db8e8a22aee71d53e9aa"
       },
       {
-        "src": "/assets/ff8c112c6e961c563d52cb99f13ebf85ade4f282b7732c675b9b153696556b69.webp",
-        "alt": "Rode driehoekige droneformatie",
-        "caption": "Rode driehoekige droneformatie",
+        "src": "/assets/df741a51dabcda349636e825fe7647536005c5e4c0aa7c6e1dddb3f2e560fe65.webp",
+        "alt": "Driehoekige droneformatie",
+        "caption": "Driehoekige droneformatie",
         "_key": "k_b4d73882585bc038ccc9"
       },
       {
-        "src": "/assets/eb7859d70a4f585e54bd23fbf72fd28ecc94346317adaffa214079c17eee0535.webp",
-        "alt": "FlyingStars-logo van lichtpunten",
-        "caption": "FlyingStars-logo van lichtpunten",
+        "src": "/assets/d3a6daf84ddfe3b4d2ee073d7988e59af83ed213d15749f583b647c8f74f4102.webp",
+        "alt": "Oplichtende drones op het veld vóór de start",
+        "caption": "Oplichtende drones op het veld vóór de start",
         "_key": "k_902ed8c87cbe4eeadb52"
       }
     ],
@@ -204,10 +204,10 @@
   },
   "summary": "Op ons lentefeest in Essen stegen onze drones in FlyingStars-kleuren op boven de tuin bij ons kantoor.",
   "cover": {
-    "src": "/assets/4abaa28d06820218196277a44b19cc08443bf90195ba1d03c3cbf437c494c63a.webp",
+    "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
     "alt": "Een lichtformatie in de vorm van een dier op het lentefeest",
-    "width": 1440,
-    "height": 767
+    "width": 1920,
+    "height": 860
   },
   "featured": false,
   "draft": false,

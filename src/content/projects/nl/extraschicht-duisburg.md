@@ -106,7 +106,7 @@
         "title": "Industrieel erfgoed in de binnenhaven",
         "text": "De ‘Extraschicht – Nacht der Industriekultur’ is een van de grootste en bekendste culturele evenementen van het Ruhrgebied. Op historische industriële locaties zijn moderne kunst- en lichtwerken te zien. In 2025 deden we opnieuw mee, dit keer in de binnenhaven van Duisburg. Met {{project.extraschicht-duisburg.drones}} drones vertelden we in ongeveer vijftien minuten over water, industrie, cultuur en regionale identiteit. De motieven liepen uiteen van abstracte watersymbolen tot herkenningspunten uit Duisburg, begeleid door muziek.",
         "image": {
-          "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
+          "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
           "alt": "Blauwe droneformatie boven de binnenhaven van Duisburg",
           "caption": "Blauwe droneformatie boven de binnenhaven van Duisburg"
         },
@@ -116,7 +116,7 @@
         "title": "De aanvraag",
         "text": "In het voorjaar van 2025 vroeg Duisburg Kontor ons om tijdens de Extraschicht iets anders te laten zien: een show boven de binnenhaven waarin de stad, haar industrie en haar inwoners centraal stonden.\n\nAanvankelijk werden offertes opgevraagd voor 100, 150 en 200 drones, met een professionele dronevideo als optie. Na verder overleg koos Duisburg Kontor voor {{project.extraschicht-duisburg.drones}} drones en ongeveer vijftien minuten speeltijd om de show boven het water tot zijn recht te laten komen.",
         "image": {
-          "src": "/assets/9ac5b43c8793b8c00f85fbcc1bfbb9e056e3e9db8d9e670d37615b8124d6c25d.webp",
+          "src": "/assets/34c93188fc7a49a789671785c4f67d4324efdf86a549620d19f167aaf8602bb5.webp",
           "alt": "Silotoren van drones in de binnenhaven",
           "caption": "Silotoren van drones in de binnenhaven"
         },
@@ -131,9 +131,9 @@
         "title": "De uitvoering",
         "text": "De open binnenhaven bood veel publiek vrij zicht over het water. We richtten vlak bij de haven een start- en landingsplaats in. Samen met een beveiligingsbedrijf zetten we de afgesproken zones af.\n\nDe drones waren geprogrammeerd op de muziek en het lichtontwerp, zodat de motieven vloeiend in elkaar overgingen. De weerspiegelingen op het water versterkten de beelden.",
         "image": {
-          "src": "/assets/f37b23f1d7ceeda3c88532b444382e0430bb6a29d01a9dcfcf66571af198483d.webp",
-          "alt": "Lichtpunten boven de haven vanuit de lucht",
-          "caption": "Lichtpunten boven de haven vanuit de lucht"
+          "src": "/assets/05a5e573e51a606fe419fbf8fb147c34fb0dd4dc16dc61d952d68dd001e7636d.webp",
+          "alt": "Schip van drones boven de binnenhaven, met het publiek op de voorgrond",
+          "caption": "Schip van drones boven de binnenhaven, met het publiek op de voorgrond"
         },
         "_key": "k_abe970716d8c16cd39a2"
       },
@@ -141,7 +141,7 @@
         "title": "De terugblik",
         "text": "Met industriegeschiedenis, muziek en drones lieten we Duisburg tijdens de Extraschicht van een andere kant zien. We droegen graag bij aan het festival en lieten zien hoeveel creativiteit er in de stad zit. Onze collega's van CINEQUADS filmden de show.",
         "image": {
-          "src": "/assets/84060a23d8e111988b6fb06e50edf6fd4b77159ab2c97cb146672a8507eedddf.webp",
+          "src": "/assets/50cd952cf736b318ea6895a1de0ec7b6c8cbc25fa5fd9699172a0c0b00a66d70.webp",
           "alt": "Tekst ‘Duisburg ist echt’ boven het water",
           "caption": "Tekst ‘Duisburg ist echt’ boven het water"
         },
@@ -154,25 +154,25 @@
     },
     "gallery": [
       {
-        "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
+        "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
         "alt": "Blauwe droneformatie boven de binnenhaven van Duisburg",
         "caption": "Blauwe droneformatie boven de binnenhaven van Duisburg",
         "_key": "k_8de7c7ff6f29808354d7"
       },
       {
-        "src": "/assets/f37b23f1d7ceeda3c88532b444382e0430bb6a29d01a9dcfcf66571af198483d.webp",
-        "alt": "Lichtpunten boven de haven vanuit de lucht",
-        "caption": "Lichtpunten boven de haven vanuit de lucht",
+        "src": "/assets/05a5e573e51a606fe419fbf8fb147c34fb0dd4dc16dc61d952d68dd001e7636d.webp",
+        "alt": "Schip van drones boven de binnenhaven, met het publiek op de voorgrond",
+        "caption": "Schip van drones boven de binnenhaven, met het publiek op de voorgrond",
         "_key": "k_0a339b671c20cf7e04be"
       },
       {
-        "src": "/assets/9ac5b43c8793b8c00f85fbcc1bfbb9e056e3e9db8d9e670d37615b8124d6c25d.webp",
+        "src": "/assets/34c93188fc7a49a789671785c4f67d4324efdf86a549620d19f167aaf8602bb5.webp",
         "alt": "Silotoren van drones in de binnenhaven",
         "caption": "Silotoren van drones in de binnenhaven",
         "_key": "k_d41813e1056874ddb502"
       },
       {
-        "src": "/assets/84060a23d8e111988b6fb06e50edf6fd4b77159ab2c97cb146672a8507eedddf.webp",
+        "src": "/assets/50cd952cf736b318ea6895a1de0ec7b6c8cbc25fa5fd9699172a0c0b00a66d70.webp",
         "alt": "Tekst ‘Duisburg ist echt’ boven het water",
         "caption": "Tekst ‘Duisburg ist echt’ boven het water",
         "_key": "k_7f920fe85d175ea6e722"
@@ -298,10 +298,10 @@
   },
   "summary": "Voor de Extraschicht 2025 vlogen we ongeveer vijftien minuten boven de binnenhaven, met muziek en tien motieven uit Duisburg.",
   "cover": {
-    "src": "/assets/20ca7a250cf2ccae6e60dd420b567b055ff929c5a5dd811fa770b1b17cc617eb.webp",
+    "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
     "alt": "Blauwe droneformatie boven de binnenhaven van Duisburg",
-    "width": 1440,
-    "height": 845
+    "width": 2400,
+    "height": 1408
   },
   "featured": false,
   "draft": false,

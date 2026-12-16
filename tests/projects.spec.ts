@@ -9,12 +9,13 @@ const cases = [
   { route: '/referenzen/puma-bundesliga/', name: 'PUMA', droneCount: 78, pictures: 4, next: '/referenzen/musikalischer-teaser-bokkenrijders/' },
 ];
 
-// Bokkenrijders und NFL zeigen seit Dezember 2026 die Showfolge statt Galerie und Formation (case-fallstudien.spec.ts).
+// Bokkenrijders und NFL zeigen seit Dezember 2026 die Showfolge statt Galerie (case-fallstudien.spec.ts).
+// Ford und PUMA ohne Formationsbühne (Marc, 16.12.2026), dafür mit dem Showvideo direkt unter dem Kopf.
 type Case = (typeof cases)[number];
-type FormationCase = Case & { droneCount: number; pictures: number; next: string };
-const hasFormation = (c: Case): c is FormationCase => 'droneCount' in c && typeof c.droneCount === 'number';
-for (const project of cases.filter(hasFormation)) {
-  test(`${project.name}: Geschichte, echte Formation und nächstes Projekt`, async ({ page }) => {
+type GalleryCase = Case & { droneCount: number; pictures: number; next: string };
+const hasGallery = (c: Case): c is GalleryCase => 'droneCount' in c && typeof c.droneCount === 'number';
+for (const project of cases.filter(hasGallery)) {
+  test(`${project.name}: Geschichte, Video unter dem Kopf und nächstes Projekt`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(project.route);
@@ -25,14 +26,9 @@ for (const project of cases.filter(hasFormation)) {
     await expect(page.locator('.c-hero video[data-reel]')).toHaveJSProperty('muted', true);
     await expect(page.locator('.c-hero video[data-reel]')).not.toHaveAttribute('controls');
     await expect(page.getByRole('button', { name: /Showvideo abspielen/ })).toHaveCount(0);
-    const formation = page.locator('.c-play');
-    await formation.scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-tally]')).toContainText(`${project.droneCount} Drohnen`);
-    await expect(page.locator('[data-replay]')).toBeEnabled();
-    await page.getByRole('button', { name: 'Animation pausieren', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Animation fortsetzen', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('button', { name: 'Noch mal starten', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Animation pausieren', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    // Darunter dieselbe Aufnahme mit Bedienelementen (Marc, 16.12.2026: „wenn es ein Video gibt, immer anzeigen“)
+    await expect(page.locator('.c-film video[controls]')).toHaveCount(1);
+    await expect(page.locator('.c-play, canvas[data-formation]')).toHaveCount(0);
     await expect(page.locator('.c-next')).toHaveAttribute('href', project.next);
     expect(errors).toEqual([]);
   });

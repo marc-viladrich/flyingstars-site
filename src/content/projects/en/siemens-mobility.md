@@ -96,7 +96,7 @@
         "title": "PowerPoint 3.0 at Wannsee",
         "text": "This time we were on the road as part of the InnoTrans international trade fair for transport technology. The company ‘Siemens Mobility’ was represented there with its stand and its innovations and asked for our support with a very special project. During the after-show party at the beautiful Wannsee-Terrassen in Berlin, we didn't fly a show, but showed that we can use our drone fleet creatively even without music. Instead of making the drones dance to music, we presented various motifs and animations to accompany a speech by the CEO: PowerPoint 3.0, so to speak.",
         "image": {
-          "src": "/assets/69e776542f367ab9e5868ab520a9ca95adc8b3d6cb927cf53fb2fbcda930a4a6.webp",
+          "src": "/assets/8683a99a155da0a5a215d5c5f119d6ff31bd7efff674d76c983931ce2e450282.webp",
           "alt": "ICE train formation above Wannsee",
           "caption": "ICE train formation above Wannsee"
         },
@@ -106,7 +106,7 @@
         "title": "The request",
         "text": "The enquiry about our special date was made via the Theim marketing agency. After making a few arrangements regarding the location, content of the show, background music and other circumstances, we were able to start planning and organising.",
         "image": {
-          "src": "/assets/aaaea3d8c103b287db87b34a7873cf79d02ddd53c7b667b43fc5f778570d79d9.webp",
+          "src": "/assets/4a8c8e6a4ffb0ee2ad939817bfc368888cbb9ed259772e4b7b2a2c00f0f7264a.webp",
           "alt": "“InnoTrans 2024” lettering",
           "caption": "“InnoTrans 2024” lettering"
         },
@@ -116,7 +116,7 @@
         "title": "The preparation",
         "text": "We usually base our shows on a musical sequence. However, because we had to stick to a spoken presentation this time, the preparation of the choreography differed slightly from what we are used to. We adapted the tempo of the changing images and movements to the pace of the speech and, as you can see in the video, we didn't turn the lecture into a dusty Power Point presentation. We asked the local Red Cross water rescue organisation to provide us with a take-off and landing zone, as the rescuers use a section of beach right next to the Wannsee terraces. The Red Cross kindly made this section available to us, as the neighbouring Wannsee swimming pool was closed at this time of year. As with all other shows, we obtained the authorisation from the Federal Aviation Authority.",
         "image": {
-          "src": "/assets/ae250a4087c4e23aee8da088381aa5ed721d8a1d2dfb47937267eb31c78da101.webp",
+          "src": "/assets/631a19d816031303611490505a247b06da2d31ae22896a44fc8c2fcb576ae897.webp",
           "alt": "Portrait of Werner von Siemens made of lights",
           "caption": "Portrait of Werner von Siemens made of lights"
         },
@@ -126,7 +126,7 @@
         "title": "The show",
         "text": "All the preparations had been made. There was only one thing standing in the way of our show. The weather. Before we start our preparations on site, we always check the weather forecast. In the run-up to the show, we saw a large storm front approaching that was due to pass over us on the exact date we had agreed. In order to allow the show to go ahead anyway, we contacted our contacts directly and recommended bringing the lecture forward by half an hour. As the weather made no exceptions, the organisers followed our recommendation and didn't regret it afterwards. Once we had cordoned off the security area and prepared our drones for take-off, we were ready to go. Our drones did a great job during the presentation, which was honoured by the smartphone cameras that were pulled out. Like Swiss clockwork, it then started to pour with rain just in time for the end of the presentation. We were drenched after dismantling, but happy and satisfied.",
         "image": {
-          "src": "/assets/9714b2b946f1b46ebac4cee0b17245ee67a63065cb79f75dcec81583b8717bdd.webp",
+          "src": "/assets/e38218ea4d8723247bf8fb66292ac763686a97c2d80633405298438c032fa828.webp",
           "alt": "Guests film the ICE drone formation",
           "caption": "Guests film the ICE drone formation"
         },
@@ -140,25 +140,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/69e776542f367ab9e5868ab520a9ca95adc8b3d6cb927cf53fb2fbcda930a4a6.webp",
+        "src": "/assets/8683a99a155da0a5a215d5c5f119d6ff31bd7efff674d76c983931ce2e450282.webp",
         "alt": "ICE train formation above Wannsee",
         "caption": "ICE train formation above Wannsee",
         "_key": "k_a86161c0cd717e552916"
       },
       {
-        "src": "/assets/aaaea3d8c103b287db87b34a7873cf79d02ddd53c7b667b43fc5f778570d79d9.webp",
+        "src": "/assets/4a8c8e6a4ffb0ee2ad939817bfc368888cbb9ed259772e4b7b2a2c00f0f7264a.webp",
         "alt": "“InnoTrans 2024” lettering",
         "caption": "“InnoTrans 2024” lettering",
         "_key": "k_6de6df09271b6139e49a"
       },
       {
-        "src": "/assets/ae250a4087c4e23aee8da088381aa5ed721d8a1d2dfb47937267eb31c78da101.webp",
+        "src": "/assets/631a19d816031303611490505a247b06da2d31ae22896a44fc8c2fcb576ae897.webp",
         "alt": "Portrait of Werner von Siemens made of lights",
         "caption": "Portrait of Werner von Siemens made of lights",
         "_key": "k_f343d9a27b1abea88109"
       },
       {
-        "src": "/assets/9714b2b946f1b46ebac4cee0b17245ee67a63065cb79f75dcec81583b8717bdd.webp",
+        "src": "/assets/e38218ea4d8723247bf8fb66292ac763686a97c2d80633405298438c032fa828.webp",
         "alt": "Guests film the ICE drone formation",
         "caption": "Guests film the ICE drone formation",
         "_key": "k_d7e62f824e35c862ca62"
@@ -223,10 +223,10 @@
   },
   "summary": "At InnoTrans, we timed our drone formations to the pace of the Siemens Mobility CEO's speech.",
   "cover": {
-    "src": "/assets/69e776542f367ab9e5868ab520a9ca95adc8b3d6cb927cf53fb2fbcda930a4a6.webp",
+    "src": "/assets/8683a99a155da0a5a215d5c5f119d6ff31bd7efff674d76c983931ce2e450282.webp",
     "alt": "ICE train formation above Wannsee",
-    "width": 1440,
-    "height": 618
+    "width": 2400,
+    "height": 1600
   },
   "featured": false,
   "draft": false,

@@ -96,7 +96,7 @@
         "title": "PowerPoint 3.0 aan de Wannsee",
         "text": "Siemens Mobility presenteerde zijn innovaties op de internationale vakbeurs voor verkeerstechniek InnoTrans. Het bedrijf vroeg onze hulp voor de afterparty op de Wannsee-Terrassen in Berlijn. We begeleidden de toespraak van de CEO zonder muziek. Onze drones maakten de beelden en animaties bij zijn verhaal. PowerPoint 3.0, zogezegd.",
         "image": {
-          "src": "/assets/69e776542f367ab9e5868ab520a9ca95adc8b3d6cb927cf53fb2fbcda930a4a6.webp",
+          "src": "/assets/8683a99a155da0a5a215d5c5f119d6ff31bd7efff674d76c983931ce2e450282.webp",
           "alt": "ICE-treinformatie boven de Wannsee",
           "caption": "ICE-treinformatie boven de Wannsee"
         },
@@ -106,7 +106,7 @@
         "title": "De aanvraag",
         "text": "De aanvraag kwam via marketingbureau Theim. Zodra we de locatie, inhoud, muzikale begeleiding en andere voorwaarden besproken hadden, begonnen we met de organisatie.",
         "image": {
-          "src": "/assets/aaaea3d8c103b287db87b34a7873cf79d02ddd53c7b667b43fc5f778570d79d9.webp",
+          "src": "/assets/4a8c8e6a4ffb0ee2ad939817bfc368888cbb9ed259772e4b7b2a2c00f0f7264a.webp",
           "alt": "Tekst ‘InnoTrans 2024’",
           "caption": "Tekst ‘InnoTrans 2024’"
         },
@@ -116,7 +116,7 @@
         "title": "De voorbereiding",
         "text": "Gewoonlijk baseren we onze choreografie op muziek. Hier stemden we de beweging en beeldwisselingen af op het spreektempo. In de video zien jullie hoe de presentatie eruitzag.\n\nVoor de start- en landingszone vroegen we de plaatselijke waterreddingsdienst van het Rode Kruis om een strook strand direct naast de Wannsee-Terrassen. De reddingsdienst stelde die beschikbaar omdat het naastgelegen Strandbad Wannsee in die periode gesloten was. We regelden zoals gebruikelijk de toestemming van het Duitse Luftfahrt-Bundesamt.",
         "image": {
-          "src": "/assets/ae250a4087c4e23aee8da088381aa5ed721d8a1d2dfb47937267eb31c78da101.webp",
+          "src": "/assets/631a19d816031303611490505a247b06da2d31ae22896a44fc8c2fcb576ae897.webp",
           "alt": "Portret van Werner von Siemens van lichtpunten",
           "caption": "Portret van Werner von Siemens van lichtpunten"
         },
@@ -126,7 +126,7 @@
         "title": "De uitvoering",
         "text": "We zagen in de weersverwachting dat een onweersfront precies op het afgesproken tijdstip zou passeren. Daarom namen we contact op met de organisatoren en stelden we voor om de toespraak een halfuur vroeger te houden. Ze stemden in. We zetten de veiligheidszone af en maakten de drones startklaar. Tijdens de toespraak haalden de gasten hun telefoons boven om de beelden te filmen. Precies aan het eind van de toespraak begon het te stortregenen. Na het afbouwen waren we doorweekt en tevreden.",
         "image": {
-          "src": "/assets/9714b2b946f1b46ebac4cee0b17245ee67a63065cb79f75dcec81583b8717bdd.webp",
+          "src": "/assets/e38218ea4d8723247bf8fb66292ac763686a97c2d80633405298438c032fa828.webp",
           "alt": "Gasten filmen de ICE-trein van drones",
           "caption": "Gasten filmen de ICE-trein van drones"
         },
@@ -140,25 +140,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/69e776542f367ab9e5868ab520a9ca95adc8b3d6cb927cf53fb2fbcda930a4a6.webp",
+        "src": "/assets/8683a99a155da0a5a215d5c5f119d6ff31bd7efff674d76c983931ce2e450282.webp",
         "alt": "ICE-treinformatie boven de Wannsee",
         "caption": "ICE-treinformatie boven de Wannsee",
         "_key": "k_a86161c0cd717e552916"
       },
       {
-        "src": "/assets/aaaea3d8c103b287db87b34a7873cf79d02ddd53c7b667b43fc5f778570d79d9.webp",
+        "src": "/assets/4a8c8e6a4ffb0ee2ad939817bfc368888cbb9ed259772e4b7b2a2c00f0f7264a.webp",
         "alt": "Tekst ‘InnoTrans 2024’",
         "caption": "Tekst ‘InnoTrans 2024’",
         "_key": "k_6de6df09271b6139e49a"
       },
       {
-        "src": "/assets/ae250a4087c4e23aee8da088381aa5ed721d8a1d2dfb47937267eb31c78da101.webp",
+        "src": "/assets/631a19d816031303611490505a247b06da2d31ae22896a44fc8c2fcb576ae897.webp",
         "alt": "Portret van Werner von Siemens van lichtpunten",
         "caption": "Portret van Werner von Siemens van lichtpunten",
         "_key": "k_f343d9a27b1abea88109"
       },
       {
-        "src": "/assets/9714b2b946f1b46ebac4cee0b17245ee67a63065cb79f75dcec81583b8717bdd.webp",
+        "src": "/assets/e38218ea4d8723247bf8fb66292ac763686a97c2d80633405298438c032fa828.webp",
         "alt": "Gasten filmen de ICE-trein van drones",
         "caption": "Gasten filmen de ICE-trein van drones",
         "_key": "k_d7e62f824e35c862ca62"
@@ -223,10 +223,10 @@
   },
   "summary": "Bij InnoTrans stemden we onze droneformaties af op het spreektempo van de CEO van Siemens Mobility.",
   "cover": {
-    "src": "/assets/69e776542f367ab9e5868ab520a9ca95adc8b3d6cb927cf53fb2fbcda930a4a6.webp",
+    "src": "/assets/8683a99a155da0a5a215d5c5f119d6ff31bd7efff674d76c983931ce2e450282.webp",
     "alt": "ICE-treinformatie boven de Wannsee",
-    "width": 1440,
-    "height": 618
+    "width": 2400,
+    "height": 1600
   },
   "featured": false,
   "draft": false,

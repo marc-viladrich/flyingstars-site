@@ -20,10 +20,10 @@
   },
   "summary": "Das Hufeisen der Colts über dem Olympiastadion. Sport · Berlin.",
   "cover": {
-    "src": "/media/wordpress/7918762312b4b049c7499b005366737a08b465e40cd750af30e414952fdcccd8.jpg",
+    "src": "/assets/83275094dca21ef0ffa1ea89caff919e64d5015501f4e8d849edff9126d45858.webp",
     "alt": "NFL Berlin Game – Drohnenshow von FlyingStars",
-    "width": 1600,
-    "height": 900
+    "width": 2400,
+    "height": 1600
   },
   "featured": true,
   "draft": false,
@@ -114,7 +114,7 @@
         "title": "Ein Team kommt nach Deutschland",
         "text": "Die Show erzählt die Reise der Colts: vom Hufeisen-Logo über die Umrisse von Indiana und ein Flugzeug bis nach Deutschland, dazu die Flaggen der USA und Deutschlands.",
         "image": {
-          "src": "/media/wordpress/cc83e971c91341ee73592b710fa4fc63ad6c066408a95027c0b0f916303ea67c.jpg",
+          "src": "/assets/0337d573420d7f216c6c325e22b8cb73b4293286dfa9cbc19060398a2e8c73fc.webp",
           "alt": "Das Hufeisen der Colts",
           "caption": "Das Hufeisen der Colts"
         },
@@ -136,7 +136,7 @@
         "title": "Zwei Genehmigungen statt einer",
         "text": "Drohnen in der Nähe eines NFL-Spiels brauchen neben der luftrechtlichen Genehmigung eine eigene Freigabe durch das Security Department der NFL. Beides haben wir übernommen.",
         "image": {
-          "src": "/media/wordpress/f394c4c1d8de7302ea971cd6541d0b07f6f83cec8c3b0962495adc34fdf8167f.jpg",
+          "src": "/assets/c569e5ac10a5fe98fe29978e3a294fa4d5f6970ec07ffbbd03e623aa8d73bad3.webp",
           "alt": "Shield über dem Stadion",
           "caption": "Shield über dem Stadion"
         },
@@ -147,7 +147,7 @@
         "title": "Nicht unser erstes NFL-Projekt",
         "text": "Schon im Januar 2024 haben wir mit 250 Drohnen über dem Münchner Olympiasee die Carolina Panthers als Gastgeber des Munich Game angekündigt.",
         "image": {
-          "src": "/media/wordpress/46d4e583b0546760a605e81644fd516bdb633aaf1659c352ad7a6c4cbc68397a.jpg",
+          "src": "/assets/e8a2e1f0c805b7a98ec11e504fee56c762aa41fb5d04c13a6ecf35e4448d61fe.webp",
           "alt": "Das NFL-Shield",
           "caption": "Das NFL-Shield"
         },
@@ -161,25 +161,25 @@
     },
     "gallery": [
       {
-        "src": "/media/wordpress/cc83e971c91341ee73592b710fa4fc63ad6c066408a95027c0b0f916303ea67c.jpg",
+        "src": "/assets/0337d573420d7f216c6c325e22b8cb73b4293286dfa9cbc19060398a2e8c73fc.webp",
         "alt": "Das Hufeisen der Colts – NFL Berlin Game",
         "caption": "Das Hufeisen der Colts",
         "_key": "k_50c52314d7ad61a8e48a"
       },
       {
-        "src": "/media/wordpress/d4e979cc7bb865cd00cc370165851d86ae421b212dcf58ae1e13f180929dca53.jpg",
+        "src": "/assets/681af3418b51447c39299203d07fc1bab354dbfc1713029087c573e236535fb4.webp",
         "alt": "Berlin Game 2025 – NFL Berlin Game",
         "caption": "Berlin Game 2025",
         "_key": "k_47d2b0fe5017db58e26f"
       },
       {
-        "src": "/media/wordpress/46d4e583b0546760a605e81644fd516bdb633aaf1659c352ad7a6c4cbc68397a.jpg",
+        "src": "/assets/e8a2e1f0c805b7a98ec11e504fee56c762aa41fb5d04c13a6ecf35e4448d61fe.webp",
         "alt": "Das NFL-Shield – NFL Berlin Game",
         "caption": "Das NFL-Shield",
         "_key": "k_4d7b34f1ad2192c30dee"
       },
       {
-        "src": "/media/wordpress/f394c4c1d8de7302ea971cd6541d0b07f6f83cec8c3b0962495adc34fdf8167f.jpg",
+        "src": "/assets/c569e5ac10a5fe98fe29978e3a294fa4d5f6970ec07ffbbd03e623aa8d73bad3.webp",
         "alt": "Shield über dem Stadion – NFL Berlin Game",
         "caption": "Shield über dem Stadion",
         "_key": "k_2ec936e436f29ce28df7"
@@ -191,7 +191,7 @@
         "_key": "k_6bf2223609796ee75f0c"
       },
       {
-        "src": "/media/wordpress/55de99871c0940ad771733aa16fba5eacb98e985432870582bc7324442146744.jpg",
+        "src": "/assets/bd2ae39f0a45d21d8c23e309368cb035edca3bf6054b5045ad5ca24ce094cdfb.webp",
         "alt": "Der Catch – NFL Berlin Game",
         "caption": "Der Catch",
         "_key": "k_00bc659c97c3f8596b55"

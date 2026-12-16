@@ -153,11 +153,6 @@
         "_key": "k_8c7df40b8dd221490542"
       }
     ],
-    "formation": {
-      "src": "/media/projekte/ford/formation.json",
-      "title": "Das Ford-Logo, Drohne für Drohne.",
-      "text": "Diese Punkte haben wir aus dem Originalvideo gelesen, jede Drohne an ihrer echten Position. Fahrt mit der Maus hindurch."
-    },
     "gallery": [
       {
         "src": "/media/wordpress/5ae3dcdaf67512c56011c33d20fb972212830c6a104ea1a7f672bb95daff1f86.jpg",

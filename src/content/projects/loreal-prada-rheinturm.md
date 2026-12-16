@@ -106,9 +106,9 @@
         "title": "Die Marke stimmt jedes Detail ab.",
         "text": "Das Design entstand im Austausch mit L’Oréal Deutschland und dem Team in Paris. Die Show verband den dreidimensionalen Flacon mit einem Mobile aus Flacons sowie den Schriftzügen PARADOXE und PRADA.",
         "image": {
-          "src": "/media/wordpress/07a3e4154a17009cad8fc4cc590253f564a2b0bd392858075951caa13cd1d253.png",
-          "alt": "Dreidimensionaler Flacon aus Drohnen am Nachthimmel",
-          "caption": "Dreidimensionaler Flacon aus Drohnen am Nachthimmel"
+          "src": "/assets/f6aa40a9f5342cf4f31c0370f66db08097d6334d0461ae86d75036d33a6ef604.webp",
+          "alt": "Schriftzug PARADOXE aus Drohnen über Düsseldorf",
+          "caption": "Schriftzug PARADOXE aus Drohnen über Düsseldorf"
         },
         "_key": "k_f3414cf56287d31f1e42"
       },
@@ -131,9 +131,15 @@
         "_key": "k_308c5d9a42d339fa17a8"
       },
       {
-        "src": "/media/wordpress/07a3e4154a17009cad8fc4cc590253f564a2b0bd392858075951caa13cd1d253.png",
-        "alt": "Dreidimensionaler Flacon aus Drohnen am Nachthimmel",
-        "caption": "Dreidimensionaler Flacon aus Drohnen am Nachthimmel",
+        "src": "/assets/423e97b8abb47500b3cc494a7f8417323546dc062aabeafa30d932ade8984fe2.webp",
+        "alt": "Schriftzug PRADA aus Drohnen über der Düsseldorfer Skyline mit Rheinturm",
+        "caption": "Schriftzug PRADA aus Drohnen über der Düsseldorfer Skyline mit Rheinturm",
+        "_key": "k_6a06dada4a1b2c3d4e5f"
+      },
+      {
+        "src": "/assets/f6aa40a9f5342cf4f31c0370f66db08097d6334d0461ae86d75036d33a6ef604.webp",
+        "alt": "Schriftzug PARADOXE aus Drohnen über Düsseldorf",
+        "caption": "Schriftzug PARADOXE aus Drohnen über Düsseldorf",
         "_key": "k_9fa07299e96a514d8795"
       },
       {
