@@ -178,5 +178,14 @@ test('tick.sh: Produktion aus sauberer Arbeitskopie von main, Editor-Abgleich da
     assert.match(await readlink(path.join(webroot,'_site','current.previous')),new RegExp(`current\\.release-${one}-`),'voriger Stand bleibt als current.previous');
     assert.equal((await status())['editor-sync'].ok,two);
     assert.equal(await readFile(path.join(hostClone,'build.txt'),'utf8'),'Entwurf, ungespeichert\n','Host-Klon unangetastet');
+
+    // Inhaltsfreigabe aus dem Editor: er aktiviert den neuen main-Stand selbst. Kein Neubau, kein Editor-Abgleich (Neustart).
+    await writeFile(path.join(dev,'build.txt'),'ok 3\n');git(dev,'commit','--quiet','-am','Inhalt');git(dev,'push','--quiet',origin,'main');
+    const three=git(dev,'rev-parse','HEAD'), release=path.join(webroot,'_site',`current.release-${three}-editor`);
+    await mkdir(release);await writeFile(path.join(release,'index.html'),'vom Editor\n');
+    spawnSync('sh',['-c',`ln -s '${release}' '${release}.lnk' && mv -f${process.platform==='darwin'?'h':'T'} '${release}.lnk' '${path.join(webroot,'_site','current')}'`]);
+    tick({FLYINGSTARS_HOST_UPDATE:`echo "$DEPLOY_EXPECTED_MAIN" >> '${hostUpdates}'`});
+    assert.deepEqual(await live(),{sha:three,html:'vom Editor\n'},'vom Editor aktivierter Stand bleibt');
+    assert.equal((await lines(hostUpdates)).length,2,'kein Editor-Abgleich nach einer Inhaltsfreigabe');
   } finally {await rm(dir,{recursive:true,force:true});}
 });

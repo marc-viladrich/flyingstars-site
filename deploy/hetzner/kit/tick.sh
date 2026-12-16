@@ -191,7 +191,9 @@ host_update() { # <sha>; Build in den Schatten-Webroot, nie nach _site/current
 editor_sync() {
   [ -d "$site/.git" ] || return 0
   live=$(current_production)
-  [ -n "$live" ] || return 0
+  # Nur für Stände, die tick.sh selbst aktiviert hat (Code-Deploys). Veröffentlicht der Editor Inhalte, aktiviert er
+  # den Stand selbst und läuft schon darauf; ein Abgleich hieße dort nur ein unnötiger Editor-Neustart je Freigabe.
+  [ -n "$live" ] && [ "$(cat "$run/state/production.ok" 2>/dev/null)" = "$live" ] || return 0
   should_build editor-sync "$live" "$(cat "$run/state/editor-sync.ok" 2>/dev/null)" || return 0
   say "Editor-Abgleich: host-update.mjs für $live (Produktion ist bereits aktiv und bleibt es)"
   if with_build_lock host_update "$live"; then
