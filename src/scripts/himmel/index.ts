@@ -30,16 +30,24 @@ export function initHimmel(loadFolge?: FolgeLoader) {
       setTimeout(ready, 2500);
     } else setTimeout(ready, 1500);
   };
-  // 23.11.: nur mit Bühne, und erst wenn eine bis auf zwei Fensterhöhen heran ist (buehnen.ts)
+  // 23.11.: nur mit Bühne, und erst wenn eine im ersten Blick liegt oder nach dem ersten Scrollen auf zwei Fensterhöhen heran ist (buehnen.ts)
   const stages = [...document.querySelectorAll(STAGES)];
   if (!stages.length) return;
   let near = false, cleared = false;
   const maybe = () => { if (near && cleared) start(); };
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { near = true; io.disconnect(); maybe(); }
-  }, { rootMargin: '200% 0px 200% 0px' });
-  stages.forEach((el) => io.observe(el));
+  let io: IntersectionObserver | null = null;
+  const watch = (rootMargin: string) => {
+    io?.disconnect();
+    io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { near = true; io?.disconnect(); io = null; maybe(); }
+    }, { rootMargin });
+    stages.forEach((el) => io!.observe(el));
+  };
+  watch(scrollY > 0 ? '200% 0px 200% 0px' : '0px');
   const clear = () => { cleared = true; maybe(); };
-  addEventListener('scroll', clear, { once: true, passive: true });
+  addEventListener('scroll', () => {
+    if (!near) watch('200% 0px 200% 0px');
+    clear();
+  }, { once: true, passive: true });
   if (document.readyState === 'complete') afterFirstView(clear); else addEventListener('load', () => afterFirstView(clear), { once: true });
 }
