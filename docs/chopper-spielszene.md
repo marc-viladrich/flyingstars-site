@@ -55,14 +55,16 @@ Der Greifpunkt folgt weiterhin dem Kopf und dem geöffneten Kiefer. Das Rig beh�
 
 Für das Team einmal `<ChopperPeek />` einbinden und den Eintrag mit `data-chopper-peek` markieren.
 Maus, Tastaturfokus oder Tipp laden die Formation beim ersten Auslösen. Am rechten Rand schaut Chopper
-mit angehobener Pfote herein, dreht den Salto aus `happyPose` und verschwindet nach 3,65 Sekunden.
+mit angehobener Pfote etwa zur Hälfte herein. Der Rückwärtssalto aus `happyPose` dreht sich direkt
+an der Bildschirmkante. Aus der Landung wendet er sich im Sprung und verschwindet nach 2,45 Sekunden
+wieder rechts. Die Wende und die verkürzte Zeitachse gehören nur zum Team-Auftritt in `chopper-peek.js`.
 Währenddessen und weitere 900 ms bleibt der Auslöser gesperrt. Bewegungspause oder reduzierte Bewegung
 verhindern den Start und brechen einen laufenden Auftritt ab.
 
 ## Prüfen
 
 ```sh
-node --test src/scripts/effects/chopper-rig.test.mjs scripts/chopper-play.test.mjs
+node --test src/scripts/effects/chopper-rig.test.mjs src/scripts/effects/chopper-peek.test.mjs scripts/chopper-play.test.mjs
 ```
 
 `chopper-rig.test.mjs` prüft:
