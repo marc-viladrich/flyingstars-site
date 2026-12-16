@@ -362,14 +362,9 @@ html.motion-paused { scroll-behavior: auto !important; }
   html *, html *::before, html *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   html { scroll-behavior: auto !important; }
 }
-/* Seitenwechsel: die neue Seite blendet in 140 ms aus dem dunklen Grund ein (Marc, 16.12.2026). Bewusst OHNE View
-   Transitions: deren Schnappschüsse zeigten in Chrome weiße Flächen (alt wie neu), das schließt nur ein Weg ohne
-   Schnappschuss aus. Das Weiß kann so nicht entstehen: <html> trägt den Grund schon als Inline-Stil (vor dem CSS),
-   Chrome hält die alte Seite bis zum ersten Bild der neuen, und der Fade läuft nur auf body über diesem Grund.
-   Nur bei Wechseln innerhalb der Seite (Referrer gleicher Herkunft, Klasse page-fade aus dem Inline-Skript in
-   Base.astro), nicht beim ersten Aufruf von außen; bei reduzierter Bewegung oder Pause-Knopf kein Fade. */
-@keyframes page-fade { from { opacity: 0; } }
-html.page-fade body { animation: page-fade 140ms ease-out backwards; }
+/* Seitenwechsel ohne Übergang (Marc, 16.12.2026): View Transitions und Fade sind entfernt, weil Chrome beim Wechsel
+   weiß aufblitzte. Gegen Weiß vor dem ersten Bild: <meta name="color-scheme" content="dark"> und der Grund als
+   Inline-Stil am <html> in Base.astro. */
 
 /* Unterstrich-Effekt für eigenständige Textlinks: EINE Regel für die ganze Seite (Runde 20c, Marc 04.11.2026: einheitlich
    und zentral gepflegt). Linie im Logoverlauf, zeichnet sich in 0,4 s von links ein und zieht sich nach rechts zurück,
