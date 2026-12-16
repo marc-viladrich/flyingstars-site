@@ -22,9 +22,9 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
-    "width": 426,
-    "height": 240,
+    "src": "/assets/0461269509e44b471a7701e7cab3a447bba3a810439271bca606e317da7a3735.webp",
+    "width": 2400,
+    "height": 1350,
     "alt": "Grüner Würfel über dem Festivalgelände"
   },
   "showcase": {
@@ -123,7 +123,7 @@
         "title": "Drohnen über dem Festivalsee",
         "text": "Für das Sonnemondsterne Festival durften wir vor über 30.000 Besuchern die erste Drohnen-Show fliegen.\n\nSpielort: Festivalgelände, Wetteraweg, Saalburg-Ebersdorf.",
         "image": {
-          "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
+          "src": "/assets/0461269509e44b471a7701e7cab3a447bba3a810439271bca606e317da7a3735.webp",
           "alt": "Grüner Würfel über dem Festivalgelände",
           "caption": "Grüner Würfel über dem Festivalgelände"
         },
@@ -133,7 +133,7 @@
         "title": "Die Anfrage",
         "text": "Das Sonnemondsterne Festival kam einen Monat vor ihrer Veranstaltung auf uns zu, weil sie etwas Neues auf dem Festival ausprobieren wollten. Als Generalprobe für eine regelmäßige Drohnen-Show in den nächsten Jahren, sollte dieses Jahr zusätzlich zu dem Feuerwerk eine Show stattfinden.",
         "image": {
-          "src": "/assets/bddf8c7c3144ddfb9a437497d0b4334128ef1da20e2b8e05a3e98e21a633408e.webp",
+          "src": "/assets/6e7e25e2180fe65e4cfd7c76e9196654fc57ea0061d15c917f173b3e4fc349bc.webp",
           "alt": "SMS-Oktopus über dem Publikum",
           "caption": "SMS-Oktopus über dem Publikum"
         },
@@ -143,7 +143,7 @@
         "title": "Die Vorbereitung",
         "text": "Der Kunde hat sich passend zur elektronischen Musik eine sehr dynamische Show gewünscht. Hierzu haben wir Elemente wie die Laufschrift oder das Männchen entwickelt. Außerdem sollte hinter einer Bühne aufgebaut und über dem See geflogen werden. Der See hatte außerdem verschiedene Wasserstände, welche die Planung anhand der Satellitenbilder erschwerte.",
         "image": {
-          "src": "/assets/d3df3e0c5e3c08cdbd3b8768f6ab629a0f8e1c615699d210a3d31547ec739ed4.webp",
+          "src": "/assets/a15df0fd80178e3a3a1422dcf753fe78415908e1d66dc01144ea411716897139.webp",
           "alt": "Violett leuchtende Figur",
           "caption": "Violett leuchtende Figur"
         },
@@ -158,7 +158,7 @@
         "title": "Das Fazit",
         "text": "Der Kunde und die Gäste waren sehr beeindruckt von der Drohnen-Show. Für das Sonnemondsterne Festival war es ein gelungenes Experiment. Für die nächsten Jahre waren damals größere Shows mit mehr Drohnen geplant.",
         "image": {
-          "src": "/assets/8b7c6fa923204c2241d1ae2fac85dc1eb42aa2b2c0340f578ec5097fd2d77678.webp",
+          "src": "/assets/bc412c79c22f330179cea53a9a7895220b8c8cc9c6fb2261516d67e681e17227.webp",
           "alt": "Kreisförmige Lichtformation",
           "caption": "Kreisförmige Lichtformation"
         },
@@ -167,25 +167,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
+        "src": "/assets/0461269509e44b471a7701e7cab3a447bba3a810439271bca606e317da7a3735.webp",
         "alt": "Grüner Würfel über dem Festivalgelände",
         "caption": "Grüner Würfel über dem Festivalgelände",
         "_key": "k_0480f579859a0b262323"
       },
       {
-        "src": "/assets/d3df3e0c5e3c08cdbd3b8768f6ab629a0f8e1c615699d210a3d31547ec739ed4.webp",
+        "src": "/assets/a15df0fd80178e3a3a1422dcf753fe78415908e1d66dc01144ea411716897139.webp",
         "alt": "Violett leuchtende Figur",
         "caption": "Violett leuchtende Figur",
         "_key": "k_e5d5ca3d88da0585d139"
       },
       {
-        "src": "/assets/bddf8c7c3144ddfb9a437497d0b4334128ef1da20e2b8e05a3e98e21a633408e.webp",
+        "src": "/assets/6e7e25e2180fe65e4cfd7c76e9196654fc57ea0061d15c917f173b3e4fc349bc.webp",
         "alt": "SMS-Oktopus über dem Publikum",
         "caption": "SMS-Oktopus über dem Publikum",
         "_key": "k_410728ad0b384baf9ceb"
       },
       {
-        "src": "/assets/8b7c6fa923204c2241d1ae2fac85dc1eb42aa2b2c0340f578ec5097fd2d77678.webp",
+        "src": "/assets/bc412c79c22f330179cea53a9a7895220b8c8cc9c6fb2261516d67e681e17227.webp",
         "alt": "Kreisförmige Lichtformation",
         "caption": "Kreisförmige Lichtformation",
         "_key": "k_4b24546d017006d27aa4"

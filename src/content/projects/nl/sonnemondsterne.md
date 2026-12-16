@@ -101,7 +101,7 @@
         "title": "Drones boven het festivalmeer",
         "text": "Op SonneMondSterne vlogen we voor het eerst een droneshow op het festival, voor meer dan 30.000 bezoekers.\n\nSpeellocatie: Festivalterrein, Wetteraweg, Saalburg-Ebersdorf.",
         "image": {
-          "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
+          "src": "/assets/0461269509e44b471a7701e7cab3a447bba3a810439271bca606e317da7a3735.webp",
           "alt": "Groene kubus boven het festivalterrein",
           "caption": "Groene kubus boven het festivalterrein"
         },
@@ -111,7 +111,7 @@
         "title": "De aanvraag",
         "text": "De organisatie benaderde ons een maand voor het festival. Ze wilde iets nieuws proberen. Naast het vuurwerk kwam er dat jaar een droneshow, als proef voor een vaste plek in het programma van volgende edities.",
         "image": {
-          "src": "/assets/bddf8c7c3144ddfb9a437497d0b4334128ef1da20e2b8e05a3e98e21a633408e.webp",
+          "src": "/assets/6e7e25e2180fe65e4cfd7c76e9196654fc57ea0061d15c917f173b3e4fc349bc.webp",
           "alt": "SMS-octopus boven het publiek",
           "caption": "SMS-octopus boven het publiek"
         },
@@ -121,7 +121,7 @@
         "title": "De voorbereiding",
         "text": "Bij de elektronische muziek wilde de organisatie een dynamische show. Daarom ontwikkelden we een lichtkrant en een lopend figuurtje. De opbouw was achter een podium gepland, de vlucht boven het meer. Wisselende waterstanden maakten het plannen met satellietbeelden lastiger.",
         "image": {
-          "src": "/assets/d3df3e0c5e3c08cdbd3b8768f6ab629a0f8e1c615699d210a3d31547ec739ed4.webp",
+          "src": "/assets/a15df0fd80178e3a3a1422dcf753fe78415908e1d66dc01144ea411716897139.webp",
           "alt": "Violet oplichtend figuurtje",
           "caption": "Violet oplichtend figuurtje"
         },
@@ -136,7 +136,7 @@
         "title": "De terugblik",
         "text": "De organisatie en het publiek waren onder de indruk. Voor het festival was de proef geslaagd. Destijds waren er plannen voor grotere shows met meer drones op volgende edities.",
         "image": {
-          "src": "/assets/8b7c6fa923204c2241d1ae2fac85dc1eb42aa2b2c0340f578ec5097fd2d77678.webp",
+          "src": "/assets/bc412c79c22f330179cea53a9a7895220b8c8cc9c6fb2261516d67e681e17227.webp",
           "alt": "Cirkelvormige lichtformatie",
           "caption": "Cirkelvormige lichtformatie"
         },
@@ -145,25 +145,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
+        "src": "/assets/0461269509e44b471a7701e7cab3a447bba3a810439271bca606e317da7a3735.webp",
         "alt": "Groene kubus boven het festivalterrein",
         "caption": "Groene kubus boven het festivalterrein",
         "_key": "k_0480f579859a0b262323"
       },
       {
-        "src": "/assets/d3df3e0c5e3c08cdbd3b8768f6ab629a0f8e1c615699d210a3d31547ec739ed4.webp",
+        "src": "/assets/a15df0fd80178e3a3a1422dcf753fe78415908e1d66dc01144ea411716897139.webp",
         "alt": "Violet oplichtend figuurtje",
         "caption": "Violet oplichtend figuurtje",
         "_key": "k_e5d5ca3d88da0585d139"
       },
       {
-        "src": "/assets/bddf8c7c3144ddfb9a437497d0b4334128ef1da20e2b8e05a3e98e21a633408e.webp",
+        "src": "/assets/6e7e25e2180fe65e4cfd7c76e9196654fc57ea0061d15c917f173b3e4fc349bc.webp",
         "alt": "SMS-octopus boven het publiek",
         "caption": "SMS-octopus boven het publiek",
         "_key": "k_410728ad0b384baf9ceb"
       },
       {
-        "src": "/assets/8b7c6fa923204c2241d1ae2fac85dc1eb42aa2b2c0340f578ec5097fd2d77678.webp",
+        "src": "/assets/bc412c79c22f330179cea53a9a7895220b8c8cc9c6fb2261516d67e681e17227.webp",
         "alt": "Cirkelvormige lichtformatie",
         "caption": "Cirkelvormige lichtformatie",
         "_key": "k_4b24546d017006d27aa4"
@@ -236,10 +236,10 @@
   },
   "summary": "Voor SonneMondSterne vlogen we de eerste droneshow van het festival boven het meer, voor ruim 30.000 bezoekers.",
   "cover": {
-    "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
+    "src": "/assets/0461269509e44b471a7701e7cab3a447bba3a810439271bca606e317da7a3735.webp",
     "alt": "Groene kubus boven het festivalterrein",
-    "width": 426,
-    "height": 240
+    "width": 2400,
+    "height": 1350
   },
   "featured": false,
   "draft": false,
