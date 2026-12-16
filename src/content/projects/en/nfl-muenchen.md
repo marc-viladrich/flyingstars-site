@@ -111,9 +111,9 @@
         "title": "The announcement at the Olympiapark",
         "text": "To announce the 2024 NFL team for the \"International Game\" in Munich, we showcased the Carolina Panthers at the Olympiapark.\n\nVenue: Olympiapark, Spiridon-Louis-Ring, Munich.",
         "image": {
-          "src": "/assets/70c3fa4a3640a429bdb28db657a617f81c5d806279757ef3c8ad3661286f0b36.webp",
-          "alt": "Football motif above the Olympic Stadium",
-          "caption": "Football motif above the Olympic Stadium"
+          "src": "/assets/33f22d38757899e279c633e876df80501a8ea09fa4ddd9abb428bf0cc5ce8d6a.webp",
+          "alt": "Panther head above the Olympiapark",
+          "caption": "Panther head above the Olympiapark"
         },
         "_key": "k_b1b88c8efcfb75e0788b"
       },
@@ -121,9 +121,9 @@
         "title": "The request",
         "text": "The request came at very short notice, just 10 days before the planned show date. The agency \"brands and emotions\" was commissioned by the NFL team \"Carolina Panthers\" to announce them as the home team for the 2024 NFL game in Munich. The drone show was primarily intended to be recorded as content for social media. For this, it was important to have a landmark from Munich in the background: The Olympic Stadium!",
         "image": {
-          "src": "/assets/a670cdcef3fc595e6e0218aeb30bd374fa95cc01423fa00cf0bb4609e40b8cee.webp",
-          "alt": "“Keep Pounding” lettering",
-          "caption": "“Keep Pounding” lettering"
+          "src": "/assets/360d0e29c4c999c57350a8bbbc3aefbe6c08037d7f7dcfa4b105ef3db015058b.webp",
+          "alt": "“2024 Munich Game” lettering",
+          "caption": "“2024 Munich Game” lettering"
         },
         "_key": "k_811535d45e6410dfd4ca"
       },
@@ -141,7 +141,7 @@
         "title": "The show",
         "text": "The weather on the night of the show was not optimal for a drone performance. It was very cold and foggy. The cold affects the endurance of batteries. However, since we always account for safety margins in our shows, our drones managed to perform throughout the entire show. The fog also did not hinder the success. Thanks to the excellent brightness of our drones, the footage was still a highlight. We were also able to compensate for the lack of an on-site meeting due to the tight preparation time with precise planning. We flew over the Olympic Lake to ensure the videographer had the perfect view of the show with the Olympic Stadium in the background.",
         "image": {
-          "src": "/assets/27b59430d2ceabc6b0ed5964a8346185820fb9fc1193c77f46c9ffde4f0146be.webp",
+          "src": "/assets/268008198120cc440fe4aa8f59ee25db611a50798e32e9df4b333ce5cc9f5dea.webp",
           "alt": "Purple football formation in the fog",
           "caption": "Purple football formation in the fog"
         },
@@ -151,7 +151,7 @@
         "title": "The outcome",
         "text": "The show was a complete success. In addition to the extensive reach of the show in the Munich night sky, it was also broadcast on television and showcased to the nearly 2 million followers of the Carolina Panthers on Instagram. The Carolina Panthers, as the agency's client, were completely satisfied with the design and execution of the show.",
         "image": {
-          "src": "/assets/58b086c41c12782287a6190a622f9f68350ac1f5487d9cd1f2f650abf8dcd016.webp",
+          "src": "/assets/26c2d22cd086574d14c2baad53e2f600eba6c69ebd7b739c69ff183e759ecf4a.webp",
           "alt": "NFL motif above the Olympic Lake",
           "caption": "NFL motif above the Olympic Lake"
         },
@@ -160,27 +160,27 @@
     ],
     "gallery": [
       {
-        "src": "/assets/70c3fa4a3640a429bdb28db657a617f81c5d806279757ef3c8ad3661286f0b36.webp",
+        "src": "/assets/e0ae5f977de167f10ad6c995fa66aac51e870e90ba72d0c576726c960a2f7ddb.webp",
         "alt": "Football motif above the Olympic Stadium",
         "caption": "Football motif above the Olympic Stadium",
         "_key": "k_88868081659faa7d0d0d"
       },
       {
-        "src": "/assets/58b086c41c12782287a6190a622f9f68350ac1f5487d9cd1f2f650abf8dcd016.webp",
+        "src": "/assets/26c2d22cd086574d14c2baad53e2f600eba6c69ebd7b739c69ff183e759ecf4a.webp",
         "alt": "NFL motif above the Olympic Lake",
         "caption": "NFL motif above the Olympic Lake",
         "_key": "k_350d535f4f3f4ac551ee"
       },
       {
-        "src": "/assets/27b59430d2ceabc6b0ed5964a8346185820fb9fc1193c77f46c9ffde4f0146be.webp",
+        "src": "/assets/268008198120cc440fe4aa8f59ee25db611a50798e32e9df4b333ce5cc9f5dea.webp",
         "alt": "Purple football formation in the fog",
         "caption": "Purple football formation in the fog",
         "_key": "k_0d31cb7632df10058dfc"
       },
       {
-        "src": "/assets/a670cdcef3fc595e6e0218aeb30bd374fa95cc01423fa00cf0bb4609e40b8cee.webp",
-        "alt": "“Keep Pounding” lettering",
-        "caption": "“Keep Pounding” lettering",
+        "src": "/assets/360d0e29c4c999c57350a8bbbc3aefbe6c08037d7f7dcfa4b105ef3db015058b.webp",
+        "alt": "“2024 Munich Game” lettering",
+        "caption": "“2024 Munich Game” lettering",
         "_key": "k_f9ee901c614b7a4e7346"
       },
       {
@@ -196,19 +196,19 @@
         "_key": "k_8f93733e1a3cfb472987"
       },
       {
-        "src": "/assets/1637e668f1d2c2599ba28cc3fd852b60556acb81349350c15a9b76e3a8c99f2a.webp",
+        "src": "/assets/236cfaaec3fb8db2c4ef64a7a19a46978254757028f79d252693536fbbb52fdb.webp",
         "alt": "Purple NFL formation in front of the Olympic Stadium",
         "caption": "Purple NFL formation in front of the Olympic Stadium",
         "_key": "k_484582f72d7eaaf3f261"
       },
       {
-        "src": "/assets/aff4b8ed88d52416091f62e953847af0afcab3e44a107c209eff4bc33085713f.webp",
+        "src": "/assets/5df783f4144c7c19c202e6b67d4580ef8fab1af5f2d1c76c7981cb8ebeacb869.webp",
         "alt": "Red letters as the NFL shield takes shape",
         "caption": "Red letters as the NFL shield takes shape",
         "_key": "k_b5eb6608836fe6da649d"
       },
       {
-        "src": "/assets/c263d75e6ccec0aa17d142cbc6c2b52c312855383fff34c9604a12628d6b5c96.webp",
+        "src": "/assets/f214c7d4e773c4f1c3b952a2954e2fa15920d568c511b5b4475fb7de94d03c76.webp",
         "alt": "The completed NFL shield in the air",
         "caption": "The completed NFL shield in the air",
         "_key": "k_caf6b79260c2e18a981d"
@@ -276,10 +276,10 @@
   },
   "summary": "For the 2024 NFL Munich Game, we announced the Carolina Panthers with a drone show in front of Munich's Olympic Stadium.",
   "cover": {
-    "src": "/assets/70c3fa4a3640a429bdb28db657a617f81c5d806279757ef3c8ad3661286f0b36.webp",
+    "src": "/assets/e0ae5f977de167f10ad6c995fa66aac51e870e90ba72d0c576726c960a2f7ddb.webp",
     "alt": "Football motif above the Olympic Stadium",
-    "width": 1440,
-    "height": 818
+    "width": 1920,
+    "height": 1080
   },
   "featured": false,
   "draft": false,

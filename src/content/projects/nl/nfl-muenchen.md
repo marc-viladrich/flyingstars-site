@@ -111,9 +111,9 @@
         "title": "De aankondiging in het Olympiapark",
         "text": "Voor de aankondiging van het NFL International Game van 2024 in München stelden we de Carolina Panthers voor in het Olympiapark.\n\nSpeellocatie: Olympiapark, Spiridon-Louis-Ring, München.",
         "image": {
-          "src": "/assets/70c3fa4a3640a429bdb28db657a617f81c5d806279757ef3c8ad3661286f0b36.webp",
-          "alt": "Footballmotief boven het Olympiastadion",
-          "caption": "Footballmotief boven het Olympiastadion"
+          "src": "/assets/33f22d38757899e279c633e876df80501a8ea09fa4ddd9abb428bf0cc5ce8d6a.webp",
+          "alt": "Pantherkop boven het Olympiapark",
+          "caption": "Pantherkop boven het Olympiapark"
         },
         "_key": "k_b1b88c8efcfb75e0788b"
       },
@@ -121,9 +121,9 @@
         "title": "De aanvraag",
         "text": "De aanvraag kwam tien dagen voor de geplande show. De Carolina Panthers schakelden het bureau brands and emotions in om hen als thuisploeg van de NFL-wedstrijd in München aan te kondigen. De show was vooral bedoeld voor opnames voor sociale media. Daarom moest een herkenbare plek uit München in beeld komen: het Olympiastadion.",
         "image": {
-          "src": "/assets/a670cdcef3fc595e6e0218aeb30bd374fa95cc01423fa00cf0bb4609e40b8cee.webp",
-          "alt": "Tekst ‘Keep Pounding’",
-          "caption": "Tekst ‘Keep Pounding’"
+          "src": "/assets/360d0e29c4c999c57350a8bbbc3aefbe6c08037d7f7dcfa4b105ef3db015058b.webp",
+          "alt": "Tekst ‘2024 Munich Game’",
+          "caption": "Tekst ‘2024 Munich Game’"
         },
         "_key": "k_811535d45e6410dfd4ca"
       },
@@ -141,7 +141,7 @@
         "title": "De uitvoering",
         "text": "Op de avond van de show was het koud en mistig. Door de kou gaan accu's korter mee. Dankzij de veiligheidsmarges waarmee we rekenen, hielden de drones het de hele show vol. Hun heldere licht bleef ook door de mist goed zichtbaar op de opnames. Voor een bezoek vooraf was geen tijd, dus planden we de vlucht zorgvuldig op afstand. We vlogen boven de Olympiasee, zodat de videograaf de show met het Olympiastadion op de achtergrond kon opnemen.",
         "image": {
-          "src": "/assets/27b59430d2ceabc6b0ed5964a8346185820fb9fc1193c77f46c9ffde4f0146be.webp",
+          "src": "/assets/268008198120cc440fe4aa8f59ee25db611a50798e32e9df4b333ce5cc9f5dea.webp",
           "alt": "Violette footballformatie in de mist",
           "caption": "Violette footballformatie in de mist"
         },
@@ -151,7 +151,7 @@
         "title": "De terugblik",
         "text": "De show was in de Münchense nachthemel te zien, werd op televisie uitgezonden en bereikte via Instagram de bijna twee miljoen volgers van de Carolina Panthers. De Panthers waren tevreden over het ontwerp en de uitvoering.",
         "image": {
-          "src": "/assets/58b086c41c12782287a6190a622f9f68350ac1f5487d9cd1f2f650abf8dcd016.webp",
+          "src": "/assets/26c2d22cd086574d14c2baad53e2f600eba6c69ebd7b739c69ff183e759ecf4a.webp",
           "alt": "NFL-motief boven de Olympiasee",
           "caption": "NFL-motief boven de Olympiasee"
         },
@@ -160,27 +160,27 @@
     ],
     "gallery": [
       {
-        "src": "/assets/70c3fa4a3640a429bdb28db657a617f81c5d806279757ef3c8ad3661286f0b36.webp",
+        "src": "/assets/e0ae5f977de167f10ad6c995fa66aac51e870e90ba72d0c576726c960a2f7ddb.webp",
         "alt": "Footballmotief boven het Olympiastadion",
         "caption": "Footballmotief boven het Olympiastadion",
         "_key": "k_88868081659faa7d0d0d"
       },
       {
-        "src": "/assets/58b086c41c12782287a6190a622f9f68350ac1f5487d9cd1f2f650abf8dcd016.webp",
+        "src": "/assets/26c2d22cd086574d14c2baad53e2f600eba6c69ebd7b739c69ff183e759ecf4a.webp",
         "alt": "NFL-motief boven de Olympiasee",
         "caption": "NFL-motief boven de Olympiasee",
         "_key": "k_350d535f4f3f4ac551ee"
       },
       {
-        "src": "/assets/27b59430d2ceabc6b0ed5964a8346185820fb9fc1193c77f46c9ffde4f0146be.webp",
+        "src": "/assets/268008198120cc440fe4aa8f59ee25db611a50798e32e9df4b333ce5cc9f5dea.webp",
         "alt": "Violette footballformatie in de mist",
         "caption": "Violette footballformatie in de mist",
         "_key": "k_0d31cb7632df10058dfc"
       },
       {
-        "src": "/assets/a670cdcef3fc595e6e0218aeb30bd374fa95cc01423fa00cf0bb4609e40b8cee.webp",
-        "alt": "Tekst ‘Keep Pounding’",
-        "caption": "Tekst ‘Keep Pounding’",
+        "src": "/assets/360d0e29c4c999c57350a8bbbc3aefbe6c08037d7f7dcfa4b105ef3db015058b.webp",
+        "alt": "Tekst ‘2024 Munich Game’",
+        "caption": "Tekst ‘2024 Munich Game’",
         "_key": "k_f9ee901c614b7a4e7346"
       },
       {
@@ -196,19 +196,19 @@
         "_key": "k_8f93733e1a3cfb472987"
       },
       {
-        "src": "/assets/1637e668f1d2c2599ba28cc3fd852b60556acb81349350c15a9b76e3a8c99f2a.webp",
+        "src": "/assets/236cfaaec3fb8db2c4ef64a7a19a46978254757028f79d252693536fbbb52fdb.webp",
         "alt": "Violette NFL-formatie voor het Olympiastadion",
         "caption": "Violette NFL-formatie voor het Olympiastadion",
         "_key": "k_484582f72d7eaaf3f261"
       },
       {
-        "src": "/assets/aff4b8ed88d52416091f62e953847af0afcab3e44a107c209eff4bc33085713f.webp",
+        "src": "/assets/5df783f4144c7c19c202e6b67d4580ef8fab1af5f2d1c76c7981cb8ebeacb869.webp",
         "alt": "Rode letters terwijl het NFL-wapen vorm krijgt",
         "caption": "Rode letters terwijl het NFL-wapen vorm krijgt",
         "_key": "k_b5eb6608836fe6da649d"
       },
       {
-        "src": "/assets/c263d75e6ccec0aa17d142cbc6c2b52c312855383fff34c9604a12628d6b5c96.webp",
+        "src": "/assets/f214c7d4e773c4f1c3b952a2954e2fa15920d568c511b5b4475fb7de94d03c76.webp",
         "alt": "Het voltooide NFL-wapen in de lucht",
         "caption": "Het voltooide NFL-wapen in de lucht",
         "_key": "k_caf6b79260c2e18a981d"
@@ -276,10 +276,10 @@
   },
   "summary": "Voor de NFL Munich Game 2024 kondigden we de Carolina Panthers aan met een droneshow voor het Olympiastadion in München.",
   "cover": {
-    "src": "/assets/70c3fa4a3640a429bdb28db657a617f81c5d806279757ef3c8ad3661286f0b36.webp",
+    "src": "/assets/e0ae5f977de167f10ad6c995fa66aac51e870e90ba72d0c576726c960a2f7ddb.webp",
     "alt": "Footballmotief boven het Olympiastadion",
-    "width": 1440,
-    "height": 818
+    "width": 1920,
+    "height": 1080
   },
   "featured": false,
   "draft": false,

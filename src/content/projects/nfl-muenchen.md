@@ -25,9 +25,9 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/70c3fa4a3640a429bdb28db657a617f81c5d806279757ef3c8ad3661286f0b36.webp",
-    "width": 1440,
-    "height": 818,
+    "src": "/assets/e0ae5f977de167f10ad6c995fa66aac51e870e90ba72d0c576726c960a2f7ddb.webp",
+    "width": 1920,
+    "height": 1080,
     "alt": "Football-Motiv über dem Olympiastadion"
   },
   "showcase": {
@@ -136,9 +136,9 @@
         "title": "Die Ankündigung im Olympiapark",
         "text": "Für die Ankündigung des NFL Teams für das \"International Game\" in München, haben wir die Carolina Panthers im Olympiapark vorgestellt.\n\nSpielort: Olympiapark München, Spiridon-Louis-Ring.",
         "image": {
-          "src": "/assets/70c3fa4a3640a429bdb28db657a617f81c5d806279757ef3c8ad3661286f0b36.webp",
-          "alt": "Football-Motiv über dem Olympiastadion",
-          "caption": "Football-Motiv über dem Olympiastadion"
+          "src": "/assets/33f22d38757899e279c633e876df80501a8ea09fa4ddd9abb428bf0cc5ce8d6a.webp",
+          "alt": "Panther-Kopf über dem Olympiapark",
+          "caption": "Panther-Kopf über dem Olympiapark"
         },
         "_key": "k_b1b88c8efcfb75e0788b"
       },
@@ -146,9 +146,9 @@
         "title": "Die Anfrage",
         "text": "Die Anfrage kam sehr kurzfristig 10 Tage vor dem geplanten Showtermin. Die Agentur \"brands and emotions\" wurde von dem NFL Team \"Carolina Panthers\" gebucht, um sie als Heimteam des NFL Spiels in München anzukündigen. Hierzu sollte die Drohnen-Show hauptsächlich als Content für Social-Media aufgenommen werden. Dafür war es wichtig ein Wahrzeichen aus München im Hintergrund zu haben: Das Olympiastadion!",
         "image": {
-          "src": "/assets/a670cdcef3fc595e6e0218aeb30bd374fa95cc01423fa00cf0bb4609e40b8cee.webp",
-          "alt": "Schriftzug „Keep Pounding“",
-          "caption": "Schriftzug „Keep Pounding“"
+          "src": "/assets/360d0e29c4c999c57350a8bbbc3aefbe6c08037d7f7dcfa4b105ef3db015058b.webp",
+          "alt": "Schriftzug „2024 Munich Game“",
+          "caption": "Schriftzug „2024 Munich Game“"
         },
         "_key": "k_811535d45e6410dfd4ca"
       },
@@ -166,7 +166,7 @@
         "title": "Die Durchführung",
         "text": "Für den Abend der Show war das Wetter für eine Drohnen-Show nicht optimal. Es war sehr kalt und neblig. Die Kälte lässt das Durchhaltevermögen von Akkus schrumpfen. Da wir für unsere Shows aber immer Sicherheitsmargen einrechnen haben unsere Drohnen trotzdem die komplette Show durchgehalten. Auch der Nebel stand dem Erfolg nicht im Weg. Dank der sehr guten Leuchtkraft unserer Drohnen, waren die Aufnahmen noch immer ein Highlight. Auch das Fehlen eines Vor-Ort-Termins aufgrund der knappen Vorbereitungszeit konnten wir mit präzisen Vorbereitungen ausgleichen. Wir sind über dem Olympiasee geflogen, damit der Videograph die perfekte Sicht auf die Show mit dem Olympiastadion im Hintergrund hatte.",
         "image": {
-          "src": "/assets/27b59430d2ceabc6b0ed5964a8346185820fb9fc1193c77f46c9ffde4f0146be.webp",
+          "src": "/assets/268008198120cc440fe4aa8f59ee25db611a50798e32e9df4b333ce5cc9f5dea.webp",
           "alt": "Violette Football-Formation im Nebel",
           "caption": "Violette Football-Formation im Nebel"
         },
@@ -176,7 +176,7 @@
         "title": "Das Fazit",
         "text": "Die Show war ein voller Erfolg. Neben der großen Reichweite der Show im Münchener Nachthimmel wurde die Show auch im TV gezeigt und unter anderem auch den knapp 2 Millionen Followern der Carolina Panthers auf Instagram präsentiert. Die Carolina Panthers als Kunde der Agentur war rundum zufrieden mit dem Design und der Durchführung der Show.",
         "image": {
-          "src": "/assets/58b086c41c12782287a6190a622f9f68350ac1f5487d9cd1f2f650abf8dcd016.webp",
+          "src": "/assets/26c2d22cd086574d14c2baad53e2f600eba6c69ebd7b739c69ff183e759ecf4a.webp",
           "alt": "NFL-Motiv über dem Olympiasee",
           "caption": "NFL-Motiv über dem Olympiasee"
         },
@@ -185,27 +185,27 @@
     ],
     "gallery": [
       {
-        "src": "/assets/70c3fa4a3640a429bdb28db657a617f81c5d806279757ef3c8ad3661286f0b36.webp",
+        "src": "/assets/e0ae5f977de167f10ad6c995fa66aac51e870e90ba72d0c576726c960a2f7ddb.webp",
         "alt": "Football-Motiv über dem Olympiastadion",
         "caption": "Football-Motiv über dem Olympiastadion",
         "_key": "k_88868081659faa7d0d0d"
       },
       {
-        "src": "/assets/58b086c41c12782287a6190a622f9f68350ac1f5487d9cd1f2f650abf8dcd016.webp",
+        "src": "/assets/26c2d22cd086574d14c2baad53e2f600eba6c69ebd7b739c69ff183e759ecf4a.webp",
         "alt": "NFL-Motiv über dem Olympiasee",
         "caption": "NFL-Motiv über dem Olympiasee",
         "_key": "k_350d535f4f3f4ac551ee"
       },
       {
-        "src": "/assets/27b59430d2ceabc6b0ed5964a8346185820fb9fc1193c77f46c9ffde4f0146be.webp",
+        "src": "/assets/268008198120cc440fe4aa8f59ee25db611a50798e32e9df4b333ce5cc9f5dea.webp",
         "alt": "Violette Football-Formation im Nebel",
         "caption": "Violette Football-Formation im Nebel",
         "_key": "k_0d31cb7632df10058dfc"
       },
       {
-        "src": "/assets/a670cdcef3fc595e6e0218aeb30bd374fa95cc01423fa00cf0bb4609e40b8cee.webp",
-        "alt": "Schriftzug „Keep Pounding“",
-        "caption": "Schriftzug „Keep Pounding“",
+        "src": "/assets/360d0e29c4c999c57350a8bbbc3aefbe6c08037d7f7dcfa4b105ef3db015058b.webp",
+        "alt": "Schriftzug „2024 Munich Game“",
+        "caption": "Schriftzug „2024 Munich Game“",
         "_key": "k_f9ee901c614b7a4e7346"
       },
       {
@@ -221,19 +221,19 @@
         "_key": "k_8f93733e1a3cfb472987"
       },
       {
-        "src": "/assets/1637e668f1d2c2599ba28cc3fd852b60556acb81349350c15a9b76e3a8c99f2a.webp",
+        "src": "/assets/236cfaaec3fb8db2c4ef64a7a19a46978254757028f79d252693536fbbb52fdb.webp",
         "alt": "Violette NFL-Formation vor dem Olympiastadion",
         "caption": "Violette NFL-Formation vor dem Olympiastadion",
         "_key": "k_484582f72d7eaaf3f261"
       },
       {
-        "src": "/assets/aff4b8ed88d52416091f62e953847af0afcab3e44a107c209eff4bc33085713f.webp",
+        "src": "/assets/5df783f4144c7c19c202e6b67d4580ef8fab1af5f2d1c76c7981cb8ebeacb869.webp",
         "alt": "Rote Buchstaben beim Aufbau des NFL-Wappens",
         "caption": "Rote Buchstaben beim Aufbau des NFL-Wappens",
         "_key": "k_b5eb6608836fe6da649d"
       },
       {
-        "src": "/assets/c263d75e6ccec0aa17d142cbc6c2b52c312855383fff34c9604a12628d6b5c96.webp",
+        "src": "/assets/f214c7d4e773c4f1c3b952a2954e2fa15920d568c511b5b4475fb7de94d03c76.webp",
         "alt": "Das fertige NFL-Wappen in der Luft",
         "caption": "Das fertige NFL-Wappen in der Luft",
         "_key": "k_caf6b79260c2e18a981d"
