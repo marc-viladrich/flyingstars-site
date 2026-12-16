@@ -638,6 +638,11 @@
    "de": "/datenschutz/",
    "en": "/en/privacy-policy/",
    "nl": "/nl/privacy/"
+  },
+  "/agb/": {
+   "de": "/agb/",
+   "en": "/en/general-terms-and-conditions-gtc/",
+   "nl": "/nl/algemene-voorwaarden/"
   }
  },
  "money": {
