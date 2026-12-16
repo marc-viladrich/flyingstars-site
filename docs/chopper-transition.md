@@ -47,3 +47,21 @@ Parameter liefert sonst eine andere Klasse und beobachtet die Animation nicht.
 Hinweis auf statischen und dynamischen Import von `shape-core.js` bleibt bestehen.
 Keine komplette Browser-Testsuite und keine Aufnahme ausgeführt. Die mitgelieferte
 Desktop-Aufnahme war durch macOS-Datenschutz nicht lesbar.
+
+## Zweistufiger Auftritt im Team
+
+In der Fotocollage auf „Über uns“ startet der Eintrag mit Maus oder Tastaturfokus
+nur den Eintritt (0,66 s). Auf Touch gelten die Sichtbarkeitsschwellen der
+Referenzvideos (90 % zum Start, unter 25 % zum Rückzug). Die zweite Geste
+ist eine Mausbewegung auf der Figur, ein Tipp auf Figur oder Eintrag oder
+Enter bzw. Leertaste am Eintrag. Der Hund wartet bis zu 7,5 s. Währenddessen
+läuft die Salto-Uhr nicht. Ohne zweite Geste oder beim Wegscrollen entfallen
+Schritt und Salto. Die einmal gewählte Folge läuft ohne Neustart durch.
+
+Die Außenbahnen des Rigs liefern sowohl die Trefferfläche als auch den
+CSS-Clip für den Hintergrundfilter. Die Lichtpunkte liegen separat davor.
+Zum Prüfen in WebKit auf macOS die fertig zusammengesetzten Frames über
+Playwright `page.screencast` ansehen. Bei `page.screenshot()` fehlte der
+Hintergrundfilter sogar im isolierten Versuch ohne Clip. Zusätzlich
+`node --test src/scripts/effects/chopper-peek.test.mjs` für die Phasen,
+den wiederholten Auslöser, die Kontur und beide Abgänge ausführen.
