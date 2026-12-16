@@ -1,15 +1,16 @@
 ---
-// Das Standbild bleibt ohne JavaScript und bei Ladefehlern sichtbar.
+// Das Standbild bleibt ohne JavaScript und bei Ladefehlern sichtbar. Es ist ein Bildschirmfoto genau dieser Formation im fertigen
+// Zustand (Marc, 16.12.2026: vorher stand das alte Motiv da), 864 px = 18rem bei dreifacher Pixeldichte, 16 KB statt 154 KB.
 // Die Frontansicht des Teaser-Logos entsteht beim Build in media/formations/blog-logo.json.ts.
 import { forPath } from '../../i18n/server';
 interface Props { src?: string; poster?: string; alt?: string; id?: string; visualOnly?: boolean; more?: { label: string; href: string } | false }
 const { t, localHref } = forPath(Astro.url.pathname);
-const { src = '/media/formations/blog-logo.json', poster = '/media/blog/flyingstars-formation.webp', alt = t('blogpost.finaleAlt'), id = 'finale', visualOnly = false, more = { label: t('blogpost.finaleMore'), href: '/drohnenshow-preise/#konfigurator' } } = Astro.props;
+const { src = '/media/formations/blog-logo.json', poster = '/media/blog/flyingstars-formation-300.webp', alt = t('blogpost.finaleAlt'), id = 'finale', visualOnly = false, more = { label: t('blogpost.finaleMore'), href: '/drohnenshow-preise/#konfigurator' } } = Astro.props;
 const own = Astro.slots.has('default');
 ---
 <div class="ff" data-ff>
   <figure class="ff-sky">
-    <img class="ff-poster" src={poster} width="1200" height="600" alt={alt} loading="lazy" decoding="async" />
+    <img class="ff-poster" src={poster} width="864" height="777" alt={alt} loading="lazy" decoding="async" />
     <canvas data-ff-canvas data-formation={src} aria-hidden="true"></canvas>
   </figure>
   {!visualOnly && <section class="ff-text post-body" aria-labelledby={own ? undefined : `${id}-h`}>

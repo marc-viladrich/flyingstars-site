@@ -80,7 +80,8 @@ const plainLinks = filmLinks.filter((link) => link !== film?.link);
 // Bedienelementen, ohne Autoplay und ohne Vorladen. Gilt für jede Fallstudie mit Video, auch wenn der Kopf dieselbe
 // Aufnahme stumm als Loop zeigt (Ford, PUMA; Marc, 16.12.2026: „wenn es ein Video gibt, immer anzeigen“).
 const clip = !film && hasVideo(Astro.props.project) ? videoPath(data.heroVideo!) : undefined;
-const clipPoster = clip && project.data.cover ? await optimizedImage(project.data.cover.src) : undefined;
+// Vorschaubild des Videos = das Kopfbild (dieselbe Datei, lädt nur einmal; Marc, 16.12.2026, Ford).
+const clipPoster = clip ? still : undefined;
 // Eckdaten: Datum immer ausgeschrieben und lokalisiert, nie ISO oder Ziffern (Audit 4, E3); factRef hält die Editor-Zuordnung
 const credits = Astro.props.project.data.showcase!.credits.map((item) => ({ ...item, value: readableDate(item.value), factRef: item.value }));
 // Längste Kennzahl der Reihe: bindet die Zahlgröße an die Zellbreite (facts.css, .c-num dd)

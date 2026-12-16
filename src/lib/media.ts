@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import path from 'node:path';
 import { getImage } from 'astro:assets';
 import { resolveImage } from './bundled-image';
+import { isAsset, LADDER, renditionSrc, stepFor } from './asset-renditions.mjs';
 
 const hosts = new Set(mediaHosts(process.env.MEDIA_HOST));
 const dimensions = new Map<string, Promise<{width:number;height:number}>>();
@@ -15,12 +16,37 @@ async function sourceSize(src: string) {
   if (!dimensions.has(src)) dimensions.set(src, getImage({src,inferSize:true}).then(image => ({width:Number(image.attributes.width),height:Number(image.attributes.height)})));
   return dimensions.get(src)!;
 }
+/** /assets/-Bild in der kleinsten Stufe, die `width` abdeckt (sonst das Original, nie hochgerechnet). */
+function assetAt(src: string, sourceWidth: number, width: number) {
+  const step = stepFor(sourceWidth, width);
+  return step ? renditionSrc(src, step) : src;
+}
+/** srcset der /assets/-Stufen von der kleinsten bis zur doppelten Zielbreite (Retina), höchstens bis zum Original. */
+function assetSrcset(src: string, sourceWidth: number, maxWidth: number) {
+  const steps = LADDER.filter((w) => w < sourceWidth && w <= Math.max(maxWidth, LADDER[0]));
+  const entries = steps.map((w) => `${renditionSrc(src, w)} ${w}w`);
+  if (sourceWidth <= maxWidth) entries.push(`${src} ${sourceWidth}w`);
+  return entries.length > 1 ? entries.join(', ') : undefined;
+}
+
+/** /assets/-Bild mit srcset bis `maxWidth` (für Picture.astro, das sonst Astros <Image> nutzt, das public/-Dateien unverändert durchreicht). */
+export async function assetPicture(src: string, maxWidth: number) {
+  const size = await sourceSize(src);
+  return { src: assetAt(src, size.width, Math.min(maxWidth, 960)), srcset: assetSrcset(src, size.width, maxWidth) };
+}
+
 /** Infer source dimensions first: inferSize plus width alone retains the source height in Astro 7. */
 export async function optimizedImage(src: string, width = 960, height?: number, format: 'webp' | 'jpg' = 'webp') {
   const size = await sourceSize(src);
   const targetWidth = Math.min(width, 960, size.width);
   const targetHeight = height ?? Math.round(targetWidth * size.height / size.width);
-  if(src.startsWith('/assets/'))return {src,width:targetWidth,height:targetHeight,attributes:{}};
+  if (isAsset(src)) {
+    // Wie bei den übrigen Bildern die Zielbreite als src; dazu Stufen bis zur doppelten Breite, damit Retina scharf bleibt.
+    // sizes: höchstens so breit wie die Zielbreite, auf schmalen Bildschirmen die volle Breite.
+    const srcset = assetSrcset(src, size.width, targetWidth * 2);
+    const attributes: Record<string, string> = srcset ? { srcset, sizes: `(max-width: ${targetWidth}px) 100vw, ${targetWidth}px` } : {};
+    return { src: assetAt(src, size.width, targetWidth), width: targetWidth, height: targetHeight, attributes };
+  }
   const image = await getImage({src:resolveImage(src),width:targetWidth,height:targetHeight,fit:'cover',format,quality:format === 'jpg' ? 78 : 65});
   return {src:image.src,width:Number(image.attributes.width),height:Number(image.attributes.height),attributes:{}};
 }
@@ -30,7 +56,14 @@ export async function optimizedResponsiveImage(src: string, widths: number[] = [
   const size = await sourceSize(src);
   const targetWidth = Math.min(maxWidth, 960, size.width);
   const targetHeight = Math.round(targetWidth * size.height / size.width);
-  if (src.startsWith('/assets/')) return { src, width: targetWidth, height: targetHeight, srcset: undefined as string | undefined };
+  if (isAsset(src)) {
+    const steps = [...new Set([...widths.filter((w) => w < targetWidth), targetWidth].map((w) => stepFor(size.width, w) ?? size.width))].sort((a, b) => a - b);
+    const at = (w: number) => (w === size.width ? src : renditionSrc(src, w));
+    return {
+      src: at(steps.at(-1)!), width: targetWidth, height: targetHeight,
+      srcset: steps.length > 1 ? steps.map((w) => `${at(w)} ${w}w`).join(', ') : undefined as string | undefined,
+    };
+  }
   const resolved = resolveImage(src);
   const list = [...new Set([...widths.filter((w) => w < targetWidth), targetWidth])].sort((a, b) => a - b);
   const renditions = await Promise.all(list.map(async (w) => {
@@ -50,7 +83,12 @@ optimizedResponsiveImage.afeBindings = ([source]: unknown[]) => ({ src: source }
 /** Case heroes can crop a viewport-high image. Keep the full local cover or a larger Astro rendition. */
 export async function optimizedHeroImage(src: string) {
   const size = await sourceSize(src);
-  if (src.startsWith('/assets/')) return { src, ...size };
+  // Kopfbild über die volle Breite: eine Datei bis 1920 px. Bewusst ohne srcset, damit dieselbe Datei auch das Vorschaubild
+  // des Videos darunter ist und nur einmal lädt (Marc, 16.12.2026, Ford: „warum verwenden wir nicht exakt das gleiche Bild?“).
+  if (isAsset(src)) {
+    const step = stepFor(size.width, 1920);
+    return step ? { src: renditionSrc(src, step), width: step, height: Math.round(step * size.height / size.width) } : { src, ...size };
+  }
   const width = Math.min(1600, size.width);
   const height = Math.round(width * size.height / size.width);
   const image = await getImage({ src: resolveImage(src), width, height, fit: 'cover', format: 'webp', quality: 78 });
