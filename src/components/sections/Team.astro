@@ -36,7 +36,7 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   <div class="tp-copy"><SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} next="text" /></div>
   <div class="tp-stage df-host">
     <DotField inset="10% max(-7%, -2.5rem) -10% -6%" insetM="14% -1rem -8% -1rem" focus="50% 62%" />
-    <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes="(min-width: 68.8125em) 26rem, 60vw" width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
+    <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes="(min-width: 68.8125em) 26rem, (min-width: 43.8125em) 40vw, 60vw" width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
   </div>
   <ul class="tp-people" aria-labelledby={headingId}>{crew.map((member) => <li class="tp-person" data-chopper-peek={member.personId === 'chopper' ? '' : undefined}>
     <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
@@ -201,10 +201,18 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   }
   @media (--grid-expanded) { .tp-people { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (--team-stacked) {
-    /* Gestapelt: erst die Bilder, dann der Text, darunter die Personen (Marc, 16.12.2026); im HTML bleibt der Text vorn */
+    /* Gestapelt: erst die Bilder, dann der Text, darunter die Personen (Marc, 16.12.2026); im HTML bleibt der Text vorn.
+       Die Collage nutzt dabei die volle Inhaltsbreite. */
     .tp-stage { order: -1; }
+  }
+  /* Innerer Sechser-Kranz: die beiden äußersten Bilder fallen weg, der Ausschnitt 20,5–120,5 füllt die Bühne */
+  @media (--team-split) and (--team-below-full), (--team-inner-from) and (--team-inner-to) {
+    .tp-photos { --fx: 20.5; --fw: 100; }
+    .tp-photo:nth-child(1), .tp-photo:nth-child(2) { display: none; }
+  }
+  @media (--mobile) {
     /* Handy: vier Bilder (Flo, Mast, Laptop, Funkgerät) in einem eigenen Rahmen von 100 × 75 */
-    .tp-photos { --fw: 100; --fh: 75; max-width: 34rem; margin-inline: auto; }
+    .tp-photos { --fx: 0; --fw: 100; --fh: 75; max-width: 34rem; margin-inline: auto; }
     .tp-photo:nth-child(2), .tp-photo:nth-child(3), .tp-photo:nth-child(5), .tp-photo:nth-child(6) { display: none; }
     .tp-photo:nth-child(1) { --x: 0; --y: 11; --w: 48; --h: 30; z-index: 1; object-position: 50% 40%; }
     .tp-photo:nth-child(4) { --x: 45; --y: 0; --w: 55; --h: 33; }

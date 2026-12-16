@@ -30,3 +30,9 @@
    darunter Text, vier Fotos, Personen untereinander */
 @custom-media --team-split (min-width: 68.8125em);
 @custom-media --team-stacked (max-width: 68.75em);
+/* Runde 12 (Marc, 16.12.2026): volle Collage (8 Bilder) ab 1440 px neben dem Text und am Tablet ab 800 px über dem Text;
+   der innere Sechser-Kranz ohne die beiden äußersten Bilder dazwischen (1101–1439 px neben, 701–799 px über dem Text);
+   vier Bilder erst auf dem Handy (bis 700 px = --mobile) */
+@custom-media --team-below-full (max-width: 89.9375em);
+@custom-media --team-inner-from (min-width: 43.8125em);
+@custom-media --team-inner-to (max-width: 49.9375em);
