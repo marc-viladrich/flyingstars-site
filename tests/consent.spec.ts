@@ -1,3 +1,4 @@
+import { localizedHref } from '../src/i18n/routing.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { isTurnstile, fulfillTurnstile } from './helpers/turnstile';
@@ -247,7 +248,7 @@ test.describe('configured public IDs', () => {
 
   test('legal pages remain readable; EN/NL footer settings close back to their trigger', async ({ page }) => {
     for (const [locale, label] of [['en', 'Privacy settings'], ['nl', 'Privacyinstellingen']]) {
-      await page.goto(`/${locale}/datenschutz/`);
+      await page.goto(localizedHref('/datenschutz/', locale));
       await expect(consent(page)).toBeHidden();
       const reopen = page.getByRole('button', { name: label, exact: true });
       await reopen.click(); await expect(settings(page)).toBeVisible();

@@ -3,11 +3,11 @@ import { inspectTextInk, prepareText } from './helpers/text-ink.mjs';
 
 const routes = [
   { path: '/', gradient: true },
-  { path: '/drohnenshow-hochzeit/', gradient: true },
-  { path: '/drohnenshow-indoor/', gradient: true },
-  { path: '/drohnenshow-werbung/', gradient: true },
+  { path: '/drohnenshow/hochzeit/', gradient: true },
+  { path: '/drohnenshow/indoor/', gradient: true },
+  { path: '/drohnenshow/werbung-marketing/', gradient: true },
   { path: '/drohnenshow-preise/', gradient: true },
-  { path: '/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/', gradient: false },
+  { path: '/blog/wie-funktioniert-drohnenshow/', gradient: false },
 ];
 
 for (const { path, gradient } of routes) {

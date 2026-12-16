@@ -5,9 +5,11 @@ import {render} from 'astro:content';
 import {marked} from 'marked';
 import {address,field} from 'astro-frontend-editor/markers';
 import {factText} from '../content/show-extras.mjs';
+import {localizeHtmlLinks} from '../i18n/localized-links.mjs';
+import LocalizedLinks from './LocalizedLinks.astro';
 const {entry}=Astro.props;
 const source=entry.body??'';
 const projected=factText(source,locale,{markdown:true});
 const {Content}=await render(entry);
 ---
-{source===projected?<Content />:<div style="display:contents" {...field(address(entry,[],'body'),{mode:'panel',format:'markdown'})} set:html={await marked.parse(projected)} />}
+{source===projected?<LocalizedLinks><Content /></LocalizedLinks>:<div style="display:contents" {...field(address(entry,[],'body'),{mode:'panel',format:'markdown'})} set:html={localizeHtmlLinks(await marked.parse(projected),locale)} />}

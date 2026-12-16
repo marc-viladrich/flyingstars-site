@@ -7,6 +7,8 @@ import type { Story } from './story-scene';
 import { optimizedImage } from '../../lib/media';
 import { bundledImageName } from '../../lib/bundled-media.mjs';
 import { brandedShowSection, renderPostLinks } from './post-links.mjs';
+import { localizeHtmlLinks } from '../../i18n/localized-links.mjs';
+import { localeFromPath } from '../../i18n/routing.mjs';
 
 interface Props { postId: string; article?: CornerstoneArticle; preserveImages?: boolean }
 const { postId, article, preserveImages } = Astro.props;
@@ -23,7 +25,7 @@ const media = await Promise.all([...original.matchAll(/<img\b[^>]*>/g)].map(asyn
 }));
 const byTag = new Map(media.map(([tag, replacement]) => [tag, replacement]));
 const rendered = original.replace(/<img\b[^>]*>/g, tag => byTag.get(tag) ?? tag);
-const html = renderPostLinks(preserveImages ? rendered : withoutStaticLogo(rendered), id =>
+const html = renderPostLinks(localizeHtmlLinks(preserveImages ? rendered : withoutStaticLogo(rendered), localeFromPath(Astro.url.pathname)), id =>
   existsSync(`public/media/blog/youtube/${id}.webp`)
 );
 const show = preserveImages ? brandedShowSection(html) : undefined;

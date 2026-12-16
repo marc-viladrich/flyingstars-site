@@ -563,6 +563,83 @@
   }
  },
  "largeLead": 700,
+ "paths": {
+  "/": {
+   "de": "/",
+   "en": "/en/",
+   "nl": "/nl/"
+  },
+  "/drohnenshow-preise/": {
+   "de": "/drohnenshow-preise/",
+   "en": "/en/prices/",
+   "nl": "/nl/prijzen/"
+  },
+  "/drohnenshow-indoor/": {
+   "de": "/drohnenshow/indoor/",
+   "en": "/en/drone-show/indoor/",
+   "nl": "/nl/droneshow/indoor/"
+  },
+  "/drohnenshow-hochzeit/": {
+   "de": "/drohnenshow/hochzeit/",
+   "en": "/en/drone-show/wedding/",
+   "nl": "/nl/droneshow/bruiloft/"
+  },
+  "/drohnenshow-werbung/": {
+   "de": "/drohnenshow/werbung-marketing/",
+   "en": "/en/drone-show/advertising-marketing/",
+   "nl": "/nl/droneshow/reclame-marketing/"
+  },
+  "/referenzen/": {
+   "de": "/referenzen/",
+   "en": "/en/our-work/",
+   "nl": "/nl/onze-shows/"
+  },
+  "/blog/": {
+   "de": "/blog/",
+   "en": "/en/blog/",
+   "nl": "/nl/blog/"
+  },
+  "/kontakt/": {
+   "de": "/kontakt/",
+   "en": "/en/contact/",
+   "nl": "/nl/contact/"
+  },
+  "/danke/": {
+   "de": "/danke/",
+   "en": "/en/thank-you/",
+   "nl": "/nl/bedankt/"
+  },
+  "/faq/": {
+   "de": "/faq/",
+   "en": "/en/faq/",
+   "nl": "/nl/faq/"
+  },
+  "/ueber-uns/": {
+   "de": "/ueber-uns/",
+   "en": "/en/about-us/",
+   "nl": "/nl/over-ons/"
+  },
+  "/presse/": {
+   "de": "/presse/",
+   "en": "/en/press/",
+   "nl": "/nl/pers/"
+  },
+  "/nachhaltigkeit/": {
+   "de": "/nachhaltigkeit/",
+   "en": "/en/sustainability/",
+   "nl": "/nl/duurzaamheid/"
+  },
+  "/impressum/": {
+   "de": "/impressum/",
+   "en": "/en/legal-notice/",
+   "nl": "/nl/juridische-kennisgeving/"
+  },
+  "/datenschutz/": {
+   "de": "/datenschutz/",
+   "en": "/en/privacy-policy/",
+   "nl": "/nl/privacy/"
+  }
+ },
  "money": {
   "de": {
    "group": ".",

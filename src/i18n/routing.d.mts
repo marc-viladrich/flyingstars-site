@@ -12,3 +12,5 @@ export function localeFormat(locale: string): string;
 export function formatNumber(n: number, tag?: string): string;
 export function localizedHref(href: string, locale?: string): string;
 export function entryPath(id: string): string;
+/** Slug-Tabelle (src/i18n/url-slugs.mjs): Quellschlüssel → öffentlicher Pfad je Sprache. */
+export function routeTable(): Map<string, Record<Locale, string>>;

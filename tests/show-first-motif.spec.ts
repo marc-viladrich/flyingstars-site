@@ -64,7 +64,7 @@ test('Konfigurator: jeder Anlass beginnt beim ersten Bild seines ersten Motivs',
 test('Teaser: Startseite und Landingpages beginnen beim ersten Motiv', async ({ page }) => {
   test.setTimeout(120_000);
   await watchFirstBeat(page);
-  for (const [path, reel] of [['/', 'start'], ['/drohnenshow-werbung/', 'marke'], ['/drohnenshow-hochzeit/', 'hochzeit']] as const) {
+  for (const [path, reel] of [['/', 'start'], ['/drohnenshow/werbung-marketing/', 'marke'], ['/drohnenshow/hochzeit/', 'hochzeit']] as const) {
     await page.goto(path);
     const root = page.locator(`[data-cft-root][data-reel=${reel}]`).first();
     await root.scrollIntoViewIfNeeded();

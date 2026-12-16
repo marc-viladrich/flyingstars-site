@@ -44,7 +44,7 @@ translationEvidence:
 ---
 Vuurwerk hoort al eeuwen bij feesten, van oud en nieuw en bruiloften tot grote evenementen. Maar de gekleurde explosies brengen ook lawaai, fijnstof en chemische resten mee die milieu en gezondheid belasten. Vooral dieren hebben veel stress van de harde knallen. Dronevuurwerk biedt een stiller alternatief zonder vuurwerkafval, met visuele effecten aan de hemel.
 
-Deze lichtshows met drones maken beelden aan de [nachthemel](https://flyingstars.art/drohnen-fliegen-nachts-dunkel), zonder de uitstoot en knallen van pyrotechniek. De planning en uitvoering kunnen ook een kostenefficiënte en veilige optie voor organisatoren zijn.
+Deze lichtshows met drones maken beelden aan de [nachthemel](/nl/blog/2025-03-31-drohnen-fliegen-nachts-dunkel/), zonder de uitstoot en knallen van pyrotechniek. De planning en uitvoering kunnen ook een kostenefficiënte en veilige optie voor organisatoren zijn.
 
 ![Een droneshow bij nacht als alternatief voor vuurwerk](/media/wordpress/5d61cf182cf245d752210ea383165b5472af32ef790ba864cd1350b97635f6b1.jpg)
 

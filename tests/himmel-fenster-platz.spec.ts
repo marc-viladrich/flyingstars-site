@@ -16,7 +16,7 @@ async function holdSwarm(page: Page) {
 }
 const top = (page: Page, sel: string) => page.locator(sel).evaluate((el) => el.getBoundingClientRect().top + scrollY);
 
-for (const path of ['/kontakt/', '/en/kontakt/']) {
+for (const path of ['/kontakt/', '/en/contact/']) {
   test(`${path}: das Fenster hält seinen Platz, der Schwarm verschiebt nichts`, async ({ page }) => {
     const release = await holdSwarm(page);
     await page.goto(path);

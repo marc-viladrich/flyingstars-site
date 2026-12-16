@@ -111,7 +111,7 @@ test('Beim Zeigen auf die Bühne erscheint „Eigene Show zusammenstellen“, ei
 test('Abläufe für die Landingpages: „marke“ beginnt mit dem Logo, „hochzeit“ mit Initialen im Herz', async ({ page }) => {
   test.setTimeout(60_000);
   // 12.12.2026: die Initialen steigen nur noch bis 200 Drohnen (Teaser vor allem 100–250), das Logo bis 300
-  for (const [path, reel, note, top] of [['/drohnenshow-werbung/', 'marke', 'Platz für euer Logo', '300'], ['/drohnenshow-hochzeit/', 'hochzeit', 'Eure Initialen', '200']] as const) {
+  for (const [path, reel, note, top] of [['/drohnenshow/werbung-marketing/', 'marke', 'Platz für euer Logo', '300'], ['/drohnenshow/hochzeit/', 'hochzeit', 'Eure Initialen', '200']] as const) {
     await page.goto(path);
     const sel = `[data-cft-root][data-reel=${reel}]`;
     await reach(page, sel);

@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import messages from '../src/i18n/ui.json' with { type: 'json' };
 import { LOCALES, formatNumber } from '../src/i18n/routing.mjs';
+import { PAGE_PATHS } from '../src/i18n/url-slugs.mjs';
 import { INQUIRY_PACKAGES, INQUIRY_ARTS, INQUIRY_LIMITS, LARGE_LEAD_DRONES, FEEDBACK_MAX, INDOOR_DRONES } from '../src/content/inquiry.mjs';
 import { FORM_OCCASION_IDS, occasionLabel } from '../src/content/occasions.mjs';
 import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../src/content/inquiry-source.mjs';
@@ -75,6 +76,8 @@ export function contactData() {
     extraLabels: EXTRA_LABEL,
     price: price(),
     largeLead: LARGE_LEAD_DRONES,
+    // Öffentliche Seitenpfade je Sprache (src/i18n/url-slugs.mjs): Danke-Weiterleitung, Herkunft, Links in Mails.
+    paths: PAGE_PATHS,
     money: Object.fromEntries(LOCALES.map((l) => [l, { group: formatNumber(1000000, INTL[l]).replace(/\d/g, '')[0], groupFrom: /\D/.test(formatNumber(1000, INTL[l])) ? 1000 : 10000, sample: formatNumber(1015900, INTL[l]), sampleFour: formatNumber(7900, INTL[l]) }])),
     dates: {
       names: Object.fromEntries(LOCALES.map((l) => [l, names(INTL[l])])),

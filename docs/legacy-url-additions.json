@@ -1,0 +1,450 @@
+{
+ "description": "Zusätzliche 301-Ziele für alte WordPress-URLs, die im GA4-Inventar (legacy-url-inventory.json) ohne Ziel stehen oder erst der Launch-Check gefunden hat. Ziel als deutscher Quellpfad (mit /en/ bzw. /nl/ für die Sprache); scripts/lib/public-delivery.mjs setzt die öffentliche URL der neuen Struktur ein. Nicht aufgenommen: AGB (keine Seite), Tag-/Kategorie-/Autorenarchive, Testseiten, Spam, Dateien, ?p=-IDs.",
+ "asOf": "2026-12-16",
+ "entries": [
+  {
+   "path": "/en/drone-show-advertising/",
+   "target": "/en/drohnenshow-werbung/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alte EN-Werbeseite, Gegenstück der Landingpage Werbung & Marketing"
+  },
+  {
+   "path": "/en/indoor-drone-show/",
+   "target": "/en/drohnenshow-indoor/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alte EN-Indoorseite"
+  },
+  {
+   "path": "/en/droneshows-indoor/",
+   "target": "/en/drohnenshow-indoor/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alte EN-Indoorseite (zweiter Slug)"
+  },
+  {
+   "path": "/en/wedding-show/",
+   "target": "/en/drohnenshow-hochzeit/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alte EN-Hochzeitsseite"
+  },
+  {
+   "path": "/en/why-us/",
+   "target": "/en/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Gegenstück von /warum-wir/; Moritz: /warum-wir/ → Startseite"
+  },
+  {
+   "path": "/en/drohnenshow/",
+   "target": "/en/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Die Gruppe /drohnenshow/ hat keine eigene Seite (Moritz)"
+  },
+  {
+   "path": "/nl/droneshows-binnenshuis/",
+   "target": "/nl/drohnenshow-indoor/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alte NL-Indoorseite"
+  },
+  {
+   "path": "/nl/reclame-via-droneshows/",
+   "target": "/nl/drohnenshow-werbung/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alte NL-Werbeseite"
+  },
+  {
+   "path": "/nl/waarom-wij/",
+   "target": "/nl/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Gegenstück von /warum-wir/; Moritz: /warum-wir/ → Startseite"
+  },
+  {
+   "path": "/landingpage-hochzeit/",
+   "target": "/drohnenshow-hochzeit/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Frühere WordPress-Landingpage Hochzeit"
+  },
+  {
+   "path": "/landingpage-marketing/",
+   "target": "/drohnenshow-werbung/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Frühere WordPress-Landingpage Marketing"
+  },
+  {
+   "path": "/hochzeitsshow/",
+   "target": "/drohnenshow-hochzeit/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alte Hochzeitsseite"
+  },
+  {
+   "path": "/hochzeit/",
+   "target": "/drohnenshow-hochzeit/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzform Hochzeit"
+  },
+  {
+   "path": "/hochzeiten/",
+   "target": "/drohnenshow-hochzeit/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzform Hochzeit"
+  },
+  {
+   "path": "/hochzeit-drohnenshow/",
+   "target": "/drohnenshow-hochzeit/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Variante Hochzeit"
+  },
+  {
+   "path": "/drohnenshow-hochzeit-kosten/",
+   "target": "/drohnenshow-hochzeit/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Hochzeitskosten stehen auf der Hochzeitsseite"
+  },
+  {
+   "path": "/drohnenshow hochzeit kosten/",
+   "target": "/drohnenshow-hochzeit/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Tippfehler-Variante (Leerzeichen)"
+  },
+  {
+   "path": "/indoor-drohnenshows/",
+   "target": "/drohnenshow-indoor/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Variante Indoor"
+  },
+  {
+   "path": "/indoor-drone-shows/",
+   "target": "/en/drohnenshow-indoor/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Englische Variante ohne /en/"
+  },
+  {
+   "path": "/werbung/",
+   "target": "/drohnenshow-werbung/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzform Werbung"
+  },
+  {
+   "path": "/drohnenshow-buchen/",
+   "target": "/kontakt/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Buchungsanfrage → Kontakt"
+  },
+  {
+   "path": "/drone-show-booking/",
+   "target": "/en/kontakt/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Englische Buchungsanfrage → EN-Kontakt"
+  },
+  {
+   "path": "/team/",
+   "target": "/ueber-uns/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Teamseite → Über uns"
+  },
+  {
+   "path": "/blog grundlagen/",
+   "target": "/blog/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Tippfehler-Variante (Leerzeichen)"
+  },
+  {
+   "path": "/50-jahre-vw-golf/",
+   "target": "/referenzen/vw-50-golf/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzslug derselben VW-Show"
+  },
+  {
+   "path": "/en/50-years-vw-golf/",
+   "target": "/en/referenzen/vw-50-golf/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzslug derselben VW-Show (EN)"
+  },
+  {
+   "path": "/75-jahre-eisenhuettenstadt-jubilaumsshows-beim-stadtfest/",
+   "target": "/referenzen/eisenhuettenstadt-75/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Schreibvariante (ue) desselben Stadtjubiläums"
+  },
+  {
+   "path": "/abschluss-highlight-des-movie-parks-germany-zum-hollywood-christmas/",
+   "target": "/referenzen/movie-park-germany/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Langer Titel-Slug derselben Show"
+  },
+  {
+   "path": "/projekte/abschluss-highlight-des-movie-parks-germany-zum-hollywood-christmas/",
+   "target": "/referenzen/movie-park-germany/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter /projekte/-Pfad"
+  },
+  {
+   "path": "/en/final-highlight-of-movie-park-germany-at-hollywood-christmas/",
+   "target": "/en/referenzen/movie-park-germany/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Langer Titel-Slug (EN)"
+  },
+  {
+   "path": "/en/projekte/abschluss-highlight-des-movie-parks-germany-zum-hollywood-christmas/",
+   "target": "/en/referenzen/movie-park-germany/",
+   "source": "Launch-Check 16.12.2026 (legacy-urls-coverage.csv, Vorschlag 301)",
+   "reason": "Alter /en/projekte/-Pfad"
+  },
+  {
+   "path": "/airpower-drohnenshow/",
+   "target": "/referenzen/airpower24/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzslug AirPower"
+  },
+  {
+   "path": "/en/airpower-droneshow/",
+   "target": "/en/referenzen/airpower24/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzslug AirPower (EN)"
+  },
+  {
+   "path": "/deutsche-umwelthilfe-fur-die-kampagne-bollerciao-in-berlin/",
+   "target": "/referenzen/boellerciao/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Langer Titel-Slug BöllerCiao"
+  },
+  {
+   "path": "/projekte/deutsche-umwelthilfe-für-die-kampagne-/",
+   "target": "/referenzen/boellerciao/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter /projekte/-Pfad"
+  },
+  {
+   "path": "/en/german-environmental-aid-for-the-bollerciao-campaign-in-berlin/",
+   "target": "/en/referenzen/boellerciao/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Langer Titel-Slug (EN)"
+  },
+  {
+   "path": "/erste-drohnen-show-auf-dem-elektrofestival-sonnemondsterne/",
+   "target": "/referenzen/sonnemondsterne/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Langer Titel-Slug SonneMondSterne"
+  },
+  {
+   "path": "/projekte/erste-drohnen-show-auf-dem-elektrofestival-sonnemondsterne/",
+   "target": "/referenzen/sonnemondsterne/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter /projekte/-Pfad"
+  },
+  {
+   "path": "/en/first-drone-show-at-the-sonnemondsterne-electro-festival/",
+   "target": "/en/referenzen/sonnemondsterne/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Langer Titel-Slug (EN)"
+  },
+  {
+   "path": "/en/projekte/erste-drohnen-show-auf-dem-elektrofestival-sonnemondsterne/",
+   "target": "/en/referenzen/sonnemondsterne/",
+   "source": "Launch-Check 16.12.2026 (legacy-urls-coverage.csv, Vorschlag 301)",
+   "reason": "Alter /en/projekte/-Pfad"
+  },
+  {
+   "path": "/heiratsantrag-sie-hat-ja-gesagt-🤍/",
+   "target": "/referenzen/heiratsantrag-hugenpoet/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Slug mit Emoji"
+  },
+  {
+   "path": "/en/marriage-proposal-she-said-yes-🤍/",
+   "target": "/en/referenzen/heiratsantrag-hugenpoet/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Slug mit Emoji (EN)"
+  },
+  {
+   "path": "/nfl-announcement-des-hometeams-in-munchen/",
+   "target": "/referenzen/nfl-muenchen/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Langer Titel-Slug NFL München"
+  },
+  {
+   "path": "/projekte/nfl-announcement-des-hometeams-in-münchen-/",
+   "target": "/referenzen/nfl-muenchen/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter /projekte/-Pfad"
+  },
+  {
+   "path": "/en/nfl-announcement-of-the-home-team-in-munich/",
+   "target": "/en/referenzen/nfl-muenchen/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Langer Titel-Slug (EN)"
+  },
+  {
+   "path": "/en/projekte/nfl-announcement-des-hometeams-in-münchen-/",
+   "target": "/en/referenzen/nfl-muenchen/",
+   "source": "Launch-Check 16.12.2026 (legacy-urls-coverage.csv, Vorschlag 301)",
+   "reason": "Alter /en/projekte/-Pfad"
+  },
+  {
+   "path": "/projekte/100-jähriges-westfalen-ag-/",
+   "target": "/referenzen/westfalen-100/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter /projekte/-Pfad"
+  },
+  {
+   "path": "/en/projekte/100-jähriges-westfalen-ag-/",
+   "target": "/en/referenzen/westfalen-100/",
+   "source": "Launch-Check 16.12.2026 (legacy-urls-coverage.csv, Vorschlag 301)",
+   "reason": "Alter /en/projekte/-Pfad"
+  },
+  {
+   "path": "/projekte/influencer-event-von-l’oréal-für-das-parfüm-prada-paradoxe-mitten-in-düsseldorf/",
+   "target": "/referenzen/loreal-prada-rheinturm/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter /projekte/-Pfad"
+  },
+  {
+   "path": "/en/projekte/influencer-event-von-l’oréal-für-das-parfüm-prada-paradoxe-mitten-in-düsseldorf/",
+   "target": "/en/referenzen/loreal-prada-rheinturm/",
+   "source": "Launch-Check 16.12.2026 (legacy-urls-coverage.csv, Vorschlag 301)",
+   "reason": "Alter /en/projekte/-Pfad"
+  },
+  {
+   "path": "/en/projekte/100-drohnen-für-puma-zum-anstoß-eines-bundesliga-derbys/",
+   "target": "/en/referenzen/puma-bundesliga/",
+   "source": "Launch-Check 16.12.2026 (legacy-urls-coverage.csv, Vorschlag 301)",
+   "reason": "Alter /en/projekte/-Pfad"
+  },
+  {
+   "path": "/siemens-mobility/",
+   "target": "/referenzen/siemens-mobility/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzslug Siemens Mobility"
+  },
+  {
+   "path": "/en/siemens-mobility-2/",
+   "target": "/en/referenzen/siemens-mobility/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "WordPress-Duplikat (EN)"
+  },
+  {
+   "path": "/ab-wann-braucht-man-einen-drohnenfuhrerschein/",
+   "target": "/blog/2025-05-12-drohnenfuehrerschein-ab-wann-ist-er-pflicht/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter Titel-Slug"
+  },
+  {
+   "path": "/alternative-zu-feuerwer/",
+   "target": "/blog/2025-09-23-alternative-zu-feuerwerk/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Abgeschnittener Slug"
+  },
+  {
+   "path": "/drohenshow berlin/",
+   "target": "/blog/2026-01-19-drohnenshow-berlin/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Tippfehler-Variante (Leerzeichen)"
+  },
+  {
+   "path": "/drohnen-aufbau-funktionshinweise/",
+   "target": "/blog/2025-03-31-drohnen-aufbau-funktionsweise/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Tippfehler-Variante"
+  },
+  {
+   "path": "/drohnen-aufbau-funktionswei-se/",
+   "target": "/blog/2025-03-31-drohnen-aufbau-funktionsweise/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Tippfehler-Variante"
+  },
+  {
+   "path": "/drohnen-aufbau-wie-funktioniert-eine-drohne/",
+   "target": "/blog/2025-03-31-drohnen-aufbau-funktionsweise/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter Titel-Slug"
+  },
+  {
+   "path": "/drohnen-feuerwerk-als-alternative-2/",
+   "target": "/blog/2025-03-31-drohnen-feuerwerk-als-alternative/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "WordPress-Duplikat"
+  },
+  {
+   "path": "/drohnen-im-dunkeln-fliegen-was-du-wissen-musst/",
+   "target": "/blog/2025-03-31-drohnen-fliegen-nachts-dunkel/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter Titel-Slug"
+  },
+  {
+   "path": "/drohnen-kennzeichen-2/",
+   "target": "/blog/2026-07-05-drohnen-kennzeichen/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "WordPress-Duplikat"
+  },
+  {
+   "path": "/drohnen-versicherung/",
+   "target": "/blog/2025-11-01-was-kostet-drohnen-versicherung/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzslug"
+  },
+  {
+   "path": "/drohnenshow-china-weltrekorde-technik-magische-lichtshows/",
+   "target": "/blog/2026-06-30-drohnenshow-china-weltrekorde-technik/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter Titel-Slug"
+  },
+  {
+   "path": "/niederlande-feuerwerk-verbot-auswirkungen-auf-silvesterfeiern-2026/",
+   "target": "/blog/2025-07-14-niederlande-feuerwerk-verbot/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter Titel-Slug"
+  },
+  {
+   "path": "/wie-fundiert-eine-drohnenshow-drohne/",
+   "target": "/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Tippfehler-Variante"
+  },
+  {
+   "path": "/wie-programmiert-man-drohnenshow/",
+   "target": "/blog/2025-06-12-wie-programmiert-man-eine-drohnenshow/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Kurzform"
+  },
+  {
+   "path": "/program-a-drone-show-process-and-costs/",
+   "target": "/en/blog/2025-06-12-wie-programmiert-man-eine-drohnenshow/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Englischer Slug ohne /en/"
+  },
+  {
+   "path": "/en/blog/articles/how-to-program-a-drone-show-process-and-costs/",
+   "target": "/en/blog/2025-06-12-wie-programmiert-man-eine-drohnenshow/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter EN-Blogpfad"
+  },
+  {
+   "path": "/en/blog/drones-as-an-alternative-to-fireworks-eco-friendly-light-show/",
+   "target": "/en/blog/2025-03-31-drohnen-feuerwerk-als-alternative/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter EN-Blogpfad"
+  },
+  {
+   "path": "/en/drones-as-an-alternative-to-fireworks-an-eco-friendly-light-spectacle/",
+   "target": "/en/blog/2025-03-31-drohnen-feuerwerk-als-alternative/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter EN-Titel-Slug"
+  },
+  {
+   "path": "/en/drones-as-an-alternative-to-fireworks-an-eco-friendly-light-spectacle-2/",
+   "target": "/en/blog/2025-03-31-drohnen-feuerwerk-als-alternative/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "WordPress-Duplikat (EN)"
+  },
+  {
+   "path": "/en/flying-drones-in-the-dark-what-you-need-to-know/",
+   "target": "/en/blog/2025-03-31-drohnen-fliegen-nachts-dunkel/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Alter EN-Titel-Slug"
+  },
+  {
+   "path": "/en/how-does-a-drone-show-work/",
+   "target": "/en/blog/2025-01-14-wie-funktioniert-drohnenshow-drohne/",
+   "source": "GA4-Inventar, bisher ohne Ziel (docs/legacy-url-inventory.json)",
+   "reason": "Zweiter EN-Slug desselben Artikels"
+  }
+ ]
+}

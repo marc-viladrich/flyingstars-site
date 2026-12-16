@@ -117,7 +117,7 @@ test.describe('Anfrage mit JavaScript', () => {
 });
 
 test.describe('Direkter Aufruf der Danke-Seite mit JavaScript', () => {
-  for (const path of ['/danke/', `/danke/#${SOURCE_DONE_ID}`, '/en/danke/', '/nl/danke/']) test(`${path}: Dank und Herkunftsfrage`, async ({ page }) => {
+  for (const path of ['/danke/', `/danke/#${SOURCE_DONE_ID}`, '/en/thank-you/', '/nl/bedankt/']) test(`${path}: Dank und Herkunftsfrage`, async ({ page }) => {
     await page.goto(path);
     await expectThanks(page, path.startsWith('/en/') ? 'en' : path.startsWith('/nl/') ? 'nl' : 'de');
   });
@@ -292,7 +292,7 @@ test.describe('ohne JavaScript', () => {
   test('bestätigte Anfrage über POST auf Englisch: Danke-Seite in der Sprache der Anfrage', async ({ page }) => {
     const mails: string[] = [];
     await page.route(API, endpoint(mails));
-    await page.goto('/en/kontakt/');
+    await page.goto('/en/contact/');
     const form = page.locator('#inquiry-form');
     await form.locator('[name=anlass][value=unternehmen]').check({ force: true });
     await form.locator('[name=datum-offen]').check({ force: true });
@@ -300,7 +300,7 @@ test.describe('ohne JavaScript', () => {
     await form.locator('[name=name]').fill('Testperson');
     await form.locator('[name=email]').fill('test@example.test');
     await form.locator('[type=submit]').click();
-    await expect(page).toHaveURL(/\/en\/danke\/$/);
+    await expect(page).toHaveURL(/\/en\/thank-you\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expectThanks(page, 'en');
   });

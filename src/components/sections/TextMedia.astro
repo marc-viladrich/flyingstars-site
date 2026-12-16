@@ -6,7 +6,8 @@ import SectionHead from '../SectionHead.astro';
 import {contactText} from '../../content/contact.mjs';
 import { marked } from 'marked';
 import { forPath } from '../../i18n/server';
-const { localHref } = forPath(Astro.url.pathname);
+const { localHref, locale } = forPath(Astro.url.pathname);
+import { localizeHtmlLinks } from '../../i18n/localized-links.mjs';
 import type { Section } from '../../content.config';
 type Props = Extract<Section, { type: 'textMedia' }> & { index: number };
 const { headline, body, image, mediaSide, index, id: anchor, kicker, cta, headAbove, gallery } = Astro.props;
@@ -14,7 +15,7 @@ const { headline, body, image, mediaSide, index, id: anchor, kicker, cta, headAb
 const editorFieldOptions={mode:body.includes('{{contact.')?'panel':'inline',format:'markdown'} as const;
 const id = `${anchor ?? `s${index}`}-h`;
 const H = index === 0 ? 'h1' : 'h2';
-const html = await marked.parse(contactText(body));
+const html = localizeHtmlLinks(await marked.parse(contactText(body)), locale);
 ---
 {gallery ? <section class="section text-media has-gallery" id={anchor} aria-labelledby={id}>
   {/* Galerie (Werbung #marketing): Kopf über Text und Bildleiter; unter dem Kopf steht der Text (Überschrift → Text) */}

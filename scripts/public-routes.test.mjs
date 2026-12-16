@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {contentRoute,publicRouteEntries,astroRedirects,projectAliases} from '../src/i18n/public-routes.mjs';
-import {LOCALES,localizedHref} from '../src/i18n/routing.mjs';
+import {contentRoute,publicRouteEntries,projectAliases,CONSOLIDATED_POST_ALIASES,LEGACY_SECTION_ALIASES} from '../src/i18n/public-routes.mjs';
+import {LOCALES,localizedHref,localeFromPath,sourcePath,routeTable} from '../src/i18n/routing.mjs';
 import {PRODUCTION_ORIGIN,LEGACY_MEDIA_ORIGIN,LEGACY_MEDIA_HOSTS,mediaHosts} from '../src/site-policy.mjs';
 import {resolveRedirects,assertRedirectRoutes,deliveryRedirects,htaccessText} from './lib/public-delivery.mjs';
 import {readEditorialRecords} from './seo-fallback-report.mjs';
@@ -20,7 +20,10 @@ test('Alle tatsächlichen öffentlichen Inhaltsrouten und AFE-Ziele stammen aus 
  assert.deepEqual(routes.map(route=>route.path).sort(),expected.sort());
  for(const record of records){const source=site.sourceFor(record.id);assert.equal(site.recordRoute(record),contentRoute(source.address.collection,source.address.id,record.data));}
  for(const route of routes)for(const locale of LOCALES){const localized=localizedHref(route.path,locale);assert.equal(localizedPath(splitLocale(localized).path,locale),localized);}
- assert.equal(Object.keys(astroRedirects()).length,14);
+ // Jede öffentliche Route steht in der Slug-Tabelle (src/i18n/url-slugs.mjs), keine fällt auf den Präfix-Fallback zurück.
+ const table=routeTable();
+ for(const route of routes.filter(route=>route.kind!=='404')){const key=sourcePath(route.path);assert.ok(table.has(key),'Ohne Slug-Tabelle: '+route.path);assert.equal(table.get(key)[localeFromPath(route.path)],route.path);}
+ for(const to of Object.values(LEGACY_SECTION_ALIASES))assert.ok(table.has(to.replace(/#.*$/,'')),to);
  assert.throws(()=>publicRouteEntries({pages:[{id:'blog',data:{}}],projects:[],posts:[]}),/Doppelte öffentliche Route/);
  assert.deepEqual(projectAliases('heiratsantrag-hugenpoet',{showcase:{route:'heiratsantrag-hugenpoet'}}),[]);
 });
@@ -66,7 +69,7 @@ test('Das WordPress-Inventar führt jeden Showbericht auf eine vorhandene sprach
  };
  for(const report of reports){
   const from=new URL(report['Alte URL']).pathname.replace(/\/?$/,'/');
-  const to=new URL(report['Neue URL (tatsächlich oder geplant)']).pathname;
+  const planned=new URL(report['Neue URL (tatsächlich oder geplant)']).pathname,to=localizedHref(planned,localeFromPath(planned));
   const locale=report.Sprache;
   assert.ok(cases.has(to),'Fehlende Fallstudie '+to);
   assert.equal(to.startsWith('/en/'),locale==='en');
@@ -75,12 +78,13 @@ test('Das WordPress-Inventar führt jeden Showbericht auf eine vorhandene sprach
    assert.ok(!rules.some(({pattern})=>pattern.test(from.slice(1))),'Selbstweiterleitung '+from);
   }else assertDirect(from,to);
  }
- for(const [from,to] of [
+ for(let [from,to] of [
   ['/100-drohnen-fur-puma-zum-anstoss-eines-bundesliga-derbys/','/referenzen/puma-bundesliga/'],
   ['/en/100-drones-for-puma-at-the-start-of-a-bundesliga-derby/','/en/referenzen/puma-bundesliga/'],
   ['/ford-drohnenshow/','/referenzen/exploring-reinvented-der-neue-ford-explorer/'],
   ['/en/ford-droneshow/','/en/referenzen/exploring-reinvented-der-neue-ford-explorer/'],
  ]){
+  to=localizedHref(to,localeFromPath(to));
   assert.ok(cases.has(to),'Fehlende Fallstudie '+to);
   assertDirect(from,to);
  }
@@ -100,10 +104,10 @@ test('WordPress-Artikel haben eindeutige sprachgleiche Ziele auf beiden Hosts', 
       return [from, to];
     }));
   const targets = new Set();
-  const consolidated = astroRedirects();
   for (const post of posts) {
     const { legacyPath } = post.data;
-    const consolidatedTarget = consolidated[legacyPath];
+    const consolidatedKey = CONSOLIDATED_POST_ALIASES[legacyPath + '/'];
+    const consolidatedTarget = consolidatedKey && localizedHref(consolidatedKey, localeFromPath(legacyPath));
     if (post.data.draft && consolidatedTarget) {
       assert.equal(consolidatedTarget.startsWith('/en/'), legacyPath.startsWith('/en/'));
       assert.equal(delivery.get(legacyPath + '/'), consolidatedTarget);

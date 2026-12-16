@@ -73,7 +73,7 @@ test('Ohne JavaScript erscheinen Fehler als lesbare Seite mit Statuscode statt a
 
 test('Erfolg ohne JavaScript: Anfrage auf die Danke-Seite der Sprache, Herkunftsantwort als eigene Bestätigungsseite', async () => {
   // Die Danke-Seite zeigt Dank und Herkunftsfrage immer (Marc, 19.11.2026); kein signierter Link, kein Zustand „gesendet“
-  for (const [locale, path] of [['de', '/danke/'], ['en', '/en/danke/'], ['nl', '/nl/danke/']]) {
+  for (const [locale, path] of [['de', '/danke/'], ['en', '/en/thank-you/'], ['nl', '/nl/bedankt/']]) {
     const inquiry = await post(request({ locale }, { accept: 'text/html' }));
     assert.equal(inquiry.status, 303);
     assert.equal(inquiry.headers.get('cache-control'), 'no-store');

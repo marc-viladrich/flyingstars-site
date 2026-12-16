@@ -26,10 +26,12 @@ RewriteRule ^ @CANONICAL@%{REQUEST_URI} [R=301,L,NE]
 @HTTPS@RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 @HTTPS@RewriteRule ^ https://flyingstars.art%{REQUEST_URI} [R=301,L,NE]
 
-# Schrägstrich für Verzeichnisse selbst ergänzen (DirectorySlash würde den internen Pfad zeigen).
+# Schrägstrich für Seitenordner selbst ergänzen (DirectorySlash würde den internen Pfad zeigen). Nur Ordner mit
+# index.html: Ordner ohne Seite (z. B. /drohnenshow/ über /drohnenshow/indoor/) leitet die Release-.htaccess in einem
+# Sprung weiter, ohne vorherigen Schrägstrich-Sprung (docs/url-struktur.md).
 RewriteCond %{HTTP_HOST} ^flyingstars\.art$ [NC]
 RewriteCond %{DOCUMENT_ROOT}/_site/current/index.html -f
-RewriteCond %{DOCUMENT_ROOT}/_site/current/$1 -d
+RewriteCond %{DOCUMENT_ROOT}/_site/current/$1/index.html -f
 RewriteRule ^(.*[^/])$ /$1/ [R=301,L]
 
 # Alles Weitere intern in den aktiven Release (Symlink, Wechsel per rename durch host-update.mjs).

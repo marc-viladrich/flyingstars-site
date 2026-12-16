@@ -27,7 +27,7 @@ test('Locale URLs keep page, query and anchor identities; assets and external UR
     for (const asset of ['/api/contact', '/media/logo.svg', '/brand/logos/foo.svg', '/_astro/a.js', '//external.test/en/', 'https://example.test/', 'mailto:test@example.test', '#anfrage']) assert.equal(localizedHref(asset, locale), asset);
   }
   assert.equal(entryPath('en/index'), '/en/');
-  assert.equal(entryPath('nl/kontakt'), '/nl/kontakt/');
+  assert.equal(entryPath('nl/kontakt'), '/nl/contact/');
   assert.equal(sourceId('en/faq'), 'faq');
   assert.equal(localeOfId('kontakt'), 'de');
 });

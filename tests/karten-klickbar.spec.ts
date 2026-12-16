@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
 const cases = [
   { name: 'Anlasskarte (Startseite)', route: '/', card: '.occ.clickable-parent', area: '.card-title' },
   { name: 'Paketstufe (Preisseite)', route: '/drohnenshow-preise/', card: '.tier-design.clickable-parent', area: '.tag' },
-  { name: 'Abschluss-Kasten (Hochzeit)', route: '/drohnenshow-hochzeit/', card: '.promise.clickable-parent', area: ':is(h2, h3)' },
+  { name: 'Abschluss-Kasten (Hochzeit)', route: '/drohnenshow/hochzeit/', card: '.promise.clickable-parent', area: ':is(h2, h3)' },
 ];
 
 const target = async (page: Page, card: string) => {

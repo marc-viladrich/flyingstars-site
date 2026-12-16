@@ -1,3 +1,4 @@
+import { localizedHref } from '../src/i18n/routing.mjs';
 import {test,expect} from '@playwright/test';
 import { tap } from './helpers/reach';
 import {onRequestPost} from '../functions/api/contact';
@@ -16,7 +17,7 @@ const labels = {
 } as const;
 for (const locale of ['de', 'en', 'nl'] as const) {
  const prefix = locale === 'de' ? '' : `/${locale}`;
- const pricing = `${prefix}/drohnenshow-preise/`;
+ const pricing = localizedHref('/drohnenshow-preise/', locale);
  const from = (n: number) => startingPrice(fromPrice(n), locale);
  test(`${locale}: Beispielpreis anpassen, Anlass und Text bis ins Preisformular übernehmen`, async ({page}) => {
   await page.goto(pricing);

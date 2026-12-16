@@ -46,7 +46,7 @@ Hoe werkt een droneshow? Stel jullie honderden drones voor die synchroon door de
 
 ## Wat is een drone en hoe werkt die?
 
-Een drone is een onbemand luchtvaartuig dat op afstand of zelfstandig via software wordt bestuurd. Meerdere propellers zorgen voor lift en beweging in verschillende richtingen. Sensoren zoals GPS, versnellingsmeters en gyroscopen helpen de drone zijn positie en snelheid te bepalen. In ons artikel over [de werking van een drone](https://flyingstars.art/drohnen-aufbau-funktionsweise) staat meer over de techniek en besturing. Lichtshowdrones hebben ook leds die de kleuren en lichteffecten aan de hemel maken.
+Een drone is een onbemand luchtvaartuig dat op afstand of zelfstandig via software wordt bestuurd. Meerdere propellers zorgen voor lift en beweging in verschillende richtingen. Sensoren zoals GPS, versnellingsmeters en gyroscopen helpen de drone zijn positie en snelheid te bepalen. In ons artikel over [de werking van een drone](/nl/blog/2025-03-31-drohnen-aufbau-funktionsweise/) staat meer over de techniek en besturing. Lichtshowdrones hebben ook leds die de kleuren en lichteffecten aan de hemel maken.
 
 ![Een droneshow in de schemering](/media/wordpress/49d8cfc8d81233c28e4916dfcdf4b3e61ade8c4032c4f513896855606e65ca34.jpg)
 

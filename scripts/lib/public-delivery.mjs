@@ -1,35 +1,58 @@
 import {readFile} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
-import {projectAliases,publicRouteEntries} from '../../src/i18n/public-routes.mjs';
-import {LOCALES,LOCALE_SWITCHED_COOKIE} from '../../src/i18n/routing.mjs';
+import {publicRouteEntries,previousPublicPath,LEGACY_SECTION_ALIASES,CONSOLIDATED_POST_ALIASES} from '../../src/i18n/public-routes.mjs';
+import {LOCALES,LOCALE_SWITCHED_COOKIE,localeFromPath,localizedHref,sourcePath} from '../../src/i18n/routing.mjs';
+import {SECTION_SLUGS} from '../../src/i18n/url-slugs.mjs';
 import {readEditorialRecords} from '../seo-fallback-report.mjs';
-import config from '../../astro.config.mjs';
 
+/** Alle 301 der Auslieferung, jeweils in EINEM Sprung auf die öffentliche URL der neuen Struktur (docs/url-struktur.md):
+ * - alte WordPress-URLs aus docs/legacy-url-inventory.json (redirect/retained) und docs/legacy-url-additions.json,
+ * - jede bisherige URL der neuen Seite (deutsche Quellpfade mit Sprachpräfix, datierte Blogpfade, /referenzen/<route>/),
+ * - Abschnittsaliase (/projekte/, /warum-wir/, /drohnenshow/ …) und zusammengelegte Artikel.
+ * Ziele dürfen als Quellschlüssel oder als alte Pfade notiert sein; localizedHref setzt die neue URL der Zielsprache ein.
+ * Jedes Ziel muss eine Route des Builds sein, keine Quelle darf eine sein. */
 export async function deliveryRedirects(root) {
   const inventory=JSON.parse(await readFile(path.join(root,'docs/legacy-url-inventory.json'),'utf8'));
-  const redirects=inventory.entries.filter(entry=>entry.status==='redirect').map(({path:from,target:to})=>({from,to}));
+  const additions=JSON.parse(await readFile(path.join(root,'docs/legacy-url-additions.json'),'utf8'));
   const records=await readEditorialRecords(root);
-  for(const project of records.filter(r=>/^project\/[^/]+$/.test(r.id) && !r.data.draft && r.data.showcase)) {
-    redirects.push(...projectAliases(project.id.slice('project/'.length),project.data));
-  }
-  for(const [from,to]of Object.entries(config.redirects||{}))redirects.push({from:from.endsWith('/')?from:from+'/',to});
-  const resolved=resolveRedirects(redirects);
   const entries=prefix=>records.filter(r=>r.id.startsWith(prefix+'/')).map(r=>({id:r.id.slice(prefix.length+1),data:r.data}));
-  assertRedirectRoutes(resolved,publicRouteEntries({pages:entries('page'),projects:entries('project'),posts:entries('post')}));
+  const routes=publicRouteEntries({pages:entries('page'),projects:entries('project'),posts:entries('post')});
+  const candidates=[];
+  const add=(from,to,origin)=>candidates.push({from,to:localizedHref(to,localeFromPath(to)),origin});
+  for(const entry of inventory.entries)if(['redirect','retained'].includes(entry.status))add(entry.path,entry.target,'wordpress');
+  for(const entry of additions.entries)add(entry.path,entry.target,'wordpress');
+  for(const route of routes){
+    if(route.kind==='404')continue;
+    const locale=localeFromPath(route.path),previous=previousPublicPath(sourcePath(route.path),locale);
+    if(previous!==route.path)add(previous,route.path,'bisherige-url');
+  }
+  for(const locale of LOCALES)for(const [from,to] of Object.entries(LEGACY_SECTION_ALIASES)){
+    const target=localizedHref(to,locale);
+    add(previousPublicPath(from,locale),target,'abschnitt');
+    // Auch die übersetzte Form des Abschnitts (/en/drone-show/, /nl/droneshow/) hat keine eigene Seite.
+    const section=Object.values(SECTION_SLUGS).find(slugs=>`/${slugs.de}/`===from);
+    if(section&&section[locale]!==section.de)add(`${locale==='de'?'':'/'+locale}/${section[locale]}/`,target,'abschnitt');
+  }
+  for(const [from,to] of Object.entries(CONSOLIDATED_POST_ALIASES))add(from,localizedHref(to,localeFromPath(from)),'zusammengelegt');
+  const resolved=resolveRedirects(candidates.filter(({from,to})=>normalizeSource(from)!==to));
+  assertRedirectRoutes(resolved,routes);
+  assertRedirectTargets(resolved,routes);
   return resolved;
 }
 
 export function assertRedirectRoutes(redirects,routes){const content=new Set(routes.map(r=>r.path));for(const {from}of redirects)if(content.has(from))throw Error('Redirect überschreibt öffentliche Inhaltsroute: '+from);}
+/** Jedes Ziel ist eine Route des Builds (Pfad ohne Query/Fragment). */
+export function assertRedirectTargets(redirects,routes){const content=new Set(routes.map(r=>r.path));for(const {from,to}of redirects){const target=to.replace(/[?#].*$/,'');if(!content.has(target))throw Error(`Redirect-Ziel ist keine Route: ${from} → ${to}`);}}
 
+const normalizeSource=value=>{if(/[?#]/.test(value)||!value.startsWith('/')||value.startsWith('//'))throw Error('Ungültige Redirect-Quelle: '+value);return value.endsWith('/')||/\.[a-z0-9]+$/i.test(value)?value:value+'/';};
 export function resolveRedirects(redirects){
- const normalize=value=>{if(/[?#]/.test(value)||!value.startsWith('/')||value.startsWith('//'))throw Error('Ungültige Redirect-Quelle: '+value);return value.endsWith('/')||/\.[a-z0-9]+$/i.test(value)?value:value+'/';};
- const targetKey=value=>/[?#]/.test(value)?null:normalize(value);
- const unique=new Map();for(const {from,to}of redirects){const key=normalize(from);if(unique.has(key)&&unique.get(key)!==to)throw Error(`Widersprüchlicher Redirect: ${key} → ${unique.get(key)} / ${to}`);unique.set(key,to);}
- return [...unique].map(([from,initial])=>{let to=initial;const seen=new Set([from]);while(unique.has(targetKey(to))){const key=targetKey(to);if(seen.has(key))throw Error('Redirect cycle: '+from);seen.add(key);to=unique.get(key);}return {from,to};}).sort((a,b)=>a.from.localeCompare(b.from,'en'));
+ const targetKey=value=>/[?#]/.test(value)?null:normalizeSource(value);
+ const unique=new Map();for(const {from,to,origin}of redirects){const key=normalizeSource(from);if(unique.has(key)&&unique.get(key).to!==to)throw Error(`Widersprüchlicher Redirect: ${key} → ${unique.get(key).to} / ${to}`);if(!unique.has(key))unique.set(key,{to,origin});}
+ return [...unique].map(([from,{to:initial,origin}])=>{let to=initial;const seen=new Set([from]);while(unique.has(targetKey(to))){const key=targetKey(to);if(seen.has(key))throw Error('Redirect cycle: '+from);seen.add(key);to=unique.get(key).to;}return origin?{from,to,origin}:{from,to};}).sort((a,b)=>a.from.localeCompare(b.from,'en'));
 }
 
-const escapeRegex=text=>text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const escapeRegex=text=>text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replaceAll(' ','\\x20');
 
 /** Cache rules of public/_headers (Cloudflare) for paths, grouped by Cache-Control value; `*` matches within the path. */
 export function headerCacheRules(text=readFileSync(new URL('../../public/_headers',import.meta.url),'utf8')) {
@@ -60,6 +83,13 @@ export function redirectRule({from,to}) {
   return `RewriteCond %{QUERY_STRING} ^$
 RewriteRule ${source} ${to} [R=301,L,NE]
 RewriteRule ${source} ${pathPart}?%{QUERY_STRING}${fragment} [R=301,L,NE]`;
+}
+
+/** Cloudflare-Pages-Fassung derselben Weiterleitungen (Preview ohne Apache): je Quelle mit und ohne Schrägstrich.
+ * Quellen mit Leerzeichen oder Nicht-ASCII-Zeichen stehen prozentkodiert; die Query bleibt (Cloudflare-Standard). */
+export function pagesRedirectsText(redirects){
+ const encode=value=>encodeURI(value);
+ return redirects.flatMap(({from,to})=>[`${encode(from.slice(0,-1))} ${to} 301`,`${encode(from)} ${to} 301`]).join('\n')+'\n';
 }
 
 /** Release .htaccess. Host-neutral: on Hetzner the front controller (public_html/.htaccess) or the preview router
