@@ -20,10 +20,10 @@
   },
   "summary": "{{project.puma-bundesliga.drones}} Drohnen für PUMA zum Anstoß des Derbys. Sport · Bundesliga.",
   "cover": {
-    "src": "/media/wordpress/41f2cd3d8c405e3603340de62657fefa13c1ed6ffe7aa2fa333eca6305f582b7.jpg",
+    "src": "/assets/104dfb8afa8500170850ee53ac545496dd037c9635c703145c4aa159cc96be2c.webp",
     "alt": "PUMA – Drohnenshow von FlyingStars",
-    "width": 1600,
-    "height": 900
+    "width": 2400,
+    "height": 1350
   },
   "featured": true,
   "draft": false,
@@ -108,7 +108,7 @@
         "title": "Überraschung vor dem Anstoß",
         "text": "Mit einer Guerilla-Aktion vor dem Anpfiff wollte PUMA seine Initiative „Stronger Together“ sichtbar machen, für ein tolerantes, vielfältiges, inklusives und friedliches Miteinander.",
         "image": {
-          "src": "/media/wordpress/65f2356262d6dbdc968ab04dcb3ea84cc9f5e735f75eba916f794f3e64cf8908.jpg",
+          "src": "/assets/4926028d733cb2e804a4699964320a126bd7b4d48142d55127d52b1b9c41ffc0.webp",
           "alt": "Der Puma über dem Borussia-Park",
           "caption": "Der Puma über dem Borussia-Park"
         },
@@ -119,7 +119,7 @@
         "title": "Aus Stronger wird Together",
         "text": "Ein Puma erscheint am Himmel, dann der Schriftzug STRONGER, der sich in TOGETHER verwandelt. Zum Schluss springt der Puma, so wie im PUMA-Logo.",
         "image": {
-          "src": "/media/wordpress/a3d375940b741c8a2e9349bdaf0427b361581edeaa09f87a6233eac034a3c1f5.jpg",
+          "src": "/assets/a7b2428d11a94dd07b18d64fc96c2727f4d7468b6a6862521c2539f617b9ffac.webp",
           "alt": "STRONGER",
           "caption": "STRONGER"
         },
@@ -130,7 +130,7 @@
         "title": "Etwa 14 Tage von der Anfrage zur Show",
         "text": "Die Anfrage kam rund zwei Wochen vor dem Spiel. Die Genehmigung beim Luftfahrt-Bundesamt haben wir rechtzeitig eingeholt und das Fluggebiet vorab digital geprüft. Es war erst unsere sechste Show.",
         "image": {
-          "src": "/media/wordpress/292bf5bd6470db204042c8f21c57490c11ccf866408d9882bffcd9344441f0fb.jpg",
+          "src": "/assets/55692a4b398ea0e5c92f304a3a1684e3170e4f692193cf98b79ad05405503162.webp",
           "alt": "TOGETHER",
           "caption": "TOGETHER"
         },
@@ -141,39 +141,34 @@
         "title": "PUMA hat es selbst geteilt",
         "text": "PUMA berichtete unter dem Titel „Shining bright for diversity“ und teilte die Show auf Instagram bei @puma.de.",
         "image": {
-          "src": "/media/wordpress/d05a141c4fa058ec33f69641f607d73a895415606eee96862d6a60ca8d22e465.jpg",
+          "src": "/assets/63110450977a21ac59dac399b6b41c49c2e02d67c731ceff560b02f35f9879de.webp",
           "alt": "Der springende Puma",
           "caption": "Der springende Puma"
         },
         "_key": "k_391764bc483b685c471d"
       }
     ],
-    "formation": {
-      "src": "/media/projekte/puma/formation.json",
-      "title": "Der Puma, Drohne für Drohne.",
-      "text": "Diese Punkte haben wir aus dem Originalvideo gelesen, jede Drohne an ihrer echten Position. Fahrt mit der Maus hindurch."
-    },
     "gallery": [
       {
-        "src": "/media/wordpress/65f2356262d6dbdc968ab04dcb3ea84cc9f5e735f75eba916f794f3e64cf8908.jpg",
+        "src": "/assets/4926028d733cb2e804a4699964320a126bd7b4d48142d55127d52b1b9c41ffc0.webp",
         "alt": "Der Puma über dem Borussia-Park – PUMA",
         "caption": "Der Puma über dem Borussia-Park",
         "_key": "k_8e1883a3fbe91e04e248"
       },
       {
-        "src": "/media/wordpress/a3d375940b741c8a2e9349bdaf0427b361581edeaa09f87a6233eac034a3c1f5.jpg",
+        "src": "/assets/a7b2428d11a94dd07b18d64fc96c2727f4d7468b6a6862521c2539f617b9ffac.webp",
         "alt": "STRONGER – PUMA",
         "caption": "STRONGER",
         "_key": "k_99ca395d8cdb67f8a724"
       },
       {
-        "src": "/media/wordpress/292bf5bd6470db204042c8f21c57490c11ccf866408d9882bffcd9344441f0fb.jpg",
+        "src": "/assets/55692a4b398ea0e5c92f304a3a1684e3170e4f692193cf98b79ad05405503162.webp",
         "alt": "TOGETHER – PUMA",
         "caption": "TOGETHER",
         "_key": "k_6d9fda1fd15d2dd6771d"
       },
       {
-        "src": "/media/wordpress/d05a141c4fa058ec33f69641f607d73a895415606eee96862d6a60ca8d22e465.jpg",
+        "src": "/assets/63110450977a21ac59dac399b6b41c49c2e02d67c731ceff560b02f35f9879de.webp",
         "alt": "Der springende Puma – PUMA",
         "caption": "Der springende Puma",
         "_key": "k_8b31ee72d334d746a1f4"
