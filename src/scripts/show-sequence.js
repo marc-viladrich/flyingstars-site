@@ -23,7 +23,7 @@ import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
 import { PACE_CAPS, advancePacedStep, advanceSceneTime, createFrameStep, firstStandStart, lastStandEnd, lightAt, pacedRate } from './show-sequence-time.mjs';
 
-const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3, REEL_PREFETCH_LEAD = 0.5;
+const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3, REEL_PREFETCH_LEAD = 2.5;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 const reduceQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const reduce = () => Boolean(reduceQuery?.matches);
@@ -547,7 +547,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
     const cut = shot.i !== cur;
     cur = shot.i; tau = shot.tau; reelTime = time % reel.duration;
     if (cut || card < 0) enter(cur);
-    // Nächste Szene erst kurz vor dem Schnitt vorladen, nicht sofort beim Seitenstart.
+    // Nächste Szene 2,5 s vor dem Schnitt vorladen (nicht schon beim Seitenstart, aber früh genug für langsame Netze:
+    // bei 0,5 s hielt das Reel schon lokal ~240 ms am Schnitt an). Bei Pause/reduzierter Bewegung gar nicht.
     if (allowPrefetch && !motionOff()) {
       const upcoming = reelNextScene(reel, reelTime);
       if (upcoming && upcoming.remaining <= REEL_PREFETCH_LEAD * userK) prefetch(upcoming.i);

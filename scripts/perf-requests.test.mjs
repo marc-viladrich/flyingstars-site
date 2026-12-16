@@ -36,7 +36,7 @@ test('Showfolge-Reel: reelNextScene liefert die nächste abweichende Szene samt 
 test('Showfolge lädt im Hero-Reel anfangs höchstens die erste Szene und prefetcht erst kurz vor dem Schnitt', () => {
   const src = read('src/scripts/show-sequence.js');
   assert.match(src, /if \(!reel && !firstPrefetchPending\) prefetch\(/, 'enter() darf im Reel nicht sofort die nächste Szene vorladen');
-  assert.match(src, /REEL_PREFETCH_LEAD\s*=\s*0\.5\b/, 'knapper Vorlauf für das nächste Reel-Motiv');
+  assert.match(src, /REEL_PREFETCH_LEAD\s*=\s*2\.5\b/, 'Vorlauf 2,5 s für das nächste Reel-Motiv (kein Halt am Schnitt)');
   assert.match(src, /if \(allowPrefetch && !motionOff\(\)\)/, 'kein Vorladen bei Start-Still, Pause oder reduzierter Bewegung');
   assert.match(src, /upcoming\.remaining <= REEL_PREFETCH_LEAD \* userK/, 'Vorlauf skaliert mit userK');
   assert.match(src, /stepReel\([^\n]+,\s*false\);/, 'erster Aufruf beim Laden darf nichts vorladen');
