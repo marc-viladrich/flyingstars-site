@@ -17,13 +17,13 @@ import { lightSize } from './show-light-size.mjs';
 import { createCameraTravel, mixTracks, resetAfterDip, sharedFrames } from './show-sequence-transition.mjs';
 import { createSweep } from './show-reel-sweep.mjs';
 import { createStorySweep, STORY_WAVE, storyWindows } from './show-story.mjs';
-import { teaserDirection, moveCamera, highlightReel, reelScenes } from './show-sequence-direction.mjs';
+import { teaserDirection, moveCamera, highlightReel, reelScenes, reelNextScene } from './show-sequence-direction.mjs';
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
 import { PACE_CAPS, advancePacedStep, advanceSceneTime, createFrameStep, firstStandStart, lastStandEnd, lightAt, pacedRate } from './show-sequence-time.mjs';
 
-const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3;
+const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3, REEL_PREFETCH_LEAD = 0.5;
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 const reduceQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const reduce = () => Boolean(reduceQuery?.matches);
@@ -473,7 +473,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   const enter = (i) => {
     if (cardOf[i] !== card) { card = cardOf[i]; onScene(card); }
     if (i !== 0) firstPrefetchPending = false;
-    if (reel || !firstPrefetchPending) prefetch(i + 1 < N ? i + 1 : range[0]);
+    if (!reel && !firstPrefetchPending) prefetch(i + 1 < N ? i + 1 : range[0]);
   };
   const progress = () => {
     const g0 = groupStart(cur), g1 = groupEnd(cur);
@@ -540,13 +540,18 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   // Beim Nachladen am letzten vollständigen Bild warten, keine Einstellung
   // überspringen und keinen Zoom oder Helligkeitsnachlauf über den Schnitt ziehen.
   let reelTime = 0;
-  const stepReel = (time) => {
+  const stepReel = (time, allowPrefetch = true) => {
     const shot = reel.at(time);
     const c = clipAt(shot.i);
-    if (!c) return;
+    if (!c) { prefetch(shot.i); return; }
     const cut = shot.i !== cur;
     cur = shot.i; tau = shot.tau; reelTime = time % reel.duration;
     if (cut || card < 0) enter(cur);
+    // Nächste Szene erst kurz vor dem Schnitt vorladen, nicht sofort beim Seitenstart.
+    if (allowPrefetch && !motionOff()) {
+      const upcoming = reelNextScene(reel, reelTime);
+      if (upcoming && upcoming.remaining <= REEL_PREFETCH_LEAD * userK) prefetch(upcoming.i);
+    }
     aim = targetOf(c);
     sample(c, tau, M);
     if (cut || !view) { view = { ...aim }; lit.set(M); }
@@ -655,7 +660,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
       await get(i);
       if (request !== selection) return;
       const shot = reel.first(i);
-      stepReel(shot.start + (held() ? shot.seconds * 0.6 : 0));
+      stepReel(shot.start + (held() ? shot.seconds * 0.6 : 0), !held());
       lit.set(M); glide(0); draw(); run();
       return;
     }
@@ -715,7 +720,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   resize();
   if (reel) {
     await get(0);
-    stepReel((reduce() || document.documentElement.classList.contains('motion-paused')) ? reel.shots[0].seconds * 0.6 : 0.2);
+    stepReel((reduce() || document.documentElement.classList.contains('motion-paused')) ? reel.shots[0].seconds * 0.6 : 0.2, false);
     draw();
   } else if (!story && reduce()) { enter(0); await still(0); }
   else if (!story) {

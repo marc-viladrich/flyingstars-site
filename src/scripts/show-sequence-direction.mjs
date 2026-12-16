@@ -67,3 +67,22 @@ export function highlightReel(plan, scenes) {
   }
   return { shots, duration, first, at };
 }
+
+/** Nächste abweichende Szene im Reel samt verbleibender Reel-Zeit in Sekunden (inkl. Schleife). */
+export function reelNextScene(reel, time) {
+  if (!reel?.shots?.length) return null;
+  const { shots, duration } = reel;
+  const t = ((time % duration) + duration) % duration;
+  const idx = shots.findIndex(s => t < s.end);
+  const cur = idx < 0 ? 0 : idx;
+  const scene = shots[cur].i;
+  for (let k = 1; k < shots.length; k++) {
+    const nextIndex = (cur + k) % shots.length;
+    const next = shots[nextIndex];
+    if (next.i !== scene) {
+      const remaining = cur + k < shots.length ? next.start - t : (duration - t) + next.start;
+      return { i: next.i, remaining };
+    }
+  }
+  return null;
+}
