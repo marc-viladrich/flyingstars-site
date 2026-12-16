@@ -85,7 +85,7 @@
         "title": "The family plans the surprise.",
         "text": "The couple’s family enquired four months before the wedding. A show with {{project.hochzeit-recklinghausen.drones}} drones was prepared for 29 June 2024. Motifs and music were agreed with the family.",
         "image": {
-          "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
+          "src": "/assets/6016813291a6eb4e16eb8e9ac96c16f98a3cb67c40762d7d785497d35ced45bf.webp",
           "alt": "The bridal couple as a silhouette inside a heart of drones",
           "caption": "The bridal couple as a silhouette inside a heart of drones"
         },
@@ -95,7 +95,7 @@
         "title": "The launch area stays out of sight.",
         "text": "A neighbouring property provided space for take-off and landing. FlyingStars set up and secured the area without the couple knowing. Each drone received a mobile wooden platform to cope with the unsuitable ground.",
         "image": {
-          "src": "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg",
+          "src": "/assets/e45d70213b0e1d8b6ec09e4766f5163d25535d7ed32d94366208c3b8e4a443b3.webp",
           "alt": "Two flowers made of purple and blue drones above trees in Recklinghausen",
           "caption": "Two flowers made of purple and blue drones above trees in Recklinghausen"
         },
@@ -105,9 +105,9 @@
         "title": "The show waits for the storm to pass.",
         "text": "A thunderstorm delayed take-off. The team packed away the drones and rescheduled the show with the family. Doves, rings, hearts and the couple’s initials could fly later that evening.",
         "image": {
-          "src": "/assets/729a9e18370077a1608a1907dbde56baf9f04f66040b20c5cdc135ac15372e51.webp",
-          "alt": "Two wedding rings with a diamond made of drones above the trees",
-          "caption": "Two wedding rings with a diamond made of drones above the trees"
+          "src": "/assets/7295a311e99c4c2005c27adc297dfb012da36338f71fb9498383fbd9bd828fd7.webp",
+          "alt": "A heart with an arrow made of drones above the guests",
+          "caption": "A heart with an arrow made of drones above the guests"
         },
         "_key": "k_26b3f06503fe72781b89"
       }
@@ -118,15 +118,15 @@
     },
     "gallery": [
       {
-        "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
+        "src": "/assets/6016813291a6eb4e16eb8e9ac96c16f98a3cb67c40762d7d785497d35ced45bf.webp",
         "alt": "The bridal couple as a silhouette inside a heart of drones",
         "caption": "The bridal couple as a silhouette inside a heart of drones",
         "_key": "k_cea905018f035d251536"
       },
       {
-        "src": "/assets/729a9e18370077a1608a1907dbde56baf9f04f66040b20c5cdc135ac15372e51.webp",
-        "alt": "Two wedding rings with a diamond made of drones above the trees",
-        "caption": "Two wedding rings with a diamond made of drones above the trees",
+        "src": "/assets/7295a311e99c4c2005c27adc297dfb012da36338f71fb9498383fbd9bd828fd7.webp",
+        "alt": "A heart with an arrow made of drones above the guests",
+        "caption": "A heart with an arrow made of drones above the guests",
         "_key": "k_a4425985b2f98f5bd10f"
       }
     ],
@@ -205,10 +205,10 @@
   },
   "summary": "A private wedding in Recklinghausen received a custom surprise show with {{project.hochzeit-recklinghausen.drones}} drones.",
   "cover": {
-    "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
+    "src": "/assets/6016813291a6eb4e16eb8e9ac96c16f98a3cb67c40762d7d785497d35ced45bf.webp",
     "alt": "The bridal couple as a silhouette inside a heart of drones",
-    "width": 1400,
-    "height": 897
+    "width": 1920,
+    "height": 1080
   },
   "featured": false,
   "draft": false,
