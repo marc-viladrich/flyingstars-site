@@ -96,9 +96,9 @@
         "title": "Vliegtuigen overdag, drones in de avond",
         "text": "Voor liefhebbers van vliegtuigen is AIRPOWER hét evenement van het jaar. Dit keer deelden we op twee avonden het luchtruim met de nieuwste en snelste vliegtuigen en helikopters. Voor onze optredens keken de vele bezoekers naar de vliegshows, daarna konden wij laten zien wat we in de lucht kunnen.\n\nSpeellocatie: Red Bull Ring, Spielberg en vliegbasis Hinterstoisser, Zeltweg (Oostenrijk).",
         "image": {
-          "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-          "alt": "Lichtformatie naast een vliegtuig bij de Red Bull Ring",
-          "caption": "Lichtformatie naast een vliegtuig bij de Red Bull Ring"
+          "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
+          "alt": "Vogelformatie van lichtpunten boven de Red Bull Ring",
+          "caption": "Vogelformatie van lichtpunten boven de Red Bull Ring"
         },
         "_key": "k_707e8c0fdc4f8d8696d2"
       },
@@ -106,7 +106,7 @@
         "title": "De aanvraag",
         "text": "De organisatoren van AIRPOWER vroegen ons ongeveer een maand voor de twee evenementen. Na kort overleg en zodra we wisten wie onze contactpersonen waren, konden we met de voorbereiding beginnen. De korte aanlooptijd en het vliegen op een militair vliegveld waren de bijzondere uitdagingen van dit project.",
         "image": {
-          "src": "/assets/5b05d238435136600d8925d3fb6b63d2ed4c559d8b81eaac2fe88612c2238330.webp",
+          "src": "/assets/1fa421283608f49672cd4e81f37db97ec89bb13d6751cc7627f7339471c62466.webp",
           "alt": "Tekst AIRPOWER24 boven het publiek",
           "caption": "Tekst AIRPOWER24 boven het publiek"
         },
@@ -116,7 +116,7 @@
         "title": "De voorbereiding",
         "text": "Voor twee shows kort na elkaar op verschillende locaties zijn technische voorbereiding en planning allebei belangrijk. Samen met onze contactpersonen werkten we de inhoud en het verloop van beide shows uit. AIRPOWER, de Oostenrijkse strijdkrachten en twee andere bedrijven werkten samen. Hun wensen op tijd in het ontwerp verwerken kostte ons een paar nachtelijke werksessies. Uiteindelijk waren alle partijen tevreden.\n\nOok de vergunning was een uitdaging. Op militair terrein zijn drones van derden normaal gesproken niet toegestaan. Na intensief overleg met en tussen de verschillende instanties, tot aan het federale ministerie van Defensie, konden we de show volgens plan uitvoeren.",
         "image": {
-          "src": "/assets/50a500a2534739d3f8dbebdeb8619c3732a4d31127e290850b04e4b422bdec33.webp",
+          "src": "/assets/df1e141c2f78a994b7fa9995e7cfd00405e1e474f31cbd0b6bc610af2f70f7e9.webp",
           "alt": "Silhouet van een vliegtuig",
           "caption": "Silhouet van een vliegtuig"
         },
@@ -131,7 +131,7 @@
         "title": "Fliegerhorst Hinterstoisser",
         "text": "Op de tweede avond beseften we opnieuw hoe bijzonder de twee locaties waren. Ongeveer een uur voor de show werden we begeleid naar de startbaan van vliegbasis Hinterstoisser. Onder de strengste beveiliging plaatsten we onze vloot tussen Eurofighters en hangars. Het programma van die dag lag tot in detail vast, waardoor we minder opbouwtijd dan anders hadden. Samen kregen we het voor elkaar. Onze drones vlogen boven de gevechtsvliegtuigen en verrasten de militairen en hun families.",
         "image": {
-          "src": "/assets/805c09805c8084b74f03dcad89824cdae038b61535db3276c99ad5bc0f80a302.webp",
+          "src": "/assets/7b7e078e4a1cea45eee96fdc0d14eacc8f341b6f152df64e905747470e85753e.webp",
           "alt": "Silhouet van een helikopter",
           "caption": "Silhouet van een helikopter"
         },
@@ -145,25 +145,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-        "alt": "Lichtformatie naast een vliegtuig bij de Red Bull Ring",
-        "caption": "Lichtformatie naast een vliegtuig bij de Red Bull Ring",
+        "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
+        "alt": "Vogelformatie van lichtpunten boven de Red Bull Ring",
+        "caption": "Vogelformatie van lichtpunten boven de Red Bull Ring",
         "_key": "k_7535571a1fdd8239d277"
       },
       {
-        "src": "/assets/5b05d238435136600d8925d3fb6b63d2ed4c559d8b81eaac2fe88612c2238330.webp",
+        "src": "/assets/1fa421283608f49672cd4e81f37db97ec89bb13d6751cc7627f7339471c62466.webp",
         "alt": "Tekst AIRPOWER24 boven het publiek",
         "caption": "Tekst AIRPOWER24 boven het publiek",
         "_key": "k_21726601890f7da22727"
       },
       {
-        "src": "/assets/50a500a2534739d3f8dbebdeb8619c3732a4d31127e290850b04e4b422bdec33.webp",
+        "src": "/assets/df1e141c2f78a994b7fa9995e7cfd00405e1e474f31cbd0b6bc610af2f70f7e9.webp",
         "alt": "Silhouet van een vliegtuig",
         "caption": "Silhouet van een vliegtuig",
         "_key": "k_7c724d97091e3feed264"
       },
       {
-        "src": "/assets/805c09805c8084b74f03dcad89824cdae038b61535db3276c99ad5bc0f80a302.webp",
+        "src": "/assets/7b7e078e4a1cea45eee96fdc0d14eacc8f341b6f152df64e905747470e85753e.webp",
         "alt": "Silhouet van een helikopter",
         "caption": "Silhouet van een helikopter",
         "_key": "k_2d87d6b9b3aab8915d5d"
@@ -216,10 +216,10 @@
   },
   "summary": "Tijdens AIRPOWER24 deelden onze drones het luchtruim met vliegtuigen en helikopters bij de Red Bull Ring en vliegbasis Hinterstoisser.",
   "cover": {
-    "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-    "alt": "Lichtformatie naast een vliegtuig bij de Red Bull Ring",
-    "width": 1440,
-    "height": 738
+    "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
+    "alt": "Vogelformatie van lichtpunten boven de Red Bull Ring",
+    "width": 2400,
+    "height": 1601
   },
   "featured": false,
   "draft": false,

@@ -96,9 +96,9 @@
         "title": "Aeroplanes by day, drones by night",
         "text": "AIRPOWER is the event of the year for every aircraft enthusiast. This time, we were able to share the skies with the latest and fastest aeroplanes and helicopters on two evenings. Before our performances, the numerous visitors were amazed by the impressive air shows before we were able to show off our skills in the air.\n\nVenue: Red Bull Ring, Spielberg and Hinterstoisser airbase, Zeltweg (Austria).",
         "image": {
-          "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-          "alt": "Light formation beside an aeroplane at the Red Bull Ring",
-          "caption": "Light formation beside an aeroplane at the Red Bull Ring"
+          "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
+          "alt": "Bird formation of light points above the Red Bull Ring",
+          "caption": "Bird formation of light points above the Red Bull Ring"
         },
         "_key": "k_707e8c0fdc4f8d8696d2"
       },
@@ -106,7 +106,7 @@
         "title": "The request",
         "text": "The AIRPOWER organisers asked us about a month before the start of the two events. After a brief consultation and after we were informed of the respective contact persons, we were able to start working on the realisation of the two dates. The particular challenges for this show were the short lead time and the very special flying area at a military airport.",
         "image": {
-          "src": "/assets/5b05d238435136600d8925d3fb6b63d2ed4c559d8b81eaac2fe88612c2238330.webp",
+          "src": "/assets/1fa421283608f49672cd4e81f37db97ec89bb13d6751cc7627f7339471c62466.webp",
           "alt": "AIRPOWER24 lettering above the audience",
           "caption": "AIRPOWER24 lettering above the audience"
         },
@@ -116,7 +116,7 @@
         "title": "The preparation",
         "text": "Flying two shows within a very short space of time and at two different locations requires not only good technical preparation but also good planning. Together with our contacts, we thought about the content and schedule of the two shows. As the show was a collaboration between Airpower Flugshow, the Austrian Armed Forces and two other companies, we had our hands full coordinating the design, especially given the short time available. Incorporating the wishes of everyone involved into the show in the shortest possible time meant we had to work a few night shifts. But since all parties were very satisfied in the end, the effort was worth it. Another hurdle was the difficult authorisation situation. Of course, no foreign drones are normally allowed to fly on a military site. However, thanks to tireless communication with and among the various authorities, including the Federal Ministry of Defence, we were able to realise the show as planned.",
         "image": {
-          "src": "/assets/50a500a2534739d3f8dbebdeb8619c3732a4d31127e290850b04e4b422bdec33.webp",
+          "src": "/assets/df1e141c2f78a994b7fa9995e7cfd00405e1e474f31cbd0b6bc610af2f70f7e9.webp",
           "alt": "Outline of an aeroplane",
           "caption": "Outline of an aeroplane"
         },
@@ -131,7 +131,7 @@
         "title": "Fliegerhorst Hinterstoisser",
         "text": "On the second date, we realised once again that these two locations are among the most impressive places we have ever had the pleasure of performing at. About an hour before show time, we were escorted onto the runway at Hinterstoisser airbase. We positioned our fleet between Eurofighters and aircraft hangars under the highest security level. Because the entire day of the event had been precisely planned, we faced the challenge of setting up in less time than usual. Nevertheless, we managed it together and left the modern fighter jets below us, giving the military and their families a great surprise.",
         "image": {
-          "src": "/assets/805c09805c8084b74f03dcad89824cdae038b61535db3276c99ad5bc0f80a302.webp",
+          "src": "/assets/7b7e078e4a1cea45eee96fdc0d14eacc8f341b6f152df64e905747470e85753e.webp",
           "alt": "Outline of a helicopter",
           "caption": "Outline of a helicopter"
         },
@@ -145,25 +145,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-        "alt": "Light formation beside an aeroplane at the Red Bull Ring",
-        "caption": "Light formation beside an aeroplane at the Red Bull Ring",
+        "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
+        "alt": "Bird formation of light points above the Red Bull Ring",
+        "caption": "Bird formation of light points above the Red Bull Ring",
         "_key": "k_7535571a1fdd8239d277"
       },
       {
-        "src": "/assets/5b05d238435136600d8925d3fb6b63d2ed4c559d8b81eaac2fe88612c2238330.webp",
+        "src": "/assets/1fa421283608f49672cd4e81f37db97ec89bb13d6751cc7627f7339471c62466.webp",
         "alt": "AIRPOWER24 lettering above the audience",
         "caption": "AIRPOWER24 lettering above the audience",
         "_key": "k_21726601890f7da22727"
       },
       {
-        "src": "/assets/50a500a2534739d3f8dbebdeb8619c3732a4d31127e290850b04e4b422bdec33.webp",
+        "src": "/assets/df1e141c2f78a994b7fa9995e7cfd00405e1e474f31cbd0b6bc610af2f70f7e9.webp",
         "alt": "Outline of an aeroplane",
         "caption": "Outline of an aeroplane",
         "_key": "k_7c724d97091e3feed264"
       },
       {
-        "src": "/assets/805c09805c8084b74f03dcad89824cdae038b61535db3276c99ad5bc0f80a302.webp",
+        "src": "/assets/7b7e078e4a1cea45eee96fdc0d14eacc8f341b6f152df64e905747470e85753e.webp",
         "alt": "Outline of a helicopter",
         "caption": "Outline of a helicopter",
         "_key": "k_2d87d6b9b3aab8915d5d"
@@ -216,10 +216,10 @@
   },
   "summary": "Our drones shared the sky with aeroplanes and helicopters at the Red Bull Ring and Hinterstoisser airbase during AIRPOWER24.",
   "cover": {
-    "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-    "alt": "Light formation beside an aeroplane at the Red Bull Ring",
-    "width": 1440,
-    "height": 738
+    "src": "/assets/ca9589d0e4a9af924993f184345ed8fa29ed39acb68016362da7b498cc36b372.webp",
+    "alt": "Bird formation of light points above the Red Bull Ring",
+    "width": 2400,
+    "height": 1601
   },
   "featured": false,
   "draft": false,
