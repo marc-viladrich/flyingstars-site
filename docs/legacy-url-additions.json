@@ -463,6 +463,24 @@
    "target": "/drohnenshow-preise/",
    "source": "Launch-Check 16.12.2026 (Wayback, PDF gelesen)",
    "reason": "Preisliste der Wix-Vorgängerseite; aktuelle Preise stehen auf der Preisseite"
+  },
+  {
+   "path": "/sitemap.xml",
+   "target": "/sitemap-index.xml",
+   "source": "Launch-Check 16.12.2026: alte Seite (Yoast) meldet /sitemap_index.xml in robots.txt, /sitemap.xml und /wp-sitemap.xml leiten dorthin",
+   "reason": "Bei Google hinterlegte Sitemap-Adressen der alten Seite führen zur neuen Sitemap"
+  },
+  {
+   "path": "/sitemap_index.xml",
+   "target": "/sitemap-index.xml",
+   "source": "Launch-Check 16.12.2026: alte Seite (Yoast) meldet /sitemap_index.xml in robots.txt, /sitemap.xml und /wp-sitemap.xml leiten dorthin",
+   "reason": "Bei Google hinterlegte Sitemap-Adressen der alten Seite führen zur neuen Sitemap"
+  },
+  {
+   "path": "/wp-sitemap.xml",
+   "target": "/sitemap-index.xml",
+   "source": "Launch-Check 16.12.2026: alte Seite (Yoast) meldet /sitemap_index.xml in robots.txt, /sitemap.xml und /wp-sitemap.xml leiten dorthin",
+   "reason": "Bei Google hinterlegte Sitemap-Adressen der alten Seite führen zur neuen Sitemap"
   }
  ]
 }

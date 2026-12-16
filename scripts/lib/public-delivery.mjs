@@ -61,7 +61,9 @@ export function assertRedirectRoutes(redirects,routes){const content=new Set(rou
 /** Jedes Ziel ist eine Route des Builds (Pfad ohne Query/Fragment) oder, mit root, eine ausgelieferte Datei: unter
  * public/ oder ein mitgeliefertes WordPress-Bild (/media/wordpress/<sha256>.<ext> aus src/assets/wordpress). */
 export function assertRedirectTargets(redirects,routes,root){const content=new Set(routes.map(r=>r.path));for(const {from,to}of redirects){const target=to.replace(/[?#].*$/,'');if(content.has(target)||root&&deliveredFile(root,target))continue;throw Error(`Redirect-Ziel ist keine Route: ${from} → ${to}`);}}
-const deliveredFile=(root,target)=>{if(!isFilePath(target))return false;const bundled=/^\/media\/wordpress\/([a-f0-9]{64}\.(?:jpg|png|webp))$/.exec(target);const file=bundled?path.join(root,'src/assets/wordpress',bundled[1]):path.join(root,'public',target);return existsSync(file)&&statSync(file).isFile();};
+// Dateien, die erst der Build erzeugt (nicht unter public/): die Sitemap von @astrojs/sitemap.
+const GENERATED_FILES=new Set(["/sitemap-index.xml"]);
+const deliveredFile=(root,target)=>{if(GENERATED_FILES.has(target))return true;if(!isFilePath(target))return false;const bundled=/^\/media\/wordpress\/([a-f0-9]{64}\.(?:jpg|png|webp))$/.exec(target);const file=bundled?path.join(root,'src/assets/wordpress',bundled[1]):path.join(root,'public',target);return existsSync(file)&&statSync(file).isFile();};
 
 const isFilePath=value=>/\.[a-z0-9]+$/i.test(value);
 const normalizeSource=value=>{if(/[?#]/.test(value)||!value.startsWith('/')||value.startsWith('//'))throw Error('Ungültige Redirect-Quelle: '+value);return value.endsWith('/')||isFilePath(value)?value:value+'/';};

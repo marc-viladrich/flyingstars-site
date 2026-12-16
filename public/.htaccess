@@ -325,6 +325,8 @@ RewriteCond %{QUERY_STRING} ^$
 RewriteRule ^show-konfigurator/?$ /drohnenshow-preise/#konfigurator [R=301,L,NE]
 RewriteRule ^show-konfigurator/?$ /drohnenshow-preise/?%{QUERY_STRING}#konfigurator [R=301,L,NE]
 RewriteRule ^siemens-mobility/?$ /referenzen/powerpoint-im-jahr-2024-drohnenshow-zur-ansprache-des-ceos-von-siemens-mobility/ [R=301,L]
+RewriteRule ^sitemap_index\.xml$ /sitemap-index.xml [R=301,L]
+RewriteRule ^sitemap\.xml$ /sitemap-index.xml [R=301,L]
 RewriteRule ^spotify-luciano-x-apache-207/?$ /referenzen/spotify-luciano-x-apache-207/ [R=301,L]
 RewriteRule ^team/?$ /ueber-uns/ [R=301,L]
 RewriteRule ^warum-wir/?$ / [R=301,L]
@@ -406,6 +408,7 @@ RewriteRule ^wp-content/uploads/2026/05/Drohnenshow-Leipzeig\.png$ /media/wordpr
 RewriteRule ^wp-content/uploads/2026/05/Drohnenshow-Oberhausen\.png$ /media/wordpress/c5cc897388eff5af7352a7b572eadd11740340a079b4eab149ed1ace53438947.png [R=301,L]
 RewriteRule ^wp-content/uploads/2026/05/Drohnenshow-Stuttgart\.png$ /media/wordpress/075a222943556427cec033cbaca0891453b929712892bec977711b6e43cdf2b4.png [R=301,L]
 RewriteRule ^wp-content/uploads/2026/05/Flyingstars-Showreel\.mp4$ /media/video/wordpress-3ac827bd54aa2febfe1d422f230ff2d5463b871772e3da48da704a3a3339214d.mp4 [R=301,L]
+RewriteRule ^wp-sitemap\.xml$ /sitemap-index.xml [R=301,L]
 
 # Old WordPress ID links on / (docs/legacy-wp-ids.json): known IDs only, before the language choice on /. The ID
 # parameter is dropped, further parameters (gclid, utm_*) stay. Unknown IDs and other queries on / are untouched.

@@ -594,6 +594,8 @@
 /show-konfigurator/ /drohnenshow-preise/#konfigurator 301
 /siemens-mobility /referenzen/powerpoint-im-jahr-2024-drohnenshow-zur-ansprache-des-ceos-von-siemens-mobility/ 301
 /siemens-mobility/ /referenzen/powerpoint-im-jahr-2024-drohnenshow-zur-ansprache-des-ceos-von-siemens-mobility/ 301
+/sitemap_index.xml /sitemap-index.xml 301
+/sitemap.xml /sitemap-index.xml 301
 /spotify-luciano-x-apache-207 /referenzen/spotify-luciano-x-apache-207/ 301
 /spotify-luciano-x-apache-207/ /referenzen/spotify-luciano-x-apache-207/ 301
 /team /ueber-uns/ 301
@@ -684,3 +686,4 @@
 /wp-content/uploads/2026/05/Drohnenshow-Oberhausen.png /media/wordpress/c5cc897388eff5af7352a7b572eadd11740340a079b4eab149ed1ace53438947.png 301
 /wp-content/uploads/2026/05/Drohnenshow-Stuttgart.png /media/wordpress/075a222943556427cec033cbaca0891453b929712892bec977711b6e43cdf2b4.png 301
 /wp-content/uploads/2026/05/Flyingstars-Showreel.mp4 /media/video/wordpress-3ac827bd54aa2febfe1d422f230ff2d5463b871772e3da48da704a3a3339214d.mp4 301
+/wp-sitemap.xml /sitemap-index.xml 301
