@@ -17,8 +17,8 @@ const baseline = run(), evidence = adoptionEvidence(baseline, {editorReviewed: t
 
 const knownShadowBlockers = {};
 
-test('all 196 version 2 contracts are valid without any bestandsblocker', () => {
-  assert.equal(pairs.length, 196); // 98 Quellen × EN/NL, seit 03.12.2026 mit Triple Z, Kein Bock auf Nazis, Ruhrorter Hafenfest und Statia Day
+test('all 198 version 2 contracts are valid without any bestandsblocker', () => {
+  assert.equal(pairs.length, 198); // 99 Quellen × EN/NL, seit 03.12.2026 mit Triple Z, Kein Bock auf Nazis, Ruhrorter Hafenfest und Statia Day, seit 16.12.2026 mit AGB
   const blockers = {};
   for (const pair of pairs) {
     assert.equal(pair.target.translationContractVersion,2,pair.id);
