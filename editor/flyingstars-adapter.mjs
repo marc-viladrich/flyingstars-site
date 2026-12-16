@@ -83,7 +83,8 @@ export async function createFlyingStarsAdapter(root) {
   readOnlyPaths:(source,data)=>localeOf(source.id)&&!data.legacyPath?sharedPaths(source.schema,data):[],
   ...localeTransactions(root,sourceFor),
   // Public builds on the host (deploy hook) keep the consent-gated tag IDs, which the package does not forward.
-  buildEnvironment:({editor,origin,imageCache})=>({SITE_URL:origin,...editor?{AFE_MODE:'editor'}:Object.fromEntries(['PUBLIC_GA_ID','PUBLIC_GOOGLE_ADS_ID','PUBLIC_GOOGLE_ADS_LABEL','PUBLIC_GTM_ID'].filter(name=>process.env[name]).map(name=>[name,process.env[name]])),...imageCache?{FLYINGSTARS_IMAGE_CACHE_DIR:imageCache}:{}}),
+  // Öffentliche Builds nutzen auf dem Host den gemeinsamen Bild-Cache (FLYINGSTARS_IMAGE_CACHE_DIR, tick.sh/editor-ensure.sh).
+  buildEnvironment:({editor,origin,imageCache})=>({SITE_URL:origin,...editor?{AFE_MODE:'editor'}:Object.fromEntries(['PUBLIC_GA_ID','PUBLIC_GOOGLE_ADS_ID','PUBLIC_GOOGLE_ADS_LABEL','PUBLIC_GTM_ID'].filter(name=>process.env[name]).map(name=>[name,process.env[name]])),...imageCache?{FLYINGSTARS_IMAGE_CACHE_DIR:(!editor&&process.env.FLYINGSTARS_IMAGE_CACHE_DIR)||imageCache}:{}}),
   recordGroup:id=>id.split('/')[0],
   // Suggestions target the shared review dialog; the browser does not register overlay storage.
   languages:()=>({source:'de',locales:{en:'English',nl:'Nederlands'}}),

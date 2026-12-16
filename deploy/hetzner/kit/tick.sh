@@ -6,13 +6,23 @@
 #   sh ~/flyingstars/deploy-kit/tick.sh --retry    zuvor gescheiterte Stände erneut versuchen
 # Was gebaut wird, entscheidet allein der Stand auf GitHub (git ls-remote), nie die Anfrage, die den Lauf auslöst.
 #
-# Produktion (Branch main): nur wenn ~/flyingstars/config/production-auto-deploy existiert. Dann wie bisher
-#   editor/deploy/host-update.mjs im Host-Klon (erst bauen, dann atomar _site/current umschalten; scheitert etwas,
-#   bleibt der alte Release online). Ziel ist, was _site/current gerade zeigt (current.release-<sha>-…).
-# Previews: Branches nach den Mustern unten (Liste wie bisher preview-hetzner.yml). Gebaut wird nacheinander in
+# Produktion (Branch main): nur wenn ~/flyingstars/config/production-auto-deploy existiert. Gebaut wird in einer
+#   eigenen sauberen Arbeitskopie ~/flyingstars/production/work (blobless Klon von origin/main, nie der Host-Klon des
+#   Editors), dann per activate-release.mjs neben _site/current kopiert und atomar umgeschaltet; scheitert etwas, bleibt
+#   der alte Release online. Ziel ist, was _site/current gerade zeigt (current.release-<sha>-…). Editor-Entwürfe,
+#   Rebase-Konflikte oder ein scheiternder Editor-Smoke-Test halten einen Produktionsstand damit nicht mehr auf.
+# Editor-Abgleich: danach, getrennt und ohne Einfluss auf den Produktionsstatus, editor/deploy/host-update.mjs im
+#   Host-Klon (Entwurf rebasen, Kandidat prüfen, Editor neu starten). Sein Build geht in einen eigenen Schatten-
+#   Webroot (~/flyingstars/editor-sync/webroot), nie nach _site/current. Fehler stehen im Log und in status.json
+#   (Ziel editor-sync); ein gescheiterter Abgleich wird erst für einen neuen Produktionsstand (oder --retry) wiederholt.
+# Previews: Branches nach den Mustern unten (Liste wie preview-hetzner.yml). Gebaut wird nacheinander in
 #   einer eigenen Arbeitskopie ~/flyingstars/previews/work (blobless Klon, nicht der Host-Klon des Editors), dann
 #   per rsync --link-dest nach _previews/.r/… und per preview-host.sh umgeschaltet. Previews, deren Branch es auf
 #   GitHub nicht mehr gibt, werden entfernt. Branches ohne deploy/hetzner/kit (ältere Stände) werden übersprungen.
+# Astro-Builds (Produktion, Previews, Editor-Abgleich) laufen über eine gemeinsame Sperre ~/flyingstars/run/astro-build.lock
+#   nacheinander (1,4–1,8 GB RAM je Build) und teilen den Bild-Cache FLYINGSTARS_IMAGE_CACHE_DIR
+#   (Standard ~/flyingstars/cache/astro-images). FLYINGSTARS_REPO darf eine HTTPS- oder SSH-Adresse sein
+#   (z. B. git@github-flyingstars-site:marc-viladrich/flyingstars-site.git mit Deploy-Key-Alias in ~/.ssh/config).
 # Ein Stand, dessen Build scheiterte, wird erst mit einem neuen Commit (oder --retry) erneut versucht.
 # Editor: am Ende jedes Laufs (auch wenn ein anderer Lauf gerade baut) ~/flyingstars/bin/editor-ensure.sh als Watchdog,
 #   außerhalb der Build-Sperre; ohne ~/.config/flyingstars/editor.env passiert nichts (docs/editor-hetzner.md).
@@ -31,16 +41,20 @@ site=${AFE_SITE_ROOT:-$base/site}
 webroot=${FLYINGSTARS_WEBROOT:-$(cd "$HOME/public_html" && pwd -P)}
 previews_root=${FLYINGSTARS_PREVIEWS_ROOT:-$webroot/_previews}
 preview_origin=${FLYINGSTARS_PREVIEW_ORIGIN:-https://preview.flyingstars.art}
-run=$base/run logs=$base/logs work=$base/previews/work
+canonical_origin=${AFE_CANONICAL_ORIGIN:-https://flyingstars.art}
+run=$base/run logs=$base/logs work=$base/previews/work prod_work=$base/production/work
+editor_webroot=$base/editor-sync/webroot build_lock=$run/astro-build.lock
+FLYINGSTARS_IMAGE_CACHE_DIR=${FLYINGSTARS_IMAGE_CACHE_DIR:-$base/cache/astro-images}
+export FLYINGSTARS_IMAGE_CACHE_DIR
 log=$logs/tick.log
 retry=0
 case "${1:-}" in --retry) retry=1 ;; '') ;; *) echo "Aufruf: tick.sh [--retry]" >&2; exit 2 ;; esac
-mkdir -p "$run/state" "$logs" "$base/previews"
+mkdir -p "$run/state" "$logs" "$base/previews" "$base/production" "$FLYINGSTARS_IMAGE_CACHE_DIR"
 
 # Branches mit Preview (wie bisher preview-hetzner.yml). case-Muster: * passt auch über /.
 preview_branch() {
   case "$1" in
-    release/*|hetzner/*) return 0 ;;
+    release/*|hetzner/*|preview/*) return 0 ;;
     codex/flyingstars-feedback-quick-wins|experiment/fsb-v2|feat/showfolgen|feat/formular-logo-show) return 0 ;;
   esac
   return 1
@@ -80,6 +94,35 @@ remote_heads() {
   sed -n 's#^\([0-9a-f]\{40\}\)\trefs/heads/\(.*\)$#\1 \2#p' "$run/heads.tmp"
 }
 
+# Gemeinsame Build-Sperre (fd 8): wartet bis zu einer Stunde. flock -u gibt die Sperre ausdrücklich frei, auch falls
+# ein Kindprozess (z. B. der vom Editor-Neustart gestartete Editor) den Deskriptor geerbt hat.
+with_build_lock() { # befehl…
+  exec 8>>"$build_lock"
+  if ! flock -w "${FLYINGSTARS_BUILD_LOCK_WAIT:-3600}" 8; then exec 8>&-; say "FEHLER: Build-Sperre $build_lock nicht frei geworden"; return 1; fi
+  if "$@"; then rc=0; else rc=$?; fi
+  flock -u 8; exec 8>&-
+  return $rc
+}
+
+# Blobless Arbeitskopie ohne Checkout; origin folgt FLYINGSTARS_REPO (auch nach einem Wechsel HTTPS ↔ SSH).
+work_clone() { # <ordner>
+  if [ ! -d "$1/.git" ]; then
+    rm -rf "$1.tmp" && git clone --quiet --no-tags --filter=blob:none --no-checkout "$repo" "$1.tmp" && mv "$1.tmp" "$1" || return 1
+  fi
+  [ "$(git -C "$1" remote get-url origin)" = "$repo" ] || git -C "$1" remote set-url origin "$repo"
+}
+checkout_clean() { # <ordner> <commit>
+  git -C "$1" checkout --quiet --force --detach "$2" && git -C "$1" clean -qffdx -e /node_modules
+}
+# npm ci nur bei geändertem Lockfile (Merker je Arbeitskopie). <umgebung> ist preview_env oder production_env.
+install_deps() { # <ordner> <merker> <umgebung>
+  lock=$(sha256sum "$1/package-lock.json" | cut -c1-64)
+  [ -d "$1/node_modules" ] && [ "$(cat "$2" 2>/dev/null)" = "$lock" ] && return 0
+  rm -f "$2"
+  (cd "$1" && "$3" timeout 600 npm ci --omit=dev --no-audit --no-fund --loglevel=error) >> "$log" 2>&1 || return 1
+  printf '%s\n' "$lock" > "$2"
+}
+
 should_build() { # <ziel> <sha> <aktueller sha>
   [ "$2" = "$3" ] && return 1
   [ "$(cat "$run/state/$1.skipped" 2>/dev/null)" = "$2" ] && return 1
@@ -88,16 +131,74 @@ should_build() { # <ziel> <sha> <aktueller sha>
 }
 
 # --- Produktion -------------------------------------------------------------------------------------------------
-production() { # <sha von main>
-  if [ ! -f "$base/config/production-auto-deploy" ]; then return 0; fi
-  current=$(readlink "$webroot/_site/current" 2>/dev/null | sed -n 's#.*current\.release-\([0-9a-f]\{40\}\)-.*#\1#p')
-  should_build production "$1" "$current" || return 0
-  say "Produktion: $production_branch ${1} (aktiv: ${current:-keiner}) → host-update.mjs"
-  printf '%s\n' "$production_branch" > "$run/state/production.branch"
-  if (cd "$site" && DEPLOY_EXPECTED_MAIN=$1 AFE_PUBLISHED_BRANCH=$production_branch timeout 1500 node editor/deploy/host-update.mjs) >> "$log" 2>&1; then
-    record production ok "$1"; say "Produktion aktiv: $1"
+# Öffentlicher Build wie der Editor ihn für main erzeugt (flyingstars-adapter.mjs buildEnvironment): kanonischer
+# Origin, Tracking-IDs aus deploy-config.sh, keine AFE_*-Variablen.
+production_env() {
+  env -i PATH="$PATH" HOME="$HOME" LANG="${LANG:-C.UTF-8}" TMPDIR="${TMPDIR:-/tmp}" \
+    SITE_URL="$canonical_origin" MEDIA_HOST="${MEDIA_HOST:-}" PUBLIC_FORM_ENDPOINT="${PUBLIC_FORM_ENDPOINT:-}" \
+    PUBLIC_GA_ID="${PUBLIC_GA_ID:-}" PUBLIC_GOOGLE_ADS_ID="${PUBLIC_GOOGLE_ADS_ID:-}" \
+    PUBLIC_GOOGLE_ADS_LABEL="${PUBLIC_GOOGLE_ADS_LABEL:-}" PUBLIC_GTM_ID="${PUBLIC_GTM_ID:-}" \
+    ASTRO_TELEMETRY_DISABLED=1 FLYINGSTARS_IMAGE_CACHE_DIR="$FLYINGSTARS_IMAGE_CACHE_DIR" "$@"
+}
+current_production() { readlink "$webroot/_site/current" 2>/dev/null | sed -n 's#.*current\.release-\([0-9a-f]\{40\}\)-.*#\1#p'; }
+build_production() { # Ergebnis in $prod_work/dist, gebauter Commit in $built (main kann seit ls-remote weiter sein)
+  work_clone "$prod_work" || return 1
+  git -C "$prod_work" fetch --quiet --no-tags origin "+refs/heads/$production_branch:refs/fs/production" || return 1
+  built=$(git -C "$prod_work" rev-parse refs/fs/production) || return 1
+  checkout_clean "$prod_work" "$built" || return 1
+  # Nur für Tests (scripts/hetzner-pull-deploy.test.mjs): eigener Build-Befehl statt npm ci + astro build.
+  if [ -n "${FLYINGSTARS_PRODUCTION_BUILD:-}" ]; then
+    (cd "$prod_work" && sh -c "$FLYINGSTARS_PRODUCTION_BUILD") >> "$log" 2>&1 || return 1
   else
-    record production failed "$1" "host-update.mjs fehlgeschlagen (Log $log)"; say "FEHLER Produktion $1, alter Release bleibt aktiv"
+    install_deps "$prod_work" "$base/production/lock.sha256" production_env || return 1
+    (cd "$prod_work" && production_env timeout 1500 ./node_modules/.bin/astro build) >> "$log" 2>&1 || return 1
+  fi
+  [ -f "$prod_work/dist/index.html" ] && [ -f "$prod_work/dist/.htaccess" ]
+}
+production() { # <sha von main>
+  [ -f "$base/config/production-auto-deploy" ] || return 0
+  current=$(current_production)
+  if should_build production "$1" "$current"; then
+    start=$(date +%s) built=
+    say "Produktion: $production_branch $1 (aktiv: ${current:-keiner}) in sauberer Arbeitskopie bauen"
+    printf '%s\n' "$production_branch" > "$run/state/production.branch"
+    if with_build_lock build_production &&
+       node "$kit/activate-release.mjs" "$prod_work/dist" "$webroot/_site/current" "$built" >> "$log" 2>&1; then
+      record production ok "$built"; say "Produktion aktiv: $built ($(( $(date +%s) - start )) s)"
+    else
+      record production failed "$1" "Build oder Umschalten fehlgeschlagen (Log $log)"; say "FEHLER Produktion $1, alter Release bleibt aktiv"
+    fi
+  fi
+  editor_sync
+}
+
+# --- Editor-Abgleich (best effort, nach der Aktivierung) --------------------------------------------------------
+host_update() { # <sha>; Build in den Schatten-Webroot, nie nach _site/current
+  if [ -n "${FLYINGSTARS_HOST_UPDATE:-}" ]; then # nur für Tests
+    (cd "$site" && DEPLOY_EXPECTED_MAIN=$1 sh -c "$FLYINGSTARS_HOST_UPDATE") >> "$log" 2>&1; return
+  fi
+  mkdir -p "$editor_webroot"
+  if (cd "$site" && DEPLOY_EXPECTED_MAIN=$1 AFE_PUBLISHED_BRANCH=$production_branch AFE_PUBLIC_WEBROOT="$editor_webroot/current" \
+      timeout 1500 node editor/deploy/host-update.mjs) >> "$log" 2>&1; then rc=0; else rc=$?; fi
+  # Nur der jeweils letzte Schatten-Stand wird gebraucht (153 MB je Release).
+  keep=$(readlink "$editor_webroot/current" 2>/dev/null || true)
+  for old in "$editor_webroot"/current.release-* "$editor_webroot"/current.previous*; do
+    [ -e "$old" ] || [ -L "$old" ] || continue
+    [ "$old" = "$keep" ] || rm -rf "$old"
+  done
+  return $rc
+}
+editor_sync() {
+  [ -d "$site/.git" ] || return 0
+  live=$(current_production)
+  [ -n "$live" ] || return 0
+  should_build editor-sync "$live" "$(cat "$run/state/editor-sync.ok" 2>/dev/null)" || return 0
+  say "Editor-Abgleich: host-update.mjs für $live (Produktion ist bereits aktiv und bleibt es)"
+  if with_build_lock host_update "$live"; then
+    record editor-sync ok "$live"; say "Editor-Abgleich fertig: $live"
+  else
+    record editor-sync failed "$live" "host-update.mjs fehlgeschlagen (Log $log)"
+    say "WARNUNG Editor-Abgleich $live fehlgeschlagen (Entwurf/Smoke/Neustart); Produktion unverändert"
   fi
 }
 
@@ -106,36 +207,28 @@ preview_env() { # minimale Umgebung für npm/astro (keine AFE_*-Variablen des Ed
   env -i PATH="$PATH" HOME="$HOME" LANG="${LANG:-C.UTF-8}" TMPDIR="${TMPDIR:-/tmp}" \
     SITE_URL="$preview_origin" MEDIA_HOST="${MEDIA_HOST:-}" PUBLIC_FORM_ENDPOINT="${PUBLIC_FORM_ENDPOINT:-}" \
     PUBLIC_GA_ID= PUBLIC_GOOGLE_ADS_ID= PUBLIC_GOOGLE_ADS_LABEL= PUBLIC_GTM_ID= \
-    ASTRO_TELEMETRY_DISABLED=1 FLYINGSTARS_IMAGE_CACHE_DIR="$base/previews/astro-cache" "$@"
+    ASTRO_TELEMETRY_DISABLED=1 FLYINGSTARS_IMAGE_CACHE_DIR="$FLYINGSTARS_IMAGE_CACHE_DIR" "$@"
 }
 build_preview() { # <branch> <sha> <slug>; Ergebnis in $work/dist, gebauter Commit in $built (Branch kann weiter sein)
-  if [ ! -d "$work/.git" ]; then
-    rm -rf "$work.tmp" && git clone --quiet --no-tags --filter=blob:none --no-checkout "$repo" "$work.tmp" && mv "$work.tmp" "$work"
-  fi
+  work_clone "$work" || return 1
   git -C "$work" fetch --quiet --no-tags origin "+refs/heads/$1:refs/fs/$3" || return 1
   built=$(git -C "$work" rev-parse "refs/fs/$3") || return 1
   # Nur Branches, die die Hetzner-Auslieferung schon enthalten (wie bisher: Previews greifen erst mit dem Kit).
   git -C "$work" cat-file -e "$built:deploy/hetzner/kit/preview-host.sh" 2>/dev/null || return 2
-  git -C "$work" checkout --quiet --force --detach "$built" || return 1
-  git -C "$work" clean -qffdx -e /node_modules || return 1
+  checkout_clean "$work" "$built" || return 1
   # Nur für Tests (scripts/hetzner-pull-deploy.test.mjs): eigener Build-Befehl statt npm ci + astro build.
   if [ -n "${FLYINGSTARS_PREVIEW_BUILD:-}" ]; then
     (cd "$work" && sh -c "$FLYINGSTARS_PREVIEW_BUILD") >> "$log" 2>&1 || return 1
     [ -f "$work/dist/index.html" ] && [ -f "$work/dist/.htaccess" ]; return
   fi
-  lock=$(sha256sum "$work/package-lock.json" | cut -c1-64)
-  if [ ! -d "$work/node_modules" ] || [ "$(cat "$base/previews/lock.sha256" 2>/dev/null)" != "$lock" ]; then
-    rm -f "$base/previews/lock.sha256"
-    (cd "$work" && preview_env timeout 600 npm ci --omit=dev --no-audit --no-fund --loglevel=error) >> "$log" 2>&1 || return 1
-    printf '%s\n' "$lock" > "$base/previews/lock.sha256"
-  fi
+  install_deps "$work" "$base/previews/lock.sha256" preview_env || return 1
   (cd "$work" && preview_env timeout 1200 ./node_modules/.bin/astro build) >> "$log" 2>&1 || return 1
   [ -f "$work/dist/index.html" ] && [ -f "$work/dist/.htaccess" ]
 }
 deploy_preview() { # <branch> <sha> <slug>
   start=$(date +%s)
   say "Preview $3: $1 $2 holen und bauen"
-  if build_preview "$1" "$2" "$3"; then rc=0; else rc=$?; fi
+  if with_build_lock build_preview "$1" "$2" "$3"; then rc=0; else rc=$?; fi
   if [ "$rc" = 2 ]; then
     printf '%s\n' "$built" > "$run/state/preview-$3.skipped"; say "Preview $3 übersprungen: $1 $built enthält deploy/hetzner/kit noch nicht"; return 0
   elif [ "$rc" != 0 ]; then
@@ -191,7 +284,7 @@ pass() {
 # Watchdog des Editors: kehrt sofort zurück (eigene Sperre), Ausgabe nur ins Editor-Log. Fehler brechen tick.sh nicht ab.
 ensure_editor() {
   [ -f "$HOME/.config/flyingstars/editor.env" ] && [ -f "$base/bin/editor-ensure.sh" ] || return 0
-  sh "$base/bin/editor-ensure.sh" 9>&- >/dev/null 2>&1 || say "editor-ensure.sh fehlgeschlagen (Log $logs/editor.log)"
+  sh "$base/bin/editor-ensure.sh" 8>&- 9>&- >/dev/null 2>&1 || say "editor-ensure.sh fehlgeschlagen (Log $logs/editor.log)"
 }
 
 # Markierung vor dem Sperrversuch, Prüfung nach dem Freigeben: so verpasst kein gleichzeitiger Aufruf einen Abgleich.

@@ -19,6 +19,8 @@ fi
 . "$env_file"
 base=${FLYINGSTARS_HOME:-$HOME/flyingstars}
 run=$base/run logs=$base/logs
+# Gemeinsamer Bild-Cache mit tick.sh (Produktion, Previews); ältere deploy-config.sh ohne diese Zeile bekommen den Standard.
+FLYINGSTARS_IMAGE_CACHE_DIR=${FLYINGSTARS_IMAGE_CACHE_DIR:-$base/cache/astro-images}; export FLYINGSTARS_IMAGE_CACHE_DIR
 pidfile=$run/editor.pid log=$logs/editor.log
 host=${AFE_EDITOR_ORIGIN#https://}
 grace=180   # Sekunden, die ein frisch gestarteter Editor zum Hochfahren hat (Initial-Build)
@@ -71,9 +73,10 @@ start() {
   cd "$AFE_SITE_ROOT"
   # Freigaben landen im Webroot, Apache liest dort als "other".
   umask 022
-  # Eigene Sitzung, damit der Editor Cron, tick.sh und SSH-Abmeldungen überlebt. 9>&-: der Editor darf die
-  # Sperre dieses Skripts nicht erben, sonst gäbe jeder spätere Aufruf auf (Watchdog) oder liefe in den Timeout.
-  nohup setsid node editor/server.mjs >> "$log" 2>&1 < /dev/null 9>&- &
+  # Eigene Sitzung, damit der Editor Cron, tick.sh und SSH-Abmeldungen überlebt. 9>&-/8>&-: der Editor darf weder die
+  # Sperre dieses Skripts noch die Build-Sperre von tick.sh (astro-build.lock) erben, sonst gäbe jeder spätere Aufruf
+  # auf (Watchdog) oder liefe in den Timeout.
+  nohup setsid node editor/server.mjs >> "$log" 2>&1 < /dev/null 8>&- 9>&- &
   echo $! > "$pidfile"
   say "gestartet: $! (Port $AFE_PORT)"
 }

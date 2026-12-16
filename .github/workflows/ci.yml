@@ -211,6 +211,15 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v6
         with: { node-version-file: .nvmrc, cache: npm, registry-url: 'https://npm.pkg.github.com', scope: '@marc-viladrich' }
+      - name: Überschneidung mit dem Editor-Entwurf (nur Hinweis)
+        # Dateien, die dieser PR und der unveröffentlichte Editor-Entwurf (origin/main..origin/content/draft) beide ändern:
+        # der nächste Editor-Rebase kann dort in Konflikt laufen. Blockiert nichts; ohne content/draft übersprungen.
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          git rev-parse -q --verify origin/content/draft >/dev/null || { echo "Kein origin/content/draft: Entwurfsabgleich übersprungen." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          both=$(comm -12 <(git diff --name-only "$BASE_REF"...HEAD | sort -u) <(git log --format= --name-only origin/main..origin/content/draft | sort -u | sed '/^$/d'))
+          [ -z "$both" ] || { echo "### ⚠️ Auch im Editor-Entwurf geändert (content/draft)"; echo; printf '%s\n' "$both" | sed 's/.*/- `&`/'; echo; echo "Vor dem Merge mit dem Entwurf abstimmen, sonst kann der nächste Editor-Rebase scheitern."; } >> "$GITHUB_STEP_SUMMARY"
       - run: npm ci
         env: { NODE_AUTH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
       - name: Astro check

@@ -7,6 +7,9 @@ set -eu
 umask 002
 kit=$(cd "$(dirname "$0")" && pwd -P)
 force_https=0 preview_test= rewrite_config=0 skip_npm=0 preview_host=preview.flyingstars.art
+# HTTPS (öffentlich, Standard) oder SSH mit Deploy-Key-Alias, z. B. --repo git@github-flyingstars-site:marc-viladrich/flyingstars-site.git
+# Ohne --repo/FLYINGSTARS_REPO gilt die Adresse aus deploy-config.sh, sonst HTTPS.
+repo=${FLYINGSTARS_REPO:-}
 while [ $# -gt 0 ]; do
   case "$1" in
     --force-https) force_https=1 ;;
@@ -16,18 +19,22 @@ while [ $# -gt 0 ]; do
     --rewrite-config) rewrite_config=1 ;;
     --skip-npm) skip_npm=1 ;;
     --preview-host) preview_host=$2; shift ;;
+    --repo) repo=$2; shift ;;
     *) echo "Unbekannte Option: $1" >&2; exit 2 ;;
   esac
   shift
 done
 
-repo=https://github.com/marc-viladrich/flyingstars-site.git
 base=$HOME/flyingstars
 site=$base/site state=$base/state
 webroot=$(cd "$HOME/public_html" && pwd -P)
 config_dir=$HOME/.config/flyingstars config=$config_dir/deploy-config.sh
 marker='# FlyingStars Front-Controller'
+[ -n "$repo" ] || [ ! -f "$config" ] || repo=$(sed -n 's/^export FLYINGSTARS_REPO="\(.*\)"$/\1/p' "$config")
+repo=${repo:-https://github.com/marc-viladrich/flyingstars-site.git}
 say() { printf '%s\n' "$*"; }
+# owner/name einer GitHub-Adresse (https://github.com/o/n(.git), git@alias:o/n(.git), ssh://git@alias/o/n(.git)).
+repo_path() { printf '%s\n' "$1" | sed -e 's#\.git$##' -e 's#^[a-z+]*://[^/]*/##' -e 's#^[^/:]*@[^:/]*:##' -e 's#^/##'; }
 
 # Schreibt eine Datei nur, wenn sich der Inhalt ändert (atomar per rename, Rechte 644).
 install_file() { # <quelle> <ziel>
@@ -44,7 +51,7 @@ render() { # <vorlage> <ziel> sed-Ausdrücke…
 }
 
 # 1. Private Ordner außerhalb des Webroots.
-mkdir -p "$base/logs" "$base/run" "$base/config" "$state" "$config_dir"
+mkdir -p "$base/logs" "$base/run" "$base/config" "$base/cache/astro-images" "$state" "$config_dir"
 chmod 700 "$state" "$config_dir" "$base/config"
 
 # 2. Host-Klon auf content/draft (Ausgangsstand origin/main; der Deploy-Hook rebasiert ihn).
@@ -52,7 +59,12 @@ if [ ! -d "$site/.git" ]; then
   git clone --quiet --no-tags "$repo" "$site"
   say "geklont: $site"
 fi
-[ "$(git -C "$site" remote get-url origin)" = "$repo" ] || { echo "origin von $site ist nicht $repo" >&2; exit 1; }
+origin=$(git -C "$site" remote get-url origin)
+if [ "$origin" != "$repo" ]; then
+  # Wechsel HTTPS ↔ SSH für dasselbe Repository: origin umstellen. Ein anderes Repository bleibt ein Abbruch.
+  [ "$(repo_path "$origin")" = "$(repo_path "$repo")" ] || { echo "origin von $site ist $origin, nicht $repo" >&2; exit 1; }
+  git -C "$site" remote set-url origin "$repo"; say "origin von $site: $origin → $repo"
+fi
 if ! git -C "$site" rev-parse --verify --quiet refs/heads/content/draft >/dev/null; then
   git -C "$site" fetch --quiet origin main
   git -C "$site" switch --quiet -c content/draft origin/main
@@ -80,6 +92,10 @@ export AFE_PUBLIC_WEBROOT="$webroot/_site/current"
 export AFE_CANONICAL_ORIGIN="https://flyingstars.art"
 export AFE_EDITOR_ORIGIN="https://editor.flyingstars.art"
 export AFE_GIT_REMOTE=origin
+# Quelle für tick.sh (Produktion, Previews) und den Host-Klon: HTTPS oder SSH-Alias (setup-host.sh --repo).
+export FLYINGSTARS_REPO="$repo"
+# Ein Bild-Cache für alle Astro-Builds auf dem Host (tick.sh, Editor-Abgleich, Editor).
+export FLYINGSTARS_IMAGE_CACHE_DIR="$base/cache/astro-images"
 export FLYINGSTARS_WEBROOT="$webroot"
 export FLYINGSTARS_PREVIEWS_ROOT="$webroot/_previews"
 # Öffentliche Tag-IDs wie die GitHub-Variablen (consent-gesteuert im Build).
@@ -95,6 +111,9 @@ CONFIG
   chmod 600 "$tmp" && mv -f "$tmp" "$config"
   say "geschrieben: $config"
 fi
+configured=$(sed -n 's/^export FLYINGSTARS_REPO="\(.*\)"$/\1/p' "$config")
+[ "${configured:-https://github.com/marc-viladrich/flyingstars-site.git}" = "$repo" ] || \
+  say "WARNUNG: $config nennt ${configured:-keine Quelle (HTTPS)}, nicht $repo. Mit --rewrite-config neu schreiben, damit tick.sh $repo nutzt."
 
 # 5. Produktion: Release-Ordner und Front-Controller.
 mkdir -p "$webroot/_site"
