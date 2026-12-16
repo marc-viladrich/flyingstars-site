@@ -368,7 +368,12 @@ html.motion-paused { scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: ease-out; }
+/* Weißes Aufblitzen (Marc, 16.12.2026, Chrome Dev): Chrome hält vom alten Bild teils nur die eigenen Ebenen fest
+   (offenes Menü, Videokarte), der Rest des Schnappschusses ist weiß. Deshalb wird das alte Bild gar nicht gezeigt:
+   die neue Seite blendet in 140 ms aus dem dunklen Grund ein. Kein Schnappschuss der alten Seite, also nichts Weißes. */
+::view-transition { background: var(--ground); }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: ease-out; mix-blend-mode: normal; }
 html.motion-paused::view-transition-group(*), html.motion-paused::view-transition-old(*), html.motion-paused::view-transition-new(*) { animation: none !important; }
 
 /* Unterstrich-Effekt für eigenständige Textlinks: EINE Regel für die ganze Seite (Runde 20c, Marc 04.11.2026: einheitlich
