@@ -26,3 +26,7 @@
    Höhengrenze (--story-short, 1200 px) ist weg. Hochkant oder schmal klebt die Szene oben über dem Text. Gleiche Bedingung im
    Skript der Komponente (Leselinie). */
 @custom-media --story-wide (min-width: 60em);
+/* Team-Fotocollage auf Über uns (Team.astro, Runde 8): Fotos und Text nebeneinander ab rund 1100 px (Runde 9: acht Bilder brauchen die Breite);
+   darunter Text, vier Fotos, Personen untereinander */
+@custom-media --team-split (min-width: 68.8125em);
+@custom-media --team-stacked (max-width: 68.75em);

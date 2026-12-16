@@ -217,7 +217,10 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     note: fieldPolicy(z.string().optional(), 'translatable'), cta: link.optional(), secondary: link.optional().describe('Zweiter Link neben cta'),
     // Runde 14 (Moritz: die Teamvorstellung nimmt auf der Startseite zu viel Platz; ein Teamfoto fehlt): collage = die
     // Porträts klein und gegeneinander versetzt rechts neben dem Text, ohne Rollen und Kurzvorstellung (Team.astro)
-    layout: fieldPolicy(z.enum(['collage']).optional().describe('Porträts als kleine, versetzte Collage neben dem Text statt großer Karten mit Vorstellung (Ersatz für ein Teamfoto)'), 'shared'),
+    // Runde 8 Über uns (Marc, 16.12.2026): photos = Fotocollage aus der Arbeit des Teams neben dem Text, darunter die
+    // Personen klein als Liste mit Rolle und Kurzvorstellung (Team.astro). Lage der Bilder steht in Team.astro.
+    layout: fieldPolicy(z.enum(['collage', 'photos']).optional().describe('collage: Porträts als kleine, versetzte Collage neben dem Text (Ersatz für ein Teamfoto). photos: Fotocollage neben dem Text, Personen klein darunter'), 'shared'),
+    photos: z.array(image).length(8).optional().describe('Nur mit layout photos: acht Fotos, von hinten nach vorn; das letzte ist das größte und liegt vorn. Auf dem Handy erscheinen das 1., 4., 7. und 8.'),
     headline: fieldPolicy(z.string().min(1), 'translatable'),
     text: fieldPolicy(z.string().optional(), 'translatable'),
     members: z.array(z.object({

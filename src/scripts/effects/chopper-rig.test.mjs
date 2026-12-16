@@ -127,3 +127,16 @@ test('Runde 8: eine Quelle für happy (Danke/Team) und 404, nahtloser Salto ohne
   assert.ok(worst4 < 1.8, `404: Dehnung ${worst4.toFixed(2)}`);
   assert.ok(turns >= 1, '404: Wende startet die Wolke über retarget(3200)');
 });
+
+test('Choppers Silhouette hat lange Läufe, ein kurzes Kippohr und zwei Geschirrgurte', () => {
+  const { pts, bones } = dogRig();
+  const ear = pts.filter(p => p.tag === 'ear');
+  const eye = pts.find(p => p.tag === 'eye');
+  assert.ok(Math.max(...ear.map(p => p.y)) > eye.y);
+  assert.ok(Math.min(...ear.map(p => p.y)) > eye.y - 0.1);
+  for (const key of ['fN', 'fF', 'hN', 'hF']) {
+    assert.ok(bones.find(b => b.name === key).at[1] > 0.24);
+    assert.ok(pts.some(p => p.tag === 'paw' && p.b.includes(key + 'lo') && p.y < 0.02));
+  }
+  for (const tag of ['strap', 'collar']) assert.ok(pts.filter(p => p.tag === tag).length >= 4);
+});
