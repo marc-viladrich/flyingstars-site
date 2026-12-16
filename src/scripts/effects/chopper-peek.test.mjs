@@ -70,7 +70,7 @@ test('Timeout und Abbruch kehren den Einflug ohne Wende um, auch mitten im Einfl
   assert.equal(early(0.81).phase, 'land');
 });
 
-test('Chopper bleibt, bis die Überschrift der Folgesection ganz sichtbar ist, und geht stufenlos', () => {
+test('Chopper bleibt, bis der Titel des zweiten Folgeeintrags ganz sichtbar ist, und geht stufenlos', () => {
   const stage = { top: 585, bottom: 819, left: 156, right: 390, height: 234 };
   const team = { top: -600 }, vh = 844;
   // zweizeilige Überschrift, 80 px hoch, in Section-Koordinaten; offset = Oberkante der Section im Fenster
@@ -82,6 +82,11 @@ test('Chopper bleibt, bis die Überschrift der Folgesection ganz sichtbar ist, u
   assert.equal(room(732), 0);                 // 8 px vor vollständig sichtbar: draußen
   assert.equal(room(600, heading(20, 150)), 1); // Desktop: Überschrift links neben der Bühne
   assert.equal(peekRoom(stage, { top: 600 }, []), 0); // Section noch unterhalb: nicht über dem Team davor
+  // einzeilige Zeile (30 px) mit Mindestweg 72 px: draußen 8 px bevor sie ganz sichtbar ist
+  const line = [{ top: 40, bottom: 70, left: 20, right: 370 }];
+  assert.equal(peekRoom(stage, team, line, 854, vh, 72), 1);
+  assert.equal(peekRoom(stage, team, line, 818, vh, 72), 0.5);
+  assert.equal(peekRoom(stage, team, line, 782, vh, 72), 0);
   const advance = createSequence();
   assert.equal(advance(1, null, room(900)).phase, 'idle');
   const half = advance(1.02, null, room(772));

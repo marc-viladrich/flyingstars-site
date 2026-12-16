@@ -38,12 +38,13 @@ export function createSequence() {
   };
 }
 
-// Chopper bleibt, bis die Überschrift der nächsten Section vollständig
-// sichtbar ist (Marc, 16.12.2026). Während sie ins Bild kommt, schiebt der
-// Scrollweg ihn stufenlos hinaus. Das gilt nur, wenn eine ihrer Zeilen
-// horizontal unter der Bühne liegt: Am Desktop steht sie links daneben.
+// Chopper bleibt, bis das zweite Element der nächsten Section (am Über-uns
+// der zweite Meilenstein) ins Bild kommt (Marc, 16.12.2026, Runde 14; vorher:
+// die Überschrift, das war zu früh). Ab dann schiebt der Scrollweg ihn
+// stufenlos hinaus, über mindestens span Pixel, und ist draußen, bevor dessen
+// Titel ganz sichtbar ist. Das gilt nur, wenn eine der Zeilen horizontal unter der Bühne liegt.
 // Zeilen in Section-Koordinaten, offset = aktuelle Oberkante der Section.
-export function peekRoom(stage, team, lines = [], offset = 0, viewportHeight = Infinity) {
+export function peekRoom(stage, team, lines = [], offset = 0, viewportHeight = Infinity, span = 0) {
   let top = Infinity, bottom = -Infinity, under = false;
   for (const r of lines) {
     top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom);
@@ -52,7 +53,8 @@ export function peekRoom(stage, team, lines = [], offset = 0, viewportHeight = I
   const fromTeam = (stage.top - team.top) / (stage.height / 3);
   if (!under) return clamp01(fromTeam);
   // Etwas Vorlauf für asynchrones Scrollen in WebKit: draußen 8 px vor der vollen Sichtbarkeit.
-  return clamp01(Math.min(fromTeam, (bottom + offset - viewportHeight - 8) / Math.max(1, bottom - top)));
+  const way = Math.max(1, span, bottom - top);
+  return clamp01(Math.min(fromTeam, (bottom + offset - viewportHeight - 8) / way));
 }
 
 // Zeilenboxen aller Texte in root, relativ zur Oberkante von frame (der Section).
@@ -127,6 +129,8 @@ export function silhouette(rig) {
   return outline;
 }
 
+const RETREAT = 72; // px Scrollweg, über den Chopper mindestens hinausgleitet
+
 export function createPeek(canvas, glass, section) {
   // Die nächste echte Section; Skripte oder Trenner direkt hinter dem Team zählen nicht
   // (16.12.2026: ein <script> hinter der Team-Section ließ Chopper am Desktop nie erscheinen).
@@ -138,11 +142,13 @@ export function createPeek(canvas, glass, section) {
   const percent = n => (50 + n * SCALE * 100).toFixed(2) + '%';
   const sw = new Swarm(canvas, { count: CHOPPER_COUNT, scale: SCALE, dot: 2.25, precise: true });
   let lines = [];
-  const heading = next?.querySelector('h1, h2, h3') ?? next;
+  // Ziel: Titel des zweiten Listeneintrags; ohne Liste die Überschrift der Section.
+  const item = next?.querySelectorAll('li')[1];
+  const target = item?.querySelector('h1, h2, h3, h4') ?? item ?? next?.querySelector('h1, h2, h3') ?? next;
   const room = () => peekRoom(canvas.getBoundingClientRect(), section.getBoundingClientRect(),
-    lines, next ? next.getBoundingClientRect().top : 0, window.innerHeight);
+    lines, next ? next.getBoundingClientRect().top : 0, window.innerHeight, RETREAT);
   return (session) => new Promise((resolve) => {
-    lines = heading ? textLines(heading, next) : [];
+    lines = target ? textLines(target, next) : [];
     const advance = createSequence();
     function finish() {
       window.removeEventListener('scroll', checkEdge);
