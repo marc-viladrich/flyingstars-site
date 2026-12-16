@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 import {createFlyingStarsAdapter} from './flyingstars-adapter.mjs';
-const root=new URL('../',import.meta.url).pathname;
+// fileURLToPath, not .pathname: a checkout path with spaces ("AI & Automation") stays percent-encoded otherwise.
+const root=fileURLToPath(new URL('../',import.meta.url));
 test('Shared owners declare site-authored derived notes, package price has a field override',async()=>{
  const site=await createFlyingStarsAdapter(root);
  for(const id of ['site/contact','site/show-duration','site/show-extras','site/project-facts','site/business-facts','site/ui','package/configuration']){
   const schema=site.sourceFor(id).schema;
   assert.ok(schema.meta()['x-afe'].derivedNote,id);
-  if(id==='package/configuration')assert.equal(schema.shape.SPARK.shape.price.meta()['x-afe'].derivedNote,'Gilt für alle Preisangaben dieses Pakets.');
+  if(id==='package/configuration')for(const key of ['price','step','add'])assert.match(schema.shape.SPARK.shape[key].meta()['x-afe'].derivedNote,/Website-Daten › Preismodell/);
  }
 });
 test('Every contact rendering binds its actual source field instead of the root workaround',async()=>{
