@@ -117,7 +117,7 @@ Ohne eigene offene Lieferaufgabe: 2. steps#danach. Keine zusätzlichen Markierun
 
 | Abschnitt | Fehlendes Material oder ausstehende Prüfung |
 | --- | --- |
-| 1. textMedia | FlyingStars muss Vertretung und Register-/Kontaktangaben zum Veröffentlichungszeitpunkt bestätigen, insbesondere Manuel Contreras Hernández. Die Rechtsberatung muss die Anbieterkennzeichnung und ihre EN-/NL-Fassungen freigeben. |
+| 1. textMedia | FlyingStars muss Vertretung und Register-/Kontaktangaben zum Veröffentlichungszeitpunkt bestätigen, insbesondere Manuel Contreras Hernandez. Die Rechtsberatung muss die Anbieterkennzeichnung und ihre EN-/NL-Fassungen freigeben. |
 
 ### /datenschutz/ (1 Hinweise)
 

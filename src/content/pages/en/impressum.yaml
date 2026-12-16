@@ -14,7 +14,7 @@ sections:
       45327 Essen
 
       **Represented by**<br>
-      Florian Becker, Manuel Contreras Hernández, Ronja Donsbach, Erwin Wilms
+      Florian Becker, Manuel Contreras Hernandez, Ronja Donsbach, Erwin Wilms
 
       **Contact**<br>
       Phone: [+49 209 88306562](tel:+4920988306562)<br>
@@ -28,13 +28,13 @@ sections:
       DE346644500
     _key: k_ea941ce80067e7369de9
     mediaSide: right
-translationSourceHash: 1553876f049c0a3b5d4c6ecb521665da55b8e80c00a1210d7fe84bf8f28fbbbd
+translationSourceHash: 4b97c774cd2b987796cc5562c1514bd397f4c9c43945cf9692d459475204e66c
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 1553876f049c0a3b5d4c6ecb521665da55b8e80c00a1210d7fe84bf8f28fbbbd
+  sourceFingerprint: 4b97c774cd2b987796cc5562c1514bd397f4c9c43945cf9692d459475204e66c
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -48,8 +48,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_ea941ce80067e7369de9/body
-      sourceFingerprint: 8b7a6857b88917b497cc781101297aaa895f0c5bcbec95001fe0f42498b705a5
-      targetFingerprint: a72c76bf3d1695d431282643fe0e145bde9ad41fb69331a63833256993b3707a
+      sourceFingerprint: 0c707cb2dd7a1e26f29e3e2bedf5f91411fbefb05e9b77e2c6fad43240c60433
+      targetFingerprint: 11042cc79283242b2984b8e9d24ba86469b5f24383b612aee7781c0a6fe48df0
       status: adopted-existing
     - address: /sections/@k_ea941ce80067e7369de9/cta
       sourceFingerprint: eed6d507b8a1e26be79efb4a60165592c87d948b0517fa5742c592c4c573bd27
