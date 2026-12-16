@@ -11,12 +11,12 @@ const nose = rig.pts.findIndex(p => p.tag === 'nose');
 const paw = rig.pts.findIndex(p => p.tag === 'paw' && p.b.includes('fNlo'));
 const rear = rig.pts.findIndex(p => p.tag === 'paw' && p.b.includes('hNlo'));
 
-test('Schweben, Landung, ein Salto und genau ein Seitenwechsel am Scheitel des Hopsers', () => {
+test('Schweben, Landung, ein Salto und genau eine stufenlose Drehung im Hopser', () => {
   const advance = createSequence();
   let previous, airborne = false, landed = false, upsideDown = false, jumped = false;
   let min = Infinity, max = -Infinity, switches = 0, width, end;
   const phases = new Set();
-  for (let i = 0; i <= 850; i++) {
+  for (let i = 0; i <= 880; i++) {
     const t = i / 100;
     const pose = advance(t, t >= 4 ? 'play' : null);
     phases.add(pose.phase);
@@ -32,23 +32,21 @@ test('Schweben, Landung, ein Salto und genau ein Seitenwechsel am Scheitel des H
     if (pose.phase === 'flip' && y[eye] > y[paw]) upsideDown = true;
     if (pose.phase === 'turn') {
       if (y[rear] < 0.42) airborne = true;
-      if (x[nose] > x[eye] && previous[nose] < previous[eye]) {
+      if (x[nose] > x[eye] && previous[nose] <= previous[eye]) { // in der Mitte der Drehung liegen Nase und Auge kurz übereinander
         switches++;
         assert.ok(airborne && y[rear] < 0.41 && x[nose] < PEEK_EDGE);
-        // Gespiegelt als Ganzes, ohne die Kontur zusammenzufalten.
-        assert.ok(x.every((v, j) => Math.abs(v + previous[j] - x[eye] - previous[eye]) < 0.02));
-        previous = null;
       }
     }
     if (pose.phase === 'jump' && y[rear] < 0.36 && x[rear] < PEEK_EDGE) jumped = true;
     assert.ok(Math.min(...x) >= PEEK_EDGE - 1.16);
-    if (previous) assert.ok(x.every((v, j) => Math.abs(v - previous[j]) < 0.08), 'keine weiteren Sprünge');
+    // Auch die Drehung läuft über viele Frames: kein Punkt springt (vorher wechselte die Seite in einem Frame).
+    if (previous) assert.ok(x.every((v, j) => Math.abs(v - previous[j]) < 0.05), 'keine Sprünge, auch nicht beim Drehen'); // vorher 1,03 beim Drehen
     previous = x.slice();
   }
   assert.deepEqual([...phases], ['enter', 'idle', 'land', 'flip', 'turn', 'jump', 'done']);
   assert.ok(max - min > 0.05 && max - min < 0.08);
-  assert.ok(landed && upsideDown && jumped && switches === 1);
-  assert.ok(end >= 8.37 && end < 8.39);
+  assert.deepEqual({ landed, upsideDown, jumped, switches }, { landed: true, upsideDown: true, jumped: true, switches: 1 });
+  assert.ok(end >= 8.55 && end < 8.57);
   assert.ok(Math.min(...x) > PEEK_EDGE, 'auch die Rute ist vor dem Ausblenden draußen');
 });
 
@@ -72,22 +70,24 @@ test('Timeout und Abbruch kehren den Einflug ohne Wende um, auch mitten im Einfl
   assert.equal(early(0.81).phase, 'land');
 });
 
-test('Nur Text unter der Bühne begrenzt den Auftritt, auch bei Sprüngen und während der Nummer', () => {
+test('Chopper bleibt, bis die Überschrift der Folgesection ganz sichtbar ist, und geht stufenlos', () => {
   const stage = { top: 585, bottom: 819, left: 156, right: 390, height: 234 };
-  const team = { top: -600 };
-  const room = (top, left = 20, right = 370) => peekRoom(stage, team, [{ top, bottom: top + 40, left, right }]);
-  assert.equal(room(926.25), 1);
-  assert.equal(room(887.25), 0.5);
-  assert.equal(room(848.25), 0);
-  assert.equal(room(700), 0);                 // Zeile reicht in die Bühne
-  assert.equal(room(700, 20, 150), 1);        // Desktop: Überschrift links neben Chopper
-  assert.equal(room(300), 1);                 // Zeile liegt schon ganz über der Bühne
-  assert.equal(peekRoom(stage, team, [{ top: 100, bottom: 140, left: 20, right: 370 }], 748.25), 0); // Section-Versatz
+  const team = { top: -600 }, vh = 844;
+  // zweizeilige Überschrift, 80 px hoch, in Section-Koordinaten; offset = Oberkante der Section im Fenster
+  const heading = (left = 20, right = 370) => [{ top: 40, bottom: 80, left, right }, { top: 80, bottom: 120, left, right: right - 100 }];
+  const room = (offset, h = heading()) => peekRoom(stage, team, h, offset, vh);
+  assert.equal(room(900), 1);                 // Überschrift noch unter dem Fenster
+  assert.equal(room(812), 1);                 // Oberkante erreicht gerade den Rand
+  assert.equal(room(772), 0.5);               // halb im Bild
+  assert.equal(room(732), 0);                 // 8 px vor vollständig sichtbar: draußen
+  assert.equal(room(600, heading(20, 150)), 1); // Desktop: Überschrift links neben der Bühne
   assert.equal(peekRoom(stage, { top: 600 }, []), 0); // Section noch unterhalb: nicht über dem Team davor
   const advance = createSequence();
-  assert.equal(advance(1, null, room(960)).phase, 'idle');
-  assert.equal(advance(1.02, null, room(887.25)).enter, 0.5);
-  assert.equal(advance(1.03, 'play', room(960)).phase, 'retreat');
+  assert.equal(advance(1, null, room(900)).phase, 'idle');
+  const half = advance(1.02, null, room(772));
+  assert.equal(half.phase, 'idle');           // stufenlos: noch kein Rückzug-Start, nur halb draußen
+  assert.equal(half.enter, 0.5);
+  assert.equal(advance(1.03, null, room(732)).phase, 'done');
   for (const t of [0.4, 1, 2, 4, 4.7]) {
     const play = createSequence();
     play(0.1, 'play');

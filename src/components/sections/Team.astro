@@ -196,16 +196,22 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
      Verlassen um bis zu 6 px zurück (gemessen 16.12.2026). */
   @property --tp-bob { syntax: "<length>"; inherits: false; initial-value: 0px; }
   @keyframes tp-float { 0%, 100% { --tp-bob: 0px; } 50% { --tp-bob: -0.375rem; } }
-  .tp-photo { filter: brightness(0.5); animation: tp-float 7.5s var(--ease-ambient) infinite; translate: 0 calc(var(--tp-bob) * var(--tp-float));
+  .tp-photo { animation: tp-float 7.5s var(--ease-ambient) infinite; translate: 0 calc(var(--tp-bob) * var(--tp-float));
     transition: filter var(--dur-control) var(--ease-default), --tp-float var(--dur-standard) var(--ease-default); }
+  .tp-photo:nth-child(1) { animation-duration: 7.2s; animation-delay: -2.6s; }
   .tp-photo:nth-child(2) { animation-duration: 8.6s; animation-delay: -3.1s; }
   .tp-photo:nth-child(3) { animation-duration: 6.8s; animation-delay: -5.4s; }
   .tp-photo:nth-child(4) { animation-duration: 8.1s; animation-delay: -1.4s; }
   .tp-photo:nth-child(5) { animation-duration: 7.9s; animation-delay: -2.2s; }
   .tp-photo:nth-child(6) { animation-duration: 7.1s; animation-delay: -4.6s; }
   .tp-photo:nth-child(7) { animation-duration: 8.3s; animation-delay: -6.1s; }
-  .tp-photos:not(:has(.is-active)) .tp-photo:nth-child(8), .tp-photo.is-active { filter: none; --tp-float: 1; }
-  @media (hover: hover) {
+  /* Handy (Vierer-Collage, Marc 16.12.2026): alle Bilder voll hell und alle schweben, versetzt wie die Startseiten-Porträts */
+  @media (--mobile) { .tp-photo { --tp-float: 1; } }
+  @media (--team-spotlight) {
+    .tp-photo { filter: brightness(0.5); }
+    .tp-photos:not(:has(.is-active)) .tp-photo:nth-child(8), .tp-photo.is-active { filter: none; --tp-float: 1; }
+  }
+  @media (--team-spotlight) and (hover: hover) {
     .tp-photos:has(.tp-photo:hover) .tp-photo:not(:hover) { filter: brightness(0.5); --tp-float: 0; }
     .tp-photo:hover { filter: none; --tp-float: 1; }
   }

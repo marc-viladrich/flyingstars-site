@@ -1,7 +1,9 @@
 // Chopper-Peek im echten Browser (16.12.2026): Desktop 1280/1440/1920 × Chopper-Zeile mittig/unten in Chromium und WebKit,
 // je Hover → Einflug/Schweben, zweite Geste mitten auf dem Körper → Aufsetzen/Salto/Hopser/Absprung. Handy 390 mit Touch:
-// von oben auf Chopper scrollen, er muss kommen und darf nie eine Textzeile der Folgesection überdecken.
-// Erwartung je Desktop-Zeile: enter > idle > land > flip > turn > jump; Handy: overlaps 0. Screenshots IMMER ansehen.
+// von oben auf Chopper scrollen, er muss kommen und spätestens draußen sein, wenn die Überschrift der Folgesection
+// vollständig sichtbar ist (Marc, 16.12.2026: Überdecken ist dabei erlaubt, sonst sieht man ihn kaum).
+// Erwartung je Desktop-Zeile: enter > idle > land > flip > turn > jump; Handy: sichtbar über mehrere Schritte,
+// 'shown while heading fully visible 0'. Screenshots IMMER ansehen.
 const pw = require('playwright');
 // Aufruf: node tools/chopper-peek/check.cjs <URL der Über-uns-Seite, z. B. http://127.0.0.1:4321/ueber-uns/> [Ordner für Screenshots]
 const URL = process.argv[2]; const OUT = process.argv[3] || 'test-results/chopper-peek'; require('node:fs').mkdirSync(OUT, { recursive: true });
@@ -43,7 +45,7 @@ const state = p => p.evaluate(() => { const s = document.querySelector('.peek'),
     log.push(r.vis ? (r.phase || '?')[0] : '·');
     await m.evaluate(() => scrollBy(0, 25)); await m.waitForTimeout(150);
   }
-  if (overlaps || !/[ei]/.test(log.join(''))) process.exitCode = 1;
+  if (shownWithHeading || (log.join('').match(/[ei]/g) || []).length < 4) process.exitCode = 1;
   console.log(eng, 'mobile scroll', log.join(''), 'overlaps', overlaps, 'shown while heading fully visible', shownWithHeading);
   await b.close();
  }

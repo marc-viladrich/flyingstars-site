@@ -36,3 +36,5 @@
 @custom-media --team-below-full (max-width: 89.9375em);
 @custom-media --team-inner-from (min-width: 43.8125em);
 @custom-media --team-inner-to (max-width: 49.9375em);
+/* Runde 13: gedimmte Collage mit einem aktiven Bild erst oberhalb der Vierer-Collage; darunter alle hell und schwebend */
+@custom-media --team-spotlight (min-width: 43.8125em);

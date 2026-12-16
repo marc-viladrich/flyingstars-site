@@ -5,7 +5,7 @@ import { clamp01, sstep } from './rig2d.js';
 
 const SCALE = 0.67;
 export const PEEK_EDGE = 0.5 / SCALE; // quadratische Bühne, Ursprung in der Mitte
-const ENTER = 0.8, IDLE = 7.5, LAND = 0.85, FLIP = 2.1, TURN = 0.62, JUMP = 0.8;
+const ENTER = 0.8, IDLE = 7.5, LAND = 0.85, FLIP = 2.1, TURN = 0.8, JUMP = 0.8;
 
 // Bis zur zweiten Geste läuft nur der Einflug. Rückwärts denselben Weg
 // nehmen, auch bei Abbruch mitten im Einflug. Das Zeitlimit läuft erst
@@ -16,7 +16,8 @@ export function createSequence() {
     if (room <= 0) return { phase: 'done' };
     initialRoom ??= room;
     limit = Math.min(limit, room / initialRoom);
-    if (limit < 1 && (!decision || (decision === 'play' && t < ENTER))) {
+    // Der Scrollweg schiebt Chopper stufenlos hinaus (limit); erst ganz draußen ist der Auftritt vorbei.
+    if (limit <= 0 && (!decision || (decision === 'play' && t < ENTER))) {
       decision = 'leave';
       start = t;
     }
@@ -37,24 +38,26 @@ export function createSequence() {
   };
 }
 
-// Die Bühne bleibt vor dem Text der nächsten Section. Zählen nur echte
-// Textzeilen, die horizontal unter der Bühne liegen: Am Desktop steht die
-// Überschrift links und Chopper darf rechts daneben bleiben; am Handy
-// reicht die Zeile unter ihn und er geht, bevor sie die Bühne erreicht.
+// Chopper bleibt, bis die Überschrift der nächsten Section vollständig
+// sichtbar ist (Marc, 16.12.2026). Während sie ins Bild kommt, schiebt der
+// Scrollweg ihn stufenlos hinaus. Das gilt nur, wenn eine ihrer Zeilen
+// horizontal unter der Bühne liegt: Am Desktop steht sie links daneben.
 // Zeilen in Section-Koordinaten, offset = aktuelle Oberkante der Section.
-export function peekRoom(stage, team, lines = [], offset = 0) {
-  let gap = Infinity;
+export function peekRoom(stage, team, lines = [], offset = 0, viewportHeight = Infinity) {
+  let top = Infinity, bottom = -Infinity, under = false;
   for (const r of lines) {
-    if (r.right <= stage.left || r.left >= stage.right || r.bottom + offset <= stage.top) continue;
-    gap = Math.min(gap, r.top + offset - stage.bottom);
+    top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom);
+    if (r.right > stage.left && r.left < stage.right) under = true;
   }
-  // Etwas Vorlauf für asynchrones Scrollen in WebKit.
-  return clamp01(Math.min(stage.top - team.top, gap - stage.height / 8) / (stage.height / 3));
+  const fromTeam = (stage.top - team.top) / (stage.height / 3);
+  if (!under) return clamp01(fromTeam);
+  // Etwas Vorlauf für asynchrones Scrollen in WebKit: draußen 8 px vor der vollen Sichtbarkeit.
+  return clamp01(Math.min(fromTeam, (bottom + offset - viewportHeight - 8) / Math.max(1, bottom - top)));
 }
 
-// Zeilenboxen aller sichtbaren Texte einer Section, relativ zu ihrer Oberkante.
-export function textLines(root) {
-  const out = [], base = root.getBoundingClientRect().top, range = document.createRange();
+// Zeilenboxen aller Texte in root, relativ zur Oberkante von frame (der Section).
+export function textLines(root, frame = root) {
+  const out = [], base = frame.getBoundingClientRect().top, range = document.createRange();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let node; (node = walker.nextNode());) {
     if (!node.data.trim()) continue;
@@ -94,8 +97,9 @@ export function createPeekMotion(rig) {
     q.legs.hN[1] += 0.22 * reach + 0.37 * spring;
     q.legs.hF[1] += 0.16 * reach + 0.23 * spring;
 
-    // Am Scheitel wechselt die komplette Seitenansicht um den Schwerpunkt.
-    stage.face = hop < 0.5 ? -1 : 1;
+    // Im Hopser dreht er sich um die Hochachse: die Seitenansicht schmilzt
+    // zur Mitte zusammen und öffnet sich gespiegelt, ohne Sprung (Marc, 16.12.2026).
+    stage.face = -Math.cos(Math.PI * sstep(clamp01((hop - 0.15) / 0.7)));
     stage.x = PEEK_EDGE - 0.025 + 0.62 * (1 - enter) - 0.53 * land * enter + 1.27 * leap ** 2;
     stage.y -= (0.105 + 0.03 * Math.sin(t * 1.65)) * fly + 0.15 * bounce + 0.2 * spring;
     putDog(rig, q, stage, tx, ty);
@@ -134,10 +138,11 @@ export function createPeek(canvas, glass, section) {
   const percent = n => (50 + n * SCALE * 100).toFixed(2) + '%';
   const sw = new Swarm(canvas, { count: CHOPPER_COUNT, scale: SCALE, dot: 2.25, precise: true });
   let lines = [];
+  const heading = next?.querySelector('h1, h2, h3') ?? next;
   const room = () => peekRoom(canvas.getBoundingClientRect(), section.getBoundingClientRect(),
-    lines, next ? next.getBoundingClientRect().top : 0);
+    lines, next ? next.getBoundingClientRect().top : 0, window.innerHeight);
   return (session) => new Promise((resolve) => {
-    lines = next ? textLines(next) : [];
+    lines = heading ? textLines(heading, next) : [];
     const advance = createSequence();
     function finish() {
       window.removeEventListener('scroll', checkEdge);
