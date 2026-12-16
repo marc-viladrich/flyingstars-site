@@ -196,8 +196,8 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   .tp-bio { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
   @media (--phone-wide) { .tp-people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (--team-split) {
-    .team-photos { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-    .tp-stage { grid-area: 1 / 1; }
+    /* Text links, Collage rechts wie in allen anderen Sections (Marc, 16.12.2026) */
+    .team-photos { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   }
   @media (--grid-expanded) { .tp-people { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (--team-stacked) {
