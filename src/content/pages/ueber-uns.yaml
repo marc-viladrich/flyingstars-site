@@ -76,7 +76,7 @@ sections:
     layout: photos
     photos:
       - { src: /media/wordpress/aed3336ef5b1b0b06b3b048f0322a0116cfaf264cbd46f5eea6ae540027b1da6.jpg, alt: "Flo arbeitet an einer leuchtenden Drohne", width: 1204, height: 1600, "_key": "k_6a4700540c174af1641c" }
-      - { src: /media/wordpress/daa0e7b2b1b23adf8211ade6250966f652dc00de764fcbab3255a278746f3b75.jpg, alt: "Ein Pilot in Warnweste schaut am Startplatz in den Himmel, vor ihm Laptop, Antenne und Stromspeicher", width: 1280, height: 853, "_key": "k_04df88051416d0dff5ba" }
+      - { src: /media/wordpress/637fad08e9467604575cae7fc217916af039d79c134781725a31e5d2776782ba.jpg, alt: "Zwei aus dem Team schauen am Abend auf dem Festivalgelände auf ein Handy, vorn eine Powerstation", width: 1200, height: 1799, "_key": "k_92061cfcf40ae376443a" }
       - { src: /media/wordpress/23537c04890bd707116ef3e10a7eb0ab3184216892787cb994284a50fb7a55ce.jpg, alt: "Fünf aus dem Team mit einer grün leuchtenden Drohne am Abend auf dem Feld", width: 1600, height: 1200, "_key": "k_03ea926b7fe9efdfc970" }
       - { src: /media/wordpress/edf1a092a96b14b6079fae8486b4d74f9054a339491d147565c8433471f084dd.jpg, alt: "Erwin richtet im Abendlicht die Antenne am Mast aus", width: 1600, height: 900, "_key": "k_a39e98eeb0d5fdd053cc" }
       - { src: /media/wordpress/3f6ba75b8373a1d9c1cb91c2adad0edbbe100018cd54b9512634bcff7b7701c4.jpg, alt: "Grün leuchtende Drohnen in Reihen auf dem Rasen bei Nacht, vorn ein Laptop", width: 1600, height: 1200, "_key": "k_788e807b416e5eebd7ed" }
