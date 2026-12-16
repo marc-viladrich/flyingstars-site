@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { brandedShowSection, renderPostLinks } from '../components/blog/post-links.mjs';
+import { fileURLToPath } from 'node:url';
+import { brandedShowSection, renderPostLinks, youtubeId } from '../components/blog/post-links.mjs';
+import * as embed from '../components/youtube-embed.mjs';
 
 test('the formation belongs to the last branded closing section', () => {
   const first = '<h2 id="first">Drone Shows by Flying Stars</h2><p>First</p>';
@@ -17,12 +19,52 @@ test('the formation belongs to the last branded closing section', () => {
   assert.equal(brandedShowSection(following), undefined);
 });
 
-test('price actions look like buttons while contextual links remain in the text', () => {
+const noVideo = { poster: () => undefined, embed: () => { throw new Error('kein Video erwartet'); } };
+
+test('standalone price actions are text links with an arrow while contextual links remain in the text', () => {
   const inline = '<p>The <a href="/en/drohnenshow-preise/">cost of a drone show</a> varies.</p>';
   const price = '<p><a href="/en/drohnenshow-preise/">View pricing</a></p>';
-  const rendered = renderPostLinks(inline + price, () => false);
+  const rendered = renderPostLinks(inline + price, noVideo);
   assert.ok(rendered.startsWith(inline));
-  assert.ok(rendered.endsWith('<p><a href="/en/drohnenshow-preise/" class="btn">View pricing</a></p>'));
+  assert.ok(rendered.endsWith('<p><a href="/en/drohnenshow-preise/" class="link">View pricing <span aria-hidden="true">→</span></a></p>'));
+  assert.doesNotMatch(rendered, /class="btn/);
+  assert.equal(renderPostLinks('<p><a href="/kontakt/">Anfragen</a></p>', noVideo), '<p><a href="/kontakt/" class="btn primary">Anfragen</a></p>');
+});
+
+test('YouTube links become the shared two-click player of the reference pages, titled by their heading', () => {
+  const { youtubeEmbedHtml } = embed;
+  const poster = { src: '/media/blog/youtube/gS22Hjtd4RA.webp', width: 1280, height: 720 };
+  const html = '<h3 id="arena">Weihnachtssingen &#x26; Arena</h3><p>Text.</p><p><a href="https://youtu.be/gS22Hjtd4RA?si=x">Video ansehen</a></p>';
+  const rendered = renderPostLinks(html, {
+    poster: (id) => (id === 'gS22Hjtd4RA' ? poster : undefined),
+    embed: (video) => youtubeEmbedHtml({ ...video, playLabel: 'Video abspielen', note: 'Hinweis' }),
+  });
+  assert.ok(rendered.startsWith('<h3 id="arena">Weihnachtssingen &#x26; Arena</h3><p>Text.</p>'));
+  assert.match(rendered, /<div class="yt" data-yt="gS22Hjtd4RA" data-yt-title="Weihnachtssingen &amp; Arena">/);
+  assert.match(rendered, /aria-label="Video abspielen: Weihnachtssingen &amp; Arena"/);
+  assert.match(rendered, /<img src="\/media\/blog\/youtube\/gS22Hjtd4RA\.webp" width="1280" height="720"/);
+  assert.doesNotMatch(rendered, /<p><div/);
+  // ohne lokales Vorschaubild bleibt der Film ein Textlink
+  assert.match(renderPostLinks(html, noVideo), /class="link">Video ansehen <span/);
+});
+
+test('every YouTube film linked from a post has a local high-resolution poster', async () => {
+  const sharp = (await import('sharp')).default;
+  const posts = new URL('../content/posts/', import.meta.url);
+  const ids = new Set();
+  for (const file of globSync('**/*.md', { cwd: posts })) {
+    for (const [, href] of readFileSync(new URL(file, posts), 'utf8').matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) {
+      const id = youtubeId(href);
+      if (id) ids.add(id);
+    }
+  }
+  assert.ok(ids.size > 0);
+  for (const id of ids) {
+    const { width, height } = await sharp(fileURLToPath(new URL(`../../public/media/blog/youtube/${id}.webp`, import.meta.url))).metadata();
+    assert.equal(Math.round(width * 9 / 16), height, `${id}: 16:9`);
+    // maxresdefault (1280) wo YouTube es anbietet; sd/hq nur, wenn der Film keine höhere Auflösung hat
+    assert.ok(width >= 1280 || ['d8DzW5xIMkc', 'mqcyXwUE024'].includes(id), `${id}: ${width} px`);
+  }
 });
 
 test('migrated posts use the shared enquiry and omit legacy artwork and emoji', () => {

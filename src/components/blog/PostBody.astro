@@ -1,12 +1,16 @@
 ---
 import { existsSync } from 'node:fs';
+import sharp from 'sharp';
 import Cornerstone from './Cornerstone.astro';
 import FormationFinale from './FormationFinale.astro';
 import { checkPlan, splitSections, withoutStaticLogo, type CornerstoneArticle, type CornerstoneBlock } from './cornerstone/types';
 import type { Story } from './story-scene';
 import { optimizedImage } from '../../lib/media';
 import { bundledImageName } from '../../lib/bundled-media.mjs';
-import { brandedShowSection, renderPostLinks } from './post-links.mjs';
+import { brandedShowSection, renderPostLinks, youtubeId } from './post-links.mjs';
+import { youtubeEmbedHtml } from '../youtube-embed.mjs';
+import { forPath } from '../../i18n/server';
+import '../../styles/youtube-embed.css';
 
 interface Props { postId: string; article?: CornerstoneArticle; preserveImages?: boolean }
 const { postId, article, preserveImages } = Astro.props;
@@ -23,9 +27,21 @@ const media = await Promise.all([...original.matchAll(/<img\b[^>]*>/g)].map(asyn
 }));
 const byTag = new Map(media.map(([tag, replacement]) => [tag, replacement]));
 const rendered = original.replace(/<img\b[^>]*>/g, tag => byTag.get(tag) ?? tag);
-const html = renderPostLinks(preserveImages ? rendered : withoutStaticLogo(rendered), id =>
-  existsSync(`public/media/blog/youtube/${id}.webp`)
-);
+// YouTube-Filme im Artikel: derselbe Zwei-Klick-Player wie auf den Referenzseiten (YouTubeEmbed.astro), volle Spaltenbreite,
+// Vorschaubild in der höchsten Auflösung, die YouTube für den Film anbietet (maxresdefault, sonst sd/hq), lokal unter
+// public/media/blog/youtube/<id>.webp abgelegt (Marc, 16.12.2026). Ohne lokales Vorschaubild bleibt es ein Textlink.
+const { t } = forPath(Astro.url.pathname);
+const videoIds = [...original.matchAll(/href="([^"]+)"/g)].map(([, href]) => youtubeId(href)).filter((id): id is string => Boolean(id));
+const posters = new Map(await Promise.all([...new Set(videoIds)].map(async (id) => {
+  const file = `public/media/blog/youtube/${id}.webp`;
+  if (!existsSync(file)) return [id, undefined] as const;
+  const { width, height } = await sharp(file).metadata();
+  return [id, { src: `/media/blog/youtube/${id}.webp`, width: width!, height: height! }] as const;
+})));
+const html = renderPostLinks(preserveImages ? rendered : withoutStaticLogo(rendered), {
+  poster: (id) => posters.get(id),
+  embed: (video) => youtubeEmbedHtml({ ...video, playLabel: t('youtube.play'), note: t('youtube.note') }),
+});
 const show = preserveImages ? brandedShowSection(html) : undefined;
 const sections = article ? splitSections(html, article.layout !== 'basic' && article.dropBodyImages) : [];
 const stories = new Map<CornerstoneBlock, Story>();
@@ -50,32 +66,12 @@ if (problem) console.warn(`[cornerstone] ${postId}: ${problem} – normales Blog
     </div>}
 {!preserveImages && (!article || problem || article.layout === 'basic') && <FormationFinale visualOnly />}
 
+<script>
+  import '../../scripts/youtube-embed';
+</script>
+
 <style is:global>
   .post-show-section { display: flow-root; }
   .post-show-section > .post-formation { margin-block: clamp(var(--space-9), 6vw, var(--space-14)) var(--space-2); }
   .post-formation .ff, .post-formation .ff-sky { margin-block: 0; }
-  .post-media-link {
-    display: grid;
-    position: relative;
-    isolation: isolate;
-    width: min(100%, 30rem);
-    border-radius: var(--radius-14);
-    overflow: clip;
-    background: var(--media-ground);
-  }
-  .post-media-link > img { grid-area: 1 / 1; aspect-ratio: 16 / 9; object-fit: cover; }
-  .post-media-link .btn {
-    grid-area: 1 / 1;
-    align-self: end;
-    justify-self: start;
-    margin: var(--space-4);
-    background: var(--ground);
-  }
-  .post-media-link:hover .btn { border-color: var(--accent); }
-  .post-media-play {
-    width: 0.7em;
-    aspect-ratio: 1;
-    background: currentColor;
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
-  }
 </style>
