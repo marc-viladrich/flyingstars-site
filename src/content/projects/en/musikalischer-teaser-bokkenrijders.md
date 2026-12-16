@@ -98,7 +98,7 @@
         "title": "Riders flying through the air",
         "text": "Legend has it that the Bokkenrijders rode through the night on goats, sent by the devil. Indoors, holograms could have told this story. For the open air, producer Servé Hermans and production manager Roos Aerts wanted something larger and came to us in Gelsenkirchen.",
         "image": {
-          "src": "/media/wordpress/75acaeffd06fecf26e4971359a6ee431f0d92171ad4f77986e6d8628a536a2ba.jpg",
+          "src": "/assets/40da14830d2db3116a3726b5637c91f7a3de8cc03adcdff821c759e428d41269.webp",
           "alt": "The Devil",
           "caption": "The Devil"
         },
@@ -110,7 +110,7 @@
         "title": "A QR code for the finale",
         "text": "On {{project.musikalischer-teaser-bokkenrijders.date.long}}, {{project.musikalischer-teaser-bokkenrijders.drones}} drones rose above Locatie Geusselt: the lettering BOKKENRIJDERS, the devil, three mystical riders and a starry sky. A huge QR code led straight to ticket sales at the end.",
         "image": {
-          "src": "/media/wordpress/0efb3a2d24da507ce7f37f906f37d61730bbbf814be9f5c1c3dca6e7c797edd3.jpg",
+          "src": "/assets/64d178733edccb0d5043209fd659bef85232b3b3176d6f8ea4f2ce259b6f4c69.webp",
           "alt": "Finale above the stage",
           "caption": "Finale above the stage"
         },
@@ -122,7 +122,7 @@
         "title": "The drones are part of the finale",
         "text": "In June 2026, we flew {{project.bokkenrijders-musical-2026.shows}} performances with {{project.bokkenrijders-musical-2026.drones}} drones each. After the main character's execution, his skull appears in the sky wearing a top hat. It cries blood that becomes a beating heart. Sparks turn into a starry sky, and at the end the devil looks out at the audience.",
         "image": {
-          "src": "/media/wordpress/8d5ff38409c4ea3b2840b32b8d5203ed9222b0ffe7130425a3e7a0c0716e1932.jpg",
+          "src": "/assets/defa23a0170d183a2e79570579820ede6b29e0810b34b3667578940d0a45d2bd.webp",
           "alt": "Skull with a top hat",
           "caption": "Skull with a top hat"
         },
@@ -134,9 +134,9 @@
         "title": "Airport, hotel, two highways",
         "text": "Everything was right next door, with little precedent for a show like this in the Netherlands. We fly only after dark and once the airport has closed. We fly up to wind force 5; in stronger winds or heavy rain, the drones stay on the ground.",
         "image": {
-          "src": "/media/wordpress/e123f4b3fecb844ee200168c2716829c1c319c7dd118f7cd9e0544049bbdd60a.jpg",
-          "alt": "The audience reaches for their phones",
-          "caption": "The audience reaches for their phones"
+          "src": "/assets/294b12139affc86fb8bb7f33ea95babe00af60a18c840ebab25cb88acffcdfa6.webp",
+          "alt": "Locatie Geusselt from the air",
+          "caption": "Locatie Geusselt from the air"
         },
         "scene": "b09",
         "_key": "k_9560db4f03836fbf7224"
@@ -153,37 +153,37 @@
     },
     "gallery": [
       {
-        "src": "/media/wordpress/8d5ff38409c4ea3b2840b32b8d5203ed9222b0ffe7130425a3e7a0c0716e1932.jpg",
+        "src": "/assets/defa23a0170d183a2e79570579820ede6b29e0810b34b3667578940d0a45d2bd.webp",
         "alt": "Skull with a top hat, Bokkenrijders",
         "caption": "Skull with a top hat",
         "_key": "k_e692df385b900f15dec9"
       },
       {
-        "src": "/media/wordpress/e123f4b3fecb844ee200168c2716829c1c319c7dd118f7cd9e0544049bbdd60a.jpg",
-        "alt": "The audience reaches for their phones, Bokkenrijders",
-        "caption": "The audience reaches for their phones",
+        "src": "/assets/294b12139affc86fb8bb7f33ea95babe00af60a18c840ebab25cb88acffcdfa6.webp",
+        "alt": "Locatie Geusselt from the air, Bokkenrijders",
+        "caption": "Locatie Geusselt from the air",
         "_key": "k_b096c5761f6b371c0b92"
       },
       {
-        "src": "/media/wordpress/75acaeffd06fecf26e4971359a6ee431f0d92171ad4f77986e6d8628a536a2ba.jpg",
+        "src": "/assets/40da14830d2db3116a3726b5637c91f7a3de8cc03adcdff821c759e428d41269.webp",
         "alt": "The devil, Bokkenrijders",
         "caption": "The Devil",
         "_key": "k_60066346b794e6c0c11d"
       },
       {
-        "src": "/media/wordpress/5026a2a5686a36d451e3de4fb0662de0cd3851bc0477234a225738a8a4eadf21.jpg",
+        "src": "/assets/129c5d69dec8d605fdbfed5e290848998c9f6219bdcd49a88601d85a52566b38.webp",
         "alt": "The heart, Bokkenrijders",
         "caption": "The Heart",
         "_key": "k_8c88e701a5f0e870e0b4"
       },
       {
-        "src": "/media/wordpress/27f1a4c3f8abe6700d0d45eb9059c3a9fad88b2011e74f3a89b4e6059775db53.jpg",
+        "src": "/assets/a1d823dc96af203e22dc620b3c8fef6e3fe4cfbde504be616c734fee9f0e7e4b.webp",
         "alt": "Flames above the venue, Bokkenrijders",
         "caption": "Flames above the site",
         "_key": "k_0ec32d3712258a20de76"
       },
       {
-        "src": "/media/wordpress/0efb3a2d24da507ce7f37f906f37d61730bbbf814be9f5c1c3dca6e7c797edd3.jpg",
+        "src": "/assets/64d178733edccb0d5043209fd659bef85232b3b3176d6f8ea4f2ce259b6f4c69.webp",
         "alt": "Finale above the stage, Bokkenrijders",
         "caption": "Finale above the stage",
         "_key": "k_ce1faaf9e6ec3773c80a"
@@ -298,10 +298,10 @@
   },
   "summary": "{{project.bokkenrijders-musical-2026.drones}} drones perform in the musical. Musical · Maastricht.",
   "cover": {
-    "src": "/media/wordpress/e65248ae4cd50b6209b82920a3eb4c9cd9bb990675a6e52968e4f596a40c0eae.jpg",
+    "src": "/assets/4aff944803a61f512d38caaec1e13e9fee12642278ed388a1dcbec8b162e5762.webp",
     "alt": "Bokkenrijders drone show by FlyingStars",
-    "width": 1600,
-    "height": 900
+    "width": 2400,
+    "height": 1345
   },
   "featured": true,
   "draft": false,
