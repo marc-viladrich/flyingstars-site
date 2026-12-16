@@ -306,12 +306,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "57733eaa26cfbd8417815ccd93ef2f38809635aa378335780f8bfa7b3065bd32",
+  "translationSourceHash": "1de72e9df3ccc1b6e9a8e9ff678cc9e0e9e1b7a2a9c34919836b25e371e67e14",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "57733eaa26cfbd8417815ccd93ef2f38809635aa378335780f8bfa7b3065bd32",
+    "sourceFingerprint": "1de72e9df3ccc1b6e9a8e9ff678cc9e0e9e1b7a2a9c34919836b25e371e67e14",
     "fields": [
       {
         "address": "/body",
@@ -657,13 +657,13 @@
       },
       {
         "address": "/showcase/story/@k_24ff7cf539590406da94/text",
-        "sourceFingerprint": "3cf217893e2364bd81ba680aa43d608a37099e1f2b98e34bc9ae013438b99275",
+        "sourceFingerprint": "5cc65d03b40df10ca0a0c3044c2e107f30ec5ab0cd9632aaabce10852c85b602",
         "targetFingerprint": "89e897858019ae8b9c64d1b604b529e71fa0a3174e95df666ffc458d35a4e237",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_24ff7cf539590406da94/title",
-        "sourceFingerprint": "3812dae2ebeb3a34a745ca04dee570cff598e41a205617b1b0965e20015d16c3",
+        "sourceFingerprint": "2a552ba7a2328e7a91464606631e454feafdbe797cd6e3fc0fe686ed34951a46",
         "targetFingerprint": "14b84c7d2d01e9f6c2a5d78ffa86d773750734979aa2c7f7a94b78329d996bd0",
         "status": "reviewed"
       },
@@ -687,7 +687,7 @@
       },
       {
         "address": "/showcase/story/@k_abe970716d8c16cd39a2/text",
-        "sourceFingerprint": "0600e4860ac5257c469cdf1e4c6719e938facec6906089bb2a8ba7078ea49725",
+        "sourceFingerprint": "42d0d11b6e9ed2444fb70d9db084a8f67dd9b50bcd3372ef77b61783cff2d9ca",
         "targetFingerprint": "0b90ae0b931af5096fb4be7c5e8c26d36b240c736c8f92dcca5b79804de710e8",
         "status": "reviewed"
       },
@@ -741,7 +741,7 @@
       },
       {
         "address": "/showcase/story/@k_f26c5d589cb85f8d1419/text",
-        "sourceFingerprint": "9fb04536ab885c3e175a4306034ca7cfe90024b7c170c2d3ecd2b64cdfb894e0",
+        "sourceFingerprint": "8e90f07c233d98311588f1ace0b575cfd3cab9129db257273686320a3a8647a3",
         "targetFingerprint": "b89ef5703e3f843f55ee3b75a066d1a81d5d69fc3fd5687005dff07a3b7b375a",
         "status": "reviewed"
       },

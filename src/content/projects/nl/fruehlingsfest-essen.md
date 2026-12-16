@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Voorjaarsfeest special",
+  "title": "Voorjaars­feest special",
   "client": {
     "project": "fruehlingsfest-essen",
     "field": "client"
@@ -13,7 +13,7 @@
       "title": "Voorjaarsfeest special · Droneshow",
       "description": "Op ons lentefeest in Essen stegen onze drones in FlyingStars-kleuren op boven de tuin bij ons kantoor."
     },
-    "cardTitle": "Voorjaarsfeest special",
+    "cardTitle": "Voorjaars­feest special",
     "category": "FlyingStars · Lentefeest",
     "titleLines": [
       {
@@ -212,12 +212,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "3296d6a8bc2b980b519373d59847d898ba7d4cb799ad0c929fc657132dd75f96",
+  "translationSourceHash": "9139c72234a2d4814d63b403e533f2eb92ed447e84180a99ef6bc195fc706f4f",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "3296d6a8bc2b980b519373d59847d898ba7d4cb799ad0c929fc657132dd75f96",
+    "sourceFingerprint": "9139c72234a2d4814d63b403e533f2eb92ed447e84180a99ef6bc195fc706f4f",
     "fields": [
       {
         "address": "/body",
@@ -234,7 +234,7 @@
       {
         "address": "/showcase/cardTitle",
         "sourceFingerprint": "53d60715545e5fa753430a4f466c488764b716dfcfaea79f1b6fe8405418d8c7",
-        "targetFingerprint": "32de6a111ed019af3f8d0691befc17260fec9fa5823a5ede41c62823681b0361",
+        "targetFingerprint": "cf4b6f6a7ad0d64aa47b52b8cd1c893c6c0ec7ff0cbfa5a91a31c1b335aeb950",
         "status": "reviewed"
       },
       {
@@ -443,7 +443,7 @@
       },
       {
         "address": "/showcase/story/@k_46a2b3474e60cd1eb8bd/text",
-        "sourceFingerprint": "a28d3807cbad4c2d5b9f4b62236861e769648614965208666d267ee9d9d86bb9",
+        "sourceFingerprint": "d22fa699309cded7d23d4916f230dcf358edc71838a727ca9b4d8cd568a953c8",
         "targetFingerprint": "a75bbbb97ad5cd57dba0e44108741b7d0340523398ac75873efa4d287d803d79",
         "status": "reviewed"
       },
@@ -516,7 +516,7 @@
       {
         "address": "/title",
         "sourceFingerprint": "6a4b490d512202d0b0c108d9e8868d6f67ef9d6af4369041bbd907b871da4c74",
-        "targetFingerprint": "32de6a111ed019af3f8d0691befc17260fec9fa5823a5ede41c62823681b0361",
+        "targetFingerprint": "cf4b6f6a7ad0d64aa47b52b8cd1c893c6c0ec7ff0cbfa5a91a31c1b335aeb950",
         "status": "reviewed"
       }
     ]

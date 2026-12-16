@@ -101,7 +101,7 @@
       },
       {
         "title": "Die Anfrage",
-        "text": "Das Scalaria Resort hatte uns ca. 2 Monate zuvor für diese Show angefragt. Da wir bereits oft zusammengearbeitet hatten, gelang die Abstimmung und Planung in kürzester Zeit. Unsere Aufgabe bestand darin, mit unseren Drohnen ein Highlight für eine Veranstaltung des Autoherstellers VW zu setzen. Thema war der “VW Golf” und seine Geschichte.",
+        "text": "Das Scalaria Resort hatte uns ca. 2 Monate zuvor für diese Show angefragt. Da wir bereits oft zusammen­gearbeitet hatten, gelang die Abstimmung und Planung in kürzester Zeit. Unsere Aufgabe bestand darin, mit unseren Drohnen ein Highlight für eine Veranstaltung des Autoherstellers VW zu setzen. Thema war der “VW Golf” und seine Geschichte.",
         "image": {
           "src": "/assets/3a6dd660e5fa318d7a98afff580921db6d71d6303fb93fa0c289608acd58cede.webp",
           "alt": "Silhouette eines VW Golf über dem See",
@@ -121,7 +121,7 @@
       },
       {
         "title": "Die Durchführung",
-        "text": "Vor jeder Show muss für die nötige Sicherheit gesorgt werden. Der wichtigste Teil dafür ist das Absperren eines großzügigen Sicherheitsbereiches, wofür unsere Ansprechpartner*innen von der Scalaria Resort freundlicherweise für uns erledigten. Nachdem wir unsere Flotte entlang der Promenade des Wolfgangsees platziert hatten, warteten wir per Funk auf das Startzeichen der Regie. Der Weg unserer Drohnen führte nach dem Start über das Wasser hin zu einer im See platzierten Bühne, worüber die Drohnen-Choreografie stattfand. Danach musste der Rückflug planmäßig ablaufen, da das Ende der Show mit einem Feuerwerk geplant war. Damit die Drohnen nicht abgeschossen werden, mussten wir zum richtigen Zeitpunkt den Luftraum verlassen.",
+        "text": "Vor jeder Show muss für die nötige Sicherheit gesorgt werden. Der wichtigste Teil dafür ist das Absperren eines großzügigen Sicherheits­bereiches, wofür unsere Ansprechpartner*innen von der Scalaria Resort freundlicherweise für uns erledigten. Nachdem wir unsere Flotte entlang der Promenade des Wolfgangsees platziert hatten, warteten wir per Funk auf das Startzeichen der Regie. Der Weg unserer Drohnen führte nach dem Start über das Wasser hin zu einer im See platzierten Bühne, worüber die Drohnen-Choreografie stattfand. Danach musste der Rückflug planmäßig ablaufen, da das Ende der Show mit einem Feuerwerk geplant war. Damit die Drohnen nicht abgeschossen werden, mussten wir zum richtigen Zeitpunkt den Luftraum verlassen.",
         "_key": "k_db6adecaf838bb954607"
       },
       {

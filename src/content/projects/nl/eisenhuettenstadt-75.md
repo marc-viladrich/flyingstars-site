@@ -98,7 +98,7 @@
     "story": [
       {
         "title": "De stad vertelt haar verhaal",
-        "text": "Voor het 75-jarig bestaan van Eisenhüttenstadt, de jongste stad van Duitsland, maakten we op twee avonden van de hemel een podium. Met {{project.eisenhuettenstadt-75.drones}} drones vertelden we over het ontstaan, de industrie, sport en het gemeenschapsgevoel van de stad. Duizenden mensen kwamen op beide avonden kijken. Bij de muziek leidde een vertelstem het publiek door de hoofdstukken en motieven.",
+        "text": "Voor het 75-jarig bestaan van Eisenhüttenstadt, de jongste stad van Duitsland, maakten we op twee avonden van de hemel een podium. Met {{project.eisenhuettenstadt-75.drones}} drones vertelden we over het ontstaan, de industrie, sport en het gemeenschaps­gevoel van de stad. Duizenden mensen kwamen op beide avonden kijken. Bij de muziek leidde een vertelstem het publiek door de hoofdstukken en motieven.",
         "image": {
           "src": "/assets/812e4b5652bd8ff8ab13bee310b0d5bdd14601133dfdd7b9042bba346c61dd5c.webp",
           "alt": "Lichtformatie boven het verlichte stadsfeest",
@@ -263,12 +263,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "290093e6001d1f49995d409736fb87d974cb367e66b5cc4c44f23f83a31ff7cd",
+  "translationSourceHash": "da7533704f6863a3bf397f1c42d1f73c7adaee96372f9ea1ae0ae3e9fec3e88b",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "290093e6001d1f49995d409736fb87d974cb367e66b5cc4c44f23f83a31ff7cd",
+    "sourceFingerprint": "da7533704f6863a3bf397f1c42d1f73c7adaee96372f9ea1ae0ae3e9fec3e88b",
     "fields": [
       {
         "address": "/body",
@@ -602,8 +602,8 @@
       },
       {
         "address": "/showcase/story/@k_2c545b2cdb8664f62faf/text",
-        "sourceFingerprint": "260ca8645ca437154ed4cda920d871880760423006774bbff6653e00677dd077",
-        "targetFingerprint": "1b041f9c9593a93c782edced86d6094b01b11457545ce69ad1b2363788e37192",
+        "sourceFingerprint": "2bc34110fbacc3b6ff07713a8a386203a01f11f8186b72402971ae6cf25695b8",
+        "targetFingerprint": "84cad227edaf7741ae6ebcfd8c91fc9c28f61d94bd2e74615223c88ceb77f27c",
         "status": "reviewed"
       },
       {

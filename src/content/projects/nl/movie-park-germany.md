@@ -89,7 +89,7 @@
     "story": [
       {
         "title": "De eerste Hollywood Christmas",
-        "text": "Movie Park in Bottrop, een van de grootste attractieparken van Duitsland, vroeg ons om een vast onderdeel van ‘Hollywood Christmas’ te verzorgen. We voelden ons vereerd. Voor het park was de eerste winteropenstelling een belangrijke gebeurtenis. Wij verzorgden de afsluiting.\n\nSpeellocatie: Movie Park, Warner-Allee, Bottrop.",
+        "text": "Movie Park in Bottrop, een van de grootste attractieparken van Duitsland, vroeg ons om een vast onderdeel van ‘Hollywood Christmas’ te verzorgen. We voelden ons vereerd. Voor het park was de eerste winter­openstelling een belangrijke gebeurtenis. Wij verzorgden de afsluiting.\n\nSpeellocatie: Movie Park, Warner-Allee, Bottrop.",
         "image": {
           "src": "/assets/f6ec89eedc3a4fcd67184562e187a40cc3da766452f0cc42f875649bb17b65d2.webp",
           "alt": "Filmklapper boven het in kerststijl verlichte Movie Park",
@@ -546,7 +546,7 @@
       {
         "address": "/showcase/story/@k_d3f802d06c0b60164aaf/text",
         "sourceFingerprint": "a4437e5d4240a4ac1bd83624e3ba3b4e15d4f275d89b67c8b9b00a64ecfae497",
-        "targetFingerprint": "d65b965a48735801a89215a88e9a2445562913b4d1ef66dff23d0e8bb7e54741",
+        "targetFingerprint": "dc84c79721f86a125e6c050fe6880c5453097995279acf86626b7d841bc3b105",
         "status": "reviewed"
       },
       {

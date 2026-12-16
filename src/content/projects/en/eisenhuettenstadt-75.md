@@ -263,12 +263,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "290093e6001d1f49995d409736fb87d974cb367e66b5cc4c44f23f83a31ff7cd",
+  "translationSourceHash": "da7533704f6863a3bf397f1c42d1f73c7adaee96372f9ea1ae0ae3e9fec3e88b",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "290093e6001d1f49995d409736fb87d974cb367e66b5cc4c44f23f83a31ff7cd",
+    "sourceFingerprint": "da7533704f6863a3bf397f1c42d1f73c7adaee96372f9ea1ae0ae3e9fec3e88b",
     "fields": [
       {
         "address": "/body",
@@ -602,7 +602,7 @@
       },
       {
         "address": "/showcase/story/@k_2c545b2cdb8664f62faf/text",
-        "sourceFingerprint": "260ca8645ca437154ed4cda920d871880760423006774bbff6653e00677dd077",
+        "sourceFingerprint": "2bc34110fbacc3b6ff07713a8a386203a01f11f8186b72402971ae6cf25695b8",
         "targetFingerprint": "3947b597e482c82a1e066f89a29fffb6b62cfd76bdee89f86436892c67b976d8",
         "status": "reviewed"
       },

@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Hochzeitsüberraschung",
+  "title": "Hochzeits­überraschung",
   "client": {
     "project": "hochzeit-recklinghausen",
     "field": "client"
@@ -35,7 +35,7 @@
       "title": "{{project.hochzeit-recklinghausen.drones}} Drohnen als Hochzeitsüberraschung",
       "description": "Eine private Hochzeitsfeier in Recklinghausen erhielt eine individuelle Überraschungsshow mit {{project.hochzeit-recklinghausen.drones}} Drohnen."
     },
-    "cardTitle": "{{project.hochzeit-recklinghausen.drones}} Drohnen als Hochzeitsüberraschung",
+    "cardTitle": "{{project.hochzeit-recklinghausen.drones}} Drohnen als Hochzeits­überraschung",
     "category": "Hochzeit · Recklinghausen",
     "titleLines": [
       {

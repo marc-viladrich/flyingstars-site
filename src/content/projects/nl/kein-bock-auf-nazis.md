@@ -1,28 +1,6 @@
 ---
 {
   "title": "Kein Bock auf Nazis",
-  "date": {
-    "project": "kein-bock-auf-nazis",
-    "field": "date"
-  },
-  "location": {
-    "project": "kein-bock-auf-nazis",
-    "field": "location"
-  },
-  "occasion": "sonstiges",
-  "drones": {
-    "project": "kein-bock-auf-nazis",
-    "field": "drones"
-  },
-  "summary": "Tijdens Open Flair in Eschwege vormden 220 drones een hart en een megafoon voor de campagne Kein Bock auf Nazis.",
-  "featured": false,
-  "draft": false,
-  "cover": {
-    "src": "/assets/f4a7bf863c712fe3a019f6eaf3b6a4676095c0c318af04a45dc6ce33117f30b4.webp",
-    "width": 1600,
-    "height": 900,
-    "alt": "Een megafoon van drones boven de woorden ‘STABIL BLEIBEN’"
-  },
   "showcase": {
     "route": "kein-bock-auf-nazis",
     "order": 22,
@@ -52,33 +30,33 @@
     },
     "credits": [
       {
-        "_key": "k_kbn_location",
         "label": "Locatie",
         "value": {
           "project": "kein-bock-auf-nazis",
           "field": "location"
-        }
+        },
+        "_key": "k_kbn_location"
       }
     ],
     "numbers": [
       {
-        "_key": "k_kbn_drones",
         "value": 220,
-        "label": "Drones"
+        "label": "Drones",
+        "_key": "k_kbn_drones"
       }
     ],
     "story": [
       {
-        "_key": "k_kbn_story_01",
         "title": "Open Flair tegen nazi’s",
         "text": "Open Flair en Kein Bock auf Nazis sloegen in Eschwege de handen ineen. Het festivalbeeldmerk en de campagneteksten maakten deel uit van de choreografie.",
-        "scene": "k02"
+        "scene": "k02",
+        "_key": "k_kbn_story_01"
       },
       {
-        "_key": "k_kbn_story_02",
         "title": "Geen hart voor nazi’s",
         "text": "Tussen de woorden staat een rood hart. De lichtpunten vormen daarna de Duitse tekst voor Houd stand en een gele megafoon.",
-        "scene": "k06"
+        "scene": "k06",
+        "_key": "k_kbn_story_02"
       }
     ],
     "sequence": {
@@ -89,7 +67,6 @@
     "portrait": false,
     "setlist": [
       {
-        "_key": "k_kbn_setlist",
         "title": "Showverloop",
         "items": [
           {
@@ -120,7 +97,8 @@
             "_key": "k_kbn_k07_title",
             "value": "Tegen de verrechtsing"
           }
-        ]
+        ],
+        "_key": "k_kbn_setlist"
       }
     ],
     "press": [],
@@ -130,13 +108,35 @@
       "text": "Vertel ons wat jullie van plan zijn. Samen werken we de figuren en het verloop uit."
     }
   },
+  "date": {
+    "project": "kein-bock-auf-nazis",
+    "field": "date"
+  },
+  "location": {
+    "project": "kein-bock-auf-nazis",
+    "field": "location"
+  },
+  "occasion": "sonstiges",
+  "drones": {
+    "project": "kein-bock-auf-nazis",
+    "field": "drones"
+  },
+  "summary": "Tijdens Open Flair in Eschwege vormden 220 drones een hart en een megafoon voor de campagne Kein Bock auf Nazis.",
+  "cover": {
+    "src": "/assets/f4a7bf863c712fe3a019f6eaf3b6a4676095c0c318af04a45dc6ce33117f30b4.webp",
+    "alt": "Een megafoon van drones boven de woorden ‘STABIL BLEIBEN’",
+    "width": 1600,
+    "height": 900
+  },
+  "featured": false,
+  "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "fe665338cfba63b34ca3db8d2d62b1b3d188791dc88f9ffc2577089da4683fc0",
+  "translationSourceHash": "c89a61663fb39561a85d59b3f434b121524e9ff5f65824f69040577cfbc934d3",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "fe665338cfba63b34ca3db8d2d62b1b3d188791dc88f9ffc2577089da4683fc0",
+    "sourceFingerprint": "c89a61663fb39561a85d59b3f434b121524e9ff5f65824f69040577cfbc934d3",
     "fields": [
       {
         "address": "/body",
@@ -290,7 +290,7 @@
       },
       {
         "address": "/showcase/story/@k_kbn_story_01/text",
-        "sourceFingerprint": "5a468dd7c6b54a88dd87e4dee13fa9da98ff581552a2de5dd307b309d66b54e5",
+        "sourceFingerprint": "fd95ca3ae4bd25056a9752589bafc5f21ddd3ba87b86eff613fd9c053fd31389",
         "targetFingerprint": "052c9fe0541bce82bcda14ffbd5d14d90bfef9c46ee6ee86b4d17083efbdce3a",
         "status": "reviewed"
       },

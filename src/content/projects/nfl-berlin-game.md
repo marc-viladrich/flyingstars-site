@@ -94,7 +94,7 @@
           "project": "nfl-berlin-game",
           "field": "drones"
         },
-        "label": "Drohnen über dem Olympiastadion",
+        "label": "Drohnen über dem Olympia­stadion",
         "_key": "k_e6a9db8128144f9be8ae"
       },
       {
@@ -122,7 +122,7 @@
       },
       {
         "kicker": "02 · Der Ort",
-        "title": "Das Olympiastadion als Bühne",
+        "title": "Das Olympia­stadion als Bühne",
         "text": "Geflogen haben wir über dem Olympiastadion, in dem das Berlin Game stattfand. Das Stadion selbst taucht auch in der Show auf, als Formation aus Drohnen.",
         "image": {
           "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",

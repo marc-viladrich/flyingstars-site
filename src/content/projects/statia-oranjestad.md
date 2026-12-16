@@ -83,7 +83,7 @@
       {
         "_key": "k_statia_story_03",
         "title": "Die Flagge der Insel",
-        "text": "Zum Schluss füllt die Flagge von Sint Eustatius den Himmel. Die Kontur der Insel, der Stern und die rote Raute erscheinen aus den Originallichtpunkten der Show.",
+        "text": "Zum Schluss füllt die Flagge von Sint Eustatius den Himmel. Die Kontur der Insel, der Stern und die rote Raute erscheinen aus den Original­licht­punkten der Show.",
         "scene": "s17"
       }
     ],
@@ -144,7 +144,7 @@
           },
           {
             "_key": "k_statia_s12_title",
-            "value": "Unabhängigkeitserklärung"
+            "value": "Unabhängigkeits­erklärung"
           },
           {
             "_key": "k_statia_s13_title",

@@ -1,28 +1,6 @@
 ---
 {
   "title": "Statia Day in Oranjestad",
-  "date": {
-    "project": "statia-oranjestad",
-    "field": "date"
-  },
-  "location": {
-    "project": "statia-oranjestad",
-    "field": "location"
-  },
-  "occasion": "gemeinden",
-  "drones": {
-    "project": "statia-oranjestad",
-    "field": "drones"
-  },
-  "summary": "Met 702 drones vierde Oranjestad Statia Day 250 met de natuur van het eiland en het verhaal van de First Salute in 1776.",
-  "featured": false,
-  "draft": false,
-  "cover": {
-    "src": "/assets/75f5d3f598275ad129ae0350834040803a02f086e0a52cfea8bd02cd387cf704.webp",
-    "width": 1600,
-    "height": 900,
-    "alt": "Walvis met fontein"
-  },
   "showcase": {
     "route": "statia-oranjestad",
     "order": 23,
@@ -52,39 +30,39 @@
     },
     "credits": [
       {
-        "_key": "k_statia_location",
         "label": "Locatie",
         "value": {
           "project": "statia-oranjestad",
           "field": "location"
-        }
+        },
+        "_key": "k_statia_location"
       }
     ],
     "numbers": [
       {
-        "_key": "k_statia_drones",
         "value": 702,
-        "label": "Drones"
+        "label": "Drones",
+        "_key": "k_statia_drones"
       }
     ],
     "story": [
       {
-        "_key": "k_statia_story_01",
         "title": "Leven boven en onder water",
         "text": "Uit de golven ontstaan zeedieren. Een walvis blaast een waterfontein omhoog en later vliegt een vogel met klappende vleugels voorbij.",
-        "scene": "s03 s04 s05"
+        "scene": "s03 s04 s05",
+        "_key": "k_statia_story_01"
       },
       {
-        "_key": "k_statia_story_02",
         "title": "250 jaar First Salute",
         "text": "In 1776 beantwoordde Fort Oranje de saluut van een Amerikaans schip. In de show verschijnt eerst het jaartal en dan het zeilschip. Later volgen de vlaggen van de Verenigde Staten en Nederland.",
-        "scene": "s10 s11"
+        "scene": "s10 s11",
+        "_key": "k_statia_story_02"
       },
       {
-        "_key": "k_statia_story_03",
         "title": "De vlag van het eiland",
         "text": "Aan het eind vult de vlag van Sint Eustatius de hemel. De omtrek van het eiland, de ster en de rode ruit bestaan uit de oorspronkelijke lichtpunten van de show.",
-        "scene": "s17"
+        "scene": "s17",
+        "_key": "k_statia_story_03"
       }
     ],
     "sequence": {
@@ -95,7 +73,6 @@
     "portrait": false,
     "setlist": [
       {
-        "_key": "k_statia_setlist",
         "title": "Showverloop",
         "items": [
           {
@@ -144,7 +121,7 @@
           },
           {
             "_key": "k_statia_s12_title",
-            "value": "Onafhankelijkheidsverklaring"
+            "value": "Onafhankelijkheids­verklaring"
           },
           {
             "_key": "k_statia_s13_title",
@@ -166,7 +143,8 @@
             "_key": "k_statia_s17_title",
             "value": "Vlag van Sint Eustatius"
           }
-        ]
+        ],
+        "_key": "k_statia_setlist"
       }
     ],
     "press": [],
@@ -176,13 +154,35 @@
       "text": "Vertel ons wat jullie van plan zijn. Samen werken we de figuren en het verloop uit."
     }
   },
+  "date": {
+    "project": "statia-oranjestad",
+    "field": "date"
+  },
+  "location": {
+    "project": "statia-oranjestad",
+    "field": "location"
+  },
+  "occasion": "gemeinden",
+  "drones": {
+    "project": "statia-oranjestad",
+    "field": "drones"
+  },
+  "summary": "Met 702 drones vierde Oranjestad Statia Day 250 met de natuur van het eiland en het verhaal van de First Salute in 1776.",
+  "cover": {
+    "src": "/assets/75f5d3f598275ad129ae0350834040803a02f086e0a52cfea8bd02cd387cf704.webp",
+    "alt": "Walvis met fontein",
+    "width": 1600,
+    "height": 900
+  },
+  "featured": false,
+  "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "ef164905264446d200e65bb99777b0214aa0bcdad34879adce2a79ccedb93a8b",
+  "translationSourceHash": "abd29e03225472ad838f0bfcaa72133684a790adbed719e31acf95864ef275c5",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "ef164905264446d200e65bb99777b0214aa0bcdad34879adce2a79ccedb93a8b",
+    "sourceFingerprint": "abd29e03225472ad838f0bfcaa72133684a790adbed719e31acf95864ef275c5",
     "fields": [
       {
         "address": "/body",
@@ -342,8 +342,8 @@
       },
       {
         "address": "/showcase/setlist/@k_statia_setlist/items/@k_statia_s12_title/value",
-        "sourceFingerprint": "02d1e79724c231a3e46ce48c301ce52d56adb24193e03b87d8eb3b4d3e82cf7f",
-        "targetFingerprint": "47e83de5323023d1993ba26bed6fdef41d27802025546aad9d0f399b17231e1a",
+        "sourceFingerprint": "bd2680e1d018d57cde4bfedf2c318fe9f28e72d2e736b46ffe14de086f4f84b0",
+        "targetFingerprint": "9043e2e4a6cce10751f951f959905d0ebcf60094a8a5992e7f0472f161460b49",
         "status": "reviewed"
       },
       {
@@ -444,7 +444,7 @@
       },
       {
         "address": "/showcase/story/@k_statia_story_03/text",
-        "sourceFingerprint": "a780ed756596593934cbce8974fd54ac4b3aee495a6984d9f477765c7590556c",
+        "sourceFingerprint": "87706a09c3061c02f7824992a9930579b86b51add320c81493c128c25788063f",
         "targetFingerprint": "785344604e638d389c33cc0530ebe6e2f0946c0ee4e42d0d2bd6c8d3ecc68d0b",
         "status": "reviewed"
       },

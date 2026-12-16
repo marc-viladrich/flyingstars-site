@@ -71,7 +71,7 @@
       },
       {
         "href": "/media/projekte/nfl-muenchen/nfl-logo-gif.mp4",
-        "label": "Animation vom NFL-Logo zur Drohnenformation",
+        "label": "Animation vom NFL-Logo zur Drohnen­formation",
         "_key": "k_7be40fecb84ad3d48245"
       },
       {
@@ -154,7 +154,7 @@
       },
       {
         "title": "Die Vorbereitung",
-        "text": "Die Herausforderung der kurzen Vorlaufzeit haben wir mit Engagement und Professionalität gemeistert. Dieser Umstand hat trotzdem die Vorbereitungen geprägt. Durch hohe Effizienz in der Kommunikation, konnten unsere Designer trotzdem sofort auf Kundenwünsche eingehen und eine Show genau nach den Wünschen der Carolina Panthers entwerfen. Wir standen durchgehend in Kontakt mit der Agentur und deren Kunden und haben sobald Motive oder Animationen fertig waren dem Kunden die Abzüge zur Korrektur geschickt.\n\nIn den Bildern seht ihr, wie wir das Logo in eine Drohnenchoreografie übersetzt haben.",
+        "text": "Die Herausforderung der kurzen Vorlaufzeit haben wir mit Engagement und Professionalität gemeistert. Dieser Umstand hat trotzdem die Vorbereitungen geprägt. Durch hohe Effizienz in der Kommunikation, konnten unsere Designer trotzdem sofort auf Kundenwünsche eingehen und eine Show genau nach den Wünschen der Carolina Panthers entwerfen. Wir standen durchgehend in Kontakt mit der Agentur und deren Kunden und haben sobald Motive oder Animationen fertig waren dem Kunden die Abzüge zur Korrektur geschickt.\n\nIn den Bildern seht ihr, wie wir das Logo in eine Drohnen­choreografie übersetzt haben.",
         "image": {
           "src": "/assets/f8ea4f1b634332485a31ea41df1545c05f0a4257fef0642c9ae291ad69101258.webp",
           "alt": "NFL-Wappen als Drohnenentwurf",
@@ -164,7 +164,7 @@
       },
       {
         "title": "Die Durchführung",
-        "text": "Für den Abend der Show war das Wetter für eine Drohnen-Show nicht optimal. Es war sehr kalt und neblig. Die Kälte lässt das Durchhaltevermögen von Akkus schrumpfen. Da wir für unsere Shows aber immer Sicherheitsmargen einrechnen haben unsere Drohnen trotzdem die komplette Show durchgehalten. Auch der Nebel stand dem Erfolg nicht im Weg. Dank der sehr guten Leuchtkraft unserer Drohnen, waren die Aufnahmen noch immer ein Highlight. Auch das Fehlen eines Vor-Ort-Termins aufgrund der knappen Vorbereitungszeit konnten wir mit präzisen Vorbereitungen ausgleichen. Wir sind über dem Olympiasee geflogen, damit der Videograph die perfekte Sicht auf die Show mit dem Olympiastadion im Hintergrund hatte.",
+        "text": "Für den Abend der Show war das Wetter für eine Drohnen-Show nicht optimal. Es war sehr kalt und neblig. Die Kälte lässt das Durchhalte­vermögen von Akkus schrumpfen. Da wir für unsere Shows aber immer Sicherheitsmargen einrechnen haben unsere Drohnen trotzdem die komplette Show durchgehalten. Auch der Nebel stand dem Erfolg nicht im Weg. Dank der sehr guten Leuchtkraft unserer Drohnen, waren die Aufnahmen noch immer ein Highlight. Auch das Fehlen eines Vor-Ort-Termins aufgrund der knappen Vorbereitungszeit konnten wir mit präzisen Vorbereitungen ausgleichen. Wir sind über dem Olympiasee geflogen, damit der Videograph die perfekte Sicht auf die Show mit dem Olympiastadion im Hintergrund hatte.",
         "image": {
           "src": "/assets/268008198120cc440fe4aa8f59ee25db611a50798e32e9df4b333ce5cc9f5dea.webp",
           "alt": "Violette Football-Formation im Nebel",

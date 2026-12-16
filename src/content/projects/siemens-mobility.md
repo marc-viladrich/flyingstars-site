@@ -14,7 +14,7 @@
     "field": "location"
   },
   "occasion": "unternehmen",
-  "summary": "Bei der InnoTrans begleiteten wir die Rede des Siemens-Mobility-CEO mit Drohnenformationen im Sprechrhythmus.",
+  "summary": "Bei der InnoTrans begleiteten wir die Rede des Siemens-Mobility-CEO mit Drohnen­formationen im Sprechrhythmus.",
   "featured": false,
   "draft": false,
   "drones": {
@@ -136,7 +136,7 @@
       },
       {
         "title": "Die Vorbereitung",
-        "text": "In der Regel orientieren wir uns bei unseren Shows an einem musikalischen Ablauf. Weil wir uns dieses Mal aber an einen gesprochenen Vortrag halten mussten, wich die Vorbereitung der Choreografie ein wenig von dem ab, was wir eigentlich gewohnt sind. Dazu haben wir das Tempo des Wechsels der Bilder und Bewegungen an das Redetempo angepasst und wie ihr im Video sehen könnt, haben wir den Vortrag zu keiner angestaubten PowerPoint-Präsentation werden lassen. Als Start- und Landezone haben wir bei der ansässigen Wasserrettung des Roten Kreuzes angefragt, da direkt an den Wannsee-Terrassen ein Strandabschnitt von den Rettern genutzt wird. Das Rote Kreuz hat uns diesen Abschnitt freundlicherweise zur Verfügung gestellt, da das angrenzende Wannseebad zu dieser Jahreszeit geschlossen war. Die Genehmigung durch das Luftfahrtbundesamt war auch, wie bei allen anderen Shows, durch uns eingeholt worden.",
+        "text": "In der Regel orientieren wir uns bei unseren Shows an einem musikalischen Ablauf. Weil wir uns dieses Mal aber an einen gesprochenen Vortrag halten mussten, wich die Vorbereitung der Choreografie ein wenig von dem ab, was wir eigentlich gewohnt sind. Dazu haben wir das Tempo des Wechsels der Bilder und Bewegungen an das Redetempo angepasst und wie ihr im Video sehen könnt, haben wir den Vortrag zu keiner angestaubten PowerPoint-Präsentation werden lassen. Als Start- und Landezone haben wir bei der ansässigen Wasserrettung des Roten Kreuzes angefragt, da direkt an den Wannsee-Terrassen ein Strandabschnitt von den Rettern genutzt wird. Das Rote Kreuz hat uns diesen Abschnitt freundlicherweise zur Verfügung gestellt, da das angrenzende Wannseebad zu dieser Jahreszeit geschlossen war. Die Genehmigung durch das Luftfahrt­bundesamt war auch, wie bei allen anderen Shows, durch uns eingeholt worden.",
         "image": {
           "src": "/assets/631a19d816031303611490505a247b06da2d31ae22896a44fc8c2fcb576ae897.webp",
           "alt": "Porträt von Werner von Siemens aus Lichtpunkten",
@@ -146,7 +146,7 @@
       },
       {
         "title": "Die Durchführung",
-        "text": "Alle Vorbereitungen waren getroffen. Nur eine Sache stand unserer Show noch im Weg. Das Wetter. Bevor wir mit unseren Vorbereitungen vor Ort beginnen, fällt unser Blick immer auch auf die Wettervorhersage. Für diesen Tag haben wir im Vorfeld eine große Unwetterfront auf uns zukommen sehen, die genau zu unserem vereinbarten Termin über uns hinweg ziehen sollte. Um die Show trotzdem stattfinden zu lassen, haben wir unsere Ansprechpartner*innen direkt kontaktiert und empfohlen, den Vortrag eine halbe Stunde vorzuziehen. Da das Wetter keine Ausnahmen macht, sind die Veranstalter*innen unserer Empfehlung gefolgt und es im Nachgang nicht bereut. Nachdem wir den Sicherheitsbereich abgesperrt und unsere Drohnen zum Start bereit gemacht hatten, ging es auch schon los. Während des Vortrags haben unsere Drohnen gute Arbeit geleistet, was von den gezückten Smartphonekameras honoriert wurde. Wie ein schweizer Uhrwerk hat es dann pünktlich zum Ende des Vortrags begonnen, in Strömen zu regnen. Wir waren nach dem Abbau zwar durchnässt, aber glücklich und zufrieden.",
+        "text": "Alle Vorbereitungen waren getroffen. Nur eine Sache stand unserer Show noch im Weg. Das Wetter. Bevor wir mit unseren Vorbereitungen vor Ort beginnen, fällt unser Blick immer auch auf die Wettervorhersage. Für diesen Tag haben wir im Vorfeld eine große Unwetterfront auf uns zukommen sehen, die genau zu unserem vereinbarten Termin über uns hinweg ziehen sollte. Um die Show trotzdem stattfinden zu lassen, haben wir unsere Ansprechpartner*innen direkt kontaktiert und empfohlen, den Vortrag eine halbe Stunde vorzuziehen. Da das Wetter keine Ausnahmen macht, sind die Veranstalter*innen unserer Empfehlung gefolgt und es im Nachgang nicht bereut. Nachdem wir den Sicherheits­bereich abgesperrt und unsere Drohnen zum Start bereit gemacht hatten, ging es auch schon los. Während des Vortrags haben unsere Drohnen gute Arbeit geleistet, was von den gezückten Smartphonekameras honoriert wurde. Wie ein schweizer Uhrwerk hat es dann pünktlich zum Ende des Vortrags begonnen, in Strömen zu regnen. Wir waren nach dem Abbau zwar durchnässt, aber glücklich und zufrieden.",
         "image": {
           "src": "/assets/e38218ea4d8723247bf8fb66292ac763686a97c2d80633405298438c032fa828.webp",
           "alt": "Gäste filmen den ICE aus Drohnen",

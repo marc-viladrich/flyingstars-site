@@ -71,7 +71,7 @@
       {
         "_key": "k_kbn_story_01",
         "title": "Open Flair gegen Nazis",
-        "text": "Das Open Flair setzte in Eschwege zusammen mit Kein Bock auf Nazis ein Zeichen gegen Rechts. Das Festivalzeichen und die Kampagnenschriftzüge waren Teil der Choreografie.",
+        "text": "Das Open Flair setzte in Eschwege zusammen mit Kein Bock auf Nazis ein Zeichen gegen Rechts. Das Festivalzeichen und die Kampagnen­schriftzüge waren Teil der Choreografie.",
         "scene": "k02"
       },
       {

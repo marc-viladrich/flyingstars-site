@@ -1,28 +1,6 @@
 ---
 {
   "title": "Havenfeest Ruhrort",
-  "date": {
-    "project": "ruhrorter-hafenfest",
-    "field": "date"
-  },
-  "location": {
-    "project": "ruhrorter-hafenfest",
-    "field": "location"
-  },
-  "occasion": "gemeinden",
-  "drones": {
-    "project": "ruhrorter-hafenfest",
-    "field": "drones"
-  },
-  "summary": "Voor het 30e havenfeest in Ruhrort vormden 250 drones golven, vrachtschepen, de havenmast en Schimanski boven Duisburg.",
-  "featured": false,
-  "draft": false,
-  "cover": {
-    "src": "/assets/de2a9d3c36584269dfda37f6866c8410d6513e466285e52973fc88ee2ec91bed.webp",
-    "width": 1600,
-    "height": 900,
-    "alt": "Containerschip"
-  },
   "showcase": {
     "route": "ruhrorter-hafenfest",
     "order": 24,
@@ -52,33 +30,33 @@
     },
     "credits": [
       {
-        "_key": "k_ruhrort_location",
         "label": "Locatie",
         "value": {
           "project": "ruhrorter-hafenfest",
           "field": "location"
-        }
+        },
+        "_key": "k_ruhrort_location"
       }
     ],
     "numbers": [
       {
-        "_key": "k_ruhrort_drones",
         "value": 250,
-        "label": "Drones"
+        "label": "Drones",
+        "_key": "k_ruhrort_drones"
       }
     ],
     "story": [
       {
-        "_key": "k_ruhrort_story_01",
         "title": "Ruhrort viert de haven",
         "text": "Na de golven verschijnt de tekst voor het 30e havenfeest van Ruhrort. Daarna vormen de lichtpunten de romp en containers van een vrachtschip.",
-        "scene": "r01 r02 r03"
+        "scene": "r01 r02 r03",
+        "_key": "k_ruhrort_story_01"
       },
       {
-        "_key": "k_ruhrort_story_02",
-        "title": "Herkenningspunten in licht",
+        "title": "Herkennings­punten in licht",
         "text": "Een raderstoomboot, Schimanski en de havenmast verschijnen boven Ruhrort. Het fragment eindigt met de tekst Duisburg ist echt.",
-        "scene": "r05 r06 r07 r08"
+        "scene": "r05 r06 r07 r08",
+        "_key": "k_ruhrort_story_02"
       }
     ],
     "sequence": {
@@ -89,7 +67,6 @@
     "portrait": false,
     "setlist": [
       {
-        "_key": "k_ruhrort_setlist",
         "title": "Showverloop",
         "items": [
           {
@@ -124,7 +101,8 @@
             "_key": "k_ruhrort_r08_title",
             "value": "Duisburg ist echt"
           }
-        ]
+        ],
+        "_key": "k_ruhrort_setlist"
       }
     ],
     "press": [],
@@ -134,6 +112,28 @@
       "text": "Vertel ons wat jullie van plan zijn. Samen werken we de figuren en het verloop uit."
     }
   },
+  "date": {
+    "project": "ruhrorter-hafenfest",
+    "field": "date"
+  },
+  "location": {
+    "project": "ruhrorter-hafenfest",
+    "field": "location"
+  },
+  "occasion": "gemeinden",
+  "drones": {
+    "project": "ruhrorter-hafenfest",
+    "field": "drones"
+  },
+  "summary": "Voor het 30e havenfeest in Ruhrort vormden 250 drones golven, vrachtschepen, de havenmast en Schimanski boven Duisburg.",
+  "cover": {
+    "src": "/assets/de2a9d3c36584269dfda37f6866c8410d6513e466285e52973fc88ee2ec91bed.webp",
+    "alt": "Containerschip",
+    "width": 1600,
+    "height": 900
+  },
+  "featured": false,
+  "draft": false,
   "translationContractVersion": 2,
   "translationSourceHash": "a62cf6594104cf4cc96a902ecd2a3e1834d5af17d87d89bb912da737be8f0c98",
   "translationEvidence": {
@@ -331,7 +331,7 @@
       {
         "address": "/showcase/story/@k_ruhrort_story_02/title",
         "sourceFingerprint": "f1708f79b84c82bdc8e116957722f15042849978a6f84ebf066497968de028e6",
-        "targetFingerprint": "f1dcb012e6dda8a9e66ababe1c0b2e2050d7e8f5ccd6e0031a5d1d9b38f032ad",
+        "targetFingerprint": "d46bc2059839a3cf46c1419f02e617bf81736ba52a7d0b98add195752465eade",
         "status": "reviewed"
       },
       {

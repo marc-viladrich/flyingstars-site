@@ -109,7 +109,7 @@
       },
       {
         "value": 2,
-        "label": "Drohnenpiloten",
+        "label": "Drohnen­piloten",
         "_key": "k_9dd7a69a404e8dbb606e"
       },
       {

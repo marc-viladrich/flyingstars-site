@@ -100,7 +100,7 @@
       },
       {
         "kicker": "02 · De locatie",
-        "title": "Het Olympiastadion als podium",
+        "title": "Het Olympia­stadion als podium",
         "text": "We vlogen boven het Olympiastadion, waar de Berlin Game plaatsvond. Het stadion zelf verschijnt ook in de show, als droneformatie.",
         "image": {
           "src": "/media/wordpress/e56b3a7bb6f7fcaf007b4e83a4f55f89d532f7205a03b3d8137123c8f7028e6b.jpg",
@@ -112,7 +112,7 @@
       {
         "kicker": "03 · Goedkeuring",
         "title": "Twee vergunningen in plaats van één",
-        "text": "Drones bij een NFL-wedstrijd hebben naast de luchtvaartvergunning ook toestemming van het NFL Security Department nodig. Wij regelden beide.",
+        "text": "Drones bij een NFL-wedstrijd hebben naast de luchtvaart­vergunning ook toestemming van het NFL Security Department nodig. Wij regelden beide.",
         "image": {
           "src": "/assets/c569e5ac10a5fe98fe29978e3a294fa4d5f6970ec07ffbbd03e623aa8d73bad3.webp",
           "alt": "Schild over het stadion",
@@ -218,7 +218,7 @@
           },
           {
             "_key": "k_b5e3b5e81e4e3b943d2a",
-            "value": "Americanfootballspeler"
+            "value": "American­football­speler"
           },
           {
             "_key": "k_9bc212d261ef243d7c1d",
@@ -296,12 +296,12 @@
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "f0cfd88e30ecb37ac274088a1c33db04819973d2b059a29080d5838b7c145a81",
+  "translationSourceHash": "3c4363ff7c412967ee30426485bfa9406d8645610e32a1e7eb1f68a0aa3fcfc8",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "f0cfd88e30ecb37ac274088a1c33db04819973d2b059a29080d5838b7c145a81",
+    "sourceFingerprint": "3c4363ff7c412967ee30426485bfa9406d8645610e32a1e7eb1f68a0aa3fcfc8",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -495,7 +495,7 @@
       },
       {
         "address": "/showcase/numbers/@k_e6a9db8128144f9be8ae/label",
-        "sourceFingerprint": "64608880ea85c82bde1d1e9948a3bb4c8ba4167a2c329172b1d4e7ec9c2719c8",
+        "sourceFingerprint": "ae1f8e37bb08115726a318c38dbf719be7d33cfc2572a0dbd16b835ea856297e",
         "targetFingerprint": "9bea9b3b833cbfae8d627a1f24c13d343c0b73d4ff1431e954d6b5e4b4d8d5a9",
         "status": "reviewed"
       },
@@ -538,7 +538,7 @@
       {
         "address": "/showcase/setlist/@k_6264d68abef4fed6dd26/items/@k_b5e3b5e81e4e3b943d2a/value",
         "sourceFingerprint": "eb80648a1c833fc60236c8549d4b36530bfee61e2bff751911d10421ecd02b80",
-        "targetFingerprint": "41dfe91a8c6c77e55d3a0067ac8c28cb68a36ac78b2ee199b7a2ab2b3c92814d",
+        "targetFingerprint": "9e13bd1d408a08e5f7a239b8a460f4026e78a78437d5dde3ab972abc525fc364",
         "status": "reviewed"
       },
       {
@@ -706,7 +706,7 @@
       {
         "address": "/showcase/story/@k_9b14a51dc666b1d1f3f2/text",
         "sourceFingerprint": "2986759f265a06a1ac785084963dbdc1c24582ff29d177daad796fd6762a90f9",
-        "targetFingerprint": "31949d577d3940aa7cd645e6bed1661c9a817ac8ebb9374a8d1b6847086fae58",
+        "targetFingerprint": "6784cc6e07be659f087a2b298ce64666a043ab42f4ac63cfac3a3648320e46d7",
         "status": "reviewed"
       },
       {
@@ -741,8 +741,8 @@
       },
       {
         "address": "/showcase/story/@k_d14aa4875a785d7c6b52/title",
-        "sourceFingerprint": "2822899f41b0a16167eee52e1d92d16a96f7b9fdb63d981b8acb0c5fa4ff95ba",
-        "targetFingerprint": "40e5b3c729e069b8ef87a15cb327b897892e9b0f94f1b8fcf6ae9087411a1d5c",
+        "sourceFingerprint": "52d8690e788c071098f471aa526f466df11a266c1cac3a53d51dd7e140bbbd94",
+        "targetFingerprint": "55b9fab44633787c786d5ef1a7cfecd147e08c2d614041f1d90178e8bac396d7",
         "status": "reviewed"
       },
       {

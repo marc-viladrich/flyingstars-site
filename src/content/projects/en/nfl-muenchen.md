@@ -284,12 +284,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "74934bc3ed821a7505b2b345f3155ec6b6dfc71fe08154e94505d6b19f213384",
+  "translationSourceHash": "f20454947d9da4309945b6e949f171cecba58bd284774a545875afe58dd8c1ff",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "74934bc3ed821a7505b2b345f3155ec6b6dfc71fe08154e94505d6b19f213384",
+    "sourceFingerprint": "f20454947d9da4309945b6e949f171cecba58bd284774a545875afe58dd8c1ff",
     "fields": [
       {
         "address": "/body",
@@ -665,7 +665,7 @@
       },
       {
         "address": "/showcase/story/@k_d358ebb89ea5a88f7c96/text",
-        "sourceFingerprint": "30b0a64d75bf5257b6278339b0bec2787b301b60269f53783726e17190c2aa15",
+        "sourceFingerprint": "5827fd22d56ac8ef22b6052e279f1de14df2354bff73b807ac8c2e891e570a06",
         "targetFingerprint": "85d5ab868670d9db91d7248db62aa0480e127c938963321a758d8724bb2363ed",
         "status": "reviewed"
       },
@@ -695,7 +695,7 @@
       },
       {
         "address": "/showcase/story/@k_f4801dd127412e298bf7/text",
-        "sourceFingerprint": "d92bdecaf2b3495ce3b2ff9faf6f013c74ce34d0e760e3d01d7c25316df6f043",
+        "sourceFingerprint": "50ca74da7425d1b960fb181abd3e984f3427c149a6b48947aff541f88bcaafa2",
         "targetFingerprint": "fc0777f63436d65dc0cf7df68b9bd20857f4cfabf240ff54ff536feab65d6ef7",
         "status": "reviewed"
       },
@@ -725,7 +725,7 @@
       },
       {
         "address": "/showcase/videoLink/@k_7be40fecb84ad3d48245/label",
-        "sourceFingerprint": "45494ccb7bd14cc9b8b30627cb8a57bb09f6b37b78db19c9c47590b4ff79341b",
+        "sourceFingerprint": "3f2b4c597eaa794c10ec817b3a34d07c94d574205d561d747a6626e285e97689",
         "targetFingerprint": "a93369136e0695e50e07f862b234e7ec48b69e4414dffb68f85899cddf669f10",
         "status": "reviewed"
       },

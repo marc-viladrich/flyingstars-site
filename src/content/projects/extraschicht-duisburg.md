@@ -128,8 +128,8 @@
     ],
     "story": [
       {
-        "title": "Industriekultur am Innenhafen",
-        "text": "Die „Extraschicht – Nacht der Industriekultur“ ist eines der größten und bekanntesten Kulturereignisse des Ruhrgebiets. Sie verbindet historische Industriekulissen mit modernen Kunst- und Lichtinszenierungen. 2025 durften auch wir wieder Teil dieser außergewöhnlichen Nacht sein und diesmal den Duisburger Innenhafen mit einer Drohnenshow zum Leuchten bringen! Mit {{project.extraschicht-duisburg.drones}} Drohnen entstand eine rund 15-minütige Show, die die Verbindung von Wasser, Industrie, Kultur und regionaler Identität eindrucksvoll widerspiegelte. Die Motive reichten von abstrakten Wasser-Symbolen bis hin zu bekannten Duisburger Wahrzeichen – begleitet von atmosphärischer Musik.",
+        "title": "Industrie­kultur am Innenhafen",
+        "text": "Die „Extraschicht – Nacht der Industriekultur“ ist eines der größten und bekanntesten Kulturereignisse des Ruhrgebiets. Sie verbindet historische Industriekulissen mit modernen Kunst- und Licht­inszenierungen. 2025 durften auch wir wieder Teil dieser außergewöhnlichen Nacht sein und diesmal den Duisburger Innenhafen mit einer Drohnenshow zum Leuchten bringen! Mit {{project.extraschicht-duisburg.drones}} Drohnen entstand eine rund 15-minütige Show, die die Verbindung von Wasser, Industrie, Kultur und regionaler Identität eindrucksvoll widerspiegelte. Die Motive reichten von abstrakten Wasser-Symbolen bis hin zu bekannten Duisburger Wahrzeichen – begleitet von atmosphärischer Musik.",
         "image": {
           "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
           "alt": "Blaue Drohnenformation über dem Duisburger Innenhafen",
@@ -149,12 +149,12 @@
       },
       {
         "title": "Die Vorbereitung",
-        "text": "Bereits früh wurden von Duisburg Kontor etwa 13 Wünsche übermittelt, darunter viele ikonische Duisburger Symbole. Wir gaben daraufhin gestalterisches Feedback und empfahlen, die Auswahl auf 10 Motive zu konzentrieren, um jedem Bild mehr Präsenz und Bewegung zu geben.\n\nAuch die musikalische Gestaltung wurde gemeinsam abgestimmt und das extra für Duisburg komponierte Stück: “Duisburg ist echt” fand ebenfalls als dramaturgischen Rahmen Raum.\n\nFür die technische Umsetzung waren neben der luftfahrtrechtlichen Genehmigung weitere Genehmigungen durch verschiedene Stellen erforderlich – darunter Grundstückseigentümer*innen, Wasserstraßen- und Schifffahrtsamt sowie der Betreiber der nördlich gelegenen Bahnanlage.",
+        "text": "Bereits früh wurden von Duisburg Kontor etwa 13 Wünsche übermittelt, darunter viele ikonische Duisburger Symbole. Wir gaben daraufhin gestalterisches Feedback und empfahlen, die Auswahl auf 10 Motive zu konzentrieren, um jedem Bild mehr Präsenz und Bewegung zu geben.\n\nAuch die musikalische Gestaltung wurde gemeinsam abgestimmt und das extra für Duisburg komponierte Stück: “Duisburg ist echt” fand ebenfalls als dramaturgischen Rahmen Raum.\n\nFür die technische Umsetzung waren neben der luftfahrt­rechtlichen Genehmigung weitere Genehmigungen durch verschiedene Stellen erforderlich – darunter Grundstücks­eigentümer*innen, Wasserstraßen- und Schifffahrtsamt sowie der Betreiber der nördlich gelegenen Bahnanlage.",
         "_key": "k_f26c5d589cb85f8d1419"
       },
       {
         "title": "Die Durchführung",
-        "text": "Die Show war für eine Aufführung im Duisburger Innenhafen geplant – einer spektakulären Kulisse mit viel Publikum und toller, offener Sicht auf das Wasser und somit perfekter Sicht auf die Show. Wir konnten einen nahen Start- und Landeplatz in Hafennähe einrichten und alle Sicherheitsbereiche wurden wie vorab besprochen von uns und einem externen Sicherheitsunternehmen abgesperrt.\n\nUnsere Drohnenflotte war synchron zu Musik und Lichtdesign programmiert, sodass die Motive fließend ineinander übergingen. Die Lichtreflexionen auf dem Wasser konnten das Gesamtbild zusätzlich verstärken.",
+        "text": "Die Show war für eine Aufführung im Duisburger Innenhafen geplant – einer spektakulären Kulisse mit viel Publikum und toller, offener Sicht auf das Wasser und somit perfekter Sicht auf die Show. Wir konnten einen nahen Start- und Landeplatz in Hafennähe einrichten und alle Sicherheits­bereiche wurden wie vorab besprochen von uns und einem externen Sicherheits­unternehmen abgesperrt.\n\nUnsere Drohnenflotte war synchron zu Musik und Lichtdesign programmiert, sodass die Motive fließend ineinander übergingen. Die Lichtreflexionen auf dem Wasser konnten das Gesamtbild zusätzlich verstärken.",
         "image": {
           "src": "/assets/05a5e573e51a606fe419fbf8fb147c34fb0dd4dc16dc61d952d68dd001e7636d.webp",
           "alt": "Schiff aus Drohnen über dem Innenhafen, davor das Publikum",

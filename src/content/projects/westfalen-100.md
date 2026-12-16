@@ -115,7 +115,7 @@
     ],
     "story": [
       {
-        "title": "Eine Überraschung für die Mitarbeitenden",
+        "title": "Eine Überraschung für die Mit­arbeitenden",
         "text": "Als krönenden Abschluss für die Jubiläumsfeier der Westfalen AG durften wir die komplett individuelle Drohnen-Show als Überraschung für die Gäste fliegen.\n\nSpielort: Albersloher Weg 32, 48155 Münster.",
         "image": {
           "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",

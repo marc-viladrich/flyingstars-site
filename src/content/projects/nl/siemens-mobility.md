@@ -114,7 +114,7 @@
       },
       {
         "title": "De voorbereiding",
-        "text": "Gewoonlijk baseren we onze choreografie op muziek. Hier stemden we de beweging en beeldwisselingen af op het spreektempo. In de video zien jullie hoe de presentatie eruitzag.\n\nVoor de start- en landingszone vroegen we de plaatselijke waterreddingsdienst van het Rode Kruis om een strook strand direct naast de Wannsee-Terrassen. De reddingsdienst stelde die beschikbaar omdat het naastgelegen Strandbad Wannsee in die periode gesloten was. We regelden zoals gebruikelijk de toestemming van het Duitse Luftfahrt-Bundesamt.",
+        "text": "Gewoonlijk baseren we onze choreografie op muziek. Hier stemden we de beweging en beeldwisselingen af op het spreektempo. In de video zien jullie hoe de presentatie eruitzag.\n\nVoor de start- en landingszone vroegen we de plaatselijke water­reddings­dienst van het Rode Kruis om een strook strand direct naast de Wannsee-Terrassen. De reddingsdienst stelde die beschikbaar omdat het naastgelegen Strandbad Wannsee in die periode gesloten was. We regelden zoals gebruikelijk de toestemming van het Duitse Luftfahrt-Bundesamt.",
         "image": {
           "src": "/assets/631a19d816031303611490505a247b06da2d31ae22896a44fc8c2fcb576ae897.webp",
           "alt": "Portret van Werner von Siemens van lichtpunten",
@@ -231,12 +231,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "e27eb728201c9cb4f48268bede1b25b620c29cbb18fe284e3b5ad4a6a93d5362",
+  "translationSourceHash": "4975eefff4127abe1568fdafb920a8bcabb70c21ebc5c3058e3d88feceb3444d",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "e27eb728201c9cb4f48268bede1b25b620c29cbb18fe284e3b5ad4a6a93d5362",
+    "sourceFingerprint": "4975eefff4127abe1568fdafb920a8bcabb70c21ebc5c3058e3d88feceb3444d",
     "fields": [
       {
         "address": "/body",
@@ -462,7 +462,7 @@
       },
       {
         "address": "/showcase/story/@k_1274efc7e69488dff901/text",
-        "sourceFingerprint": "7b82cae51eaf8e59aa529ef75414f922471292d060d4eeb0219e2d15852b0080",
+        "sourceFingerprint": "ca63331f9e230f9e0b014fe7d38fe7eebe8e2e0e9737ae6cff20a8fd15119127",
         "targetFingerprint": "75be6ec15762dd6c5c87842f976747e6cc8f865fbf1b6bd7e725f82f05b69636",
         "status": "reviewed"
       },
@@ -546,8 +546,8 @@
       },
       {
         "address": "/showcase/story/@k_56073605a980d4226f55/text",
-        "sourceFingerprint": "e6650cb972c48dcf16da5e85bda2f4b2f981529c377b31e890c9b6a50d773d34",
-        "targetFingerprint": "e564d58480435bdc20e01d8a58956d9a979b33db5101f791b70fe06c2be31abd",
+        "sourceFingerprint": "bade12cc7f7ad12ca35d64cace45cb7ff2c61464cf8de9a1f768745104616d3d",
+        "targetFingerprint": "89897b1e3334412b39c6e1c7c4672c7f6bae27fddbb6516a59a48f29c8f0ccbd",
         "status": "reviewed"
       },
       {
@@ -612,7 +612,7 @@
       },
       {
         "address": "/summary",
-        "sourceFingerprint": "167a5210fc0c80fcf20ff18ff6634888df1f8e11da4032bf450efbebbc8b03fd",
+        "sourceFingerprint": "ec0b240310a5106094e5420f7674f373337357ac32d4a26f3220e1a27f936b1a",
         "targetFingerprint": "dea56c02b27da5ae7e95bafca4d521add60f06de16b8fff9a180eb0c6999feb2",
         "status": "reviewed"
       },

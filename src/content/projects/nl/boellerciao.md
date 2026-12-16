@@ -102,7 +102,7 @@
       },
       {
         "title": "De voorbereiding",
-        "text": "Voor het evenement zocht Deutsche Umwelthilfe zoveel mogelijk publieke zichtbaarheid. We hadden in Berlijn een plek nodig die ruim genoeg was om aan de veiligheidsvoorwaarden te voldoen. Het Cantianstadion voldeed aan beide eisen. Voorbijgangers en omwonenden konden meekijken, ook vanuit hun ramen. Deutsche Umwelthilfe vroeg om een mix van nieuwjaarswensen, dieren en planten en slogans uit de campagne.",
+        "text": "Voor het evenement zocht Deutsche Umwelthilfe zoveel mogelijk publieke zichtbaarheid. We hadden in Berlijn een plek nodig die ruim genoeg was om aan de veiligheids­voorwaarden te voldoen. Het Cantianstadion voldeed aan beide eisen. Voorbijgangers en omwonenden konden meekijken, ook vanuit hun ramen. Deutsche Umwelthilfe vroeg om een mix van nieuwjaarswensen, dieren en planten en slogans uit de campagne.",
         "scene": "d01 d02",
         "_key": "k_54c32ff0889b9e2e55e7"
       },
@@ -296,12 +296,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "94feae920a76252391711ee2a6aeb995fe0365b89b4aceff52b2242f31d98f7b",
+  "translationSourceHash": "73653a1de0f06834dbd454fba26a0a2440dee0aba3aadd5e2db43dfc707ce21b",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "94feae920a76252391711ee2a6aeb995fe0365b89b4aceff52b2242f31d98f7b",
+    "sourceFingerprint": "73653a1de0f06834dbd454fba26a0a2440dee0aba3aadd5e2db43dfc707ce21b",
     "fields": [
       {
         "address": "/body",
@@ -689,8 +689,8 @@
       },
       {
         "address": "/showcase/story/@k_54c32ff0889b9e2e55e7/text",
-        "sourceFingerprint": "ed58dbc0b97c0514fc26451cfbbd06ab1006085f1cf7e43639ed2ce17996c1a2",
-        "targetFingerprint": "7fcbc380ca44c9a2176dcc0e8b1cb4aaceb3bab3342bd0a26d47f63fee326f5a",
+        "sourceFingerprint": "7713bb4f10e395dd9509273c5b573000c14cee5242ea39ffd4550020097c02ff",
+        "targetFingerprint": "9f82d86eb660e7802ee6f7bc6ca3c669e68d732cefb11aa6a3beb3e09da82e33",
         "status": "reviewed"
       },
       {

@@ -1,28 +1,6 @@
 ---
 {
   "title": "Statia Day in Oranjestad",
-  "date": {
-    "project": "statia-oranjestad",
-    "field": "date"
-  },
-  "location": {
-    "project": "statia-oranjestad",
-    "field": "location"
-  },
-  "occasion": "gemeinden",
-  "drones": {
-    "project": "statia-oranjestad",
-    "field": "drones"
-  },
-  "summary": "In Oranjestad, 702 drones marked Statia Day 250 with island wildlife and the story of the First Salute in 1776.",
-  "featured": false,
-  "draft": false,
-  "cover": {
-    "src": "/assets/75f5d3f598275ad129ae0350834040803a02f086e0a52cfea8bd02cd387cf704.webp",
-    "width": 1600,
-    "height": 900,
-    "alt": "Whale spout"
-  },
   "showcase": {
     "route": "statia-oranjestad",
     "order": 23,
@@ -52,39 +30,39 @@
     },
     "credits": [
       {
-        "_key": "k_statia_location",
         "label": "Location",
         "value": {
           "project": "statia-oranjestad",
           "field": "location"
-        }
+        },
+        "_key": "k_statia_location"
       }
     ],
     "numbers": [
       {
-        "_key": "k_statia_drones",
         "value": 702,
-        "label": "Drones"
+        "label": "Drones",
+        "_key": "k_statia_drones"
       }
     ],
     "story": [
       {
-        "_key": "k_statia_story_01",
         "title": "Life above and below the water",
         "text": "The waves give way to sea creatures. A whale sends up a spout and a bird later crosses the sky with beating wings.",
-        "scene": "s03 s04 s05"
+        "scene": "s03 s04 s05",
+        "_key": "k_statia_story_01"
       },
       {
-        "_key": "k_statia_story_02",
         "title": "250 years since the First Salute",
         "text": "In 1776, Fort Oranje returned the salute of an American ship. The year appears before the sailing ship, followed later by the flags of the United States and the Netherlands.",
-        "scene": "s10 s11"
+        "scene": "s10 s11",
+        "_key": "k_statia_story_02"
       },
       {
-        "_key": "k_statia_story_03",
         "title": "The island flag",
         "text": "The flag of Sint Eustatius fills the sky at the end. The island outline, star and red diamond come from the original point formations.",
-        "scene": "s17"
+        "scene": "s17",
+        "_key": "k_statia_story_03"
       }
     ],
     "sequence": {
@@ -95,7 +73,6 @@
     "portrait": false,
     "setlist": [
       {
-        "_key": "k_statia_setlist",
         "title": "Show sequence",
         "items": [
           {
@@ -166,7 +143,8 @@
             "_key": "k_statia_s17_title",
             "value": "Flag of Sint Eustatius"
           }
-        ]
+        ],
+        "_key": "k_statia_setlist"
       }
     ],
     "press": [],
@@ -176,13 +154,35 @@
       "text": "Tell us what you are planning. We will develop the formations and sequence with you."
     }
   },
+  "date": {
+    "project": "statia-oranjestad",
+    "field": "date"
+  },
+  "location": {
+    "project": "statia-oranjestad",
+    "field": "location"
+  },
+  "occasion": "gemeinden",
+  "drones": {
+    "project": "statia-oranjestad",
+    "field": "drones"
+  },
+  "summary": "In Oranjestad, 702 drones marked Statia Day 250 with island wildlife and the story of the First Salute in 1776.",
+  "cover": {
+    "src": "/assets/75f5d3f598275ad129ae0350834040803a02f086e0a52cfea8bd02cd387cf704.webp",
+    "alt": "Whale spout",
+    "width": 1600,
+    "height": 900
+  },
+  "featured": false,
+  "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "ef164905264446d200e65bb99777b0214aa0bcdad34879adce2a79ccedb93a8b",
+  "translationSourceHash": "abd29e03225472ad838f0bfcaa72133684a790adbed719e31acf95864ef275c5",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "ef164905264446d200e65bb99777b0214aa0bcdad34879adce2a79ccedb93a8b",
+    "sourceFingerprint": "abd29e03225472ad838f0bfcaa72133684a790adbed719e31acf95864ef275c5",
     "fields": [
       {
         "address": "/body",
@@ -342,7 +342,7 @@
       },
       {
         "address": "/showcase/setlist/@k_statia_setlist/items/@k_statia_s12_title/value",
-        "sourceFingerprint": "02d1e79724c231a3e46ce48c301ce52d56adb24193e03b87d8eb3b4d3e82cf7f",
+        "sourceFingerprint": "bd2680e1d018d57cde4bfedf2c318fe9f28e72d2e736b46ffe14de086f4f84b0",
         "targetFingerprint": "e370eececfe3cdea90d0450964943dbd65bbad88d71862d4af321edf75abac76",
         "status": "reviewed"
       },
@@ -444,7 +444,7 @@
       },
       {
         "address": "/showcase/story/@k_statia_story_03/text",
-        "sourceFingerprint": "a780ed756596593934cbce8974fd54ac4b3aee495a6984d9f477765c7590556c",
+        "sourceFingerprint": "87706a09c3061c02f7824992a9930579b86b51add320c81493c128c25788063f",
         "targetFingerprint": "c59d2956fae103a48445f9df10329d04fba0a522e551bb01ab33435da47e21a8",
         "status": "reviewed"
       },

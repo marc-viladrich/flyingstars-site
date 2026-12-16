@@ -213,12 +213,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "24acb18fa0364c5376b9d261873fa03904af73b89eeb958f5b40a3cede99ab92",
+  "translationSourceHash": "cf003b0dbe3109cb447aa8040a8236dbc1275baa49f99129d819fbb18a0a39d1",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "24acb18fa0364c5376b9d261873fa03904af73b89eeb958f5b40a3cede99ab92",
+    "sourceFingerprint": "cf003b0dbe3109cb447aa8040a8236dbc1275baa49f99129d819fbb18a0a39d1",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -238,9 +238,9 @@
       },
       {
         "address": "/showcase/cardTitle",
-        "sourceFingerprint": "9c8af684ab4478d1672f85e052db440464529858107dc08b2ed2bcf217293ad2",
+        "sourceFingerprint": "8eef01f044fe1a2ba80eeb4766257ca243c92b552fedd754c10b89a74b0a7676",
         "targetFingerprint": "2523eabb7f8baca1dcfa6c214e4dda4dead06f7d579f9987f98b338eb171c083",
-        "status": "adopted-existing"
+        "status": "reviewed"
       },
       {
         "address": "/showcase/category",
@@ -550,9 +550,9 @@
       },
       {
         "address": "/title",
-        "sourceFingerprint": "2ef54c9488b03ba5c10ad8cd12ef9a7d6d4e0f6e15ec963253e56ffa5398824f",
+        "sourceFingerprint": "3497dc81e1821ad2df6769db862fbb23880e050f71a1e3c1618921180433246a",
         "targetFingerprint": "93cdc2bdf72a40d5e4666341cee0cee92d5bf4691a0eedde96d5628ccc103346",
-        "status": "adopted-existing"
+        "status": "reviewed"
       }
     ]
   }

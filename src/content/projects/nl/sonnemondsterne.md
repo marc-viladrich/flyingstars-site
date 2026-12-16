@@ -92,7 +92,7 @@
       },
       {
         "value": 30000,
-        "label": "festivalbezoekers en meer",
+        "label": "festival­bezoekers en meer",
         "_key": "k_b50f78231450e659a123"
       }
     ],
@@ -244,12 +244,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "d569a5c380f11613a67eaf384743296bf23525461ffba25b4af4c11a93c10fc6",
+  "translationSourceHash": "256a5796ecfd78437557a6028a5b3562e44dde020071feee8d40a4fdf066370c",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "d569a5c380f11613a67eaf384743296bf23525461ffba25b4af4c11a93c10fc6",
+    "sourceFingerprint": "256a5796ecfd78437557a6028a5b3562e44dde020071feee8d40a4fdf066370c",
     "fields": [
       {
         "address": "/body",
@@ -391,14 +391,14 @@
       },
       {
         "address": "/showcase/numbers/@k_9dd7a69a404e8dbb606e/label",
-        "sourceFingerprint": "d7edc428425b0ab46955177659b8cf99869f6b78a355a7b29331e8ed194d5c2f",
+        "sourceFingerprint": "dbc242b7ff93a07eb466bd30460a4bb96a2e8e18bc4847c20196a3c2a110a59c",
         "targetFingerprint": "62e06727c73cfbf6dbed6928ba50dab66d585173a069ad4a827426ba62405634",
         "status": "reviewed"
       },
       {
         "address": "/showcase/numbers/@k_b50f78231450e659a123/label",
         "sourceFingerprint": "1fa31c0c2d70a9c0cb9ed61dc05f414a1912608b703864a13a229594ff287a16",
-        "targetFingerprint": "fa4b46d23573af2d35c04662b385147b0a48fbf161a721e3edb2d27c97d39c3a",
+        "targetFingerprint": "82c44eb34df6298505ac2785ecbc7219af7b071dd1a4f11e17516afec9d0c61c",
         "status": "reviewed"
       },
       {

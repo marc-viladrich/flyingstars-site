@@ -124,7 +124,7 @@
       },
       {
         "title": "Die Vorbereitung",
-        "text": "Die Deutsche Umwelthilfe wollte für ihr Influencer-Event in Berlin eine möglichst große Sichtbarkeit haben. Wir hatten also die Herausforderung, einen Ort zu finden, welcher auf der einen Seite, im urbanen Raum in Berlin genug Platz hatte, um alle Sicherheitsanforderungen zu erfüllen und auf der anderen Seite eine große öffentliche Sichtbarkeit hat. Das Cantianstadion war für diese Anforderungen der perfekte Ort. Die Show wurde unter anderem von vielen Passanten und Anwohnern an ihren Fenstern beobachtet. Die Deutsche Umwelthilfe wollte als Motive eine Mischung aus Neujahresgrüßen, Tieren & Pflanzen und Claims der Kampagne.",
+        "text": "Die Deutsche Umwelthilfe wollte für ihr Influencer-Event in Berlin eine möglichst große Sichtbarkeit haben. Wir hatten also die Herausforderung, einen Ort zu finden, welcher auf der einen Seite, im urbanen Raum in Berlin genug Platz hatte, um alle Sicherheits­anforderungen zu erfüllen und auf der anderen Seite eine große öffentliche Sichtbarkeit hat. Das Cantianstadion war für diese Anforderungen der perfekte Ort. Die Show wurde unter anderem von vielen Passanten und Anwohnern an ihren Fenstern beobachtet. Die Deutsche Umwelthilfe wollte als Motive eine Mischung aus Neujahresgrüßen, Tieren & Pflanzen und Claims der Kampagne.",
         "_key": "k_54c32ff0889b9e2e55e7",
         "scene": "d01 d02"
       },

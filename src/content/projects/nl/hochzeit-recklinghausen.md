@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Bruiloftsverrassing",
+  "title": "Bruilofts­verrassing",
   "client": {
     "project": "hochzeit-recklinghausen",
     "field": "client"
@@ -13,7 +13,7 @@
       "title": "{{project.hochzeit-recklinghausen.drones}} drones als bruiloftsverrassing",
       "description": "Een privébruiloft in Recklinghausen kreeg een eigen verrassingsshow met {{project.hochzeit-recklinghausen.drones}} drones."
     },
-    "cardTitle": "{{project.hochzeit-recklinghausen.drones}} drones als bruiloftsverrassing",
+    "cardTitle": "{{project.hochzeit-recklinghausen.drones}} drones als bruilofts­verrassing",
     "category": "Bruiloft · Recklinghausen",
     "titleLines": [
       {
@@ -149,7 +149,7 @@
           },
           {
             "_key": "k_hz_folge_04",
-            "value": "Love en oneindigheidsteken"
+            "value": "Love en oneindigheids­teken"
           },
           {
             "_key": "k_hz_folge_05",
@@ -213,12 +213,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "24acb18fa0364c5376b9d261873fa03904af73b89eeb958f5b40a3cede99ab92",
+  "translationSourceHash": "cf003b0dbe3109cb447aa8040a8236dbc1275baa49f99129d819fbb18a0a39d1",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "24acb18fa0364c5376b9d261873fa03904af73b89eeb958f5b40a3cede99ab92",
+    "sourceFingerprint": "cf003b0dbe3109cb447aa8040a8236dbc1275baa49f99129d819fbb18a0a39d1",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -238,9 +238,9 @@
       },
       {
         "address": "/showcase/cardTitle",
-        "sourceFingerprint": "9c8af684ab4478d1672f85e052db440464529858107dc08b2ed2bcf217293ad2",
-        "targetFingerprint": "a00d3064a67903625e9e05129759fcd0459bf68c589c47c4e8246c79c3e4eb10",
-        "status": "adopted-existing"
+        "sourceFingerprint": "8eef01f044fe1a2ba80eeb4766257ca243c92b552fedd754c10b89a74b0a7676",
+        "targetFingerprint": "8867191a2ec272651c4c6bd5c961dcbdb6c66340ff4e1258a8beeeae2601dac7",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/category",
@@ -383,7 +383,7 @@
       {
         "address": "/showcase/setlist/@k_a41c9e7a2a252c19f0ec/items/@k_hz_folge_04/value",
         "sourceFingerprint": "5734c9d483955c6a10c596799ee2319e694c2a9ffa25bc2af904512eb496ddaa",
-        "targetFingerprint": "127a5db5fdfddfa2a2e7679355b72de8ad2998feb8be1fc3cfc221a9ecf8f17a",
+        "targetFingerprint": "e423773484fe88efa6f0b536cbc6ae68892603d01129b8437313a2d27ef91e6c",
         "status": "reviewed"
       },
       {
@@ -550,9 +550,9 @@
       },
       {
         "address": "/title",
-        "sourceFingerprint": "2ef54c9488b03ba5c10ad8cd12ef9a7d6d4e0f6e15ec963253e56ffa5398824f",
-        "targetFingerprint": "d372e441f828a595fd86b286163c98a95ca18552a3bf360d701da0cfde6318fe",
-        "status": "adopted-existing"
+        "sourceFingerprint": "3497dc81e1821ad2df6769db862fbb23880e050f71a1e3c1618921180433246a",
+        "targetFingerprint": "ce3f985835ed2d21dc0aa0ff7daef536c2317171a2cacd51c932299228b48954",
+        "status": "reviewed"
       }
     ]
   }

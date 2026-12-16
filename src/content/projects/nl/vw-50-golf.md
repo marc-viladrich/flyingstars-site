@@ -93,7 +93,7 @@
       },
       {
         "title": "De voorbereiding",
-        "text": "Het uitzicht op de Wolfgangsee is een mooi decor voor lichtbeelden. Omdat we boven het water vlogen, was een uitgevallen drone extra lastig geweest. Een goede technische voorbereiding was dus belangrijk. Voor een vloeiend verloop stemden we ook af met de regie en de andere acts. De verlichting en beweging van onze drones volgden de muziek op de seconde. We pasten de routes en vlieghoogte aan de waterfonteinen en lasers aan. De vereiste vergunningen regelden we bij de Oostenrijkse luchtvaartautoriteit Austro Control.",
+        "text": "Het uitzicht op de Wolfgangsee is een mooi decor voor lichtbeelden. Omdat we boven het water vlogen, was een uitgevallen drone extra lastig geweest. Een goede technische voorbereiding was dus belangrijk. Voor een vloeiend verloop stemden we ook af met de regie en de andere acts. De verlichting en beweging van onze drones volgden de muziek op de seconde. We pasten de routes en vlieghoogte aan de waterfonteinen en lasers aan. De vereiste vergunningen regelden we bij de Oostenrijkse luchtvaart­autoriteit Austro Control.",
         "image": {
           "src": "/assets/3033b88843ceb4947dd11ade33fff5218c726a5af3bd8f2fac44ff5dd2915b70.webp",
           "alt": "Tekst ‘73 miljoen Golf-klanten wereldwijd’",
@@ -194,12 +194,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "c668918a72ff0d524ccca48e78b1e7d9263493fbde24f8515845948f56634dea",
+  "translationSourceHash": "334d02bb389f49cb8192a14ad99953c218c09fc46d607ecc861010651ed0c154",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "c668918a72ff0d524ccca48e78b1e7d9263493fbde24f8515845948f56634dea",
+    "sourceFingerprint": "334d02bb389f49cb8192a14ad99953c218c09fc46d607ecc861010651ed0c154",
     "fields": [
       {
         "address": "/body",
@@ -396,7 +396,7 @@
       {
         "address": "/showcase/story/@k_0791fda025008810a1bc/text",
         "sourceFingerprint": "56be276d57b8f9ef12353abb7ae22e8379bb0037e24aee19363ba0c58a1f4bab",
-        "targetFingerprint": "6a8cba66d288ba7143cbcfb5cbc4d9212d08b460ad494948812572eadc475f6c",
+        "targetFingerprint": "09b9bbea65610207a095e4875c8550608b91a1bd7b81a37bc73af1aacf53bdec",
         "status": "reviewed"
       },
       {
@@ -455,7 +455,7 @@
       },
       {
         "address": "/showcase/story/@k_581a3339511978040618/text",
-        "sourceFingerprint": "713e155f0adb0f107e0b87d429b80b01ad4030eff5d00688872c11431527c0cd",
+        "sourceFingerprint": "0de2c682677cd812a835e2b5397d6bb726dbcf353900dfaf98457901721420b7",
         "targetFingerprint": "fc98506f6df0e44306510461f7e23bc98cf4c1844aeac0612c491ba2d60ed18f",
         "status": "reviewed"
       },
@@ -509,7 +509,7 @@
       },
       {
         "address": "/showcase/story/@k_db6adecaf838bb954607/text",
-        "sourceFingerprint": "9c0fd16783017fb30a3cbc29b881abc37febb9b4892bca495ff09acd80163c33",
+        "sourceFingerprint": "d10b1c5d6cea5cf9cb0bb26a94ea87a17e6dd0775cf3aa91fa1996506fe6aaad",
         "targetFingerprint": "1424c266eba6d13956e07d4155871f2eef58c3aa9bd2ed3615f0210a95aab708",
         "status": "reviewed"
       },

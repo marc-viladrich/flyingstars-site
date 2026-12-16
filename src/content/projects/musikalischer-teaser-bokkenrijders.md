@@ -118,7 +118,7 @@
       {
         "kicker": "01 · Die Idee",
         "title": "Reiter, die durch die Luft fliegen",
-        "text": "Der Legende nach ritten die Bokkenrijders auf Ziegenböcken durch die Nacht, vom Teufel gesandt. Drinnen hätte man das mit Hologrammen erzählt. Unter freiem Himmel suchten Produzent Servé Hermans und Produktionsleiterin Roos Aerts nach etwas Größerem und kamen zu uns nach Gelsenkirchen.",
+        "text": "Der Legende nach ritten die Bokkenrijders auf Ziegenböcken durch die Nacht, vom Teufel gesandt. Drinnen hätte man das mit Hologrammen erzählt. Unter freiem Himmel suchten Produzent Servé Hermans und Produktions­leiterin Roos Aerts nach etwas Größerem und kamen zu uns nach Gelsenkirchen.",
         "image": {
           "src": "/assets/40da14830d2db3116a3726b5637c91f7a3de8cc03adcdff821c759e428d41269.webp",
           "alt": "Der Teufel",
@@ -152,7 +152,7 @@
         "scene": "b01"
       },
       {
-        "kicker": "04 · Die Herausforderung",
+        "kicker": "04 · Die Heraus­forderung",
         "title": "Flughafen, Hotel, zwei Autobahnen",
         "text": "Alles direkt nebenan, dazu kaum Erfahrungswerte für so eine Show in den Niederlanden. Geflogen wird erst bei Dunkelheit und wenn der Flughafen geschlossen ist. Wir fliegen bis Windstärke 5, bei stärkerem Wind oder Starkregen bleiben die Drohnen am Boden.",
         "image": {

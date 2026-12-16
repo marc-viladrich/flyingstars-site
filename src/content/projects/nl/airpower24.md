@@ -129,7 +129,7 @@
       },
       {
         "title": "Fliegerhorst Hinterstoisser",
-        "text": "Op de tweede avond beseften we opnieuw hoe bijzonder de twee locaties waren. Ongeveer een uur voor de show werden we begeleid naar de startbaan van vliegbasis Hinterstoisser. Onder de strengste beveiliging plaatsten we onze vloot tussen Eurofighters en hangars. Het programma van die dag lag tot in detail vast, waardoor we minder opbouwtijd dan anders hadden. Samen kregen we het voor elkaar. Onze drones vlogen boven de gevechtsvliegtuigen en verrasten de militairen en hun families.",
+        "text": "Op de tweede avond beseften we opnieuw hoe bijzonder de twee locaties waren. Ongeveer een uur voor de show werden we begeleid naar de startbaan van vliegbasis Hinterstoisser. Onder de strengste beveiliging plaatsten we onze vloot tussen Eurofighters en hangars. Het programma van die dag lag tot in detail vast, waardoor we minder opbouwtijd dan anders hadden. Samen kregen we het voor elkaar. Onze drones vlogen boven de gevechts­vliegtuigen en verrasten de militairen en hun families.",
         "image": {
           "src": "/assets/7b7e078e4a1cea45eee96fdc0d14eacc8f341b6f152df64e905747470e85753e.webp",
           "alt": "Silhouet van een helikopter",
@@ -224,12 +224,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "6bf3689778eb3788c61dc803d54fafdfbec6ae21bc44122e092593432f8dc9d0",
+  "translationSourceHash": "852c353d18440f84ff39f14ce13d64a07655c2305ac6acb62e1ddf4573f57eb5",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "6bf3689778eb3788c61dc803d54fafdfbec6ae21bc44122e092593432f8dc9d0",
+    "sourceFingerprint": "852c353d18440f84ff39f14ce13d64a07655c2305ac6acb62e1ddf4573f57eb5",
     "fields": [
       {
         "address": "/body",
@@ -444,7 +444,7 @@
       {
         "address": "/showcase/story/@k_080ff08a8aae13aa1d35/text",
         "sourceFingerprint": "37433a7f284760d30291e167e77a8501e4a4653b54472328432e78e0666e2637",
-        "targetFingerprint": "1f96c47ee620f9bdb9196c61557a34427699e4f815430c627e5c269083a499d4",
+        "targetFingerprint": "436cf14fc032ddd19cd494fa4fb7fb9dbb1a507197e39a27282ad15a49c5c924",
         "status": "reviewed"
       },
       {
@@ -527,7 +527,7 @@
       },
       {
         "address": "/showcase/story/@k_5b89c1b653850bf3f58f/text",
-        "sourceFingerprint": "50b73da3ea506ad3d7d4cd496026c88c8490d21987acee5b04273e58f0cb6380",
+        "sourceFingerprint": "ed8362e31f5c99b0b41516c58a8f352ecf22508ef6191f4e532c937d5914c3b9",
         "targetFingerprint": "a62cf1faa92ab7e1e26c26dc6fd4e8be3b2ce4d9c607f60dc808e4ff08acf644",
         "status": "reviewed"
       },

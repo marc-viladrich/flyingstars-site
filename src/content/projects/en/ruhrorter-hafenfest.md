@@ -1,28 +1,6 @@
 ---
 {
   "title": "Ruhrort Harbour Festival",
-  "date": {
-    "project": "ruhrorter-hafenfest",
-    "field": "date"
-  },
-  "location": {
-    "project": "ruhrorter-hafenfest",
-    "field": "location"
-  },
-  "occasion": "gemeinden",
-  "drones": {
-    "project": "ruhrorter-hafenfest",
-    "field": "drones"
-  },
-  "summary": "For the 30th Ruhrort Harbour Festival, 250 drones drew waves, cargo ships, the harbour mast and Schimanski above Duisburg.",
-  "featured": false,
-  "draft": false,
-  "cover": {
-    "src": "/assets/de2a9d3c36584269dfda37f6866c8410d6513e466285e52973fc88ee2ec91bed.webp",
-    "width": 1600,
-    "height": 900,
-    "alt": "Container ship"
-  },
   "showcase": {
     "route": "ruhrorter-hafenfest",
     "order": 24,
@@ -52,33 +30,33 @@
     },
     "credits": [
       {
-        "_key": "k_ruhrort_location",
         "label": "Location",
         "value": {
           "project": "ruhrorter-hafenfest",
           "field": "location"
-        }
+        },
+        "_key": "k_ruhrort_location"
       }
     ],
     "numbers": [
       {
-        "_key": "k_ruhrort_drones",
         "value": 250,
-        "label": "Drones"
+        "label": "Drones",
+        "_key": "k_ruhrort_drones"
       }
     ],
     "story": [
       {
-        "_key": "k_ruhrort_story_01",
         "title": "Ruhrort celebrates its harbour",
         "text": "The waves give way to lettering for the 30th Ruhrort Harbour Festival. Lights then trace the hull and containers of a cargo ship.",
-        "scene": "r01 r02 r03"
+        "scene": "r01 r02 r03",
+        "_key": "k_ruhrort_story_01"
       },
       {
-        "_key": "k_ruhrort_story_02",
         "title": "Landmarks in light",
         "text": "A paddle steamer, Schimanski and the harbour mast appear above Ruhrort. The excerpt ends with the city’s Duisburg ist echt lettering.",
-        "scene": "r05 r06 r07 r08"
+        "scene": "r05 r06 r07 r08",
+        "_key": "k_ruhrort_story_02"
       }
     ],
     "sequence": {
@@ -89,7 +67,6 @@
     "portrait": false,
     "setlist": [
       {
-        "_key": "k_ruhrort_setlist",
         "title": "Show sequence",
         "items": [
           {
@@ -124,7 +101,8 @@
             "_key": "k_ruhrort_r08_title",
             "value": "Duisburg ist echt"
           }
-        ]
+        ],
+        "_key": "k_ruhrort_setlist"
       }
     ],
     "press": [],
@@ -134,6 +112,28 @@
       "text": "Tell us what you are planning. We will develop the formations and sequence with you."
     }
   },
+  "date": {
+    "project": "ruhrorter-hafenfest",
+    "field": "date"
+  },
+  "location": {
+    "project": "ruhrorter-hafenfest",
+    "field": "location"
+  },
+  "occasion": "gemeinden",
+  "drones": {
+    "project": "ruhrorter-hafenfest",
+    "field": "drones"
+  },
+  "summary": "For the 30th Ruhrort Harbour Festival, 250 drones drew waves, cargo ships, the harbour mast and Schimanski above Duisburg.",
+  "cover": {
+    "src": "/assets/de2a9d3c36584269dfda37f6866c8410d6513e466285e52973fc88ee2ec91bed.webp",
+    "alt": "Container ship",
+    "width": 1600,
+    "height": 900
+  },
+  "featured": false,
+  "draft": false,
   "translationContractVersion": 2,
   "translationSourceHash": "a62cf6594104cf4cc96a902ecd2a3e1834d5af17d87d89bb912da737be8f0c98",
   "translationEvidence": {

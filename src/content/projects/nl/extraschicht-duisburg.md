@@ -124,12 +124,12 @@
       },
       {
         "title": "De voorbereiding",
-        "text": "Duisburg Kontor droeg al vroeg ongeveer dertien ideeën aan, waaronder herkenbare symbolen van de stad. We adviseerden om de selectie te beperken tot tien motieven. Zo kreeg elk beeld meer ruimte en beweging.\n\nWe stemden ook de muziek samen af. Het speciaal voor Duisburg gecomponeerde ‘Duisburg ist echt’ gaf de show haar opbouw. Naast de luchtvaartvergunning waren toestemmingen nodig van grondeigenaren, de vaarweg- en scheepvaartdienst en de beheerder van het spoorwegterrein ten noorden van de haven.",
+        "text": "Duisburg Kontor droeg al vroeg ongeveer dertien ideeën aan, waaronder herkenbare symbolen van de stad. We adviseerden om de selectie te beperken tot tien motieven. Zo kreeg elk beeld meer ruimte en beweging.\n\nWe stemden ook de muziek samen af. Het speciaal voor Duisburg gecomponeerde ‘Duisburg ist echt’ gaf de show haar opbouw. Naast de luchtvaart­vergunning waren toestemmingen nodig van grondeigenaren, de vaarweg- en scheepvaartdienst en de beheerder van het spoorwegterrein ten noorden van de haven.",
         "_key": "k_f26c5d589cb85f8d1419"
       },
       {
         "title": "De uitvoering",
-        "text": "De open binnenhaven bood veel publiek vrij zicht over het water. We richtten vlak bij de haven een start- en landingsplaats in. Samen met een beveiligingsbedrijf zetten we de afgesproken zones af.\n\nDe drones waren geprogrammeerd op de muziek en het lichtontwerp, zodat de motieven vloeiend in elkaar overgingen. De weerspiegelingen op het water versterkten de beelden.",
+        "text": "De open binnenhaven bood veel publiek vrij zicht over het water. We richtten vlak bij de haven een start- en landingsplaats in. Samen met een beveiligings­bedrijf zetten we de afgesproken zones af.\n\nDe drones waren geprogrammeerd op de muziek en het lichtontwerp, zodat de motieven vloeiend in elkaar overgingen. De weerspiegelingen op het water versterkten de beelden.",
         "image": {
           "src": "/assets/05a5e573e51a606fe419fbf8fb147c34fb0dd4dc16dc61d952d68dd001e7636d.webp",
           "alt": "Schip van drones boven de binnenhaven, met het publiek op de voorgrond",
@@ -139,7 +139,7 @@
       },
       {
         "title": "De terugblik",
-        "text": "Met industriegeschiedenis, muziek en drones lieten we Duisburg tijdens de Extraschicht van een andere kant zien. We droegen graag bij aan het festival en lieten zien hoeveel creativiteit er in de stad zit. Onze collega's van CINEQUADS filmden de show.",
+        "text": "Met industrie­geschiedenis, muziek en drones lieten we Duisburg tijdens de Extraschicht van een andere kant zien. We droegen graag bij aan het festival en lieten zien hoeveel creativiteit er in de stad zit. Onze collega's van CINEQUADS filmden de show.",
         "image": {
           "src": "/assets/50cd952cf736b318ea6895a1de0ec7b6c8cbc25fa5fd9699172a0c0b00a66d70.webp",
           "alt": "Tekst ‘Duisburg ist echt’ boven het water",
@@ -306,12 +306,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "57733eaa26cfbd8417815ccd93ef2f38809635aa378335780f8bfa7b3065bd32",
+  "translationSourceHash": "1de72e9df3ccc1b6e9a8e9ff678cc9e0e9e1b7a2a9c34919836b25e371e67e14",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "57733eaa26cfbd8417815ccd93ef2f38809635aa378335780f8bfa7b3065bd32",
+    "sourceFingerprint": "1de72e9df3ccc1b6e9a8e9ff678cc9e0e9e1b7a2a9c34919836b25e371e67e14",
     "fields": [
       {
         "address": "/body",
@@ -657,13 +657,13 @@
       },
       {
         "address": "/showcase/story/@k_24ff7cf539590406da94/text",
-        "sourceFingerprint": "3cf217893e2364bd81ba680aa43d608a37099e1f2b98e34bc9ae013438b99275",
+        "sourceFingerprint": "5cc65d03b40df10ca0a0c3044c2e107f30ec5ab0cd9632aaabce10852c85b602",
         "targetFingerprint": "7e7762d6482fcca31d1ffdda35f1c8f17dde2d7da33645018e10860d28f00630",
         "status": "reviewed"
       },
       {
         "address": "/showcase/story/@k_24ff7cf539590406da94/title",
-        "sourceFingerprint": "3812dae2ebeb3a34a745ca04dee570cff598e41a205617b1b0965e20015d16c3",
+        "sourceFingerprint": "2a552ba7a2328e7a91464606631e454feafdbe797cd6e3fc0fe686ed34951a46",
         "targetFingerprint": "fc5c6946114d212cfc166de773679654fecd3b5d857cf251e193f9f9a027d397",
         "status": "reviewed"
       },
@@ -687,8 +687,8 @@
       },
       {
         "address": "/showcase/story/@k_abe970716d8c16cd39a2/text",
-        "sourceFingerprint": "0600e4860ac5257c469cdf1e4c6719e938facec6906089bb2a8ba7078ea49725",
-        "targetFingerprint": "121a8ba28e4f55d4072ab3c8ea53f7c068452cd78109373679a39b863ef79e12",
+        "sourceFingerprint": "42d0d11b6e9ed2444fb70d9db084a8f67dd9b50bcd3372ef77b61783cff2d9ca",
+        "targetFingerprint": "cd29a6d6b3d75472093b09b61e2f092c5433983be6ad064ebe1c0c18eef45c19",
         "status": "reviewed"
       },
       {
@@ -718,7 +718,7 @@
       {
         "address": "/showcase/story/@k_b1ee26a447daaca0e8f7/text",
         "sourceFingerprint": "26ccff8b1e17246777fba9fdb9933fb4824f23ec7981a6e813acbc77c311bc26",
-        "targetFingerprint": "96a843c0fa22f114d514249c87047ff2cacf399ba0b5e87a4b5f8e052187144d",
+        "targetFingerprint": "30a574e2817fad808060dc6dec57d716065a0b3609fc20d5aa423bbddba0f124",
         "status": "reviewed"
       },
       {
@@ -741,8 +741,8 @@
       },
       {
         "address": "/showcase/story/@k_f26c5d589cb85f8d1419/text",
-        "sourceFingerprint": "9fb04536ab885c3e175a4306034ca7cfe90024b7c170c2d3ecd2b64cdfb894e0",
-        "targetFingerprint": "bf0515478be9179f444e5e6285b1dca8ed972375842e0155fdc2a59c78dd7cc0",
+        "sourceFingerprint": "8e90f07c233d98311588f1ace0b575cfd3cab9129db257273686320a3a8647a3",
+        "targetFingerprint": "f066d84ee935af70a0d75adaf5979ae680e3d5a3233ab173750a591f7dff3b2f",
         "status": "reviewed"
       },
       {

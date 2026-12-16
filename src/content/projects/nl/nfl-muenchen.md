@@ -129,7 +129,7 @@
       },
       {
         "title": "De voorbereiding",
-        "text": "De korte voorbereidingstijd bepaalde hoe we werkten. Door snel te overleggen konden onze ontwerpers direct op de wensen van de Carolina Panthers reageren. We hielden contact met het bureau en zijn opdrachtgever. Zodra ontwerpen voor motieven of animaties klaar waren, stuurden we die door voor correcties. In de beelden zien jullie hoe het logo een dronechoreografie werd.",
+        "text": "De korte voorbereidings­tijd bepaalde hoe we werkten. Door snel te overleggen konden onze ontwerpers direct op de wensen van de Carolina Panthers reageren. We hielden contact met het bureau en zijn opdrachtgever. Zodra ontwerpen voor motieven of animaties klaar waren, stuurden we die door voor correcties. In de beelden zien jullie hoe het logo een dronechoreografie werd.",
         "image": {
           "src": "/assets/f8ea4f1b634332485a31ea41df1545c05f0a4257fef0642c9ae291ad69101258.webp",
           "alt": "NFL-wapen als droneontwerp",
@@ -284,12 +284,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "74934bc3ed821a7505b2b345f3155ec6b6dfc71fe08154e94505d6b19f213384",
+  "translationSourceHash": "f20454947d9da4309945b6e949f171cecba58bd284774a545875afe58dd8c1ff",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "74934bc3ed821a7505b2b345f3155ec6b6dfc71fe08154e94505d6b19f213384",
+    "sourceFingerprint": "f20454947d9da4309945b6e949f171cecba58bd284774a545875afe58dd8c1ff",
     "fields": [
       {
         "address": "/body",
@@ -665,7 +665,7 @@
       },
       {
         "address": "/showcase/story/@k_d358ebb89ea5a88f7c96/text",
-        "sourceFingerprint": "30b0a64d75bf5257b6278339b0bec2787b301b60269f53783726e17190c2aa15",
+        "sourceFingerprint": "5827fd22d56ac8ef22b6052e279f1de14df2354bff73b807ac8c2e891e570a06",
         "targetFingerprint": "6c3167f230441d4e098c719b1ebf51c745744d57a17dbfa222f0e6413d05b06c",
         "status": "reviewed"
       },
@@ -695,8 +695,8 @@
       },
       {
         "address": "/showcase/story/@k_f4801dd127412e298bf7/text",
-        "sourceFingerprint": "d92bdecaf2b3495ce3b2ff9faf6f013c74ce34d0e760e3d01d7c25316df6f043",
-        "targetFingerprint": "7fe753b8262d37a11333a2e56a2663303b1227a7cd2fb146a9c87dc8745f8d46",
+        "sourceFingerprint": "50ca74da7425d1b960fb181abd3e984f3427c149a6b48947aff541f88bcaafa2",
+        "targetFingerprint": "cf97fa7b2c43b94bead1ee4fb11d115648d30672165f9dc1169c17d84630c77a",
         "status": "reviewed"
       },
       {
@@ -725,7 +725,7 @@
       },
       {
         "address": "/showcase/videoLink/@k_7be40fecb84ad3d48245/label",
-        "sourceFingerprint": "45494ccb7bd14cc9b8b30627cb8a57bb09f6b37b78db19c9c47590b4ff79341b",
+        "sourceFingerprint": "3f2b4c597eaa794c10ec817b3a34d07c94d574205d561d747a6626e285e97689",
         "targetFingerprint": "a03cb109a7f57e49d83ee109f8d7b1ea19c2d0a1a9a3dd7048b621967b68ee11",
         "status": "reviewed"
       },

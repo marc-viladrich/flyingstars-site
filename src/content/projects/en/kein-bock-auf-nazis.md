@@ -1,28 +1,6 @@
 ---
 {
   "title": "Kein Bock auf Nazis",
-  "date": {
-    "project": "kein-bock-auf-nazis",
-    "field": "date"
-  },
-  "location": {
-    "project": "kein-bock-auf-nazis",
-    "field": "location"
-  },
-  "occasion": "sonstiges",
-  "drones": {
-    "project": "kein-bock-auf-nazis",
-    "field": "drones"
-  },
-  "summary": "At Open Flair in Eschwege, 220 drones drew a heart and a megaphone for the Kein Bock auf Nazis campaign.",
-  "featured": false,
-  "draft": false,
-  "cover": {
-    "src": "/assets/f4a7bf863c712fe3a019f6eaf3b6a4676095c0c318af04a45dc6ce33117f30b4.webp",
-    "width": 1600,
-    "height": 900,
-    "alt": "A drone megaphone above the words “STABIL BLEIBEN”"
-  },
   "showcase": {
     "route": "kein-bock-auf-nazis",
     "order": 22,
@@ -52,33 +30,33 @@
     },
     "credits": [
       {
-        "_key": "k_kbn_location",
         "label": "Location",
         "value": {
           "project": "kein-bock-auf-nazis",
           "field": "location"
-        }
+        },
+        "_key": "k_kbn_location"
       }
     ],
     "numbers": [
       {
-        "_key": "k_kbn_drones",
         "value": 220,
-        "label": "Drones"
+        "label": "Drones",
+        "_key": "k_kbn_drones"
       }
     ],
     "story": [
       {
-        "_key": "k_kbn_story_01",
         "title": "Open Flair against Nazis",
         "text": "Open Flair and Kein Bock auf Nazis joined forces in Eschwege. The festival mark and campaign slogans formed part of the choreography.",
-        "scene": "k02"
+        "scene": "k02",
+        "_key": "k_kbn_story_01"
       },
       {
-        "_key": "k_kbn_story_02",
         "title": "No heart for Nazis",
         "text": "A red heart sits between the words. The lights then form the German words for Stand firm and a yellow megaphone.",
-        "scene": "k06"
+        "scene": "k06",
+        "_key": "k_kbn_story_02"
       }
     ],
     "sequence": {
@@ -89,7 +67,6 @@
     "portrait": false,
     "setlist": [
       {
-        "_key": "k_kbn_setlist",
         "title": "Show sequence",
         "items": [
           {
@@ -120,7 +97,8 @@
             "_key": "k_kbn_k07_title",
             "value": "Against the shift to the right"
           }
-        ]
+        ],
+        "_key": "k_kbn_setlist"
       }
     ],
     "press": [],
@@ -130,13 +108,35 @@
       "text": "Tell us what you are planning. We will develop the formations and sequence with you."
     }
   },
+  "date": {
+    "project": "kein-bock-auf-nazis",
+    "field": "date"
+  },
+  "location": {
+    "project": "kein-bock-auf-nazis",
+    "field": "location"
+  },
+  "occasion": "sonstiges",
+  "drones": {
+    "project": "kein-bock-auf-nazis",
+    "field": "drones"
+  },
+  "summary": "At Open Flair in Eschwege, 220 drones drew a heart and a megaphone for the Kein Bock auf Nazis campaign.",
+  "cover": {
+    "src": "/assets/f4a7bf863c712fe3a019f6eaf3b6a4676095c0c318af04a45dc6ce33117f30b4.webp",
+    "alt": "A drone megaphone above the words “STABIL BLEIBEN”",
+    "width": 1600,
+    "height": 900
+  },
+  "featured": false,
+  "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "fe665338cfba63b34ca3db8d2d62b1b3d188791dc88f9ffc2577089da4683fc0",
+  "translationSourceHash": "c89a61663fb39561a85d59b3f434b121524e9ff5f65824f69040577cfbc934d3",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "fe665338cfba63b34ca3db8d2d62b1b3d188791dc88f9ffc2577089da4683fc0",
+    "sourceFingerprint": "c89a61663fb39561a85d59b3f434b121524e9ff5f65824f69040577cfbc934d3",
     "fields": [
       {
         "address": "/body",
@@ -290,7 +290,7 @@
       },
       {
         "address": "/showcase/story/@k_kbn_story_01/text",
-        "sourceFingerprint": "5a468dd7c6b54a88dd87e4dee13fa9da98ff581552a2de5dd307b309d66b54e5",
+        "sourceFingerprint": "fd95ca3ae4bd25056a9752589bafc5f21ddd3ba87b86eff613fd9c053fd31389",
         "targetFingerprint": "a8671a84b1f299dd7e2556876c751176f827ade64e2d17ae49f21431ced788a2",
         "status": "reviewed"
       },

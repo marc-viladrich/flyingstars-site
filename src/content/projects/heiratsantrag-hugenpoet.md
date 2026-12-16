@@ -110,7 +110,7 @@
       },
       {
         "title": "Die Frage steht am Himmel.",
-        "text": "Danach formten die Drohnen die Frage „Do you want to be my Forever?“. Sie sagte Ja. Freund:innen und Familie waren als Überraschungsgäste dabei und sahen anschließend weitere Showmotive.",
+        "text": "Danach formten die Drohnen die Frage „Do you want to be my Forever?“. Sie sagte Ja. Freund:innen und Familie waren als Überraschungs­gäste dabei und sahen anschließend weitere Showmotive.",
         "_key": "k_2a2e2c7ea4c5a4f7a68b",
         "scene": "a05"
       }

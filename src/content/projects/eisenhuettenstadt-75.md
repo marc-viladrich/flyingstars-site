@@ -120,7 +120,7 @@
     "story": [
       {
         "title": "Die Stadt erzählt ihre Geschichte",
-        "text": "Zum 75. Stadtjubiläum von Eisenhüttenstadt, Deutschlands jüngster Stadt, durften wir von FlyingStars den Himmel über der Stadt an zwei Abenden in eine leuchtende Bühne verwandeln.\n\nMit {{project.eisenhuettenstadt-75.drones}} Drohnen erzählten wir eine visuelle Geschichte über die Entstehung, die Industrie, den Sport und das Gemeinschaftsgefühl Eisenhüttenstadts – eine Hommage an die Menschen und ihre Stadt, die an beiden Abenden tausende Besucherinnen und Besucher begeisterte. Begleitet wurde die Show von Musik und einer Sprecherstimme, die auf spannende Weise durch die einzelnen Kapitel der Geschichte Eisenhüttenstadts und die jeweiligen Motive führte.",
+        "text": "Zum 75. Stadtjubiläum von Eisenhüttenstadt, Deutschlands jüngster Stadt, durften wir von FlyingStars den Himmel über der Stadt an zwei Abenden in eine leuchtende Bühne verwandeln.\n\nMit {{project.eisenhuettenstadt-75.drones}} Drohnen erzählten wir eine visuelle Geschichte über die Entstehung, die Industrie, den Sport und das Gemeinschafts­gefühl Eisenhüttenstadts – eine Hommage an die Menschen und ihre Stadt, die an beiden Abenden tausende Besucherinnen und Besucher begeisterte. Begleitet wurde die Show von Musik und einer Sprecherstimme, die auf spannende Weise durch die einzelnen Kapitel der Geschichte Eisenhüttenstadts und die jeweiligen Motive führte.",
         "image": {
           "src": "/assets/812e4b5652bd8ff8ab13bee310b0d5bdd14601133dfdd7b9042bba346c61dd5c.webp",
           "alt": "Lichtformation über dem beleuchteten Stadtfest",
