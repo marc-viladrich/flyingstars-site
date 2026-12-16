@@ -1,0 +1,12 @@
+# Weiße Flächen beim schnellen Seitenwechsel
+
+Chrome Dev 161.0.8212.0 auf macOS 15.7.4 zeigte bei raschen Dokumentwechseln Teile der alten Seite auf weißen Flächen. Das passierte im Stand d1ed3c51 auch ohne Seitenanimation. Bei „Über uns“ genügte es im Versuch, am Videoknopf den Hintergrundfilter zu entfernen. Das Video spielte weiter. Auf der Strecke FAQ ↔ Blog ließ sich das Problem mit einer zusätzlichen weichgezeichneten Fläche auslösen. Dieselbe Fläche ohne Filter blieb unauffällig. Die Ursache innerhalb von Chrome ist offen.
+
+Die Bedienelemente, Zähler und Beschriftungen über Bildern und Videos nutzen die vorhandenen getönten Flächen ohne backdrop-filter. Die Tönung der Videoknöpfe und Sliderpfeile ist etwas stärker. Andere Verwendungen wie die gescrollte Kopfzeile bleiben unverändert. Der Fix enthält keine Laufzeitlogik und ändert weder Auslieferung noch Cache-Regeln. Die frühere Variante mit unload ist ein unabhängiger Versuch.
+
+## Überprüfung
+
+- Der Test in src/scripts/media-overlay.test.mjs prüft sieben CSS-Selektoren auf die getönte Fläche und beide Schreibweisen von backdrop-filter. Er kann keinen Fehler im Grafiksystem erkennen.
+- Für die Pixelmessung liegen im lokalen FlyingStars-Kundenordner unter 47-seitenwechsel-2026-12-16/retina der Fenster-Test und die Messreihen. Auf dem eingebauten Display im selben Chrome-Prozess beide Builds abwechselnd prüfen. Beginnen bei Referenzen, dann mehrfach Über uns und FAQ, danach die gemischte Folge einschließlich Startseite. Erst die Kontrolle im jeweiligen Browser reproduzieren. Die Klicks erfolgen programmatisch auf interne Links. Die Messung zählt Wechsel mit mehr als fünf Prozent hellen Bildpunkten in mindestens einem erfassten Frame.
+- In drei vergleichbaren Reihen von je 28 Wechseln mit 80 ms zusätzlicher Antwortzeit gab es 22 Treffer beim Ausgangsstand und null beim CSS-Build. Bei verkürzten Abständen bis 150 ms auf der gemischten Strecke ergaben sich zwei gegenüber null Treffern. Beide Builds erreichten beim separaten Verlaufstest alle sechs Ziele. In beiden meldete Chrome beim Zurück- und Vorwärtsgehen keine Wiederherstellung aus dem Back/Forward Cache.
+- Die Messung deckt einen Desktop-Browser ab. Beim Wiedereinführen von Bewegung separat prüfen. Mit nativen dokumentübergreifenden View Transitions blitzte es in beiden Builds bei 17 von 28 Wechseln. Auch der Fade zeigte noch Treffer. Beide Varianten bleiben aus.

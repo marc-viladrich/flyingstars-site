@@ -76,7 +76,7 @@ const f = layout.field;
 
   /* Zeile Kunde · Ort · Drohnen, wie die Zähler auf den Referenzkarten; nur beim Zeigen, immer nur an einem Bild */
   .gal :global(.g-cap) { position: absolute; z-index: 2; left: 0.5rem; bottom: 0.5rem; max-width: calc(100% - 1rem); padding: var(--space-1-5) var(--space-2-25);
-    border-radius: var(--radius-4); background: var(--overlay-media); -webkit-backdrop-filter: blur(0.5rem); backdrop-filter: blur(0.5rem);
+    border-radius: var(--radius-4); background: var(--overlay-media);
     line-height: 1.35; opacity: 0; transform: translateY(0.375rem); pointer-events: none;
     transition: opacity var(--g-dur) var(--g-ease), transform var(--g-dur) var(--g-ease); }
   @media (hover: hover) and (pointer: fine) {
