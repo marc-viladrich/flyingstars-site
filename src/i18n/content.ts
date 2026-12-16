@@ -13,9 +13,9 @@ export async function localizedCollection<C extends CollectionKey>(collection: C
 export const checkContentCoverage = oncePerSnapshot(validateContent, () => contentFingerprint(process.cwd()));
 
 async function validateContent() {
-  const {createFlyingStarsAdapter}=await import('../../editor/flyingstars-adapter.mjs');
+  const {createContentSources}=await import('./content-sources.mjs');
   const {readContractRecords,auditContracts}=await import('./read-contracts.mjs');
-  const root=process.cwd(),site=await createFlyingStarsAdapter(root),records=readContractRecords(root,site);
+  const root=process.cwd(),site=await createContentSources(root),records=readContractRecords(root,site);
   auditContracts(site,records,{allowUnreviewed:process.env.AFE_MODE==='editor'});
   for(const record of records)factText(JSON.stringify(record.data),localeOfId(record.id.slice(record.id.indexOf('/')+1)));
 }
