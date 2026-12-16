@@ -64,8 +64,10 @@ test('all frame lifecycles snapshot/restore their own state in deterministic ord
 });
 
 test('generic browser modules contain no pilot identities, record IDs, selectors or content-field semantics',async()=>{
+ // "tone" ist seit AFE 0.6.0 ein generisches Feld jeder Auswahl-Option (x-afe.choices: label, tone, preview, group,
+ // badge, meta; web/grouped-select.mjs); verboten bleibt die Pilot-Form data-tone.
  const files=(await readdir(new URL('./web/',import.meta.resolve('astro-frontend-editor/package.json')))).filter(file=>/\.(?:mjs|js)$/.test(file));
- const forbidden=[/flyingstars/i,/\b(?:SPARK|HORIZON|ODYSSEY)\b/,/\b(?:packageId|featureIds|memberIds|clientIds|featureGroups|assetId|defaultAlt|altOverride|showOrb|sourceId|sourceHash)\b/,/["'](?:page|package|extra|screen|post|project|faq|client|team|media|site|translation)\//,/\^\((?:page|package|screen|post|project|faq|client|team)\|/,/["']tone["']|data-tone|t-outline|t-caps|\.packs|\.crew|\.portrait|\.member\b|#cfg|data-card|cfg-field/,/["'](?:pricing|logoBar|projectGrid|postList|showreelHero|sustainability|contactForm|testimonials)["']/];
+ const forbidden=[/flyingstars/i,/\b(?:SPARK|HORIZON|ODYSSEY)\b/,/\b(?:packageId|featureIds|memberIds|clientIds|featureGroups|assetId|defaultAlt|altOverride|showOrb|sourceId|sourceHash)\b/,/["'](?:page|package|extra|screen|post|project|faq|client|team|media|site|translation)\//,/\^\((?:page|package|screen|post|project|faq|client|team)\|/,/data-tone|t-outline|t-caps|\.packs|\.crew|\.portrait|\.member\b|#cfg|data-card|cfg-field/,/["'](?:pricing|logoBar|projectGrid|postList|showreelHero|sustainability|contactForm|testimonials)["']/];
  for(const file of files){const source=await readFile(new URL('./web/'+file,import.meta.resolve('astro-frontend-editor/package.json')),'utf8');for(const pattern of forbidden)assert.doesNotMatch(source,pattern,file);}
 });
 
