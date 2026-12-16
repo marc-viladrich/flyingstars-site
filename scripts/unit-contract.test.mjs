@@ -14,7 +14,7 @@ test('Jeder Test unter editor, scripts und src/scripts gehört zu genau einer Su
 });
 test('Die schnelle Unit-Suite startet keinen Astro-Build und keinen Editor-Server',()=>{
  // Ein neuer Record-Proof gehört in EDITOR_INTEGRATION (npm run test:editor), sonst wird test:unit wieder langsam.
- const builds=UNIT_FILES.filter(file=>/\bNativeBuilder\b|\bproof\.build\(|\brunEditor\(|\.build\(state\.head/.test(readFileSync(file,'utf8')));
+ const builds=UNIT_FILES.filter(file=>/\bNativeBuilder\b|\bproof\.build\(|\brunEditor\(|\.build\(state\.head|\bstartNativeServers\(/.test(readFileSync(file,'utf8')));
  assert.deepEqual(builds,[]);
 });
 test('Node- und Paketvertrag',()=>{

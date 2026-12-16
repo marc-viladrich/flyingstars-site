@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const UNIT_ROOTS = ['editor', 'scripts', 'src/scripts'];
-/** Volle Astro-Builds einer Site-Kopie (NativeBuilder, proof.build, runEditor). */
+/** Volle Astro-Builds einer Site-Kopie (NativeBuilder, proof.build, runEditor, startNativeServers mit Erstaufbau). */
 export const EDITOR_INTEGRATION = Object.freeze([
   'editor/contact-record.test.mjs',
   'editor/design-schema.test.mjs',
@@ -21,6 +21,7 @@ export const EDITOR_INTEGRATION = Object.freeze([
   'editor/media-pipeline.test.mjs',
   'editor/native-builder.test.mjs',
   'editor/package-policy-record.test.mjs',
+  'editor/runtime-options.test.mjs', // startet den echten Editor-Server samt Erstaufbau (~1–4 min)
   'editor/shared-blocks-record.test.mjs',
 ]);
 export const PIPELINE = Object.freeze(['editor/test/pipeline-e2e.test.mjs']);

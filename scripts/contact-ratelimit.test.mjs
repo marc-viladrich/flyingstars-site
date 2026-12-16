@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Rate-Limit des PHP-Kontaktformulars (public/api/_lib/ratelimit.php): Fenster 5/10 min und 20/Tag, Besucher-IP nur
 // über vertrauenswürdige Proxys, IPv6 je /64, Ablage ohne Klartext-IP, und die 429-Antwort im bestehenden
 // Fehlerformat (JSON und HTML) für Anfragen und Herkunftsantworten. Braucht PHP ≥ 8.4 (PHP_BIN), sonst übersprungen.
@@ -11,7 +12,7 @@ import { join } from 'node:path';
 const PHP = process.env.PHP_BIN || 'php';
 const php = spawnSync(PHP, ['-r', 'echo PHP_VERSION;'], { encoding: 'utf8' });
 const skip = php.status !== 0 || !/^8\.(?:[4-9]|\d\d)/.test(php.stdout) ? `PHP ≥ 8.4 fehlt (${PHP})` : false;
-const harness = new URL('./contact-php/harness.php', import.meta.url).pathname;
+const harness = fileURLToPath(new URL('./contact-php/harness.php', import.meta.url));
 const run = (job) => {
   const result = spawnSync(PHP, ['-d', 'display_errors=stderr', harness], { input: JSON.stringify(job), encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   if (result.status !== 0) throw Error(`PHP: ${result.stderr}${result.stdout.slice(0, 2000)}`);

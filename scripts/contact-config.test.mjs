@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Konfiguration des PHP-Kontaktformulars je Umgebung (public/api/_lib/endpoint.php, docs/hetzner-kontaktformular.md):
 // Previews (preview.flyingstars.art oder ein Release unter _previews/) lesen contact.preview.php statt contact.php und
 // laufen immer im Testmodus; ohne eigene Datei bleiben sie unkonfiguriert und lesen nie die Produktionswerte.
@@ -12,7 +13,7 @@ import { join } from 'node:path';
 const PHP = process.env.PHP_BIN || 'php';
 const php = spawnSync(PHP, ['-r', 'echo PHP_VERSION;'], { encoding: 'utf8' });
 const skip = php.status !== 0 || !/^8\.(?:[4-9]|\d\d)/.test(php.stdout) ? `PHP ≥ 8.4 fehlt (${PHP})` : false;
-const harness = new URL('./contact-php/harness.php', import.meta.url).pathname;
+const harness = fileURLToPath(new URL('./contact-php/harness.php', import.meta.url));
 const call = (configFile, fn, ...args) => {
   const result = spawnSync(PHP, ['-d', 'display_errors=stderr', harness], { input: JSON.stringify({ op: 'eval', fn, args }), encoding: 'utf8', env: { ...process.env, FS_CONTACT_CONFIG: configFile } });
   if (result.status !== 0) throw Error(`PHP: ${result.stderr}${result.stdout.slice(0, 2000)}`);

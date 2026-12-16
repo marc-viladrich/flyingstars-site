@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Runde 9 (Marc 20.11.2026: „Bitte einheitlich 3D+ immer“): keine andere Schreibweise als „3D+“ in sichtbaren Texten
 // (UI-Wörterbuch, Inhalte, Formular-Function). Zitate in docs/ und Code-Kommentare zählen nicht.
 // Aufruf: node --test src/scripts/spelling-3d-plus.test.mjs
@@ -6,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const WRONG = /3\s*-?\s*D[\s-]*plus\b|3D\+\s*plus/i;
 const files = (dir, ext) => fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map((f) => path.join(dir, f)).filter((f) => ext.test(f) && fs.statSync(f).isFile()) : [];
 
