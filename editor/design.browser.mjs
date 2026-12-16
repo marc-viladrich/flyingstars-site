@@ -24,7 +24,7 @@ try{for(const [engine,type]of engines){
   const cookies=(await context.cookies()).filter(c=>c.name==='fs_editor').map(({name,httpOnly,sameSite,secure})=>({name,httpOnly,sameSite,secure}));expect(cookies).toHaveLength(1);expect(cookies[0].httpOnly).toBe(true);
   const frame=page.frameLocator('iframe');const heading=frame.getByRole('textbox',{name:/^headline ·/i}).first();await expect(heading).toBeVisible({timeout:90000});
   phase='text-edit';const value='Browser '+engine+' Nachweis';await heading.click();await heading.press('ControlOrMeta+A');await heading.pressSequentially(value);await heading.press('Tab');
-  await page.getByRole('button',{name:/Änderung speichern/}).click();const dialog=page.getByRole('dialog');await expect(dialog.getByRole('heading',{name:'EN und NL gemeinsam prüfen'})).toBeVisible();const fields=dialog.getByRole('textbox');await expect(fields).toHaveCount(2);
+  await page.getByRole('button',{name:/Änderung speichern/}).click();const dialog=page.getByRole('dialog');await expect(dialog.getByRole('heading',{name:'Englisch und Niederländisch prüfen'})).toBeVisible();const fields=dialog.getByRole('textbox');await expect(fields).toHaveCount(2);
   for(const [index,locale]of ['en','nl'].entries()){
    const previous=await fields.nth(index).inputValue();await dialog.getByRole('button',{name:'Übersetzung vorschlagen',exact:true}).nth(index).click();
    const adopt=dialog.getByRole('button',{name:'Vorschlag übernehmen',exact:true});await expect(adopt).toHaveCount(1);await expect(fields.nth(index)).toHaveValue(previous);
