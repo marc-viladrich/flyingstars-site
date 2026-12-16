@@ -94,9 +94,9 @@
         "title": "Het merk stemt de details af.",
         "text": "Het ontwerp ontstond in overleg met L’Oréal Deutschland en het team in Parijs. De show combineerde een driedimensionale flacon met een mobile van flacons en de woorden PARADOXE en PRADA.",
         "image": {
-          "src": "/media/wordpress/07a3e4154a17009cad8fc4cc590253f564a2b0bd392858075951caa13cd1d253.png",
-          "alt": "Driedimensionale flacon van drones aan de nachthemel",
-          "caption": "Driedimensionale flacon van drones aan de nachthemel"
+          "src": "/assets/f6aa40a9f5342cf4f31c0370f66db08097d6334d0461ae86d75036d33a6ef604.webp",
+          "alt": "Het woord PARADOXE van drones boven Düsseldorf",
+          "caption": "Het woord PARADOXE van drones boven Düsseldorf"
         },
         "_key": "k_f3414cf56287d31f1e42"
       },
@@ -119,9 +119,15 @@
         "_key": "k_308c5d9a42d339fa17a8"
       },
       {
-        "src": "/media/wordpress/07a3e4154a17009cad8fc4cc590253f564a2b0bd392858075951caa13cd1d253.png",
-        "alt": "Driedimensionale flacon van drones aan de nachthemel",
-        "caption": "Driedimensionale flacon van drones aan de nachthemel",
+        "src": "/assets/423e97b8abb47500b3cc494a7f8417323546dc062aabeafa30d932ade8984fe2.webp",
+        "alt": "Het woord PRADA van drones boven de skyline van Düsseldorf met de Rheinturm",
+        "caption": "Het woord PRADA van drones boven de skyline van Düsseldorf met de Rheinturm",
+        "_key": "k_6a06dada4a1b2c3d4e5f"
+      },
+      {
+        "src": "/assets/f6aa40a9f5342cf4f31c0370f66db08097d6334d0461ae86d75036d33a6ef604.webp",
+        "alt": "Het woord PARADOXE van drones boven Düsseldorf",
+        "caption": "Het woord PARADOXE van drones boven Düsseldorf",
         "_key": "k_9fa07299e96a514d8795"
       },
       {
