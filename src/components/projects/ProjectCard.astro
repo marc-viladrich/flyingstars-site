@@ -9,7 +9,7 @@ const { t, localHref } = forPath(Astro.url.pathname);
 import type { CollectionEntry } from 'astro:content';
 import { optimizedResponsiveImage } from '../../lib/media';
 import { hrefOf, dronesOf, yearOf, kickOf, cardTeaser, hasVideo, cardStill, autoplaysOnReferences } from './refs';
-import { videoPath } from '../../lib/videos';
+import { av1Attr, videoPath } from '../../lib/videos';
 interface Props { project: CollectionEntry<'projects'>; i?: number; level?: 'h2' | 'h3' | 'h4'; year?: boolean; autoplay?: boolean; priority?: boolean; sizes?: string; title?: string; kicker?: string; summary?: string; reelTeaser?: boolean; homeStill?: boolean }
 const { i = 0, level = 'h3', year = false, autoplay = false, priority = false, sizes = '(max-width: 45em) 92vw, (max-width: 68.75em) 46vw, 31vw', title: ownTitle, kicker: ownKicker, summary: ownSummary, reelTeaser = false, homeStill = false } = Astro.props;
 const project=projectView(Astro.props.project);
@@ -31,7 +31,7 @@ const badge = [year && yearOf(project), drones && t('projectcard.valueDrones', {
 <MediaCard variant="reference" class={`${!href ? 'static' : ''} ${loop ? 'has-loop' : ''} ${teaser ? 'has-teaser' : ''}`.trim()}  href={localHref(href)} title={ownTitle ?? project.data.showcase?.cardTitle ?? project.data.title} level={T} summary={ownSummary ?? (!project.data.showcase && !ownTitle ? project.data.summary : undefined)} kicker={ownKicker ?? kickOf(project)} badge={badge || undefined} badgeAttributes={drones?field({collection:"projectFacts",id:"configuration"},[project.id.replace(/^(en|nl)\//,''),"drones"],{mode:"panel"}):{}} i={i % 2} hasMedia dot={Boolean(image) && !loop && !teaser} curtain={!priority} loop={loop ? (autoplay ? 'auto' : 'hover') : undefined} data-loop-manual={reelTeaser && loop ? '' : undefined} data-reel-teaser={teaser?.src} data-ref-autoplay={reelTeaser && autoplaysOnReferences(project) ? '' : undefined} data-ref-photo={reelTeaser && image ? project.id.replace(/^(en|nl)\//,'') : undefined} data-home-still={reelTeaser && homeStill ? '' : undefined}>
   <Fragment slot="media">
     {poster && <img class="rf-poster" src={poster} alt="" width="800" height="450" loading="lazy" decoding="async" />}
-    {!image && !poster && <span class="ref-ph" aria-hidden="true">{project.data.client}</span>}{image && <img src={image.src} srcset={image.srcset} sizes={image.srcset ? sizes : undefined} width={image.width} height={image.height} alt={cover!.alt} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />}{teaser && <span class="rf-teaser-stage" aria-hidden="true"><canvas class="rf-teaser-cv" data-teaser-canvas></canvas></span>}{loop && <video class="loop" data-src={loop} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</Fragment>
+    {!image && !poster && <span class="ref-ph" aria-hidden="true">{project.data.client}</span>}{image && <img src={image.src} srcset={image.srcset} sizes={image.srcset ? sizes : undefined} width={image.width} height={image.height} alt={cover!.alt} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />}{teaser && <span class="rf-teaser-stage" aria-hidden="true"><canvas class="rf-teaser-cv" data-teaser-canvas></canvas></span>}{loop && <video class="loop" data-src={loop} data-av1={av1Attr(loop)} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</Fragment>
 </MediaCard>
 
 <script>

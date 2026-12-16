@@ -15,7 +15,8 @@
 //   mehrere Sections hinweg).
 // - Hover (mit kurzer Absichtsverzögerung), Tastaturfokus (:focus-visible + Escape) und Touch-/Klick-Knopf.
 // - Respektiert prefers-reduced-motion, html.motion-paused, Save-Data, Tab-Sichtbarkeit und Filter.
-import { createPlayback } from './video-controller.ts';
+import { createPlayback, parseAv1Attr, resolveVideoSource } from './video-controller.ts';
+import type { PreferredRendition } from './hero-video-sizing.ts';
 import { getMotionPolicy, subscribeMotionPolicy, type MotionPolicy } from './motion-policy.ts';
 
 export const HOVER_INTENT_MS = 90;
@@ -200,6 +201,7 @@ interface CardEntry {
   button: HTMLButtonElement | null;
   ambient: boolean;
   src: string;
+  av1?: PreferredRendition;
   hovered: boolean;
   suppressedWhileHovered: boolean;
   hoverTimer: ReturnType<typeof setTimeout> | null;
@@ -232,6 +234,7 @@ export function initReferenceTeasers(
       button,
       ambient: card.dataset.refAutoplay !== undefined,
       src,
+      av1: parseAv1Attr(video?.dataset.av1),
       hovered: false,
       suppressedWhileHovered: false,
       hoverTimer: null,
@@ -314,7 +317,7 @@ export function initReferenceTeasers(
       let film = films.get(entry);
       if (!film) {
         film = createPlayback(entry.video, {
-          source: () => entry.src,
+          source: () => (entry.av1 ? resolveVideoSource(entry.src, entry.av1) : entry.src),
           onError: () => {
             films.get(entry)?.dispose();
             films.delete(entry);

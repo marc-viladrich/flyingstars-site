@@ -2,24 +2,24 @@
 // Startseiten-Hero am Handy (Marc, 21.11.2026): runder Play/Pause-Knopf ohne Beschriftung wie im Anlass-Seitenkopf, damit
 // alle Videos am Handy gleich bedienbar sind. Mit Knopf läuft der Controller als 'manual': ohne Wahl verhält er sich wie
 // 'ambient' (videoWanted), die Wahl des Knopfes hat Vorrang; die globale Pause bleibt verbindlich.
-import { createVideoController } from './video-controller';
+import { createVideoController, resolveVideoSource } from './video-controller';
 import { mountResponsiveHero } from './responsive-hero';
-import { selectCaseHeroSource, type CaseHeroSource } from './hero-video-sizing';
+import { selectCaseHeroEntry, type CaseHeroSource } from './hero-video-sizing';
 
 function mountCaseHero(reel: HTMLVideoElement, host: HTMLElement, sources: CaseHeroSource[]) {
   const select = () => {
     const { width, height } = reel.getBoundingClientRect();
-    return selectCaseHeroSource(sources, width, height, getComputedStyle(reel).objectFit, devicePixelRatio);
+    return selectCaseHeroEntry(sources, width, height, getComputedStyle(reel).objectFit, devicePixelRatio);
   };
   let selected = select();
   const controller = createVideoController(reel, {
-    host, trigger: 'ambient', source: () => selected,
+    host, trigger: 'ambient', source: () => (selected ? resolveVideoSource(selected.src, selected.preferred) : ''),
     onState: on => { if (on) host.classList.add('reel-on'); },
     onError: () => host.classList.remove('reel-on'),
   });
   const resize = () => {
     const next = select();
-    if (next === selected) return;
+    if (next?.src === selected?.src) return;
     selected = next;
     host.classList.remove('reel-on');
     controller.refreshSource();
