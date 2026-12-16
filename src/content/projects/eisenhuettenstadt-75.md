@@ -22,9 +22,9 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
-    "width": 1440,
-    "height": 810,
+    "src": "/assets/16e1a87030ec02dad9852400aa824f58988e808c9e8c63309f93cb62593f61dd.webp",
+    "width": 2400,
+    "height": 1402,
     "alt": "Lichtformation über dem beleuchteten Stadtfest"
   },
   "showcase": {
@@ -122,7 +122,7 @@
         "title": "Die Stadt erzählt ihre Geschichte",
         "text": "Zum 75. Stadtjubiläum von Eisenhüttenstadt, Deutschlands jüngster Stadt, durften wir von FlyingStars den Himmel über der Stadt an zwei Abenden in eine leuchtende Bühne verwandeln.\n\nMit {{project.eisenhuettenstadt-75.drones}} Drohnen erzählten wir eine visuelle Geschichte über die Entstehung, die Industrie, den Sport und das Gemeinschaftsgefühl Eisenhüttenstadts – eine Hommage an die Menschen und ihre Stadt, die an beiden Abenden tausende Besucherinnen und Besucher begeisterte. Begleitet wurde die Show von Musik und einer Sprecherstimme, die auf spannende Weise durch die einzelnen Kapitel der Geschichte Eisenhüttenstadts und die jeweiligen Motive führte.",
         "image": {
-          "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
+          "src": "/assets/812e4b5652bd8ff8ab13bee310b0d5bdd14601133dfdd7b9042bba346c61dd5c.webp",
           "alt": "Lichtformation über dem beleuchteten Stadtfest",
           "caption": "Lichtformation über dem beleuchteten Stadtfest"
         },
@@ -132,7 +132,7 @@
         "title": "Die Anfrage",
         "text": "Für das 75. Jubiläum beauftragte uns die Stadt Eisenhüttenstadt, eine Drohnenshow zu gestalten, die die Geschichte und den Charakter der Stadt in den Himmel visualisiert und als stimmungsvoller Abschluss an zwei Festabenden dienen sollte. Das Ziel war es, die Identität Eisenhüttenstadts – von ihrer Gründung über die industrielle Entwicklung bis zur lebendigen Gegenwart – in eindrucksvollen Lichtbildern zu erzählen.",
         "image": {
-          "src": "/assets/c39ccef2ef8472ea0cd432911ccecc6120f15994521161705c3fa97fb7c6d843.webp",
+          "src": "/assets/879c5af4c5ba81f599604183df99cfd62dfb4bc9cbc57c50cf4221d83347d4c9.webp",
           "alt": "Gäste filmen ein rundes Lichtmotiv",
           "caption": "Gäste filmen ein rundes Lichtmotiv"
         },
@@ -142,7 +142,7 @@
         "title": "Die Vorbereitung",
         "text": "Gemeinsam mit der Stadt entwickelten wir ein Showkonzept. Bei der Auswahl der Motive war uns wichtig, die Vielschichtigkeit der Stadt zu zeigen: ihre industrielle Wurzel (Axt, Coil, EKO-Logo), ihre kulturellen und sportlichen Facetten (Tanzwochen, Sportmotive, Bramme) sowie die Gemeinschaft, die Eisenhüttenstadt ausmacht (Feuerwehr, Snowy, Stadtwappen).\n\nIn toller und konstruktiver Abstimmung mit unserer Ansprechpartnerin bei der Stadt koordinierten wir Flugplanung, Sicherheitszonen und Genehmigungen – eine sorgfältige Vorbereitung, die den reibungslosen Ablauf an beiden Abenden gewährleistete.",
         "image": {
-          "src": "/assets/245e76858c4bbb69a37a6e9064897a5f241baa8e7fd250972f3a9afc5bf2ba8c.webp",
+          "src": "/assets/b04c49d0a05e70f4ba275cede83a093c009c702786e2389e527b451f0933ec76.webp",
           "alt": "Eine Sportfigur über der Stadt",
           "caption": "Eine Sportfigur über der Stadt"
         },
@@ -152,7 +152,7 @@
         "title": "Die Durchführung",
         "text": "An den Abenden des {{project.eisenhuettenstadt-75.date.long}} und des {{project.eisenhuettenstadt-75.endDate.long}} erlebten wir gemeinsam mit tausenden Besucherinnen und Besuchern, wie sich der Nachthimmel über Eisenhüttenstadt in ein lebendiges Bilderbuch verwandelte.\n\nDie Show führte durch die Geschichte der Stadt – von ihrer symbolischen Entstehung über den industriellen Aufstieg bis zu Kunst, Sport und Kultur.\n\nDie Reaktionen des Publikums waren überwältigend: Applaus, Staunen und viele emotionale Momente, bis sich die finale Botschaft über den Himmel spannte – am ersten Abend: „Bis Morgen“ und am zweiten Abend mit: „Tschüss! :)“.",
         "image": {
-          "src": "/assets/47f9511c34b11702f2c174dc79b2692af4b1ffe71f66c7339358b98434df78b7.webp",
+          "src": "/assets/835099006a38c68f678716c7194eaeb0777402c32e5ad9b304bea3266f5aa4c7.webp",
           "alt": "Gäste filmen das Feuerwehrauto aus Drohnen",
           "caption": "Gäste filmen das Feuerwehrauto aus Drohnen"
         },
@@ -166,25 +166,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
+        "src": "/assets/812e4b5652bd8ff8ab13bee310b0d5bdd14601133dfdd7b9042bba346c61dd5c.webp",
         "alt": "Lichtformation über dem beleuchteten Stadtfest",
         "caption": "Lichtformation über dem beleuchteten Stadtfest",
         "_key": "k_e5f3a32c1bc1a553703b"
       },
       {
-        "src": "/assets/245e76858c4bbb69a37a6e9064897a5f241baa8e7fd250972f3a9afc5bf2ba8c.webp",
+        "src": "/assets/b04c49d0a05e70f4ba275cede83a093c009c702786e2389e527b451f0933ec76.webp",
         "alt": "Eine Sportfigur über der Stadt",
         "caption": "Eine Sportfigur über der Stadt",
         "_key": "k_8776431ffb4db0300ab7"
       },
       {
-        "src": "/assets/c39ccef2ef8472ea0cd432911ccecc6120f15994521161705c3fa97fb7c6d843.webp",
+        "src": "/assets/879c5af4c5ba81f599604183df99cfd62dfb4bc9cbc57c50cf4221d83347d4c9.webp",
         "alt": "Gäste filmen ein rundes Lichtmotiv",
         "caption": "Gäste filmen ein rundes Lichtmotiv",
         "_key": "k_ef7e4986ec9c4b6e2508"
       },
       {
-        "src": "/assets/47f9511c34b11702f2c174dc79b2692af4b1ffe71f66c7339358b98434df78b7.webp",
+        "src": "/assets/835099006a38c68f678716c7194eaeb0777402c32e5ad9b304bea3266f5aa4c7.webp",
         "alt": "Gäste filmen das Feuerwehrauto aus Drohnen",
         "caption": "Gäste filmen das Feuerwehrauto aus Drohnen",
         "_key": "k_f1995173a6686ba64ae1"

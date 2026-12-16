@@ -100,7 +100,7 @@
         "title": "De stad vertelt haar verhaal",
         "text": "Voor het 75-jarig bestaan van Eisenhüttenstadt, de jongste stad van Duitsland, maakten we op twee avonden van de hemel een podium. Met {{project.eisenhuettenstadt-75.drones}} drones vertelden we over het ontstaan, de industrie, sport en het gemeenschapsgevoel van de stad. Duizenden mensen kwamen op beide avonden kijken. Bij de muziek leidde een vertelstem het publiek door de hoofdstukken en motieven.",
         "image": {
-          "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
+          "src": "/assets/812e4b5652bd8ff8ab13bee310b0d5bdd14601133dfdd7b9042bba346c61dd5c.webp",
           "alt": "Lichtformatie boven het verlichte stadsfeest",
           "caption": "Lichtformatie boven het verlichte stadsfeest"
         },
@@ -110,7 +110,7 @@
         "title": "De aanvraag",
         "text": "De stad vroeg ons om haar geschiedenis en karakter uit te beelden als afsluiting van twee avonden van het stadsfeest. De lichtbeelden vertelden over de stichting, de industriële ontwikkeling en het leven in de stad van nu.",
         "image": {
-          "src": "/assets/c39ccef2ef8472ea0cd432911ccecc6120f15994521161705c3fa97fb7c6d843.webp",
+          "src": "/assets/879c5af4c5ba81f599604183df99cfd62dfb4bc9cbc57c50cf4221d83347d4c9.webp",
           "alt": "Bezoekers filmen een rond lichtmotief",
           "caption": "Bezoekers filmen een rond lichtmotief"
         },
@@ -120,7 +120,7 @@
         "title": "De voorbereiding",
         "text": "Samen met de gemeente ontwikkelden we het concept. We kozen motieven rond de industrie, zoals de bijl, de staalrol en het EKO-logo. De dansweken, de sportmotieven en het kunstwerk Bramme stonden voor cultuur en sport. De brandweer, Snowy en het stadswapen verbeeldden de gemeenschap.\n\nMet onze contactpersoon bij de gemeente regelden we het vliegplan, de veiligheidszones en de vergunningen. Zo konden beide avonden volgens plan verlopen.",
         "image": {
-          "src": "/assets/245e76858c4bbb69a37a6e9064897a5f241baa8e7fd250972f3a9afc5bf2ba8c.webp",
+          "src": "/assets/b04c49d0a05e70f4ba275cede83a093c009c702786e2389e527b451f0933ec76.webp",
           "alt": "Een sportfiguur boven de stad",
           "caption": "Een sportfiguur boven de stad"
         },
@@ -130,7 +130,7 @@
         "title": "De uitvoering",
         "text": "Op {{project.eisenhuettenstadt-75.date.long}} en {{project.eisenhuettenstadt-75.endDate.long}} keken we samen met duizenden bezoekers naar de geschiedenis van de stad, van haar symbolische ontstaan en industriële opkomst tot kunst, sport en cultuur. We hoorden applaus en zagen hoe mensen op de beelden reageerden. De eerste avond sloten we af met ‘Bis Morgen’ en de tweede met ‘Tschüss! :)’.",
         "image": {
-          "src": "/assets/47f9511c34b11702f2c174dc79b2692af4b1ffe71f66c7339358b98434df78b7.webp",
+          "src": "/assets/835099006a38c68f678716c7194eaeb0777402c32e5ad9b304bea3266f5aa4c7.webp",
           "alt": "Bezoekers filmen de brandweerwagen van drones",
           "caption": "Bezoekers filmen de brandweerwagen van drones"
         },
@@ -144,25 +144,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
+        "src": "/assets/812e4b5652bd8ff8ab13bee310b0d5bdd14601133dfdd7b9042bba346c61dd5c.webp",
         "alt": "Lichtformatie boven het verlichte stadsfeest",
         "caption": "Lichtformatie boven het verlichte stadsfeest",
         "_key": "k_e5f3a32c1bc1a553703b"
       },
       {
-        "src": "/assets/245e76858c4bbb69a37a6e9064897a5f241baa8e7fd250972f3a9afc5bf2ba8c.webp",
+        "src": "/assets/b04c49d0a05e70f4ba275cede83a093c009c702786e2389e527b451f0933ec76.webp",
         "alt": "Een sportfiguur boven de stad",
         "caption": "Een sportfiguur boven de stad",
         "_key": "k_8776431ffb4db0300ab7"
       },
       {
-        "src": "/assets/c39ccef2ef8472ea0cd432911ccecc6120f15994521161705c3fa97fb7c6d843.webp",
+        "src": "/assets/879c5af4c5ba81f599604183df99cfd62dfb4bc9cbc57c50cf4221d83347d4c9.webp",
         "alt": "Bezoekers filmen een rond lichtmotief",
         "caption": "Bezoekers filmen een rond lichtmotief",
         "_key": "k_ef7e4986ec9c4b6e2508"
       },
       {
-        "src": "/assets/47f9511c34b11702f2c174dc79b2692af4b1ffe71f66c7339358b98434df78b7.webp",
+        "src": "/assets/835099006a38c68f678716c7194eaeb0777402c32e5ad9b304bea3266f5aa4c7.webp",
         "alt": "Bezoekers filmen de brandweerwagen van drones",
         "caption": "Bezoekers filmen de brandweerwagen van drones",
         "_key": "k_f1995173a6686ba64ae1"
@@ -255,10 +255,10 @@
   },
   "summary": "Voor het 75-jarig jubileum vertelden we op twee avonden de geschiedenis van Eisenhüttenstadt met drones, muziek en een vertelstem.",
   "cover": {
-    "src": "/assets/f9340e0f68a7347bc962c1f5a0834b441d6e520da429567a8b16fed8436216c5.webp",
+    "src": "/assets/16e1a87030ec02dad9852400aa824f58988e808c9e8c63309f93cb62593f61dd.webp",
     "alt": "Lichtformatie boven het verlichte stadsfeest",
-    "width": 1440,
-    "height": 810
+    "width": 2400,
+    "height": 1402
   },
   "featured": false,
   "draft": false,
