@@ -201,6 +201,8 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   }
   @media (--grid-expanded) { .tp-people { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (--team-stacked) {
+    /* Gestapelt: erst die Bilder, dann der Text, darunter die Personen (Marc, 16.12.2026); im HTML bleibt der Text vorn */
+    .tp-stage { order: -1; }
     /* Handy: vier Bilder (Flo, Mast, Laptop, Funkgerät) in einem eigenen Rahmen von 100 × 75 */
     .tp-photos { --fw: 100; --fh: 75; max-width: 34rem; margin-inline: auto; }
     .tp-photo:nth-child(2), .tp-photo:nth-child(3), .tp-photo:nth-child(5), .tp-photo:nth-child(6) { display: none; }
