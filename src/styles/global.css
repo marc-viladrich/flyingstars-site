@@ -404,9 +404,10 @@ html[data-input="pointer"] .focus-parent:has(.card-main:focus-visible) { outline
 .nav.scrolled { background: rgb(var(--rgb-ground) / 0.78); backdrop-filter: blur(0.875rem); -webkit-backdrop-filter: blur(0.875rem); border-bottom-color: var(--line); padding-top: calc(var(--space-3) + env(safe-area-inset-top, 0rem)); padding-bottom: var(--space-3); }
 .logo { display: flex; align-items: center; gap: var(--space-3); }
 .logo svg { width: 2rem; height: 2rem; }
-.logo span { --logo-track: 0.24em; font: 600 var(--text-label)/1 var(--body); letter-spacing: var(--logo-track); }
-/* Λ wie im FlyingStars-Logo (A ohne Querstrich, scripts/wordmark.py); steht auf der Grundlinie und trägt die Laufweite selbst */
-.logo .lambda { display: inline-block; width: 0.7275em; height: 0.7275em; margin-right: var(--logo-track); fill: currentColor; vertical-align: baseline; }
+.logo span { --logo-track: 0.24em; font-size: var(--text-label); line-height: 1; }
+/* Original-Schriftzug aus dem Logo (scripts/wordmark.py). Breite wie der frühere Text-Schriftzug (Inter 600, 13 px, elf
+   Zeichen + zehnmal --logo-track), damit Kopf und Umbrüche unverändert bleiben; der Rand rechts ersetzt die Laufweite nach dem letzten S. */
+.logo .wordmark svg { display: block; width: calc(6.92em + 10 * var(--logo-track)); height: auto; margin-right: var(--logo-track); fill: currentColor; }
 /* schmale Leiste (1001–1100 px): nur das Zeichen, sonst reicht der Platz für die längeren Menüeinträge (NL) nicht */
 @media (--nav-expanded) and (--grid-stacked) { .logo span { display: none; } }
 /* Ab 360 px bleibt der Schriftzug neben den drei 44-px-Tasten sichtbar. */

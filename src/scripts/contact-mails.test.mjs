@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { parse } from 'yaml';
 import { teamMail, confirmationMail, sourceMail, firstName, receivedAt, SOURCE_LABEL, MAIL_ASSETS } from '../server/contact-mails.mjs';
 import LOGO from '../server/mail-logo.json' with { type: 'json' };
-import LAMBDA from '../data/wordmark-lambda.json' with { type: 'json' };
+import WORDMARK from '../data/wordmark.json' with { type: 'json' };
 import { SOURCE_IDS } from '../content/inquiry-source.mjs';
 import { buildMime } from '../server/mime.mjs';
 import { createTranslator } from '../i18n/ui.mjs';
@@ -70,12 +70,15 @@ test('Herkunftsantwort als HTML-Mail mit den Bezeichnungen der Danke-Seite', () 
   assert.deepEqual(mail.images, ['logo', 'line']);
 });
 
-test('Logo: Bild vorhanden, Λ passt zum Schriftzug der Website', () => {
+test('Logo: Bild vorhanden, Website und Mail nutzen den Original-Schriftzug', () => {
   for (const asset of Object.values(MAIL_ASSETS)) assert.ok(existsSync(new URL(`../../public${asset.path}`, import.meta.url)), asset.path);
+  assert.ok(WORDMARK.width / WORDMARK.cap > 11 && WORDMARK.width / WORDMARK.cap < 11.5, 'scripts/wordmark.py neu laufen lassen');
   const css = readFileSync(new URL('../styles/global.css', import.meta.url), 'utf8');
-  const em = (LAMBDA.advance / LAMBDA.upm).toFixed(4);
-  assert.match(css, new RegExp(`\\.logo \\.lambda \\{[^}]*width: ${em}em; height: ${(LAMBDA.cap / LAMBDA.upm).toFixed(4)}em`), 'global.css .logo .lambda an scripts/wordmark.py anpassen');
-  assert.match(readFileSync(new URL('../components/Logo.astro', import.meta.url), 'utf8'), /FLYINGST<svg class="lambda"/);
+  assert.match(css, /\.logo \.wordmark svg \{[^}]*width: calc\(6\.92em \+ 10 \* var\(--logo-track\)\)/);
+  const logo = readFileSync(new URL('../components/Logo.astro', import.meta.url), 'utf8');
+  assert.match(logo, /<span class="wordmark"><svg viewBox=\{`0 0 \$\{wordmark\.width\} \$\{wordmark\.height\}`\}/);
+  assert.doesNotMatch(logo, /FLYINGST/);
+  assert.match(readFileSync(new URL('../../scripts/mail-logo.mjs', import.meta.url), 'utf8'), /src\/data\/wordmark\.json/);
 });
 
 test('Vorname nur, wenn der Name wie einer aussieht', () => {

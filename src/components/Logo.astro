@@ -1,11 +1,11 @@
 ---
 import { forPath } from '../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
-import lambda from '../data/wordmark-lambda.json';
+import wordmark from '../data/wordmark.json';
 ---
 <a class="logo" href={localHref("/")} aria-label={t('logo.flyingstarsHomepage')}>
   <svg viewBox="-1.08 -1.08 2.16 2.16" aria-hidden="true">
     <use href="#fs-logo-mark" x="-1.08" y="-1.08" width="2.16" height="2.16" />
   </svg>
-  <span>FLYINGST<svg class="lambda" viewBox={`0 ${-lambda.cap} ${lambda.advance} ${lambda.cap}`} aria-hidden="true"><path d={lambda.d} /></svg>RS</span>
+  <span class="wordmark"><svg viewBox={`0 0 ${wordmark.width} ${wordmark.height}`} style={`aspect-ratio: ${wordmark.width} / ${wordmark.height}`} aria-hidden="true"><path d={wordmark.d} /></svg></span>
 </a>

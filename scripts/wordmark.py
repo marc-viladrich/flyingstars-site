@@ -1,29 +1,34 @@
-"""Das A ohne Querstrich aus dem FlyingStars-Logo („FLYINGSTΛRS“) für den Schriftzug der Website und der Mails.
-Inter 600 (Schrift des Schriftzugs im Kopf, global.css .logo span); Inter zeichnet den Querstrich des A als eigene Kontur,
-das Λ ist also das A ohne diese Kontur. Ausgabe: src/data/wordmark-lambda.json (Pfad in Schrifteinheiten, y nach unten).
-Aufruf: ~/opt/miniconda3/bin/python3 scripts/wordmark.py  (braucht fontTools + brotli)"""
+"""Schriftzug FLYINGSTΛRS aus dem Original-Logo (tools/og-brand/logo.svg, gestapelte Fassung) für Website-Kopf, Fußzeile
+und Mail-Logo. Die zehn weißen Buchstabenpfade und das I-Rechteck werden in einen Pfad zusammengezogen, links oben auf 0
+verschoben; Laufweite und Kerning bleiben so, wie sie im Logo gezeichnet sind. Ausgabe: src/data/wordmark.json
+(width/height = Rahmen inkl. Überhang von S und G, cap = Versalhöhe). Aufruf: python3 scripts/wordmark.py"""
 import json, pathlib, re
-from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.recordingPen import RecordingPen
-from fontTools.pens.transformPen import TransformPen
 
 root = pathlib.Path(__file__).resolve().parent.parent
-font = instantiateVariableFont(TTFont(root / 'public/fonts/inter-latin-400-700-v1.woff2'), {'wght': 600})
-glyphs, upm = font.getGlyphSet(), font['head'].unitsPerEm
-a = glyphs[font.getBestCmap()[ord('A')]]
-rec = RecordingPen(); a.draw(rec)
-contours, cur = [], []
-for op, args in rec.value:
-    cur.append((op, args))
-    if op in ('closePath', 'endPath'): contours.append(cur); cur = []
-assert len(contours) == 2, 'Inter-A hat sich geändert: Querstrich nicht mehr als eigene Kontur'
-outer = max(contours, key=lambda c: max(p[1] for _, args in c for p in args))  # die Kontur, die bis zur Spitze reicht
-cap = max(p[1] for _, args in outer for p in args)
-svg = SVGPathPen(glyphs)
-pen = TransformPen(svg, (1, 0, 0, -1, 0, 0))
-for op, args in outer: getattr(pen, op)(*args)
-out = {'upm': upm, 'advance': round(a.width, 2), 'cap': round(cap, 2), 'd': re.sub(r'-?\d+\.\d+', lambda m: f'{float(m.group()):.0f}', svg.getCommands())}
-(root / 'src/data/wordmark-lambda.json').write_text(json.dumps(out) + '\n')
-print(out['advance'], out['cap'], len(out['d']))
+svg = (root / 'tools/og-brand/logo.svg').read_text()
+letters = re.findall(r'<g transform="matrix\(1,0,0,1,([-\d.]+),([-\d.]+)\)">\s*<path d="([^"]*)" style="fill:white', svg)
+assert len(letters) == 10, 'Logo hat sich geändert: erwartet zehn weiße Buchstabenpfade (F L Y N G S T Λ R S)'
+i_bar = re.search(r'<g transform="matrix\(1,0,0,1,0,([-\d.]+)\)">\s*<rect x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)" style="fill:white', svg)
+iy, ix, iy0, iw, ih = map(float, i_bar.groups())
+paths, xs, ys = [], [ix, ix + iw], [iy + iy0, iy + iy0 + ih]
+for tx, ty, d in letters:
+    tx, ty, out = float(tx), float(ty), []
+    toks = re.findall(r'[MLCZ]|-?\d*\.?\d+', d)
+    assert set(t for t in toks if t.isalpha()) <= set('MLCZ'), 'nur absolute M/L/C/Z erwartet'
+    k = 0
+    while k < len(toks):
+        if toks[k].isalpha(): out.append(toks[k]); k += 1; continue
+        x, y = float(toks[k]) + tx, float(toks[k + 1]) + ty; k += 2
+        xs.append(x); ys.append(y); out.append((x, y))
+    paths.append(out)
+x0, y0 = min(xs), min(ys)
+num = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.') if abs(v) >= .005 else '0'
+d = ''
+for out in paths:
+    for t in out: d += t if isinstance(t, str) else f' {num(t[0] - x0)},{num(t[1] - y0)}'
+d = re.sub(r' ?([MLCZ]) ?', r'\1', d)
+d += f'M{num(ix - x0)},{num(iy + iy0 - y0)}h{num(iw)}v{num(ih)}h-{num(iw)}Z'
+cap_top, base = iy + iy0, iy + iy0 + ih  # das I steht genau von Versalhöhe bis Grundlinie
+result = {'width': round(max(xs) - x0, 2), 'height': round(max(ys) - y0, 2), 'capTop': round(cap_top - y0, 2), 'cap': round(base - cap_top, 3), 'd': d}
+(root / 'src/data/wordmark.json').write_text(json.dumps(result) + '\n')
+print(result['width'], result['height'], result['cap'], len(d))
