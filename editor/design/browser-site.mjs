@@ -3,7 +3,7 @@ import {inlineCodec} from './inline.mjs';
 import {imageControl,chooseImage,library,mediaUsage,mediaUsers,collectionOf} from './media-browser.mjs';
 import {reviewLocales,uniqueSection,keyedListChange} from './locale-review.mjs';
 import {routeTools} from '../extensions/flyingstars/web/routing.mjs';
-import {motifPicker} from '../extensions/flyingstars/web/motif-picker.mjs';
+import {motifPicker,listItemSummary} from '../extensions/flyingstars/web/motif-picker.mjs';
 const kinds={'package/':['Show-Pakete (alt)','package','Show-Pakete (alt)'],'person/':['Person','user','Team'],'media/':['Bild','image','Mediathek'],'page/':['Seite','file-text','Seiten'],'post/':['Blogartikel','newspaper','Blog'],'project/':['Projekt','folder-open','Projekte'],'site/':['Website-Daten','settings','Website-Daten'],'motif/':['Drohnenmotiv','layout-grid','Drohnenmotive'],'playlist/':['Konfigurator-Anlass','list-ordered','Konfigurator-Anlässe'],'faq/':['Frage','circle-help','FAQ']};
 const name=record=>`${record.title} · ${/^\w+\/(en|nl)\//.exec(record.id)?.[1]?.toUpperCase()||'DE'}`;
 const group=id=>id.split('/')[0];
@@ -18,4 +18,6 @@ export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
  resolveReference:(records,value,reference)=>records.find(r=>r.address?.collection===reference?.collection&&r.address.id===value),referencePrefix:reference=>reference?.collection==='projects'?'project/':reference?.collection==='people'?'person/':null,referencedRecords:(records,reference)=>records.filter(r=>r.address?.collection===reference?.collection),mediaAssetSearch:asset=>[asset.data.title,asset.data.defaultAlt,asset.data.src],mediaSearchText:r=>r.data?.defaultAlt,
  beforeSave:reviewLocales,uniqueSection,siteChange:keyedListChange,optionalFieldAllowed:()=>true,canDelete:()=>false,isPage:item=>item.type==='page',
  omitRecordField:(_item,_data,path)=>['translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath'].includes(path[0])||path.at(-1)==='_key',inlineCodec:()=>'flyingstars/design-plain',
+ // Drohnenmotive und Konfigurator-Anlässe: Zeilen mit Nachthimmel-Vorschau, Name, „ab N Drohnen“ (AFE 0.6)
+ listItemSummary,
 },widgets:{'flyingstars/image':{render:imageControl},'flyingstars/motif-picker':motifPicker},codecs:{'flyingstars/design-plain':inlineCodec}}];

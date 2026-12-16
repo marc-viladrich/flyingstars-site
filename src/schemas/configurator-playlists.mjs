@@ -14,8 +14,17 @@ import {MOTIF_PACKAGES, MOTIF_KIND_LABELS, droneCount} from './motifs-registry.m
 const ART_LABELS = {SPARK: '2D', HORIZON: '3D', ODYSSEY: '3D+'};
 const shared = (schema) => fieldPolicy(schema, 'shared');
 
-/** Beschriftung einer Motiv-ID in der Auswahl: Name · ab N Drohnen · Art. */
-export const motifChoiceLabel = (entry) => `${entry.name?.de || entry.technical.label} · ab ${Math.max(entry.minDrones ?? 0, entry.technical.minPointsFloor)} Drohnen · ${MOTIF_KIND_LABELS[entry.technical.kind]}${entry.enabled ? '' : ' · gesperrt'}`;
+/** Beschriftung einer Motiv-ID in der Auswahl: der Name. Vorschau, Art, „ab N Drohnen“ und 2D/3D ergänzt das Editor-Widget
+ * (editor/extensions/flyingstars/web/motif-picker.mjs) als preview, group, badge und meta; group und badge stehen
+ * zusätzlich hier, damit die Auswahl auch ohne Browser-Erweiterung gruppiert und durchsuchbar bleibt. */
+export const motifChoiceLabel = (entry) => entry.name?.de || entry.technical.label;
+const motifChoice = (entry) => ({
+  label: motifChoiceLabel(entry),
+  group: MOTIF_KIND_LABELS[entry.technical.kind],
+  badge: `ab ${Math.max(entry.minDrones ?? 0, entry.technical.minPointsFloor)} Drohnen`,
+  meta: [entry.technical.stufe, entry.enabled ? null : 'gesperrt'].filter(Boolean).join(' · '),
+  tone: entry.enabled ? 'neutral' : 'warning',
+});
 
 /**
  * Schema gegen eine Registry (Standard: src/content/motifs-registry.json). Tests geben eine abgewandelte Registry mit.
@@ -26,7 +35,7 @@ export function createConfiguratorPlaylistsSchema(registry = registryData) {
   const ids = /** @type {[string, ...string[]]} */ ([...byId.keys()]);
   const motifId = shared(z.enum(ids).describe('Motiv').meta(editable({
     widget: 'flyingstars/motif-picker',
-    choices: Object.fromEntries(registry.motifs.map((m) => [m.id, {label: motifChoiceLabel(m), tone: m.enabled ? 'neutral' : 'warning'}])),
+    choices: Object.fromEntries(registry.motifs.map((m) => [m.id, motifChoice(m)])),
   })));
   const item = z.object({
     motifId,
