@@ -21,7 +21,7 @@ base=${FLYINGSTARS_HOME:-$HOME/flyingstars}
 run=$base/run logs=$base/logs
 # Gemeinsamer Bild-Cache mit tick.sh (Produktion, Previews); ältere deploy-config.sh ohne diese Zeile bekommen den Standard.
 FLYINGSTARS_IMAGE_CACHE_DIR=${FLYINGSTARS_IMAGE_CACHE_DIR:-$base/cache/astro-images}; export FLYINGSTARS_IMAGE_CACHE_DIR
-pidfile=$run/editor.pid log=$logs/editor.log
+pidfile=$run/editor.pid stopfile=$run/editor.stop log=$logs/editor.log
 host=${AFE_EDITOR_ORIGIN#https://}
 grace=180   # Sekunden, die ein frisch gestarteter Editor zum Hochfahren hat (Initial-Build)
 mkdir -p "$run" "$logs"
@@ -57,10 +57,24 @@ healthy() {
   [ "$code" = 200 ]
 }
 stop() {
-  p=$(pid) || return 0
-  say "beende $p"; kill "$p" 2>/dev/null || true
-  i=0; while [ $i -lt 20 ] && kill -0 "$p" 2>/dev/null; do sleep 0.5; i=$((i + 1)); done
-  kill -0 "$p" 2>/dev/null && { say "$p reagiert nicht, KILL"; kill -9 "$p" 2>/dev/null || true; sleep 1; }
+  if p=$(pid); then
+    say "beende $p"; kill "$p" 2>/dev/null || true
+    i=0; while [ $i -lt 20 ] && kill -0 "$p" 2>/dev/null; do sleep 0.5; i=$((i + 1)); done
+    kill -0 "$p" 2>/dev/null && { say "$p reagiert nicht, KILL"; kill -9 "$p" 2>/dev/null || true; sleep 1; }
+  fi
+  # Hetzner trennt PHP-FPM (Deploy-Hook) und SSH/Cron in eigene PID-Namespaces: kill erreicht den anderen Kontext nicht.
+  # Über das gemeinsame Dateisystem (AFE_STOP_FILE) beendet sich der Editor sauber selbst und gibt Port + Sperren frei.
+  if port_busy; then
+    say "Port $AFE_PORT weiter belegt (fremder PID-Namespace?), sende Stop-Signal über $stopfile"
+    (umask 077; printf '%s\n' "$$" > "$stopfile")
+    i=0; while [ $i -lt 40 ] && port_busy; do sleep 0.5; i=$((i + 1)); done
+    rm -f "$stopfile"
+    if port_busy; then
+      say "FEHLER: Port $AFE_PORT nach Stop-Signal weiter belegt (älterer Editor ohne AFE_STOP_FILE?)"
+      return 1
+    fi
+    say "Editor über Stop-Signal beendet"
+  fi
   rm -f "$pidfile"
 }
 start() {
@@ -70,13 +84,14 @@ start() {
   fi
   # Nie ein zweiter Editor: belegt jemand den Port, den dieser Aufruf nicht als Editor erkennt, nur protokollieren.
   if port_busy; then say "Port $AFE_PORT belegt, kein Start (Editor für diesen Aufruf nicht erkennbar?)"; return 0; fi
+  rm -f "$stopfile"
   cd "$AFE_SITE_ROOT"
   # Freigaben landen im Webroot, Apache liest dort als "other".
   umask 022
   # Eigene Sitzung, damit der Editor Cron, tick.sh und SSH-Abmeldungen überlebt. 9>&-/8>&-: der Editor darf weder die
   # Sperre dieses Skripts noch die Build-Sperre von tick.sh (astro-build.lock) erben, sonst gäbe jeder spätere Aufruf
   # auf (Watchdog) oder liefe in den Timeout.
-  nohup setsid node editor/server.mjs >> "$log" 2>&1 < /dev/null 8>&- 9>&- &
+  AFE_STOP_FILE="$stopfile" nohup setsid node editor/server.mjs >> "$log" 2>&1 < /dev/null 8>&- 9>&- &
   echo $! > "$pidfile"
   say "gestartet: $! (Port $AFE_PORT)"
 }
@@ -91,15 +106,19 @@ case "$action" in
       if healthy; then echo "läuft, gesund: PID $p seit $(age) s"; exit 0; fi
       echo "läuft, antwortet nicht: PID $p seit $(age) s"; exit 1
     fi
-    if healthy; then echo "antwortet gesund, PID unbekannt"; exit 0; fi
+    if healthy; then echo "läuft, gesund (fremder PID-Namespace)"; exit 0; fi
+    if port_busy; then echo "Port $AFE_PORT belegt, Health-Check fehlgeschlagen (fremder PID-Namespace oder Proxy-Schlüssel prüfen)"; exit 1; fi
     echo "läuft nicht"; exit 1 ;;
   --stop) stop ;;
-  --restart) stop; start ;;
+  --restart) stop && start ;;
   ensure)
     healthy && exit 0
     if p=$(pid); then
       a=$(age); [ "$a" -lt "$grace" ] && exit 0   # fährt noch hoch
-      say "PID $p antwortet seit $a s nicht, Neustart"; stop
+      say "PID $p antwortet seit $a s nicht, Neustart"; stop || exit 1
+    elif port_busy; then
+      a=$(age); [ "$a" -lt "$grace" ] && exit 0   # fährt in anderem Namespace noch hoch
+      say "Port $AFE_PORT antwortet seit $a s nicht (fremder PID-Namespace), Neustart über Stop-Signal"; stop || exit 1
     fi
     start ;;
 esac

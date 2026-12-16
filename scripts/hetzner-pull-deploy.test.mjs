@@ -244,3 +244,24 @@ test('activate-release.mjs: Hardlinks für gleiche Dateien, rollierende 7-Tage-A
     assert.equal(await readlink(path.join(siteDir,'current.previous')),rel2);
   } finally {await rm(dir,{recursive:true,force:true});}
 });
+
+test('editor/server.mjs: AFE_STOP_FILE beendet den Editor geordnet über PID-Namespace-Grenzen hinweg',async()=>{
+  const {installStopFileWatcher}=await import('../editor/server.mjs');
+  const dir=await mkdtemp(path.join(os.tmpdir(),'fs-stopfile-'));
+  const stopFile=path.join(dir,'editor.stop');
+  let shutdownCalled=0, exitCode=null;
+  const dispose=installStopFileWatcher(
+    {shutdown:async()=>{shutdownCalled++;}},
+    stopFile,
+    {intervalMs:25,exit:code=>{exitCode=code;}},
+  );
+  try {
+    await new Promise(r=>setTimeout(r,60));
+    assert.equal(shutdownCalled,0,'ohne Stop-Datei läuft der Editor weiter');
+    await writeFile(stopFile,'12345\n');
+    await until(()=>exitCode!==null,2000);
+    assert.equal(shutdownCalled,1,'shutdown() genau einmal aufgerufen');
+    assert.equal(exitCode,0,'sauberer Exit 0');
+    assert.equal(await exists(stopFile),false,'Stop-Datei nach Auslösung aufgeräumt');
+  } finally {dispose();await rm(dir,{recursive:true,force:true});}
+});
