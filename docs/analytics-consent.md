@@ -8,15 +8,15 @@ Stand 15.12.2026, Branch `hetzner/gtm`. Ist die Build-Variable `PUBLIC_GTM_ID` (
 
 ### Wie die Seite GTM lädt
 
-Consent Mode v2 **Basic**, wie beim direkten Weg: Vor einer Entscheidung und nach Ablehnung existiert nicht einmal ein `dataLayer`, und es gibt keine Google-Anfrage (auch kein `gtm.js`). Beide Kategorien „Besucherstatistik“ (analytics) und „Werbeerfolg messen“ (marketing) werden angeboten; am Schalter steht „Google Analytics, Google Tag Manager“ bzw. „Google Ads, Google Tag Manager“. Nach Zustimmung zu mindestens einer Kategorie schreibt die Seite in dieser Reihenfolge (`gtmBootstrap` in `src/lib/consent.mjs`):
+Consent Mode v2 **Basic**, wie beim direkten Weg: Vor einer Entscheidung und nach Ablehnung existiert nicht einmal ein `dataLayer`, und es gibt keine Google-Anfrage (auch kein `gtm.js`). Beide Kategorien „Besucherstatistik“ (analytics) und „Werbung“ (marketing) werden angeboten; am Schalter steht „Google Analytics, Google Tag Manager“ bzw. „Google Ads, Google Tag Manager“. Nach Zustimmung zu mindestens einer Kategorie schreibt die Seite in dieser Reihenfolge (`gtmBootstrap` in `src/lib/consent.mjs`):
 
 1. `gtag('consent', 'default', …)` mit allen vier Signalen `denied`
-2. `gtag('consent', 'update', …)` gemäß Auswahl (Tabelle unten, `ad_personalization` immer `denied`)
+2. `gtag('consent', 'update', …)` gemäß Auswahl (Tabelle unten; `ad_personalization` folgt seit 16.12.2026 der Kategorie Werbung)
 3. `gtag('set', 'ads_data_redaction', true)`, nur wenn Marketing abgelehnt ist
 4. `{ fs_site: 'astro-2026', fs_lang, fs_page_location }`
 5. `{ 'gtm.start': <ms>, event: 'gtm.js' }`, danach `https://www.googletagmanager.com/gtm.js?id=<PUBLIC_GTM_ID>` (kein noscript-iframe)
 
-Widerruf oder Einschränkung laden die Seite ohne Tags neu (wie unten beschrieben). Eine Erweiterung in einem bereits getaggten Dokument lädt ebenfalls neu; das neue Dokument lädt GTM mit den neuen Signalen. `CONSENT_VERSION` ist 3, und die Container-ID ist Teil der Revision: Wechsel auf GTM oder auf einen anderen Container fragt neu.
+Widerruf oder Einschränkung laden die Seite ohne Tags neu (wie unten beschrieben). Eine Erweiterung in einem bereits getaggten Dokument lädt ebenfalls neu; das neue Dokument lädt GTM mit den neuen Signalen. `CONSENT_VERSION` ist 4 (16.12.2026: Remarketing in der Kategorie Werbung), und die Container-ID ist Teil der Revision: Wechsel auf GTM oder auf einen anderen Container fragt neu.
 
 ### dataLayer-Vertrag
 
@@ -95,10 +95,10 @@ Basic Mode: Vor einer Entscheidung und nach Ablehnung werden keinerlei Google-Re
 | --- | --- | --- | --- | --- |
 | Keine/Ablehnung | denied | denied | denied | denied |
 | Analytics | granted | denied | denied | denied |
-| Marketing | denied | granted | granted | denied |
-| Beide | granted | granted | granted | denied |
+| Marketing | denied | granted | granted | granted |
+| Beide | granted | granted | granted | granted |
 
-Personalisierung bleibt mangels angebotenem Personalisierungszweck immer aus. Enhanced Conversions sind im Tag explizit aus, `allow_google_signals` und `allow_ad_personalization_signals` ebenfalls. Keine Formularwerte, gehashten E-Mail-Adressen oder `user_data`. Kontoautomatik muss separat ausgeschaltet und die reale Google-Payload geprüft werden. `page_location` enthält Origin und Pfad ohne Query/Fragment; `page_referrer` und `page_title` sind leer. Das begrenzt explizite Felder, garantiert aber nicht das interne Verhalten des externen Google-Codes.
+**Stand 16.12.2026 (Marc: Kampagnen exakt wie auf der alten Seite):** Die Kategorie Werbung schließt Remarketing ein (`ad_personalization` = `granted`), und die im Google-Tag `AW-10895586292` aktivierte automatische Erkennung überträgt bei Werbe-Einwilligung die E-Mail-Adresse als SHA-256-Hash (erweiterte Conversions, wie vorher). Die Datenschutzerklärung beschreibt beides. Fathom (`ZYLTRKAR`) lädt cookielos ohne Einwilligung in jedem Build mit Tracking-ID (`Base.astro`). Der folgende Absatz beschreibt den direkten Rückfallweg ohne GTM: Enhanced Conversions sind dort im Tag explizit aus, `allow_google_signals` und `allow_ad_personalization_signals` ebenfalls. Keine Formularwerte, gehashten E-Mail-Adressen oder `user_data`. Kontoautomatik muss separat ausgeschaltet und die reale Google-Payload geprüft werden. `page_location` enthält Origin und Pfad ohne Query/Fragment; `page_referrer` und `page_title` sind leer. Das begrenzt explizite Felder, garantiert aber nicht das interne Verhalten des externen Google-Codes.
 
 `functions/api/contact.ts` erzeugt **nur nach erfolgreicher SMTP-Annahme** eine zufällige UUID v4 in `requestId`. Honeypot liefert weiterhin einen vorgetäuschten `sent`-Erfolg ohne UUID; `not-configured`, Fehler und Timeout liefern ebenfalls keine UUID. Provider-Annahme ist der technische Messpunkt, kein Beleg für Postfachzustellung oder eine qualifizierte Anfrage.
 

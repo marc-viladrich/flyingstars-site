@@ -1,5 +1,5 @@
 // The library owns the only consent record. Revision also binds it to the public targets.
-export const CONSENT_VERSION = 3;
+export const CONSENT_VERSION = 4;
 export const CONSENT_KEY = 'flyingstars:consent';
 export const CONSENT_LIFETIME = 180 * 24 * 60 * 60 * 1000;
 export const DENIED = Object.freeze({
@@ -101,7 +101,8 @@ export function consentSignals(choices) {
     analytics_storage: choices.analytics ? 'granted' : 'denied',
     ad_storage: choices.marketing ? 'granted' : 'denied',
     ad_user_data: choices.marketing ? 'granted' : 'denied',
-    // No remarketing or personalized advertising, including after accepting all.
+    // Remarketing wie auf der alten Seite (Marc, 16.12.2026): die Kategorie Werbung schließt personalisierte Werbung ein.
+    ad_personalization: choices.marketing ? 'granted' : 'denied',
   };
 }
 

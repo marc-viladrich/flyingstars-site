@@ -7,6 +7,9 @@ const allowed = new Set<string>([
   '127.0.0.1',
   ...(process.env.MEDIA_HOST ? [process.env.MEDIA_HOST] : []),
 ]);
+// Fathom lädt in Builds mit Tracking-ID cookielos ohne Einwilligung (Marc, 16.12.2026). Erlaubt, aber im Test
+// abgebrochen, damit kein Test echte Zählungen auslöst.
+const consentFree = new Set<string>(process.env.CONSENT_TEST_ENABLED === '1' ? ['cdn.usefathom.com'] : []);
 
 for (const route of routes) {
   test(`keine Third-Party-Requests: ${route}`, async ({ page }) => {
@@ -22,7 +25,7 @@ for (const route of routes) {
       if (url.protocol === 'blob:' || url.protocol === 'data:') return; // im Browser erzeugt (z. B. SVG → Raster), kein Netzwerk
       const host = url.hostname;
       if (req.resourceType() === 'font') fonts.add(url.pathname);
-      if (!allowed.has(host)) offenders.push(req.url());
+      if (!allowed.has(host) && !consentFree.has(host)) offenders.push(req.url());
     });
     await page.goto(route, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);

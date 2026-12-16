@@ -18,10 +18,11 @@ test('Library records expire and revisions bind consent to purposes and public t
   for (const value of [null, '{', 'null', JSON.stringify({ ...record, revision: 0 }), JSON.stringify({ ...record, consentId: null }), JSON.stringify({ ...record, categories: ['necessary', 'unknown'] }), JSON.stringify({ ...record, expirationTime: Infinity }), JSON.stringify({ ...record, lastConsentTimestamp: new Date(now + 1).toISOString() })]) assert.equal(readConsent(value, config, now), null);
 });
 
-test('Separate purposes grant only their signals; personalization stays denied', () => {
+test('Separate purposes grant only their signals; personalization follows advertising (remarketing)', () => {
   assert.deepEqual(consentSignals({ analytics: false, marketing: false }), DENIED);
   assert.deepEqual(consentSignals({ analytics: true, marketing: false }), { ...DENIED, analytics_storage: 'granted' });
-  assert.deepEqual(consentSignals({ analytics: false, marketing: true }), { ...DENIED, ad_storage: 'granted', ad_user_data: 'granted' });
+  assert.deepEqual(consentSignals({ analytics: false, marketing: true }), { ...DENIED, ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+  assert.deepEqual(consentSignals({ analytics: true, marketing: true }), { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
 });
 
 test('Back/forward cache restore keeps the page unless the stored decision changed', () => {
@@ -82,7 +83,7 @@ test('GTM bootstrap: consent default, update, redaction and page context precede
       { fs_site: 'astro-2026', fs_lang: 'nl', fs_page_location: 'https://flyingstars.art/nl/kontakt/' },
       { 'gtm.start': 5, event: 'gtm.js' },
     ]);
-    assert.equal(queue[1][2].ad_personalization, 'denied');
+    assert.equal(queue[1][2].ad_personalization, choices.marketing ? 'granted' : 'denied');
   }
   assert.deepEqual(gtmLead('12345678-1234-4123-8123-123456789abc', page), { event: 'fs_lead_confirmed', fs_lead_id: '12345678-1234-4123-8123-123456789abc', fs_lang: 'nl', fs_page_location: 'https://flyingstars.art/nl/kontakt/' });
 });

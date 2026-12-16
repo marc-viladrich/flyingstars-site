@@ -1,6 +1,5 @@
 title: Privacy
 description: "Privacy policy of FlyingStars GmbH: hosting, enquiry form, consent, Google services, YouTube and your rights."
-noindex: true
 sections:
   - type: textMedia
     headline: Privacy policy
@@ -25,15 +24,17 @@ sections:
 
       **Spam protection with Cloudflare Turnstile.** The form also uses Cloudflare Turnstile by Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA. Your browser loads the service only when you submit your enquiry; it is not loaded when you visit the website or fill in the form. Cloudflare processes technical data such as your IP address, browser characteristics and verification signals to detect automated enquiries. Our server has Cloudflare verify the resulting token and sends no form contents for this. Turnstile sets no cookie on our website. The legal basis is Article 6(1)(f) GDPR; our legitimate interest is protecting the form from spam and abuse. Cloudflare is certified under the EU-U.S. Data Privacy Framework; transfers to the US are covered by the European Commission's adequacy decision (Article 45 GDPR). See the [Turnstile privacy notice](https://www.cloudflare.com/turnstile-privacy-policy/) for more information. Without JavaScript, you can reach us directly by email or phone.
 
-      **Consent.** On your first visit, a notice asks whether you allow visitor statistics and advertising measurement. Both are optional and can be chosen separately; the website, including the enquiry form, works without consent. The dialog is bundled locally (open-source software CookieConsent) and loads nothing from third parties. It stores your choice with a timestamp, a random identifier and a version for 180 days in your browser's local storage, even if you decline, so that we can respect your decision. The legal basis for this is Section 25(2) no. 2 TDDDG and Article 6(1)(c) in conjunction with Article 7(1) GDPR. You can change or withdraw your choice at any time via "Privacy settings" in the footer. Withdrawal takes effect for the future; it does not affect the lawfulness of processing up to that point.
+      **Consent.** On your first visit, a notice asks whether you allow visitor statistics and advertising. Both are optional and can be chosen separately; the website, including the enquiry form, works without consent. The dialog is bundled locally (open-source software CookieConsent) and loads nothing from third parties. It stores your choice with a timestamp, a random identifier and a version for 180 days in your browser's local storage, even if you decline, so that we can respect your decision. The legal basis for this is Section 25(2) no. 2 TDDDG and Article 6(1)(c) in conjunction with Article 7(1) GDPR. You can change or withdraw your choice at any time via "Privacy settings" in the footer. Withdrawal takes effect for the future; it does not affect the lawfulness of processing up to that point.
 
-      **Google Tag Manager, Google Analytics and Google Ads.** Only once you consent to at least one of the two categories does the page load Google Tag Manager by Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. It runs only the services you have consented to. We use Google Consent Mode v2: without consent, the page sends no request to Google. We do not use personalised advertising or remarketing; permission for it stays denied even if you accept everything.
+      **Google Tag Manager, Google Analytics and Google Ads.** Only once you consent to at least one of the two categories does the page load Google Tag Manager by Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. It runs only the services you have consented to. We use Google Consent Mode v2: without consent, the page sends no request to Google. Consenting to the advertising category also allows personalised advertising and remarketing (see below).
 
       *Visitor statistics (Google Analytics 4).* With your consent, Google Analytics records which pages are viewed, for how long, with which device and browser, and how you reached the site. Page addresses are passed without query parameters, except campaign identifiers (utm parameters and Google click IDs), which tell us which ad or campaign brought you here. According to Google, Google Analytics 4 does not store IP addresses. Google Analytics sets the cookies `_ga` and `_ga_<ID>` with a lifetime of up to two years. Event data is kept for two months and then deleted.
 
-      *Advertising measurement (Google Ads conversion tracking and conversion linker).* With your consent, we measure whether an enquiry results from a Google ad. For this, the conversion linker stores an ad's click information in the cookies `_gcl_au` and, if you arrive via an ad, `_gcl_aw` (90 days each).
+      *Advertising (Google Ads conversion tracking, conversion linker and remarketing).* With your consent, we measure whether an enquiry results from a Google ad. For this, the conversion linker stores an ad's click information in the cookies `_gcl_au` and, if you arrive via an ad, `_gcl_aw` (90 days each). The page also reports your page views to Google Ads so that we can later show you FlyingStars ads on other websites and in Google Search (remarketing). For this, Google assigns you pseudonymously to an audience; you can also turn this off in [Google's ad settings](https://myadcenter.google.com/).
 
-      The page reports successful enquiries only after our server has confirmed delivery, and only with a random enquiry reference. Form contents, email addresses or their hashes are not sent to Google. Visiting the contact or thank-you page does not count as an enquiry. Google may transfer data to Google LLC in the US; Google LLC is certified under the EU-U.S. Data Privacy Framework (Article 45 GDPR). The legal basis is your consent under Section 25(1) TDDDG and Article 6(1)(a) GDPR. See [Google's privacy policy](https://policies.google.com/privacy?hl=en) for more information.
+      The page reports successful enquiries only after our server has confirmed delivery, and only with a random enquiry reference. When you submit the form, the Google tag also sends the email address you entered to Google as a hash (SHA-256, not in plain text) so that Google can match the enquiry to an ad click (enhanced conversions). No other form contents are sent to Google. Visiting the contact or thank-you page does not count as an enquiry. Google may transfer data to Google LLC in the US; Google LLC is certified under the EU-U.S. Data Privacy Framework (Article 45 GDPR). The legal basis is your consent under Section 25(1) TDDDG and Article 6(1)(a) GDPR. See [Google's privacy policy](https://policies.google.com/privacy?hl=en) for more information.
+
+      **Audience measurement with Fathom Analytics.** Regardless of your choice in the consent dialog, we count page views with Fathom Analytics by Conva Ventures Inc., Canada. Fathom sets no cookies, does not access your device and stores no IP addresses; the IP address is only briefly converted into an anonymous identifier that cannot be used to recognise individual visitors. It records the page viewed, the referrer, browser, device type and country. For this, your browser loads a script from cdn.usefathom.com. The legal basis is Article 6(1)(f) GDPR; our legitimate interest is a data-minimising evaluation of visitor numbers. An adequacy decision of the EU Commission applies to Canada (Article 45 GDPR). See [Fathom's privacy policy](https://usefathom.com/legal/privacy) for more information.
 
       **YouTube videos.** Some reference pages show show films from YouTube. Nothing is loaded from YouTube until you click a video; the preview image comes from our server. Only the click loads the player from youtube-nocookie.com (privacy-enhanced mode) by Google Ireland Limited. Google then receives your IP address and information about the request, among other data, and YouTube may store data in your browser. Your browser remembers the click in local storage; further videos still load only when you start them. The legal basis is your consent given by clicking, under Section 25(1) TDDDG and Article 6(1)(a) GDPR. A transfer to Google LLC in the US is possible (EU-U.S. Data Privacy Framework, Article 45 GDPR).
 
@@ -54,13 +55,13 @@ sections:
       Last updated: 15 December 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 493cffd5463ba272c40c41792a326822ff313d07ef470e68fb264cda74093807
+translationSourceHash: 9979ce657266fed0261e7a20526b1d4db3b03f4e46f6f541732298b1c69dd16b
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 493cffd5463ba272c40c41792a326822ff313d07ef470e68fb264cda74093807
+  sourceFingerprint: 9979ce657266fed0261e7a20526b1d4db3b03f4e46f6f541732298b1c69dd16b
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -74,8 +75,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: a60345c31a459e2732f151bf28fd8895bce5e8929fe8487e772312ef6c942675
-      targetFingerprint: 5a56a2fc27bd2c5b4df24879a2f044f2292cfeacfde70fae7d9d15945638831d
+      sourceFingerprint: 2e201757817c55b1416341dbddf279e587873e4486b4c7250ff6e0b87c56ea66
+      targetFingerprint: 126c9bb625765f7bb38572ce89d8bfc38eda6a493b381f58c248c678b40ef582
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4
