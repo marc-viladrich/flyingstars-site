@@ -146,7 +146,7 @@
         "title": "Viel Lob aus dem Werk",
         "text": "Der Clip lief auf Social Media und YouTube. Von der Werksleitung und den Mitarbeitenden gab es großes Lob.",
         "image": {
-          "src": "/assets/c3913f14c19bfb643bde866232f233c32163e776b45de5b6295cf5c5fdee992b.webp",
+          "src": "/media/wordpress/8aead0501d7a18cb5ecef64a5dbf39b307c0c92bfee98d632b252845de7f22fb.jpg",
           "alt": "Das Ford-Logo",
           "caption": "Das Ford-Logo"
         },
@@ -173,19 +173,19 @@
         "_key": "k_0e61aabef8b1e992e619"
       },
       {
-        "src": "/assets/666e9e3dc193acf3845c9cca8ef717576b8ab56651fdfc3c08cc10618193bef4.webp",
+        "src": "/media/wordpress/a58165192994c2eb6a3ced8f12ffb9dc9bad9ef9b3fd7495eca2a8eecafa66c0.jpg",
         "alt": "Der Explorer aus Drohnen – Ford Explorer",
         "caption": "Der Explorer aus Drohnen",
         "_key": "k_4d8ccadc824b29710b93"
       },
       {
-        "src": "/assets/876c6e22754790a8b108edde092948fd392c8f183f0ffb8e799cc68d61169869.webp",
+        "src": "/media/wordpress/4ac9fa7856f8b05d7bb30b60aca5a56594cb298b38ffd9222cdff0c16ea91575.jpg",
         "alt": "exploring reinvented – Ford Explorer",
         "caption": "exploring reinvented",
         "_key": "k_cf8997caab0bc50b6562"
       },
       {
-        "src": "/assets/c3913f14c19bfb643bde866232f233c32163e776b45de5b6295cf5c5fdee992b.webp",
+        "src": "/media/wordpress/8aead0501d7a18cb5ecef64a5dbf39b307c0c92bfee98d632b252845de7f22fb.jpg",
         "alt": "Das Ford-Logo – Ford Explorer",
         "caption": "Das Ford-Logo",
         "_key": "k_4ca33aeee37e229c9e03"
