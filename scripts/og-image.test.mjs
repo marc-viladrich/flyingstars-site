@@ -48,7 +48,7 @@ test('Build: og:image je indexierbarer Seite absolut, vorhanden, 1200 × 630', a
     assert.ok(image, `${page}: og:image fehlt`);
     const url = new URL(image);
     assert.equal(url.protocol, 'https:', `${page}: og:image nicht absolut`);
-    assert.match(url.pathname, /^\/og\/[a-f0-9]{20}\.jpg$/, `${page}: og:image nicht aus /og/`);
+    assert.match(url.pathname, /^\/og\/(?:[a-f0-9]{20}|flyingstars)\.jpg$/, `${page}: og:image nicht aus /og/`);
     assert.equal(meta(html, 'og:image:width'), String(OG_WIDTH), `${page}: og:image:width`);
     assert.equal(meta(html, 'og:image:height'), String(OG_HEIGHT), `${page}: og:image:height`);
     for (const key of ['og:image:alt', 'og:locale', 'og:url', 'twitter:card']) assert.ok(meta(html, key), `${page}: ${key} fehlt`);
@@ -60,4 +60,15 @@ test('Build: og:image je indexierbarer Seite absolut, vorhanden, 1200 × 630', a
     assert.ok(statSync(path).size <= 150 * 1024, `${url.pathname}: größer als 150 KB`);
     checked.set(url.pathname, true);
   }
+});
+
+test('Build: Startseite und Blog-Übersicht zeigen das Markenbild, Blogartikel ihr Titelbild', (t) => {
+  const dist = join(root, 'dist');
+  if (!existsSync(dist)) return t.skip('kein dist/, erst npm run build');
+  for (const page of ['index.html', 'en/index.html', 'nl/index.html', 'blog/index.html', 'faq/index.html']) {
+    assert.match(meta(readFileSync(join(dist, page), 'utf8'), 'og:image') ?? '', /\/og\/flyingstars\.jpg$/, page);
+  }
+  assert.ok(statSync(join(dist, 'og/flyingstars.jpg')).size <= 60 * 1024, 'Markenbild größer als 60 KB');
+  const post = walk(join(dist, 'blog')).find((file) => file !== join(dist, 'blog/index.html'));
+  assert.doesNotMatch(meta(readFileSync(post, 'utf8'), 'og:image') ?? '', /flyingstars\.jpg$/, post);
 });

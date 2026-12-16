@@ -9,6 +9,11 @@ export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 export const OG_QUALITY = 80;
 
+// Markenbild für Seiten ohne eigenes Bild (Startseite, Blog-Übersicht, Preise, FAQ, Kontakt, Presse, Referenzen):
+// FlyingStars-Logo auf Nachthimmel wie bei den Referenzkarten ohne Clip (Marc, 16.12.2026, Variante L2).
+// Fertige Datei in public/og/, neu erzeugen mit tools/og-brand/render.cjs.
+export const OG_BRAND = { src: '/og/flyingstars.jpg', alt: 'FlyingStars-Logo aus Lichtpunkten am Nachthimmel' };
+
 const SHA_FILE = /\/([a-f0-9]{64})\.(?:jpe?g|png|webp)$/;
 
 /** Stabiler Dateiname je Quellbild: dasselbe Bild auf DE/EN/NL ergibt dieselbe OG-Datei. */

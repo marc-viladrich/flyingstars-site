@@ -5,7 +5,6 @@
 # aus dem Preismodell 2027 ({{price.from}}, price-model.mjs).
 title: Drohnenshow buchen vom Anbieter mit 150+ Shows
 description: "Für Firmen, Städte & privat in DACH & weltweit ✓ u.a. VW, NFL & Umwelthilfe ✓ Ab {{price.from}} ☎︎ {{contact.phone.international}}"
-image: /media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg
 sections:
   - type: showreelHero
     eyebrow: Drohnenshow buchen

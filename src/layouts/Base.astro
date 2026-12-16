@@ -14,8 +14,7 @@ const site = getSite(forPath(Astro.url.pathname).locale);
 import Logo from '../components/Logo.astro';
 import logoDots from '../data/logo-dots.json';
 import Icon from '../components/Icon.astro';
-import { getEntry } from 'astro:content';
-import { OG_WIDTH, OG_HEIGHT, ogImagePath } from '../lib/og-image.mjs';
+import { OG_BRAND, OG_WIDTH, OG_HEIGHT, ogImagePath } from '../lib/og-image.mjs';
 import { LOCALES, LOCALE_CHOICE_KEY, localeFromPath, sourcePath, localizedHref, type Locale } from '../i18n/routing.mjs';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
 import homeLanguage from '../scripts/home-language.js?raw';
@@ -38,7 +37,7 @@ const tracking = trackingConfig({
   gtm: import.meta.env.PUBLIC_GTM_ID ?? '',
 });
 const Consent = (tracking.ga || tracking.ads || tracking.gtm) ? (await import('../components/Consent.astro')).default : undefined;
-// image: Seitenbild für og:image (als 1200 × 630-JPEG aus src/pages/og/[name].jpg.ts, ohne Angabe das Bild der Startseite),
+// image: Seitenbild für og:image (als 1200 × 630-JPEG aus src/pages/og/[name].jpg.ts, ohne Angabe das Markenbild /og/flyingstars.jpg),
 // imageAlt: dessen Alternativtext; social: fertiges Vorschaubild (z. B. Cornerstone-Titelbild im Lichtraster) statt image; ogType: article
 // für Blogartikel; Slot „head“ für seitenspezifische Angaben (Structured Data)
 interface Props { title: string; description: string; noindex?: boolean; canonicalPath?: string; image?: string; imageAlt?: string; social?: { src: string; width: number; height: number }; ogType?: 'website' | 'article'; navSection?: string; fullBleed?: boolean; hasShowSequence?: boolean; alternateLocales?: readonly Locale[]; }
@@ -51,8 +50,8 @@ const current = sourcePath(Astro.url.pathname);
 // Fallstudien übergeben navSection="/referenzen/" und gehören damit zum Bereich „Referenzen“.
 const section = navSection;
 const navState = (href: string) => current === href ? 'page' : section === href ? 'true' : undefined;
-const ogSource = image ?? (await getEntry('pages', 'index'))?.data.image;
-const social = socialImage ?? (ogSource ? { src: ogImagePath(ogSource), width: OG_WIDTH, height: OG_HEIGHT } : undefined);
+const social = socialImage ?? { src: image ? ogImagePath(image) : OG_BRAND.src, width: OG_WIDTH, height: OG_HEIGHT };
+const socialAlt = imageAlt ?? (image || socialImage ? `${title} | FlyingStars` : OG_BRAND.alt);
 const OG_LOCALES: Record<Locale, string> = { de: 'de_DE', en: 'en_US', nl: 'nl_NL' };
 // Vollflächig: Startseite, Preisseite und Fallstudien (diese kommen mit navSection, die Übersicht /referenzen/ nicht)
 const fullBleed = bleed || ['/', '/drohnenshow-preise/'].includes(current) || (navSection === '/referenzen/' && current !== '/referenzen/');
@@ -93,7 +92,7 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
     {social && <meta property="og:image" content={new URL(social.src, Astro.site)} />}
     {social && <meta property="og:image:width" content={String(social.width)} />}
     {social && <meta property="og:image:height" content={String(social.height)} />}
-    {social && <meta property="og:image:alt" content={imageAlt ?? `${title} | FlyingStars`} />}
+    {social && <meta property="og:image:alt" content={socialAlt} />}
     <meta property="og:locale" content={OG_LOCALES[locale]} />
     <meta property="og:site_name" content="FlyingStars" />
     <meta name="twitter:card" content={social ? 'summary_large_image' : 'summary'} />
