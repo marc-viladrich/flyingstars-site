@@ -75,7 +75,7 @@
         "title": "An evening for the VW Golf",
         "text": "A show for an event at the Event Resort: Scalaria am Wolfgangsee is always an experience for us! This was also the case on {{project.vw-50-golf.date.long}}, when the Scalaria Resort on Lake Wolfgang booked us for a very special event. On this evening, the car manufacturer VW had invited us to celebrate 50 years of the Golf! We were also able to play our part in a festive evening.",
         "image": {
-          "src": "/assets/6d6cab375ec9e852252a3f7e6b396153e4eb82b6bc39e7dc4ccbc57d1cc8060d.webp",
+          "src": "/assets/1926c0cbcc64c6074830ef5d45fd1bfca5d09ffa5e4b5dd06775888da1cba773.webp",
           "alt": "VW logo above the stage and Lake Wolfgang",
           "caption": "VW logo above the stage and Lake Wolfgang"
         },
@@ -85,7 +85,7 @@
         "title": "The request",
         "text": "The Scalaria Resort had asked us for this show about 2 months earlier. As we had worked together many times before, the coordination and planning was completed in no time at all. Our task was to use our drones to create a highlight for an event organised by the car manufacturer VW. The theme was the ‘VW Golf’ and its history.",
         "image": {
-          "src": "/assets/4ae248d062763d26034392e0a64b43146883fdf4c026a311f827b4b35f20481b.webp",
+          "src": "/assets/3a6dd660e5fa318d7a98afff580921db6d71d6303fb93fa0c289608acd58cede.webp",
           "alt": "Silhouette of a VW Golf above the lake",
           "caption": "Silhouette of a VW Golf above the lake"
         },
@@ -95,7 +95,7 @@
         "title": "The preparation",
         "text": "Lake Wolfgangsee is always a fantastic backdrop for our shows. With the view of the lake and its panorama, our glowing images fit perfectly into the night sky. However, as we fly directly over the lake, a drone failure would be very annoying. Professional technical preparation is essential, especially for an evening like this. Not only the technical preparation is part of our job, but also the coordination with other elements and the direction are very important for a smooth process. The lighting of our drones and their movements were adjusted to the music to the second and the flight routes and altitude had to be adapted to other show elements such as water fountains or laser beams. In addition to the show planning, we naturally also took care of the necessary authorisations from the Austrian aviation authority ‘Austro Control’.",
         "image": {
-          "src": "/assets/5965d70a0bafdb530c2aba004f3ba1b268aea05925e9bc579890ef56eb0ff861.webp",
+          "src": "/assets/3033b88843ceb4947dd11ade33fff5218c726a5af3bd8f2fac44ff5dd2915b70.webp",
           "alt": "“73 million Golf customers worldwide” lettering",
           "caption": "“73 million Golf customers worldwide” lettering"
         },
@@ -110,7 +110,7 @@
         "title": "The outcome",
         "text": "Once again, the show at Lake Wolfgang was a wonderful experience. Together with the music and light show, we were able to draw fantastic pictures in the night sky. The audience was just as enthusiastic as we were. Long journeys and meticulous planning are always worthwhile for moments like this. Lake Wolfgangsee is a wonderful location that we love to visit again and again so that we can continue to be a partner for unforgettable moments for the Scalaria Resort.",
         "image": {
-          "src": "/assets/c7f5446dd194ab6c12836ab43ccffdedb82b4d4a25af2d4ad4060b7051fa8f2a.webp",
+          "src": "/assets/0aa52dc42bf5a82590dce4d97ae17b97b9ae951315a3fa17d8ee6773b9fe844e.webp",
           "alt": "“50 Jahre Golf” lettering",
           "caption": "“50 Jahre Golf” lettering"
         },
@@ -119,25 +119,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/6d6cab375ec9e852252a3f7e6b396153e4eb82b6bc39e7dc4ccbc57d1cc8060d.webp",
+        "src": "/assets/1926c0cbcc64c6074830ef5d45fd1bfca5d09ffa5e4b5dd06775888da1cba773.webp",
         "alt": "VW logo above the stage and Lake Wolfgang",
         "caption": "VW logo above the stage and Lake Wolfgang",
         "_key": "k_0746d358a616973a64e9"
       },
       {
-        "src": "/assets/4ae248d062763d26034392e0a64b43146883fdf4c026a311f827b4b35f20481b.webp",
+        "src": "/assets/3a6dd660e5fa318d7a98afff580921db6d71d6303fb93fa0c289608acd58cede.webp",
         "alt": "Silhouette of a VW Golf above the lake",
         "caption": "Silhouette of a VW Golf above the lake",
         "_key": "k_6ad0dacb046a4e610801"
       },
       {
-        "src": "/assets/5965d70a0bafdb530c2aba004f3ba1b268aea05925e9bc579890ef56eb0ff861.webp",
+        "src": "/assets/3033b88843ceb4947dd11ade33fff5218c726a5af3bd8f2fac44ff5dd2915b70.webp",
         "alt": "“73 million Golf customers worldwide” lettering",
         "caption": "“73 million Golf customers worldwide” lettering",
         "_key": "k_840de46ba616690d80c7"
       },
       {
-        "src": "/assets/c7f5446dd194ab6c12836ab43ccffdedb82b4d4a25af2d4ad4060b7051fa8f2a.webp",
+        "src": "/assets/0aa52dc42bf5a82590dce4d97ae17b97b9ae951315a3fa17d8ee6773b9fe844e.webp",
         "alt": "“50 Jahre Golf” lettering",
         "caption": "“50 Jahre Golf” lettering",
         "_key": "k_63fbd0e8a6e064d01ee2"
@@ -186,10 +186,10 @@
   "occasion": "unternehmen",
   "summary": "For 50 years of the VW Golf, we flew silhouettes of Golf generations over Lake Wolfgang, in sync with music and the water show.",
   "cover": {
-    "src": "/assets/6d6cab375ec9e852252a3f7e6b396153e4eb82b6bc39e7dc4ccbc57d1cc8060d.webp",
+    "src": "/assets/1926c0cbcc64c6074830ef5d45fd1bfca5d09ffa5e4b5dd06775888da1cba773.webp",
     "alt": "VW logo above the stage and Lake Wolfgang",
-    "width": 1440,
-    "height": 961
+    "width": 2400,
+    "height": 1601
   },
   "featured": false,
   "draft": false,

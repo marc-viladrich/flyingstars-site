@@ -75,7 +75,7 @@
         "title": "Een avond voor de VW Golf",
         "text": "We vliegen graag bij het Scalaria Resort aan de Wolfgangsee. Voor {{project.vw-50-golf.date.long}} boekte het resort ons voor een bijzondere gelegenheid. Volkswagen nodigde gasten uit om vijftig jaar Golf te vieren. Wij droegen bij met een droneshow.",
         "image": {
-          "src": "/assets/6d6cab375ec9e852252a3f7e6b396153e4eb82b6bc39e7dc4ccbc57d1cc8060d.webp",
+          "src": "/assets/1926c0cbcc64c6074830ef5d45fd1bfca5d09ffa5e4b5dd06775888da1cba773.webp",
           "alt": "VW-logo boven het podium en de Wolfgangsee",
           "caption": "VW-logo boven het podium en de Wolfgangsee"
         },
@@ -85,7 +85,7 @@
         "title": "De aanvraag",
         "text": "Scalaria vroeg ons ongeveer twee maanden voor de show. Omdat we al vaker samenwerkten, verliepen het overleg en de planning snel. Volkswagen wilde de geschiedenis van de Golf in beeld brengen.",
         "image": {
-          "src": "/assets/4ae248d062763d26034392e0a64b43146883fdf4c026a311f827b4b35f20481b.webp",
+          "src": "/assets/3a6dd660e5fa318d7a98afff580921db6d71d6303fb93fa0c289608acd58cede.webp",
           "alt": "Silhouet van een VW Golf boven het meer",
           "caption": "Silhouet van een VW Golf boven het meer"
         },
@@ -95,7 +95,7 @@
         "title": "De voorbereiding",
         "text": "Het uitzicht op de Wolfgangsee is een mooi decor voor lichtbeelden. Omdat we boven het water vlogen, was een uitgevallen drone extra lastig geweest. Een goede technische voorbereiding was dus belangrijk. Voor een vloeiend verloop stemden we ook af met de regie en de andere acts. De verlichting en beweging van onze drones volgden de muziek op de seconde. We pasten de routes en vlieghoogte aan de waterfonteinen en lasers aan. De vereiste vergunningen regelden we bij de Oostenrijkse luchtvaartautoriteit Austro Control.",
         "image": {
-          "src": "/assets/5965d70a0bafdb530c2aba004f3ba1b268aea05925e9bc579890ef56eb0ff861.webp",
+          "src": "/assets/3033b88843ceb4947dd11ade33fff5218c726a5af3bd8f2fac44ff5dd2915b70.webp",
           "alt": "Tekst ‘73 miljoen Golf-klanten wereldwijd’",
           "caption": "Tekst ‘73 miljoen Golf-klanten wereldwijd’"
         },
@@ -110,7 +110,7 @@
         "title": "De terugblik",
         "text": "Samen met de muziek en de lichtshow konden we mooie beelden aan de hemel tekenen. Het publiek was net zo enthousiast als wij. Voor zulke avonden is de lange reis en de nauwkeurige planning de moeite waard. We komen graag terug bij Scalaria aan de Wolfgangsee.",
         "image": {
-          "src": "/assets/c7f5446dd194ab6c12836ab43ccffdedb82b4d4a25af2d4ad4060b7051fa8f2a.webp",
+          "src": "/assets/0aa52dc42bf5a82590dce4d97ae17b97b9ae951315a3fa17d8ee6773b9fe844e.webp",
           "alt": "Tekst ‘50 Jahre Golf’",
           "caption": "Tekst ‘50 Jahre Golf’"
         },
@@ -119,25 +119,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/6d6cab375ec9e852252a3f7e6b396153e4eb82b6bc39e7dc4ccbc57d1cc8060d.webp",
+        "src": "/assets/1926c0cbcc64c6074830ef5d45fd1bfca5d09ffa5e4b5dd06775888da1cba773.webp",
         "alt": "VW-logo boven het podium en de Wolfgangsee",
         "caption": "VW-logo boven het podium en de Wolfgangsee",
         "_key": "k_0746d358a616973a64e9"
       },
       {
-        "src": "/assets/4ae248d062763d26034392e0a64b43146883fdf4c026a311f827b4b35f20481b.webp",
+        "src": "/assets/3a6dd660e5fa318d7a98afff580921db6d71d6303fb93fa0c289608acd58cede.webp",
         "alt": "Silhouet van een VW Golf boven het meer",
         "caption": "Silhouet van een VW Golf boven het meer",
         "_key": "k_6ad0dacb046a4e610801"
       },
       {
-        "src": "/assets/5965d70a0bafdb530c2aba004f3ba1b268aea05925e9bc579890ef56eb0ff861.webp",
+        "src": "/assets/3033b88843ceb4947dd11ade33fff5218c726a5af3bd8f2fac44ff5dd2915b70.webp",
         "alt": "Tekst ‘73 miljoen Golf-klanten wereldwijd’",
         "caption": "Tekst ‘73 miljoen Golf-klanten wereldwijd’",
         "_key": "k_840de46ba616690d80c7"
       },
       {
-        "src": "/assets/c7f5446dd194ab6c12836ab43ccffdedb82b4d4a25af2d4ad4060b7051fa8f2a.webp",
+        "src": "/assets/0aa52dc42bf5a82590dce4d97ae17b97b9ae951315a3fa17d8ee6773b9fe844e.webp",
         "alt": "Tekst ‘50 Jahre Golf’",
         "caption": "Tekst ‘50 Jahre Golf’",
         "_key": "k_63fbd0e8a6e064d01ee2"
@@ -186,10 +186,10 @@
   "occasion": "unternehmen",
   "summary": "Voor 50 jaar VW Golf vlogen we silhouetten van Golf-generaties boven de Wolfgangsee, afgestemd op muziek en de watershow.",
   "cover": {
-    "src": "/assets/6d6cab375ec9e852252a3f7e6b396153e4eb82b6bc39e7dc4ccbc57d1cc8060d.webp",
+    "src": "/assets/1926c0cbcc64c6074830ef5d45fd1bfca5d09ffa5e4b5dd06775888da1cba773.webp",
     "alt": "VW-logo boven het podium en de Wolfgangsee",
-    "width": 1440,
-    "height": 961
+    "width": 2400,
+    "height": 1601
   },
   "featured": false,
   "draft": false,
