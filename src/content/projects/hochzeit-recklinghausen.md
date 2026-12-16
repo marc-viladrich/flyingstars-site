@@ -22,10 +22,10 @@
     "field": "drones"
   },
   "cover": {
-    "src": "/assets/6016813291a6eb4e16eb8e9ac96c16f98a3cb67c40762d7d785497d35ced45bf.webp",
+    "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
     "alt": "Das Brautpaar als Silhouette in einem Herz aus Drohnen",
-    "width": 1920,
-    "height": 1080
+    "width": 1400,
+    "height": 897
   },
   "showcase": {
     "route": "hochzeit-recklinghausen",
@@ -103,7 +103,7 @@
         "title": "Die Familie plant die Überraschung.",
         "text": "Vier Monate vor der Hochzeit fragte die Familie des Brautpaars an. Für den 29. Juni 2024 entstand eine Show mit {{project.hochzeit-recklinghausen.drones}} Drohnen. Motive und Musik wurden mit der Familie abgestimmt.",
         "image": {
-          "src": "/assets/6016813291a6eb4e16eb8e9ac96c16f98a3cb67c40762d7d785497d35ced45bf.webp",
+          "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
           "alt": "Das Brautpaar als Silhouette in einem Herz aus Drohnen",
           "caption": "Das Brautpaar als Silhouette in einem Herz aus Drohnen"
         },
@@ -113,7 +113,7 @@
         "title": "Die Startfläche bleibt unbemerkt.",
         "text": "Ein Nachbargrundstück bot Platz für Start und Landung. FlyingStars richtete die Fläche ohne Wissen des Brautpaars ein und sicherte sie ab. Auf dem ungeeigneten Untergrund bekam jede Drohne eine mobile Holzplattform.",
         "image": {
-          "src": "/assets/e45d70213b0e1d8b6ec09e4766f5163d25535d7ed32d94366208c3b8e4a443b3.webp",
+          "src": "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg",
           "alt": "Zwei Blüten aus violetten und blauen Drohnen über Bäumen in Recklinghausen",
           "caption": "Zwei Blüten aus violetten und blauen Drohnen über Bäumen in Recklinghausen"
         },
@@ -123,24 +123,24 @@
         "title": "Die Show wartet das Gewitter ab.",
         "text": "Eine Gewitterfront verzögerte den Start. Das Team packte die bereits aufgestellten Drohnen wieder ein und verschob die Show in Absprache mit der Familie. Später konnten Tauben, Ringe, Herzen und persönliche Initialen fliegen.",
         "image": {
-          "src": "/assets/7295a311e99c4c2005c27adc297dfb012da36338f71fb9498383fbd9bd828fd7.webp",
-          "alt": "Ein Herz mit Pfeil aus Drohnen über den Gästen",
-          "caption": "Ein Herz mit Pfeil aus Drohnen über den Gästen"
+          "src": "/assets/729a9e18370077a1608a1907dbde56baf9f04f66040b20c5cdc135ac15372e51.webp",
+          "alt": "Zwei Eheringe mit Diamant aus Drohnen über den Bäumen",
+          "caption": "Zwei Eheringe mit Diamant aus Drohnen über den Bäumen"
         },
         "_key": "k_26b3f06503fe72781b89"
       }
     ],
     "gallery": [
       {
-        "src": "/assets/6016813291a6eb4e16eb8e9ac96c16f98a3cb67c40762d7d785497d35ced45bf.webp",
+        "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
         "alt": "Das Brautpaar als Silhouette in einem Herz aus Drohnen",
         "caption": "Das Brautpaar als Silhouette in einem Herz aus Drohnen",
         "_key": "k_cea905018f035d251536"
       },
       {
-        "src": "/assets/7295a311e99c4c2005c27adc297dfb012da36338f71fb9498383fbd9bd828fd7.webp",
-        "alt": "Ein Herz mit Pfeil aus Drohnen über den Gästen",
-        "caption": "Ein Herz mit Pfeil aus Drohnen über den Gästen",
+        "src": "/assets/729a9e18370077a1608a1907dbde56baf9f04f66040b20c5cdc135ac15372e51.webp",
+        "alt": "Zwei Eheringe mit Diamant aus Drohnen über den Bäumen",
+        "caption": "Zwei Eheringe mit Diamant aus Drohnen über den Bäumen",
         "_key": "k_a4425985b2f98f5bd10f"
       }
     ],

@@ -85,7 +85,7 @@
         "title": "De familie plant de verrassing.",
         "text": "De familie van het bruidspaar nam vier maanden voor de bruiloft contact op. Voor 29 juni 2024 werd een show met {{project.hochzeit-recklinghausen.drones}} drones voorbereid. Motieven en muziek werden met de familie afgestemd.",
         "image": {
-          "src": "/assets/6016813291a6eb4e16eb8e9ac96c16f98a3cb67c40762d7d785497d35ced45bf.webp",
+          "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
           "alt": "Het bruidspaar als silhouet in een hart van drones",
           "caption": "Het bruidspaar als silhouet in een hart van drones"
         },
@@ -95,7 +95,7 @@
         "title": "De startplek blijft onopgemerkt.",
         "text": "Een naburig perceel bood ruimte voor start en landing. FlyingStars richtte het terrein in en zette het af zonder dat het bruidspaar het wist. Iedere drone kreeg een mobiel houten platform vanwege de ongeschikte ondergrond.",
         "image": {
-          "src": "/assets/e45d70213b0e1d8b6ec09e4766f5163d25535d7ed32d94366208c3b8e4a443b3.webp",
+          "src": "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg",
           "alt": "Twee bloemen van paarse en blauwe drones boven bomen in Recklinghausen",
           "caption": "Twee bloemen van paarse en blauwe drones boven bomen in Recklinghausen"
         },
@@ -105,9 +105,9 @@
         "title": "De show wacht tot het onweer voorbij is.",
         "text": "Onweer vertraagde de start. Het team pakte de drones weer in en verschoof de show in overleg met de familie. Later konden duiven, ringen, harten en de initialen van het paar alsnog vliegen.",
         "image": {
-          "src": "/assets/7295a311e99c4c2005c27adc297dfb012da36338f71fb9498383fbd9bd828fd7.webp",
-          "alt": "Een hart met een pijl van drones boven de gasten",
-          "caption": "Een hart met een pijl van drones boven de gasten"
+          "src": "/assets/729a9e18370077a1608a1907dbde56baf9f04f66040b20c5cdc135ac15372e51.webp",
+          "alt": "Twee trouwringen met een diamant van drones boven de bomen",
+          "caption": "Twee trouwringen met een diamant van drones boven de bomen"
         },
         "_key": "k_26b3f06503fe72781b89"
       }
@@ -118,15 +118,15 @@
     },
     "gallery": [
       {
-        "src": "/assets/6016813291a6eb4e16eb8e9ac96c16f98a3cb67c40762d7d785497d35ced45bf.webp",
+        "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
         "alt": "Het bruidspaar als silhouet in een hart van drones",
         "caption": "Het bruidspaar als silhouet in een hart van drones",
         "_key": "k_cea905018f035d251536"
       },
       {
-        "src": "/assets/7295a311e99c4c2005c27adc297dfb012da36338f71fb9498383fbd9bd828fd7.webp",
-        "alt": "Een hart met een pijl van drones boven de gasten",
-        "caption": "Een hart met een pijl van drones boven de gasten",
+        "src": "/assets/729a9e18370077a1608a1907dbde56baf9f04f66040b20c5cdc135ac15372e51.webp",
+        "alt": "Twee trouwringen met een diamant van drones boven de bomen",
+        "caption": "Twee trouwringen met een diamant van drones boven de bomen",
         "_key": "k_a4425985b2f98f5bd10f"
       }
     ],
@@ -205,10 +205,10 @@
   },
   "summary": "Een privébruiloft in Recklinghausen kreeg een eigen verrassingsshow met {{project.hochzeit-recklinghausen.drones}} drones.",
   "cover": {
-    "src": "/assets/6016813291a6eb4e16eb8e9ac96c16f98a3cb67c40762d7d785497d35ced45bf.webp",
+    "src": "/assets/6f87318c8ba7ec4222fce6df0b1c2165221f96fb74586e85681af7c45100294a.webp",
     "alt": "Het bruidspaar als silhouet in een hart van drones",
-    "width": 1920,
-    "height": 1080
+    "width": 1400,
+    "height": 897
   },
   "featured": false,
   "draft": false,
