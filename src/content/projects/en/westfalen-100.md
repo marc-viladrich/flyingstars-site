@@ -96,7 +96,7 @@
         "title": "A surprise for the employees",
         "text": "As a grand finale for the anniversary celebration of Westfalen AG, we had the privilege of flying a completely customised drone show as a surprise for the guests.\n\nVenue: Albersloher Weg 32, 48155 Münster.",
         "image": {
-          "src": "/assets/b0e59dcc6b4aa16f62a13d4f05415e0323f469e39516f557b1d4ae7d56f6fc7a.webp",
+          "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",
           "alt": "Anniversary horse with the words “100 years”",
           "caption": "Anniversary horse with the words “100 years”"
         },
@@ -106,7 +106,7 @@
         "title": "A summer party in Münster",
         "text": "A 100th anniversary is something truly special, and for this reason, Westfalen AG opted for a summer party with many activities for the employees: there were food trucks, interactive activities, live acts, and to conclude, after the performance of a well-known German artist, our drone show.",
         "image": {
-          "src": "/assets/dd541d7db9fbc59678959535b74e994a4c4b6496770902b7581b00ec546d5b72.webp",
+          "src": "/assets/e2e10df0b116c6ac04778c589d1e8c8f7347aa9f2ce9f38fc6a40f282b6e5732.webp",
           "alt": "Münster's gabled houses as a drone formation",
           "caption": "Münster's gabled houses as a drone formation"
         },
@@ -116,7 +116,7 @@
         "title": "A storyboard for Westfalen",
         "text": "The completely customised show design was developed through intensive collaboration with our contacts at Westfalen AG. Each storyline and element draft was validated after each new step. Gradually, the final storyline emerged, fully aligned with the company's corporate identity. It was also important that all employees could understand the show, so words like \"customer love\" were also displayed in English.",
         "image": {
-          "src": "/assets/0144cc5f4f3ca93d33a4d13c9cc0b6ce5aa0afddc618c840adcd17b1599e92ff.webp",
+          "src": "/assets/2d2d978ec44ff2448c8165edb77606abdc7bca6b9d5a723c4a9e86da1fda5d03.webp",
           "alt": "Jumping Westfalen horse",
           "caption": "Jumping Westfalen horse"
         },
@@ -125,25 +125,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/b0e59dcc6b4aa16f62a13d4f05415e0323f469e39516f557b1d4ae7d56f6fc7a.webp",
+        "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",
         "alt": "Anniversary horse with the words “100 years”",
         "caption": "Anniversary horse with the words “100 years”",
         "_key": "k_808c0bff8b403d0673f9"
       },
       {
-        "src": "/assets/dd541d7db9fbc59678959535b74e994a4c4b6496770902b7581b00ec546d5b72.webp",
+        "src": "/assets/e2e10df0b116c6ac04778c589d1e8c8f7347aa9f2ce9f38fc6a40f282b6e5732.webp",
         "alt": "Münster's gabled houses as a drone formation",
         "caption": "Münster's gabled houses as a drone formation",
         "_key": "k_2f31e1191e5886ec6593"
       },
       {
-        "src": "/assets/cebe9f805ab0de92bdf69dfb006608deee2c46827a946783bd16b07dee9398b8.webp",
+        "src": "/assets/2dc5637cd789f2d4e510b86aec9923e56e46cc1bdadc80238ba33c2483cef94d.webp",
         "alt": "Glowing Medical heart",
         "caption": "Glowing Medical heart",
         "_key": "k_ed64a596f6814ac70203"
       },
       {
-        "src": "/assets/0144cc5f4f3ca93d33a4d13c9cc0b6ce5aa0afddc618c840adcd17b1599e92ff.webp",
+        "src": "/assets/2d2d978ec44ff2448c8165edb77606abdc7bca6b9d5a723c4a9e86da1fda5d03.webp",
         "alt": "Jumping Westfalen horse",
         "caption": "Jumping Westfalen horse",
         "_key": "k_a0758e7cd084f44d7a38"
@@ -240,10 +240,10 @@
   },
   "summary": "For Westfalen AG's 100th anniversary, we flew the Westfalen horse, Münster's gabled houses and the company's values.",
   "cover": {
-    "src": "/assets/b0e59dcc6b4aa16f62a13d4f05415e0323f469e39516f557b1d4ae7d56f6fc7a.webp",
+    "src": "/assets/1ddb6cd6b72cc1490cb4ac1d917976ccb688085e0aa360ca7bcc4935f26f1351.webp",
     "alt": "Anniversary horse with the words “100 years”",
-    "width": 1440,
-    "height": 818
+    "width": 1920,
+    "height": 1014
   },
   "featured": false,
   "draft": false,
