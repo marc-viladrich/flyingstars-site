@@ -101,7 +101,7 @@
         "title": "Drones above the festival lake",
         "text": "For the SonneMondSterne Festival, we had the opportunity to fly the first drone show in front of over 30,000 visitors.\n\nVenue: Festival grounds, Wetteraweg, Saalburg-Ebersdorf.",
         "image": {
-          "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
+          "src": "/assets/0461269509e44b471a7701e7cab3a447bba3a810439271bca606e317da7a3735.webp",
           "alt": "Green cube above the festival grounds",
           "caption": "Green cube above the festival grounds"
         },
@@ -111,7 +111,7 @@
         "title": "The request",
         "text": "The SonneMondSterne Festival approached us a month before their event because they wanted to try something new at the festival. As a rehearsal for a regular drone show in the coming years, this year, in addition to the fireworks, a show was to take place.",
         "image": {
-          "src": "/assets/bddf8c7c3144ddfb9a437497d0b4334128ef1da20e2b8e05a3e98e21a633408e.webp",
+          "src": "/assets/6e7e25e2180fe65e4cfd7c76e9196654fc57ea0061d15c917f173b3e4fc349bc.webp",
           "alt": "SMS octopus above the audience",
           "caption": "SMS octopus above the audience"
         },
@@ -121,7 +121,7 @@
         "title": "The preparation",
         "text": "The client requested a very dynamic show to match the electronic music. To achieve this, we developed elements such as the running text and the character. Additionally, the show was to be flown behind a stage and over the lake. The lake also had varying water levels, which complicated the planning based on satellite images.",
         "image": {
-          "src": "/assets/d3df3e0c5e3c08cdbd3b8768f6ab629a0f8e1c615699d210a3d31547ec739ed4.webp",
+          "src": "/assets/a15df0fd80178e3a3a1422dcf753fe78415908e1d66dc01144ea411716897139.webp",
           "alt": "Figure glowing purple",
           "caption": "Figure glowing purple"
         },
@@ -136,7 +136,7 @@
         "title": "The outcome",
         "text": "The client and the guests were very impressed by the drone show. For the SonneMondSterne Festival, it was a successful experiment. At the time, larger shows with more drones were planned for future editions.",
         "image": {
-          "src": "/assets/8b7c6fa923204c2241d1ae2fac85dc1eb42aa2b2c0340f578ec5097fd2d77678.webp",
+          "src": "/assets/bc412c79c22f330179cea53a9a7895220b8c8cc9c6fb2261516d67e681e17227.webp",
           "alt": "Circular light formation",
           "caption": "Circular light formation"
         },
@@ -145,25 +145,25 @@
     ],
     "gallery": [
       {
-        "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
+        "src": "/assets/0461269509e44b471a7701e7cab3a447bba3a810439271bca606e317da7a3735.webp",
         "alt": "Green cube above the festival grounds",
         "caption": "Green cube above the festival grounds",
         "_key": "k_0480f579859a0b262323"
       },
       {
-        "src": "/assets/d3df3e0c5e3c08cdbd3b8768f6ab629a0f8e1c615699d210a3d31547ec739ed4.webp",
+        "src": "/assets/a15df0fd80178e3a3a1422dcf753fe78415908e1d66dc01144ea411716897139.webp",
         "alt": "Figure glowing purple",
         "caption": "Figure glowing purple",
         "_key": "k_e5d5ca3d88da0585d139"
       },
       {
-        "src": "/assets/bddf8c7c3144ddfb9a437497d0b4334128ef1da20e2b8e05a3e98e21a633408e.webp",
+        "src": "/assets/6e7e25e2180fe65e4cfd7c76e9196654fc57ea0061d15c917f173b3e4fc349bc.webp",
         "alt": "SMS octopus above the audience",
         "caption": "SMS octopus above the audience",
         "_key": "k_410728ad0b384baf9ceb"
       },
       {
-        "src": "/assets/8b7c6fa923204c2241d1ae2fac85dc1eb42aa2b2c0340f578ec5097fd2d77678.webp",
+        "src": "/assets/bc412c79c22f330179cea53a9a7895220b8c8cc9c6fb2261516d67e681e17227.webp",
         "alt": "Circular light formation",
         "caption": "Circular light formation",
         "_key": "k_4b24546d017006d27aa4"
@@ -236,10 +236,10 @@
   },
   "summary": "For SonneMondSterne, we flew the festival's first drone show above the lake in front of over 30,000 visitors.",
   "cover": {
-    "src": "/assets/b41bcf6ebef22049bf015498d707663c1e71fb4bc074e088bb06ef36d712e120.webp",
+    "src": "/assets/0461269509e44b471a7701e7cab3a447bba3a810439271bca606e317da7a3735.webp",
     "alt": "Green cube above the festival grounds",
-    "width": 426,
-    "height": 240
+    "width": 2400,
+    "height": 1350
   },
   "featured": false,
   "draft": false,
