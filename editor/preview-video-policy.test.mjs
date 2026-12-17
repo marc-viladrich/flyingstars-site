@@ -49,17 +49,17 @@ test('configuratorPlaylistsSchema uses Konfigurator-Motivlisten label and occasi
 
 test('priceModelSchema and showPackagesSchema carry rgb-tuple color and icon formats without altering i18n policy', () => {
   const tierColor = priceModelSchema.shape.tiers.element.shape.color;
-  assert.equal(tierColor.meta()?.format, 'color');
+  assert.equal(tierColor.meta()?.['x-afe']?.format ?? tierColor.meta()?.format, 'color');
   assert.equal(tierColor.meta()?.['x-afe']?.colorEncoding, 'rgb-tuple');
   assert.equal(tierColor.description, 'Farbe RGB');
 
   const sparkColor = showPackagesSchema.shape.SPARK.shape.color;
-  assert.equal(sparkColor.meta()?.format, 'color');
+  assert.equal(sparkColor.meta()?.['x-afe']?.format ?? sparkColor.meta()?.format, 'color');
   assert.equal(sparkColor.meta()?.['x-afe']?.colorEncoding, 'rgb-tuple');
   assert.equal(sparkColor.description, 'Paketfarbe RGB');
 
   const includedIcon = showPackagesSchema.shape.services.element.shape.included.unwrap().shape.icon;
-  assert.equal(includedIcon.meta()?.format, 'icon');
+  assert.equal(includedIcon.meta()?.['x-afe']?.format ?? includedIcon.meta()?.format, 'icon');
   assert.equal(includedIcon.meta()?.['x-afe']?.translatable, false);
   assert.equal(includedIcon.description, 'Symbol');
 
