@@ -288,14 +288,19 @@ test.describe('configured public IDs', () => {
     expect(requests.get(page)).toHaveLength(1);
   });
 
-  test('legal pages remain readable; EN/NL footer settings close back to their trigger', async ({ page }) => {
+  test('legal pages show the banner and stay readable; EN/NL footer settings close back to their trigger', async ({ page }) => {
     for (const [locale, label] of [['en', 'Privacy settings'], ['nl', 'Privacyinstellingen']]) {
       await page.goto(localizedHref('/datenschutz/', locale));
-      await expect(consent(page)).toBeHidden();
+      await expect(consent(page)).toBeVisible(); // Marc, 17.12.2026: also here, so readers can decline right away.
+      await expect(page.locator('main')).not.toHaveAttribute('inert');
+      await expect(page.locator('main h1')).toBeVisible(); // The text stays readable next to the small banner.
+      // Decline right here; the banner covers the reopen control until a decision, as on every page.
+      await consent(page).locator('[data-role=necessary]').click(); await expect(consent(page)).toBeHidden();
       const reopen = page.getByRole('button', { name: label, exact: true });
       await reopen.click(); await expect(settings(page)).toBeVisible();
       await page.keyboard.press('Escape'); await expect(reopen).toBeFocused();
       await expect(page.locator('main')).not.toHaveAttribute('inert');
+      await page.evaluate(() => localStorage.clear()); // Next locale starts undecided again.
     }
     expect(requests.get(page)).toEqual([]);
   });

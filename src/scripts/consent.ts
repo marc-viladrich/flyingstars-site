@@ -198,9 +198,9 @@ async function initConsent(element: HTMLElement) {
     }
     return stylesPromise;
   };
-  // Rechtstexte ohne Banner lesbar halten, in allen Sprachen (Slugs aus src/i18n/url-slugs.mjs: /impressum/, /datenschutz/).
-  const LEGAL_PAGE = /\/(datenschutz|impressum|privacy-policy|legal-notice|privacy|juridische-kennisgeving)\/$/;
-  const shouldAutoShow = !previous && !LEGAL_PAGE.test(location.pathname);
+  // Banner auf jeder Seite, auch auf Datenschutz und Impressum (Marc, 17.12.2026): Es ist klein und blockiert nichts,
+  // und wer dort liest, soll direkt ablehnen können, ohne die Seite zu wechseln.
+  const shouldAutoShow = !previous;
   if (shouldAutoShow) await ensureConsentStyles();
   await CookieConsent.run({
     mode: 'opt-in', revision: consentRevision(config), autoShow: false,
@@ -335,7 +335,7 @@ async function initConsent(element: HTMLElement) {
       if (!record) { try { localStorage.removeItem(CONSENT_KEY); } catch { /* next read fails closed */ } }
       if (record && document.documentElement.classList.contains('show--consent') && !reopened) CookieConsent.hide();
       // Expired or cleared: ask again, as a fresh page load would.
-      if (!record && !LEGAL_PAGE.test(location.pathname)) void ensureConsentStyles().then(() => { CookieConsent.show(true); syncToggles(); }, () => {});
+      if (!record) void ensureConsentStyles().then(() => { CookieConsent.show(true); syncToggles(); }, () => {});
       syncToggles();
     } else if (record) current = record; // Same choices, possibly re-saved with a later expiry.
     if (current) scheduleExpiry(current.expiresAt); else clearTimeout(expiryTimer);
