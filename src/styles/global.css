@@ -362,9 +362,14 @@ html.motion-paused { scroll-behavior: auto !important; }
   html *, html *::before, html *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   html { scroll-behavior: auto !important; }
 }
-/* Seitenwechsel ohne Übergang (Marc, 16.12.2026): View Transitions und Fade sind entfernt, weil Chrome beim Wechsel
-   weiß aufblitzte. Gegen Weiß vor dem ersten Bild: <meta name="color-scheme" content="dark"> und der Grund als
-   Inline-Stil am <html> in Base.astro. */
+/* Native Überblendung bei internen Seitenwechseln. Weitere Klicks bleiben möglich. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  html.motion-paused { view-transition-name: none; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(root) { animation-duration: var(--dur-quick); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-timing-function: ease-out; }
+}
 
 /* Unterstrich-Effekt für eigenständige Textlinks: EINE Regel für die ganze Seite (Runde 20c, Marc 04.11.2026: einheitlich
    und zentral gepflegt). Linie im Logoverlauf, zeichnet sich in 0,4 s von links ein und zieht sich nach rechts zurück,
