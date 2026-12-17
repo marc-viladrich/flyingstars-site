@@ -10,6 +10,7 @@ sm|urlset::before,sm|sitemapindex::before{display:block;margin-bottom:.5rem;colo
  content:'Sitemap'}
 sm|urlset::after,sm|sitemapindex::after{display:block;margin-top:3rem;color:#968b7b;font-size:.875rem;
  content:'Diese Datei ist für Suchmaschinen. Sie nennt alle Seiten von flyingstars.art, die in Suchergebnissen erscheinen sollen.'}
+sm|sitemapindex::after{content:'Diese Datei ist für Suchmaschinen. Sie verweist auf die Liste aller Seiten von flyingstars.art, die in Suchergebnissen erscheinen sollen.'}
 sm|url,sm|sitemap{display:block;padding:.875rem 0;border-bottom:1px solid #2a2522}
 sm|loc{display:block;color:#ede6da;overflow-wrap:anywhere}
 sm|lastmod{display:block;color:#968b7b;font-size:.8125rem}
