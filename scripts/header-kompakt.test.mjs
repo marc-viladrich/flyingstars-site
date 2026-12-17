@@ -32,10 +32,10 @@ test('Handy: Sprachwahl ohne Übersetzungssymbol, Kopfknöpfe optisch klein mit 
   const mobile = lang.match(/@media \(--mobile\) \{([\s\S]*?)\n  \}/);
   assert.ok(mobile, 'LanguageSwitch braucht einen --mobile-Block');
   assert.match(mobile[1], /\.lang-btn :global\(\.ico\) \{ display: none; \}/);
-  assert.match(mobile[1], /\.lang-btn::after \{ content: ""; position: absolute; inset: calc\(-0\.1875rem - 1px\); \}/);
+  assert.match(mobile[1], /\.lang-btn::after \{ content: ""; position: absolute; inset: -0\.25rem; \}/);
   const css = read('src/styles/global.css');
-  assert.match(css, /:is\(\.nav, \.mobile-menu \.top\) :is\(\.motion-btn, \.menu-btn\)::after \{ content: ""; position: absolute; inset: calc\(-0\.1875rem - 1px\); \}/);
-  // ::after sitzt an der Padding-Box: 2.375rem − 2 px Kontur + 2 × (0.1875rem + 1 px) = 2.75rem = 44 px; der kleinste Abstand (--space-1-5 = 0.375rem) lässt die Flächen nur berühren.
+  assert.match(css, /:is\(\.nav, \.mobile-menu \.top\) :is\(\.motion-btn, \.menu-btn\)::after \{ content: ""; position: absolute; inset: -0\.25rem; \}/);
+  // ::after sitzt an der Padding-Box: 2.375rem − 2 × 0.0625rem Kontur + 2 × 0.25rem = 2.75rem = 44 px; der kleinste Abstand (--space-1-5 = 0.375rem) lässt die Flächen nur berühren.
   assert.match(css, /--space-1-5: 0\.375rem;/);
 });
 

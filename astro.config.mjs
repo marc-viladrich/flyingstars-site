@@ -7,6 +7,7 @@ import {routeBrowserUi,editorBrowserUi} from './scripts/browser-ui-graph.mjs';
 import {routeCss} from './scripts/route-css.mjs';
 import {contactPhpData} from './scripts/contact-php-build.mjs';
 import {sitemapStyle} from './scripts/sitemap-style.mjs';
+import {unresolvedTokens} from './scripts/unresolved-tokens.mjs';
 const markerIntegration='astro-frontend-editor/astro/markers';
 // Editor-Vorschaubuild (AFE_MODE=editor, nur für den Editor, nie öffentlich): Feldmarker an, und alles weg, was nur die
 // ausgelieferte Site braucht. CSS-Zuschnitt je Route, Routen-Wörterbücher, PHP-Formulardaten, Sitemap und Bildumrechnung
@@ -15,7 +16,7 @@ const markerIntegration='astro-frontend-editor/astro/markers';
 const isEditor=process.env.AFE_MODE==='editor';
 const editorIntegrations=isEditor?[(await import(markerIntegration)).default(),editorBrowserUi()]:[];
 import {sitemapOptions} from './src/i18n/sitemap.mjs';
-const publicIntegrations=isEditor?[]:[routeCss(), routeBrowserUi(), contactPhpData(), sitemap(sitemapOptions()), sitemapStyle()];
+const publicIntegrations=isEditor?[]:[routeCss(), routeBrowserUi(), contactPhpData(), sitemap(sitemapOptions()), sitemapStyle(), unresolvedTokens()];
 import {DEFAULT_BUILD_ORIGIN,mediaHosts} from './src/site-policy.mjs';
 import { LOCALES } from './src/i18n/routing.mjs';
 

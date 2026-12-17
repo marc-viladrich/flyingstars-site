@@ -7,8 +7,11 @@ import { processEntries } from '../lib/lists';
 interface Item { title?: string; text?: string; duration?: string; when?: string; value?: string | import('../content/business-facts.mjs').BusinessRef; label?: string; gate?: boolean }
 interface Props { items: Item[]; variant: 'steps' | 'milestones' | 'flow' | 'metro'; level?: 'h2' | 'h3'; class?: string }
 const { items, variant, level: T = 'h3', class: extra } = Astro.props;
-// Texte und Werte dürfen freigegebene Faktenplatzhalter tragen (Dauer, Angebot, Kontakt): eine Projektion für alle Varianten
-const entries = processEntries(items.map((item) => ({ ...item, text: factText(item.text, locale) })));
+// Jedes Textfeld eines Schritts darf freigegebene Faktenplatzhalter tragen (Dauer, Angebot, Kontakt), nicht nur der
+// Fließtext: Die Zeitangabe („3,5 h Aufbau · {{duration.outdoor.min}}–… Min Show“) stand am 17.12.2026 unaufgelöst live,
+// weil nur `text` projiziert wurde. Deshalb eine Projektion über alle Zeichenkettenfelder; scripts/unresolved-tokens.mjs
+// lässt jeden öffentlichen Build scheitern, in dem trotzdem ein Platzhalter übrig bleibt.
+const entries = processEntries(items.map((item) => Object.fromEntries(Object.entries(item).map(([key, value]) => [key, typeof value === 'string' ? factText(value, locale) : value])) as Item));
 const cls = { steps: 'steps', milestones: 'ms', flow: 'lf-steps', metro: 'ruler' }[variant];
 ---
 <ol class:list={['process-list', cls, extra]} data-tl={variant === 'milestones' ? '' : undefined} data-reveal-group={['flow', 'metro'].includes(variant) ? '' : undefined} style={`--n:${items.length}`}>

@@ -806,10 +806,10 @@ details[data-disclosure] > [data-disclosure-panel] { contain: layout; }
 @media (--nav-collapsed) { .nav { gap:var(--space-2-5); } .motion-btn { margin-left:auto;width:2.75rem;height:2.75rem; } .language-switch { margin-left:auto; } .language-switch ~ .motion-btn, .motion-btn ~ .menu-btn { margin-left:0; } }
 @media (--compact) { .nav, .mobile-menu .top { gap: var(--space-1-5); } }
 /* Handy (Marc, 17.12.2026): Kopfzeile kompakter. Pause und Menü optisch 2.375rem, die Trefferfläche bleibt über ::after
-   44 × 44 px (::after sitzt an der Padding-Box, daher 1px Kontur dazu); Sprachwahl genauso in LanguageSwitch.astro. Wächter: scripts/header-kompakt.test.mjs */
+   44 × 44 px (::after sitzt an der Padding-Box, daher die Kontur in den −0,25 rem eingerechnet); Sprachwahl genauso in LanguageSwitch.astro. Wächter: scripts/header-kompakt.test.mjs */
 @media (--mobile) {
   :is(.nav, .mobile-menu .top) :is(.motion-btn, .menu-btn) { position: relative; width: 2.375rem; height: 2.375rem; }
-  :is(.nav, .mobile-menu .top) :is(.motion-btn, .menu-btn)::after { content: ""; position: absolute; inset: calc(-0.1875rem - 1px); }
+  :is(.nav, .mobile-menu .top) :is(.motion-btn, .menu-btn)::after { content: ""; position: absolute; inset: -0.25rem; }
 }
 /* Runde 25, seit Runde 15 auf jeder Fenstergröße: Kopfzeile weicht beim Runterscrollen aus (nav-away, site.ts); klebende
    Reiter und Köpfe rücken nach */
