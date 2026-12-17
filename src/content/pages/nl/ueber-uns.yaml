@@ -182,16 +182,16 @@ sections:
     tags:
       - ueber-uns-moritz
     _key: k_89bce7cd130ab4ebbd41
-translationSourceHash: a5c7bf571d086ab1414f27a361d419411246cc4ceb583161b930a40a2ecc2204
+translationSourceHash: 03da4cdc6d95a0469a11c4307a80d09f1ee63495a830639951394e62143a8183
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: a5c7bf571d086ab1414f27a361d419411246cc4ceb583161b930a40a2ecc2204
+  sourceFingerprint: 03da4cdc6d95a0469a11c4307a80d09f1ee63495a830639951394e62143a8183
   fields:
     - address: /description
-      sourceFingerprint: 1f73318f1e3484b0c664724aaa99a3a778be755968555027203cc2584a5c8466
+      sourceFingerprint: 49ecbdef555975152bad008a0e71bea433f5e0c8453759f0b581552d850fc3c5
       targetFingerprint: e623e343f2d0ea9a9bedf9a6ccb6a194fee3c26231f8cb7980237960f2f92c2c
       status: adopted-existing
     - address: /navLabel

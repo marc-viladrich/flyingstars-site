@@ -1,0 +1,11 @@
+{
+  "name": "ABUS",
+  "logo": {
+    "src": "/media/wordpress/a5465b267911f8c5cf05d2785c95cdc1200988d7ccf2a64aeeea8f53a249f2f9.png",
+    "alt": "ABUS",
+    "width": 400,
+    "height": 200
+  },
+  "detail": false,
+  "order": 19
+}

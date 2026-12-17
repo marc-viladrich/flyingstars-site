@@ -1,22 +1,32 @@
 ---
+import { afe } from './editor-marks';
 import {projectFactPath} from '../content/project-facts.mjs';
 import {field} from 'astro-frontend-editor/markers';
 import {forPath} from '../i18n/server';
 const {locale}=forPath(Astro.url.pathname);
 import {factText} from '../content/show-extras.mjs';
 import { factColumns } from '../lib/lists';
-interface Fact { logo?: { src: string; srcset?: string; width: number; height: number; alt: string }; factRef?: unknown; label: string; value?: string | number | import('../content/business-facts.mjs').BusinessRef | {project:string;field:string;display?:string}; unit?: string; text?: string; count?: number }
-interface Props { items: Fact[]; variant?: 'metrics' | 'tempo' | 'numbers' | 'credits' | 'hero' | 'story' | 'spotlight' | 'eco' | 'spec'; label?: string }
-const marker=(value:unknown)=>value&&typeof value==='object'&&'project'in value&&'field'in value?field({collection:'projectFacts',id:'configuration'},projectFactPath(value),{mode:'panel'}):{};
-const { items, variant = 'metrics', label } = Astro.props;
+type Attrs = Record<string, unknown>;
+// attrs: Editor-Marker des Aufrufers je Eintrag (item = Zeile, label = Bezeichnung, value = Wert, wenn der Wert keine
+// Faktenreferenz ist) und für die ganze Liste (Props.attrs, z. B. blocks()). Außerhalb des Editor-Builds sind sie leer.
+interface Fact { logo?: { src: string; srcset?: string; width: number; height: number; alt: string }; factRef?: unknown; label: string; value?: string | number | import('../content/business-facts.mjs').BusinessRef | {project:string;field:string;display?:string}; unit?: string; text?: string; count?: number; attrs?: { item?: Attrs; label?: Attrs; value?: Attrs } }
+interface Props { items: Fact[]; variant?: 'metrics' | 'tempo' | 'numbers' | 'credits' | 'hero' | 'story' | 'spotlight' | 'eco' | 'spec'; label?: string; attrs?: Attrs }
+// Faktenreferenzen gehören ihrem Fakten-Datensatz, nicht der Seite: Projektfakten (projectFacts, im Projekt-Panel als
+// „Eckdaten“ gezeigt) und Geschäftsfakten (businessFacts, {fact}). Ein formatierter Wert wird im Panel bearbeitet.
+const marker=(value:unknown)=>!value||typeof value!=='object'?{}
+  :'project'in value&&'field'in value?field({collection:'projectFacts',id:'configuration'},projectFactPath(value),{mode:'panel'})
+  :'fact'in value&&typeof value.fact==='string'?field({collection:'businessFacts',id:'configuration'},[value.fact,'value'],{mode:'panel'}):{};
+const valueMarker=(item:Fact)=>{const own=marker(item.factRef??item.value);return Object.keys(own).length?own:item.attrs?.value??{};};
+const { items, variant = 'metrics', label, attrs = {} } = Astro.props;
 const root = { metrics: 'sheet', tempo: 'tempo-facts', numbers: 'c-numbers', credits: 'c-credits mono', hero: 'lh-facts', story: 'ls-facts', spotlight: 'sp-facts', eco: 'eco-facts', spec: 'spec mono' }[variant];
 const itemClass = variant === 'metrics' ? 'cell' : variant === 'numbers' ? 'c-num' : variant === 'eco' ? 'fact' : undefined;
 const labelClass = variant === 'metrics' ? 'k mono' : variant === 'eco' ? 'fk mono' : ['tempo', 'hero', 'story', 'spotlight'].includes(variant) ? 'mono' : undefined;
 ---
-<dl class:list={['fact-list', root]} aria-label={label} data-columns={items.length} style={`--fact-columns:${factColumns(items.length)}`}>
-  {items.map((item, i) => <div class={itemClass}>
-    <dt class={labelClass}>{item.label}</dt>
-    {item.value !== undefined && item.value !== '' && <dd {...marker(item.factRef??item.value)} class:list={['fact-value', { v: variant === 'metrics' || variant === 'tempo', fn: variant === 'eco', g: variant === 'eco' && item.unit === '%', o: variant === 'eco' && i === 1 && items.length > 2 }]} data-count={item.count}>
+<dl class:list={['fact-list', root]} aria-label={label} data-columns={items.length} style={`--fact-columns:${factColumns(items.length)}`} data-afe={afe(attrs)}>
+  {items.map((item, i) => <div class={itemClass} data-afe={afe(item.attrs?.item)}>
+    {/* Mit eigenem Marker als set:text, sonst hängte der Marker-Compiler denselben Marker ein zweites Mal an */}
+    <dt class={labelClass} data-afe={afe(item.attrs?.label)}>{item.attrs?.label ? <Fragment set:text={item.label} /> : item.label}</dt>
+    {item.value !== undefined && item.value !== '' && <dd data-afe={afe(valueMarker(item))} class:list={['fact-value', { v: variant === 'metrics' || variant === 'tempo', fn: variant === 'eco', g: variant === 'eco' && item.unit === '%', o: variant === 'eco' && i === 1 && items.length > 2 }]} data-count={item.count}>
       {variant === 'spec' ? <b>{factText(item.value,locale)}</b> : variant === 'eco' && item.unit === '%' ? <span data-to={factText(item.value,locale)}>{factText(item.value,locale)}</span> : factText(item.value,locale)}{item.unit && <small>{item.unit}</small>}
     </dd>}
     {item.text && <dd class:list={['fact-text', { ft: variant === 'eco', t: variant === 'tempo' }]}><p>{item.text}</p>{item.logo && <img class="fact-logo" src={item.logo.src} srcset={item.logo.srcset} width={item.logo.width} height={item.logo.height} alt={item.logo.alt} loading="lazy" decoding="async" />}</dd>}

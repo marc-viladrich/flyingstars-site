@@ -5,14 +5,20 @@ import FactList from '../FactList.astro';
 import type { Section } from '../../content.config';
 import SectionHead from '../SectionHead.astro';
 import MetroLine from '../MetroLine.astro';
+import { sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'tempo' }> & { index: number };
 const { headline, text, marks, shortcut, facts = [], note, id = 'ablauf', index, kicker, surface = 'alt' } = Astro.props;
 const headingId = `${id}-h`;
 const H = index === 0 ? 'h1' : 'h2';
+// Editor-Marker (editor-marks.ts): Stationen und Kennzahlen als Listen mit Einträgen (direkt auf der Seite ziehen),
+// Wert, Bezeichnung und Text je Station direkt bearbeitbar, sofern ohne Faktenplatzhalter.
+const m = sectionMarks(Astro.props);
+const stations = marks.map((mark, i) => ({ ...mark, attrs: { item: m.item(['marks', i]), value: m.text(['marks', i, 'value']), label: m.text(['marks', i, 'label']), text: m.text(['marks', i, 'text']) } }));
+const factItems = facts.map((fact, i) => ({ ...fact, attrs: { item: m.item(['facts', i]), value: m.text(['facts', i, 'value']) } }));
 ---
 <section class:list={['section', 'tempo', { alt: surface === 'alt' }]} id={id} aria-labelledby={headingId}>
   <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} />
-  <MetroLine marks={marks} branch={shortcut} />
-  {facts.length > 0 && <FactList items={facts} variant="tempo" />}
+  <MetroLine marks={stations} branch={shortcut} attrs={m.list(['marks'])} />
+  {facts.length > 0 && <FactList items={factItems} variant="tempo" attrs={m.list(['facts'])} />}
   {note && <p class="tempo-note mono">{note}</p>}
 </section>

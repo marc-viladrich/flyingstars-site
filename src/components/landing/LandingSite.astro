@@ -1,4 +1,5 @@
 ---
+import EditableText from '../EditableText.astro';
 import {field} from 'astro-frontend-editor/markers';
 import {landingSiteContent} from '../../content/shared-blocks.mjs';
 import {factText} from '../../content/show-extras.mjs';
@@ -15,6 +16,7 @@ import type { Section } from '../../content.config';
 import SectionHead from '../SectionHead.astro';
 import Icon from '../Icon.astro';
 import { indoorScene, outdoorScene } from './site-scene';
+import { afe, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'landingSite' }> & { index: number };
 const { kicker, headline, text, variant, diagram, items, safeguards, download, points, cta, quality, id = 'location', index } = landingSiteContent(Astro.props,locale);
 // Zulassungen als Logo-Reihe unter Text und Karte (LBA, EASA, naturstrom nur mit Freigabe und vorhandener Datei, sonst
@@ -22,7 +24,11 @@ const { kicker, headline, text, variant, diagram, items, safeguards, download, p
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 const QICON = { permit: 'file-badge', sound: 'audio-lines', shield: 'shield-check', leaf: 'leaf' } as const;
-const seals = (quality ?? []).filter((q) => !q.secondary).map((q) => ({ ...q, show: Boolean(q.cleared && q.logo && existsSync(join(process.cwd(), 'public', q.logo))) }));
+const seals = (quality ?? []).map((q, at) => ({ ...q, at, show: Boolean(q.cleared && q.logo && existsSync(join(process.cwd(), 'public', q.logo))) })).filter((q) => !q.secondary);
+// Editor-Marker (editor-marks.ts): Kopf, Punkte, Siegel und Linktext gehören der Seite (Astro.props), Karte, Zonen und
+// Download dem gemeinsamen Sicherheitskonzept (sharedField). landingSiteContent() führt beides zusammen; die Marker
+// zeigen deshalb auf die Rohwerte der Seite, nicht auf das zusammengeführte Ergebnis.
+const m = sectionMarks(Astro.props);
 const sharedField=(key:string)=>Astro.props.safetyRef?field({collection:'safetyConcept',id:'configuration'},[locale,key],{mode:'panel'}):{};
 const H = index === 0 ? 'h1' : 'h2';
 const T = index === 0 ? 'h2' : 'h3';
@@ -41,10 +47,10 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
 ---
 <section class="section ls-site" id={id} aria-labelledby={`${id}-h`}>
   <div class:list={['st', `st-${variant}`]}>
-    <SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H} class="st-copy">
-      {points && points.length > 0 && <ul class="st-points">{points.map((point) => <li><Icon name="check" size={20} class="g" /><span>{point.value}</span></li>)}</ul>}
+    <SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H} class="st-copy" kickerAttrs={m.text(['kicker'])} headlineAttrs={m.text(['headline'], { format: 'inline' })} textAttrs={m.text(['text'])}>
+      {points && points.length > 0 && <ul class="st-points" data-afe={afe(m.list(['points']))}>{points.map((point, i) => <li data-afe={afe(m.item(['points', i]))}><Icon name="check" size={20} class="g" /><span data-afe={afe(m.text(['points', i, 'value']))}>{point.value}</span></li>)}</ul>}
       {(cta || download) && <p class="st-more">
-        {cta && <a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a>}
+        {cta && <a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a>}
         {download && <a {...sharedField("download")} class="link st-download" href={localHref(download.href)} type="application/pdf" target="_blank" rel="noopener">{download.label}<Icon name="download" size={18} class="g" /></a>}
       </p>}
     </SectionHead>
@@ -90,7 +96,7 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
     {safeguards.map((item) => <IconFeature icon={item.icon} title={item.title} text={factText(item.text,locale)} level={T} />)}
   </div>}
   {seals.length > 0 && <div class="proof st-proof"><div class="quality">
-    <ul>{seals.map((q) => <IconFeature as="li" icon={QICON[q.icon]} logo={q.show ? q.logo : undefined} title={q.title} text={q.text} level={T} />)}</ul>
+    <ul data-afe={afe(m.list(['quality']))}>{seals.map((q) => <IconFeature as="li" icon={QICON[q.icon]} logo={q.show ? q.logo : undefined} title={q.title} text={q.text} level={T} attrs={m.item(['quality', q.at])} titleAttrs={m.text(['quality', q.at, 'title'])} textAttrs={m.text(['quality', q.at, 'text'])} />)}</ul>
   </div></div>}
 </section>
 

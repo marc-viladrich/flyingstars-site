@@ -1,6 +1,7 @@
 import {z} from 'zod';
 import {editable} from 'astro-frontend-editor/schema';
 import {fieldPolicy} from '../i18n/field-policy.mjs';
+import {imagePath} from './media.mjs';
 import previewPolicy from '../content/preview-policy.json' with {type: 'json'};
 
 // Motiv-Registry (src/content/motifs-registry.json, Editor „Drohnenmotive“): ein Eintrag je Motiv-ID des Konfigurators und
@@ -17,7 +18,7 @@ const STEP = previewPolicy.step;
 
 const shared = (schema) => fieldPolicy(schema, 'shared');
 /** Technisch, vom Abgleich geschrieben: im Editor sichtbar, nicht änderbar. */
-const technical = (schema, label) => shared(schema.describe(label).meta({'x-afe': {...schema.meta()?.['x-afe'], ...editable({readOnly: true})['x-afe']}}));
+const technical = (schema, label) => shared(schema.describe(label).meta({'x-afe': {...schema.meta()?.['x-afe'], ...editable({readOnly: true})['x-afe'], label, help: ''}}));
 const localized = (label, help) => z.object({
   de: fieldPolicy(z.string().optional().describe('Deutsch'), 'translatable'),
   en: fieldPolicy(z.string().optional().describe('Englisch'), 'translatable'),
@@ -39,7 +40,7 @@ export const motifEntrySchema = z.object({
     label: technical(z.string().min(1), 'Standardname'),
     minPointsFloor: technical(z.number().int().positive(), 'Technische Untergrenze (Drohnen)'),
     tiers: z.object(Object.fromEntries(MOTIF_PACKAGES.map((pkg) => [pkg, technical(z.number().int().positive().optional(), `Ab (${pkg})`)]))).strict().describe('Fassungen').meta(editable({readOnly: true})),
-    preview: technical(z.string().regex(/^\/media\/motive-previews\/[a-z0-9-]+\.svg$/), 'Vorschaubild'),
+    preview: imagePath(technical(z.string().regex(/^\/media\/motive-previews\/[a-z0-9-]+\.svg$/), 'Vorschaubild')),
   }).strict().describe('Technisch').meta(editable({readOnly: true, visibility: 'advanced'})),
 }).strict().superRefine((entry, ctx) => {
   if (entry.minDrones !== null && entry.minDrones < entry.technical.minPointsFloor) {
@@ -55,5 +56,5 @@ export const motifsRegistrySchema = z.object({
     .meta(editable({array: {key: ['id'], itemLabel: ['technical', 'label']}})),
 }).strict().meta(editable({
   derivedNote: 'Ändert den Konfigurator auf Preisseite und Startseite in allen Anlässen, in denen das Motiv spielt.',
-  collection: {label: 'Drohnenmotive', title: [], operations: ['update']},
+  collection: {label: 'Drohnenmotive', title: [], operations: ['update'], icon: 'layout-grid'},
 }));

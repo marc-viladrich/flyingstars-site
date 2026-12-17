@@ -1,4 +1,5 @@
 ---
+import EditableText from '../EditableText.astro';
 import {factText} from '../../content/show-extras.mjs';
 import {occasionLabel,occasionHref} from '../../content/occasions.mjs';
 import MediaCard from '../MediaCard.astro';
@@ -9,6 +10,8 @@ import { optimizedImage } from '../../lib/media';
 import Accent from '../Accent.astro';
 import SectionHead from '../SectionHead.astro';
 import SliderNav from '../SliderNav.astro';
+import { editorBuild } from 'astro-frontend-editor/markers';
+import { afe, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'occasions' }> & { index: number };
 const { headline, text, id = 'anlaesse', cards, index, kicker } = Astro.props;
 const headingId = `${id}-h`;
@@ -17,15 +20,21 @@ const slider = cards.length > 4;
 const H = index === 0 ? 'h1' : 'h2';
 // Kicker und Ziel einer Karte mit Anlass kommen aus der zentralen Anlass-Liste (src/content/occasions.json). Die ganze Karte
 // führt zum Ziel (.clickable-parent + .card-main, global.css → Clickable-Parent, Runde 7); der Download bleibt eigener Link.
+// Editor-Marker (editor-marks.ts): Kartenliste und jede Karte als Eintrag (direkt auf der Seite ziehen, hinzufügen,
+// entfernen), Titel, Text, Eckpunkte und Linktexte direkt bearbeitbar, sofern sie keine Faktenplatzhalter tragen.
+const m = sectionMarks(Astro.props);
+// Im Editor stehen die Karten in der Reihenfolge der Seite: kein Vorziehen der Saisonkarten (Skript unten), sonst
+// stimmten Position auf der Seite und Position in der Liste nicht überein, und Ziehen verschöbe die falsche Karte.
+const editorOrder = editorBuild() ? '' : undefined;
 const items = await Promise.all(cards.map(async card => ({ ...card, kicker: card.occasion ? occasionLabel(card.occasion, locale) : card.category, href: card.cta.href ?? occasionHref(card.occasion!), media: await optimizedImage(card.image.src, 640, 480), small: await optimizedImage(card.image.src, 320, 240) })));
 ---
 <section class="section" id={id} aria-labelledby={headingId}>
   <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} />
-  <div class:list={['occasions', { 'occ-slider': slider }]} data-count={items.length} role={slider ? 'region' : undefined} aria-label={slider ? t('occasions.occasionsScrollHorizontally') : undefined} tabindex={slider ? 0 : undefined}>
-    {items.map((card, i) => <MediaCard variant="occasion" title={card.title} summary={factText(card.text,locale)} kicker={card.kicker} data-anlass={card.occasion} class="clickable-parent focus-parent" season={card.season?.join(',')} i={i}>
+  <div class:list={['occasions', { 'occ-slider': slider }]} data-count={items.length} data-fixed-order={editorOrder} data-afe={afe(m.list(['cards']))} role={slider ? 'region' : undefined} aria-label={slider ? t('occasions.occasionsScrollHorizontally') : undefined} tabindex={slider ? 0 : undefined}>
+    {items.map((card, i) => <MediaCard variant="occasion" title={card.title} summary={factText(card.text,locale)} kicker={card.kicker} data-anlass={card.occasion} class="clickable-parent focus-parent" season={card.season?.join(',')} i={i} attrs={m.item(['cards', i])} titleAttrs={m.text(['cards', i, 'title'])} summaryAttrs={m.text(['cards', i, 'text'])}>
       <img slot="media" src={card.media.src} srcset={`${card.small.src} 320w, ${card.media.src} 640w`} sizes="(max-width: 40em) calc(100vw - 3rem), (max-width: 68.75em) 45vw, 23vw" width={card.media.width} height={card.media.height} alt={card.image.alt} loading="lazy" decoding="async" />
-      <Fragment slot="facts">{card.facts && card.facts.length > 0 && <ul class="facts">{card.facts.map(fact => <li>{factText(fact.value,locale)}</li>)}</ul>}</Fragment>
-      <Fragment slot="actions"><a class="link card-main" href={localHref(card.href)}>{card.cta.label} <span aria-hidden="true">→</span></a>{card.download && <a class="dl mono" href={localHref(card.download.href)} type="application/pdf" target="_blank" rel="noopener">{card.download.label} <span aria-hidden="true">↓</span></a>}</Fragment>
+      <Fragment slot="facts">{card.facts && card.facts.length > 0 && <ul class="facts" data-afe={afe(m.list(['cards', i, 'facts']))}>{card.facts.map((fact, j) => <li data-afe={afe(m.item(['cards', i, 'facts', j]))}><EditableText text={factText(fact.value,locale)} attrs={m.text(['cards', i, 'facts', j, 'value'])} /></li>)}</ul>}</Fragment>
+      <Fragment slot="actions"><a class="link card-main" href={localHref(card.href)}><EditableText text={card.cta.label} attrs={m.text(['cards', i, 'cta', 'label'])} /> <span aria-hidden="true">→</span></a>{card.download && <a class="dl mono" href={localHref(card.download.href)} type="application/pdf" target="_blank" rel="noopener"><EditableText text={card.download.label} attrs={m.text(['cards', i, 'download', 'label'])} /> <span aria-hidden="true">↓</span></a>}</Fragment>
     </MediaCard>)}
   </div>
   {slider && <SliderNav />}
@@ -33,7 +42,8 @@ const items = await Promise.all(cards.map(async card => ({ ...card, kicker: card
 
 <script>
   // Saisonkarten nach vorn (z. B. Silvester im November und Dezember); Pfeile und Ausblendung rechts: SliderNav.astro
-  document.querySelectorAll<HTMLElement>('.occ-slider').forEach((track) => {
+  // Nicht im Editor (data-fixed-order): dort zählt die Reihenfolge der Seite.
+  document.querySelectorAll<HTMLElement>('.occ-slider:not([data-fixed-order])').forEach((track) => {
     const month = new Date().getMonth() + 1;
     [...track.querySelectorAll<HTMLElement>('[data-season]')].reverse().forEach((card) => {
       if (card.dataset.season!.split(',').map(Number).includes(month)) track.prepend(card);

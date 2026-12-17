@@ -1,4 +1,5 @@
 ---
+import EditableText from '../EditableText.astro';
 import SectionHead from '../SectionHead.astro';
 import { localizedCollection } from '../../i18n/content';
 import { forPath } from '../../i18n/server';
@@ -16,6 +17,8 @@ import Icon from '../Icon.astro';
 import { optimizedImage } from '../../lib/media';
 import { factText } from '../../content/show-extras.mjs';
 import { stripSoftHyphens } from '../../lib/soft-hyphens.mjs';
+import { field, item, order } from 'astro-frontend-editor/markers';
+import { afe, inlineText, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'faq' }> & { index: number };
 const { headline = t('faq.frequentlyAskedQuestions'), text, cta, tags, limit, openFirst, groups, closing, id = `s${Astro.props.index}`, index, kicker } = Astro.props;
 const headingId = `${id}-h`;
@@ -29,6 +32,12 @@ const blocks = groups?.length
   ? await Promise.all(groups.map(async (g, gi) => ({ id: g.id ?? `${id}-g${gi + 1}`, headline: g.headline, items: await withContent(pick(g.tags)) })))
   : [{ id: undefined, headline: undefined, items: await withContent(limit ? pick(tags).slice(0, limit) : pick(tags)) }];
 const external = cta?.href.startsWith('https://');
+// Editor-Marker: Fragen gehören der FAQ-Collection (sortiert über `order`), nicht der Seite. Jede Frage ist ein Eintrag
+// ihres Datensatzes (direkt auf der Seite ziehen ändert `order`), der Fragetext ist direkt bearbeitbar. Linktext der Seite.
+const m = sectionMarks(Astro.props);
+const faqOrder = order('faq', ['order']);
+const question = (entry: (typeof all)[number]) => field(entry, ['question'], { mode: inlineText(entry.data.question) ? 'inline' : 'panel' });
+const entryItem = (entry: (typeof all)[number], bi: number) => item(entry, { occurrence: `faq/${id}/${bi}/${entry.id}` });
 const photo = closing?.image ? await optimizedImage(closing.image.src, 640) : undefined;
 // FAQ-Seite (mit Gruppen): Fragen als Überschriften (Moritz: H2 Gruppe, H3 Frage) und strukturierte Daten (FAQPage)
 const Q = groups?.length ? (index === 0 ? 'h3' : 'h4') : undefined;
@@ -39,13 +48,13 @@ const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '
   {/* Mit Gruppen (FAQ-Seite): Kopf oben, je Gruppe links die Kategorie, die beim Scrollen mitläuft (sticky), rechts die
        Fragen. So ist klar, was Kategorie und was Frage ist (Marc, 31.10.2026). */}
   <div class="faq-grid">
-    <SectionHead variant="embedded" class="intro" kicker={kicker} headline={headline} text={text} id={headingId} level={H}>{cta && <a class="link" href={localHref(cta.href)} rel={external ? 'noopener' : undefined} target={external ? '_blank' : undefined}>{cta.label} <span aria-hidden="true">→</span></a>}
+    <SectionHead variant="embedded" class="intro" kicker={kicker} headline={headline} text={text} id={headingId} level={H}>{cta && <a class="link" href={localHref(cta.href)} rel={external ? 'noopener' : undefined} target={external ? '_blank' : undefined}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a>}
       {groups?.length && <nav class="faq-jump" aria-label={plain(headline)}><ul>{blocks.map((b) => <li><a href={`#${b.id}`}><span>{b.headline}</span><span class="mono" aria-hidden="true">{b.items.length}</span></a></li>)}</ul></nav>}
     </SectionHead>
     <div class="faq-body">
       {blocks.map((block, bi) => <div class="faq-group" id={block.id} aria-labelledby={block.headline ? `${block.id}-h` : undefined} role={block.headline ? 'group' : undefined}>
         {block.headline && <G class="faq-group-h" id={`${block.id}-h`}>{block.headline}</G>}
-        <div class="faq">{block.items.map(({ entry }, i) => <details data-disclosure data-faq={entry.id.split('/').pop()} open={openFirst && bi === 0 && i === 0}><summary>{Q ? <Q class="faq-q">{entry.data.question}</Q> : <span>{entry.data.question}</span>}<Icon name="plus" size={20} class="faq-ico" /></summary><div class="faq-panel" data-disclosure-panel><div class="answer" data-disclosure-content><FaqAnswer entry={entry} /></div></div></details>)}</div>
+        <div class="faq" data-afe={afe(faqOrder)}>{block.items.map(({ entry }, i) => <details data-disclosure data-faq={entry.id.split('/').pop()} open={openFirst && bi === 0 && i === 0} data-afe={afe(entryItem(entry, bi))}><summary>{Q ? <Q class="faq-q" data-afe={afe(question(entry))}>{entry.data.question}</Q> : <span data-afe={afe(question(entry))}>{entry.data.question}</span>}<Icon name="plus" size={20} class="faq-ico" /></summary><div class="faq-panel" data-disclosure-panel><div class="answer" data-disclosure-content><FaqAnswer entry={entry} /></div></div></details>)}</div>
       </div>)}
       {closing && <CtaBox headline={closing.headline} text={closing.text} button={{ label: t('chopper404.requestAShow'), href: '/kontakt/' }} level={G} class="faq-cta" />}
     </div>

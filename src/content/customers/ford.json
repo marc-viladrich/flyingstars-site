@@ -1,0 +1,8 @@
+{
+  "name": "Ford",
+  "logo": {
+    "src": "/brand/logos/kunde-ford-weiss.svg"
+  },
+  "detail": false,
+  "order": 14
+}

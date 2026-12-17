@@ -1,0 +1,8 @@
+{
+  "name": "Prada",
+  "logo": {
+    "src": "/brand/logos/kunde-prada-weiss.svg"
+  },
+  "detail": false,
+  "order": 10
+}

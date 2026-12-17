@@ -1,4 +1,5 @@
 ---
+import EditableText from '../EditableText.astro';
 import SustainabilityFolge from './SustainabilityFolge.astro';
 import {field} from 'astro-frontend-editor/markers';
 import {SUSTAINABILITY_PILLARS,localizedBlock} from '../../content/shared-blocks.mjs';
@@ -21,6 +22,7 @@ import { optimizedLogo } from '../../lib/media';
 import Icon from '../Icon.astro';
 import Chopper from '../Chopper.astro';
 import ComparisonMatrix from '../ComparisonMatrix.astro';
+import { afe, inlineText, sectionMarks } from '../editor-marks';
 const PICON = { eu: 'eu', repair: 'wrench', ev: 'e-car', campaign: 'megaphone', leaf: 'leaf', quiet: 'audio-waveform' } as const;
 type Props = Extract<Section, { type: 'sustainability' }> & { index: number };
 const { headline, text: source, id = 'nachhaltigkeit', facts = [], points = [], pillarsRef, proofImage, proofText, campaign, index, kicker, image, cta, icon, scene, show, gallery, comparison } = Astro.props;
@@ -28,21 +30,34 @@ const { headline, text: source, id = 'nachhaltigkeit', facts = [], points = [], 
 const text = source && fact(source);
 import Picture from '../Picture.astro';
 import Gallery from '../gallery/Gallery.astro';
-import { accentParts, plain } from '../accent';
+import { accentClass, accentParts, plain } from '../accent';
 import { forPath as forPathLink } from '../../i18n/server';
 const { localHref } = forPathLink(Astro.url.pathname);
 const pillars=pillarsRef?localizedBlock(SUSTAINABILITY_PILLARS,locale).pillars:[];
 const headingId = `${id}-h`;
+// Editor-Marker (editor-marks.ts): die Schlagzeile, wo sie zeilenweise gesetzt wird (der Accent-Marker greift dort nicht),
+// die Einleitung (berechnet über fact(), darum aus dem Rohwert: direkt bearbeitbar ohne Faktenplatzhalter), Linktexte und
+// die Säulen des gemeinsamen Bausteins (sustainability-pillars.json) je Titel und Text.
+const m = sectionMarks(Astro.props);
+const lineHead = m.text(['headline'], { format: 'inline' });
+const intro = m.text(['text']);
+const ctaLabel = m.text(['cta', 'label']);
+const pillarField = (i: number, key: 'title' | 'text') => field({collection:"sustainabilityPillars",id:"configuration"},[locale,"pillars",i,key],{mode:inlineText(pillars[i]?.[key])?"inline":"panel"});
 const H = index === 0 ? 'h1' : 'h2';
-const lines = headline.split(/(?<=\.\*?)\s+/).filter(Boolean);
+const lines = headline.split(/(?<=\.[*~]?)\s+/).filter(Boolean);
 // Ohne Markierung: letzte Zeile im Verlauf, bei drei Zeilen die mittlere als Kontur (wie im Prototyp). Mit *Markierung*
 // (Moritz' Reihenfolge Knall, Müll, Rauch; DESIGN: „Kein Müll.“ im Verlauf) trägt die markierte Zeile den Verlauf,
 // weitere Zeilen nach der ersten werden Kontur. Einzeilige Köpfe („Kinder und *Hunde* willkommen“) färben nur das Wort.
-const marked = /\*[^*]+\*/.test(headline);
-const whole = (line: string) => /^\*[^*]+\*$/.test(line.trim());
+// ~Tilden~ setzen die Kontur selbst (Zeile oder einzelnes Wort); sobald eine Tilde vorkommt, entfällt die automatische Kontur.
+const marked = /\*[^*]+\*|~[^~]+~/.test(headline);
+const ownOutline = /~[^~]+~/.test(headline);
+const gradLine = (line: string) => /^\*[^*]+\*$/.test(line.trim());
+const outlineLine = (line: string) => /^~[^~]+~$/.test(line.trim());
+const whole = (line: string) => gradLine(line) || outlineLine(line);
 const lineClass = (line: string, i: number) => marked
-  ? { grad: whole(line), o: lines.length > 2 && i > 0 && !whole(line) }
+  ? { grad: gradLine(line), o: outlineLine(line) || (!ownOutline && lines.length > 2 && i > 0 && !whole(line)) }
   : { grad: i === lines.length - 1 && lines.length > 1, o: lines.length > 2 && i === 1 };
+const lineParts = (line: string) => whole(line) ? [{ t: plain(line), cls: undefined }] : accentParts(line).map((p) => ({ t: p.t, cls: accentClass(p) }));
 // Figur der Scrollstory je Kennzahl nach Einheit, damit die Reihenfolge frei bleibt (Moritz: Knall, Müll, Rauch):
 // ohne Einheit Schallwelle, g die Null, kg die geparkte Flotte („nichts bleibt zurück“), % der Blitz für den Strom.
 const FIG: Record<string, number> = { g: 1, kg: 2, '%': 3 };
@@ -75,33 +90,33 @@ const factItems = await Promise.all(facts.map(async (fact) => {
        zweispaltig: Schlagzeile links, Einleitung und Link rechts unten bündig („weniger Whitespace, weniger Scrolling“). */}
   {staged || gallery ? null : lead
     ? <SectionHead class="eco-head-std" next="text" kicker={kicker} headline={headline} id={headingId} level={H} />
-    : <SectionHead variant="display" class:list={['eco-head', { 'eco-split': split, 'eco-head-xl': home }]} titleClass="eco-title" revealTitle grouped={split} kicker={kicker} headline={plain(headline)} text={text} id={headingId} level={H}>
-        <Fragment slot="title">{lines.map((line, i) => <span data-reveal style={`--i:${i}`} class:list={lineClass(line, i)}>{whole(line) ? plain(line) : accentParts(line).map((p) => p.g ? <span class="grad">{p.t}</span> : p.t)} </span>)}</Fragment>
-        {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
+    : <SectionHead variant="display" class:list={['eco-head', { 'eco-split': split, 'eco-head-xl': home }]} titleClass="eco-title" revealTitle grouped={split} kicker={kicker} headline={plain(headline)} text={text} id={headingId} level={H} headlineAttrs={lineHead} textAttrs={intro}>
+        <Fragment slot="title">{lines.map((line, i) => <span data-reveal style={`--i:${i}`} class:list={lineClass(line, i)}>{lineParts(line).map((p) => p.cls ? <span class={p.cls}>{p.t}</span> : p.t)} </span>)}</Fragment>
+        {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={ctaLabel} /> <span aria-hidden="true">→</span></a></p>}
       </SectionHead>}
   {/* Galerie (Über uns): Einleitung links schmal, Bilder von Festen groß daneben */}
   {/* Kopf im Kopf-Platz der Galerie (Runde 9): bei zwei Leitern steigen die Bilder neben ihn, sonst steht er darüber;
        Kopf → Text und Kopf → Bilder setzt die Galerie mit den Kopfrollen */}
   {gallery && <Gallery set={gallery} class="eco-gallery"><SectionHead slot="head" next="text" kicker={kicker} headline={headline} id={headingId} level={H} /><div class="eco-lead-copy">
-    {text && text.split(/\n\s*\n/).map((para) => <p>{para.trim()}</p>)}
-    {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
+    {text && text.split(/\n\s*\n/).map((para) => <p data-afe={afe(intro)}>{para.trim()}</p>)}
+    {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={ctaLabel} /> <span aria-hidden="true">→</span></a></p>}
   </div></Gallery>}
   {staged && <div class="eco-staged">
     {stagedLines
-      ? <SectionHead class:list={['eco-head-std eco-staged-head', { 'eco-head-xl': home }]} titleClass="eco-lines" next="text" kicker={kicker} headline={plain(headline)} id={headingId} level={H}>
-          <Fragment slot="title">{lines.map((line, i) => <span class:list={lineClass(line, i)}>{whole(line) ? plain(line) : accentParts(line).map((p) => p.g ? <span class="grad">{p.t}</span> : p.t)} </span>)}</Fragment>
+      ? <SectionHead class:list={['eco-head-std eco-staged-head', { 'eco-head-xl': home }]} titleClass="eco-lines" next="text" kicker={kicker} headline={plain(headline)} id={headingId} level={H} headlineAttrs={lineHead}>
+          <Fragment slot="title">{lines.map((line, i) => <span class:list={lineClass(line, i)}>{lineParts(line).map((p) => p.cls ? <span class={p.cls}>{p.t}</span> : p.t)} </span>)}</Fragment>
         </SectionHead>
       : <SectionHead class="eco-head-std eco-staged-head" next="text" kicker={kicker} headline={headline} id={headingId} level={H} />}
     <div class="eco-lead-copy">
-      {text && text.split(/\n\s*\n/).map((para) => <p>{para.trim()}</p>)}
-      {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
+      {text && text.split(/\n\s*\n/).map((para) => <p data-afe={afe(intro)}>{para.trim()}</p>)}
+      {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={ctaLabel} /> <span aria-hidden="true">→</span></a></p>}
     </div>
     {show ? <div class="eco-stage eco-show" data-folge={show} aria-hidden="true"><canvas></canvas></div> : <div class="eco-stage"><Chopper mood="play" /></div>}
   </div>}
   {lead && !gallery && !staged && <div class="eco-lead has-img">
     <div class="eco-lead-copy">
-      {text && text.split(/\n\s*\n/).map((para) => <p>{para.trim()}</p>)}
-      {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
+      {text && text.split(/\n\s*\n/).map((para) => <p data-afe={afe(intro)}>{para.trim()}</p>)}
+      {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={ctaLabel} /> <span aria-hidden="true">→</span></a></p>}
     </div>
     {image ? <figure class="eco-photo" data-curtain><Picture {...image} /></figure> : <div class="eco-photo eco-dots" aria-hidden="true"><Icon name={icon!} size={56} class="g" /></div>}
   </div>}
@@ -112,7 +127,7 @@ const factItems = await Promise.all(facts.map(async (fact) => {
     <FactList items={factItems} variant="eco" />
     <ol class="eco-steps mono" aria-hidden="true">{facts.map((fact, i) => <li style={`--k:${i}`}>{fact.label}</li>)}</ol>
   </div></div>}
-  {pillars.length > 0 && <ul {...field({collection:"sustainabilityPillars",id:"configuration"},[locale,"pillars"],{mode:"panel"})} class="eco-pillars">{pillars.map((p) => <IconFeature as="li" icon={PICON[p.icon]} title={p.title} text={p.text} />)}</ul>}
+  {pillars.length > 0 && <ul {...field({collection:"sustainabilityPillars",id:"configuration"},[locale,"pillars"],{mode:"panel"})} class="eco-pillars">{pillars.map((p, i) => <IconFeature as="li" icon={PICON[p.icon]} title={p.title} text={p.text} titleAttrs={pillarField(i, 'title')} textAttrs={pillarField(i, 'text')} />)}</ul>}
   {(points.length > 0 || campaign || proofText) && <div class:list={["eco-proof", !(proofImage && proof) && "no-img"]}>
     {proofImage && proof && <img src={proof.src} srcset={proof.attributes?.srcset} width={Math.round(proof.width / 2)} height={Math.round(proof.height / 2)} alt={proofImage.alt} loading="lazy" decoding="async" />}
     {points.length > 0 && <ul class="eco-points">{points.map((point) => <li><span>{parts(point.value).map((part) => part.includes('-') ? <span class="nowrap">{part}</span> : part)}</span></li>)}</ul>}
@@ -143,8 +158,8 @@ const factItems = await Promise.all(facts.map(async (fact) => {
 
 <style>
   /* Einleitung mit Foto (Startseite: #Böllerciao), Text links, Bild rechts; auf dem Handy untereinander */
-  /* Einzelwort im Verlauf bleibt in der Zeile (global: .eco-title span ist sonst block) */
-  :global(.eco-title [data-reveal] > .grad) { display: inline; }
+  /* Einzelwort im Verlauf oder als ~Kontur~ bleibt in der Zeile (global: .eco-title span ist sonst block) */
+  :global(.eco-title [data-reveal] > .grad), :global(.eco-title [data-reveal] > .o) { display: inline; }
   .eco-lead { display: grid; gap: clamp(var(--space-7), 4vw, var(--space-14)); margin: 0 0 clamp(var(--space-10), 6vw, var(--space-20)); }
   /* normale Section-Überschrift über Bild/Bühne/Galerie: darunter steht die Einleitung, also Überschrift → Text
      (Marc, Runde 7: „Der Abstand zwischen Heading und Bodycopy sollte einheitlich sein“; vorher --head-gap-content über

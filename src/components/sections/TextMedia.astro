@@ -1,10 +1,12 @@
 ---
+import EditableText from '../EditableText.astro';
 import {field,editorBuild} from 'astro-frontend-editor/markers';
 import ImageFrame from '../ImageFrame.astro';
 import Gallery from '../gallery/Gallery.astro';
 import SectionHead from '../SectionHead.astro';
 import {contactText} from '../../content/contact.mjs';
 import { marked } from 'marked';
+import { afe, sectionMarks } from '../editor-marks';
 import { forPath } from '../../i18n/server';
 const { localHref, locale } = forPath(Astro.url.pathname);
 import { localizeHtmlLinks } from '../../i18n/localized-links.mjs';
@@ -15,25 +17,28 @@ const { headline, body, image, mediaSide, index, id: anchor, kicker, cta, headAb
 const editorFieldOptions={mode:body.includes('{{contact.')?'panel':'inline',format:'markdown'} as const;
 const id = `${anchor ?? `s${index}`}-h`;
 const H = index === 0 ? 'h1' : 'h2';
+// Editor-Marker (editor-marks.ts): Wurzel als Block der Seite (sie steht in einer Bedingung, die der Marker-Compiler nicht
+// erreicht), Linktext direkt bearbeitbar
+const m = sectionMarks(Astro.props);
 const html = localizeHtmlLinks(await marked.parse(contactText(body)), locale);
 ---
-{gallery ? <section class="section text-media has-gallery" id={anchor} aria-labelledby={id}>
+{gallery ? <section class="section text-media has-gallery" id={anchor} aria-labelledby={id} data-afe={afe(m.root())}>
   {/* Galerie (Werbung #marketing): Kopf über Text und Bildleiter; unter dem Kopf steht der Text (Überschrift → Text) */}
   <Gallery set={gallery}>
     {headAbove && <SectionHead slot="head" next="text" kicker={kicker} headline={headline} id={id} level={H} class="tm-head" />}
     <div class="prose">
       {!headAbove && <SectionHead variant="embedded" next="text" kicker={kicker} headline={headline} id={id} level={H} />}
       {editorBuild() && (Astro.props as any).__afe?.body ? <div {...field((Astro.props as any).__afe.body,editorFieldOptions)} set:html={html} /> : <Fragment set:html={html} />}
-      {cta && <p class="tm-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
+      {cta && <p class="tm-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a></p>}
     </div>
   </Gallery>
-</section> : <section class:list={['section', 'text-media', { 'has-media': image, 'media-left': image && mediaSide === 'left', 'head-above': headAbove }]} id={anchor} aria-labelledby={id}>
+</section> : <section class:list={['section', 'text-media', { 'has-media': image, 'media-left': image && mediaSide === 'left', 'head-above': headAbove }]} id={anchor} aria-labelledby={id} data-afe={afe(m.root())}>
   {/* Kopf über beiden Spalten (Werbung #marketing): rechts neben dem Kopf bleibt Luft, darunter Text und Bild im Split */}
   {headAbove && <SectionHead kicker={kicker} headline={headline} id={id} level={H} class="tm-head" />}
   <div class="prose">
     {!headAbove && <SectionHead variant="embedded" next="text" kicker={kicker} headline={headline} id={id} level={H} />}
     {editorBuild() && (Astro.props as any).__afe?.body ? <div {...field((Astro.props as any).__afe.body,editorFieldOptions)} set:html={html} /> : <Fragment set:html={html} />}
-    {cta && <p class="tm-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
+    {cta && <p class="tm-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a></p>}
   </div>
   {image && <ImageFrame class="tm-media" image={image} />}
 </section>}

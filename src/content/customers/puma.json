@@ -1,0 +1,11 @@
+{
+  "name": "PUMA",
+  "logo": {
+    "src": "/media/wordpress/56dd26f219b6fb3b228b088ef32ce786e53e33de8f064404e18a9c5ba9075183.png",
+    "alt": "PUMA",
+    "width": 300,
+    "height": 161
+  },
+  "detail": false,
+  "order": 9
+}

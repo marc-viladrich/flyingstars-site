@@ -10,4 +10,4 @@ export const previewPolicySchema=z.object({
 }).strict().superRefine((policy,ctx)=>{
  PACKAGE_NAMES.forEach((name,i)=>{const range=policy.ranges[name];if(range.min>range.max||range.min%policy.step||range.max%policy.step||(i&&range.min!==policy.ranges[PACKAGE_NAMES[i-1]].max+policy.step))ctx.addIssue({code:'custom',path:['ranges',name],message:'Vorschaubereiche müssen aufsteigend, auf Schrittgrenzen und lückenlos sein.'});});
  const range=policy.ranges[policy.extension.package];if(policy.extension.from<range.min||policy.extension.from>=range.max||policy.extension.from%policy.step)ctx.addIssue({code:'custom',path:['extension','from'],message:'Erweiterung muss auf einer Schrittgrenze innerhalb ihres Vorschaubereichs beginnen.'});
-}).meta({'x-afe':{collection:{label:'Vorschaupolicy · nicht freigegebene Preise',title:[],operations:['update']}}});
+}).meta({'x-afe':{collection:{label:'Vorschaupolicy · nicht freigegebene Preise',title:[],operations:['update'],icon:'eye'}}});

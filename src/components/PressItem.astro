@@ -19,6 +19,8 @@ const attrs = href ? { href: localHref(href), rel: 'noopener', target: '_blank',
   .press-entry :global(img) { width: auto; max-width: var(--press-max); object-fit: contain; opacity: var(--press-opacity); transition: opacity var(--dur-control); }
   .press-entry a:hover :global(img) { opacity: 1; }
   .press-entry b { font: 600 var(--press-name-size)/1.1 var(--display); letter-spacing: var(--press-name-tracking, normal); color: var(--head); }
+  /* Neuer Eintrag ohne Namen (im Editor gerade hinzugefügt): sichtbare Fläche zum Hineinschreiben statt nichts */
+  .press-entry b:empty { display: inline-block; min-width: 4ch; min-height: 1.1em; border-bottom: thin dashed var(--faint); }
   .press-cell > :is(a, .noref) { display: grid; gap: var(--space-3); place-items: center start; align-content: center; min-height: 3rem; }
   .press-cell :global(img) { object-position: left bottom; }
 </style>

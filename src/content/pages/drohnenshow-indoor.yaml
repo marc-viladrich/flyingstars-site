@@ -29,39 +29,26 @@ sections:
     id: kundinnen
     headline: Kund:innen von FlyingStars
     label: Geflogen für
-    logos:
-      - { name: E.ON, file: /brand/logos/kunde-eon-weiss.svg, "_key": "k_5ed46311387955e2857c" }
-      - name: NFL
-        image: { src: /media/wordpress/e2d5bb1321388ba1a33048a3354eddf5d2389b64b1d4dbc0fe6a22303a0c64a9.png, alt: NFL, width: 300, height: 409 }
-        _key: k_96d6920ee9e3018e33f6
-      - { name: REWE, file: /brand/logos/kunde-rewe-weiss.svg, "_key": "k_1a399e3ba47608b2a429" }
-      - { name: Spotify, file: /brand/logos/kunde-spotify-weiss.svg, "_key": "k_e9c10d6391d8d7fcd449" }
-      - { name: L’Oréal, file: /brand/logos/kunde-loreal-weiss.svg, "_key": "k_029386fb557c94733691" }
-      - { name: Bosch, file: /brand/logos/kunde-bosch-weiss.svg, "_key": "k_68b7e8778280697119ac" }
-      - { name: Amazon, file: /brand/logos/kunde-amazon-weiss.svg, "_key": "k_f6cb639885bedbe1012a" }
-      - { name: McKinsey, file: /brand/logos/kunde-mckinsey-weiss.svg, "_key": "k_d8b216f1b29a48bcde19" }
-      - name: PUMA
-        image: { src: /media/wordpress/56dd26f219b6fb3b228b088ef32ce786e53e33de8f064404e18a9c5ba9075183.png, alt: PUMA, width: 300, height: 161 }
-        _key: k_c8b04d4bb211cfc5ff25
-      - { name: Prada, file: /brand/logos/kunde-prada-weiss.svg, "_key": "k_135f6b274f5ff8f93c25" }
-      - { name: Volkswagen, file: /brand/logos/kunde-volkswagen-weiss.svg, "_key": "k_241fa1a44078fdf4ba7d" }
-      - name: Red Bull
-        image: { src: /media/wordpress/5fa930efe583f401013ba7aaeae193add8519cbc8ddda8cf147d0e61a051d12f.png, alt: Red Bull, width: 400, height: 200 }
-        _key: k_0c8b8a711577f92aa65f
-      - { name: Bulgari, file: /brand/logos/kunde-bulgari-weiss.svg, "_key": "k_836b51e7d3d32cad742e" }
-      - { name: Ford, file: /brand/logos/kunde-ford-weiss.svg, "_key": "k_7f6e1360484198d9116b" }
-      - { name: Siemens, file: /brand/logos/kunde-siemens-weiss.svg, "_key": "k_0f17650e43d86db6b9cc" }
-      - { name: Lamborghini, file: /brand/logos/kunde-lamborghini-weiss.svg, "_key": "k_ad9c625d212ceff25d60" }
-      - name: Deutsche Umwelthilfe
-        image: { src: /media/wordpress/b786b91b5e0099c8299feb86651da3b2b7dec43babcf8cdb5592a9517655077a.png, alt: Deutsche Umwelthilfe, width: 300, height: 37 }
-        _key: k_756c13577a99a532844d
-      - name: Bentley
-        detail: true
-        image: { src: /media/wordpress/351b3bd3c32ba4ae220a02ada6dee4a7921c916ed45ec622cdee1a7c7d86ff73.png, alt: Bentley, width: 400, height: 200 }
-        _key: k_51df7215f7dcf70ddb96
-      - name: ABUS
-        image: { src: /media/wordpress/a5465b267911f8c5cf05d2785c95cdc1200988d7ccf2a64aeeea8f53a249f2f9.png, alt: ABUS, width: 400, height: 200 }
-        _key: k_7d170b53d2934dc76107
+    customers:
+      - eon
+      - nfl
+      - rewe
+      - spotify
+      - loreal
+      - bosch
+      - amazon
+      - mckinsey
+      - puma
+      - prada
+      - volkswagen
+      - red-bull
+      - bulgari
+      - ford
+      - siemens
+      - lamborghini
+      - deutsche-umwelthilfe
+      - bentley
+      - abus
     pressLabel: Ihr kennt uns aus
     pressItems:
       - { name: ZDF, logo: /brand/logos/presse-zdf.svg, cleared: true, knock: true, note: "1, 2 oder 3", "_key": "k_4791d0a73285012bba9c" }

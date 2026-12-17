@@ -1,4 +1,5 @@
 ---
+import EditableText from '../EditableText.astro';
 import { localizedCollection } from '../../i18n/content';
 import { forPath } from '../../i18n/server';
 const { localHref } = forPath(Astro.url.pathname);
@@ -14,6 +15,7 @@ import SectionHead from '../SectionHead.astro';
 import ProjectCard from '../projects/ProjectCard.astro';
 import TeaserToggle from '../projects/TeaserToggle.astro';
 import { teaserControl } from '../projects/refs';
+import { afe, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'landingRefs' }> & { index: number };
 const { kicker, headline, text, cta, projects: ids, cards = [], id = 'referenzen', index } = Astro.props;
 const H = index === 0 ? 'h1' : 'h2';
@@ -21,18 +23,24 @@ const all = await localizedCollection('projects', locale, p => !p.data.draft);
 const list = ids.map((pid) => {
   const p = all.find((q) => sourceId(q.id) === pid);
   if (!p) throw new Error(`landingRefs: Referenz „${pid}“ gibt es nicht (src/content/projects/).`);
-  const card = cards.find((c) => c.ref === pid);
-  return { p, card, ctrl: teaserControl(p, locale, card?.title ?? p.data.showcase?.cardTitle ?? p.data.title) };
+  const at = cards.findIndex((c) => c.ref === pid);
+  const card = at < 0 ? undefined : cards[at];
+  return { p, card, at, ctrl: teaserControl(p, locale, card?.title ?? p.data.showcase?.cardTitle ?? p.data.title) };
 });
+// Editor-Marker (editor-marks.ts): die Referenzliste der Seite (IDs) mit Einträgen, die je ihre Referenz zeigen (direkt
+// auf der Seite ziehen, hinzufügen, entfernen). Eigene Kartentexte der Seite (cards) zeigen auf die Seite, sonst markiert
+// ProjectCard die Felder der Referenz selbst.
+const m = sectionMarks(Astro.props);
+const cardMarks = (at: number) => at < 0 ? {} : { titleAttrs: m.text(['cards', at, 'title']), kickerAttrs: m.text(['cards', at, 'kicker']), summaryAttrs: m.text(['cards', at, 'text']) };
 ---
 <section class="section" id={id} aria-labelledby={`${id}-h`} data-landing-refs>
   <noscript><style>[data-teaser-toggle]{display:none!important}</style></noscript>
   <SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H} />
-  <div class="projects">{list.map(({ p, card, ctrl }, i) => <div class="ref-item">
-    <ProjectCard project={p} i={i} level={index === 0 ? 'h2' : 'h3'} year={!cards.length} reelTeaser homeStill title={card?.title} kicker={card?.kicker} summary={card?.text} />
+  <div class="projects" data-afe={afe(m.list(['projects']))}>{list.map(({ p, card, at, ctrl }, i) => <div class="ref-item" data-afe={afe(m.item(['projects', i], p))}>
+    <ProjectCard project={p} i={i} level={index === 0 ? 'h2' : 'h3'} year={!cards.length} reelTeaser homeStill title={card?.title} kicker={card?.kicker} summary={card?.text} {...cardMarks(at)} />
     {ctrl && <TeaserToggle labels={ctrl} />}
   </div>)}</div>
-  {cta && <div class="lr-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></div>}
+  {cta && <div class="lr-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a></div>}
 </section>
 
 <style>

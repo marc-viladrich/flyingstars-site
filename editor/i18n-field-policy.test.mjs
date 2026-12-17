@@ -6,7 +6,7 @@ import {fieldPolicy, policyTree, policyStatistics} from '../src/i18n/field-polic
 import {contractFixtures} from './test/i18n-contract-fixtures.mjs';
 
 const fixtures = await contractFixtures();
-const ids = ['page/index', 'post/test', 'project/test', 'faq/test', 'person/test', 'media/test', 'site/contact', 'site/navigation', 'site/show-duration', 'site/show-extras', 'site/business-facts', 'site/project-facts', 'site/preview-policy', 'package/configuration', 'site/ui', 'site/safety-concept', 'site/sustainability-pillars', 'site/motifs', 'site/configurator-playlists'];
+const ids = ['page/index', 'post/test', 'project/test', 'faq/test', 'person/test', 'customer/test', 'media/test', 'site/contact', 'site/navigation', 'site/show-duration', 'site/show-extras', 'site/business-facts', 'site/project-facts', 'site/preview-policy', 'package/configuration', 'site/ui', 'site/safety-concept', 'site/sustainability-pillars', 'site/motifs', 'site/configurator-playlists'];
 
 test('every possible branch of every registered source has the same server/browser policy', () => {
   for (const id of ids) {
@@ -36,6 +36,8 @@ test('contextual names, labels, image alts and Markdown remain translated; refer
   const page = policyTree(fixtures.site.sourceFor('page/index').schema);
   const section = type => page.properties.sections.element.options.find(node => node.properties.type.value === type);
   assert.equal(section('logoBar').properties.logos.element.properties.name.mode, 'translatable');
+  assert.equal(section('logoBar').properties.customers.element.mode, 'shared');
+  assert.deepEqual(section('logoBar').properties.customers.element.reference, {collection: 'customers', encoding: 'id'});
   assert.equal(section('landingHero').properties.cta.properties.label.mode, 'translatable');
   assert.equal(section('landingHero').properties.cta.properties.href.mode, 'shared');
   assert.equal(section('landingHero').properties.poster.properties.alt.mode, 'translatable');

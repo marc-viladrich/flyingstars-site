@@ -1,0 +1,11 @@
+{
+  "name": "Bentley",
+  "logo": {
+    "src": "/media/wordpress/351b3bd3c32ba4ae220a02ada6dee4a7921c916ed45ec622cdee1a7c7d86ff73.png",
+    "alt": "Bentley",
+    "width": 400,
+    "height": 200
+  },
+  "detail": true,
+  "order": 18
+}

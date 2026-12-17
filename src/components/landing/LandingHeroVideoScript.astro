@@ -4,10 +4,18 @@
 <script>
   import { t } from '../../i18n/ui.mjs';
   import { createVideoController } from '../../scripts/video-controller';
-  document.querySelectorAll<HTMLElement>('[data-lh-reel]').forEach((host) => {
-    const v = host.querySelector('video')!;
-    const btn = host.querySelector<HTMLButtonElement>('[data-lh-toggle]')!;
-    const label = host.querySelector<HTMLElement>('[data-lh-label]')!;
+
+  const SOURCE_ATTRS = ['data-src', 'data-src-small', 'data-av1', 'data-av1-small'];
+  const videoKey = (v: HTMLVideoElement) => [v.dataset.src, v.dataset.srcSmall, v.dataset.av1, v.dataset.av1Small].join('\0');
+  const mounted = new Map<HTMLElement, { video: HTMLVideoElement; key: string; dispose: () => void }>();
+
+  function mountHost(host: HTMLElement) {
+    const v = host.querySelector<HTMLVideoElement>('video');
+    const btn = host.querySelector<HTMLButtonElement>('[data-lh-toggle]');
+    const label = host.querySelector<HTMLElement>('[data-lh-label]');
+    if (!v || !btn || !label) return;
+    const key = videoKey(v);
+    const ac = new AbortController();
     const show = (on: boolean) => {
       btn.setAttribute('aria-pressed', String(on));
       label.textContent = on ? t('landinghero.pauseVideo') : t('landinghero.playVideo');
@@ -19,11 +27,52 @@
     };
     const controller = createVideoController(v, { host, trigger: 'manual', visibilityThreshold: 0.25, autoMediaQuery: 'all', onState: show,
       onError: () => { host.classList.remove('is-on', 'can-toggle'); btn.hidden = true; } });
+    v.dataset.reelLive = 'true';
     btn.hidden = false;
-    btn.addEventListener('click', () => controller.setChoice(!host.classList.contains('is-on')));
+    btn.addEventListener('click', () => controller.setChoice(!host.classList.contains('is-on')), { signal: ac.signal });
     // Klick irgendwo aufs Video schaltet wie der Knopf (Marc, 02.11.2026); der Knopf bleibt das Ziel für Tastatur und Screenreader
-    host.addEventListener('click', (event) => { if (!btn.hidden && !btn.contains(event.target as Node)) btn.click(); });
+    host.addEventListener('click', (event) => { if (!btn.hidden && !btn.contains(event.target as Node)) btn.click(); }, { signal: ac.signal });
     host.classList.add('can-toggle');
+    mounted.set(host, {
+      video: v,
+      key,
+      dispose: () => {
+        ac.abort();
+        controller.dispose();
+        delete v.dataset.reelLive;
+        host.classList.remove('is-on', 'has-played', 'ready', 'can-toggle');
+        if (v.getAttribute('src') !== null || v.src) {
+          v.removeAttribute('src');
+          v.load();
+        }
+      },
+    });
+  }
 
-  });
+  function syncLandingReels() {
+    for (const [host, entry] of [...mounted]) {
+      const currentVideo = host.querySelector<HTMLVideoElement>('video');
+      if (!host.isConnected || !entry.video.isConnected || currentVideo !== entry.video || videoKey(entry.video) !== entry.key) {
+        mounted.delete(host);
+        entry.dispose();
+      }
+    }
+    document.querySelectorAll<HTMLElement>('[data-lh-reel]').forEach((host) => {
+      if (host.isConnected && !mounted.has(host)) mountHost(host);
+    });
+  }
+
+  syncLandingReels();
+  if (document.body && typeof MutationObserver !== 'undefined') {
+    let scheduled = false;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      queueMicrotask(() => {
+        scheduled = false;
+        syncLandingReels();
+      });
+    };
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: SOURCE_ATTRS });
+  }
 </script>

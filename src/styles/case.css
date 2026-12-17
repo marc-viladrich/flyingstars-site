@@ -84,8 +84,8 @@
 
 .c-story { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(var(--space-7), 5vw, var(--space-20)); padding: 0 var(--gutter) var(--section); }
 .c-media { position: sticky; top: 12vh; height: 76vh; border-radius: var(--radius-18); overflow: hidden; background: var(--media-ground); }
-.c-media figure { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity var(--dur-slow) var(--ease-default), transform var(--dur-ambient) var(--ease-default); transform: scale(1.04); }
-.c-media figure.on { opacity: 1; transform: none; }
+.c-media figure { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; transition: opacity var(--dur-slow) var(--ease-default), transform var(--dur-ambient) var(--ease-default); transform: scale(1.04); }
+.c-media figure.on { opacity: 1; pointer-events: auto; transform: none; }
 .c-media img { width: 100%; height: 100%; object-fit: cover; }
 .c-media .meta { position: absolute; left: 1rem; right: 1rem; bottom: 0.875rem; display: flex; justify-content: space-between; color: var(--ink-secondary); z-index: 2; }
 .c-media::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(transparent, rgb(var(--rgb-night) / 0.8)); pointer-events: none; }

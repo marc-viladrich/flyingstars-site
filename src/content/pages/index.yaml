@@ -12,7 +12,7 @@ sections:
     # und 2 (FlightHero.astro), das Wort der dritten Zeile wechselt mit ruhiger Überblendung und trägt als einziges den
     # Logoverlauf, „dein“ nicht mehr. Großgeschrieben (Marc 15.12.2026); Punkt nach „Himmel“ und nach dem wechselnden Wort (Marc 15.12.2026, Punkt setzt FlightHero.astro).
     headline: "Wir gestalten\ndein Stück Himmel."
-    words: [ {"_key":"k_82666e15854364d54a3f","value":"Neu"}, {"_key":"k_15bf5aebc23a1a9fea87","value":"Einzigartig"}, {"_key":"k_e17a63a6eba973950fc3","value":"Anders"}, {"_key":"k_13a7892bb90ecceca0d2","value":"Spektakulär"} ]
+    words: [ { "_key": "k_82666e15854364d54a3f", "value": "Neu" }, { "_key": "k_15bf5aebc23a1a9fea87", "value": "Einzigartig" }, { "_key": "k_e17a63a6eba973950fc3", "value": "Anders" }, { "_key": "k_13a7892bb90ecceca0d2", "value": "Spektakulär" } ]
     text: Mit der Erfahrung aus über 150 Drohnenshows in Deutschland und weltweit malen wir eure Geschichte für alle sichtbar an den Nachthimmel.
     cta: { label: Show anfragen, href: "#anfrage" }
     secondary: { label: "☎︎ {{contact.phone.international}}", href: "{{contact.phone.href}}" }
@@ -34,39 +34,26 @@ sections:
     id: kundinnen
     headline: Kund:innen von FlyingStars
     label: Geflogen für
-    logos:
-      - { name: E.ON, file: /brand/logos/kunde-eon-weiss.svg, "_key": "k_5ed46311387955e2857c" }
-      - name: NFL
-        image: { src: /media/wordpress/e2d5bb1321388ba1a33048a3354eddf5d2389b64b1d4dbc0fe6a22303a0c64a9.png, alt: NFL, width: 300, height: 409 }
-        _key: k_96d6920ee9e3018e33f6
-      - { name: REWE, file: /brand/logos/kunde-rewe-weiss.svg, "_key": "k_1a399e3ba47608b2a429" }
-      - { name: Spotify, file: /brand/logos/kunde-spotify-weiss.svg, "_key": "k_e9c10d6391d8d7fcd449" }
-      - { name: L’Oréal, file: /brand/logos/kunde-loreal-weiss.svg, "_key": "k_029386fb557c94733691" }
-      - { name: Bosch, file: /brand/logos/kunde-bosch-weiss.svg, "_key": "k_68b7e8778280697119ac" }
-      - { name: Amazon, file: /brand/logos/kunde-amazon-weiss.svg, "_key": "k_f6cb639885bedbe1012a" }
-      - { name: McKinsey, file: /brand/logos/kunde-mckinsey-weiss.svg, "_key": "k_d8b216f1b29a48bcde19" }
-      - name: PUMA
-        image: { src: /media/wordpress/56dd26f219b6fb3b228b088ef32ce786e53e33de8f064404e18a9c5ba9075183.png, alt: PUMA, width: 300, height: 161 }
-        _key: k_c8b04d4bb211cfc5ff25
-      - { name: Prada, file: /brand/logos/kunde-prada-weiss.svg, "_key": "k_135f6b274f5ff8f93c25" }
-      - { name: Volkswagen, file: /brand/logos/kunde-volkswagen-weiss.svg, "_key": "k_241fa1a44078fdf4ba7d" }
-      - name: Red Bull
-        image: { src: /media/wordpress/5fa930efe583f401013ba7aaeae193add8519cbc8ddda8cf147d0e61a051d12f.png, alt: Red Bull, width: 400, height: 200 }
-        _key: k_0c8b8a711577f92aa65f
-      - { name: Bulgari, file: /brand/logos/kunde-bulgari-weiss.svg, "_key": "k_836b51e7d3d32cad742e" }
-      - { name: Ford, file: /brand/logos/kunde-ford-weiss.svg, "_key": "k_7f6e1360484198d9116b" }
-      - { name: Siemens, file: /brand/logos/kunde-siemens-weiss.svg, "_key": "k_0f17650e43d86db6b9cc" }
-      - { name: Lamborghini, file: /brand/logos/kunde-lamborghini-weiss.svg, "_key": "k_ad9c625d212ceff25d60" }
-      - name: Deutsche Umwelthilfe
-        image: { src: /media/wordpress/b786b91b5e0099c8299feb86651da3b2b7dec43babcf8cdb5592a9517655077a.png, alt: Deutsche Umwelthilfe, width: 300, height: 37 }
-        _key: k_756c13577a99a532844d
-      - name: Bentley
-        detail: true
-        image: { src: /media/wordpress/351b3bd3c32ba4ae220a02ada6dee4a7921c916ed45ec622cdee1a7c7d86ff73.png, alt: Bentley, width: 400, height: 200 }
-        _key: k_51df7215f7dcf70ddb96
-      - name: ABUS
-        image: { src: /media/wordpress/a5465b267911f8c5cf05d2785c95cdc1200988d7ccf2a64aeeea8f53a249f2f9.png, alt: ABUS, width: 400, height: 200 }
-        _key: k_7d170b53d2934dc76107
+    customers:
+      - eon
+      - nfl
+      - rewe
+      - spotify
+      - loreal
+      - bosch
+      - amazon
+      - mckinsey
+      - puma
+      - prada
+      - volkswagen
+      - red-bull
+      - bulgari
+      - ford
+      - siemens
+      - lamborghini
+      - deutsche-umwelthilfe
+      - bentley
+      - abus
     pressLabel: Ihr kennt uns aus
     pressItems:
       - { name: ZDF, logo: /brand/logos/presse-zdf.svg, cleared: true, knock: true, note: "1, 2 oder 3", "_key": "k_4791d0a73285012bba9c" }
@@ -87,42 +74,42 @@ sections:
         title: An eurem Logo kommt niemand vorbei
         text: Eure Claims, Produkte und Story, aus Kilometern zu sehen. Für strahlende Marketing-KPIs oder als Gesprächsthema bei der Firmenfeier.
         image: { src: "/media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg", alt: "Volkswagen-Logo aus Drohnen über dem Wolfgangsee, Gäste auf einer Terrasse", width: 1920, height: 1281 }
-        facts: [ {"_key":"k_fa5696e53d86593fb5c4","value":"Erfahrung aus 150+ Shows mit tausenden Zuschauer:innen"}, {"_key":"k_ef4d20e6e23698f677f1","value":"Ihr segnet alle Motive markensicher ab"}, {"_key":"k_c86071087a2b56eaf89f","value":"Wir übernehmen alle Genehmigungen"} ]
+        facts: [ { "_key": "k_fa5696e53d86593fb5c4", "value": "Erfahrung aus 150+ Shows mit tausenden Zuschauer:innen" }, { "_key": "k_ef4d20e6e23698f677f1", "value": "Ihr segnet alle Motive markensicher ab" }, { "_key": "k_c86071087a2b56eaf89f", "value": "Wir übernehmen alle Genehmigungen" } ]
         cta: { label: Für Unternehmen }
         _key: k_b81c8aa30611eb91692a
       - occasion: agenturen
         title: Wir fliegen, damit ihr glänzt
         text: Stecht bei eurem Pitch mit einer Werbemaßnahme hervor, die bisher kaum eine Agentur bieten kann – und fast garantiert in der Presse landet.
         image: { src: "/media/wordpress/43f7b8eb562fb87d455f35c8c08f5e3147295c11aeb4d5222dafbd42b19fae83.jpg", alt: Ford-Schriftzug aus Drohnen über dem Werksgelände in Köln, width: 1600, height: 900 }
-        facts: [ {"_key":"k_dbe87518b0de611daea8","value":"20+ Referenzen als Anbieter im Hintergrund"}, {"_key":"k_1ed7d18fd84211270b81","value":"Attraktive Konditionen für Agenturen"}, {"_key":"k_472e026516f5c4ec5417","value":"Wir unterschreiben auf Wunsch NDAs"} ]
+        facts: [ { "_key": "k_dbe87518b0de611daea8", "value": "20+ Referenzen als Anbieter im Hintergrund" }, { "_key": "k_1ed7d18fd84211270b81", "value": "Attraktive Konditionen für Agenturen" }, { "_key": "k_472e026516f5c4ec5417", "value": "Wir unterschreiben auf Wunsch NDAs" } ]
         cta: { label: Für Agenturen }
         _key: k_a03e52c907d2cd5b020d
       - occasion: gemeinden
         title: Ein Fest, bei dem alle mitfeiern
         text: "Ob beim Volksfest, zu Weihnachten oder zu Silvester und Neujahr: Eure Wahrzeichen am Himmel verbinden die ganze Gemeinde."
         image: { src: "/media/wordpress/b434bb6c604ab3d7eabf6d4819ee32c0b19e737e4f04ee8d0c1e8bb234a51cb6.jpg", alt: Weltkugel aus Drohnen über dem Rhein bei der Extraschicht in Duisburg, width: 2544, height: 1493 }
-        facts: [ {"_key":"k_8ffd61ed67fcb00c916c","value":"Familien­freundlich ohne Knall und ohne Müll"}, {"_key":"k_3dc515322cc15f410b0b","value":"Stabiles Sicherheits­konzept für Groß­veranstaltungen"}, {"_key":"k_4b32252c8291bfb523a4","value":"10 % Rabatt bei Buchung ab sechs Monaten vor der Show"} ]
+        facts: [ { "_key": "k_8ffd61ed67fcb00c916c", "value": "Familien­freundlich ohne Knall und ohne Müll" }, { "_key": "k_3dc515322cc15f410b0b", "value": "Stabiles Sicherheits­konzept für Groß­veranstaltungen" }, { "_key": "k_4b32252c8291bfb523a4", "value": "10 % Rabatt bei Buchung ab sechs Monaten vor der Show" } ]
         cta: { label: Für Gemeinden }
         _key: k_1304e6d833f230e8e89e
       - occasion: konzerte-festivals
         title: Die Aufführung eures Lebens
         text: Perfekt abgestimmt auf die Musik entsteht ein spektakuläres Gesamtkunstwerk, das eure Besucher:innen mitreißt.
         image: { src: "/media/wordpress/e65248ae4cd50b6209b82920a3eb4c9cd9bb990675a6e52968e4f596a40c0eae.jpg", alt: "Schriftzug Bokkenrijders aus Drohnen über der Freilichtbühne in Maastricht, Publikum im Vordergrund", width: 1600, height: 900 }
-        facts: [ {"_key":"k_1fae717b431538abda93","value":"Erfahrung aus 25+ Musicals, Konzerten und Festivals"}, {"_key":"k_8c5fc6d6807dba5a897d","value":"Koordination mit Bühnentechnik und Musiker:innen"}, {"_key":"k_56527763d1e0988969c3","value":"Jede Nacht wiederholbar für einen planbaren Höhepunkt"} ]
+        facts: [ { "_key": "k_1fae717b431538abda93", "value": "Erfahrung aus 25+ Musicals, Konzerten und Festivals" }, { "_key": "k_8c5fc6d6807dba5a897d", "value": "Koordination mit Bühnentechnik und Musiker:innen" }, { "_key": "k_56527763d1e0988969c3", "value": "Jede Nacht wiederholbar für einen planbaren Höhepunkt" } ]
         cta: { label: "Für Konzerte & Festivals" }
         _key: k_d47a8ce2e40175c20824
       - occasion: privat
         title: Der Hingucker im Familienalbum
         text: Überrascht eure Liebsten mit einem Highlight, das bisher kaum eine Hochzeit, ein Heiratsantrag oder ein Geburtstag bietet.
         image: { src: "/media/wordpress/fd177b57c14fd153e04de89139a0a67fb612c3fd753465774ca08ab0046bbf34.jpg", alt: Zwei Blüten aus Drohnen am Abendhimmel über einer Hochzeitsfeier, width: 1518, height: 854 }
-        facts: [ {"_key":"k_95e416914f8f765c759a","value":"Eure Initialen, Geburtsdaten oder Liebesschwüre"}, {"_key":"k_1bbac5ff279bd896dfc8","value":"Kaum Aufwand für euch – wir organisieren alles"}, {"_key":"k_e0268d8514ab1904ccb2","value":"Kleine Pakete passend zu eurem Budget"} ]
+        facts: [ { "_key": "k_95e416914f8f765c759a", "value": "Eure Initialen, Geburtsdaten oder Liebesschwüre" }, { "_key": "k_1bbac5ff279bd896dfc8", "value": "Kaum Aufwand für euch – wir organisieren alles" }, { "_key": "k_e0268d8514ab1904ccb2", "value": "Kleine Pakete passend zu eurem Budget" } ]
         cta: { label: Für Privat­personen }
         _key: k_e784a3482a7296d6e2a3
       - occasion: indoor
         title: Holt den Himmel rein
         text: Wir hüllen eure Halle für ein paar Minuten in pure Magie. Für Messen, überdachte Konzerte oder ganz besondere Jubiläen.
         image: { src: "/media/wordpress/b0f2a720fbab953725665065ec21fc510a923344a6fcc132974110004575903a.jpg", alt: Leuchtende Drohnen in Formation vor der Bühne eines voll besetzten Saals, width: 1200, height: 764 }
-        facts: [ {"_key":"k_25df9662ccdb280b6523","value":"Die Alternative zur Lichtshow"}, {"_key":"k_ac44ab461441e0d3a01e","value":"Wir erfüllen strenge Sicherheits­auflagen"}, {"_key":"k_4b852be218db38f099c0","value":"Schon ab {{offer.indoor.ceilingMin}} Metern Deckenhöhe"} ]
+        facts: [ { "_key": "k_25df9662ccdb280b6523", "value": "Die Alternative zur Lichtshow" }, { "_key": "k_ac44ab461441e0d3a01e", "value": "Wir erfüllen strenge Sicherheits­auflagen" }, { "_key": "k_4b852be218db38f099c0", "value": "Schon ab {{offer.indoor.ceilingMin}} Metern Deckenhöhe" } ]
         cta: { label: Indoor-Drohnenshows }
         _key: k_b52ddd7e74db16f54f73
     _key: k_a953dd6748c619e1514d

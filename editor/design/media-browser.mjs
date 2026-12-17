@@ -6,10 +6,27 @@ export function library(records){
  records.filter(r=>r.type!=='media').forEach(r=>walk(r.data));return catalogue([...records.filter(r=>r.type!=='media'),...assets.values()]);
 }
 
-export function selectImage(existing,asset){const data={...existing,src:asset.data.src,alt:existing?.alt||asset.data.defaultAlt||''};for(const key of ['width','height'])if(key in existing){if(!asset.data[key])throw Error('Für dieses Bild fehlen bestätigte Maße. Bitte zuerst hochladen.');data[key]=asset.data[key];}return data;}
-export function imageControl(item,path,{title,untitled=false}={},api){
- const {el,value,button,openMedia,fieldsFor,fieldControl}=api,image=value(item,path)||{};
- return el('div',{class:'media-field'},untitled?null:el('span',{class:'row-label',text:title||'Bild'}),image.src?el('img',{src:image.src,alt:'',style:'max-width:100%;max-height:180px;object-fit:contain'}):null,button('Bild ersetzen',()=>openMedia({id:item.id,path}),{icon:'image',cls:'inline-button'}),...fieldsFor(item).filter(f=>f.path.length===path.length+1&&path.every((p,i)=>p===f.path[i])&&f.path.at(-1)==='alt').map(f=>fieldControl(item,f,{label:'Alternativtext'})));
+// A list's template text ("Neuer Inhalt") is never an image description or caption.
+const PLACEHOLDER='Neuer Inhalt';
+const own=text=>typeof text==='string'&&text.trim()&&text.trim()!==PLACEHOLDER?text:'';
+const freshKey=()=>'k_'+Array.from(crypto.getRandomValues(new Uint8Array(10)),byte=>byte.toString(16).padStart(2,'0')).join('');
+/** The image object written for a chosen asset. Replacing keeps the contextual alt text, caption and list key of the
+ * entry; a new entry (no image yet: an appended gallery item) takes the asset's default alt text, an empty caption
+ * when the shape has one, and a key of its own, so several appended copies of one template never share a key. */
+export function selectImage(existing={},asset){
+ const fresh=!existing?.src;
+ const data={...existing,src:asset.data.src,alt:own(existing?.alt)||asset.data.defaultAlt||''};
+ if('caption'in data)data.caption=own(data.caption);
+ if('_key'in data&&(fresh||!data._key))data._key=freshKey();
+ for(const key of ['width','height'])if(key in existing){if(!asset.data[key])throw Error('Für dieses Bild fehlen bestätigte Maße. Bitte zuerst hochladen.');data[key]=asset.data[key];}
+ return data;
+}
+// Text fields edited beside the picture: the alt text always, the caption where the shape has one (project galleries).
+const labels={alt:'Alternativtext',caption:'Bildunterschrift'},order=Object.keys(labels);
+export function imageControl(item,path,options={},api){
+ if(typeof api?.imageCard==='function')return api.imageCard(item,path,options);
+ const {title,untitled=false}=options,{el,value,button,openMedia,fieldsFor,fieldControl}=api,image=value(item,path)||{};
+ return el('div',{class:'media-field'},untitled?null:el('span',{class:'row-label',text:title||'Bild'}),image.src?el('img',{src:image.src,alt:'',style:'max-width:100%;max-height:180px;object-fit:contain'}):null,button('Bild ersetzen',()=>openMedia({id:item.id,path}),{icon:'image',cls:'inline-button'}),...fieldsFor(item).filter(f=>f.path.length===path.length+1&&path.every((p,i)=>p===f.path[i])&&Object.hasOwn(labels,f.path.at(-1))).sort((a,b)=>order.indexOf(a.path.at(-1))-order.indexOf(b.path.at(-1))).map(f=>fieldControl(item,f,{label:labels[f.path.at(-1)]})));
 }
 
 export async function chooseImage(existing,asset){

@@ -4,7 +4,7 @@ sections:
   - type: textMedia
     headline: Privacy policy
     body: |
-      **Controller** for data processing on this website is FlyingStars GmbH, Bulmker Straße 107, 45888 Gelsenkirchen, Germany, phone [+49 209 88306562](tel:+4920988306562), email [team@flyingstars.art](mailto:team@flyingstars.art). Further company details are available in the [legal notice](/en/impressum/). For any questions about data protection and to exercise your rights, contact us at this address.
+      **Controller** for data processing on this website is FlyingStars GmbH, Bulmker Straße 107, 45888 Gelsenkirchen, Germany, phone [{{contact.phone.international}}]({{contact.phone.href}}), email [{{contact.email}}](mailto:{{contact.email}}). Further company details are available in the [legal notice](/en/impressum/). For any questions about data protection and to exercise your rights, contact us at this address.
 
       **Hosting and server log files.** The website runs on web hosting provided by Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany, in data centres in Germany. With every visit, the server processes technically necessary data: your IP address, date and time, the requested address, the referrer and your browser identifier (user agent). This data is kept in log files at the hosting provider and is deleted automatically when the hosting provider's retention period ends. The legal basis is Article 6(1)(f) GDPR; our legitimate interest is providing the website securely and reliably. Hetzner processes the data on our behalf under a data processing agreement (Article 28 GDPR).
 
@@ -12,7 +12,7 @@ sections:
 
       The legal basis is Article 6(1)(b) GDPR where the enquiry serves steps prior to entering a contract at your request. For general enquiries and for company contacts who will not themselves be a contracting party, the legal basis is Article 6(1)(f) GDPR; our legitimate interest is answering enquiries and developing business. The form does not subscribe you to a newsletter.
 
-      The form sends your details to a script on our web hosting at Hetzner. It emails them to our mailbox team@flyingstars.art and sends you a confirmation of receipt at the address you gave. Delivery runs through Google Workspace (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland), which also hosts our mailbox. No copy of the enquiry remains on the web server. Your IP address is not included in the email. During the website's launch phase, the service provider responsible for operating and maintaining the website receives a blind copy of the form emails to check delivery. Google may also transfer data to Google LLC in the US; Google LLC is certified under the EU-U.S. Data Privacy Framework, and transfers to certified companies are covered by the European Commission's adequacy decision (Article 45 GDPR).
+      The form sends your details to a script on our web hosting at Hetzner. It emails them to our mailbox {{contact.email}} and sends you a confirmation of receipt at the address you gave. Delivery runs through Google Workspace (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland), which also hosts our mailbox. No copy of the enquiry remains on the web server. Your IP address is not included in the email. During the website's launch phase, the service provider responsible for operating and maintaining the website receives a blind copy of the form emails to check delivery. Google may also transfer data to Google LLC in the US; Google LLC is certified under the EU-U.S. Data Privacy Framework, and transfers to certified companies are covered by the European Commission's adequacy decision (Article 45 GDPR).
 
       We delete enquiries once they have been dealt with, unless statutory retention obligations apply. If a contract is concluded, we keep business correspondence for the periods required by commercial and tax law (up to six or ten years, Section 257 German Commercial Code, Section 147 German Fiscal Code).
 
@@ -48,20 +48,20 @@ sections:
 
       **No automated decision-making.** We do not make automated decisions or carry out profiling within the meaning of Article 22 GDPR.
 
-      **Your rights.** You have the right of access (Article 15 GDPR), rectification (Article 16), erasure (Article 17), restriction of processing (Article 18) and data portability (Article 20). You can withdraw consent at any time with effect for the future (Article 7(3)). You can object to processing based on Article 6(1)(f) GDPR on grounds relating to your particular situation (Article 21). To do so, write to us at [team@flyingstars.art](mailto:team@flyingstars.art).
+      **Your rights.** You have the right of access (Article 15 GDPR), rectification (Article 16), erasure (Article 17), restriction of processing (Article 18) and data portability (Article 20). You can withdraw consent at any time with effect for the future (Article 7(3)). You can object to processing based on Article 6(1)(f) GDPR on grounds relating to your particular situation (Article 21). To do so, write to us at [{{contact.email}}](mailto:{{contact.email}}).
 
       **Right to lodge a complaint.** You can lodge a complaint with a data protection supervisory authority. The authority responsible for us is the [State Commissioner for Data Protection and Freedom of Information of North Rhine-Westphalia](https://www.ldi.nrw.de/) (Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen), Kavalleriestraße 2–4, 40213 Düsseldorf, Germany.
 
       Last updated: 15 December 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 2a711090f0ade9fb082379f9e1c2e91ab891308f34a428de006afc5b48ae5fdb
+translationSourceHash: 189ba0c44d20e6284f4e71f744322f2c909960865c212a8366bd1f3b0f8b57eb
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 2a711090f0ade9fb082379f9e1c2e91ab891308f34a428de006afc5b48ae5fdb
+  sourceFingerprint: 189ba0c44d20e6284f4e71f744322f2c909960865c212a8366bd1f3b0f8b57eb
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -75,8 +75,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 3e4019659631b552d91ea7ea0d5b57b7fad9fe57c8da073e1c929989ffeee2d5
-      targetFingerprint: 38d3765fe2dafd808eb5e2370bd4b678baf1c61043bc9cc59561b57b5aadf0f8
+      sourceFingerprint: 273bd59c9fa18b8b230af75b156f9bab317e7eb5ceac0238cf507e985d6a0984
+      targetFingerprint: e4f02e94d334de7542c71d6c80f1bbe5dd5b3a404f55ad0e67e42834d0f6a277
       status: reviewed
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

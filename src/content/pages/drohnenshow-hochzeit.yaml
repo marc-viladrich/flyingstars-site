@@ -28,13 +28,13 @@ sections:
     id: presse
     headline: Bekannt aus
     label: Geflogen für
-    logos:
-      - { name: Bulgari, file: /brand/logos/kunde-bulgari-weiss.svg, "_key": "k_836b51e7d3d32cad742e" }
-      - { name: Prada, file: /brand/logos/kunde-prada-weiss.svg, "_key": "k_135f6b274f5ff8f93c25" }
-      - { name: L’Oréal, file: /brand/logos/kunde-loreal-weiss.svg, "_key": "k_029386fb557c94733691" }
-      - { name: Spotify, file: /brand/logos/kunde-spotify-weiss.svg, "_key": "k_e9c10d6391d8d7fcd449" }
-      - { name: Volkswagen, file: /brand/logos/kunde-volkswagen-weiss.svg, "_key": "k_241fa1a44078fdf4ba7d" }
-      - { name: REWE, file: /brand/logos/kunde-rewe-weiss.svg, "_key": "k_1a399e3ba47608b2a429" }
+    customers:
+      - bulgari
+      - prada
+      - loreal
+      - spotify
+      - volkswagen
+      - rewe
     pressLabel: Ihr kennt uns aus
     pressItems:
       - { name: ZDF, logo: /brand/logos/presse-zdf.svg, cleared: true, knock: true, note: "1, 2 oder 3", "_key": "k_4791d0a73285012bba9c" }

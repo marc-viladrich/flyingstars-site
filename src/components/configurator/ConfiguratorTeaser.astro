@@ -1,7 +1,10 @@
 ---
 import teaserStyles from '../../styles/configurator-teaser.css?inline';
+import { field } from 'astro-frontend-editor/markers';
+import EditableText from '../EditableText.astro';
+import { afe, type Attrs } from '../editor-marks';
 import { forPath } from '../../i18n/server';
-const { t, localHref } = forPath(Astro.url.pathname);
+const { t, localHref, locale } = forPath(Astro.url.pathname);
 // Startseiten-Teaser des Show-Konfigurators, zweite Fassung (Marc, 31.10.2026): kein interaktiver Mini-Konfigurator,
 // sondern ein sich selbst abspielendes Mockup, „wie so ein Quick-Showreel“. Links die Bühne mit denselben Motiven und
 // Lichtern wie im Konfigurator, im schnellen Durchlauf durch die „Greatest Hits“ von SPARK bis ODYSSEY, dazwischen die
@@ -43,8 +46,20 @@ interface Props {
   href?: string;
   /** Beschriftung des Knopfs */
   cta?: string;
+  /** Editor-Marker der Knopfbeschriftung (sectionMarks des Aufrufers, z. B. LandingTeaser `cta`); außerhalb des Editors leer */
+  ctaAttrs?: Attrs;
 }
-const { id = 'cft', reel = 'start', href = '/drohnenshow-preise/#konfigurator', cta = t('configuratorteaser.openTheShowConfigurator') } = Astro.props;
+const { id = 'cft', reel = 'start', href = '/drohnenshow-preise/#konfigurator', cta: ownCta, ctaAttrs } = Astro.props;
+// Editor (Marc, 17.12.2026: „den Text von ‚Eigene Show zusammenstellen‘ konnte ich nicht ändern, nicht mal über Rechtsklick“):
+// Beide Beschriftungen tragen einen Marker. Die Knopfbeschriftung gehört dem Abschnitt (`cta`), ohne eigenen Text dem
+// Website-Text im UI-Wörterbuch; der Hinweis auf der Bühne ist immer ein Website-Text (siteUi/ui, Pfad [Schlüssel, Sprache],
+// wie die Footer-Texte in Base.astro). Im öffentlichen Build liefert field() {} und das HTML bleibt unverändert.
+const uiMark = (key: string): Attrs => field({ collection: 'siteUi', id: 'ui' }, [key, locale], { mode: 'inline' }) as Attrs;
+const cta = ownCta ?? t('configuratorteaser.openTheShowConfigurator');
+const ctaMark = ownCta === undefined ? uiMark('configuratorteaser.openTheShowConfigurator') : ctaAttrs;
+const hint = t('configuratorteaser.createYourOwnShow');
+// Die Hülle des Hinweises steht in der Pille (.cft-hit span) und nimmt deren Rahmen, Fläche und Versatz bewusst nicht an
+const hintMark = afe(uiMark('configuratorteaser.createYourOwnShow'));
 // Startzustand wie das erste Bild des Showreels (SPARK, 100 Drohnen, Hochzeit), damit vor dem Laden nichts springt
 const start = { drones: 100 };
 // Textalternative je Ablauf (dieselbe Beschreibung wie REELS[…].label in show-teaser.js)
@@ -65,7 +80,7 @@ const labels = {
     <p class="cft-note" data-cft="note" aria-hidden="true"></p>
     {/* die Bühne als Link (Runde 9): beim Zeigen ein dezenter Hinweis; kein eigener Tab-Stopp, per Tastatur führt der Knopf
          dorthin (hat er den Fokus, erscheint der Hinweis auch hier) */}
-    <a class="cft-hit" href={localHref(href)} tabindex="-1" aria-hidden="true"><span>{t('configuratorteaser.createYourOwnShow')} <i>→</i></span></a>
+    <a class="cft-hit" href={localHref(href)} tabindex="-1" aria-hidden="true"><span>{hintMark ? <span data-afe={hintMark} style="display:inline;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:inherit;transform:none"><Fragment set:text={hint} /></span> : <Fragment set:text={hint} />} <i>→</i></span></a>
     <p class="cft-error" data-cft="error" hidden>{t('configuratorteaser.thePreviewIsCurrentlyUnavailable')}</p>
   </div>
 
@@ -76,7 +91,7 @@ const labels = {
       <p class="cft-count"><b data-cft="count" data-n={start.drones}>{start.drones}</b> <span>{t('configuratorteaser.drones')}</span></p>
       <p class="cft-price" data-cft="price" data-level={euroLevel(start.drones)}>{Array.from({ length: EURO_LEVELS }, (_, i) => <span class:list={['cft-euro', { 'is-on': i < euroLevel(start.drones) }]} data-cft="euro">€</span>)}</p>
     </div>
-    <a class="btn primary cft-cta" href={localHref(href)}>{cta}</a>
+    <a class="btn primary cft-cta" href={localHref(href)}><EditableText text={cta} attrs={ctaMark} /></a>
   </div>
 </div>
 

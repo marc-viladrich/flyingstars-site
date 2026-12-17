@@ -19,8 +19,17 @@ export function onlyRoutes(value = process.env.AFE_ONLY_ROUTES): Set<string> | n
   return routes.length ? new Set(routes) : null;
 }
 
+/**
+ * Die Vertragsprüfung (~1 s über alle 198 Sprachfassungen) entfällt nur im Dev-Server des Editors (Live-Vorschau,
+ * AFE_MODE=editor): dort schreibt previewFiles die EN/NL-Dateien eines Entwurfs ohne Stempel, und jede Vorschau würde
+ * sonst auf die volle Prüfung warten. Jeder Build prüft weiter vollständig: öffentlicher Build, Staging, statische
+ * Editor-Vorschau, Speichern (Kandidaten-Build) und CI.
+ */
+export const skipsContentCoverage = (dev: boolean = import.meta.env.DEV, mode: string | undefined = process.env.AFE_MODE): boolean =>
+  dev === true && mode === 'editor';
+
 export async function staticPathsFor(kind: Kind, param: string) {
-  await checkContentCoverage();
+  if (!skipsContentCoverage()) await checkContentCoverage();
   const [pages, projects, posts] = await Promise.all([getCollection('pages'), getCollection('projects'), getCollection('posts')]);
   const only = onlyRoutes();
   return publicRouteEntries({ pages, projects, posts })

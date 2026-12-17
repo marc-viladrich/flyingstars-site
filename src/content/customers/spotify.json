@@ -1,0 +1,8 @@
+{
+  "name": "Spotify",
+  "logo": {
+    "src": "/brand/logos/kunde-spotify-weiss.svg"
+  },
+  "detail": false,
+  "order": 4
+}

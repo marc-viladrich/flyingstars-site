@@ -210,6 +210,24 @@ test('Responsive hero uses the real controller and bounded source lifecycle', as
       mobile.change(false); video.resize(900, 640); t.mock.timers.tick(UPGRADE_STABLE_MS); await tick(); assert.equal(video.src, '/h264-1440.mp4');
       mobile.change(true); video.resize(390, 244); t.mock.timers.tick(UPGRADE_STABLE_MS); await tick(); assert.equal(video.requests.length, 2); controller.dispose();
     });
+    await t.test('dispose clears reel-on, reel-playing, src and warmed mobileRendition so still image reappears cleanly', async () => {
+      reset(); mobile.matches = true;
+      const video = new Video();
+      video.src = sources.mobile.fallback.src;
+      video.mobileRendition = Promise.resolve(sources.mobile.fallback);
+      const controller = await mountResponsiveHero(video, sources);
+      visibleCallback(true); await tick();
+      classes.add('reel-playing');
+      assert.equal(classes.has('reel-on'), true);
+      assert.equal(classes.has('reel-playing'), true);
+      const loadsBefore = video.loads;
+      controller.dispose();
+      assert.equal(classes.has('reel-on'), false);
+      assert.equal(classes.has('reel-playing'), false);
+      assert.equal(video.src, '');
+      assert.equal(video.mobileRendition, undefined);
+      assert.equal(video.loads, loadsBefore + 1);
+    });
   } finally {
     for (const [key, descriptor] of Object.entries(saved)) if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
   }
