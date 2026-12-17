@@ -9,6 +9,8 @@ import { createTranslator } from '../src/i18n/ui.mjs';
 import { occasionLabel } from '../src/content/occasions.mjs';
 import { contactPost } from '../functions/api/contact';
 import { SOURCE_DONE_ID, INQUIRY_REF_KEY } from '../src/content/inquiry-source.mjs';
+import { answerStep1Top, openStep1Rest } from './helpers/step1';
+import { mockTurnstile } from './helpers/turnstile';
 
 const t = createTranslator('de');
 const json = (route: Route, body: object, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
@@ -18,13 +20,14 @@ const CONFIGURED = { SMTP_HOST: 'smtp.example.test', SMTP_PORT: '465', SMTP_USER
 const API = (url: URL) => url.pathname === '/api/contact';
 /** Der echte Endpoint beantwortet die Anfrage (gleicher Ursprung, echte Header). Mit `mails` ist der Versand
  * eingerichtet: der SMTP-Transport wird ersetzt und der Mailtext gesammelt, nichts verlässt
- * den Rechner. Ohne `mails` fehlt die Versandkonfiguration. Eine Weiterleitung des Endpoints kann Playwright in WebKit
+ * den Rechner. `mails` sammelt die Mails ans Team (Anfrage, Herkunftsantwort); die Eingangsbestätigung an die anfragende
+ * Adresse (seit 1547b641, Mail mit `to`) landet in `confirmations`. Ohne `mails` fehlt die Versandkonfiguration. Eine Weiterleitung des Endpoints kann Playwright in WebKit
  * nicht als 303 ausliefern: Status und Ziel landen in `redirects`, der Browser folgt demselben Ziel per GET
  * (Meta-Refresh, ohne JavaScript). */
-const endpoint = (mails?: string[], redirects: { status: number; location: string }[] = []) => async (route: Route) => {
+const endpoint = (mails?: string[], redirects: { status: number; location: string }[] = [], confirmations: { to: string; text: string }[] = []) => async (route: Route) => {
   const request = route.request();
   const env = mails ? CONFIGURED : {};
-  const post = contactPost(async (_config, _site, mail) => { mails?.push(mail.text); });
+  const post = contactPost(async (_config, _site, mail) => { if (mail.to) confirmations.push({ to: mail.to, text: mail.text }); else mails?.push(mail.text); });
   const response = await post({
     request: new Request(request.url(), { method: 'POST', headers: await request.allHeaders(), body: request.postDataBuffer() ? new Uint8Array(request.postDataBuffer()!) : null }),
     env,
@@ -53,11 +56,20 @@ async function afterInquiry(page: Page, path = '/danke/') {
   await page.goto(path);
 }
 
+/** Anfrage nach dem heutigen Ablauf (Runde 6/7): Anlass, Ort, Datum offen. „Noch nicht festgelegt“ steht seit Runde 7
+ * zweimal im Formular (Datum und Drohnenzahl), „Weiter“ wird erst frei, wenn die Drohnenzahl festgelegt ist (contact.ts
+ * syncNext); die geteilten Helfer aus tests/helpers/step1.ts beantworten beides. */
+/** Die sichtbare Versandmeldung der Anfrage. Seit cc8671aa gibt es eine zweite `role=status`-Region (sr-only
+ * Fortschritt, [data-send-live]); gemeint ist hier die Meldung [data-form-status], die Rolle wird mitgeprüft. */
+const formStatus = (form: ReturnType<Page['locator']>) => form.getByRole('status').and(form.locator('[data-form-status]'));
 async function fillInquiry(page: Page) {
   const form = page.locator('#inquiry-form');
   await form.getByText(occasionLabel('unternehmen', 'de'), { exact: true }).click();
   await form.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
-  await form.getByText(t('contactform.notDecidedYet')).click();
+  await form.locator('label:has([data-date-open])').getByText(t('contactform.notDecidedYet')).click();
+  await answerStep1Top(page, { date: 'open' });
+  await openStep1Rest(page);
+  await expect(form.getByRole('button', { name: t('contactform.next'), exact: true })).not.toHaveAttribute('aria-disabled', 'true');
   await form.getByRole('button', { name: t('contactform.next'), exact: true }).click();
   await form.getByLabel(t('contactform.yourName')).fill('Testperson');
   await form.getByLabel(t('contactform.yourEmailAddress')).fill('test@example.test');
@@ -65,6 +77,9 @@ async function fillInquiry(page: Page) {
 }
 
 test.describe('Anfrage mit JavaScript', () => {
+  // Turnstile ist Pflicht beim Absenden (contact.ts); ohne window.turnstile bricht der Versand vor dem POST ab. Das Skript
+  // kommt im Test aus dem geteilten Mock statt von Cloudflare (wie inquiry.spec.ts)
+  test.beforeEach(({ page }) => mockTurnstile(page));
   test('bestätigter Versand meldet Erfolg und führt zur Danke-Seite', async ({ page }) => {
     await page.route('**/api/contact', (route) => json(route, { ok: true, state: 'sent', requestId: '00000000-0000-4000-8000-000000000000' }));
     await page.goto('/kontakt/');
@@ -86,8 +101,8 @@ test.describe('Anfrage mit JavaScript', () => {
     await page.goto('/kontakt/');
     const form = await fillInquiry(page);
     await form.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true }).click();
-    await expect(form.getByRole('status')).toContainText('Es wurde nichts gesendet.');
-    await expect(form.getByRole('status')).toBeFocused();
+    await expect(formStatus(form)).toContainText('Es wurde nichts gesendet.');
+    await expect(formStatus(form)).toBeFocused();
     await page.waitForTimeout(1500); // länger als „Gesendet“ (420 ms) plus Wartezeit auf die Conversion-Meldung (höchstens 1 s)
     await expect(page).toHaveURL(/\/kontakt\/$/);
     await expect(form.getByLabel(t('contactform.yourName'))).toHaveValue('Testperson');
@@ -101,7 +116,7 @@ test.describe('Anfrage mit JavaScript', () => {
     await page.goto('/kontakt/');
     const form = await fillInquiry(page);
     await form.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true }).click();
-    const status = form.getByRole('status');
+    const status = formStatus(form);
     await expect(status).toHaveText(t('contact.valuePleaseTryAgainLaterOrEmailTeamFlyingstarsArt', { email: 'team@flyingstars.art', v0: t('contact.deliveryFailed') }));
     await expect(form.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true })).toBeEnabled();
     await expect(page).toHaveURL(/\/kontakt\/$/);
@@ -112,7 +127,7 @@ test.describe('Anfrage mit JavaScript', () => {
     await page.goto('/kontakt/');
     const form = await fillInquiry(page);
     await form.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true }).click();
-    await expect(form.getByRole('status')).toContainText(t('contactAPI.email'));
+    await expect(formStatus(form)).toContainText(t('contactAPI.email'));
   });
 });
 
@@ -131,8 +146,9 @@ test.describe('Direkter Aufruf der Danke-Seite mit JavaScript', () => {
     await form.getByRole('button', { name: 'Antwort senden' }).click();
     await expect(form.locator(`#${SOURCE_DONE_ID}`)).toBeVisible();
     expect(bodies[0]).not.toMatch(/name="ref"\r\n\r\n[a-f0-9]{12}/); // Formular sendet multipart, das Feld bleibt leer
-    expect(mails[0]).toContain('quelle: instagram');
-    expect(mails[0]).toContain('ref: ohne Bezug');
+    // Klartext der Herkunftsmail seit 912d8a5a: Bezeichnungen der Seite statt Feldnamen
+    expect(mails[0]).toContain('Antwort: Instagram');
+    expect(mails[0]).toContain('Anfrage-Nr.: ohne Bezug');
   });
 });
 
@@ -156,9 +172,9 @@ test.describe('Herkunftsfrage mit JavaScript', () => {
     expect(bodies[0]).not.toContain('Messe');
     expect(bodies[0]).not.toContain('quelle-text');
     expect(mails).toHaveLength(1);
-    expect(mails[0]).toContain('quelle: linkedin');
-    expect(mails[0]).not.toContain('freitext');
-    expect(mails[0]).toContain('ref: 0123456789ab'); // Bezug zur Anfrage aus der Sitzung
+    expect(mails[0]).toContain('Antwort: LinkedIn');
+    expect(mails[0]).not.toContain('Wo genau');
+    expect(mails[0]).toContain('Anfrage-Nr.: 0123456789ab'); // Bezug zur Anfrage aus der Sitzung
   });
 
   test('Freitext bei „Andere“ geht mit und bleibt beim Hin- und Zurückwechseln erhalten', async ({ page }) => {
@@ -173,7 +189,7 @@ test.describe('Herkunftsfrage mit JavaScript', () => {
     await expect(form.getByLabel('Wo genau?')).toHaveValue('Messe in Köln');
     await form.getByRole('button', { name: 'Antwort senden' }).click();
     await expect(form.locator(`#${SOURCE_DONE_ID}`)).toBeVisible();
-    expect(mails[0]).toContain('quelle: andere\nfreitext: Messe in Köln');
+    expect(mails[0]).toContain('Antwort: Andere\nWo genau: Messe in Köln');
   });
 
   test('ohne Auswahl: Meldung an der Gruppe, Fokus auf der ersten Antwort, Eingabe nimmt den Fehler zurück', async ({ page }) => {
@@ -272,17 +288,19 @@ test.describe('ohne JavaScript', () => {
   });
 
   /** Anfrage ohne JavaScript mit eingerichtetem Versand absenden; die Herkunftsantwort beantwortet `source` */
-  async function nativeInquiry(page: Page, mails: string[], redirects: { status: number; location: string }[] = [], source?: (route: Route) => Promise<void>) {
-    await page.route(API, (route) => (source && /(^|&)kind=quelle(&|$)/.test(route.request().postData() ?? '') ? source(route) : endpoint(mails, redirects)(route)));
+  async function nativeInquiry(page: Page, mails: string[], redirects: { status: number; location: string }[] = [], source?: (route: Route) => Promise<void>, confirmations: { to: string; text: string }[] = []) {
+    await page.route(API, (route) => (source && /(^|&)kind=quelle(&|$)/.test(route.request().postData() ?? '') ? source(route) : endpoint(mails, redirects, confirmations)(route)));
     const form = await fillNative(page);
     await form.locator('[type=submit]').click();
     await expect(page).toHaveURL(/\/danke\/$/);
   }
 
   test('bestätigte Anfrage über POST: 303 auf die Danke-Seite mit Dank und Herkunftsfrage', async ({ page }) => {
-    const mails: string[] = [], redirects: { status: number; location: string }[] = [];
-    await nativeInquiry(page, mails, redirects);
+    const mails: string[] = [], redirects: { status: number; location: string }[] = [], confirmations: { to: string; text: string }[] = [];
+    await nativeInquiry(page, mails, redirects, undefined, confirmations);
     expect(mails).toHaveLength(1);
+    // dazu die Eingangsbestätigung an die anfragende Adresse (1547b641)
+    expect(confirmations.map((c) => c.to)).toEqual(['test@example.test']);
     expect(redirects).toHaveLength(1);
     expect(redirects[0].status).toBe(303);
     expect(new URL(redirects[0].location).pathname).toBe('/danke/');
@@ -356,7 +374,7 @@ test.describe('ohne JavaScript', () => {
     await expect(page.getByRole('main')).toContainText(t('thanks.answerThanks'));
     await expect(page.getByRole('link', { name: t('contactAPI.toHome') })).toHaveAttribute('href', '/');
     expect(mails).toHaveLength(2); // Anfrage + Herkunftsantwort
-    expect(mails[1]).toContain('quelle: linkedin');
+    expect(mails[1]).toContain('Antwort: LinkedIn');
     expect(mails[1]).not.toContain('Messe');
   });
 });

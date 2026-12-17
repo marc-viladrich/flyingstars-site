@@ -6,9 +6,13 @@ import { mockTurnstile } from './helpers/turnstile';
 import { fromPrice, showQuote } from '../src/content/price-model.mjs';
 import { percent } from '../src/content/offer-core.mjs';
 import { startingPrice, money } from '../src/lib/price.mjs';
-import { answerStep1Top } from './helpers/step1';
+import { answerStep1Top, openStep1Rest } from './helpers/step1';
 const from=(n:number)=>startingPrice(fromPrice(n),'de');
 const drones=t('contactform.dronesQuestion');
+// Seit Runde 7 (37c6c36b) steht „Noch nicht festgelegt“ zweimal im Formular (Datum und Drohnenzahl); gemeint ist hier das Datum
+const dateOpen=(page:import('@playwright/test').Page)=>page.locator('#inquiry-form label:has([data-date-open])').getByText(t('contactform.notDecidedYet'));
+// Zwei role=status-Regionen seit cc8671aa: sr-only Fortschritt ([data-send-live]) und die sichtbare Versandmeldung
+const formStatus=(page:import('@playwright/test').Page)=>page.getByRole('status').and(page.locator('#inquiry-form [data-form-status]'));
 
 // Der Versand braucht window.turnstile; das Skript kommt im Test aus dem Mock statt von Cloudflare
 test.beforeEach(({ page }) => mockTurnstile(page));
@@ -50,7 +54,7 @@ test('Anfrage übernimmt Drohnenzahl aus einem Paketlink, zeigt den Ab-Preis, al
   await page.getByRole('button', { name: 'Telefon', exact: false }).first().click();
   await page.getByLabel(t('contactform.yourPhoneNumber')).fill('01234');
   await page.getByRole('button',{name:t('contactform.sendEnquiry'),exact:true}).click();
-  await expect(page.getByRole('status')).toContainText('Es wurde nichts gesendet.');
+  await expect(formStatus(page)).toContainText('Es wurde nichts gesendet.');
   for (const value of ['name="drohnen"\r\n\r\n220','Osnabrück','2027-12-01','Produktlaunch mit Musik','01234']) expect(submitted).toContain(value);
   expect(submitted).not.toContain('name="art"');
   await expect(page.getByLabel(t('contactform.yourName'))).toHaveValue('Marc Viladrich');
@@ -58,7 +62,8 @@ test('Anfrage übernimmt Drohnenzahl aus einem Paketlink, zeigt den Ab-Preis, al
 
 // Marc, 12.12.2026: Extras nach Aufwand dürfen nicht kostenlos wirken. „*“ am Preis und ein kurzer Hinweis direkt über dem
 // gewählten Chip, der auf 320–390 px im Formular bleibt. Runde 3 (13.12.2026): keine Fußnote mehr unter dem Preis (der Preis
-// bleibt mittig), die Extras stehen in der Hinweiszeile: „… netto zzgl. Anfahrt · * Express nach Aufwand“.
+// bleibt mittig), die Extras stehen in der Hinweiszeile. Runde 7 (15.12.2026): „netto zzgl. Anfahrt“, darunter „* Express nach
+// Aufwand“; der Punkt dazwischen ist nur für Screenreader (contact.ts syncVariable), der Text lautet „… Anfahrt. * Express …“.
 test('Extras nach Aufwand: „*“ am Preis, in der Hinweiszeile, Hinweis über dem Chip; kein seitliches Scrollen auf 320/390 px', async ({ page }) => {
   test.setTimeout(90_000); // drei Breiten, einmal das Ausblenden nach 3,8 s abwarten
   const form = page.locator('#inquiry-form');
@@ -86,7 +91,7 @@ test('Extras nach Aufwand: „*“ am Preis, in der Hinweiszeile, Hinweis über 
     await expect(form.locator('[data-drones-price]')).toHaveText(startingPrice(fromPrice(700) + 900, 'de'));
     await expect(priceBox).toHaveClass(/has-variable/);
     await expect(star).toHaveCSS('opacity', '1');
-    await expect(foot).toHaveText(`${base} · * Express nach Aufwand`);
+    await expect(foot).toHaveText(`${base}. * Express nach Aufwand`);
     // der Preis bleibt neben dem Feld mittig (keine Zeile mehr darunter)
     const pb = (await priceBox.boundingBox())!, ib = (await form.getByLabel(drones).boundingBox())!;
     if (width >= 600) expect(Math.abs((pb.y + pb.height / 2) - (ib.y + ib.height / 2)), `${width}: Preis mittig zum Feld`).toBeLessThan(3);
@@ -107,7 +112,7 @@ test('Extras nach Aufwand: „*“ am Preis, in der Hinweiszeile, Hinweis über 
     // Außerhalb Europas dazu: Hinweis wandert, die Fußnote nennt beide
     await chip('international').click();
     await expect(tip).toHaveText(t('contactform.extraTip.international'));
-    await expect(foot).toHaveText(`${base} · * Express & Ausland nach Aufwand`);
+    await expect(foot).toHaveText(`${base}. * Express & Ausland nach Aufwand`);
     await expect.poll(async () => { const tb = (await tip.boundingBox())!, cb = (await chip('international').boundingBox())!; return tb.y + tb.height <= cb.y + 1 && tb.x < cb.x + cb.width && tb.x + tb.width > cb.x; }).toBe(true);
     await inside();
     await noOverflow(`${width}: Außerhalb-Hinweis offen`);
@@ -115,7 +120,7 @@ test('Extras nach Aufwand: „*“ am Preis, in der Hinweiszeile, Hinweis über 
     await page.keyboard.press('Escape');
     await expect(tip).not.toHaveClass(/is-on/);
     await chip('international').click(); // ab
-    await expect(foot).toHaveText(`${base} · * Express nach Aufwand`);
+    await expect(foot).toHaveText(`${base}. * Express nach Aufwand`);
     await chip('international').click(); // wieder an
     await expect(tip).toHaveClass(/is-on/);
     if (width === 320) {
@@ -184,13 +189,13 @@ test('Drohnenzahl unter 100 wird angehoben, über 1.500 ohne Obergrenze als Gro�
   await expect(page.locator('#f-drohnen-hint')).toHaveText(t('showconfigurator.priceNote'));
   await page.locator('#inquiry-form').getByText('Unternehmen',{exact:true}).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
-  await page.getByText('Noch nicht festgelegt').click();
+  await dateOpen(page).click();
   await page.getByRole('button',{name:t('contactform.next'),exact:true}).click();
   await expect(page.getByLabel(t('contactform.yourName'))).toHaveAttribute('maxlength','120');
   await page.getByLabel(t('contactform.yourName')).fill('Marc');
   await page.getByLabel(t('contactform.yourEmailAddress')).fill('marc@example.test');
   await page.getByRole('button',{name:t('contactform.sendEnquiry'),exact:true}).click();
-  await expect(page.getByRole('status')).toContainText('Es wurde nichts gesendet');
+  await expect(formStatus(page)).toContainText('Es wurde nichts gesendet');
   for (const value of ['name="drohnen"\r\n\r\n2500', 'name="extras"\r\n\r\nfilm']) expect(submitted).toContain(value);
   expect(submitted).not.toContain('name="paket"');
   expect(submitted).not.toContain('name="art"');
@@ -218,7 +223,9 @@ test('Optionale Angaben stehen hinter kleinen Knöpfen, vorbelegte Felder sind o
   await page.goto('/kontakt/?show=Anlass%3A%20Launch#anfrage');
   await page.getByText('Unternehmen', { exact: true }).click();
   await page.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
-  await page.getByText('Noch nicht festgelegt').click();
+  await dateOpen(page).click();
+  // „Weiter“ wird erst frei, wenn eine Drohnenzahl festgelegt ist (Runde 7, contact.ts syncNext)
+  await openStep1Rest(page);
   await page.getByRole('button', { name: t('contactform.next'), exact: true }).click();
   // Nachricht und Telefon stehen hinter ihren Knöpfen, die Nachricht ist leer
   await expect(page.getByLabel(t('contactform.anythingElseYouDLikeToTellUs'))).toBeHidden();
@@ -325,6 +332,9 @@ test('Feedbackschleifen zählen, Extras klappen auf und zu, Design-Mitsprache im
     submitted = route.request().postData() || '';
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, state: 'sent', requestId: '00000000-0000-4000-8000-000000000000' }) });
   });
+  // Ohne Bewegung (wie a11y.spec.ts, consent.spec.ts): Nichts hier hängt an Animationen, aber die Bühne der Kontaktseite
+  // kostete WebKit Desktop unter Parallel-Last 0,5–1,2 s je Klick, und die gut 40 Schritte überschritten die 30 s.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/kontakt/?drohnen=300#anfrage');
   const form = page.locator('#inquiry-form'), price = form.locator('[data-drones-price]');
   const toggle = form.locator('[data-extras-add]'), field = form.locator('[data-extras-field]');
@@ -384,7 +394,7 @@ test('Feedbackschleifen zählen, Extras klappen auf und zu, Design-Mitsprache im
   // versenden
   await form.getByText(occasion, { exact: true }).click();
   await form.getByLabel(t('contactform.whereWillItTakePlace')).fill('Essen');
-  await form.getByText(t('contactform.notDecidedYet')).click();
+  await dateOpen(page).click();
   await page.getByRole('button', { name: t('contactform.next'), exact: true }).click();
   await form.getByLabel(t('contactform.yourName')).fill('Marc');
   await form.getByLabel(t('contactform.yourEmailAddress')).fill('marc@example.test');
