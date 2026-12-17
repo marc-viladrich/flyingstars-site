@@ -21,8 +21,8 @@ sections:
       Florian Becker, Manuel Contreras Hernandez, Ronja Donsbach, Erwin Wilms
 
       **Kontakt**\
-      Telefon: [+49 209 88306562](tel:+4920988306562)\
-      E-Mail: [team@flyingstars.art](mailto:team@flyingstars.art)
+      Telefon: [{{contact.phone.international}}]({{contact.phone.href}})\
+      E-Mail: [{{contact.email}}](mailto:{{contact.email}})
 
       **Registereintrag**\
       Handelsregister: HRB 16602\

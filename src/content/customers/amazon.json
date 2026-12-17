@@ -1,0 +1,8 @@
+{
+  "name": "Amazon",
+  "logo": {
+    "src": "/brand/logos/kunde-amazon-weiss.svg"
+  },
+  "detail": false,
+  "order": 7
+}

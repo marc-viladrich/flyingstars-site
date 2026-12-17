@@ -1,0 +1,11 @@
+{
+  "name": "Red Bull",
+  "logo": {
+    "src": "/media/wordpress/5fa930efe583f401013ba7aaeae193add8519cbc8ddda8cf147d0e61a051d12f.png",
+    "alt": "Red Bull",
+    "width": 400,
+    "height": 200
+  },
+  "detail": false,
+  "order": 12
+}

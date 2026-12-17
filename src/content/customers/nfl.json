@@ -1,0 +1,11 @@
+{
+  "name": "NFL",
+  "logo": {
+    "src": "/media/wordpress/e2d5bb1321388ba1a33048a3354eddf5d2389b64b1d4dbc0fe6a22303a0c64a9.png",
+    "alt": "NFL",
+    "width": 300,
+    "height": 409
+  },
+  "detail": false,
+  "order": 2
+}

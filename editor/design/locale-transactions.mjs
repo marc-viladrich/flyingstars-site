@@ -4,17 +4,31 @@ import {createHash} from 'node:crypto';
 import {codecs} from 'astro-frontend-editor/runtime/extensions';
 import {project,reviewRequired,parseContent} from '../../src/i18n/contract.mjs';
 import {metadataKeys,contentData,dependenciesFromRecords,requiresTranslation,isSource,baseId,localeOf,seedTranslation,stamp,survivingEvidence,verifyCurrent,same} from '../../src/i18n/transaction.mjs';
+import {resolveAddressValue,invariantEvidence} from '../../src/i18n/language-invariant.mjs';
 const failure=message=>Object.assign(new Error(message),{status:409});
 // Records whose data enters other records' projections (dependenciesFromRecords: contact, extras, duration, facts,
-// ui, people, project sources). Site/package documents count conservatively. Changing one re-verifies everything.
+// ui, people, project sources). They are always read. Site/package/person documents count conservatively: changing
+// one re-verifies everything. A DE project record enters only the projections that REFERENCE it (referenceDependency,
+// collection projects): its own family plus every record that names its slug.
 export const isDependencyOwner=id=>/^(site|package|person)\//.test(id)||/^project\/[^/]+$/.test(id);
+const widensScope=id=>/^(site|package|person)\//.test(id);
+const projectSlug=id=>/^project\/([^/]+)$/.exec(id)?.[1];
+/** Conservative reference test: any string value equal to the slug (reference values are plain ids or {id}). */
+export function mentions(value,slug){
+ if(typeof value==='string')return value===slug;
+ if(value&&typeof value==='object'&&!(value instanceof Date))return Object.values(value).some(child=>mentions(child,slug));
+ return false;
+}
 // A translated record never stands alone: DE source plus its EN and NL files.
 const familyOf=id=>{const base=baseId(id);return isSource(base)?[base,base.replace('/','/en/'),base.replace('/','/nl/')]:[id];};
-/** null = whole site (an owner changed, or records were created/deleted); otherwise the ids to verify. */
-export function transactionScope(touched,{structural=false}={}){
+/** null = whole site (an owner changed, or records were created/deleted); otherwise the ids to verify.
+ * referencing(slug) lists the ids of records that reference a project; without it a project edit widens to the site. */
+export function transactionScope(touched,{structural=false,referencing=null}={}){
  const ids=[...touched];
- if(structural||ids.some(id=>!id||isDependencyOwner(id)))return null;
- return new Set(ids.flatMap(familyOf));
+ if(structural||ids.some(id=>!id||widensScope(id)||projectSlug(id)&&!referencing))return null;
+ const scope=new Set(ids.flatMap(familyOf));
+ for(const slug of ids.map(projectSlug).filter(Boolean))for(const id of referencing(slug))familyOf(id).forEach(member=>scope.add(member));
+ return scope;
 }
 const inScope=(scope,id)=>!scope||scope.has(id)||isDependencyOwner(id);
 export function localeTransactions(root,sourceFor) {
@@ -28,6 +42,7 @@ export function localeTransactions(root,sourceFor) {
   verified.set(id,key);
  };
  const fileId=file=>file==='src/i18n/ui.json'?'site/ui':file==='src/content/contact.json'?'site/contact':file==='src/content/show-extras.json'?'site/show-extras':file==='src/content/show-duration.json'?'site/show-duration':file==='src/content/project-facts.json'?'site/project-facts':file==='src/content/business-facts.json'?'site/business-facts':/^src\/content\/(pages|posts|projects|faq|people)\/(.+)\.(yaml|md|json)$/.test(file)?file.replace(/^src\/content\/(pages|posts|projects|faq|people)\/(.+)\.(yaml|md|json)$/,(_,kind,slug)=>({pages:'page',posts:'post',projects:'project',faq:'faq',people:'person'}[kind])+'/'+slug):null;
+ const contentFiles=()=>{const paths=readdirSync(path.join(root,'src/content'),{recursive:true}).map(f=>'src/content/'+f);paths.push('src/i18n/ui.json');return paths.filter(file=>fileId(file));};
  const fileRecords=(files,scope=null)=>{
   const paths=readdirSync(path.join(root,'src/content'),{recursive:true}).map(f=>'src/content/'+f);paths.push('src/i18n/ui.json');
   return paths.flatMap(file=>{const id=fileId(file);if(!id||!inScope(scope,id))return [];
@@ -40,17 +55,32 @@ export function localeTransactions(root,sourceFor) {
    if(source.id==='site/ui')for(const [key,value]of Object.entries(after)){const tokens=text=>[...text.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).sort().join(',');if(tokens(value.de)!==tokens(value.en)||tokens(value.de)!==tokens(value.nl))throw failure('Platzhalter stimmen nicht überein: '+key);}
    const walk=value=>{if(typeof value==='string'&&/^(?:javascript|data|vbscript):/i.test(value.trim()))throw failure('Ausführbare URLs sind nicht erlaubt.');if(value&&typeof value==='object')Object.values(value).forEach(walk);};walk(after);
   },
-  previewFiles({files}){
+  previewFiles({files,route,driver}){
    // Project only the families of the changed files, unless a shared owner (contact, facts, ui, people …) changed.
    // Content files without a family id (occasions, price model …) count as owners; media binaries are no records.
    const changed=[...files.keys()].filter(file=>file.startsWith('src/content/')||file==='src/i18n/ui.json');
-   const scope=transactionScope(changed.map(file=>fileId(file)??'site/'+file),{structural:changed.some(file=>files.get(file)===null)});
+   const ids=changed.map(file=>fileId(file)??'site/'+file);
+   // A project edit: its family plus the records whose file text names the slug (cheap superset, no parsing).
+   const referencing=slug=>contentFiles().filter(file=>(files.has(file)?files.get(file):readFileSync(path.join(root,file),'utf8'))?.includes(slug)).map(fileId).filter(Boolean);
+   const scope=transactionScope(ids,{structural:changed.some(file=>files.get(file)===null),referencing});
+   // The live driver renders with `astro dev` in editor mode, where src/i18n/static-paths.ts skips the evidence
+   // check: no fingerprints are needed, and an EN/NL file whose content does not change is not rewritten at all
+   // (a German text edit then touches no EN/NL file, so Astro reloads one entry instead of three). The static driver
+   // runs `astro build`, which verifies stamps: it keeps the full stamped projection of every family member.
+   const live=driver?driver==='live':process.env.AFE_PREVIEW!=='static';
+   // Forward-compatible: when the package names the previewed route, a live preview of a DE page needs no EN/NL file.
+   const routeLocale=typeof route==='string'?(/^\/(en|nl)(?:\/|$)/.exec(route)?.[1]??'de'):null;
+   const locales=live&&routeLocale?['en','nl'].filter(locale=>locale===routeLocale):['en','nl'];
+   if(!locales.length)return [];
    const records=fileRecords(files,scope),byId=new Map(records.map(r=>[r.id,r])),deps=dependenciesFromRecords(records),extra=[];
-   for(const source of records.filter(requiresTranslation))for(const locale of ['en','nl']){
+   for(const source of records.filter(requiresTranslation))for(const locale of locales){
     if(scope&&!scope.has(source.id))continue;
     const id=source.id.replace('/',`/${locale}/`),target=byId.get(id);if(!target)throw failure('Sprachfassung fehlt: '+id);
-    const schema=sourceFor(source.id).schema,result=project(schema,source.data,seedTranslation(schema,source.data,target.data),locale,deps);
-    const data={...stamp(result),translationEvidence:target.data.translationEvidence},descriptor=sourceFor(id),current=files.get(target.file)??readFileSync(path.join(root,target.file),'utf8');
+    const schema=sourceFor(source.id).schema,result=project(schema,source.data,seedTranslation(schema,source.data,target.data),locale,deps,{fingerprints:!live});
+    if(live&&same(contentData(target.data),result.projection))continue;
+    const data=live?{...result.projection,translationContractVersion:target.data.translationContractVersion,translationSourceHash:target.data.translationSourceHash,translationEvidence:target.data.translationEvidence}
+     :{...stamp(result),translationEvidence:target.data.translationEvidence};
+    const descriptor=sourceFor(id),current=files.get(target.file)??readFileSync(path.join(root,target.file),'utf8');
     extra.push([target.file,codecs[descriptor.format].update(current,[],data)]);
    }
    return extra;
@@ -59,7 +89,8 @@ export function localeTransactions(root,sourceFor) {
    const before=state.records??state,dependencies=dependenciesFromRecords(nextRecords),depsKey=JSON.stringify(dependencies),proposals=[];
    const beforeById=new Map(before.map(r=>[r.id,r])),nextById=new Map(nextRecords.map(r=>[r.id,r]));
    // An edit re-verifies only its own language family; an owner change (or create/delete) re-verifies the site.
-   const scope=transactionScope(seen,{structural:before.length!==nextRecords.length||nextRecords.some(r=>!beforeById.has(r.id))});
+   const referencing=slug=>nextRecords.filter(r=>mentions(r.data,slug)).map(r=>r.id);
+   const scope=transactionScope(seen,{structural:before.length!==nextRecords.length||nextRecords.some(r=>!beforeById.has(r.id)),referencing});
    // Every projection reads these owner snapshots. A working-copy change to any read owner is a conflict.
    for(const record of before){if(!inScope(scope,record.id))continue;const source=sourceFor(record.id);if(!source)continue;const bytes=readFileSync(path.join(root,source.file));if(createHash('sha256').update(bytes).digest('hex')!==record.revision)throw failure('Eine gelesene Quelldatei wurde außerhalb des Editors geändert: '+source.file);}
    for(const id of seen){const old=beforeById.get(id),now=nextById.get(id);if(!old||!now||!localeOf(id)&&!isSource(id))continue;
@@ -86,7 +117,14 @@ export function localeTransactions(root,sourceFor) {
       // Saving a direct target correction confirms only an already current SOURCE field.
       const direct=!seen.has(source.id)&&prior?.sourceFingerprint===field.sourceFingerprint&&prior.targetFingerprint!==field.targetFingerprint;
       if(approval&&(approval.sourceFingerprint!==field.sourceFingerprint||approval.targetFingerprint!==field.targetFingerprint))throw failure('Ungültiger Textprüfungsstand: '+id+' '+field.address);
-      if(!direct&&!approval)throw failure('Explizite Textprüfung nötig: '+id+' '+field.address);
+      if(!direct&&!approval){
+       // A language-invariant value ("150+" → "160+") follows German without a review, proven from the saved
+       // evidence (src/i18n/language-invariant.mjs). A target that differs from the new German value, a target
+       // that was localized on purpose, or changed dependencies still need the explicit review.
+       if(seen.has(source.id)&&field.target===field.value&&invariantEvidence({field,prior,oldDe:resolveAddressValue(beforeById.get(source.id)?.data,field.address),oldTarget:resolveAddressValue(old.data,field.address)}))
+        return {address:field.address,sourceFingerprint:field.sourceFingerprint,targetFingerprint:field.targetFingerprint,status:prior.status==='adopted-existing'?'adopted-existing':'reviewed'};
+       throw failure('Explizite Textprüfung nötig: '+id+' '+field.address);
+      }
       return {address:field.address,sourceFingerprint:field.sourceFingerprint,targetFingerprint:field.targetFingerprint,status:'reviewed'};
      });
      if(byAddress.size)throw failure('Verwaiste oder unnötige Sprachprüfung: '+id);
@@ -98,7 +136,7 @@ export function localeTransactions(root,sourceFor) {
   },
   validateTransaction({nextRecords,seen}){
    const deps=dependenciesFromRecords(nextRecords),depsKey=JSON.stringify(deps),byId=new Map(nextRecords.map(r=>[r.id,r]));
-   const scope=seen?transactionScope(seen):null;
+   const scope=seen?transactionScope(seen,{referencing:slug=>nextRecords.filter(r=>mentions(r.data,slug)).map(r=>r.id)}):null;
    for(const source of nextRecords.filter(requiresTranslation)){if(scope&&!scope.has(source.id))continue;for(const locale of ['en','nl']){const target=byId.get(source.id.replace('/',`/${locale}/`));if(!target)throw failure('Sprachfassung fehlt: '+source.id.replace('/',`/${locale}/`));verify(source,target,locale,deps,depsKey);}}
   },
  };

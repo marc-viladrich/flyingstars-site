@@ -23,6 +23,23 @@ export function canonical(value, memo) {
 }
 export const fingerprint = (value, memo) => sha256(canonical(value, memo));
 
+// Field source fingerprints, content-addressed. A field's fingerprint payload is a pure function of its own
+// metadata, value and field dependencies plus the SET of global dependencies (merged, de-duplicated and sorted
+// by canonical string). The key holds the field part verbatim and the global set as its SHA-256, so a hit returns
+// exactly the hash the full payload would give (bit-identical; no evidence changes). On the start page every field
+// repeats ~45 KB of referenced project records: without this, the editor browser (pure-JS SHA-256) hashed ~11 MB
+// per locale and call, and the review flow called project() four times per save.
+const fieldFingerprints = new Map();
+const FIELD_CACHE_LIMIT = 20000;
+function cachedFieldFingerprint(key, compute) {
+  let hit = fieldFingerprints.get(key);
+  if (hit === undefined) {
+    if (fieldFingerprints.size >= FIELD_CACHE_LIMIT) fieldFingerprints.clear();
+    fieldFingerprints.set(key, hit = compute());
+  }
+  return hit;
+}
+
 function matches(node, value) {
   if (value === undefined) return node.optional;
   if (value === null) return node.nullable;
@@ -49,8 +66,10 @@ export function selected(node, value, path = []) {
 }
 const hasText = node => node.mode === 'translatable' || Object.values(node.properties ?? {}).some(hasText) || node.options?.some(hasText) || node.items?.some(hasText) || (node.element && hasText(node.element));
 
-/** Pure, strict projection. Never falls back to German for a missing translation; never writes files. */
-export function project(schema, source, target, locale, dependencies = {}) {
+/** Pure, strict projection. Never falls back to German for a missing translation; never writes files.
+ * options.fingerprints=false skips the review contract (fields carry no fingerprints, no sourceFingerprint): only for
+ * disposable live previews, whose dev server does not verify evidence. */
+export function project(schema, source, target, locale, dependencies = {}, options = {}) {
   if (!['en', 'nl'].includes(locale)) throw Error(`Unsupported target locale: ${locale}`);
   const tree = {...policyTree(schema)};
   if(tree.properties){tree.properties={...tree.properties};for(const key of ['translationSourceHash','translationContractVersion','translationEvidence','translationReview'])delete tree.properties[key];}
@@ -134,12 +153,19 @@ export function project(schema, source, target, locale, dependencies = {}) {
   }
   for (const field of fields) { let value = projection; field.path = field.path.map(part => { const key = typeof part === 'string' && part.startsWith('@') && Array.isArray(value) ? value.findIndex(item => item._key === part.slice(1)) : part; value = value?.[key]; return key; }); }
   fields.sort((a, b) => a.address.localeCompare(b.address, 'en'));
+  if (options.fingerprints === false) return {version: CONTRACT_VERSION, addressing: ADDRESSING, locale, projection, sharedDifferences,
+    requiredTranslations: fields.filter(field => field.present).map(field => field.address), fields};
   // Every field carries the same global dependencies (whole referenced records): serialise each object once.
   const memo = new WeakMap(), key = value => canonical(value, memo);
+  const globalKeys = new Map(globalDependencies.map(dependency => [key(dependency), dependency]));
+  const globalSet = globalKeys.size ? sha256([...globalKeys.keys()].sort((a, b) => a.localeCompare(b, 'en')).join('\n')) : '';
   const contractFields = fields.map(field => {
-    const reviewDependencies = [...new Map([...field.dependencies, ...globalDependencies].map(dependency => [key(dependency), dependency])).entries()]
-      .sort(([a], [b]) => a.localeCompare(b, 'en')).map(([, dependency]) => dependency);
-    return {...field, dependencies: reviewDependencies, sourceFingerprint: fingerprint({address: field.address, present: field.present, optional: field.optional, nullable: field.nullable, value: field.value, dependencies: reviewDependencies}, memo), targetFingerprint: fingerprint({present: field.present, value: field.target}, memo)};
+    const merged = new Map(field.dependencies.map(dependency => [key(dependency), dependency]));
+    for (const [k, dependency] of globalKeys) merged.set(k, dependency);
+    const reviewDependencies = [...merged.entries()].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([, dependency]) => dependency);
+    const own = canonical({address: field.address, present: field.present, optional: field.optional, nullable: field.nullable, value: field.value, dependencies: field.dependencies}, memo);
+    const sourceFingerprint = cachedFieldFingerprint(own + '\u0000' + globalSet, () => fingerprint({address: field.address, present: field.present, optional: field.optional, nullable: field.nullable, value: field.value, dependencies: reviewDependencies}, memo));
+    return {...field, dependencies: reviewDependencies, sourceFingerprint, targetFingerprint: fingerprint({present: field.present, value: field.target}, memo)};
   });
   const sourceFingerprint = fingerprint({version: CONTRACT_VERSION, addressing: ADDRESSING, fields: contractFields.map(({address, sourceFingerprint}) => ({address, sourceFingerprint}))});
   return {version: CONTRACT_VERSION, addressing: ADDRESSING, locale, projection, sharedDifferences,

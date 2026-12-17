@@ -4,7 +4,7 @@ sections:
   - type: textMedia
     headline: Privacy­verklaring
     body: |
-      **Verwerkings­verantwoordelijke** voor de gegevens­verwerking op deze website is FlyingStars GmbH, Bulmker Straße 107, 45888 Gelsenkirchen, Duitsland, telefoon [+49 209 88306562](tel:+4920988306562), e-mail [team@flyingstars.art](mailto:team@flyingstars.art). Meer bedrijfsgegevens staan in het [colofon](/nl/impressum/). Voor alle vragen over privacy en om jullie rechten uit te oefenen, bereiken jullie ons op dit adres.
+      **Verwerkings­verantwoordelijke** voor de gegevens­verwerking op deze website is FlyingStars GmbH, Bulmker Straße 107, 45888 Gelsenkirchen, Duitsland, telefoon [{{contact.phone.international}}]({{contact.phone.href}}), e-mail [{{contact.email}}](mailto:{{contact.email}}). Meer bedrijfsgegevens staan in het [colofon](/nl/impressum/). Voor alle vragen over privacy en om jullie rechten uit te oefenen, bereiken jullie ons op dit adres.
 
       **Hosting en serverlog­bestanden.** De website draait op webhosting van Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Duitsland, in datacenters in Duitsland. Bij elk bezoek verwerkt de server technisch noodzakelijke gegevens: jullie IP-adres, datum en tijd, het opgevraagde adres, de referrer en de browser­identificatie (user agent). Deze gegevens komen in logbestanden bij de hostingprovider terecht en worden automatisch verwijderd na afloop van de bewaartermijn van de hostingprovider. De rechtsgrond is artikel 6, lid 1, onder f AVG; ons gerechtvaardigd belang is het veilig en stabiel aanbieden van de website. Hetzner verwerkt de gegevens in onze opdracht op basis van een verwerkers­overeenkomst (artikel 28 AVG).
 
@@ -12,7 +12,7 @@ sections:
 
       De rechtsgrond is artikel 6, lid 1, onder b AVG, voor zover de aanvraag op jullie verzoek dient voor precontractuele maatregelen. Bij algemene aanvragen en bij contactpersonen van bedrijven die zelf geen contractpartij worden, is de rechtsgrond artikel 6, lid 1, onder f AVG; ons gerechtvaardigd belang is het beantwoorden van aanvragen en het verwerven van opdrachten. Via het formulier worden jullie niet aangemeld voor een nieuwsbrief.
 
-      Het formulier stuurt jullie gegevens naar een script op onze webhosting bij Hetzner. Dat mailt ze naar onze mailbox team@flyingstars.art en stuurt jullie een ontvangst­bevestiging naar het opgegeven adres. De verzending loopt via Google Workspace (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ierland), waar ook onze mailbox staat. Er blijft geen kopie van de aanvraag op de webserver. Jullie IP-adres wordt niet in de e-mail opgenomen. In de startfase van de website ontvangt de dienstverlener die de website beheert en onderhoudt een blinde kopie van de formuliermails om de bezorging te controleren. Google kan gegevens ook doorgeven aan Google LLC in de VS; Google LLC is gecertificeerd onder het EU-US Data Privacy Framework, en voor doorgifte aan gecertificeerde bedrijven geldt het adequaatheids­besluit van de Europese Commissie (artikel 45 AVG).
+      Het formulier stuurt jullie gegevens naar een script op onze webhosting bij Hetzner. Dat mailt ze naar onze mailbox {{contact.email}} en stuurt jullie een ontvangst­bevestiging naar het opgegeven adres. De verzending loopt via Google Workspace (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ierland), waar ook onze mailbox staat. Er blijft geen kopie van de aanvraag op de webserver. Jullie IP-adres wordt niet in de e-mail opgenomen. In de startfase van de website ontvangt de dienstverlener die de website beheert en onderhoudt een blinde kopie van de formuliermails om de bezorging te controleren. Google kan gegevens ook doorgeven aan Google LLC in de VS; Google LLC is gecertificeerd onder het EU-US Data Privacy Framework, en voor doorgifte aan gecertificeerde bedrijven geldt het adequaatheids­besluit van de Europese Commissie (artikel 45 AVG).
 
       We verwijderen aanvragen zodra ze zijn afgehandeld, tenzij wettelijke bewaarplichten dat verhinderen. Komt er een opdracht tot stand, dan bewaren we zakelijke correspondentie volgens de handels- en fiscaal­rechtelijke termijnen (tot zes of tien jaar, § 257 HGB, § 147 AO).
 
@@ -48,20 +48,20 @@ sections:
 
       **Geen geautomatiseerde besluitvorming.** We nemen geen geautomatiseerde besluiten en doen niet aan profilering in de zin van artikel 22 AVG.
 
-      **Jullie rechten.** Jullie hebben recht op inzage (artikel 15 AVG), rectificatie (artikel 16), wissing (artikel 17), beperking van de verwerking (artikel 18) en overdraagbaarheid van gegevens (artikel 20). Een toestemming kunnen jullie altijd met ingang van de toekomst intrekken (artikel 7, lid 3). Tegen verwerkingen op grond van artikel 6, lid 1, onder f AVG kunnen jullie bezwaar maken om redenen die verband houden met jullie specifieke situatie (artikel 21). Schrijf ons daarvoor op [team@flyingstars.art](mailto:team@flyingstars.art).
+      **Jullie rechten.** Jullie hebben recht op inzage (artikel 15 AVG), rectificatie (artikel 16), wissing (artikel 17), beperking van de verwerking (artikel 18) en overdraagbaarheid van gegevens (artikel 20). Een toestemming kunnen jullie altijd met ingang van de toekomst intrekken (artikel 7, lid 3). Tegen verwerkingen op grond van artikel 6, lid 1, onder f AVG kunnen jullie bezwaar maken om redenen die verband houden met jullie specifieke situatie (artikel 21). Schrijf ons daarvoor op [{{contact.email}}](mailto:{{contact.email}}).
 
       **Recht om een klacht in te dienen.** Jullie kunnen een klacht indienen bij een toezichthoudende autoriteit voor gegevens­bescherming. Voor ons bevoegd is de [Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen](https://www.ldi.nrw.de/), Kavalleriestraße 2–4, 40213 Düsseldorf, Duitsland.
 
       Stand van zaken: 15 december 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 2a711090f0ade9fb082379f9e1c2e91ab891308f34a428de006afc5b48ae5fdb
+translationSourceHash: 189ba0c44d20e6284f4e71f744322f2c909960865c212a8366bd1f3b0f8b57eb
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 2a711090f0ade9fb082379f9e1c2e91ab891308f34a428de006afc5b48ae5fdb
+  sourceFingerprint: 189ba0c44d20e6284f4e71f744322f2c909960865c212a8366bd1f3b0f8b57eb
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -75,8 +75,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 3e4019659631b552d91ea7ea0d5b57b7fad9fe57c8da073e1c929989ffeee2d5
-      targetFingerprint: e8577ef74bd3ab70d04fd791445e570ae16723a97e20f1fb53a0fd0942328032
+      sourceFingerprint: 273bd59c9fa18b8b230af75b156f9bab317e7eb5ceac0238cf507e985d6a0984
+      targetFingerprint: cd72774258b5525f292a1fbd5c323e629496eaaa7e92719ae0c30526f88f2dc3
       status: reviewed
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

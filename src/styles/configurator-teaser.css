@@ -16,8 +16,8 @@
   .cft-hit { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; border-radius: inherit; color: var(--text); text-decoration: none; background: radial-gradient(ellipse at 50% 55%, rgb(var(--rgb-media-ground) / 0.38), rgb(var(--rgb-media-ground) / 0.12) 70%); opacity: 0; transition: opacity var(--dur-color) var(--ease-default); }
   .cft-hit span { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2-25) var(--space-4); border: 1px solid var(--line-bright); border-radius: var(--radius-pill); background: rgb(var(--rgb-ground) / 0.6); -webkit-backdrop-filter: blur(0.25rem); backdrop-filter: blur(0.25rem); font: 500 var(--text-control)/1 var(--display); transform: translateY(0.25rem); transition: transform var(--dur-color) var(--ease-default); }
   .cft-hit i { font-style: normal; transition: transform var(--dur-color) var(--ease-default); }
-  .cft-hit:hover, .cft:has(.cft-cta:focus) .cft-hit { opacity: 1; }
-  .cft-hit:hover span, .cft:has(.cft-cta:focus) .cft-hit span { transform: none; }
+  .cft-hit:hover, .cft-hit:focus-within, .cft:has(.cft-cta:focus) .cft-hit { opacity: 1; }
+  .cft-hit:hover span, .cft-hit:focus-within span, .cft:has(.cft-cta:focus) .cft-hit span { transform: none; }
   .cft-hit:hover i { transform: translateX(0.1875rem); }
   @media (hover: none) { .cft-hit { display: none; } }
   .cft-side { display: grid; align-content: center; gap: var(--space-6); }

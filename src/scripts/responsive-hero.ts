@@ -103,6 +103,11 @@ export async function mountResponsiveHero(reel: MobileHeroVideo, sources: HeroSo
       disposed = true; sourceGeneration++; clearTimer(); resize?.disconnect();
       window.removeEventListener('resize', scheduleUpgrade); mobile.removeEventListener('change', scheduleUpgrade);
       controller.dispose();
+      host.classList.remove('reel-on');
+      host.classList.remove('reel-playing');
+      delete reel.mobileRendition;
+      reel.removeAttribute('src');
+      reel.load();
     },
   };
 }

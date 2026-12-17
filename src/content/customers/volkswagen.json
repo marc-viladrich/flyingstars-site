@@ -1,0 +1,8 @@
+{
+  "name": "Volkswagen",
+  "logo": {
+    "src": "/brand/logos/kunde-volkswagen-weiss.svg"
+  },
+  "detail": false,
+  "order": 11
+}

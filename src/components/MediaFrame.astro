@@ -1,6 +1,9 @@
 ---
 interface Props { corners?: 'content' | 'inset' | 'none'; class?: string; as?: 'div' | 'figure'; [key: string]: unknown }
-const { corners = 'none', class: cls, as: Tag = 'figure', ...rest } = Astro.props;
+import { withoutProvenance } from './editor-marks';
+const { corners = 'none', class: cls, as: Tag = 'figure', ...props } = Astro.props;
+// Übrige Props werden Attribute, die Herkunft des Editor-Marker-Compilers (__afe) nicht
+const rest = withoutProvenance(props);
 ---
 <Tag class:list={['media-frame', { frame: corners === 'content' }, cls]} data-corners={corners} {...rest}>
   <slot />

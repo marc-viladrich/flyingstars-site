@@ -17,8 +17,8 @@ sections:
       Florian Becker, Manuel Contreras Hernandez, Ronja Donsbach, Erwin Wilms
 
       **Contact**\
-      Telefoon: [+49 209 88306562](tel:+4920988306562)\
-      E-mail: [team@flyingstars.art](mailto:team@flyingstars.art)
+      Telefoon: [{{contact.phone.international}}]({{contact.phone.href}})\
+      E-mail: [{{contact.email}}](mailto:{{contact.email}})
 
       **Handelsregister**\
       Handelsregister­nummer: HRB 16602\
@@ -28,13 +28,13 @@ sections:
       DE346644500
     _key: k_ea941ce80067e7369de9
     mediaSide: right
-translationSourceHash: 775b957a362499baf2453424c04cb0a2862c34024282019ff995fe73367fde21
+translationSourceHash: 6d62eda3104f4d7db96b49289aca60c4c700d1df2e377d2d3a568d91223eb6b5
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 775b957a362499baf2453424c04cb0a2862c34024282019ff995fe73367fde21
+  sourceFingerprint: 6d62eda3104f4d7db96b49289aca60c4c700d1df2e377d2d3a568d91223eb6b5
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -48,8 +48,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_ea941ce80067e7369de9/body
-      sourceFingerprint: 3009181e22c2028b24c9d0eb5d1dbc5ca98387a97a6ff7ef2841eda9a5814546
-      targetFingerprint: 97e7fb9601f973fa331e3db6c8e4db7d6ed425555b3d7cd70d334ed444c63500
+      sourceFingerprint: d3d621b20ca82f93f3931a8d5d37b76c45bc076a948bc480fba367fb6dd86053
+      targetFingerprint: 23015bd51846f6c9459682194790f63409c4b703b3de1b86fa1e5d062e64b844
       status: adopted-existing
     - address: /sections/@k_ea941ce80067e7369de9/cta
       sourceFingerprint: eed6d507b8a1e26be79efb4a60165592c87d948b0517fa5742c592c4c573bd27

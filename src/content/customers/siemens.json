@@ -1,0 +1,8 @@
+{
+  "name": "Siemens",
+  "logo": {
+    "src": "/brand/logos/kunde-siemens-weiss.svg"
+  },
+  "detail": false,
+  "order": 15
+}

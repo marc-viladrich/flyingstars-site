@@ -6,12 +6,13 @@ import previewPolicy from '../content/preview-policy.json' with {type: 'json'};
 import registryData from '../content/motifs-registry.json' with {type: 'json'};
 import {MOTIF_PACKAGES, MOTIF_KIND_LABELS, droneCount} from './motifs-registry.mjs';
 
-// Konfigurator-Abfolgen (src/content/configurator-playlists.json, Editor „Konfigurator-Anlässe“): je Anlass die Motive in
+// Konfigurator-Abfolgen (src/content/configurator-playlists.json, Editor „Konfigurator-Motivlisten“): je Anlass die Motive in
 // Abspielreihenfolge. Technik (Fassungen, Showclips, Abdeckungen, Freischalt-Leiter) bleibt in show-configurator.js, das
 // diese Datei mit motifs-registry.json zu den Anlässen des Konfigurators zusammensetzt.
 // Wächter: jedes Motiv steht in der Registry, keines doppelt, und jede Art (2D, 3D, 3D+) hat am Einstieg ihres
 // Drohnenbereichs mindestens ein spielendes Motiv, damit der Konfigurator nie leer startet.
 const ART_LABELS = {SPARK: '2D', HORIZON: '3D', ODYSSEY: '3D+'};
+/** @template {import('zod').ZodType} T @param {T} schema @returns {T} */
 const shared = (schema) => fieldPolicy(schema, 'shared');
 
 /** Beschriftung einer Motiv-ID in der Auswahl: der Name. Vorschau, Art, „ab N Drohnen“ und 2D/3D ergänzt das Editor-Widget
@@ -47,7 +48,10 @@ export function createConfiguratorPlaylistsSchema(registry = registryData) {
   const playlist = z.object({
     id: shared(z.string().regex(/^[a-z]+$/).describe('Schlüssel').meta(editable({readOnly: true}))),
     formOccasion: shared(z.enum(/** @type {[string, ...string[]]} */ (occasions.occasions.map((o) => o.id))).describe('Anlass im Anfrageformular')
-      .meta(editable({choices: Object.fromEntries(occasions.occasions.map((o) => [o.id, {label: o.label.de}]))}))),
+      .meta(editable({
+        help: 'Verweist auf einen Anlass aus „Website-Daten › Anlässe“.',
+        choices: Object.fromEntries(occasions.occasions.map((o) => [o.id, {label: o.label.de}])),
+      }))),
     season: z.array(shared(z.number().int().min(1).max(12).describe('Monat'))).optional().describe('Rückt in diesen Monaten nach vorn'),
     items: z.array(item).describe('Motive in Abspielreihenfolge')
       .meta(editable({array: {reorderable: true, insertable: true, removable: true, itemLabel: ['motifId']}})),
@@ -76,11 +80,15 @@ export function createConfiguratorPlaylistsSchema(registry = registryData) {
   return z.object({
     playlists: z.array(playlist).min(1)
       .refine((list) => new Set(list.map((p) => p.id)).size === list.length, 'Jeder Anlass nur einmal')
-      .describe('Anlässe des Konfigurators')
-      .meta(editable({array: {key: ['id'], itemLabel: ['id']}})),
+      .describe('Konfigurator-Motivlisten')
+      .meta(editable({
+        help: 'Jede Motivliste verweist auf einen Anlass aus „Website-Daten › Anlässe“.',
+        array: {key: ['id'], itemLabel: ['id']},
+      })),
   }).strict().meta(editable({
+    help: 'Jede Motivliste verweist auf einen Anlass aus „Website-Daten › Anlässe“ und legt dessen Motivfolge im Konfigurator fest.',
     derivedNote: 'Ändert die Motivfolge des Konfigurators auf Preisseite und Startseite.',
-    collection: {label: 'Konfigurator-Anlässe', title: [], operations: ['update']},
+    collection: {label: 'Konfigurator-Motivlisten', title: [], operations: ['update'], icon: 'list-ordered'},
   }));
 }
 

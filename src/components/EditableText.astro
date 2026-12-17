@@ -1,0 +1,11 @@
+---
+// Ein Text mit eigenem Editor-Marker neben anderem Inhalt (Linktext neben dem Pfeil, Eckpunkt neben dem Punkt): im
+// Editor-Build in einer eigenen Hülle <span data-afe>, damit nur der Text bearbeitbar ist und nicht der Pfeil mit; im
+// öffentlichen Build steht der Text ohne Hülle da, das HTML bleibt wie vorher.
+// transform:none: Die globale Regel .link:hover span (Pfeil rückt nach rechts) träfe im Editor sonst auch den Text.
+import { afe, type Attrs } from './editor-marks';
+interface Props { text: string; attrs?: Attrs }
+const { text, attrs } = Astro.props;
+const marker = afe(attrs);
+---
+{marker ? <span data-afe={marker} style="transform:none"><Fragment set:text={text} /></span> : <Fragment set:text={text} />}

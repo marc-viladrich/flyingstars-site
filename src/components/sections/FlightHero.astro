@@ -1,4 +1,5 @@
 ---
+import EditableText from '../EditableText.astro';
 import MediaFrame from '../MediaFrame.astro';
 import FactList from '../FactList.astro';
 import { forPath } from '../../i18n/server';
@@ -9,6 +10,7 @@ import Icon from '../Icon.astro';
 import { videoPath, videos } from '../../lib/videos';
 import { heroVideoSources } from '../../lib/hero-video-sources';
 import { optimizedImage } from '../../lib/media';
+import { afe, sectionMarks } from '../editor-marks';
 // Hero mit laufendem Showreel (Marc, 31.10.2026: „mehr Bewegung, das Showreel gehört in den Hero“, wie im
 // Vercel-Prototyp): stumm im Hintergrund, Start erst nach dem ersten Bild. Den Knopf „Showreel ansehen“ (Overlay mit Ton)
 // gibt es nicht mehr (Marc, 01.11.2026: „brauchen wir nicht“); bis das Reel läuft, steht das Standbild da.
@@ -23,6 +25,9 @@ const small = await optimizedImage(poster.src, 720);
 // Telefon-Knopf mit Lucide-Telefon (Runde 16, Marc: Porträts im Seitenkopf „passen so nicht“)
 const tel = Boolean(secondary && localHref(secondary.href).startsWith('tel:'));
 const sources = video === videos.showreel ? heroVideoSources() : undefined;
+// Editor-Marker (editor-marks.ts): Knopftext direkt bearbeitbar (ohne Faktenplatzhalter), die wechselnden Wörter als Liste
+// im Panel (sie wechseln im Bild, ein direktes Bearbeiten träfe nur das gerade sichtbare Wort).
+const m = sectionMarks(Astro.props);
 ---
 <section class="hero side" aria-labelledby="hero-h" data-reel-host>
   <div class="video-player hero-media" aria-hidden="true"><img src={still.src} srcset={`${small.src} ${small.width}w, ${still.src} ${still.width}w`} sizes="(max-width: 43.75em) calc(100vw - 2.5rem), 64vw" width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" /></div>
@@ -38,9 +43,9 @@ const sources = video === videos.showreel ? heroVideoSources() : undefined;
     {/* Runde 7 (Marc, 13.12.2026): drei Zeilen wie ursprünglich. Ein Zeilenumbruch in der Headline trennt die ersten beiden
          Zeilen (.hl, white-space: pre-line), das wechselnde Wort steht als dritte Zeile im Verlauf (site.ts blendet über).
          Im HTML steht nur das erste Wort: ohne JavaScript und bei reduzierter Bewegung bleibt es stehen. */}
-    <h1 id="hero-h">{eyebrow && <><span class="kicker mono">{eyebrow}</span>{' '}</>}<span class="hl"><Accent text={headline} /></span>{words && words.length > 0 && <> <span class="word" data-rotate={words.map(word => `${word.value}.`).join('|')}><span class="w on">{`${words[0].value}.`}</span></span></>}</h1>
+    <h1 id="hero-h">{eyebrow && <><span class="kicker mono">{eyebrow}</span>{' '}</>}<span class="hl"><Accent text={headline} /></span>{words && words.length > 0 && <> <span class="word" data-afe={afe(m.panel(['words']))} data-rotate={words.map(word => `${word.value}.`).join('|')}><span class="w on">{`${words[0].value}.`}</span></span></>}</h1>
     <p class="lead">{text}</p>
-    <div class="actions"><a class="btn primary" href={localHref(cta.href)} data-track="cta_hero">{fact(cta.label)}</a>{secondary && (tel ? <a class="btn" href={localHref(secondary.href)}><Icon name="phone" size={16} class="call-ico" />{fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')}</a> : <a class="btn" href={localHref(secondary.href)}>{fact(secondary.label)}</a>)}</div>
+    <div class="actions"><a class="btn primary" href={localHref(cta.href)} data-track="cta_hero"><EditableText text={fact(cta.label)} attrs={m.text(['cta', 'label'])} /></a>{secondary && (tel ? <a class="btn" href={localHref(secondary.href)}><Icon name="phone" size={16} class="call-ico" />{fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')}</a> : <a class="btn" href={localHref(secondary.href)}>{fact(secondary.label)}</a>)}</div>
   </div>
   {stats && stats.length > 0 && <FactList items={stats} variant="spec" label={t('flighthero.keyFacts')} />}
 </section>

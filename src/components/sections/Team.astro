@@ -1,4 +1,5 @@
 ---
+import EditableText from '../EditableText.astro';
 import Chopper from '../Chopper.astro';
 import ChopperPeek from '../ChopperPeek.astro';
 import {teamMember} from '../../content/people.mjs';
@@ -12,6 +13,7 @@ import { optimizedImage, optimizedResponsiveImage } from '../../lib/media';
 import Accent from '../Accent.astro';
 import SectionHead from '../SectionHead.astro';
 import DotField from '../DotField.astro';
+import { afe, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'team' }> & { index: number };
 const { headline, text, members, memberTexts = [], note, cta, secondary, id = `s${Astro.props.index}`, index, kicker, layout, photos = [] } = Astro.props;
 // Collage (Startseite, Runde 14): Porträts klein und versetzt neben dem Text als Ersatz für ein Teamfoto, nach den drei
@@ -43,15 +45,18 @@ const crew = await Promise.all(members.map(async item => {
     : await optimizedImage(member.image.src, collage ? 480 : 640);
   return { ...member, role: page?.role ?? member.role, bio: page?.bio ?? member.bio, ownRole: Boolean(page?.role), ownBio: Boolean(page?.bio), media };
 }));
+// Editor-Marker (editor-marks.ts): Wurzel als Block der Seite (sie steht in einer Bedingung, die der Marker-Compiler nicht
+// erreicht), Mitgliederliste mit Einträgen (Reihenfolge direkt auf der Seite ziehen), Linktexte direkt bearbeitbar
+const m = sectionMarks(Astro.props);
 const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimizedResponsiveImage(photo.src, [200, 320, 480, 640], 640))) : [];
 ---
-{withPhotos ? <section class="team-sec team-photos" id={id} aria-labelledby={headingId}>
+{withPhotos ? <section class="team-sec team-photos" id={id} aria-labelledby={headingId} data-afe={afe(m.root())}>
   <div class="tp-copy"><SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} next="text" /></div>
   <div class="tp-stage df-host">
     <DotField inset="10% max(-7%, -2.5rem) -10% -6%" insetM="14% -1rem -8% -1rem" focus="50% 62%" />
     <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes={photoSizes(i)} width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
   </div>
-  <ul class="tp-people" aria-labelledby={headingId}>{crew.map((member) => <li class="tp-person" data-chopper-peek={member.personId === 'chopper' ? '' : undefined}>
+  <ul class="tp-people" aria-labelledby={headingId} data-afe={afe(m.list(['members']))}>{crew.map((member, i) => <li class="tp-person" data-chopper-peek={member.personId === 'chopper' ? '' : undefined} data-afe={afe(m.item(['members', i], { collection: 'people', id: member.personId }))}>
     <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={'srcset' in member.media && member.media.srcset ? '2.625rem' : undefined} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
     <div class="tp-body">
       <div class="tp-top"><Name {...field({collection:"people",id:member.personId},["name"])} class="tp-name">{member.name}</Name><span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="tp-role">{member.role}</span></div>
@@ -59,26 +64,26 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     </div>
   </li>)}</ul>
   {crew.some((member) => member.personId === 'chopper') && <ChopperPeek />}
-</section> : collage ? <section class="team-sec team-collage" id={id} aria-labelledby={headingId}>
+</section> : collage ? <section class="team-sec team-collage" id={id} aria-labelledby={headingId} data-afe={afe(m.root())}>
   <div class="tc-copy">
     <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} next="text" />
     {note && <p class="tc-note">{note}</p>}
-    {(cta || secondary) && <p class="tc-links">{cta && <a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a>}{secondary && <a class="link" href={localHref(secondary.href)}>{secondary.label} <span aria-hidden="true">→</span></a>}</p>}
+    {(cta || secondary) && <p class="tc-links">{cta && <a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a>}{secondary && <a class="link" href={localHref(secondary.href)}><EditableText text={secondary.label} attrs={m.text(['secondary', 'label'])} /> <span aria-hidden="true">→</span></a>}</p>}
   </div>
   <div class="tc-stage df-host">
     <DotField inset="14% max(-7%, -2.5rem) -10% -9%" insetM="18% -1rem -8% -1rem" focus="50% 62%" />
-    <div class="tc-group"><ul class="tc-crew" aria-labelledby={headingId}>{crew.map((member,i) => <li class="member" style={`--i:${i}`} data-dot-host>
+    <div class="tc-group"><ul class="tc-crew" data-count={crew.length} data-many={crew.length > 4 ? '' : undefined} style={`--count:${crew.length}`} aria-labelledby={headingId} data-afe={afe(m.list(['members']))}>{crew.map((member,i) => <li class="member" style={`--i:${i}`} data-dot-host data-afe={afe(m.item(['members', i], { collection: 'people', id: member.personId }))}>
       <div {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="portrait" data-dot-img={member.media ? '' : undefined} data-step="6">{member.image && member.media ? <img src={member.media.src} width={member.media.width} height={member.media.height} alt={member.image.alt} loading="lazy" decoding="async" /> : <span class="ini" aria-hidden="true">{initials(member.name)}</span>}</div>
       <span {...field({collection:"people",id:member.personId},["name"],{mode:"panel"})} class="tc-name">{member.name.trim().split(/\s+/)[0]}</span>
     </li>)}</ul></div>
   </div>
-</section> : <section class="team-sec" id={id} aria-labelledby={headingId}>
+</section> : <section class="team-sec" id={id} aria-labelledby={headingId} data-afe={afe(m.root())}>
   <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} />
-  <ul class="crew" style={`--cols:${cols}`} aria-labelledby={headingId} data-crew>{crew.map((member,i) => <li class="member" style={`--i:${i}`} data-dot-host>
+  <ul class="crew" style={`--cols:${cols}`} aria-labelledby={headingId} data-crew data-afe={afe(m.list(['members']))}>{crew.map((member,i) => <li class="member" style={`--i:${i}`} data-dot-host data-afe={afe(m.item(['members', i], { collection: 'people', id: member.personId }))}>
     <div {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="portrait" data-dot-img={member.media ? '' : undefined} data-step="6">{member.image && member.media ? <img src={member.media.src} width={member.media.width} height={member.media.height} alt={member.image.alt} loading="lazy" decoding="async" /> : member.personId === "chopper" ? <Chopper mood="happy" class="portrait-chopper" scale={0.56} /> : <span class="ini" aria-hidden="true">{initials(member.name)}</span>}</div>
     <span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="role mono">{member.role}</span><Name {...field({collection:"people",id:member.personId},["name"])}>{member.name}</Name>{member.bio && <p {...(member.ownBio ? {} : field({collection:"people",id:member.personId},["bio",locale]))}>{member.bio}</p>}
   </li>)}</ul>
-  {(note || cta || secondary) && <p class="crew-note">{note && <span>{note}</span>}{(cta || secondary) && <span class="crew-links">{cta && <a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a>}{secondary && <a class="link" href={localHref(secondary.href)}>{secondary.label} <span aria-hidden="true">→</span></a>}</span>}</p>}
+  {(note || cta || secondary) && <p class="crew-note">{note && <span>{note}</span>}{(cta || secondary) && <span class="crew-links">{cta && <a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a>}{secondary && <a class="link" href={localHref(secondary.href)}><EditableText text={secondary.label} attrs={m.text(['secondary', 'label'])} /> <span aria-hidden="true">→</span></a>}</span>}</p>}
 </section>}
 
 <style>
@@ -141,12 +146,17 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   .tc-links { display: flex; flex-wrap: wrap; gap: var(--space-3-5) var(--space-7); margin: var(--head-gap-cta) 0 0; }
   .tc-group { container-type: inline-size; width: min(100%, 38.5rem); margin-inline: auto; }
   .tc-crew { list-style: none; margin: 0; padding: 0; position: relative; height: 62cqi; }
-  .tc-crew .member { position: absolute; width: 30cqi; gap: 0; min-width: 0; }
+  .tc-crew .member { position: absolute; width: 30cqi; gap: 0; min-width: 0; z-index: calc(var(--i, 0) + 1); }
   .tc-crew .member:nth-child(1) { left: 0; top: 0; z-index: 1; }
   .tc-crew .member:nth-child(2) { left: 23.333cqi; top: 13cqi; z-index: 3; }
   .tc-crew .member:nth-child(3) { left: 46.667cqi; top: 2.5cqi; z-index: 2; }
   .tc-crew .member:nth-child(4) { left: 70cqi; top: 15.5cqi; z-index: 4; }
   .tc-crew .member:nth-child(3) .tc-name { margin-left: 7.67cqi; }
+  /* Ab 5 Mitgliedern: versetztes 3er-Raster statt fester 4er-Zickzack-Koordinaten, damit kein hinzugefügtes Mitglied hinter einem anderen verschwindet (auch sofort per :has() bei Tier-0-Einfügen im Editor) */
+  .tc-crew:is([data-many], :has(> :nth-child(5))) { height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); padding-bottom: var(--space-7); }
+  .tc-crew:is([data-many], :has(> :nth-child(5))) .member, .tc-crew:is([data-many], :has(> :nth-child(5))) .member:nth-child(n) { position: relative; left: auto; top: auto; width: auto; z-index: calc(var(--i, 0) + 1); }
+  .tc-crew:is([data-many], :has(> :nth-child(5))) .member:nth-child(3n + 2) { margin-top: var(--space-7); }
+  .tc-crew:is([data-many], :has(> :nth-child(5))) .member:nth-child(3) .tc-name { margin-left: 0; }
   .tc-crew .portrait { margin: 0; }
   /* Name unter dem Bild (Runde 16, Marc: der Verlauf im Bild war „zu doll“; gemeint war ein dunkler, weicher Schatten unter
      dem Namensfeld). Fett, auf einem weich auslaufenden dunklen Hof (radialer Verlauf, kein Weichzeichner-Filter), damit er
@@ -162,14 +172,14 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
      Aus bei reduzierter Bewegung und globaler Pause. */
   @keyframes tc-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.375rem; } }
   .tc-crew .member { animation: tc-float 7.5s var(--ease-ambient) infinite; }
-  .tc-crew .member:nth-child(2) { animation-duration: 8.6s; animation-delay: -3.1s; }
-  .tc-crew .member:nth-child(3) { animation-duration: 6.8s; animation-delay: -5.4s; }
-  .tc-crew .member:nth-child(4) { animation-duration: 8.1s; animation-delay: -1.4s; }
+  .tc-crew .member:nth-child(4n + 2) { animation-duration: 8.6s; animation-delay: -3.1s; }
+  .tc-crew .member:nth-child(4n + 3) { animation-duration: 6.8s; animation-delay: -5.4s; }
+  .tc-crew .member:nth-child(4n + 4) { animation-duration: 8.1s; animation-delay: -1.4s; }
   :global(html.motion-paused) .tc-crew .member { animation: none; }
   @media (prefers-reduced-motion: reduce) { .tc-crew .member { animation: none; } }
   @media (--compact) {
-    .tc-crew { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); padding-bottom: var(--space-7); }
-    .tc-crew .member, .tc-crew .member:nth-child(n) { position: relative; left: auto; top: auto; width: auto; animation: none; }
+    .tc-crew, .tc-crew[data-many] { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); padding-bottom: var(--space-7); }
+    .tc-crew .member, .tc-crew .member:nth-child(n), .tc-crew[data-many] .member:nth-child(n) { position: relative; left: auto; top: auto; width: auto; margin-top: 0; animation: none; }
     .tc-crew .member:nth-child(even) { translate: 0 var(--space-7); }
     .tc-crew .member:nth-child(3) .tc-name { margin-left: 0; }
     .tc-name { font-size: var(--text-xs); text-wrap: balance; }

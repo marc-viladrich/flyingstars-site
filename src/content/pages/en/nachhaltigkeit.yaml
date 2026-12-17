@@ -193,16 +193,16 @@ sections:
     tags:
       - nachhaltigkeit-moritz
     _key: k_f58d716d01838151fc17
-translationSourceHash: c0f854a645e782d5b78038af5e79b52c45a1727f07dec65c88405b190a2ecba3
+translationSourceHash: a24460e105db9e3e3634d05c0a296e51527cdf7adee3707d4dda7fd33569de98
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: c0f854a645e782d5b78038af5e79b52c45a1727f07dec65c88405b190a2ecba3
+  sourceFingerprint: a24460e105db9e3e3634d05c0a296e51527cdf7adee3707d4dda7fd33569de98
   fields:
     - address: /description
-      sourceFingerprint: cf4c0afdd114a9e000ee105745e2d9b110c7f1765fd33ded04e809dc372678bc
+      sourceFingerprint: 3fcc62289a691a3639916d26de2068e7edaba58dd4f2d112f3bb5fdc883451e0
       targetFingerprint: 5d9682977ae692e7ef52fa595197ea7b8f375460c602f130b4e32ead98a8ff0f
       status: adopted-existing
     - address: /navLabel

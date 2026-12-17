@@ -24,7 +24,9 @@ export function tokenDependency(token, dependencies, locale) {
     const source = projectContact(own(dependencies, 'contact'));
     value = contactText(`{{${token}}}`, source);
     if (value === `{{${token}}}`) throw Error(`Unknown fact token: ${token}`);
-    meaning = value;
+    // Parametric like price.*: the contact.json value is rendered into every language by the same contactText renderer.
+    // A changed phone number or email never invalidates a translation; only a different token (format) does.
+    meaning = {renderer: 'contact-v1', format: parts.join('.')};
   } else if (owner === 'duration') {
     const source = own(dependencies, 'showDuration');
     value = durationText(`{{${token}}}`, source);
@@ -65,8 +67,15 @@ export function tokenDependency(token, dependencies, locale) {
 
 /** Reference owners are conservative review dependencies, never inferred from equal text/numbers. */
 export function referenceDependency(reference, value, dependencies) {
-  const source = own(dependencies, reference.collection);
   const id = reference.encoding === 'astro-reference' ? value?.id : value;
+  if (reference.collection === 'customers') {
+    const source = dependencies && Object.hasOwn(dependencies, 'customers') ? dependencies.customers : null;
+    if (source && !Object.hasOwn(source, id)) throw Error(`Missing i18n dependency: ${id}`);
+    // Customer records carry only language-independent brand metadata (name, logo, detail, href, order).
+    // Review dependency is the referenced customer ID itself, identical across callers with or without a customers map.
+    return {owner: 'customers', id, meaning: {id}};
+  }
+  const source = own(dependencies, reference.collection);
   const record = own(source, id);
   // AFE sends date fields as YYYY-MM-DD. File reads produce a Date from the same project schema.
   const meaning = reference.collection === 'projects' && typeof record.data.date === 'string'

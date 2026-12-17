@@ -18,8 +18,11 @@ export function contactText(text,source=contact){
   return values[key];
  });
 }
+// Legal texts carry the central contact as {{contact.*}} tokens. Resolve them against the same source first: a token
+// follows every change of contact.json, while a hard-coded or wrong fact (address, stale number) still shows as drift.
 export function legalContactDrift(documents,source=contact){
- return documents.flatMap(({file,text})=>{
+ return documents.flatMap(({file,text:raw})=>{
+  const text=contactText(raw,source);
   const facts={email:source.email,...Object.fromEntries(source.post.map((line,i)=>[`post.${i}`,line])),...(file.endsWith('impressum.yaml')?{'phone.href':source.phone.href,...Object.fromEntries(source.visit.map((line,i)=>[`visit.${i}`,line]))}:{})};
   return Object.entries(facts).filter(([,value])=>!text.includes(value)).map(([fact,expected])=>({file,fact,expected}));
  });

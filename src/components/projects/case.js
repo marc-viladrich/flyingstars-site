@@ -50,12 +50,23 @@ const formatLocale = localeFormat(localeFromPath(location.pathname));
     show(0);
   }
 
-  // film reel: drag to scroll (Pfeile: SliderNav.astro)
+  // film reel: drag to scroll (Pfeile: SliderNav.astro); pointer capture erst nach echtem Ziehen (>4 px), damit Klicks auf Bilder und Bildunterschriften durchkommen.
   document.querySelectorAll(".c-reel").forEach((reel) => {
     const track = reel.querySelector(".c-track");
     let down = null;
-    track.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; down = { x: e.clientX, left: track.scrollLeft }; track.classList.add("drag"); track.setPointerCapture(e.pointerId); });
-    track.addEventListener("pointermove", (e) => { if (down) track.scrollLeft = down.left - (e.clientX - down.x); });
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || e.target?.closest?.("[data-afe-ui],[data-editor-editable]")) return;
+      down = { x: e.clientX, left: track.scrollLeft, id: e.pointerId, captured: false };
+    });
+    track.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      if (!down.captured && Math.abs(e.clientX - down.x) > 4) {
+        down.captured = true;
+        track.classList.add("drag");
+        track.setPointerCapture(down.id);
+      }
+      if (down.captured) track.scrollLeft = down.left - (e.clientX - down.x);
+    });
     const up = () => { down = null; track.classList.remove("drag"); };
     track.addEventListener("pointerup", up); track.addEventListener("pointercancel", up);
   });

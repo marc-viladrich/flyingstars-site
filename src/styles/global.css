@@ -325,6 +325,8 @@ h3 { font-size: var(--text-xl); line-height: 1.15; letter-spacing: -0.02em; }
 p { margin: 0; }
 .lead { color: var(--muted); font-size: var(--text-lead); max-width: 48ch; }
 .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
+/* Konturschrift für ~markierte~ Begriffe in allen Überschriften (Accent.astro, accent.ts); .eco-title span.o und .fn.o bleiben unverändert */
+.o { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px currentColor; }
 /* Icons mit Verlaufskontur: Verlauf #fs-grad steht einmal im Layout (Base.astro) */
 .ico { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .ico.g { stroke: var(--accent); } .ico.g .ico-fill { fill: var(--accent); }

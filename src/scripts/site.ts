@@ -123,28 +123,63 @@ import './details-disclosure';
   // Startseiten-Hero, Runde 7 (Marc, 13.12.2026): das Wort der dritten Zeile wechselt mit ruhiger Überblendung (neu →
   // einzigartig → anders → spektakulär). Alle Wörter liegen übereinander in derselben Zelle (global.css .word), darum bleiben
   // Breite und Höhe beim Wechsel gleich. Reduzierte Bewegung: das erste Wort steht, es kommen keine weiteren dazu.
-  const word = document.querySelector("[data-rotate]");
-  if (word && !reduce) {
-    const words = word.dataset.rotate.split("|");
-    const first = word.querySelector(".w");
+  const mountedRotate = new Map();
+  const mountRotate = (word) => {
+    const key = word.dataset.rotate || "";
+    const words = key.split("|").filter(Boolean);
+    if (!words.length) return;
+    word.querySelectorAll("[data-rotate-clone]").forEach((node) => node.remove());
+    let first = word.querySelector(".w");
+    if (!first) {
+      first = document.createElement("span");
+      word.append(first);
+    }
+    first.className = "w on";
+    first.textContent = words[0];
     const spans = words.map((text, k) => {
-      if (k === 0 && first) return first;
+      if (k === 0) return first;
       const span = document.createElement("span");
       span.className = "w"; span.textContent = text; span.setAttribute("aria-hidden", "true");
+      span.dataset.rotateClone = "true";
       word.append(span);
       return span;
     });
     let i = 0;
-    setInterval(() => {
+    const offTimers = new Set();
+    const interval = spans.length > 1 ? setInterval(() => {
       if (paused || document.hidden) return;
       const out = spans[i];
       out.classList.replace("on", "off");
-      setTimeout(() => out.classList.remove("off"), 1200); // unsichtbar zurück nach unten, bereit für den nächsten Auftritt
+      const offTimer = setTimeout(() => { offTimers.delete(offTimer); out.classList.remove("off"); }, 1200); // unsichtbar zurück nach unten, bereit für den nächsten Auftritt
+      offTimers.add(offTimer);
       i = (i + 1) % spans.length;
       spans[i].classList.remove("off");
       spans[i].classList.add("on");
-    }, 4000); // 0,5 s Abgang, ab 0,34 s steigt das neue Wort (1,15 s Auslauf), gut 2,5 s steht es
-  }
+    }, 4000) : 0; // 0,5 s Abgang, ab 0,34 s steigt das neue Wort (1,15 s Auslauf), gut 2,5 s steht es
+    mountedRotate.set(word, {
+      key,
+      dispose: () => {
+        if (interval) clearInterval(interval);
+        offTimers.forEach((timer) => clearTimeout(timer));
+        offTimers.clear();
+        word.querySelectorAll("[data-rotate-clone]").forEach((node) => node.remove());
+        first.className = "w on";
+      },
+    });
+  };
+  const syncRotate = () => {
+    for (const [word, entry] of [...mountedRotate]) {
+      if (!word.isConnected || (word.dataset.rotate || "") !== entry.key) {
+        mountedRotate.delete(word);
+        entry.dispose();
+      }
+    }
+    if (reduce) return;
+    document.querySelectorAll("[data-rotate]").forEach((word) => {
+      if (word.isConnected && !mountedRotate.has(word)) mountRotate(word);
+    });
+  };
+  syncRotate();
 
   // Laufband: die zweite Spur rendert LogoBar.astro (aria-hidden), Pause über .motion-paused in global.css
 
@@ -200,28 +235,78 @@ import './details-disclosure';
 
   // Reveal beim Scrollen: den Startzustand setzt das Inline-Skript im <head> (html.reveal), vor dem ersten Bild.
   // Hier wird nur noch freigegeben. Kein Layout lesen beim Start, sonst blenden die CSS-Reveals sichtbar aus.
+  let syncReveal = (_dynamic = false) => {};
   if (document.documentElement.classList.contains("reveal") && "IntersectionObserver" in window) {
     const show = (el) => {
       el.classList.add("is-in"); el.classList.remove("pre");
       if (el.classList.contains("member")) setTimeout(() => el.classList.add("shown"), 1400); // spätere Hover ohne Auftrittsverzögerung
     };
+    const observedReveal = new WeakSet();
+    const observedCurtain = new WeakSet();
     const rio = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       rio.unobserve(e.target);
       const own = e.target.__reveal || [e.target];
       own.forEach(show);
     }), { threshold: 0, rootMargin: REVEAL_MARGIN });
-    document.querySelectorAll("[data-reveal-group], .member").forEach((el) => rio.observe(el));
-    // Vorhänge: beobachtet wird der Rahmen darüber, ein per clip-path verdeckter Rahmen meldet sonst keine Sichtbarkeit
-    document.querySelectorAll("[data-curtain]").forEach((el) => {
-      const host = el.closest(".member") ? null : el.parentElement;
-      if (!host) return; // Porträts im Team öffnen mit ihrer Karte
-      (host.__reveal ||= []).push(el); rio.observe(host);
-    });
+    syncReveal = (dynamic = false) => {
+      if (!document.documentElement.classList.contains("reveal")) return;
+      document.querySelectorAll("[data-reveal-group], .member").forEach((el) => {
+        if (el.classList.contains("is-in") || observedReveal.has(el)) return;
+        observedReveal.add(el);
+        if (dynamic) {
+          const rect = el.getBoundingClientRect();
+          if (rect.bottom >= -120 && rect.top <= window.innerHeight + 120) { show(el); return; }
+        }
+        rio.observe(el);
+      });
+      // Vorhänge: beobachtet wird der Rahmen darüber, ein per clip-path verdeckter Rahmen meldet sonst keine Sichtbarkeit
+      document.querySelectorAll("[data-curtain]").forEach((el) => {
+        if (el.classList.contains("is-in") || observedCurtain.has(el)) return;
+        const host = el.closest(".member") ? null : el.parentElement;
+        if (!host) return; // Porträts im Team öffnen mit ihrer Karte
+        observedCurtain.add(el);
+        if (dynamic) {
+          const rect = host.getBoundingClientRect();
+          if (rect.bottom >= -120 && rect.top <= window.innerHeight + 120) { show(el); return; }
+        }
+        (host.__reveal ||= []).push(el);
+        rio.observe(host);
+      });
+    };
+    syncReveal(false);
   }
 
   // Lichtpunkte auf Bildern mit Interaktion: mit Maus beim Hovern, auf Touch-Geräten als Reveal beim Scrollen (statt Vorhang)
-  const dotImgs = document.querySelectorAll("[data-dot-img]");
-  dotImgs.forEach((el) => whenNear(el, () => import("./effects/dotimage.js").then(({ dotImage }) => dotImage(el, { step: +(el.dataset.step || 8) }))));
+  const observedDotImgs = new WeakSet();
+  const syncDotImgs = () => {
+    document.querySelectorAll("[data-dot-img]").forEach((el) => {
+      if (observedDotImgs.has(el)) return;
+      observedDotImgs.add(el);
+      whenNear(el, () => import("./effects/dotimage.js").then(({ dotImage }) => dotImage(el, { step: +(el.dataset.step || 8) })));
+    });
+  };
+  syncDotImgs();
+
+  if (document.body && "MutationObserver" in window) {
+    let syncScheduled = false;
+    const scheduleDomSync = () => {
+      if (syncScheduled) return;
+      syncScheduled = true;
+      queueMicrotask(() => {
+        syncScheduled = false;
+        syncCrew();
+        syncRotate();
+        syncReveal(true);
+        syncDotImgs();
+      });
+    };
+    new MutationObserver(scheduleDomSync).observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-rotate"],
+    });
+  }
 
 })();

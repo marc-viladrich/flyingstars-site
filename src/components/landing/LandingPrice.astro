@@ -1,5 +1,6 @@
 ---
 import {field} from 'astro-frontend-editor/markers';
+import { afe, sectionMarks } from '../editor-marks';
 import {SHOW_EXTRAS,factText} from '../../content/show-extras.mjs';
 import {priceParts} from '../../lib/price.mjs';
 import { forPath } from '../../i18n/server';
@@ -52,10 +53,12 @@ const dotFields: Record<string, Field> = (() => {
   };
 })();
 // Preis je weitere Drohne und Rabatte nach Datum (Preismodell 2027)
+// Editor-Marker (editor-marks.ts): Wurzel als Block der Seite; sie steht in einer Bedingung, die der Marker-Compiler nicht erreicht
+const root = afe(sectionMarks(Astro.props).root());
 const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.perDrone, locale), max: formatNumber(PRICE_MODEL.drones.max, formatLocale) }) : undefined;
 ---
 {factorMode ? (
-<section class="section alt lp lp-f" id={id} aria-labelledby={`${id}-h`}>
+<section class="section alt lp lp-f" id={id} aria-labelledby={`${id}-h`} data-afe={root}>
   <SectionHead kicker={kicker} headline={headline} text={factText(text,locale)} id={`${id}-h`} level={H} class="lp-f-head" />
   <div class="lp-sheet">
     <div class="lp-buy">
@@ -91,7 +94,7 @@ const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.per
   {cta && <p class="lp-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
 </section>
 ) : (
-<section class="section alt lp" id={id} aria-labelledby={`${id}-h`}>
+<section class="section alt lp" id={id} aria-labelledby={`${id}-h`} data-afe={root}>
   <SectionHead kicker={kicker} headline={headline} text={factText(text,locale)} id={`${id}-h`} level={H} />
   <div class="lp-card">
     <div class="lp-price">

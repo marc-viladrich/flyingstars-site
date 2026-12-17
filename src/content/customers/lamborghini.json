@@ -1,0 +1,8 @@
+{
+  "name": "Lamborghini",
+  "logo": {
+    "src": "/brand/logos/kunde-lamborghini-weiss.svg"
+  },
+  "detail": false,
+  "order": 16
+}

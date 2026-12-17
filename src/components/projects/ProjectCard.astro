@@ -1,5 +1,6 @@
 ---
-import {field} from 'astro-frontend-editor/markers';
+import {field,media} from 'astro-frontend-editor/markers';
+import { afe, inlineText, type Attrs } from '../editor-marks';
 import {projectView} from '../../content/project-facts.mjs';
 import MediaCard from '../MediaCard.astro';
 import { forPath } from '../../i18n/server';
@@ -10,9 +11,12 @@ import type { CollectionEntry } from 'astro:content';
 import { optimizedResponsiveImage } from '../../lib/media';
 import { hrefOf, dronesOf, yearOf, kickOf, cardTeaser, hasVideo, cardStill, autoplaysOnReferences } from './refs';
 import { av1Attr, videoPath } from '../../lib/videos';
-interface Props { project: CollectionEntry<'projects'>; i?: number; level?: 'h2' | 'h3' | 'h4'; year?: boolean; autoplay?: boolean; priority?: boolean; sizes?: string; title?: string; kicker?: string; summary?: string; reelTeaser?: boolean; homeStill?: boolean }
-const { i = 0, level = 'h3', year = false, autoplay = false, priority = false, sizes = '(max-width: 45em) 92vw, (max-width: 68.75em) 46vw, 31vw', title: ownTitle, kicker: ownKicker, summary: ownSummary, reelTeaser = false, homeStill = false } = Astro.props;
-const project=projectView(Astro.props.project);
+interface Props { project: CollectionEntry<'projects'>; i?: number; level?: 'h2' | 'h3' | 'h4'; year?: boolean; autoplay?: boolean; priority?: boolean; sizes?: string; title?: string; kicker?: string; summary?: string; reelTeaser?: boolean; homeStill?: boolean; attrs?: Attrs; titleAttrs?: Attrs; kickerAttrs?: Attrs; summaryAttrs?: Attrs }
+const { attrs, titleAttrs, kickerAttrs, summaryAttrs, i = 0, level = 'h3', year = false, autoplay = false, priority = false, sizes = '(max-width: 45em) 92vw, (max-width: 68.75em) 46vw, 31vw', title: ownTitle, kicker: ownKicker, summary: ownSummary, reelTeaser = false, homeStill = false } = Astro.props;
+// raw = der Datensatz selbst, Besitzer der Editor-Marker; projectView() setzt Faktenreferenzen ({{project.…}}) für die
+// Anzeige ein, diese abgeleiteten Werte tragen keine Adresse.
+const raw = Astro.props.project;
+const project=projectView(raw);
 const teaser = reelTeaser ? cardTeaser(project) : null;
 const clip = project.data.showcase?.heroVideo;
 const loop = clip && hasVideo(project) ? videoPath(clip, 'preview') : undefined;
@@ -26,12 +30,21 @@ const poster = still?.kind === 'poster' ? still.src : undefined;
 const cover = still?.kind === 'image' ? still.image : undefined;
 const image = cover ? await optimizedResponsiveImage(cover.src, [400, 680, 960]) : undefined;
 const drones = dronesOf(project);
+// Editor-Marker: eigene Kartentexte des Aufrufers (attrs/titleAttrs/…) gehen vor, sonst die Felder der Referenz, aus denen
+// die Karte liest (Kartentitel, Titel, Kurzbeschreibung, Kategorie, Titelbild). Außerhalb des Editor-Builds leer.
+const rawField = (path: string[], value: unknown) => typeof value === 'string' && value ? field(raw, path, { mode: inlineText(value) ? 'inline' : 'panel' }) : {};
+const marks = {
+  title: titleAttrs ?? (ownTitle !== undefined ? {} : raw.data.showcase?.cardTitle ? rawField(['showcase', 'cardTitle'], raw.data.showcase.cardTitle) : rawField(['title'], raw.data.title)),
+  summary: summaryAttrs ?? (ownSummary !== undefined || raw.data.showcase ? {} : rawField(['summary'], raw.data.summary)),
+  kicker: kickerAttrs ?? (ownKicker !== undefined ? {} : rawField(['showcase', 'category'], raw.data.showcase?.category)),
+  cover: cover && raw.data.cover && cover.src === raw.data.cover.src ? media(raw, ['cover']) : {},
+};
 const badge = [year && yearOf(project), drones && t('projectcard.valueDrones', { v0: drones })].filter(Boolean).join(' · ');
 ---
-<MediaCard variant="reference" class={`${!href ? 'static' : ''} ${loop ? 'has-loop' : ''} ${teaser ? 'has-teaser' : ''}`.trim()}  href={localHref(href)} title={ownTitle ?? project.data.showcase?.cardTitle ?? project.data.title} level={T} summary={ownSummary ?? (!project.data.showcase && !ownTitle ? project.data.summary : undefined)} kicker={ownKicker ?? kickOf(project)} badge={badge || undefined} badgeAttributes={drones?field({collection:"projectFacts",id:"configuration"},[project.id.replace(/^(en|nl)\//,''),"drones"],{mode:"panel"}):{}} i={i % 2} hasMedia dot={Boolean(image) && !loop && !teaser} curtain={!priority} loop={loop ? (autoplay ? 'auto' : 'hover') : undefined} data-loop-manual={reelTeaser && loop ? '' : undefined} data-reel-teaser={teaser?.src} data-ref-autoplay={reelTeaser && autoplaysOnReferences(project) ? '' : undefined} data-ref-photo={reelTeaser && image ? project.id.replace(/^(en|nl)\//,'') : undefined} data-home-still={reelTeaser && homeStill ? '' : undefined}>
+<MediaCard attrs={attrs} titleAttrs={marks.title} summaryAttrs={marks.summary} kickerAttrs={marks.kicker} variant="reference" class={`${!href ? 'static' : ''} ${loop ? 'has-loop' : ''} ${teaser ? 'has-teaser' : ''}`.trim()}  href={localHref(href)} title={ownTitle ?? project.data.showcase?.cardTitle ?? project.data.title} level={T} summary={ownSummary ?? (!project.data.showcase && !ownTitle ? project.data.summary : undefined)} kicker={ownKicker ?? kickOf(project)} badge={badge || undefined} badgeAttributes={drones?field({collection:"projectFacts",id:"configuration"},[project.id.replace(/^(en|nl)\//,''),"drones"],{mode:"panel"}):{}} i={i % 2} hasMedia dot={Boolean(image) && !loop && !teaser} curtain={!priority} loop={loop ? (autoplay ? 'auto' : 'hover') : undefined} data-loop-manual={reelTeaser && loop ? '' : undefined} data-reel-teaser={teaser?.src} data-ref-autoplay={reelTeaser && autoplaysOnReferences(project) ? '' : undefined} data-ref-photo={reelTeaser && image ? project.id.replace(/^(en|nl)\//,'') : undefined} data-home-still={reelTeaser && homeStill ? '' : undefined}>
   <Fragment slot="media">
     {poster && <img class="rf-poster" src={poster} alt="" width="800" height="450" loading="lazy" decoding="async" />}
-    {!image && !poster && <span class="ref-ph" aria-hidden="true">{project.data.client}</span>}{image && <img src={image.src} srcset={image.srcset} sizes={image.srcset ? sizes : undefined} width={image.width} height={image.height} alt={cover!.alt} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />}{teaser && <span class="rf-teaser-stage" aria-hidden="true"><canvas class="rf-teaser-cv" data-teaser-canvas></canvas></span>}{loop && <video class="loop" data-src={loop} data-av1={av1Attr(loop)} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</Fragment>
+    {!image && !poster && <span class="ref-ph" aria-hidden="true">{project.data.client}</span>}{image && <img src={image.src} srcset={image.srcset} sizes={image.srcset ? sizes : undefined} width={image.width} height={image.height} alt={cover!.alt} data-afe={afe(marks.cover)} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />}{teaser && <span class="rf-teaser-stage" aria-hidden="true"><canvas class="rf-teaser-cv" data-teaser-canvas></canvas></span>}{loop && <video class="loop" data-src={loop} data-av1={av1Attr(loop)} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</Fragment>
 </MediaCard>
 
 <script>

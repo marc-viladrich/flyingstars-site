@@ -22,15 +22,15 @@ sections:
     _key: k_7c50c933d69ebe56c4ac
 noindex: false
 translationContractVersion: 2
-translationSourceHash: 29fff12b26fd22b39c9032eaa17a21a4898a5d63891ca3f97d93158bfd455265
+translationSourceHash: 9b20e08b04a6ff64349ad8daf14a2d1d66a15a935c1aaa0e881d43de97005d8c
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 29fff12b26fd22b39c9032eaa17a21a4898a5d63891ca3f97d93158bfd455265
+  sourceFingerprint: 9b20e08b04a6ff64349ad8daf14a2d1d66a15a935c1aaa0e881d43de97005d8c
   fields:
     - address: /description
-      sourceFingerprint: 25f9f9a78a0a22ae0b24e2f8d92c440e11fc847f5d8f42b17dde2c12df034e8a
+      sourceFingerprint: 05fc8f5010eac8fd370354bf079ae3dedcf94eabe42fc1b13ea37d9e67531a19
       targetFingerprint: b0af2bf19e14270bc935fb446ea4e71d183d3896a7757ab4f6a98ab82c5b3809
       status: adopted-existing
     - address: /navLabel
