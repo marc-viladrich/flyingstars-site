@@ -13,7 +13,9 @@ const w = window as unknown as { fathom?: Fathom; dataLayer?: unknown[]; google_
 const queue: string[] = [];
 const seen = new Set<string>();
 
-function send(name: string, ga = true) {
+// GA4 verwirft Ereignisnamen über 40 Zeichen (z. B. anlass_karte_unternehmen_konzerte_festivals); Fathom bekommt dieselbe Kürzung.
+function send(full: string, ga = true) {
+  const name = full.slice(0, 40);
   if (w.fathom) w.fathom.trackEvent(name); else queue.push(name);
   // GTM lädt erst nach einer Einwilligung; der GA4-Tag im Container verlangt zusätzlich analytics_storage.
   if (ga && w.google_tag_manager && w.dataLayer) w.dataLayer.push({ event: 'fs_interaction', fs_event: name });
