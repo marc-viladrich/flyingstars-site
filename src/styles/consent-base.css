@@ -7,6 +7,8 @@
   color: var(--cc-primary-color);
   font-family: var(--cc-font-family);
   font-weight: 400;
+  font-feature-settings: normal;
+  text-wrap: wrap;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -29,3 +31,8 @@
 #cc-main .cc--anim .cm { transition: opacity var(--cc-modal-transition-duration) var(--ease-default), visibility var(--cc-modal-transition-duration) var(--ease-default), transform var(--cc-modal-transition-duration) var(--ease-default); }
 #cc-main .cc--anim .cm__btn { transition: background-color var(--dur-quick), border-color var(--dur-quick), color var(--dur-quick); }
 .show--consent #cc-main .cc--anim .cm { opacity: 1; visibility: visible; transform: translateY(0); }
+/* Server-rendered notice for undecided visitors paints at FCP without waiting for JS/CSS fetches or the 100ms library
+   animation delay; returning visitors stay hidden before first paint via the inline head check (html.cc-ssr). */
+:root:not(.cc-ssr) #cc-main[data-cc-ssr] { display: none; }
+.cc-ssr #cc-main[data-cc-ssr] .cm,
+.cc-ssr.show--consent #cc-main .cm { opacity: 1; visibility: visible; transform: translateY(0); transition: none; }

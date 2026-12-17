@@ -29,8 +29,7 @@ const SOCIAL = [
 ];
 import HimmelFolge from '../components/HimmelFolge.astro';
 import HimmelStart from '../components/HimmelStart.astro';
-import consentStyles from '../styles/consent-bundle.css?url';
-import { trackingConfig } from '../lib/consent.mjs';
+import { CONSENT_KEY, CONSENT_LIFETIME, consentRevision, trackingConfig } from '../lib/consent.mjs';
 const tracking = trackingConfig({
   ga: import.meta.env.PUBLIC_GA_ID ?? '',
   ads: import.meta.env.PUBLIC_GOOGLE_ADS_ID ?? '',
@@ -40,6 +39,9 @@ const tracking = trackingConfig({
 const Consent = (tracking.ga || tracking.ads || tracking.gtm) ? (await import('../components/Consent.astro')).default : undefined;
 // Fathom-Events (Marc, 17.12.2026) unter derselben Bedingung wie das Fathom-Skript
 const Track = Consent ? (await import('../components/Track.astro')).default : undefined;
+// Pre-paint visibility check for the server-rendered consent notice: mirrors readConsent()/stored() so undecided
+// visitors see the banner at FCP while returning visitors with a valid decision never see a flash.
+const consentPrepaint = Consent ? `(function(k,rev,life){var ok=false;try{var raw=localStorage.getItem(k);if(raw){var v=JSON.parse(raw),now=Date.now(),u=Date.parse(v&&v.lastConsentTimestamp),c=Date.parse(v&&v.consentTimestamp);if(v&&v.revision===rev&&typeof v.consentId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v.consentId)&&Array.isArray(v.categories)&&v.categories.indexOf('necessary')>=0&&v.categories.every(function(x){return x==='necessary'||x==='analytics'||x==='marketing';})&&isFinite(c)&&c<=u&&isFinite(u)&&u<=now&&isFinite(v.expirationTime)&&v.expirationTime>now&&Math.abs(v.expirationTime-u-life)<=1000){localStorage.setItem(k,raw);ok=true;}}}catch(e){}if(!ok)document.documentElement.classList.add('cc-ssr');})(${JSON.stringify(CONSENT_KEY)},${consentRevision(tracking)},${CONSENT_LIFETIME});` : '';
 // image: Seitenbild für og:image (als 1200 × 630-JPEG aus src/pages/og/[name].jpg.ts, ohne Angabe das Markenbild /og/flyingstars.jpg),
 // imageAlt: dessen Alternativtext; social: fertiges Vorschaubild (z. B. Cornerstone-Titelbild im Lichtraster) statt image; ogType: article
 // für Blogartikel; Slot „head“ für seitenspezifische Angaben (Structured Data)
@@ -108,6 +110,7 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {/* Reveal-Startzustand vor dem ersten Bild: nur mit Bewegung (keine reduzierte Bewegung, keine gespeicherte Pause). html.stages reserviert die Bühnen von Show-Folge und Nachhaltigkeit und bleibt über Pause/Play stehen (Marc, 17.12.2026: Highlight-Reel sprang beim Pausieren). */}
     <script is:inline>(function(){var s=null;try{s=sessionStorage.getItem('flyingstars:motion')}catch(e){}var still=s?s==='paused':matchMedia('(prefers-reduced-motion: reduce)').matches;if(still)document.documentElement.classList.add('motion-paused');if(!still&&'IntersectionObserver' in window)document.documentElement.classList.add('reveal');if(still||'IntersectionObserver' in window)document.documentElement.classList.add('stages')})();</script>
+    {Consent && <script is:inline set:html={consentPrepaint}></script>}
     {current === '/' && process.env.AFE_MODE !== 'editor' && <script is:inline set:html={mobileHeroStart}></script>}
     {/* Fathom wie auf der alten Seite (Site ZYLTRKAR), cookielos und ohne Einwilligung, als Vergleichswert für die ersten Monate (Marc, 16.12.2026). Nur in öffentlichen Builds mit Tracking-ID, nie in Previews oder im Editor. */}
     {Consent && <script is:inline src="https://cdn.usefathom.com/script.js" data-site="ZYLTRKAR" defer></script>}
@@ -115,6 +118,7 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
   </head>
   <body>
     <a class="skip" href="#main">{t('base.skipToContent')}</a>
+    {Consent && <Consent config={tracking} />}
     {/* Logoverlauf für Icon-Konturen (.ico.g, stroke: url(#fs-grad)) und einmalige Logo-Marke; nicht display:none */}
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="fs-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9e29" /><stop offset=".5" stop-color="#db64e8" /><stop offset="1" stop-color="#33edf2" /></linearGradient><symbol id="fs-logo-mark" viewBox="-1.08 -1.08 2.16 2.16">{logoDots.dots.map(([x, y, r, g, b]) => <circle cx={x} cy={-y} r={logoDots.dotRadius} fill={`rgb(${r},${g},${b})`} />)}</symbol></defs></svg>
     <div class="nav-sentinel" aria-hidden="true"></div>
@@ -159,7 +163,6 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
       </div>
       <div class="base mono"><span>© {new Date().getFullYear()} FlyingStars GmbH</span><nav aria-label={t('base.legal')}>{site.footer.legal.map((item) => <a href={localHref(item.href)} data-nav={item.href}>{item.label}</a>)}</nav><button type="button" class="consent-reopen" data-consent-open hidden aria-label={t('consent.reopen')} title={t('consent.reopen')}><Icon name="cookie" size={18} /></button></div>
     </footer>
-    {Consent && <Consent config={tracking} stylesUrl={consentStyles} />}
     {Track && <Track />}
     {/* CaseStudy lädt den Himmel bei Bedarf selbst, sobald eine Showfolge den Kopf bespielt. */}
     {current === '/' ? <HimmelFolge /> : !hasShowSequence && <HimmelStart />}

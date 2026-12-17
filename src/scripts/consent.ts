@@ -25,7 +25,12 @@ async function initConsent(element: HTMLElement) {
   let booting = true;
   let returnFocus: HTMLElement | null = null;
   let expiryTimer: ReturnType<typeof setTimeout>;
+  let ssrTimer: ReturnType<typeof setTimeout>;
   let current: ReturnType<typeof readConsent> = null;
+  const clearSsr = () => {
+    clearTimeout(ssrTimer);
+    document.documentElement.classList.remove('cc-ssr');
+  };
   const inertElements = new Map<HTMLElement, boolean>();
   // Only the settings dialog is modal. The first notice is a small region in the corner that leaves the page
   // usable and undimmed (Marc, 02.11.2026: „viel zu in your face … links/rechts unten in einer Ecke, deutlich kleiner“).
@@ -181,27 +186,10 @@ async function initConsent(element: HTMLElement) {
       warning.hidden = false;
     }
   };
-  // Lazy-load minimal consent CSS only when the notice is actually going to be shown (0 bytes for returning visitors).
-  const stylesHref = element.dataset.consentStyles ?? document.querySelector<HTMLLinkElement>('link[data-consent-styles]')?.href;
-  let stylesPromise: Promise<void> | null = null;
-  const ensureConsentStyles = () => {
-    if (!stylesHref) return Promise.reject(new Error('Consent stylesheet unavailable'));
-    if (!stylesPromise) {
-      stylesPromise = new Promise<void>((resolve, reject) => {
-        const stylesheet = document.createElement('link');
-        stylesheet.rel = 'stylesheet';
-        stylesheet.href = stylesHref;
-        stylesheet.onload = () => resolve();
-        stylesheet.onerror = () => reject(new Error('Consent stylesheet failed to load'));
-        document.head.append(stylesheet);
-      });
-    }
-    return stylesPromise;
-  };
   // Banner auf jeder Seite, auch auf Datenschutz und Impressum (Marc, 17.12.2026): Es ist klein und blockiert nichts,
   // und wer dort liest, soll direkt ablehnen können, ohne die Seite zu wechseln.
+  // Die Styles stehen bereits inline mit dem vorgerenderten Banner (Consent.astro), kein zusätzlicher Netzabruf nötig.
   const shouldAutoShow = !previous;
-  if (shouldAutoShow) await ensureConsentStyles();
   await CookieConsent.run({
     mode: 'opt-in', revision: consentRevision(config), autoShow: false,
     hideFromBots: false, disablePageInteraction: false, manageScriptTags: false,
@@ -237,6 +225,7 @@ async function initConsent(element: HTMLElement) {
       setTimeout(focusVisibleModal, 250);
     },
     onModalHide: () => {
+      clearSsr();
       isolateModal();
       // v3.2.1 schedules autofocus 200ms after opening even if already closed.
       // Repair only a lost/hidden focus, without stealing it from a user's next action.
@@ -301,13 +290,11 @@ async function initConsent(element: HTMLElement) {
   warning.dataset.consentError = ''; warning.role = 'status'; warning.hidden = true;
   warning.textContent = copy.storageError;
   element.after(warning);
-  reopen.hidden = false;
   let reopened = false;
-  reopen.addEventListener('click', async () => {
+  reopen.addEventListener('click', () => {
     reopened = true;
     returnFocus = reopen;
     reopen.focus({ preventScroll: true }); // Safari pointer clicks do not focus buttons.
-    await ensureConsentStyles();
     CookieConsent.show(true);
     syncToggles();
     requestAnimationFrame(() => document.querySelector<HTMLElement>('#cc-main .cm')?.focus({ preventScroll: true }));
@@ -335,7 +322,7 @@ async function initConsent(element: HTMLElement) {
       if (!record) { try { localStorage.removeItem(CONSENT_KEY); } catch { /* next read fails closed */ } }
       if (record && document.documentElement.classList.contains('show--consent') && !reopened) CookieConsent.hide();
       // Expired or cleared: ask again, as a fresh page load would.
-      if (!record) void ensureConsentStyles().then(() => { CookieConsent.show(true); syncToggles(); }, () => {});
+      if (!record) { CookieConsent.show(true); syncToggles(); }
       syncToggles();
     } else if (record) current = record; // Same choices, possibly re-saved with a later expiry.
     if (current) scheduleExpiry(current.expiresAt); else clearTimeout(expiryTimer);
@@ -355,7 +342,75 @@ async function initConsent(element: HTMLElement) {
   window.addEventListener('focus', focusVisibleModal);
   // Back/forward cache: keep the restored page unless the stored decision changed meanwhile.
   window.addEventListener('pageshow', (event) => { if (event.persisted) syncStored(); focusVisibleModal(); });
-  if (shouldAutoShow) CookieConsent.show(true);
+  // Seamless handoff from the server-rendered notice (FCP) to the live CookieConsent instance in one synchronous turn.
+  const ssr = document.querySelector<HTMLElement>('#cc-main[data-cc-ssr]');
+  const handoff = () => {
+    if (current) { ssr?.remove(); clearSsr(); reopen.hidden = false; return; }
+    const earlyAction = ssr?.dataset.pendingAction;
+    const earlyChecked = ssr
+      ? [...ssr.querySelectorAll<HTMLInputElement>('input[data-purpose]:checked')].map((input) => input.dataset.purpose!)
+      : [];
+    const ssrHadFocus = Boolean(ssr && ssr.contains(document.activeElement));
+    ssr?.remove();
+    CookieConsent.show(true);
+    const liveCard = document.querySelector<HTMLElement>('#cc-main .cm');
+    if (liveCard && earlyChecked.length) {
+      for (const purpose of earlyChecked) {
+        const input = liveCard.querySelector<HTMLInputElement>(`input[data-purpose="${purpose}"]`);
+        if (input) input.checked = true;
+      }
+      liveCard.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (liveCard && (earlyAction === 'necessary' || earlyAction === 'all')) {
+      liveCard.querySelector<HTMLButtonElement>(`[data-role="${earlyAction}"]`)?.click();
+    } else {
+      if (ssrHadFocus) liveCard?.focus({ preventScroll: true });
+      // Keep the handoff steady until the library adds .cc--anim at 100ms, then restore normal hide/reopen transitions.
+      ssrTimer = setTimeout(clearSsr, 150);
+    }
+    reopen.hidden = false;
+  };
+  if (shouldAutoShow) {
+    if (ssr && document.documentElement.classList.contains('cc-ssr')) {
+      // Wait until the server-rendered notice has completed first paint and webfont swap before swapping to the live
+      // library DOM, unless the visitor clicks a decision button first.
+      let handedOff = false;
+      let paintObserver: PerformanceObserver | undefined;
+      const runHandoff = () => {
+        if (handedOff) return;
+        handedOff = true;
+        paintObserver?.disconnect();
+        clearTimeout(fallbackTimer);
+        handoff();
+      };
+      const fallbackTimer = setTimeout(runHandoff, 500);
+      ssr.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement | null)?.closest('[data-role]')) runHandoff();
+      });
+      const waitFonts = document.fonts?.ready ?? Promise.resolve();
+      const schedule = () => void waitFonts.then(() => requestAnimationFrame(() => setTimeout(runHandoff, 0)));
+      if (performance.getEntriesByName('first-contentful-paint').length > 0) {
+        schedule();
+      } else if (typeof PerformanceObserver !== 'undefined') {
+        try {
+          paintObserver = new PerformanceObserver((list) => {
+            if (list.getEntriesByName('first-contentful-paint').length > 0) schedule();
+          });
+          paintObserver.observe({ type: 'paint', buffered: true });
+        } catch {
+          schedule();
+        }
+      } else {
+        schedule();
+      }
+    } else {
+      handoff();
+    }
+  } else {
+    ssr?.remove();
+    clearSsr();
+    reopen.hidden = false;
+  }
 
   const sent = new Set<string>();
   window.addEventListener(LEAD_EVENT, (event) => {

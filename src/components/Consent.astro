@@ -1,12 +1,26 @@
 ---
 import { forPath } from '../i18n/server';
-import { trackingConfig } from '../lib/consent.mjs';
+import { offeredPurposes, trackingConfig } from '../lib/consent.mjs';
+import consentStyles from '../styles/consent-bundle.css?inline';
+
 const { t, localHref } = forPath(Astro.url.pathname);
-interface Props { config: ReturnType<typeof trackingConfig>; stylesUrl: string; }
-const { config, stylesUrl } = Astro.props;
+interface Props { config: ReturnType<typeof trackingConfig>; }
+const { config } = Astro.props;
 // Pass only this locale's consent copy to the optional browser chunk.
 const names = ['title', 'summary', 'choices', 'privacy', 'analytics', 'ads', 'reject', 'accept', 'save', 'revision', 'storageError'];
 const copy = Object.fromEntries(names.map((name) => [name, t(`consent.${name}`)]));
+const offered = offeredPurposes(config);
+const viaGtm = Boolean(config.gtm);
+const purposes = [
+  offered.analytics && { category: 'analytics', title: copy.analytics, provider: viaGtm ? 'Google Analytics, Google Tag Manager' : 'Google Analytics' },
+  offered.marketing && { category: 'marketing', title: copy.ads, provider: viaGtm ? 'Google Ads, Google Tag Manager' : 'Google Ads' },
+].filter(Boolean) as { category: 'analytics' | 'marketing'; title: string; provider: string }[];
+const privacyHref = localHref('/datenschutz/');
+// Capture early toggle/button interaction if a visitor clicks the SSR banner before the module chunk hydrates.
+const earlyWire = `(function(save,accept){var root=document.querySelector('#cc-main[data-cc-ssr]');if(!root)return;var all=root.querySelector('[data-role=all] span');root.addEventListener('change',function(){if(!all)return;all.textContent=root.querySelector('input[data-purpose]:checked')?save:accept;});root.addEventListener('click',function(e){var btn=e.target&&e.target.closest&&e.target.closest('[data-role]');if(btn)root.dataset.pendingAction=btn.dataset.role;});})(${JSON.stringify(copy.save)},${JSON.stringify(copy.accept)});`;
 ---
-<div id="consent-config" hidden data-config={JSON.stringify(config)} data-copy={JSON.stringify(copy)} data-privacy={localHref('/datenschutz/')} data-consent-styles={stylesUrl}></div>
+<style is:inline set:html={consentStyles}></style>
+<div id="cc-main" data-cc-ssr="" data-nosnippet=""><div class="cm-wrapper cc--anim"><div class="cm cm--box cm--bottom cm--right" role="region" aria-labelledby="cm__title" aria-describedby="cm__desc" tabindex="-1"><div class="cm__body"><div class="cm__texts"><h2 id="cm__title" class="cm__title">{copy.title}</h2><p id="cm__desc" class="cm__desc"><span class="consent-paragraph">{copy.summary}</span><span class="consent-toggles" role="group" aria-label={copy.choices}>{purposes.map((purpose) => <label class="consent-toggle"><input type="checkbox" role="switch" data-purpose={purpose.category} /><span class="consent-switch" aria-hidden="true"></span><span class="consent-toggle-text"><b>{purpose.title}</b> {purpose.provider}</span></label>)}</span><span class="consent-paragraph consent-fine"><a class="link" href={privacyHref}>{copy.privacy}</a></span></p></div><div class="cm__btns"><div class="cm__btn-group"><button type="button" class="cm__btn btn primary" data-role="necessary"><span>{copy.reject}</span></button><button type="button" class="cm__btn btn primary" data-role="all"><span>{copy.accept}</span></button></div></div></div></div></div></div>
+<script is:inline set:html={earlyWire}></script>
+<div id="consent-config" hidden data-config={JSON.stringify(config)} data-copy={JSON.stringify(copy)} data-privacy={privacyHref}></div>
 <script>import '../scripts/consent';</script>
