@@ -31,13 +31,14 @@ export default defineConfig({
   trailingSlash: 'always',
   cacheDir: process.env.FLYINGSTARS_IMAGE_CACHE_DIR ?? './.astro/cache',
   i18n: { defaultLocale: 'de', locales: [...LOCALES], routing: { prefixDefaultLocale: false } },
+  devToolbar: { enabled: !isEditor },
   integrations: [...editorIntegrations, ...publicIntegrations],
   image: {
     ...((isEditor || process.env.FLYINGSTARS_OFFLINE_MEDIA === '1') ? { service: { entrypoint: 'astro/assets/services/noop' } } : {}),
     // Nur der zentrale Medienspeicher darf als Remote-Bildquelle dienen.
     remotePatterns: mediaHosts(mediaHost).map((hostname) => ({ protocol: 'https', hostname })),
   },
-  build: { inlineStylesheets: 'auto' },
+  build: { inlineStylesheets: 'auto', concurrency: 4 },
   // Lokal leitet Tailscale den Dev-Port (4391) aufs Handy weiter und belegt ihn dafür auf der Tailnet-Adresse. Vite hält
   // den Port dann für belegt und weicht aus; mit STRICT_PORT=1 bindet es trotzdem an 127.0.0.1:4391.
   // Worker als ES-Module bauen (alle Worker starten mit { type: 'module' }): im Standardformat IIFE kann Rollup nicht
