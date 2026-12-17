@@ -300,8 +300,9 @@ test.describe('configured public IDs', () => {
     expect(requests.get(page)).toEqual([]);
   });
 
-  test('banner and settings at 1440/390: equal decisions, keyboard, no overflow and axe', async ({ page, browserName }, testInfo) => {
-    for (const width of [1440, 390]) {
+  // One test per width: both passes with axe in one test exceeded 30 s in mobile WebKit.
+  for (const width of [1440, 390]) test(`banner and settings at ${width}: equal decisions, keyboard, no overflow and axe`, async ({ page, browserName }, testInfo) => {
+    {
       await page.setViewportSize({ width, height: 900 }); await page.goto('/');
       await expect(consent(page)).toBeVisible();
       await expect.poll(() => consent(page).evaluate(el => getComputedStyle(el).opacity)).toBe('1');
