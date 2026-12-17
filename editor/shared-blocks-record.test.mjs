@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {builtPage} from './test/built-page.mjs';
 import {i18nFixture} from './i18n-test-fixture.mjs';
 import {NativeBuilder} from 'astro-frontend-editor/runtime';
 test('T02: AFE-Speichern erreicht die DE/EN/NL-Verbraucher und erhält die seitenlokalen Teamtexte',async t=>{
@@ -20,7 +21,7 @@ test('T02: AFE-Speichern erreicht die DE/EN/NL-Verbraucher und erhält die seite
  const markers=html=>[...html.matchAll(/data-afe="([^"]+)"/g)].flatMap(m=>{const p=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));return p.markers??[p];});
  const evidence=path.join(process.env.AFE_STATE_DIR??dir,'t02-proof');await mkdir(evidence,{recursive:true});
  for(const locale of ['de','en','nl'])for(const name of ['index','ueber-uns','drohnenshow-hochzeit','drohnenshow-werbung']){
-  const html=await readFile(path.join(artifact.site,locale==='de'?'':locale,name==='index'?'index.html':`${name}/index.html`),'utf8');await writeFile(path.join(evidence,`${locale}-${name}.html`),html);
+  const html=await readFile(builtPage(artifact.site,name==='index'?'/':`/${name}/`,locale),'utf8');await writeFile(path.join(evidence,`${locale}-${name}.html`),html);
   const actual=markers(html),visible=html.replaceAll('&nbsp;',' ').replaceAll('\u00a0',' ');
   const has=(collection,id,p)=>actual.some(m=>m.address?.owner?.collection===collection&&m.address.owner.id===id&&JSON.stringify(m.address.path)===JSON.stringify(p));
   const where=`${locale}/${name}`;

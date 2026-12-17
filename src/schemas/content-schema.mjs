@@ -443,7 +443,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     type: fieldPolicy(z.literal('landingSpotlight'), 'shared'), ...sectionHeading,
     headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'), image,
     tags: z.array(keyedText(fieldPolicy(z.string().min(1), 'translatable'))).default([]),
-    entries: z.array(z.object({ kicker: fieldPolicy(z.string().min(1), 'translatable'), title: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable') })).default([]),
+    entries: z.array(z.object({ id: fieldPolicy(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional().describe('Kennung des Motivs (Foto, Formation, Showfolge) aus src/components/engagement/partners.mjs; bleibt beim Umbenennen des Titels'), 'shared'), kicker: fieldPolicy(z.string().min(1), 'translatable'), title: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable') })).default([]),
     facts: z.array(z.object({ value: businessValueSchema, label: fieldPolicy(z.string().min(1), 'translatable') })).max(4).default([]),
     cta: link.optional().describe('Weiterführender Link unter den Einträgen'),
     gallery: fieldPolicy(z.enum(['logos', 'willkommen', 'indoor']).optional().describe('Bildgalerie statt des Bildes: Einträge links oben, Bilder treppenartig daneben (Sätze in public/media/galerie)'), 'shared'),

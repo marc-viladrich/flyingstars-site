@@ -4,37 +4,37 @@ sections:
   - type: textMedia
     headline: Legal notice
     body: |
-      **FlyingStars GmbH**<br>
-      Bulmker Straße 107<br>
+      **FlyingStars GmbH**\
+      Bulmker Straße 107\
       45888 Gelsenkirchen
 
-      **Visiting address**<br>
-      Triple Z, Gründungszentrum Zeche Zollverein<br>
-      Katernberger Str. 107<br>
+      **Visiting address**\
+      Triple Z, Gründungszentrum Zeche Zollverein\
+      Katernberger Str. 107\
       45327 Essen
 
-      **Represented by**<br>
+      **Represented by**\
       Florian Becker, Manuel Contreras Hernandez, Ronja Donsbach, Erwin Wilms
 
-      **Contact**<br>
-      Phone: [+49 209 88306562](tel:+4920988306562)<br>
+      **Contact**\
+      Phone: [+49 209 88306562](tel:+4920988306562)\
       Email: [team@flyingstars.art](mailto:team@flyingstars.art)
 
-      **Register entry**<br>
-      Commercial register: HRB 16602<br>
+      **Register entry**\
+      Commercial register: HRB 16602\
       Register court: Amtsgericht Gelsenkirchen
 
-      **VAT identification number**<br>
+      **VAT identification number**\
       DE346644500
     _key: k_ea941ce80067e7369de9
     mediaSide: right
-translationSourceHash: 4b97c774cd2b987796cc5562c1514bd397f4c9c43945cf9692d459475204e66c
+translationSourceHash: 775b957a362499baf2453424c04cb0a2862c34024282019ff995fe73367fde21
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 4b97c774cd2b987796cc5562c1514bd397f4c9c43945cf9692d459475204e66c
+  sourceFingerprint: 775b957a362499baf2453424c04cb0a2862c34024282019ff995fe73367fde21
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -48,8 +48,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_ea941ce80067e7369de9/body
-      sourceFingerprint: 0c707cb2dd7a1e26f29e3e2bedf5f91411fbefb05e9b77e2c6fad43240c60433
-      targetFingerprint: 11042cc79283242b2984b8e9d24ba86469b5f24383b612aee7781c0a6fe48df0
+      sourceFingerprint: 3009181e22c2028b24c9d0eb5d1dbc5ca98387a97a6ff7ef2841eda9a5814546
+      targetFingerprint: 7a8de324d9297c97fa9ea43151d6c6c4048161ea3fd72a6277e69627dd3fd8c6
       status: adopted-existing
     - address: /sections/@k_ea941ce80067e7369de9/cta
       sourceFingerprint: eed6d507b8a1e26be79efb4a60165592c87d948b0517fa5742c592c4c573bd27

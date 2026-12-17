@@ -158,11 +158,13 @@ sections:
       - _key: k_189b36fdbb3bf810d7d6
         value: "#BÖLLERCIAO · Berlijn"
     entries:
-      - kicker: Kein Bock e.V.
+      - id: kein-bock-auf-nazis
+        kicker: Kein Bock e.V.
         title: Kein Bock auf Nazis
         text: Onze droneshows mobiliseren voor meer maatschappelijke samenhang.
         _key: k_e6753824ae3f10493a00
-      - kicker: Deutsche Umwelthilfe
+      - id: boellerciao
+        kicker: Deutsche Umwelthilfe
         title: "#BÖLLERCIAO"
         text: Sinds 2023 mogen we laten zien dat er geen vuurwerk nodig is om het publiek mee te slepen.
         _key: k_f7fcb999361464ffdc9c

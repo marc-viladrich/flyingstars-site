@@ -12,6 +12,7 @@ const read = (file) => readFileSync(root(file), 'utf8');
 const { OCCASION, FORM_OCCASION, HIMMEL_MOTIFS, BRAND_MOTIF, occasionMotif } = await import('../src/scripts/himmel/anlass-motiv.js');
 const { FORM_OCCASION_IDS, occasionLabel, occasionHref } = await import('../src/content/occasions.mjs');
 const { domPoints } = await import('../tools/himmel/motive-vorberechnen.mjs');
+const { OCCASIONS } = await import('../src/content/show-configurator.js');
 const catalog = JSON.parse(read('src/content/catalog-motifs.json')).motifs;
 
 test('Gemeinden fliegen den Kölner Dom, an der Anlass-Karte wie im Formular', () => {
@@ -50,7 +51,13 @@ test('der Schwarm nutzt diese Zuordnung (keine zweite Liste in schwarm.ts)', () 
 
 test('der Förderturm bleibt im Konfigurator-Katalog', () => {
   assert.ok(catalog.foerderturm);
-  assert.match(read('src/content/show-configurator.js'), /catalogMotif\('foerderturm'/);
+  // Seit dem Motivregister (docs/drohnenmotive.md) steht der Förderturm als Katalogmotiv im Register und in einer
+  // Konfigurator-Abfolge; show-configurator.js baut ihn über den allgemeinen Katalogweg. Geprüft wird die Ausgabe.
+  const entry = JSON.parse(read('src/content/motifs-registry.json')).motifs.find((m) => m.id === 'foerderturm');
+  assert.equal(entry?.technical.kind, 'catalog', 'Förderturm fehlt im Register als Katalogmotiv');
+  const shown = OCCASIONS.flatMap((o) => o.motifs).find((m) => m.id === 'foerderturm');
+  assert.ok(shown, 'Förderturm fehlt im Konfigurator');
+  assert.ok(Object.values(shown.tiers).some((t) => String(t?.build ?? '').startsWith('catalog:foerderturm:')), 'Förderturm spielt nicht aus dem Katalog');
 });
 
 /** Median-Abstand der Lichter in px, wenn der Schwarm das Motiv in eine Bühne w × h setzt (schwarm.ts → aim(): 92 %). */

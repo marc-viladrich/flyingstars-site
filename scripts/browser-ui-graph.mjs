@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import messages from '../src/i18n/ui.json' with { type: 'json' };
 import { browserDictionaryScript } from '../src/i18n/browser-dictionary.mjs';
+import { LOCALES } from '../src/i18n/routing.mjs';
 
 const dictionaryTag = /<script defer data-fs-ui(?:="")? src="(\/media\/i18n\/[^"]+\.js)"><\/script>/g;
 const javascript = /^(?:module|(?:application|text)\/javascript)?$/;
@@ -139,6 +140,21 @@ export function checkBrowserDictionaries(dist) {
   const files = existsSync(directory) ? readdirSync(directory) : [];
   assert.deepEqual(files.sort(), [...dictionaries].map((href) => path.basename(href)).sort());
   return { routes: routes.length, dictionaries: dictionaries.size, unused: Object.keys(messages).filter(key => !used.has(key)).sort() };
+}
+
+/** Editor-Vorschaubuild: statt der zugeschnittenen Wörterbücher je Route (routeBrowserUi, analysiert jedes Skript jeder
+ * Seite) ein vollständiges Wörterbuch je Sprache unter dem Platzhalterpfad, den Base.astro ohnehin ausgibt. */
+export function editorBrowserUi() {
+  return {
+    name: 'flyingstars:editor-browser-ui',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        const directory = path.join(fileURLToPath(dir), 'media/i18n');
+        mkdirSync(directory, { recursive: true });
+        for (const locale of LOCALES) writeFileSync(path.join(directory, `${locale}.js`), browserDictionaryScript(locale, Object.keys(messages)));
+      },
+    },
+  };
 }
 
 export function routeBrowserUi() {

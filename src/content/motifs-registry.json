@@ -1,0 +1,3322 @@
+{
+  "motifs": [
+    {
+      "id": "adventskranz",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Adventskranz",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/adventskranz.svg"
+      }
+    },
+    {
+      "id": "amor",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Amor",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/amor.svg"
+      }
+    },
+    {
+      "id": "anker",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Anker",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/anker.svg"
+      }
+    },
+    {
+      "id": "anstossen",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Anstoßende Gläser",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/anstossen.svg"
+      }
+    },
+    {
+      "id": "antrag",
+      "enabled": true,
+      "minDrones": 250,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Antrag",
+        "minPointsFloor": 250,
+        "tiers": {
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/antrag.svg"
+      }
+    },
+    {
+      "id": "astronaut",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Astronaut",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/astronaut.svg"
+      }
+    },
+    {
+      "id": "atom",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Atom",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/atom.svg"
+      }
+    },
+    {
+      "id": "autoscooter",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Autoscooter",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/autoscooter.svg"
+      }
+    },
+    {
+      "id": "bagger",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Bagger",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/bagger.svg"
+      }
+    },
+    {
+      "id": "ballons",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Ballons",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/ballons.svg"
+      }
+    },
+    {
+      "id": "basketball",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Basketball",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/basketball.svg"
+      }
+    },
+    {
+      "id": "bassgitarre",
+      "enabled": true,
+      "minDrones": 500,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Bassgitarre",
+        "minPointsFloor": 500,
+        "tiers": {
+          "HORIZON": 500,
+          "ODYSSEY": 500
+        },
+        "preview": "/media/motive-previews/bassgitarre.svg"
+      }
+    },
+    {
+      "id": "batterie",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Batterie",
+        "minPointsFloor": 200,
+        "tiers": {
+          "SPARK": 200,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/batterie.svg"
+      }
+    },
+    {
+      "id": "berge",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Berglandschaft",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/berge.svg"
+      }
+    },
+    {
+      "id": "biene",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Biene",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/biene.svg"
+      }
+    },
+    {
+      "id": "bierkrug",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Bierkrug",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/bierkrug.svg"
+      }
+    },
+    {
+      "id": "blueten",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Zwei Blüten",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/blueten.svg"
+      }
+    },
+    {
+      "id": "blume",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Blume",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/blume.svg"
+      }
+    },
+    {
+      "id": "blume2",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Blume am Stiel",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/blume2.svg"
+      }
+    },
+    {
+      "id": "brandenburgertor",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Brandenburger Tor",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/brandenburgertor.svg"
+      }
+    },
+    {
+      "id": "bremerschluessel",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Bremer Schlüssel",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/bremerschluessel.svg"
+      }
+    },
+    {
+      "id": "buch",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Buch",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/buch.svg"
+      }
+    },
+    {
+      "id": "cocktail",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Cocktailglas",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/cocktail.svg"
+      }
+    },
+    {
+      "id": "countdown",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Countdown",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/countdown.svg"
+      }
+    },
+    {
+      "id": "dampflok",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Dampflok",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/dampflok.svg"
+      }
+    },
+    {
+      "id": "delfin",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Delfin",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/delfin.svg"
+      }
+    },
+    {
+      "id": "delfinqualle",
+      "enabled": true,
+      "minDrones": 800,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Delfin & Quallen (Statia Day)",
+        "minPointsFloor": 800,
+        "tiers": {
+          "HORIZON": 800,
+          "ODYSSEY": 800
+        },
+        "preview": "/media/motive-previews/delfinqualle.svg"
+      }
+    },
+    {
+      "id": "deutschlandfahne",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Deutschland in Schwarz-Rot-Gold",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/deutschlandfahne.svg"
+      }
+    },
+    {
+      "id": "dinosaurier",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Dinosaurier",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/dinosaurier.svg"
+      }
+    },
+    {
+      "id": "diskokugel",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Diskokugel",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/diskokugel.svg"
+      }
+    },
+    {
+      "id": "doppelherz",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Doppelherz",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/doppelherz.svg"
+      }
+    },
+    {
+      "id": "drache",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Drache",
+        "minPointsFloor": 200,
+        "tiers": {
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/drache.svg"
+      }
+    },
+    {
+      "id": "drehzahl",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Drehzahlmesser",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/drehzahl.svg"
+      }
+    },
+    {
+      "id": "eheringe",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Verschlungene Eheringe",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/eheringe.svg"
+      }
+    },
+    {
+      "id": "eislaeufer",
+      "enabled": true,
+      "minDrones": 250,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Eisläuferpaar",
+        "minPointsFloor": 250,
+        "tiers": {
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/eislaeufer.svg"
+      }
+    },
+    {
+      "id": "elbphilharmonie",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Elbphilharmonie",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/elbphilharmonie.svg"
+      }
+    },
+    {
+      "id": "elefant",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Elefant",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/elefant.svg"
+      }
+    },
+    {
+      "id": "equalizer",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Equalizer",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/equalizer.svg"
+      }
+    },
+    {
+      "id": "erde",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Erdkugel",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/erde.svg"
+      }
+    },
+    {
+      "id": "erstertanz",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Erster Tanz",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/erstertanz.svg"
+      }
+    },
+    {
+      "id": "eufahne",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Europafahne",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/eufahne.svg"
+      }
+    },
+    {
+      "id": "eulenaugen",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Eulenaugen",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/eulenaugen.svg"
+      }
+    },
+    {
+      "id": "fahnen",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Wehende Fahnen",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/fahnen.svg"
+      }
+    },
+    {
+      "id": "falter",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Schmetterling",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/falter.svg"
+      }
+    },
+    {
+      "id": "fernsehturm",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Fernsehturm",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/fernsehturm.svg"
+      }
+    },
+    {
+      "id": "feuerwehr",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Feuerwehrauto",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/feuerwehr.svg"
+      }
+    },
+    {
+      "id": "feuerwerk",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Feuerwerk",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/feuerwerk.svg"
+      }
+    },
+    {
+      "id": "finale",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": null,
+        "label": "Finale",
+        "minPointsFloor": 400,
+        "tiers": {
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/finale.svg"
+      }
+    },
+    {
+      "id": "firmensitz",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Firmensitz",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/firmensitz.svg"
+      }
+    },
+    {
+      "id": "flammen",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Flammen",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/flammen.svg"
+      }
+    },
+    {
+      "id": "fledermaeuse",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Drei Fledermäuse",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/fledermaeuse.svg"
+      }
+    },
+    {
+      "id": "flieger",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": null,
+        "label": "Papierflieger",
+        "minPointsFloor": 400,
+        "tiers": {
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/flieger.svg"
+      }
+    },
+    {
+      "id": "fluegelherz",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Geflügeltes Herz",
+        "minPointsFloor": 200,
+        "tiers": {
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/fluegelherz.svg"
+      }
+    },
+    {
+      "id": "flugzeug",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Flugzeug",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/flugzeug.svg"
+      }
+    },
+    {
+      "id": "foerderband",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Förderband",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/foerderband.svg"
+      }
+    },
+    {
+      "id": "foerderturm",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Förderturm",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/foerderturm.svg"
+      }
+    },
+    {
+      "id": "frankfurtskyline",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Frankfurter Skyline",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/frankfurtskyline.svg"
+      }
+    },
+    {
+      "id": "fussball",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Fußball",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/fussball.svg"
+      }
+    },
+    {
+      "id": "fussball3d",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "3D-Fußball",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/fussball3d.svg"
+      }
+    },
+    {
+      "id": "galaxie",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Galaxie",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/galaxie.svg"
+      }
+    },
+    {
+      "id": "geburtstag",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Geburtstagstorte",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/geburtstag.svg"
+      }
+    },
+    {
+      "id": "glaeser",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Sektgläser",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/glaeser.svg"
+      }
+    },
+    {
+      "id": "glocke",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Glocke mit Schleife",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/glocke.svg"
+      }
+    },
+    {
+      "id": "golfcaddy",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Golfcaddy",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/golfcaddy.svg"
+      }
+    },
+    {
+      "id": "golfer",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Golfer",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/golfer.svg"
+      }
+    },
+    {
+      "id": "golfplatz",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Golfplatz",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/golfplatz.svg"
+      }
+    },
+    {
+      "id": "handschlag",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Handschlag",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/handschlag.svg"
+      }
+    },
+    {
+      "id": "hasen",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Zwei Hasen",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/hasen.svg"
+      }
+    },
+    {
+      "id": "heldin",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Superheldin",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/heldin.svg"
+      }
+    },
+    {
+      "id": "herz",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Herz",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/herz.svg"
+      }
+    },
+    {
+      "id": "herz-szene",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Herztunnel",
+        "minPointsFloor": 200,
+        "tiers": {
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/herz-szene.svg"
+      }
+    },
+    {
+      "id": "hexenkessel",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Hexenkessel",
+        "minPointsFloor": 200,
+        "tiers": {
+          "SPARK": 200,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/hexenkessel.svg"
+      }
+    },
+    {
+      "id": "hubschrauber",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Hubschrauber",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/hubschrauber.svg"
+      }
+    },
+    {
+      "id": "hund",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Hund mit Ball",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/hund.svg"
+      }
+    },
+    {
+      "id": "idee",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Glühbirne",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/idee.svg"
+      }
+    },
+    {
+      "id": "initialen",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "2D",
+        "label": "Herz mit Initialen",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/initialen.svg"
+      }
+    },
+    {
+      "id": "jahreszahl",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Jahreszahl",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/jahreszahl.svg"
+      }
+    },
+    {
+      "id": "jubeltorte",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Torte und Jahreszahl",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/jubeltorte.svg"
+      }
+    },
+    {
+      "id": "jubilaeum30",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "30 Jahre",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/jubilaeum30.svg"
+      }
+    },
+    {
+      "id": "kind",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Kind mit Ballons",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/kind.svg"
+      }
+    },
+    {
+      "id": "klee",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Kleeblatt",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/klee.svg"
+      }
+    },
+    {
+      "id": "koelnerdom",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Kölner Dom",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/koelnerdom.svg"
+      }
+    },
+    {
+      "id": "kolibri",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Kolibri",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/kolibri.svg"
+      }
+    },
+    {
+      "id": "kompassgross",
+      "enabled": true,
+      "minDrones": 500,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Großer Kompass",
+        "minPointsFloor": 500,
+        "tiers": {
+          "HORIZON": 500,
+          "ODYSSEY": 500
+        },
+        "preview": "/media/motive-previews/kompassgross.svg"
+      }
+    },
+    {
+      "id": "konfetti",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Konfetti-Kanone",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/konfetti.svg"
+      }
+    },
+    {
+      "id": "kugel",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Kugel",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/kugel.svg"
+      }
+    },
+    {
+      "id": "kuhufo",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Kuh und UFO",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/kuhufo.svg"
+      }
+    },
+    {
+      "id": "lebkuchen",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Lebkuchenmann",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/lebkuchen.svg"
+      }
+    },
+    {
+      "id": "ledwand",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "LED-Wand",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/ledwand.svg"
+      }
+    },
+    {
+      "id": "leuchtturm",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Leuchtturm",
+        "minPointsFloor": 200,
+        "tiers": {
+          "SPARK": 200,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/leuchtturm.svg"
+      }
+    },
+    {
+      "id": "lichtwelle",
+      "enabled": true,
+      "minDrones": 1200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": null,
+        "label": "Lichtwelle",
+        "minPointsFloor": 1200,
+        "tiers": {
+          "ODYSSEY": 1200
+        },
+        "preview": "/media/motive-previews/lichtwelle.svg"
+      }
+    },
+    {
+      "id": "lkw",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Lastwagen",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/lkw.svg"
+      }
+    },
+    {
+      "id": "logo",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Logo",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo.svg"
+      }
+    },
+    {
+      "id": "logo-amazon",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "Amazon",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-amazon.svg"
+      }
+    },
+    {
+      "id": "logo-bokkenrijders",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": "musikalischer-teaser-bokkenrijders",
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "Bokkenrijders",
+        "minPointsFloor": 600,
+        "tiers": {
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/logo-bokkenrijders.svg"
+      }
+    },
+    {
+      "id": "logo-edeka",
+      "enabled": true,
+      "minDrones": 250,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "EDEKA",
+        "minPointsFloor": 250,
+        "tiers": {
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-edeka.svg"
+      }
+    },
+    {
+      "id": "logo-eisenhuettenstadt",
+      "enabled": true,
+      "minDrones": 250,
+      "referenceSlug": "eisenhuettenstadt-75",
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "Eisenhüttenstadt",
+        "minPointsFloor": 250,
+        "tiers": {
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-eisenhuettenstadt.svg"
+      }
+    },
+    {
+      "id": "logo-eon",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": "eon-hamburg",
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "E.ON",
+        "minPointsFloor": 200,
+        "tiers": {
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-eon.svg"
+      }
+    },
+    {
+      "id": "logo-fckafd",
+      "enabled": true,
+      "minDrones": 250,
+      "referenceSlug": "kein-bock-auf-nazis",
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "FCK AFD",
+        "minPointsFloor": 250,
+        "tiers": {
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-fckafd.svg"
+      }
+    },
+    {
+      "id": "logo-fckoeln",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "1. FC Köln",
+        "minPointsFloor": 300,
+        "tiers": {
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-fckoeln.svg"
+      }
+    },
+    {
+      "id": "logo-nfl",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": "nfl-berlin-game",
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "NFL Berlin Game",
+        "minPointsFloor": 300,
+        "tiers": {
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-nfl.svg"
+      }
+    },
+    {
+      "id": "logo-nieheim",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "Stadt Nieheim",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-nieheim.svg"
+      }
+    },
+    {
+      "id": "logo-puma",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": "puma-bundesliga",
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "PUMA",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-puma.svg"
+      }
+    },
+    {
+      "id": "logo-sparkasse",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "Sparkasse",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-sparkasse.svg"
+      }
+    },
+    {
+      "id": "logo-spotify",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": "spotify-luciano-apache",
+      "technical": {
+        "kind": "showlogo",
+        "stufe": null,
+        "label": "Spotify",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/logo-spotify.svg"
+      }
+    },
+    {
+      "id": "lotus",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Lotusblüten",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/lotus.svg"
+      }
+    },
+    {
+      "id": "lotusblume",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Lotusblume",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/lotusblume.svg"
+      }
+    },
+    {
+      "id": "marienkaefer",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Marienkäfer",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/marienkaefer.svg"
+      }
+    },
+    {
+      "id": "marktplatz",
+      "enabled": true,
+      "minDrones": 500,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Fest auf dem Marktplatz",
+        "minPointsFloor": 500,
+        "tiers": {
+          "HORIZON": 500,
+          "ODYSSEY": 500
+        },
+        "preview": "/media/motive-previews/marktplatz.svg"
+      }
+    },
+    {
+      "id": "maske",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Masken",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/maske.svg"
+      }
+    },
+    {
+      "id": "medaille",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": null,
+        "label": "Medaille",
+        "minPointsFloor": 400,
+        "tiers": {
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/medaille.svg"
+      }
+    },
+    {
+      "id": "metropole",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Skyline & Brücke",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/metropole.svg"
+      }
+    },
+    {
+      "id": "mikrofon",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Mikrofon",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/mikrofon.svg"
+      }
+    },
+    {
+      "id": "moebius",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Möbius-Schleife",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/moebius.svg"
+      }
+    },
+    {
+      "id": "mondsichel",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Mond und Sterne",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/mondsichel.svg"
+      }
+    },
+    {
+      "id": "noten",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Musik",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/noten.svg"
+      }
+    },
+    {
+      "id": "orgel",
+      "enabled": true,
+      "minDrones": 500,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Orgel",
+        "minPointsFloor": 500,
+        "tiers": {
+          "HORIZON": 500,
+          "ODYSSEY": 500
+        },
+        "preview": "/media/motive-previews/orgel.svg"
+      }
+    },
+    {
+      "id": "palme",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Palmeninsel",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/palme.svg"
+      }
+    },
+    {
+      "id": "peace",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Peace-Zeichen",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/peace.svg"
+      }
+    },
+    {
+      "id": "phoenix",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Phönix",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/phoenix.svg"
+      }
+    },
+    {
+      "id": "planierraupe",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Planierraupe",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/planierraupe.svg"
+      }
+    },
+    {
+      "id": "pokal",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Pokal",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/pokal.svg"
+      }
+    },
+    {
+      "id": "polarlicht",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Polarlicht",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/polarlicht.svg"
+      }
+    },
+    {
+      "id": "portraets",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Porträts",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/portraets.svg"
+      }
+    },
+    {
+      "id": "pralinen",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Pralinenschachtel",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/pralinen.svg"
+      }
+    },
+    {
+      "id": "pyramide",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Umgedrehte Pyramide",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/pyramide.svg"
+      }
+    },
+    {
+      "id": "qr",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "QR-Code",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/qr.svg"
+      }
+    },
+    {
+      "id": "quallen",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Quallen",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/quallen.svg"
+      }
+    },
+    {
+      "id": "radfahrer",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Radrennen",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/radfahrer.svg"
+      }
+    },
+    {
+      "id": "rakete",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Rakete",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/rakete.svg"
+      }
+    },
+    {
+      "id": "reise",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Reise",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/reise.svg"
+      }
+    },
+    {
+      "id": "reiter",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Reiter",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/reiter.svg"
+      }
+    },
+    {
+      "id": "rennstrecke",
+      "enabled": true,
+      "minDrones": 500,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "GT-Sportwagen",
+        "minPointsFloor": 500,
+        "tiers": {
+          "HORIZON": 500,
+          "ODYSSEY": 500
+        },
+        "preview": "/media/motive-previews/rennstrecke.svg"
+      }
+    },
+    {
+      "id": "rentiersprung",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Rentier mit Schlitten",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/rentiersprung.svg"
+      }
+    },
+    {
+      "id": "rheinturm",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Rheinturm",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/rheinturm.svg"
+      }
+    },
+    {
+      "id": "riesenrad",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Riesenrad",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/riesenrad.svg"
+      }
+    },
+    {
+      "id": "riesenradgross",
+      "enabled": true,
+      "minDrones": 500,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Großes Riesenrad",
+        "minPointsFloor": 500,
+        "tiers": {
+          "HORIZON": 500,
+          "ODYSSEY": 500
+        },
+        "preview": "/media/motive-previews/riesenradgross.svg"
+      }
+    },
+    {
+      "id": "ring",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Ringe",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/ring.svg"
+      }
+    },
+    {
+      "id": "robbe",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Robbe",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/robbe.svg"
+      }
+    },
+    {
+      "id": "roboter",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Kleiner Roboter",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/roboter.svg"
+      }
+    },
+    {
+      "id": "robotergreifer",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Robotergreifer",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400
+        },
+        "preview": "/media/motive-previews/robotergreifer.svg"
+      }
+    },
+    {
+      "id": "satellit",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Satellit",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/satellit.svg"
+      }
+    },
+    {
+      "id": "schallfeld",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Schallfeld",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/schallfeld.svg"
+      }
+    },
+    {
+      "id": "schleife",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Schleifenornament",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/schleife.svg"
+      }
+    },
+    {
+      "id": "schlitten",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Schlitten",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/schlitten.svg"
+      }
+    },
+    {
+      "id": "schloss",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Märchenschloss",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/schloss.svg"
+      }
+    },
+    {
+      "id": "schluessel",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Schraubenschlüssel",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/schluessel.svg"
+      }
+    },
+    {
+      "id": "schmetterling",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Schmetterling",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/schmetterling.svg"
+      }
+    },
+    {
+      "id": "schnee",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Lichterbaum",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/schnee.svg"
+      }
+    },
+    {
+      "id": "schneemann",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Schneemann",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/schneemann.svg"
+      }
+    },
+    {
+      "id": "schwebebahn",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Schwebebahn",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/schwebebahn.svg"
+      }
+    },
+    {
+      "id": "sekt",
+      "enabled": true,
+      "minDrones": 250,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Sektkorken",
+        "minPointsFloor": 250,
+        "tiers": {
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/sekt.svg"
+      }
+    },
+    {
+      "id": "sektflasche",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Sektflasche",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/sektflasche.svg"
+      }
+    },
+    {
+      "id": "siegessaeule",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Siegessäule",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/siegessaeule.svg"
+      }
+    },
+    {
+      "id": "smiley",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Lachendes Gesicht",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/smiley.svg"
+      }
+    },
+    {
+      "id": "sonne",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Sonne",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/sonne.svg"
+      }
+    },
+    {
+      "id": "spalier",
+      "enabled": true,
+      "minDrones": 500,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Blütenspalier",
+        "minPointsFloor": 500,
+        "tiers": {
+          "HORIZON": 500,
+          "ODYSSEY": 500
+        },
+        "preview": "/media/motive-previews/spalier.svg"
+      }
+    },
+    {
+      "id": "sparschwein",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Sparschwein",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/sparschwein.svg"
+      }
+    },
+    {
+      "id": "spiralbaum",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Spiral-Weihnachtsbaum",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/spiralbaum.svg"
+      }
+    },
+    {
+      "id": "spirale",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Spirale",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/spirale.svg"
+      }
+    },
+    {
+      "id": "sportwagen",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Sportwagen",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/sportwagen.svg"
+      }
+    },
+    {
+      "id": "sprung",
+      "enabled": true,
+      "minDrones": 250,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Kopfsprung",
+        "minPointsFloor": 250,
+        "tiers": {
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/sprung.svg"
+      }
+    },
+    {
+      "id": "stern",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Stern",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/stern.svg"
+      }
+    },
+    {
+      "id": "sternenkuppel",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Sternenkuppel",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/sternenkuppel.svg"
+      }
+    },
+    {
+      "id": "strandliege",
+      "enabled": true,
+      "minDrones": 150,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Strandliege mit Sonnenschirm",
+        "minPointsFloor": 150,
+        "tiers": {
+          "SPARK": 150
+        },
+        "preview": "/media/motive-previews/strandliege.svg"
+      }
+    },
+    {
+      "id": "tanz",
+      "enabled": true,
+      "minDrones": 250,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Tanz",
+        "minPointsFloor": 250,
+        "tiers": {
+          "HORIZON": 250,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/tanz.svg"
+      }
+    },
+    {
+      "id": "tanzpavillon",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Hochzeitspavillon",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/tanzpavillon.svg"
+      }
+    },
+    {
+      "id": "taube",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D+",
+        "label": "Friedenstaube",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/taube.svg"
+      }
+    },
+    {
+      "id": "teufel",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Bokkenrijders",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/teufel.svg"
+      }
+    },
+    {
+      "id": "tigeraugen",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Tigeraugen",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/tigeraugen.svg"
+      }
+    },
+    {
+      "id": "tintenfisch",
+      "enabled": true,
+      "minDrones": 400,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Tintenfisch",
+        "minPointsFloor": 400,
+        "tiers": {
+          "HORIZON": 400,
+          "ODYSSEY": 400
+        },
+        "preview": "/media/motive-previews/tintenfisch.svg"
+      }
+    },
+    {
+      "id": "toepferscheibe",
+      "enabled": true,
+      "minDrones": 300,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Töpferscheibe",
+        "minPointsFloor": 300,
+        "tiers": {
+          "HORIZON": 300,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/toepferscheibe.svg"
+      }
+    },
+    {
+      "id": "tor",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Tor",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100
+        },
+        "preview": "/media/motive-previews/tor.svg"
+      }
+    },
+    {
+      "id": "torte",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Hochzeitstorte",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/torte.svg"
+      }
+    },
+    {
+      "id": "totenkopf",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Totenkopf (Bokkenrijders)",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/totenkopf.svg"
+      }
+    },
+    {
+      "id": "traktor",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "2D",
+        "label": "Traktor",
+        "minPointsFloor": 200,
+        "tiers": {
+          "SPARK": 200
+        },
+        "preview": "/media/motive-previews/traktor.svg"
+      }
+    },
+    {
+      "id": "uhr",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Uhr",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/uhr.svg"
+      }
+    },
+    {
+      "id": "unendlich",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Unendlich-Zeichen",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/unendlich.svg"
+      }
+    },
+    {
+      "id": "vogelflug",
+      "enabled": true,
+      "minDrones": 800,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Vogelflug (Statia Day)",
+        "minPointsFloor": 800,
+        "tiers": {
+          "HORIZON": 800,
+          "ODYSSEY": 800
+        },
+        "preview": "/media/motive-previews/vogelflug.svg"
+      }
+    },
+    {
+      "id": "vorhang",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D+",
+        "label": "Vorhang",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/vorhang.svg"
+      }
+    },
+    {
+      "id": "wahrzeichen",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Wahrzeichen",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/wahrzeichen.svg"
+      }
+    },
+    {
+      "id": "walfontaene",
+      "enabled": true,
+      "minDrones": 800,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "showclip",
+        "stufe": "3D",
+        "label": "Wal mit Fontäne (Statia Day)",
+        "minPointsFloor": 800,
+        "tiers": {
+          "HORIZON": 800,
+          "ODYSSEY": 800
+        },
+        "preview": "/media/motive-previews/walfontaene.svg"
+      }
+    },
+    {
+      "id": "wappen",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Wappen",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/wappen.svg"
+      }
+    },
+    {
+      "id": "wasserball",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Wasserball",
+        "minPointsFloor": 200,
+        "tiers": {
+          "SPARK": 200,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/wasserball.svg"
+      }
+    },
+    {
+      "id": "weihnachtsmann",
+      "enabled": true,
+      "minDrones": 1000,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": null,
+        "label": "Weihnachtsmann",
+        "minPointsFloor": 1000,
+        "tiers": {
+          "ODYSSEY": 1000
+        },
+        "preview": "/media/motive-previews/weihnachtsmann.svg"
+      }
+    },
+    {
+      "id": "weinglas",
+      "enabled": true,
+      "minDrones": 500,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Weinglas",
+        "minPointsFloor": 500,
+        "tiers": {
+          "HORIZON": 500,
+          "ODYSSEY": 500
+        },
+        "preview": "/media/motive-previews/weinglas.svg"
+      }
+    },
+    {
+      "id": "welle",
+      "enabled": true,
+      "minDrones": 200,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "3D-Welle",
+        "minPointsFloor": 200,
+        "tiers": {
+          "SPARK": 200,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/welle.svg"
+      }
+    },
+    {
+      "id": "weltenuhr",
+      "enabled": true,
+      "minDrones": 800,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Weltenuhr",
+        "minPointsFloor": 800,
+        "tiers": {
+          "HORIZON": 800,
+          "ODYSSEY": 800
+        },
+        "preview": "/media/motive-previews/weltenuhr.svg"
+      }
+    },
+    {
+      "id": "werkhalle",
+      "enabled": true,
+      "minDrones": 700,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Werkhalle wird Campus",
+        "minPointsFloor": 700,
+        "tiers": {
+          "HORIZON": 700,
+          "ODYSSEY": 700
+        },
+        "preview": "/media/motive-previews/werkhalle.svg"
+      }
+    },
+    {
+      "id": "zahnraeder",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Zahnräder",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/zahnraeder.svg"
+      }
+    },
+    {
+      "id": "zeppelin",
+      "enabled": true,
+      "minDrones": 600,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "procedural",
+        "stufe": "3D",
+        "label": "Zeppelin",
+        "minPointsFloor": 600,
+        "tiers": {
+          "HORIZON": 600,
+          "ODYSSEY": 600
+        },
+        "preview": "/media/motive-previews/zeppelin.svg"
+      }
+    },
+    {
+      "id": "zuckerstange",
+      "enabled": true,
+      "minDrones": 100,
+      "referenceSlug": null,
+      "technical": {
+        "kind": "catalog",
+        "stufe": "3D",
+        "label": "Zuckerstange",
+        "minPointsFloor": 100,
+        "tiers": {
+          "SPARK": 100,
+          "HORIZON": 200,
+          "ODYSSEY": 300
+        },
+        "preview": "/media/motive-previews/zuckerstange.svg"
+      }
+    }
+  ]
+}

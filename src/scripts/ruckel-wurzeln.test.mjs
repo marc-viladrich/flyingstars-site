@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Wächter für die Ruckel-Wurzeln vom 09.12.2026 (Messung Chromium 6× Drossel, LoAF, und WebKit ohne Drossel):
 // 404-Formation im Build statt im Hauptthread, kein document.fonts.ready vor dem ersten Layout, Fotos für die Lichtpunkte
 // aus dem Blob dekodiert, WebGL-Renderer der Show-Bühne vorab angelegt, keine :has()-Regel, die bei jeder DOM-Änderung
@@ -161,7 +162,7 @@ test('Show-Bühne: ohne WebGL2 bleibt der 2D-Rückweg, auch nach der Vorbereitun
 test('keine :has()-Regel mit reinem Elementtyp in :not() (Chromium stylte dafür bei jeder DOM-Änderung die ganze Seite neu)', () => {
   // Gemessen auf der Startseite: .eco-proof:not(:has(img)) machte jede Klassen- oder Textänderung im Show-Teaser zu einer
   // Neuberechnung von 1173 Elementen (4,8 ms statt 0,8 ms ohne Drossel, bei jedem Beat)
-  const root = new URL('..', import.meta.url).pathname, offenders = [];
+  const root = fileURLToPath(new URL('..', import.meta.url)), offenders = [];
   const walk = (dir) => { for (const name of readdirSync(dir)) { const path = join(dir, name); if (statSync(path).isDirectory()) walk(path); else if (/\.(css|astro)$/.test(name)) { const text = readFileSync(path, 'utf8'); for (const m of text.matchAll(/:not\(\s*:has\(\s*[a-z][a-z0-9-]*\s*\)\s*\)/g)) offenders.push(`${path.slice(root.length)}: ${m[0]}`); } } };
   walk(root);
   assert.deepEqual(offenders, []);

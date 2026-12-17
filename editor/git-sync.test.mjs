@@ -8,7 +8,9 @@ import {git} from 'astro-frontend-editor/runtime';
 
 test('Git-Sync mit isolierter Site-Fixture', async t => {
   const {store}=await i18nFixture(t);
-  // Copying the real site is setup, not part of the 20-second lock/push contract.
+  // Copying the real site and reading its first state (cold schema description) is setup,
+  // not part of the 20-second lock/push contract.
+  await store.state();
   await t.test('A slow remote push never holds the save lock; later content is pushed in the next round', {timeout:20000}, async t => {
     let pushing, finishPush;
     const started=new Promise(resolve=>pushing=resolve),gate=new Promise(resolve=>finishPush=resolve);

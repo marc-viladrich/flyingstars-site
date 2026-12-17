@@ -9,6 +9,7 @@ on:
     branches:
       - 'release/**'
       - 'hetzner/**'
+      - 'preview/**'
       - 'codex/flyingstars-feedback-quick-wins'
       - 'experiment/fsb-v2'
       - 'feat/showfolgen'

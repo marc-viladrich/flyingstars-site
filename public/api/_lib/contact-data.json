@@ -9,7 +9,7 @@
   "contact.formDeliveryHasNotBeenSetUpYetNothingWas": {
    "de": "Der Formularversand ist noch nicht eingerichtet. Es wurde nichts gesendet. Die Formularanwendung hat eure Anfrage nicht gespeichert. Bitte schreibt uns direkt an {email}.",
    "en": "Form delivery has not been set up yet. Nothing was sent. The form application has not stored your enquiry. Please email us directly at {email}.",
-   "nl": "Het verzenden van het formulier is nog niet ingesteld. Er is niets verzonden. De formulierapplicatie heeft jullie aanvraag niet opgeslagen. Mail ons rechtstreeks op {email}."
+   "nl": "Het verzenden van het formulier is nog niet ingesteld. Er is niets verzonden. De formulier­applicatie heeft jullie aanvraag niet opgeslagen. Mail ons rechtstreeks op {email}."
   },
   "contact.yourEnquiryCouldNotBeSent": {
    "de": "Die Anfrage konnte nicht gesendet werden.",

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // PHP-Endpoint des Kontaktformulars (Hetzner, public/api/contact.php) gegen die Pages Function (functions/api/contact.ts):
 // dieselben Anfragen an beide, Antworten und Mails müssen übereinstimmen (Status, Kopfzeilen, JSON/HTML, Betreff, Text,
 // HTML der Mails, Bilder, Anhänge, Signatur der Ergänzungsmail). Dazu MIME-Aufbau und die erzeugten Daten.
@@ -22,7 +23,7 @@ import { LARGE_LEAD_DRONES } from '../src/content/inquiry.mjs';
 const PHP = process.env.PHP_BIN || 'php';
 const php = spawnSync(PHP, ['-r', 'echo PHP_VERSION;'], { encoding: 'utf8' });
 const skip = php.status !== 0 || !/^8\.(?:[4-9]|\d\d)/.test(php.stdout) ? `PHP ≥ 8.4 fehlt (${PHP})` : false;
-const harness = new URL('./contact-php/harness.php', import.meta.url).pathname;
+const harness = fileURLToPath(new URL('./contact-php/harness.php', import.meta.url));
 const run = (job) => {
   const result = spawnSync(PHP, ['-d', 'display_errors=stderr', harness], { input: JSON.stringify(job), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (result.status !== 0) throw Error(`PHP: ${result.stderr}${result.stdout.slice(0, 2000)}`);

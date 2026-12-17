@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Marc, 21.11.2026: „alle Slider sollten nur horizontally draggable sein.“ Ein Block mit overflow-x: auto/scroll macht
 // overflow-y automatisch zu auto; ragt dann irgendein Kind nach unten heraus (Einblende-Versatz, Schatten, Fokusring),
 // lässt sich die Reihe auf dem Handy auch senkrecht schieben. Darum braucht jeder solche Block overflow-y: hidden.
@@ -8,7 +9,7 @@ import { join } from 'node:path';
 
 const files = [];
 const walk = (dir) => { for (const name of readdirSync(dir)) { const path = join(dir, name); if (statSync(path).isDirectory()) walk(path); else if (/\.(css|astro)$/.test(name)) files.push(path); } };
-walk(new URL('../src', import.meta.url).pathname);
+walk(fileURLToPath(new URL('../src', import.meta.url)));
 
 test('jeder waagerechte Scroll-Bereich sperrt die senkrechte Achse', () => {
   const offenders = [];

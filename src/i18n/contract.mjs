@@ -6,14 +6,22 @@ export const CONTRACT_VERSION = 2;
 export const ADDRESSING = 'stable-keys';
 const pointer = path => '/' + path.map(part => String(part).replaceAll('~', '~0').replaceAll('/', '~1')).join('/');
 const equal = (a, b) => canonical(a) === canonical(b);
-export function canonical(value) {
+/** memo (optional WeakMap): reuse the string of an object already serialised in the same pure computation. Only for
+ * values that are not mutated meanwhile; project() uses it because every field repeats the same dependency records. */
+export function canonical(value, memo) {
   if (value === undefined) return 'undefined';
   if (value instanceof Date) return JSON.stringify(value.toISOString());
-  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
-  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
+  if (value && typeof value === 'object') {
+    const hit = memo?.get(value);
+    if (hit !== undefined) return hit;
+    const out = Array.isArray(value) ? '[' + value.map(item => canonical(item, memo)).join(',') + ']'
+      : '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key], memo)).join(',') + '}';
+    memo?.set(value, out);
+    return out;
+  }
   return JSON.stringify(value);
 }
-export const fingerprint = value => sha256(canonical(value));
+export const fingerprint = (value, memo) => sha256(canonical(value, memo));
 
 function matches(node, value) {
   if (value === undefined) return node.optional;
@@ -126,9 +134,12 @@ export function project(schema, source, target, locale, dependencies = {}) {
   }
   for (const field of fields) { let value = projection; field.path = field.path.map(part => { const key = typeof part === 'string' && part.startsWith('@') && Array.isArray(value) ? value.findIndex(item => item._key === part.slice(1)) : part; value = value?.[key]; return key; }); }
   fields.sort((a, b) => a.address.localeCompare(b.address, 'en'));
+  // Every field carries the same global dependencies (whole referenced records): serialise each object once.
+  const memo = new WeakMap(), key = value => canonical(value, memo);
   const contractFields = fields.map(field => {
-    const reviewDependencies = [...new Map([...field.dependencies, ...globalDependencies].map(dependency => [canonical(dependency), dependency])).values()].sort((a, b) => canonical(a).localeCompare(canonical(b), 'en'));
-    return {...field, dependencies: reviewDependencies, sourceFingerprint: fingerprint({address: field.address, present: field.present, optional: field.optional, nullable: field.nullable, value: field.value, dependencies: reviewDependencies}), targetFingerprint: fingerprint({present: field.present, value: field.target})};
+    const reviewDependencies = [...new Map([...field.dependencies, ...globalDependencies].map(dependency => [key(dependency), dependency])).entries()]
+      .sort(([a], [b]) => a.localeCompare(b, 'en')).map(([, dependency]) => dependency);
+    return {...field, dependencies: reviewDependencies, sourceFingerprint: fingerprint({address: field.address, present: field.present, optional: field.optional, nullable: field.nullable, value: field.value, dependencies: reviewDependencies}, memo), targetFingerprint: fingerprint({present: field.present, value: field.target}, memo)};
   });
   const sourceFingerprint = fingerprint({version: CONTRACT_VERSION, addressing: ADDRESSING, fields: contractFields.map(({address, sourceFingerprint}) => ({address, sourceFingerprint}))});
   return {version: CONTRACT_VERSION, addressing: ADDRESSING, locale, projection, sharedDifferences,

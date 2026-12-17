@@ -26,10 +26,10 @@ import { localeFromPath } from '../../i18n/routing.mjs';
 import { forPath } from '../../i18n/server';
 const { localHref, t } = forPath(Astro.url.pathname);
 const locale = localeFromPath(Astro.url.pathname);
-interface Entry { kicker: string; title: string; text?: string }
+interface Entry { id?: string; kicker: string; title: string; text?: string }
 interface Props { entries: Entry[]; facts: { value: unknown; label: string }[]; level: 'h2' | 'h3' }
 const { entries, facts, level: T } = Astro.props;
-const visuals = entries.map((e) => partnerVisual(e.title));
+const visuals = entries.map((e) => partnerVisual(e));
 ---
 <div class="eng-sky-wrap" data-eng-sky>
   <noscript><style>[data-eng-sky] [data-teaser-toggle]{display:none!important}</style></noscript>
