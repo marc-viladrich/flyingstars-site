@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { slug, depthBucket, deepestSection, SECTION_MARK } from './track-core.mjs';
+import { slug, snake, depthBucket, deepestSection, SECTION_MARK } from './track-core.mjs';
 
 test('slug: feste, kurze ASCII-Namen', () => {
   assert.equal(slug('konzerte-festivals'), 'konzerte_festivals');
@@ -34,4 +34,10 @@ test('SECTION_MARK erkennt nur die Marke des SectionRenderers', () => {
   assert.equal(SECTION_MARK.exec(' fs-section:faq ')[1], 'faq');
   assert.equal(SECTION_MARK.exec('fs-section:'), null);
   assert.equal(SECTION_MARK.exec('anderer Kommentar'), null);
+});
+
+test('snake: Sectiontypen als Eventteil', () => {
+  assert.equal(snake('landingHero'), 'landing_hero');
+  assert.equal(snake('configuratorTeaser'), 'configurator_teaser');
+  assert.equal(snake('faq'), 'faq');
 });

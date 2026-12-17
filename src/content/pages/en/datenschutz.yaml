@@ -34,7 +34,7 @@ sections:
 
       The page reports successful enquiries only after our server has confirmed delivery, and only with a random enquiry reference. When you submit the form, the Google tag also sends the email address you entered to Google as a hash (SHA-256, not in plain text) so that Google can match the enquiry to an ad click (enhanced conversions). No other form contents are sent to Google. Visiting the contact or thank-you page does not count as an enquiry. Google may transfer data to Google LLC in the US; Google LLC is certified under the EU-U.S. Data Privacy Framework (Article 45 GDPR). The legal basis is your consent under Section 25(1) TDDDG and Article 6(1)(a) GDPR. See [Google's privacy policy](https://policies.google.com/privacy?hl=en) for more information.
 
-      **Audience measurement with Fathom Analytics.** Regardless of your choice in the consent dialog, we count page views with Fathom Analytics by Conva Ventures Inc., Canada. Fathom sets no cookies, does not access your device and stores no IP addresses; the IP address is only briefly converted into an anonymous identifier that cannot be used to recognise individual visitors. It records the page viewed, the referrer, browser, device type and country. We also count anonymous usage events, such as clicks on contact options and buttons, form steps (without your entries), opened FAQ questions and how far a page was read. The site stores nothing on your device for this. For this, your browser loads a script from cdn.usefathom.com. The legal basis is Article 6(1)(f) GDPR; our legitimate interest is a data-minimising evaluation of visitor numbers and of how our pages are used. An adequacy decision of the EU Commission applies to Canada (Article 45 GDPR). See [Fathom's privacy policy](https://usefathom.com/legal/privacy) for more information.
+      **Audience measurement with Fathom Analytics.** Regardless of your choice in the consent dialog, we count page views with Fathom Analytics by Conva Ventures Inc., Canada. Fathom sets no cookies, does not access your device and stores no IP addresses; the IP address is only briefly converted into an anonymous identifier that cannot be used to recognise individual visitors. It records the page viewed, the referrer, browser, device type and country. We also count anonymous usage events, such as clicks on contact options and buttons, form steps, FAQ questions and scroll depth. The site stores nothing on your device for this. For this, your browser loads a script from cdn.usefathom.com. The legal basis is Article 6(1)(f) GDPR; our legitimate interest is a data-minimising evaluation of visitor numbers and of how our pages are used. An adequacy decision of the EU Commission applies to Canada (Article 45 GDPR). See [Fathom's privacy policy](https://usefathom.com/legal/privacy) for more information.
 
       **YouTube videos.** Some reference pages show show films from YouTube. Nothing is loaded from YouTube until you click a video; the preview image comes from our server. Only the click loads the player from youtube-nocookie.com (privacy-enhanced mode) by Google Ireland Limited. Google then receives your IP address and information about the request, among other data, and YouTube may store data in your browser. Your browser remembers the click in local storage; further videos still load only when you start them. The legal basis is your consent given by clicking, under Section 25(1) TDDDG and Article 6(1)(a) GDPR. A transfer to Google LLC in the US is possible (EU-U.S. Data Privacy Framework, Article 45 GDPR).
 
@@ -55,13 +55,13 @@ sections:
       Last updated: 15 December 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: c7ecd3c31d11f360785acbf403a433d24be0c6986abea6fac58aa21dd61f7049
+translationSourceHash: 2a711090f0ade9fb082379f9e1c2e91ab891308f34a428de006afc5b48ae5fdb
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: c7ecd3c31d11f360785acbf403a433d24be0c6986abea6fac58aa21dd61f7049
+  sourceFingerprint: 2a711090f0ade9fb082379f9e1c2e91ab891308f34a428de006afc5b48ae5fdb
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -75,8 +75,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 0c81a3341351e0d7ffb0147ba4181ae66afcf96ec4055a07c198aabaca3c5cf8
-      targetFingerprint: 065727b0e869cbbbc3502caaa707b446563f7c402b12cfbad47e3dab006c6a1d
+      sourceFingerprint: 3e4019659631b552d91ea7ea0d5b57b7fad9fe57c8da073e1c929989ffeee2d5
+      targetFingerprint: 38d3765fe2dafd808eb5e2370bd4b678baf1c61043bc9cc59561b57b5aadf0f8
       status: reviewed
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

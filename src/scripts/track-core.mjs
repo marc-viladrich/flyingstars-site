@@ -16,6 +16,9 @@ export function depthBucket(reach, height) {
   return pct >= 98 ? '100' : pct >= 75 ? '75' : pct >= 50 ? '50' : pct >= 25 ? '25' : '0';
 }
 
+/** camelCase-Sectiontyp als Eventteil: landingHero → landing_hero */
+export const snake = (type) => slug(String(type).replace(/([a-z0-9])([A-Z])/g, '$1_$2'));
+
 export const SECTION_MARK = /^\s*fs-section:([A-Za-z0-9]+)\s*$/;
 
 /** Abschnitte aus den Kommentarmarken des SectionRenderers: [{type, top, height}] in Dokumentkoordinaten. */
@@ -45,14 +48,14 @@ export function deepestSection(boxes, reach) {
   return deepest;
 }
 
-/** Ein Ausstiegsevent je Seitenaufruf: Section-Seiten `ende_<typ>` bzw. `ende_footer`, sonst `tiefe_<n>`. */
+/** Ein Ausstiegsevent je Seitenaufruf: Section-Seiten `exit_<typ>` bzw. `exit_footer`, sonst `scroll_<n>`. */
 export function exitEvent(doc, reach) {
   const win = doc.defaultView;
   const scrollTop = win ? win.scrollY : 0;
   const boxes = sectionBoxes(doc, scrollTop);
-  if (!boxes.length) return 'tiefe_' + depthBucket(reach, doc.documentElement.scrollHeight);
+  if (!boxes.length) return 'scroll_' + depthBucket(reach, doc.documentElement.scrollHeight);
   const footer = doc.querySelector('body > footer');
-  if (footer && footer.getBoundingClientRect().top + scrollTop + 40 <= reach) return 'ende_footer';
+  if (footer && footer.getBoundingClientRect().top + scrollTop + 40 <= reach) return 'exit_footer';
   const deepest = deepestSection(boxes, reach);
-  return deepest ? 'ende_' + slug(deepest) : 'ende_' + slug(boxes[0].type);
+  return 'exit_' + snake(deepest || boxes[0].type);
 }

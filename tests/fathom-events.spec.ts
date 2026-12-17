@@ -27,7 +27,7 @@ test.describe('Fathom-Events', () => {
   test('Klicks, Formularstart, FAQ und Ausstieg auf der Startseite', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await hold(page);
-    await page.locator('header.nav [data-track="header_cta"]').click();
+    await page.locator('header.nav [data-track="cta_header"]').click();
     await page.locator('#anfrage a[href^="tel:"], footer a[href^="tel:"]').first().dispatchEvent('click');
     await page.locator('#inquiry-form #f-ort').focus();
     await page.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
@@ -36,11 +36,11 @@ test.describe('Fathom-Events', () => {
     await faq.locator('summary').click();
     await leave(page);
     await expect.poll(() => events(page)).toEqual(expect.arrayContaining([
-      'header_cta', 'kontakt_telefon', 'form_start', 'form_anlass_unternehmen', `faq_${id!.replace(/-/g, '_')}`, 'form_abbruch_schritt_1',
+      'cta_header', 'contact_phone', 'form_start', 'form_occasion_corporate', `faq_${id!.replace(/-/g, '_')}`, 'form_abandon_step_1',
     ]));
     const all: string[] = await events(page);
-    expect(all.filter((name) => name.startsWith('ende_') || name.startsWith('tiefe_'))).toHaveLength(1);
-    expect(all.find((name) => name.startsWith('ende_'))).toBeTruthy();
+    expect(all.filter((name) => name.startsWith('exit_') || name.startsWith('scroll_'))).toHaveLength(1);
+    expect(all.find((name) => name.startsWith('exit_'))).toBeTruthy();
     // Ohne Einwilligung kein dataLayer, also auch kein GA4-Weg
     expect(await page.evaluate(() => (window as any).dataLayer)).toBeUndefined();
   });
@@ -52,7 +52,7 @@ test.describe('Fathom-Events', () => {
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: '12345678-1234-4123-8123-123456789abc' } })));
     await leave(page);
     const all: string[] = await events(page);
-    expect(all).toEqual(expect.arrayContaining(['form_start', 'form_anlass_privat', 'lead_gesendet', 'lead_anlass_privat']));
+    expect(all).toEqual(expect.arrayContaining(['form_start', 'form_occasion_private', 'lead_sent', 'lead_occasion_private']));
     expect(all.some((name) => name.startsWith('form_abbruch'))).toBe(false);
     expect(all.join(' ')).not.toMatch(/geheim|12345|@/i);
   });
@@ -64,20 +64,29 @@ test.describe('Fathom-Events', () => {
     await other.click();
     await leave(page);
     const all: string[] = await events(page);
-    expect(all).toEqual(expect.arrayContaining(['cfg_start', `cfg_anlass_${value}`]));
-    expect(all.filter((name) => name.startsWith('tiefe_'))).toHaveLength(1);
+    expect(all).toEqual(expect.arrayContaining(['config_start', `config_occasion_${({ hochzeit: 'wedding', jubilaeum: 'anniversary', silvester: 'new_year', kultur: 'culture' } as Record<string, string>)[value!] ?? value}`]));
+    expect(all.filter((name) => name.startsWith('scroll_'))).toHaveLength(1);
   });
   test('nach Statistik-Einwilligung dieselben Namen im dataLayer, Ausstieg und Lead nur in Fathom', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.locator('.cm').getByRole('button', { name: 'Akzeptieren', exact: true }).click();
     await expect.poll(() => page.evaluate(() => !!(window as any).google_tag_manager)).toBe(true);
     await hold(page);
-    await page.locator('header.nav [data-track="header_cta"]').click();
+    await page.locator('header.nav [data-track="cta_header"]').click();
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: '12345678-1234-4123-8123-123456789abc' } })));
     await leave(page);
     const pushed: string[] = await page.evaluate(() => ((window as any).dataLayer ?? []).filter((v: any) => v?.event === 'fs_interaction').map((v: any) => v.fs_event));
-    expect(pushed).toEqual(['header_cta']);
-    expect(await events(page)).toEqual(expect.arrayContaining(['header_cta', 'lead_gesendet']));
+    expect(pushed).toEqual(['cta_header']);
+    expect(await events(page)).toEqual(expect.arrayContaining(['cta_header', 'lead_sent']));
+  });
+  test('Navigation zählt in allen Sprachen unter der deutschen Pfad-ID', async ({ page }) => {
+    for (const path of ['/', '/en/']) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await hold(page);
+      const link = page.locator('header.nav nav a[data-nav="/drohnenshow-preise/"]').first();
+      await link.click();
+      expect(await events(page)).toContain('nav_prices');
+    }
   });
 });
 
@@ -95,12 +104,12 @@ test.describe('Fathom-Events mobil', () => {
     await page.goto('/drohnenshow-hochzeit/', { waitUntil: 'networkidle' });
     await hold(page);
     await page.locator('[data-menu-open]').click();
-    await page.locator('[data-track="header_cta_mobil"]').click();
+    await page.locator('[data-track="cta_header_mobile"]').click();
     await page.evaluate(() => { window.scrollTo(0, 2500); window.dispatchEvent(new Event('scroll')); });
     await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     await leave(page);
     const all: string[] = await events(page);
-    expect(all).toEqual(expect.arrayContaining(['menu_mobil_offen', 'header_cta_mobil']));
-    expect(all.filter((name) => name.startsWith('ende_') || name.startsWith('tiefe_'))).toHaveLength(1);
+    expect(all).toEqual(expect.arrayContaining(['menu_mobile_open', 'cta_header_mobile']));
+    expect(all.filter((name) => name.startsWith('exit_') || name.startsWith('scroll_'))).toHaveLength(1);
   });
 });

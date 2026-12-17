@@ -34,7 +34,7 @@ sections:
 
       Geslaagde aanvragen meldt de pagina alleen als onze server de verzending heeft bevestigd, en alleen met een willekeurige aanvraagreferentie. Bij het verzenden stuurt de Google-tag bovendien het in het formulier ingevulde e-mailadres als hashwaarde (SHA-256, niet in leesbare vorm) naar Google, zodat Google de aanvraag aan een advertentieklik kan koppelen (verbeterde conversies). Andere formulierinhoud wordt niet aan Google doorgegeven. Een bezoek aan de contact- of bedankpagina telt niet als aanvraag. Google kan gegevens doorgeven aan Google LLC in de VS; Google LLC is gecertificeerd onder het EU-US Data Privacy Framework (artikel 45 AVG). De rechtsgrond is jullie toestemming volgens § 25, lid 1 TDDDG en artikel 6, lid 1, onder a AVG. Meer informatie staat in de [privacyverklaring van Google](https://policies.google.com/privacy?hl=nl).
 
-      **Bereikmeting met Fathom Analytics.** Onafhankelijk van jullie keuze in het toestemmingsvenster tellen we paginaweergaven met Fathom Analytics van Conva Ventures Inc., Canada. Fathom plaatst geen cookies, heeft geen toegang tot jullie apparaat en slaat geen IP-adressen op; het IP-adres wordt alleen kort omgerekend tot een anonieme identificatie waarmee individuele bezoekers niet te herkennen zijn. Vastgelegd worden de bekeken pagina, de referrer, browser, apparaattype en land. Daarnaast tellen we anonieme gebruiksgebeurtenissen, zoals klikken op contactmogelijkheden en knoppen, formulierstappen (zonder jullie invoer), geopende FAQ-vragen en hoe ver een pagina is gelezen. De site slaat daarvoor niets op jullie apparaat op. Jullie browser laadt daarvoor een script van cdn.usefathom.com. De rechtsgrond is artikel 6, lid 1, onder f AVG; ons gerechtvaardigd belang is een dataspaarzame analyse van de bezoekersaantallen en van het gebruik van onze pagina's. Voor Canada geldt een adequaatheidsbesluit van de Europese Commissie (artikel 45 AVG). Meer informatie staat in de [privacyverklaring van Fathom](https://usefathom.com/legal/privacy).
+      **Bereikmeting met Fathom Analytics.** Onafhankelijk van jullie keuze in het toestemmingsvenster tellen we paginaweergaven met Fathom Analytics van Conva Ventures Inc., Canada. Fathom plaatst geen cookies, heeft geen toegang tot jullie apparaat en slaat geen IP-adressen op; het IP-adres wordt alleen kort omgerekend tot een anonieme identificatie waarmee individuele bezoekers niet te herkennen zijn. Vastgelegd worden de bekeken pagina, de referrer, browser, apparaattype en land. Daarnaast tellen we anonieme gebruiksgebeurtenissen, zoals klikken op contactmogelijkheden en knoppen, formulierstappen, FAQ-vragen en scrolldiepte. De site slaat daarvoor niets op jullie apparaat op. Jullie browser laadt daarvoor een script van cdn.usefathom.com. De rechtsgrond is artikel 6, lid 1, onder f AVG; ons gerechtvaardigd belang is een dataspaarzame analyse van de bezoekersaantallen en van het gebruik van onze pagina's. Voor Canada geldt een adequaatheidsbesluit van de Europese Commissie (artikel 45 AVG). Meer informatie staat in de [privacyverklaring van Fathom](https://usefathom.com/legal/privacy).
 
       **YouTube-video's.** Enkele referentiepagina's tonen showfilms van YouTube. Tot jullie op een video klikken, wordt niets van YouTube geladen; de voorbeeld­afbeelding komt van onze server. Pas de klik laadt de speler van youtube-nocookie.com (privacy­vriendelijke modus) van Google Ireland Limited. Daarbij ontvangt Google onder meer jullie IP-adres en informatie over het verzoek, en YouTube kan gegevens in jullie browser opslaan. Jullie browser onthoudt de klik in de lokale opslag; verdere video's laden toch pas wanneer jullie ze starten. De rechtsgrond is jullie toestemming door de klik volgens § 25, lid 1 TDDDG en artikel 6, lid 1, onder a AVG. Doorgifte aan Google LLC in de VS is mogelijk (EU-US Data Privacy Framework, artikel 45 AVG).
 
@@ -55,13 +55,13 @@ sections:
       Stand van zaken: 15 december 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: c7ecd3c31d11f360785acbf403a433d24be0c6986abea6fac58aa21dd61f7049
+translationSourceHash: 2a711090f0ade9fb082379f9e1c2e91ab891308f34a428de006afc5b48ae5fdb
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: c7ecd3c31d11f360785acbf403a433d24be0c6986abea6fac58aa21dd61f7049
+  sourceFingerprint: 2a711090f0ade9fb082379f9e1c2e91ab891308f34a428de006afc5b48ae5fdb
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -75,8 +75,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 0c81a3341351e0d7ffb0147ba4181ae66afcf96ec4055a07c198aabaca3c5cf8
-      targetFingerprint: 9ecf72752bd75e254dcc06dfafed7d038a1618e7c5fec88ae30b22d4672307a7
+      sourceFingerprint: 3e4019659631b552d91ea7ea0d5b57b7fad9fe57c8da073e1c929989ffeee2d5
+      targetFingerprint: e8577ef74bd3ab70d04fd791445e570ae16723a97e20f1fb53a0fd0942328032
       status: reviewed
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4
