@@ -14,11 +14,11 @@ export function noindexPaths(pagesDir=fileURLToPath(new URL('../content/pages/',
 
 /** Optionen für @astrojs/sitemap: hreflang-Alternativen aus der Slug-Tabelle (übersetzte Pfade), nur zu Seiten, die der
  * Build wirklich enthält. Der Filter sieht alle Seiten vor der Serialisierung; er sammelt sie und lässt alle durch außer
- * `noindex`-Seiten. */
+ * `noindex`-Seiten und den Fehlerseiten der Sprachen (/en/404/, /nl/404/; die Integration filtert nur /404/ selbst). */
 export function sitemapOptions(){
  const built=new Set(),hidden=noindexPaths();
  return {
-  filter:page=>{const pathname=new URL(page).pathname;if(hidden.has(pathname))return false;built.add(pathname);return true;},
+  filter:page=>{const pathname=new URL(page).pathname;if(hidden.has(pathname)||/\/404\/$/.test(pathname))return false;built.add(pathname);return true;},
   serialize:item=>{
    const url=new URL(item.url),key=sourcePath(url.pathname);
    const versions=LOCALES.map(lang=>({lang,path:localizedHref(key,lang)})).filter(({path})=>built.has(path));
