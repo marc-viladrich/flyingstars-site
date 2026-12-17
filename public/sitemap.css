@@ -1,0 +1,18 @@
+/* Lesbare Ansicht von /sitemap-index.xml und /sitemap-0.xml im Browser (scripts/sitemap-style.mjs).
+   Farben und Schrift aus docs/DESIGN.md. Nur Darstellung; Suchmaschinen lesen das XML unverändert. */
+@namespace sm url(http://www.sitemaps.org/schemas/sitemap/0.9);
+@namespace xhtml url(http://www.w3.org/1999/xhtml);
+@font-face{font-family:'Space Grotesk';src:url(/fonts/space-grotesk-0.woff2) format('woff2');font-weight:300 700;font-display:swap}
+sm|urlset,sm|sitemapindex{display:block;margin:0 auto;max-width:72rem;padding:4rem 1.5rem 6rem;background:#0f0d0c;color:#a89c8b;
+ font:400 1rem/1.5 'Space Grotesk',system-ui,sans-serif;font-feature-settings:'zero'}
+:root{background:#0f0d0c}
+sm|urlset::before,sm|sitemapindex::before{display:block;margin-bottom:.5rem;color:#ede6da;font-size:clamp(1.75rem,4vw,2.75rem);font-weight:500;letter-spacing:-.02em;
+ content:'Sitemap'}
+sm|urlset::after,sm|sitemapindex::after{display:block;margin-top:3rem;color:#968b7b;font-size:.875rem;
+ content:'Diese Datei ist für Suchmaschinen. Sie nennt alle Seiten von flyingstars.art, die in Suchergebnissen erscheinen sollen.'}
+sm|url,sm|sitemap{display:block;padding:.875rem 0;border-bottom:1px solid #2a2522}
+sm|loc{display:block;color:#ede6da;overflow-wrap:anywhere}
+sm|lastmod{display:block;color:#968b7b;font-size:.8125rem}
+sm|lastmod::before{content:'Stand '}
+xhtml|link{display:inline-block;margin:.375rem .5rem 0 0;padding:.0625rem .5rem;border:1px solid #3a332e;border-radius:99px;color:#f5a73c;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+xhtml|link::before{content:attr(hreflang)}
