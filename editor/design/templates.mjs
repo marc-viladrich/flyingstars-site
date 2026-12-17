@@ -1,4 +1,4 @@
-import {templateFor,describeSchema,schemaDescription} from 'astro-frontend-editor/runtime/extensions';
+import {templateFor,schemaDescription} from 'astro-frontend-editor/runtime/extensions';
 
 // Section catalogue is derived from the same discriminated union used by Astro.
 // Ein Typ ohne aktuelle Verwendung bekommt seine Vorlage aus dem Schema. Für `comparison` reicht das nicht: die Regel
@@ -167,7 +167,6 @@ export function templates(store,records,pool){
    ...(wireframeSvg?{wireframeSvg}:{}),
    ...(description?{description}:{}),
    data,
-   ...describeSchema(schema,data,[],'',pool),
    schema:schemaDescription(schema,pool),
   };
  });
@@ -194,7 +193,6 @@ export function templates(store,records,pool){
    detail:false,
    order:records.filter(r=>r.type==='customer').length+1,
   },
-  ...describeSchema(customerSource.schema,customerSample?.data??{name:'Neuer Kunde',logo:{src:'/brand/logos/kunde-eon-weiss.svg'},detail:false,order:1},[],'',pool),
   schema:schemaDescription(customerSource.schema,pool),
  }]:[];
  return {collections,sections,pageTemplates};

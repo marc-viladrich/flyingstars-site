@@ -47,7 +47,7 @@ export const sourceParsers = Object.freeze({
 
 /** Loads the schemas from `root` (a test fixture may be a modified copy of the site). */
 export async function createContentSources(root) {
-  const load = (file) => import(pathToFileURL(path.join(root, file)).href);
+  const load = (file) => import(/* @vite-ignore */ pathToFileURL(path.join(root, file)).href);
   const {contentSchemas} = await load('src/schemas/content-schema.mjs');
   const types = Object.entries(contentSchemas).map(([directory, schema]) => ({
     // An unknown collection directory is a schema error, never silently an FAQ record.
