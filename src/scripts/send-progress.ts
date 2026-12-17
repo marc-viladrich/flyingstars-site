@@ -1,6 +1,6 @@
 // Sende-Ablauf des Anfrageformulars (Marc, 17.12.2026): Prüfung → Versand → Bestätigung als ein sichtbarer Vorgang am
-// Senden-Knopf. Dieses Modul setzt nur Zustände (form[data-send], Beschriftung, Ansage); wie sie aussehen, steht je
-// Variante in InquiryFormStyles.astro. Varianten und Entscheidungen: docs/sende-ablauf.md.
+// Senden-Knopf. Dieses Modul setzt nur Zustände (form[data-send], Beschriftung, Ansage); wie sie aussehen, steht
+// in InquiryFormStyles.astro. Entscheidungen: docs/sende-ablauf.md.
 import { getMotionPolicy } from './motion-policy';
 
 export type SendPhase = 'check' | 'wait' | 'send' | 'done';
@@ -15,7 +15,7 @@ export function setSendLabel(button: HTMLButtonElement, text: string) {
   if (label) label.textContent = text; else button.textContent = text;
 }
 
-/** Variante b: Kontur als SVG, damit Licht und Verlauf mit gleichmäßigem Tempo um den Knopf laufen. */
+/** Kontur als SVG (Variante b, Marcs Wahl), damit Licht und Verlauf mit gleichmäßigem Tempo um den Knopf laufen. */
 function ring(button: HTMLButtonElement) {
   let svg = button.querySelector<SVGSVGElement>('.send-ring');
   if (!svg) {
@@ -59,7 +59,7 @@ export function sendProgress(form: HTMLElement, button: HTMLButtonElement) {
         // Breite des Knopfs festhalten, auch gegen das Dehnen in der Knopfzeile am Handy: „Anfrage mit Logo senden“ ist
         // länger als jede Phasenbeschriftung, und WebKit verteilte die Zeile nach dem Textwechsel kurz neu (7 px Sprung)
         button.style.boxSizing = 'border-box'; button.style.width = `${button.getBoundingClientRect().width}px`; button.style.flex = '0 0 auto';
-        if (form.dataset.sendVariant === 'b') ring(button);
+        ring(button);
         void button.offsetWidth; // Ausgangszustand zeichnen, damit der erste Übergang bei 0 beginnt
       }
       form.dataset.send = next;

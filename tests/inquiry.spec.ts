@@ -389,10 +389,12 @@ test('Feedbackschleifen zählen, Extras klappen auf und zu, Design-Mitsprache im
   await form.getByLabel(t('contactform.yourName')).fill('Marc');
   await form.getByLabel(t('contactform.yourEmailAddress')).fill('marc@example.test');
   await page.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true }).click();
-  await expect(page.getByRole('status')).toContainText(t('contact.yourEnquiryHasBeenSentWeLlGetBackTo'));
+  // direkt zur Danke-Seite (Marc, 17.12.2026)
+  await expect(page).toHaveURL(/\/danke\/$/);
   for (const value of ['name="stufe"\r\n\r\ngemeinsam', 'name="feedbackschleifen"\r\n\r\n3', 'name="extras"\r\n\r\nfilm,feedback', 'name="drohnen"\r\n\r\n300']) expect(submitted).toContain(value);
-  // gemeinsamer Zustand ist geleert
+  // gemeinsamer Zustand ist geleert; zurück im Verlauf beginnt das Formular leer
   expect(await page.evaluate(() => sessionStorage.getItem('flyingstars.showState.v1'))).toBeNull();
+  await page.goBack();
   await expect(count).toHaveText('');
   await expect(form.locator('[name=stufe][value=freie-hand]')).toBeChecked();
 });

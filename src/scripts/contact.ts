@@ -14,6 +14,7 @@ import { startingPrice, money } from '../lib/price.mjs';
 import { counter, recalcPulse } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
 import { sendProgress, setSendLabel } from './send-progress';
+import { confirmLead } from './lead-handoff';
 import { dateCalendar, isoDay } from './date-field';
 import { unsureHint } from './unsure-hint';
 import { revealStep1More, recheckStep1, dronesChosen } from './step1-gate';
@@ -35,13 +36,11 @@ if (form) {
   const restartTimer = () => { opened = performance.now(); started.value = ''; };
   restartTimer(); form.append(started);
   const locale = localeFromPath(location.pathname);
-  // Labor (nur Dev-Server, im Build entfernt): ?variante=a|b|c schaltet den Sende-Ablauf um, ?ts=ok|klick|fehler nimmt
-  // Cloudflares Testschlüssel, ?mock=<ms>[,fehler] ersetzt den Versand durch eine Attrappe, ?vorab=aus|sofort|<ms> stellt
-  // die stille Vorab-Prüfung ein. docs/sende-ablauf.md
+  // Labor (nur Dev-Server, im Build entfernt): ?ts=ok|klick|fehler nimmt Cloudflares Testschlüssel, ?mock=<ms>[,fehler]
+  // ersetzt den Versand durch eine Attrappe, ?vorab=aus|sofort|<ms> stellt die stille Vorab-Prüfung ein. docs/sende-ablauf.md
   const lab = import.meta.env.DEV ? new URLSearchParams(location.search) : undefined;
   const slot = form.querySelector<HTMLElement>('[data-turnstile]')!;
   if (lab) {
-    const variant = lab.get('variante'); if (variant && 'abc'.includes(variant)) form.dataset.sendVariant = variant;
     const key = { ok: '1x00000000000000000000AA', klick: '3x00000000000000000000FF', fehler: '2x00000000000000000000AB' }[lab.get('ts') ?? ''];
     if (key) slot.dataset.turnstile = key;
   }
@@ -756,10 +755,23 @@ if (form) {
       steps[1].addEventListener('change', (e) => { if (filled(e)) warm(); });
     }
   }
-  const sentNext = form.querySelector<HTMLElement>('[data-sent-next]')!;
-  const SENT_DELAY = 2400;
-  // Zurück aus dem Verlauf (bfcache): wieder das Formular, nicht die Bestätigung
-  window.addEventListener('pageshow', (event) => { if (event.persisted) { form.classList.remove('is-sent'); sentNext.hidden = true; status.textContent = ''; progress.reset(); } });
+  // Nach dem Versand bleibt das Formular bis zum Seitenwechsel, wie es war (Knopf „Gesendet“); geleert wird es erst, wenn
+  // jemand aus dem Verlauf zurückkommt (bfcache). Ohne bfcache lädt die Seite neu und der gemeinsame Zustand ist schon leer.
+  let delivered = false;
+  const clearSent = () => {
+    delivered = false;
+    logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note('');
+    dronesInput.disabled = false; beforeOpen = ''; dronesInput.removeAttribute('data-drones-chosen');
+    clearShowState('form'); beforeIndoor = undefined; autoExtras = []; lockedExtras = []; setOwn([]); applyTier(null); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
+    status.textContent = ''; progress.reset(); setSendLabel(submitButton, logoInquiry.buttonText());
+    submitButton.disabled = false; if (backButton) backButton.disabled = false;
+    form.querySelectorAll<HTMLButtonElement>('[data-logo-inquiry] button').forEach(b => b.disabled = false);
+  };
+  window.addEventListener('pageshow', (event) => { if (event.persisted && delivered) clearSent(); });
+  // Verschickte Auswahl vergessen, sobald die Danke-Seite übernimmt: der gemeinsame Zustand (Paketwahl, Konfigurator,
+  // gespeicherte Angaben) und das Logo beginnen leer. Erst beim Verlassen, damit sich bis dahin nichts sichtbar ändert
+  // (das Logo zu vergessen schreibt sonst die Beschriftung des Knopfs neu).
+  window.addEventListener('pagehide', () => { if (delivered) { clearShowState('form'); logoInquiry.clear(); } });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = submitButton;
@@ -804,32 +816,22 @@ if (form) {
       if (result.state === 'not-configured') {
         status.textContent = t('contact.formDeliveryHasNotBeenSetUpYetNothingWas', {email:CONTACT.email});
       } else {
-        const sentAt = performance.now();
         // Only the provider-confirmed response carries an opaque request UUID.
         // Honeypots intentionally show success but never carry this confirmation.
-        if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
-        // Der Knopf schließt den Vorgang sichtbar ab, dann löst die Bestätigung das Formular ab. Die Zeit dafür geht von
-        // der Wartezeit bis zur Danke-Seite ab (SENT_DELAY zählt ab der Antwort), der Ablauf wird dadurch nicht länger.
-        sent = true;
-        await progress.done();
-        status.textContent = t('contact.yourEnquiryHasBeenSentWeLlGetBackTo');
-        logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note('');
-        dronesInput.disabled = false; beforeOpen = ''; dronesInput.removeAttribute('data-drones-chosen');
-        // Auswahl ist verschickt: der gemeinsame Zustand (Paketwahl, Konfigurator, gespeicherte Angaben) beginnt leer
-        clearShowState('form'); beforeIndoor = undefined; autoExtras = []; lockedExtras = []; setOwn([]); applyTier(null); setFeedback(0, false); setExtrasOpen(false); syncPrice(); syncDiscount();
-        // Weiter zur Danke-Seite (Moritz 18.11.2026). Kurz warten, damit Bestätigung, Himmel-Gruß und eine erlaubte
-        // Conversion-Meldung noch auf dieser Seite laufen. Runde 5 (Marc, 03.12.2026: Danke-Zeichen und volles Formular
-        // zugleich ist uneindeutig): bis dahin steht nur die Bestätigung mit „Gleich geht es weiter“ und einem Link.
+        // Die Meldung geht wie bisher direkt mit der Antwort raus; consent.ts darf den Seitenwechsel aufhalten, bis GTM bzw.
+        // gtag.js sie verarbeitet hat, höchstens 1 s (lead-handoff.ts). Ohne Einwilligung meldet sich niemand: keine Wartezeit.
+        const tracked = typeof result.requestId === 'string' ? confirmLead(window, result.requestId) : Promise.resolve();
+        sent = true; delivered = true;
         // Erst hier, nach bestätigtem `sent`: der Bezug ordnet die Herkunftsantwort der Danke-Seite dieser Anfrage zu.
         try {
           sessionStorage.setItem(INQUIRY_REF_KEY, ref);
           sessionStorage.setItem(INQUIRY_THREAD_KEY, JSON.stringify({ anlass: String(data.get('anlass') ?? ''), datum: data.get('datum-offen') ? '' : String(data.get('datum') ?? '') }));
           if (result.followUp) sessionStorage.setItem(INQUIRY_FOLLOWUP_KEY, JSON.stringify(result.followUp)); else sessionStorage.removeItem(INQUIRY_FOLLOWUP_KEY);
         } catch { /* privat */ }
-        const rest = Math.max(0, SENT_DELAY - (performance.now() - sentAt));
-        form.classList.add('is-sent'); sentNext.hidden = false; revealPanel(status); revealPanel(sentNext);
-        sentNext.style.setProperty('--sent-delay', `${rest}ms`);
-        setTimeout(() => location.assign(localizedHref('/danke/', localeFromPath(location.pathname))), rest);
+        // Marc, 17.12.2026: eine Fortschrittsanzeige. Der Knopf schließt mit „Gesendet“ ab (420 ms), dann direkt zur
+        // Danke-Seite (Moritz 18.11.2026), ohne Zwischenbestätigung und ohne künstliche Wartezeit.
+        await Promise.all([progress.done(), tracked]);
+        location.assign(localizedHref('/danke/', localeFromPath(location.pathname)));
       }
     } catch (error) {
       // Servermeldungen (Validierung, Provider) wörtlich; Netz- und Formatfehler als lokalisierter Ersatztext.
@@ -837,10 +839,13 @@ if (form) {
       status.textContent = t('contact.valuePleaseTryAgainLaterOrEmailTeamFlyingstarsArt', { email:CONTACT.email, v0: detail ?? t('contact.deliveryFailed') });
     }
     finally {
-      form.querySelectorAll<HTMLButtonElement>('[data-logo-inquiry] button').forEach(b => b.disabled = false); button.disabled = false;
-      progress.reset(); setSendLabel(button, logoInquiry.buttonText()); if (backButton) backButton.disabled = false;
-      // Fokus zur Meldung (Erfolg oder Fehler); der Bildschirmleser liest sie über role=status
-      status.focus({ preventScroll: sent });
+      // Nach Erfolg bleibt der Knopf bis zum Seitenwechsel auf „Gesendet“ und gesperrt (kein zweiter Versand)
+      if (!sent) {
+        form.querySelectorAll<HTMLButtonElement>('[data-logo-inquiry] button').forEach(b => b.disabled = false); button.disabled = false;
+        progress.reset(); setSendLabel(button, logoInquiry.buttonText()); if (backButton) backButton.disabled = false;
+        // Fokus zur Fehlermeldung; der Bildschirmleser liest sie über role=status
+        status.focus();
+      }
     }
   });
   // Optionale Angaben (Marc, 02.11.2026: „aus dem Weg räumen“): ein Knopf je Feld blendet es ein; Felder mit Inhalt

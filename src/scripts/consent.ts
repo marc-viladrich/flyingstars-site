@@ -1,5 +1,6 @@
 import * as CookieConsent from 'vanilla-cookieconsent';
 import { CONSENT_KEY, CONSENT_LIFETIME, DENIED, LEAD_ID, consentRevision, readConsent, restoreAction, consentSignals, trackingConfig, offeredPurposes, gtmBootstrap, gtmLead, gtmPage } from '../lib/consent.mjs';
+import { LEAD_EVENT, whenDelivered, type LeadDetail } from './lead-handoff';
 
 type Choices = { analytics: boolean; marketing: boolean };
 declare global {
@@ -355,8 +356,12 @@ async function initConsent(element: HTMLElement) {
   if (shouldAutoShow) CookieConsent.show(true);
 
   const sent = new Set<string>();
-  window.addEventListener('flyingstars:lead-confirmed', (event) => {
-    const id: unknown = (event as CustomEvent).detail?.requestId;
+  window.addEventListener(LEAD_EVENT, (event) => {
+    const detail = (event as CustomEvent<Partial<LeadDetail> | undefined>).detail;
+    const id: unknown = detail?.requestId;
+    // Das Formular wechselt danach zur Danke-Seite: es wartet, bis GTM bzw. gtag.js die Meldung verarbeitet hat (Rückruf),
+    // höchstens LEAD_WAIT_MAX (lead-handoff.ts). Ereignis, Parameter und Bedingungen bleiben dieselben.
+    const hold = typeof detail?.waitUntil === 'function' ? detail.waitUntil : undefined;
     if (!current || current.expiresAt <= Date.now() || !loaded
       || typeof id !== 'string' || !LEAD_ID.test(id) || sent.has(id)) return;
     if (viaGtm) {
@@ -366,14 +371,21 @@ async function initConsent(element: HTMLElement) {
         || (choices.marketing && CookieConsent.acceptedCategory('marketing'));
       if (!granted) return;
       sent.add(id);
-      window.dataLayer.push(gtmLead(id, pageContext()));
+      const entry = gtmLead(id, pageContext());
+      if (hold) hold(whenDelivered((done) => { window.dataLayer.push({ ...entry, eventCallback: done }); }));
+      else window.dataLayer.push(entry);
       return;
     }
     sent.add(id);
     const page = { page_location: location.origin + location.pathname, page_referrer: '', page_title: '' };
-    if (choices.marketing && CookieConsent.acceptedCategory('marketing') && config.ads && config.label) window.gtag('event', 'conversion', {
+    // gtag: je Ereignis ein event_callback (wird nicht mitgesendet), nur wenn das Formular darauf wartet
+    const track = (name: string, params: Record<string, unknown>) => {
+      if (hold) hold(whenDelivered((done) => window.gtag('event', name, { ...params, event_callback: done })));
+      else window.gtag('event', name, params);
+    };
+    if (choices.marketing && CookieConsent.acceptedCategory('marketing') && config.ads && config.label) track('conversion', {
       ...page, send_to: `${config.ads}/${config.label}`, transaction_id: id,
     });
-    if (choices.analytics && CookieConsent.acceptedCategory('analytics') && config.ga) window.gtag('event', 'generate_lead', { ...page, send_to: config.ga });
+    if (choices.analytics && CookieConsent.acceptedCategory('analytics') && config.ga) track('generate_lead', { ...page, send_to: config.ga });
   });
 }

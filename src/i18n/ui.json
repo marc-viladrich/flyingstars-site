@@ -1094,16 +1094,6 @@
     "en": "Send enquiry",
     "nl": "Aanvraag versturen"
   },
-  "contactform.sentNext": {
-    "de": "Gleich geht es weiter zur Bestätigung.",
-    "en": "Taking you to the confirmation page.",
-    "nl": "We gaan zo door naar de bevestiging."
-  },
-  "contactform.sentNow": {
-    "de": "Jetzt weiter",
-    "en": "Continue now",
-    "nl": "Nu verder"
-  },
   "contactform.showExtras": {
     "de": "Extras anzeigen ({n})",
     "en": "Show extras ({n})",
@@ -7548,20 +7538,5 @@
     "de": "Bitte bestätigt kurz die Sicherheitsprüfung über dem Knopf.",
     "en": "Please complete the security check above the button.",
     "nl": "Bevestig even de veiligheidscontrole boven de knop."
-  },
-  "contact.route.check": {
-    "de": "Prüfung",
-    "en": "Check",
-    "nl": "Controle"
-  },
-  "contact.route.send": {
-    "de": "Versand",
-    "en": "Sending",
-    "nl": "Verzending"
-  },
-  "contact.route.done": {
-    "de": "Bestätigung",
-    "en": "Confirmation",
-    "nl": "Bevestiging"
   }
 }

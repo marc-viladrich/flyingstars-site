@@ -1091,8 +1091,9 @@ const form: React = (slot, on) => {
       lastText = skyDate(lang(), +y, +mo, +d); after = days > 0 && days < 1500 ? SKY[lang()].days(days) : ''; show();
     } }
   };
-  // Abgeschickt: Der Himmel bedankt sich beim Namen, danach steht der Stern
-  window.addEventListener('flyingstars:lead-confirmed', () => { const first = clean(f.querySelector<HTMLInputElement>('#f-name')?.value ?? '', 30).split(' ')[0].slice(0, 10).toUpperCase(); on({ seq: [word(`${SKY[lang()].thanks} ${first}`.trim()), { motif: 'stern', budget: N }] }); });
+  // Kein Gruß nach dem Absenden mehr (Marc, 17.12.2026): das Formular geht direkt zur Danke-Seite, und die hat keine Bühne.
+  // Der frühere Gruß „DANKE <VORNAME>“ stand dazu in einem ausgeblendeten Himmelsfenster (Bestätigung blendete alles außer
+  // der Meldung aus, also auch .hm-own-form): Bühne 0 × 0 bei (0, 0), das Wort klein oben links. docs/sende-ablauf.md
   f.addEventListener('input', h); f.addEventListener('change', h);
   // Ein Logo kommt dazu (Konfigurator auf derselben Seite) oder fällt weg (Kachel entfernt): solange niemand Ort, Datum oder
   // Anlass gewählt hat, steht es am Himmel

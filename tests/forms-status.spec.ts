@@ -70,10 +70,10 @@ test.describe('Anfrage mit JavaScript', () => {
     await page.goto('/kontakt/');
     const form = await fillInquiry(page);
     await form.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true }).click();
-    await expect(form.getByRole('status')).toHaveText(t('contact.yourEnquiryHasBeenSentWeLlGetBackTo'));
-    // Runde 5: bis zur Danke-Seite nur die Bestätigung, nicht mehr das volle Formular
-    await expect(form.locator('[data-step]').first()).toBeHidden();
-    await expect(form.getByText(t('contactform.sentNext'))).toBeVisible();
+    // Marc, 17.12.2026: eine Fortschrittsanzeige. Der Knopf schließt mit „Gesendet“ ab, dann direkt zur Danke-Seite,
+    // ohne Zwischenbestätigung mit zweiter Leiste
+    await expect(form).toHaveAttribute('data-send', 'done');
+    await expect(form.locator('button[type=submit]')).toHaveText(t('contact.sent'));
     await expect(page).toHaveURL(/\/danke\/$/);
     await expectThanks(page);
     // Neuladen zeigt dieselbe Seite
@@ -88,7 +88,7 @@ test.describe('Anfrage mit JavaScript', () => {
     await form.getByRole('button', { name: t('contactform.sendEnquiry'), exact: true }).click();
     await expect(form.getByRole('status')).toContainText('Es wurde nichts gesendet.');
     await expect(form.getByRole('status')).toBeFocused();
-    await page.waitForTimeout(2600); // länger als die Weiterleitungsverzögerung nach Erfolg
+    await page.waitForTimeout(1500); // länger als „Gesendet“ (420 ms) plus Wartezeit auf die Conversion-Meldung (höchstens 1 s)
     await expect(page).toHaveURL(/\/kontakt\/$/);
     await expect(form.getByLabel(t('contactform.yourName'))).toHaveValue('Testperson');
   });

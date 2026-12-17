@@ -39,6 +39,13 @@ const accept = async (page: Page) => {
 };
 const openSettings = async (page: Page) => { await page.locator('[data-consent-open]').click(); await expect(settings(page)).toBeVisible(); };
 
+/** Nach bestätigtem Versand geht das Formular direkt zur Danke-Seite (Marc, 17.12.2026). Die Navigation wird hier
+ * angehalten: Solange ihre Anfrage hängt, bleibt die Formularseite mit ihrem dataLayer les- und bedienbar. */
+const holdThanks = async (page: Page) => {
+  const state = { requested: 0 };
+  await page.route('**/danke/', () => { state.requested++; });
+  return state;
+};
 async function fillInquiry(page: Page) {
   await page.locator('label').filter({ has: page.locator('input[name=anlass][value=unternehmen]') }).click();
   await page.locator('#f-ort').fill('Osnabrück');
@@ -305,27 +312,30 @@ test.describe('configured public IDs', () => {
         : state === 'missing-state' ? { ok: true, requestId: id } : { ok: false, state: 'sent', requestId: id };
       return route.fulfill({ status: state === 'failed' ? 502 : 200, contentType: 'application/json', body: JSON.stringify(result) });
     });
+    const thanks = await holdThanks(page);
     await page.goto('/kontakt/'); await accept(page);
     expect(await events(page)).toEqual([]);
     await fillInquiry(page);
     await page.locator('button[type=submit]').click();
-    await expect(page.locator('[data-form-status]')).not.toHaveText('');
-    // The status first reads "checking for spam" while Turnstile hands out its token; the submit button is
-    // re-enabled only once the whole send attempt (POST and response handling) has finished.
-    await expect(page.locator('button[type=submit]')).toBeEnabled();
+    // Success (confirmed, honeypot) goes straight to the thank-you page once the button reads "sent" and the tags had
+    // their chance; every other outcome stays with a message and re-enables the button after the whole attempt.
+    if (state === 'confirmed' || state === 'honeypot') await expect.poll(() => thanks.requested).toBe(1);
+    else { await expect(page.locator('[data-form-status]')).not.toHaveText(''); await expect(page.locator('button[type=submit]')).toBeEnabled(); }
     expect(submits).toBe(1);
     expect(turnstileLoads.get(page)).toHaveLength(1);
     expect(requests.get(page)!.every((url) => url.startsWith('https://www.googletagmanager.com/'))).toBe(true);
     expect((await events(page)).map(eventName)).toEqual(state === 'confirmed' ? leadEvents : []);
+    await page.unroute('**/danke/');
     await page.goto('/danke/'); expect(await events(page)).toEqual([]);
   });
 
   test('confirmed inquiry without consent never replays after later acceptance', async ({ page }) => {
     await page.route('**/api/contact', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, state: 'sent', requestId: id }) }));
+    const thanks = await holdThanks(page);
     await page.goto('/kontakt/');
     await consent(page).getByRole('button', { name: 'Ablehnen', exact: true }).click();
     await fillInquiry(page); await page.locator('button[type=submit]').click();
-    await expect(page.locator('[data-form-status]')).toContainText('gesendet');
+    await expect.poll(() => thanks.requested).toBe(1);
     expect(await events(page)).toEqual([]);
     await openSettings(page);
     // The reopened card animates in; on small viewports a click during the transition hits a re-rendered node.
@@ -338,6 +348,7 @@ test.describe('configured public IDs', () => {
   test('pending confirmation is blocked immediately on revocation, before deferred library callbacks', async ({ page }) => {
     let pending: import('@playwright/test').Route | undefined;
     await page.route('**/api/contact', (route) => { pending = route; });
+    const thanks = await holdThanks(page);
     await page.goto('/kontakt/'); await accept(page);
     await fillInquiry(page); await page.locator('button[type=submit]').click();
     await expect.poll(() => Boolean(pending)).toBe(true);
@@ -349,7 +360,7 @@ test.describe('configured public IDs', () => {
       button.click();
     });
     await pending!.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, state: 'sent', requestId: id }) });
-    await expect(page.locator('[data-form-status]')).toContainText('gesendet');
+    await expect.poll(() => thanks.requested).toBe(1);
     expect(await events(page)).toEqual([]);
   });
 

@@ -1,6 +1,6 @@
 # Sende-Ablauf des Anfrageformulars (Marc, 17.12.2026)
 
-Branch `ux/sende-ablauf`. Stand: Prototypen zur Auswahl, nichts davon ist gemergt.
+Branch `ux/sende-ablauf`. Stand 17.12.2026: Variante b gewählt, eine Fortschrittsanzeige, nicht gemergt.
 
 ## Worum es geht
 
@@ -29,35 +29,42 @@ Knopf). Jetzt zeigt der Knopf selbst den Vorgang, und die Prüfung läuft mögli
   - Verlangt Cloudflare beim Senden eine sichtbare Bestätigung, bleibt der Fortschritt stehen und unter den Knöpfen steht
     „Bitte bestätigt kurz die Sicherheitsprüfung über dem Knopf.“
 
-## Zustände und Varianten
+## Zustände
 
 `send-progress.ts` setzt an der Formular-Box `data-send = check | wait | send | done`, die Beschriftung des Knopfs und die
-Ansage für Bildschirmleser (`[data-send-live]`, höflich). Aussehen je `data-send-variant` in `InquiryFormStyles.astro`:
+Ansage für Bildschirmleser (`[data-send-live]`, höflich). Aussehen in `InquiryFormStyles.astro`:
 
-- **a Füllung:** Der weiße Knopf füllt sich von links mit dem Logoverlauf, ein Lichtstreif läuft darüber.
-- **b Kontur:** Der Knopf wird dunkel, ein Lichtpunkt läuft seine Kontur entlang und zieht den Logoverlauf hinter sich her.
-- **c Flugroute:** Der Knopf nennt nur die Phase; an der Stelle des Datenschutz-Satzes fliegt ein Lichtpunkt die Stationen
-  Prüfung, Versand, Bestätigung ab.
-
-Gemeinsam:
-
+- **Kontur (Variante b, Marcs Wahl am 17.12.2026):** Der Knopf wird dunkel, ein Lichtpunkt läuft seine Kontur entlang und
+  zieht den Logoverlauf hinter sich her. Die Varianten a (Füllung) und c (Flugroute) und das Labor `/labor/sende/` sind
+  entfernt.
 - Der Fortschritt ist ehrlich unbestimmt: schnell anlaufend, dann immer langsamer, die Antwort schließt ihn. Prüfung bis
   etwa ein Drittel, Versand bis kurz vor das Ziel.
 - Kein Layoutsprung: Die Beschriftungen der Phasen halten über unsichtbare Platzhalter die Breite, beim Senden wird die
   Breite des Knopfs zusätzlich festgehalten (WebKit verteilte die Knopfzeile am Handy sonst kurz neu, 7 px).
-- Nach der Antwort steht der fertige Zustand 420 ms („Gesendet“, Verlauf geschlossen), dann löst die Bestätigung das
-  Formular ab. Die Zeit geht von den 2,4 s bis zur Danke-Seite ab, der Ablauf wird nicht länger.
 - Reduzierte Bewegung und Pause: keine laufenden Animationen, der Fortschritt springt je Phase auf seinen Stand, die
   Beschriftung wechselt ohne Bewegung.
-- Tracking unverändert: `flyingstars:lead-confirmed` (und damit `generate_lead`) feuert weiter nur nach bestätigtem
-  Versand, zum selben Zeitpunkt wie vorher (direkt mit der Antwort).
 
-Welche Variante ein Build zeigt, steht in `ContactForm.astro` (`sendVariant`). Nach Marcs Wahl entfallen die anderen
-beiden samt ihrer Styles.
+## Nach der Antwort: direkt zur Danke-Seite
+
+Marc, 17.12.2026: „Mich nervt es, dass wir da zwei Progress Bars haben.“ Es gibt nur noch die Anzeige am Knopf.
+
+- Der Knopf steht 420 ms auf „Gesendet“ (Verlauf geschlossen; ohne Bewegung entfällt die Pause), dann `location.assign`
+  zur Danke-Seite. Keine Zwischenbestätigung, keine zweite Leiste, keine künstliche Wartezeit (vorher 2,4 s).
+- Bis zum Seitenwechsel bleibt das Formular, wie es war, der Knopf gesperrt. Gemeinsamer Zustand und Logo werden beim
+  Verlassen (`pagehide`) vergessen; wer aus dem Verlauf zurückkommt (bfcache), bekommt ein leeres Formular.
+- Conversion-Meldung (`lead-handoff.ts`): `flyingstars:lead-confirmed` feuert wie bisher genau einmal, direkt mit der
+  Antwort und nur mit `requestId`. Neu im `detail` ist `waitUntil(promise)`: consent.ts meldet damit an, dass der
+  Seitenwechsel warten soll, bis GTM die Meldung verarbeitet hat (`eventCallback` im dataLayer-Push) bzw. gtag.js je
+  Ereignis (`event_callback`). Navigiert wird, wenn „Gesendet“ fertig ist und die Meldung verarbeitet, höchstens 1 s nach
+  der Antwort (`LEAD_WAIT_MAX`). Ohne Einwilligung meldet niemand etwas an: sofort weiter. Ereignis, Parameter,
+  `generate_lead`, Transaktions-ID und Consent-Bedingungen sind unverändert.
+- Himmel-Gruß „DANKE <VORNAME>“ entfällt: Die Danke-Seite hat keine Schwarm-Bühne (`buehnen.ts`), eine neue wurde nicht
+  gebaut. Ursache des Fehlers, dass der Gruß klein oben links stand: Die Bestätigung blendete alles außer der Meldung aus,
+  auch das Himmelsfenster `.hm-own-form`; dessen Box maß 0 × 0 an der oberen linken Ecke des Fensters, und der Schwarm
+  setzte das Wort dort hinein.
 
 ## Labor (nur Dev-Server)
 
-- `/labor/sende/vergleich/`: alle drei nebeneinander, Zeiten und Ausgang einstellbar, ohne Versand und ohne Turnstile.
-- Echtes Formular mit Schaltern in der Adresse (`contact.ts`, im Build entfernt):
-  `?variante=a|b|c`, `?ts=ok|klick|fehler` (Cloudflares Testschlüssel), `?mock=<ms>[,fehler]` (Attrappe statt Versand,
-  ohne `requestId`, also ohne Conversion-Meldung), `?vorab=aus|sofort|<ms>`.
+Schalter in der Adresse des echten Formulars (`contact.ts`, im Build entfernt): `?ts=ok|klick|fehler` (Cloudflares
+Testschlüssel), `?mock=<ms>[,fehler]` (Attrappe statt Versand, ohne `requestId`, also ohne Conversion-Meldung),
+`?vorab=aus|sofort|<ms>`.

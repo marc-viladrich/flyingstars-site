@@ -43,9 +43,6 @@ const tipFor = (id: string) => VARIABLE_EXTRAS.includes(id) ? t(`contactform.ext
 // Preisseite (preise.tier.<id>.tag, PackageCard.astro), keine Kopie im Formular-Wörterbuch.
 const tiers = PRICE_MODEL.tiers.map((x) => ({ id: x.id, color: x.color.join(','), name: t(`preise.tier.${x.id}.name`), extra: x.surcharge ? `+${money(x.surcharge, locale)}` : t('preise.tier.freie-hand.badge'), tag: t(`preise.tier.${x.id}.tag`) }));
 // Datenschutz in einem Satz (Runde 4): Text vor, in und nach den eckigen Klammern
-// Sende-Ablauf: a = Füllung im Knopf, b = Lichtlauf an der Kontur, c = Flugroute unter den Knöpfen (docs/sende-ablauf.md).
-// Im Dev-Server schaltet ?variante=a|b|c um (contact.ts); ein Build kennt nur diesen einen Wert.
-const sendVariant = 'b';
 const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ?? ['', t('contactform.privacyConsent'), '', '']).slice(1) as [string, string, string];
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
 ---
@@ -56,7 +53,7 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
       <Faces people={people} />
       <ContactWays />
     </SectionHead>
-    <form action={site.formEndpoint} aria-labelledby="anfrage-h" class="ask" id="inquiry-form" method="post" data-send-variant={sendVariant}>
+    <form action={site.formEndpoint} aria-labelledby="anfrage-h" class="ask" id="inquiry-form" method="post">
       {/* Himmelsfenster: hält seinen Platz ab dem ersten Bild (himmel.css), der Schwarm übernimmt die Fläche (schwarm.ts) */}
       <div class="hm-own hm-own-form" aria-hidden="true"></div>
       <input type="hidden" name="locale" value={forPath(Astro.url.pathname).locale} />
@@ -199,17 +196,12 @@ const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ??
              send-progress.ts). Die Beschriftungen der Phasen liegen als Attribute am Label und halten über unsichtbare
              Platzhalter die Breite: der Knopf springt zwischen den Zuständen nicht. */}
         <div class="actions"><button class="btn primary" type="submit"><span class="send-label" data-check={t('contact.checking')} data-send={t('contact.sending')} data-done={t('contact.sent')}>{t('contactform.sendEnquiry')}</span></button><button class="btn" data-back type="button">{t('contactform.back')}</button></div>
-        {/* Runde 4 (Marc, 13.12.2026): ein Satz statt vier, der Link steht in [eckigen Klammern] im Text (ui.json).
-             Variante C legt ihre Flugroute an dieselbe Stelle (eine Rasterzelle, kein Layoutsprung). */}
-        <div class="send-foot">
-          <p class="hint privacy-line">{privacy[0]}<a href={localHref("/datenschutz/")}>{privacy[1]}</a>{privacy[2]}</p>
-          <div class="send-route" aria-hidden="true"><span class="send-route-line"><i></i><s></s><s></s><s></s><b></b></span><ol><li>{t('contact.route.check')}</li><li>{t('contact.route.send')}</li><li>{t('contact.route.done')}</li></ol></div>
-        </div>
-        <p class="sr-only" data-send-live role="status" data-check={t('contact.checkingForSpam')} data-send={t('contact.sending')} data-wait={t('contact.confirmCheck')}></p>
+        {/* Runde 4 (Marc, 13.12.2026): ein Satz statt vier, der Link steht in [eckigen Klammern] im Text (ui.json) */}
+        <p class="hint privacy-line">{privacy[0]}<a href={localHref("/datenschutz/")}>{privacy[1]}</a>{privacy[2]}</p>
+        <p class="sr-only" data-send-live role="status" data-check={t('contact.checkingForSpam')} data-send={t('contact.sending')} data-wait={t('contact.confirmCheck')} data-done={t('contact.sent')}></p>
         <div aria-hidden="true" class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1" /></label></div>
       </fieldset>
       <p class="form-status" data-form-status data-load-error={t('contact.valuePleaseTryAgainLaterOrEmailTeamFlyingstarsArt', { email:CONTACT.email, v0: t('contact.deliveryFailed') })} role="status" tabindex="-1"></p>
-      <div class="sent-next" data-sent-next hidden><span class="sent-bar" aria-hidden="true"></span><span>{t('contactform.sentNext')}</span> <a href={localHref('/danke/')}>{t('contactform.sentNow')}</a></div>
     </form>
   </div>
 </section>
