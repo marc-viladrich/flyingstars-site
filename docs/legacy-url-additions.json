@@ -481,6 +481,78 @@
    "target": "/sitemap-index.xml",
    "source": "Launch-Check 16.12.2026: alte Seite (Yoast) meldet /sitemap_index.xml in robots.txt, /sitemap.xml und /wp-sitemap.xml leiten dorthin",
    "reason": "Bei Google hinterlegte Sitemap-Adressen der alten Seite führen zur neuen Sitemap"
+  },
+  {
+   "path": "/wp-content/uploads/2023/04/National_Football_League_2008_weiss-220x300.png",
+   "target": "/media/wordpress/e2d5bb1321388ba1a33048a3354eddf5d2389b64b1d4dbc0fe6a22303a0c64a9.png",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2023/04/National_Football_League_2008_weiss.png; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/03/drone_vs_firework-300x179.jpg",
+   "target": "/media/wordpress/f5b5accaba4f87bc8e7d3c329f23f8f6f0bb84a5877cee74272b1a9f09dce954.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/03/drone_vs_firework.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/03/how_does_a_drone_work-720x400.jpg",
+   "target": "/media/wordpress/d8c50aed7f670ea705c3addb1e97ca47a81ab8e5d0ddbba257fdff7e987f0f0e.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/03/how_does_a_drone_work.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/05/drohnenprogrammierung-1-720x400.jpg",
+   "target": "/media/wordpress/94d1ca9baa8870a62ae2942a7e503612e2943e9e6d295815c0a1efb9b785c6be.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/05/drohnenprogrammierung-1.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/05/drone-license-720x400.jpg",
+   "target": "/media/wordpress/997b7ee0ae9b78b3736e9dfa4e6e58dcde12df0f447a55b68c5415761c672167.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/05/drone-license.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/05/drone-programming-720x400.jpg",
+   "target": "/media/wordpress/94d1ca9baa8870a62ae2942a7e503612e2943e9e6d295815c0a1efb9b785c6be.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/05/drone-programming.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/07/a-drone-show-at-new-years-720x400.jpg",
+   "target": "/media/wordpress/51e2b6830b62aaed760cf6d53b725102dea2cb65a0ec1643cf5e8e28978ca1a5.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/07/a-drone-show-at-new-years.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/08/drone_insurance-720x400.jpg",
+   "target": "/media/wordpress/953171bd091637d0454f986e9fe3daeb0c93280c5c0f178375420c2d124b8557.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/08/drone_insurance.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/10/Drohnenshows-China-e1761819727927-720x400.jpg",
+   "target": "/media/wordpress/b82c64d94f9e301a17539c481b3104038ef69cecea360fc860dc402dfb7e9c90.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/10/Drohnenshows-China-e1761819727927.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/11/Drohne-landet-mit-drohnen-kennzeichen-300x200.jpg",
+   "target": "/media/wordpress/735588a53527eacb1ae92cdfe2015f81ccf0243113fc53b14ed780edc62f1905.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/11/Drohne-landet-mit-drohnen-kennzeichen.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/11/Drohne-landet-mit-drohnen-kennzeichen-720x400.jpg",
+   "target": "/media/wordpress/735588a53527eacb1ae92cdfe2015f81ccf0243113fc53b14ed780edc62f1905.jpg",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/11/Drohne-landet-mit-drohnen-kennzeichen.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2026/05/Drohnenshow-Stuttgart-720x400.png",
+   "target": "/media/wordpress/075a222943556427cec033cbaca0891453b929712892bec977711b6e43cdf2b4.png",
+   "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2026/05/Drohnenshow-Stuttgart.png; das Original ist migriert"
   }
  ]
 }
