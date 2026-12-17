@@ -1,0 +1,135 @@
+---
+// Labor (nur im Dev-Server, nie im Build): die drei Varianten des Sende-Ablaufs nebeneinander, mit einstellbaren Zeiten.
+// Kein Versand, kein Turnstile: die Phasen laufen hier als Attrappe über dasselbe Modul und dieselben Styles wie im
+// Formular (send-progress.ts, InquiryFormStyles.astro). Das echte Formular mit Testschlüsseln: Links unter jeder Karte.
+// Im Build liefert getStaticPaths nichts. docs/sende-ablauf.md
+import Base from '../../../layouts/Base.astro';
+import InquiryFormStyles from '../../../components/InquiryFormStyles.astro';
+import { forPath } from '../../../i18n/server';
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  return [{ params: { seite: 'vergleich' } }];
+}
+const { t } = forPath('/');
+const privacy = t('contactform.privacyConsent').replace(/[\[\]]/g, '');
+const variants = [
+  { id: 'a', name: 'Füllung', text: 'Der weiße Knopf füllt sich von links mit dem Logoverlauf, ein Lichtstreif läuft darüber. Am Ziel steht der ganze Verlauf.' },
+  { id: 'b', name: 'Kontur', text: 'Der Knopf wird dunkel. Ein Lichtpunkt läuft seine Kontur entlang und zieht den Logoverlauf hinter sich her, bis der Rahmen geschlossen ist.' },
+  { id: 'c', name: 'Flugroute', text: 'Der Knopf nennt nur die Phase. An der Stelle des Datenschutz-Satzes fliegt ein Lichtpunkt die Stationen Prüfung, Versand, Bestätigung ab.' },
+];
+---
+<Base title="Labor: Sende-Ablauf" description="Labor" noindex>
+  <section class="section lab">
+    <InquiryFormStyles />
+    <header class="lab-head">
+      <h1>Sende-Ablauf: drei Varianten</h1>
+      <p>Klick auf „Anfrage senden“ spielt Prüfung → Versand → Bestätigung ab. Die Zeiten unten sind Attrappen, hier wird nichts verschickt.</p>
+      <form class="lab-controls" data-lab-controls>
+        <label>Spam-Prüfung
+          <select name="check">
+            <option value="0">0 s · Token liegt schon vor (Vorab-Prüfung)</option>
+            <option value="1500" selected>1,5 s</option>
+            <option value="4000">4 s</option>
+          </select>
+        </label>
+        <label>Versand
+          <select name="send">
+            <option value="1500">1,5 s</option>
+            <option value="3000" selected>3 s</option>
+            <option value="6000">6 s</option>
+          </select>
+        </label>
+        <label>Ausgang
+          <select name="end">
+            <option value="ok" selected>Erfolg</option>
+            <option value="fehler">Fehler beim Versand</option>
+          </select>
+        </label>
+        <button class="btn" type="button" data-lab-all>Alle drei starten</button>
+      </form>
+    </header>
+    <div class="inquiry lab-grid">
+      {variants.map((v) => (
+        <div class="lab-card">
+          <h2><span>{v.id.toUpperCase()}</span> {v.name}</h2>
+          <p class="lab-text">{v.text}</p>
+          <form class="ask is-2" data-lab-form data-send-variant={v.id} data-ok={t('contact.yourEnquiryHasBeenSentWeLlGetBackTo')} data-fail={t('contact.valuePleaseTryAgainLaterOrEmailTeamFlyingstarsArt', { email: 'team@flyingstars.art', v0: t('contact.deliveryFailed') })} novalidate>
+            <fieldset class="step">
+              <legend class="sr-only">{v.name}</legend>
+              <div class="field"><label class="lbl" for={`lab-mail-${v.id}`}>{t('contactform.yourEmailAddress')}</label><input id={`lab-mail-${v.id}`} type="email" value="hallo@beispiel.de" /></div>
+              <div class="actions"><button class="btn primary" type="submit"><span class="send-label" data-check={t('contact.checking')} data-send={t('contact.sending')} data-done={t('contact.sent')}>{t('contactform.sendEnquiry')}</span></button><button class="btn" data-back type="button">{t('contactform.back')}</button></div>
+              <div class="send-foot">
+                <p class="hint privacy-line">{privacy}</p>
+                <div class="send-route" aria-hidden="true"><span class="send-route-line"><i></i><s></s><s></s><s></s><b></b></span><ol><li>{t('contact.route.check')}</li><li>{t('contact.route.send')}</li><li>{t('contact.route.done')}</li></ol></div>
+              </div>
+              <p class="sr-only" data-send-live role="status" data-check={t('contact.checkingForSpam')} data-send={t('contact.sending')} data-wait={t('contact.confirmCheck')}></p>
+            </fieldset>
+            <p class="form-status" data-form-status role="status" tabindex="-1"></p>
+            <div class="sent-next" data-sent-next hidden><span class="sent-bar" aria-hidden="true"></span><span>{t('contactform.sentNext')}</span> <a href="#">{t('contactform.sentNow')}</a></div>
+          </form>
+          <p class="lab-links">Im echten Formular (Testschlüssel, Attrappe statt Versand):
+            <a href={`/kontakt/?variante=${v.id}&ts=ok&mock=3000#anfrage`}>mit Vorab-Prüfung</a>,
+            <a href={`/kontakt/?variante=${v.id}&ts=ok&mock=3000&vorab=aus#anfrage`}>ohne Vorab-Prüfung</a>,
+            <a href={`/kontakt/?variante=${v.id}&ts=klick&mock=3000#anfrage`}>mit sichtbarer Prüfung</a>,
+            <a href={`/kontakt/?variante=${v.id}&ts=ok&mock=3000,fehler#anfrage`}>Fehler beim Versand</a>
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .lab { display: grid; gap: var(--space-9); }
+  .lab-head { display: grid; gap: var(--space-4); max-width: 60rem; }
+  .lab-head h1 { font-size: var(--text-2xl); }
+  .lab-head p { color: var(--muted); max-width: 60ch; }
+  .lab-controls { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end; }
+  .lab-controls label { display: grid; gap: var(--space-1-5); font-size: var(--text-label); color: var(--faint); }
+  .lab-controls select { height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-4); background: var(--ground); color: var(--text); font: inherit; font-size: var(--text-sm); }
+  .lab-grid.inquiry { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+  .lab-card { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
+  .lab-card h2 { font-size: var(--text-lg); display: flex; gap: var(--space-2-5); align-items: baseline; }
+  .lab-card h2 span { color: var(--accent); font-size: var(--text-sm); }
+  .lab-text { color: var(--muted); font-size: var(--text-sm); min-height: 5.4em; }
+  .lab-links { font-size: var(--text-label); color: var(--faint); }
+  .lab-links a { color: var(--muted); text-decoration: underline; text-underline-offset: 0.1875rem; }
+  @media (max-width: 68rem) { .lab-grid.inquiry { grid-template-columns: minmax(0, 1fr); max-width: 34rem; } .lab-text { min-height: 0; } }
+</style>
+<script>
+  import { sendProgress, setSendLabel } from '../../../scripts/send-progress';
+  const controls = document.querySelector<HTMLFormElement>('[data-lab-controls]')!;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const SENT_DELAY = 2400;
+  const forms = [...document.querySelectorAll<HTMLFormElement>('[data-lab-form]')];
+  for (const form of forms) {
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const sentNext = form.querySelector<HTMLElement>('[data-sent-next]')!;
+    const idle = button.textContent ?? '';
+    const progress = sendProgress(form, button);
+    let running = false;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (running) return;
+      running = true; button.disabled = true; status.textContent = '';
+      const data = new FormData(controls), check = Number(data.get('check')), send = Number(data.get('send'));
+      if (check > 0) { progress.phase('check'); await wait(check); }
+      progress.phase('send'); await wait(send);
+      if (data.get('end') === 'fehler') {
+        status.textContent = form.dataset.fail ?? '';
+      } else {
+        const sentAt = performance.now();
+        await progress.done();
+        status.textContent = form.dataset.ok ?? '';
+        const rest = Math.max(0, SENT_DELAY - (performance.now() - sentAt));
+        form.classList.add('is-sent'); sentNext.hidden = false; sentNext.style.setProperty('--sent-delay', `${rest}ms`);
+        progress.reset(); setSendLabel(button, idle);
+        await wait(rest + 900);
+        form.classList.remove('is-sent'); sentNext.hidden = true; status.textContent = '';
+      }
+      progress.reset(); setSendLabel(button, idle); button.disabled = false; running = false;
+    });
+    sentNext.querySelector('a')?.addEventListener('click', (e) => e.preventDefault());
+  }
+  document.querySelector('[data-lab-all]')?.addEventListener('click', () => forms.forEach((form) => form.requestSubmit()));
+</script>

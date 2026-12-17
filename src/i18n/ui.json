@@ -7533,5 +7533,35 @@
     "de": "{name}: zur Referenz",
     "en": "{name}: see the case study",
     "nl": "{name}: naar de referentie"
+  },
+  "contact.checking": {
+    "de": "Wird geprüft …",
+    "en": "Checking …",
+    "nl": "Wordt gecontroleerd …"
+  },
+  "contact.sent": {
+    "de": "Gesendet",
+    "en": "Sent",
+    "nl": "Verstuurd"
+  },
+  "contact.confirmCheck": {
+    "de": "Bitte bestätigt kurz die Sicherheitsprüfung über dem Knopf.",
+    "en": "Please complete the security check above the button.",
+    "nl": "Bevestig even de veiligheidscontrole boven de knop."
+  },
+  "contact.route.check": {
+    "de": "Prüfung",
+    "en": "Check",
+    "nl": "Controle"
+  },
+  "contact.route.send": {
+    "de": "Versand",
+    "en": "Sending",
+    "nl": "Verzending"
+  },
+  "contact.route.done": {
+    "de": "Bestätigung",
+    "en": "Confirmation",
+    "nl": "Bevestiging"
   }
 }

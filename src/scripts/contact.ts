@@ -13,6 +13,7 @@ import { discountBadge, dateHint } from './discount-label';
 import { startingPrice, money } from '../lib/price.mjs';
 import { counter, recalcPulse } from './count-to.js';
 import { contactTurnstile } from './contact-turnstile';
+import { sendProgress, setSendLabel } from './send-progress';
 import { dateCalendar, isoDay } from './date-field';
 import { unsureHint } from './unsure-hint';
 import { revealStep1More, recheckStep1, dronesChosen } from './step1-gate';
@@ -34,7 +35,24 @@ if (form) {
   const restartTimer = () => { opened = performance.now(); started.value = ''; };
   restartTimer(); form.append(started);
   const locale = localeFromPath(location.pathname);
-  const turnstile = contactTurnstile(form.querySelector<HTMLElement>('[data-turnstile]')!, locale);
+  // Labor (nur Dev-Server, im Build entfernt): ?variante=a|b|c schaltet den Sende-Ablauf um, ?ts=ok|klick|fehler nimmt
+  // Cloudflares Testschlüssel, ?mock=<ms>[,fehler] ersetzt den Versand durch eine Attrappe, ?vorab=aus|sofort|<ms> stellt
+  // die stille Vorab-Prüfung ein. docs/sende-ablauf.md
+  const lab = import.meta.env.DEV ? new URLSearchParams(location.search) : undefined;
+  const slot = form.querySelector<HTMLElement>('[data-turnstile]')!;
+  if (lab) {
+    const variant = lab.get('variante'); if (variant && 'abc'.includes(variant)) form.dataset.sendVariant = variant;
+    const key = { ok: '1x00000000000000000000AA', klick: '3x00000000000000000000FF', fehler: '2x00000000000000000000AB' }[lab.get('ts') ?? ''];
+    if (key) slot.dataset.turnstile = key;
+  }
+  const submitButton = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const backButton = form.querySelector<HTMLButtonElement>('[data-back]');
+  const progress = sendProgress(form, submitButton);
+  // Verlangt Cloudflare beim Senden eine sichtbare Bestätigung, bleibt der Fortschritt stehen und ein Satz sagt, was fehlt
+  const turnstile = contactTurnstile(slot, locale, { interactive: (open) => {
+    if (!progress.active) return;
+    progress.phase(open ? 'wait' : 'check'); status.textContent = open ? t('contact.confirmCheck') : '';
+  } });
   let step = 0;
   const show = (index: number, focus = true) => {
     const direction = index - step;
@@ -716,31 +734,55 @@ if (form) {
     clean.searchParams.delete('text'); clean.searchParams.delete('show');
     history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
   }
+  // Stille Vorab-Prüfung (Marc, 17.12.2026): Die Spam-Prüfung beginnt nicht erst beim Tipp auf Senden, sondern sobald in
+  // Schritt 2 das erste Feld ausgefüllt ist: beim Verlassen des Felds oder nach einer kurzen Tipp-Pause, nie mitten in
+  // einem Tastendruck und nicht beim Öffnen des Schritts (dort ruckelte sie den Himmel, contact-turnstile.ts). Beim Senden
+  // liegt der Token dann meist schon vor und die Prüfphase entfällt. Mehrfache Eingaben starten genau eine Prüfung.
+  if (turnstile) {
+    const mode = lab?.get('vorab') ?? '';
+    const PAUSE = Number(mode) > 0 ? Number(mode) : 700;
+    let warmTimer = 0;
+    const warm = () => { clearTimeout(warmTimer); if (step === 1) turnstile.prewarm(); };
+    const filled = (e: Event) => {
+      const el = e.target;
+      return (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && steps[1].contains(el) && el.type !== 'file' && el.name !== 'website' && el.value.trim() !== '';
+    };
+    if (mode !== 'aus') {
+      steps[1].addEventListener('input', (e) => {
+        if (!filled(e)) return;
+        if (mode === 'sofort') return warm();
+        clearTimeout(warmTimer); warmTimer = window.setTimeout(warm, PAUSE);
+      });
+      steps[1].addEventListener('change', (e) => { if (filled(e)) warm(); });
+    }
+  }
   const sentNext = form.querySelector<HTMLElement>('[data-sent-next]')!;
   const SENT_DELAY = 2400;
   // Zurück aus dem Verlauf (bfcache): wieder das Formular, nicht die Bestätigung
-  window.addEventListener('pageshow', (event) => { if (event.persisted) { form.classList.remove('is-sent'); sentNext.hidden = true; status.textContent = ''; } });
+  window.addEventListener('pageshow', (event) => { if (event.persisted) { form.classList.remove('is-sent'); sentNext.hidden = true; status.textContent = ''; progress.reset(); } });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const button = submitButton;
     if (button.disabled) return;
     if (step === 0) { next(); return; } // Enter in Schritt 1 wie „Weiter“, auch mit dessen Sperre (Runde 7)
     const invalid = steps.findIndex((fieldset) => !validate(fieldset));
     if (invalid >= 0) { show(invalid, false); validate(steps[invalid]); return; }
     form.querySelectorAll<HTMLButtonElement>('[data-logo-inquiry] button').forEach(b => b.disabled = true);
     button.disabled = true; status.textContent = '';
+    let sent = false;
     try {
       await logoInquiryReady;
       let token: string | undefined;
       if (turnstile) {
-        status.textContent = t('contact.checkingForSpam');
+        // Liegt der Token aus der Vorab-Prüfung bereit, entfällt die Prüfphase: es bleibt nur das Senden
+        if (!turnstile.ready) { progress.phase(turnstile.interactive ? 'wait' : 'check'); if (turnstile.interactive) status.textContent = t('contact.confirmCheck'); }
         try {
           token = await turnstile.getToken();
         } catch {
           throw new SendError(t('contact.turnstileRetry'));
         }
       }
-      button.textContent = t('contact.sending'); status.textContent = '';
+      progress.phase('send'); status.textContent = ''; backButton && (backButton.disabled = true); // ab hier ist die Anfrage unterwegs
       started.value = String(Math.floor(performance.now() - opened));
       const data = new FormData(form); logoInquiry.append(data);
       // enthaltene Extras sind angehakt, aber nicht bestellt: gesendet wird die eigene Auswahl (wie ohne Paketwechsel)
@@ -754,14 +796,23 @@ if (form) {
       // Zufallswert als Bezug für die freiwillige Quellen-Frage auf der Danke-Seite (kein Tracking, nur diese Sitzung)
       const ref = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, '0')).join('');
       data.set('ref', ref);
-      const result = await sendForm(form.action, data);
+      // Labor: Attrappe statt Versand (nur Dev-Server). Ohne requestId, also ohne Conversion-Meldung.
+      const mock = lab?.get('mock')?.split(',');
+      const result = mock
+        ? await new Promise<Awaited<ReturnType<typeof sendForm>>>((resolve, reject) => setTimeout(() => mock[1] === 'fehler' ? reject(new SendError('Attrappe: Versand fehlgeschlagen.')) : resolve({ state: 'sent' }), Number(mock[0]) || 2500))
+        : await sendForm(form.action, data);
       if (result.state === 'not-configured') {
         status.textContent = t('contact.formDeliveryHasNotBeenSetUpYetNothingWas', {email:CONTACT.email});
       } else {
-        status.textContent = t('contact.yourEnquiryHasBeenSentWeLlGetBackTo');
+        const sentAt = performance.now();
         // Only the provider-confirmed response carries an opaque request UUID.
         // Honeypots intentionally show success but never carry this confirmation.
         if (typeof result.requestId === 'string') window.dispatchEvent(new CustomEvent('flyingstars:lead-confirmed', { detail: { requestId: result.requestId } }));
+        // Der Knopf schließt den Vorgang sichtbar ab, dann löst die Bestätigung das Formular ab. Die Zeit dafür geht von
+        // der Wartezeit bis zur Danke-Seite ab (SENT_DELAY zählt ab der Antwort), der Ablauf wird dadurch nicht länger.
+        sent = true;
+        await progress.done();
+        status.textContent = t('contact.yourEnquiryHasBeenSentWeLlGetBackTo');
         logoInquiry.clear(); form.reset(); restartTimer(); syncDate(); show(0, false); note('');
         dronesInput.disabled = false; beforeOpen = ''; dronesInput.removeAttribute('data-drones-chosen');
         // Auswahl ist verschickt: der gemeinsame Zustand (Paketwahl, Konfigurator, gespeicherte Angaben) beginnt leer
@@ -775,16 +826,22 @@ if (form) {
           sessionStorage.setItem(INQUIRY_THREAD_KEY, JSON.stringify({ anlass: String(data.get('anlass') ?? ''), datum: data.get('datum-offen') ? '' : String(data.get('datum') ?? '') }));
           if (result.followUp) sessionStorage.setItem(INQUIRY_FOLLOWUP_KEY, JSON.stringify(result.followUp)); else sessionStorage.removeItem(INQUIRY_FOLLOWUP_KEY);
         } catch { /* privat */ }
-        form.classList.add('is-sent'); sentNext.hidden = false; revealPanel(sentNext);
-        sentNext.style.setProperty('--sent-delay', `${SENT_DELAY}ms`);
-        setTimeout(() => location.assign(localizedHref('/danke/', localeFromPath(location.pathname))), SENT_DELAY);
+        const rest = Math.max(0, SENT_DELAY - (performance.now() - sentAt));
+        form.classList.add('is-sent'); sentNext.hidden = false; revealPanel(status); revealPanel(sentNext);
+        sentNext.style.setProperty('--sent-delay', `${rest}ms`);
+        setTimeout(() => location.assign(localizedHref('/danke/', localeFromPath(location.pathname))), rest);
       }
     } catch (error) {
       // Servermeldungen (Validierung, Provider) wörtlich; Netz- und Formatfehler als lokalisierter Ersatztext.
       const detail = error instanceof SendError ? error.detail : undefined;
       status.textContent = t('contact.valuePleaseTryAgainLaterOrEmailTeamFlyingstarsArt', { email:CONTACT.email, v0: detail ?? t('contact.deliveryFailed') });
     }
-    finally { form.querySelectorAll<HTMLButtonElement>('[data-logo-inquiry] button').forEach(b => b.disabled = false); button.disabled = false; button.textContent = logoInquiry.buttonText(); status.focus(); }
+    finally {
+      form.querySelectorAll<HTMLButtonElement>('[data-logo-inquiry] button').forEach(b => b.disabled = false); button.disabled = false;
+      progress.reset(); setSendLabel(button, logoInquiry.buttonText()); if (backButton) backButton.disabled = false;
+      // Fokus zur Meldung (Erfolg oder Fehler); der Bildschirmleser liest sie über role=status
+      status.focus({ preventScroll: sent });
+    }
   });
   // Optionale Angaben (Marc, 02.11.2026: „aus dem Weg räumen“): ein Knopf je Feld blendet es ein; Felder mit Inhalt
   // (Entwurf aus dem Konfigurator, Autofill des Browsers) sind von Anfang an offen. Ohne JavaScript bleibt alles sichtbar.

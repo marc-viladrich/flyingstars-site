@@ -367,6 +367,90 @@
   @keyframes sent-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   :global(html.motion-paused) span ~ :global(:where(.inquiry) .ask .sent-bar) { display: none; }
   @media (prefers-reduced-motion: reduce) { span ~ :global(:where(.inquiry) .ask .sent-bar) { display: none; } }
+  /* ── Sende-Ablauf (Marc, 17.12.2026; docs/sende-ablauf.md): Prüfung → Versand → Bestätigung am Senden-Knopf. Zustand an
+     der Formular-Box: data-send = check | wait | send | done (send-progress.ts), Aussehen je data-send-variant.
+     Die Beschriftung wechselt im selben Element; zwei unsichtbare Platzhalter halten die Breite der längsten. */
+  /* Der Fortschritt ist ehrlich unbestimmt: er läuft schnell an und wird immer langsamer, ohne vor der Antwort anzukommen
+     (Prüfung bis etwa ein Drittel, Versand bis kurz vor das Ziel); die Antwort schließt ihn. */
+  span ~ :global(:where(.inquiry) .ask) { --send-ease: cubic-bezier(0.08, 0.62, 0.2, 1); --send-dur-check: 7s; --send-dur-send: 10s; }
+  span ~ :global(:where(.inquiry) .ask .send-label) { display: inline-grid; justify-items: center; }
+  span ~ :global(:where(.inquiry) .ask .send-label::before) { content: attr(data-check); }
+  span ~ :global(:where(.inquiry) .ask .send-label::after) { content: attr(data-send); }
+  span ~ :global(:where(.inquiry) .ask .send-label::before), span ~ :global(:where(.inquiry) .ask .send-label::after) { height: 0; overflow: hidden; visibility: hidden; }
+  span ~ :global(:where(.inquiry) .ask[data-send] button[type=submit]) { cursor: progress; transform: none; }
+  /* Beschriftung gleitet nur mit erlaubter Bewegung ein: mit 0,01 ms Dauer (reduzierte Bewegung, Pause) blieb sie in WebKit
+     auf dem ersten Bild stehen, also unsichtbar. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(.motion-paused)) span ~ :global(:where(.inquiry) .ask[data-send=check] .send-label) { animation: send-label-check var(--dur-color) var(--ease-out); }
+    :global(html:not(.motion-paused)) span ~ :global(:where(.inquiry) .ask[data-send=send] .send-label) { animation: send-label-send var(--dur-color) var(--ease-out); }
+    :global(html:not(.motion-paused)) span ~ :global(:where(.inquiry) .ask[data-send=done] .send-label) { animation: send-label-done var(--dur-color) var(--ease-out); }
+  }
+  @keyframes send-label-check { from { opacity: 0; translate: 0 0.35em; } }
+  @keyframes send-label-send { from { opacity: 0; translate: 0 0.35em; } }
+  @keyframes send-label-done { from { opacity: 0; translate: 0 0.35em; } }
+  span ~ :global(:where(.inquiry) .ask .send-foot) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-width: 0; }
+  span ~ :global(:where(.inquiry) .ask .send-foot > *) { grid-area: 1 / 1; }
+  span ~ :global(:where(.inquiry) .ask .send-route) { display: none; }
+
+  /* Variante a „Füllung“: der weiße Knopf füllt sich von links mit dem Logoverlauf, ein Lichtstreif läuft darüber.
+     Der Verlauf steht fest und wird freigelegt (clip-path): er beginnt in Amber und ist erst am Ziel ganz zu sehen. */
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=a] button[type=submit]) { position: relative; overflow: hidden; isolation: isolate; }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=a] button[type=submit]::before) { content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--grad); clip-path: inset(0 100% 0 0); transition: clip-path var(--dur-standard) var(--ease-out); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=a]:is([data-send=check], [data-send=wait]) button[type=submit]::before) { clip-path: inset(0 66% 0 0); transition: clip-path var(--send-dur-check) var(--send-ease); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=a][data-send=send] button[type=submit]::before) { clip-path: inset(0 7% 0 0); transition: clip-path var(--send-dur-send) var(--send-ease); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=a][data-send=done] button[type=submit]::before) { clip-path: inset(0 0 0 0); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=a] button[type=submit]::after) { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 30%, rgb(var(--rgb-white) / 0.7) 50%, transparent 70%); translate: -100% 0; opacity: 0; }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=a]:is([data-send=check], [data-send=send]) button[type=submit]::after) { opacity: 1; animation: send-sheen var(--dur-ambient) var(--ease-ambient) infinite; }
+  @keyframes send-sheen { from { translate: -100% 0; } to { translate: 100% 0; } }
+
+  /* Variante b „Kontur“: der Knopf wird dunkel, an seiner Kontur läuft ein Lichtpunkt und zieht den Logoverlauf hinter
+     sich her (SVG, gleichmäßiges Tempo um die Ecken; Maße setzt send-progress.ts). */
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b] button[type=submit]) { position: relative; transition: background var(--dur-color), color var(--dur-color), border-color var(--dur-color), transform var(--dur-control); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b][data-send] button[type=submit]) { background: var(--fill-soft); color: var(--text); border-color: transparent; }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b] .send-ring) { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; opacity: 0; transition: opacity var(--dur-color); filter: drop-shadow(0 0 0.3125rem rgb(var(--rgb-logo-orchid) / 0.55)); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b][data-send] .send-ring) { opacity: 1; }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b] .send-ring rect) { fill: none; stroke-width: 2; }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b] .send-ring-track) { stroke: var(--line-emphasis); stroke-width: 1; }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b] .send-ring-bar) { stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b] .send-ring-spark) { stroke: var(--white); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 0.1px var(--len); stroke-dashoffset: 0px; }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b]:is([data-send=check], [data-send=wait]) .send-ring-bar) { stroke-dashoffset: calc(var(--len) * 0.7); transition: stroke-dashoffset var(--send-dur-check) var(--send-ease); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b]:is([data-send=check], [data-send=wait]) .send-ring-spark) { stroke-dashoffset: calc(var(--len) * -0.3); transition: stroke-dashoffset var(--send-dur-check) var(--send-ease); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b][data-send=send] .send-ring-bar) { stroke-dashoffset: calc(var(--len) * 0.07); transition: stroke-dashoffset var(--send-dur-send) var(--send-ease); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b][data-send=send] .send-ring-spark) { stroke-dashoffset: calc(var(--len) * -0.93); transition: stroke-dashoffset var(--send-dur-send) var(--send-ease); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b][data-send=done] .send-ring-bar) { stroke-dashoffset: 0px; transition: stroke-dashoffset var(--dur-standard) var(--ease-out); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b][data-send=done] .send-ring-spark) { stroke-dashoffset: calc(var(--len) * -1); opacity: 0; transition: stroke-dashoffset var(--dur-standard) var(--ease-out), opacity var(--dur-standard); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b]:is([data-send=check], [data-send=send]) .send-ring-spark) { animation: send-twinkle var(--dur-slow) var(--ease-ambient) infinite alternate; }
+  @keyframes send-twinkle { from { stroke-width: 2.5; } to { stroke-width: 4.5; } }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=b] .send-ring) { }
+
+  /* Variante c „Flugroute“: der Knopf nennt nur die Phase; an der Stelle des Datenschutz-Satzes fliegt ein Lichtpunkt die
+     drei Stationen Prüfung, Versand, Bestätigung ab (dieselbe Rasterzelle, nichts verschiebt sich). */
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=c] .send-route) { display: grid; gap: var(--space-2); visibility: hidden; opacity: 0; transition: opacity var(--dur-color), visibility 0s var(--dur-color); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=c] .privacy-line) { transition: opacity var(--dur-color), visibility 0s; }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=c][data-send] .privacy-line) { opacity: 0; visibility: hidden; transition: opacity var(--dur-color), visibility 0s var(--dur-color); }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=c][data-send] .send-route) { opacity: 1; visibility: visible; transition: opacity var(--dur-color), visibility 0s; }
+  span ~ :global(:where(.inquiry) .ask[data-send-variant=c][data-send] button[type=submit]) { opacity: 0.6; }
+  span ~ :global(:where(.inquiry) .ask .send-route-line) { position: relative; display: block; height: 0.125rem; margin: 0.3125rem 0.3125rem 0; border-radius: var(--radius-2); background: var(--line-medium); --at: 0%; }
+  span ~ :global(:where(.inquiry) .ask .send-route-line i) { position: absolute; inset: 0; border-radius: inherit; background: var(--grad); clip-path: inset(0 calc(100% - var(--at)) 0 0); transition: clip-path var(--dur-standard) var(--ease-out); }
+  span ~ :global(:where(.inquiry) .ask .send-route-line s) { position: absolute; top: 50%; width: 0.5rem; height: 0.5rem; margin: -0.25rem; border-radius: var(--radius-round); background: var(--ground); box-shadow: inset 0 0 0 1px var(--line-bold); transition: background var(--dur-color), box-shadow var(--dur-color); }
+  span ~ :global(:where(.inquiry) .ask .send-route-line s:nth-of-type(1)) { left: 0; --c: var(--logo-amber); }
+  span ~ :global(:where(.inquiry) .ask .send-route-line s:nth-of-type(2)) { left: 50%; --c: var(--logo-orchid); }
+  span ~ :global(:where(.inquiry) .ask .send-route-line s:nth-of-type(3)) { left: 100%; --c: var(--cyan); }
+  span ~ :global(:where(.inquiry) .ask .send-route-line b) { position: absolute; top: 50%; left: var(--at); width: 0.625rem; height: 0.625rem; margin: -0.3125rem; border-radius: var(--radius-round); background: var(--white); box-shadow: 0 0 0.5rem 0.0625rem rgb(var(--rgb-white) / 0.6); transition: left var(--dur-standard) var(--ease-out); }
+  span ~ :global(:where(.inquiry) .ask[data-send] .send-route-line s:nth-of-type(1)), span ~ :global(:where(.inquiry) .ask:is([data-send=send], [data-send=done]) .send-route-line s:nth-of-type(2)), span ~ :global(:where(.inquiry) .ask[data-send=done] .send-route-line s:nth-of-type(3)) { background: var(--c); box-shadow: none; }
+  span ~ :global(:where(.inquiry) .ask:is([data-send=check], [data-send=wait]) .send-route-line) { --at: 40%; }
+  span ~ :global(:where(.inquiry) .ask[data-send=send] .send-route-line) { --at: 93%; }
+  span ~ :global(:where(.inquiry) .ask[data-send=done] .send-route-line) { --at: 100%; }
+  span ~ :global(:where(.inquiry) .ask:is([data-send=check], [data-send=wait]) .send-route-line :is(i, b)) { transition-duration: var(--send-dur-check); transition-timing-function: var(--send-ease); }
+  span ~ :global(:where(.inquiry) .ask[data-send=send] .send-route-line :is(i, b)) { transition-duration: var(--send-dur-send); transition-timing-function: var(--send-ease); }
+  span ~ :global(:where(.inquiry) .ask:is([data-send=check], [data-send=send]) .send-route-line b) { animation: send-drone var(--dur-slow) var(--ease-ambient) infinite alternate; }
+  @keyframes send-drone { from { scale: 0.8; } to { scale: 1.15; } }
+  span ~ :global(:where(.inquiry) .ask .send-route ol) { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 0; padding: 0; list-style: none; font-size: var(--text-label); line-height: 1.2; color: var(--faint); }
+  span ~ :global(:where(.inquiry) .ask .send-route li) { transition: color var(--dur-color); }
+  span ~ :global(:where(.inquiry) .ask .send-route li:nth-child(2)) { text-align: center; }
+  span ~ :global(:where(.inquiry) .ask .send-route li:nth-child(3)) { text-align: right; }
+  span ~ :global(:where(.inquiry) .ask:is([data-send=check], [data-send=wait]) .send-route li:nth-child(1)), span ~ :global(:where(.inquiry) .ask[data-send=send] .send-route li:nth-child(2)), span ~ :global(:where(.inquiry) .ask[data-send=done] .send-route li:nth-child(3)) { color: var(--text); }
+  span ~ :global(:where(.inquiry) .ask[data-send=send] .send-route li:nth-child(1)), span ~ :global(:where(.inquiry) .ask[data-send=done] .send-route li:nth-child(-n+2)) { color: var(--muted); }
   /* Logo im zweiten Schritt (15.12.2026): Ablagefläche in Feldhöhe, gestrichelt wie die Knöpfe „Optional ergänzen“ */
   span ~ :global(:where(.inquiry) .ask .logo-pick[hidden]), span ~ :global(:where(.inquiry) .ask .logo-att[hidden]) { display: none; }
   span ~ :global(:where(.inquiry) .ask .logo-drop) { display: flex; align-items: center; gap: var(--space-2-5); min-height: 3rem; padding: var(--space-2) var(--space-3-5); border: 1px dashed var(--line-strong); border-radius: var(--radius-12); color: var(--muted); font-size: var(--text-base); cursor: pointer; transition: color var(--dur-control), border-color var(--dur-control); }

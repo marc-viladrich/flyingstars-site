@@ -1,5 +1,6 @@
 import { attachLogoFile, getLogoInquiry, removeLogoInquiry, clearLogoInquiry, logoInquiryReady, logoInquiryVersion } from './logo-inquiry.mjs';
 import { t } from '../i18n/ui.mjs';
+import { setSendLabel } from './send-progress';
 export function logoInquiryForm(form: HTMLFormElement) {
   const box = form.querySelector<HTMLElement>('[data-logo-inquiry]')!;
   // Marc, 15.12.2026: Logo im zweiten Schritt wählen (Klick, Tastatur oder Ablegen); gespeichert und gesendet wird es wie bisher
@@ -30,7 +31,7 @@ export function logoInquiryForm(form: HTMLFormElement) {
     const selected = getLogoInquiry();
     box.hidden = !selected || !(selected.original || selected.preview);
     if (pick) pick.hidden = !box.hidden;
-    if (box.hidden || !selected) { button.textContent = buttonText(); return; }
+    if (box.hidden || !selected) { setSendLabel(button, buttonText()); return; }
     // Runde 28, Designpass (Claude): Feld „Euer Logo“ mit zwei Kacheln (Original auf hellem Grund, weil Logos meist dunkel
     // auf transparent sind; Punktbild auf Bühnengrund), ein kurzer Hinweis darunter
     const label = document.createElement('span'); label.className = 'lbl'; label.id = 'logo-att-label'; label.textContent = t('logoMode.occasion');
@@ -54,7 +55,7 @@ export function logoInquiryForm(form: HTMLFormElement) {
     }
     const hint = document.createElement('span'); hint.className = 'hint'; hint.textContent = t('logoInquiry.purpose');
     box.append(label, list, hint);
-    button.textContent = buttonText();
+    setSendLabel(button, buttonText());
   };
   window.addEventListener('flyingstars:logo-inquiry', draw); void logoInquiryReady.then(draw);
   return {
