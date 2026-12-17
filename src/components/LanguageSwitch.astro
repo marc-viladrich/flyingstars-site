@@ -57,10 +57,14 @@ const popId = `lang-${id}`;
   .language-switch:has(> .lang-btn[aria-expanded="true"]) .lang-caret { transform: rotate(180deg); }
   @media (--nav-collapsed) { .lang-btn { height: 2.75rem; } }
 
-  @media (max-width: 24.3125em) {
-    .lang-btn { width: 2.75rem; gap: var(--space-1); padding: 0; justify-content: center; }
+  /* Handy (Marc, 17.12.2026): nur das Sprachkürzel, kein Übersetzungssymbol. Der Knopf ist optisch 2.375rem hoch wie
+     Pause und Menü; ::after hält die Trefferfläche bei 44 px (bei 6 px Abstand berühren sich die Flächen, überlappen nicht). */
+  @media (--mobile) {
+    .lang-btn { position: relative; height: 2.375rem; gap: var(--space-1); padding: 0 var(--space-2-75); }
+    .lang-btn::after { content: ""; position: absolute; inset: calc(-0.1875rem - 1px); }
     .lang-btn :global(.ico) { display: none; }
   }
+  @media (max-width: 24.3125em) { .lang-btn { padding: 0 var(--space-2); } }
 
   /* Liste wie „Anlässe“: öffnet beim Zeigen und per Fokus (auch Tippen), schließt mit kurzer Verzögerung. visibility
      statt clip-path, damit die Links geschlossen nicht per Tab erreichbar sind; ::before überbrückt den Abstand. */

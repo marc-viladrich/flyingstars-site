@@ -16,12 +16,12 @@
 /* Platz für Stationen des Schwarms: Die Section-ID ist der Stationsvertrag (schwarm.ts, plan()), darum greifen diese Regeln
    an IDs; scripts/himmel-stationen.test.mjs prüft, dass jede ID hier eine Station mit passender Bühne in DE/EN/NL ist.
    Runde 5: Breit füllt die Show-Folge die Höhe der Section; oben steht dafür weniger Leerraum (Marc, 18.11.2026) */
-@media (--folge-beside) { html:is(.reveal, .motion-paused) #warum-drohnen { padding-top: clamp(5rem, 6vw, 6.5rem); } }
+@media (--folge-beside) { html.stages #warum-drohnen { padding-top: clamp(5rem, 6vw, 6.5rem); } }
 /* Gestapelt: Höhe aus der Spaltenbreite (3 : 2), damit die Formation die Spalte füllt statt in einer festen Höhe klein zu
    bleiben (Marc, Runde 9: „auf Tablet … viel zu klein“; vorher höchstens 20rem, bei 820 px rund 300 px breit). Gleiche Regel
    wie die Bühne der Indoor-Reihe (Sustainability.astro); Wächter scripts/stacked-stages.test.mjs */
 @media (--folge-below) {
-  html:is(.reveal, .motion-paused) #warum-drohnen::after { content: ''; display: block; width: 100%; aspect-ratio: 3 / 2; min-height: 14rem; max-height: 32rem; }
+  html.stages #warum-drohnen::after { content: ''; display: block; width: 100%; min-width: 0; aspect-ratio: 3 / 2; min-height: 14rem; max-height: 32rem; }
 }
 
 /* Referenzen: Die zusätzlichen 6rem über dem Kopf (Luft für die hohe Maske der Bokkenrijders, 18.11.) sind seit dem Wal aus
@@ -35,9 +35,9 @@
 /* Himmelsfenster über dem Formular: die Anfrage zeigt, was man gerade beschreibt. Das Fenster steht im HTML
    (ContactForm.astro) und hält seinen Platz ab dem ersten Bild; der Schwarm übernimmt die Fläche nach seinem verzögerten
    Import (schwarm.ts), es springt nichts. Sichtbar nur, wo der Schwarm sicher kommt: mit JavaScript und IntersectionObserver
-   (html.reveal bzw. html.motion-paused, Inline-Skript im Kopf vor dem ersten Bild). Ohne bleibt die Fläche weg wie bisher.
+   (html.stages, Inline-Skript im Kopf vor dem ersten Bild; bleibt über Pause/Play stehen). Ohne bleibt die Fläche weg wie bisher.
    Wächter: scripts/himmel-formular-auftakt.test.mjs, tests/himmel-fenster-platz.spec.ts */
-html:is(.reveal, .motion-paused) .hm-own-form { display: block; }
+html.stages .hm-own-form { display: block; }
 .hm-own-form {
   height: 10.5rem;
   margin: calc(-1 * clamp(var(--space-5-5), 3vw, var(--space-9))) calc(-1 * clamp(var(--space-5-5), 3vw, var(--space-9))) 0;

@@ -61,6 +61,6 @@ test('das Himmelsfenster steht im HTML und hält seinen Platz, der Schwarm über
   // Platz nur, wo der Schwarm sicher kommt; ohne JavaScript bleibt die Fläche weg
   const css = read('src/styles/himmel.css');
   assert.match(css, /^\.hm-own \{ display: none; \}/m);
-  assert.match(css, /^html:is\(\.reveal, \.motion-paused\) \.hm-own-form \{ display: block; \}/m);
+  assert.match(css, /^html\.stages \.hm-own-form \{ display: block; \}/m);
   assert.doesNotMatch(css.match(/^\.hm-own-form \{[^}]*\}/m)[0], /display/, 'die Grundregel schaltet das Fenster nicht ohne JavaScript ein');
 });

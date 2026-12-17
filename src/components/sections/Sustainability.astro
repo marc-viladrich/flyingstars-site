@@ -187,7 +187,7 @@ const factItems = await Promise.all(facts.map(async (fact) => {
   .eco-staged > :global(.eco-staged-head) { grid-area: head; }
   .eco-staged > .eco-lead-copy { grid-area: copy; }
   .eco-stage { grid-area: stage; position: relative; display: none; margin: 0; }
-  :global(html:is(.reveal, .motion-paused)) .eco-stage { display: block; }
+  :global(html.stages) .eco-stage { display: block; }
   .eco-show { min-height: var(--stage-min); }
   /* Nachhaltigkeit der Startseite (show: eco): die Figuren sind flach (Schallwelle, Flotte) oder schmal (Blitz), die Bühne
      ist deshalb niedriger als die der Indoor-Reihe, gestapelt im Querformat 2 : 1 */
@@ -197,10 +197,10 @@ const factItems = await Promise.all(facts.map(async (fact) => {
   @media (--grid-expanded) { .eco-staged:has(.eco-head-xl) .eco-show[data-folge="eco"] { --stage-min: clamp(22rem, 36vw, 40rem); } }
   .eco-show canvas { position: absolute; left: 0; width: 100%; top: calc(-1 * var(--stage-bleed)); height: calc(100% + 2 * var(--stage-bleed)); pointer-events: none; }
   @media (--grid-expanded) {
-    :global(html:is(.reveal, .motion-paused)) .eco-staged { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; grid-template-areas: "head stage" "copy stage"; }
+    :global(html.stages) .eco-staged { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; grid-template-areas: "head stage" "copy stage"; }
     /* großer Kopf: die linke Spalte ist so breit wie „Kein Rauch.“ bzw. die Einleitung (max-content, die Einleitung ist auf 44ch begrenzt),
        die Bühne bekommt den ganzen Rest; mit 5 : 7 bräche der Kopf um oder die Formation würde schmaler als vorher */
-    :global(html:is(.reveal, .motion-paused)) .eco-staged:has(.eco-head-xl) { grid-template-columns: max-content minmax(0, 1fr); column-gap: clamp(var(--space-10), 5vw, var(--space-20)); }
+    :global(html.stages) .eco-staged:has(.eco-head-xl) { grid-template-columns: max-content minmax(0, 1fr); column-gap: clamp(var(--space-10), 5vw, var(--space-20)); }
     .eco-stage { align-self: center; }
   }
   /* Gestapelt: die Show-Bühne nimmt ihre Höhe aus der Spaltenbreite (3 : 2, 15–32rem) statt einer festen Höhe bis 22rem
