@@ -53,7 +53,7 @@ test('block scalar update preserves unrelated trailing bytes and reparses the ex
   assert.equal(yaml.parse(updated).a,value);
 });
 test('unsafe paths and invalid UTF-8 fail before editing',()=>{
-  for(const codec of Object.values(codecs))assert.throws(()=>codec.update('a: 1\n',['__proto__','x'],1),/Feldpfad/);
+  for(const [name,codec] of Object.entries(codecs))assert.throws(()=>codec.update(name==='json'?'{"a":1}\n':name==='markdown'?'---\na: 1\n---\n':'a: 1\n',['__proto__','x'],1),/Feldpfad/);
   assert.throws(()=>yaml.parse(Buffer.from([0xff])),/UTF-8/);
 });
 for(const codec of [json,yaml])test((codec===json?'JSON':'YAML')+' optional fields and nested absent objects roundtrip',()=>{
