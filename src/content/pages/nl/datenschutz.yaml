@@ -28,13 +28,13 @@ sections:
 
       **Google Tag Manager, Google Analytics en Google Ads.** Pas wanneer jullie toestemming geven voor ten minste een van beide categorieën, laadt de pagina Google Tag Manager van Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ierland. Daarover lopen uitsluitend de diensten waarvoor jullie toestemming hebben gegeven. We gebruiken Google Consent Mode v2: zonder toestemming stuurt de pagina geen verzoek naar Google. Wie toestemming geeft voor de categorie advertenties, staat daarnaast gepersonaliseerde advertenties en remarketing toe (zie hieronder).
 
-      *Bezoekers­statistieken (Google Analytics 4).* Met jullie toestemming registreert Google Analytics welke pagina's worden bekeken, hoe lang, met welk apparaat en welke browser en via welke weg jullie op de site zijn gekomen. Paginaadressen worden zonder zoekparameters doorgegeven, met uitzondering van campagnekenmerken (utm-parameters en Google-klik-ID's), waaraan we zien via welke advertentie of campagne jullie zijn gekomen. Volgens Google slaat Google Analytics 4 geen IP-adressen op. Google Analytics plaatst de cookies `_ga` en `_ga_<ID>` met een looptijd van maximaal twee jaar. De gebeurtenis­gegevens worden twee maanden bewaard en daarna verwijderd.
+      *Bezoekers­statistieken (Google Analytics 4).* Met jullie toestemming registreert Google Analytics welke pagina's worden bekeken, hoe lang, met welk apparaat en welke browser en via welke weg jullie op de site zijn gekomen. Daartoe behoren dezelfde anonieme gebruiksgebeurtenissen als bij de bereikmeting (zie hieronder). Paginaadressen worden zonder zoekparameters doorgegeven, met uitzondering van campagnekenmerken (utm-parameters en Google-klik-ID's), waaraan we zien via welke advertentie of campagne jullie zijn gekomen. Volgens Google slaat Google Analytics 4 geen IP-adressen op. Google Analytics plaatst de cookies `_ga` en `_ga_<ID>` met een looptijd van maximaal twee jaar. De gebeurtenis­gegevens worden twee maanden bewaard en daarna verwijderd.
 
       *Advertenties (Google Ads-conversietracking, conversielinker en remarketing).* Met jullie toestemming meten we of een aanvraag voortkomt uit een Google-advertentie. De conversielinker slaat daarvoor de klikinformatie van een advertentie op in de cookies `_gcl_au` en, als jullie via een advertentie komen, `_gcl_aw` (elk 90 dagen). Daarnaast meldt de pagina jullie paginaweergaven aan Google Ads, zodat we jullie later op andere websites en in Google Zoeken advertenties van FlyingStars kunnen tonen (remarketing). Google wijst jullie daarvoor gepseudonimiseerd toe aan een doelgroep; dat kunnen jullie ook uitzetten in de [advertentie-instellingen van Google](https://myadcenter.google.com/).
 
       Geslaagde aanvragen meldt de pagina alleen als onze server de verzending heeft bevestigd, en alleen met een willekeurige aanvraagreferentie. Bij het verzenden stuurt de Google-tag bovendien het in het formulier ingevulde e-mailadres als hashwaarde (SHA-256, niet in leesbare vorm) naar Google, zodat Google de aanvraag aan een advertentieklik kan koppelen (verbeterde conversies). Andere formulierinhoud wordt niet aan Google doorgegeven. Een bezoek aan de contact- of bedankpagina telt niet als aanvraag. Google kan gegevens doorgeven aan Google LLC in de VS; Google LLC is gecertificeerd onder het EU-US Data Privacy Framework (artikel 45 AVG). De rechtsgrond is jullie toestemming volgens § 25, lid 1 TDDDG en artikel 6, lid 1, onder a AVG. Meer informatie staat in de [privacyverklaring van Google](https://policies.google.com/privacy?hl=nl).
 
-      **Bereikmeting met Fathom Analytics.** Onafhankelijk van jullie keuze in het toestemmingsvenster tellen we paginaweergaven met Fathom Analytics van Conva Ventures Inc., Canada. Fathom plaatst geen cookies, heeft geen toegang tot jullie apparaat en slaat geen IP-adressen op; het IP-adres wordt alleen kort omgerekend tot een anonieme identificatie waarmee individuele bezoekers niet te herkennen zijn. Vastgelegd worden de bekeken pagina, de referrer, browser, apparaattype en land. Jullie browser laadt daarvoor een script van cdn.usefathom.com. De rechtsgrond is artikel 6, lid 1, onder f AVG; ons gerechtvaardigd belang is een dataspaarzame analyse van de bezoekersaantallen. Voor Canada geldt een adequaatheidsbesluit van de Europese Commissie (artikel 45 AVG). Meer informatie staat in de [privacyverklaring van Fathom](https://usefathom.com/legal/privacy).
+      **Bereikmeting met Fathom Analytics.** Onafhankelijk van jullie keuze in het toestemmingsvenster tellen we paginaweergaven met Fathom Analytics van Conva Ventures Inc., Canada. Fathom plaatst geen cookies, heeft geen toegang tot jullie apparaat en slaat geen IP-adressen op; het IP-adres wordt alleen kort omgerekend tot een anonieme identificatie waarmee individuele bezoekers niet te herkennen zijn. Vastgelegd worden de bekeken pagina, de referrer, browser, apparaattype en land. Daarnaast tellen we anonieme gebruiksgebeurtenissen, zoals klikken op contactmogelijkheden en knoppen, formulierstappen (zonder jullie invoer), geopende FAQ-vragen en hoe ver een pagina is gelezen. De site slaat daarvoor niets op jullie apparaat op. Jullie browser laadt daarvoor een script van cdn.usefathom.com. De rechtsgrond is artikel 6, lid 1, onder f AVG; ons gerechtvaardigd belang is een dataspaarzame analyse van de bezoekersaantallen en van het gebruik van onze pagina's. Voor Canada geldt een adequaatheidsbesluit van de Europese Commissie (artikel 45 AVG). Meer informatie staat in de [privacyverklaring van Fathom](https://usefathom.com/legal/privacy).
 
       **YouTube-video's.** Enkele referentiepagina's tonen showfilms van YouTube. Tot jullie op een video klikken, wordt niets van YouTube geladen; de voorbeeld­afbeelding komt van onze server. Pas de klik laadt de speler van youtube-nocookie.com (privacy­vriendelijke modus) van Google Ireland Limited. Daarbij ontvangt Google onder meer jullie IP-adres en informatie over het verzoek, en YouTube kan gegevens in jullie browser opslaan. Jullie browser onthoudt de klik in de lokale opslag; verdere video's laden toch pas wanneer jullie ze starten. De rechtsgrond is jullie toestemming door de klik volgens § 25, lid 1 TDDDG en artikel 6, lid 1, onder a AVG. Doorgifte aan Google LLC in de VS is mogelijk (EU-US Data Privacy Framework, artikel 45 AVG).
 
@@ -55,13 +55,13 @@ sections:
       Stand van zaken: 15 december 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: c029c6dec4df2e7b18861d74572e7e42dbd6d2136f26c5c987e266d99035a0ef
+translationSourceHash: c7ecd3c31d11f360785acbf403a433d24be0c6986abea6fac58aa21dd61f7049
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: c029c6dec4df2e7b18861d74572e7e42dbd6d2136f26c5c987e266d99035a0ef
+  sourceFingerprint: c7ecd3c31d11f360785acbf403a433d24be0c6986abea6fac58aa21dd61f7049
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -75,9 +75,9 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 12eb64b46c6bdd675b3fb6b24f19bf00c5d9e3841abbc8db41c047e9c77db423
-      targetFingerprint: 1ba8760b6fbe2b0b9d2707e5e511a14322e9d357131bb4ea5d63024a6b62ac96
-      status: adopted-existing
+      sourceFingerprint: 0c81a3341351e0d7ffb0147ba4181ae66afcf96ec4055a07c198aabaca3c5cf8
+      targetFingerprint: 9ecf72752bd75e254dcc06dfafed7d038a1618e7c5fec88ae30b22d4672307a7
+      status: reviewed
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17

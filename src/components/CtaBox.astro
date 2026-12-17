@@ -25,7 +25,7 @@ const H = level;
   </div>
   {/* *Begriff* in einer Zusage wird fett (Runde 3: „15 % Rabatt“), als Text gesetzt, nie als HTML */}
   {items && <ul class="promise-list" role="list">{items.map((item) => <li><Icon name={item.icon} size={22} class="g" /><span>{accentParts(item.text).map((p) => p.g ? <strong>{p.t}</strong> : p.t)}</span></li>)}</ul>}
-  <div class="actions"><a class="btn primary card-main" href={localHref(button.href)}>{button.label}</a></div>
+  <div class="actions"><a class="btn primary card-main" href={localHref(button.href)} data-track="cta_box">{button.label}</a></div>
 </div>
 <style>
   /* Liste (Marc, 12.12.2026: „sieht so off-balance aus … voll den Linksdrall“): Gesichter, Überschrift und Knopf stehen

@@ -45,7 +45,7 @@ const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '
     <div class="faq-body">
       {blocks.map((block, bi) => <div class="faq-group" id={block.id} aria-labelledby={block.headline ? `${block.id}-h` : undefined} role={block.headline ? 'group' : undefined}>
         {block.headline && <G class="faq-group-h" id={`${block.id}-h`}>{block.headline}</G>}
-        <div class="faq">{block.items.map(({ entry }, i) => <details data-disclosure open={openFirst && bi === 0 && i === 0}><summary>{Q ? <Q class="faq-q">{entry.data.question}</Q> : <span>{entry.data.question}</span>}<Icon name="plus" size={20} class="faq-ico" /></summary><div class="faq-panel" data-disclosure-panel><div class="answer" data-disclosure-content><FaqAnswer entry={entry} /></div></div></details>)}</div>
+        <div class="faq">{block.items.map(({ entry }, i) => <details data-disclosure data-faq={entry.id.split('/').pop()} open={openFirst && bi === 0 && i === 0}><summary>{Q ? <Q class="faq-q">{entry.data.question}</Q> : <span>{entry.data.question}</span>}<Icon name="plus" size={20} class="faq-ico" /></summary><div class="faq-panel" data-disclosure-panel><div class="answer" data-disclosure-content><FaqAnswer entry={entry} /></div></div></details>)}</div>
       </div>)}
       {closing && <CtaBox headline={closing.headline} text={closing.text} button={{ label: t('chopper404.requestAShow'), href: '/kontakt/' }} level={G} class="faq-cta" />}
     </div>

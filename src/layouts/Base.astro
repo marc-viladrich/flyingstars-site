@@ -38,6 +38,8 @@ const tracking = trackingConfig({
   gtm: import.meta.env.PUBLIC_GTM_ID ?? '',
 });
 const Consent = (tracking.ga || tracking.ads || tracking.gtm) ? (await import('../components/Consent.astro')).default : undefined;
+// Fathom-Events (Marc, 17.12.2026) unter derselben Bedingung wie das Fathom-Skript
+const Track = Consent ? (await import('../components/Track.astro')).default : undefined;
 // image: Seitenbild für og:image (als 1200 × 630-JPEG aus src/pages/og/[name].jpg.ts, ohne Angabe das Markenbild /og/flyingstars.jpg),
 // imageAlt: dessen Alternativtext; social: fertiges Vorschaubild (z. B. Cornerstone-Titelbild im Lichtraster) statt image; ogType: article
 // für Blogartikel; Slot „head“ für seitenspezifische Angaben (Structured Data)
@@ -124,7 +126,7 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
       <nav aria-label={t('base.mainNavigation')}>{site.nav.map((item, i) => item.children ? <div class="nav-drop"><span class="nav-drop-head"><a href={localHref(item.href)} aria-current={navState(item.href)}>{item.label}</a><button class="nav-drop-toggle" type="button" aria-expanded="false" aria-controls={`nav-sub-${i}`} aria-label={t('base.submenu', { label: item.label })}><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg></button></span><ul class="glide-list" id={`nav-sub-${i}`} style={`--n-items: ${item.children.length}`}>{!item.children.some((c) => c.href === item.href) && <li class="nav-drop-all"><a href={localHref(item.href)} aria-current={navState(item.href)}>{t('base.submenuOverview')}</a></li>}{item.children.map((c, j) => <li style={`--menu-order: ${j}`}><a href={localHref(c.href)} aria-current={navState(c.href)}>{c.label}</a></li>)}<li class="glide-mark" aria-hidden="true"></li></ul></div> : <a href={localHref(item.href)} aria-current={navState(item.href)}>{item.label}</a>)}</nav>
       <LanguageSwitch locale={locale} path={current} id="header" available={alternateLocales} />
       <button class="motion-btn" type="button" data-motion-toggle data-motion-pause={t('base.pauseMotion')} data-motion-resume={t('site.resumeMotion')} aria-pressed="false" aria-label={t('base.pauseMotion')} title={t('base.pauseMotion')}><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="6" width="3.2" height="12" rx="1" /><rect x="13.8" y="6" width="3.2" height="12" rx="1" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8a.8.8 0 0 0-1.2.7z" /></svg></button>
-      <a class="btn small primary" href={localHref(site.cta.href)}>{site.cta.label}</a>
+      <a class="btn small primary" href={localHref(site.cta.href)} data-track="header_cta">{site.cta.label}</a>
       <button class="menu-btn" type="button" data-menu-open aria-controls="mobile-menu" aria-expanded="false" aria-label={t('base.openMenu')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
     </header>
     {/* Kopfzeile des Menüs = Kopfzeile der Seite (gleiche Elemente, gleiche Abstände), damit beim Öffnen nichts springt (Marc, 02.11.2026) */}
@@ -143,7 +145,7 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
           <a style={`--menu-order: ${i}`} href={localHref(item.href)}>{item.label}</a>
         )}
         {!inNav('/blog/') && <a style={`--menu-order: ${site.nav.length}`} href={localHref("/blog/")}>Blog</a>}
-        <a style={`--menu-order: ${site.nav.length + Number(!inNav('/blog/'))}`} href={localHref(site.cta.href)}>{site.cta.label}</a>
+        <a style={`--menu-order: ${site.nav.length + Number(!inNav('/blog/'))}`} href={localHref(site.cta.href)} data-track="header_cta_mobil">{site.cta.label}</a>
       </nav>
     </dialog>
     <main id="main" class:list={{ 'content-page': !fullBleed, 'page-top': !flushTop }}><slot /></main>
@@ -158,6 +160,7 @@ const inNav = (href: string) => site.nav.some((item) => item.href === href);
       <div class="base mono"><span>© {new Date().getFullYear()} FlyingStars GmbH</span><nav aria-label={t('base.legal')}>{site.footer.legal.map((item) => <a href={localHref(item.href)}>{item.label}</a>)}</nav><button type="button" class="consent-reopen" data-consent-open hidden aria-label={t('consent.reopen')} title={t('consent.reopen')}><Icon name="cookie" size={18} /></button></div>
     </footer>
     {Consent && <Consent config={tracking} stylesUrl={consentStyles} />}
+    {Track && <Track />}
     {/* CaseStudy lädt den Himmel bei Bedarf selbst, sobald eine Showfolge den Kopf bespielt. */}
     {current === '/' ? <HimmelFolge /> : !hasShowSequence && <HimmelStart />}
     <script>

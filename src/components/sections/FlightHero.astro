@@ -40,7 +40,7 @@ const sources = video === videos.showreel ? heroVideoSources() : undefined;
          Im HTML steht nur das erste Wort: ohne JavaScript und bei reduzierter Bewegung bleibt es stehen. */}
     <h1 id="hero-h">{eyebrow && <><span class="kicker mono">{eyebrow}</span>{' '}</>}<span class="hl"><Accent text={headline} /></span>{words && words.length > 0 && <> <span class="word" data-rotate={words.map(word => `${word.value}.`).join('|')}><span class="w on">{`${words[0].value}.`}</span></span></>}</h1>
     <p class="lead">{text}</p>
-    <div class="actions"><a class="btn primary" href={localHref(cta.href)}>{fact(cta.label)}</a>{secondary && (tel ? <a class="btn" href={localHref(secondary.href)}><Icon name="phone" size={16} class="call-ico" />{fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')}</a> : <a class="btn" href={localHref(secondary.href)}>{fact(secondary.label)}</a>)}</div>
+    <div class="actions"><a class="btn primary" href={localHref(cta.href)} data-track="hero_cta">{fact(cta.label)}</a>{secondary && (tel ? <a class="btn" href={localHref(secondary.href)}><Icon name="phone" size={16} class="call-ico" />{fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')}</a> : <a class="btn" href={localHref(secondary.href)}>{fact(secondary.label)}</a>)}</div>
   </div>
   {stats && stats.length > 0 && <FactList items={stats} variant="spec" label={t('flighthero.keyFacts')} />}
 </section>
