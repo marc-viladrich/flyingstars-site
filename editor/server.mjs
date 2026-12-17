@@ -36,7 +36,7 @@ export function installStopFileWatcher(started,stopFile,{intervalMs=1000,exit=co
 }
 
 if(isMain(import.meta.url)){
- try{import.meta.resolve('astro-frontend-editor/astro/markers');}catch{throw Error('Diese Integration benötigt das veröffentlichte AFE-Paket 0.6.0 (package.json). Bitte npm ci mit Zugriff auf GitHub Packages ausführen; siehe docs/editor-designsprache.md.');}
+ try{import.meta.resolve('astro-frontend-editor/astro/markers');}catch{throw Error('Diese Integration benötigt das veröffentlichte AFE-Paket 0.6.1 (package.json). Bitte npm ci mit Zugriff auf GitHub Packages ausführen; siehe docs/editor-designsprache.md.');}
  const started=await runEditor();
  if(started&&process.env.AFE_STOP_FILE)installStopFileWatcher(started,process.env.AFE_STOP_FILE);
 }
