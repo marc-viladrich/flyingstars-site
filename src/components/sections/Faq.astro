@@ -55,6 +55,17 @@ const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '
 
 <script>
   import '../../scripts/details-disclosure';
+  import { jumpTo } from '../../scripts/faq-jump';
+
+  // Marc, 17.12.2026: Auf dem iPhone passierte beim Tippen auf eine Kategorie nichts, am Rechner sprang die Seite. Der Sprung
+  // hängt deshalb nicht mehr am Fragment-Sprung des Browsers, sondern läuft selbst (Ziel, Abstand unter der Kopfzeile über
+  // scroll-margin, Adresse mit #Kategorie). Wächter: scripts/faq-jump.test.mjs
+  document.querySelectorAll<HTMLAnchorElement>('.faq-jump a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (jumpTo(link.hash)) event.preventDefault();
+    });
+  });
 </script>
 
 <style>
@@ -69,6 +80,8 @@ const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '
   /* Frage als Überschrift im summary: sieht aus wie bisher */
   .faq-q { font: inherit; letter-spacing: inherit; margin: 0; color: inherit; }
   .faq-grouped .faq-group { scroll-margin-top: 5.5rem; }
+  /* Ziel eines Kategoriesprungs bekommt den Fokus (faq-jump.ts); kein Rahmen um die ganze Kategorie */
+  .faq-grouped .faq-group:focus { outline: none; }
 
   /* FAQ-Raster, Akkordeon und Gruppen (gescopt an Faq.astro, damit route-css es auf Nicht-FAQ-Seiten entfernt) */
   .faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--head-gap-content) clamp(var(--space-7), 5vw, var(--space-20)); align-items: start; }
@@ -109,6 +122,9 @@ const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '
   .faq-grouped .faq { border-top: 0; }
   @media (--nav-collapsed) {
     .faq-grouped .faq-group { grid-template-columns: 1fr; gap: var(--space-1-5); }
+    /* Sprung (faq-jump.ts): Kategorietitel landet direkt unter der Kopfzeile und klebt dort, statt unter dem Titel der
+       vorigen Kategorie. scroll-padding-top (5,5 rem, global.css) und Innenabstand der Kategorie werden herausgerechnet. */
+    .faq-grouped .faq-group { scroll-margin-top: calc(var(--nav-h) - 5.5rem - clamp(var(--space-7), 4vw, var(--space-12))); }
     .faq-grouped .faq-group-h { top: var(--nav-h); z-index: 2; padding: var(--space-3-5) 0 var(--space-3); background: color-mix(in srgb, var(--ground) 92%, transparent); backdrop-filter: blur(0.625rem); -webkit-backdrop-filter: blur(0.625rem); font-size: 1.5rem; }
     .faq-grouped .faq-group-h::before { display: inline; margin: 0 var(--space-2-5) 0 0; }
     /* Kopfzeile ausgewichen (nav-away, global.css): Kategorie rückt nach oben wie die Paket-Reiter */
