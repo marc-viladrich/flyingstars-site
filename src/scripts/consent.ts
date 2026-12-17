@@ -198,7 +198,9 @@ async function initConsent(element: HTMLElement) {
     }
     return stylesPromise;
   };
-  const shouldAutoShow = !previous && !/\/(datenschutz|impressum)\/$/.test(location.pathname);
+  // Rechtstexte ohne Banner lesbar halten, in allen Sprachen (Slugs aus src/i18n/url-slugs.mjs: /impressum/, /datenschutz/).
+  const LEGAL_PAGE = /\/(datenschutz|impressum|privacy-policy|legal-notice|privacy|juridische-kennisgeving)\/$/;
+  const shouldAutoShow = !previous && !LEGAL_PAGE.test(location.pathname);
   if (shouldAutoShow) await ensureConsentStyles();
   await CookieConsent.run({
     mode: 'opt-in', revision: consentRevision(config), autoShow: false,
@@ -333,7 +335,7 @@ async function initConsent(element: HTMLElement) {
       if (!record) { try { localStorage.removeItem(CONSENT_KEY); } catch { /* next read fails closed */ } }
       if (record && document.documentElement.classList.contains('show--consent') && !reopened) CookieConsent.hide();
       // Expired or cleared: ask again, as a fresh page load would.
-      if (!record && !/\/(datenschutz|impressum)\/$/.test(location.pathname)) void ensureConsentStyles().then(() => { CookieConsent.show(true); syncToggles(); }, () => {});
+      if (!record && !LEGAL_PAGE.test(location.pathname)) void ensureConsentStyles().then(() => { CookieConsent.show(true); syncToggles(); }, () => {});
       syncToggles();
     } else if (record) current = record; // Same choices, possibly re-saved with a later expiry.
     if (current) scheduleExpiry(current.expiresAt); else clearTimeout(expiryTimer);
