@@ -6,7 +6,7 @@ sections:
     headline: "Wij ontwerpen\njouw stukje hemel."
     words: [ { "_key": "k_82666e15854364d54a3f", "value": "Opnieuw" }, { "_key": "k_15bf5aebc23a1a9fea87", "value": "Uniek" }, { "_key": "k_e17a63a6eba973950fc3", "value": "Anders" }, { "_key": "k_13a7892bb90ecceca0d2", "value": "Spectaculair" } ]
     text: Met de ervaring van meer dan 150 droneshows in Duitsland en wereldwijd schilderen we jullie verhaal voor iedereen zichtbaar aan de nachthemel.
-    eyebrow: Droneshow boeken
+    eyebrow: Dronesshow in heel Europa boeken
     cta:
       label: Show aanvragen
       href: "#anfrage"
@@ -101,6 +101,7 @@ sections:
         _key: k_3a7e9c1b5d2f4a6c8e13
     quality: []
     _key: k_820f4f09cb95dca51817
+    logos: []
   - type: occasions
     id: anlaesse
     kicker: Evenementen
@@ -414,12 +415,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: aec05ff3f99f8ec4e98f1e56b7512839ec4ab64d59a807d002cbdfce611c3837
+translationSourceHash: f3af1253781e77e65b9aa1ff14fa730f8442844043f1315cf47d214d010a852e
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: aec05ff3f99f8ec4e98f1e56b7512839ec4ab64d59a807d002cbdfce611c3837
+  sourceFingerprint: f3af1253781e77e65b9aa1ff14fa730f8442844043f1315cf47d214d010a852e
   fields:
     - address: /description
       sourceFingerprint: 39629d49d615439cb0177086525a70638fca3821a371f08cdc018ab60fb18e20
@@ -1238,8 +1239,8 @@ translationEvidence:
       targetFingerprint: a554dfca60e7247003ed355ac5ef39f823765694dd620cbfd3069b7f34ef16e8
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/eyebrow
-      sourceFingerprint: b0402ed14b8c4c96043385d8cf83a7056c93b7804db2683c41e74a69108599df
-      targetFingerprint: ac233a5f25c17d43fce062d4c16c52b150ba9ec6d199088b70de5d5f0c44d91b
+      sourceFingerprint: 6e3d604456875823c564c1734ccd6d7c0d4e97905cd4ec7eccae794751573bef
+      targetFingerprint: a97dec2dd624d4c324a0eefd4c81b464bbfaf4184d99fcb3d2b5d8c8c816ea8c
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/headline
       sourceFingerprint: a00614835328d3cf6c557126a9398c7a574c5ed2152ac6df4fc928a33b35935f
