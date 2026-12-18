@@ -55,17 +55,18 @@ function month_start(string $month): \DateTimeImmutable
  * Berichtszeitraum eines Monats: ab $since (Launch, 'JJJJ-MM-TT'), höchstens bis heute (Berlin).
  * from/to als Tage; partial = Teilmonat (später Beginn oder laufender Monat); empty = keine Tage im Zeitraum.
  */
-function report_period(string $month, string $since, \DateTimeInterface $now): array
+function report_period(string $month, string $since, \DateTimeInterface $now, string $until = ''): array
 {
     $start = month_start($month);
     $first = $start->format('Y-m-d');
     $last = $start->modify('last day of this month')->format('Y-m-d');
     $today = berlin_now($now)->format('Y-m-d');
     $from = $since !== '' && $since > $first ? $since : $first;
-    $to = $today < $last ? $today : $last;
+    $to = min($today, $last, $until !== '' ? $until : $last);
     return [
         'month' => $month, 'first' => $first, 'last' => $last, 'from' => $from, 'to' => $to,
-        'lateStart' => $from > $first, 'running' => $to < $last, 'partial' => $from > $first || $to < $last, 'empty' => $from > $to,
+        'lateStart' => $from > $first, 'running' => $to < $last && $to === $today, 'cut' => $to < $last && $to !== $today,
+        'partial' => $from > $first || $to < $last, 'empty' => $from > $to,
     ];
 }
 
@@ -88,7 +89,7 @@ function period_short(array $p): string
 {
     $name = MONTHS_DE[(int) substr($p['month'], 5, 2) - 1];
     if ($p['lateStart']) return $name . ' (ab ' . (int) substr($p['from'], 8, 2) . '.' . (int) substr($p['from'], 5, 2) . '.)';
-    if ($p['running']) return $name . ' (bis ' . (int) substr($p['to'], 8, 2) . '.' . (int) substr($p['to'], 5, 2) . '.)';
+    if ($p['running'] || $p['cut']) return $name . ' (bis ' . (int) substr($p['to'], 8, 2) . '.' . (int) substr($p['to'], 5, 2) . '.)';
     return $name;
 }
 
@@ -241,6 +242,8 @@ function leads_for(array $p, ?string $dir, string $counterSince, array $events):
         arsort($occasions);
         return ['count' => $count, 'source' => 'server', 'occasions' => $occasions, 'buckets' => $buckets];
     }
+    // Vor dem Event-Start (alte Website bzw. Launch-Tag) gibt es weder Serverzählung noch Fathom-Ereignisse.
+    if ($p['to'] < EVENTS_SINCE) return ['count' => 0, 'source' => 'untracked', 'occasions' => [], 'buckets' => []];
     $occasions = [];
     foreach (LEAD_OCCASIONS as $event => $id) if (($events["lead_occasion_$event"] ?? 0) > 0) $occasions[$id] = $events["lead_occasion_$event"];
     $count = (int) ($events['lead_sent'] ?? 0);
@@ -313,7 +316,7 @@ function report_model(array $p, array $pp, array $cur, array $prev, array $leads
     return [
         'month' => $p['month'], 'title' => month_name($p['month']), 'range' => period_range($p), 'period' => $p,
         'since' => $since, 'firstMonth' => $prevPeriod === null, 'created' => berlin_now($now)->format('d.m.Y'),
-        'leads' => $leads + ['compare' => compare($leads['count'], $prevLeads['count'], $prevLeads['source'] === 'none' ? null : $prevPeriod)],
+        'leads' => $leads + ['compare' => compare($leads['count'], $prevLeads['count'], in_array($prevLeads['source'], ['none', 'untracked'], true) ? null : $prevPeriod)],
         'traffic' => [
             ['Besucher*innen', de_int($cur['visitors']), compare($cur['visitors'], $prev['visitors'], $prevPeriod)],
             ['Seitenaufrufe', de_int($cur['pageviews']), compare($cur['pageviews'], $prev['pageviews'], $prevPeriod)],
@@ -402,7 +405,10 @@ function report_mail(array $m, string $prefix = ''): array
     $p = $m['period'];
     $leads = $m['leads'];
     $count = (int) $leads['count'];
+    $legacy = $leads['source'] === 'untracked';
     $partialNote = match (true) {
+        ($m['note'] ?? '') !== '' => $m['note'] . ': ' . $m['range'],
+        $p['cut'] => 'Teilzeitraum: ' . $m['range'],
         $p['lateStart'] && $p['running'] => 'Teilmonat ab dem Launch, laufend: ' . $m['range'],
         $p['lateStart'] => 'Teilmonat ab dem Launch: ' . $m['range'],
         $p['running'] => 'Laufender Monat: ' . $m['range'],
@@ -410,15 +416,22 @@ function report_mail(array $m, string $prefix = ''): array
     };
     $dm = fn (string $iso) => (int) substr($iso, 8, 2) . '.' . (int) substr($iso, 5, 2) . '.';
     $titleSuffix = match (true) {
-        $p['lateStart'] && $p['running'] => ' (' . $dm($p['from']) . '–' . $dm($p['to']) . ')',
+        ($p['lateStart'] && $p['running']) || $p['cut'] => ' (' . $dm($p['from']) . '–' . $dm($p['to']) . ')',
         $p['lateStart'] => ' (ab ' . $dm($p['from']) . ')',
         $p['running'] => ' (bis ' . $dm($p['to']) . ')',
         default => '',
     };
     $leadWord = $count === 1 ? 'Anfrage' : 'Anfragen';
-    $subject = $prefix . 'FlyingStars · Monatsbericht ' . $m['title'] . $titleSuffix . ' · ' . de_int($count) . ' ' . $leadWord;
+    // Alte Website (vor dem Event-Start): keine Anfragenzählung, Hauptzahl sind die Besucher*innen.
+    $heroNumber = $legacy ? $m['traffic'][0][1] : de_int($count);
+    $heroWord = $legacy ? 'Besucher*innen' : $leadWord;
+    $subject = $prefix . 'FlyingStars · Monatsbericht ' . $m['title'] . $titleSuffix . ' · ' . $heroNumber . ' ' . $heroWord;
     $compareLead = $leads['compare'] ?? null;
-    $firstLine = $m['firstMonth'] ? 'Erster Monat, kein Vergleich' : ($compareLead ?? 'Vormonat ohne Zählung');
+    $firstLine = match (true) {
+        $legacy => 'Ohne Vergleichszeitraum',
+        $m['firstMonth'] => 'Erster Monat, kein Vergleich',
+        default => $compareLead ?? 'Vormonat ohne Zählung',
+    };
 
     // Anfragen nach Anlass und Showgröße
     $occRows = [];
@@ -429,9 +442,11 @@ function report_mail(array $m, string $prefix = ''): array
         ? 'Serverzählung: jede versendete Anfrage.'
         : 'Fathom-Wert (Ereignis „Anfrage bestätigt“); Anfragen von Besucher*innen mit Werbeblocker fehlen.'
             . (isset($leads['serverSince']) ? ' Serverzählung seit ' . short_day($leads['serverSince']) . ': ' . de_int($leads['serverCount']) . '.' : '');
-    $leadCard = $count > 0
+    $leadCard = $legacy
+        ? report_card('Anfragen', report_empty('Die alte Website hat Anfragen nicht gezählt.'))
+        : ($count > 0
         ? report_card('Anfragen nach Anlass', report_rows($occRows) . ($bucketRows ? '<p style="margin:18px 0 0;">' . label('Showgröße') . '</p>' . report_rows($bucketRows) : ''), e($leadNote))
-        : report_card('Anfragen nach Anlass', report_empty('Keine Anfragen im Zeitraum.'), e($leadNote));
+        : report_card('Anfragen nach Anlass', report_empty('Keine Anfragen im Zeitraum.'), e($leadNote)));
 
     $funnelRows = array_map(fn ($f) => [e($f['label']), de_int($f['n']), $f['share']], $m['funnel']);
     $visits = max(1, array_sum(array_column($m['sources'], 1)));
@@ -442,8 +457,8 @@ function report_mail(array $m, string $prefix = ''): array
     $clicks = array_map(fn ($r) => [e($r[0]), de_int($r[1])], [...$m['contact'], ...$m['config']]);
 
     $hero = kicker('Monatsbericht · ' . $m['title'])
-        . '<p class="num big" style="margin:6px 0 0;font:500 76px/1 ' . DISPLAY . ';letter-spacing:-0.03em;color:' . C['head'] . ';">' . de_int($count) . '</p>'
-        . '<p style="margin:10px 0 0;font:500 22px/1.25 ' . DISPLAY . ';color:' . C['head'] . ';">' . $leadWord . '</p>'
+        . '<p class="num big" style="margin:6px 0 0;font:500 76px/1 ' . DISPLAY . ';letter-spacing:-0.03em;color:' . C['head'] . ';">' . $heroNumber . '</p>'
+        . '<p style="margin:10px 0 0;font:500 22px/1.25 ' . DISPLAY . ';color:' . C['head'] . ';">' . $heroWord . '</p>'
         . '<p class="num" style="margin:12px 0 0;font:400 16px/1.55 ' . BODY . ';color:' . C['muted'] . ';">' . e($firstLine) . '</p>'
         . ($partialNote !== '' ? '<p class="num" style="margin:4px 0 0;font:400 16px/1.55 ' . BODY . ';color:' . C['muted'] . ';">' . str_replace(e($m['range']), '<span style="white-space:nowrap;">' . e($m['range']) . '</span>', e($partialNote)) . '</p>' : '');
 
@@ -452,12 +467,12 @@ function report_mail(array $m, string $prefix = ''): array
         row('36px 40px 0', $hero),
         row('28px 40px 0', $leadCard),
         row('20px 40px 0', report_card('Besuche', report_tiles($m['traffic']))),
-        row('20px 40px 0', report_card('Weg zur Anfrage', report_rows($funnelRows), e('Anteil jeweils vom Schritt davor. Besucher*innen mit bestätigter Anfrage: ' . $m['leadRate'] . '.' . ($m['period']['from'] < EVENTS_SINCE ? ' Die Ereignisse werden erst seit dem Abend des 17.12.2026 erfasst.' : '')))),
+        $legacy ? '' : row('20px 40px 0', report_card('Weg zur Anfrage', report_rows($funnelRows), e('Anteil jeweils vom Schritt davor. Besucher*innen mit bestätigter Anfrage: ' . $m['leadRate'] . '.' . ($m['period']['from'] < EVENTS_SINCE ? ' Die Ereignisse werden erst seit dem Abend des 17.12.2026 erfasst.' : '')))),
         row('20px 40px 0', report_card('Herkunft der Besuche', ($sources ? report_rows($sources) : report_empty('Keine Besuche im Zeitraum.'))
             . ($refs ? '<p style="margin:18px 0 0;">' . label('Verweisende Websites') . '</p>' . report_rows($refs) : '')
             . ($devices ? '<p style="margin:18px 0 0;">' . label('Geräte') . '</p>' . report_rows($devices) : ''), $refs ? 'Verweisende Websites zählen auch Besuche über Anzeigen mit, Google liegt deshalb über „Suchmaschinen“.' : '')),
         row('20px 40px 0', report_card('Meistbesuchte Seiten', $pages ? report_rows($pages) : report_empty('Keine Seitenaufrufe im Zeitraum.'), 'Seitenaufrufe je Pfad, Sprachfassungen getrennt.')),
-        row('20px 40px 0', report_card('Kontaktwege und Konfigurator', report_rows($clicks), 'Klicks auf Telefon, E-Mail, WhatsApp und Videocall; Konfigurator auf der Preisseite.')),
+        $legacy ? '' : row('20px 40px 0', report_card('Kontaktwege und Konfigurator', report_rows($clicks), 'Klicks auf Telefon, E-Mail, WhatsApp und Videocall; Konfigurator auf der Preisseite.')),
         team_footer([
             'Zeitraum <span style="white-space:nowrap;">' . e($m['range']) . '</span> (Berliner Zeit)',
             'Besuche und Klicks: Fathom, ohne Besucher*innen mit Werbeblocker.',
@@ -465,22 +480,23 @@ function report_mail(array $m, string $prefix = ''): array
         ]),
     ]);
 
-    $text = ['FlyingStars · Monatsbericht ' . $m['title'], '', de_int($count) . " $leadWord", $firstLine];
+    $text = ['FlyingStars · Monatsbericht ' . $m['title'], '', "$heroNumber $heroWord", $firstLine];
     if ($partialNote !== '') $text[] = $partialNote;
     $section = function (string $title, array $lines) use (&$text) { array_push($text, '', strtoupper($title), ...$lines); };
-    $section('Anfragen nach Anlass', $count > 0 ? array_map(fn ($id, $n) => report_occasion_label((string) $id) . ': ' . de_int($n), array_keys($leads['occasions']), $leads['occasions']) : ['Keine Anfragen im Zeitraum.']);
+    if ($legacy) $section('Anfragen', ['Die alte Website hat Anfragen nicht gezählt.']);
+    else $section('Anfragen nach Anlass', $count > 0 ? array_map(fn ($id, $n) => report_occasion_label((string) $id) . ': ' . de_int($n), array_keys($leads['occasions']), $leads['occasions']) : ['Keine Anfragen im Zeitraum.']);
     if ($bucketRows) $section('Showgröße', array_map(fn ($b) => BUCKET_LABELS[$b] . ': ' . de_int($leads['buckets'][$b]), array_keys(array_filter($leads['buckets']))));
-    $text[] = $leadNote;
+    if (!$legacy) $text[] = $leadNote;
     $section('Besuche', array_map(fn ($t) => $t[0] . ': ' . $t[1] . ($t[2] ? ' (' . $t[2] . ')' : ''), $m['traffic']));
-    $section('Weg zur Anfrage', [...array_map(fn ($f) => $f['label'] . ': ' . de_int($f['n']) . ($f['share'] !== '' ? ' (' . $f['share'] . ')' : ''), $m['funnel']), 'Besucher*innen mit bestätigter Anfrage: ' . $m['leadRate']]);
+    if (!$legacy) $section('Weg zur Anfrage', [...array_map(fn ($f) => $f['label'] . ': ' . de_int($f['n']) . ($f['share'] !== '' ? ' (' . $f['share'] . ')' : ''), $m['funnel']), 'Besucher*innen mit bestätigter Anfrage: ' . $m['leadRate']]);
     $section('Herkunft der Besuche', [...array_map(fn ($r) => "$r[0]: " . de_int($r[1]) . " ($r[2])", $m['sources']), ...array_map(fn ($r) => "Verweis $r[0]: " . de_int($r[1]), $m['referrers']), ...array_map(fn ($r) => "Gerät $r[0]: $r[2]", $m['devices'])]);
     $section('Meistbesuchte Seiten', array_map(fn ($r) => "$r[0]: " . de_int($r[1]), $m['pages']));
-    $section('Kontaktwege und Konfigurator', array_map(fn ($r) => "$r[0]: " . de_int($r[1]), [...$m['contact'], ...$m['config']]));
+    if (!$legacy) $section('Kontaktwege und Konfigurator', array_map(fn ($r) => "$r[0]: " . de_int($r[1]), [...$m['contact'], ...$m['config']]));
     array_push($text, '', 'Zeitraum ' . $m['range'] . ' (Berliner Zeit). Besuche und Klicks: Fathom, ohne Besucher*innen mit Werbeblocker.', '');
 
     // head() setzt $css in die Regel für ≤ 620 px; die Kennzahlen stapeln sich erst unter 480 px (zweite Regel).
     $css = '.card td.cap{padding-left:18px!important;padding-right:18px!important}.big{font-size:64px!important}}'
         . '@media (max-width:480px){.tile{display:block!important;width:100%!important;padding:10px 0 6px!important}';
-    $preheader = implode(' · ', [de_int($count) . " $leadWord", $m['traffic'][0][1] . ' Besucher*innen', $m['traffic'][1][1] . ' Seitenaufrufe']);
+    $preheader = implode(' · ', $legacy ? [$m['traffic'][0][1] . ' Besucher*innen', $m['traffic'][1][1] . ' Seitenaufrufe'] : [de_int($count) . " $leadWord", $m['traffic'][0][1] . ' Besucher*innen', $m['traffic'][1][1] . ' Seitenaufrufe']);
     return ['subject' => $subject, 'text' => implode("\n", $text), 'html' => head($subject, $css) . shell($preheader, $rows), 'images' => ['logo', 'line']];
 }

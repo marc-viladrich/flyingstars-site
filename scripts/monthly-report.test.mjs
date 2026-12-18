@@ -49,6 +49,10 @@ test('Monatsgrenzen in Berliner Zeit: Standardmonat, Vormonat, Teilmonat ab Laun
   const feb = call('report_period', '2028-02', '2026-12-15', '2028-03-01T06:00:00Z');
   assert.deepEqual([feb.from, feb.to, feb.partial], ['2028-02-01', '2028-02-29', false]);
   assert.throws(() => call('report_period', '2027-13', '', '2028-01-01T00:00:00Z'));
+  // Einmaliger Teilzeitraum (Dezember vor dem Relaunch): abgeschnitten, nicht laufend
+  const cut = call('report_period', '2026-12', '2026-12-01', '2026-12-18T15:00:00Z', '2026-12-16');
+  assert.deepEqual([cut.from, cut.to, cut.lateStart, cut.running, cut.cut, cut.partial], ['2026-12-01', '2026-12-16', false, false, true, true]);
+  assert.equal(call('period_range', cut), '1.–16.12.2026');
 });
 
 test('Vergleich: Prozent nur gegen einen vollen Vormonat, gegen einen Teilmonat nur der Wert, ohne Vormonat nichts', { skip }, () => {
@@ -137,8 +141,9 @@ test('Leere Daten: null überall, keine Division durch null, verständliche Leer
 });
 
 test('Optionen und Geheimnisse', { skip }, () => {
-  assert.deepEqual(call('report_args', ['x.php', '--month=2026-12', '--dry-run=/tmp/a.html'], ''), { month: '2026-12', dry: '/tmp/a.html', to: [], test: false });
-  assert.deepEqual(call('report_args', ['x.php'], '--to=hey@example.test,kaputt --test'), { month: '', dry: '', to: ['hey@example.test'], test: true });
+  assert.deepEqual(call('report_args', ['x.php', '--month=2026-12', '--dry-run=/tmp/a.html'], ''), { month: '2026-12', dry: '/tmp/a.html', to: [], test: false, since: '', until: '', note: '' });
+  assert.deepEqual(call('report_args', ['x.php'], '--to=hey@example.test,kaputt --test'), { month: '', dry: '', to: ['hey@example.test'], test: true, since: '', until: '', note: '' });
+  assert.deepEqual(call('report_args', ['x.php', '--month=2026-12', '--since=2026-12-01', '--until=2026-12-16', '--note=Alte_Website'], ''), { month: '2026-12', dry: '', to: [], test: false, since: '2026-12-01', until: '2026-12-16', note: 'Alte Website' });
   assert.throws(() => call('report_args', ['x.php', '--monat=2026-12'], ''));
   assert.equal(call('scrub', 'Fehler mit geheim123456 drin', ['geheim123456', '']), 'Fehler mit *** drin');
 });

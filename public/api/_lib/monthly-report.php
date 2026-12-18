@@ -26,13 +26,17 @@ function report_args(array $argv, string $env): array
 {
     $args = array_slice($argv, 1);
     if (trim($env) !== '') $args = [...$args, ...preg_split('/\s+/', trim($env))];
-    $out = ['month' => '', 'dry' => '', 'to' => [], 'test' => false];
+    $out = ['month' => '', 'dry' => '', 'to' => [], 'test' => false, 'since' => '', 'until' => '', 'note' => ''];
     foreach ($args as $a) {
         if (preg_match('/^--month=(\d{4}-\d{2})$/D', $a, $m)) $out['month'] = $m[1];
         elseif ($a === '--dry-run') $out['dry'] = 'monatsbericht.html';
         elseif (preg_match('/^--dry-run=(.+)$/D', $a, $m)) $out['dry'] = $m[1];
         elseif (preg_match('/^--to=(.+)$/D', $a, $m)) $out['to'] = mailbox_list($m[1]);
         elseif ($a === '--test') $out['test'] = true;
+        // Einmalige Teilzeiträume, z. B. Dezember vor dem Relaunch: --since=2026-12-01 --until=2026-12-16 --note=Alte_Website
+        elseif (preg_match('/^--since=(\d{4}-\d{2}-\d{2})$/D', $a, $m)) $out['since'] = $m[1];
+        elseif (preg_match('/^--until=(\d{4}-\d{2}-\d{2})$/D', $a, $m)) $out['until'] = $m[1];
+        elseif (preg_match('/^--note=(.+)$/D', $a, $m)) $out['note'] = str_replace('_', ' ', $m[1]);
         else throw new \InvalidArgumentException("Unbekannte Option: $a");
     }
     return $out;
@@ -126,19 +130,20 @@ function report_main(array $argv): int
         if ($token === '') throw new \RuntimeException('FATHOM_API_TOKEN fehlt in report.php');
         $recipients = $opt['to'] ?: mailbox_list(cfg($report, 'REPORT_TO'));
         if (!$recipients && $opt['dry'] === '') throw new \RuntimeException('Keine Empfänger (REPORT_TO)');
-        $since = cfg($report, 'REPORT_SINCE', '2026-12-15');
+        $since = $opt['since'] !== '' ? $opt['since'] : cfg($report, 'REPORT_SINCE', '2026-12-15');
         $fathom = ['site' => cfg($report, 'FATHOM_SITE_ID', 'ZYLTRKAR'), 'hostname' => cfg($report, 'FATHOM_HOSTNAME', 'https://flyingstars.art')];
         $leadsDir = cfg($report, 'REPORT_LEADS_DIR') === 'off' ? null : (cfg($report, 'REPORT_LEADS_DIR') ?: leads_dir($contact, getenv('FS_CONTACT_CONFIG') ?: DEFAULT_CONTACT_CONFIG));
         $counterSince = cfg($report, 'REPORT_COUNTER_SINCE') ?: ($leadsDir !== null ? leads_since($leadsDir) : '');
 
         $get = fathom_client($token);
-        $p = report_period($month, $since, $now);
+        $p = report_period($month, $since, $now, $opt['until']);
         $pp = report_period(previous_month($month), $since, $now);
         $serverCur = $leadsDir !== null && $counterSince !== '' && $counterSince <= $p['from'];
         $serverPrev = $leadsDir !== null && $counterSince !== '' && $counterSince <= $pp['from'];
         $cur = fathom_month($get, $fathom, $p, true, !$serverCur);
         $prev = fathom_month($get, $fathom, $pp, false, false);
         $model = report_model($p, $pp, $cur, $prev, leads_for($p, $leadsDir, $counterSince, $cur['events']), leads_for($pp, $leadsDir, $counterSince, $prev['events']), $since, $now);
+        $model['note'] = $opt['note'];
         $mail = report_mail($model, $opt['test'] ? '[Test] ' : '');
 
         if ($opt['dry'] !== '') {

@@ -81,6 +81,18 @@ Exitcode 0 bei Erfolg, 1 bei Fehler. Eine Zeile je Lauf geht nach stderr (Cron-L
 
 `php-cgi` hat ein Zeitlimit von 30 s; das Skript setzt es auf 300 s. Ein Lauf braucht etwa 25 Fathom-Abfragen und lokal rund 8 s (Limit der Fathom-API: 600 Anfragen je Stunde und 5 gleichzeitig, Abfragen hier nacheinander). Jede Abfrage hat 20 s Zeitlimit und bis zu drei Versuche bei 429, 5xx oder Netzfehler.
 
+## Dezember 2026: vor und nach dem Relaunch
+
+Marc (18.12.2026): Dezember erscheint in zwei Berichten. `REPORT_SINCE` steht deshalb auf `2026-12-17`; der Cronlauf am 01.01.2027 berichtet über den 17.–31.12. (neue Website, Serverzählung mit den drei vor dem Deploy von Hand nachgetragenen Anfragen vom 17./18.12.).
+
+Der Teil davor ist ein einmaliger Lauf:
+
+```sh
+php-cgi -q …/monthly-report.php --month=2026-12 --since=2026-12-01 --until=2026-12-16 --note=Alte_Website_vor_dem_Relaunch --to=hey@marcviladrich.com --test
+```
+
+`--since`/`--until` setzen einen Teilzeitraum, `--note` ersetzt den Hinweis unter der Hauptzahl (Unterstrich = Leerzeichen). Endet der Zeitraum vor `EVENTS_SINCE` (18.12.2026, Beginn der Fathom-Ereignisse), zeigt die Mail die Besucher*innen als Hauptzahl und lässt Anfragen nach Anlass, Weg zur Anfrage und Kontaktwege weg: Die alte Website hat diese Zahlen nicht erfasst.
+
 ## Fehler
 
 Scheitert der Bericht (Fathom antwortet nicht oder mit einem Fehler, SMTP lehnt ab, Konfiguration fehlt), geht eine kurze Klartextmail an `REPORT_ERROR_TO` mit Grund und dem Befehl zum erneuten Ausführen. Die Meldungen nennen nur Pfad und HTTP-Status bzw. SMTP-Code, nie Schlüssel, Passwort oder Antworttext; vorsichtshalber werden Schlüssel und Passwort zusätzlich aus jeder Meldung entfernt. Scheitert auch die Fehlermail (SMTP selbst kaputt), steht der Fehler nur im Cron-Log.
