@@ -41,8 +41,9 @@ export function mailConfig(env: MailEnv) {
   // Testkopie nur an ein ausdrücklich genanntes Postfach (nie an den Absender: das ist in Produktion FlyingStars' eigenes
   // Postfach). Nur Umschlagempfänger, kein doppeltes RCPT.
   const copy = test && isMailbox(env.CONTACT_TEST_COPY) ? env.CONTACT_TEST_COPY! : '';
-  const bcc = isMailbox(env.CONTACT_BCC) ? env.CONTACT_BCC! : '';
-  const copies = [copy, bcc].filter(Boolean);
+  // Blindkopie an ein oder mehrere Postfächer, kommagetrennt; ungültige Einträge fallen weg.
+  const bcc = (env.CONTACT_BCC ?? '').split(',').map((a) => a.trim()).filter((a) => isMailbox(a));
+  const copies = [copy, ...bcc].filter(Boolean);
   return { host, port, user, pass, from, to, copy, copies, recipients: uniqueMailboxes([to, ...copies]), test };
 }
 

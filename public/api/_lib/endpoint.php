@@ -372,8 +372,9 @@ function mail_config(Env $env): ?array
     $sink = $test && $host === '127.0.0.1' && $port === 2465;
     if ($host === '' || $user === '' || $pass === '' || $from === '' || $to === '' || (!$sink && $port !== 465 && $port !== 587) || !is_mailbox($from) || !is_mailbox($to)) return null;
     $copy = $test && is_mailbox($env->get('CONTACT_TEST_COPY')) ? $env->get('CONTACT_TEST_COPY') : '';
-    $bcc = is_mailbox($env->get('CONTACT_BCC')) ? $env->get('CONTACT_BCC') : '';
-    $copies = filled([$copy, $bcc]);
+    // Blindkopie an ein oder mehrere Postfächer, kommagetrennt; ungültige Einträge fallen weg.
+    $bcc = array_values(array_filter(array_map(fn ($a) => js_trim($a), explode(',', $env->get('CONTACT_BCC'))), fn ($a) => is_mailbox($a)));
+    $copies = filled([$copy, ...$bcc]);
     $config = ['host' => $host, 'port' => $port, 'user' => $user, 'pass' => $pass, 'from' => $from, 'to' => $to, 'copy' => $copy, 'copies' => $copies, 'recipients' => unique_mailboxes([$to, ...$copies]), 'test' => $test];
     if ($env->get('SMTP_CAFILE') !== '') $config['cafile'] = $env->get('SMTP_CAFILE');
     return $config;

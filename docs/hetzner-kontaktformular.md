@@ -66,6 +66,6 @@ Der erste echte HTTP-Aufruf folgt mit dem ersten Release, das `api/contact.php` 
 | `CONTACT_TO` | Marc | Anfrage-Postfach von FlyingStars |
 | `TURNSTILE_SECRET` | Testschlüssel `1x0000000000000000000000000000000AA` | `kunden/flyingstars/turnstile/TURNSTILE_SECRET` |
 | `CONTACT_TEST_COPY` | ggf. gesetzt | leeren (wirkt nur im Testmodus) |
-| `CONTACT_BCC` | prüfen | gewünschte Blindkopie oder leer |
+| `CONTACT_BCC` | prüfen | gewünschte Blindkopie(n), kommagetrennt, oder leer |
 
 `SMTP_*`, `CONTACT_FROM`, `SITE_NAME` und `CONTACT_SIGNING_KEY` bleiben. Danach eine echte Anfrage auf `flyingstars.art` und eine auf der Preview schicken: Produktion ohne `[Test FlyingStars-Formular]` im Betreff an FlyingStars, Preview mit Kennzeichen an Marc.

@@ -44,7 +44,7 @@ const NOW = Date.UTC(2026, 11, 8, 13, 32, 7, 123); // Dienstag, 8. Dezember 2026
 const ORIGIN = 'https://flyingstars.example';
 const KEY = 'test-signing-key-0123456789';
 const BASE = { SMTP_HOST: 'smtp.example.test', SMTP_PORT: '587', SMTP_USER: 'team@flyingstars.example', SMTP_PASS: 'geheim', CONTACT_FROM: 'team@flyingstars.example', CONTACT_TO: 'anfragen@flyingstars.example', SITE_NAME: 'FlyingStars' };
-const FULL = { ...BASE, CONTACT_BCC: 'kopie@example.test', TURNSTILE_SECRET: 'turnstile-secret', CONTACT_SIGNING_KEY: KEY };
+const FULL = { ...BASE, CONTACT_BCC: 'kopie@example.test, zweite-kopie@example.test', TURNSTILE_SECRET: 'turnstile-secret', CONTACT_SIGNING_KEY: KEY };
 const PASS = { success: true, hostname: 'flyingstars.example' };
 const publicFile = (path) => readFileSync(new URL(`../public${path}`, import.meta.url));
 const ASSETS = { fetch: async (request) => { try { return new Response(publicFile(new URL(request.url ?? request).pathname)); } catch { return new Response(null, { status: 404 }); } } };
