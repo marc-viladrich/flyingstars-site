@@ -425,7 +425,7 @@ function report_mail(array $m, string $prefix = ''): array
     // Alte Website (vor dem Event-Start): keine Anfragenzählung, Hauptzahl sind die Besucher*innen.
     $heroNumber = $legacy ? $m['traffic'][0][1] : de_int($count);
     $heroWord = $legacy ? 'Besucher*innen' : $leadWord;
-    $subject = $prefix . 'FlyingStars · Monatsbericht ' . $m['title'] . $titleSuffix . ' · ' . $heroNumber . ' ' . $heroWord;
+    $subject = $prefix . 'FlyingStars · Fathom-Analytics-Monatsbericht ' . $m['title'] . $titleSuffix . ' · ' . $heroNumber . ' ' . $heroWord;
     $compareLead = $leads['compare'] ?? null;
     $firstLine = match (true) {
         $legacy => 'Ohne Vergleichszeitraum',
@@ -456,14 +456,14 @@ function report_mail(array $m, string $prefix = ''): array
     $pages = array_map(fn ($r) => ['<span style="word-break:break-all;">' . e($r[0]) . '</span>', de_int($r[1])], $m['pages']);
     $clicks = array_map(fn ($r) => [e($r[0]), de_int($r[1])], [...$m['contact'], ...$m['config']]);
 
-    $hero = kicker('Monatsbericht · ' . $m['title'])
+    $hero = kicker('Fathom-Analytics-Monatsbericht · ' . $m['title'])
         . '<p class="num big" style="margin:6px 0 0;font:500 76px/1 ' . DISPLAY . ';letter-spacing:-0.03em;color:' . C['head'] . ';">' . $heroNumber . '</p>'
         . '<p style="margin:10px 0 0;font:500 22px/1.25 ' . DISPLAY . ';color:' . C['head'] . ';">' . $heroWord . '</p>'
         . '<p class="num" style="margin:12px 0 0;font:400 16px/1.55 ' . BODY . ';color:' . C['muted'] . ';">' . e($firstLine) . '</p>'
         . ($partialNote !== '' ? '<p class="num" style="margin:4px 0 0;font:400 16px/1.55 ' . BODY . ';color:' . C['muted'] . ';">' . str_replace(e($m['range']), '<span style="white-space:nowrap;">' . e($m['range']) . '</span>', e($partialNote)) . '</p>' : '');
 
     $rows = implode('', [
-        team_header('Monatsbericht'),
+        team_header('Fathom Analytics'),
         row('36px 40px 0', $hero),
         row('28px 40px 0', $leadCard),
         row('20px 40px 0', report_card('Besuche', report_tiles($m['traffic']))),
@@ -480,7 +480,7 @@ function report_mail(array $m, string $prefix = ''): array
         ]),
     ]);
 
-    $text = ['FlyingStars · Monatsbericht ' . $m['title'], '', "$heroNumber $heroWord", $firstLine];
+    $text = ['FlyingStars · Fathom-Analytics-Monatsbericht ' . $m['title'], '', "$heroNumber $heroWord", $firstLine];
     if ($partialNote !== '') $text[] = $partialNote;
     $section = function (string $title, array $lines) use (&$text) { array_push($text, '', strtoupper($title), ...$lines); };
     if ($legacy) $section('Anfragen', ['Die alte Website hat Anfragen nicht gezählt.']);
