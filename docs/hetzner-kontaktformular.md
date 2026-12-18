@@ -7,7 +7,7 @@ Stand 08.12.2026. Launch auf Hetzner Webhosting L am 15.12.2026; bis dahin bleib
 | Datei | Aufgabe |
 | --- | --- |
 | `public/api/contact.php` | Einstieg. Apache schreibt `/api/contact` intern hierher um (Regel in der `.htaccess`, Branch `hetzner/pipeline`); das Formular postet weiter auf `/api/contact`. |
-| `public/api/_lib/*.php` | Logik: `endpoint.php` (Ablauf wie `contact.ts`), `ratelimit.php` (Rate-Limit, nur Hetzner), `mails.php` (Vorlagen wie `src/server/contact-mails.mjs`), `mime.php`, `smtp.php` (PHP-Streams, 587 STARTTLS / 465 TLS, Zertifikatsprüfung), `logo.php` (Logo-Anhänge), `form.php` (Anfrage, Formulardaten), `data.php`, `util.php` (JavaScript-Semantik: Längen in UTF-16, `trim`, Wahrheitswerte). |
+| `public/api/_lib/*.php` | Logik: `endpoint.php` (Ablauf wie `contact.ts`), `ratelimit.php` (Rate-Limit, nur Hetzner), `leads.php` (Anfragen-Zähler für den [Monatsbericht](monatsbericht.md), nur Hetzner), `mails.php` (Vorlagen wie `src/server/contact-mails.mjs`), `mime.php`, `smtp.php` (PHP-Streams, 587 STARTTLS / 465 TLS, Zertifikatsprüfung), `logo.php` (Logo-Anhänge), `form.php` (Anfrage, Formulardaten), `data.php`, `util.php` (JavaScript-Semantik: Längen in UTF-16, `trim`, Wahrheitswerte). |
 | `public/api/_lib/.htaccess` | `Require all denied`: die Bibliotheken sind nicht direkt aufrufbar. |
 | `public/api/_lib/contact-data.json` | Übersetzungen, Grenzen, Anlässe, Kontaktdaten, Parameter des Ab-Preises, Datumsformate, Mailschrift. Erzeugt von `scripts/contact-php-data.mjs` aus denselben Modulen wie die Pages Function; beim Build schreibt `scripts/contact-php-build.mjs` sie frisch nach `dist/`. Nie von Hand ändern. |
 | `deploy/hetzner/contact.config.example.php` | Vorlage der Konfiguration, ohne Werte. |
@@ -18,7 +18,7 @@ Die Mailbilder (`media/mail/*.png|gif`) liest der Endpoint aus dem ausgelieferte
 
 ## Konfiguration
 
-Datei `/usr/home/gbg9jya/flyingstars/config/contact.php` (Modus 600, außerhalb des Webroots; anderer Pfad über die Umgebungsvariable `FS_CONTACT_CONFIG`). Sie gibt ein Array mit denselben Namen wie die Variablen im Pages-Projekt zurück: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_FROM`, `CONTACT_TO`, `CONTACT_BCC`, `CONTACT_TEST_MODE`, `CONTACT_TEST_COPY`, `SITE_NAME`, `TURNSTILE_SECRET`, `CONTACT_SIGNING_KEY`, dazu optional `SMTP_TRANSCRIPT` (Mitschrift zur Fehlersuche, siehe Vorlage), `CONTACT_RATE_DIR` und `CONTACT_TRUSTED_PROXIES` (Rate-Limit, unten). Fehlt die Datei oder ein Pflichtwert, antwortet der Endpoint wie auf Cloudflare mit `state: 'not-configured'`.
+Datei `/usr/home/gbg9jya/flyingstars/config/contact.php` (Modus 600, außerhalb des Webroots; anderer Pfad über die Umgebungsvariable `FS_CONTACT_CONFIG`). Sie gibt ein Array mit denselben Namen wie die Variablen im Pages-Projekt zurück: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_FROM`, `CONTACT_TO`, `CONTACT_BCC`, `CONTACT_TEST_MODE`, `CONTACT_TEST_COPY`, `SITE_NAME`, `TURNSTILE_SECRET`, `CONTACT_SIGNING_KEY`, dazu optional `SMTP_TRANSCRIPT` (Mitschrift zur Fehlersuche, siehe Vorlage), `CONTACT_RATE_DIR` und `CONTACT_TRUSTED_PROXIES` (Rate-Limit, unten) sowie `CONTACT_LEADS_DIR` (Anfragen-Zähler, Standard `/usr/home/gbg9jya/flyingstars/leads`, `off` schaltet ab; [monatsbericht.md](monatsbericht.md)). Fehlt die Datei oder ein Pflichtwert, antwortet der Endpoint wie auf Cloudflare mit `state: 'not-configured'`.
 
 **Produktion und Previews getrennt (seit 08.12.2026):** Previews lesen `/usr/home/gbg9jya/flyingstars/config/contact.preview.php` (gleicher Ordner und Aufbau, Modus 600; bei `FS_CONTACT_CONFIG` entsprechend `<name>.preview.php`). Preview heißt: Host `preview.flyingstars.art` oder das Release liegt unter `_previews/` (`is_preview()` in `endpoint.php`). Previews laufen immer im Testmodus (`CONTACT_TEST_MODE` wird dort auf `true` gesetzt, Bestätigungen gehen an `CONTACT_TO` der Preview-Datei, nie an eine eingetippte Adresse). Fehlt `contact.preview.php`, antwortet das Formular der Preview mit `state: 'not-configured'` und verschickt nichts; die Produktionsdatei liest eine Preview nie. Das Rate-Limit teilen sich beide (`contact-rate`). Test: `scripts/contact-config.test.mjs`.
 
@@ -46,6 +46,7 @@ Werte aus gopass, nie über die Kommandozeile ausgeben:
 node scripts/contact-php-data.mjs           # Daten neu erzeugen (nach Änderungen an Texten, Preisen, Anlässen)
 node --test scripts/contact-php.test.mjs    # PHP gegen Pages Function
 node --test scripts/contact-ratelimit.test.mjs  # Rate-Limit
+node --test scripts/contact-leads.test.mjs      # Anfragen-Zähler
 for f in public/api/contact.php public/api/_lib/*.php; do php -l "$f"; done
 ```
 
