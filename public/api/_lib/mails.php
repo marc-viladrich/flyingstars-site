@@ -50,9 +50,9 @@ function head(string $title, string $css = ''): string
 function shell(string $preheader, string $rows): string
 {
     $g = C['ground'];
-    return "<body style=\"margin:0;padding:0;background:$g;\">"
+    return "<body bgcolor=\"$g\" style=\"margin:0;padding:0;background:$g;\">"
         . "<div style=\"display:none;max-height:0;overflow:hidden;opacity:0;color:$g;\">" . e($preheader) . '</div>'
-        . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:$g;\"><tr><td align=\"center\" style=\"padding:0;\">"
+        . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"$g\" style=\"background:$g;\"><tr><td align=\"center\" bgcolor=\"$g\" style=\"padding:0;\">"
         . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">$rows</table></td></tr></table></body></html>";
 }
 
@@ -92,7 +92,7 @@ function grad_word(string $escaped): string
 function quote(string $text): string
 {
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-        . '<td width="2" style="width:2px;background:' . C['accent'] . ';"></td><td style="padding:2px 0 2px 18px;font:400 16px/1.6 ' . BODY . ';color:' . C['text'] . ';">' . text_block($text) . '</td></tr></table>';
+        . '<td width="2" bgcolor="' . C['accent'] . '" style="width:2px;background:' . C['accent'] . ';"></td><td style="padding:2px 0 2px 18px;font:400 16px/1.6 ' . BODY . ';color:' . C['text'] . ';">' . text_block($text) . '</td></tr></table>';
 }
 
 function mail_link(string $email): string
@@ -111,7 +111,7 @@ function facts(string $caption, array $rows, string $note = ''): string
     $filled = array_values(array_filter($rows, fn ($r) => truthy($r[1])));
     $cell = fn ($k, $v, $last) => '<tr><td class="k num" width="120" style="padding:12px 0 ' . ($last ? 22 : 0) . 'px 24px;vertical-align:top;font:400 14px/1.5 ' . BODY . ';color:' . C['faint'] . ';">' . e($k) . '</td>'
         . '<td class="v num" style="padding:12px 24px ' . ($last ? 22 : 0) . 'px 0;vertical-align:top;font:400 16px/1.5 ' . BODY . ';color:' . C['text'] . ";\">$v</td></tr>";
-    $out = '<table role="presentation" class="facts" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' . C['surface'] . ';border:1px solid ' . C['line'] . ';border-radius:6px;">'
+    $out = '<table role="presentation" class="facts" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' . C['surface'] . '" style="background:' . C['surface'] . ';border:1px solid ' . C['line'] . ';border-radius:6px;">'
         . '<tr><td class="cap" colspan="2" style="padding:22px 24px 6px;">' . label($caption) . '</td></tr>';
     foreach ($filled as $i => [$k, $v]) $out .= $cell($k, $v, $note === '' && $i === count($filled) - 1);
     if ($note !== '') $out .= '<tr><td class="cap" colspan="2" style="padding:18px 24px 22px;font:400 14px/1.6 ' . BODY . ';color:' . C['muted'] . ';">' . e($note) . '</td></tr>';
@@ -172,7 +172,7 @@ function large_lead_badge(): string
 function large_box(string $drones): string
 {
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0;"><tr>'
-        . '<td class="num" style="padding:14px 18px;border:1px solid ' . C['accent'] . ';border-radius:6px;background:' . C['surface'] . ';font:500 18px/1.4 ' . DISPLAY . ';color:' . C['text'] . ';">'
+        . '<td class="num" bgcolor="' . C['surface'] . '" style="padding:14px 18px;border:1px solid ' . C['accent'] . ';border-radius:6px;background:' . C['surface'] . ';font:500 18px/1.4 ' . DISPLAY . ';color:' . C['text'] . ';">'
         . '<span style="font:500 12px/1 ' . DISPLAY . ';letter-spacing:0.08em;text-transform:uppercase;color:' . C['accent'] . ';">' . e(large_lead_badge()) . '</span><br>'
         . '<span style="display:inline-block;margin-top:8px;">' . e($drones) . ' Drohnen</span></td></tr></table>';
 }
@@ -322,7 +322,7 @@ function confirmation_mail(array $q, \Closure $t): array
 
     $rows = implode('', [
         '<tr><td align="center" style="padding:32px 40px 0;">' . logo($link(localized_path('/', $L))) . '</td></tr>',
-        '<tr><td align="center" style="padding:16px 0 0;"><img class="hero" src="cid:chopper" width="420" height="312" alt="' . e($t('mail.confirm.chopperAlt')) . '" style="display:block;width:420px;height:312px;border:0;margin:0 auto;"></td></tr>',
+        '<tr><td align="center" style="padding:16px 0 0;"><img class="hero" src="cid:chopper" width="420" height="312" alt="' . e($t('mail.confirm.chopperAlt')) . '" style="display:block;width:420px;height:312px;border:0;border-radius:6px;margin:0 auto;"></td></tr>',
         row('16px 40px 0', kicker($t('mail.confirm.kicker')) . h1(grad_word(e($headline)))
             . '<p style="margin:18px 0 0;font:400 17px/1.6 ' . BODY . ';color:' . C['muted'] . ';">' . keep_last(e($intro)) . '</p>'),
         row('32px 40px 0', facts($t('mail.confirm.summary'), array_map(fn ($r) => [$r[0], $r[0] === $logoLabel ? implode('<br>', array_map(fn ($a) => e($a), $attachments)) : (truthy($r[1]) ? e($r[1]) : $r[1])], $factList))),
