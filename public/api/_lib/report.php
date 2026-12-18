@@ -23,6 +23,8 @@ const SOURCE_LABELS = ['Direct' => 'Direkt', 'Organic' => 'Suchmaschinen', 'Paid
 const DEVICE_LABELS = ['Phone' => 'Smartphone', 'Desktop' => 'Desktop', 'Tablet' => 'Tablet'];
 const BUCKET_LABELS = ['<200' => 'bis 199 Drohnen', '200-399' => '200–399', '400-699' => '400–699', '700+' => 'ab 700', 'offen' => 'Drohnenzahl offen'];
 const NNBSP = "\u{202F}";
+/** Ab diesem Tag (Berlin) sendet die Seite Fathom-Events; davor ist der Weg zur Anfrage unvollständig. */
+const EVENTS_SINCE = '2026-12-18';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Zeitraum
@@ -176,8 +178,20 @@ function fathom_month(\Closure $get, array $cfg, array $p, bool $full, bool $lea
     $out['sources'] = $full ? fathom_grouped($get, $cfg, $p, 'referrer_source', 'visits', 20) : [];
     $out['referrers'] = $full ? merge_referrers(fathom_grouped($get, $cfg, $p, 'referrer_hostname', 'visits', 50)) : [];
     $out['devices'] = $full ? fathom_grouped($get, $cfg, $p, 'device_type', 'visits', 10) : [];
-    $out['pages'] = $full ? fathom_grouped($get, $cfg, $p, 'pathname', 'pageviews', 8) : [];
+    $out['pages'] = $full ? array_slice(merge_paths(fathom_grouped($get, $cfg, $p, 'pathname', 'pageviews', 30)), 0, 8) : [];
     return $out;
+}
+
+/** Pfade mit und ohne Schrägstrich am Ende zusammenfassen (/drohnenshow-preise = /drohnenshow-preise/). */
+function merge_paths(array $rows): array
+{
+    $sum = [];
+    foreach ($rows as [$path, $n]) {
+        $key = ($path !== '' && !str_ends_with($path, '/') && !preg_match('/\.[a-z0-9]+$/i', $path)) ? "$path/" : $path;
+        $sum[$key] = ($sum[$key] ?? 0) + $n;
+    }
+    arsort($sum);
+    return array_map(fn ($k, $n) => [(string) $k, $n], array_keys($sum), array_values($sum));
 }
 
 /** Verweisende Websites zusammengefasst (Google in allen Länderdomains und als App, Bing …), ohne „direkt“. */
@@ -438,10 +452,10 @@ function report_mail(array $m, string $prefix = ''): array
         row('36px 40px 0', $hero),
         row('28px 40px 0', $leadCard),
         row('20px 40px 0', report_card('Besuche', report_tiles($m['traffic']))),
-        row('20px 40px 0', report_card('Weg zur Anfrage', report_rows($funnelRows), e('Anteil jeweils vom Schritt davor. Besucher*innen mit bestätigter Anfrage: ' . $m['leadRate'] . '.'))),
+        row('20px 40px 0', report_card('Weg zur Anfrage', report_rows($funnelRows), e('Anteil jeweils vom Schritt davor. Besucher*innen mit bestätigter Anfrage: ' . $m['leadRate'] . '.' . ($m['period']['from'] < EVENTS_SINCE ? ' Die Ereignisse werden erst seit dem Abend des 17.12.2026 erfasst.' : '')))),
         row('20px 40px 0', report_card('Herkunft der Besuche', ($sources ? report_rows($sources) : report_empty('Keine Besuche im Zeitraum.'))
             . ($refs ? '<p style="margin:18px 0 0;">' . label('Verweisende Websites') . '</p>' . report_rows($refs) : '')
-            . ($devices ? '<p style="margin:18px 0 0;">' . label('Geräte') . '</p>' . report_rows($devices) : ''))),
+            . ($devices ? '<p style="margin:18px 0 0;">' . label('Geräte') . '</p>' . report_rows($devices) : ''), $refs ? 'Verweisende Websites zählen auch Besuche über Anzeigen mit, Google liegt deshalb über „Suchmaschinen“.' : '')),
         row('20px 40px 0', report_card('Meistbesuchte Seiten', $pages ? report_rows($pages) : report_empty('Keine Seitenaufrufe im Zeitraum.'), 'Seitenaufrufe je Pfad, Sprachfassungen getrennt.')),
         row('20px 40px 0', report_card('Kontaktwege und Konfigurator', report_rows($clicks), 'Klicks auf Telefon, E-Mail, WhatsApp und Videocall; Konfigurator auf der Preisseite.')),
         team_footer([
