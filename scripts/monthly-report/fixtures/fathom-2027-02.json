@@ -1,0 +1,200 @@
+{
+ "total@2027-02-01": [
+  {
+   "visits": "1342",
+   "uniques": "1342",
+   "pageviews": "3518",
+   "avg_duration": "151.4",
+   "bounce_rate": "58.2"
+  }
+ ],
+ "total@2027-01-01": [
+  {
+   "visits": "1187",
+   "uniques": "1187",
+   "pageviews": "3290",
+   "avg_duration": "163.0",
+   "bounce_rate": "60.1"
+  }
+ ],
+ "event:form_start@2027-02-01": [
+  {
+   "conversions": "96"
+  }
+ ],
+ "event:form_step_2@2027-02-01": [
+  {
+   "conversions": "41"
+  }
+ ],
+ "event:form_submit@2027-02-01": [
+  {
+   "conversions": "19"
+  }
+ ],
+ "event:lead_sent@2027-02-01": [
+  {
+   "conversions": "16"
+  }
+ ],
+ "event:contact_phone@2027-02-01": [
+  {
+   "conversions": "7"
+  }
+ ],
+ "event:contact_email@2027-02-01": [
+  {
+   "conversions": "11"
+  }
+ ],
+ "event:contact_whatsapp@2027-02-01": [
+  {
+   "conversions": "3"
+  }
+ ],
+ "event:contact_video_call@2027-02-01": [
+  {
+   "conversions": "2"
+  }
+ ],
+ "event:config_start@2027-02-01": [
+  {
+   "conversions": "88"
+  }
+ ],
+ "event:config_to_inquiry@2027-02-01": [
+  {
+   "conversions": "9"
+  }
+ ],
+ "event:config_to_inquiry_bar@2027-02-01": [
+  {
+   "conversions": "4"
+  }
+ ],
+ "event:lead_sent@2027-01-01": [
+  {
+   "conversions": "13"
+  }
+ ],
+ "event:lead_occasion_corporate@2027-02-01": [
+  {
+   "conversions": "6"
+  }
+ ],
+ "event:lead_occasion_private@2027-02-01": [
+  {
+   "conversions": "5"
+  }
+ ],
+ "event:lead_occasion_agency@2027-02-01": [
+  {
+   "conversions": "2"
+  }
+ ],
+ "event:lead_occasion_concert_festival@2027-02-01": [
+  {
+   "conversions": "1"
+  }
+ ],
+ "group:referrer_source@2027-02-01": [
+  {
+   "visits": "561",
+   "referrer_source": "Organic"
+  },
+  {
+   "visits": "402",
+   "referrer_source": "Direct"
+  },
+  {
+   "visits": "298",
+   "referrer_source": "Paid/campaign"
+  },
+  {
+   "visits": "61",
+   "referrer_source": "Referral"
+  },
+  {
+   "visits": "20",
+   "referrer_source": "Social"
+  }
+ ],
+ "group:referrer_hostname@2027-02-01": [
+  {
+   "visits": "402",
+   "referrer_hostname": ""
+  },
+  {
+   "visits": "690",
+   "referrer_hostname": "www.google.com"
+  },
+  {
+   "visits": "88",
+   "referrer_hostname": "www.google.de"
+  },
+  {
+   "visits": "37",
+   "referrer_hostname": "www.hochzeitsportal24.de"
+  },
+  {
+   "visits": "21",
+   "referrer_hostname": "www.bing.com"
+  },
+  {
+   "visits": "14",
+   "referrer_hostname": "l.instagram.com"
+  },
+  {
+   "visits": "9",
+   "referrer_hostname": "www.ecosia.org"
+  }
+ ],
+ "group:device_type@2027-02-01": [
+  {
+   "visits": "771",
+   "device_type": "Phone"
+  },
+  {
+   "visits": "548",
+   "device_type": "Desktop"
+  },
+  {
+   "visits": "23",
+   "device_type": "Tablet"
+  }
+ ],
+ "group:pathname@2027-02-01": [
+  {
+   "pageviews": "1104",
+   "pathname": "/"
+  },
+  {
+   "pageviews": "612",
+   "pathname": "/drohnenshow-preise/"
+  },
+  {
+   "pageviews": "301",
+   "pathname": "/en/"
+  },
+  {
+   "pageviews": "288",
+   "pathname": "/hochzeit/"
+  },
+  {
+   "pageviews": "246",
+   "pathname": "/referenzen/"
+  },
+  {
+   "pageviews": "171",
+   "pathname": "/faq/"
+  },
+  {
+   "pageviews": "133",
+   "pathname": "/kontakt/"
+  },
+  {
+   "pageviews": "97",
+   "pathname": "/nl/"
+  }
+ ]
+}

@@ -57,6 +57,7 @@ if (($job['mode'] ?? 'raw') === 'fallback' && preg_match('/^multipart\/form-data
 }
 
 $mails = [];
+$leads = [];
 $sendFail = $job['sendFail'] ?? [];
 $env = new Env(
     $job['config'],
@@ -77,7 +78,9 @@ $env = new Env(
     fn () => (float) $job['now'],
     // Rate-Limit: Liste der Antworten je Versandversuch (true = senden), fehlt = kein Limit
     isset($job['admit']) ? function () use (&$job) { return (bool) array_shift($job['admit']); } : null,
+    // Anfragen-Zähler: 'capture' sammelt die Zeilendaten, 'throw' prüft, dass ein Fehler den Versand nicht stört
+    isset($job['record']) ? function (array $lead) use (&$leads, $job) { if ($job['record'] === 'throw') throw new \RuntimeException('Platte voll'); $leads[] = $lead; return true; } : null,
 );
 $response = handle($request, $env);
 foreach ($tmp ?? [] as $path) @unlink($path);
-echo js_json(['status' => $response->status, 'headers' => $response->headers, 'body' => $response->body, 'mails' => $mails]);
+echo js_json(['status' => $response->status, 'headers' => $response->headers, 'body' => $response->body, 'mails' => $mails] + (isset($job['record']) ? ['leads' => $leads] : []));

@@ -2,7 +2,8 @@
 // Kontaktformular auf Hetzner: PHP-Fassung von functions/api/contact.ts mit demselben Antwortvertrag
 // (docs/kontaktmails.md, docs/hetzner-kontaktformular.md). Mit `Accept: application/json` immer JSON
 // ({ok:true,state:'sent'|'not-configured'} oder {ok:false,detail}); ohne JavaScript 303 auf die Danke-Seite der Sprache,
-// bei Fehlern eine lesbare Seite. Die Anwendung speichert keine Anfragen und schreibt keine Versandlogs.
+// bei Fehlern eine lesbare Seite. Die Anwendung speichert keine Anfragen und schreibt keine Versandlogs; auf Hetzner zählt
+// leads.php jede versendete Anfrage ohne personenbezogene Daten (Zeitpunkt, Anlass, Sprache, Showgröße) für den Monatsbericht.
 declare(strict_types=1);
 
 namespace FlyingStars\Contact;
@@ -15,6 +16,7 @@ require_once __DIR__ . '/smtp.php';
 require_once __DIR__ . '/logo.php';
 require_once __DIR__ . '/form.php';
 require_once __DIR__ . '/ratelimit.php';
+require_once __DIR__ . '/leads.php';
 
 // Runde 3 (13.12.2026): Design-Mitsprache (`stufe`) und Anzahl der Feedbackschleifen (`feedbackschleifen`) wie in contact.ts
 const EXTRA_FIELDS = ['anlass', 'datum', 'datum-offen', 'ort', 'art', 'drohnen', 'drohnen-offen', 'budget', 'paket', 'stufe', 'feedbackschleifen', 'telefon', 'firma', 'ref'];
@@ -65,6 +67,8 @@ final class Env
         public \Closure $now,
         /** fn(): bool  Rate-Limit je Besucher (ratelimit.php): true = senden, false = 429. null = kein Limit */
         public ?\Closure $admit = null,
+        /** fn(array $lead): bool  Anfragen-Zähler (leads.php), nur Hetzner-Produktion. null = kein Zähler */
+        public ?\Closure $record = null,
     ) {}
 
     public function get(string $key): string
@@ -248,7 +252,9 @@ function handle(Request $request, Env $env): Response
         // Eingangsbestätigung: Antworten landen beim Team, automatische Abwesenheitsnotizen bleiben aus (RFC 3834).
         'headers' => ['Auto-Submitted: auto-replied', 'X-Auto-Response-Suppress: All'],
     ];
-    return deliver_reply($reply, $env, $teamMessage, $confirmMessage, follow_up_for($env, $extra['ref'], $teamInput, $now));
+    // Für den Anfragen-Zähler nur feste IDs, keine Eingaben der Person (Name, Mail, Text, Ort, Datum).
+    $lead = ['at' => $now, 'occasion' => $extra['anlass'], 'locale' => $reply->locale, 'bucket' => drone_bucket($drones, $dronesOpen), 'suggested' => $dronesSuggested];
+    return deliver_reply($reply, $env, $teamMessage, $confirmMessage, follow_up_for($env, $extra['ref'], $teamInput, $now), $lead);
 }
 
 /** FormData-Wert als Text wie String(form.get(key) ?? ''). */
@@ -402,7 +408,7 @@ function deliver(array $config, string $site, array $mail, ?\Closure $log = null
     send_smtp([...$config, 'recipients' => unique_mailboxes([$to, ...$config['copies']])], $message, 10.0, $log);
 }
 
-function deliver_reply(Reply $reply, Env $env, array $mail, ?array $confirmation = null, ?array $answer = null): Response
+function deliver_reply(Reply $reply, Env $env, array $mail, ?array $confirmation = null, ?array $answer = null, ?array $lead = null): Response
 {
     $config = mail_config($env);
     if (!$config) return not_configured($reply);
@@ -417,7 +423,11 @@ function deliver_reply(Reply $reply, Env $env, array $mail, ?array $confirmation
         // Nach einem Timeout kann die Mail bereits angenommen sein.
         return problem($reply, 503, ($reply->t)('contactAPI.unconfirmed'));
     }
-    // Die Anfrage ist beim Team. Eine gescheiterte Bestätigung ändert daran nichts.
+    // Die Anfrage ist beim Team: zählen (nicht im Testmodus, nicht für Herkunftsantworten). Ein Fehler hier ändert nichts am Versand.
+    if ($lead !== null && $env->record !== null && !$config['test']) {
+        try { ($env->record)($lead); } catch (\Throwable) { /* bewusst still */ }
+    }
+    // Eine gescheiterte Bestätigung ändert daran nichts.
     if ($confirmation) {
         try { ($env->send)($config, site_name($env), $confirmation); } catch (\Throwable) { /* bewusst still: kein Versandlog */ }
     }
@@ -569,6 +579,7 @@ function main(): void
             fn (string $secret, string $token) => turnstile_verify($secret, $token),
             fn () => floor(microtime(true) * 1000),
             rate_limiter($config, config_path(), $_SERVER),
+            lead_recorder($config, config_path(), is_preview($_SERVER, dirname(__DIR__, 2))),
         );
         emit(handle(request_from_globals(data()['limits']['logoBody']), $env));
     } catch (\Throwable) {
