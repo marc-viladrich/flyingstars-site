@@ -89,7 +89,7 @@ Weiterleitungen: `node scripts/generate-public-delivery.mjs` → `public/.htacce
 
 ## Weiterleitungen
 
-396 Quellen, jede mit einem einzigen 301 auf eine Route des Builds (wordpress: 188, bisherige-url: 119, abschnitt: 16, zusammengelegt: 1, datei: 72). Jede Regel greift mit und ohne Schrägstrich am Ende und behält die Query (gclid, utm_*). Herkunft:
+419 Quellen, jede mit einem einzigen 301 auf eine Route des Builds (wordpress: 211, bisherige-url: 119, abschnitt: 16, zusammengelegt: 1, datei: 72). Jede Regel greift mit und ohne Schrägstrich am Ende und behält die Query (gclid, utm_*). Herkunft:
 
 - `wordpress`: alte WordPress-URLs aus `docs/legacy-url-inventory.json` und `docs/legacy-url-additions.json` (Tippfehler, Duplikate, alte `/projekte/<titel>/`-Pfade),
 - `bisherige-url`: jede bisherige URL der neuen Seite (`/blog/<datum>-…`, `/referenzen/<kurz>/`, `/drohnenshow-*`, `/en/…` und `/nl/…` mit deutschen Slugs),

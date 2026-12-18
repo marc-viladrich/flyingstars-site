@@ -553,6 +553,144 @@
    "target": "/media/wordpress/075a222943556427cec033cbaca0891453b929712892bec977711b6e43cdf2b4.png",
    "source": "Nach-Launch-Check 17.12.2026: Server-Log nach dem Umzug bzw. Yoast-Bilder-Sitemap (46-launch-check/legacy-urls-coverage.csv)",
    "reason": "Verkleinerte WordPress-Bildvariante von 2026/05/Drohnenshow-Stuttgart.png; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2024/07/Prada_Cover_img-1536x788.jpg",
+   "target": "/media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2024/07/Prada_Cover_img.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2024/07/Prada_Cover_img-300x154.jpg",
+   "target": "/media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2024/07/Prada_Cover_img.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2024/12/VW50Golf-300x200.jpg",
+   "target": "/media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2024/12/VW50Golf.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2024/12/VW50Golf-720x480.jpg",
+   "target": "/media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2024/12/VW50Golf.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/01/drohne-in-daemmerung-e1737555383718-300x157.jpg",
+   "target": "/media/wordpress/49d8cfc8d81233c28e4916dfcdf4b3e61ade8c4032c4f513896855606e65ca34.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/01/drohne-in-daemmerung-e1737555383718.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/01/drohne-in-daemmerung-e1737555383718-768x402.jpg",
+   "target": "/media/wordpress/49d8cfc8d81233c28e4916dfcdf4b3e61ade8c4032c4f513896855606e65ca34.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/01/drohne-in-daemmerung-e1737555383718.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/02/what-do-drones-cost-300x146.jpg",
+   "target": "/media/wordpress/d7c41f59b1a09d7b661c248579fe1f5045f7b52735d1668de10efeb9b3bb6f6c.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/02/what-do-drones-cost.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/03/drones_at_night-300x142.jpg",
+   "target": "/media/wordpress/8091d6943edaac2ddc99d35d8dc313bde013316fa600433f50acf87ac5428a5a.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/03/drones_at_night.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/03/drones_at_night-720x400.jpg",
+   "target": "/media/wordpress/8091d6943edaac2ddc99d35d8dc313bde013316fa600433f50acf87ac5428a5a.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/03/drones_at_night.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/03/how_does_a_drone_work-300x200.jpg",
+   "target": "/media/wordpress/d8c50aed7f670ea705c3addb1e97ca47a81ab8e5d0ddbba257fdff7e987f0f0e.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/03/how_does_a_drone_work.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/05/drohnenprogrammierung-1-720x480.jpg",
+   "target": "/media/wordpress/94d1ca9baa8870a62ae2942a7e503612e2943e9e6d295815c0a1efb9b785c6be.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/05/drohnenprogrammierung-1.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/07/Spotify-Header-1024x555.jpg",
+   "target": "/media/wordpress/0b73b21581643d8ad0c6fa7e4da1e9506e38d2517006e3808538d0f90a133714.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/07/Spotify-Header.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/07/Spotify-Header-300x163.jpg",
+   "target": "/media/wordpress/0b73b21581643d8ad0c6fa7e4da1e9506e38d2517006e3808538d0f90a133714.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/07/Spotify-Header.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/07/a-big-stage-with-lights-in-the-background-and-peop-2025-02-11-20-12-29-utc-1-e1752501546978-1520x800.jpg",
+   "target": "/media/wordpress/4fdadf8d904679918754b531133c62cc58fd63da244b579198843865dd42d347.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/07/a-big-stage-with-lights-in-the-background-and-peop-2025-02-11-20-12-29-utc-1-e1752501546978.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/07/a-big-stage-with-lights-in-the-background-and-peop-2025-02-11-20-12-29-utc-1-e1752501546978-1536x809.jpg",
+   "target": "/media/wordpress/4fdadf8d904679918754b531133c62cc58fd63da244b579198843865dd42d347.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/07/a-big-stage-with-lights-in-the-background-and-peop-2025-02-11-20-12-29-utc-1-e1752501546978.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/07/a-big-stage-with-lights-in-the-background-and-peop-2025-02-11-20-12-29-utc-1-e1752501546978-720x400.jpg",
+   "target": "/media/wordpress/4fdadf8d904679918754b531133c62cc58fd63da244b579198843865dd42d347.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/07/a-big-stage-with-lights-in-the-background-and-peop-2025-02-11-20-12-29-utc-1-e1752501546978.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/07/a-big-stage-with-lights-in-the-background-and-peop-2025-02-11-20-12-29-utc-1-e1752501546978-768x405.jpg",
+   "target": "/media/wordpress/4fdadf8d904679918754b531133c62cc58fd63da244b579198843865dd42d347.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/07/a-big-stage-with-lights-in-the-background-and-peop-2025-02-11-20-12-29-utc-1-e1752501546978.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/08/drohnen_versicherung-300x200.jpg",
+   "target": "/media/wordpress/953171bd091637d0454f986e9fe3daeb0c93280c5c0f178375420c2d124b8557.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/08/drohnen_versicherung.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/08/drohnen_versicherung-720x400.jpg",
+   "target": "/media/wordpress/953171bd091637d0454f986e9fe3daeb0c93280c5c0f178375420c2d124b8557.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/08/drohnen_versicherung.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2025/09/Drohnenshow-als-Silvester-Alternative-720x400.jpg",
+   "target": "/media/wordpress/b560235c7eadbaffae22dd82429f8a583a4754c21233e51857c6f2a6f69446d9.jpg",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2025/09/Drohnenshow-als-Silvester-Alternative.jpg; das Original ist migriert"
+  },
+  {
+   "path": "/wp-content/uploads/2026/05/Drohnenshow-Leipzeig-300x200.png",
+   "target": "/media/wordpress/57e2124ec5d26c4ddc6e262105b70ab49b28a7ab71ec9d0228ade002e1ff8db4.png",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404)",
+   "reason": "Verkleinerte WordPress-Bildvariante von 2026/05/Drohnenshow-Leipzeig.png; das Original ist migriert"
+  },
+  {
+   "path": "/post-sitemap.xml",
+   "target": "/sitemap-index.xml",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404); in 46-launch-check/legacy-urls-coverage.csv schon als 301 geplant",
+   "reason": "Alte Yoast-Teil-Sitemap führt zur neuen Sitemap"
+  },
+  {
+   "path": "/page-sitemap.xml",
+   "target": "/sitemap-index.xml",
+   "source": "Folgecheck 18.12.2026: Server-Log 17.12. nach dem Umzug (404); in 46-launch-check/legacy-urls-coverage.csv schon als 301 geplant",
+   "reason": "Alte Yoast-Teil-Sitemap führt zur neuen Sitemap"
   }
  ]
 }
