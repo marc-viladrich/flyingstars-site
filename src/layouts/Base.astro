@@ -117,7 +117,8 @@ const editor = editorBuild();
     {Consent && <script is:inline set:html={consentPrepaint}></script>}
     {current === '/' && process.env.AFE_MODE !== 'editor' && <script is:inline set:html={mobileHeroStart}></script>}
     {/* Fathom wie auf der alten Seite (Site ZYLTRKAR), cookielos und ohne Einwilligung, als Vergleichswert für die ersten Monate (Marc, 16.12.2026). Nur in öffentlichen Builds mit Tracking-ID, nie in Previews oder im Editor. */}
-    {Consent && <script is:inline src="https://cdn.usefathom.com/script.js" data-site="ZYLTRKAR" defer></script>}
+    {/* data-included-domains: Test-Builds mit Tracking-ID (example.invalid, lokale Server) zählen sonst in Marcs echtem Fathom mit; am 17.12.2026 waren es 214 von 481 Seitenaufrufen. Gilt im Fathom-Skript für Seitenaufrufe und Events. */}
+    {Consent && <script is:inline src="https://cdn.usefathom.com/script.js" data-site="ZYLTRKAR" data-included-domains="flyingstars.art" defer></script>}
     {process.env.AFE_MODE === 'editor' && <script is:inline set:html={editorMotion}></script>}
   </head>
   <body>
