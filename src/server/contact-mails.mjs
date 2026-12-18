@@ -51,9 +51,9 @@ function head(title, { css = '' } = {}) {
     + `@media (max-width:620px){.wrap{padding-left:20px!important;padding-right:20px!important}.h1{font-size:30px!important}.hero{width:100%!important;height:auto!important}`
     + `.facts td.k{width:104px!important;padding-left:18px!important;padding-right:8px!important}.facts td.v{padding-right:18px!important}.facts td.cap{padding-left:18px!important;padding-right:18px!important}${css}}</style></head>`;
 }
-const shell = (preheader, rows) => `<body style="margin:0;padding:0;background:${C.ground};">`
+const shell = (preheader, rows) => `<body bgcolor="${C.ground}" style="margin:0;padding:0;background:${C.ground};">`
   + `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${C.ground};">${e(preheader)}</div>`
-  + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.ground};"><tr><td align="center" style="padding:0;">`
+  + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.ground}" style="background:${C.ground};"><tr><td align="center" bgcolor="${C.ground}" style="padding:0;">`
   + `<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">${rows}</table></td></tr></table></body></html>`;
 const row = (pad, html, attrs = '') => `<tr><td class="wrap"${attrs} style="padding:${pad};">${html}</td></tr>`;
 const label = (text, extra = '') => `<span style="font:500 12px/1 ${DISPLAY};letter-spacing:0.08em;text-transform:uppercase;color:${C.faint};${extra}">${e(text)}</span>`;
@@ -69,7 +69,7 @@ const h1 = (html) => `<h1 class="h1" style="margin:0;font:500 36px/1.12 ${DISPLA
 const gradWord = (escaped) => escaped.replace(/\*([^*]+)\*/, `<span class="grad" style="color:${C.accent};">$1</span>`);
 /** Nachricht mit Akzentlinie links. */
 const quote = (text) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>`
-  + `<td width="2" style="width:2px;background:${C.accent};"></td><td style="padding:2px 0 2px 18px;font:400 16px/1.6 ${BODY};color:${C.text};">${textBlock(text)}</td></tr></table>`;
+  + `<td width="2" bgcolor="${C.accent}" style="width:2px;background:${C.accent};"></td><td style="padding:2px 0 2px 18px;font:400 16px/1.6 ${BODY};color:${C.text};">${textBlock(text)}</td></tr></table>`;
 const mailLink = (email) => `<a href="mailto:${e(email)}" style="color:${C.text};text-decoration:underline;text-decoration-color:#5a544d;">${e(email)}</a>`;
 const telLink = (phone) => `<a href="tel:${e(phone.replace(/[^\d+]/g, ''))}" style="color:${C.text};text-decoration:none;">${e(phone)}</a>`;
 const gradientLine = (opacity = 1) => `<tr><td style="padding:0;"><img src="cid:line" width="600" height="2" alt="" style="display:block;width:100%;height:2px;border:0;${opacity < 1 ? `opacity:${opacity};` : ''}"></td></tr>`;
@@ -78,7 +78,7 @@ function facts(caption, rows, note = '') {
   const filled = rows.filter(([, v]) => v);
   const cell = (k, v, last) => `<tr><td class="k num" width="120" style="padding:12px 0 ${last ? 22 : 0}px 24px;vertical-align:top;font:400 14px/1.5 ${BODY};color:${C.faint};">${e(k)}</td>`
     + `<td class="v num" style="padding:12px 24px ${last ? 22 : 0}px 0;vertical-align:top;font:400 16px/1.5 ${BODY};color:${C.text};">${v}</td></tr>`;
-  return `<table role="presentation" class="facts" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.surface};border:1px solid ${C.line};border-radius:6px;">`
+  return `<table role="presentation" class="facts" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.surface}" style="background:${C.surface};border:1px solid ${C.line};border-radius:6px;">`
     + `<tr><td class="cap" colspan="2" style="padding:22px 24px 6px;">${label(caption)}</td></tr>`
     + filled.map(([k, v], i) => cell(k, v, !note && i === filled.length - 1)).join('')
     + (note ? `<tr><td class="cap" colspan="2" style="padding:18px 24px 22px;font:400 14px/1.6 ${BODY};color:${C.muted};">${e(note)}</td></tr>` : '')
@@ -110,7 +110,7 @@ const sourceBox = (text) => `<table role="presentation" width="100%" cellpadding
 export const LARGE_LEAD_BADGE = createTranslator('de')('contactMail.largeLeadBadge');
 export const isLargeLead = (drones) => /^\d+$/.test(String(drones ?? '')) && Number(drones) >= LARGE_LEAD_DRONES;
 const largeBox = (drones) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0;"><tr>`
-  + `<td class="num" style="padding:14px 18px;border:1px solid ${C.accent};border-radius:6px;background:${C.surface};font:500 18px/1.4 ${DISPLAY};color:${C.text};">`
+  + `<td class="num" bgcolor="${C.surface}" style="padding:14px 18px;border:1px solid ${C.accent};border-radius:6px;background:${C.surface};font:500 18px/1.4 ${DISPLAY};color:${C.text};">`
   + `<span style="font:500 12px/1 ${DISPLAY};letter-spacing:0.08em;text-transform:uppercase;color:${C.accent};">${e(LARGE_LEAD_BADGE)}</span><br>`
   + `<span style="display:inline-block;margin-top:8px;">${e(drones)} Drohnen</span></td></tr></table>`;
 
@@ -265,7 +265,7 @@ export function confirmationMail(q, t) {
 
   const rows = [
     `<tr><td align="center" style="padding:32px 40px 0;">${logo(link(localPath(L, '/')))}</td></tr>`,
-    `<tr><td align="center" style="padding:16px 0 0;"><img class="hero" src="cid:chopper" width="420" height="312" alt="${e(t('mail.confirm.chopperAlt'))}" style="display:block;width:420px;height:312px;border:0;margin:0 auto;"></td></tr>`,
+    `<tr><td align="center" style="padding:16px 0 0;"><img class="hero" src="cid:chopper" width="420" height="312" alt="${e(t('mail.confirm.chopperAlt'))}" style="display:block;width:420px;height:312px;border:0;border-radius:6px;margin:0 auto;"></td></tr>`,
     row('16px 40px 0', kicker(t('mail.confirm.kicker')) + h1(gradWord(e(headline)))
       + `<p style="margin:18px 0 0;font:400 17px/1.6 ${BODY};color:${C.muted};">${keepLast(e(intro))}</p>`),
     row('32px 40px 0', facts(t('mail.confirm.summary'), factList.map(([k, v]) => [k, k === t('mail.confirm.logo') ? q.attachments?.map(e).join('<br>') : v && e(v)]))),
