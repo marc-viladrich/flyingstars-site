@@ -6,7 +6,7 @@ sections:
     headline: "We design your\npiece of sky."
     words: [ { "_key": "k_82666e15854364d54a3f", "value": "Anew" }, { "_key": "k_15bf5aebc23a1a9fea87", "value": "Uniquely" }, { "_key": "k_e17a63a6eba973950fc3", "value": "Differently" }, { "_key": "k_13a7892bb90ecceca0d2", "value": "Spectacularly" } ]
     text: With the experience of more than 150 drone shows in Germany and around the world, we paint your story across the night sky for everyone to see.
-    eyebrow: Book a drone show anywhere in Europe
+    eyebrow: Book a drone show
     cta:
       label: Request a show
       href: "#anfrage"
@@ -415,12 +415,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: f3af1253781e77e65b9aa1ff14fa730f8442844043f1315cf47d214d010a852e
+translationSourceHash: aec05ff3f99f8ec4e98f1e56b7512839ec4ab64d59a807d002cbdfce611c3837
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: f3af1253781e77e65b9aa1ff14fa730f8442844043f1315cf47d214d010a852e
+  sourceFingerprint: aec05ff3f99f8ec4e98f1e56b7512839ec4ab64d59a807d002cbdfce611c3837
   fields:
     - address: /description
       sourceFingerprint: 39629d49d615439cb0177086525a70638fca3821a371f08cdc018ab60fb18e20
@@ -1239,8 +1239,8 @@ translationEvidence:
       targetFingerprint: 11fdab302bfa6a3cd1b3e032a288a0070124083614c423dec605c86c113c94e7
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/eyebrow
-      sourceFingerprint: 6e3d604456875823c564c1734ccd6d7c0d4e97905cd4ec7eccae794751573bef
-      targetFingerprint: 1b379a9931f4729a7d6b8305cf2babc3fc2d471bd9437f5e06a7c3db8814b2fe
+      sourceFingerprint: b0402ed14b8c4c96043385d8cf83a7056c93b7804db2683c41e74a69108599df
+      targetFingerprint: dfc11b1229a9a83f01d9a76c26052e88e1320a7cbd1800f84791eef5a3da56d0
       status: reviewed
     - address: /sections/@k_ff90806e01cb10448a60/headline
       sourceFingerprint: a00614835328d3cf6c557126a9398c7a574c5ed2152ac6df4fc928a33b35935f
