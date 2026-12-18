@@ -31,7 +31,7 @@ type Orb = keyof typeof ORB_SHAPES;
  *  der Frühlingsshow (Runde 8; bis Runde 7 der Drachenkopf aus dem Konfigurator). */
 /** story: die Art 3D+ im Himmelsfenster des Formulars, eine kleine Show-Folge (folge.js, Variante form); der Schwarm selbst
  *  zeigt dafür den Torus des Pakets (Anflug, Laden, reduzierte Bewegung). */
-type Spec = { motif: string; budget?: number } | { figure: 'bokkenrijders' | 'statia-oranjestad' } | { text: string; count: number } | { burst: true } | { logo: number } | { orb: Orb; n: number; color: number[] } | { story: true } | { led: true } | { seq: Spec[]; once?: boolean };
+type Spec = { motif: string; budget?: number } | { figure: string } | { text: string; count: number } | { burst: true } | { logo: number } | { orb: Orb; n: number; color: number[] } | { story: true } | { led: true } | { seq: Spec[]; once?: boolean };
 type Box = { x: number; y: number; w: number; h: number };
 type Place = 'head' | 'form';
 type React = (slot: Slot, on: (spec: Spec) => void) => void;
@@ -1116,17 +1116,21 @@ const path = () => location.pathname.replace(/^\/(en|nl)(?=\/)/, '');
 function plan(): SlotDef[] {
   const p = path();
   // Startseite: Die Show läuft vom Kopf bis zur Anfrage. Ohne Bild: #darum, #sicherheit, #nachhaltigkeit, #ablauf, #faq.
-  if (p === '/') return [
-    { sel: '#anlaesse', place: 'head', deskOnly: true, spec: { motif: 'anstossen' }, react: anlaesse },
-    // Show-Folge: Goldspuren, Feuerwerk, Logo und die weiteren Highlights (folge.js); stehend (Pause, reduzierte Bewegung) der Stern
-    { sel: '#warum-drohnen', place: 'head', folge: true, spec: { burst: true }, then: { motif: 'stern', budget: N } },
-    // Referenzen: der Wal mit Fontäne aus der Karibik-Show in Statia (Marc, 07.12.: statt der Teufelsmaske der Bokkenrijders;
-    // davor 18.11. die Maske statt der Galaxie, Spirale „zu lame“)
-    { sel: '#projekte', place: 'head', deskOnly: true, spec: { figure: 'statia-oranjestad' }, up: 190, tall: 440, max: 540 },
-    { sel: '#preise', place: 'head', spec: priceSpec, react: packs, when: priceRoom },
-    { sel: '#ueber', place: 'head', deskOnly: true, spec: { motif: 'smiley' } },
-    FORM,
-  ];
+  if (p === '/') {
+    const rawFigure = document.querySelector('#projekte')?.getAttribute('data-himmel-figure')?.trim();
+    const projectFigure = rawFigure === 'none' ? null : rawFigure && /^[a-z0-9-]+$/.test(rawFigure) ? rawFigure : 'statia-oranjestad';
+    return [
+      { sel: '#anlaesse', place: 'head', deskOnly: true, spec: { motif: 'anstossen' }, react: anlaesse },
+      // Show-Folge: Goldspuren, Feuerwerk, Logo und die weiteren Highlights (folge.js); stehend (Pause, reduzierte Bewegung) der Stern
+      { sel: '#warum-drohnen', place: 'head', folge: true, spec: { burst: true }, then: { motif: 'stern', budget: N } },
+      // Referenzen: der Wal mit Fontäne aus der Karibik-Show in Statia (Marc, 07.12.: statt der Teufelsmaske der Bokkenrijders;
+      // davor 18.11. die Maske statt der Galaxie, Spirale „zu lame“); im Editor per `skyFigure` (data-himmel-figure) wähl- oder abschaltbar.
+      ...(projectFigure ? [{ sel: '#projekte', place: 'head' as const, deskOnly: true, spec: { figure: projectFigure }, up: 190, tall: 440, max: 540 }] : []),
+      { sel: '#preise', place: 'head', spec: priceSpec, react: packs, when: priceRoom },
+      { sel: '#ueber', place: 'head', deskOnly: true, spec: { motif: 'smiley' } },
+      FORM,
+    ];
+  }
   // Unterseiten: ein bis zwei Section-Köpfe, wo Luft ist, dann das Formular
   // Hochzeit: nur das Herz; bei #referenzen stünde ein Bild direkt über Fotos, die selbst Formationen zeigen
   if (/hochzeit|wedding|bruiloft/.test(p)) return [{ sel: '#choreografie', place: 'head', deskOnly: true, spec: { motif: 'doppelherz' } }, FORM];

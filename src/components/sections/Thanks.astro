@@ -15,17 +15,20 @@ import Chopper from '../Chopper.astro';
 import { site } from '../../site.config';
 import { forPath } from '../../i18n/server';
 import { SOURCE_OTHER, SOURCE_TEXT_MAX, SOURCE_DONE_ID } from '../../content/inquiry-source.mjs';
+import { renderInlineMarkdown } from '../../lib/markdown';
+import { afe, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'thanks' }> & { index: number };
 const { kicker, headline, text, question, options, otherLabel, sendLabel, doneText, cta, index, id = 'danke' } = Astro.props;
-const { t, locale, localHref } = forPath(Astro.url.pathname);
+const { t, locale, localHref, fact } = forPath(Astro.url.pathname);
 const H = index === 0 ? 'h1' : 'h2';
 const headingId = `${id}-h`;
+const m = sectionMarks(Astro.props);
 ---
 <section class="section alt thanks" id={id} aria-labelledby={headingId}>
   <InquiryFormStyles />
   <div class="inquiry">
     <SectionHead variant="embedded" class="intro" kicker={kicker} headline={headline} id={headingId} level={H}>
-      {text && <p class="lead">{text}</p>}
+      {text && <p class="lead" data-afe={afe(m.text(['text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(text), locale)} />}
       <Chopper mood="happy" class="thanks-chopper" scale={0.68} />
     </SectionHead>
     <form class="ask is-2" action={site.formEndpoint} method="post" data-source-form aria-labelledby="thanks-q">

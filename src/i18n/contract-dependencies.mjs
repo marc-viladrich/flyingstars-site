@@ -1,4 +1,5 @@
 import {projectValue} from '../content/project-facts.mjs';
+import {businessText} from '../content/business-facts.mjs';
 import {projectContact, contactText} from '../content/contact.mjs';
 import {durationText} from '../content/show-duration.mjs';
 import {offerTextCore} from '../content/offer-core.mjs';
@@ -60,6 +61,16 @@ export function tokenDependency(token, dependencies, locale) {
     value = offerTextCore(`{{${token}}}`, locale, {}, {t: translatorFor(own(dependencies, 'ui'), locale)});
     meaning = parts.join('.') === 'discount.earlyMinDrones' ? {renderer: 'number-v1'}
       : parts.join('.') === 'maxDiscount' || parts[0] === 'discount' ? {renderer: 'percent-v1'} : {renderer: 'money-v1', currency: 'EUR'};
+  } else if (owner === 'facts') {
+    const [id, display] = parts;
+    if (parts.length < 1 || parts.length > 2) throw Error(`Unknown fact token: ${token}`);
+    const source = own(dependencies, 'businessFacts');
+    const entry = own(source, id);
+    value = businessText(`{{${token}}}`, locale, source);
+    if (value === `{{${token}}}`) throw Error(`Unknown fact token: ${token}`);
+    // Parametric business metric: businessText renders the current number into DE/EN/NL identically;
+    // changing the numeric value updates every language without invalidating prose translations.
+    meaning = {renderer: 'businessFacts-v1', id, display: display ?? (entry.unit === 'percent' ? 'percent' : 'number'), unit: entry.unit};
   } else throw Error(`Unknown fact token: ${token}`);
   if (value === undefined) throw Error(`Missing fact value: ${token}`);
   return {token, meaning};
@@ -76,12 +87,13 @@ export function referenceDependency(reference, value, dependencies) {
     return {owner: 'customers', id, meaning: {id}};
   }
   const source = own(dependencies, reference.collection);
-  const record = own(source, id);
-  // AFE sends date fields as YYYY-MM-DD. File reads produce a Date from the same project schema.
-  const meaning = reference.collection === 'projects' && typeof record.data.date === 'string'
-    ? {...record, data: {...record.data, date: new Date(record.data.date)}}
-    : record;
-  return {owner: reference.collection, id, meaning};
+  own(source, id);
+  if (reference.collection === 'projects' || reference.collection === 'people') {
+    // Referenced projects and people own their own records/translations: editing a project (e.g. showcase.setlist)
+    // or a person record must not dump its full payload into referencing pages' fingerprints.
+    return {owner: reference.collection, id, meaning: {id}};
+  }
+  return {owner: reference.collection, id, meaning: source[id]};
 }
 
 export function structuredFactDependency(value, dependencies, locale) {
@@ -90,7 +102,8 @@ export function structuredFactDependency(value, dependencies, locale) {
   }
   if (value && typeof value === 'object' && Object.hasOwn(value, 'fact')) {
     const entry = own(own(dependencies, 'businessFacts'), value.fact);
-    return {owner: 'businessFacts', id: value.fact, display: value.display ?? 'number', meaning: entry};
+    const display = value.display ?? 'number';
+    return {owner: 'businessFacts', id: value.fact, display, meaning: {renderer: 'businessFacts-v1', id: value.fact, display, unit: entry.unit}};
   }
   return null;
 }

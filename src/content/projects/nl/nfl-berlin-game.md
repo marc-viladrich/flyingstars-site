@@ -232,35 +232,43 @@
         "items": [
           {
             "_key": "k_nfl_archiv_02",
-            "value": "Hoefijzer met lichtwaaier"
+            "value": "Hoefijzer met lichtwaaier",
+            "sceneId": "n00"
           },
           {
             "_key": "k_nfl_archiv_03",
-            "value": "Berlin Game-schild"
+            "value": "Berlin Game-schild",
+            "sceneId": "n02"
           },
           {
             "_key": "k_nfl_archiv_04",
-            "value": "Indiana, vliegtuig en Duitsland"
+            "value": "Indiana, vliegtuig en Duitsland",
+            "sceneId": "n03"
           },
           {
             "_key": "k_nfl_archiv_05",
-            "value": "Olympiastadion"
+            "value": "Olympiastadion",
+            "sceneId": "n04"
           },
           {
             "_key": "k_nfl_archiv_06",
-            "value": "Hoefijzer op het aambeeld"
+            "value": "Hoefijzer op het aambeeld",
+            "sceneId": "n05"
           },
           {
             "_key": "k_nfl_archiv_08",
-            "value": "NFL-schild"
+            "value": "NFL-schild",
+            "sceneId": "n07"
           },
           {
             "_key": "k_nfl_archiv_09",
-            "value": "De speler vangt de bal"
+            "value": "De speler vangt de bal",
+            "sceneId": "n08"
           },
           {
             "_key": "k_nfl_archiv_10",
-            "value": "Field goal"
+            "value": "Field goal",
+            "sceneId": "n09"
           }
         ],
         "_key": "k_nfl_berlin_showfolge"
@@ -296,12 +304,12 @@
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "867e51a7cc045dc3b03f84b0ec8b026cf82b136ac8c5fe058e7c27fd23087f5a",
+  "translationSourceHash": "3f7ca675585d04f3bb711988ca1742350e70426c0bcc118cc4fe3f08a8fd3cd1",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "867e51a7cc045dc3b03f84b0ec8b026cf82b136ac8c5fe058e7c27fd23087f5a",
+    "sourceFingerprint": "3f7ca675585d04f3bb711988ca1742350e70426c0bcc118cc4fe3f08a8fd3cd1",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -321,7 +329,7 @@
       },
       {
         "address": "/showcase/cardTitle",
-        "sourceFingerprint": "49cc988582a608581d162eec5be6b778f643849e9f1c4e0a6c8d9546180694ae",
+        "sourceFingerprint": "bba9ab755e019e1f725c88254ce768199c1664bf83e8c5698846c342ef97a9a8",
         "targetFingerprint": "b8180a41a5300764b7d75bc4fe69af26bfc9295f19881ec165a9ca38973d0ea3",
         "status": "reviewed"
       },

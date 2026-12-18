@@ -94,31 +94,38 @@
         "items": [
           {
             "_key": "k_kbn_k01_title",
-            "value": "No Fascism"
+            "value": "No Fascism",
+            "sceneId": "k01"
           },
           {
             "_key": "k_kbn_k02_title",
-            "value": "Open Flair gegen Nazis"
+            "value": "Open Flair gegen Nazis",
+            "sceneId": "k02"
           },
           {
             "_key": "k_kbn_k03_title",
-            "value": "Pfeil und Schloss"
+            "value": "Pfeil und Schloss",
+            "sceneId": "k03"
           },
           {
             "_key": "k_kbn_k04_title",
-            "value": "Erdkugel"
+            "value": "Erdkugel",
+            "sceneId": "k04"
           },
           {
             "_key": "k_kbn_k05_title",
-            "value": "Regenbogen"
+            "value": "Regenbogen",
+            "sceneId": "k05"
           },
           {
             "_key": "k_kbn_k06_title",
-            "value": "Kein Herz für Nazis und Stabil bleiben"
+            "value": "Kein Herz für Nazis und Stabil bleiben",
+            "sceneId": "k06"
           },
           {
             "_key": "k_kbn_k07_title",
-            "value": "Gegen den Rechtsruck"
+            "value": "Gegen den Rechtsruck",
+            "sceneId": "k07"
           }
         ]
       }

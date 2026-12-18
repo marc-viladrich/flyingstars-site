@@ -264,20 +264,52 @@ function loadClip(base, id, limit, gaps = []) {
   return promise;
 }
 
+/** Sortiert Szenen (inkl. ihrer `part`-Fortsetzungen) nach einer vorgegebenen Motivreihenfolge. */
+export function applySceneOrder(scenes, sceneOrder) {
+  if (!Array.isArray(sceneOrder) || !sceneOrder.length) return scenes;
+  const groups = [];
+  for (const scene of scenes) {
+    if (scene.part && groups.length) groups.at(-1).push(scene);
+    else groups.push([scene]);
+  }
+  const byId = new Map();
+  for (const group of groups) for (const scene of group) byId.set(scene.id, group);
+  const reordered = [];
+  const seen = new Set();
+  for (const id of sceneOrder) {
+    const group = byId.get(id);
+    if (group && !seen.has(group)) { seen.add(group); reordered.push(...group); }
+  }
+  return reordered.length ? reordered : scenes;
+}
+
+/** Passt die Highlight-Schnittliste (teaser.reel) an die gewählte Szenenreihenfolge an und filtert entfernte Motive heraus. */
+export function orderReelPlan(teaser, scenes) {
+  if (!teaser?.reel) return teaser;
+  const rankById = new Map(scenes.map((scene, index) => [scene.id, index]));
+  const reel = teaser.reel
+    .map((shot, pos) => ({ shot, rank: rankById.get(shot[0]) ?? -1, pos }))
+    .filter((entry) => entry.rank >= 0)
+    .sort((a, b) => a.rank - b.rank || a.pos - b.pos)
+    .map((entry) => entry.shot);
+  return { ...teaser, reel };
+}
+
 /**
  * Eine Bühne. opts: canvas, src (showfolge.json), room() → freier Platz in CSS-Pixeln {x, y, w, h} relativ zur Leinwand,
  * advance (true: die ganze Show im Kreis; false: der gewählte Bereich wiederholt sich, Geschichte), story (mit storyOnly),
- * onScene(Karte), onProgress(u der Karte).
+ * sceneOrder (optionale Reihenfolge der Motiv-IDs aus data-scene-order), onScene(Karte), onProgress(u der Karte).
  */
-async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, excerpt, highlights = false, onScene = () => {}, onProgress = () => {} }) {
+async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, excerpt, highlights = false, sceneOrder = null, onScene = () => {}, onProgress = () => {} }) {
   const frames = showFrameScheduler(canvas.ownerDocument);
   warmClipDecoder();
   const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
   // Szenen nur für die Geschichte (storyOnly, z. B. der QR-Code des Teasers) stehen nicht in der Show oben
   const paced = advance && !story && !excerpt;
   const short = paced && highlights && index.teaser?.reel;
-  const scenes = short ? reelScenes(index)
+  const baseScenes = short ? reelScenes(index)
     : excerpt ? index.scenes.filter((s) => s.id === excerpt) : story ? index.scenes : index.scenes.filter((s) => !s.storyOnly);
+  const scenes = !story && !excerpt ? applySceneOrder(baseScenes, sceneOrder) : baseScenes;
   if (!scenes.length) throw new Error(`Showfolge ohne passende Szene: ${src}`);
   const T = index.tracks, N = scenes.length;
   const renderer = createWebGLRenderer(canvas, T) ?? createCanvas2DRenderer(canvas);
@@ -298,7 +330,8 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   // je Ausschnitt Abschnitte dunkel/steht/bewegt (show-sequence-time.mjs), dort mindestens so schnell, dass jeder seine
   // Höchstdauer einhält. Seit 09.12.2026 steht jedes fertig geformte Motiv 1,5 s (Standzeit, scene.stand bzw. index.stand
   // in Sekunden), Anflug und Auflösen laufen im alten Tempo. Die Geschichte nutzt die Standzeiten als Einstieg.
-  const reel = short ? highlightReel(index.teaser, scenes) : null;
+  const reelPlan = short ? orderReelPlan(index.teaser, scenes) : null;
+  const reel = reelPlan?.reel?.length ? highlightReel(reelPlan, scenes) : null;
   const sweep = reel && createSweep(reel, T);
   const storySweep = story && createStorySweep(T);
   // Nur die betroffene Seite lädt ihre eigene Lichtregie. Gemeinsame Clips im
@@ -790,10 +823,15 @@ export async function mountShowSequence(root) {
     return { x: left, y: top, w: r.width - left, h: bottom - top };
   };
   let lastProgress = '';
+  let sceneOrder = null;
+  if (root.dataset.sceneOrder) {
+    try { const parsed = JSON.parse(root.dataset.sceneOrder); if (Array.isArray(parsed)) sceneOrder = parsed; } catch {}
+  }
   const player = await createPlayer({
     canvas,
     src: root.dataset.seq,
     highlights: root.hasAttribute('data-highlights'),
+    sceneOrder,
     room,
     onScene: (i) => { lastProgress = ''; mark(i); },
     onProgress: (u) => {

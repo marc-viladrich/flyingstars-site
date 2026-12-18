@@ -10,7 +10,7 @@
     "order": 8,
     "name": "AIRPOWER24",
     "meta": {
-      "title": "AIRPOWER24 · Drone show",
+      "title": "AIRPOWER24 · Drone Show",
       "description": "Our drones shared the sky with aeroplanes and helicopters at the Red Bull Ring and Hinterstoisser airbase during AIRPOWER24."
     },
     "cardTitle": "AIRPOWER24",
@@ -366,7 +366,7 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "536d17aae4147a6f79f7edfe5b39d35665fbab6cff77899ff008c702b9a6be9a",
-        "targetFingerprint": "661fc6ce38ce010c5a6acd6756a483ea58762a6df28df1be20e56ebedd4c49b6",
+        "targetFingerprint": "aa7188a3b6ecd5f55a11dc5fa82e58bc66cfa643a640e9b54eb43b32ea1a4172",
         "status": "reviewed"
       },
       {

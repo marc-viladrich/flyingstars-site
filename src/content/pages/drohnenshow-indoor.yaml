@@ -8,7 +8,7 @@ sections:
   - type: landingHero
     kicker: Indoor-Drohnenshow
     headline: Holt den *Himmel* rein
-    text: Tiefschwarze Dunkelheit, knisternde Stimmung – dann fliegt unser Leuchtschwarm los und reißt die komplette Halle mit. Profitiert von der Erfahrung aus 150+ Drohnenshows, jetzt auch indoor.
+    text: "Tiefschwarze Dunkelheit, knisternde Stimmung – dann fliegt unser Leuchtschwarm los und reißt die komplette Halle mit. Profitiert von der Erfahrung aus {{facts.showsFloor.plus}} Drohnenshows, jetzt auch indoor."
     cta: { label: Show anfragen, href: "#anfrage" }
     secondary: { label: "☎︎ {{contact.phone.international}}", href: "{{contact.phone.href}}" }
     video: siemensIndoor
@@ -229,7 +229,7 @@ sections:
     id: ueber
     kicker: Über FlyingStars
     headline: Große *Spektakel* – ohne Kompromisse
-    text: Wir glauben, dass jedes Event eine gute Show verdient – egal, ob indoor oder outdoor. Deshalb bringen wir die Erfahrung aus über 150 Aufführungen im Freien für Weltmarken wie VW, Spotify oder die NFL seit 2025 auch in Hallen auf der ganzen Welt.
+    text: "Wir glauben, dass jedes Event eine gute Show verdient – egal, ob indoor oder outdoor. Deshalb bringen wir die Erfahrung aus über {{facts.showsFloor}} Aufführungen im Freien für Weltmarken wie VW, Spotify oder die NFL seit 2025 auch in Hallen auf der ganzen Welt."
     members:
       - personId: ronja-donsbach
       - personId: florian-becker

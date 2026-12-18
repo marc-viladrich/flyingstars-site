@@ -13,14 +13,25 @@ import SectionHead from '../SectionHead.astro';
 type Props = Extract<Section, { type: 'timeline' }> & { index: number };
 const { headline, text, items, cta, surface, id = `s${Astro.props.index}`, index, kicker } = Astro.props;
 import { forPath } from '../../i18n/server';
+import { sectionMarks } from '../editor-marks';
 const { localHref } = forPath(Astro.url.pathname);
 const H = index === 0 ? 'h1' : 'h2';
 const T = index === 0 ? 'h2' : 'h3';
 const headingId = `${id}-h`;
+const m = sectionMarks(Astro.props);
+const timelineItems = projectValues(items, localeFromPath(Astro.url.pathname)).map((item: any, i: number) => ({
+  ...item,
+  attrs: {
+    item: m.item(['items', i]),
+    when: typeof items[i].when === 'string' ? m.text(['items', i, 'when']) : undefined,
+    title: m.text(['items', i, 'title']),
+    text: m.text(['items', i, 'text'], { format: 'markdown' }),
+  },
+}));
 ---
 <section class:list={['section ms-sec', { alt: surface === 'alt' }]} id={id} aria-labelledby={headingId}>
   <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} />
-  <ProcessList items={projectValues(items,localeFromPath(Astro.url.pathname))} variant="milestones" level={T} />
+  <ProcessList items={timelineItems} variant="milestones" level={T} attrs={m.list(['items'])} />
   {cta && <p class="ms-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
 </section>
 

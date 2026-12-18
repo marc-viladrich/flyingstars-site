@@ -22,7 +22,8 @@ import Faces from '../Faces.astro';
 import ContactWays from '../ContactWays.astro';
 import type { Section } from '../../content.config';
 type Props = Extract<Section, { type: 'contactForm' }> & { index?: number };
-const { headline, text, people, index = 0, kicker } = Astro.props;
+const { id = 'anfrage', headline, text, people, index = 0, kicker } = Astro.props;
+const headingId = `${id}-h`;
 const H = index === 0 ? 'h1' : 'h2';
 const occasions = formOccasions(forPath(Astro.url.pathname).locale);
 // Auf einer Anlass-Seite (Ziel in src/content/occasions.json) ist ihr Anlass schon im HTML gewählt, also auch ohne JS.
@@ -46,14 +47,14 @@ const tiers = PRICE_MODEL.tiers.map((x) => ({ id: x.id, color: x.color.join(',')
 const privacy = (/^(.*?)\[(.+?)\](.*)$/.exec(t('contactform.privacyConsent')) ?? ['', t('contactform.privacyConsent'), '', '']).slice(1) as [string, string, string];
 // „Wie habt ihr von uns erfahren?“ steht nicht mehr im Formular (Runde 5: Moritz' Texte sehen es nicht vor), sondern nur auf der Danke-Seite.
 ---
-<section aria-labelledby="anfrage-h" class="section alt" id="anfrage">
+<section aria-labelledby={headingId} class="section alt" id={id}>
   <InquiryFormStyles />
   <div class="inquiry">
-    <SectionHead variant="embedded" class="intro" kicker={kicker} headline={headline} text={text} textClass="lead" id="anfrage-h" level={H}>
+    <SectionHead variant="embedded" class="intro" kicker={kicker} headline={headline} text={text} textClass="lead" id={headingId} level={H}>
       <Faces people={people} />
       <ContactWays />
     </SectionHead>
-    <form action={site.formEndpoint} aria-labelledby="anfrage-h" class="ask" id="inquiry-form" method="post">
+    <form action={site.formEndpoint} aria-labelledby={headingId} class="ask" id="inquiry-form" method="post">
       {/* Himmelsfenster: hält seinen Platz ab dem ersten Bild (himmel.css), der Schwarm übernimmt die Fläche (schwarm.ts) */}
       <div class="hm-own hm-own-form" aria-hidden="true"></div>
       <input type="hidden" name="locale" value={forPath(Astro.url.pathname).locale} />

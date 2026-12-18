@@ -6,6 +6,7 @@ import {routeTools} from '../extensions/flyingstars/web/routing.mjs';
 import {motifPicker,listItemSummary} from '../extensions/flyingstars/web/motif-picker.mjs';
 import {projectContact,contactText,contact as defaultContact} from '../../src/content/contact.mjs';
 import {PROJECT_FACTS,projectValue,projectFactPath} from '../../src/content/project-facts.mjs';
+import {BUSINESS_FACTS,businessText} from '../../src/content/business-facts.mjs';
 import {PRICE_MODEL} from '../../src/content/price-model.mjs';
 import {SHOW_DURATION,durationText} from '../../src/content/show-duration.mjs';
 import defaultExtras from '../../src/content/show-extras.json' with {type:'json'};
@@ -197,7 +198,7 @@ export const unusedCaseBody=(id,data,path)=>/^project\//.test(String(id))&&!!dat
 
 // ---------------------------------------------------------------------------
 // Dynamischer Fakten-/Token-Katalog für Inline-Token-Chips ({{contact.*}},
-// {{price.*}}, {{offer.*}}, {{duration.*}}, {{project.*}}). Liest aus den
+// {{price.*}}, {{offer.*}}, {{duration.*}}, {{facts.*}}, {{project.*}}). Liest aus den
 // aktuellen Editor-Datensätzen (Live-Vorschau ungespeicherter Änderungen) und
 // liefert ownerId + ownerPath für direktes Klick-Bearbeiten am Chip.
 // ---------------------------------------------------------------------------
@@ -206,7 +207,32 @@ const TOKEN_GROUPS=Object.freeze({
  price:'Preise',
  offer:'Extras & Angebote',
  duration:'Showdauer',
+ facts:'Geschäftsfakten',
  project:'Projekt-Eckdaten',
+});
+const BUSINESS_FACT_LABELS=Object.freeze({
+ responseHours:'Antwortzeit (Stunden)',
+ depositPercent:'Anzahlung (%)',
+ earlyBookingPercent:'Frühbucherrabatt (%)',
+ liabilityEUR:'Haftpflicht-Deckung (€)',
+ renewablePercent:'Ökostrom-Anteil (%)',
+ droneWeightGrams:'Drohnengewicht (g)',
+ indoorDroneWeightMaxGrams:'Höchstgewicht Indoor-Drohne (g)',
+ maxAltitudeMetres:'Maximale Flughöhe (m)',
+ windForce:'Maximale Windstärke (Beaufort)',
+ showsTotal:'Shows insgesamt',
+ showsFloor:'Shows (Mindestzahl)',
+ maxShowDrones:'Größte Show (Drohnen)',
+ foundedYear:'Gründungsjahr',
+ showsPerYear:'Shows pro Jahr (Mindestzahl)',
+});
+const BUSINESS_DISPLAY_LABELS=Object.freeze({
+ plus:'mit +',
+ hours:'Stunden',
+ shows:'Shows',
+ discount:'Rabatt',
+ percent:'%',
+ number:'Zahl',
 });
 const PROJECT_FIELD_LABELS=Object.freeze({
  client:'Auftraggeber',
@@ -324,6 +350,17 @@ export function resolveToken(rawToken,records=[],locale='de'){
    const ownerPath=meta?.ownerPath??(parts.length===2&&parts[1].startsWith('price')?[parts[0],'price','amount']:parts);
    return {token,namespace,groupLabel:TOKEN_GROUPS.offer,label:meta?.label??`Angebot · ${rest}`,previewValue,ownerId:'site/show-extras',ownerPath};
   }
+  if(namespace==='facts'){
+   const [key,display,...extra]=rest.split('.');
+   if(!key||extra.length)return null;
+   const source=recordData(records,'site/business-facts',BUSINESS_FACTS);
+   if(!Object.hasOwn(source,key))return null;
+   const previewValue=businessText(`{{${token}}}`,lang,source);
+   if(previewValue===`{{${token}}}`)return null;
+   const baseLabel=BUSINESS_FACT_LABELS[key]??key;
+   const label=display?`${baseLabel} (${BUSINESS_DISPLAY_LABELS[display]??display})`:baseLabel;
+   return {token,namespace,groupLabel:TOKEN_GROUPS.facts,label,previewValue,ownerId:'site/business-facts',ownerPath:[key,'value']};
+  }
   if(namespace==='project'){
    const [slug,field,display]=rest.split('.');
    if(!slug||!field)return null;
@@ -350,6 +387,11 @@ export function tokenCatalog(records=[],locale='de'){
   ...Object.keys(DURATION_META).map(key=>`duration.${key}`),
   ...Object.keys(OFFER_META).map(key=>`offer.${key}`),
  ];
+ const businessFacts=recordData(records,'site/business-facts',BUSINESS_FACTS);
+ for(const key of Object.keys(businessFacts||{})){
+  tokens.push(`facts.${key}`);
+  if(['showsFloor','showsPerYear'].includes(key))tokens.push(`facts.${key}.plus`);
+ }
  const facts=recordData(records,'site/project-facts',PROJECT_FACTS);
  for(const [slug,entry]of Object.entries(facts||{})){
   if(!entry||typeof entry!=='object')continue;

@@ -46,7 +46,7 @@ test('a coordinated DE/EN/NL save commits real files and source hashes; a retry 
 });
 test('EN text edits keep DE bytes; unknown/hash fields and executable URLs are rejected',async t=>{
  const store=await fixture(t),state=await store.state(),source=await readFile(path.join(store.root,'src/content/pages/index.yaml'),'utf8');
- const saved=await store.save(request(state,[['page/en/index',['title'],'Corrected English heading']]));
+ const saved=await store.save(request(state,[['page/en/index',['title'],'Corrected English heading ({{facts.showsFloor.plus}})']]));
  assert.equal(await readFile(path.join(store.root,'src/content/pages/index.yaml'),'utf8'),source);
  for(const [field,value]of [[['translationSourceHash'],'0'.repeat(64)],[['oldDesignField'],'value'],[['sections',0,'cta','href'],'javascript:alert(1)']])await assert.rejects(store.save(request(saved,[['page/en/index',field,value]])));
  assert.equal(await store.head(),saved.head);

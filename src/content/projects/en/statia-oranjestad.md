@@ -77,71 +77,88 @@
         "items": [
           {
             "_key": "k_statia_s01_title",
-            "value": "Waves"
+            "value": "Waves",
+            "sceneId": "s01"
           },
           {
             "_key": "k_statia_s02_title",
-            "value": "Flame"
+            "value": "Flame",
+            "sceneId": "s02"
           },
           {
             "_key": "k_statia_s03_title",
-            "value": "Glowing sea life"
+            "value": "Glowing sea life",
+            "sceneId": "s03"
           },
           {
             "_key": "k_statia_s04_title",
-            "value": "Dolphin and jellyfish"
+            "value": "Dolphin and jellyfish",
+            "sceneId": "s04"
           },
           {
             "_key": "k_statia_s05_title",
-            "value": "Whale spout"
+            "value": "Whale spout",
+            "sceneId": "s05"
           },
           {
             "_key": "k_statia_s06_title",
-            "value": "Turtle"
+            "value": "Turtle",
+            "sceneId": "s06"
           },
           {
             "_key": "k_statia_s07_title",
-            "value": "Lizard"
+            "value": "Lizard",
+            "sceneId": "s07"
           },
           {
             "_key": "k_statia_s08_title",
-            "value": "Bird in flight"
+            "value": "Bird in flight",
+            "sceneId": "s08"
           },
           {
             "_key": "k_statia_s09_title",
-            "value": "Pink rosettes"
+            "value": "Pink rosettes",
+            "sceneId": "s09"
           },
           {
             "_key": "k_statia_s10_title",
-            "value": "1776"
+            "value": "1776",
+            "sceneId": "s10"
           },
           {
             "_key": "k_statia_s11_title",
-            "value": "Sailing ship"
+            "value": "Sailing ship",
+            "sceneId": "s11"
           },
           {
             "_key": "k_statia_s12_title",
-            "value": "Declaration of Independence"
+            "value": "Declaration of Independence",
+            "sceneId": "s12"
           },
           {
             "_key": "k_statia_s13_title",
-            "value": "United States and the Netherlands"
+            "value": "United States and the Netherlands",
+            "sceneId": "s13"
           },
           {
             "_key": "k_statia_s14_title",
-            "value": "Tulips"
+            "value": "Tulips",
+            "sceneId": "s14"
           },
           {
             "_key": "k_statia_s15_title",
-            "value": "1848"
+            "value": "1848",
+            "sceneId": "s15"
           },
           {
             "_key": "k_statia_s16_title",
-            "value": "Liberation"
+            "value": "Liberation",
+            "sceneId": "s16"
           },
           {
             "_key": "k_statia_s17_title",
-            "value": "Flag of Sint Eustatius"
+            "value": "Flag of Sint Eustatius",
+            "sceneId": "s17"
           }
         ],
         "_key": "k_statia_setlist"

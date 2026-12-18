@@ -1,6 +1,6 @@
 ---
 {
-  "title": "100 years of Westfalen AG",
+  "title": "100 Years of Westfalen AG",
   "client": {
     "project": "westfalen-100",
     "field": "client"
@@ -8,17 +8,17 @@
   "showcase": {
     "route": "westfalen-100",
     "order": 19,
-    "name": "100 years of Westfalen AG",
+    "name": "100 Years of Westfalen AG",
     "meta": {
-      "title": "100 years of Westfalen AG · Drone show",
+      "title": "100 Years of Westfalen AG · Drone Show",
       "description": "For Westfalen AG's 100th anniversary, we flew the Westfalen horse, Münster's gabled houses and the company's values."
     },
-    "cardTitle": "100 years of Westfalen AG",
+    "cardTitle": "100 Years of Westfalen AG",
     "category": "Company anniversary",
     "titleLines": [
       {
         "_key": "k_49471a0f7635cf96064a",
-        "value": "100 years of"
+        "value": "100 Years of"
       },
       {
         "_key": "k_da15e96492d8829d48f4",
@@ -270,7 +270,7 @@
       {
         "address": "/showcase/cardTitle",
         "sourceFingerprint": "0a0a9a050bd44628f084221042216540d74926351d1ec2d2ef69895216f0e7d0",
-        "targetFingerprint": "8e09940d2c674aa9c6bf369195294462041acb72b8f0474651a437e76e0e242a",
+        "targetFingerprint": "3fe4b0abfdffaf7f6eb32d5a45a7610c604577e79ad9c0c00300a36d3e62697d",
         "status": "reviewed"
       },
       {
@@ -384,13 +384,13 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "e2dc5e1b04891429ec32f022593152b79c22c5acb860d0803f312be045734f53",
-        "targetFingerprint": "750f85f00ddc0626a1f3fb393baccd94f8bcee3e0eb8d2fe3d9dc664530efb5c",
+        "targetFingerprint": "d05198a1b9b5ecdc21d0389688e11c2a1f4bf5048cdb5b38799cc22e45d0090f",
         "status": "reviewed"
       },
       {
         "address": "/showcase/name",
         "sourceFingerprint": "264f0ff34aa3bed5a12934181adb2289a6ff2e8404aa2f3322da5689510e15e7",
-        "targetFingerprint": "8e09940d2c674aa9c6bf369195294462041acb72b8f0474651a437e76e0e242a",
+        "targetFingerprint": "3fe4b0abfdffaf7f6eb32d5a45a7610c604577e79ad9c0c00300a36d3e62697d",
         "status": "reviewed"
       },
       {
@@ -606,7 +606,7 @@
       {
         "address": "/showcase/titleLines/@k_49471a0f7635cf96064a/value",
         "sourceFingerprint": "4d25068170f9dc82c71d7b8a4bbbe99c6ff4d0bbfa0881ff027d8996ebb567c1",
-        "targetFingerprint": "22a24a678ea44228e9131d7a27a2c0873ae8b30e79d694b549422162dec7b3ed",
+        "targetFingerprint": "2e06155d3f5badcc523ffbe984ea75ff7fcd2badf7a409bcd9ec5467ff1b0e25",
         "status": "reviewed"
       },
       {
@@ -630,7 +630,7 @@
       {
         "address": "/title",
         "sourceFingerprint": "1ed7e973a2a8c55afd9d77f04282b19b2a9f2f88b0c6a8b39d808fef2accbb16",
-        "targetFingerprint": "8e09940d2c674aa9c6bf369195294462041acb72b8f0474651a437e76e0e242a",
+        "targetFingerprint": "3fe4b0abfdffaf7f6eb32d5a45a7610c604577e79ad9c0c00300a36d3e62697d",
         "status": "reviewed"
       }
     ]

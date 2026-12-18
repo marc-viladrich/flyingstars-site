@@ -38,8 +38,8 @@
     "cardTitle": "Prada Paradoxe mit {{project.loreal-prada-rheinturm.drones}} Drohnen",
     "category": "Marken · Düsseldorf",
     "titleLines": [
-      {"_key":"k_86a8ae099b54f2abbe58","value":"PRADA"},
-      {"_key":"k_7adf8c1cbbc883ee1a48","value":"PARADOXE"}
+      {"_key":"k_86a8ae099b54f2abbe58","value":"Prada"},
+      {"_key":"k_7adf8c1cbbc883ee1a48","value":"Paradoxe"}
     ],
     "titleChars": 8,
     "tagline": "Ein Parfümflacon wird zur Drohnenshow.",

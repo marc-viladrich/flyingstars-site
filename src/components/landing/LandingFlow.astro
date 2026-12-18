@@ -5,15 +5,26 @@
 import type { Section } from '../../content.config';
 import SectionHead from '../SectionHead.astro';
 import ProcessList from '../ProcessList.astro';
+import { sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'landingFlow' }> & { index: number };
 const { kicker, headline, text, steps, id = 'ablauf', index, surface = 'alt' } = Astro.props;
 const H = index === 0 ? 'h1' : 'h2';
 const T = index === 0 ? 'h2' : 'h3';
+const m = sectionMarks(Astro.props);
+const flowSteps = steps.map((step, i) => ({
+  ...step,
+  attrs: {
+    item: m.item(['steps', i]),
+    title: m.text(['steps', i, 'title']),
+    text: m.text(['steps', i, 'text'], { format: 'markdown' }),
+    duration: m.text(['steps', i, 'duration']),
+  },
+}));
 ---
 <section class:list={['section', 'lf', { alt: surface === 'alt' }]} id={id} aria-labelledby={`${id}-h`}>
   <div class="lf-grid">
     <div class="lf-head"><SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H} /></div>
-    <ProcessList items={steps} variant="flow" level={T} />
+    <ProcessList items={flowSteps} variant="flow" level={T} attrs={m.list(['steps'])} />
   </div>
 </section>
 

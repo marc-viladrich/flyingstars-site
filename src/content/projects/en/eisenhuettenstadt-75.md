@@ -1,6 +1,6 @@
 ---
 {
-  "title": "75 years of Eisenhüttenstadt",
+  "title": "75 Years of Eisenhüttenstadt",
   "client": {
     "project": "eisenhuettenstadt-75",
     "field": "client"
@@ -8,17 +8,17 @@
   "showcase": {
     "route": "eisenhuettenstadt-75",
     "order": 10,
-    "name": "75 years of Eisenhüttenstadt",
+    "name": "75 Years of Eisenhüttenstadt",
     "meta": {
-      "title": "75 years of Eisenhüttenstadt · Drone show",
+      "title": "75 Years of Eisenhüttenstadt · Drone Show",
       "description": "For the 75th anniversary, we told Eisenhüttenstadt's story over two evenings with drones, music and narration."
     },
-    "cardTitle": "75 years of Eisenhüttenstadt",
+    "cardTitle": "75 Years of Eisenhüttenstadt",
     "category": "City anniversary",
     "titleLines": [
       {
         "_key": "k_2438773c25998b495d3f",
-        "value": "75 years of"
+        "value": "75 Years of"
       },
       {
         "_key": "k_2795c35bf7e1267ba914",
@@ -285,7 +285,7 @@
       {
         "address": "/showcase/cardTitle",
         "sourceFingerprint": "b1025db9100a70dd081df79e5e2bf1d615be66c1ce627a5a58fa710bbb9d50f2",
-        "targetFingerprint": "a82965cb6f5e2e2e9c24a4cfe46bb50ee22a43979c34e72bc34828c36ad98ada",
+        "targetFingerprint": "0fd5e1920461850ce00dc4a97330f07cfb77fb451c9add55b0274b61b8a26ac8",
         "status": "reviewed"
       },
       {
@@ -405,13 +405,13 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "ddce4cd869bcd05d8c32c259edca4eceb0a7f548cd4eabc38a393c888b794b11",
-        "targetFingerprint": "6e4182f280ba5ea3f1980a0d9a61884dad514d35b11cd319cc0fa5531ec2d0f9",
+        "targetFingerprint": "0b5d2a08a2d5cb5e548f93f63c36f03e2de00ee139f967609b22a9010c9d6b5a",
         "status": "reviewed"
       },
       {
         "address": "/showcase/name",
         "sourceFingerprint": "b7182fbaacb223a1b9da2e5220e46858667dcdea370db52ba890670cff3e32a1",
-        "targetFingerprint": "a82965cb6f5e2e2e9c24a4cfe46bb50ee22a43979c34e72bc34828c36ad98ada",
+        "targetFingerprint": "0fd5e1920461850ce00dc4a97330f07cfb77fb451c9add55b0274b61b8a26ac8",
         "status": "reviewed"
       },
       {
@@ -681,7 +681,7 @@
       {
         "address": "/showcase/titleLines/@k_2438773c25998b495d3f/value",
         "sourceFingerprint": "8d9a641f1a70720ae74d2a4680f3e24f46b5786b957ee3bc095cef64e373cd36",
-        "targetFingerprint": "7ec7db53345f82c8af0d9a89cb20335f5b10c8dfe25f7ca9ebe96f28f1ec2622",
+        "targetFingerprint": "8d1a338582edc3acf5554811dff35f4aebd078c1571465b1a32afc2bce535b6c",
         "status": "reviewed"
       },
       {
@@ -705,7 +705,7 @@
       {
         "address": "/title",
         "sourceFingerprint": "8350c5f8477ec0273a7faefac215af19237ff50891174396acfd2d2c365ff6c8",
-        "targetFingerprint": "a82965cb6f5e2e2e9c24a4cfe46bb50ee22a43979c34e72bc34828c36ad98ada",
+        "targetFingerprint": "0fd5e1920461850ce00dc4a97330f07cfb77fb451c9add55b0274b61b8a26ac8",
         "status": "reviewed"
       }
     ]

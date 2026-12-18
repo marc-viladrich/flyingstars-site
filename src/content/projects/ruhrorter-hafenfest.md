@@ -94,35 +94,43 @@
         "items": [
           {
             "_key": "k_ruhrort_r01_title",
-            "value": "Drei Hafenwellen"
+            "value": "Drei Hafenwellen",
+            "sceneId": "r01"
           },
           {
             "_key": "k_ruhrort_r02_title",
-            "value": "30. Ruhrorter Hafenfest"
+            "value": "30. Ruhrorter Hafenfest",
+            "sceneId": "r02"
           },
           {
             "_key": "k_ruhrort_r03_title",
-            "value": "Containerschiff"
+            "value": "Containerschiff",
+            "sceneId": "r03"
           },
           {
             "_key": "k_ruhrort_r04_title",
-            "value": "Duisburger Hafen"
+            "value": "Duisburger Hafen",
+            "sceneId": "r04"
           },
           {
             "_key": "k_ruhrort_r05_title",
-            "value": "Raddampfer"
+            "value": "Raddampfer",
+            "sceneId": "r05"
           },
           {
             "_key": "k_ruhrort_r06_title",
-            "value": "Schimanski"
+            "value": "Schimanski",
+            "sceneId": "r06"
           },
           {
             "_key": "k_ruhrort_r07_title",
-            "value": "Hafenmast"
+            "value": "Hafenmast",
+            "sceneId": "r07"
           },
           {
             "_key": "k_ruhrort_r08_title",
-            "value": "Duisburg ist echt"
+            "value": "Duisburg ist echt",
+            "sceneId": "r08"
           }
         ]
       }

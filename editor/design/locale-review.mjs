@@ -187,15 +187,158 @@ const FALLBACK_CSS=`:where(.dlg.locale-review){width:min(760px,calc(100vw - 32px
 const summaryOf=auto=>{const values=[...new Set(auto.map(entry=>entry.field.value))];return values.length===1?`„${values[0]}“`:`${new Set(auto.map(entry=>entry.proposal.source.id+entry.field.address)).size} sprachneutrale Werte`;};
 
 const GROUP_LABELS={page:'Seiten',post:'Blog',project:'Referenzen',faq:'Häufige Fragen',person:'Team',customer:'Kunden',site:'Website-Daten',package:'Pakete'};
+const TECHNICAL_KEYS=new Set(['_key','translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath']);
+const formatDraftValue=value=>{
+ if(value==null)return '–';
+ if(typeof value==='boolean')return value?'Ja':'Nein';
+ if(Array.isArray(value))return value.length+(value.length===1?' Eintrag':' Einträge');
+ if(typeof value==='object')return itemName(value)||value.src||'Eintrag';
+ return String(value);
+};
+const isPlainObject=value=>!!value&&typeof value==='object'&&!Array.isArray(value)&&!(value instanceof Date);
+const isKeyedList=list=>Array.isArray(list)&&list.length>0&&list.every(item=>isPlainObject(item)&&typeof item._key==='string');
+const isUniquePrimitiveList=list=>Array.isArray(list)&&list.length>0&&list.every(item=>typeof item==='string'||typeof item==='number')&&new Set(list).size===list.length;
 
-export async function reviewLocales({draft,api,onInteractive,openChangeReviewDialog}){
+function collectDraftDiffs(before,after,path=[]){
+ if(same(before,after))return [];
+ const out=[];
+ if(Array.isArray(before)&&Array.isArray(after)){
+  if(isKeyedList(before)&&isKeyedList(after)){
+   const oldByKey=new Map(before.map((item,i)=>[item._key,{item,i}]));
+   const newKeys=new Set(after.map(item=>item._key));
+   const survivingBefore=before.filter(item=>newKeys.has(item._key)).map(item=>item._key);
+   const survivingAfter=after.filter(item=>oldByKey.has(item._key)).map(item=>item._key);
+   const cur=[...survivingBefore];
+   for(let to=0;to<survivingAfter.length;to++){
+    const key=survivingAfter[to],from=cur.indexOf(key);
+    if(from!==to){
+     cur.splice(to,0,cur.splice(from,1)[0]);
+     const targetIndex=after.findIndex(item=>item._key===key);
+     const oldIndex=oldByKey.get(key).i;
+     out.push({path:[...path,targetIndex],before:`Position ${oldIndex+1}`,after:`Position ${targetIndex+1}`});
+    }
+   }
+   before.forEach((item,i)=>{if(!newKeys.has(item._key))out.push({path:[...path,i],before:formatDraftValue(item),after:'–',useBefore:true});});
+   after.forEach((item,i)=>{
+    const prev=oldByKey.get(item._key);
+    if(!prev)out.push({path:[...path,i],before:'–',after:formatDraftValue(item)});
+    else out.push(...collectDraftDiffs(prev.item,item,[...path,i]));
+   });
+   return out;
+  }
+  if(isUniquePrimitiveList(before)&&isUniquePrimitiveList(after)&&before.length===after.length&&before.every(v=>after.includes(v))){
+   const cur=[...before];
+   for(let to=0;to<after.length;to++){
+    const value=after[to],from=cur.indexOf(value);
+    if(from!==to){
+     cur.splice(to,0,cur.splice(from,1)[0]);
+     out.push({path:[...path,to],labelSuffix:String(value),before:`Position ${before.indexOf(value)+1}`,after:`Position ${to+1}`});
+    }
+   }
+   return out;
+  }
+  if(before.length===after.length){
+   for(let i=0;i<after.length;i++)out.push(...collectDraftDiffs(before[i],after[i],[...path,i]));
+   return out;
+  }
+  return [{path,before:formatDraftValue(before),after:formatDraftValue(after)}];
+ }
+ if(isPlainObject(before)&&isPlainObject(after)){
+  for(const key of new Set([...Object.keys(before),...Object.keys(after)])){
+   if(TECHNICAL_KEYS.has(key))continue;
+   out.push(...collectDraftDiffs(before[key],after[key],[...path,key]));
+  }
+  return out;
+ }
+ return [{path,before:formatDraftValue(before),after:formatDraftValue(after)}];
+}
+
+/** Clean diff rows computed solely from the user's unmutated draft (never from unconfirmed EN/NL proposals). */
+export function draftReviewRows(draft,records,recordShortLabel){
+ const touched=[...new Set([...(draft.local?.keys?.()??[]),...(draft.created?.keys?.()??[]),...(draft.deleted??[])])];
+ const rows=[];
+ for(const id of touched){
+  const saved=draft.base?.get?.(id),current=draft.get?.(id),record=current||saved;
+  if(!record)continue;
+  const type=record.type||String(id).split('/')[0];
+  const group=GROUP_LABELS[type]||'Inhalte';
+  const short=recordShortLabel(records,record);
+  if(!saved&&current){rows.push({id,group,trail:short,before:'',after:'Neu angelegt',translations:[]});continue;}
+  if(saved&&!current){rows.push({id,group,trail:short,before:short,after:'Gelöscht',translations:[]});continue;}
+  const diffs=collectDraftDiffs(saved.data,current.data);
+  for(const diff of diffs){
+   const baseData=diff.useBefore?saved.data:current.data;
+   let fieldPath=shortFieldTrail(record.schema,baseData,diff.path);
+   if(diff.labelSuffix)fieldPath=fieldPath.replace(/\s+\d+$/,` „${diff.labelSuffix}“`);
+   rows.push({
+    id:id+'\n/'+diff.path.join('/'),
+    group,
+    trail:[short,fieldPath].filter(Boolean).join(' › '),
+    before:diff.before,
+    after:diff.after,
+    translations:[],
+   });
+  }
+ }
+ return rows;
+}
+
+const isUnchangedDeCard=card=>typeof card.oldDe==='string'&&card.oldDe===card.field.value&&card.rows.every(({proposal,field})=>{
+ const current=field.path.reduce((v,k)=>v?.[k],proposal.data);
+ return typeof current==='string'&&(current.trim().length>0||!card.field.value.trim());
+});
+
+async function tryAutoTranslateCards(cards,api){
+ const jobs=[];
+ for(const card of cards.values()){
+  if(isUnchangedDeCard(card))continue;
+  for(const row of card.rows)jobs.push({card,row});
+ }
+ if(!jobs.length)return {ok:true,values:new Map()};
+ if(typeof api!=='function')return {ok:false};
+ const status=await api('/editor/api/translation').catch(()=>({available:false}));
+ if(!status?.available)return {ok:false};
+ const values=new Map();
+ for(let i=0;i<jobs.length;i+=32){
+  const chunk=jobs.slice(i,i+32);
+  const items=chunk.map(({card,row},k)=>({id:String(i+k),locale:row.locale,text:card.field.value,markdown:true}));
+  const answer=await api('/editor/api/translate-batch',{source:'de',items}).catch(()=>null);
+  if(!answer?.results)return {ok:false};
+  for(let k=0;k<chunk.length;k++){
+   const {card,row}=chunk[k],result=answer.results.find(r=>r.id===items[k].id&&r.locale===row.locale);
+   if(!result?.text||(!result.text.trim()&&card.field.value.trim()))return {ok:false};
+   const {missing,extra}=tokenProblems(card.field.value,result.text);
+   if(missing.length||extra.length)return {ok:false};
+   values.set(row,result.text);
+  }
+ }
+ return {ok:true,values};
+}
+
+export async function reviewLocales({draft,api,onInteractive,openChangeReviewDialog,autoAccept=false}){
  const proposals=localeProposals(draft);
  if(!proposals.length)return;
  const plan=partitionReview(draft,proposals);applyAutoSync(plan);
  const autoCount=new Set(plan.auto.map(entry=>entry.proposal.source.id+entry.field.address)).size;
  const toast=plan.auto.length?{toastSuffix:` · ${summaryOf(plan.auto)} auch in EN & NL übernommen`}:undefined;
- if(!plan.manual.length){applyLocaleProposals(draft,proposals);return toast;}
+ const openReview=openChangeReviewDialog||api?.openChangeReviewDialog;
  const records=draft.records();
+ if(!plan.manual.length){
+  if(autoAccept||typeof openReview!=='function'){applyLocaleProposals(draft,proposals);return toast;}
+  const {recordShortLabel}=await import('./browser-site.mjs');
+  const reviewRows=draftReviewRows(draft,records,recordShortLabel);
+  if(!reviewRows.length){applyLocaleProposals(draft,proposals);return toast;}
+  onInteractive?.(true);
+  let result;
+  try{
+   result=await openReview({rows:reviewRows,source:'de',title:'Änderungen prüfen',autoCount});
+  }finally{
+   onInteractive?.(false);
+  }
+  if(!result||result.cancel)return {cancel:true};
+  applyLocaleProposals(draft,proposals);
+  return toast;
+ }
  // Field first: one card per German field, the German change once, EN and NL directly underneath.
  const cards=new Map();
  for(const entry of plan.manual){
@@ -204,7 +347,14 @@ export async function reviewLocales({draft,api,onInteractive,openChangeReviewDia
   if(!cards.has(key))cards.set(key,{source:proposal.source,field,oldDe:entry.oldDe,rows:[]});
   cards.get(key).rows.push({proposal,field,locale:proposal.locale});
  }
- const openReview=openChangeReviewDialog||api?.openChangeReviewDialog;
+ if(autoAccept){
+  const auto=await tryAutoTranslateCards(cards,api);
+  if(auto.ok){
+   for(const [row,text]of auto.values.entries())set(row.proposal.data,row.field.path,text);
+   applyLocaleProposals(draft,proposals,{reviewed:true});
+   return toast;
+  }
+ }
  if(typeof openReview==='function'){
   const {recordShortLabel}=await import('./browser-site.mjs');
   const reviewRows=[];
@@ -212,13 +362,15 @@ export async function reviewLocales({draft,api,onInteractive,openChangeReviewDia
    const record=records.find(r=>r.id===card.source.id)||card.source;
    const type=record.type||String(record.id||'').split('/')[0];
    const trail=[recordShortLabel(records,record),shortFieldTrail(card.source.schema,card.source.data,card.field.path)].filter(Boolean).join(' › ');
+   const unchangedDe=isUnchangedDeCard(card);
    reviewRows.push({
     id:key,
     group:GROUP_LABELS[type]||'Inhalte',
     trail,
     before:typeof card.oldDe==='string'?card.oldDe:'',
     after:card.field.value,
-    translations:card.rows.map(({proposal,field,locale})=>({
+    // Never pass unchanged DE cards for auto-translation overwrite; existing EN/NL translations stay intact and get confirmed.
+    translations:unchangedDe?[]:card.rows.map(({proposal,field,locale})=>({
      locale,
      before:field.path.reduce((v,k)=>v?.[k],proposal.data)??'',
      markdown:true,
@@ -227,6 +379,7 @@ export async function reviewLocales({draft,api,onInteractive,openChangeReviewDia
     })),
    });
   }
+  if(!reviewRows.length)reviewRows.push(...draftReviewRows(draft,records,recordShortLabel));
   const validate=(text,row)=>{
    const {missing,extra}=tokenProblems(row.after,text);
    if(missing.length)return 'Platzhalter fehlt: '+missing.map(t=>`{{${t}}}`).join(', ');

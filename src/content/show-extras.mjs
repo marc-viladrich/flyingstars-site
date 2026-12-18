@@ -1,7 +1,7 @@
 import {offerTextCore} from './offer-core.mjs';
 import {projectText,projectValue} from './project-facts.mjs';
 import {contactText} from './contact.mjs';
-import {businessValue} from './business-facts.mjs';
+import {businessText,businessValue} from './business-facts.mjs';
 import {createTranslator} from '../i18n/ui.mjs';
 import data from './show-extras.json' with {type:'json'};
 import {durationText} from './show-duration.mjs';
@@ -11,7 +11,7 @@ export function extraValues(locale='de',source=data){return {filmPrice:priceLine
 export const offerText=(text,locale='de',source=data,options={})=>offerTextCore(text,locale,source,{...options,t:createTranslator(locale)});
 
 export function factText(text,locale='de',options={}) {
- const projected=projectText(offerText(durationText(businessValue(projectValue(typeof text==='string'?contactText(text):text,locale),locale)),locale,data,options),locale,undefined,options);
+ const projected=projectText(offerText(durationText(businessText(businessValue(projectValue(typeof text==='string'?contactText(text):text,locale),locale),locale,undefined,options)),locale,data,options),locale,undefined,options);
  if(typeof projected==='string'&&/\{\{[^}]*\}\}/.test(projected))throw Error('Unbekannter Faktenplatzhalter: '+projected.match(/\{\{[^}]*\}\}/)[0]);
  return projected;
 }

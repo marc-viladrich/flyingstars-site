@@ -15,9 +15,10 @@ import SectionHead from '../SectionHead.astro';
 import ProjectCard from '../projects/ProjectCard.astro';
 import TeaserToggle from '../projects/TeaserToggle.astro';
 import { teaserControl } from '../projects/refs';
+import { editorBuild } from 'astro-frontend-editor/markers';
 import { afe, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'landingRefs' }> & { index: number };
-const { kicker, headline, text, cta, projects: ids, cards = [], id = 'referenzen', index } = Astro.props;
+const { kicker, headline, text, cta, projects: ids, cards = [], id = 'referenzen', skyFigure, index } = Astro.props;
 const H = index === 0 ? 'h1' : 'h2';
 const all = await localizedCollection('projects', locale, p => !p.data.draft);
 const list = ids.map((pid) => {
@@ -31,11 +32,24 @@ const list = ids.map((pid) => {
 // auf der Seite ziehen, hinzufügen, entfernen). Eigene Kartentexte der Seite (cards) zeigen auf die Seite, sonst markiert
 // ProjectCard die Felder der Referenz selbst.
 const m = sectionMarks(Astro.props);
-const cardMarks = (at: number) => at < 0 ? {} : { titleAttrs: m.text(['cards', at, 'title']), kickerAttrs: m.text(['cards', at, 'kicker']), summaryAttrs: m.text(['cards', at, 'text']) };
+const editor = editorBuild();
+const SKY_LABELS: Record<string, string> = {
+  'statia-oranjestad': 'Wal (Statia)',
+  bokkenrijders: 'Bokkenrijders',
+  ford: 'Ford',
+  puma: 'PUMA',
+  nfl: 'NFL',
+  none: 'Keine Formation',
+};
+const cardMarks = (at: number) => at < 0 ? {} : { titleAttrs: m.text(['cards', at, 'title']), kickerAttrs: m.text(['cards', at, 'kicker']), summaryAttrs: m.text(['cards', at, 'text'], { format: 'markdown' }) };
 ---
-<section class="section" id={id} aria-labelledby={`${id}-h`} data-landing-refs>
+<section class="section" id={id} aria-labelledby={`${id}-h`} data-landing-refs data-himmel-figure={skyFigure}>
   <noscript><style>[data-teaser-toggle]{display:none!important}</style></noscript>
-  <SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H} />
+  <SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H}>
+    {editor && <p class="mono" style="margin:0;display:inline-flex;align-items:center;gap:.4rem;font-size:var(--text-xs);color:var(--faint);border:1px dashed var(--line-strong);border-radius:var(--radius-pill);padding:.25rem .65rem;width:fit-content" data-afe={afe(m.panel(['skyFigure'], { optional: true }))}>
+      {`Hintergrund-Formation: ${SKY_LABELS[skyFigure ?? 'statia-oranjestad'] ?? skyFigure}`}
+    </p>}
+  </SectionHead>
   <div class="projects" data-afe={afe(m.list(['projects']))}>{list.map(({ p, card, at, ctrl }, i) => <div class="ref-item" data-afe={afe(m.item(['projects', i], p))}>
     <ProjectCard project={p} i={i} level={index === 0 ? 'h2' : 'h3'} year={!cards.length} reelTeaser homeStill title={card?.title} kicker={card?.kicker} summary={card?.text} {...cardMarks(at)} />
     {ctrl && <TeaserToggle labels={ctrl} />}

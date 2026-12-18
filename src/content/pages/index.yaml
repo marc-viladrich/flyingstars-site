@@ -3,7 +3,7 @@
 # Vertrag mit dem Himmel-Agenten (kundinnen, anlaesse, warum-drohnen, projekte, darum, sicherheit, nachhaltigkeit, ablauf,
 # preise, ueber, anfrage, faq). Zahlen nach Moritz (seit 2021, 150+ Shows), nicht aus business-facts.json; der Ab-Preis kommt
 # aus dem Preismodell 2027 ({{price.from}}, price-model.mjs).
-title: Drohnenshow buchen vom Anbieter mit 150+ Shows
+title: "Drohnenshow buchen vom Anbieter mit {{facts.showsFloor.plus}} Shows"
 description: "Für Firmen, Städte & privat in DACH & weltweit ✓ u.a. VW, NFL & Umwelthilfe ✓ Ab {{price.from}} ☎︎ {{contact.phone.international}}"
 sections:
   - type: showreelHero
@@ -13,7 +13,7 @@ sections:
     # Logoverlauf, „dein“ nicht mehr. Großgeschrieben (Marc 15.12.2026); Punkt nach „Himmel“ und nach dem wechselnden Wort (Marc 15.12.2026, Punkt setzt FlightHero.astro).
     headline: "Wir gestalten\ndein Stück Himmel."
     words: [ { "_key": "k_82666e15854364d54a3f", "value": "Neu" }, { "_key": "k_15bf5aebc23a1a9fea87", "value": "Einzigartig" }, { "_key": "k_e17a63a6eba973950fc3", "value": "Anders" }, { "_key": "k_13a7892bb90ecceca0d2", "value": "Spektakulär" } ]
-    text: Mit der Erfahrung aus über 150 Drohnenshows in Deutschland und weltweit malen wir eure Geschichte für alle sichtbar an den Nachthimmel.
+    text: "Mit der Erfahrung aus über {{facts.showsFloor}} Drohnenshows in Deutschland und weltweit malen wir eure Geschichte für alle sichtbar an den Nachthimmel."
     cta: { label: Show anfragen, href: "#anfrage" }
     secondary: { label: "☎︎ {{contact.phone.international}}", href: "{{contact.phone.href}}" }
     poster:
@@ -24,7 +24,7 @@ sections:
     video: /media/video/wordpress-3ac827bd54aa2febfe1d422f230ff2d5463b871772e3da48da704a3a3339214d.mp4
     # Eckdaten in den Rahmenecken wie im Prototyp; Showzahl nach Moritz („über 150“)
     stats:
-      - { label: Shows, value: "150+", "_key": "k_1abc2d9b5b6179bc92c4" }
+      - { label: Shows, value: { fact: showsFloor, display: plus }, "_key": "k_1abc2d9b5b6179bc92c4" }
       - { label: Basis, value: 51.51° N · 7.10° E, "_key": "k_da45d9dfcf5870f4b0cc" }
     _key: k_ff90806e01cb10448a60
 
@@ -74,7 +74,7 @@ sections:
         title: An eurem Logo kommt niemand vorbei
         text: Eure Claims, Produkte und Story, aus Kilometern zu sehen. Für strahlende Marketing-KPIs oder als Gesprächsthema bei der Firmenfeier.
         image: { src: "/media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg", alt: "Volkswagen-Logo aus Drohnen über dem Wolfgangsee, Gäste auf einer Terrasse", width: 1920, height: 1281 }
-        facts: [ { "_key": "k_fa5696e53d86593fb5c4", "value": "Erfahrung aus 150+ Shows mit tausenden Zuschauer:innen" }, { "_key": "k_ef4d20e6e23698f677f1", "value": "Ihr segnet alle Motive markensicher ab" }, { "_key": "k_c86071087a2b56eaf89f", "value": "Wir übernehmen alle Genehmigungen" } ]
+        facts: [ { "_key": "k_fa5696e53d86593fb5c4", "value": "Erfahrung aus {{facts.showsFloor.plus}} Shows mit tausenden Zuschauer:innen" }, { "_key": "k_ef4d20e6e23698f677f1", "value": "Ihr segnet alle Motive markensicher ab" }, { "_key": "k_c86071087a2b56eaf89f", "value": "Wir übernehmen alle Genehmigungen" } ]
         cta: { label: Für Unternehmen }
         _key: k_b81c8aa30611eb91692a
       - occasion: agenturen
@@ -137,7 +137,7 @@ sections:
     id: projekte
     kicker: Referenzen
     headline: Nächte, die wir *nie vergessen*
-    text: Seit 2021 fliegen wir jährlich über 30 Shows, insgesamt über 150.
+    text: "Seit {{facts.foundedYear}} fliegen wir jährlich über {{facts.showsPerYear}} Shows, insgesamt über {{facts.showsFloor}}."
     # Moritz' vier Referenzen plus Ford und NFL mit Showvideo (Marc, 17.11.2026: bewegte Case Studies wie im Prototyp,
     # ausdrücklich Ford). Videos je zweite Zeile versetzt, damit jede Zeile eine bewegte Karte hat.
     projects:
@@ -149,7 +149,7 @@ sections:
       - nfl-berlin-game
     cards:
       - { ref: musikalischer-teaser-bokkenrijders, title: "Bokkenrijders: 20 Musical-Shows", kicker: Konzert – Maastricht – 600 Drohnen, "_key": "k_2ef60090e51cf375bec9" }
-      - { ref: eon-hamburg, title: "E.ON: The Future is Now", kicker: Marketing – Hamburg – 500 Drohnen, "_key": "k_ef262c704d79d8f32e03" }
+      - { ref: eon-hamburg, title: "E.ON: The Future Is Now", kicker: Marketing – Hamburg – 500 Drohnen, "_key": "k_ef262c704d79d8f32e03" }
       - { ref: boellerciao, title: "Deutsche Umwelthilfe: #BÖLLERCIAO", kicker: Guter Zweck – Berlin – 150 Drohnen, "_key": "k_2e558b9c482302e73d70" }
       - { ref: hochzeit-recklinghausen, title: Hochzeit in Recklinghausen, kicker: Privat – Recklinghausen – 150 Drohnen, "_key": "k_919446ff3fbd624a8349" }
       - { ref: exploring-reinvented-der-neue-ford-explorer, title: "Ford: Exploring Reinvented", kicker: Marketing – Köln – 350 Drohnen, "_key": "k_728285b99bc8bfcc3264" }
@@ -221,8 +221,8 @@ sections:
     # Zahlenreihe darunter wie auf main („Ablauf in Zahlen“), nur mit Moritz' Zahlen (Referenzen, „Warum Drohnen“); größte Show
     # seit November 2026: 700 Drohnen in der Karibik (Moritz, 21.11.2026), vorher Bokkenrijders mit 600
     facts:
-      - { value: 150+ Shows, label: Erfahrung, text: "Seit 2021, jährlich über 30", "_key": "k_b579ad8ba169056a0009" }
-      - { value: 700 Drohnen, label: Größte Show, text: "In der Karibik, unser bisher weitester Auftrag", "_key": "k_b930bc25babc12d85414" }
+      - { value: "{{facts.showsFloor.plus}} Shows", label: Erfahrung, text: "Seit {{facts.foundedYear}}, jährlich über {{facts.showsPerYear}}", "_key": "k_b579ad8ba169056a0009" }
+      - { value: "{{facts.maxShowDrones}} Drohnen", label: Größte Show, text: "In der Karibik, unser bisher weitester Auftrag", "_key": "k_b930bc25babc12d85414" }
       - { value: 100–1000+, label: Leuchtpixel, text: "Daraus bauen wir fast jedes Motiv", "_key": "k_1fdf5b88627e30e8650f" }
     _key: k_22cad4004e6677e22092
 
@@ -249,7 +249,7 @@ sections:
     id: ueber
     kicker: Über FlyingStars
     headline: Leuchtende Drohnen für *leuchtende Augen*
-    text: "Wir möchten Menschen faszinieren, mitreißen, bewegen. Deshalb zeigen wir seit 2021, dass unvergessliche Momente voller Magie stecken – und gleichzeitig leise, sauber und rücksichtsvoll sein können."
+    text: "Wir möchten Menschen faszinieren, mitreißen, bewegen. Deshalb zeigen wir seit {{facts.foundedYear}}, dass unvergessliche Momente voller Magie stecken – und gleichzeitig leise, sauber und rücksichtsvoll sein können."
     layout: collage
     # Runde 8 (Marc, 16.12.2026: „1. Zickzack“): vier Porträts, Manuel dazu
     members:

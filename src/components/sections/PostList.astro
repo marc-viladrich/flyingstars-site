@@ -10,12 +10,12 @@ import SectionHead from '../SectionHead.astro';
 import PostGrid from '../blog/PostGrid.astro';
 import { sortPosts } from '../blog/post-meta';
 type Props = Extract<Section, { type: 'postList' }> & { index: number };
-const { headline = t('postlist.fromTheBlog'), limit, index } = Astro.props;
-const id = `s${index}-h`;
+const { id, headline = t('postlist.fromTheBlog'), limit, index } = Astro.props;
+const headingId = `${id ?? `s${index}`}-h`;
 const posts = sortPosts(await localizedCollection('posts', locale, p => !p.data.draft)).slice(0, limit);
 ---
-<section class="section" aria-labelledby={id}>
-  <SectionHead kicker="Blog" headline={headline} id={id} level={index === 0 ? 'h1' : 'h2'} />
+<section class="section" id={id} aria-labelledby={headingId}>
+  <SectionHead kicker="Blog" headline={headline} id={headingId} level={index === 0 ? 'h1' : 'h2'} />
   <PostGrid posts={posts} level={index === 0 ? 'h2' : 'h3'} />
   <div class="more"><a class="link" href={localHref("/blog/")}>{t('postlist.allArticles')} <span aria-hidden="true">→</span></a></div>
 </section>

@@ -126,8 +126,8 @@ const bandShown = marks.length > 0 || inlinePress.length > 0;
   </div>}
   {seals.length > 0 && <div class="quality">
     <SectionHead variant="embedded" kicker={press.length ? undefined : kicker} headline={qualityHeadline} id={`${id}-quality-h`} titleClass="proof-h" />
-    <ul data-afe={afe(m.list(['quality']))}>{seals.map((q) => <IconFeature as="li" icon={QICON[q.icon]} logo={q.show ? q.logo : undefined} title={q.title} text={q.text} attrs={m.item(['quality', q.at])} titleAttrs={m.text(['quality', q.at, 'title'])} textAttrs={m.text(['quality', q.at, 'text'])} />)}</ul>
-    {minor.length > 0 && <ul class="q-minor">{minor.map((q) => <IconFeature as="li" variant="compact" icon={QICON[q.icon]} title={q.title} text={q.text} attrs={m.item(['quality', q.at])} titleAttrs={m.text(['quality', q.at, 'title'])} textAttrs={m.text(['quality', q.at, 'text'])} />)}</ul>}
+    <ul data-afe={afe(m.list(['quality']))}>{seals.map((q) => <IconFeature as="li" icon={QICON[q.icon]} logo={q.show ? q.logo : undefined} title={q.title} text={q.text} attrs={m.item(['quality', q.at])} titleAttrs={m.text(['quality', q.at, 'title'])} textAttrs={m.text(['quality', q.at, 'text'], { format: 'markdown' })} />)}</ul>
+    {minor.length > 0 && <ul class="q-minor">{minor.map((q) => <IconFeature as="li" variant="compact" icon={QICON[q.icon]} title={q.title} text={q.text} attrs={m.item(['quality', q.at])} titleAttrs={m.text(['quality', q.at, 'title'])} textAttrs={m.text(['quality', q.at, 'text'], { format: 'markdown' })} />)}</ul>}
   </div>}
 </section>}
 

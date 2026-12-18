@@ -212,55 +212,68 @@
         "items": [
           {
             "_key": "k_duh_lueneburg_01",
-            "value": "Lüneburgse gevelhuizen"
+            "value": "Lüneburgse gevelhuizen",
+            "sceneId": "d01"
           },
           {
             "_key": "k_duh_lueneburg_02",
-            "value": "Stadhuis"
+            "value": "Stadhuis",
+            "sceneId": "d02"
           },
           {
             "_key": "k_duh_lueneburg_03",
-            "value": "Toren"
+            "value": "Toren",
+            "sceneId": "d03"
           },
           {
             "_key": "k_duh_lueneburg_04",
-            "value": "#Böllerciao"
+            "value": "#Böllerciao",
+            "sceneId": "d04"
           },
           {
             "_key": "k_duh_lueneburg_05",
-            "value": "Voor mensen"
+            "value": "Voor mensen",
+            "sceneId": "d05"
           },
           {
             "_key": "k_duh_lueneburg_06",
-            "value": "Voor dieren"
+            "value": "Voor dieren",
+            "sceneId": "d06"
           },
           {
             "_key": "k_duh_lueneburg_07",
-            "value": "En voor de natuur"
+            "value": "En voor de natuur",
+            "sceneId": "d07"
           },
           {
             "_key": "k_duh_lueneburg_08",
-            "value": "Doorgestreepte vuurpijl"
+            "value": "Doorgestreepte vuurpijl",
+            "sceneId": "d08"
           },
           {
             "_key": "k_duh_lueneburg_09",
-            "value": "Een vreedzaam 2026"
+            "value": "Een vreedzaam 2026",
+            "sceneId": "d09"
           },
           {
             "_key": "k_duh_lueneburg_10",
-            "value": "Wenst de DUH"
+            "value": "Wenst de DUH",
+            "sceneId": "d10"
           },
           {
             "_key": "k_duh_lueneburg_11",
-            "value": "En de stad Lüneburg"
+            "value": "En de stad Lüneburg",
+            "sceneId": "d11"
           },
           {
             "_key": "k_duh_lueneburg_12",
-            "value": "neum!"
+            "value": "neum!",
+            "sceneId": "d12"
           },
           {
             "_key": "k_duh_lueneburg_13",
-            "value": "Groen hart"
+            "value": "Groen hart",
+            "sceneId": "d13"
           }
         ],
         "_key": "k_duh_lueneburg_showfolge"

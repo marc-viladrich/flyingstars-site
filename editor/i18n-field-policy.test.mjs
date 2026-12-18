@@ -32,10 +32,12 @@ test('one helper preserves widget metadata and explicitly sets x-afe.translatabl
   assert.equal(policyTree(fieldPolicy(source, 'translatable').optional().describe('Copy')).mode, 'translatable');
 });
 
-test('contextual names, labels, image alts and Markdown remain translated; references and media source are shared', () => {
+test('contextual names, labels, image alts and Markdown remain translated; brand names, references and media source are shared', () => {
   const page = policyTree(fixtures.site.sourceFor('page/index').schema);
   const section = type => page.properties.sections.element.options.find(node => node.properties.type.value === type);
-  assert.equal(section('logoBar').properties.logos.element.properties.name.mode, 'translatable');
+  assert.equal(section('logoBar').properties.logos.element.properties.name.mode, 'shared');
+  assert.equal(section('logoBar').properties.pressItems.element.properties.name.mode, 'shared');
+  assert.equal(section('press').properties.items.element.properties.name.mode, 'shared');
   assert.equal(section('logoBar').properties.customers.element.mode, 'shared');
   assert.deepEqual(section('logoBar').properties.customers.element.reference, {collection: 'customers', encoding: 'id'});
   assert.equal(section('landingHero').properties.cta.properties.label.mode, 'translatable');
@@ -43,7 +45,10 @@ test('contextual names, labels, image alts and Markdown remain translated; refer
   assert.equal(section('landingHero').properties.poster.properties.alt.mode, 'translatable');
   assert.equal(section('landingHero').properties.poster.properties.src.options[0].mode, 'shared');
   assert.equal(policyTree(fixtures.site.sourceFor('post/test').schema).properties.body.mode, 'translatable');
-  const client = policyTree(fixtures.site.sourceFor('project/test').schema).properties.client;
+  const project = policyTree(fixtures.site.sourceFor('project/test').schema);
+  assert.equal(project.properties.showcase.properties.press.element.properties.publication.mode, 'shared');
+  assert.equal(project.properties.showcase.properties.setlist.element.properties.items.element.properties.sceneId.mode, 'shared');
+  const client = project.properties.client;
   assert.equal(client.options[0].mode, 'translatable');
   assert.equal(client.options[1].properties.project.mode, 'shared');
 });
