@@ -1,5 +1,7 @@
-# FlyingStars Branch-Previews. Verwaltet von deploy/hetzner/setup-host.sh.
-# Einstieg <host>@BASE@__branch/<slug>/<pfad> setzt das Cookie fsb=<slug> und leitet auf @BASE@<pfad> (Query bleibt);
+# FlyingStars Branch-Previews und geteilte Momentaufnahmen. Verwaltet von deploy/hetzner/setup-host.sh.
+# Einstieg <host>@BASE@__share/<token>/<pfad> prüft den Token in _share/enter.php, setzt fss=<sha256> und leitet auf
+# @BASE@<pfad>; danach geht jede Anfrage intern nach @TARGET@/_shares/<sha256>/ (Vorrang vor fsb und _standard).
+# Einstieg <host>@BASE@__branch/<slug>/<pfad> setzt das Cookie fsb=<slug> (löscht fss) und leitet auf @BASE@<pfad> (Query bleibt);
 # danach geht jede Anfrage intern nach @TARGET@/<slug>/ (Symlink auf .r/<slug>-<lauf>/). Ohne gültiges Cookie (keins,
 # fsb=none, Branch entfernt) zeigt die Domain den Standard-Branch: Symlink _standard auf einen Slug, gesetzt von
 # preview-host.sh (jüngster release/*-Branch oder FLYINGSTARS_PREVIEW_DEFAULT). Die Übersicht index.html liegt unter
@@ -10,6 +12,7 @@ DirectorySlash Off
 DirectoryIndex index.html
 <IfModule mod_headers.c>
 Header always set X-Robots-Tag "noindex, nofollow"
+Header always set Referrer-Policy "no-referrer"
 # Previews nur mit Rückfrage cachen: ein Branch-Update ersetzt Dateien unter derselben URL, und das Cookie wählt den
 # Branch (gleiche URL, anderer Inhalt). no-cache prüft jede Antwort vor der Verwendung per ETag (304 oder neuer Inhalt),
 # ist also nie veraltet, erlaubt aber 304 und den Back/Forward-Cache (no-store verhinderte beides). Gleiche ETags in
@@ -21,9 +24,19 @@ Header always set X-Robots-Tag "noindex, nofollow"
 Header always set Cache-Control "private, no-cache" "expr=%{resp:Cache-Control} !~ /\bimmutable\b/"
 Header always merge Vary "Cookie" "expr=%{resp:Cache-Control} == 'private, no-cache'"
 Header always set Cache-Control "private, no-store" "expr=%{REQUEST_STATUS} >= 300 && %{REQUEST_STATUS} != 304"
+# Host-only Share-Cookie fss beim Wechsel auf einen Branch (/__branch/…) ebenfalls löschen (CO= setzt nur Domain-Cookies).
+Header always add Set-Cookie "fss=; Path=@BASE@; Max-Age=0; HttpOnly; SameSite=Lax" "expr=%{ENV:FS_CLEAR_FSS} == '1' && %{HTTP_COOKIE} =~ /(?:^|;)\s*fss=/ && %{HTTPS} != 'on' && %{HTTP:X-Forwarded-Proto} != 'https'"
+Header always add Set-Cookie "fss=; Path=@BASE@; Max-Age=0; HttpOnly; SameSite=Lax; Secure" "expr=%{ENV:FS_CLEAR_FSS} == '1' && %{HTTP_COOKIE} =~ /(?:^|;)\s*fss=/ && (%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https')"
 </If>
 </IfModule>
 <IfModule mod_rewrite.c>
+# Interne Share-Ordner (_share/, _shares/) auch dann von außen mit 404 sperren, wenn eine Momentaufnahme eine eigene
+# Release-.htaccess (RewriteEngine On) enthält oder URL-Kodierung (z. B. /%5fshares/) genutzt wird: <If> wird erst
+# nach allen Unterordner-.htaccess zusammengeführt.
+<If "%{THE_REQUEST} =~ m#^\S+\s+/*@BASE@/*_shares?(?:[/?\s]|$)#i || (%{ENV:REDIRECT_STATUS} == '' && %{REQUEST_URI} =~ m#^/*@BASE@/*_shares?(?:/|$)#i)">
+RewriteEngine On
+RewriteRule ^ - [R=404,L]
+</If>
 RewriteEngine On
 # Let's-Encrypt-Dateivalidierung von konsoleH (auch für www.<preview-host>, gleiche Docroot): direkt als Datei aus
 # dieser Docroot, ohne Hostprüfung und Branch-Cookie. Der Ordner .well-known liegt neben den Previews und wird von
@@ -34,14 +47,26 @@ RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteCond %{HTTP_HOST} !^@HOSTRE@$ [NC]
 RewriteRule ^ - [R=404,L]
 
+# Interne Share-Ordner (_share/, _shares/) sind von außen nie direkt erreichbar.
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteRule ^_shares?(?:/|$) - [R=404,L]
+
+# Einstieg in eine geteilte Momentaufnahme (__share/<token>/<pfad>): Prüfung und Cookie-Vergabe über _share/enter.php.
+# FS_SHARE_ENTER markiert den internen Folgeaufruf, damit ihn fss/fsb/_standard nicht abfangen.
+RewriteCond %{ENV:REDIRECT_FS_SHARE_ENTER} =1
+RewriteRule ^_share/enter\.php$ - [L]
+RewriteRule ^__share/([A-Za-z0-9_-]{20,128})(?:/((?![/\\])[^\\]*))?$ @TARGET@/_share/enter.php?t=$1&p=$2 [L,QSA,B,BNE=/-._~,E=FS_SHARE_ENTER:1]
+RewriteRule ^__share(?:/.*)?$ @TARGET@/_share/enter.php [L,E=FS_SHARE_ENTER:1]
+
 # Deep-Link in einen vorhandenen Branch. Der Rest darf nicht mit / oder \ beginnen und kein \ enthalten: @BASE@ endet
 # auf /, das Ziel bleibt also ein Pfad auf diesem Host (kein //evil.com, kein /\evil.com, kein Schema).
+# Löscht zusätzlich ein gesetztes Share-Cookie fss, damit der Wechsel zurück auf einen Branch sofort greift.
 RewriteCond @DIR@/$1/index.html -f
-RewriteRule ^__branch/([a-z0-9][a-z0-9-]{0,62})(?:/((?![/\\])[^\\]*))?$ @BASE@$2 [R=302,L,CO=fsb:$1:%{HTTP_HOST}:10080:@BASE@:false:true]
+RewriteRule ^__branch/([a-z0-9][a-z0-9-]{0,62})(?:/((?![/\\])[^\\]*))?$ @BASE@$2 [R=302,L,CO=fsb:$1:%{HTTP_HOST}:10080:@BASE@:false:true,CO=fss:none:%{HTTP_HOST}:-1:@BASE@:false:true,E=FS_CLEAR_FSS:1]
 # Unbekannter Branch (oder __branch/ zum Zurücksetzen): Auswahl löschen und auf den Pfad, der dann den Standard-Branch
 # zeigt (ohne Standard: die Übersicht).
-RewriteRule ^__branch/[^/]*(?:/((?![/\\])[^\\]*))?$ @BASE@$1 [R=302,L,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true]
-RewriteRule ^__branch(?:/.*)?$ @BASE@ [R=302,L,QSD,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true]
+RewriteRule ^__branch/[^/]*(?:/((?![/\\])[^\\]*))?$ @BASE@$1 [R=302,L,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true,CO=fss:none:%{HTTP_HOST}:-1:@BASE@:false:true,E=FS_CLEAR_FSS:1]
+RewriteRule ^__branch(?:/.*)?$ @BASE@ [R=302,L,QSD,CO=fsb:none:%{HTTP_HOST}:10080:@BASE@:false:true,CO=fss:none:%{HTTP_HOST}:-1:@BASE@:false:true,E=FS_CLEAR_FSS:1]
 
 # Übersicht aller Branches, unabhängig vom Cookie. Ohne Slash am Ende, damit ihre relativen Links (__branch/<slug>/)
 # unter @BASE@ bleiben. FS_LIST markiert den internen Folgeaufruf von index.html, damit ihn der Standard-Branch nicht
@@ -51,6 +76,30 @@ RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteRule ^__branches$ @TARGET@/index.html [L,E=FS_LIST:1]
 RewriteCond %{ENV:REDIRECT_FS_LIST} =1
 RewriteRule ^index\.html$ - [L]
+
+# Geteilte Momentaufnahme: Cookie fss=<sha256> hat Vorrang vor Branch-Auswahl (fsb) und Standard-Branch (_standard).
+RewriteCond %{HTTP_COOKIE} (?:^|;)\s*fss=([a-f0-9]{64})\s*(?:;|$)
+RewriteRule ^ - [E=FSS:%1]
+RewriteCond %{ENV:FSS} .
+RewriteCond @DIR@/_shares/%{ENV:FSS}/index.html -f
+RewriteRule ^ - [E=FSS_OK:1]
+
+RewriteCond %{ENV:FSS_OK} =1
+RewriteCond %{ENV:FSS}@@%{REQUEST_URI} !^([^@]+)@@@TARGET@/_shares/\1/
+RewriteCond @DIR@/_shares/%{ENV:FSS}/$1/index.html -f
+RewriteRule ^(.*[^/])$ @BASE@$1/ [R=301,L]
+# Auch interne Folgeanfragen (ErrorDocument /404.html, .fsb -> .fsb.br) gehen in die Momentaufnahme, nur nie doppelt.
+RewriteCond %{ENV:FSS_OK} =1
+RewriteCond %{ENV:FSS}@@%{REQUEST_URI} !^([^@]+)@@@TARGET@/_shares/\1/
+RewriteRule ^(.*)$ @TARGET@/_shares/%{ENV:FSS}/$1 [L]
+RewriteCond %{ENV:FSS_OK} =1
+RewriteCond %{ENV:FSS}@@%{REQUEST_URI} ^([^@]+)@@@TARGET@/_shares/\1/
+RewriteRule ^ - [L]
+
+# Abgelaufenes oder widerrufenes Share-Cookie: nicht still auf einen Branch fallen, sondern Hinweis zeigen und Cookie löschen.
+RewriteCond %{ENV:FSS} .
+RewriteCond %{ENV:FSS_OK} !=1
+RewriteRule ^ @TARGET@/_share/enter.php?expired=1 [L,E=FS_SHARE_ENTER:1]
 
 RewriteCond %{HTTP_COOKIE} (?:^|;)\s*fsb=([a-z0-9][a-z0-9-]{0,62})\s*(?:;|$)
 RewriteRule ^ - [E=FSB:%1]

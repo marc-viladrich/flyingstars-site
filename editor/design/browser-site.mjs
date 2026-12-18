@@ -2,6 +2,7 @@ import {attributePolicy} from '../extensions/flyingstars/web/preview.mjs';
 import {inlineCodec} from './inline.mjs';
 import {imageControl,chooseImage,library,mediaUsage,mediaUsers,collectionOf} from './media-browser.mjs';
 import {reviewLocales,uniqueSection,keyedListChange} from './locale-review.mjs';
+import {recordKinds,customerReferences,pressReferences} from '../extensions/flyingstars/web/record-kinds.mjs';
 import {routeTools} from '../extensions/flyingstars/web/routing.mjs';
 import {motifPicker,listItemSummary} from '../extensions/flyingstars/web/motif-picker.mjs';
 import {projectContact,contactText,contact as defaultContact} from '../../src/content/contact.mjs';
@@ -16,7 +17,7 @@ import {formatNumber,localeFormat} from '../../src/i18n/routing.mjs';
 import {translatorFor} from '../../src/i18n/ui-core.mjs';
 import defaultUi from '../../src/i18n/ui.json' with {type:'json'};
 
-const kinds={'package/':['Show-Pakete (alt)','package','Show-Pakete (alt)'],'person/':['Person','user','Team'],'customer/':['Kunde','building-2','Kunden'],'media/':['Bild','image','Mediathek'],'page/':['Seite','file-text','Seiten'],'post/':['Blogartikel','newspaper','Blog'],'project/':['Projekt','folder-open','Projekte'],'site/':['Website-Daten','settings','Website-Daten'],'motif/':['Drohnenmotiv','layout-grid','Drohnenmotive'],'playlist/':['Konfigurator-Motivliste','list-ordered','Konfigurator-Motivlisten'],'faq/':['Frage','circle-help','FAQ']};
+const kinds={'package/':['Show-Pakete (alt)','package','Show-Pakete (alt)'],'person/':['Person','user','Team'],'customer/':recordKinds['customer/'],'press/':recordKinds['press/'],'shared-list/':recordKinds['shared-list/'],'media/':['Bild','image','Mediathek'],'page/':['Seite','file-text','Seiten'],'post/':['Blogartikel','newspaper','Blog'],'project/':['Projekt','folder-open','Projekte'],'site/':['Website-Daten','settings','Website-Daten'],'motif/':['Drohnenmotiv','layout-grid','Drohnenmotive'],'playlist/':['Konfigurator-Motivliste','list-ordered','Konfigurator-Motivlisten'],'faq/':['Frage','circle-help','FAQ']};
 const localeNames={de:'Deutsch',en:'English',nl:'Nederlands'};
 const localeOf=id=>/^\w+\/(en|nl)\//.exec(id)?.[1]||'de';
 const sourceIdOf=id=>id.replace(/^(\w+)\/(?:en|nl)\//,'$1/');
@@ -29,7 +30,7 @@ const group=id=>id.split('/')[0];
 const siteWide=new Set(['site/contact','site/ui','site/navigation','site/business-facts','site/price-model','site/show-duration','site/show-extras','site/occasions','site/safety-concept','site/sustainability-pillars','site/preview-policy','site/motifs','site/configurator-playlists']);
 export function recordScope(id){
  if(siteWide.has(id))return 'site';
- if(id==='site/project-facts'||/^(person|customer|faq|media)\//.test(id))return 'shared';
+ if(id==='site/project-facts'||/^(person|customer|press|shared-list|faq|media)\//.test(id))return 'shared';
  if(/^(page|post|project)\//.test(id))return 'page';
  return null;
 }
@@ -178,10 +179,13 @@ const selectMedia=(existing,asset,field)=>typeof existing==='string'||field?.med
 function logoRowSummary(record,path,entry,index,helpers){
  const own=listItemSummary(record,path,entry,index,helpers);
  if(own)return own;
- if(typeof entry==='string'&&path?.at(-2)==='customers'){
-  const customer=helpers?.record?.('customer/'+entry)?.data;
-  if(customer)return {title:customer.name||entry,thumb:customer.logo?.src};
-  return {title:entry};
+ if(typeof entry==='string'){
+  const field=path?.at(-2);
+  const collection=field==='customers'?'customers':field==='items'?record?.data?.itemCollection:
+   field==='override'?{customerList:'customers',pressList:'press'}[path.at(-3)]:null;
+  if(!['customers','press'].includes(collection))return null;
+  const data=helpers?.record?.(referencePrefixes[collection]+entry)?.data;
+  return data?{title:data.name||entry,thumb:srcOf(data.logo)}:{title:entry};
  }
  if(!entry||typeof entry!=='object'||Array.isArray(entry))return null;
  // Nur Logo-Einträge: ein Logo-Pfad, oder im Laufband (logos[]) das Live-PNG aus dem Medienspeicher
@@ -403,14 +407,15 @@ export function tokenCatalog(records=[],locale='de'){
  return tokens.map(token=>resolveToken(token,records,lang)).filter(Boolean);
 }
 
-const isReferencedCustomer=(item,allRecords)=>{
- if(!Array.isArray(allRecords))return false;
- const slug=item.id.slice('customer/'.length);
- return allRecords.some(r=>r.type==='page'&&(r.data?.sections??[]).some(s=>s.type==='logoBar'&&Array.isArray(s.customers)&&s.customers.includes(slug)));
-};
+const referencePrefixes={projects:'project/',people:'person/',customers:'customer/',press:'press/','shared-lists':'shared-list/'};
+// AFE 0.8 ruft den Hook teils nur mit dem Datensatz auf. Der Server prüft jede Löschung erneut.
+function canDelete(item,records=[]){
+ const references=item?.id?.startsWith('customer/')?customerReferences:item?.id?.startsWith('press/')?pressReferences:null;
+ return !!references && Array.isArray(records) && references(records,item).length===0;
+}
 
 export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
- attributePolicy,isRuntime:node=>!!node.querySelector?.('canvas,video,form,[data-rotate]')||!!node.matches?.('canvas,video,form,[data-rotate]'),routeTools:()=>routeTools,recordKinds:()=>kinds,navigatorOrder:()=>['page','post','project','faq','person','customer','media','motif','playlist','site','package'],
+ attributePolicy,isRuntime:node=>!!node.querySelector?.('canvas,video,form,[data-rotate]')||!!node.matches?.('canvas,video,form,[data-rotate]'),routeTools:()=>routeTools,recordKinds:()=>kinds,navigatorOrder:()=>['page','post','project','faq','person','customer','press','shared-list','media','motif','playlist','site','package'],
  // Language records, no overlay storage (no translationStorage hook): the switcher shows each language's own records.
  languages:()=>({source:'de',locales:{en:localeNames.en,nl:localeNames.nl}}),localeNames:()=>localeNames,
  pageChoices,pageGroups:()=>['Seiten','Projekte','Blog'],currentPage,navigatorName:name,
@@ -418,8 +423,8 @@ export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
  changeKinds:()=>Object.entries(kinds).map(([key,value])=>({test:id=>id.startsWith(key),title:value[2],icon:value[1]})),recordGroup:group,
  recordScope,projection,singletonKinds:()=>['motif','playlist'],
  mediaLibrary:logoLibrary,mediaUsage,mediaUsers,mediaCollection:collectionOf,isMedia:r=>r.type==='media',mediaSource:srcOf,imageSummary:v=>({label:typeof v==='string'?(isLogoPath(v)?logoTitle(v):v.split('/').at(-1)||'Bild'):v?.caption?.trim()||v?.alt?.trim()||v?.src?.split('/').at(-1)||'Bild',thumb:srcOf(v)}),mediaRecordFor:(records,id)=>records.find(r=>r.id===id)||null,mediaSelection:(v,assets=[])=>assets.find(a=>a.data.src===srcOf(v))?.id||null,selectedMedia:selectMedia,uploadedMediaId:uploaded=>uploaded.assetId,mediaUsageKeys:()=>['src','alt','width','height'],
- resolveReference:(records,value,reference)=>records.find(r=>r.address?.collection===reference?.collection&&r.address.id===value),referencePrefix:reference=>reference?.collection==='projects'?'project/':reference?.collection==='people'?'person/':reference?.collection==='customers'?'customer/':null,referencedRecords:(records,reference)=>records.filter(r=>r.address?.collection===reference?.collection),mediaAssetSearch:asset=>[asset.data.title,asset.data.defaultAlt,asset.data.src],mediaSearchText:r=>r.data?.defaultAlt,
- beforeSave:reviewLocales,uniqueSection,siteChange:keyedListChange,optionalFieldAllowed:()=>true,canDelete:(item,allRecords)=>Boolean(item?.id?.startsWith('customer/'))&&!isReferencedCustomer(item,allRecords),isPage:item=>item.type==='page',
+ resolveReference:(records,value,reference)=>records.find(r=>r.address?.collection===reference?.collection&&r.address.id===value),referencePrefix:reference=>referencePrefixes[reference?.collection]??null,referencedRecords:(records,reference)=>records.filter(r=>r.address?.collection===reference?.collection),mediaAssetSearch:asset=>[asset.data.title,asset.data.defaultAlt,asset.data.src],mediaSearchText:r=>r.data?.defaultAlt,
+ beforeSave:reviewLocales,uniqueSection,siteChange:keyedListChange,optionalFieldAllowed:()=>true,canDelete,isPage:item=>item.type==='page',
  omitRecordField:(item,data,path)=>['translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath','todo'].includes(path[0])||path.at(-1)==='_key'||unusedCaseBody(item?.id,data,path),inlineCodec:()=>'flyingstars/design-plain',
  // Drohnenmotive, Konfigurator-Motivlisten und Kunden: Zeilen mit Vorschau und Namen
  listItemSummary:logoRowSummary,recordIcon,tokenCatalog,resolveToken,

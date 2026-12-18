@@ -13,3 +13,6 @@ export const imagePath = (schema, policy) => {
   return schema.meta({ ...own, format: 'image', 'x-afe': { ...own['x-afe'], ...(policy ? { media: { policy, shape: { kind: 'path' } } } : {}) } });
 };
 export const imageMetadata = {format:'image','x-afe':{widget:'flyingstars/image',media:{policy:'flyingstars/uploads',shape:{kind:'object',source:['src'],alt:['alt'],width:['width'],height:['height']}}}};
+
+// Logos (Laufband, Presse, Qualität & Sicherheit): Bildfeld mit Vorschau, Auswahl aus „Logos & Marken“ in der Mediathek
+export const brandPath = imagePath(fieldPolicy(z.string().regex(/^\/brand\/[a-z0-9/._-]+\.(svg|png|webp)$/).describe('Logo aus „Logos & Marken“ in der Mediathek'), 'shared'), 'flyingstars/logos');

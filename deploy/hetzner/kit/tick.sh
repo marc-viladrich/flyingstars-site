@@ -273,7 +273,48 @@ previews() { # stdin: "<sha> <branch>"
   done
 }
 
+# Abgelaufene Share-Momentaufnahmen unter _previews/_shares/ aufräumen (Metadaten in _shares/.meta/<sha256>.json).
+prune_expired_shares() {
+  shares_root="$previews_root/_shares"
+  [ -d "$shares_root/.meta" ] || return 0
+  pruned=$(node - "$shares_root" <<'NODE' 2>>"$log" || true
+const fs=require('fs'),path=require('path');
+const [sharesRoot]=process.argv.slice(2);
+let realRoot,metaDir;
+try {
+  realRoot=fs.realpathSync(sharesRoot);
+  metaDir=fs.realpathSync(path.join(realRoot,'.meta'));
+} catch {process.exit(0);}
+if(metaDir!==path.join(realRoot,'.meta'))process.exit(0);
+const now=Date.now();
+for(const name of fs.readdirSync(metaDir)){
+  if(!/^[a-f0-9]{64}\.json$/.test(name))continue;
+  const hash=name.slice(0,64),metaPath=path.join(metaDir,name);
+  try {
+    const st=fs.lstatSync(metaPath);
+    if(!st.isFile()||st.isSymbolicLink())continue;
+    const meta=JSON.parse(fs.readFileSync(metaPath,'utf8'));
+    if(!meta||typeof meta!=='object'||typeof meta.expiresAt!=='string'||!meta.expiresAt.trim())continue;
+    const expiresMs=Date.parse(meta.expiresAt);
+    if(!Number.isFinite(expiresMs)||expiresMs>now)continue;
+    const snapDir=path.join(realRoot,hash);
+    if(path.dirname(snapDir)!==realRoot)continue;
+    fs.rmSync(snapDir,{recursive:true,force:true});
+    fs.rmSync(metaPath,{force:true});
+    console.log(`Share entfernt (abgelaufen): ${hash.slice(0,12)}`);
+  } catch (err) {
+    console.error(`Share-Aufräumen ${name}: ${err&&err.message?err.message:err}`);
+  }
+}
+NODE
+  )
+  if [ -n "$pruned" ]; then
+    printf '%s\n' "$pruned" | while IFS= read -r line; do [ -n "$line" ] && say "$line"; done
+  fi
+}
+
 pass() {
+  prune_expired_shares
   heads=$(remote_heads)
   if [ -z "$heads" ]; then say "FEHLER: GitHub nicht erreichbar (git ls-remote)"; printf '%s\n' "ls-remote fehlgeschlagen" > "$run/state/github.error"; return 0; fi
   rm -f "$run/state/github.error"

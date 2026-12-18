@@ -9,6 +9,7 @@ import {createExtensionRegistry,LegacySourceAdapter} from 'astro-frontend-editor
 import {mediaHooks} from './design/media.mjs';
 import {templates} from './design/templates.mjs';
 import {loadIconCatalog} from './design/icon-catalog.mjs';
+import {customerReferences,pressReferences} from './extensions/flyingstars/web/record-kinds.mjs';
 import {routeTools} from './extensions/flyingstars/web/routing.mjs';
 import {localeTransactions} from './design/locale-transactions.mjs';
 import {recordScope,withLogos,isLogoPath,unusedCaseBody,tokenCatalog} from './design/browser-site.mjs';
@@ -116,7 +117,7 @@ export async function createFlyingStarsAdapter(root) {
  const {createContentSources}=await import(pathToFileURL(path.join(root,'src/i18n/content-sources.mjs')).href);
  const {types,recordId,sourceFor,sourcesFromFiles}=await createContentSources(root);
  const {sectionSchema}=await import(pathToFileURL(path.join(root,'src/schemas/content-schema.mjs')));
- const sharedTitles={'site/motifs':'Drohnenmotive','site/configurator-playlists':'Konfigurator-Motivlisten','site/occasions':'Anlässe','site/safety-concept':'Sicherheitskonzept Outdoor','site/sustainability-pillars':'Nachhaltigkeitspunkte'};
+ const sharedTitles={'shared-list/customer-logos':'Kunden-Logos (Standard)','shared-list/press-logos':'Presse-Logos (Standard)','site/motifs':'Drohnenmotive','site/configurator-playlists':'Konfigurator-Motivlisten','site/occasions':'Anlässe','site/safety-concept':'Sicherheitskonzept Outdoor','site/sustainability-pillars':'Nachhaltigkeitspunkte'};
  const {contentRoute}=await import(pathToFileURL(path.join(root,'src/i18n/public-routes.mjs')));
  const recordRoute=record=>{const source=sourceFor(record.id);return source?contentRoute(source.address.collection,source.address.id,record.data):null;};
  const {LEGACY_MEDIA_ORIGIN,LEGACY_MEDIA_HOSTS}=await import(pathToFileURL(path.join(root,'src/site-policy.mjs')));
@@ -141,15 +142,9 @@ export async function createFlyingStarsAdapter(root) {
   try{createExtensionRegistry([{name:'probe/hook',contractVersion:'1.0',hooks:{[hookName]:()=>null}}]);return true;}
   catch{return false;}
  };
- const customerReferences=(records,target)=>{
-  const slug=target.address?.id??target.id.slice('customer/'.length);
-  return records
-   .filter(r=>r.type==='page'&&(r.data?.sections??[]).some(s=>s.type==='logoBar'&&Array.isArray(s.customers)&&s.customers.includes(slug)))
-   .map(r=>r.id);
- };
  site.extensions=createExtensionRegistry([{name:'flyingstars/design',contractVersion:'1.0',hooks:{
   templates,...mediaHooks,...logoMediaHooks(mediaHooks,{svg:svgLogos}),
-  references:(records,target)=>target.id.startsWith('media/')?mediaHooks.references(records,target):target.id.startsWith('customer/')?customerReferences(records,target):[],
+  references:(records,target)=>target.id.startsWith('media/')?mediaHooks.references(records,target):target.id.startsWith('customer/')?customerReferences(records,target):target.id.startsWith('press/')?pressReferences(records,target):[],
   mediaLibrary:records=>withLogos(mediaHooks.mediaLibrary(records),records,logoFiles(root)),
   ...(supportsServerHook('iconCatalog')?{iconCatalog:()=>loadIconCatalog(root)}:{}),
   ...(supportsServerHook('tokenCatalog')?{tokenCatalog:(records,locale)=>tokenCatalog(records,locale)}:{}),

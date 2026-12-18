@@ -1,0 +1,11 @@
+{
+  "name": "WDR",
+  "logo": "/brand/logos/presse-wdr.svg",
+  "cleared": true,
+  "knock": false,
+  "note": {
+    "de": "Fernsehen und Interviews",
+    "en": "TV and interviews",
+    "nl": "Televisie en interviews"
+  }
+}
