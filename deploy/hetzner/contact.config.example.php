@@ -14,7 +14,7 @@ return [
     // Absender (muss zum Versandkonto passen) und Empfänger der Team-Mails
     'CONTACT_FROM' => 'team@flyingstars.art',
     'CONTACT_TO' => 'team@flyingstars.art',
-    // Optional: Blindkopie jeder Mail (z. B. Marc in den ersten Wochen nach dem Livegang); leer = aus
+    // Optional: Blindkopie jeder Mail, mehrere Postfächer kommagetrennt (z. B. Marc und Moritz); leer = aus
     'CONTACT_BCC' => '',
     // Optional: Testmodus. 'true' schickt auch die Eingangsbestätigung an CONTACT_TO und setzt „[Test …]“ vor den Betreff
     'CONTACT_TEST_MODE' => 'false',

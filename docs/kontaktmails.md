@@ -29,7 +29,7 @@ Das Kontaktformular verschickt HTML-Mails im Stil der Seite (Freigabe Marc, 03.1
 ## Herkunftsantwort im Verlauf, Blindkopie (03.12.2026)
 
 - Statt verzögerter Team-Mail (Analyse: Hub-Ordner 36, `codex-zusammenfuehrung-admin-mail.md`, 18–28 h und Zwischenspeicherung) geht die Herkunftsantwort als Antwort in den Verlauf der Team-Mail: Die Team-Mail trägt `Message-ID: <anfrage-<ref>@flyingstars.art>`, die Antwort `In-Reply-To`/`References` darauf und den Betreff `Re: <Betreff der Team-Mail>`. Den Betreff rekonstruiert der Server aus Anlass und Datum, die das Anfrageformular in `sessionStorage` (`INQUIRY_THREAD_KEY`) ablegt und die Danke-Seite mitschickt. Ohne diese Werte (ohne JavaScript, neue Sitzung) bleibt es eine eigene Mail „Quelle zur Anfrage · …“. Die Anfrage-Nr. steht in beiden Mails; darüber verknüpft auch die Claude-Pipeline.
-- `CONTACT_BCC` (auch in Produktion): Blindkopie jeder Mail an ein Postfach, nur Umschlagempfänger. Für die ersten Wochen nach dem Livegang an Marc; zum Abschalten die Variable im Pages-Projekt löschen.
+- `CONTACT_BCC` (auch in Produktion): Blindkopie jeder Mail an ein oder mehrere Postfächer (kommagetrennt), nur Umschlagempfänger. Für die ersten Wochen nach dem Livegang an Marc; zum Abschalten die Variable im Pages-Projekt löschen.
 
 ## Vollständige Ergänzungsmail, Vorschlagswerte, Eckdaten (03.12.2026 abends)
 

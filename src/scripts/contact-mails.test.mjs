@@ -117,6 +117,7 @@ test('MIME-Verlauf, Testbetreff hinter „Re: “ und Blindkopie auch in Produkt
   const base = { SMTP_HOST: 'smtp.example.test', SMTP_PORT: '587', SMTP_USER: 'u', SMTP_PASS: 'p', CONTACT_FROM: 'team@example.test', CONTACT_TO: 'team@example.test' };
   assert.deepEqual(mailConfig({ ...base, CONTACT_BCC: 'marc@example.test' }).recipients, ['team@example.test', 'marc@example.test']);
   assert.deepEqual(mailConfig({ ...base, CONTACT_BCC: 'kein-postfach' }).recipients, ['team@example.test']);
+  assert.deepEqual(mailConfig({ ...base, CONTACT_BCC: 'marc@example.test, moritz@example.test,kein-postfach' }).recipients, ['team@example.test', 'marc@example.test', 'moritz@example.test']);
   assert.deepEqual(mailConfig({ ...base, CONTACT_TEST_COPY: 'kopie@example.test' }).recipients, ['team@example.test'], 'Testkopie nur im Testmodus');
 });
 
