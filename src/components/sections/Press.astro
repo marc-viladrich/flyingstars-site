@@ -11,9 +11,12 @@ import SectionHead from '../SectionHead.astro';
 import LocalImage from '../LocalImage.astro';
 import Accent from '../Accent.astro';
 import { forPath } from '../../i18n/server';
+import { renderInlineMarkdown } from '../../lib/markdown';
+import { afe, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'press' }> & { index: number };
 const { kicker, headline, text, cta, items, index, id = 'presse' } = Astro.props;
-const { locale, localHref } = forPath(Astro.url.pathname);
+const { locale, localHref, fact } = forPath(Astro.url.pathname);
+const m = sectionMarks(Astro.props);
 const H = index === 0 ? 'h1' : 'h2';
 const Item = index === 0 ? 'h2' : 'h3';
 const headingId = `${id}-h`;
@@ -44,13 +47,13 @@ const list = items.map((it, i) => ({ ...it, year: it.date.slice(0, 4), newYear: 
   </div>
 
   <ol class="press-list">
-    {list.map((it) => <li class:list={['press-item', { featured: it.featured, 'new-year': it.newYear, 'clickable-parent': it.href && it.linkLabel, 'focus-parent': it.href && it.linkLabel }]} id={it.id}>
+    {list.map((it, i) => <li class:list={['press-item', { featured: it.featured, 'new-year': it.newYear, 'clickable-parent': it.href && it.linkLabel, 'focus-parent': it.href && it.linkLabel }]} id={it.id}>
       <div class="press-when">{it.newYear && <span class="press-year">{it.year}</span>}<span class="press-dot" aria-hidden="true"></span></div>
       <div class="press-logo">{it.show ? <LocalImage mono={it.knock ? 'knock' : true} src={it.logo!} alt="" style={`height:${height(it.logo, it.featured ? 54 : 40) / 16}rem`} loading="lazy" decoding="async" /> : <span class="press-wordmark" aria-hidden="true">{it.name}</span>}</div>
       <div class="press-body">
         <Item class="press-h"><span class="kicker mono">{it.name}</span> <span class="head-line"><Accent text={it.title} /></span></Item>
         <p class="press-date mono"><time datetime={it.date}>{fmt(it.date)}</time></p>
-        <p class="press-text">{it.text}</p>
+        <p class="press-text" data-afe={afe(m.text(['items', i, 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(it.text), locale)} />
         {it.href && it.linkLabel && <a class="link card-main" href={it.href} rel="noopener" target="_blank">{it.linkLabel} <span aria-hidden="true">↗</span></a>}
       </div>
     </li>)}

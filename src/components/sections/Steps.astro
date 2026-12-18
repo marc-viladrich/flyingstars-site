@@ -5,13 +5,16 @@ import SectionHead from '../SectionHead.astro';
 import IconFeature from '../IconFeature.astro';
 import Faces from '../Faces.astro';
 import { FOUNDERS } from '../../content/people.mjs';
+import { factText } from '../../content/show-extras.mjs';
 import { forPath } from '../../i18n/server';
+import { afe, sectionMarks } from '../editor-marks';
 const { localHref, t, locale } = forPath(Astro.url.pathname);
 type Props = Extract<Section, { type: 'steps' }> & { index: number };
 const { headline, text, steps, ownNumbers, id = `s${Astro.props.index}`, index, kicker, cta, surface } = Astro.props;
 const headingId = `${id}-h`;
 const H = index === 0 ? 'h1' : 'h2';
 const T = index === 0 ? 'h2' : 'h3';
+const m = sectionMarks(Astro.props);
 // Tragen alle Schritte ein Icon, erscheinen sie als offenes Icon-Raster (.ig/.ic wie „Immer inklusive“), z. B. Moritz'
 // Aufzählungen „Komplettpaket“ (15.11.2026: „sieben Haken → Icon-Raster“). Bei sieben Punkten füllt der Link die achte Zelle.
 const icons = steps.every((step) => step.icon);
@@ -24,15 +27,24 @@ const trio = icons && steps.length === 3 && !ctaInGrid;
 // Anfrage-Kachel als Abschluss des Rasters (Marc, 18.11.2026: „einladender, u. a. mit den Bildern von Ronja, Erwin und Flo“):
 // Gesichter wie im Abschluss-Kasten (Faces.astro), eine Zeile mit der Antwortzeit aus Moritz' Texten, ein Knopf.
 const founders = new Intl.ListFormat(locale, { type: 'conjunction' }).format(FOUNDERS.map((p) => p.name.split(' ')[0]));
+const processSteps = steps.map((step, i) => ({
+  ...step,
+  attrs: {
+    item: m.item(['steps', i]),
+    title: m.text(['steps', i, 'title']),
+    text: m.text(['steps', i, 'text'], { format: 'markdown' }),
+    duration: m.text(['steps', i, 'duration']),
+  },
+}));
 ---
 <section class:list={['section', { alt: surface === 'alt', 'steps-ig': icons }]} id={id} aria-labelledby={headingId}>
   <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} />
   {icons ? (
-    <ul class:list={['ig', { 'cols-4': cols === 4, 'cols-3': trio }]} role="list">
-      {steps.map((step) => <IconFeature as="li" class="ic" icon={step.icon} title={step.title} text={step.text} level={T}>{step.subtitle && <p slot="sub" class="ic-sub">{step.subtitle}</p>}</IconFeature>)}
+    <ul class:list={['ig', { 'cols-4': cols === 4, 'cols-3': trio }]} role="list" data-afe={afe(m.list(['steps']))}>
+      {steps.map((step, i) => <IconFeature as="li" class="ic" icon={step.icon} title={step.title} text={step.text ? factText(step.text, locale) : undefined} level={T} attrs={m.item(['steps', i])} titleAttrs={m.text(['steps', i, 'title'])} textAttrs={m.text(['steps', i, 'text'], { format: 'markdown' })}>{step.subtitle && <p slot="sub" class="ic-sub">{step.subtitle}</p>}</IconFeature>)}
       {ctaInGrid && <li class="ic ic-more"><div class="ic-more-in clickable-parent focus-parent"><Faces /><p>{t('steps.foundersReply', { names: founders })}</p><a class="btn primary small card-main" href={localHref(cta!.href)}>{cta!.label}</a></div></li>}
     </ul>
-  ) : <ProcessList items={steps} variant="steps" class={ownNumbers ? 'own-n' : undefined} />}
+  ) : <ProcessList items={processSteps} variant="steps" class={ownNumbers ? 'own-n' : undefined} attrs={m.list(['steps'])} />}
   {cta && !ctaInGrid && <p class="steps-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
 </section>
 

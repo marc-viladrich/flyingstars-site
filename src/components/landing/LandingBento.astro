@@ -13,6 +13,7 @@ import CtaBox from '../CtaBox.astro';
 import Accent from '../Accent.astro';
 import Icon from '../Icon.astro';
 import { optimizedImage } from '../../lib/media';
+import { renderInlineMarkdown } from '../../lib/markdown';
 import { afe, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'landingBento' }> & { index: number };
 const { kicker, headline, text, lead, items, cta, closing, id = `s${Astro.props.index}`, index, surface } = Astro.props;
@@ -33,11 +34,11 @@ const img = lead.image ? await optimizedImage(lead.image.src, 960, 720) : undefi
         {lead.icon && <Icon name={lead.icon} size={40} class="g lb-lead-ico" />}
         {img && lead.label && <span class="mono lb-k">{lead.label}</span>}
         <T><Accent text={lead.title} /></T>
-        {lead.text && <p>{lead.text}</p>}
+        {lead.text && <p data-afe={afe(m.text(['lead', 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(factText(lead.text, locale), locale)} />}
       </div>
     </article>
     {items.map((it, i) => (
-      <IconFeature class="lb-cell lb-feat" icon={it.icon} title={it.title} text={factText(it.text,locale)} level={T} attrs={m.item(['items', i])} titleAttrs={m.text(['items', i, 'title'])} textAttrs={m.text(['items', i, 'text'])}>{it.subtitle && <p slot="sub" class="lb-sub">{it.subtitle}</p>}</IconFeature>
+      <IconFeature class="lb-cell lb-feat" icon={it.icon} title={it.title} text={factText(it.text,locale)} level={T} attrs={m.item(['items', i])} titleAttrs={m.text(['items', i, 'title'])} textAttrs={m.text(['items', i, 'text'], { format: 'markdown' })}>{it.subtitle && <p slot="sub" class="lb-sub">{it.subtitle}</p>}</IconFeature>
     ))}
   </div>
   {closing ? <CtaBox {...closing} level={T} class="lb-close" /> : cta && <div class="lb-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a></div>}

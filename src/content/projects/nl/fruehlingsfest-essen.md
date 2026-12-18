@@ -148,35 +148,43 @@
         "items": [
           {
             "_key": "k_22d47fb34644ad24f1",
-            "value": "Koe en ufo"
+            "value": "Koe en ufo",
+            "sceneId": "f01"
           },
           {
             "_key": "k_06933e18293446df09",
-            "value": "Oog met ringen en planeetkern"
+            "value": "Oog met ringen en planeetkern",
+            "sceneId": "f02"
           },
           {
             "_key": "k_essen_lichtmatrix_02",
-            "value": "Kleurwisselingen op de lichtmatrix"
+            "value": "Kleurwisselingen op de lichtmatrix",
+            "sceneId": "f03b"
           },
           {
             "_key": "k_6bde84d37c80f431c7",
-            "value": "Lichtgevende piramide"
+            "value": "Lichtgevende piramide",
+            "sceneId": "f04"
           },
           {
             "_key": "k_ebbc302675149a8977",
-            "value": "Oranje ring"
+            "value": "Oranje ring",
+            "sceneId": "f05"
           },
           {
             "_key": "k_01d2f9a84b25b21323",
-            "value": "Oog met bewegende pupil"
+            "value": "Oog met bewegende pupil",
+            "sceneId": "f08"
           },
           {
             "_key": "k_ed750f392c291ebaec",
-            "value": "Berglandschap door de seizoenen heen"
+            "value": "Berglandschap door de seizoenen heen",
+            "sceneId": "f09"
           },
           {
             "_key": "k_70754a07dbf2e93321",
-            "value": "FlyingStars-logo"
+            "value": "FlyingStars-logo",
+            "sceneId": "f11"
           }
         ],
         "_key": "k_5b88bf0a302811e9b2a5"

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import {
   GALLERY_SMALL_WIDTH,
@@ -7,6 +9,7 @@ import {
   SHOWFOLGE_SMALL_WIDTH,
   YOUTUBE_POSTER_MAX_WIDTH,
   YOUTUBE_POSTER_SIZES,
+  allRenditions,
   gallerySmallSrc,
   isAsset,
   isYoutubePoster,
@@ -15,6 +18,7 @@ import {
   stepFor,
   youtubePosterRendition,
 } from '../src/lib/asset-renditions.mjs';
+import { bundledImages } from '../src/lib/bundled-media.mjs';
 
 const sha = 'a'.repeat(64);
 
@@ -73,4 +77,22 @@ test('gallery and showfolge helpers emit deterministic /assets/r/ URLs and ignor
   assert.equal(seq.srcset, `/assets/r/seq-eon-hamburg-e04-${SHOWFOLGE_SMALL_WIDTH}.webp ${SHOWFOLGE_SMALL_WIDTH}w, /media/projekte/eon-hamburg/showfolge/e04.webp 240w`);
   assert.ok(seq.sizes);
   assert.deepEqual(showfolgeRendition('data:image/svg+xml;base64,abc'), {});
+});
+
+test('allRenditions memoizes by asset mtimes and every rendition/wordpress image matches an extension-specific endpoint', async () => {
+  const first = await allRenditions();
+  const second = await allRenditions();
+  assert.strictEqual(first, second, 'unmodified asset dirs must return the memoized list');
+  assert.ok(first.length > 0);
+  const formats = [...new Set(first.map((r) => r.format))];
+  assert.equal(existsSync(path.resolve('src/pages/assets/r/[name].ts')), false, 'extensionless [name].ts breaks trailingSlash: always');
+  for (const format of formats) {
+    assert.equal(existsSync(path.resolve(`src/pages/assets/r/[name].${format}.ts`)), true, `missing [name].${format}.ts endpoint`);
+  }
+  const wpFiles = await bundledImages();
+  assert.ok(wpFiles.length > 0);
+  assert.equal(existsSync(path.resolve('src/pages/media/wordpress/[name].ts')), false, 'extensionless [name].ts breaks trailingSlash: always');
+  for (const ext of new Set(wpFiles.map((f) => path.extname(f).slice(1)))) {
+    assert.equal(existsSync(path.resolve(`src/pages/media/wordpress/[name].${ext}.ts`)), true, `missing wordpress [name].${ext}.ts endpoint`);
+  }
 });

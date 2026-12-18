@@ -10,7 +10,7 @@
     "order": 17,
     "name": "Spotify: Luciano × Apache 207",
     "meta": {
-      "title": "Spotify: Luciano × Apache 207 · Drone show",
+      "title": "Spotify: Luciano × Apache 207 · Drone Show",
       "description": "For Luciano and Apache 207's collaboration, we flew silhouettes and animated logos for Spotify alongside Berlin apartment blocks."
     },
     "cardTitle": "Spotify: Luciano × Apache 207",
@@ -324,7 +324,7 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "0f46b162985adc4d488596a57f194bc63e9de601031336260e3a05bc01320805",
-        "targetFingerprint": "b88d963bf61e8b1a815b630596370658ea2b75d7f7985bef9ee5f1e8470ea876",
+        "targetFingerprint": "1eb5d103d42a72c98250e2bc0e922ab042936a02e2b3ebff98ecd404fe4aff07",
         "status": "reviewed"
       },
       {

@@ -4,16 +4,16 @@ tags: [faq-sicherheit]
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: 01d50fcffd9d0595c9bba480e3093bddb4bb427d0bd7943744460262a25ed372
+translationSourceHash: e5be4552bc70e0a4fbf571c5aecfca283072932e47998761e179d7cb29d10884
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 01d50fcffd9d0595c9bba480e3093bddb4bb427d0bd7943744460262a25ed372
+  sourceFingerprint: e5be4552bc70e0a4fbf571c5aecfca283072932e47998761e179d7cb29d10884
   fields:
     - address: /body
-      sourceFingerprint: c6dbb32c17db553acbf855f40a62dbcdf737ba296cdb644f0cec14160d44af2b
-      targetFingerprint: 2691115f427ad7a22925a82169a1ce3d03a7041ae1c1d1c52c1b610bb72ed800
+      sourceFingerprint: 7a02a415028fc54e8d82b3a3edfc17f705acbeaca9ef3950eb61efa7237cf2a8
+      targetFingerprint: e71473d4434e3d007dc6334a5af758fcf318d25aa2128d5620ef740f138ec991
       status: adopted-existing
     - address: /question
       sourceFingerprint: ef6d24c9624bb22c3fa79229bfddfc2704cdf8f671623b6c0e8f4cf28e258d08
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Safety is our top priority. That’s why there has never been an accident since we were founded in 2021 and in more than 150 drone shows. We do a lot for this: our team consists of certified and experienced pilots and technicians who accompany every event on site. Redundant automatic and manual safety systems monitor every flight. Should a drone ever fall, it weighs only around 300 grams and lands in the 100 x 100 metre safety zone, where no guests are present. Automatic geofencing prevents the drones from leaving it. Unlike fireworks, the fire risk is also much lower without an open flame.
+Safety is our top priority. That’s why there has never been an accident since we were founded in {{facts.foundedYear}} and in more than {{facts.showsFloor}} drone shows. We do a lot for this: our team consists of certified and experienced pilots and technicians who accompany every event on site. Redundant automatic and manual safety systems monitor every flight. Should a drone ever fall, it weighs only around 300 grams and lands in the 100 x 100 metre safety zone, where no guests are present. Automatic geofencing prevents the drones from leaving it. Unlike fireworks, the fire risk is also much lower without an open flame.

@@ -1,7 +1,7 @@
 # Landingpage Werbung und Marketing nach Moritz' Webtext (15.11.2026, „Webtext Marketing FlyingStars“): Abschnittsfolge,
 # Überschriften und Texte wortgetreu, Ansprache „ihr“. Route bleibt /drohnenshow-werbung/ (Moritz: /drohnenshow/werbung-marketing/,
 # Umstellung offen). #agenturen = Vorteile (NDA, „Wir fliegen, ihr glänzt“). Die Agentur-Links in Navigation und Startseite führen seit 11.12.2026 an den Seitenanfang (Moritz: nicht mitten in die Seite springen).
-title: Drohnenshow für Werbung & Marketing (150+ Shows)
+title: "Drohnenshow für Werbung & Marketing ({{facts.showsFloor.plus}} Shows)"
 description: "Euer Logo, Produkt & Claim auf der größten Bühne der Welt ✓ u. a. Spotify, L’Oréal, E.ON ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
 sections:
@@ -9,7 +9,7 @@ sections:
     kicker: Drohnenshow für Werbung und Marketing
     # weicher Trennstrich: das Wort ist breiter als die Textspalte des Heros (1440 px); „Himmel“ im Logoverlauf
     headline: "Macht den *Himmel* zu eurem Produkt­botschafter"
-    text: "An eurem Logo kommt niemand vorbei: Mit der Erfahrung von über 150 Drohnenshows für Start-ups, KMUs und Weltkonzerne bauen wir Choreografien, die Herzen füllen."
+    text: "An eurem Logo kommt niemand vorbei: Mit der Erfahrung von über {{facts.showsFloor}} Drohnenshows für Start-ups, KMUs und Weltkonzerne bauen wir Choreografien, die Herzen füllen."
     cta: { label: Show anfragen, href: "#anfrage" }
     secondary: { label: "☎︎ {{contact.phone.international}}", href: "{{contact.phone.href}}" }
     video: ford
@@ -25,8 +25,8 @@ sections:
     # (Moritz, Karibik, November 2026), Showdauer aus show-duration.json. Marcs Vorschlag „bis zu 1000+ Drohnen“ ist nicht
     # als einzelne Show belegt. Kurzes Label, damit die drei Zahlen bei 1440 px in einer Zeile stehen.
     facts:
-      - { value: "150+", label: Drohnenshows, "_key": "k_4c1e8a2f7b9d3e5a6c10" }
-      - { value: 700 Drohnen, label: größte Show, "_key": "k_9b3d5f7a1c2e4b6d8f21" }
+      - { value: { fact: showsFloor, display: plus }, label: Drohnenshows, "_key": "k_4c1e8a2f7b9d3e5a6c10" }
+      - { value: "{{facts.maxShowDrones}} Drohnen", label: größte Show, "_key": "k_9b3d5f7a1c2e4b6d8f21" }
       - { value: "{{duration.outdoor.min}}–{{duration.outdoor.max}} Min", label: Showdauer, "_key": "k_2e6a8c0b4d1f3a5c7e32" }
     _key: k_cabb99b46c806fc432fa
 
@@ -100,7 +100,7 @@ sections:
   - type: landingBento
     id: agenturen
     kicker: Vorteile
-    headline: Unsere Erfahrung aus 150+ B2B-Shows
+    headline: "Unsere Erfahrung aus {{facts.showsFloor.plus}} B2B-Shows"
     lead:
       icon: sparkles
       title: Wir fliegen, *ihr glänzt*
@@ -134,7 +134,7 @@ sections:
       - { ref: exploring-reinvented-der-neue-ford-explorer, title: Ford, kicker: Fahrzeug-Launch, text: "Zum Start des neuen Ford Explorer schrieben 350 Drohnen den Schriftzug über das Electric Vehicle Center in Köln.", "_key": "k_d03a5549db87ffe48729" }
       - { ref: nfl-berlin-game, title: NFL, kicker: Sport-Event, text: "Zum NFL Berlin Game 2025 flogen 300 Drohnen das Hufeisen der Indianapolis Colts über dem Olympiastadion.", "_key": "k_de73f7479d245b809aec" }
       - { ref: puma-bundesliga, title: PUMA, kicker: Kurzfristige Aktion, text: "Die Anfrage kam 14 Tage vor dem Derby: 100 Drohnen zeigten das PUMA-Logo pünktlich zum Anstoß im Borussia-Park.", "_key": "k_87ccd298edb04bc4e9f7" }
-      - { ref: eon-hamburg, title: E.ON, kicker: The Future is Now, text: "Mit 500 Drohnen machten wir den Hamburger Hafen zur größten Bühne der E.ON New Energy Experience 2026. Die Hommage an die Hansestadt begeisterte tausende Zuschauer:innen.", "_key": "k_c4bbae2e1586193f7306" }
+      - { ref: eon-hamburg, title: E.ON, kicker: The Future Is Now, text: "Mit 500 Drohnen machten wir den Hamburger Hafen zur größten Bühne der E.ON New Energy Experience 2026. Die Hommage an die Hansestadt begeisterte tausende Zuschauer:innen.", "_key": "k_c4bbae2e1586193f7306" }
     cta: { label: Weitere Referenzen, href: /referenzen/ }
     _key: k_1f617bd698f4f907e713
 
@@ -180,8 +180,8 @@ sections:
   - type: team
     id: ueber
     kicker: Über FlyingStars
-    headline: Nach 150+ Shows noch immer wie beim *ersten Mal*
-    text: Die allermeisten Menschen sehen zum ersten Mal eine Drohnenshow. Es ist unsere Aufgabe, sie mitzureißen! Deshalb führen wir seit 2021 Aufführungen durch, die lange im Kopf und tief im Herzen bleiben.
+    headline: "Nach {{facts.showsFloor.plus}} Shows noch immer wie beim *ersten Mal*"
+    text: "Die allermeisten Menschen sehen zum ersten Mal eine Drohnenshow. Es ist unsere Aufgabe, sie mitzureißen! Deshalb führen wir seit {{facts.foundedYear}} Aufführungen durch, die lange im Kopf und tief im Herzen bleiben."
     members:
       - personId: ronja-donsbach
       - personId: florian-becker

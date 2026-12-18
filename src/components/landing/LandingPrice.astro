@@ -1,6 +1,7 @@
 ---
 import {field} from 'astro-frontend-editor/markers';
 import { afe, sectionMarks } from '../editor-marks';
+import { renderInlineMarkdown } from '../../lib/markdown';
 import {SHOW_EXTRAS,factText} from '../../content/show-extras.mjs';
 import {priceParts} from '../../lib/price.mjs';
 import { forPath } from '../../i18n/server';
@@ -54,7 +55,8 @@ const dotFields: Record<string, Field> = (() => {
 })();
 // Preis je weitere Drohne und Rabatte nach Datum (Preismodell 2027)
 // Editor-Marker (editor-marks.ts): Wurzel als Block der Seite; sie steht in einer Bedingung, die der Marker-Compiler nicht erreicht
-const root = afe(sectionMarks(Astro.props).root());
+const m = sectionMarks(Astro.props);
+const root = afe(m.root());
 const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.perDrone, locale), max: formatNumber(PRICE_MODEL.drones.max, formatLocale) }) : undefined;
 ---
 {factorMode ? (
@@ -66,7 +68,7 @@ const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.per
       {sub && <p class="lp-unit">{sub}</p>}
       <div class="lp-buy-close">
         <T class="lp-close-h">{closing.headline}</T>
-        <p>{closing.text}</p>
+        <p data-afe={afe(m.text(['closing', 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(factText(closing.text, locale), locale)} />
         <div class="lp-actions">
           <a class="btn primary" href={localHref(closing.button.href)}>{closing.button.label}</a>
           {/* Runde 15 (Marc): das Datenblatt öffnet im Browser statt herunterzuladen, wie in LandingSite und den Anlass-Karten */}
@@ -75,7 +77,7 @@ const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.per
       </div>
     </div>
     <ul class="lp-factors" role="list" data-n={factors!.length}>
-      {factors!.map((f) => <li class="lp-factor">
+      {factors!.map((f, fi) => <li class="lp-factor">
         <span class="lp-factor-h"><Icon name={f.icon} size={22} class="g" />{f.title}</span>
         {f.dots && (() => { const d = dotFields[f.dots]; return <svg class:list={['lp-dots', `lp-dots-${f.dots}`, `is-${d.mode}`]} style={d.vars} viewBox={`0 0 ${d.w * 10} ${d.h * 10}`} aria-hidden="true">
           <g class="lp-base">{d.cells.map((c) => <circle class:list={{ half: c.half }} cx={c.x * 10 + 5} cy={c.y * 10 + 5} r="1.6" />)}</g>
@@ -83,7 +85,7 @@ const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.per
           <g class="lp-hit">{d.mode === 'block' ? d.cells.map((c) => <rect class={`zc${c.x} zr${c.y}`} x={c.x * 10} y={c.y * 10} width="10" height="10" />) : Array.from({ length: d.w }, (_, x) => <rect class={`zc${x}`} x={x * 10} y="0" width="10" height={d.h * 10} />)}</g>
         </svg>; })()}
         <b class="lp-factor-v">{factText(f.value, locale)}</b>
-        <span class="lp-factor-t">{factText(f.text, locale)}</span>
+        <span class="lp-factor-t" data-afe={afe(m.text(['factors', fi, 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(factText(f.text, locale), locale)} />
       </li>)}
     </ul>
     {groups.slice(0, 1).map((g) => <div class="lp-incl">
@@ -114,7 +116,7 @@ const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.per
           </li>)}</ul>
         </div>
       ))}
-      {bonus && <div class="lp-bonus"><span class="lp-bonus-v grad">{factText(bonus.value,locale)}</span><p>{factText(bonus.text,locale)}</p></div>}
+      {bonus && <div class="lp-bonus"><span class="lp-bonus-v grad">{factText(bonus.value,locale)}</span><p data-afe={afe(m.text(['bonus', 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(factText(bonus.text,locale), locale)} /></div>}
     </div>
   </div>
   {cta && <p class="lp-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}

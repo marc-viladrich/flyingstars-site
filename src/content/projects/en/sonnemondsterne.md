@@ -10,7 +10,7 @@
     "order": 16,
     "name": "SonneMondSterne Festival",
     "meta": {
-      "title": "SonneMondSterne Festival · Drone show",
+      "title": "SonneMondSterne Festival · Drone Show",
       "description": "For SonneMondSterne, we flew the festival's first drone show above the lake in front of over 30,000 visitors."
     },
     "cardTitle": "SonneMondSterne Festival",
@@ -380,7 +380,7 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "da6f0270c0501149faa7c1362ac6610f828327b7fe4d3a496eae0f2effb63625",
-        "targetFingerprint": "c17093ffada9a7d57c42e8f5b1bb978e37f4e6fb1bce9119427582d59225f2ae",
+        "targetFingerprint": "86350a4ed1f7999b2af1746b4d37083c79e95da1b3e2900f5f71a1a92e3e6181",
         "status": "reviewed"
       },
       {

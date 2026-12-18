@@ -2,13 +2,13 @@
 # 19 Referenzen aus dem Live-Inventar, vier davon mit Fallstudie. Die Menge zeigt zusätzlich „Shows pro Jahr“.
 # Zahlen pro Jahr: Fragebogen 21.10.2026 bzw. Moritz' Notizen (2026 bis 21.10.).
 title: Referenzen
-description: "Shows von FlyingStars für Bokkenrijders, NFL, Ford und PUMA, dazu alle Shows pro Jahr: 178 Shows seit 2022, von 50 bis 600 Drohnen."
+description: "Shows von FlyingStars für Bokkenrijders, NFL, Ford und PUMA, dazu alle Shows pro Jahr: {{facts.showsTotal}} Shows seit 2022, von 50 bis {{facts.maxShowDrones}} Drohnen."
 sections:
   - type: references
     id: referenzen
     kicker: Referenzen
     headline: Nächte, die wir *nie vergessen*
-    text: 178 Shows seit 2022, Stand 21. Oktober 2026. Hier findet ihr eine Auswahl mit sieben ausführlichen Fallstudien.
+    text: "{{facts.showsTotal}} Shows seit 2022, Stand 21. Oktober 2026. Hier findet ihr eine Auswahl mit sieben ausführlichen Fallstudien."
     filters: [ occasion, year, drones ]
     _key: k_6aab7fa758be0d59fffb
 

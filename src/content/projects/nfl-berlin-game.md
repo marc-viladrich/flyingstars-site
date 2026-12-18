@@ -35,7 +35,7 @@
       "title": "NFL Berlin Game: {{project.nfl-berlin-game.drones}} Drohnen für die Indianapolis Colts",
       "description": "Hufeisen, Berlin-Game-Logo und NFL-Shield über dem Olympiastadion: {{project.nfl-berlin-game.drones}} Drohnen für die Indianapolis Colts zum NFL Berlin Game 2025."
     },
-    "cardTitle": "NFL Berlin Game: das Wappen über dem Stadion",
+    "cardTitle": "NFL Berlin Game: Das Wappen über dem Stadion",
     "category": "Sport · Berlin",
     "kicker": "Sport · Berlin · November 2025",
     "titleLines": [
@@ -250,35 +250,43 @@
         "items": [
           {
             "_key": "k_nfl_archiv_02",
-            "value": "Hufeisen mit Lichtfächer"
+            "value": "Hufeisen mit Lichtfächer",
+            "sceneId": "n00"
           },
           {
             "_key": "k_nfl_archiv_03",
-            "value": "Berlin-Game-Schild"
+            "value": "Berlin-Game-Schild",
+            "sceneId": "n02"
           },
           {
             "_key": "k_nfl_archiv_04",
-            "value": "Indiana, Flugzeug und Deutschland"
+            "value": "Indiana, Flugzeug und Deutschland",
+            "sceneId": "n03"
           },
           {
             "_key": "k_nfl_archiv_05",
-            "value": "Olympiastadion"
+            "value": "Olympiastadion",
+            "sceneId": "n04"
           },
           {
             "_key": "k_nfl_archiv_06",
-            "value": "Hufeisen auf dem Amboss"
+            "value": "Hufeisen auf dem Amboss",
+            "sceneId": "n05"
           },
           {
             "_key": "k_nfl_archiv_08",
-            "value": "NFL-Schild"
+            "value": "NFL-Schild",
+            "sceneId": "n07"
           },
           {
             "_key": "k_nfl_archiv_09",
-            "value": "Der Spieler fängt den Football"
+            "value": "Der Spieler fängt den Football",
+            "sceneId": "n08"
           },
           {
             "_key": "k_nfl_archiv_10",
-            "value": "Field Goal"
+            "value": "Field Goal",
+            "sceneId": "n09"
           }
         ],
         "_key": "k_nfl_berlin_showfolge"

@@ -99,7 +99,7 @@ test('referenced project names and numbers invalidate prose; unreferenced owners
   assert.equal(run(source, source, unrelated).sourceFingerprint, first.sourceFingerprint);
 });
 
-test('structured references resolve their real owner file; semantic owner changes require review', () => {
+test('structured references validate owner existence without invalidating referencing pages on owner edits', () => {
   const ids = Object.keys(dependencies.people).slice(0, 2);
   const person = s(z.string().meta({'x-afe': {reference: {collection: 'people', encoding: 'id'}}}));
   const model = z.object({copy: t(z.string()), people: z.array(person)});
@@ -108,12 +108,12 @@ test('structured references resolve their real owner file; semantic owner change
   const reordered = project(model, {...source, people: [...ids].reverse()}, target, 'en', dependencies);
   assert.equal(reordered.sourceFingerprint, initial.sourceFingerprint);
   const changed = structuredClone(dependencies);changed.people[ids[0]].data.name += ' changed';
-  assert.deepEqual(reviewRequired(project(model, source, target, 'en', changed), saved), ['/copy']);
+  assert.deepEqual(reviewRequired(project(model, source, target, 'en', changed), saved), []);
   assert.throws(() => project(model, {...source, people: ['foreign']}, target, 'en', dependencies), /Missing i18n dependency/);
-  assert.ok(initial.fields.find(field => field.address === '/copy').dependencies.some(dependency => dependency.meaning.file.startsWith('src/content/people/')));
+  assert.ok(initial.fields.find(field => field.address === '/copy').dependencies.some(dependency => dependency.owner === 'people' && dependency.id === ids[0] && dependency.meaning.id === ids[0]));
 });
 
-test('Project references retain the same proof after the editor serializes a date', () => {
+test('Project references track only IDs so editing showcase.setlist leaves referencing pages at 0 review cards', () => {
   const projectId = s(z.string().meta({'x-afe': {reference: {collection:'projects', encoding:'id'}}}));
   const model = z.object({copy:t(z.string()), related:projectId});
   const source = {copy:'Projekt im September', related:'fixture'};
@@ -122,7 +122,37 @@ test('Project references retain the same proof after the editor serializes a dat
   const projectAt = date => project(model, source, target, 'en', withDate(date));
   const saved = adoptionEvidence(projectAt(new Date('2026-09-15')));
   assert.deepEqual(reviewRequired(projectAt('2026-09-15'), saved), []);
-  assert.deepEqual(reviewRequired(projectAt('2026-09-16'), saved), ['/copy']);
+  assert.deepEqual(reviewRequired(projectAt('2026-09-16'), saved), []);
+
+  // Real pages referencing eon-hamburg (index & drohnenshow-werbung): editing showcase.setlist produces 0 review cards.
+  const mutatedDeps = structuredClone(dependencies);
+  const eon = mutatedDeps.projects['eon-hamburg'];
+  assert.ok(eon?.data?.showcase);
+  eon.data.showcase.setlist = [{ _key: 'k_setlist_test1', group: 'Test', items: [{ _key: 'k_setlist_item1', value: 'Neu' }] }];
+  for (const pageId of ['page/en/index.yaml', 'page/nl/index.yaml', 'page/en/drohnenshow-werbung.yaml', 'page/nl/drohnenshow-werbung.yaml']) {
+    const pair = pairs.find(p => p.id === pageId);
+    assert.ok(pair, pageId);
+    const before = project(pair.schema, pair.source, pair.target, pair.locale, dependencies);
+    const after = project(pair.schema, pair.source, pair.target, pair.locale, mutatedDeps);
+    assert.equal(after.sourceFingerprint, before.sourceFingerprint, pageId);
+    assert.deepEqual(reviewRequired(after, adoptionEvidence(before)), [], pageId);
+  }
+});
+
+test('business fact tokens ({{facts.*}}) are parametric for values, strict on unit/token identity', () => {
+  const source = {...de, label: 'Über {{facts.showsFloor}} Shows ({{facts.showsFloor.plus}}), max. {{facts.maxShowDrones}}'};
+  const target = {...en, label: 'Over {{facts.showsFloor}} shows ({{facts.showsFloor.plus}}), max {{facts.maxShowDrones}}'};
+  const first = run(source, target), saved = adoptionEvidence(first);
+  const bumped = structuredClone(dependencies);
+  bumped.businessFacts.showsFloor.value = 200;
+  bumped.businessFacts.maxShowDrones.value = 1000;
+  assert.equal(run(source, target, bumped).sourceFingerprint, first.sourceFingerprint);
+  assert.deepEqual(reviewRequired(run(source, target, bumped), saved), []);
+  const unitChanged = structuredClone(dependencies);
+  unitChanged.businessFacts.showsFloor.unit = 'Events';
+  assert.deepEqual(reviewRequired(run(source, target, unitChanged), saved), ['/label']);
+  assert.throws(() => run(source, {...en, label: 'Over {{facts.showsFloor}} shows'}), /token mismatch/);
+  assert.throws(() => run({...de, label: '{{facts.missing}}'}, {...en, label: '{{facts.missing}}'}), /Missing i18n dependency/);
 });
 
 test('local date formatting can differ while referencing the same source fact', () => {

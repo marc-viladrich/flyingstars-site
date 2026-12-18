@@ -71,35 +71,43 @@
         "items": [
           {
             "_key": "k_ruhrort_r01_title",
-            "value": "Three harbour waves"
+            "value": "Three harbour waves",
+            "sceneId": "r01"
           },
           {
             "_key": "k_ruhrort_r02_title",
-            "value": "30th Ruhrort Harbour Festival"
+            "value": "30th Ruhrort Harbour Festival",
+            "sceneId": "r02"
           },
           {
             "_key": "k_ruhrort_r03_title",
-            "value": "Container ship"
+            "value": "Container ship",
+            "sceneId": "r03"
           },
           {
             "_key": "k_ruhrort_r04_title",
-            "value": "Duisburg harbour"
+            "value": "Duisburg harbour",
+            "sceneId": "r04"
           },
           {
             "_key": "k_ruhrort_r05_title",
-            "value": "Paddle steamer"
+            "value": "Paddle steamer",
+            "sceneId": "r05"
           },
           {
             "_key": "k_ruhrort_r06_title",
-            "value": "Schimanski"
+            "value": "Schimanski",
+            "sceneId": "r06"
           },
           {
             "_key": "k_ruhrort_r07_title",
-            "value": "Harbour mast"
+            "value": "Harbour mast",
+            "sceneId": "r07"
           },
           {
             "_key": "k_ruhrort_r08_title",
-            "value": "Duisburg ist echt"
+            "value": "Duisburg ist echt",
+            "sceneId": "r08"
           }
         ],
         "_key": "k_ruhrort_setlist"

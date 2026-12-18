@@ -3,28 +3,38 @@
 // Kicker und Schlagzeile bilden gemeinsam die Überschrift (Moritz' Texte, 15.11.2026: „H2: Kicker / Headline“, die
 // erste Zeile ist die SEO-Zeile). Der Kicker steht deshalb als Block im h2; der Abstand bleibt wie vorher (--kicker-gap).
 import Accent from './Accent.astro';
-import { afe, boundField } from './editor-marks';
+import { afe, boundField, NO_PROVENANCE } from './editor-marks';
+import { factText } from '../content/show-extras.mjs';
+import { forPath } from '../i18n/server';
+import { hasBlockMarkdown, renderInlineMarkdown, renderRichMarkdown } from '../lib/markdown';
 // grouped: Text und Link/Knöpfe stehen als EIN Block (.head-body) nach der Überschrift, damit ein Layout Überschrift und
 // Text nebeneinanderstellen kann (Nachhaltigkeit breit), ohne die Kopfrollen selbst nachzubauen.
 // next: Rolle (--head-gap-<next>) des Abstands zum Block, der dem Kopf im Dokument folgt und unter ihm steht.
 // Standardköpfe haben „content“ (.sec-head setzt ihn); Einbettungen nennen ihre Rolle, wenn ihr Layout einen Block darunter
 // stellt (TextMedia: „text“, Preisseite: „tool“). Die Browserprüfung (layout-audit.mjs, head-gap) misst genau diesen Vertrag.
 interface Props { kicker?: string; headline: string; text?: string; id: string; level?: 'h1' | 'h2' | 'h3'; class?: string; variant?: 'default' | 'embedded' | 'contents' | 'display'; titleClass?: string; textClass?: string; kickerClass?: string; revealTitle?: boolean; grouped?: boolean; next?: 'content' | 'text' | 'tool'; kickerAttrs?: Record<string, unknown>; headlineAttrs?: Record<string, unknown>; textAttrs?: Record<string, unknown> }
-const { kicker, headline, text, id, level: H = 'h2', class: cls, variant = 'default', titleClass, textClass, kickerClass, revealTitle, grouped = false, kickerAttrs = {}, headlineAttrs = {} } = Astro.props;
+const { kicker, headline, text, id, level: H = 'h2', class: cls, variant = 'default', titleClass, textClass, kickerClass, revealTitle, grouped = false, kickerAttrs = {} } = Astro.props;
+const { locale } = forPath(Astro.url.pathname);
 // kickerAttrs/headlineAttrs/textAttrs: Editor-Marker (astro-frontend-editor/markers) des Aufrufers für Kicker, Schlagzeile und
 // Einleitung, z. B. Felder eines Listeneintrags (Fallstudie). Außerhalb des Editor-Builds sind sie leer.
 // Ohne textAttrs zeigt die Einleitung auf das Feld, aus dem der Aufrufer `text` übergibt (editor-marks.ts boundField):
-// ein Absatz ohne Platzhalter direkt bearbeitbar, mehrere Absätze im Panel (jeder Absatz öffnet dasselbe Feld).
-const textAttrs = Astro.props.textAttrs ?? boundField(Astro.props, 'text', text);
+// ein Absatz ohne Platzhalter direkt bearbeitbar (format: 'markdown'), mehrere Absätze oder {{…}}-Platzhalter im Panel.
+const renderedHeadline = String(factText(headline, locale));
+const hasHeadlineToken = headline.includes('{{');
+const headlineAttrs = Astro.props.headlineAttrs ?? (hasHeadlineToken ? boundField(Astro.props, 'headline', headline, { format: 'inline' }) : {});
+const ownHeadlineMark = Boolean(afe(headlineAttrs));
+const textAttrs = Astro.props.textAttrs ?? boundField(Astro.props, 'text', text, { format: 'markdown' });
 const next = Astro.props.next ?? (variant === 'default' ? 'content' : undefined);
-const paragraphs = text ? text.split(/\n\s*\n/).map((para) => para.trim()) : [];
+const renderedText = text ? String(factText(text, locale)) : undefined;
+const blockText = Boolean(renderedText && hasBlockMarkdown(renderedText));
+const paragraphs: string[] = renderedText && !blockText ? renderedText.split(/\n\s*\n/).map((para: string) => para.trim()).filter(Boolean) : [];
 ---
 <div class:list={['section-head', { 'sec-head': variant === 'default' }, cls]} data-section-head={variant} data-head-next={next}>
-  <H id={id} class={titleClass} data-reveal-group={revealTitle ? '' : undefined}>{kicker && <><span class:list={['kicker mono', kickerClass]} data-afe={afe(kickerAttrs)}>{kicker}</span>{' '}</>}<span class="head-line" data-afe={afe(headlineAttrs)}><slot name="title"><Accent text={headline} /></slot></span></H>
-  {/* Mehrere Absätze (Leerzeile im YAML) werden mehrere p, z. B. Moritz' dreiteilige Einleitungen */}
-  {grouped && (paragraphs.length > 0 || Astro.slots.has('default'))
-    ? <div class="head-body">{paragraphs.map((para) => <p class={textClass} data-afe={afe(textAttrs)}>{para}</p>)}<slot /></div>
-    : <>{paragraphs.map((para) => <p class={textClass} data-afe={afe(textAttrs)}>{para}</p>)}<slot /></>}
+  <H id={id} class={titleClass} data-reveal-group={revealTitle ? '' : undefined}>{kicker && <><span class:list={['kicker mono', kickerClass]} data-afe={afe(kickerAttrs)}>{kicker}</span>{' '}</>}<span class="head-line" data-afe={afe(headlineAttrs)}><slot name="title">{ownHeadlineMark || hasHeadlineToken ? <Accent text={renderedHeadline} {...NO_PROVENANCE} /> : <Accent text={headline} />}</slot></span></H>
+  {/* Mehrere Absätze (Leerzeile im YAML) werden mehrere p, z. B. Moritz' dreiteilige Einleitungen; Block-Markdown (Listen/Zitate) im Container */}
+  {grouped && (blockText || paragraphs.length > 0 || Astro.slots.has('default'))
+    ? <div class="head-body">{blockText ? <div class:list={['rich-prose', textClass]} data-afe={afe(textAttrs)} set:html={renderRichMarkdown(renderedText!, locale)} /> : paragraphs.map((para) => <p class={textClass} data-afe={afe(textAttrs)} set:html={renderInlineMarkdown(para, locale)} />)}<slot /></div>
+    : <>{blockText ? <div class:list={['rich-prose', textClass]} data-afe={afe(textAttrs)} set:html={renderRichMarkdown(renderedText!, locale)} /> : paragraphs.map((para) => <p class={textClass} data-afe={afe(textAttrs)} set:html={renderInlineMarkdown(para, locale)} />)}<slot /></>}
 </div>
 <style is:global>
   /* Abstände im Kopf kommen nur aus den Rollen --head-gap-* (global.css), für jede Variante und jede Einbettung gleich:
@@ -36,4 +46,7 @@ const paragraphs = text ? text.split(/\n\s*\n/).map((para) => para.trim()) : [];
   .section-head[data-section-head="contents"] { display: contents; }
   .section-head :is(h1, h2, h3) > .kicker { margin: 0 0 var(--head-gap-kicker); }
   .section-head :is(h1, h2, h3) > .head-line { display: block; }
+  .section-head .rich-prose { display: grid; row-gap: var(--head-gap-text); align-content: start; }
+  .section-head .rich-prose > :is(p, ul, ol, blockquote) { margin-block: 0; }
+  .section-head :is(p, .rich-prose) a:not(.link, .btn) { color: var(--text); border-bottom: 1px solid var(--line-strong); }
 </style>

@@ -71,31 +71,38 @@
         "items": [
           {
             "_key": "k_kbn_k01_title",
-            "value": "No Fascism"
+            "value": "No Fascism",
+            "sceneId": "k01"
           },
           {
             "_key": "k_kbn_k02_title",
-            "value": "Open Flair tegen nazi’s"
+            "value": "Open Flair tegen nazi’s",
+            "sceneId": "k02"
           },
           {
             "_key": "k_kbn_k03_title",
-            "value": "Pijl en slot"
+            "value": "Pijl en slot",
+            "sceneId": "k03"
           },
           {
             "_key": "k_kbn_k04_title",
-            "value": "Wereldbol"
+            "value": "Wereldbol",
+            "sceneId": "k04"
           },
           {
             "_key": "k_kbn_k05_title",
-            "value": "Regenboog"
+            "value": "Regenboog",
+            "sceneId": "k05"
           },
           {
             "_key": "k_kbn_k06_title",
-            "value": "Geen hart voor nazi’s en Houd stand"
+            "value": "Geen hart voor nazi’s en Houd stand",
+            "sceneId": "k06"
           },
           {
             "_key": "k_kbn_k07_title",
-            "value": "Tegen de verrechtsing"
+            "value": "Tegen de verrechtsing",
+            "sceneId": "k07"
           }
         ],
         "_key": "k_kbn_setlist"

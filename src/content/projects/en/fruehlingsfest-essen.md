@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Spring festival special",
+  "title": "Spring Festival Special",
   "client": {
     "project": "fruehlingsfest-essen",
     "field": "client"
@@ -8,17 +8,17 @@
   "showcase": {
     "route": "fruehlingsfest-essen",
     "order": 12,
-    "name": "Spring festival special",
+    "name": "Spring Festival Special",
     "meta": {
-      "title": "Spring festival special · Drone show",
+      "title": "Spring Festival Special · Drone Show",
       "description": "At our spring festival in Essen, our drones rose in FlyingStars colours above the garden at our office."
     },
-    "cardTitle": "Spring festival special",
+    "cardTitle": "Spring Festival Special",
     "category": "FlyingStars · Spring festival",
     "titleLines": [
       {
         "_key": "k_2ffaac2ab379f2df77b8",
-        "value": "Spring festival"
+        "value": "Spring Festival"
       }
     ],
     "titleChars": 13,
@@ -148,35 +148,43 @@
         "items": [
           {
             "_key": "k_22d47fb34644ad24f1",
-            "value": "Cow and UFO"
+            "value": "Cow and UFO",
+            "sceneId": "f01"
           },
           {
             "_key": "k_06933e18293446df09",
-            "value": "Ringed eye with a planetary core"
+            "value": "Ringed eye with a planetary core",
+            "sceneId": "f02"
           },
           {
             "_key": "k_essen_lichtmatrix_02",
-            "value": "Changing colours on the light matrix"
+            "value": "Changing colours on the light matrix",
+            "sceneId": "f03b"
           },
           {
             "_key": "k_6bde84d37c80f431c7",
-            "value": "Glowing pyramid"
+            "value": "Glowing pyramid",
+            "sceneId": "f04"
           },
           {
             "_key": "k_ebbc302675149a8977",
-            "value": "Orange ring"
+            "value": "Orange ring",
+            "sceneId": "f05"
           },
           {
             "_key": "k_01d2f9a84b25b21323",
-            "value": "Eye with a moving pupil"
+            "value": "Eye with a moving pupil",
+            "sceneId": "f08"
           },
           {
             "_key": "k_ed750f392c291ebaec",
-            "value": "Mountain landscape through the seasons"
+            "value": "Mountain landscape through the seasons",
+            "sceneId": "f09"
           },
           {
             "_key": "k_70754a07dbf2e93321",
-            "value": "FlyingStars logo"
+            "value": "FlyingStars logo",
+            "sceneId": "f11"
           }
         ],
         "_key": "k_5b88bf0a302811e9b2a5"
@@ -234,7 +242,7 @@
       {
         "address": "/showcase/cardTitle",
         "sourceFingerprint": "53d60715545e5fa753430a4f466c488764b716dfcfaea79f1b6fe8405418d8c7",
-        "targetFingerprint": "7bf42be626ed3b81652f9de2be20a1d3cca3b7159a818a297240ded13340462a",
+        "targetFingerprint": "071040daf2fd4448fbe21c0f8c61b91c9f3397317366f535288dffd831c20d93",
         "status": "reviewed"
       },
       {
@@ -348,13 +356,13 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "641295cd80e73acb9f80dfde333c5a893fe4428c072a9c2e7e7c36f4e537b187",
-        "targetFingerprint": "f3c64c52848b711c642b41136563c43712621368dc4a300594cde270f74be201",
+        "targetFingerprint": "c69dd5009c6306490e10da1c093f95dddc574bae2f36a30341a11bf31d2da75f",
         "status": "reviewed"
       },
       {
         "address": "/showcase/name",
         "sourceFingerprint": "d902d150969670bab1c524db3851555df2615acb70daf8f339af59a70e49be53",
-        "targetFingerprint": "7bf42be626ed3b81652f9de2be20a1d3cca3b7159a818a297240ded13340462a",
+        "targetFingerprint": "071040daf2fd4448fbe21c0f8c61b91c9f3397317366f535288dffd831c20d93",
         "status": "reviewed"
       },
       {
@@ -492,7 +500,7 @@
       {
         "address": "/showcase/titleLines/@k_2ffaac2ab379f2df77b8/value",
         "sourceFingerprint": "75f632f296df18b5414dc352bbffdaf0928b9cd353c4fdfa3678f7dda37ecbbf",
-        "targetFingerprint": "efb4a7cc35f99936792ba67a621af2d931b82d48b6c2f25755eab5ae4958b872",
+        "targetFingerprint": "1ca9fd4db31feaadcbc09c1a03c2d6591fd8ee043a84488807dd6ad7405a6148",
         "status": "reviewed"
       },
       {
@@ -516,7 +524,7 @@
       {
         "address": "/title",
         "sourceFingerprint": "6a4b490d512202d0b0c108d9e8868d6f67ef9d6af4369041bbd907b871da4c74",
-        "targetFingerprint": "7bf42be626ed3b81652f9de2be20a1d3cca3b7159a818a297240ded13340462a",
+        "targetFingerprint": "071040daf2fd4448fbe21c0f8c61b91c9f3397317366f535288dffd831c20d93",
         "status": "reviewed"
       }
     ]

@@ -1,6 +1,6 @@
 ---
 {
-  "title": "50 years of VW Golf",
+  "title": "50 Years of VW Golf",
   "client": {
     "project": "vw-50-golf",
     "field": "client"
@@ -8,17 +8,17 @@
   "showcase": {
     "route": "vw-50-golf",
     "order": 18,
-    "name": "50 years of VW Golf",
+    "name": "50 Years of VW Golf",
     "meta": {
-      "title": "50 years of VW Golf · Drone show",
+      "title": "50 Years of VW Golf · Drone Show",
       "description": "For 50 years of the VW Golf, we flew silhouettes of Golf generations over Lake Wolfgang, in sync with music and the water show."
     },
-    "cardTitle": "50 years of VW Golf",
+    "cardTitle": "50 Years of VW Golf",
     "category": "Brand anniversary",
     "titleLines": [
       {
         "_key": "k_b5ff45d01a9c08fe832a",
-        "value": "50 years of"
+        "value": "50 Years of"
       },
       {
         "_key": "k_eb34009745874348cdef",
@@ -216,7 +216,7 @@
       {
         "address": "/showcase/cardTitle",
         "sourceFingerprint": "1fcfe8405cde7913a0f5465561fd01f236059c2813923c1fd37074b91e336587",
-        "targetFingerprint": "85e1dfd5d826abc925473afd09a19891ad0662c87be74ef8ac4e91755f0402dc",
+        "targetFingerprint": "f0073b819a798a317369ef1cc081f4beb708c5811d9d76a8f6b239ec60867b04",
         "status": "reviewed"
       },
       {
@@ -324,13 +324,13 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "e96dd434072619a216d718db567c0a835dd6dec444bca896db0a3befddfbd493",
-        "targetFingerprint": "7bd0054be648216f170f719765ed9fb798d6174de6c663e99f081fe0b34f3806",
+        "targetFingerprint": "11bde14b33f4bc7c01a7224574bc5ecb1478d7a039b601a26c0f17ab6d43858a",
         "status": "reviewed"
       },
       {
         "address": "/showcase/name",
         "sourceFingerprint": "8aa40e7cecfafade5a57da58f4406462d7e60734088008c60f69551ea0fc1a6a",
-        "targetFingerprint": "85e1dfd5d826abc925473afd09a19891ad0662c87be74ef8ac4e91755f0402dc",
+        "targetFingerprint": "f0073b819a798a317369ef1cc081f4beb708c5811d9d76a8f6b239ec60867b04",
         "status": "reviewed"
       },
       {
@@ -528,7 +528,7 @@
       {
         "address": "/showcase/titleLines/@k_b5ff45d01a9c08fe832a/value",
         "sourceFingerprint": "0bb1471ad75666bb2b6e73043bf22c6c0b7001e699110aba24ac463c363dbd54",
-        "targetFingerprint": "06b2327d5bb02eee55a988e5df69db28ed54b839eb373371804e7ffbb36e53c6",
+        "targetFingerprint": "c4330bcd28dc1ff47752e8d50159cbd308b855bd59894d118b83fd71b10cead2",
         "status": "reviewed"
       },
       {
@@ -552,7 +552,7 @@
       {
         "address": "/title",
         "sourceFingerprint": "65387e9828725c1e29b0b934ceaad423d7ca540a6d9335bbc204fa64e6aae766",
-        "targetFingerprint": "85e1dfd5d826abc925473afd09a19891ad0662c87be74ef8ac4e91755f0402dc",
+        "targetFingerprint": "f0073b819a798a317369ef1cc081f4beb708c5811d9d76a8f6b239ec60867b04",
         "status": "reviewed"
       }
     ]

@@ -19,7 +19,7 @@ test('Editor-Showzeiten ändern Startseite, Konfigurator, FAQ und Indoor-Fakten 
   const faq=await readFile(builtPage(artifact.site,'/faq/',locale),'utf8');
   assert.match(faq,/14(?:[ \u00a0]|&nbsp;)(?:Minuten|minutes|minuten)/);assert.match(faq,/6 (?:bis|to|tot) 9/);
   const indoor=await readFile(builtPage(artifact.site,'/drohnenshow-indoor/',locale),'utf8');
-  assert.match(indoor,/<dd[^>]*class="fact-value"[^>]*>6–9/);
+  assert.match(indoor,/<dd[^>]*class="fact-value"[^>]*>(?:<span[^>]*>)?6–9/);
   assert.ok(!indoor.includes('{{duration.'));assert.ok(!faq.includes('{{duration.'));
   const markers=[...faq.matchAll(/data-afe="([^"]+)"/g)].map(match=>JSON.parse(match[1].replaceAll('&quot;','"').replaceAll('&amp;','&'))).flatMap(value=>value.markers??[value]);
   assert.ok(markers.some(marker=>marker.kind==='field'&&marker.mode==='panel'&&marker.address.part==='body'),'FAQ bearbeitet ihre Vorlage im Panel statt aufgelöste Dauerwerte zurückzuschreiben');

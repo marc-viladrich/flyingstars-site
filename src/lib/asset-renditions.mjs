@@ -1,10 +1,10 @@
 // Verkleinerte Fassungen statischer Rasterbilder unter public/ (/assets/<sha256>.webp, YouTube-Vorschaubilder im Blog,
 // Galerie-Kacheln, Showfolge-Vorschauen). Astro rechnet nur Bilder aus src/assets/ selbst um; diese hier entstehen beim Build
-// über den statischen Endpoint /assets/r/<name> (src/pages/assets/r/[name].ts) und werden in .astro/cache zwischengespeichert.
+// über die statischen Endpoints /assets/r/<name>.(webp|avif) (src/pages/assets/r/[name].*.ts) und werden in .astro/cache zwischengespeichert.
 // Die Stufen sind fest, damit der statische Endpoint sie aufzählen kann; media.ts und die Komponenten runden darauf auf.
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, existsSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 export const LADDER = [320, 480, 720, 960, 1440, 1920];
@@ -84,67 +84,117 @@ export function showfolgeRendition(src) {
   };
 }
 
-/** Alle Stufen aller statischen Rasterbilder (für getStaticPaths). */
+/** @type {Map<string, number>} */
+const widthCache = new Map();
+/** @type {{ key: string, promise: Promise<Array<{name: string, file: string, width: number, format: 'webp' | 'avif'}>> } | null} */
+let cachedRenditions = null;
+
+/** @param {string} fullPath @param {import('node:fs').Stats} st */
+async function imageWidth(fullPath, st) {
+  const key = `${fullPath}\0${st.mtimeMs}\0${st.size}`;
+  const hit = widthCache.get(key);
+  if (hit !== undefined) return hit;
+  const { width = 0 } = await sharp(fullPath).metadata();
+  widthCache.set(key, width);
+  return width;
+}
+
+/** @param {string} dir @param {(name: string) => boolean} match */
+function scanDir(dir, match) {
+  if (!existsSync(dir)) return { sig: '-', files: [] };
+  const dirStat = statSync(dir);
+  const names = readdirSync(dir).filter(match).sort();
+  const files = [];
+  const parts = [String(dirStat.mtimeMs)];
+  for (const name of names) {
+    const full = path.join(dir, name);
+    const st = statSync(full);
+    files.push({ name, full, st });
+    parts.push(`${name}:${st.mtimeMs}:${st.size}`);
+  }
+  return { sig: parts.join('|'), files };
+}
+
+/** Alle Stufen aller statischen Rasterbilder (für getStaticPaths). Memoisiert nach Verzeichnis-/Datei-mtimes, damit Dev-Anfragen nicht jedes Mal sharp().metadata() über alle Bilder ausführen. */
 export async function allRenditions() {
   const pub = publicDir();
-  const out = [];
 
-  // 1. /assets/<sha256>.(webp|jpg|png)
   const assetDir = path.join(pub, 'assets');
-  if (existsSync(assetDir)) {
-    for (const name of readdirSync(assetDir).filter((n) => ASSET.test(`/assets/${n}`))) {
-      const { width = 0 } = await sharp(path.join(assetDir, name)).metadata();
+  const assets = scanDir(assetDir, (n) => ASSET.test(`/assets/${n}`));
+
+  const ytDir = path.join(pub, 'media/blog/youtube');
+  const yt = scanDir(ytDir, (n) => YOUTUBE_POSTER.test(`/media/blog/youtube/${n}`));
+
+  const manifestPath = path.join(pub, 'media/galerie/manifest.json');
+  const hasManifest = existsSync(manifestPath);
+  const manifestSig = hasManifest ? (() => { const st = statSync(manifestPath); return `${st.mtimeMs}:${st.size}`; })() : '-';
+
+  const projDir = path.join(pub, 'media/projekte');
+  const seqDirs = [];
+  const projParts = [];
+  if (existsSync(projDir)) {
+    projParts.push(String(statSync(projDir).mtimeMs));
+    for (const slug of readdirSync(projDir).sort()) {
+      const seqDir = path.join(projDir, slug, 'showfolge');
+      if (!existsSync(seqDir)) continue;
+      const scanned = scanDir(seqDir, (n) => SHOWFOLGE.test(`/media/projekte/${slug}/showfolge/${n}`));
+      seqDirs.push({ slug, files: scanned.files });
+      projParts.push(`${slug}=${scanned.sig}`);
+    }
+  } else {
+    projParts.push('-');
+  }
+
+  const cacheKey = [pub, assets.sig, yt.sig, manifestSig, projParts.join(';')].join('\n');
+  if (cachedRenditions?.key === cacheKey) return cachedRenditions.promise;
+
+  const promise = (async () => {
+    /** @type {Array<{name: string, file: string, width: number, format: 'webp' | 'avif'}>} */
+    const out = [];
+
+    // 1. /assets/<sha256>.(webp|jpg|png)
+    for (const { name, full, st } of assets.files) {
+      const width = await imageWidth(full, st);
       for (const step of LADDER) {
         if (step < width) out.push({ name: `${name.slice(0, 64)}-${step}.webp`, file: `assets/${name}`, width: step, format: 'webp' });
       }
     }
-  }
 
-  // 2. /media/blog/youtube/<id>.webp
-  const ytDir = path.join(pub, 'media/blog/youtube');
-  if (existsSync(ytDir)) {
-    for (const name of readdirSync(ytDir).filter((n) => YOUTUBE_POSTER.test(`/media/blog/youtube/${n}`))) {
+    // 2. /media/blog/youtube/<id>.webp
+    for (const { name, full, st } of yt.files) {
       const id = name.slice(0, -5);
-      const { width = 0 } = await sharp(path.join(ytDir, name)).metadata();
+      const width = await imageWidth(full, st);
       for (const step of LADDER) {
         if (step < width && step <= YOUTUBE_POSTER_MAX_WIDTH) {
           out.push({ name: `yt-${id}-${step}.webp`, file: `media/blog/youtube/${name}`, width: step, format: 'webp' });
         }
       }
     }
-  }
 
-  // 3. /media/galerie/ (400-px-Stufe in AVIF + WebP aus dem größten WebP des Manifests)
-  const manifestPath = path.join(pub, 'media/galerie/manifest.json');
-  if (existsSync(manifestPath)) {
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-    for (const entry of manifest.entries) {
-      if (entry.kind !== 'image') continue;
-      const webps = (entry.files ?? []).filter((f) => f.format === 'webp').sort((a, b) => b.width - a.width);
-      const master = webps[0];
-      if (!master || master.width <= GALLERY_SMALL_WIDTH) continue;
-      for (const format of /** @type {const} */ (['webp', 'avif'])) {
-        out.push({
-          name: `gal-${entry.set}-${entry.slug}-${GALLERY_SMALL_WIDTH}.${format}`,
-          file: `media/galerie/${master.file}`,
-          width: GALLERY_SMALL_WIDTH,
-          format,
-        });
+    // 3. /media/galerie/ (400-px-Stufe in AVIF + WebP aus dem größten WebP des Manifests)
+    if (hasManifest) {
+      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      for (const entry of manifest.entries) {
+        if (entry.kind !== 'image') continue;
+        const webps = (entry.files ?? []).filter((f) => f.format === 'webp').sort((a, b) => b.width - a.width);
+        const master = webps[0];
+        if (!master || master.width <= GALLERY_SMALL_WIDTH) continue;
+        for (const format of /** @type {const} */ (['webp', 'avif'])) {
+          out.push({
+            name: `gal-${entry.set}-${entry.slug}-${GALLERY_SMALL_WIDTH}.${format}`,
+            file: `media/galerie/${master.file}`,
+            width: GALLERY_SMALL_WIDTH,
+            format,
+          });
+        }
       }
     }
-  }
 
-  // 4. /media/projekte/<slug>/showfolge/<id>.webp (144-px-Stufe für 1× Desktop)
-  const projDir = path.join(pub, 'media/projekte');
-  if (existsSync(projDir)) {
-    for (const slug of readdirSync(projDir)) {
-      const seqDir = path.join(projDir, slug, 'showfolge');
-      if (!existsSync(seqDir)) continue;
-      for (const name of readdirSync(seqDir)) {
-        const rel = `/media/projekte/${slug}/showfolge/${name}`;
-        if (!SHOWFOLGE.test(rel)) continue;
+    // 4. /media/projekte/<slug>/showfolge/<id>.webp (144-px-Stufe für 1× Desktop)
+    for (const { slug, files } of seqDirs) {
+      for (const { name, full, st } of files) {
         const id = name.slice(0, -5);
-        const { width = 0 } = await sharp(path.join(seqDir, name)).metadata();
+        const width = await imageWidth(full, st);
         if (SHOWFOLGE_SMALL_WIDTH < width) {
           out.push({
             name: `seq-${slug}-${id}-${SHOWFOLGE_SMALL_WIDTH}.webp`,
@@ -155,9 +205,15 @@ export async function allRenditions() {
         }
       }
     }
-  }
 
-  return out;
+    return out;
+  })().catch((err) => {
+    if (cachedRenditions?.key === cacheKey) cachedRenditions = null;
+    throw err;
+  });
+
+  cachedRenditions = { key: cacheKey, promise };
+  return promise;
 }
 
 /**

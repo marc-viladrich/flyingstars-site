@@ -47,5 +47,5 @@ test('The installed source adapter rejects unknown raw fields and duplicate list
 });
 
 test('Direct EN corrections reject a supplied approval for different source/target fingerprints',()=>{
- const c=candidate();c.seen=new Set(['page/en/index']);const target=c.nextRecords.find(r=>r.id==='page/en/index');target.data.title='Direct correction';target.data.translationReview=[{address:'/title',sourceFingerprint:'0'.repeat(64),targetFingerprint:'1'.repeat(64)}];assert.throws(()=>localeTransactions(root,site.sourceFor).prepareTransaction(c),/Ungültiger Textprüfungsstand/);
+ const c=candidate();c.seen=new Set(['page/en/index']);const target=c.nextRecords.find(r=>r.id==='page/en/index');target.data.title='Direct correction ({{facts.showsFloor.plus}} shows)';target.data.translationReview=[{address:'/title',sourceFingerprint:'0'.repeat(64),targetFingerprint:'1'.repeat(64)}];assert.throws(()=>localeTransactions(root,site.sourceFor).prepareTransaction(c),/Ungültiger Textprüfungsstand/);
 });

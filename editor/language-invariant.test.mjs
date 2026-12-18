@@ -56,7 +56,7 @@ test('resolveAddressValue follows _key segments across reorders',()=>{
  assert.equal(resolveAddressValue(undefined,'/title'),undefined);
 });
 
-for(const [name,id,from,to,key]of [['150+ → 160+','page/index','150+','160+','value'],['51.51° N · 7.10° E → 51.52° N · 7.10° E','page/index','51.51° N · 7.10° E','51.52° N · 7.10° E','value'],['2025 → 2026','page/ueber-uns','2025','2026','when']]){
+for(const [name,id,from,to,key]of [['100–1000+ → 100–1500+','page/index','100–1000+','100–1500+','value'],['51.51° N · 7.10° E → 51.52° N · 7.10° E','page/index','51.51° N · 7.10° E','51.52° N · 7.10° E','value'],['2025 → 2026','page/ueber-uns','2025','2026','when']]){
  test(`Auto-sync ${name}: no review needed, the server accepts it and keeps the evidence status`,()=>{
   const path=valuePath(id,from,key);assert.ok(path,`${from} in ${id}`);
   const {draft,proposals,auto,manual}=plan([[id,path,to]]);
@@ -71,7 +71,7 @@ for(const [name,id,from,to,key]of [['150+ → 160+','page/index','150+','160+','
  });
 }
 
-for(const [name,id,from,to,key]of [['48 h → 72 h','page/drohnenshow-indoor','48 h','72 h','value'],['3,5 h → 4,5 h','page/drohnenshow-indoor','3,5 h','4,5 h','value'],['150+ → über 160','page/index','150+','über 160','value'],['150+ → 1.000','page/index','150+','1.000','value']]){
+for(const [name,id,from,to,key]of [['48 h → 72 h','page/drohnenshow-indoor','48 h','72 h','value'],['3,5 h → 4,5 h','page/drohnenshow-indoor','3,5 h','4,5 h','value'],['100–1000+ → über 1000','page/index','100–1000+','über 1000','value'],['100–1000+ → 1.000','page/index','100–1000+','1.000','value']]){
  test(`Manual review stays for ${name}, and the server refuses it without approval`,()=>{
   const path=valuePath(id,from,key);assert.ok(path,`${from} in ${id}`);
   const {draft,proposals,auto,manual}=plan([[id,path,to]]);
@@ -84,38 +84,38 @@ for(const [name,id,from,to,key]of [['48 h → 72 h','page/drohnenshow-indoor','4
 }
 
 test('A localized (divergent) target is never overwritten silently; a forged sync of it fails with 409',()=>{
- const path=valuePath('page/index','150+','value'),list=structuredClone(records),en=list.find(r=>r.id==='page/en/index');
- // Saved state: EN was localized on purpose to "150 plus" and reviewed so.
- path.reduce((v,k,i)=>i===path.length-1?(v[k]='150 plus'):v[k],en.data);
- const {draft,auto,manual}=plan([['page/index',path,'160+']],{list}),address=manual[0]?.address;
+ const path=valuePath('page/index','100–1000+','value'),list=structuredClone(records),en=list.find(r=>r.id==='page/en/index');
+ // Saved state: EN was localized on purpose to "100 to 1000+" and reviewed so.
+ path.reduce((v,k,i)=>i===path.length-1?(v[k]='100 to 1000+'):v[k],en.data);
+ const {draft,auto,manual}=plan([['page/index',path,'100–1500+']],{list}),address=manual[0]?.address;
  assert.deepEqual(manual.map(m=>m.proposal.locale),['en']);assert.deepEqual(auto.map(a=>a.proposal.locale),['nl']);
- const field=en.data.translationEvidence.fields.find(f=>f.address===address);field.targetFingerprint=fingerprint({present:true,value:'150 plus'});
+ const field=en.data.translationEvidence.fields.find(f=>f.address===address);field.targetFingerprint=fingerprint({present:true,value:'100 to 1000+'});
  // Forged: the client writes the German value into EN without an approval.
- const forged=draftOf(list);forged.set('page/index',path,'160+');for(const locale of ['en','nl'])forged.set(`page/${locale}/index`,path,'160+');
+ const forged=draftOf(list);forged.set('page/index',path,'100–1500+');for(const locale of ['en','nl'])forged.set(`page/${locale}/index`,path,'100–1500+');
  assert.throws(()=>serverSave(forged,list),e=>e.status===409&&e.message.includes('page/en/index'));
- assert.equal(path.reduce((v,k)=>v?.[k],draft.get('page/en/index').data),'150 plus');
+ assert.equal(path.reduce((v,k)=>v?.[k],draft.get('page/en/index').data),'100 to 1000+');
 });
 
 test('Forged target value or unreviewed evidence never auto-syncs on the server',()=>{
- const path=valuePath('page/index','150+','value');
- const forged=draftOf();forged.set('page/index',path,'160+');forged.set('page/en/index',path,'170+');forged.set('page/nl/index',path,'160+');
+ const path=valuePath('page/index','100–1000+','value');
+ const forged=draftOf();forged.set('page/index',path,'100–1500+');forged.set('page/en/index',path,'100–2000+');forged.set('page/nl/index',path,'100–1500+');
  assert.throws(()=>serverSave(forged),e=>e.status===409&&e.message.includes('page/en/index'));
- const list=structuredClone(records),en=list.find(r=>r.id==='page/en/index'),{manual}=plan([['page/index',path,'160+']],{list:(()=>{const address=en.data.translationEvidence.fields.find(f=>resolveAddressValue(en.data,f.address)==='150+').address;en.data.translationEvidence.fields.find(f=>f.address===address).status='unreviewed';return list;})()});
+ const list=structuredClone(records),en=list.find(r=>r.id==='page/en/index'),{manual}=plan([['page/index',path,'100–1500+']],{list:(()=>{const address=en.data.translationEvidence.fields.find(f=>resolveAddressValue(en.data,f.address)==='100–1000+').address;en.data.translationEvidence.fields.find(f=>f.address===address).status='unreviewed';return list;})()});
  assert.deepEqual(manual.map(m=>m.proposal.locale),['en']);
 });
 
 test('Mixed edit: only the real text reaches the dialog, the number follows German',()=>{
- const path=valuePath('page/index','150+','value'),{auto,manual}=plan([['page/index',path,'160+'],['page/index',['title'],'Neuer Titel']]);
+ const path=valuePath('page/index','100–1000+','value'),{auto,manual}=plan([['page/index',path,'100–1500+'],['page/index',['title'],'Neuer Titel ({{facts.showsFloor.plus}})']]);
  assert.equal(auto.length,2);assert.ok(manual.every(m=>m.address==='/title'));
- const {draft,proposals}=plan([['page/index',path,'160+'],['page/index',['title'],'Neuer Titel']]);
+ const {draft,proposals}=plan([['page/index',path,'100–1500+'],['page/index',['title'],'Neuer Titel ({{facts.showsFloor.plus}})']]);
  applyLocaleProposals(draft,proposals,{reviewed:true});
  for(const locale of ['en','nl'])assert.deepEqual(draft.get(`page/${locale}/index`).data.translationReview.map(r=>r.address),['/title']);
  assertCommitted(...Object.values(serverSave(draft)));
 });
 
 test('Review proposals reuse their projection and keep it independent of review inputs',()=>{
- const d=draftOf();d.set('page/index',['title'],'Neuer Titel');const [p]=localeProposals(d),before=p.result.projection.title;
- p.data.title='Edited in the dialog';assert.equal(p.result.projection.title,before);
+ const d=draftOf();d.set('page/index',['title'],'Neuer Titel ({{facts.showsFloor.plus}})');const [p]=localeProposals(d),before=p.result.projection.title;
+ p.data.title='Edited in the dialog ({{facts.showsFloor.plus}})';assert.equal(p.result.projection.title,before);
 });
 
 test('A project edit projects only the records that reference it',()=>{
@@ -137,13 +137,13 @@ test('Live preview projections: unchanged families skip, shared changes are writ
  const previous=process.env.AFE_PREVIEW;
  try{
   delete process.env.AFE_PREVIEW;
-  assert.deepEqual(tx.previewFiles({files:new Map([[file,codecs.yaml.update(raw,['title'],'Nur Deutsch geändert')]])}),[]);
+  assert.deepEqual(tx.previewFiles({files:new Map([[file,codecs.yaml.update(raw,['title'],'Nur Deutsch geändert ({{facts.showsFloor.plus}})')]])}),[]);
   assert.deepEqual(tx.previewFiles({files:new Map([[file,codecs.yaml.update(raw,['sections',0,'cta','href'],'/kontakt/?live')]]),route:'/'}),[]);
   const live=tx.previewFiles({files:new Map([[file,codecs.yaml.update(raw,['sections',0,'cta','href'],'/kontakt/?live')]])});
   assert.deepEqual(live.map(([f])=>f).sort(),['src/content/pages/en/index.yaml','src/content/pages/nl/index.yaml']);
   for(const [name,text]of live){const data=codecs.yaml.parse(text),saved=codecs.yaml.parse(readFileSync(root+name,'utf8'));assert.equal(data.sections[0].cta.href,'/kontakt/?live');assert.equal(data.translationSourceHash,saved.translationSourceHash);}
   process.env.AFE_PREVIEW='static';
-  const built=tx.previewFiles({files:new Map([[file,codecs.yaml.update(raw,['title'],'Nur Deutsch geändert')]])});
+  const built=tx.previewFiles({files:new Map([[file,codecs.yaml.update(raw,['title'],'Nur Deutsch geändert ({{facts.showsFloor.plus}})')]])});
   assert.equal(built.length,2);for(const [name,text]of built)assert.notEqual(codecs.yaml.parse(text).translationSourceHash,codecs.yaml.parse(readFileSync(root+name,'utf8')).translationSourceHash);
  }finally{if(previous===undefined)delete process.env.AFE_PREVIEW;else process.env.AFE_PREVIEW=previous;}
 });
@@ -157,8 +157,8 @@ test('Review dialog helpers: word diff, placeholders, short names',()=>{
  assert.equal(recordShortLabel(list,byId('page/index')),'Startseite');
  assert.equal(recordShortLabel(list,byId('page/en/index')),'Home');
  for(const r of list.filter(r=>/^(page|project|post)\//.test(r.id)))assert.ok(recordShortLabel(list,r).length<=48,r.id+': '+recordShortLabel(list,r));
- const index=byId('page/index'),path=valuePath('page/index','150+','value');
- assert.match(shortFieldTrail(index.schema,index.data,path),/^Startseiten-Hero › [^›]+ „Shows“ › \S+$/);
+ const index=byId('page/index'),path=valuePath('page/index','51.51° N · 7.10° E','value');
+ assert.match(shortFieldTrail(index.schema,index.data,path),/^Startseiten-Hero › [^›]+ „Basis“ › \S+$/);
 });
 
 test('Commit stages a section reorder as moves instead of one set per shifted leaf',()=>{

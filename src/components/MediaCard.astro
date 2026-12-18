@@ -3,16 +3,20 @@
 // Inline-Element an; deshalb verbindet joinLastWords die letzten zwei Wörter (sonst Einzelwort in der letzten Zeile).
 import { joinLastWords } from '../lib/no-orphans';
 import { afe, boundField, withoutProvenance, type Attrs } from './editor-marks';
+import { factText } from '../content/show-extras.mjs';
+import { forPath } from '../i18n/server';
+import { renderInlineMarkdown } from '../lib/markdown';
 // Die Fachadapter liefern Bild und Inhalte; Rahmen, Badge und Hover-Ziel gehören dieser Karte.
 interface Props { variant?: 'reference' | 'editorial' | 'story' | 'occasion'; href?: string; title: string; level?: 'h2' | 'h3' | 'h4'; summary?: string; kicker?: string; badge?: string; badgeAttributes?: Record<string,unknown>; i?: number; hasMedia?: boolean; dot?: boolean; curtain?: boolean; loop?: 'auto' | 'hover'; season?: string; class?: string; attrs?: Attrs; titleAttrs?: Attrs; summaryAttrs?: Attrs; kickerAttrs?: Attrs; [key: string]: unknown }
 // attrs/titleAttrs/summaryAttrs/kickerAttrs: Editor-Marker des Aufrufers (editor-marks.ts) für die Karte (z. B. item eines
 // Listeneintrags) und ihre Texte; ohne eigene Marker gilt die Herkunft der Props. Außerhalb des Editor-Builds leer.
 const { variant = 'reference', href, title, level: H = 'h3', summary, kicker, badge, badgeAttributes = {}, i = 0, hasMedia = true, dot = true, curtain = true, loop, season, class: cls, attrs = {}, titleAttrs, summaryAttrs, kickerAttrs, ...props } = Astro.props;
 // Die übrigen Props landen als Attribute auf der Karte, die Herkunft des Marker-Compilers (__afe) nicht
+const { locale } = forPath(Astro.url.pathname);
 const rest = withoutProvenance(props);
 const marks = {
   title: titleAttrs ?? boundField(Astro.props, 'title', title),
-  summary: summaryAttrs ?? boundField(Astro.props, 'summary', summary),
+  summary: summaryAttrs ?? boundField(Astro.props, 'summary', summary, { format: 'markdown' }),
   kicker: kickerAttrs ?? boundField(Astro.props, 'kicker', kicker),
 };
 const titleHtml = joinLastWords(title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
@@ -33,7 +37,7 @@ const kickerClass = variant === 'occasion' ? 'cat mono' : variant === 'story' ? 
     {/* Texte als set:text: die Marker setzt diese Karte selbst (editor-marks.ts boundField) */}
     {variant === 'occasion' ? <H class="card-title">{kicker && <><span class={kickerClass} data-afe={afe(marks.kicker)}><Fragment set:text={kicker} /></span>{' '}</>}<span class="hover-line" data-afe={afe(marks.title)} set:html={titleHtml} /></H> : <>
     <slot name="meta">{kicker && <span class={kickerClass} data-afe={afe(marks.kicker)}><Fragment set:text={kicker} /></span>}</slot>
-    <H class="card-title"><span class="hover-line" data-afe={afe(marks.title)} set:html={titleHtml} /></H></>}{summary && <p data-afe={afe(marks.summary)}><Fragment set:text={summary} /></p>}
+    <H class="card-title"><span class="hover-line" data-afe={afe(marks.title)} set:html={titleHtml} /></H></>}{summary && <p data-afe={afe(marks.summary)} set:html={renderInlineMarkdown(factText(summary, locale), locale, { allowLinks: !href })} />}
     <slot name="facts" /><slot name="actions" />
   </div>
 </Tag>

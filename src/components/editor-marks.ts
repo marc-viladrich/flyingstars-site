@@ -53,7 +53,8 @@ export function sectionMarks(props: object) {
       return base && present(value) ? field(at(path), { mode: inlineText(value) ? 'inline' : 'panel', ...options }) : none();
     },
     /** Ein Feld, das nur im Panel bearbeitet wird (Auswahl, Link, Zahl, Datei). */
-    panel: (path: readonly Key[]): Attrs => base && present(valueAt(path)) ? field(at(path), { mode: 'panel' }) : none(),
+    panel: (path: readonly Key[], options: { optional?: boolean } = {}): Attrs =>
+      base && (options.optional || present(valueAt(path))) ? field(at(path), { mode: 'panel' }) : none(),
     /** Ein Bild ({src, alt, …}). */
     media: (path: readonly Key[]): Attrs => base && valueAt(path) && typeof valueAt(path) === 'object' ? media(at(path)) : none(),
   };
@@ -78,13 +79,13 @@ export const afe = (attrs: Readonly<Record<string, unknown>> | undefined): strin
  * bekäme vom Compiler ein zweites data-afe vor dem eigenen, und der Browser liest nur das erste.
  */
 type Binding = Partial<Address> & { mode?: 'inline' | 'panel' };
-export function boundField(props: object, key: string, value: unknown): Attrs {
+export function boundField(props: object, key: string, value: unknown, options: { format?: 'plain' | 'inline' | 'markdown' } = {}): Attrs {
   if (!editorBuild() || !present(value)) return none();
   const binding = (props as { __afe?: Record<string, Binding | undefined> }).__afe?.[key];
   if (!binding?.owner || !Array.isArray(binding.path)) return none();
   return field(
     { owner: { collection: binding.owner.collection, id: binding.owner.id }, part: binding.part === 'body' ? 'body' : 'data', path: [...binding.path] },
-    { mode: binding.mode || (inlineText(value) ? 'inline' : 'panel') },
+    { mode: binding.mode || (inlineText(value) ? 'inline' : 'panel'), ...options },
   );
 }
 

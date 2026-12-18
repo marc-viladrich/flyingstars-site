@@ -18,7 +18,7 @@
     "titleLines": [
       {
         "_key": "k_1abf150b250ee9490490",
-        "value": "BRUILOFT"
+        "value": "Bruiloft"
       }
     ],
     "titleChars": 8,
@@ -137,47 +137,58 @@
         "items": [
           {
             "_key": "k_hz_folge_01",
-            "value": "Bruidspaar in een hart"
+            "value": "Bruidspaar in een hart",
+            "sceneId": "h01"
           },
           {
             "_key": "k_hz_folge_02",
-            "value": "Veronika + Felix"
+            "value": "Veronika + Felix",
+            "sceneId": "h02"
           },
           {
             "_key": "k_hz_folge_03",
-            "value": "Hart met pijl"
+            "value": "Hart met pijl",
+            "sceneId": "h03"
           },
           {
             "_key": "k_hz_folge_04",
-            "value": "Love en oneindigheids­teken"
+            "value": "Love en oneindigheids­teken",
+            "sceneId": "h04"
           },
           {
             "_key": "k_hz_folge_05",
-            "value": "Ringen met een diamant"
+            "value": "Ringen met een diamant",
+            "sceneId": "h06"
           },
           {
             "_key": "k_hz_folge_06",
-            "value": "Twee bloesems"
+            "value": "Twee bloesems",
+            "sceneId": "h08"
           },
           {
             "_key": "k_hz_folge_07",
-            "value": "Ballonnen"
+            "value": "Ballonnen",
+            "sceneId": "h09"
           },
           {
             "_key": "k_hz_folge_08",
-            "value": "Duif"
+            "value": "Duif",
+            "sceneId": "h10"
           },
           {
             "_key": "k_hz_folge_09",
-            "value": "Dubbel hart"
+            "value": "Dubbel hart",
+            "sceneId": "h11"
           },
           {
             "_key": "k_hz_folge_10",
-            "value": "Klinkende glazen"
+            "value": "Klinkende glazen",
+            "sceneId": "h12"
           },
           {
             "_key": "k_hz_folge_11",
-            "value": "Vuurwerk"
+            "value": "Vuurwerk",
+            "sceneId": "h13"
           }
         ],
         "_key": "k_a41c9e7a2a252c19f0ec"
@@ -213,12 +224,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "cf003b0dbe3109cb447aa8040a8236dbc1275baa49f99129d819fbb18a0a39d1",
+  "translationSourceHash": "054a82cc5430b6562d970e540154508bce1f6cf14b9f12d174d99061d80d29d8",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "cf003b0dbe3109cb447aa8040a8236dbc1275baa49f99129d819fbb18a0a39d1",
+    "sourceFingerprint": "054a82cc5430b6562d970e540154508bce1f6cf14b9f12d174d99061d80d29d8",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -532,9 +543,9 @@
       },
       {
         "address": "/showcase/titleLines/@k_1abf150b250ee9490490/value",
-        "sourceFingerprint": "33cb69a5eca6806a9a2c218a387163f5c6ceb546d9a8c162af2e13b1117d8dc8",
-        "targetFingerprint": "613228db9e421bcdb176b9d3e83431a55ee2c6bc4845c022b08a81b5069caa1c",
-        "status": "adopted-existing"
+        "sourceFingerprint": "704625cbb3adaabba38c67bf3e230fd59f070b0ca72691cc09bb7bd15a461761",
+        "targetFingerprint": "500b266d1745ec9cd8ed0f8530c2f22ebc304e493a0838d596f149233f36bb07",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/videoLink/label",

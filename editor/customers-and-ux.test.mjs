@@ -175,7 +175,7 @@ test('tokenCatalog & resolveToken resolve live values across all namespaces and 
   const catalogDe = tokenCatalog([], 'de');
   assert.ok(catalogDe.length > 30, `expected >30 tokens, got ${catalogDe.length}`);
   const namespaces = new Set(catalogDe.map((t) => t.namespace));
-  assert.deepEqual([...namespaces].sort(), ['contact', 'duration', 'offer', 'price', 'project']);
+  assert.deepEqual([...namespaces].sort(), ['contact', 'duration', 'facts', 'offer', 'price', 'project']);
   for (const entry of catalogDe) {
     assert.ok(entry.token && entry.namespace && entry.groupLabel && entry.label);
     assert.ok(typeof entry.previewValue === 'string' && entry.previewValue.length > 0, entry.token);
@@ -188,6 +188,7 @@ test('tokenCatalog & resolveToken resolve live values across all namespaces and 
     { id: 'site/contact', data: { email: 'live@flyingstars.art', phone: '0201 123 456', mobile: '0157 000 111' } },
     { id: 'site/price-model', data: { base: { price: 8500, drones: 100 }, perDrone: 80, drones: { min: 100, max: 1500 }, tiers: [{ id: 'freie-hand', surcharge: 0 }, { id: 'gemeinsam', surcharge: 3100 }, { id: 'detail', surcharge: 9900 }], discounts: { early: { percent: 12, minDrones: 150 } } } },
     { id: 'site/show-duration', data: { outdoor: { min: 11, max: 24, typical: 14 }, indoor: { min: 5, max: 8 } } },
+    { id: 'site/business-facts', data: { showsFloor: { value: 200, unit: 'Shows' }, maxShowDrones: { value: 1000, unit: 'Drohnen' }, renewablePercent: { value: 100, unit: 'percent' } } },
     { id: 'site/project-facts', data: { airpower24: { date: '2024-09-05', client: 'Air Power Live', drones: 250 } } },
   ];
 
@@ -212,6 +213,19 @@ test('tokenCatalog & resolveToken resolve live values across all namespaces and 
 
   const projDateEn = resolveToken('project.airpower24.date.long', liveRecords, 'en');
   assert.match(projDateEn.previewValue, /5 September 2024/);
+
+  const showsPlus = resolveToken('{{facts.showsFloor.plus}}', liveRecords, 'de');
+  assert.equal(showsPlus.previewValue, '200+');
+  assert.equal(showsPlus.groupLabel, 'Geschäftsfakten');
+  assert.equal(showsPlus.ownerId, 'site/business-facts');
+  assert.deepEqual(showsPlus.ownerPath, ['showsFloor', 'value']);
+
+  const maxDrones = resolveToken('facts.maxShowDrones', liveRecords, 'de');
+  assert.equal(maxDrones.previewValue, '1000');
+  assert.deepEqual(maxDrones.ownerPath, ['maxShowDrones', 'value']);
+
+  assert.equal(resolveToken('facts.renewablePercent', liveRecords, 'de').previewValue, '100 %');
+  assert.equal(resolveToken('facts.renewablePercent', liveRecords, 'en').previewValue, '100%');
 
   assert.equal(resolveToken('unknown.token', liveRecords, 'de'), null);
 });

@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Extraschicht Duisburg",
+  "title": "ExtraSchicht Duisburg",
   "client": {
     "project": "extraschicht-duisburg",
     "field": "client"
@@ -17,7 +17,7 @@
   "moreOccasions": [
     "konzerte-festivals"
   ],
-  "summary": "Zur Extraschicht 2025 flogen wir mit Musik und zehn Motiven aus Duisburg rund 15 Minuten über dem Innenhafen.",
+  "summary": "Zur ExtraSchicht 2025 flogen wir mit Musik und zehn Motiven aus Duisburg rund 15 Minuten über dem Innenhafen.",
   "featured": false,
   "draft": false,
   "drones": {
@@ -33,17 +33,17 @@
   "showcase": {
     "route": "extraschicht-duisburg",
     "order": 11,
-    "name": "Extraschicht Duisburg",
+    "name": "ExtraSchicht Duisburg",
     "meta": {
-      "title": "Extraschicht Duisburg · Drohnenshow",
-      "description": "Zur Extraschicht 2025 flogen wir mit Musik und zehn Motiven aus Duisburg rund 15 Minuten über dem Innenhafen."
+      "title": "ExtraSchicht Duisburg · Drohnenshow",
+      "description": "Zur ExtraSchicht 2025 flogen wir mit Musik und zehn Motiven aus Duisburg rund 15 Minuten über dem Innenhafen."
     },
-    "cardTitle": "Extraschicht Duisburg",
+    "cardTitle": "ExtraSchicht Duisburg",
     "category": "Nacht der Industriekultur",
     "titleLines": [
       {
         "_key": "k_3a7c1f861f1d90a8b845",
-        "value": "Extraschicht"
+        "value": "ExtraSchicht"
       },
       {
         "_key": "k_d7bef4b9c0186bae7857",
@@ -129,7 +129,7 @@
     "story": [
       {
         "title": "Industrie­kultur am Innenhafen",
-        "text": "Die „Extraschicht – Nacht der Industriekultur“ ist eines der größten und bekanntesten Kulturereignisse des Ruhrgebiets. Sie verbindet historische Industriekulissen mit modernen Kunst- und Licht­inszenierungen. 2025 durften auch wir wieder Teil dieser außergewöhnlichen Nacht sein und diesmal den Duisburger Innenhafen mit einer Drohnenshow zum Leuchten bringen! Mit {{project.extraschicht-duisburg.drones}} Drohnen entstand eine rund 15-minütige Show, die die Verbindung von Wasser, Industrie, Kultur und regionaler Identität eindrucksvoll widerspiegelte. Die Motive reichten von abstrakten Wasser-Symbolen bis hin zu bekannten Duisburger Wahrzeichen – begleitet von atmosphärischer Musik.",
+        "text": "Die „ExtraSchicht – Nacht der Industriekultur“ ist eines der größten und bekanntesten Kulturereignisse des Ruhrgebiets. Sie verbindet historische Industriekulissen mit modernen Kunst- und Licht­inszenierungen. 2025 durften auch wir wieder Teil dieser außergewöhnlichen Nacht sein und diesmal den Duisburger Innenhafen mit einer Drohnenshow zum Leuchten bringen! Mit {{project.extraschicht-duisburg.drones}} Drohnen entstand eine rund 15-minütige Show, die die Verbindung von Wasser, Industrie, Kultur und regionaler Identität eindrucksvoll widerspiegelte. Die Motive reichten von abstrakten Wasser-Symbolen bis hin zu bekannten Duisburger Wahrzeichen – begleitet von atmosphärischer Musik.",
         "image": {
           "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
           "alt": "Blaue Drohnenformation über dem Duisburger Innenhafen",
@@ -139,7 +139,7 @@
       },
       {
         "title": "Die Anfrage",
-        "text": "Duisburg Kontor trat im Frühjahr 2025 mit der Anfrage an uns heran, im Rahmen der Extraschicht mal was ganz anderes in Duisburg zu zeigen: eine Drohnenshow über dem Innenhafen Duisburg! Ziel war es, ein kulturelles Highlight zu schaffen, das die Stadt, ihre industriellen Merkmale und ihre Menschen feiert.\n\nUrsprünglich wurden Angebote für Shows mit 100, 150 und 200 Drohnen sowie die Option eines professionellen Drohnenvideos eingeholt. Nach weiteren Gesprächen entschied sich Duisburg Kontor für eine erweiterte Show mit {{project.extraschicht-duisburg.drones}} Drohnen und einer Dauer von ca. 15 Minuten, um die volle Wirkung über dem Wasser zu entfalten.",
+        "text": "Duisburg Kontor trat im Frühjahr 2025 mit der Anfrage an uns heran, im Rahmen der ExtraSchicht mal was ganz anderes in Duisburg zu zeigen: eine Drohnenshow über dem Innenhafen Duisburg! Ziel war es, ein kulturelles Highlight zu schaffen, das die Stadt, ihre industriellen Merkmale und ihre Menschen feiert.\n\nUrsprünglich wurden Angebote für Shows mit 100, 150 und 200 Drohnen sowie die Option eines professionellen Drohnenvideos eingeholt. Nach weiteren Gesprächen entschied sich Duisburg Kontor für eine erweiterte Show mit {{project.extraschicht-duisburg.drones}} Drohnen und einer Dauer von ca. 15 Minuten, um die volle Wirkung über dem Wasser zu entfalten.",
         "image": {
           "src": "/assets/34c93188fc7a49a789671785c4f67d4324efdf86a549620d19f167aaf8602bb5.webp",
           "alt": "Speicherturm aus Drohnen im Innenhafen",
@@ -164,7 +164,7 @@
       },
       {
         "title": "Das Fazit",
-        "text": "Die geplante Show für die Extraschicht 2025 steht exemplarisch für die Verbindung von Tradition und Innovation im Ruhrgebiet. Mit der Kombination aus industrieller Geschichte, musikalischer Dramaturgie und modernster Drohnentechnik wurde Duisburg in einem neuen Licht gezeigt – emotional, eindrucksvoll und nachhaltig!\n\nWir haben uns gefreut, mit dieser Produktion nicht nur ein spektakuläres Highlight zur Extraschicht beizutragen, sondern auch die Innovationskraft und Kreativität der Stadt Duisburg sichtbar zu machen.\n\nGefilmt wurde die Show wieder auf spektakuläre Weise von unseren lieben Kollegen von CINEQUADS.",
+        "text": "Die geplante Show für die ExtraSchicht 2025 steht exemplarisch für die Verbindung von Tradition und Innovation im Ruhrgebiet. Mit der Kombination aus industrieller Geschichte, musikalischer Dramaturgie und modernster Drohnentechnik wurde Duisburg in einem neuen Licht gezeigt – emotional, eindrucksvoll und nachhaltig!\n\nWir haben uns gefreut, mit dieser Produktion nicht nur ein spektakuläres Highlight zur ExtraSchicht beizutragen, sondern auch die Innovationskraft und Kreativität der Stadt Duisburg sichtbar zu machen.\n\nGefilmt wurde die Show wieder auf spektakuläre Weise von unseren lieben Kollegen von CINEQUADS.",
         "image": {
           "src": "/assets/50cd952cf736b318ea6895a1de0ec7b6c8cbc25fa5fd9699172a0c0b00a66d70.webp",
           "alt": "Schriftzug „Duisburg ist echt“ über dem Wasser",
@@ -253,43 +253,53 @@
         "items": [
           {
             "_key": "k_duisburg_archiv_01",
-            "value": "Wasser und Innenhafen"
+            "value": "Wasser und Innenhafen",
+            "sceneId": "u01"
           },
           {
             "_key": "k_duisburg_archiv_02",
-            "value": "Duisburg ist echt"
+            "value": "Duisburg ist echt",
+            "sceneId": "u02"
           },
           {
             "_key": "k_duisburg_archiv_03",
-            "value": "Landschaftspark Nord"
+            "value": "Landschaftspark Nord",
+            "sceneId": "u03"
           },
           {
             "_key": "k_duisburg_archiv_04",
-            "value": "Tiger & Turtle"
+            "value": "Tiger & Turtle",
+            "sceneId": "u04"
           },
           {
             "_key": "k_duisburg_archiv_05",
-            "value": "Speicherturm"
+            "value": "Speicherturm",
+            "sceneId": "u05"
           },
           {
             "_key": "k_duisburg_archiv_06",
-            "value": "Schwanentorbrücke"
+            "value": "Schwanentorbrücke",
+            "sceneId": "u06"
           },
           {
             "_key": "k_duisburg_archiv_07",
-            "value": "Wasserball"
+            "value": "Wasserball",
+            "sceneId": "u07"
           },
           {
             "_key": "k_duisburg_archiv_08",
-            "value": "Rhein und Ruhr"
+            "value": "Rhein und Ruhr",
+            "sceneId": "u08"
           },
           {
             "_key": "k_duisburg_archiv_09",
-            "value": "Containerschiff"
+            "value": "Containerschiff",
+            "sceneId": "u09"
           },
           {
             "_key": "k_duisburg_archiv_10",
-            "value": "Duisburg ist echt"
+            "value": "Duisburg ist echt",
+            "sceneId": "u10"
           }
         ]
       }

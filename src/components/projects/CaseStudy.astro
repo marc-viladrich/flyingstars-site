@@ -21,6 +21,7 @@ import { inquiryPath } from '../../content/occasions.mjs';
 import { optimizedHeroImage, optimizedImage } from '../../lib/media';
 import { resolveCaseImages } from '../../lib/case-images.mjs';
 import { av1Variant, videoPath } from '../../lib/videos';
+import { renderInlineMarkdown } from '../../lib/markdown';
 import { hasVideo } from './refs';
 import { record, field, media, blocks, item, editorBuild } from 'astro-frontend-editor/markers';
 
@@ -67,7 +68,7 @@ type Path = (string | number)[];
 const editor = editorBuild();
 const S = (...path: Path): Path => ['showcase', ...path];
 const rawAt = (path: Path): unknown => path.reduce<any>((value, key) => value?.[key], raw.data);
-const text = (path: Path, options: { format?: 'inline' } = {}) => {
+const text = (path: Path, options: { format?: 'inline' | 'markdown' } = {}) => {
   const value = rawAt(path);
   if (value === undefined || value === '') return {};
   const inline = typeof value === 'string' && !value.includes('{{') && !/\n\s*\n/.test(value);
@@ -91,14 +92,61 @@ const sequenceAll = Astro.props.sequenceIndex;
 // Szenen nur für die Geschichte (storyOnly) und zweite Teile einer Szene (part) stehen nicht in der Kartenleiste
 const sequence = sequenceAll ? { ...sequenceAll, scenes: sequenceAll.scenes.filter((s) => !s.storyOnly && !s.part) } : undefined;
 const seqBase = data.sequence?.src.replace(/\.json$/, '/');
-const seqGroup = sequence ? data.setlist.at(-1) : undefined;
-if (sequence && seqGroup?.items.length !== sequence.scenes.length) throw new Error(`${project.id}: Showfolge hat ${sequence.scenes.length} Bilder, die letzte Setlist-Gruppe ${seqGroup?.items.length ?? 0} Namen`);
+const seqGroupIndex = sequence ? data.setlist.length - 1 : -1;
+const seqGroup = seqGroupIndex >= 0 ? data.setlist[seqGroupIndex] : undefined;
 const caseScene = seqBase?.endsWith('/heiratsantrag-hugenpoet/showfolge/') && sequenceAll?.scenes.find(s => s.id === 'a02');
 const proposalThumb = caseScene && sequenceAll
   ? (await import('../../scripts/show-ring-case.mjs')).caseThumbnail({ ...caseScene, K: sequenceAll.tracks }) : undefined;
-const fullCards = sequence?.scenes.map((scene, i) => ({ id: scene.id, thumb: scene.id, title: seqGroup!.items[i].value })) ?? [];
+// Motive der letzten Setlist-Gruppe auf Szenen der Showfolge abbilden: explizite `sceneId` gewinnt (bleibt beim
+// Umsortieren stabil), übrige Einträge fallen der Reihe nach auf noch ungenutzte Szenen zurück. Abweichende Längen
+// (z. B. beim Bearbeiten im Editor) werden sauber geklemmt statt die Seite zum Absturz zu bringen.
+const sceneById = new Map((sequence?.scenes ?? []).map((s) => [s.id, s]));
+const reservedSceneIds = new Set(
+  (seqGroup?.items ?? []).map((it) => it.sceneId).filter((sid): sid is string => Boolean(sid && sceneById.has(sid))),
+);
+const fallbackScenes = (sequence?.scenes ?? []).filter((s) => !reservedSceneIds.has(s.id));
+let fallbackCursor = 0;
+const fullCards = (sequence && seqGroup)
+  ? seqGroup.items.flatMap((it, itemIndex) => {
+      const explicit = it.sceneId ? sceneById.get(it.sceneId) : undefined;
+      const scene = explicit ?? fallbackScenes[fallbackCursor++];
+      if (!scene) return [];
+      return [{
+        id: scene.id,
+        thumb: scene.id,
+        title: it.value,
+        attrs: {
+          item: entry(S('setlist', seqGroupIndex, 'items', itemIndex)),
+          title: text(S('setlist', seqGroupIndex, 'items', itemIndex, 'value')),
+        },
+      }];
+    })
+  : [];
+const parentOf = new Map<string, string>();
+let lastParentScene = '';
+for (const scene of sequenceAll?.scenes ?? []) {
+  if (scene.storyOnly) continue;
+  if (!scene.part) lastParentScene = scene.id;
+  if (lastParentScene) parentOf.set(scene.id, lastParentScene);
+}
+const cardById = new Map(fullCards.map((c, order) => [c.id, { ...c, order }]));
 const reel = sequenceAll?.teaser?.reel;
-const heroCards = reel ? reelCards(sequenceAll, fullCards.map(c => c.title)) : fullCards;
+type SeqCard = (typeof fullCards)[number];
+const rawReelCards = reel && sequenceAll && sequence
+  ? (reelCards(sequenceAll, sequence.scenes.map((s) => cardById.get(s.id)?.title ?? '')) as { id: string }[])
+  : [];
+const heroCards: SeqCard[] = reel && sequenceAll && sequence
+  ? rawReelCards
+      .flatMap((rc) => {
+        const parentId = parentOf.get(rc.id) ?? rc.id;
+        const matched = cardById.get(parentId);
+        if (!matched) return [];
+        return [{ id: rc.id, thumb: matched.thumb, title: matched.title, attrs: matched.attrs, _order: matched.order }];
+      })
+      .sort((a, b) => a._order - b._order)
+      .map(({ _order, ...card }) => card)
+  : fullCards;
+const setlistListAttrs = seqGroupIndex >= 0 ? blocks(raw, S('setlist', seqGroupIndex, 'items')) : undefined;
 const setlistGroups = sequence ? data.setlist.slice(0, -1) : data.setlist;
 // Mit Showfolge erzählt die Show selbst (Marc, 02.12.2026): kein Bilderkarussell, keine Liste, keine Einzelformation; die
 // Geschichte zeigt je Schritt eine Szene aus der Show statt eines Fotos (story[].scene)
@@ -137,8 +185,8 @@ const showGallery = !sequence && (data.gallery.length > 0 || editor);
   {/* Kopf wie auf der Startseite (Marc, 01.11.2026): Showvideo rechts, stumm im Loop, nach links ins Schwarz ausgeblendet;
        kein Abspielknopf. Das Titelbild bleibt sichtbar, bis ein ausreichend großes Video läuft. Skript: src/scripts/hero-reel.ts.
        Mit Showdatei spielt statt des Videos die Show selbst (show-sequence.js). */}
-  <section class:list={['c-hero', { 'has-seq': sequence }]} aria-labelledby="case-h" data-reel-host={sequence ? undefined : ''} data-seq={data.sequence?.src} data-highlights={reel ? '' : undefined}>
-    <div class="hero-media" aria-hidden="true" data-afe={afe((sequence ? {} : image(['cover'])))}>{still && !sequence && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage></canvas>}{sequence && still && <noscript><img src={still.src} width={still.width} height={still.height} alt="" loading="eager" /></noscript>}</div>
+  <section class:list={['c-hero', { 'has-seq': sequence }]} aria-labelledby="case-h" data-reel-host={sequence ? undefined : ''} data-seq={data.sequence?.src} data-highlights={reel ? '' : undefined} data-scene-order={sequence && heroCards.length ? JSON.stringify(heroCards.map((c) => c.id)) : undefined}>
+    <div class="hero-media" aria-hidden="true" data-afe={afe(rawAt(['cover']) !== undefined ? image(['cover']) : projectRecord)}>{still && !sequence && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage></canvas>}{sequence && still && <noscript><img src={still.src} width={still.width} height={still.height} alt="" loading="eager" /></noscript>}</div>
     {reelSources.length > 0 && !sequence && <video class="reel" data-reel data-case-reel-sources={JSON.stringify(reelSources)} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
     <div class="shade" aria-hidden="true"></div>
     <div class="c-top mono">
@@ -149,7 +197,7 @@ const showGallery = !sequence && (data.gallery.length > 0 || editor);
       {data.kicker && <span class="c-kick mono" data-afe={afe(text(S('kicker')))}>{data.kicker}</span>}
       <h1 id="case-h" class="c-h1"><span class="sr-only">{data.name}: </span><span class="c-name" style={`--chars:${data.titleChars}`} aria-hidden="true" data-afe={afe(blocks(raw, S('titleLines')))}>{data.titleLines.map((line, i) => <span data-afe={afe(text(S('titleLines', i, 'value')))}>{line.value}</span>)}</span><span class="c-tag" data-afe={afe(text(S('tagline')))}>{data.tagline}</span></h1>
     </div>
-    {seqBase && seqGroup && <SequenceControls proposalThumb={proposalThumb} source={sequenceAll?.source} seqBase={seqBase} label={seqGroup.title} cards={heroCards} />}
+    {seqBase && seqGroup && <SequenceControls proposalThumb={proposalThumb} source={sequenceAll?.source} seqBase={seqBase} label={seqGroup.title} cards={heroCards} listAttrs={setlistListAttrs} />}
     <FactList items={credits} variant="credits" attrs={blocks(raw, S('credits'))} />
   </section>
   {data.sequence && sequenceAll && <script type="application/json" data-seq-index={data.sequence.src} set:html={JSON.stringify(sequenceAll)}></script>}
@@ -169,7 +217,7 @@ const showGallery = !sequence && (data.gallery.length > 0 || editor);
     </div>
     <div class="c-steps" data-afe={afe(blocks(raw, S('story')))}>
       {data.story.map((step, index) => <article class="c-step on" data-story-step data-story-scene={step.scene} data-afe={afe(entry(S('story', index)))}>
-        <SectionHead variant="contents" kicker={step.kicker} kickerClass="k" headline={step.title} text={step.text} id={`story-${index}-h`} kickerAttrs={text(S('story', index, 'kicker'))} headlineAttrs={text(S('story', index, 'title'), { format: 'inline' })} textAttrs={text(S('story', index, 'text'))} />
+        <SectionHead variant="contents" kicker={step.kicker} kickerClass="k" headline={step.title} text={step.text} id={`story-${index}-h`} kickerAttrs={text(S('story', index, 'kicker'))} headlineAttrs={text(S('story', index, 'title'), { format: 'inline' })} textAttrs={text(S('story', index, 'text'), { format: 'markdown' })} />
         {index === data.story.length - 1 && plainLinks.map(link =>
           <a class="link" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}
       </article>)}
@@ -183,24 +231,24 @@ const showGallery = !sequence && (data.gallery.length > 0 || editor);
     <div class="c-steps" data-afe={afe(blocks(raw, S('story')))}>
       {data.story.map((step, index) => <article class="c-step on" data-story-step data-afe={afe(entry(S('story', index)))}>
         {step.image && <figure class:list={{ tall: data.portrait }} data-afe={afe(image(S('story', index, 'image')))}><img src={images.get(step.image.src)!.src} {...images.get(step.image.src)!.attributes} width={images.get(step.image.src)!.width} height={images.get(step.image.src)!.height} alt={step.image.alt} loading="lazy" decoding="async" /></figure>}
-        <SectionHead variant="contents" kicker={step.kicker} kickerClass="k" headline={step.title} text={step.text} id={`story-${index}-h`} kickerAttrs={text(S('story', index, 'kicker'))} headlineAttrs={text(S('story', index, 'title'), { format: 'inline' })} textAttrs={text(S('story', index, 'text'))} />
+        <SectionHead variant="contents" kicker={step.kicker} kickerClass="k" headline={step.title} text={step.text} id={`story-${index}-h`} kickerAttrs={text(S('story', index, 'kicker'))} headlineAttrs={text(S('story', index, 'title'), { format: 'inline' })} textAttrs={text(S('story', index, 'text'), { format: 'markdown' })} />
         {index === data.story.length - 1 && plainLinks.map(link =>
           <a class="link" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}
       </article>)}
     </div>
   </section>}
 
-  {reel && data.sequence && seqBase && seqGroup && <section class="c-film c-sequence-full" data-seq={data.sequence.src} id="show" aria-labelledby="seq-h">
+  {reel && data.sequence && seqBase && seqGroup && <section class="c-film c-sequence-full" data-seq={data.sequence.src} data-scene-order={fullCards.length ? JSON.stringify(fullCards.map((c) => c.id)) : undefined} id="show" aria-labelledby="seq-h">
     <SectionHead variant="contents" headline={t('case.fullSequence')} id="seq-h" />
     <div class="c-sequence-stage" aria-hidden="true"><canvas data-seq-stage></canvas></div>
-    <SequenceControls proposalThumb={proposalThumb} source={sequenceAll?.source} seqBase={seqBase} label={seqGroup.title} cards={fullCards} />
+    <SequenceControls proposalThumb={proposalThumb} source={sequenceAll?.source} seqBase={seqBase} label={seqGroup.title} cards={fullCards} listAttrs={setlistListAttrs} />
   </section>}
 
   {data.formation && !sequence && <section class="c-play" aria-labelledby="play-h">
     <canvas data-formation={data.formation.src} aria-hidden="true"></canvas>
     <div class="c-play-copy">
       <SectionHead variant="contents" headline={data.formation.title} id="play-h" headlineAttrs={text(S('formation', 'title'), { format: 'inline' })} />
-      <p data-afe={afe(panel(S('formation', 'text')))}>{formationBody}{' '}<span class="c-play-hint" data-input="mouse">{formationHint[0]}</span><span class="c-play-hint" data-input="touch">{formationHint[1]}</span></p>
+      <p data-afe={afe(panel(S('formation', 'text')))}><Fragment set:html={renderInlineMarkdown(formationBody, locale)} />{' '}<span class="c-play-hint" data-input="mouse">{formationHint[0]}</span><span class="c-play-hint" data-input="touch">{formationHint[1]}</span></p>
       <div class="row"><button class="btn small" type="button" data-replay disabled>{t('casestudy.startAgain')}</button><button class="btn small" type="button" data-formation-pause aria-pressed="false">{t('casestudy.pauseAnimation')}</button><span class="tally mono" data-tally role="status"></span></div>
     </div>
   </section>}
@@ -214,14 +262,14 @@ const showGallery = !sequence && (data.gallery.length > 0 || editor);
   </section>}
 
   {setlistGroups.length > 0 && !sequence && <section class="c-setlist" aria-labelledby="set-h"><SectionHead variant="contents" headline={t('casestudy.whatAppearedInTheSky')} id="set-h" /><div class="groups" data-afe={afe(blocks(raw, S('setlist')))}>{setlistGroups.map((group, gi) => <div data-afe={afe(entry(S('setlist', gi)))}><h3 data-afe={afe(text(S('setlist', gi, 'title')))}>{group.title}</h3><ol data-afe={afe(blocks(raw, S('setlist', gi, 'items')))}>{group.items.map((line, ii) => <li data-afe={afe(text(S('setlist', gi, 'items', ii, 'value')))}>{line.value}</li>)}</ol></div>)}</div></section>}
-  {data.press.length > 0 && <section class="c-press" aria-label={t('casestudy.press')} data-afe={afe(blocks(raw, S('press')))}>{data.press.map((clip, i) => <article class="clip" data-afe={afe(entry(S('press', i)))}><div class="mast">{editor ? <span data-afe={afe(text(S('press', i, 'publication')))}>{clip.publication}</span> : clip.publication}<span data-afe={afe(text(S('press', i, 'date')))}>{clip.date}</span></div><b data-afe={afe(text(S('press', i, 'title')))}>{clip.title}</b><p data-afe={afe(text(S('press', i, 'text')))}>{clip.text}</p></article>)}</section>}
+  {data.press.length > 0 && <section class="c-press" aria-label={t('casestudy.press')} data-afe={afe(blocks(raw, S('press')))}>{data.press.map((clip, i) => <article class="clip" data-afe={afe(entry(S('press', i)))}><div class="mast">{editor ? <span data-afe={afe(text(S('press', i, 'publication')))}>{clip.publication}</span> : clip.publication}<span data-afe={afe(text(S('press', i, 'date')))}>{clip.date}</span></div><b data-afe={afe(text(S('press', i, 'title')))}>{clip.title}</b><p data-afe={afe(text(S('press', i, 'text'), { format: 'markdown' }))} set:html={renderInlineMarkdown(clip.text, locale)} /></article>)}</section>}
 
   {nextData && nextImage && <a class="c-next" href={localHref(`/referenzen/${nextData.route}/`)} data-dot-img data-step="10" data-afe={afe(nextRecord)}>
     <img class="next-poster" src={nextImage.src} {...nextImage.attributes} width={nextImage.width} height={nextImage.height} alt="" loading="lazy" decoding="async" />
     <div class="shade" aria-hidden="true"></div><div class="in"><span class="k mono">{t('casestudy.nextProject')} {count(nextData.order)} / {count(available.length)}{nextData.drones && ` · ${nextData.drones} ${t('configuratorteaser.drones')}`}</span><b style={`--chars:${Math.max(...nextData.name.split(/\s+/).map((word) => word.length))}`}>{nextData.name} <i aria-hidden="true">→</i></b></div>
   </a>}
   {/* Anfrage mit dem Hauptanlass dieser Show vorausgewählt (Marc, 19.11.2026), z. B. /?anlass=konzerte-festivals#anfrage */}
-  <section class="section" aria-labelledby="cta-h"><CtaBox headline={data.cta.title} text={data.cta.text} headlineAttrs={text(S('cta', 'title'), { format: 'inline' })} textAttrs={text(S('cta', 'text'))} button={{ label: t('chopper404.requestAShow'), href: inquiryPath(project.data.occasion, '/#anfrage') }} id="cta-h" /></section>
+  <section class="section" aria-labelledby="cta-h"><CtaBox headline={data.cta.title} text={data.cta.text} headlineAttrs={text(S('cta', 'title'), { format: 'inline' })} textAttrs={text(S('cta', 'text'), { format: 'markdown' })} button={{ label: t('chopper404.requestAShow'), href: inquiryPath(project.data.occasion, '/#anfrage') }} id="cta-h" /></section>
 </div>
 {/* Fallstudien-Stile (src/styles/case.css) laden nur die Fallstudien-Routen, nicht das Basis-CSS der übrigen Seiten.
      Bewusst als globaler Style-Block und nicht als Skript-Import: ein Import verschiebt Vites Bündelreihenfolge vor global.css,

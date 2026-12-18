@@ -1,7 +1,7 @@
 # Landingpage Hochzeit nach Moritz' Webtext (15.11.2026, „Webtext Hochzeit FlyingStars“): Abschnittsfolge, Überschriften und
 # Texte wortgetreu (schon in Ihr-Form). Route bleibt /drohnenshow-hochzeit/ (Moritz: /drohnenshow/hochzeit/, Umstellung offen).
 title: "Drohnenshow für eure Hochzeit buchen: magische Momente"
-description: "Malt eure Liebesgeschichte in den Himmel ✓ 150+ Shows ✓ Familienfreundlich & wenig Aufwand ☎︎ {{contact.phone.international}}"
+description: "Malt eure Liebesgeschichte in den Himmel ✓ {{facts.showsFloor.plus}} Shows ✓ Familienfreundlich & wenig Aufwand ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/e5335e03c0f24b635a352d38986c5c1699fe65d337d73502a9a20db4b558f8c9.jpg
 sections:
   - type: landingHero

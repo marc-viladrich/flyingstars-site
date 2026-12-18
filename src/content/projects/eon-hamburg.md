@@ -1,6 +1,6 @@
 ---
 {
-  "title": "E.ON: The Future is Now",
+  "title": "E.ON: The Future Is Now",
   "client": {
     "project": "eon-hamburg",
     "field": "client"
@@ -30,12 +30,12 @@
   "showcase": {
     "route": "eon-hamburg",
     "order": 21,
-    "name": "E.ON: The Future is Now",
+    "name": "E.ON: The Future Is Now",
     "meta": {
-      "title": "E.ON: The Future is Now",
+      "title": "E.ON: The Future Is Now",
       "description": "500 Drohnen zur E.ON New Energy Experience 2026 im Hamburger Hafen. Die rekonstruierte Showfolge zeigt „Moin“, Hamburger Motive und das E.ON-Logo."
     },
-    "cardTitle": "E.ON: The Future is Now",
+    "cardTitle": "E.ON: The Future Is Now",
     "category": "E.ON · New Energy Experience",
     "titleLines": [
       {
@@ -44,7 +44,7 @@
       },
       {
         "_key": "k_e6272b50e1079cfafe6e",
-        "value": "The Future is Now"
+        "value": "The Future Is Now"
       }
     ],
     "titleChars": 17,
@@ -100,51 +100,63 @@
         "items": [
           {
             "_key": "k_090fc3b1cd3cf3d5c1ca",
-            "value": "Moin"
+            "value": "Moin",
+            "sceneId": "e01"
           },
           {
             "_key": "k_eon_herz_solo",
-            "value": "Herz"
+            "value": "Herz",
+            "sceneId": "e02a"
           },
           {
             "_key": "k_b633983cfabe0228f20e",
-            "value": "Herz mit Anker"
+            "value": "Herz mit Anker",
+            "sceneId": "e02"
           },
           {
             "_key": "k_eon_fisch_solo",
-            "value": "Fisch"
+            "value": "Fisch",
+            "sceneId": "e03a"
           },
           {
             "_key": "k_7ebde48dd39fe67dd9fa",
-            "value": "Fischbrötchen"
+            "value": "Fischbrötchen",
+            "sceneId": "e03"
           },
           {
             "_key": "k_fc7cec3c83c1bdbb5093",
-            "value": "Regenbogenfahne"
+            "value": "Regenbogenfahne",
+            "sceneId": "e04"
           },
           {
             "_key": "k_47f8c1b8ae6c4ee1ae26",
-            "value": "Fußball mit Schussbein"
+            "value": "Fußball mit Schussbein",
+            "sceneId": "e05"
           },
           {
             "_key": "k_5424da4c989d941008e5",
-            "value": "Udo Lindenberg"
+            "value": "Udo Lindenberg",
+            "sceneId": "e06"
           },
           {
             "_key": "k_8328694b0821b640e7d3",
-            "value": "Olivia Jones"
+            "value": "Olivia Jones",
+            "sceneId": "e07"
           },
           {
             "_key": "k_7ee6143fde6fbaf980ab",
-            "value": "Hamburg steckt voller Energie"
+            "value": "Hamburg steckt voller Energie",
+            "sceneId": "e08"
           },
           {
             "_key": "k_c7694b12e2afacd6d999",
-            "value": "Wir bringen Neue Energie dazu"
+            "value": "Wir bringen Neue Energie dazu",
+            "sceneId": "e09"
           },
           {
             "_key": "k_5241de375bc11fe7e25f",
-            "value": "E.ON-Logo"
+            "value": "E.ON-Logo",
+            "sceneId": "e10"
           }
         ],
         "_key": "k_42bc8f3ca67398743e08"
@@ -163,4 +175,4 @@
 }
 ---
 
-<!-- Minimal angelegt am 15.11.2026 für die Startseite nach Moritz' Webtext („E.ON: The Future is Now“, Marketing – Hamburg – 500 Drohnen). Datum laut ueber-uns.yaml „im September“, 15.09. oder 15./16.09. offen; Showbild und Fallstudie fehlen. -->
+<!-- Minimal angelegt am 15.11.2026 für die Startseite nach Moritz' Webtext („E.ON: The Future Is Now“, Marketing – Hamburg – 500 Drohnen). Datum laut ueber-uns.yaml „im September“, 15.09. oder 15./16.09. offen; Showbild und Fallstudie fehlen. -->

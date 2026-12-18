@@ -5,16 +5,16 @@ tags:
 order: 2
 draft: false
 translationContractVersion: 2
-translationSourceHash: 012d40f8134f22838421e4d79e60d6f95f138407aa79e1e2f518a8b210656296
+translationSourceHash: df3bfbe4697d14034ea138639dc86003630e0252489f25befc63174948c927b3
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 012d40f8134f22838421e4d79e60d6f95f138407aa79e1e2f518a8b210656296
+  sourceFingerprint: df3bfbe4697d14034ea138639dc86003630e0252489f25befc63174948c927b3
   fields:
     - address: /body
-      sourceFingerprint: ca2af53496c7b57c08c1a4bd04363463404061c04835d112b10eb038afe8474d
-      targetFingerprint: 6362229333bf5e4478e7573004d87c48f7135b3266e3531469f4a3139d62e18c
+      sourceFingerprint: 918459aa8bfe20ea248382f249ea72a47fff325f22f7f89a08bdfc97249032ab
+      targetFingerprint: 8e6a1bd12b3aebac8771723573516a18b4dbfb7c51643795b0cf0081b6256690
       status: adopted-existing
     - address: /question
       sourceFingerprint: f6ffd8b794289ad144493dfc271e14f40af0d3b5baf5abbd30d430c4e8f20203
@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Drie punten. Ten eerste: onze ervaring. Sinds 2021 hebben we meer dan 150 choreografieën uitgevoerd voor steden, wereldconcerns en particulieren over de hele wereld. Ten tweede: onze flexibiliteit. Van kleine evenementen tot megaspektakel, we maken alles mogelijk. Ten derde: onze service. Bij ons krijgen jullie alles uit één hand, van het idee tot de voorstelling.
+Drie punten. Ten eerste: onze ervaring. Sinds {{facts.foundedYear}} hebben we meer dan {{facts.showsFloor}} choreografieën uitgevoerd voor steden, wereldconcerns en particulieren over de hele wereld. Ten tweede: onze flexibiliteit. Van kleine evenementen tot megaspektakel, we maken alles mogelijk. Ten derde: onze service. Bij ons krijgen jullie alles uit één hand, van het idee tot de voorstelling.
