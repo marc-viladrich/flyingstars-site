@@ -79,12 +79,12 @@ export function tokenDependency(token, dependencies, locale) {
 /** Reference owners are conservative review dependencies, never inferred from equal text/numbers. */
 export function referenceDependency(reference, value, dependencies) {
   const id = reference.encoding === 'astro-reference' ? value?.id : value;
-  if (reference.collection === 'customers') {
-    const source = dependencies && Object.hasOwn(dependencies, 'customers') ? dependencies.customers : null;
+  if (['customers', 'press', 'shared-lists'].includes(reference.collection)) {
+    const owner = reference.collection;
+    const source = dependencies?.[owner];
     if (source && !Object.hasOwn(source, id)) throw Error(`Missing i18n dependency: ${id}`);
-    // Customer records carry only language-independent brand metadata (name, logo, detail, href, order).
-    // Review dependency is the referenced customer ID itself, identical across callers with or without a customers map.
-    return {owner: 'customers', id, meaning: {id}};
+    // Brand data, list order and localized press notes are maintained by their own records.
+    return {owner, id, meaning: {id}};
   }
   const source = own(dependencies, reference.collection);
   own(source, id);

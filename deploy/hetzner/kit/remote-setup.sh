@@ -126,6 +126,11 @@ render "$kit/front.htaccess" "$webroot/.htaccess" -e "s|@HTTPS@|$https|" -e "s|@
 
 # 6. Previews: Router für preview.flyingstars.art (konsoleH-Subdomain mit Ziel _previews).
 mkdir -p "$webroot/_previews/.r" "$webroot/_previews/.meta"
+# Geteilte Momentaufnahmen (__share/<token>): Snapshots unter _shares/<sha256>, Metadaten unter _shares/.meta/,
+# PHP-Einstieg unter _share/enter.php (direkter Zugriff von außen durch previews.htaccess gesperrt).
+(umask 022; mkdir -p "$webroot/_previews/_shares/.meta" "$webroot/_previews/_share")
+chmod 755 "$webroot/_previews/_shares" "$webroot/_previews/_shares/.meta" "$webroot/_previews/_share"
+install_file "$kit/share-enter.php" "$webroot/_previews/_share/enter.php"
 hostre=$(printf '%s' "$preview_host" | sed 's/\./\\\\./g')
 render "$kit/previews.htaccess" "$webroot/_previews/.htaccess" \
   -e "s|@HOSTRE@|$hostre|" -e "s|@BASE@|/|g" -e "s|@TARGET@||g" -e "s|@DIR@|$webroot/_previews|g"

@@ -9,7 +9,9 @@ import {PACKAGE_NAMES} from '../content/package-identity.mjs';
 import {factText} from '../content/show-extras.mjs';
 import {SOURCE_IDS} from '../content/inquiry-source.mjs';
 import { z } from 'zod';
-import {imageSource,imageMetadata,imagePath} from './media.mjs';
+import { pressFields } from './press-medium.mjs';
+import { logoPlacement } from './shared-list.mjs';
+import {brandPath,imageSource,imageMetadata,imagePath} from './media.mjs';
 import { projectShowcaseSchema } from './project-showcase.mjs';
 
 // ---------------------------------------------------------------------------
@@ -73,9 +75,6 @@ const sectionAnchor = {
 const sectionHeading = {
   ...sectionAnchor,
   kicker: fieldPolicy(z.string().optional().describe('Kicker über der Headline, z. B. "Anlässe"').meta({'x-afe': {label: 'Dachzeile', help: 'Kurze farbige Zeile über der Überschrift, z. B. „Anlässe“'}}), 'translatable'), ...todo };
-// Logos (Laufband, Presse, Qualität & Sicherheit): Bildfeld mit Vorschau, Auswahl aus „Logos & Marken“ in der Mediathek
-const brandPath = imagePath(fieldPolicy(z.string().regex(/^\/brand\/[a-z0-9/._-]+\.(svg|png|webp)$/).describe('Logo aus „Logos & Marken“ in der Mediathek'), 'shared'), 'flyingstars/logos');
-
 // Standard-Gesichter an Anfrage und Kontakt: die Ansprechpartner:innen (founder) in ihrer Reihenfolge (content/people.mjs)
 const FOUNDER_IDS = FOUNDERS.map((person) => person.id);
 const FOUNDER_NAMES = new Intl.ListFormat('de', { type: 'conjunction' }).format(FOUNDERS.map((person) => person.name));
@@ -329,7 +328,9 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     label: fieldPolicy(z.string().optional().describe('Sichtbare Zeile vor dem Laufband, z. B. "Geflogen für" (Moritz, 15.11.2026)'), 'translatable'),
     pressLabel: fieldPolicy(z.string().optional().describe('Mit Zeile: Presse steht als kurze Zeile direkt unter dem Laufband statt als eigene Section, z. B. "Ihr kennt uns aus"'), 'translatable'),
     press: legacy.describe('Veraltet (Textzeile „Bekannt aus“), ersetzt durch pressItems'),
-    customers: z.array(customerId).optional().describe('Kund:innen im Laufband in der gewünschten Reihenfolge').meta({'x-afe': {label: 'Kunden', array: {member: 'Kunde', reorderable: true, insertable: true, removable: true}}}),
+    customerList: logoPlacement('customer-logos', 'customers', 'Kunden-Logos'),
+    pressList: logoPlacement('press-logos', 'press', 'Presse-Logos'),
+    customers: z.array(customerId).optional().describe('Kund:innen im Laufband in der gewünschten Reihenfolge').meta({'x-afe': {label: 'Kunden', visibility: 'advanced', array: {member: 'Kunde', reorderable: true, insertable: true, removable: true}}}),
     logos: z.array(z.object({
       name: fieldPolicy(z.string().min(1), 'shared'),
       file: brandPath.optional().describe('Bevorzugt ein weißes SVG-Logo'),
@@ -340,11 +341,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     })).default([]),
     pressHeadline: fieldPolicy(z.string().optional(), 'translatable'),
     pressItems: z.array(z.object({
-      name: fieldPolicy(z.string().min(1), 'shared'),
-      logo: brandPath.optional(),
-      cleared: fieldPolicy(z.boolean().default(false).describe('Schriftliche Freigabe für das Logo liegt vor; sonst erscheint der Name als Text'), 'shared'),
-      knock: fieldPolicy(z.boolean().default(false).describe('Logo mit ausgesparter Schrift (ZDF, ntv)'), 'shared'),
-      href: urlField(fieldPolicy(z.url().optional().describe('Beitrag, falls öffentlich'), 'shared')),
+      ...pressFields,
       note: fieldPolicy(z.string().optional().describe('Kurzinfo als Tooltip, z. B. Sendung'), 'translatable'),
     })).default([]),
     qualityHeadline: fieldPolicy(z.string().optional(), 'translatable'),
@@ -713,7 +710,7 @@ const FIELD_LABELS = {
   icon: 'Symbol', logo: 'Logo', file: 'Logo-Datei', logos: { label: 'Logos', member: 'Logo' }, customers: { label: 'Kunden', member: 'Kunde' },
   detail: { label: 'Dunkle Details behalten', visibility: 'advanced' }, tall: { label: 'Höher darstellen', visibility: 'hidden' },
   cleared: 'Logo freigegeben', knock: { label: 'Logo mit ausgesparter Schrift', visibility: 'advanced' },
-  pressLabel: 'Zeile vor der Presse', pressHeadline: 'Überschrift Presse', pressItems: { label: 'Presse', member: 'Medium' },
+  pressLabel: 'Zeile vor der Presse', pressHeadline: 'Überschrift Presse', pressItems: { label: 'Presse', member: 'Medium', visibility: 'advanced' },
   qualityHeadline: 'Überschrift Qualität & Sicherheit', quality: { label: 'Qualität & Sicherheit', member: 'Nachweis' },
   items: { label: 'Einträge', member: 'Eintrag' }, entries: { label: 'Einträge', member: 'Eintrag' },
   cards: { label: 'Karten', member: 'Karte' }, stats: { label: 'Kennzahlen', member: 'Kennzahl' }, facts: { label: 'Kennzahlen', member: 'Kennzahl' },

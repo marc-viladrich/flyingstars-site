@@ -1,6 +1,10 @@
 import {SAFETY_CONCEPT,SUSTAINABILITY_PILLARS} from './content/shared-blocks.mjs';
 import {PEOPLE} from './content/people.mjs';
 import {CUSTOMERS} from './content/customers.mjs';
+import {PRESS_MEDIA} from './content/press.mjs';
+import {SHARED_LISTS} from './content/shared-lists.mjs';
+import {pressMediumSchema} from './schemas/press-medium.mjs';
+import {sharedListSchema} from './schemas/shared-list.mjs';
 import {customerSchema} from './schemas/customer.mjs';
 import {factText} from './content/show-extras.mjs';
 import {LOCALES} from './i18n/routing.mjs';
@@ -43,7 +47,7 @@ import {showPackagesSchema} from './schemas/show-packages.mjs';
 showPackagesSchema.parse(packageData);
 assertPreviewPricing();
 // Reject unknown editorial tokens even in a central record that has no current visible consumer.
-for(const config of [projectFacts,businessFacts,extrasData,priceModel,previewPolicy,durationData,contactData,navigationData,occasionsData,packageData,motifsRegistry,PEOPLE,CUSTOMERS,SAFETY_CONCEPT,SUSTAINABILITY_PILLARS])for(const locale of LOCALES)factText(JSON.stringify(config),locale);
+for(const config of [projectFacts,businessFacts,extrasData,priceModel,previewPolicy,durationData,contactData,navigationData,occasionsData,packageData,motifsRegistry,PEOPLE,CUSTOMERS,PRESS_MEDIA,SHARED_LISTS,SAFETY_CONCEPT,SUSTAINABILITY_PILLARS])for(const locale of LOCALES)factText(JSON.stringify(config),locale);
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import type { z } from 'astro/zod';
@@ -57,5 +61,7 @@ export const collections = {
   posts: defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/posts' }), schema: contentSchemas.posts }),
   projects: defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/projects' }), schema: contentSchemas.projects }),
   faq: defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/faq' }), schema: contentSchemas.faq }),
+  press: defineCollection({ loader: glob({ pattern: '*.json', base: './src/content/press' }), schema: pressMediumSchema }),
+  'shared-lists': defineCollection({ loader: glob({ pattern: '*.json', base: './src/content/shared-lists' }), schema: sharedListSchema }),
   customers: defineCollection({ loader: glob({ pattern: '*.json', base: './src/content/customers' }), schema: customerSchema }),
 };

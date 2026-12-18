@@ -153,6 +153,11 @@ export function templates(store,records,pool){
   const type=schema.shape.type.value;
   const sample=allPageSections.find(s=>s.type===type)??(type==='comparison'?embeddedComparison(allPageSections):undefined);
   const data=templateFor(schema,sample,pool);
+  // Neue Abschnitte erben beide Standards, auch wenn das erste Beispiel eine eigene Auswahl hat.
+  if(type==='logoBar'){
+   for(const field of ['customerList','pressList'])data[field]=schema.shape[field].parse({});
+   for(const field of ['customers','pressItems','logos'])delete data[field];
+  }
   const title=blockTitle(schema);
   if(!title)throw Error(`Abschnittstyp ohne deutschen Editor-Namen: ${type}`);
   const picker=SECTION_PICKER_META[type];
@@ -195,5 +200,12 @@ export function templates(store,records,pool){
   },
   schema:schemaDescription(customerSource.schema,pool),
  }]:[];
+ const pressSource=store.sourceFor?.('press/vorlage')??store.site?.sourceFor?.('press/vorlage');
+ if(pressSource)collections.push({
+  prefix:'press/',
+  title:'Pressemedium',
+  data:{name:'',cleared:false,knock:false,note:{de:'',en:'',nl:''}},
+  schema:schemaDescription(pressSource.schema,pool),
+ });
  return {collections,sections,pageTemplates};
 }

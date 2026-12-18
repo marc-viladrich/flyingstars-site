@@ -19,7 +19,7 @@ const request=(state,values)=>({expectedHead:state.head,requestId:randomUUID(),c
 
 test('the real source schema supplies every new section, all current file owners, and no obsolete records',async t=>{
  const store=await fixture(t),state=await store.state(),site=store.site;
- assert.deepEqual(site.types.map(t=>t.directory),['pages','posts','projects','faq','people','customers','editor-media']);
+ assert.deepEqual(site.types.map(t=>t.directory),['pages','posts','projects','faq','people','customers','press','shared-lists','editor-media']);
  const files=(await readdir(path.join(store.root,'src'),{recursive:true})).map(file=>'src/'+file);
  assert.deepEqual(state.records.map(r=>r.id).sort(),site.sourcesFromFiles(files).map(source=>source.id).sort());
  assert.deepEqual(state.templates.sections.map(s=>s.type),site.sectionSchema.options.map(s=>s.shape.type.value));assert.ok(state.templates.sections.some(section=>section.type==='contactDetails')); 
@@ -27,7 +27,7 @@ test('the real source schema supplies every new section, all current file owners
  for(const id of ['package/spark','translation/en--page-index','screen/show-konfigurator'])assert.equal(site.sourceFor(id),null);
  assert.equal(state.records.find(r=>r.id==='page/en/index').route,'/en/');
  assert.equal(state.records.find(r=>r.id==='project/nl/puma-bundesliga').route,'/nl/onze-shows/puma-bundesliga/');
- assert.deepEqual(state.templates.collections.map(c=>c.prefix),['customer/']);
+ assert.deepEqual(state.templates.collections.map(c=>c.prefix),['customer/','press/']);
 });
 test('German-only save fails atomically with actionable locale names',async t=>{
  const store=await fixture(t),state=await store.state(),file=path.join(store.root,'src/content/pages/index.yaml'),before=await readFile(file,'utf8');

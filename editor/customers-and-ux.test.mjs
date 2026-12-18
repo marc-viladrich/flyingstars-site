@@ -8,6 +8,7 @@ import { parse } from 'yaml';
 import { schemaDescription } from 'astro-frontend-editor/runtime/extensions';
 import { createBrowserExtensionRegistry } from 'astro-frontend-editor/web/extensions.mjs';
 import { loadCustomers, listCustomers, customer } from '../src/content/customers.mjs';
+import { resolveSharedList } from '../src/content/shared-lists.mjs';
 import { customerSchema } from '../src/schemas/customer.mjs';
 import { sectionSchema, editorLabelGaps } from '../src/schemas/content-schema.mjs';
 import { loadIconCatalog, clearIconCatalogCache } from './design/icon-catalog.mjs';
@@ -49,9 +50,11 @@ test('all 15 logoBar page YAMLs use customers references resolving to real custo
     const data = parse(readFileSync(path.join(root, 'src/content/pages', rel), 'utf8'));
     const bar = data.sections.find((s) => s.type === 'logoBar');
     assert.ok(bar, `${rel} should have a logoBar`);
-    assert.ok(Array.isArray(bar.customers) && bar.customers.length > 0, `${rel} should use customers[]`);
+    assert.equal(bar.customerList.list, 'customer-logos');
+    const ids = resolveSharedList(bar.customerList);
+    assert.ok(ids.length > 0, `${rel} should reference customers`);
     assert.equal(bar.logos, undefined, `${rel} should not duplicate inline logos[]`);
-    for (const id of bar.customers) {
+    for (const id of ids) {
       assert.ok(Object.hasOwn(customers, id), `${rel}: unknown customer ${id}`);
       const source = site.sourceFor(`customer/${id}`);
       assert.equal(source?.address?.collection, 'customers');

@@ -28,22 +28,27 @@ sections:
   - type: logoBar
     id: marken
     headline: Kund:innen von FlyingStars
-    customers:
-      - eon
-      - rewe
-      - spotify
-      - loreal
-      - bosch
-      - amazon
-      - nfl
-      - mckinsey
-      - puma
-      - prada
-      - volkswagen
-      - bulgari
-      - ford
-      - siemens
-      - deutsche-umwelthilfe
+    customerList:
+      list: customer-logos
+      override:
+        - eon
+        - rewe
+        - spotify
+        - loreal
+        - bosch
+        - amazon
+        - nfl
+        - mckinsey
+        - puma
+        - prada
+        - volkswagen
+        - bulgari
+        - ford
+        - siemens
+        - deutsche-umwelthilfe
+    pressList:
+      list: press-logos
+      override: []
     _key: k_7e591746d03a417c3c9c
 
   - type: cta

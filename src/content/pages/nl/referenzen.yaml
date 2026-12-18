@@ -44,24 +44,28 @@ sections:
   - type: logoBar
     id: marken
     headline: Klanten van FlyingStars
-    customers:
-      - eon
-      - rewe
-      - spotify
-      - loreal
-      - bosch
-      - amazon
-      - nfl
-      - mckinsey
-      - puma
-      - prada
-      - volkswagen
-      - bulgari
-      - ford
-      - siemens
-      - deutsche-umwelthilfe
+    customerList:
+      list: customer-logos
+      override:
+        - eon
+        - rewe
+        - spotify
+        - loreal
+        - bosch
+        - amazon
+        - nfl
+        - mckinsey
+        - puma
+        - prada
+        - volkswagen
+        - bulgari
+        - ford
+        - siemens
+        - deutsche-umwelthilfe
     _key: k_7e591746d03a417c3c9c
-    pressItems: []
+    pressList:
+      list: press-logos
+      override: []
     quality: []
   - type: cta
     headline: Staat jullie gelegenheid er niet bij?
