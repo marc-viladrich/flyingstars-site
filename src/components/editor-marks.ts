@@ -47,6 +47,14 @@ export function sectionMarks(props: object) {
     item: (path: readonly Key[], rendered?: Owner): Attrs => base && valueAt(path) !== undefined
       ? item(rendered ? { collection: rendered.collection, id: rendered.id } : base.owner, { entry: at(path), occurrence: `${base.owner.collection}/${base.owner.id}#${[...base.path, ...path].join('.')}` })
       : none(),
+    /** Der Eintrag gehört zur Standardliste oder zur Auswahl dieser Seite. Der Klick zeigt den referenzierten Datensatz. */
+    sharedItem: (key: string, placement: { list: string; override?: string[] }, index: number, rendered: Owner): Attrs => {
+      if (!base) return none();
+      const entry: Address = placement.override !== undefined
+        ? at([key, 'override', index])
+        : { owner: { collection: 'shared-lists', id: placement.list }, part: 'data', path: ['items', index] };
+      return item(rendered, { entry, occurrence: `${base.owner.collection}/${base.owner.id}#${[...base.path, key, index].join('.')}` });
+    },
     /** Ein Textfeld: direkt bearbeitbar, wenn es ein schlichter Absatz ohne Platzhalter ist, sonst im Panel. */
     text: (path: readonly Key[], options: { format?: 'plain' | 'inline' | 'markdown' } = {}): Attrs => {
       const value = valueAt(path);

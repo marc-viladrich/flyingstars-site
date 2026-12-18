@@ -61,8 +61,12 @@ export async function createContentSources(root) {
   types.push({prefix: 'person', directory: 'people', extension: 'json', format: 'json', title: 'Person', schema: personSchema});
   const {customerSchema} = await load('src/schemas/customer.mjs');
   types.push({prefix: 'customer', directory: 'customers', extension: 'json', format: 'json', title: 'Kunden', create: true, remove: true, schema: customerSchema});
+  const {pressMediumSchema} = await load('src/schemas/press-medium.mjs');
+  types.push({prefix: 'press', directory: 'press', extension: 'json', format: 'json', title: 'Pressemedien', create: true, remove: true, schema: pressMediumSchema});
+  const {sharedListSchema} = await load('src/schemas/shared-list.mjs');
+  types.push({prefix: 'shared-list', directory: 'shared-lists', extension: 'json', format: 'json', title: 'Gemeinsame Listen', create: false, remove: false, schema: sharedListSchema});
   types.push({prefix: 'media', directory: 'editor-media', extension: 'json', format: 'json', title: 'Mediathek', create: true, remove: true, schema: z.object({title: fieldPolicy(z.string(), 'translatable'), src: fieldPolicy(z.string().regex(/^\/(?:assets\/[a-f0-9]{64}\.(?:png|jpg|webp|svg)|brand\/logos\/[a-f0-9]{64}\.svg)$/), 'shared'), defaultAlt: fieldPolicy(z.string(), 'translatable'), width: fieldPolicy(z.number().int().positive(), 'shared'), height: fieldPolicy(z.number().int().positive(), 'shared'), mime: fieldPolicy(z.enum(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']), 'shared'), folder: fieldPolicy(z.string().optional().describe('Medienordner').meta({'x-afe': {label: 'Ordner', visibility: 'advanced'}}), 'shared')}).strict().meta({'x-afe': {collection: {label: 'Bild', title: ['title'], operations: ['create', 'update', 'delete']}}})});
-  const recordId = /^(page|post|project|faq|media|person|customer)\/((?:(?:en|nl)\/)?[a-z0-9]+(?:-[a-z0-9]+)*)$/;
+  const recordId = /^(page|post|project|faq|media|person|customer|press|shared-list)\/((?:(?:en|nl)\/)?[a-z0-9]+(?:-[a-z0-9]+)*)$/;
   const schemas = {
     ...await load('src/schemas/navigation.mjs'), ...await load('src/schemas/show-packages.mjs'), ...await load('src/schemas/contact.mjs'),
     ...await load('src/schemas/show-duration.mjs'), ...await load('src/schemas/preview-policy.mjs'), ...await load('src/schemas/show-extras.mjs'),

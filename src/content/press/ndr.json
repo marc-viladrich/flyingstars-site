@@ -1,0 +1,11 @@
+{
+  "name": "NDR",
+  "logo": "/brand/logos/presse-ndr.svg",
+  "cleared": true,
+  "knock": false,
+  "note": {
+    "de": "Hallo Niedersachsen",
+    "en": "Hallo Niedersachsen",
+    "nl": "Hallo Niedersachsen"
+  }
+}

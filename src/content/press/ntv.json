@@ -1,0 +1,12 @@
+{
+  "name": "ntv",
+  "logo": "/brand/logos/presse-ntv.svg",
+  "cleared": true,
+  "knock": true,
+  "href": "https://www.n-tv.de/mediathek/magazine/startup_news/Drohnen-verwandeln-Nachthimmel-in-Showbuehne-article25835436.html",
+  "note": {
+    "de": "Startup News",
+    "en": "Startup News",
+    "nl": "Startup News"
+  }
+}
