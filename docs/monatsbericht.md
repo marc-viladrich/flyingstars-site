@@ -1,4 +1,4 @@
-# Monatsbericht
+# Monatsbericht (Fathom Analytics)
 
 Stand 18.12.2026. Einmal im Monat geht eine Mail mit den wichtigsten Zahlen der Website an Marc und Moritz. Sie ersetzt die einzelnen Anfrage-Mails für Moritz. Gestaltung wie die Anfrage-Mails ([kontaktmails.md](kontaktmails.md)): dunkel, Logo-Plakette, Space Grotesk, Verlaufslinie, Karten. Die Bausteine kommen direkt aus `public/api/_lib/mails.php`.
 

@@ -92,7 +92,7 @@ test('Erster Monat (Dezember 2026): Fathom-Anfragen, kein Vergleich, Teilmonat g
   try {
     const fathom = { 'total@2026-12-15': [{ visits: '520', pageviews: '1400', avg_duration: '170', bounce_rate: '60' }], 'event:lead_sent@2026-12-15': [{ conversions: '3' }], 'event:lead_occasion_corporate@2026-12-15': [{ conversions: '2' }] };
     const { mail, model } = run({ op: 'report', month: '2026-12', now: '2027-01-01T06:00:00Z', fathom, leadsDir: dir });
-    assert.equal(mail.subject, 'FlyingStars · Monatsbericht Dezember 2026 (ab 15.12.) · 3 Anfragen');
+    assert.equal(mail.subject, 'FlyingStars · Fathom-Analytics-Monatsbericht Dezember 2026 (ab 15.12.) · 3 Anfragen');
     assert.equal(model.leads.source, 'fathom');
     assert.deepEqual(model.leads.occasions, { unternehmen: 2, ohne: 1 });
     assert.equal(model.leads.serverCount, 2);
@@ -107,7 +107,7 @@ test('Voller Monat mit Serverzählung und Vormonatsvergleich (Beispieldaten Febr
   const dir = leadsDir({ '2027-02': rows(17, ['unternehmen', 'privat', 'privat', 'agenturen', '']), '2027-01': rows(14, ['privat']) });
   try {
     const { mail, model } = run({ op: 'report', month: '2027-02', now: '2027-03-01T06:00:00Z', fathom: FEB, leadsDir: dir });
-    assert.equal(mail.subject, 'FlyingStars · Monatsbericht Februar 2027 · 17 Anfragen');
+    assert.equal(mail.subject, 'FlyingStars · Fathom-Analytics-Monatsbericht Februar 2027 · 17 Anfragen');
     assert.equal(model.leads.source, 'server');
     assert.equal(model.leads.compare, `Januar: 14 · +21${NB}%`);
     assert.deepEqual(model.leads.occasions, { privat: 7, unternehmen: 4, agenturen: 3, ohne: 3 });
@@ -130,7 +130,7 @@ test('Leere Daten: null überall, keine Division durch null, verständliche Leer
   const dir = leadsDir({}, '2026-12-19');
   try {
     const { mail, model } = run({ op: 'report', month: '2027-02', now: '2027-03-01T06:00:00Z', fathom: {}, leadsDir: dir });
-    assert.equal(mail.subject, 'FlyingStars · Monatsbericht Februar 2027 · 0 Anfragen');
+    assert.equal(mail.subject, 'FlyingStars · Fathom-Analytics-Monatsbericht Februar 2027 · 0 Anfragen');
     assert.equal(model.leadRate, '–');
     assert.equal(model.leads.compare, 'Januar: 0');
     assert.deepEqual(model.traffic.map((t) => t[1]), ['0', '0', '–']);
