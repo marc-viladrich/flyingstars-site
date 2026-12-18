@@ -13,8 +13,9 @@ import TeaserSection from '../TeaserSection.astro';
 import ConfiguratorTeaser from '../configurator/ConfiguratorTeaser.astro';
 import PackageCard from '../PackageCard.astro';
 import { forPath } from '../../i18n/server';
-import { sectionMarks } from '../editor-marks';
-const { localHref } = forPath(Astro.url.pathname);
+import { renderInlineMarkdown } from '../../lib/markdown';
+import { afe, sectionMarks } from '../editor-marks';
+const { localHref, locale, fact } = forPath(Astro.url.pathname);
 type Props = Extract<Section, { type: 'landingTeaser' }> & { index: number };
 // `loop` (marke | hochzeit | start): anlassspezifischer Ablauf des Teasers (Runde 9, Prop `reel` am Teaser)
 const { kicker, headline, text, href, cta, loop, packages, note, more, id = 'motive', index } = Astro.props;
@@ -26,9 +27,9 @@ const m = sectionMarks(Astro.props);
   <ConfiguratorTeaser id={`${id}-cft`} href={href} cta={cta} ctaAttrs={m.text(['cta'])} reel={loop} />
   {packages && packages.length > 0 && <div class="lt-packs">
     <div class="packs">{packages.map((p) => <PackageCard packageId={p.name} variant="summary" headingId={`${id}-${p.name}`} level={C} highlight={p.highlight} badge={p.badge} label={p.label} sky={p.sky} pointsOverride={p.points?.map(item => item.value)} />)}</div>
-    {(note || more) && <div class="pack-note">{note && <span class="mono">{note}</span>}{more && <a class="link" href={localHref(more.href)}><EditableText text={more.label} attrs={m.text(['more', 'label'])} /> <span aria-hidden="true">→</span></a>}</div>}
+    {(note || more) && <div class="pack-note">{note && <span class="mono" data-afe={afe(m.text(['note'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(note), locale)} />}{more && <a class="link" href={localHref(more.href)}><EditableText text={more.label} attrs={m.text(['more', 'label'])} /> <span aria-hidden="true">→</span></a>}</div>}
   </div>}
-  {!packages?.length && (note || more) && <div class="pack-note lt-more">{note && <span class="mono">{note}</span>}{more && <a class="link" href={localHref(more.href)}><EditableText text={more.label} attrs={m.text(['more', 'label'])} /> <span aria-hidden="true">→</span></a>}</div>}
+  {!packages?.length && (note || more) && <div class="pack-note lt-more">{note && <span class="mono" data-afe={afe(m.text(['note'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(note), locale)} />}{more && <a class="link" href={localHref(more.href)}><EditableText text={more.label} attrs={m.text(['more', 'label'])} /> <span aria-hidden="true">→</span></a>}</div>}
 </TeaserSection>
 <style>
   .lt-packs { margin-top: clamp(var(--space-12), 6vw, var(--space-20)); }

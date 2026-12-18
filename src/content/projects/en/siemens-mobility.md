@@ -10,7 +10,7 @@
     "order": 15,
     "name": "Siemens Mobility",
     "meta": {
-      "title": "Siemens Mobility: drone show for the CEO’s speech",
+      "title": "Siemens Mobility: Drone Show for the CEO’s Speech",
       "description": "At InnoTrans, we timed our drone formations to the pace of the Siemens Mobility CEO's speech."
     },
     "cardTitle": "Siemens Mobility",
@@ -367,7 +367,7 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "11a67fe520e58d95b626239f797a5b220d1e1e67a6d8db3245472212d733778f",
-        "targetFingerprint": "5951fec8029c39cf9176affd6da9eecb9fdca4ee165b6c1d0a33ecad633cdd1c",
+        "targetFingerprint": "ebb027533845aa03cfe2d0beaedb2efbc6fedcf8f83861fa306912d64ce092f6",
         "status": "reviewed"
       },
       {

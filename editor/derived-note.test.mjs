@@ -11,6 +11,7 @@ test('Shared owners declare site-authored derived notes, package price has a fie
   const schema=site.sourceFor(id).schema;
   assert.ok(schema.meta()['x-afe'].derivedNote,id);
   if(id==='package/configuration')for(const key of ['price','step','add'])assert.match(schema.shape.SPARK.shape[key].meta()['x-afe'].derivedNote,/Website-Daten › Preismodell/);
+  if(id==='site/contact')assert.match(schema.shape.phone.meta()['x-afe'].help,/nationale .* internationale Schreibweise/);
  }
 });
 test('Every contact rendering binds its actual source field instead of the root workaround',async()=>{

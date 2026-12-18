@@ -77,71 +77,88 @@
         "items": [
           {
             "_key": "k_statia_s01_title",
-            "value": "Golven"
+            "value": "Golven",
+            "sceneId": "s01"
           },
           {
             "_key": "k_statia_s02_title",
-            "value": "Vlam"
+            "value": "Vlam",
+            "sceneId": "s02"
           },
           {
             "_key": "k_statia_s03_title",
-            "value": "Oplichtend zeeleven"
+            "value": "Oplichtend zeeleven",
+            "sceneId": "s03"
           },
           {
             "_key": "k_statia_s04_title",
-            "value": "Dolfijn met kwal"
+            "value": "Dolfijn met kwal",
+            "sceneId": "s04"
           },
           {
             "_key": "k_statia_s05_title",
-            "value": "Walvis met fontein"
+            "value": "Walvis met fontein",
+            "sceneId": "s05"
           },
           {
             "_key": "k_statia_s06_title",
-            "value": "Zeeschildpad"
+            "value": "Zeeschildpad",
+            "sceneId": "s06"
           },
           {
             "_key": "k_statia_s07_title",
-            "value": "Hagedis"
+            "value": "Hagedis",
+            "sceneId": "s07"
           },
           {
             "_key": "k_statia_s08_title",
-            "value": "Vogelvlucht"
+            "value": "Vogelvlucht",
+            "sceneId": "s08"
           },
           {
             "_key": "k_statia_s09_title",
-            "value": "Roze rozetten"
+            "value": "Roze rozetten",
+            "sceneId": "s09"
           },
           {
             "_key": "k_statia_s10_title",
-            "value": "1776"
+            "value": "1776",
+            "sceneId": "s10"
           },
           {
             "_key": "k_statia_s11_title",
-            "value": "Zeilschip"
+            "value": "Zeilschip",
+            "sceneId": "s11"
           },
           {
             "_key": "k_statia_s12_title",
-            "value": "Onafhankelijkheids­verklaring"
+            "value": "Onafhankelijkheids­verklaring",
+            "sceneId": "s12"
           },
           {
             "_key": "k_statia_s13_title",
-            "value": "Verenigde Staten en Nederland"
+            "value": "Verenigde Staten en Nederland",
+            "sceneId": "s13"
           },
           {
             "_key": "k_statia_s14_title",
-            "value": "Tulpen"
+            "value": "Tulpen",
+            "sceneId": "s14"
           },
           {
             "_key": "k_statia_s15_title",
-            "value": "1848"
+            "value": "1848",
+            "sceneId": "s15"
           },
           {
             "_key": "k_statia_s16_title",
-            "value": "Bevrijding"
+            "value": "Bevrijding",
+            "sceneId": "s16"
           },
           {
             "_key": "k_statia_s17_title",
-            "value": "Vlag van Sint Eustatius"
+            "value": "Vlag van Sint Eustatius",
+            "sceneId": "s17"
           }
         ],
         "_key": "k_statia_setlist"

@@ -1,6 +1,6 @@
 ---
 {
-  "title": "E.ON: The Future is Now",
+  "title": "E.ON: The Future Is Now",
   "client": {
     "project": "eon-hamburg",
     "field": "client"
@@ -8,12 +8,12 @@
   "showcase": {
     "route": "eon-hamburg",
     "order": 21,
-    "name": "E.ON: The Future is Now",
+    "name": "E.ON: The Future Is Now",
     "meta": {
-      "title": "E.ON: The Future is Now",
+      "title": "E.ON: The Future Is Now",
       "description": "500 drones boven de haven van Hamburg voor de E.ON New Energy Experience 2026. Bekijk de reconstructie met de groet „Moin” en het E.ON-logo."
     },
-    "cardTitle": "E.ON: The Future is Now",
+    "cardTitle": "E.ON: The Future Is Now",
     "category": "E.ON · New Energy Experience",
     "titleLines": [
       {
@@ -22,7 +22,7 @@
       },
       {
         "_key": "k_e6272b50e1079cfafe6e",
-        "value": "The Future is Now"
+        "value": "The Future Is Now"
       }
     ],
     "titleChars": 17,
@@ -84,51 +84,63 @@
         "items": [
           {
             "_key": "k_090fc3b1cd3cf3d5c1ca",
-            "value": "Moin"
+            "value": "Moin",
+            "sceneId": "e01"
           },
           {
             "_key": "k_eon_herz_solo",
-            "value": "Hart"
+            "value": "Hart",
+            "sceneId": "e02a"
           },
           {
             "_key": "k_b633983cfabe0228f20e",
-            "value": "Hart met anker"
+            "value": "Hart met anker",
+            "sceneId": "e02"
           },
           {
             "_key": "k_eon_fisch_solo",
-            "value": "Vis"
+            "value": "Vis",
+            "sceneId": "e03a"
           },
           {
             "_key": "k_7ebde48dd39fe67dd9fa",
-            "value": "Broodje vis"
+            "value": "Broodje vis",
+            "sceneId": "e03"
           },
           {
             "_key": "k_fc7cec3c83c1bdbb5093",
-            "value": "Regenboogvlag"
+            "value": "Regenboogvlag",
+            "sceneId": "e04"
           },
           {
             "_key": "k_47f8c1b8ae6c4ee1ae26",
-            "value": "Voetbal met schietend been"
+            "value": "Voetbal met schietend been",
+            "sceneId": "e05"
           },
           {
             "_key": "k_5424da4c989d941008e5",
-            "value": "Udo Lindenberg"
+            "value": "Udo Lindenberg",
+            "sceneId": "e06"
           },
           {
             "_key": "k_8328694b0821b640e7d3",
-            "value": "Olivia Jones"
+            "value": "Olivia Jones",
+            "sceneId": "e07"
           },
           {
             "_key": "k_7ee6143fde6fbaf980ab",
-            "value": "Hamburg zit vol energie"
+            "value": "Hamburg zit vol energie",
+            "sceneId": "e08"
           },
           {
             "_key": "k_c7694b12e2afacd6d999",
-            "value": "Wij brengen nieuwe energie"
+            "value": "Wij brengen nieuwe energie",
+            "sceneId": "e09"
           },
           {
             "_key": "k_5241de375bc11fe7e25f",
-            "value": "E.ON-logo"
+            "value": "E.ON-logo",
+            "sceneId": "e10"
           }
         ],
         "_key": "k_42bc8f3ca67398743e08"
@@ -164,18 +176,18 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "7490fccd53774c0349399b6b6bc2e773164e494a0ce3b0a2d8025c71d3ab54fc",
+  "translationSourceHash": "c1f6e68a6b5b3c8c5296813e58b2c1dda1fad3eb41883bce8d5f69d06af2be39",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "7490fccd53774c0349399b6b6bc2e773164e494a0ce3b0a2d8025c71d3ab54fc",
+    "sourceFingerprint": "c1f6e68a6b5b3c8c5296813e58b2c1dda1fad3eb41883bce8d5f69d06af2be39",
     "fields": [
       {
         "address": "/body",
-        "sourceFingerprint": "d6d568f5fd13d7507e309bff1cf62ae00440ed39570135f6f29c5f5fa8a97cf1",
-        "targetFingerprint": "e2cb4ad3bae0945cc62057a6eff04e62c47f3c4561d29d8b1cccf37de701afdc",
-        "status": "adopted-existing"
+        "sourceFingerprint": "99c1b9ef9da43fa74c9a36cb8afec23dc3c97caae484da6081307ac0d002796c",
+        "targetFingerprint": "56026b13a556c6c776cc03f96872ee44b6c30825da41c3b21055c6215240a8b5",
+        "status": "reviewed"
       },
       {
         "address": "/cover/alt",
@@ -185,8 +197,8 @@
       },
       {
         "address": "/showcase/cardTitle",
-        "sourceFingerprint": "5461de18efa6e10907706c1700ded75908f5f6846682f73104a9413350c74139",
-        "targetFingerprint": "6c63b6edab47849d75baea3544595204cfe2e556dc8d46b0fa5e1a04365ed8ae",
+        "sourceFingerprint": "87154e8f56566b351fbaa72cb8c61f516f44c3490fb15e3a800fe622ee210b9e",
+        "targetFingerprint": "05b1bb00c263e408e3f013dc7c4623765e54a8936a669e4e526d59b5c583924c",
         "status": "reviewed"
       },
       {
@@ -239,14 +251,14 @@
       },
       {
         "address": "/showcase/meta/title",
-        "sourceFingerprint": "2f78a7b4a4e6c8921161d8b18ae2bc2574ccab23b975f1719f2dd46a349dc6b9",
-        "targetFingerprint": "6c63b6edab47849d75baea3544595204cfe2e556dc8d46b0fa5e1a04365ed8ae",
+        "sourceFingerprint": "fa97a27f25a9dc01bfd6420ffb2373417323614e43530f028929c47229c9531a",
+        "targetFingerprint": "05b1bb00c263e408e3f013dc7c4623765e54a8936a669e4e526d59b5c583924c",
         "status": "reviewed"
       },
       {
         "address": "/showcase/name",
-        "sourceFingerprint": "8f055c57aa3cba2d79ded12acd7570cbf9e509caa51919b407960ab18e8c6e16",
-        "targetFingerprint": "6c63b6edab47849d75baea3544595204cfe2e556dc8d46b0fa5e1a04365ed8ae",
+        "sourceFingerprint": "2770801ac87d3d04ab45ea40322ec6448d1dd646c6c36582de375c71a2c4017a",
+        "targetFingerprint": "05b1bb00c263e408e3f013dc7c4623765e54a8936a669e4e526d59b5c583924c",
         "status": "reviewed"
       },
       {
@@ -383,8 +395,8 @@
       },
       {
         "address": "/showcase/titleLines/@k_e6272b50e1079cfafe6e/value",
-        "sourceFingerprint": "d0599b48064b983b3e6bfa52fea925d338371ad96b8cca523b1c93168ba96e18",
-        "targetFingerprint": "a55484fe0679e1f857bb7325cb178a96d2fb19e1dec62bd5536b64765bf4b1b9",
+        "sourceFingerprint": "8b342cf20a6d9472f976fb411e0ff9f7649e69e438c417be5e5dc32bb95cac9f",
+        "targetFingerprint": "910e9af802daa90bd0cccc51ac137063e7244eb433d21f1a251c94c64ae1dee8",
         "status": "reviewed"
       },
       {
@@ -401,13 +413,13 @@
       },
       {
         "address": "/title",
-        "sourceFingerprint": "fdd68892063ff1cda9c0f2c288188bd7e33793eba222d10d96bcf90a7fdc2352",
-        "targetFingerprint": "6c63b6edab47849d75baea3544595204cfe2e556dc8d46b0fa5e1a04365ed8ae",
-        "status": "adopted-existing"
+        "sourceFingerprint": "ab2259301fc4426180c0381a8cc2528b9e7d3cb0213d50f8a77e80c27aa0663e",
+        "targetFingerprint": "05b1bb00c263e408e3f013dc7c4623765e54a8936a669e4e526d59b5c583924c",
+        "status": "reviewed"
       }
     ]
   }
 }
 ---
 
-<!-- Minimaal aangemaakt op 15-11-2026 voor de homepage op basis van de webtekst van Moritz ("E.ON: The Future is Now", Marketing – Hamburg – 500 drones). Datum volgens ueber-uns.yaml "in september", 15-09 of 15/16-09 nog open; showbeeld en casestudy ontbreken. -->
+<!-- Minimaal aangemaakt op 15-11-2026 voor de homepage op basis van de webtekst van Moritz ("E.ON: The Future Is Now", Marketing – Hamburg – 500 drones). Datum volgens ueber-uns.yaml "in september", 15-09 of 15/16-09 nog open; showbeeld en casestudy ontbreken. -->

@@ -4,8 +4,10 @@
 // Knopf, zentriert im Kasten mit Verlaufsrand (.promise in global.css). Der ganze Kasten führt zum Knopfziel (Clickable-Parent). Inhalt: Text (ein Absatz) oder Liste (Zeilen mit
 // Icon, z. B. die drei Zusagen des Preisversprechens). Genutzt von Cta, LandingCta, LandingPrice, LandingBento, FAQ,
 // Fallstudie und Preisseite; das Schema (closingBox in content.config.ts) verlangt Überschrift und Text.
-import { afe } from './editor-marks';
+import { afe, boundField, NO_PROVENANCE } from './editor-marks';
+import { factText } from '../content/show-extras.mjs';
 import { forPath } from '../i18n/server';
+import { renderInlineMarkdown } from '../lib/markdown';
 import Accent from './Accent.astro';
 import Faces from './Faces.astro';
 import Icon from './Icon.astro';
@@ -14,16 +16,20 @@ type Item = { icon: string; text: string };
 type Content = { text: string; items?: never } | { items: readonly Item[]; text?: never };
 type Props = Content & { headline: string; button: { label: string; href: string }; id?: string; level?: 'h1' | 'h2' | 'h3'; class?: string; faces?: boolean; headlineAttrs?: Record<string, unknown>; textAttrs?: Record<string, unknown> };
 // headlineAttrs/textAttrs: Editor-Marker des Aufrufers (z. B. Fallstudie showcase.cta), außerhalb des Editor-Builds leer
-const { headline, text, items, button, id, level = 'h2', class: cls, faces = true, headlineAttrs = {}, textAttrs = {} } = Astro.props;
+const { headline, text, items, button, id, level = 'h2', class: cls, faces = true } = Astro.props;
 if ((text === undefined) === (items === undefined) || (items && !items.length)) throw new Error('CtaBox: genau eine Inhaltsform, Text oder Liste');
-const { localHref } = forPath(Astro.url.pathname);
+const { localHref, locale } = forPath(Astro.url.pathname);
+const renderedHeadline = factText(headline, locale);
+const headlineAttrs = Astro.props.headlineAttrs ?? (headline.includes('{{') ? boundField(Astro.props, 'headline', headline, { format: 'inline' }) : {});
+const ownHeadlineMark = Boolean(afe(headlineAttrs));
+const textAttrs = Astro.props.textAttrs ?? boundField(Astro.props, 'text', text, { format: 'markdown' });
 const H = level;
 ---
 <div class:list={['promise', 'clickable-parent', 'focus-parent', { 'is-list': Boolean(items) }, cls]}>
   {faces && <Faces />}
   <div class="promise-copy">
-    <H id={id} data-afe={afe(headlineAttrs)}><Accent text={headline} /></H>
-    {text !== undefined && <p data-afe={afe(textAttrs)}>{text}</p>}
+    <H id={id} data-afe={afe(headlineAttrs)}>{ownHeadlineMark ? <Accent text={renderedHeadline} {...NO_PROVENANCE} /> : <Accent text={headline} />}</H>
+    {text !== undefined && <p data-afe={afe(textAttrs)} set:html={renderInlineMarkdown(factText(text, locale), locale)} />}
   </div>
   {/* *Begriff* in einer Zusage wird fett (Runde 3: „15 % Rabatt“), als Text gesetzt, nie als HTML */}
   {items && <ul class="promise-list" role="list">{items.map((item) => <li><Icon name={item.icon} size={22} class="g" /><span>{accentParts(item.text).map((p) => p.g ? <strong>{p.t}</strong> : p.t)}</span></li>)}</ul>}

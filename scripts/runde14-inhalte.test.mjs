@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
+import { factText } from '../src/content/show-extras.mjs';
 const page = (locale, name) => parse(readFileSync(new URL(`../src/content/pages/${locale ? locale + '/' : ''}${name}.yaml`, import.meta.url), 'utf8'));
 const LOCALES = ['', 'en', 'nl'];
 
@@ -44,8 +45,10 @@ test('Indoor ohne Vergleich Drohne/Feuerwerk/Laser; Brandgefahr ohne absolute Ve
 
 test('Größte Show mit 700 Drohnen überall gleich (Über uns, Werbung, Startseite)', () => {
   for (const locale of LOCALES) {
-    assert.ok(page(locale, 'ueber-uns').sections[0].facts.some((f) => f.value === '700'), locale);
-    assert.ok(page(locale, 'drohnenshow-werbung').sections[0].facts.some((f) => /^700 /.test(f.value)), locale);
-    assert.match(page(locale, 'index').sections.find((s) => s.id === 'ablauf').facts[1].value, /^700 /, locale);
+    const loc = locale || 'de';
+    const resolve = (value) => String(factText(value, loc));
+    assert.ok(page(locale, 'ueber-uns').sections[0].facts.some((f) => resolve(f.value) === '700'), locale);
+    assert.ok(page(locale, 'drohnenshow-werbung').sections[0].facts.some((f) => /^700 /.test(resolve(f.value))), locale);
+    assert.match(resolve(page(locale, 'index').sections.find((s) => s.id === 'ablauf').facts[1].value), /^700 /, locale);
   }
 });

@@ -1,6 +1,6 @@
 ---
 {
-  "title": "NFL announcement in Munich",
+  "title": "NFL Announcement in Munich",
   "client": {
     "project": "nfl-muenchen",
     "field": "client"
@@ -8,12 +8,12 @@
   "showcase": {
     "route": "nfl-muenchen",
     "order": 14,
-    "name": "NFL announcement in Munich",
+    "name": "NFL Announcement in Munich",
     "meta": {
-      "title": "NFL Munich: announcing the Carolina Panthers",
+      "title": "NFL Munich: Announcing the Carolina Panthers",
       "description": "For the 2024 NFL Munich Game, we announced the Carolina Panthers with a drone show in front of Munich's Olympic Stadium."
     },
-    "cardTitle": "NFL announcement in Munich",
+    "cardTitle": "NFL Announcement in Munich",
     "category": "Sport · NFL",
     "titleLines": [
       {
@@ -306,7 +306,7 @@
       {
         "address": "/showcase/cardTitle",
         "sourceFingerprint": "e82edc9fd463b1888f7a2118acb8807cc5dc7eaf799abed2b831cbe06772c055",
-        "targetFingerprint": "0401db099cfdba4d9f8d1467ec3af9074ff44e7edf5929e5b2ba4bcc0751bb64",
+        "targetFingerprint": "64809dff9013af90e1b977af5c4dabf295707ea79cca9092f0e9ad75b96c646b",
         "status": "reviewed"
       },
       {
@@ -480,13 +480,13 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "ec7477bc85ef4a87471ab7e116d0eae2a7618f119d808536bedfee247e2206b0",
-        "targetFingerprint": "4ec7eed569cd6711e14db80277a6f31e3bd3b5cbb9542a3e6f82e1666f6dbea3",
+        "targetFingerprint": "b4530026737e5f879c7df7b581bb6c4dc5b6fbde44fd3cba1adca5a16d9d272a",
         "status": "reviewed"
       },
       {
         "address": "/showcase/name",
         "sourceFingerprint": "5683005630a63055362e6a8c787d433133bf7a91e978b48b09055684f2d0cfeb",
-        "targetFingerprint": "0401db099cfdba4d9f8d1467ec3af9074ff44e7edf5929e5b2ba4bcc0751bb64",
+        "targetFingerprint": "64809dff9013af90e1b977af5c4dabf295707ea79cca9092f0e9ad75b96c646b",
         "status": "reviewed"
       },
       {
@@ -756,7 +756,7 @@
       {
         "address": "/title",
         "sourceFingerprint": "5c9949adcc1b059a3d15d5985ac76f1d2ed9c1ce0835addfcf3651daae98ab4a",
-        "targetFingerprint": "0401db099cfdba4d9f8d1467ec3af9074ff44e7edf5929e5b2ba4bcc0751bb64",
+        "targetFingerprint": "64809dff9013af90e1b977af5c4dabf295707ea79cca9092f0e9ad75b96c646b",
         "status": "reviewed"
       }
     ]

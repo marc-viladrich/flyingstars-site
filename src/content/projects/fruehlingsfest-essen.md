@@ -166,35 +166,43 @@
         "items": [
           {
             "_key": "k_22d47fb34644ad24f1",
-            "value": "Kuh und UFO"
+            "value": "Kuh und UFO",
+            "sceneId": "f01"
           },
           {
             "_key": "k_06933e18293446df09",
-            "value": "Ringauge mit Planetenkern"
+            "value": "Ringauge mit Planetenkern",
+            "sceneId": "f02"
           },
           {
             "_key": "k_essen_lichtmatrix_02",
-            "value": "Farbwechsel auf der Lichtmatrix"
+            "value": "Farbwechsel auf der Lichtmatrix",
+            "sceneId": "f03b"
           },
           {
             "_key": "k_6bde84d37c80f431c7",
-            "value": "Leuchtende Pyramide"
+            "value": "Leuchtende Pyramide",
+            "sceneId": "f04"
           },
           {
             "_key": "k_ebbc302675149a8977",
-            "value": "Orangefarbener Ring"
+            "value": "Orangefarbener Ring",
+            "sceneId": "f05"
           },
           {
             "_key": "k_01d2f9a84b25b21323",
-            "value": "Auge mit wandernder Pupille"
+            "value": "Auge mit wandernder Pupille",
+            "sceneId": "f08"
           },
           {
             "_key": "k_ed750f392c291ebaec",
-            "value": "Berglandschaft im Wechsel der Jahreszeiten"
+            "value": "Berglandschaft im Wechsel der Jahreszeiten",
+            "sceneId": "f09"
           },
           {
             "_key": "k_70754a07dbf2e93321",
-            "value": "FlyingStars-Logo"
+            "value": "FlyingStars-Logo",
+            "sceneId": "f11"
           }
         ],
         "_key": "k_5b88bf0a302811e9b2a5"

@@ -78,5 +78,37 @@
     "asOf": "2026-10-21",
     "source": "FlyingStars-Fragebogen 21.10.2026; bestehende FAQ und Sicherheits-/Umwelttexte",
     "status": "existing-claim"
+  },
+  "showsFloor": {
+    "value": 150,
+    "unit": "Shows",
+    "scope": "Abgerundete Mindestzahl für laufende Marketing- und Übersichtstexte (muss unter showsTotal liegen)",
+    "asOf": "2026-11-15",
+    "source": "Moritz, Webtexte Startseite / Über uns / Werbung / Indoor / Hochzeit (15.–21.11.2026)",
+    "status": "existing-claim"
+  },
+  "maxShowDrones": {
+    "value": 700,
+    "unit": "Drohnen",
+    "scope": "Größte bisher geflogene Einzelshow (Karibik / Statia Day, November 2026)",
+    "asOf": "2026-11-21",
+    "source": "Moritz, Website-Feedback 21.11.2026 (Karibik-Show mit 700 Drohnen)",
+    "status": "existing-claim"
+  },
+  "foundedYear": {
+    "value": 2021,
+    "unit": "Jahr",
+    "scope": "Gründungsjahr der FlyingStars GmbH (01.12.2021)",
+    "asOf": "2026-10-21",
+    "source": "FlyingStars-Fragebogen 21.10.2026; Handelsregister / FAQ",
+    "status": "existing-claim"
+  },
+  "showsPerYear": {
+    "value": 30,
+    "unit": "Shows",
+    "scope": "Abgerundete jährliche Mindestzahl geflogener Shows seit Gründung",
+    "asOf": "2026-11-15",
+    "source": "Moritz, Webtext Startseite (15.11.2026: „jährlich über 30 Shows“)",
+    "status": "existing-claim"
   }
 }

@@ -2,10 +2,12 @@
 // Abschluss der Anlass-Seiten, gleicher Kasten wie überall (CtaBox.astro): Gesichter, Überschrift, Text, ein Knopf.
 import type { Section } from '../../content.config';
 import CtaBox from '../CtaBox.astro';
+import { sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'landingCta' }> & { index: number };
-const { headline, text, button, index } = Astro.props;
-const id = `s${index}-h`;
+const { id, headline, text, button, index } = Astro.props;
+const headingId = `${id ?? `s${index}`}-h`;
+const m = sectionMarks(Astro.props);
 ---
-<section class="section" aria-labelledby={id}>
-  <CtaBox headline={headline} text={text} button={button} id={id} level={index === 0 ? 'h1' : 'h2'} />
+<section class="section" id={id} aria-labelledby={headingId}>
+  <CtaBox headline={headline} text={text} textAttrs={m.text(['text'], { format: 'markdown' })} button={button} id={headingId} level={index === 0 ? 'h1' : 'h2'} />
 </section>

@@ -10,10 +10,10 @@
     "order": 2,
     "name": "NFL Berlin Game",
     "meta": {
-      "title": "NFL Berlin Game: {{project.nfl-berlin-game.drones}} drones for the Indianapolis Colts",
+      "title": "NFL Berlin Game: {{project.nfl-berlin-game.drones}} Drones for the Indianapolis Colts",
       "description": "Horseshoe, Berlin Game logo and NFL shield above the Olympiastadion: {{project.nfl-berlin-game.drones}} drones for the Indianapolis Colts at the NFL Berlin Game 2025."
     },
-    "cardTitle": "NFL Berlin Game: the crest above the stadium",
+    "cardTitle": "NFL Berlin Game: The Crest Above the Stadium",
     "category": "Sport · Berlin",
     "kicker": "Sport · Berlin · November 2025",
     "titleLines": [
@@ -232,35 +232,43 @@
         "items": [
           {
             "_key": "k_nfl_archiv_02",
-            "value": "Horseshoe with opening fan of lights"
+            "value": "Horseshoe with opening fan of lights",
+            "sceneId": "n00"
           },
           {
             "_key": "k_nfl_archiv_03",
-            "value": "Berlin Game shield"
+            "value": "Berlin Game shield",
+            "sceneId": "n02"
           },
           {
             "_key": "k_nfl_archiv_04",
-            "value": "Indiana, plane and Germany"
+            "value": "Indiana, plane and Germany",
+            "sceneId": "n03"
           },
           {
             "_key": "k_nfl_archiv_05",
-            "value": "Olympic Stadium"
+            "value": "Olympic Stadium",
+            "sceneId": "n04"
           },
           {
             "_key": "k_nfl_archiv_06",
-            "value": "Horseshoe on the anvil"
+            "value": "Horseshoe on the anvil",
+            "sceneId": "n05"
           },
           {
             "_key": "k_nfl_archiv_08",
-            "value": "NFL shield"
+            "value": "NFL shield",
+            "sceneId": "n07"
           },
           {
             "_key": "k_nfl_archiv_09",
-            "value": "The player catches the football"
+            "value": "The player catches the football",
+            "sceneId": "n08"
           },
           {
             "_key": "k_nfl_archiv_10",
-            "value": "Field goal"
+            "value": "Field goal",
+            "sceneId": "n09"
           }
         ],
         "_key": "k_nfl_berlin_showfolge"
@@ -296,12 +304,12 @@
   "featured": true,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "867e51a7cc045dc3b03f84b0ec8b026cf82b136ac8c5fe058e7c27fd23087f5a",
+  "translationSourceHash": "3f7ca675585d04f3bb711988ca1742350e70426c0bcc118cc4fe3f08a8fd3cd1",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "867e51a7cc045dc3b03f84b0ec8b026cf82b136ac8c5fe058e7c27fd23087f5a",
+    "sourceFingerprint": "3f7ca675585d04f3bb711988ca1742350e70426c0bcc118cc4fe3f08a8fd3cd1",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -321,8 +329,8 @@
       },
       {
         "address": "/showcase/cardTitle",
-        "sourceFingerprint": "49cc988582a608581d162eec5be6b778f643849e9f1c4e0a6c8d9546180694ae",
-        "targetFingerprint": "296d6fe8b73d2cda18272e7151abb7c55d89850641456db466c8386cd17b2687",
+        "sourceFingerprint": "bba9ab755e019e1f725c88254ce768199c1664bf83e8c5698846c342ef97a9a8",
+        "targetFingerprint": "f5d14c20780c72c8b957804f7e832f981f3043bedb720bb689daad70d2286991",
         "status": "reviewed"
       },
       {
@@ -472,7 +480,7 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "51584c1d797f70ec01fc02e3c4655a1f124adeae777e8ba90d3abbf06cf0d35b",
-        "targetFingerprint": "bdec2982de0694c65037c0912bf0f0ecc990ff80994f5e1e1830d40f507e8145",
+        "targetFingerprint": "369f4607652a4f542261e8947aa740309ee28a03433af1f71dc38d5aba6bcd0e",
         "status": "reviewed"
       },
       {

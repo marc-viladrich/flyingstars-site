@@ -38,7 +38,10 @@
     "cardTitle": "Ein Heiratsantrag mit {{project.heiratsantrag-hugenpoet.drones}} Drohnen",
     "category": "Heiratsantrag · Essen",
     "titleLines": [
-      {"_key":"k_9422a007cf0c98a13b63","value":"HUGENPOET"}
+      {
+        "_key": "k_9422a007cf0c98a13b63",
+        "value": "Hugenpoet"
+      }
     ],
     "titleChars": 9,
     "tagline": "Die Frage erscheint über dem Schlossgarten.",
@@ -120,12 +123,36 @@
       {
         "title": "Motive der Show",
         "items": [
-          {"_key":"k_029e68cd969f82bda64e","value":"Datum 10.09."},
-          {"_key":"k_82e1c2a0984886669fcf","value":"Schmuckschatulle mit Ring"},
-          {"_key":"k_hp_folge_03","value":"Der Ring an der Hand"},
-          {"_key":"k_3d853dfb7341559762f3","value":"Do you want to be my Forever?"},
-          {"_key":"k_hp_folge_05","value":"Brautpaar im Herz"},
-          {"_key":"k_hp_folge_06","value":"Herz mit Pfeil"}
+          {
+            "_key": "k_029e68cd969f82bda64e",
+            "value": "Datum 10.09.",
+            "sceneId": "a01"
+          },
+          {
+            "_key": "k_82e1c2a0984886669fcf",
+            "value": "Schmuckschatulle mit Ring",
+            "sceneId": "a02"
+          },
+          {
+            "_key": "k_hp_folge_03",
+            "value": "Der Ring an der Hand",
+            "sceneId": "a04"
+          },
+          {
+            "_key": "k_3d853dfb7341559762f3",
+            "value": "Do you want to be my Forever?",
+            "sceneId": "a05"
+          },
+          {
+            "_key": "k_hp_folge_05",
+            "value": "Brautpaar im Herz",
+            "sceneId": "a06"
+          },
+          {
+            "_key": "k_hp_folge_06",
+            "value": "Herz mit Pfeil",
+            "sceneId": "a07"
+          }
         ],
         "_key": "k_beea2d98b971bb4d89b1"
       }

@@ -5,7 +5,8 @@ import ChopperPeek from '../ChopperPeek.astro';
 import {teamMember} from '../../content/people.mjs';
 import {field} from 'astro-frontend-editor/markers';
 import { forPath } from '../../i18n/server';
-const { localHref, locale } = forPath(Astro.url.pathname);
+const { localHref, locale, fact } = forPath(Astro.url.pathname);
+import { renderInlineMarkdown } from '../../lib/markdown';
 // Team: große Porträts mit Vorhang-Reveal (CSS, html.reveal) und Lichtpunkt-Hover; kein Foto-Zoom. Ohne Porträt stehen
 // nur die Initialen da, kein sichtbarer Platzhalter wie „Foto folgt“ (17.11.2026).
 import type { Section } from '../../content.config';
@@ -13,7 +14,7 @@ import { optimizedImage, optimizedResponsiveImage } from '../../lib/media';
 import Accent from '../Accent.astro';
 import SectionHead from '../SectionHead.astro';
 import DotField from '../DotField.astro';
-import { afe, sectionMarks } from '../editor-marks';
+import { afe, inlineText, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'team' }> & { index: number };
 const { headline, text, members, memberTexts = [], note, cta, secondary, id = `s${Astro.props.index}`, index, kicker, layout, photos = [] } = Astro.props;
 // Collage (Startseite, Runde 14): Porträts klein und versetzt neben dem Text als Ersatz für ein Teamfoto, nach den drei
@@ -30,7 +31,6 @@ const initials = (name: string) => name.trim().split(/\s+/).filter((_,i,a)=>i===
 const n = members.length;
 const cols = n <= 5 ? n : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4;
 // Seitenspezifische Rolle/Bio (memberTexts) gehen vor; dann zeigt der Editor-Marker auf die Seite statt auf die Person.
-const own = (personId: string) => memberTexts.find((entry) => entry.personId === personId);
 // Bildbreiten der Fotocollage (--w aus .tp-photos im CSS unten): Desktop im Rahmen 140, Handy im Rahmen 100.
 const PHOTO_SLOTS = [[27, 48], [25, 0], [32, 0], [36, 55], [34, 0], [39, 0], [42, 46], [51, 59]] as const;
 const photoSizes = (i: number) => {
@@ -39,15 +39,19 @@ const photoSizes = (i: number) => {
 };
 const crew = await Promise.all(members.map(async item => {
   const member = teamMember(item, undefined, locale);
-  const page = own(item.personId);
+  const pageIndex = memberTexts.findIndex((entry) => entry.personId === item.personId);
+  const page = pageIndex < 0 ? undefined : memberTexts[pageIndex];
   const media = !member.image ? undefined
     : withPhotos ? await optimizedResponsiveImage(member.image.src, [64, 128], 128)
     : await optimizedImage(member.image.src, collage ? 480 : 640);
-  return { ...member, role: page?.role ?? member.role, bio: page?.bio ?? member.bio, ownRole: Boolean(page?.role), ownBio: Boolean(page?.bio), media };
+  return { ...member, role: page?.role ?? member.role, bio: page?.bio ?? member.bio, ownRole: Boolean(page?.role), ownBio: Boolean(page?.bio), ownIndex: pageIndex, media };
 }));
 // Editor-Marker (editor-marks.ts): Wurzel als Block der Seite (sie steht in einer Bedingung, die der Marker-Compiler nicht
 // erreicht), Mitgliederliste mit Einträgen (Reihenfolge direkt auf der Seite ziehen), Linktexte direkt bearbeitbar
 const m = sectionMarks(Astro.props);
+const bioMark = (member: (typeof crew)[number]) => member.ownBio
+  ? m.text(['memberTexts', member.ownIndex, 'bio'], { format: 'markdown' })
+  : field({ collection: 'people', id: member.personId }, ['bio', locale], { mode: inlineText(member.bio) ? 'inline' : 'panel', format: 'markdown' });
 const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimizedResponsiveImage(photo.src, [200, 320, 480, 640], 640))) : [];
 ---
 {withPhotos ? <section class="team-sec team-photos" id={id} aria-labelledby={headingId} data-afe={afe(m.root())}>
@@ -60,14 +64,14 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={'srcset' in member.media && member.media.srcset ? '2.625rem' : undefined} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
     <div class="tp-body">
       <div class="tp-top"><Name {...field({collection:"people",id:member.personId},["name"])} class="tp-name">{member.name}</Name><span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="tp-role">{member.role}</span></div>
-      {member.bio && <p {...(member.ownBio ? {} : field({collection:"people",id:member.personId},["bio",locale]))} class="tp-bio">{member.bio}</p>}
+      {member.bio && <p data-afe={afe(bioMark(member))} class="tp-bio" set:html={renderInlineMarkdown(fact(member.bio), locale)} />}
     </div>
   </li>)}</ul>
   {crew.some((member) => member.personId === 'chopper') && <ChopperPeek />}
 </section> : collage ? <section class="team-sec team-collage" id={id} aria-labelledby={headingId} data-afe={afe(m.root())}>
   <div class="tc-copy">
     <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} next="text" />
-    {note && <p class="tc-note">{note}</p>}
+    {note && <p class="tc-note" data-afe={afe(m.text(['note'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(note), locale)} />}
     {(cta || secondary) && <p class="tc-links">{cta && <a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a>}{secondary && <a class="link" href={localHref(secondary.href)}><EditableText text={secondary.label} attrs={m.text(['secondary', 'label'])} /> <span aria-hidden="true">→</span></a>}</p>}
   </div>
   <div class="tc-stage df-host">
@@ -81,9 +85,9 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} />
   <ul class="crew" style={`--cols:${cols}`} aria-labelledby={headingId} data-crew data-afe={afe(m.list(['members']))}>{crew.map((member,i) => <li class="member" style={`--i:${i}`} data-dot-host data-afe={afe(m.item(['members', i], { collection: 'people', id: member.personId }))}>
     <div {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="portrait" data-dot-img={member.media ? '' : undefined} data-step="6">{member.image && member.media ? <img src={member.media.src} width={member.media.width} height={member.media.height} alt={member.image.alt} loading="lazy" decoding="async" /> : member.personId === "chopper" ? <Chopper mood="happy" class="portrait-chopper" scale={0.56} /> : <span class="ini" aria-hidden="true">{initials(member.name)}</span>}</div>
-    <span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="role mono">{member.role}</span><Name {...field({collection:"people",id:member.personId},["name"])}>{member.name}</Name>{member.bio && <p {...(member.ownBio ? {} : field({collection:"people",id:member.personId},["bio",locale]))}>{member.bio}</p>}
+    <span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="role mono">{member.role}</span><Name {...field({collection:"people",id:member.personId},["name"])}>{member.name}</Name>{member.bio && <p data-afe={afe(bioMark(member))} set:html={renderInlineMarkdown(fact(member.bio), locale)} />}
   </li>)}</ul>
-  {(note || cta || secondary) && <p class="crew-note">{note && <span>{note}</span>}{(cta || secondary) && <span class="crew-links">{cta && <a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a>}{secondary && <a class="link" href={localHref(secondary.href)}><EditableText text={secondary.label} attrs={m.text(['secondary', 'label'])} /> <span aria-hidden="true">→</span></a>}</span>}</p>}
+  {(note || cta || secondary) && <p class="crew-note">{note && <span data-afe={afe(m.text(['note'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(note), locale)} />}{(cta || secondary) && <span class="crew-links">{cta && <a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a>}{secondary && <a class="link" href={localHref(secondary.href)}><EditableText text={secondary.label} attrs={m.text(['secondary', 'label'])} /> <span aria-hidden="true">→</span></a>}</span>}</p>}
 </section>}
 
 <style>

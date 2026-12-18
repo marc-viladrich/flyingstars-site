@@ -22,6 +22,7 @@ import { optimizedLogo } from '../../lib/media';
 import Icon from '../Icon.astro';
 import Chopper from '../Chopper.astro';
 import ComparisonMatrix from '../ComparisonMatrix.astro';
+import { renderInlineMarkdown } from '../../lib/markdown';
 import { afe, inlineText, sectionMarks } from '../editor-marks';
 const PICON = { eu: 'eu', repair: 'wrench', ev: 'e-car', campaign: 'megaphone', leaf: 'leaf', quiet: 'audio-waveform' } as const;
 type Props = Extract<Section, { type: 'sustainability' }> & { index: number };
@@ -40,9 +41,9 @@ const headingId = `${id}-h`;
 // die Säulen des gemeinsamen Bausteins (sustainability-pillars.json) je Titel und Text.
 const m = sectionMarks(Astro.props);
 const lineHead = m.text(['headline'], { format: 'inline' });
-const intro = m.text(['text']);
+const intro = m.text(['text'], { format: 'markdown' });
 const ctaLabel = m.text(['cta', 'label']);
-const pillarField = (i: number, key: 'title' | 'text') => field({collection:"sustainabilityPillars",id:"configuration"},[locale,"pillars",i,key],{mode:inlineText(pillars[i]?.[key])?"inline":"panel"});
+const pillarField = (i: number, key: 'title' | 'text') => field({collection:"sustainabilityPillars",id:"configuration"},[locale,"pillars",i,key],{mode:inlineText(pillars[i]?.[key])?"inline":"panel",...(key==='text'?{format:'markdown' as const}:{})});
 const H = index === 0 ? 'h1' : 'h2';
 const lines = headline.split(/(?<=\.[*~]?)\s+/).filter(Boolean);
 // Ohne Markierung: letzte Zeile im Verlauf, bei drei Zeilen die mittlere als Kontur (wie im Prototyp). Mit *Markierung*
@@ -77,10 +78,16 @@ const parts = (point: string) => point.split(/(\S+-\S+)/).filter(Boolean);
 const proof = proofImage ? await optimizedLogo(proofImage.src, 60) : undefined;
 // Beleg-Logos gehören in ihre Folie (Marc, Runde 6: naturstrom an der Ökostrom-Zahl statt einer eigenen Box darunter);
 // doppelte Pixeldichte, angezeigt in halber Größe
-const factItems = await Promise.all(facts.map(async (fact) => {
-  if (!fact.logo) return fact;
-  const img = await optimizedLogo(fact.logo.src, 64);
-  return { ...fact, logo: { src: img.src, srcset: img.attributes?.srcset, width: Math.round(img.width / 2), height: Math.round(img.height / 2), alt: fact.logo.alt } };
+const factItems = await Promise.all(facts.map(async (item, i) => {
+  const attrs = {
+    item: m.item(['facts', i]),
+    label: m.text(['facts', i, 'label']),
+    value: typeof item.value === 'string' ? m.text(['facts', i, 'value']) : undefined,
+    text: m.text(['facts', i, 'text'], { format: 'markdown' }),
+  };
+  if (!item.logo) return { ...item, attrs };
+  const img = await optimizedLogo(item.logo.src, 64);
+  return { ...item, attrs, logo: { src: img.src, srcset: img.attributes?.srcset, width: Math.round(img.width / 2), height: Math.round(img.height / 2), alt: item.logo.alt } };
 }));
 ---
 <section class="section alt eco-sec" id={id} aria-labelledby={headingId}>
@@ -98,7 +105,7 @@ const factItems = await Promise.all(facts.map(async (fact) => {
   {/* Kopf im Kopf-Platz der Galerie (Runde 9): bei zwei Leitern steigen die Bilder neben ihn, sonst steht er darüber;
        Kopf → Text und Kopf → Bilder setzt die Galerie mit den Kopfrollen */}
   {gallery && <Gallery set={gallery} class="eco-gallery"><SectionHead slot="head" next="text" kicker={kicker} headline={headline} id={headingId} level={H} /><div class="eco-lead-copy">
-    {text && text.split(/\n\s*\n/).map((para) => <p data-afe={afe(intro)}>{para.trim()}</p>)}
+    {text && text.split(/\n\s*\n/).map((para) => <p data-afe={afe(intro)} set:html={renderInlineMarkdown(para.trim(), locale)} />)}
     {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={ctaLabel} /> <span aria-hidden="true">→</span></a></p>}
   </div></Gallery>}
   {staged && <div class="eco-staged">
@@ -108,14 +115,14 @@ const factItems = await Promise.all(facts.map(async (fact) => {
         </SectionHead>
       : <SectionHead class="eco-head-std eco-staged-head" next="text" kicker={kicker} headline={headline} id={headingId} level={H} />}
     <div class="eco-lead-copy">
-      {text && text.split(/\n\s*\n/).map((para) => <p data-afe={afe(intro)}>{para.trim()}</p>)}
+      {text && text.split(/\n\s*\n/).map((para) => <p data-afe={afe(intro)} set:html={renderInlineMarkdown(para.trim(), locale)} />)}
       {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={ctaLabel} /> <span aria-hidden="true">→</span></a></p>}
     </div>
     {show ? <div class="eco-stage eco-show" data-folge={show} aria-hidden="true"><canvas></canvas></div> : <div class="eco-stage"><Chopper mood="play" /></div>}
   </div>}
   {lead && !gallery && !staged && <div class="eco-lead has-img">
     <div class="eco-lead-copy">
-      {text && text.split(/\n\s*\n/).map((para) => <p data-afe={afe(intro)}>{para.trim()}</p>)}
+      {text && text.split(/\n\s*\n/).map((para) => <p data-afe={afe(intro)} set:html={renderInlineMarkdown(para.trim(), locale)} />)}
       {cta && <p class="eco-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={ctaLabel} /> <span aria-hidden="true">→</span></a></p>}
     </div>
     {image ? <figure class="eco-photo" data-curtain><Picture {...image} /></figure> : <div class="eco-photo eco-dots" aria-hidden="true"><Icon name={icon!} size={56} class="g" /></div>}
@@ -124,14 +131,14 @@ const factItems = await Promise.all(facts.map(async (fact) => {
   {comparison && <ComparisonMatrix label={plain(headline)} rowHeader={comparison.rowHeader} columns={comparison.columns} rows={comparison.rows} class="eco-compare" />}
   {facts.length > 0 && <div class="eco-scrolly" data-scrolly data-figs={figs}><div class="eco-pin">
     <canvas class="eco-canvas" aria-hidden="true"></canvas>
-    <FactList items={factItems} variant="eco" />
+    <FactList items={factItems} variant="eco" attrs={m.list(['facts'])} />
     <ol class="eco-steps mono" aria-hidden="true">{facts.map((fact, i) => <li style={`--k:${i}`}>{fact.label}</li>)}</ol>
   </div></div>}
   {pillars.length > 0 && <ul {...field({collection:"sustainabilityPillars",id:"configuration"},[locale,"pillars"],{mode:"panel"})} class="eco-pillars">{pillars.map((p, i) => <IconFeature as="li" icon={PICON[p.icon]} title={p.title} text={p.text} titleAttrs={pillarField(i, 'title')} textAttrs={pillarField(i, 'text')} />)}</ul>}
   {(points.length > 0 || campaign || proofText) && <div class:list={["eco-proof", !(proofImage && proof) && "no-img"]}>
     {proofImage && proof && <img src={proof.src} srcset={proof.attributes?.srcset} width={Math.round(proof.width / 2)} height={Math.round(proof.height / 2)} alt={proofImage.alt} loading="lazy" decoding="async" />}
     {points.length > 0 && <ul class="eco-points">{points.map((point) => <li><span>{parts(point.value).map((part) => part.includes('-') ? <span class="nowrap">{part}</span> : part)}</span></li>)}</ul>}
-    {(proofText || campaign) && <p>{proofText}{campaign && <> <b>#Böllerciao:</b> {campaign}</>}</p>}
+    {(proofText || campaign) && <p>{proofText && <span data-afe={afe(m.text(['proofText'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(proofText), locale)} />}{campaign && <> <b>#Böllerciao:</b> {campaign}</>}</p>}
   </div>}
 </section>
 {show && <SustainabilityFolge />}

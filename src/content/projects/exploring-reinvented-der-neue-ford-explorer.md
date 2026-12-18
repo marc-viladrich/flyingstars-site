@@ -36,7 +36,7 @@
       "title": "Exploring Reinvented: {{project.exploring-reinvented-der-neue-ford-explorer.drones}} Drohnen für den neuen Ford Explorer",
       "description": "Launch-Clip für den elektrischen Ford Explorer: {{project.exploring-reinvented-der-neue-ford-explorer.drones}} Drohnen über dem Ford Electric Vehicle Center in Köln, gedreht mit Cinequads für die Agentur Envy Create."
     },
-    "cardTitle": "Exploring Reinvented: der neue Ford Explorer",
+    "cardTitle": "Exploring Reinvented: Der neue Ford Explorer",
     "category": "Automotive · Launch",
     "kicker": "Automotive · Köln · Juni 2024",
     "titleLines": [

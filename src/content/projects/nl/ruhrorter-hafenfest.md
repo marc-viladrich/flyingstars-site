@@ -71,35 +71,43 @@
         "items": [
           {
             "_key": "k_ruhrort_r01_title",
-            "value": "Drie havengolven"
+            "value": "Drie havengolven",
+            "sceneId": "r01"
           },
           {
             "_key": "k_ruhrort_r02_title",
-            "value": "30e havenfeest Ruhrort"
+            "value": "30e havenfeest Ruhrort",
+            "sceneId": "r02"
           },
           {
             "_key": "k_ruhrort_r03_title",
-            "value": "Containerschip"
+            "value": "Containerschip",
+            "sceneId": "r03"
           },
           {
             "_key": "k_ruhrort_r04_title",
-            "value": "Haven van Duisburg"
+            "value": "Haven van Duisburg",
+            "sceneId": "r04"
           },
           {
             "_key": "k_ruhrort_r05_title",
-            "value": "Raderstoomboot"
+            "value": "Raderstoomboot",
+            "sceneId": "r05"
           },
           {
             "_key": "k_ruhrort_r06_title",
-            "value": "Schimanski"
+            "value": "Schimanski",
+            "sceneId": "r06"
           },
           {
             "_key": "k_ruhrort_r07_title",
-            "value": "Havenmast"
+            "value": "Havenmast",
+            "sceneId": "r07"
           },
           {
             "_key": "k_ruhrort_r08_title",
-            "value": "Duisburg ist echt"
+            "value": "Duisburg ist echt",
+            "sceneId": "r08"
           }
         ],
         "_key": "k_ruhrort_setlist"

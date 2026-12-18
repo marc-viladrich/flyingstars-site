@@ -31,7 +31,7 @@ export const customerSchema = z.object({
     height: fieldPolicy(z.number().int().positive().optional().describe('Quellhöhe in Pixeln').meta({ 'x-afe': { label: 'Höhe (px)', visibility: 'advanced' } }), 'shared'),
   }).strict().meta(customerLogoMetadata).describe('Logo'),
   detail: fieldPolicy(z.boolean().default(false).describe('PNG mit dunklen Innendetails (Bentley): nicht weiß einfärben').meta({ 'x-afe': { label: 'Dunkle Details behalten', visibility: 'advanced' } }), 'shared'),
-  href: fieldPolicy(z.string().min(1).optional().describe('Linkziel (optional, z. B. Fallstudie)').meta({ 'x-afe': { label: 'Linkziel', visibility: 'advanced' } }), 'shared'),
+  href: fieldPolicy(z.string().min(1).optional().describe('Linkziel (optional, z. B. Fallstudie)').meta({ 'x-afe': { label: 'Linkziel', format: 'url', visibility: 'advanced' } }), 'shared'),
   order: fieldPolicy(z.number().int().positive().describe('Reihenfolge').meta({ 'x-afe': { label: 'Reihenfolge' } }), 'shared'),
 }).strict().meta({
   'x-afe': {

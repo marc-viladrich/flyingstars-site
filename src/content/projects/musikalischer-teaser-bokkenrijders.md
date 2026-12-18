@@ -35,7 +35,7 @@
       "title": "Bokkenrijders: {{project.bokkenrijders-musical-2026.drones}} Drohnen im Musical in Maastricht",
       "description": "{{project.musikalischer-teaser-bokkenrijders.drones}} Drohnen für das Freiluft-Musical Bokkenrijders der Toneelgroep Maastricht: als Teaser 2025 und in 20 Aufführungen im Juni 2026."
     },
-    "cardTitle": "Bokkenrijders: 20 Abende mit 600 Drohnen",
+    "cardTitle": "Bokkenrijders: 20 Abende mit {{project.bokkenrijders-musical-2026.drones}} Drohnen",
     "category": "Musical · Maastricht",
     "kicker": "Musical · Maastricht · 2025/26",
     "titleLines": [
@@ -252,39 +252,48 @@
         "items": [
           {
             "_key": "k_c4d7384e7d0e19ff8616",
-            "value": "Totenkopf mit Zylinder"
+            "value": "Totenkopf mit Zylinder",
+            "sceneId": "b01"
           },
           {
             "_key": "k_c9b62bf17b681d0c1ee0",
-            "value": "Schlagendes Herz"
+            "value": "Schlagendes Herz",
+            "sceneId": "b04"
           },
           {
             "_key": "k_aed62631697a3df40d0f",
-            "value": "Mondsichel und Sterne"
+            "value": "Mondsichel und Sterne",
+            "sceneId": "b07"
           },
           {
             "_key": "k_9433a39b043bfea93fde",
-            "value": "Windwirbel"
+            "value": "Windwirbel",
+            "sceneId": "b09"
           },
           {
             "_key": "k_46888fc2e41de12c9bd5",
-            "value": "Teufelskopf"
+            "value": "Teufelskopf",
+            "sceneId": "b13"
           },
           {
             "_key": "k_99746057344844cd0379",
-            "value": "Reiter in Blau und Rosa"
+            "value": "Reiter in Blau und Rosa",
+            "sceneId": "b14"
           },
           {
             "_key": "k_7cc1b2d3df42c3203539",
-            "value": "Flammen"
+            "value": "Flammen",
+            "sceneId": "b15"
           },
           {
             "_key": "k_26c49ef196179fa944f0",
-            "value": "Reiter in Blau und Rot"
+            "value": "Reiter in Blau und Rot",
+            "sceneId": "b16"
           },
           {
             "_key": "k_81241e74813b18cea60d",
-            "value": "Schriftzug Bokkenrijders"
+            "value": "Schriftzug Bokkenrijders",
+            "sceneId": "b19"
           }
         ],
         "_key": "k_f4c817d48ace61d4bd4d"

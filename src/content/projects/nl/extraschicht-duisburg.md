@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Extraschicht Duisburg",
+  "title": "ExtraSchicht Duisburg",
   "client": {
     "project": "extraschicht-duisburg",
     "field": "client"
@@ -8,17 +8,17 @@
   "showcase": {
     "route": "extraschicht-duisburg",
     "order": 11,
-    "name": "Extraschicht Duisburg",
+    "name": "ExtraSchicht Duisburg",
     "meta": {
-      "title": "Extraschicht Duisburg · Droneshow",
-      "description": "Voor de Extraschicht 2025 vlogen we ongeveer vijftien minuten boven de binnenhaven, met muziek en tien motieven uit Duisburg."
+      "title": "ExtraSchicht Duisburg · Droneshow",
+      "description": "Voor de ExtraSchicht 2025 vlogen we ongeveer vijftien minuten boven de binnenhaven, met muziek en tien motieven uit Duisburg."
     },
-    "cardTitle": "Extraschicht Duisburg",
+    "cardTitle": "ExtraSchicht Duisburg",
     "category": "Nacht van de industriële cultuur",
     "titleLines": [
       {
         "_key": "k_3a7c1f861f1d90a8b845",
-        "value": "Extraschicht"
+        "value": "ExtraSchicht"
       },
       {
         "_key": "k_d7bef4b9c0186bae7857",
@@ -104,7 +104,7 @@
     "story": [
       {
         "title": "Industrieel erfgoed in de binnenhaven",
-        "text": "De ‘Extraschicht – Nacht der Industriekultur’ is een van de grootste en bekendste culturele evenementen van het Ruhrgebied. Op historische industriële locaties zijn moderne kunst- en lichtwerken te zien. In 2025 deden we opnieuw mee, dit keer in de binnenhaven van Duisburg. Met {{project.extraschicht-duisburg.drones}} drones vertelden we in ongeveer vijftien minuten over water, industrie, cultuur en regionale identiteit. De motieven liepen uiteen van abstracte watersymbolen tot herkenningspunten uit Duisburg, begeleid door muziek.",
+        "text": "De ‘ExtraSchicht – Nacht der Industriekultur’ is een van de grootste en bekendste culturele evenementen van het Ruhrgebied. Op historische industriële locaties zijn moderne kunst- en lichtwerken te zien. In 2025 deden we opnieuw mee, dit keer in de binnenhaven van Duisburg. Met {{project.extraschicht-duisburg.drones}} drones vertelden we in ongeveer vijftien minuten over water, industrie, cultuur en regionale identiteit. De motieven liepen uiteen van abstracte watersymbolen tot herkenningspunten uit Duisburg, begeleid door muziek.",
         "image": {
           "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
           "alt": "Blauwe droneformatie boven de binnenhaven van Duisburg",
@@ -114,7 +114,7 @@
       },
       {
         "title": "De aanvraag",
-        "text": "In het voorjaar van 2025 vroeg Duisburg Kontor ons om tijdens de Extraschicht iets anders te laten zien: een show boven de binnenhaven waarin de stad, haar industrie en haar inwoners centraal stonden.\n\nAanvankelijk werden offertes opgevraagd voor 100, 150 en 200 drones, met een professionele dronevideo als optie. Na verder overleg koos Duisburg Kontor voor {{project.extraschicht-duisburg.drones}} drones en ongeveer vijftien minuten speeltijd om de show boven het water tot zijn recht te laten komen.",
+        "text": "In het voorjaar van 2025 vroeg Duisburg Kontor ons om tijdens de ExtraSchicht iets anders te laten zien: een show boven de binnenhaven waarin de stad, haar industrie en haar inwoners centraal stonden.\n\nAanvankelijk werden offertes opgevraagd voor 100, 150 en 200 drones, met een professionele dronevideo als optie. Na verder overleg koos Duisburg Kontor voor {{project.extraschicht-duisburg.drones}} drones en ongeveer vijftien minuten speeltijd om de show boven het water tot zijn recht te laten komen.",
         "image": {
           "src": "/assets/34c93188fc7a49a789671785c4f67d4324efdf86a549620d19f167aaf8602bb5.webp",
           "alt": "Silotoren van drones in de binnenhaven",
@@ -139,7 +139,7 @@
       },
       {
         "title": "De terugblik",
-        "text": "Met industrie­geschiedenis, muziek en drones lieten we Duisburg tijdens de Extraschicht van een andere kant zien. We droegen graag bij aan het festival en lieten zien hoeveel creativiteit er in de stad zit. Onze collega's van CINEQUADS filmden de show.",
+        "text": "Met industrie­geschiedenis, muziek en drones lieten we Duisburg tijdens de ExtraSchicht van een andere kant zien. We droegen graag bij aan het festival en lieten zien hoeveel creativiteit er in de stad zit. Onze collega's van CINEQUADS filmden de show.",
         "image": {
           "src": "/assets/50cd952cf736b318ea6895a1de0ec7b6c8cbc25fa5fd9699172a0c0b00a66d70.webp",
           "alt": "Tekst ‘Duisburg ist echt’ boven het water",
@@ -231,43 +231,53 @@
         "items": [
           {
             "_key": "k_duisburg_archiv_01",
-            "value": "Water en de binnenhaven"
+            "value": "Water en de binnenhaven",
+            "sceneId": "u01"
           },
           {
             "_key": "k_duisburg_archiv_02",
-            "value": "Duisburg ist echt"
+            "value": "Duisburg ist echt",
+            "sceneId": "u02"
           },
           {
             "_key": "k_duisburg_archiv_03",
-            "value": "Landschaftspark Nord"
+            "value": "Landschaftspark Nord",
+            "sceneId": "u03"
           },
           {
             "_key": "k_duisburg_archiv_04",
-            "value": "Tiger & Turtle"
+            "value": "Tiger & Turtle",
+            "sceneId": "u04"
           },
           {
             "_key": "k_duisburg_archiv_05",
-            "value": "Opslagtoren"
+            "value": "Opslagtoren",
+            "sceneId": "u05"
           },
           {
             "_key": "k_duisburg_archiv_06",
-            "value": "Schwanentorbrug"
+            "value": "Schwanentorbrug",
+            "sceneId": "u06"
           },
           {
             "_key": "k_duisburg_archiv_07",
-            "value": "Waterpolobal"
+            "value": "Waterpolobal",
+            "sceneId": "u07"
           },
           {
             "_key": "k_duisburg_archiv_08",
-            "value": "Rijn en Ruhr"
+            "value": "Rijn en Ruhr",
+            "sceneId": "u08"
           },
           {
             "_key": "k_duisburg_archiv_09",
-            "value": "Containerschip"
+            "value": "Containerschip",
+            "sceneId": "u09"
           },
           {
             "_key": "k_duisburg_archiv_10",
-            "value": "Duisburg ist echt"
+            "value": "Duisburg ist echt",
+            "sceneId": "u10"
           }
         ],
         "_key": "k_duisburg_archiv_showfolge"
@@ -296,7 +306,7 @@
     "project": "extraschicht-duisburg",
     "field": "drones"
   },
-  "summary": "Voor de Extraschicht 2025 vlogen we ongeveer vijftien minuten boven de binnenhaven, met muziek en tien motieven uit Duisburg.",
+  "summary": "Voor de ExtraSchicht 2025 vlogen we ongeveer vijftien minuten boven de binnenhaven, met muziek en tien motieven uit Duisburg.",
   "cover": {
     "src": "/assets/c6306ddb1368778df4394dc1723e7d1781a3311984d53d7fdfdfb387b21b2404.webp",
     "alt": "Blauwe droneformatie boven de binnenhaven van Duisburg",
@@ -306,12 +316,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "1de72e9df3ccc1b6e9a8e9ff678cc9e0e9e1b7a2a9c34919836b25e371e67e14",
+  "translationSourceHash": "7085c989bf4620a6518f23ec08dc116355a205b2428ad7e9a6fe0e8261ce8a5f",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "nl",
-    "sourceFingerprint": "1de72e9df3ccc1b6e9a8e9ff678cc9e0e9e1b7a2a9c34919836b25e371e67e14",
+    "sourceFingerprint": "7085c989bf4620a6518f23ec08dc116355a205b2428ad7e9a6fe0e8261ce8a5f",
     "fields": [
       {
         "address": "/body",
@@ -327,8 +337,8 @@
       },
       {
         "address": "/showcase/cardTitle",
-        "sourceFingerprint": "d49d2cd14cbd507a2f5cc6be618a0377bba6cb63cb78b31196745075227b4661",
-        "targetFingerprint": "53160c4ca575075ffdedd31e9a69b18ae28599872e7f0a59c6470b9aa5df9eb9",
+        "sourceFingerprint": "1d6d7a8992c1276706a6d5dfac425f67cf9f8a446d71b849f961af077f39b23e",
+        "targetFingerprint": "a1e9f91543155bdf0a0517171a1e23013130ddd2dd4714b4a6223364889fe33a",
         "status": "reviewed"
       },
       {
@@ -435,20 +445,20 @@
       },
       {
         "address": "/showcase/meta/description",
-        "sourceFingerprint": "d7401132e6f0f134337f391f3cd1f70a29546652195bedeacd5c6566b2c59f49",
-        "targetFingerprint": "fd4608ac92490815f5d0f4846f6ba161a6b08e4f1e0a7798f755458dc608004d",
+        "sourceFingerprint": "2e1c96ae3a180458df982a434b23f03db9d7f7e2028144c66422149b31cabd51",
+        "targetFingerprint": "39385c95f261d07689981e6e8cd2589691df753589df863df2b9b9b332d68b67",
         "status": "reviewed"
       },
       {
         "address": "/showcase/meta/title",
-        "sourceFingerprint": "130199eb777011262c2bb6a856db251ff7acf25b225193ecb10db481f3d7d452",
-        "targetFingerprint": "e76473daa7b159550bf18c109ef560fba3ef9ef7a5f60594fc175d56ccfd62f7",
+        "sourceFingerprint": "74c64f9798111c9193343ec459cf6f72074d3708ee03c93ad97edc0c7d280d3a",
+        "targetFingerprint": "6790e4e7daebc44656840171895e9be2c07762d0b1f162d2f6548828ff9aedeb",
         "status": "reviewed"
       },
       {
         "address": "/showcase/name",
-        "sourceFingerprint": "acccdd6a0408ac9f84d54a9f5d956348cb1972407fb858ed2c694bebbebf7eb6",
-        "targetFingerprint": "53160c4ca575075ffdedd31e9a69b18ae28599872e7f0a59c6470b9aa5df9eb9",
+        "sourceFingerprint": "4102e4350ed399df18ff36192756f28992c2a71a46c29e6b7df3d9adb5abf179",
+        "targetFingerprint": "a1e9f91543155bdf0a0517171a1e23013130ddd2dd4714b4a6223364889fe33a",
         "status": "reviewed"
       },
       {
@@ -627,8 +637,8 @@
       },
       {
         "address": "/showcase/story/@k_0062b059fdf4955b5b07/text",
-        "sourceFingerprint": "88ac1ec4d2694c376519291d2aafaab1bcd4d7c215241ce7dc6ad87fcf5e3212",
-        "targetFingerprint": "26f79385d700d3727815b6ce93938505e6ac492aeada022762e7eef8fed1f205",
+        "sourceFingerprint": "2afbe224e15870c3bf652686cbc3d716b6c42fe08889b73463dcc431175e3e7d",
+        "targetFingerprint": "0ec0d27de48282ccee38f2c385edcc705c356ffda4bedf6a3264f2a3e1504807",
         "status": "reviewed"
       },
       {
@@ -657,8 +667,8 @@
       },
       {
         "address": "/showcase/story/@k_24ff7cf539590406da94/text",
-        "sourceFingerprint": "5cc65d03b40df10ca0a0c3044c2e107f30ec5ab0cd9632aaabce10852c85b602",
-        "targetFingerprint": "7e7762d6482fcca31d1ffdda35f1c8f17dde2d7da33645018e10860d28f00630",
+        "sourceFingerprint": "f79af35a86e7b1906c4494f915b9d17dafe19fbc0d8a5e18cc8ebd126991c77b",
+        "targetFingerprint": "a112ed73457d17497e96a16edd87d8dd2bea36220bbb7d0c42b00d1b4e40fd63",
         "status": "reviewed"
       },
       {
@@ -717,8 +727,8 @@
       },
       {
         "address": "/showcase/story/@k_b1ee26a447daaca0e8f7/text",
-        "sourceFingerprint": "26ccff8b1e17246777fba9fdb9933fb4824f23ec7981a6e813acbc77c311bc26",
-        "targetFingerprint": "30a574e2817fad808060dc6dec57d716065a0b3609fc20d5aa423bbddba0f124",
+        "sourceFingerprint": "9a4422639332fb069e48fc88391fd4f271732c7228abfb129a011dd4b9992fcb",
+        "targetFingerprint": "c05fde2712389259b24a14201e21c41d8afc60dc4c3b154a0b89789740663f14",
         "status": "reviewed"
       },
       {
@@ -759,8 +769,8 @@
       },
       {
         "address": "/showcase/titleLines/@k_3a7c1f861f1d90a8b845/value",
-        "sourceFingerprint": "02de6d39851d7e3543b43f481de9291b4139a7507bb698855842a6dd177d4bfb",
-        "targetFingerprint": "143fa6bcc42b2010bd9adb3e014a740ca58e07b551b8e5c06404a468549e84fd",
+        "sourceFingerprint": "475091fcd7b885c0e90ea4730f596b14a7a4c6a06e2ef023832227e94c2f8204",
+        "targetFingerprint": "d2c6ae2326391e6d95e8a5f9dec3b38af40d0a4456d907fa2fac9cf5a6f94d47",
         "status": "reviewed"
       },
       {
@@ -783,14 +793,14 @@
       },
       {
         "address": "/summary",
-        "sourceFingerprint": "def30b49650b9e8122ec2a363dc71457ce78894c3782ef1a13cb603af4b107e4",
-        "targetFingerprint": "fd4608ac92490815f5d0f4846f6ba161a6b08e4f1e0a7798f755458dc608004d",
+        "sourceFingerprint": "dd14e1c0a560671ad40d2b3c266f2076a4847ec84dea8d531a63ae6f9b8db9be",
+        "targetFingerprint": "39385c95f261d07689981e6e8cd2589691df753589df863df2b9b9b332d68b67",
         "status": "reviewed"
       },
       {
         "address": "/title",
-        "sourceFingerprint": "5bad010ca6b47500dcc0fbfeea9182674bb51d31901665798967ec588729d89b",
-        "targetFingerprint": "53160c4ca575075ffdedd31e9a69b18ae28599872e7f0a59c6470b9aa5df9eb9",
+        "sourceFingerprint": "9f3627e72cc4a3ae15ec815ce3e9638860b2d40030059f83fef0510c285815fe",
+        "targetFingerprint": "a1e9f91543155bdf0a0517171a1e23013130ddd2dd4714b4a6223364889fe33a",
         "status": "reviewed"
       }
     ]

@@ -4,16 +4,16 @@ tags: [faq-flyingstars]
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: 847e6b2152670c9f8c855de16d7fc36540578ca8069c5c847f9cc6ca4e2ffb58
+translationSourceHash: 8c44318bbf4bb67a471c297820ba33831dd9373abb8962539a20bb060fb09f8f
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 847e6b2152670c9f8c855de16d7fc36540578ca8069c5c847f9cc6ca4e2ffb58
+  sourceFingerprint: 8c44318bbf4bb67a471c297820ba33831dd9373abb8962539a20bb060fb09f8f
   fields:
     - address: /body
-      sourceFingerprint: dcc451880701db5fe79f67f6db9db87c867e9773b7a5a66f0adc99624e2c251c
-      targetFingerprint: 6b1015311cbebdf2dcd3c057b526a71f3641a5ee47548a77f11e542919fc769f
+      sourceFingerprint: 88ff7eb7a20ea58946b23f8f03a8e792f4f3b9ce65d966c6baf107982eda22d5
+      targetFingerprint: 35707f55c7ce7f5c8f60c0895a5397ae4465c1edad667c6226b9a19897df7938
       status: adopted-existing
     - address: /question
       sourceFingerprint: a0129d7e88d78c5139c93214e34b94ba177f918c11b6d9e188a70cf5b19054b0
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-We zijn op 01-12-2021 opgericht als FlyingStars GmbH. Onze eerste show vlogen we in augustus 2022.
+We zijn op 01-12-{{facts.foundedYear}} opgericht als FlyingStars GmbH. Onze eerste show vlogen we in augustus 2022.

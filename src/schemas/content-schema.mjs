@@ -23,11 +23,42 @@ const afe = (schema, meta) => { const own = schema.meta() ?? {}; return schema.m
 /** Kennzeichnet ein Lucide-Symbolfeld für die visuelle Icon-Auswahl im Editor (format: 'icon').
  * @template {import('zod').ZodType} T @param {T} schema @returns {T} */
 const iconField = (schema) => afe(schema, { format: 'icon' });
+/** Kennzeichnet ein Fließtextfeld für Markdown-Formatierung im Editor (format: 'markdown').
+ * @template {import('zod').ZodType} T @param {T} schema @param {Record<string, unknown>} [meta] @returns {T} */
+const richText = (schema, meta = {}) => afe(schema, { format: 'markdown', ...meta });
+/** Kennzeichnet ein Linkfeld für die URL-/Anker-Auswahl im Editor (format: 'url').
+ * @template {import('zod').ZodType} T @param {T} schema @returns {T} */
+const urlField = (schema) => afe(schema, { format: 'url' });
+const SHOWREEL_VIDEO_URLS = /** @type {const} */ ([
+  '/media/video/wordpress-3ac827bd54aa2febfe1d422f230ff2d5463b871772e3da48da704a3a3339214d.mp4',
+  '/media/video/bokkenrijders-v1.mp4',
+  '/media/video/nfl-v1.mp4',
+  '/media/video/ford-v1.mp4',
+  '/media/video/puma-v1.mp4',
+  '/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4',
+]);
+const SHOWREEL_VIDEOS = {
+  '/media/video/wordpress-3ac827bd54aa2febfe1d422f230ff2d5463b871772e3da48da704a3a3339214d.mp4': { label: 'FlyingStars-Showreel' },
+  '/media/video/bokkenrijders-v1.mp4': { label: 'Bokkenrijders' },
+  '/media/video/nfl-v1.mp4': { label: 'NFL' },
+  '/media/video/ford-v1.mp4': { label: 'Ford Explorer' },
+  '/media/video/puma-v1.mp4': { label: 'Puma' },
+  '/media/video/wordpress-37f6bb19e91c84f3b74f41ed4e3f780ac7d46fd42b53931c7cf5a993a300179b.mp4': { label: 'Siemens Indoor' },
+};
+const SKY_FIGURE_IDS = /** @type {const} */ (['statia-oranjestad', 'bokkenrijders', 'ford', 'puma', 'nfl', 'none']);
+const SKY_FIGURES = {
+  'statia-oranjestad': { label: 'Wal (Statia)' },
+  bokkenrijders: { label: 'Bokkenrijders' },
+  ford: { label: 'Ford' },
+  puma: { label: 'PUMA' },
+  nfl: { label: 'NFL' },
+  none: { label: 'Keine Formation' },
+};
 const occasionEnum = z.enum(OCCASION_IDS).meta({'x-afe':{choices:Object.fromEntries(OCCASION_IDS.map(id=>[id,{label:occasionLabel(id)}]))}});
-const link = z.object({ label: fieldPolicy(z.string().min(1), 'translatable'), href: fieldPolicy(z.string().min(1), 'shared') });
+const link = z.object({ label: fieldPolicy(z.string().min(1), 'translatable'), href: urlField(fieldPolicy(z.string().min(1), 'shared')) });
 // Abschluss-Kasten (CtaBox.astro): immer Überschrift, Text und genau ein Knopf, dazu die Gesichter (Marc, 02.11.2026:
 // „solche empty-looking CTAs darf es niemals geben. Immer ein Heading und ein Text dazu“)
-const closingBox = z.object({ headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().min(1), 'translatable'), button: link }).strict();
+const closingBox = z.object({ headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), button: link }).strict();
 // Section-Köpfe (docs/DESIGN.md): Kicker in Orange über der Headline, einspaltig; `text` ist der optionale Satz darunter.
 // Headlines dürfen einzelne Begriffe mit *Sternchen* markieren, sie erscheinen dann im Logoverlauf.
 // Kicker sind seit 31.10.2026 wieder sichtbar (Marc: „die Eyebrow-Headings brauchen Farbe“, wie im Vercel-Prototyp).
@@ -36,8 +67,11 @@ const legacy = fieldPolicy(z.string().optional().describe('Veraltet, wird nicht 
 // Erscheint nur im lokalen Dev-Server (SectionRenderer.astro); kein Build, auch keine Preview, enthält ihn.
 // Im Editor ausgeblendet: eine Entwicklernotiz, kein Inhalt.
 const todo = { todo: fieldPolicy(z.string().optional().describe('Was hier inhaltlich fehlt oder von FlyingStars kommen muss; nur im lokalen Dev-Server sichtbar, nie in Build oder Preview').meta({'x-afe': {visibility: 'hidden'}}), 'shared') };
+const sectionAnchor = {
+  id: fieldPolicy(z.string().optional().meta({'x-afe': {format: 'anchor', label: 'Sprungmarke (Anker)', help: 'Kennung für Links direkt auf diesen Abschnitt, z. B. #ablauf', visibility: 'advanced'}}), 'shared'),
+};
 const sectionHeading = {
-  id: fieldPolicy(z.string().optional().meta({'x-afe': {label: 'Sprungmarke (Anker)', help: 'Kennung für Links direkt auf diesen Abschnitt, z. B. #ablauf', visibility: 'advanced'}}), 'shared'),
+  ...sectionAnchor,
   kicker: fieldPolicy(z.string().optional().describe('Kicker über der Headline, z. B. "Anlässe"').meta({'x-afe': {label: 'Dachzeile', help: 'Kurze farbige Zeile über der Überschrift, z. B. „Anlässe“'}}), 'translatable'), ...todo };
 // Logos (Laufband, Presse, Qualität & Sicherheit): Bildfeld mit Vorschau, Auswahl aus „Logos & Marken“ in der Mediathek
 const brandPath = imagePath(fieldPolicy(z.string().regex(/^\/brand\/[a-z0-9/._-]+\.(svg|png|webp)$/).describe('Logo aus „Logos & Marken“ in der Mediathek'), 'shared'), 'flyingstars/logos');
@@ -69,7 +103,7 @@ const packageItem = z.object({
   points: z.array(keyedText(fieldPolicy(z.string(), 'translatable'))).max(4).optional().describe('Kernpunkte auf der Kurzfassung (Startseite), die Drohnenzahl steht automatisch davor'),
 });
 const qualityItem = z.object({
-  title: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+  title: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
   icon: afe(fieldPolicy(z.enum(['permit', 'sound', 'shield', 'leaf']).describe('Verlaufs-Symbol, wenn kein freigegebenes Logo'), 'shared'), {label: 'Symbol', choices: {permit: {label: 'Genehmigung'}, sound: {label: 'Leise'}, shield: {label: 'Sicherheit'}, leaf: {label: 'Nachhaltigkeit'}}}),
   logo: brandPath.optional(),
   cleared: fieldPolicy(z.boolean().default(false).describe('Logo darf gezeigt werden (LBA-Signet gemeinfrei; naturstrom nur nach Freigabe)'), 'shared'),
@@ -83,7 +117,7 @@ const comparisonTableFields = {
   columns: z.array(keyedText(fieldPolicy(z.string().min(1), 'translatable'))).min(2),
   rows: z.array(z.object({
     label: fieldPolicy(z.string().min(1), 'translatable'),
-    cells: z.array(z.object({ label: fieldPolicy(z.string(), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'), tone: fieldPolicy(z.enum(['y','n','p']), 'shared') })).optional(),
+    cells: z.array(z.object({ label: fieldPolicy(z.string(), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')), tone: fieldPolicy(z.enum(['y','n','p']), 'shared') })).optional(),
     values: z.array(keyedText(fieldPolicy(z.string(), 'translatable'))).describe('Genau ein Wert je Spalte, in derselben Reihenfolge'),
   })).min(1),
 };
@@ -135,35 +169,35 @@ const SECTION_BLOCKS = {
 };
 const rawSectionSchema = z.discriminatedUnion('type', [
   z.object({
-    type: fieldPolicy(z.literal('showreelHero'), 'shared'), ...todo,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().min(1), 'translatable'), eyebrow: fieldPolicy(z.string().optional().describe('Kicker über der Headline'), 'translatable'),
+    type: fieldPolicy(z.literal('showreelHero'), 'shared'), ...sectionAnchor, ...todo,
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), eyebrow: fieldPolicy(z.string().optional().describe('Kicker über der Headline'), 'translatable'),
     words: z.array(keyedText(fieldPolicy(z.string().min(1), 'translatable'))).optional().describe('Wechselndes Wort im Verlauf hinter der Headline'),
     cta: link, secondary: link.optional(),
-    poster: image, video: z.union([fieldPolicy(z.url(), 'shared'),fieldPolicy(z.string().regex(/^\/media\/video\/wordpress-[a-f0-9]{64}\.mp4$/), 'shared')]), stats: z.array(z.object({ label: fieldPolicy(z.string(), 'translatable'), value: businessValueSchema })).optional(),
+    poster: image, video: afe(fieldPolicy(z.enum(SHOWREEL_VIDEO_URLS), 'shared'), {label: 'Highlight-Video', help: 'Video für den Seitenkopf', choices: SHOWREEL_VIDEOS}), stats: z.array(z.object({ label: fieldPolicy(z.string(), 'translatable'), value: businessValueSchema })).optional(),
   }),
   z.object({
     type: fieldPolicy(z.literal('occasions'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
-    cards: z.array(z.object({ occasion: fieldPolicy(occasionEnum.optional().describe('Anlass: Kicker und Ziel der Karte kommen aus der zentralen Anlass-Liste'), 'shared'), category: fieldPolicy(z.string().optional().describe('Nur ohne Anlass: freier Kicker'), 'translatable'), title: fieldPolicy(z.string(), 'translatable'), text: fieldPolicy(z.string(), 'translatable'), image,
-      facts: z.array(keyedText(fieldPolicy(z.string(), 'translatable'))).optional(), cta: z.object({ label: link.shape.label, href: fieldPolicy(z.string().min(1).optional().describe('Leer: Ziel des Anlasses'), 'shared') }), download: link.optional(),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
+    cards: z.array(z.object({ occasion: fieldPolicy(occasionEnum.optional().describe('Anlass: Kicker und Ziel der Karte kommen aus der zentralen Anlass-Liste'), 'shared'), category: fieldPolicy(z.string().optional().describe('Nur ohne Anlass: freier Kicker'), 'translatable'), title: fieldPolicy(z.string(), 'translatable'), text: richText(fieldPolicy(z.string(), 'translatable')), image,
+      facts: z.array(keyedText(fieldPolicy(z.string(), 'translatable'))).optional(), cta: z.object({ label: link.shape.label, href: urlField(fieldPolicy(z.string().min(1).optional().describe('Leer: Ziel des Anlasses'), 'shared')) }), download: link.optional(),
       season: z.array(fieldPolicy(z.number().int().min(1).max(12), 'shared')).optional().describe('Monate, in denen die Karte nach vorn rückt (z. B. 11 und 12 für Silvester)') })).min(1), // Regeln „Anlass oder eigenes Ziel“, „Anlass ersetzt den Kicker“: scripts/occasions.test.mjs
   }),
   z.object({
     type: fieldPolicy(z.literal('metrics'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
-    items: z.array(z.object({ label: fieldPolicy(z.string(), 'translatable'), value: businessValueSchema.optional(), text: fieldPolicy(z.string(), 'translatable') })).min(1),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
+    items: z.array(z.object({ label: fieldPolicy(z.string(), 'translatable'), value: businessValueSchema.optional(), text: richText(fieldPolicy(z.string(), 'translatable')) })).min(1),
     cta: link.optional(),
   }),
   z.object({
     type: fieldPolicy(z.literal('sustainability'), 'shared'), ...sectionHeading,
     // Nachhaltigkeit in 2D (keine Scrollstory): Kopf, optional bis zu vier Kennzahlen, optional Sätze, optional Beleg.
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     facts: z.array(z.object({ label: fieldPolicy(z.string(), 'translatable'), value: businessValueSchema, unit: fieldPolicy(z.string().optional(), 'translatable'),
-      text: fieldPolicy(z.string(), 'translatable'), tone: legacy.describe('Veraltet (Kontur/Verlauf), wird ignoriert'),
+      text: richText(fieldPolicy(z.string(), 'translatable')), tone: legacy.describe('Veraltet (Kontur/Verlauf), wird ignoriert'),
       logo: image.optional().describe('Beleg-Logo in der Folie, z. B. naturstrom an der Ökostrom-Zahl') })).max(4).optional(),
     points: z.array(keyedText(fieldPolicy(z.string().min(1), 'translatable'))).optional().describe('Kurze, belegbare Sätze, je einer pro Punkt'),
     pillarsRef: fieldPolicy(z.literal('sustainability-pillars').optional().describe('Gemeinsame Nachhaltigkeitspunkte'), 'shared'),
-    proofImage: image.optional(), proofText: fieldPolicy(z.string().optional(), 'translatable'), campaign: fieldPolicy(z.string().optional(), 'translatable'),
+    proofImage: image.optional(), proofText: richText(fieldPolicy(z.string().optional(), 'translatable')), campaign: fieldPolicy(z.string().optional(), 'translatable'),
     comparison: z.object(comparisonTableFields).superRefine(checkComparisonRows).optional().describe('Vergleichstabelle direkt unter dem Kopf, vor der Scrollstory'),
     image: image.optional().describe('Foto neben der Einleitung (z. B. #Böllerciao), mit Vorhang-Reveal'),
     gallery: fieldPolicy(z.enum(['logos', 'willkommen', 'indoor']).optional().describe('Bildgalerie statt Foto neben der Einleitung'), 'shared'),
@@ -174,15 +208,15 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     lines: z.array(keyedText(fieldPolicy(z.string(), 'translatable'))).optional().describe('Veraltet (dreizeiliger Titel der Scrollstory), wird nicht mehr angezeigt'),
   }).strict(),
   z.object({
-    type: fieldPolicy(z.literal('hero'), 'shared'), ...todo, kicker: fieldPolicy(z.string().optional(), 'translatable'),
+    type: fieldPolicy(z.literal('hero'), 'shared'), ...sectionAnchor, ...todo, kicker: fieldPolicy(z.string().optional(), 'translatable'),
     headline: fieldPolicy(z.string().min(1), 'translatable'),
-    text: fieldPolicy(z.string().optional(), 'translatable'),
+    text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     image: image.optional(),
     cta: link.optional(),
     secondary: link.optional(),
   }),
   z.object({
-    type: fieldPolicy(z.literal('textMedia'), 'shared'), ...todo, id: fieldPolicy(z.string().optional().describe('Sprungmarke, z. B. "geschichte"'), 'shared'), kicker: fieldPolicy(z.string().optional(), 'translatable'),
+    type: fieldPolicy(z.literal('textMedia'), 'shared'), ...sectionAnchor, ...todo, kicker: fieldPolicy(z.string().optional(), 'translatable'),
     headline: fieldPolicy(z.string().min(1), 'translatable'),
     body: fieldPolicy(z.string().min(1).describe('Markdown erlaubt').meta({'x-afe': {format: 'markdown'}}), 'translatable'),
     image: image.optional(),
@@ -193,7 +227,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: fieldPolicy(z.literal('faq'), 'shared'), ...sectionHeading,
-    text: fieldPolicy(z.string().optional(), 'translatable'), cta: link.optional(), openFirst: fieldPolicy(z.boolean().default(false), 'shared'),
+    text: richText(fieldPolicy(z.string().optional(), 'translatable')), cta: link.optional(), openFirst: fieldPolicy(z.boolean().default(false), 'shared'),
     headline: fieldPolicy(z.string().optional(), 'translatable'),
     tags: z.array(fieldPolicy(z.string(), 'shared')).optional().describe('Nur FAQ-Einträge mit einem dieser Tags (ohne groups)'),
     limit: fieldPolicy(z.number().int().positive().optional(), 'shared'),
@@ -204,25 +238,25 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     })).optional().describe('Fragen in Gruppen; ersetzt tags/limit'),
     closing: z.object({
       headline: fieldPolicy(z.string().min(1), 'translatable'),
-      text: fieldPolicy(z.string().min(1), 'translatable'),
+      text: richText(fieldPolicy(z.string().min(1), 'translatable')),
       image: image.optional().describe('Foto der drei Geschäftsführer:innen; ohne Bild erscheinen ihre drei Porträts'),
     }).optional().describe('Abschluss mit Anrufen/Schreiben'),
   }),
   z.object({
     // Abschluss-CTA: genau ein Knopf, keine Zeile über der Überschrift (Marc, 01.11.2026: „keine multiplen CTAs“)
-    type: fieldPolicy(z.literal('cta'), 'shared'), ...todo,
+    type: fieldPolicy(z.literal('cta'), 'shared'), ...sectionAnchor, ...todo,
     headline: fieldPolicy(z.string().min(1), 'translatable'),
-    text: fieldPolicy(z.string().min(1), 'translatable'),
+    text: richText(fieldPolicy(z.string().min(1), 'translatable')),
     button: link,
   }),
   z.object({
-    type: fieldPolicy(z.literal('postList'), 'shared'), ...todo,
+    type: fieldPolicy(z.literal('postList'), 'shared'), ...sectionAnchor, ...todo,
     headline: fieldPolicy(z.string().optional(), 'translatable'),
     limit: fieldPolicy(z.number().int().positive().default(3), 'shared'),
   }),
   z.object({
     type: fieldPolicy(z.literal('projectGrid'), 'shared'), ...sectionHeading,
-    text: fieldPolicy(z.string().optional(), 'translatable'), cta: link.optional(),
+    text: richText(fieldPolicy(z.string().optional(), 'translatable')), cta: link.optional(),
     headline: fieldPolicy(z.string().optional(), 'translatable'),
     limit: fieldPolicy(z.number().int().positive().default(6), 'shared'),
   }),
@@ -230,28 +264,28 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     type: fieldPolicy(z.literal('pricing'), 'shared'), ...sectionHeading,
     cta: link.optional(),
     headline: fieldPolicy(z.string().min(1), 'translatable'),
-    text: fieldPolicy(z.string().optional(), 'translatable'),
+    text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     tiers: z.array(z.object({
       name: fieldPolicy(z.string().min(1), 'translatable'),
       badge: fieldPolicy(z.string().optional(), 'translatable'),
       orb: z.object({ shape: fieldPolicy(z.enum(['ring','sphere','torus']), 'shared'), color: fieldPolicy(z.string().regex(/^\d{1,3},\d{1,3},\d{1,3}$/), 'shared'), count: fieldPolicy(z.number().int().positive(), 'shared') }).optional(),
       price: fieldPolicy(z.string().min(1).describe('Freitext inkl. Währung, z. B. "ab 1.000 €"'), 'translatable'),
       unit: fieldPolicy(z.string().optional().describe('Bezugsgröße zum Preis, z. B. "pro Show" oder "netto"'), 'translatable'),
-      description: fieldPolicy(z.string().optional(), 'translatable'),
+      description: richText(fieldPolicy(z.string().optional(), 'translatable')),
       features: z.array(keyedText(fieldPolicy(z.string().min(1), 'translatable'))).default([]),
       highlight: fieldPolicy(z.boolean().default(false).describe('Hebt die Karte als Empfehlung hervor'), 'shared'),
       cta: link.optional(),
     })).min(1),
-    note: fieldPolicy(z.string().optional().describe('Kleingedrucktes unter den Karten'), 'translatable'),
+    note: richText(fieldPolicy(z.string().optional().describe('Kleingedrucktes unter den Karten'), 'translatable')),
   }),
   z.object({
     type: fieldPolicy(z.literal('steps'), 'shared'), ...sectionHeading,
     headline: fieldPolicy(z.string().min(1), 'translatable'),
-    text: fieldPolicy(z.string().optional(), 'translatable'),
+    text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     steps: z.array(z.object({
       title: fieldPolicy(z.string().min(1), 'translatable'),
       subtitle: fieldPolicy(z.string().optional().describe('Zeile unter dem Titel, z. B. "Präsentiert Produkte spektakulär"'), 'translatable'),
-      text: fieldPolicy(z.string().min(1).optional().describe('Pflicht ohne Icon'), 'translatable'),
+      text: richText(fieldPolicy(z.string().min(1).optional().describe('Pflicht ohne Icon'), 'translatable')),
       duration: fieldPolicy(z.string().optional().describe('Kurzer Zeitrahmen, z. B. "zwei Tage"'), 'translatable'),
       icon: iconField(fieldPolicy(z.string().min(1).optional().describe('Name eines Symbols, z. B. „wind“; mit Symbolen erscheinen die Schritte als Raster'), 'shared')),
     })).min(2),
@@ -261,14 +295,14 @@ const rawSectionSchema = z.discriminatedUnion('type', [
   z.object({
     type: fieldPolicy(z.literal('comparison'), 'shared'), ...sectionHeading,
     headline: fieldPolicy(z.string().min(1), 'translatable'),
-    text: fieldPolicy(z.string().optional(), 'translatable'),
+    text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     ...comparisonTableFields,
-    note: fieldPolicy(z.string().optional(), 'translatable'),
+    note: richText(fieldPolicy(z.string().optional(), 'translatable')),
     cta: link.optional().describe('Weiterführender Link unter der Tabelle'),
   }).superRefine(checkComparisonRows),
   z.object({
     type: fieldPolicy(z.literal('team'), 'shared'), ...sectionHeading,
-    note: fieldPolicy(z.string().optional(), 'translatable'), cta: link.optional(), secondary: link.optional().describe('Zweiter Link neben dem Button'),
+    note: richText(fieldPolicy(z.string().optional(), 'translatable')), cta: link.optional(), secondary: link.optional().describe('Zweiter Link neben dem Button'),
     // Runde 14 (Moritz: die Teamvorstellung nimmt auf der Startseite zu viel Platz; ein Teamfoto fehlt): collage = die
     // Porträts klein und gegeneinander versetzt rechts neben dem Text, ohne Rollen und Kurzvorstellung (Team.astro)
     // Runde 8 Über uns (Marc, 16.12.2026): photos = Fotocollage aus der Arbeit des Teams neben dem Text, darunter die
@@ -276,7 +310,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     layout: fieldPolicy(z.enum(['collage', 'photos']).optional().describe('Porträt-Collage zeigt die Porträts klein und versetzt neben dem Text, statt eines Teamfotos; Fotocollage zeigt Fotos neben dem Text und die Personen klein darunter'), 'shared'),
     photos: z.array(image).length(8).optional().describe('Nur bei der Darstellung „Fotocollage“. Acht Fotos, von hinten nach vorn; das letzte ist das größte und liegt vorn. Auf dem Handy erscheinen das 1., 4., 7. und 8.'),
     headline: fieldPolicy(z.string().min(1), 'translatable'),
-    text: fieldPolicy(z.string().optional(), 'translatable'),
+    text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     members: z.array(z.object({
       personId,
     }).strict()).min(1),
@@ -285,7 +319,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     memberTexts: z.array(z.object({
       personId,
       role: fieldPolicy(z.string().min(1).optional(), 'translatable'),
-      bio: fieldPolicy(z.string().min(1).optional(), 'translatable'),
+      bio: richText(fieldPolicy(z.string().min(1).optional(), 'translatable')),
     }).strict()).optional().describe('Rolle und Kurzvorstellung nur auf dieser Seite'),
   }),
   z.object({
@@ -297,20 +331,20 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     press: legacy.describe('Veraltet (Textzeile „Bekannt aus“), ersetzt durch pressItems'),
     customers: z.array(customerId).optional().describe('Kund:innen im Laufband in der gewünschten Reihenfolge').meta({'x-afe': {label: 'Kunden', array: {member: 'Kunde', reorderable: true, insertable: true, removable: true}}}),
     logos: z.array(z.object({
-      name: fieldPolicy(z.string().min(1), 'translatable'),
+      name: fieldPolicy(z.string().min(1), 'shared'),
       file: brandPath.optional().describe('Bevorzugt ein weißes SVG-Logo'),
       image: image.optional().describe('Sonst Live-PNG vom Medienspeicher'),
       detail: fieldPolicy(z.boolean().default(false).describe('PNG mit dunklen Innendetails (Bentley): nicht weiß einfärben'), 'shared'),
-      href: fieldPolicy(z.string().min(1).optional(), 'shared'),
+      href: urlField(fieldPolicy(z.string().min(1).optional(), 'shared')),
       tall: fieldPolicy(z.boolean().default(false).describe('Veraltet: die optische Größe wird berechnet'), 'shared'),
     })).default([]),
     pressHeadline: fieldPolicy(z.string().optional(), 'translatable'),
     pressItems: z.array(z.object({
-      name: fieldPolicy(z.string().min(1), 'translatable'),
+      name: fieldPolicy(z.string().min(1), 'shared'),
       logo: brandPath.optional(),
       cleared: fieldPolicy(z.boolean().default(false).describe('Schriftliche Freigabe für das Logo liegt vor; sonst erscheint der Name als Text'), 'shared'),
       knock: fieldPolicy(z.boolean().default(false).describe('Logo mit ausgesparter Schrift (ZDF, ntv)'), 'shared'),
-      href: fieldPolicy(z.url().optional().describe('Beitrag, falls öffentlich'), 'shared'),
+      href: urlField(fieldPolicy(z.url().optional().describe('Beitrag, falls öffentlich'), 'shared')),
       note: fieldPolicy(z.string().optional().describe('Kurzinfo als Tooltip, z. B. Sendung'), 'translatable'),
     })).default([]),
     qualityHeadline: fieldPolicy(z.string().optional(), 'translatable'),
@@ -320,14 +354,14 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     // Alle Referenzen (Projekte-Sammlung) mit Filter nach Anlass, Jahr und Drohnenzahl. Ohne JS: Abschnitte je Anlass
     // mit Sprunglinks; mit JS: eine Liste mit Filter-Radiogruppen und Statusansage. Fallstudien verlinken auf ihre Seite.
     type: fieldPolicy(z.literal('references'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     filters: z.array(fieldPolicy(z.enum(['occasion', 'year', 'drones']), 'shared')).default(['occasion', 'year', 'drones']),
   }),
   z.object({
     // Meilensteine als ruhige Liste (kein Schwarm). Wiederholte Jahreszahlen werden nur einmal gezeigt.
     type: fieldPolicy(z.literal('timeline'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
-    items: z.array(z.object({ when: z.union([fieldPolicy(z.string().min(1), 'translatable'),projectFactRefSchema]), title: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable') })).min(2),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
+    items: z.array(z.object({ when: z.union([fieldPolicy(z.string().min(1), 'translatable'),projectFactRefSchema]), title: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')) })).min(2),
     cta: link.optional().describe('Weiterführender Link unter dem Zeitstrahl, z. B. „Alle Referenzen“'), ...surface,
   }),
   z.object({
@@ -335,7 +369,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     // tools/standort/nrw-punkte.mjs), Orte als leuchtende Markierungen. Für Abschnitte ohne Gebäudefoto.
     type: fieldPolicy(z.literal('location'), 'shared'), ...sectionHeading,
     headline: fieldPolicy(z.string().min(1), 'translatable'),
-    text: fieldPolicy(z.string().optional().describe('Absätze durch Leerzeile getrennt'), 'translatable'),
+    text: richText(fieldPolicy(z.string().optional().describe('Absätze durch Leerzeile getrennt'), 'translatable')),
     // Marc, 18.11.2026: Adressen als eigene Blöcke mit Icon in der Farbe ihres Kartenpunkts unter dem Text. Die
     // Anschrift kommt aus den Kontaktdaten (content/contact.json, visit bzw. post), nicht aus der Seite.
     places: z.array(z.object({
@@ -346,14 +380,14 @@ const rawSectionSchema = z.discriminatedUnion('type', [
       lat: fieldPolicy(z.number().min(50.3).max(52.6), 'shared'),
       lon: fieldPolicy(z.number().min(5.8).max(9.5), 'shared'),
     }).strict()).min(1).max(4),
-    note: fieldPolicy(z.string().optional().describe('Kleine Zeile unter der Karte, z. B. Koordinaten'), 'translatable'),
+    note: richText(fieldPolicy(z.string().optional().describe('Kleine Zeile unter der Karte, z. B. Koordinaten'), 'translatable')),
     cta: link.optional(), ...surface,
   }).strict(),
   z.object({
     // Die drei Pakete. Preis und Drohnenzahl kommen nur aus src/content/show-packages.ts, Texte aus dem YAML.
     type: fieldPolicy(z.literal('packages'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
-    note: fieldPolicy(z.string().optional().describe('Kleingedrucktes unter den Karten'), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
+    note: richText(fieldPolicy(z.string().optional().describe('Kleingedrucktes unter den Karten'), 'translatable')),
     cta: link.optional(),
     compact: fieldPolicy(z.boolean().default(false).describe('Kurzfassung (Startseite): Name, Preis, Drohnen, eine Zeile'), 'shared'),
     items: z.array(packageItem).default(PACKAGE_NAMES.map(name=>({_key:`package-${name.toLowerCase()}`,name,highlight:false}))),
@@ -361,7 +395,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
   z.object({
     // Konfigurator-Teaser (Startseite): Anlass-Chips und Drohnen-Regler, Übergabe an den Konfigurator auf der Preisseite.
     type: fieldPolicy(z.literal('configuratorTeaser'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     occasion: fieldPolicy(z.string().optional().describe('Anlass, mit dem der Konfigurator-Teaser startet'), 'shared'),
     drones: fieldPolicy(z.number().int().positive().optional(), 'shared'),
   }),
@@ -369,21 +403,21 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     // Ablauf in Zahlen (Marc, 31.10.2026): statt nummerierter Schritte ein Zeitstrahl von der Anfrage bis zum Showabend,
     // der zeigt, wie schnell es gehen kann; darunter Kennzahlen aus „In Zahlen statt in Adjektiven“.
     type: fieldPolicy(z.literal('tempo'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
-    marks: z.array(z.object({ value: businessValueSchema, label: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable') })).min(2).max(5),
-    shortcut: z.object({ value: businessValueSchema, label: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
-      href: fieldPolicy(z.string().optional(), 'shared') }).strict().optional()
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
+    marks: z.array(z.object({ value: businessValueSchema, label: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')) })).min(2).max(5),
+    shortcut: z.object({ value: businessValueSchema, label: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
+      href: urlField(fieldPolicy(z.string().optional(), 'shared')) }).strict().optional()
       .describe('Abzweigung im Netzplan, z. B. Express von der ersten zur letzten Station; mit Linkziel wird das Schild selbst zum Knopf'),
-    facts: z.array(z.object({ value: businessValueSchema, label: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable') })).default([]),
-    note: fieldPolicy(z.string().optional(), 'translatable'), ...surface,
+    facts: z.array(z.object({ value: businessValueSchema, label: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')) })).default([]),
+    note: richText(fieldPolicy(z.string().optional(), 'translatable')), ...surface,
   }),
   // --- Anlass-Landingpages (Marc, 31.10.2026: „deutlich mehr in dieses Interaktive … mehr Variation in den Layouts“).
   // Komponenten unter src/components/landing/. Kennzahlen überall als { value, label, text? }.
   z.object({
     // Seitenkopf mit kleinem Showreel im Bildrahmen: stumm, Loop, startet erst im Bild (ab 701 px automatisch, auf dem
     // Handy per Knopf), pausiert bei globaler Pause und reduzierter Bewegung. Nur registrierte Videos (src/lib/videos.ts).
-    type: fieldPolicy(z.literal('landingHero'), 'shared'), ...todo, kicker: fieldPolicy(z.string().optional(), 'translatable'),
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().min(1), 'translatable'), cta: link, secondary: link.optional(),
+    type: fieldPolicy(z.literal('landingHero'), 'shared'), ...sectionAnchor, ...todo, kicker: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), cta: link, secondary: link.optional(),
     video: afe(fieldPolicy(z.enum(['showreel', 'bokkenrijders', 'nfl', 'ford', 'puma', 'siemensIndoor']).optional().describe('Showreel im Bildrahmen; entweder ein Video oder eine Formations-Animation'), 'shared'),
       {label: 'Video', choices: {showreel: {label: 'FlyingStars-Showreel'}, bokkenrijders: {label: 'Bokkenrijders'}, nfl: {label: 'NFL'}, ford: {label: 'Ford Explorer'}, puma: {label: 'Puma'}, siemensIndoor: {label: 'Siemens Indoor'}}}),
     show: afe(fieldPolicy(z.enum(['hochzeitHero']).optional().describe('Statt des Videos: Formationen aus dem Show-Konfigurator'), 'shared'), {label: 'Formations-Animation', choices: {hochzeitHero: {label: 'Hochzeit'}}}),
@@ -394,40 +428,45 @@ const rawSectionSchema = z.discriminatedUnion('type', [
   z.object({
     // Referenzen als versetzte Geschichten: großes Bild mit Lichtpunkt-Hover, Ort und Datum, Kennzahlen, kurzer Text.
     type: fieldPolicy(z.literal('landingStories'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'), cta: link.optional(),
-    items: z.array(z.object({ kicker: fieldPolicy(z.string().min(1), 'translatable'), title: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().min(1), 'translatable'), image,
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')), cta: link.optional(),
+    items: z.array(z.object({ kicker: fieldPolicy(z.string().min(1), 'translatable'), title: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), image,
       facts: z.array(z.object({ value: businessValueSchema, label: fieldPolicy(z.string().min(1), 'translatable') })).max(3).default([]) })).min(1).max(3),
   }),
   z.object({
     // Ausgewählte Referenzen (Projekte-Sammlung) nach ID, als Karten mit Showvideo wie auf der Startseite.
     type: fieldPolicy(z.literal('landingRefs'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'), cta: link.optional(),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')), cta: link.optional(),
+    skyFigure: afe(fieldPolicy(z.enum(SKY_FIGURE_IDS).optional(), 'shared'), {
+      label: 'Drohnenformation im Hintergrund',
+      help: 'Optionale 3D-Formation (z. B. Wal aus Statia) über diesem Abschnitt.',
+      choices: SKY_FIGURES,
+    }),
     projects: z.array(fieldPolicy(z.string().min(1).meta({'x-afe':{reference:{collection:'projects',encoding:'id'}}}), 'shared')).min(1).max(6).describe('Bis zu sechs Referenzen in der gewünschten Reihenfolge'),
     cards: z.array(z.object({ ref: fieldPolicy(z.string().min(1).meta({'x-afe':{reference:{collection:'projects',encoding:'id'}}}), 'shared'),
-      title: fieldPolicy(z.string().min(1), 'translatable'), kicker: fieldPolicy(z.string().optional(), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable') }).strict()).optional()
+      title: fieldPolicy(z.string().min(1), 'translatable'), kicker: fieldPolicy(z.string().optional(), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')) }).strict()).optional()
       .describe('Eigener Kartentitel und eigene Zeile je Referenz (z. B. „Bokkenrijders: 20 Musicals“ / „Konzert – Maastricht – 600 Drohnen“)'),
   }),
   z.object({
     // Konfigurator-Teaser mit Kopf, Ziel und Knopfbeschriftung je Anlass.
     type: fieldPolicy(z.literal('landingTeaser'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'), href: fieldPolicy(z.string().min(1).optional(), 'shared'), cta: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')), href: urlField(fieldPolicy(z.string().min(1).optional(), 'shared')), cta: fieldPolicy(z.string().optional(), 'translatable'),
     loop: fieldPolicy(z.enum(['marke', 'hochzeit', 'start']).optional().describe('Motivfolge des Teasers, passend zum Anlass'), 'shared'),
     packages: z.array(packageItem).max(3).optional().describe('Paketkarten in Paketfarbe unter dem Teaser (Kurzfassung)'),
-    note: fieldPolicy(z.string().optional().describe('Kleingedrucktes unter den Paketkarten'), 'translatable'),
+    note: richText(fieldPolicy(z.string().optional().describe('Kleingedrucktes unter den Paketkarten'), 'translatable')),
     more: link.optional().describe('Textlink neben dem Kleingedruckten, z. B. „Alle Leistungen und Preise“'),
   }),
   z.object({
     // Preiskarte: ein Preis groß (Ab-Preis aus price-model.mjs, wenn `drones` gesetzt; sonst `offer` oder `customPrice`), daneben Gruppen wie ein
     // Kassenzettel, optional ein Bonus (Frühbucher) im Verlauf, darunter Gesichter und Anfrage.
     type: fieldPolicy(z.literal('landingPrice'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     drones: fieldPolicy(z.number().int().min(100).max(1000).optional().describe('Ab-Preis für diese Drohnenzahl (Preismodell 2027, Design-Stufe Freie Hand)'), 'shared'),
     offer: fieldPolicy(z.literal('indoor').optional().describe('Sonderangebot'), 'shared'),
     customPrice: z.object({prefix:fieldPolicy(z.string().optional(), 'translatable'),amount:fieldPolicy(z.string().min(1), 'translatable')}).strict().optional().describe('Eigener Preis in ausdrücklich getrennten Teilen'),
     unit: fieldPolicy(z.string().optional().describe('Zeile unter dem Preis, z. B. "netto für 20 Drohnen"'), 'translatable'),
     groups: z.array(z.object({ title: fieldPolicy(z.string().min(1), 'translatable'),
       items: z.array(z.object({ label: fieldPolicy(z.string().min(1), 'translatable'), value: businessValueSchema.optional() })).min(1) })).min(1).max(3),
-    bonus: z.object({ value: businessValueSchema, text: fieldPolicy(z.string().min(1), 'translatable') }).optional(),
+    bonus: z.object({ value: businessValueSchema, text: richText(fieldPolicy(z.string().min(1), 'translatable')) }).optional(),
     closing: closingBox.describe('Abschluss unter der Preiskarte'),
     cta: link.optional().describe('Textlink unter der Preiskarte, z. B. in den Konfigurator'),
     // Indoor (Marc, 18.11.2026: „sieht mega leer aus“): mit Preisfaktoren wird die Karte zweigeteilt wie bei Stripe. Links
@@ -437,7 +476,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
       icon: iconField(fieldPolicy(z.string().min(1).describe('Name eines Symbols, z. B. „ruler“'), 'shared')),
       title: fieldPolicy(z.string().min(1).describe('Faktor, z. B. "Raum"'), 'translatable'),
       value: businessValueSchema.describe('Wert groß, z. B. "10 × 10 m"'),
-      text: fieldPolicy(z.string().min(1).describe('Ein Satz'), 'translatable'),
+      text: richText(fieldPolicy(z.string().min(1).describe('Ein Satz'), 'translatable')),
       dots: fieldPolicy(z.enum(['area', 'drones', 'duration']).optional().describe('Punktfeld zum Wert: Fläche 10 × 10 m, Drohnen min–max, Showdauer min–max'), 'shared'),
     }).strict()).min(2).max(4).optional().describe('Preisfaktoren als Zellen neben dem Preis'),
     download: siteDownloadSchema.optional(),
@@ -446,7 +485,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     // Quellen und Konflikte: docs/sicherheitskonzept-quellen.md. Alle Maße kommen aus dem Inhalt.
     // Fünf eindeutige Zonen je Variante halten Zeichnung und nummerierte Erläuterung zusammen.
     type: fieldPolicy(z.literal('landingSite'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     variant: fieldPolicy(z.enum(['outdoor', 'indoor']), 'shared'),
     safetyRef: fieldPolicy(z.literal('safety-concept').optional().describe('Gemeinsames Outdoor-Sicherheitskonzept'), 'shared'),
     additionalResponsibilities: z.array(responsibilitySchema).max(2).optional().describe('Zusätzliche Aufgaben dieser Seite'),
@@ -454,7 +493,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     items: siteItemsSchema.optional(),
     responsibilities: z.array(responsibilitySchema).min(3).max(12).optional(),
     safeguards: z.array(z.object({
-      icon: iconField(fieldPolicy(z.string().min(1), 'shared')), title: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().min(1), 'translatable'),
+      icon: iconField(fieldPolicy(z.string().min(1), 'shared')), title: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')),
     }).strict()).min(1).max(4).optional(),
     download: siteDownloadSchema.optional(),
     points: z.array(keyedText(fieldPolicy(z.string().min(1), 'translatable'))).max(5).optional().describe('Kurze Punkte unter der Einleitung, mit Haken'),
@@ -474,22 +513,22 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     // Ablauf mit Freigabe-Schranke: Kopf bleibt links stehen, rechts die Schritte am Verlaufsstrahl; der Schritt mit
     // `gate` ist als Freigabe hervorgehoben.
     type: fieldPolicy(z.literal('landingFlow'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
-    steps: z.array(z.object({ title: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().min(1), 'translatable'), duration: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
+    steps: z.array(z.object({ title: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), duration: fieldPolicy(z.string().optional(), 'translatable'),
       gate: fieldPolicy(z.boolean().default(false), 'shared') })).min(2).max(7), ...surface,
   }),
   z.object({
     // Kacheln mit einer großen Hauptkachel (Bild oder Aussage) und bis zu vier kleineren mit Kennzahl.
     type: fieldPolicy(z.literal('landingBento'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     // Icon-Kacheln ohne Zeile neben dem Icon (Marc, 01.11.2026: „überall keine Eyebrow, größere Icons“): großes Icon,
     // Überschrift, Text. strict(), damit label/value nicht unbemerkt zurückkommen. Die Zeile über dem Titel gibt es nur
     // noch auf der Bildkachel (z. B. Kund:innen auf dem Foto), nicht neben einem Icon.
-    lead: z.object({ label: fieldPolicy(z.string().optional().describe('Nur zusammen mit einem Bild'), 'translatable'), title: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'), image: image.optional(),
+    lead: z.object({ label: fieldPolicy(z.string().optional().describe('Nur zusammen mit einem Bild'), 'translatable'), title: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')), image: image.optional(),
       icon: iconField(fieldPolicy(z.string().optional().describe('Name eines Symbols; trägt die Hauptkachel, auch wenn ein Bild aus der Ecke hereinkommt'), 'shared')) }).strict()
       .refine((l) => !l.label || l.image, { message: 'label nur auf der Bildkachel, nicht neben einem Icon' }),
     items: z.array(z.object({ icon: iconField(fieldPolicy(z.string().min(1).describe('Name eines Symbols, z. B. „wind“'), 'shared')), title: fieldPolicy(z.string().min(1), 'translatable'),
-      subtitle: fieldPolicy(z.string().optional().describe('Zeile unter der Überschrift, z. B. "Fordert zum Tanz auf"'), 'translatable'), text: fieldPolicy(z.string().min(1), 'translatable') }).strict()).min(1).max(4),
+      subtitle: fieldPolicy(z.string().optional().describe('Zeile unter der Überschrift, z. B. "Fordert zum Tanz auf"'), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')) }).strict()).min(1).max(4),
     ...surface,
     cta: link.optional().describe('Weiterführender Textlink unter dem Raster'),
     closing: closingBox.optional().describe('Abschluss-Kasten mit Gesichtern statt Textlink'),
@@ -497,9 +536,9 @@ const rawSectionSchema = z.discriminatedUnion('type', [
   z.object({
     // Breites Bild mit Orten oder Einsatzarten als Markierungen, darunter Einträge und Kennzahlen.
     type: fieldPolicy(z.literal('landingSpotlight'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'), image,
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')), image,
     tags: z.array(keyedText(fieldPolicy(z.string().min(1), 'translatable'))).default([]),
-    entries: z.array(z.object({ id: fieldPolicy(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional().describe('Kennung des Motivs (Foto, Formation, Showfolge); bleibt beim Umbenennen des Titels'), 'shared'), kicker: fieldPolicy(z.string().min(1), 'translatable'), title: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable') })).default([]),
+    entries: z.array(z.object({ id: fieldPolicy(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional().describe('Kennung des Motivs (Foto, Formation, Showfolge); bleibt beim Umbenennen des Titels'), 'shared'), kicker: fieldPolicy(z.string().min(1), 'translatable'), title: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')) })).default([]),
     facts: z.array(z.object({ value: businessValueSchema, label: fieldPolicy(z.string().min(1), 'translatable') })).max(4).default([]),
     cta: link.optional().describe('Weiterführender Link unter den Einträgen'),
     gallery: fieldPolicy(z.enum(['logos', 'willkommen', 'indoor']).optional().describe('Bildgalerie statt des Bildes: Einträge links oben, Bilder treppenartig daneben'), 'shared'),
@@ -508,15 +547,15 @@ const rawSectionSchema = z.discriminatedUnion('type', [
   z.object({
     // Abschluss mit Handlung und den Gesichtern der drei Geschäftsführer:innen.
     // Wie `cta`: ein Knopf, keine Zeile über der Überschrift (Marc, 01.11.2026)
-    type: fieldPolicy(z.literal('landingCta'), 'shared'), ...todo,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().min(1), 'translatable'), button: link,
+    type: fieldPolicy(z.literal('landingCta'), 'shared'), ...sectionAnchor, ...todo,
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), button: link,
   }),
   z.object({
     // Alle Kontaktwege, Besuchs- und Postanschrift mit Icons, daneben das Team (Runde 20, Marc 04.11.2026). Nummern,
     // Adressen und Links kommen aus CONTACT (src/components/people.ts), nicht aus dem Text, damit sie nur an einer Stelle
     // stehen. Ohne Teamfoto erscheinen die Porträts der drei Geschäftsführer:innen.
     type: fieldPolicy(z.literal('contactDetails'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     visitNote: fieldPolicy(z.string().optional().describe('Satz unter der Besuchsadresse, z. B. "Meldet euch vorher kurz an."'), 'translatable'),
     image: image.optional().describe('Teamfoto; ohne Bild die Porträts der Geschäftsführer:innen'),
   }),
@@ -524,7 +563,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     // Danke-Seite (Runde 4, Moritz 18.11.2026): Kopf, Text, Chopper freut sich, dazu die freiwillige Frage nach der Quelle.
     // Die Antwort geht als zweite kleine Meldung über /api/contact (src/content/inquiry-source.mjs).
     type: fieldPolicy(z.literal('thanks'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     question: fieldPolicy(z.string().min(1), 'translatable'),
     options: z.array(z.object({ value: fieldPolicy(z.enum(SOURCE_IDS), 'shared'), label: fieldPolicy(z.string().min(1), 'translatable') })).min(2),
     otherLabel: fieldPolicy(z.string().min(1).describe('Beschriftung des Freitextfelds bei „Andere“'), 'translatable'),
@@ -536,28 +575,28 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     // Presse (Runde 4, Moritz 18.11.2026): Kopf mit Logoreihe als Sprungmarken, darunter die Beiträge als Zeitleiste mit
     // großem Medienlogo, Datum und Titel; ein Beitrag kann hervorgehoben sein. Link nur, wenn er belegt ist.
     type: fieldPolicy(z.literal('press'), 'shared'), ...sectionHeading,
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: fieldPolicy(z.string().optional(), 'translatable'),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     cta: link.optional(),
     items: z.array(z.object({
       id: fieldPolicy(z.string().regex(/^[a-z0-9-]+$/).describe('Sprungmarke, z. B. "ntv"'), 'shared'),
-      name: fieldPolicy(z.string().min(1).describe('Medium, erscheint als Überschrift').meta({'x-afe': {label: 'Medium', help: 'Name des Mediums, erscheint als Überschrift'}}), 'translatable'),
+      name: fieldPolicy(z.string().min(1).describe('Medium, erscheint als Überschrift').meta({'x-afe': {label: 'Medium', help: 'Name des Mediums, erscheint als Überschrift'}}), 'shared'),
       logo: brandPath.optional(),
       cleared: fieldPolicy(z.boolean().default(false).describe('Logo darf gezeigt werden; sonst der Name als Text'), 'shared'),
       knock: fieldPolicy(z.boolean().default(false).describe('Logo mit ausgesparter Schrift (ZDF, ntv)'), 'shared'),
       title: fieldPolicy(z.string().min(1).describe('Thema des Beitrags'), 'translatable'),
       date: fieldPolicy(z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/).describe('Datum, z. B. 2025-06-21 oder 2026-01'), 'shared'),
-      text: fieldPolicy(z.string().min(1), 'translatable'),
-      href: fieldPolicy(z.url().optional().describe('Beitrag, nur wenn belegt'), 'shared'),
+      text: richText(fieldPolicy(z.string().min(1), 'translatable')),
+      href: urlField(fieldPolicy(z.url().optional().describe('Beitrag, nur wenn belegt'), 'shared')),
       linkLabel: fieldPolicy(z.string().optional().describe('z. B. "Zum Artikel"'), 'translatable'),
       featured: fieldPolicy(z.boolean().default(false), 'shared'),
     })).min(1),
   }),
   z.object({
     // Anfrage in zwei Schritten (docs/DESIGN.md). Gesichter: ohne Angabe die drei Geschäftsführer:innen.
-    type: fieldPolicy(z.literal('contactForm'), 'shared'), ...todo,
+    type: fieldPolicy(z.literal('contactForm'), 'shared'), ...sectionAnchor, ...todo,
     kicker: fieldPolicy(z.string().optional(), 'translatable'),
     headline: fieldPolicy(z.string().min(1), 'translatable'),
-    text: fieldPolicy(z.string().optional(), 'translatable'),
+    text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     // Marc, 17.12.2026: „Alles, was tatsächlich gesetzt ist, selbst wenn es ein Default-Value ist, sollte angezeigt werden.“
     // Der wirksame Standard (dieselben Personen in derselben Reihenfolge wie FOUNDERS in Faces.astro) steht als JSON-Schema-
     // `default` und im Hilfetext. Bewusst kein Zod-.default(): das änderte die geparsten Daten und damit die

@@ -1,7 +1,9 @@
 ---
 import { forPath } from '../../i18n/server';
-const { t, localHref, formatLocale } = forPath(Astro.url.pathname);
+const { t, localHref, formatLocale, locale, fact } = forPath(Astro.url.pathname);
 import SectionHead from '../SectionHead.astro';
+import { renderInlineMarkdown } from '../../lib/markdown';
+import { afe, sectionMarks } from '../editor-marks';
 // Die drei Pakete im Prototyp-Look. Preis, Drohnenzahl und Farbe kommen nur aus src/content/show-packages.ts,
 // die Texte aus dem YAML. compact: Karten wie auf der Startseite (Punktfigur, Name, Preis, eine Zeile);
 // sonst ausführlich wie im Vercel-Prototyp: Kurzbeschreibung, Gruppen mit Punkten in der Paketfarbe (PACKAGE_FEATURES).
@@ -14,6 +16,7 @@ type Props = Extract<Section, { type: 'packages' }> & { index: number; surface?:
 const { headline, text, note, cta, compact, items, id = 'pakete', index, kicker, surface = 'alt' } = Astro.props;
 const H = index === 0 ? 'h1' : 'h2';
 const C = index === 0 ? 'h2' : 'h3';
+const m = sectionMarks(Astro.props);
 ---
 <section class:list={['section', { alt: surface === 'alt' }]} id={id} aria-labelledby={`${id}-h`}>
   <SectionHead kicker={kicker} headline={headline} text={text} id={`${id}-h`} level={H} />
@@ -23,7 +26,7 @@ const C = index === 0 ? 'h2' : 'h3';
       <div class="tiers-grid">{items.map((p, i) => <PackageCard packageId={p.name} variant="detailed" headingId={`${id}-${p.name}`} level={C} highlight={p.highlight} badge={p.badge} tabIndex={i} />)}</div>
     </div>
   )}
-  {(note || cta) && <div class="pack-note">{note && <span class="mono">{note}</span>}{cta && <a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a>}</div>}
+  {(note || cta) && <div class="pack-note">{note && <span class="mono" data-afe={afe(m.text(['note'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(note), locale)} />}{cta && <a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a>}</div>}
 </section>
 
 <style is:global>

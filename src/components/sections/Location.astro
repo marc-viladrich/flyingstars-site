@@ -14,9 +14,12 @@ import Icon from '../Icon.astro';
 import { nrwPosition, NRW_MAP } from '../../lib/nrw-map.mjs';
 import { contact as CONTACT, CONTACT_OWNER } from '../../content/contact.mjs';
 import { forPath } from '../../i18n/server';
-const { t, localHref } = forPath(Astro.url.pathname);
+import { renderInlineMarkdown } from '../../lib/markdown';
+import { afe, sectionMarks } from '../editor-marks';
+const { t, localHref, locale, fact } = forPath(Astro.url.pathname);
 type Props = Extract<Section, { type: 'location' }> & { index: number };
 const { kicker, headline, text, places, note, cta, surface, id = `s${Astro.props.index}`, index } = Astro.props;
+const m = sectionMarks(Astro.props);
 const H = index === 0 ? 'h1' : 'h2';
 const Item = index === 0 ? 'h2' : 'h3';
 const TONES = ['amber', 'cyan', 'orchid', 'amber'] as const;
@@ -77,7 +80,7 @@ const withAddress = pins.some((pin) => pin.lines);
       </div>
       <figcaption>
         {!withAddress && <ul class="loc-legend">{pins.map((pin) => <li><span class:list={['loc-key', pin.tone]} aria-hidden="true"></span>{pin.label}</li>)}</ul>}
-        {note && <p class="loc-note mono">{note}</p>}
+        {note && <p class="loc-note mono" data-afe={afe(m.text(['note'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(note), locale)} />}
       </figcaption>
     </figure>
   </div>

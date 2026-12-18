@@ -4,7 +4,7 @@ import LandingHeroVideoScript from './LandingHeroVideoScript.astro';
 import MediaFrame from '../MediaFrame.astro';
 import FactList from '../FactList.astro';
 import { forPath } from '../../i18n/server';
-const { t, localHref, fact } = forPath(Astro.url.pathname);
+const { t, localHref, fact, locale } = forPath(Astro.url.pathname);
 // Seitenkopf der Anlass-Landingpages (Marc, 31.10.2026: „in der Hero Section … so ein kleines Showreel, gerne in einer
 // kleineren Variante, so ähnlich wie wir jetzt ein Hero-Bild haben“). Links Kicker, Headline, Satz, Aktionen und bis zu
 // vier Eckdaten; rechts ein Bildrahmen mit stummem Loop. Startet von selbst, sobald der Rahmen im Bild ist, auch auf dem
@@ -17,12 +17,14 @@ import Accent from '../Accent.astro';
 import Icon from '../Icon.astro';
 import { optimizedResponsiveImage } from '../../lib/media';
 import { av1Attr, videos, videoPath } from '../../lib/videos';
+import { renderInlineMarkdown } from '../../lib/markdown';
+import { afe, NO_PROVENANCE, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'landingHero' }> & { index: number };
 // Runde 14 (Marc und Moritz, 21.11.2026, Hochzeit): statt `video` kann `show` stehen, dann zeigt der Rahmen Formationen aus
 // dem Show-Konfigurator (src/scripts/hero-show.js, Ablauf in show-teaser.js). Gleicher Platz, gleiche Größe, gleicher
 // Rahmen; das Standbild bleibt LCP und steht, bis die ersten Drohnen fliegen, bei reduzierter Bewegung und ohne JavaScript.
 // Die Engine lädt erst nach dem Laden der Seite, in Stufen und im Leerlauf. Genau eins von beiden.
-const { kicker, headline, text, cta, secondary, video, show, videoLabel = t('common.showreel'), poster, facts } = Astro.props;
+const { id, kicker, headline, text, cta, secondary, video, show, videoLabel = t('common.showreel'), poster, facts } = Astro.props;
 if (Boolean(video) === Boolean(show)) throw new Error('landingHero braucht genau eins von video und show');
 const still = await optimizedResponsiveImage(poster.src, [480, 720, 960]);
 const stillSizes = '(max-width: 68.75em) 92vw, 52vw';
@@ -31,19 +33,29 @@ const small = video && videoPath(videos[video], 'mobile');
 // Telefon-Knopf mit Lucide-Telefon (Runde 16, Marc: Porträts im Seitenkopf „passen so nicht“)
 const tel = Boolean(secondary && localHref(secondary.href).startsWith('tel:'));
 const showLabels = { hochzeitHero: t('landinghero.weddingShowLabel') };
+const m = sectionMarks(Astro.props);
+const hasHeadlineToken = headline.includes('{{');
+const factItems = facts.map((item, i) => ({
+  ...item,
+  attrs: {
+    item: m.item(['facts', i]),
+    label: m.text(['facts', i, 'label']),
+    value: typeof item.value === 'string' ? m.text(['facts', i, 'value']) : undefined,
+  },
+}));
 ---
-<section class="lh" aria-labelledby="hero-h">
+<section class="lh" id={id} aria-labelledby="hero-h">
   <div class="lh-copy">
-    <h1 id="hero-h">{kicker && <><span class="kicker mono">{kicker}</span>{' '}</>}<Accent text={headline} /></h1>
-    <p class="lead">{text}</p>
+    <h1 id="hero-h">{kicker && <><span class="kicker mono">{kicker}</span>{' '}</>}<span data-afe={afe(hasHeadlineToken ? m.text(['headline'], { format: 'inline' }) : undefined)}>{hasHeadlineToken ? <Accent text={fact(headline)} {...NO_PROVENANCE} /> : <Accent text={headline} />}</span></h1>
+    <p class="lead" data-afe={afe(m.text(['text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(text), locale)} />
     <div class="actions"><a class="btn primary" href={localHref(cta.href)} data-track="cta_hero">{fact(cta.label)}</a>{secondary && (tel ? <a class="btn" href={localHref(secondary.href)}><Icon name="phone" size={16} class="call-ico" />{fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')}</a> : <a class="btn" href={localHref(secondary.href)}>{fact(secondary.label)}</a>)}</div>
-    {facts.length > 0 && <FactList items={facts} variant="hero" />}
+    {factItems.length > 0 && <FactList items={factItems} variant="hero" attrs={m.list(['facts'])} />}
   </div>
-  {show ? <MediaFrame class="lh-media lh-show" corners="inset" data-lh-show={show} data-lh-label={showLabels[show]}>
+  {show ? <MediaFrame class="lh-media lh-show" corners="inset" data-lh-show={show} data-lh-label={showLabels[show]} data-afe={afe(m.panel(['show']))}>
     <img src={still.src} srcset={still.srcset} sizes={still.srcset ? stillSizes : undefined} width={still.width} height={still.height} alt={poster.alt} loading="eager" fetchpriority="high" decoding="async" />
     <canvas data-lh-field aria-hidden="true"></canvas>
     <span class="lh-rec lh-art mono" aria-hidden="true" data-lh-art></span>
-  </MediaFrame> : <MediaFrame class="lh-media" corners="inset" data-lh-reel>
+  </MediaFrame> : <MediaFrame class="lh-media" corners="inset" data-lh-reel data-afe={afe(video ? m.panel(['video']) : m.media(['poster']))}>
     <img src={still.src} srcset={still.srcset} sizes={still.srcset ? stillSizes : undefined} width={still.width} height={still.height} alt={poster.alt} loading="eager" fetchpriority="high" decoding="async" />
     <video data-src={src} data-src-small={small} data-av1={av1Attr(src)} data-av1-small={av1Attr(small)} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <span class="lh-rec mono" aria-hidden="true">{videoLabel}</span>

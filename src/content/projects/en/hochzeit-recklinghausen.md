@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Wedding surprise",
+  "title": "Wedding Surprise",
   "client": {
     "project": "hochzeit-recklinghausen",
     "field": "client"
@@ -10,15 +10,15 @@
     "order": 5,
     "name": "Wedding",
     "meta": {
-      "title": "{{project.hochzeit-recklinghausen.drones}} drones for a wedding surprise",
+      "title": "{{project.hochzeit-recklinghausen.drones}} Drones for a Wedding Surprise",
       "description": "A private wedding in Recklinghausen received a custom surprise show with {{project.hochzeit-recklinghausen.drones}} drones."
     },
-    "cardTitle": "{{project.hochzeit-recklinghausen.drones}} drones for a wedding surprise",
+    "cardTitle": "{{project.hochzeit-recklinghausen.drones}} Drones for a Wedding Surprise",
     "category": "Wedding · Recklinghausen",
     "titleLines": [
       {
         "_key": "k_1abf150b250ee9490490",
-        "value": "WEDDING"
+        "value": "Wedding"
       }
     ],
     "titleChars": 8,
@@ -137,47 +137,58 @@
         "items": [
           {
             "_key": "k_hz_folge_01",
-            "value": "Bridal couple in a heart"
+            "value": "Bridal couple in a heart",
+            "sceneId": "h01"
           },
           {
             "_key": "k_hz_folge_02",
-            "value": "Veronika + Felix"
+            "value": "Veronika + Felix",
+            "sceneId": "h02"
           },
           {
             "_key": "k_hz_folge_03",
-            "value": "Heart with an arrow"
+            "value": "Heart with an arrow",
+            "sceneId": "h03"
           },
           {
             "_key": "k_hz_folge_04",
-            "value": "Love and infinity sign"
+            "value": "Love and infinity sign",
+            "sceneId": "h04"
           },
           {
             "_key": "k_hz_folge_05",
-            "value": "Rings with a diamond"
+            "value": "Rings with a diamond",
+            "sceneId": "h06"
           },
           {
             "_key": "k_hz_folge_06",
-            "value": "Two blossoms"
+            "value": "Two blossoms",
+            "sceneId": "h08"
           },
           {
             "_key": "k_hz_folge_07",
-            "value": "Balloons"
+            "value": "Balloons",
+            "sceneId": "h09"
           },
           {
             "_key": "k_hz_folge_08",
-            "value": "Dove"
+            "value": "Dove",
+            "sceneId": "h10"
           },
           {
             "_key": "k_hz_folge_09",
-            "value": "Double heart"
+            "value": "Double heart",
+            "sceneId": "h11"
           },
           {
             "_key": "k_hz_folge_10",
-            "value": "Clinking glasses"
+            "value": "Clinking glasses",
+            "sceneId": "h12"
           },
           {
             "_key": "k_hz_folge_11",
-            "value": "Fireworks"
+            "value": "Fireworks",
+            "sceneId": "h13"
           }
         ],
         "_key": "k_a41c9e7a2a252c19f0ec"
@@ -213,12 +224,12 @@
   "featured": false,
   "draft": false,
   "translationContractVersion": 2,
-  "translationSourceHash": "cf003b0dbe3109cb447aa8040a8236dbc1275baa49f99129d819fbb18a0a39d1",
+  "translationSourceHash": "054a82cc5430b6562d970e540154508bce1f6cf14b9f12d174d99061d80d29d8",
   "translationEvidence": {
     "version": 2,
     "addressing": "stable-keys",
     "locale": "en",
-    "sourceFingerprint": "cf003b0dbe3109cb447aa8040a8236dbc1275baa49f99129d819fbb18a0a39d1",
+    "sourceFingerprint": "054a82cc5430b6562d970e540154508bce1f6cf14b9f12d174d99061d80d29d8",
     "legacy": {
       "provenanceFile": "docs/i18n/content-provenance.json",
       "migration": "I01-v2-2026-11-04"
@@ -239,7 +250,7 @@
       {
         "address": "/showcase/cardTitle",
         "sourceFingerprint": "8eef01f044fe1a2ba80eeb4766257ca243c92b552fedd754c10b89a74b0a7676",
-        "targetFingerprint": "2523eabb7f8baca1dcfa6c214e4dda4dead06f7d579f9987f98b338eb171c083",
+        "targetFingerprint": "208f08eab6c9b879364ea67b8032d591cd20651023b38684f971f01d74ecd650",
         "status": "reviewed"
       },
       {
@@ -335,8 +346,8 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "9531209ce9eaabe3fb39f713f7aaa4b26de8964efff594712c64e514c74a0a0f",
-        "targetFingerprint": "2523eabb7f8baca1dcfa6c214e4dda4dead06f7d579f9987f98b338eb171c083",
-        "status": "adopted-existing"
+        "targetFingerprint": "208f08eab6c9b879364ea67b8032d591cd20651023b38684f971f01d74ecd650",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/name",
@@ -532,9 +543,9 @@
       },
       {
         "address": "/showcase/titleLines/@k_1abf150b250ee9490490/value",
-        "sourceFingerprint": "33cb69a5eca6806a9a2c218a387163f5c6ceb546d9a8c162af2e13b1117d8dc8",
-        "targetFingerprint": "bd3407dc2321bb6e61b447f38016e937ffde147db4dc02ae6dc0dbd878c2a699",
-        "status": "adopted-existing"
+        "sourceFingerprint": "704625cbb3adaabba38c67bf3e230fd59f070b0ca72691cc09bb7bd15a461761",
+        "targetFingerprint": "3a1046d6b538ea9ee2b2d00618048c9516b174ead30207bd15cf319a112537f1",
+        "status": "reviewed"
       },
       {
         "address": "/showcase/videoLink/label",
@@ -551,7 +562,7 @@
       {
         "address": "/title",
         "sourceFingerprint": "3497dc81e1821ad2df6769db862fbb23880e050f71a1e3c1618921180433246a",
-        "targetFingerprint": "93cdc2bdf72a40d5e4666341cee0cee92d5bf4691a0eedde96d5628ccc103346",
+        "targetFingerprint": "2b3a0d2378c3e971e33e1e0a4f63a174ae8f07b01bb6346e4d6db5c4dd6d9e84",
         "status": "reviewed"
       }
     ]

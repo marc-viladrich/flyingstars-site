@@ -71,31 +71,38 @@
         "items": [
           {
             "_key": "k_kbn_k01_title",
-            "value": "No Fascism"
+            "value": "No Fascism",
+            "sceneId": "k01"
           },
           {
             "_key": "k_kbn_k02_title",
-            "value": "Open Flair against Nazis"
+            "value": "Open Flair against Nazis",
+            "sceneId": "k02"
           },
           {
             "_key": "k_kbn_k03_title",
-            "value": "Arrow and lock"
+            "value": "Arrow and lock",
+            "sceneId": "k03"
           },
           {
             "_key": "k_kbn_k04_title",
-            "value": "Globe"
+            "value": "Globe",
+            "sceneId": "k04"
           },
           {
             "_key": "k_kbn_k05_title",
-            "value": "Rainbow"
+            "value": "Rainbow",
+            "sceneId": "k05"
           },
           {
             "_key": "k_kbn_k06_title",
-            "value": "No heart for Nazis and Stand firm"
+            "value": "No heart for Nazis and Stand firm",
+            "sceneId": "k06"
           },
           {
             "_key": "k_kbn_k07_title",
-            "value": "Against the shift to the right"
+            "value": "Against the shift to the right",
+            "sceneId": "k07"
           }
         ],
         "_key": "k_kbn_setlist"

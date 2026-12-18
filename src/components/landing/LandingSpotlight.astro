@@ -11,7 +11,10 @@ import Gallery from '../gallery/Gallery.astro';
 import EngagementStages from '../engagement/EngagementStages.astro';
 import EngagementSky from '../engagement/EngagementSky.astro';
 import { forPath } from '../../i18n/server';
-const { localHref } = forPath(Astro.url.pathname);
+import { renderInlineMarkdown } from '../../lib/markdown';
+import { afe, sectionMarks } from '../editor-marks';
+const { localHref, locale, fact } = forPath(Astro.url.pathname);
+const m = sectionMarks(Astro.props);
 const H = index === 0 ? 'h1' : 'h2';
 const T = index === 0 ? 'h2' : 'h3';
 const own = Boolean(gallery || look);
@@ -26,7 +29,7 @@ const narrow = own ? undefined : await optimizedImage(image.src, 640, 480);
   {look === 'sky' && <EngagementSky entries={entries} facts={facts} level={T} />}
   {look && cta && <div class="sp-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></div>}
   {look ? null : gallery ? <Gallery set={gallery} class="sp-gallery">
-    {entries.length > 0 && <div class="sp-entries sp-stack">{entries.map((e) => <article><span class="kicker mono">{e.kicker}</span><T>{e.title}</T>{e.text && <p>{e.text}</p>}</article>)}</div>}
+    {entries.length > 0 && <div class="sp-entries sp-stack">{entries.map((e, i) => <article><span class="kicker mono">{e.kicker}</span><T>{e.title}</T>{e.text && <p data-afe={afe(m.text(['entries', i, 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(e.text), locale)} />}</article>)}</div>}
     {facts.length > 0 && <FactList items={facts} variant="spotlight" />}
     {cta && <div class="sp-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></div>}
   </Gallery> : <>
@@ -41,7 +44,7 @@ const narrow = own ? undefined : await optimizedImage(image.src, 640, 480);
   </figure>
   {(entries.length > 0 || facts.length > 0) && (
     <div class:list={['sp-below', { 'only-facts': entries.length === 0 }]}>
-      {entries.length > 0 && <div class="sp-entries">{entries.map((e) => <article><span class="kicker mono">{e.kicker}</span><T>{e.title}</T>{e.text && <p>{e.text}</p>}</article>)}</div>}
+      {entries.length > 0 && <div class="sp-entries">{entries.map((e, i) => <article><span class="kicker mono">{e.kicker}</span><T>{e.title}</T>{e.text && <p data-afe={afe(m.text(['entries', i, 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(e.text), locale)} />}</article>)}</div>}
       {facts.length > 0 && <FactList items={facts} variant="spotlight" />}
     </div>
   )}

@@ -40,7 +40,7 @@
     "titleLines": [
       {
         "_key": "k_1abf150b250ee9490490",
-        "value": "HOCHZEIT"
+        "value": "Hochzeit"
       }
     ],
     "titleChars": 8,
@@ -148,17 +148,61 @@
       {
         "title": "Showfolge",
         "items": [
-          {"_key":"k_hz_folge_01","value":"Brautpaar im Herz"},
-          {"_key":"k_hz_folge_02","value":"Veronika + Felix"},
-          {"_key":"k_hz_folge_03","value":"Herz mit Pfeil"},
-          {"_key":"k_hz_folge_04","value":"Love und Unendlich-Zeichen"},
-          {"_key":"k_hz_folge_05","value":"Ringe mit Diamant"},
-          {"_key":"k_hz_folge_06","value":"Zwei Blüten"},
-          {"_key":"k_hz_folge_07","value":"Ballons"},
-          {"_key":"k_hz_folge_08","value":"Taube"},
-          {"_key":"k_hz_folge_09","value":"Doppelherz"},
-          {"_key":"k_hz_folge_10","value":"Anstoßende Gläser"},
-          {"_key":"k_hz_folge_11","value":"Feuerwerk"}
+          {
+            "_key": "k_hz_folge_01",
+            "value": "Brautpaar im Herz",
+            "sceneId": "h01"
+          },
+          {
+            "_key": "k_hz_folge_02",
+            "value": "Veronika + Felix",
+            "sceneId": "h02"
+          },
+          {
+            "_key": "k_hz_folge_03",
+            "value": "Herz mit Pfeil",
+            "sceneId": "h03"
+          },
+          {
+            "_key": "k_hz_folge_04",
+            "value": "Love und Unendlich-Zeichen",
+            "sceneId": "h04"
+          },
+          {
+            "_key": "k_hz_folge_05",
+            "value": "Ringe mit Diamant",
+            "sceneId": "h06"
+          },
+          {
+            "_key": "k_hz_folge_06",
+            "value": "Zwei Blüten",
+            "sceneId": "h08"
+          },
+          {
+            "_key": "k_hz_folge_07",
+            "value": "Ballons",
+            "sceneId": "h09"
+          },
+          {
+            "_key": "k_hz_folge_08",
+            "value": "Taube",
+            "sceneId": "h10"
+          },
+          {
+            "_key": "k_hz_folge_09",
+            "value": "Doppelherz",
+            "sceneId": "h11"
+          },
+          {
+            "_key": "k_hz_folge_10",
+            "value": "Anstoßende Gläser",
+            "sceneId": "h12"
+          },
+          {
+            "_key": "k_hz_folge_11",
+            "value": "Feuerwerk",
+            "sceneId": "h13"
+          }
         ],
         "_key": "k_a41c9e7a2a252c19f0ec"
       }

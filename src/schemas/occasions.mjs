@@ -10,7 +10,7 @@ const path=label=>fieldPolicy(z.string().regex(/^\/[^\s?#]*(?:#[\w-]+)?$/,'Lokal
 const occasion=z.object({
  id,label:named(text('Bezeichnung (Karten, Filter, Formular)'),{label:'Bezeichnung',help:'Erscheint auf Karten, im Referenzfilter und im Anfrageformular'}),
  page:named(path('Eigene Anlass-Seite: erscheint damit automatisch in Menü und Footer, das Formular dort wählt den Anlass vor'),{label:'Eigene Anlass-Seite'}),
- href:named(path('Nur ohne eigene Seite: Linkziel der Startseiten-Karte (z. B. eine Fallstudie). Leer: Anfrage mit diesem Anlass'),{label:'Linkziel der Karte'}),
+ href:named(path('Nur ohne eigene Seite: Linkziel der Startseiten-Karte (z. B. eine Fallstudie). Leer: Anfrage mit diesem Anlass'),{label:'Linkziel der Karte',format:'url'}),
  menuLabel:named(text('Abweichende Bezeichnung in Menü und Footer').optional(),{label:'Bezeichnung im Menü'}),
 }).strict();
 export const occasionsSchema=z.object({

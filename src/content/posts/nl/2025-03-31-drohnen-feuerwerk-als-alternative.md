@@ -14,31 +14,31 @@ cover:
   width: 1200
   height: 915
 draft: false
-translationSourceHash: ce6e2a8d3e8239868fd45780a7e6f96f9c290b25a6c3a0e49144b6151e05c50f
+translationSourceHash: 539af8d911dcc303dc00ae4c2c20933b147a2496e07fd49dc2c4d2db1f7176b3
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: ce6e2a8d3e8239868fd45780a7e6f96f9c290b25a6c3a0e49144b6151e05c50f
+  sourceFingerprint: 539af8d911dcc303dc00ae4c2c20933b147a2496e07fd49dc2c4d2db1f7176b3
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
   fields:
     - address: /body
-      sourceFingerprint: 9513db5e6a0d93a365a12a5bd91347a2560a6949d5bfa22e5041f849cf60242c
+      sourceFingerprint: 2a4cc1bf13bdc0b817efd46cba1911d9b01a7749d5ef18066d4a88c4fe299b77
       targetFingerprint: 1213dcb3917c3b574d7fa553d6b709504559a85175339d343f9388650a45d02b
       status: adopted-existing
     - address: /cover/alt
-      sourceFingerprint: e42de74f365d9f57c80a99b96ec217c39bd633fedf4a45ceaf8144a962b42949
+      sourceFingerprint: 39bbb322d2f87960e337fdf38d204c01770d3b3297cf58b5bff7aac9dace8ad7
       targetFingerprint: 20b159d709a956a5e9f5f2e68cecf7258fa8119fe183a1dc1079079f25f6ea51
       status: adopted-existing
     - address: /description
-      sourceFingerprint: 5074e06ddf089b921209d786216763db6d8a1d2a5f559f33919971524f0e9dc9
+      sourceFingerprint: 6b60a0c51afdd32e2742f46b71daad8608c562de9d560c11d24f4e1533e7100a
       targetFingerprint: 1e1479e05929606ce3c3e9c479136233b7a9f2c01bade580033e4b54aad118d6
       status: adopted-existing
     - address: /title
-      sourceFingerprint: 128f469286ce1fd115f2824f365b27a1b01a3fa6e8e378d965ec9819290ddcd2
+      sourceFingerprint: 0dbd8a3ce5a3d5554768e9e220d1bd8b5e352e96784231880b2fcd9dbb0bce00
       targetFingerprint: 7c2850440361eab4a885906aa60c991ffbdf2d41a8f0fad0c06987aee7c46d43
       status: adopted-existing
 ---

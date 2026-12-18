@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Spring show Triple Z",
+  "title": "Spring Show Triple Z",
   "client": {
     "project": "fruehlingsshow-triple-z",
     "field": "client"
@@ -8,12 +8,12 @@
   "showcase": {
     "route": "fruehlingsshow-triple-z",
     "order": 20,
-    "name": "Spring show Triple Z",
+    "name": "Spring Show Triple Z",
     "meta": {
-      "title": "Spring show Triple Z · Drone show with LED images",
+      "title": "Spring Show Triple Z · Drone Show with LED Images",
       "description": "300 drones as a dragon, an LED wall and portraits: our spring show at Triple Z in Essen, drone by drone from the show file."
     },
-    "cardTitle": "Spring show Triple Z: mythical creatures, LED images and portraits",
+    "cardTitle": "Spring Show Triple Z: Mythical Creatures, LED Images and Portraits",
     "category": "FlyingStars · Triple Z",
     "titleLines": [
       {
@@ -107,75 +107,93 @@
         "items": [
           {
             "_key": "k_f3cc13f020bb76ce1f85",
-            "value": "Dragon"
+            "value": "Dragon",
+            "sceneId": "f01"
           },
           {
             "_key": "k_7e5319311a3778afe70d",
-            "value": "LED wall with colour fields"
+            "value": "LED wall with colour fields",
+            "sceneId": "f02"
           },
           {
             "_key": "k_7b44cf5818f0e2db5dbe",
-            "value": "Face on the LED grid"
+            "value": "Face on the LED grid",
+            "sceneId": "f03"
           },
           {
             "_key": "k_c7dbfe955311b5936e9f",
-            "value": "Spiral galaxy"
+            "value": "Spiral galaxy",
+            "sceneId": "f05"
           },
           {
             "_key": "k_b8e39dbe915174dcc361",
-            "value": "Green dinosaur head"
+            "value": "Green dinosaur head",
+            "sceneId": "f06"
           },
           {
             "_key": "k_34a9ccd1b72cee777e35",
-            "value": "Circle with colour masks"
+            "value": "Circle with colour masks",
+            "sceneId": "f07"
           },
           {
             "_key": "k_4e92c263dcd958d289ba",
-            "value": "Mandala"
+            "value": "Mandala",
+            "sceneId": "f08"
           },
           {
             "_key": "k_ef294ee4af98f1715c9f",
-            "value": "Hummingbird"
+            "value": "Hummingbird",
+            "sceneId": "f09"
           },
           {
             "_key": "k_7633fbe2881c3bf08708",
-            "value": "Tiger eyes"
+            "value": "Tiger eyes",
+            "sceneId": "f10"
           },
           {
             "_key": "k_f0e84db4fb4fd444d0ff",
-            "value": "Owl eyes"
+            "value": "Owl eyes",
+            "sceneId": "f11"
           },
           {
             "_key": "k_121770f3dcf782604a80",
-            "value": "Portrait with a lightning bolt"
+            "value": "Portrait with a lightning bolt",
+            "sceneId": "f12"
           },
           {
             "_key": "k_75fbc192eee2fbeb109e",
-            "value": "Portrait with a moustache"
+            "value": "Portrait with a moustache",
+            "sceneId": "f13"
           },
           {
             "_key": "k_581aabee42074fce4592",
-            "value": "Soap bubbles"
+            "value": "Soap bubbles",
+            "sceneId": "f14"
           },
           {
             "_key": "k_eaf477c3512afa4a426a",
-            "value": "Jellyfish"
+            "value": "Jellyfish",
+            "sceneId": "f15"
           },
           {
             "_key": "k_d5850e0969511ee91332",
-            "value": "Revolver with a rose"
+            "value": "Revolver with a rose",
+            "sceneId": "f16"
           },
           {
             "_key": "k_aab3648ec2d2829ea950",
-            "value": "Dinosaur with open jaws"
+            "value": "Dinosaur with open jaws",
+            "sceneId": "f17"
           },
           {
             "_key": "k_6e7738e01a64713eb07c",
-            "value": "Triple Z logo"
+            "value": "Triple Z logo",
+            "sceneId": "f18"
           },
           {
             "_key": "k_a6b006c66302de2c1996",
-            "value": "FlyingStars logo"
+            "value": "FlyingStars logo",
+            "sceneId": "f19"
           }
         ],
         "_key": "k_5b88bf0a302811e9b2a5"
@@ -233,7 +251,7 @@
       {
         "address": "/showcase/cardTitle",
         "sourceFingerprint": "2946f05efe948498ec982d3e56ceb8d4558bdd806e735cdc89fc2dd7b08e245a",
-        "targetFingerprint": "f3a330ea640f5481413821696a575f9e7e37802de888d319dfdcaab7bb2d9e7b",
+        "targetFingerprint": "3242b7d304183029b02e7277cc9ca513e5d965e1d78dd3eb2789a62f3f0542a5",
         "status": "reviewed"
       },
       {
@@ -293,13 +311,13 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "790aef387d5ba1fa0185b82588336a2f607a687aa9c01d0d9ae4541215da21cd",
-        "targetFingerprint": "70e452dce8fe798f9a0f63f767472f004364f61333212883e2c6206ce88e6120",
+        "targetFingerprint": "bebe107bc2cb0e83eefcf2e4114ab6bab1813ce8198dbd39af579a29910b486f",
         "status": "reviewed"
       },
       {
         "address": "/showcase/name",
         "sourceFingerprint": "1f2cf54f6700612ae3f70d2847a7313677954d4294de468663f6a439855fea13",
-        "targetFingerprint": "7b1c5b24f065b924acd1ff6213f70c37ac2286970bd0f35c89287e5677c252c3",
+        "targetFingerprint": "bfde48e956aac5fa1220e571023bf07fd395ffc843ecc1fc0be8ca35c49b89c7",
         "status": "reviewed"
       },
       {
@@ -551,7 +569,7 @@
       {
         "address": "/title",
         "sourceFingerprint": "dd5d789f082db350d082c03ba2d297cc93cefa827521eba14123fe0bce4b5fc1",
-        "targetFingerprint": "7b1c5b24f065b924acd1ff6213f70c37ac2286970bd0f35c89287e5677c252c3",
+        "targetFingerprint": "bfde48e956aac5fa1220e571023bf07fd395ffc843ecc1fc0be8ca35c49b89c7",
         "status": "reviewed"
       }
     ]

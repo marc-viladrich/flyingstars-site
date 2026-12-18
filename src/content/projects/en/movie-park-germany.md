@@ -10,7 +10,7 @@
     "order": 13,
     "name": "Movie Park Germany",
     "meta": {
-      "title": "Movie Park Germany · Drone show",
+      "title": "Movie Park Germany · Drone Show",
       "description": "For Hollywood Christmas at Movie Park Bottrop, we flew American Christmas motifs to a specially composed soundtrack."
     },
     "cardTitle": "Movie Park Germany",
@@ -354,7 +354,7 @@
       {
         "address": "/showcase/meta/title",
         "sourceFingerprint": "3916cdeeb2c0fd73ad18df3b833e997c91a3221a5d445168e227f274967d08aa",
-        "targetFingerprint": "7291726bcf1b936c18b605bf163a1570fdadc9b40c9c7e1267a12dccf09178ea",
+        "targetFingerprint": "96611be3b9868905eba29b264ee73f388674ef45b907990afdde77e56df4a031",
         "status": "reviewed"
       },
       {

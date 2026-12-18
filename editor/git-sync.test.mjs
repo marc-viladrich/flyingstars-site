@@ -24,7 +24,7 @@ test('Git-Sync mit isolierter Site-Fixture', async t => {
     t.after(()=>{finishPush();store.sync.close();});
     const pendingPush=store.sync.flush();await started;
     const state=await store.state(),record=state.records.find(r=>r.id==='page/en/index');
-    const saved=await store.save({expectedHead:state.head,requestId:randomUUID(),changes:[{id:record.id,expectedRevision:record.revision,patches:[{path:['title'],value:'Speichern während eines langsamen Pushs'}]}]});
+    const saved=await store.save({expectedHead:state.head,requestId:randomUUID(),changes:[{id:record.id,expectedRevision:record.revision,patches:[{path:['title'],value:'Speichern während eines langsamen Pushs ({{facts.showsFloor.plus}})'}]}]});
     assert.notEqual(saved.head,state.head);
     finishPush();await pendingPush;assert.equal(store.sync.status.pending,true);
     await store.sync.flush();assert.equal(store.sync.status.pending,false);assert.equal(pushed.at(-1),saved.head);
@@ -40,7 +40,7 @@ test('Push failure keeps a successful save; retry backs up that exact commit to 
     return git(dir,args,options);
   },'origin');t.after(()=>store.sync.close());
   const state=await store.state(),record=state.records.find(r=>r.id==='page/en/index');
-  const saved=await store.save({expectedHead:state.head,requestId:randomUUID(),changes:[{id:record.id,expectedRevision:record.revision,patches:[{path:['title'],value:'Auch ohne Remote gespeichert'}]}]});
+  const saved=await store.save({expectedHead:state.head,requestId:randomUUID(),changes:[{id:record.id,expectedRevision:record.revision,patches:[{path:['title'],value:'Auch ohne Remote gespeichert ({{facts.showsFloor.plus}})'}]}]});
   await store.sync.flush();assert.equal(store.sync.status.pending,true);assert.match(store.sync.status.lastError,/lokal gespeichert/);
   assert.equal(await store.head(),saved.head);
   failing=false;await store.sync.flush();assert.equal(store.sync.status.lastError,null);assert.equal(store.sync.status.pending,false);
