@@ -6,6 +6,8 @@
 // Außerhalb des Editor-Builds (AFE_MODE ≠ editor) gibt es kein __afe, und jeder Helfer liefert {}: das öffentliche HTML
 // bleibt unverändert.
 import { blocks, editorBuild, field, item, media } from 'astro-frontend-editor/markers';
+import { factFormatOf, isBusinessRef, isProjectRef } from '../content/fact-format.mjs';
+import { projectFactPath } from '../content/project-facts.mjs';
 
 export type Attrs = Readonly<Record<string, string>>;
 type Key = string | number;
@@ -95,6 +97,28 @@ export function boundField(props: object, key: string, value: unknown, options: 
     { owner: { collection: binding.owner.collection, id: binding.owner.id }, part: binding.part === 'body' ? 'body' : 'data', path: [...binding.path] },
     { mode: binding.mode || (inlineText(value) ? 'inline' : 'panel'), ...options },
   );
+}
+
+/**
+ * Ein berechnetes Fakten-Vorkommen (AFE decision-002 B3): der Marker, das Format (data-afe-format) und die Rohreferenz
+ * (data-afe-source) für ein Element, dessen Text die Seite aus einer Faktenreferenz formatiert. Eine Referenz gehört ihrem
+ * Fakten-Datensatz (Geschäftsfakten {fact} bzw. Projektfakten {project, field}) und wird im Panel bearbeitet; der Rahmen
+ * projiziert den Text mit demselben Formatierer aus dem Entwurf (src/content/fact-format.mjs). Ohne Referenz gilt
+ * `fallback` (der Marker des Aufrufers); mit `format` stempelt auch ein eigener Wert (Kennzahl, Eckdatum) das Format.
+ * Außerhalb des Editor-Builds sind alle drei undefined (kein Attribut im öffentlichen HTML). Als benannte Attribute setzen:
+ * `data-afe={s.afe} data-afe-format={s.format} data-afe-source={s.source}`.
+ */
+export type FactStamp = { afe?: string; format?: string; source?: string };
+export function factStamp(ref: unknown, options: { format?: string; fallback?: Readonly<Record<string, unknown>> } = {}): FactStamp {
+  if (!editorBuild()) return {};
+  const own = isBusinessRef(ref)
+    ? field({ collection: 'businessFacts', id: 'configuration' }, [(ref as { fact: string }).fact, 'value'], { mode: 'panel' })
+    : isProjectRef(ref)
+      ? field({ collection: 'projectFacts', id: 'configuration' }, projectFactPath(ref as { project: string; field: string }), { mode: 'panel' })
+      : undefined;
+  if (own) return { afe: afe(own), format: options.format ?? factFormatOf(ref), source: JSON.stringify(ref) };
+  const mark = afe(options.fallback);
+  return options.format && mark ? { afe: mark, format: options.format } : { afe: mark };
 }
 
 /**

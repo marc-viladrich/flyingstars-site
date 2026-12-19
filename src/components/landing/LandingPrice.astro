@@ -1,6 +1,6 @@
 ---
 import {field} from 'astro-frontend-editor/markers';
-import { afe, sectionMarks } from '../editor-marks';
+import { afe, factStamp, sectionMarks } from '../editor-marks';
 import { renderInlineMarkdown } from '../../lib/markdown';
 import {SHOW_EXTRAS,factText} from '../../content/show-extras.mjs';
 import {priceParts} from '../../lib/price.mjs';
@@ -84,13 +84,13 @@ const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.per
           <g class="lp-lit">{d.cells.map((c) => <circle style={`--x:${c.x};--y:${c.y}`} cx={c.x * 10 + 5} cy={c.y * 10 + 5} r="2.1" />)}</g>
           <g class="lp-hit">{d.mode === 'block' ? d.cells.map((c) => <rect class={`zc${c.x} zr${c.y}`} x={c.x * 10} y={c.y * 10} width="10" height="10" />) : Array.from({ length: d.w }, (_, x) => <rect class={`zc${x}`} x={x * 10} y="0" width="10" height={d.h * 10} />)}</g>
         </svg>; })()}
-        <b class="lp-factor-v">{factText(f.value, locale)}</b>
+        {(() => { const stamp = factStamp(f.value); return <b class="lp-factor-v" data-afe={stamp.afe} data-afe-format={stamp.format} data-afe-source={stamp.source}>{factText(f.value, locale)}</b>; })()}
         <span class="lp-factor-t" data-afe={afe(m.text(['factors', fi, 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(factText(f.text, locale), locale)} />
       </li>)}
     </ul>
     {groups.slice(0, 1).map((g) => <div class="lp-incl">
       <T class="lp-incl-h">{g.title}</T>
-      <ul role="list">{g.items.map((it) => <li><Icon name="check" size={18} class="g" /><span>{it.label}</span>{it.value && <b>{factText(it.value,locale)}</b>}</li>)}</ul>
+      <ul role="list">{g.items.map((it) => <li><Icon name="check" size={18} class="g" /><span>{it.label}</span>{it.value && (() => { const stamp = factStamp(it.value); return <b data-afe={stamp.afe} data-afe-format={stamp.format} data-afe-source={stamp.source}>{factText(it.value,locale)}</b>; })()}</li>)}</ul>
     </div>)}
   </div>
   {cta && <p class="lp-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
@@ -112,11 +112,11 @@ const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.per
           <T class="mono">{g.title}</T>
           <ul>{g.items.map((it) => <li class:list={{ 'has-value': it.value }}>
             {gi === 0 && drones ? <Icon name="check" size={18} class="g" /> : gi > 0 && drones ? <Icon name="plus" size={18} class="g" /> : <span class="lp-pt" aria-hidden="true"></span>}
-            <span>{it.label}</span>{it.value && <b>{factText(it.value,locale)}</b>}
+            <span>{it.label}</span>{it.value && (() => { const stamp = factStamp(it.value); return <b data-afe={stamp.afe} data-afe-format={stamp.format} data-afe-source={stamp.source}>{factText(it.value,locale)}</b>; })()}
           </li>)}</ul>
         </div>
       ))}
-      {bonus && <div class="lp-bonus"><span class="lp-bonus-v grad">{factText(bonus.value,locale)}</span><p data-afe={afe(m.text(['bonus', 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(factText(bonus.text,locale), locale)} /></div>}
+      {bonus && <div class="lp-bonus">{(() => { const stamp = factStamp(bonus.value); return <span class="lp-bonus-v grad" data-afe={stamp.afe} data-afe-format={stamp.format} data-afe-source={stamp.source}>{factText(bonus.value,locale)}</span>; })()}<p data-afe={afe(m.text(['bonus', 'text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(factText(bonus.text,locale), locale)} /></div>}
     </div>
   </div>
   {cta && <p class="lp-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}

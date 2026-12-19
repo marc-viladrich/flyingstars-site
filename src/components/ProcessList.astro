@@ -1,5 +1,5 @@
 ---
-import { afe } from './editor-marks';
+import { afe, factStamp, type FactStamp } from './editor-marks';
 import {factText} from '../content/show-extras.mjs';
 import {forPath} from '../i18n/server';
 const {locale}=forPath(Astro.url.pathname);
@@ -9,7 +9,7 @@ import { renderInlineMarkdown } from '../lib/markdown';
 type Attrs = Record<string, string>;
 // attrs: Editor-Marker des Aufrufers (editor-marks.ts) je Schritt (item = Eintrag, die übrigen = Felder) und für die ganze
 // Liste (Props.attrs, blocks). Außerhalb des Editor-Builds sind sie leer.
-type ItemAttrs = { item?: Attrs; title?: Attrs; text?: Attrs; duration?: Attrs; when?: Attrs; value?: Attrs; label?: Attrs };
+type ItemAttrs = { item?: Attrs; title?: Attrs; text?: Attrs; duration?: Attrs; when?: Attrs; value?: Attrs; label?: Attrs; whenStamp?: FactStamp };
 interface Item { title?: string; text?: string; duration?: string; when?: string; value?: string | import('../content/business-facts.mjs').BusinessRef; label?: string; gate?: boolean; attrs?: ItemAttrs }
 interface Props { items: Item[]; variant: 'steps' | 'milestones' | 'flow' | 'metro'; level?: 'h2' | 'h3'; class?: string; attrs?: Attrs }
 const { items, variant, level: T = 'h3', class: extra, attrs = {} } = Astro.props;
@@ -23,13 +23,13 @@ const cls = { steps: 'steps', milestones: 'ms', flow: 'lf-steps', metro: 'ruler'
 <ol class:list={['process-list', cls, extra]} data-tl={variant === 'milestones' ? '' : undefined} data-reveal-group={['flow', 'metro'].includes(variant) ? '' : undefined} style={`--n:${items.length}`} data-afe={afe(attrs)}>
   {entries.map((item) => <li class:list={['process-item', { 'ms-item': variant === 'milestones', 'ms-repeat': variant === 'milestones' && item.repeat, 'ms-last': variant === 'milestones' && item.last, gate: variant === 'flow' && item.gate }]} data-reveal={['flow', 'metro'].includes(variant) ? '' : undefined} style={`--i:${item.i};--c:${item.color};--c2:${item.nextColor}`} data-afe={afe(item.attrs?.item)}>
     {variant === 'milestones' ? <>
-      <span class="ms-when" data-afe={afe(item.attrs?.when)}>{item.when}</span><span class="ms-rail" aria-hidden="true"><span class="ms-line"></span><span class="ms-dot"></span></span>
+      <span class="ms-when" data-afe={item.attrs?.whenStamp?.afe ?? afe(item.attrs?.when)} data-afe-format={item.attrs?.whenStamp?.format} data-afe-source={item.attrs?.whenStamp?.source}>{item.when}</span><span class="ms-rail" aria-hidden="true"><span class="ms-line"></span><span class="ms-dot"></span></span>
       <div class="ms-body"><T data-afe={afe(item.attrs?.title)}>{item.title}</T>{item.text && <p data-afe={afe(item.attrs?.text)} set:html={renderInlineMarkdown(item.text, locale)} />}</div>
     </> : variant === 'flow' ? <>
       <span class="lf-dot" aria-hidden="true">{item.gate && <Icon name="check" size={16} strokeWidth={2.6} />}</span>
       <div class="lf-body">{/* Titel mit eigener Nummer („#1 Anfrage“, Moritz) brauchen keine zweite */}{!/^#\d/.test(item.title ?? '') && <span class="lf-n mono">{item.ordinal}{item.gate && <> · Freigabe</>}</span>}<T data-afe={afe(item.attrs?.title)}>{item.title}</T>{item.text && <p data-afe={afe(item.attrs?.text)} set:html={renderInlineMarkdown(item.text, locale)} />}{item.duration && <span class="lf-t mono" data-afe={afe(item.attrs?.duration)}>{item.duration}</span>}</div>
     </> : variant === 'metro' ? <>
-      <span class="dot" aria-hidden="true"></span><b class="v" data-afe={afe(item.attrs?.value)}>{factText(item.value,locale)}</b><span class="l mono" data-afe={afe(item.attrs?.label)}>{item.label}</span>{item.text && <p data-afe={afe(item.attrs?.text)} set:html={renderInlineMarkdown(item.text, locale)} />}
+      <span class="dot" aria-hidden="true"></span>{(() => { const stamp = factStamp(item.value, { fallback: item.attrs?.value }); return <b class="v" data-afe={stamp.afe} data-afe-format={stamp.format} data-afe-source={stamp.source}>{factText(item.value,locale)}</b>; })()}<span class="l mono" data-afe={afe(item.attrs?.label)}>{item.label}</span>{item.text && <p data-afe={afe(item.attrs?.text)} set:html={renderInlineMarkdown(item.text, locale)} />}
     </> : <><T data-afe={afe(item.attrs?.title)}>{item.title}</T>{(item as any).subtitle && <p class="st-sub">{(item as any).subtitle}</p>}{item.text && <p data-afe={afe(item.attrs?.text)} set:html={renderInlineMarkdown(item.text, locale)} />}{item.duration && <span class="t mono" data-afe={afe(item.attrs?.duration)}>{item.duration}</span>}</>}
   </li>)}
 </ol>
