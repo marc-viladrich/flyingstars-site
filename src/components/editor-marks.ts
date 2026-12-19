@@ -16,8 +16,8 @@ type Address = { owner: Owner; part: 'data' | 'body'; path: Key[] };
 // verteilte Objekt, ein geteiltes {} sammelte sie über alle Elemente hinweg ein.
 const none = (): Attrs => ({});
 const present = (value: unknown) => value !== undefined && value !== null && value !== '';
-/** Direkt bearbeitbar ist nur ein einzelner Absatz ohne Faktenplatzhalter ({{…}}); alles andere geht ins Panel. */
-export const inlineText = (value: unknown) => typeof value === 'string' && !value.includes('{{') && !/\n\s*\n/.test(value);
+/** Die Adresse verweist auf die Rohvorlage im Entwurf, auch bei aufgelösten Fakten. */
+export const inlineText = (value: unknown) => typeof value === 'string';
 
 /** Die Abschnittsadresse aus den Props, nur im Editor-Build und nur für einen echten Listeneintrag (sections[i]). */
 function sectionAddress(props: object): Address | undefined {
@@ -55,7 +55,7 @@ export function sectionMarks(props: object) {
         : { owner: { collection: 'shared-lists', id: placement.list }, part: 'data', path: ['items', index] };
       return item(rendered, { entry, occurrence: `${base.owner.collection}/${base.owner.id}#${[...base.path, key, index].join('.')}` });
     },
-    /** Ein Textfeld: direkt bearbeitbar, wenn es ein schlichter Absatz ohne Platzhalter ist, sonst im Panel. */
+    /** Direkt adressierter Text, einschließlich Markdown und Platzhaltern. */
     text: (path: readonly Key[], options: { format?: 'plain' | 'inline' | 'markdown' } = {}): Attrs => {
       const value = valueAt(path);
       return base && present(value) ? field(at(path), { mode: inlineText(value) ? 'inline' : 'panel', ...options }) : none();

@@ -1225,3 +1225,11 @@ a.pack { grid-template-rows: auto auto 1fr; align-items: start; row-gap: var(--s
 .native-select { appearance: none; -webkit-appearance: none; color-scheme: dark; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 1.25rem) 50%, calc(100% - 0.9375rem) 50%; background-size: 0.3125rem 0.3125rem; background-repeat: no-repeat; }
 .native-select option { background: var(--surface); color: var(--text); font-family: var(--body); }
 input:is([type="radio"], [type="checkbox"]) { accent-color: var(--orchid); }
+
+.btn:is(.secondary,.outline), .promise:is(.action-secondary,.action-outline) .card-main.btn.primary {
+  background: transparent; color: var(--text); border-color: var(--line-strong);
+}
+.btn.outline, .promise.action-outline .card-main.btn.primary { border-color: currentColor; color: var(--accent); }
+.btn:is(.secondary,.outline):hover, .promise:is(.action-secondary,.action-outline):hover .card-main.btn.primary { background: rgb(var(--rgb-text) / 0.08); }
+.promise.action-link .card-main.btn.primary { padding: 0; border: 0; background: transparent; color: var(--accent); text-decoration: underline; }
+:is(.actions, .tm-more, .steps-more) .btn:is(.outline, .secondary) { white-space: normal; height: auto; min-height: 3rem; padding-block: var(--space-2); overflow-wrap: anywhere; }

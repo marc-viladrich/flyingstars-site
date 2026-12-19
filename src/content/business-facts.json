@@ -110,5 +110,45 @@
     "asOf": "2026-11-15",
     "source": "Moritz, Webtext Startseite (15.11.2026: „jährlich über 30 Shows“)",
     "status": "existing-claim"
+  },
+  "planningWeeksMin": {
+    "value": 1,
+    "unit": "Wochen",
+    "scope": "Untere Grenze der regulären Planungszeit (1–8 Wochen; Express unter 14 Tagen separat)",
+    "asOf": "2026-12-19",
+    "source": "Bestehende Ablauftexte auf Startseite und Werbeseite (1–8 Wochen Planungsvorlauf)",
+    "status": "existing-claim"
+  },
+  "planningWeeksMax": {
+    "value": 8,
+    "unit": "Wochen",
+    "scope": "Obere Grenze der regulären Planungszeit (1–8 Wochen; Empfehlung 2–3 Monate separat)",
+    "asOf": "2026-12-19",
+    "source": "Bestehende Ablauftexte auf Startseite und Werbeseite (1–8 Wochen Planungsvorlauf)",
+    "status": "existing-claim"
+  },
+  "setupLeadHours": {
+    "value": 3.5,
+    "unit": "hours",
+    "scope": "Vorlaufzeit vor Ort für Aufbau, Technik-Check und Freigabe vor Showbeginn",
+    "asOf": "2026-12-19",
+    "source": "Bestehende Ablauftexte (Startseite, Werbung, Hochzeit, Indoor) und FAQ Ablauf/Platz",
+    "status": "existing-claim"
+  },
+  "offerDronesMin": {
+    "value": 100,
+    "unit": "Drohnen",
+    "scope": "Untere Grenze der regulären Outdoor-Drohnenspanne im Angebot (nicht Indoor-Sonderpaket)",
+    "asOf": "2026-12-19",
+    "source": "Bestehende Website-Texte (Startseite, FAQ Wer ist FlyingStars / Wieso FlyingStars); getrennt vom Rekordwert maxShowDrones",
+    "status": "existing-claim"
+  },
+  "offerDronesMax": {
+    "value": 1000,
+    "unit": "Drohnen",
+    "scope": "Obere Richtgröße der vermarkteten Drohnenspanne (100–1000+); getrennt vom historischen Einzelshow-Rekord maxShowDrones (700) und Statia (702)",
+    "asOf": "2026-12-19",
+    "source": "Bestehende Website-Texte (Startseite #warum-drohnen, Tempo-Fakten, FAQ Wer ist FlyingStars)",
+    "status": "existing-claim"
   }
 }

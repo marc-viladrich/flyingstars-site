@@ -4,16 +4,16 @@ tags: [faq-planung]
 order: 1
 draft: false
 translationContractVersion: 2
-translationSourceHash: 6a9244784e11ffdc760b6eeed7a8654fd925691e901fcd5fb12b99778a9e4fb1
+translationSourceHash: 1b83238fa5f40509f1eecd557bbaebe38feeaaf11a2dc88ab6bb92b121dbc898
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 6a9244784e11ffdc760b6eeed7a8654fd925691e901fcd5fb12b99778a9e4fb1
+  sourceFingerprint: 1b83238fa5f40509f1eecd557bbaebe38feeaaf11a2dc88ab6bb92b121dbc898
   fields:
     - address: /body
-      sourceFingerprint: fc98eb7e341fc2563bb785113ec6005a1f8d3340ff2842460881dd90fc556639
-      targetFingerprint: 6470d2759a47ea899fa2f03e46e79e710cb015d91fbd3e0501b515e15e1bd92b
+      sourceFingerprint: b20ef13ca5cefe0da8b045a83bac5fd1174e0c6bce76d80cbee74baaaea7269a
+      targetFingerprint: 56e8fe2ca0518ce2e5db723a3ac2dbe419c9e34d050980a172ba40732e57e567
       status: adopted-existing
     - address: /question
       sourceFingerprint: f70facafe831632212cfc015f8adab11d0908f4f35de8c15a61a44fbefb2ec6b
@@ -21,4 +21,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-After your enquiry we talk together about your ideas. Then we send you our fixed quote. And that’s what it stays at – no surprises! A site visit is rarely necessary. Over the following weeks we plan the choreography, the motifs, the music and the organisation together. You are as involved as much or as little as you like. We take care of the permits. On the day of the show we start setting up around 3.5 hours before take-off. Shortly before, we set up the safety area. The drone ballet lasts 13 minutes on average, and then we pack up.
+After your enquiry we talk together about your ideas. Then we send you our fixed quote. And that’s what it stays at – no surprises! A site visit is rarely necessary. Over the following weeks we plan the choreography, the motifs, the music and the organisation together. You are as involved as much or as little as you like. We take care of the permits. On the day of the show we start setting up around {{facts.setupLeadHours}} hours before take-off. Shortly before, we set up the safety area. The drone ballet lasts {{duration.outdoor.typical}} minutes on average, and then we pack up.

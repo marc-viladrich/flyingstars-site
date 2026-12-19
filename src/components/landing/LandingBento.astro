@@ -38,7 +38,7 @@ const img = lead.image ? await optimizedImage(lead.image.src, 960, 720) : undefi
       </div>
     </article>
     {items.map((it, i) => (
-      <IconFeature class="lb-cell lb-feat" icon={it.icon} title={it.title} text={factText(it.text,locale)} level={T} attrs={m.item(['items', i])} titleAttrs={m.text(['items', i, 'title'])} textAttrs={m.text(['items', i, 'text'], { format: 'markdown' })}>{it.subtitle && <p slot="sub" class="lb-sub">{it.subtitle}</p>}</IconFeature>
+      <IconFeature class="lb-cell lb-feat" icon={it.icon} title={it.title} text={it.text} level={T} attrs={m.item(['items', i])} titleAttrs={m.text(['items', i, 'title'])} textAttrs={m.text(['items', i, 'text'], { format: 'markdown' })}>{it.subtitle && <p slot="sub" class="lb-sub">{it.subtitle}</p>}</IconFeature>
     ))}
   </div>
   {closing ? <CtaBox {...closing} level={T} class="lb-close" /> : cta && <div class="lb-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a></div>}

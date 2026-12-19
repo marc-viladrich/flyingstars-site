@@ -14,6 +14,10 @@
     return choice ? choice === 'paused' : reduce.matches;
   }
   function apply() {
+    var editing = !root.classList.contains('native-editor-preview');
+    var wasStatic = root.hasAttribute('data-static-scenes');
+    root.toggleAttribute('data-static-scenes', editing);
+    if (!editing && wasStatic) document.dispatchEvent(new Event('flyingstars:scenes-live'));
     var want = paused();
     if (root.classList.contains('motion-paused') === want) return;
     root.classList.toggle('motion-paused', want);
@@ -21,5 +25,15 @@
     document.dispatchEvent(new Event('flyingstars:motion-change'));
   }
   apply();
+  // 0.10 patches do not dispatch the presentation lifecycle yet.
+  var pending;
+  new MutationObserver(function (mutations) {
+    if (!root.hasAttribute('data-static-scenes') || !window.flyingStarsPosters) return;
+    if (!mutations.some(function (m) { return m.type === 'attributes' || Array.from(m.addedNodes).some(function (n) {
+      return n.matches?.('[data-scene-poster]') || n.querySelector?.('[data-scene-poster]');
+    }); })) return;
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(function () { window.flyingStarsPosters().catch(console.warn); });
+  }).observe(root, {subtree:true, childList:true, attributes:true, attributeFilter:['data-himmel-figure','data-reel-order']});
   new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['class'] });
 })();

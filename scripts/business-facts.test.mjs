@@ -16,14 +16,15 @@ test('Geschäftsfakten tragen Geltungsbereich und Stand; strukturierte Referenze
  assert.ok(roundedShowsAllowed(150));assert.ok(!roundedShowsAllowed(178));
 });
 test('Prosa-Driftbericht erfasst alle aktuellen Blätter und meldet zentrale sowie lokale Wertänderungen',()=>{
- const docs=businessDocuments(),result=businessDrift(docs);assert.deepEqual(result.drift,[]);assert.ok(result.checked.length>50);
+ const docs=businessDocuments(),result=businessDrift(docs);assert.deepEqual(result.drift,[]);assert.ok(result.checked.length>=40);
  // Ohne Fließtext-Verwendung kann nichts abweichen. Diese Menge ist ausdrücklich: die Flughöhe steht seit Moritz' Texten
  // (Runde 4, 15.11.2026) in keinem Text mehr; kehrt sie zurück, prüft der Wächter sie wieder. Das Drohnengewicht (rund
  // 300 g) stand nur in der Säule „Gebaut in der EU“ der Startseite, die seit Runde 14 (21.11.2026, Moritz) entfällt.
  const used=new Set(result.checked.map(d=>d.fact));
- // Neben ungenutzten Fakten (droneWeightGrams, maxAltitudeMetres) stehen die zentralen Kennzahlen (showsTotal, showsFloor,
- // maxShowDrones, foundedYear, showsPerYear) jetzt über {{facts.*}} / {fact} als SSOT statt als hartcodierte Prosa.
- assert.deepEqual(Object.keys(BUSINESS_FACTS).filter(fact=>!used.has(fact)),['droneWeightGrams','maxAltitudeMetres','showsTotal','showsFloor','maxShowDrones','foundedYear','showsPerYear']);
+ // Neben ungenutzten Fakten (droneWeightGrams, maxAltitudeMetres) stehen die zentralen Kennzahlen (responseHours,
+ // renewablePercent, showsTotal, showsFloor, maxShowDrones, foundedYear, showsPerYear, planningWeeksMin/Max,
+ // setupLeadHours, offerDronesMin/Max) jetzt über {{facts.*}} / {fact} als SSOT statt als hartcodierte Prosa.
+ assert.deepEqual(Object.keys(BUSINESS_FACTS).filter(fact=>!used.has(fact)),['responseHours','renewablePercent','droneWeightGrams','maxAltitudeMetres','showsTotal','showsFloor','maxShowDrones','foundedYear','showsPerYear','planningWeeksMin','planningWeeksMax','setupLeadHours','offerDronesMin','offerDronesMax']);
  for(const fact of Object.keys(BUSINESS_FACTS).filter(fact=>used.has(fact))){
   const changed=structuredClone(BUSINESS_FACTS);changed[fact].value++;
   assert.ok(businessDrift(docs,changed).drift.some(d=>d.fact===fact),fact);

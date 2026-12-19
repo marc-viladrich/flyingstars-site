@@ -14,16 +14,15 @@ const ids = [...new Set([...css.matchAll(/#([a-z][\w-]*)/g)].map((m) => m[1]))];
 const schwarm = read('src/scripts/himmel/schwarm.ts');
 const station = (id) => schwarm.split('\n').find((line) => line.includes(`sel: '#${id}'`));
 
-test('himmel.css reserviert Platz nur an Stationen des Schwarms', () => {
-  assert.deepEqual(ids.sort(), ['warum-drohnen']);
-  for (const id of ids) assert.ok(station(id), `#${id} ist keine Station in schwarm.ts`);
-  // Fläche unter dem Text für die Show-Folge. #projekte reserviert seit Runde 7 keinen eigenen Platz mehr (normaler Abstand).
-  assert.match(station('warum-drohnen'), /folge: true/);
+test('himmel.css reserviert Platz nur über section-lokale Bühnen (.text-media.has-reel .tm-stage) und schwarm.ts bindet sie', () => {
+  assert.deepEqual(ids, []);
+  assert.match(css, /html\.stages \.text-media\.has-reel \.tm-stage/);
+  assert.match(schwarm, /has-reel|\.tm-stage|data-reel-stage/);
 });
 
-test('jede Station mit reserviertem Platz ist in DE, EN und NL eine Section der Startseite', () => {
+test('die Startseite nutzt expliziten mediaMode: reel in DE, EN und NL', () => {
   for (const file of ['src/content/pages/index.yaml', 'src/content/pages/en/index.yaml', 'src/content/pages/nl/index.yaml']) {
     const yaml = read(file);
-    for (const id of ids) assert.match(yaml, new RegExp(`^\\s+id: ${id}$`, 'm'), `${file}: id ${id} fehlt`);
+    assert.match(yaml, /^\s+mediaMode:\s*reel$/m, `${file}: mediaMode: reel fehlt`);
   }
 });

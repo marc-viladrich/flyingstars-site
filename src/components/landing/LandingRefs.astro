@@ -50,7 +50,8 @@ const cardMarks = (at: number) => at < 0 ? {} : { titleAttrs: m.text(['cards', a
       {`Hintergrund-Formation: ${SKY_LABELS[skyFigure ?? 'statia-oranjestad'] ?? skyFigure}`}
     </p>}
   </SectionHead>
-  <div class="projects" data-afe={afe(m.list(['projects']))}>{list.map(({ p, card, at, ctrl }, i) => <div class="ref-item" data-afe={afe(m.item(['projects', i], p))}>
+  {editor && (id === 'projekte' || skyFigure) && skyFigure !== 'none' && <canvas data-scene-poster="figure" aria-label={SKY_LABELS[skyFigure ?? 'statia-oranjestad']} />}
+  <div class="projects"  data-afe={afe(m.list(['projects']))}>{list.map(({ p, card, at, ctrl }, i) => <div class="ref-item" data-afe={afe(m.item(['projects', i], p))}>
     <ProjectCard project={p} i={i} level={index === 0 ? 'h2' : 'h3'} year={!cards.length} reelTeaser homeStill title={card?.title} kicker={card?.kicker} summary={card?.text} {...cardMarks(at)} />
     {ctrl && <TeaserToggle labels={ctrl} />}
   </div>)}</div>

@@ -75,7 +75,29 @@ export async function createContentSources(root) {
     ...await load('src/schemas/motifs-registry.mjs'), ...await load('src/schemas/configurator-playlists.mjs'),
   };
   const ui = JSON.parse(readFileSync(path.join(root, 'src/i18n/ui.json'), 'utf8'));
-  const uiSchema = z.object(Object.fromEntries(Object.keys(ui).map((key) => [key, z.object({de: fieldPolicy(z.string().min(1), 'translatable'), en: fieldPolicy(z.string().min(1), 'translatable'), nl: fieldPolicy(z.string().min(1), 'translatable')}).strict()]))).strict().meta({'x-afe': {derivedNote: 'Ändert diesen gemeinsamen Übersetzungswert an allen Stellen, die denselben Wörterbuchschlüssel verwenden.'}});
+  const consentLabels = {
+    title:'Überschrift',summary:'Einleitung',choices:'Beschriftung der Schaltergruppe',
+    analytics:'Besucherstatistik',ads:'Werbung',privacy:'Link zum Datenschutz',
+    reject:'Ablehnen',accept:'Akzeptieren',save:'Auswahl speichern',reopen:'Erneut öffnen',
+    revision:'Geänderte Zwecke',storageError:'Hinweis bei Speicherfehler',
+  };
+  const consentGroups = {
+    title:'Cookie-Banner · Texte',summary:'Cookie-Banner · Texte',choices:'Cookie-Banner · Texte',
+    privacy:'Cookie-Banner · Texte',revision:'Cookie-Banner · Texte',storageError:'Cookie-Banner · Texte',
+    analytics:'Cookie-Banner · Kategorien & Buttons',ads:'Cookie-Banner · Kategorien & Buttons',
+    reject:'Cookie-Banner · Kategorien & Buttons',accept:'Cookie-Banner · Kategorien & Buttons',
+    save:'Cookie-Banner · Kategorien & Buttons',reopen:'Cookie-Banner · Kategorien & Buttons',
+  };
+  const uiSchema = z.object(Object.fromEntries(Object.keys(ui).map(key=>{
+    const suffix=key.startsWith('consent.')?key.slice(8):null;
+    const label=suffix?consentLabels[suffix]??suffix:null;
+    const group=suffix?consentGroups[suffix]??'Cookie-Banner · Texte':null;
+    const message=z.object(Object.fromEntries(['de','en','nl'].map(locale=>{
+      const text=fieldPolicy(z.string().min(1),'translatable');
+      return [locale,label?text.describe(locale.toUpperCase()).meta({'x-afe':{translatable:true,label:locale.toUpperCase(),group}}):text];
+    }))).strict();
+    return [key,label?message.meta({'x-afe':{group,label,order:-1}}):message];
+  }))).strict().meta({'x-afe': {derivedNote: 'Ändert diesen gemeinsamen Übersetzungswert an allen Stellen, die denselben Wörterbuchschlüssel verwenden.'}});
   const singletons = new Map(SINGLETONS.map(([id, collection, file, schemaName, prefix = id.split('/')[0]]) => {
     if (!schemas[schemaName]) throw Error(`Schema fehlt: ${schemaName}`);
     return [id, {id, prefix, address: {collection, id: 'configuration'}, file, locator: {kind: 'document'}, format: 'json', schema: schemas[schemaName]}];

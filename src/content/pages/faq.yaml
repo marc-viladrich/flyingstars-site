@@ -22,5 +22,5 @@ sections:
   - type: contactForm
     kicker: Kontakt
     headline: Weitere *Fragen*?
-    text: Wir beantworten sie gerne und antworten innerhalb von 48 Stunden.
+    text: "Wir beantworten sie gerne und antworten innerhalb von {{facts.responseHours}} Stunden."
     _key: k_7c50c933d69ebe56c4ac

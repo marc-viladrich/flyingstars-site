@@ -106,7 +106,7 @@ sections:
       - { icon: chart-line, title: KPI-orientiert, text: "Die Ergebnisse zählen: Wir arbeiten mit euch zusammen, um Erfolge zu messen.", "_key": "k_cee3e178d47544d71e22" }
     closing:
       headline: Ein Projekt für eure Kund:innen?
-      text: Erzählt uns davon. Wir melden uns innerhalb von 48 Stunden und stimmen alles Weitere vertraulich mit euch ab.
+      text: "Erzählt uns davon. Wir melden uns innerhalb von {{facts.responseHours}} Stunden und stimmen alles Weitere vertraulich mit euch ab."
       button: { label: Als Agentur anfragen, href: "/kontakt/?anlass=agenturen" }
     _key: k_35809e7974828f33e234
 
@@ -140,9 +140,9 @@ sections:
     kicker: Ablauf
     headline: In drei Schritten zur *Show*
     steps:
-      - { title: "#1 Anfrage", text: "Ihr erzählt uns von Datum, Ort und Anlass. Wir melden uns innerhalb von 48 Stunden zurück, um ein Erstgespräch zu vereinbaren. Eine Begehung ist dank Satellitendaten fast nie nötig.", duration: 48 h, "_key": "k_e01bd8edb2e65fef3485" }
-      - { title: "#2 Planung", text: "Wir entwickeln die Choreo samt Motiven und Musik. Ihr seid so viel involviert, wie ihr möchtet. Mit Zustimmung der Grundstücks­eigentümer:innen holen wir alle Genehmigungen ein.", duration: 1–8 Wochen, "_key": "k_b22b05daa48eb35fd92c" }
-      - { title: "#3 Showtag", text: "Wir kümmern uns um alles: Aufbau dreieinhalb Stunden vor der Aufführung, Sicherheit, Abbau. Die Drohnen-Werbung selbst läuft für {{duration.outdoor.min}} bis {{duration.outdoor.max}} Minuten.", duration: "3,5 h Aufbau · {{duration.outdoor.min}}–{{duration.outdoor.max}} Min Show", "_key": "k_9ebfd8a7c65e0d2211e6" }
+      - { title: "#1 Anfrage", text: "Ihr erzählt uns von Datum, Ort und Anlass. Wir melden uns innerhalb von {{facts.responseHours}} Stunden zurück, um ein Erstgespräch zu vereinbaren. Eine Begehung ist dank Satellitendaten fast nie nötig.", duration: "{{facts.responseHours.hours}}", "_key": "k_e01bd8edb2e65fef3485" }
+      - { title: "#2 Planung", text: "Wir entwickeln die Choreo samt Motiven und Musik. Ihr seid so viel involviert, wie ihr möchtet. Mit Zustimmung der Grundstücks­eigentümer:innen holen wir alle Genehmigungen ein.", duration: "{{facts.planningWeeksMin}}–{{facts.planningWeeksMax}} Wochen", "_key": "k_b22b05daa48eb35fd92c" }
+      - { title: "#3 Showtag", text: "Wir kümmern uns um alles: Aufbau dreieinhalb Stunden vor der Aufführung, Sicherheit, Abbau. Die Drohnen-Werbung selbst läuft für {{duration.outdoor.min}} bis {{duration.outdoor.max}} Minuten.", duration: "{{facts.setupLeadHours.hours}} Aufbau · {{duration.outdoor.min}}–{{duration.outdoor.max}} Min Show", "_key": "k_9ebfd8a7c65e0d2211e6" }
     _key: k_a7152263e0461f67ead9
 
   # Entwurf für Moritz: Standortkarte kompakt wie auf allen Seiten (Marc, 17.11.2026), Zonen erklären sich per Popover,
@@ -156,7 +156,7 @@ sections:
     quality:
       - { title: Betriebs­genehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
       - { title: EU-weit nach EASA-Regeln, text: "Shows in der ganzen EU, auch in Österreich und den Niederlanden", icon: permit, logo: /brand/logos/quali-easa-weiss.png, cleared: true, "_key": "k_5a63e48e8e1aaad88bfe" }
-      - { title: 100 % Ökostrom von naturstrom, text: für die ganze Flotte, icon: leaf, logo: /brand/logos/quali-naturstrom.svg, cleared: true, "_key": "k_0a1a774c6de0621af71d" }
+      - { title: "{{facts.renewablePercent}} Ökostrom von naturstrom", text: für die ganze Flotte, icon: leaf, logo: /brand/logos/quali-naturstrom.svg, cleared: true, "_key": "k_0a1a774c6de0621af71d" }
     safetyRef: safety-concept
     _key: k_c4fd3256a7a568abb827
 

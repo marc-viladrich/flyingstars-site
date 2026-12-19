@@ -1,2 +1,2 @@
-// Bühnen aus plan() (schwarm.ts) als Obermenge: index.ts lädt den Schwarm nur, wenn die Seite eine hat (Wächter: himmel-perf.test.mjs)
-export const STAGES = '#inquiry-form, #anlaesse, #warum-drohnen, #projekte, #preise, #ueber, #choreografie, #unterschied, #agenturen';
+// Obermenge der Bühnen aus plan() für den verzögerten Import.
+export const STAGES = '#inquiry-form, #anlaesse, [data-reel-order], #projekte, #preise, #ueber, #choreografie, #unterschied, #agenturen';

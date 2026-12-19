@@ -1,18 +1,20 @@
 import facts from './business-facts.json' with {type:'json'};
 export const BUSINESS_FACTS=facts;
 /** @typedef {{fact:string,display?:string}} BusinessRef */
-const percent=(n,locale='de')=>locale==='de'?`${n} %`:`${n}%`;
+const decimal=(n,locale='de')=>Number.isInteger(n)?String(n):String(n).replace('.',locale==='en'?'.':',');
+const percent=(n,locale='de')=>locale==='de'?`${decimal(n,locale)} %`:`${decimal(n,locale)}%`;
 /** @param {string|number|BusinessRef} value */
 export function businessValue(value,locale='de',source=facts){
  if(!value||typeof value!=='object')return value;
  const entry=source&&Object.hasOwn(source,value.fact)?source[value.fact]:undefined;
  const n=entry?.value;if(n===undefined)throw Error(`Unbekannter Geschäftsfakt: ${value.fact}`);
- if(value.display==='plus')return `${n}+`;
- if(value.display==='hours')return `${n} h`;
- if(value.display==='shows')return `${n} ${locale==='de'?'Shows':'shows'}`;
- if(value.display==='discount')return `−${n} %`;
+ const num=decimal(n,locale);
+ if(value.display==='plus')return `${num}+`;
+ if(value.display==='hours')return `${num} ${locale==='nl'?'u':'h'}`;
+ if(value.display==='shows')return `${num} ${locale==='de'?'Shows':'shows'}`;
+ if(value.display==='discount')return `−${num} %`;
  if(value.display==='percent')return percent(n,locale);
- return String(n);
+ return num;
 }
 export const BUSINESS_DISPLAYS=Object.freeze(['number','plus','hours','shows','discount','percent']);
 /**

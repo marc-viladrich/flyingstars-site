@@ -30,9 +30,9 @@
     "nl": "Deze pagina bestaat niet. Chopper helpt jullie verder."
   },
   "base.100GreenElectricityForTheEntireFleet": {
-    "de": "100 % Ökostrom für die ganze Flotte.",
-    "en": "100% green electricity for the entire fleet",
-    "nl": "100% groene stroom voor de hele vloot"
+    "de": "{{facts.renewablePercent}} Ökostrom für die ganze Flotte.",
+    "en": "{{facts.renewablePercent}} green electricity for the entire fleet",
+    "nl": "{{facts.renewablePercent}} groene stroom voor de hele vloot"
   },
   "base.closeMenu": {
     "de": "Menü schließen",
@@ -180,14 +180,14 @@
     "nl": "Techniek, programmering en achtergrond­verhalen, geschreven door {v0} uit ons team."
   },
   "blogindex.tellUsWhatYouDLikeToKnowWeLl": {
-    "de": "Schreibt uns, was ihr wissen wollt. Wir antworten innerhalb von 48 Stunden.",
-    "en": "Tell us what you'd like to know. We'll reply within 48 hours.",
-    "nl": "Schrijf ons wat jullie willen weten. We antwoorden binnen 48 uur."
+    "de": "Schreibt uns, was ihr wissen wollt. Wir antworten innerhalb von {{facts.responseHours}} Stunden.",
+    "en": "Tell us what you'd like to know. We'll reply within {{facts.responseHours}} hours.",
+    "nl": "Schrijf ons wat jullie willen weten. We antwoorden binnen {{facts.responseHours}} uur."
   },
   "blogpost.aDateLocationAndOccasionAreEnoughForAnInitial": {
-    "de": "Datum, Ort und Anlass reichen für eine erste Einschätzung. Wir antworten innerhalb von 48 Stunden.",
-    "en": "A date, location and occasion are enough for an initial assessment. We'll reply within 48 hours.",
-    "nl": "Een datum, locatie en gelegenheid zijn genoeg voor een eerste inschatting. We antwoorden binnen 48 uur."
+    "de": "Datum, Ort und Anlass reichen für eine erste Einschätzung. Wir antworten innerhalb von {{facts.responseHours}} Stunden.",
+    "en": "A date, location and occasion are enough for an initial assessment. We'll reply within {{facts.responseHours}} hours.",
+    "nl": "Een datum, locatie en gelegenheid zijn genoeg voor een eerste inschatting. We antwoorden binnen {{facts.responseHours}} uur."
   },
   "blogpost.aboutTheAuthor": {
     "de": "Über den Autor",
@@ -3430,9 +3430,9 @@
     "nl": "Droneshow boeken & kosten bespreken"
   },
   "preise.contactText": {
-    "de": "Baut mit uns eure Drohnenshow, klärt den Preis oder reserviert einen der freien Termine 2027 oder 2028. Wir antworten innerhalb von 48 Stunden.",
-    "en": "Build your drone show with us, clarify the price or reserve one of the free dates in 2027 or 2028. We reply within 48 hours.",
-    "nl": "Bouw met ons jullie droneshow, bespreek de prijs of reserveer een van de vrije data in 2027 of 2028. We antwoorden binnen 48 uur."
+    "de": "Baut mit uns eure Drohnenshow, klärt den Preis oder reserviert einen der freien Termine 2027 oder 2028. Wir antworten innerhalb von {{facts.responseHours}} Stunden.",
+    "en": "Build your drone show with us, clarify the price or reserve one of the free dates in 2027 or 2028. We reply within {{facts.responseHours}} hours.",
+    "nl": "Bouw met ons jullie droneshow, bespreek de prijs of reserveer een van de vrije data in 2027 of 2028. We antwoorden binnen {{facts.responseHours}} uur."
   },
   "preise.drones": {
     "de": "{n} Drohnen",
@@ -6965,9 +6965,9 @@
     "nl": "Bedrijven"
   },
   "site.droneShowsForBusinessesCitiesFestivalsAndWeddingsDesignPermits": {
-    "de": "FlyingStars ist ein Anbieter individueller Drohnenshows in Deutschland und weltweit. Seit 2021 sind wir über 150 Shows geflogen, unter anderem für VW, REWE und die Deutsche Umwelthilfe.",
-    "en": "FlyingStars is a provider of bespoke drone shows in Germany and worldwide. Since 2021 we have flown more than 150 shows, for clients including VW, REWE and Deutsche Umwelthilfe.",
-    "nl": "FlyingStars is een aanbieder van droneshows op maat in Duitsland en wereldwijd. Sinds 2021 hebben we meer dan 150 shows gevlogen, onder meer voor VW, REWE en de Deutsche Umwelthilfe."
+    "de": "FlyingStars ist ein Anbieter individueller Drohnenshows in Deutschland und weltweit. Seit {{facts.foundedYear}} sind wir über {{facts.showsFloor}} Shows geflogen, unter anderem für VW, REWE und die Deutsche Umwelthilfe.",
+    "en": "FlyingStars is a provider of bespoke drone shows in Germany and worldwide. Since {{facts.foundedYear}} we have flown more than {{facts.showsFloor}} shows, for clients including VW, REWE and Deutsche Umwelthilfe.",
+    "nl": "FlyingStars is een aanbieder van droneshows op maat in Duitsland en wereldwijd. Sinds {{facts.foundedYear}} hebben we meer dan {{facts.showsFloor}} shows gevlogen, onder meer voor VW, REWE en de Deutsche Umwelthilfe."
   },
   "site.legalNotice": {
     "de": "Impressum",
@@ -7030,9 +7030,9 @@
     "nl": "Aan het eind van het pad wachten twee ringen"
   },
   "steps.foundersReply": {
-    "de": "Wir ({names}) antworten euch innerhalb von 48 Stunden.",
-    "en": "We ({names}) will reply within 48 hours.",
-    "nl": "Wij ({names}) antwoorden jullie binnen 48 uur."
+    "de": "Wir ({names}) antworten euch innerhalb von {{facts.responseHours}} Stunden.",
+    "en": "We ({names}) will reply within {{facts.responseHours}} hours.",
+    "nl": "Wij ({names}) antwoorden jullie binnen {{facts.responseHours}} uur."
   },
   "team.photoComingSoon": {
     "de": "Foto folgt",

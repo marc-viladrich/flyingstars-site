@@ -191,7 +191,7 @@ test('tokenCatalog & resolveToken resolve live values across all namespaces and 
     { id: 'site/contact', data: { email: 'live@flyingstars.art', phone: '0201 123 456', mobile: '0157 000 111' } },
     { id: 'site/price-model', data: { base: { price: 8500, drones: 100 }, perDrone: 80, drones: { min: 100, max: 1500 }, tiers: [{ id: 'freie-hand', surcharge: 0 }, { id: 'gemeinsam', surcharge: 3100 }, { id: 'detail', surcharge: 9900 }], discounts: { early: { percent: 12, minDrones: 150 } } } },
     { id: 'site/show-duration', data: { outdoor: { min: 11, max: 24, typical: 14 }, indoor: { min: 5, max: 8 } } },
-    { id: 'site/business-facts', data: { showsFloor: { value: 200, unit: 'Shows' }, maxShowDrones: { value: 1000, unit: 'Drohnen' }, renewablePercent: { value: 100, unit: 'percent' } } },
+    { id: 'site/business-facts', data: { showsFloor: { value: 200, unit: 'Shows' }, maxShowDrones: { value: 1000, unit: 'Drohnen' }, renewablePercent: { value: 100, unit: 'percent' }, responseHours: { value: 36, unit: 'hours' }, planningWeeksMin: { value: 2, unit: 'Wochen' }, planningWeeksMax: { value: 9, unit: 'Wochen' }, setupLeadHours: { value: 4.5, unit: 'hours' }, offerDronesMin: { value: 120, unit: 'Drohnen' }, offerDronesMax: { value: 1200, unit: 'Drohnen' } } },
     { id: 'site/project-facts', data: { airpower24: { date: '2024-09-05', client: 'Air Power Live', drones: 250 } } },
   ];
 
@@ -229,6 +229,20 @@ test('tokenCatalog & resolveToken resolve live values across all namespaces and 
 
   assert.equal(resolveToken('facts.renewablePercent', liveRecords, 'de').previewValue, '100 %');
   assert.equal(resolveToken('facts.renewablePercent', liveRecords, 'en').previewValue, '100%');
+  assert.equal(resolveToken('facts.responseHours.hours', liveRecords, 'de').previewValue, '36 h');
+  assert.equal(resolveToken('facts.responseHours.hours', liveRecords, 'nl').previewValue, '36 u');
+  assert.equal(resolveToken('facts.setupLeadHours', liveRecords, 'de').previewValue, '4,5');
+  assert.equal(resolveToken('facts.setupLeadHours', liveRecords, 'en').previewValue, '4.5');
+  assert.equal(resolveToken('facts.setupLeadHours.hours', liveRecords, 'de').previewValue, '4,5 h');
+  assert.equal(resolveToken('facts.setupLeadHours.hours', liveRecords, 'en').previewValue, '4.5 h');
+  assert.equal(resolveToken('facts.setupLeadHours.hours', liveRecords, 'nl').previewValue, '4,5 u');
+  assert.equal(resolveToken('facts.planningWeeksMin', liveRecords, 'de').previewValue, '2');
+  assert.equal(resolveToken('facts.planningWeeksMax', liveRecords, 'de').previewValue, '9');
+  assert.equal(resolveToken('facts.offerDronesMin', liveRecords, 'de').previewValue, '120');
+  assert.equal(resolveToken('facts.offerDronesMax.plus', liveRecords, 'de').previewValue, '1200+');
+  for (const expected of ['facts.planningWeeksMin', 'facts.planningWeeksMax', 'facts.setupLeadHours', 'facts.setupLeadHours.hours', 'facts.responseHours.hours', 'facts.offerDronesMin', 'facts.offerDronesMax', 'facts.offerDronesMax.plus']) {
+    assert.ok(catalogDe.some(c => c.token === expected), `tokenCatalog enthält ${expected}`);
+  }
 
   assert.equal(resolveToken('unknown.token', liveRecords, 'de'), null);
 });

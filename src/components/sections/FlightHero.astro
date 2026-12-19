@@ -1,4 +1,5 @@
 ---
+import { buttonClass } from '../../lib/button-variant.mjs';
 import EditableText from '../EditableText.astro';
 import MediaFrame from '../MediaFrame.astro';
 import FactList from '../FactList.astro';
@@ -26,7 +27,7 @@ const small = await optimizedImage(poster.src, 720);
 // Telefon-Knopf mit Lucide-Telefon (Runde 16, Marc: Porträts im Seitenkopf „passen so nicht“)
 const tel = Boolean(secondary && localHref(secondary.href).startsWith('tel:'));
 const sources = video === videos.showreel ? heroVideoSources() : undefined;
-// Editor-Marker (editor-marks.ts): Knopftext direkt bearbeitbar (ohne Faktenplatzhalter), die wechselnden Wörter als Liste
+// Editor-Marker (editor-marks.ts): Knopftext direkt bearbeitbar, die wechselnden Wörter als Liste
 // im Panel (sie wechseln im Bild, ein direktes Bearbeiten träfe nur das gerade sichtbare Wort).
 const m = sectionMarks(Astro.props);
 const hasHeadlineToken = headline.includes('{{');
@@ -54,8 +55,8 @@ const statItems = (stats ?? []).map((item, i) => ({
          Zeilen (.hl, white-space: pre-line), das wechselnde Wort steht als dritte Zeile im Verlauf (site.ts blendet über).
          Im HTML steht nur das erste Wort: ohne JavaScript und bei reduzierter Bewegung bleibt es stehen. */}
     <h1 id="hero-h">{eyebrow && <><span class="kicker mono">{eyebrow}</span>{' '}</>}<span class="hl" data-afe={afe(hasHeadlineToken ? m.text(['headline'], { format: 'inline' }) : undefined)}>{hasHeadlineToken ? <Accent text={fact(headline)} {...NO_PROVENANCE} /> : <Accent text={headline} />}</span>{words && words.length > 0 && <> <span class="word" data-afe={afe(m.panel(['words']))} data-rotate={words.map(word => `${word.value}.`).join('|')}><span class="w on">{`${words[0].value}.`}</span></span></>}</h1>
-    <p class="lead" data-afe={afe(m.text(['text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(text), locale)} />
-    <div class="actions"><a class="btn primary" href={localHref(cta.href)} data-track="cta_hero"><EditableText text={fact(cta.label)} attrs={m.text(['cta', 'label'])} /></a>{secondary && (tel ? <a class="btn" href={localHref(secondary.href)}><Icon name="phone" size={16} class="call-ico" />{fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')}</a> : <a class="btn" href={localHref(secondary.href)}>{fact(secondary.label)}</a>)}</div>
+    <p class="lead" data-afe-source={m.on ? text : undefined} data-afe={afe(m.text(['text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(text), locale)} />
+    <div class="actions"><a class={buttonClass(cta)} href={localHref(cta.href)} data-track="cta_hero"><EditableText text={fact(cta.label)} attrs={m.text(['cta', 'label'])} /></a>{secondary && (tel ? <a class={buttonClass(secondary,'btn')} href={localHref(secondary.href)} data-afe={afe(m.panel(['secondary','href']))}><Icon name="phone" size={16} class="call-ico" /><EditableText text={fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')} attrs={m.text(['secondary','label'])} /></a> : <a class={buttonClass(secondary,'btn')} href={localHref(secondary.href)} data-afe={afe(m.panel(['secondary','href']))}><EditableText text={fact(secondary.label)} attrs={m.text(['secondary','label'])} /></a>)}</div>
   </div>
   {statItems.length > 0 && <FactList items={statItems} variant="spec" label={t('flighthero.keyFacts')} attrs={m.list(['stats'])} />}
 </section>

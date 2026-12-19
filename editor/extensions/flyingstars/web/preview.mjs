@@ -21,3 +21,25 @@ export function attributePolicy(node,name){
   }
   return undefined;
 }
+
+// The frame and inspector run in separate realms. Read the actual server
+// verdict from the active frame, including 0.10 where no hook is dispatched.
+export function logoStatus(src,doc=globalThis.document){
+  const view=doc?.getElementById?.('site-frame')?.contentDocument??doc;
+  for(const node of view?.querySelectorAll?.('[data-logo-status]')??[]){
+    for(const entry of [].concat(JSON.parse(node.dataset.logoStatus))){
+      if(entry.src===src && entry.display!=='text')return {display:entry.display,reason:entry.reason};
+    }
+  }
+}
+// The Astro document owns the bundled scene code. No scene engine or server
+// modules enter the editor shell's browser graph.
+export async function presentPreview({document,mode,signal,snapshotId}){
+  if(signal?.aborted)return 'document';
+  const hosts=document.querySelectorAll('[data-scene-poster]');
+  if(mode==='preview'||!hosts.length)return 'ready';
+  const present=document.defaultView?.flyingStarsPosters;
+  if(!present)return 'document';
+  await present({signal,snapshotId});
+  return signal?.aborted?'document':'ready';
+}

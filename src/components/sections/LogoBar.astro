@@ -10,7 +10,8 @@ const { locale, t, localHref } = forPath(Astro.url.pathname);
 // (docs/DESIGN.md, Studie 6 der Designsprache-Probe). Kund:innen-Datensätze liegen unter src/content/customers/,
 // Logos unter public/brand/logos/ oder im Medienspeicher.
 // Presse- und Partnerlogos erscheinen nur mit `cleared: true` (schriftliche Freigabe), sonst Text bzw. Verlaufs-Icon.
-import { existsSync, readFileSync } from 'node:fs';
+import { logoDisplay } from '../../lib/logo-display.mjs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Section } from '../../content.config';
 import { optimizedLogo } from '../../lib/media';
@@ -24,27 +25,17 @@ const file = (path: string) => join(process.cwd(), 'public', path);
 const has = (path?: string) => Boolean(path && existsSync(file(path)));
 // optische Größe: breite Wortmarken flacher, runde Bildmarken höher, damit alle gleich schwer wirken
 const optical = (ratio: number) => Math.round(Math.min(46, Math.max(22, 30 * Math.sqrt(3 / ratio))));
-// SVGs bekommen 4 % Luft um den viewBox (sonst wirken runde Marken angeschnitten). Statt den viewBox umzuschreiben
-// (dann müsste das SVG inline in die Seite) wird die Luft als Innenabstand gesetzt: die Datei bleibt im Browser-Cache.
-const svgSize = (path: string) => {
-  const m = readFileSync(file(path), 'utf8').match(/viewBox="([\d.\s,-]+)"/);
-  if (!m) return undefined;
-  const [, , w, h] = m[1].trim().split(/[\s,]+/).map(Number);
-  return { w, h };
-};
-const pngSize = (path: string) => { const b = readFileSync(file(path)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
-// at: Position in `customers` bzw. `logos` (Editor-Marker), auch wenn ein Logo ohne Datei ausfällt
-type Mark = { name: string; src: string; srcset?: string; width: number; height: number; pad: string; detail: boolean; href?: string; at: number; source: 'customer' | 'file' | 'image'; customerId?: string };
+type Mark = { name: string; src?: string; srcset?: string; width: number; height: number; pad: string; detail: boolean; href?: string; at: number; source: 'customer' | 'file' | 'image'; customerId?: string; status: { display: string; reason?: string; src?: string } };
 
-async function resolvePublicLogo(name: string, src: string, detail: boolean, href: string | undefined, at: number, source: 'customer' | 'file', customerId?: string, fallbackSize?: { w: number; h: number }): Promise<Mark | null> {
-  if (!has(src)) return null;
-  const size = src.endsWith('.svg') ? svgSize(src) : src.endsWith('.png') ? pngSize(src) : fallbackSize;
-  if (!size || !size.w || !size.h) return null;
-  const p = src.endsWith('.svg') ? Math.max(size.w, size.h) * 0.04 : 0;
-  const ratio = (size.w + 2 * p) / (size.h + 2 * p), height = optical(ratio), width = Math.round(height * ratio);
-  // Bildkoordinaten und intrinsische Maße bleiben unverändert; nur CSS-Ausgaben werden durch 16 geteilt.
-  const pad = `${Number((p / (size.h + 2 * p) * height).toFixed(1)) / 16}rem ${Number((p / (size.w + 2 * p) * width).toFixed(1)) / 16}rem`;
-  return { name, src, width, height, pad, detail, href, at, source, customerId };
+async function resolveLogo(name: string, src: string | undefined, detail: boolean, href: string | undefined, at: number, source: Mark['source'], customerId?: string): Promise<Mark> {
+  const {display,reason,asset} = await logoDisplay(src,{optimize:optimizedLogo});
+  const base = {name,detail,href,at,source,customerId,status:{display,reason,src}};
+  if (!asset) return {...base,width:0,height:0,pad:'0'};
+  const {width:w,height:h} = asset;
+  const p = src?.endsWith('.svg') ? Math.max(w,h)*0.04 : 0;
+  const ratio = (w+2*p)/(h+2*p), height = optical(ratio), width = Math.round(height*ratio);
+  const pad = `${Number((p/(h+2*p)*height).toFixed(1))/16}rem ${Number((p/(w+2*p)*width).toFixed(1))/16}rem`;
+  return {...base,src:asset.src,srcset:asset.attributes?.srcset,width,height,pad};
 }
 
 const lists = Object.fromEntries((await getCollection('shared-lists')).map(entry => [entry.id, entry.data]));
@@ -52,40 +43,15 @@ const customers = resolveSharedList(customerList, Astro.props.customers, lists, 
 const usesCustomers = Boolean(customerList) || customers.length > 0;
 const customerMap = usesCustomers ? new Map((await getCollection('customers')).map((entry) => [entry.id, entry])) : null;
 
-const marks = (await Promise.all(
-  usesCustomers
-    ? customers.map(async (customerId, at): Promise<Mark | null> => {
-      const entry = customerMap!.get(customerId);
-      if (!entry) throw new Error(`logoBar: Kunde „${customerId}“ gibt es nicht (src/content/customers/).`);
-      const { name, logo, detail, href } = entry.data;
-      const alt = logo.alt?.trim() || name;
-      try {
-        if (logo.src.startsWith('/brand/logos/') || logo.src.endsWith('.svg')) {
-          const fallbackSize = logo.width && logo.height ? { w: logo.width, h: logo.height } : undefined;
-          return await resolvePublicLogo(alt, logo.src, detail, href, at, 'customer', entry.id, fallbackSize);
-        }
-        const img = await optimizedLogo(logo.src, 92), ratio = img.width / img.height, height = optical(ratio);
-        return { name: alt, src: img.src, srcset: img.attributes?.srcset, width: Math.round(height * ratio), height, pad: '0rem', detail, href, at, source: 'customer', customerId: entry.id };
-      } catch {}
-      return null;
-    })
-    : logos.map(async (logo, at): Promise<Mark | null> => {
-      try {
-        if (logo.file && has(logo.file)) {
-          return await resolvePublicLogo(logo.name, logo.file, logo.detail, logo.href, at, 'file');
-        }
-        if (logo.image) {
-          const img = await optimizedLogo(logo.image.src, 92), ratio = img.width / img.height, height = optical(ratio);
-          return { name: logo.name, src: img.src, srcset: img.attributes?.srcset, width: Math.round(height * ratio), height, pad: '0rem', detail: logo.detail, href: logo.href, at, source: 'image' };
-        }
-      } catch {}
-      return null;
-    }),
-)).filter((m): m is Mark => Boolean(m));
-
-// Presselogos im Raster wie „Qualität und Sicherheit“ (Marc 31.10.: die Kästen wirkten „out of whack“), optisch gleich
-// schwer: breite Wortmarken flacher, kompakte Marken höher
-const pressHeight = (path?: string) => { const v = path && has(path) ? (path.endsWith('.svg') ? svgSize(path) : pngSize(path)) : undefined; return v ? Math.round(Math.min(48, Math.max(20, 29 * Math.sqrt(2.4 / (v.w / v.h))))) : 29; }; // Runde 5: etwas größer, kompakte Marken (NDR, ZDF) dürfen höher werden
+const marks = await Promise.all(usesCustomers ? customers.map((customerId,at) => {
+  const entry = customerMap!.get(customerId);
+  if (!entry) throw new Error(`logoBar: Kunde „${customerId}“ fehlt.`);
+  const {name,logo,detail,href} = entry.data;
+  return resolveLogo(logo.alt?.trim() || name,logo.src,detail,href,at,'customer',entry.id);
+}) : logos.map((logo,at) => {
+  const file = logo.file && has(logo.file) ? logo.file : undefined;
+  return resolveLogo(logo.name,file ?? logo.image?.src,logo.detail,logo.href,at,file?'file':'image');
+}));
 const m = sectionMarks(Astro.props);
 const pressIds = resolveSharedList(pressList, [], lists, 'press');
 const media = new Map((pressIds.length ? await getCollection('press') : []).map(entry => [entry.id, entry.data]));
@@ -94,11 +60,14 @@ const pressItems = pressList ? pressIds.map(id => {
   if (!medium) throw new Error(`logoBar: Pressemedium „${id}“ gibt es nicht (src/content/press/).`);
   return { ...medium, note: medium.note[locale as keyof typeof medium.note] };
 }) : Astro.props.pressItems;
-const pressAll = pressItems.map((p, at) => ({
-  name: p.name, logo: p.logo, knock: p.knock, href: p.href, note: p.note, show: p.cleared && has(p.logo), height: pressHeight(p.logo),
-  itemAttrs: pressList ? m.sharedItem('pressList', pressList, at, { collection: 'press', id: pressIds[at] }) : m.item(['pressItems', at]),
+const pressAll = await Promise.all(pressItems.map(async (p, at) => {
+  const {asset,display,reason} = await logoDisplay(p.logo,{cleared:!!p.cleared});
+  const height = asset ? Math.round(Math.min(48, Math.max(20, 29 * Math.sqrt(2.4 * asset.height / asset.width)))) : 29;
+  return {status:{src:p.logo,display,reason},name:p.name,logo:p.logo,knock:p.knock,href:p.href,note:p.note,show:Boolean(asset),height,
+    itemAttrs:pressList ? m.sharedItem('pressList',pressList,at,{collection:'press',id:pressIds[at]}) : m.item(['pressItems',at])};
 }));
 // Presse als Zeile unter dem Laufband (Moritz, 15.11.2026: „Geflogen für: #Logos / Ihr kennt uns aus: ZDF, WDR, NTV, WAZ“)
+const pressStatuses = m.on ? JSON.stringify(pressAll.map(p=>p.status)) : undefined;
 const inlinePress = pressLabel ? pressAll : [];
 const press = pressLabel ? [] : pressAll;
 const seals = quality.map((q, at) => ({ ...q, at, show: q.cleared && has(q.logo) })).filter((q) => !q.secondary);
@@ -117,28 +86,29 @@ const itemMarks = (mark: Mark) => {
 const logoMarks = (mark: Mark) => mark.source === 'customer'
   ? undefined
   : mark.source === 'image' ? m.media(['logos', mark.at, 'image']) : m.panel(['logos', mark.at, 'file']);
-const bandShown = marks.length > 0 || inlinePress.length > 0;
+const bandShown = (m.on && !!customerList) || marks.length > 0 || inlinePress.length > 0;
 ---
 {bandShown && <div class="band" id={id} role="region" aria-label={headline ?? t('logobar.flyingstarsClients')} data-afe={afe(m.root())}>
   {label && <p class="band-label mono">{label}</p>}
   {/* Wenige Kund:innen-Logos (Hochzeit, Runde 6) stehen als ruhige Reihe wie die Presse darunter; ein Laufband bräuchte
        genug Logos, um die Breite ohne Lücke zu füllen */}
+  {m.on && customerList && !marks.length && <p data-afe={afe(customerMarks)}>Kunden-Logos auswählen</p>}
   {marks.length > 0 && marks.length <= STILL_MAX && <ul class="band-row" data-afe={afe(customerMarks)}>{marks.map((mark) => {
-    const img = <img class:list={{ detail: mark.detail }} src={mark.src} srcset={mark.srcset} width={mark.width} height={mark.height} style={`height:${mark.height / 16}rem;padding:${mark.pad}`} alt={mark.name} loading="lazy" decoding="async" data-afe={afe(logoMarks(mark))} />;
-    return <li data-afe={afe(itemMarks(mark))}>{mark.href ? <a href={localHref(mark.href)}>{img}</a> : img}</li>;
+    const img = mark.src ? <img class:list={{ detail: mark.detail }} src={mark.src} srcset={mark.srcset} width={mark.width} height={mark.height} style={`height:${mark.height / 16}rem;padding:${mark.pad}`} alt={mark.name} loading="lazy" decoding="async" data-afe={afe(logoMarks(mark))} /> : <b>{mark.name}{m.on && ` · ${mark.status.reason}`}</b>;
+    return <li data-logo-status={m.on ? JSON.stringify(mark.status) : undefined} data-afe={afe(itemMarks(mark))}>{mark.href ? <a href={localHref(mark.href)}>{img}</a> : img}</li>;
   })}</ul>}
   {marks.length > STILL_MAX && <div class="logo-marquee" data-loop>
     {[0, 1].map((copy) => <ul class="track" aria-hidden={copy === 1 ? 'true' : undefined} data-afe={afe((copy ? {} : customerMarks))}>{marks.map((mark) => {
-      const img = <img class:list={{ detail: mark.detail }} src={mark.src} srcset={mark.srcset} width={mark.width} height={mark.height} style={`height:${mark.height / 16}rem;padding:${mark.pad}`} alt={copy ? '' : mark.name} loading="lazy" decoding="async" data-afe={afe((copy ? {} : logoMarks(mark)))} />;
-      return <li data-afe={afe((copy ? {} : itemMarks(mark)))}>{mark.href && !copy ? <a href={localHref(mark.href)}>{img}</a> : img}</li>;
+      const img = mark.src ? <img class:list={{ detail: mark.detail }} src={mark.src} srcset={mark.srcset} width={mark.width} height={mark.height} style={`height:${mark.height / 16}rem;padding:${mark.pad}`} alt={copy ? '' : mark.name} loading="lazy" decoding="async" data-afe={afe((copy ? {} : logoMarks(mark)))} /> : <b>{mark.name}{m.on && !copy && ` · ${mark.status.reason}`}</b>;
+      return <li data-logo-status={m.on && !copy ? JSON.stringify(mark.status) : undefined} data-afe={afe((copy ? {} : itemMarks(mark)))}>{mark.href && !copy ? <a href={localHref(mark.href)}>{img}</a> : img}</li>;
     })}</ul>)}
   </div>}
-  {inlinePress.length > 0 && <div class="band-press"><p class="band-label mono">{pressLabel}</p><ul data-afe={afe(pressMarks)}>{inlinePress.map((p) => <PressItem {...p} />)}</ul></div>}
+  {inlinePress.length > 0 && <div class="band-press"><p class="band-label mono">{pressLabel}</p><ul data-afe={afe(pressMarks)} data-logo-status={pressStatuses}>{inlinePress.map((p) => <PressItem {...p} />)}</ul></div>}
 </div>}
 {(press.length > 0 || seals.length > 0) && <section class="section proof" id={bandShown ? `${id}-belege` : id} aria-label={[press.length && pressHeadline, seals.length && qualityHeadline].filter(Boolean).join(', ')} data-afe={afe((bandShown ? {} : m.root()))}>
   {press.length > 0 && <div class="press">
     <SectionHead variant="embedded" kicker={kicker} headline={pressHeadline} id={`${id}-press-h`} titleClass="proof-h" />
-    <ul data-afe={afe(pressMarks)}>{press.map((p) => <PressItem {...p} layout="cell" />)}</ul>
+    <ul data-afe={afe(pressMarks)} data-logo-status={pressStatuses}>{press.map((p) => <PressItem {...p} layout="cell" />)}</ul>
   </div>}
   {seals.length > 0 && <div class="quality">
     <SectionHead variant="embedded" kicker={press.length ? undefined : kicker} headline={qualityHeadline} id={`${id}-quality-h`} titleClass="proof-h" />
@@ -173,6 +143,9 @@ const bandShown = marks.length > 0 || inlinePress.length > 0;
   .logo-marquee img { display: block; width: auto; max-width: none; opacity: 0.66; }
   .logo-marquee img.detail { filter: grayscale(1) brightness(1.15); mix-blend-mode: screen; opacity: 0.8; } /* dunkle Innendetails (Bentley) bleiben sichtbar */
   @keyframes logo-slide { to { transform: translateX(-100%); } }
+  :global(html[data-static-scenes]) .logo-marquee { overflow: visible; mask-image: none; -webkit-mask-image: none; }
+  :global(html[data-static-scenes]) .logo-marquee .track { flex: 1 1 auto; flex-wrap: wrap; justify-content: center; padding: 0; row-gap: var(--space-6); animation: none; }
+  :global(html[data-static-scenes]) .logo-marquee .track[aria-hidden] { display: none; }
   @media (prefers-reduced-motion: reduce) {
     .logo-marquee { -webkit-mask-image: none; mask-image: none; }
     .logo-marquee .track { animation: none; flex-wrap: wrap; flex: 1 1 auto; justify-content: center; padding: 0; row-gap: var(--space-6); }

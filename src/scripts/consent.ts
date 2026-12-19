@@ -207,8 +207,8 @@ async function initConsent(element: HTMLElement) {
     language: { default: document.documentElement.lang, translations: {
       [document.documentElement.lang]: {
         consentModal: {
-          title: copy.title, description: summary, acceptAllBtn: copy.accept,
-          acceptNecessaryBtn: copy.reject, revisionMessage: copy.revision,
+          title: escape(copy.title), description: summary, acceptAllBtn: escape(copy.accept),
+          acceptNecessaryBtn: escape(copy.reject), revisionMessage: escape(copy.revision),
         },
         preferencesModal: { sections: [] },
       },

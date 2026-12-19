@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import LocalImage from './LocalImage.astro';
+import { editorBuild } from 'astro-frontend-editor/markers';
 import { afe, boundField, withoutProvenance, type Attrs } from './editor-marks';
 import { factText } from '../content/show-extras.mjs';
 import { forPath } from '../i18n/server';
@@ -10,14 +11,17 @@ interface Props { icon?: string; logo?: string; title: string; text?: string; le
 // Listeneintrags), Titel und Text; ohne eigene Marker gilt die Herkunft der Props. Außerhalb des Editor-Builds leer.
 const { icon, logo, title, text, level: H = 'h3', as: Tag = 'div', variant = 'default', class: cls, textId, iconClass, attrs = {}, titleAttrs, textAttrs, ...props } = Astro.props;
 const { locale } = forPath(Astro.url.pathname);
+const editor = editorBuild();
 const rest = withoutProvenance(props);
 const marks = { title: titleAttrs ?? boundField(Astro.props, 'title', title), text: textAttrs ?? boundField(Astro.props, 'text', text, { format: 'markdown' }) };
+const titleMark = Astro.slots.has('title') ? undefined : afe(marks.title);
+const textMark = afe(marks.text);
 ---
 <Tag class:list={['icon-feature', { 'icon-feature-compact': variant === 'compact' }, cls]} {...rest} data-afe={afe(attrs)}>
   <slot name="before" />
   {logo ? <LocalImage class="q-logo" mono src={logo} alt="" loading="lazy" decoding="async" /> : icon && <Icon name={icon} size={variant === 'compact' ? 18 : 36} class={`g ic-ico ${iconClass ?? ''}`} />}
   {/* Texte als set:text / set:html: die Marker setzt diese Zelle selbst (editor-marks.ts boundField) */}
-  <H class="ic-h" data-afe={afe((Astro.slots.has('title') ? {} : marks.title))}><slot name="title"><Fragment set:text={title} /></slot></H><slot name="sub" />{text && <p id={textId} data-afe={afe(marks.text)} set:html={renderInlineMarkdown(factText(text, locale), locale)} />}
+  <H class="ic-h" data-afe={titleMark} data-afe-source={editor && titleMark ? title : undefined}><slot name="title"><Fragment set:text={factText(title, locale)} /></slot></H><slot name="sub" />{text && <p id={textId} data-afe={textMark} data-afe-source={editor && textMark ? text : undefined} set:html={renderInlineMarkdown(factText(text, locale), locale)} />}
   <slot />
 </Tag>
 <style is:global>

@@ -43,10 +43,10 @@ interface Anim { from: number; a0: number; b0: number; blend: number; fps: numbe
 interface Scene { id: string; n: number; pts: Float32Array; col: Uint8Array; rank: Float32Array; ax: number; ay: number; turn: boolean; pose?: { yaw: number; pitch: number; amp: number; period: number }; orb?: Orb; anim?: Anim }
 /** Eine Bühne. up/tall: die Bühne darf bis up px über den Kopf wachsen (unten bündig mit dem Kopf), höchstens tall px hoch. deskOnly: spielt nur ab 900 px Breite. then: einmal je Besuch wird aus spec dieses Bild (Feuerwerk → Stern).
  *  when: spielt nur, wenn die Section es zulässt (z. B. keine eigene Formation darin). max: größte Bildbreite in px (kleines Motiv). */
-interface SlotDef { sel: string; place: Place; spec: Spec | ((host: HTMLElement) => Spec); deskOnly?: boolean; then?: Spec; react?: React; when?: (host: HTMLElement) => boolean; max?: number; folge?: boolean; up?: number; tall?: number }
+interface SlotDef { sel: string; host?: HTMLElement; place: Place; spec: Spec | ((host: HTMLElement) => Spec); deskOnly?: boolean; then?: Spec; react?: React; when?: (host: HTMLElement) => boolean; max?: number; folge?: boolean; up?: number; tall?: number }
 /** Die Show-Folge (folge.js), erst nahe an ihrer Section geladen. */
 interface Folge { ready: Promise<void>; canEnter(): boolean; place(box: Box, viewportWidth: number): unknown; enter(box: Box, viewportWidth: number): { pts: number[][]; radius: number } | null; peek(): number[][]; play(): void; leave(): number[][]; hide(): void }
-export type FolgeLoader = (canvas: HTMLCanvasElement, burst: number[][], variant?: 'himmel' | FormFolge) => Promise<Folge>;
+export type FolgeLoader = (canvas: HTMLCanvasElement, burst: number[][], variant?: 'himmel' | FormFolge, order?: string[]) => Promise<Folge>;
 /** Show-Folge einer Bühne: f sobald gebaut, burst das Bild, als das der Schwarm anfliegt (Goldspuren, Torus). */
 interface FolgeSlot { f: Folge | null; burst: Scene | null; still?: Scene }
 /** fol: die Folge von #warum-drohnen; fols: die Folgen des Formulars je Art (3D+ form, „Weiß ich noch nicht“ led). */
@@ -296,7 +296,7 @@ const HEAD = '.sec-head, .intro, .faq-intro';
 function measure(slot: Slot, page: PageBox, viewWidth: number): void {
   const { host, def } = slot, wide = viewWidth >= DESK;
   if (def.place === 'form') { const b = slot.bounds!; slot.box = { x: b.x + 20, y: b.y + 18, w: b.w - 40, h: b.h - 36 }; return; }
-  if (def.folge) { slot.box = folgeBox(host, viewWidth, page); return; }
+  if (def.folge) { slot.box = folgeBox(host, page); return; }
   // Kopf der Section: der Section-Kopf, sonst (einspaltiger Text ohne Kopf-Komponente) die ganze Section
   const head = host.querySelector<HTMLElement>(HEAD) ?? host;
   let used = 0, top = Infinity, bottom = -Infinity;
@@ -322,35 +322,12 @@ function measure(slot: Slot, page: PageBox, viewWidth: number): void {
   if (slot.own) slot.gap = gap;
 }
 
-/** Bühne der Show-Folge (#warum-drohnen). Breit: rechts neben dem Text, das dominante Element der Section (bei 1440 px gut
- *  480 px, bei 1920 px bis 690 px breit), 64 px vom Text, mit der free()-Prüfung. Schmal: die Fläche, die himmel.css unter
- *  dem Text reserviert (::after, Höhe steht von Anfang an fest, nichts springt). */
-/** Maße der Show-Folge-Bühne in CSS-Pixeln: Luft zum Text (Anteil der Fensterbreite, mindestens/höchstens), Abstand zu den
- *  Section-Kanten, kleinste sinnvolle Breite. */
-const FOLGE = { gapVw: 0.05, gapMin: 64, gapMax: 112, edge: 24, minWidth: 340 } as const;
-function folgeBox(host: HTMLElement, viewWidth: number, page: PageBox): Box {
-  const hostBox = page(host), cs = getComputedStyle(host), right = hostBox.x + hostBox.w - num(cs.paddingRight);
-  // Die Fläche unter dem Text reserviert himmel.css (--folge-below, bis 1311 px); solange es sie gibt, spielt die Folge dort.
-  // Vorher galt sie nur unter 900 px, und zwischen 900 und 1300 px blieb die Section ohne Show (rechts zu wenig Platz).
-  const h = num(getComputedStyle(host, '::after').height);
-  if (h >= 80) {
-    const left = hostBox.x + num(cs.paddingLeft);
-    return { x: left, y: hostBox.y + hostBox.h - num(cs.paddingBottom) - h, w: right - left, h };
-  }
-  if (viewWidth < DESK) return NONE;
-  let used = 0, top = Infinity, bottom = -Infinity;
-  for (const el of host.querySelectorAll<HTMLElement>(`${SOLID}, .kicker`)) { const b = page(el); if (!b.w || !b.h) continue; used = Math.max(used, b.x + b.w); top = Math.min(top, b.y); bottom = Math.max(bottom, b.y + b.h); }
-  if (!Number.isFinite(top)) return NONE;
-  // Runde 5 (Marc, 18.11.2026: „insbesondere on a big screen … noch um einiges größer, wir haben mehr Platz“): die ganze
-  // Fläche rechts vom Text bis zur Content-Kante und über die Höhe der Section (bis 24 px an ihre Kanten), nicht mehr
-  // höchstens 720 × 500 px. Abstand zum Text 64–112 px; free() prüft weiter, dass nichts berührt wird.
-  const gap = clamp(viewWidth * FOLGE.gapVw, FOLGE.gapMin, FOLGE.gapMax), left = used + gap, w = right - left;
-  if (w < FOLGE.minWidth) return NONE;
-  const y0 = hostBox.y + FOLGE.edge, y1 = hostBox.y + hostBox.h - FOLGE.edge, hb = Math.min(y1 - y0, Math.max(bottom - top + 80, w * 1.1));
-  const mid = Math.min(y1 - hb / 2, Math.max(y0 + hb / 2, (top + bottom) / 2));
-  const box = { x: left, y: mid - hb / 2, w, h: hb };
-  return free(host, box, null, page) ? box : NONE;
+// The same section-local grid cell drives the live field and the still canvas.
+function folgeBox(host: HTMLElement, page: PageBox): Box {
+  const stage = host.querySelector<HTMLElement>(':scope > .tm-stage');
+  return stage ? page(stage) : NONE;
 }
+const fireworks = (slot: Slot) => slot.host.dataset.reelOrder?.split(',')[0] === 'feuerwerk';
 
 /* ---------- Zeichnen ---------- */
 
@@ -375,6 +352,29 @@ function sprite(r: number, g: number, b: number, hot: boolean) {
   if (sprites.size >= MAX_SPRITES) { let drop = 256; for (const k of sprites.keys()) { sprites.delete(k); if (--drop <= 0) break; } }
   sprites.set(key, s);
   return s;
+}
+
+/** Static formation uses the very same load cache, point subset, colour correction,
+ * pose, perspective and sprites as the stationary sky. */
+export async function figurePoster(id: string) {
+  if (!/^[a-z0-9-]+$/.test(id)) throw Error('Ungültige Formation');
+  const sc = await load({figure:id});
+  return (canvas: HTMLCanvasElement) => {
+    const {width:w,height:h} = canvas.getBoundingClientRect();
+    const d = Math.min(2,window.devicePixelRatio || 1);
+    canvas.width = Math.round(w*d); canvas.height = Math.round(h*d);
+    const g = canvas.getContext('2d')!;
+    g.scale(d,d); g.globalCompositeOperation = 'lighter';
+    const rad = innerWidth < 700 ? 0.86 : 0.92;
+    const scale = Math.min(w*rad/2/Math.max(sc.ax,0.2),h*rad/2/Math.max(sc.ay,0.2));
+    const yaw = sc.pose?.yaw ?? 0, c = Math.cos(yaw), s = Math.sin(yaw);
+    for(let i=0;i<sc.n;i++){
+      const j=i*3, X=sc.pts[j], Y=sc.pts[j+1], Z=sc.pts[j+2];
+      const p=scale/(1-(-X*s+Z*c)*0.16);
+      const sp=sprite(sc.col[j],sc.col[j+1],sc.col[j+2],false), R=sp.R*(w<320?1.5:1.9)/SPRITE_RAD;
+      g.drawImage(sp.c,w/2+(X*c+Z*s)*p-R,h/2-Y*p-R,2*R,2*R);
+    }
+  };
 }
 
 /* ---------- Der Schwarm ---------- */
@@ -419,7 +419,7 @@ class Himmel {
     for (const f of [this.fly, this.stand]) { f.cv.style.left = '0'; f.cv.style.top = '0'; f.cv.hidden = true; f.cv.style.visibility = 'hidden'; this.layer.append(f.cv); }
     document.body.append(this.layer);
     for (const def of defs) {
-      const host = document.querySelector<HTMLElement>(def.sel); if (!host || (def.when && !def.when(host))) continue;
+      const host = def.host ?? document.querySelector<HTMLElement>(def.sel); if (!host || (def.when && !def.when(host))) continue;
       const first = typeof def.spec === 'function' ? def.spec(host) : def.spec;
       const slot: Slot = { def, host, box: NONE, scene: null, want: '', spec: first, first, seqAt: 0, own: null, turned: false, heldAt: 0 };
       // Platz im Seitenfluss: auf dem Handy über der Überschrift, im Formular als Himmelsfenster
@@ -437,7 +437,7 @@ class Himmel {
         };
         host.addEventListener('input', ahead, { passive: true }); host.addEventListener('focusin', ahead);
       }
-      else if (!def.deskOnly) { slot.own = this.own('head'); (host.querySelector(HEAD) ?? host).prepend(slot.own); }
+      else if (!def.deskOnly && !def.folge) { slot.own = this.own('head'); (host.querySelector(HEAD) ?? host).prepend(slot.own); }
       this.slots.push(slot);
       def.react?.(slot, (spec) => this.want(slot, spec));
     }
@@ -505,8 +505,7 @@ class Himmel {
     reducedMotion.addEventListener('change', motionChanged);
     document.fonts?.ready.then(refresh);
     this.loader = loadFolge;
-    const fs = this.slots.find((s) => s.def.folge);
-    if (fs && loadFolge) this.loadFolge(fs, loadFolge);
+    if (loadFolge) for (const slot of this.slots) if (slot.def.folge) this.loadFolge(slot, loadFolge);
   }
   /** Die Show-Folge laden, sobald ihre Section näher als zwei Bildschirmhöhen ist (die Engine des Konfigurators ist groß). */
   loadFolge(slot: Slot, createFolge: FolgeLoader) {
@@ -522,7 +521,7 @@ class Himmel {
   /** Die Folge der Bühne bauen (Canvas in der Fläche des Schwarms); sobald das erste Stück steht, darf der Schwarm übergeben. */
   startFolge(fs: FolgeSlot, slot: Slot, createFolge: FolgeLoader, burst: number[][], variant: 'himmel' | FormFolge) {
     const cv = document.createElement('canvas'); cv.className = `hm-folge hm-folge-${variant}`; this.layer.append(cv);
-    createFolge(cv, burst, variant).then((f) => {
+    createFolge(cv, burst, variant, variant === 'himmel' ? slot.host.dataset.reelOrder?.split(',') : undefined).then((f) => {
       if (slot.box.w) f.place(slot.box, this.pageWidth);
       return f.ready.then(() => {
         if (slot.box.w) f.place(slot.box, this.pageWidth);
@@ -824,6 +823,13 @@ class Himmel {
     // Laden und Anflug laufen parallel. Beim Kaltstart die Funken am Ende
     // nur ausblenden, ohne erneut einen Flug zum selben Ziel auszulösen.
     const fol = usesFolge(slot) ? folOf(slot)?.f : null;
+    // A selected non-firework cut starts directly, even on a cold load.
+    if (slot.def.folge && !fireworks(slot)) {
+      this.clear();
+      if (!fol) { this.last = 0; return; }
+      if (!this.folPts && !fol.enter(slot.box, this.pageWidth)) return;
+      fol.play(); this.handed = true; this.handedFol = fol; return;
+    }
     const launch = !!slot.def.folge;
     if (launch && !this.folPts && fol?.canEnter()) {
       const entry = fol.enter(slot.box, this.pageWidth);
@@ -1113,6 +1119,11 @@ const intro = (): Spec => {
 const FORM: SlotDef = { sel: '#inquiry-form', place: 'form', spec: intro, react: form };
 const path = () => location.pathname.replace(/^\/(en|nl)(?=\/)/, '');
 
+function reelStages(): SlotDef[] {
+  return Array.from(document.querySelectorAll<HTMLElement>('[data-reel-order]'), host => ({
+    host, sel: '[data-reel-order]', place: 'head', folge: true, spec: { burst: true }, then: { motif: 'stern', budget: N },
+  }));
+}
 function plan(): SlotDef[] {
   const p = path();
   // Startseite: Die Show läuft vom Kopf bis zur Anfrage. Ohne Bild: #darum, #sicherheit, #nachhaltigkeit, #ablauf, #faq.
@@ -1122,7 +1133,7 @@ function plan(): SlotDef[] {
     return [
       { sel: '#anlaesse', place: 'head', deskOnly: true, spec: { motif: 'anstossen' }, react: anlaesse },
       // Show-Folge: Goldspuren, Feuerwerk, Logo und die weiteren Highlights (folge.js); stehend (Pause, reduzierte Bewegung) der Stern
-      { sel: '#warum-drohnen', place: 'head', folge: true, spec: { burst: true }, then: { motif: 'stern', budget: N } },
+      ...reelStages(),
       // Referenzen: der Wal mit Fontäne aus der Karibik-Show in Statia (Marc, 07.12.: statt der Teufelsmaske der Bokkenrijders;
       // davor 18.11. die Maske statt der Galaxie, Spirale „zu lame“); im Editor per `skyFigure` (data-himmel-figure) wähl- oder abschaltbar.
       ...(projectFigure ? [{ sel: '#projekte', place: 'head' as const, deskOnly: true, spec: { figure: projectFigure }, up: 190, tall: 440, max: 540 }] : []),
@@ -1148,6 +1159,7 @@ let started = false;
 export function initSchwarm(loadFolge?: FolgeLoader): void {
   if (started) return;
   const defs = plan();
+  if (path() !== '/') defs.unshift(...reelStages());
   started = true;
   new Himmel(defs, loadFolge);
 }

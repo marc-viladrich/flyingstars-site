@@ -96,8 +96,8 @@ test('reviewLocales: unchanged DE card (image src changed, DE alt unchanged) nev
  });
  assert.equal(res?.cancel,undefined);
  assert.equal(captured.rows.length,1);
- assert.equal(captured.rows[0].before,'Altes Bild');
- assert.equal(captured.rows[0].after,'Altes Bild');
+ assert.equal(captured.rows[0].before,'/a.jpg');
+ assert.equal(captured.rows[0].after,'/b.jpg');
  assert.deepEqual(captured.rows[0].translations,[]);
  // Existing human EN/NL alt texts stay intact and receive translationReview approval.
  assert.equal(draft.get('page/en/index').data.image.alt,'Old image');
@@ -139,8 +139,8 @@ test('resolveItemLabel & listItemSummary resolve customer/press display names fo
  const page={id:'page/index',type:'page',title:'Startseite',data:{sections:[{type:'showreelHero'},{type:'logoBar',customerList:{list:'customer-logos',override:['eon']},pressList:{list:'press-logos',override:['heise','ndr']},customers:['eon']}]}};
  const records=[
   pressLogos,customerLogos,page,
-  {id:'press/heise',type:'press',data:{name:'heise online',logo:'/brand/logos/presse-heise.svg'}},
-  {id:'press/ndr',type:'press',data:{name:'NDR',logo:'/brand/logos/presse-ndr.svg'}},
+  {id:'press/heise',type:'press',data:{name:'heise online',cleared:true,logo:'/brand/logos/presse-heise.svg'}},
+  {id:'press/ndr',type:'press',data:{name:'NDR',cleared:true,logo:'/brand/logos/presse-ndr.svg'}},
   {id:'customer/eon',type:'customer',data:{name:'E.ON',logo:{src:'/brand/logos/kunde-eon-weiss.svg'}}},
  ];
  assert.equal(resolveItemLabel('shared-list/press-logos',['items'],'heise',records),'heise online');
@@ -157,9 +157,9 @@ test('resolveItemLabel & listItemSummary resolve customer/press display names fo
  // Valid browser extension hook registration (no unknown hook names) & listItemSummary works for both list and item paths.
  const registry=createBrowserExtensionRegistry(browserSite);
  const helpers={record:id=>records.find(r=>r.id===id)||null,records};
- assert.deepEqual(registry.first('listItemSummary',pressLogos,['items',1],'heise',1,helpers),{title:'heise online',thumb:'/brand/logos/presse-heise.svg'});
- assert.deepEqual(registry.first('listItemSummary',pressLogos,['items'],'ndr',2,helpers),{title:'NDR',thumb:'/brand/logos/presse-ndr.svg'});
- assert.deepEqual(registry.first('listItemSummary',page,['sections',1,'customerList','override'],'eon',0,helpers),{title:'E.ON',thumb:'/brand/logos/kunde-eon-weiss.svg'});
+ assert.deepEqual(registry.first('listItemSummary',pressLogos,['items',1],'heise',1,helpers),{title:'heise online',display:'logo',thumb:'/brand/logos/presse-heise.svg'});
+ assert.deepEqual(registry.first('listItemSummary',pressLogos,['items'],'ndr',2,helpers),{title:'NDR',display:'logo',thumb:'/brand/logos/presse-ndr.svg'});
+ assert.deepEqual(registry.first('listItemSummary',page,['sections',1,'customerList','override'],'eon',0,helpers),{title:'E.ON',display:'logo',thumb:'/brand/logos/kunde-eon-weiss.svg'});
 });
 
 test('US-42: swapping heise and ndr in shared-list/press-logos emits 1 readable row with whole-list target',async()=>{
@@ -228,6 +228,7 @@ test('US-42: logoBar pressList.override swap emits 1 readable row with typed who
   {id:'page/index',type:'page',title:'Startseite',route:'/',schema,data:de},
   {id:'page/en/index',type:'page',title:'Home',route:'/en/',schema,data:{...stamp(enRes),translationEvidence:adoptionEvidence(enRes)}},
   {id:'page/nl/index',type:'page',title:'Start',route:'/nl/',schema,data:{...stamp(nlRes),translationEvidence:adoptionEvidence(nlRes)}},
+  {id:'press/zdf',type:'press',title:'ZDF',data:{name:'ZDF',logo:'/brand/logos/presse-zdf.svg'}},
   {id:'press/heise',type:'press',title:'heise online',data:{name:'heise online',logo:'/brand/logos/presse-heise.svg'}},
   {id:'press/ndr',type:'press',title:'NDR',data:{name:'NDR',logo:'/brand/logos/presse-ndr.svg'}},
  ]);

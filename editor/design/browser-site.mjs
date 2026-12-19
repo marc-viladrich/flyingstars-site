@@ -1,7 +1,8 @@
-import {attributePolicy} from '../extensions/flyingstars/web/preview.mjs';
+import {sectionMedia} from '../../src/lib/section-media.mjs';
+import {attributePolicy,presentPreview,logoStatus} from '../extensions/flyingstars/web/preview.mjs';
 import {inlineCodec} from './inline.mjs';
 import {imageControl,chooseImage,library,mediaUsage,mediaUsers,collectionOf} from './media-browser.mjs';
-import {reviewLocales,uniqueSection,keyedListChange} from './locale-review.mjs';
+import {planReview,prepareSave,reviewLocales,uniqueSection,keyedListChange} from './locale-review.mjs';
 import {recordKinds,customerReferences,pressReferences} from '../extensions/flyingstars/web/record-kinds.mjs';
 import {routeTools} from '../extensions/flyingstars/web/routing.mjs';
 import {motifPicker,listItemSummary} from '../extensions/flyingstars/web/motif-picker.mjs';
@@ -222,7 +223,12 @@ function logoRowSummary(record,path,entry,index,helpers){
   if(!collection)return null;
   const target=findRecord(helpers,referencePrefixes[collection]+entry);
   const title=resolveItemLabel(record,path,entry,helpers);
-  return target?.data?{title,thumb:srcOf(target.data.logo)}:{title};
+  const src=srcOf(target?.data?.logo);
+  const {display,reason}=collection==='press'&&target&&!target.data?.cleared
+   ? {display:'text',reason:'Keine Logofreigabe'}
+   : !src ? {display:'unavailable',reason:target?'Logo fehlt':'Eintrag fehlt'}
+   : logoStatus(src)??{display:'logo'};
+  return {title,display,...(display==='logo'?{thumb:src}:{reason,badge:display==='text'?'Text':'Nicht verfügbar',subtitle:reason,muted:true})};
  }
  if(!entry||typeof entry!=='object'||Array.isArray(entry))return null;
  // Nur Logo-Einträge: ein Logo-Pfad, oder im Laufband (logos[]) das Live-PNG aus dem Medienspeicher
@@ -266,6 +272,11 @@ const BUSINESS_FACT_LABELS=Object.freeze({
  maxShowDrones:'Größte Show (Drohnen)',
  foundedYear:'Gründungsjahr',
  showsPerYear:'Shows pro Jahr (Mindestzahl)',
+ planningWeeksMin:'Planungsvorlauf (Min. Wochen)',
+ planningWeeksMax:'Planungsvorlauf (Max. Wochen)',
+ setupLeadHours:'Vorlaufzeit vor Ort (Stunden)',
+ offerDronesMin:'Drohnen-Spanne (Min.)',
+ offerDronesMax:'Drohnen-Spanne (Max.)',
 });
 const BUSINESS_DISPLAY_LABELS=Object.freeze({
  plus:'mit +',
@@ -431,7 +442,8 @@ export function tokenCatalog(records=[],locale='de'){
  const businessFacts=recordData(records,'site/business-facts',BUSINESS_FACTS);
  for(const key of Object.keys(businessFacts||{})){
   tokens.push(`facts.${key}`);
-  if(['showsFloor','showsPerYear'].includes(key))tokens.push(`facts.${key}.plus`);
+  if(['showsFloor','showsPerYear','offerDronesMax'].includes(key))tokens.push(`facts.${key}.plus`);
+  if(['responseHours','setupLeadHours'].includes(key))tokens.push(`facts.${key}.hours`);
  }
  const facts=recordData(records,'site/project-facts',PROJECT_FACTS);
  for(const [slug,entry]of Object.entries(facts||{})){
@@ -450,6 +462,18 @@ function canDelete(item,records=[]){
  return !!references && Array.isArray(records) && references(records,item).length===0;
 }
 
+function hiddenMediaSide(data,path){
+ if(path.at(-1)!=='mediaSide')return false;
+ const section=path.slice(0,-1).reduce((parent,key)=>parent?.[key],data);
+ return section?.type==='textMedia'&&sectionMedia(section).mode==='none';
+}
+
+// Probe each optional capability against the installed host's closed vocabulary.
+import {createBrowserExtensionRegistry} from '../../node_modules/astro-frontend-editor/web/extensions.mjs';
+const supported=Object.fromEntries(Object.entries({planReview,prepareSave,presentPreview}).filter(([key,hook])=>{
+ try{createBrowserExtensionRegistry([{name:'flyingstars/probe',contractVersion:'1.0',hooks:{[key]:hook}}]);return true;}
+ catch(error){if(!String(error).includes('Invalid extension hook: '+key))throw error;return false;}
+}));
 export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
  attributePolicy,isRuntime:node=>!!node.querySelector?.('canvas,video,form,[data-rotate]')||!!node.matches?.('canvas,video,form,[data-rotate]'),routeTools:()=>routeTools,recordKinds:()=>kinds,navigatorOrder:()=>['page','post','project','faq','person','customer','press','shared-list','media','motif','playlist','site','package'],
  // Language records, no overlay storage (no translationStorage hook): the switcher shows each language's own records.
@@ -460,8 +484,8 @@ export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
  recordScope,projection,singletonKinds:()=>['motif','playlist'],
  mediaLibrary:logoLibrary,mediaUsage,mediaUsers,mediaCollection:collectionOf,isMedia:r=>r.type==='media',mediaSource:srcOf,imageSummary:v=>({label:typeof v==='string'?(isLogoPath(v)?logoTitle(v):v.split('/').at(-1)||'Bild'):v?.caption?.trim()||v?.alt?.trim()||v?.src?.split('/').at(-1)||'Bild',thumb:srcOf(v)}),mediaRecordFor:(records,id)=>records.find(r=>r.id===id)||null,mediaSelection:(v,assets=[])=>assets.find(a=>a.data.src===srcOf(v))?.id||null,selectedMedia:selectMedia,uploadedMediaId:uploaded=>uploaded.assetId,mediaUsageKeys:()=>['src','alt','width','height'],
  resolveReference:(records,value,reference)=>records.find(r=>r.address?.collection===reference?.collection&&r.address.id===value)||(referencePrefixes[reference?.collection]?records.find(r=>r.id===referencePrefixes[reference.collection]+value):undefined),referencePrefix:reference=>referencePrefixes[reference?.collection]??null,referencedRecords:(records,reference)=>records.filter(r=>r.address?.collection===reference?.collection),mediaAssetSearch:asset=>[asset.data.title,asset.data.defaultAlt,asset.data.src],mediaSearchText:r=>r.data?.defaultAlt,
- beforeSave:reviewLocales,uniqueSection,siteChange:keyedListChange,optionalFieldAllowed:()=>true,canDelete,isPage:item=>item.type==='page',
- omitRecordField:(item,data,path)=>['translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath','todo'].includes(path[0])||path.at(-1)==='_key'||unusedCaseBody(item?.id,data,path),inlineCodec:()=>'flyingstars/design-plain',
+ ...supported,beforeSave:reviewLocales,uniqueSection,siteChange:keyedListChange,optionalFieldAllowed:()=>true,canDelete,isPage:item=>item.type==='page',
+ omitRecordField:(item,data,path)=>hiddenMediaSide(data,path)||['translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath','todo'].includes(path[0])||path.at(-1)==='_key'||unusedCaseBody(item?.id,data,path),inlineCodec:()=>'flyingstars/design-plain',
  // Drohnenmotive, Konfigurator-Motivlisten und Kunden: Zeilen mit Vorschau und Namen
  listItemSummary:logoRowSummary,recordIcon,tokenCatalog,resolveToken,
 },widgets:{'flyingstars/image':{render:imageControl},'flyingstars/motif-picker':motifPicker},codecs:{'flyingstars/design-plain':inlineCodec}}];

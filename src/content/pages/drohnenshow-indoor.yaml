@@ -168,7 +168,7 @@ sections:
     download: { label: Technik-Datenblatt · PDF, href: /media/downloads/FlyingStars-Technik-Datenblatt.pdf }
     closing:
       headline: Passt eure Halle?
-      text: Schickt uns Fotos oder einen Grundriss mit der Deckenhöhe. Wir sagen euch innerhalb von 48 Stunden, was dort möglich ist.
+      text: "Schickt uns Fotos oder einen Grundriss mit der Deckenhöhe. Wir sagen euch innerhalb von {{facts.responseHours}} Stunden, was dort möglich ist."
       button: { label: Show anfragen, href: "#anfrage" }
     _key: k_2957e41a82a467bac50c
 
@@ -179,9 +179,9 @@ sections:
     headline: Ein etablierter Prozess
     surface: plain
     marks:
-      - { value: 48 h, label: "#1 Anfrage", text: "Teilt ihr uns das Datum, den Ort und den Anlass mit, melden wir uns innerhalb von 48 Stunden mit Ideen zurück. Ein Erstgespräch ist der nächste Schritt, ein Vor-Ort-Termin selten nötig.", "_key": "k_bcd783da285c16316e38" }
+      - { value: "{{facts.responseHours.hours}}", label: "#1 Anfrage", text: "Teilt ihr uns das Datum, den Ort und den Anlass mit, melden wir uns innerhalb von {{facts.responseHours}} Stunden mit Ideen zurück. Ein Erstgespräch ist der nächste Schritt, ein Vor-Ort-Termin selten nötig.", "_key": "k_bcd783da285c16316e38" }
       - { value: < 2 Wochen, label: "#2 Planung", text: "Wir bauen Storyline und Motive. Gerne könnt ihr Wünsche einbringen. Wir kümmern uns zudem um alle Genehmigungen, ihr liefert nur die Zustimmung der Grundstücks­eigentümer:innen, und auch dabei helfen wir euch gerne.", "_key": "k_1a7a9d6124366c37cbbf" }
-      - { value: "3,5 h", label: "#3 Showtag", text: "Während ihr eure Gäste betreut, bauen wir auf (dreieinhalb Stunden), führen die Show durch ({{duration.indoor.min}} bis {{duration.indoor.max}} Minuten) und bauen geräuschlos wieder ab.", "_key": "k_2a47818390caa6ae1614" }
+      - { value: "{{facts.setupLeadHours.hours}}", label: "#3 Showtag", text: "Während ihr eure Gäste betreut, bauen wir auf (dreieinhalb Stunden), führen die Show durch ({{duration.indoor.min}} bis {{duration.indoor.max}} Minuten) und bauen geräuschlos wieder ab.", "_key": "k_2a47818390caa6ae1614" }
       - { value: "{{duration.indoor.min}}–{{duration.indoor.max}} Min", label: Show, "_key": "k_46482fb214bdc46258be" }
     _key: k_cca8a7702a948ca38dce
 
@@ -220,7 +220,7 @@ sections:
   - type: contactForm
     kicker: Indoor-Drohnenshow buchen
     headline: Wir freuen uns auf eure Anfrage
-    text: Wie können wir eure Geschichte per Indoor-Drohnenshow erzählen? Reserviert einen der freien Termine 2027 und 2028 oder lasst uns über eure Vorstellungen sprechen. Wir antworten innerhalb von 48 Stunden.
+    text: "Wie können wir eure Geschichte per Indoor-Drohnenshow erzählen? Reserviert einen der freien Termine 2027 und 2028 oder lasst uns über eure Vorstellungen sprechen. Wir antworten innerhalb von {{facts.responseHours}} Stunden."
     _key: k_bda39ceb090f8b699835
 
   - type: faq
