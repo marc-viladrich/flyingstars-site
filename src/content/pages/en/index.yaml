@@ -38,31 +38,11 @@ sections:
       list: press-logos
     quality: []
     _key: k_820f4f09cb95dca51817
-    logos: []
-    pressItems: []
   - type: occasions
     id: anlaesse
     kicker: Events
     headline: The right *spectacle* for every occasion
     cards:
-      - occasion: agenturen
-        title: We fly so you can shine
-        text: Stand out in your pitch with a campaign that hardly any agency can offer yet – and that almost certainly makes the press.
-        image:
-          src: /media/wordpress/43f7b8eb562fb87d455f35c8c08f5e3147295c11aeb4d5222dafbd42b19fae83.jpg
-          alt: Ford lettering made of drones above the factory site in Cologne
-          width: 1600
-          height: 900
-        facts:
-          - _key: k_dbe87518b0de611daea8
-            value: 20+ references as a behind-the-scenes supplier
-          - _key: k_1ed7d18fd84211270b81
-            value: Attractive terms for agencies
-          - _key: k_472e026516f5c4ec5417
-            value: We sign NDAs on request
-        cta:
-          label: For agencies
-        _key: k_a03e52c907d2cd5b020d
       - occasion: unternehmen
         title: Nobody can miss your logo
         text: Your claims, products and story, visible for miles. For outstanding marketing KPIs or as the talking point of your company party.
@@ -81,6 +61,24 @@ sections:
         cta:
           label: For businesses
         _key: k_b81c8aa30611eb91692a
+      - occasion: agenturen
+        title: We fly so you can shine
+        text: Stand out in your pitch with a campaign that hardly any agency can offer yet – and that almost certainly makes the press.
+        image:
+          src: /media/wordpress/43f7b8eb562fb87d455f35c8c08f5e3147295c11aeb4d5222dafbd42b19fae83.jpg
+          alt: Ford lettering made of drones above the factory site in Cologne
+          width: 1600
+          height: 900
+        facts:
+          - _key: k_dbe87518b0de611daea8
+            value: 20+ references as a behind-the-scenes supplier
+          - _key: k_1ed7d18fd84211270b81
+            value: Attractive terms for agencies
+          - _key: k_472e026516f5c4ec5417
+            value: We sign NDAs on request
+        cta:
+          label: For agencies
+        _key: k_a03e52c907d2cd5b020d
       - occasion: gemeinden
         title: A celebration everyone joins in
         text: "Whether at a town fair, at Christmas or on New Year's Eve: your landmarks in the sky bring the whole community together."
@@ -215,7 +213,6 @@ sections:
         kicker: Sport – Berlin – 300 drones
         _key: k_0ef2d7cdd80a2a4b9f1a
     _key: k_c25f10c971a03e70f6ba
-    skyFigure: bokkenrijders
   - type: landingBento
     id: darum
     kicker: Why FlyingStars
