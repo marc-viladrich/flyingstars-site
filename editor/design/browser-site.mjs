@@ -175,17 +175,54 @@ const logoLibrary=records=>withLogos(library(records),records);
 // Bildfelder, die nur einen Pfad speichern (Logo, Vorschaubild beim Teilen), neben den Bildobjekten {src, alt, …}
 const srcOf=value=>typeof value==='string'?value:value?.src;
 const selectMedia=(existing,asset,field)=>typeof existing==='string'||field?.media?.shape?.kind==='path'||field?.['x-afe']?.media?.shape?.kind==='path'||field?.kind==='text'||field?.kind==='union'?asset.data.src:chooseImage(existing||{},asset);
+const referencePrefixes={projects:'project/',people:'person/',customers:'customer/',press:'press/','shared-lists':'shared-list/'};
+const findRecord=(records,id)=>{
+ if(!id||!records)return null;
+ if(records instanceof Map)return records.get(id)??null;
+ if(Array.isArray(records))return records.find(r=>r?.id===id)??null;
+ if(typeof records.record==='function')return records.record(id)??null;
+ if(Array.isArray(records.records))return records.records.find(r=>r?.id===id)??null;
+ if(typeof records.get==='function')return records.get(id)??null;
+ return null;
+};
+/** Determines whether a list or item path stores customer or press reference IDs. */
+export function referenceCollectionForPath(record,path){
+ if(!Array.isArray(path)||!path.length)return null;
+ const listPath=typeof path.at(-1)==='number'?path.slice(0,-1):path;
+ const field=listPath.at(-1);
+ if(field==='items'){
+  if(listPath.length!==1)return null;
+  const collection=record?.data?.itemCollection;
+  return ['customers','press'].includes(collection)?collection:null;
+ }
+ const section=listPath[0]==='sections'&&Number.isInteger(listPath[1])?record?.data?.sections?.[listPath[1]]:null;
+ if(section?.type&&section.type!=='logoBar')return null;
+ if(field==='customers')return 'customers';
+ if(field==='override')return {customerList:'customers',pressList:'press'}[listPath.at(-2)]??null;
+ return null;
+}
+/** Resolves a reference item ID inside shared-list/* (items) or logoBar (customerList.override, pressList.override, customers)
+ * to its real display name (e.g. 'heise' → 'heise online', 'ndr' → 'NDR', 'eon' → 'E.ON'), falling back to itemId. */
+export function resolveItemLabel(recordId,path,itemId,records){
+ if(typeof itemId!=='string'||!itemId)return typeof itemId==='string'?itemId:'';
+ const record=typeof recordId==='object'&&recordId!==null?recordId:findRecord(records,recordId);
+ const collection=referenceCollectionForPath(record,path);
+ if(!collection)return itemId;
+ const prefix=referencePrefixes[collection];
+ const target=prefix?findRecord(records,prefix+itemId):null;
+ const display=target?.data?.name;
+ return typeof display==='string'&&display.trim()?display.trim():itemId;
+}
 /** Zeilen der Logo- und Kunden-Listen (Laufband, Presse, Qualität & Sicherheit) mit Vorschau des Logos. */
 function logoRowSummary(record,path,entry,index,helpers){
  const own=listItemSummary(record,path,entry,index,helpers);
  if(own)return own;
  if(typeof entry==='string'){
-  const field=path?.at(-2);
-  const collection=field==='customers'?'customers':field==='items'?record?.data?.itemCollection:
-   field==='override'?{customerList:'customers',pressList:'press'}[path.at(-3)]:null;
-  if(!['customers','press'].includes(collection))return null;
-  const data=helpers?.record?.(referencePrefixes[collection]+entry)?.data;
-  return data?{title:data.name||entry,thumb:srcOf(data.logo)}:{title:entry};
+  const collection=referenceCollectionForPath(record,path);
+  if(!collection)return null;
+  const target=findRecord(helpers,referencePrefixes[collection]+entry);
+  const title=resolveItemLabel(record,path,entry,helpers);
+  return target?.data?{title,thumb:srcOf(target.data.logo)}:{title};
  }
  if(!entry||typeof entry!=='object'||Array.isArray(entry))return null;
  // Nur Logo-Einträge: ein Logo-Pfad, oder im Laufband (logos[]) das Live-PNG aus dem Medienspeicher
@@ -407,7 +444,6 @@ export function tokenCatalog(records=[],locale='de'){
  return tokens.map(token=>resolveToken(token,records,lang)).filter(Boolean);
 }
 
-const referencePrefixes={projects:'project/',people:'person/',customers:'customer/',press:'press/','shared-lists':'shared-list/'};
 // AFE 0.8 ruft den Hook teils nur mit dem Datensatz auf. Der Server prüft jede Löschung erneut.
 function canDelete(item,records=[]){
  const references=item?.id?.startsWith('customer/')?customerReferences:item?.id?.startsWith('press/')?pressReferences:null;
@@ -423,7 +459,7 @@ export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
  changeKinds:()=>Object.entries(kinds).map(([key,value])=>({test:id=>id.startsWith(key),title:value[2],icon:value[1]})),recordGroup:group,
  recordScope,projection,singletonKinds:()=>['motif','playlist'],
  mediaLibrary:logoLibrary,mediaUsage,mediaUsers,mediaCollection:collectionOf,isMedia:r=>r.type==='media',mediaSource:srcOf,imageSummary:v=>({label:typeof v==='string'?(isLogoPath(v)?logoTitle(v):v.split('/').at(-1)||'Bild'):v?.caption?.trim()||v?.alt?.trim()||v?.src?.split('/').at(-1)||'Bild',thumb:srcOf(v)}),mediaRecordFor:(records,id)=>records.find(r=>r.id===id)||null,mediaSelection:(v,assets=[])=>assets.find(a=>a.data.src===srcOf(v))?.id||null,selectedMedia:selectMedia,uploadedMediaId:uploaded=>uploaded.assetId,mediaUsageKeys:()=>['src','alt','width','height'],
- resolveReference:(records,value,reference)=>records.find(r=>r.address?.collection===reference?.collection&&r.address.id===value),referencePrefix:reference=>referencePrefixes[reference?.collection]??null,referencedRecords:(records,reference)=>records.filter(r=>r.address?.collection===reference?.collection),mediaAssetSearch:asset=>[asset.data.title,asset.data.defaultAlt,asset.data.src],mediaSearchText:r=>r.data?.defaultAlt,
+ resolveReference:(records,value,reference)=>records.find(r=>r.address?.collection===reference?.collection&&r.address.id===value)||(referencePrefixes[reference?.collection]?records.find(r=>r.id===referencePrefixes[reference.collection]+value):undefined),referencePrefix:reference=>referencePrefixes[reference?.collection]??null,referencedRecords:(records,reference)=>records.filter(r=>r.address?.collection===reference?.collection),mediaAssetSearch:asset=>[asset.data.title,asset.data.defaultAlt,asset.data.src],mediaSearchText:r=>r.data?.defaultAlt,
  beforeSave:reviewLocales,uniqueSection,siteChange:keyedListChange,optionalFieldAllowed:()=>true,canDelete,isPage:item=>item.type==='page',
  omitRecordField:(item,data,path)=>['translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath','todo'].includes(path[0])||path.at(-1)==='_key'||unusedCaseBody(item?.id,data,path),inlineCodec:()=>'flyingstars/design-plain',
  // Drohnenmotive, Konfigurator-Motivlisten und Kunden: Zeilen mit Vorschau und Namen
