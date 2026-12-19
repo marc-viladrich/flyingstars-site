@@ -8,9 +8,6 @@
     "spotify",
     "loreal",
     "bosch",
-    "amazon",
-    "mckinsey",
-    "puma",
     "prada",
     "volkswagen",
     "red-bull",
@@ -20,6 +17,9 @@
     "lamborghini",
     "deutsche-umwelthilfe",
     "bentley",
-    "abus"
+    "abus",
+    "puma",
+    "amazon",
+    "mckinsey"
   ]
 }
