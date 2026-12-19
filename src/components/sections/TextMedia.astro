@@ -1,10 +1,12 @@
 ---
+import { buttonClass } from '../../lib/button-variant.mjs';
 import EditableText from '../EditableText.astro';
-import {field,editorBuild} from 'astro-frontend-editor/markers';
+import {editorBuild} from 'astro-frontend-editor/markers';
+import {sectionMedia} from '../../lib/section-media.mjs';
 import ImageFrame from '../ImageFrame.astro';
 import Gallery from '../gallery/Gallery.astro';
 import SectionHead from '../SectionHead.astro';
-import {contactText} from '../../content/contact.mjs';
+import {factText} from '../../content/show-extras.mjs';
 import { marked } from 'marked';
 import { afe, sectionMarks } from '../editor-marks';
 import { forPath } from '../../i18n/server';
@@ -12,34 +14,35 @@ const { localHref, locale } = forPath(Astro.url.pathname);
 import { localizeHtmlLinks } from '../../i18n/localized-links.mjs';
 import type { Section } from '../../content.config';
 type Props = Extract<Section, { type: 'textMedia' }> & { index: number };
-const { headline, body, image, mediaSide, index, id: anchor, kicker, cta, headAbove, gallery } = Astro.props;
-// Projected contact facts must be edited as their source template, never materialized from the visible DOM.
-const editorFieldOptions={mode:body.includes('{{contact.')?'panel':'inline',format:'markdown'} as const;
+const { headline, body, index, id: anchor, kicker, cta, headAbove } = Astro.props;
+const { mode, side: mediaSide, image, gallery, order } = sectionMedia(Astro.props);
+const reel = mode === 'reel';
 const id = `${anchor ?? `s${index}`}-h`;
 const H = index === 0 ? 'h1' : 'h2';
 // Editor-Marker (editor-marks.ts): Wurzel als Block der Seite (sie steht in einer Bedingung, die der Marker-Compiler nicht
 // erreicht), Linktext direkt bearbeitbar
 const m = sectionMarks(Astro.props);
-const html = localizeHtmlLinks(await marked.parse(contactText(body)), locale);
+const html = localizeHtmlLinks(await marked.parse(factText(body,locale)), locale);
 ---
 {gallery ? <section class="section text-media has-gallery" id={anchor} aria-labelledby={id} data-afe={afe(m.root())}>
   {/* Galerie (Werbung #marketing): Kopf über Text und Bildleiter; unter dem Kopf steht der Text (Überschrift → Text) */}
-  <Gallery set={gallery}>
+  <Gallery set={gallery} side={mediaSide}>
     {headAbove && <SectionHead slot="head" next="text" kicker={kicker} headline={headline} id={id} level={H} class="tm-head" />}
     <div class="prose">
       {!headAbove && <SectionHead variant="embedded" next="text" kicker={kicker} headline={headline} id={id} level={H} />}
-      {editorBuild() && (Astro.props as any).__afe?.body ? <div {...field((Astro.props as any).__afe.body,editorFieldOptions)} set:html={html} /> : <Fragment set:html={html} />}
-      {cta && <p class="tm-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a></p>}
+      {m.on ? <div data-afe-source={body} data-afe={afe(m.text(['body'],{format:'markdown'}))} set:html={html} /> : <Fragment set:html={html} />}
+      {cta && <p class="tm-more"><a class={buttonClass(cta,'link')} href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a></p>}
     </div>
   </Gallery>
-</section> : <section class:list={['section', 'text-media', { 'has-media': image, 'media-left': image && mediaSide === 'left', 'head-above': headAbove }]} id={anchor} aria-labelledby={id} data-afe={afe(m.root())}>
+</section> : <section class:list={['section', 'text-media', { 'has-media': image, 'media-left': (image || reel) && mediaSide === 'left', 'has-reel': reel, 'head-above': headAbove }]} data-reel-order={reel ? order.join(',') : undefined} id={anchor} aria-labelledby={id} data-afe={afe(m.root())}>
   {/* Kopf über beiden Spalten (Werbung #marketing): rechts neben dem Kopf bleibt Luft, darunter Text und Bild im Split */}
   {headAbove && <SectionHead kicker={kicker} headline={headline} id={id} level={H} class="tm-head" />}
   <div class="prose">
     {!headAbove && <SectionHead variant="embedded" next="text" kicker={kicker} headline={headline} id={id} level={H} />}
-    {editorBuild() && (Astro.props as any).__afe?.body ? <div {...field((Astro.props as any).__afe.body,editorFieldOptions)} set:html={html} /> : <Fragment set:html={html} />}
-    {cta && <p class="tm-more"><a class="link" href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a></p>}
+    {m.on ? <div data-afe-source={body} data-afe={afe(m.text(['body'],{format:'markdown'}))} set:html={html} /> : <Fragment set:html={html} />}
+    {cta && <p class="tm-more"><a class={buttonClass(cta,'link')} href={localHref(cta.href)}><EditableText text={cta.label} attrs={m.text(['cta', 'label'])} /> <span aria-hidden="true">→</span></a></p>}
   </div>
+  {reel && <div class="tm-stage" aria-hidden="true">{editorBuild() && <canvas data-scene-poster="reel" />}</div>}
   {image && <ImageFrame class="tm-media" image={image} />}
 </section>}
 
@@ -51,7 +54,7 @@ const html = localizeHtmlLinks(await marked.parse(contactText(body)), locale);
      griff nie (SectionHead gewann, Markdown-h1 kommen im Fließtext nicht vor) und entfällt */
   .text-media .prose :global(h1) { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.02; letter-spacing: -0.035em; }
   .text-media .prose :global(p), .text-media .prose :global(li) { color: var(--muted); }
-  .text-media .prose :global(a) { color: var(--text); border-bottom: 1px solid var(--line-strong); }
+  .text-media .prose :global(a:not(.btn)) { color: var(--text); border-bottom: 1px solid var(--line-strong); }
   @media (--nav-collapsed) { .text-media.has-media { grid-template-columns: 1fr; } }
   /* wie .more unter Raster und Listen */
   .tm-more { margin-top: var(--head-gap-cta); }
@@ -62,12 +65,17 @@ const html = localizeHtmlLinks(await marked.parse(contactText(body)), locale);
   .text-media .prose > :global(.section-head) + :global(*) { margin-top: var(--head-gap-text); }
   .text-media .prose :global(p) { max-width: 60ch; }
   .text-media.has-gallery { display: block; }
-  .text-media.media-left :global(.tm-media) { order: -1; }
+  @media (--nav-expanded) {
+    .text-media.has-media.media-left { grid-template-areas: 'media copy'; }
+    .text-media.has-media.media-left.head-above { grid-template-areas: 'head head' 'media copy'; }
+    .text-media.has-media.media-left :global(.tm-media) { grid-area: media; }
+    .text-media.has-media.media-left .prose { grid-area: copy; }
+  }
   /* Hervorhebung im Fließtext (Startseite #warum-drohnen: spektakulärer, emotionaler, einzigartiger): Display-Schnitt,
      Farbe aus .prose strong in global.css (Marken-Orange, kein Verlauf im Fließtext) */
   .text-media .prose :global(strong) { font: 600 1.18em/1 var(--display); letter-spacing: -0.01em; }
-  .text-media .prose .tm-more a { border-bottom: 0; color: var(--accent); }
-  .text-media .prose .tm-more a:hover { color: var(--amber-light); }
+  .text-media .prose .tm-more a.link { border-bottom: 0; color: var(--accent); }
+  .text-media .prose .tm-more a.link:hover { color: var(--amber-light); }
   /* Aufzählungen wie .facts (Punkte in Amber) statt Browser-Standard */
   .text-media .prose :global(ul) { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
   .text-media .prose :global(li) { display: grid; grid-template-columns: 0.875rem minmax(0, 1fr); gap: var(--space-2-5); align-items: baseline; }

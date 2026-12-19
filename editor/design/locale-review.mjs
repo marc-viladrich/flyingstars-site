@@ -1,8 +1,8 @@
 import {project} from '../../src/i18n/contract.mjs';
-import {seedTranslation,dependenciesFromRecords,requiresTranslation,isSource,prepareLocale,contentData,stamp,approvalFor,same as sameContent} from '../../src/i18n/transaction.mjs';
+import {seedTranslation,dependenciesFromRecords,requiresTranslation,isSource,prepareLocale,contentData,stamp,approvalFor,currentEvidence,same} from '../../src/i18n/transaction.mjs';
 import {resolveAddressValue,invariantEvidence} from '../../src/i18n/language-invariant.mjs';
 import {renewKeys} from '../../src/i18n/keys.mjs';
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+import {transactionScope,mentions} from '../../src/i18n/review-scope.mjs';
 export const locales=['en','nl'];
 export const sourceId=id=>id.replace(/^(page|post|project|faq)\/(?:en|nl)\//,'$1/');
 export function uniqueSection(section,existing){
@@ -22,24 +22,20 @@ export function matchEntries(before,after){
 }
 export const synchronize=(before,after,target,schema)=>seedTranslation(schema,after,target);
 const set=(object,path,value)=>{let node=object;for(const key of path.slice(0,-1))node=node[key];node[path.at(-1)]=value;};
-const PROJECT_SOURCE=/^project\/([^/]+)$/;
-/** Conservative reference test: any string value equal to the slug (project references are plain ids or {id}). */
-const mentions=(value,slug)=>typeof value==='string'?value===slug:!!value&&typeof value==='object'&&!(value instanceof Date)&&Object.values(value).some(child=>mentions(child,slug));
 /** Review planning has no side effects. Cancel, suggestions and preview cannot approve fields. */
 export function localeProposals(draft){
  const records=draft.records(),dependencies=dependenciesFromRecords(records),proposals=[];
- // Only the language families of local edits need a projection, unless a shared owner (contact, facts, ui, people)
- // changed or records were created/deleted: then every translated record may be affected. A DE project record enters
- // only the projections that reference it (contract referenceDependency): its own family plus the records naming it.
- const touched=[...draft.local.keys(),...(draft.created?.keys?.()??[])],structural=!!(draft.created?.size||draft.deleted?.size);
- const everything=structural||touched.some(id=>/^(site|package|person)\//.test(id));
- const families=new Set(touched.map(sourceId));
- const slugs=touched.map(id=>PROJECT_SOURCE.exec(id)?.[1]).filter(Boolean);
+ const scope=transactionScope(draft.local.keys(),{
+  structural:!!(draft.created?.size||draft.deleted?.size),before:draft.base,after:new Map(records.map(r=>[r.id,r])),
+  referencing:slug=>records.filter(r=>mentions(r.data,slug)).map(r=>r.id),
+ });
+ let baseDeps;
  for(const source of records.filter(requiresTranslation)){
-  if(!everything&&!families.has(source.id)&&!slugs.some(slug=>mentions(source.data,slug)))continue;
+  if(scope&&!scope.has(source.id))continue;
   for(const locale of locales){
    const id=source.id.replace('/',`/${locale}/`),target=draft.get(id);if(!target)throw Error('Sprachfassung fehlt: '+id);
-   const {result,needed}=prepareLocale(source.schema,source.data,target.data,locale,dependencies);
+   const previous=source.id.startsWith('project/')?currentEvidence(source.schema,draft.base.get(source.id).data,draft.base.get(id).data,locale,baseDeps??=dependenciesFromRecords([...draft.base.values()])):undefined;
+   const {result,needed}=prepareLocale(source.schema,source.data,target.data,locale,dependencies,previous);
    // A deep copy: review inputs edit proposal.data, never the projection the result (and its fingerprints) describe.
    const projected=structuredClone({...stamp(result),translationSourceHash:target.data.translationSourceHash,translationContractVersion:target.data.translationContractVersion,translationEvidence:target.data.translationEvidence});
    // Stamps remain server-owned; only content and an explicit approval command enter the request.
@@ -53,7 +49,7 @@ export function applyLocaleProposals(draft,proposals,{reviewed=false}={}){
  draft.group(()=>{for(const proposal of proposals){
   // localeProposals already projected exactly this content: reuse it unless a review input or an automatic
   // language-invariant value changed the target since.
-  const unchanged=proposal.result&&sameContent(contentData(proposal.data),proposal.result.projection);
+  const unchanged=proposal.result&&same(contentData(proposal.data),proposal.result.projection);
   const result=unchanged?proposal.result:project(proposal.schema,proposal.source.data,proposal.data,proposal.locale,dependencies??=dependenciesFromRecords(draft.records())),data={...proposal.data};
   // Automatically synced invariant values carry no approval: the server proves them itself (locale-transactions.mjs).
   const approve=proposal.manual??proposal.needed;
@@ -224,7 +220,7 @@ function isIndependentLocaleManualEntry(draft,entry){
  return !same(oldTarget,currentVal);
 }
 
-const LOCALE_NAMES={en:'Englisch',nl:'Niederländisch'};
+
 const humanize=value=>String(value).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[-_]+/g,' ').replace(/^./,c=>c.toUpperCase());
 const branchOf=(node,value)=>{if(!node?.options)return node;const key=node.discriminator;return (key&&node.options.find(o=>o.properties?.[key]?.value===value?.[key]))||node.options.find(o=>o.properties&&value&&typeof value==='object'&&Object.keys(value).every(k=>k in o.properties))||node.options[0];};
 // Schema descriptions double as help text ("Lucide-Name in kebab-case, z. B. …"); a long one is no label.
@@ -295,31 +291,6 @@ export function tokenProblems(source,target){
  const want=tokenSet(source),have=tokenSet(target);
  return {missing:[...want].filter(token=>!have.has(token)),extra:[...have].filter(token=>!want.has(token))};
 }
-
-const el=(tag,props={},...children)=>{const node=document.createElement(tag);for(const [key,value]of Object.entries(props))if(key==='class')node.className=value;else if(key==='text')node.textContent=value;else if(key==='html')node.innerHTML=value;else node.setAttribute(key,value);node.append(...children.filter(child=>child!=null&&child!==false));return node;};
-/** Text with {{tokens}} as code chips. */
-const withTokens=text=>String(text).split(/(\{\{[^{}]+\}\})/).filter(Boolean).map(part=>/^\{\{[^{}]+\}\}$/.test(part)?el('code',{class:'lr-token',text:part}):document.createTextNode(part));
-// Zero-specificity defaults: the editor stylesheet (.dlg.locale-review, .lr-*) wins wherever it defines a rule.
-const FALLBACK_CSS=`:where(.dlg.locale-review){width:min(760px,calc(100vw - 32px))}
-:where(.locale-review .lr-list){display:grid;gap:12px}
-:where(.locale-review .lr-card){display:grid;gap:8px;padding:12px 14px;border:1px solid var(--ui-line);border-radius:10px}
-:where(.locale-review .lr-card-head){font-size:.8125rem;color:var(--ui-muted)}
-:where(.locale-review .lr-source){display:flex;gap:8px;align-items:baseline;line-height:1.5;overflow-wrap:anywhere}
-:where(.locale-review .lr-del){color:var(--ui-danger);text-decoration:line-through;background:var(--ui-danger-tint);padding:0 3px;border-radius:4px}
-:where(.locale-review .lr-ins){text-decoration:none;background:var(--ui-warning-tint);padding:0 3px;border-radius:4px}
-:where(.locale-review .lr-del + .lr-ins){margin-inline-start:4px}
-:where(.locale-review .lr-token){font-size:.85em;padding:0 3px;border-radius:4px;background:var(--ui-field,rgba(127,127,127,.15))}
-:where(.locale-review .lr-pill){font-size:.75rem;padding:1px 8px;border-radius:99px;border:1px solid var(--ui-line);color:var(--ui-muted);white-space:nowrap}
-:where(.locale-review .lr-row){display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:6px 0 6px 10px;border-left:3px solid var(--ui-warning)}
-:where(.locale-review .lr-row.is-reviewed,.locale-review .lr-row.is-edited){border-left-color:var(--ui-success)}
-:where(.locale-review .lr-locale){display:flex;gap:6px;align-items:center;font-size:.75rem;font-weight:600;padding-top:6px}
-:where(.locale-review .lr-locale svg,.locale-review .lr-source svg){width:18px;height:13.5px;border-radius:2px}
-:where(.locale-review .lr-row textarea){width:100%;resize:none;overflow:hidden;min-height:0}
-:where(.locale-review .lr-actions){grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
-:where(.locale-review .lr-actions button){font-size:.75rem;padding:2px 8px;display:inline-flex;gap:4px;align-items:center}
-:where(.locale-review .lr-actions svg){width:14px;height:14px}
-:where(.locale-review .lr-warning){grid-column:2;color:var(--ui-danger);font-size:.8125rem;display:flex;gap:8px;align-items:center}
-:where(.locale-review .lr-auto-note){font-size:.8125rem;color:var(--ui-success)}`;
 
 const summaryOf=auto=>{const values=[...new Set(auto.map(entry=>entry.field.value))];return values.length===1?`„${values[0]}“`:`${new Set(auto.map(entry=>entry.proposal.source.id+entry.field.address)).size} sprachneutrale Werte`;};
 
@@ -514,7 +485,7 @@ const isUnchangedDeCard=card=>typeof card.oldDe==='string'&&card.oldDe===card.fi
 async function tryAutoTranslateCards(cards,api){
  const jobs=[];
  for(const card of cards.values()){
-  if(isUnchangedDeCard(card))continue;
+  if(isUnchangedDeCard(card)||card.rows.some(row=>row.manualEdit))return {ok:false};
   for(const row of card.rows){
    if(row.manualEdit)continue;
    jobs.push({card,row});
@@ -564,66 +535,19 @@ function resolveCardTarget(draft,card){
  return {target:{recordId:card.source.id,path:fieldPath},resettable:false,usesMediaDep:false};
 }
 
-export async function reviewLocales({draft,api,onInteractive,openChangeReviewDialog,autoAccept=false}){
- const proposals=localeProposals(draft);
- const openReview=openChangeReviewDialog||api?.openChangeReviewDialog;
- const records=draft.records();
- const toastFor=currentPlan=>currentPlan?.auto?.length?{toastSuffix:` · ${summaryOf(currentPlan.auto)} auch in EN & NL übernommen`}:undefined;
-
- if(!proposals.length){
-  if(autoAccept||typeof openReview!=='function')return;
-  const {recordShortLabel,resolveItemLabel}=await import('./browser-site.mjs');
-  const reviewRows=draftReviewRows(draft,records,recordShortLabel,{resolveItemLabel});
-  if(!reviewRows.length)return;
-  onInteractive?.(true);
-  let result;
-  try{
-   result=await openReview({rows:reviewRows,source:'de',title:'Änderungen prüfen',autoCount:0});
-  }finally{
-   onInteractive?.(false);
-  }
-  if(!result||result.cancel)return {cancel:true};
-  if(!hasDraftChanges(draft))return {cancel:true};
-  const freshProposals=localeProposals(draft);
-  if(freshProposals.length){
-   const freshPlan=partitionReview(draft,freshProposals);
-   applyAutoSync(freshPlan);
-   applyLocaleProposals(draft,freshProposals,{reviewed:freshPlan.manual.length>0});
-   return toastFor(freshPlan);
-  }
-  return;
- }
-
- const plan=partitionReview(draft,proposals);applyAutoSync(plan);
+/** Plan without writing proposals to the active draft or opening UI. */
+export async function planReview({draft,state,generation}){
+ const proposals=localeProposals(draft),records=draft.records();
+ const plan=partitionReview(draft,proposals);
+ applyAutoSync(plan);
  const autoCount=new Set(plan.auto.map(entry=>entry.proposal.source.id+entry.field.address)).size;
- if(!plan.manual.length){
-  if(autoAccept||typeof openReview!=='function'){applyLocaleProposals(draft,proposals);return toastFor(plan);}
-  const {recordShortLabel,resolveItemLabel}=await import('./browser-site.mjs');
-  const reviewRows=draftReviewRows(draft,records,recordShortLabel,{resolveItemLabel,proposals});
-  if(!reviewRows.length){applyLocaleProposals(draft,proposals);return toastFor(plan);}
-  onInteractive?.(true);
-  let result;
-  try{
-   result=await openReview({rows:reviewRows,source:'de',title:'Änderungen prüfen',autoCount});
-  }finally{
-   onInteractive?.(false);
-  }
-  if(!result||result.cancel)return {cancel:true};
-  if(!hasDraftChanges(draft))return {cancel:true};
-  // Always recompute freshly after dialog confirmation so rows reset inside the dialog are never projected.
-  const freshProposals=localeProposals(draft);
-  if(!freshProposals.length)return;
-  const freshPlan=partitionReview(draft,freshProposals);
-  applyAutoSync(freshPlan);
-  applyLocaleProposals(draft,freshProposals,{reviewed:freshPlan.manual.length>0});
-  return toastFor(freshPlan);
- }
-
+ const diagnostics=[];
  // Split manual review entries into DE-driven translation cards and independent manual EN/NL edits.
  const cards=new Map();
- const independentEntries=[];
+ const independentEntries=[],structuralEntries=[];
  for(const entry of plan.manual){
-  const {proposal,field}=entry;if(!field?.present||typeof field.value!=='string')continue;
+  const {proposal,field}=entry;
+  if(!field?.present||typeof field.value!=='string'){structuralEntries.push(entry);continue;}
   if(isIndependentLocaleManualEntry(draft,entry)){
    independentEntries.push(entry);
    continue;
@@ -637,15 +561,6 @@ export async function reviewLocales({draft,api,onInteractive,openChangeReviewDia
   if(!cards.has(key))cards.set(key,{source:proposal.source,field,oldDe:entry.oldDe,rows:[]});
   cards.get(key).rows.push({proposal,field,locale:proposal.locale,manualEdit,baseTargetVal,currentTargetVal});
  }
- if(autoAccept){
-  const auto=await tryAutoTranslateCards(cards,api);
-  if(auto.ok){
-   for(const [row,text]of auto.values.entries())set(row.proposal.data,row.field.path,text);
-   applyLocaleProposals(draft,proposals,{reviewed:true});
-   return toastFor(plan);
-  }
- }
- if(typeof openReview==='function'){
   const {recordShortLabel,resolveItemLabel}=await import('./browser-site.mjs');
   const reviewRows=[];
   const coveredTargets=new Set();
@@ -657,6 +572,10 @@ export async function reviewLocales({draft,api,onInteractive,openChangeReviewDia
    const trail=[recordShortLabel(records,record),shortFieldTrail(card.source.schema,card.source.data,card.field.path)].filter(Boolean).join(' › ');
    const unchangedDe=isUnchangedDeCard(card);
    const {target,resettable,usesMediaDep}=resolveCardTarget(draft,card);
+   if(unchangedDe&&!usesMediaDep&&!card.rows.some(row=>row.manualEdit)){
+    diagnostics.push({recordId:card.source.id,address:card.field.address,reason:'Sprachnachweis oder Bedeutungsabhängigkeit geändert'});
+    continue;
+   }
    const relatedTargets=[],protectedTargets=[];
    for(const row of card.rows){
     const {proposal,field,locale}=row;
@@ -681,8 +600,9 @@ export async function reviewLocales({draft,api,onInteractive,openChangeReviewDia
     id:key,
     group:GROUP_LABELS[type]||'Inhalte',
     trail,
-    before:typeof card.oldDe==='string'?card.oldDe:'',
-    after:card.field.value,
+    before:usesMediaDep?getPath(draft.base.get(card.source.id).data,target.path):typeof card.oldDe==='string'?card.oldDe:'',
+    after:usesMediaDep?getPath(card.source.data,target.path):card.field.value,
+    ...(usesMediaDep?{reason:'Bild geändert – Alternativtext in EN und NL prüfen',alt:card.field.value}:{}),
     kind:card.oldDe===undefined?'added':'changed',
     address:card.field.address,
     ...(usesMediaDep?{fieldPath:[...card.field.path]}:{}),
@@ -700,11 +620,11 @@ export async function reviewLocales({draft,api,onInteractive,openChangeReviewDia
      before:manualEdit?(baseTargetVal??''):(currentTargetVal??''),
      ...(manualEdit?{text:currentTargetVal??''}:{}),
      markdown:true,
-     _proposal:proposal,
-     _path:[...field.path],
+     targetFingerprint:field.targetFingerprint,
     })),
    };
-   rowSnapshots.set(key,{kind:'card',sourceId:card.source.id,address:card.field.address,sourceFingerprint:card.field.sourceFingerprint});
+   rowSnapshots.set(key,{kind:'card',sourceId:card.source.id,address:card.field.address,sourceFingerprint:card.field.sourceFingerprint,
+    targets:new Map(card.rows.map(({proposal,field})=>[proposal.id,field.targetFingerprint]))});
    reviewRows.push(rowObj);
   }
 
@@ -743,37 +663,50 @@ export async function reviewLocales({draft,api,onInteractive,openChangeReviewDia
    if(!coveredTargets.has(targetKey(extra.target)))reviewRows.push(extra);
   }
 
+  // Optional fields have no text to translate when a section is inserted
+  // or a value removed. Bind their proof to the actual structural change.
+  for(const {proposal,field,address} of structuralEntries){
+   const row=reviewRows.find(({target})=>target?.recordId===proposal.source.id&&
+    target.path.every((part,i)=>part===field.path[i]));
+   if(!row){
+    diagnostics.push({recordId:proposal.id,address,reason:'Keine zugehörige Strukturänderung'});
+    continue;
+   }
+   const snap=rowSnapshots.get(row.id)??{};
+   (snap.structural??=[]).push({key:proposal.id+'\n'+address,source:field.sourceFingerprint,target:field.targetFingerprint});
+   rowSnapshots.set(row.id,snap);
+  }
   const validate=(text,row)=>{
    const {missing,extra}=tokenProblems(row.after,text);
    if(missing.length)return 'Platzhalter fehlt: '+missing.map(t=>`{{${t}}}`).join(', ');
    if(extra.length)return 'Unbekannter Platzhalter: '+extra.map(t=>`{{${t}}}`).join(', ');
    return null;
   };
-  onInteractive?.(true);
-  let result;
-  try{
-   result=await openReview({rows:reviewRows,source:'de',title:'Änderungen & Übersetzungen prüfen',autoCount,validate});
-  }finally{
-   onInteractive?.(false);
-  }
-  if(!result||result.cancel)return {cancel:true};
-  if(!hasDraftChanges(draft))return {cancel:true};
+  return {baseHead:state?.head,generation,rows:reviewRows,source:'de',diagnostics,autoCount,validate,
+   title:cards.size?'Änderungen & Übersetzungen prüfen':'Änderungen prüfen',rowSnapshots,cards};
+}
 
-  // Preserve confirmed manual/suggested translations keyed by (recordId, address) with sourceFingerprint check.
-  const confirmedRows=result.rows||reviewRows;
+/** The host supplies its disposable draft. Re-plan after resets, before applying
+ * any decisions. No dialog state or approval survives a fingerprint change. */
+export function prepareSave({draft,review,decisions}){
+  if(decisions?.cancel||!hasDraftChanges(draft))return {cancel:true};
+  if(review.diagnostics?.length)throw Error('Sprachprüfung nötig: '+review.diagnostics.map(d=>d.recordId+' '+d.address).join(', '));
+  const {rowSnapshots}=review;
+  const confirmedRows=Array.isArray(decisions)?decisions:decisions?.rows??review.rows;
   const confirmedTranslations=new Map();
   const confirmedCards=new Map();
-  const confirmedIndependent=new Map();
+  const confirmedIndependent=new Map(),confirmedStructure=new Map();
   for(const row of confirmedRows){
    const snap=rowSnapshots.get(row.id);
-   if(snap?.kind==='card')confirmedCards.set(`${snap.sourceId}\n${snap.address}`,snap.sourceFingerprint);
+   for(const proof of snap?.structural??[])confirmedStructure.set(proof.key,proof);
+   if(snap?.kind==='card')confirmedCards.set(`${snap.sourceId}\n${snap.address}`,snap);
    else if(snap?.kind==='independent')confirmedIndependent.set(`${snap.recordId}\n${snap.address}`,snap.targetFingerprint);
    for(const tr of row.translations||[]){
-    const recId=tr.recordId||tr._proposal?.id;
+    const recId=tr.recordId;
     const addr=tr.address||row.address;
     const text=typeof tr.text==='string'?tr.text:tr.before;
     if(recId&&addr&&typeof text==='string'){
-     confirmedTranslations.set(`${recId}\n${addr}`,{text,sourceFingerprint:tr.sourceFingerprint??snap?.sourceFingerprint});
+     confirmedTranslations.set(`${recId}\n${addr}`,{text,sourceFingerprint:tr.sourceFingerprint??snap?.sourceFingerprint,targetFingerprint:tr.targetFingerprint});
     }
    }
   }
@@ -788,99 +721,52 @@ export async function reviewLocales({draft,api,onInteractive,openChangeReviewDia
    const trKey=`${entry.proposal.id}\n${entry.address}`;
    const cardKey=`${entry.proposal.source.id}\n${entry.address}`;
    const confirmedTr=confirmedTranslations.get(trKey);
-   const confirmedCardFp=confirmedCards.get(cardKey);
+   const card=confirmedCards.get(cardKey),structure=confirmedStructure.get(trKey);
    const confirmedIndFp=confirmedIndependent.get(trKey);
-   const matchesTr=!!confirmedTr&&(!confirmedTr.sourceFingerprint||confirmedTr.sourceFingerprint===entry.field.sourceFingerprint);
-   const matchesCard=!!confirmedCardFp&&confirmedCardFp===entry.field.sourceFingerprint;
+   const matchesTr=!!confirmedTr&&confirmedTr.sourceFingerprint===entry.field.sourceFingerprint&&confirmedTr.targetFingerprint===entry.field.targetFingerprint;
+   const matchesCard=card?.sourceFingerprint===entry.field.sourceFingerprint&&card.targets.get(entry.proposal.id)===entry.field.targetFingerprint;
+   const matchesStructure=structure?.source===entry.field.sourceFingerprint&&structure.target===entry.field.targetFingerprint;
    const matchesInd=!!confirmedIndFp&&confirmedIndFp===entry.field.targetFingerprint;
-   const isDirectManual=isIndependentLocaleManualEntry(draft,entry);
+   const isDirectManual=isIndependentLocaleManualEntry(draft,entry)&&!confirmedIndFp&&
+    review.rows.some(row=>row.translations?.some(tr=>tr.recordId===entry.proposal.id&&tr.address===entry.address&&tr.targetFingerprint===entry.field.targetFingerprint));
    if(matchesTr){
     set(entry.proposal.data,entry.field.path,confirmedTr.text);
    }
-   if(matchesTr||matchesCard||matchesInd||isDirectManual){
-    if(!approvedManual.has(entry.proposal))approvedManual.set(entry.proposal,[]);
-    approvedManual.get(entry.proposal).push(entry.address);
-   }
+   if(!matchesTr&&!(matchesCard&&!confirmedTr)&&!matchesInd&&!isDirectManual&&!matchesStructure)throw Error('Sprachprüfung veraltet: '+trKey);
+   if(!approvedManual.has(entry.proposal))approvedManual.set(entry.proposal,[]);
+   approvedManual.get(entry.proposal).push(entry.address);
   }
   for(const proposal of freshProposals){
    if(proposal.manual)proposal.manual=approvedManual.get(proposal)??[];
   }
   applyLocaleProposals(draft,freshProposals,{reviewed:freshPlan.manual.length>0});
-  return toastFor(freshPlan);
- }
- if(!cards.size){applyLocaleProposals(draft,proposals,{reviewed:true});return toastFor(plan);}
- const [status,{flags},{ui},{recordShortLabel}]=await Promise.all([
-  api?api('/editor/api/translation').catch(()=>({available:false})):{available:false},
-  import('/editor/flags.mjs').catch(()=>({flags:{}})),import('/editor/ui-icons.mjs').catch(()=>({ui:{}})),import('./browser-site.mjs'),
- ]);
- const accepted=await new Promise(resolve=>{
-  const title='Übersetzungen prüfen';
-  const dialog=el('dialog',{class:'editor-ui dlg locale-review','aria-labelledby':'lr-title'}),form=el('form',{method:'dialog'});form.style.cssText='display:contents';
-  const intro=el('p',{class:'note',text:`${cards.size===1?'Ein Feld hängt':'Es hängen '+cards.size+' Felder'} an Deiner Änderung. „Geprüft speichern“ bestätigt genau ${cards.size===1?'diesen Stand':'diese Stände'}.`});
-  const list=el('div',{class:'lr-list'}),body=el('div',{class:'dlg-body'},el('style',{text:FALLBACK_CSS}),intro);
-  if(autoCount)body.append(el('p',{class:'lr-auto-note',role:'status',text:`✓ ${autoCount===1?'1 sprachneutraler Wert':autoCount+' sprachneutrale Werte'} automatisch übernommen`}));
-  body.append(list);
-  const icon=name=>ui[name]?el('span',{class:'lr-icon',html:ui[name]}):null;
-  const button=(label,iconName,extra={})=>el('button',{type:'button',class:'secondary',...extra},icon(iconName),el('span',{text:label}));
-  const inputs=[],checks=[];
-  for(const card of cards.values()){
-   const record=records.find(r=>r.id===card.source.id)||card.source;
-   const trail=[recordShortLabel(records,record),shortFieldTrail(card.source.schema,card.source.data,card.field.path)].filter(Boolean).join(' › ');
-   const changed=typeof card.oldDe==='string'&&card.oldDe!==card.field.value;
-   const german=el('span',{class:'lr-text',lang:'de'});
-   if(changed)for(const part of inlineWordDiff(card.oldDe,card.field.value))german.append(part.type==='same'?el('span',{},...withTokens(part.text)):el(part.type==='del'?'del':'ins',{class:part.type==='del'?'lr-del':'lr-ins'},...withTokens(part.text)));
-   else german.append(...withTokens(card.field.value));
-   const source=el('div',{class:'lr-source'},flags.de?el('span',{class:'lr-flag',html:flags.de,'data-afe-tooltip':'Deutsch','aria-label':'Deutsch'}):el('span',{class:'lr-flag',text:'DE'}),german,
-    card.oldDe===undefined?el('span',{class:'lr-pill',text:'Neu'}):!changed?el('span',{class:'lr-pill',text:'Bild / Referenz geändert'}):null);
-   const element=el('section',{class:'lr-card','aria-label':trail},el('div',{class:'lr-card-head',text:trail}),source);
-   for(const row of card.rows){
-    const {proposal,field,locale}=row,name=LOCALE_NAMES[locale]||locale.toUpperCase();
-    const initial=field.path.reduce((v,k)=>v?.[k],proposal.data)??'';
-    const input=el('textarea',{class:'autogrow',rows:'1',lang:locale,'aria-label':`${trail} (${name})`});input.value=initial;
-    const line=el('div',{class:'lr-row is-pending'});
-    const fit=()=>{input.style.height='auto';input.style.height=input.scrollHeight+'px';};
-    const adopt=button('Übernehmen','copy',{'data-afe-tooltip':'Deutschen Text übernehmen'}),keep=button('Gleich lassen','check',{'data-afe-tooltip':'Übersetzung ist geprüft'}),reset=button('Zurücksetzen','rotate-ccw');reset.hidden=true;
-    const suggest=status?.available?button('Vorschlag','sparkles',{'data-afe-tooltip':'Übersetzung vorschlagen'}):null;
-    const warning=el('div',{class:'lr-warning',role:'alert'});warning.hidden=true;
-    let reviewed=false;
-    const sync=()=>{
-     set(proposal.data,field.path,input.value);
-     const edited=input.value!==initial;reset.hidden=!edited;
-     line.classList.toggle('is-edited',edited);line.classList.toggle('is-reviewed',!edited&&reviewed);line.classList.toggle('is-pending',!edited&&!reviewed);
-     const {missing,extra}=tokenProblems(field.value,input.value);warning.replaceChildren();warning.hidden=!missing.length&&!extra.length;
-     if(missing.length){const insert=el('button',{type:'button',class:'secondary',text:'+ Einfügen'});insert.onclick=()=>{input.value=(input.value.trimEnd()+' '+missing.map(t=>`{{${t}}}`).join(' ')).trim();sync();fit();input.focus();};warning.append(el('span',{text:'Platzhalter fehlt: '}),...missing.map(t=>el('code',{class:'lr-token',text:`{{${t}}}`})),insert);}
-     else if(extra.length)warning.append(el('span',{text:'Unbekannter Platzhalter: '}),...extra.map(t=>el('code',{class:'lr-token',text:`{{${t}}}`})));
-     input.setAttribute('aria-invalid',String(!warning.hidden));
-    };
-    input.addEventListener('input',()=>{sync();fit();});
-    adopt.onclick=()=>{input.value=field.value;sync();fit();input.focus();};
-    keep.onclick=()=>{reviewed=true;sync();};
-    reset.onclick=()=>{input.value=initial;sync();fit();input.focus();};
-    if(suggest)suggest.onclick=async()=>{suggest.disabled=true;try{const result=await api('/editor/api/translate',{text:field.value,locale,markdown:true});input.value=result.text;sync();fit();input.focus();}catch(error){warning.hidden=false;warning.replaceChildren(el('span',{text:error.message}));}finally{suggest.disabled=false;}};
-    line.append(el('span',{class:'lr-locale','data-afe-tooltip':name,'aria-label':name},flags[locale]?el('span',{class:'lr-flag',html:flags[locale]}):null,el('span',{text:locale.toUpperCase()})),input,
-     el('div',{class:'lr-actions'},adopt,keep,reset,suggest),warning);
-    element.append(line);inputs.push({input,fit});checks.push({input,warning,sync});
+  return freshPlan.auto.length?{toastSuffix:` · ${summaryOf(freshPlan.auto)} auch in EN & NL übernommen`}:undefined;
+}
+
+// 0.10 supplies its live draft and the same dialog callback.
+export async function reviewLocales(context){
+ const {draft,api,onInteractive,autoAccept=false}=context;
+ const review=await planReview(context);
+ const openReview=context.openChangeReviewDialog??api?.openChangeReviewDialog;
+ if(autoAccept&&!review.diagnostics.length){
+  const auto=await tryAutoTranslateCards(review.cards,api);
+  if(auto.ok){
+   for(const [row,text] of auto.values){
+    const tr=review.rows.flatMap(r=>r.translations).find(t=>t.recordId===row.proposal.id&&t.address===row.field.address);
+    if(tr)tr.text=text;
    }
-   list.append(element);
+   return prepareSave({draft,review});
   }
-  const cancel=el('button',{type:'button',class:'secondary',text:'Zurück zum Bearbeiten'});cancel.onclick=()=>dialog.close();
-  const save=el('button',{type:'submit',class:'primary',text:'Geprüft speichern','data-afe-tooltip':'Geprüft speichern','data-afe-shortcut':'⌘↵'});
-  form.append(el('div',{class:'dlg-head'},el('h2',{id:'lr-title',text:title})),body,el('div',{class:'dlg-foot'},cancel,save));dialog.append(form);
-  let accepted=false;
-  form.onsubmit=event=>{
-   checks.forEach(check=>check.sync());
-   const broken=checks.find(check=>!check.warning.hidden&&check.input.getAttribute('aria-invalid')==='true');
-   if(broken){event.preventDefault();broken.input.focus();return;}
-   accepted=true;
-  };
-  dialog.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();form.requestSubmit(save);}});
-  dialog.onclose=()=>{onInteractive?.(false);dialog.remove();resolve(accepted);};
-  document.body.append(dialog);onInteractive?.(true);dialog.showModal();
-  inputs.forEach(({fit})=>fit());checks.forEach(check=>check.sync());inputs[0]?.input.focus();
- });
- if(!accepted)return {cancel:true};
- applyLocaleProposals(draft,proposals,{reviewed:true});
- return toast;
+ }
+ if(!review.rows.length||!openReview){
+  if(review.cards.size)return {cancel:true};
+  return prepareSave({draft,review});
+ }
+ onInteractive?.(true);
+ try{
+  const decisions=await openReview(review);
+  return decisions?prepareSave({draft,review,decisions}):{cancel:true};
+ }finally{onInteractive?.(false);}
 }
 
 /** The package routes inspector list insertion/duplication through siteChange. */

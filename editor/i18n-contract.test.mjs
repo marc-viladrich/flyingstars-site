@@ -110,7 +110,9 @@ test('structured references validate owner existence without invalidating refere
   const changed = structuredClone(dependencies);changed.people[ids[0]].data.name += ' changed';
   assert.deepEqual(reviewRequired(project(model, source, target, 'en', changed), saved), []);
   assert.throws(() => project(model, {...source, people: ['foreign']}, target, 'en', dependencies), /Missing i18n dependency/);
-  assert.ok(initial.fields.find(field => field.address === '/copy').dependencies.some(dependency => dependency.owner === 'people' && dependency.id === ids[0] && dependency.meaning.id === ids[0]));
+  assert.deepEqual(initial.fields.find(field => field.address === '/copy').dependencies, []);
+  assert.equal(project(model, {...source, people: ids.slice(1)}, target, 'en', dependencies).sourceFingerprint, initial.sourceFingerprint);
+  assert.ok(initial.renderDependencies.some(dependency => dependency.owner === 'people' && dependency.id === ids[0] && dependency.meaning.id === ids[0]));
 });
 
 test('Project references track only IDs so editing showcase.setlist leaves referencing pages at 0 review cards', () => {

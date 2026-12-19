@@ -1,4 +1,6 @@
 ---
+import EditableText from '../EditableText.astro';
+import { buttonClass } from '../../lib/button-variant.mjs';
 import LandingHeroShowScript from './LandingHeroShowScript.astro';
 import LandingHeroVideoScript from './LandingHeroVideoScript.astro';
 import MediaFrame from '../MediaFrame.astro';
@@ -47,8 +49,8 @@ const factItems = facts.map((item, i) => ({
 <section class="lh" id={id} aria-labelledby="hero-h">
   <div class="lh-copy">
     <h1 id="hero-h">{kicker && <><span class="kicker mono">{kicker}</span>{' '}</>}<span data-afe={afe(hasHeadlineToken ? m.text(['headline'], { format: 'inline' }) : undefined)}>{hasHeadlineToken ? <Accent text={fact(headline)} {...NO_PROVENANCE} /> : <Accent text={headline} />}</span></h1>
-    <p class="lead" data-afe={afe(m.text(['text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(text), locale)} />
-    <div class="actions"><a class="btn primary" href={localHref(cta.href)} data-track="cta_hero">{fact(cta.label)}</a>{secondary && (tel ? <a class="btn" href={localHref(secondary.href)}><Icon name="phone" size={16} class="call-ico" />{fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')}</a> : <a class="btn" href={localHref(secondary.href)}>{fact(secondary.label)}</a>)}</div>
+    <p class="lead" data-afe-source={m.on ? text : undefined} data-afe={afe(m.text(['text'], { format: 'markdown' }))} set:html={renderInlineMarkdown(fact(text), locale)} />
+    <div class="actions"><a class={buttonClass(cta)} href={localHref(cta.href)} data-track="cta_hero"><EditableText text={fact(cta.label)} attrs={m.text(['cta','label'])} /></a>{secondary && (tel ? <a class={buttonClass(secondary,'btn')} href={localHref(secondary.href)} data-afe={afe(m.panel(['secondary','href']))}><Icon name="phone" size={16} class="call-ico" /><EditableText text={fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')} attrs={m.text(['secondary','label'])} /></a> : <a class={buttonClass(secondary,'btn')} href={localHref(secondary.href)} data-afe={afe(m.panel(['secondary','href']))}><EditableText text={fact(secondary.label)} attrs={m.text(['secondary','label'])} /></a>)}</div>
     {factItems.length > 0 && <FactList items={factItems} variant="hero" attrs={m.list(['facts'])} />}
   </div>
   {show ? <MediaFrame class="lh-media lh-show" corners="inset" data-lh-show={show} data-lh-label={showLabels[show]} data-afe={afe(m.panel(['show']))}>

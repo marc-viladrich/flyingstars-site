@@ -5,16 +5,16 @@ tags:
 order: 3
 draft: false
 translationContractVersion: 2
-translationSourceHash: c8d07b2cca171a69d0216230b94f0b688da59d6d988055ab7833df89ecb075b7
+translationSourceHash: fa9c474baea9558f3b87b20defb6d14c7257e47e1dd1edc091ffc5375fa23756
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: c8d07b2cca171a69d0216230b94f0b688da59d6d988055ab7833df89ecb075b7
+  sourceFingerprint: fa9c474baea9558f3b87b20defb6d14c7257e47e1dd1edc091ffc5375fa23756
   fields:
     - address: /body
-      sourceFingerprint: 4ff0c13fe7ff6283c2fb4d5956f6237c781e3a48bdb7c9d29d4e84366edc50ea
-      targetFingerprint: 9361eedea2ebeda3b3a4b0af69dcc9f1d5fa6adc1e2c061678b585926349354d
+      sourceFingerprint: 9ae4e1d5dad9806434a275e669345162f851982bc02beec92654b8944811bf2d
+      targetFingerprint: 3a554894573af5915236878b25a2c6aa4b404e7e6b941fd60ef8e31f60417ed2
       status: adopted-existing
     - address: /question
       sourceFingerprint: a0129d7e88d78c5139c93214e34b94ba177f918c11b6d9e188a70cf5b19054b0
@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-FlyingStars is in 2021 opgericht. Onze eerste show vlogen we in 2022.
+FlyingStars is in {{facts.foundedYear}} opgericht. Onze eerste show vlogen we in 2022.

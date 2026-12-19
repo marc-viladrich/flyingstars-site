@@ -76,7 +76,7 @@ export function tokenDependency(token, dependencies, locale) {
   return {token, meaning};
 }
 
-/** Reference owners are conservative review dependencies, never inferred from equal text/numbers. */
+/** Reference owners are validated render dependencies, never inferred from equal text/numbers. */
 export function referenceDependency(reference, value, dependencies) {
   const id = reference.encoding === 'astro-reference' ? value?.id : value;
   if (['customers', 'press', 'shared-lists'].includes(reference.collection)) {

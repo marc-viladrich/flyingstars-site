@@ -1,6 +1,7 @@
 import navigationData from './content/navigation.json' with {type:'json'};
 import messages from './i18n/ui.json' with {type:'json'};
 import { createTranslator } from './i18n/ui.mjs';
+import { factText } from './content/show-extras.mjs';
 import { menuOccasions, OCCASIONS } from './content/occasions.mjs';
 // Navigation nach Moritz' Sitemap-Entwurf (31.10.2026, noch nicht von FlyingStars abgenommen): Anlässe, Preise,
 // Referenzen, Über uns, FAQ, Blog; Kontakt über den Button „Show anfragen“. „Anlässe“ ist nur ein Menüpunkt ohne eigene
@@ -24,7 +25,7 @@ for(const item of navigation.nav as {occasions?:boolean;children?:{label:string;
 }
 const result = {
   name: 'FlyingStars', locale,
-  description: t('site.droneShowsForBusinessesCitiesFestivalsAndWeddingsDesignPermits'),
+  description: factText(t('site.droneShowsForBusinessesCitiesFestivalsAndWeddingsDesignPermits'), locale),
   ...navigation,
   formEndpoint: import.meta.env.PUBLIC_FORM_ENDPOINT || '/api/contact',
 } as const;

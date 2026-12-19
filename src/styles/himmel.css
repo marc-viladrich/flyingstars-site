@@ -10,18 +10,27 @@
 
 /* Show-Folge bei #warum-drohnen (folge.js): eigenes Canvas, sichtbar erst, wenn der Schwarm übergeben hat */
 .hm-layer canvas.hm-folge { visibility: hidden; }
-/* Auf schmalen Bildschirmen spielt die Folge in einer eigenen Fläche unter dem Text. Die Höhe steht von Anfang an fest
-   (Klasse reveal bzw. motion-paused setzt das Inline-Skript im Kopf vor dem ersten Bild), darum springt nichts; ohne
-   JavaScript bleibt die Fläche weg. */
-/* Platz für Stationen des Schwarms: Die Section-ID ist der Stationsvertrag (schwarm.ts, plan()), darum greifen diese Regeln
-   an IDs; scripts/himmel-stationen.test.mjs prüft, dass jede ID hier eine Station mit passender Bühne in DE/EN/NL ist.
-   Runde 5: Breit füllt die Show-Folge die Höhe der Section; oben steht dafür weniger Leerraum (Marc, 18.11.2026) */
-@media (--folge-beside) { html.stages #warum-drohnen { padding-top: clamp(5rem, 6vw, 6.5rem); } }
-/* Gestapelt: Höhe aus der Spaltenbreite (3 : 2), damit die Formation die Spalte füllt statt in einer festen Höhe klein zu
-   bleiben (Marc, Runde 9: „auf Tablet … viel zu klein“; vorher höchstens 20rem, bei 820 px rund 300 px breit). Gleiche Regel
-   wie die Bühne der Indoor-Reihe (Sustainability.astro); Wächter scripts/stacked-stages.test.mjs */
+/* Section-local stage is shared by the live sky and the static poster. */
+.tm-stage, [data-scene-poster] { display: none; }
+html.stages .text-media.has-reel .tm-stage { display: block; min-width: 0; min-height: 14rem; position: relative; }
+@media (--folge-beside) {
+  html.stages .text-media.has-reel { padding-top: clamp(5rem, 6vw, 6.5rem); grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'copy stage'; align-items: stretch; }
+  html.stages .text-media.has-reel.media-left { grid-template-areas: 'stage copy'; }
+  html.stages .text-media.has-reel.head-above { grid-template-areas: 'head head' 'copy stage'; }
+  html.stages .text-media.has-reel.head-above.media-left { grid-template-areas: 'head head' 'stage copy'; }
+  html.stages .has-reel .prose { grid-area: copy; }
+  html.stages .has-reel .tm-stage { grid-area: stage; }
+}
 @media (--folge-below) {
-  html.stages #warum-drohnen::after { content: ''; display: block; width: 100%; min-width: 0; aspect-ratio: 3 / 2; min-height: 14rem; max-height: 32rem; }
+  html.stages .text-media.has-reel .tm-stage { width: 100%; aspect-ratio: 3 / 2; max-height: 32rem; }
+}
+html[data-static-scenes] .hm-layer { display: none; }
+html[data-static-scenes] [data-scene-poster] { display: block; width: 100%; pointer-events: none; }
+html[data-static-scenes] .tm-stage canvas { position: absolute; inset: 0; height: 100%; }
+html[data-static-scenes] [data-scene-poster="figure"] { max-width: 32rem; aspect-ratio: 3/2; margin-inline: auto; }
+@media (--folge-beside) {
+  html[data-static-scenes] [data-landing-refs] { position: relative; }
+  html[data-static-scenes] [data-scene-poster="figure"] { position: absolute; top: 1.5rem; right: 6%; width: 34%; max-height: 21rem; }
 }
 
 /* Referenzen: Die zusätzlichen 6rem über dem Kopf (Luft für die hohe Maske der Bokkenrijders, 18.11.) sind seit dem Wal aus

@@ -94,6 +94,7 @@ sections:
   # Die drei Aussagen als eigene Absätze mit hervorgehobenem Begriff im Logoverlauf; Wortlaut unverändert (Moritz).
   - type: textMedia
     id: warum-drohnen
+    mediaMode: reel
     kicker: Individuelle Drohnenshows
     headline: Feuerwerk? *War gestern*
     body: |-
@@ -103,7 +104,7 @@ sections:
 
       **Emotionaler**: Böller knallen. Drohnenshows erzählen Geschichten, die begeistern bis berühren.
 
-      Und **einzigartiger**: Aus 100 bis 1000+ Leuchtpixeln können wir fast jedes Motiv bauen.
+      Und **einzigartiger**: Aus {{facts.offerDronesMin}} bis {{facts.offerDronesMax.plus}} Leuchtpixeln können wir fast jedes Motiv bauen.
 
       Wie sieht eure Geschichte in den Himmel gezeichnet aus? Finden wir es heraus!
     cta: { label: Drohnenshow planen, href: /drohnenshow-preise/ }
@@ -165,7 +166,7 @@ sections:
     quality:
       - { title: Betriebs­genehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
       - { title: EU-weit nach EASA-Regeln, text: "Shows in der ganzen EU, auch in Österreich und den Niederlanden", icon: permit, logo: /brand/logos/quali-easa-weiss.png, cleared: true, "_key": "k_5a63e48e8e1aaad88bfe" }
-      - { title: 100 % Ökostrom von naturstrom, text: für die ganze Flotte, icon: leaf, logo: /brand/logos/quali-naturstrom.svg, cleared: true, "_key": "k_0a1a774c6de0621af71d" }
+      - { title: "{{facts.renewablePercent}} Ökostrom von naturstrom", text: für die ganze Flotte, icon: leaf, logo: /brand/logos/quali-naturstrom.svg, cleared: true, "_key": "k_0a1a774c6de0621af71d" }
     _key: k_80f57143a3d7d816104c
 
   # Nachhaltigkeit kompakt (Runde 14, 21.11.2026). Moritz: erwähnen, aber nicht so viel Raum; Scrollstory und die Zeile
@@ -190,16 +191,16 @@ sections:
     kicker: Ablauf
     headline: Von der Idee bis zum *Applaus*
     marks:
-      - { value: 48 h, label: "#1 Anfrage", text: "Sagt uns Datum, Ort und Anlass. In spätestens 48 Stunden geben wir euch eine Einschätzung. Nach dem Erstgespräch erhaltet ihr das Angebot, eine Begehung ist selten notwendig.", "_key": "k_07593dae179ab85954fb" }
-      - { value: 1–8 Wochen, label: "#2 Planung", text: "Gemeinsam entwickeln wir Storyline, Motive und Musik. Ihr seid so viel eingebunden, wie ihr möchtet. Mit Zustimmung der Grundstücks­eigentümer:innen holen wir alle Genehmigungen ein.", "_key": "k_8712fd69e4210fc7f3f1" }
-      - { value: "3,5 h", label: "#3 Showtag", text: "Wir organisieren Sicherheit, Aufbau und Abbau ab rund dreieinhalb Stunden vor der Show. Das Spektakel dauert {{duration.outdoor.min}} bis {{duration.outdoor.max}} Minuten. Ihr genießt mit euren Gästen.", "_key": "k_002bb2a1e4204dd1d7d4" }
+      - { value: "{{facts.responseHours.hours}}", label: "#1 Anfrage", text: "Sagt uns Datum, Ort und Anlass. In spätestens {{facts.responseHours}} Stunden geben wir euch eine Einschätzung. Nach dem Erstgespräch erhaltet ihr das Angebot, eine Begehung ist selten notwendig.", "_key": "k_07593dae179ab85954fb" }
+      - { value: "{{facts.planningWeeksMin}}–{{facts.planningWeeksMax}} Wochen", label: "#2 Planung", text: "Gemeinsam entwickeln wir Storyline, Motive und Musik. Ihr seid so viel eingebunden, wie ihr möchtet. Mit Zustimmung der Grundstücks­eigentümer:innen holen wir alle Genehmigungen ein.", "_key": "k_8712fd69e4210fc7f3f1" }
+      - { value: "{{facts.setupLeadHours.hours}}", label: "#3 Showtag", text: "Wir organisieren Sicherheit, Aufbau und Abbau ab rund dreieinhalb Stunden vor der Show. Das Spektakel dauert {{duration.outdoor.min}} bis {{duration.outdoor.max}} Minuten. Ihr genießt mit euren Gästen.", "_key": "k_002bb2a1e4204dd1d7d4" }
       - { value: "{{duration.outdoor.min}}–{{duration.outdoor.max}} Min", label: "Show, dann Applaus", "_key": "k_3c30dd0af9bfae6075dc" }
     # Zahlenreihe darunter wie auf main („Ablauf in Zahlen“), nur mit Moritz' Zahlen (Referenzen, „Warum Drohnen“); größte Show
     # seit November 2026: 700 Drohnen in der Karibik (Moritz, 21.11.2026), vorher Bokkenrijders mit 600
     facts:
       - { value: "{{facts.showsFloor.plus}} Shows", label: Erfahrung, text: "Seit {{facts.foundedYear}}, jährlich über {{facts.showsPerYear}}", "_key": "k_b579ad8ba169056a0009" }
       - { value: "{{facts.maxShowDrones}} Drohnen", label: Größte Show, text: "In der Karibik, unser bisher weitester Auftrag", "_key": "k_b930bc25babc12d85414" }
-      - { value: 100–1000+, label: Leuchtpixel, text: "Daraus bauen wir fast jedes Motiv", "_key": "k_1fdf5b88627e30e8650f" }
+      - { value: "{{facts.offerDronesMin}}–{{facts.offerDronesMax.plus}}", label: Leuchtpixel, text: "Daraus bauen wir fast jedes Motiv", "_key": "k_1fdf5b88627e30e8650f" }
     _key: k_22cad4004e6677e22092
 
   # Preise: der selbstlaufende Konfigurator-Teaser unter Moritz' Kopf in #preise. Paketkarten seit Runde 14 nur noch auf
@@ -241,7 +242,7 @@ sections:
   - type: contactForm
     kicker: Drohnenshow beim Anbieter buchen
     headline: Lasst uns euren Auftritt planen
-    text: Erzählt uns von euren Ideen, stellt uns eure Fragen oder reserviert einen der freien Termine 2027 und 2028. Wir antworten innerhalb von 48 Stunden.
+    text: "Erzählt uns von euren Ideen, stellt uns eure Fragen oder reserviert einen der freien Termine 2027 und 2028. Wir antworten innerhalb von {{facts.responseHours}} Stunden."
     _key: k_101f174c707888bef85a
 
   - type: faq

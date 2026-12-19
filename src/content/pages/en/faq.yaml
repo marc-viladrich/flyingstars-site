@@ -18,16 +18,16 @@ sections:
   - type: contactForm
     kicker: Contact
     headline: More *questions*?
-    text: We're happy to answer them and will reply within 48 hours.
+    text: "We're happy to answer them and will reply within {{facts.responseHours}} hours."
     _key: k_7c50c933d69ebe56c4ac
 noindex: false
 translationContractVersion: 2
-translationSourceHash: 9b20e08b04a6ff64349ad8daf14a2d1d66a15a935c1aaa0e881d43de97005d8c
+translationSourceHash: 796273c3d28867829f51dd3ce97dfdd6154fcf3feb8ece5db8151cdd7f26a714
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 9b20e08b04a6ff64349ad8daf14a2d1d66a15a935c1aaa0e881d43de97005d8c
+  sourceFingerprint: 796273c3d28867829f51dd3ce97dfdd6154fcf3feb8ece5db8151cdd7f26a714
   fields:
     - address: /description
       sourceFingerprint: 05fc8f5010eac8fd370354bf079ae3dedcf94eabe42fc1b13ea37d9e67531a19
@@ -46,8 +46,8 @@ translationEvidence:
       targetFingerprint: 2dd680541bd42c34e82fc9a79aed01af3a90d3dd82c119d9ea99b1ac098ff81e
       status: adopted-existing
     - address: /sections/@k_7c50c933d69ebe56c4ac/text
-      sourceFingerprint: 94b41b40a31b146ffef98d5c9071e74c4896c52945352307a9f2b79c2a3fc20d
-      targetFingerprint: e3c32aae52cef2efcaf80fd3fb19a32c2f2413a7df0bafb8d8eb3f36e95bfa72
+      sourceFingerprint: 0625c3621ca03f065e3c6b2d7b72047fc4be552d88b6248b18323929c935eb22
+      targetFingerprint: cc5504f47cac418a2c03a75db3911cb09dfdfebd9f2e2e97d649f47f0bd5bc7b
       status: adopted-existing
     - address: /sections/@k_96e16b747ea9f5a3c0e9/closing
       sourceFingerprint: a2acff27ac8c4000d4c8edab291347939cd28856cfe0b4826b23f7171ad43f3e

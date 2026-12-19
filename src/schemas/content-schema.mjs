@@ -1,3 +1,6 @@
+import {validateMeta} from 'astro-frontend-editor/schema';
+import {BUTTON_VARIANTS,BUTTON_LABELS} from '../lib/button-variant.mjs';
+import {HOME_SHOT_IDS,MEDIA_MODES} from '../lib/section-media.mjs';
 import {keyedSchema,keyedText} from '../i18n/list-keys.mjs';
 import {responsibilitySchema,siteDiagramSchema,siteItemsSchema,siteDownloadSchema} from './shared-blocks.mjs';
 import {fieldPolicy} from '../i18n/field-policy.mjs';
@@ -58,6 +61,19 @@ const SKY_FIGURES = {
 };
 const occasionEnum = z.enum(OCCASION_IDS).meta({'x-afe':{choices:Object.fromEntries(OCCASION_IDS.map(id=>[id,{label:occasionLabel(id)}]))}});
 const link = z.object({ label: fieldPolicy(z.string().min(1), 'translatable'), href: urlField(fieldPolicy(z.string().min(1), 'shared')) });
+// The installed 0.10 schema is closed. Activate the action roles as soon as the host accepts them.
+const role = name => validateMeta({role:name}).length ? {} : {role:name};
+const buttonLink = link.extend({
+  label: afe(link.shape.label, {...role('label'),label:'Button-Text'}),
+  href: afe(link.shape.href, {...role('href'),label:'Button-Link'}),
+  variant: afe(fieldPolicy(z.enum(BUTTON_VARIANTS).optional(),'shared'),{
+    ...role('variant'),label:'Stil',choices:Object.fromEntries(BUTTON_VARIANTS.map(id=>[id,{label:BUTTON_LABELS[id]}])),
+  }),
+});
+const shotNames = {gt:'Gran Turismo',fledermaeuse:'Fledermäuse',elphi:'Elbphilharmonie',logo:'FlyingStars-Logo'};
+const shot = afe(fieldPolicy(z.enum(HOME_SHOT_IDS),'shared'),{
+  label:'Motiv',choices:Object.fromEntries(HOME_SHOT_IDS.map(id=>[id,{label:shotNames[id]??id[0].toUpperCase()+id.slice(1)}])),
+});
 // Abschluss-Kasten (CtaBox.astro): immer Überschrift, Text und genau ein Knopf, dazu die Gesichter (Marc, 02.11.2026:
 // „solche empty-looking CTAs darf es niemals geben. Immer ein Heading und ein Text dazu“)
 const closingBox = z.object({ headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), button: link }).strict();
@@ -171,7 +187,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     type: fieldPolicy(z.literal('showreelHero'), 'shared'), ...sectionAnchor, ...todo,
     headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), eyebrow: fieldPolicy(z.string().optional().describe('Kicker über der Headline'), 'translatable'),
     words: z.array(keyedText(fieldPolicy(z.string().min(1), 'translatable'))).optional().describe('Wechselndes Wort im Verlauf hinter der Headline'),
-    cta: link, secondary: link.optional(),
+    cta: buttonLink, secondary: buttonLink.optional(),
     poster: image, video: afe(fieldPolicy(z.enum(SHOWREEL_VIDEO_URLS), 'shared'), {label: 'Highlight-Video', help: 'Video für den Seitenkopf', choices: SHOWREEL_VIDEOS}), stats: z.array(z.object({ label: fieldPolicy(z.string(), 'translatable'), value: businessValueSchema })).optional(),
   }),
   z.object({
@@ -211,19 +227,24 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     headline: fieldPolicy(z.string().min(1), 'translatable'),
     text: richText(fieldPolicy(z.string().optional(), 'translatable')),
     image: image.optional(),
-    cta: link.optional(),
-    secondary: link.optional(),
+    cta: buttonLink.optional(),
+    secondary: buttonLink.optional(),
   }),
   z.object({
     type: fieldPolicy(z.literal('textMedia'), 'shared'), ...sectionAnchor, ...todo, kicker: fieldPolicy(z.string().optional(), 'translatable'),
     headline: fieldPolicy(z.string().min(1), 'translatable'),
     body: fieldPolicy(z.string().min(1).describe('Markdown erlaubt').meta({'x-afe': {format: 'markdown'}}), 'translatable'),
     image: image.optional(),
-    gallery: fieldPolicy(z.enum(['logos', 'willkommen', 'indoor']).optional().describe('Bildgalerie statt Bild: Text links schmal, Galerie groß daneben'), 'shared'),
+    gallery: fieldPolicy(z.enum(['logos', 'willkommen', 'indoor']).optional().describe('Bildgalerie neben dem Text'), 'shared'),
+    mediaMode: afe(fieldPolicy(z.enum(MEDIA_MODES).optional(),'shared'),{label:'Medien',choices:{
+      none:{label:'Keine Medien'},image:{label:'Bild'},gallery:{label:'Galerie'},reel:{label:'Showfolge'},
+    },help:'Bild und Galerie zuerst auswählen. Beim Wechsel bleiben die anderen Einstellungen erhalten.'}),
+    reel: afe(z.object({order:afe(z.array(shot).min(1),{label:'Reihenfolge',array:{member:'Motiv'}})}).strict().optional(),{label:'Showfolge'}),
     mediaSide: fieldPolicy(z.enum(['left', 'right']).default('right'), 'shared'),
     headAbove: fieldPolicy(z.boolean().optional().describe('Kopf über voller Breite, darunter Text und Bild nebeneinander'), 'shared'),
-    cta: link.optional().describe('Weiterführender Link unter dem Text'),
-  }),
+    cta: buttonLink.optional().describe('Weiterführender Link unter dem Text'),
+  }).refine(section=>section.mediaMode!=='image'||!!section.image,{path:['image'],message:'Bitte ein Bild auswählen.'})
+    .refine(section=>section.mediaMode!=='gallery'||!!section.gallery,{path:['gallery'],message:'Bitte eine Galerie auswählen.'}),
   z.object({
     type: fieldPolicy(z.literal('faq'), 'shared'), ...sectionHeading,
     text: richText(fieldPolicy(z.string().optional(), 'translatable')), cta: link.optional(), openFirst: fieldPolicy(z.boolean().default(false), 'shared'),
@@ -246,7 +267,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     type: fieldPolicy(z.literal('cta'), 'shared'), ...sectionAnchor, ...todo,
     headline: fieldPolicy(z.string().min(1), 'translatable'),
     text: richText(fieldPolicy(z.string().min(1), 'translatable')),
-    button: link,
+    button: buttonLink,
   }),
   z.object({
     type: fieldPolicy(z.literal('postList'), 'shared'), ...sectionAnchor, ...todo,
@@ -288,7 +309,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
       duration: fieldPolicy(z.string().optional().describe('Kurzer Zeitrahmen, z. B. "zwei Tage"'), 'translatable'),
       icon: iconField(fieldPolicy(z.string().min(1).optional().describe('Name eines Symbols, z. B. „wind“; mit Symbolen erscheinen die Schritte als Raster'), 'shared')),
     })).min(2),
-    cta: link.optional().describe('Weiterführender Link unter den Schritten'), ...surface,
+    cta: buttonLink.optional().describe('Weiterführender Link unter den Schritten'), ...surface,
     ownNumbers: fieldPolicy(z.boolean().default(false).describe('Ohne automatische Nummer (01, 02 …), z. B. wenn die Titel selbst nummeriert sind („#1 Anfrage“) oder keine Abfolge sind'), 'shared'),
   }).superRefine((s, ctx) => { s.steps.forEach((step, i) => { if (!step.icon && !step.text) ctx.addIssue({ code: 'custom', path: ['steps', i, 'text'], message: 'Schritte ohne Icon brauchen einen Text' }); }); }),
   z.object({
@@ -414,7 +435,7 @@ const rawSectionSchema = z.discriminatedUnion('type', [
     // Seitenkopf mit kleinem Showreel im Bildrahmen: stumm, Loop, startet erst im Bild (ab 701 px automatisch, auf dem
     // Handy per Knopf), pausiert bei globaler Pause und reduzierter Bewegung. Nur registrierte Videos (src/lib/videos.ts).
     type: fieldPolicy(z.literal('landingHero'), 'shared'), ...sectionAnchor, ...todo, kicker: fieldPolicy(z.string().optional(), 'translatable'),
-    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), cta: link, secondary: link.optional(),
+    headline: fieldPolicy(z.string().min(1), 'translatable'), text: richText(fieldPolicy(z.string().min(1), 'translatable')), cta: buttonLink, secondary: buttonLink.optional(),
     video: afe(fieldPolicy(z.enum(['showreel', 'bokkenrijders', 'nfl', 'ford', 'puma', 'siemensIndoor']).optional().describe('Showreel im Bildrahmen; entweder ein Video oder eine Formations-Animation'), 'shared'),
       {label: 'Video', choices: {showreel: {label: 'FlyingStars-Showreel'}, bokkenrijders: {label: 'Bokkenrijders'}, nfl: {label: 'NFL'}, ford: {label: 'Ford Explorer'}, puma: {label: 'Puma'}, siemensIndoor: {label: 'Siemens Indoor'}}}),
     show: afe(fieldPolicy(z.enum(['hochzeitHero']).optional().describe('Statt des Videos: Formationen aus dem Show-Konfigurator'), 'shared'), {label: 'Formations-Animation', choices: {hochzeitHero: {label: 'Hochzeit'}}}),
@@ -733,7 +754,7 @@ const FIELD_LABELS = {
   gate: 'Freigabe-Schritt', duration: 'Dauer', ownNumbers: 'Ohne automatische Nummer', lead: 'Hauptkachel',
   look: { label: 'Darstellung', choices: choices({ stages: 'Bühnen', sky: 'Himmel' }) },
   layout: { label: 'Darstellung', choices: choices({ collage: 'Porträt-Collage', photos: 'Fotocollage' }) },
-  mediaSide: { label: 'Bildseite', choices: choices({ left: 'Links', right: 'Rechts' }) }, headAbove: 'Überschrift über voller Breite',
+  mediaSide: { label: 'Medienseite', choices: choices({ left: 'Links', right: 'Rechts' }) }, headAbove: 'Überschrift über voller Breite',
   members: { label: 'Teammitglieder', member: 'Person' }, memberTexts: { label: 'Eigene Rollen & Texte', member: 'Person' },
   personId: 'Person', role: 'Rolle', bio: 'Kurzvorstellung', people: 'Gesichter',
   visitNote: 'Hinweis zur Besuchsadresse', options: { label: 'Antwortmöglichkeiten', member: 'Antwort' },

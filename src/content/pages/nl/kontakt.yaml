@@ -4,7 +4,7 @@ sections:
   - type: contactForm
     kicker: Contact
     headline: We kijken ernaar uit om jullie te *leren kennen*
-    text: Plan jullie show met ons, stel jullie vragen (misschien helpt onze FAQ?) of reserveer een datum voor 2027 en 2028. We antwoorden uiterlijk binnen 48 uur.
+    text: "Plan jullie show met ons, stel jullie vragen (misschien helpt onze FAQ?) of reserveer een datum voor 2027 en 2028. We antwoorden uiterlijk binnen {{facts.responseHours}} uur."
     _key: k_f0a092b80d21327d2779
   - type: contactDetails
     kicker: Bellen of schrijven
@@ -14,12 +14,12 @@ sections:
     _key: k_b12e1279f01fbae7cfb2
 noindex: false
 translationContractVersion: 2
-translationSourceHash: 1b7cb72c2719ddf1571accf64c48483b0e1fdbf43363d869fb6ef686f3065aa4
+translationSourceHash: 630128e221f0b5be309aa3a7faa3c46cab18616d1f82e1012062e7ba720d044e
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 1b7cb72c2719ddf1571accf64c48483b0e1fdbf43363d869fb6ef686f3065aa4
+  sourceFingerprint: 630128e221f0b5be309aa3a7faa3c46cab18616d1f82e1012062e7ba720d044e
   fields:
     - address: /description
       sourceFingerprint: b0771033cbcf6148da70ea19d1dcfd23953c654a75be5a33afa81743721dda9c
@@ -58,8 +58,8 @@ translationEvidence:
       targetFingerprint: 2dd680541bd42c34e82fc9a79aed01af3a90d3dd82c119d9ea99b1ac098ff81e
       status: adopted-existing
     - address: /sections/@k_f0a092b80d21327d2779/text
-      sourceFingerprint: 9cd8a9563a1ce591228c03b00f9bf19a0df0f6e9da78a8fa779b4f608c541835
-      targetFingerprint: b3ae1b2b95c37e0028a9d9eaa70e5a52469ddebe922677e19da44f707e587cfd
+      sourceFingerprint: 89449a1e7b7d9ef8ff7dd8ad20968eb01ff761060e925737db6c05baa26d4477
+      targetFingerprint: f6f1ffdd6d0d2b48bf1aaf12ac10879bf2ed36e921a53bfdb9f10ea492b26377
       status: adopted-existing
     - address: /title
       sourceFingerprint: e61c085f875f0533badfe54b82c1b310ab6916f533afa7da5393d5cd82dfe230

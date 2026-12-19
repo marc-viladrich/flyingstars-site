@@ -4,6 +4,6 @@
 <script>
   import { initHimmel } from '../scripts/himmel/index';
   import { loadFolge } from '../scripts/himmel/folge-laden';
-  // Nur der Himmel der Startseite spielt bei #warum-drohnen Stücke aus dem Konfigurator; das Formular lädt seine Folge selbst.
+  // Jede aktive Bühne übergibt ihre eigene Motivfolge aus data-reel-order an den Loader.
   initHimmel(loadFolge);
 </script>

@@ -5,7 +5,7 @@
 // ganze Zeile klickbar (.clickable-parent, global.css).
 // Links nur, wenn belegt (Liveseite oder Recherche); ohne Link entfällt der Knopf. Logos weiß wie im Laufband, Logos mit
 // ausgesparter Schrift (ZDF, ntv) grau, damit die Schrift lesbar bleibt.
-import { readFileSync, existsSync } from 'node:fs';
+import { logoDisplay } from '../../lib/logo-display.mjs';
 import type { Section } from '../../content.config';
 import SectionHead from '../SectionHead.astro';
 import LocalImage from '../LocalImage.astro';
@@ -20,21 +20,16 @@ const m = sectionMarks(Astro.props);
 const H = index === 0 ? 'h1' : 'h2';
 const Item = index === 0 ? 'h2' : 'h3';
 const headingId = `${id}-h`;
-const file = (p: string) => new URL(`../../../public${p}`, import.meta.url);
-// optische Größe: breite Logos flacher, kompakte höher (gleiche Regel wie das Laufband)
-const ratio = (p?: string) => {
-  if (!p || !existsSync(file(p))) return 2.4;
-  const s = readFileSync(file(p), 'utf8'), vb = /viewBox="[\d.\s-]*?([\d.]+)\s+([\d.]+)"/.exec(s), w = /\swidth="([\d.]+)/.exec(s), h = /\sheight="([\d.]+)/.exec(s);
-  const [vw, vh] = vb ? [Number(vb[1]), Number(vb[2])] : [Number(w?.[1] ?? 240), Number(h?.[1] ?? 100)];
-  return vw / vh;
-};
-const height = (p: string | undefined, base: number) => Math.round(Math.min(base * 1.9, Math.max(base * 0.62, base * Math.sqrt(2.4 / ratio(p)))));
+const height = (ratio: number, base: number) => Math.round(Math.min(base * 1.9, Math.max(base * 0.62, base * Math.sqrt(2.4 / ratio))));
 const fmt = (d: string) => {
   const [y, m, day] = d.split('-').map(Number);
   const date = new Date(Date.UTC(y, m - 1, day || 1));
   return new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : locale, day ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
 };
-const list = items.map((it, i) => ({ ...it, year: it.date.slice(0, 4), newYear: i === 0 || items[i - 1].date.slice(0, 4) !== it.date.slice(0, 4), show: it.cleared && it.logo && existsSync(file(it.logo)) }));
+const list = await Promise.all(items.map(async (it,i) => {
+  const {asset} = await logoDisplay(it.logo,{cleared:!!it.cleared});
+  return {...it,year:it.date.slice(0,4),newYear:i===0 || items[i-1].date.slice(0,4)!==it.date.slice(0,4),show:Boolean(asset),ratio:asset ? asset.width/asset.height : 2.4};
+}));
 ---
 <section class="section press-page" id={id} aria-labelledby={headingId}>
   <div class="press-head">
@@ -42,14 +37,14 @@ const list = items.map((it, i) => ({ ...it, year: it.date.slice(0, 4), newYear: 
       {cta && <a class="btn primary" href={localHref(cta.href)}>{cta.label}</a>}
     </SectionHead>
     <nav class="press-logos" aria-label={headline.replace(/\*/g, '')}>
-      <ul>{list.map((it) => <li><a href={`#${it.id}`}>{it.show ? <LocalImage mono={it.knock ? 'knock' : true} src={it.logo!} alt={it.name} style={`height:${height(it.logo, 26) / 16}rem`} loading="eager" decoding="async" /> : <b>{it.name}</b>}</a></li>)}</ul>
+      <ul>{list.map((it) => <li><a href={`#${it.id}`}>{it.show ? <LocalImage mono={it.knock ? 'knock' : true} src={it.logo!} alt={it.name} style={`height:${height(it.ratio, 26) / 16}rem`} loading="eager" decoding="async" /> : <b>{it.name}</b>}</a></li>)}</ul>
     </nav>
   </div>
 
   <ol class="press-list">
     {list.map((it, i) => <li class:list={['press-item', { featured: it.featured, 'new-year': it.newYear, 'clickable-parent': it.href && it.linkLabel, 'focus-parent': it.href && it.linkLabel }]} id={it.id}>
       <div class="press-when">{it.newYear && <span class="press-year">{it.year}</span>}<span class="press-dot" aria-hidden="true"></span></div>
-      <div class="press-logo">{it.show ? <LocalImage mono={it.knock ? 'knock' : true} src={it.logo!} alt="" style={`height:${height(it.logo, it.featured ? 54 : 40) / 16}rem`} loading="lazy" decoding="async" /> : <span class="press-wordmark" aria-hidden="true">{it.name}</span>}</div>
+      <div class="press-logo">{it.show ? <LocalImage mono={it.knock ? 'knock' : true} src={it.logo!} alt="" style={`height:${height(it.ratio, it.featured ? 54 : 40) / 16}rem`} loading="lazy" decoding="async" /> : <span class="press-wordmark" aria-hidden="true">{it.name}</span>}</div>
       <div class="press-body">
         <Item class="press-h"><span class="kicker mono">{it.name}</span> <span class="head-line"><Accent text={it.title} /></span></Item>
         <p class="press-date mono"><time datetime={it.date}>{fmt(it.date)}</time></p>

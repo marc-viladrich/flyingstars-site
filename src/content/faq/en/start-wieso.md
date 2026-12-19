@@ -5,16 +5,16 @@ tags:
 order: 4
 draft: false
 translationContractVersion: 2
-translationSourceHash: c39ff52f58b5c99ca4894649f83c65bebb5c074435e9b3fc14ad23524f38295f
+translationSourceHash: 7f3141f95eff213e2d2d3bacfddc3dc372018b80d1d8d712e4ea917493c12cc7
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: c39ff52f58b5c99ca4894649f83c65bebb5c074435e9b3fc14ad23524f38295f
+  sourceFingerprint: 7f3141f95eff213e2d2d3bacfddc3dc372018b80d1d8d712e4ea917493c12cc7
   fields:
     - address: /body
-      sourceFingerprint: f70123a8b8e28ea8e5bad238e23c1d457bbec53b52a9381539dc03bf9e71efb7
-      targetFingerprint: 61a88f936e5177f5dcd63fb42ca99c390a2281fafc59539aa47f017939d5ed4d
+      sourceFingerprint: dc6e93e9cf7cefc5b4d6ee024cfd4041fb36d9fb3d25faaa24505a7648ab6703
+      targetFingerprint: 78c0179c2b54ecdce920880544eca7722b4533e9f95b96c4c727e96f06914d82
       status: adopted-existing
     - address: /question
       sourceFingerprint: 85d5a370678f6459936243cc21f411b2b4ff725af3bda97097f1c3cc09fc496c
@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-We bring the experience of more than {{facts.showsFloor}} events for businesses, agencies, municipalities, festivals and private clients in Germany, Austria, Switzerland and worldwide. With shows from 100 drones for smaller events too, and planning in under two weeks, we can make almost any wish come true.
+We bring the experience of more than {{facts.showsFloor}} events for businesses, agencies, municipalities, festivals and private clients in Germany, Austria, Switzerland and worldwide. With shows from {{facts.offerDronesMin}} drones for smaller events too, and planning in under two weeks, we can make almost any wish come true.

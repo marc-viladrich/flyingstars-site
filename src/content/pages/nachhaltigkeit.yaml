@@ -32,7 +32,7 @@ sections:
       - label: Ökostrom
         value: { fact: renewablePercent }
         unit: "%"
-        text: "Wir laden unsere Drohnen mit 100 % Ökostrom von naturstrom immer wieder auf."
+        text: "Wir laden unsere Drohnen mit {{facts.renewablePercent}} Ökostrom von naturstrom immer wieder auf."
         logo: { src: "/media/wordpress/ed5736b75eb7157acf82c5d401ef1dc7e1436e7a86c6ef49680a2db24acc814b.png", alt: naturstrom, width: 301, height: 71 }
         _key: k_3c9e5a71f0b24d68e1a7
     # Vergleich direkt an der Aussage, vor der Scrollstory (Marc, Runde 5: „auch mit Lasershows. Das ist ja schon sehr

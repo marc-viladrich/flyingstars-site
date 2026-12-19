@@ -126,7 +126,7 @@ sections:
     cta: { label: Preis im Konfigurator berechnen, href: "/drohnenshow-preise/?anlass=hochzeit&drohnen=100#konfigurator" }
     closing:
       headline: Euer Datum steht schon?
-      text: Ronja, Florian und Erwin beantworten eure Anfrage innerhalb von 48 Stunden.
+      text: "Ronja, Florian und Erwin beantworten eure Anfrage innerhalb von {{facts.responseHours}} Stunden."
       button: { label: Show anfragen, href: "#anfrage" }
     _key: k_3f8f37b2eb211e01710f
 
@@ -141,7 +141,7 @@ sections:
     quality:
       - { title: Betriebs­genehmigung des Luftfahrt-Bundesamts, text: seit Juli 2023, icon: permit, logo: /brand/logos/quali-lba-weiss.png, cleared: true, "_key": "k_d056058898547d0bb1a9" }
       - { title: EU-weit nach EASA-Regeln, text: "Shows in der ganzen EU, auch in Österreich und den Niederlanden", icon: permit, logo: /brand/logos/quali-easa-weiss.png, cleared: true, "_key": "k_5a63e48e8e1aaad88bfe" }
-      - { title: 100 % Ökostrom von naturstrom, text: für die ganze Flotte, icon: leaf, logo: /brand/logos/quali-naturstrom.svg, cleared: true, "_key": "k_0a1a774c6de0621af71d" }
+      - { title: "{{facts.renewablePercent}} Ökostrom von naturstrom", text: für die ganze Flotte, icon: leaf, logo: /brand/logos/quali-naturstrom.svg, cleared: true, "_key": "k_0a1a774c6de0621af71d" }
     safetyRef: safety-concept
     _key: k_6e4f6206d974feea8611
 
@@ -151,9 +151,9 @@ sections:
     kicker: Ablauf
     headline: Wir planen, ihr *lehnt euch zurück*
     steps:
-      - { title: "#1 Anfrage", text: "Wann und wo heiratet ihr? In 48 Stunden melden wir uns zurück, um uns kennenzulernen und euch ein festes Angebot zu unterbreiten. Eine Begehung eurer Location ist selten nötig.", duration: 48 h, "_key": "k_6b92c66eeb04fdf588fc" }
+      - { title: "#1 Anfrage", text: "Wann und wo heiratet ihr? In {{facts.responseHours}} Stunden melden wir uns zurück, um uns kennenzulernen und euch ein festes Angebot zu unterbreiten. Eine Begehung eurer Location ist selten nötig.", duration: "{{facts.responseHours.hours}}", "_key": "k_6b92c66eeb04fdf588fc" }
       - { title: "#2 Vorbereitung", text: "Ihr erzählt uns von eurer Liebesgeschichte. Wir bauen daraus eine Choreografie. Und weil die Hochzeitsplanung schon stressig genug ist, kümmern wir uns auch um Genehmigungen und Co.", "_key": "k_54439060443f507bff93" }
-      - { title: "#3 Hochzeit", text: "Ab dreieinhalb Stunden vor dem Drohnentanz bereiten wir vor. Die Show selbst dauert {{duration.outdoor.min}} bis {{duration.outdoor.max}} Minuten. Ihr dürft zuschauen und staunen – Auf- und Abbau sowie Sicherheit organisieren wir.", duration: "3,5 h vorher · {{duration.outdoor.min}}–{{duration.outdoor.max}} Min Show", "_key": "k_77816c393a12e22dfcb5" }
+      - { title: "#3 Hochzeit", text: "Ab dreieinhalb Stunden vor dem Drohnentanz bereiten wir vor. Die Show selbst dauert {{duration.outdoor.min}} bis {{duration.outdoor.max}} Minuten. Ihr dürft zuschauen und staunen – Auf- und Abbau sowie Sicherheit organisieren wir.", duration: "{{facts.setupLeadHours.hours}} vorher · {{duration.outdoor.min}}–{{duration.outdoor.max}} Min Show", "_key": "k_77816c393a12e22dfcb5" }
     _key: k_bd1dd6072c1145a15939
 
   - type: landingCta
@@ -179,7 +179,7 @@ sections:
   - type: contactForm
     kicker: Drohnenshow zur Hochzeit buchen
     headline: Lasst uns eure Choreografie planen
-    text: Reserviert euer Hochzeitsdatum rechtzeitig, stellt uns eure Fragen oder erzählt uns von eurer Showidee. Wir antworten innerhalb von 48 Stunden.
+    text: "Reserviert euer Hochzeitsdatum rechtzeitig, stellt uns eure Fragen oder erzählt uns von eurer Showidee. Wir antworten innerhalb von {{facts.responseHours}} Stunden."
     _key: k_f7f1d08aab8e84a827cd
 
   - type: faq

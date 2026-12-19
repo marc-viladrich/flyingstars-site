@@ -170,6 +170,7 @@ export function createFolge(canvas, { burst = [], variant = "himmel", order = nu
     });
   }
 
+  if (order && (!order.length || order.some(id => !Object.hasOwn(PIECE,id)))) throw Error('Ungültige Showfolge');
   const queue = [...(order ?? V.first)];
   async function buildPiece(id) {
     const piece = PIECE[id];

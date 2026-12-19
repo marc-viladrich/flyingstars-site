@@ -9,7 +9,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('Show-Folge unter dem Text: Höhe aus der Breite, keine feste Höhe', () => {
-  const rule = read('src/styles/himmel.css').match(/#warum-drohnen::after \{[^}]*\}/)?.[0] ?? '';
+  const rule = read('src/styles/himmel.css').match(/@media \(--folge-below\) \{[\s\S]*?\.text-media\.has-reel \.tm-stage \{[^}]*\}/)?.[0] ?? '';
   assert.match(rule, /aspect-ratio: 3 \/ 2/);
   assert.doesNotMatch(rule, /(^|[ ;{])height:/, rule);
 });

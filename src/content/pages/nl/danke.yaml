@@ -1,11 +1,11 @@
 title: Jullie aanvraag
-description: "Na jullie aanvraag bij FlyingStars bevestigen we hier de ontvangst. We nemen binnen uiterlijk 48 uur contact met jullie op."
+description: "Na jullie aanvraag bij FlyingStars bevestigen we hier de ontvangst. We nemen binnen uiterlijk {{facts.responseHours}} uur contact met jullie op."
 noindex: true
 sections:
   - type: thanks
     kicker: Jullie aanvraag
     headline: Chopper kijkt ernaar uit om jullie te *leren kennen*!
-    text: Bedankt voor jullie aanvraag! We hebben hem ontvangen en nemen binnen uiterlijk 48 uur contact met jullie op.
+    text: "Bedankt voor jullie aanvraag! We hebben hem ontvangen en nemen binnen uiterlijk {{facts.responseHours}} uur contact met jullie op."
     question: Willen jullie ons vertellen waar jullie voor het eerst van ons hoorden? Dat helpt ons enorm!
     options:
       - { value: suchmaschine, label: "Zoekmachine (Google, Ecosia, …)", "_key": "k_c599859e1fe8b3caf7ac" }
@@ -20,16 +20,16 @@ sections:
     doneText: Bedankt, dat helpt ons enorm!
     _key: k_7f812f5f0bc5bd9032db
 translationContractVersion: 2
-translationSourceHash: c30c5f0492b2e0723d975235a54476f6ad1656ce90adc38839fe22eacf1feacb
+translationSourceHash: d743c00f274779d7c87c687b184c82d8c0de0dcc47cd7e113946de85f3f1ce90
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: c30c5f0492b2e0723d975235a54476f6ad1656ce90adc38839fe22eacf1feacb
+  sourceFingerprint: d743c00f274779d7c87c687b184c82d8c0de0dcc47cd7e113946de85f3f1ce90
   fields:
     - address: /description
-      sourceFingerprint: 6bfa13cb779240ee991ca29d5276177274d0f5c2ba6603d4a6936a18f93fc510
-      targetFingerprint: da0d2d788a24b8553a2886a727531bd485362a6b74de504b48dcbfed00272bda
+      sourceFingerprint: eca532a6a2d2a04c154276bc3ce825376993ba5b13fde57e0280213725374e83
+      targetFingerprint: 56cf9c5eefadd90eb4dcbc4ed4ce48e38723ed1ae6b68f59b87e147c76f3fb4d
       status: adopted-existing
     - address: /navLabel
       sourceFingerprint: 5eca75dc86b64b90cc8087b960962b56c2d45c5ec25bbc19554dc8cc41f814fc
@@ -92,8 +92,8 @@ translationEvidence:
       targetFingerprint: 7b2dafb0d6315e75e6b53749a9d6d76340a90eb375b9d2045e63102d8ddec003
       status: adopted-existing
     - address: /sections/@k_7f812f5f0bc5bd9032db/text
-      sourceFingerprint: d263147fb79d254ed7f86f33f04274d381268a6530aa0543a610d85cc84fae8f
-      targetFingerprint: 3308f62c641435a72c6657101cc90b8ba1b6b3989344bada8189344c65fb7d3b
+      sourceFingerprint: 2e21d4314d69dc2c3a6a543454f4d507aa8f76699b43439dcc654c18771460d5
+      targetFingerprint: 73c982953376d59757a3ee67b76309372c5af8d972e978620b978cd3717c0aac
       status: adopted-existing
     - address: /title
       sourceFingerprint: c428f4b0f1ee1df3f62b02ba50a397d3d404295e73f3d60c3f82de53adf6d01b

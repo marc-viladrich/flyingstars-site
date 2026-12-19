@@ -2,13 +2,13 @@
 # das Formular hierher weiter. Die Seite zeigt immer `text` (Dank und Eingangsbestätigung) und die freiwillige Frage nach
 # der Quelle mit Absenden, auch direkt aufgerufen (Marc, 19.11.2026; Thanks.astro).
 title: Eure Anfrage
-description: "Nach eurer Anfrage bei FlyingStars bestätigen wir hier den Eingang. Wir melden uns innerhalb von maximal 48 Stunden bei euch zurück."
+description: "Nach eurer Anfrage bei FlyingStars bestätigen wir hier den Eingang. Wir melden uns innerhalb von maximal {{facts.responseHours}} Stunden bei euch zurück."
 noindex: true
 sections:
   - type: thanks
     kicker: Eure Anfrage
     headline: Chopper freut sich darauf, euch *kennen­zulernen*!
-    text: Danke für eure Anfrage! Wir haben sie erhalten und melden uns innerhalb von maximal 48 Stunden bei euch zurück.
+    text: "Danke für eure Anfrage! Wir haben sie erhalten und melden uns innerhalb von maximal {{facts.responseHours}} Stunden bei euch zurück."
     question: Würdet ihr uns verraten, wo ihr das erste Mal von uns gehört habt? Das hilft uns unglaublich!
     options:
       - { value: suchmaschine, label: "Suchmaschine (Google, Ecosia, …)", "_key": "k_c599859e1fe8b3caf7ac" }

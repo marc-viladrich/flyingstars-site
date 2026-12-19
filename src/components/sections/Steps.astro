@@ -1,4 +1,5 @@
 ---
+import { buttonClass } from '../../lib/button-variant.mjs';
 import type { Section } from '../../content.config';
 import ProcessList from '../ProcessList.astro';
 import SectionHead from '../SectionHead.astro';
@@ -41,11 +42,11 @@ const processSteps = steps.map((step, i) => ({
   <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} />
   {icons ? (
     <ul class:list={['ig', { 'cols-4': cols === 4, 'cols-3': trio }]} role="list" data-afe={afe(m.list(['steps']))}>
-      {steps.map((step, i) => <IconFeature as="li" class="ic" icon={step.icon} title={step.title} text={step.text ? factText(step.text, locale) : undefined} level={T} attrs={m.item(['steps', i])} titleAttrs={m.text(['steps', i, 'title'])} textAttrs={m.text(['steps', i, 'text'], { format: 'markdown' })}>{step.subtitle && <p slot="sub" class="ic-sub">{step.subtitle}</p>}</IconFeature>)}
-      {ctaInGrid && <li class="ic ic-more"><div class="ic-more-in clickable-parent focus-parent"><Faces /><p>{t('steps.foundersReply', { names: founders })}</p><a class="btn primary small card-main" href={localHref(cta!.href)}>{cta!.label}</a></div></li>}
+      {steps.map((step, i) => <IconFeature as="li" class="ic" icon={step.icon} title={step.title} text={step.text} level={T} attrs={m.item(['steps', i])} titleAttrs={m.text(['steps', i, 'title'])} textAttrs={m.text(['steps', i, 'text'], { format: 'markdown' })}>{step.subtitle && <p slot="sub" class="ic-sub">{step.subtitle}</p>}</IconFeature>)}
+      {ctaInGrid && <li class="ic ic-more"><div class="ic-more-in clickable-parent focus-parent"><Faces /><p>{factText(t('steps.foundersReply', { names: founders }), locale)}</p><a class:list={[buttonClass(cta), 'small', 'card-main']} href={localHref(cta!.href)}>{cta!.label}</a></div></li>}
     </ul>
   ) : <ProcessList items={processSteps} variant="steps" class={ownNumbers ? 'own-n' : undefined} attrs={m.list(['steps'])} />}
-  {cta && !ctaInGrid && <p class="steps-more"><a class="link" href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
+  {cta && !ctaInGrid && <p class="steps-more"><a class={buttonClass(cta,'link')} href={localHref(cta.href)}>{cta.label} <span aria-hidden="true">→</span></a></p>}
 </section>
 
 <script>

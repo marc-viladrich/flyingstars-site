@@ -19,7 +19,7 @@ import { manifestPhoto, ratio } from './manifest-photo';
 // photos (optional, Labor Blogartikel 21.11.2026): eigene Bilder statt eines Manifest-Satzes, z. B. vorgerechnete Lichtraster.
 // Ohne photos wie bisher über set.
 type OwnPhoto = { src: string; width: number; height: number; alt: string; caption?: string; webp?: string; avif?: string; pos?: string };
-interface Props { set?: keyof typeof GALLERY_LAYOUTS; photos?: OwnPhoto[]; ar?: string; class?: string; after?: 'text' | 'content' }
+interface Props { side?: 'left' | 'right'; set?: keyof typeof GALLERY_LAYOUTS; photos?: OwnPhoto[]; ar?: string; class?: string; after?: 'text' | 'content' }
 const { set, photos: own, ar: ownAr = '1 / 1', class: cls, after = 'content' } = Astro.props;
 const name = set ?? 'eigen';
 const layout = own ? { ar: ownAr, items: own.map((p) => ({ slug: '', pos: p.pos })), field: { inset: '-10% 30% 26% 0%', m: '-12% 28% 30% -4%', focus: '60% 62%' } } : set && GALLERY_LAYOUTS[set];
@@ -41,7 +41,7 @@ const columns = [0, 1, 2].map((c) => ({ rise: `--rise:${pct((2 - c) * STEP / r)}
 const f = layout.field;
 ---
 <div class:list={['gal-wrap', cls]}>
-  <div class:list={['gal', `gal-${name}`, { 'has-head': hasHead, 'after-text': after === 'text' && !hasHead, 'two-rows': layout.items.length === 6 }]}>
+  <div class:list={['gal', `gal-${name}`, { 'gal-left': Astro.props.side === 'left', 'has-head': hasHead, 'after-text': after === 'text' && !hasHead, 'two-rows': layout.items.length === 6 }]}>
     {hasHead && <div class="g-head"><slot name="head" /></div>}
     <div class="g-copy"><slot /></div>
     <div class="g-ladder df-host">
@@ -98,14 +98,16 @@ const f = layout.field;
     .gal .g-head { grid-column: 1 / -1; grid-row: 1; margin-bottom: var(--head-gap-text); }
     .gal .g-copy { grid-column: 1 / span 2; max-width: 42rem; padding-right: var(--g-gap); }
     .gal .g-ladder { grid-column: 3 / span 3; margin-top: var(--g-lift); }
+    .gal.gal-left .g-copy { grid-column: 4 / span 2; grid-row: 1; padding-inline: var(--g-gap) 0; }
+    .gal.gal-left .g-ladder { grid-column: 1 / span 3; grid-row: 1; }
     .gal.has-head .g-copy, .gal.has-head .g-ladder { grid-row: 2; }
     /* Zwei Leitern (Werbung, Marc Runde 8: „alle gerne noch ein Stück weiter hoch“): die Doppelleiter steigt neben den Kopf
        und beginnt oben bündig mit ihm. Der Kopf überspannt Text und linke Säule; die linke Säule steht zwei Stufen tiefer
        und damit unter ihm, die mittlere und rechte daneben (gemessen 1101–2560 px, DE/EN/NL: mindestens 35 px Luft unter
        und 43 px neben der Überschrift). Die Restfläche nimmt die 1fr-Zeile auf, nicht die Kopfzeile. */
     .gal.has-head.two-rows { grid-template-rows: auto 1fr; }
-    .gal.has-head.two-rows .g-head { grid-column: 1 / span 3; }
-    .gal.has-head.two-rows .g-ladder { grid-row: 1 / span 2; margin-top: 0; }
+    .gal.has-head.two-rows .g-head { grid-column: 1 / -1; }
+    .gal.has-head.two-rows .g-ladder { grid-row: 2; margin-top: 0; }
   }
 
   /* Schmal: Text oben, die Leiter darunter über die ganze Breite, flacher (kleinerer Versatz) */

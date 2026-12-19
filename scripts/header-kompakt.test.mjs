@@ -42,5 +42,7 @@ test('Handy: Sprachwahl ohne Übersetzungssymbol, Kopfknöpfe optisch klein mit 
 test('Kein seitliches Scrollen: Hauptinhalt clippt horizontal, die Reel-Bühne zieht keine Mindestbreite aus aspect-ratio', () => {
   assert.match(read('src/styles/global.css'), /^:where\(main, \.footer\) \{ overflow-x: clip; \}/m);
   // aspect-ratio 3/2 mit min-height 14rem ergäbe sonst eine Mindestbreite von 21rem (336 px) und zöge die Spalte bei 320 px auf.
-  assert.match(read('src/styles/himmel.css'), /html\.stages #warum-drohnen::after \{[^}]*min-width: 0;[^}]*aspect-ratio: 3 \/ 2;/);
+  const himmel = read('src/styles/himmel.css');
+  assert.match(himmel, /html\.stages \.text-media\.has-reel \.tm-stage \{[^}]*min-width: 0;/);
+  assert.match(himmel, /html\.stages \.text-media\.has-reel \.tm-stage \{[^}]*aspect-ratio: 3 \/ 2;/);
 });

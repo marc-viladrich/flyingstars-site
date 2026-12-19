@@ -12,7 +12,7 @@ async function buildShow({ build, pkg, n, whole }: { build: string; pkg: string;
   return seq.beats;
 }
 
-export const loadFolge: FolgeLoader = async (canvas, burst, variant = 'himmel') => {
+export const loadFolge: FolgeLoader = async (canvas, burst, variant = 'himmel', order) => {
   const { createFolge } = await import('./folge.js');
-  return createFolge(canvas, { burst, buildShow, variant }) as unknown as Awaited<ReturnType<FolgeLoader>>;
+  return createFolge(canvas, { burst, buildShow, variant, order }) as unknown as Awaited<ReturnType<FolgeLoader>>;
 };

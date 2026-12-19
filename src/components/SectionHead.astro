@@ -26,7 +26,7 @@ const ownHeadlineMark = Boolean(afe(headlineAttrs));
 const textAttrs = Astro.props.textAttrs ?? boundField(Astro.props, 'text', text, { format: 'markdown' });
 const next = Astro.props.next ?? (variant === 'default' ? 'content' : undefined);
 const renderedText = text ? String(factText(text, locale)) : undefined;
-const blockText = Boolean(renderedText && hasBlockMarkdown(renderedText));
+const blockText = Boolean(renderedText && (hasBlockMarkdown(renderedText) || (afe(textAttrs) && /\n\s*\n/.test(renderedText))));
 const paragraphs: string[] = renderedText && !blockText ? renderedText.split(/\n\s*\n/).map((para: string) => para.trim()).filter(Boolean) : [];
 ---
 <div class:list={['section-head', { 'sec-head': variant === 'default' }, cls]} data-section-head={variant} data-head-next={next}>

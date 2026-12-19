@@ -23,23 +23,6 @@ export function canonical(value, memo) {
 }
 export const fingerprint = (value, memo) => sha256(canonical(value, memo));
 
-// Field source fingerprints, content-addressed. A field's fingerprint payload is a pure function of its own
-// metadata, value and field dependencies plus the SET of global dependencies (merged, de-duplicated and sorted
-// by canonical string). The key holds the field part verbatim and the global set as its SHA-256, so a hit returns
-// exactly the hash the full payload would give (bit-identical; no evidence changes). On the start page every field
-// repeats ~45 KB of referenced project records: without this, the editor browser (pure-JS SHA-256) hashed ~11 MB
-// per locale and call, and the review flow called project() four times per save.
-const fieldFingerprints = new Map();
-const FIELD_CACHE_LIMIT = 20000;
-function cachedFieldFingerprint(key, compute) {
-  let hit = fieldFingerprints.get(key);
-  if (hit === undefined) {
-    if (fieldFingerprints.size >= FIELD_CACHE_LIMIT) fieldFingerprints.clear();
-    fieldFingerprints.set(key, hit = compute());
-  }
-  return hit;
-}
-
 function matches(node, value) {
   if (value === undefined) return node.optional;
   if (value === null) return node.nullable;
@@ -75,7 +58,7 @@ export function project(schema, source, target, locale, dependencies = {}, optio
   if(tree.properties){tree.properties={...tree.properties};for(const key of ['translationSourceHash','translationContractVersion','translationEvidence','translationReview'])delete tree.properties[key];}
   const clean=data=>Object.fromEntries(Object.entries(data).filter(([key])=>!['translationSourceHash','translationContractVersion','translationEvidence','translationReview'].includes(key)));
   source=clean(source);target=clean(target);
-  const fields = [], sharedDifferences = [], globalDependencies = [];
+  const fields = [], sharedDifferences = [], renderDependencies = [];
   // Real schemas additionally enforce refinements; unknown fields are checked below BEFORE Zod can strip them.
   const walk = (original, de, translated, path, inheritedDependencies = []) => {
     if (de === undefined || de === null) {
@@ -87,7 +70,7 @@ export function project(schema, source, target, locale, dependencies = {}, optio
       return de;
     }
     const node = selected(original, de, path);
-    if (node.reference) globalDependencies.push(referenceDependency(node.reference, de, dependencies));
+    if (node.reference) renderDependencies.push(referenceDependency(node.reference, de, dependencies));
     if (node.kind === 'object') {
       if (typeof de !== 'object' || Array.isArray(de)) throw Error(`Invalid source at ${pointer(path)}`);
       for (const value of [de, translated]) if (value && typeof value === 'object') for (const key of Object.keys(value)) {
@@ -95,7 +78,7 @@ export function project(schema, source, target, locale, dependencies = {}, optio
       }
       if (translated !== undefined && (translated === null || typeof translated !== 'object' || Array.isArray(translated))) throw Error(`Invalid translation at ${pointer(path)}`);
       const fact = structuredFactDependency(de, dependencies, locale);
-      if (fact) globalDependencies.push(fact);
+      if (fact) renderDependencies.push(fact);
       let reviewDependencies = inheritedDependencies;
       if (node.media) {
         const sourcePath = node.media.shape.source;
@@ -153,22 +136,21 @@ export function project(schema, source, target, locale, dependencies = {}, optio
   }
   for (const field of fields) { let value = projection; field.path = field.path.map(part => { const key = typeof part === 'string' && part.startsWith('@') && Array.isArray(value) ? value.findIndex(item => item._key === part.slice(1)) : part; value = value?.[key]; return key; }); }
   fields.sort((a, b) => a.address.localeCompare(b.address, 'en'));
-  if (options.fingerprints === false) return {version: CONTRACT_VERSION, addressing: ADDRESSING, locale, projection, sharedDifferences,
+  if (options.fingerprints === false) return {version: CONTRACT_VERSION, addressing: ADDRESSING, locale, projection, sharedDifferences, renderDependencies,
     requiredTranslations: fields.filter(field => field.present).map(field => field.address), fields};
-  // Every field carries the same global dependencies (whole referenced records): serialise each object once.
-  const memo = new WeakMap(), key = value => canonical(value, memo);
-  const globalKeys = new Map(globalDependencies.map(dependency => [key(dependency), dependency]));
-  const globalSet = globalKeys.size ? sha256([...globalKeys.keys()].sort((a, b) => a.localeCompare(b, 'en')).join('\n')) : '';
+  // References and structured metrics are validated while walking. Only local semantic
+  // inputs (including the media source for alt text) belong to a translation.
+  const memo = new WeakMap();
   const contractFields = fields.map(field => {
-    const merged = new Map(field.dependencies.map(dependency => [key(dependency), dependency]));
-    for (const [k, dependency] of globalKeys) merged.set(k, dependency);
-    const reviewDependencies = [...merged.entries()].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([, dependency]) => dependency);
-    const own = canonical({address: field.address, present: field.present, optional: field.optional, nullable: field.nullable, value: field.value, dependencies: field.dependencies}, memo);
-    const sourceFingerprint = cachedFieldFingerprint(own + '\u0000' + globalSet, () => fingerprint({address: field.address, present: field.present, optional: field.optional, nullable: field.nullable, value: field.value, dependencies: reviewDependencies}, memo));
-    return {...field, dependencies: reviewDependencies, sourceFingerprint, targetFingerprint: fingerprint({present: field.present, value: field.target}, memo)};
+    const unique = new Map(field.dependencies.map(dep => [canonical(dep, memo), dep]));
+    const dependencies = [...unique].sort(([a],[b]) => a.localeCompare(b, 'en')).map(([,dep]) => dep);
+    const {address,present,optional,nullable,value} = field;
+    return {...field, dependencies,
+      sourceFingerprint: fingerprint({address,present,optional,nullable,value,dependencies}, memo),
+      targetFingerprint: fingerprint({present,value:field.target}, memo)};
   });
   const sourceFingerprint = fingerprint({version: CONTRACT_VERSION, addressing: ADDRESSING, fields: contractFields.map(({address, sourceFingerprint}) => ({address, sourceFingerprint}))});
-  return {version: CONTRACT_VERSION, addressing: ADDRESSING, locale, projection, sharedDifferences,
+  return {version: CONTRACT_VERSION, addressing: ADDRESSING, locale, projection, sharedDifferences, renderDependencies,
     requiredTranslations: contractFields.filter(field => field.present).map(field => field.address), fields: contractFields, sourceFingerprint};
 }
 
