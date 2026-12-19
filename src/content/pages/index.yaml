@@ -46,13 +46,6 @@ sections:
     kicker: Veranstal­tungen
     headline: Für jeden Anlass das passende *Spektakel*
     cards:
-      - occasion: unternehmen
-        title: An eurem Logo kommt niemand vorbei
-        text: Eure Claims, Produkte und Story, aus Kilometern zu sehen. Für strahlende Marketing-KPIs oder als Gesprächsthema bei der Firmenfeier.
-        image: { src: "/media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg", alt: "Volkswagen-Logo aus Drohnen über dem Wolfgangsee, Gäste auf einer Terrasse", width: 1920, height: 1281 }
-        facts: [ { "_key": "k_fa5696e53d86593fb5c4", "value": "Erfahrung aus {{facts.showsFloor.plus}} Shows mit tausenden Zuschauer:innen" }, { "_key": "k_ef4d20e6e23698f677f1", "value": "Ihr segnet alle Motive markensicher ab" }, { "_key": "k_c86071087a2b56eaf89f", "value": "Wir übernehmen alle Genehmigungen" } ]
-        cta: { label: Für Unternehmen }
-        _key: k_b81c8aa30611eb91692a
       - occasion: agenturen
         title: Wir fliegen, damit ihr glänzt
         text: Stecht bei eurem Pitch mit einer Werbemaßnahme hervor, die bisher kaum eine Agentur bieten kann – und fast garantiert in der Presse landet.
@@ -60,6 +53,13 @@ sections:
         facts: [ { "_key": "k_dbe87518b0de611daea8", "value": "20+ Referenzen als Anbieter im Hintergrund" }, { "_key": "k_1ed7d18fd84211270b81", "value": "Attraktive Konditionen für Agenturen" }, { "_key": "k_472e026516f5c4ec5417", "value": "Wir unterschreiben auf Wunsch NDAs" } ]
         cta: { label: Für Agenturen }
         _key: k_a03e52c907d2cd5b020d
+      - occasion: unternehmen
+        title: An eurem Logo kommt niemand vorbei
+        text: Eure Claims, Produkte und Story, aus Kilometern zu sehen. Für strahlende Marketing-KPIs oder als Gesprächsthema bei der Firmenfeier.
+        image: { src: "/media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg", alt: "Volkswagen-Logo aus Drohnen über dem Wolfgangsee, Gäste auf einer Terrasse", width: 1920, height: 1281 }
+        facts: [ { "_key": "k_fa5696e53d86593fb5c4", "value": "Erfahrung aus {{facts.showsFloor.plus}} Shows mit tausenden Zuschauer:innen" }, { "_key": "k_ef4d20e6e23698f677f1", "value": "Ihr segnet alle Motive markensicher ab" }, { "_key": "k_c86071087a2b56eaf89f", "value": "Wir übernehmen alle Genehmigungen" } ]
+        cta: { label: Für Unternehmen }
+        _key: k_b81c8aa30611eb91692a
       - occasion: gemeinden
         title: Ein Fest, bei dem alle mitfeiern
         text: "Ob beim Volksfest, zu Weihnachten oder zu Silvester und Neujahr: Eure Wahrzeichen am Himmel verbinden die ganze Gemeinde."
@@ -133,6 +133,7 @@ sections:
       - { ref: nfl-berlin-game, title: "NFL: Berlin Game", kicker: Sport – Berlin – 300 Drohnen, "_key": "k_0ef2d7cdd80a2a4b9f1a" }
     cta: { label: Entdeckt mehr, href: /referenzen/ }
     _key: k_c25f10c971a03e70f6ba
+    skyFigure: bokkenrijders
 
   # „Gut zu wissen“ als Kacheln: „Komplett“ als große Aussage mit Icon und Punktmuster wie Werbung #agenturen (Marc,
   # 17.11.2026: kein Stockfoto), Verlaufs-Icons für „Schnell“ und „International“. Fläche hell, damit der Rhythmus wechselt.

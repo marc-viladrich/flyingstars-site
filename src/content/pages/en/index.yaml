@@ -38,29 +38,13 @@ sections:
       list: press-logos
     quality: []
     _key: k_820f4f09cb95dca51817
+    logos: []
+    pressItems: []
   - type: occasions
     id: anlaesse
     kicker: Events
     headline: The right *spectacle* for every occasion
     cards:
-      - occasion: unternehmen
-        title: Nobody can miss your logo
-        text: Your claims, products and story, visible for miles. For outstanding marketing KPIs or as the talking point of your company party.
-        image:
-          src: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
-          alt: Volkswagen logo made of drones above Lake Wolfgang, guests on a terrace
-          width: 1920
-          height: 1281
-        facts:
-          - _key: k_fa5696e53d86593fb5c4
-            value: "Experience from {{facts.showsFloor.plus}} shows with thousands of spectators"
-          - _key: k_ef4d20e6e23698f677f1
-            value: You sign off every motif to stay on brand
-          - _key: k_c86071087a2b56eaf89f
-            value: We take care of all permits
-        cta:
-          label: For businesses
-        _key: k_b81c8aa30611eb91692a
       - occasion: agenturen
         title: We fly so you can shine
         text: Stand out in your pitch with a campaign that hardly any agency can offer yet – and that almost certainly makes the press.
@@ -79,6 +63,24 @@ sections:
         cta:
           label: For agencies
         _key: k_a03e52c907d2cd5b020d
+      - occasion: unternehmen
+        title: Nobody can miss your logo
+        text: Your claims, products and story, visible for miles. For outstanding marketing KPIs or as the talking point of your company party.
+        image:
+          src: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
+          alt: Volkswagen logo made of drones above Lake Wolfgang, guests on a terrace
+          width: 1920
+          height: 1281
+        facts:
+          - _key: k_fa5696e53d86593fb5c4
+            value: "Experience from {{facts.showsFloor.plus}} shows with thousands of spectators"
+          - _key: k_ef4d20e6e23698f677f1
+            value: You sign off every motif to stay on brand
+          - _key: k_c86071087a2b56eaf89f
+            value: We take care of all permits
+        cta:
+          label: For businesses
+        _key: k_b81c8aa30611eb91692a
       - occasion: gemeinden
         title: A celebration everyone joins in
         text: "Whether at a town fair, at Christmas or on New Year's Eve: your landmarks in the sky bring the whole community together."
@@ -213,6 +215,7 @@ sections:
         kicker: Sport – Berlin – 300 drones
         _key: k_0ef2d7cdd80a2a4b9f1a
     _key: k_c25f10c971a03e70f6ba
+    skyFigure: bokkenrijders
   - type: landingBento
     id: darum
     kicker: Why FlyingStars

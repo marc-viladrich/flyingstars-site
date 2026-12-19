@@ -38,29 +38,13 @@ sections:
       list: press-logos
     quality: []
     _key: k_820f4f09cb95dca51817
+    logos: []
+    pressItems: []
   - type: occasions
     id: anlaesse
     kicker: Evenementen
     headline: Voor elke gelegenheid het juiste *spektakel*
     cards:
-      - occasion: unternehmen
-        title: Niemand kan om jullie logo heen
-        text: Jullie claims, producten en verhaal, kilometers ver te zien. Voor stralende marketing-KPI's of als gespreksonderwerp op het bedrijfsfeest.
-        image:
-          src: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
-          alt: Volkswagen-logo van drones boven de Wolfgangsee, gasten op een terras
-          width: 1920
-          height: 1281
-        facts:
-          - _key: k_fa5696e53d86593fb5c4
-            value: "Ervaring uit {{facts.showsFloor.plus}} shows met duizenden toeschouwers"
-          - _key: k_ef4d20e6e23698f677f1
-            value: Jullie keuren elk motief merkveilig goed
-          - _key: k_c86071087a2b56eaf89f
-            value: Wij regelen alle vergunningen
-        cta:
-          label: Voor bedrijven
-        _key: k_b81c8aa30611eb91692a
       - occasion: agenturen
         title: Wij vliegen, zodat jullie stralen
         text: Val op bij jullie pitch met een campagne die nog bijna geen bureau kan bieden – en die vrijwel zeker in de pers belandt.
@@ -79,6 +63,24 @@ sections:
         cta:
           label: Voor bureaus
         _key: k_a03e52c907d2cd5b020d
+      - occasion: unternehmen
+        title: Niemand kan om jullie logo heen
+        text: Jullie claims, producten en verhaal, kilometers ver te zien. Voor stralende marketing-KPI's of als gespreksonderwerp op het bedrijfsfeest.
+        image:
+          src: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
+          alt: Volkswagen-logo van drones boven de Wolfgangsee, gasten op een terras
+          width: 1920
+          height: 1281
+        facts:
+          - _key: k_fa5696e53d86593fb5c4
+            value: "Ervaring uit {{facts.showsFloor.plus}} shows met duizenden toeschouwers"
+          - _key: k_ef4d20e6e23698f677f1
+            value: Jullie keuren elk motief merkveilig goed
+          - _key: k_c86071087a2b56eaf89f
+            value: Wij regelen alle vergunningen
+        cta:
+          label: Voor bedrijven
+        _key: k_b81c8aa30611eb91692a
       - occasion: gemeinden
         title: Een feest waar iedereen aan meedoet
         text: "Of het nu een volksfeest, Kerstmis of oud en nieuw is: jullie herkenningspunten aan de hemel verbinden de hele gemeente."
@@ -213,6 +215,7 @@ sections:
         kicker: Sport – Berlijn – 300 drones
         _key: k_0ef2d7cdd80a2a4b9f1a
     _key: k_c25f10c971a03e70f6ba
+    skyFigure: bokkenrijders
   - type: landingBento
     id: darum
     kicker: Waarom FlyingStars
