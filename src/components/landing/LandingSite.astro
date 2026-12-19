@@ -16,7 +16,7 @@ import type { Section } from '../../content.config';
 import SectionHead from '../SectionHead.astro';
 import Icon from '../Icon.astro';
 import { indoorScene, outdoorScene } from './site-scene';
-import { afe, sectionMarks } from '../editor-marks';
+import { afe, factStamp, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'landingSite' }> & { index: number };
 const { kicker, headline, text, variant, diagram, items, safeguards, download, points, cta, quality, id = 'location', index } = landingSiteContent(Astro.props,locale);
 // Zulassungen als Logo-Reihe unter Text und Karte (LBA, EASA, naturstrom nur mit Freigabe und vorhandener Datei, sonst
@@ -83,7 +83,7 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
           {items.map((item, i) => <li id={`${id}-z${item.zone}`} data-tip={item.zone} style={`--zc: ${zoneColor[item.zone]}`}>
             <span class="st-n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <T class="st-t">{item.title}</T>
-            {item.value && <span class="st-value">{factText(item.value,locale)}</span>}
+            {item.value && (() => { const stamp = factStamp(item.value); return <span class="st-value" data-afe={stamp.afe} data-afe-format={stamp.format} data-afe-source={stamp.source}>{factText(item.value,locale)}</span>; })()}
             <p>{factText(item.text,locale)}</p>
           </li>)}
         </ol>

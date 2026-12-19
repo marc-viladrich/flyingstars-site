@@ -13,7 +13,7 @@ import SectionHead from '../SectionHead.astro';
 type Props = Extract<Section, { type: 'timeline' }> & { index: number };
 const { headline, text, items, cta, surface, id = `s${Astro.props.index}`, index, kicker } = Astro.props;
 import { forPath } from '../../i18n/server';
-import { sectionMarks } from '../editor-marks';
+import { factStamp, sectionMarks } from '../editor-marks';
 const { localHref } = forPath(Astro.url.pathname);
 const H = index === 0 ? 'h1' : 'h2';
 const T = index === 0 ? 'h2' : 'h3';
@@ -24,6 +24,8 @@ const timelineItems = projectValues(items, localeFromPath(Astro.url.pathname)).m
   attrs: {
     item: m.item(['items', i]),
     when: typeof items[i].when === 'string' ? m.text(['items', i, 'when']) : undefined,
+    // Projektfakt als Zeitpunkt: Panel des Projektfakts, Format für den Rahmen (editor-marks.ts factStamp)
+    whenStamp: typeof items[i].when === 'string' ? undefined : factStamp(items[i].when),
     title: m.text(['items', i, 'title']),
     text: m.text(['items', i, 'text'], { format: 'markdown' }),
   },

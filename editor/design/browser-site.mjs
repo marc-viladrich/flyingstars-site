@@ -6,6 +6,7 @@ import {planReview,prepareSave,reviewLocales,uniqueSection,keyedListChange} from
 import {recordKinds,customerReferences,pressReferences} from '../extensions/flyingstars/web/record-kinds.mjs';
 import {routeTools} from '../extensions/flyingstars/web/routing.mjs';
 import {motifPicker,listItemSummary} from '../extensions/flyingstars/web/motif-picker.mjs';
+import {createFormatters} from '../extensions/flyingstars/web/formatters.mjs';
 import {projectContact,contactText,contact as defaultContact} from '../../src/content/contact.mjs';
 import {PROJECT_FACTS,projectValue,projectFactPath} from '../../src/content/project-facts.mjs';
 import {BUSINESS_FACTS,businessText} from '../../src/content/business-facts.mjs';
@@ -488,4 +489,6 @@ export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
  omitRecordField:(item,data,path)=>hiddenMediaSide(data,path)||['translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath','todo'].includes(path[0])||path.at(-1)==='_key'||unusedCaseBody(item?.id,data,path),inlineCodec:()=>'flyingstars/design-plain',
  // Drohnenmotive, Konfigurator-Motivlisten und Kunden: Zeilen mit Vorschau und Namen
  listItemSummary:logoRowSummary,recordIcon,tokenCatalog,resolveToken,
-},widgets:{'flyingstars/image':{render:imageControl},'flyingstars/motif-picker':motifPicker},codecs:{'flyingstars/design-plain':inlineCodec}}];
+},widgets:{'flyingstars/image':{render:imageControl},'flyingstars/motif-picker':motifPicker},codecs:{'flyingstars/design-plain':inlineCodec},
+ // AFE decision-002 B3 (contract 1.0 addition, v0.12): computed fact occurrences (data-afe-format) re-projected in the frame
+ formatters:createFormatters({resolveToken})}];

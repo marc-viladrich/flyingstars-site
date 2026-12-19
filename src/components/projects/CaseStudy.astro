@@ -3,6 +3,7 @@ import { afe } from '../editor-marks';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {projectView, readableDate} from '../../content/project-facts.mjs';
+import {FACT_FORMATS} from '../../content/fact-format.mjs';
 import { reelCards } from '../../content/show-reels.mjs';
 import SequenceControls from './SequenceControls.astro';
 import SliderNav from '../SliderNav.astro';
@@ -164,11 +165,11 @@ const clipAv1 = clip ? av1Variant(clip) : undefined;
 // Vorschaubild des Videos = das Kopfbild (dieselbe Datei, lädt nur einmal; Marc, 16.12.2026, Ford).
 const clipPoster = clip ? still : undefined;
 // Eckdaten: Datum immer ausgeschrieben und lokalisiert, nie ISO oder Ziffern (Audit 4, E3); factRef hält die Editor-Zuordnung
-const credits = Astro.props.project.data.showcase!.credits.map((item, i) => ({ ...item, value: readableDate(item.value), factRef: item.value,
+const credits = Astro.props.project.data.showcase!.credits.map((item, i) => ({ ...item, value: readableDate(item.value), factRef: item.value, format: FACT_FORMATS.credit,
   attrs: { item: entry(S('credits', i)), label: text(S('credits', i, 'label')), value: panel(S('credits', i, 'value')) } }));
 // Längste Kennzahl der Reihe: bindet die Zahlgröße an die Zellbreite (facts.css, .c-num dd)
 const numChars = Math.max(1, ...data.numbers.map((n) => formatNumber(n.value, formatLocale).length));
-const figures = data.numbers.map((n, i) => ({ label: n.label, value: formatNumber(n.value, formatLocale), count: n.value, factRef: Astro.props.project.data.showcase!.numbers[i].value,
+const figures = data.numbers.map((n, i) => ({ label: n.label, value: formatNumber(n.value, formatLocale), count: n.value, factRef: Astro.props.project.data.showcase!.numbers[i].value, format: FACT_FORMATS.number,
   attrs: { item: entry(S('numbers', i)), label: text(S('numbers', i, 'label')), value: panel(S('numbers', i, 'value')) } }));
 // Eine einzelne Kennzahl steht nicht allein in der Breite: daneben steht der Satz der Fallstudie (meta.description, sonst nur
 // im <head>). Beginnt der Satz mit genau dieser Zahl und ihrem Label („220 Drohnen begleiteten …“), wird sein Rest zum Label,
