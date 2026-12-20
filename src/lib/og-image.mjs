@@ -3,7 +3,10 @@
 // JPEG statt WebP, weil LinkedIn für URL-Vorschauen nur JPG, PNG und GIF nennt und WhatsApp WebP nicht verlässlich zeigt.
 // Erzeugt werden die Dateien beim Build von src/pages/og/[name].jpg.ts; Zuordnung und Zuschnitt stehen hier.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
+import { cachedImage } from './image-cache.mjs';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -50,4 +53,28 @@ export function ogFit(src, width, height) {
   if (override) return { position: 'centre', ...override };
   const ratio = width / height;
   return { mode: ratio >= 1.45 && ratio <= 2.4 ? 'cover' : 'contain', position: 'centre' };
+}
+
+/** @param {string} src */
+export async function renderOgImage(src) {
+  const source = readFileSync(ogSourceFile(src));
+  const input = sharp(source).rotate();
+  const { width = OG_WIDTH, height = OG_HEIGHT } = await input.metadata();
+  const fit = ogFit(src, width, height);
+  const size = { width: OG_WIDTH, height: OG_HEIGHT };
+  const background = '#05070d';
+  const jpeg = { quality: OG_QUALITY, mozjpeg: true, progressive: true };
+  const backdrop = { blur: 28, brightness: 0.35 };
+  return cachedImage(source, 'jpg', { og: 1, size, fit, backdrop, background, jpeg }, async () => {
+    let image;
+    if (fit.mode === 'cover') {
+      image = input.resize({ ...size, fit: 'cover', position: fit.position });
+    } else {
+      // Ganzes Motiv auf abgedunkeltem, unscharfem Grund aus demselben Foto
+      const ground = await input.clone().resize({ ...size, fit: 'cover' }).blur(backdrop.blur).modulate({ brightness: backdrop.brightness }).toBuffer();
+      const front = await input.clone().resize({ ...size, fit: 'inside' }).toBuffer();
+      image = sharp(ground).composite([{ input: front, gravity: 'centre' }]);
+    }
+    return image.flatten({ background }).jpeg(jpeg).toBuffer();
+  });
 }
