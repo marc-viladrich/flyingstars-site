@@ -81,8 +81,10 @@ sections:
       - personId: florian-becker
       - personId: ronja-donsbach
       - personId: erwin-wilms
+      - personId: manuel-contreras-hernandez
       - personId: patrick
       - personId: alejandro
+      - personId: helping-hands
       - personId: chopper
     memberTexts:
       - personId: florian-becker
@@ -98,12 +100,12 @@ sections:
         bio: Erwin takes care of applications and permits and looks after international projects.
         _key: k_5fe478b35edaa77dd0a2
       - personId: patrick
-        role: Technology
+        role: Head of Technology
         bio: Patrick puts our fleet together and makes sure everything runs smoothly on the technical side.
         _key: k_c27f497bc32276117ae9
       - personId: alejandro
         role: Design
-        bio: Manuel turns your story into a unique choreography in 2D and 3D.
+        bio: Alejandro turns your story into a unique choreography in 2D and 3D.
         _key: k_9216ad57906a5ee4167a
       - personId: chopper
         role: Happiness
@@ -182,13 +184,13 @@ sections:
     tags:
       - ueber-uns-moritz
     _key: k_89bce7cd130ab4ebbd41
-translationSourceHash: 58c352d29b51b5c282c0277f073123502359df33b5c0432fd675482871e659f0
+translationSourceHash: d7d3d25374566448dfc4068a13997bd47d7fd4a3e0773a63c7b42e88ba30a808
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 58c352d29b51b5c282c0277f073123502359df33b5c0432fd675482871e659f0
+  sourceFingerprint: d7d3d25374566448dfc4068a13997bd47d7fd4a3e0773a63c7b42e88ba30a808
   fields:
     - address: /description
       sourceFingerprint: b9065bb366309ee42eba8ce2eaace921565ee7f82a2b9a0ca16d58c110d7429f
@@ -547,8 +549,8 @@ translationEvidence:
       targetFingerprint: 7403c144ff478103b28a8311eca471152e39a0a8ede9e09c07cb5fe63cf17ce4
       status: adopted-existing
     - address: /sections/@k_c25a7d02d05d2423027c/memberTexts/@k_9216ad57906a5ee4167a/bio
-      sourceFingerprint: 9ab00f2f84c135bfc0e0ace23fd0e74c8598f9b7d2cd10d7d447ba69843a40d9
-      targetFingerprint: 5dfda5acc8fc285c96f81a658a34d32a501f050e986908033e4b7c9ce5cddf10
+      sourceFingerprint: b8b1c7e04ea9ce53ca5719fa0bbd1c611df3ad6574eba266cb2a566f4360a6d6
+      targetFingerprint: caa25963a18cc921813591e723f30d679cbc68ec56107e53bedf12a60ba6f72a
       status: adopted-existing
     - address: /sections/@k_c25a7d02d05d2423027c/memberTexts/@k_9216ad57906a5ee4167a/role
       sourceFingerprint: cc024b520f2ba23e3785b5e6068c00084c3e32134b13b4ba6075a76dd3b99b13
@@ -567,8 +569,8 @@ translationEvidence:
       targetFingerprint: f1dd9812ce308c29735b511e63c41d15860646a939abf3eab66b91e04d5d6c94
       status: adopted-existing
     - address: /sections/@k_c25a7d02d05d2423027c/memberTexts/@k_c27f497bc32276117ae9/role
-      sourceFingerprint: fed31c375ef31cc5d539d81c3794dd6c725af7ac288a8a1a8f984ec3b345b251
-      targetFingerprint: 15f0122248a93ef5cbf13d8327b28c0536a1d3b1a68a160ef68a8f5a650ce786
+      sourceFingerprint: d1c4d72d0a0e5f53cfebb7b3a441f68d2128fcaf97a14edaf7bc339485090b4f
+      targetFingerprint: 9b1dc79591d5747b523b2bbeb2942645f3b9156f4e4fca517516fdc2cb72a844
       status: adopted-existing
     - address: /sections/@k_c25a7d02d05d2423027c/note
       sourceFingerprint: cf7072d83fda58167c8eac9b9b9e993b0e1d7409415d672f02314843506c3d98

@@ -232,7 +232,7 @@ sections:
     members:
       - personId: ronja-donsbach
       - personId: florian-becker
-      - personId: alejandro
+      - personId: manuel-contreras-hernandez
       - personId: erwin-wilms
     note: "Ihr kennt uns aus: ZDF, WDR, NTV, WAZ"
     cta: { label: Über uns, href: /ueber-uns/ }

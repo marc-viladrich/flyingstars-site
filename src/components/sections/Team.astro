@@ -5,7 +5,7 @@ import ChopperPeek from '../ChopperPeek.astro';
 import {teamMember} from '../../content/people.mjs';
 import {field} from 'astro-frontend-editor/markers';
 import { forPath } from '../../i18n/server';
-const { localHref, locale, fact } = forPath(Astro.url.pathname);
+const { localHref, locale, fact, t } = forPath(Astro.url.pathname);
 import { renderInlineMarkdown } from '../../lib/markdown';
 // Team: große Porträts mit Vorhang-Reveal (CSS, html.reveal) und Lichtpunkt-Hover; kein Foto-Zoom. Ohne Porträt stehen
 // nur die Initialen da, kein sichtbarer Platzhalter wie „Foto folgt“ (17.11.2026).
@@ -14,6 +14,7 @@ import { optimizedImage, optimizedResponsiveImage } from '../../lib/media';
 import Accent from '../Accent.astro';
 import SectionHead from '../SectionHead.astro';
 import DotField from '../DotField.astro';
+import Icon from '../Icon.astro';
 import { afe, inlineText, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'team' }> & { index: number };
 const { headline, text, members, memberTexts = [], note, cta, secondary, id = `s${Astro.props.index}`, index, kicker, layout, photos = [] } = Astro.props;
@@ -61,10 +62,11 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes={photoSizes(i)} width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
   </div>
   <ul class="tp-people" aria-labelledby={headingId} data-afe={afe(m.list(['members']))}>{crew.map((member, i) => <li class="tp-person" data-chopper-peek={member.personId === 'chopper' ? '' : undefined} data-afe={afe(m.item(['members', i], { collection: 'people', id: member.personId }))}>
-    <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={'srcset' in member.media && member.media.srcset ? '2.625rem' : undefined} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
+    <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={'srcset' in member.media && member.media.srcset ? '2.625rem' : undefined} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : member.names ? <Icon name="hand-helping" size={20} class="tp-group-ico" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
     <div class="tp-body">
       <div class="tp-top"><Name {...field({collection:"people",id:member.personId},["name"])} class="tp-name">{member.name}</Name><span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="tp-role">{member.role}</span></div>
       {member.bio && <p data-afe={afe(bioMark(member))} class="tp-bio" set:html={renderInlineMarkdown(fact(member.bio), locale)} />}
+      {member.names && <p class="tp-names" data-tp-names {...field({collection:"people",id:member.personId},["names"],{mode:"panel"})}>{t('team.withUs')}: <span class="tp-names-all">{member.names.join(', ')}</span><span class="tp-names-one" aria-hidden="true">{member.names.map((name) => <span>{name}</span>)}</span></p>}
     </div>
   </li>)}</ul>
   {crew.some((member) => member.personId === 'chopper') && <ChopperPeek />}
@@ -252,6 +254,15 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   .tp-name { margin: 0; font: 500 var(--text-md)/1.35 var(--display); color: var(--text); }
   .tp-role { font-size: var(--text-sm); color: var(--amber); }
   .tp-bio { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+  /* Gruppe ohne Porträt (Helping Hands, Runde 53): Lucide-Hand statt Initialen, die Namen wechseln einzeln (Skript unten).
+     Ohne Skript, bei reduzierter Bewegung und bei globaler Pause steht die ganze Liste da; Screenreader lesen immer die Liste. */
+  .tp-avatar :global(.tp-group-ico) { color: var(--muted); }
+  .tp-names { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+  .tp-names-one { display: none; }
+  .tp-names.is-rotating .tp-names-all { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tp-names.is-rotating .tp-names-one { display: inline-grid; vertical-align: bottom; }
+  .tp-names-one > span { grid-area: 1 / 1; color: var(--text); opacity: 0; translate: 0 0.3em; transition: opacity var(--dur-standard) var(--ease-default), translate var(--dur-standard) var(--ease-default); }
+  .tp-names-one > span.is-on { opacity: 1; translate: 0 0; }
   @media (--phone-wide) { .tp-people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (--team-split) {
     /* Text links, Collage rechts wie in allen anderen Sections (Marc, 16.12.2026) */
@@ -280,6 +291,22 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
 </style>
 
 <script>
+  // Helping Hands: ein Name nach dem anderen (Runde 53, Marc 21.12.2026). Nur mit Bewegung erlaubt und sichtbarer Liste;
+  // sonst bleibt die vollständige Liste stehen.
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('motion-paused');
+  for (const line of document.querySelectorAll<HTMLElement>('[data-tp-names]')) {
+    const names = [...line.querySelectorAll<HTMLElement>('.tp-names-one > span')];
+    if (names.length < 2) continue;
+    let i = 0, timer = 0, visible = false;
+    const show = () => names.forEach((n, k) => n.classList.toggle('is-on', k === i));
+    const tick = () => { if (still() || !visible || document.hidden) return; i = (i + 1) % names.length; show(); };
+    const sync = () => { const on = !still(); line.classList.toggle('is-rotating', on); if (on) show(); };
+    sync(); timer = window.setInterval(tick, 2600);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(line);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', sync);
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    void timer;
+  }
   // Antippen macht ein Collagenbild aktiv (Touch hat kein Hover); auf Geräten mit Zeiger übernimmt :hover.
   for (const photos of document.querySelectorAll<HTMLElement>('.tp-photos')) {
     photos.addEventListener('click', (event) => {

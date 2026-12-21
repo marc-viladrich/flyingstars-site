@@ -65,7 +65,8 @@ sections:
     _key: k_5f577f27ee53584bc075
 
   # Reihenfolge und Kurzvorstellungen nach Moritz; Rollen und Bios gelten nur auf dieser Seite (memberTexts), damit die
-  # Personendaten und die Übersetzungsverträge der anderen Seiten unverändert bleiben. Patrick ohne Nachnamen.
+  # Personendaten und die Übersetzungsverträge der anderen Seiten unverändert bleiben. Patrick und Alejandro ohne Nachnamen. Runde 53 (21.12.2026): „alejandro“ ist wieder Alejandro (Design),
+  # Manuel hat einen eigenen Datensatz; Helping Hands als Gruppe mit wechselnden Namen (people/helping-hands.json).
   - type: team
     id: team
     kicker: Unser Team
@@ -87,15 +88,17 @@ sections:
       - personId: florian-becker
       - personId: ronja-donsbach
       - personId: erwin-wilms
+      - personId: manuel-contreras-hernandez
       - personId: patrick
       - personId: alejandro
+      - personId: helping-hands
       - personId: chopper
     memberTexts:
       - { personId: florian-becker, role: Geschäftsführer, bio: Flo übernimmt unsere interne Verwaltung. Außerdem schreibt er auf unserem Blog., "_key": "k_b465446582054e981d9b" }
       - { personId: ronja-donsbach, role: Geschäftsführerin, bio: Ronja bearbeitet vermutlich eure Anfrage und koordiniert die Zusammenarbeit unseres Teams., "_key": "k_354002e2469c5de0d5ce" }
       - { personId: erwin-wilms, role: Geschäftsführer, bio: Erwin kümmert sich um Anträge und Genehmigungen und betreut internationale Projekte., "_key": "k_5fe478b35edaa77dd0a2" }
-      - { personId: patrick, role: Technik, bio: Patrick stellt unsere Flotte zusammen und stellt den reibungslosen technischen Ablauf sicher., "_key": "k_c27f497bc32276117ae9" }
-      - { personId: alejandro, role: Design, bio: Manuel verwandelt eure Geschichte in eine einzigartige Choreografie in 2D und 3D., "_key": "k_9216ad57906a5ee4167a" }
+      - { personId: patrick, role: Head of Technik, bio: Patrick stellt unsere Flotte zusammen und stellt den reibungslosen technischen Ablauf sicher., "_key": "k_c27f497bc32276117ae9" }
+      - { personId: alejandro, role: Design, bio: Alejandro verwandelt eure Geschichte in eine einzigartige Choreografie in 2D und 3D., "_key": "k_9216ad57906a5ee4167a" }
       - { personId: chopper, role: Happiness, bio: Chopper sorgt für den Wau-Effekt eurer Show und für die gute Laune im Büro., "_key": "k_33354ce5e5195eb00295" }
     _key: k_c25a7d02d05d2423027c
 
