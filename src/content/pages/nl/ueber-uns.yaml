@@ -73,7 +73,7 @@ sections:
       - { src: /media/wordpress/4c8ea4265dbcb8acdca2ad1640624e5e398bada8352180770129f33157c79da4.jpg, alt: "Twee teamleden kijken 's avonds op het festivalterrein naar een telefoon, vooraan een powerstation", width: 960, height: 706, "_key": "k_92061cfcf40ae376443a" }
       - { src: /media/wordpress/23537c04890bd707116ef3e10a7eb0ab3184216892787cb994284a50fb7a55ce.jpg, alt: "Vijf teamleden met een groen oplichtende drone 's avonds op het veld", width: 1600, height: 1200, "_key": "k_03ea926b7fe9efdfc970" }
       - { src: /media/wordpress/edf1a092a96b14b6079fae8486b4d74f9054a339491d147565c8433471f084dd.jpg, alt: "Erwin richt bij avondlicht de antenne op de mast", width: 1600, height: 900, "_key": "k_a39e98eeb0d5fdd053cc" }
-      - { src: /media/wordpress/1299867eaf8f418aef85884f5da48925dde7d90213dafddd1bc822a60d22a4ad.jpg, alt: "Groen oplichtende drones in lange rijen op het gras bij nacht", width: 1600, height: 1067, "_key": "k_788e807b416e5eebd7ed" }
+      - { src: /media/wordpress/22eecd0ac2bbeb34bce9433a83ddd86d741a210a7f9326e06b35bc4ee0aa3887.jpg, alt: "Groen oplichtende drones in lange rijen op het gras bij nacht", width: 1600, height: 767, "_key": "k_788e807b416e5eebd7ed" }
       - { src: /media/wordpress/067f4d403827d0782412de11f9a0e1d757e532146ea77e22624efda631d13c8d.jpg, alt: "Startveld met drones bij zonsondergang op Sint Eustatius", width: 1600, height: 1067, "_key": "k_5f071abcfd8977da7bbf" }
       - { src: /media/wordpress/afa17c88cfd1585c7ec1594c058c3df4029757328a9a75ef9dc152526b3237d9.jpg, alt: "Twee teamleden controleren 's nachts de show op een laptop", width: 2400, height: 1600, "_key": "k_bc9fd8e91af0a1a6c405" }
       - { src: /media/wordpress/5c1d3dab9831dc0e285716134079c62075432c43ec43a476abd06b69469ef9af.jpg, alt: "Manuel met portofoon bij de laptop tijdens een show", width: 1600, height: 1067, "_key": "k_5a5046d90dd955946fc5" }
@@ -184,13 +184,13 @@ sections:
     tags:
       - ueber-uns-moritz
     _key: k_89bce7cd130ab4ebbd41
-translationSourceHash: 73fb81e1bddcd6d731efe8287bffb157038de1358bba9966c4839d73a15f6477
+translationSourceHash: df1cd15059dd7a526fff7b62c29b1890a097eaa5b2762bdb9a2f294d5cd86557
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 73fb81e1bddcd6d731efe8287bffb157038de1358bba9966c4839d73a15f6477
+  sourceFingerprint: df1cd15059dd7a526fff7b62c29b1890a097eaa5b2762bdb9a2f294d5cd86557
   fields:
     - address: /description
       sourceFingerprint: b9065bb366309ee42eba8ce2eaace921565ee7f82a2b9a0ca16d58c110d7429f
@@ -593,7 +593,7 @@ translationEvidence:
       targetFingerprint: caec57adb84d67a7bc2ee6074801bdd27baf3504d8ddb7937d12e0ebca36aa2e
       status: reviewed
     - address: /sections/@k_c25a7d02d05d2423027c/photos/@k_788e807b416e5eebd7ed/alt
-      sourceFingerprint: 142ad896fbcfd557bbb8dbd7b3b82f6a7c4ab3822de65e5ef8260e35a980b201
+      sourceFingerprint: 7218146f9da5d9964ebf32e59b89e4d841fb5f00e5fc51538d50c2e47da633ff
       targetFingerprint: f64c6f754fc6574adc92be0acadf038956246b05e199008b802bcd29d59e9d1a
       status: reviewed
     - address: /sections/@k_c25a7d02d05d2423027c/photos/@k_92061cfcf40ae376443a/alt
