@@ -33,7 +33,7 @@ const n = members.length;
 const cols = n <= 5 ? n : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4;
 // Seitenspezifische Rolle/Bio (memberTexts) gehen vor; dann zeigt der Editor-Marker auf die Seite statt auf die Person.
 // Bildbreiten der Fotocollage (--w aus .tp-photos im CSS unten): Desktop im Rahmen 140, Handy im Rahmen 100.
-const PHOTO_SLOTS = [[27, 48], [25, 0], [32, 0], [36, 55], [34, 0], [39, 0], [42, 46], [51, 59]] as const;
+const PHOTO_SLOTS = [[27, 48], [25, 0], [32, 46], [36, 55], [34, 0], [39, 0], [42, 0], [51, 59]] as const;
 const photoSizes = (i: number) => {
   const [dw, mw] = PHOTO_SLOTS[i] ?? [36, 50];
   return `(min-width: 90em) ${Math.round((dw / 140) * 51)}vw, (min-width: 68.8125em) ${Math.round(dw * 0.51)}vw, (min-width: 43.8125em) ${Math.round((dw / 140) * 92)}vw, ${Math.round((mw || dw) * 0.92)}vw`;
@@ -280,13 +280,17 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     .tp-photo:nth-child(1), .tp-photo:nth-child(2) { display: none; }
   }
   @media (--mobile) {
-    /* Handy: vier Bilder (Flo, Mast, Laptop, Funkgerät) in einem eigenen Rahmen von 100 × 75 */
+    /* Handy: vier Bilder (Flo, Mast, Teambild, Funkgerät) in einem eigenen Rahmen von 100 × 75. Rechts unten steht das
+       Teambild mit Ronja statt des Laptops im Dunkeln (Marc, 21.12.2026: sonst ist Ronja auf keinem Bild zu sehen) */
     .tp-photos { --fx: 0; --fw: 100; --fh: 75; max-width: 34rem; margin-inline: auto; }
-    .tp-photo:nth-child(2), .tp-photo:nth-child(3), .tp-photo:nth-child(5), .tp-photo:nth-child(6) { display: none; }
-    .tp-photo:nth-child(1) { --x: 0; --y: 11; --w: 48; --h: 30; z-index: 1; object-position: 50% 40%; }
+    .tp-photo:nth-child(2), .tp-photo:nth-child(5), .tp-photo:nth-child(6), .tp-photo:nth-child(7) { display: none; }
+    .tp-photo:nth-child(1) { --x: 0; --y: 11; --w: 48; --h: 30; z-index: 2; object-position: 50% 40%; }
     .tp-photo:nth-child(4) { --x: 45; --y: 0; --w: 55; --h: 33; }
-    .tp-photo:nth-child(7) { --x: 54; --y: 30; --w: 46; --h: 30; }
-    .tp-photo:nth-child(8) { --x: 3; --y: 36; --w: 59; --h: 39; }
+    /* Das Teambild steht im HTML vor dem Mast; z-index hält die Stapelung wie zuvor mit dem Laptop: Flo vorn, dann
+       Funkgerät, dann Teambild, hinten der Mast. Ronja steht im Teambild links: das Funkgerät rückt an die linke Kante
+       (x 0 statt 3), damit es ihr Gesicht nicht verdeckt */
+    .tp-photo:nth-child(3) { --x: 54; --y: 30; --w: 46; --h: 30; z-index: 1; object-position: 50% 30%; }
+    .tp-photo:nth-child(8) { --x: 0; --y: 36; --w: 59; --h: 39; z-index: 1; }
   }
 </style>
 
