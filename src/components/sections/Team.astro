@@ -158,6 +158,13 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   .tc-crew .member:nth-child(3) { left: 46.667cqi; top: 2.5cqi; z-index: 2; }
   .tc-crew .member:nth-child(4) { left: 70cqi; top: 15.5cqi; z-index: 4; }
   .tc-crew .member:nth-child(3) .tc-name { margin-left: 7.67cqi; }
+  /* Startseite mit den drei Geschäftsführer:innen (Marc, 21.12.2026: Manuel wieder raus, „das Dreiergespann von davor“):
+     drei etwas größere Porträts über die volle Breite, die Mitte leicht abgesenkt und überlappend */
+  .tc-crew[data-count="3"] { height: 68cqi; }
+  .tc-crew[data-count="3"] .member { width: 36cqi; }
+  .tc-crew[data-count="3"] .member:nth-child(2) { left: 32cqi; top: 14cqi; }
+  .tc-crew[data-count="3"] .member:nth-child(3) { left: 64cqi; top: 3cqi; }
+  .tc-crew[data-count="3"] .member:nth-child(3) .tc-name { margin-left: auto; }
   /* Ab 5 Mitgliedern: versetztes 3er-Raster statt fester 4er-Zickzack-Koordinaten, damit kein hinzugefügtes Mitglied hinter einem anderen verschwindet (auch sofort per :has() bei Tier-0-Einfügen im Editor) */
   .tc-crew:is([data-many], :has(> :nth-child(5))) { height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); padding-bottom: var(--space-7); }
   .tc-crew:is([data-many], :has(> :nth-child(5))) .member, .tc-crew:is([data-many], :has(> :nth-child(5))) .member:nth-child(n) { position: relative; left: auto; top: auto; width: auto; z-index: calc(var(--i, 0) + 1); }
@@ -185,9 +192,11 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   @media (prefers-reduced-motion: reduce) { .tc-crew .member { animation: none; } }
   @media (--compact) {
     .tc-crew, .tc-crew[data-many] { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); padding-bottom: var(--space-7); }
-    .tc-crew .member, .tc-crew .member:nth-child(n), .tc-crew[data-many] .member:nth-child(n) { position: relative; left: auto; top: auto; width: auto; margin-top: 0; animation: none; }
+    .tc-crew .member, .tc-crew .member:nth-child(n), .tc-crew[data-many] .member:nth-child(n), .tc-crew[data-count] .member:nth-child(n) { position: relative; left: auto; top: auto; width: auto; margin-top: 0; animation: none; }
     .tc-crew .member:nth-child(even) { translate: 0 var(--space-7); }
-    .tc-crew .member:nth-child(3) .tc-name { margin-left: 0; }
+    .tc-crew .member:nth-child(3) .tc-name, .tc-crew[data-count] .member:nth-child(3) .tc-name { margin-left: 0; }
+    /* drei Porträts: eine Reihe, die Mitte abgesenkt */
+    .tc-crew[data-count="3"] { height: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .tc-name { font-size: var(--text-xs); text-wrap: balance; }
   }
   @media (--grid-expanded) {

@@ -8,14 +8,14 @@
     "height": 1000
   },
   "role": {
-    "de": "Showteam",
-    "en": "Show crew",
-    "nl": "Showteam"
+    "de": "Mitgründer",
+    "en": "Co-founder",
+    "nl": "Medeoprichter"
   },
   "bio": {
-    "de": "Manuel ist seit unserem ersten Showjahr dabei und war bei Shows vor Ort im Einsatz.",
-    "en": "Manuel has been with us since our first show season and has worked our shows on site.",
-    "nl": "Manuel is er sinds ons eerste showjaar bij en was bij shows ter plaatse in actie."
+    "de": "Manuel ist seit unserer Gründung dabei und unterstützt das Team im Hintergrund.",
+    "en": "Manuel has been with us since we were founded and supports the team behind the scenes.",
+    "nl": "Manuel is er sinds onze oprichting bij en ondersteunt het team achter de schermen."
   },
   "imageAlt": {
     "de": "Manuel mit einer lila leuchtenden Drohne in der Hand",
