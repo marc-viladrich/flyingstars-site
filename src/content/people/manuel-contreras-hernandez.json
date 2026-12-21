@@ -1,0 +1,25 @@
+{
+  "name": "Manuel Contreras Hernandez",
+  "order": 4,
+  "founder": false,
+  "image": {
+    "src": "/media/wordpress/21a516522c165c34d5968453bc7f9828188a054e8cf37a31c2cb520fa8f5344b.jpg",
+    "width": 800,
+    "height": 1000
+  },
+  "role": {
+    "de": "Mitgründer",
+    "en": "Co-founder",
+    "nl": "Medeoprichter"
+  },
+  "bio": {
+    "de": "Manuel ist seit unserer Gründung dabei und unterstützt das Team im Hintergrund.",
+    "en": "Manuel has been with us since we were founded and supports the team behind the scenes.",
+    "nl": "Manuel is er sinds onze oprichting bij en ondersteunt het team achter de schermen."
+  },
+  "imageAlt": {
+    "de": "Manuel mit einer lila leuchtenden Drohne in der Hand",
+    "en": "Manuel holding a drone glowing purple",
+    "nl": "Manuel met een paars oplichtende drone in zijn hand"
+  }
+}

@@ -1,7 +1,12 @@
 {
   "name": "Patrick",
-  "order": 4,
+  "order": 5,
   "founder": false,
+  "image": {
+    "src": "/media/wordpress/d86a57530d06a26e35781e8de87fd012e69161005d1935e8dea931acb8c78277.jpg",
+    "width": 800,
+    "height": 1000
+  },
   "role": {
     "de": "Head of Technik",
     "en": "Head of Technology",
@@ -11,5 +16,10 @@
     "de": "Flotte, Verfügbarkeit, Einkauf und das technische Setup jeder Show.",
     "en": "Fleet, availability, purchasing and the technical setup of every show.",
     "nl": "Vloot, beschikbaarheid, inkoop en de technische opbouw van elke show."
+  },
+  "imageAlt": {
+    "de": "Patrick auf einer Fähre am Meer",
+    "en": "Patrick on a ferry by the sea",
+    "nl": "Patrick op een veerboot aan zee"
   }
 }

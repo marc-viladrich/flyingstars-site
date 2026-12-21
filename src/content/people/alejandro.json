@@ -1,9 +1,9 @@
 {
-  "name": "Manuel Contreras Hernandez",
-  "order": 5,
+  "name": "Alejandro",
+  "order": 6,
   "founder": false,
   "image": {
-    "src": "/media/wordpress/21a516522c165c34d5968453bc7f9828188a054e8cf37a31c2cb520fa8f5344b.jpg",
+    "src": "/media/wordpress/0336864b7e24388a5f6736451ce7b4a7d33c65e4432ea424ccca20902dd26170.jpg",
     "width": 800,
     "height": 1000
   },
@@ -18,8 +18,8 @@
     "nl": "Ontwerpt onze shows en de choreografieën."
   },
   "imageAlt": {
-    "de": "Manuel mit einer lila leuchtenden Drohne in der Hand",
-    "en": "Manuel holding a drone glowing purple",
-    "nl": "Manuel met een paars oplichtende drone in zijn hand"
+    "de": "Alejandro mit einer Drohne in der Hand auf dem Startfeld",
+    "en": "Alejandro holding a drone on the launch field",
+    "nl": "Alejandro met een drone in zijn hand op het startveld"
   }
 }

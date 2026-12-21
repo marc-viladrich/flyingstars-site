@@ -73,7 +73,7 @@ sections:
       - { src: /media/wordpress/4c8ea4265dbcb8acdca2ad1640624e5e398bada8352180770129f33157c79da4.jpg, alt: "Twee teamleden kijken 's avonds op het festivalterrein naar een telefoon, vooraan een powerstation", width: 960, height: 706, "_key": "k_92061cfcf40ae376443a" }
       - { src: /media/wordpress/23537c04890bd707116ef3e10a7eb0ab3184216892787cb994284a50fb7a55ce.jpg, alt: "Vijf teamleden met een groen oplichtende drone 's avonds op het veld", width: 1600, height: 1200, "_key": "k_03ea926b7fe9efdfc970" }
       - { src: /media/wordpress/edf1a092a96b14b6079fae8486b4d74f9054a339491d147565c8433471f084dd.jpg, alt: "Erwin richt bij avondlicht de antenne op de mast", width: 1600, height: 900, "_key": "k_a39e98eeb0d5fdd053cc" }
-      - { src: /media/wordpress/3f6ba75b8373a1d9c1cb91c2adad0edbbe100018cd54b9512634bcff7b7701c4.jpg, alt: "Groen oplichtende drones in rijen op het gras bij nacht, vooraan een laptop", width: 1600, height: 1200, "_key": "k_788e807b416e5eebd7ed" }
+      - { src: /media/wordpress/22eecd0ac2bbeb34bce9433a83ddd86d741a210a7f9326e06b35bc4ee0aa3887.jpg, alt: "Groen oplichtende drones in lange rijen op het gras bij nacht", width: 1600, height: 767, "_key": "k_788e807b416e5eebd7ed" }
       - { src: /media/wordpress/067f4d403827d0782412de11f9a0e1d757e532146ea77e22624efda631d13c8d.jpg, alt: "Startveld met drones bij zonsondergang op Sint Eustatius", width: 1600, height: 1067, "_key": "k_5f071abcfd8977da7bbf" }
       - { src: /media/wordpress/afa17c88cfd1585c7ec1594c058c3df4029757328a9a75ef9dc152526b3237d9.jpg, alt: "Twee teamleden controleren 's nachts de show op een laptop", width: 2400, height: 1600, "_key": "k_bc9fd8e91af0a1a6c405" }
       - { src: /media/wordpress/5c1d3dab9831dc0e285716134079c62075432c43ec43a476abd06b69469ef9af.jpg, alt: "Manuel met portofoon bij de laptop tijdens een show", width: 1600, height: 1067, "_key": "k_5a5046d90dd955946fc5" }
@@ -81,8 +81,10 @@ sections:
       - personId: florian-becker
       - personId: ronja-donsbach
       - personId: erwin-wilms
+      - personId: manuel-contreras-hernandez
       - personId: patrick
       - personId: alejandro
+      - personId: helping-hands
       - personId: chopper
     memberTexts:
       - personId: florian-becker
@@ -98,12 +100,12 @@ sections:
         bio: Erwin regelt aanvragen en vergunningen en begeleidt internationale projecten.
         _key: k_5fe478b35edaa77dd0a2
       - personId: patrick
-        role: Techniek
+        role: Hoofd Techniek
         bio: Patrick stelt onze vloot samen en zorgt voor een vlekkeloos technisch verloop.
         _key: k_c27f497bc32276117ae9
       - personId: alejandro
         role: Ontwerp
-        bio: Manuel maakt van jullie verhaal een unieke choreografie in 2D en 3D.
+        bio: Alejandro maakt van jullie verhaal een unieke choreografie in 2D en 3D.
         _key: k_9216ad57906a5ee4167a
       - personId: chopper
         role: Happiness
@@ -182,13 +184,13 @@ sections:
     tags:
       - ueber-uns-moritz
     _key: k_89bce7cd130ab4ebbd41
-translationSourceHash: 58c352d29b51b5c282c0277f073123502359df33b5c0432fd675482871e659f0
+translationSourceHash: df1cd15059dd7a526fff7b62c29b1890a097eaa5b2762bdb9a2f294d5cd86557
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 58c352d29b51b5c282c0277f073123502359df33b5c0432fd675482871e659f0
+  sourceFingerprint: df1cd15059dd7a526fff7b62c29b1890a097eaa5b2762bdb9a2f294d5cd86557
   fields:
     - address: /description
       sourceFingerprint: b9065bb366309ee42eba8ce2eaace921565ee7f82a2b9a0ca16d58c110d7429f
@@ -547,8 +549,8 @@ translationEvidence:
       targetFingerprint: 1aafc396e4bd7cee91d371088464141fb71a7b0dbc633c67d7e98c048ab7833c
       status: adopted-existing
     - address: /sections/@k_c25a7d02d05d2423027c/memberTexts/@k_9216ad57906a5ee4167a/bio
-      sourceFingerprint: 9ab00f2f84c135bfc0e0ace23fd0e74c8598f9b7d2cd10d7d447ba69843a40d9
-      targetFingerprint: 350f0d1491198b744ab4d1be06f3230400b39654bea51f24ce3ba3a6c3d6fa83
+      sourceFingerprint: b8b1c7e04ea9ce53ca5719fa0bbd1c611df3ad6574eba266cb2a566f4360a6d6
+      targetFingerprint: f0bd3e2cecf80df7416c9ed7c8693f8a9b3cda719f2b2dc2f2d384fcb067fe6b
       status: adopted-existing
     - address: /sections/@k_c25a7d02d05d2423027c/memberTexts/@k_9216ad57906a5ee4167a/role
       sourceFingerprint: cc024b520f2ba23e3785b5e6068c00084c3e32134b13b4ba6075a76dd3b99b13
@@ -567,8 +569,8 @@ translationEvidence:
       targetFingerprint: cdc77d240b4b64ddc222c4acbfa61a43c78264a1dae868d775cb002c39c7e3a1
       status: adopted-existing
     - address: /sections/@k_c25a7d02d05d2423027c/memberTexts/@k_c27f497bc32276117ae9/role
-      sourceFingerprint: fed31c375ef31cc5d539d81c3794dd6c725af7ac288a8a1a8f984ec3b345b251
-      targetFingerprint: edb8dc14621d5364c2c84a38b13519f445d2fd84f827120f1305ce036f993203
+      sourceFingerprint: d1c4d72d0a0e5f53cfebb7b3a441f68d2128fcaf97a14edaf7bc339485090b4f
+      targetFingerprint: 3c785b42ea692c08a9631121843f97c3580e38388157ff0da554aff980cd1368
       status: adopted-existing
     - address: /sections/@k_c25a7d02d05d2423027c/note
       sourceFingerprint: cf7072d83fda58167c8eac9b9b9e993b0e1d7409415d672f02314843506c3d98
@@ -591,8 +593,8 @@ translationEvidence:
       targetFingerprint: caec57adb84d67a7bc2ee6074801bdd27baf3504d8ddb7937d12e0ebca36aa2e
       status: reviewed
     - address: /sections/@k_c25a7d02d05d2423027c/photos/@k_788e807b416e5eebd7ed/alt
-      sourceFingerprint: 6de0cb1e19169baf22f5aff6ee70eb84e7e42b532b19a760a49f74f9bf71f553
-      targetFingerprint: f7fddadbea7ed737a2986dfa59e5ec82d28a916c6b5ed20d5df77bdfbf14f98a
+      sourceFingerprint: 7218146f9da5d9964ebf32e59b89e4d841fb5f00e5fc51538d50c2e47da633ff
+      targetFingerprint: f64c6f754fc6574adc92be0acadf038956246b05e199008b802bcd29d59e9d1a
       status: reviewed
     - address: /sections/@k_c25a7d02d05d2423027c/photos/@k_92061cfcf40ae376443a/alt
       sourceFingerprint: 7d0aabc977b10486bc72972c7b6a8f08cd5845bcfd43d8823c8687b3fbd00dc4

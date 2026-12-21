@@ -7538,5 +7538,10 @@
     "de": "Bitte bestätigt kurz die Sicherheitsprüfung über dem Knopf.",
     "en": "Please complete the security check above the button.",
     "nl": "Bevestig even de veiligheidscontrole boven de knop."
+  },
+  "team.withUs": {
+    "de": "Mit dabei",
+    "en": "With us",
+    "nl": "Met ons"
   }
 }

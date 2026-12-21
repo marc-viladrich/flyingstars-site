@@ -327,11 +327,10 @@ sections:
     headline: Shining drones for *shining eyes*
     text: "We want to fascinate, thrill and move people. That is why, since {{facts.foundedYear}}, we have been showing that unforgettable moments can be full of magic – and quiet, clean and considerate at the same time."
     layout: collage
-    # Runde 8 (Marc, 16.12.2026: „1. Zickzack“): vier Porträts, Manuel dazu
+    # Runde 8 (Marc, 16.12.2026: „1. Zickzack“): vier Porträts, Manuel dazu. 21.12.2026 (Marc): wieder die drei Geschäftsführer:innen
     members:
       - personId: ronja-donsbach
       - personId: florian-becker
-      - personId: alejandro
       - personId: erwin-wilms
     _key: k_43486c946660a912fde1
   - type: contactForm
