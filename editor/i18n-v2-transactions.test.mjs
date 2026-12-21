@@ -72,3 +72,15 @@ test('WordPress original can be edited independently and its historical URL is p
  assert.deepEqual(saved.records.find(record => record.id === english.id).data, english.data);
  await assert.rejects(store.save(request(saved, [[source.id, ['legacyPath'], '/anderer-pfad']])));
 });
+
+test('Shared edits require the exact DE projection even when all languages are submitted',async()=>{
+ const state=await store.state(),field=['sections',0,'cta','href'];
+ const targets=['page/en/index','page/nl/index'];
+ for(const id of targets){
+  const other=targets.find(target=>target!==id);
+  for(const values of [[[id,field,'/wrong/']],[['page/index',field,'/kontakt/'],[other,field,'/kontakt/'],[id,field,'/wrong/']]]){
+   await assert.rejects(store.save(request(state,values)),/Gemeinsame Werte/);
+   assert.equal(await store.head(),state.head);
+  }
+ }
+});

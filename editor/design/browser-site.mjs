@@ -1,3 +1,4 @@
+import {sharedPaths} from '../../src/i18n/transaction.mjs';
 import {sectionMedia} from '../../src/lib/section-media.mjs';
 import {attributePolicy,presentPreview,logoStatus} from '../extensions/flyingstars/web/preview.mjs';
 import {inlineCodec} from './inline.mjs';
@@ -463,6 +464,20 @@ function canDelete(item,records=[]){
  return !!references && Array.isArray(records) && references(records,item).length===0;
 }
 
+// Shared fields follow the source language. Index the policy once per immutable draft value,
+// including whole shared containers. Reordering rows creates a new value with new paths.
+const sharedControls=new WeakMap();
+function projectedField(item,data,path){
+ if(!item?.schema||!data||data.legacyPath||localeOf(item.id)==='de')return false;
+ let hidden=sharedControls.get(data);
+ if(!hidden){
+  hidden=new Set(sharedPaths(item.schema,data).map(p=>JSON.stringify(p)));
+  sharedControls.set(data,hidden);
+ }
+ for(let n=path.length;n>0;n--)if(hidden.has(JSON.stringify(path.slice(0,n))))return true;
+ return false;
+}
+
 function hiddenMediaSide(data,path){
  if(path.at(-1)!=='mediaSide')return false;
  const section=path.slice(0,-1).reduce((parent,key)=>parent?.[key],data);
@@ -486,7 +501,7 @@ export default [{name:'flyingstars/design',contractVersion:'1.0',hooks:{
  mediaLibrary:logoLibrary,mediaUsage,mediaUsers,mediaCollection:collectionOf,isMedia:r=>r.type==='media',mediaSource:srcOf,imageSummary:v=>({label:typeof v==='string'?(isLogoPath(v)?logoTitle(v):v.split('/').at(-1)||'Bild'):v?.caption?.trim()||v?.alt?.trim()||v?.src?.split('/').at(-1)||'Bild',thumb:srcOf(v)}),mediaRecordFor:(records,id)=>records.find(r=>r.id===id)||null,mediaSelection:(v,assets=[])=>assets.find(a=>a.data.src===srcOf(v))?.id||null,selectedMedia:selectMedia,uploadedMediaId:uploaded=>uploaded.assetId,mediaUsageKeys:()=>['src','alt','width','height'],
  resolveReference:(records,value,reference)=>records.find(r=>r.address?.collection===reference?.collection&&r.address.id===value)||(referencePrefixes[reference?.collection]?records.find(r=>r.id===referencePrefixes[reference.collection]+value):undefined),referencePrefix:reference=>referencePrefixes[reference?.collection]??null,referencedRecords:(records,reference)=>records.filter(r=>r.address?.collection===reference?.collection),mediaAssetSearch:asset=>[asset.data.title,asset.data.defaultAlt,asset.data.src],mediaSearchText:r=>r.data?.defaultAlt,
  ...supported,beforeSave:reviewLocales,uniqueSection,siteChange:keyedListChange,optionalFieldAllowed:()=>true,canDelete,isPage:item=>item.type==='page',
- omitRecordField:(item,data,path)=>hiddenMediaSide(data,path)||['translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath','todo'].includes(path[0])||path.at(-1)==='_key'||unusedCaseBody(item?.id,data,path),inlineCodec:()=>'flyingstars/design-plain',
+ omitRecordField:(item,data,path)=>projectedField(item,data,path)||hiddenMediaSide(data,path)||['translationSourceHash','translationContractVersion','translationEvidence','translationReview','legacyPath','todo'].includes(path[0])||path.at(-1)==='_key'||unusedCaseBody(item?.id,data,path),inlineCodec:()=>'flyingstars/design-plain',
  // Drohnenmotive, Konfigurator-Motivlisten und Kunden: Zeilen mit Vorschau und Namen
  listItemSummary:logoRowSummary,recordIcon,tokenCatalog,resolveToken,
 },widgets:{'flyingstars/image':{render:imageControl},'flyingstars/motif-picker':motifPicker},codecs:{'flyingstars/design-plain':inlineCodec},

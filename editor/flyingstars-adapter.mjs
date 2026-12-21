@@ -1,6 +1,5 @@
 import {isDeepStrictEqual} from 'node:util';
 import {assertKnownFields} from '../src/i18n/contract.mjs';
-import {sharedPaths,localeOf} from '../src/i18n/transaction.mjs';
 import path from 'node:path';
 import {readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -155,7 +154,8 @@ export async function createFlyingStarsAdapter(root) {
   route:recordRoute,
   // Fallstudien: der nie ausgegebene Markdown-Text unter showcase ist kein Inhalt (unusedCaseBody, browser-site.mjs)
   omitField:(source,data,field)=>['translationSourceHash','translationContractVersion','translationEvidence','legacyPath','todo'].includes(field[0])||field.at(-1)==='_key'||unusedCaseBody(source?.id,data,field)||hiddenMediaSide(data,field),
-  readOnlyPaths:(source,data)=>localeOf(source.id)&&!data.legacyPath?sharedPaths(source.schema,data):[],
+  // A shared value must match the new DE source in this transaction, not its previous EN/NL value.
+  // localeTransactions checks the full projection. The browser hides shared controls via sharedPaths.
   ...localeTransactions(root,sourceFor),
   // Public builds on the host (deploy hook) keep the consent-gated tag IDs, which the package does not forward.
   // Öffentliche Builds nutzen auf dem Host den gemeinsamen Bild-Cache (FLYINGSTARS_IMAGE_CACHE_DIR, tick.sh/editor-ensure.sh).

@@ -92,7 +92,13 @@ export function localeTransactions(root,sourceFor) {
    // Every projection reads these owner snapshots. A working-copy change to any read owner is a conflict.
    const inScope=includesRecord(scope);
    for(const record of before){if(!inScope(record.id))continue;const source=sourceFor(record.id);if(!source)continue;const bytes=readFileSync(path.join(root,source.file));if(createHash('sha256').update(bytes).digest('hex')!==record.revision)throw failure('Eine gelesene Quelldatei wurde außerhalb des Editors geändert: '+source.file);}
-   for(const id of seen){const old=beforeById.get(id),now=nextById.get(id);if(!old||!now||!localeOf(id)&&!isSource(id))continue;
+   for(const id of seen){
+    const old=beforeById.get(id),now=nextById.get(id);
+    if(now&&localeOf(id)&&!now.data.legacyPath){
+     const owner=nextById.get(baseId(id));
+     if(!owner||!requiresTranslation(owner))throw failure('Ausgangsfassung fehlt: '+baseId(id));
+    }
+    if(!old||!now||!localeOf(id)&&!isSource(id))continue;
     for(const key of metadataKeys)if(key!=='translationReview'&&!same(old.data[key],now.data[key]))throw failure('Übersetzungsnachweise werden vom Vertrag verwaltet: '+key);
     if(isSource(id)&&now.data.translationReview)throw failure('Sprachprüfung gehört zur Zielsprache.');
    }
