@@ -1,11 +1,11 @@
 // Verkleinerte Fassungen statischer Rasterbilder unter public/ (/assets/<sha256>.webp, YouTube-Vorschaubilder im Blog,
 // Galerie-Kacheln, Showfolge-Vorschauen). Astro rechnet nur Bilder aus src/assets/ selbst um; diese hier entstehen beim Build
-// über die statischen Endpoints /assets/r/<name>.(webp|avif) (src/pages/assets/r/[name].*.ts) und werden in .astro/cache zwischengespeichert.
+// über die statischen Endpoints /assets/r/<name>.(webp|avif) und nutzen den konfigurierten Bild-Cache.
 // Die Stufen sind fest, damit der statische Endpoint sie aufzählen kann; media.ts und die Komponenten runden darauf auf.
 import sharp from 'sharp';
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, existsSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { cachedImage } from './image-cache.mjs';
 
 export const LADDER = [320, 480, 720, 960, 1440, 1920];
 // WebP-Qualität der Stufen. Die Quellen sind schärfer als früher (Drive, Lanczos), daher trägt eine stärkere Kompression
@@ -28,7 +28,6 @@ export const isAsset = (src) => ASSET.test(src);
 export const isYoutubePoster = (src) => YOUTUBE_POSTER.test(src);
 
 const publicDir = () => path.join(process.cwd(), 'public');
-const cacheDir = () => path.join(process.cwd(), process.env.FLYINGSTARS_IMAGE_CACHE_DIR ?? '.astro/cache', 'asset-renditions');
 
 /**
  * Kleinste Stufe, die mindestens `target` Pixel breit ist; undefined, wenn das Original selbst nicht breiter ist
@@ -224,15 +223,9 @@ export async function allRenditions() {
 export async function renderRendition(file, width, format = 'webp') {
   const rel = file.includes('/') ? file : `assets/${file}`;
   const source = readFileSync(path.join(publicDir(), rel));
-  const quality = format === 'avif' ? AVIF_QUALITY : QUALITY;
-  const key = createHash('sha256').update(source).update(`${width}:${format}:${quality}`).digest('hex');
-  const cached = path.join(cacheDir(), `${key}.${format}`);
-  if (existsSync(cached)) return readFileSync(cached);
-  const pipeline = sharp(source).resize({ width, withoutEnlargement: true, kernel: 'lanczos3' });
-  const buffer = format === 'avif'
-    ? await pipeline.avif({ quality, effort: 4 }).toBuffer()
-    : await pipeline.webp({ quality, effort: 5 }).toBuffer();
-  mkdirSync(cacheDir(), { recursive: true });
-  writeFileSync(cached, buffer);
-  return buffer;
+  const resize = { width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 };
+  const output = format === 'avif' ? { quality: AVIF_QUALITY, effort: 4 } : { quality: QUALITY, effort: 5 };
+  return cachedImage(source, format, { rendition: 1, resize, output }, () =>
+    sharp(source).resize(resize)[format](output).toBuffer()
+  );
 }
