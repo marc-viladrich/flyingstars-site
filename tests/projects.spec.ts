@@ -64,7 +64,8 @@ test('Alte Adressen leiten mit einem 301 auf die neue Seite weiter', async () =>
     ...Object.fromEntries(LOCALES.map(locale => [locale, locale === 'de' ? '' : `/${locale}`] as const).flatMap(([locale, prefix]) => Object.entries(moved).map(([from, to]) => [prefix + from, localizedHref(to, locale)]))),
     ...consolidatedPosts,
   };
-  expect(redirects).toEqual([]);
+  // Einzige meta-refresh-Seiten: die Zwischenseite vor der Terminbuchung (src/content/mail-links.mjs)
+  expect(redirects).toEqual(['/en/termin/', '/nl/termin/', '/termin/']);
   const rules = new Map(readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8').trimEnd().split('\n').map(line => line.split(' ')).map(([from, to]) => [from, to]));
   for (const [from, to] of Object.entries(localizedMoves)) {
     expect(rules.get(from), from).toBe(to);

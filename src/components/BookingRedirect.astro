@@ -1,0 +1,47 @@
+---
+// Zwischenseite /termin/ für den Videogespräch-Link der Eingangsbestätigung (src/content/mail-links.mjs,
+// docs/kontaktmails.md „Klicks aus der Bestätigung“). Fathom zählt den Aufruf samt Kampagnenparametern, danach geht es
+// sofort zur Buchungsseite aus contact.json. Das Ziel steht fest im Build; Parameter der Adresse ändern es nie.
+//
+// Ablauf mit JavaScript: Fathom schickt den Seitenaufruf als Bild und entfernt das Bild, sobald es geladen ist; dann
+// leitet die Seite weiter (meist nach wenigen Hundert Millisekunden). Ist Fathom blockiert, sofort; spätestens nach
+// 1,5 s. Ohne JavaScript leitet meta refresh nach 2 s weiter, der Link darunter funktioniert immer.
+// Eigene schlanke Seite ohne Base.astro: keine Schriften, kein Himmel, keine Fathom-Ereignisse (Track.astro würde den
+// Calendly-Link sonst als contact_video_call zählen). noindex, nicht in der Sitemap (src/i18n/sitemap.mjs).
+import { editorBuild } from 'astro-frontend-editor/markers';
+import { forPath } from '../i18n/server';
+import { trackingConfig } from '../lib/consent.mjs';
+import { bookingTarget } from '../content/mail-links.mjs';
+
+const { locale, t } = forPath(Astro.url.pathname);
+const target = bookingTarget();
+// Fathom unter derselben Bedingung wie in Base.astro: nur in öffentlichen Builds mit Tracking-ID, nie im Editor
+const tracking = trackingConfig({
+  ga: import.meta.env.PUBLIC_GA_ID ?? '',
+  ads: import.meta.env.PUBLIC_GOOGLE_ADS_ID ?? '',
+  label: import.meta.env.PUBLIC_GOOGLE_ADS_LABEL ?? '',
+  gtm: import.meta.env.PUBLIC_GTM_ID ?? '',
+});
+const fathom = !editorBuild() && Boolean(tracking.ga || tracking.ads || tracking.gtm);
+const label = t('mail.confirm.callLink');
+const redirect = `(function(){var to=document.getElementById('to').href,done=false;function go(){if(!done){done=true;location.replace(to);}}`
+  + `var s=document.getElementById('fathom');if(!s){go();return;}setTimeout(go,1500);s.addEventListener('error',go);`
+  + `new MutationObserver(function(list){list.forEach(function(m){m.removedNodes.forEach(function(n){if(n.nodeName==='IMG')go();});});}).observe(document.body,{childList:true});})();`;
+---
+<!doctype html>
+<html lang={locale} style="background:#0f0d0c">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`2;url=${target}`} />
+    <title>{`${label} | FlyingStars`}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {fathom && <script is:inline id="fathom" src="https://cdn.usefathom.com/script.js" data-site="ZYLTRKAR" data-included-domains="flyingstars.art" defer></script>}
+  </head>
+  <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0f0d0c;font:400 17px/1.5 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;">
+    <a id="to" href={target} style="color:#f5a73c;text-decoration:none;padding:24px;">{label}&nbsp;→</a>
+    <script is:inline set:html={redirect}></script>
+  </body>
+</html>

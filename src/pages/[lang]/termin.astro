@@ -1,0 +1,8 @@
+---
+// /en/termin/ und /nl/termin/: dieselbe Zwischenseite in der Sprache der Anfrage (src/components/BookingRedirect.astro)
+import BookingRedirect from '../../components/BookingRedirect.astro';
+import { LOCALES } from '../../i18n/routing.mjs';
+
+export const getStaticPaths = () => LOCALES.filter((lang) => lang !== 'de').map((lang) => ({ params: { lang } }));
+---
+<BookingRedirect />

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { parse } from 'yaml';
-import { teamMail, confirmationMail, sourceMail, firstName, receivedAt, SOURCE_LABEL, MAIL_ASSETS } from '../server/contact-mails.mjs';
+import { teamMail, confirmationMail, sourceMail, firstName, receivedAt, SOURCE_LABEL, MAIL_ASSETS, escapeHtml } from '../server/contact-mails.mjs';
+import { bookingTarget, confirmationLinks } from '../content/mail-links.mjs';
 import LOGO from '../server/mail-logo.json' with { type: 'json' };
 import WORDMARK from '../data/wordmark.json' with { type: 'json' };
 import { SOURCE_IDS } from '../content/inquiry-source.mjs';
@@ -50,12 +51,27 @@ test('Bestätigung je Sprache: Schlagzeile als Text, gibt alles zurück, was ges
     assert.ok(mail.html.includes(`${t('mail.confirm.drones', { n: '200' })} · ${t('mail.confirm.fromPrice', { price: '13.400 €' })}`), `${locale}: Drohnen und Ab-Preis`);
     assert.ok(!mail.html.includes('<script>') && !mail.html.includes('<b>Paffendorf'));
     assert.match(mail.text, new RegExp(`${t('mail.confirm.message')}:\\nHallo <script>x</script>`));
-    assert.match(mail.html, new RegExp(locale === 'de' ? 'href="https://flyingstars.art/referenzen/"' : `href="https://flyingstars.art/${locale}/`));
+    // Klicks aus der Bestätigung (src/content/mail-links.mjs): Referenzen und Zwischenseite /termin/, mit Kampagnenparametern
+    const prefix = locale === 'de' ? '' : `/${locale}`;
+    const refs = { de: '/referenzen/', en: '/en/our-work/', nl: '/nl/onze-shows/' }[locale];
+    const utm = (content) => `?utm_source=inquiry_confirmation&utm_medium=email&utm_content=${content}`;
+    for (const url of [`https://flyingstars.art${prefix}/termin/${utm('video_call')}`, `https://flyingstars.art${refs}${utm('references')}`]) {
+      assert.ok(mail.html.includes(`href="${escapeHtml(url)}"`), `${locale}: Link ${url}`);
+      assert.ok(mail.text.includes(`: ${url}`), `${locale}: Textfassung ${url}`);
+    }
+    assert.ok(!mail.html.includes('calendly.com') && !mail.text.includes('calendly.com'), `${locale}: Buchung nur über /termin/`);
+    assert.ok(!/utm_[^"\s]*(anna|becker|a1b2c3d4e5f6)/i.test(mail.html + mail.text), `${locale}: keine Personendaten in den Kampagnenparametern`);
     assert.match(mail.html, new RegExp(`src="cid:logo" width="${LOGO.width}" height="${LOGO.height}" alt="FlyingStars"`));
   }
   const t = createTranslator('de');
   const odd = confirmationMail({ ...inquiry, locale: 'de', name: 'www.spam.example', origin: 'https://flyingstars.art', contact }, t);
   assert.match(odd.html, /Danke für eure Anfrage!/); // Anrede ohne Vornamen, wenn der Name keiner ist
+});
+
+test('Zwischenseite /termin/ leitet fest an die Buchungsseite aus contact.json weiter, mit denselben Parametern', () => {
+  assert.equal(bookingTarget(), `${contact.video.href}?utm_source=inquiry_confirmation&utm_medium=email&utm_content=video_call`);
+  assert.equal(bookingTarget({ video: { href: 'https://example.test/x?a=1#b' } }), 'https://example.test/x?a=1&utm_source=inquiry_confirmation&utm_medium=email&utm_content=video_call#b');
+  for (const locale of ['de', 'en', 'nl']) assert.match(confirmationLinks(locale).booking, /^\/(?:(?:en|nl)\/)?termin\/\?/);
 });
 
 test('Herkunftsantwort als HTML-Mail mit den Bezeichnungen der Danke-Seite', () => {

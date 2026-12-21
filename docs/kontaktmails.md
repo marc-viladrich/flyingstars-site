@@ -45,3 +45,22 @@ Das Kontaktformular verschickt HTML-Mails im Stil der Seite (Freigabe Marc, 03.1
 Indoor: „ab 15.000 € (individuelle Kalkulation)“ (`mail.confirm.individual`), unabhängig von Drohnenzahl, Paket und Saison.
 In den signierten Folgedaten stehen `dronesOpen` (nach `dronesSuggested`) und `individual` (nach `from`); die Reihenfolge ist in
 TypeScript und PHP gleich.
+
+## Klicks aus der Bestätigung (21.12.2026)
+
+Beide Links unter „Bis wir uns melden“ tragen feste Kampagnenparameter (`src/content/mail-links.mjs`, PHP liest dieselben Werte als `mailLinks` aus `contact-data.json`):
+
+| Link | Ziel | Parameter |
+| --- | --- | --- |
+| „Termin für ein Videogespräch wählen“ | `/termin/` (EN `/en/termin/`, NL `/nl/termin/`) → Calendly | `utm_source=inquiry_confirmation&utm_medium=email&utm_content=video_call` |
+| „Shows ansehen, die wir schon geflogen sind“ | `/referenzen/` in der Sprache der Anfrage | `utm_source=inquiry_confirmation&utm_medium=email&utm_content=references` |
+
+- Werte englisch mit Unterstrich wie die Fathom-Ereignisse (`contact_video_call`, `nav_references`). Nach dem ersten Eingang nicht mehr ändern, sonst zerfallen die Zahlen in Fathom.
+- Keine Anfrage-Nr., kein Name, keine Adresse in der URL: Alle bekommen dieselben Links, ein Klick lässt sich keiner Anfrage zuordnen. Kein Zählpixel, keine Öffnungsmessung.
+- **Warum `/termin/`:** Auf Calendly sieht Fathom nichts. Die Zwischenseite (`src/components/BookingRedirect.astro`, ohne `Base.astro`, keine Schriften) lädt nur das Fathom-Skript, wartet, bis Fathom den Seitenaufruf abgeschickt hat (Fathom entfernt sein Zählbild nach dem Laden), und leitet dann mit `location.replace` weiter. Gemessen mit nachgestelltem Fathom in Chromium und WebKit: 170–310 ms bis Calendly. Fathom blockiert: sofort weiter; spätestens nach 1,5 s; ohne JavaScript per meta refresh nach 2 s, der Link auf der Seite funktioniert immer. Das Ziel ist die feste Buchungsadresse aus `src/content/contact.json` (mit denselben Parametern, Calendly zeigt sie in der Buchung); Parameter der Adresse ändern es nie, also kein offener Redirect. `noindex`, nicht in der Sitemap, einzige meta-refresh-Seiten im Build (`tests/projects.spec.ts`).
+- Verworfen: direkter Calendly-Link mit Parametern (zählt nur Calendly, nicht Fathom), serverseitige Weiterleitung per PHP (Fathom zählt nur im Browser; ein Server-Aufruf von Fathoms Zähladresse ist nicht vorgesehen und käme mit Server-IP und -Land an).
+- Fathom wertet `utm_*` aus `location.search` beim Seitenaufruf aus. Kein Skript der Seite entfernt sie vorher: Referenzfilter, Konfigurator und Formular schreiben die Adresse erst bei Bedienung um und lassen fremde Parameter stehen (geprüft 21.12.2026, Startseite mit Parametern in Chromium und WebKit: Fathom bekam alle drei).
+
+**In Fathom finden:** Zeitraum wählen, Filter „UTM Source“ = `inquiry_confirmation` (gilt fürs ganze Dashboard). Im UTM-Bereich, Reiter „Content“, stehen dann `video_call` (Klicks auf den Termin-Link) und `references` (Klicks auf die Referenzen) mit Besucher*innen und Seitenaufrufen. Gegenprobe ohne Filter: Seiten `/termin/`, `/en/termin/`, `/nl/termin/` im Seitenbereich. Was diese Besucher*innen danach tun (z. B. `lead_sent`), zeigt das Events-Panel mit demselben Filter, solange es am selben Tag (UTC) passiert. Gebuchte Termine aus der Mail zeigt Calendly über die UTM-Werte der Buchung.
+
+Im [Monatsbericht](monatsbericht.md) stehen die zwei Zahlen noch nicht. Vorschlag: eine Abfrage `entity=pageview`, `aggregates=visits`, `field_grouping=utm_content`, Filter `utm_source is inquiry_confirmation` (zusätzlich zum Hostnamen), als Zeile „Aus der Bestätigungsmail: Termin-Link n · Referenzen n“ unter den Kontaktwegen.

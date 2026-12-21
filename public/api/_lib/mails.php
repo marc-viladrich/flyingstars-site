@@ -294,6 +294,8 @@ function confirmation_mail(array $q, \Closure $t): array
     $origin = s($q, 'origin');
     $site = parse_url($origin, PHP_URL_HOST) . (parse_url($origin, PHP_URL_PORT) ? ':' . parse_url($origin, PHP_URL_PORT) : '');
     $link = fn ($path) => $origin . $path;
+    // Videogespräch über /termin/, beide mit Kampagnenparametern für Fathom (src/content/mail-links.mjs → contact-data.json)
+    $links = data()['mailLinks'][$L];
     $headline = $t('mail.confirm.headline');
     $name = first_name($q['name'] ?? '');
     $greeting = $name !== '' ? $t('mail.confirm.greeting', ['name' => $name]) : $t('mail.confirm.greetingNoName');
@@ -328,8 +330,8 @@ function confirmation_mail(array $q, \Closure $t): array
         row('32px 40px 0', facts($t('mail.confirm.summary'), array_map(fn ($r) => [$r[0], $r[0] === $logoLabel ? implode('<br>', array_map(fn ($a) => e($a), $attachments)) : (truthy($r[1]) ? e($r[1]) : $r[1])], $factList))),
         $message !== '' ? row('32px 40px 0', '<p style="margin:0 0 12px;">' . label($t('mail.confirm.message')) . '</p>' . quote($message)) : '',
         row('36px 40px 0', '<p style="margin:0 0 6px;">' . label($t('mail.confirm.until')) . '</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">'
-            . $linkRow($t('mail.confirm.callQ'), $contact['video']['href'], $t('mail.confirm.callLink'))
-            . $linkRow($t('mail.confirm.refsQ'), $link(localized_path('/referenzen/', $L)), $t('mail.confirm.refsLink'), true)
+            . $linkRow($t('mail.confirm.callQ'), $link($links['booking']), $t('mail.confirm.callLink'))
+            . $linkRow($t('mail.confirm.refsQ'), $link($links['references']), $t('mail.confirm.refsLink'), true)
             . '</table><p class="num" style="margin:24px 0 0;font:400 16px/1.6 ' . BODY . ';color:' . C['muted'] . ';">' . e($t('mail.confirm.questions')) . ' <a href="' . e($phone['href']) . '" style="color:' . C['text'] . ';text-decoration:none;white-space:nowrap;">' . e($phone['international']) . '</a></p>'),
         '<tr><td style="padding:40px 0 0;"><img src="cid:line" width="600" height="2" alt="" style="display:block;width:100%;height:2px;border:0;opacity:0.6;"></td></tr>',
         row('20px 40px 40px', '<span style="font:400 13px/1.7 ' . BODY . ';color:' . C['faint'] . ';">' . e($post[0]) . '<br>' . keep_last(e(implode(', ', array_slice($post, 1)))) . '<br>'
@@ -341,8 +343,8 @@ function confirmation_mail(array $q, \Closure $t): array
     foreach ($factList as [$k, $v]) if (truthy($v)) $text[] = "$k: $v";
     if ($message !== '') array_push($text, '', $t('mail.confirm.message') . ':', $message);
     array_push($text, '',
-        $t('mail.confirm.callQ') . ' ' . $t('mail.confirm.callLink') . ': ' . $contact['video']['href'],
-        $t('mail.confirm.refsQ') . ' ' . $t('mail.confirm.refsLink') . ': ' . $link(localized_path('/referenzen/', $L)),
+        $t('mail.confirm.callQ') . ' ' . $t('mail.confirm.callLink') . ': ' . $link($links['booking']),
+        $t('mail.confirm.refsQ') . ' ' . $t('mail.confirm.refsLink') . ': ' . $link($links['references']),
         $t('mail.confirm.questions') . ' ' . $phone['international'], '',
         implode(', ', $post), $t('mail.confirm.why', ['site' => $site]), '');
     $subject = $t('mail.confirm.subject');
