@@ -12,6 +12,7 @@ import {z} from 'astro/zod';
 import {validateMeta} from 'astro-frontend-editor/schema';
 import {assertMetadataWrite} from 'astro-frontend-editor/runtime/extensions';
 import {listPolicy,nodeAt,recordTitle,arrayActionAllowed} from 'astro-frontend-editor/runtime/extensions';
+import {localeOf,sharedPaths} from '../src/i18n/transaction.mjs';
 import {createFlyingStarsAdapter} from './flyingstars-adapter.mjs';
 import {describeSchema,schemaDescription,templateFor,wire} from 'astro-frontend-editor/runtime/extensions';
 import {NativeStore,git} from 'astro-frontend-editor/runtime';
@@ -81,7 +82,17 @@ function panelSnapshot(records){
 }
 
 test('pure panel parity covers every current file model and all schema variants',async()=>{
- const {site,records}=await recordFixtures();for(const record of records){const server=describeSchema(siteFor(record).schema,record.data).fields.filter(f=>f.value!==undefined&&f.path.at(-1)!=='type'&&f['x-afe']?.visibility!=='hidden'&&!site.extensions.some('omitField',siteFor(record),record.data,f.path));const browser=describe(record.schema,record.data,{omitPath:(data,p)=>omitRecordField(record,data,p)}).fields;assert.deepEqual(browser.map(f=>f.path),server.map(f=>f.path),record.id);}
+ const {site,records}=await recordFixtures();
+ for(const record of records){
+  const source=siteFor(record);
+  const projected=localeOf(record.id)&&!record.data.legacyPath?sharedPaths(source.schema,record.data):[];
+  const server=describeSchema(source.schema,record.data).fields.filter(f=>
+   f.value!==undefined&&f.path.at(-1)!=='type'&&f['x-afe']?.visibility!=='hidden'&&
+   !site.extensions.some('omitField',source,record.data,f.path)&&
+   !projected.some(prefix=>prefix.every((key,index)=>key===f.path[index])));
+  const browser=describe(record.schema,record.data,{omitPath:(data,p)=>omitRecordField(record,data,p)}).fields;
+  assert.deepEqual(browser.map(f=>f.path),server.map(f=>f.path),record.id);
+ }
  function siteFor(record){return record.id.startsWith('variant/')?{schema:site.sectionSchema.options.find(s=>s.shape.type.value===record.data.type)}:site.sourceFor(record.id);}
 });
 test('all actual schema widgets are registered and every actual collection declares its ownership',async()=>{const {site}=await recordFixtures();const walk=node=>{if(node['x-afe']?.widget)assert.ok(siteWidgets[node['x-afe'].widget]);Object.values(node.properties||{}).forEach(walk);node.options?.forEach(walk);if(node.element)walk(node.element);node.items?.forEach(walk);};for(const type of site.types){const schema=schemaDescription(type.schema);assert.ok(schema['x-afe']?.collection,type.prefix);walk(schema);}});
@@ -90,9 +101,16 @@ test('record titles follow the current schema and adapter rather than removed si
 test('block action controls and handlers honor the same metadata, including inherited read-only',async()=>{
  const source=await readFile(new URL('./web/editor.js',import.meta.resolve('astro-frontend-editor/package.json')),'utf8');
  const item={data:{sections:[{type:'a'},{type:'a'},{type:'a'}]},schema:{kind:'object',properties:{sections:{kind:'array',min:1,'x-afe':{array:{reorderable:false,insertable:false,removable:false}}}}}};
- const actions=runInNewContext(source.slice(source.indexOf('function sectionActions('),source.lastIndexOf('// ---------------------------------------------------------------------------',source.indexOf('// Panel views')))+';sectionActions',{state:{templates:{sections:[{type:'a'}]}},nodeAt,listPolicy,actionGroup:(_,actions)=>actions.filter(Boolean),actionRow:label=>label});
+ const actionCode=source.slice(source.indexOf('function sectionActions('),source.indexOf('\n}',source.indexOf('function sectionActions('))+2);
+ const removalCode=source.slice(source.indexOf('function sectionRemovalRow('),source.indexOf('\n}',source.indexOf('function sectionRemovalRow('))+2);
+ const actions=runInNewContext(actionCode+'\n'+removalCode+';sectionActions',{
+  state:{templates:{sections:[{type:'a'}]}},nodeAt,listPolicy,
+  actionGroup:(_,actions)=>actions.filter(Boolean),actionRow:label=>label,
+  sectionTitle:()=>item.data.sections[1].type,removalOf:()=>({label:'Entfernen'}),
+ });
  assert.equal(actions(item,1).length,0);
  Object.assign(item.schema.properties.sections['x-afe'].array,{reorderable:true,insertable:true,removable:true});assert.equal(actions(item,1).length,5);
+ assert.ok(actions(item,1).includes('Entfernen'));
  item.schema.properties.sections.readOnly=true;assert.equal(actions(item,1).length,0);
  for(const kind of ['insert','duplicate','remove','up','down'])assert.equal(arrayActionAllowed(item.schema.properties.sections,kind),false);
  const mutate=runInNewContext(source.slice(source.indexOf('function mutateSections('),source.indexOf('function dialog('))+';mutateSections',{busy:false,ready:true,stageInputs:()=>{},record:()=>item,nodeAt,arrayActionAllowed,sectionMutation:()=>assert.fail('locked array must not mutate')});

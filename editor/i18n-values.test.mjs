@@ -30,3 +30,15 @@ test('EN/NL shared controls are derived from field policy including nested media
 test('Enabling an optional object renews keys in every newly created descendant list',()=>{
  const d=draft(),sample=structuredClone(d.get('page/index').data.sections[0].stats[0]),path=['sections',0,'stats'];d.set('page/index',path,undefined);keyedListChange('page/index',path,[sample,structuredClone(sample)],{draft:d});const next=d.get('page/index').data.sections[0].stats;assert.equal(new Set(next.map(v=>v._key)).size,2);assert.ok(next.every(v=>v._key!==sample._key));
 });
+
+test('Translated shared controls stay hidden after reordering while text and DE controls remain editable',async()=>{
+ const {omitRecordField}=await import('astro-frontend-editor/web/site-adapter.mjs');
+ for(const id of ['page/en/index','page/nl/index','page/index']){
+  const item=record(id),sections=[...item.data.sections];
+  for(const data of [item.data,{...item.data,sections:[...sections.slice(1),sections[0]]}]){
+   const path=['sections',data.sections.indexOf(sections[0])];
+   for(const suffix of [['cta','href'],['poster','src']])assert.equal(omitRecordField(item,data,[...path,...suffix]),id!=='page/index',id);
+   for(const suffix of [['headline'],['poster','alt']])assert.equal(omitRecordField(item,data,[...path,...suffix]),false,id);
+  }
+ }
+});

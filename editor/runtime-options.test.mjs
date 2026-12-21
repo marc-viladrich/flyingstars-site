@@ -4,7 +4,7 @@ import {promises as fs} from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import net from 'node:net';
-import {spawn,execFile,execFileSync} from 'node:child_process';
+import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {once} from 'node:events';
@@ -17,15 +17,6 @@ import {BUILD_PAIR_TIMEOUT,i18nFixture} from './i18n-test-fixture.mjs';
 const addAccount=(state,name,secret)=>manageAccounts(['add','tester','--name',name,'--email','tester@example.invalid'],{runtime:resolveRuntimeOptions({env:{},args:['--site-root',siteRoot,'--state-dir',state]}),password:async()=>secret,print:()=>{}});
 
 const run=promisify(execFile),siteRoot=path.resolve(fileURLToPath(new URL('../',import.meta.url)));
-// The editor reads its draft branch; in a worktree on another branch that is the checked-out one, not the shared content/draft.
-// The editor reads the draft from a branch. A PR checkout in CI is a detached HEAD ("HEAD" is no branch), so
-// the tests then work on a temporary branch at the same commit and remove it afterwards.
-const current=(await promisify(execFile)('git',['-C',siteRoot,'rev-parse','--abbrev-ref','HEAD'])).stdout.trim();
-const draftBranch=current==='HEAD'?'ci/editor-test-'+process.pid:current;
-if(current==='HEAD'){
- await promisify(execFile)('git',['-C',siteRoot,'branch',draftBranch,'HEAD']);
- process.on('exit',()=>execFileSync('git',['-C',siteRoot,'branch','-D',draftBranch],{stdio:'ignore'}));
-}
 async function temporary(t){const dir=await fs.mkdtemp(path.join(os.tmpdir(),'afe-options-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));return dir;}
 
 // FlyingStars launcher semantics. The generic resolution rules are tested in the astro-frontend-editor package.
@@ -46,7 +37,7 @@ test('Existing FlyingStars state keeps its names: locks, lease, rebase/deploy wo
 });
 
 test('Every deprecated FlyingStars environment alias resolves identically; AFE names and CLI take precedence',()=>{
- const samples={siteRoot:'/tmp/site',stateDir:'/tmp/state',publicWebroot:'/tmp/www',editorOrigin:'https://editor.example.org',canonicalOrigin:'https://example.org',port:'6123',publicPort:'6124',preview:'0',previewPort:'6125',remote:'origin',draftBranch:'editor/draft',publishedBranch:'release',uploadRemote:'github',liveUrl:'https://live.example.org',auth:'on',accounts:'/tmp/accounts.json',sessionSecret:'x'.repeat(32),translationProvider:'fake',translationUrl:'https://translate.example.org',translationKey:'key',translationBudget:'1200',deeplKey:'deepl',translationEmail:'mail@example.org',offlineMedia:'1',mediaHost:'media.example.org',siteAdapter:'/tmp/adapter.mjs'};
+ const samples={siteRoot:'/tmp/site',stateDir:'/tmp/state',publicWebroot:'/tmp/www',editorOrigin:'https://editor.example.org',canonicalOrigin:'https://example.org',port:'6123',publicPort:'6124',preview:'0',previewOnlyRoutes:'off',previewPort:'6125',remote:'origin',draftBranch:'editor/draft',publishedBranch:'release',uploadRemote:'github',liveUrl:'https://live.example.org',auth:'on',accounts:'/tmp/accounts.json',sessionSecret:'x'.repeat(32),translationProvider:'fake',translationUrl:'https://translate.example.org',translationKey:'key',translationBudget:'1200',deeplKey:'deepl',translationEmail:'mail@example.org',offlineMedia:'1',mediaHost:'media.example.org',siteAdapter:'/tmp/adapter.mjs'};
  const names=environmentNames(compatibility);
  // The aliases this host and Marc's machine use.
  for(const [key,name] of [['stateDir','FLYINGSTARS_STATE_DIR'],['remote','FLYINGSTARS_GIT_REMOTE'],['offlineMedia','FLYINGSTARS_OFFLINE_MEDIA'],['publicWebroot','FLYINGSTARS_PUBLIC_WEBROOT'],['editorOrigin','EDITOR_ORIGIN'],['port','RELAUNCH_PORT'],['port','PORT'],['publicPort','RELAUNCH_PUBLIC_PORT'],['preview','RELAUNCH_PREVIEW'],['auth','EDITOR_AUTH'],['translationProvider','EDITOR_TRANSLATION_PROVIDER'],['translationUrl','EDITOR_TRANSLATION_URL'],['translationKey','EDITOR_TRANSLATION_KEY'],['translationBudget','EDITOR_TRANSLATION_BUDGET'],['canonicalOrigin','SITE_URL'],['deeplKey','DEEPL_API_KEY'],['newPassword','EDITOR_NEW_PASSWORD']])assert.ok(names[key].includes(name),name);
@@ -113,7 +104,7 @@ test('Real CLI from /tmp builds WORKTREE and serves authenticated /editor/ with 
  const env=Object.fromEntries(['PATH','HOME','TMPDIR','LANG'].filter(k=>process.env[k]).map(k=>[k,process.env[k]]));
  const child=spawn(process.execPath,[fileURLToPath(new URL('./server.mjs',import.meta.url)),
   '--site-root',siteRoot,'--state-dir',state,'--port',String(port),'--public-port',String(publicPort),
-  '--auth','on','--preview','off','--git-remote','off','--draft-branch',draftBranch,'--published-branch',draftBranch,'--offline-media','1'],{cwd:os.tmpdir(),env,stdio:['ignore','pipe','pipe']});
+  '--auth','on','--preview','off','--git-remote','off','--draft-branch',draftBranch,'--published-branch','main','--offline-media','1'],{cwd:os.tmpdir(),env,stdio:['ignore','pipe','pipe']});
  let output = '';
  const ready = new Promise(resolve => {
   child.stdout.on('data', bytes => {
@@ -168,6 +159,25 @@ test('Composition from /tmp initializes both builds and authenticated editor han
  `;
  const env=Object.fromEntries(['PATH','HOME','TMPDIR','LANG'].filter(k=>process.env[k]).map(k=>[k,process.env[k]]));
  const result=await run(process.execPath,['--input-type=module','--eval',script,'--',
-  '--site-root',siteRoot,'--state-dir',state,'--auth','on','--preview','off','--git-remote','off','--draft-branch',draftBranch,'--published-branch',draftBranch,'--offline-media','1'],{cwd:os.tmpdir(),env,timeout:BUILD_PAIR_TIMEOUT,maxBuffer:1000000});
+  '--site-root',siteRoot,'--state-dir',state,'--auth','on','--preview','off','--git-remote','off','--draft-branch',draftBranch,'--published-branch','main','--offline-media','1'],{cwd:os.tmpdir(),env,timeout:BUILD_PAIR_TIMEOUT,maxBuffer:1000000});
  assert.match(result.stdout,/Authenticated \/editor\//);
+});
+
+test('Deploy smoke reads a detached candidate under the old and new hooks and rejects an incorrect pin',async t=>{
+ const {root,source,store}=await i18nFixture(t);
+ store.sync.close();
+ const previous=await git(source,['rev-parse','HEAD']);
+ await git(source,['checkout','--detach','--quiet']);
+ await git(source,['-c','user.name=Fixture','-c','user.email=test@example.invalid','-c','commit.gpgsign=false','commit','-qm','Candidate','--allow-empty']);
+ const head=await git(source,['rev-parse','HEAD']);
+ assert.notEqual(head,previous);
+ const refs=()=>git(source,['show-ref','--heads']);
+ const before=await refs();
+ const smoke=extra=>run(process.execPath,[path.join(source,'editor/deploy/handler-smoke.mjs'),source,path.join(root,'state')],{
+  cwd:os.tmpdir(),env:{PATH:process.env.PATH,AFE_DRAFT_BRANCH:'content/draft',AFE_PUBLISHED_BRANCH:'main',...extra},timeout:30_000,
+ });
+ await smoke({});
+ await smoke({AFE_DEPLOY_SMOKE:'1',AFE_DEPLOY_SMOKE_HEAD:head});
+ await assert.rejects(smoke({AFE_DEPLOY_SMOKE:'1',AFE_DEPLOY_SMOKE_HEAD:previous}),e=>/AFE_SMOKE_HEAD_MISMATCH/.test(e.stderr));
+ assert.equal(await refs(),before);
 });
