@@ -15,7 +15,14 @@ export const OG_QUALITY = 80;
 // Markenbild für Seiten ohne eigenes Bild (Startseite, Blog-Übersicht, Preise, FAQ, Kontakt, Presse, Referenzen):
 // Wal, Delfin und Quallen aus Drohnen an einem See, darüber das FlyingStars-Logo (Marc, 22.12.2026, Fassung „Stark“).
 // Fertige Datei in public/og/, Herkunft und doppelte Auflösung in tools/og-brand/.
-export const OG_BRAND = { src: '/og/flyingstars.jpg', alt: 'FlyingStars-Logo am Abendhimmel über einem See, darunter Wal, Delfin und Quallen aus leuchtenden Drohnen' };
+export const OG_BRAND = {
+  src: '/og/flyingstars.jpg',
+  alt: {
+    de: 'FlyingStars-Logo am Abendhimmel über einem See, darunter Wal, Delfin und Quallen aus leuchtenden Drohnen',
+    en: 'The FlyingStars logo above a lake at dusk, with a whale, a dolphin and jellyfish formed by illuminated drones',
+    nl: 'Het FlyingStars-logo boven een meer in de avondschemering, met een walvis, een dolfijn en kwallen van lichtgevende drones',
+  },
+};
 
 const SHA_FILE = /\/([a-f0-9]{64})\.(?:jpe?g|png|webp)$/;
 
@@ -77,21 +84,4 @@ export async function renderOgImage(src) {
     }
     return image.flatten({ background }).jpeg(jpeg).toBuffer();
   });
-}
-
-// Übersetzungen sind an den Bildtext gebunden, damit sie beim Wechsel des Markenbildes nicht das alte Motiv beschreiben.
-const brandTranslations = new Map([
-  ['FlyingStars-Logo aus Lichtpunkten am Nachthimmel', {
-    en: 'The FlyingStars logo in points of light against the night sky',
-    nl: 'Het FlyingStars-logo van lichtpunten aan de nachtelijke hemel',
-  }],
-  ['FlyingStars-Logo am Abendhimmel über einem See, darunter Wal, Delfin und Quallen aus leuchtenden Drohnen', {
-    en: 'The FlyingStars logo above a lake at dusk, with a whale, a dolphin and jellyfish formed by illuminated drones',
-    nl: 'Het FlyingStars-logo boven een meer in de avondschemering, met een walvis, een dolfijn en kwallen van lichtgevende drones',
-  }],
-]);
-
-/** @param {'de'|'en'|'nl'} locale */
-export function ogBrandAlt(locale) {
-  return locale === 'de' ? OG_BRAND.alt : brandTranslations.get(OG_BRAND.alt)?.[locale] ?? OG_BRAND.alt;
 }
