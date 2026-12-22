@@ -4,8 +4,11 @@ import type { CollectionEntry } from 'astro:content';
 import BlogPost from '../templates/BlogPost.astro';
 import { staticPathsFor } from '../i18n/static-paths';
 
-export const getStaticPaths = () => staticPathsFor('post', 'post');
+import { cornerstoneOf } from '../components/blog/cornerstone';
+
+export const getStaticPaths = async () =>
+  (await staticPathsFor('post', 'post')).filter(({ props }) => props.post && cornerstoneOf(props.post));
 interface Props { post: CollectionEntry<'posts'>; }
 const { post } = Astro.props;
 ---
-<BlogPost post={post} />
+<BlogPost post={post} noindex />
