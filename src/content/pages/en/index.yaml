@@ -1,4 +1,4 @@
-title: "Book a drone show with an operator behind {{facts.showsFloor.plus}} shows"
+title: "Book a drone show – {{facts.showsFloor.plus}} shows worldwide"
 description: For businesses, cities & private clients in DACH & worldwide ✓ incl. VW, NFL & Umwelthilfe ✓ From {{price.from}} ☎︎ {{contact.phone.international}}
 noindex: false
 sections:
@@ -1168,5 +1168,5 @@ translationEvidence:
       status: reviewed
     - address: /title
       sourceFingerprint: af8bd5bd027e3573f7a564de3a259eefbe8b72e150b1b2a6b17e7095033a74f2
-      targetFingerprint: ce72f3d9949332ca3e1f507e02c68895be986c47063ce12171f748d124800855
+      targetFingerprint: 3a2ae4f9a853e7c684c7fe2797b02a3e948976346f0d4c5d1ea31053170d6c6f
       status: reviewed
