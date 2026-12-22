@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/en/netherlands-fireworks-ban"
-title: "Netherlands Fireworks Ban: Impact on New Year’s Celebrations 2026"
+title: "Dutch fireworks ban and New Year’s Eve 2026"
 description: "From 2026, private fireworks will be banned in the Netherlands. Find out why Flyingstars drone shows could be the sustainable alternative."
 date: "2026-07-06"
 updated: "2026-07-07"

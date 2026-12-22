@@ -1,4 +1,4 @@
-title: "Droneshow voor reclame & marketing ({{facts.showsFloor.plus}} shows)"
+title: "Droneshows voor reclame en marketing"
 description: Jullie logo, product & claim op het grootste podium ter wereld ✓ o.a. Spotify, L’Oréal, E.ON ☎︎ {{contact.phone.international}}
 noindex: false
 image: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
@@ -283,12 +283,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: 11896e54cad9e8e0df2df00caecb37b3d0e6d58c4015a7e3cdd952e5363f9a24
+translationSourceHash: ac79bc65647c4b9fdf2b55f53520bf1da7971d3ac1b5a55be7c1da5fd60abf3a
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 11896e54cad9e8e0df2df00caecb37b3d0e6d58c4015a7e3cdd952e5363f9a24
+  sourceFingerprint: ac79bc65647c4b9fdf2b55f53520bf1da7971d3ac1b5a55be7c1da5fd60abf3a
   fields:
     - address: /description
       sourceFingerprint: 1a7080b35c75aca7b414a3d360c12e7862cd86ad071a634556d93e09bd971eb4
@@ -891,6 +891,6 @@ translationEvidence:
       targetFingerprint: 6623d25269965bbfb4441d08d7a98adc07ceaeb57f69842f7c4154a192e8af16
       status: reviewed
     - address: /title
-      sourceFingerprint: afbbb46694cb8cac39689ae8fcfc739b4997a7b012ccbf97b1e054f42e560fb5
-      targetFingerprint: 4ffdfa39b4e815f3e2ac67d4a4a1680e3bd9f74291fd48fa1f741ba5ef8cd452
+      sourceFingerprint: b289b4d447b07a5c9ea5e1f685e7348b05df784ffce12c2aeb8f7304b29ee4ab
+      targetFingerprint: af69ecb789af55eec67b36eae68c43202cdf7464cededd5e2c6af72b90c8c773
       status: reviewed

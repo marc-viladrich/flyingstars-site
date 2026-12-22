@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/en/drones-as-an-alternative-to-fireworks"
-title: "Drones As An Alternative To Fireworks: An Eco-Friendly Light Spectacle"
+title: "Drone shows as an alternative to fireworks"
 description: "Eco-friendly, silent, and stunning: Drone light shows are the modern alternative to fireworks – with zero noise, waste, or pollution."
 date: "2025-03-31"
 updated: "2025-06-03"

@@ -32,7 +32,7 @@
     "order": 4,
     "name": "PUMA",
     "meta": {
-      "title": "PUMA: {{project.puma-bundesliga.drones}} Drohnen zum Anstoß eines Bundesliga-Derbys",
+      "title": "PUMA – {{project.puma-bundesliga.drones}} Drohnen beim Bundesliga-Derby",
       "description": "Überraschung vor dem Anpfiff: {{project.puma-bundesliga.drones}} Drohnen zeigten beim Derby Gladbach gegen Dortmund über dem Borussia-Park PUMAs Botschaft „Stronger Together“."
     },
     "cardTitle": "PUMA zum Anstoß des Derbys",

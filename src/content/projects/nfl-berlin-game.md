@@ -32,7 +32,7 @@
     "order": 2,
     "name": "NFL Berlin Game",
     "meta": {
-      "title": "NFL Berlin Game: {{project.nfl-berlin-game.drones}} Drohnen für die Indianapolis Colts",
+      "title": "NFL Berlin Game – {{project.nfl-berlin-game.drones}} Drohnen für die Colts",
       "description": "Hufeisen, Berlin-Game-Logo und NFL-Shield über dem Olympiastadion: {{project.nfl-berlin-game.drones}} Drohnen für die Indianapolis Colts zum NFL Berlin Game 2025."
     },
     "cardTitle": "NFL Berlin Game: Das Wappen über dem Stadion",
