@@ -9,13 +9,14 @@ import '../styles/fonts.css';
 import '../styles/global.css';
 // Himmel: Schwarm, Punktübergänge zwischen Sections, Schriftstärke der Verlaufsworte (docs/himmel.md)
 import '../styles/himmel.css';
+import { PRICE_MODEL, fromPrice } from '../content/price-model.mjs';
 import { themeColor } from '../lib/site-icons';
 import { getSite } from '../site.config';
 const site = getSite(forPath(Astro.url.pathname).locale);
 import Logo from '../components/Logo.astro';
 import logoDots from '../data/logo-dots.json';
 import Icon from '../components/Icon.astro';
-import { OG_BRAND, OG_WIDTH, OG_HEIGHT, ogImagePath } from '../lib/og-image.mjs';
+import { OG_BRAND, ogBrandAlt, OG_WIDTH, OG_HEIGHT, ogImagePath } from '../lib/og-image.mjs';
 import { LOCALES, LOCALE_CHOICE_KEY, localeFromPath, sourcePath, localizedHref, type Locale } from '../i18n/routing.mjs';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
 import homeLanguage from '../scripts/home-language.js?raw';
@@ -63,12 +64,7 @@ const section = navSection;
 const navState = (href: string) => current === href ? 'page' : section === href ? 'true' : undefined;
 const social = socialImage ?? { src: image ? ogImagePath(image) : OG_BRAND.src, width: OG_WIDTH, height: OG_HEIGHT };
 const socialUrl = new URL(social.src, Astro.site).href;
-const brandAlt = {
-  de: OG_BRAND.alt,
-  en: 'The FlyingStars logo in points of light against the night sky',
-  nl: 'Het FlyingStars-logo van lichtpunten aan de nachtelijke hemel',
-};
-const socialAlt = imageAlt || (image || socialImage ? pageTitle : brandAlt[locale]);
+const socialAlt = imageAlt || (image || socialImage ? pageTitle : ogBrandAlt(locale));
 const home = new URL('/', Astro.site).href;
 const publisher = { '@id': home + '#organization' };
 const website = { '@id': home + '#website' };
@@ -83,6 +79,14 @@ const structuredData = {
         '@type': 'Service', '@id': home + '#drone-shows', provider: publisher,
         name: { de: 'Drohnenshows', en: 'Drone shows', nl: 'Droneshows' }[locale],
         description: site.description,
+        areaServed: { de: 'Weltweit', en: 'Worldwide', nl: 'Wereldwijd' }[locale],
+        offers: {
+          '@type': 'Offer', url: new URL(localHref('/drohnenshow-preise/'), Astro.site).href,
+          priceSpecification: {
+            '@type': 'PriceSpecification', priceCurrency: 'EUR', valueAddedTaxIncluded: false,
+            minPrice: fromPrice(PRICE_MODEL.base.drones),
+          },
+        },
       } : undefined,
     },
     {
@@ -91,6 +95,7 @@ const structuredData = {
     {
       '@type': 'Organization', ...publisher, url: home, name: site.name, legalName: CONTACT.post[0],
       foundingDate: factText('{{facts.foundedYear}}', locale), logo: new URL('/icon-512.png', home).href,
+      address: CONTACT.post.slice(1).join(', '),
       email: CONTACT.email, telephone: CONTACT.phone.href.slice(4), sameAs: SOCIAL.map(({ href }) => href),
     },
   ],

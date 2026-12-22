@@ -78,3 +78,20 @@ export async function renderOgImage(src) {
     return image.flatten({ background }).jpeg(jpeg).toBuffer();
   });
 }
+
+// Übersetzungen sind an den Bildtext gebunden, damit sie beim Wechsel des Markenbildes nicht das alte Motiv beschreiben.
+const brandTranslations = new Map([
+  ['FlyingStars-Logo aus Lichtpunkten am Nachthimmel', {
+    en: 'The FlyingStars logo in points of light against the night sky',
+    nl: 'Het FlyingStars-logo van lichtpunten aan de nachtelijke hemel',
+  }],
+  ['FlyingStars-Logo am Abendhimmel über einem See, darunter Wal, Delfin und Quallen aus leuchtenden Drohnen', {
+    en: 'The FlyingStars logo above a lake at dusk, with a whale, a dolphin and jellyfish formed by illuminated drones',
+    nl: 'Het FlyingStars-logo boven een meer in de avondschemering, met een walvis, een dolfijn en kwallen van lichtgevende drones',
+  }],
+]);
+
+/** @param {'de'|'en'|'nl'} locale */
+export function ogBrandAlt(locale) {
+  return locale === 'de' ? OG_BRAND.alt : brandTranslations.get(OG_BRAND.alt)?.[locale] ?? OG_BRAND.alt;
+}
