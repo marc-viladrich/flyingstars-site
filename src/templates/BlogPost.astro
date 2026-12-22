@@ -46,14 +46,13 @@ const jsonLd = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.data.title, description: post.data.description,
   inLanguage: locale, datePublished: post.data.date.toISOString(), dateModified: (post.data.updated ?? post.data.date).toISOString(),
   author: { '@type': 'Person', name: AUTHOR.name, jobTitle: authorRole, description: authorBio, url: abs(teamHref) },
-  publisher: { '@type': 'Organization', name: 'FlyingStars' },
+  publisher: { '@type': 'Organization', '@id': abs('/#organization'), name: 'FlyingStars' },
   mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
   image: cs ? cs.cover.social.map((s) => abs(s.src)) : cover ? [abs(cover.src)] : undefined,
 }).replace(/</g, '\\u003c');
 ---
 <Base title={post.data.title} description={post.data.description} image={cs ? cs.cover.social[0].src : post.data.cover?.src} imageAlt={coverAlt ?? post.data.cover?.alt} ogType="article" navSection="/blog/" alternateLocales={alternateLocales}>
   <Fragment slot="head">
-    <meta name="robots" content="max-image-preview:large" />
     <script type="application/ld+json" set:html={jsonLd} />
   </Fragment>
   <article class="section post" aria-labelledby="post-h" data-blog-layout={layout} data-legacy-blog={post.data.legacyPath}>
