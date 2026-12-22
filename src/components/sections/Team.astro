@@ -66,7 +66,7 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     <div class="tp-body">
       <div class="tp-top"><Name {...field({collection:"people",id:member.personId},["name"])} class="tp-name">{member.name}</Name><span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="tp-role">{member.role}</span></div>
       {member.bio && <p data-afe={afe(bioMark(member))} class="tp-bio" set:html={renderInlineMarkdown(fact(member.bio), locale)} />}
-      {member.names && <p class="tp-names" data-tp-names {...field({collection:"people",id:member.personId},["names"],{mode:"panel"})}>{t('team.withUs')}: <span class="tp-names-all">{member.names.join(', ')}</span><span class="tp-names-one" aria-hidden="true">{member.names.map((name) => <span>{name}</span>)}</span></p>}
+      {member.names && <p class="tp-names" data-tp-names {...field({collection:"people",id:member.personId},["names"],{mode:"panel"})}>{t('team.withUs')}: <span class="tp-names-all">{member.names.join(', ')}</span><span class="tp-names-one" aria-hidden="true">{member.names.map((name: string) => <span>{name}</span>)}</span></p>}
     </div>
   </li>)}</ul>
   {crew.some((member) => member.personId === 'chopper') && <ChopperPeek />}
