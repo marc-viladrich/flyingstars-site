@@ -1,7 +1,7 @@
 # Landingpage Werbung und Marketing nach Moritz' Webtext (15.11.2026, „Webtext Marketing FlyingStars“): Abschnittsfolge,
 # Überschriften und Texte wortgetreu, Ansprache „ihr“. Route bleibt /drohnenshow-werbung/ (Moritz: /drohnenshow/werbung-marketing/,
 # Umstellung offen). #agenturen = Vorteile (NDA, „Wir fliegen, ihr glänzt“). Die Agentur-Links in Navigation und Startseite führen seit 11.12.2026 an den Seitenanfang (Moritz: nicht mitten in die Seite springen).
-title: "Drohnenshows für Werbung und Marketing"
+title: "Drohnenshow für Werbung & Marketing ({{facts.showsFloor.plus}} Shows)"
 description: "Euer Logo, Produkt & Claim auf der größten Bühne der Welt ✓ u. a. Spotify, L’Oréal, E.ON ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
 sections:

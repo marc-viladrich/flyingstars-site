@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/drohnenshow-berlin"
-title: "Drohnenshow in Berlin am Himmel der Hauptstadt"
+title: "Drohnenshow Berlin: Spektakuläre Lichtshows über der Hauptstadt"
 description: "Drohnenshows in Berlin: Weltrekord im Olympiapark, #Böllerciao am Kulturforum, Lange Nacht der Wissenschaften und DroneArt Show in den Gärten der Welt."
 date: "2026-01-19"
 updated: "2026-09-18"

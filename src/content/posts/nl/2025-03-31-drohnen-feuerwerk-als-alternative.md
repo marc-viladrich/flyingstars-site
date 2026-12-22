@@ -1,6 +1,6 @@
 ---
 authorId: florian-becker
-title: "Droneshows als alternatief voor vuurwerk"
+title: "Drones als alternatief voor vuurwerk: een lichtshow met minder milieubelasting"
 description: "Droneshows als alternatief voor vuurwerk: werking, milieuaspecten, toepassingen en veiligheidsmaatregelen."
 date: "2025-03-31T00:00:00.000Z"
 updated: "2026-09-22T00:00:00.000Z"

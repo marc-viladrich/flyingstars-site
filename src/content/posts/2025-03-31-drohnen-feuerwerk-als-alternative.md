@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/drohnen-feuerwerk-als-alternative"
-title: "Drohnenshows als Alternative zum Feuerwerk"
+title: "Drohnen als Alternative zum Feuerwerk: Ein umweltschonendes Lichtspektakel"
 description: "Drohnenshows als Alternative zum Feuerwerk: wie sie funktionieren, was sie für Umwelt und Lärm bedeuten, wo sie eingesetzt werden und wie sicher sie sind."
 date: "2025-03-31"
 updated: "2026-09-22"

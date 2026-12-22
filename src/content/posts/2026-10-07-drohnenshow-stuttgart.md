@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/drohnenshow-stuttgart"
-title: "Drohnenshow beim Stuttgarter Lichterfest"
+title: "Drohnenshow Stuttgart: Moderne Lichtinszenierung beim Stuttgarter Lichterfest"
 description: "Drohnenshow Stuttgart: Moderne Lichtshow beim Stuttgarter Lichterfest – Highlights, Technik und Event-Inszenierung im Überblick."
 date: "2026-10-07"
 updated: "2026-10-08"

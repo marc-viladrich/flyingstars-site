@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/en/flying-drones-in-the-dark"
-title: "What to know about flying drones at night"
+title: "Flying Drones in the Dark – What You Need to Know"
 description: "Flying drones at night offers creative magic and unique challenges. Learn the rules, risks, and rewards of nighttime drone flights."
 date: "2025-03-31"
 updated: "2025-04-24"

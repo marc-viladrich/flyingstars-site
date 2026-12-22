@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/alternative-zu-feuerwerk"
-title: "6 Alternativen zum Silvesterfeuerwerk"
+title: "Alternative zum Silvester-Feuerwerk: 6 nachhaltige Optionen"
 description: "Entdecke die beste Alternative zum Feuerwerk Ideal für Silvester, Stadtfeste & Hochzeiten. – nachhaltig, sicher, unvergesslich | FlyingStars"
 date: "2025-09-23"
 updated: "2026-09-18"

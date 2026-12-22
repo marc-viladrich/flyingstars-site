@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/drohnenshow-leipzig"
-title: "Drohnenshows am Nachthimmel über Leipzig"
+title: "Drohnenshow in Leipzig: Spektakuläre Lichtshows über der Stadt"
 description: "Drohnen in Leipzig: Alle Shows, Termine und Orte im Überblick. Infos zu Weihnachts-Events, Red Bull Arena und Einsätzen bei der EM 2024."
 date: "2026-05-04"
 updated: "2026-09-17"

@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/drohne-spanien"
-title: "Drohnen in Spanien – Regeln für den Flug"
+title: "Drohne in Spanien – Drohnenregeln verstehen und sicher anwenden"
 description: "Drohne Spanien: Alle wichtigen Regeln zu Registrierung, Flugzonen, Bußgeldern und Mallorca-Besonderheiten übersichtlich erklärt."
 date: "2025-12-18"
 updated: "2026-07-07"

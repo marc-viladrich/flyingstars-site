@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/drohnenshow-oberhausen"
-title: "Drohnenshow in Oberhausen im Ruhrgebiet"
+title: "Drohnenshow Oberhausen: Spektakuläre Lichtmomente im Ruhrgebiet"
 description: "Magische Drohnenshows in Oberhausen: Faszinierende Lichtkunst am Himmel für unvergessliche Momente bei jedem Event."
 date: "2026-05-04"
 updated: "2026-05-19"
