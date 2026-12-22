@@ -128,7 +128,16 @@ export async function splitRouteCss(dist) {
       }
       map.set(href, byKey.get(key));
     }
-    const next = map.size ? rewriteLinks(html, map) : html;
+    // Astro orders the shared chunk differently in an article-only build.
+    // Keep global tokens and resets before component CSS, as in the full site.
+    const styleTags = [...html.matchAll(LINK_TAG)].map(([tag]) => tag)
+      .filter((tag) => cssLinks(tag)[0]?.kind === 'stylesheet');
+    const baseIndex = styleTags.findIndex((tag) => BASE_MARKER.test(sources.get(attr(tag, 'href')).css));
+    if (baseIndex > 0) styleTags.unshift(...styleTags.splice(baseIndex, 1));
+    let styleIndex = 0;
+    const ordered = baseIndex > 0 ? html.replace(LINK_TAG, (tag) =>
+      cssLinks(tag)[0]?.kind === 'stylesheet' ? styleTags[styleIndex++] : tag) : html;
+    const next = map.size ? rewriteLinks(ordered, map) : ordered;
     if (next !== html) await writeFile(file, next);
     pages.push({ file, html: next });
   }
