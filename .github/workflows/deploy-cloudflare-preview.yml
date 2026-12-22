@@ -10,6 +10,7 @@ on:
         type: choice
         options:
           - manual-preview
+          - blog-cornerstone-preview
           - feat-designsprache-poc
           - formular-logo
           - showfolgen
