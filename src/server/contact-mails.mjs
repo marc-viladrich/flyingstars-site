@@ -16,6 +16,7 @@ import LOGO from './mail-logo.json' with { type: 'json' };
 import { localizedHref } from '../i18n/routing.mjs';
 import { createTranslator } from '../i18n/ui.mjs';
 import { LARGE_LEAD_DRONES } from '../content/inquiry.mjs';
+import { confirmationLinks } from '../content/mail-links.mjs';
 
 const localPath = (locale, path) => localizedHref(path, locale);
 
@@ -244,6 +245,8 @@ export function confirmationMail(q, t) {
   const L = q.locale;
   const site = new URL(q.origin).host;
   const link = (path) => new URL(path, q.origin).toString();
+  // Videogespräch über /termin/, beide mit Kampagnenparametern für Fathom (src/content/mail-links.mjs)
+  const links = confirmationLinks(L);
   const headline = t('mail.confirm.headline');
   const name = firstName(q.name);
   const greeting = name ? t('mail.confirm.greeting', { name }) : t('mail.confirm.greetingNoName');
@@ -271,8 +274,8 @@ export function confirmationMail(q, t) {
     row('32px 40px 0', facts(t('mail.confirm.summary'), factList.map(([k, v]) => [k, k === t('mail.confirm.logo') ? q.attachments?.map(e).join('<br>') : v && e(v)]))),
     q.message ? row('32px 40px 0', `<p style="margin:0 0 12px;">${label(t('mail.confirm.message'))}</p>${quote(q.message)}`) : '',
     row('36px 40px 0', `<p style="margin:0 0 6px;">${label(t('mail.confirm.until'))}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">`
-      + linkRow(t('mail.confirm.callQ'), q.contact.video.href, t('mail.confirm.callLink'))
-      + linkRow(t('mail.confirm.refsQ'), link(localPath(L, '/referenzen/')), t('mail.confirm.refsLink'), true)
+      + linkRow(t('mail.confirm.callQ'), link(links.booking), t('mail.confirm.callLink'))
+      + linkRow(t('mail.confirm.refsQ'), link(links.references), t('mail.confirm.refsLink'), true)
       + `</table><p class="num" style="margin:24px 0 0;font:400 16px/1.6 ${BODY};color:${C.muted};">${e(t('mail.confirm.questions'))} <a href="${e(phone.href)}" style="color:${C.text};text-decoration:none;white-space:nowrap;">${e(phone.international)}</a></p>`),
     `<tr><td style="padding:40px 0 0;"><img src="cid:line" width="600" height="2" alt="" style="display:block;width:100%;height:2px;border:0;opacity:0.6;"></td></tr>`,
     row('20px 40px 40px', `<span style="font:400 13px/1.7 ${BODY};color:${C.faint};">${e(post[0])}<br>${keepLast(e(post.slice(1).join(', ')))}<br>`
@@ -285,8 +288,8 @@ export function confirmationMail(q, t) {
     `${t('mail.confirm.summary')}:`,
     ...factList.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
     ...(q.message ? ['', `${t('mail.confirm.message')}:`, q.message] : []), '',
-    `${t('mail.confirm.callQ')} ${t('mail.confirm.callLink')}: ${q.contact.video.href}`,
-    `${t('mail.confirm.refsQ')} ${t('mail.confirm.refsLink')}: ${link(localPath(L, '/referenzen/'))}`,
+    `${t('mail.confirm.callQ')} ${t('mail.confirm.callLink')}: ${link(links.booking)}`,
+    `${t('mail.confirm.refsQ')} ${t('mail.confirm.refsLink')}: ${link(links.references)}`,
     `${t('mail.confirm.questions')} ${phone.international}`, '',
     [...post].join(', '), t('mail.confirm.why', { site }), '',
   ].join('\n');

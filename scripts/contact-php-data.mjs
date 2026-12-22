@@ -17,6 +17,7 @@ import { SOURCE_IDS, SOURCE_OTHER, SOURCE_TEXT_MAX, INQUIRY_REF } from '../src/c
 import { contact } from '../src/content/contact.mjs';
 import { LOGO_FILE_LIMIT, LOGO_BODY_LIMIT } from '../src/content/logo-attachments.mjs';
 import { MAIL_ASSETS, SOURCE_LABEL, EXTRA_LABEL } from '../src/server/contact-mails.mjs';
+import { confirmationLinks } from '../src/content/mail-links.mjs';
 import { SPACE_GROTESK_500 } from '../src/server/mail-font.mjs';
 import LOGO from '../src/server/mail-logo.json' with { type: 'json' };
 import { PRICE_MODEL, PACKAGE_DRONES, DRONES_MIN, DRONES_MAX, DRONES_START, INDOOR_FROM } from '../src/content/price-model.mjs';
@@ -87,6 +88,8 @@ export function contactData() {
     },
     contact: { email: contact.email, phone: contact.phone, post: contact.post, video: { href: contact.video.href } },
     mail: { assets: MAIL_ASSETS, logo: LOGO, font: SPACE_GROTESK_500 },
+    // Links der Eingangsbestätigung je Sprache, mit Kampagnenparametern (src/content/mail-links.mjs)
+    mailLinks: Object.fromEntries(LOCALES.map((l) => [l, confirmationLinks(l)])),
   };
 }
 
