@@ -312,7 +312,7 @@ LCP 1,1–1,9 s; Vorschau 96 Punkte, LCP 2,7 s.
   Autoplay-Start folgen weiter der Nutzbarkeit. Die Frame-Zeit wird zusätzlich zum LCP geprüft.
 - **Mobiler Startseitenfilm früher anfordern:** Wenn das Showreel der erste Abschnitt ist, fragt der Browser die mobile Quelle
   beim Lesen des HTML an. Die Decoder-Abfrage wählt weiterhin zwischen AV1 und H.264. Der bestehende Player übernimmt dieselbe Anfrage. Das Standbild bleibt bis zur Wiedergabe sichtbar. Reduzierte Bewegung, Datensparmodus, gespeicherte
-  Pause, Sprachweiterleitung sowie Anker- und Verlaufssprünge überspringen diesen frühen Abruf. Die Startregel für reguläre
+  Pause sowie Anker- und Verlaufssprünge überspringen diesen frühen Abruf. Die Startregel für reguläre
   Wiedergabe und für den Play-Knopf liegt weiter beim bestehenden Player.
 - **Schwarm nach dem ersten Bild:** `index.ts` lädt `schwarm.ts` per `import()` erst nach `load` und dem ersten Bild des
   Hero-Videos (spätestens 2,5 s nach `load`, Seiten ohne Video 1,5 s), dann im Leerlauf; wer vorher scrollt, bekommt ihn sofort.

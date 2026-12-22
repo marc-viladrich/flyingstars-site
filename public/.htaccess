@@ -9,6 +9,8 @@ ErrorDocument 404 /404.html
 <IfModule mod_mime.c>
 AddType font/woff2 .woff2
 AddType video/mp4 .mp4
+AddType application/manifest+json .webmanifest
+AddCharset UTF-8 .txt
 </IfModule>
 
 <IfModule mod_rewrite.c>
@@ -445,7 +447,7 @@ RewriteRule ^wp-content/uploads/2026/05/Drohnenshow-Stuttgart\.png$ /media/wordp
 RewriteRule ^wp-content/uploads/2026/05/Flyingstars-Showreel\.mp4$ /media/video/wordpress-3ac827bd54aa2febfe1d422f230ff2d5463b871772e3da48da704a3a3339214d.mp4 [R=301,L]
 RewriteRule ^wp-sitemap\.xml$ /sitemap-index.xml [R=301,L]
 
-# Old WordPress ID links on / (docs/legacy-wp-ids.json): known IDs only, before the language choice on /. The ID
+# Old WordPress ID links on / (docs/legacy-wp-ids.json): known IDs only. The ID
 # parameter is dropped, further parameters (gclid, utm_*) stay. Unknown IDs and other queries on / are untouched.
 RewriteCond %{QUERY_STRING} ^p=1378(?:&(.*))?$
 RewriteRule ^(?:index\.html)?$ /referenzen/nfl-announcement-muenchen/?%1 [R=301,L,NE]
@@ -648,31 +650,8 @@ RewriteRule ^(?:index\.html)?$ /nl/bedankt/?%1 [R=301,L,NE]
 RewriteCond %{QUERY_STRING} ^page_id=8004(?:&(.*))?$
 RewriteRule ^(?:index\.html)?$ /nl/?%1 [R=301,L,NE]
 
-# Language helper only behind the rule on / below, never as a public URL.
-RewriteCond %{THE_REQUEST} ^\S+\ /+api/language\.php
-RewriteRule ^ - [R=404,L]
-
 # Contact form: PHP endpoint on Apache (functions/api/contact.ts on Cloudflare), same public URL, no redirect.
 RewriteRule ^api/contact$ api/contact.php [L]
-
-# Language on the first external visit of / (as functions/index.ts on Cloudflare); the browser fallback stays.
-# The first tag decides alone when it is supported and unweighted; mixed weights go to api/language.php.
-RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
-RewriteCond %{THE_REQUEST} ^\S+\ /(?:\?\S*)?\ HTTP/
-RewriteCond %{HTTP:Sec-Fetch-Site} !^same-origin$ [NC]
-RewriteCond %{HTTP_HOST}@@%{HTTP_REFERER} !^([^@]+)@@https?://\1(?:[/:?]|$) [NC]
-RewriteCond %{HTTP_COOKIE} !(?:^|;)\s*fs-language-switched=1\s*(?:;|$)
-RewriteRule ^(?:index\.html)?$ - [E=FS_LANGUAGE:1]
-RewriteCond %{ENV:FS_LANGUAGE} =1
-RewriteCond %{HTTP:Accept-Language} ^\s*en(?:-[^,;]*)?\s*(?:,|$) [NC]
-RewriteRule ^(?:index\.html)?$ /en/ [R=302,L]
-RewriteCond %{ENV:FS_LANGUAGE} =1
-RewriteCond %{HTTP:Accept-Language} ^\s*nl(?:-[^,;]*)?\s*(?:,|$) [NC]
-RewriteRule ^(?:index\.html)?$ /nl/ [R=302,L]
-RewriteCond %{ENV:FS_LANGUAGE} =1
-RewriteCond %{HTTP:Accept-Language} !^\s*de(?:-[^,;]*)?\s*(?:,|$) [NC]
-RewriteCond %{HTTP:Accept-Language} (?:^|,)\s*(?:en|nl)(?:-[^,;]*)?\s*(?:[;,]|$) [NC]
-RewriteRule ^(?:index\.html)?$ api/language.php [L]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -694,9 +673,6 @@ Header always set Cache-Control "public, max-age=31536000, immutable, no-transfo
 Header always set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} < 400 && %{THE_REQUEST} =~ m#^\S+ (?:/fonts/inter-latin-400-700-v1\.woff2|/fonts/space-grotesk-0\.woff2|/media/i18n/[^ ?]*)[? ]#"
 # Error responses and accidental editor/API paths must not enter a public cache.
 Header always set Cache-Control "no-store" "expr=%{REQUEST_STATUS} >= 400 || %{THE_REQUEST} =~ m#^\S+ /(editor|api)[/? ]#"
-# Every answer on / depends on the language choice (functions/index.ts); its redirect is never cached.
-Header always set Cache-Control "private, no-store" "expr=%{REQUEST_STATUS} == 302 && %{THE_REQUEST} =~ m#^\S+ /(?:\?\S*)? #"
-Header always merge Vary "Accept-Language, Cookie, Referer, Sec-Fetch-Site" "expr=%{THE_REQUEST} =~ m#^\S+ /(?:\?\S*)? #"
 <FilesMatch "(?i)\.(html?|css|js|mjs|json|xml|svg|txt)$">
 Header merge Vary Accept-Encoding
 </FilesMatch>

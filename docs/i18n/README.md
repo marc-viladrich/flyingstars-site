@@ -4,13 +4,13 @@ DE bleibt am Root. EN und NL bleiben vollständige Sprachdateien. Gemeinsame Wer
 
 ## Sprache beim Besuch
 
-Astro baut die Seiten für DE, EN und NL mit festen URLs. `src/i18n/routing.mjs` ist die Quelle für die Sprachpfade. Bei einem Einstieg über `/` wertet ein kurzes Skript vor der ersten Darstellung die Browserpräferenzen aus. Es nutzt die erste unterstützte Sprache und berücksichtigt regionale Varianten wie `en-GB` und `nl-BE`. Ohne Treffer bleibt die deutsche Startseite. Direkte Einstiege auf Unterseiten und interne Links behalten die verlinkte Sprache.
+Astro baut die Seiten für DE, EN und NL mit festen URLs. `src/i18n/routing.mjs` ist die Quelle für die Sprachpfade. Die URL bestimmt die Sprache. Die Startseiten `/`, `/en/` und `/nl/` öffnen direkt auf Deutsch, Englisch und Niederländisch, unabhängig von Browsersprache und früherer Auswahl.
 
-Die Sprachwahl gilt für weitere Einstiege über `/` im selben Tab. Sie liegt im Sitzungsspeicher des Browsers. Query und Sprungmarke bleiben beim Sprachwechsel erhalten. In der Editor-Vorschau bleibt die aufgerufene Sprache stehen. Die [Astro-Spracherkennung](https://docs.astro.build/en/guides/internationalization/#browser-language-detection) auf dem Server setzt eine Seite voraus, die Astro zur Anfragezeit rendert.
+Die Sprachwahl verlinkt auf die jeweilige Übersetzung und behält Query und Sprungmarke bei. Sie speichert keine Sprachpräferenz im Browser.
 
 Das Editor-Paket kann Sprachvorschläge über [LibreTranslate oder DeepL](../editor-designsprache.md) erzeugen. Der öffentliche Sprachwechsel lädt die übersetzten Inhaltsdateien aus dem Build und ruft keinen Übersetzungsdienst auf.
 
-Prüfung: `node --test src/scripts/home-language.test.mjs`. Im gebauten HTML sind `/`, `/en/` und `/nl/` eigene Seiten, die man auch über die Sprachwahl öffnen kann.
+Prüfung: `npx playwright test tests/i18n.spec.ts`. Im gebauten HTML sind `/`, `/en/` und `/nl/` eigene Seiten, die man auch über die Sprachwahl öffnen kann.
 
 ## Im Editor
 

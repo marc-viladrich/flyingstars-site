@@ -143,3 +143,24 @@ test('Language switch keeps page, query and hash and is keyboard accessible', as
   await expect(page).toHaveURL(/\/nl\/contact\/\?paket=offen#anfrage$/);
   await expect(page.locator('input[name=locale]')).toHaveValue('nl');
 });
+
+for (const locale of ['en-GB', 'nl-BE']) {
+  test.describe(`Homepage URLs with ${locale} browser preferences`, () => {
+    test.use({ locale });
+    test('The requested homepage keeps its language, query and fragment', async ({ page }) => {
+      await page.goto('/');
+      await expect(page).toHaveURL('/');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+      // An existing tab may still contain the language stored by an older release.
+      await page.addInitScript(() => sessionStorage.setItem('flyingstars:language', navigator.language.slice(0, 2)));
+      for (const [path, lang] of [['/', 'de'], ['/en/', 'en'], ['/nl/', 'nl']]) {
+        const url = path + '?utm_source=test#faq';
+        const response = await page.goto(url);
+        expect(response?.status()).toBe(200);
+        expect(response?.request().redirectedFrom()).toBeNull();
+        await expect(page).toHaveURL(url);
+        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      }
+    });
+  });
+}

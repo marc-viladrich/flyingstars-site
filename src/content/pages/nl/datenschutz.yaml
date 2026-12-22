@@ -40,7 +40,7 @@ sections:
 
       **Lettertypen, afbeeldingen en video's.** Lettertypen, afbeeldingen en video's leveren we uitsluitend vanaf onze eigen server. Daarvoor wordt geen inhoud van derden geladen.
 
-      **Sessieopslag in de browser.** Voor afzonderlijke functies legt de pagina gegevens vast in de sessieopslag van jullie browser, die bij het sluiten van het tabblad worden verwijderd: jullie taalkeuze, of bewegingen zijn gepauzeerd, en tussenstanden van het formulier en de showconfigurator. Deze gegevens verlaten jullie browser alleen als jullie een aanvraag verzenden. De rechtsgrond is § 25, lid 2, nr. 2 TDDDG, omdat de opslag strikt noodzakelijk is voor de functies die jullie gebruiken.
+      **Sessieopslag in de browser.** Voor afzonderlijke functies legt de pagina gegevens vast in de sessieopslag van jullie browser, die bij het sluiten van het tabblad worden verwijderd: of bewegingen zijn gepauzeerd en tussenstanden van het formulier en de showconfigurator. Deze gegevens verlaten jullie browser alleen als jullie een aanvraag verzenden. De rechtsgrond is § 25, lid 2, nr. 2 TDDDG, omdat de opslag strikt noodzakelijk is voor de functies die jullie gebruiken.
 
       **Links naar andere diensten.** De website linkt naar Calendly (afspraak maken), WhatsApp en sociale netwerken. Deze diensten zijn niet ingebed; de aanbieders ontvangen pas gegevens als jullie een link openen. Dan gelden hun privacy­verklaringen.
 
@@ -55,13 +55,13 @@ sections:
       Stand van zaken: 15 december 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 189ba0c44d20e6284f4e71f744322f2c909960865c212a8366bd1f3b0f8b57eb
+translationSourceHash: dc80d5b7777c82d23401102c438f457849f290ac399dd0486e905b0eb3e43736
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 189ba0c44d20e6284f4e71f744322f2c909960865c212a8366bd1f3b0f8b57eb
+  sourceFingerprint: dc80d5b7777c82d23401102c438f457849f290ac399dd0486e905b0eb3e43736
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -75,8 +75,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 273bd59c9fa18b8b230af75b156f9bab317e7eb5ceac0238cf507e985d6a0984
-      targetFingerprint: cd72774258b5525f292a1fbd5c323e629496eaaa7e92719ae0c30526f88f2dc3
+      sourceFingerprint: 9f1a6dc46ba20208dc268b9edea1d17556511ea493e1324d54cf0b3434e09c58
+      targetFingerprint: 46755b4a25bd9b53f2bd23828d98a11b03adde4d27dfcbc58837ddcb8513d6fd
       status: reviewed
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

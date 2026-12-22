@@ -17,9 +17,8 @@ import Logo from '../components/Logo.astro';
 import logoDots from '../data/logo-dots.json';
 import Icon from '../components/Icon.astro';
 import { OG_BRAND, ogBrandAlt, OG_WIDTH, OG_HEIGHT, ogImagePath } from '../lib/og-image.mjs';
-import { LOCALES, LOCALE_CHOICE_KEY, localeFromPath, sourcePath, localizedHref, type Locale } from '../i18n/routing.mjs';
+import { LOCALES, localeFromPath, sourcePath, localizedHref, type Locale } from '../i18n/routing.mjs';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
-import homeLanguage from '../scripts/home-language.js?raw';
 import editorMotion from '../scripts/editor-motion.js?raw';
 import { mobileHeroStart } from '../scripts/mobile-hero-start';
 import { CONTACT } from '../components/people';
@@ -123,14 +122,6 @@ const footerEcoRaw = t('base.100GreenElectricityForTheEntireFleet');
     <meta name="theme-color" content={themeColor} />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    {Astro.url.pathname === '/' && process.env.AFE_MODE !== 'editor' && (
-      <script
-        is:inline
-        data-home-locale-routes={JSON.stringify(Object.fromEntries(LOCALES.map((language) => [language, localizedHref('/', language)])))}
-        data-locale-choice-key={LOCALE_CHOICE_KEY}
-        set:html={homeLanguage}
-      ></script>
-    )}
     {/* Above-the-fold fonts: Space Grotesk drives headlines (high priority); Inter uses metric-matched fallback so CSS and LCP hero media finish first. */}
     <link rel="preload" href="/fonts/space-grotesk-0.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-400-700-v1.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />

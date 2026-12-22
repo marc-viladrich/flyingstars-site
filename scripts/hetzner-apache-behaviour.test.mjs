@@ -1,21 +1,18 @@
 // Verhalten der Hetzner-Kette (Front-Controller → Release-.htaccess) mit einem echten lokalen Apache 2.4:
-// echte Location-Kopfzeilen der Legacy-Weiterleitungen mit Fragment, Sprachweiche auf / gegen functions/index.ts
-// (Fälle, die Apache an api/language.php gibt, entscheidet hier die PHP-CLI mit derselben Funktion), und die Sperre
+// Legacy-Weiterleitungen mit Fragment, feste Sprache je URL und die Sperre
 // von /apps/… auf der Hauptdomain, während eine App-Subdomain unverändert antwortet. Ohne lokalen Apache übersprungen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {access,mkdtemp,mkdir,readFile,writeFile,copyFile,symlink,rm,utimes} from 'node:fs/promises';
-import {spawn,spawnSync} from 'node:child_process';
+import {spawn} from 'node:child_process';
 import net from 'node:net';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {onRequestGet} from '../functions/index.ts';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const httpd=process.env.HTTPD_BIN||'/usr/sbin/httpd', modules=process.env.APACHE_MODULE_DIR||'/usr/libexec/apache2';
-const PHP=process.env.PHP_BIN||'php';
 const freePort=()=>new Promise((resolve,reject)=>{const server=net.createServer();server.listen(0,'127.0.0.1',()=>{const {port}=server.address();server.close(()=>resolve(port));});server.on('error',reject);});
 const request=(port,host,target,headers={})=>new Promise((resolve,reject)=>{
   const req=http.request({host:'127.0.0.1',port,path:target,method:'GET',headers:{Host:host,...headers}},res=>{let body='';res.setEncoding('utf8');res.on('data',d=>{body+=d;});res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body}));});
@@ -34,7 +31,10 @@ async function startApache(t) {
   await writeFile(path.join(webroot,'.htaccess'),front);
   await copyFile(path.join(kit,'site.htaccess'),path.join(webroot,'_site','.htaccess'));
   await copyFile(path.join(root,'public/.htaccess'),path.join(release,'.htaccess'));
-  await copyFile(path.join(root,'public/api/language.php'),path.join(release,'api','language.php'));
+  for(const locale of ['en','nl']){
+    await mkdir(path.join(release,locale));
+    await writeFile(path.join(release,locale,'index.html'),locale);
+  }
   await writeFile(path.join(release,'index.html'),'<!doctype html><title>Startseite</title>');
   await symlink('current.release-test',path.join(webroot,'_site','current'));
   // Wie die echten Apps: eigene Rewrite-Regeln (HTTPS-Umleitung) ersetzen die des Front-Controllers.
@@ -91,9 +91,9 @@ test('Legacy-Weiterleitungen mit Fragment: Fragment unkodiert, Query vor dem Fra
     ['/show-konfigurator/','/drohnenshow-preise/#konfigurator'],
     ['/show-konfigurator','/drohnenshow-preise/#konfigurator'],
     ['/show-konfigurator/?src=review','/drohnenshow-preise/?src=review#konfigurator'],
-    ['/en/show-konfigurator/?src=review&utm_source=x%20y','/en/drohnenshow-preise/?src=review&utm_source=x%20y#konfigurator'],
-    ['/nl/show-konfigurator/?src=review','/nl/drohnenshow-preise/?src=review#konfigurator'],
-    ['/nl/show-konfigurator/','/nl/drohnenshow-preise/#konfigurator'],
+    ['/en/show-konfigurator/?src=review&utm_source=x%20y','/en/prices/?src=review&utm_source=x%20y#konfigurator'],
+    ['/nl/show-konfigurator/?src=review','/nl/prijzen/?src=review#konfigurator'],
+    ['/nl/show-konfigurator/','/nl/prijzen/#konfigurator'],
     ['/projekte/?a=1','/referenzen/?a=1'],
   ];
   for(const [from,to] of cases) {
@@ -103,47 +103,18 @@ test('Legacy-Weiterleitungen mit Fragment: Fragment unkodiert, Query vor dem Fra
   }
 });
 
-// Realistische Kopfzeilen: Gewichte, Leerzeichen, Regionen, Platzhalter, q=0, ungültige Gewichte.
-const LANGUAGE_HEADERS=['','de','de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7','en-US,en;q=0.9','nl-NL,nl;q=0.9,en;q=0.8','nl-BE','EN-gb',
-  'fr;q=1, nl;q=0.8,en;q=0.6','fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7','fr-FR,fr;q=0.9,nl;q=0.8,de;q=0.7','fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5',
-  '*','*, nl;q=0.5','en;q=0','en;q=0, nl;q=0.1','de;q=0.5, en;q=0.6','de;q=0.6, en;q=0.6','en;q=0.6, de;q=0.6','en;q=0.5,nl;q=0.9',
-  'pl,en;q=0.9','es-ES,es;q=0.9','en;q=1.5,nl;q=0.2','en;q=abc,nl;q=0.3','  nl-be ;q=0.8, en ;q=0.9','en ,nl','da, en-gb;q=0.8, en;q=0.7',
-  'en_US,nl;q=0.2','enx, nl;q=0.4','de-AT, nl'];
-
-const pagesLocation=header=>{
-  const headers=new Headers(header?{'accept-language':header}:{});
-  const response=onRequestGet({request:new Request('https://flyingstars.art/?q=1',{headers}),next:()=>null});
-  return response?response.headers.get('location'):null;
-};
-const phpLocale=header=>{
-  const result=spawnSync(PHP,['-r','require $argv[1]; echo fs_preferred_locale($argv[2]);',path.join(root,'public/api/language.php'),header],{encoding:'utf8'});
-  assert.equal(result.status,0,result.stderr);
-  return result.stdout;
-};
-
-test('Sprachweiche auf / entscheidet wie functions/index.ts (Apache-Schnellweg + api/language.php)',async t=>{
-  const php=spawnSync(PHP,['-r','echo PHP_VERSION;'],{encoding:'utf8'});
-  if(php.status!==0){t.skip('PHP fehlt');return;}
+test('Startseiten bleiben unabhängig von Browsersprache und früherer Sprachwahl direkt erreichbar',async t=>{
   const apache=await startApache(t);if(!apache)return;
-  const languageSource=await readFile(path.join(root,'public/api/language.php'),'utf8');
-  let viaPhp=0;
-  for(const header of LANGUAGE_HEADERS) {
-    const res=await request(apache.port,'flyingstars.art','/?q=1',header?{'Accept-Language':header}:{});
-    let location;
-    if(res.status===302)location=new URL(res.headers.location).pathname+new URL(res.headers.location).search;
-    else if(res.status===200&&res.body===languageSource){viaPhp++;const locale=phpLocale(header);location=locale==='de'?null:`/${locale}/?q=1`;}
-    else {assert.equal(res.status,200,header);assert.match(res.body,/Startseite/,header);location=null;}
-    assert.equal(location,pagesLocation(header),`Accept-Language: ${JSON.stringify(header)}`);
-    assert.match(res.headers.vary??'',/Accept-Language/,header);
-    if(res.status===302)assert.equal(res.headers['cache-control'],'private, no-store',header);
+  for(const [target,body] of [['/','Startseite'],['/?utm_source=test','Startseite'],['/en/','en'],['/nl/','nl']]){
+    for(const headers of [{},{'Accept-Language':'en-US,en;q=0.9'},{'Accept-Language':'nl-BE'},
+      {'Accept-Language':'fr;q=1, nl;q=0.8,en;q=0.6'},{'Accept-Language':'en',Cookie:'fs-language-switched=1'}]){
+      const res=await request(apache.port,'flyingstars.art',target,headers);
+      assert.equal(res.status,200,target);
+      assert.equal(res.headers.location,undefined);
+      assert.ok(res.body.includes(body),target);
+      assert.doesNotMatch(res.headers.vary??'',/Accept-Language|Cookie|Referer|Sec-Fetch-Site/i);
+    }
   }
-  assert.ok(viaPhp>=5,'gemischte Gewichte gehen an api/language.php');
-  // Bewusste Wahl und interne Navigation: keine Weiche.
-  for(const headers of [{Cookie:'fs-language-switched=1'},{'Sec-Fetch-Site':'same-origin'},{Referer:'http://flyingstars.art/en/'}]) {
-    const res=await request(apache.port,'flyingstars.art','/',{'Accept-Language':'fr;q=1, nl;q=0.8,en;q=0.6',...headers});
-    assert.equal(res.status,200,JSON.stringify(headers));assert.match(res.body,/Startseite/);
-  }
-  // Der Helfer ist keine öffentliche Adresse.
   assert.equal((await request(apache.port,'flyingstars.art','/api/language.php')).status,404);
 });
 
@@ -289,7 +260,7 @@ test('Previews: Deep-Links über __branch/<slug>/<pfad>, ohne gültiges Cookie z
     ['/__branch/demo','/'],['/__branch/demo/','/'],['/__branch/demo/?x=1','/?x=1'],
     ['/__branch/demo/kontakt/','/kontakt/'],['/__branch/demo/kontakt','/kontakt'],
     ['/__branch/demo/kontakt/?show=1&a=b%20c','/kontakt/?show=1&a=b%20c'],
-    ['/__branch/demo/en/drohnenshow-preise/','/en/drohnenshow-preise/'],
+    ['/__branch/demo/en/prices/','/en/prices/'],
   ]) {
     const res=await get(from);
     assert.equal(res.status,302,from);assert.equal(local(res.headers.location),to,from);
@@ -318,7 +289,7 @@ test('Previews: Deep-Links über __branch/<slug>/<pfad>, ohne gültiges Cookie z
   // Ohne gültiges Cookie (keins, none, Branch entfernt): jede Adresse außer der Übersicht leitet dorthin, mit Pfad und Query.
   for(const cookie of [undefined,'fsb=none','fsb=weg','fsb=Demo','other=1; fsb=../demo']) {
     const headers=cookie?{Cookie:cookie}:{};
-    for(const [from,pfad] of [['/kontakt/','/kontakt/'],['/kontakt','/kontakt'],['/en/drohnenshow-preise/?src=a&b=c%20d','/en/drohnenshow-preise/?src=a&b=c%20d'],
+    for(const [from,pfad] of [['/kontakt/','/kontakt/'],['/kontakt','/kontakt'],['/en/prices/?src=a&b=c%20d','/en/prices/?src=a&b=c%20d'],
       ['/_astro/app.AbCdEf12.js','/_astro/app.AbCdEf12.js'],['/a+b/?q=1+2','/a+b/?q=1+2'],['/x%20y/','/x y/']]) {
       const res=await get(from,headers);
       assert.equal(res.status,302,from+' '+cookie);
