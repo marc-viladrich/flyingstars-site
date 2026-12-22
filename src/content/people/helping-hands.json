@@ -1,0 +1,23 @@
+{
+  "name": "Helping Hands",
+  "order": 7,
+  "founder": false,
+  "names": [
+    "Santi",
+    "Johanna",
+    "Niel",
+    "Tilly",
+    "Marius",
+    "Theresa"
+  ],
+  "role": {
+    "de": "Aushilfen",
+    "en": "Support crew",
+    "nl": "Hulpkrachten"
+  },
+  "bio": {
+    "de": "Helfen beim Auf- und Abbau und sichern unsere Shows mit ab.",
+    "en": "Help set up and take down and keep our shows safe.",
+    "nl": "Helpen bij de op- en afbouw en beveiligen mee onze shows."
+  }
+}

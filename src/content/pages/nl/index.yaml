@@ -327,11 +327,10 @@ sections:
     headline: Stralende drones voor *stralende ogen*
     text: "We willen mensen fascineren, meeslepen en raken. Daarom laten we sinds {{facts.foundedYear}} zien dat onvergetelijke momenten vol magie kunnen zitten – en tegelijk stil, schoon en rekening houdend met anderen kunnen zijn."
     layout: collage
-    # Runde 8 (Marc, 16.12.2026: „1. Zickzack“): vier Porträts, Manuel dazu
+    # Runde 8 (Marc, 16.12.2026: „1. Zickzack“): vier Porträts, Manuel dazu. 21.12.2026 (Marc): wieder die drei Geschäftsführer:innen
     members:
       - personId: ronja-donsbach
       - personId: florian-becker
-      - personId: alejandro
       - personId: erwin-wilms
     _key: k_43486c946660a912fde1
   - type: contactForm

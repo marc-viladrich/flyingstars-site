@@ -5,7 +5,7 @@ import ChopperPeek from '../ChopperPeek.astro';
 import {teamMember} from '../../content/people.mjs';
 import {field} from 'astro-frontend-editor/markers';
 import { forPath } from '../../i18n/server';
-const { localHref, locale, fact } = forPath(Astro.url.pathname);
+const { localHref, locale, fact, t } = forPath(Astro.url.pathname);
 import { renderInlineMarkdown } from '../../lib/markdown';
 // Team: große Porträts mit Vorhang-Reveal (CSS, html.reveal) und Lichtpunkt-Hover; kein Foto-Zoom. Ohne Porträt stehen
 // nur die Initialen da, kein sichtbarer Platzhalter wie „Foto folgt“ (17.11.2026).
@@ -14,6 +14,7 @@ import { optimizedImage, optimizedResponsiveImage } from '../../lib/media';
 import Accent from '../Accent.astro';
 import SectionHead from '../SectionHead.astro';
 import DotField from '../DotField.astro';
+import Icon from '../Icon.astro';
 import { afe, inlineText, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'team' }> & { index: number };
 const { headline, text, members, memberTexts = [], note, cta, secondary, id = `s${Astro.props.index}`, index, kicker, layout, photos = [] } = Astro.props;
@@ -32,7 +33,7 @@ const n = members.length;
 const cols = n <= 5 ? n : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4;
 // Seitenspezifische Rolle/Bio (memberTexts) gehen vor; dann zeigt der Editor-Marker auf die Seite statt auf die Person.
 // Bildbreiten der Fotocollage (--w aus .tp-photos im CSS unten): Desktop im Rahmen 140, Handy im Rahmen 100.
-const PHOTO_SLOTS = [[27, 48], [25, 0], [32, 0], [36, 55], [34, 0], [39, 0], [42, 46], [51, 59]] as const;
+const PHOTO_SLOTS = [[27, 48], [25, 0], [32, 46], [36, 55], [34, 0], [39, 0], [42, 0], [51, 59]] as const;
 const photoSizes = (i: number) => {
   const [dw, mw] = PHOTO_SLOTS[i] ?? [36, 50];
   return `(min-width: 90em) ${Math.round((dw / 140) * 51)}vw, (min-width: 68.8125em) ${Math.round(dw * 0.51)}vw, (min-width: 43.8125em) ${Math.round((dw / 140) * 92)}vw, ${Math.round((mw || dw) * 0.92)}vw`;
@@ -61,10 +62,11 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes={photoSizes(i)} width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
   </div>
   <ul class="tp-people" aria-labelledby={headingId} data-afe={afe(m.list(['members']))}>{crew.map((member, i) => <li class="tp-person" data-chopper-peek={member.personId === 'chopper' ? '' : undefined} data-afe={afe(m.item(['members', i], { collection: 'people', id: member.personId }))}>
-    <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={'srcset' in member.media && member.media.srcset ? '2.625rem' : undefined} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
+    <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={'srcset' in member.media && member.media.srcset ? '2.625rem' : undefined} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : member.names ? <Icon name="hand-helping" size={20} class="tp-group-ico" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
     <div class="tp-body">
       <div class="tp-top"><Name {...field({collection:"people",id:member.personId},["name"])} class="tp-name">{member.name}</Name><span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="tp-role">{member.role}</span></div>
       {member.bio && <p data-afe={afe(bioMark(member))} class="tp-bio" set:html={renderInlineMarkdown(fact(member.bio), locale)} />}
+      {member.names && <p class="tp-names" data-tp-names {...field({collection:"people",id:member.personId},["names"],{mode:"panel"})}>{t('team.withUs')}: <span class="tp-names-all">{member.names.join(', ')}</span><span class="tp-names-one" aria-hidden="true">{member.names.map((name) => <span>{name}</span>)}</span></p>}
     </div>
   </li>)}</ul>
   {crew.some((member) => member.personId === 'chopper') && <ChopperPeek />}
@@ -156,6 +158,13 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   .tc-crew .member:nth-child(3) { left: 46.667cqi; top: 2.5cqi; z-index: 2; }
   .tc-crew .member:nth-child(4) { left: 70cqi; top: 15.5cqi; z-index: 4; }
   .tc-crew .member:nth-child(3) .tc-name { margin-left: 7.67cqi; }
+  /* Startseite mit den drei Geschäftsführer:innen (Marc, 21.12.2026: Manuel wieder raus, „das Dreiergespann von davor“):
+     drei etwas größere Porträts über die volle Breite, die Mitte leicht abgesenkt und überlappend */
+  .tc-crew[data-count="3"] { height: 68cqi; }
+  .tc-crew[data-count="3"] .member { width: 36cqi; }
+  .tc-crew[data-count="3"] .member:nth-child(2) { left: 32cqi; top: 14cqi; }
+  .tc-crew[data-count="3"] .member:nth-child(3) { left: 64cqi; top: 3cqi; }
+  .tc-crew[data-count="3"] .member:nth-child(3) .tc-name { margin-left: auto; }
   /* Ab 5 Mitgliedern: versetztes 3er-Raster statt fester 4er-Zickzack-Koordinaten, damit kein hinzugefügtes Mitglied hinter einem anderen verschwindet (auch sofort per :has() bei Tier-0-Einfügen im Editor) */
   .tc-crew:is([data-many], :has(> :nth-child(5))) { height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); padding-bottom: var(--space-7); }
   .tc-crew:is([data-many], :has(> :nth-child(5))) .member, .tc-crew:is([data-many], :has(> :nth-child(5))) .member:nth-child(n) { position: relative; left: auto; top: auto; width: auto; z-index: calc(var(--i, 0) + 1); }
@@ -183,9 +192,11 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   @media (prefers-reduced-motion: reduce) { .tc-crew .member { animation: none; } }
   @media (--compact) {
     .tc-crew, .tc-crew[data-many] { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); padding-bottom: var(--space-7); }
-    .tc-crew .member, .tc-crew .member:nth-child(n), .tc-crew[data-many] .member:nth-child(n) { position: relative; left: auto; top: auto; width: auto; margin-top: 0; animation: none; }
+    .tc-crew .member, .tc-crew .member:nth-child(n), .tc-crew[data-many] .member:nth-child(n), .tc-crew[data-count] .member:nth-child(n) { position: relative; left: auto; top: auto; width: auto; margin-top: 0; animation: none; }
     .tc-crew .member:nth-child(even) { translate: 0 var(--space-7); }
-    .tc-crew .member:nth-child(3) .tc-name { margin-left: 0; }
+    .tc-crew .member:nth-child(3) .tc-name, .tc-crew[data-count] .member:nth-child(3) .tc-name { margin-left: 0; }
+    /* drei Porträts: eine Reihe, die Mitte abgesenkt */
+    .tc-crew[data-count="3"] { height: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .tc-name { font-size: var(--text-xs); text-wrap: balance; }
   }
   @media (--grid-expanded) {
@@ -252,6 +263,15 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   .tp-name { margin: 0; font: 500 var(--text-md)/1.35 var(--display); color: var(--text); }
   .tp-role { font-size: var(--text-sm); color: var(--amber); }
   .tp-bio { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+  /* Gruppe ohne Porträt (Helping Hands, Runde 53): Lucide-Hand statt Initialen, die Namen wechseln einzeln (Skript unten).
+     Ohne Skript, bei reduzierter Bewegung und bei globaler Pause steht die ganze Liste da; Screenreader lesen immer die Liste. */
+  .tp-avatar :global(.tp-group-ico) { color: var(--muted); }
+  .tp-names { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+  .tp-names-one { display: none; }
+  .tp-names.is-rotating .tp-names-all { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tp-names.is-rotating .tp-names-one { display: inline-grid; vertical-align: bottom; }
+  .tp-names-one > span { grid-area: 1 / 1; color: var(--text); opacity: 0; translate: 0 0.3em; transition: opacity var(--dur-standard) var(--ease-default), translate var(--dur-standard) var(--ease-default); }
+  .tp-names-one > span.is-on { opacity: 1; translate: 0 0; }
   @media (--phone-wide) { .tp-people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (--team-split) {
     /* Text links, Collage rechts wie in allen anderen Sections (Marc, 16.12.2026) */
@@ -269,17 +289,37 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     .tp-photo:nth-child(1), .tp-photo:nth-child(2) { display: none; }
   }
   @media (--mobile) {
-    /* Handy: vier Bilder (Flo, Mast, Laptop, Funkgerät) in einem eigenen Rahmen von 100 × 75 */
+    /* Handy: vier Bilder (Flo, Mast, Teambild, Funkgerät) in einem eigenen Rahmen von 100 × 75. Rechts unten steht das
+       Teambild mit Ronja statt des Laptops im Dunkeln (Marc, 21.12.2026: sonst ist Ronja auf keinem Bild zu sehen) */
     .tp-photos { --fx: 0; --fw: 100; --fh: 75; max-width: 34rem; margin-inline: auto; }
-    .tp-photo:nth-child(2), .tp-photo:nth-child(3), .tp-photo:nth-child(5), .tp-photo:nth-child(6) { display: none; }
-    .tp-photo:nth-child(1) { --x: 0; --y: 11; --w: 48; --h: 30; z-index: 1; object-position: 50% 40%; }
+    .tp-photo:nth-child(2), .tp-photo:nth-child(5), .tp-photo:nth-child(6), .tp-photo:nth-child(7) { display: none; }
+    .tp-photo:nth-child(1) { --x: 0; --y: 11; --w: 48; --h: 30; z-index: 2; object-position: 50% 40%; }
     .tp-photo:nth-child(4) { --x: 45; --y: 0; --w: 55; --h: 33; }
-    .tp-photo:nth-child(7) { --x: 54; --y: 30; --w: 46; --h: 30; }
-    .tp-photo:nth-child(8) { --x: 3; --y: 36; --w: 59; --h: 39; }
+    /* Das Teambild steht im HTML vor dem Mast; z-index hält die Stapelung wie zuvor mit dem Laptop: Flo vorn, dann
+       Funkgerät, dann Teambild, hinten der Mast. Ronja steht im Teambild links: das Funkgerät rückt an die linke Kante
+       (x 0 statt 3), damit es ihr Gesicht nicht verdeckt */
+    .tp-photo:nth-child(3) { --x: 54; --y: 30; --w: 46; --h: 30; z-index: 1; object-position: 50% 30%; }
+    .tp-photo:nth-child(8) { --x: 0; --y: 36; --w: 59; --h: 39; z-index: 1; }
   }
 </style>
 
 <script>
+  // Helping Hands: ein Name nach dem anderen (Runde 53, Marc 21.12.2026). Nur mit Bewegung erlaubt und sichtbarer Liste;
+  // sonst bleibt die vollständige Liste stehen.
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('motion-paused');
+  for (const line of document.querySelectorAll<HTMLElement>('[data-tp-names]')) {
+    const names = [...line.querySelectorAll<HTMLElement>('.tp-names-one > span')];
+    if (names.length < 2) continue;
+    let i = 0, timer = 0, visible = false;
+    const show = () => names.forEach((n, k) => n.classList.toggle('is-on', k === i));
+    const tick = () => { if (still() || !visible || document.hidden) return; i = (i + 1) % names.length; show(); };
+    const sync = () => { const on = !still(); line.classList.toggle('is-rotating', on); if (on) show(); };
+    sync(); timer = window.setInterval(tick, 2600);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(line);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', sync);
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    void timer;
+  }
   // Antippen macht ein Collagenbild aktiv (Touch hat kein Hover); auf Geräten mit Zeiger übernimmt :hover.
   for (const photos of document.querySelectorAll<HTMLElement>('.tp-photos')) {
     photos.addEventListener('click', (event) => {
