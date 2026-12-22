@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/drohnen-kennzeichen"
-title: "Drohnenkennzeichen: Regeln, Kennzeichnungspflicht & eID"
+title: "Drohnenkennzeichen – Vorschriften und eID"
 description: "Alles zum Drohnen Kennzeichen: Kennzeichnungspflicht, Betreiber-ID/eID, Plakettenarten und praktische Hinweise für einen sicheren Flug"
 date: "2026-07-05"
 updated: "2026-09-22"

@@ -1,4 +1,4 @@
-title: "Droneshow voor jullie bruiloft boeken: magische momenten"
+title: "Een droneshow boeken voor jullie bruiloft"
 description: "Schilder jullie liefdesverhaal aan de hemel ✓ {{facts.showsFloor.plus}} shows ✓ Gezinsvriendelijk & weinig moeite ☎︎ {{contact.phone.international}}"
 noindex: false
 image: /media/wordpress/e5335e03c0f24b635a352d38986c5c1699fe65d337d73502a9a20db4b558f8c9.jpg
@@ -236,13 +236,13 @@ sections:
     tags:
       - hochzeit-moritz
     _key: k_9db54091e8c639b6fa66
-translationSourceHash: fad559e53eb21623ee5fe8f702fcd5ebd463d37c0fb355fb261416d852bab425
+translationSourceHash: b8502b4f8e6aad043425eaa018b1b8fad5918071aafe0b10fbf16dcaa4073018
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: fad559e53eb21623ee5fe8f702fcd5ebd463d37c0fb355fb261416d852bab425
+  sourceFingerprint: b8502b4f8e6aad043425eaa018b1b8fad5918071aafe0b10fbf16dcaa4073018
   fields:
     - address: /description
       sourceFingerprint: 1fa22952e90377d3575c80b1c9bb9c439d1ed69315feb680698dda474bc79cb2
@@ -801,6 +801,6 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /title
-      sourceFingerprint: ed8071c3414e2cfcd79bef4f0727dc51268a091415c386b1e268b98092d35be0
-      targetFingerprint: 33c5cb24e5deb3f551122c1952381612cc914ead6f9b490c9c918d28ca966c61
-      status: adopted-existing
+      sourceFingerprint: fbc7720da4fc97689515bf8469c81443ee6d1a13760876560b4439f452868dcd
+      targetFingerprint: c89ea75a2c528c7d42f620c5c3adb90c28510f351a3d42245fc157e918984b7a
+      status: reviewed

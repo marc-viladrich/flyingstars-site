@@ -12,7 +12,7 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4617
 ```
 
-In einem zweiten Terminal. Das mobile Lighthouse-Profil nutzt die Standarddrosselung. Desktop nutzt das eingebaute Desktop-Profil. Die Durchläufe laufen sequenziell, jeweils mit der standardmäßigen Rücksetzung des Browser-Speichers. Die Startseite bekommt Deutsch als Browsersprache, damit ihre Spracherkennung auf `/` bleibt.
+In einem zweiten Terminal. Das mobile Lighthouse-Profil nutzt die Standarddrosselung. Desktop nutzt das eingebaute Desktop-Profil. Die Durchläufe laufen sequenziell, jeweils mit der standardmäßigen Rücksetzung des Browser-Speichers.
 
 ```bash
 export PATH=/opt/homebrew/bin:$PATH

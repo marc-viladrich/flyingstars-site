@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/drohnenshow-china-weltrekorde-technik"
-title: "Drohnenshow China: Weltrekorde, Technik & magische Lichtshows"
+title: "Drohnenshows in China – Rekorde und Technik"
 description: "Die spektakulärsten Drohnenshows in China im Überblick – mit Weltrekorden, die Technik dahinter und Videos."
 date: "2026-06-30"
 updated: "2026-09-22"

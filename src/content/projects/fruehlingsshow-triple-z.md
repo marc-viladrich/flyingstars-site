@@ -32,7 +32,7 @@
     "order": 20,
     "name": "Frühlingsshow Triple Z",
     "meta": {
-      "title": "Frühlingsshow Triple Z · Drohnenshow mit LED-Bildern",
+      "title": "Frühlingsshow mit Drohnen bei Triple Z",
       "description": "300 Drohnen als Drache, LED-Wand und Porträts: unsere Frühlingsshow am Triple Z in Essen, Drohne für Drohne aus der Showdatei."
     },
     "cardTitle": "Frühlingsshow Triple Z: Fabelwesen, LED-Bilder und Porträts",

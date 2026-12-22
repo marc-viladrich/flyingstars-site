@@ -4,7 +4,7 @@ import SectionHead from '../SectionHead.astro';
 import { localizedCollection } from '../../i18n/content';
 import { forPath } from '../../i18n/server';
 const { t, localHref } = forPath(Astro.url.pathname);
-import { localeFromPath } from '../../i18n/routing.mjs';
+import { localeFromPath, sourcePath } from '../../i18n/routing.mjs';
 const locale = localeFromPath(Astro.url.pathname);
 // FAQ im Prototyp-Layout (Kopf links, Fragen rechts). Mit `groups` erscheinen die Fragen in Gruppen mit eigener
 // Zwischenüberschrift; mit `closing` folgt der Abschluss „Eure Frage ist nicht dabei?“ mit Anrufen/Schreiben.
@@ -42,7 +42,17 @@ const photo = closing?.image ? await optimizedImage(closing.image.src, 640) : un
 // FAQ-Seite (mit Gruppen): Fragen als Überschriften (Moritz: H2 Gruppe, H3 Frage) und strukturierte Daten (FAQPage)
 const Q = groups?.length ? (index === 0 ? 'h3' : 'h4') : undefined;
 const plainText = (md: string) => factText(md, locale, { markdown: true }).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim();
-const ld = groups?.length ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: blocks.flatMap((b) => b.items.map(({ entry }) => ({ '@type': 'Question', name: stripSoftHyphens(entry.data.question), acceptedAnswer: { '@type': 'Answer', text: stripSoftHyphens(plainText(entry.body ?? '')) } }))) }).replace(/</g, '\\u003c') : undefined;
+// Auf der Startseite sind die Fragen Teil der Seite. Nur die FAQ-Seite selbst ist eine FAQPage.
+const home = sourcePath(Astro.url.pathname) === '/';
+const questions = groups?.length || home ? blocks.flatMap(block => block.items.map(({ entry }) => ({
+  '@type': 'Question', name: stripSoftHyphens(entry.data.question),
+  acceptedAnswer: { '@type': 'Answer', text: stripSoftHyphens(plainText(entry.body ?? '')) },
+}))) : [];
+const ld = questions.length ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@id': new URL(Astro.url.pathname + '#webpage', Astro.site).href,
+  ...(groups?.length ? { '@type': 'FAQPage', mainEntity: questions } : { '@type': 'WebPage', hasPart: questions }),
+}).replace(/</g, '\\u003c') : undefined;
 ---
 <section class:list={['section', { 'faq-grouped': groups?.length }]} id={id} aria-labelledby={headingId}>
   {/* Mit Gruppen (FAQ-Seite): Kopf oben, je Gruppe links die Kategorie, die beim Scrollen mitläuft (sticky), rechts die

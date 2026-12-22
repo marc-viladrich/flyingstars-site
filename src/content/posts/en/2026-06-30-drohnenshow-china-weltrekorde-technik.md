@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/en/drone-show-china"
-title: "Drone Show China: World Records & Magical Light Shows"
+title: "Drone shows in China – technology and records"
 description: "Experience the most spectacular drone shows in China – with world records, AI-powered technology, and fascinating lights | Flying Stars"
 date: "2026-06-25"
 updated: "2026-07-07"

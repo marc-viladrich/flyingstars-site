@@ -307,13 +307,13 @@ sections:
     tags:
       - indoor-moritz
     _key: k_b9b4c25755db13474604
-translationSourceHash: fe23b0b06fb4215a797453dde4106e9d10996c893e9ff1d3e761140316808a4b
+translationSourceHash: b1d8e4d2f1bf9b106a6be305afa7901328f4f6f506e29d95cc969d3c2115c729
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: fe23b0b06fb4215a797453dde4106e9d10996c893e9ff1d3e761140316808a4b
+  sourceFingerprint: b1d8e4d2f1bf9b106a6be305afa7901328f4f6f506e29d95cc969d3c2115c729
   fields:
     - address: /description
       sourceFingerprint: a815e7ebf7b50555efd69128787b9602f9e60a44f38d7d3d56341ac8f6ef1df3
@@ -1072,6 +1072,6 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /title
-      sourceFingerprint: eb95af85a46db33d5902b0242db459276a05f9a8af51a533164defa1ae6d376b
+      sourceFingerprint: 02dc2b024f77978b13caaeb1bda17a1935355b57b1a3d673a0031d755c1990e9
       targetFingerprint: c5e5ba69cedb5cc761c854ae292864c7d18cd99359d617cea3b28aee5baa249b
-      status: adopted-existing
+      status: reviewed

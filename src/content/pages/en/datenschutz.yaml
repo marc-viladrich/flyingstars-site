@@ -40,7 +40,7 @@ sections:
 
       **Fonts, images and videos.** We deliver fonts, images and videos exclusively from our own server. No content from third-party providers is loaded for this.
 
-      **Session storage in the browser.** For individual features, the page keeps details in your browser's session storage, which is cleared when you close the tab: your language choice, whether motion is paused, and the progress of the form and show configurator. These details leave your browser only when you submit an enquiry. The legal basis is Section 25(2) no. 2 TDDDG, because the storage is strictly necessary for the features you request.
+      **Session storage in the browser.** For individual features, the page keeps details in your browser's session storage, which is cleared when you close the tab: whether motion is paused and the progress of the form and show configurator. These details leave your browser only when you submit an enquiry. The legal basis is Section 25(2) no. 2 TDDDG, because the storage is strictly necessary for the features you request.
 
       **Links to other services.** The website links to Calendly (appointment booking), WhatsApp and social networks. These services are not embedded; their providers receive data only when you open a link. Their privacy policies then apply.
 
@@ -55,13 +55,13 @@ sections:
       Last updated: 15 December 2026
     _key: k_80839b70c619f180158b
     mediaSide: right
-translationSourceHash: 189ba0c44d20e6284f4e71f744322f2c909960865c212a8366bd1f3b0f8b57eb
+translationSourceHash: dc80d5b7777c82d23401102c438f457849f290ac399dd0486e905b0eb3e43736
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 189ba0c44d20e6284f4e71f744322f2c909960865c212a8366bd1f3b0f8b57eb
+  sourceFingerprint: dc80d5b7777c82d23401102c438f457849f290ac399dd0486e905b0eb3e43736
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -75,8 +75,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_80839b70c619f180158b/body
-      sourceFingerprint: 273bd59c9fa18b8b230af75b156f9bab317e7eb5ceac0238cf507e985d6a0984
-      targetFingerprint: e4f02e94d334de7542c71d6c80f1bbe5dd5b3a404f55ad0e67e42834d0f6a277
+      sourceFingerprint: 9f1a6dc46ba20208dc268b9edea1d17556511ea493e1324d54cf0b3434e09c58
+      targetFingerprint: 1c049d2bdaba388d940f7c21522178e113a1126c033ac719dc6e4424fbd02ba1
       status: reviewed
     - address: /sections/@k_80839b70c619f180158b/cta
       sourceFingerprint: e96e217609964868341df54c8819af9ad2940564bf5e56ff9c8d434c1872aac4

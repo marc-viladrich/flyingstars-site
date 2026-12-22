@@ -1,7 +1,5 @@
 /** Locale and URL identities. Content IDs/slugs, anchors, query values and assets stay stable. */
 export const LOCALES = ['de', 'en', 'nl'];
-export const LOCALE_CHOICE_KEY = 'flyingstars:language';
-export const LOCALE_SWITCHED_COOKIE = 'fs-language-switched';
 export const LOCALE_NAMES = { de: 'Deutsch', en: 'English', nl: 'Nederlands' };
 import {SECTION_SLUGS,PAGE_PATHS,POST_SLUGS,PROJECT_SLUGS} from './url-slugs.mjs';
 export const localeFromPath = (path) => /^\/(en|nl)(?:\/|$)/.exec(path)?.[1] ?? 'de';

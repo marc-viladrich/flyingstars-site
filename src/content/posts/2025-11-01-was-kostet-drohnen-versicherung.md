@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/was-kostet-drohnen-versicherung"
-title: "Was kostet die Drohnen-Versicherung: Ein Überblick"
+title: "Was kostet eine Drohnenversicherung?"
 description: "Drohnen-Versicherung kosten: Verstehe Abdeckungsoptionen und wann eine Versicherung Pflicht ist. | Flying Stars"
 date: "2025-11-01"
 updated: "2026-09-18"

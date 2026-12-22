@@ -6,7 +6,7 @@ import { mobileHeroStart } from './mobile-hero-start.ts';
 const fallback = { src: '/mobile-h264.mp4', codec: 'h264' };
 const preferred = { src: '/mobile-av1.mp4', codec: 'av1', contentType: 'video/mp4', width: 640, height: 360, bitrate: 390000, fps: 25 };
 
-function start({ first = true, reduced = false, saveData = false, paused = false, hidden = false, redirecting = false, wide = false, hash = '', navigation = 'navigate', supportAV1 = false, probe } = {}) {
+function start({ first = true, reduced = false, saveData = false, paused = false, hidden = false, wide = false, hash = '', navigation = 'navigate', supportAV1 = false, probe } = {}) {
   let notify;
   class Observer {
     constructor(callback) { notify = callback; }
@@ -28,7 +28,6 @@ function start({ first = true, reduced = false, saveData = false, paused = false
     document: {
       hidden,
       documentElement: {
-        hasAttribute: () => redirecting,
         classList: { contains: () => paused },
       },
       querySelector: () => first ? reel : null,
@@ -60,7 +59,7 @@ test('the parser starts one prepared mobile rendition with the normal decoder de
 test('preparation skips restricted and potentially offscreen navigations', async () => {
   for (const options of [
     { reduced: true }, { saveData: true }, { paused: true }, { hidden: true },
-    { redirecting: true }, { first: false }, { wide: true }, { hash: '#anfrage' }, { navigation: 'back_forward' },
+    { first: false }, { wide: true }, { hash: '#anfrage' }, { navigation: 'back_forward' },
   ]) {
     const { requests, reel } = start({ ...options, probe: () => assert.fail('unexpected codec probe') });
     assert.equal(reel.mobileRendition, undefined);

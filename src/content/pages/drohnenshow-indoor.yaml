@@ -1,7 +1,7 @@
 # Landingpage Indoor nach Moritz' Webtext (15.11.2026, „Webtext Indoor FlyingStars“): Abschnittsfolge, Überschriften und Texte
 # wortgetreu, Ansprache „ihr“. Route bleibt /drohnenshow-indoor/ (Moritz: /drohnenshow/indoor/, Umstellung offen).
 # Zahlen nach Moritz; Preis, Drohnenzahl, Deckenhöhe und Showdauer als Faktenplatzhalter (show-extras.json, show-duration.json).
-title: Magische Indoor-Drohnenshow buchen (20+ Drohnen)
+title: "Indoor-Drohnenshow ab 20 Drohnen buchen"
 description: "Indoor-Drohnenshows für Messen, Konzerte & Co. ✓ Projekte u.a. für Siemens ✓ Ab {{offer.indoor.priceAmount}} ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/7522153bb44c91be46b6a680b05d7611759838e1ecfe1c2c32a5b8f6e0da28a1.jpg
 sections:

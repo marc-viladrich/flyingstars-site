@@ -9,15 +9,16 @@ import '../styles/fonts.css';
 import '../styles/global.css';
 // Himmel: Schwarm, Punktübergänge zwischen Sections, Schriftstärke der Verlaufsworte (docs/himmel.md)
 import '../styles/himmel.css';
+import { PRICE_MODEL, fromPrice } from '../content/price-model.mjs';
+import { themeColor } from '../lib/site-icons';
 import { getSite } from '../site.config';
 const site = getSite(forPath(Astro.url.pathname).locale);
 import Logo from '../components/Logo.astro';
 import logoDots from '../data/logo-dots.json';
 import Icon from '../components/Icon.astro';
 import { OG_BRAND, OG_WIDTH, OG_HEIGHT, ogImagePath } from '../lib/og-image.mjs';
-import { LOCALES, LOCALE_CHOICE_KEY, localeFromPath, sourcePath, localizedHref, type Locale } from '../i18n/routing.mjs';
+import { LOCALES, localeFromPath, sourcePath, localizedHref, type Locale } from '../i18n/routing.mjs';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
-import homeLanguage from '../scripts/home-language.js?raw';
 import editorMotion from '../scripts/editor-motion.js?raw';
 import { mobileHeroStart } from '../scripts/mobile-hero-start';
 import { CONTACT } from '../components/people';
@@ -53,13 +54,51 @@ const noindex = pageNoindex || process.env.AFE_MODE === 'editor';
 const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 const locale = localeFromPath(Astro.url.pathname);
 const title = factText(rawTitle, locale);
+const pageTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
+const pageDescription = factText(description, locale);
 const current = sourcePath(Astro.url.pathname);
 // Case pages and project details belong to the "Projekte" area of the main navigation.
 // Fallstudien übergeben navSection="/referenzen/" und gehören damit zum Bereich „Referenzen“.
 const section = navSection;
 const navState = (href: string) => current === href ? 'page' : section === href ? 'true' : undefined;
 const social = socialImage ?? { src: image ? ogImagePath(image) : OG_BRAND.src, width: OG_WIDTH, height: OG_HEIGHT };
-const socialAlt = imageAlt ?? (image || socialImage ? `${title} | FlyingStars` : OG_BRAND.alt);
+const socialUrl = new URL(social.src, Astro.site).href;
+const socialAlt = imageAlt || (image || socialImage ? pageTitle : OG_BRAND.alt[locale]);
+const home = new URL('/', Astro.site).href;
+const publisher = { '@id': home + '#organization' };
+const website = { '@id': home + '#website' };
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage', '@id': canonical.href + '#webpage', url: canonical.href,
+      name: pageTitle, description: pageDescription, inLanguage: locale,
+      isPartOf: website, publisher, image: socialUrl,
+      mainEntity: current === '/' ? {
+        '@type': 'Service', '@id': home + '#drone-shows', provider: publisher,
+        name: { de: 'Drohnenshows', en: 'Drone shows', nl: 'Droneshows' }[locale],
+        description: site.description,
+        areaServed: { de: 'Weltweit', en: 'Worldwide', nl: 'Wereldwijd' }[locale],
+        offers: {
+          '@type': 'Offer', url: new URL(localHref('/drohnenshow-preise/'), Astro.site).href,
+          priceSpecification: {
+            '@type': 'PriceSpecification', priceCurrency: 'EUR', valueAddedTaxIncluded: false,
+            minPrice: fromPrice(PRICE_MODEL.base.drones),
+          },
+        },
+      } : undefined,
+    },
+    {
+      '@type': 'WebSite', ...website, url: home, name: site.name, inLanguage: LOCALES, publisher,
+    },
+    {
+      '@type': 'Organization', ...publisher, url: home, name: site.name, legalName: CONTACT.post[0],
+      foundingDate: factText('{{facts.foundedYear}}', locale), logo: new URL('/icon-512.png', home).href,
+      address: CONTACT.post.slice(1).join(', '),
+      email: CONTACT.email, telephone: CONTACT.phone.href.slice(4), sameAs: SOCIAL.map(({ href }) => href),
+    },
+  ],
+};
 const OG_LOCALES: Record<Locale, string> = { de: 'de_DE', en: 'en_US', nl: 'nl_NL' };
 // Vollflächig: Startseite, Preisseite und Fallstudien (diese kommen mit navSection, die Übersicht /referenzen/ nicht)
 const fullBleed = bleed || ['/', '/drohnenshow-preise/'].includes(current) || (navSection === '/referenzen/' && current !== '/referenzen/');
@@ -75,43 +114,45 @@ const footerBrandRaw = t('site.droneShowsForBusinessesCitiesFestivalsAndWeddings
 const footerEcoRaw = t('base.100GreenElectricityForTheEntireFleet');
 ---
 <!doctype html>
-<html lang={locale} style="background:#0f0d0c">
+<html lang={locale} style={`background:${themeColor}`}>
   <head>
     <meta charset="utf-8" />
     <!-- dunkler Grund vom ersten Frame an, schon bevor das CSS geladen ist (kein weißes Aufblitzen beim Seitenwechsel) -->
     <meta name="color-scheme" content="dark" />
-    {Astro.url.pathname === '/' && process.env.AFE_MODE !== 'editor' && (
-      <script
-        is:inline
-        data-home-locale-routes={JSON.stringify(Object.fromEntries(LOCALES.map((language) => [language, localizedHref('/', language)])))}
-        data-locale-choice-key={LOCALE_CHOICE_KEY}
-        set:html={homeLanguage}
-      ></script>
-    )}
+    <meta name="theme-color" content={themeColor} />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     {/* Above-the-fold fonts: Space Grotesk drives headlines (high priority); Inter uses metric-matched fallback so CSS and LCP hero media finish first. */}
     <link rel="preload" href="/fonts/space-grotesk-0.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-400-700-v1.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {/* Markenzusatz nur, wenn der Titel FlyingStars nicht schon nennt (Moritz' Titel für Über uns, Nachhaltigkeit, Presse) */}
-    <title>{title.includes(site.name) ? title : `${title} | ${site.name}`}</title>
-    <meta name="description" content={factText(description,locale)} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonical} />
     {/* Search-Console-Bestätigung von FlyingStars, von der alten WordPress-Seite übernommen. Nicht entfernen, sonst verlieren alle Nutzer den Zugang zur Property. */}
     <meta name="google-site-verification" content="ViEL5UmgbNoJ1MtWHGkn3riPfzBPa4dY1fu8KXjbJNI" />
     {!noindex && <>{alternateLocales.map((language) => <link rel="alternate" hreflang={language} href={new URL(localizedHref(sourcePath(canonical.pathname), language), Astro.site)} />)}{alternateLocales.includes('de') && <link rel="alternate" hreflang="x-default" href={new URL(localizedHref(sourcePath(canonical.pathname), 'de'), Astro.site)} />}</>}
-    {noindex && <meta name="robots" content="noindex" />}
-    <meta property="og:title" content={`${title} | FlyingStars`} />
-    <meta property="og:description" content={factText(description,locale)} />
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
-    {social && <meta property="og:image" content={new URL(social.src, Astro.site)} />}
-    {social && <meta property="og:image:width" content={String(social.width)} />}
-    {social && <meta property="og:image:height" content={String(social.height)} />}
-    {social && <meta property="og:image:alt" content={socialAlt} />}
+    <meta property="og:image" content={socialUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(social.width)} />
+    <meta property="og:image:height" content={String(social.height)} />
+    <meta property="og:image:alt" content={socialAlt} />
     <meta property="og:locale" content={OG_LOCALES[locale]} />
-    <meta property="og:site_name" content="FlyingStars" />
-    <meta name="twitter:card" content={social ? 'summary_large_image' : 'summary'} />
+    {alternateLocales.filter(language => language !== locale).map(language => <meta property="og:locale:alternate" content={OG_LOCALES[language]} />)}
+    <meta property="og:site_name" content={site.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={socialUrl} />
+    <meta name="twitter:image:alt" content={socialAlt} />
     <slot name="head" />
+    {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     {/* UI-Wörterbuch der Seitensprache vor allen Modul-Skripten (defer läuft in Dokumentreihenfolge), siehe src/i18n/ui.mjs */}
     <script is:inline defer data-fs-ui src={`/media/i18n/${locale}.js`}></script>
     <link rel="sitemap" href="/sitemap-index.xml" />

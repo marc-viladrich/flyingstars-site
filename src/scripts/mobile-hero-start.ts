@@ -14,7 +14,6 @@ function prepareMobileHero(
 ) {
   const mobile = matchMedia(mobileQuery);
   const permitted = () => mobile.matches && !location.hash && scrollY === 0
-    && !document.documentElement.hasAttribute('data-language-redirecting')
     && wanted({ trigger: 'ambient', policy: policy(), visible: true, choice: null, hovered: false, touch: false, wide: true });
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   if (navigation?.type === 'back_forward' || !permitted() || !('MutationObserver' in window)) return;
