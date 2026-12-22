@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/drohnen-fliegen-nachts-dunkel"
-title: "Drohnen im Dunkeln fliegen – Tipps und Regeln"
+title: "Drohnen im Dunkeln fliegen – Was du wissen musst"
 description: "Drohnen im Dunkeln fliegen - Alles, was du wissen musst. Rechtliches und Sicherheitstipps für den Flug bei Nacht."
 date: "2025-03-31"
 updated: "2026-09-22"

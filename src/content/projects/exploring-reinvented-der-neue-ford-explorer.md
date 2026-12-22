@@ -33,7 +33,7 @@
     "order": 3,
     "name": "Ford Explorer",
     "meta": {
-      "title": "{{project.exploring-reinvented-der-neue-ford-explorer.drones}} Drohnen für den neuen Ford Explorer",
+      "title": "Exploring Reinvented: {{project.exploring-reinvented-der-neue-ford-explorer.drones}} Drohnen für den neuen Ford Explorer",
       "description": "Launch-Clip für den elektrischen Ford Explorer: {{project.exploring-reinvented-der-neue-ford-explorer.drones}} Drohnen über dem Ford Electric Vehicle Center in Köln, gedreht mit Cinequads für die Agentur Envy Create."
     },
     "cardTitle": "Exploring Reinvented: Der neue Ford Explorer",

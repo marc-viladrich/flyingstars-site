@@ -1,4 +1,4 @@
-title: "Drone shows for advertising and marketing"
+title: "Drone shows for advertising & marketing ({{facts.showsFloor.plus}} shows)"
 description: Your logo, product & claim on the world's biggest stage ✓ incl. Spotify, L’Oréal, E.ON ☎︎ {{contact.phone.international}}
 noindex: false
 image: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
@@ -283,12 +283,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: ac79bc65647c4b9fdf2b55f53520bf1da7971d3ac1b5a55be7c1da5fd60abf3a
+translationSourceHash: 11896e54cad9e8e0df2df00caecb37b3d0e6d58c4015a7e3cdd952e5363f9a24
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: ac79bc65647c4b9fdf2b55f53520bf1da7971d3ac1b5a55be7c1da5fd60abf3a
+  sourceFingerprint: 11896e54cad9e8e0df2df00caecb37b3d0e6d58c4015a7e3cdd952e5363f9a24
   fields:
     - address: /description
       sourceFingerprint: 1a7080b35c75aca7b414a3d360c12e7862cd86ad071a634556d93e09bd971eb4
@@ -891,6 +891,6 @@ translationEvidence:
       targetFingerprint: bfe51e56394deaf44a1e0f4b9f9b16c56c1afbdd36d13f0eb38b9b3ffd2bdcb1
       status: reviewed
     - address: /title
-      sourceFingerprint: b289b4d447b07a5c9ea5e1f685e7348b05df784ffce12c2aeb8f7304b29ee4ab
-      targetFingerprint: 6d15c0af79dee16537e2fa08a205a9ef340f28afe372948996ae825cd612f035
+      sourceFingerprint: afbbb46694cb8cac39689ae8fcfc739b4997a7b012ccbf97b1e054f42e560fb5
+      targetFingerprint: 9f1580a467d928fae6262ef5e25b3fc139927cdc582958d0b23ded217fdb4ecb
       status: reviewed

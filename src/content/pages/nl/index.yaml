@@ -1,4 +1,4 @@
-title: "Droneshow boeken – {{facts.showsFloor.plus}} shows wereldwijd"
+title: "Droneshow boeken bij de aanbieder met {{facts.showsFloor.plus}} shows"
 description: Voor bedrijven, steden & particulieren in DACH & wereldwijd ✓ o.a. VW, NFL & Umwelthilfe ✓ Vanaf {{price.from}} ☎︎ {{contact.phone.international}}
 noindex: false
 sections:
@@ -1168,5 +1168,5 @@ translationEvidence:
       status: reviewed
     - address: /title
       sourceFingerprint: af8bd5bd027e3573f7a564de3a259eefbe8b72e150b1b2a6b17e7095033a74f2
-      targetFingerprint: db8e29dfc5162a809f2ab49e497d7645deaa27f1c9585d67acf32df0541045da
+      targetFingerprint: 1dde2b863f5a183fa3c35b22f12188498c51a896b107a08c7de226246ad1babf
       status: reviewed

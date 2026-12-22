@@ -1,7 +1,7 @@
 ---
 authorId: "florian-becker"
 legacyPath: "/niederlande-feuerwerk-verbot"
-title: "Feuerwerksverbot in den Niederlanden 2026"
+title: "Niederlande Feuerwerk Verbot: Auswirkungen auf Silvester 2026"
 description: "Ab 2026 gilt in den Niederlanden ein Feuerwerksverbot. Warum Drohnenshows die nachhaltige Alternative sein könnten, erfährst du hier."
 date: "2025-07-14"
 updated: "2025-08-05"
