@@ -60,6 +60,9 @@ const form = document.querySelector("#cfg");
 if (form) {
   const $ = (s) => document.querySelector(s);
   let current = null, first = true, segment = 0;
+  // Das gewählte Motiv steht zuerst allein auf der Bühne (partial), die übrige Runde folgt. Vor/Zurück und die Spur warten so
+  // lange (queued) und gelten dann für die ganze Runde. onStage und whole: Auswahl auf der Bühne und letzte vollständige.
+  let partial = false, queued = null, onStage = null, whole = null;
   // Marc 02.12.2026: neu freigeschaltete Motive leuchten in der Spur bunt auf und bleiben so, bis sie einmal gespielt
   // wurden (Index des Motivs im Anlass = segment); die Namen werden bewusst nicht eingeblendet
   const unseen = new Set();
@@ -121,7 +124,21 @@ if (form) {
   // ---------- Vorführ-Steuerung ----------
   const count = () => current?.beats.length ?? 1;
   /** One step through the pictures, round the loop; the figure interludes of SPARK are skipped (one click, one picture). */
-  const stepTo = (dir) => { let k = field.beat(); do k = (k + dir + count()) % count(); while (current?.beats[k]?.interlude && k !== field.beat()); field.goto(k); };
+  const stepTo = (dir) => {
+    let k = field.beat() + dir;
+    if (partial && (k < 0 || k >= count())) { afterRound(() => stepTo(dir)); return; }
+    for (k = (k + count()) % count(); current?.beats[k]?.interlude && k !== field.beat();) k = (k + dir + count()) % count();
+    field.goto(k);
+  };
+  /** Führt einen Sprung aus, sobald die ganze Runde steht (sonst sofort). Der letzte Wunsch zählt. */
+  const afterRound = (jump) => {
+    if (!partial) { jump(); return; }
+    queued = jump; player.setAttribute("aria-busy", "true");
+  };
+  const roundReady = () => {
+    partial = false; player.removeAttribute("aria-busy");
+    const jump = queued; queued = null; return jump;
+  };
   /** The picture under a point of the track (0..1); interludes snap to the motif they lead into. */
   const beatAt = (x) => {
     const tl = field.timeline(); if (!tl) return 0;
@@ -132,6 +149,8 @@ if (form) {
   };
   function drawTrack(tl, preview) {
     if (!tl) return;
+    // bis die Runde vollständig ist, behält die Spur ihre Marken und nennt nur das Bild auf der Bühne
+    if (partial) { track.setAttribute("aria-valuetext", tl.beats[tl.beat].caption); return; }
     if (drawn !== tl.beats) {
       // one mark per picture, its width the picture's estimated time; a new motif starts with a wider gap
       drawn = tl.beats;
@@ -223,7 +242,7 @@ if (form) {
   });
   track.addEventListener("pointerleave", () => { if (!scrubbing && !keyboardFocus(track)) hideTip(); });
   const release = (e) => {
-    if (!scrubbing) return; scrubbing = false; const k = beatAt(trackX(e)); field.goto(k); drawTrack(field.timeline());
+    if (!scrubbing) return; scrubbing = false; const x = trackX(e); afterRound(() => { field.goto(beatAt(x)); drawTrack(field.timeline()); });
     if (e.pointerType !== "mouse") hideTip();
   };
   track.addEventListener("pointerup", release);
@@ -233,8 +252,8 @@ if (form) {
   track.addEventListener("keydown", (e) => {
     const keys = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
     if (e.key in keys) stepTo(keys[e.key]);
-    else if (e.key === "Home") field.goto(0);
-    else if (e.key === "End") { let k = count() - 1; while (k > 0 && current?.beats[k - 1]?.segment === current?.beats[k]?.segment) k--; field.goto(k); }
+    else if (e.key === "Home") afterRound(() => field.goto(0));
+    else if (e.key === "End") afterRound(() => { let k = count() - 1; while (k > 0 && current?.beats[k - 1]?.segment === current?.beats[k]?.segment) k--; field.goto(k); });
     else return;
     e.preventDefault();
   });
@@ -394,11 +413,28 @@ if (form) {
   // picture keeps the stage's size and gets denser
   const size = () => logoMode ? 1 : Math.min(1, Math.sqrt(drones / SHOW_PACKAGES.ODYSSEY.base));
   const cache = new Map();
+  // Eine Runde hält je nach Drohnenzahl 10 bis 40 MB; die letzten drei reichen fürs Zurückschalten.
+  const CACHE_MAX = 3;
   const memo = (key, make) => {
-    if (cache.size > 60) cache.clear();
-    if (!cache.has(key)) cache.set(key, make().catch((error) => { cache.delete(key); throw error; }));
-    return cache.get(key);
+    let entry = cache.get(key);
+    if (entry) cache.delete(key); // zuletzt benutzt = zuletzt verdrängt
+    else {
+      entry = make();
+      entry.catch(() => { if (cache.get(key) === entry) cache.delete(key); });
+      if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
+    }
+    cache.set(key, entry);
+    return entry;
   };
+  // Fertige Motive derselben Drohnenzahl: ein neuer Text baut nur den Text, nicht den Anlass neu.
+  let built = { base: "", segments: null };
+  const segmentsOf = (base) => {
+    if (built.base !== base) built = { base, segments: new Map() };
+    for (const key of built.segments.keys()) if (key.includes("|text-") && !key.includes(`|${text}|`)) built.segments.delete(key);
+    return built.segments;
+  };
+  // Die Runde, die gerade gebraucht wird. Ältere Aufbauten hören auf; ihr erstes Motiv (part) bleibt für dieselbe Runde.
+  let wanted = { key: "", part: null, show: null };
   /** Ein Logo des Schaufensters als Bild der Show: Lichtlauf wie früher bei Logos, eigene Drohnenzahl (Lichtgröße), dunkle
    * Reserve bis zur größten Zahl der Runde, damit beim Wechsel keine Drohnen ins Bild fliegen oder es verlassen. Platzierung
    * wie im Logo-Modus bisher: ganz in der freien Bühne, mittig (logo-stage.mjs). Kein Weg durch die Wolke: das nächste Logo
@@ -437,48 +473,96 @@ if (form) {
     const total = Math.max(...scList.map((l) => l.n));
     return { beats: scList.map((l, k) => showcaseBeat(l, k, total)), loopTo: 0 };
   }
-  const sequence = async () => {
-    const showDrones = drones, showOccasion = occasion, textStyle = text ? style : null;
-    if (logoMode) { const shown = await memo(`showcase|${scFilter}`, () => showcaseShow()); if (shown) return shown; }
+  /** Die Auswahl, wie sie jetzt eingestellt ist; round() baut sie auch dann noch, wenn die Regler schon weiter sind.
+   * at: Segment, das zuerst stehen soll; onPart bekommt es als eigene kleine Szene, bevor die ganze Runde fertig ist. */
+  const selection = () => {
+    const showDrones = drones, showOccasion = occasion, textStyle = text ? style : null, filter = scFilter;
     // warmweiß ohne Paketfarbe (keine Pakete mehr im Konfigurator)
     const tint = null;
-    const p = pkgName(), base = `${occasion.id}|${p}|${showDrones}`, withTour = tour && text;
-    const main = memo(`main|${base}|${text}|${style}`, () => buildSequence(motifs(), p, showDrones, tint, occasion.id, { continuousPlayback: true }));
-    const tourSeq = withTour ? memo(`tour|${base}|${text}`, () => buildSequence(TOUR_STYLES.map(textMotif), p, showDrones, tint, occasion.id, { continuousPlayback: true })) : null;
-    return memo(`show|${base}|${text}|${style}|${withTour}`, async () => {
-      return composeShow({
-        main: await main, tour: await tourSeq, textStyle, textSegment: showOccasion.motifs.length,
-        tourCaption: (caption, s) => message('configurator.captionStyle', { caption, style: STYLE_LABEL[s] }),
-      });
+    const p = pkgName(), base = `${occasion.id}|${p}|${showDrones}`, withTour = Boolean(tour && text), key = `${base}|${text}|${style}|${withTour}`;
+    const list = motifs(), tourList = withTour ? TOUR_STYLES.map(textMotif) : null;
+    const compose = (main, tourSeq) => composeShow({
+      main, tour: tourSeq, textStyle, textSegment: showOccasion.motifs.length,
+      tourCaption: (caption, s) => message('configurator.captionStyle', { caption, style: STYLE_LABEL[s] }),
     });
+    const round = (at, onPart) => {
+      if (wanted.key !== key) wanted = { key, part: null, show: null };
+      wanted.show = onPart;
+      if (wanted.part) onPart(wanted.part);
+      const stale = () => wanted.key !== key, segments = segmentsOf(base);
+      const part = (scene) => { if (stale()) return; wanted.part = scene; wanted.show?.(scene); };
+      const options = { continuousPlayback: true, stale, segments };
+      // Ohne loopTo bleibt ein Teil auf seinem letzten Bild stehen, bis die Runde ihn übernimmt.
+      // Der Text-Durchlauf steht vorn und kommt zuerst; sonst zuerst das Motiv, auf dem die Bühne landet.
+      const inTour = withTour && at !== null && at >= TOUR_SEGMENT;
+      return memo(`show|${key}`, async () => {
+        const [main, tourSeq] = await Promise.all([
+          buildSequence(list, p, showDrones, tint, showOccasion.id, { ...options, first: at !== null && at >= TOUR_SEGMENT ? showOccasion.motifs.length : at, onFirst: inTour ? null : (beats) => part({ beats: compose({ beats }, null).beats }) }),
+          withTour ? buildSequence(tourList, p, showDrones, tint, showOccasion.id, { ...options, first: inTour ? at - TOUR_SEGMENT : null, onFirst: inTour ? (beats) => part({ beats: compose({ beats: [] }, { beats }).beats }) : null }) : null,
+        ]);
+        return compose(main, tourSeq);
+      });
+    };
+    if (!logoMode) return { drones, size: size(), round };
+    return { drones, size: size(), showcase: true, round: async (at, onPart) => {
+      wanted = { key: "", part: null, show: null };
+      return await memo(`showcase|${filter}`, () => showcaseShow()) ?? round(at, onPart);
+    } };
   };
+
+  /** Bringt eine Auswahl auf die Bühne: erst das Motiv `at`, dann die ganze Runde. failed: Rückweg nach einem Ladefehler. */
+  async function perform(selected, at, { id, cloud = false, failed = false }) {
+    const show = (scene) => {
+      $("#cfg-error").hidden = !failed;
+      current = scene; onStage = selected;
+      // the picture to land on: that segment; a motif this package does not have → the next one it has (round the
+      // loop); a text picture of the run-through that is gone → the text finale; otherwise the start of the round
+      const land = (test) => scene.beats.findIndex((b) => test(b.segment ?? 0) && !b.interlude);
+      let k = at === null ? -1 : land((s) => s === at);
+      if (k < 0 && at !== null && at >= TOUR_SEGMENT) k = land((s) => s === occasion.motifs.length);
+      if (k < 0 && at !== null && at >= 0 && at < TOUR_SEGMENT) k = land((s) => s > at && s < TOUR_SEGMENT);
+      if (k < 0) k = partial ? 0 : scene.loopTo;
+      // the first picture of the page stands already, like a show that is already in the sky
+      // Runde 10 (Marc 20.11.2026: „doch keine gute Idee, am Anfang die lebendige Wolke zu zeigen … direkt mit dem ersten
+      // Motiv reinstarten“): der Einstieg über die Wolke aus Runde 9 ist wieder raus, das erste Motiv steht sofort
+      const n = selected.showcase ? Math.max(...scene.beats.map((b) => b.drones ?? 0), selected.drones) : selected.drones;
+      field.show(scene, n, selected.size, { instant: first, reveal: first, at: k, cloud });
+      first = false;
+    };
+    const round = await selected.round(at, (part) => {
+      if (id !== job || (partial && current === part)) return;
+      partial = true;
+      show(part);
+    });
+    if (id !== job) return;
+    const jump = roundReady(), start = current?.beats[0];
+    whole = selected;
+    // steht das erste Motiv dieser Runde schon, geht es ohne Sprung in ihr auf
+    const offset = start && field.isShowing(wanted.part) ? round.beats.findIndex((b) => b.segment === start.segment && !b.interlude) : -1;
+    if (offset >= 0) { current = round; field.adopt(round, offset); } else show(round);
+    wanted.part = null;
+    drawTrack(field.timeline());
+    if (keyboardFocus(track)) showTip(field.beat());
+    jump?.();
+  }
 
   /** keep: stay on the motif on stage (package or drone switch); otherwise start the occasion's show from its first
    * picture (the logo, if there is one). to: a segment to land on. cloud: reach it through the living cloud. */
   async function render(keep, to, { cloud = false } = {}) {
     if (unlockTo !== null) { to = unlockTo; cloud = true; unlockTo = null; fresh = []; } // a motif unlocked while the slider still moved
     const id = ++job, at = to ?? (keep ? segment : null);
-    try {
-      const built = await sequence();
+    queued = null; player.removeAttribute("aria-busy"); // ein wartender Sprung galt der vorigen Auswahl
+    const selected = selection(), before = onStage;
+    try { await perform(selected, at, { id, cloud }); } catch {
       if (id !== job) return;
-      $("#cfg-error").hidden = true;
-      current = built;
-      // the picture to land on: that segment; a motif this package does not have → the next one it has (round the
-      // loop); a text picture of the run-through that is gone → the text finale; otherwise the start of the round
-      const land = (test) => built.beats.findIndex((b) => test(b.segment ?? 0) && !b.interlude);
-      let k = at === null ? -1 : land((s) => s === at);
-      if (k < 0 && at !== null && at >= TOUR_SEGMENT) k = land((s) => s === occasion.motifs.length);
-      if (k < 0 && at !== null && at >= 0 && at < TOUR_SEGMENT) k = land((s) => s > at && s < TOUR_SEGMENT);
-      if (k < 0) k = built.loopTo;
-      // the first picture of the page stands already, like a show that is already in the sky
-      // Runde 10 (Marc 20.11.2026: „doch keine gute Idee, am Anfang die lebendige Wolke zu zeigen … direkt mit dem ersten
-      // Motiv reinstarten“): der Einstieg über die Wolke aus Runde 9 ist wieder raus, das erste Motiv steht sofort
-      field.show(built, logoMode ? Math.max(...built.beats.map((b) => b.drones ?? 0), drones) : drones, size(), { instant: first, reveal: first, at: k, cloud });
-      first = false;
-      drawTrack(field.timeline());
-      if (keyboardFocus(track)) showTip(field.beat());
-    } catch {
-      if (id === job) $("#cfg-error").hidden = false;
+      $("#cfg-error").hidden = false;
+      if (!partial) return; // die Bühne zeigt noch die vorige Runde
+      // Das erste Motiv stand schon, ein späteres fehlt: zurück zur vorigen Auswahl, notfalls zur letzten vollständigen.
+      roundReady();
+      for (const old of [before, whole]) {
+        if (!old) continue;
+        try { await perform(old, segment, { id, failed: true }); return; } catch { if (id !== job) return; roundReady(); }
+      }
     }
   }
 

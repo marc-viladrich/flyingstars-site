@@ -26,6 +26,13 @@ Nicht übernommen: die Beispiel-Logos Bayern/Franken/Hamburg/Hessen. Alte Links 
 - Logik `src/scripts/show-configurator.js`, Bühne `src/scripts/show-field.js` mit Motiven aus `src/scripts/scenes/` und
   `show-scenes.js`, Flugbahnen `show-flight.js`. Stile `src/styles/show-configurator.css`, nur auf Seiten mit Konfigurator
   eingebettet.
+- Aufbau einer Runde (23.12.2026): `buildSequence` baut Motiv für Motiv und beginnt mit dem, auf dem die Bühne landet. Es
+  steht zuerst allein (`onPart`), die übrige Runde kommt danach ohne Sprung dazu (`field.adopt`). So lange behält die Spur
+  ihre Marken; Vor/Zurück, Pos1/Ende und ein Klick in die Spur warten auf die ganze Runde (`afterRound`), wenn das Ziel noch
+  fehlt. Eine neuere Auswahl bricht den alten Aufbau ab (`StaleBuildError`). Fertige Motive gelten je Anlass, Paket und
+  Drohnenzahl weiter, ein neuer Text baut also nur den Text; im Speicher bleiben die letzten drei Runden. Fehlt ein
+  Datensatz, zeigt die Bühne wieder die vorige Auswahl. Tests: `src/scripts/show-progressive.test.mjs`,
+  `tests/show-start-budget.spec.ts`.
 - Startseiten-Teaser `ConfiguratorTeaser.astro` (`show-teaser.js`, `configurator-teaser.css`): selbstlaufendes Showreel
   mit reduziertem Wireframe, ohne Paketknöpfe, Regler neutral; er verlinkt in den Konfigurator.
 - Seitenkopf der Hochzeitsseite (Runde 14, `landingHero.show: hochzeitHero`, `src/scripts/hero-show.js`): dieselbe Engine

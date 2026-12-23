@@ -33,27 +33,70 @@ export function preloadScenes(motifs, pkg, n) {
   return Promise.all(playableVersions(motifs, pkg, n).map(([m]) => prepareScene(m.tiers[pkg], n)));
 }
 
-export async function buildSequence(motifs, pkg, n, tint, occasion = "", { continuousPlayback = false } = {}) {
+/** Ein überholter Aufbau (stale) hört an der nächsten Pause auf; der Aufrufer zeigt dafür keinen Fehler. */
+export class StaleBuildError extends Error {}
+
+/** Platz eines Segments in der Runde: dieses Motiv, sonst (Paket ohne das Motiv) das nächste, sonst der Anfang. Dieselbe
+ * Regel wie render() in show-configurator.js, damit das zuerst gebaute Motiv auch das gezeigte ist. */
+function landing(shown, at) {
+  const exact = shown.findIndex(([, segment]) => segment === at);
+  return Math.max(0, exact >= 0 || at === null ? exact : shown.findIndex(([, segment]) => segment > at));
+}
+
+/**
+ * Baut die Runde Motiv für Motiv (23.12.2026: vorher lief jeder Schritt über alle 11 bis 51 Motive, bevor das erste stand).
+ * - onFirst(beats, segment): bekommt das Motiv `first` (Segment, null = Anfang), sobald es steht; der Rest folgt danach.
+ * - stale(): true, sobald eine neuere Auswahl gilt; der Aufbau endet mit StaleBuildError.
+ * - segments: Map fertiger Motive für dieselbe Drohnenzahl. Ein geänderter Text baut so nur den Text neu. Mit Map bekommt
+ *   die Szene Kopien der Bilder, weil planClouds() die Wolken je Runde setzt.
+ */
+export async function buildSequence(motifs, pkg, n, tint, occasion = "", { continuousPlayback = false, first = null, onFirst = null, stale = () => false, segments = null } = {}) {
   const playing = playableVersions(motifs, pkg, n);
-  // Alle Dateien sofort anfragen. Die Builder rechnen weiterhin in Motiv-Reihenfolge.
-  const ready = playing.map(([m]) => prepareScene(m.tiers[pkg], n));
-  ready.forEach((load) => load.catch(() => {}));
-  const bySegment = new Map(playing.map(([, segment], i) => [segment, ready[i]]));
   // Runde 25b: ab HORIZON laufen die 3D- und eigenen Motive zuerst, die flachen Katalog- und Showformationen füllen danach auf
-  const beats = [], shown = pkg === "SPARK" ? playing : [...playing.filter(([m]) => !m.flat), ...playing.filter(([m]) => m.flat)];
+  const shown = pkg === "SPARK" ? playing : [...playing.filter(([m]) => !m.flat), ...playing.filter(([m]) => m.flat)];
   const plan = transitions(occasion, shown.length, pkg);
   const tinted = (pts) => (tint ? pts.map((p) => (nearWhite(p[3], p[4], p[5]) ? [p[0], p[1], p[2], ...mix(WARM, tint, 0.7)] : p)) : pts);
-  // a transition belongs to the next motif, so a package switch never lands on a figure
-  const through = (tr, [m, segment]) => { const b = tr.figure(n); beats.push({ ...b, pts: tinted(b.pts), segment, motif: m.label, cloud: true }); };
+  const check = () => { if (stale()) throw new StaleBuildError(); };
   // 18.11.2026 (Ruckeln beim Start der Preisseite und am Teaser): der Aufbau gibt den Hauptthread frei, sobald er 8 ms am
   // Stück gerechnet hat (eigener Task je Motiv statt eines langen Tasks über alle Motive)
   let slice = now();
-  for (const [s, [m, segment]] of shown.entries()) {
-    if (now() - slice > 8) { await nextTask(); slice = now(); }
-    const tr = s > 0 && plan.find((q) => q.before === s);
-    if (tr?.figure) through(tr, [m, segment]);
-    const scene = await (await bySegment.get(segment))();
-    scene.beats.forEach((b, i, all) => {
+  const pause = async () => { if (now() - slice > 8) { await nextTask(); slice = now(); check(); } };
+
+  const loads = new Map();
+  const keyOf = ([m, segment]) => { const v = m.tiers[pkg]; return `${segment}|${m.id}|${v.value ?? ""}|${v.style ?? ""}`; };
+  const prepare = (item) => {
+    const [m, segment] = item;
+    if (segments?.has(keyOf(item))) return null;
+    if (!loads.has(segment)) { const load = prepareScene(m.tiers[pkg], n); load.catch(() => {}); loads.set(segment, load); }
+    return loads.get(segment);
+  };
+  const finish = async (beats) => {
+    await steady(beats, pause);
+    const undecided = [];
+    for (const b of beats) {
+      await pause();
+      b.run = lightRunCandidate(b);
+      if (b.run === undefined) undecided.push(b);
+    }
+    if (undecided.length) {
+      const runs = await compute('lightRuns', undecided.map((b) => b.pts));
+      undecided.forEach((b, i) => { b.run = runs[i]; });
+    }
+    if (continuousPlayback) for (const b of beats) {
+      await pause();
+      const quiet = prepareQuietLight(b);
+      if (quiet) b.quietLight = quiet;
+    }
+    return beats;
+  };
+  const motif = async (item) => {
+    const [m, segment] = item, key = keyOf(item), known = segments?.get(key);
+    if (known) return known;
+    const build = await prepare(item);
+    check();
+    await pause();
+    const { beats } = await build();
+    beats.forEach((b, i, all) => {
       b.segment = segment; b.motif = m.label;
       // Den einzelnen Kolibri in allen Größen etwas links und tiefer zeigen.
       // Nur den Kamerarahmen bewegen, damit Standbild und Flug dieselbe Spur behalten.
@@ -62,28 +105,34 @@ export async function buildSequence(motifs, pkg, n, tint, occasion = "", { conti
       }
       if (i === all.length - 1) b.hold ??= TEMPO.hold;
       if (!b.realLogo) b.pts = tinted(b.pts); // echte Logos behalten ihre Farben (scenes/show-logos.js)
-      beats.push(b);
     });
+    await finish(beats);
+    segments?.set(key, beats);
+    return beats;
+  };
+  // a transition belongs to the next motif, so a package switch never lands on a figure
+  const through = (tr, [m, segment]) => { const b = tr.figure(n); return finish([{ ...b, pts: tinted(b.pts), segment, motif: m.label, cloud: true }]); };
+  const own = (beats) => (segments ? beats.map((b) => ({ ...b })) : beats);
+
+  // Ohne onFirst alle Dateien sofort anfragen. Mit onFirst zuerst nur das gezeigte Motiv und danach wenige im Voraus,
+  // damit eine neue Auswahl nicht hinter Dutzenden schon verteilter Aufträge im Worker wartet.
+  const ahead = onFirst ? 4 : shown.length;
+  if (onFirst && shown.length) {
+    const item = shown[landing(shown, first)];
+    const beats = own(await motif(item));
+    check();
+    onFirst(beats, item[1]);
+    await nextTask(); slice = now(); check();
+  }
+  const beats = [];
+  for (const [s, item] of shown.entries()) {
+    for (const next of shown.slice(s, s + ahead)) prepare(next);
+    const tr = s > 0 && plan.find((q) => q.before === s);
+    if (tr?.figure) beats.push(...await through(tr, item));
+    beats.push(...own(await motif(item)));
   }
   const loop = shown.length && plan.find((q) => q.before === shown.length); // before the round starts again
-  if (loop?.figure) through(loop, shown[0]);
-  const pause = async () => { if (now() - slice > 8) { await nextTask(); slice = now(); } };
-  await steady(beats, pause);
-  const undecided = [];
-  for (const b of beats) {
-    await pause();
-    b.run = lightRunCandidate(b);
-    if (b.run === undefined) undecided.push(b);
-  }
-  if (undecided.length) {
-    const runs = await compute('lightRuns', undecided.map((b) => b.pts));
-    undecided.forEach((b, i) => { b.run = runs[i]; });
-  }
-  if (continuousPlayback) for (const b of beats) {
-    await pause();
-    const quiet = prepareQuietLight(b);
-    if (quiet) b.quietLight = quiet;
-  }
+  if (loop?.figure) beats.push(...await through(loop, shown[0]));
   planClouds(beats);
   return { beats, loopTo: 0 };
 }

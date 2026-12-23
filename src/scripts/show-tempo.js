@@ -181,11 +181,11 @@ export function composeShow({ main, tour = null, logo = null, logoCaption = mess
   if (tour) {
     const per = new Map();
     for (const b of tour.beats) { if (b.interlude || b.tour === false) continue; const s = b.segment ?? 0; if (!per.has(s)) per.set(s, []); per.get(s).push(b); }
-    [...per.keys()].sort((a, b) => a - b).forEach((s, i) => {
+    [...per.keys()].sort((a, b) => a - b).forEach((s) => {
       let stood = 0;
       for (const b of per.get(s)) {
         if (stood >= TEMPO.tourHold) break;
-        intro.push(copy(b, { segment: TOUR_SEGMENT + i, textStyle: TOUR_STYLES[i] ?? null, caption: tourCaption(b.caption, TOUR_STYLES[i]) }));
+        intro.push(copy(b, { segment: TOUR_SEGMENT + s, textStyle: TOUR_STYLES[s] ?? null, caption: tourCaption(b.caption, TOUR_STYLES[s]) }));
         stood += b.hold ?? 2.2;
       }
     });
