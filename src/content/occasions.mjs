@@ -17,7 +17,13 @@ export const menuLabel=(id,locale='de')=>pick(occasion(id).menuLabel??occasion(i
 /** Anfrageformular mit vorausgewähltem Anlass; die Locale setzt localizedHref/localHref beim Ausgeben. */
 export const inquiryPath=(id,target='/kontakt/')=>{occasion(id);const [path,hash]=target.split('#');return `${path}?anlass=${encodeURIComponent(id)}${hash?'#'+hash:''}`;};
 /** Wohin ein Anlass führt: seine Seite, sonst sein Linkziel, sonst die Anfrage mit diesem Anlass. */
-export const occasionHref=id=>occasion(id).page??occasion(id).href??inquiryPath(id);
+export function occasionHref(id,{prefill=false}={}){
+ const {page,href}=occasion(id);
+ // Auf geteilten Seiten wählt das statische Formular den ersten Anlass. Andere Einstiege
+ // behalten ihre ausdrückliche Auswahl, ohne zum Formular zu springen.
+ if(prefill&&page&&OCCASIONS.find(o=>o.page===page)?.id!==id)return inquiryPath(id,page);
+ return page??href??inquiryPath(id);
+}
 /** Menü: jeder Anlass mit eigener Seite erscheint automatisch, in der Reihenfolge der Liste. */
 export const menuOccasions=(locale='de')=>OCCASIONS.flatMap(o=>o.page?[{id:o.id,label:menuLabel(o.id,locale),href:o.page}]:[]);
 /** Footer: nur ganze Seiten (kein #Abschnitt), jede Seite einmal, alphabetisch wie bisher. Teilen sich zwei Anlässe eine

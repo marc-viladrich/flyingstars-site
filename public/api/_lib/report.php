@@ -329,6 +329,10 @@ function report_model(array $p, array $pp, array $cur, array $prev, array $leads
         'devices' => array_map(fn ($r) => [DEVICE_LABELS[$r[0]] ?? ($r[0] !== '' ? $r[0] : 'Unbekannt'), $r[1], de_pct($r[1], $devicesTotal)], $cur['devices']),
         'pages' => array_map(fn ($r) => [$r[0] === '/' ? '/ (Startseite)' : $r[0], $r[1]], $cur['pages']),
         'contact' => array_map(fn ($e) => [$e[1], (int) ($ev[$e[0]] ?? 0)], CONTACT_EVENTS),
+        'configButtons' => [
+            ['Klicks im Konfigurator', (int) ($ev['config_to_inquiry'] ?? 0)],
+            ['Klicks in der festen Leiste', (int) ($ev['config_to_inquiry_bar'] ?? 0)],
+        ],
         'config' => [
             ['Konfigurator benutzt', (int) ($ev['config_start'] ?? 0)],
             ['Vom Konfigurator zur Anfrage', (int) ($ev['config_to_inquiry'] ?? 0) + (int) ($ev['config_to_inquiry_bar'] ?? 0)],
@@ -442,6 +446,7 @@ function report_mail(array $m, string $prefix = ''): array
         ? 'Serverzählung: jede versendete Anfrage.'
         : 'Fathom-Wert (Ereignis „Anfrage bestätigt“); Anfragen von Besucher*innen mit Werbeblocker fehlen.'
             . (isset($leads['serverSince']) ? ' Serverzählung seit ' . short_day($leads['serverSince']) . ': ' . de_int($leads['serverCount']) . '.' : '');
+    $leadNote .= ' Gezählt werden Formularsendungen. Direkte E-Mails und Anrufe fehlen.';
     $leadCard = $legacy
         ? report_card('Anfragen', report_empty('Die alte Website hat Anfragen nicht gezählt.'))
         : ($count > 0
@@ -454,7 +459,12 @@ function report_mail(array $m, string $prefix = ''): array
     $refs = array_map(fn ($r) => [e($r[0]), de_int($r[1])], $m['referrers']);
     $devices = array_map(fn ($r) => [e($r[0]), $r[2]], $m['devices']);
     $pages = array_map(fn ($r) => ['<span style="word-break:break-all;">' . e($r[0]) . '</span>', de_int($r[1])], $m['pages']);
-    $clicks = array_map(fn ($r) => [e($r[0]), de_int($r[1])], [...$m['contact'], ...$m['config']]);
+    $contactRows = [...$m['contact'], $m['config'][0], ...$m['configButtons']];
+    $contactNote = 'Kontaktklicks belegen kein Gespräch. Die beiden Knöpfe führen zur Anfrage. Ein Klick belegt keinen Versand.';
+    $sourceNote = 'Anzeigen und Kampagnen enthalten auch Aufrufe über markierte Links in Bestätigungsmails. Die Quelle beschreibt den Besuch und kann von der ersten Empfehlung abweichen.';
+    $funnelNote = 'Die Prozentwerte vergleichen Ereignisse mit dem vorherigen Schritt. Eine Person kann mehrfach zählen. Verhältnis von bestätigten Formularsendungen zur Besucherzahl (Fathom): ' . $m['leadRate'] . '.'
+        . ($m['period']['from'] < EVENTS_SINCE ? ' Die Ereignisse werden erst seit dem Abend des 17.12.2026 erfasst.' : '');
+    $clicks = array_map(fn ($r) => [e($r[0]), de_int($r[1])], $contactRows);
 
     $hero = kicker('Fathom-Analytics-Monatsbericht · ' . $m['title'])
         . '<p class="num big" style="margin:6px 0 0;font:500 76px/1 ' . DISPLAY . ';letter-spacing:-0.03em;color:' . C['head'] . ';">' . $heroNumber . '</p>'
@@ -467,12 +477,12 @@ function report_mail(array $m, string $prefix = ''): array
         row('36px 40px 0', $hero),
         row('28px 40px 0', $leadCard),
         row('20px 40px 0', report_card('Besuche', report_tiles($m['traffic']))),
-        $legacy ? '' : row('20px 40px 0', report_card('Weg zur Anfrage', report_rows($funnelRows), e('Anteil jeweils vom Schritt davor. Besucher*innen mit bestätigter Anfrage: ' . $m['leadRate'] . '.' . ($m['period']['from'] < EVENTS_SINCE ? ' Die Ereignisse werden erst seit dem Abend des 17.12.2026 erfasst.' : '')))),
+        $legacy ? '' : row('20px 40px 0', report_card('Weg zur Anfrage', report_rows($funnelRows), e($funnelNote))),
         row('20px 40px 0', report_card('Herkunft der Besuche', ($sources ? report_rows($sources) : report_empty('Keine Besuche im Zeitraum.'))
             . ($refs ? '<p style="margin:18px 0 0;">' . label('Verweisende Websites') . '</p>' . report_rows($refs) : '')
-            . ($devices ? '<p style="margin:18px 0 0;">' . label('Geräte') . '</p>' . report_rows($devices) : ''), $refs ? 'Verweisende Websites zählen auch Besuche über Anzeigen mit, Google liegt deshalb über „Suchmaschinen“.' : '')),
+            . ($devices ? '<p style="margin:18px 0 0;">' . label('Geräte') . '</p>' . report_rows($devices) : ''), e(($refs ? 'Verweisende Websites können auch Anzeigen enthalten. ' : '') . ($legacy ? '' : $sourceNote)))),
         row('20px 40px 0', report_card('Meistbesuchte Seiten', $pages ? report_rows($pages) : report_empty('Keine Seitenaufrufe im Zeitraum.'), 'Seitenaufrufe je Pfad, Sprachfassungen getrennt.')),
-        $legacy ? '' : row('20px 40px 0', report_card('Kontaktwege und Konfigurator', report_rows($clicks), 'Klicks auf Telefon, E-Mail, WhatsApp und Videocall; Konfigurator auf der Preisseite.')),
+        $legacy ? '' : row('20px 40px 0', report_card('Kontaktwege und Konfigurator', report_rows($clicks), e($contactNote))),
         team_footer([
             'Zeitraum <span style="white-space:nowrap;">' . e($m['range']) . '</span> (Berliner Zeit)',
             'Besuche und Klicks: Fathom, ohne Besucher*innen mit Werbeblocker.',
@@ -488,10 +498,11 @@ function report_mail(array $m, string $prefix = ''): array
     if ($bucketRows) $section('Showgröße', array_map(fn ($b) => BUCKET_LABELS[$b] . ': ' . de_int($leads['buckets'][$b]), array_keys(array_filter($leads['buckets']))));
     if (!$legacy) $text[] = $leadNote;
     $section('Besuche', array_map(fn ($t) => $t[0] . ': ' . $t[1] . ($t[2] ? ' (' . $t[2] . ')' : ''), $m['traffic']));
-    if (!$legacy) $section('Weg zur Anfrage', [...array_map(fn ($f) => $f['label'] . ': ' . de_int($f['n']) . ($f['share'] !== '' ? ' (' . $f['share'] . ')' : ''), $m['funnel']), 'Besucher*innen mit bestätigter Anfrage: ' . $m['leadRate']]);
+    if (!$legacy) $section('Weg zur Anfrage', [...array_map(fn ($f) => $f['label'] . ': ' . de_int($f['n']) . ($f['share'] !== '' ? ' (' . $f['share'] . ')' : ''), $m['funnel']), $funnelNote]);
     $section('Herkunft der Besuche', [...array_map(fn ($r) => "$r[0]: " . de_int($r[1]) . " ($r[2])", $m['sources']), ...array_map(fn ($r) => "Verweis $r[0]: " . de_int($r[1]), $m['referrers']), ...array_map(fn ($r) => "Gerät $r[0]: $r[2]", $m['devices'])]);
+    if (!$legacy) $text[] = $sourceNote;
     $section('Meistbesuchte Seiten', array_map(fn ($r) => "$r[0]: " . de_int($r[1]), $m['pages']));
-    if (!$legacy) $section('Kontaktwege und Konfigurator', array_map(fn ($r) => "$r[0]: " . de_int($r[1]), [...$m['contact'], ...$m['config']]));
+    if (!$legacy) $section('Kontaktwege und Konfigurator', [...array_map(fn ($r) => "$r[0]: " . de_int($r[1]), $contactRows), $contactNote]);
     array_push($text, '', 'Zeitraum ' . $m['range'] . ' (Berliner Zeit). Besuche und Klicks: Fathom, ohne Besucher*innen mit Werbeblocker.', '');
 
     // head() setzt $css in die Regel für ≤ 620 px; die Kennzahlen stapeln sich erst unter 480 px (zweite Regel).

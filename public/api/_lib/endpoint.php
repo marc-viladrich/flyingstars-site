@@ -232,6 +232,7 @@ function handle(Request $request, Env $env): Response
         'budget' => $extra['budget'], 'name' => $name, 'email' => $email, 'message' => $message, 'site' => site_name($env), 'locale' => $reply->locale,
         'page' => $pagePath !== '' ? $host . $pagePath : '', 'ref' => $extra['ref'], 'extras' => $extrasFor($de),
         'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
+        ...($get('anliegen') === 'vergleich' ? ['comparison' => true] : []),
         'attachments' => array_map(fn ($f) => $f['name'], $attachment), 'receivedAt' => $receivedAt,
     ];
     $team = team_mail($teamInput);

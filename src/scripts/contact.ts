@@ -96,6 +96,7 @@ if (form) {
   clearErrorsOnInput(form);
   const params = new URLSearchParams(location.search);
   const prefill=parseInquiry(params);
+  const comparison = params.get('anliegen') === 'vergleich';
   // Runde 8 (Marc, 03.12.2026): wer viel herumprobiert, bekommt einmal je Sitzung den Hinweis auf den Konfigurator; nicht,
   // wer schon von dort kommt (der Konfigurator schickt immer die Zusammenfassung `show` mit)
   const hint = unsureHint(form, { fromConfigurator: params.has('show') });
@@ -797,6 +798,7 @@ if (form) {
       progress.phase('send'); status.textContent = ''; backButton && (backButton.disabled = true); // ab hier ist die Anfrage unterwegs
       started.value = String(Math.floor(performance.now() - opened));
       const data = new FormData(form); logoInquiry.append(data);
+      if (comparison) data.set('anliegen', 'vergleich');
       // enthaltene Extras sind angehakt, aber nicht bestellt: gesendet wird die eigene Auswahl (wie ohne Paketwechsel)
       data.delete('extras');
       for (const id of [...ownList(), ...(feedbackCount ? ['feedback'] : [])]) data.append('extras', id);
@@ -869,6 +871,14 @@ if (form) {
       if (field?.value) openOpt(box.dataset.opt!, false);
       field?.addEventListener('change', () => { if (field.value) openOpt(box.dataset.opt!, false); });
     });
+    if (comparison) {
+      openOpt('msg', false);
+      const note = form.querySelector<HTMLElement>('#f-compare');
+      if (note) {
+        note.hidden = false;
+        form.querySelector('#f-msg')?.setAttribute('aria-describedby', note.id);
+      }
+    }
     // ein Logo aus dieser Sitzung (Schritt 2, logo-inquiry-form.ts) steht offen wie ein ausgefülltes Feld
     const openForLogo = () => { const selected = getLogoInquiry(); if (selected?.original || selected?.preview) openOpt('logo', false); };
     window.addEventListener('flyingstars:logo-inquiry', openForLogo); void logoInquiryReady.then(openForLogo);

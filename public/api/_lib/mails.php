@@ -200,7 +200,7 @@ function team_mail(array $q): array
     $dateText = $date !== '' ? format_date($date, 'de') : (truthy($q['dateOpen'] ?? null) ? 'noch offen' : '');
     $extras = is_array($q['extras'] ?? null) ? $q['extras'] : [];
     $attachments = is_array($q['attachments'] ?? null) ? $q['attachments'] : [];
-    $factList = [['Anlass', s($q, 'occasion')], ['Datum', $dateText], ['Ort', s($q, 'place')], ['Show', $show], ['Hochsaison', s($q, 'season')], ['Frühbucher', s($q, 'early')], ['Design-Mitsprache', s($q, 'tier')], ['Budget', $budget], ['Extras', implode(', ', $extras)], ['Firma', s($q, 'company')]];
+    $factList = [['Anlass', s($q, 'occasion')], ['Anliegen', !empty($q['comparison']) ? 'Angebotsvergleich' : ''], ['Datum', $dateText], ['Ort', s($q, 'place')], ['Show', $show], ['Hochsaison', s($q, 'season')], ['Frühbucher', s($q, 'early')], ['Design-Mitsprache', s($q, 'tier')], ['Budget', $budget], ['Extras', implode(', ', $extras)], ['Firma', s($q, 'company')]];
     $phone = s($q, 'phone');
     $message = s($q, 'message');
     $email = s($q, 'email');
