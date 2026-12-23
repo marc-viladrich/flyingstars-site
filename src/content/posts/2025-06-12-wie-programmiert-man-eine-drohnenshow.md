@@ -13,7 +13,7 @@ Ob bei Stadtfesten, Firmenjubiläen oder Musikfestivals – Drohnenshows begeist
 
 In diesem Beitrag erklären wir euch, wie eine Drohnenshow programmiert wird – von der Idee bis zur synchron fliegenden Formation.
 
-![](/media/wordpress/0bb0965834ac5f92c9e687dda34482ca07df2ea842dc1a084b152efece898e92.jpg)
+![Ein Mann hält eine Drohne neben einem geöffneten Laptop](/media/wordpress/0bb0965834ac5f92c9e687dda34482ca07df2ea842dc1a084b152efece898e92.jpg)
 
 ## Was ist Drohnen Program­mierung?
 

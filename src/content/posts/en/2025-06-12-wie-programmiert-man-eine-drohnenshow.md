@@ -13,7 +13,7 @@ Whether at city festivals, corporate anniversaries, or music events – drone sh
 
 In this article, we’ll walk you through how a drone show is programmed – from the initial idea to a perfectly synchronized formation. You’ll also gain insight into the technology, software, and challenges of this innovative form of entertainment.
 
-![](/media/wordpress/0bb0965834ac5f92c9e687dda34482ca07df2ea842dc1a084b152efece898e92.jpg)
+![A man holds a drone beside an open laptop](/media/wordpress/0bb0965834ac5f92c9e687dda34482ca07df2ea842dc1a084b152efece898e92.jpg)
 
 ## What is Drone Programming?
 
@@ -68,7 +68,7 @@ Pre-show safety checks include GPS signal quality, weather conditions, and airsp
 - **Safety Protocols**: A robust fail-safe strategy is essential – e.g., emergency landings in case of technical issues.
 - **Airspace Authorization**: Authorities like aviation bodies must grant flight clearance – especially for night operations.
 - **Synchronization**: Perfect timing is key – particularly when music, lighting, and movement need to align.
-[![Digitale Dipul Karte](/media/wordpress/41faf1d040d40bb3d8155c62cd8114e485a8a354f885090fd08ad36fe4e44ff2.jpg)](https://maptool-dipul.dfs.de/)
+[![Open the German DIPUL airspace map](/media/wordpress/41faf1d040d40bb3d8155c62cd8114e485a8a354f885090fd08ad36fe4e44ff2.jpg)](https://maptool-dipul.dfs.de/)
 
 maptool-dipul.dfs.de
 

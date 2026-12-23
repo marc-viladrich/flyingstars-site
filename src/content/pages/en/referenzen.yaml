@@ -1,11 +1,12 @@
+updated: "2026-12-23"
 title: Our work
-description: "FlyingStars shows for Bokkenrijders, NFL, Ford and PUMA, plus annual show counts: {{facts.showsTotal}} shows since 2022, with 50 to {{facts.maxShowDrones}} drones."
+description: "FlyingStars shows for Bokkenrijders, NFL, Ford and PUMA, with 50 to around {{facts.maxShowDrones}} drones. Plus annual show counts: {{facts.showsTotal}} since August 2022 (as of 21 October 2026)."
 sections:
   - type: references
     id: referenzen
     kicker: Our work
     headline: Nights we will *never forget*
-    text: "{{facts.showsTotal}} shows since 2022, as of 21 October 2026. Explore a selection including seven detailed case studies."
+    text: "{{facts.showsTotal}} shows since August 2022, as of 21 October 2026. Explore a selection with detailed case studies."
     filters:
       - occasion
       - year
@@ -18,7 +19,7 @@ sections:
     items:
       - label: "2022"
         value: "8"
-        text: "Our start: 50 drones for a private birthday on 13 August. Just a few weeks later we flew for Bogner, Bosch and PUMA, among others, at Borussia-Park in Mönchengladbach."
+        text: "Our start: 50 drones for a private birthday on 13 August. Later that year we flew for Bogner, Bosch and PUMA, among others, at Borussia-Park in Mönchengladbach."
         _key: k_558285939749d8a5ecdc
       - label: "2023"
         value: "42"
@@ -38,7 +39,7 @@ sections:
         _key: k_ddcd9f398dfdb07dbe49
       - label: Total
         value: { fact: showsTotal, "display": "number" }
-        text: For brands, cities, festivals and couples, in Germany and Europe.
+        text: As of 21 October 2026. For brands, cities, festivals and couples, in Germany and Europe.
         _key: k_2eb3255fbe18749fd330
     _key: k_f41a9c016c41af101b3b
   - type: logoBar
@@ -74,21 +75,21 @@ sections:
       label: Request a show
       href: /kontakt/
     _key: k_c1a5be42dc3124d739c0
-translationSourceHash: 70149f6cbc7ea8f60185697b2f112e99cf5e70fc715f198b53cbc628564a1657
+translationSourceHash: c04ac55df4e7ffa6a8b6b856e1a7d541700e0cca297584936fff9c4d3752923c
 noindex: false
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 70149f6cbc7ea8f60185697b2f112e99cf5e70fc715f198b53cbc628564a1657
+  sourceFingerprint: c04ac55df4e7ffa6a8b6b856e1a7d541700e0cca297584936fff9c4d3752923c
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
   fields:
     - address: /description
-      sourceFingerprint: 3260a588336f8362ba0c8270ba09b52e0053892622f5f57569cabf4765bcc543
-      targetFingerprint: 5f0285f8ec8b57bbe1e7b649ce8558da9b47b3dd042148dc11d261f26466e8a0
+      sourceFingerprint: 937ab3a739a0f7383dd1d29e446de0aa885c01731b120d8fcce794e08152a1c4
+      targetFingerprint: 5093655740e5c4c9fdd3dfb758d29bbaaf6c5ad5b5fafbff843c243cd43bf3b5
       status: adopted-existing
     - address: /navLabel
       sourceFingerprint: 5eca75dc86b64b90cc8087b960962b56c2d45c5ec25bbc19554dc8cc41f814fc
@@ -103,8 +104,8 @@ translationEvidence:
       targetFingerprint: bf267d754217371a197fbc7d6062d90dcd31951189baf7ecac251e7c71d43a98
       status: adopted-existing
     - address: /sections/@k_6aab7fa758be0d59fffb/text
-      sourceFingerprint: 36bd64be2b9ed120a6ba76d880889cb8128806e4af94b80e4f744c3bf82ada44
-      targetFingerprint: d5ef2ccb1b1899a54de09cc892f63e21874ae4a9457a15b43c379c30a82d11db
+      sourceFingerprint: b44375f926608e5dd5d313f6e12918f851a7e55c9cbf327006a0f2e7dbd5bc66
+      targetFingerprint: 30a04ff6d0925baa1e8f4adcbc804dc9dcf33db7690c01c595de9d76cfbf6ed2
       status: adopted-existing
     - address: /sections/@k_7e591746d03a417c3c9c/headline
       sourceFingerprint: b137e3bd63150995751701b2bb58a13766dcc6dc25622dde446a5e5b310ddf40
@@ -159,16 +160,16 @@ translationEvidence:
       targetFingerprint: 288ba6451935489312954af2d572e3e394ce77f0013191446a88260261b309dc
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/items/@k_2eb3255fbe18749fd330/text
-      sourceFingerprint: cb2f028586742b5c589493f4feb02bcf94e85fcb01e0344c1111af35ece1f06a
-      targetFingerprint: cf65ac8a200de1b8fdb995f0b52b627e8bf653359a6965197eab5ef85a320612
+      sourceFingerprint: f078c26a411535195fb3c7046703393e569115a94e76d25165306a03c08c09b6
+      targetFingerprint: d6adf82eb650d79f0d7f04a6cf8a19c07a1368cf46d0abfe5b9b44875d418c12
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/items/@k_558285939749d8a5ecdc/label
       sourceFingerprint: 06d02bee523acdd263786c108be04f7312a442dd0ca0ceda56368897f2e482c5
       targetFingerprint: 9ede2b17c9a689103616c95a71a1d3aa583d249253967f7895507176ea2ab460
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/items/@k_558285939749d8a5ecdc/text
-      sourceFingerprint: 898f7ae54e83979a7f148272697074cae65a485ef876d08dcf175f76383a47cc
-      targetFingerprint: 04b120074904110cc3a270ac6ab18dbac58ddf55aea3ae1290b1ceee0726f72e
+      sourceFingerprint: 232ee1869bbc1e3ecc16cc1cf34583c44ff33b74abc1c2b0427862a74ea58c58
+      targetFingerprint: 92c06ba49af91c2c89e86ec468932c3389ac88ddaccfecdf05f04bdcc1f61c1e
       status: adopted-existing
     - address: /sections/@k_f41a9c016c41af101b3b/items/@k_558285939749d8a5ecdc/value
       sourceFingerprint: f438ae60668e49e2ff10f55c5751d95ffed84a4a50c5eb4e8ce589100e44f3f1

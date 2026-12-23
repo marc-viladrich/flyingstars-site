@@ -1,3 +1,4 @@
+updated: "2026-12-23"
 title: Magische indoor-droneshow boeken (20+ drones)
 description: Indoor-droneshows voor beurzen, concerten & meer ✓ Projecten o.a. voor Siemens ✓ Vanaf {{offer.indoor.priceAmount}} ☎︎ {{contact.phone.international}}
 noindex: false
@@ -283,7 +284,7 @@ sections:
       label: In de pers
       href: "#kundinnen"
     headline: Grote *spektakels* – zonder compromissen
-    text: "Wij geloven dat elk event een goede show verdient – of het nu binnen of buiten is. Daarom brengen we sinds 2025 de ervaring uit meer dan {{facts.showsFloor}} openlucht­voorstellingen voor wereldmerken als VW, Spotify en de NFL ook naar hallen over de hele wereld."
+    text: "Wij geloven dat elk event een goede show verdient – of het nu binnen of buiten is. Daarom brengen we sinds 2025 de ervaring uit in totaal meer dan {{facts.showsFloor}} shows, onder meer voor wereldmerken als VW, Spotify en de NFL, ook naar hallen over de hele wereld."
     members:
       - personId: ronja-donsbach
       - personId: florian-becker
@@ -307,13 +308,13 @@ sections:
     tags:
       - indoor-moritz
     _key: k_b9b4c25755db13474604
-translationSourceHash: fe23b0b06fb4215a797453dde4106e9d10996c893e9ff1d3e761140316808a4b
+translationSourceHash: d29ac755d5782105de8e59e3f87ac517c319ca15bd7353721f6f0f131b0a206d
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: fe23b0b06fb4215a797453dde4106e9d10996c893e9ff1d3e761140316808a4b
+  sourceFingerprint: d29ac755d5782105de8e59e3f87ac517c319ca15bd7353721f6f0f131b0a206d
   fields:
     - address: /description
       sourceFingerprint: a815e7ebf7b50555efd69128787b9602f9e60a44f38d7d3d56341ac8f6ef1df3
@@ -732,8 +733,8 @@ translationEvidence:
       targetFingerprint: 82f974a426b4216fd4d150df40700b94f2e3d916e00b087ff09a57f95c456888
       status: adopted-existing
     - address: /sections/@k_3f360cd3359685940aa9/text
-      sourceFingerprint: abf2fa607735f8ec2cf52917106daf6e608b9f4dfce4c7eb64005ea1794aa44b
-      targetFingerprint: a74c5bbd4e39ee78824e1475c5e9c878a14be8654932aa86cf3a2560d7a8b261
+      sourceFingerprint: 3d9599230f09ff7849f216877f302b60bc25ea786fd2c1a73584fdc2910d6817
+      targetFingerprint: 2c3be65b2da06c77669bf486aebb93fcaa4477de736ccffde0d7c1525cc7b971
       status: adopted-existing
     - address: /sections/@k_47a98888ed554656bbf5/cta/label
       sourceFingerprint: d1386b6ca4b34938415b68a47abf0642176dfe15c47131dc208081833b9d0717

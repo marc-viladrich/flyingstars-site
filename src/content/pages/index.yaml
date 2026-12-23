@@ -1,8 +1,9 @@
 # Startseite nach Moritz' Webtext (15.11.2026, „Webtext Startseite FlyingStars“): Abschnittsfolge, Überschriften und Texte
 # wortgetreu, Ansprache durchgehend „ihr“. Kicker + Headline bilden gemeinsam die h2 (SectionHead). Section-IDs sind ein
 # Vertrag mit dem Himmel-Agenten (kundinnen, anlaesse, warum-drohnen, projekte, darum, sicherheit, nachhaltigkeit, ablauf,
-# preise, ueber, anfrage, faq). Zahlen nach Moritz (seit 2021, 150+ Shows), nicht aus business-facts.json; der Ab-Preis kommt
+# preise, ueber, anfrage, faq). Zahlen nach Moritz (gegründet 2021, Shows seit August 2022, 150+ Shows), nicht aus business-facts.json; der Ab-Preis kommt
 # aus dem Preismodell 2027 ({{price.from}}, price-model.mjs).
+updated: "2026-12-23"
 title: "Drohnenshow buchen vom Anbieter mit {{facts.showsFloor.plus}} Shows"
 description: "Für Firmen, Städte & privat in DACH & weltweit ✓ u.a. VW, NFL & Umwelthilfe ✓ Ab {{price.from}} ☎︎ {{contact.phone.international}}"
 sections:
@@ -50,7 +51,7 @@ sections:
         title: An eurem Logo kommt niemand vorbei
         text: Eure Claims, Produkte und Story, aus Kilometern zu sehen. Für strahlende Marketing-KPIs oder als Gesprächsthema bei der Firmenfeier.
         image: { src: "/media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg", alt: "Volkswagen-Logo aus Drohnen über dem Wolfgangsee, Gäste auf einer Terrasse", width: 1920, height: 1281 }
-        facts: [ { "_key": "k_fa5696e53d86593fb5c4", "value": "Erfahrung aus {{facts.showsFloor.plus}} Shows mit tausenden Zuschauer:innen" }, { "_key": "k_ef4d20e6e23698f677f1", "value": "Ihr segnet alle Motive markensicher ab" }, { "_key": "k_c86071087a2b56eaf89f", "value": "Wir übernehmen alle Genehmigungen" } ]
+        facts: [ { "_key": "k_fa5696e53d86593fb5c4", "value": "Erfahrung aus insgesamt {{facts.showsFloor.plus}} Shows mit tausenden Zuschauer:innen" }, { "_key": "k_ef4d20e6e23698f677f1", "value": "Ihr segnet alle Motive markensicher ab" }, { "_key": "k_c86071087a2b56eaf89f", "value": "Wir übernehmen alle Genehmigungen" } ]
         cta: { label: Für Unternehmen }
         _key: k_b81c8aa30611eb91692a
       - occasion: agenturen
@@ -114,7 +115,7 @@ sections:
     id: projekte
     kicker: Referenzen
     headline: Nächte, die wir *nie vergessen*
-    text: "Seit {{facts.foundedYear}} fliegen wir jährlich über {{facts.showsPerYear}} Shows, insgesamt über {{facts.showsFloor}}."
+    text: "Seit August 2022 sind wir über {{facts.showsFloor}} Shows geflogen, seit 2023 jedes Jahr mehr als {{facts.showsPerYear}}."
     # Moritz' vier Referenzen plus Ford und NFL mit Showvideo (Marc, 17.11.2026: bewegte Case Studies wie im Prototyp,
     # ausdrücklich Ford). Videos je zweite Zeile versetzt, damit jede Zeile eine bewegte Karte hat.
     projects:
@@ -198,8 +199,8 @@ sections:
     # Zahlenreihe darunter wie auf main („Ablauf in Zahlen“), nur mit Moritz' Zahlen (Referenzen, „Warum Drohnen“); größte Show
     # seit November 2026: 700 Drohnen in der Karibik (Moritz, 21.11.2026), vorher Bokkenrijders mit 600
     facts:
-      - { value: "{{facts.showsFloor.plus}} Shows", label: Erfahrung, text: "Seit {{facts.foundedYear}}, jährlich über {{facts.showsPerYear}}", "_key": "k_b579ad8ba169056a0009" }
-      - { value: "{{facts.maxShowDrones}} Drohnen", label: Größte Show, text: "In der Karibik, unser bisher weitester Auftrag", "_key": "k_b930bc25babc12d85414" }
+      - { value: "{{facts.showsFloor.plus}} Shows", label: Erfahrung, text: "Seit August 2022, ab 2023 jährlich über {{facts.showsPerYear}}", "_key": "k_b579ad8ba169056a0009" }
+      - { value: "{{facts.maxShowDrones}} Drohnen", label: Größte Show (ca.), text: "In der Karibik, unser bisher weitester Auftrag", "_key": "k_b930bc25babc12d85414" }
       - { value: "{{facts.offerDronesMin}}–{{facts.offerDronesMax.plus}}", label: Leuchtpixel, text: "Daraus bauen wir fast jedes Motiv", "_key": "k_1fdf5b88627e30e8650f" }
     _key: k_22cad4004e6677e22092
 

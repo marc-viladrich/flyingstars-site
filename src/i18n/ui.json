@@ -6965,9 +6965,9 @@
     "nl": "Bedrijven"
   },
   "site.droneShowsForBusinessesCitiesFestivalsAndWeddingsDesignPermits": {
-    "de": "FlyingStars ist ein Anbieter individueller Drohnenshows in Deutschland und weltweit. Seit {{facts.foundedYear}} sind wir über {{facts.showsFloor}} Shows geflogen, unter anderem für VW, REWE und die Deutsche Umwelthilfe.",
-    "en": "FlyingStars is a provider of bespoke drone shows in Germany and worldwide. Since {{facts.foundedYear}} we have flown more than {{facts.showsFloor}} shows, for clients including VW, REWE and Deutsche Umwelthilfe.",
-    "nl": "FlyingStars is een aanbieder van droneshows op maat in Duitsland en wereldwijd. Sinds {{facts.foundedYear}} hebben we meer dan {{facts.showsFloor}} shows gevlogen, onder meer voor VW, REWE en de Deutsche Umwelthilfe."
+    "de": "FlyingStars ist ein Anbieter individueller Drohnenshows in Deutschland und weltweit. Wir wurden im Dezember {{facts.foundedYear}} gegründet und sind seit unserer ersten Show im August 2022 über {{facts.showsFloor}} Shows geflogen, unter anderem für VW, REWE und die Deutsche Umwelthilfe.",
+    "en": "FlyingStars is a provider of bespoke drone shows in Germany and worldwide. We were founded in December {{facts.foundedYear}} and have flown more than {{facts.showsFloor}} shows since our first in August 2022, for clients including VW, REWE and Deutsche Umwelthilfe.",
+    "nl": "FlyingStars is een aanbieder van droneshows op maat in Duitsland en wereldwijd. We zijn opgericht in december {{facts.foundedYear}} en hebben sinds onze eerste show in augustus 2022 meer dan {{facts.showsFloor}} shows gevlogen, onder meer voor VW, REWE en de Deutsche Umwelthilfe."
   },
   "site.legalNotice": {
     "de": "Impressum",

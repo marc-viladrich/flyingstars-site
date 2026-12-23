@@ -48,7 +48,7 @@ const consentPrepaint = Consent ? `(function(k,rev,life){var ok=false;try{var ra
 // image: Seitenbild für og:image (als 1200 × 630-JPEG aus src/pages/og/[name].jpg.ts, ohne Angabe das Markenbild /og/flyingstars.jpg),
 // imageAlt: dessen Alternativtext; social: fertiges Vorschaubild (z. B. Cornerstone-Titelbild im Lichtraster) statt image; ogType: article
 // für Blogartikel; Slot „head“ für seitenspezifische Angaben (Structured Data)
-interface Props { title: string; description: string; noindex?: boolean; canonicalPath?: string; image?: string; imageAlt?: string; social?: { src: string; width: number; height: number }; ogType?: 'website' | 'article'; navSection?: string; fullBleed?: boolean; hasShowSequence?: boolean; alternateLocales?: readonly Locale[]; }
+interface Props { title: string; description: string; updated?: Date; noindex?: boolean; canonicalPath?: string; image?: string; imageAlt?: string; social?: { src: string; width: number; height: number }; ogType?: 'website' | 'article'; navSection?: string; fullBleed?: boolean; hasShowSequence?: boolean; alternateLocales?: readonly Locale[]; }
 const { title: rawTitle, description, noindex: pageNoindex = false, canonicalPath, image, imageAlt, social: socialImage, ogType = 'website', navSection, fullBleed: bleed = false, hasShowSequence = false, alternateLocales = LOCALES } = Astro.props;
 const noindex = pageNoindex || process.env.AFE_MODE === 'editor';
 const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
@@ -73,6 +73,7 @@ const structuredData = {
     {
       '@type': 'WebPage', '@id': canonical.href + '#webpage', url: canonical.href,
       name: pageTitle, description: pageDescription, inLanguage: locale,
+      dateModified: Astro.props.updated?.toISOString(),
       isPartOf: website, publisher, image: socialUrl,
       mainEntity: current === '/' ? {
         '@type': 'Service', '@id': home + '#drone-shows', provider: publisher,

@@ -68,7 +68,7 @@ test('Mutierte globale Geschäftsfakten aktualisieren Footer, Tempo, TextMedia, 
  const artifact=await builder.prepare(saved.head);
  const expected={
   de:{
-   footerBrand:'Seit 2020 sind wir über 160 Shows geflogen',
+   footerBrand:'im Dezember 2020 gegründet und sind seit unserer ersten Show im August 2022 über 160 Shows geflogen',
    footerEco:'99 % Ökostrom für die ganze Flotte.',
    seal:'99 % Ökostrom von naturstrom',
    textMedia:'Aus 120 bis 1200+ Leuchtpixeln',
@@ -79,7 +79,7 @@ test('Mutierte globale Geschäftsfakten aktualisieren Footer, Tempo, TextMedia, 
    faq:['99 % Ökostrom','4,5 Stunden','ab 120 Drohnen','mit 1200 und mehr Drohnen'],
   },
   en:{
-   footerBrand:'Since 2020 we have flown more than 160 shows',
+   footerBrand:'founded in December 2020 and have flown more than 160 shows since our first in August 2022',
    footerEco:'99% green electricity for the entire fleet',
    seal:'99% green electricity from naturstrom',
    textMedia:'with 120 to 1200+ points of light',
@@ -90,7 +90,7 @@ test('Mutierte globale Geschäftsfakten aktualisieren Footer, Tempo, TextMedia, 
    faq:['99% green electricity','4.5 hours','from 120 drones','with 1200 drones and more'],
   },
   nl:{
-   footerBrand:'Sinds 2020 hebben we meer dan 160 shows gevlogen',
+   footerBrand:'opgericht in december 2020 en hebben sinds onze eerste show in augustus 2022 meer dan 160 shows gevlogen',
    footerEco:'99% groene stroom voor de hele vloot',
    seal:'99% groene stroom van naturstrom',
    textMedia:'met 120 tot 1200+ lichtpixels',
