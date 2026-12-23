@@ -67,9 +67,9 @@ test('Ab-Preis wächst mit der Drohnenzahl, ab 100, ohne Obergrenze (Großanfrag
 
 test('Ab-Preis im Formular: Extras mit festem Betrag zählen dazu (Beträge nur aus show-extras.json/price-model.json), Indoor als Einstieg', () => {
   assert.deepEqual(EXTRA_AMOUNTS, { film: SHOW_EXTRAS.film.price.amount, schweiz: SHOW_EXTRAS.schweiz.price.amount, feedback: PRICE_MODEL.extras.feedback, behoerden: PRICE_MODEL.extras.grundstueck.price, kontrollzone: PRICE_MODEL.extras.luftfahrt.price });
-  const plain = { dated: false, season: null, surcharge: 0, early: false, discount: 0, tier: 'freie-hand', feedback: 0, individual: false, open: false, exact: false };
+  const plain = { dated: false, season: null, surcharge: 0, early: false, discount: 0, tier: 'freie-hand', extraTotal: 0, feedback: 0, individual: false, open: false, exact: false };
   assert.deepEqual(inquiryEstimate(200), { ...plain, amount: fromPrice(200), list: listPrice(200), priced: [], variable: [] });
-  assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { ...plain, amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, list: listPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
+  assert.deepEqual(inquiryEstimate(200, ['film', 'express', 'international']), { ...plain, extraTotal: SHOW_EXTRAS.film.price.amount, amount: fromPrice(200) + SHOW_EXTRAS.film.price.amount, list: listPrice(200) + SHOW_EXTRAS.film.price.amount, priced: ['film'], variable: ['express', 'international'] });
   assert.equal(inquiryEstimate(300, ['schweiz', 'feedback', 'behoerden', 'kontrollzone']).amount, fromPrice(300) + 1900 + PRICE_MODEL.extras.feedback + PRICE_MODEL.extras.grundstueck.price + PRICE_MODEL.extras.luftfahrt.price);
   // Runde 7 (Marc, 15.12.2026): Indoor ist keine Zusatzposition und keine Formel, sondern „ab 15.000 €“ für jede Indoor-Zahl,
   // individuell kalkuliert
@@ -259,7 +259,7 @@ test('Extra film heißt überall „Foto- & Videomaterial“', () => {
   const want = { de: 'Foto- & Videomaterial', en: 'Photo & video footage', nl: 'Foto- en videomateriaal' };
   for (const [locale, label] of Object.entries(want)) {
     const t = createTranslator(locale);
-    for (const key of ['packageDetails.rawFootage', 'preise.up.film', 'preise.x.film.title']) assert.equal(t(key), label, `${locale} ${key}`);
+    for (const key of ['packageDetails.rawFootage', 'preise.up.film', 'preise.x.film.title']) assert.equal(t(key).replaceAll('\u00ad', ''), label, `${locale} ${key}`);
   }
 });
 
@@ -381,6 +381,24 @@ test('show-state: Nur gewählte Termine erhalten, alte Schalter und automatische
   assert.equal('stufe' in parseInquiry('stufe=gold'), false);
 });
 
+test('Mails: Rabatt nur auf die Show, feste Extras je einmal, Inklusivleistungen und variable Extras ohne Aufpreis', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 23, 11) });
+  const date = { 'datum-offen': '', datum: '2027-08-14', drohnen: '200' };
+  const { mails } = await post({ ...date, stufe: 'freie-hand', extras: 'film,kontrollzone,film' });
+  assert.equal(mails.length, 2);
+  for (const mail of mails) {
+    assert.ok(mail.text.includes('ab 17.330 € (Show ab 14.940 € + 2.390 € für Extras)'), mail.text);
+  }
+  for (const stufe of ['gemeinsam', 'detail']) {
+    const result = await post({ ...date, stufe, extras: 'behoerden,kontrollzone,express' });
+    assert.equal(result.mails.length, 2);
+    for (const mail of result.mails) {
+      assert.ok(mail.text.includes(startingPrice(inquiryEstimate(200, [], { tier: stufe, date: date.datum }).amount, 'de')));
+      assert.doesNotMatch(mail.text, /für Extras/);
+    }
+  }
+});
+
 test('Mails: Design-Mitsprache und „3× Zusätzliche Feedbackschleife“, Ab-Preis mit Aufpreis', async () => {
   const sent = [];
   const post = contactPost(async (_smtp, _site, mail) => { sent.push(mail); });
@@ -391,7 +409,10 @@ test('Mails: Design-Mitsprache und „3× Zusätzliche Feedbackschleife“, Ab-P
   const [team, confirm] = sent;
   assert.match(team.text, /Design-Mitsprache: Gemeinsam \(\+2\.900 €\)/);
   assert.match(team.text, /Extras: Foto- & Videomaterial, 3× Zusätzliche Feedbackschleife/);
-  assert.match(team.text, new RegExp(`Show: 300 Drohnen · ab ${fromPrice(300, 'gemeinsam').toLocaleString('de-DE')} €`));
+  const expected = inquiryEstimate(300, ['film', 'feedback'], { tier: 'gemeinsam', feedbackCount: 3 });
+  for (const mail of [team, confirm]) {
+    assert.ok(mail.text.includes(`Show: 300 Drohnen · ${startingPrice(expected.amount, 'de')}`), mail.text);
+  }
   assert.match(confirm.text, /Design-Mitsprache: Gemeinsam \(\+2\.900 €\)/);
   assert.match(confirm.text, /3× Zusätzliche Feedbackschleife/);
   // ungültige Werte: 400

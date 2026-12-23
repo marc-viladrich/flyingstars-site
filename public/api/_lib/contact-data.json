@@ -306,6 +306,11 @@
    "en": "Thank you! We will get back to you within 48 hours at the latest.",
    "nl": "Bedankt! We nemen binnen uiterlijk 48 uur contact met jullie op."
   },
+  "mail.confirm.priceParts": {
+   "de": "Show ab {base} + {extras} für Extras",
+   "en": "show from {base} + {extras} for extras",
+   "nl": "show vanaf {base} + {extras} voor extra’s"
+  },
   "mail.confirm.privacy": {
    "de": "Datenschutz",
    "en": "Privacy",
@@ -446,6 +451,25 @@
   "budgetMax": 10000000,
   "skyText": 60,
   "summary": 600,
+  "extraUnitPrices": {
+   "freie-hand": {
+    "film": 900,
+    "schweiz": 1900,
+    "feedback": 450,
+    "behoerden": 490,
+    "kontrollzone": 1490
+   },
+   "gemeinsam": {
+    "film": 900,
+    "schweiz": 1900,
+    "feedback": 450
+   },
+   "detail": {
+    "film": 900,
+    "schweiz": 1900,
+    "feedback": 450
+   }
+  },
   "logoFile": 2097152,
   "logoBody": 4259840
  },

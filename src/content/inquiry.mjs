@@ -19,7 +19,15 @@ export const LARGE_LEAD_DRONES=700;
 /** dronesMax ist keine fachliche Obergrenze (Marc, 12.12.2026: „wenn jemand 2500 eintragen will, dann sollen sie das ruhig
  * machen“), nur ein Schutz gegen Unsinn; ab LARGE_LEAD_DRONES markieren die Mails eine Großanfrage. `budget`
  * fragt das Formular seit 12.12.2026 nicht mehr ab; Seiten aus dem Cache und alte Links dürfen es weiter schicken. */
-export const INQUIRY_LIMITS={name:120,email:200,message:5000,extra:200,body:64*1024,fields:40,extras:10,extraId:30,dronesMin:100,dronesMax:100000,budgetMax:10000000,skyText:60,summary:600};
+export const INQUIRY_LIMITS={name:120,email:200,message:5000,extra:200,body:64*1024,fields:40,extras:10,extraId:30,dronesMin:100,dronesMax:100000,budgetMax:10000000,skyText:60,summary:600,
+ // Zulässige Einzelpreise je Stufe im Formularvertrag für PHP (contact-php-data.mjs).
+ // Erst beim Export ableiten, damit Änderungen an Beträgen und Inklusivleistungen sofort gelten.
+ get extraUnitPrices() {
+  return Object.fromEntries(TIER_IDS.map(tier=>[tier,Object.fromEntries(
+   Object.entries(EXTRA_AMOUNTS).filter(([id])=>!includedExtra(id,tier))
+  )]));
+ }
+};
 /** Extras mit festem Betrag, Beträge nur aus show-extras.json und price-model.json. Express und International haben keinen
  * festen Preis und bleiben draußen. `feedback` gilt je Feedbackschleife (das Formular zählt bis FEEDBACK_MAX). */
 export const EXTRA_AMOUNTS={film:SHOW_EXTRAS.film.price.amount,schweiz:SHOW_EXTRAS.schweiz.price.amount,feedback:PRICE_MODEL.extras.feedback,behoerden:PRICE_MODEL.extras.grundstueck.price,kontrollzone:PRICE_MODEL.extras.luftfahrt.price};
@@ -104,11 +112,11 @@ export function inquiryEstimate(drones,extras=[],{tier,date,today,feedbackCount,
  const quote=showQuote(open?dronesRange(extras).min:drones,id,date,today,{indoor});
  const feedback=feedbackCount===undefined?(extras.includes('feedback')?1:0):feedbackCountOf(feedbackCount);
  const variable=extras.filter(x=>VARIABLE_EXTRAS.includes(x));
- if(quote.individual)return {...quote,tier:id,feedback,priced:[],variable,open,exact:false};
+ if(quote.individual)return {...quote,tier:id,feedback,extraTotal:0,priced:[],variable,open,exact:false};
  const priced=extras.filter(x=>x!=='feedback'&&!includedExtra(x,id)&&Object.hasOwn(EXTRA_AMOUNTS,x));
  if(feedback)priced.push('feedback');
  const add=priced.reduce((total,x)=>total+(x==='feedback'?feedback*EXTRA_AMOUNTS.feedback:EXTRA_AMOUNTS[x]??0),0);
- return {...quote,amount:quote.amount+add,list:quote.list+add,tier:id,feedback,priced,variable,open,exact:quote.dated&&!open};
+ return {...quote,amount:quote.amount+add,list:quote.list+add,tier:id,feedback,extraTotal:add,priced,variable,open,exact:quote.dated&&!open};
 }
 /** Anlass → Extra (Runde 6, Marc 15.12.2026): der Anlass „Indoor“ wählt das Extra Indoor. Nur in diese Richtung; ein Extra
  * ändert nie den Anlass. Schlüssel = Anlass-ID (occasions.json), Wert = Extra-ID (EXTRA_IDS). */

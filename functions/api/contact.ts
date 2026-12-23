@@ -1,5 +1,5 @@
 import { LOGO_BODY_LIMIT, logoAttachments } from '../../src/content/logo-attachments.mjs';
-import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS,FEEDBACK_MAX,dronesValid,suggestedDrones,dronesRange} from '../../src/content/inquiry.mjs';
+import {INQUIRY_PACKAGES,INQUIRY_ARTS,INQUIRY_LIMITS,FEEDBACK_MAX,dronesValid,suggestedDrones,inquiryEstimate} from '../../src/content/inquiry.mjs';
 import {FORM_OCCASION_IDS,occasionLabel} from '../../src/content/occasions.mjs';
 import { createTranslator } from '../../src/i18n/ui.mjs';
 import { LOCALES, localizedHref, localeFromPath } from '../../src/i18n/routing.mjs';
@@ -8,7 +8,7 @@ import { contact } from '../../src/content/contact.mjs';
 
 import { deliver, mailConfig } from '../../src/server/contact-mail.ts';
 import { teamMail, confirmationMail, sourceMail, teamSubject, SOURCE_LABEL, MAIL_ASSETS, EXTRA_LABEL } from '../../src/server/contact-mails.mjs';
-import { showQuote, dronesForPackage, tierOf, TIER_IDS, type TierId } from '../../src/content/price-model.mjs';
+import { dronesForPackage, tierOf, TIER_IDS, type TierId } from '../../src/content/price-model.mjs';
 import { money } from '../../src/lib/price-core.mjs';
 import { percent } from '../../src/content/offer-core.mjs';
 import type { ContactMail, Deliver, MailEnv } from '../../src/server/contact-mail.ts';
@@ -179,7 +179,18 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   // Indoor ohne Zahl: die kleinste Indoor-Zahl als Richtwert. Indoor (Runde 7): Ab-Preis ist der Einstieg „ab 15.000 €
   // (individuelle Kalkulation)“, unabhängig von Zahl, Paket und Saison; Frühbucher unabhängig von der Drohnenzahl.
   const drones = dronesOpen ? '' : extra.drohnen || String(suggestedDrones(extras, dronesForPackage(extra.paket) ?? dronesForPackage(ART_PACKAGE[extra.art])));
-  const quote = showQuote(dronesOpen ? dronesRange(extras).min : Number(drones), tier || 'freie-hand', extra.datum, undefined, { indoor: extras.includes('indoor') }), from = quote.amount;
+  const quote = inquiryEstimate(Number(drones), extraIds, {
+    tier, date: extra.datum, open: dronesOpen,
+    feedbackCount: extraIds.includes('feedback') ? feedbackRounds : 0,
+  });
+  const priceFor = (tr: Translate, locale: string) => {
+    const total = money(quote.amount, locale);
+    if (!quote.extraTotal) return total;
+    const parts = tr('mail.confirm.priceParts', {
+      base: money(quote.amount - quote.extraTotal, locale), extras: money(quote.extraTotal, locale),
+    });
+    return `${total} (${parts})`;
+  };
   const individual = quote.individual;
   // Saisonaufpreis und Frühbuchungsrabatt als eigene Zeilen (im Ab-Preis schon eingerechnet), leer, wenn sie nicht gelten
   const season = (locale: string) => (quote.surcharge ? `+${money(quote.surcharge, locale)}` : '');
@@ -187,7 +198,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   const common = { occasion: '', date: extra.datum, dateOpen: Boolean(extra['datum-offen']), drones, dronesSuggested, dronesOpen };
   const siteOrigin = new URL(request.url).origin;
   const teamInput = {
-    ...common, from: money(from, 'de'), individual, season: season('de'), early: early('de'), tier: tierFor(de, 'de'), budget: extra.budget, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
+    ...common, from: priceFor(de, 'de'), individual, season: season('de'), early: early('de'), tier: tierFor(de, 'de'), budget: extra.budget, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
     occasion: extra.anlass ? occasionLabel(extra.anlass, 'de') : '', extras: extrasFor(de),
     phone: extra.telefon, company: extra.firma, place: extra.ort,
     attachments: (attachment ?? []).map((file) => file.name), receivedAt: new Date(),
@@ -195,7 +206,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
   const team = teamMail(teamInput);
   // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
   const confirmation = confirmationMail({
-    ...common, from: money(from, reply.locale), individual, season: season(reply.locale), early: early(reply.locale), tier: tierFor(t, reply.locale), budget: extra.budget, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
+    ...common, from: priceFor(t, reply.locale), individual, season: season(reply.locale), early: early(reply.locale), tier: tierFor(t, reply.locale), budget: extra.budget, name, email, message, locale: reply.locale, origin: siteOrigin, contact,
     occasion: extra.anlass ? occasionLabel(extra.anlass, reply.locale) : '', extras: extrasFor(t),
     phone: extra.telefon, company: extra.firma, place: extra.ort, attachments: attachment?.length ? uploadedLogoName(form) : [],
   }, t);
