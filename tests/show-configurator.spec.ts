@@ -889,7 +889,9 @@ test('Regler ziehen, kurz halten, loslassen: das neue Motiv läuft sofort, die M
   await expect(page.locator('#cfg-toast')).toHaveText(/\d+ neue Motive freigeschaltet/);
   await expect(minis.locator('button.is-playing')).toHaveAttribute('aria-label', 'Countdown', { timeout: 3000 });
   await expect(minis.locator('b')).toHaveText('Neu');
-  await expect(minis.locator('button')).toHaveCount(5);
+  const width = page.viewportSize()!.width;
+  await expect(minis.locator('button:not(.is-gone)')).toHaveCount(width <= 640 ? 4 : 5); // am Handy eins weniger, aber auch in der Bühne
+  await expect(page.locator('.cfg-stage > .cfg-minis')).toHaveCount(1);
   expect(await unlit.count()).toBeLessThan(before);
   // ein Klick springt hin, das gespielte Motiv verlässt die Schlange
   const second = await minis.locator('button').nth(1).getAttribute('aria-label');
@@ -899,4 +901,20 @@ test('Regler ziehen, kurz halten, loslassen: das neue Motiv läuft sofort, die M
   // zurück auf 100: nichts mehr neu
   await slider.fill('0');
   await expect(minis).toBeHidden();
+});
+
+// 23.12.2026: Kam das Bild eines Zwischenhalts (400) an, während der Regler schon auf 600 stand, löschte es das neue Ziel.
+test('Zwischenhalt beim Ziehen: die Bühne landet beim Motiv der letzten Drohnenzahl', async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const wait of [185, 215, 250]) {
+    await page.goto(`${CFG}?anlass=kultur&drohnen=100#konfigurator`);
+    await expect.poll(async () => Number(await field(page).getAttribute('data-lit'))).toBeGreaterThan(0);
+    await page.locator('#cfg-drones').evaluate(async (node, { a, b, ms }) => {
+      const el = node as HTMLInputElement, set = (f: number) => { el.value = String(Math.round(f * Number(el.max))); el.dispatchEvent(new Event('input', { bubbles: true })); };
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); set(a);
+      await new Promise((done) => setTimeout(done, ms));
+      set(b); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, { a: dronesToSlider(400), b: dronesToSlider(600), ms: wait });
+    await expect(page.locator('.cfg-minis button.is-playing')).toHaveAttribute('aria-label', 'Schallfeld', { timeout: 15_000 });
+  }
 });

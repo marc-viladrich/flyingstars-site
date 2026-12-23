@@ -495,7 +495,7 @@ if (form) {
     const show = (scene) => {
       $("#cfg-error").hidden = !failed;
       current = scene; onStage = selected; landed = { pkg: selected.pkg, drones: selected.drones };
-      if (!failed) pending = null;
+      if (!failed && at === pending) pending = null; // zieht der Regler schon weiter, bleibt sein neueres Ziel stehen
       // the picture to land on: that segment; a motif this package does not have → the next one it has (round the
       // loop); a text picture of the run-through that is gone → the text finale; otherwise the start of the round
       const land = (test) => scene.beats.findIndex((b) => test(b.segment ?? 0) && !b.interlude);
