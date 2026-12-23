@@ -41,7 +41,7 @@ const statItems = (stats ?? []).map((item, i) => ({
 }));
 ---
 <section class="hero side" id={id} aria-labelledby="hero-h" data-reel-host>
-  <div class="video-player hero-media" aria-hidden="true" data-afe={afe(video ? m.panel(['video']) : m.media(['poster']))}><img src={still.src} srcset={`${small.src} ${small.width}w, ${still.src} ${still.width}w`} sizes="(max-width: 43.75em) calc(100vw - 2.5rem), 64vw" width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" /></div>
+  <div class="video-player hero-media" data-afe={afe(video ? m.panel(['video']) : m.media(['poster']))}><img src={still.src} srcset={`${small.src} ${small.width}w, ${still.src} ${still.width}w`} sizes="(max-width: 43.75em) calc(100vw - 2.5rem), 64vw" width={still.width} height={still.height} alt={poster.alt} loading="eager" fetchpriority="high" /></div>
   <video class="reel" data-reel data-reel-first={index === 0 && sources ? '' : undefined} data-reel-sources={sources ? JSON.stringify(sources) : undefined} data-src={videoPath(video)} data-src-small={videoPath(video, 'preview')} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="shade" aria-hidden="true"></div>
   <div class="rec mono" data-loop aria-hidden="true">Showreel</div>

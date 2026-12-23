@@ -67,7 +67,7 @@ sections:
         text: Stand out in your pitch with a campaign that hardly any agency can offer yet – and that almost certainly makes the press.
         image:
           src: /media/wordpress/43f7b8eb562fb87d455f35c8c08f5e3147295c11aeb4d5222dafbd42b19fae83.jpg
-          alt: Ford lettering made of drones above the factory site in Cologne
+          alt: A Ford Explorer drives across a car park lit in blue in Cologne
           width: 1600
           height: 900
         facts:
@@ -352,12 +352,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: 7ed183b5b60c5f5838f68c5bffa1a349d1a05da511bbd52997d8bae5f5e5c06f
+translationSourceHash: 42f37a77cda9ec71c9820bf6a82f877999f5693c5ac8f6744fd6da16657a8c0c
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: 7ed183b5b60c5f5838f68c5bffa1a349d1a05da511bbd52997d8bae5f5e5c06f
+  sourceFingerprint: 42f37a77cda9ec71c9820bf6a82f877999f5693c5ac8f6744fd6da16657a8c0c
   fields:
     - address: /description
       sourceFingerprint: 85b6321c5a34ecf32fa7a768a4e5bf6b193cccc1edc8a480b74a3ff437348dc0
@@ -832,9 +832,9 @@ translationEvidence:
       targetFingerprint: 2217881e7d639aceece68d49f080ab9e7d48da9b33e0c4430ed87d157d294969
       status: reviewed
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_a03e52c907d2cd5b020d/image/alt
-      sourceFingerprint: a8fb96433254e0e266318e0999ef1c1c6db70ecf5a38ffaecbfba948b7859559
-      targetFingerprint: c5532bbaa65734ce0a9e74035ebb9f8624af7057dd1d12a66c52ea688a1a6c77
-      status: reviewed
+      sourceFingerprint: e0051c189c21389b10ff928325d001fdb0c1d47061501e8b2450d6f00581f83c
+      targetFingerprint: 1655a043876c0c5de7738be2c5eba197137d00190ea296c19819fcc6aba37c36
+      status: adopted-existing
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_a03e52c907d2cd5b020d/text
       sourceFingerprint: 321527f7bbe046f392a80123212571bb6b91e0a6289e0f46c24c08557af02a56
       targetFingerprint: ac04d576d2f9a4c4362f24771b31c3c7b9747216872de6df792c763d3d99acca

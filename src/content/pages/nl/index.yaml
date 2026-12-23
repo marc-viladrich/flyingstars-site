@@ -67,7 +67,7 @@ sections:
         text: Val op bij jullie pitch met een campagne die nog bijna geen bureau kan bieden – en die vrijwel zeker in de pers belandt.
         image:
           src: /media/wordpress/43f7b8eb562fb87d455f35c8c08f5e3147295c11aeb4d5222dafbd42b19fae83.jpg
-          alt: Ford-tekst van drones boven het fabrieksterrein in Keulen
+          alt: Een Ford Explorer rijdt over een blauw verlicht parkeerterrein in Keulen
           width: 1600
           height: 900
         facts:
@@ -352,12 +352,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: 7ed183b5b60c5f5838f68c5bffa1a349d1a05da511bbd52997d8bae5f5e5c06f
+translationSourceHash: 42f37a77cda9ec71c9820bf6a82f877999f5693c5ac8f6744fd6da16657a8c0c
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 7ed183b5b60c5f5838f68c5bffa1a349d1a05da511bbd52997d8bae5f5e5c06f
+  sourceFingerprint: 42f37a77cda9ec71c9820bf6a82f877999f5693c5ac8f6744fd6da16657a8c0c
   fields:
     - address: /description
       sourceFingerprint: 85b6321c5a34ecf32fa7a768a4e5bf6b193cccc1edc8a480b74a3ff437348dc0
@@ -832,9 +832,9 @@ translationEvidence:
       targetFingerprint: b114e3417c0cc0fc8353f0cd04a9ccb30162ea262f3d6dca7dab19a5c4b1b942
       status: reviewed
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_a03e52c907d2cd5b020d/image/alt
-      sourceFingerprint: a8fb96433254e0e266318e0999ef1c1c6db70ecf5a38ffaecbfba948b7859559
-      targetFingerprint: cee3c991a19fbd479ab229cceac14eee9d7595ea6fb7d7eb5a8d8f82544bb6fe
-      status: reviewed
+      sourceFingerprint: e0051c189c21389b10ff928325d001fdb0c1d47061501e8b2450d6f00581f83c
+      targetFingerprint: 5d6864c31dbd75df35d1efaf2d1673a1b11963b9ea39957e34a6e86df9ba9aec
+      status: adopted-existing
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_a03e52c907d2cd5b020d/text
       sourceFingerprint: 321527f7bbe046f392a80123212571bb6b91e0a6289e0f46c24c08557af02a56
       targetFingerprint: 8f1b20bd58967328847500822e351b2e9f2734207216eac801eb3d91b3887270
