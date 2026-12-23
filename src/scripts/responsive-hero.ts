@@ -70,7 +70,7 @@ export async function mountResponsiveHero(reel: MobileHeroVideo, sources: HeroSo
       const latest = upgradePair ?? initialPair();
       if (latest !== pair) { pair = latest; video = pair.fallback; }
       selectedPair = pair; selected = video;
-      onSelected(video, av1Failed ? 'H.264 nach Wiedergabefehler' : upgraded ? 'Einmaliges Größenupgrade' : video.codec === 'av1' ? 'AV1: flüssig und energieeffizient gemeldet' : 'H.264: sicherer Rückfallpfad');
+      onSelected(video, av1Failed ? 'H.264 nach Wiedergabefehler' : upgraded ? 'Einmaliges Größenupgrade' : video.codec === 'av1' ? 'AV1: flüssige Wiedergabe gemeldet' : 'H.264: sicherer Rückfallpfad');
       return video.src;
     },
     onState: on => {
