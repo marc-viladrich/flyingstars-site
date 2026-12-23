@@ -653,7 +653,7 @@ export const pageSchema = keyedSchema(z.object({
     title: afe(fieldPolicy(z.string().min(1), 'translatable'), seoTitle),
     description: afe(fieldPolicy(z.string().refine(text=>{const n=factText(text).length;return n>=50&&n<=160;},'Beschreibung braucht nach Faktenprojektion 50–160 Zeichen'), 'translatable'), seoDescription),
     noindex: afe(fieldPolicy(z.boolean().default(false), 'shared'), noindex),
-    updated: afe(fieldPolicy(z.coerce.date().optional(), 'shared'), {
+    updated: afe(fieldPolicy(z.iso.date().optional(), 'shared'), {
       label: 'Inhaltlich aktualisiert am', format: 'date', visibility: 'advanced',
       help: 'Datum der letzten wesentlichen Änderung für die Sitemap und strukturierte Daten. Ohne bekannten Stand leer lassen.',
     }),
