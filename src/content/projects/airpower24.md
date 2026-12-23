@@ -25,7 +25,7 @@
     "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
     "width": 1440,
     "height": 738,
-    "alt": "Lichtformation neben einem Flugzeug am Red Bull Ring"
+    "alt": "Blaue Drohnen zeichnen einen Adler mit ausgebreiteten Flügeln über dem Flugfeld"
   },
   "showcase": {
     "route": "airpower24",
@@ -119,7 +119,7 @@
         "text": "Die AIRPOWER ist für jede*n Flugzeugliebhaber*in die Veranstaltung des Jahres. Dieses Mal durften wir uns den Himmel mit den neuesten und schnellsten Flugzeugen und Hubschraubern teilen und das gleich an zwei Abenden. Vor unseren Auftritten staunten die zahlreichen Besucher*innen über beeindruckende Flugshows, bevor wir unsere Fähigkeiten in der Luft zur Schau stellen konnten.\n\nSpielort: Red Bull Ring, Spielberg und Fliegerhorst Hinterstoisser, Zeltweg (Österreich).",
         "image": {
           "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-          "alt": "Lichtformation neben einem Flugzeug am Red Bull Ring",
+          "alt": "Blaue Drohnen zeichnen einen Adler mit ausgebreiteten Flügeln über dem Flugfeld",
           "caption": "Lichtformation neben einem Flugzeug am Red Bull Ring"
         },
         "_key": "k_707e8c0fdc4f8d8696d2"
@@ -168,7 +168,7 @@
     "gallery": [
       {
         "src": "/assets/4e119836d52f501842a41a520abca7345c808aabd6af661db1db88500955fb37.webp",
-        "alt": "Lichtformation neben einem Flugzeug am Red Bull Ring",
+        "alt": "Blaue Drohnen zeichnen einen Adler mit ausgebreiteten Flügeln über dem Flugfeld",
         "caption": "Lichtformation neben einem Flugzeug am Red Bull Ring",
         "_key": "k_7535571a1fdd8239d277"
       },

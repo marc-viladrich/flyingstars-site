@@ -4,7 +4,8 @@ import { afe, inlineText, type Attrs } from '../editor-marks';
 import {projectView} from '../../content/project-facts.mjs';
 import MediaCard from '../MediaCard.astro';
 import { forPath } from '../../i18n/server';
-const { t, localHref } = forPath(Astro.url.pathname);
+import { posterAlt } from '../../content/reference-teasers.mjs';
+const { t, localHref, locale } = forPath(Astro.url.pathname);
 // Referenzkarte: Bild mit Vorhang und Lichtpunkt-Hover, Kennzahl auf dem Bild, Titel. Fallstudien sind ein Link,
 // andere Referenzen eine Karte ohne Link (es gibt keine Einzelseite).
 import type { CollectionEntry } from 'astro:content';
@@ -43,7 +44,7 @@ const badge = [year && yearOf(project), drones && t('projectcard.valueDrones', {
 ---
 <MediaCard attrs={attrs} titleAttrs={marks.title} summaryAttrs={marks.summary} kickerAttrs={marks.kicker} variant="reference" class={`${!href ? 'static' : ''} ${loop ? 'has-loop' : ''} ${teaser ? 'has-teaser' : ''}`.trim()}  href={localHref(href)} title={ownTitle ?? project.data.showcase?.cardTitle ?? project.data.title} level={T} summary={ownSummary ?? (!project.data.showcase && !ownTitle ? project.data.summary : undefined)} kicker={ownKicker ?? kickOf(project)} badge={badge || undefined} badgeAttributes={drones?field({collection:"projectFacts",id:"configuration"},[project.id.replace(/^(en|nl)\//,''),"drones"],{mode:"panel"}):{}} i={i % 2} hasMedia dot={Boolean(image) && !loop && !teaser} curtain={!priority} loop={loop ? (autoplay ? 'auto' : 'hover') : undefined} data-loop-manual={reelTeaser && loop ? '' : undefined} data-reel-teaser={teaser?.src} data-ref-autoplay={reelTeaser && autoplaysOnReferences(project) ? '' : undefined} data-ref-photo={reelTeaser && image ? project.id.replace(/^(en|nl)\//,'') : undefined} data-home-still={reelTeaser && homeStill ? '' : undefined}>
   <Fragment slot="media">
-    {poster && <img class="rf-poster" src={poster} alt="" width="800" height="450" loading="lazy" decoding="async" />}
+    {poster && <img class="rf-poster" src={poster} alt={posterAlt(poster, locale) ?? project.data.title} width="800" height="450" loading="lazy" decoding="async" />}
     {!image && !poster && <span class="ref-ph" aria-hidden="true">{project.data.client}</span>}{image && <img src={image.src} srcset={image.srcset} sizes={image.srcset ? sizes : undefined} width={image.width} height={image.height} alt={cover!.alt} data-afe={afe(marks.cover)} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />}{teaser && <span class="rf-teaser-stage" aria-hidden="true"><canvas class="rf-teaser-cv" data-teaser-canvas></canvas></span>}{loop && <video class="loop" data-src={loop} data-av1={av1Attr(loop)} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</Fragment>
 </MediaCard>
 

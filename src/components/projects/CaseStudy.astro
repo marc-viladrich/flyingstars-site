@@ -187,7 +187,7 @@ const showGallery = !sequence && (data.gallery.length > 0 || editor);
        kein Abspielknopf. Das Titelbild bleibt sichtbar, bis ein ausreichend großes Video läuft. Skript: src/scripts/hero-reel.ts.
        Mit Showdatei spielt statt des Videos die Show selbst (show-sequence.js). */}
   <section class:list={['c-hero', { 'has-seq': sequence }]} aria-labelledby="case-h" data-reel-host={sequence ? undefined : ''} data-seq={data.sequence?.src} data-highlights={reel ? '' : undefined} data-scene-order={sequence && heroCards.length ? JSON.stringify(heroCards.map((c) => c.id)) : undefined}>
-    <div class="hero-media" aria-hidden="true" data-afe={afe(rawAt(['cover']) !== undefined ? image(['cover']) : projectRecord)}>{still && !sequence && <img src={still.src} width={still.width} height={still.height} alt="" loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage></canvas>}{sequence && still && <noscript><img src={still.src} width={still.width} height={still.height} alt="" loading="eager" /></noscript>}</div>
+    <div class="hero-media" data-afe={afe(rawAt(['cover']) !== undefined ? image(['cover']) : projectRecord)}>{still && !sequence && <img src={still.src} width={still.width} height={still.height} alt={project.data.cover?.alt ?? data.name} loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage aria-hidden="true"></canvas>}{sequence && still && <noscript><img src={still.src} width={still.width} height={still.height} alt={project.data.cover?.alt ?? data.name} loading="eager" /></noscript>}</div>
     {reelSources.length > 0 && !sequence && <video class="reel" data-reel data-case-reel-sources={JSON.stringify(reelSources)} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
     <div class="shade" aria-hidden="true"></div>
     <div class="c-top mono">
@@ -241,7 +241,7 @@ const showGallery = !sequence && (data.gallery.length > 0 || editor);
 
   {reel && data.sequence && seqBase && seqGroup && <section class="c-film c-sequence-full" data-seq={data.sequence.src} data-scene-order={fullCards.length ? JSON.stringify(fullCards.map((c) => c.id)) : undefined} id="show" aria-labelledby="seq-h">
     <SectionHead variant="contents" headline={t('case.fullSequence')} id="seq-h" />
-    <div class="c-sequence-stage" aria-hidden="true"><canvas data-seq-stage></canvas></div>
+    <div class="c-sequence-stage" aria-hidden="true"><canvas data-seq-stage aria-hidden="true"></canvas></div>
     <SequenceControls proposalThumb={proposalThumb} source={sequenceAll?.source} seqBase={seqBase} label={seqGroup.title} cards={fullCards} listAttrs={setlistListAttrs} />
   </section>}
 
@@ -266,7 +266,7 @@ const showGallery = !sequence && (data.gallery.length > 0 || editor);
   {data.press.length > 0 && <section class="c-press" aria-label={t('casestudy.press')} data-afe={afe(blocks(raw, S('press')))}>{data.press.map((clip, i) => <article class="clip" data-afe={afe(entry(S('press', i)))}><div class="mast">{editor ? <span data-afe={afe(text(S('press', i, 'publication')))}>{clip.publication}</span> : clip.publication}<span data-afe={afe(text(S('press', i, 'date')))}>{clip.date}</span></div><b data-afe={afe(text(S('press', i, 'title')))}>{clip.title}</b><p data-afe={afe(text(S('press', i, 'text'), { format: 'markdown' }))} set:html={renderInlineMarkdown(clip.text, locale)} /></article>)}</section>}
 
   {nextData && nextImage && <a class="c-next" href={localHref(`/referenzen/${nextData.route}/`)} data-dot-img data-step="10" data-afe={afe(nextRecord)}>
-    <img class="next-poster" src={nextImage.src} {...nextImage.attributes} width={nextImage.width} height={nextImage.height} alt="" loading="lazy" decoding="async" />
+    <img class="next-poster" src={nextImage.src} {...nextImage.attributes} width={nextImage.width} height={nextImage.height} alt={next?.data.cover?.alt ?? nextData.name} loading="lazy" decoding="async" />
     <div class="shade" aria-hidden="true"></div><div class="in"><span class="k mono">{t('casestudy.nextProject')} {count(nextData.order)} / {count(available.length)}{nextData.drones && ` · ${nextData.drones} ${t('configuratorteaser.drones')}`}</span><b style={`--chars:${Math.max(...nextData.name.split(/\s+/).map((word) => word.length))}`}>{nextData.name} <i aria-hidden="true">→</i></b></div>
   </a>}
   {/* Anfrage mit dem Hauptanlass dieser Show vorausgewählt (Marc, 19.11.2026), z. B. /?anlass=konzerte-festivals#anfrage */}

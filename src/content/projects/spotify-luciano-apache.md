@@ -117,7 +117,7 @@
         "text": "Kurzfristig beauftragte uns die Berliner Agentur Dojo Advertising mit einer spektakulären Lichtinszenierung für Spotify: Anlässlich der Zusammenarbeit zwischen Luciano und Apache 207 – zwei der aktuell erfolgreichsten Rapper Deutschlands – sollte der nächtliche Berliner Himmel zur Bühne ihrer Kooperation werden. Synchron fliegende Drohnen erschufen gigantische Bildwelten und animierte Logo-Elemente entlang der Fassade großer Wohnblocks im Prenzlauer Berg. Innerhalb weniger Minuten entstand ein visuelles Statement, das die Dynamik, den Stil und die Energie der beiden Künstler einfing und gleichzeitig Spotifys Marke stilvoll inszenierte.",
         "image": {
           "src": "/assets/115854edc167ebec8e1fd265667f6166a677d8f77341306a22a6cfaf1a746cce.webp",
-          "alt": "Violette Lichtfläche entlang eines Wohnblocks",
+          "alt": "Luftaufnahme von violett leuchtenden Drohnen in Reihen am Boden",
           "caption": "Violette Lichtfläche entlang eines Wohnblocks"
         },
         "_key": "k_4be8b98a77963709a6fa"
@@ -142,13 +142,13 @@
       },
       {
         "src": "/assets/115854edc167ebec8e1fd265667f6166a677d8f77341306a22a6cfaf1a746cce.webp",
-        "alt": "Violette Lichtfläche entlang eines Wohnblocks",
+        "alt": "Luftaufnahme von violett leuchtenden Drohnen in Reihen am Boden",
         "caption": "Violette Lichtfläche entlang eines Wohnblocks",
         "_key": "k_8ef5d994482951a7a70e"
       },
       {
         "src": "/assets/a11ab09c2a4f4c6e5c950bad86ab8ebc94b5b5799dc52447fe0ebc197323e1b5.webp",
-        "alt": "Silhouette aus Drohnen über Berlin",
+        "alt": "Drohnen bilden eine Feder und einen Schmetterling über Berlin",
         "caption": "Silhouette aus Drohnen über Berlin",
         "_key": "k_c47b105763853c20f4b2"
       },
