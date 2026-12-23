@@ -131,16 +131,21 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
     const folks = crowd ? [...crowd.querySelectorAll<SVGGElement>('.pp-b')] : [];
     const hop = Number(crowd?.dataset.hop ?? 2);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Tokens einmal lesen: ein getComputedStyle nach einem Klassenwechsel erzwingt sonst je Hüpfer eine Stilberechnung
-    const css = getComputedStyle(map);
-    const [easeUp, easeFall] = ['--ease-out', '--ease-fall'].map((n) => css.getPropertyValue(n).trim());
-    // Dauer in ms, egal ob der Token als s (Quelltext) oder ms (Build-Minifizierung) ankommt
-    const time = (n: string) => { const v = css.getPropertyValue(n).trim(); return parseFloat(v) * (v.endsWith('ms') ? 1 : 1000); };
-    const [enter, fade, stagger, reel, ruler] = ['--dur-enter', '--dur-fade', '--dur-stagger', '--dur-reel', '--dur-ruler'].map(time);
+    // Tokens einmal lesen: ein getComputedStyle nach einem Klassenwechsel erzwingt sonst je Hüpfer eine Stilberechnung.
+    // Erst beim ersten Hüpfer, denn die Karte liegt weit unten und die Abfrage beim Laden kostete dort eine Stilberechnung.
+    const readTokens = () => {
+      const css = getComputedStyle(map), value = (n: string) => css.getPropertyValue(n).trim();
+      // Dauer in ms, egal ob der Token als s (Quelltext) oder ms (Build-Minifizierung) ankommt
+      const time = (n: string) => { const v = value(n); return parseFloat(v) * (v.endsWith('ms') ? 1 : 1000); };
+      return { easeUp: value('--ease-out'), easeTip: value('--ease-default'), control: time('--dur-control'), easeFall: value('--ease-fall'), enter: time('--dur-enter'), fade: time('--dur-fade'), stagger: time('--dur-stagger'), reel: time('--dur-reel'), ruler: time('--dur-ruler') };
+    };
+    let known: ReturnType<typeof readTokens> | undefined;
+    const tokens = () => (known ??= readTokens());
     const ranks = new Map<Element, number>(folks.map((el) => [el, Number((el.parentElement as HTMLElement).style.getPropertyValue('--k'))]));
     const rank = (el: Element) => ranks.get(el) ?? 0;
     const jumps = new Map<Element, Animation>();
     const jump = (el: SVGGElement, height: number, duration: number, iterations: number, delay = 0) => {
+      const { easeUp, easeFall } = tokens();
       const a = el.animate([
         { transform: 'translateY(0)', easing: easeUp },
         { transform: `translateY(${-height}px)`, offset: 0.42, easing: easeFall },
@@ -150,8 +155,9 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
       const done = () => { if (jumps.get(el) === a) jumps.delete(el); };
       a.addEventListener('finish', done); a.addEventListener('cancel', done);
     };
-    const gather = () => { map.dataset.crowd = 'here'; folks.forEach((el) => jump(el, hop * 0.8, enter, 3, rank(el) * stagger)); };
+    const gather = () => { const { enter, stagger } = tokens(); map.dataset.crowd = 'here'; folks.forEach((el) => jump(el, hop * 0.8, enter, 3, rank(el) * stagger)); };
     const cheer = (on: boolean) => {
+      const { enter, stagger } = tokens();
       if (on) folks.forEach((el) => { const a = jumps.get(el), k = rank(el); if (a?.playState === 'running') a.effect?.updateTiming({ iterations: Infinity }); else jump(el, hop, enter + (k % 5) * stagger, Infinity, (k % 8) * stagger); });
       else jumps.forEach((a) => { const t = a.effect?.getComputedTiming(); if (t?.currentIteration == null) a.cancel(); else a.effect?.updateTiming({ iterations: t.currentIteration + 1 }); });
     };
@@ -159,6 +165,7 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
     const live = () => {
       clearTimeout(idle);
       if (!visible || still) return;
+      const { fade, reel, ruler } = tokens();
       idle = window.setTimeout(() => {
         const el = folks[Math.floor(Math.random() * folks.length)];
         if (el && !jumps.has(el) && current !== 'guests' && map.classList.contains('is-ready')) jump(el, hop * 0.6, fade, Math.random() < 0.35 ? 2 : 1);
@@ -219,7 +226,7 @@ const itemOf = Object.fromEntries(items.map((item, i) => [item.zone, { ...item, 
       };
       if (clipped(hot) || !clipped(tip)) return;
       place(current);
-      if (!still) tip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time('--dur-control'), easing: css.getPropertyValue('--ease-default').trim() });
+      if (!still) tip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: tokens().control, easing: tokens().easeTip });
     };
     const settleAfterScroll = () => {
       if (!current) return;

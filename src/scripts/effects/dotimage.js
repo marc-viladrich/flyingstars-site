@@ -264,10 +264,16 @@ export function dotImage(wrap, { step = 8 } = {}) {
 
   // Auf Touch-Geräten löst Scrollen die Welle aus. Wenn das Bild nach 250 ms fehlt, erscheint das Foto.
   if (touch) {
-    if (wrap.getBoundingClientRect().top < innerHeight) return;
-    wrap.classList.add('dot-pending');
+    // Die erste Meldung des Beobachters sagt, ob das Bild schon zu sehen ist (dann kein Effekt). Eine eigene Abfrage direkt
+    // nach dem Einfügen der Leinwand erzwang je Karte ein Layout der ganzen Seite.
+    let placed = false;
     const show = () => { onPrepared = null; wrap.classList.remove('dot-pending'); };
     new IntersectionObserver(([entry], observer) => {
+      if (!placed) {
+        placed = true;
+        if (entry.boundingClientRect.top < innerHeight) { observer.disconnect(); return; }
+        wrap.classList.add('dot-pending');
+      }
       if (!entry.isIntersecting) return;
       observer.disconnect();
       afterLayoutMotion(() => {
