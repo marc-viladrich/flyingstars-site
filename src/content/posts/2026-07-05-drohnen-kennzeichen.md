@@ -5,7 +5,7 @@ title: "Drohnenkennzeichen: Regeln, Kennzeichnungspflicht & eID"
 description: "Alles zum Drohnen Kennzeichen: Kennzeichnungspflicht, Betreiber-ID/eID, Plakettenarten und praktische Hinweise für einen sicheren Flug"
 date: "2026-07-05"
 updated: "2026-09-22"
-cover: {"src": "/media/wordpress/735588a53527eacb1ae92cdfe2015f81ccf0243113fc53b14ed780edc62f1905.jpg", "alt": "Grafik von Drohne landet mit drohnen kennzeichen", "width": 6016, "height": 4016}
+cover: {"src": "/media/wordpress/735588a53527eacb1ae92cdfe2015f81ccf0243113fc53b14ed780edc62f1905.jpg", "alt": "Eine graue Drohne über einer blauen Landematte auf einer Wiese", "width": 6016, "height": 4016}
 draft: false
 ---
 
@@ -13,7 +13,7 @@ Wer eine Drohne nutzt, kommt am Thema Drohnen­kenn­zeichen nicht vorbei. Die K
 
 Durch die europäischen Drohnenregeln hat sich der Fokus von der rein physischen Beschriftung hin zur digitalen **Betreiber-ID (eID)** verschoben – dennoch bleibt die richtige Kennzeichnung der Drohne ein praktischer Kernpunkt für alle Pilotinnen und Piloten.
 
-![Grafik von Drohne landet mit drohnen kennzeichen](/media/wordpress/661c53fd1141b379738a0a87aeefea8343b93fe92475a1510e381f5ab7c9d3d5.jpg)
+![Eine graue Drohne über einer blauen Landematte auf einer Wiese](/media/wordpress/661c53fd1141b379738a0a87aeefea8343b93fe92475a1510e381f5ab7c9d3d5.jpg)
 
 ## Was bedeutet „Drohnen­kenn­zeichen“?
 

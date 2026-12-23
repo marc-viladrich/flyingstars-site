@@ -49,7 +49,7 @@ const jsonLd = JSON.stringify({
   '@id': canonical + '#article',
   '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.data.title, description: post.data.description,
   inLanguage: locale, datePublished: post.data.date.toISOString(), dateModified: modified,
-  author: { '@type': 'Person', name: AUTHOR.name, jobTitle: authorRole, description: authorBio, url: abs(teamHref) },
+  author: { '@type': 'Person', '@id': abs('/ueber-uns/#' + AUTHOR.id), name: AUTHOR.name, jobTitle: authorRole, description: authorBio, url: abs(teamHref) },
   publisher: { '@type': 'Organization', '@id': abs('/#organization'), name: 'FlyingStars' },
   mainEntityOfPage: { '@id': canonical + '#webpage' },
   image: cs ? cs.cover.social.map((s) => abs(s.src))
@@ -67,9 +67,9 @@ const jsonLd = JSON.stringify({
       <a class="link post-back" href={localHref("/blog/")}><span aria-hidden="true">←</span> {t('blog.backToBlog')}</a>
       <h1 id="post-h">{addSoftHyphens(post.data.title, locale)}</h1>
       <div class="byline">
-        <img class="face" src={face.src} srcset={face.srcset} sizes={face.srcset ? '3rem' : undefined} width={face.width} height={face.height} alt="" loading="eager" decoding="async" />
+        <img class="face" src={face.src} srcset={face.srcset} sizes={face.srcset ? '3rem' : undefined} width={face.width} height={face.height} alt={AUTHOR.imageAlt?.[locale] ?? AUTHOR.name} loading="eager" decoding="async" />
         <p><b {...field({collection:"people",id:AUTHOR.id},["name"])}>{AUTHOR.name}</b> <span class="mono">{t(AUTHOR.roleKey)}</span></p>
-        <p class="when"><time datetime={post.data.date.toISOString()}>{dateOf(post)}</time> · {readingMinutes(post)} {t('postcard.minRead')}{updated && <> · {t('blog.updated', { date: updated })}</>}</p>
+        <p class="when"><time datetime={post.data.date.toISOString()}>{dateOf(post)}</time> · {readingMinutes(post)} {t('postcard.minRead')}{updated && <> · <time datetime={modified}>{t('blog.updated', { date: updated })}</time></>}</p>
       </div>
     </header>
     {cs ? <figure class="post-cover"><picture><source srcset={cs.cover.avif} type="image/avif" /><img src={cs.cover.webp} width={cs.cover.width} height={cs.cover.height} alt={coverAlt} loading="eager" decoding="async" fetchpriority="high" /></picture></figure>
@@ -80,7 +80,7 @@ const jsonLd = JSON.stringify({
           <Content />
         </PostBody>}
     <aside class="post-author" aria-label={t('blogpost.aboutTheAuthor')}>
-      <img class="face" src={face.src} srcset={face.srcset} sizes={face.srcset ? '3rem' : undefined} width={face.width} height={face.height} alt={AUTHOR.name} loading="lazy" decoding="async" />
+      <img class="face" src={face.src} srcset={face.srcset} sizes={face.srcset ? '3rem' : undefined} width={face.width} height={face.height} alt={AUTHOR.imageAlt?.[locale] ?? AUTHOR.name} loading="lazy" decoding="async" />
       <div>
         <p class="post-author-name"><b {...field(authorRecord, ['name'])}>{AUTHOR.name}</b> <span {...field(authorRecord, ['role', locale])}>{authorRole}</span></p>
         <p {...(AUTHOR.authorBio && field(authorRecord, ['authorBio', locale]))}>{authorBio}</p>

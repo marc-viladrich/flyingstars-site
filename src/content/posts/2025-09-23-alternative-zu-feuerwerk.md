@@ -2,10 +2,10 @@
 authorId: "florian-becker"
 legacyPath: "/alternative-zu-feuerwerk"
 title: "Alternative zum Silvester-Feuerwerk: 6 nachhaltige Optionen"
-description: "Entdecke die beste Alternative zum Feuerwerk Ideal für Silvester, Stadtfeste & Hochzeiten. – nachhaltig, sicher, unvergesslich | FlyingStars"
+description: "Sechs Alternativen zum Feuerwerk für Silvester, Stadtfeste und Hochzeiten. Wie sich Lasershows, Projektionen und Drohnenshows unterscheiden."
 date: "2025-09-23"
 updated: "2026-09-18"
-cover: {"src": "/media/wordpress/b560235c7eadbaffae22dd82429f8a583a4754c21233e51857c6f2a6f69446d9.jpg", "alt": "Zuschauer beobachten leuchtende Drohnen am Nachthimmel", "width": 1896, "height": 1000}
+cover: {"src": "/media/wordpress/b560235c7eadbaffae22dd82429f8a583a4754c21233e51857c6f2a6f69446d9.jpg", "alt": "Silhouetten von Zuschauern vor Lichtpunkten und Rauchschwaden am Nachthimmel", "width": 1896, "height": 1000}
 draft: false
 ---
 

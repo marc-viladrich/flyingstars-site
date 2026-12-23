@@ -5,7 +5,7 @@ title: "Niederlande Feuerwerk Verbot: Auswirkungen auf Silvester 2026"
 description: "Ab 2026 gilt in den Niederlanden ein Feuerwerksverbot. Warum Drohnenshows die nachhaltige Alternative sein könnten, erfährst du hier."
 date: "2025-07-14"
 updated: "2025-08-05"
-cover: {"src": "/media/wordpress/4fdadf8d904679918754b531133c62cc58fd63da244b579198843865dd42d347.jpg", "alt": "Eine Drohnenshow an Silvester", "width": 1560, "height": 822}
+cover: {"src": "/media/wordpress/4fdadf8d904679918754b531133c62cc58fd63da244b579198843865dd42d347.jpg", "alt": "Blaue Lichtpunkte bilden eine Spirale über einer beleuchteten Bühne neben einem orange angestrahlten Turm", "width": 1560, "height": 822}
 draft: false
 ---
 
@@ -24,7 +24,7 @@ Die wichtigsten Gründe:
 - Umweltschutz und Reduktion von Feinstaub
 - Rücksicht auf Tiere und Lärmbelastung
 
-![Eine Drohnenshow an Silvester](/media/wordpress/24370ee6c3e01400d7f0f5c647af96856a5fede9170460b8b56084b25b5cf636.jpg)
+![Blaue Lichtpunkte bilden eine Spirale über einer beleuchteten Bühne neben einem orange angestrahlten Turm](/media/wordpress/24370ee6c3e01400d7f0f5c647af96856a5fede9170460b8b56084b25b5cf636.jpg)
 
 ## Auswirkungen auf die Bevölkerung
 

@@ -5,7 +5,7 @@ title: "Drohnen als Alternative zum Feuerwerk: Ein umweltschonendes Lichtspektak
 description: "Drohnenshows als Alternative zum Feuerwerk: wie sie funktionieren, was sie für Umwelt und Lärm bedeuten, wo sie eingesetzt werden und wie sicher sie sind."
 date: "2025-03-31"
 updated: "2026-09-22"
-cover: {"src": "/media/wordpress/f6c83353613bc39de64d9e5f38f318b5d7740f10540b9851bab444beb12c6dc5.jpg", "alt": "Blaue Lichtpunkte bilden zwei sternförmige Figuren am Nachthimmel", "width": 1200, "height": 915}
+cover: {"src": "/media/wordpress/f6c83353613bc39de64d9e5f38f318b5d7740f10540b9851bab444beb12c6dc5.jpg", "alt": "Blaue Lichtpunkte bilden zwei ovale Figuren mit Sternmuster und Stiel über einer nächtlichen Skyline", "width": 1200, "height": 915}
 draft: false
 ---
 
@@ -13,7 +13,7 @@ Feuerwerke sind seit Jahrhunderten ein fester Bestandteil von Feierlichkeiten �
 
 Diese Lichtshows mit Drohnen bieten spektakuläre Effekte am [Nachthimmel](/blog/2025-03-31-drohnen-fliegen-nachts-dunkel/) – ganz ohne schädliche Emissionen oder Lärm. Die Planung und Durchführung einer Drohnen-Show ist zudem kosteneffizient und sicher, was sie zu einer attraktiven Option für viele Veranstalter macht.
 
-![Blaue Lichtpunkte bilden zwei sternförmige Figuren am Nachthimmel](/media/wordpress/5d61cf182cf245d752210ea383165b5472af32ef790ba864cd1350b97635f6b1.jpg)
+![Blaue Lichtpunkte bilden zwei ovale Figuren mit Sternmuster und Stiel über einer nächtlichen Skyline](/media/wordpress/5d61cf182cf245d752210ea383165b5472af32ef790ba864cd1350b97635f6b1.jpg)
 
 ## Was sind Drohnenshows?
 

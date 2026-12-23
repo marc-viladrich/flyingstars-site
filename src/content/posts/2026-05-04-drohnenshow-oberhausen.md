@@ -5,7 +5,7 @@ title: "Drohnenshow Oberhausen: Spektakuläre Lichtmomente im Ruhrgebiet"
 description: "Magische Drohnenshows in Oberhausen: Faszinierende Lichtkunst am Himmel für unvergessliche Momente bei jedem Event."
 date: "2026-05-04"
 updated: "2026-05-19"
-cover: {"src": "/media/wordpress/c5cc897388eff5af7352a7b572eadd11740340a079b4eab149ed1ace53438947.png", "alt": "Drohnenshow Oberhausen", "width": 768, "height": 512}
+cover: {"src": "/media/wordpress/c5cc897388eff5af7352a7b572eadd11740340a079b4eab149ed1ace53438947.png", "alt": "Bildmontage: Lichtpunkte formen „Drohnenshow Oberhausen“, Fördertürme und Gasometer über Zuschauern am Abend", "width": 768, "height": 512}
 draft: false
 ---
 
@@ -13,7 +13,7 @@ Wenn in der Neuen Mitte Oberhausen die Weihnachtszeit beginnt, verwandelt sich d
 
 Statt klassischem Feuerwerk steigen dabei hunderte Drohnen auf und bilden leuchtende Figuren am Himmel. Besonders zur Eröffnung des Weihnachtsmarktes ist die Show für viele Besucher ein Höhepunkt des Abends.
 
-![drohnen fliegen am himmel](/media/wordpress/b1d93f7680e806bebc5f184d972ef9f440c8a398b4c69db9e41734cbbde35657.jpg)
+![Eine Drohne schwebt vor zwei Personen mit Fernsteuerung](/media/wordpress/9ff848dad81eb9a647e653e6fccef8b7f6f027f8fc22e19f9c1aeb961f83dd1b.jpg)
 
 ## Weihnachts­markt im Westfield Centro als Kulisse der Drohnenshow
 

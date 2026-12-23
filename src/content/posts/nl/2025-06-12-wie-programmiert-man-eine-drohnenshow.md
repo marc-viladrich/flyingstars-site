@@ -102,4 +102,4 @@ We zijn gespecialiseerd in **drone-lichtshows** en combineren techniek met creat
 
 Bekijk onze [prijzen](/nl/drohnenshow-preise/) en vraag een show aan.
 
-![FlyingStars-logo in zwart, paars en turquoise](/media/wordpress/350a8cc09aa9f85f1626c8c5e166eaac33cc2e79a4cd8041453ac8536b470ff0.jpg)
+![FlyingStars-logo van oranje, roze, paarse en turquoise stippen tegen een sterrenhemel](/media/wordpress/350a8cc09aa9f85f1626c8c5e166eaac33cc2e79a4cd8041453ac8536b470ff0.jpg)
