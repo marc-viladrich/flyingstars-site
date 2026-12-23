@@ -2,6 +2,13 @@
 https://flyingstars-site.pages.dev/*
   X-Robots-Tag: noindex
 
+# Astro fingerprints its generated assets. Keep the rule scoped to the Pages hosts.
+https://flyingstars-site.pages.dev/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+https://:branch.flyingstars-site.pages.dev/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /media/video/showreel-preview-v1.mp4
   Content-Length: 1176210
   Cache-Control: public, max-age=31536000, immutable, no-transform

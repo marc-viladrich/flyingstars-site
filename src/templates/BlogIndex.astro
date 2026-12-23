@@ -13,7 +13,7 @@ import Cta from '../components/sections/Cta.astro';
 import { authorOf, sortPosts } from '../components/blog/post-meta';
 const posts = sortPosts(await localizedCollection('posts', locale, p => !p.data.draft));
 ---
-<Base title="Blog" description={t('blogindex.howDroneShowsWorkHowTheyReProgrammedAndHow')}>
+<Base title={t('blogindex.howDroneShowsTakeShape').replaceAll('*', '')} description={t('blogindex.howDroneShowsWorkHowTheyReProgrammedAndHow')}>
   <section class="section" aria-labelledby="blog-h">
     <SectionHead kicker="Blog" headline={t('blogindex.howDroneShowsTakeShape')} text={t('blogindex.technologyProgrammingAndBackgroundStoriesWrittenByOurTeamMember', { v0: [...new Set(posts.map(p=>authorOf(p).name))].join(', ') })} id="blog-h" level="h1" />
     {posts.length ? <PostGrid posts={posts} priorityCount={1} /> : <p class="lead">{t('blogindex.ourFirstArticlesWillBeHereSoon')}</p>}
