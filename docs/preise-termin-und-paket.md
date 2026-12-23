@@ -179,10 +179,11 @@ per Aufklappen erreichbar, Formular absendbar (`extras=film` im POST).
   Upsell-Satz, `dateHintKind` sieht den angewandten Rabatt), Kalender-Legende und Tages-Label (ohne „ab 150 Drohnen“: contact.ts
   liefert dem Kalender `earlyBasis(n, {indoor})`, date-calendar.ts bleibt unverändert), Pages Function, PHP und Mails.
 - **Texte:** Wo die 150er-Grenze steht, steht jetzt die Indoor-Ausnahme: FAQ `fruehbucher`, `preise-fruehbucher`,
-  `vorlauf`, Hochzeitsseite (Bonus), Preisseite (`preise.factDiscount`, `preise.formula.discount.text`, `preise.promise3`,
+  `vorlauf`, Hochzeitsseite (Bonus), Preisseite (`preise.formula.discount.text`, `preise.promise3`,
   `preise.metaDescription`), `contactform.earlyHint` (ohne JavaScript), jeweils DE/EN/NL; Übersetzungsnachweise neu
   gestempelt (`tools/stamp-fingerprints-yaml.mjs --reviewed`). Ein Test sucht jede Zeile mit `earlyMinDrones` in diesen
-  Dateien und verlangt die Indoor-Ausnahme.
+  Dateien und verlangt die Indoor-Ausnahme. Ausnahme seit 23.12.2026: Die kurze Kopfzeile `preise.factDiscount` nennt nur
+  „Frühbucher ab 150 Drohnen“.
 
 ### Anlass → Extra (nur in eine Richtung)
 

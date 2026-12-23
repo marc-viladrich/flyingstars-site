@@ -120,7 +120,8 @@ test('Texte: Frühbucher-Abzeichen ausgeschrieben, Indoor-Ausnahme überall, wo 
   // Wo die Drohnen-Grenze des Frühbucher-Rabatts als Text steht, steht auch die Indoor-Ausnahme (solange indoorAlways gilt)
   const indoorWord = /indoor|innen/i;
   const ui = JSON.parse(readFileSync(new URL('../i18n/ui.json', import.meta.url), 'utf8'));
-  for (const key of ['preise.factDiscount', 'preise.formula.discount.text', 'preise.promise3', 'contactform.earlyHint', 'preise.metaDescription']) {
+  // Ausnahme preise.factDiscount: kurze Kopfzeile ohne Indoor-Zusatz (Marc, 23.12.2026)
+  for (const key of ['preise.formula.discount.text', 'preise.promise3', 'contactform.earlyHint', 'preise.metaDescription']) {
     for (const locale of ['de', 'en', 'nl']) assert.match(ui[key][locale], indoorWord, `${key} ${locale}`);
   }
   const files = ['faq/fruehbucher.md', 'faq/preise-fruehbucher.md', 'faq/vorlauf.md', 'pages/drohnenshow-hochzeit.yaml'];

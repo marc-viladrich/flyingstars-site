@@ -3450,9 +3450,9 @@
     "nl": "Wat kost *jullie show*?"
   },
   "preise.factDiscount": {
-    "de": "Frühbucher ab {drones} Drohnen, Indoor immer",
-    "en": "Early bird from {drones} drones, indoor always",
-    "nl": "Vroegboeken vanaf {drones} drones, indoor altijd"
+    "de": "Frühbucher ab {drones} Drohnen",
+    "en": "Early bird from {drones} drones",
+    "nl": "Vroegboeken vanaf {drones} drones"
   },
   "preise.factDrones": {
     "de": "Drohnen",
