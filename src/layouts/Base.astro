@@ -67,6 +67,18 @@ const socialAlt = imageAlt || (image || socialImage ? pageTitle : OG_BRAND.alt[l
 const home = new URL('/', Astro.site).href;
 const publisher = { '@id': home + '#organization' };
 const website = { '@id': home + '#website' };
+// Die Postanschrift bleibt im Kontaktdatensatz. Freie Adressformate nicht falsch aufteilen.
+const postalLine = CONTACT.post.at(-1)?.match(/^(\d{5})\s+(.+)$/);
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization', ...publisher, url: home, name: site.name, legalName: CONTACT.post[0],
+  foundingDate: factText('{{facts.foundedYear}}', locale), logo: new URL('/icon-512.png', home).href,
+  address: postalLine && CONTACT.post.length >= 3 ? {
+    '@type': 'PostalAddress', streetAddress: CONTACT.post.slice(1, -1).join(', '),
+    postalCode: postalLine[1], addressLocality: postalLine[2], addressCountry: 'DE',
+  } : CONTACT.post.slice(1).join(', '),
+  email: CONTACT.email, telephone: CONTACT.phone.href.slice(4), sameAs: SOCIAL.map(({ href }) => href),
+};
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -91,12 +103,6 @@ const structuredData = {
     },
     {
       '@type': 'WebSite', ...website, url: home, name: site.name, inLanguage: LOCALES, publisher,
-    },
-    {
-      '@type': 'Organization', ...publisher, url: home, name: site.name, legalName: CONTACT.post[0],
-      foundingDate: factText('{{facts.foundedYear}}', locale), logo: new URL('/icon-512.png', home).href,
-      address: CONTACT.post.slice(1).join(', '),
-      email: CONTACT.email, telephone: CONTACT.phone.href.slice(4), sameAs: SOCIAL.map(({ href }) => href),
     },
   ],
 };
@@ -153,6 +159,7 @@ const footerEcoRaw = t('base.100GreenElectricityForTheEntireFleet');
     <meta name="twitter:image" content={socialUrl} />
     <meta name="twitter:image:alt" content={socialAlt} />
     <slot name="head" />
+    {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(organization).replace(/</g, '\\u003c')} />}
     {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     {/* UI-Wörterbuch der Seitensprache vor allen Modul-Skripten (defer läuft in Dokumentreihenfolge), siehe src/i18n/ui.mjs */}
     <script is:inline defer data-fs-ui src={`/media/i18n/${locale}.js`}></script>
