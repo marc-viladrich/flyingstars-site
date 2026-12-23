@@ -879,6 +879,11 @@
     "en": "Extras such as express or an indoor show",
     "nl": "Extra's zoals express of een indoorshow"
   },
+  "contactform.compareHint": {
+    "de": "Welche Leistungen sollen wir vergleichen? Nennt uns zum Beispiel Drohnenzahl, Showdauer und enthaltene Genehmigungen. Geschwärzte Unterlagen könnt ihr als Antwort auf unsere Bestätigung schicken.",
+    "en": "What would you like us to compare? Tell us the drone count, show length and which permits are included. You can reply to our confirmation email with redacted documents.",
+    "nl": "Wat willen jullie vergelijken? Vermeld bijvoorbeeld het aantal drones, de duur van de show en welke vergunningen zijn inbegrepen. Jullie kunnen op onze bevestiging reageren met documenten waarin vertrouwelijke informatie onleesbaar is gemaakt."
+  },
   "contactform.addMessage": {
     "de": "Nachricht",
     "en": "Message",

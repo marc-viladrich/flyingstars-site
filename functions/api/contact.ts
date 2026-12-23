@@ -190,6 +190,7 @@ async function postContact({ request, env }: { request: Request; env: Env }, sen
     ...common, from: money(from, 'de'), individual, season: season('de'), early: early('de'), tier: tierFor(de, 'de'), budget: extra.budget, name, email, message, site: siteName(env), locale: reply.locale, page: pagePath && new URL(request.url).host + pagePath, ref: extra.ref,
     occasion: extra.anlass ? occasionLabel(extra.anlass, 'de') : '', extras: extrasFor(de),
     phone: extra.telefon, company: extra.firma, place: extra.ort,
+    ...(get('anliegen') === 'vergleich' ? { comparison: true } : {}),
     attachments: (attachment ?? []).map((file) => file.name), receivedAt: new Date(),
   };
   const team = teamMail(teamInput);

@@ -2,7 +2,7 @@ import navigationData from './content/navigation.json' with {type:'json'};
 import messages from './i18n/ui.json' with {type:'json'};
 import { createTranslator } from './i18n/ui.mjs';
 import { factText } from './content/show-extras.mjs';
-import { menuOccasions, OCCASIONS } from './content/occasions.mjs';
+import { menuOccasions, occasionHref, OCCASIONS } from './content/occasions.mjs';
 // Navigation nach Moritz' Sitemap-Entwurf (31.10.2026, noch nicht von FlyingStars abgenommen): Anlässe, Preise,
 // Referenzen, Über uns, FAQ, Blog; Kontakt über den Button „Show anfragen“. „Anlässe“ ist nur ein Menüpunkt ohne eigene
 // Seite. „Unternehmen“ führt auf die Startseite (Moritz' Option b: die Startseite ist auf „Drohnenshow“ optimiert, eine
@@ -21,7 +21,7 @@ const navigation=localized(navigationData) as {nav:{label:string;href:string;chi
 // „Anlässe“ führt keine eigene Liste: Unterpunkte sind die Anlässe mit eigener Seite (page) aus src/content/occasions.json,
 // in deren Reihenfolge, mit menuLabel bzw. Bezeichnung (Marc, 19.11.2026). Der Editor bearbeitet sie dort (Sammlung occasions).
 for(const item of navigation.nav as {occasions?:boolean;children?:{label:string;href:string}[]}[])if(item.occasions){
- item.children=menuOccasions(locale).map(o=>{const value={label:o.label,href:o.href},index=OCCASIONS.findIndex(x=>x.id===o.id);Object.defineProperty(value,Symbol.for('afe.source'),{value:{owner:{collection:'occasions',id:'configuration'},part:'data',path:['occasions',index],strict:true,fields:{label:{owner:{collection:'occasions',id:'configuration'},part:'data',path:['occasions',index,OCCASIONS[index].menuLabel?'menuLabel':'label',locale]},href:{owner:{collection:'occasions',id:'configuration'},part:'data',path:['occasions',index,'page']}}}});return value;});
+ item.children=menuOccasions(locale).map(o=>{const value={label:o.label,href:occasionHref(o.id,{prefill:true})},index=OCCASIONS.findIndex(x=>x.id===o.id);Object.defineProperty(value,Symbol.for('afe.source'),{value:{owner:{collection:'occasions',id:'configuration'},part:'data',path:['occasions',index],strict:true,fields:{label:{owner:{collection:'occasions',id:'configuration'},part:'data',path:['occasions',index,OCCASIONS[index].menuLabel?'menuLabel':'label',locale]},href:{owner:{collection:'occasions',id:'configuration'},part:'data',path:['occasions',index,'page']}}}});return value;});
 }
 const result = {
   name: 'FlyingStars', locale,

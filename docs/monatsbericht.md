@@ -1,19 +1,19 @@
 # Monatsbericht (Fathom Analytics)
 
-Stand 18.12.2026. Einmal im Monat geht eine Mail mit den wichtigsten Zahlen der Website an Marc und Moritz. Sie ersetzt die einzelnen Anfrage-Mails für Moritz. Gestaltung wie die Anfrage-Mails ([kontaktmails.md](kontaktmails.md)): dunkel, Logo-Plakette, Space Grotesk, Verlaufslinie, Karten. Die Bausteine kommen direkt aus `public/api/_lib/mails.php`.
+Stand 23.12.2026. Einmal im Monat geht eine Mail mit den wichtigsten Zahlen der Website an Marc und Moritz. Sie ersetzt die einzelnen Anfrage-Mails für Moritz. Gestaltung wie die Anfrage-Mails ([kontaktmails.md](kontaktmails.md)): dunkel, Logo-Plakette, Space Grotesk, Verlaufslinie, Karten. Die Bausteine kommen direkt aus `public/api/_lib/mails.php`.
 
 ## Inhalt (Reihenfolge der Mail)
 
-1. **Anfragen im Monat**, groß, mit Vormonat. Darunter die Aufteilung nach Anlass und, bei Serverzählung, nach Showgröße (bis 199 / 200–399 / 400–699 / ab 700 / offen).
+1. **Formularanfragen im Monat**, groß, mit Vormonat. Darunter die Aufteilung nach Anlass und, bei Serverzählung, nach Showgröße (bis 199 / 200–399 / 400–699 / ab 700 / offen).
 2. **Besuche:** Besucher*innen, Seitenaufrufe, Ø Besuchsdauer, je mit Vormonat. Fathom liefert über die API keine getrennte Zahl für Besuche: `visits` und `uniques` sind laut Doku dieselbe Zahl.
-3. **Weg zur Anfrage:** `form_start` → `form_step_2` → `form_submit` → `lead_sent`, Anteil jeweils vom Schritt davor, dazu der Anteil der Besucher*innen mit bestätigter Anfrage.
-4. **Herkunft:** Fathoms Quellenarten (`referrer_source`: Direkt, Suchmaschinen, Anzeigen und Kampagnen …), die fünf häufigsten verweisenden Websites (Google-Länderdomains und die Google-App zusammengefasst) und der Geräteanteil.
+3. **Weg zur Anfrage:** `form_start` → `form_step_2` → `form_submit` → `lead_sent`, Verhältnisse der Ereigniszahlen und bestätigte Sendungen bezogen auf die Besucherzahl. Mehrfache Ereignisse sind möglich.
+4. **Herkunft:** Fathoms Quellenarten (`referrer_source`: Direkt, Suchmaschinen, Anzeigen und Kampagnen …), die fünf häufigsten verweisenden Websites (Google-Länderdomains und die Google-App zusammengefasst) und der Geräteanteil. Markierte Mail-Links gehören ebenfalls zu den Kampagnen. Die Selbstauskunft zur ersten Empfehlung bleibt getrennt.
 5. **Meistbesuchte Seiten:** acht Pfade nach Seitenaufrufen, Sprachfassungen getrennt.
-6. **Kontaktwege und Konfigurator:** `contact_phone`, `contact_email`, `contact_whatsapp`, `contact_video_call`, `config_start`, `config_to_inquiry` + `config_to_inquiry_bar`.
+6. **Kontaktwege und Konfigurator:** `contact_phone`, `contact_email`, `contact_whatsapp`, `contact_video_call`, `config_start`, `config_to_inquiry` und `config_to_inquiry_bar` getrennt, jeweils Klicks.
 
-**Vergleich mit dem Vormonat:** nur, wenn der Vormonat im Berichtszeitraum liegt (ab `REPORT_SINCE`, dem Launch am 15.12.2026). Sonst steht dort „Erster Monat, kein Vergleich“. Fathom hat vor dem Launch die alte WordPress-Seite gezählt; diese Zahlen werden bewusst nicht verglichen. Ist der Vormonat ein Teilmonat (Dezember 2026 ab 15.12.), steht nur sein Wert da („Dezember (ab 15.12.): 520“), keine Prozentzahl gegen einen halben Monat.
+**Vergleich mit dem Vormonat:** nur, wenn der Vormonat im Berichtszeitraum liegt (ab `REPORT_SINCE`, dem ersten vollen Tag am 17.12.2026). Sonst steht dort „Erster Monat, kein Vergleich“. Fathom hat vor dem Launch die alte WordPress-Seite gezählt; diese Zahlen werden bewusst nicht verglichen. Ist der Vormonat ein Teilmonat (Dezember 2026 ab 17.12.), steht nur sein Wert da („Dezember (ab 15.12.): 520“), keine Prozentzahl gegen einen halben Monat.
 
-**Teilmonat:** Dezember 2026 beginnt am 15.12. Betreff und Kopf sagen das („Monatsbericht Dezember 2026 (ab 15.12.)“, „Teilmonat ab dem Launch: 15.–31.12.2026“). Ein Lauf im laufenden Monat (nur zum Testen) reicht bis heute und ist ebenfalls gekennzeichnet.
+**Teilmonat:** Der Bericht zur neuen Website beginnt am 17.12. Betreff und Kopf sagen das („Monatsbericht Dezember 2026 (ab 15.12.)“, „Teilmonat ab dem Launch: 17.–31.12.2026“). Ein Lauf im laufenden Monat (nur zum Testen) reicht bis heute und ist ebenfalls gekennzeichnet.
 
 Alle Monatsgrenzen gelten in Europe/Berlin. Fathom bekommt `date_from`/`date_to` als Berliner Zeit und `timezone=Europe/Berlin`.
 
@@ -53,7 +53,7 @@ Das Skript liegt im Release (`_site/current/api/_lib/`), damit Vorlage, `contact
 | `FATHOM_HOSTNAME` | `https://flyingstars.art` (Fathom liefert den Hostnamen mit Schema). Filtert Test-Builds (`example.invalid`), Editor und `pages.dev` heraus. |
 | `REPORT_TO` | Empfänger, kommagetrennt; jede*r bekommt eine eigene Mail |
 | `REPORT_ERROR_TO` | Empfänger der Fehlermail (Marc) |
-| `REPORT_SINCE` | `2026-12-15`, Launch |
+| `REPORT_SINCE` | `2026-12-17`, erster voller Tag |
 | `REPORT_LEADS_DIR` | leer = wie `CONTACT_LEADS_DIR`; `off` = nur Fathom |
 | `REPORT_COUNTER_SINCE` | Tag des Deploys mit Zähler; leer = `.since` |
 

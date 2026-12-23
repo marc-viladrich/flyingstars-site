@@ -36,7 +36,7 @@ const PAGE: Record<string, string> = {
   presse: 'press', kontakt: 'contact', impressum: 'legal_notice', datenschutz: 'privacy', agb: 'terms',
   'drohnenshow-hochzeit': 'wedding', 'drohnenshow-indoor': 'indoor', 'drohnenshow-werbung': 'advertising',
 };
-const pathName = (href?: string | null) => { const last = String(href ?? '').split('/').filter(Boolean).pop() || 'home'; return PAGE[last] ?? slug(last); };
+const pathName = (href?: string | null) => { const last = String(href ?? '').split(/[?#]/, 1)[0].split('/').filter(Boolean).pop() || 'home'; return PAGE[last] ?? slug(last); };
 
 // Klicks. Reihenfolge: ausdrückliche Kennung (data-track) vor Linkart vor Komponentenkennung.
 const RULES: [string, string][] = [

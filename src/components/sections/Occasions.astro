@@ -26,7 +26,7 @@ const m = sectionMarks(Astro.props);
 // Im Editor stehen die Karten in der Reihenfolge der Seite: kein Vorziehen der Saisonkarten (Skript unten), sonst
 // stimmten Position auf der Seite und Position in der Liste nicht überein, und Ziehen verschöbe die falsche Karte.
 const editorOrder = editorBuild() ? '' : undefined;
-const items = await Promise.all(cards.map(async card => ({ ...card, kicker: card.occasion ? occasionLabel(card.occasion, locale) : card.category, href: card.cta.href ?? occasionHref(card.occasion!), media: await optimizedImage(card.image.src, 640, 480), small: await optimizedImage(card.image.src, 320, 240) })));
+const items = await Promise.all(cards.map(async card => ({ ...card, kicker: card.occasion ? occasionLabel(card.occasion, locale) : card.category, href: card.cta.href ?? occasionHref(card.occasion!, { prefill: true }), media: await optimizedImage(card.image.src, 640, 480), small: await optimizedImage(card.image.src, 320, 240) })));
 ---
 <section class="section" id={id} aria-labelledby={headingId}>
   <SectionHead kicker={kicker} headline={headline} text={text} id={headingId} level={H} />
