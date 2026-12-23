@@ -1,3 +1,4 @@
+updated: "2026-12-23"
 title: Book a magical indoor drone show (20+ drones)
 description: Indoor drone shows for trade fairs, concerts & more ✓ Projects incl. for Siemens ✓ From {{offer.indoor.priceAmount}} ☎︎ {{contact.phone.international}}
 noindex: false
@@ -283,7 +284,7 @@ sections:
       label: In the press
       href: "#kundinnen"
     headline: Big *spectacles* – without compromise
-    text: "We believe every event deserves a great show – whether indoors or outdoors. That is why, since 2025, we have been bringing the experience of more than {{facts.showsFloor}} open-air performances for global brands such as VW, Spotify and the NFL into halls around the world."
+    text: "We believe every event deserves a great show – whether indoors or outdoors. That is why, since 2025, we have been bringing the experience of more than {{facts.showsFloor}} shows in total, including some for global brands such as VW, Spotify and the NFL, into halls around the world."
     members:
       - personId: ronja-donsbach
       - personId: florian-becker
@@ -307,13 +308,13 @@ sections:
     tags:
       - indoor-moritz
     _key: k_b9b4c25755db13474604
-translationSourceHash: fe23b0b06fb4215a797453dde4106e9d10996c893e9ff1d3e761140316808a4b
+translationSourceHash: d29ac755d5782105de8e59e3f87ac517c319ca15bd7353721f6f0f131b0a206d
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: fe23b0b06fb4215a797453dde4106e9d10996c893e9ff1d3e761140316808a4b
+  sourceFingerprint: d29ac755d5782105de8e59e3f87ac517c319ca15bd7353721f6f0f131b0a206d
   fields:
     - address: /description
       sourceFingerprint: a815e7ebf7b50555efd69128787b9602f9e60a44f38d7d3d56341ac8f6ef1df3
@@ -732,8 +733,8 @@ translationEvidence:
       targetFingerprint: 711f50913cc43b1bafde6d0e1ba57cca6724e11924ebaf31542499b314207832
       status: adopted-existing
     - address: /sections/@k_3f360cd3359685940aa9/text
-      sourceFingerprint: abf2fa607735f8ec2cf52917106daf6e608b9f4dfce4c7eb64005ea1794aa44b
-      targetFingerprint: c0938a838671d0c9ed38a49d15ed834abdfe394f54429f645eb7178cb6c8d94a
+      sourceFingerprint: 3d9599230f09ff7849f216877f302b60bc25ea786fd2c1a73584fdc2910d6817
+      targetFingerprint: aa89bbbc576af06ebccd9d1ccaa9f48e898d7e73775b12f63500fe164016fb24
       status: adopted-existing
     - address: /sections/@k_47a98888ed554656bbf5/cta/label
       sourceFingerprint: d1386b6ca4b34938415b68a47abf0642176dfe15c47131dc208081833b9d0717

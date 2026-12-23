@@ -653,6 +653,10 @@ export const pageSchema = keyedSchema(z.object({
     title: afe(fieldPolicy(z.string().min(1), 'translatable'), seoTitle),
     description: afe(fieldPolicy(z.string().refine(text=>{const n=factText(text).length;return n>=50&&n<=160;},'Beschreibung braucht nach Faktenprojektion 50–160 Zeichen'), 'translatable'), seoDescription),
     noindex: afe(fieldPolicy(z.boolean().default(false), 'shared'), noindex),
+    updated: afe(fieldPolicy(z.iso.date().optional(), 'shared'), {
+      label: 'Inhaltlich aktualisiert am', format: 'date', visibility: 'advanced',
+      help: 'Datum der letzten wesentlichen Änderung für die Sitemap und strukturierte Daten. Ohne bekannten Stand leer lassen.',
+    }),
     // Optional preview image for social shares; must come from an approved media host.
     image: imagePath(afe(fieldPolicy(z.string().refine(value => imageSource.safeParse(value).success, 'URL im Medienspeicher oder geprüfter Editor-Upload').optional(), 'shared'), {label: 'Vorschaubild beim Teilen', help: 'Erscheint, wenn die Seite in sozialen Netzwerken oder Messengern geteilt wird', visibility: 'advanced'}), 'flyingstars/uploads'),
     navLabel: afe(fieldPolicy(z.string().optional().describe('Kurzer Name in Listen. Anlass-Seiten: Menü und Footer nutzen menuLabel aus src/content/occasions.json'), 'translatable'), {label: 'Kurztitel (Menü & Listen)', help: 'Kurzer Name in Listen. Bei Anlass-Seiten nutzen Menü und Footer die Bezeichnung aus „Website-Daten › Anlässe“'}),

@@ -15,7 +15,7 @@ Seit Inkrafttreten der EU-Drohnenverordnung 2021 gelten in allen Mitgliedsstaate
 
 In diesem Beitrag erfahrt ihr alles Wichtige über den EU-Drohnen­führer­schein, welche Varianten es gibt, wann ihr ihn benötigt, wie ihr ihn bekommt – und warum es sich auch ohne Pflicht lohnen kann, einen zu machen.
 
-![](/media/wordpress/997b7ee0ae9b78b3736e9dfa4e6e58dcde12df0f447a55b68c5415761c672167.jpg)
+![Ein Mann steuert eine Drohne vor einer Berglandschaft](/media/wordpress/997b7ee0ae9b78b3736e9dfa4e6e58dcde12df0f447a55b68c5415761c672167.jpg)
 
 ## Was ist der Drohnen­führer­schein überhaupt?
 

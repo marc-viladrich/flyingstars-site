@@ -5,16 +5,16 @@ tags:
 order: 2
 draft: false
 translationContractVersion: 2
-translationSourceHash: df3bfbe4697d14034ea138639dc86003630e0252489f25befc63174948c927b3
+translationSourceHash: a92d228cccfef4011ded66346b2d82d2dee241a00f44c58ea2c9a7bb261c5c83
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: df3bfbe4697d14034ea138639dc86003630e0252489f25befc63174948c927b3
+  sourceFingerprint: a92d228cccfef4011ded66346b2d82d2dee241a00f44c58ea2c9a7bb261c5c83
   fields:
     - address: /body
-      sourceFingerprint: 918459aa8bfe20ea248382f249ea72a47fff325f22f7f89a08bdfc97249032ab
-      targetFingerprint: 486d8628afdc7a3cfe9bf86960b57cc7ba67144d51452219131eaa5300286926
+      sourceFingerprint: 9ade1315aa83d54dcf142739dca7b84008dc885b8290f89d68db1ab08a6d9e61
+      targetFingerprint: f8a42940de4a866b526c233418b450873d182b0be1f737b29ace9e94380a79e4
       status: adopted-existing
     - address: /question
       sourceFingerprint: f6ffd8b794289ad144493dfc271e14f40af0d3b5baf5abbd30d430c4e8f20203
@@ -22,4 +22,4 @@ translationEvidence:
       status: adopted-existing
 ---
 
-Three things. First: our experience. Since {{facts.foundedYear}} we have performed more than {{facts.showsFloor}} choreographies for cities, global corporations and private clients around the world. Second: our flexibility. From small events to mega spectacles, we make everything possible. Third: our service. With us you get everything from a single source, from the idea to the performance.
+Three things. First: our experience. Since August 2022 we have performed more than {{facts.showsFloor}} choreographies for cities, global corporations and private clients around the world. Second: our flexibility. From small events to mega spectacles, we make everything possible. Third: our service. With us you get everything from a single source, from the idea to the performance.

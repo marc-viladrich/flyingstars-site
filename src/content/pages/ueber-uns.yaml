@@ -4,16 +4,17 @@
 # #Teamfoto (es gibt kein Teamfoto; das Bild auf der Startseite ist ein Stockfoto), Nachhaltigkeit als große Überschrift
 # mit Foto, Werte als Icon-Raster, Porträts, farbiger Zeitstrahl, Punktkarte NRW statt #FotoDesGebäudes, Anfrage, FAQ.
 # Flächen wechseln: Werte hell, Team dunkel, Meilensteine hell, Standort dunkel, Anfrage hell, FAQ dunkel.
+updated: "2026-12-23"
 title: "Über FlyingStars: Team, Mission und Meilensteine"
 description: "Lernt unsere Vision und die Menschen dahinter kennen ✓ {{facts.showsFloor.plus}} Drohnenshows in aller Welt ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/b434bb6c604ab3d7eabf6d4819ee32c0b19e737e4f04ee8d0c1e8bb234a51cb6.jpg
 sections:
-  # Eckdaten aus Moritz' Text (seit 2021, über 150 Shows); größte Show seit November 2026 mit 700 Drohnen in der Karibik
+  # Eckdaten aus Moritz' Text (gegründet 2021, Shows seit August 2022, über 150 Shows); größte Show seit November 2026 mit 700 Drohnen in der Karibik
   # (Moritz, 21.11.2026), vorher 600 (Musical Bokkenrijders).
   - type: landingHero
     kicker: Über FlyingStars
     headline: Wir *verzaubern* Gäste mit eurer Geschichte
-    text: "Menschen unterhalten, Emotionen erzeugen und in Erinnerung bleiben. Wir möchten zeigen, dass das auch ohne Knall, Müll und Rauch geht. Dafür fliegen wir seit {{facts.foundedYear}} mehr als {{facts.showsFloor}} magische Drohnenshows für zehntausende Besucher:innen."
+    text: "Menschen unterhalten, Emotionen erzeugen und in Erinnerung bleiben. Wir möchten zeigen, dass das auch ohne Knall, Müll und Rauch geht. Dafür sind wir seit August 2022 mehr als {{facts.showsFloor}} magische Drohnenshows für zehntausende Besucher:innen geflogen."
     cta: { label: Lernt uns kennen, href: "#team" }
     video: showreel
     poster:
@@ -24,7 +25,7 @@ sections:
     facts:
       - { value: { fact: foundedYear, display: number }, label: gegründet, "_key": "k_07f319e4f08e855ed3c2" }
       - { value: { fact: showsFloor, display: plus }, label: Drohnenshows, "_key": "k_61cf80d1d9046e824f10" }
-      - { value: { fact: maxShowDrones, display: number }, label: Drohnen in der größten Show, "_key": "k_1ad8788ba42c8951f048" }
+      - { value: { fact: maxShowDrones, display: number }, label: Drohnen in der größten Show (ca.), "_key": "k_1ad8788ba42c8951f048" }
     _key: k_b7135e5f4ccf1ef0e1c1
 
   # Große Überschrift der Nachhaltigkeit, darunter die Einleitung neben einer Galerie von Festen (Galerie „willkommen“, Runde 4); die Scrollstory mit Knall, Müll, Rauch steht auf
@@ -114,7 +115,7 @@ sections:
       - { when: "2023", title: 42 Aufführungen, text: "2023 fliegen wir schon 42 Aufführungen. Unter anderem für die Deutsche Umwelthilfe, um die Kampagne #BÖLLERCIAO zu unterstützen. Außerdem ziehen wir ins Triple Z in Essen ein.", "_key": "k_53114f06e4c47ca208dc" }
       - { when: "2024", title: 400 Drohnen für VW, text: "Mit 400 Drohnen setzen wir für VW in Österreich einen Meilenstein. Wir fliegen insgesamt 45 Shows und verfeinern unsere Prozesse.", "_key": "k_73251c0c3357108c15e8" }
       - { when: "2025", title: Die erste Indoor-Show, text: "Im März fliegen wir unsere erste Indoor-Show für Siemens auf der Hannover-Messe. Mit Kein Bock auf Nazis dürfen wir seit dem 14. Februar 2025 regelmäßig ein Zeichen setzen.", "_key": "k_41fdee284e0f1ec28380" }
-      - { when: "2026", title: Rekordjahr, text: "Rekordjahr: Für ein niederländisches Musical fliegen wir mit 600 Drohnen gleich 20 Nächte hintereinander! Im November folgt unsere bisher größte Show mit 700 Drohnen in der Karibik, zugleich unser weitester Auftrag.", "_key": "k_72e4446870d686464b34" }
+      - { when: "2026", title: Rekordjahr, text: "Rekordjahr: Für ein niederländisches Musical fliegen wir mit 600 Drohnen gleich 20 Nächte hintereinander! Im November folgt unsere bisher größte Show mit rund 700 Drohnen in der Karibik, zugleich unser weitester Auftrag.", "_key": "k_72e4446870d686464b34" }
     cta: { label: Weitere Referenzen, href: /referenzen/ }
     _key: k_65625cffa99167129c8b
 

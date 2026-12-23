@@ -106,9 +106,9 @@
   "showsPerYear": {
     "value": 30,
     "unit": "Shows",
-    "scope": "Abgerundete jährliche Mindestzahl geflogener Shows seit Gründung",
+    "scope": "Abgerundete jährliche Mindestzahl geflogener Shows ab 2023 (2023: 42, 2024: 45, 2025: 33, 2026 bis 21.10.: 50); gilt nicht für 2021 und 2022 (erste Show im August 2022, 8 Shows)",
     "asOf": "2026-11-15",
-    "source": "Moritz, Webtext Startseite (15.11.2026: „jährlich über 30 Shows“)",
+    "source": "Moritz, Webtext Startseite (15.11.2026: „jährlich über 30 Shows“); Geltung ab 2023 nach den Jahreszahlen im FlyingStars-Fragebogen 21.10.2026",
     "status": "existing-claim"
   },
   "planningWeeksMin": {

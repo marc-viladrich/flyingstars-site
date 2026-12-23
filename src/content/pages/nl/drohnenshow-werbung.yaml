@@ -1,3 +1,4 @@
+updated: "2026-12-23"
 title: "Droneshow voor reclame & marketing ({{facts.showsFloor.plus}} shows)"
 description: Jullie logo, product & claim op het grootste podium ter wereld ✓ o.a. Spotify, L’Oréal, E.ON ☎︎ {{contact.phone.international}}
 noindex: false
@@ -6,7 +7,7 @@ sections:
   - type: landingHero
     kicker: Droneshow voor reclame en marketing
     headline: Maak de *hemel* tot jullie product­ambassadeur
-    text: "Niemand kan om jullie logo heen: met de ervaring van meer dan {{facts.showsFloor}} droneshows voor start-ups, mkb-bedrijven en wereldconcerns bouwen we choreografieën die harten vullen."
+    text: "Niemand kan om jullie logo heen: voor Ford tekenden {{project.exploring-reinvented-der-neue-ford-explorer.drones}} drones de nieuwe Explorer en het merklogo aan de hemel boven Keulen. Wij brengen de ervaring van meer dan {{facts.showsFloor}} droneshows mee."
     cta:
       label: Show aanvragen
       href: "#anfrage"
@@ -25,7 +26,7 @@ sections:
         label: droneshows
         _key: k_4c1e8a2f7b9d3e5a6c10
       - value: "{{facts.maxShowDrones}} drones"
-        label: grootste show
+        label: grootste show (ca.)
         _key: k_9b3d5f7a1c2e4b6d8f21
       - value: "{{duration.outdoor.min}}–{{duration.outdoor.max}} min"
         label: showduur
@@ -117,7 +118,7 @@ sections:
   - type: landingBento
     id: agenturen
     kicker: Voordelen
-    headline: "Onze ervaring uit {{facts.showsFloor.plus}} B2B-shows"
+    headline: "Onze ervaring uit in totaal {{facts.showsFloor.plus}} shows"
     lead:
       title: Wij vliegen, *jullie schitteren*
       text: We tekenen graag NDA's voor jullie reclame- of marketingbureau.
@@ -258,7 +259,7 @@ sections:
       label: In de pers
       href: "#marken"
     headline: "Na {{facts.showsFloor.plus}} shows nog altijd als de *eerste keer*"
-    text: "De meeste mensen zien voor het eerst een droneshow. Het is onze taak om ze mee te slepen! Daarom verzorgen we sinds {{facts.foundedYear}} voorstellingen die lang in het hoofd en diep in het hart blijven."
+    text: "De meeste mensen zien voor het eerst een droneshow. Het is onze taak om ze mee te slepen! Daarom verzorgen we sinds 2022 voorstellingen die lang in het hoofd en diep in het hart blijven."
     members:
       - personId: ronja-donsbach
       - personId: florian-becker
@@ -283,12 +284,12 @@ sections:
       - werbung-moritz
     _key: k_92cbd2df611f3954dfc2
 translationContractVersion: 2
-translationSourceHash: 11896e54cad9e8e0df2df00caecb37b3d0e6d58c4015a7e3cdd952e5363f9a24
+translationSourceHash: 8c2031140b6c614c247e9b23498183091fb4f3cde5c04707f709c31eeb52aeb6
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 11896e54cad9e8e0df2df00caecb37b3d0e6d58c4015a7e3cdd952e5363f9a24
+  sourceFingerprint: 8c2031140b6c614c247e9b23498183091fb4f3cde5c04707f709c31eeb52aeb6
   fields:
     - address: /description
       sourceFingerprint: 1a7080b35c75aca7b414a3d360c12e7862cd86ad071a634556d93e09bd971eb4
@@ -443,9 +444,9 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: reviewed
     - address: /sections/@k_35809e7974828f33e234/headline
-      sourceFingerprint: c65265977bea4bb895de07306744ccaace7969f42169d283291f572dca9f8ae9
-      targetFingerprint: 72fdde885331d5c1c853ead6f2097bbeaee1734155332397ff5b8ec58e05da9d
-      status: reviewed
+      sourceFingerprint: 99be51af806c2aa906c0e49967a4d1193f2aec48ae7f563fe48a16536625d512
+      targetFingerprint: 5e3c1e3ef3f0ad80e47c58297e16e5d2d99b7e5abba765c7e81703d9e90a336e
+      status: adopted-existing
     - address: /sections/@k_35809e7974828f33e234/items/@k_cee3e178d47544d71e22/subtitle
       sourceFingerprint: efdda21ee3faa35af7e350f93006cfbb356906b9e368e64ab09c06cbe66ba94c
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
@@ -771,9 +772,9 @@ translationEvidence:
       targetFingerprint: 82f974a426b4216fd4d150df40700b94f2e3d916e00b087ff09a57f95c456888
       status: reviewed
     - address: /sections/@k_b75368d6c59a6a7e8123/text
-      sourceFingerprint: a1c043eb4141cce68e1d55eeb6af7b260e914025b91b57de6994f425ccbda2e9
-      targetFingerprint: 57c90c7c62f55eeb4e5bddd615e6da74e1f6e887681ffc00d317f191481f0c76
-      status: reviewed
+      sourceFingerprint: b55ee127c586939b79cca323ee94a8d569a15a3333a14b605a2d87e8f01229b1
+      targetFingerprint: b604fadf2486f86ce0bde961d7d7cc02abd3d7eb2e6ae9ad175a083e5bb8850b
+      status: adopted-existing
     - address: /sections/@k_c4fd3256a7a568abb827/additionalResponsibilities
       sourceFingerprint: 210088cef79236dd4ec02daac197e6f74d4c3892bebc4f762a4cb14e1a01f367
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
@@ -859,9 +860,9 @@ translationEvidence:
       targetFingerprint: 7adebb54373e799532eb196efc3bc09322891a7ba84049540cd34193ff70374c
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_9b3d5f7a1c2e4b6d8f21/label
-      sourceFingerprint: 5635a758d6fb5acb8c947b825419983bd32b630f5c4b3f789f6a20a0141fa4d7
-      targetFingerprint: b0f0ad406c6ac5e93eceb98ca93c04575881f03e733cbbb2b7ad1d57eac7f5d4
-      status: reviewed
+      sourceFingerprint: 5f5b01f81ba70da598f5feef51359b86bb8c7c324acf12514fd4360a3b9df9f5
+      targetFingerprint: b21a2bf26138acb133f010baf4e1ff275ae98bcfc9302a18597e78887765cd77
+      status: adopted-existing
     - address: /sections/@k_cabb99b46c806fc432fa/facts/@k_9b3d5f7a1c2e4b6d8f21/value
       sourceFingerprint: 8ada42322f434bcda134bd1c38b3a771b8a460b2d0815db6ca3bf988aa1c00f5
       targetFingerprint: f7e2826511951d503c2576202e7f2591883558f0458e604a59e0e3f90d2a313f
@@ -883,9 +884,9 @@ translationEvidence:
       targetFingerprint: d565d5bf27bfc6003a71f0677e9449fbefea929baa8c3ade457cd15c9fdedc66
       status: reviewed
     - address: /sections/@k_cabb99b46c806fc432fa/text
-      sourceFingerprint: f3f22f326263e29d1b45ed19112a64ad69906883b7be8ac43f5725c4e0031515
-      targetFingerprint: b13ed312d03fc8466a753b371bf9ff4b22c85e11a1811c923b50415bd54a4f31
-      status: reviewed
+      sourceFingerprint: 0f7c80439becb2d695602c59bad080e5961918f7758e5e569d4df1727f98e86e
+      targetFingerprint: 136f0e9fcc4579a685aa16947fe09506e5394b51958cda9d91b3975e7cd1ba85
+      status: adopted-existing
     - address: /sections/@k_cabb99b46c806fc432fa/videoLabel
       sourceFingerprint: cf87bc54e46c3a88b57d1c5371125d4acf561af33789f6d48fa226e6a05bf3a7
       targetFingerprint: 6623d25269965bbfb4441d08d7a98adc07ceaeb57f69842f7c4154a192e8af16

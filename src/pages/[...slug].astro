@@ -10,4 +10,4 @@ export const getStaticPaths = () => staticPathsFor('page', 'slug');
 interface Props { page: CollectionEntry<'pages'>; }
 const { page } = Astro.props;
 ---
-<Base title={page.data.title} description={page.data.description} noindex={page.data.noindex} image={page.data.image}><SectionRenderer sections={page.data.sections} /></Base>
+<Base title={page.data.title} description={page.data.description} updated={page.data.updated ? new Date(page.data.updated) : undefined} noindex={page.data.noindex} image={page.data.image}><SectionRenderer sections={page.data.sections} /></Base>
