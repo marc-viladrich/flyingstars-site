@@ -10,12 +10,14 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {brotliDecompressSync} from 'node:zlib';
+import {precompress} from '../deploy/hetzner/kit/precompress.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const httpd=process.env.HTTPD_BIN||'/usr/sbin/httpd', modules=process.env.APACHE_MODULE_DIR||'/usr/libexec/apache2';
 const freePort=()=>new Promise((resolve,reject)=>{const server=net.createServer();server.listen(0,'127.0.0.1',()=>{const {port}=server.address();server.close(()=>resolve(port));});server.on('error',reject);});
 const request=(port,host,target,headers={})=>new Promise((resolve,reject)=>{
-  const req=http.request({host:'127.0.0.1',port,path:target,method:'GET',headers:{Host:host,...headers}},res=>{let body='';res.setEncoding('utf8');res.on('data',d=>{body+=d;});res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body}));});
+  const req=http.request({host:'127.0.0.1',port,path:target,method:'GET',headers:{Host:host,...headers}},res=>{const chunks=[];res.on('data',d=>chunks.push(d));res.on('end',()=>{const raw=Buffer.concat(chunks);resolve({status:res.statusCode,headers:res.headers,raw,body:raw.toString('utf8')});});});
   req.on('error',reject);req.end();
 });
 
@@ -70,7 +72,7 @@ async function startApache(t) {
   const port=await freePort();
   const required=['mpm_event','unixd','authz_core','dir','headers','rewrite','mime'];
   // Komprimierung wie auf dem Host (mod_brotli fehlt im macOS-Apache, mod_deflate zeigt dasselbe ETag-Verhalten).
-  for(const name of ['filter','deflate'])try{await access(path.join(modules,`mod_${name}.so`));required.push(name);}catch{}
+  for(const name of ['filter','deflate','brotli'])try{await access(path.join(modules,`mod_${name}.so`));required.push(name);}catch{}
   const vhost=(name,docroot)=>`<VirtualHost 127.0.0.1:${port}>\nServerName ${name}\nDocumentRoot "${docroot}"\n</VirtualHost>`;
   const config=[`ServerRoot "${folder}"`,'ServerName flyingstars.art',`Listen 127.0.0.1:${port}`,`PidFile "${folder}/httpd.pid"`,`ErrorLog "${folder}/error.log"`,
     ...required.map(name=>`LoadModule ${name}_module "${modules}/mod_${name}.so"`),
@@ -189,6 +191,55 @@ test('Komprimierte Antworten: ETag mit -gzip/-br wird bei If-None-Match wiederer
     const changed=await request(apache.port,host,target,{'Accept-Encoding':'gzip','If-None-Match':'"0-0-gzip"',...headers});
     assert.equal(changed.status,200,host+target);
   }
+});
+
+test('Vorab komprimierte Dateien: Brotli-Fassung mit richtigem Typ, sonst das Original; keine eigene Adresse, Fehlerstatus bleibt',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  const release=path.join(apache.folder,'www','_site','current.release-test'), text='Drohnenshow '.repeat(400);
+  const files={'_astro/app.AbCdEf12.js':`/*${text}*/`,'_astro/stil.AbCdEf12.css':`/*${text}*/`,'brand/logo.svg':`<svg xmlns="http://www.w3.org/2000/svg"><!--${text}--></svg>`,
+    'probeseite/index.html':`<!doctype html><title>Preise</title>${text}`,'daten.json':JSON.stringify({text}),'llms.txt':text,'404.html':`<!doctype html><title>Fehlt</title>${text}`};
+  const old=new Date(2026,0,1);
+  for(const [name,body] of Object.entries(files)){const file=path.join(release,name);await mkdir(path.dirname(file),{recursive:true});await writeFile(file,body);await utimes(file,old,old);}
+  assert.deepEqual(await precompress(release),{compressed:6,reused:0});
+  const TYPES={js:/javascript/,css:/^text\/css/,svg:/^image\/svg/,html:/^text\/html/,json:/json/,txt:/^text\/plain/};
+  for(const [target,name] of [['/_astro/app.AbCdEf12.js'],['/_astro/stil.AbCdEf12.css'],['/brand/logo.svg'],['/probeseite/','probeseite/index.html'],['/probeseite/index.html'],['/daten.json'],['/llms.txt?v=1','llms.txt']]) {
+    const file=name??target.slice(1);
+    const br=await request(apache.port,'flyingstars.art',target,{'Accept-Encoding':'gzip, deflate, br, zstd'});
+    assert.equal(br.status,200,target);assert.equal(br.headers['content-encoding'],'br',target);
+    assert.deepEqual(br.raw,await readFile(path.join(release,`${file}.br`)),target);
+    assert.equal(brotliDecompressSync(br.raw).toString(),files[file],target);
+    assert.match(br.headers['content-type'],TYPES[path.extname(file).slice(1)],target);
+    assert.match(br.headers.vary??'',/Accept-Encoding/i,target);
+    assert.equal(br.headers['content-length'],String(br.raw.length),target);
+    const again=await request(apache.port,'flyingstars.art',target,{'Accept-Encoding':'br','If-None-Match':br.headers.etag});
+    assert.equal(again.status,304,target);
+    for(const accept of [undefined,'gzip','br;q=0, identity']) {
+      const plain=await request(apache.port,'flyingstars.art',target,accept?{'Accept-Encoding':accept}:{});
+      assert.equal(plain.status,200,target);assert.notEqual(plain.headers['content-encoding'],'br',`${target} ${accept}`);
+      if(accept!=='gzip')assert.equal(plain.body,files[file],target);
+      assert.equal(plain.headers['cache-control'],br.headers['cache-control'],target);
+    }
+  }
+  const asset=await request(apache.port,'flyingstars.art','/_astro/app.AbCdEf12.js',{'Accept-Encoding':'br'});
+  assert.equal(asset.headers['cache-control'],'public, max-age=31536000, immutable');
+  for(const target of ['/_astro/app.AbCdEf12.js.br','/probeseite/index.html.br','/llms.txt.br?x=1'])
+    assert.equal((await request(apache.port,'flyingstars.art',target,{'Accept-Encoding':'br'})).status,404,target);
+  for(const target of ['/fehlt/','/_astro/fehlt.AbCdEf12.js','/brand/fehlt.svg']) {
+    const missing=await request(apache.port,'flyingstars.art',target,{'Accept-Encoding':'br'});
+    assert.equal(missing.status,404,target);assert.doesNotMatch(missing.headers['cache-control']??'',/immutable/,target);
+  }
+});
+
+test('Bilder mit Inhalts-Hash im Namen sind immutable, Fassungen unter /assets/r/ laufen ab',async t=>{
+  const apache=await startApache(t);if(!apache)return;
+  const release=path.join(apache.folder,'www','_site','current.release-test'), hash='0123456789abcdef'.repeat(4);
+  for(const [target,cache] of [[`/assets/${hash}.webp`,'public, max-age=31536000, immutable'],[`/media/wordpress/${hash}.jpg`,'public, max-age=31536000, immutable'],
+    [`/assets/r/${hash}-480.webp`,'public, max-age=2592000'],['/assets/bild.webp','public, max-age=3600']]) {
+    const file=path.join(release,target);await mkdir(path.dirname(file),{recursive:true});await writeFile(file,'1');
+    const res=await request(apache.port,'flyingstars.art',target);
+    assert.equal(res.status,200,target);assert.equal(res.headers['cache-control'],cache,target);
+  }
+  assert.doesNotMatch((await request(apache.port,'flyingstars.art',`/assets/${hash.replace('0','f')}.webp`)).headers['cache-control']??'',/immutable/);
 });
 
 test("Let's-Encrypt-Dateivalidierung: acme-challenge direkt aus der Docroot, auf Preview, www.preview und der Hauptdomain",async t=>{

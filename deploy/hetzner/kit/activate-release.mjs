@@ -9,6 +9,7 @@
 import {promises as fs} from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
+import {precompress} from './precompress.mjs';
 
 const [dist, targetArg, head] = process.argv.slice(2);
 if (!dist || !targetArg || !/^[0-9a-f]{40}$/.test(head ?? '')) {
@@ -104,6 +105,8 @@ const {linked, copied} = await copyRelease(path.resolve(dist), release, prevDirF
 let moved = null;
 try {
   for (const file of ['index.html', '.htaccess']) await fs.access(path.join(release, file));
+  // Nur schneller, nie nötig: scheitert es, komprimiert Apache wie bisher selbst.
+  const packed = await precompress(release, prevDirForLinks).catch(error => { console.error(`Vorkomprimierung unvollständig: ${error.message}`); return null; });
   await fs.symlink(release, next, 'dir');
   const old = await lstat(target);
   let oldRelease = null;
@@ -140,7 +143,7 @@ try {
       }
     }
   } catch {}
-  console.log(`aktiv: ${path.basename(release)}${oldRelease ? ` (vorher ${path.basename(oldRelease)})` : ''} · ${linked} Hardlinks, ${copied} Kopien`);
+  console.log(`aktiv: ${path.basename(release)}${oldRelease ? ` (vorher ${path.basename(oldRelease)})` : ''} · ${linked} Hardlinks, ${copied} Kopien${packed ? `, ${packed.compressed} Brotli-Fassungen neu, ${packed.reused} übernommen` : ''}`);
 } catch (error) {
   if (moved) await fs.rename(moved, target).catch(() => {});
   await fs.rm(release, {recursive: true, force: true});
