@@ -6,7 +6,7 @@ sections:
     id: referenzen
     kicker: Onze shows
     headline: Nachten die we *nooit vergeten*
-    text: "{{facts.showsTotal}} shows sinds augustus 2022, stand 21 oktober 2026. Hier vinden jullie een selectie met uitgebreide praktijkverhalen."
+    text: "Van augustus 2022 tot en met 21 oktober 2026 verzorgde FlyingStars {{facts.showsTotal}} droneshows. Bekijk onze shows, van het havenfeest in Duisburg tot de musical in Maastricht."
     filters:
       - occasion
       - year
@@ -75,14 +75,14 @@ sections:
       label: Vraag een show aan
       href: /kontakt/
     _key: k_c1a5be42dc3124d739c0
-translationSourceHash: c04ac55df4e7ffa6a8b6b856e1a7d541700e0cca297584936fff9c4d3752923c
+translationSourceHash: ab21eba6d703f946ee7c1e79e72525f9cc184578357336fb0262a6baafa3f6b4
 noindex: false
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: c04ac55df4e7ffa6a8b6b856e1a7d541700e0cca297584936fff9c4d3752923c
+  sourceFingerprint: ab21eba6d703f946ee7c1e79e72525f9cc184578357336fb0262a6baafa3f6b4
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -104,8 +104,8 @@ translationEvidence:
       targetFingerprint: f0cd2622f22d8ebedc8546d76b5403d9f123004c8e63288ea8b1e5dc7a0a44c3
       status: adopted-existing
     - address: /sections/@k_6aab7fa758be0d59fffb/text
-      sourceFingerprint: b44375f926608e5dd5d313f6e12918f851a7e55c9cbf327006a0f2e7dbd5bc66
-      targetFingerprint: 006beaa8ffff4b81522ced404264954e14a1e7e5e67411f5535f8445f4b53e3f
+      sourceFingerprint: 16dffbc63c45c76afcee0fbe5bc906ee3a26d8d09e6ccb0f8b88cf8fab22134f
+      targetFingerprint: 7afd75c42a622105e7454123facbfbdcc9e49303c27bd98feed8c72b60c36449
       status: adopted-existing
     - address: /sections/@k_7e591746d03a417c3c9c/headline
       sourceFingerprint: b137e3bd63150995751701b2bb58a13766dcc6dc25622dde446a5e5b310ddf40

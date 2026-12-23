@@ -9,7 +9,7 @@ sections:
     id: referenzen
     kicker: Referenzen
     headline: Nächte, die wir *nie vergessen*
-    text: "{{facts.showsTotal}} Shows seit August 2022, Stand 21. Oktober 2026. Hier findet ihr eine Auswahl mit ausführlichen Fallstudien."
+    text: "Von August 2022 bis zum 21. Oktober 2026 hat FlyingStars {{facts.showsTotal}} Drohnenshows geflogen. Hier seht ihr Beispiele vom Hafenfest in Duisburg bis zum Musical in Maastricht."
     filters: [ occasion, year, drones ]
     _key: k_6aab7fa758be0d59fffb
 

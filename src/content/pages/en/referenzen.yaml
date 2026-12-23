@@ -6,7 +6,7 @@ sections:
     id: referenzen
     kicker: Our work
     headline: Nights we will *never forget*
-    text: "{{facts.showsTotal}} shows since August 2022, as of 21 October 2026. Explore a selection with detailed case studies."
+    text: "FlyingStars flew {{facts.showsTotal}} drone shows between August 2022 and 21 October 2026. Explore our work from the harbour festival in Duisburg to the musical in Maastricht."
     filters:
       - occasion
       - year
@@ -75,14 +75,14 @@ sections:
       label: Request a show
       href: /kontakt/
     _key: k_c1a5be42dc3124d739c0
-translationSourceHash: c04ac55df4e7ffa6a8b6b856e1a7d541700e0cca297584936fff9c4d3752923c
+translationSourceHash: ab21eba6d703f946ee7c1e79e72525f9cc184578357336fb0262a6baafa3f6b4
 noindex: false
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: c04ac55df4e7ffa6a8b6b856e1a7d541700e0cca297584936fff9c4d3752923c
+  sourceFingerprint: ab21eba6d703f946ee7c1e79e72525f9cc184578357336fb0262a6baafa3f6b4
   legacy:
     provenanceFile: docs/i18n/content-provenance.json
     migration: I01-v2-2026-11-04
@@ -104,8 +104,8 @@ translationEvidence:
       targetFingerprint: bf267d754217371a197fbc7d6062d90dcd31951189baf7ecac251e7c71d43a98
       status: adopted-existing
     - address: /sections/@k_6aab7fa758be0d59fffb/text
-      sourceFingerprint: b44375f926608e5dd5d313f6e12918f851a7e55c9cbf327006a0f2e7dbd5bc66
-      targetFingerprint: 30a04ff6d0925baa1e8f4adcbc804dc9dcf33db7690c01c595de9d76cfbf6ed2
+      sourceFingerprint: 16dffbc63c45c76afcee0fbe5bc906ee3a26d8d09e6ccb0f8b88cf8fab22134f
+      targetFingerprint: a2ce2912952f5f2a75bc285778165c20c0ed13da3495b700cac76957f7bf4c36
       status: adopted-existing
     - address: /sections/@k_7e591746d03a417c3c9c/headline
       sourceFingerprint: b137e3bd63150995751701b2bb58a13766dcc6dc25622dde446a5e5b310ddf40

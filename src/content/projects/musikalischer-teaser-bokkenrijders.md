@@ -94,7 +94,7 @@
           "project": "musikalischer-teaser-bokkenrijders",
           "field": "drones"
         },
-        "label": "Drohnen, unsere bisher größte Einzelshow",
+        "label": "Drohnen pro Aufführung in Maastricht",
         "_key": "k_76bc1dcc0c85f696ffd8"
       },
       {
