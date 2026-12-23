@@ -36,7 +36,9 @@ Nicht übernommen: die Beispiel-Logos Bayern/Franken/Hamburg/Hessen. Alte Links 
 - Startseiten-Teaser `ConfiguratorTeaser.astro` (`show-teaser.js`, `configurator-teaser.css`): selbstlaufendes Showreel
   mit reduziertem Wireframe, ohne Paketknöpfe, Regler neutral; er verlinkt in den Konfigurator.
 - Seitenkopf der Hochzeitsseite (Runde 14, `landingHero.show: hochzeitHero`, `src/scripts/hero-show.js`): dieselbe Engine
-  und `buildReel` wie der Teaser, ohne Wireframe, Tempo `HERO_RATE` 2,2 statt 3,4, Ablauf `REELS.hochzeitHero`. Einträge
+  und `buildReel` wie der Teaser, ohne Wireframe, Tempo `HERO_RATE` 2,2 statt 3,4, Ablauf `WEDDING_HERO` in
+  `src/content/wedding-reel.mjs`. Seit 23.12.2026 löst Astro ihn beim Bauen auf (`src/lib/hero-shots.mjs`, `data-lh-shots`);
+  die Seite lädt dafür weder Konfigurator noch Teaser. Einträge
   eines Ablaufs können mit `tier` die Fassung unabhängig von der Drohnenzahl wählen (erster Tanz in 3D bei 300). Folge und
   Begründung: docs/DESIGN.md, „Formationen im Rahmen“. Der Teaser-Ablauf `hochzeit` zeigt seitdem Initialen, Unendlich-Zeichen
   (2D → 3D), Sektflasche mit Korken und Blütenspalier statt Herz, Gläsern, Ringen und Antrag.
