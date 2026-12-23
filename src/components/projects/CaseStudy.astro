@@ -51,15 +51,20 @@ const next = nextIndex < 0 ? undefined : available[nextIndex];
 // Der Teaser aufs nächste Projekt gehört dem NÄCHSTEN Datensatz, nicht dieser Fallstudie (Editor-Zuordnung)
 const nextRaw = nextIndex < 0 ? undefined : availableRaw[nextIndex];
 const nextData = next?.data.showcase;
+const youtubeId = (href: string) => /(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(href)?.[1];
+const filmLinks = Array.isArray(data.videoLink) ? data.videoLink : data.videoLink ? [data.videoLink] : [];
+// Showfilme auf YouTube: eingebettet per Zwei-Klick (YouTubeEmbed.astro), sonst als Link
+const film = filmLinks.map((link) => ({ link, id: youtubeId(link.href) })).find((f) => f.id);
+// Originalaufnahme mit Bedienelementen (clip, unten): ihr poster nennt dieselbe Datei wie das Kopfbild
+const hasClip = !film && hasVideo(Astro.props.project);
 const { still, images, nextImage } = await resolveCaseImages(
   {
     coverSrc: project.data.cover?.src,
     bodySrcs: [...data.story.flatMap((s) => (s.image ? [s.image.src] : [])), ...data.gallery.map((p) => p.src)],
     nextSrc: next?.data.cover?.src,
   },
-  { resolveHero: optimizedHeroImage, resolveBody: optimizedImage },
+  { resolveHero: (src) => optimizedHeroImage(src, { single: hasClip }), resolveBody: optimizedImage },
 );
-const filmLinks = Array.isArray(data.videoLink) ? data.videoLink : data.videoLink ? [data.videoLink] : [];
 const reelSources = caseHeroSources(data.heroVideo);
 const count = (n: number) => String(n).padStart(2, '0');
 // Editor-Marker (astro-frontend-editor/markers, docs/markers.md): jedes redaktionelle Element zeigt auf genau sein Feld in
@@ -152,15 +157,12 @@ const setlistGroups = sequence ? data.setlist.slice(0, -1) : data.setlist;
 // Mit Showfolge erzählt die Show selbst (Marc, 02.12.2026): kein Bilderkarussell, keine Liste, keine Einzelformation; die
 // Geschichte zeigt je Schritt eine Szene aus der Show statt eines Fotos (story[].scene)
 const sceneStory = Boolean(sequence && data.story.some((step) => step.scene));
-// Showfilme auf YouTube: eingebettet per Zwei-Klick (YouTubeEmbed.astro), sonst als Link
-const youtubeId = (href: string) => /(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(href)?.[1];
-const film = filmLinks.map((link) => ({ link, id: youtubeId(link.href) })).find((f) => f.id);
 const plainLinks = filmLinks.filter((link) => link !== film?.link);
 // Video direkt nach dem Kopf (Feedback 07.12.2026, D09: „wenn wir ein Video haben verlinken“). Ohne YouTube-Film zeigt der
 // Abschnitt die registrierte Originalaufnahme der Referenz (dieselbe Regel wie die Referenzkarten, refs.ts hasVideo), mit
 // Bedienelementen, ohne Autoplay und ohne Vorladen. Gilt für jede Fallstudie mit Video, auch wenn der Kopf dieselbe
 // Aufnahme stumm als Loop zeigt (Ford, PUMA; Marc, 16.12.2026: „wenn es ein Video gibt, immer anzeigen“).
-const clip = !film && hasVideo(Astro.props.project) ? videoPath(data.heroVideo!) : undefined;
+const clip = hasClip ? videoPath(data.heroVideo!) : undefined;
 const clipAv1 = clip ? av1Variant(clip) : undefined;
 // Vorschaubild des Videos = das Kopfbild (dieselbe Datei, lädt nur einmal; Marc, 16.12.2026, Ford).
 const clipPoster = clip ? still : undefined;
@@ -184,11 +186,11 @@ const showGallery = !sequence && (data.gallery.length > 0 || editor);
 ---
 <div class="case" style={`--accent:${data.accent}`} data-afe={afe(projectRecord)}>
   {/* Kopf wie auf der Startseite (Marc, 01.11.2026): Showvideo rechts, stumm im Loop, nach links ins Schwarz ausgeblendet;
-       kein Abspielknopf. Das Titelbild bleibt sichtbar, bis ein ausreichend großes Video läuft. Skript: src/scripts/hero-reel.ts.
+       kein Abspielknopf. Das Titelbild bleibt sichtbar, bis ein ausreichend großes Video läuft; darum trägt das Video kein poster. Skript: src/scripts/hero-reel.ts.
        Mit Showdatei spielt statt des Videos die Show selbst (show-sequence.js). */}
   <section class:list={['c-hero', { 'has-seq': sequence }]} aria-labelledby="case-h" data-reel-host={sequence ? undefined : ''} data-seq={data.sequence?.src} data-highlights={reel ? '' : undefined} data-scene-order={sequence && heroCards.length ? JSON.stringify(heroCards.map((c) => c.id)) : undefined}>
-    <div class="hero-media" data-afe={afe(rawAt(['cover']) !== undefined ? image(['cover']) : projectRecord)}>{still && !sequence && <img src={still.src} width={still.width} height={still.height} alt={project.data.cover?.alt ?? data.name} loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage aria-hidden="true"></canvas>}{sequence && still && <noscript><img src={still.src} width={still.width} height={still.height} alt={project.data.cover?.alt ?? data.name} loading="eager" /></noscript>}</div>
-    {reelSources.length > 0 && !sequence && <video class="reel" data-reel data-case-reel-sources={JSON.stringify(reelSources)} muted loop playsinline preload="none" poster={still?.src} aria-hidden="true" tabindex="-1"></video>}
+    <div class="hero-media" data-afe={afe(rawAt(['cover']) !== undefined ? image(['cover']) : projectRecord)}>{still && !sequence && <img src={still.src} {...still.attributes} width={still.width} height={still.height} alt={project.data.cover?.alt ?? data.name} loading="eager" fetchpriority="high" />}{sequence && <canvas data-seq-stage aria-hidden="true"></canvas>}{sequence && still && <noscript><img src={still.src} {...still.attributes} width={still.width} height={still.height} alt={project.data.cover?.alt ?? data.name} loading="eager" /></noscript>}</div>
+    {reelSources.length > 0 && !sequence && <video class="reel" data-reel data-case-reel-sources={JSON.stringify(reelSources)} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}
     <div class="shade" aria-hidden="true"></div>
     <div class="c-top mono">
       <nav class="crumbs" aria-label={t('casestudy.breadcrumbs')}><a href={localHref("/")}>{t('casestudy.home')}</a><span aria-hidden="true">/</span><a href={localHref("/referenzen/")}>{t('casestudy.ourWork')}</a><span aria-hidden="true">/</span><span aria-current="page" data-afe={afe(text(S('name')))}>{data.name}</span></nav>

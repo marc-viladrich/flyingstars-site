@@ -20,6 +20,30 @@ export function monoLogoSrc(src, { knock = false } = {}) {
   return `${MONO_DIR}${m[1]}${knock ? KNOCK : ''}.${m[2].toLowerCase()}`;
 }
 
+// Kleinere WebP-Fassungen (verlustfrei) für Rasterlogos und für Vektorlogos, deren Pfade mehr wiegen als ihr Bild. Breite =
+// mindestens doppelt so breit wie die größte Darstellung (naturstrom: höchstens 11,25rem in .proof .quality .q-logo).
+const VECTOR_AS_WEBP = { 'quali-naturstrom': 480 };
+
+/** Auslieferungspfad einer einfarbigen Fassung: WebP, wo es die kleinere Datei ist, sonst wie monoLogoSrc. */
+export function monoLogoDelivery(src, options = {}) {
+  const mono = monoLogoSrc(src, options);
+  const [, name, ext] = /([^/]+)\.(svg|png)$/.exec(mono);
+  return ext === 'png' || VECTOR_AS_WEBP[name] ? `${MONO_DIR}${name}.webp` : mono;
+}
+
+/** Namen (ohne Endung) aller WebP-Fassungen, für getStaticPaths. */
+export async function monoWebpNames(publicRoot) {
+  return (await monoLogoFiles(publicRoot)).filter((file) => file.endsWith('.png') || VECTOR_AS_WEBP[file.slice(0, -4)]).map((file) => file.slice(0, -4));
+}
+
+/** WebP-Fassung aus der einfarbigen Datei. */
+export async function renderMonoWebp(name, publicRoot) {
+  const width = VECTOR_AS_WEBP[name];
+  const source = await renderMonoLogo(`${name}.${width ? 'svg' : 'png'}`, publicRoot);
+  const image = width ? sharp(Buffer.from(source.body), { density: 300 }).resize({ width }) : sharp(source.body);
+  return { type: 'image/webp', body: await image.webp({ lossless: true, effort: 6 }).toBuffer() };
+}
+
 /** Umkehrung für die Route: Dateiname der Variante → Quellpfad und Modus. */
 export function parseMonoFile(file) {
   const m = /^([a-z0-9-]+?)(--knock)?\.(svg|png)$/i.exec(file);
