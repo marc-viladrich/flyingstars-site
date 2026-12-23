@@ -32,7 +32,7 @@ const result = await page.evaluate(async ([seconds, card]) => {
   const t0 = performance.now(), cards = [];
   const probe = setInterval(() => {
     const card = document.querySelector('[data-seq-card].on');
-    cards.push([(performance.now() - t0) / 1000, card?.dataset.seqCard, +getComputedStyle(card ?? document.body).getPropertyValue('--p') || 0]);
+    cards.push([(performance.now() - t0) / 1000, card?.dataset.seqCard, card?.seqProgress ?? 0]);
   }, 250);
   if (card) document.querySelector(`[data-seq-card="${card}"]`).click();
   rec.start(250);
@@ -46,7 +46,7 @@ const result = await page.evaluate(async ([seconds, card]) => {
   return { data: btoa(s), w: c.width, h: c.height, fps, cards };
 }, [Number(seconds), card]);
 writeFileSync(out, Buffer.from(result.data, 'base64'));
-// Kartenwechsel mit Zeitstempel (Fortschritt --p der Karte), zum Abgleich mit tools/showfolge-takt/messen.mjs
+// Kartenwechsel mit Zeitstempel (Fortschritt seqProgress der Karte, show-sequence.js), zum Abgleich mit tools/showfolge-takt/messen.mjs
 writeFileSync(out.replace(/\.webm$/, '.karten.json'), JSON.stringify(result.cards));
 console.log(route, `${result.w}x${result.h}`, `${result.fps.toFixed(1)} fps`, errors.join(' | ') || 'keine Fehler');
 await browser.close();

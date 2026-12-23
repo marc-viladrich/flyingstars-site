@@ -21,6 +21,7 @@ import { teaserDirection, moveCamera, highlightReel, reelScenes, reelNextScene }
 import { createTrackSampler } from './show-data.js';
 import { decodeClip, warmClipDecoder } from './show-clip-decoder.js';
 import { showFrameScheduler } from './show-frame.js';
+import { readMotionPolicy } from './motion-policy.ts';
 import { PACE_CAPS, advancePacedStep, advanceSceneTime, createFrameStep, firstStandStart, lastStandEnd, lightAt, pacedRate } from './show-sequence-time.mjs';
 
 const XF = 1.8, XF_PACED = 1.1, CAM = 0.55, RATE = 0.45, RATE_PACED = 0.12, FIRST_PREFETCH_LEAD = 3, REEL_PREFETCH_LEAD = 2.5;
@@ -300,7 +301,7 @@ export function orderReelPlan(teaser, scenes) {
  * advance (true: die ganze Show im Kreis; false: der gewählte Bereich wiederholt sich, Geschichte), story (mit storyOnly),
  * sceneOrder (optionale Reihenfolge der Motiv-IDs aus data-scene-order), onScene(Karte), onProgress(u der Karte).
  */
-async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, excerpt, highlights = false, sceneOrder = null, onScene = () => {}, onProgress = () => {} }) {
+async function createPlayer({ canvas, src, room: roomOf, advance = true, story = false, excerpt, highlights = false, sceneOrder = null, startPaused = false, onScene = () => {}, onProgress = () => {} }) {
   const frames = showFrameScheduler(canvas.ownerDocument);
   warmClipDecoder();
   const index = await loadIndex(src), base = src.replace(/\.json$/, '/');
@@ -500,7 +501,7 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
 
   // Ablauf: cur/tau = laufender Ausschnitt; xf = Überblendung zu xf.to (A läuft weiter oder steht als Momentaufnahme)
   let cur = 0, tau = 0, rate = rateOf(0, 0), xf = null, range = [0, N - 1], card = -1;
-  let visible = false, paused = false, running = false, last = 0, active = true, selection = 0;
+  let visible = false, paused = startPaused, running = false, last = 0, active = true, selection = 0;
   let firstPrefetchPending = advance && !excerpt && N > 1;
   const prefetch = (i) => { get(i).catch(() => {}); };
   const enter = (i) => {
@@ -754,9 +755,9 @@ async function createPlayer({ canvas, src, room: roomOf, advance = true, story =
   resize();
   if (reel) {
     await get(0);
-    stepReel((reduce() || document.documentElement.classList.contains('motion-paused')) ? reel.shots[0].seconds * 0.6 : 0.2, false);
+    stepReel((reduce() || startPaused || document.documentElement.classList.contains('motion-paused')) ? reel.shots[0].seconds * 0.6 : 0.2, false);
     draw();
-  } else if (!story && reduce()) { enter(0); await still(0); }
+  } else if (!story && (reduce() || startPaused)) { enter(0); await still(0); }
   else if (!story) {
     // Runde 6 (Marc: 2–3 s dunkel, bis das erste Motiv erscheint): die Show beginnt kurz vor ihrem ersten Motiv statt am
     // Anfang des dunklen Vorlaufs (scene.gaps[0] = Aufbau aus dem Dunkel bzw. der Wolke)
@@ -786,12 +787,43 @@ export function mountShowExcerpt(canvas) {
   });
 }
 
+/** Fortschritt der laufenden Karte als eine kleine Leinwand, die mit der Karte wandert. Sie zeichnet nur, wenn der Balken um
+ * ein Gerätepixel wächst. Als CSS-Variable (--p, bis 23.12.2026) löste jeder Frame eine Stilberechnung aus, zusammen rund
+ * 85 % der Stil- und Layoutarbeit während der Show. seqProgress lesen die Messwerkzeuge (tools/showfolge-takt). */
+function progressBar() {
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  canvas.className = 'c-seq-progress'; canvas.setAttribute('aria-hidden', 'true');
+  let card = null, drawn = -1;
+  return {
+    moveTo(next) {
+      card = next ?? null; drawn = -1;
+      if (!card) { canvas.remove(); return; }
+      card.append(canvas); card.seqProgress = 0;
+      const ratio = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.max(1, Math.round(card.clientWidth * ratio)); canvas.height = Math.round(2 * ratio);
+      if (ctx) ctx.fillStyle = getComputedStyle(canvas).color;
+    },
+    set(value) {
+      if (!card || !ctx) return;
+      card.seqProgress = value;
+      const width = Math.round(value * canvas.width);
+      if (width === drawn) return;
+      drawn = width;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(0, 0, width, canvas.height, canvas.height / 2); else ctx.rect(0, 0, width, canvas.height);
+      ctx.fill();
+    },
+  };
+}
+
 /** Kopf der Fallstudie: Bühne rechts vom Titel, Karten darunter mit Pfeilen, Pause und Tempo (0,5× · 1× · 2×). */
 export async function mountShowSequence(root) {
   const canvas = root.querySelector('[data-seq-stage]'), rail = root.querySelector('[data-seq-rail]');
   const cards = [...root.querySelectorAll('[data-seq-card]')], pauseBtn = root.querySelector('[data-seq-pause]');
   const speeds = [...root.querySelectorAll('[data-seq-speed]')];
   if (reduce()) { if (pauseBtn) pauseBtn.hidden = true; speeds.forEach((b) => { b.closest('[data-seq-speeds]')?.setAttribute('hidden', ''); }); }
+  const bar = progressBar();
   let cur = 0;
   // A moving rail can put another button under the pointer before the click lands.
   const stopRail = () => rail?.scrollTo({ left: rail.scrollLeft, behavior: 'instant' });
@@ -810,7 +842,8 @@ export async function mountShowSequence(root) {
   };
   const mark = (i) => {
     cur = i;
-    cards.forEach((c, k) => { const on = k === i; c.classList.toggle('on', on); if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); c.style.setProperty('--p', '0'); });
+    cards.forEach((c, k) => { const on = k === i; c.classList.toggle('on', on); if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
+    bar.moveTo(cards[i]);
     revealCard(cards[i]);
   };
   // Platz für die Formation: unter der Kopfzeile, über den Karten, im Querformat rechts vom Titel
@@ -822,7 +855,14 @@ export async function mountShowSequence(root) {
     const wide = getComputedStyle(canvas.parentElement).position === 'absolute', left = wide ? r.width * 0.3 : 0;
     return { x: left, y: top, w: r.width - left, h: bottom - top };
   };
-  let lastProgress = '';
+  const showPaused = (p) => {
+    if (!pauseBtn) return;
+    pauseBtn.setAttribute('aria-pressed', String(p));
+    pauseBtn.setAttribute('aria-label', p ? pauseBtn.dataset.play : pauseBtn.dataset.pause); pauseBtn.title = pauseBtn.getAttribute('aria-label');
+  };
+  // Datensparmodus: wie die Videos nicht von selbst starten. Das erste Motiv steht, der Knopf spielt die Show ab.
+  const { saveData } = readMotionPolicy();
+  if (saveData) showPaused(true);
   let sceneOrder = null;
   if (root.dataset.sceneOrder) {
     try { const parsed = JSON.parse(root.dataset.sceneOrder); if (Array.isArray(parsed)) sceneOrder = parsed; } catch {}
@@ -833,11 +873,9 @@ export async function mountShowSequence(root) {
     highlights: root.hasAttribute('data-highlights'),
     sceneOrder,
     room,
-    onScene: (i) => { lastProgress = ''; mark(i); },
-    onProgress: (u) => {
-      const p = u.toFixed(3);
-      if (p !== lastProgress) { lastProgress = p; cards[cur]?.style.setProperty('--p', p); }
-    },
+    startPaused: saveData,
+    onScene: mark,
+    onProgress: bar.set,
   });
   root.classList.add('seq-ready');
   cards.forEach((card) => card.addEventListener('click', () => {
@@ -846,8 +884,7 @@ export async function mountShowSequence(root) {
   }));
   pauseBtn?.addEventListener('click', () => {
     const p = pauseBtn.getAttribute('aria-pressed') !== 'true';
-    pauseBtn.setAttribute('aria-pressed', String(p));
-    pauseBtn.setAttribute('aria-label', p ? pauseBtn.dataset.play : pauseBtn.dataset.pause); pauseBtn.title = pauseBtn.getAttribute('aria-label');
+    showPaused(p);
     player.setPaused(p);
   });
   speeds.forEach((b) => b.addEventListener('click', () => {

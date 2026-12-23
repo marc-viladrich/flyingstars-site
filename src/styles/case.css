@@ -157,12 +157,11 @@
 .c-seq-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--radius-12); border: 1px solid var(--line); background: var(--night); transition: border-color var(--dur-control); }
 .c-seq-card .mono { font-size: var(--text-xs); letter-spacing: 0.08em; color: var(--faint); }
 .c-seq-card b { font: 500 var(--text-sm)/1.25 var(--body); color: var(--muted); hyphens: auto; overflow-wrap: break-word; transition: color var(--dur-control); }
-.c-seq-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.125rem; border-radius: 0.0625rem; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; opacity: 0; }
+.c-seq-progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 0.125rem; color: var(--accent); pointer-events: none; }
 .c-seq-card:hover img, .c-seq-card:focus-visible img { border-color: var(--line-strong); }
 .c-seq-card:hover b, .c-seq-card.on b { color: var(--text); }
 .c-seq-card.on img { border-color: var(--accent); }
 .c-seq-card.on .mono { color: var(--accent); }
-.c-seq-card.on::after { opacity: 1; }
 .c-seq-bar .c-seq-nav { padding: 0; margin: 0; align-self: center; }
 .c-seq-pause { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-round); border: 1px solid var(--line-strong); background: transparent; color: var(--text); cursor: pointer; display: grid; place-items: center; }
 .c-seq-pause:hover { border-color: var(--ink-half); }
