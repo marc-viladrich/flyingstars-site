@@ -17,7 +17,7 @@ const marks = { title: titleAttrs ?? boundField(Astro.props, 'title', title), te
 const titleMark = Astro.slots.has('title') ? undefined : afe(marks.title);
 const textMark = afe(marks.text);
 ---
-<Tag class:list={['icon-feature', { 'icon-feature-compact': variant === 'compact' }, cls]} {...rest} data-afe={afe(attrs)}>
+<Tag class:list={['icon-feature', { 'icon-feature-compact': variant === 'compact', 'has-ico': variant !== 'compact' && !logo && icon }, cls]} {...rest} data-afe={afe(attrs)}>
   <slot name="before" />
   {logo ? <LocalImage class="q-logo" mono src={logo} alt="" loading="lazy" decoding="async" /> : icon && <Icon name={icon} size={variant === 'compact' ? 18 : 36} class={`g ic-ico ${iconClass ?? ''}`} />}
   {/* Texte als set:text / set:html: die Marker setzt diese Zelle selbst (editor-marks.ts boundField) */}
@@ -33,11 +33,12 @@ const textMark = afe(marks.text);
   .icon-feature-compact > .ic-h, .icon-feature-compact > p { font: inherit; color: inherit; }
   /* Handy (Marc, 21.11.2026: „on mobile sollten solche Icons in line mit dem Text sein, sonst isses awkward“): Icon links
      neben der Überschrift statt darüber, alles Weitere (Untertitel, Text, Preis, Links) darunter über die volle Breite.
-     Gilt für jede Icon-Zelle mit Icon (nicht für Logos und die kompakte Zeile). Wächter: tests/icon-inline.spec.ts */
+     Gilt für jede Icon-Zelle mit Icon (nicht für Logos und die kompakte Zeile). Wächter: tests/icon-inline.spec.ts
+     has-ico statt :has(> .ico): mit :has() prüfte Chromium bei jeder Textänderung (zählende Zahlen) rund 1.000 Elemente neu. */
   @media (--compact) {
-    .icon-feature:not(.icon-feature-compact):has(> .ico) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: center; }
-    .icon-feature:not(.icon-feature-compact):has(> .ico) > * { grid-column: 1 / -1; }
-    .icon-feature:not(.icon-feature-compact):has(> .ico) > .ico { grid-column: 1; width: 1.75rem; height: 1.75rem; margin: 0; }
-    .icon-feature:not(.icon-feature-compact):has(> .ico) > .ic-h { grid-column: 2; }
+    .icon-feature.has-ico:not(.icon-feature-compact) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: center; }
+    .icon-feature.has-ico:not(.icon-feature-compact) > * { grid-column: 1 / -1; }
+    .icon-feature.has-ico:not(.icon-feature-compact) > .ico { grid-column: 1; width: 1.75rem; height: 1.75rem; margin: 0; }
+    .icon-feature.has-ico:not(.icon-feature-compact) > .ic-h { grid-column: 2; }
   }
 </style>
