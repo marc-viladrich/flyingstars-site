@@ -34,6 +34,8 @@ Jede Sprachdatei trägt `translationContractVersion: 2`, den `translationSourceH
 
 Die explizite Aktion „Geprüft speichern“ sendet `translationReview` mit exakten Quell-/Zielfingerprints. Der Server verifiziert diese Einträge und entfernt den Befehl vor dem Commit. Nur betroffene Textnachweise erhalten `reviewed`. Unveränderte Nachweise bleiben erhalten.
 
+Texte für den Browser stellt `scripts/browser-ui-graph.mjs` beim Bauen zusammen: je Sprache ein kleines Kern-Wörterbuch im Seitenkopf und Teile für nachgeladene Module. Lädt ein Modul mit eigenen Texten per `import()` nach, steht der Import in `withTexts('ui:<teil>', () => import('…'))` (`src/i18n/ui-parts.mjs`); der Teil wartet dann auf seine Texte. Ohne diese Klammer landen die Texte im Kern.
+
 ```sh
 node editor/translate-missing.mjs --locale en --dry-run
 node editor/translate-missing.mjs --locale nl --dry-run
