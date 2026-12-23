@@ -33,3 +33,13 @@ test('Fertige Motive werden für dieselbe Drohnenzahl übernommen, ohne dass die
   assert.deepEqual(two.beats.map(picture), one.beats.map(picture));
   assert.ok(two.beats.every((b, i) => b !== one.beats[i]));
 });
+
+test('Freigeschaltete Motive (lead) eröffnen die Runde, das erste steht allein zuerst, jedes meldet sich einmal fertig', async () => {
+  const plain = await round({}), segs = [...new Set(plain.beats.map((b) => b.segment))], lead = [segs.at(-1), segs.at(-3)];
+  const ready = []; let part = null;
+  const full = await round({ lead, first: lead[0], segments: new Map(), onMotif: (_, s) => ready.push(s), onFirst: (__, s) => { part = s; assert.deepEqual(ready, [s]); } });
+  assert.equal(part, lead[0]);
+  const order = [...new Set(full.beats.map((b) => b.segment))];
+  assert.deepEqual(order, [...lead, ...segs.filter((s) => !lead.includes(s))]);
+  assert.deepEqual([...new Set(ready)], order);
+});

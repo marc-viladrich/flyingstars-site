@@ -97,8 +97,6 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
         <div class="cfg-track" id="cfg-track" role="slider" tabindex="0" aria-label={t('showconfigurator.showScene')} aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" aria-describedby="cfg-tip">
           <div class="cfg-marks" id="cfg-marks" aria-hidden="true"></div>
         </div>
-        {/* sechzehnte Fassung: Motive, die erst mit mehr Drohnen spielen, als ungeleuchtete Lichtpunkte (show-configurator.js) */}
-        <div class="cfg-locks" id="cfg-locks" role="group" aria-label={t('showconfigurator.motifsUnlockedWithMoreDrones')} hidden></div>
         <span class="cfg-tip" id="cfg-tip" role="tooltip"><b>{list[0].motifs[0].label}</b> {t('showconfigurator.from')} {n(DRONE_RANGES[startPkg].min)} {t('configuratorteaser.drones')}</span>
         <button type="button" class="cfg-stepbtn" id="cfg-next" aria-label={t('showconfigurator.nextScene')}>›</button>
         <div class="cfg-rate" role="group" aria-label={t('showconfigurator.speed')}>

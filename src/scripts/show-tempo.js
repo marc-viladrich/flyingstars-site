@@ -229,6 +229,10 @@ export const canPlay = (motif, pkg, drones) => Boolean(motif.tiers[pkg]) && minD
 export const possibleFrom = (version, rangeMin) => Math.max(minDronesOf(version), rangeMin);
 /** Motive, die bei `after` ({ pkg, drones }) spielen und bei `before` nicht, in der Reihenfolge des Anlasses. */
 export const freshMotifs = (motifs, before, after) => motifs.filter((m) => canPlay(m, after.pkg, after.drones) && !canPlay(m, before.pkg, before.drones));
+/** Neue Motive in Spielreihenfolge: höchste Schwelle (from) zuerst (bei 100 → 600 zeigt die Bühne zuerst, was erst 600 Drohnen können),
+ * bei gleicher Schwelle eigene Motive vor flachen Katalogmotiven, sonst die Reihenfolge des Anlasses. */
+export const freshFirst = (motifs, from) => motifs.map((m, i) => [m, i])
+  .sort(([a, i], [b, j]) => from(b) - from(a) || Number(Boolean(a.flat)) - Number(Boolean(b.flat)) || i - j).map(([m]) => m);
 /** Freischalt-Meldung: nur die Zahl (Runde 10, Marc 20.11.2026: „sollte einfach nur sagen, wie viele Motive freigeschaltet
  * wurden, nicht alle Namen auflisten“), „1 neues Motiv freigeschaltet“ / „3 neue Motive freigeschaltet“. */
 export const unlockNote = (list) => (list.length === 1 ? message('configurator.newMotif') : message('configurator.newMotifs', { count: list.length }));

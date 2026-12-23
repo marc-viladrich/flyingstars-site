@@ -49,11 +49,14 @@ function landing(shown, at) {
  * - stale(): true, sobald eine neuere Auswahl gilt; der Aufbau endet mit StaleBuildError.
  * - segments: Map fertiger Motive für dieselbe Drohnenzahl. Ein geänderter Text baut so nur den Text neu. Mit Map bekommt
  *   die Szene Kopien der Bilder, weil planClouds() die Wolken je Runde setzt.
+ * - lead: Segmente, die die Runde eröffnen (frisch freigeschaltete Motive), danach die übliche Reihenfolge.
+ * - onMotif(beats, segment): jedes Motiv, sobald es fertig ist (Minis der neuen Motive, show-unlocks.js).
  */
-export async function buildSequence(motifs, pkg, n, tint, occasion = "", { continuousPlayback = false, first = null, onFirst = null, stale = () => false, segments = null } = {}) {
+export async function buildSequence(motifs, pkg, n, tint, occasion = "", { continuousPlayback = false, first = null, onFirst = null, stale = () => false, segments = null, lead = [], onMotif = null } = {}) {
   const playing = playableVersions(motifs, pkg, n);
   // Runde 25b: ab HORIZON laufen die 3D- und eigenen Motive zuerst, die flachen Katalog- und Showformationen füllen danach auf
-  const shown = pkg === "SPARK" ? playing : [...playing.filter(([m]) => !m.flat), ...playing.filter(([m]) => m.flat)];
+  const usual = pkg === "SPARK" ? playing : [...playing.filter(([m]) => !m.flat), ...playing.filter(([m]) => m.flat)];
+  const shown = lead.length ? [...lead.map((s) => usual.find(([, q]) => q === s)).filter(Boolean), ...usual.filter(([, q]) => !lead.includes(q))] : usual;
   const plan = transitions(occasion, shown.length, pkg);
   const tinted = (pts) => (tint ? pts.map((p) => (nearWhite(p[3], p[4], p[5]) ? [p[0], p[1], p[2], ...mix(WARM, tint, 0.7)] : p)) : pts);
   const check = () => { if (stale()) throw new StaleBuildError(); };
@@ -91,7 +94,7 @@ export async function buildSequence(motifs, pkg, n, tint, occasion = "", { conti
   };
   const motif = async (item) => {
     const [m, segment] = item, key = keyOf(item), known = segments?.get(key);
-    if (known) return known;
+    if (known) { onMotif?.(known, segment); return known; }
     const build = await prepare(item);
     check();
     await pause();
@@ -108,6 +111,7 @@ export async function buildSequence(motifs, pkg, n, tint, occasion = "", { conti
     });
     await finish(beats);
     segments?.set(key, beats);
+    onMotif?.(beats, segment);
     return beats;
   };
   // a transition belongs to the next motif, so a package switch never lands on a figure
