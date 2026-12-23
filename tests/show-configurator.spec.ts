@@ -907,6 +907,7 @@ test('Regler ziehen, kurz halten, loslassen: das neue Motiv läuft sofort, die M
 test('Zwischenhalt beim Ziehen: die Bühne landet beim Motiv der letzten Drohnenzahl', async ({ page }) => {
   test.setTimeout(90_000);
   for (const wait of [185, 215, 250]) {
+    await page.goto('about:blank'); // dieselbe Adresse mit #anker lädt Chromium sonst nicht neu
     await page.goto(`${CFG}?anlass=kultur&drohnen=100#konfigurator`);
     await expect.poll(async () => Number(await field(page).getAttribute('data-lit'))).toBeGreaterThan(0);
     await page.locator('#cfg-drones').evaluate(async (node, { a, b, ms }) => {
