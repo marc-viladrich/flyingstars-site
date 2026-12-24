@@ -21,7 +21,7 @@
     "src": "/assets/de2a9d3c36584269dfda37f6866c8410d6513e466285e52973fc88ee2ec91bed.webp",
     "width": 1600,
     "height": 900,
-    "alt": "Containerschiff"
+    "alt": "Drohnen zeichnen den Umriss eines Frachtschiffs mit bunten Containern"
   },
   "showcase": {
     "route": "ruhrorter-hafenfest",

@@ -44,6 +44,8 @@ const pins = places.map((place, i) => ({
   reach: place.address ? reach[place.address] : undefined,
 }));
 const withAddress = pins.some((pin) => pin.lines);
+const locations = pins.map(pin => pin.lines?.at(-1)?.replace(/^\d{5}\s+/, '') ?? pin.label);
+const mapAlt = { de: 'Karte von Nordrhein-Westfalen', en: 'Map of North Rhine-Westphalia', nl: 'Kaart van Noordrijn-Westfalen' }[locale];
 ---
 <section class:list={['section loc', { alt: surface === 'alt' }]} id={id} aria-labelledby={`${id}-h`} data-loc>
   <div class="loc-grid">
@@ -70,7 +72,7 @@ const withAddress = pins.some((pin) => pin.lines);
     </div>
     <figure class="loc-map">
       <div class="loc-stage">
-        <img src="/media/standort-nrw.svg" width={NRW_MAP.width} height={NRW_MAP.height} alt="" loading="lazy" decoding="async" />
+        <img src="/media/standort-nrw.svg" width={NRW_MAP.width} height={NRW_MAP.height} alt={mapAlt + ', ' + locations.join(', ')} loading="lazy" decoding="async" />
         {/* Wandernder Lichtkegel (Runde 9): die Punkte im Lichtkreis leuchten amberfarben, zum Rand weich auslaufend. Runde 15: Lage
              aus der Zeigerposition per Skript, mit kurzer Trägheit. Runde 16 (Marc: in Safari „very much non-pleasant“): statt
              einer Verbundmaske (Punktkarte × Kreisverlauf), die WebKit bei jeder Lageänderung über die ganze Fläche neu rastert,

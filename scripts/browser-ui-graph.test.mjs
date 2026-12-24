@@ -52,3 +52,30 @@ test('Fehlende Browser-Texte werden auch bei abgefangener Ausnahme gemeldet', ()
   try { t('contact.deliveryFailed'); } catch {}
   assert.deepEqual(reported, ['Missing nl UI message: contact.deliveryFailed']);
 });
+
+test('withTexts legt die Texte nachgeladener Module in eigene Teile, alle Seiten einer Sprache teilen sie', () => {
+  const dist = mkdtempSync(path.join(os.tmpdir(), 'fs-browser-ui-'));
+  try {
+    mkdirSync(path.join(dist, '_astro'));
+    // wie im gebauten Code: umbenannter Helfer, Vite-Hülle um den Import, Zeichenkette als Template ohne Einsetzung
+    writeFileSync(path.join(dist, '_astro/show.js'), 'w(`ui:szenen`,()=>v(()=>import("./szene.js"),[]));w("ui:szenen+konfigurator",()=>import("./cfg.js"));');
+    writeFileSync(path.join(dist, '_astro/szene.js'), 'message("contact.sending");');
+    writeFileSync(path.join(dist, '_astro/cfg.js'), 'import "./szene.js";message("contact.deliveryFailed");message("contact.pleaseFillInThisField");');
+    writeFileSync(path.join(dist, '_astro/form.js'), 'message("contact.pleaseFillInThisField");');
+    const page = (script) => `<html lang="de"><head><script defer data-fs-ui src="/media/i18n/de.js"></script></head><script type="module" src="/_astro/${script}"></script></html>`;
+    writeFileSync(path.join(dist, 'a.html'), page('show.js'));
+    writeFileSync(path.join(dist, 'b.html'), page('form.js'));
+    assert.equal(writeBrowserDictionaries(dist), 3);
+    assert.equal(checkBrowserDictionaries(dist).dictionaries, 3);
+    const core = (file) => /src="(\/media[^"]+)"/.exec(readFileSync(path.join(dist, file), 'utf8'))[1];
+    assert.equal(core('a.html'), core('b.html'), 'ein Grundwörterbuch je Sprache');
+    const code = readFileSync(path.join(dist, core('a.html')), 'utf8');
+    const parts = JSON.parse(/__FS_UI_PARTS__=(\{[^}]*\})/.exec(code)[1]);
+    const read = (name) => readFileSync(path.join(dist, parts[name]), 'utf8');
+    assert.match(code, /pleaseFillInThisField/);
+    assert.doesNotMatch(code, /contact\.sending|deliveryFailed/);
+    assert.match(read('szenen'), /contact\.sending/);
+    assert.match(read('konfigurator'), /deliveryFailed/);
+    assert.doesNotMatch(read('konfigurator'), /contact\.sending|pleaseFillInThisField/, 'kein Text doppelt');
+  } finally { rmSync(dist, { recursive: true }); }
+});

@@ -4,12 +4,14 @@ import { optimizedImage } from '../lib/media';
 import {field} from 'astro-frontend-editor/markers';
 import { FOUNDERS, portraitPerson } from '../content/people.mjs';
 import { FOUNDER_PORTRAIT_WIDTH } from './people';
+import { forPath } from '../i18n/server';
+const { t, locale } = forPath(Astro.url.pathname);
 interface Props { people?: string[] }
 const people = Astro.props.people?.length ? Astro.props.people.map(id=>portraitPerson(id)) : FOUNDERS;
 const faces = await Promise.all(people.map(async (p) => ({ ...p, img: await optimizedImage(p.image.src, FOUNDER_PORTRAIT_WIDTH) })));
 ---
-<ul class="faces" aria-label={`Ansprechpartner:innen: ${people.map((p) => p.name).join(', ')}`}>
-  {faces.map((f) => <li {...(f.id?field({collection:"people",id:f.id},[],{mode:"panel"}):{})} class="face" data-dot-img data-step="4"><img src={f.img.src} width={f.img.width} height={f.img.height} alt="" loading="lazy" decoding="async" /></li>)}
+<ul class="faces" aria-label={t('contactDetails.team')}>
+  {faces.map((f) => <li {...(f.id?field({collection:"people",id:f.id},[],{mode:"panel"}):{})} class="face" data-dot-img data-step="4"><img src={f.img.src} width={f.img.width} height={f.img.height} alt={f.imageAlt?.[locale] ?? f.name} loading="lazy" decoding="async" /></li>)}
 </ul>
 
 <style is:global>

@@ -9,6 +9,7 @@ import {createHmac} from 'node:crypto';
 import {mkdtemp,mkdir,writeFile,readFile,readlink,readdir,rm,access,copyFile,stat,utimes} from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
+import {brotliDecompressSync} from 'node:zlib';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -264,4 +265,27 @@ test('editor/server.mjs: AFE_STOP_FILE beendet den Editor geordnet über PID-Nam
     assert.equal(exitCode,0,'sauberer Exit 0');
     assert.equal(await exists(stopFile),false,'Stop-Datei nach Auslösung aufgeräumt');
   } finally {dispose();await rm(dir,{recursive:true,force:true});}
+});
+
+test('activate-release.mjs: Brotli-Fassungen für größere Textdateien, unveränderte aus dem vorigen Release, Fehlerseite ohne',async()=>{
+  const dir=await mkdtemp(path.join(os.tmpdir(),'fs-brotli-')), dist=path.join(dir,'dist'), target=path.join(dir,'_site','current');
+  const activate=sha=>{const r=spawnSync(process.execPath,[path.join(kit,'activate-release.mjs'),dist,target,sha],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);assert.equal(r.stderr,'');return r.stdout;};
+  const page=text=>`<!doctype html><title>${text}</title>${'<p>Drohnenshow</p>'.repeat(200)}`;
+  try {
+    await mkdir(path.join(dist,'_astro'),{recursive:true});
+    await writeFile(path.join(dist,'index.html'),page('eins'));await writeFile(path.join(dist,'404.html'),page('fehlt'));
+    await writeFile(path.join(dist,'.htaccess'),'# rules\n');await writeFile(path.join(dist,'klein.txt'),'kurz');
+    await writeFile(path.join(dist,'_astro','app.AbCdEf12.js'),'let a=1;'.repeat(400));
+    assert.match(activate('1'.repeat(40)),/2 Brotli-Fassungen neu, 0 übernommen/);
+    const one=await readlink(target), js=path.join('_astro','app.AbCdEf12.js.br');
+    assert.equal(brotliDecompressSync(await readFile(path.join(one,'index.html.br'))).toString(),page('eins'));
+    for(const name of ['404.html.br','klein.txt.br','.htaccess.br','index.html.br.tmp'])await assert.rejects(stat(path.join(one,name)),{code:'ENOENT'},name);
+
+    await writeFile(path.join(dist,'index.html'),page('zwei'));
+    assert.match(activate('2'.repeat(40)),/1 Brotli-Fassungen neu, 1 übernommen/);
+    const two=await readlink(target);
+    assert.equal((await stat(path.join(two,js))).ino,(await stat(path.join(one,js))).ino);
+    assert.equal(brotliDecompressSync(await readFile(path.join(two,'index.html.br'))).toString(),page('zwei'));
+    assert.equal(brotliDecompressSync(await readFile(path.join(one,'index.html.br'))).toString(),page('eins'));
+  } finally {await rm(dir,{recursive:true,force:true});}
 });

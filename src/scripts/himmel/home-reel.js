@@ -1,3 +1,5 @@
+import { withTexts } from '../../i18n/ui-parts.mjs';
+
 // Shots use the original scene clock, without the configurator's arrival,
 // braking or dwell. Each range is [act, in, out, seconds on screen].
 // Only join acts that already share a pose. Give transformations time to read.
@@ -133,7 +135,7 @@ async function eyeBeat() {
 
 export async function buildShot(shot, options) {
   if (shot.build === 'showclip:fe-auge') return cutShot(shot, [await eyeBeat()], options);
-  const { prepareScene } = await import('../scenes/index.js');
+  const { prepareScene } = await withTexts('ui:szenen', () => import('../scenes/index.js'));
   const build = await prepareScene({ build: shot.build, caption: '' }, shot.n);
   return cutShot(shot, (await build()).beats, options);
 }

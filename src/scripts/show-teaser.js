@@ -19,6 +19,8 @@ import { DRONES_STEP } from "../content/price-model.mjs";
 import { WAVE_COUNT, SANTA_COUNT } from "./scenes/formation-budgets.js";
 import { buildSequence } from "./show-scenes.js";
 import { once } from "./scenes/load-once.js";
+import { idle, openParts, REEL_CLOUD } from "./reel-stream.js";
+import { WEDDING_DOVE as DOVE, WEDDING_HERO } from "../content/wedding-reel.mjs";
 
 const loadBrandLettering = once(async () => {
   const [{ default: data }, { primeTextFormation }] = await Promise.all([
@@ -27,14 +29,8 @@ const loadBrandLettering = once(async () => {
   ]);
   for (const [n, f] of Object.entries(data.formations)) primeTextFormation(data.value, Number(n), f.pts, f.style);
 });
-/** Ein eigener Task, wenn der Browser Luft hat (Safari 18 kennt requestIdleCallback nicht: setTimeout). Der Aufbau des
- * Showreels läuft so in Stücken statt in einem langen Task. */
-const idle = () => new Promise((res) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => res(), { timeout: 600 }) : setTimeout(res, 16)));
-
 /** Tempo des Showreels gegenüber der Vorschau im Konfigurator (1×). */
 export const REEL_RATE = 4.4;
-/** Die lebendige Wolke im Showreel: 55 % der Mindestdauer, Bahnen halb so weit ausgestellt. */
-export const REEL_CLOUD = { cloudTime: 0.55, cloudSpread: 0.5 };
 /** Die projizierte Einpassung hält bereits Rand für Bewegung und Perspektive frei. */
 const ZOOM = 1.04;
 export const TEASER_FIELD = {
@@ -42,7 +38,7 @@ export const TEASER_FIELD = {
   flightRate: REEL_RATE, flightMax: 0.56,
 };
 
-const WEDDING_DOVE = { occasion: "hochzeit", motif: "taube", build: "showclip:wh-taube:brightness=1.18", label: message('showTeaser.weddingDove'), drones: [100], arts: ["2d"] };
+const WEDDING_DOVE = { ...DOVE, label: message('showTeaser.weddingDove') };
 
 /**
  * Die Abläufe. Je Eintrag ein Motiv; drones: eine oder mehrere Drohnenzahlen hintereinander (das Paket folgt aus der
@@ -118,17 +114,8 @@ export const REELS = {
   // Runde 15 (Marc: „zu kurz, zu klein, zu wenig abwechslungsreich“): dazu der Sektkorkenknall und die Pralinenschachtel in
   // 3D+ (die meisten Paare wählen das nicht, es zeigt aber, was möglich ist); rund 50 s statt 35 s, Motive größer (HERO_ZOOM).
   // Runde 20f: Doppelungen mit dem Hochzeit-Teaser darunter (REELS.hochzeit) sind erwünscht.
-  hochzeitHero: { still: 1, label: "", items: [
-    { occasion: "hochzeit", motif: "herz", drones: [100, 200] }, // Herz in 2D → Herztunnel
-    WEDDING_DOVE,
-    { occasion: "hochzeit", motif: "antrag", drones: [300], beats: [-2, -1] }, // der Ring findet den Ringfinger, „Ja“
-    { occasion: "silvester", motif: "sekt", drones: [300] }, // Sektflasche, der Korken knallt (3D+)
-    { occasion: "hochzeit", motif: "torte", drones: [100, 200] }, // Hochzeitstorte 2D → 3D
-    { occasion: "hochzeit", motif: "pralinen", drones: [400], beats: [1, -1] }, // der Deckel hebt sich, die Pralinen werden ein Herz (3D+)
-    { occasion: "hochzeit", motif: "erstertanz", drones: [300], tier: "HORIZON" }, // erster Tanz (3D)
-    { occasion: "hochzeit", motif: "glaeser", drones: [100, 200] }, // anstoßende Gläser 2D → Sektgläser 3D mit Perlen
-    { occasion: "hochzeit", motif: "lotus", drones: [400], beats: [-1] }, // Lichtkugel aus verdrillten Bändern mit goldenem Herz
-  ] },
+  // Die Liste liegt in content/wedding-reel.mjs; der Seitenkopf spielt sie über hero-show.js ohne diesen Teaser.
+  hochzeitHero: { still: 1, label: "", items: WEDDING_HERO.map((r) => (r === DOVE ? WEDDING_DOVE : r)) },
 };
 /** Ablauf der Startseite (bleibt für bestehende Aufrufe). */
 export const REEL = REELS.start.items;
@@ -347,35 +334,7 @@ async function reelJoin(last, first) {
   if (last !== first && last?.reel?.loop && last.handoff) return loopBeat(last, first);
 }
 
-/** Zwei Abschnitte Vorlauf, damit kurze Logos beim Nachladen nicht warten müssen. */
-export async function openReel(field, reel, options) {
-  const parts = reelParts(reel, options), scene = { beats: await parts[0]() };
-  const starts = [0];
-  let next = 1, pending = false;
-  if (next === parts.length) scene.loopTo = 0;
-  const advance = (beat) => {
-    if (pending || beat < (starts[next - 2] ?? 0) || next === parts.length) return;
-    pending = true;
-    parts[next](scene.beats).then(async (beats) => {
-      if (!field.isShowing(scene)) { pending = false; return; }
-      const complete = next + 1 === parts.length;
-      const join = complete && await reelJoin(beats.at(-1), scene.beats[0]);
-      if (join) beats.push(join);
-      starts.push(scene.beats.length);
-      next += 1;
-      pending = false;
-      field.extend(scene, beats, { complete, joined: Boolean(join) });
-      advance(field.beat());
-    }).catch(() => {
-      // Die Bühne bleibt stehen. Auch nach einem abgebrochenen Netzwechsel kann die Runde weiterlaufen.
-      setTimeout(() => {
-        pending = false;
-        if (field.isShowing(scene)) advance(field.beat());
-      }, 1500);
-    });
-  };
-  return { scene, advance };
-}
+export const openReel = (field, reel, options) => openParts(field, reelParts(reel, options), reelJoin);
 
 /**
  * Runde 7 (Marc, 13.12.2026: „Übergang FlyingStars-Logo → PUMA-Logo netter machen, die lebendige Wolke funktioniert da

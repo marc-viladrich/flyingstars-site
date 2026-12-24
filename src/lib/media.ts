@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import path from 'node:path';
 import { getImage } from 'astro:assets';
 import { resolveImage } from './bundled-image';
+import { phoneSizes } from './phone-sizes';
 import { isAsset, LADDER, renditionSrc, stepFor } from './asset-renditions.mjs';
 
 const hosts = new Set(mediaHosts(process.env.MEDIA_HOST));
@@ -81,19 +82,28 @@ export async function optimizedResponsiveImage(src: string, widths: number[] = [
 }
 optimizedResponsiveImage.afeBindings = ([source]: unknown[]) => ({ src: source });
 /** Case heroes can crop a viewport-high image. Keep the full local cover or a larger Astro rendition. */
-export async function optimizedHeroImage(src: string) {
+export async function optimizedHeroImage(src: string, { single = false } = {}) {
   const size = await sourceSize(src);
   // Kopfbild der Fallstudie (Desktop 64 % ≈ 922 CSS-px bei 1440 px = ~1850 Gerätepixel auf Retina): eine Datei bis 1920 px,
-  // damit es auf Retina scharf bleibt (Marc lobte die scharfen Ford-Bilder). Bewusst ohne srcset, damit Kopfbild, Video-Poster
-  // und ggf. Story-/Galerie-Wiederholung exakt dieselbe Datei laden.
+  // damit es auf Retina scharf bleibt (Marc lobte die scharfen Ford-Bilder). Handys bekommen dieselbe Aufnahme mit rund
+  // doppelter Pixeldichte (720/960 px); größere Ansichten immer die große Datei. Kopfbild und Wiederholungen in Geschichte,
+  // Galerie und Film teilen srcset und sizes und laden so weiter nur eine Datei. single: ohne srcset, weil ein <video poster>
+  // auf der Seite dieselbe Datei nennt und selbst kein srcset kennt.
+  const phones = (at: (width: number) => string, full: { src: string; width: number }): Record<string, string> => single || full.width <= 960 ? {} : {
+    srcset: [...[720, 960].map((w) => `${at(w)} ${w}w`), `${full.src} ${full.width}w`].join(', '),
+    sizes: `${phoneSizes('100vw')}, ${full.width}px`,
+  };
   if (isAsset(src)) {
     const step = stepFor(size.width, 1920);
-    return step ? { src: renditionSrc(src, step), width: step, height: Math.round(step * size.height / size.width) } : { src, ...size };
+    const full = step ? { src: renditionSrc(src, step), width: step, height: Math.round(step * size.height / size.width) } : { src, ...size };
+    return { ...full, attributes: phones((w) => renditionSrc(src, w), full) };
   }
   const width = Math.min(1920, size.width);
   const height = Math.round(width * size.height / size.width);
-  const image = await getImage({ src: resolveImage(src), width, height, fit: 'cover', format: 'webp', quality: 78 });
-  return { src: image.src, width, height };
+  const at = async (w: number) => (await getImage({ src: resolveImage(src), width: w, height: Math.round(w * size.height / size.width), fit: 'cover', format: 'webp', quality: 78 })).src;
+  const full = { src: await at(width), width, height };
+  const small = single || width <= 960 ? new Map<number, string>() : new Map(await Promise.all([720, 960].map(async (w) => [w, await at(w)] as const)));
+  return { ...full, attributes: phones((w) => small.get(w)!, full) };
 }
 optimizedHeroImage.afeBindings = ([source]: unknown[]) => ({src:source});
 

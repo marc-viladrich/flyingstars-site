@@ -11,6 +11,7 @@ import { renderInlineMarkdown } from '../../lib/markdown';
 // nur die Initialen da, kein sichtbarer Platzhalter wie „Foto folgt“ (17.11.2026).
 import type { Section } from '../../content.config';
 import { optimizedImage, optimizedResponsiveImage } from '../../lib/media';
+import { phoneSizes } from '../../lib/phone-sizes';
 import Accent from '../Accent.astro';
 import SectionHead from '../SectionHead.astro';
 import DotField from '../DotField.astro';
@@ -38,13 +39,17 @@ const photoSizes = (i: number) => {
   const [dw, mw] = PHOTO_SLOTS[i] ?? [36, 50];
   return `(min-width: 90em) ${Math.round((dw / 140) * 51)}vw, (min-width: 68.8125em) ${Math.round(dw * 0.51)}vw, (min-width: 43.8125em) ${Math.round((dw / 140) * 92)}vw, ${Math.round((mw || dw) * 0.92)}vw`;
 };
+// Gruppenbild der Startseite: Porträts höchstens 14rem breit, auf dem Handy drei bzw. zwei nebeneinander (CSS unten, .tc-crew);
+// bei dreifacher Pixeldichte genügt rund die doppelte (lib/phone-sizes.ts)
+const collageSizes = n === 3 ? '(max-width: 45em) and (min-resolution: 2.5dppx) 18vw, (max-width: 45em) 30vw, 14rem' : '(max-width: 45em) 46vw, 14rem';
 const crew = await Promise.all(members.map(async item => {
   const member = teamMember(item, undefined, locale);
   const pageIndex = memberTexts.findIndex((entry) => entry.personId === item.personId);
   const page = pageIndex < 0 ? undefined : memberTexts[pageIndex];
   const media = !member.image ? undefined
     : withPhotos ? await optimizedResponsiveImage(member.image.src, [64, 128], 128)
-    : await optimizedImage(member.image.src, collage ? 480 : 640);
+    : collage ? await optimizedResponsiveImage(member.image.src, [240, 480], 480)
+    : await optimizedImage(member.image.src, 640);
   return { ...member, role: page?.role ?? member.role, bio: page?.bio ?? member.bio, ownRole: Boolean(page?.role), ownBio: Boolean(page?.bio), ownIndex: pageIndex, media };
 }));
 // Editor-Marker (editor-marks.ts): Wurzel als Block der Seite (sie steht in einer Bedingung, die der Marker-Compiler nicht
@@ -62,7 +67,7 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
     <div class="tp-photos">{photos.map((photo, i) => <img class="tp-photo" src={photoMedia[i].src} srcset={photoMedia[i].srcset} sizes={photoSizes(i)} width={photoMedia[i].width} height={photoMedia[i].height} alt={photo.alt} loading="lazy" decoding="async" />)}</div>
   </div>
   <ul class="tp-people" aria-labelledby={headingId} data-afe={afe(m.list(['members']))}>{crew.map((member, i) => <li class="tp-person" data-chopper-peek={member.personId === 'chopper' ? '' : undefined} data-afe={afe(m.item(['members', i], { collection: 'people', id: member.personId }))}>
-    <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={'srcset' in member.media && member.media.srcset ? '2.625rem' : undefined} width={member.media.width} height={member.media.height} alt="" loading="lazy" decoding="async" /> : member.names ? <Icon name="hand-helping" size={20} class="tp-group-ico" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
+    <span {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="tp-avatar">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={'srcset' in member.media && member.media.srcset ? '2.625rem' : undefined} width={member.media.width} height={member.media.height} alt={member.image.alt} loading="lazy" decoding="async" /> : member.names ? <Icon name="hand-helping" size={20} class="tp-group-ico" /> : <span aria-hidden="true">{initials(member.name)}</span>}</span>
     <div class="tp-body">
       <div class="tp-top"><Name {...field({collection:"people",id:member.personId},["name"])} class="tp-name">{member.name}</Name><span {...(member.ownRole ? {} : field({collection:"people",id:member.personId},["role",locale]))} class="tp-role">{member.role}</span></div>
       {member.bio && <p data-afe={afe(bioMark(member))} class="tp-bio" set:html={renderInlineMarkdown(fact(member.bio), locale)} />}
@@ -79,7 +84,7 @@ const photoMedia = withPhotos ? await Promise.all(photos.map((photo) => optimize
   <div class="tc-stage df-host">
     <DotField inset="14% max(-7%, -2.5rem) -10% -9%" insetM="18% -1rem -8% -1rem" focus="50% 62%" />
     <div class="tc-group"><ul class="tc-crew" data-count={crew.length} data-many={crew.length > 4 ? '' : undefined} style={`--count:${crew.length}`} aria-labelledby={headingId} data-afe={afe(m.list(['members']))}>{crew.map((member,i) => <li class="member" style={`--i:${i}`} data-dot-host data-afe={afe(m.item(['members', i], { collection: 'people', id: member.personId }))}>
-      <div {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="portrait" data-dot-img={member.media ? '' : undefined} data-step="6">{member.image && member.media ? <img src={member.media.src} width={member.media.width} height={member.media.height} alt={member.image.alt} loading="lazy" decoding="async" /> : <span class="ini" aria-hidden="true">{initials(member.name)}</span>}</div>
+      <div {...field({collection:"people",id:member.personId},["image"],{mode:"panel"})} class="portrait" data-dot-img={member.media ? '' : undefined} data-step="6">{member.image && member.media ? <img src={member.media.src} srcset={'srcset' in member.media ? member.media.srcset : undefined} sizes={collageSizes} width={member.media.width} height={member.media.height} alt={member.image.alt} loading="lazy" decoding="async" /> : <span class="ini" aria-hidden="true">{initials(member.name)}</span>}</div>
       <span {...field({collection:"people",id:member.personId},["name"],{mode:"panel"})} class="tc-name">{member.name.trim().split(/\s+/)[0]}</span>
     </li>)}</ul></div>
   </div>

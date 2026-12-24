@@ -21,7 +21,7 @@
     "src": "/assets/75f5d3f598275ad129ae0350834040803a02f086e0a52cfea8bd02cd387cf704.webp",
     "width": 1600,
     "height": 900,
-    "alt": "Wal mit Fontäne"
+    "alt": "Blaue Drohnen bilden einen Wal mit einer Wasserfontäne"
   },
   "showcase": {
     "route": "statia-oranjestad",

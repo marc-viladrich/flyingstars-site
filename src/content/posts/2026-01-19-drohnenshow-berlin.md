@@ -5,7 +5,7 @@ title: "Drohnenshow Berlin: Spektakuläre Lichtshows über der Hauptstadt"
 description: "Drohnenshows in Berlin: Weltrekord im Olympiapark, #Böllerciao am Kulturforum, Lange Nacht der Wissenschaften und DroneArt Show in den Gärten der Welt."
 date: "2026-01-19"
 updated: "2026-09-18"
-cover: {"src": "/media/wordpress/42dc93f429cac3c76427a9ba8122025c587ecf2f8c8956ae75e2a4dd6efc5124.png", "alt": "Drohnenshow Berlin", "width": 768, "height": 512}
+cover: {"src": "/media/wordpress/42dc93f429cac3c76427a9ba8122025c587ecf2f8c8956ae75e2a4dd6efc5124.png", "alt": "Bildmontage: Lichtpunkte formen „Drohnenshow Berlin“, Fernsehturm und Brandenburger Tor über Zuschauern am Abend", "width": 768, "height": 512}
 draft: false
 ---
 
@@ -15,7 +15,7 @@ Gerade in einer Stadt wie Berlin, in der große Veranstaltungen, Stadien und Kul
 
 In den letzten Jahren gab es mehrere **belegte Drohnenshows in Berlin**, die öffentlich angekündigt und dokumentiert wurden – von Weltrekord-Formationen über politische Kampagnen bis hin zu Kultur- und Wissenschafts­events. Hier ist ein Überblick über die bekanntesten Shows inklusive Einbettungen der verfügbaren Videos.
 
-![Grafik von Drohnenshow als Silvester Alternative](/media/wordpress/1435b7059474692c6f858e09091ba9c520aa348b2a9faf133686f4da69a053cd.jpg)
+![Silhouetten von Zuschauern vor Lichtpunkten und Rauchschwaden am Nachthimmel](/media/wordpress/1435b7059474692c6f858e09091ba9c520aa348b2a9faf133686f4da69a053cd.jpg)
 
 ## 1\) Weltrekord-Show im Olympiapark: E.ON „Netze für morgen“ (Mai 2021\)
 

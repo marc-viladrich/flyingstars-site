@@ -16,6 +16,7 @@ import { type CollectionEntry } from 'astro:content';
 import type { Section } from '../../content.config';
 import TeaserToggle from '../projects/TeaserToggle.astro';
 import SectionHead from '../SectionHead.astro';
+import { phoneSizes } from '../../lib/phone-sizes';
 import ProjectCard from '../projects/ProjectCard.astro';
 import MediaCard from '../MediaCard.astro';
 import { OCCASION_IDS, occasionsOf, DRONE_BANDS, yearOf, bandOf, dronesOf, kickOf, hasVideo, sortReferences, homeReferenceIds, teaserControl } from '../projects/refs';
@@ -89,7 +90,7 @@ const formation = (seed: string) => {
           const ctrl = teaserControl(p, locale, projectView(p).data.showcase?.cardTitle ?? projectView(p).data.title);
           return <div class="ref-item" {...data(p)}>
             {p.data.cover || ctrl || group === 0 ? <ProjectCard project={p} i={i} level={C} year reelTeaser homeStill={onHome.has(sourceId(p.id))}
-              priority={group === 0 && i === 0} sizes={group === 0 ? '(max-width: 45em) 92vw, 46vw' : undefined} /> : (() => {
+              priority={group === 0 && i === 0} sizes={group === 0 ? `${phoneSizes('92vw')}, 46vw` : undefined} /> : (() => {
                 const f = formation(p.id), drones = dronesOf(p), g = `rf-g-${p.id}`;
                 const badge = [yearOf(p), drones && t('projectcard.valueDrones', { v0: drones })].filter(Boolean).join(' · ');
                 return <MediaCard class="static rf-ghost" title={p.data.title} level={C} kicker={kickOf(p)} summary={factText(p.data.summary,locale)} badge={badge} i={i % 2} dot={false}>

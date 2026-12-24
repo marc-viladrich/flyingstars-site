@@ -22,7 +22,7 @@
   "summary": "{{project.exploring-reinvented-der-neue-ford-explorer.drones}} Drohnen für den neuen Ford Explorer. Automotive · Launch.",
   "cover": {
     "src": "/assets/6456172c2ab6abc208af642f2e648926acfa862974c39136c7c015a407d189d2.webp",
-    "alt": "Ford Explorer – Drohnenshow von FlyingStars",
+    "alt": "Ein Ford Explorer fährt über einen blau beleuchteten Parkplatz",
     "width": 2400,
     "height": 1350
   },

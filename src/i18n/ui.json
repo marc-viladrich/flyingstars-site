@@ -489,6 +489,11 @@
     "en": "{caption}, in {style}",
     "nl": "{caption}, in {style}"
   },
+  "configurator.new": {
+    "de": "Neu",
+    "en": "New",
+    "nl": "Nieuw"
+  },
   "configurator.newMotif": {
     "de": "1 neues Motiv freigeschaltet",
     "en": "1 new motif unlocked",
@@ -1210,9 +1215,9 @@
     "nl": "Een merkteken, een woordmerk en een jubileum aan de hemel."
   },
   "cornerstone.feuerwerk.photoAnniversary": {
-    "de": "Der Schriftzug „seit 1826“ aus weißen Drohnen in der Dämmerung.",
-    "en": "The words “seit 1826” (since 1826) formed by white drones at dusk.",
-    "nl": "De woorden ‘seit 1826’ (sinds 1826) gevormd door witte drones in de schemering."
+    "de": "Der Schriftzug „seit 1828“ aus weißen Drohnen in der Dämmerung.",
+    "en": "The words “seit 1828” (since 1828) formed by white drones at dusk.",
+    "nl": "De woorden ‘seit 1828’ (sinds 1828) gevormd door witte drones in de schemering."
   },
   "cornerstone.feuerwerk.photoBlossom": {
     "de": "Eine blaue Blüte aus Drohnen am Nachthimmel, darunter die Lichter eines Festgeländes.",
@@ -6229,11 +6234,6 @@
     "en": "{v0} · excluding VAT and travel",
     "nl": "{v0} · exclusief btw en reiskosten"
   },
-  "showConfigurator.valueFromValueDronesSetDroneCountToValue": {
-    "de": "{v0}: ab {v1} Drohnen, Drohnenzahl auf {v2} stellen",
-    "en": "{v0}: from {v1} drones, set drone count to {v2}",
-    "nl": "{v0}: vanaf {v1} drones, stel het aantal drones in op {v2}"
-  },
   "showConfigurator.wahrzeichen.dom": {
     "de": "Kölner Dom",
     "en": "Cologne Cathedral",
@@ -6833,11 +6833,6 @@
     "de": "Initialen",
     "en": "Initials",
     "nl": "Initialen"
-  },
-  "showconfigurator.motifsUnlockedWithMoreDrones": {
-    "de": "Motive mit mehr Drohnen",
-    "en": "Motifs unlocked with more drones",
-    "nl": "Beelden met meer drones"
   },
   "showconfigurator.nextScene": {
     "de": "Nächstes Bild",

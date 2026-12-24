@@ -5,7 +5,7 @@ title: "Was kostet die Drohnen-Versicherung: Ein Überblick"
 description: "Drohnen-Versicherung kosten: Verstehe Abdeckungsoptionen und wann eine Versicherung Pflicht ist. | Flying Stars"
 date: "2025-11-01"
 updated: "2026-09-18"
-cover: {"src": "/media/wordpress/953171bd091637d0454f986e9fe3daeb0c93280c5c0f178375420c2d124b8557.jpg", "alt": "Drohnenversicherung auf einen Blick", "width": 1000, "height": 667}
+cover: {"src": "/media/wordpress/953171bd091637d0454f986e9fe3daeb0c93280c5c0f178375420c2d124b8557.jpg", "alt": "Drei Personen bereiten auf einem Holztisch im Wald eine weiße Kameradrohne vor", "width": 1000, "height": 667}
 draft: false
 ---
 
@@ -13,7 +13,7 @@ Eine Drohnen-Haftpflicht ist in Deutschland gesetzlich vorgeschrieben – unabh�
 
 Was die Versicherung kostet, hängt vor allem von Deckungssumme, Selbstbeteiligung, Nutzung (privat/gewerblich), Drohnenwert und Zusatzbausteinen ab. Für Freizeitpilot:innen starten Tarife bereits **ab ca. 15–20 € pro Jahr**, gewerbliche Haftpflichtpakete liegen meist **ab etwa 119 € pro Jahr**. Kasko/„Vollkasko“ für die eigene Drohne beginnt häufig **ab ca. 120–180 € pro Jahr** (je nach Drohnenwert).
 
-![Drohnenversicherung auf einen Blick](/media/wordpress/953171bd091637d0454f986e9fe3daeb0c93280c5c0f178375420c2d124b8557.jpg)
+![Drei Personen bereiten auf einem Holztisch im Wald eine weiße Kameradrohne vor](/media/wordpress/953171bd091637d0454f986e9fe3daeb0c93280c5c0f178375420c2d124b8557.jpg)
 
 ## Welche Versiche­rungen gibt es?
 

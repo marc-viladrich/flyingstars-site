@@ -56,7 +56,7 @@ This applies to complex operations like drone deliveries or passenger transport.
 Despite the appeal, night flying has risks. Limited visibility makes it harder to spot obstacles like trees, power lines, or animals. Technical issues might be harder to detect or more severe without visual contact.\
 Overconfidence or poor preparation can jeopardize both your drone and the safety of others. Solid preparation and legal compliance are a must.
 
-#### Tips for Safe Night Flying
+### Tips for Safe Night Flying
 
 As soon as the sun sets, conditions for drone flights change significantly. Visibility drops, obstacles are harder to identify, and spatial awareness may suffer. To stay safe:
 

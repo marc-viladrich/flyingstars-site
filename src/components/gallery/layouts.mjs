@@ -84,7 +84,7 @@ export const GALLERY_TEXT = {
   'vw-1': { name: { de: '50 Jahre VW Golf', en: '50 years of the VW Golf', nl: '50 jaar VW Golf' }, place: { de: 'Wolfgangsee', en: 'Lake Wolfgang', nl: 'Wolfgangsee' },
     alt: { en: 'The VW emblem made of drones above an illuminated stage and audience.', nl: 'Het VW-embleem van drones boven een verlicht podium en publiek.' } },
   'boellerciao-1': { name: { de: '#Böllerciao', en: '#Böllerciao', nl: '#Böllerciao' }, place: { de: 'Berlin', en: 'Berlin', nl: 'Berlijn' },
-    alt: { en: 'Three people look up at a circle of yellow and red drones in the night sky.', nl: 'Drie mensen kijken naar een cirkel van gele en rode drones aan de nachtlucht.' } },
+    alt: { en: 'Three people look up at a spiral of yellow and red drones in the night sky.', nl: 'Drie mensen kijken naar een spiraal van gele en rode drones aan de nachtlucht.' } },
   'extraschicht-1': { name: { de: 'Extraschicht', en: 'Extraschicht', nl: 'Extraschicht' }, place: { de: 'Duisburg', en: 'Duisburg', nl: 'Duisburg' },
     alt: { en: 'The audience at the inner harbour looks at a blue sphere of drones above the water.', nl: 'Publiek aan de binnenhaven kijkt naar een blauwe bol van drones boven het water.' } },
   'lueneburg-1': { name: { de: 'Böllerfreies Silvester', en: 'Firework-free New Year’s Eve', nl: 'Vuurwerkvrije jaarwisseling' }, place: { de: 'Lüneburg', en: 'Lüneburg', nl: 'Lüneburg' },

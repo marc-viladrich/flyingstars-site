@@ -9,6 +9,12 @@ export const countEase = (u) => 1 - (1 - u) ** 3;
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("motion-paused");
 
+/** Setzt den Text über den vorhandenen Textknoten: tauscht kein Kind aus und löst so keine Stilprüfung der Umgebung aus. */
+const write = (el, text) => {
+  const node = el.firstChild;
+  if (node?.nodeType === 3 && !node.nextSibling) node.data = text; else el.textContent = text;
+};
+
 /** Zähler für el; format(n) wandelt die Zahl in den angezeigten Text. Gibt set(n, instant) zurück; instant springt.
  * fromZero: eine gezeigte 0 ist ein echter Wert, von dem aus gezählt wird (Saison-Aufpreis „+0 €“ im Kalender); sonst
  * springt der erste Wert nach 0 wie der allererste.
@@ -21,12 +27,12 @@ export function counter(el, { duration = COUNT_MS, format = (n) => String(n), fr
   return function set(n, instant = false) {
     cancelAnimationFrame(raf);
     el.dataset.n = String(n);
-    if (instant || still() || shown === null || !Number.isFinite(shown) || (!shown && !fromZero) || shown === n) { shown = n; el.textContent = format(n); return; }
+    if (instant || still() || shown === null || !Number.isFinite(shown) || (!shown && !fromZero) || shown === n) { shown = n; write(el, format(n)); return; }
     const from = /** @type {number} */ (shown), t0 = performance.now();
     const step = (now) => {
       const u = Math.min(1, (now - t0) / duration);
       shown = u === 1 ? n : Math.round(from + (n - from) * countEase(u));
-      el.textContent = format(shown);
+      write(el, format(shown));
       if (u < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);

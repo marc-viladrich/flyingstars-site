@@ -31,6 +31,7 @@ const SOCIAL = [
 import HimmelFolge from '../components/HimmelFolge.astro';
 import HimmelStart from '../components/HimmelStart.astro';
 import { CONSENT_KEY, CONSENT_LIFETIME, consentRevision, trackingConfig } from '../lib/consent.mjs';
+import { monoLogoDelivery } from '../lib/mono-logo.mjs';
 const tracking = trackingConfig({
   ga: import.meta.env.PUBLIC_GA_ID ?? '',
   ads: import.meta.env.PUBLIC_GOOGLE_ADS_ID ?? '',
@@ -67,6 +68,18 @@ const socialAlt = imageAlt || (image || socialImage ? pageTitle : OG_BRAND.alt[l
 const home = new URL('/', Astro.site).href;
 const publisher = { '@id': home + '#organization' };
 const website = { '@id': home + '#website' };
+// Die Postanschrift bleibt im Kontaktdatensatz. Freie Adressformate nicht falsch aufteilen.
+const postalLine = CONTACT.post.at(-1)?.match(/^(\d{5})\s+(.+)$/);
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization', ...publisher, url: home, name: site.name, legalName: CONTACT.post[0],
+  foundingDate: factText('{{facts.foundedYear}}', locale), logo: new URL('/icon-512.png', home).href,
+  address: postalLine && CONTACT.post.length >= 3 ? {
+    '@type': 'PostalAddress', streetAddress: CONTACT.post.slice(1, -1).join(', '),
+    postalCode: postalLine[1], addressLocality: postalLine[2], addressCountry: 'DE',
+  } : CONTACT.post.slice(1).join(', '),
+  email: CONTACT.email, telephone: CONTACT.phone.href.slice(4), sameAs: SOCIAL.map(({ href }) => href),
+};
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -91,12 +104,6 @@ const structuredData = {
     },
     {
       '@type': 'WebSite', ...website, url: home, name: site.name, inLanguage: LOCALES, publisher,
-    },
-    {
-      '@type': 'Organization', ...publisher, url: home, name: site.name, legalName: CONTACT.post[0],
-      foundingDate: factText('{{facts.foundedYear}}', locale), logo: new URL('/icon-512.png', home).href,
-      address: CONTACT.post.slice(1).join(', '),
-      email: CONTACT.email, telephone: CONTACT.phone.href.slice(4), sameAs: SOCIAL.map(({ href }) => href),
     },
   ],
 };
@@ -153,6 +160,7 @@ const footerEcoRaw = t('base.100GreenElectricityForTheEntireFleet');
     <meta name="twitter:image" content={socialUrl} />
     <meta name="twitter:image:alt" content={socialAlt} />
     <slot name="head" />
+    {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(organization).replace(/</g, '\\u003c')} />}
     {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     {/* UI-Wörterbuch der Seitensprache vor allen Modul-Skripten (defer läuft in Dokumentreihenfolge), siehe src/i18n/ui.mjs */}
     <script is:inline defer data-fs-ui src={`/media/i18n/${locale}.js`}></script>
@@ -206,7 +214,7 @@ const footerEcoRaw = t('base.100GreenElectricityForTheEntireFleet');
     <main id="main" class:list={{ 'content-page': !fullBleed, 'page-top': !flushTop }}><slot /></main>
     <footer class="footer">
       <div class="cols">
-        <div class="footer-brand"><Logo /><p {...ui('site.droneShowsForBusinessesCitiesFestivalsAndWeddingsDesignPermits')} data-afe-source={editor ? footerBrandRaw : undefined}>{factText(footerBrandRaw, locale)}</p><p class="eco"><img src="/brand/logos/mono/quali-naturstrom.svg" alt="naturstrom" width="120" height="30" loading="lazy" decoding="async" /><span {...ui('base.100GreenElectricityForTheEntireFleet')} data-afe-source={editor ? footerEcoRaw : undefined}>{factText(footerEcoRaw, locale)}</span></p></div>
+        <div class="footer-brand"><Logo /><p {...ui('site.droneShowsForBusinessesCitiesFestivalsAndWeddingsDesignPermits')} data-afe-source={editor ? footerBrandRaw : undefined}>{factText(footerBrandRaw, locale)}</p><p class="eco"><img src={monoLogoDelivery('/brand/logos/quali-naturstrom.svg')} alt="naturstrom" width="120" height="30" loading="lazy" decoding="async" /><span {...ui('base.100GreenElectricityForTheEntireFleet')} data-afe-source={editor ? footerEcoRaw : undefined}>{factText(footerEcoRaw, locale)}</span></p></div>
         <div class="footer-contact"><h2 class="footer-heading" {...ui('base.contact')}>{t('base.contact')}</h2><address {...record(CONTACT_OWNER)}><span>{editor ? <span {...ui('base.visitUs')}>{t('base.visitUs')}</span> : t('base.visitUs')}{CONTACT.visit.map((line,i) => <><br /><span {...field(CONTACT_OWNER,['visit',i],{mode:'panel'})}>{line}</span></>)}</span><span>{editor ? <span {...ui('base.post')}>{t('base.post')}</span> : t('base.post')}{CONTACT.post.map((line,i) => <><br /><span {...field(CONTACT_OWNER,['post',i],{mode:'panel'})}>{line}</span></>)}</span><span><a {...field(CONTACT_OWNER,['email'],{mode:'panel'})} href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><br /><a {...field(CONTACT_OWNER,['phone'],{mode:'panel'})} href={CONTACT.phone.href}>{CONTACT.phone.label}</a></span></address></div>
         <div class="footer-pages"><h2 class="footer-heading" {...ui('base.pages')}>{t('base.pages')}</h2><ul>{site.nav.flatMap((item) => item.children?.some((c) => c.href === item.href) ? item.children : [item]).map((item) => <li><a href={localHref(item.href)} data-nav={item.href}>{item.label}</a></li>)}{!inNav('/blog/') && <li><a href={localHref("/blog/")} data-nav="/blog/">Blog</a></li>}<li><a href={localHref(site.cta.href)}>{site.cta.label}</a></li></ul></div>
         {occasionPages.length > 0 && <div class="footer-occ"><h2 class="footer-heading footer-sub" {...ui('base.occasions')}>{t('base.occasions')}</h2><ul>{occasionPages.map((item) => <li><a href={localHref(item.href)} data-nav={item.href}>{item.label}</a></li>)}</ul></div>}

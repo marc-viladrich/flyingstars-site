@@ -162,3 +162,15 @@ test('jeder Freischalt-Hinweis markiert die Motive auch in der Spur (ein Weg fü
   assert.equal((src.match(/unlockNote\(/g) ?? []).length, 1, 'unlockNote nur in announceUnlocks');
   assert.match(src, /function announceUnlocks[\s\S]{0,200}unlockNote\([\s\S]{0,120}unseen\.add/);
 });
+
+test('frisch Freigeschaltetes läuft zuerst, die höchste Schwelle vorn, in jedem Anlass und bei jedem Sprung', async () => {
+  const { RUNGS, unlockedFrom } = await import('../src/content/show-configurator.js');
+  const { freshFirst } = await import('../src/scripts/show-tempo.js');
+  const { packageForDrones } = await import('../src/content/show-packages.ts');
+  const at = (n) => ({ pkg: packageForDrones(n), drones: n });
+  for (const o of OCCASIONS) for (const [i, a] of RUNGS.entries()) for (const b of RUNGS.slice(i + 1)) {
+    const fresh = freshMotifs(o.motifs, at(a), at(b)), order = freshFirst(fresh, unlockedFrom).map(unlockedFrom);
+    assert.equal(order.length, fresh.length);
+    assert.ok(order.every((n, k) => Number.isFinite(n) && (!k || n <= order[k - 1])), `${o.id} ${a} → ${b}: ${order}`);
+  }
+});

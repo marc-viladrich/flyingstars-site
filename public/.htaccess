@@ -19,6 +19,18 @@ RewriteEngine On
 RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteCond %{THE_REQUEST} ^\S+\ /+_(?:site|previews)(?:[/?\ ]|$)
 RewriteRule ^ - [R=404,L]
+# Precompressed variants have no public address of their own; the internal request for one needs no further rules.
+RewriteCond %{THE_REQUEST} ^\S+\ [^?\ ]+\.(?:html|css|js|svg|json|xml|txt)\.br[?\ ]
+RewriteRule ^ - [R=404,L]
+RewriteRule \.br$ - [L]
+# Build files: precompressed variant if present, then skip all redirects below.
+<IfModule mod_mime.c>
+RewriteCond %{HTTP:Accept-Encoding} \bbr\b
+RewriteCond %{HTTP:Accept-Encoding} !\bbr\s*;\s*q=0(?:\.0+)?(?:\s*,|$)
+RewriteCond %{REQUEST_FILENAME}\.br -f
+RewriteRule ^((?:_astro|assets|fonts|brand)/.+\.(?:html|css|js|svg|json|xml|txt))$ /$1.br [L]
+</IfModule>
+RewriteRule ^(?:_astro|assets|fonts|brand)/ - [L]
 
 # Exact legacy mappings and removed project aliases, with optional trailing slash (files exact).
 RewriteRule ^_files/ugd/5ce41c_12cc73d704e8405b8c796ccdebb3b090\.pdf$ /drohnenshow-preise/ [R=301,L]
@@ -668,6 +680,10 @@ Header always set Cache-Control "public, max-age=3600"
 Header always set Cache-Control "no-cache, max-age=0, must-revalidate" "expr=%{CONTENT_TYPE} =~ m#^text/html(?:;|$)#"
 # Only hashed Astro build files qualify for immutable, never arbitrary public assets.
 Header always set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} < 400 && %{THE_REQUEST} =~ m#^\S+ /_astro/[^/ ?]+[._][A-Za-z0-9_-]{8,}\.[a-zA-Z0-9]+[? ]#"
+# Images named by the SHA-256 of their content never change at the same URL. Renditions (/assets/r/) carry the hash of
+# their source: a new encoder setting keeps the URL, so they expire.
+Header always set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} < 400 && %{THE_REQUEST} =~ m#^\S+ /(?:assets|media/wordpress)/[0-9a-f]{64}\.(?:webp|avif|jpe?g|png)[? ]#"
+Header always set Cache-Control "public, max-age=2592000" "expr=%{REQUEST_STATUS} < 400 && %{THE_REQUEST} =~ m#^\S+ /assets/r/[^/ ?]+\.(?:webp|avif)[? ]#"
 # Versioned media and fonts (public/_headers on Cloudflare).
 Header always set Cache-Control "public, max-age=31536000, immutable, no-transform" "expr=%{REQUEST_STATUS} < 400 && %{THE_REQUEST} =~ m#^\S+ (?:/media/video/showreel-preview-v1\.mp4|/media/video/bokkenrijders-preview-v1\.mp4|/media/video/nfl-preview-v1\.mp4|/media/video/ford-preview-v1\.mp4|/media/video/puma-preview-v1\.mp4|/media/video/siemensIndoor-preview-v1\.mp4|/media/video/showreel-mobile-480-v1\.mp4|/media/video/ford-mobile-480-v1\.mp4|/media/video/siemensIndoor-mobile-480-v1\.mp4|/media/video/bokkenrijders-v1\.mp4|/media/video/nfl-v1\.mp4|/media/video/ford-v1\.mp4|/media/video/puma-v1\.mp4|/media/video/showreel-av1-preview-v1\.mp4|/media/video/bokkenrijders-av1-preview-v1\.mp4|/media/video/nfl-av1-preview-v1\.mp4|/media/video/ford-av1-preview-v1\.mp4|/media/video/puma-av1-preview-v1\.mp4|/media/video/siemensIndoor-av1-preview-v1\.mp4|/media/video/showreel-av1-mobile-480-v1\.mp4|/media/video/ford-av1-mobile-480-v1\.mp4|/media/video/siemensIndoor-av1-mobile-480-v1\.mp4|/media/video/bokkenrijders-av1-v1\.mp4|/media/video/nfl-av1-v1\.mp4|/media/video/ford-av1-v1\.mp4|/media/video/puma-av1-v1\.mp4|/media/video-lab/[^ ?]*)[? ]#"
 Header always set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} < 400 && %{THE_REQUEST} =~ m#^\S+ (?:/fonts/inter-latin-400-700-v1\.woff2|/fonts/space-grotesk-0\.woff2|/media/i18n/[^ ?]*)[? ]#"
@@ -695,7 +711,31 @@ RewriteCond %{HTTP:Accept-Encoding} \bbr\b
 RewriteCond %{HTTP:Accept-Encoding} !\bbr\s*;\s*q=0(?:\.0+)?(?:\s*,|$)
 RewriteCond %{REQUEST_FILENAME}\.br -f
 RewriteRule ^(.+\.fsb)$ /$1.br [L,E=no-gzip:1,E=no-brotli:1]
+<IfModule mod_mime.c>
+# Pages and data outside the build folders, after all redirects. Error documents keep their status: never rewritten.
+RewriteCond %{ENV:REDIRECT_STATUS} !^[45]
+RewriteCond %{HTTP:Accept-Encoding} \bbr\b
+RewriteCond %{HTTP:Accept-Encoding} !\bbr\s*;\s*q=0(?:\.0+)?(?:\s*,|$)
+RewriteCond %{REQUEST_FILENAME}\.br -f
+RewriteRule ^(.+\.(?:html|css|js|svg|json|xml|txt))$ /$1.br [L]
+RewriteCond %{ENV:REDIRECT_STATUS} !^[45]
+RewriteCond %{HTTP:Accept-Encoding} \bbr\b
+RewriteCond %{HTTP:Accept-Encoding} !\bbr\s*;\s*q=0(?:\.0+)?(?:\s*,|$)
+RewriteCond %{REQUEST_FILENAME}/index.html.br -f
+RewriteRule ^((?:.+/)?)$ /$1index.html.br [L]
 </IfModule>
+</IfModule>
+</IfModule>
+
+# The media type comes from the inner extension (page.html.br is text/html), the encoding from .br; mod_deflate
+# and mod_brotli leave encoded responses alone.
+<IfModule mod_mime.c>
+<FilesMatch "(?i)\.(?:html|css|js|svg|json|xml|txt)\.br$">
+AddEncoding br .br
+<IfModule mod_headers.c>
+Header merge Vary Accept-Encoding
+</IfModule>
+</FilesMatch>
 </IfModule>
 
 <FilesMatch "(?i)\.fsb\.br$">

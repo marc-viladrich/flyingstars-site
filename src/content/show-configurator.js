@@ -189,6 +189,9 @@ export const UNLOCK = Object.values(LADDER).flat().sort((a, b) => a - b);
 export const playable = (m, pkg, drones) => Boolean(m.tiers[pkg]) && (m.tiers[pkg].minDrones ?? 0) <= drones;
 /** Paket, dessen Bereich die Drohnenzahl enthält (wie packageForDrones in show-packages.ts, hier ohne TS-Import im Skript). */
 const pkgOf = (drones) => PACKAGE_ORDER.find((p) => drones <= DRONE_RANGES[p].max) ?? PACKAGE_ORDER[PACKAGE_ORDER.length - 1];
+/** Alle Drohnenzahlen, auf denen etwas frei wird, und die erste davon, auf der ein Motiv überhaupt spielt. */
+export const RUNGS = [...new Set(Object.values(STAGES).flat())].sort((a, b) => a - b);
+export const unlockedFrom = (m) => RUNGS.find((n) => playable(m, pkgOf(n), n)) ?? Infinity;
 /** Ab welcher Drohnenzahl über `drones` hinaus das Motiv spielt (auf dem ganzen Regler); null, wenn es schon spielt. */
 // Runde 5 (Show-Art): mit `tier` gilt die Fassung der gewählten Art der Show (2D = SPARK, 3D = HORIZON, Storytelling =
 // ODYSSEY) über den ganzen Regler, unabhängig vom früheren Drohnenbereich des Pakets.

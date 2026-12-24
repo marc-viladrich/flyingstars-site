@@ -10,6 +10,13 @@ export function messagesForLocale(locale, keys = Object.keys(messages)) {
   }));
 }
 
-export function browserDictionaryScript(locale, keys) {
-  return `globalThis.__FS_UI__=Object.freeze(${JSON.stringify(messagesForLocale(locale, keys))});`;
+/** Grundwörterbuch einer Sprache. parts: Adressen der nachladbaren Teile (src/i18n/ui-parts.mjs). */
+export function browserDictionaryScript(locale, keys, parts = {}) {
+  const addresses = Object.keys(parts).length ? `globalThis.__FS_UI_PARTS__=${JSON.stringify(parts)};` : '';
+  return `globalThis.__FS_UI__=${JSON.stringify(messagesForLocale(locale, keys))};${addresses}`;
+}
+
+/** Ein nachgeladener Teil ergänzt das Grundwörterbuch. */
+export function browserDictionaryPart(locale, keys) {
+  return `Object.assign(globalThis.__FS_UI__,${JSON.stringify(messagesForLocale(locale, keys))});`;
 }

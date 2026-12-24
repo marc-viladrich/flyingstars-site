@@ -97,8 +97,6 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
         <div class="cfg-track" id="cfg-track" role="slider" tabindex="0" aria-label={t('showconfigurator.showScene')} aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" aria-describedby="cfg-tip">
           <div class="cfg-marks" id="cfg-marks" aria-hidden="true"></div>
         </div>
-        {/* sechzehnte Fassung: Motive, die erst mit mehr Drohnen spielen, als ungeleuchtete Lichtpunkte (show-configurator.js) */}
-        <div class="cfg-locks" id="cfg-locks" role="group" aria-label={t('showconfigurator.motifsUnlockedWithMoreDrones')} hidden></div>
         <span class="cfg-tip" id="cfg-tip" role="tooltip"><b>{list[0].motifs[0].label}</b> {t('showconfigurator.from')} {n(DRONE_RANGES[startPkg].min)} {t('configuratorteaser.drones')}</span>
         <button type="button" class="cfg-stepbtn" id="cfg-next" aria-label={t('showconfigurator.nextScene')}>›</button>
         <div class="cfg-rate" role="group" aria-label={t('showconfigurator.speed')}>
@@ -221,6 +219,7 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
 
 <script>
   import { whenNear, importInStages } from '../../scripts/when-near.mjs';
+  import { loadTexts, withTexts } from '../../i18n/ui-parts.mjs';
   const root = document.querySelector<HTMLElement>('.cfg');
   // Standbild ausblenden, sobald die Leinwand etwas zeigt. 18.11.2026: ohne Rücklesen der Leinwand (drawImage +
   // getImageData je Bild kostete bei Pixeldichte 2 und 4× Drossel spürbar Zeit im Start); die Engine schreibt die Zahl der
@@ -240,10 +239,10 @@ const n = (v: number) => formatNumber(v, localeFormat(locale));
     const load = whenNear(root, () => importInStages(
       // die erste Zahlformatierung lädt die Sprachdaten von Intl (bei 4× Drossel rund 15 ms): vorab in einem eigenen Task
       () => (7900).toLocaleString({ en: 'en-GB', nl: 'nl-NL' }[document.documentElement.lang] ?? 'de-DE'),
-      () => import('../../scripts/show-field.js'),
-      () => import('../../scripts/show-scenes.js'),
-      () => import('../../content/show-configurator.js'),
-      () => import('../../scripts/show-configurator.js'),
+      () => { void loadTexts('ui:szenen+konfigurator').catch(() => {}); return import('../../scripts/show-field.js'); },
+      () => withTexts('ui:szenen', () => import('../../scripts/show-scenes.js')),
+      () => withTexts('ui:szenen+konfigurator', () => import('../../content/show-configurator.js')),
+      () => withTexts('ui:szenen+konfigurator', () => import('../../scripts/show-configurator.js')),
     ).then((m) => { live(); return m; }));
     if (location.hash || root.contains(document.activeElement)) void load().catch((error: unknown) => console.warn('Configurator could not load', error));
   }

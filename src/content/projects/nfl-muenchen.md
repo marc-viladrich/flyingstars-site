@@ -28,7 +28,7 @@
     "src": "/assets/e0ae5f977de167f10ad6c995fa66aac51e870e90ba72d0c576726c960a2f7ddb.webp",
     "width": 1920,
     "height": 1080,
-    "alt": "Football-Motiv über dem Olympiastadion"
+    "alt": "Violette Lichtpunkte zeichnen einen Spieler, der nach einem Football greift"
   },
   "showcase": {
     "route": "nfl-muenchen",
@@ -186,7 +186,7 @@
     "gallery": [
       {
         "src": "/assets/e0ae5f977de167f10ad6c995fa66aac51e870e90ba72d0c576726c960a2f7ddb.webp",
-        "alt": "Football-Motiv über dem Olympiastadion",
+        "alt": "Violette Lichtpunkte zeichnen einen Spieler, der nach einem Football greift",
         "caption": "Football-Motiv über dem Olympiastadion",
         "_key": "k_88868081659faa7d0d0d"
       },

@@ -18,6 +18,7 @@ import SectionHead from '../SectionHead.astro';
 import CtaBox from '../CtaBox.astro';
 import Icon from '../Icon.astro';
 import { packageForDrones } from '../../content/show-packages';
+import { DRONES_MAX } from '../../content/preview-slider.mjs';
 import { PRICE_MODEL, fromPrice, tierOf } from '../../content/price-model.mjs';
 import { money } from '../../lib/price-core.mjs';
 import { getPackageDetails } from '../../content/package-details';
@@ -57,7 +58,7 @@ const dotFields: Record<string, Field> = (() => {
 // Editor-Marker (editor-marks.ts): Wurzel als Block der Seite; sie steht in einer Bedingung, die der Marker-Compiler nicht erreicht
 const m = sectionMarks(Astro.props);
 const root = afe(m.root());
-const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.perDrone, locale), max: formatNumber(PRICE_MODEL.drones.max, formatLocale) }) : undefined;
+const scale = drones ? t('landingprice.perDrone', { price: money(PRICE_MODEL.perDrone, locale), max: formatNumber(DRONES_MAX, formatLocale) }) : undefined;
 ---
 {factorMode ? (
 <section class="section alt lp lp-f" id={id} aria-labelledby={`${id}-h`} data-afe={root}>

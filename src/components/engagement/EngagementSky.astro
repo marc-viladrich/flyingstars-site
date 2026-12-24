@@ -21,7 +21,7 @@ import DotField from '../DotField.astro';
 import Formation from './Formation.astro';
 import TeaserToggle from '../projects/TeaserToggle.astro';
 import { partnerVisual, splitSince } from './partners.mjs';
-import { teaserLabels } from '../../content/reference-teasers.mjs';
+import { posterAlt, teaserLabels } from '../../content/reference-teasers.mjs';
 import { localeFromPath } from '../../i18n/routing.mjs';
 import { forPath } from '../../i18n/server';
 const { localHref, t } = forPath(Astro.url.pathname);
@@ -39,12 +39,12 @@ const visuals = entries.map((e) => partnerVisual(e));
       <span class="eng-sky-rule" aria-hidden="true"></span>
       {visuals.map((v, i) => {
         const motif = v.teaser
-          ? <><img class="eng-sky-still" src={v.still} alt="" width="800" height="450" loading="lazy" decoding="async" /><canvas class="eng-sky-reel" data-eng-reel={v.teaser.src} aria-hidden="true"></canvas></>
+          ? <><img class="eng-sky-still" src={v.still} alt={posterAlt(v.still, locale) ?? ""} width="800" height="450" loading="lazy" decoding="async" /><canvas class="eng-sky-reel" data-eng-reel={v.teaser.src} aria-hidden="true"></canvas></>
           : v.formation && <Formation name={v.formation} />;
         if (!motif) return null;
         const cls = ['eng-sky-f', `eng-sky-f${i + 1}`, { 'is-active': i === 0 }];
         return v.caseRoute
-          ? <a class:list={cls} href={localHref(v.caseRoute)} tabindex="-1" aria-hidden="true" data-eng-i={i}>{motif}</a>
+          ? <a class:list={cls} href={localHref(v.caseRoute)} tabindex="-1" data-eng-i={i}>{motif}</a>
           : <div class:list={cls} data-eng-i={i}>{motif}</div>;
       })}
     </div>
@@ -58,7 +58,7 @@ const visuals = entries.map((e) => partnerVisual(e));
         {v?.teaser && <div class="ref-item eng-m">
           <div class="eng-m-card" data-reel-teaser={v.teaser.src}>
             <div class="img eng-m-stage">
-              <img src={v.still} alt="" width="800" height="450" loading="lazy" decoding="async" />
+              <img src={v.still} alt={posterAlt(v.still, locale) ?? ""} width="800" height="450" loading="lazy" decoding="async" />
               <span class="eng-m-reel" aria-hidden="true"><canvas data-teaser-canvas></canvas></span>
             </div>
           </div>

@@ -13,7 +13,7 @@
   .cfg { touch-action: manipulation; }
   .cfg-noscript { padding: 0 var(--gutter, var(--pad)) var(--section); color: var(--muted); }
   .cfg-stage { order: 2; position: sticky; top: 5.25rem; height: calc(100svh - 6.75rem); min-height: 28.75rem; border-radius: var(--radius); background: radial-gradient(ellipse at 50% 120%, var(--fill-cyan), transparent 60%), var(--media-ground); border: 1px solid var(--line); overflow: hidden; }
-  .cfg-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #cfg-field { position: absolute; inset: 0; width: 100%; height: 100%; }
   .cfg-caption { position: absolute; left: 1.25rem; top: 1.125rem; right: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2-5); font-size: var(--text-sm); color: var(--muted); }
   .cfg-caption em { font: 500 var(--text-xs)/1 var(--mono); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ground); background: var(--pkg, var(--amber)); padding: var(--space-1-25) var(--space-2); border-radius: var(--radius-4); }
   /* Vorführ-Steuerung: Pause, Bild zurück/vor, Fortschritt mit einer Marke je Bild, Tempo */
@@ -102,17 +102,6 @@
   .cfg-tip { position: absolute; bottom: calc(100% + 0.5rem); left: var(--x, 50%); transform: translateX(-50%); white-space: nowrap; padding: var(--space-1) var(--space-2-25); border: 1px solid var(--line); border-radius: var(--radius-6); background: var(--overlay-panel); color: var(--muted); font: 400 var(--text-xs)/1.3 var(--body); opacity: 0; transition: opacity var(--dur-quick) var(--ease-default); pointer-events: none; }
   .cfg-tip b { color: var(--text); font-weight: 500; }
   .cfg-tip.is-on { opacity: 1; }
-  .cfg-tip.is-locked b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  /* gesperrte Motive: je Motiv drei ungeleuchtete Lichtpunkte; beim Zeigen glimmen sie auf (sechzehnte Fassung). Die
-     Knöpfe entstehen im Skript, darum :global (Astro begrenzt Stile sonst auf Elemente aus dem Markup) */
-  .cfg-locks { display: flex; flex: none; align-items: center; gap: 0; padding-left: var(--space-0-5); }
-  .cfg-locks[hidden] { display: none; }
-  .cfg-locks .cfg-lock { flex: none; min-width: 1.5rem; height: 2.25rem; padding: 0 var(--space-1-25); border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer; display: inline-flex; gap: var(--space-0-75); align-items: center; justify-content: center; }
-  .cfg-locks .cfg-lock:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: -0.125rem; }
-  .cfg-locks .cfg-lock i { width: 0.1875rem; height: 0.1875rem; border-radius: var(--radius-round); background: var(--line-bold); transition: background var(--dur-control), box-shadow var(--dur-control); }
-  .cfg-locks .cfg-lock:is(:hover, :focus-visible) i { background: var(--white); box-shadow: 0 0 0.25rem 1px rgb(var(--rgb-logo-amber) / 0.7), 0 0 0.5625rem 2px var(--line-cyan); }
-  .cfg-locks .cfg-lock:is(:hover, :focus-visible) i:nth-child(2) { box-shadow: 0 0 0.25rem 1px rgb(var(--rgb-logo-orchid) / 0.75), 0 0 0.5625rem 2px var(--line-cyan); }
-  .cfg-locks .cfg-lock:is(:hover, :focus-visible) i:nth-child(3) { box-shadow: 0 0 0.25rem 1px rgb(var(--rgb-cyan) / 0.75), 0 0 0.5625rem 2px var(--line-cyan); }
   /* eigener Text und Logo in einer Zeile */
   .cfg-own-row { display: flex; gap: var(--space-1-5); align-items: stretch; }
   .cfg-own-row .cfg-text { flex: 1 1 auto; min-width: 0; }
@@ -331,7 +320,7 @@
      Plätzen (‹ links neben der Pause, › vor dem Tempo). */
   @media (--compact) {
     .cfg-player .cfg-track { visibility: hidden; pointer-events: none; }
-    .cfg-player .cfg-locks, .cfg-player .cfg-tip { display: none; }
+    .cfg-player .cfg-tip { display: none; }
     /* Runde 4 (Marc, 13.12.2026: „200 Drohnen“ in der Preisleiste wirkt blass): die Drohnenzahl in der Akzentfarbe der Seite,
        kräftig, ohne Sperrung; Zahl und Preis brechen nie in sich um */
     .cfg-bar b, .cfg-sum-price b { color: var(--accent); font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
@@ -353,7 +342,7 @@
 /* Anlass „Logo“ = Logo-Schaufenster (08.12.2026). Die Show-Bedienung tritt zurück (Anlass, Drohnenregler, eigener Text,
    Preis); links stehen Zahl, Name, Filter, Namen und die Karte fürs eigene Logo. Die Abspielleiste (.cfg-player) bleibt
    unten auf der Bühne sichtbar, damit Pause, Spur und Tempo (0,5× / 1× / 2×) auch im Logo-Modus direkt funktionieren. */
-.cfg.is-logomode :is(.cfg-caption, .cfg-occasion, .cfg-locks, .cfg-toast, .cfg-drones, .cfg-own-wrap, .cfg-sum, .cfg-always), .cfg.is-logomode .cfg-bar { display: none; }
+.cfg.is-logomode :is(.cfg-caption, .cfg-occasion, .cfg-minis, .cfg-toast, .cfg-drones, .cfg-own-wrap, .cfg-sum, .cfg-always), .cfg.is-logomode .cfg-bar { display: none; }
 .cfg-back { justify-self: start; min-height: 2.25rem; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 400 var(--text-sm)/1 var(--body); cursor: pointer; }
 .cfg-back:hover { color: var(--text); }
 .cfg-occ-logo span { position: relative; }
@@ -493,3 +482,29 @@
   .cfg-showcase { gap: var(--space-4); }
   .cfg-sc-count b { font-size: 2.5rem; }
 }
+
+/* ---------- Freischaltung (show-unlocks.js, 23.12.2026) ---------- */
+/* Leiter: auf der Spur des Reglers ein Lichtpunkt je Schwelle, größer bei mehr neuen Motiven (--n), an im Logoverlauf */
+.cfg-ladder { position: absolute; z-index: 1; inset: 0 0.625rem; pointer-events: none; }
+.cfg-rung { --lamp: color-mix(in oklab, var(--logo-amber), var(--logo-orchid) calc(var(--p) * 160%)); --d: calc(0.3125rem + var(--n) * 0.0375rem); position: absolute; top: 50%; left: calc(var(--p) * 100%); width: var(--d); height: var(--d); translate: -50% -50%; border-radius: var(--radius-round); background: var(--faint); box-shadow: 0 0 0 0.125rem var(--media-ground); transition: background var(--dur-control), opacity var(--dur-control); }
+.cfg-rung.is-under { opacity: 0; } /* der Griff steht darauf */
+.cfg-rung:nth-child(n + 5) { --lamp: color-mix(in oklab, var(--logo-orchid), var(--cyan) calc((var(--p) - 0.6) * 250%)); }
+.cfg-rung.is-lit { background: var(--lamp); }
+.cfg-rung::after { content: ""; position: absolute; inset: -0.25rem; border-radius: inherit; background: radial-gradient(closest-side, var(--white), var(--lamp) 45%, transparent); opacity: 0; }
+.cfg-rung.is-lit::after { animation: cfg-ignite 0.9s var(--ease-out); }
+@keyframes cfg-ignite { from { opacity: 1; scale: 0.6; } to { opacity: 0; scale: 4; } }
+/* Minis: Spalte am linken Bühnenrand, auf dem Handy (hoch und quer) kleiner. --mini = Kantenlänge */
+.cfg-minis { --mini: 3.5rem; position: absolute; z-index: 2; left: 1rem; top: 1rem; opacity: 0; visibility: hidden; transition: opacity var(--dur-slow) var(--ease-out), visibility 0s var(--dur-slow); pointer-events: none; }
+.cfg-minis.is-on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.cfg-minis > b { display: block; width: var(--mini); margin-bottom: var(--space-1); font: 600 var(--text-sm)/1.25 var(--display); text-align: center; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cfg-minis button { display: block; width: var(--mini); height: var(--mini); margin: 0 0 var(--space-2); padding: 0; border: 0; border-radius: var(--radius-8); background: none; cursor: pointer; opacity: 0.55; overflow: hidden; pointer-events: auto; transition: opacity var(--dur-slow), scale var(--dur-slow) var(--ease-out), height var(--dur-slow) var(--ease-out), margin var(--dur-slow) var(--ease-out); }
+.cfg-minis button:is(.is-playing, :hover, :focus-visible) { opacity: 1; }
+.cfg-minis button.is-playing { scale: 1.12; }
+.cfg-minis button.is-gone { height: 0; margin: 0; opacity: 0; scale: 0.6; }
+.cfg-minis button:focus-visible { outline: 0.1875rem solid var(--cyan); outline-offset: -0.125rem; }
+.cfg-minis canvas { position: static; display: block; width: var(--mini); height: var(--mini); }
+.cfg-minis-more { display: grid; place-items: center; width: var(--mini); font: 500 var(--text-label)/1 var(--mono); color: var(--muted); }
+.cfg-minis-more:empty { display: none; }
+@media (max-width: 40em), (max-height: 32em) { .cfg-minis { --mini: 2.25rem; left: 0.625rem; top: 0.5rem; } .cfg-minis button { margin-bottom: var(--space-1); } }
+@media (max-height: 32em) { .cfg-minis { --mini: 1.75rem; } }
+@media (prefers-reduced-motion: reduce) { .cfg-rung.is-lit::after { animation: none; } .cfg-minis, .cfg-minis button { transition: none; } }
