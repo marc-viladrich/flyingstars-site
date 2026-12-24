@@ -67,6 +67,7 @@ if (form) {
   // Marc 02.12.2026: neu freigeschaltete Motive leuchten in der Spur bunt auf und bleiben so, bis sie einmal gespielt
   // wurden (Index des Motivs im Anlass = segment); die Namen werden bewusst nicht eingeblendet
   const unseen = new Set();
+  let swapping = false; // eine neue Auswahl tauscht gerade die Runde: das unterbrochene Motiv gilt nicht als gespielt
   const track = $("#cfg-track"), marks = $("#cfg-marks"), play = $("#cfg-play"), stage = $(".cfg-stage"), tip = $("#cfg-tip"), player = $("#cfg-player");
   const keyboardFocus = (el) => document.documentElement.dataset.input !== 'pointer' && document.activeElement === el;
   const ladder = createLadder($("#cfg-drones")), minis = createMinis(stage, { label: message("configurator.new"), goto: (seg) => afterRound(() => { const k = current?.beats.findIndex((b) => b.segment === seg && !b.interlude) ?? -1; if (k >= 0) field.goto(k); }) });
@@ -89,7 +90,7 @@ if (form) {
       if (beat.showcase) drawShowcaseNow(k, beat.showcase);
       const was = segment;
       segment = beat.segment ?? 0;
-      if (was !== segment && unseen.delete(was)) drawTrack(field.timeline());
+      if (was !== segment && !swapping && unseen.delete(was)) drawTrack(field.timeline());
       drawMinis();
       if (tour && current && k >= current.loopTo) tour = false; // the text ran through once; the round goes on without it
       showStyle(beat.textStyle ?? style);
@@ -507,7 +508,8 @@ if (form) {
       // Runde 10 (Marc 20.11.2026: „doch keine gute Idee, am Anfang die lebendige Wolke zu zeigen … direkt mit dem ersten
       // Motiv reinstarten“): der Einstieg über die Wolke aus Runde 9 ist wieder raus, das erste Motiv steht sofort
       const n = selected.showcase ? Math.max(...scene.beats.map((b) => b.drones ?? 0), selected.drones) : selected.drones;
-      field.show(scene, n, selected.size, { instant: first, reveal: first, at: k, cloud });
+      swapping = true;
+      try { field.show(scene, n, selected.size, { instant: first, reveal: first, at: k, cloud }); } finally { swapping = false; }
       first = false;
     };
     const round = await selected.round(at, (part) => {

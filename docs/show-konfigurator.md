@@ -31,7 +31,7 @@ Lichtpunkte gesperrter Motive in der Steuerleiste (`#cfg-locks`) und jede älter
 - **Leiter** (`createLadder`, `show-unlocks.js`): auf der Spur des Drohnenreglers ein Lichtpunkt je Schwelle, größer bei
   mehr Motiven; beim Überfahren geht er an.
 - **Minis** (`createMinis`): unter „Neu“ bis zu fünf neue Motive als kleine Formationen, das laufende vorn und hell, der Rest
-  als „+2“. Quelle ist `unseen` (wie die bunte Spur): gespielt = raus, alle gespielt = leer. Ein Klick springt hin. Am linken
+  als „+2“. Quelle ist `unseen` (wie die bunte Spur): gespielt = raus, alle gespielt = leer. Beim Ziehen nur angespielt (eine neue Auswahl tauscht die Runde) zählt nicht als gespielt. Ein Klick springt hin. Am linken
   Rand in der Bühne, auch auf dem Handy (Marcs Vorgabe), dort kleiner und höchstens vier. Das Mini zeigt das
   letzte Bild einer Geschichte, außer ein Bild trägt `emblem` (Countdown).
 - **Zusammen mit dem Teilaufbau** (erstes Motiv sofort, Rest danach): Das erste neue Motiv ist auch das zuerst gebaute. Die
