@@ -1,14 +1,15 @@
 # Referenzen (30.10.2026), ersetzt /projekte/. Filter nach Anlass, Jahr und Drohnenzahl (Section references);
-# 19 Referenzen aus dem Live-Inventar, vier davon mit Fallstudie. Die Menge zeigt zusätzlich „Shows pro Jahr“.
+# alle veröffentlichten Referenzen haben eine Fallstudie. Die Menge zeigt zusätzlich „Shows pro Jahr“.
 # Zahlen pro Jahr: Fragebogen 21.10.2026 bzw. Moritz' Notizen (2026 bis 21.10.).
+updated: "2026-12-23"
 title: Referenzen
-description: "Shows von FlyingStars für Bokkenrijders, NFL, Ford und PUMA, dazu alle Shows pro Jahr: {{facts.showsTotal}} Shows seit 2022, von 50 bis {{facts.maxShowDrones}} Drohnen."
+description: "Shows von FlyingStars für Bokkenrijders, NFL, Ford und PUMA, mit 50 bis rund {{facts.maxShowDrones}} Drohnen. Dazu alle Shows pro Jahr: {{facts.showsTotal}} seit August 2022 (Stand 21.10.2026)."
 sections:
   - type: references
     id: referenzen
     kicker: Referenzen
     headline: Nächte, die wir *nie vergessen*
-    text: "{{facts.showsTotal}} Shows seit 2022, Stand 21. Oktober 2026. Hier findet ihr eine Auswahl mit sieben ausführlichen Fallstudien."
+    text: "Von August 2022 bis zum 21. Oktober 2026 hat FlyingStars {{facts.showsTotal}} Drohnenshows geflogen. Hier seht ihr Beispiele vom Hafenfest in Duisburg bis zum Musical in Maastricht."
     filters: [ occasion, year, drones ]
     _key: k_6aab7fa758be0d59fffb
 
@@ -17,12 +18,12 @@ sections:
     kicker: In Zahlen
     headline: Shows pro *Jahr*
     items:
-      - { label: "2022", value: "8", text: "Unser Start: 50 Drohnen zu einem privaten Geburtstag am 13. August. Schon wenige Wochen später flogen wir unter anderem für Bogner, Bosch und PUMA im Borussia-Park Mönchengladbach.", "_key": "k_558285939749d8a5ecdc" }
+      - { label: "2022", value: "8", text: "Unser Start: 50 Drohnen zu einem privaten Geburtstag am 13. August. Noch im selben Jahr flogen wir unter anderem für Bogner, Bosch und PUMA im Borussia-Park Mönchengladbach.", "_key": "k_558285939749d8a5ecdc" }
       - { label: "2023", value: "42", text: "Darunter L’Oréal × Prada am Rheinturm in Düsseldorf und #Böllerciao mit der Deutschen Umwelthilfe in Berlin.", "_key": "k_6bd86bfa991317b66002" }
       - { label: "2024", value: "45", text: "Darunter 50 Jahre VW Golf am Wolfgangsee und der neue Ford Explorer in Köln.", "_key": "k_971a2ffe477a6c410563" }
       - { label: "2025", value: "33", text: "Darunter die erste Indoor-Show für Siemens auf der Hannover Messe und das NFL Berlin Game.", "_key": "k_6cc90756de99e77daa63" }
       - { label: "2026", value: "50", text: "Bis 21. Oktober. Darunter 20 Abende Bokkenrijders mit je 600 Drohnen und E.ON in Hamburg.", "_key": "k_ddcd9f398dfdb07dbe49" }
-      - { label: Gesamt, value: { fact: showsTotal }, text: "Für Marken, Städte, Festivals und Paare, in Deutschland und Europa.", "_key": "k_2eb3255fbe18749fd330" }
+      - { label: Gesamt, value: { fact: showsTotal }, text: "Stand 21. Oktober 2026. Für Marken, Städte, Festivals und Paare, in Deutschland und Europa.", "_key": "k_2eb3255fbe18749fd330" }
     _key: k_f41a9c016c41af101b3b
 
   - type: logoBar

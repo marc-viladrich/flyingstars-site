@@ -23,7 +23,7 @@
   },
   "cover": {
     "src": "/media/wordpress/bd7b6e3cd83847cc488f898689263fe67b53185b77d01fe51b466fa929afb809.jpg",
-    "alt": "L’Oréal × Prada am Rheinturm: Drohnenshow von FlyingStars",
+    "alt": "Drohnen formen einen schräg liegenden Prada-Flakon über Düsseldorf mit dem Rheinturm im Hintergrund",
     "width": 1920,
     "height": 985
   },

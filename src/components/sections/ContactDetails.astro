@@ -15,7 +15,7 @@ import Icon from '../Icon.astro';
 import Picture from '../Picture.astro';
 type Props = Extract<Section, { type: 'contactDetails' }> & { index: number };
 const { kicker, headline, text, visitNote, image, id: anchor, index } = Astro.props;
-const { t, localHref } = forPath(Astro.url.pathname);
+const { t, localHref, locale } = forPath(Astro.url.pathname);
 const id = `${anchor ?? `s${index}`}-h`;
 const H = index === 0 ? 'h1' : 'h2';
 const Item = index === 0 ? 'h2' : 'h3';
@@ -39,7 +39,7 @@ const crew = image ? [] : await Promise.all(FOUNDERS.map(async (p) => ({ ...p, i
   </div>
   {image
     ? <figure class="cd-photo"><Picture {...image} /></figure>
-    : <ul class="cd-crew" aria-label={t('contactDetails.team')}>{crew.map((p) => <li><div class="portrait" data-dot-img data-step="6"><img src={p.img.src} width={p.img.width} height={p.img.height} alt="" loading="lazy" decoding="async" /></div><span>{p.name}</span></li>)}</ul>}
+    : <ul class="cd-crew" aria-label={t('contactDetails.team')}>{crew.map((p) => <li><div class="portrait" data-dot-img data-step="6"><img src={p.img.src} width={p.img.width} height={p.img.height} alt={p.imageAlt?.[locale] ?? p.name} loading="lazy" decoding="async" /></div><span>{p.name}</span></li>)}</ul>}
 </section>
 <style>
   .contact-details { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(var(--space-10), 6vw, var(--space-28)); align-items: center; }

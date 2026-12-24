@@ -82,3 +82,24 @@ export function teaserLabels(locale, title) {
     pauseAria: dict.pauseAria(title),
   };
 }
+
+// Die SVG-Standbilder zeigen teils andere Motive als die Titelfotos.
+/** @type {Record<string, Record<string, string>>} */
+const POSTER_ALTS = {
+  'boellerciao': { de: 'Rot durchgestrichener weißer Böller', en: 'White firecracker crossed out in red', nl: 'Wit rotje met een rode streep erdoor' },
+  'eon-hamburg': { de: 'Rotes Herz, blauer Anker und gelber Blitz', en: 'Red heart, blue anchor and yellow lightning bolt', nl: 'Rood hart, blauw anker en gele bliksemschicht' },
+  'extraschicht-duisburg': { de: 'Kugel aus blauen und türkisfarbenen Lichtstreifen', en: 'Globe of blue and turquoise bands of light', nl: 'Bol van blauwe en turquoise lichtstrepen' },
+  'fruehlingsfest-essen': { de: 'Tunnel aus bunten Dreiecken', en: 'Tunnel of multicoloured triangles', nl: 'Tunnel van kleurrijke driehoeken' },
+  'fruehlingsshow-triple-z': { de: 'Grün-orangefarbener Kolibri aus Lichtpunkten', en: 'Green and orange hummingbird made of lights', nl: 'Groen-oranje kolibrie van lichtpunten' },
+  'heiratsantrag-hugenpoet': { de: 'Eine Hand hält einen Diamantring', en: 'A hand holding a diamond ring', nl: 'Een hand met een diamanten ring' },
+  'hochzeit-recklinghausen': { de: 'Brautpaar in einem Herz aus Lichtpunkten', en: 'Bride and groom inside a heart of lights', nl: 'Bruidspaar in een hart van lichtpunten' },
+  'kein-bock-auf-nazis': { de: 'Gelbes Megafon über dem Schriftzug „STABIL BLEIBEN“', en: 'Yellow megaphone above the words “STABIL BLEIBEN”', nl: 'Gele megafoon boven de tekst ‘STABIL BLEIBEN’' },
+  'ruhrorter-hafenfest': { de: 'Hängebrücke mit einem rot-blauen Kreis', en: 'Suspension bridge with a red and blue circle', nl: 'Hangbrug met een rood-blauwe cirkel' },
+  'statia-oranjestad': { de: 'Blauer Wal mit Wasserfontäne', en: 'Blue whale spouting water', nl: 'Blauwe walvis die water spuit' },
+};
+
+/** @param {string | undefined} src @param {string} locale */
+export function posterAlt(src, locale) {
+  const key = src?.split('/').pop()?.replace(/\.svg$/, '');
+  return key ? POSTER_ALTS[key]?.[locale] : undefined;
+}

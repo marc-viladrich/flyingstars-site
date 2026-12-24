@@ -132,7 +132,7 @@ test('Responsive hero uses the real controller and bounded source lifecycle', as
     });
     await t.test('upgraded AV1 needs its own positive decoder report and has a matching real-error fallback', async () => {
       for (const efficient of [true,false]) {
-        reset(); const probes = []; decodingInfo = async config => { probes.push(config.video.width); return { supported: true, smooth: true, powerEfficient: config.video.width === 960 || efficient }; };
+        reset(); const probes = []; decodingInfo = async config => { probes.push(config.video.width); return { supported: true, smooth: config.video.width === 960 || efficient, powerEfficient: true }; };
         const video = new Video(), controller = await mountResponsiveHero(video, sources); visibleCallback(true); await tick(); video.currentTime = 9.3;
         video.resize(1400); t.mock.timers.tick(UPGRADE_STABLE_MS); await tick();
         assert.deepEqual(probes, [960,1440]); assert.equal(video.src, efficient ? '/av1-1440.mp4' : '/h264-1440.mp4'); assert.equal(video.playTimes.at(-1), 9.3);

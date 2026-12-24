@@ -1,6 +1,7 @@
 # Landingpage Werbung und Marketing nach Moritz' Webtext (15.11.2026, „Webtext Marketing FlyingStars“): Abschnittsfolge,
 # Überschriften und Texte wortgetreu, Ansprache „ihr“. Route bleibt /drohnenshow-werbung/ (Moritz: /drohnenshow/werbung-marketing/,
 # Umstellung offen). #agenturen = Vorteile (NDA, „Wir fliegen, ihr glänzt“). Die Agentur-Links in Navigation und Startseite führen seit 11.12.2026 an den Seitenanfang (Moritz: nicht mitten in die Seite springen).
+updated: "2026-12-23"
 title: "Drohnenshow für Werbung & Marketing ({{facts.showsFloor.plus}} Shows)"
 description: "Euer Logo, Produkt & Claim auf der größten Bühne der Welt ✓ u. a. Spotify, L’Oréal, E.ON ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/55b5c15ff91c895ee218102ee9e1cebb950fd703d5dac54d916e1e7582448802.jpg
@@ -9,7 +10,7 @@ sections:
     kicker: Drohnenshow für Werbung und Marketing
     # weicher Trennstrich: das Wort ist breiter als die Textspalte des Heros (1440 px); „Himmel“ im Logoverlauf
     headline: "Macht den *Himmel* zu eurem Produkt­botschafter"
-    text: "An eurem Logo kommt niemand vorbei: Mit der Erfahrung von über {{facts.showsFloor}} Drohnenshows für Start-ups, KMUs und Weltkonzerne bauen wir Choreografien, die Herzen füllen."
+    text: "An eurem Logo kommt niemand vorbei: Für Ford zeichneten {{project.exploring-reinvented-der-neue-ford-explorer.drones}} Drohnen den neuen Explorer und das Markenlogo an den Himmel über Köln. Wir bringen die Erfahrung aus über {{facts.showsFloor}} Drohnenshows mit."
     cta: { label: Show anfragen, href: "#anfrage" }
     secondary: { label: "☎︎ {{contact.phone.international}}", href: "{{contact.phone.href}}" }
     video: ford
@@ -26,7 +27,7 @@ sections:
     # als einzelne Show belegt. Kurzes Label, damit die drei Zahlen bei 1440 px in einer Zeile stehen.
     facts:
       - { value: { fact: showsFloor, display: plus }, label: Drohnenshows, "_key": "k_4c1e8a2f7b9d3e5a6c10" }
-      - { value: "{{facts.maxShowDrones}} Drohnen", label: größte Show, "_key": "k_9b3d5f7a1c2e4b6d8f21" }
+      - { value: "{{facts.maxShowDrones}} Drohnen", label: größte Show (ca.), "_key": "k_9b3d5f7a1c2e4b6d8f21" }
       - { value: "{{duration.outdoor.min}}–{{duration.outdoor.max}} Min", label: Showdauer, "_key": "k_2e6a8c0b4d1f3a5c7e32" }
     _key: k_cabb99b46c806fc432fa
 
@@ -96,7 +97,7 @@ sections:
   - type: landingBento
     id: agenturen
     kicker: Vorteile
-    headline: "Unsere Erfahrung aus {{facts.showsFloor.plus}} B2B-Shows"
+    headline: "Unsere Erfahrung aus insgesamt {{facts.showsFloor.plus}} Shows"
     lead:
       icon: sparkles
       title: Wir fliegen, *ihr glänzt*
@@ -177,7 +178,7 @@ sections:
     id: ueber
     kicker: Über FlyingStars
     headline: "Nach {{facts.showsFloor.plus}} Shows noch immer wie beim *ersten Mal*"
-    text: "Die allermeisten Menschen sehen zum ersten Mal eine Drohnenshow. Es ist unsere Aufgabe, sie mitzureißen! Deshalb führen wir seit {{facts.foundedYear}} Aufführungen durch, die lange im Kopf und tief im Herzen bleiben."
+    text: "Die allermeisten Menschen sehen zum ersten Mal eine Drohnenshow. Es ist unsere Aufgabe, sie mitzureißen! Deshalb führen wir seit 2022 Aufführungen durch, die lange im Kopf und tief im Herzen bleiben."
     members:
       - personId: ronja-donsbach
       - personId: florian-becker

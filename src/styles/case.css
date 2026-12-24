@@ -103,7 +103,11 @@
 .c-step .k { color: var(--accent); margin-bottom: 0; }
 .c-step h2 { font-size: clamp(2rem, 3.6vw, 3.375rem); line-height: 1.04; }
 .c-step p { color: var(--muted); font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); max-width: 44ch; }
-.c-step figure { display: none; margin: 0; }
+.c-step figure { margin: 0; }
+/* Das fixierte Bild ist eine visuelle Kopie. Die beschriebene Fassung bleibt auch am Desktop beim zugehörigen Text. */
+@media (--nav-expanded) {
+  .c-step figure { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 .c-play { position: relative; height: min(88vh, 56.25rem); min-height: 35rem; margin: 0 var(--gutter); background: radial-gradient(90% 70% at 50% 40%, #13100e 0%, var(--night) 70%); border: 1px solid var(--line); border-radius: var(--radius-18); overflow: hidden; }
 .c-play canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
@@ -153,12 +157,11 @@
 .c-seq-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--radius-12); border: 1px solid var(--line); background: var(--night); transition: border-color var(--dur-control); }
 .c-seq-card .mono { font-size: var(--text-xs); letter-spacing: 0.08em; color: var(--faint); }
 .c-seq-card b { font: 500 var(--text-sm)/1.25 var(--body); color: var(--muted); hyphens: auto; overflow-wrap: break-word; transition: color var(--dur-control); }
-.c-seq-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.125rem; border-radius: 0.0625rem; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; opacity: 0; }
+.c-seq-progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 0.125rem; color: var(--accent); pointer-events: none; }
 .c-seq-card:hover img, .c-seq-card:focus-visible img { border-color: var(--line-strong); }
 .c-seq-card:hover b, .c-seq-card.on b { color: var(--text); }
 .c-seq-card.on img { border-color: var(--accent); }
 .c-seq-card.on .mono { color: var(--accent); }
-.c-seq-card.on::after { opacity: 1; }
 .c-seq-bar .c-seq-nav { padding: 0; margin: 0; align-self: center; }
 .c-seq-pause { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-round); border: 1px solid var(--line-strong); background: transparent; color: var(--text); cursor: pointer; display: grid; place-items: center; }
 .c-seq-pause:hover { border-color: var(--ink-half); }

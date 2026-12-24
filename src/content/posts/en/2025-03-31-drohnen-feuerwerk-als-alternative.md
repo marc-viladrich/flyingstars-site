@@ -38,7 +38,7 @@ Drones open up entirely new creative possibilities: thanks to advanced 3D techno
 - **Corporate events**: Product launches, company anniversaries, parties
 - **National celebrations**: New Year’s Eve, national holidays
 
-![How does a drone show work at dusk?](/media/wordpress/49d8cfc8d81233c28e4916dfcdf4b3e61ade8c4032c4f513896855606e65ca34.jpg)
+![A hand holds up a white camera drone against a cloudy sky above a rocky coast](/media/wordpress/49d8cfc8d81233c28e4916dfcdf4b3e61ade8c4032c4f513896855606e65ca34.jpg)
 
 ## Safety and Risk Management in Drone Shows
 

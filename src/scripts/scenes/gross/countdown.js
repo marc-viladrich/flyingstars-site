@@ -424,7 +424,7 @@ export const builders = {
       // dabei auf Kreisen; Drohnen nahe der Achse beginnen ihren Kreis zur Seite, bevor sie hinüberlaufen. Der Finten-Wächter
       // zieht die gemeinsame Bewegung eines Teils ab, hier dominiert aber der stehende Ring den Teil (eine Trennung in Ziffer und
       // Ring scheitert am Tausch zwischen beiden). Jede Bahn prüft scripts/countdown.test.mjs absolut (Abstand, Tempo, Beschleunigung).
-      act(group(a.pts), { caption: a.caption, hold: a.hold, live: a.live, shimmer: false, writes: ['drohnen'] }),
+      act(group(a.pts), { caption: a.caption, hold: a.hold, live: a.live, shimmer: false, writes: ['drohnen'], emblem: true }), // emblem: das Mini zeigt die Ziffer (show-unlocks.js)
       act(group(fin.pts), { caption: fin.caption, hold: fin.hold, live: fin.live, shimmer: false, frame: fin.frame, fitPts: fin.fitPts }),
     ] };
   },

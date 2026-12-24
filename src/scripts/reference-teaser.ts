@@ -15,9 +15,10 @@
 //   mehrere Sections hinweg).
 // - Hover (mit kurzer Absichtsverzögerung), Tastaturfokus (:focus-visible + Escape) und Touch-/Klick-Knopf.
 // - Respektiert prefers-reduced-motion, html.motion-paused, Save-Data, Tab-Sichtbarkeit und Filter.
-import { createPlayback, parseAv1Attr, resolveVideoSource } from './video-controller.ts';
+import { createPlayback, parseAv1Attr, resolveVideoSource, VIDEO_MOBILE_QUERY } from './video-controller.ts';
 import type { PreferredRendition } from './hero-video-sizing.ts';
 import { getMotionPolicy, subscribeMotionPolicy, type MotionPolicy } from './motion-policy.ts';
+import { inScrollFrame } from './scroll-frame.ts';
 
 export const HOVER_INTENT_MS = 90;
 export const REF_MEDIA_EVENT = 'flyingstars:ref-media-active';
@@ -207,6 +208,12 @@ interface CardEntry {
   hoverTimer: ReturnType<typeof setTimeout> | null;
 }
 
+/** Handy: die 480p-Fassung, wenn die Karte eine nennt (ProjectCard.astro), wie bei den Seitenköpfen (video-controller.ts). */
+function renditionOf({ src, av1, video }: CardEntry): { src: string; av1?: PreferredRendition } {
+  const small = video?.dataset.srcSmall;
+  return small && matchMedia(VIDEO_MOBILE_QUERY).matches ? { src: small, av1: parseAv1Attr(video.dataset.av1Small) } : { src, av1 };
+}
+
 export function initReferenceTeasers(
   root: ParentNode = document,
   {
@@ -317,7 +324,10 @@ export function initReferenceTeasers(
       let film = films.get(entry);
       if (!film) {
         film = createPlayback(entry.video, {
-          source: () => (entry.av1 ? resolveVideoSource(entry.src, entry.av1) : entry.src),
+          source: () => {
+            const { src, av1 } = renditionOf(entry);
+            return av1 ? resolveVideoSource(src, av1) : src;
+          },
           onError: () => {
             films.get(entry)?.dispose();
             films.delete(entry);
@@ -373,7 +383,7 @@ export function initReferenceTeasers(
   const ambient = entries.filter(e => e.ambient);
   const touchQuery = typeof matchMedia === 'function' ? matchMedia(TOUCH_QUERY) : null;
   const isTouch = () => Boolean(touchQuery?.matches);
-  let frame = 0;
+  let disposed = false;
   // fullHeight: Höhe, ab der eine Bühne vertikal als voll sichtbar gilt (Desktop: Viewporthöhe).
   const measure = (entry: CardEntry, fullHeight = 1): AutoplayCandidate<CardEntry> => {
     const rect = entry.stage.getBoundingClientRect();
@@ -429,15 +439,17 @@ export function initReferenceTeasers(
     if (next && next !== active) startEntry(next, 'auto');
   };
   const selectVisible = () => {
-    frame = 0;
+    if (disposed) return;
     if (isTouch()) arbitrateTouch();
     else selectDesktop();
   };
   const schedule = () => {
-    if (frame) return;
-    if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(selectVisible);
+    // gemeinsame Lesephase aller Scroll-Leser (scroll-frame.ts): misst, bevor andere Klassen schreiben
+    if (typeof requestAnimationFrame === 'function') inScrollFrame(selectVisible);
     else selectVisible();
   };
+  // Ohne sichtbare, laufende oder angehaltene Karte gibt es beim Scrollen nichts zu entscheiden.
+  const onScroll = () => { if (visible.size || active || touch.hold) schedule(); };
   const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(hits => {
     for (const hit of hits) {
       const entry = stages.get(hit.target);
@@ -454,17 +466,17 @@ export function initReferenceTeasers(
     schedule();
   }, { threshold: [0, AUTOPLAY_KEEP_RATIO, AUTOPLAY_START_RATIO, .75, TOUCH_START_RATIO, 1] });
   stages.forEach((_, stage) => observer?.observe(stage));
-  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('scroll', onScroll, {passive:true});
   window.addEventListener('resize', schedule);
   touchQuery?.addEventListener?.('change', schedule);
   cleanups.push(() => {
     arbiters.delete(arbiter);
     releaseTouchHold();
     observer?.disconnect();
-    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', schedule);
     touchQuery?.removeEventListener?.('change', schedule);
-    if (frame) cancelAnimationFrame(frame);
+    disposed = true;
   });
 
   const isKeyboardFocus = (el: Element | null) => {

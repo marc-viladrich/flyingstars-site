@@ -4,8 +4,8 @@ legacyPath: "/en/netherlands-fireworks-ban"
 title: "Netherlands Fireworks Ban: Impact on New Year’s Celebrations 2026"
 description: "From 2026, private fireworks will be banned in the Netherlands. Find out why Flyingstars drone shows could be the sustainable alternative."
 date: "2026-07-06"
-updated: "2026-07-07"
-cover: {"src": "/media/wordpress/51e2b6830b62aaed760cf6d53b725102dea2cb65a0ec1643cf5e8e28978ca1a5.jpg", "alt": "A drone show at new years eve", "width": 1560, "height": 1040}
+updated: "2026-11-27"
+cover: {"src": "/media/wordpress/51e2b6830b62aaed760cf6d53b725102dea2cb65a0ec1643cf5e8e28978ca1a5.jpg", "alt": "Blue points of light form a spiral above a concert stage and crowd, beside a tower lit in orange", "width": 1560, "height": 1040}
 draft: false
 ---
 
@@ -23,7 +23,7 @@ The background includes increasing violence during New Year’s Eve – especial
 
 The Dutch fireworks ban is part of a growing trend across Europe: traditional pyrotechnics are increasingly under pressure.
 
-![A drone show at new years eve](/media/wordpress/981a8ac1462ab6492b57f1294699d9cb1f25cb23cb152f90d8fcb42a8175a4a9.jpg)
+![Blue points of light form a spiral above a concert stage and crowd, beside a tower lit in orange](/media/wordpress/981a8ac1462ab6492b57f1294699d9cb1f25cb23cb152f90d8fcb42a8175a4a9.jpg)
 
 ## Background and Reasons for the Ban
 

@@ -1,3 +1,4 @@
+updated: "2026-12-23"
 title: "About FlyingStars: team, mission and milestones"
 description: "Get to know our vision and the people behind it ✓ {{facts.showsFloor.plus}} drone shows around the world ☎︎ {{contact.phone.international}}"
 noindex: false
@@ -6,7 +7,7 @@ sections:
   - type: landingHero
     kicker: About FlyingStars
     headline: We *enchant* guests with your story
-    text: "Entertaining people, stirring emotions and staying in their memories. We want to show that this also works without bangs, litter and smoke. That is why, since {{facts.foundedYear}}, we have flown more than {{facts.showsFloor}} magical drone shows for tens of thousands of spectators."
+    text: "Entertaining people, stirring emotions and staying in their memories. We want to show that this also works without bangs, litter and smoke. That is why, since August 2022, we have flown more than {{facts.showsFloor}} magical drone shows for tens of thousands of spectators."
     cta:
       label: Get to know us
       href: "#team"
@@ -24,7 +25,7 @@ sections:
         label: drone shows
         _key: k_61cf80d1d9046e824f10
       - value: { fact: maxShowDrones, display: number }
-        label: drones in our biggest show
+        label: drones in our biggest show (approx.)
         _key: k_1ad8788ba42c8951f048
     _key: k_b7135e5f4ccf1ef0e1c1
   - type: sustainability
@@ -139,7 +140,7 @@ sections:
         _key: k_41fdee284e0f1ec28380
       - when: "2026"
         title: Record year
-        text: "Record year: we fly 600 drones for a Dutch musical – 20 nights in a row! In November comes our biggest show yet, with 700 drones in the Caribbean, which is also our furthest job so far."
+        text: "Record year: we fly 600 drones for a Dutch musical – 20 nights in a row! In November comes our biggest show yet, with around 700 drones in the Caribbean, which is also our furthest job so far."
         _key: k_72e4446870d686464b34
     cta:
       label: More references
@@ -184,13 +185,13 @@ sections:
     tags:
       - ueber-uns-moritz
     _key: k_89bce7cd130ab4ebbd41
-translationSourceHash: df1cd15059dd7a526fff7b62c29b1890a097eaa5b2762bdb9a2f294d5cd86557
+translationSourceHash: 2c9577161c6649955342599828c09e5f1d6617da7717c483c04bae565356ed29
 translationContractVersion: 2
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: en
-  sourceFingerprint: df1cd15059dd7a526fff7b62c29b1890a097eaa5b2762bdb9a2f294d5cd86557
+  sourceFingerprint: 2c9577161c6649955342599828c09e5f1d6617da7717c483c04bae565356ed29
   fields:
     - address: /description
       sourceFingerprint: b9065bb366309ee42eba8ce2eaace921565ee7f82a2b9a0ca16d58c110d7429f
@@ -405,8 +406,8 @@ translationEvidence:
       targetFingerprint: 3107b11bc5bc6ac59fb6e3f674c4dfe3b61d410fb717cd9f096131ce193d7877
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/items/@k_72e4446870d686464b34/text
-      sourceFingerprint: 2a335f3b5b2c586afd1f73d29c66d45808e1ef2181c3fcaba5c91b49381037ec
-      targetFingerprint: 5935f063767fc453d5294fd959b18d60e78fd93ad8cfc7fbe584960a3fcaad73
+      sourceFingerprint: e0eb4cfc1b553e3e181a5e8dd06fe27e295b94ce4871cb39bd19ce6259f4a152
+      targetFingerprint: 171b437d7963a010659faa64e7b7948bd584e9c82ae837d9b652f166b8d57325
       status: adopted-existing
     - address: /sections/@k_65625cffa99167129c8b/items/@k_72e4446870d686464b34/title
       sourceFingerprint: cd3dc993385c3b26ac2490ba90943af980dd7c78429f9dbb8dcb6f9c8e513074
@@ -481,8 +482,8 @@ translationEvidence:
       targetFingerprint: ef799f26f6272489607df4aa8efb86bc4237735eddd6d1bf873f5dde35189762
       status: adopted-existing
     - address: /sections/@k_b7135e5f4ccf1ef0e1c1/facts/@k_1ad8788ba42c8951f048/label
-      sourceFingerprint: b409ce363cc7426585605b19d4b97c9b800280d983321a117c454d8691c9ca33
-      targetFingerprint: 0190bdfb44821569ed6a2799fd70aa036a1afb3e3261a9ca618df7cb0653a5db
+      sourceFingerprint: e101127c2e6031eeb4b7cc5546c0a8f075624b92403a27bb8a4cffa7e53fa6cc
+      targetFingerprint: fec901987a860088bf902631cacb1eb1e91d54f8a4790bd8d7a2ed0eb1dd82da
       status: adopted-existing
     - address: /sections/@k_b7135e5f4ccf1ef0e1c1/facts/@k_61cf80d1d9046e824f10/label
       sourceFingerprint: de2b9a480cfb814d6cb02c0f56df8e47a162c7ceb8f8690e11603cd3abeae927
@@ -505,8 +506,8 @@ translationEvidence:
       targetFingerprint: a631293fe52e7656c2305ed6613f2c042d03b956343edd0c34a278f32fa4fa17
       status: adopted-existing
     - address: /sections/@k_b7135e5f4ccf1ef0e1c1/text
-      sourceFingerprint: fee564b0fedccbd3d959e76a9c2d7e195c0bb1e4fea54942dccb7d50716120fc
-      targetFingerprint: dc50f290ce5566c67ecd363b625dd94edda26b8e1939841890e36bd8bdf15a70
+      sourceFingerprint: 3c89f7268a0b6e3ef6280a4327f37e09a71be6864a8fe0f2c9c76cc0d7d20399
+      targetFingerprint: e0b00d508b09306a4ec9b2fd38896d22c20d895b260dfd0bb6421f2575b77c7e
       status: adopted-existing
     - address: /sections/@k_b7135e5f4ccf1ef0e1c1/videoLabel
       sourceFingerprint: f435f00da926c5b022d272cd6934d43b309641ef709b031a6b7801888ab64cd1

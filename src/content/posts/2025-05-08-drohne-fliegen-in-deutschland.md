@@ -51,7 +51,7 @@ Die Beachtung von Geo-Zonen und Luftraum­regelungen ist ein wesentlicher Aspekt
 
 Die Plattform Dipul bietet eine [digitale Karte](https://maptool-dipul.dfs.de/), die euch hilft, die verschiedenen Geo-Zonen und Lufträume in Deutschland zu erkennen. Mit dieser Karte könnt ihr schnell und einfach feststellen, wo ihr eure Drohne sicher und legal fliegen dürft:
 
-[![Digitale Dipul Karte](/media/wordpress/41faf1d040d40bb3d8155c62cd8114e485a8a354f885090fd08ad36fe4e44ff2.jpg)](https://maptool-dipul.dfs.de/)
+[![DIPUL-Karte mit Geo-Zonen für Drohnen in Deutschland öffnen](/media/wordpress/41faf1d040d40bb3d8155c62cd8114e485a8a354f885090fd08ad36fe4e44ff2.jpg)](https://maptool-dipul.dfs.de/)
 
 maptool-dipul.dfs.de
 

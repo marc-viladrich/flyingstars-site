@@ -302,9 +302,9 @@ test('Runde 24: Katalogmotive spielen ab ihrer Punktzahl, der eigene Text hebt d
   await expect(page.locator('#cfg-dronecount')).toHaveText('150');
   await expect(scene(page)).toHaveText('Drehzahlmesser, eine Formation aus dem FlyingStars-Katalog');
   await expect(field(page)).toHaveAttribute('data-points', '150');
-  // ein Lichtpunkt je Schwelle: bei 100 Drohnen schaltet erst 150 wieder mehrere Motive frei (Runde 10)
+  // ein Lichtpunkt je Schwelle auf der Spur des Reglers: bei 100 Drohnen schaltet erst 150 wieder mehrere Motive frei (Runde 10)
   await page.goto(`${CFG}?anlass=launch&paket=SPARK&drohnen=100#konfigurator`);
-  const locks = page.locator('#cfg-locks .cfg-lock');
+  const locks = page.locator('.cfg-ladder .cfg-rung');
   await expect(locks.first()).toHaveAttribute('data-at', '150'); // Runde 10: keine Einzel-Freischaltung bei 110–140
   const thresholds = await locks.evaluateAll((els) => els.map((el) => Number((el as HTMLElement).dataset.at)));
   expect(new Set(thresholds).size).toBe(thresholds.length);
@@ -534,7 +534,6 @@ test('Runde 10: am Handy hat die Steuerleiste nur Pause, Pfeile und Tempo, über
   await page.goto(`${CFG}?anlass=hochzeit#konfigurator`);
   await expect.poll(async () => Number(await field(page).getAttribute('data-lit'))).toBeGreaterThan(0);
   await expect(page.locator('#cfg-track')).toBeHidden();
-  await expect(page.locator('#cfg-locks')).toBeHidden();
   for (const id of ['#cfg-play', '#cfg-prev', '#cfg-next', '[data-rate="1"]']) await expect(page.locator(id)).toBeVisible();
   const bar = (await page.locator('#cfg-player').boundingBox())!, stage = (await page.locator('.cfg-stage').boundingBox())!;
   expect(bar.width, 'Leiste so breit wie die Bühne (abzüglich Rand)').toBeGreaterThan(stage.width - 32);
@@ -871,4 +870,52 @@ test('Runde 3: Echte Statia-Day-Showclips (Wal, Delfin & Quallen, Vogelflug) lad
     await expect(field(page)).toHaveAttribute('data-points', '702');
   }
   expect(errors).toEqual([]);
+});
+
+// ---------- Freischalten (23.12.2026): neue Motive zuerst, Leiter auf dem Regler, Minis „Neu“ ----------
+test('Regler ziehen, kurz halten, loslassen: das neue Motiv läuft sofort, die Minis zeigen die Warteschlange', async ({ page }) => {
+  await page.goto(`${CFG}?anlass=silvester&drohnen=100#konfigurator`);
+  await expect.poll(async () => Number(await field(page).getAttribute('data-lit'))).toBeGreaterThan(0);
+  const slider = page.locator('#cfg-drones'), minis = page.locator('.cfg-minis'), unlit = page.locator('.cfg-rung:not(.is-lit)');
+  await expect(minis).toBeHidden();
+  const before = await unlit.count();
+  await slider.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await page.evaluate(() => scrollBy({ top: 120, behavior: 'instant' }));
+  const box = (await slider.boundingBox())!, x = (n: number) => box.x + 10 + dronesToSlider(n) * (box.width - 20), y = box.y + box.height / 2;
+  await page.mouse.move(x(100), y); await page.mouse.down();
+  await page.mouse.move(x(300), y, { steps: 10 });
+  await page.waitForTimeout(500); // so lange hält man, bevor man loslässt: das change danach warf die Bühne früher zurück
+  await page.mouse.up();
+  await expect(page.locator('#cfg-toast')).toHaveText(/\d+ neue Motive freigeschaltet/);
+  await expect(minis.locator('button.is-playing')).toHaveAttribute('aria-label', 'Countdown', { timeout: 3000 });
+  await expect(minis.locator('b')).toHaveText('Neu');
+  const width = page.viewportSize()!.width;
+  await expect(minis.locator('button:not(.is-gone)')).toHaveCount(width <= 640 ? 4 : 5); // am Handy eins weniger, aber auch in der Bühne
+  await expect(page.locator('.cfg-stage > .cfg-minis')).toHaveCount(1);
+  expect(await unlit.count()).toBeLessThan(before);
+  // ein Klick springt hin, das gespielte Motiv verlässt die Schlange
+  const second = await minis.locator('button').nth(1).getAttribute('aria-label');
+  await minis.locator('button').nth(1).click();
+  await expect(minis.locator('button.is-playing')).toHaveAttribute('aria-label', second!);
+  await expect(minis.locator('button[aria-label="Countdown"]')).toHaveCount(0);
+  // zurück auf 100: nichts mehr neu
+  await slider.fill('0');
+  await expect(minis).toBeHidden();
+});
+
+// 23.12.2026: Kam das Bild eines Zwischenhalts (400) an, während der Regler schon auf 600 stand, löschte es das neue Ziel.
+test('Zwischenhalt beim Ziehen: die Bühne landet beim Motiv der letzten Drohnenzahl', async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const wait of [185, 215, 250]) {
+    await page.goto('about:blank'); // dieselbe Adresse mit #anker lädt Chromium sonst nicht neu
+    await page.goto(`${CFG}?anlass=kultur&drohnen=100#konfigurator`);
+    await expect.poll(async () => Number(await field(page).getAttribute('data-lit'))).toBeGreaterThan(0);
+    await page.locator('#cfg-drones').evaluate(async (node, { a, b, ms }) => {
+      const el = node as HTMLInputElement, set = (f: number) => { el.value = String(Math.round(f * Number(el.max))); el.dispatchEvent(new Event('input', { bubbles: true })); };
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); set(a);
+      await new Promise((done) => setTimeout(done, ms));
+      set(b); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, { a: dronesToSlider(400), b: dronesToSlider(600), ms: wait });
+    await expect(page.locator('.cfg-minis button.is-playing')).toHaveAttribute('aria-label', 'Schallfeld', { timeout: 15_000 });
+  }
 });

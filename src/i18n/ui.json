@@ -489,6 +489,11 @@
     "en": "{caption}, in {style}",
     "nl": "{caption}, in {style}"
   },
+  "configurator.new": {
+    "de": "Neu",
+    "en": "New",
+    "nl": "Nieuw"
+  },
   "configurator.newMotif": {
     "de": "1 neues Motiv freigeschaltet",
     "en": "1 new motif unlocked",
@@ -1210,9 +1215,9 @@
     "nl": "Een merkteken, een woordmerk en een jubileum aan de hemel."
   },
   "cornerstone.feuerwerk.photoAnniversary": {
-    "de": "Der Schriftzug „seit 1826“ aus weißen Drohnen in der Dämmerung.",
-    "en": "The words “seit 1826” (since 1826) formed by white drones at dusk.",
-    "nl": "De woorden ‘seit 1826’ (sinds 1826) gevormd door witte drones in de schemering."
+    "de": "Der Schriftzug „seit 1828“ aus weißen Drohnen in der Dämmerung.",
+    "en": "The words “seit 1828” (since 1828) formed by white drones at dusk.",
+    "nl": "De woorden ‘seit 1828’ (sinds 1828) gevormd door witte drones in de schemering."
   },
   "cornerstone.feuerwerk.photoBlossom": {
     "de": "Eine blaue Blüte aus Drohnen am Nachthimmel, darunter die Lichter eines Festgeländes.",
@@ -3455,9 +3460,9 @@
     "nl": "Wat kost *jullie show*?"
   },
   "preise.factDiscount": {
-    "de": "Frühbucher ab {drones} Drohnen, Indoor immer",
-    "en": "Early bird from {drones} drones, indoor always",
-    "nl": "Vroegboeken vanaf {drones} drones, indoor altijd"
+    "de": "Frühbucher ab {drones} Drohnen",
+    "en": "Early bird from {drones} drones",
+    "nl": "Vroegboeken vanaf {drones} drones"
   },
   "preise.factDrones": {
     "de": "Drohnen",
@@ -6234,11 +6239,6 @@
     "en": "{v0} · excluding VAT and travel",
     "nl": "{v0} · exclusief btw en reiskosten"
   },
-  "showConfigurator.valueFromValueDronesSetDroneCountToValue": {
-    "de": "{v0}: ab {v1} Drohnen, Drohnenzahl auf {v2} stellen",
-    "en": "{v0}: from {v1} drones, set drone count to {v2}",
-    "nl": "{v0}: vanaf {v1} drones, stel het aantal drones in op {v2}"
-  },
   "showConfigurator.wahrzeichen.dom": {
     "de": "Kölner Dom",
     "en": "Cologne Cathedral",
@@ -6839,11 +6839,6 @@
     "en": "Initials",
     "nl": "Initialen"
   },
-  "showconfigurator.motifsUnlockedWithMoreDrones": {
-    "de": "Motive mit mehr Drohnen",
-    "en": "Motifs unlocked with more drones",
-    "nl": "Beelden met meer drones"
-  },
   "showconfigurator.nextScene": {
     "de": "Nächstes Bild",
     "en": "Next scene",
@@ -6970,9 +6965,9 @@
     "nl": "Bedrijven"
   },
   "site.droneShowsForBusinessesCitiesFestivalsAndWeddingsDesignPermits": {
-    "de": "FlyingStars ist ein Anbieter individueller Drohnenshows in Deutschland und weltweit. Seit {{facts.foundedYear}} sind wir über {{facts.showsFloor}} Shows geflogen, unter anderem für VW, REWE und die Deutsche Umwelthilfe.",
-    "en": "FlyingStars is a provider of bespoke drone shows in Germany and worldwide. Since {{facts.foundedYear}} we have flown more than {{facts.showsFloor}} shows, for clients including VW, REWE and Deutsche Umwelthilfe.",
-    "nl": "FlyingStars is een aanbieder van droneshows op maat in Duitsland en wereldwijd. Sinds {{facts.foundedYear}} hebben we meer dan {{facts.showsFloor}} shows gevlogen, onder meer voor VW, REWE en de Deutsche Umwelthilfe."
+    "de": "FlyingStars ist ein Anbieter individueller Drohnenshows in Deutschland und weltweit. Wir wurden im Dezember {{facts.foundedYear}} gegründet und sind seit unserer ersten Show im August 2022 über {{facts.showsFloor}} Shows geflogen, unter anderem für VW, REWE und die Deutsche Umwelthilfe.",
+    "en": "FlyingStars is a provider of bespoke drone shows in Germany and worldwide. We were founded in December {{facts.foundedYear}} and have flown more than {{facts.showsFloor}} shows since our first in August 2022, for clients including VW, REWE and Deutsche Umwelthilfe.",
+    "nl": "FlyingStars is een aanbieder van droneshows op maat in Duitsland en wereldwijd. We zijn opgericht in december {{facts.foundedYear}} en hebben sinds onze eerste show in augustus 2022 meer dan {{facts.showsFloor}} shows gevlogen, onder meer voor VW, REWE en de Deutsche Umwelthilfe."
   },
   "site.legalNotice": {
     "de": "Impressum",

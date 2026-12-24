@@ -15,6 +15,7 @@ import Cta from '../components/sections/Cta.astro';
 import PostGrid from '../components/blog/PostGrid.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { optimizedResponsiveImage } from '../lib/media';
+import { ogImagePath } from '../lib/og-image.mjs';
 import { authorOf, dateOf, readingMinutes, sortPosts } from '../components/blog/post-meta';
 import { addSoftHyphens } from '../lib/soft-hyphens.mjs';
 import PostBody from '../components/blog/PostBody.astro';
@@ -42,17 +43,23 @@ const coverAlt = cs ? t(`${cs.i18n}.${cs.cover.alt}`) : undefined;
 // Suche und Vorschauen (27-blog-bilder-2026-11-21/seo-interaktive-grafiken.md, Punkte 3 und 4): og:image und BlogPosting mit
 // absoluten Bild-URLs; Cornerstone-Artikel liefern ihr Titelbild in 16:9, 4:3 und 1:1
 const abs = (src: string) => new URL(src, Astro.site).href;
+const canonical = abs(Astro.url.pathname);
+const modified = (post.data.updated ?? post.data.date).toISOString();
 const jsonLd = JSON.stringify({
+  '@id': canonical + '#article',
   '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.data.title, description: post.data.description,
-  inLanguage: locale, datePublished: post.data.date.toISOString(), dateModified: (post.data.updated ?? post.data.date).toISOString(),
-  author: { '@type': 'Person', name: AUTHOR.name, jobTitle: authorRole, description: authorBio, url: abs(teamHref) },
+  inLanguage: locale, datePublished: post.data.date.toISOString(), dateModified: modified,
+  author: { '@type': 'Person', '@id': abs('/ueber-uns/#' + AUTHOR.id), name: AUTHOR.name, jobTitle: authorRole, description: authorBio, url: abs(teamHref) },
   publisher: { '@type': 'Organization', '@id': abs('/#organization'), name: 'FlyingStars' },
-  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
-  image: cs ? cs.cover.social.map((s) => abs(s.src)) : cover ? [abs(cover.src)] : undefined,
+  mainEntityOfPage: { '@id': canonical + '#webpage' },
+  image: cs ? cs.cover.social.map((s) => abs(s.src))
+    : cover && post.data.cover ? [abs(cover.src), abs(ogImagePath(post.data.cover.src))] : undefined,
 }).replace(/</g, '\\u003c');
 ---
 <Base title={post.data.title} description={post.data.description} image={cs ? cs.cover.social[0].src : post.data.cover?.src} imageAlt={coverAlt ?? post.data.cover?.alt} ogType="article" navSection="/blog/" alternateLocales={alternateLocales}>
   <Fragment slot="head">
+    <meta property="article:published_time" content={post.data.date.toISOString()} />
+    <meta property="article:modified_time" content={modified} />
     <script type="application/ld+json" set:html={jsonLd} />
   </Fragment>
   <article class="section post" aria-labelledby="post-h" data-blog-layout={layout} data-legacy-blog={post.data.legacyPath}>
@@ -60,9 +67,9 @@ const jsonLd = JSON.stringify({
       <a class="link post-back" href={localHref("/blog/")}><span aria-hidden="true">←</span> {t('blog.backToBlog')}</a>
       <h1 id="post-h">{addSoftHyphens(post.data.title, locale)}</h1>
       <div class="byline">
-        <img class="face" src={face.src} srcset={face.srcset} sizes={face.srcset ? '3rem' : undefined} width={face.width} height={face.height} alt="" loading="eager" decoding="async" />
+        <img class="face" src={face.src} srcset={face.srcset} sizes={face.srcset ? '3rem' : undefined} width={face.width} height={face.height} alt={AUTHOR.imageAlt?.[locale] ?? AUTHOR.name} loading="eager" decoding="async" />
         <p><b {...field({collection:"people",id:AUTHOR.id},["name"])}>{AUTHOR.name}</b> <span class="mono">{t(AUTHOR.roleKey)}</span></p>
-        <p class="when"><time datetime={post.data.date.toISOString()}>{dateOf(post)}</time> · {readingMinutes(post)} {t('postcard.minRead')}{updated && <> · {t('blog.updated', { date: updated })}</>}</p>
+        <p class="when"><time datetime={post.data.date.toISOString()}>{dateOf(post)}</time> · {readingMinutes(post)} {t('postcard.minRead')}{updated && <> · <time datetime={modified}>{t('blog.updated', { date: updated })}</time></>}</p>
       </div>
     </header>
     {cs ? <figure class="post-cover"><picture><source srcset={cs.cover.avif} type="image/avif" /><img src={cs.cover.webp} width={cs.cover.width} height={cs.cover.height} alt={coverAlt} loading="eager" decoding="async" fetchpriority="high" /></picture></figure>
@@ -73,7 +80,7 @@ const jsonLd = JSON.stringify({
           <Content />
         </PostBody>}
     <aside class="post-author" aria-label={t('blogpost.aboutTheAuthor')}>
-      <img class="face" src={face.src} srcset={face.srcset} sizes={face.srcset ? '3rem' : undefined} width={face.width} height={face.height} alt={AUTHOR.name} loading="lazy" decoding="async" />
+      <img class="face" src={face.src} srcset={face.srcset} sizes={face.srcset ? '3rem' : undefined} width={face.width} height={face.height} alt={AUTHOR.imageAlt?.[locale] ?? AUTHOR.name} loading="lazy" decoding="async" />
       <div>
         <p class="post-author-name"><b {...field(authorRecord, ['name'])}>{AUTHOR.name}</b> <span {...field(authorRecord, ['role', locale])}>{authorRole}</span></p>
         <p {...(AUTHOR.authorBio && field(authorRecord, ['authorBio', locale]))}>{authorBio}</p>

@@ -25,7 +25,7 @@
     "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
     "width": 1920,
     "height": 860,
-    "alt": "Eine tierförmige Lichtformation beim Frühlingsfest"
+    "alt": "Ein violetter Elefant aus Drohnen unter einem Bogen aus Lichtpunkten"
   },
   "showcase": {
     "route": "fruehlingsfest-essen",
@@ -115,7 +115,7 @@
         "text": "Bei frühsommerlichen Temperaturen haben wir Familie und Freund*innen zu einem besonderen Abend unter freiem Himmel versammelt. Der Garten unseres Büros wurde zur Bühne, der Himmel zur Leinwand.\n\nAm Nachmittag wurde gegrillt, gelacht und sich ausgetauscht. Kinder tollten durch den Garten, Gespräche mischten sich mit dem Klang von Gläsern und Musik. Die warme Luft trug den Duft von gemähtem Gras und Holzkohle, während die Sonne langsam unterging.",
         "image": {
           "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
-          "alt": "Eine tierförmige Lichtformation beim Frühlingsfest",
+          "alt": "Ein violetter Elefant aus Drohnen unter einem Bogen aus Lichtpunkten",
           "caption": "Eine tierförmige Lichtformation beim Frühlingsfest"
         },
         "_key": "k_9667a6e1168eafcd9e74",
@@ -136,7 +136,7 @@
     "gallery": [
       {
         "src": "/assets/38c4aad36e582037a4d77d7e6beac04cd3a48ed5f192432b1dec9ddd133327c5.webp",
-        "alt": "Eine tierförmige Lichtformation beim Frühlingsfest",
+        "alt": "Ein violetter Elefant aus Drohnen unter einem Bogen aus Lichtpunkten",
         "caption": "Eine tierförmige Lichtformation beim Frühlingsfest",
         "_key": "k_4975938471321cc348c3"
       },

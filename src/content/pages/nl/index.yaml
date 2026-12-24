@@ -1,3 +1,4 @@
+updated: "2026-12-23"
 title: "Droneshow boeken bij de aanbieder met {{facts.showsFloor.plus}} shows"
 description: Voor bedrijven, steden & particulieren in DACH & wereldwijd ✓ o.a. VW, NFL & Umwelthilfe ✓ Vanaf {{price.from}} ☎︎ {{contact.phone.international}}
 noindex: false
@@ -53,7 +54,7 @@ sections:
           height: 1281
         facts:
           - _key: k_fa5696e53d86593fb5c4
-            value: "Ervaring uit {{facts.showsFloor.plus}} shows met duizenden toeschouwers"
+            value: "Ervaring uit in totaal {{facts.showsFloor.plus}} shows met duizenden toeschouwers"
           - _key: k_ef4d20e6e23698f677f1
             value: Jullie keuren elk motief merkveilig goed
           - _key: k_c86071087a2b56eaf89f
@@ -66,7 +67,7 @@ sections:
         text: Val op bij jullie pitch met een campagne die nog bijna geen bureau kan bieden – en die vrijwel zeker in de pers belandt.
         image:
           src: /media/wordpress/43f7b8eb562fb87d455f35c8c08f5e3147295c11aeb4d5222dafbd42b19fae83.jpg
-          alt: Ford-tekst van drones boven het fabrieksterrein in Keulen
+          alt: Een Ford Explorer rijdt over een blauw verlicht parkeerterrein in Keulen
           width: 1600
           height: 900
         facts:
@@ -176,7 +177,7 @@ sections:
     id: projekte
     kicker: Referenties
     headline: Nachten die we *nooit vergeten*
-    text: "Sinds {{facts.foundedYear}} vliegen we jaarlijks meer dan {{facts.showsPerYear}} shows, in totaal meer dan {{facts.showsFloor}}."
+    text: "Sinds augustus 2022 hebben we meer dan {{facts.showsFloor}} shows gevlogen, sinds 2023 elk jaar meer dan {{facts.showsPerYear}}."
     cta:
       label: Ontdek meer
       href: /referenzen/
@@ -300,7 +301,7 @@ sections:
       - value: "{{duration.outdoor.min}}–{{duration.outdoor.max}} min"
         label: "Show, dan applaus"
         _key: k_3c30dd0af9bfae6075dc
-    facts: [ { "value": "{{facts.showsFloor.plus}} shows", "label": "Ervaring", "text": "Sinds {{facts.foundedYear}}, meer dan {{facts.showsPerYear}} per jaar", "_key": "k_b579ad8ba169056a0009" }, { "value": "{{facts.maxShowDrones}} drones", "label": "Grootste show", "text": "In het Caribisch gebied, onze verste opdracht tot nu toe", "_key": "k_b930bc25babc12d85414" }, { "value": "{{facts.offerDronesMin}}–{{facts.offerDronesMax.plus}}", "label": "Lichtpixels", "text": "Daarmee bouwen we bijna elk motief", "_key": "k_1fdf5b88627e30e8650f" } ]
+    facts: [ { "value": "{{facts.showsFloor.plus}} shows", "label": "Ervaring", "text": "Sinds augustus 2022, vanaf 2023 meer dan {{facts.showsPerYear}} per jaar", "_key": "k_b579ad8ba169056a0009" }, { "value": "{{facts.maxShowDrones}} drones", "label": "Grootste show (ca.)", "text": "In het Caribisch gebied, onze verste opdracht tot nu toe", "_key": "k_b930bc25babc12d85414" }, { "value": "{{facts.offerDronesMin}}–{{facts.offerDronesMax.plus}}", "label": "Lichtpixels", "text": "Daarmee bouwen we bijna elk motief", "_key": "k_1fdf5b88627e30e8650f" } ]
     _key: k_22cad4004e6677e22092
   - type: landingTeaser
     id: preise
@@ -351,12 +352,12 @@ sections:
     limit: 4
     _key: k_4e0f713fd6a63fd1a144
 translationContractVersion: 2
-translationSourceHash: 3682f8ca8b313ca67b8b59d9548b0af20ced3f722052a6157a4b48ff5489ced2
+translationSourceHash: 42f37a77cda9ec71c9820bf6a82f877999f5693c5ac8f6744fd6da16657a8c0c
 translationEvidence:
   version: 2
   addressing: stable-keys
   locale: nl
-  sourceFingerprint: 3682f8ca8b313ca67b8b59d9548b0af20ced3f722052a6157a4b48ff5489ced2
+  sourceFingerprint: 42f37a77cda9ec71c9820bf6a82f877999f5693c5ac8f6744fd6da16657a8c0c
   fields:
     - address: /description
       sourceFingerprint: 85b6321c5a34ecf32fa7a768a4e5bf6b193cccc1edc8a480b74a3ff437348dc0
@@ -443,17 +444,17 @@ translationEvidence:
       targetFingerprint: 1f8ab8dc0fd995a8316d016545221eddd6a51dca2a0ad3ea8c6e6b2e43281e24
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/facts/@k_b579ad8ba169056a0009/text
-      sourceFingerprint: 3c1e618a3afb0be838f469027d3e7acc8a9a7704e7f46867fb80ea32413a345d
-      targetFingerprint: 4b6c7414ff5078b7e5f0dfa66fdc29b9c2ea9ecbceac3c154bef175c0c65c3f2
-      status: reviewed
+      sourceFingerprint: 7e710fe4799d96d5b9bef65c207d6e84e40f67a6ef4aea9cfa5c79a3c993910b
+      targetFingerprint: 37024b433574e86d2fdfe9e44c35f88abab4915d67159a33391f281e41f4a8be
+      status: adopted-existing
     - address: /sections/@k_22cad4004e6677e22092/facts/@k_b579ad8ba169056a0009/value
       sourceFingerprint: fd9140cfc41df8abfc8007499e91b87a6fcd92634de9893def7127385d93d18e
       targetFingerprint: 5773ae98186f37e9cb1d273abbfd4e559205bd4da48160bd622196756ff98049
       status: reviewed
     - address: /sections/@k_22cad4004e6677e22092/facts/@k_b930bc25babc12d85414/label
-      sourceFingerprint: ba523975e8d163fff08f0e7126a36c99f3281425edf73400c6f8d7d82ab61661
-      targetFingerprint: a90378d3891ecdbd2841fb6d5b672c0911398e1fdd5f1a56a50cb9577be0764f
-      status: reviewed
+      sourceFingerprint: a196b06563e7be491442ae8f2bb8dcc0acce35f4a20ce25758148e0f6a180ec4
+      targetFingerprint: 3e1d408502522ddf72e014f290ce5ce01d45c5c2c61369e700b261d60a877deb
+      status: adopted-existing
     - address: /sections/@k_22cad4004e6677e22092/facts/@k_b930bc25babc12d85414/text
       sourceFingerprint: 4baff435f4c28d8e8db24e2a0a9cadb1d18b4519a6bdb6d1ce2cb3fa417e665d
       targetFingerprint: 0fec67be0c4b3fabaad2042ed6ec172c9f68881df6b604523f91bb71f5db958f
@@ -831,9 +832,9 @@ translationEvidence:
       targetFingerprint: b114e3417c0cc0fc8353f0cd04a9ccb30162ea262f3d6dca7dab19a5c4b1b942
       status: reviewed
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_a03e52c907d2cd5b020d/image/alt
-      sourceFingerprint: a8fb96433254e0e266318e0999ef1c1c6db70ecf5a38ffaecbfba948b7859559
-      targetFingerprint: cee3c991a19fbd479ab229cceac14eee9d7595ea6fb7d7eb5a8d8f82544bb6fe
-      status: reviewed
+      sourceFingerprint: e0051c189c21389b10ff928325d001fdb0c1d47061501e8b2450d6f00581f83c
+      targetFingerprint: 5d6864c31dbd75df35d1efaf2d1673a1b11963b9ea39957e34a6e86df9ba9aec
+      status: adopted-existing
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_a03e52c907d2cd5b020d/text
       sourceFingerprint: 321527f7bbe046f392a80123212571bb6b91e0a6289e0f46c24c08557af02a56
       targetFingerprint: 8f1b20bd58967328847500822e351b2e9f2734207216eac801eb3d91b3887270
@@ -899,9 +900,9 @@ translationEvidence:
       targetFingerprint: 8e7dea1057e83e3ea08e4bd7f64699111f6d67e622204d6e10f8bd7bccf81b3a
       status: reviewed
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_b81c8aa30611eb91692a/facts/@k_fa5696e53d86593fb5c4/value
-      sourceFingerprint: 8fb5ce8d5ce90fc4cdd862421653ba90563f60f4a76a6a802e66727860ad266e
-      targetFingerprint: 2bfdbe062914e2e95718a387249932adee3128fb17a0026c98540d1938373bc8
-      status: reviewed
+      sourceFingerprint: 8a3437e92c11532293b79ffc228b7fede0fabbb08f26d1bce18c544a6b941099
+      targetFingerprint: 488e98450593dc82432f91f361e9bb79eaace5569f7bca51b5edb19dd7dbc1d6
+      status: adopted-existing
     - address: /sections/@k_a953dd6748c619e1514d/cards/@k_b81c8aa30611eb91692a/image/alt
       sourceFingerprint: 68ab36aa4eeb2056eedcc24ee5e3e683559c9fd6ffcd602bae6972a4e80636d8
       targetFingerprint: 68f31bb4380522a055ac6c8eb51b8aecad6be79dab517d2770c8c84c2da3a158
@@ -1111,9 +1112,9 @@ translationEvidence:
       targetFingerprint: cd3cd0006f38819819945ac19610cb5ecccc37f940350d056768ede44c6f6de5
       status: reviewed
     - address: /sections/@k_c25f10c971a03e70f6ba/text
-      sourceFingerprint: c1946ad2e01fd3d4d466e9099d72017064e4ef44c259093a6c99d84c602f6c88
-      targetFingerprint: dcab8a650091788b9fce642c5db3d6b7984061e7a92535b98796d4fec267f03d
-      status: reviewed
+      sourceFingerprint: cf51ce3fe3129fab562312bc6cc54447800cc85d7369ad309a693a546b11ea28
+      targetFingerprint: 76a5f2f7fedbc6853f407290c08520dbb34b5203bc4cd25fb815ef31b65d8e82
+      status: adopted-existing
     - address: /sections/@k_ff90806e01cb10448a60/cta/label
       sourceFingerprint: 876608e63830c120ea0f3abb960f884ba957c6f6266a0f209d09823e07db7249
       targetFingerprint: a554dfca60e7247003ed355ac5ef39f823765694dd620cbfd3069b7f34ef16e8

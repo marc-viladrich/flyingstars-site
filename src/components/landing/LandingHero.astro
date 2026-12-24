@@ -19,11 +19,12 @@ import Accent from '../Accent.astro';
 import Icon from '../Icon.astro';
 import { optimizedResponsiveImage } from '../../lib/media';
 import { av1Attr, videos, videoPath } from '../../lib/videos';
+import { heroShots } from '../../lib/hero-shots.mjs';
 import { renderInlineMarkdown } from '../../lib/markdown';
 import { afe, NO_PROVENANCE, sectionMarks } from '../editor-marks';
 type Props = Extract<Section, { type: 'landingHero' }> & { index: number };
 // Runde 14 (Marc und Moritz, 21.11.2026, Hochzeit): statt `video` kann `show` stehen, dann zeigt der Rahmen Formationen aus
-// dem Show-Konfigurator (src/scripts/hero-show.js, Ablauf in show-teaser.js). Gleicher Platz, gleiche Größe, gleicher
+// dem Show-Konfigurator (src/scripts/hero-show.js, Ablauf in content/wedding-reel.mjs). Gleicher Platz, gleiche Größe, gleicher
 // Rahmen; das Standbild bleibt LCP und steht, bis die ersten Drohnen fliegen, bei reduzierter Bewegung und ohne JavaScript.
 // Die Engine lädt erst nach dem Laden der Seite, in Stufen und im Leerlauf. Genau eins von beiden.
 const { id, kicker, headline, text, cta, secondary, video, show, videoLabel = t('common.showreel'), poster, facts } = Astro.props;
@@ -53,7 +54,7 @@ const factItems = facts.map((item, i) => ({
     <div class="actions"><a class={buttonClass(cta)} href={localHref(cta.href)} data-track="cta_hero"><EditableText text={fact(cta.label)} attrs={m.text(['cta','label'])} /></a>{secondary && (tel ? <a class={buttonClass(secondary,'btn')} href={localHref(secondary.href)} data-afe={afe(m.panel(['secondary','href']))}><Icon name="phone" size={16} class="call-ico" /><EditableText text={fact(secondary.label).replace(/^\u260E\uFE0E?\s*/, '')} attrs={m.text(['secondary','label'])} /></a> : <a class={buttonClass(secondary,'btn')} href={localHref(secondary.href)} data-afe={afe(m.panel(['secondary','href']))}><EditableText text={fact(secondary.label)} attrs={m.text(['secondary','label'])} /></a>)}</div>
     {factItems.length > 0 && <FactList items={factItems} variant="hero" attrs={m.list(['facts'])} />}
   </div>
-  {show ? <MediaFrame class="lh-media lh-show" corners="inset" data-lh-show={show} data-lh-label={showLabels[show]} data-afe={afe(m.panel(['show']))}>
+  {show ? <MediaFrame class="lh-media lh-show" corners="inset" data-lh-show={show} data-lh-shots={JSON.stringify(heroShots(show))} data-lh-label={showLabels[show]} data-afe={afe(m.panel(['show']))}>
     <img src={still.src} srcset={still.srcset} sizes={still.srcset ? stillSizes : undefined} width={still.width} height={still.height} alt={poster.alt} loading="eager" fetchpriority="high" decoding="async" />
     <canvas data-lh-field aria-hidden="true"></canvas>
     <span class="lh-rec lh-art mono" aria-hidden="true" data-lh-art></span>

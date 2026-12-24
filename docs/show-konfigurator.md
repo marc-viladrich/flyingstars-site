@@ -18,6 +18,28 @@ Bokkenrijders-Schriftzug (aus den Showdaten, 757 s, 551 Punkte, ab 600 Drohnen) 
 Nicht übernommen: die Beispiel-Logos Bayern/Franken/Hamburg/Hessen. Alte Links `?anlass=logo`, `?mode=logo`, `#logo-showcase` öffnen „Unternehmen“;
 `?entwurf=` zeigt Logo-Entwürfe weiter intern im alten Schaufenster. Wächter: `src/scripts/show-logos.test.mjs`.
 
+## Freischalten durch mehr Drohnen (23.12.2026)
+
+Marc: neu Freigeschaltetes zuerst zeigen, damit man sieht, was zusätzliche Drohnen bringen, ohne Erklärtexte. Ersetzt die
+Lichtpunkte gesperrter Motive in der Steuerleiste (`#cfg-locks`) und jede ältere Beschreibung dazu im Verlauf.
+
+- **Reihenfolge:** Steigt die Drohnenzahl, eröffnen die neuen Motive die Runde, das mit der höchsten Schwelle vorn
+  (`freshFirst` in `show-tempo.js`, `lead` in `buildSequence`), danach die übrige Show. Ein ganzer Reglerzug zählt als eine
+  Erhöhung (`gesture`). Das Ziel (`pending`) bleibt, bis die Bühne dort ist: vorher löschte das `change` beim Loslassen den
+  Flug, und die Bühne blieb beim alten Motiv.
+- **Hinweis:** „7 neue Motive freigeschaltet“ wie bisher.
+- **Leiter** (`createLadder`, `show-unlocks.js`): auf der Spur des Drohnenreglers ein Lichtpunkt je Schwelle, größer bei
+  mehr Motiven; beim Überfahren geht er an.
+- **Minis** (`createMinis`): unter „Neu“ bis zu fünf neue Motive als kleine Formationen, das laufende vorn und hell, der Rest
+  als „+2“. Quelle ist `unseen` (wie die bunte Spur): gespielt = raus, alle gespielt = leer. Ein Klick springt hin. Am linken
+  Rand in der Bühne, auch auf dem Handy (Marcs Vorgabe), dort kleiner und höchstens vier. Das Mini zeigt das
+  letzte Bild einer Geschichte, außer ein Bild trägt `emblem` (Countdown).
+- **Zusammen mit dem Teilaufbau** (erstes Motiv sofort, Rest danach): Das erste neue Motiv ist auch das zuerst gebaute. Die
+  Minis kommen einzeln dazu, sobald ihr Motiv fertig ist (`onMotif` in `buildSequence`), und zeichnen nur einmal je Fassung.
+  Ein Klick auf ein Mini wartet wie Vor/Zurück, bis die Runde steht (`afterRound`).
+
+Wächter: `scripts/show-unlock.test.mjs` (Reihenfolge), `tests/show-configurator.spec.ts` („Regler ziehen, kurz halten …“).
+
 ## Wo er steht
 
 - Komponente `src/components/configurator/ShowConfigurator.astro`, einziger Einsatz auf der Preisseite
@@ -26,10 +48,19 @@ Nicht übernommen: die Beispiel-Logos Bayern/Franken/Hamburg/Hessen. Alte Links 
 - Logik `src/scripts/show-configurator.js`, Bühne `src/scripts/show-field.js` mit Motiven aus `src/scripts/scenes/` und
   `show-scenes.js`, Flugbahnen `show-flight.js`. Stile `src/styles/show-configurator.css`, nur auf Seiten mit Konfigurator
   eingebettet.
+- Aufbau einer Runde (23.12.2026): `buildSequence` baut Motiv für Motiv und beginnt mit dem, auf dem die Bühne landet. Es
+  steht zuerst allein (`onPart`), die übrige Runde kommt danach ohne Sprung dazu (`field.adopt`). So lange behält die Spur
+  ihre Marken; Vor/Zurück, Pos1/Ende und ein Klick in die Spur warten auf die ganze Runde (`afterRound`), wenn das Ziel noch
+  fehlt. Eine neuere Auswahl bricht den alten Aufbau ab (`StaleBuildError`). Fertige Motive gelten je Anlass, Paket und
+  Drohnenzahl weiter, ein neuer Text baut also nur den Text; im Speicher bleiben die letzten drei Runden. Fehlt ein
+  Datensatz, zeigt die Bühne wieder die vorige Auswahl. Tests: `src/scripts/show-progressive.test.mjs`,
+  `tests/show-start-budget.spec.ts`.
 - Startseiten-Teaser `ConfiguratorTeaser.astro` (`show-teaser.js`, `configurator-teaser.css`): selbstlaufendes Showreel
   mit reduziertem Wireframe, ohne Paketknöpfe, Regler neutral; er verlinkt in den Konfigurator.
 - Seitenkopf der Hochzeitsseite (Runde 14, `landingHero.show: hochzeitHero`, `src/scripts/hero-show.js`): dieselbe Engine
-  und `buildReel` wie der Teaser, ohne Wireframe, Tempo `HERO_RATE` 2,2 statt 3,4, Ablauf `REELS.hochzeitHero`. Einträge
+  und `buildReel` wie der Teaser, ohne Wireframe, Tempo `HERO_RATE` 2,2 statt 3,4, Ablauf `WEDDING_HERO` in
+  `src/content/wedding-reel.mjs`. Seit 23.12.2026 löst Astro ihn beim Bauen auf (`src/lib/hero-shots.mjs`, `data-lh-shots`);
+  die Seite lädt dafür weder Konfigurator noch Teaser. Einträge
   eines Ablaufs können mit `tier` die Fassung unabhängig von der Drohnenzahl wählen (erster Tanz in 3D bei 300). Folge und
   Begründung: docs/DESIGN.md, „Formationen im Rahmen“. Der Teaser-Ablauf `hochzeit` zeigt seitdem Initialen, Unendlich-Zeichen
   (2D → 3D), Sektflasche mit Korken und Blütenspalier statt Herz, Gläsern, Ringen und Antrag.

@@ -597,6 +597,15 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     estimates.delete(scene);
     sync();
   }
+  /** Tauscht die laufende Szene gegen eine, die dieselben Bilder ab Stelle `offset` enthält (Konfigurator: das zuerst gezeigte
+   * Motiv geht in die ganze Runde auf). Flug, Uhr und Lage der Drohnen laufen unverändert weiter. */
+  function adopt(next, offset) {
+    if (!scene || !next.beats[beat + offset]) return;
+    scene = next; beat += offset;
+    useFit(scene.beats[beat]);
+    canvas.dataset.beat = String(beat);
+    sync();
+  }
   /** Jumps to act k of the current scene (back/forward buttons). */
   function goto(k) {
     if (!scene) return;
@@ -779,5 +788,5 @@ export function createField(canvas, { onBeat, onTick, cloudTime = 1, cloudSpread
     }
     return out;
   }
-  return { relayout: resize, drones, radius: () => radNow, setMotionIndependent(v) { motionIndependent = !!v; sync(); tick(); }, show, extend, isShowing: (next) => scene === next, replay: () => goto(0), goto, beat: () => beat, setPaused, paused: () => userPaused, setRate: (r) => { rate = r; tick(); }, timeline, screenOf };
+  return { relayout: resize, drones, radius: () => radNow, setMotionIndependent(v) { motionIndependent = !!v; sync(); tick(); }, show, extend, adopt, isShowing: (next) => scene === next, replay: () => goto(0), goto, beat: () => beat, setPaused, paused: () => userPaused, setRate: (r) => { rate = r; tick(); }, timeline, screenOf };
 }

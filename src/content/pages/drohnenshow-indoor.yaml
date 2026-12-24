@@ -1,6 +1,7 @@
 # Landingpage Indoor nach Moritz' Webtext (15.11.2026, „Webtext Indoor FlyingStars“): Abschnittsfolge, Überschriften und Texte
 # wortgetreu, Ansprache „ihr“. Route bleibt /drohnenshow-indoor/ (Moritz: /drohnenshow/indoor/, Umstellung offen).
 # Zahlen nach Moritz; Preis, Drohnenzahl, Deckenhöhe und Showdauer als Faktenplatzhalter (show-extras.json, show-duration.json).
+updated: "2026-12-23"
 title: Magische Indoor-Drohnenshow buchen (20+ Drohnen)
 description: "Indoor-Drohnenshows für Messen, Konzerte & Co. ✓ Projekte u.a. für Siemens ✓ Ab {{offer.indoor.priceAmount}} ☎︎ {{contact.phone.international}}"
 image: /media/wordpress/7522153bb44c91be46b6a680b05d7611759838e1ecfe1c2c32a5b8f6e0da28a1.jpg
@@ -205,7 +206,7 @@ sections:
     id: ueber
     kicker: Über FlyingStars
     headline: Große *Spektakel* – ohne Kompromisse
-    text: "Wir glauben, dass jedes Event eine gute Show verdient – egal, ob indoor oder outdoor. Deshalb bringen wir die Erfahrung aus über {{facts.showsFloor}} Aufführungen im Freien für Weltmarken wie VW, Spotify oder die NFL seit 2025 auch in Hallen auf der ganzen Welt."
+    text: "Wir glauben, dass jedes Event eine gute Show verdient – egal, ob indoor oder outdoor. Deshalb bringen wir die Erfahrung aus insgesamt über {{facts.showsFloor}} Shows, unter anderem für Weltmarken wie VW, Spotify oder die NFL, seit 2025 auch in Hallen auf der ganzen Welt."
     members:
       - personId: ronja-donsbach
       - personId: florian-becker

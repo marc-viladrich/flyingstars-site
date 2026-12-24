@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import { localImageSize } from '../lib/local-image-size.mjs';
-import { monoLogoSrc } from '../lib/mono-logo.mjs';
+import { monoLogoDelivery } from '../lib/mono-logo.mjs';
 // mono: einfarbig weiße Fassung eines Logos aus /brand/logos/ (knock = helle Flächen ausgespart). Ersetzt den früheren
 // CSS-Filter, den Safari 26 auf Bildern nicht mehr zuverlässig anwendet (src/lib/mono-logo.mjs).
 type Props = Omit<HTMLAttributes<'img'>, 'width' | 'height'> & { src: string; alt: string; mono?: boolean | 'knock' };
@@ -10,6 +10,6 @@ const { src, alt, mono, ...props } = Astro.props;
 // Übrige Props werden Attribute, die Herkunft des Editor-Marker-Compilers (__afe) nicht
 const attributes = withoutProvenance(props);
 const { width, height } = await localImageSize(src);
-const out = mono ? monoLogoSrc(src, { knock: mono === 'knock' }) : src;
+const out = mono ? monoLogoDelivery(src, { knock: mono === 'knock' }) : src;
 ---
 <img {...attributes} src={out} alt={alt} width={width} height={height} />
