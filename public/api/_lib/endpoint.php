@@ -221,14 +221,30 @@ function handle(Request $request, Env $env): Response
     $now = ($env->now)();
     $receivedAt = date_from_ms($now);
     $quote = show_quote($dronesOpen ? ($indoor ? $d['price']['indoor']['min'] : $limits['dronesMin']) : (int) $drones, $tier, $extra['datum'], $receivedAt->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('Y-m-d'), $indoor);
-    $from = $quote['amount'];
+    $extraTotal = 0;
+    // Wie inquiryEstimate: feste Extras erst nach dem Rabatt auf die Show addieren.
+    // Indoor bleibt individuell. Enthaltene und variable Extras haben keinen Einzelpreis.
+    if (!$indoor) {
+        $prices = $limits['extraUnitPrices'][$tier ?: 'freie-hand'];
+        foreach ($extraIds as $id) {
+            $extraTotal += ($prices[$id] ?? 0) * ($id === 'feedback' ? $feedbackRounds : 1);
+        }
+    }
+    $priceFor = static function (\Closure $tr, string $locale) use ($quote, $extraTotal): string {
+        $total = money($quote['amount'] + $extraTotal, $locale);
+        if (!$extraTotal) return $total;
+        $parts = $tr('mail.confirm.priceParts', [
+            'base' => money($quote['amount'], $locale), 'extras' => money($extraTotal, $locale),
+        ]);
+        return $total . ' (' . $parts . ')';
+    };
     // Saisonaufpreis und Frühbuchungsrabatt als eigene Zeilen (im Ab-Preis schon eingerechnet), leer, wenn sie nicht gelten
     $season = fn (string $locale) => $quote['surcharge'] ? '+' . money($quote['surcharge'], $locale) : '';
     $early = fn (string $locale) => $quote['discount'] ? '−' . percent_text($quote['discount'], $locale) : '';
     // Reihenfolge der Schlüssel wie im Objekt der Pages Function (die signierten Daten sind JSON-Text).
     $teamInput = [
         'occasion' => $extra['anlass'] !== '' ? occasion_label($extra['anlass'], 'de') : '', 'date' => $extra['datum'], 'dateOpen' => $extra['datum-offen'] !== '',
-        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'dronesOpen' => $dronesOpen, 'from' => money($from, 'de'), 'individual' => $quote['individual'], 'season' => $season('de'), 'early' => $early('de'), 'tier' => $tierFor($de, 'de'),
+        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'dronesOpen' => $dronesOpen, 'from' => $priceFor($de, 'de'), 'individual' => $quote['individual'], 'season' => $season('de'), 'early' => $early('de'), 'tier' => $tierFor($de, 'de'),
         'budget' => $extra['budget'], 'name' => $name, 'email' => $email, 'message' => $message, 'site' => site_name($env), 'locale' => $reply->locale,
         'page' => $pagePath !== '' ? $host . $pagePath : '', 'ref' => $extra['ref'], 'extras' => $extrasFor($de),
         'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
@@ -238,7 +254,7 @@ function handle(Request $request, Env $env): Response
     // Die Bestätigung gibt alles zurück, was geschickt wurde (Marc, 03.12.2026); Dateien nur als Namen.
     $confirmation = confirmation_mail([
         'occasion' => $extra['anlass'] !== '' ? occasion_label($extra['anlass'], $reply->locale) : '', 'date' => $extra['datum'], 'dateOpen' => $extra['datum-offen'] !== '',
-        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'dronesOpen' => $dronesOpen, 'from' => money($from, $reply->locale), 'individual' => $quote['individual'], 'season' => $season($reply->locale), 'early' => $early($reply->locale), 'tier' => $tierFor($t, $reply->locale),
+        'drones' => $drones, 'dronesSuggested' => $dronesSuggested, 'dronesOpen' => $dronesOpen, 'from' => $priceFor($t, $reply->locale), 'individual' => $quote['individual'], 'season' => $season($reply->locale), 'early' => $early($reply->locale), 'tier' => $tierFor($t, $reply->locale),
         'budget' => $extra['budget'], 'name' => $name, 'email' => $email, 'message' => $message, 'locale' => $reply->locale, 'origin' => $siteOrigin, 'contact' => $d['contact'],
         'extras' => $extrasFor($t), 'phone' => $extra['telefon'], 'company' => $extra['firma'], 'place' => $extra['ort'],
         'attachments' => $attachment ? uploaded_logo_name($form) : [],

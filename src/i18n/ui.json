@@ -2529,6 +2529,11 @@
     "en": "Looking for inspiration?",
     "nl": "Zin in inspiratie?"
   },
+  "mail.confirm.priceParts": {
+    "de": "Show ab {base} + {extras} für Extras",
+    "en": "show from {base} + {extras} for extras",
+    "nl": "show vanaf {base} + {extras} voor extra’s"
+  },
   "mail.confirm.show": {
     "de": "Show",
     "en": "Show",
