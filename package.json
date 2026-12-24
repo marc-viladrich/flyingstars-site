@@ -24,14 +24,14 @@
     "check:uebergaenge": "node tools/himmel/uebergaenge-pruefen.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "@lucide/astro": "^1.66.0",
-    "astro": "^7.3.6",
+    "@astrojs/sitemap": "^3.7.8",
+    "@lucide/astro": "^1.94.0",
+    "astro": "^7.5.2",
     "astro-frontend-editor": "npm:@marc-viladrich/astro-frontend-editor@0.13.1",
-    "marked": "^18.1.0",
-    "sharp": "^0.35.5",
+    "marked": "^18.4.2",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3",
-    "vanilla-cookieconsent": "3.2.1",
+    "vanilla-cookieconsent": "3.3.1",
     "yaml": "^2.9.1",
     "zod": "^4.6.5"
   },
@@ -39,9 +39,9 @@
     "esbuild": true
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.63.0",
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "esbuild": "^0.28.2",
     "postcss": "^8.5.29"
   }
