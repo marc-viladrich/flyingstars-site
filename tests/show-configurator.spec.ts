@@ -919,3 +919,26 @@ test('Zwischenhalt beim Ziehen: die Bühne landet beim Motiv der letzten Drohnen
     await expect(page.locator('.cfg-minis button.is-playing')).toHaveAttribute('aria-label', 'Schallfeld', { timeout: 15_000 });
   }
 });
+
+// 24.12.2026: Ein beim Ziehen nur angespieltes Motiv galt als gesehen; der Hinweis meldete sieben, die Minis zeigten fünf.
+test('Zwischenhalt beim Ziehen: das angespielte Motiv bleibt unter „Neu“', async ({ page }) => {
+  await page.goto(`${CFG}?anlass=silvester&drohnen=100#konfigurator`);
+  await expect.poll(async () => Number(await field(page).getAttribute('data-lit'))).toBeGreaterThan(0);
+  const slider = page.locator('#cfg-drones'), minis = page.locator('.cfg-minis'), playing = minis.locator('button.is-playing');
+  const drag = (type: string, n?: number) => slider.evaluate((node, { type, f }) => {
+    const el = node as HTMLInputElement;
+    if (f !== null) { el.value = String(Math.round(f * Number(el.max))); el.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (type) el.dispatchEvent(new PointerEvent(type, { bubbles: true }));
+    if (type === 'pointerup') el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, { type, f: n === undefined ? null : dronesToSlider(n) });
+  await drag('pointerdown'); await drag('', 260);
+  await expect(playing).toHaveCount(1, { timeout: 15_000 });
+  const teased = (await playing.getAttribute('aria-label'))!;
+  await drag('pointerup', 300);
+  const announced = Number((await page.locator('#cfg-toast').textContent())!.match(/\d+/)![0]);
+  await expect(playing).toHaveAttribute('aria-label', 'Countdown', { timeout: 15_000 });
+  expect(teased).not.toBe('Countdown');
+  await expect(minis.locator(`button[aria-label="${teased}"]:not(.is-gone)`)).toHaveCount(1);
+  const shown = await minis.locator('button:not(.is-gone)').count(), more = Number((await minis.locator('.cfg-minis-more').textContent())!.replace('+', '') || 0);
+  expect(shown + more).toBe(announced);
+});
